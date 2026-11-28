@@ -153,13 +153,18 @@ const VUES = [
      d'ailleurs, ce que fait l'action rapide du Pilote. */
   { hash: '#/activite/compte-rendu', nom: 'activite-compte-rendu-atelier', handoff: 'pilote-cra', attendre: '[role="dialog"]' },
   { hash: '#/factures', nom: 'factures', handoff: 'activite-factures', attendre: 'button:has-text("Nouvelle facture")' },
-  /* Les factures émises dans un autre logiciel (22/11) : le même compte, le
-     mode changé au profil. Sans ces vues, aucune capture ne montrerait les
-     mois en attente ni le formulaire — qui ne s'ouvre qu'au clic. */
-  { hash: '#/factures', nom: 'factures-externe', externe: true, attendre: 'h2:has-text("Les mois en attente")' },
+  /* Les factures émises dans un autre logiciel (22/11, refondu le 28/11) : le
+     même compte, le mode changé au profil, et le cas qui a produit des
+     doublons — voir `faitsExternes`. Sans ces vues, aucune capture ne
+     montrerait les lignes, ni les volets « Émise » et « Corriger », qui ne
+     s'ouvrent qu'au clic. */
+  { hash: '#/factures', nom: 'factures-externe', externe: true, attendre: 'h2:has-text("Sans mission")' },
   { hash: '#/factures', nom: 'factures-externe-enregistrer', externe: true,
-    avantDOuvrir: 'h2:has-text("Les mois en attente")', ouvrir: ['Enregistrer la facture de mars 2026 pour Atelier Novak'],
+    avantDOuvrir: 'h2:has-text("Sans mission")', ouvrir: ['Émise : Refonte du site — mai 2026, Studio Lumen'],
     attendre: '[role="dialog"] label:has-text("Numéro de la facture")', cadre: true, hauteur: 1500 },
+  { hash: '#/factures', nom: 'factures-externe-corriger', externe: true,
+    avantDOuvrir: 'h2:has-text("Sans mission")', ouvrir: ['Corriger'],
+    attendre: '[role="dialog"] label:has-text("Payeur")', cadre: true, hauteur: 1200 },
   { hash: '#/reglages/facturation', nom: 'reglages-facturation-externe', externe: true,
     attendre: 'text=relèvent alors de ce logiciel' },
   { hash: '#/factures/clients', nom: 'factures-clients', handoff: 'activite-clients', attendre: 'h2:has-text("Carnet")' },
@@ -247,6 +252,32 @@ const VUES = [
   /* Affichage (lot 51) : la maquette `navigation.html` en est la référence. */
   { hash: '#/reglages/affichage', nom: 'reglages-affichage', attendre: 'text=Le thème choisi reste mémorisé' }
 ];
+
+/**
+ * Le compte de démonstration, ses factures émises dans un autre logiciel.
+ *
+ * Le cas qui a produit des doublons chez le propriétaire (28/11), en noms de
+ * démonstration : l'identité de marque d'Atelier Novak passe par un
+ * intermédiaire qui paie, et sa facture de mars est une REPRISE de l'ancienne
+ * version — au nom du client final, numérotée `AAAA-MM-JJ-NNNNNN`, datée du
+ * premier du mois suivant. Sans ce cas, la capture ne montrerait ni une
+ * facture rangée sous un autre nom que celui du payeur, ni « Corriger », que
+ * n'a aucune facture de la suite de FREEL — et ce sont les deux choses que ce
+ * lot change.
+ */
+function faitsExternes() {
+  return {
+    ...JEU,
+    entreprise: { ...JEU.entreprise, emissionFactures: 'externe' },
+    missions: JEU.missions.map((m) => (m.id === 'mis-identite' ? { ...m, clientNom: 'Intermédiaire Démo', clientId: null } : m)),
+    recettes: [...JEU.recettes, {
+      id: 'rec-reprise-mars', clientNom: 'Atelier Novak', libelle: 'Identité de marque', montant: 3600,
+      emiseLe: '2026-04-01', envoyeeLe: '2026-04-01', encaisseeLe: '2026-04-27', modeReglement: 'virement',
+      numero: '2026-03-31-000001', tvaCollectee: 0, relancesLe: [], echeanceLe: '2026-05-01',
+      justificatifId: null, lignes: null, emisePar: 'freel', moisFacture: null
+    }]
+  };
+}
 
 /* ── Le Compte : un appareil préparé, un projet factice ─────────────────── */
 
@@ -461,7 +492,7 @@ for (const theme of THEMES) {
       await page.evaluate((faits) => {
         sessionStorage.setItem('capture.faits', '1');
         localStorage.setItem('freel.faits.v1', JSON.stringify(faits));
-      }, { ...JEU, entreprise: { ...JEU.entreprise, emissionFactures: 'externe' } });
+      }, faitsExternes());
       await page.goto(base + vue.hash, { waitUntil: jusqua });
       await page.reload({ waitUntil: jusqua });
     }

@@ -3,7 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { dateISO, euros } from '../../domain/types';
+import { dateISO, euros, mois } from '../../domain/types';
 import { type Client, type Faits, type Mission, type Recette, faitsVides } from '../../state/schema';
 import { useFaits } from '../../state/store';
 import { numeroSuivant } from '../../state/selecteurs.facture';
@@ -40,16 +40,22 @@ const MISSION: Mission = {
   }]
 };
 
+/** La même mission, facturée à un intermédiaire pour un client final. */
+const VIA_INTERMEDIAIRE: Mission = {
+  ...MISSION, clientNom: 'Intermédiaire Démo',
+  entites: [{ ...(MISSION.entites[0] as Mission['entites'][number]), nom: 'Client Final Démo' }]
+};
+
 const facture = (p: Partial<Recette> & { readonly id: string }): Recette => ({
   clientNom: 'Client France', libelle: 'Prestation', montant: euros(1000),
   emiseLe: dateISO('2026-08-01'), encaisseeLe: null, modeReglement: null, numero: '2026-001', ...p
 });
 
-function semer(recettes: readonly Recette[] = [], emissionFactures: 'freel' | 'externe' = 'externe'): void {
+function semer(recettes: readonly Recette[] = [], emissionFactures: 'freel' | 'externe' = 'externe', mission = MISSION): void {
   const f: Faits = {
     ...faitsVides(),
     entreprise: { ...faitsVides().entreprise, emissionFactures },
-    clients: [CLIENT], missions: [MISSION], recettes
+    clients: [CLIENT], missions: [mission], recettes
   };
   useFaits.setState({ faits: f });
 }
@@ -66,76 +72,99 @@ function rendre(stockage = stockageMemoireJustificatifs(), onRevoir?: (n: string
 
 const recettes = (): readonly Recette[] => useFaits.getState().faits.recettes;
 
-describe('les factures émises dans un autre logiciel', () => {
+/** La ligne d'un mois, par son nom. */
+const ligne = async (nom: string): Promise<HTMLElement> =>
+  (await screen.findByText(nom, { selector: 'span' })).closest('li') as HTMLElement;
+
+/** Ouvre « Émise » sur la ligne de juillet et rend le volet. */
+async function emettreJuillet(utilisateur = userEvent.setup()) {
+  await utilisateur.click(await screen.findByRole('button', { name: 'Émise : Mission A — juillet 2026, Client France' }));
+  return screen.findByRole('dialog', { name: 'Facture émise' });
+}
+
+describe('avec un autre logiciel, la liste est celle des lignes', () => {
   /*
-   * PAS DE « RÉDIGER », PAS D'ÉCART. Le propriétaire émet dans Tiime : un
-   * bouton « Émettre » ferait naître une seconde numérotation au premier
-   * clic, et l'écart facture / planning dirait faux chaque fois que Tiime
-   * arrondit autrement.
+   * PAS DE « RÉDIGER », PAS DE FACTURE ORPHELINE. Le propriétaire émet ailleurs :
+   * « Émettre » ferait naître une seconde numérotation, et « Enregistrer une
+   * facture » sans ligne créait une recette rattachée à rien — c'est par elle
+   * que des mois facturés ont paru à facturer.
    */
-  it('dit les mois en attente et le mois à enregistrer, sans rien proposer de rédiger', async () => {
+  it('une ligne par mois travaillé, à émettre, sans rien proposer de rédiger ni de recopier sans ligne', async () => {
     semer();
     rendre();
 
-    expect(await screen.findByRole('heading', { name: /Les mois en attente/ })).toBeTruthy();
-    expect(screen.getByText(/^Janvier, février, mars, avril, mai, juin et juillet 2026/)).toBeTruthy();
-    expect(screen.getByRole('heading', { name: /À enregistrer : août 2026/ })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Enregistrer la facture émise' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Enregistrer une facture' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: /^Factures/ })).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: /^Émise : / })).toHaveLength(7);
+    const juillet = await ligne('Mission A — juillet 2026');
+    expect(within(juillet).getByText('À émettre')).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: /Les mois en attente/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Enregistrer une facture' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Émettre cette facture' })).toBeNull();
     expect(screen.queryByRole('link', { name: /Rédiger cette facture/ })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Nouvelle facture' })).toBeNull();
   });
 
   /*
-   * LE MONTANT EST CELUI DU PLANNING (22/11). Le recopier à la main, c'était
-   * la ressaisie que le brouillon existe pour supprimer — et l'erreur de
-   * frappe qu'on découvre au rapprochement bancaire.
+   * LE MONTANT EST CELUI DU PLANNING (22/11), LE PAYEUR ET LE MOIS CEUX DE LA
+   * LIGNE. Les ressaisir, c'était la facture au nom d'un autre client ou d'un
+   * autre mois, que la ligne ne reconnaîtrait plus.
    */
-  it('le formulaire reprend le client, le mois et le montant du planning', async () => {
+  it('le volet « Émise » reprend la ligne, son payeur et le montant du planning', async () => {
     semer();
     rendre();
-    await userEvent.click(await screen.findByRole('button', { name: 'Enregistrer la facture de juillet 2026 pour Client France' }));
-
-    const volet = await screen.findByRole('dialog', { name: 'Enregistrer une facture émise' });
-    expect((await within(volet).findByLabelText('Client') as HTMLInputElement).value).toBe('Client France');
-    expect((within(volet).getByLabelText('Mois facturé') as HTMLInputElement).value).toBe('2026-07');
+    const volet = await emettreJuillet();
+    expect(await within(volet).findByText('Mission A — juillet 2026 — Client France')).toBeTruthy();
+    expect(within(volet).queryByLabelText('Client')).toBeNull();
     // Vingt-deux journées — le 14 juillet est férié — à 500 €.
     expect((within(volet).getByLabelText('Montant HT') as HTMLInputElement).value).toBe('11000');
-    // En franchise, aucune TVA ne se propose : Tiime n'en a pas facturé.
     expect(within(volet).getByText(/Pas de TVA : tu es en franchise en base/)).toBeTruthy();
-    // L'envoi se dit « le même jour » par défaut.
     expect((within(volet).getByLabelText('Le même jour') as HTMLInputElement).checked).toBe(true);
   });
 
   /*
-   * UN MOIS FACTURÉ SORT DE LA LISTE, ET AUCUN NUMÉRO DE FREEL N'EST PRIS. Le
-   * numéro est celui de Tiime ; si FREEL en consommait un, sa propre suite
-   * aurait des trous le jour où l'on revient à lui.
+   * UNE LIGNE ÉMISE N'EST PLUS À ÉMETTRE, ET AUCUN NUMÉRO DE FREEL N'EST PRIS.
+   * Sur la ligne, la facture prend la suite : son envoi, son règlement, son PDF.
    */
-  it('enregistre la facture : elle entre au suivi, son mois sort de la liste, la suite de FREEL ne bouge pas', async () => {
+  it('émise, la facture entre au suivi sur sa ligne, au payeur et au mois de la ligne', async () => {
     semer();
     rendre();
     const avant = numeroSuivant(useFaits.getState().faits);
     const utilisateur = userEvent.setup();
-    await utilisateur.click(await screen.findByRole('button', { name: 'Enregistrer la facture de juillet 2026 pour Client France' }));
-    const volet = await screen.findByRole('dialog', { name: 'Enregistrer une facture émise' });
+    const volet = await emettreJuillet(utilisateur);
     await utilisateur.type(await within(volet).findByLabelText('Numéro de la facture'), 'F-2026-0042');
     await utilisateur.click(within(volet).getByRole('button', { name: 'Enregistrer la facture' }));
 
     await waitFor(() => expect(recettes()).toHaveLength(1));
     expect(recettes()[0]).toMatchObject({
-      numero: 'F-2026-0042', emisePar: 'externe', moisFacture: '2026-07', montant: 11000,
+      numero: 'F-2026-0042', clientNom: 'Client France', libelle: 'Mission A — juillet 2026',
+      emisePar: 'externe', moisFacture: '2026-07', montant: 11000,
       tvaCollectee: 0, emiseLe: '2026-08-13', envoyeeLe: '2026-08-13', lignes: null
     });
     expect(numeroSuivant(useFaits.getState().faits)).toBe(avant);
     await screen.findByText(/aucun numéro de FREEL n’a été pris/);
+
+    const juillet = await ligne('Mission A — juillet 2026');
+    expect(within(juillet).getByText('Facture F-2026-0042')).toBeTruthy();
+    expect(within(juillet).queryByRole('button', { name: /^Émise : / })).toBeNull();
+    expect(within(juillet).getByRole('button', { name: 'Encaissée le…' })).toBeTruthy();
+    expect(within(juillet).getByRole('button', { name: 'Joindre le PDF' })).toBeTruthy();
+    expect(within(juillet).getByRole('button', { name: 'Corriger' })).toBeTruthy();
     // Elle entre au reste à rentrer comme une facture de FREEL : c'est tout
     // l'intérêt de l'enregistrer.
     const tuile = screen.getByText('Reste à rentrer').closest('div') as HTMLElement;
-    expect((tuile.textContent ?? '').replace(/[\u202f\u00a0]/gu, ' ')).toContain('11 000 €');
-    expect(screen.queryByRole('button', { name: 'Enregistrer la facture de juillet 2026 pour Client France' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Enregistrer la facture de juin 2026 pour Client France' })).toBeTruthy();
+    expect((tuile.textContent ?? '').replace(/[  ]/gu, ' ')).toContain('11 000 €');
+    expect(screen.getAllByRole('button', { name: /^Émise : / })).toHaveLength(6);
+  });
+
+  /* Une seconde facture ne naît jamais par défaut : le geste la nomme, le volet dit ce qu'elle ajoute. */
+  it('une facture complémentaire se demande, et le volet dit qu’elle s’ajoute à la première', async () => {
+    semer([facture({ id: 'r1', numero: 'F-2026-0042', emisePar: 'externe', moisFacture: mois('2026-07'), emiseLe: dateISO('2026-08-03') })]);
+    rendre();
+    const juillet = await ligne('Mission A — juillet 2026');
+    await userEvent.click(within(juillet).getByRole('button', { name: 'Ajouter une facture complémentaire pour ce mois' }));
+    const volet = await screen.findByRole('dialog', { name: 'Facture complémentaire' });
+    expect(await within(volet).findByText(/déjà couvert par F-2026-0042/)).toBeTruthy();
+    expect((within(volet).getByLabelText('Montant HT') as HTMLInputElement).value).toBe('');
   });
 
   /* La pièce passe par le dépôt des justificatifs : empreinte, rattachement. */
@@ -143,11 +172,10 @@ describe('les factures émises dans un autre logiciel', () => {
     semer();
     const stockage = rendre();
     const utilisateur = userEvent.setup();
-    await utilisateur.click(await screen.findByRole('button', { name: 'Enregistrer la facture émise' }));
-    const volet = await screen.findByRole('dialog', { name: 'Enregistrer une facture émise' });
+    const volet = await emettreJuillet(utilisateur);
     await utilisateur.type(await within(volet).findByLabelText('Numéro de la facture'), 'F-2026-0043');
     await utilisateur.upload(within(volet).getByLabelText('La facture en PDF'),
-      new File(['%PDF-1.4 facture factice'], 'facture-aout.pdf', { type: 'application/pdf' }));
+      new File(['%PDF-1.4 facture factice'], 'facture-juillet.pdf', { type: 'application/pdf' }));
     await utilisateur.click(within(volet).getByRole('button', { name: 'Enregistrer la facture' }));
 
     await waitFor(() => expect(stockage.contenu.size).toBe(1));
@@ -163,37 +191,90 @@ describe('les factures émises dans un autre logiciel', () => {
     semer();
     rendre();
     const utilisateur = userEvent.setup({ applyAccept: false });
-    await utilisateur.click(await screen.findByRole('button', { name: 'Enregistrer la facture émise' }));
-    const volet = await screen.findByRole('dialog', { name: 'Enregistrer une facture émise' });
+    const volet = await emettreJuillet(utilisateur);
     await utilisateur.upload(await within(volet).findByLabelText('La facture en PDF'),
       new File(['<script>alert(1)</script>'], 'facture.html', { type: 'text/html' }));
     expect(within(volet).getByRole('alert').textContent).toMatch(/Format non accepté/);
   });
+});
 
+describe('les factures déjà au livre, sur leurs lignes', () => {
   /*
-   * « REVOIR » SEULEMENT POUR UNE FACTURE DE FREEL. Rouvrir une facture de
-   * Tiime reconstruirait, sous son numéro, un document que le client n'a
-   * jamais reçu.
+   * LE CONTRE-EXEMPLE, À L'ÉCRAN. La reprise porte le nom du client final ; la
+   * mission est facturée à l'intermédiaire. Elle se range sur sa ligne, et dit
+   * le nom qu'elle porte — au lieu d'annoncer juillet « à émettre ».
    */
-  it('n’offre « Revoir la facture » qu’à une facture produite par FREEL', () => {
-    semer([
-      facture({ id: 'r1', numero: '2026-001' }),
-      facture({ id: 'r2', numero: 'F-2026-0042', emisePar: 'externe', moisFacture: null })
-    ]);
-    rendre(stockageMemoireJustificatifs(), () => undefined);
+  it('une reprise au nom du client final se range sur la ligne de l’intermédiaire, et se corrige', async () => {
+    semer([facture({
+      id: 'rep-07', clientNom: 'Client Final Démo', numero: '2026-07-31-000007', emiseLe: dateISO('2026-07-01'),
+      echeanceLe: dateISO('2026-07-31'), encaisseeLe: dateISO('2026-07-20'), modeReglement: 'virement', montant: euros(11_000)
+    })], 'externe', VIA_INTERMEDIAIRE);
+    rendre();
+    const juillet = await ligne('Mission A — juillet 2026');
+    // La ligne et sa facture le disent toutes deux : la ligne lit son statut sur elle.
+    expect(within(juillet).getAllByText('Encaissée')).toHaveLength(2);
+    expect(within(juillet).queryByText('À émettre')).toBeNull();
+    expect(within(juillet).getByText('Facture 2026-07-31-000007')).toBeTruthy();
+    expect(within(juillet).getByText('au nom de Client Final Démo')).toBeTruthy();
+    expect(within(juillet).getByText('chez Client Final Démo')).toBeTruthy();
 
-    const revoir = screen.getAllByRole('button', { name: 'Revoir la facture' });
-    expect(revoir).toHaveLength(1);
-    const ligneExterne = screen.getByText('émise dans ton logiciel').closest('li') as HTMLElement;
-    expect(within(ligneExterne).queryByRole('button', { name: 'Revoir la facture' })).toBeNull();
-    expect(within(ligneExterne).getByText('F-2026-0042')).toBeTruthy();
+    const utilisateur = userEvent.setup();
+    await utilisateur.click(within(juillet).getByRole('button', { name: 'Corriger' }));
+    const volet = await screen.findByRole('dialog', { name: 'Corriger la facture' });
+    const numero = await within(volet).findByLabelText('Numéro de la facture');
+    await utilisateur.clear(numero);
+    await utilisateur.type(numero, 'F-2026-0031');
+    const payeur = within(volet).getByLabelText('Payeur');
+    expect(within(volet).getByText(/Le payeur de cette ligne est Intermédiaire Démo/)).toBeTruthy();
+    await utilisateur.clear(payeur);
+    await utilisateur.type(payeur, 'Intermédiaire Démo');
+    await utilisateur.click(within(volet).getByRole('button', { name: 'Enregistrer la correction' }));
+
+    await waitFor(() => expect(recettes()[0]).toMatchObject({
+      numero: 'F-2026-0031', clientNom: 'Intermédiaire Démo', moisFacture: '2026-07', emisePar: 'externe'
+    }));
+    expect(await screen.findByText('Facture F-2026-0031')).toBeTruthy();
+  });
+
+  /* Un numéro de la suite de FREEL est imprimé sur un document reçu : « Corriger » ne s'offre pas. */
+  it('une facture de la suite de FREEL ne propose pas « Corriger », mais « Revoir la facture »', async () => {
+    semer([facture({ id: 'r1', numero: '2026-007', emiseLe: dateISO('2026-07-31') })]);
+    rendre(stockageMemoireJustificatifs(), () => undefined);
+    const juillet = await ligne('Mission A — juillet 2026');
+    expect(within(juillet).queryByRole('button', { name: 'Corriger' })).toBeNull();
+    expect(within(juillet).getByRole('button', { name: 'Revoir la facture' })).toBeTruthy();
   });
 
   /*
-   * UN MOIS FACTURÉ AVANT LE SCHÉMA 29 SORT AUSSI DE LA LISTE. La facture de
-   * juillet émise le 3 août ne disait pas son mois : juillet restait « en
-   * attente », et l'enregistrer depuis la liste était refusé — son numéro est
-   * au livre. On la désigne, et juillet sort.
+   * « REVOIR » SEULEMENT POUR UNE FACTURE DE FREEL. Rouvrir une facture de
+   * l'autre logiciel reconstruirait, sous son numéro, un document que le
+   * client n'a jamais reçu.
+   */
+  it('n’offre « Revoir la facture » qu’à une facture produite par FREEL', async () => {
+    semer([
+      facture({ id: 'r1', numero: '2026-001', emiseLe: dateISO('2026-06-30') }),
+      facture({ id: 'r2', numero: 'F-2026-0042', emisePar: 'externe', moisFacture: mois('2026-05'), emiseLe: dateISO('2026-06-01') })
+    ]);
+    rendre(stockageMemoireJustificatifs(), () => undefined);
+    expect(await screen.findAllByRole('button', { name: 'Revoir la facture' })).toHaveLength(1);
+    const mai = await ligne('Mission A — mai 2026');
+    expect(within(mai).getByText('émise dans ton logiciel')).toBeTruthy();
+    expect(within(mai).queryByRole('button', { name: 'Revoir la facture' })).toBeNull();
+  });
+
+  /* Une facture qui ne trouve pas sa ligne compte pourtant au chiffre d'affaires : elle reste visible. */
+  it('une facture qu’aucune ligne ne reconnaît se montre « Sans mission », et se corrige', async () => {
+    semer([facture({ id: 'r1', clientNom: 'Client Inconnu Démo', numero: 'F-2026-0050', emisePar: 'externe', emiseLe: dateISO('2026-07-31') })]);
+    rendre();
+    const carte = (await screen.findByRole('heading', { name: /^Sans mission/ })).closest('section') as HTMLElement;
+    expect(within(carte).getByText('F-2026-0050')).toBeTruthy();
+    expect(within(carte).getByRole('button', { name: 'Corriger' })).toBeTruthy();
+  });
+
+  /*
+   * UNE FACTURE D'AVANT LE SCHÉMA 29, QUI NE DIT PAS SON MOIS. Celle de juillet
+   * émise le 3 août couvrait août, et juillet restait « à émettre » — prêt
+   * pour un doublon sous un autre numéro. On la désigne, et juillet est couvert.
    */
   it('rattache à son mois une facture déjà au livre qui ne le disait pas', async () => {
     semer([facture({ id: 'r1', numero: '2026-007', emiseLe: dateISO('2026-08-03') })]);
@@ -201,15 +282,17 @@ describe('les factures émises dans un autre logiciel', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'C’est la 2026-007, émise le 3 août 2026' }));
 
     expect(recettes()[0]?.moisFacture).toBe('2026-07');
-    await waitFor(() => expect(screen.queryByRole('button', { name: 'Enregistrer la facture de juillet 2026 pour Client France' })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Émise : Mission A — juillet 2026, Client France' })).toBeNull());
   });
+});
 
-  /* Avec FREEL, rien ne change : le brouillon du mois propose d'émettre. */
-  it('avec FREEL, le brouillon du mois reste, sans liste d’attente', () => {
+/* Avec FREEL, rien ne change : le brouillon du mois propose d'émettre. */
+describe('avec FREEL', () => {
+  it('le brouillon du mois reste, sans lignes', () => {
     semer([], 'freel');
     rendre();
     expect(screen.getByRole('heading', { name: /La facture de août 2026/ })).toBeTruthy();
-    expect(screen.queryByRole('heading', { name: /Les mois en attente/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Émise : / })).toBeNull();
     expect(screen.getByRole('button', { name: 'Nouvelle facture' })).toBeTruthy();
   });
 });
