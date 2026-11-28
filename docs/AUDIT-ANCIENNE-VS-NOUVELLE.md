@@ -854,3 +854,24 @@ glisse sur les jours.
 | Annuler une saisie du planning | 🆕 | N'existait dans aucune des deux versions. Chaque geste (clic, glissé, raccourci, ou enregistrement de l'éditeur) s'annule d'un seul « Annuler » ou par Ctrl+Z ; seules les journées qui portent encore ce que le geste a posé sont rétablies |
 | Une seule écriture par geste | 🟢 | L'éditeur écrivait une fois par mission touchée puis une fois pour le congé ; il passe désormais par la même règle que le pinceau (`state/pinceau`), en une écriture. `poserAjustement` est retiré |
 | Le lieu de la moitié rendue | 🟢 | Corrigé : attribuer le matin à un client en télétravail requalifiait l'après-midi du client qui le rendait, sur site, en télétravail |
+
+
+## 28/11 — Les factures d'un autre logiciel : une ligne par mois et par mission
+
+Constaté chez le propriétaire : les factures reprises de l'ancienne version
+portaient le nom du client final, « Les mois en attente » cherchait celles du
+payeur, et des mois facturés ont été enregistrés deux fois. L'ancienne
+version faisait déjà « une facture par mois et par mission » (`mis.factures`,
+`f.mois`, numérotée à la fin du mois) : la nouvelle retrouve ce découpage,
+mais dérivé du planning et sans rien stocker pour la ligne.
+
+| Fonction | Verdict | Détail |
+|---|---|---|
+| Une facture par mois et par mission (`buildMission`, `f.mois`) | 🟢 | Les lignes du mois : mois × mission × payeur, nom « Mission — mois », HT du planning. Dérivées, jamais enregistrées — l'ancienne fabriquait des brouillons d'avance, qui finissaient au livre |
+| Numérotation `YYYY-MM-DD-NNNNNN` (`formatInvoiceNumber`) | 🟢 | La date du numéro — le dernier jour du mois facturé — dit désormais le mois que couvre une reprise sans mois dit (`moisDuNumeroDeReprise`) |
+| Les mois travaillés sans facture (27/11) | 🟢 | Devenus les lignes « À émettre », mêmes règles de fenêtre ; une facture couvre sa ligne sous le payeur, un client opérationnel ou le payeur d'une plage — plus seulement le payeur |
+| Enregistrer une facture émise ailleurs (27/11) | 🟢 | « Émise » sur sa ligne : payeur, mois et nom de la ligne, plus de saisie libre. Une seconde facture sur une ligne couverte est **refusée par l'écriture**, sauf « facture complémentaire » dite |
+| Enregistrer une facture sans ligne (27/11, « Enregistrer une facture ») | 🚫 retiré | Il créait une recette rattachée à rien ; voir la liste de sortie (une facture sans planning derrière) |
+| Corriger une facture recopiée | 🆕 | N'existait dans aucune des deux versions : numéro, date d'émission, échéance, payeur, mois. Refusé pour une facture de la suite de FREEL, un avoir, une facture annulée, ou si elle viendrait couvrir une ligne qu'une autre couvre déjà. Sans historique |
+| Les factures qu'aucune mission ne reconnaît | 🆕 | « Sans mission », sous la liste : jamais tues |
+| Rattacher une facture au mois qu'elle couvre (27/11) | 🟢 | Inchangé, déplacé sur la ligne « À émettre » ; n'est plus proposé pour une reprise dont le numéro dit déjà le mois |
