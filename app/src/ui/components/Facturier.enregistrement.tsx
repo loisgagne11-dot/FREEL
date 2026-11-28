@@ -1,18 +1,23 @@
 import { useId, useMemo, useState } from 'react';
 import { useFaits } from '../../state/store';
-import { attacherJustificatifRecette, enregistrerFactureEmise } from '../../state/ecritures.recettes';
+import { attacherJustificatifRecette } from '../../state/ecritures.recettes';
+import { corrigerFacture, emettreSurLaLigne } from '../../state/ecritures.lignes';
+import type { LigneDuFacturier } from '../../state/selecteurs.lignes';
+import type { Recette } from '../../state/schema';
 import { destinataireDe, emetteurDe } from '../../state/selecteurs.facture';
 import { dateDuJour } from '../../state/selecteurs';
-import { type BrouillonDeFacture, libelleDeLaFacture } from '../../domain/calculs/brouillon';
 import { regimeDeLaFacture } from '../../domain/calculs/facture';
+import type { FactureSuivie } from '../../domain/calculs/facturier';
 import { FORMULE_PAR_DEFAUT, echeanceDe } from '../../domain/calculs/delaiPaiement';
 import { libelleDelai } from '../../domain/calculs/delaiPaiement.libelles';
+import { moisFactureDe } from '../../domain/calculs/emission';
+import { cleDuNom } from '../../domain/calculs/lignesFacturation';
 import { dateISO, euros, type DateISO, type Mois } from '../../domain/types';
 import {
   type StockageJustificatifs, deposerJustificatif, motifRefusFichier
 } from '../../infra/justificatifs';
 import { Montant } from './Montant';
-import { eur, formaterJours, moisLong } from '../format';
+import { eur, formaterJours } from '../format';
 import styles from './Facturier.module.css';
 
 const TAUX = [
@@ -25,7 +30,6 @@ const TAUX = [
 type Envoi = 'meme_jour' | 'autre_jour' | 'pas_encore';
 
 const FORME_DATE = /^\d{4}-\d{2}-\d{2}$/u;
-const FORME_MOIS = /^\d{4}-(0[1-9]|1[0-2])$/u;
 
 /** « 2 880,5 » ou « 2880.50 » : la virgule de la saisie française comme le point. */
 function lireMontant(t: string): number {
@@ -33,29 +37,36 @@ function lireMontant(t: string): number {
   return Number.isFinite(n) ? Math.round(n * 100) / 100 : Number.NaN;
 }
 
+/** Le client du carnet qui porte ce nom, sans la casse ni les blancs. */
+function clientDuCarnet<C extends { readonly nom: string }>(clients: readonly C[], nom: string): C | undefined {
+  const cle = cleDuNom(nom);
+  return clients.find((c) => cleDuNom(c.nom) === cle);
+}
+
 /**
- * Le formulaire d'une facture émise dans un autre logiciel.
+ * « Émise » : la facture que l'autre logiciel a produite pour cette ligne.
  *
  * ─────────────────────────────────────────────────────────────────────────
- * PRÉREMPLI DEPUIS LE PLANNING, CORRIGEABLE PARTOUT
+ * CE QUI NE SE RESSAISIT PAS, ET CE QUI SE RECOPIE
  * ─────────────────────────────────────────────────────────────────────────
  *
- * Le client et le montant viennent du brouillon du mois — « la facture
- * correspondra toujours aux jours du planning » (22/11) —, mais ils restent
- * modifiables : c'est le document de Tiime qui fait foi, et FREEL recopie ce
- * qu'il porte. Ce qui ne se devine pas se saisit : le numéro, celui de Tiime,
- * et les dates. L'envoi se dit « le même jour » par défaut, parce que c'est
- * le cas courant quand on émet depuis un logiciel qui expédie lui-même.
+ * Le payeur, le mois et le nom sont ceux de la ligne : les ressaisir, c'était
+ * ouvrir la porte à la facture au nom d'un autre client, ou d'un autre mois,
+ * que la ligne ne reconnaîtrait plus — et le mois qu'elle laisserait « à
+ * émettre ». Le montant vient du planning (22/11) mais reste modifiable : c'est
+ * le document de l'autre logiciel qui fait foi. Le numéro, les dates et le PDF
+ * se recopient. L'envoi se dit « le même jour » par défaut, le cas courant d'un
+ * logiciel qui expédie lui-même.
  *
  * La pièce est contrôlée AVANT d'écrire la facture (`motifRefusFichier`, la
  * règle du dépôt) : un PDF refusé après coup laissait une facture sans pièce
  * que personne n'avait choisie.
  */
-export function FormulaireFactureEmise(
-  { brouillon, moisParDefaut, stockage, onFini }: {
-    /** Le brouillon d'où l'on part, ou `null` pour une facture sans planning. */
-    readonly brouillon: BrouillonDeFacture | null;
-    readonly moisParDefaut: Mois;
+export function FormulaireEmission(
+  { ligne, complementaire, stockage, onFini }: {
+    readonly ligne: LigneDuFacturier;
+    /** Une seconde facture pour une ligne déjà couverte, demandée explicitement. */
+    readonly complementaire: boolean;
     readonly stockage: StockageJustificatifs;
     /** Appelé une fois la facture enregistrée, avec la phrase à dire. */
     readonly onFini: (message: string) => void;
@@ -65,11 +76,9 @@ export function FormulaireFactureEmise(
   const id = useId();
   const aujourdhui = dateDuJour();
 
-  const [clientNom, setClientNom] = useState(brouillon?.clientNom ?? '');
-  const [montantSaisi, setMontantSaisi] = useState(
-    brouillon === null ? '' : String(brouillon.total).replace('.', ',')
-  );
-  const [mois, setMois] = useState<string>(brouillon?.mois ?? moisParDefaut);
+  // Un complément n'est pas le mois entier : reprendre le planning ferait
+  // compter deux fois ce que la première facture porte déjà.
+  const [montantSaisi, setMontantSaisi] = useState(complementaire ? '' : String(ligne.montant).replace('.', ','));
   const [numero, setNumero] = useState('');
   const [emiseLe, setEmiseLe] = useState<string>(aujourdhui);
   const [envoi, setEnvoi] = useState<Envoi>('meme_jour');
@@ -83,7 +92,7 @@ export function FormulaireFactureEmise(
   const [refus, setRefus] = useState<string | null>(null);
   const [enCours, setEnCours] = useState(false);
 
-  const client = faits.clients.find((c) => c.nom === clientNom.trim());
+  const client = clientDuCarnet(faits.clients, ligne.payeur);
   const formule = client?.delaiPaiement ?? FORMULE_PAR_DEFAUT;
   const echeanceCalculee = FORME_DATE.test(emiseLe) ? echeanceDe(dateISO(emiseLe), formule) : '';
   const echeance = echeanceSaisie ?? echeanceCalculee;
@@ -93,16 +102,16 @@ export function FormulaireFactureEmise(
    *
    * En franchise, la facture n'en porte pas ; à un client d'un autre État de
    * l'Union qui a un numéro de TVA, elle est autoliquidée. Dans les deux cas
-   * la proposer ferait recopier un montant que Tiime n'a pas facturé. Le
-   * régime est le même que celui de la rédaction (`regimeDeLaFacture`) : deux
+   * la proposer ferait recopier un montant que l'autre logiciel n'a pas
+   * facturé. Le régime est celui de la rédaction (`regimeDeLaFacture`) : deux
    * règles finiraient par ne plus s'accorder sur le même client.
    */
   const regime = useMemo(() => regimeDeLaFacture(
     emetteurDe(faits),
     client === undefined
-      ? { nom: clientNom, adresse: '', siret: '', pays: '', tvaIntracom: '', delaiPaiement: FORMULE_PAR_DEFAUT }
+      ? { nom: ligne.payeur, adresse: '', siret: '', pays: '', tvaIntracom: '', delaiPaiement: FORMULE_PAR_DEFAUT }
       : destinataireDe(client)
-  ), [faits, client, clientNom]);
+  ), [faits, client, ligne.payeur]);
   const tauxRetenu = regime === 'tva_francaise' ? taux : 0;
   const montant = lireMontant(montantSaisi);
   const tva = Number.isFinite(montant) ? Math.round(montant * tauxRetenu * 100) / 100 : Number.NaN;
@@ -115,26 +124,21 @@ export function FormulaireFactureEmise(
   }
 
   async function enregistrer(): Promise<void> {
-    if (!FORME_MOIS.test(mois)) { setRefus('Indique le mois que la facture couvre.'); return; }
     if (!Number.isFinite(montant)) { setRefus('Le montant hors taxes n’est pas un nombre.'); return; }
-    const libelle = brouillon !== null && brouillon.mois === mois
-      ? libelleDeLaFacture(brouillon)
-      : `Prestations — ${moisLong(mois)}`;
-    const resultat = enregistrerFactureEmise({
-      clientNom,
-      libelle,
+    const resultat = emettreSurLaLigne({
+      cle: ligne.cle,
+      complementaire,
       montant: euros(montant),
       tvaCollectee: euros(tva),
       numero,
       emiseLe: emiseLe as DateISO,
       envoyeeLe: envoi === 'pas_encore' ? null : (envoi === 'meme_jour' ? emiseLe : envoyeeLe) as DateISO,
-      echeanceLe: echeance as DateISO,
-      moisFacture: mois as Mois
+      echeanceLe: echeance as DateISO
     });
     if ('motif' in resultat) { setRefus(resultat.motif); return; }
     setRefus(null);
 
-    const dit = `Facture ${numero.trim()} enregistrée — aucun numéro de FREEL n’a été pris.`;
+    const dit = `${ligne.nom} : facture ${numero.trim()} enregistrée — aucun numéro de FREEL n’a été pris.`;
     if (fichier === null) { onFini(dit); return; }
     setEnCours(true);
     try {
@@ -152,7 +156,7 @@ export function FormulaireFactureEmise(
     } catch {
       // La facture est au livre ; c'est le stockage des pièces qui a manqué.
       // Le dire, plutôt que de laisser croire la pièce conservée.
-      onFini(`${dit} Le PDF n’a pas pu être conservé : joins-le depuis la liste.`);
+      onFini(`${dit} Le PDF n’a pas pu être conservé : joins-le depuis la ligne.`);
     } finally {
       setEnCours(false);
     }
@@ -160,29 +164,43 @@ export function FormulaireFactureEmise(
 
   return (
     /* `noValidate` : les refus se disent en phrases, par l'écriture elle-même
-       (`enregistrerFactureEmise`), et non par la bulle du navigateur — qui ne
-       sait pas dire pourquoi une échéance ne précède pas l'émission. */
+       (`emettreSurLaLigne`), et non par la bulle du navigateur — qui ne sait
+       pas dire pourquoi une échéance ne précède pas l'émission. */
     <form className={`${styles.panneau} ${styles.saisieFacture}`} noValidate onSubmit={(e) => { e.preventDefault(); void enregistrer(); }}>
-      <p className={styles.aide}>
-        Recopie ce que porte la facture de ton logiciel. FREEL ne lui donne pas
-        de numéro et n’en produit pas le document&nbsp;: elle entre au suivi —
-        envoi, échéance, règlement, relances.
+      <p className={styles.rappel}>
+        <span>{ligne.nom} — {ligne.payeur}</span>
+        <strong className={styles.rappelMontant}>
+          <Montant>{eur(ligne.montant)}</Montant> HT au planning
+        </strong>
+      </p>
+      {complementaire
+        ? (
+          <p className={styles.refus}>
+            Ce mois est déjà couvert par {ligne.factures.map((f) => f.recette.numero || 'une facture sans numéro').join(', ')}.
+            Une facture complémentaire s’y AJOUTE&nbsp;: si c’est la même facture, ne
+            l’enregistre pas — elle compterait deux fois au chiffre d’affaires.
+          </p>
+        )
+        : (
+          <p className={styles.aide}>
+            Recopie ce que porte la facture de ton logiciel. FREEL ne lui donne pas
+            de numéro et n’en produit pas le document&nbsp;: elle entre au suivi —
+            envoi, échéance, règlement, relances —, au nom de {ligne.payeur}, pour
+            {' '}{formaterJours(ligne.jours)} j de planning.
+          </p>
+        )}
+
+      <p className={styles.champ}>
+        <label className={styles.libelle} htmlFor={`${id}-numero`}>Numéro de la facture</label>
+        <input id={`${id}-numero`} className={styles.saisie} value={numero} required autoComplete="off"
+          spellCheck={false} onChange={(e) => setNumero(e.target.value)} aria-describedby={`${id}-numero-aide`} />
+        <span id={`${id}-numero-aide`} className={styles.aide}>Celui que ton logiciel lui a donné, tel quel.</span>
       </p>
 
       <p className={styles.champ}>
-        <label className={styles.libelle} htmlFor={`${id}-client`}>Client</label>
-        <input id={`${id}-client`} className={styles.saisie} value={clientNom} list={`${id}-clients`}
-          required onChange={(e) => setClientNom(e.target.value)} />
-        <datalist id={`${id}-clients`}>
-          {faits.clients.map((c) => <option key={c.id} value={c.nom} />)}
-        </datalist>
-      </p>
-
-      <p className={styles.champ}>
-        <label className={styles.libelle} htmlFor={`${id}-mois`}>Mois facturé</label>
-        <input id={`${id}-mois`} type="month" className={styles.saisie} value={mois} required
-          onChange={(e) => setMois(e.target.value)} />
-        <span className={styles.aide}>Celui des journées facturées, pas celui de l’émission.</span>
+        <label className={styles.libelle} htmlFor={`${id}-emise`}>Date d’émission</label>
+        <input id={`${id}-emise`} type="date" className={styles.saisie} value={emiseLe} max={aujourdhui}
+          required onChange={(e) => setEmiseLe(e.target.value)} />
       </p>
 
       <p className={styles.champ}>
@@ -190,9 +208,9 @@ export function FormulaireFactureEmise(
         <input id={`${id}-montant`} className={styles.saisie} inputMode="decimal" value={montantSaisi}
           required onChange={(e) => setMontantSaisi(e.target.value)} aria-describedby={`${id}-montant-aide`} />
         <span id={`${id}-montant-aide`} className={styles.aide}>
-          {brouillon !== null
-            ? <>Repris du planning&nbsp;: {formaterJours(brouillon.jours)} j pour <Montant>{eur(brouillon.total)}</Montant>.</>
-            : 'Le hors-taxes de la facture.'}
+          {complementaire
+            ? 'Le hors-taxes de la facture complémentaire seule.'
+            : <>Repris du planning&nbsp;: {formaterJours(ligne.jours)} j pour <Montant>{eur(ligne.montant)}</Montant>.</>}
         </span>
       </p>
 
@@ -219,19 +237,6 @@ export function FormulaireFactureEmise(
           </p>
         )}
 
-      <p className={styles.champ}>
-        <label className={styles.libelle} htmlFor={`${id}-numero`}>Numéro de la facture</label>
-        <input id={`${id}-numero`} className={styles.saisie} value={numero} required autoComplete="off"
-          spellCheck={false} onChange={(e) => setNumero(e.target.value)} aria-describedby={`${id}-numero-aide`} />
-        <span id={`${id}-numero-aide`} className={styles.aide}>Celui que ton logiciel lui a donné, tel quel.</span>
-      </p>
-
-      <p className={styles.champ}>
-        <label className={styles.libelle} htmlFor={`${id}-emise`}>Date d’émission</label>
-        <input id={`${id}-emise`} type="date" className={styles.saisie} value={emiseLe} max={aujourdhui}
-          required onChange={(e) => setEmiseLe(e.target.value)} />
-      </p>
-
       <fieldset className={styles.choix}>
         <legend className={styles.libelle}>Envoyée au client</legend>
         {([['meme_jour', 'Le même jour'], ['autre_jour', 'Un autre jour'], ['pas_encore', 'Pas encore']] as const)
@@ -251,16 +256,9 @@ export function FormulaireFactureEmise(
         </p>
       )}
 
-      <p className={styles.champ}>
-        <label className={styles.libelle} htmlFor={`${id}-echeance`}>Échéance</label>
-        <input id={`${id}-echeance`} type="date" className={styles.saisie} value={echeance} min={emiseLe}
-          required onChange={(e) => setEcheanceSaisie(e.target.value)} aria-describedby={`${id}-echeance-aide`} />
-        <span id={`${id}-echeance-aide`} className={styles.aide}>
-          {echeanceSaisie === null
-            ? `Calculée : ${libelleDelai(formule)}${client === undefined ? ' (client hors carnet : délai par défaut)' : ''}.`
-            : 'Celle que porte la facture.'}
-        </span>
-      </p>
+      <ChampEcheance id={id} valeur={echeance} min={emiseLe} saisie={echeanceSaisie !== null}
+        calculee={`${libelleDelai(formule)}${client === undefined ? ' (client hors carnet : délai par défaut)' : ''}`}
+        onChange={setEcheanceSaisie} />
 
       <p className={styles.champ}>
         <label className={styles.libelle} htmlFor={`${id}-pdf`}>La facture en PDF</label>
@@ -279,8 +277,144 @@ export function FormulaireFactureEmise(
 
       <div className={styles.ligneActions}>
         <button type="submit" className={styles.actionPrincipale} disabled={enCours}>
-          Enregistrer la facture
+          {complementaire ? 'Ajouter la facture complémentaire' : 'Enregistrer la facture'}
         </button>
+      </div>
+    </form>
+  );
+}
+
+/** L'échéance : calculée depuis l'émission tant qu'on ne l'a pas touchée, celle du document ensuite. */
+function ChampEcheance(
+  { id, valeur, min, saisie, calculee, onChange }: {
+    readonly id: string;
+    readonly valeur: string;
+    readonly min: string;
+    readonly saisie: boolean;
+    /** La formule qui la calcule, dite. */
+    readonly calculee: string;
+    readonly onChange: (v: string) => void;
+  }
+) {
+  return (
+    <p className={styles.champ}>
+      <label className={styles.libelle} htmlFor={`${id}-echeance`}>Échéance</label>
+      <input id={`${id}-echeance`} type="date" className={styles.saisie} value={valeur} min={min}
+        required onChange={(e) => onChange(e.target.value)} aria-describedby={`${id}-echeance-aide`} />
+      <span id={`${id}-echeance-aide`} className={styles.aide}>
+        {saisie ? 'Celle que porte la facture.' : `Calculée : ${calculee}.`}
+      </span>
+    </p>
+  );
+}
+
+/**
+ * « Corriger » : dire ce que porte vraiment la facture de l'autre logiciel.
+ *
+ * ─────────────────────────────────────────────────────────────────────────
+ * LE MIROIR SE CORRIGE
+ * ─────────────────────────────────────────────────────────────────────────
+ *
+ * Une reprise de l'ancienne version porte un numéro et une date approximatifs
+ * — le premier du mois —, souvent le nom du client final ; une facture
+ * recopiée, une faute de frappe. FREEL n'a imprimé aucun de ces documents : les
+ * corriger pour qu'ils disent ce que porte la facture réelle est légitime, et
+ * c'est le seul geste qui reste au propriétaire pour ses reprises.
+ *
+ * Le montant n'y est pas : il ne se corrige pas sans toucher au chiffre
+ * d'affaires déclaré, et ce n'est pas ce qu'une reprise a de faux. L'envoi et
+ * le règlement ont leurs propres gestes. Le mois est proposé — celui que la
+ * facture couvre aujourd'hui — et toujours écrit : redatée au 2 du mois
+ * suivant, une reprise glisserait sinon sur la ligne d'après.
+ */
+export function FormulaireCorrection(
+  { facture, ligne, onFini }: {
+    readonly facture: FactureSuivie<Recette>;
+    /** La ligne d'où l'on corrige, ou `null` depuis « Sans mission ». */
+    readonly ligne: LigneDuFacturier | null;
+    readonly onFini: (message: string) => void;
+  }
+) {
+  const faits = useFaits((e) => e.faits);
+  const id = useId();
+  const aujourdhui = dateDuJour();
+  const r = facture.recette;
+  const emiseAvant = r.emiseLe ?? aujourdhui;
+  const echeanceAvant = facture.echeanceLe ?? emiseAvant;
+
+  const [numero, setNumero] = useState(r.numero);
+  const [emiseLe, setEmiseLe] = useState<string>(emiseAvant);
+  const [echeanceSaisie, setEcheanceSaisie] = useState<string | null>(null);
+  const [clientNom, setClientNom] = useState(r.clientNom);
+  const [mois, setMois] = useState<string>(moisFactureDe(r) ?? ligne?.mois ?? aujourdhui.slice(0, 7));
+  const [refus, setRefus] = useState<string | null>(null);
+
+  const formule = clientDuCarnet(faits.clients, clientNom)?.delaiPaiement ?? FORMULE_PAR_DEFAUT;
+  /* Redatée, une reprise reprend l'échéance que son délai donne : celle d'avant
+     venait d'une date approximative. Inchangée, elle garde la sienne — c'est
+     celle du document. */
+  const echeance = echeanceSaisie
+    ?? (emiseLe === emiseAvant || !FORME_DATE.test(emiseLe) ? echeanceAvant : echeanceDe(dateISO(emiseLe), formule));
+  const autreQueLePayeur = ligne !== null && cleDuNom(clientNom) !== cleDuNom(ligne.payeur);
+
+  function corriger(): void {
+    const motif = corrigerFacture(r.id, {
+      numero, emiseLe: emiseLe as DateISO, echeanceLe: echeance as DateISO, clientNom, moisFacture: mois as Mois
+    });
+    if (motif !== null) { setRefus(motif); return; }
+    onFini(`Facture ${numero.trim()} corrigée.`);
+  }
+
+  return (
+    <form className={`${styles.panneau} ${styles.saisieFacture}`} noValidate onSubmit={(e) => { e.preventDefault(); corriger(); }}>
+      <p className={styles.aide}>
+        Avec un autre logiciel, FREEL est le miroir de celui qui fait foi&nbsp;:
+        corrige ici ce que porte la facture réelle. La correction remplace
+        l’ancienne valeur — FREEL n’en garde pas l’historique.
+      </p>
+
+      <p className={styles.champ}>
+        <label className={styles.libelle} htmlFor={`${id}-numero`}>Numéro de la facture</label>
+        <input id={`${id}-numero`} className={styles.saisie} value={numero} required autoComplete="off"
+          spellCheck={false} onChange={(e) => setNumero(e.target.value)} />
+      </p>
+
+      <p className={styles.champ}>
+        <label className={styles.libelle} htmlFor={`${id}-emise`}>Date d’émission</label>
+        <input id={`${id}-emise`} type="date" className={styles.saisie} value={emiseLe} max={aujourdhui}
+          required onChange={(e) => setEmiseLe(e.target.value)} />
+      </p>
+
+      <ChampEcheance id={id} valeur={echeance} min={emiseLe}
+        saisie={echeanceSaisie !== null || emiseLe === emiseAvant}
+        calculee={libelleDelai(formule)} onChange={setEcheanceSaisie} />
+
+      <p className={styles.champ}>
+        <label className={styles.libelle} htmlFor={`${id}-payeur`}>Payeur</label>
+        <input id={`${id}-payeur`} className={styles.saisie} value={clientNom} list={`${id}-payeurs`}
+          required onChange={(e) => setClientNom(e.target.value)} aria-describedby={`${id}-payeur-aide`} />
+        <datalist id={`${id}-payeurs`}>
+          {[...new Set([...(ligne === null ? [] : [ligne.payeur]), ...faits.clients.map((c) => c.nom)])]
+            .map((n) => <option key={n} value={n} />)}
+        </datalist>
+        <span id={`${id}-payeur-aide`} className={styles.aide}>
+          {autreQueLePayeur
+            ? `Le nom que porte la facture. Le payeur de cette ligne est ${ligne.payeur}.`
+            : 'Le nom que porte la facture.'}
+        </span>
+      </p>
+
+      <p className={styles.champ}>
+        <label className={styles.libelle} htmlFor={`${id}-mois`}>Mois facturé</label>
+        <input id={`${id}-mois`} type="month" className={styles.saisie} value={mois} required
+          onChange={(e) => setMois(e.target.value)} />
+        <span className={styles.aide}>Celui des journées facturées, pas celui de l’émission.</span>
+      </p>
+
+      {refus !== null && <p className={styles.refus} role="alert">{refus}</p>}
+
+      <div className={styles.ligneActions}>
+        <button type="submit" className={styles.actionPrincipale}>Enregistrer la correction</button>
       </div>
     </form>
   );

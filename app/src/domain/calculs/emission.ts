@@ -39,17 +39,68 @@ export function emiseParFreel(r: { readonly emisePar?: ModeEmission }): boolean 
  * Le mois qu'une facture couvre — le seul lecteur de `moisFacture`.
  *
  * Le mois DIT d'abord : la facture d'août émise le 2 septembre couvre août.
- * Faute de lui (toute facture d'avant le schéma 29, et celles que FREEL émet
- * depuis le brouillon du mois), le mois d'émission — la règle que suivait
- * déjà « facture déjà émise » : en changer pour les seules factures
- * anciennes ferait dire deux choses différentes au brouillon et à la liste
- * des mois en attente. `null` pour un brouillon : rien n'est facturé.
+ * Faute de lui, celui que porte un numéro de reprise (`moisDuNumeroDeReprise`) ;
+ * à défaut, le mois d'émission — la règle que suivait déjà « facture déjà
+ * émise » : en changer pour les seules factures anciennes ferait dire deux
+ * choses différentes au brouillon et aux lignes du facturier. `null` pour un
+ * brouillon : rien n'est facturé.
  */
 export function moisFactureDe(
-  r: { readonly moisFacture?: Mois | null; readonly emiseLe: DateISO | null }
+  r: { readonly moisFacture?: Mois | null; readonly emiseLe: DateISO | null; readonly numero?: string }
 ): Mois | null {
   if (r.emiseLe === null) return null;
-  return r.moisFacture ?? (r.emiseLe.slice(0, 7) as Mois);
+  return r.moisFacture ?? moisDuNumeroDeReprise(r.numero ?? '') ?? (r.emiseLe.slice(0, 7) as Mois);
+}
+
+/** `AAAA-MM-JJ-NNNNNN` : la date, puis six chiffres de rang. */
+const FORME_REPRISE = /^(\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])-\d{6}$/u;
+
+/**
+ * Le mois facturé que porte un numéro de l'ancienne version, ou `null`.
+ *
+ * ─────────────────────────────────────────────────────────────────────────
+ * LA DATE DU NUMÉRO EST CELLE DU MOIS FACTURÉ, PAS CELLE DE L'ENVOI
+ * ─────────────────────────────────────────────────────────────────────────
+ *
+ * L'ancienne version numérotait `AAAA-MM-JJ-NNNNNN`, daté du DERNIER jour du
+ * mois facturé (`formatInvoiceNumber`, appelé sur la fin du mois). Reprises
+ * avant le schéma 29, ses factures ne disent pas leur mois, et leur date
+ * d'émission est approximative — l'envoi, ou le premier du mois à défaut.
+ * Lue à cette date, la facture de novembre envoyée le 2 décembre couvrait
+ * décembre : novembre paraissait à facturer, et c'est ainsi que des mois déjà
+ * facturés ont été enregistrés une seconde fois depuis l'autre logiciel.
+ *
+ * Seule cette forme est lue : une date ET six chiffres de rang. Les numéros
+ * de FREEL (`AAAA-NNN`) et ceux d'un autre logiciel n'en disent rien, et
+ * deviner un mois dans « F-2026-08 » serait l'inventer.
+ */
+export function moisDuNumeroDeReprise(numero: string): Mois | null {
+  const m = FORME_REPRISE.exec(numero.trim());
+  return m === null ? null : `${m[1] as string}-${m[2] as string}` as Mois;
+}
+
+/** Un numéro de la suite que FREEL tient lui-même, `AAAA-NNN`. */
+const FORME_SUITE_FREEL = /^\d{4}-\d+$/u;
+
+/**
+ * La facture se corrige-t-elle ici — numéro, date d'émission, payeur, mois ?
+ *
+ * ─────────────────────────────────────────────────────────────────────────
+ * LE MIROIR SE CORRIGE, LE REGISTRE NON
+ * ─────────────────────────────────────────────────────────────────────────
+ *
+ * Avec un autre logiciel, FREEL n'est que le miroir de celui qui fait foi :
+ * une facture recopiée avec une faute de frappe, une reprise portant un numéro
+ * et une date approximatifs, se corrigent pour dire ce que porte le document
+ * réel. Rien ne s'y oppose, puisque FREEL n'en a imprimé aucun.
+ *
+ * Sauf une facture que FREEL a numérotée dans SA suite (`AAAA-NNN`) : son
+ * document existe, le client l'a reçu, et changer son numéro le rendrait libre
+ * — `prochainNumero` le redonnerait à la facture suivante le jour où l'on
+ * revient à FREEL, deux documents sous un même numéro.
+ */
+export function seCorrigeIci(r: { readonly emisePar?: ModeEmission; readonly numero: string }): boolean {
+  return !emiseParFreel(r) || !FORME_SUITE_FREEL.test(r.numero.trim());
 }
 
 /** Un numéro tel qu'il se compare : sans blancs autour, sans casse. */

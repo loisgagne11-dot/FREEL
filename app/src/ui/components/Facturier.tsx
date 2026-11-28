@@ -42,20 +42,24 @@ import {
 } from '../../domain/calculs/brouillon';
 import styles from './Facturier.module.css';
 import { sousRouteDuBrouillon } from '../adresseBrouillon';
-import { emiseParFreel } from '../../domain/calculs/emission';
+import { emiseParFreel, seCorrigeIci } from '../../domain/calculs/emission';
+import type { LigneDuFacturier } from '../../state/selecteurs.lignes';
+import type { ContexteDeFacture } from './Facturier.externe';
 import { type NavigateurPieces, navigateurReel, ouvrirPiece } from '../../infra/justificatifs.ouverture';
 import { PanneauEnvoi } from './Facturier.envoi';
 
 /*
- * Les factures émises dans un autre logiciel ont leur haut de facturier et leur
- * formulaire, chacun dans son paquet : avec FREEL, personne ne les télécharge,
- * et le facturier — déjà l'écran le plus consulté de la fin de mois — n'a pas
- * à les attendre.
+ * Les factures émises dans un autre logiciel ont leur liste de lignes et leurs
+ * volets, chacun dans son paquet : avec FREEL, personne ne les télécharge, et
+ * le facturier — déjà l'écran le plus consulté de la fin de mois — n'a pas à
+ * les attendre.
  */
-const FacturesAEnregistrer = lazy(() => import('./Facturier.externe')
-  .then((m) => ({ default: m.FacturesAEnregistrer })));
-const FormulaireFactureEmise = lazy(() => import('./Facturier.enregistrement')
-  .then((m) => ({ default: m.FormulaireFactureEmise })));
+const LignesDuFacturier = lazy(() => import('./Facturier.externe')
+  .then((m) => ({ default: m.LignesDuFacturier })));
+const FormulaireEmission = lazy(() => import('./Facturier.enregistrement')
+  .then((m) => ({ default: m.FormulaireEmission })));
+const FormulaireCorrection = lazy(() => import('./Facturier.enregistrement')
+  .then((m) => ({ default: m.FormulaireCorrection })));
 
 /**
  * Le facturier — toutes les factures, et ce qu'on peut en faire.
@@ -197,8 +201,10 @@ export function Facturier(
   const [refusEnvoi, setRefusEnvoi] = useState<string | null>(null);
   const [limite, setLimite] = useState(LIGNES_PAR_PAGE);
   const [refus, setRefus] = useState<string | null>(null);
-  /** Le formulaire d'une facture émise ailleurs : depuis un brouillon, ou vierge (`null`). */
-  const [aEnregistrer, setAEnregistrer] = useState<{ readonly brouillon: BrouillonDeFacture | null } | null>(null);
+  /** Le volet « Émise » d'une ligne d'un autre logiciel — ou d'une facture complémentaire, dite. */
+  const [aEmettre, setAEmettre] = useState<{ readonly ligne: LigneDuFacturier; readonly complementaire: boolean } | null>(null);
+  /** Le volet « Corriger » d'une facture recopiée, depuis sa ligne ou depuis « Sans mission ». */
+  const [aCorriger, setACorriger] = useState<{ readonly facture: FactureSuivie<Recette>; readonly ligne: LigneDuFacturier | null } | null>(null);
   const [moisLocal, setMoisLocal] = useState<Mois>(() => moisCourant());
   const moisPartage = mois ?? moisLocal;
   const changerMois = onMois ?? setMoisLocal;
@@ -273,6 +279,41 @@ export function Facturier(
       : `Brouillon supprimé, son numéro ${f.recette.numero} est de nouveau libre.`));
   }
 
+  /*
+   * LA RANGÉE D'UNE FACTURE, UNE SEULE FOIS. La liste de FREEL et les lignes
+   * d'un autre logiciel la rendent toutes deux : deux jeux de boutons pour une
+   * même facture finiraient par ne plus faire la même chose. Seuls changent,
+   * avec un autre logiciel, les mots — « Envoyée le… », « Encaissée le… » — et
+   * « Corriger », que n'a pas une facture de la suite de FREEL.
+   */
+  function rendreFacture(f: FactureSuivie<Recette>, contexte: ContexteDeFacture | null = null) {
+    const corrigeable = externe && f.recette.emiseLe !== null && seCorrigeIci(f.recette)
+      && f.statut !== 'annulee' && f.statut !== 'annulation';
+    return (
+      <Ligne
+        key={f.recette.id}
+        facture={f}
+        externe={externe}
+        dansLaLigne={contexte?.ligne != null}
+        auNomDe={contexte?.auNomDe ?? null}
+        onEncaisser={() => { setRefus(null); setAEncaisser(f); }}
+        onAnnuler={() => annuler(f)}
+        onJeter={() => jeter(f)}
+        onRelancer={() => setARelancer(f)}
+        onEnvoyer={() => { setRefusEnvoi(null); setAEnvoyer(f); }}
+        onRevoir={onRevoir === undefined || f.recette.numero === '' || !emiseParFreel(f.recette)
+          ? undefined
+          : () => onRevoir(f.recette.numero)}
+        onReprendre={onReprendre === undefined ? undefined : () => onReprendre(f.recette.id)}
+        onJustifier={() => setAJustifier(f)}
+        onOuvrirPiece={f.recette.justificatifId == null
+          ? undefined
+          : () => ouvrir(f.recette.justificatifId as string)}
+        onCorriger={corrigeable ? () => setACorriger({ facture: f, ligne: contexte?.ligne ?? null }) : undefined}
+      />
+    );
+  }
+
   return (
     <>
       <BarrePeriode
@@ -281,14 +322,9 @@ export function Facturier(
         onDecaler={(pas) => { setDecalage((d) => d + pas); setLimite(LIGNES_PAR_PAGE); }}
       />
 
-      {externe
-        ? (
-          <Suspense fallback={null}>
-            <FacturesAEnregistrer mois={moisPartage} onMois={changerMois}
-              onEnregistrer={(b) => setAEnregistrer({ brouillon: b })} />
-          </Suspense>
-        )
-        : <BrouillonDuMois mois={moisPartage} onMois={changerMois} />}
+      {/* Avec un autre logiciel, pas de brouillon du mois : ses lignes le
+          remplacent, plus bas, toutes à la fois. */}
+      {!externe && <BrouillonDuMois mois={moisPartage} onMois={changerMois} />}
 
       <div className={styles.grille}>
         <Chiffre libelle="Reste à rentrer" valeur={eur(etat.resteARentrer)} />
@@ -319,102 +355,84 @@ export function Facturier(
         )}
       </div>
 
-      <section className={styles.carte} aria-labelledby="titre-facturier">
-        <header className={styles.entete}>
-          <h2 id="titre-facturier" className={styles.titreCarte}>
-            Factures
-            <Info libelle="Quelle date range les factures">
-              Celle d’ÉMISSION — celle que porte le document, et celle qu’on a
-              en tête en cherchant «&nbsp;la facture de juin&nbsp;». Filtrer sur
-              l’encaissement ferait sortir de juin une facture émise en juin et
-              réglée en août, alors que c’est justement celle qu’on cherche
-              quand on relance. Les brouillons restent visibles quelle que soit
-              la période&nbsp;: un brouillon caché est un brouillon oublié, et
-              il retient un numéro.
-            </Info>
-          </h2>
-          {/* Avec un autre logiciel, FREEL ne rédige pas : le geste de l'en-tête
-              devient celui de recopier une facture émise, sans planning
-              derrière — un acompte, une prestation ponctuelle. */}
-          {externe
-            ? (
-              <button type="button" className={styles.actionPrincipale}
-                onClick={() => setAEnregistrer({ brouillon: null })}>
-                Enregistrer une facture
-              </button>
-            )
-            : (
+      {/* LA LISTE D'UN AUTRE LOGICIEL EST CELLE DE SES LIGNES (28/11) : plus de
+          bouton qui recopie une facture sans ligne — la recette orpheline
+          qu'il créait n'était rattachée à rien. */}
+      {externe
+        ? (
+          <Suspense fallback={<p role="status" className={styles.aide}>Chargement…</p>}>
+            <LignesDuFacturier periode={periode} parPage={LIGNES_PAR_PAGE} rendreFacture={rendreFacture}
+              onEmettre={(ligne, complementaire) => setAEmettre({ ligne, complementaire })} />
+          </Suspense>
+        )
+        : (
+          <section className={styles.carte} aria-labelledby="titre-facturier">
+            <header className={styles.entete}>
+              <h2 id="titre-facturier" className={styles.titreCarte}>
+                Factures
+                <Info libelle="Quelle date range les factures">
+                  Celle d’ÉMISSION — celle que porte le document, et celle qu’on a
+                  en tête en cherchant «&nbsp;la facture de juin&nbsp;». Filtrer sur
+                  l’encaissement ferait sortir de juin une facture émise en juin et
+                  réglée en août, alors que c’est justement celle qu’on cherche
+                  quand on relance. Les brouillons restent visibles quelle que soit
+                  la période&nbsp;: un brouillon caché est un brouillon oublié, et
+                  il retient un numéro.
+                </Info>
+              </h2>
               <button type="button" className={styles.actionPrincipale} onClick={onNouvelle}>
                 Nouvelle facture
               </button>
-            )}
-        </header>
+            </header>
 
-        <div className={styles.filtres} role="group" aria-label="Filtrer par état">
-          {FILTRES.map((f) => {
-            const n = f.id === 'tout' ? etat.factures.length : etat.parStatut[f.id];
-            return (
-              <button
-                key={f.id}
-                type="button"
-                className={`${styles.filtre} ${filtre === f.id ? styles.filtreActif : ''}`}
-                aria-pressed={filtre === f.id}
-                onClick={() => { setFiltre(f.id); setLimite(LIGNES_PAR_PAGE); }}
-              >
-                {f.libelle}
-                <span className={styles.compteur}>{n}</span>
-              </button>
-            );
-          })}
-        </div>
+            <div className={styles.filtres} role="group" aria-label="Filtrer par état">
+              {FILTRES.map((f) => {
+                const n = f.id === 'tout' ? etat.factures.length : etat.parStatut[f.id];
+                return (
+                  <button
+                    key={f.id}
+                    type="button"
+                    className={`${styles.filtre} ${filtre === f.id ? styles.filtreActif : ''}`}
+                    aria-pressed={filtre === f.id}
+                    onClick={() => { setFiltre(f.id); setLimite(LIGNES_PAR_PAGE); }}
+                  >
+                    {f.libelle}
+                    <span className={styles.compteur}>{n}</span>
+                  </button>
+                );
+              })}
+            </div>
 
-        {visibles.length === 0
-          ? (
-            /* Aucune action ici : « Nouvelle facture » est déjà dans l'en-tête
-               de la carte, à deux centimètres. Deux boutons identiques dans le
-               même cadre font hésiter sur ce qui les distingue. */
-            <Vide
-              message={filtre === 'tout'
-                ? `Aucune facture sur cette période. ${externe ? 'Enregistre' : 'Émets'}-en une, ou élargis la période.`
-                : 'Aucune facture dans cet état sur cette période.'}
-            />
-          )
-          : (
-            <ul className={styles.liste}>
-              {visibles.map((f) => (
-                <Ligne
-                  key={f.recette.id}
-                  facture={f}
-                  onEncaisser={() => { setRefus(null); setAEncaisser(f); }}
-                  onAnnuler={() => annuler(f)}
-                  onJeter={() => jeter(f)}
-                  onRelancer={() => setARelancer(f)}
-                  onEnvoyer={() => { setRefusEnvoi(null); setAEnvoyer(f); }}
-                  onRevoir={onRevoir === undefined || f.recette.numero === '' || !emiseParFreel(f.recette)
-                    ? undefined
-                    : () => onRevoir(f.recette.numero)}
-                  onReprendre={onReprendre === undefined ? undefined : () => onReprendre(f.recette.id)}
-                  onJustifier={() => setAJustifier(f)}
-                  onOuvrirPiece={f.recette.justificatifId == null
-                    ? undefined
-                    : () => ouvrir(f.recette.justificatifId as string)}
+            {visibles.length === 0
+              ? (
+                /* Aucune action ici : « Nouvelle facture » est déjà dans l'en-tête
+                   de la carte, à deux centimètres. Deux boutons identiques dans le
+                   même cadre font hésiter sur ce qui les distingue. */
+                <Vide
+                  message={filtre === 'tout'
+                    ? 'Aucune facture sur cette période. Émets-en une, ou élargis la période.'
+                    : 'Aucune facture dans cet état sur cette période.'}
                 />
-              ))}
-            </ul>
-          )}
+              )
+              : (
+                <ul className={styles.liste}>
+                  {visibles.map((f) => rendreFacture(f))}
+                </ul>
+              )}
 
-        {restantes > 0 && (
-          <button
-            type="button"
-            className={styles.actionSecondaire}
-            onClick={() => setLimite((n) => n + LIGNES_PAR_PAGE)}
-          >
-            Voir {Math.min(restantes, LIGNES_PAR_PAGE)} facture
-            {Math.min(restantes, LIGNES_PAR_PAGE) > 1 ? 's' : ''} de plus
-            {' '}({restantes} restante{restantes > 1 ? 's' : ''})
-          </button>
+            {restantes > 0 && (
+              <button
+                type="button"
+                className={styles.actionSecondaire}
+                onClick={() => setLimite((n) => n + LIGNES_PAR_PAGE)}
+              >
+                Voir {Math.min(restantes, LIGNES_PAR_PAGE)} facture
+                {Math.min(restantes, LIGNES_PAR_PAGE) > 1 ? 's' : ''} de plus
+                {' '}({restantes} restante{restantes > 1 ? 's' : ''})
+              </button>
+            )}
+          </section>
         )}
-      </section>
 
       <Sheet
         ouvert={aEncaisser !== null}
@@ -442,17 +460,33 @@ export function Facturier(
       </Sheet>
 
       <Sheet
-        ouvert={aEnregistrer !== null}
-        titre="Enregistrer une facture émise"
-        onFermer={() => setAEnregistrer(null)}
+        ouvert={aEmettre !== null}
+        titre={aEmettre?.complementaire === true ? 'Facture complémentaire' : 'Facture émise'}
+        onFermer={() => setAEmettre(null)}
       >
-        {aEnregistrer !== null && (
+        {aEmettre !== null && (
           <Suspense fallback={<p role="status" className={styles.aide}>Chargement…</p>}>
-            <FormulaireFactureEmise
-              brouillon={aEnregistrer.brouillon}
-              moisParDefaut={moisPartage}
+            <FormulaireEmission
+              ligne={aEmettre.ligne}
+              complementaire={aEmettre.complementaire}
               stockage={stockage}
-              onFini={(message) => { setAEnregistrer(null); signaler(message); }}
+              onFini={(message) => { setAEmettre(null); signaler(message); }}
+            />
+          </Suspense>
+        )}
+      </Sheet>
+
+      <Sheet
+        ouvert={aCorriger !== null}
+        titre="Corriger la facture"
+        onFermer={() => setACorriger(null)}
+      >
+        {aCorriger !== null && (
+          <Suspense fallback={<p role="status" className={styles.aide}>Chargement…</p>}>
+            <FormulaireCorrection
+              facture={aCorriger.facture}
+              ligne={aCorriger.ligne}
+              onFini={(message) => { setACorriger(null); signaler(message); }}
             />
           </Suspense>
         )}
@@ -503,9 +537,21 @@ export function Facturier(
 function Ligne(
   {
     facture, onEncaisser, onAnnuler, onJeter, onRelancer, onEnvoyer, onJustifier, onRevoir, onReprendre,
-    onOuvrirPiece
+    onOuvrirPiece, onCorriger, externe = false, dansLaLigne = false, auNomDe = null
   }: {
     readonly facture: FactureSuivie<Recette>;
+    /** Les mots d'un autre logiciel : « Envoyée le… », « Encaissée le… », « Joindre le PDF ». */
+    readonly externe?: boolean;
+    /**
+     * Rendue sous la ligne qu'elle couvre : la ligne porte déjà le nom que FREEL
+     * gère, la facture ne répète que son numéro. Son libellé — « Prestation »
+     * d'une reprise — ferait lire deux noms pour une seule facture.
+     */
+    readonly dansLaLigne?: boolean;
+    /** Le nom que porte la facture, quand ce n'est pas celui du payeur de sa ligne. */
+    readonly auNomDe?: string | null;
+    /** `undefined` quand la facture ne se corrige pas ici. Voir `seCorrigeIci`. */
+    readonly onCorriger?: (() => void) | undefined;
     readonly onEncaisser: () => void;
     readonly onAnnuler: () => void;
     readonly onJeter: () => void;
@@ -523,19 +569,27 @@ function Ligne(
   const designation = `${r.numero || 'sans numéro'}, ${r.clientNom || 'client non renseigné'}`;
 
   return (
-    <li className={styles.ligne}>
+    <li className={dansLaLigne ? styles.factureDeLaLigne : styles.ligne}>
       <span className={styles.ligneTitre}>
         <span className={styles.ligneLibelle}>
-          {r.libelle || 'Sans désignation'}
+          {dansLaLigne ? `Facture ${r.numero || 'sans numéro'}` : (r.libelle || 'Sans désignation')}
         </span>
         <MontantsDeLigne recette={r} />
       </span>
 
       <span className={styles.ligneMeta}>
         <Statut libelle={LIBELLE_STATUT[statut]} ton={TONS[statut]} signe={statut === 'envoyee' ? '→' : undefined} />
-        <span>{r.clientNom || 'Client non renseigné'}</span>
-        <span aria-hidden="true">·</span>
-        <span>{r.numero || 'Sans numéro'}</span>
+        {/* Sous sa ligne, le payeur est déjà dit : la facture ne dit son nom que
+            s'il diffère — une reprise au nom du client final, sur la ligne de
+            l'intermédiaire qui paie. */}
+        {!dansLaLigne && (
+          <>
+            <span>{r.clientNom || 'Client non renseigné'}</span>
+            <span aria-hidden="true">·</span>
+            <span>{r.numero || 'Sans numéro'}</span>
+          </>
+        )}
+        {dansLaLigne && auNomDe !== null && <span>au nom de {auNomDe}</span>}
         {/* Dit, parce que c'est ce qui explique l'absence de « Revoir la
             facture » : son document est celui de l'autre logiciel. */}
         {!emiseParFreel(r) && (
@@ -599,7 +653,7 @@ function Ligne(
             reçu, et on ne savait pas répondre à « je ne l'ai jamais reçue ». */}
         {(statut === 'emise' || (statut === 'en_retard' && r.envoyeeLe == null)) && (
           <button type="button" className={styles.actionLigne} onClick={onEnvoyer}>
-            Marquer envoyée
+            {externe ? 'Envoyée le…' : 'Marquer envoyée'}
           </button>
         )}
         {/* Partie, elle se corrige tant qu'elle attend son règlement : c'est la
@@ -611,7 +665,7 @@ function Ligne(
         )}
         {(statut === 'emise' || statut === 'envoyee' || statut === 'en_retard') && (
           <button type="button" className={styles.actionLigne} onClick={onEncaisser}>
-            Enregistrer le règlement
+            {externe ? 'Encaissée le…' : 'Enregistrer le règlement'}
           </button>
         )}
         {/* L'application désignait déjà « précisément celle qu'il faut
@@ -675,8 +729,18 @@ function Ligne(
           </button>
         )}
         <button type="button" className={styles.actionSecondaire} onClick={onJustifier}>
-          {r.justificatifId != null ? 'Pièce jointe' : 'Joindre une pièce'}
+          {externe
+            ? (r.justificatifId != null ? 'Remplacer le PDF' : 'Joindre le PDF')
+            : (r.justificatifId != null ? 'Pièce jointe' : 'Joindre une pièce')}
         </button>
+        {/* FREEL n'est que le miroir de l'autre logiciel : une reprise au
+            numéro et à la date approximatifs, une faute de frappe, se
+            corrigent pour dire ce que porte le document réel. */}
+        {onCorriger !== undefined && (
+          <button type="button" className={styles.actionSecondaire} onClick={onCorriger}>
+            Corriger
+          </button>
+        )}
       </span>
     </li>
   );

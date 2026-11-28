@@ -1,29 +1,29 @@
 /**
- * La facture du mois, avant qu'elle existe — et les mois qui l'attendent.
+ * La facture du mois, avant qu'elle existe — et ce que le planning en doit.
  *
  * ─────────────────────────────────────────────────────────────────────────
  * POURQUOI UN MODULE À PART DE `selecteurs.facture`
  * ─────────────────────────────────────────────────────────────────────────
  *
- * « À faire » compte désormais les mois à enregistrer, et son calcul est
- * chargé au démarrage du Pilote. Il lisait le brouillon du mois dans
+ * « À faire » compte les lignes à émettre, et son calcul est chargé au
+ * démarrage du Pilote. Il lisait le brouillon du mois dans
  * `selecteurs.facture`, qui emporte avec lui les mentions obligatoires, le
  * calcul d'amende et la réédition : tout le Pilote aurait attendu un document
  * qu'il ne montre pas. Le brouillon ne dépend que du planning ; il vit ici,
- * et `selecteurs.facture` le réexporte pour ses lecteurs d'avant.
+ * et `selecteurs.facture` le réexporte pour ses lecteurs d'avant. Les lignes
+ * du facturier d'un autre logiciel vivent dans `selecteurs.lignes`, et lisent
+ * d'ici la valorisation du planning (`lignesDuPlanning`).
  */
 
-import type { DateISO, Mois } from '../domain/types';
+import type { Mois } from '../domain/types';
 import { euros } from '../domain/types';
 import {
   type BrouillonDeFacture, type FactureEmise, type LigneDeBrouillon, brouillonsDuMois,
   cleDuBrouillon, ventilerParFacturation
 } from '../domain/calculs/brouillon';
-import { MOIS_EN_ATTENTE_MAX, moisFactureDe } from '../domain/calculs/emission';
-import { decalerMois } from '../domain/calculs/periode';
+import { moisFactureDe } from '../domain/calculs/emission';
 import { previsionDuMois } from '../domain/calculs/prevision';
-import type { Faits, Recette } from './schema';
-import { dateDuJour } from './selecteurs';
+import type { Faits } from './schema';
 import { libelleDeLaLigne, planningsDuMois } from './selecteurs.prevision';
 
 /**
@@ -58,7 +58,20 @@ export function brouillonsDeFacture(
   faits: Faits,
   m: Mois
 ): readonly BrouillonDeFacture[] {
-  const lignes: LigneDeBrouillon[] = planningsDuMois(faits, m)
+  return brouillonsDuMois(m, lignesDuPlanning(faits, m), facturesEmisesDuMois(faits, m));
+}
+
+/**
+ * Ce que le planning du mois doit à chaque payeur, client opérationnel par
+ * client opérationnel — valorisé.
+ *
+ * La seule valorisation : le brouillon de FREEL et les lignes du facturier
+ * d'un autre logiciel la lisent toutes deux. Deux calculs du « montant du
+ * mois » finiraient par ne pas tomber d'accord, et la ligne enregistrée
+ * depuis l'autre logiciel ne collerait plus au brouillon du même mois.
+ */
+export function lignesDuPlanning(faits: Faits, m: Mois): readonly LigneDeBrouillon[] {
+  return planningsDuMois(faits, m)
     .flatMap(({ mission, entite, planning }) => {
       const libelle = libelleDeLaLigne(mission, entite);
       // Le client qui REÇOIT la facture, et non celui chez qui l'on travaille :
@@ -78,8 +91,6 @@ export function brouillonsDeFacture(
         });
     })
     .filter((l) => l.clientNom !== '');
-
-  return brouillonsDuMois(m, lignes, facturesEmisesDuMois(faits, m));
 }
 
 /**
@@ -95,7 +106,7 @@ export function brouillonsDeFacture(
  *
  * Une facture annulée par un avoir ne couvre plus rien : l'avoir l'a effacée,
  * et la compter laisserait le mois « déjà facturé » alors qu'il est à
- * refacturer — sorti à jamais de la liste des mois en attente.
+ * refacturer — et le brouillon ne proposerait plus de l'émettre.
  */
 function facturesEmisesDuMois(faits: Faits, m: Mois): ReadonlyMap<string, FactureEmise> {
   const annulees = new Set(faits.recettes.flatMap((r) =>
@@ -114,83 +125,4 @@ function facturesEmisesDuMois(faits: Faits, m: Mois): ReadonlyMap<string, Factur
     });
   }
   return parClient;
-}
-
-/**
- * Les factures déjà au livre qui couvrent PEUT-ÊTRE ce mois en attente.
- *
- * ─────────────────────────────────────────────────────────────────────────
- * LE MOIS QU'ON NE POUVAIT PAS FAIRE SORTIR DE LA LISTE
- * ─────────────────────────────────────────────────────────────────────────
- *
- * Une facture d'avant le schéma 29 ne dit pas son mois : elle couvre, à
- * défaut, celui de son émission. La facture de mai émise le 4 juin laissait
- * donc mai « en attente » — et l'enregistrer depuis la liste était refusé,
- * son numéro étant déjà au livre. Le mois restait là un an, faux, et la liste
- * apprenait à ne plus être lue.
- *
- * Proposées : les factures à ce payeur, émises ce mois-là ou le suivant — la
- * facture d'un mois part à sa fin ou au début de l'autre —, qui ne disent pas
- * leur mois et ne sont ni un avoir ni annulées. Deux mois de plus la faisaient
- * proposer à deux lignes à la fois, sans dire laquelle elle couvre.
- * Une facture qui dit déjà son mois n'est jamais proposée : la déplacer d'un
- * clic en sortirait un autre mois sans que rien ne le montre.
- */
-export function facturesARattacher(faits: Faits, b: BrouillonDeFacture): readonly Recette[] {
-  const annulees = new Set(faits.recettes.flatMap((r) =>
-    (typeof r.annuleEcriture === 'string' ? [r.annuleEcriture] : [])));
-  const jusqua = decalerMois(b.mois, 1);
-  return faits.recettes.filter((r) => r.clientNom === b.clientNom
-    && r.emiseLe !== null && r.moisFacture == null
-    && r.emiseLe.slice(0, 7) >= b.mois && r.emiseLe.slice(0, 7) <= jusqua
-    && typeof r.annuleEcriture !== 'string' && !annulees.has(r.id));
-}
-
-/**
- * Les payeurs qui ont encore une journée retenue, ce mois-ci, après aujourd'hui.
- *
- * Le même partage que le brouillon (`ventilerParFacturation`) : une seconde
- * règle de « qui paie ce jour-là » finirait par dire le mois fini pour un
- * payeur dont le brouillon compte encore des jours.
- */
-function payeursEncoreAuTravail(faits: Faits, m: Mois, aujourdhui: DateISO): ReadonlySet<string> {
-  const payeurs = new Set<string>();
-  for (const { mission, entite, planning } of planningsDuMois(faits, m)) {
-    const aVenir = planning.filter((j) => j.retenu > 0 && j.date > aujourdhui);
-    for (const payeur of ventilerParFacturation(aVenir, entite.rythmes, mission).keys()) payeurs.add(payeur);
-  }
-  return payeurs;
-}
-
-/**
- * Les factures qui restent à enregistrer : un brouillon par mois et par
- * payeur, le plus ancien d'abord.
- *
- * ─────────────────────────────────────────────────────────────────────────
- * TRAVAILLÉ, ET RIEN N'EST ENREGISTRÉ POUR CE MOIS
- * ─────────────────────────────────────────────────────────────────────────
- *
- * Celui qui émet dans Tiime n'a plus de geste « émettre » dans FREEL : rien
- * ne lui rappelait qu'août avait été travaillé et qu'aucune facture n'en
- * était arrivée ici — et sans elle, ni le reste à rentrer, ni les relances,
- * ni le livre des recettes. La règle est celle du brouillon : un mois sort de
- * la liste dès qu'une facture le couvre (`dejaEmise`), sans comparer les
- * montants — la facture reprend celui du planning (22/11), un écart n'est
- * pas un oubli.
- *
- * Les mois passés de l'année écoulée (`MOIS_EN_ATTENTE_MAX`), et le mois en
- * cours quand le payeur n'y a plus aucune journée à venir : la facture d'un
- * mois s'émet son dernier jour travaillé — le vendredi 30 octobre, quand le
- * 31 est un samedi —, et attendre le calendrier la ferait manquer.
- */
-export function moisAEnregistrer(faits: Faits, maintenant: Date = new Date()): readonly BrouillonDeFacture[] {
-  const aujourdhui = dateDuJour(maintenant);
-  const courant = aujourdhui.slice(0, 7) as Mois;
-  const passes = Array.from({ length: MOIS_EN_ATTENTE_MAX },
-    (_, i) => decalerMois(courant, i - MOIS_EN_ATTENTE_MAX));
-  const auTravail = payeursEncoreAuTravail(faits, courant, aujourdhui);
-  return [
-    ...passes.flatMap((m) => brouillonsDeFacture(faits, m).filter((b) => b.dejaEmise === null)),
-    ...brouillonsDeFacture(faits, courant).filter((b) => b.dejaEmise === null && !auTravail.has(b.clientNom))
-  ];
 }

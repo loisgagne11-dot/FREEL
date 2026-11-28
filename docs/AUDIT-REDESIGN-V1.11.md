@@ -1738,3 +1738,35 @@ immobile ouvre l'éditeur sans rien poser ; un toucher bref pose la journée.
 **Reste à voir par le propriétaire** : la hauteur de la barre au téléphone
 (trois lignes de puces avec trois missions) ; la teinte ardoise, proche du
 gris d'un jour désactivé en thème Calme.
+
+
+## 28/11 — Factures (autre logiciel) : la liste est celle des lignes du mois
+
+Un correctif devenu refonte : les factures reprises au nom du client final
+n'étaient pas vues par « Les mois en attente », qui a fait enregistrer deux
+fois des mois facturés. Aucune maquette ne dessine ces lignes : elles
+reprennent les composants de l'écran (carte, filtres, ligne, pastille d'état,
+volet) et **se soumettent au propriétaire sur capture**. Captures : `node
+scripts/capturer-app.mjs --ecran=externe --port=4195` (et `--largeur=390`),
+Calme et Nuit, relues le 28/11. Les vues `factures-externe*` montrent la
+démonstration, le mode changé au profil, **et le cas mis en scène** :
+l'identité de marque d'Atelier Novak passe par « Intermédiaire Démo », et sa
+facture de mars est une reprise au nom du client final, numérotée
+`2026-03-31-000001` (`faitsExternes` dans le script). Le mode FREEL est
+inchangé.
+
+| Endroit | Avant (27/11) | Maintenant |
+|---|---|---|
+| Factures, haut de l'écran (mode externe) | « Les mois en attente » puis « À enregistrer : juin 2026 », avec ses flèches de mois | Rien au-dessus des tuiles : la barre de période, les quatre tuiles, puis la liste |
+| Factures, la liste (mode externe) | Toutes les factures, filtrées par état ; « Enregistrer une facture » en tête | **Les lignes** : une par mois, mission et payeur, « Refonte du site — mai 2026 », HT du planning à droite ; pastille (◇ À émettre, ◇ À envoyer, → Envoyée, ▲ En retard, ● Encaissée), payeur, « chez <client final> », jours. « À émettre » en tête, marquée d'un trait ambre à gauche (un trait, pas un aplat) ; puis la plus récente. Filtres Tout / À émettre / En retard / À encaisser / Encaissées ; la période range une ligne par son mois. Plus de bouton en tête |
+| Une ligne à émettre | — | « Émise » ; et « C'est la 2026-008, émise le 4 juin 2026 » quand une facture d'avant, sans mois dit, la couvre peut-être |
+| Une ligne couverte | — | Ses factures dessous, sur un filet : « Facture <numéro> » et ses montants, sa pastille, « au nom de <client final> » quand ce n'est pas le payeur, ses dates ; « Revoir la facture » (FREEL seulement), « Envoyée le… » / « Corriger la date d'envoi », « Encaissée le… », « Relancer », « Annuler par un avoir », « Joindre le PDF » / « Remplacer le PDF », « Corriger » (pas sur une facture de la suite de FREEL). Puis « Ajouter une facture complémentaire pour ce mois », en texte souligné — relu : bordé, il pesait autant qu'un geste courant sur chaque ligne |
+| « Sans mission » | — | Une carte sous la liste : ce qu'aucune ligne ne reconnaît et les brouillons, rangées de la liste de FREEL, « Corriger » compris |
+| Volet « Facture émise » | « Enregistrer une facture émise » : client, mois, montant saisis | Le rappel « <ligne> — <payeur> · 5 720 € HT au planning » ; client et mois **ne se saisissent plus** ; numéro, date d'émission, montant (du planning), TVA selon le régime, envoi, échéance, PDF. « Facture complémentaire » : un encadré dit ce qu'elle ajoute, montant vide |
+| Volet « Corriger la facture » | — | Numéro, date d'émission, échéance (recalculée si la date change), payeur (« le payeur de cette ligne est … »), mois facturé ; une phrase : la correction remplace l'ancienne valeur, sans historique |
+| Téléphone (390 px) | Liste à filets | Une ligne est une **carte** (filet, rayon, fond `--panel-2`), ses factures dedans ; cibles de 44 px, « facture complémentaire » comprise |
+
+**Reste à voir par le propriétaire** : la répétition de la pastille d'état
+sur la ligne et sur sa facture quand elle n'en a qu'une ; la densité des
+gestes d'une facture partie (jusqu'à six boutons) ; « Sans mission » sur la
+démonstration, qui y range six factures ponctuelles sans planning.

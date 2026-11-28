@@ -28,7 +28,7 @@ import type { Faits, Recette } from './schema';
 import { montantDeclaration, obligationsEntre, preneursDeServices } from './selecteurs.obligations';
 import { FORMULE_PAR_DEFAUT, echeanceDe } from '../domain/calculs/delaiPaiement';
 import { finAnnoncee } from '../domain/calculs/carnetDeCommandes.echeance';
-import { moisAEnregistrer } from './selecteurs.brouillon';
+import { lignesDeFacturation } from './selecteurs.lignes';
 
 // Servi ici pour que le rail le calcule avec les sujets, dans le même paquet différé.
 export { compteursParEcran };
@@ -101,17 +101,19 @@ export function entreeATraiter(
 }
 
 /**
- * Les mois à enregistrer, réunis par mois : la liste du facturier
- * (`moisAEnregistrer`), et une seule. Avec FREEL, rien : chaque brouillon du
- * mois propose déjà « Émettre », et ce sujet doublerait le geste.
+ * Les lignes à émettre, réunies par mois : la liste du facturier
+ * (`lignesDeFacturation`), et une seule — le Pilote qui annoncerait un mois que
+ * le facturier dit facturé ferait enregistrer la même facture deux fois. Avec
+ * FREEL, rien : chaque brouillon du mois propose déjà « Émettre », et ce sujet
+ * doublerait le geste.
  */
 function facturesAEnregistrerDe(faits: Faits, maintenant: Date): NonNullable<EntreeATraiter['facturesAEnregistrer']> {
   const parMois = new Map<Mois, { payeurs: Set<string>; montant: number }>();
-  for (const b of moisAEnregistrer(faits, maintenant)) {
-    const m = parMois.get(b.mois) ?? { payeurs: new Set<string>(), montant: 0 };
-    m.payeurs.add(b.clientNom);
-    m.montant += b.total;
-    parMois.set(b.mois, m);
+  for (const l of lignesDeFacturation(faits, maintenant).aEmettre) {
+    const m = parMois.get(l.mois) ?? { payeurs: new Set<string>(), montant: 0 };
+    m.payeurs.add(l.payeur);
+    m.montant += l.montant;
+    parMois.set(l.mois, m);
   }
   return [...parMois].map(([mois, { payeurs, montant }]) => ({
     mois,

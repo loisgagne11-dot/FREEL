@@ -1178,3 +1178,29 @@ de cinq se lit enfin, l'Ascension est écrite dans la colonne.
 **Non-régression vérifiée** : le décompte des jours ouvrés, l'occupation et
 le CRA lisent `ferie` comme avant ; le nom sort du même appel au calendrier
 que le booléen (test : le rythme ne remplit pas l'Ascension, et la nomme).
+
+
+## 28/11 — Les factures d'un autre logiciel : les lignes du mois
+
+Le chiffre qui a été faux : « mois à enregistrer » annonçait des mois déjà
+facturés — leurs factures, reprises au nom du client final, n'étaient pas
+vues — et ils ont été enregistrés deux fois, comptés deux fois au reste à
+rentrer, aux encaissements et à l'assiette des cotisations. Quatre nombres
+naissent, deux changent de source, trois disparaissent avec leur bloc. En mode
+FREEL, aucun nombre ne change, sauf le mois couvert d'une reprise numérotée.
+
+| Nombre | Où il se lit | Avant (27/11) | Maintenant |
+|---|---|---|---|
+| Montant HT d'une ligne † | Factures, chaque ligne, « 5 720 € HT au planning » (mode externe) | Le montant « À enregistrer » du mois, par payeur | `lignesDeFacturation` : la valorisation du brouillon (`lignesDuPlanning`), par mission et payeur — au centime le brouillon du même mois (test) |
+| Jours d'une ligne † | Même ligne, « 11 j » | « 10,5 j au planning » du mois | La même source |
+| Statut d'une ligne † | Même ligne, pastille | Absent | Lu sur la facture qui la couvre — À émettre, À envoyer, Envoyée, En retard, Encaissée ; le plus pressant quand une facture complémentaire s'ajoute. Rien de stocké |
+| Compteurs des filtres † | Tout / À émettre / En retard / À encaisser / Encaissées | Ceux des factures | Ceux des lignes de la période (rangées par leur mois) |
+| Lignes à émettre — « Mois en attente » et sujets « À faire » | Factures ; « À faire » (Pilote), pastille de Factures | `moisAEnregistrer` : un mois sortait si une facture **au nom du payeur** le couvrait | `lignesDeFacturation(…).aEmettre` — une seule liste pour l'écran et « À faire » ; une facture couvre sa ligne au nom du payeur, d'un client opérationnel ou du payeur d'une plage (test d'intégration : aucune ligne à émettre pour un mois facturé) |
+| Mois couvert par une facture | Lignes ; brouillon du mois (mode FREEL) | Le mois dit, sinon celui d'émission | Le mois dit, sinon **celui du numéro de reprise** `AAAA-MM-JJ-NNNNNN`, sinon celui d'émission (`moisFactureDe`) — la reprise de novembre envoyée le 2 décembre couvre novembre |
+| « Mars et mai 2026 : travaillés, et aucune facture enregistrée » ; « À enregistrer : juin 2026 » ; « Facture … enregistrée pour juin 2026 » | Factures (mode externe) | Affichés | 🚫 retirés avec leurs blocs : les lignes les disent, une par une |
+
+**Non-régression vérifiée** : « Reste à rentrer », « Dont en retard »,
+« Encaissé sur la période » et « Recouvrement » lisent toujours toutes les
+recettes de la période, au-dessus des lignes ; une facture émise sur sa ligne
+y entre (test). « Sans mission » ne retire rien de ces totaux : il ne fait
+que montrer ce qu'aucune ligne ne reconnaît.

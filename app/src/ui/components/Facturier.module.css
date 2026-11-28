@@ -527,3 +527,83 @@ a.actionLigne:focus-visible {
    montrait des champs séparés de près de cinquante pixels — un formulaire
    qu'on lit comme une suite de blocs sans rapport. */
 .saisieFacture p { margin: 0; }
+
+/* ── Les lignes d'un autre logiciel (28/11) ──────────────────────────────
+   Une ligne par mois, mission et payeur ; ses factures dessous. */
+
+.ligneMois {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  min-width: 0;
+}
+
+.ligneMois:last-child { border-bottom: none; }
+
+/* « À émettre » se met en avant d'un TRAIT, pas d'un aplat (direction visuelle,
+   règle 3) — et en ambre, « à surveiller » : ce n'est pas un retard. Un fond
+   teinté sur douze lignes aurait fait de la liste un damier qu'on cesse de lire. */
+.ligneAEmettre {
+  box-shadow: inset 2px 0 0 var(--amber);
+  padding-left: 12px;
+}
+
+/* Les factures d'une ligne lui appartiennent : un filet à gauche le dit, sans
+   second cadre dans la carte. */
+.facturesDeLaLigne {
+  list-style: none;
+  margin: 2px 0 0;
+  padding: 0 0 0 12px;
+  border-left: 1px solid var(--line-2);
+  min-width: 0;
+}
+
+.factureDeLaLigne {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px 0;
+  min-width: 0;
+}
+
+.factureDeLaLigne + .factureDeLaLigne { border-top: 1px dashed var(--line); }
+
+/* Le geste rare, en retrait. Bordé comme les autres, « facture
+   complémentaire » se répétait sur chaque ligne couverte avec le poids d'un
+   geste courant — la capture en montrait neuf à la suite —, et invitait à la
+   seconde facture que la ligne existe pour éviter. 44 px de cible malgré tout. */
+.actionDiscrete {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: var(--muted-2);
+  font-size: 12px;
+  font-family: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--line-2);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.actionDiscrete:hover { color: var(--text); text-decoration-color: currentColor; }
+.actionDiscrete:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+/* Au téléphone, une ligne est une carte (décision 19) : séparées d'un simple
+   filet, ses factures et leurs boutons se confondaient avec la ligne suivante. */
+@media (max-width: 760px) {
+  .ligneMois {
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    background: var(--panel-2);
+    padding: 12px;
+    margin-bottom: 8px;
+  }
+
+  .ligneMois:last-child { border-bottom: 1px solid var(--line); }
+
+  .ligneAEmettre { box-shadow: inset 3px 0 0 var(--amber); }
+}
