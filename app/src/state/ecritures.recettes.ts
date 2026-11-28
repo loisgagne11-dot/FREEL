@@ -8,8 +8,9 @@ import { dateDuJour } from './selecteurs';
 
 /**
  * Les écritures du livre des recettes : émettre, envoyer, encaisser, relancer,
- * annuler, supprimer un brouillon, joindre une pièce — et enregistrer une
- * facture émise dans un autre logiciel.
+ * annuler, supprimer un brouillon, joindre une pièce, dire le mois d'une
+ * facture. Celles des lignes d'un autre logiciel — l'émission sur une ligne, la
+ * correction — vivent dans `ecritures.lignes` : elles lisent le planning.
  *
  * ─────────────────────────────────────────────────────────────────────────
  * POURQUOI ELLES SORTENT DU MAGASIN
@@ -67,6 +68,8 @@ export function ajouterRecette(saisie: SaisieRecette): string {
   ecrireFaits(avecRecettes(actuel, [...actuel.recettes, recette]));
   return id;
 }
+
+/* PONT DE LA PHASE A — l'ancien formulaire, retiré avec lui en phase B. */
 
 /** Ce qu'on recopie d'une facture émise dans un autre logiciel. */
 export interface SaisieFactureEmise {

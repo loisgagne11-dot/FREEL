@@ -201,7 +201,8 @@ export interface EntreeATraiter {
   /**
    * Les mois travaillés sans facture enregistrée, quand les factures s'émettent
    * dans un autre logiciel (22/11) : un par mois, le plus ancien d'abord, déjà
-   * filtrés par `moisAEnregistrer` — ce module ne refait pas la règle.
+   * filtrés par les lignes du facturier (`lignesDeFacturation`) — ce module ne
+   * refait pas la règle.
    */
   readonly facturesAEnregistrer?: readonly {
     readonly mois: Mois;
