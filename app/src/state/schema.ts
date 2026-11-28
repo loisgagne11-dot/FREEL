@@ -274,7 +274,7 @@ export interface Mission {
    *
    * Une mission passée par une agence a DEUX clients de nature différente :
    * celui qui paie — `clientId`, l'agence, qui reçoit la facture — et ceux
-   * chez qui on travaille réellement. « Mission via Scalian » peut couvrir
+   * chez qui on travaille réellement. « Mission via Intermédiaire Démo » peut couvrir
    * deux donneurs d'ordre finaux, chacun avec son rythme et son contact.
    *
    * Les confondre a une conséquence concrète : le CRA se remet au client
