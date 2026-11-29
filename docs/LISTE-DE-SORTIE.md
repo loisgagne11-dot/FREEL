@@ -280,6 +280,47 @@ lot 43 (la banque passe sous Trésorerie au lot 51).
 | **Venu du lot 50 (PR 2)** : deux moyennes de dépenses — celle de la Trésorerie (six derniers mois, TTC, 100 €) pour les dépenses à venir du projeté, celle d'un mois ordinaire (douze derniers mois entiers, coût réel, 77 €) pour ce qu'il te faut et la journée facturée — comme la maquette les compose | ⬜ à unifier : une notion, deux nombres |
 | **Venu du lot 50 (PR 2)** : la règle « téléphone » (`max-width: 760px`) vit en double — `ui/useTelephone` (Analyse) et la copie privée d'Obligations | ⬜ à réunir quand Obligations sera touché |
 
+### État de reprise (29/11) — à lire en premier par la session qui reprend
+
+**Fait et poussé.** Lot 50 entier : maquette v2 validée (PR #376), écran codé et fusionné (PR #377), avec le correctif
+« pose N jours » refusé quand le dépassement du plafond vient de factures déjà envoyées (vu sur les données réelles,
+hors dépôt). Factures en mode « autre logiciel » : lignes par mois et par mission (PR #373), écart facture / planning
+(PR #375, décision 26). **Sur la PR #378, encore ouverte** : le réglage du conseiller (`.claude/settings.json`) et
+« Obligations : un prélèvement déclaré et pas encore passé est « En cours » » (ligne du 29/11 plus haut), cinq
+commits, `npm run verifier` vert en local (3 782 tests), captures relues (`obligations-en-cours`, `-dossier`).
+
+**Reste, dans l'ordre.**
+1. PR #378 : attendre la CI ; montrer au propriétaire la capture « En cours » et ses six points à valider (écrits dans
+   la ligne du 29/11 : signe ◐ plutôt que →, légende, ordre par palier, prélèvement en tête de ligne, libellé
+   « Enregistrer le paiement », période déclarée après sa limite « à pointer » dès le dépôt) ; retirer « [EN COURS] »
+   et lui dire de fusionner. Source officielle à relire : que la déclaration URSSAF du micro-entrepreneur et la CA3
+   valent ordre de prélèvement débité à l'échéance (repris de sa demande, pas encore sourcé).
+2. Lot 52 (le Pilote), puis la suite du tableau d'ordre. **Budget d'entrée : 79,88 / 80 Ko, 124 octets de marge** —
+   le Pilote est dans l'entrée : extraire avant d'ajouter, ne jamais relever.
+
+**Questions posées au propriétaire, sans réponse au 29/11.**
+- Analyse : remettre ou non l'encaissé d'un mois facture par facture et le total facturé de l'année (partis avec
+  « Facturé et encaissé ») ; garder ou retirer « Ce que le mois devrait rapporter » (pied de l'Analyse, ancien
+  habillage).
+
+**Gestes laissés au propriétaire sur ses propres données (rien à coder).** Vider « Option pour la TVA depuis »
+(Réglages › Fiscal) : il n'a pas opté, il a franchi le seuil majoré, et l'application calcule seule le bon mois ;
+le champ saisi un mois trop tôt l'emportait. Corriger ses factures reprises (vrai numéro, vraie date) et joindre
+leurs PDF ; regarder l'écart d'un mois de 2025 entre planning et facture. Côté Supabase : fermer les inscriptions,
+ajouter l'adresse de l'application aux « Redirect URLs » (mot de passe oublié).
+
+**Pièges et sondes.**
+- Vérifier sur les données réelles : seulement avec son accord dans la conversation, copie dans le dossier temporaire
+  de la session, jamais dans le dépôt ; une sonde = un test temporaire `src/zz-*.test.ts` qui écrit son résultat hors
+  dépôt, supprimé aussitôt. C'est ainsi qu'ont été trouvés les doublons de factures et le faux « pose N jours ».
+- Les sous-agents en worktree touchent la limite d'utilisation : leur faire commiter ce qui est vert au fil de l'eau,
+  les reprendre par message après la levée ; intégrer leurs commits par cherry-pick sur la branche.
+- `captures-app/` n'est pas suivi par git : les captures de l'application se relisent, elles ne se versionnent pas.
+- Une seule branche de travail : une PR à la fois ; ne pas empiler un lot sur une PR ouverte sans rebase après fusion.
+- **Règle 6 à signaler au propriétaire** : le commit a76c17a porte une ligne `Co-Authored-By` avec un nom de modèle,
+  et `.claude/settings.json` un identifiant de modèle ; la règle 6 exclut l'un et l'autre du dépôt. Rien n'a été
+  réécrit (historique partagé) : c'est à lui de trancher.
+
 ### Lot 52 — Le Pilote en quatre réponses
 
 | Ligne | État |
