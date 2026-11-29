@@ -217,6 +217,15 @@ const VUES = [
      bureau, à droite de la liste ; au téléphone (`--largeur=390`), en volet
      — un panneau que la capture de l'écran ne montre jamais. */
   { hash: '#/obligations/urssaf-2026-T2', nom: 'obligations-dossier', attendre: 'text=Recettes à déclarer', cadreAuTelephone: true },
+  /* « En cours » (29/11) : une déclaration faite dont le prélèvement est
+     attendu. La démonstration, figée au 10 juin, n'en porte aucune — son
+     deuxième trimestre se déclare en juillet. Ces deux vues la mettent en
+     scène (`faitsEnCours`, horloge au 20 juillet) sans toucher au jeu
+     partagé : la liste, la frise et sa légende, puis le dossier — au
+     téléphone, le volet. */
+  { hash: '#/obligations', nom: 'obligations-en-cours', enCours: true, attendre: 'text=prélèvement attendu le 31 juillet' },
+  { hash: '#/obligations/urssaf-2026-T2', nom: 'obligations-en-cours-dossier', enCours: true,
+    attendre: 'text=Prélèvement attendu le 31 juillet', cadreAuTelephone: true },
   { hash: '#/achats', nom: 'achats', handoff: 'achats' },
   { hash: '#/simulateurs', nom: 'simulateurs', handoff: 'outils-impot' },
   { hash: '#/reglages', nom: 'reglages-profil', handoff: 'config-profil' },
@@ -311,6 +320,33 @@ function faitsExternes() {
       emiseLe: '2026-04-01', envoyeeLe: '2026-04-01', encaisseeLe: '2026-04-27', modeReglement: 'virement',
       numero: '2026-03-31-000001', tvaCollectee: 0, relancesLe: [], echeanceLe: '2026-05-01',
       justificatifId: null, lignes: null, emisePar: 'freel', moisFacture: null
+    }]
+  };
+}
+
+/**
+ * La démonstration au 20 juillet 2026, son deuxième trimestre déclaré le 15 :
+ * l'appel que le geste « Je l'ai déclarée le… » aurait créé, sous son
+ * identifiant (`idAppelDeDeclaration` — sans lui, « Annuler la déclaration »
+ * ne le retrouverait pas), à la limite du 31 juillet, pas encore payé. Son
+ * montant est celui que `montantDeclaration` calcule sur les encaissements
+ * d'avril à juin de la démonstration, relevé le 29/11 par un essai jetable et
+ * relu sur la capture (le dossier montre le même total) : il ne suivra pas un
+ * changement du jeu de démonstration.
+ */
+const MAINTENANT_EN_COURS = '2026-07-20T09:00:00Z';
+const APPEL_T2_DEMONSTRATION = 1969.92;
+
+function faitsEnCours() {
+  return {
+    ...JEU,
+    periodesDeclarees: [
+      ...JEU.periodesDeclarees,
+      ...['2026-04', '2026-05', '2026-06'].map((periode) => ({ nature: 'urssaf', periode, declareeLe: '2026-07-15' }))
+    ],
+    echeances: [...JEU.echeances, {
+      id: 'ech-declaration-urssaf-2026-T2', nature: 'urssaf', montant: APPEL_T2_DEMONSTRATION,
+      echeanceLe: '2026-07-31', payeeLe: null, montantPaye: null, periode: '2026-T2'
     }]
   };
 }
@@ -494,7 +530,10 @@ for (const theme of THEMES) {
          moitié des chiffres — retards, échéances à venir, allure sur l'année —
          changerait d'un jour à l'autre, et une capture différente ne voudrait
          plus rien dire. */
-      const fixe = new Date(maintenant).getTime();
+      /* Une vue mise en scène à une autre date (`enCours`) la pose dans le
+         stockage de l'onglet, retiré après sa photo : l'horloge des autres
+         vues reste celle du handoff. */
+      const fixe = new Date(window.sessionStorage.getItem('capture.maintenant') ?? maintenant).getTime();
       const Vraie = Date;
       // eslint-disable-next-line no-global-assign
       window.Date = class extends Vraie {
@@ -529,6 +568,18 @@ for (const theme of THEMES) {
         sessionStorage.setItem('capture.faits', '1');
         localStorage.setItem('freel.faits.v1', JSON.stringify(faits));
       }, faitsExternes());
+      await page.goto(base + vue.hash, { waitUntil: jusqua });
+      await page.reload({ waitUntil: jusqua });
+    }
+    /* « En cours » : les faits ET l'horloge de la mise en scène, posés de la
+       même façon, retirés de même après la photo. */
+    if (vue.enCours === true) {
+      await page.goto(`${base}#/`, { waitUntil: 'networkidle' });
+      await page.evaluate(({ faits, maintenant }) => {
+        sessionStorage.setItem('capture.faits', '1');
+        sessionStorage.setItem('capture.maintenant', maintenant);
+        localStorage.setItem('freel.faits.v1', JSON.stringify(faits));
+      }, { faits: faitsEnCours(), maintenant: MAINTENANT_EN_COURS });
       await page.goto(base + vue.hash, { waitUntil: jusqua });
       await page.reload({ waitUntil: jusqua });
     }
@@ -605,6 +656,12 @@ for (const theme of THEMES) {
         const etat = await page.locator('[data-etat]').first().getAttribute('data-etat', { timeout: 1000 }).catch(() => null);
         if (process.env.CAPTURE_ECHEC) await page.screenshot({ path: process.env.CAPTURE_ECHEC });
         manquees.push(`${theme}-${vue.nom} (« ${vue.attendre} » n’est jamais apparu${etat === null ? '' : ` ; synchronisation : ${etat}`})`);
+        // Manquée, la mise en scène s'en va quand même : sinon chaque vue
+        // suivante aurait été photographiée au 20 juillet, sur ses faits.
+        if (vue.enCours === true) {
+          await page.evaluate(() => { sessionStorage.removeItem('capture.faits'); sessionStorage.removeItem('capture.maintenant'); });
+          await page.reload({ waitUntil: jusqua });
+        }
         continue;
       }
       await page.waitForTimeout(400);
@@ -623,8 +680,11 @@ for (const theme of THEMES) {
     capturees += 1;
     if (vue.compte !== undefined) await page.evaluate(oublierCompte);
     if (vue.hauteur !== undefined) await page.setViewportSize({ width: LARGEUR, height: 960 });
-    if (vue.externe === true) {
-      await page.evaluate(() => sessionStorage.removeItem('capture.faits'));
+    if (vue.externe === true || vue.enCours === true) {
+      await page.evaluate(() => {
+        sessionStorage.removeItem('capture.faits');
+        sessionStorage.removeItem('capture.maintenant');
+      });
       await page.reload({ waitUntil: jusqua });
     }
     if (erreurs.length > 0) {
