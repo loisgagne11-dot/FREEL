@@ -55,7 +55,6 @@ import {
 } from './selecteurs';
 import { tauxCotisations } from '../domain/bareme/urssaf';
 import { tauxImpotEtContributions } from '../domain/bareme';
-import { type TjmEffectif, tjmEffectif, tjmNet } from '../domain/calculs/tjm';
 
 /**
  * Tarif journalier par nom de client.
@@ -143,7 +142,7 @@ export interface PoidsClient {
  * une des rares choses qu'une application de comptabilité peut voir venir, à
  * condition de la mesurer.
  */
-function poidsParClient(faits: Faits, annee: number): readonly PoidsClient[] {
+export function poidsParClient(faits: Faits, annee: number): readonly PoidsClient[] {
   const prefixe = String(annee);
   const parClient = new Map<string, number>();
 
@@ -704,21 +703,23 @@ export function rapportParMission(
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
-   Ce qu'une journée rapporte, et ce qu'il en reste
+   Le taux de charges d'un mois, le tarif des contrats
    ───────────────────────────────────────────────────────────────────────── */
 
-/** Le tarif de la journée, brut puis net de charges. */
-export interface TarifDeLaJournee {
-  readonly effectif: TjmEffectif;
-  /**
-   * Ce qu'il reste d'une journée facturée, cotisations déduites — avant
-   * impôt sur le revenu au barème (voir `tjmNet`).
-   *
-   * Une `Resolution` : le barème peut ne pas couvrir la période, et un « ce qui
-   * vous reste par jour » calculé sur un taux supposé serait précisément le
-   * chiffre sur lequel on décide d'accepter une mission.
-   */
-  readonly net: Resolution<Euros>;
+/**
+ * Le taux de cotisations SOCIALES d'un mois, ACRE comprise.
+ *
+ * Extrait de `tauxDeChargesAu` parce que deux questions différentes s'y
+ * posaient : la projection veut le total, « combien de cotisations sur
+ * l'année » veut la part sociale SEULE, pour la nommer à part de l'impôt.
+ * Refaire l'appel au barème ailleurs aurait donné deux lectures de l'ACRE,
+ * dont l'une aurait fini par oublier la date de fin.
+ */
+export function tauxCotisationsAu(faits: Faits, m: Mois): Resolution<number> {
+  return tauxCotisations(
+    m, faits.entreprise.typeActivite, sousAcreLe(faits)(m), periodesUrssafEffectives(faits),
+    faits.entreprise.debutActivite
+  );
 }
 
 /**
@@ -729,22 +730,6 @@ export interface TarifDeLaJournee {
  * deux refuse, le total refuse. Additionner un taux connu à un taux inconnu
  * traité comme zéro donnerait un net trop élevé — l'erreur qui rassure.
  */
-/**
- * Le taux de cotisations SOCIALES d'un mois, ACRE comprise.
- *
- * Extrait de `tauxDeChargesAu` parce que deux questions différentes s'y
- * posaient : « ce qui me reste par jour » veut le total, « combien de
- * cotisations sur l'année » veut la part sociale SEULE, pour la nommer à part
- * de l'impôt. Refaire l'appel au barème ailleurs aurait donné deux lectures de
- * l'ACRE, dont l'une aurait fini par oublier la date de fin.
- */
-export function tauxCotisationsAu(faits: Faits, m: Mois): Resolution<number> {
-  return tauxCotisations(
-    m, faits.entreprise.typeActivite, sousAcreLe(faits)(m), periodesUrssafEffectives(faits),
-    faits.entreprise.debutActivite
-  );
-}
-
 export function tauxDeChargesAu(faits: Faits, m: Mois): Resolution<number> {
   const type = faits.entreprise.typeActivite;
   const cotis = tauxCotisationsAu(faits, m);
@@ -765,52 +750,21 @@ export function tauxDeChargesAu(faits: Faits, m: Mois): Resolution<number> {
 }
 
 /**
- * Ce qu'une journée rapporte réellement sur l'année, et ce qu'il en reste.
+ * Le tarif des contrats de l'année : la valorisation du planning au tarif de
+ * chaque mission, divisée par ses journées — `null` sans journée.
  *
- * ─────────────────────────────────────────────────────────────────────────
- * DEUX INDICATEURS QUI AVAIENT DISPARU SANS MOTIF
- * ─────────────────────────────────────────────────────────────────────────
- *
- * L'ancienne application portait `tjmEffectif` et `tjmNet` ; ils ont disparu
- * dans la reprise, et l'inventaire fonctionnel les donnait pour « présents »
- * alors qu'ils n'existaient nulle part.
- *
- * Ils méritent d'exister tous les deux. Le premier dit si les jours non
- * facturés, les remises et les forfaits rognent le tarif affiché. Le second
- * dit ce qu'il reste après cotisations et impôt — l'écart que tout indépendant
- * sous-estime, et celui qu'il faut avoir en tête pour dire oui à une mission.
- *
- * Le tarif affiché est valorisé depuis le PLANNING, le tarif effectif depuis
- * les factures ÉMISES, et les deux se divisent par les mêmes journées : c'est
- * la seule façon que l'écart soit lisible.
+ * C'est le tarif dont « ce qu'il te faut » compte les jours (lot 50). Le
+ * « tarif effectif », qui divisait le FACTURÉ par ces mêmes journées, a quitté
+ * l'écran avec sa carte (décision 27 : « inutile comme indicateur ») : il
+ * divisait ce qui était déjà facturé par les journées de toute l'année, à
+ * venir comprises, et la démonstration lisait « 102 € perdus par journée » au
+ * 10 juin quand juin et juillet n'étaient simplement pas encore facturés.
  */
-export function tarifDeLaJournee(
-  faits: Faits,
-  annee: number,
-  zone: ZoneFeries = 'general'
-): TarifDeLaJournee {
+export function tarifDesContrats(faits: Faits, annee: number, zone: ZoneFeries = 'general'): Euros | null {
   const lignes = rapportParMission(faits, annee, zone);
   const jours = lignes.reduce((s, l) => s + l.jours, 0);
-  const produit = euros(lignes.reduce((s, l) => s + l.produit, 0));
-
-  const prefixe = String(annee);
-  const facture = euros(faits.recettes
-    .filter((r) => r.emiseLe !== null && r.emiseLe.startsWith(prefixe))
-    .reduce<number>((s, r) => s + r.montant, 0));
-
-  const effectif = tjmEffectif({ jours, produit, facture });
-
-  // Le taux se résout au DERNIER mois de l'année considérée qui soit couvert
-  // par le barème : c'est celui en vigueur pour ce qu'on facturera ensuite, et
-  // c'est la question que pose « ce qui me reste par jour ».
-  const taux = tauxDeChargesAu(faits, `${annee}-12` as Mois);
-
-  return {
-    effectif,
-    net: effectif.effectif === null
-      ? { statut: 'refuse', motif: 'aucune journée travaillée cette année' }
-      : tjmNet(effectif.effectif, taux)
-  };
+  if (jours <= 0) return null;
+  return euros(Math.round(lignes.reduce((s, l) => s + l.produit, 0) / jours));
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -855,6 +809,17 @@ export interface MoisEnChiffres {
   readonly joursTravailles: number;
   /** Ce que ces journées valent, au tarif en vigueur à chaque date. */
   readonly caGenere: Euros;
+  /**
+   * Le réalisé du mois — ce que le travail du mois a produit — que lit
+   * l'Analyse (lot 50) : le CA généré par le planning, ou, quand le mois n'a
+   * pas de planning, ce qui a été facturé pour lui.
+   *
+   * Le même repli que les jours travaillés juste au-dessus, et pour la même
+   * raison : sans rythme saisi, le planning rend zéro, et un mois facturé
+   * 2 080 € se dessinait comme un mois sans travail (février de la
+   * démonstration). `caGenere` garde, lui, ce que le planning dit — zéro.
+   */
+  readonly realise: Euros;
   readonly joursOuvrables: number;
   readonly joursDeConge: number;
   /**
@@ -1019,6 +984,11 @@ export function moisEnChiffres(
     joursFeries: plan.joursFeries,
     congesDeLAnnee,
     caGenere: total.montantRetenu,
+    realise: charge.source === 'planning'
+      ? total.montantRetenu
+      : euros(faits.recettes
+        .filter((r) => r.emiseLe !== null && r.emiseLe.startsWith(m))
+        .reduce<number>((s, r) => s + r.montant, 0)),
     joursOuvrables: plan.joursOuvrables,
     joursDeConge: plan.joursDeConge,
     occupation: plan.joursOuvrables > 0 ? joursTravailles / plan.joursOuvrables : null,

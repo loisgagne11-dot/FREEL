@@ -6,50 +6,56 @@
  * ─────────────────────────────────────────────────────────────────────────
  *
  * « Résultat projeté ~33 900 € après cotisations », « ce qu'il te reste,
- * charges déduites : 288 € par jour », le versable : aucun ne répond à la
- * question qu'un indépendant se pose le plus — combien je gagne par mois, net
- * de tout, et combien de jours il me faut pour vivre
- * (`AUDIT-PRODUIT-ET-INTERFACE.md`, F5 et §5).
+ * charges déduites : 288 € par jour », le versable : aucun ne répondait à la
+ * question qu'un indépendant se pose le plus — combien je gagne, net de tout,
+ * et combien de jours il me faut pour vivre (`AUDIT-PRODUIT-ET-INTERFACE.md`,
+ * F5 et §5).
  *
- * Le net de poche n'est pas un résultat fiscal : c'est de l'argent compté en
- * trésorerie — l'encaissé hors taxes, moins ce qu'il fait naître de
- * cotisations, de formation et d'impôt, moins la CFE et les dépenses payées.
+ * Le bénéfice net après impôt n'est pas un résultat fiscal : c'est de
+ * l'argent compté en trésorerie — l'encaissé hors taxes, moins ce qu'il fait
+ * naître de cotisations, de formation et d'impôt, moins la CFE et les dépenses
+ * payées. Le bénéfice de la déclaration retire, lui, un abattement forfaitaire
+ * de 34 % : deux nombres qui portent le même mot et ne se ressemblent pas.
+ * Il s'est appelé « net de poche » jusqu'au 29/11 ; le propriétaire : « ça
+ * veut rien dire » (décision 27). Le calcul n'a pas changé, le mot si.
+ *
  * Chaque terme se lit sur la source qui le compte déjà ailleurs :
  *
  *  · cotisations, formation, versement libératoire : `voletAProvisionner`, la
- *    règle du dû, période déclarée ou non — sans quoi le net et le dû
- *    diraient deux cotisations pour le même encaissement ;
+ *    règle du dû, au taux légal du mois d'encaissement — sans quoi le
+ *    bénéfice et le dû diraient deux cotisations pour le même encaissement ;
  *  · impôt sur le revenu au barème : la provision de l'année (`provisionIrDe`),
  *    au taux de l'année et jamais au taux du solde ;
  *  · CFE : les avis saisis, à leur date ;
  *  · dépenses : payées, TVA récupérable retirée et TVA autoliquidée d'un
- *    franchisé ajoutée — la règle de `tvaDesDepensesPayees`.
+ *    franchisé ajoutée — `coutReelDeDepense`, que le détail par poste lit
+ *    aussi.
  *
  * Rien n'est stocké : tout se recalcule depuis les faits. Chargé avec l'écran
- * qui le lira, jamais au premier rendu.
+ * qui le lit, jamais au premier rendu.
  */
 
 import type { DateISO, Euros, Mois, Resolution } from '../domain/types';
 import { euros } from '../domain/types';
-import { voletAProvisionner } from '../domain/calculs/provisions';
+import { type RecetteEncaissee, voletAProvisionner } from '../domain/calculs/provisions';
+import type { Depense } from '../domain/calculs/depenses';
 import { tvaDeDepense } from '../domain/calculs/depenses.tva';
-import { planDeCharge } from '../domain/calculs/activite';
 import { decalerMois } from '../domain/calculs/periode';
-import { tjmNet } from '../domain/calculs/tjm';
 import type { Faits } from './schema';
 import {
   dateDuJour, moisCourant, periodesUrssafEffectives, provisionIrDe, recettesEncaissees, regimeTvaAu,
   soldeEstSuivi, sousAcreLe, tauxImpotAu, vlAu
 } from './selecteurs';
-import { planningDuMois, tarifDeLaJournee, tauxCotisationsAu } from './selecteurs.activite';
-import { facturesSuivies } from './selecteurs.pipeline';
+import { moisEnChiffres, planningDuMois, tauxCotisationsAu } from './selecteurs.activite';
+import { depensesMoyennesRecentes } from './selecteurs.argent';
+import { encaissementsAttendusDetailles, facturesSuivies } from './selecteurs.pipeline';
 
 /* ─────────────────────────────────────────────────────────────────────────
-   Le net de poche
+   Le bénéfice net après impôt
    ───────────────────────────────────────────────────────────────────────── */
 
-/** Chaque terme du net, pour l'afficher au clic : un total seul ne se vérifie pas. */
-export interface CompositionDuNet {
+/** Chaque terme du bénéfice, pour l'afficher au clic : un total seul ne se vérifie pas. */
+export interface CompositionDuBenefice {
   /** Encaissé hors taxes : la TVA collectée n'est pas à soi. */
   readonly encaisse: Euros;
   readonly cotisations: Euros;
@@ -58,21 +64,21 @@ export interface CompositionDuNet {
   /**
    * Versement libératoire et impôt sur le revenu au barème attribuable à
    * l'activité. `null` — et non zéro — quand l'impôt ne se calcule pas : le
-   * net est alors « avant impôt », et le dit.
+   * bénéfice est alors « avant impôt », et le dit.
    */
   readonly impot: Euros | null;
   /** Les avis de CFE saisis sur la période ; zéro sans avis. */
   readonly cfe: Euros;
   readonly depenses: Euros;
-  readonly net: Euros;
+  readonly benefice: Euros;
 }
 
-export interface NetDePoche {
+export interface BeneficeNet {
   readonly du: Mois;
   readonly au: Mois;
   /** Les mois comptés, bornes comprises. */
   readonly mois: number;
-  readonly composition: CompositionDuNet;
+  readonly composition: CompositionDuBenefice;
   /** Pourquoi l'impôt n'y est pas ; `null` quand il y est. */
   readonly avantImpot: string | null;
 }
@@ -80,7 +86,7 @@ export interface NetDePoche {
 /**
  * Le premier mois dont on sait quelque chose : le début d'activité, sinon le
  * premier encaissement. Un mois d'avant l'activité compté pour zéro ferait
- * lire un net moyen d'un tiers trop bas à qui a commencé en octobre.
+ * lire un bénéfice moyen d'un tiers trop bas à qui a commencé en octobre.
  */
 export function premierMoisConnu(faits: Faits): Mois | null {
   const dates = [
@@ -91,7 +97,7 @@ export function premierMoisConnu(faits: Faits): Mois | null {
 }
 
 /** Les mois de `du` à `au`, bornes comprises. */
-function moisEntre(du: Mois, au: Mois): readonly Mois[] {
+export function moisEntre(du: Mois, au: Mois): readonly Mois[] {
   const liste: Mois[] = [];
   for (let m = du; m <= au; m = decalerMois(m, 1)) liste.push(m);
   return liste;
@@ -103,7 +109,7 @@ function moisEntre(du: Mois, au: Mois): readonly Mois[] {
  * projeté. L'année en cours lit le pipeline ; une année close, son encaissé
  * seul. `null` sous le versement libératoire toute l'année.
  */
-function tauxImpotBareme(faits: Faits, annee: number, maintenant: Date): Resolution<number> | null {
+export function tauxImpotBareme(faits: Faits, annee: number, maintenant: Date): Resolution<number> | null {
   const close = annee < maintenant.getFullYear();
   const p = close
     ? provisionIrDe(faits, new Date(annee, 11, 31, 12), euros(0))
@@ -114,20 +120,40 @@ function tauxImpotBareme(faits: Faits, annee: number, maintenant: Date): Resolut
 }
 
 /**
- * Le net de poche de `du` à `au`, mois entiers.
- *
- * Refusé quand une cotisation ne se calcule pas : un net sans cotisations
- * serait d'un quart trop haut. Une hypothèse quand un barème l'est, ou quand
- * l'impôt ne se calcule pas (parts non saisies) — jamais un impôt deviné.
+ * Ce qu'une dépense a coûté vraiment : son TTC, moins la TVA qu'on récupère,
+ * plus la TVA qu'un franchisé doit sur un achat hors de France — la règle de
+ * `tvaDesDepensesPayees`. Une seule fonction pour le bénéfice et pour son
+ * détail par poste : deux lectures du coût d'un abonnement Adobe auraient
+ * fait mentir l'une des deux de 14 €.
  */
-export function netDePocheEntre(
-  faits: Faits, du: Mois, au: Mois, maintenant: Date = new Date()
-): Resolution<NetDePoche> {
-  const mois = moisEntre(du, au);
-  const dans = (d: DateISO | null): boolean => d !== null && d.slice(0, 7) >= du && d.slice(0, 7) <= au;
-  const recettes = recettesEncaissees(faits).filter((r) => dans(r.encaisseeLe));
+export function coutReelDeDepense(
+  faits: Faits, d: Depense
+): { readonly cout: number; readonly tvaDue: number } {
+  if (d.payeeLe === null) return { cout: 0, tvaDue: 0 };
+  const regimeTva = regimeTvaAu(faits, d.payeeLe.slice(0, 7) as Mois);
+  const tva = tvaDeDepense(d, { regimeTva, banqueSynchronisee: soldeEstSuivi(faits) });
+  const tvaDue = regimeTva === 'franchise' ? tva.aAutoliquider : 0;
+  return { cout: d.montantTtc - tva.recuperable + tvaDue, tvaDue };
+}
 
-  const v = voletAProvisionner(recettes, { mois: [] }, {
+/** Ce que le bénéfice retire, une fois l'assiette posée. */
+interface Assiette {
+  readonly recettes: readonly RecetteEncaissee[];
+  readonly depenses: number;
+  readonly cfe: number;
+  readonly mois: readonly Mois[];
+}
+
+/**
+ * Le calcul lui-même, commun au bénéfice constaté et au projeté : la même
+ * règle sur deux assiettes. Le projeté recopié à part aurait fini par oublier
+ * la formation ou le taux de l'année — c'est arrivé au « résultat projeté »
+ * qu'il remplace, qui ignorait l'impôt au barème.
+ */
+function composer(
+  faits: Faits, a: Assiette, maintenant: Date
+): Resolution<{ readonly composition: CompositionDuBenefice; readonly avantImpot: string | null }> {
+  const v = voletAProvisionner(a.recettes, { mois: [] }, {
     typeActivite: faits.entreprise.typeActivite,
     sousAcreLe: sousAcreLe(faits),
     debutActivite: faits.entreprise.debutActivite,
@@ -142,8 +168,8 @@ export function netDePocheEntre(
   let impotBareme = 0;
   let avantImpot: string | null = null;
   let hypothese = false;
-  for (const annee of new Set(mois.map((m) => Number(m.slice(0, 4))))) {
-    const assiette = recettes
+  for (const annee of new Set(a.mois.map((m) => Number(m.slice(0, 4))))) {
+    const assiette = a.recettes
       .filter((r) => r.encaisseeLe.startsWith(String(annee)) && !vlAu(faits, r.encaisseeLe.slice(0, 7) as Mois))
       .reduce((t, r) => t + r.montant, 0);
     if (assiette === 0) continue;
@@ -154,70 +180,203 @@ export function netDePocheEntre(
     impotBareme += assiette * taux.valeur;
   }
 
-  const banqueSynchronisee = soldeEstSuivi(faits);
-  const depenses = faits.depenses
-    .filter((d) => dans(d.payeeLe))
-    .reduce((t, d) => {
-      const regimeTva = regimeTvaAu(faits, (d.payeeLe as DateISO).slice(0, 7) as Mois);
-      const tva = tvaDeDepense(d, { regimeTva, banqueSynchronisee });
-      return t + d.montantTtc - tva.recuperable + (regimeTva === 'franchise' ? tva.aAutoliquider : 0);
-    }, 0);
-  const cfe = faits.echeances
-    .filter((e) => e.nature === 'cfe' && dans(e.echeanceLe))
-    .reduce((t, e) => t + (e.montantPaye ?? e.montant), 0);
-
-  const encaisse = recettes.reduce((t, r) => t + r.montant, 0);
+  const encaisse = a.recettes.reduce((t, r) => t + r.montant, 0);
   const impot = avantImpot === null ? v.parNature.impot + impotBareme : null;
-  const composition: CompositionDuNet = {
+  const composition: CompositionDuBenefice = {
     encaisse: euros(encaisse),
     cotisations: v.parNature.urssaf,
     formation: v.parNature.cfp,
     impot: impot === null ? null : euros(impot),
-    cfe: euros(cfe),
-    depenses: euros(depenses),
-    net: euros(encaisse - v.parNature.urssaf - v.parNature.cfp - (impot ?? 0) - cfe - depenses)
+    cfe: euros(a.cfe),
+    depenses: euros(a.depenses),
+    benefice: euros(encaisse - v.parNature.urssaf - v.parNature.cfp - (impot ?? 0) - a.cfe - a.depenses)
   };
 
-  const taux = mois.map((m) => tauxCotisationsAu(faits, m));
+  const taux = a.mois.map((m) => tauxCotisationsAu(faits, m));
   if (taux.some((t) => t.statut === 'hypothese')) hypothese = true;
   const reference = taux.find((t): t is Exclude<typeof t, { statut: 'refuse' }> => t.statut !== 'refuse');
-  const valeur: NetDePoche = { du, au, mois: mois.length, composition, avantImpot };
+  const valeur = { composition, avantImpot };
   const source = 'encaissements, dépenses et avis saisis ; cotisations et impôt au barème de chaque mois'
     + (avantImpot === null ? '' : ' ; avant impôt sur le revenu');
   const verifieLe = reference?.verifieLe ?? dateDuJour(maintenant);
   return hypothese || avantImpot !== null
-    ? { statut: 'hypothese', valeur, source, verifieLe, depuis: du }
+    ? { statut: 'hypothese', valeur, source, verifieLe, depuis: a.mois[0] as Mois }
     : { statut: 'publie', valeur, source, verifieLe };
 }
 
+/** Les dépenses payées de `du` à `au`, à leur coût réel. */
+function depensesEntre(faits: Faits, du: Mois, au: Mois): number {
+  return faits.depenses
+    .filter((d) => d.payeeLe !== null && d.payeeLe.slice(0, 7) >= du && d.payeeLe.slice(0, 7) <= au)
+    .reduce((t, d) => t + coutReelDeDepense(faits, d).cout, 0);
+}
+
+/** Les avis de CFE dont l'échéance tombe de `du` à `au`, au montant payé s'il diffère. */
+function cfeEntre(faits: Faits, du: Mois, au: Mois): number {
+  return faits.echeances
+    .filter((e) => e.nature === 'cfe' && e.echeanceLe.slice(0, 7) >= du && e.echeanceLe.slice(0, 7) <= au)
+    .reduce((t, e) => t + (e.montantPaye ?? e.montant), 0);
+}
+
 /**
- * Le net de poche d'une année civile, du 1ᵉʳ janvier à aujourd'hui pour
- * l'année en cours. Refusé pour une année d'avant l'activité.
+ * Le bénéfice net après impôt de `du` à `au`, mois entiers.
+ *
+ * Refusé quand une cotisation ne se calcule pas : un bénéfice sans
+ * cotisations serait d'un quart trop haut. Une hypothèse quand un barème
+ * l'est, ou quand l'impôt ne se calcule pas (parts non saisies) — jamais un
+ * impôt deviné.
  */
-export function netDePocheDeLAnnee(
-  faits: Faits, annee: number, maintenant: Date = new Date()
-): Resolution<NetDePoche> {
+export function beneficeNetEntre(
+  faits: Faits, du: Mois, au: Mois, maintenant: Date = new Date()
+): Resolution<BeneficeNet> {
+  const mois = moisEntre(du, au);
+  const recettes = recettesEncaissees(faits)
+    .filter((r) => r.encaisseeLe.slice(0, 7) >= du && r.encaisseeLe.slice(0, 7) <= au);
+  const r = composer(faits, {
+    recettes, mois, depenses: depensesEntre(faits, du, au), cfe: cfeEntre(faits, du, au)
+  }, maintenant);
+  if (r.statut === 'refuse') return r;
+  return { ...r, valeur: { du, au, mois: mois.length, ...r.valeur } };
+}
+
+/** Du 1ᵉʳ janvier — ou du début d'activité — au mois courant, ou à décembre d'une année close. */
+function bornesDeLAnnee(faits: Faits, annee: number, maintenant: Date): { du: Mois; au: Mois } | null {
   const premier = premierMoisConnu(faits);
   const debut = `${annee}-01` as Mois;
   const fin = annee === maintenant.getFullYear() ? moisCourant(maintenant) : `${annee}-12` as Mois;
   const du = premier !== null && premier > debut ? premier : debut;
-  if (du > fin) return { statut: 'refuse', motif: `Aucune activité en ${annee}.` };
-  return netDePocheEntre(faits, du, fin, maintenant);
-}
-
-/** Le net de poche ramené au mois, et la courbe de ses douze derniers mois. */
-export interface MoisLisse {
-  /** Le net des mois comptés — leur composition se lit au clic. */
-  readonly periode: NetDePoche;
-  /** Le net ÷ les mois comptés. */
-  readonly parMois: Euros;
-  /** Le net de chaque mois compté, du plus ancien au plus récent : la tendance de la tuile. */
-  readonly tendance: readonly { readonly mois: Mois; readonly net: Euros }[];
+  return du > fin ? null : { du, au: fin };
 }
 
 /**
- * Le mois lissé : le net des douze derniers mois ENTIERS, divisé par les mois
- * comptés.
+ * Le bénéfice net d'une année civile, du 1ᵉʳ janvier à aujourd'hui pour
+ * l'année en cours. Refusé pour une année d'avant l'activité.
+ */
+export function beneficeNetDeLAnnee(
+  faits: Faits, annee: number, maintenant: Date = new Date()
+): Resolution<BeneficeNet> {
+  const b = bornesDeLAnnee(faits, annee, maintenant);
+  if (b === null) return { statut: 'refuse', motif: `Aucune activité en ${annee}.` };
+  return beneficeNetEntre(faits, b.du, b.au, maintenant);
+}
+
+/**
+ * Les années dont on peut lire le bénéfice : du début d'activité à l'année en
+ * cours. La commande de l'écran n'offre pas une année vide — « Aucune activité
+ * en 2024 » sous un bouton qu'on vient de toucher n'apprend rien.
+ */
+export function anneesDuBenefice(faits: Faits, maintenant: Date = new Date()): readonly number[] {
+  const premier = premierMoisConnu(faits);
+  const courante = maintenant.getFullYear();
+  const depuis = premier === null ? courante : Math.min(courante, Number(premier.slice(0, 4)));
+  return Array.from({ length: courante - depuis + 1 }, (_, i) => depuis + i);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Le bénéfice projeté au 31 décembre
+   ───────────────────────────────────────────────────────────────────────── */
+
+export interface BeneficeProjete {
+  readonly annee: number;
+  /** Encaissé à ce jour, hors taxes. */
+  readonly encaisse: Euros;
+  /** Ce qui s'encaissera d'ici le 31 décembre : les factures envoyées, à leur échéance. */
+  readonly attenduFactures: Euros;
+  /** … et le planning signé, au délai de paiement de chaque client. */
+  readonly attenduPlanning: Euros;
+  /** La composition sur l'encaissé ET l'attendu — la même règle que le bénéfice de l'année. */
+  readonly composition: CompositionDuBenefice;
+  /** Les mois de l'année comptés, de janvier (ou du début) à décembre. */
+  readonly mois: number;
+  /** Les dépenses des mois entiers qui restent, à la moyenne de la Trésorerie ; `null` sans historique. */
+  readonly depensesAVenir: Euros | null;
+  /** Aucun avis de CFE pour l'année : la CFE n'est pas comptée, et l'écran le dit. */
+  readonly cfeSansAvis: boolean;
+  readonly avantImpot: string | null;
+}
+
+/**
+ * Le bénéfice net projeté au 31 décembre de l'année en cours.
+ *
+ * ─────────────────────────────────────────────────────────────────────────
+ * LA MÊME RÈGLE, SUR CE QUI S'ENCAISSERA D'ICI LÀ
+ * ─────────────────────────────────────────────────────────────────────────
+ *
+ * L'encaissé de l'année plus ce que la Trésorerie attend avant le 31 décembre
+ * (`encaissementsAttendusDetailles`) : les factures envoyées à leur échéance,
+ * le planning signé au délai de paiement du client — aucun prospect, aucune
+ * tendance prolongée. Chaque euro attendu paie les cotisations et la formation
+ * au taux légal de SON mois d'encaissement : un encaissement de novembre, ACRE
+ * finie en septembre, en paie le double d'un encaissement de juillet. L'impôt
+ * au taux de l'année ; les dépenses payées, plus celles des mois entiers qui
+ * restent à la moyenne de la Trésorerie (le mois en cours a déjà les siennes).
+ *
+ * La CFE n'est comptée que si un avis existe pour l'année : la deviner, c'est
+ * inventer un montant qui dépend de la commune. Sans avis, `cfeSansAvis` le
+ * dit, et le projeté est trop haut d'autant — l'écran l'écrit à côté.
+ */
+export function beneficeNetProjete(faits: Faits, maintenant: Date = new Date()): Resolution<BeneficeProjete> {
+  const annee = maintenant.getFullYear();
+  const b = bornesDeLAnnee(faits, annee, maintenant);
+  if (b === null) return { statut: 'refuse', motif: `Aucune activité en ${annee}.` };
+  const m0 = moisCourant(maintenant);
+  const reste = moisEntre(m0, `${annee}-12` as Mois);
+  const { factures, planning } = encaissementsAttendusDetailles(faits, reste, maintenant);
+  const attendus: RecetteEncaissee[] = reste.map((m) => ({
+    id: `attendu-${m}`,
+    montant: euros((factures.get(m) ?? 0) + (planning.get(m) ?? 0)),
+    encaisseeLe: `${m}-15` as DateISO
+  })).filter((r) => r.montant !== 0);
+  const encaissees = recettesEncaissees(faits).filter((r) => r.encaisseeLe.slice(0, 7) >= b.du && r.encaisseeLe.slice(0, 7) <= b.au);
+
+  const moyenne = depensesMoyennesRecentes(faits, m0);
+  const moisRestants = 12 - Number(m0.slice(5, 7));
+  const depensesAVenir = moyenne === null ? null : euros(moyenne * moisRestants);
+  const fin = `${annee}-12` as Mois;
+  const cfe = cfeEntre(faits, b.du, fin);
+  const cfeSansAvis = !faits.echeances.some((e) => e.nature === 'cfe' && e.echeanceLe.startsWith(String(annee)));
+
+  const r = composer(faits, {
+    recettes: [...encaissees, ...attendus],
+    mois: moisEntre(b.du, fin),
+    depenses: depensesEntre(faits, b.du, b.au) + (depensesAVenir ?? 0),
+    cfe
+  }, maintenant);
+  if (r.statut === 'refuse') return r;
+  const somme = (m: Map<Mois, number>): Euros => euros([...m.values()].reduce((t, v) => t + v, 0));
+  return {
+    ...r,
+    valeur: {
+      annee,
+      encaisse: euros(encaissees.reduce((t, x) => t + x.montant, 0)),
+      attenduFactures: somme(factures),
+      attenduPlanning: somme(planning),
+      composition: r.valeur.composition,
+      mois: moisEntre(b.du, fin).length,
+      depensesAVenir,
+      cfeSansAvis,
+      avantImpot: r.valeur.avantImpot
+    }
+  };
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Le mois lissé et le taux de prélèvement — le socle de « ce qu'il te faut »
+   ───────────────────────────────────────────────────────────────────────── */
+
+/** Le bénéfice ramené au mois, sur les douze derniers mois entiers. */
+export interface MoisLisse {
+  /** Le bénéfice des mois comptés — leur composition se lit au clic. */
+  readonly periode: BeneficeNet;
+  /** Le bénéfice ÷ les mois comptés. */
+  readonly parMois: Euros;
+}
+
+/**
+ * Le mois lissé : le bénéfice des douze derniers mois ENTIERS, divisé par les
+ * mois comptés. Il ne s'affiche plus (décision 27) ; il reste la mesure des
+ * dépenses et de la CFE d'un mois ordinaire, que « ce qu'il te faut » et « sur
+ * une journée facturée » retirent.
  *
  * Douze mois, parce qu'un mois seul ne dit rien — l'URSSAF trimestrielle, la
  * CFE de décembre, un client qui paie en retard le font sauter d'un tiers.
@@ -234,33 +393,26 @@ export function moisLisse(faits: Faits, maintenant: Date = new Date()): Resoluti
   const douze = decalerMois(m0, -12);
   const du = premier !== null && premier > douze ? premier : douze;
   if (du > au) {
-    return { statut: 'refuse', motif: 'Pas encore un mois entier d’activité : le net d’un mois se lira le mois prochain.' };
+    return { statut: 'refuse', motif: 'Pas encore un mois entier d’activité : un mois ordinaire se lira le mois prochain.' };
   }
-  const periode = netDePocheEntre(faits, du, au, maintenant);
+  const periode = beneficeNetEntre(faits, du, au, maintenant);
   if (periode.statut === 'refuse') return periode;
-  const tendance = moisEntre(du, au).map((m) => {
-    const n = netDePocheEntre(faits, m, m, maintenant);
-    return { mois: m, net: n.statut === 'refuse' ? euros(0) : n.valeur.composition.net };
-  });
   return {
     ...periode,
-    valeur: {
-      periode: periode.valeur,
-      parMois: euros(periode.valeur.composition.net / periode.valeur.mois),
-      tendance
-    }
+    valeur: { periode: periode.valeur, parMois: euros(periode.valeur.composition.benefice / periode.valeur.mois) }
   };
 }
 
 /**
- * Le taux de prélèvement : (cotisations + formation + impôt + CFE) ÷ encaissé.
+ * Le taux de prélèvement : (cotisations + formation + impôt + CFE) ÷ encaissé
+ * — les « 15,2 % prélevés » de la répartition.
  *
  * Les dépenses n'y sont pas : elles ne dépendent pas de ce qu'on encaisse, et
  * les mêler au taux ferait croire qu'un mois de plus en coûte autant. Refusé
  * sans encaissement — zéro sur zéro n'est pas un taux. « Avant impôt » quand
- * l'impôt manque, comme le net.
+ * l'impôt manque, comme le bénéfice.
  */
-export function tauxDePrelevement(n: Resolution<NetDePoche>): Resolution<number> {
+export function tauxDePrelevement(n: Resolution<BeneficeNet>): Resolution<number> {
   if (n.statut === 'refuse') return n;
   const c = n.valeur.composition;
   if (c.encaisse <= 0) return { statut: 'refuse', motif: 'Rien d’encaissé sur la période : aucun taux à lire.' };
@@ -268,178 +420,63 @@ export function tauxDePrelevement(n: Resolution<NetDePoche>): Resolution<number>
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
-   Combien de jours pour vivre, et à quel prix
+   Réalisé et encaissé, mois par mois
    ───────────────────────────────────────────────────────────────────────── */
 
-/** Ce qu'une journée laisse, et ce qu'il faut pour couvrir un mois. */
-export interface BesoinEnJours {
-  readonly besoin: Euros;
-  /** Les dépenses payées des mois lissés, ramenées au mois. */
-  readonly depensesMensuelles: Euros;
-  /** Le tarif moyen des contrats de l'année, sur les journées du planning. */
-  readonly tarif: Euros;
-  readonly taux: number;
-  /** Ce qu'une journée laisse, prélèvements retirés : `tjmNet` au taux de prélèvement. */
-  readonly tarifNet: Euros;
-  /** Le chiffre d'affaires d'un mois qui couvre le besoin et les dépenses. */
-  readonly caMensuel: Euros;
-  readonly jours: number;
+export interface MoisRealiseEncaisse {
+  readonly mois: Mois;
+  /** Ce que les journées du mois ont produit (`moisEnChiffres.realise`). */
+  readonly realise: Euros;
+  /** Un mois à venir : son réalisé est celui du planning signé, prévu. */
+  readonly realisePrevu: boolean;
+  /** Arrivé sur le compte ce mois-là, hors taxes ; zéro pour un mois à venir. */
+  readonly encaisse: Euros;
+  /** Ce qui doit encore arriver ce mois-là : factures envoyées et planning signé. */
+  readonly attendu: Euros;
+}
+
+export interface RealiseEtEncaisse {
+  readonly annee: number;
+  readonly moisCourant: Mois;
+  readonly mois: readonly MoisRealiseEncaisse[];
+  /** Réalisé de janvier au mois courant. */
+  readonly realiseADate: Euros;
+  readonly encaisseADate: Euros;
+  /** Ce qui s'encaissera d'ici le 31 décembre — l'attendu du plafond et du projeté. */
+  readonly aEncaisser: Euros;
 }
 
 /**
- * Le taux et les dépenses des douze derniers mois — ce que les quatre
- * calculs suivants lisent, une seule fois et du même endroit.
+ * Les deux notions du propriétaire (décision 27), mois par mois sur l'année en
+ * cours : « le réalisé (produit sur le mois) et l'encaissé (reçu sur le compte
+ * bancaire sur le mois) ». L'encaissé à venir est celui de la Trésorerie, au
+ * même mois : l'écart entre les deux séries est le délai de paiement, et c'est
+ * ce qu'on vient y lire.
  */
-function socle(faits: Faits, maintenant: Date) {
-  const lisse = moisLisse(faits, maintenant);
-  const taux = tauxDePrelevement(lisse.statut === 'refuse' ? lisse : { ...lisse, valeur: lisse.valeur.periode });
-  const depensesMensuelles = lisse.statut === 'refuse'
-    ? null
-    : euros(lisse.valeur.periode.composition.depenses / lisse.valeur.periode.mois);
-  return { lisse, taux, depensesMensuelles };
-}
-
-/** Une résolution qui garde la qualification d'une autre, avec une nouvelle valeur. */
-function comme<T>(r: Exclude<Resolution<unknown>, { statut: 'refuse' }>, valeur: T): Resolution<T> {
-  return { ...r, valeur } as Resolution<T>;
-}
-
-/**
- * Combien de jours il faut facturer par mois pour couvrir son besoin.
- *
- * ─────────────────────────────────────────────────────────────────────────
- * LES DÉPENSES Y SONT, ET LA FORMULE DE L'AUDIT LES OUBLIAIT
- * ─────────────────────────────────────────────────────────────────────────
- *
- * « Besoin ÷ tarif net d'une journée » répond combien de jours versent le
- * besoin — si rien d'autre ne sortait. Or les dépenses sortent du même
- * chiffre d'affaires, prélevé avant elles : un besoin de 2 300 € et 400 € de
- * dépenses demandent les jours de 2 700 €, et le net de poche du mois tombait
- * sinon sous le besoin de tout leur montant. Le calcul résout donc le net de
- * poche à l'envers : CA × (1 − taux) − dépenses = besoin.
- *
- * Le tarif est celui des contrats, moyenné sur les journées du planning de
- * l'année (`tjmEffectif().affiche`) : le tarif « effectif » divise ce qui est
- * déjà facturé par les journées de toute l'année, à venir comprises, et se
- * lit trop bas tant que l'année n'est pas finie.
- */
-export function joursNecessaires(faits: Faits, maintenant: Date = new Date()): Resolution<BesoinEnJours> {
-  const besoin = faits.besoinMensuel;
-  if (!(besoin > 0)) {
-    return { statut: 'refuse', motif: 'Indique ton besoin mensuel dans Réglages › Réserve : c’est lui qui se compte en jours.' };
-  }
-  const { taux, depensesMensuelles } = socle(faits, maintenant);
-  if (taux.statut === 'refuse') return taux;
-  const tarif = tarifDeLaJournee(faits, maintenant.getFullYear()).effectif.affiche;
-  if (tarif === null || tarif <= 0) {
-    return { statut: 'refuse', motif: 'Aucune journée au planning cette année : pas de tarif pour compter en jours.' };
-  }
-  const net = tjmNet(tarif, taux);
-  if (net.statut === 'refuse' || net.valeur <= 0) {
-    return { statut: 'refuse', motif: 'Le taux de prélèvement ne laisse rien d’une journée.' };
-  }
-  const depenses = depensesMensuelles ?? euros(0);
-  const caMensuel = (besoin + depenses) / (1 - taux.valeur);
-  return comme(taux, {
-    besoin, depensesMensuelles: depenses, tarif, taux: taux.valeur, tarifNet: net.valeur,
-    caMensuel: euros(caMensuel),
-    jours: caMensuel / tarif
-  });
-}
-
-/** Le plus bas tarif qui couvre une année : besoin, dépenses, prélèvements. */
-export interface TarifPlancher {
-  readonly tarif: Euros;
-  readonly besoinAnnuel: Euros;
-  readonly depensesAnnuelles: Euros;
-  /** Jours ouvrés de l'année, fériés et congés posés retirés — le dénominateur de l'occupation. */
-  readonly joursFacturables: number;
-  readonly taux: number;
-}
-
-/** Sous trois mois d'historique, le taux et les dépenses ne disent encore rien. */
-export const MOIS_MINIMUM_PLANCHER = 3;
-
-/**
- * Le tarif plancher : (besoin annuel + dépenses annuelles) ÷ (jours
- * facturables × (1 − taux de prélèvement)).
- *
- * Les jours facturables sont ceux de l'occupation (`planDeCharge`), sur
- * l'année entière : jours ouvrés, fériés et congés posés retirés. Un congé
- * qui n'est pas encore posé n'est pas retiré — le plancher est donc un
- * minimum, et il monte à mesure qu'on pose ses vacances.
- *
- * Refusé sous trois mois d'historique : un taux de prélèvement tiré d'un
- * mois sous ACRE, ou des dépenses d'un mois d'installation, donneraient un
- * plancher qu'on prendrait pour un prix.
- */
-export function tarifPlancher(
-  faits: Faits, maintenant: Date = new Date(), annee: number = maintenant.getFullYear()
-): Resolution<TarifPlancher> {
-  const besoin = faits.besoinMensuel;
-  if (!(besoin > 0)) {
-    return { statut: 'refuse', motif: 'Indique ton besoin mensuel dans Réglages › Réserve : le plancher en part.' };
-  }
-  const premier = premierMoisConnu(faits);
+export function realiseEtEncaisse(faits: Faits, maintenant: Date = new Date()): RealiseEtEncaisse {
+  const annee = maintenant.getFullYear();
   const m0 = moisCourant(maintenant);
-  const historique = premier === null ? 0 : moisEntre(premier, decalerMois(m0, -1)).length;
-  if (historique < MOIS_MINIMUM_PLANCHER) {
-    return {
-      statut: 'refuse',
-      motif: `Il faut ${MOIS_MINIMUM_PLANCHER} mois d’activité pour lire un plancher : le taux et les dépenses d’un début ne disent pas encore une année.`
-    };
-  }
-  const { lisse, taux } = socle(faits, maintenant);
-  if (taux.statut === 'refuse') return taux;
-  if (lisse.statut === 'refuse') return lisse;
-  const p = lisse.valeur.periode;
-  const depensesAnnuelles = euros((p.composition.depenses / p.mois) * 12);
-  const joursFacturables = moisEntre(`${annee}-01` as Mois, `${annee}-12` as Mois)
-    .reduce((t, m) => t + planDeCharge(m, faits.conges, 0).joursOuvrables, 0);
-  if (joursFacturables <= 0 || taux.valeur >= 1) {
-    return { statut: 'refuse', motif: 'Aucun jour facturable sur l’année.' };
-  }
-  const besoinAnnuel = euros(besoin * 12);
-  return comme(taux, {
-    tarif: euros((besoinAnnuel + depensesAnnuelles) / (joursFacturables * (1 - taux.valeur))),
-    besoinAnnuel, depensesAnnuelles, joursFacturables, taux: taux.valeur
-  });
-}
-
-/** L'objectif de chiffre d'affaires, lu en net — sans toucher au fait, qui reste en CA. */
-export interface ObjectifEnNet {
-  readonly objectif: Euros;
-  /** Ce que l'objectif laisse par mois, prélèvements et dépenses retirés. */
-  readonly netParMois: Euros;
-  readonly taux: number;
-  readonly depensesAnnuelles: Euros;
-}
-
-/**
- * « Ton objectif de X € de CA te laisse ≈ Y € net par mois. »
- *
- * Le fait stocké reste en chiffre d'affaires (`objectifCaAnnuel`) : c'est ce
- * qu'on compare aux seuils, et un objectif saisi en net changerait de valeur
- * à chaque changement de taux. Ce n'est qu'une lecture.
- *
- * L'autre sens — le chiffre d'affaires et les jours qu'il faut pour un net
- * donné — est `joursNecessaires` : un seul calcul, pour qu'« il te faut
- * 34 000 € » et « 5,6 jours par mois » ne se contredisent jamais.
- */
-export function objectifEnNet(faits: Faits, maintenant: Date = new Date()): Resolution<ObjectifEnNet> {
-  const objectif = faits.objectifCaAnnuel;
-  if (objectif === null || objectif <= 0) {
-    return { statut: 'refuse', motif: 'Aucun objectif de chiffre d’affaires : fixe-le dans Réglages › Réserve.' };
-  }
-  const { taux, depensesMensuelles } = socle(faits, maintenant);
-  if (taux.statut === 'refuse') return taux;
-  const depensesAnnuelles = euros((depensesMensuelles ?? 0) * 12);
-  return comme(taux, {
-    objectif,
-    netParMois: euros((objectif * (1 - taux.valeur) - depensesAnnuelles) / 12),
-    taux: taux.valeur,
-    depensesAnnuelles
-  });
+  const tous = moisEntre(`${annee}-01` as Mois, `${annee}-12` as Mois);
+  const reste = tous.filter((m) => m >= m0);
+  const { factures, planning } = encaissementsAttendusDetailles(faits, reste, maintenant);
+  const encaissees = recettesEncaissees(faits);
+  const mois = tous.map((m) => ({
+    mois: m,
+    realise: moisEnChiffres(faits, m).realise,
+    realisePrevu: m > m0,
+    encaisse: euros(m > m0 ? 0 : encaissees.filter((r) => r.encaisseeLe.startsWith(m)).reduce((t, r) => t + r.montant, 0)),
+    attendu: euros((factures.get(m) ?? 0) + (planning.get(m) ?? 0))
+  }));
+  const somme = (f: (x: MoisRealiseEncaisse) => number, garder: (x: MoisRealiseEncaisse) => boolean) =>
+    euros(mois.filter(garder).reduce((t, x) => t + f(x), 0));
+  return {
+    annee,
+    moisCourant: m0,
+    mois,
+    realiseADate: somme((x) => x.realise, (x) => x.mois <= m0),
+    encaisseADate: somme((x) => x.encaisse, () => true),
+    aEncaisser: somme((x) => x.attendu, () => true)
+  };
 }
 
 /* ─────────────────────────────────────────────────────────────────────────

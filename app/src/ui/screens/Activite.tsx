@@ -5,7 +5,7 @@ import { annulerAuPinceau, poserAuPinceau, retirerAjustements } from '../../stat
 import { type Application, type Changements, type Pinceau, aucunChangement } from '../../state/pinceau';
 import { type CaseVisee, useGestePinceau } from './Activite.geste';
 import type { RetourDuGeste } from './Activite.pinceau';
-import { dateDuJour, moisCourant, vlAu } from '../../state/selecteurs';
+import { dateDuJour, moisCourant } from '../../state/selecteurs';
 import {
   type PoidsClient,
   type MoisEnChiffres as ChiffresDuMois,
@@ -21,7 +21,7 @@ import { creneauxDeLaPortee } from '../../domain/calculs/planning';
 import { arretDuClient } from '../../domain/calculs/clientsOperationnels.lecture';
 import type { Affectation, SaisieDemiJournee } from '../components/EditeurDemiJournee';
 import {
-  previsionDuMoisParMission, rapportParMission, tarifDeLaJournee
+  previsionDuMoisParMission, rapportParMission
 } from '../../state/selecteurs.activite';
 
 import type { DateISO, Mois } from '../../domain/types';
@@ -101,9 +101,6 @@ const EditeurDemiJournee = lazy(() => import('../components/EditeurDemiJournee')
 
 const PlageDeConges = composantALaDemande(() => import('./Activite.conges')
   .then((m) => m.PlageDeConges), true);
-
-const CarteTarifJournalier = composantALaDemande(() => import('./Activite.analyse')
-  .then((m) => m.CarteTarifJournalier), true);
 
 /**
  * La barre de pinceaux arrive avec l'écran, au repos : le fragment d'Activité
@@ -345,9 +342,6 @@ export function Activite({ mois: moisChoisi, onMois }: ProprietesActivite = {}) 
   // passer une bonne mission pour une mauvaise.
   const rapports = useMemo(
     () => rapportParMission(faits, annee), [faits, annee]
-  );
-  const tarif = useMemo(
-    () => tarifDeLaJournee(faits, annee), [faits, annee]
   );
 
   /*
@@ -998,11 +992,6 @@ export function Activite({ mois: moisChoisi, onMois }: ProprietesActivite = {}) 
             <Suspense fallback={<EnAttenteDeFormulaire />}>
               <CartePrevision previsions={previsions} mois={mois} />
               <CarteRapportParMission rapports={rapports} annee={annee} />
-              <CarteTarifJournalier
-                tarif={tarif}
-                annee={annee}
-                auBareme={!vlAu(faits, mois)}
-              />
             </Suspense>
           </div>
         </PanneauOnglet>

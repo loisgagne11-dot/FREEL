@@ -2,9 +2,7 @@ import { CartePliable } from '../components/CartePliable';
 import { Info } from '../components/Info';
 import { Montant } from '../components/Montant';
 import { ecartDePrevision, totaliserPrevisions } from '../../domain/calculs/prevision';
-import type {
-  PrevisionDeMission, RapportDeMission, TarifDeLaJournee
-} from '../../state/selecteurs.activite';
+import type { PrevisionDeMission, RapportDeMission } from '../../state/selecteurs.activite';
 import { type Mois, euros } from '../../domain/types';
 import { eur, formaterJours } from '../format';
 import styles from './Activite.module.css';
@@ -195,106 +193,3 @@ export function CarteRapportParMission(
   );
 }
 
-/**
- * Ce qu'une journée rapporte vraiment, et ce qu'il en reste.
- *
- * ─────────────────────────────────────────────────────────────────────────
- * LES DEUX ERREURS QU'ON FAIT SUR SON PROPRE TARIF
- * ─────────────────────────────────────────────────────────────────────────
- *
- * Un indépendant connaît son tarif journalier par cœur et se trompe deux fois
- * dessus. D'abord parce que tous les jours travaillés ne se facturent pas —
- * une remise, un forfait qui déborde, une demi-journée offerte. Ensuite parce
- * que ce qui rentre n'est pas ce qui reste : cotisations et impôt prélèvent
- * près d'un quart avant qu'on ait rien décidé.
- *
- * Les deux indicateurs existaient dans l'ancienne application et avaient
- * disparu sans motif — l'inventaire fonctionnel les donnait même pour
- * « présents » alors qu'ils n'étaient nulle part.
- *
- * Le net s'ABSTIENT quand le barème ne couvre pas la période, et dit pourquoi.
- * C'est le chiffre sur lequel on décide d'accepter une mission : le poser sur
- * un taux supposé serait la pire des approximations.
- */
-export function CarteTarifJournalier(
-  { tarif, annee, auBareme }: {
-    readonly tarif: TarifDeLaJournee;
-    readonly annee: number;
-    /**
-     * Au barème, le net ne retire que cotisations et CFP : l'impôt sur le
-     * revenu dépend du foyer et se provisionne à part. Le dire évite qu'un
-     * « net » se lise comme ce qui reste vraiment — c'est sur ce chiffre qu'on
-     * accepte une mission.
-     */
-    readonly auBareme: boolean;
-  }
-) {
-  const { effectif, net } = tarif;
-  if (effectif.effectif === null || effectif.affiche === null) return null;
-
-  const ecart = effectif.ecart ?? euros(0);
-
-  return (
-    <CartePliable
-      id="tarif-journalier"
-      ecran="activite"
-      titre="Ce qu’une journée te rapporte"
-            aide={<Info libelle="Pourquoi trois tarifs et non un seul">
-            Le <strong>tarif des contrats</strong> vient du planning valorisé au
-            tarif de chaque mission. Le <strong>tarif effectif</strong> divise
-            ce qui a réellement été facturé par les mêmes journées&nbsp;: leur
-            écart mesure ce qui se perd en remises, forfaits et jours non
-            facturés. Le <strong>net</strong> retire les cotisations — près
-            d’un quart du chiffre d’affaires en micro-BNC, et l’écart que l’on
-            sous-estime le plus au moment de dire oui à une mission.
-            {auBareme
-              ? ' Au barème, l’impôt sur le revenu n’y est pas : il dépend de ton foyer, et se met de côté à part.'
-              : ' Le versement libératoire y est compris : l’impôt est payé avec les cotisations.'}
-          </Info>}
-      resume={(
-        <>
-          <Montant>{eur(effectif.effectif)}</Montant> facturés par jour
-          {net.statut !== 'refuse' && (
-            <>{' · '}<Montant>{eur(net.valeur)}</Montant> {auBareme ? 'nets avant impôt' : 'nets'}</>
-          )}
-        </>
-      )}
-    >
-      <dl className={styles.detail}>
-        <div className={styles.ligne}>
-          <dt>Tarif des contrats, sur {formaterJours(effectif.jours)} jours</dt>
-          <dd><Montant>{eur(effectif.affiche)}</Montant></dd>
-        </div>
-        <div className={styles.ligne}>
-          <dt>Tarif effectif, facturé</dt>
-          <dd><Montant>{eur(effectif.effectif)}</Montant></dd>
-        </div>
-        {ecart !== 0 && (
-          <div className={styles.ligne}>
-            <dt className={ecart < 0 ? styles.attention : undefined}>
-              {ecart < 0 ? 'Perdu par journée' : 'Gagné par journée'}
-            </dt>
-            <dd className={ecart < 0 ? styles.attention : styles.accent}>
-              <Montant>{eur(euros(Math.abs(ecart)))}</Montant>
-            </dd>
-          </div>
-        )}
-        <div className={`${styles.ligne} ${styles.total}`}>
-          <dt>Ce qu’il te reste, charges déduites{auBareme && ', avant impôt sur le revenu'}</dt>
-          <dd>
-            {net.statut === 'refuse'
-              ? <span className={styles.vide}>{net.motif}</span>
-              : <Montant>{eur(net.valeur)}</Montant>}
-          </dd>
-        </div>
-      </dl>
-
-      {net.statut === 'hypothese' && (
-        <p className={styles.approximation}>
-          Taux de {annee} non encore publié&nbsp;: le net est calculé sur la
-          dernière période connue, et n’engage pas.
-        </p>
-      )}
-    </CartePliable>
-  );
-}

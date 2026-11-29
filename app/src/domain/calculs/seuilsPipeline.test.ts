@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { dateISO, euros, mois } from '../types';
-import { franchissementParLePipeline, joursFacturablesAvantSeuil } from './seuilsPipeline';
+import { franchissementParLePipeline, joursAPoserSousLeSeuil, joursFacturablesAvantSeuil } from './seuilsPipeline';
 
 const attendu = (m: string, montant: number) => ({ mois: mois(m), montant: euros(montant) });
 
@@ -58,6 +58,28 @@ describe('les jours facturables avant le seuil', () => {
 
   it('ne compte pas en négatif un seuil déjà franchi', () => {
     const j = calcul([520], 40_000);
+    expect(j.statut !== 'refuse' && j.valeur).toBe(0);
+  });
+});
+
+describe('les jours à poser pour repasser sous le seuil', () => {
+  const calcul = (dejaCompte: number) => joursAPoserSousLeSeuil({
+    seuil: euros(83_600), dejaCompte: euros(dejaCompte), tjms: [euros(495)],
+    mois: mois('2026-06'), aujourdhui: dateISO('2026-06-10')
+  });
+
+  /*
+   * 3 300 € de trop à 495 € : 6,7 jours — il en faut sept, le sixième laisse
+   * encore 330 € au-dessus. Arrondir à l'inférieur, comme les jours encore
+   * facturables, ferait dépasser d'un jour.
+   */
+  it('arrondit au-dessus : le dernier jour posé doit suffire', () => {
+    const j = calcul(86_900);
+    expect(j.statut !== 'refuse' && j.valeur).toBe(7);
+  });
+
+  it('vaut zéro sous le seuil', () => {
+    const j = calcul(42_090);
     expect(j.statut !== 'refuse' && j.valeur).toBe(0);
   });
 });

@@ -49,6 +49,25 @@ export function franchissementParLePipeline(
   return { statut: 'non_atteint' };
 }
 
+/** Ce que les deux comptes de jours reçoivent : un seuil, ce qui y compte déjà, les tarifs signés. */
+interface CompteDeJours {
+  readonly seuil: Euros;
+  readonly dejaCompte: Euros;
+  /** Le tarif de chaque mission signée de l'année ; un tarif nul n'est pas un tarif. */
+  readonly tjms: readonly Euros[];
+  readonly mois: Mois;
+  readonly aujourdhui: DateISO;
+}
+
+/** Le tarif moyen des missions signées, et la phrase qui le dit ; `null` sans tarif. */
+function tarifMoyen(tjms: readonly Euros[]): number | null {
+  const tarifs = tjms.filter((t) => t > 0);
+  return tarifs.length === 0 ? null : tarifs.reduce<number>((s, t) => s + t, 0) / tarifs.length;
+}
+
+const SANS_TARIF = 'aucune mission signée de l’année ne porte de tarif journalier';
+const auTarif = (moyen: number): string => `au tarif moyen des missions signées de l’année, ${Math.round(moyen)} € par jour`;
+
 /**
  * Combien de jours on peut encore facturer avant le seuil, au tarif moyen des
  * missions signées de l'année.
@@ -63,29 +82,37 @@ export function franchissementParLePipeline(
  * « encore 75 jours » à 500 € devinés dirait faux. Arrondi à l'inférieur : 28,4
  * jours, c'est 28 jours facturables, le vingt-neuvième franchit.
  *
- * « Déjà compté » est l'encaissé de l'année — l'assiette même des seuils,
- * celle des jauges. Le pipeline a sa date à lui, juste à côté.
+ * « Déjà compté » est l'année PROJETÉE depuis le lot 50 — l'encaissé plus ce
+ * qui s'encaissera avant le 31 décembre —, pour la Trésorerie comme pour
+ * l'Analyse : un jour « encore facturable » que le planning signé a déjà
+ * réservé n'est plus libre. Les deux écrans disaient 122 et 83 jours pour le
+ * même plafond.
  */
-export function joursFacturablesAvantSeuil(
-  { seuil, dejaCompte, tjms, mois, aujourdhui }: {
-    readonly seuil: Euros;
-    readonly dejaCompte: Euros;
-    /** Le tarif de chaque mission signée de l'année ; un tarif nul n'est pas un tarif. */
-    readonly tjms: readonly Euros[];
-    readonly mois: Mois;
-    readonly aujourdhui: DateISO;
-  }
-): Resolution<number> {
-  const tarifs = tjms.filter((t) => t > 0);
-  if (tarifs.length === 0) {
-    return { statut: 'refuse', motif: 'aucune mission signée de l’année ne porte de tarif journalier' };
-  }
-  const moyen = tarifs.reduce<number>((s, t) => s + t, 0) / tarifs.length;
+export function joursFacturablesAvantSeuil(c: CompteDeJours): Resolution<number> {
+  const moyen = tarifMoyen(c.tjms);
+  if (moyen === null) return { statut: 'refuse', motif: SANS_TARIF };
   return {
     statut: 'hypothese',
-    valeur: Math.max(0, Math.floor((seuil - dejaCompte) / moyen)),
-    source: `au tarif moyen des missions signées de l’année, ${Math.round(moyen)} € par jour`,
-    verifieLe: aujourdhui,
-    depuis: mois
+    valeur: Math.max(0, Math.floor((c.seuil - c.dejaCompte) / moyen)),
+    source: auTarif(moyen),
+    verifieLe: c.aujourdhui,
+    depuis: c.mois
+  };
+}
+
+/**
+ * L'autre sens : combien de jours retirer de l'année pour repasser sous le
+ * seuil, quand ce qui y compte déjà le dépasse — zéro sinon. Arrondi au-dessus :
+ * 6,2 jours de trop, c'est 7 jours à poser, le sixième ne suffit pas.
+ */
+export function joursAPoserSousLeSeuil(c: CompteDeJours): Resolution<number> {
+  const moyen = tarifMoyen(c.tjms);
+  if (moyen === null) return { statut: 'refuse', motif: SANS_TARIF };
+  return {
+    statut: 'hypothese',
+    valeur: Math.max(0, Math.ceil((c.dejaCompte - c.seuil) / moyen)),
+    source: auTarif(moyen),
+    verifieLe: c.aujourdhui,
+    depuis: c.mois
   };
 }

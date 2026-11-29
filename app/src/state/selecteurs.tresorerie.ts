@@ -21,16 +21,17 @@ import type { SortieDeCharge } from '../domain/calculs/sortiesDeCharges';
 import { decalerMois } from '../domain/calculs/periode';
 import { type Franchissement, franchissementPrevu } from '../domain/calculs/allure';
 import {
-  type FranchissementPipeline, franchissementParLePipeline, joursFacturablesAvantSeuil
+  type FranchissementPipeline, franchissementParLePipeline, joursAPoserSousLeSeuil, joursFacturablesAvantSeuil
 } from '../domain/calculs/seuilsPipeline';
+import { plafondMicro } from '../domain/bareme/plafonds';
 import type { Faits, Mission } from './schema';
 import {
-  dateDuJour, echeancesDuComptePro, etatPilote, moisCourant, recettesEncaissees, remunerationDuMois, solde,
-  tvaDesDepensesPayees, vlAu
+  caEncaisseAnnee, dateDuJour, echeancesDuComptePro, etatPilote, moisCourant, recettesEncaissees, remunerationDuMois,
+  solde, tvaDesDepensesPayees, vlAu
 } from './selecteurs';
 import { moisDeclares } from '../domain/calculs/declarations.declarees';
 import { type EtatProjection, type EtatSeuils, etatArgent, etatProjection } from './selecteurs.argent';
-import { encaissementsAttendusParMois, finDuMoisISO } from './selecteurs.pipeline';
+import { encaissementsAttendusDetailles, finDuMoisISO } from './selecteurs.pipeline';
 
 /* ─────────────────────────────────────────────────────────────────────────
    Les « et si » : des faits changés en mémoire, jamais enregistrés
@@ -433,12 +434,23 @@ export interface SeuilDeLAnnee {
   readonly parLePipeline: FranchissementPipeline;
   /** Franchi au rythme de l'encaissé depuis janvier, prolongé — la source d'avant, inchangée. */
   readonly auRythme: Franchissement;
+  /** Les jours encore facturables avant le seuil, après l'année PROJETÉE (encaissé + attendu). */
   readonly joursFacturables: Resolution<number>;
+  /** Les jours à poser pour que l'année projetée repasse sous le seuil ; zéro si elle y est. */
+  readonly joursAPoser: Resolution<number>;
 }
 
 export interface SeuilsDeLAnnee {
   readonly annee: number;
   readonly seuils: EtatSeuils;
+  /** Ce qui s'encaissera d'ici le 31 décembre : les factures envoyées, à leur échéance… */
+  readonly attenduFactures: Euros;
+  /** … et le planning signé, au délai de paiement de chaque client. */
+  readonly attenduPlanning: Euros;
+  /** L'encaissé de l'année plus l'attendu : l'année projetée. */
+  readonly projete: Euros;
+  /** Le tarif moyen des missions signées de l'année, par lequel les jours se comptent. */
+  readonly tjms: readonly Euros[];
   readonly lignes: readonly SeuilDeLAnnee[];
 }
 
@@ -447,6 +459,10 @@ export interface SeuilsDeLAnnee {
  * majoré —, chacun avec ses deux dates de franchissement et les jours
  * facturables qui restent. Les montants des seuils et l'encaissé viennent de
  * `etatArgent` : la jauge et ses dates lisent la même assiette.
+ *
+ * Les jours se comptent sur l'année projetée — l'encaissé plus l'attendu
+ * d'ici le 31 décembre (lot 50). L'Analyse lit le plafond ICI
+ * (`plafondDeLAnnee`) : une notion, un nombre, sur les deux écrans.
  */
 export function seuilsDeLAnnee(faits: Faits, maintenant: Date = new Date()): SeuilsDeLAnnee {
   const etat = etatArgent(faits, faits.echeances, maintenant);
@@ -454,8 +470,9 @@ export function seuilsDeLAnnee(faits: Faits, maintenant: Date = new Date()): Seu
   const m0 = moisCourant(maintenant);
   const annee = etat.annee;
   const reste = Array.from({ length: 13 - Number(m0.slice(5, 7)) }, (_, i) => decalerMois(m0, i));
-  const attendu = encaissementsAttendusParMois(faits, reste, maintenant);
-  const attendus = reste.map((m) => ({ mois: m, montant: euros(attendu.get(m) ?? 0) }));
+  const { factures, planning } = encaissementsAttendusDetailles(faits, reste, maintenant);
+  const attendus = reste.map((m) => ({ mois: m, montant: euros((factures.get(m) ?? 0) + (planning.get(m) ?? 0)) }));
+  const somme = (m: Map<Mois, number>): Euros => euros([...m.values()].reduce((t, v) => t + v, 0));
   const debut = `${annee}-01-01`;
   const finAnnee = `${annee}-12-31`;
   const tjms = faits.missions
@@ -463,21 +480,113 @@ export function seuilsDeLAnnee(faits: Faits, maintenant: Date = new Date()): Seu
       && (m.debut === null || m.debut <= finAnnee) && (m.fin === null || m.fin >= debut))
     .map((m) => m.tjm);
   const encaisse = etat.seuils.caEncaisse;
+  const projete = euros(encaisse + attendus.reduce((t, a) => t + a.montant, 0));
   const ligne = (nom: SeuilDeLAnnee['nom'], seuil: Euros): SeuilDeLAnnee => ({
     nom, seuil, encaisse,
     parLePipeline: franchissementParLePipeline(encaisse, seuil, attendus),
     auRythme: franchissementPrevu(encaisse, seuil, aujourdhui),
-    joursFacturables: joursFacturablesAvantSeuil({ seuil, dejaCompte: encaisse, tjms, mois: m0, aujourdhui })
+    joursFacturables: joursFacturablesAvantSeuil({ seuil, dejaCompte: projete, tjms, mois: m0, aujourdhui }),
+    joursAPoser: joursAPoserSousLeSeuil({ seuil, dejaCompte: projete, tjms, mois: m0, aujourdhui })
   });
   const { plafondMicro, franchiseTva } = etat.seuils;
   return {
     annee,
     seuils: etat.seuils,
+    attenduFactures: somme(factures),
+    attenduPlanning: somme(planning),
+    projete,
+    tjms,
     lignes: [
       ...(plafondMicro.statut === 'refuse' ? [] : [ligne('plafond', plafondMicro.valeur)]),
       ...(franchiseTva.statut === 'refuse' ? [] : [
         ligne('franchise', franchiseTva.valeur.franchise), ligne('majore', franchiseTva.valeur.majore)
       ])
     ]
+  };
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Le plafond de la micro-entreprise, pour l'Analyse
+   ───────────────────────────────────────────────────────────────────────── */
+
+/**
+ * `aucune` : sous le plafond. `cette_annee` : l'année projetée le dépasse, une
+ * première fois — rien ne change encore. `annee_precedente` : l'an passé l'a
+ * dépassé, celle-ci pas encore. `deux_annees` : les deux — sortie du régime au
+ * 1ᵉʳ janvier suivant.
+ */
+export type AlerteDuPlafond = 'aucune' | 'cette_annee' | 'annee_precedente' | 'deux_annees';
+
+export interface PlafondDeLAnnee {
+  readonly annee: number;
+  readonly plafond: Euros;
+  readonly encaisse: Euros;
+  readonly attenduFactures: Euros;
+  readonly attenduPlanning: Euros;
+  readonly projete: Euros;
+  readonly joursFacturables: Resolution<number>;
+  readonly joursAPoser: Resolution<number>;
+  /** L'an passé, s'il y avait déjà une activité : son encaissé et SON plafond, prorata compris. */
+  readonly anneePrecedente: {
+    readonly annee: number;
+    readonly encaisse: Euros;
+    readonly plafond: Resolution<Euros>;
+    readonly depasse: boolean;
+  } | null;
+  readonly alerte: AlerteDuPlafond;
+}
+
+/**
+ * Le plafond de la micro-entreprise de l'année, l'année projetée en face, et
+ * l'an passé.
+ *
+ * ─────────────────────────────────────────────────────────────────────────
+ * DEUX ANNÉES DE SUITE, PAS UNE
+ * ─────────────────────────────────────────────────────────────────────────
+ *
+ * Le régime reste acquis en N si les recettes de N-1 OU de N-2 sont sous le
+ * plafond (`bareme/plafonds`) : un dépassement seul ne fait sortir de rien. La
+ * sortie tombe au 1ᵉʳ janvier N+1 après DEUX années consécutives au-dessus —
+ * l'alerte que le propriétaire a demandée (décision 27) : « une alerte si j'ai
+ * dépassé l'année N-1, et donc changement de statut ».
+ *
+ * L'an passé se compare à SON plafond, prorata compris l'année de création :
+ * 5 720 € en 2025 pour un début en octobre se lisent contre 19 585 €, pas
+ * contre 77 700 € — un début d'activité en novembre à 30 000 € a dépassé.
+ */
+export function plafondDeLAnnee(faits: Faits, maintenant: Date = new Date()): Resolution<PlafondDeLAnnee> {
+  const s = seuilsDeLAnnee(faits, maintenant);
+  const { plafondMicro: plafond } = s.seuils;
+  const ligne = s.lignes.find((l) => l.nom === 'plafond');
+  if (plafond.statut === 'refuse' || ligne === undefined) {
+    return plafond.statut === 'refuse' ? plafond : { statut: 'refuse', motif: 'Aucun plafond connu pour l’année.' };
+  }
+  const precedente = s.annee - 1;
+  const debut = faits.entreprise.debutActivite;
+  const premierEncaisse = recettesEncaissees(faits).map((r) => r.encaisseeLe).sort()[0];
+  const debutConnu = debut ?? premierEncaisse ?? null;
+  const anneePrecedente = debutConnu === null || Number(debutConnu.slice(0, 4)) > precedente ? null : (() => {
+    const encaisse = caEncaisseAnnee(faits, precedente);
+    const p = plafondMicro(`${precedente}-01` as Mois, faits.entreprise.typeActivite, debut);
+    return { annee: precedente, encaisse, plafond: p, depasse: p.statut !== 'refuse' && encaisse > p.valeur };
+  })();
+  const auDessus = s.projete > plafond.valeur;
+  const alerte: AlerteDuPlafond = anneePrecedente?.depasse === true
+    ? (auDessus ? 'deux_annees' : 'annee_precedente')
+    : (auDessus ? 'cette_annee' : 'aucune');
+  return {
+    ...plafond,
+    valeur: {
+      annee: s.annee,
+      plafond: plafond.valeur,
+      encaisse: ligne.encaisse,
+      attenduFactures: s.attenduFactures,
+      attenduPlanning: s.attenduPlanning,
+      projete: s.projete,
+      joursFacturables: ligne.joursFacturables,
+      joursAPoser: ligne.joursAPoser,
+      anneePrecedente,
+      alerte
+    }
   };
 }
