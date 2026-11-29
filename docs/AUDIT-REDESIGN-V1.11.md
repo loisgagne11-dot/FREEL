@@ -1802,3 +1802,45 @@ et « Corriger » sur sa facture, qui ouvrent le même volet ; la capture
 `-corriger` montre désormais la facture en écart, plus la reprise au nom du
 client final (son volet est le même, montant en lecture seule : elle est
 encaissée).
+
+## 29/11 — Activité › Analyse, d'après `direction/analyse.html` (lot 50, PR 2)
+
+Maquette `design/direction/analyse.html`, version 2, validée le 29/11 (capture
+`direction/captures/analyse-calme.png`). Captures
+`captures-app/{calme,nuit}-activite-analyse{,-390}.png`, une part ouverte
+`…-activite-analyse-cotisations{,-390}.png` (volet au bureau, panneau au
+téléphone) et `…-activite-analyse-depenses{,-390}.png`. Relues à côté de la
+capture de la maquette, Calme et Nuit, 1 440 et 390 px.
+
+| Zone | Avant | Après |
+|---|---|---|
+| En-tête | « Ce que ton activité rapporte », menu d'année dans l'en-tête | « Ce que tu gagnes vraiment. » et son sous-titre ; plus de commande dans l'en-tête |
+| Tête de l'écran | Quatre tuiles (CA facturé, encaissé, à encaisser, résultat projeté) | Carte héros : étiquette Mono, chiffre de 76 px en vert (52 au téléphone), « soit … par mois », définition, commande d'année `e-seg` dans l'en-tête de la carte ; encadré vert du projeté (`e-aside`) ; répartition de 12 px et six parts cliquables. **Le vide sous le chiffre, relevé sur la maquette, est corrigé** : la colonne se range de haut en bas, l'encadré prend sa hauteur |
+| Graphe | « CA facturé vs encaissé », colonnes HTML | « Réalisé et encaissé, mois par mois » en SVG : paires de 14 px (8 au téléphone), mois courant teinté, prévu en pointillé, une carte annotée, « rien de signé après juillet », trois graduations Mono, mois abrégés (une lettre au téléphone) ; trois totaux et « Voir en tableau » |
+| Plafond | — | Carte de la maquette, pastille d'état, jauge de 12 px, lignes `e-li`, alerte `e-alerte` en rouge pour deux années |
+| Journée facturée | « Ce qu'une journée te rapporte » (carte pliée) | Table de la maquette : avatar teinté, tarif HT, reste en vert 18 px, « Dès octobre » ; au téléphone, une liste |
+| Ce qu'il te faut, ce qu'on te doit, l'an passé | — | Cartes de la maquette (`e-num`, piste avec repères, barre ambre et rouge, « ○ À venir ») |
+| Clients et missions | Dépendance client et rapport par mission, cartes pliées | Intertitre de 21 px, table « Ce que chaque mission rapporte » avec barre de part du temps, « D'où vient ce que tu encaisses » |
+| Détail d'une part | — | `Sheet` : volet à droite au bureau, panneau qui monte du bas au téléphone (le nom de la part écrit dans le contenu, l'en-tête du volet étant masqué) |
+
+Écarts corrigés avant livraison, vus sur capture : l'année au téléphone élargissait la page à 594 px sur un compte de sept ans (la commande défile dans sa pilule) ; le panneau des cotisations coupait sa dernière colonne à 390 px (cellules resserrées) ; « rien de signé après août » se lisait sur l'encaissé attendu, il se lit sur le réalisé (« après juillet ») ; à 390 px, la date poussait la commande d'année sur une seconde ligne (elle ne s'écrit plus au téléphone, comme la maquette) ; une phrase « Sur 520 € : … » restait lisible en mode confidentiel (`verifier:confidentialite`).
+
+Écarts assumés, avec leur motif :
+
+- la police est la pile système (décision 6) ;
+- le volet fait 580 px (le `Sheet` de l'application), la maquette 480 ; son
+  bouton est la croix du `Sheet`, pas « Fermer » en pilule ;
+- au téléphone, « Ce qu'on te doit » garde sa légende en deux colonnes au lieu
+  des lignes de la maquette ; le libellé du bénéfice se replie de lui-même
+  (« Bénéfice net après / impôt ») ;
+- le pied du volet des cotisations dit la périodicité, pas « le deuxième,
+  ≈ 1 659 € à ce jour, avant le 31 juillet » : la date de la déclaration se lit
+  sur les obligations, et la recalculer ici aurait fait une seconde source ;
+- le graphe garde ses graduations rondes (`graduations`) et non 4k / 8k / 12k
+  fixes ; les barres sont proportionnelles aux nombres, pas au dessin ;
+- « Ce que le mois devrait rapporter » reste en pied, dans son ancien habillage
+  (carte pliable) : la maquette ne la range ni dans ce qui part ni dans ce qui
+  reste — à trancher ;
+- l'alerte des deux années n'apparaît pas sur la démonstration (2025 est sous
+  son plafond réduit) : elle est tenue par des tests sur des faits composés, sans
+  capture.

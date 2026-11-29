@@ -132,7 +132,9 @@
 }
 .enteteHeros > * { min-width: 0; }
 
-.titreHeros { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0; }
+/* Le libellé se replie sur deux lignes plutôt que de pousser l'année dessous
+   (maquette, à 390 px : « Bénéfice net / après impôt », la commande à droite). */
+.titreHeros { flex: 1 1 140px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0; }
 
 .herosCorps { display: flex; flex-direction: column; gap: 14px; }
 
@@ -378,6 +380,14 @@
   color: var(--chip-warn);
 }
 .serre td, .serre tbody th { padding-top: 8px; padding-bottom: 8px; }
+
+/* Quatre colonnes de montants tiennent dans les 358 px du panneau : relevé
+   sur la capture, la colonne des cotisations sortait du cadre à 390 px. */
+@media (max-width: 760px) {
+  .serre th, .serre td, .serre tbody th { padding-right: 6px; font-size: 13px; }
+  .serre thead th { font-size: 11px; letter-spacing: 0.06em; }
+  .serre .m { font-size: 12.5px; letter-spacing: -0.02em; }
+}
 
 .qui { display: flex; align-items: center; gap: 10px; font-weight: 500; white-space: normal; }
 .qui small { display: block; font-weight: 400; color: var(--muted); font-size: 12.5px; }

@@ -143,7 +143,7 @@ function DetailCotisations({ b, annee }: { readonly b: BeneficeNet; readonly ann
             {attendus.map(({ l, au }) => (
               <Fragment key={`a-${l.mois}`}>
                 {ligne(l, au === l.mois
-                  ? (l.mois === aujourdhui.slice(0, 7) ? `${moisSeul(l.mois)}, encore attendu` : moisSeul(l.mois))
+                  ? (l.mois === aujourdhui.slice(0, 7) ? `${moisSeul(l.mois)}, attendu` : moisSeul(l.mois))
                   : `${moisSeul(l.mois)} à ${moisSeul(au)}`, true)}
                 {c.finAcre !== null && c.finAcre >= l.mois && c.finAcre <= au && (
                   <tr className={st.finAcre}>
