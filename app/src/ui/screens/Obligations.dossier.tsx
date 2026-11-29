@@ -1,6 +1,6 @@
 import { type ReactNode, useId, useMemo, useState } from 'react';
 import { type DateISO, type Euros, type Mois, dateISO, euros } from '../../domain/types';
-import type { Obligation } from '../../domain/calculs/obligations';
+import { type Obligation, dateDeLEtape } from '../../domain/calculs/obligations';
 import type { NatureDeclaration } from '../../domain/calculs/declarations.declarees';
 import { type Echeance, LIBELLE_NATURE, estPayee } from '../../domain/calculs/provisions';
 import {
@@ -21,7 +21,7 @@ import { Statut } from '../components/Statut';
 import { useToast } from '../components/Toasts';
 import { dateCourte, eur, pct } from '../format';
 import {
-  avanceLisible, etapeEnCours, jourMois, jourMoisCourt, moisLongDe, pastilleDe
+  avanceLisible, etapeQuiAttend, jourMois, jourMoisCourt, moisLongDe, pastilleDe, phraseDuPrelevement, prelevementDe
 } from './Obligations.lecture';
 import type { ChampsEcheance } from './Obligations.saisie';
 import { EditeurPiece } from './Obligations.piece';
@@ -75,7 +75,7 @@ export function Dossier(p: ProprietesDossier) {
         {p.enPanneau === true
           ? <p className={styles.titrePanneau} aria-hidden="true">{o.libelle}</p>
           : <h2 className={styles.titreCarte}>{o.libelle}</h2>}
-        <Statut libelle={pastille.libelle} ton={pastille.ton} />
+        <Statut libelle={pastille.libelle} ton={pastille.ton} signe={pastille.signe} />
       </div>
       <Corps {...p} />
     </div>
@@ -104,7 +104,7 @@ function Corps(p: ProprietesDossier) {
 
 /** « Limite le 16 juillet — date calculée … » ; le motif quand le jour manque. */
 function Limite({ o }: { readonly o: Obligation }) {
-  const e = etapeEnCours(o) ?? o.declaration ?? o.paiement ?? o.formalite;
+  const e = etapeQuiAttend(o) ?? o.declaration ?? o.paiement ?? o.formalite;
   if (e === undefined) return null;
   if (e.limite.statut === 'refuse') return <p className={g.aide}>{e.limite.motif}</p>;
   return (
@@ -367,12 +367,16 @@ function DossierUrssaf({ obligation: o, aujourdhui, onSaisir }: ProprietesDossie
   const dernier = mois[mois.length - 1] as string;
   const lePremier = periode.close ? null : premierJour(periode.limite);
   const avance = declaration === undefined ? null : avanceLisible(declaration.avance);
+  // Déclarée, l'appel pas encore passé : le dossier dit quand l'argent part,
+  // à la suite de la déclaration — c'est tout ce qui reste à savoir.
+  const prelevement = prelevementDe(o);
+  const jourDuPrelevement = o.paiement === undefined ? null : jourMois(dateDeLEtape(o.paiement));
 
   return (
     <>
       <p className={g.aide}>
         {declaree
-          ? <>Déclarée {declaration?.faiteLe === null || declaration === undefined ? '(date non enregistrée)' : `le ${jourMois(declaration.faiteLe as string)}`}{avance === null ? '' : `, ${avance}`}. Les chiffres tels que tu les as saisis sur le site.</>
+          ? <>Déclarée {declaration?.faiteLe === null || declaration === undefined ? '(date non enregistrée)' : `le ${jourMois(declaration.faiteLe as string)}`}{avance === null ? '' : `, ${avance}`}{prelevement === null ? '' : <>&nbsp;; {prelevement}</>}. Les chiffres tels que tu les as saisis sur le site.</>
           : <>
             {o.detail === '' ? '' : `${o.detail} · `}
             {lePremier === null
@@ -413,7 +417,9 @@ function DossierUrssaf({ obligation: o, aujourdhui, onSaisir }: ProprietesDossie
       <Pied
         libelle={o.paiement?.etat === 'fait' && o.paiement.faiteLe !== null
           ? `Prélevé le ${jourMois(o.paiement.faiteLe)}`
-          : declaree ? `À payer le ${jourMois(periode.limite)}` : 'À payer avec la déclaration'}
+          : o.paiement?.etat === 'en_cours' ? `Prélèvement attendu le ${jourDuPrelevement ?? ''}`
+            : o.paiement?.etat === 'a_pointer' ? `Prévu le ${jourDuPrelevement ?? ''}, à pointer`
+              : declaree ? `À payer le ${jourMois(periode.limite)}` : 'À payer avec la déclaration'}
         montant={o.montant === null || o.montant.statut === 'refuse' ? null : o.montant.valeur}
         approx={o.montant?.statut === 'hypothese'}
         lien={factures.length > 0 && (
@@ -543,10 +549,13 @@ function DossierTva({ obligation: o, aujourdhui, onSaisir, onRegistre }: Proprie
     [faits, du, au, aujourdhui]
   );
   const limite = o.paiement?.limite ?? o.declaration?.limite;
+  const prelevement = phraseDuPrelevement(o);
   return (
     <>
       <p className={g.aide}>{o.detail}</p>
-      <Limite o={o} />
+      {/* Déposée, la CA3 a donné l'ordre de télérèglement : la limite à
+          respecter n'est plus la question, le jour du débit l'est. */}
+      {prelevement === null ? <Limite o={o} /> : <p className={g.aide}>{prelevement}.</p>}
       {/* Le nom qui manque, demandé là où il manque : une date tirée de
           l'enseigne (« Atelier … ») serait fausse une fois sur deux. */}
       {o.declaration?.limite.statut === 'refuse' && faits.entreprise.nomExploitant.trim() === '' && <NomExploitant />}
@@ -560,7 +569,9 @@ function DossierTva({ obligation: o, aujourdhui, onSaisir, onRegistre }: Proprie
         </div>
       )}
       <Pied
-        libelle={o.paiement?.etat === 'fait' ? 'Payée' : 'À payer'}
+        libelle={o.paiement?.etat === 'fait' ? 'Payée'
+          : o.paiement?.etat === 'en_cours' ? 'Prélèvement attendu'
+            : o.paiement?.etat === 'a_pointer' ? 'Prélèvement à pointer' : 'À payer'}
         montant={o.montant === null || o.montant.statut === 'refuse' ? null : o.montant.valeur}
         approx={o.montant?.statut === 'hypothese'}
         lien={bornes?.nature === 'ca3' || bornes?.nature === 'ca12'

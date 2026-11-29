@@ -3,7 +3,9 @@ import { readFileSync } from 'node:fs';
 import { type DateISO, type Mois, dateISO } from '../domain/types';
 import { appelsDeLaPeriode, dateDeDeclaration, periodesADeclarer } from '../domain/calculs/declarations';
 import { moisDeclares } from '../domain/calculs/declarations.declarees';
-import { type Etape, type Obligation, obligationsATraiter } from '../domain/calculs/obligations';
+import {
+  type Etape, type Obligation, PRELEVEE_SUR_DECLARATION, obligationsATraiter
+} from '../domain/calculs/obligations';
 import type { Echeance } from '../domain/calculs/provisions';
 import type { Faits } from '../state/schema';
 import { completerFaits } from '../state/schema.migrations';
@@ -23,9 +25,14 @@ import { chargerJeu, faitsAu, isoDe, le } from '../test/jeu-d-essai';
  * à ses dates de référence. Une ligne perdue ici serait une fonction perdue
  * à l'écran.
  *
- * Une seule différence est voulue, et elle est écrite : un prélèvement
- * d'impôt passé sans paiement noté était « En retard » ; c'est
- * l'administration qui le fait, il est « à pointer » (avis du 17/11, Q1).
+ * Deux différences sont voulues, et elles sont écrites :
+ *  · un prélèvement d'impôt passé sans paiement noté était « En retard » ;
+ *    c'est l'administration qui le fait, il est « à pointer » (avis du
+ *    17/11, Q1) ;
+ *  · l'appel d'une période URSSAF ou d'une CA3 DÉCLARÉE était « À payer »,
+ *    puis « En retard » ; la déclaration a donné l'ordre de prélèvement, il
+ *    est « en cours » jusqu'à sa date, « à pointer » ensuite (demande du
+ *    29/11). Ces cas sont nommés ci-dessous, pas noyés dans une tolérance.
  */
 
 const demo = completerFaits(JSON.parse(
@@ -66,12 +73,14 @@ describe.each(COMPTES)('accord avec « Échéances reçues » : $nom', ({ faits,
     expect(porteuses).toHaveLength(1);
     const o = porteuses[0] as Obligation;
     const etat = statutDe(e, jour).libelle;
+    // Déclarée, l'obligation a donné l'ordre de prélèvement : en cours, puis à pointer.
+    const ordonnee = o.declaration?.etat === 'fait' && PRELEVEE_SUR_DECLARATION.has(o.nature);
     if (o.saisies.length === 1) {
       expect(limiteDe(o.paiement)).toBe(e.echeanceLe);
       expect(o.montant?.statut === 'refuse' ? null : o.montant?.valeur).toBe(e.montantPaye ?? e.montant);
       const attendu = etat === 'Payée' ? ['fait']
-        : etat === 'En retard' ? [e.nature === 'impot' ? 'a_pointer' : 'en_retard']
-          : ['a_faire', 'a_venir'];
+        : etat === 'En retard' ? [e.nature === 'impot' || ordonnee ? 'a_pointer' : 'en_retard']
+          : ordonnee ? ['en_cours'] : ['a_faire', 'a_venir'];
       expect(attendu).toContain(o.paiement?.etat);
       if (etat === 'Payée') expect(o.paiement?.faiteLe).toBe(e.payeeLe);
     } else {
@@ -118,7 +127,8 @@ describe.each(COMPTES)('accord avec « Périodes URSSAF » : $nom', ({ faits, jo
       if (impayes.length > 0) {
         const limite = impayes.map((e) => e.echeanceLe).sort()[0] as DateISO;
         expect(limiteDe(o?.paiement)).toBe(limite);
-        expect(o?.paiement?.etat).toBe(limite < jour ? 'en_retard' : expect.stringMatching(/a_faire|a_venir/));
+        if (p.declaree) expect(o?.paiement?.etat).toBe(limite < jour ? 'a_pointer' : 'en_cours');
+        else expect(o?.paiement?.etat).toBe(limite < jour ? 'en_retard' : expect.stringMatching(/a_faire|a_venir/));
       } else {
         expect(o?.paiement?.faiteLe).toBe(appels.map((e) => e.payeeLe as DateISO).sort().at(-1));
       }

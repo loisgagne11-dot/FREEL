@@ -167,6 +167,10 @@
 .plein { fill: var(--teinte); stroke: var(--card-a); stroke-width: 2; }
 /* ○ à venir : creux, de la couleur de la ligne. */
 .creux { fill: var(--card-a); stroke: var(--teinte); stroke-width: 2.5; }
+/* ◐ en cours : le rond creux, sa moitié gauche pleine de la couleur de la
+   ligne — la déclaration faite, le prélèvement attendu. Pas d'ambre : il n'y
+   a plus rien à surveiller, et la forme suffit à le distinguer de ○ et ●. */
+.moitie { fill: var(--teinte); }
 /* ◇ à faire : losange ambre, quelle que soit la ligne — c'est l'état qui parle. */
 .losange { fill: var(--amber-soft); stroke: var(--amber); stroke-width: 2.5; }
 /* ▲ en retard : rouge, et une forme qu'aucun autre état ne prend. */

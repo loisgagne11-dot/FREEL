@@ -3,8 +3,8 @@ import { useLargeur } from '../useLargeur';
 import type { DateISO } from '../../domain/types';
 import type { Obligation } from '../../domain/calculs/obligations';
 import {
-  LIGNES_FRISE, LIGNE_DE_NATURE, type LigneFrise, RANG_SIGNE, type Signe, dateDe, jourMois, moisLongDe,
-  nomDeLigne, signeDe
+  LIGNES_FRISE, LIGNE_DE_NATURE, type LigneFrise, RANG_SIGNE, SIGNE_EN_COURS, type Signe, dateDe, jourMois,
+  moisLongDe, nomDeLigne, signeDe
 } from './Obligations.lecture';
 import styles from './Obligations.module.css';
 
@@ -28,7 +28,8 @@ import styles from './Obligations.module.css';
  * La DES mensuelle et la CA3 du même mois partagent la ligne TVA ; douze
  * acomptes d'impôt, la ligne Impôt. Deux signes au même endroit se
  * recouvriraient en un pâté illisible : le mois prend le signe le plus
- * pressant (▲ avant ◇ avant ○ avant ●), et son infobulle les nomme tous.
+ * pressant (▲ avant ◇ avant ◐ avant ○ avant ●), et son infobulle les nomme
+ * tous.
  * Le détail est dans la liste, juste en dessous — la frise donne la forme
  * de l'année, pas l'inventaire.
  *
@@ -82,7 +83,8 @@ interface Marque {
 }
 
 const MOT: Readonly<Record<Signe, string>> = {
-  fait: 'fait', a_faire: 'à faire', a_venir: 'à venir', en_retard: 'en retard', non_suivi: 'non suivi'
+  fait: 'fait', a_faire: 'à faire', en_cours: 'en cours', a_venir: 'à venir', en_retard: 'en retard',
+  non_suivi: 'non suivi'
 };
 
 /** Les marques d'une ligne, un mois au plus une fois. */
@@ -114,7 +116,7 @@ const enumerer = (mots: readonly string[]): string =>
 export function resumeDeLaFrise(annee: number, lignes: readonly { ligne: LigneFrise; marques: readonly Marque[] }[]): string {
   if (lignes.length === 0) return `Aucune obligation en ${annee}.`;
   return `L’année ${annee}, ${lignes.map(({ ligne, marques }) => {
-    const parSigne = (['en_retard', 'a_faire', 'a_venir', 'fait', 'non_suivi'] as const)
+    const parSigne = (['en_retard', 'a_faire', 'en_cours', 'a_venir', 'fait', 'non_suivi'] as const)
       .map((s) => ({ s, mois: marques.filter((m) => m.signe === s).map((m) => moisLongDe(`2000-${String(m.mois + 1).padStart(2, '0')}-01`)) }))
       .filter((x) => x.mois.length > 0)
       .map((x) => `${MOT[x.s]} en ${enumerer(x.mois)}`);
@@ -211,33 +213,38 @@ export function FriseObligations(
           </svg>
         )}
       {lignes.length > 0 && (
-        <LegendeFrise classe={styles.legendeBas} nonSuivi={porteUnNonSuivi(obligations)} />
+        <LegendeFrise classe={styles.legendeBas} portes={signesPortes(obligations)} />
       )}
     </div>
   );
 }
 
 /**
- * Les quatre signes. Au bureau dans l'en-tête de la carte, au téléphone sous
- * la frise — comme les deux maquettes ; la feuille de style montre l'une ou
- * l'autre, jamais les deux.
+ * Les quatre signes de la maquette. Au bureau dans l'en-tête de la carte, au
+ * téléphone sous la frise — comme les deux maquettes ; la feuille de style
+ * montre l'une ou l'autre, jamais les deux.
  *
- * Le cinquième, « non suivi », seulement quand la frise le porte : une année
+ * Deux autres seulement quand la frise les porte. « Non suivi » : une année
  * d'avant le schéma 25 se couvrait de ronds gris que rien n'expliquait, et
- * l'annoncer partout parlerait d'un cas que presque personne ne voit.
+ * l'annoncer partout parlerait d'un cas que presque personne ne voit. « En
+ * cours » : il ne vit que les quelques semaines entre une déclaration et son
+ * prélèvement ; le reste de l'année, la légende de la maquette suffit — et le
+ * jour où il paraît, il est nommé à côté de « à faire », dont il vient.
  */
-export function LegendeFrise({ classe, nonSuivi = false }: { readonly classe: string | undefined; readonly nonSuivi?: boolean }) {
+export function LegendeFrise({ classe, portes }: { readonly classe: string | undefined; readonly portes: ReadonlySet<Signe> }) {
   return (
     <p className={`${styles.legende} ${classe ?? ''}`}>
-      <span>● fait</span><span>◇ à faire</span><span>○ à venir</span><span>▲ en retard</span>
-      {nonSuivi && <span>◌ non suivi</span>}
+      <span>● fait</span><span>◇ à faire</span>
+      {portes.has('en_cours') && <span>{SIGNE_EN_COURS} en cours</span>}
+      <span>○ à venir</span><span>▲ en retard</span>
+      {portes.has('non_suivi') && <span>◌ non suivi</span>}
     </p>
   );
 }
 
-/** La frise porte-t-elle un signe « non suivi » ? La légende le dit alors. */
-export const porteUnNonSuivi = (obligations: readonly Obligation[]): boolean =>
-  LIGNES_FRISE.some((l) => marquesDeLaLigne(obligations, l).some((m) => m.signe === 'non_suivi'));
+/** Les signes que la frise pose : la légende nomme ceux qui n'y sont pas toujours. */
+export const signesPortes = (obligations: readonly Obligation[]): ReadonlySet<Signe> =>
+  new Set(LIGNES_FRISE.flatMap((l) => marquesDeLaLigne(obligations, l).map((m) => m.signe)));
 
 /** Le signe d'un mois, et son infobulle : chaque obligation qu'il recouvre. */
 function SigneDuMois({ marque, x, y, g }: { readonly marque: Marque; readonly x: number; readonly y: number; readonly g: Gabarit }) {
@@ -258,10 +265,24 @@ function SigneDuMois({ marque, x, y, g }: { readonly marque: Marque; readonly x:
         const s = g.losange * 0.62;
         return <path className={styles.triangle} d={`M${x} ${y - s}L${x + s} ${y + s * 0.8}L${x - s} ${y + s * 0.8}Z`} />;
       }
+      case 'en_cours':
+        // ◐ : le rond creux d'« à venir », sa moitié gauche pleine — la
+        // déclaration faite, le prélèvement attendu. De la couleur de sa
+        // ligne, comme ● et ○ : rien n'y est à surveiller.
+        return (
+          <g>
+            <circle className={styles.creux} cx={x} cy={y} r={g.rayonCreux} />
+            <path className={styles.moitie} d={`M${x} ${y - g.rayonCreux}A${g.rayonCreux} ${g.rayonCreux} 0 0 0 ${x} ${y + g.rayonCreux}Z`} />
+          </g>
+        );
       case 'non_suivi':
         return <circle className={styles.inconnu} cx={x} cy={y} r={g.rayonCreux} />;
-      default:
+      case 'a_venir':
         return <circle className={styles.creux} cx={x} cy={y} r={g.rayonCreux} />;
+      default: {
+        const jamais: never = marque.signe;
+        return jamais;
+      }
     }
   })();
   return <g><title>{infobulle}</title>{forme}</g>;

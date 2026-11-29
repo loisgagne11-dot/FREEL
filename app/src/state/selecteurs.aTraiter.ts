@@ -22,7 +22,7 @@ import {
 import { decaler } from '../domain/calculs/calendrier';
 import { moisDeLaPeriode, periodeDuMois } from '../domain/calculs/declarations';
 import {
-  type Etape, type Obligation, dateDeLEtape, estPrevue, etapePrincipale, obligationsATraiter
+  type Obligation, dateDeLEtape, demandeUnGeste, estPrevue, etapePrincipale, obligationsATraiter
 } from '../domain/calculs/obligations';
 import type { Faits, Recette } from './schema';
 import { montantDeclaration, obligationsEntre, preneursDeServices } from './selecteurs.obligations';
@@ -142,9 +142,6 @@ function finsAnnonceesDe(faits: Faits, aujourdhui: DateISO): NonNullable<EntreeA
   });
 }
 
-const enCours = (e: Etape | undefined): e is Etape =>
-  e !== undefined && (e.etat === 'a_faire' || e.etat === 'en_retard');
-
 /**
  * Ce que les obligations disent à la requête « à traiter » — la seule source
  * de ce qui est à déclarer, à payer ou à fournir.
@@ -172,7 +169,7 @@ function sujetsDesObligations(
 
   for (const o of obligations) {
     if (aTraiter.has(o)) {
-      if (o.dossier === 'urssaf' && enCours(o.declaration)) {
+      if (o.dossier === 'urssaf' && demandeUnGeste(o.declaration)) {
         const limite = dateDeLEtape(o.declaration);
         periodes.push({
           id: o.periode,
@@ -211,7 +208,7 @@ function sujetsDesObligations(
 function actionDe(o: Obligation): string {
   if (o.id === 'facturation-electronique-reception') return 'Renseigner ma plateforme';
   if (o.dossier === 'piece') return 'Renouveler';
-  if (enCours(o.declaration)) return o.dossier === 'des' ? 'Déposer' : 'Déclarer';
+  if (demandeUnGeste(o.declaration)) return o.dossier === 'des' ? 'Déposer' : 'Déclarer';
   // Une CFE sans avis saisi se règle en saisissant l'échéance : c'est elle
   // qui fait entrer la dette dans les provisions.
   if (estPrevue(o) && o.dossier === 'cfe') return 'Saisir l’échéance';
@@ -220,7 +217,7 @@ function actionDe(o: Obligation): string {
 
 /** Une obligation en sujet générique — ses textes viennent d'elle, pas d'ici. */
 function sujetDeLObligation(o: Obligation, aujourdhui: DateISO): EntreeATraiter['echeancesReglementaires'][number] {
-  const etape = [o.declaration, o.paiement, o.formalite].find(enCours) ?? etapePrincipale(o);
+  const etape = [o.declaration, o.paiement, o.formalite].find(demandeUnGeste) ?? etapePrincipale(o);
   const gravite: Gravite = etape.etat === 'en_retard' ? 'retard' : 'a_faire';
   const date = etape.limite.statut === 'refuse' ? null : etape.limite.valeur;
   return {

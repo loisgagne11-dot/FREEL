@@ -49,10 +49,15 @@ function montantLisible(m: Resolution<Euros> | null): string | null {
   return m.statut === 'hypothese' ? `≈ ${euro(m.valeur)}` : euro(m.valeur);
 }
 
-/** L'étape qui attend encore quelque chose, dans l'ordre du cycle. */
+/**
+ * L'étape qui attend encore quelque chose, dans l'ordre du cycle. Un
+ * prélèvement en cours y est : il n'appelle plus de geste, mais c'est le jour
+ * où l'argent part — retiré de l'agenda à la déclaration, il disparaissait
+ * au moment précis où sa date devenait sûre.
+ */
 function etapeAVenir(o: Obligation): Etape | undefined {
   return [o.declaration, o.paiement, o.formalite]
-    .find((e): e is Etape => e !== undefined && (e.etat === 'a_venir' || e.etat === 'a_faire'));
+    .find((e): e is Etape => e !== undefined && (e.etat === 'a_venir' || e.etat === 'a_faire' || e.etat === 'en_cours'));
 }
 
 /**

@@ -20,8 +20,10 @@ import type { Echeance } from './provisions';
  * chacune avec sa limite, le jour où elle a été faite et son état :
  *
  *   nature                          déclaration   paiement
- *   URSSAF                          oui           oui — jamais « payée » parce que « déclarée »
- *   CA3, CA12                       oui           oui — aucun si crédit ou néant
+ *   URSSAF                          oui           oui — jamais « payée » parce que « déclarée » :
+ *                                                 « en cours », puis « à pointer »
+ *   CA3, CA12                       oui           oui — aucun si crédit ou néant ; déposée,
+ *                                                 « en cours », puis « à pointer »
  *   acomptes de TVA (simplifié)     —             oui
  *   DES                             oui           —
  *   CFE (solde, acompte)            —             oui
@@ -69,13 +71,34 @@ export type DossierObligation = 'urssaf' | 'tva' | 'des' | 'impot' | 'revenus' |
  *    sanction (une formalité en vigueur, une pièce à renouveler) ;
  *  · `en_retard` — la limite est passée, rien n'est noté ;
  *  · `fait` — fait, à une date connue ou non (`faiteLe` le dit) ;
+ *  · `en_cours` — la démarche est faite, le paiement est attendu : une
+ *    déclaration URSSAF ou de TVA déposée, que l'administration prélève
+ *    seule à sa date. Plus rien à faire, et ce n'est pas encore payé —
+ *    l'argent n'est pas parti, il reste dans le dû ;
  *  · `a_pointer` — un prélèvement dont la date est passée et qu'aucun
  *    paiement ne note : l'administration l'a fait seule, il reste à le
  *    constater ; ce n'est pas un retard de l'utilisateur ;
  *  · `non_suivi` — la limite est passée avant que l'application ne sache
  *    noter cette étape : ni faite, ni en retard — on ne sait pas.
  */
-export type EtatEtape = 'a_venir' | 'a_faire' | 'en_retard' | 'fait' | 'a_pointer' | 'non_suivi';
+export type EtatEtape = 'a_venir' | 'a_faire' | 'en_cours' | 'en_retard' | 'fait' | 'a_pointer' | 'non_suivi';
+
+/**
+ * Les natures dont la déclaration vaut ordre de paiement : on déclare, et
+ * l'administration prélève seule à l'échéance — le télépaiement de l'URSSAF
+ * se donne avec la déclaration, le télérèglement de la TVA avec la CA3 ou la
+ * CA12. Déclarée, une telle obligation ne demande plus de geste : la laisser
+ * « à faire » la comptait au titre, au rail et au Pilote jusqu'au jour du
+ * prélèvement, alors que rien n'attendait plus l'utilisateur (demande du
+ * propriétaire, 29/11).
+ *
+ * L'impôt n'en est pas : son prélèvement ne suit aucune démarche portée par
+ * sa ligne — l'avis vient de l'administration, et le solde comme les
+ * acomptes passent sans geste. Il reste « à venir » puis « à pointer » ;
+ * « en cours » y dirait une démarche faite que rien ne constate, et
+ * couvrirait de ce signe la ligne Impôt toute l'année, un acompte par mois.
+ */
+export const PRELEVEE_SUR_DECLARATION: ReadonlySet<NatureObligation> = new Set<NatureObligation>(['urssaf', 'tva']);
 
 export interface Etape {
   /**
@@ -175,10 +198,15 @@ export function dateDeLEtape(e: Etape): DateISO {
  *  2. un prélèvement (impôt) n'est jamais « à faire » ni « en retard » :
  *     l'administration le fait seule ; passé sa date, il est à pointer ;
  *  3. une limite antérieure au suivi de l'étape ne dit rien ;
- *  4. avant l'ouverture, rien n'est encore faisable ;
- *  5. le jour même de la limite reste « à faire » : on a la journée — la
+ *  4. un paiement dont la déclaration est faite et vaut ordre de paiement
+ *     est en cours jusqu'à sa date comprise, à pointer le lendemain — jamais
+ *     « à faire », jamais « en retard » : il n'attend plus l'utilisateur. Il
+ *     vient après le cas 3 : une CA3 de 2025 déclarée après coup n'a pas à
+ *     faire pointer un prélèvement que l'application ne savait pas noter ;
+ *  5. avant l'ouverture, rien n'est encore faisable ;
+ *  6. le jour même de la limite reste « à faire » : on a la journée — la
  *     même comparaison stricte que l'échéancier ;
- *  6. une limite inconnue ne fait jamais passer en retard : on s'abstient.
+ *  7. une limite inconnue ne fait jamais passer en retard : on s'abstient.
  */
 export function etatEtape(p: {
   readonly limite: Resolution<DateISO>;
@@ -189,6 +217,11 @@ export function etatEtape(p: {
   readonly aujourdhui: DateISO;
   /** Un prélèvement que l'administration fait seule. */
   readonly prelevee?: boolean;
+  /**
+   * La déclaration qui donne l'ordre de ce paiement est faite
+   * (`PRELEVEE_SUR_DECLARATION`) : il n'y a plus qu'à attendre le prélèvement.
+   */
+  readonly declarationFaite?: boolean;
   /** `false` : passée, l'étape reste « à faire » — rien ne la sanctionne à date. */
   readonly retardPossible?: boolean;
   /** Le jour où l'application a su noter l'étape ; une limite antérieure n'est pas suivie. */
@@ -204,6 +237,11 @@ export function etatEtape(p: {
   // démonstration, figée au 10 juin 2026, montrait « non suivie » une TVA de
   // juillet — une limite à venir, qu'on peut très bien noter le moment venu.
   if (p.suiviDepuis !== undefined && repere < p.suiviDepuis && repere < p.aujourdhui) return 'non_suivi';
+  // Le jour qui manque (une CA3 sans nom) n'empêche pas de dire « à pointer » :
+  // passé la fin de son mois, le prélèvement est passé à coup sûr. Le jour
+  // même reste en cours, comme il reste « à faire » ailleurs : le débit du
+  // jour peut ne se lire au relevé que le lendemain.
+  if (p.declarationFaite === true) return p.aujourdhui > repere ? 'a_pointer' : 'en_cours';
   if (p.aujourdhui < p.ouverture) return 'a_venir';
   if (limite !== null && p.aujourdhui > limite && p.retardPossible !== false) return 'en_retard';
   return 'a_faire';
@@ -252,14 +290,20 @@ const moisAvant = (m: string, n: number): string => {
   return `${Math.floor(total / 12)}-${String((total % 12) + 1).padStart(2, '0')}`;
 };
 
-const enCours = (e: Etape | undefined): boolean =>
+/**
+ * Une étape qui attend un geste de l'utilisateur. Elle s'appelait `enCours`,
+ * ce qui se serait lu, à côté de l'état `en_cours`, comme son contraire : une
+ * étape en cours est justement celle qui n'en attend plus.
+ */
+export const demandeUnGeste = (e: Etape | undefined): e is Etape =>
   e !== undefined && (e.etat === 'a_faire' || e.etat === 'en_retard');
 
 /**
  * Les obligations qui demandent un geste : une étape à faire ou en retard.
  * Le titre d'Obligations et le compteur du rail comptent CECI — deux
  * décomptes séparés auraient divergé au premier cas (quatre périodes à
- * déclarer, un seul sujet).
+ * déclarer, un seul sujet). Une déclaration faite dont le prélèvement est
+ * attendu (`en_cours`) n'y est pas : il ne reste rien à faire.
  */
 export function obligationsATraiter(
   obligations: readonly Obligation[],
@@ -267,7 +311,7 @@ export function obligationsATraiter(
 ): readonly Obligation[] {
   const plancherDes = moisAvant(aujourdhui.slice(0, 7), MOIS_DES_A_TRAITER);
   return obligations.filter((o) => {
-    if (!enCours(o.declaration) && !enCours(o.paiement) && !enCours(o.formalite)) return false;
+    if (!demandeUnGeste(o.declaration) && !demandeUnGeste(o.paiement) && !demandeUnGeste(o.formalite)) return false;
     return o.dossier !== 'des' || o.periode >= plancherDes;
   });
 }
@@ -329,11 +373,16 @@ export function fusionner(
  * plus proche des échéances non payées (toutes payées : la dernière), le
  * jour du paiement le plus tardif quand toutes le sont — la période n'était
  * pas réglée en entier avant lui.
+ *
+ * `prelevee` : un prélèvement d'impôt ; `declarationFaite` : la déclaration
+ * qui en donne l'ordre est déposée (voir `etatEtape`). Sans l'une ni l'autre
+ * — un appel de régularisation, une CFE, une saisie libre —, l'échéance se
+ * paie de la main de l'utilisateur : à faire, puis en retard.
  */
 export function paiementDesSaisies(
   saisies: readonly Echeance[],
   aujourdhui: DateISO,
-  prelevee = false
+  { prelevee = false, declarationFaite = false }: { readonly prelevee?: boolean; readonly declarationFaite?: boolean } = {}
 ): Etape {
   const impayees = saisies.filter((e) => e.payeeLe === null);
   const dates = (impayees.length > 0 ? impayees : saisies).map((e) => e.echeanceLe).sort();
@@ -353,7 +402,8 @@ export function paiementDesSaisies(
     faite: impayees.length === 0,
     faiteLe,
     aujourdhui,
-    prelevee
+    prelevee,
+    declarationFaite
   });
 }
 
