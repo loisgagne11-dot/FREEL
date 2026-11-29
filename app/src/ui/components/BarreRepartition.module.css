@@ -1,9 +1,26 @@
 /* `.e-split` de la planche : 12 px, segments à bouts ronds séparés de 3 px. */
 .barre { display: flex; gap: 3px; height: 12px; margin: 10px 0 8px; }
 .barre i { display: block; height: 100%; border-radius: 6px; }
+
+/* Un segment qui s'ouvre : le trait reste de 12 px, la cible monte à 44. */
+.segment {
+  position: relative;
+  display: block;
+  height: 100%;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.segment::before { content: ''; position: absolute; left: 0; right: 0; top: -16px; bottom: -16px; }
+.segment:hover, .segment[aria-expanded='true'] { box-shadow: 0 0 0 2px var(--card-a), 0 0 0 3.5px var(--line-2); }
+
 .impot { background: var(--c-impot); }
 .urssaf { background: var(--c-urssaf); }
 .tva { background: var(--c-tva); }
 .cfe { background: var(--c-cfe); }
 .vert { background: var(--green); }
+.vertLeger { background: var(--green-lite); }
 .retrait { background: var(--bar-soft); }
+.ambre { background: var(--amber); }
+.rouge { background: var(--red); }

@@ -46,9 +46,9 @@ const PALETTES = ['sombre', 'nuit', 'clair', 'calme'];
 const ECRANS = [
   { hash: '#/pilote', nom: 'pilote' },
   { hash: '#/activite', nom: 'activite' },
-  // L'Analyse porte les graphes venus d'Argent (lot 51) — le graphe du CA et
-  // sa composition étaient mesurés sous Argent ; ils le sont là où ils vivent.
-  { hash: '#/activite/analyse', nom: 'activite-analyse', attendre: 'text=CA facturé' },
+  // L'Analyse (lot 50, maquette v2) : ses cartes arrivent à la demande, la
+  // dernière est celle des missions — présente même sur un compte vide.
+  { hash: '#/activite/analyse', nom: 'activite-analyse', attendre: 'h2:has-text("Ce que chaque mission rapporte")' },
   // Le carnet de commandes (lot 48) : son onglet arrive à la demande, et sans
   // l'attendre on mesurait le « Chargement… » du planning.
   { hash: '#/activite/missions', nom: 'activite-missions', attendre: 'h2:has-text("Toutes les missions")' },

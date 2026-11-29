@@ -8,14 +8,16 @@
  * propres comptes.
  */
 
-import type { DateISO, Euros, Mois } from '../domain/types';
+import type { DateISO, Euros, Mois, Resolution } from '../domain/types';
 import { euros } from '../domain/types';
 import { dernierMoisAcre } from '../domain/bareme/acre';
+import { type RegimeCfe, cfeDue, paiementCfe, regimeCfe } from '../domain/bareme/cfe';
+import { tauxCfp } from '../domain/bareme/impot';
 import { depensesRecurrentes, normaliserFournisseur } from '../domain/calculs/depenses.recurrence';
 import type { Faits } from './schema';
-import { moisCourant, recettesEncaissees } from './selecteurs';
+import { caEncaisseAnnee, moisCourant, recettesEncaissees, tauxImpotAu, vlAu } from './selecteurs';
 import { tauxCotisationsAu } from './selecteurs.activite';
-import { coutReelDeDepense, moisEntre } from './selecteurs.analyse';
+import { coutReelDeDepense, moisEntre, tauxImpotBareme } from './selecteurs.analyse';
 import { encaissementsAttendusDetailles } from './selecteurs.pipeline';
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -86,6 +88,79 @@ export function cotisationsMoisParMois(
     lignes: [...constates, ...attendus],
     totalConstate: euros(constates.reduce((s, l) => s + l.cotisations, 0)),
     finAcre: fin === null || fin.statut === 'refuse' ? null : fin.valeur
+  };
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   L'impôt : la méthode, et ce qu'elle engage
+   ───────────────────────────────────────────────────────────────────────── */
+
+export interface DetailImpot {
+  /** Les encaissements des mois sous versement libératoire, et ce qu'ils ont payé. */
+  readonly liberatoire: { readonly assiette: Euros; readonly montant: Euros } | null;
+  /** Les autres : l'impôt du foyer, au taux moyen de l'année projetée — ou son refus. */
+  readonly bareme: { readonly assiette: Euros; readonly taux: Resolution<number> } | null;
+}
+
+/**
+ * D'où vient la part « impôt » d'une année : le versement libératoire des mois
+ * sous l'option, le barème au taux moyen de l'année pour les autres. Une
+ * année peut porter les deux (l'option prise ou quittée au 1ᵉʳ janvier ne
+ * change pas les mois d'avant). Le taux du barème garde sa `Resolution` : une
+ * hypothèse se dit, un refus devient « avant impôt » — jamais zéro.
+ */
+export function detailImpot(faits: Faits, annee: number, maintenant: Date = new Date()): DetailImpot {
+  const fin = annee === maintenant.getFullYear() ? moisCourant(maintenant) : `${annee}-12` as Mois;
+  const recettes = recettesEncaissees(faits).filter((r) => r.encaisseeLe.startsWith(String(annee)) && r.encaisseeLe.slice(0, 7) <= fin);
+  const sousVl = recettes.filter((r) => vlAu(faits, r.encaisseeLe.slice(0, 7) as Mois));
+  const horsVl = recettes.filter((r) => !vlAu(faits, r.encaisseeLe.slice(0, 7) as Mois));
+  const somme = (rs: typeof recettes): number => rs.reduce((t, r) => t + r.montant, 0);
+  const vl = sousVl.reduce((t, r) => {
+    const m = r.encaisseeLe.slice(0, 7) as Mois;
+    const cfp = tauxCfp(m, faits.entreprise.typeActivite);
+    const contributions = tauxImpotAu(faits)(m);
+    return t + r.montant * (contributions - Math.min(contributions, cfp.statut === 'refuse' ? 0 : cfp.valeur));
+  }, 0);
+  const taux = horsVl.length === 0 ? null : tauxImpotBareme(faits, annee, maintenant);
+  return {
+    liberatoire: sousVl.length === 0 ? null : { assiette: euros(somme(sousVl)), montant: euros(vl) },
+    bareme: taux === null ? null : { assiette: euros(somme(horsVl)), taux }
+  };
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   La CFE : l'avis, ou pourquoi il n'y en a pas
+   ───────────────────────────────────────────────────────────────────────── */
+
+export interface CfeDeLAnnee {
+  /** Les avis saisis dont l'échéance tombe dans l'année. */
+  readonly avis: readonly { readonly montant: Euros; readonly echeanceLe: DateISO; readonly payee: boolean }[];
+  /** Exonérée l'année de création, base réduite la suivante… (`bareme/cfe`). */
+  readonly regime: RegimeCfe;
+  /** Faux quand rien n'est dû cette année : l'absence d'avis n'est alors pas un manque. */
+  readonly due: boolean;
+  /** Le jour où le solde se paie — report au jour ouvré compris. */
+  readonly paiementLe: DateISO;
+}
+
+/**
+ * La CFE d'une année : ses avis, ou pourquoi il n'y en a pas. « 0 € » sans
+ * avis se lit de deux façons — exonérée (l'année de création) ou pas encore
+ * arrivée (l'avis paraît en novembre) — et les confondre ferait croire qu'une
+ * CFE à venir n'existe pas. Le régime vient du barème, sur le chiffre
+ * d'affaires de N−2.
+ */
+export function cfeDeLAnnee(faits: Faits, annee: number): CfeDeLAnnee {
+  const debut = faits.entreprise.debutActivite;
+  const caReference = debut !== null && Number(debut.slice(0, 4)) <= annee - 2 ? caEncaisseAnnee(faits, annee - 2) : null;
+  const regime = regimeCfe(debut, annee, caReference);
+  return {
+    avis: faits.echeances
+      .filter((e) => e.nature === 'cfe' && e.echeanceLe.startsWith(String(annee)))
+      .map((e) => ({ montant: euros(e.montantPaye ?? e.montant), echeanceLe: e.echeanceLe, payee: e.payeeLe !== null })),
+    regime,
+    due: cfeDue(regime),
+    paiementLe: paiementCfe(annee).date
   };
 }
 

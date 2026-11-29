@@ -59,8 +59,8 @@ interface CompteDeJours {
   readonly aujourdhui: DateISO;
 }
 
-/** Le tarif moyen des missions signées, et la phrase qui le dit ; `null` sans tarif. */
-function tarifMoyen(tjms: readonly Euros[]): number | null {
+/** Le tarif moyen des missions signées — celui par lequel les jours se comptent ; `null` sans tarif. */
+export function tarifMoyen(tjms: readonly Euros[]): number | null {
   const tarifs = tjms.filter((t) => t > 0);
   return tarifs.length === 0 ? null : tarifs.reduce<number>((s, t) => s + t, 0) / tarifs.length;
 }

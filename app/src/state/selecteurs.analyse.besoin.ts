@@ -30,7 +30,7 @@ import { tauxCfp } from '../domain/bareme/impot';
 import { planDeCharge } from '../domain/calculs/activite';
 import { decalerMois } from '../domain/calculs/periode';
 import type { Faits } from './schema';
-import { dateDuJour, moisCourant, tauxImpotAu, vlAu } from './selecteurs';
+import { dateDuJour, moisCourant, sousAcreLe, tauxImpotAu, vlAu } from './selecteurs';
 import { moisEnChiffres, tarifDesContrats, tauxCotisationsAu } from './selecteurs.activite';
 import { type MoisLisse, moisEntre, moisLisse, premierMoisConnu, tauxImpotBareme } from './selecteurs.analyse';
 
@@ -47,6 +47,8 @@ export interface TauxLegal {
   /** Ce que le mois prélève sur un euro encaissé — sans l'impôt quand il manque. */
   readonly total: number;
   readonly versementLiberatoire: boolean;
+  /** Sous ACRE ce mois-là : l'écran dit « avec l'ACRE », et quand elle s'arrête. */
+  readonly acre: boolean;
 }
 
 /**
@@ -80,7 +82,7 @@ export function tauxLegalDuMois(faits: Faits, m: Mois, maintenant: Date = new Da
   }
   const valeur: TauxLegal = {
     mois: m, cotisations: cotis.valeur, formation, impot,
-    total: cotis.valeur + formation + (impot ?? 0), versementLiberatoire: sousVl
+    total: cotis.valeur + formation + (impot ?? 0), versementLiberatoire: sousVl, acre: sousAcreLe(faits)(m)
   };
   return hypothese
     ? { statut: 'hypothese', valeur, source: cotis.source, verifieLe: cotis.verifieLe, depuis: m }
@@ -151,6 +153,8 @@ export interface PeriodeDuBesoin {
   /** Le chiffre d'affaires d'un de ces mois qui couvre le besoin et les charges fixes. */
   readonly caMensuel: Euros;
   readonly jours: number;
+  /** Sous ACRE au premier mois de la période : « quand l'ACRE s'arrête » se lit là. */
+  readonly acre: boolean;
 }
 
 export interface BesoinEnJours {
@@ -210,7 +214,9 @@ export function joursNecessaires(faits: Faits, maintenant: Date = new Date()): R
       continue;
     }
     const caMensuel = (besoin + depenses + cfe) / (1 - t.total);
-    periodes.push({ du: t.mois, au: t.mois, taux: t.total, caMensuel: euros(caMensuel), jours: caMensuel / tarif });
+    periodes.push({
+      du: t.mois, au: t.mois, taux: t.total, caMensuel: euros(caMensuel), jours: caMensuel / tarif, acre: t.acre
+    });
   }
   return comme(pire(lisse, taux), {
     besoin, depensesMensuelles: depenses, cfeMensuelle: cfe, tarif, periodes,

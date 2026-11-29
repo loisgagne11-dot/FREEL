@@ -21,7 +21,8 @@ import type { SortieDeCharge } from '../domain/calculs/sortiesDeCharges';
 import { decalerMois } from '../domain/calculs/periode';
 import { type Franchissement, franchissementPrevu } from '../domain/calculs/allure';
 import {
-  type FranchissementPipeline, franchissementParLePipeline, joursAPoserSousLeSeuil, joursFacturablesAvantSeuil
+  type FranchissementPipeline, franchissementParLePipeline, joursAPoserSousLeSeuil, joursFacturablesAvantSeuil,
+  tarifMoyen
 } from '../domain/calculs/seuilsPipeline';
 import { plafondMicro } from '../domain/bareme/plafonds';
 import type { Faits, Mission } from './schema';
@@ -526,6 +527,8 @@ export interface PlafondDeLAnnee {
   readonly projete: Euros;
   readonly joursFacturables: Resolution<number>;
   readonly joursAPoser: Resolution<number>;
+  /** Le tarif par lequel les jours se comptent : la moyenne des missions signées de l'année. */
+  readonly tarifMoyen: Euros | null;
   /** L'an passé, s'il y avait déjà une activité : son encaissé et SON plafond, prorata compris. */
   readonly anneePrecedente: {
     readonly annee: number;
@@ -585,6 +588,7 @@ export function plafondDeLAnnee(faits: Faits, maintenant: Date = new Date()): Re
       projete: s.projete,
       joursFacturables: ligne.joursFacturables,
       joursAPoser: ligne.joursAPoser,
+      tarifMoyen: (() => { const t = tarifMoyen(s.tjms); return t === null ? null : euros(Math.round(t)); })(),
       anneePrecedente,
       alerte
     }

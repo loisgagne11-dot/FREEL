@@ -145,8 +145,22 @@ const VUES = [
      l'atelier : un panneau qui ne s'ouvre qu'au clic n'apparaît sur aucune
      capture d'écran, et c'est justement là que les défauts se logent. */
   { hash: '#/activite', nom: 'activite-compte-rendu', handoff: 'outils-cra', ouvrir: ['Compte rendu'] },
-  /* L'Analyse porte ce qui était le pilier Performance d'Argent. */
-  { hash: '#/activite/analyse', nom: 'activite-analyse', handoff: 'argent-performance', attendre: 'text=CA facturé' },
+  /* L'Analyse (lot 50) : sa référence est la maquette `direction/analyse.html`,
+     version 2. Ses cartes arrivent à la demande ; on attend celle du bas. Puis
+     une part ouverte — les cotisations, en volet au bureau, en panneau au
+     téléphone (`cadreAuTelephone`) : un détail qui ne s'ouvre qu'au clic
+     n'apparaît sur aucune autre capture. Les dépenses, comme la maquette les
+     ouvre au téléphone. */
+  { hash: '#/activite/analyse', nom: 'activite-analyse', handoff: 'argent-performance',
+    attendre: 'h2:has-text("Ce que chaque mission rapporte")' },
+  /* `recharger` : la même adresse ne recharge rien, et le volet de la vue
+     d'avant, resté ouvert, recouvrait la part à toucher. */
+  { hash: '#/activite/analyse', nom: 'activite-analyse-cotisations', recharger: true,
+    avantDOuvrir: 'h2:has-text("Ce que chaque mission rapporte")', ouvrir: ['Cotisations sociales'],
+    attendre: '[role="dialog"] table', cadre: true },
+  { hash: '#/activite/analyse', nom: 'activite-analyse-depenses', recharger: true,
+    avantDOuvrir: 'h2:has-text("Ce que chaque mission rapporte")', ouvrir: ['Dépenses'],
+    attendre: '[role="dialog"] li', cadre: true },
   /* APRÈS l'Analyse, et pas juste après l'onglet Compte rendu : cliquer
      l'onglet écrit déjà `#/activite/compte-rendu`, et une adresse identique
      ne change rien — l'atelier ne s'ouvrait pas. Il s'ouvre quand on vient

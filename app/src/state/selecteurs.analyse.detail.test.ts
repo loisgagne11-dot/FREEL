@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { mois } from '../domain/types';
 import { completerFaitsCourants } from './schema';
 import { beneficeNetDeLAnnee } from './selecteurs.analyse';
-import { cotisationsMoisParMois, depensesParPoste } from './selecteurs.analyse.detail';
+import { cfeDeLAnnee, cotisationsMoisParMois, depensesParPoste, detailImpot } from './selecteurs.analyse.detail';
 import { chargerJeu, faitsAu, le } from '../test/jeu-d-essai';
 import { valeurPubliee } from '../test/resolution';
 
@@ -63,6 +63,41 @@ describe('les cotisations, mois par mois', () => {
   /* Une année close ne prévoit rien. */
   it('ne prévoient rien pour une année close', () => {
     expect(cotisationsMoisParMois(DEMO, 2025, JUIN).lignes.every((l) => l.nature === 'constate')).toBe(true);
+  });
+});
+
+describe('l’impôt, par méthode', () => {
+  /*
+   * Versement libératoire d'un côté, barème au taux de l'année de l'autre : la
+   * somme est la part « impôt », à l'euro. La démonstration est toute sous
+   * l'option (500 €), le jeu d'essai tout au barème (10 265 €).
+   */
+  it('retombe sur la part du bénéfice, quelle que soit la méthode', () => {
+    for (const [faits, quand] of [[DEMO, JUIN], [ESSAI, DECEMBRE]] as const) {
+      const d = detailImpot(faits, 2026, quand);
+      const b = valeurPubliee(beneficeNetDeLAnnee(faits, 2026, quand));
+      const bareme = d.bareme === null || d.bareme.taux.statut === 'refuse' ? 0 : d.bareme.assiette * d.bareme.taux.valeur;
+      expect((d.liberatoire?.montant ?? 0) + bareme).toBeCloseTo(b.composition.impot ?? 0, 2);
+    }
+    expect(detailImpot(DEMO, 2026, JUIN).bareme).toBeNull();
+    expect(detailImpot(ESSAI, 2026, DECEMBRE).liberatoire).toBeNull();
+  });
+});
+
+describe('la CFE de l’année', () => {
+  /*
+   * « 0 € » sans avis se lit de deux façons : exonérée (l'année de création)
+   * ou pas encore arrivée. Les confondre ferait croire qu'une CFE à venir
+   * n'existe pas — la démonstration, créée en octobre 2025, en doit une en
+   * 2026, base réduite de moitié.
+   */
+  it('distingue l’exonération de l’avis pas encore arrivé', () => {
+    const creation = cfeDeLAnnee(DEMO, 2025);
+    expect([creation.regime.type, creation.due]).toEqual(['exonere-creation', false]);
+    const suivante = cfeDeLAnnee(DEMO, 2026);
+    expect([suivante.regime.type, suivante.due, suivante.avis.length]).toEqual(['base-reduite-moitie', true, 0]);
+    expect(suivante.paiementLe).toBe('2026-12-15');
+    expect(cfeDeLAnnee(ESSAI, 2026).avis.map((a) => a.montant)).toEqual([214]);
   });
 });
 
