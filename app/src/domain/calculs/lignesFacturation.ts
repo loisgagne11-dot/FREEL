@@ -46,6 +46,8 @@ export interface PartDuPlanning {
   readonly entite: string;
   readonly jours: number;
   readonly montant: Euros;
+  /** Les tarifs auxquels ces journées sont valorisées (`tarifsDesJoursRetenus`). */
+  readonly tarifs: readonly Euros[];
 }
 
 /** Les noms sous lesquels une facture de cette mission a pu être émise. */
@@ -83,11 +85,89 @@ export interface LigneDeFacturation<R extends RecetteRangee = RecetteRangee> {
   readonly jours: number;
   /** Le hors-taxes du planning : ce que la facture reprend (22/11). */
   readonly montant: Euros;
+  /** Les tarifs de ses journées, sans doublon : un seul d'ordinaire. */
+  readonly tarifs: readonly Euros[];
   readonly statut: StatutLigne;
   /** Les factures qui la couvrent : émises, ni annulées ni avoirs. */
   readonly factures: readonly FactureSuivie<R>[];
   /** Les factures annulées de ce mois et leurs avoirs : elles ne couvrent plus rien, mais restent visibles. */
   readonly annulees: readonly FactureSuivie<R>[];
+  /**
+   * Ce que ses factures disent de plus ou de moins que le planning — `null`
+   * quand rien ne la couvre : il n'y a rien à comparer. Voir `ecartAvecLePlanning`.
+   */
+  readonly ecart: EcartAvecLePlanning | null;
+}
+
+/**
+ * De combien les factures d'une ligne s'écartent de son planning.
+ *
+ * ─────────────────────────────────────────────────────────────────────────
+ * UN ÉCART EST TOUJOURS UNE ERREUR, D'UN CÔTÉ OU DE L'AUTRE
+ * ─────────────────────────────────────────────────────────────────────────
+ *
+ * En régie au TJM, la facture d'un mois vaut ses journées du planning fois le
+ * tarif (29/11). Le cas qui l'a montré, en chiffres de démonstration : un mois
+ * à 21 jours au planning, une facture qui en comptait 22 — 200 € de plus, qui
+ * ne se voyaient qu'en comparant deux nombres à l'œil, sur deux écrans. Le
+ * propriétaire : « soit une erreur dans ma facture, soit une erreur à corriger
+ * dans le planning ». L'écart est donc calculé, et dit sur la ligne.
+ */
+export interface EcartAvecLePlanning {
+  /** Le hors-taxes des factures comparées. */
+  readonly facture: Euros;
+  /** Le hors-taxes du planning des lignes qu'elles couvrent. */
+  readonly planning: Euros;
+  /**
+   * Facturé moins planning, au centime — positif quand la facture compte plus
+   * que le planning. Zéro sous le demi-centime : le planning est exact, une
+   * facture se saisit au centime, et un reste de virgule flottante n'est pas
+   * un écart.
+   */
+  readonly montant: Euros;
+  /**
+   * L'écart en journées, au demi-jour près — `null` quand on ne peut pas le
+   * dire sans l'inventer : plusieurs tarifs dans le mois, ou moins d'une
+   * demi-journée. `exact` : la division tombe juste, c'est bien un nombre de
+   * jours de différence, et non un écart de prix qu'on traduit en jours.
+   */
+  readonly enJours: { readonly jours: number; readonly exact: boolean } | null;
+  /**
+   * Combien de lignes la comparaison réunit. Plus d'une quand une facture
+   * couvre deux missions du même payeur : la comparer au planning d'une seule
+   * ferait lire, sur chacune, un écart qui n'existe pas.
+   */
+  readonly lignes: number;
+}
+
+/** Sous un demi-centime, deux montants sont égaux : c'est l'arrondi d'une somme de flottants. */
+const DEMI_CENTIME = 0.005;
+
+/**
+ * L'écart entre ce que des factures portent et ce que le planning compte.
+ *
+ * Les jours ne se disent qu'avec un tarif unique : un écart de 250 € sur un
+ * mois à 500 € puis 600 € ne fait ni un demi-jour ni cinq douzièmes, il fait
+ * 250 €. Ils s'arrondissent au demi-jour — la maille du planning —, d'un même
+ * pas des deux côtés du zéro.
+ */
+export function ecartAvecLePlanning(
+  facture: number, planning: number, tarifs: readonly number[], lignes = 1
+): EcartAvecLePlanning {
+  // Au centime, par `euros` — l'arrondi de tout montant du projet, et c'est lui
+  // qui fait le seuil : sous le demi-centime, l'écart vaut zéro. `|| 0` : un
+  // reste négatif infime s'arrondit à -0, qui n'est pas un écart à dire.
+  const montant = euros(facture - planning) || euros(0);
+  const tarif = tarifs.length === 1 ? tarifs[0] ?? 0 : 0;
+  const enTarifs = tarif > 0 ? montant / tarif : 0;
+  const jours = Math.sign(enTarifs) * Math.round(Math.abs(enTarifs) * 2) / 2;
+  return {
+    facture: euros(facture),
+    planning: euros(planning),
+    montant,
+    enJours: jours === 0 ? null : { jours, exact: Math.abs(jours * tarif - montant) < DEMI_CENTIME },
+    lignes
+  };
 }
 
 export interface RepartitionDesFactures<R extends RecetteRangee = RecetteRangee> {
@@ -132,6 +212,7 @@ interface LigneEnConstruction<R extends RecetteRangee> {
   entites: string[];
   jours: number;
   montant: number;
+  tarifs: Set<Euros>;
   factures: FactureSuivie<R>[];
   annulees: FactureSuivie<R>[];
   /** Le payeur de la mission, ses payeurs de plage, ses clients opérationnels ici. */
@@ -173,7 +254,7 @@ export function repartirLesFactures<R extends RecetteRangee>(
     if (l === undefined) {
       l = {
         cle, mois: p.mois, missionId: p.missionId, mission: p.mission, payeur: p.payeur,
-        entites: [], jours: 0, montant: 0, factures: [], annulees: [],
+        entites: [], jours: 0, montant: 0, tarifs: new Set(), factures: [], annulees: [],
         alias: new Set([noms?.payeur ?? '', ...(noms?.facturerA ?? [])].map(cleDuNom).filter((n) => n !== '')),
         entitesDeLaMission: new Set((noms?.entites ?? []).map(cleDuNom).filter((n) => n !== ''))
       };
@@ -182,6 +263,7 @@ export function repartirLesFactures<R extends RecetteRangee>(
     if (!l.entites.includes(p.entite)) l.entites.push(p.entite);
     l.jours += p.jours;
     l.montant += p.montant;
+    for (const t of p.tarifs) l.tarifs.add(t);
   }
   const lignes = [...parCle.values()];
   for (const l of lignes) l.alias = new Set([...l.alias, ...l.entites.map(cleDuNom)]);
@@ -230,6 +312,7 @@ export function repartirLesFactures<R extends RecetteRangee>(
     for (const l of ou) l.annulees.push(a);
   }
 
+  const ecarts = comparerAuPlanning(lignes);
   return {
     lignes: lignes.map((l) => ({
       cle: l.cle,
@@ -240,13 +323,67 @@ export function repartirLesFactures<R extends RecetteRangee>(
       entites: l.entites,
       jours: l.jours,
       montant: euros(l.montant),
+      tarifs: [...l.tarifs],
       statut: statutDe(l.factures),
       factures: l.factures,
-      annulees: l.annulees
+      annulees: l.annulees,
+      ecart: ecarts.get(l) ?? null
     })),
     sansLigne
   };
 }
+
+/**
+ * L'écart de chaque ligne couverte, mesuré sur ce que ses factures couvrent.
+ *
+ * Une facture couvre toutes les lignes de son payeur ce mois-là : deux
+ * missions chez lui se facturent d'un seul document. Comparer ce document au
+ * planning de chacune ferait lire deux écarts faux — la facture de 3 000 €
+ * qui couvre 2 000 € et 1 000 € de planning serait « +1 000 € » ici et
+ * « +2 000 € » là. On réunit donc les lignes que des factures partagent, et
+ * leurs factures — chacune une fois —, puis on compare les deux sommes.
+ *
+ * Seules comptent les factures qui couvrent : une facture annulée et son avoir
+ * ne facturent plus rien, une facture complémentaire s'ajoute à la première.
+ */
+function comparerAuPlanning<R extends RecetteRangee>(
+  lignes: readonly LigneEnConstruction<R>[]
+): ReadonlyMap<LigneEnConstruction<R>, EcartAvecLePlanning> {
+  const lignesDeLaFacture = new Map<string, LigneEnConstruction<R>[]>();
+  for (const l of lignes) {
+    for (const f of l.factures) {
+      const ou = lignesDeLaFacture.get(f.recette.id);
+      if (ou === undefined) lignesDeLaFacture.set(f.recette.id, [l]);
+      else ou.push(l);
+    }
+  }
+
+  const ecarts = new Map<LigneEnConstruction<R>, EcartAvecLePlanning>();
+  for (const depart of lignes) {
+    if (depart.factures.length === 0 || ecarts.has(depart)) continue;
+    const groupe = new Set([depart]);
+    const factures = new Map<string, number>();
+    for (const l of groupe) {
+      for (const f of l.factures) {
+        factures.set(f.recette.id, f.recette.montant);
+        for (const voisine of lignesDeLaFacture.get(f.recette.id) ?? []) groupe.add(voisine);
+      }
+    }
+    const tarifs = new Set([...groupe].flatMap((l) => [...l.tarifs]));
+    const ecart = ecartAvecLePlanning(
+      [...factures.values()].reduce((s, m) => s + m, 0),
+      [...groupe].reduce((s, l) => s + l.montant, 0),
+      [...tarifs],
+      groupe.size
+    );
+    for (const l of groupe) ecarts.set(l, ecart);
+  }
+  return ecarts;
+}
+
+/** La ligne porte-t-elle un écart avec le planning ? Rien à comparer n'en est pas un. */
+export const aUnEcart = (l: { readonly ecart: EcartAvecLePlanning | null }): boolean =>
+  l.ecart !== null && l.ecart.montant !== 0;
 
 /** Tous les noms sous lesquels une facture vient couvrir cette ligne. */
 export function nomsQuiCouvrent(l: LigneDeFacturation, noms: NomsDeLaMission | undefined): ReadonlySet<string> {

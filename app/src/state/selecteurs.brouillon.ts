@@ -15,11 +15,11 @@
  * d'ici la valorisation du planning (`lignesDuPlanning`).
  */
 
-import type { Mois } from '../domain/types';
+import type { Euros, Mois } from '../domain/types';
 import { euros } from '../domain/types';
 import {
   type BrouillonDeFacture, type FactureEmise, type LigneDeBrouillon, brouillonsDuMois,
-  cleDuBrouillon, ventilerParFacturation
+  cleDuBrouillon, tarifsDesJoursRetenus, ventilerParFacturation
 } from '../domain/calculs/brouillon';
 import { moisFactureDe } from '../domain/calculs/emission';
 import { previsionDuMois } from '../domain/calculs/prevision';
@@ -61,6 +61,12 @@ export function brouillonsDeFacture(
   return brouillonsDuMois(m, lignesDuPlanning(faits, m), facturesEmisesDuMois(faits, m));
 }
 
+/** Une ligne du planning valorisée, et les tarifs qui l'ont valorisée. */
+export type LigneValorisee = LigneDeBrouillon & {
+  /** Voir `tarifsDesJoursRetenus` : ce qui dit un écart en journées sans l'inventer. */
+  readonly tarifs: readonly Euros[];
+};
+
 /**
  * Ce que le planning du mois doit à chaque payeur, client opérationnel par
  * client opérationnel — valorisé.
@@ -69,8 +75,12 @@ export function brouillonsDeFacture(
  * d'un autre logiciel la lisent toutes deux. Deux calculs du « montant du
  * mois » finiraient par ne pas tomber d'accord, et la ligne enregistrée
  * depuis l'autre logiciel ne collerait plus au brouillon du même mois.
+ *
+ * Les tarifs se lisent dans le même passage, sur les mêmes journées : les
+ * relire à part referait le planning de chaque mois une seconde fois, pour
+ * douze mois et plus à chaque ouverture du facturier.
  */
-export function lignesDuPlanning(faits: Faits, m: Mois): readonly LigneDeBrouillon[] {
+export function lignesDuPlanning(faits: Faits, m: Mois): readonly LigneValorisee[] {
   return planningsDuMois(faits, m)
     .flatMap(({ mission, entite, planning }) => {
       const libelle = libelleDeLaLigne(mission, entite);
@@ -86,7 +96,8 @@ export function lignesDuPlanning(faits: Faits, m: Mois): readonly LigneDeBrouill
             clientNom,
             cle: cleDuBrouillon(clientNom, mission, entite.id),
             jours: p.joursRetenus,
-            montant: p.montantRetenu
+            montant: p.montantRetenu,
+            tarifs: tarifsDesJoursRetenus(jours, entite.rythmes, mission.tjm)
           };
         });
     })

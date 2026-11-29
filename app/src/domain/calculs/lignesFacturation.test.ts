@@ -4,7 +4,7 @@ import { decaler } from './calendrier';
 import { suivre } from './facturier';
 import {
   type NomsDeLaMission, type PartDuPlanning, type RecetteRangee,
-  facturesARattacher, ordonnerLesLignes, repartirLesFactures
+  aUnEcart, ecartAvecLePlanning, facturesARattacher, ordonnerLesLignes, repartirLesFactures
 } from './lignesFacturation';
 
 /*
@@ -16,9 +16,10 @@ const INTERMEDIAIRE: NomsDeLaMission = { payeur: 'Intermédiaire Démo', entites
 const PORTAGE: NomsDeLaMission = { payeur: 'Portage Démo', entites: ['Entité Démo A', 'Entité Démo B'], facturerA: [] };
 const NOMS = new Map([['m-inter', INTERMEDIAIRE], ['m-portage', PORTAGE]]);
 
+/* Vingt journées à 500 € : un planning qui tombe juste, comme celui d'une régie. */
 const part = (m: string, p: Partial<PartDuPlanning> = {}): PartDuPlanning => ({
   mois: mois(m), missionId: 'm-inter', mission: 'Conseil', payeur: 'Intermédiaire Démo',
-  entite: 'Client Final Démo', jours: 20, montant: euros(10_000), ...p
+  entite: 'Client Final Démo', jours: 20, montant: euros(10_000), tarifs: [euros(500)], ...p
 });
 
 const facture = (p: Partial<RecetteRangee> & { readonly id: string; readonly emiseLe: DateISO | null }): RecetteRangee => ({
@@ -196,6 +197,128 @@ describe('rien ne disparaît', () => {
       facture({ id: 'brouillon', emiseLe: null })
     ]);
     expect(r.sansLigne.map((f) => f.recette.id)).toEqual(['inconnu', 'hors-planning', 'brouillon']);
+  });
+});
+
+describe('l’écart entre la facture et le planning', () => {
+  /* Le mois du propriétaire, en chiffres de démonstration : 21 jours au planning, 200 € la journée. */
+  const vingtEtUn = (p: Partial<PartDuPlanning> = {}) =>
+    part('2025-11', { jours: 21, montant: euros(4200), tarifs: [euros(200)], ...p });
+  const couverte = (p: Partial<RecetteRangee> & { readonly id: string }) =>
+    facture({ emiseLe: dateISO('2025-11-28'), moisFacture: mois('2025-11'), ...p });
+
+  /*
+   * LE CAS QUI L'A MONTRÉ. Une facture qui compte 22 jours sur un mois que le
+   * planning arrête à 21 : 200 € de plus, qui ne se voyaient qu'en comparant
+   * deux nombres de tête. L'écart se dit en euros, et en jours quand il en est.
+   */
+  it('une journée facturée de plus se dit : +200 €, soit exactement 1 j', () => {
+    const l = ligneDe(repartir([vingtEtUn()], [couverte({ id: 'r1', montant: euros(4400) })]), mois('2025-11'));
+    expect(l.ecart).toEqual({
+      facture: 4400, planning: 4200, montant: 200, enJours: { jours: 1, exact: true }, lignes: 1
+    });
+  });
+
+  /* Le sens est l'information : en moins, c'est du travail qui ne sera jamais payé. */
+  it('une facture qui compte moins que le planning a un écart négatif', () => {
+    const l = ligneDe(repartir([vingtEtUn()], [couverte({ id: 'r1', montant: euros(3900) })]), mois('2025-11'));
+    expect(l.ecart?.montant).toBe(-300);
+    expect(l.ecart?.enJours).toEqual({ jours: -1.5, exact: true });
+  });
+
+  /*
+   * AU CENTIME, PAS AU FLOTTANT. 0,10 € et 0,20 € font 0,30000000000000004 en
+   * virgule flottante : sans le seuil, chaque ligne à deux factures afficherait
+   * un écart de rien, et l'on cesserait de lire le signal. Un centime de trop,
+   * lui, est un écart : le planning est exact, une facture se saisit au centime.
+   */
+  it('sous le demi-centime, il n’y a pas d’écart ; au centime, il y en a un', () => {
+    const flottants = ligneDe(repartir([vingtEtUn({ montant: euros(0.3), jours: 1, tarifs: [euros(0.3)] })], [
+      couverte({ id: 'r1', montant: euros(0.1) }), couverte({ id: 'r2', montant: euros(0.2) })
+    ]), mois('2025-11'));
+    expect(flottants.ecart?.montant).toBe(0);
+    expect(aUnEcart(flottants)).toBe(false);
+    // Le même reste, dans l'autre sens : -0 n'est pas un écart, ni un « −0 € » à afficher.
+    expect(Object.is(ecartAvecLePlanning(0.3, 0.1 + 0.2, [0.3]).montant, 0)).toBe(true);
+
+    const centime = ligneDe(repartir([vingtEtUn()], [couverte({ id: 'r1', montant: euros(4200.01) })]), mois('2025-11'));
+    expect(centime.ecart?.montant).toBe(0.01);
+    expect(aUnEcart(centime)).toBe(true);
+  });
+
+  /* Rien ne couvre une ligne à émettre : on ne compare pas un planning à une facture qui n'existe pas. */
+  it('une ligne à émettre n’a pas d’écart', () => {
+    const l = ligneDe(repartir([vingtEtUn()]), mois('2025-11'));
+    expect(l.ecart).toBeNull();
+    expect(aUnEcart(l)).toBe(false);
+  });
+
+  /*
+   * UNE FACTURE ANNULÉE NE FACTURE PLUS RIEN. La facture fausse annulée par un
+   * avoir, puis la bonne : la ligne est juste. Compter l'annulée ferait lire
+   * 4 400 € de trop — et pousserait à corriger une facture qui l'est déjà.
+   */
+  it('une facture annulée et son avoir ne comptent pas ; la facture qui la remplace, si', () => {
+    const r = repartir([vingtEtUn()], [
+      couverte({ id: 'r1', montant: euros(4400) }),
+      couverte({ id: 'r1-annulation', montant: euros(-4400), annuleEcriture: 'r1', moisFacture: null }),
+      couverte({ id: 'r2', montant: euros(4200) })
+    ]);
+    expect(ligneDe(r, mois('2025-11')).ecart?.montant).toBe(0);
+
+    const seule = repartir([vingtEtUn()], [
+      couverte({ id: 'r1', montant: euros(4400) }),
+      couverte({ id: 'r1-annulation', montant: euros(-4400), annuleEcriture: 'r1', moisFacture: null })
+    ]);
+    expect(ligneDe(seule, mois('2025-11')).ecart).toBeNull();
+  });
+
+  /* Une facture complémentaire rattrape une journée oubliée : elle s'ajoute, et l'écart se referme. */
+  it('une facture complémentaire s’ajoute à la première', () => {
+    const l = ligneDe(repartir([vingtEtUn()], [
+      couverte({ id: 'r1', montant: euros(4000) }), couverte({ id: 'r2', montant: euros(200) })
+    ]), mois('2025-11'));
+    expect(l.ecart).toMatchObject({ facture: 4200, montant: 0 });
+  });
+
+  /*
+   * DEUX TARIFS DANS LE MOIS : PAS DE JOURS. 250 € d'écart sur un mois à
+   * 500 € puis 600 € ne font ni un demi-jour ni cinq douzièmes : ils font
+   * 250 €, et le dire en jours serait l'inventer.
+   */
+  it('avec plusieurs tarifs dans le mois, l’écart ne se dit qu’en euros', () => {
+    const l = ligneDe(repartir([vingtEtUn({ montant: euros(11_000), tarifs: [euros(500), euros(600)] })], [
+      couverte({ id: 'r1', montant: euros(11_500) })
+    ]), mois('2025-11'));
+    expect(l.ecart?.montant).toBe(500);
+    expect(l.ecart?.enJours).toBeNull();
+  });
+
+  /*
+   * UN ÉCART DE PRIX N'EST PAS UN ÉCART DE JOURS. 130 € sur un tarif de 500 €
+   * s'arrondissent au demi-jour, et le disent « environ » ; 50 € n'en font
+   * pas même un demi : on ne dit pas « soit 0 j ».
+   */
+  it('les jours s’arrondissent au demi-jour, disent s’ils tombent juste, et se taisent sous le demi-jour', () => {
+    expect(ecartAvecLePlanning(10_250, 10_000, [500]).enJours).toEqual({ jours: 0.5, exact: true });
+    expect(ecartAvecLePlanning(10_130, 10_000, [500]).enJours).toEqual({ jours: 0.5, exact: false });
+    expect(ecartAvecLePlanning(9_750, 10_000, [500]).enJours).toEqual({ jours: -0.5, exact: true });
+    expect(ecartAvecLePlanning(10_050, 10_000, [500]).enJours).toBeNull();
+  });
+
+  /*
+   * UNE FACTURE POUR DEUX MISSIONS SE COMPARE À LEURS DEUX PLANNINGS. Le
+   * document de 3 000 € qui couvre 2 000 € et 1 000 € de planning est juste ;
+   * comparé à chacun, il aurait lu « +1 000 € » sur l'une et « +2 000 € » sur
+   * l'autre — deux écarts faux, et deux corrections qui casseraient le vrai.
+   */
+  it('une facture qui couvre deux missions se compare à la somme de leurs plannings', () => {
+    const noms = new Map([...NOMS, ['m-autre', INTERMEDIAIRE]]);
+    const r = repartirLesFactures([
+      part('2025-11', { jours: 4, montant: euros(2000) }),
+      part('2025-11', { missionId: 'm-autre', mission: 'Audit', jours: 2, montant: euros(1000) })
+    ], noms, suivies([couverte({ id: 'r1', montant: euros(3000) })]));
+    for (const l of r.lignes) expect(l.ecart).toMatchObject({ facture: 3000, planning: 3000, montant: 0, lignes: 2 });
   });
 });
 
