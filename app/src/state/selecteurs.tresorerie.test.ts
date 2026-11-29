@@ -10,7 +10,8 @@ import { etatProjection } from './selecteurs.argent';
 import { encaissementsAttendusDetailles, encaissementsAttendusParMois } from './selecteurs.pipeline';
 import { sortiesDuDu } from './selecteurs.sorties';
 import {
-  faitsAu, faitsDuScenario, projectionDuScenario, seuilsDeLAnnee, tresorerieDeLAnnee, tresorerieDouzeMois
+  faitsAu, faitsDuScenario, plafondDeLAnnee, projectionDuScenario, seuilsDeLAnnee, tresorerieDeLAnnee,
+  tresorerieDouzeMois
 } from './selecteurs.tresorerie';
 
 const MAINTENANT = new Date(2026, 5, 10, 12);
@@ -239,20 +240,109 @@ describe('les seuils de l’année', () => {
     expect(franchise(base)?.parLePipeline).toEqual({ statut: 'prevu', mois: '2026-08' });
   });
 
-  it('comptent les jours facturables au tarif des missions signées, et s’abstiennent sans tarif', () => {
-    const avecTarif = seuilsDeLAnnee(poser({
+  /*
+   * Les jours se comptent APRÈS l'année projetée — l'encaissé plus ce que le
+   * planning signé et les factures envoyées feront entrer d'ici décembre
+   * (lot 50). Compter sur l'encaissé seul annonçait 122 jours libres à la
+   * démonstration quand le planning de juillet en avait déjà réservé
+   * trente-neuf ; l'Analyse en disait 83. Revenir à l'encaissé seul fait
+   * tomber ce test.
+   */
+  it('comptent les jours facturables après l’année projetée, au tarif des missions signées, et s’abstiennent sans tarif', () => {
+    const s = seuilsDeLAnnee(poser({
       recettes: [recette('r1', 22_500, '2026-03-01', '2026-03-15')],
       missions: [mission('signee', 'active', '2026-01-01', '2026-12-31')]
-    }), MAINTENANT).lignes.find((l) => l.nom === 'franchise');
-    expect(avecTarif?.joursFacturables.statut !== 'refuse' && avecTarif?.joursFacturables.valeur).toBe(30);
+    }), MAINTENANT);
+    const plafond = s.lignes.find((l) => l.nom === 'plafond');
+    expect(s.projete).toBeGreaterThan(22_500);
+    expect(s.projete).toBe(22_500 + s.attenduFactures + s.attenduPlanning);
+    expect(plafond?.joursFacturables.statut !== 'refuse' && plafond?.joursFacturables.valeur)
+      .toBe(Math.floor((83_600 - s.projete) / 500));
     const sansTarif = seuilsDeLAnnee(poser(), MAINTENANT).lignes.find((l) => l.nom === 'franchise');
     expect(sansTarif?.joursFacturables.statut).toBe('refuse');
+  });
+
+  /*
+   * UNE NOTION, UN NOMBRE : « tu peux encore travailler N jours » sous le
+   * plafond se lit dans la Trésorerie et dans l'Analyse. Deux calculs
+   * finissent par ne pas tomber d'accord — ils l'ont fait : 122 et 83.
+   */
+  it('donnent à l’Analyse le même plafond, les mêmes jours — démonstration : 83 jours', () => {
+    for (const [faits, quand] of [[DEMO, MAINTENANT], [ESSAI, new Date(2026, 11, 15, 12)]] as const) {
+      const tresorerie = seuilsDeLAnnee(faits, quand).lignes.find((l) => l.nom === 'plafond');
+      const analyse = valeurPubliee(plafondDeLAnnee(faits, quand));
+      expect(analyse.joursFacturables).toEqual(tresorerie?.joursFacturables);
+      expect(analyse.plafond).toBe(tresorerie?.seuil);
+    }
+    const demo = valeurPubliee(plafondDeLAnnee(DEMO, MAINTENANT));
+    expect(demo.joursFacturables.statut !== 'refuse' && demo.joursFacturables.valeur).toBe(83);
+    expect([demo.encaisse, demo.attenduFactures, demo.attenduPlanning, demo.projete]).toEqual([22_720, 6_010, 13_360, 42_090]);
   });
 
   it('démonstration : la franchise tombe en août par le pipeline, en septembre au rythme', () => {
     const franchise = seuilsDeLAnnee(DEMO, MAINTENANT).lignes.find((l) => l.nom === 'franchise');
     expect(franchise?.parLePipeline).toEqual({ statut: 'prevu', mois: '2026-08' });
     expect(franchise?.auRythme).toEqual({ statut: 'prevu', mois: '2026-09' });
+  });
+});
+
+/**
+ * LE PLAFOND DE LA MICRO-ENTREPRISE, DEUX ANNÉES DE SUITE.
+ *
+ * Un dépassement seul ne fait sortir de rien : la sortie tombe au 1ᵉʳ janvier
+ * suivant DEUX années consécutives au-dessus. L'alerte que le propriétaire a
+ * demandée (décision 27) se compose de l'an passé, comparé à SON plafond, et
+ * de l'année projetée.
+ */
+describe('le plafond de la micro-entreprise', () => {
+  /** Une entreprise créée le 1ᵉʳ novembre 2025 : son plafond de 2025 est réduit à 61 jours. */
+  const creeeEnNovembre = (en2025: number, en2026: number, planning = false): Faits => poser({
+    entreprise: { ...poser().entreprise, debutActivite: dateISO('2025-11-01') },
+    recettes: [recette('a', en2025, '2025-12-01', '2025-12-10'), recette('b', en2026, '2026-03-01', '2026-03-10')],
+    missions: planning ? [mission('signee', 'active', '2026-06-01', '2026-12-31')] : []
+  });
+
+  /*
+   * L'an passé se compare à son plafond PRORATISÉ : 15 000 € en novembre et
+   * décembre 2025 dépassent les 12 985 € de deux mois d'existence, pas les
+   * 77 700 € d'une année. Oublier le prorata fait tomber ce test.
+   */
+  it('compare l’an passé à son plafond, prorata compris', () => {
+    const p = valeurPubliee(plafondDeLAnnee(creeeEnNovembre(15_000, 10_000), MAINTENANT));
+    const n1 = p.anneePrecedente;
+    expect(n1?.annee).toBe(2025);
+    expect(n1?.plafond.statut !== 'refuse' && n1?.plafond.valeur).toBe(Math.round((77_700 * 61) / 365));
+    expect(n1?.depasse).toBe(true);
+    expect(p.alerte).toBe('annee_precedente');
+  });
+
+  /*
+   * Deux années de suite au-dessus : la sortie du régime au 1ᵉʳ janvier
+   * suivant. L'année en cours compte PROJETÉE — c'est avant le 31 décembre
+   * qu'on peut encore poser des jours.
+   */
+  it('alerte sur deux années de suite, l’année en cours projetée', () => {
+    const p = valeurPubliee(plafondDeLAnnee(creeeEnNovembre(15_000, 80_000, true), MAINTENANT));
+    expect(p.projete).toBeGreaterThan(p.plafond);
+    expect(p.alerte).toBe('deux_annees');
+    expect(p.joursAPoser.statut !== 'refuse' && p.joursAPoser.valeur)
+      .toBe(Math.ceil((p.projete - p.plafond) / 500));
+    expect(p.joursFacturables.statut !== 'refuse' && p.joursFacturables.valeur).toBe(0);
+  });
+
+  /* Une seule année au-dessus n'est pas une sortie : elle se dit, sans plus. */
+  it('distingue une seule année au-dessus, et l’absence d’an passé', () => {
+    expect(valeurPubliee(plafondDeLAnnee(creeeEnNovembre(1_000, 80_000, true), MAINTENANT)).alerte).toBe('cette_annee');
+    expect(valeurPubliee(plafondDeLAnnee(creeeEnNovembre(1_000, 10_000), MAINTENANT)).alerte).toBe('aucune');
+    const nouvelle = poser({ entreprise: { ...poser().entreprise, debutActivite: dateISO('2026-02-01') } });
+    expect(valeurPubliee(plafondDeLAnnee(nouvelle, MAINTENANT)).anneePrecedente).toBeNull();
+  });
+
+  it('démonstration : 2025 sous son plafond réduit de 19 585 €', () => {
+    const p = valeurPubliee(plafondDeLAnnee(DEMO, MAINTENANT));
+    expect(p.anneePrecedente).toMatchObject({ annee: 2025, encaisse: 5_720, depasse: false });
+    expect(p.anneePrecedente?.plafond.statut !== 'refuse' && p.anneePrecedente?.plafond.valeur).toBe(19_585);
+    expect(p.alerte).toBe('aucune');
   });
 });
 

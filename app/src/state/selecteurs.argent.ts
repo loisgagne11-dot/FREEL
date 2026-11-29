@@ -362,8 +362,11 @@ export interface EtatProjection {
  * enregistrée, on ne sait pas ce que coûte le mois — on ne sait pas non plus
  * qu'il ne coûte rien. Moyenner des zéros répondrait « zéro » à une question
  * qui n'a pas de réponse.
+ *
+ * Exportée pour le bénéfice projeté au 31 décembre (lot 50) : les dépenses à
+ * venir de l'Analyse sont celles de la projection, pas une seconde moyenne.
  */
-function depensesMoyennesRecentes(faits: Faits, m0: Mois): Euros | null {
+export function depensesMoyennesRecentes(faits: Faits, m0: Mois): Euros | null {
   if (faits.depenses.length === 0) return null;
   return depensesMensuellesMoyennes(
     Array.from({ length: MOIS_D_HISTORIQUE }, (_, i) => {

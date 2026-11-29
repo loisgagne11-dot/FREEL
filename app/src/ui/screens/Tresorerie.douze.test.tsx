@@ -121,7 +121,13 @@ describe('la démonstration, au 10 juin 2026', () => {
     const franchise = within(carte).getByText('Franchise de TVA').parentElement?.textContent ?? '';
     expect(franchise).toMatch(/Par ce qui est émis et signé\s?: franchi en août 2026/u);
     expect(franchise).toMatch(/Au rythme de l’encaissé depuis janvier\s?: vers septembre 2026/u);
-    expect(franchise).toMatch(/◇ encore 29 jours facturables/u);
+    /* Les jours se comptent après le signé depuis le lot 50, comme dans
+       l'Analyse : « encore 29 jours » comptait sur l'encaissé seul, quand le
+       planning de juillet et août franchit déjà la franchise de 10 jours
+       (42 090 € projetés, 37 500 € de franchise, 495 € la journée). */
+    expect(franchise).toMatch(/▲ le signé le franchit de 10 jours/u);
+    const plafond = within(carte).getByText('Plafond micro-BNC').parentElement?.textContent ?? '';
+    expect(plafond).toMatch(/◇ encore 83 jours facturables après le signé/u);
   });
 });
 

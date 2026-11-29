@@ -5,9 +5,8 @@ import { annulerAuPinceau, poserAuPinceau, retirerAjustements } from '../../stat
 import { type Application, type Changements, type Pinceau, aucunChangement } from '../../state/pinceau';
 import { type CaseVisee, useGestePinceau } from './Activite.geste';
 import type { RetourDuGeste } from './Activite.pinceau';
-import { dateDuJour, moisCourant, vlAu } from '../../state/selecteurs';
+import { dateDuJour, moisCourant } from '../../state/selecteurs';
 import {
-  type PoidsClient,
   type MoisEnChiffres as ChiffresDuMois,
   craDuMoisParMission, etatActivite, moisEnChiffres, planningDeLaSemaine, planningDuMois
 } from '../../state/selecteurs.activite';
@@ -20,23 +19,17 @@ import type { Creneau, Portee } from '../../domain/calculs/planning';
 import { creneauxDeLaPortee } from '../../domain/calculs/planning';
 import { arretDuClient } from '../../domain/calculs/clientsOperationnels.lecture';
 import type { Affectation, SaisieDemiJournee } from '../components/EditeurDemiJournee';
-import {
-  previsionDuMoisParMission, rapportParMission, tarifDeLaJournee
-} from '../../state/selecteurs.activite';
-
 import type { DateISO, Mois } from '../../domain/types';
 import type { Mission } from '../../state/schema';
 import { Greet } from '../components/Greet';
 import { Info } from '../components/Info';
 import { Onglets, PanneauOnglet } from '../components/Onglets';
 import { Sheet } from '../components/Sheet';
-import { dateCourte, eur, formaterJours, moisLong } from '../format';
+import { dateCourte, formaterJours, moisLong } from '../format';
 import { decalerMois } from '../../domain/calculs/periode';
 import styles from './Activite.module.css';
-import { Montant } from '../components/Montant';
 import { useRoute } from '../useRoute';
 import { moisDuPlanningVise, viseUnPlanning } from '../adressePlanning';
-import { ChoixAnnee } from '../components/ChoixAnnee';
 import { finDeVisibilite } from '../../domain/calculs/carnetDeCommandes.echeance';
 import { titreDuCarnet } from './Activite.missions.titre';
 
@@ -55,29 +48,17 @@ const OngletMissions = composantALaDemande(() => import('./Activite.missions')
   .then((m) => m.OngletMissions), true);
 
 /**
- * Les cartes de l'onglet Analyse, à son ouverture.
+ * L'onglet Analyse — « Ce que tu gagnes vraiment » (lot 50) —, à son
+ * ouverture.
  *
- * Elles répondent à une autre question que celle qui amène sur l'écran —
- * « combien ça rapporte », pas « qu'ai-je travaillé » —, et l'ouverture du
- * planning n'a pas à les payer.
+ * Il répond à une autre question que celle qui amène sur l'écran — « combien
+ * il me reste », pas « qu'ai-je travaillé » —, et l'ouverture du planning n'a
+ * pas à le payer. Il pèse plus que le reste de l'écran : dedans, il aurait
+ * fait passer le morceau d'Activité au-delà de son budget de 40 Ko, qui ne se
+ * relève pas (invariant n° 7). Voir l'en-tête de `Activite.analyse`.
  */
-const CartePrevision = composantALaDemande(() => import('./Activite.analyse')
-  .then((m) => m.CartePrevision), true);
-const CarteRapportParMission = composantALaDemande(() => import('./Activite.analyse')
-  .then((m) => m.CarteRapportParMission), true);
-/**
- * Le formulaire de pose de congés, différé.
- *
- * On pose ses vacances trois ou quatre fois par an et on ouvre le plan de
- * charge tous les matins : voir l'en-tête de son module.
- */
-/**
- * L'analyse du chiffre d'affaires de l'année — tuiles, graphe, composition —,
- * venue de l'écran Argent (lot 51) : c'est une analyse de l'activité, pas de
- * la trésorerie. Voir l'en-tête de `Argent.performance`.
- */
-const AnalyseDeLAnnee = composantALaDemande(() => import('./Argent.performance')
-  .then((m) => m.AnalyseDeLAnnee), true);
+const OngletAnalyse = composantALaDemande(() => import('./Activite.analyse')
+  .then((m) => m.OngletAnalyse), true);
 
 /**
  * Le compte rendu d'activité, venu des Outils (lot 51) : il découle du
@@ -101,9 +82,6 @@ const EditeurDemiJournee = lazy(() => import('../components/EditeurDemiJournee')
 
 const PlageDeConges = composantALaDemande(() => import('./Activite.conges')
   .then((m) => m.PlageDeConges), true);
-
-const CarteTarifJournalier = composantALaDemande(() => import('./Activite.analyse')
-  .then((m) => m.CarteTarifJournalier), true);
 
 /**
  * La barre de pinceaux arrive avec l'écran, au repos : le fragment d'Activité
@@ -235,8 +213,8 @@ const TITRES: Readonly<Record<Section, { readonly titre: string; readonly sousTi
     sousTitre: 'Le document que tu remets à ton client, tiré du planning : rien à ressaisir.'
   },
   analyse: {
-    titre: 'Ce que ton activité rapporte',
-    sousTitre: 'Le chiffre d’affaires de l’année, d’où il vient, et ce que chaque mission rapporte.'
+    titre: 'Ce que tu gagnes vraiment.',
+    sousTitre: 'Ce que tes journées produisent, ce qui arrive sur ton compte, et ce qu’il t’en reste une fois tout payé.'
   }
 };
 
@@ -325,30 +303,9 @@ export function Activite({ mois: moisChoisi, onMois }: ProprietesActivite = {}) 
   const mois = moisChoisi ?? moisLocal;
   const setMois = onMois ?? setMoisLocal;
   const annee = Number(mois.slice(0, 4));
-
-  /*
-   * Changer d'année — en tête de l'onglet Analyse, comme de la Trésorerie —
-   * garde le mois et n'en change que le millésime : de mars 2026, choisir 2025
-   * donne mars 2025. C'est le mois qu'on regardait, dans l'année demandée.
-   */
-  const changerAnnee = (a: number): void => setMois(`${a}${mois.slice(4)}` as Mois);
   const idGroupe = useId();
 
   const etat = useMemo(() => etatActivite(faits, mois), [faits, mois]);
-  // Même source que le CRA : rythmes, ajustements, fériés et congés. En
-  // produire une seconde version garantirait qu'elles divergent.
-  const previsions = useMemo(
-    () => previsionDuMoisParMission(faits, mois), [faits, mois]
-  );
-  // Sur l'ANNÉE et non sur le mois : « quelle mission me rapporte quoi » est
-  // une question commerciale, et un mois de congés ou un mois creux ferait
-  // passer une bonne mission pour une mauvaise.
-  const rapports = useMemo(
-    () => rapportParMission(faits, annee), [faits, annee]
-  );
-  const tarif = useMemo(
-    () => tarifDeLaJournee(faits, annee), [faits, annee]
-  );
 
   /*
    * L'écran s'ouvre sur la SEMAINE.
@@ -596,10 +553,9 @@ export function Activite({ mois: moisChoisi, onMois }: ProprietesActivite = {}) 
                 <span aria-hidden="true">+</span>Ajouter une mission
               </button>
             )}
-            {/* L'Analyse raisonne à l'année : sa commande est l'année, dans
-                l'en-tête, comme la Trésorerie. Le planning garde ses flèches
-                dans sa carte — une seule commande de période par vue. */}
-            {section === 'analyse' && <ChoixAnnee annee={annee} onAnnee={changerAnnee} />}
+            {/* L'Analyse n'a plus de commande dans l'en-tête : son année est
+                en tête du bénéfice, la seule carte qu'elle gouverne
+                (maquette v2, « une seule commande »). */}
           </>
         )}
       />
@@ -935,76 +891,19 @@ export function Activite({ mois: moisChoisi, onMois }: ProprietesActivite = {}) 
         )}
 
         {/*
-          * L'ANALYSE A SON ONGLET (lot 51).
+          * L'ANALYSE A SON ONGLET (lot 51), ET SON MORCEAU (lot 50).
           *
-          * Ces cartes répondent à « combien ça rapporte », une question
-          * commerciale qu'on se pose en fin de mois. Elles étaient sous la
-          * grille du planning, qu'il fallait dépasser pour les lire ; le
-          * chiffre d'affaires de l'année, sa composition et la dépendance
-          * client étaient sous Argent, loin de l'activité qui les produit. Les
-          * voici ensemble — l'année d'abord, puis le mois.
+          * « Ce que tu gagnes vraiment » : le bénéfice net après impôt et ce
+          * qui l'explique, d'après la maquette `direction/analyse.html`. Le
+          * chiffre d'affaires facturé, le résultat projeté et le tarif
+          * effectif qui vivaient ici sont partis avec la version 2 (décision
+          * 27) ; la dépendance client et ce que chaque mission rapporte sont
+          * dans ses cartes du bas.
           */}
         <PanneauOnglet idGroupe={idGroupe} id="analyse" actif={section === 'analyse'}>
-          {/* Une colonne à intervalles réguliers : les cartes viennent de deux
-              écrans, chacune avec ses marges, et collées elles se lisaient
-              comme une seule. */}
-          <div className={styles.principale}>
-            <Suspense fallback={<EnAttenteDeFormulaire />}>
-              <AnalyseDeLAnnee annee={annee} />
-            </Suspense>
-
-              {/*
-                * DEUX RÉPARTITIONS CLIENT, ET CE N'EST PAS UN DOUBLON.
-                *
-                * Celle du dessus est en JOURS et sur le MOIS : où passe le temps,
-                * maintenant. Celle-ci est en EUROS et sur l'ANNÉE : le risque de
-                * perdre celui qui pèse 60 % du chiffre d'affaires.
-                *
-                * Elles ne coïncident pas, et c'est ce qui les rend utiles ensemble —
-                * un client qui prend 40 % des journées pour 15 % du chiffre est mal
-                * tarifé, et aucune des deux ne le dit seule. Cette carte portait le
-                * titre « Le mois en chiffres » tout en mesurant l'année : le titre
-                * dit maintenant ce qu'elle mesure.
-                */}
-              <section className={styles.carte} aria-labelledby={`${idGroupe}-dependance`}>
-                <h2 id={`${idGroupe}-dependance`} className={styles.titreCarte}>
-                  Ta dépendance client, sur l’année
-                  <Info libelle="Pourquoi elle se mesure sur l’année">
-                    Un client peut ne rien régler en août sans que la dépendance
-                    ait bougé. Mesurée sur un seul mois, la concentration sauterait
-                    d’un client à l’autre au gré des règlements et n’apprendrait
-                    rien. Elle porte donc sur le chiffre d’affaires encaissé de
-                    l’année.
-                  </Info>
-                </h2>
-
-                <dl className={styles.detail}>
-                  <div className={styles.ligne}>
-                    <dt>Encaissé ce mois</dt>
-                    <dd><Montant>{eur(etat.caDuMois)}</Montant></dd>
-                  </div>
-                </dl>
-
-                {etat.poidsClients.length === 0
-                  ? (
-                    <p className={styles.vide}>
-                      Aucun encaissement cette année&nbsp;: la dépendance client ne
-                      se mesure pas encore.
-                    </p>
-                  )
-                  : <DependanceClients poids={etat.poidsClients} />}
-              </section>
-
-            <Suspense fallback={<EnAttenteDeFormulaire />}>
-              <CartePrevision previsions={previsions} mois={mois} />
-              <CarteRapportParMission rapports={rapports} annee={annee} />
-              <CarteTarifJournalier
-                tarif={tarif}
-                annee={annee}
-                auBareme={!vlAu(faits, mois)}
-              />
-            </Suspense>
-          </div>
+          <Suspense fallback={<EnAttenteDeFormulaire />}>
+            <OngletAnalyse mois={mois} />
+          </Suspense>
         </PanneauOnglet>
       </div>
 
@@ -1090,53 +989,6 @@ function ResumeDuMois({ chiffres }: { readonly chiffres: ChiffresDuMois }) {
           <strong>{Math.round(chiffres.occupation * 100)} %</strong> occupé
         </>
       )}
-    </>
-  );
-}
-
-/**
- * La dépendance client.
- *
- * ─────────────────────────────────────────────────────────────────────────
- * UNE STATISTIQUE QUI EST UN RISQUE
- * ─────────────────────────────────────────────────────────────────────────
- *
- * Perdre un client qui pèse 60 % du chiffre d'affaires ne se rattrape pas en
- * un trimestre. C'est une des rares choses qu'une application de comptabilité
- * peut voir venir — à condition de la mesurer et de la montrer avant que
- * l'événement arrive.
- *
- * Aucun seuil n'est posé : dire « au-delà de 50 %, c'est dangereux » serait
- * une opinion déguisée en règle, et elle dépend du métier, du carnet, de la
- * durée des missions. Les parts sont affichées, le lecteur juge.
- */
-function DependanceClients({ poids }: { poids: readonly PoidsClient[] }) {
-  return (
-    <>
-      <div className={styles.barreClients} role="img"
-        aria-label={poids
-          .map((p) => `${p.nom} ${Math.round(p.part * 100)} %`)
-          .join(', ')}>
-        {poids.map((p, i) => (
-          <div
-            key={p.nom}
-            className={styles.partClient}
-            style={{ width: `${p.part * 100}%`, opacity: 1 - i * 0.16 }}
-          />
-        ))}
-      </div>
-
-      <ul className={styles.legendeClients}>
-        {poids.map((p, i) => (
-          <li key={p.nom} className={styles.entreeClient}>
-            <span className={styles.pastilleClient} style={{ opacity: 1 - i * 0.16 }}
-              aria-hidden="true" />
-            <span className={styles.nomClient}>{p.nom}</span>
-            <span className={styles.partTexte}>{Math.round(p.part * 100)} %</span>
-            <span className={styles.montantClient}><Montant>{eur(p.montant)}</Montant></span>
-          </li>
-        ))}
-      </ul>
     </>
   );
 }

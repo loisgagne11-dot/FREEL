@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { dateISO, euros, mois } from '../types';
-import { franchissementParLePipeline, joursFacturablesAvantSeuil } from './seuilsPipeline';
+import { HORS_DE_PORTEE, franchissementParLePipeline, joursAPoserSousLeSeuil, joursFacturablesAvantSeuil } from './seuilsPipeline';
 
 const attendu = (m: string, montant: number) => ({ mois: mois(m), montant: euros(montant) });
 
@@ -59,5 +59,49 @@ describe('les jours facturables avant le seuil', () => {
   it('ne compte pas en négatif un seuil déjà franchi', () => {
     const j = calcul([520], 40_000);
     expect(j.statut !== 'refuse' && j.valeur).toBe(0);
+  });
+});
+
+describe('les jours à poser pour repasser sous le seuil', () => {
+  const calcul = (dejaCompte: number) => joursAPoserSousLeSeuil({
+    seuil: euros(83_600), dejaCompte: euros(dejaCompte), tjms: [euros(495)],
+    mois: mois('2026-06'), aujourdhui: dateISO('2026-06-10')
+  });
+
+  /*
+   * 3 300 € de trop à 495 € : 6,7 jours — il en faut sept, le sixième laisse
+   * encore 330 € au-dessus. Arrondir à l'inférieur, comme les jours encore
+   * facturables, ferait dépasser d'un jour.
+   */
+  it('arrondit au-dessus : le dernier jour posé doit suffire', () => {
+    const j = calcul(86_900);
+    expect(j.statut !== 'refuse' && j.valeur).toBe(7);
+  });
+
+  it('vaut zéro sous le seuil', () => {
+    const j = calcul(42_090);
+    expect(j.statut !== 'refuse' && j.valeur).toBe(0);
+  });
+
+  /*
+   * Le cas du 29/11 : l'année passe le plafond de 3 720 € par des factures
+   * déjà envoyées, et rien du planning à venir n'est payé avant janvier. « Pose
+   * 8 jours » promettait un effet que ces jours n'ont pas.
+   */
+  it('refuse de compter des jours quand le dépassement vient de factures déjà envoyées', () => {
+    const j = joursAPoserSousLeSeuil({
+      seuil: euros(83_600), dejaCompte: euros(87_320), tjms: [euros(495)],
+      mois: mois('2026-11'), aujourdhui: dateISO('2026-11-29'), amovible: euros(0)
+    });
+    expect(j.statut).toBe('refuse');
+    expect(j.statut === 'refuse' && j.motif).toBe(HORS_DE_PORTEE);
+  });
+
+  it('compte les jours quand le planning à venir payé dans l’année peut retirer le dépassement', () => {
+    const j = joursAPoserSousLeSeuil({
+      seuil: euros(83_600), dejaCompte: euros(86_900), tjms: [euros(495)],
+      mois: mois('2026-06'), aujourdhui: dateISO('2026-06-10'), amovible: euros(13_360)
+    });
+    expect(j.statut !== 'refuse' && j.valeur).toBe(7);
   });
 });

@@ -3,23 +3,28 @@ import { describe, expect, it } from 'vitest';
 import { dateISO, euros, mois, ratio } from '../domain/types';
 import type { Depense } from '../domain/calculs/depenses';
 import type { Echeance } from '../domain/calculs/provisions';
-import { planDeCharge } from '../domain/calculs/activite';
 import { encoursDe } from '../domain/calculs/facturier';
 import { type Faits, completerFaitsCourants, faitsVides } from './schema';
 import { provisionIrDe } from './selecteurs';
-import { tauxCotisationsAu } from './selecteurs.activite';
+import { moisEnChiffres, tauxCotisationsAu } from './selecteurs.activite';
 import { facturesSuivies } from './selecteurs.pipeline';
+import { plafondDeLAnnee } from './selecteurs.tresorerie';
 import {
-  comparaisonAnPasse, encoursParAnciennete, joursNecessaires, moisLisse, netDePocheDeLAnnee,
-  netDePocheEntre, objectifEnNet, tarifPlancher, tauxDePrelevement
+  beneficeNetDeLAnnee, beneficeNetEntre, beneficeNetProjete, comparaisonAnPasse, encoursParAnciennete, moisLisse,
+  realiseEtEncaisse, tauxDePrelevement
 } from './selecteurs.analyse';
 import { chargerJeu, faitsAu, le } from '../test/jeu-d-essai';
 import { valeurPubliee, valeurRefusee } from '../test/resolution';
 
 /*
  * Ce que je gagne vraiment (lot 50). Les nombres de la démonstration au
- * 10 juin 2026 sont ceux de la maquette `direction/analyse.html` : si un calcul
- * en change un, la maquette cesse de dire la vérité sur les sélecteurs.
+ * 10 juin 2026 sont ceux de la maquette VERSION 2 (`direction/analyse.html`,
+ * validée le 29/11) : le bénéfice net après impôt (18 077 €, ex-« net de
+ * poche »), son projeté au 31 décembre (≈ 33 900 €), le réalisé et l'encaissé
+ * mois par mois. Ceux de la version 1 — mois lissé en tuile (2 500 €), taux
+ * lissé — ne s'affichent plus ; le mois lissé reste le socle des charges
+ * fixes. Si un calcul en change un, la maquette cesse de dire la vérité sur
+ * les sélecteurs.
  */
 
 const JUIN = new Date(2026, 5, 10, 12);
@@ -59,9 +64,9 @@ const avisCfe: Echeance = {
   id: 'cfe', nature: 'cfe', montant: euros(300), echeanceLe: dateISO('2026-03-15'), payeeLe: null, montantPaye: null
 };
 
-describe('le net de poche', () => {
+describe('le bénéfice net après impôt', () => {
   /*
-   * Encaissé hors taxes, moins chaque terme : un net qui oublierait les
+   * Encaissé hors taxes, moins chaque terme : un bénéfice qui oublierait les
    * dépenses ou la CFE se lirait plus haut que ce qui reste. Retirer l'un des
    * termes fait tomber ce test.
    */
@@ -71,7 +76,7 @@ describe('le net de poche', () => {
       depenses: [depense('d', 500, '2026-03-20')],
       echeances: [avisCfe]
     });
-    const n = valeurPubliee(netDePocheEntre(faits, mois('2026-03'), mois('2026-03'), JUIN));
+    const n = valeurPubliee(beneficeNetEntre(faits, mois('2026-03'), mois('2026-03'), JUIN));
     const c = n.composition;
     expect(c.encaisse).toBe(10_000);
     expect(c.cotisations).toBeCloseTo(10_000 * valeurPubliee(tauxCotisationsAu(faits, mois('2026-03'))), 2);
@@ -80,7 +85,7 @@ describe('le net de poche', () => {
     expect(c.cfe).toBe(300);
     // En franchise, une dépense coûte son TTC : rien ne se récupère.
     expect(c.depenses).toBe(500);
-    expect(c.net).toBeCloseTo(10_000 - c.cotisations - c.formation - (c.impot ?? 0) - 300 - 500, 2);
+    expect(c.benefice).toBeCloseTo(10_000 - c.cotisations - c.formation - (c.impot ?? 0) - 300 - 500, 2);
   });
 
   /*
@@ -103,35 +108,35 @@ describe('le net de poche', () => {
     });
     const p = valeurPubliee(provisionIrDe(faits, JUIN));
     expect(p.partEncaissee).toBeLessThan(1);
-    const n = valeurPubliee(netDePocheDeLAnnee(faits, 2026, JUIN));
+    const n = valeurPubliee(beneficeNetDeLAnnee(faits, 2026, JUIN));
     expect(n.composition.impot).toBeCloseTo(50_000 * (p.impotAnneeProjetee / p.assiette), 2);
     expect(n.composition.impot).toBeGreaterThan(0);
   });
 
   /*
-   * Sans parts fiscales, l'impôt ne se calcule pas : le net le dit « avant
-   * impôt », une hypothèse — jamais un impôt compté pour zéro, qui le ferait
-   * passer pour ce qui reste vraiment.
+   * Sans parts fiscales, l'impôt ne se calcule pas : le bénéfice le dit
+   * « avant impôt », une hypothèse — jamais un impôt compté pour zéro, qui le
+   * ferait passer pour ce qui reste vraiment.
    */
   it('se dit « avant impôt » quand l’impôt ne se calcule pas, sans le compter pour zéro', () => {
     const faits = poser({
       entreprise: { ...poser().entreprise, versementLiberatoire: false },
       recettes: [encaissee('r', 20_000, '2026-02-15')]
     });
-    const r = netDePocheDeLAnnee(faits, 2026, JUIN);
+    const r = beneficeNetDeLAnnee(faits, 2026, JUIN);
     expect(r.statut).toBe('hypothese');
     const n = valeurPubliee(r);
     expect(n.composition.impot).toBeNull();
     expect(n.avantImpot).toMatch(/parts fiscales/);
   });
 
-  /* Une cotisation sans barème : un net d'un quart trop haut ne se rend pas. */
+  /* Une cotisation sans barème : un bénéfice d'un quart trop haut ne se rend pas. */
   it('refuse quand une cotisation ne se calcule pas', () => {
     const faits = poser({
       entreprise: { ...poser().entreprise, debutActivite: dateISO('2020-01-01') },
       recettes: [encaissee('r', 5_000, '2021-03-15')]
     });
-    expect(valeurRefusee(netDePocheEntre(faits, mois('2021-03'), mois('2021-03'), JUIN))).toBeTruthy();
+    expect(valeurRefusee(beneficeNetEntre(faits, mois('2021-03'), mois('2021-03'), JUIN))).toBeTruthy();
   });
 
   /*
@@ -143,49 +148,118 @@ describe('le net de poche', () => {
       entreprise: { ...poser().entreprise, tvaDepuis: mois('2026-01') },
       depenses: [depense('d', 120, '2026-03-20')]
     });
-    expect(valeurPubliee(netDePocheEntre(redevable, mois('2026-03'), mois('2026-03'), JUIN)).composition.depenses)
+    expect(valeurPubliee(beneficeNetEntre(redevable, mois('2026-03'), mois('2026-03'), JUIN)).composition.depenses)
       .toBeCloseTo(100, 2);
     const franchise = poser({
       depenses: [depense('d', 100, '2026-03-20', { provenance: 'ue' })]
     });
-    expect(valeurPubliee(netDePocheEntre(franchise, mois('2026-03'), mois('2026-03'), JUIN)).composition.depenses)
+    expect(valeurPubliee(beneficeNetEntre(franchise, mois('2026-03'), mois('2026-03'), JUIN)).composition.depenses)
       .toBeCloseTo(120, 2);
   });
 
   it('démonstration : 18 077 € depuis janvier, sous le versement libératoire', () => {
-    const n = valeurPubliee(netDePocheDeLAnnee(DEMO, 2026, JUIN));
+    const n = valeurPubliee(beneficeNetDeLAnnee(DEMO, 2026, JUIN));
     expect([n.du, n.au]).toEqual(['2026-01', '2026-06']);
     expect(Math.round(n.composition.encaisse)).toBe(22_720);
     expect(Math.round(n.composition.cotisations)).toBe(2_908);
     expect(Math.round(n.composition.formation)).toBe(45);
     expect(Math.round(n.composition.impot ?? 0)).toBe(500);
     expect(Math.round(n.composition.depenses)).toBe(1_190);
-    expect(Math.round(n.composition.net)).toBe(18_077);
+    expect(Math.round(n.composition.benefice)).toBe(18_077);
   });
 
   it('jeu d’essai au 15 décembre : 44 324 €, l’impôt du foyer et la CFE retirés', () => {
-    const n = valeurPubliee(netDePocheDeLAnnee(ESSAI, 2026, DECEMBRE));
+    const n = valeurPubliee(beneficeNetDeLAnnee(ESSAI, 2026, DECEMBRE));
     expect(Math.round(n.composition.encaisse)).toBe(72_480);
     expect(Math.round(n.composition.impot ?? 0)).toBe(10_265);
     expect(n.composition.cfe).toBe(214);
-    expect(Math.round(n.composition.net)).toBe(44_324);
+    expect(Math.round(n.composition.benefice)).toBe(44_324);
+  });
+
+  /* Une année close se lit de janvier à décembre : la commande de l'écran en dépend. */
+  it('lit une année close entière, et refuse une année d’avant l’activité', () => {
+    const n = valeurPubliee(beneficeNetDeLAnnee(DEMO, 2025, JUIN));
+    expect([n.du, n.au]).toEqual(['2025-10', '2025-12']);
+    expect(Math.round(n.composition.encaisse)).toBe(5_720);
+    expect(valeurRefusee(beneficeNetDeLAnnee(DEMO, 2024, JUIN))).toMatch(/Aucune activité en 2024/);
   });
 });
 
-describe('le mois lissé', () => {
+describe('le bénéfice projeté au 31 décembre', () => {
+  /*
+   * La même règle que le bénéfice de l'année, sur l'encaissé PLUS ce qui
+   * s'encaissera d'ici le 31 décembre — l'attendu du plafond, au même euro.
+   * Compter l'attendu à part, ou pas du tout, ferait dire au projeté une
+   * autre année que le plafond juste à côté.
+   */
+  it('compte l’encaissé et l’attendu de l’année — démonstration : 42 090 € encaissés, ≈ 33 900 € (2 825 € par mois)', () => {
+    const p = valeurPubliee(beneficeNetProjete(DEMO, JUIN));
+    const plafond = valeurPubliee(plafondDeLAnnee(DEMO, JUIN));
+    expect([p.encaisse, p.attenduFactures, p.attenduPlanning]).toEqual([22_720, 6_010, 13_360]);
+    expect(p.composition.encaisse).toBe(plafond.projete);
+    expect(p.composition.encaisse).toBe(42_090);
+    expect(Math.round(p.composition.benefice / 100) * 100).toBe(33_900);
+    expect(Math.round(p.composition.benefice / p.mois)).toBe(2_825);
+  });
+
+  /*
+   * Chaque euro attendu paie le taux légal de SON mois : 11 650 € encaissés en
+   * juillet sous ACRE paient 12,8 %, les mêmes en novembre 25,6 %. Un taux
+   * unique — celui d'aujourd'hui — sous-estimerait les cotisations d'une
+   * année où l'ACRE s'arrête. Le prendre au mois courant fait tomber ce test.
+   */
+  it('fait payer à chaque encaissement attendu le taux légal de son mois, ACRE finie comprise', () => {
+    const p = valeurPubliee(beneficeNetProjete(DEMO, JUIN));
+    const constate = valeurPubliee(beneficeNetDeLAnnee(DEMO, 2026, JUIN));
+    // Juin à août, sous ACRE : 1 200 + 11 650 + 6 520 € à 12,8 %.
+    expect(p.composition.cotisations - constate.composition.cotisations).toBeCloseTo(19_370 * 0.128, 2);
+    // Une facture due en novembre, ACRE finie le 30 septembre : 25,6 %, pas les 12,8 % de juin.
+    const novembre = poser({
+      entreprise: { ...poser().entreprise, debutActivite: dateISO('2025-10-01'), acre: true },
+      recettes: [{ ...encaissee('r', 10_000, '2026-05-30'), encaisseeLe: null, modeReglement: null, echeanceLe: dateISO('2026-11-15') }]
+    });
+    expect(valeurPubliee(beneficeNetProjete(novembre, JUIN)).composition.cotisations).toBeCloseTo(10_000 * 0.256, 2);
+  });
+
+  /*
+   * La CFE ne se devine pas : sans avis pour l'année, elle n'est pas comptée,
+   * et le projeté le dit plutôt que d'inventer un montant de commune. Un avis
+   * saisi, même à venir (décembre), est compté.
+   */
+  it('ne compte la CFE que si un avis existe, et dit son absence', () => {
+    expect(valeurPubliee(beneficeNetProjete(DEMO, JUIN)).cfeSansAvis).toBe(true);
+    const avecAvis = {
+      ...DEMO, echeances: [...DEMO.echeances, { ...avisCfe, echeanceLe: dateISO('2026-12-15') }]
+    };
+    const p = valeurPubliee(beneficeNetProjete(avecAvis, JUIN));
+    expect(p.cfeSansAvis).toBe(false);
+    expect(p.composition.cfe).toBe(300);
+  });
+
+  /*
+   * Les dépenses à venir sont celles de la Trésorerie (100 € par mois sur la
+   * démonstration), pour les mois ENTIERS qui restent : juin a déjà les
+   * siennes. Compter juin deux fois baisserait le projeté de 100 €.
+   */
+  it('ajoute aux dépenses payées celles des mois entiers qui restent, à la moyenne de la Trésorerie', () => {
+    const p = valeurPubliee(beneficeNetProjete(DEMO, JUIN));
+    expect(p.depensesAVenir).toBe(600);
+    expect(Math.round(p.composition.depenses)).toBe(1_190 + 600);
+  });
+});
+
+describe('le mois lissé et le taux de prélèvement', () => {
   /*
    * La démonstration commence en octobre : huit mois entiers d'activité au
    * 10 juin. Divisés par douze, quatre mois qui n'ont pas existé compteraient
-   * pour zéro et le mois lissé tomberait d'un tiers. Diviser par douze fait
-   * tomber ce test.
+   * pour zéro et les charges fixes d'un mois tomberaient d'un tiers.
    */
-  it('divise par les mois d’activité, pas par douze — démonstration : 2 500 € par mois sur huit mois', () => {
+  it('divise par les mois d’activité, pas par douze — démonstration : huit mois, 614 € de dépenses', () => {
     const l = valeurPubliee(moisLisse(DEMO, JUIN));
     expect(l.periode.mois).toBe(8);
     expect([l.periode.du, l.periode.au]).toEqual(['2025-10', '2026-05']);
+    expect(Math.round(l.periode.composition.depenses)).toBe(614);
     expect(Math.round(l.parMois)).toBe(2_500);
-    expect(l.tendance).toHaveLength(8);
-    expect(Math.round(l.tendance.reduce((t, m) => t + m.net, 0))).toBe(Math.round(l.periode.composition.net));
   });
 
   /*
@@ -195,107 +269,72 @@ describe('le mois lissé', () => {
   it('s’arrête au dernier mois entier, sur douze mois au plus', () => {
     const l = valeurPubliee(moisLisse(ESSAI, DECEMBRE));
     expect([l.periode.du, l.periode.au, l.periode.mois]).toEqual(['2025-12', '2026-11', 12]);
-    expect(Math.round(l.parMois)).toBe(3_961);
   });
 
   it('se tait avant le premier mois entier', () => {
     const faits = poser({ entreprise: { ...poser().entreprise, debutActivite: dateISO('2026-06-02') } });
     expect(valeurRefusee(moisLisse(faits, JUIN))).toMatch(/mois entier/);
   });
-});
 
-describe('le taux de prélèvement', () => {
   /*
    * Cotisations, formation, impôt et CFE sur l'encaissé ; les dépenses n'y
    * sont pas — elles ne grandissent pas avec ce qu'on encaisse. Les y mettre
-   * fait tomber ce test.
+   * fait tomber ce test. C'est le « 15,2 % prélevés » de la répartition.
    */
-  it('rapporte ce qui est prélevé à l’encaissé, dépenses à part — démonstration : 15 %', () => {
-    const n = netDePocheDeLAnnee(DEMO, 2026, JUIN);
+  it('rapporte ce qui est prélevé à l’encaissé, dépenses à part — démonstration : 15,2 %', () => {
+    const n = beneficeNetDeLAnnee(DEMO, 2026, JUIN);
     const c = valeurPubliee(n).composition;
     const t = valeurPubliee(tauxDePrelevement(n));
     expect(t).toBeCloseTo((c.cotisations + c.formation + (c.impot ?? 0) + c.cfe) / c.encaisse, 6);
-    expect(Math.round(t * 100)).toBe(15);
+    expect(Math.round(t * 1000) / 10).toBe(15.2);
   });
 
   it('refuse sans rien d’encaissé : zéro sur zéro n’est pas un taux', () => {
-    expect(valeurRefusee(tauxDePrelevement(netDePocheEntre(poser(), mois('2026-03'), mois('2026-03'), JUIN))))
+    expect(valeurRefusee(tauxDePrelevement(beneficeNetEntre(poser(), mois('2026-03'), mois('2026-03'), JUIN))))
       .toMatch(/Rien d’encaissé/);
   });
 });
 
-describe('les jours nécessaires', () => {
+describe('le réalisé et l’encaissé, mois par mois', () => {
   /*
-   * Le net de poche résolu à l'envers : CA × (1 − taux) − dépenses = besoin.
-   * « Besoin ÷ tarif net » oubliait les dépenses, et le net du mois tombait
-   * sous le besoin de tout leur montant. Les retirer fait tomber ce test.
+   * Un mois sans planning reprend ce qui a été facturé pour lui — le repli
+   * que `moisEnChiffres` applique déjà aux jours. Sans lui, février de la
+   * démonstration (aucun rythme, 2 080 € facturés) se dessinait comme un
+   * mois sans travail. Le retirer fait tomber ce test.
    */
-  it('couvrent le besoin ET les dépenses, au tarif net des prélèvements — démonstration : 5,6 jours', () => {
-    const j = valeurPubliee(joursNecessaires(DEMO, JUIN));
-    expect(j.besoin).toBe(2_300);
-    expect(j.tarif).toBe(502);
-    expect(j.jours * j.tarif * (1 - j.taux) - j.depensesMensuelles).toBeCloseTo(j.besoin, 6);
-    expect(j.depensesMensuelles).toBeGreaterThan(0);
-    expect(Math.round(j.jours * 10) / 10).toBe(5.6);
-    expect(j.tarifNet).toBe(Math.round(j.tarif * (1 - j.taux)));
+  it('reprend le facturé du mois quand le planning est vide — démonstration : février, 2 080 €', () => {
+    const fevrier = moisEnChiffres(DEMO, mois('2026-02'));
+    expect(fevrier.caGenere).toBe(0);
+    expect(fevrier.source).toBe('facturation');
+    expect(fevrier.realise).toBe(2_080);
+    // Un mois au planning garde le planning, pas ses factures.
+    const mai = moisEnChiffres(DEMO, mois('2026-05'));
+    expect(mai.realise).toBe(mai.caGenere);
+    expect(mai.realise).toBe(7_880);
   });
 
-  it('refusent sans besoin saisi', () => {
-    expect(valeurRefusee(joursNecessaires({ ...DEMO, besoinMensuel: euros(0) }, JUIN))).toMatch(/besoin mensuel/);
-  });
-});
-
-describe('le tarif plancher', () => {
-  /*
-   * Les jours facturables sont ceux de l'occupation — jours ouvrés, fériés et
-   * congés posés retirés —, sur l'année entière : la démonstration pose deux
-   * jours en juin. Oublier les congés fait tomber ce test.
-   */
-  it('divise besoin et dépenses par les jours facturables nets des prélèvements — démonstration : 134 €', () => {
-    const p = valeurPubliee(tarifPlancher(DEMO, JUIN));
-    const ouvres = Array.from({ length: 12 }, (_, i) => mois(`2026-${String(i + 1).padStart(2, '0')}`))
-      .reduce((t, m) => t + planDeCharge(m, DEMO.conges, 0).joursOuvrables, 0);
-    expect(p.joursFacturables).toBe(ouvres);
-    expect(p.joursFacturables).toBe(250);
-    // Le tarif est arrondi au centime : 250 jours le portent à quelques dixièmes.
-    expect(p.tarif * p.joursFacturables * (1 - p.taux)).toBeCloseTo(p.besoinAnnuel + p.depensesAnnuelles, 0);
-    expect(Math.round(p.tarif)).toBe(134);
-  });
-
-  /* Un taux sous ACRE ou les dépenses d'une installation ne disent pas une année. */
-  it('refuse sous trois mois d’historique', () => {
-    const faits = poser({
-      entreprise: { ...poser().entreprise, debutActivite: dateISO('2026-04-01') },
-      recettes: [encaissee('r', 5_000, '2026-04-15')]
-    });
-    expect(valeurRefusee(tarifPlancher(faits, JUIN))).toMatch(/3 mois d’activité/);
-    expect(tarifPlancher({ ...faits, entreprise: { ...faits.entreprise, debutActivite: dateISO('2026-03-01') } }, JUIN).statut)
-      .not.toBe('refuse');
-  });
-});
-
-describe('l’objectif exprimé en net', () => {
-  it('dit ce que l’objectif de chiffre d’affaires laisse par mois — démonstration : 72 000 € → 5 018 €', () => {
-    const o = valeurPubliee(objectifEnNet(DEMO, JUIN));
-    expect(o.objectif).toBe(72_000);
-    expect(o.netParMois * 12).toBeCloseTo(o.objectif * (1 - o.taux) - o.depensesAnnuelles, 0);
-    expect(Math.round(o.netParMois)).toBe(5_018);
+  it('démonstration : 29 040 € réalisés, 22 720 € encaissés, 19 370 € à encaisser d’ici décembre', () => {
+    const r = realiseEtEncaisse(DEMO, JUIN);
+    expect(r.mois.map((m) => m.realise)).toEqual([3_120, 2_080, 2_880, 3_360, 7_880, 9_720, 3_640, 0, 0, 0, 0, 0]);
+    expect(r.mois.map((m) => m.encaisse).slice(0, 6)).toEqual([4_300, 3_380, 2_080, 5_200, 3_600, 4_160]);
+    expect(r.mois.map((m) => m.attendu).slice(5, 8)).toEqual([1_200, 11_650, 6_520]);
+    expect(r.mois.filter((m) => m.realisePrevu).map((m) => m.mois)[0]).toBe('2026-07');
+    expect([r.realiseADate, r.encaisseADate, r.aEncaisser]).toEqual([29_040, 22_720, 19_370]);
   });
 
   /*
-   * Les deux sens se répondent : l'objectif qui vaudrait le chiffre d'affaires
-   * nécessaire au besoin laisse exactement le besoin. Deux calculs qui ne
-   * tomberaient pas d'accord feraient dire « il te faut 34 000 € » et « 34 000 €
-   * te laissent 2 100 € » sur le même écran.
+   * « À encaisser d'ici décembre » se lit trois fois sur l'écran — sous le
+   * graphe, au plafond, dans le projeté : un seul nombre, ou trois qui
+   * finiraient par se contredire.
    */
-  it('répond aux jours nécessaires : le chiffre d’affaires du besoin laisse le besoin', () => {
-    const j = valeurPubliee(joursNecessaires(DEMO, JUIN));
-    const o = valeurPubliee(objectifEnNet({ ...DEMO, objectifCaAnnuel: euros(j.caMensuel * 12) }, JUIN));
-    expect(o.netParMois).toBeCloseTo(j.besoin, 0);
-  });
-
-  it('refuse sans objectif fixé', () => {
-    expect(valeurRefusee(objectifEnNet({ ...DEMO, objectifCaAnnuel: null }, JUIN))).toMatch(/objectif/);
+  it('attend d’ici décembre ce que le plafond et le projeté attendent', () => {
+    for (const [faits, quand] of [[DEMO, JUIN], [ESSAI, DECEMBRE]] as const) {
+      const r = realiseEtEncaisse(faits, quand);
+      const plafond = valeurPubliee(plafondDeLAnnee(faits, quand));
+      const p = beneficeNetProjete(faits, quand);
+      expect(r.aEncaisser).toBe(plafond.attenduFactures + plafond.attenduPlanning);
+      expect(p.statut !== 'refuse' && p.valeur.attenduFactures + p.valeur.attenduPlanning).toBe(r.aEncaisser);
+    }
   });
 });
 

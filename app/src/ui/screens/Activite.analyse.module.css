@@ -1,0 +1,540 @@
+/* Activité › Analyse — maquette `docs/design/direction/analyse.html` (version 2,
+   validée le 29/11) ; `calme.css` fait foi pour les mesures (`e-card`, `e-h`,
+   `e-big`, `e-aside`, `e-split`, `e-leg`, `e-li`, `e-t`, `e-chip`, `e-seg`,
+   `e-foot`, `e-alerte`) et la feuille de la maquette pour ce qui lui est propre
+   (`an-heros`, `an-repart`, `an-part`, `an-lignes`, `an-duo`, `an-t`). Aucune
+   couleur en dur : les quatre palettes s'y appliquent. Mobile d'abord, le
+   bureau à partir de 761 px. */
+
+.onglet { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.rangee { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+.carte {
+  min-width: 0;
+  padding: 18px;
+  background: linear-gradient(180deg, var(--card-a), var(--card-b));
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: var(--sh-2);
+}
+
+.colonne { display: flex; flex-direction: column; }
+
+.entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  min-height: 40px;
+  margin-bottom: 6px;
+}
+
+.titreCarte {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.lab {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted-2);
+}
+
+.indication { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+.indication b, .indication strong { color: var(--text); font-weight: 600; }
+.vide { color: var(--muted-2); }
+.reste { color: var(--green); }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+.num {
+  margin: 8px 0 4px;
+  font-family: var(--mono);
+  font-size: 30px;
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--text);
+}
+
+/* ── Pastilles d'état : un signe et un mot (`e-chip`) ───────────────────── */
+
+.pastille {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: 0 11px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--tint-2);
+  color: var(--muted);
+}
+.pastilleOk { background: var(--green-deep); color: var(--chip-ok); }
+.pastilleAttention { background: var(--amber-soft); color: var(--chip-warn); }
+.pastilleRetard { background: var(--red-soft); color: var(--red); }
+
+/* ── La commande d'année (`e-seg`) — la seule de l'écran ────────────────── */
+
+/* Sept ans d'activité font sept années : la commande défile dans sa pilule
+   plutôt que d'élargir la page (594 px à 390, relevé par `verifier:responsive`). */
+.segment {
+  display: inline-flex;
+  gap: 2px;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--tint-2);
+}
+.segment .option { flex: none; }
+
+.option {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.option:hover { color: var(--text); }
+.option[aria-pressed='true'] { background: var(--card-a); box-shadow: var(--sh-1); color: var(--text); }
+.option:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
+
+/* ── Le bénéfice (`an-heros`, `e-big`, `e-aside`) ───────────────────────── */
+
+.enteteHeros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.enteteHeros > * { min-width: 0; }
+
+/* Le libellé se replie sur deux lignes plutôt que de pousser l'année dessous
+   (maquette, à 390 px : « Bénéfice net / après impôt », la commande à droite). */
+.titreHeros { flex: 1 1 140px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0; }
+
+.herosCorps { display: flex; flex-direction: column; gap: 14px; }
+
+/* Le défaut relevé sur la maquette : `justify-content: space-between` posait
+   le chiffre en haut et sa définition en bas d'une colonne étirée à la hauteur
+   de l'encadré voisin, et laissait un vide entre les deux au bureau. La
+   colonne se range maintenant de haut en bas, et l'encadré prend sa hauteur
+   à lui. */
+.herosGauche { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+
+.grand {
+  margin: 4px 0 0;
+  font-size: 52px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  color: var(--green);
+  white-space: nowrap;
+}
+.grand small { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; margin-left: 6px; }
+.grandAvant { color: var(--text); }
+
+.soit { margin: 8px 0 0; font-size: 15px; color: var(--muted); }
+.soit b { font-family: var(--mono); font-weight: 600; color: var(--text); }
+.definition { max-width: 600px; }
+
+.encadre {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px 22px;
+  border-radius: 16px;
+  background: var(--green-deep);
+  border: 1px solid var(--green-line);
+  color: var(--text);
+}
+.encadre .lab, .encadre .indication { color: var(--text); }
+.encadreValeur {
+  margin: 6px 0 0;
+  font-family: var(--mono);
+  font-size: 30px;
+  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+.encadrePied { padding-top: 12px; border-top: 1px solid var(--green-line); }
+
+/* Au téléphone, l'encadré devient deux valeurs côte à côte (`an-duo`). */
+.duo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--green-deep);
+  border: 1px solid var(--green-line);
+}
+.duo .lab { color: var(--text); font-size: 11px; }
+.duoNote { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+.duoValeur {
+  margin: 4px 0 0;
+  font-family: var(--mono);
+  font-size: 22px;
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  color: var(--text);
+}
+
+/* ── La répartition (`an-repart`, `an-parts`, `an-lignes`) ──────────────── */
+
+.repart { margin-top: 16px; }
+.repartTete { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
+.repartTete b { font-family: var(--mono); font-weight: 600; color: var(--text); }
+
+.parts { display: flex; flex-direction: column; margin: 6px 0 0; padding: 0; list-style: none; }
+
+.part {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  border-top: 1px solid var(--line);
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.parts li:first-child .part { border-top: 0; }
+.part:hover .partLibelle { color: var(--text); }
+.part:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 12px; }
+.part[aria-expanded='true'] { background: var(--tint-2); border-radius: 12px; border-top-color: transparent; }
+
+.partLibelle { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.partMontant { display: inline-flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+.partMontant b { font-family: var(--mono); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); }
+.partMontant em { font-style: normal; font-family: var(--mono); font-size: 12px; color: var(--muted-2); }
+.chevron { color: var(--muted-2); }
+
+.ligneTotal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--muted);
+}
+.ligneTotal b { font-family: var(--mono); font-weight: 600; color: var(--text); }
+
+.point { width: 9px; height: 9px; border-radius: 50%; flex: none; display: inline-block; }
+.pointVide { background: transparent; border: 1.5px solid var(--muted-2); }
+.vert { background: var(--green); }
+.vertLeger { background: var(--green-lite); }
+.urssaf { background: var(--c-urssaf); }
+.impot { background: var(--c-impot); }
+.cfe { background: var(--c-cfe); }
+.retrait { background: var(--bar-soft); }
+.ambre { background: var(--amber); }
+.rouge { background: var(--red); }
+
+/* ── Listes, légendes, pieds (`e-li`, `e-leg`, `e-foot`, `e-more`) ──────── */
+
+.lignes { list-style: none; margin: 8px 0 0; padding: 0; }
+.li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.lignes > li:first-child { border-top: 0; }
+.liNom { flex: 1 1 auto; min-width: 0; font-weight: 500; color: var(--text); }
+.liNom small { display: block; font-weight: 400; color: var(--muted); font-size: 13px; }
+.liValeur { font-family: var(--mono); font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.leg { display: flex; flex-wrap: wrap; gap: 14px 26px; margin: 14px 0 0; padding: 14px 0 0; border-top: 1px solid var(--line); }
+.leg > div { display: flex; flex-direction: column; gap: 2px; }
+.leg dt { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.leg dd { margin: 0; font-family: var(--mono); font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.leg dd small { display: block; font-family: inherit; font-size: 13px; font-weight: 400; color: var(--muted); }
+.legSansFilet { border-top: 0; padding-top: 0; }
+
+.pied {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.pied .indication { flex: 1 1 240px; }
+.colonne .pied { margin-top: auto; }
+
+.plus {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  min-height: 44px;
+  padding: 0 4px;
+  border: none;
+  background: none;
+  color: var(--green);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.plus:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+.signe { display: inline-block; width: 12px; text-align: center; font-weight: 700; }
+
+.alerte {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 12px 0 0;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--amber-soft);
+  color: var(--chip-warn);
+  font-size: 14px;
+  font-weight: 600;
+}
+.alerte span { font-weight: 400; color: var(--text); }
+.alerteRouge { background: var(--red-soft); color: var(--red); }
+
+/* ── Tableaux (`e-t`) ───────────────────────────────────────────────────── */
+
+.defile { overflow-x: auto; }
+.tableau { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tableau caption { text-align: left; }
+.tableau th {
+  text-align: left;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted-2);
+  padding: 0 12px 10px 0;
+  border-bottom: 1px solid var(--line-2);
+}
+.tableau td, .tableau tbody th {
+  padding: 10px 12px 10px 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+  white-space: nowrap;
+  font-family: inherit;
+  font-size: 14px;
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 400;
+  color: var(--text);
+}
+.tableau tbody tr:last-child td, .tableau tbody tr:last-child th { border-bottom: 0; }
+.tableau .d { text-align: right; }
+.tableau .m { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.tableau .fort { font-size: 18px; font-weight: 600; }
+.tableau tr.prevu td, .tableau tr.prevu th { color: var(--muted); }
+.tableau tr.separation td {
+  padding: 12px 0 6px;
+  border-bottom: 0;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted-2);
+}
+.tableau tr.finAcre td {
+  padding: 6px 0;
+  border-bottom: 1px dashed var(--amber);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--chip-warn);
+}
+.serre td, .serre tbody th { padding-top: 8px; padding-bottom: 8px; }
+
+/* Quatre colonnes de montants tiennent dans les 358 px du panneau : relevé
+   sur la capture, la colonne des cotisations sortait du cadre à 390 px. */
+@media (max-width: 760px) {
+  .serre th, .serre td, .serre tbody th { padding-right: 6px; font-size: 13px; }
+  .serre thead th { font-size: 11px; letter-spacing: 0.06em; }
+  .serre .m { font-size: 12.5px; letter-spacing: -0.02em; }
+}
+
+.qui { display: flex; align-items: center; gap: 10px; font-weight: 500; white-space: normal; }
+.qui small { display: block; font-weight: 400; color: var(--muted); font-size: 12.5px; }
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+  flex: none;
+}
+.k0 { background: repeating-linear-gradient(135deg, var(--tint-2) 0 6px, transparent 6px 12px); border: 1px dashed var(--line-2); color: var(--muted); }
+.k1 { background: var(--k1); color: var(--k1t); }
+.k2 { background: var(--k2); color: var(--k2t); }
+.k3 { background: var(--k3); color: var(--k3t); }
+
+.part2 { display: flex; flex-direction: column; gap: 5px; min-width: 96px; font-family: var(--mono); font-size: 13px; }
+.part2 i { display: block; height: 5px; border-radius: 3px; background: var(--tint-3); overflow: hidden; }
+.part2 i b { display: block; height: 100%; border-radius: 3px; background: var(--green-lite); }
+
+/* ── Les graphes ────────────────────────────────────────────────────────── */
+
+.cadre { position: relative; min-width: 0; }
+.graphe { display: block; width: 100%; height: auto; overflow: visible; }
+.graphe:focus { outline: none; }
+.graphe:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; border-radius: 8px; }
+.graduation { stroke: var(--line-2); stroke-width: 1; stroke-dasharray: 1 5; stroke-linecap: round; }
+.axe { stroke: var(--line-2); stroke-width: 1; }
+.texteAxe { font-family: var(--mono); font-size: 12px; fill: var(--muted-2); }
+.texteAxeCourant { fill: var(--text); font-weight: 600; }
+.bande { fill: var(--tint-2); }
+.barreRealise { fill: var(--bar-soft); }
+.barreEncaisse { fill: var(--green-lite); }
+.barreEncaisseCourant { fill: var(--green); }
+.barrePrevue { fill: var(--green-deep); stroke: var(--green); stroke-width: 1.5; stroke-dasharray: 2 3; }
+.barreRealisePrevue { fill: none; stroke: var(--muted-2); stroke-width: 1.5; stroke-dasharray: 2 3; }
+.texteFort { font-size: 12px; font-weight: 600; fill: var(--text); }
+.texteMuet { font-size: 12.5px; font-weight: 600; fill: var(--muted-2); }
+.texteVert { font-size: 12.5px; font-weight: 600; fill: var(--green); }
+.texteAmbre { font-size: 12.5px; font-weight: 600; fill: var(--amber); }
+.etiquetteFond { fill: var(--card-a); stroke: var(--line-2); stroke-width: 1; }
+.etiquetteMuet { font-size: 12px; fill: var(--muted); }
+.etiquetteFort { font-family: var(--mono); font-size: 15px; font-weight: 600; fill: var(--text); }
+.repere { fill: transparent; }
+.repereActif { fill: var(--tint-2); }
+.piste { fill: var(--tint-2); }
+.pisteVerte { fill: var(--green); }
+.seuilBesoin { stroke: var(--amber); stroke-width: 2; stroke-dasharray: 2 4; stroke-linecap: round; }
+.seuilObjectif { stroke: var(--muted-2); stroke-width: 2; stroke-dasharray: 2 4; stroke-linecap: round; }
+
+.pastillePrevue {
+  display: inline-block;
+  width: 12px;
+  height: 9px;
+  border-radius: 3px;
+  border: 1.5px dashed var(--green);
+  background: var(--green-deep);
+}
+
+.legende { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 0; font-size: 13px; color: var(--muted); }
+.legende span { display: inline-flex; align-items: center; gap: 7px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .trace { animation: trace 400ms ease-out both; }
+}
+@keyframes trace { from { opacity: 0; } to { opacity: 1; } }
+
+.bulle {
+  position: absolute;
+  z-index: 1;
+  min-width: 160px;
+  padding: 9px 12px;
+  border-radius: 13px;
+  background: var(--card-a);
+  border: 1px solid var(--line-2);
+  box-shadow: var(--sh-2);
+  font-size: 12.5px;
+  color: var(--muted);
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+.bulle strong { display: block; color: var(--text); font-size: 13px; }
+.bulle span { display: block; font-family: var(--mono); color: var(--text); white-space: nowrap; }
+
+.horsEcran {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ── « Tes clients et tes missions » — un intertitre de section ─────────── */
+
+.section { margin-top: 10px; padding-top: 24px; border-top: 1px solid var(--line-2); }
+.section h2 { margin: 0; font-size: 21px; line-height: 1.2; font-weight: 700; letter-spacing: -0.015em; color: var(--text); }
+.section p { margin: 4px 0 0; }
+
+/* ── Le détail d'une part, dans son volet ───────────────────────────────── */
+
+.detail { display: flex; flex-direction: column; gap: 10px; }
+.detail .num { margin: 0; }
+.equation { margin: 0; }
+.equation div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.equation div:first-child { border-top: 0; }
+.equation dt { color: var(--muted); }
+.equation dd { margin: 0; font-family: var(--mono); font-weight: 600; font-variant-numeric: tabular-nums; }
+.equation .totalEquation dt, .equation .totalEquation dd { color: var(--green); font-weight: 650; }
+
+/* ── Au bureau ──────────────────────────────────────────────────────────── */
+
+@media (min-width: 761px) {
+  .onglet { gap: 20px; }
+  .rangee { flex-direction: row; align-items: stretch; gap: 20px; }
+  .rangee > :first-child { flex: 7 1 0; }
+  .rangee > :last-child { flex: 5 1 0; }
+  .carte { padding: 22px 24px; border-radius: var(--r); }
+  .entete { margin-bottom: 12px; }
+  .heros { padding: 22px 28px 24px; }
+  .herosCorps { flex-direction: row; gap: 28px; align-items: flex-start; }
+  .encadre { flex: 0 0 340px; }
+  .grand { font-size: 76px; margin: 0; }
+  .grand small { font-size: 36px; margin-left: 8px; }
+  .soit { margin-top: 12px; font-size: 17px; }
+  .repart { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+  /* La légende de la barre, en rangée : six parts, chacune ouvre son détail. */
+  .parts { flex-direction: row; flex-wrap: wrap; justify-content: space-between; gap: 6px; margin: 10px -12px 0; }
+  .part {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 3px;
+    width: auto;
+    padding: 8px 12px;
+    border: 1px solid transparent;
+    border-radius: 14px;
+    font-size: 13px;
+  }
+  .parts li:first-child .part { border-top: 1px solid transparent; }
+  .part[aria-expanded='true'] { border-color: var(--line-2); border-top-color: var(--line-2); }
+  .partMontant b { font-size: 16px; }
+  .partMontant em { font-size: 12.5px; }
+  .chevron { display: none; }
+  .leg { gap: 14px 34px; }
+  .section { padding-top: 24px; }
+}

@@ -106,10 +106,17 @@ function Seuil(
                   : l.auRythme.statut === 'indeterminable' ? <>pas de projection, {l.auRythme.motif}</>
                     : 'déjà franchi'}.
             </p>
+            {/* Les jours se comptent après le signé (lot 50) : un jour que le
+                planning de juillet a déjà réservé n'est plus libre. Quand le
+                signé franchit déjà le seuil, la pastille dit de combien. */}
             {j.statut === 'refuse'
               ? <p>Jours facturables&nbsp;: pas de calcul, {j.motif}.</p>
               : <span className={`${tr.pastille} ${j.valeur > 0 ? tr.pastilleAttention : tr.pastilleRetard}`} title={j.source}>
-                {j.valeur > 0 ? `◇ encore ${j.valeur} jour${j.valeur > 1 ? 's' : ''} facturable${j.valeur > 1 ? 's' : ''}` : '▲ plus un jour avant le seuil'}
+                {j.valeur > 0
+                  ? `◇ encore ${j.valeur} jour${j.valeur > 1 ? 's' : ''} facturable${j.valeur > 1 ? 's' : ''} après le signé`
+                  : l.joursAPoser.statut !== 'refuse' && l.joursAPoser.valeur > 0
+                    ? `▲ le signé le franchit de ${l.joursAPoser.valeur} jour${l.joursAPoser.valeur > 1 ? 's' : ''}`
+                    : '▲ plus un jour avant le seuil'}
               </span>}
           </>
         )}

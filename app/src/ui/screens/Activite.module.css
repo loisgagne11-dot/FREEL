@@ -124,13 +124,6 @@
 .accent { color: var(--green); }
 .attention { color: var(--amber); }
 
-/* Ce que le chiffre ne dit pas de lui-même. En retrait : c'est une réserve
-   sur la mesure, pas une alerte sur l'activité. */
-.approximation {
-  color: var(--muted);
-  font-style: italic;
-}
-
 .bandeau {
   display: block;
   background: var(--panel-2);
@@ -224,68 +217,9 @@
 .vue:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
 .vueActive { background: var(--panel); color: var(--text); box-shadow: var(--sh-1); }
 
-/* ── Dépendance client ─────────────────────────────────────────────────── */
-
-.barreClients {
-  display: flex;
-  height: 12px;
-  border-radius: 100px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  background: var(--panel-2);
-  margin: 10px 0;
-}
-
-/* Une seule teinte, dégradée par opacité : des couleurs distinctes
-   suggéreraient une nature différente entre clients, alors qu'ils ne
-   diffèrent que par leur poids. */
-.partClient { height: 100%; min-width: 2px; background: var(--green); }
-
-.legendeClients { list-style: none; display: flex; flex-direction: column; margin: 0; padding: 0; }
-
-.entreeClient {
-  display: flex;
-  align-items: baseline;
-  gap: 9px;
-  padding: 7px 0;
-  border-bottom: 1px solid var(--line);
-  font-size: 12.5px;
-  min-width: 0;
-}
-
-.entreeClient:last-child { border-bottom: none; }
-
-.pastilleClient {
-  flex: none;
-  width: 9px;
-  height: 9px;
-  border-radius: 3px;
-  background: var(--green);
-  align-self: center;
-}
-
-.nomClient {
-  color: var(--muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  min-width: 0;
-}
-
-.partTexte {
-  margin-left: auto;
-  color: var(--text);
-  font-weight: 560;
-  font-variant-numeric: tabular-nums;
-}
-
-.montantClient {
-  color: var(--muted-2);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  min-width: 7ch;
-  text-align: right;
-}
+/* La dépendance client a quitté cet écran pour l'Analyse (lot 50,
+   « D'où vient ce que tu encaisses ») : ses règles sont dans
+   `Activite.analyse.module.css`. */
 
 /* Nom accessible sans encombrement visuel. Pas de `display: none`, qui le
    retirerait aussi de l'arbre d'accessibilité. */
@@ -810,52 +744,6 @@
 .lignePrevisionJours { font-size: 12px; color: var(--muted-2); }
 
 .lignePrevisionMontant { font-size: 13px; font-weight: 560; color: var(--text); }
-
-/* Un vrai tableau : trois colonnes qui se comparent d'une ligne à l'autre en
-   sont un, et un lecteur d'écran doit pouvoir annoncer la cellule avec son
-   en-tête. Il défile dans son propre conteneur — la page, elle, ne défile
-   jamais horizontalement. */
-.tableau {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
-}
-
-.tableauLegende {
-  text-align: left;
-  color: var(--muted);
-  font-size: 12px;
-  padding-bottom: 8px;
-}
-
-.tableau th,
-.tableau td {
-  padding: 7px 8px;
-  text-align: right;
-  border-bottom: 1px solid var(--line);
-  font-variant-numeric: tabular-nums;
-}
-
-.tableau thead th {
-  color: var(--muted);
-  font-weight: 600;
-  font-size: 11px;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-}
-
-.tableau th:first-child,
-.tableauNom {
-  text-align: left;
-  font-weight: 550;
-  color: var(--text);
-}
-
-/* La colonne qui décide. */
-.tableauFort {
-  font-weight: 640;
-  color: var(--green);
-}
 
 /* Un pinceau en main : la grille se peint. Pas de sélection de texte au
    glissé, pas de bulle « copier » à l'appui long d'iOS ; le curseur dit que

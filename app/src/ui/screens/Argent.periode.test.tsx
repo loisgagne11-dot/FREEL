@@ -1,7 +1,8 @@
 /** @vitest-environment jsdom */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { dateISO, euros, mois } from '../../domain/types';
 import { type Faits, faitsVides } from '../../state/schema';
 import { useFaits } from '../../state/store';
@@ -45,18 +46,35 @@ function semer(m: Partial<Faits> = {}): void {
 }
 
 
+/** La carte du bénéfice de l'Analyse, une fois arrivée. */
+async function benefice(): Promise<HTMLElement> {
+  const titre = await screen.findByText(/^Bénéfice net (après|avant) impôt$/u, undefined, { timeout: 3000 });
+  return titre.closest('section') as HTMLElement;
+}
+
 describe('bascule d’année, vue depuis les écrans', () => {
-  it('affiche le CA facturé de l’année choisie, pas celle de l’horloge', async () => {
+  /*
+   * Depuis la version 2 de l'Analyse (lot 50), l'année se choisit en tête du
+   * bénéfice — la seule carte qu'elle gouverne —, et non plus dans l'en-tête
+   * de l'écran par le mois partagé. Le mois de l'application reste celui de
+   * la grille : choisir 2025 dans l'Analyse ne déplace pas le planning.
+   */
+  it('affiche le bénéfice de l’année choisie dans sa carte, pas celle de l’horloge', async () => {
     semer({
       recettes: [
         recette('a', 12_000, '2025-04-01'),
         recette('b', 40_000, '2026-04-01')
       ]
     });
+    const onMois = vi.fn();
     window.location.hash = '#/activite/analyse';
-    render(<Activite mois={mois('2025-07')} onMois={() => {}} />);
-    expect(await screen.findByText('CA facturé · 2025')).toBeTruthy();
-    expect(screen.queryByText('CA facturé · 2026')).toBeNull();
+    render(<Activite mois={mois('2026-07')} onMois={onMois} />);
+    const carte = await benefice();
+    await userEvent.click(within(carte).getByRole('button', { name: '2025' }));
+    expect(within(carte).getByRole('button', { name: '2025' }).getAttribute('aria-pressed')).toBe('true');
+    expect(carte.textContent).toMatch(/Tes 12\s000\s€ encaissés/u);
+    expect(carte.textContent).not.toMatch(/40\s000/u);
+    expect(onMois).not.toHaveBeenCalled();
   });
 
   /**
@@ -98,6 +116,10 @@ describe('bascule d’année, vue depuis les écrans', () => {
     semer({ recettes: [recette('a', 5000, '2026-05-01')] });
     window.location.hash = '#/activite/analyse';
     render(<Activite />);
-    expect(await screen.findByText('CA facturé · 2026')).toBeTruthy();
+    const carte = await benefice();
+    expect(carte.textContent).toMatch(/2026, au 15 juillet/u);
+    expect(carte.textContent).toMatch(/Tes 5\s000\s€ encaissés/u);
+    // Une seule année d'activité : pas de commande à proposer.
+    expect(within(carte).queryByRole('group', { name: /Année du bénéfice/ })).toBeNull();
   });
 });

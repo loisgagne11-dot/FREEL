@@ -1,300 +1,364 @@
-import { CartePliable } from '../components/CartePliable';
-import { Info } from '../components/Info';
+import { Suspense, useId, useMemo, useState } from 'react';
+import { composantALaDemande } from '../composantALaDemande';
+import { useFaits } from '../../state/store';
+import { dateDuJour, moisCourant } from '../../state/selecteurs';
+import {
+  type BeneficeNet, type BeneficeProjete, anneesDuBenefice, beneficeNetDeLAnnee, beneficeNetProjete, tauxDePrelevement
+} from '../../state/selecteurs.analyse';
+import { cfeDeLAnnee } from '../../state/selecteurs.analyse.detail';
+import { tauxAbattement } from '../../domain/bareme/abattement';
+import type { Mois, Resolution } from '../../domain/types';
+import { BarreRepartition, type TeintePart } from '../components/BarreRepartition';
 import { Montant } from '../components/Montant';
-import { ecartDePrevision, totaliserPrevisions } from '../../domain/calculs/prevision';
-import type {
-  PrevisionDeMission, RapportDeMission, TarifDeLaJournee
-} from '../../state/selecteurs.activite';
-import { type Mois, euros } from '../../domain/types';
-import { eur, formaterJours } from '../format';
-import styles from './Activite.module.css';
+import { Sheet } from '../components/Sheet';
+import { eur } from '../format';
+import { useTelephone } from '../useTelephone';
+import { centaine, deMoisAMois, entier, jourEtMoisLong, pourcent } from './Activite.analyse.lecture';
+import st from './Activite.analyse.module.css';
 
 /**
- * Les trois cartes d'ANALYSE de l'écran Activité.
+ * Activité › Analyse — « Ce que tu gagnes vraiment » (lot 50), d'après la
+ * maquette `direction/analyse.html`, version 2, validée le 29/11.
  *
  * ─────────────────────────────────────────────────────────────────────────
- * POURQUOI ELLES VIVENT À PART, ET PLUS BAS
+ * UN CHIFFRE, PUIS CE QUI L'EXPLIQUE
  * ─────────────────────────────────────────────────────────────────────────
  *
- * Elles répondent toutes trois à « combien ça rapporte » : ce que les missions
- * devaient produire face à ce qu'elles produisent, ce que chacune vaut par
- * journée passée dessus, ce qu'une journée laisse une fois les charges déduites.
- * C'est une question COMMERCIALE, qu'on se pose en fin de mois ou avant une
- * renégociation.
+ * Le bénéfice net après impôt de l'année, et sa répartition : de quoi se
+ * compose l'encaissé, part par part, chaque part ouvrant ce qui la compose
+ * (décision 27). Puis le réalisé et l'encaissé mois par mois, le plafond, une
+ * journée facturée, ce qu'il te faut, ce qu'on te doit, l'an passé, les
+ * clients et les missions. Aucun chiffre n'est calculé ici : tout vient des
+ * sélecteurs (`selecteurs.analyse*`, `plafondDeLAnnee`).
  *
- * L'écran, lui, s'ouvre sur « qu'est-ce que j'ai travaillé ». Ces cartes étaient
- * AU-DESSUS du plan de charge : il fallait les dépasser pour arriver à la grille
- * qu'on venait consulter, et le budget de l'écran différé les payait à chaque
- * ouverture. Le dessin met le plan de charge en tête ; elles passent dessous, et
- * arrivent à la demande.
+ * Une seule commande : l'année, en tête du bénéfice. Elle gouverne le chiffre,
+ * sa répartition et leurs détails ; le reste lit l'année en cours ou
+ * aujourd'hui. Aucun bouton vert : tout s'y lit.
  *
- * Aucun chiffre n'est calculé ici : tout vient des sélecteurs.
+ * ─────────────────────────────────────────────────────────────────────────
+ * POURQUOI L'ÉCRAN EST EN QUATRE MORCEAUX
+ * ─────────────────────────────────────────────────────────────────────────
+ *
+ * L'écran Activité pesait 36,45 Ko sur un budget de 40 au moment de recevoir
+ * l'Analyse ; l'Analyse seule en pèse plus. Le budget ne se relève pas
+ * (invariant n° 7) : elle arrive avec son onglet (`Activite.tsx`), ses cartes
+ * et son graphe juste derrière, le détail d'une part au clic seulement.
  */
 
-/**
- * Ce que les missions devaient rapporter ce mois-ci, et ce qu'elles rapportent.
- *
- * ─────────────────────────────────────────────────────────────────────────
- * LE PREMIER MAILLON DE LA CHAÎNE QUI PART DE LA MISSION
- * ─────────────────────────────────────────────────────────────────────────
- *
- * Une mission doit se décliner en prévision de revenu, planning, facture du
- * mois et CRA. Le planning et le CRA existaient ; la prévision non — le tarif
- * journalier et le rythme étaient là, et rien n'en tirait ce qu'ils annoncent.
- *
- * ─────────────────────────────────────────────────────────────────────────
- * DEUX COLONNES, PARCE QUE L'ÉCART EST L'INFORMATION
- * ─────────────────────────────────────────────────────────────────────────
- *
- * Le prévu vient du rythme, le retenu de ce qui a été ajusté journée par
- * journée. N'afficher que l'un des deux ferait disparaître la question qui
- * compte : « est-ce que je tiens ce que j'avais prévu ? ». Un mois travaillé
- * trois jours de moins que le rythme doit se voir, et il ne se voit qu'en
- * gardant les deux nombres côte à côte.
- *
- * Les missions sans aucune journée retenue restent affichées — contrairement au
- * CRA, qui ne liste que ce qui se facture. Une mission qui devait rapporter et
- * n'a rien rapporté est précisément ce qu'on cherche à voir.
- */
-export function CartePrevision(
-  { previsions, mois: m }: {
-    readonly previsions: readonly PrevisionDeMission[];
-    readonly mois: Mois;
-  }
-) {
-  if (previsions.length === 0) return null;
+/** Les cartes du bas, le graphe : téléchargés avec l'onglet, rendus dès qu'ils arrivent. */
+const CarteMois = composantALaDemande(() => import('./Activite.analyse.mois').then((m) => m.CarteMois), true);
+const CartePlafond = composantALaDemande(() => import('./Activite.analyse.cartes').then((m) => m.CartePlafond), true);
+const Cartes = composantALaDemande(() => import('./Activite.analyse.cartes').then((m) => m.CartesDeLAnalyse), true);
+/** Le détail d'une part : au clic, jamais avant — on n'en ouvre qu'un, parfois aucun. */
+const DetailDeLaPart = composantALaDemande(() => import('./Activite.analyse.detail').then((m) => m.DetailDeLaPart));
 
-  const total = totaliserPrevisions(previsions.map((p) => p.prevision), m);
-  const ecart = ecartDePrevision(total);
+/** Les parts de l'encaissé, et le détail d'une journée facturée : ce qui s'ouvre dans le volet. */
+export type PartOuverte = 'benefice' | 'cotisations' | 'formation' | 'impot' | 'cfe' | 'depenses' | 'journee';
+
+const NOMS: Readonly<Record<PartOuverte, string>> = {
+  benefice: 'Bénéfice net',
+  cotisations: 'Cotisations sociales',
+  formation: 'Formation professionnelle',
+  impot: 'Impôt',
+  cfe: 'CFE',
+  depenses: 'Dépenses',
+  journee: 'Une journée facturée'
+};
+
+/** Les cartes de l'onglet. `mois` est celui de l'application : seule la prévision du mois le lit. */
+export function OngletAnalyse({ mois }: { readonly mois: Mois }) {
+  const anneeCourante = Number(moisCourant().slice(0, 4));
+  const [annee, setAnnee] = useState(anneeCourante);
+  const [ouverte, setOuverte] = useState<PartOuverte | null>(null);
+  const telephone = useTelephone();
 
   return (
-    <CartePliable
-      id="prevision"
-      ecran="activite"
-      titre="Ce que le mois devrait rapporter"
-            aide={<Info libelle="D’où vient cette prévision">
-            Du <strong>rythme</strong> de chaque mission et de son tarif
-            journalier, congés et jours fériés déduits. Chaque journée est
-            valorisée au tarif <em>en vigueur à sa date</em>&nbsp;: appliquer
-            celui d’aujourd’hui réécrirait le passé à chaque renégociation.
-            Le « retenu » est ce que tes ajustements journaliers ont retenu —
-            c’est lui qui se facturera.
-          </Info>}
-      resume={(
-        <>
-          <Montant>{eur(total.montantPrevu)}</Montant> prévus
-          {' · '}<Montant>{eur(total.montantRetenu)}</Montant> retenus
-          {ecart !== 0 && (
-            <>{' · écart '}<Montant>{eur(euros(ecart))}</Montant></>
+    <div className={st.onglet}>
+      <CarteBenefice
+        annee={annee} onAnnee={setAnnee} ouverte={ouverte} onOuvrir={setOuverte} telephone={telephone}
+      />
+
+      <div className={st.rangee}>
+        <Suspense fallback={null}><CarteMois telephone={telephone} /></Suspense>
+        <Suspense fallback={null}><CartePlafond telephone={telephone} /></Suspense>
+      </div>
+
+      <Suspense fallback={null}>
+        <Cartes telephone={telephone} mois={mois} onDetailJournee={() => setOuverte('journee')} />
+      </Suspense>
+
+      <Sheet
+        ouvert={ouverte !== null}
+        titre={ouverte === null ? '' : NOMS[ouverte]}
+        sousTitre={ouverte === 'journee' ? 'au taux légal des mois qui viennent' : `${annee} · une part de ton encaissé`}
+        variante={telephone ? 'volet' : 'panneau'}
+        onFermer={() => setOuverte(null)}
+      >
+        {ouverte !== null && (
+          <Suspense fallback={<p role="status" className={st.indication}>Chargement…</p>}>
+            <DetailDeLaPart
+              part={ouverte} annee={annee}
+              titre={telephone ? { nom: NOMS[ouverte], lab: ouverte === 'journee' ? 'au taux légal des mois qui viennent' : `${annee} · une part de ton encaissé` } : null}
+            />
+          </Suspense>
+        )}
+      </Sheet>
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Le bénéfice net après impôt, et sa répartition
+   ───────────────────────────────────────────────────────────────────────── */
+
+interface Part {
+  readonly cle: Exclude<PartOuverte, 'journee'>;
+  readonly montant: number | null;
+  readonly teinte: TeintePart;
+  /** Ce qui s'écrit à la place du pourcentage quand il n'y en a pas : « pas d'avis », « avant impôt ». */
+  readonly sans: string | null;
+}
+
+/**
+ * Le chiffre qui décide, et ce qu'il laisse : « Ce qui te reste de ce que tu
+ * as encaissé hors taxes, une fois tout payé ». Le projeté au 31 décembre à
+ * côté, par la même règle — l'année en cours seulement : une année close n'a
+ * plus rien à projeter.
+ */
+function CarteBenefice(
+  { annee, onAnnee, ouverte, onOuvrir, telephone }: {
+    readonly annee: number;
+    readonly onAnnee: (a: number) => void;
+    readonly ouverte: PartOuverte | null;
+    readonly onOuvrir: (p: PartOuverte) => void;
+    readonly telephone: boolean;
+  }
+) {
+  const faits = useFaits((e) => e.faits);
+  const id = useId();
+  const aujourdhui = dateDuJour();
+  const anneeCourante = Number(aujourdhui.slice(0, 4));
+  const b = useMemo(() => beneficeNetDeLAnnee(faits, annee), [faits, annee]);
+  const projete = useMemo(
+    () => (annee === anneeCourante ? beneficeNetProjete(faits) : null), [faits, annee, anneeCourante]
+  );
+  const annees = useMemo(() => anneesDuBenefice(faits), [faits]);
+  const cfe = useMemo(() => cfeDeLAnnee(faits, annee), [faits, annee]);
+  const abattement = tauxAbattement(`${annee}-01` as Mois, faits.entreprise.typeActivite);
+  const avantImpot = b.statut !== 'refuse' && b.valeur.composition.impot === null;
+
+  const periode = annee === anneeCourante
+    ? `${annee}, au ${jourEtMoisLong(aujourdhui, aujourdhui)}`
+    : b.statut === 'refuse' ? String(annee) : `${annee}, ${deMoisAMois(b.valeur.du, b.valeur.au)}`;
+
+  return (
+    <section className={`${st.carte} ${st.heros}`} aria-labelledby={`${id}-titre`}>
+      <div className={st.enteteHeros}>
+        <p className={st.titreHeros}>
+          <span className={st.lab} id={`${id}-titre`}>
+            {avantImpot ? 'Bénéfice net avant impôt' : 'Bénéfice net après impôt'}
+          </span>
+          {/* Au téléphone, l'année au-dessus du chiffre suffit (maquette) : la
+              date du jour poussait la commande d'année sur une seconde ligne. */}
+          {(!telephone || annee !== anneeCourante) && <span className={st.indication}>{periode}</span>}
+        </p>
+        {annees.length > 1 && (
+          <div className={st.segment} role="group" aria-label="Année du bénéfice et de sa répartition">
+            {annees.map((a) => (
+              <button key={a} type="button" className={st.option} aria-pressed={a === annee} onClick={() => onAnnee(a)}>
+                {a}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {b.statut === 'refuse'
+        ? <p className={st.indication}>{b.motif}</p>
+        : (
+          <>
+            <div className={st.herosCorps}>
+              <div className={st.herosGauche}>
+                <div>
+                  <p className={`${st.grand} ${avantImpot ? st.grandAvant : ''}`}>
+                    <Montant>{entier(b.valeur.composition.benefice)}<small>€</small></Montant>
+                  </p>
+                  <p className={st.soit}>
+                    soit <b><Montant>{eur(b.valeur.composition.benefice / b.valeur.mois)}</Montant></b> par mois,{' '}
+                    {deMoisAMois(b.valeur.du, b.valeur.au)}
+                  </p>
+                </div>
+                <p className={`${st.indication} ${st.definition}`}>
+                  {telephone
+                    ? <>Ce qui te reste de ce que tu as encaissé hors taxes, tout payé. Pas le bénéfice de ta
+                      déclaration{abattement.statut === 'refuse' ? '' : <>, qui retire un abattement de {pourcentEntier(abattement.valeur)}</>}.</>
+                    : <>Ce qui te reste de ce que tu as encaissé hors taxes, une fois payés tes cotisations, ta
+                      formation, ton impôt, ta CFE et tes dépenses. Pas le bénéfice de ta déclaration de
+                      revenus&nbsp;: celui-là retire un abattement forfaitaire
+                      {abattement.statut === 'refuse' ? '' : <> de {pourcentEntier(abattement.valeur)}</>}, pas tes
+                      vraies charges.</>}
+                  {avantImpot && b.valeur.avantImpot !== null && (
+                    <> <strong>◇ Avant impôt&nbsp;:</strong> {b.valeur.avantImpot}</>
+                  )}
+                </p>
+              </div>
+              {!telephone && projete !== null && (
+                <Encadre p={projete} annee={annee} cfeDue={cfe.due} />
+              )}
+            </div>
+
+            <Repartition
+              b={b.valeur} r={b} annee={annee} cfeDue={cfe.due} ouverte={ouverte} onOuvrir={onOuvrir}
+              telephone={telephone}
+            />
+
+            {telephone && projete !== null && <Duo p={projete} />}
+          </>
+        )}
+    </section>
+  );
+}
+
+/** « 34 % » : l'abattement du barème, sans décimale inutile. */
+const pourcentEntier = (r: number): string => `${Math.round(r * 100)} %`;
+
+/** Le projeté au 31 décembre, au bureau : l'encadré vert de la maquette (`e-aside`). */
+function Encadre(
+  { p, annee, cfeDue }: { readonly p: Resolution<BeneficeProjete>; readonly annee: number; readonly cfeDue: boolean }
+) {
+  return (
+    <aside className={st.encadre} aria-label="Projeté au 31 décembre">
+      <div>
+        <p className={st.lab}>Projeté au 31 décembre</p>
+        {p.statut === 'refuse'
+          ? <p className={st.indication} style={{ marginTop: 6 }}>{p.motif}</p>
+          : (
+            <>
+              <p className={st.encadreValeur}><Montant>≈&nbsp;{eur(centaine(p.valeur.composition.benefice))}</Montant></p>
+              <p className={st.indication} style={{ marginTop: 6 }}>
+                soit <Montant>{eur(p.valeur.composition.benefice / p.valeur.mois)}</Montant> par mois. La même
+                règle, sur les <Montant>{eur(p.valeur.composition.encaisse)}</Montant> encaissés d’ici là&nbsp;:
+                tes factures envoyées et ton planning signé en plus
+                {p.valeur.avantImpot !== null && ', avant impôt'}
+                {p.valeur.depensesAVenir === null && ', sans les dépenses à venir faute d’historique'}.
+              </p>
+            </>
           )}
-        </>
+      </div>
+      {p.statut !== 'refuse' && p.valeur.cfeSansAvis && cfeDue && (
+        <p className={`${st.indication} ${st.encadrePied}`}>
+          <b>◇ Sans la CFE {annee}</b>&nbsp;: son avis arrive en novembre.
+        </p>
       )}
-    >
-      <ul className={styles.liste}>
-        {previsions.map((p) => (
-          <li key={`${p.missionId}-${p.entiteId}`} className={styles.lignePrevision}>
-            <span className={styles.lignePrevisionNom}>{p.libelle}</span>
-            <span className={styles.lignePrevisionChiffres}>
-              <span className={styles.lignePrevisionJours}>
-                {formaterJours(p.prevision.joursRetenus)} / {formaterJours(p.prevision.joursPrevus)} j
+    </aside>
+  );
+}
+
+/** Le même projeté au téléphone, en deux valeurs côte à côte (`an-duo`). */
+function Duo({ p }: { readonly p: Resolution<BeneficeProjete> }) {
+  if (p.statut === 'refuse') return null;
+  const v = p.valeur;
+  return (
+    <div className={st.duo}>
+      <div>
+        <p className={st.lab}>Projeté, 31 déc.</p>
+        <p className={st.duoValeur}><Montant>≈&nbsp;{eur(centaine(v.composition.benefice))}</Montant></p>
+        <p className={st.duoNote}>même règle{v.cfeSansAvis ? ', sans la CFE' : ''}</p>
+      </div>
+      <div>
+        <p className={st.lab}>Par mois</p>
+        <p className={st.duoValeur}><Montant>{eur(v.composition.benefice / v.mois)}</Montant></p>
+        <p className={st.duoNote}>tes factures et ton planning signé</p>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * La répartition de l'encaissé : la barre, puis chaque part en € et en %. Au
+ * bureau, la légende se range en ligne sous la barre ; au téléphone, en liste
+ * de lignes de 44 px, l'encaissé à la fin. Chaque segment, chaque ligne ouvre
+ * sa part.
+ */
+function Repartition(
+  { b, r, annee, cfeDue, ouverte, onOuvrir, telephone }: {
+    readonly b: BeneficeNet;
+    readonly r: Resolution<BeneficeNet>;
+    readonly annee: number;
+    readonly cfeDue: boolean;
+    readonly ouverte: PartOuverte | null;
+    readonly onOuvrir: (p: PartOuverte) => void;
+    readonly telephone: boolean;
+  }
+) {
+  const c = b.composition;
+  const prelevement = tauxDePrelevement(r);
+  if (c.encaisse <= 0) {
+    return <p className={`${st.indication} ${st.repart}`}>Rien d’encaissé en {annee}&nbsp;: aucune part à répartir.</p>;
+  }
+  const parts: readonly Part[] = [
+    { cle: 'benefice', montant: c.benefice, teinte: 'vert', sans: null },
+    { cle: 'cotisations', montant: c.cotisations, teinte: 'urssaf', sans: null },
+    { cle: 'formation', montant: c.formation, teinte: 'urssaf', sans: null },
+    { cle: 'impot', montant: c.impot, teinte: 'impot', sans: c.impot === null ? 'avant impôt' : null },
+    { cle: 'cfe', montant: c.cfe, teinte: 'cfe', sans: c.cfe > 0 ? null : cfeDue ? 'pas d’avis' : 'exonérée' },
+    { cle: 'depenses', montant: c.depenses, teinte: 'retrait', sans: null }
+  ];
+  const resume = `Répartition des ${eur(c.encaisse)} encaissés : `
+    + parts.map((p) => `${NOMS[p.cle].toLowerCase()} ${p.montant === null ? 'non calculé' : eur(p.montant)}`).join(', ');
+
+  return (
+    <div className={st.repart}>
+      <div className={st.repartTete}>
+        <p className={st.indication}>
+          Tes <b><Montant>{eur(c.encaisse)}</Montant></b> encaissés hors taxes
+          {prelevement.statut !== 'refuse' && (
+            <>&nbsp;: {pourcent(prelevement.valeur)} prélevés, {pourcent(c.depenses / c.encaisse)} dépensés,{' '}
+              {pourcent(c.benefice / c.encaisse)} à toi</>
+          )}
+        </p>
+        {!telephone && <p className={st.indication}>Touche une part pour voir ce qui la compose</p>}
+      </div>
+      <BarreRepartition
+        parts={parts.map((p) => ({
+          cle: p.cle, montant: p.montant ?? 0, teinte: p.teinte,
+          libelle: `${NOMS[p.cle]}, ${eur(p.montant ?? 0)}`
+        }))}
+        libelle={resume}
+        ouverte={ouverte}
+        onOuvrir={(cle) => onOuvrir(cle as PartOuverte)}
+      />
+      <ul className={st.parts}>
+        {parts.map((p) => (
+          <li key={p.cle}>
+            <button
+              type="button"
+              className={st.part}
+              aria-expanded={ouverte === p.cle}
+              aria-haspopup="dialog"
+              onClick={() => onOuvrir(p.cle)}
+            >
+              <span className={st.partLibelle}>
+                <i className={`${st.point} ${st[p.teinte]}`} aria-hidden="true" />{NOMS[p.cle]}
               </span>
-              <span className={styles.lignePrevisionMontant}>
-                <Montant>{eur(p.prevision.montantRetenu)}</Montant>
+              <span className={st.partMontant}>
+                {telephone && <em>{p.sans ?? pourcent((p.montant ?? 0) / c.encaisse)}</em>}
+                <b className={p.cle === 'benefice' ? st.reste : p.montant === null || (p.montant === 0 && p.sans !== null) ? st.vide : undefined}>
+                  {p.montant === null ? '—' : <Montant>{eur(p.montant)}</Montant>}
+                </b>
+                {!telephone && <em>{p.sans ?? pourcent((p.montant ?? 0) / c.encaisse)}</em>}
+                <span className={st.chevron} aria-hidden="true">›</span>
               </span>
-            </span>
+            </button>
           </li>
         ))}
       </ul>
-    </CartePliable>
-  );
-}
-
-/**
- * Ce que chaque mission rapporte, face à ce qu'elle prend de temps.
- *
- * ─────────────────────────────────────────────────────────────────────────
- * UN TABLEAU, ET PAS UN GRAPHE
- * ─────────────────────────────────────────────────────────────────────────
- *
- * « Quelle mission me rapporte quoi et me prend combien de charge de temps » :
- * la question était posée telle quelle, et personne ne l'avait jamais mise en
- * face d'elle-même. L'ancienne application avait le rapport et la charge dans
- * deux écrans différents, jamais croisés.
- *
- * Ce qui se compare ici, ce sont des RATIOS — des euros par jour — et non des
- * proportions. Un camembert répond à « quelle part du gâteau », ce qui n'est
- * pas la question : une mission qui pèse 15 % du chiffre d'affaires en
- * consommant 40 % du temps est un problème que sa part ne montre pas. Un
- * tableau trié par euro-jour met la réponse en première ligne.
- *
- * Un vrai `<table>` plutôt qu'une liste de `<div>` : trois colonnes qui se
- * comparent d'une ligne à l'autre sont un tableau, et un lecteur d'écran doit
- * pouvoir annoncer « Studio Lumen, 620 euros par jour » plutôt que quatre
- * fragments sans en-tête.
- */
-export function CarteRapportParMission(
-  { rapports, annee }: {
-    readonly rapports: readonly RapportDeMission[];
-    readonly annee: number;
-  }
-) {
-  if (rapports.length === 0) return null;
-
-  const meilleur = rapports[0] as RapportDeMission;
-
-  return (
-    <CartePliable
-      id="rapport-mission"
-      ecran="activite"
-      titre="Ce que chaque mission rapporte, et ce qu’elle coûte en temps"
-            aide={<Info libelle="Pourquoi l’euro-jour, et d’où vient le montant">
-            La colonne qui décide est l’<strong>euro par jour</strong>&nbsp;:
-            une mission qui pèse peu dans le chiffre d’affaires en consommant
-            beaucoup de temps est un problème que sa part ne montre pas.
-            Le montant est celui du travail <em>produit</em>, tiré du planning
-            et valorisé au tarif en vigueur à chaque date — et non de
-            l’encaissé, qui ne se rattache qu’au client et que deux missions
-            simultanées ne pourraient pas se partager.
-          </Info>}
-      resume={(
-        <>
-          {meilleur.libelle} rapporte{' '}
-          <Montant>{eur(meilleur.parJour ?? euros(0))}</Montant> par jour
-          {rapports.length > 1 && ` · ${rapports.length} missions sur ${annee}`}
-        </>
-      )}
-    >
-      <table className={styles.tableau}>
-        <caption className={styles.tableauLegende}>
-          Missions de {annee}, de la mieux à la moins bien rémunérée par journée
-        </caption>
-        <thead>
-          <tr>
-            <th scope="col">Mission</th>
-            <th scope="col">Jours</th>
-            <th scope="col">Produit</th>
-            <th scope="col">€ / jour</th>
-            <th scope="col">Part du temps</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rapports.map((r) => (
-            <tr key={`${r.missionId}-${r.entiteId}`}>
-              <th scope="row" className={styles.tableauNom}>{r.libelle}</th>
-              <td>{formaterJours(r.jours)}</td>
-              <td><Montant>{eur(r.produit)}</Montant></td>
-              <td className={styles.tableauFort}>
-                {r.parJour === null ? '—' : <Montant>{eur(r.parJour)}</Montant>}
-              </td>
-              <td>{Math.round(r.partDuTemps * 100)}&nbsp;%</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </CartePliable>
-  );
-}
-
-/**
- * Ce qu'une journée rapporte vraiment, et ce qu'il en reste.
- *
- * ─────────────────────────────────────────────────────────────────────────
- * LES DEUX ERREURS QU'ON FAIT SUR SON PROPRE TARIF
- * ─────────────────────────────────────────────────────────────────────────
- *
- * Un indépendant connaît son tarif journalier par cœur et se trompe deux fois
- * dessus. D'abord parce que tous les jours travaillés ne se facturent pas —
- * une remise, un forfait qui déborde, une demi-journée offerte. Ensuite parce
- * que ce qui rentre n'est pas ce qui reste : cotisations et impôt prélèvent
- * près d'un quart avant qu'on ait rien décidé.
- *
- * Les deux indicateurs existaient dans l'ancienne application et avaient
- * disparu sans motif — l'inventaire fonctionnel les donnait même pour
- * « présents » alors qu'ils n'étaient nulle part.
- *
- * Le net s'ABSTIENT quand le barème ne couvre pas la période, et dit pourquoi.
- * C'est le chiffre sur lequel on décide d'accepter une mission : le poser sur
- * un taux supposé serait la pire des approximations.
- */
-export function CarteTarifJournalier(
-  { tarif, annee, auBareme }: {
-    readonly tarif: TarifDeLaJournee;
-    readonly annee: number;
-    /**
-     * Au barème, le net ne retire que cotisations et CFP : l'impôt sur le
-     * revenu dépend du foyer et se provisionne à part. Le dire évite qu'un
-     * « net » se lise comme ce qui reste vraiment — c'est sur ce chiffre qu'on
-     * accepte une mission.
-     */
-    readonly auBareme: boolean;
-  }
-) {
-  const { effectif, net } = tarif;
-  if (effectif.effectif === null || effectif.affiche === null) return null;
-
-  const ecart = effectif.ecart ?? euros(0);
-
-  return (
-    <CartePliable
-      id="tarif-journalier"
-      ecran="activite"
-      titre="Ce qu’une journée te rapporte"
-            aide={<Info libelle="Pourquoi trois tarifs et non un seul">
-            Le <strong>tarif des contrats</strong> vient du planning valorisé au
-            tarif de chaque mission. Le <strong>tarif effectif</strong> divise
-            ce qui a réellement été facturé par les mêmes journées&nbsp;: leur
-            écart mesure ce qui se perd en remises, forfaits et jours non
-            facturés. Le <strong>net</strong> retire les cotisations — près
-            d’un quart du chiffre d’affaires en micro-BNC, et l’écart que l’on
-            sous-estime le plus au moment de dire oui à une mission.
-            {auBareme
-              ? ' Au barème, l’impôt sur le revenu n’y est pas : il dépend de ton foyer, et se met de côté à part.'
-              : ' Le versement libératoire y est compris : l’impôt est payé avec les cotisations.'}
-          </Info>}
-      resume={(
-        <>
-          <Montant>{eur(effectif.effectif)}</Montant> facturés par jour
-          {net.statut !== 'refuse' && (
-            <>{' · '}<Montant>{eur(net.valeur)}</Montant> {auBareme ? 'nets avant impôt' : 'nets'}</>
-          )}
-        </>
-      )}
-    >
-      <dl className={styles.detail}>
-        <div className={styles.ligne}>
-          <dt>Tarif des contrats, sur {formaterJours(effectif.jours)} jours</dt>
-          <dd><Montant>{eur(effectif.affiche)}</Montant></dd>
+      {telephone && (
+        <div className={st.ligneTotal}>
+          <span className={st.partLibelle}><i className={`${st.point} ${st.pointVide}`} aria-hidden="true" />Encaissé hors taxes</span>
+          <b><Montant>{eur(c.encaisse)}</Montant></b>
         </div>
-        <div className={styles.ligne}>
-          <dt>Tarif effectif, facturé</dt>
-          <dd><Montant>{eur(effectif.effectif)}</Montant></dd>
-        </div>
-        {ecart !== 0 && (
-          <div className={styles.ligne}>
-            <dt className={ecart < 0 ? styles.attention : undefined}>
-              {ecart < 0 ? 'Perdu par journée' : 'Gagné par journée'}
-            </dt>
-            <dd className={ecart < 0 ? styles.attention : styles.accent}>
-              <Montant>{eur(euros(Math.abs(ecart)))}</Montant>
-            </dd>
-          </div>
-        )}
-        <div className={`${styles.ligne} ${styles.total}`}>
-          <dt>Ce qu’il te reste, charges déduites{auBareme && ', avant impôt sur le revenu'}</dt>
-          <dd>
-            {net.statut === 'refuse'
-              ? <span className={styles.vide}>{net.motif}</span>
-              : <Montant>{eur(net.valeur)}</Montant>}
-          </dd>
-        </div>
-      </dl>
-
-      {net.statut === 'hypothese' && (
-        <p className={styles.approximation}>
-          Taux de {annee} non encore publié&nbsp;: le net est calculé sur la
-          dernière période connue, et n’engage pas.
-        </p>
       )}
-    </CartePliable>
+    </div>
   );
 }

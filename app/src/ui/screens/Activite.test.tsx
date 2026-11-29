@@ -41,6 +41,17 @@ function analyse() {
   return {};
 }
 
+/**
+ * Une carte de l'Analyse, une fois arrivée : l'onglet et ses cartes viennent
+ * chacun dans leur morceau (lot 50), on attend leur titre avant de lire. Les
+ * requêtes portent sur la carte, pas sur l'écran — le bénéfice, la journée
+ * facturée et les missions ont chacun leurs montants et leur tableau.
+ */
+async function carte(titre: string | RegExp): Promise<HTMLElement> {
+  const h = await screen.findByRole('heading', { name: titre }, { timeout: 3000 });
+  return h.closest('section') as HTMLElement;
+}
+
 beforeEach(() => {
   figerHorloge(); semer();
   // L'onglet suit l'adresse : un test qui en change ne doit pas ouvrir le
@@ -399,7 +410,7 @@ describe('délais de paiement', () => {
  * peut voir venir — à condition de la mesurer et de la montrer.
  */
 describe('la dépendance client, dans l’Analyse', () => {
-  it('mesure le poids de chaque client dans l’année', () => {
+  it('mesure le poids de chaque client dans l’année', async () => {
     semer({
       recettes: [
         recette({ id: 'r1', clientNom: 'Client A', montant: euros(7500), encaisseeLe: dateISO('2026-03-10') }),
@@ -408,9 +419,10 @@ describe('la dépendance client, dans l’Analyse', () => {
     });
     render(<Activite />, analyse());
 
-    expect(screen.getByText('Client A')).toBeTruthy();
-    expect(screen.getByText('75 %')).toBeTruthy();
-    expect(screen.getByText('25 %')).toBeTruthy();
+    const c = await carte('D’où vient ce que tu encaisses');
+    expect(within(c).getByText('Client A')).toBeTruthy();
+    expect(within(c).getByText('75 %')).toBeTruthy();
+    expect(within(c).getByText('25 %')).toBeTruthy();
   });
 
   /**
@@ -418,23 +430,24 @@ describe('la dépendance client, dans l’Analyse', () => {
    * que la dépendance ait bougé — mesurée sur un seul mois, la concentration
    * sauterait d'un client à l'autre au gré des règlements.
    */
-  it('compte les encaissements de toute l’année, pas du seul mois affiché', () => {
+  it('compte les encaissements de toute l’année, pas du seul mois affiché', async () => {
     semer({
       recettes: [
         recette({ id: 'r1', clientNom: 'Client A', montant: euros(5000), encaisseeLe: dateISO('2026-01-15') })
       ]
     });
     render(<Activite />, analyse());
-    expect(screen.getByText('Client A')).toBeTruthy();
-    expect(screen.getByText('100 %')).toBeTruthy();
+    const c = await carte('D’où vient ce que tu encaisses');
+    expect(within(c).getByText('Client A')).toBeTruthy();
+    expect(within(c).getByText('100 %')).toBeTruthy();
   });
 
   // Sans encaissement, la mesure n'existe pas : afficher « 0 % » pour un
   // client suggérerait qu'il en a un.
-  it('dit que la dépendance ne se mesure pas encore', () => {
+  it('dit que la dépendance ne se mesure pas encore', async () => {
     semer({ recettes: [] });
     render(<Activite />, analyse());
-    expect(screen.getByText(/ne se mesure pas encore/)).toBeTruthy();
+    expect(within(await carte('D’où vient ce que tu encaisses')).getByText(/ne se mesure pas encore/)).toBeTruthy();
   });
 });
 
@@ -1040,13 +1053,15 @@ describe('prévision de revenu du mois', () => {
     })]
   });
 
-  it('chiffre ce que le mois devrait rapporter', () => {
+
+  it('chiffre ce que le mois devrait rapporter', async () => {
     semer({ missions: [avecRythme()] });
     render(<Activite />, analyse());
+    const bouton = await screen.findByRole('button', { name: /devrait rapporter/ }, { timeout: 3000 });
     // Juillet 2026 : 22 jours ouvrables à 400 € = 8 800 €. Le montant paraît
     // deux fois — prévu et retenu — puisqu'aucun ajustement n'a été posé.
-    expect(screen.getAllByText(/8\s*800/u).length).toBeGreaterThan(0);
-    expect(screen.getByRole('button', { name: /devrait rapporter/ })).toBeTruthy();
+    const c = bouton.closest('section') ?? document.body;
+    expect(within(c as HTMLElement).getAllByText(/8\s*800/u).length).toBeGreaterThan(0);
   });
 
   /**
@@ -1056,11 +1071,11 @@ describe('prévision de revenu du mois', () => {
    * On lit la ligne de mission, pas la synthèse : celle-ci ne s'affiche que
    * carte repliée, et les cartes s'ouvrent dépliées.
    */
-  it('montre le retenu en face du prévu, mission par mission', () => {
+  it('montre le retenu en face du prévu, mission par mission', async () => {
     semer({ missions: [avecRythme()] });
     render(<Activite />, analyse());
     // 22 jours retenus sur 22 prévus : aucun ajustement n'a été posé.
-    expect(screen.getByText('22 / 22 j')).toBeTruthy();
+    expect(await screen.findByText('22 / 22 j', undefined, { timeout: 3000 })).toBeTruthy();
   });
 
   /**
@@ -1071,18 +1086,19 @@ describe('prévision de revenu du mois', () => {
     semer({ missions: [avecRythme()] });
     render(<Activite />, analyse());
     await userEvent.setup().click(
-      screen.getByRole('button', { name: /devrait rapporter/ })
+      await screen.findByRole('button', { name: /devrait rapporter/ }, { timeout: 3000 })
     );
 
-    const resume = screen.getByText(/prévus/);
+    const resume = screen.getByText(/prévus\s.*retenus/u);
     expect(resume.textContent).toMatch(/retenus/);
   });
 
   // Sans rythme, aucune journée n'est prévue : la carte n'a rien à dire et ne
   // s'affiche pas plutôt que d'annoncer zéro.
-  it('ne s’affiche pas sans rythme saisi', () => {
+  it('ne s’affiche pas sans rythme saisi', async () => {
     semer({ missions: [mission()] });
     render(<Activite />, analyse());
+    await carte('Ce que chaque mission rapporte');
     expect(screen.queryByText(/devrait rapporter/)).toBeNull();
   });
 });
@@ -1125,135 +1141,55 @@ describe('rapport et charge par mission', () => {
    * temps est un problème que sa part ne montre pas. Le tri met la réponse en
    * première ligne.
    */
-  it('trie les missions du meilleur euro-jour au moins bon', () => {
+  it('trie les missions du meilleur euro-jour au moins bon', async () => {
     semer({ missions: [missionB, missionA] });
     render(<Activite />, analyse());
 
-    const lignes = screen.getAllByRole('row').filter(
+    const lignes = within(await carte('Ce que chaque mission rapporte')).getAllByRole('row').filter(
       (l) => l.textContent?.includes('Studio Lumen') || l.textContent?.includes('Atelier Novak')
     );
     expect(lignes[0]?.textContent).toContain('Studio Lumen');
     expect(lignes[1]?.textContent).toContain('Atelier Novak');
   });
 
-  /** Les deux moitiés de la question, côte à côte : le rapport et la charge. */
-  it('met la part du temps en face de l’euro-jour', () => {
+  /**
+   * Les deux moitiés de la question, côte à côte : le rapport et la charge.
+   * L'en-tête dit « Par jour », comme la maquette v2 — « € / jour » était le
+   * mot de l'ancienne carte ; la colonne est la même.
+   */
+  it('met la part du temps en face de l’euro-jour', async () => {
     semer({ missions: [missionA, missionB] });
     render(<Activite />, analyse());
 
-    const table = screen.getByRole('table');
-    expect(within(table).getByRole('columnheader', { name: '€ / jour' })).toBeTruthy();
+    const table = within(await carte('Ce que chaque mission rapporte')).getByRole('table');
+    expect(within(table).getByRole('columnheader', { name: 'Par jour' })).toBeTruthy();
     expect(within(table).getByRole('columnheader', { name: 'Part du temps' })).toBeTruthy();
     expect(within(table).getByText('800 €')).toBeTruthy();
   });
 
   /** Sans mission planifiée, la carte ne s'invente pas un tableau vide. */
-  it('ne montre rien sans mission planifiée', () => {
+  it('ne montre rien sans mission planifiée', async () => {
     semer({ missions: [] });
     render(<Activite />, analyse());
-    expect(screen.queryByRole('table')).toBeNull();
+    const c = await carte('Ce que chaque mission rapporte');
+    expect(within(c).queryByRole('table')).toBeNull();
+    expect(within(c).getByText(/Aucune journée au planning/)).toBeTruthy();
   });
 
   /**
    * Les montants du tableau portent `data-montant` : un euro-jour dit le tarif
    * réel, et il restait lisible sur un écran partagé.
    */
-  it('rend les montants masquables', () => {
+  it('rend les montants masquables', async () => {
     semer({ missions: [missionA] });
     render(<Activite />, analyse());
 
-    const table = screen.getByRole('table');
+    const table = within(await carte('Ce que chaque mission rapporte')).getByRole('table');
     expect(within(table).getByText('800 €').closest('[data-montant]')).toBeTruthy();
   });
 });
 
-/**
- * LES DEUX ERREURS QU'ON FAIT SUR SON PROPRE TARIF.
- *
- * Tous les jours travaillés ne se facturent pas, et ce qui rentre n'est pas ce
- * qui reste. Les deux indicateurs existaient dans l'ancienne application et
- * avaient disparu — l'inventaire fonctionnel les donnait même pour « présents »
- * alors qu'ils n'étaient nulle part.
- */
-describe('ce qu’une journée rapporte', () => {
-  const missionTarifee = mission({
-    id: 't', description: 'Mission tarifée', clientNom: 'ClientA',
-    tjm: euros(500), debut: dateISO('2026-01-01'), fin: dateISO('2026-01-31'),
-    entites: [entite({
-      id: 't-co', nom: 'ClientA',
-      rythmes: [{
-        du: dateISO('2026-01-01'), au: dateISO('2026-01-31'),
-        parJour: { lun: 1, mar: 1, mer: 1, jeu: 1, ven: 1 },
-        tjm: euros(500)
-      }]
-    })]
-  });
 
-  /**
-   * LE POINT QUI COMPTE. Le tarif des contrats et le tarif facturé se divisent
-   * par les MÊMES journées : leur écart mesure ce qui se perd en remises,
-   * forfaits et jours non facturés, et non une différence de décompte.
-   */
-  it('met l’écart entre le tarif des contrats et le facturé', () => {
-    semer({
-      missions: [missionTarifee],
-      // Janvier 2026 : 22 jours ouvrés, soit 11 000 € au tarif du contrat.
-      recettes: [recette({ montant: euros(8800), emiseLe: dateISO('2026-01-31') })]
-    });
-    render(<Activite />, analyse());
-
-    expect(screen.getByText(/Tarif des contrats/)).toBeTruthy();
-    expect(screen.getByText('Tarif effectif, facturé')).toBeTruthy();
-    expect(screen.getByText('Perdu par journée')).toBeTruthy();
-  });
-
-  /** Le net retire cotisations et impôt : c'est ce qu'on sous-estime le plus. */
-  it('montre ce qu’il reste, charges déduites', () => {
-    semer({
-      missions: [missionTarifee],
-      recettes: [recette({ montant: euros(11_000), emiseLe: dateISO('2026-01-31') })]
-    });
-    render(<Activite />, analyse());
-
-    const reste = screen.getByText(/Ce qu’il te reste, charges déduites/);
-    const montant = reste.parentElement?.querySelector('dd')?.textContent ?? '';
-    expect(montant).toMatch(/€/);
-    // Net strictement inférieur au brut : les charges ne sont pas nulles.
-    expect(montant).not.toBe('500 €');
-  });
-
-  /**
-   * AU BARÈME, LE NET N'EST PAS CE QUI RESTE.
-   *
-   * Il ne retire que les cotisations : l'impôt sur le revenu dépend du foyer
-   * et se provisionne à part. Sans la mention, on lit le net comme ce que
-   * rapporte vraiment une journée — et c'est sur ce chiffre qu'on dit oui à
-   * une mission. Sous versement libératoire, l'impôt y est : pas de mention.
-   */
-  it('dit « avant impôt » au barème, et pas sous versement libératoire', () => {
-    const avecMission = {
-      missions: [missionTarifee],
-      recettes: [recette({ montant: euros(11_000), emiseLe: dateISO('2026-01-31') })]
-    };
-    semer(avecMission);
-    const { unmount } = render(<Activite />, analyse());
-    expect(screen.getByText(/charges déduites, avant impôt sur le revenu/)).toBeTruthy();
-    unmount();
-
-    semer({ ...avecMission, entreprise: { ...faitsVides().entreprise, versementLiberatoire: true } });
-    render(<Activite />, analyse());
-    // La ligne est bien là — seule la mention disparaît.
-    expect(screen.getByText(/Ce qu’il te reste, charges déduites/)).toBeTruthy();
-    expect(screen.queryByText(/avant impôt sur le revenu/)).toBeNull();
-  });
-
-  /** Sans journée travaillée, il n'y a pas de moyenne à montrer. */
-  it('ne montre rien sans journée travaillée', () => {
-    semer({ missions: [] });
-    render(<Activite />, analyse());
-    expect(screen.queryByText(/Tarif des contrats/)).toBeNull();
-  });
-});
 
 /* ─────────────────────────────────────────────────────────────────────────
    Le mois partagé par les écrans est celui de la grille
