@@ -3,15 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Direction visuelle — Activité › Analyse, ce que tu gagnes vraiment (proposition du lot 50)</title>
+<title>Direction visuelle — Activité › Analyse, ce que tu gagnes vraiment (lot 50, version 2)</title>
 <!-- Maquette, pas l'application : polices d'un CDN pour que le fichier
-     s'ouvre seul. PROPOSITION soumise au propriétaire avant d'être codée :
-     l'onglet Analyse d'Activité, au bureau puis au téléphone. Données
-     fictives (Camille Demo, horloge au 10 juin 2026) ; les nombres sont ceux
-     que rendent les calculs du lot 50 (<span class="mono">selecteurs.analyse</span>) sur la
-     démonstration — `selecteurs.analyse.test.ts` les tient. Seule exception,
-     dite en pied : le tarif effectif des mois facturés, dont la règle reste
-     à écrire. -->
+     s'ouvre seul. VERSION 2, refaite d'après les réponses du propriétaire du
+     29/11 : le contenu change, l'allure de la version 1 (validée) reste.
+     Données fictives (Camille Demo, horloge au 10 juin 2026). Les nombres
+     viennent des calculs existants sur la démonstration — `selecteurs.analyse`,
+     `seuilsDeLAnnee`, `encaissementsAttendusDetailles`, `moisEnChiffres`,
+     `plafondMicro` — ou, quand la règle est nouvelle (taux légal des mois à
+     venir, projection de fin d'année, journée au tarif d'une mission), en sont
+     composés à la main ; le pied le dit. -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
 <link rel="stylesheet" href="./calme.css">
 <style>
@@ -45,6 +46,52 @@ body { margin: 0 }
 .an-notes p { margin: 0 0 8px; font-size: 13px; line-height: 1.55; color: var(--muted); }
 .an-notes p b { color: var(--text); font-weight: 600; }
 .an-notes .e-card { padding: 16px 18px; margin-bottom: 12px; }
+
+/* ── Version 2 : le bénéfice et sa répartition ───────────────────────── */
+.an-heros { padding: 22px 28px 24px; }
+.ec .e-foot a.e-more { flex: 0 0 auto; white-space: nowrap; }
+.an-heros-corps { display: flex; gap: 28px; align-items: stretch; }
+.an-heros-g { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+.an-soit { margin-top: 12px; font-size: 17px; color: var(--muted); }
+.an-soit b { font-family: "JetBrains Mono", ui-monospace, monospace; font-weight: 600; color: var(--text); }
+.an-def { max-width: 600px; line-height: 1.5; }
+.an-repart { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+.an-repart-h { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 10px; }
+.an-repart-h b { font-family: "JetBrains Mono", ui-monospace, monospace; font-weight: 600; color: var(--text); }
+.an-split { display: flex; gap: 3px; height: 12px; }
+.an-split a { display: block; height: 100%; border-radius: 6px; }
+.an-parts { display: flex; justify-content: space-between; gap: 6px; margin: 10px -12px 0; }
+.ec a.an-part { display: flex; flex-direction: column; gap: 3px; min-height: 44px; padding: 8px 12px; border-radius: 14px; border: 1px solid transparent; }
+.ec a.an-part.on { background: var(--tint-2); border-color: var(--line-2); }
+.an-part .l { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); white-space: nowrap; }
+.an-part .m { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+.an-part .m b { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 16px; font-weight: 600; }
+.an-part .m em { font-style: normal; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12.5px; color: var(--muted-2); }
+.an-reste { color: var(--green); }
+.an-t td, .an-t th { padding-top: 8px; padding-bottom: 8px; }
+.an-t tr.an-prevu td { color: var(--muted); }
+.an-t tr.an-sep td { padding: 12px 0 6px; border-bottom: 0; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted-2); }
+.an-t tr.an-fin td { padding: 6px 0; border-bottom: 1px dashed var(--amber); font-size: 12.5px; font-weight: 600; color: var(--chip-warn); }
+.an-alerte-rouge { background: var(--red-soft); color: var(--red); }
+.an-pastille-prevu { display: inline-block; width: 12px; height: 9px; border-radius: 3px; border: 1.5px dashed var(--green); background: var(--green-deep); }
+
+/* ── Le volet, au bureau ──────────────────────────────────────────────── */
+.an-ecran { position: relative; width: 1336px; height: 870px; border: 1px solid var(--line); border-radius: 26px; overflow: hidden; }
+.an-ecran .e-main { padding-top: 22px; }
+.an-volet { position: absolute; top: 0; right: 0; bottom: 0; width: 480px; background: var(--card-a); border-left: 1px solid var(--line-2); box-shadow: -18px 0 40px rgba(0, 0, 0, .14); padding: 22px 28px 24px; display: flex; flex-direction: column; gap: 10px; }
+.an-volet-h { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.an-volet h2 { margin: 4px 0 0; font-size: 21px; letter-spacing: -0.015em; }
+.an-volet .e-num { margin: 4px 0 0; }
+
+/* ── Les lignes qu'on touche, au téléphone ────────────────────────────── */
+.an-lignes { display: flex; flex-direction: column; margin-top: 6px; }
+.ec .an-lignes a, .an-lignes div { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+.ec .an-lignes a.on { margin: 0 -10px; padding: 0 10px; border-radius: 12px; border-top-color: transparent; background: var(--tint-2); }
+.an-lignes span { display: inline-flex; align-items: center; gap: 8px; }
+.an-lignes b { font-family: "JetBrains Mono", ui-monospace, monospace; font-weight: 600; color: var(--text); }
+.an-lignes em { font-style: normal; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; color: var(--muted-2); margin-right: 6px; }
+.an-lignes .fl { color: var(--muted-2); margin-left: 6px; }
+.an-tel-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
 </style>
 </head>
 <body>
@@ -66,89 +113,134 @@ body { margin: 0 }
 <header class="e-top">
 <div>
 <h1>Ce que tu gagnes vraiment.</h1>
-<p>Ce qui te reste de ce que tu encaisses, une fois tout payé — et ce qu’il te faut pour vivre.</p>
+<p>Ce que tes journées produisent, ce qui arrive sur ton compte, et ce qu’il t’en reste une fois tout payé.</p>
 </div>
 </header>
 
 <nav class="e-tabs" aria-label="Activité"><a href="#planning">Planning</a><a href="#missions">Missions</a><a href="#cra">Compte rendu</a><a class="on" href="#analyse">Analyse</a></nav>
 
-<section class="e-card e-hero" aria-label="Net de poche">
-<div class="e-hero-l">
+<section class="e-card an-heros" aria-labelledby="t-benefice">
+<div class="e-h"><div style="display: flex; align-items: baseline; gap: 12px"><span class="e-lab" id="t-benefice">Bénéfice net après impôt</span><span class="e-hint">2026, au 10 juin</span></div><div class="e-seg" role="group" aria-label="Année du bénéfice et de sa répartition"><a href="#2025">2025</a><a class="on" href="#2026">2026</a></div></div>
+<div class="an-heros-corps">
+<div class="an-heros-g">
 <div>
-<div class="e-lab">Net de poche, par mois</div>
-<div class="e-big">2&nbsp;500<small>€</small></div>
-<p class="e-hint" style="margin-top: 12px">Lissé sur tes huit mois entiers d’activité, d’octobre à mai. Juin, en cours, n’y entre pas.</p>
+<div class="e-big" style="margin-top: 0">18&nbsp;077<small>€</small></div>
+<p class="an-soit">soit <b>3&nbsp;013&nbsp;€</b> par mois, de janvier à juin</p>
 </div>
-<div>
-<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 6px"><span class="e-hint">Sur 24&nbsp;280&nbsp;€ encaissés hors taxes, d’octobre à mai</span><a class="e-more" href="#detail" aria-expanded="false">Le détail, ligne à ligne</a></div>
-<div class="e-split" role="img" aria-label="Sur 24 280 euros encaissés : 20 004 de net de poche, 614 de dépenses, 534 d’impôt, 3 128 de cotisations et formation, aucune CFE">
-<i style="flex: 20004 1 0; background: var(--green)"></i><i style="flex: 614 1 0; background: var(--bar-soft)"></i><i style="flex: 534 1 0; background: var(--c-impot)"></i><i style="flex: 3128 1 0; background: var(--c-urssaf)"></i>
-</div>
-</div>
-<div class="e-leg">
-<div><span><i class="e-dot" style="background: var(--green)"></i>Net de poche</span><b>20&nbsp;004&nbsp;€</b></div>
-<div><span><i class="e-dot" style="background: var(--bar-soft)"></i>Dépenses</span><b>614&nbsp;€</b></div>
-<div><span><i class="e-dot" style="background: var(--c-impot)"></i>Impôt</span><b>534&nbsp;€</b></div>
-<div><span><i class="e-dot" style="background: var(--c-urssaf)"></i>Cotisations et formation</span><b>3&nbsp;128&nbsp;€</b></div>
-<div><span><i class="e-dot" style="background: var(--c-cfe)"></i>CFE</span><b>0&nbsp;€</b></div>
-</div>
+<p class="e-hint an-def">Ce qui te reste de ce que tu as encaissé hors taxes, une fois payés tes cotisations, ta formation, ton impôt, ta CFE et tes dépenses. Pas le bénéfice de ta déclaration de revenus&nbsp;: celui-là retire un abattement forfaitaire de 34&nbsp;%, pas tes vraies charges.</p>
 </div>
 <div class="e-aside">
 <div>
-<div class="e-lab">Taux de prélèvement</div>
-<div class="v">15&nbsp;%</div>
-<p class="e-hint" style="margin-top: 6px">Cotisations, formation, impôt et CFE, sur ce que tu encaisses. Tes dépenses sont à part&nbsp;: elles ne grandissent pas avec ton chiffre.</p>
+<div class="e-lab">Projeté au 31 décembre</div>
+<div class="v">≈&nbsp;33&nbsp;900&nbsp;€</div>
+<p class="e-hint" style="margin-top: 6px">soit 2&nbsp;825&nbsp;€ par mois. La même règle, sur les 42&nbsp;090&nbsp;€ encaissés d’ici là&nbsp;: tes factures envoyées et ton planning signé en plus.</p>
 </div>
-<div style="padding-top: 14px; border-top: 1px solid var(--green-line)">
-<div class="e-lab">Net depuis janvier</div>
-<div class="v">18&nbsp;077&nbsp;€</div>
-<p class="e-hint" style="margin-top: 6px">du 1ᵉʳ janvier au 10 juin 2026</p>
+<p class="e-hint" style="padding-top: 12px; border-top: 1px solid var(--green-line)"><b>◇ Sans la CFE 2026</b>&nbsp;: son avis arrive en novembre.</p>
+</div>
+</div>
+<div class="an-repart">
+<div class="an-repart-h"><span class="e-hint">Tes <b>22&nbsp;720&nbsp;€</b> encaissés hors taxes&nbsp;: 15,2&nbsp;% prélevés, 5,2&nbsp;% dépensés, 79,6&nbsp;% à toi</span><span class="e-hint">Touche une part pour voir ce qui la compose</span></div>
+<div class="an-split" role="group" aria-label="Répartition des 22 720 euros encaissés : bénéfice net 18 077, cotisations 2 908, formation 45, impôt 500, CFE 0, dépenses 1 190">
+<a href="#benefice" aria-label="Bénéfice net, 18 077 euros" style="flex: 18077 1 0; background: var(--green)"></a><a href="#cotisations" aria-label="Cotisations sociales, 2 908 euros" style="flex: 2908 1 0; background: var(--c-urssaf)"></a><a href="#formation" aria-label="Formation professionnelle, 45 euros" style="flex: 45 1 0; min-width: 6px; background: var(--c-urssaf)"></a><a href="#impot" aria-label="Impôt, 500 euros" style="flex: 500 1 0; background: var(--c-impot)"></a><a href="#depenses" aria-label="Dépenses, 1 190 euros" style="flex: 1190 1 0; background: var(--bar-soft)"></a>
+</div>
+<div class="an-parts">
+<a class="an-part" href="#benefice" aria-expanded="false"><span class="l"><i class="e-dot" style="background: var(--green)"></i>Bénéfice net</span><span class="m"><b class="an-reste">18&nbsp;077&nbsp;€</b><em>79,6&nbsp;%</em></span></a>
+<a class="an-part" href="#cotisations" aria-expanded="false"><span class="l"><i class="e-dot" style="background: var(--c-urssaf)"></i>Cotisations sociales</span><span class="m"><b>2&nbsp;908&nbsp;€</b><em>12,8&nbsp;%</em></span></a>
+<a class="an-part" href="#formation" aria-expanded="false"><span class="l"><i class="e-dot" style="background: var(--c-urssaf)"></i>Formation professionnelle</span><span class="m"><b>45&nbsp;€</b><em>0,2&nbsp;%</em></span></a>
+<a class="an-part" href="#impot" aria-expanded="false"><span class="l"><i class="e-dot" style="background: var(--c-impot)"></i>Impôt</span><span class="m"><b>500&nbsp;€</b><em>2,2&nbsp;%</em></span></a>
+<a class="an-part" href="#cfe" aria-expanded="false"><span class="l"><i class="e-dot" style="background: var(--c-cfe)"></i>CFE</span><span class="m"><b class="an-vide">0&nbsp;€</b><em>pas d’avis</em></span></a>
+<a class="an-part" href="#depenses" aria-expanded="false"><span class="l"><i class="e-dot" style="background: var(--bar-soft)"></i>Dépenses</span><span class="m"><b>1&nbsp;190&nbsp;€</b><em>5,2&nbsp;%</em></span></a>
 </div>
 </div>
 </section>
 
 <div class="e-row">
 <section class="e-card" style="flex: 7 1 0; display: flex; flex-direction: column" aria-labelledby="t-mois">
-<div class="e-h"><h3 id="t-mois">Ce que chaque mois t’a laissé</h3><div class="e-legend"><span><i class="e-dot" style="background: var(--bar-soft)"></i>encaissé hors taxes</span><span><i class="e-dot" style="background: var(--green-lite)"></i>net de poche</span></div></div>
-<svg viewBox="0 0 596 272" role="img" aria-label="Encaissé et net de poche, d’octobre 2025 à mai 2026 : octobre, rien d’encaissé ; novembre 2 600 et 2 218 euros ; décembre 3 120 et 2 661 ; janvier 4 300 et 3 646 ; février 3 380 et 2 866 ; mars 2 080 et 1 764 ; avril 5 200 et 4 146, le plus haut ; mai 3 600 et 2 702. Moyenne : 2 500 euros par mois. Juin, en cours, n’est pas compté" style="width: 100%; height: auto; display: block">
-<rect x="538.7" y="6" width="53.3" height="238" rx="12" style="fill: var(--tint-2)"></rect>
+<div class="e-h"><h3 id="t-mois">Réalisé et encaissé, mois par mois</h3><div class="e-legend"><span><i class="e-dot" style="background: var(--bar-soft)"></i>réalisé</span><span><i class="e-dot" style="background: var(--green)"></i>encaissé</span><span><i class="an-pastille-prevu"></i>prévu</span></div></div>
+<svg viewBox="0 0 596 272" role="img" aria-label="Réalisé et encaissé hors taxes, de janvier à décembre 2026. Réalisé : janvier 3 120 euros, février 2 080, mars 2 880, avril 3 360, mai 7 880, juin 9 720, juillet 3 640 prévus, rien ensuite. Encaissé : janvier 4 300, février 3 380, mars 2 080, avril 5 200, mai 3 600, juin 4 160 et 1 200 attendus, juillet 11 650 prévus, août 6 520 prévus, rien de septembre à décembre" style="width: 100%; height: auto; display: block">
+<rect x="276" y="6" width="42" height="238" rx="12" style="fill: var(--tint-2)"></rect>
 <g style="stroke: var(--line-2); stroke-width: 1; stroke-dasharray: 1 5; stroke-linecap: round"><line x1="44" y1="20" x2="596" y2="20"></line><line x1="44" y1="92" x2="596" y2="92"></line><line x1="44" y1="164" x2="596" y2="164"></line></g>
 <line x1="44" y1="236" x2="596" y2="236" style="stroke: var(--line-2); stroke-width: 1"></line>
-<g style="font-family: 'JetBrains Mono', monospace; font-size: 12px; fill: var(--muted-2); text-anchor: end"><text x="36" y="24">6k</text><text x="36" y="96">4k</text><text x="36" y="168">2k</text></g>
+<g style="font-family: 'JetBrains Mono', monospace; font-size: 12px; fill: var(--muted-2); text-anchor: end"><text x="36" y="24">12k</text><text x="36" y="96">8k</text><text x="36" y="168">4k</text></g>
 <g style="fill: var(--bar-soft)">
-<rect x="119" y="142.4" width="14" height="90.6" rx="7"></rect><rect x="180.3" y="123.7" width="14" height="109.3" rx="7"></rect><rect x="241.7" y="81.2" width="14" height="151.8" rx="7"></rect><rect x="303" y="114.3" width="14" height="118.7" rx="7"></rect><rect x="364.3" y="161.1" width="14" height="71.9" rx="7"></rect><rect x="425.7" y="48.8" width="14" height="184.2" rx="7"></rect><rect x="487" y="106.4" width="14" height="126.6" rx="7"></rect>
+<rect x="51" y="176.8" width="14" height="56.2" rx="7"></rect><rect x="97" y="195.6" width="14" height="37.4" rx="7"></rect><rect x="143" y="181.2" width="14" height="51.8" rx="7"></rect><rect x="189" y="172.5" width="14" height="60.5" rx="7"></rect><rect x="235" y="91.2" width="14" height="141.8" rx="7"></rect><rect x="281" y="58" width="14" height="175" rx="7"></rect>
 </g>
+<rect x="327.75" y="168.25" width="12.5" height="64" rx="6.25" style="fill: none; stroke: var(--muted-2); stroke-width: 1.5; stroke-dasharray: 2 3"></rect>
 <g style="fill: var(--green-lite)">
-<rect x="139" y="156.2" width="14" height="76.8" rx="7"></rect><rect x="200.3" y="140.2" width="14" height="92.8" rx="7"></rect><rect x="261.7" y="104.7" width="14" height="128.3" rx="7"></rect><rect x="323" y="132.8" width="14" height="100.2" rx="7"></rect><rect x="384.3" y="172.5" width="14" height="60.5" rx="7"></rect><rect x="445.7" y="86.8" width="14" height="146.2" rx="7"></rect><rect x="507" y="138.7" width="14" height="94.3" rx="7"></rect>
+<rect x="69" y="155.6" width="14" height="77.4" rx="7"></rect><rect x="115" y="172.2" width="14" height="60.8" rx="7"></rect><rect x="161" y="195.6" width="14" height="37.4" rx="7"></rect><rect x="207" y="139.4" width="14" height="93.6" rx="7"></rect><rect x="253" y="168.2" width="14" height="64.8" rx="7"></rect>
 </g>
-<line x1="44" y1="146" x2="596" y2="146" style="stroke: var(--green); stroke-width: 1.5; stroke-dasharray: 2 5; stroke-linecap: round"></line>
-<text x="590" y="139" style="font-size: 12.5px; font-weight: 600; fill: var(--green); text-anchor: end">moyenne</text>
-<text x="565.3" y="42" style="font-size: 12px; font-weight: 600; fill: var(--text); text-anchor: middle">en cours</text>
-<text x="74.7" y="228" style="font-family: 'JetBrains Mono', monospace; font-size: 12px; fill: var(--muted-2); text-anchor: middle">0&nbsp;€</text>
-<g style="filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.14))"><rect x="296" y="12" width="124" height="48" rx="13" style="fill: var(--card-a); stroke: var(--line-2); stroke-width: 1"></rect></g>
-<text x="309" y="31" style="font-size: 12px; fill: var(--muted)">avril, le plus haut</text>
-<text x="309" y="50" style="font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 600; fill: var(--text)">4&nbsp;146&nbsp;€ net</text>
-<g style="font-family: 'JetBrains Mono', monospace; font-size: 12px; fill: var(--muted-2); text-anchor: middle"><text x="74.7" y="262">oct.</text><text x="136" y="262">nov.</text><text x="197.3" y="262">déc.</text><text x="258.7" y="262">janv.</text><text x="320" y="262">févr.</text><text x="381.3" y="262">mars</text><text x="442.7" y="262">avr.</text><text x="504" y="262">mai</text><text x="565.3" y="262" style="font-weight: 600; fill: var(--text)">juin</text></g>
+<rect x="299" y="158.1" width="14" height="74.9" rx="7" style="fill: var(--green)"></rect>
+<g style="fill: var(--green-deep); stroke: var(--green); stroke-width: 1.5; stroke-dasharray: 2 3">
+<rect x="299.75" y="134.25" width="12.5" height="20.1" rx="6.25"></rect><rect x="345.75" y="24.05" width="12.5" height="208.2" rx="6.25"></rect><rect x="391.75" y="116.35" width="12.5" height="115.9" rx="6.25"></rect>
+</g>
+<text x="297" y="44" style="font-size: 12px; font-weight: 600; fill: var(--text); text-anchor: middle">en cours</text>
+<g style="filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.14))"><rect x="368" y="12" width="140" height="48" rx="13" style="fill: var(--card-a); stroke: var(--line-2); stroke-width: 1"></rect></g>
+<text x="381" y="31" style="font-size: 12px; fill: var(--muted)">juillet, à encaisser</text>
+<text x="381" y="50" style="font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 600; fill: var(--text)">11&nbsp;650&nbsp;€</text>
+<text x="504" y="224" style="font-size: 12.5px; font-weight: 600; fill: var(--muted-2); text-anchor: middle">rien de signé après juillet</text>
+<g style="font-family: 'JetBrains Mono', monospace; font-size: 12px; fill: var(--muted-2); text-anchor: middle"><text x="67" y="262">janv.</text><text x="113" y="262">févr.</text><text x="159" y="262">mars</text><text x="205" y="262">avr.</text><text x="251" y="262">mai</text><text x="297" y="262" style="font-weight: 600; fill: var(--text)">juin</text><text x="343" y="262">juil.</text><text x="389" y="262">août</text><text x="435" y="262">sept.</text><text x="481" y="262">oct.</text><text x="527" y="262">nov.</text><text x="573" y="262">déc.</text></g>
 </svg>
-<div class="e-foot" style="margin-top: auto"><p class="e-hint">Octobre compte pour zéro&nbsp;: tu avais commencé, rien n’était encore encaissé.</p><a class="e-more" href="#tableau">Voir en tableau</a></div>
+<div class="e-leg" style="margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line)">
+<div><span>Réalisé, janvier à juin</span><b>29&nbsp;040&nbsp;€</b></div>
+<div><span>Encaissé, au 10 juin</span><b>22&nbsp;720&nbsp;€</b></div>
+<div><span>À encaisser d’ici décembre</span><b>19&nbsp;370&nbsp;€</b></div>
+</div>
+<div class="e-foot" style="margin-top: auto"><p class="e-hint">Le réalisé de juin arrive en juillet et en août&nbsp;: tes clients paient à 30 ou 45 jours fin de mois.</p><a class="e-more" href="#tableau">Voir en tableau</a></div>
+</section>
+
+<section class="e-card" style="flex: 5 1 0" aria-labelledby="t-plafond">
+<div class="e-h"><h3 id="t-plafond">Plafond de la micro-entreprise</h3><span class="e-chip ok">● Sous le plafond</span></div>
+<div class="e-lab">Tu peux encore travailler</div>
+<div class="e-num">83&nbsp;jours</div>
+<p class="e-hint">payés avant le 31 décembre, au tarif moyen de tes missions (495&nbsp;€)&nbsp;: il reste 41&nbsp;510&nbsp;€ sous les 83&nbsp;600&nbsp;€ de 2026.</p>
+<svg viewBox="0 0 412 64" role="img" aria-label="Plafond 2026 : 83 600 euros. 22 720 encaissés, 19 370 à encaisser d’ici décembre, soit 42 090 ; 41 510 de marge" style="width: 100%; height: auto; display: block; margin: 14px 0 6px">
+<text x="311" y="18" style="font-size: 12.5px; font-weight: 600; fill: var(--muted-2); text-anchor: middle">41&nbsp;510&nbsp;€ de marge</text>
+<rect x="0" y="26" width="412" height="12" rx="6" style="fill: var(--tint-2)"></rect>
+<rect x="0" y="26" width="112" height="12" rx="6" style="fill: var(--green)"></rect>
+<rect x="115.75" y="26.75" width="90.9" height="10.5" rx="5.25" style="fill: var(--green-deep); stroke: var(--green); stroke-width: 1.5; stroke-dasharray: 2 3"></rect>
+<text x="0" y="58" style="font-size: 12.5px; font-weight: 600; fill: var(--green)">encaissé</text>
+<text x="116" y="58" style="font-size: 12.5px; font-weight: 600; fill: var(--muted)">à encaisser</text>
+<text x="412" y="58" style="font-size: 12.5px; font-weight: 600; fill: var(--muted-2); text-anchor: end">plafond</text>
+</svg>
+<div class="e-li first"><div class="n">Encaissé au 10 juin</div><span class="v">22&nbsp;720&nbsp;€</span></div>
+<div class="e-li"><div class="n">À encaisser d’ici le 31 décembre<small>6&nbsp;010&nbsp;€ de factures envoyées, 13&nbsp;360&nbsp;€ de planning signé</small></div><span class="v">19&nbsp;370&nbsp;€</span></div>
+<div class="e-li"><div class="n">Ton année, projetée</div><span class="v">42&nbsp;090&nbsp;€</span></div>
+<p class="e-hint" style="margin-top: 10px">C’est l’encaissement qui compte, pas la facture&nbsp;: une facture de décembre payée en janvier compte pour l’année suivante.</p>
+<div class="e-foot"><p class="e-hint">2025&nbsp;: 5&nbsp;720&nbsp;€, sous son plafond réduit de 19&nbsp;585&nbsp;€. Deux années de suite au-dessus te feraient sortir de la micro.</p></div>
+</section>
+</div>
+
+<div class="e-row">
+<section class="e-card" style="flex: 7 1 0; display: flex; flex-direction: column" aria-labelledby="t-jour">
+<div class="e-h"><h3 id="t-jour">Sur une journée facturée</h3><span class="e-hint">ce qu’il te reste à te verser, toutes charges payées</span></div>
+<table class="e-t">
+<thead><tr><th>Mission</th><th class="d">Ta journée</th><th class="d">Il te reste</th><th class="d">Dès octobre</th></tr></thead>
+<tbody>
+<tr><td><div class="e-who"><span class="e-av k1">SL</span><div>Refonte du site<small>Studio Lumen, jusqu’au 31 juillet</small></div></div></td><td class="d mono">520&nbsp;€&nbsp;HT</td><td class="d mono an-reste" style="font-size: 18px; font-weight: 600">430&nbsp;€</td><td class="d mono">364&nbsp;€</td></tr>
+<tr><td><div class="e-who"><span class="e-av k2">AN</span><div>Identité de marque<small>Atelier Novak, jusqu’au 30 juin</small></div></div></td><td class="d mono">480&nbsp;€&nbsp;HT</td><td class="d mono an-reste" style="font-size: 18px; font-weight: 600">396&nbsp;€</td><td class="d mono">335&nbsp;€</td></tr>
+<tr class="last"><td><div class="e-who"><span class="e-av k3">BV</span><div>Carte &amp; menus<small>Brasserie Vent d’Ouest, jusqu’au 30 juin</small></div></div></td><td class="d mono">460&nbsp;€&nbsp;HT</td><td class="d mono an-reste" style="font-size: 18px; font-weight: 600">379&nbsp;€</td><td class="d mono">320&nbsp;€</td></tr>
+</tbody>
+</table>
+<p class="e-hint" style="margin-top: 14px; line-height: 1.5">Au taux légal de juillet&nbsp;: cotisations 12,8&nbsp;% avec l’ACRE, formation 0,2&nbsp;%, impôt 2,2&nbsp;% (versement libératoire), et 11&nbsp;€ de dépenses par journée facturée. L’ACRE s’arrête le 30 septembre&nbsp;: dès octobre, les cotisations passent à 25,6&nbsp;%. La CFE 2026 n’y est pas encore, faute d’avis.</p>
+<div class="e-foot" style="margin-top: auto"><p class="e-hint">Sur 520&nbsp;€&nbsp;: 67&nbsp;€ de cotisations, 1&nbsp;€ de formation, 11&nbsp;€ d’impôt, 11&nbsp;€ de dépenses.</p><a class="e-more" href="#journee">Le détail d’une journée</a></div>
 </section>
 
 <section class="e-card" style="flex: 5 1 0" aria-labelledby="t-faut">
 <div class="e-h"><h3 id="t-faut">Ce qu’il te faut</h3><a class="e-more" href="#reserve">Changer mon besoin</a></div>
 <div class="e-lab">Jours à facturer par mois</div>
 <div class="e-num">5,6&nbsp;jours</div>
-<p class="e-hint">Pour te verser tes 2&nbsp;300&nbsp;€ et payer tes 77&nbsp;€ de dépenses&nbsp;: 2&nbsp;799&nbsp;€ de chiffre d’affaires par mois, au tarif de tes contrats.</p>
-<svg viewBox="0 0 412 70" role="img" aria-label="Par mois, net : ton net lissé, 2 500 euros, dépasse ton besoin de 2 300 ; ton objectif en laisserait 5 018" style="width: 100%; height: auto; display: block; margin: 16px 0 8px">
+<p class="e-hint">puis 6,6 jours dès octobre, quand l’ACRE s’arrête. Pour te verser tes 2&nbsp;300&nbsp;€ et payer tes 77&nbsp;€ de dépenses&nbsp;: 2&nbsp;803&nbsp;€ de chiffre d’affaires par mois au tarif de tes contrats (502&nbsp;€), 3&nbsp;301&nbsp;€ dès octobre.</p>
+<svg viewBox="0 0 412 70" role="img" aria-label="Par mois : ton bénéfice de 2026, 3 013 euros, dépasse ton besoin de 2 300 ; ton objectif en laisserait 4 435" style="width: 100%; height: auto; display: block; margin: 16px 0 8px">
 <rect x="0" y="30" width="412" height="12" rx="6" style="fill: var(--tint-2)"></rect>
-<rect x="0" y="30" width="171.7" height="12" rx="6" style="fill: var(--green)"></rect>
+<rect x="0" y="30" width="206.9" height="12" rx="6" style="fill: var(--green)"></rect>
 <line x1="157.9" y1="22" x2="157.9" y2="50" style="stroke: var(--amber); stroke-width: 2; stroke-dasharray: 2 4; stroke-linecap: round"></line>
 <text x="157.9" y="15" style="font-size: 12.5px; font-weight: 600; fill: var(--amber); text-anchor: middle">besoin</text>
-<line x1="344.6" y1="22" x2="344.6" y2="50" style="stroke: var(--muted-2); stroke-width: 2; stroke-dasharray: 2 4; stroke-linecap: round"></line>
-<text x="344.6" y="15" style="font-size: 12.5px; font-weight: 600; fill: var(--muted-2); text-anchor: middle">objectif</text>
-<text x="171.7" y="64" style="font-size: 12.5px; font-weight: 600; fill: var(--green); text-anchor: end">ton net, lissé</text>
+<line x1="304.5" y1="22" x2="304.5" y2="50" style="stroke: var(--muted-2); stroke-width: 2; stroke-dasharray: 2 4; stroke-linecap: round"></line>
+<text x="304.5" y="15" style="font-size: 12.5px; font-weight: 600; fill: var(--muted-2); text-anchor: middle">objectif</text>
+<text x="206.9" y="64" style="font-size: 12.5px; font-weight: 600; fill: var(--green); text-anchor: end">ton bénéfice par mois, 2026</text>
 </svg>
-<div class="e-li first"><div class="n">Tarif plancher<small>Le plus bas qui couvre ton année&nbsp;: besoin, dépenses et prélèvements sur 250 jours facturables, congés posés retirés.</small></div><span class="v">134&nbsp;€</span></div>
-<div class="e-li"><div class="n">Ton objectif, en net<small>72&nbsp;000&nbsp;€ de chiffre d’affaires par an, une fois prélevés et tes dépenses payées&nbsp;: par mois</small></div><span class="v">≈&nbsp;5&nbsp;018&nbsp;€</span></div>
+<div class="e-li first"><div class="n">Tarif plancher<small>Le plus bas qui couvre tes douze mois à venir&nbsp;: besoin, dépenses et charges au taux légal de chaque mois, sur 254 jours facturables, congés posés retirés.</small></div><span class="v">149&nbsp;€</span></div>
+<div class="e-li"><div class="n">Ton objectif, en net<small>72&nbsp;000&nbsp;€ de chiffre d’affaires sur les douze mois à venir, une fois tout payé&nbsp;: par mois</small></div><span class="v">≈&nbsp;4&nbsp;435&nbsp;€</span></div>
 </section>
 </div>
 
@@ -179,29 +271,21 @@ body { margin: 0 }
 </div>
 
 <div class="an-section">
-<div><h2>Sur l’année</h2><p class="e-hint">Ce que tu as facturé et encaissé, d’où ça vient, ce que chaque mission rapporte.</p></div>
-<div class="e-seg" role="group" aria-label="Année des quatre cartes ci-dessous"><a href="#2025">2025</a><a class="on" href="#2026">2026</a></div>
+<div><h2>Tes clients et tes missions, en 2026</h2><p class="e-hint">D’où vient ce que tu encaisses, et ce que chaque mission produit au planning.</p></div>
 </div>
 
 <div class="e-row">
-<section class="e-card" style="flex: 7 1 0" aria-labelledby="t-fact">
-<div class="e-h"><h3 id="t-fact">Facturé et encaissé</h3><div class="e-legend"><span><i class="e-dot" style="background: var(--bar-soft)"></i>facturé</span><span><i class="e-dot" style="background: var(--green)"></i>encaissé</span></div></div>
-<div class="e-bars" role="img" aria-label="Facturé et encaissé de janvier à juin 2026, avec l’objectif de 6 000 euros par mois">
-<div class="e-goal"><span>objectif 6k</span></div>
-<div class="e-pair" title="Janvier : 3,4 k€ facturés, 4,3 k€ encaissés"><i class="f" style="height: 54px"></i><i class="g" style="height: 69px"></i></div>
-<div class="e-pair" title="Février : 2,1 k€ facturés, 3,4 k€ encaissés"><i class="f" style="height: 34px"></i><i class="g" style="height: 54px"></i></div>
-<div class="e-pair" title="Mars : 5,2 k€ facturés, 2,1 k€ encaissés"><i class="f" style="height: 83px"></i><i class="g" style="height: 34px"></i></div>
-<div class="e-pair" title="Avril : 9 k€ facturés, 5,2 k€ encaissés"><i class="f" style="height: 144px"></i><i class="g" style="height: 83px"></i></div>
-<div class="e-pair" title="Mai : 2,4 k€ facturés, 3,6 k€ encaissés"><i class="f" style="height: 38px"></i><i class="g" style="height: 58px"></i></div>
-<div class="e-pair now" title="Juin : 2,4 k€ facturés, 4,2 k€ encaissés"><span class="e-val">4,2k</span><i class="f" style="height: 38px"></i><i class="g" style="height: 67px"></i></div>
-</div>
-<div class="e-months"><span>janv.</span><span>févr.</span><span>mars</span><span>avr.</span><span>mai</span><span class="now">juin</span></div>
-<div class="e-leg" style="margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line)">
-<div><span>Facturé en 2026</span><b>24&nbsp;430&nbsp;€</b></div>
-<div><span>Encaissé</span><b>22&nbsp;720&nbsp;€</b></div>
-<div><span>Écart à l’objectif</span><b>46&nbsp;jours</b></div>
-<div><span>Résultat projeté, fin 2026</span><b>≈&nbsp;33&nbsp;900&nbsp;€</b></div>
-</div>
+<section class="e-card" style="flex: 7 1 0" aria-labelledby="t-missions">
+<div class="e-h"><h3 id="t-missions">Ce que chaque mission rapporte</h3><span class="e-hint">au planning de 2026, de la mieux payée à la moins bien</span></div>
+<table class="e-t">
+<thead><tr><th>Mission</th><th class="d">Jours</th><th class="d">Réalisé</th><th class="d">Par jour</th><th style="padding-left: 16px">Part du temps</th></tr></thead>
+<tbody>
+<tr><td><div class="e-who"><span class="e-av k0">MK</span><div>Lancement de marque<small>Maison Kessler</small></div></div></td><td class="d mono">6</td><td class="d mono">3&nbsp;120&nbsp;€</td><td class="d mono">520&nbsp;€</td><td style="padding-left: 16px"><div class="e-av2">10&nbsp;%<i><b style="width: 10%"></b></i></div></td></tr>
+<tr><td><div class="e-who"><span class="e-av k1">SL</span><div>Refonte du site<small>Studio Lumen</small></div></div></td><td class="d mono">28,5</td><td class="d mono">14&nbsp;820&nbsp;€</td><td class="d mono">520&nbsp;€</td><td style="padding-left: 16px"><div class="e-av2">47&nbsp;%<i><b style="width: 47%"></b></i></div></td></tr>
+<tr><td><div class="e-who"><span class="e-av k2">AN</span><div>Identité de marque<small>Atelier Novak</small></div></div></td><td class="d mono">23,5</td><td class="d mono">11&nbsp;280&nbsp;€</td><td class="d mono">480&nbsp;€</td><td style="padding-left: 16px"><div class="e-av2">39&nbsp;%<i><b style="width: 39%"></b></i></div></td></tr>
+<tr class="last"><td><div class="e-who"><span class="e-av k3">BV</span><div>Carte &amp; menus<small>Brasserie Vent d’Ouest</small></div></div></td><td class="d mono">3</td><td class="d mono">1&nbsp;380&nbsp;€</td><td class="d mono">460&nbsp;€</td><td style="padding-left: 16px"><div class="e-av2">5&nbsp;%<i><b style="width: 5%"></b></i></div></td></tr>
+</tbody>
+</table>
 </section>
 
 <section class="e-card" style="flex: 5 1 0" aria-labelledby="t-dep">
@@ -215,36 +299,80 @@ body { margin: 0 }
 </section>
 </div>
 
-<div class="e-row">
-<section class="e-card" style="flex: 7 1 0" aria-labelledby="t-missions">
-<div class="e-h"><h3 id="t-missions">Ce que chaque mission rapporte</h3><span class="e-hint">au planning de 2026, de la mieux payée à la moins bien</span></div>
-<table class="e-t">
-<thead><tr><th>Mission</th><th class="d">Jours</th><th class="d">Produit</th><th class="d">Par jour</th><th style="padding-left: 16px">Part du temps</th></tr></thead>
-<tbody>
-<tr><td><div class="e-who"><span class="e-av k0">MK</span><div>Lancement de marque<small>Maison Kessler</small></div></div></td><td class="d mono">6</td><td class="d mono">3&nbsp;120&nbsp;€</td><td class="d mono">520&nbsp;€</td><td style="padding-left: 16px"><div class="e-av2">10&nbsp;%<i><b style="width: 10%"></b></i></div></td></tr>
-<tr><td><div class="e-who"><span class="e-av k1">SL</span><div>Refonte du site<small>Studio Lumen</small></div></div></td><td class="d mono">28,5</td><td class="d mono">14&nbsp;820&nbsp;€</td><td class="d mono">520&nbsp;€</td><td style="padding-left: 16px"><div class="e-av2">47&nbsp;%<i><b style="width: 47%"></b></i></div></td></tr>
-<tr><td><div class="e-who"><span class="e-av k2">AN</span><div>Identité de marque<small>Atelier Novak</small></div></div></td><td class="d mono">23,5</td><td class="d mono">11&nbsp;280&nbsp;€</td><td class="d mono">480&nbsp;€</td><td style="padding-left: 16px"><div class="e-av2">39&nbsp;%<i><b style="width: 39%"></b></i></div></td></tr>
-<tr class="last"><td><div class="e-who"><span class="e-av k3">BV</span><div>Carte &amp; menus<small>Brasserie Vent d’Ouest</small></div></div></td><td class="d mono">3</td><td class="d mono">1&nbsp;380&nbsp;€</td><td class="d mono">460&nbsp;€</td><td style="padding-left: 16px"><div class="e-av2">5&nbsp;%<i><b style="width: 5%"></b></i></div></td></tr>
-</tbody>
-</table>
-</section>
-
-<section class="e-card" style="flex: 5 1 0" aria-labelledby="t-jour">
-<div class="e-h"><h3 id="t-jour">Ce qu’une journée te rapporte</h3></div>
-<div class="e-li first"><div class="n">Tarif de tes contrats<small>en moyenne, sur tes 61 journées au planning de 2026</small></div><span class="v">502&nbsp;€</span></div>
-<div class="e-li"><div class="n">Tarif effectif<small>ce que tu as facturé, sur les seuls mois déjà facturés&nbsp;: janvier à mai, 34,5 journées</small></div><span class="v">708&nbsp;€</span></div>
-<div class="e-li"><div class="n">Ce qu’il te reste d’une journée<small>au tarif de tes contrats, une fois prélevés tes 15&nbsp;%</small></div><span class="v" style="font-size: 20px; color: var(--green)">426&nbsp;€</span></div>
-<p class="e-hint" style="margin-top: 10px">Juin et juillet ne sont pas encore facturés&nbsp;: leurs journées attendent leur facture, elles ne baissent pas ton tarif.</p>
-</section>
+</main>
 </div>
 
+<!-- ══ Au bureau, une part touchée : le volet ══════════════════════════ -->
+<div class="an-bande">
+<h2>Au bureau, une part touchée</h2>
+<p class="e-hint">Chaque part de la barre, et chaque ligne de sa légende, ouvre ce qui la compose dans un volet à droite. Ici, les cotisations&nbsp;: le taux légal de chaque mois.</p>
+</div>
+<div class="an-ensemble">
+<div class="ec an-ecran" style="display: flex">
+<nav class="e-rail" aria-label="Navigation principale">
+<div class="e-logo">fre<b>e</b>l</div>
+<a class="e-nav" href="#pilote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 4 16 3-8h6"></path></svg>Pilote</a>
+<a class="e-nav on" href="#activite"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Activité</a>
+<a class="e-nav" href="#factures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"></path></svg>Factures</a>
+<a class="e-nav" href="#tresorerie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h2M3 9.5h14"></path></svg>Trésorerie</a>
+<a class="e-nav" href="#obligations"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12.5l2.5 2.5L16 9.5"></path></svg>Obligations<span class="e-count">2</span></a>
+<a class="e-nav" href="#achats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2zM9 8V6a3 3 0 0 1 6 0v2"></path></svg>Achats</a>
+<div class="e-id"><span class="e-av k1">C</span><div>Camille Demo<small>Micro-BNC · données fictives</small></div></div>
+</nav>
+<main class="e-main">
+<header class="e-top"><div><h1>Ce que tu gagnes vraiment.</h1><p>Ce que tes journées produisent, ce qui arrive sur ton compte, et ce qu’il t’en reste une fois tout payé.</p></div></header>
+<nav class="e-tabs" aria-label="Activité"><a href="#planning">Planning</a><a href="#missions">Missions</a><a href="#cra">Compte rendu</a><a class="on" href="#analyse">Analyse</a></nav>
+<section class="e-card an-heros" aria-label="Bénéfice net après impôt">
+<div class="e-h"><div style="display: flex; align-items: baseline; gap: 12px"><span class="e-lab">Bénéfice net après impôt</span><span class="e-hint">2026, au 10 juin</span></div></div>
+<div class="e-big" style="margin-top: 0">18&nbsp;077<small>€</small></div>
+<p class="an-soit">soit <b>3&nbsp;013&nbsp;€</b> par mois, de janvier à juin</p>
+<div class="an-repart">
+<div class="an-repart-h"><span class="e-hint">Tes <b>22&nbsp;720&nbsp;€</b> encaissés hors taxes&nbsp;: 15,2&nbsp;% prélevés, 5,2&nbsp;% dépensés, 79,6&nbsp;% à toi</span></div>
+<div class="an-split" aria-hidden="true">
+<a href="#benefice" style="flex: 18077 1 0; background: var(--green)"></a><a href="#cotisations" style="flex: 2908 1 0; background: var(--c-urssaf)"></a><a href="#formation" style="flex: 45 1 0; min-width: 6px; background: var(--c-urssaf)"></a><a href="#impot" style="flex: 500 1 0; background: var(--c-impot)"></a><a href="#depenses" style="flex: 1190 1 0; background: var(--bar-soft)"></a>
+</div>
+<div class="an-parts" style="justify-content: flex-start">
+<a class="an-part" href="#benefice"><span class="l"><i class="e-dot" style="background: var(--green)"></i>Bénéfice net</span><span class="m"><b class="an-reste">18&nbsp;077&nbsp;€</b><em>79,6&nbsp;%</em></span></a>
+<a class="an-part on" href="#cotisations" aria-expanded="true"><span class="l"><i class="e-dot" style="background: var(--c-urssaf)"></i>Cotisations sociales</span><span class="m"><b>2&nbsp;908&nbsp;€</b><em>12,8&nbsp;%</em></span></a>
+<a class="an-part" href="#formation"><span class="l"><i class="e-dot" style="background: var(--c-urssaf)"></i>Formation professionnelle</span><span class="m"><b>45&nbsp;€</b><em>0,2&nbsp;%</em></span></a>
+<a class="an-part" href="#impot"><span class="l"><i class="e-dot" style="background: var(--c-impot)"></i>Impôt</span><span class="m"><b>500&nbsp;€</b><em>2,2&nbsp;%</em></span></a>
+</div>
+</div>
+</section>
 </main>
+<div class="an-voile"></div>
+<aside class="an-volet" role="dialog" aria-labelledby="v-cotis">
+<div class="an-volet-h"><div><div class="e-lab">2026 · une part de ton encaissé</div><h2 id="v-cotis">Cotisations sociales</h2></div><button type="button" class="an-bouton" aria-label="Fermer le détail">Fermer</button></div>
+<div class="e-num">2&nbsp;908&nbsp;€</div>
+<p class="e-hint" style="margin-top: -4px">12,8&nbsp;% de tes 22&nbsp;720&nbsp;€ encaissés&nbsp;: le taux légal de chaque mois, sur ce que tu as encaissé ce mois-là.</p>
+<table class="e-t an-t">
+<thead><tr><th>Mois</th><th class="d">Encaissé</th><th class="d">Taux</th><th class="d">Cotisations</th></tr></thead>
+<tbody>
+<tr><td>janvier</td><td class="d mono">4&nbsp;300&nbsp;€</td><td class="d mono">12,8&nbsp;%</td><td class="d mono">550&nbsp;€</td></tr>
+<tr><td>février</td><td class="d mono">3&nbsp;380&nbsp;€</td><td class="d mono">12,8&nbsp;%</td><td class="d mono">433&nbsp;€</td></tr>
+<tr><td>mars</td><td class="d mono">2&nbsp;080&nbsp;€</td><td class="d mono">12,8&nbsp;%</td><td class="d mono">266&nbsp;€</td></tr>
+<tr><td>avril</td><td class="d mono">5&nbsp;200&nbsp;€</td><td class="d mono">12,8&nbsp;%</td><td class="d mono">666&nbsp;€</td></tr>
+<tr><td>mai</td><td class="d mono">3&nbsp;600&nbsp;€</td><td class="d mono">12,8&nbsp;%</td><td class="d mono">461&nbsp;€</td></tr>
+<tr><td><b>juin</b>, en cours</td><td class="d mono">4&nbsp;160&nbsp;€</td><td class="d mono">12,8&nbsp;%</td><td class="d mono">532&nbsp;€</td></tr>
+<tr class="an-sep"><td colspan="4">À venir, au taux de chaque mois</td></tr>
+<tr class="an-prevu"><td>juin, la facture en retard</td><td class="d mono">≈&nbsp;1&nbsp;200&nbsp;€</td><td class="d mono">12,8&nbsp;%</td><td class="d mono">≈&nbsp;154&nbsp;€</td></tr>
+<tr class="an-prevu"><td>juillet</td><td class="d mono">≈&nbsp;11&nbsp;650&nbsp;€</td><td class="d mono">12,8&nbsp;%</td><td class="d mono">≈&nbsp;1&nbsp;491&nbsp;€</td></tr>
+<tr class="an-prevu"><td>août</td><td class="d mono">≈&nbsp;6&nbsp;520&nbsp;€</td><td class="d mono">12,8&nbsp;%</td><td class="d mono">≈&nbsp;835&nbsp;€</td></tr>
+<tr class="an-prevu"><td>septembre</td><td class="d mono an-vide">—</td><td class="d mono">12,8&nbsp;%</td><td class="d mono an-vide">—</td></tr>
+<tr class="an-fin"><td colspan="4">◇ 30 septembre&nbsp;: fin de l’ACRE</td></tr>
+<tr class="an-prevu"><td>octobre à décembre</td><td class="d mono an-vide">—</td><td class="d mono" style="color: var(--text); font-weight: 600">25,6&nbsp;%</td><td class="d mono an-vide">—</td></tr>
+</tbody>
+</table>
+<p class="e-hint" style="line-height: 1.5">25,6&nbsp;% est le taux d’une activité libérale en 2026. L’ACRE le divise par deux jusqu’à la fin du troisième trimestre qui suit ton début d’activité, le 1ᵉʳ octobre 2025&nbsp;: 12,8&nbsp;% jusqu’au 30 septembre 2026, 25,6&nbsp;% ensuite. En 2025, 12,3&nbsp;% — la moitié de 24,6&nbsp;%.</p>
+<div class="e-foot" style="margin-top: auto"><p class="e-hint">Déclarées chaque trimestre&nbsp;: le deuxième, ≈&nbsp;1&nbsp;659&nbsp;€ à ce jour, avant le 31 juillet.</p><a class="e-more" href="#obligations">Voir dans Obligations</a></div>
+</aside>
+</div>
 </div>
 
 <!-- ══ Au téléphone ════════════════════════════════════════════════════ -->
 <div class="an-bande">
 <h2>Au téléphone</h2>
-<p class="e-hint">390 px, une colonne. Le même écran, en descendant, puis le détail du net ouvert en panneau.</p>
+<p class="e-hint">390 px, une colonne. Le même écran, en descendant, puis une part touchée&nbsp;: les dépenses, en panneau.</p>
 </div>
 <div class="an-ensemble">
 
@@ -253,67 +381,60 @@ body { margin: 0 }
 <div class="ec tel an-cadre" style="display: flex">
 <header class="tel-top"><div class="e-logo">fre<b>e</b>l</div><a class="e-btn go" href="#nouveau">+ Nouveau</a></header>
 <main class="e-main">
-<div class="an-titre"><h1>Ce que tu gagnes vraiment.</h1><p>Ce qui te reste de ce que tu encaisses, une fois tout payé.</p></div>
+<div class="an-titre"><h1>Ce que tu gagnes vraiment.</h1><p>Ce que tes journées produisent, ce qui arrive sur ton compte, ce qu’il t’en reste.</p></div>
 <nav class="e-tabs" aria-label="Activité"><a href="#planning">Planning</a><a href="#missions">Missions</a><a href="#cra">Compte rendu</a><a class="on" href="#analyse">Analyse</a></nav>
 
-<section class="e-card" aria-label="Net de poche">
-<div class="e-lab">Net de poche, par mois</div>
-<div class="e-big">2&nbsp;500<small>€</small></div>
-<p class="e-hint" style="margin-top: 8px">Lissé sur huit mois entiers, d’octobre à mai.</p>
-<div class="e-split" style="margin: 16px 0 14px" role="img" aria-label="Sur 24 280 euros encaissés : 20 004 de net de poche, 614 de dépenses, 534 d’impôt, 3 128 de cotisations et formation">
-<i style="flex: 20004 1 0; background: var(--green)"></i><i style="flex: 614 1 0; background: var(--bar-soft)"></i><i style="flex: 534 1 0; background: var(--c-impot)"></i><i style="flex: 3128 1 0; background: var(--c-urssaf)"></i>
+<section class="e-card" aria-labelledby="m-benefice">
+<div class="an-tel-h"><span class="e-lab" id="m-benefice">Bénéfice net<br>après impôt</span><div class="e-seg" role="group" aria-label="Année du bénéfice et de sa répartition"><a href="#2025">2025</a><a class="on" href="#2026">2026</a></div></div>
+<div class="e-big" style="margin-top: 4px">18&nbsp;077<small>€</small></div>
+<p class="an-soit" style="font-size: 15px; margin-top: 8px">soit <b>3&nbsp;013&nbsp;€</b> par mois, de janvier à juin</p>
+<p class="e-hint" style="margin-top: 8px">Ce qui te reste de ce que tu as encaissé hors taxes, tout payé. Pas le bénéfice de ta déclaration, qui retire un abattement de 34&nbsp;%.</p>
+<div class="an-split" style="margin: 16px 0 6px" role="group" aria-label="Répartition des 22 720 euros encaissés">
+<a href="#benefice" aria-label="Bénéfice net, 18 077 euros" style="flex: 18077 1 0; background: var(--green)"></a><a href="#cotisations" aria-label="Cotisations sociales, 2 908 euros" style="flex: 2908 1 0; background: var(--c-urssaf)"></a><a href="#formation" aria-label="Formation professionnelle, 45 euros" style="flex: 45 1 0; min-width: 6px; background: var(--c-urssaf)"></a><a href="#impot" aria-label="Impôt, 500 euros" style="flex: 500 1 0; background: var(--c-impot)"></a><a href="#depenses" aria-label="Dépenses, 1 190 euros" style="flex: 1190 1 0; background: var(--bar-soft)"></a>
 </div>
-<div class="tel-lignes">
-<div><span><i class="e-dot" style="background: var(--green)"></i>Net de poche</span><b>20&nbsp;004&nbsp;€</b></div>
-<div><span><i class="e-dot" style="background: var(--bar-soft)"></i>Dépenses</span><b>614&nbsp;€</b></div>
-<div><span><i class="e-dot" style="background: var(--c-impot)"></i>Impôt</span><b>534&nbsp;€</b></div>
-<div><span><i class="e-dot" style="background: var(--c-urssaf)"></i>Cotisations et formation</span><b>3&nbsp;128&nbsp;€</b></div>
-<div><span><i class="e-dot" style="background: var(--c-cfe)"></i>CFE</span><b>0&nbsp;€</b></div>
-<div><span><i class="e-dot" style="background: transparent; border: 1.5px solid var(--muted-2)"></i>Encaissé hors taxes</span><b>24&nbsp;280&nbsp;€</b></div>
+<div class="an-lignes">
+<a href="#benefice"><span><i class="e-dot" style="background: var(--green)"></i>Bénéfice net</span><span><em>79,6&nbsp;%</em><b class="an-reste">18&nbsp;077&nbsp;€</b><i class="fl" aria-hidden="true">›</i></span></a>
+<a href="#cotisations"><span><i class="e-dot" style="background: var(--c-urssaf)"></i>Cotisations sociales</span><span><em>12,8&nbsp;%</em><b>2&nbsp;908&nbsp;€</b><i class="fl" aria-hidden="true">›</i></span></a>
+<a href="#formation"><span><i class="e-dot" style="background: var(--c-urssaf)"></i>Formation professionnelle</span><span><em>0,2&nbsp;%</em><b>45&nbsp;€</b><i class="fl" aria-hidden="true">›</i></span></a>
+<a href="#impot"><span><i class="e-dot" style="background: var(--c-impot)"></i>Impôt</span><span><em>2,2&nbsp;%</em><b>500&nbsp;€</b><i class="fl" aria-hidden="true">›</i></span></a>
+<a href="#cfe"><span><i class="e-dot" style="background: var(--c-cfe)"></i>CFE</span><span><em>pas d’avis</em><b class="an-vide">0&nbsp;€</b><i class="fl" aria-hidden="true">›</i></span></a>
+<a href="#depenses"><span><i class="e-dot" style="background: var(--bar-soft)"></i>Dépenses</span><span><em>5,2&nbsp;%</em><b>1&nbsp;190&nbsp;€</b><i class="fl" aria-hidden="true">›</i></span></a>
+<div><span><i class="e-dot" style="background: transparent; border: 1.5px solid var(--muted-2)"></i>Encaissé hors taxes</span><b>22&nbsp;720&nbsp;€</b></div>
 </div>
 <div class="an-duo">
-<div><div class="e-lab">Prélevé</div><div class="v">15&nbsp;%</div><p>de ce que tu encaisses</p></div>
-<div><div class="e-lab">Depuis janvier</div><div class="v">18&nbsp;077&nbsp;€</div><p>net, au 10 juin</p></div>
+<div><div class="e-lab">Projeté, 31 déc.</div><div class="v">≈&nbsp;33&nbsp;900&nbsp;€</div><p>même règle, sans la CFE</p></div>
+<div><div class="e-lab">Par mois</div><div class="v">2&nbsp;825&nbsp;€</div><p>rien de signé après juillet</p></div>
 </div>
-<a class="e-btn large" style="margin-top: 14px" href="#detail">Le détail, ligne à ligne</a>
 </section>
 
 <section class="e-card" aria-labelledby="m-mois">
-<div class="e-h"><h3 id="m-mois">Ce que chaque mois t’a laissé</h3></div>
-<svg viewBox="0 0 322 204" role="img" aria-label="Net de poche, d’octobre 2025 à mai 2026 : octobre 0, novembre 2 218 euros, décembre 2 661, janvier 3 646, février 2 866, mars 1 764, avril 4 146, mai 2 702 ; moyenne 2 500. Juin, en cours, n’est pas compté" style="width: 100%; height: auto; display: block">
-<rect x="291" y="4" width="29.5" height="170" rx="9" style="fill: var(--tint-2)"></rect>
+<div class="e-h"><h3 id="m-mois">Réalisé et encaissé</h3></div>
+<div class="e-legend" style="margin-bottom: 10px"><span><i class="e-dot" style="background: var(--bar-soft)"></i>réalisé</span><span><i class="e-dot" style="background: var(--green)"></i>encaissé</span><span><i class="an-pastille-prevu"></i>prévu</span></div>
+<svg viewBox="0 0 322 204" role="img" aria-label="Réalisé et encaissé, 2026 : le réalisé monte à 9 720 euros en juin ; l’encaissé suit d’un à deux mois, 11 650 euros prévus en juillet, 6 520 en août, rien ensuite" style="width: 100%; height: auto; display: block">
+<rect x="152.67" y="4" width="22.33" height="170" rx="8" style="fill: var(--tint-2)"></rect>
 <g style="stroke: var(--line-2); stroke-width: 1; stroke-dasharray: 1 5; stroke-linecap: round"><line x1="30" y1="20" x2="322" y2="20"></line><line x1="30" y1="70" x2="322" y2="70"></line><line x1="30" y1="120" x2="322" y2="120"></line></g>
 <line x1="30" y1="170" x2="322" y2="170" style="stroke: var(--line-2); stroke-width: 1"></line>
-<g style="font-family: 'JetBrains Mono', monospace; font-size: 11px; fill: var(--muted-2); text-anchor: end"><text x="22" y="24">6k</text><text x="22" y="74">4k</text><text x="22" y="124">2k</text></g>
-<g style="fill: var(--green-lite)">
-<rect x="71.7" y="114.6" width="14" height="52.4" rx="7"></rect><rect x="104.1" y="103.5" width="14" height="63.5" rx="7"></rect><rect x="136.6" y="78.8" width="14" height="88.2" rx="7"></rect><rect x="169" y="98.3" width="14" height="68.7" rx="7"></rect><rect x="201.4" y="125.9" width="14" height="41.1" rx="7"></rect><rect x="233.9" y="66.4" width="14" height="100.6" rx="7"></rect><rect x="266.3" y="102.4" width="14" height="64.6" rx="7"></rect>
+<g style="font-family: 'JetBrains Mono', monospace; font-size: 11px; fill: var(--muted-2); text-anchor: end"><text x="24" y="24">12k</text><text x="24" y="74">8k</text><text x="24" y="124">4k</text></g>
+<g style="fill: var(--bar-soft)">
+<rect x="33.17" y="128" width="8" height="39" rx="4"></rect><rect x="57.5" y="141" width="8" height="26" rx="4"></rect><rect x="81.83" y="131" width="8" height="36" rx="4"></rect><rect x="106.17" y="125" width="8" height="42" rx="4"></rect><rect x="130.5" y="68.5" width="8" height="98.5" rx="4"></rect><rect x="154.83" y="45.5" width="8" height="121.5" rx="4"></rect>
 </g>
-<line x1="30" y1="107.5" x2="322" y2="107.5" style="stroke: var(--green); stroke-width: 1.5; stroke-dasharray: 2 5; stroke-linecap: round"></line>
-<text x="33" y="101" style="font-size: 11.5px; font-weight: 600; fill: var(--green)">moyenne</text>
-<text x="240.9" y="58" style="font-family: 'JetBrains Mono', monospace; font-size: 11.5px; font-weight: 600; fill: var(--text); text-anchor: middle">4&nbsp;146&nbsp;€</text>
-<text x="46.2" y="162" style="font-family: 'JetBrains Mono', monospace; font-size: 11px; fill: var(--muted-2); text-anchor: middle">0&nbsp;€</text>
-<g style="font-family: 'JetBrains Mono', monospace; font-size: 11px; fill: var(--muted-2); text-anchor: middle"><text x="46.2" y="194">O</text><text x="78.7" y="194">N</text><text x="111.1" y="194">D</text><text x="143.6" y="194">J</text><text x="176" y="194">F</text><text x="208.4" y="194">M</text><text x="240.9" y="194">A</text><text x="273.3" y="194">M</text><text x="305.8" y="194" style="font-weight: 600; fill: var(--text)">J</text></g>
+<rect x="179.92" y="122.25" width="6.5" height="44" rx="3.25" style="fill: none; stroke: var(--muted-2); stroke-width: 1.5; stroke-dasharray: 2 3"></rect>
+<g style="fill: var(--green-lite)">
+<rect x="43.17" y="113.25" width="8" height="53.75" rx="4"></rect><rect x="67.5" y="124.75" width="8" height="42.25" rx="4"></rect><rect x="91.83" y="141" width="8" height="26" rx="4"></rect><rect x="116.17" y="102" width="8" height="65" rx="4"></rect><rect x="140.5" y="122" width="8" height="45" rx="4"></rect>
+</g>
+<rect x="164.83" y="115" width="8" height="52" rx="4" style="fill: var(--green)"></rect>
+<g style="fill: var(--green-deep); stroke: var(--green); stroke-width: 1.5; stroke-dasharray: 2 3">
+<rect x="165.58" y="98.75" width="6.5" height="13.5" rx="3.25"></rect><rect x="189.92" y="22.15" width="6.5" height="144.1" rx="3.25"></rect><rect x="214.25" y="86.25" width="6.5" height="80" rx="3.25"></rect>
+</g>
+<text x="193.17" y="14" style="font-family: 'JetBrains Mono', monospace; font-size: 11.5px; font-weight: 600; fill: var(--text); text-anchor: middle">11,6k</text>
+<text x="273.3" y="160" style="font-size: 11.5px; font-weight: 600; fill: var(--muted-2); text-anchor: middle">rien de signé</text>
+<g style="font-family: 'JetBrains Mono', monospace; font-size: 11px; fill: var(--muted-2); text-anchor: middle"><text x="42.17" y="194">J</text><text x="66.5" y="194">F</text><text x="90.83" y="194">M</text><text x="115.17" y="194">A</text><text x="139.5" y="194">M</text><text x="163.83" y="194" style="font-weight: 600; fill: var(--text)">J</text><text x="188.17" y="194">J</text><text x="212.5" y="194">A</text><text x="236.83" y="194">S</text><text x="261.17" y="194">O</text><text x="285.5" y="194">N</text><text x="309.83" y="194">D</text></g>
 </svg>
-<p class="e-hint" style="margin-top: 8px">Le net seul&nbsp;; l’encaissé de chaque mois se lit au toucher. Juin, en cours, n’est pas compté.</p>
-</section>
-
-<section class="e-card" aria-labelledby="m-faut">
-<div class="e-h"><h3 id="m-faut">Ce qu’il te faut</h3></div>
-<div class="e-lab">Jours à facturer par mois</div>
-<div class="e-num">5,6&nbsp;jours</div>
-<p class="e-hint">Pour te verser tes 2&nbsp;300&nbsp;€ et payer tes 77&nbsp;€ de dépenses&nbsp;: 2&nbsp;799&nbsp;€ de chiffre d’affaires par mois.</p>
-<svg viewBox="0 0 322 70" role="img" aria-label="Par mois, net : ton net lissé, 2 500 euros, dépasse ton besoin de 2 300 ; ton objectif en laisserait 5 018" style="width: 100%; height: auto; display: block; margin: 14px 0 6px">
-<rect x="0" y="30" width="322" height="12" rx="6" style="fill: var(--tint-2)"></rect>
-<rect x="0" y="30" width="134.2" height="12" rx="6" style="fill: var(--green)"></rect>
-<line x1="123.4" y1="22" x2="123.4" y2="50" style="stroke: var(--amber); stroke-width: 2; stroke-dasharray: 2 4; stroke-linecap: round"></line>
-<text x="123.4" y="15" style="font-size: 12px; font-weight: 600; fill: var(--amber); text-anchor: middle">besoin</text>
-<line x1="269.3" y1="22" x2="269.3" y2="50" style="stroke: var(--muted-2); stroke-width: 2; stroke-dasharray: 2 4; stroke-linecap: round"></line>
-<text x="269.3" y="15" style="font-size: 12px; font-weight: 600; fill: var(--muted-2); text-anchor: middle">objectif</text>
-<text x="134.2" y="64" style="font-size: 12px; font-weight: 600; fill: var(--green); text-anchor: end">ton net, lissé</text>
-</svg>
-<div class="e-li first"><div class="n">Tarif plancher<small>le plus bas qui couvre ton année</small></div><span class="v">134&nbsp;€</span></div>
-<div class="e-li"><div class="n">Ton objectif, en net<small>72&nbsp;000&nbsp;€ par an te laissent, par mois</small></div><span class="v">≈&nbsp;5&nbsp;018&nbsp;€</span></div>
-<a class="an-lien" href="#reserve">Changer mon besoin</a>
+<div class="tel-lignes" style="margin-top: 10px">
+<div><span>Réalisé, janvier à juin</span><b>29&nbsp;040&nbsp;€</b></div>
+<div><span>Encaissé, au 10 juin</span><b>22&nbsp;720&nbsp;€</b></div>
+<div><span>À encaisser d’ici décembre</span><b>19&nbsp;370&nbsp;€</b></div>
+</div>
 </section>
 </main>
 <nav class="tel-bar" aria-label="Navigation">
@@ -324,13 +445,65 @@ body { margin: 0 }
 <a href="#plus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"></circle><circle cx="12" cy="12" r="1.4"></circle><circle cx="19" cy="12" r="1.4"></circle></svg>Plus</a>
 </nav>
 </div>
-<p class="an-legende">Le chiffre passe à 52 px ; la légende de la barre devient une liste, l’encaissé y prend sa ligne. Le graphe garde sa hauteur et ne porte plus que le net : deux barres par mois ne tiennent pas dans 32 px, et les mois s’écrivent d’une lettre, comme sur Obligations.</p>
+<p class="an-legende">Le chiffre passe à 52 px, l’année au-dessus. La légende de la barre devient une liste dont chaque ligne s’ouvre (44 px), l’encaissé y prend sa ligne. Le graphe garde ses douze mois et ses paires, à 8 px la barre&nbsp;; les mois s’écrivent d’une lettre, comme sur Obligations.</p>
 </div>
 
 <!-- ── 2. La suite, en descendant ──────────────────────────────────────── -->
 <div>
 <div class="ec tel an-cadre" style="display: flex">
 <main class="e-main" style="padding-top: 16px">
+<section class="e-card" aria-labelledby="m-plafond">
+<div class="e-h"><h3 id="m-plafond">Plafond de la micro</h3><span class="e-chip ok">● Sous le plafond</span></div>
+<div class="e-lab">Tu peux encore travailler</div>
+<div class="e-num">83&nbsp;jours</div>
+<p class="e-hint">payés avant le 31 décembre, à 495&nbsp;€ la journée en moyenne.</p>
+<svg viewBox="0 0 322 64" role="img" aria-label="Plafond 2026 : 83 600 euros. 22 720 encaissés, 19 370 à encaisser, 41 510 de marge" style="width: 100%; height: auto; display: block; margin: 12px 0 4px">
+<text x="243" y="18" style="font-size: 12px; font-weight: 600; fill: var(--muted-2); text-anchor: middle">41&nbsp;510&nbsp;€ de marge</text>
+<rect x="0" y="26" width="322" height="12" rx="6" style="fill: var(--tint-2)"></rect>
+<rect x="0" y="26" width="87.5" height="12" rx="6" style="fill: var(--green)"></rect>
+<rect x="91.25" y="26.75" width="73.1" height="10.5" rx="5.25" style="fill: var(--green-deep); stroke: var(--green); stroke-width: 1.5; stroke-dasharray: 2 3"></rect>
+<text x="0" y="58" style="font-size: 12px; font-weight: 600; fill: var(--green)">encaissé</text>
+<text x="91" y="58" style="font-size: 12px; font-weight: 600; fill: var(--muted)">à encaisser</text>
+<text x="322" y="58" style="font-size: 12px; font-weight: 600; fill: var(--muted-2); text-anchor: end">plafond</text>
+</svg>
+<div class="tel-lignes">
+<div><span>Encaissé au 10 juin</span><b>22&nbsp;720&nbsp;€</b></div>
+<div><span>À encaisser d’ici décembre</span><b>19&nbsp;370&nbsp;€</b></div>
+<div><span>Ton année, projetée</span><b>42&nbsp;090&nbsp;€</b></div>
+<div><span>Plafond 2026</span><b>83&nbsp;600&nbsp;€</b></div>
+</div>
+<p class="e-hint" style="margin-top: 10px">C’est l’encaissement qui compte&nbsp;: une facture de décembre payée en janvier compte pour l’année suivante. 2025 est restée sous le sien.</p>
+</section>
+
+<section class="e-card" aria-labelledby="m-jour">
+<div class="e-h"><h3 id="m-jour">Sur une journée facturée</h3></div>
+<p class="e-hint" style="margin-bottom: 4px">ce qu’il te reste à te verser, toutes charges payées</p>
+<div class="e-li first"><span class="e-av k1">SL</span><div class="n">520&nbsp;€ HT<small>Refonte du site · dès octobre 364&nbsp;€</small></div><span class="v an-reste" style="font-size: 18px">430&nbsp;€</span></div>
+<div class="e-li"><span class="e-av k2">AN</span><div class="n">480&nbsp;€ HT<small>Identité de marque · dès octobre 335&nbsp;€</small></div><span class="v an-reste" style="font-size: 18px">396&nbsp;€</span></div>
+<div class="e-li"><span class="e-av k3">BV</span><div class="n">460&nbsp;€ HT<small>Carte &amp; menus · dès octobre 320&nbsp;€</small></div><span class="v an-reste" style="font-size: 18px">379&nbsp;€</span></div>
+<p class="e-hint" style="margin-top: 6px">Au taux légal de juillet, avec l’ACRE&nbsp;; dès octobre, sans elle.</p>
+<a class="an-lien" href="#journee">Le détail d’une journée</a>
+</section>
+
+<section class="e-card" aria-labelledby="m-faut">
+<div class="e-h"><h3 id="m-faut">Ce qu’il te faut</h3></div>
+<div class="e-lab">Jours à facturer par mois</div>
+<div class="e-num">5,6&nbsp;jours</div>
+<p class="e-hint">puis 6,6 dès octobre, sans l’ACRE. Pour te verser 2&nbsp;300&nbsp;€ et payer 77&nbsp;€ de dépenses&nbsp;: 2&nbsp;803&nbsp;€ de chiffre d’affaires par mois.</p>
+<svg viewBox="0 0 322 70" role="img" aria-label="Par mois : ton bénéfice de 2026, 3 013 euros, dépasse ton besoin de 2 300 ; ton objectif en laisserait 4 435" style="width: 100%; height: auto; display: block; margin: 14px 0 6px">
+<rect x="0" y="30" width="322" height="12" rx="6" style="fill: var(--tint-2)"></rect>
+<rect x="0" y="30" width="161.7" height="12" rx="6" style="fill: var(--green)"></rect>
+<line x1="123.4" y1="22" x2="123.4" y2="50" style="stroke: var(--amber); stroke-width: 2; stroke-dasharray: 2 4; stroke-linecap: round"></line>
+<text x="123.4" y="15" style="font-size: 12px; font-weight: 600; fill: var(--amber); text-anchor: middle">besoin</text>
+<line x1="238" y1="22" x2="238" y2="50" style="stroke: var(--muted-2); stroke-width: 2; stroke-dasharray: 2 4; stroke-linecap: round"></line>
+<text x="238" y="15" style="font-size: 12px; font-weight: 600; fill: var(--muted-2); text-anchor: middle">objectif</text>
+<text x="161.7" y="64" style="font-size: 12px; font-weight: 600; fill: var(--green); text-anchor: end">ton bénéfice par mois</text>
+</svg>
+<div class="e-li first"><div class="n">Tarif plancher<small>le plus bas qui couvre tes douze mois à venir</small></div><span class="v">149&nbsp;€</span></div>
+<div class="e-li"><div class="n">Ton objectif, en net<small>72&nbsp;000&nbsp;€ sur douze mois te laissent, par mois</small></div><span class="v">≈&nbsp;4&nbsp;435&nbsp;€</span></div>
+<a class="an-lien" href="#reserve">Changer mon besoin</a>
+</section>
+
 <section class="e-card" aria-labelledby="m-doit">
 <div class="e-h"><h3 id="m-doit">Ce qu’on te doit</h3><span class="e-chip late">▲ Une relance</span></div>
 <div class="e-num" style="margin-top: 0">6&nbsp;010&nbsp;€</div>
@@ -349,24 +522,6 @@ body { margin: 0 }
 <section class="e-card" aria-labelledby="m-an">
 <div class="e-h"><h3 id="m-an">Par rapport à l’an passé</h3><span class="e-chip">○ À venir</span></div>
 <p style="font-weight: 600; font-size: 14.5px; line-height: 1.45">Il faut douze mois d’activité pour te comparer à l’an passé&nbsp;: la comparaison viendra en octobre 2026.</p>
-<p class="e-hint" style="margin-top: 6px">L’encaissé et les jours travaillés, du 1ᵉʳ janvier au même jour.</p>
-</section>
-
-<div class="an-titre" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px"><h1 style="font-size: 19px">Sur l’année</h1><div class="e-seg" role="group" aria-label="Année des cartes ci-dessous"><a href="#2025">2025</a><a class="on" href="#2026">2026</a></div></div>
-
-<section class="e-card" aria-labelledby="m-missions">
-<div class="e-h"><h3 id="m-missions">Ce que chaque mission rapporte</h3></div>
-<div class="e-li first"><span class="e-av k0">MK</span><div class="n">Lancement de marque<small>6 j · 3&nbsp;120&nbsp;€ · 10&nbsp;% du temps</small></div><span class="v">520&nbsp;€<small style="display: block; font-family: 'Hanken Grotesk', system-ui, sans-serif; font-weight: 400; font-size: 12px; color: var(--muted); text-align: right">par jour</small></span></div>
-<div class="e-li"><span class="e-av k1">SL</span><div class="n">Refonte du site<small>28,5 j · 14&nbsp;820&nbsp;€ · 47&nbsp;%</small></div><span class="v">520&nbsp;€</span></div>
-<div class="e-li"><span class="e-av k2">AN</span><div class="n">Identité de marque<small>23,5 j · 11&nbsp;280&nbsp;€ · 39&nbsp;%</small></div><span class="v">480&nbsp;€</span></div>
-<div class="e-li"><span class="e-av k3">BV</span><div class="n">Carte &amp; menus<small>3 j · 1&nbsp;380&nbsp;€ · 5&nbsp;%</small></div><span class="v">460&nbsp;€</span></div>
-</section>
-
-<section class="e-card" aria-labelledby="m-jour">
-<div class="e-h"><h3 id="m-jour">Ce qu’une journée te rapporte</h3></div>
-<div class="e-li first"><div class="n">Tarif de tes contrats<small>sur 61 journées au planning</small></div><span class="v">502&nbsp;€</span></div>
-<div class="e-li"><div class="n">Tarif effectif<small>janvier à mai, les mois facturés</small></div><span class="v">708&nbsp;€</span></div>
-<div class="e-li"><div class="n">Il te reste d’une journée<small>prélèvements retirés</small></div><span class="v" style="font-size: 20px; color: var(--green)">426&nbsp;€</span></div>
 </section>
 </main>
 <nav class="tel-bar" aria-label="Navigation">
@@ -377,28 +532,29 @@ body { margin: 0 }
 <a href="#plus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"></circle><circle cx="12" cy="12" r="1.4"></circle><circle cx="19" cy="12" r="1.4"></circle></svg>Plus</a>
 </nav>
 </div>
-<p class="an-legende">Le tableau des missions devient une liste : jours, produit et part du temps sous le nom, le prix d’une journée à droite. « Facturé et encaissé » et « D’où vient ce que tu encaisses » suivent, comme au bureau, entre « Sur l’année » et les missions.</p>
+<p class="an-legende">La journée facturée devient une liste&nbsp;: le tarif sous le nom, ce qu’il te reste à droite, octobre en petit. « Tes clients et tes missions, en 2026 » suit, comme au bureau, en liste de cartes.</p>
 </div>
 
-<!-- ── 3. Le détail du net, en panneau ─────────────────────────────────── -->
+<!-- ── 3. Une part touchée : les dépenses, en panneau ──────────────────── -->
 <div>
 <div class="ec tel an-cadre court" style="display: flex">
 <div class="an-voile"></div>
-<div class="an-panneau" role="dialog" aria-label="Le détail du net de poche, d’octobre à mai">
+<div class="an-panneau" role="dialog" aria-labelledby="p-dep">
 <div class="an-poignee"></div>
-<h2>Le détail, d’octobre à mai</h2>
-<p class="e-hint" style="margin: 0 0 4px">Huit mois entiers. Chaque ligne vient de l’endroit qui la compte déjà ailleurs.</p>
-<div class="e-li first"><div class="n">Encaissé hors taxes<small>ce qui est arrivé sur ton compte, pour tes factures</small></div><span class="v">24&nbsp;280&nbsp;€</span></div>
-<div class="e-li"><i class="e-dot" style="background: var(--c-urssaf)"></i><div class="n">− Cotisations<small>12,3&nbsp;% puis 12,8&nbsp;% avec l’ACRE · la règle du dû</small></div><span class="v">3&nbsp;079&nbsp;€</span></div>
-<div class="e-li"><i class="e-dot" style="background: var(--c-urssaf)"></i><div class="n">− Formation professionnelle<small>0,2&nbsp;%, payée avec l’URSSAF</small></div><span class="v">49&nbsp;€</span></div>
-<div class="e-li"><i class="e-dot" style="background: var(--c-impot)"></i><div class="n">− Impôt<small>versement libératoire, 2,2&nbsp;%</small></div><span class="v">534&nbsp;€</span></div>
-<div class="e-li"><i class="e-dot" style="background: var(--c-cfe)"></i><div class="n">− CFE<small>aucun avis sur la période</small></div><span class="v">0&nbsp;€</span></div>
-<div class="e-li"><i class="e-dot" style="background: var(--bar-soft)"></i><div class="n">− Dépenses<small>payées en avril et mai, la TVA d’un achat hors de France comprise</small></div><span class="v">614&nbsp;€</span></div>
-<div class="e-foot" style="margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--line-2)"><div><span class="e-hint">= Net de poche, sur huit mois</span><div class="mono" style="font-size: 20px; font-weight: 600; color: var(--green)">20&nbsp;004&nbsp;€</div></div><span class="e-hint" style="text-align: right">÷ 8 mois<br><b class="mono" style="color: var(--text)">2&nbsp;500&nbsp;€</b></span></div>
-<div style="display: flex; gap: 8px; margin-top: 6px"><button type="button" class="an-bouton">Fermer</button></div>
+<div class="e-lab">2026 · une part de ton encaissé</div>
+<h2 id="p-dep">Dépenses</h2>
+<div class="e-num" style="margin: 2px 0 0">1&nbsp;190&nbsp;€</div>
+<p class="e-hint" style="margin: 0 0 4px">5,2&nbsp;% de tes 22&nbsp;720&nbsp;€ encaissés. Ce qu’elles t’ont coûté vraiment, de janvier au 10 juin, regroupées par poste.</p>
+<div class="e-li first"><div class="n">Coworking<small>WeWork · chaque mois depuis avril, 3 × 264&nbsp;€</small></div><span class="v">792&nbsp;€</span></div>
+<div class="e-li"><div class="n">Abonnement Adobe<small>chaque mois depuis mai · achat hors de France, la TVA que tu dois comprise</small></div><span class="v">173&nbsp;€</span></div>
+<div class="e-li"><div class="n">Déplacement client<small>SNCF · 8 juin</small></div><span class="v">89&nbsp;€</span></div>
+<div class="e-li"><div class="n">Nouveau clavier<small>Fnac Pro · 7 juin · <span style="color: var(--chip-warn); font-weight: 600">◇ sans justificatif</span></small></div><span class="v">62&nbsp;€</span></div>
+<div class="e-li"><div class="n">Assurance RC Pro<small>AXA · 1ᵉʳ juin</small></div><span class="v">38&nbsp;€</span></div>
+<div class="e-li"><div class="n">Hébergement<small>OVHcloud · 3 juin</small></div><span class="v">36&nbsp;€</span></div>
+<div style="display: flex; gap: 8px; align-items: center; justify-content: space-between; margin-top: 6px"><button type="button" class="an-bouton">Fermer</button><a class="an-lien" href="#achats">Voir dans Achats</a></div>
 </div>
 </div>
-<p class="an-legende">« Le détail, ligne à ligne » : la composition au clic, qui fait de 2&nbsp;500&nbsp;€ un nombre qu’on vérifie. Au bureau, la même liste se déplie sous la barre du net, à sa place. Cotisations et formation se séparent ici ; la barre les tient ensemble, de la couleur de l’URSSAF qui les prélève.</p>
+<p class="an-legende">Une part touchée, ou sa ligne&nbsp;: ce qui la compose, en panneau. Les dépenses n’ont pas encore de catégorie (lot 39)&nbsp;: elles se regroupent par poste, le même libellé chez le même fournisseur, et « chaque mois » se lit sur les faits, comme dans Achats.</p>
 </div>
 
 </div>
@@ -407,26 +563,30 @@ body { margin: 0 }
 <div class="an-bande" style="padding-top: 0"><h2>Ce que la maquette dit, et ce qu’elle ne dessine pas</h2></div>
 <div class="an-notes" style="padding-top: 16px">
 <div>
-<h3>« Ce qu’une journée te rapporte » : la lecture corrigée</h3>
-<p><b>Avant</b> : 400&nbsp;€ « effectifs » et « 102&nbsp;€ perdus par journée » — les 24&nbsp;430&nbsp;€ facturés divisés par les 61 journées de l’année, juin et juillet compris. Rien n’était perdu : ces deux mois ne sont simplement pas encore facturés.</p>
-<p><b>Après</b> : le tarif effectif ne lit que les mois déjà facturés, janvier à mai (34,5 journées) ; la ligne « perdu par journée » disparaît. « Ce qu’il te reste » prend le tarif des contrats et le taux de prélèvement de l’écran&nbsp;: 426&nbsp;€, au lieu de 288&nbsp;€ (le tarif effectif au taux de charges de décembre). Un seul net par journée sur la page.</p>
-<p><b>Sur la démonstration</b>, l’effectif dépasse les contrats : quatre factures de 2026 (12&nbsp;640&nbsp;€) ne se rattachent à aucune mission du planning. Aucun calcul ne rend encore ce 708&nbsp;€ : il est fait à la main, et sa règle reste à écrire.</p>
+<h3>Les mots, une fois pour toutes</h3>
+<p><b>Réalisé</b>&nbsp;: ce que tes journées d’un mois ont produit, au planning, au tarif de chaque mission. Un mois sans planning prend ce que tu as facturé pour lui (février).</p>
+<p><b>Encaissé</b>&nbsp;: ce qui est arrivé sur ton compte ce mois-là, hors taxes. C’est lui que compte le plafond, et lui que partage la barre.</p>
+<p><b>Bénéfice net après impôt</b>&nbsp;: l’encaissé, moins les cotisations, la formation, l’impôt, la CFE et les dépenses. Le « net de poche » disparaît, le mot comme le mois lissé.</p>
+<p><b>Le taux légal du mois</b>&nbsp;: chaque encaissement paie le taux de son mois — l’ACRE jusqu’à sa fin, le taux normal ensuite. Les mois à venir le suivent aussi&nbsp;: d’où les deux nombres d’une journée et du besoin, avant et après octobre.</p>
 </div>
 <div>
-<h3>Deux états que la démonstration ne produit pas</h3>
-<section class="e-card" aria-label="Net avant impôt">
-<div style="display: flex; align-items: center; gap: 10px"><span class="e-lab">Net de poche, par mois</span><span class="e-chip warn">◇ Avant impôt</span></div>
-<p class="e-hint" style="margin-top: 8px">Tes parts fiscales ne sont pas saisies : l’impôt n’est pas retiré, et il n’est pas compté pour zéro. La barre perd son segment, la ligne dit « Impôt — non calculé ».</p>
+<h3>L’alerte que la démonstration ne produit pas</h3>
+<section class="e-card" aria-label="Plafond : deux années au-dessus">
+<div class="e-h" style="margin-bottom: 6px"><h3 style="font-size: 15px">Plafond de la micro-entreprise</h3><span class="e-chip late">▲ Deux années au-dessus</span></div>
+<div class="e-lab">Pour rester sous le plafond, pose</div>
+<div class="e-num" style="font-size: 26px">7&nbsp;jours</div>
+<p class="e-hint" style="margin: 0">En 2025, 79&nbsp;300&nbsp;€ encaissés pour un plafond de 77&nbsp;700&nbsp;€. Ton année 2026, projetée à 86&nbsp;900&nbsp;€, passe aussi les 83&nbsp;600&nbsp;€.</p>
+<div class="e-alerte an-alerte-rouge" style="margin-top: 10px">▲ <span>Deux années de suite au-dessus&nbsp;: tu sortiras de la micro-entreprise le 1ᵉʳ janvier 2027.</span></div>
+<p class="e-hint" style="margin: 8px 0 0">Ou laisse 3&nbsp;300&nbsp;€ s’encaisser en janvier&nbsp;: c’est l’encaissement qui compte.</p>
 </section>
-<section class="e-card" aria-label="Plancher refusé">
-<div class="e-li first" style="padding: 0"><div class="n">Tarif plancher<small>Il faut 3 mois d’activité pour lire un plancher&nbsp;: le taux et les dépenses d’un début ne disent pas encore une année.</small></div><span class="v an-vide">—</span></div>
-</section>
+<p>Si 2025 a dépassé et que 2026 reste dessous pour l’instant, la pastille passe à l’ambre — <b>◇ 2025 au-dessus</b> — et la carte dit combien de jours restent avant que 2026 le dépasse aussi. Données fictives, hors démonstration.</p>
 </div>
 <div>
-<h3>Ce qui ne change pas, ou se décide ailleurs</h3>
-<p>Une seule commande de période : l’année, en tête de « Sur l’année ». Le haut de l’écran lit toujours les douze derniers mois entiers. Aucun bouton vert dans la page : rien ne s’y fait, tout s’y lit.</p>
-<p>« Facturé et encaissé » : un mois touché ouvre sa composition, comme aujourd’hui. Le résultat projeté y reste ; « Ce que le mois devrait rapporter » n’est pas redessiné ici et garde sa place.</p>
-<p>Les nombres sont ceux des calculs au 10 juin 2026 (<span class="mono">selecteurs.analyse</span>), tarif effectif excepté.</p>
+<h3>Ce qui part, ce qui reste</h3>
+<p><b>Partent</b>&nbsp;: le net de poche et son mois lissé, le taux de prélèvement en tuile (la barre le dit part par part&nbsp;: 15,2&nbsp;% prélevés), « Ce que chaque mois t’a laissé », « Ce qu’une journée te rapporte » et son tarif effectif, le résultat projeté, et « Facturé et encaissé » — le facturé laisse sa place au réalisé.</p>
+<p><b>Restent</b>&nbsp;: ce qu’il te faut, ce qu’on te doit, l’an passé, les clients et les missions de l’année.</p>
+<p>Une seule commande&nbsp;: l’année, en tête du bénéfice — elle gouverne le chiffre, sa répartition et leurs détails. Le reste lit 2026 ou aujourd’hui. Aucun bouton vert&nbsp;: tout s’y lit.</p>
+<p>Les nombres viennent des calculs du lot 50 et de la Trésorerie sur la démonstration&nbsp;; ceux d’une règle nouvelle — taux légal des mois à venir, projeté au 31 décembre, journée au tarif d’une mission — en sont composés à la main.</p>
 </div>
 </div>
 
