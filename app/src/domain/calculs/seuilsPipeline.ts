@@ -57,6 +57,12 @@ interface CompteDeJours {
   readonly tjms: readonly Euros[];
   readonly mois: Mois;
   readonly aujourdhui: DateISO;
+  /**
+   * Ce que des jours posés peuvent encore retirer de `dejaCompte` : le planning
+   * à venir payé avant la fin de l'année. Les factures déjà envoyées n'en sont
+   * pas — on ne « pose » pas une journée déjà facturée. Absent : tout l'est.
+   */
+  readonly amovible?: Euros;
 }
 
 /** Le tarif moyen des missions signées — celui par lequel les jours se comptent ; `null` sans tarif. */
@@ -66,6 +72,8 @@ export function tarifMoyen(tjms: readonly Euros[]): number | null {
 }
 
 const SANS_TARIF = 'aucune mission signée de l’année ne porte de tarif journalier';
+/** Le motif que l'écran reconnaît pour dire « poser des jours n'y suffit pas ». */
+export const HORS_DE_PORTEE = 'le dépassement vient de factures déjà envoyées : aucun jour posé ne le retire';
 const auTarif = (moyen: number): string => `au tarif moyen des missions signées de l’année, ${Math.round(moyen)} € par jour`;
 
 /**
@@ -104,10 +112,21 @@ export function joursFacturablesAvantSeuil(c: CompteDeJours): Resolution<number>
  * L'autre sens : combien de jours retirer de l'année pour repasser sous le
  * seuil, quand ce qui y compte déjà le dépasse — zéro sinon. Arrondi au-dessus :
  * 6,2 jours de trop, c'est 7 jours à poser, le sixième ne suffit pas.
+ *
+ * Refusé quand le dépassement excède ce que des jours posés peuvent retirer
+ * (`amovible`). Le cas du propriétaire, le 29/11 : une année projetée au-dessus
+ * du plafond par deux factures de septembre et d'octobre pas encore payées,
+ * aucune journée à venir payée avant janvier — l'écran disait « pose 9 jours »,
+ * et ces neuf jours, posés en décembre, n'auraient rien retiré de l'année :
+ * leur paiement serait tombé en janvier de toute façon.
  */
 export function joursAPoserSousLeSeuil(c: CompteDeJours): Resolution<number> {
   const moyen = tarifMoyen(c.tjms);
   if (moyen === null) return { statut: 'refuse', motif: SANS_TARIF };
+  const exces = c.dejaCompte - c.seuil;
+  if (c.amovible !== undefined && exces > c.amovible) {
+    return { statut: 'refuse', motif: HORS_DE_PORTEE };
+  }
   return {
     statut: 'hypothese',
     valeur: Math.max(0, Math.ceil((c.dejaCompte - c.seuil) / moyen)),

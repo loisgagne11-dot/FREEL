@@ -9,6 +9,7 @@ import { poidsParClient, previsionDuMoisParMission, rapportParMission } from '..
 import { type PlafondDeLAnnee, plafondDeLAnnee } from '../../state/selecteurs.tresorerie';
 import type { Faits } from '../../state/schema';
 import type { Mois } from '../../domain/types';
+import { HORS_DE_PORTEE } from '../../domain/calculs/seuilsPipeline';
 import { BarreRepartition, type TeintePart } from '../components/BarreRepartition';
 import { Montant } from '../components/Montant';
 import { eur, initiales } from '../format';
@@ -96,6 +97,10 @@ export function CartePlafond({ telephone }: { readonly telephone: boolean }) {
   const etat = ETAT_DU_PLAFOND(p);
   const dessus = p.projete > p.plafond;
   const jours = dessus ? p.joursAPoser : p.joursFacturables;
+  // Le dépassement vient de factures déjà envoyées : dire « pose N jours »
+  // promettrait un effet que ces jours n'ont pas (voir `joursAPoserSousLeSeuil`).
+  const horsDePortee = dessus && jours.statut === 'refuse' && jours.motif === HORS_DE_PORTEE;
+  const exces = p.projete - p.plafond;
   const n1 = p.anneePrecedente;
   const reduit = n1 !== null && faits.entreprise.debutActivite?.startsWith(String(n1.annee)) === true;
 
@@ -105,12 +110,21 @@ export function CartePlafond({ telephone }: { readonly telephone: boolean }) {
         <h2 id={`${id}-titre`} className={st.titreCarte}>{titre}</h2>
         <Pastille ton={etat.ton}>{etat.mot}</Pastille>
       </div>
-      <p className={st.lab}>{dessus ? 'Pour rester sous le plafond, pose' : 'Tu peux encore travailler'}</p>
-      {jours.statut === 'refuse'
-        ? <p className={st.indication} style={{ marginTop: 6 }}>Pas de compte en jours&nbsp;: {jours.motif}.</p>
-        : <p className={st.num}>{jours.valeur}&nbsp;jour{jours.valeur > 1 ? 's' : ''}</p>}
+      <p className={st.lab}>
+        {horsDePortee ? 'Au-dessus du plafond de' : dessus ? 'Pour rester sous le plafond, pose' : 'Tu peux encore travailler'}
+      </p>
+      {horsDePortee
+        ? <p className={st.num}><Montant>{eur(exces)}</Montant></p>
+        : jours.statut === 'refuse'
+          ? <p className={st.indication} style={{ marginTop: 6 }}>Pas de compte en jours&nbsp;: {jours.motif}.</p>
+          : <p className={st.num}>{jours.valeur}&nbsp;jour{jours.valeur > 1 ? 's' : ''}</p>}
       <p className={st.indication}>
-        {dessus
+        {horsDePortee
+          ? <>Ton année {p.annee}, projetée à <Montant>{eur(p.projete)}</Montant>, passe les{' '}
+            <Montant>{eur(p.plafond)}</Montant> de son plafond, et <Montant>{eur(exces - p.attenduPlanning)}</Montant> de
+            ce dépassement viennent de factures déjà envoyées&nbsp;: poser des jours n’y change rien. Seul leur
+            paiement après le 31 décembre les ferait compter pour {p.annee + 1}.</>
+          : dessus
           ? <>Ton année {p.annee}, projetée à <Montant>{eur(p.projete)}</Montant>, passe les{' '}
             <Montant>{eur(p.plafond)}</Montant> de son plafond.</>
           : telephone

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { dateISO, euros, mois } from '../types';
-import { franchissementParLePipeline, joursAPoserSousLeSeuil, joursFacturablesAvantSeuil } from './seuilsPipeline';
+import { HORS_DE_PORTEE, franchissementParLePipeline, joursAPoserSousLeSeuil, joursFacturablesAvantSeuil } from './seuilsPipeline';
 
 const attendu = (m: string, montant: number) => ({ mois: mois(m), montant: euros(montant) });
 
@@ -81,5 +81,27 @@ describe('les jours à poser pour repasser sous le seuil', () => {
   it('vaut zéro sous le seuil', () => {
     const j = calcul(42_090);
     expect(j.statut !== 'refuse' && j.valeur).toBe(0);
+  });
+
+  /*
+   * Le cas du 29/11 : l'année passe le plafond de 3 720 € par des factures
+   * déjà envoyées, et rien du planning à venir n'est payé avant janvier. « Pose
+   * 8 jours » promettait un effet que ces jours n'ont pas.
+   */
+  it('refuse de compter des jours quand le dépassement vient de factures déjà envoyées', () => {
+    const j = joursAPoserSousLeSeuil({
+      seuil: euros(83_600), dejaCompte: euros(87_320), tjms: [euros(495)],
+      mois: mois('2026-11'), aujourdhui: dateISO('2026-11-29'), amovible: euros(0)
+    });
+    expect(j.statut).toBe('refuse');
+    expect(j.statut === 'refuse' && j.motif).toBe(HORS_DE_PORTEE);
+  });
+
+  it('compte les jours quand le planning à venir payé dans l’année peut retirer le dépassement', () => {
+    const j = joursAPoserSousLeSeuil({
+      seuil: euros(83_600), dejaCompte: euros(86_900), tjms: [euros(495)],
+      mois: mois('2026-06'), aujourdhui: dateISO('2026-06-10'), amovible: euros(13_360)
+    });
+    expect(j.statut !== 'refuse' && j.valeur).toBe(7);
   });
 });

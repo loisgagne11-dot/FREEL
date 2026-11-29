@@ -487,7 +487,7 @@ export function seuilsDeLAnnee(faits: Faits, maintenant: Date = new Date()): Seu
     parLePipeline: franchissementParLePipeline(encaisse, seuil, attendus),
     auRythme: franchissementPrevu(encaisse, seuil, aujourdhui),
     joursFacturables: joursFacturablesAvantSeuil({ seuil, dejaCompte: projete, tjms, mois: m0, aujourdhui }),
-    joursAPoser: joursAPoserSousLeSeuil({ seuil, dejaCompte: projete, tjms, mois: m0, aujourdhui })
+    joursAPoser: joursAPoserSousLeSeuil({ seuil, dejaCompte: projete, tjms, mois: m0, aujourdhui, amovible: somme(planning) })
   });
   const { plafondMicro, franchiseTva } = etat.seuils;
   return {
