@@ -153,7 +153,7 @@ const reprise = (p: Partial<Recette> = {}): Recette => ({
 
 const correction = (p: Partial<SaisieCorrection> = {}): SaisieCorrection => ({
   numero: 'F-2026-0031', emiseLe: dateISO('2026-07-31'), echeanceLe: dateISO('2026-08-30'),
-  clientNom: 'Intermédiaire Démo', moisFacture: mois('2026-07'), ...p
+  clientNom: 'Intermédiaire Démo', moisFacture: mois('2026-07'), montant: euros(11_000), ...p
 });
 
 describe('corriger une facture recopiée', () => {
@@ -207,6 +207,43 @@ describe('corriger une facture recopiée', () => {
     expect(corrigerFacture('juin', correction({ numero: 'F-2026-0030', emiseLe: dateISO('2026-06-30'), echeanceLe: dateISO('2026-07-30') }), AUJOURDHUI))
       .toMatch(/juillet 2026 est déjà couverte \(2026-07-31-000007\)/);
     expect(recettes().find((r) => r.id === 'juin')?.moisFacture).toBeNull();
+  });
+
+  /*
+   * LA FAUTE DE SAISIE QUE L'ÉCART MONTRE. Juillet compte 22 journées à 500 € ;
+   * la facture a été recopiée à 11 500 €. Corrigée à 11 000 €, l'écart se
+   * referme — et la TVA suit le montant, au lieu de garder celle de 11 500 €.
+   */
+  it('corrige le montant d’une facture pas encore encaissée, et l’écart avec le planning se referme', () => {
+    semer([reprise({ encaisseeLe: null, modeReglement: null, montant: euros(11_500), tvaCollectee: euros(2300) })]);
+    expect(ligne('2026-07').ecart?.montant).toBe(500);
+    expect(corrigerFacture('rep-07', correction({ tvaCollectee: euros(2200) }), AUJOURDHUI)).toBeNull();
+    expect(recettes()[0]).toMatchObject({ montant: 11_000, tvaCollectee: 2200 });
+    expect(ligne('2026-07').ecart?.montant).toBe(0);
+  });
+
+  /*
+   * ENCAISSÉE, SON MONTANT EST AU LIVRE. Le livre des recettes se tient en ajout
+   * seul, et le trimestre qui la porte est peut-être déjà déclaré : réécrire le
+   * montant changerait un chiffre d'affaires déposé sans que rien ne le dise.
+   * Son numéro et ses dates, eux, restent ceux du miroir, et se corrigent.
+   */
+  it('refuse de toucher au montant ou à la TVA d’une facture encaissée', () => {
+    semer([reprise({ montant: euros(11_500), tvaCollectee: euros(0) })]);
+    expect(corrigerFacture('rep-07', correction(), AUJOURDHUI)).toMatch(/encaissée.*ajout seul/);
+    expect(corrigerFacture('rep-07', correction({ montant: euros(11_500), tvaCollectee: euros(2300) }), AUJOURDHUI))
+      .toMatch(/encaissée/);
+    expect(recettes()[0]).toMatchObject({ montant: 11_500, tvaCollectee: 0, numero: '2026-07-31-000007' });
+    expect(corrigerFacture('rep-07', correction({ montant: euros(11_500) }), AUJOURDHUI)).toBeNull();
+    expect(recettes()[0]).toMatchObject({ montant: 11_500, numero: 'F-2026-0031' });
+  });
+
+  /* Corriger un numéro ne doit pas inventer la TVA d'une reprise qui ne la disait pas. */
+  it('laisse inconnue la TVA d’une reprise quand ni le montant ni le taux ne changent', () => {
+    semer([reprise({ encaisseeLe: null, modeReglement: null })]);
+    expect(corrigerFacture('rep-07', correction(), AUJOURDHUI)).toBeNull();
+    expect(recettes()[0]?.tvaCollectee).toBeUndefined();
+    expect(corrigerFacture('rep-07', correction({ montant: euros(0) }), AUJOURDHUI)).toMatch(/montant hors taxes/);
   });
 
   /* Une facture annulée n'est plus qu'une trace ; son avoir la suit. */

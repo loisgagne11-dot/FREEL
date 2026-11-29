@@ -286,6 +286,129 @@ describe('les factures déjà au livre, sur leurs lignes', () => {
   });
 });
 
+describe('l’écart entre la facture et le planning', () => {
+  /** Le texte d'un élément, les espaces insécables du format français ramenés à des espaces. */
+  const texte = (e: Element): string => (e.textContent ?? '').replace(/[  ]/gu, ' ');
+
+  /* Juillet compte 22 journées à 500 € ; la facture en a recopié 23. */
+  const recopieeAvecUneJourneeDeTrop = (p: Partial<Recette> = {}) => facture({
+    id: 'r1', numero: 'F-2026-0042', emisePar: 'externe', moisFacture: mois('2026-07'),
+    emiseLe: dateISO('2026-08-03'), montant: euros(11_500), tvaCollectee: euros(0), ...p
+  });
+
+  /*
+   * LE CAS DU 29/11, À L'ÉCRAN. L'écart d'une journée ne se voyait qu'en
+   * comparant deux nombres à l'œil. La ligne le dit — en ambre, d'un signe et
+   * d'un mot —, avec les deux montants, l'écart et son équivalent en jours.
+   */
+  it('une ligne couverte qui s’écarte du planning le dit, avec ses deux montants et l’écart en jours', async () => {
+    semer([recopieeAvecUneJourneeDeTrop()]);
+    rendre();
+    const juillet = await ligne('Mission A — juillet 2026');
+    const signal = within(juillet).getByText('Écart avec le planning').closest('p') as HTMLElement;
+    expect(texte(signal)).toContain('facture 11 500 € · planning 11 000 € — +500 €, soit 1 j');
+    expect(within(signal).getByText('▲')).toBeTruthy();
+    expect(juillet.className).toMatch(/ligneEcart/);
+  });
+
+  /* Une ligne juste ne dit rien : un signal sur chaque ligne n'en serait plus un. */
+  it('une ligne dont la facture dit le planning ne porte aucun signal', async () => {
+    semer([recopieeAvecUneJourneeDeTrop({ montant: euros(11_000) })]);
+    rendre();
+    const juillet = await ligne('Mission A — juillet 2026');
+    expect(within(juillet).queryByText('Écart avec le planning')).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Écarts/ })).toBeNull();
+  });
+
+  /*
+   * DEUX GESTES, PARCE QU'IL N'Y A QUE DEUX ERREURS. Le planning, ouvert sur CE
+   * mois ; la facture, dans son volet. Aucun bouton « hors planning » : il
+   * n'aurait fait que taire l'écart.
+   */
+  it('propose de voir le planning du mois, ou de corriger la facture — rien d’autre', async () => {
+    semer([recopieeAvecUneJourneeDeTrop()]);
+    rendre();
+    const juillet = await ligne('Mission A — juillet 2026');
+    const lien = within(juillet).getByRole('link', { name: 'Voir le planning de juillet 2026' });
+    expect(lien.getAttribute('href')).toBe('#/activite/planning-2026-07');
+    expect(within(juillet).getByRole('button', { name: 'Corriger la facture' })).toBeTruthy();
+    expect(within(juillet).queryByRole('button', { name: /hors planning/i })).toBeNull();
+  });
+
+  /*
+   * LA FAUTE DE SAISIE SE CORRIGE ICI. Le volet ouvert depuis l'écart rappelle
+   * le planning de la ligne ; le bon montant dit, la TVA suit le régime — en
+   * franchise, aucune —, et la ligne cesse de signaler un écart.
+   */
+  it('corrigée depuis l’écart, la facture prend le bon montant et la ligne ne signale plus rien', async () => {
+    semer([recopieeAvecUneJourneeDeTrop()]);
+    rendre();
+    const utilisateur = userEvent.setup();
+    const juillet = await ligne('Mission A — juillet 2026');
+    await utilisateur.click(within(juillet).getByRole('button', { name: 'Corriger la facture' }));
+    const volet = await screen.findByRole('dialog', { name: 'Corriger la facture' });
+    expect(await within(volet).findByText(/une facture réellement fausse se\s+corrige dans ton logiciel, par un avoir/)).toBeTruthy();
+    expect(texte(within(volet).getByText(/Au planning de la ligne/))).toContain('22 j pour 11 000 €');
+    expect(within(volet).getByText(/Pas de TVA : tu es en franchise en base/)).toBeTruthy();
+    const champ = within(volet).getByLabelText('Montant HT');
+    await utilisateur.clear(champ);
+    await utilisateur.type(champ, '11000');
+    await utilisateur.click(within(volet).getByRole('button', { name: 'Enregistrer la correction' }));
+
+    await waitFor(() => expect(recettes()[0]).toMatchObject({ montant: 11_000, tvaCollectee: 0 }));
+    await waitFor(() => expect(within(juillet).queryByText('Écart avec le planning')).toBeNull());
+  });
+
+  /*
+   * LA TVA SUIT LE MONTANT, AU TAUX QUE PORTAIT LA FACTURE. En TVA française,
+   * corriger le hors-taxes et garder l'ancienne TVA ferait un document
+   * incohérent : 11 000 € HT portant les 2 300 € de TVA de 11 500 €.
+   */
+  it('hors franchise, la TVA se recalcule au taux de la facture quand le montant change', async () => {
+    semer([recopieeAvecUneJourneeDeTrop({ tvaCollectee: euros(2300) })]);
+    useFaits.setState((e) => ({
+      faits: { ...e.faits, entreprise: { ...e.faits.entreprise, tvaDepuis: mois('2026-01') } }
+    }));
+    rendre();
+    const utilisateur = userEvent.setup();
+    await utilisateur.click(within(await ligne('Mission A — juillet 2026')).getByRole('button', { name: 'Corriger la facture' }));
+    const volet = await screen.findByRole('dialog', { name: 'Corriger la facture' });
+    expect((await within(volet).findByLabelText('TVA') as HTMLSelectElement).value).toBe('0.2');
+    const champ = within(volet).getByLabelText('Montant HT');
+    await utilisateur.clear(champ);
+    await utilisateur.type(champ, '11000');
+    expect(texte(within(volet).getByText(/de TVA,/))).toContain('2 200 € de TVA, 13 200 € TTC');
+    await utilisateur.click(within(volet).getByRole('button', { name: 'Enregistrer la correction' }));
+    await waitFor(() => expect(recettes()[0]).toMatchObject({ montant: 11_000, tvaCollectee: 2200 }));
+  });
+
+  /* Encaissée, la facture est au livre : le volet ne propose pas un champ qu'il refuserait. */
+  it('n’offre pas de corriger le montant d’une facture encaissée, et dit le chemin de l’avoir', async () => {
+    semer([recopieeAvecUneJourneeDeTrop({ encaisseeLe: dateISO('2026-08-10'), modeReglement: 'virement' })]);
+    rendre();
+    const juillet = await ligne('Mission A — juillet 2026');
+    await userEvent.click(within(juillet).getByRole('button', { name: 'Corriger la facture' }));
+    const volet = await screen.findByRole('dialog', { name: 'Corriger la facture' });
+    expect(await within(volet).findByText(/son montant ne se corrige plus ici/)).toBeTruthy();
+    expect(within(volet).queryByLabelText('Montant HT')).toBeNull();
+  });
+
+  /* La pastille ne paraît qu'avec un écart, et ne retient que les lignes qui en portent un. */
+  it('la pastille « Écarts » compte les lignes qui s’écartent, et les filtre', async () => {
+    semer([
+      recopieeAvecUneJourneeDeTrop(),
+      facture({ id: 'r2', numero: 'F-2026-0035', emisePar: 'externe', moisFacture: mois('2026-06'), emiseLe: dateISO('2026-07-01'), montant: euros(11_000) })
+    ]);
+    rendre();
+    const pastille = await screen.findByRole('button', { name: /^Écarts/ });
+    expect(texte(pastille)).toBe('Écarts1');
+    await userEvent.click(pastille);
+    expect(screen.getAllByText('Écart avec le planning')).toHaveLength(1);
+    expect(screen.queryByText('Mission A — juin 2026', { selector: 'span' })).toBeNull();
+    expect(await ligne('Mission A — juillet 2026')).toBeTruthy();
+  });
+});
+
 /* Avec FREEL, rien ne change : le brouillon du mois propose d'émettre. */
 describe('avec FREEL', () => {
   it('le brouillon du mois reste, sans lignes', () => {

@@ -1368,6 +1368,36 @@ describe('Activité — les onglets suivent l’adresse', () => {
     expect(window.location.hash).toBe('#/activite/missions');
   });
 
+  /*
+   * « Voir le planning de mars 2026 », depuis une facture qui s'écarte du
+   * planning : on vient vérifier CE mois. Déposé sur la semaine en cours, on
+   * le chercherait à coups de flèches — et l'on corrigerait peut-être la
+   * mauvaise semaine. Une adresse saisie à la main qui ne vise aucun mois ne
+   * déplace rien.
+   */
+  it('ouvre le planning sur le mois visé, en vue mois, puis rend l’adresse de l’onglet', async () => {
+    window.location.hash = '#/activite/planning-2026-03';
+    render(<Activite />);
+    expect(screen.getByRole('status', { name: 'Période affichée' }).textContent).toBe('mars 2026');
+    expect(screen.getByRole('button', { name: /Mois$/ }).getAttribute('aria-pressed')).toBe('true');
+    await vi.waitFor(() => expect(window.location.hash).toBe('#/activite'));
+  });
+
+  /* Le mois visé est celui de l'application, que les autres écrans lisent aussi. */
+  it('déplace le mois de l’application quand c’est lui que l’écran lit', async () => {
+    window.location.hash = '#/activite/planning-2026-03';
+    const onMois = vi.fn();
+    render(<Activite mois={mois('2026-07')} onMois={onMois} />);
+    await vi.waitFor(() => expect(onMois).toHaveBeenCalledWith('2026-03'));
+  });
+
+  it('ignore une adresse de planning qui ne vise aucun mois', async () => {
+    window.location.hash = '#/activite/planning-2026-13';
+    render(<Activite />);
+    expect(screen.getByRole('button', { name: /Semaine$/ }).getAttribute('aria-pressed')).toBe('true');
+    await vi.waitFor(() => expect(window.location.hash).toBe('#/activite'));
+  });
+
   it('descend à la carte des congés sur « conges »', async () => {
     window.location.hash = '#/activite/conges';
     render(<Activite />);

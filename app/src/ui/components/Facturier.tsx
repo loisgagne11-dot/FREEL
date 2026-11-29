@@ -286,9 +286,19 @@ export function Facturier(
    * avec un autre logiciel, les mots — « Envoyée le… », « Encaissée le… » — et
    * « Corriger », que n'a pas une facture de la suite de FREEL.
    */
-  function rendreFacture(f: FactureSuivie<Recette>, contexte: ContexteDeFacture | null = null) {
+  /*
+   * Ce qui ouvre « Corriger » sur une facture, ou `undefined` quand elle ne se
+   * corrige pas ici. La rangée de la facture et l'écart de sa ligne le lisent
+   * tous deux : deux règles finiraient par offrir le geste à des factures
+   * différentes.
+   */
+  function ouvrirCorrection(f: FactureSuivie<Recette>, ligne: LigneDuFacturier | null): (() => void) | undefined {
     const corrigeable = externe && f.recette.emiseLe !== null && seCorrigeIci(f.recette)
       && f.statut !== 'annulee' && f.statut !== 'annulation';
+    return corrigeable ? () => setACorriger({ facture: f, ligne }) : undefined;
+  }
+
+  function rendreFacture(f: FactureSuivie<Recette>, contexte: ContexteDeFacture | null = null) {
     return (
       <Ligne
         key={f.recette.id}
@@ -309,7 +319,7 @@ export function Facturier(
         onOuvrirPiece={f.recette.justificatifId == null
           ? undefined
           : () => ouvrir(f.recette.justificatifId as string)}
-        onCorriger={corrigeable ? () => setACorriger({ facture: f, ligne: contexte?.ligne ?? null }) : undefined}
+        onCorriger={ouvrirCorrection(f, contexte?.ligne ?? null)}
       />
     );
   }
@@ -362,7 +372,8 @@ export function Facturier(
         ? (
           <Suspense fallback={<p role="status" className={styles.aide}>Chargement…</p>}>
             <LignesDuFacturier periode={periode} parPage={LIGNES_PAR_PAGE} rendreFacture={rendreFacture}
-              onEmettre={(ligne, complementaire) => setAEmettre({ ligne, complementaire })} />
+              onEmettre={(ligne, complementaire) => setAEmettre({ ligne, complementaire })}
+              ouvrirCorrection={ouvrirCorrection} />
           </Suspense>
         )
         : (

@@ -130,7 +130,7 @@ describe('les reprises du propriétaire, en noms de démonstration', () => {
   it('corrigée — vrai numéro, vraie date, payeur —, une reprise reste sur sa ligne', () => {
     expect(corrigerFacture('reprise-9', {
       numero: 'F-2025-0012', emiseLe: dateISO('2025-10-31'), echeanceLe: dateISO('2025-11-30'),
-      clientNom: 'Portage Démo', moisFacture: mois('2025-10')
+      clientNom: 'Portage Démo', moisFacture: mois('2025-10'), montant: euros(5000)
     }, AUJOURDHUI)).toBeNull();
     const octobre = etat().lignes.find((l) => l.mois === '2025-10' && l.missionId === 'm-portage');
     expect(octobre?.factures.map((f) => f.recette.numero)).toEqual(['F-2025-0012']);

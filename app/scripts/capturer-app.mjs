@@ -162,9 +162,11 @@ const VUES = [
   { hash: '#/factures', nom: 'factures-externe-enregistrer', externe: true,
     avantDOuvrir: 'h2:has-text("Sans mission")', ouvrir: ['Émise : Refonte du site — mai 2026, Studio Lumen'],
     attendre: '[role="dialog"] label:has-text("Numéro de la facture")', cadre: true, hauteur: 1500 },
+  /* « Corriger la facture » depuis l'écart avec le planning (29/11) : le volet
+     porte le montant, la TVA selon le régime et le planning de la ligne. */
   { hash: '#/factures', nom: 'factures-externe-corriger', externe: true,
-    avantDOuvrir: 'h2:has-text("Sans mission")', ouvrir: ['Corriger'],
-    attendre: '[role="dialog"] label:has-text("Payeur")', cadre: true, hauteur: 1200 },
+    avantDOuvrir: 'h2:has-text("Sans mission")', ouvrir: ['Corriger la facture'],
+    attendre: '[role="dialog"] label:has-text("Montant HT")', cadre: true, hauteur: 1300 },
   { hash: '#/reglages/facturation', nom: 'reglages-facturation-externe', externe: true,
     attendre: 'text=relèvent alors de ce logiciel' },
   { hash: '#/factures/clients', nom: 'factures-clients', handoff: 'activite-clients', attendre: 'h2:has-text("Carnet")' },
@@ -264,14 +266,34 @@ const VUES = [
  * facture rangée sous un autre nom que celui du payeur, ni « Corriger », que
  * n'a aucune facture de la suite de FREEL — et ce sont les deux choses que ce
  * lot change.
+ *
+ * L'ÉCART AVEC LE PLANNING (29/11). Les factures de la démonstration viennent
+ * du handoff, pas du planning : en mode « autre logiciel », huit lignes sur
+ * neuf signalaient un écart, et le signal ne se lisait plus. Ici, comme en
+ * régie, chaque facture vaut ses journées au tarif — les montants ci-dessous
+ * sont ceux du planning de la démonstration, relus sur la capture —, sauf UNE :
+ * la facture de mai de l'identité de marque, recopiée de l'autre logiciel avec
+ * une journée de trop (5,5 j facturés, 4,5 au planning). C'est le cas qui a
+ * montré l'écart chez le propriétaire, et la seule ligne qui le porte.
  */
+const MONTANTS_DU_PLANNING = new Map([
+  ['rec-001', 3380], ['rec-002', 2600], ['rec-004', 3380], ['rec-005', 3120], // Lancement de marque, oct. → janv.
+  ['rec-022', 3360], // Identité de marque, avril
+  ['rec-026', 5460] // Refonte du site : la 2026-008, émise le 4 juin, couvre juin à défaut de mois dit
+]);
+
 function faitsExternes() {
   return {
     ...JEU,
     entreprise: { ...JEU.entreprise, emissionFactures: 'externe' },
     missions: JEU.missions.map((m) => (m.id === 'mis-identite' ? { ...m, clientNom: 'Intermédiaire Démo', clientId: null } : m)),
-    recettes: [...JEU.recettes, {
-      id: 'rec-reprise-mars', clientNom: 'Atelier Novak', libelle: 'Identité de marque', montant: 3600,
+    recettes: [...JEU.recettes.map((r) => {
+      if (r.id === 'rec-025') {
+        return { ...r, numero: 'F-2026-0007', emisePar: 'externe', moisFacture: '2026-05', montant: 2640 };
+      }
+      return MONTANTS_DU_PLANNING.has(r.id) ? { ...r, montant: MONTANTS_DU_PLANNING.get(r.id) } : r;
+    }), {
+      id: 'rec-reprise-mars', clientNom: 'Atelier Novak', libelle: 'Identité de marque', montant: 2880,
       emiseLe: '2026-04-01', envoyeeLe: '2026-04-01', encaisseeLe: '2026-04-27', modeReglement: 'virement',
       numero: '2026-03-31-000001', tvaCollectee: 0, relancesLe: [], echeanceLe: '2026-05-01',
       justificatifId: null, lignes: null, emisePar: 'freel', moisFacture: null
