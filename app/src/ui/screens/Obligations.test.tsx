@@ -3,7 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { dateISO, euros } from '../../domain/types';
+import { dateISO, euros, mois } from '../../domain/types';
 import { type Client, type Faits, type Recette, faitsVides } from '../../state/schema';
 import { useFaits } from '../../state/store';
 import { chargerJeu, faitsAu, le } from '../../test/jeu-d-essai';
@@ -140,7 +140,7 @@ describe('la liste « À faire et à venir »', () => {
 
   // Ce qui reste à faire, avec son bloc date, son montant, sa pastille ; le
   // retard d'abord.
-  it('montre ce qui reste, par date, avec le retard en clair', () => {
+  it('montre ce qui reste, par palier puis par date, avec le retard en clair', () => {
     poser(essai());
     const textes = lignes().map((b) => b.textContent ?? '');
     expect(textes[0]).toMatch(/Facturation électronique/u);
@@ -374,6 +374,30 @@ describe('les dossiers des autres natures', () => {
     await userEvent.type(within(d).getByLabelText('Ton nom de famille'), 'Essai');
     await userEvent.click(within(d).getByRole('button', { name: 'Enregistrer le nom' }));
     expect(useFaits.getState().faits.entreprise.nomExploitant).toBe('Essai');
+  });
+
+  /*
+   * Déposée, la CA3 a donné l'ordre de télérèglement (29/11) : la limite à
+   * tenir n'est plus la question, le jour du débit l'est. « Limite le … »
+   * cède la place au prélèvement attendu, et la pastille dit « En cours ».
+   */
+  it('TVA : déposée, dit le prélèvement attendu à la place de la limite', async () => {
+    vi.setSystemTime(new Date('2026-12-10T09:00:00Z'));
+    poser({
+      ...faitsVides(),
+      entreprise: {
+        ...faitsVides().entreprise, tvaDepuis: mois('2025-01'), regimeTva: 'reel_normal', nomExploitant: 'Durand', codePostal: '33000'
+      },
+      recettes: [{ ...recetteSansMode(), modeReglement: 'virement', emiseLe: dateISO('2026-11-10'), encaisseeLe: dateISO('2026-11-10'), tvaCollectee: euros(200) }]
+    } as Faits);
+    const d = await ouvrirLigne(/TVA, novembre 2026 \(CA3\)/u);
+    expect(within(d).getByText(/Limite le 16 décembre 2026/u)).toBeTruthy();
+    await userEvent.click(within(d).getByRole('button', { name: 'Marquer déposée' }));
+    await userEvent.click(within(d).getByRole('button', { name: 'Enregistrer' }));
+    expect(within(d).getByText('Déclarée le 10 décembre, prélèvement attendu le 16 décembre.')).toBeTruthy();
+    expect(within(d).queryByText(/Limite le/u)).toBeNull();
+    expect(within(d).getByText('Prélèvement attendu')).toBeTruthy();
+    expect(within(d).getByText('En cours')).toBeTruthy();
   });
 
   // Une attestation se renouvelle en changeant sa date, pas en en empilant une.

@@ -64,6 +64,24 @@ describe('contenu du calendrier', () => {
   it('prévient trois jours avant chaque événement', () => {
     expect(evenements.every((e) => e.rappelJours === 3)).toBe(true);
   });
+
+  // Déclarée, une période n'appelle plus de geste ; mais le jour du débit est
+  // celui où l'argent part, et c'est à la déclaration qu'il devient sûr.
+  // L'en retirer l'aurait fait disparaître de l'agenda à ce moment précis.
+  it('garde le jour du prélèvement d’une période déclarée, en cours', () => {
+    const declare = {
+      ...compte,
+      periodesDeclarees: ['2026-10', '2026-11', '2026-12'].map((m) => (
+        { nature: 'urssaf' as const, periode: m, declareeLe: dateISO('2027-01-08') })),
+      echeances: [{
+        id: 'appel-t4', nature: 'urssaf' as const, montant: euros(1200), echeanceLe: dateISO('2027-02-01'),
+        payeeLe: null, montantPaye: null, periode: '2026-T4'
+      }]
+    };
+    const t4 = evenementsDuCalendrier(declare, dateISO('2027-01-10')).find((e) => e.titre.startsWith('URSSAF, T4 2026'));
+    expect(t4?.date).toBe('2027-02-01');
+    expect(t4?.titre).toMatch(/1\s200\s€/u);
+  });
 });
 
 /**

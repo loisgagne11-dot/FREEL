@@ -92,6 +92,13 @@ export type EtatEtape = 'a_venir' | 'a_faire' | 'en_cours' | 'en_retard' | 'fait
  * prélèvement, alors que rien n'attendait plus l'utilisateur (demande du
  * propriétaire, 29/11).
  *
+ * Ce fonctionnement est pris de la demande du 29/11 et de l'usage décrit par
+ * le propriétaire ; il n'a pas été relu sur une source officielle dans ce
+ * lot. Rien n'en dépend qui engage un montant : le dû reste celui des appels
+ * saisis, et seul le mot (« en cours » au lieu de « à faire ») en découle. Le
+ * jour exact du débit est celui de l'appel ou de la limite : s'il passe plus
+ * tôt, la ligne reste « en cours » jusqu'à ce qu'on la pointe.
+ *
  * L'impôt n'en est pas : son prélèvement ne suit aucune démarche portée par
  * sa ligne — l'avis vient de l'administration, et le solde comme les
  * acomptes passent sans geste. Il reste « à venir » puis « à pointer » ;

@@ -11,6 +11,7 @@ import { etatPilote } from '../../state/selecteurs';
 import { FournisseurToasts } from '../components/Toasts';
 import { Obligations } from './Obligations';
 import { Tresorerie } from './Tresorerie';
+import ob from './Obligations.module.css';
 
 /**
  * LES GESTES DES DEUX ANCIENNES CARTES, À LEUR NOUVELLE PLACE (lot 53, 3d).
@@ -217,16 +218,27 @@ describe('le geste « Déclarée le … pour … € »', () => {
     const titre = () => screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent ?? '')
       .find((t) => /à faire/u.test(t));
     expect(titre()).toMatch(/^Une chose à faire/u);
-    const d = await ouvrir(/URSSAF, T2 2026/u);
-    await declarerTelQuel(d);
-    const ligne = within(carteListe()).getByRole('button', { name: /URSSAF, T2 2026/u });
-    expect(ligne.textContent).toMatch(/◐En cours/u);
-    expect(ligne.textContent).toMatch(/Déclarée le 20 juillet, prélèvement attendu le 31 juillet/u);
+    const ligne = () => within(carteListe()).getByRole('button', { name: /URSSAF, T2 2026/u });
+    // À faire, sa limite ce mois-ci : le bloc date s'éclaire en ambre.
+    expect(ligne().querySelector(`.${ob.dateCeMois}`)).not.toBeNull();
+    const u = userEvent.setup();
+    const d = await ouvrir(/URSSAF, T2 2026/u, u);
+    await declarerTelQuel(d, u);
+    expect(ligne().textContent).toMatch(/◐En cours/u);
+    expect(ligne().textContent).toMatch(/Déclarée le 20 juillet, prélèvement attendu le 31 juillet/u);
+    // En cours, plus d'ambre : il n'y a plus rien à surveiller de ce côté-ci.
+    expect(ligne().querySelector(`.${ob.dateCeMois}`)).toBeNull();
     expect(within(d).getByText(/prélèvement attendu le 31 juillet\. Les chiffres/u)).toBeTruthy();
     expect(within(d).getByText('Prélèvement attendu le 31 juillet')).toBeTruthy();
     expect(within(d).getByRole('button', { name: 'Enregistrer le paiement' })).toBeTruthy();
     expect(titre()).toMatch(/^Rien à faire/u);
     expect(screen.getByRole('button', { name: /^URSSAF et formation/u }).textContent).toMatch(/Appel reçu/u);
+    // Repliée, la liste garde l'appel dans ce qui reste à payer, mais sa date
+    // n'est pas une limite : la prochaine est celle d'une chose à faire.
+    await u.click(screen.getByRole('button', { name: /^À faire et à venir/u }));
+    const resume = carteListe().textContent ?? '';
+    expect(resume).toMatch(/€ à payer · prochaine limite le /u);
+    expect(resume).not.toMatch(/prochaine limite le 31 juillet/u);
   });
 
   it('garde le montant corrigé, et la date saisie — jamais une date future', async () => {
