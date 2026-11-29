@@ -165,11 +165,22 @@ export interface SaisieCorrection {
   readonly clientNom: string;
   /** Le mois de prestation qu'elle couvre : celui de la ligne. */
   readonly moisFacture: Mois;
+  /** Le hors-taxes que porte la facture. */
+  readonly montant: Euros;
+  /**
+   * Sa TVA, quand le montant ou le taux changent. Absente, celle qu'elle porte
+   * reste : une reprise dont la TVA n'est pas connue ne doit pas s'en voir
+   * inventer une parce qu'on a corrigé son numéro.
+   */
+  readonly tvaCollectee?: Euros;
 }
+
+/** Deux montants au centime près : la saisie « 3 200,00 » ne change pas une facture à 3 200. */
+const memeMontant = (a: number, b: number): boolean => Math.abs(a - b) < 0.005;
 
 /**
  * Corrige une facture recopiée — son numéro, sa date d'émission, son échéance,
- * son payeur, son mois. Rend le motif du refus, ou `null`.
+ * son payeur, son mois, son montant. Rend le motif du refus, ou `null`.
  *
  * ─────────────────────────────────────────────────────────────────────────
  * LE MIROIR SE CORRIGE
@@ -191,6 +202,20 @@ export interface SaisieCorrection {
  * Elle ne vient pas couvrir une ligne qu'une AUTRE facture couvre déjà : ce
  * serait le doublon par un autre chemin. Aucune trace de la correction n'est
  * gardée — l'ancienne valeur est remplacée : voir la liste de sortie.
+ *
+ * ─────────────────────────────────────────────────────────────────────────
+ * LE MONTANT, TANT QU'IL N'EST PAS AU LIVRE (29/11)
+ * ─────────────────────────────────────────────────────────────────────────
+ *
+ * L'écart avec le planning appelle la correction d'une faute de saisie : la
+ * facture de 4 200 € recopiée 4 400 €. Le montant se corrige donc, et sa TVA
+ * le suit — calculée par l'écran selon le régime, comme à l'émission.
+ *
+ * Pas celui d'une facture ENCAISSÉE : son montant est au livre des recettes,
+ * qui se tient en ajout seul (`encaisserRecette` le refuse déjà), et il est
+ * peut-être déjà déclaré — le chiffre d'affaires d'un trimestre déposé
+ * changerait sous la déclaration qui le porte, sans que rien ne le dise. Une
+ * facture réellement fausse se corrige dans l'autre logiciel, par un avoir.
  */
 export function corrigerFacture(
   id: string, saisie: SaisieCorrection, aujourdhui: DateISO = dateDuJour()
@@ -215,13 +240,27 @@ export function corrigerFacture(
   const clientNom = saisie.clientNom.trim();
   if (clientNom === '') return 'Indique le payeur à qui la facture est adressée.';
   if (!FORME_MOIS.test(saisie.moisFacture)) return 'Indique le mois que la facture couvre.';
+  if (!Number.isFinite(saisie.montant) || saisie.montant <= 0) return 'Indique le montant hors taxes de la facture.';
+  const { tvaCollectee } = saisie;
+  if (tvaCollectee !== undefined && (!Number.isFinite(tvaCollectee) || tvaCollectee < 0)) {
+    return 'La TVA de la facture n’est pas un montant.';
+  }
+  const montantTouche = !memeMontant(saisie.montant, recette.montant)
+    || (tvaCollectee !== undefined && (recette.tvaCollectee == null || !memeMontant(tvaCollectee, recette.tvaCollectee)));
+  if (montantTouche && recette.encaisseeLe !== null) {
+    return `La facture ${recette.numero || 'sans numéro'} est encaissée : son montant est au livre des recettes, `
+      + 'qui se tient en ajout seul, et peut-être déjà déclaré. Si la facture de ton logiciel est fausse, '
+      + 'c’est un avoir — émis là-bas, puis « Annuler par un avoir » ici.';
+  }
   const motifDates = datesIncoherentes(
     saisie.emiseLe, saisie.echeanceLe, recette.envoyeeLe ?? null, recette.encaisseeLe, aujourdhui);
   if (motifDates !== null) return motifDates;
 
   const corrigee: Recette = {
     ...recette, numero, emiseLe: saisie.emiseLe, echeanceLe: saisie.echeanceLe, clientNom,
-    moisFacture: saisie.moisFacture, emisePar: 'externe'
+    moisFacture: saisie.moisFacture, emisePar: 'externe',
+    ...(montantTouche ? { montant: saisie.montant } : {}),
+    ...(tvaCollectee === undefined ? {} : { tvaCollectee })
   };
   const apres: Faits = { ...actuel, recettes: actuel.recettes.map((r) => (r.id === id ? corrigee : r)) };
   const doublon = ligneDejaCouverte(actuel, apres, id, aMidi(aujourdhui));

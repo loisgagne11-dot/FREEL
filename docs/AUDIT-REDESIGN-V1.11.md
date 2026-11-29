@@ -1770,3 +1770,35 @@ inchangé.
 sur la ligne et sur sa facture quand elle n'en a qu'une ; la densité des
 gestes d'une facture partie (jusqu'à six boutons) ; « Sans mission » sur la
 démonstration, qui y range six factures ponctuelles sans planning.
+
+
+## 29/11 — Factures (autre logiciel) : l'écart entre la facture et le planning
+
+Demandé le 29/11 (décision 26) : un écart est toujours une erreur, dans la
+facture ou dans le planning, et il ne se voyait qu'en comparant deux nombres à
+l'œil. Aucune maquette ne dessine le signal : il reprend la pastille d'état
+(signe + mot, direction visuelle règle 4), le trait ambre de « À émettre » et
+les boutons de ligne, et **se soumet au propriétaire sur capture**. Captures :
+`node scripts/capturer-app.mjs --ecran=factures-externe --port=4197` (et
+`--largeur=390`), Calme et Nuit, relues le 29/11. La démonstration du mode
+externe est mise en scène dans le script : ses factures valent leur planning,
+sauf celle de mai de l'identité de marque, recopiée avec une journée de trop
+(`F-2026-0007`, émise dans l'autre logiciel). Le mode FREEL est inchangé.
+
+| Endroit | Avant (28/11) | Maintenant |
+|---|---|---|
+| Une ligne couverte dont les factures ne disent pas le planning | Rien : « 2 160 € HT au planning » sur la ligne, « 2 640 € » sur sa facture, à comparer de tête | Sous la ligne : pastille ambre « ▲ Écart avec le planning », puis « facture 2 640 € · planning 2 160 € — **+480 €**, soit 1 j » (« environ » quand la division ne tombe pas juste ; rien en jours avec deux tarifs dans le mois ; « pour 2 lignes » quand une facture couvre deux missions). Trait ambre à gauche, comme « À émettre ». Deux boutons : « Voir le planning de mai 2026 », « Corriger la facture » (une par facture corrigeable, son numéro dit s'il y en a plusieurs) |
+| Une ligne juste | — | Rien de plus : pas de « rien à signaler » sur chaque ligne, le signal n'en serait plus un |
+| Filtres | Tout / À émettre / En retard / À encaisser / Encaissées | « Écarts n » après « À émettre », **seulement quand il y en a** (ou qu'il est choisi). Vide : « Aucun écart sur cette période : chaque facture dit ce que porte le planning. » |
+| Info du titre « Factures » | D'où viennent les lignes, ce qui les couvre | + une phrase : quand les factures ne disent pas le montant du planning, la ligne le signale |
+| Volet « Corriger la facture » | Numéro, émission, échéance, payeur, mois ; « corrige ici ce que porte la facture réelle » | Même volet, plus **Montant HT** (rappel dessous : « Au planning de la ligne : 4,5 j pour 2 160 € ») et la **TVA selon le régime** — le taux en TVA française, au taux que portait la facture ; « Pas de TVA : tu es en franchise en base » sinon. Phrase : « une faute de saisie se corrige ici, une facture réellement fausse se corrige dans ton logiciel, par un avoir ». Facture encaissée : le montant s'écrit sans champ, « son montant ne se corrige plus ici. Fausse, elle s'annule par un avoir » |
+| Activité, arrivée depuis « Voir le planning de… » | — | `#/activite/planning-2026-05` : Planning, **vue mois**, mai 2026, page en haut ; l'adresse redevient `#/activite`. Sondé dans Chromium (sonde, non versionnée) |
+| Téléphone (390 px) | — | La phrase passe à la ligne sous la pastille, les deux boutons s'empilent ; « soit 1 j » insécable — relu : le « j » passait seul à la ligne. « Écarts » défile avec les autres filtres |
+
+**Reste à voir par le propriétaire** : le signal lui-même (pastille ambre au
+triangle, que la direction réserve au rouge du retard dans son exemple ; la
+spécification du 29/11 le demande ainsi) ; « Corriger la facture » sur la ligne
+et « Corriger » sur sa facture, qui ouvrent le même volet ; la capture
+`-corriger` montre désormais la facture en écart, plus la reprise au nom du
+client final (son volet est le même, montant en lecture seule : elle est
+encaissée).

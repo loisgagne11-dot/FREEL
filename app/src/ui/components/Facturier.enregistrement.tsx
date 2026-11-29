@@ -3,10 +3,10 @@ import { useFaits } from '../../state/store';
 import { attacherJustificatifRecette } from '../../state/ecritures.recettes';
 import { corrigerFacture, emettreSurLaLigne } from '../../state/ecritures.lignes';
 import type { LigneDuFacturier } from '../../state/selecteurs.lignes';
-import type { Recette } from '../../state/schema';
+import type { Faits, Recette } from '../../state/schema';
 import { destinataireDe, emetteurDe } from '../../state/selecteurs.facture';
 import { dateDuJour } from '../../state/selecteurs';
-import { regimeDeLaFacture } from '../../domain/calculs/facture';
+import { type RegimeFacture, regimeDeLaFacture } from '../../domain/calculs/facture';
 import type { FactureSuivie } from '../../domain/calculs/facturier';
 import { FORMULE_PAR_DEFAUT, echeanceDe } from '../../domain/calculs/delaiPaiement';
 import { libelleDelai } from '../../domain/calculs/delaiPaiement.libelles';
@@ -17,7 +17,7 @@ import {
   type StockageJustificatifs, deposerJustificatif, motifRefusFichier
 } from '../../infra/justificatifs';
 import { Montant } from './Montant';
-import { eur, formaterJours } from '../format';
+import { eur, eurExact, formaterJours } from '../format';
 import styles from './Facturier.module.css';
 
 const TAUX = [
@@ -41,6 +41,74 @@ function lireMontant(t: string): number {
 function clientDuCarnet<C extends { readonly nom: string }>(clients: readonly C[], nom: string): C | undefined {
   const cle = cleDuNom(nom);
   return clients.find((c) => cleDuNom(c.nom) === cle);
+}
+
+/*
+ * LA TVA SELON LE RÉGIME, ET NON UN TAUX PROPOSÉ À TOUS.
+ *
+ * En franchise, la facture n'en porte pas ; à un client d'un autre État de
+ * l'Union qui a un numéro de TVA, elle est autoliquidée. Dans les deux cas
+ * la proposer ferait recopier un montant que l'autre logiciel n'a pas
+ * facturé. Le régime est celui de la rédaction (`regimeDeLaFacture`) : deux
+ * règles finiraient par ne plus s'accorder sur le même client. L'émission et
+ * la correction le lisent ici toutes deux.
+ */
+function regimeDuPayeur(faits: Faits, nom: string): RegimeFacture {
+  const client = clientDuCarnet(faits.clients, nom);
+  return regimeDeLaFacture(
+    emetteurDe(faits),
+    client === undefined
+      ? { nom, adresse: '', siret: '', pays: '', tvaIntracom: '', delaiPaiement: FORMULE_PAR_DEFAUT }
+      : destinataireDe(client)
+  );
+}
+
+/** Le taux de la liste que porte déjà une facture, ou `null` quand sa TVA n'est pas connue ou n'y tombe pas. */
+function tauxPorte(montant: number, tva: number | null | undefined): number | null {
+  if (tva == null || montant <= 0) return null;
+  return TAUX.find((t) => Math.abs(Math.round(montant * t.valeur * 100) / 100 - tva) < 0.005)?.valeur ?? null;
+}
+
+/**
+ * Le champ de TVA : le taux, en TVA française seulement ; sinon la phrase qui
+ * dit pourquoi il n'y en a pas. `tva` à `null` : la facture ne la dit pas, et
+ * le volet ne l'invente pas.
+ */
+function ChampTva(
+  { id, regime, taux, onTaux, montant, tva }: {
+    readonly id: string;
+    readonly regime: RegimeFacture;
+    readonly taux: number;
+    readonly onTaux: (t: number) => void;
+    readonly montant: number;
+    readonly tva: number | null;
+  }
+) {
+  if (regime !== 'tva_francaise') {
+    return (
+      <p className={styles.aide}>
+        {regime === 'franchise'
+          ? 'Pas de TVA : tu es en franchise en base.'
+          : 'Pas de TVA française : le client, établi dans l’Union, l’autoliquide.'}
+      </p>
+    );
+  }
+  return (
+    <p className={styles.champ}>
+      <label className={styles.libelle} htmlFor={`${id}-taux`}>TVA</label>
+      <select id={`${id}-taux`} className={styles.saisie} value={String(taux)}
+        onChange={(e) => onTaux(Number(e.target.value))}>
+        {TAUX.map((t) => <option key={t.valeur} value={String(t.valeur)}>{t.libelle}</option>)}
+      </select>
+      {tva === null
+        ? <span className={styles.aide}>Cette facture ne dit pas sa TVA : elle reste inconnue tant que ni le montant ni le taux ne changent.</span>
+        : Number.isFinite(tva) && (
+          <span className={styles.aide}>
+            <Montant>{eur(tva)}</Montant> de TVA, <Montant>{eur(montant + tva)}</Montant> TTC.
+          </span>
+        )}
+    </p>
+  );
 }
 
 /**
@@ -97,21 +165,7 @@ export function FormulaireEmission(
   const echeanceCalculee = FORME_DATE.test(emiseLe) ? echeanceDe(dateISO(emiseLe), formule) : '';
   const echeance = echeanceSaisie ?? echeanceCalculee;
 
-  /*
-   * LA TVA SELON LE RÉGIME, ET NON UN TAUX PROPOSÉ À TOUS.
-   *
-   * En franchise, la facture n'en porte pas ; à un client d'un autre État de
-   * l'Union qui a un numéro de TVA, elle est autoliquidée. Dans les deux cas
-   * la proposer ferait recopier un montant que l'autre logiciel n'a pas
-   * facturé. Le régime est celui de la rédaction (`regimeDeLaFacture`) : deux
-   * règles finiraient par ne plus s'accorder sur le même client.
-   */
-  const regime = useMemo(() => regimeDeLaFacture(
-    emetteurDe(faits),
-    client === undefined
-      ? { nom: ligne.payeur, adresse: '', siret: '', pays: '', tvaIntracom: '', delaiPaiement: FORMULE_PAR_DEFAUT }
-      : destinataireDe(client)
-  ), [faits, client, ligne.payeur]);
+  const regime = useMemo(() => regimeDuPayeur(faits, ligne.payeur), [faits, ligne.payeur]);
   const tauxRetenu = regime === 'tva_francaise' ? taux : 0;
   const montant = lireMontant(montantSaisi);
   const tva = Number.isFinite(montant) ? Math.round(montant * tauxRetenu * 100) / 100 : Number.NaN;
@@ -214,28 +268,7 @@ export function FormulaireEmission(
         </span>
       </p>
 
-      {regime === 'tva_francaise'
-        ? (
-          <p className={styles.champ}>
-            <label className={styles.libelle} htmlFor={`${id}-taux`}>TVA</label>
-            <select id={`${id}-taux`} className={styles.saisie} value={String(taux)}
-              onChange={(e) => setTaux(Number(e.target.value))}>
-              {TAUX.map((t) => <option key={t.valeur} value={String(t.valeur)}>{t.libelle}</option>)}
-            </select>
-            {Number.isFinite(tva) && (
-              <span className={styles.aide}>
-                <Montant>{eur(tva)}</Montant> de TVA, <Montant>{eur(montant + tva)}</Montant> TTC.
-              </span>
-            )}
-          </p>
-        )
-        : (
-          <p className={styles.aide}>
-            {regime === 'franchise'
-              ? 'Pas de TVA : tu es en franchise en base.'
-              : 'Pas de TVA française : le client, établi dans l’Union, l’autoliquide.'}
-          </p>
-        )}
+      <ChampTva id={id} regime={regime} taux={taux} onTaux={setTaux} montant={montant} tva={tva} />
 
       <fieldset className={styles.choix}>
         <legend className={styles.libelle}>Envoyée au client</legend>
@@ -321,11 +354,24 @@ function ChampEcheance(
  * corriger pour qu'ils disent ce que porte la facture réelle est légitime, et
  * c'est le seul geste qui reste au propriétaire pour ses reprises.
  *
- * Le montant n'y est pas : il ne se corrige pas sans toucher au chiffre
- * d'affaires déclaré, et ce n'est pas ce qu'une reprise a de faux. L'envoi et
- * le règlement ont leurs propres gestes. Le mois est proposé — celui que la
- * facture couvre aujourd'hui — et toujours écrit : redatée au 2 du mois
- * suivant, une reprise glisserait sinon sur la ligne d'après.
+ * L'envoi et le règlement ont leurs propres gestes. Le mois est proposé —
+ * celui que la facture couvre aujourd'hui — et toujours écrit : redatée au 2
+ * du mois suivant, une reprise glisserait sinon sur la ligne d'après.
+ *
+ * ─────────────────────────────────────────────────────────────────────────
+ * LE MONTANT, DEPUIS L'ÉCART AVEC LE PLANNING (29/11)
+ * ─────────────────────────────────────────────────────────────────────────
+ *
+ * Il n'y était pas : il engage le chiffre d'affaires. Mais l'écart avec le
+ * planning montre la faute de saisie — 4 400 € recopiés pour 4 200 € —, et le
+ * seul geste qui la referme est de dire le bon montant. Il se corrige donc, la
+ * TVA suivant le régime comme à l'émission. Le planning de la ligne est
+ * rappelé dessous : c'est contre lui qu'on vérifie.
+ *
+ * Pas sur une facture encaissée : son montant est au livre des recettes, qui se
+ * tient en ajout seul, et peut-être déjà déclaré. Le champ ne s'offre pas — un
+ * champ qu'on remplit pour se le voir refuser apprend à se méfier de tous les
+ * autres —, et la phrase dit le chemin : l'avoir.
  */
 export function FormulaireCorrection(
   { facture, ligne, onFini }: {
@@ -347,7 +393,20 @@ export function FormulaireCorrection(
   const [echeanceSaisie, setEcheanceSaisie] = useState<string | null>(null);
   const [clientNom, setClientNom] = useState(r.clientNom);
   const [mois, setMois] = useState<string>(moisFactureDe(r) ?? ligne?.mois ?? aujourdhui.slice(0, 7));
+  const [montantSaisi, setMontantSaisi] = useState(String(r.montant).replace('.', ','));
+  /** `null` tant qu'on n'y a pas touché : le taux de la facture, s'il se lit. */
+  const [tauxChoisi, setTauxChoisi] = useState<number | null>(null);
   const [refus, setRefus] = useState<string | null>(null);
+
+  const encaissee = r.encaisseeLe !== null;
+  const montant = lireMontant(montantSaisi);
+  const regime = useMemo(() => regimeDuPayeur(faits, clientNom), [faits, clientNom]);
+  const tauxInitial = tauxPorte(r.montant, r.tvaCollectee);
+  const taux = regime === 'tva_francaise' ? tauxChoisi ?? tauxInitial ?? 0.20 : 0;
+  /* La TVA ne se récrit que si le montant ou le taux changent : corriger le
+     numéro d'une reprise ne doit pas lui donner une TVA qu'elle ne disait pas. */
+  const inchangee = Number.isFinite(montant) && Math.abs(montant - r.montant) < 0.005 && tauxChoisi === null;
+  const tva = inchangee ? r.tvaCollectee ?? null : Math.round(montant * taux * 100) / 100;
 
   const formule = clientDuCarnet(faits.clients, clientNom)?.delaiPaiement ?? FORMULE_PAR_DEFAUT;
   /* Redatée, une reprise reprend l'échéance que son délai donne : celle d'avant
@@ -358,8 +417,10 @@ export function FormulaireCorrection(
   const autreQueLePayeur = ligne !== null && cleDuNom(clientNom) !== cleDuNom(ligne.payeur);
 
   function corriger(): void {
+    if (!Number.isFinite(montant)) { setRefus('Le montant hors taxes n’est pas un nombre.'); return; }
     const motif = corrigerFacture(r.id, {
-      numero, emiseLe: emiseLe as DateISO, echeanceLe: echeance as DateISO, clientNom, moisFacture: mois as Mois
+      numero, emiseLe: emiseLe as DateISO, echeanceLe: echeance as DateISO, clientNom, moisFacture: mois as Mois,
+      montant: euros(montant), ...(inchangee || tva === null ? {} : { tvaCollectee: euros(tva) })
     });
     if (motif !== null) { setRefus(motif); return; }
     onFini(`Facture ${numero.trim()} corrigée.`);
@@ -369,7 +430,8 @@ export function FormulaireCorrection(
     <form className={`${styles.panneau} ${styles.saisieFacture}`} noValidate onSubmit={(e) => { e.preventDefault(); corriger(); }}>
       <p className={styles.aide}>
         Avec un autre logiciel, FREEL est le miroir de celui qui fait foi&nbsp;:
-        corrige ici ce que porte la facture réelle. La correction remplace
+        une faute de saisie se corrige ici, une facture réellement fausse se
+        corrige dans ton logiciel, par un avoir. La correction remplace
         l’ancienne valeur — FREEL n’en garde pas l’historique.
       </p>
 
@@ -388,6 +450,34 @@ export function FormulaireCorrection(
       <ChampEcheance id={id} valeur={echeance} min={emiseLe}
         saisie={echeanceSaisie !== null || emiseLe === emiseAvant}
         calculee={libelleDelai(formule)} onChange={setEcheanceSaisie} />
+
+      {encaissee
+        ? (
+          <p className={styles.champ}>
+            <span className={styles.libelle}>Montant HT</span>
+            <span><Montant>{eurExact(r.montant)}</Montant></span>
+            <span className={styles.aide}>
+              Encaissée, elle est au livre des recettes, qui se tient en ajout seul&nbsp;:
+              son montant ne se corrige plus ici. Fausse, elle s’annule par un avoir.
+            </span>
+          </p>
+        )
+        : (
+          <>
+            <p className={styles.champ}>
+              <label className={styles.libelle} htmlFor={`${id}-montant`}>Montant HT</label>
+              <input id={`${id}-montant`} className={styles.saisie} inputMode="decimal" value={montantSaisi}
+                required onChange={(e) => setMontantSaisi(e.target.value)} aria-describedby={`${id}-montant-aide`} />
+              <span id={`${id}-montant-aide`} className={styles.aide}>
+                {ligne === null
+                  ? 'Celui que porte la facture de ton logiciel.'
+                  : <>Au planning de la ligne&nbsp;: {formaterJours(ligne.jours)} j pour <Montant>{eur(ligne.montant)}</Montant>.</>}
+              </span>
+            </p>
+            <ChampTva id={id} regime={regime} taux={taux} onTaux={setTauxChoisi}
+              montant={Number.isFinite(montant) ? montant : r.montant} tva={tva} />
+          </>
+        )}
 
       <p className={styles.champ}>
         <label className={styles.libelle} htmlFor={`${id}-payeur`}>Payeur</label>

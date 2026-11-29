@@ -80,7 +80,8 @@ function partsDuMois(faits: Faits, m: Mois): readonly PartDuPlanning[] {
       payeur: l.clientNom,
       entite: mission?.entites.find((e) => e.id === l.entiteId)?.nom ?? '',
       jours: l.jours,
-      montant: l.montant
+      montant: l.montant,
+      tarifs: l.tarifs
     };
   });
 }

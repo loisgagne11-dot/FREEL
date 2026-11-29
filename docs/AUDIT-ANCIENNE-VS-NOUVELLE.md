@@ -871,7 +871,24 @@ mais dérivé du planning et sans rien stocker pour la ligne.
 | Numérotation `YYYY-MM-DD-NNNNNN` (`formatInvoiceNumber`) | 🟢 | La date du numéro — le dernier jour du mois facturé — dit désormais le mois que couvre une reprise sans mois dit (`moisDuNumeroDeReprise`) |
 | Les mois travaillés sans facture (27/11) | 🟢 | Devenus les lignes « À émettre », mêmes règles de fenêtre ; une facture couvre sa ligne sous le payeur, un client opérationnel ou le payeur d'une plage — plus seulement le payeur |
 | Enregistrer une facture émise ailleurs (27/11) | 🟢 | « Émise » sur sa ligne : payeur, mois et nom de la ligne, plus de saisie libre. Une seconde facture sur une ligne couverte est **refusée par l'écriture**, sauf « facture complémentaire » dite |
-| Enregistrer une facture sans ligne (27/11, « Enregistrer une facture ») | 🚫 retiré | Il créait une recette rattachée à rien ; voir la liste de sortie (une facture sans planning derrière) |
+| Enregistrer une facture sans ligne (27/11, « Enregistrer une facture ») | 🚫 retiré | Il créait une recette rattachée à rien. Une facture « hors planning » ne revient pas : décision 26 du 29/11, voir la section suivante |
 | Corriger une facture recopiée | 🆕 | N'existait dans aucune des deux versions : numéro, date d'émission, échéance, payeur, mois. Refusé pour une facture de la suite de FREEL, un avoir, une facture annulée, ou si elle viendrait couvrir une ligne qu'une autre couvre déjà. Sans historique |
 | Les factures qu'aucune mission ne reconnaît | 🆕 | « Sans mission », sous la liste : jamais tues |
 | Rattacher une facture au mois qu'elle couvre (27/11) | 🟢 | Inchangé, déplacé sur la ligne « À émettre » ; n'est plus proposé pour une reprise dont le numéro dit déjà le mois |
+
+
+## 29/11 — Les factures d'un autre logiciel : l'écart avec le planning
+
+Demandé le 29/11 (décision 26) : en régie au TJM, la facture d'un mois vaut
+ses journées fois le tarif ; un écart est une erreur, dans la facture ou dans
+le planning. L'ancienne version ne comparait rien : elle fabriquait la facture
+depuis le planning et ne la relisait plus. Le mode FREEL garde son propre
+écart, au brouillon du mois (inchangé).
+
+| Fonction | Verdict | Détail |
+|---|---|---|
+| Comparer une facture recopiée au planning de son mois | 🆕 | Dérivé sur chaque ligne couverte (`ecartAvecLePlanning`) : facturé − planning au centime ; factures qui couvrent seulement (ni annulée ni avoir, complémentaire comprise) ; une facture pour deux missions du même payeur comparée à leurs deux plannings ; en jours au demi-jour avec un seul tarif. Rien de stocké |
+| Ouvrir le planning d'un mois depuis une facture | 🆕 | « Voir le planning de <mois> » → `#/activite/planning-AAAA-MM`, un geste : Activité sur ce mois, vue mois, puis l'adresse de l'onglet |
+| Corriger le montant d'une facture recopiée | 🆕 | Dans « Corriger » : montant HT, TVA selon le régime (au taux que portait la facture ; inchangée si ni le montant ni le taux ne bougent — une reprise sans TVA dite ne s'en voit pas inventer une). **Refusé sur une facture encaissée**, par l'écriture : le livre se tient en ajout seul |
+| Filtrer les lignes qui s'écartent | 🆕 | Pastille « Écarts n », seulement quand il y en a |
+| Enregistrer une facture hors planning | 🚫 décidé | Décision 26 (29/11) : en régie, elle n'existe pas ; l'offrir aurait fait taire un écart sans rien corriger |

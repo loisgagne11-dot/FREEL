@@ -1204,3 +1204,26 @@ FREEL, aucun nombre ne change, sauf le mois couvert d'une reprise numérotée.
 recettes de la période, au-dessus des lignes ; une facture émise sur sa ligne
 y entre (test). « Sans mission » ne retire rien de ces totaux : il ne fait
 que montrer ce qu'aucune ligne ne reconnaît.
+
+
+## 29/11 — Les factures d'un autre logiciel : l'écart avec le planning
+
+Le nombre qui manquait : la différence entre ce qu'une facture porte et ce que
+le planning de son mois compte. Les deux montants étaient à l'écran — sur la
+ligne et sur sa facture —, et la soustraction se faisait de tête ; un mois à
+21 jours facturé 22 est passé ainsi. Cinq nombres naissent, tous dérivés ;
+aucun ne change ailleurs. Le mode FREEL garde le sien (« X € de travail au
+planning n'ont pas été facturés », brouillon du mois), de signe contraire :
+voir la liste de sortie.
+
+| Nombre | Où il se lit | Avant (28/11) | Maintenant |
+|---|---|---|---|
+| Écart d'une ligne † | Factures, sous la ligne couverte, « +480 € » (mode externe) | Absent | `ecartAvecLePlanning` : Σ HT des factures qui couvrent − HT du planning, au centime par `euros` (sous le demi-centime : rien) ; annulée et avoir exclus, complémentaire comprise ; une facture qui couvre deux missions comparée à la somme de leurs plannings. Une ligne à émettre n'en a pas |
+| « facture … · planning … » † | Même phrase | Les deux montants, à deux endroits de la ligne | Les deux sommes comparées, côte à côte ; « pour 2 lignes » quand la comparaison en réunit plusieurs |
+| Écart en jours † | Même phrase, « soit 1 j » | Absent | Écart ÷ tarif, au demi-jour, **seulement avec un tarif unique** dans le mois (tarifs lus sur les journées retenues, au tarif de leur plage) ; « environ » quand la division ne tombe pas juste ; rien sous le demi-jour |
+| Compteur « Écarts » † | Filtres des lignes | Absent | Les lignes de la période qui portent un écart ; la pastille n'existe que s'il y en a |
+| TVA et TTC d'une correction † | Volet « Corriger la facture » | Absents (le montant ne s'y corrigeait pas) | Montant corrigé × taux du régime — au taux que portait la facture ; la TVA d'avant tant que ni montant ni taux ne changent |
+
+**Non-régression vérifiée** : les quatre tuiles du facturier et le montant HT
+d'une ligne ne changent pas de source ; une facture corrigée y entre à son
+nouveau montant (test : l'écart se referme). L'entrée est inchangée à l'octet.

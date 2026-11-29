@@ -135,6 +135,49 @@ describe('le montant d’une ligne', () => {
   });
 });
 
+describe('l’écart se mesure aux tarifs du planning', () => {
+  /*
+   * LE TARIF DE LA PLAGE, PAS CELUI DE LA MISSION. La mission dit 450 €, la
+   * plage 500 € : le planning valorise à 500 €, et un écart traduit en jours au
+   * tarif de la mission tomberait à côté — 500 € d'écart y feraient « environ
+   * 1 j » au lieu d'exactement un.
+   */
+  it('le tarif d’une ligne est celui qui valorise ses journées, et retombe sur son montant', () => {
+    const f: Faits = { ...faits(), missions: [{ ...mission('2026-06-01', '2026-12-31'), tjm: euros(450) }] };
+    const juin = lignesDeFacturation(f, le('2026-10-14')).lignes.find((l) => l.mois === '2026-06');
+    expect(juin?.tarifs).toEqual([500]);
+    expect(juin?.montant).toBe((juin?.jours ?? 0) * 500);
+  });
+
+  /*
+   * UN TJM QUI CHANGE AU 16 JUILLET. Dix jours à 500 €, douze à 600 € : la
+   * ligne a deux tarifs, et un écart de 600 € n'y fait ni une journée ni
+   * douze onzièmes. Il se dit en euros seulement.
+   */
+  it('deux tarifs dans le mois : l’écart se dit en euros, sans jours', () => {
+    const base = mission('2026-06-01', '2026-12-31');
+    const entite = base.entites[0] as Mission['entites'][number];
+    const deuxTarifs: Mission = {
+      ...base,
+      entites: [{
+        ...entite,
+        rythmes: [
+          { ...(entite.rythmes[0] as Mission['entites'][number]['rythmes'][number]), au: dateISO('2026-07-15') },
+          { du: dateISO('2026-07-16'), au: dateISO('2026-12-31'), parJour: { lun: 1, mar: 1, mer: 1, jeu: 1, ven: 1 }, tjm: euros(600) }
+        ]
+      }]
+    };
+    const f: Faits = {
+      ...faits([facture({ id: 'r1', emiseLe: dateISO('2026-07-31'), moisFacture: mois('2026-07'), montant: euros(12_800) })]),
+      missions: [deuxTarifs]
+    };
+    const juillet = lignesDeFacturation(f, le('2026-10-14')).lignes.find((l) => l.mois === '2026-07');
+    expect(juillet?.tarifs).toEqual([500, 600]);
+    expect(juillet?.montant).toBe(10 * 500 + 12 * 600);
+    expect(juillet?.ecart).toMatchObject({ montant: 600, enJours: null });
+  });
+});
+
 describe('une facture déjà au livre, qui ne dit pas son mois', () => {
   /*
    * La facture de juillet émise le 3 août, d'avant le schéma 29 : elle couvre

@@ -35,6 +35,7 @@ import { decalerMois } from '../../domain/calculs/periode';
 import styles from './Activite.module.css';
 import { Montant } from '../components/Montant';
 import { useRoute } from '../useRoute';
+import { moisDuPlanningVise, viseUnPlanning } from '../adressePlanning';
 import { ChoixAnnee } from '../components/ChoixAnnee';
 import { finDeVisibilite } from '../../domain/calculs/carnetDeCommandes.echeance';
 import { titreDuCarnet } from './Activite.missions.titre';
@@ -320,7 +321,7 @@ export function Activite({ mois: moisChoisi, onMois }: ProprietesActivite = {}) 
     carte?.focus({ preventScroll: true });
     setVersConges(false);
   }, [versConges, section]);
-  const [moisLocal, setMoisLocal] = useState<Mois>(() => moisCourant());
+  const [moisLocal, setMoisLocal] = useState<Mois>(() => moisDuPlanningVise(routeIci) ?? moisCourant());
   const mois = moisChoisi ?? moisLocal;
   const setMois = onMois ?? setMoisLocal;
   const annee = Number(mois.slice(0, 4));
@@ -362,8 +363,32 @@ export function Activite({ mois: moisChoisi, onMois }: ProprietesActivite = {}) 
    * rendue introuvable. Les congés ont désormais leur propre carte, toujours
    * affichée — le verrou est levé.
    */
-  const [vue, setVue] = useState<'mois' | 'semaine'>('semaine');
-  const [ancreSemaine, setAncreSemaine] = useState<DateISO>(() => dateDuJour());
+  const [vue, setVue] = useState<'mois' | 'semaine'>(() => (moisDuPlanningVise(routeIci) === null ? 'semaine' : 'mois'));
+  const [ancreSemaine, setAncreSemaine] = useState<DateISO>(() => {
+    const vise = moisDuPlanningVise(routeIci);
+    return vise === null ? dateDuJour() : `${vise}-01` as DateISO;
+  });
+
+  /* `#/activite/planning-<AAAA-MM>` (voir `adressePlanning`) : un GESTE, comme
+     `mission-<id>` — il ouvre le planning sur ce mois, en vue mois, puis
+     l'adresse redevient celle de l'onglet. Le mois visé est celui de
+     l'APPLICATION : la grille, le résumé et le compte rendu le lisent tous. La
+     semaine s'ancre au premier du mois, pour que la bascule vers « Semaine » ne
+     ramène pas à aujourd'hui. */
+  useEffect(() => {
+    if (!viseUnPlanning(routeIci)) return;
+    const vise = moisDuPlanningVise(routeIci);
+    if (vise !== null) {
+      setMois(vise);
+      setVue('mois');
+      setAncreSemaine(`${vise}-01` as DateISO);
+      /* En haut de la page : venue d'une ligne au bas des factures, la sonde
+         arrivait au milieu de la grille, son mois et ses flèches hors de vue
+         sous la barre du haut — et c'est le mois qu'on vient vérifier. */
+      document.scrollingElement?.scrollTo?.({ top: 0 });
+    }
+    window.location.replace('#/activite');
+  }, [routeIci, setMois]);
   /** La demi-journée qu'on est en train d'éditer, telle qu'on l'a cliquée. */
   const [aEditer, setAEditer] = useState<{
     readonly date: DateISO;

@@ -132,6 +132,29 @@ export function ventilerParFacturation<J extends { readonly date: DateISO }>(
   return parPayeur;
 }
 
+/**
+ * Les tarifs auxquels ces journées RETENUES sont valorisées, sans doublon.
+ *
+ * Un seul d'ordinaire ; deux quand le TJM change en cours de mois. C'est ce
+ * qui permet de dire un écart de facture en journées sans l'inventer : divisé
+ * par la moyenne de deux tarifs, un écart d'argent devient un nombre de jours
+ * que personne n'a travaillé ni facturé.
+ *
+ * La règle est celle de la valorisation (`previsionDuMois`) : le tarif de la
+ * plage à sa date, celui de la mission à défaut. Elle n'en est pas extraite —
+ * la prévision vit dans le paquet d'entrée, à quelques octets de son plafond —,
+ * et un test vérifie que les deux retombent sur le même montant.
+ */
+export function tarifsDesJoursRetenus(
+  jours: readonly { readonly date: DateISO; readonly retenu: number }[],
+  rythmes: readonly Rythme[],
+  tjmMission: Euros
+): readonly Euros[] {
+  const tarifs = new Set<Euros>();
+  for (const j of jours) if (j.retenu > 0) tarifs.add(rythmePour(j.date, rythmes)?.tjm ?? tjmMission);
+  return [...tarifs];
+}
+
 /** La clé d'un brouillon : le payeur en commun ; payeur, mission et client opérationnel sinon. */
 export function cleDuBrouillon(payeur: string, m: MissionFacturee, entiteId: string): string {
   return modeDeFacturation(m) === 'commune' ? payeur : `${payeur}\u00b7${m.id}\u00b7${entiteId}`;

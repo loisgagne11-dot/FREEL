@@ -5,7 +5,9 @@ import { type EtatDesLignes, type LigneDuFacturier, facturesARattacher, lignesDe
 import { rattacherAuMois } from '../../state/ecritures.recettes';
 import type { Recette } from '../../state/schema';
 import { type FactureSuivie, LIBELLE_STATUT } from '../../domain/calculs/facturier';
-import { type StatutLigne, cleDuNom } from '../../domain/calculs/lignesFacturation';
+import {
+  type EcartAvecLePlanning, type StatutLigne, aUnEcart, cleDuNom
+} from '../../domain/calculs/lignesFacturation';
 import { type Periode, dansLaPeriode } from '../../domain/calculs/periode';
 import type { DateISO } from '../../domain/types';
 import { Info } from './Info';
@@ -13,7 +15,8 @@ import { Montant } from './Montant';
 import { Statut, type TonStatut } from './Statut';
 import { useToast } from './Toasts';
 import { Vide } from './Vide';
-import { dateCourte, eur, formaterJours, moisLong } from '../format';
+import { dateCourte, eur, eurExact, formaterJours, moisLong } from '../format';
+import { sousRouteDuPlanning } from '../adressePlanning';
 import styles from './Facturier.module.css';
 
 /** Ce que la liste dit d'une facture qu'elle confie au facturier. */
@@ -24,20 +27,31 @@ export interface ContexteDeFacture {
   readonly auNomDe: string | null;
 }
 
-type FiltreLigne = 'tout' | 'a_emettre' | 'en_retard' | 'a_encaisser' | 'encaissee';
+type FiltreLigne = 'tout' | 'a_emettre' | 'ecarts' | 'en_retard' | 'a_encaisser' | 'encaissee';
 
-/** Les filtres des lignes. « À émettre » d'abord après « Tout » : c'est le geste qu'on vient faire. */
+/**
+ * Les filtres des lignes. « À émettre » d'abord après « Tout » : c'est le geste
+ * qu'on vient faire. « Écarts » ensuite, et seulement quand il y en a : une
+ * pastille « Écarts 0 » sur chaque ouverture apprendrait à ne plus la lire le
+ * jour où elle compte.
+ */
 const FILTRES: readonly { readonly id: FiltreLigne; readonly libelle: string }[] = [
   { id: 'tout', libelle: 'Tout' },
   { id: 'a_emettre', libelle: 'À émettre' },
+  { id: 'ecarts', libelle: 'Écarts' },
   { id: 'en_retard', libelle: 'En retard' },
   { id: 'a_encaisser', libelle: 'À encaisser' },
   { id: 'encaissee', libelle: 'Encaissées' }
 ];
 
-const retenue = (filtre: FiltreLigne, l: LigneDuFacturier): boolean =>
-  filtre === 'tout'
-  || (filtre === 'a_encaisser' ? l.statut === 'emise' || l.statut === 'envoyee' : l.statut === filtre);
+const retenue = (filtre: FiltreLigne, l: LigneDuFacturier): boolean => {
+  switch (filtre) {
+    case 'tout': return true;
+    case 'ecarts': return aUnEcart(l);
+    case 'a_encaisser': return l.statut === 'emise' || l.statut === 'envoyee';
+    default: return l.statut === filtre;
+  }
+};
 
 /* « À émettre » se dit avec le signe de l'attente (direction visuelle, règle 4) :
    ce n'est pas un retard, c'est un geste qui reste à faire. Le reste est le
@@ -77,13 +91,20 @@ const TON_LIGNE: Readonly<Record<StatutLigne, TonStatut>> = {
  * Chargé à la demande : avec FREEL, personne ne le télécharge.
  */
 export function LignesDuFacturier(
-  { periode, parPage, rendreFacture, onEmettre }: {
+  { periode, parPage, rendreFacture, onEmettre, ouvrirCorrection }: {
     readonly periode: Periode;
     /** Combien de lignes d'un coup : la règle de la liste des factures. */
     readonly parPage: number;
     readonly rendreFacture: (f: FactureSuivie<Recette>, contexte: ContexteDeFacture) => ReactNode;
     /** Ouvre le volet « Émise » d'une ligne — ou d'une facture complémentaire, dite. */
     readonly onEmettre: (l: LigneDuFacturier, complementaire: boolean) => void;
+    /**
+     * Ce qui ouvre « Corriger la facture » depuis la ligne, ou `undefined` quand
+     * la facture ne se corrige pas ici : la règle du facturier (`seCorrigeIci`),
+     * et une seule — la ligne et la facture ne doivent pas offrir le geste à
+     * des factures différentes.
+     */
+    readonly ouvrirCorrection: (f: FactureSuivie<Recette>, l: LigneDuFacturier) => (() => void) | undefined;
   }
 ) {
   const faits = useFaits((e) => e.faits);
@@ -95,6 +116,9 @@ export function LignesDuFacturier(
      mai reste en mai, que sa facture soit partie en mai ou en juin. */
   const dansPeriode = etat.lignes.filter((l) => dansLaPeriode(`${l.mois}-01` as DateISO, periode));
   const retenues = dansPeriode.filter((l) => retenue(filtre, l));
+  // Choisi, « Écarts » reste à l'écran même vidé : la dernière correction ne
+  // doit pas escamoter la pastille qu'on vient d'actionner.
+  const filtres = FILTRES.filter((f) => f.id !== 'ecarts' || filtre === 'ecarts' || dansPeriode.some(aUnEcart));
   const visibles = retenues.slice(0, limite);
   const restantes = retenues.length - visibles.length;
   // Les brouillons restent visibles quelle que soit la période, comme dans la
@@ -114,13 +138,15 @@ export function LignesDuFacturier(
               son règlement et son PDF. Une facture la couvre quand elle est de ce
               mois et au nom du payeur, d’un client opérationnel ou du payeur
               d’une plage&nbsp;: une facture reprise au nom du client final se range
-              sur la ligne de l’intermédiaire qui paie.
+              sur la ligne de l’intermédiaire qui paie. Quand ses factures ne
+              disent pas le montant du planning, la ligne le signale&nbsp;: au
+              tarif journalier, l’un des deux est faux.
             </Info>
           </h2>
         </header>
 
         <div className={styles.filtres} role="group" aria-label="Filtrer les lignes par état">
-          {FILTRES.map((f) => (
+          {filtres.map((f) => (
             <button key={f.id} type="button"
               className={`${styles.filtre} ${filtre === f.id ? styles.filtreActif : ''}`}
               aria-pressed={filtre === f.id}
@@ -135,12 +161,15 @@ export function LignesDuFacturier(
           ? (
             <Vide message={filtre === 'tout'
               ? 'Aucune ligne sur cette période : rien n’y est travaillé au planning. Élargis la période.'
-              : 'Aucune ligne dans cet état sur cette période.'} />
+              : filtre === 'ecarts'
+                ? 'Aucun écart sur cette période : chaque facture dit ce que porte le planning.'
+                : 'Aucune ligne dans cet état sur cette période.'} />
           )
           : (
             <ul className={styles.liste}>
               {visibles.map((l) => (
-                <LigneDuMois key={l.cle} ligne={l} etat={etat} rendreFacture={rendreFacture} onEmettre={onEmettre} />
+                <LigneDuMois key={l.cle} ligne={l} etat={etat} rendreFacture={rendreFacture} onEmettre={onEmettre}
+                  ouvrirCorrection={ouvrirCorrection} />
               ))}
             </ul>
           )}
@@ -185,11 +214,12 @@ export function LignesDuFacturier(
  * ou le geste qui l'attend.
  */
 function LigneDuMois(
-  { ligne, etat, rendreFacture, onEmettre }: {
+  { ligne, etat, rendreFacture, onEmettre, ouvrirCorrection }: {
     readonly ligne: LigneDuFacturier;
     readonly etat: EtatDesLignes;
     readonly rendreFacture: (f: FactureSuivie<Recette>, contexte: ContexteDeFacture) => ReactNode;
     readonly onEmettre: (l: LigneDuFacturier, complementaire: boolean) => void;
+    readonly ouvrirCorrection: (f: FactureSuivie<Recette>, l: LigneDuFacturier) => (() => void) | undefined;
   }
 ) {
   const signaler = useToast();
@@ -201,9 +231,10 @@ function LigneDuMois(
     ligne, auNomDe: cleDuNom(f.recette.clientNom) === payeur ? null : f.recette.clientNom
   });
   const aEmettre = ligne.statut === 'a_emettre';
+  const ecart = aUnEcart(ligne) ? ligne.ecart : null;
 
   return (
-    <li className={`${styles.ligneMois} ${aEmettre ? styles.ligneAEmettre : ''}`}>
+    <li className={`${styles.ligneMois} ${aEmettre ? styles.ligneAEmettre : ''} ${ecart !== null ? styles.ligneEcart : ''}`}>
       <span className={styles.ligneTitre}>
         <span className={styles.ligneLibelle}>{ligne.nom}</span>
         <span className={styles.ligneMontant}>
@@ -224,6 +255,14 @@ function LigneDuMois(
         <span aria-hidden="true">·</span>
         <span>{formaterJours(ligne.jours)} j</span>
       </span>
+
+      {ecart !== null && (
+        <EcartDeLaLigne ligne={ligne} ecart={ecart}
+          corrections={ligne.factures.flatMap((f) => {
+            const ouvrir = ouvrirCorrection(f, ligne);
+            return ouvrir === undefined ? [] : [{ facture: f, ouvrir }];
+          })} />
+      )}
 
       {aEmettre && (
         <span className={styles.ligneActions}>
@@ -266,5 +305,70 @@ function LigneDuMois(
         </button>
       )}
     </li>
+  );
+}
+
+/** Au centime quand l'un des trois nombres en a, à l'euro sinon : « 4 200 € · +0 € » dirait qu'il n'y a rien. */
+function formateurDe(e: EcartAvecLePlanning): (n: number) => string {
+  const ronds = [e.facture, e.planning, e.montant].every((n) => Number.isInteger(Math.round(n * 100) / 100));
+  return ronds ? eur : eurExact;
+}
+
+/**
+ * L'écart d'une ligne avec le planning, et les deux gestes qui le referment.
+ *
+ * ─────────────────────────────────────────────────────────────────────────
+ * DEUX GESTES, PARCE QU'IL N'Y A QUE DEUX ERREURS
+ * ─────────────────────────────────────────────────────────────────────────
+ *
+ * « Si j'ai un écart, j'ai soit une erreur dans ma facture, soit une erreur à
+ * corriger dans le planning » (29/11). Le planning s'ouvre sur le mois de la
+ * ligne ; la facture, dans son volet « Corriger ». Une facture « hors
+ * planning » n'est pas proposée : en régie, elle n'existe pas — elle aurait
+ * seulement permis de faire taire l'écart sans rien corriger.
+ *
+ * Ambre, avec un signe et un mot (direction visuelle, règle 4) : ce n'est pas
+ * un retard, c'est une chose à vérifier — mais une capture en noir et blanc
+ * doit le dire aussi. Les deux montants sont écrits, et l'écart calculé : un
+ * écart qu'on soustrait de tête est un écart qu'on ne remarque pas.
+ */
+function EcartDeLaLigne(
+  { ligne, ecart, corrections }: {
+    readonly ligne: LigneDuFacturier;
+    readonly ecart: EcartAvecLePlanning;
+    /** Les factures de la ligne qui se corrigent ici, et ce qui ouvre leur volet. */
+    readonly corrections: readonly { readonly facture: FactureSuivie<Recette>; readonly ouvrir: () => void }[];
+  }
+) {
+  const somme = formateurDe(ecart);
+  const signe = ecart.montant > 0 ? '+' : '−';
+  return (
+    <div className={styles.ecartLigne}>
+      <p className={styles.ecartPhrase}>
+        <Statut libelle="Écart avec le planning" ton="attente" signe="▲" />
+        <span>
+          facture <Montant>{somme(ecart.facture)}</Montant>
+          {' · '}planning <Montant>{somme(ecart.planning)}</Montant>
+          {/* Une facture pour deux missions se compare à leurs deux plannings :
+              le dire, sinon « planning 3 000 € » contredit les 2 000 € de la ligne. */}
+          {ecart.lignes > 1 && ` pour ${ecart.lignes} lignes`}
+          {' — '}
+          <strong className={styles.ecartMontant}><Montant>{`${signe}${somme(Math.abs(ecart.montant))}`}</Montant></strong>
+          {/* Insécables : à 390 px, le « j » passait seul à la ligne. */}
+          {ecart.enJours !== null
+            && `, soit ${ecart.enJours.exact ? '' : 'environ '}${formaterJours(Math.abs(ecart.enJours.jours))} j`}
+        </span>
+      </p>
+      <span className={styles.ligneActions}>
+        <a className={styles.actionLigne} href={`#/activite/${sousRouteDuPlanning(ligne.mois)}`}>
+          Voir le planning de {moisLong(ligne.mois)}
+        </a>
+        {corrections.map(({ facture, ouvrir }) => (
+          <button key={facture.recette.id} type="button" className={styles.actionLigne} onClick={ouvrir}>
+            Corriger la facture{corrections.length > 1 ? ` ${facture.recette.numero || 'sans numéro'}` : ''}
+          </button>
+        ))}
+      </span>
+    </div>
   );
 }

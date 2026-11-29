@@ -550,6 +550,36 @@ a.actionLigne:focus-visible {
   padding-left: 12px;
 }
 
+/* L'écart avec le planning (29/11) : le même trait ambre, « à surveiller »,
+   et la phrase sous la ligne. Pas de cadre teinté comme celui du brouillon de
+   FREEL : sur une liste de douze lignes, des encarts colorés en feraient un
+   damier (direction visuelle, règle 3) — la pastille suffit à arrêter l'œil. */
+.ligneEcart {
+  box-shadow: inset 2px 0 0 var(--amber);
+  padding-left: 12px;
+}
+
+.ecartLigne {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ecartPhrase {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ecartMontant { color: var(--text); font-weight: 620; }
+
 /* Les factures d'une ligne lui appartiennent : un filet à gauche le dit, sans
    second cadre dans la carte. */
 .facturesDeLaLigne {
@@ -605,5 +635,6 @@ a.actionLigne:focus-visible {
 
   .ligneMois:last-child { border-bottom: 1px solid var(--line); }
 
-  .ligneAEmettre { box-shadow: inset 3px 0 0 var(--amber); }
+  .ligneAEmettre,
+  .ligneEcart { box-shadow: inset 3px 0 0 var(--amber); }
 }
