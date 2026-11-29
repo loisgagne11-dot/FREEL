@@ -454,7 +454,11 @@ if (themeDemande !== undefined && themeDemande !== '' && !PALETTES.includes(them
 }
 const THEMES = themeDemande ? [themeDemande] : ['calme', 'nuit'];
 const ecranDemande = argument('ecran');
-const vues = ecranDemande ? VUES.filter((v) => v.nom.includes(ecranDemande)) : VUES;
+/* La mise en scène « en cours » ajoute à la DÉMONSTRATION son deuxième
+   trimestre déclaré : posée sur le jeu d'essai, qui l'a déjà déclaré et payé,
+   elle y aurait ajouté un second appel — une dette qui n'existe pas. */
+const vues = (ecranDemande ? VUES.filter((v) => v.nom.includes(ecranDemande)) : VUES)
+  .filter((v) => !(JEU_ESSAI && v.enCours === true));
 
 if (vues.length === 0) {
   console.error(`Aucune vue ne correspond à « ${ecranDemande} ».`);
