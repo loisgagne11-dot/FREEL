@@ -24,6 +24,7 @@ import {
   avanceLisible, etapeQuiAttend, jourMois, jourMoisCourt, moisLongDe, pastilleDe, phraseDuPrelevement, prelevementDe
 } from './Obligations.lecture';
 import type { ChampsEcheance } from './Obligations.saisie';
+import { signeAffiche } from './Obligations.signe';
 import { EditeurPiece } from './Obligations.piece';
 import styles from './Obligations.module.css';
 import g from './Obligations.gestes.module.css';
@@ -75,7 +76,7 @@ export function Dossier(p: ProprietesDossier) {
         {p.enPanneau === true
           ? <p className={styles.titrePanneau} aria-hidden="true">{o.libelle}</p>
           : <h2 className={styles.titreCarte}>{o.libelle}</h2>}
-        <Statut libelle={pastille.libelle} ton={pastille.ton} signe={pastille.signe} />
+        <Statut libelle={pastille.libelle} ton={pastille.ton} signe={signeAffiche(pastille)} />
       </div>
       <Corps {...p} />
     </div>

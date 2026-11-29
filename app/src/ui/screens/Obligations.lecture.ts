@@ -161,6 +161,8 @@ export interface Pastille {
 /**
  * Le signe d'« en cours », le même dans la pastille, sur la frise et dans sa
  * légende : un rond à moitié plein, la moitié faite et la moitié attendue.
+ * Il s'écrit ◐ ici — c'est son nom —, et se DESSINE à l'écran
+ * (`Obligations.signe`) : le caractère dépend de la police, le dessin non.
  *
  * Pas « → », le signe d'une facture envoyée : posé sur l'axe de la frise, la
  * flèche se confondait avec le trait de sa ligne, et une pastille « → » à
@@ -233,6 +235,21 @@ export function phraseDuPrelevement(o: Obligation): string | null {
   const d = o.declaration;
   if (prelevement === null || d === undefined) return null;
   return `${o.dossier === 'des' ? 'Déposée' : 'Déclarée'}${d.faiteLe === null ? '' : ` le ${jourMois(d.faiteLe)}`}, ${prelevement}`;
+}
+
+/**
+ * La même chose, sous l'intitulé d'une ligne de liste — le prélèvement
+ * D'ABORD : « Prélèvement attendu le 31 juillet · déclarée le 15 juillet ».
+ * Le dossier suit l'ordre des faits ; la ligne, elle, se coupe à deux lignes,
+ * et au téléphone l'ordre du dossier tronquait « prélèvement attendu l… » —
+ * la date qu'on venait chercher.
+ */
+export function precisionDuPrelevement(o: Obligation): string | null {
+  const prelevement = prelevementDe(o);
+  const d = o.declaration;
+  if (prelevement === null || d === undefined) return null;
+  const enTete = `P${prelevement.slice(1)}`;
+  return d.faiteLe === null ? enTete : `${enTete} · déclarée le ${jourMois(d.faiteLe)}`;
 }
 
 /**

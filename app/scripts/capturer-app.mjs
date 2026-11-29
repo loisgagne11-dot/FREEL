@@ -223,7 +223,8 @@ const VUES = [
      scène (`faitsEnCours`, horloge au 20 juillet) sans toucher au jeu
      partagé : la liste, la frise et sa légende, puis le dossier — au
      téléphone, le volet. */
-  { hash: '#/obligations', nom: 'obligations-en-cours', enCours: true, attendre: 'text=prélèvement attendu le 31 juillet' },
+  { hash: '#/obligations', nom: 'obligations-en-cours', enCours: true, attendre: 'text=prélèvement attendu le 31 juillet',
+    hauteurAuTelephone: 2300 },
   { hash: '#/obligations/urssaf-2026-T2', nom: 'obligations-en-cours-dossier', enCours: true,
     attendre: 'text=Prélèvement attendu le 31 juillet', cadreAuTelephone: true },
   { hash: '#/achats', nom: 'achats', handoff: 'achats' },
@@ -561,7 +562,11 @@ for (const theme of THEMES) {
     /* Le mode « autre logiciel » : les faits de la démonstration, le profil
        changé, posés comme ceux du Compte — et retirés après la photo, par un
        rechargement, pour que la vue suivante retrouve la démonstration. */
-    if (vue.hauteur !== undefined) await page.setViewportSize({ width: LARGEUR, height: vue.hauteur });
+    /* `hauteurAuTelephone` : au téléphone seulement, une fenêtre aussi haute
+       que la page — la barre basse, fixée à l'écran, tombait en pleine page au
+       milieu de la liste, sur la ligne même que la vue doit montrer. */
+    const hauteur = LARGEUR < 761 ? vue.hauteurAuTelephone ?? vue.hauteur : vue.hauteur;
+    if (hauteur !== undefined) await page.setViewportSize({ width: LARGEUR, height: hauteur });
     if (vue.externe === true) {
       await page.goto(`${base}#/`, { waitUntil: 'networkidle' });
       await page.evaluate((faits) => {
@@ -679,7 +684,7 @@ for (const theme of THEMES) {
     await page.screenshot({ path: join(SORTIE, `${theme}-${vue.nom}${suffixe}.png`), fullPage: pleinePage });
     capturees += 1;
     if (vue.compte !== undefined) await page.evaluate(oublierCompte);
-    if (vue.hauteur !== undefined) await page.setViewportSize({ width: LARGEUR, height: 960 });
+    if (hauteur !== undefined) await page.setViewportSize({ width: LARGEUR, height: 960 });
     if (vue.externe === true || vue.enCours === true) {
       await page.evaluate(() => {
         sessionStorage.removeItem('capture.faits');

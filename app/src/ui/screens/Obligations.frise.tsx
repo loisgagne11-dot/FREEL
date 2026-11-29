@@ -3,9 +3,10 @@ import { useLargeur } from '../useLargeur';
 import type { DateISO } from '../../domain/types';
 import type { Obligation } from '../../domain/calculs/obligations';
 import {
-  LIGNES_FRISE, LIGNE_DE_NATURE, type LigneFrise, RANG_SIGNE, SIGNE_EN_COURS, type Signe, dateDe, jourMois,
-  moisLongDe, nomDeLigne, signeDe
+  LIGNES_FRISE, LIGNE_DE_NATURE, type LigneFrise, RANG_SIGNE, type Signe, dateDe, jourMois, moisLongDe,
+  nomDeLigne, signeDe
 } from './Obligations.lecture';
+import { SigneEnCours } from './Obligations.signe';
 import styles from './Obligations.module.css';
 
 /**
@@ -235,7 +236,7 @@ export function LegendeFrise({ classe, portes }: { readonly classe: string | und
   return (
     <p className={`${styles.legende} ${classe ?? ''}`}>
       <span>● fait</span><span>◇ à faire</span>
-      {portes.has('en_cours') && <span>{SIGNE_EN_COURS} en cours</span>}
+      {portes.has('en_cours') && <span><SigneEnCours /> en cours</span>}
       <span>○ à venir</span><span>▲ en retard</span>
       {portes.has('non_suivi') && <span>◌ non suivi</span>}
     </p>

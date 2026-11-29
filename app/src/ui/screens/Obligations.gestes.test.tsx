@@ -224,8 +224,10 @@ describe('le geste « Déclarée le … pour … € »', () => {
     const u = userEvent.setup();
     const d = await ouvrir(/URSSAF, T2 2026/u, u);
     await declarerTelQuel(d, u);
-    expect(ligne().textContent).toMatch(/◐En cours/u);
-    expect(ligne().textContent).toMatch(/Déclarée le 20 juillet, prélèvement attendu le 31 juillet/u);
+    expect(ligne().textContent).toMatch(/En cours/u);
+    // Le signe ◐ est dessiné dans la pastille : écrit, la police le rendait illisible.
+    expect(ligne().querySelector(`svg.${ob.signeDessine}`)).not.toBeNull();
+    expect(ligne().textContent).toMatch(/Prélèvement attendu le 31 juillet · déclarée le 20 juillet/u);
     // En cours, plus d'ambre : il n'y a plus rien à surveiller de ce côté-ci.
     expect(ligne().querySelector(`.${ob.dateCeMois}`)).toBeNull();
     expect(within(d).getByText(/prélèvement attendu le 31 juillet\. Les chiffres/u)).toBeTruthy();

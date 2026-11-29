@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import styles from './Statut.module.css';
 
 export type TonStatut = 'ok' | 'attente' | 'retard' | 'neutre';
@@ -20,8 +21,12 @@ export function Statut(
   { libelle, ton, signe = SIGNES[ton] }: {
     readonly libelle: string;
     readonly ton: TonStatut;
-    /** Le signe du ton, sauf quand l'état en a un plus juste (« → Envoyée »). */
-    readonly signe?: string | undefined;
+    /**
+     * Le signe du ton, sauf quand l'état en a un plus juste (« → Envoyée »).
+     * Un dessin quand aucun caractère n'est sûr d'être lu : le ◐ d'« en
+     * cours » sortait de la pile de polices système comme un « ‹ » de 4 px.
+     */
+    readonly signe?: ReactNode;
   }
 ) {
   return (

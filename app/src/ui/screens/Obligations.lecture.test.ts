@@ -3,7 +3,7 @@ import { type Mois, dateISO, euros } from '../../domain/types';
 import { type Etape, type EtatEtape, type Obligation } from '../../domain/calculs/obligations';
 import {
   SIGNE_EN_COURS, anneesDuSegment, avanceLisible, dossierParDefaut, listeDeLAnnee, obligationDeLaCle, pastilleDe,
-  phraseDuPrelevement, signeDe, titreObligations
+  phraseDuPrelevement, precisionDuPrelevement, signeDe, titreObligations
 } from './Obligations.lecture';
 
 const AUJ = dateISO('2026-06-10');
@@ -162,6 +162,9 @@ describe('la pastille d’une ligne', () => {
     const passe = obligation('t2', { declaration, paiement: etape('a_pointer', '2026-07-31') });
     expect(phraseDuPrelevement(passe)).toBe('Déclarée le 15 juillet, prélèvement prévu le 31 juillet');
     expect(phraseDuPrelevement(obligation('t3', { declaration: etape('a_venir', '2026-10-31') }))).toBeNull();
+    // Sous l'intitulé, le prélèvement d'abord : tronquée à deux lignes au
+    // téléphone, la ligne coupait sa date dans l'ordre du dossier.
+    expect(precisionDuPrelevement(attendu)).toBe('Prélèvement attendu le 31 juillet · déclarée le 15 juillet');
   });
 });
 

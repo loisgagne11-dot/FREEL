@@ -5,8 +5,9 @@ import { Montant } from '../components/Montant';
 import { Statut } from '../components/Statut';
 import { eur } from '../format';
 import {
-  avanceLisible, dateDe, etapeQuiAttend, jourMois, montantLisible, moisCourt, pastilleDe, phraseDuPrelevement
+  avanceLisible, dateDe, etapeQuiAttend, jourMois, montantLisible, moisCourt, pastilleDe, precisionDuPrelevement
 } from './Obligations.lecture';
+import { signeAffiche } from './Obligations.signe';
 import styles from './Obligations.module.css';
 
 /**
@@ -89,7 +90,7 @@ function Precision({ o }: { readonly o: Obligation }) {
     const avance = avanceLisible(d.avance);
     return <>{o.dossier === 'des' ? 'Déposée' : 'Déclarée'} le {jourMois(d.faiteLe)}{avance === null ? '' : `, ${avance}`}</>;
   }
-  const prelevement = phraseDuPrelevement(o);
+  const prelevement = precisionDuPrelevement(o);
   if (prelevement !== null) return <>{prelevement}</>;
   const encaisse = o.assiette !== undefined && o.assiette > 0 && o.dossier === 'urssaf';
   return (
@@ -148,14 +149,14 @@ function Ligne(
             {montant === '—' ? '—' : <Montant>{montant}</Montant>}
           </span>
           {pastille.court === pastille.libelle
-            ? <Statut libelle={pastille.libelle} ton={pastille.ton} signe={pastille.signe} />
+            ? <Statut libelle={pastille.libelle} ton={pastille.ton} signe={signeAffiche(pastille)} />
             : (
               <>
                 <span className={styles.pastilleLongue}>
-                  <Statut libelle={pastille.libelle} ton={pastille.ton} signe={pastille.signe} />
+                  <Statut libelle={pastille.libelle} ton={pastille.ton} signe={signeAffiche(pastille)} />
                 </span>
                 <span className={styles.pastilleCourte}>
-                  <Statut libelle={pastille.court} ton={pastille.ton} signe={pastille.signe} />
+                  <Statut libelle={pastille.court} ton={pastille.ton} signe={signeAffiche(pastille)} />
                 </span>
               </>
             )}

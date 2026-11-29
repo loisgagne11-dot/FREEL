@@ -89,11 +89,14 @@ describe('la frise de l’année', () => {
       ...ob('t2-declare', 'urssaf', 'fait', '2026-07-31'), paiement: etape('en_cours', '2026-07-31')
     };
     const { rerender } = render(<FriseObligations obligations={annee} annee={2026} aujourdhui={AUJ} />);
-    expect(screen.queryByText('◐ en cours')).toBeNull();
+    expect(screen.queryByText('en cours')).toBeNull();
     rerender(<FriseObligations obligations={[...annee.filter((o) => o.id !== 't2'), declaree]} annee={2026} aujourdhui={AUJ} />);
     expect(dessin().querySelectorAll(`.${classe('moitie')}`)).toHaveLength(1);
     expect(dessin().querySelectorAll(`.${classe('losange')}`)).toHaveLength(1);
-    expect(screen.getByText('◐ en cours')).toBeTruthy();
+    // Dans la légende, le signe est dessiné, pas écrit : la police système ne
+    // portait pas ◐ partout.
+    const legende = screen.getByText('en cours');
+    expect(legende.querySelector(`svg.${classe('signeDessine')}`)).not.toBeNull();
     expect(dessin().getAttribute('aria-label')).toMatch(/URSSAF : en cours en juillet, fait en janvier et avril/u);
   });
 
