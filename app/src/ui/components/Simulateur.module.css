@@ -1,0 +1,76 @@
+/* Gabarit des simulateurs — d'après design/direction/simulateurs-colonnes.html.
+   Aucune couleur en dur. Mobile-first : une colonne, bandeau collant ;
+   au bureau, deux colonnes, résultat collant à droite. */
+
+.simulateur {
+  background: linear-gradient(160deg, var(--card-a), var(--card-b));
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: 15px 16px;
+  box-shadow: var(--sh-1);
+  margin-bottom: 12px;
+  min-width: 0;
+}
+
+.titre {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 620;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  margin: 0 0 10px;
+}
+
+.colonnes { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.saisie, .resultat { min-width: 0; }
+
+/* Le bandeau colle sous la barre du haut (≈ 56 px au téléphone) : au-dessus
+   il passerait derrière elle et le chiffre disparaîtrait au moment de saisir. */
+.bandeau {
+  position: sticky;
+  top: 60px;
+  z-index: 5;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--green);
+  background: var(--card-a);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.bandeauLibelle { font-size: 12.5px; color: var(--muted); line-height: 1.35; min-width: 0; }
+
+.bandeauValeur {
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (min-width: 761px) {
+  /* Les trois cartes prennent toute la largeur : deux colonnes ne tiennent pas
+     dans les sept colonnes de grille que gardait la carte d'impôt. */
+  .simulateur { grid-column: 1 / -1; padding: 18px; }
+  .colonnes { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+  .colonnes.seule { grid-template-columns: 1fr; }
+  .resultat {
+    position: sticky;
+    top: 16px;
+    padding: 16px;
+    border-radius: var(--r);
+    border: 1px solid var(--green-line);
+    background: var(--card-a);
+  }
+  /* Au bureau le résultat est déjà à côté de la saisie : le bandeau serait
+     un doublon. */
+  .bandeau { display: none; }
+}
+
+.bandeauLibelle::before, .bandeauValeur::before { content: attr(data-texte); }

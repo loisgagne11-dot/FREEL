@@ -6,6 +6,7 @@ import { anneeDOptionVl, plafondRfrVersementLiberatoire } from '../../domain/bar
 import { euros, mois as moisDe } from '../../domain/types';
 import { Info } from './Info';
 import { Montant } from './Montant';
+import { Simulateur } from './Simulateur';
 import { eur, pct } from '../format';
 import styles from './ComparateurVl.module.css';
 
@@ -94,9 +95,22 @@ export function ComparateurVl() {
     });
   }, [ca, caValide, parts, autres, situation, m, faits.entreprise.typeActivite]);
 
+  const bandeau = resultat === null || resultat.statut === 'refuse'
+    ? null
+    : resultat.valeur.avantage === null
+      ? { libelle: 'Les deux régimes coûtent la même chose', valeur: eur(0) }
+      : {
+        libelle: resultat.valeur.avantage === 'bareme'
+          ? 'Le barème te coûterait moins que le versement'
+          : 'Le versement te coûterait moins que le barème',
+        valeur: `− ${eur(euros(Math.abs(resultat.valeur.ecart)))}`
+      };
+
   return (
-    <section className={styles.carte} aria-labelledby={`${id}-titre`}>
-      <h2 id={`${id}-titre`} className={styles.titreCarte}>
+    <Simulateur
+      idTitre={`${id}-titre`}
+      bandeau={bandeau}
+      titre={<>
         Versement libératoire ou barème&nbsp;?
         <Info libelle="Ce que compare cet outil">
           Le versement libératoire est un pourcentage du chiffre
@@ -106,14 +120,15 @@ export function ComparateurVl() {
           les comparer directement — on mesure ce que l’activité AJOUTE à
           l’impôt du foyer, et c’est ce surcroît qui se compare aux 2,2&nbsp;%.
         </Info>
-      </h2>
-
-      <p className={styles.echeance} role="note">
-        L’option s’exerce <strong>avant le 30 septembre</strong> de cette année
-        pour s’appliquer à l’année prochaine. Passée cette date, le choix vaut
-        douze mois.
-      </p>
-
+      </>}
+      intro={
+        <p className={styles.echeance} role="note">
+          L’option s’exerce <strong>avant le 30 septembre</strong> de cette année
+          pour s’appliquer à l’année prochaine. Passée cette date, le choix vaut
+          douze mois.
+        </p>
+      }
+      saisie={
       <div className={styles.champs}>
         <p className={styles.champ}>
           <label className={styles.libelle} htmlFor={`${id}-ca`}>
@@ -194,7 +209,8 @@ export function ComparateurVl() {
           </span>
         </p>
       </div>
-
+      }
+      resultat={<>
       {resultat === null && (
         <p className={styles.attente}>Saisis un chiffre d’affaires pour comparer.</p>
       )}
@@ -308,6 +324,7 @@ export function ComparateurVl() {
           simulateur officiel de l’administration fiscale reste l’arbitre.
         </p>
       </details>
-    </section>
+      </>}
+    />
   );
 }

@@ -15,6 +15,7 @@ import styles from './Outils.module.css';
 import { Montant } from '../components/Montant';
 import { ComparateurVl } from '../components/ComparateurVl';
 import { CarteCfe } from '../components/CarteCfe';
+import { Simulateur } from '../components/Simulateur';
 
 /**
  * Écran Simulateurs — l'impôt, le régime, la CFE (ex Outils › Impôt & CFE).
@@ -106,8 +107,12 @@ export function Outils({ annee, onAnnee }: ProprietesOutils = {}) {
 
       <CarteCfe />
 
-      <section className={styles.carte} aria-labelledby="titre-ir">
-        <h2 id="titre-ir" className={styles.titreCarte}>
+      <Simulateur
+        idTitre="titre-ir"
+        bandeau={simulation === null || 'refus' in simulation
+          ? null
+          : { libelle: 'Impôt estimé', valeur: eur(simulation.impot) }}
+        titre={<>
           Impôt sur le revenu
           <Info libelle="Explication du calcul de l’impôt">
             Le calcul part du chiffre d’affaires encaissé, applique l’abattement
@@ -115,8 +120,8 @@ export function Outils({ annee, onAnnee }: ProprietesOutils = {}) {
             tranche. Il ne tient pas compte de tes autres revenus ni de ton
             nombre de parts : c’est un ordre de grandeur, pas une déclaration.
           </Info>
-        </h2>
-
+        </>}
+        saisie={
         <label className={styles.champ}>
           <span className={styles.libelleChamp}>Chiffre d’affaires encaissé sur l’année</span>
           <input
@@ -132,7 +137,8 @@ export function Outils({ annee, onAnnee }: ProprietesOutils = {}) {
             En euros. Le montant réellement encaissé, pas le montant facturé.
           </span>
         </label>
-
+        }
+        resultat={<>
         {simulation === null && (
           <p className={styles.attente}>
             Saisis un montant pour voir l’estimation.
@@ -180,7 +186,8 @@ export function Outils({ annee, onAnnee }: ProprietesOutils = {}) {
             </button>
           </>
         )}
-      </section>
+        </>}
+      />
 
       <Sheet
         ouvert={detailOuvert}
