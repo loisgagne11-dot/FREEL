@@ -370,9 +370,9 @@ Tout est consigné dans les trois inventaires (`AUDIT-GRAPHES-ET-INDICATEURS` 4/
 
 | Ligne | État |
 |---|---|
-| Palette des charges validée au script dans les deux thèmes ; un état se dit en un signe et un mot ; les couleurs d'état ne servent jamais de série | ⬜ |
-| Enveloppes en liste (repliée quand tout est couvert) ; plus de donut | ◐ Trésorerie faite au lot 49 (21/11) : « Ce qui est dû » en liste, plus de donut ni de vignettes ; reste à vérifier les autres écrans |
-| Chaque graphique lisible à 390 px ; aucun texte sous 12 px hors étiquettes d'axe | ⬜ |
+| Palette des charges validée au script dans les deux thèmes ; un état se dit en un signe et un mot ; les couleurs d'état ne servent jamais de série | ✅ 4/12 — `verifier:palette` (daltonisme, quatre thèmes) : voisines de l'empilement au-dessus de la cible ; **impôt/TVA se confondent en protanopie** (ΔE 1,9 en sombre) — non voisines, le nom reste écrit ; mutation : TVA posée sur l'ambre → échec nommé. Vert = « à toi », ambre = seuil, comme la maquette ; aucun état n'est une série |
+| Enveloppes en liste (repliée quand tout est couvert) ; plus de donut | ✅ 4/12 — aucun donut dans le code (`AnneauSeuil` jauge un seuil) ; liste faite au lot 49 |
+| Chaque graphique lisible à 390 px ; aucun texte sous 12 px hors étiquettes d'axe | ✅ 4/12 — `verifier:graphes` mesure le rendu (corps × échelle du SVG) sur sept écrans et deux thèmes ; l'axe se déclare par `data-axe`. Le calendrier du planning (cases de 8 à 11 px), les listes et pastilles ne sont pas des graphiques : **reportés au lot 30** |
 
 ### Lot 55 — Listes, formulaires, clôture du mois
 

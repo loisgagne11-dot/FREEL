@@ -144,7 +144,7 @@ export function BarrePinceaux({
   };
 
   return (
-    <div className={styles.barre}>
+    <div className={styles.barre} data-hors-graphe="">
       {/* L'étiquette et son « i » sur leur ligne : à côté des puces, le « i »
           passait seul à la ligne dès qu'elles en remplissaient une. */}
       <div className={styles.tete}>

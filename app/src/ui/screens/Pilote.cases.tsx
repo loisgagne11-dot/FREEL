@@ -141,7 +141,7 @@ function CaseDouzeMois({ t }: { readonly t: TresorerieDouzeMois }) {
         {t.pointBas !== null && (
           <span className={styles.etiqBas}>point bas · <Montant>{eur(t.pointBas.montant)}</Montant> en {moisSeul(t.pointBas.mois)}</span>
         )}
-        <div className={styles.axe}>
+        <div className={styles.axe} data-axe="">
           {t.mois.map((m, i) => (
             <span key={m.mois} className={i === iAuj ? styles.axeCourant : undefined}>
               {i % 3 === (iAuj < 0 ? 0 : iAuj % 3) ? MOIS_COURTS[rangDuMois(`${m.mois}-01`)] : ''}

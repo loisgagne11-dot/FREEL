@@ -942,3 +942,7 @@ non payé, déclaré ou non.
 | Flux d'un autre mois (navigateur de mois) | 🟢 déménagé | À la Trésorerie, dans l'en-tête de la carte du flux ; le Pilote n'a plus de commande de période |
 | Carte Santé (cinq constats, phrase, autonomie) | ⚠️ changé | Les constats viennent des mêmes sujets : « À faire » les porte un par un ; l'autonomie passe dans le héros ; la phrase de synthèse en une ligne disparaît |
 | Décisions du jour | 🟢 renommé | « À faire », dans la grille des quatre cases |
+
+### Lot 54 — Graphiques (4/12)
+
+Aucune fonction ajoutée ni retirée. Deux contrôles automatiques nouveaux (`verifier:palette`, `verifier:graphes`) ; le détail est dans `AUDIT-GRAPHES-ET-INDICATEURS.md`.

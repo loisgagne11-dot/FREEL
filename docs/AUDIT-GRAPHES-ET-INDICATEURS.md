@@ -1337,3 +1337,13 @@ l'élément va. Une ligne « ⬜ » n'est pas rangée : le lot n'est pas fini.
 | Les trois lignes du flux mènent à `#/obligations/<id>` | Sous-titre : la date du jour et le constat (« Rien d'urgent » / « N retards à traiter ») ; le repère « Solde compte » de l'en-tête est retiré (le solde est dans l'équation) | ✅ |
 | Activité : jours signés des quatre prochains mois (la barre dit l'échelle, « — » au-delà d'un contrat) | ✅ |
 | Case « prochaines échéances » : mène à Obligations (le dû par charge ne porte pas l'identifiant d'un dossier) ; « À faire » mène déjà au dossier | ◐ |
+
+## Lot 54 — Graphiques (4/12)
+
+| Ce qui se lit | Constat | État |
+|---|---|---|
+| Couleurs des quatre charges (frise, barres) | **Mesurées** par `verifier:palette` (OKLab ×100, protanopie et déutéranopie de Machado 2009) sur les quatre thèmes : les voisines de l'empilement (impôt, URSSAF, TVA, CFE) passent la cible ; **impôt/TVA se confondent** en protanopie (ΔE 1,9 en sombre et nuit, 3,8 en calme et clair) — la promesse de `DIRECTION-VISUELLE` ne portait que sur l'ordre d'empilement, ce que le script garde. Le nom reste écrit à côté de chaque teinte | ✅ avertissement assumé |
+| Vert / ambre dans les graphes | Vert = « à toi » (courbe du solde, entrées), ambre = seuil (réserve, point bas) : la maquette `tresorerie.html` fait de même ; aucun état n'est une série | ✅ |
+| Texte de graphique à 390 px | `verifier:graphes` mesure le rendu (corps × échelle du SVG) sur sept écrans, deux thèmes : plus rien sous 12 px hors `data-axe` (étiquettes d'axe). Remontés à 12 : repères du Pilote, valeurs de la frise des missions, carte du flux, « mois en chiffres », capacités de la vue Année | ✅ |
+| Enveloppes en liste, pas de donut | Aucun donut dans le code (l'anneau de `AnneauSeuil` jauge un seuil, pas une répartition) ; la Trésorerie est en liste depuis le lot 49 | ✅ |
+| Calendrier du planning (cases de 8 à 11 px), listes, pastilles d'état | **Hors graphique** : reportés au lot 30 (contrôle visuel final) | ⬜ lot 30 |

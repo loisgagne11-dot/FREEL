@@ -39,7 +39,7 @@
   align-items: center;
   gap: 4px;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 560;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -47,7 +47,7 @@
 }
 .titreCarte::before { content: '→'; }
 
-.indice { font-size: 11px; color: var(--muted-2); }
+.indice { font-size: 12px; color: var(--muted-2); }
 
 /* Trois colonnes côte à côte À TOUTE LARGEUR, y compris sur téléphone.
    C'est le choix de la spec (`v1.11.css` : `.flux3{repeat(3,1fr);gap:10px}`) et
@@ -79,7 +79,7 @@
   align-items: center;
   gap: 6px;
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--muted-2);
@@ -103,7 +103,7 @@
 
 .note {
   margin: 0;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.45;
   color: var(--muted);
   min-width: 0;
@@ -187,7 +187,7 @@ button.item {
   flex-shrink: 0;
   padding: 2px 8px;
   border-radius: 999px;
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 560;
   white-space: nowrap;
 }
@@ -268,8 +268,8 @@ button.item {
 .bloc { min-width: 0; }
 
 .titreBloc {
-  font-size: 10.5px;
-  letter-spacing: 0.11em;
+  font-size: 12px;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
   color: var(--muted-2);
   font-weight: 620;
@@ -322,7 +322,7 @@ button.item {
   .sousLesColonnes { display: none; }
   .colonnes { gap: 18px; }
   .colonne + .colonne { padding-left: 18px; }
-  .libelle { font-size: 10.5px; letter-spacing: 0.11em; }
+  .libelle { font-size: 12px; letter-spacing: 0.02em; }
   .montant { font-size: 22px; }
   .note { font-size: 12px; line-height: 1.5; }
   .details { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
