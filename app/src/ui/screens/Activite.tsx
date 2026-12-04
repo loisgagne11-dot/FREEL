@@ -66,6 +66,9 @@ const OngletAnalyse = composantALaDemande(() => import('./Activite.analyse')
  * La carte arrive avec son onglet ; l'atelier, qui emporte le document et sa
  * feuille autonome, à son ouverture seulement.
  */
+const ClotureDuMois = composantALaDemande(() => import('./Activite.cloture')
+  .then((m) => m.ClotureDuMois), true);
+
 const CarteCra = composantALaDemande(() => import('./Outils.craCarte')
   .then((m) => m.CarteCra), true);
 const GenerateurCra = composantALaDemande(() => import('./Outils.cra')
@@ -136,7 +139,7 @@ function EnAttenteDeFormulaire() {
  * viennent de `domain/calculs/activite.ts`.
  */
 
-type Section = 'charge' | 'missions' | 'compte-rendu' | 'analyse';
+type Section = 'charge' | 'missions' | 'compte-rendu' | 'cloture' | 'analyse';
 
 /**
  * L'onglet que désigne l'adresse.
@@ -159,6 +162,7 @@ export function sectionDeLaRoute(sousRoute: string): Section {
     case 'missions':
     case 'nouvelle-mission': return 'missions';
     case 'compte-rendu': return 'compte-rendu';
+    case 'cloture': return 'cloture';
     case 'analyse': return 'analyse';
     default: return 'charge';
   }
@@ -211,6 +215,11 @@ const TITRES: Readonly<Record<Section, { readonly titre: string; readonly sousTi
   'compte-rendu': {
     titre: 'Tes comptes rendus',
     sousTitre: 'Le document que tu remets à ton client, tiré du planning : rien à ressaisir.'
+  },
+  /* Le titre porte le mois : il se complète au rendu (`Clôturer juin 2026`). */
+  cloture: {
+    titre: 'Clôturer le mois',
+    sousTitre: 'Quatre étapes, dans l’ordre. Rien à cocher : chacune se lit à ce que tu as déjà fait.'
   },
   analyse: {
     titre: 'Ce que tu gagnes vraiment.',
@@ -542,11 +551,24 @@ export function Activite({ mois: moisChoisi, onMois }: ProprietesActivite = {}) 
         {...(section === 'missions'
           ? { titre: titreDuCarnet(finDeVisibilite(faits.missions, dateDuJour()), dateDuJour()) }
           : {})}
+        {...(section === 'cloture' ? { titre: `Clôturer ${moisLong(mois)}` } : {})}
         {...(section === 'charge' ? { repere: <ResumeDuMois chiffres={chiffres} /> } : {})}
         actions={(
           <>
             {/* Contour et non vert plein : « + Nouveau », dans la barre du
                 haut, est déjà l'action pleine de l'écran (une seule par écran). */}
+            {section === 'charge' && (
+              <button type="button" className={styles.actionPilule}
+                onClick={() => changerDeSection('cloture')}>
+                Clôturer {moisLong(mois)}
+              </button>
+            )}
+            {section === 'cloture' && (
+              <button type="button" className={styles.actionPilule}
+                onClick={() => changerDeSection('charge')}>
+                Retour au planning
+              </button>
+            )}
             {section === 'missions' && etat.missions.length > 0 && (
               <button type="button" className={styles.actionPilule}
                 onClick={() => setPanneau({ type: 'mission', id: null })}>
@@ -561,13 +583,18 @@ export function Activite({ mois: moisChoisi, onMois }: ProprietesActivite = {}) 
       />
 
       <div className={styles.sections}>
-        <Onglets
-          idGroupe={idGroupe}
-          onglets={sections(etat.missions.length)}
-          actif={section}
-          onChange={changerDeSection}
-          libelle="Sections de l’écran Activité"
-        />
+        {/* La clôture n'est pas un cinquième onglet : les quatre sont ceux de la
+            maquette `activite.html`. Elle s'ouvre par son geste, depuis le planning,
+            et se quitte par « Planning ». */}
+        {section !== 'cloture' && (
+          <Onglets
+            idGroupe={idGroupe}
+            onglets={sections(etat.missions.length)}
+            actif={section}
+            onChange={changerDeSection}
+            libelle="Sections de l’écran Activité"
+          />
+        )}
 
         <PanneauOnglet idGroupe={idGroupe} id="charge" actif={section === 'charge'}>
           {/*
@@ -879,6 +906,22 @@ export function Activite({ mois: moisChoisi, onMois }: ProprietesActivite = {}) 
           <Suspense fallback={<EnAttenteDeFormulaire />}>
             <CarteCra annee={annee} onOuvrir={() => setCraOuvert(true)} />
           </Suspense>
+        </PanneauOnglet>
+
+        {/* La clôture est un constat dérivé : son morceau n'arrive qu'à
+            l'ouverture de l'onglet. Les gestes mènent aux écrans qui les font. */}
+        <PanneauOnglet idGroupe={idGroupe} id="cloture" actif={section === 'cloture'}>
+          {section === 'cloture' && (
+            <Suspense fallback={<EnAttenteDeFormulaire />}>
+              <ClotureDuMois
+                mois={mois}
+                onAller={(cible) => {
+                  if (cible === 'compte-rendu') naviguerVers('activite', 'compte-rendu');
+                  else naviguerVers(cible === 'factures' ? 'factures' : 'obligations');
+                }}
+              />
+            </Suspense>
+          )}
         </PanneauOnglet>
 
         {/* L'atelier n'est MONTÉ qu'une fois ouvert : il parcourt les douze mois

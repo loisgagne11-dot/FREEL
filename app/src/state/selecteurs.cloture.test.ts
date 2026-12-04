@@ -1,0 +1,103 @@
+import { describe, expect, it } from 'vitest';
+import { dateISO, euros, mois } from '../domain/types';
+import { type Faits, type Mission, faitsVides } from './schema';
+import { clotureDuMois } from './selecteurs.cloture';
+
+/*
+ * « CLÔTURER LE MOIS » SE DÉRIVE, ET SE DÉFAIT TOUT SEUL (lot 55, invariant 2).
+ *
+ * Le contre-exemple : une case « clôturé » qu'on coche. Corriger une journée
+ * ensuite la laisserait cochée. Ici chaque test défait ce que l'étape lit et
+ * regarde l'étape se rouvrir.
+ */
+const JUILLET = mois('2026-07');
+/** Un jour de semaine de juillet 2026 sans le 14 (férié) : 22 journées. */
+const joursOuvres = (): string[] => {
+  const out: string[] = [];
+  for (let j = 1; j <= 31; j++) {
+    const d = new Date(Date.UTC(2026, 6, j));
+    if (d.getUTCDay() === 0 || d.getUTCDay() === 6 || j === 14) continue;
+    out.push(`2026-07-${String(j).padStart(2, '0')}`);
+  }
+  return out;
+};
+
+const mission = (avecLieu: boolean): Mission => ({
+  id: 'm1', clientId: null, clientNom: 'Client France', description: 'Mission A',
+  tjm: euros(500), debut: dateISO('2026-06-01'), fin: dateISO('2026-12-31'), statut: 'active',
+  entites: [{
+    id: 'm1-co', nom: 'Client France', couleur: '', adresse: '', contact: '', email: '', telephone: '',
+    rythmes: [{
+      du: dateISO('2026-06-01'), au: dateISO('2026-12-31'),
+      parJour: { lun: 1, mar: 1, mer: 1, jeu: 1, ven: 1 }, tjm: euros(500)
+    }],
+    ajustements: avecLieu
+      ? Object.fromEntries(joursOuvres().map((d) => [d, { quotite: 1, lieu: 'teletravail' as const }]))
+      : {}
+  }]
+});
+
+const faits = (avecLieu: boolean, reste: Partial<Faits> = {}): Faits =>
+  ({ ...faitsVides(), missions: [mission(avecLieu)], ...reste });
+
+const AUJOURDHUI = '2026-08-10';
+
+describe('les journées et les comptes rendus', () => {
+  it('ne sont « faits » que si chaque journée dit où elle s’est passée', () => {
+    const sans = clotureDuMois(faits(false), JUILLET, AUJOURDHUI);
+    expect(sans.journees.sansLieu).toBe(22);
+    expect(sans.journees.etat).toBe('a_faire');
+    expect(sans.comptesRendus.etat).toBe('a_faire');
+
+    const avec = clotureDuMois(faits(true), JUILLET, AUJOURDHUI);
+    expect(avec.journees.sansLieu).toBe(0);
+    expect(avec.journees.etat).toBe('fait');
+    expect(avec.comptesRendus.etat).toBe('fait');
+    expect(avec.comptesRendus.parClient.map((v) => [v.client, v.total])).toEqual([['Client France', 22]]);
+  });
+
+  it('un mois sans aucune journée n’est pas vérifié : il est vide', () => {
+    const c = clotureDuMois(faits(true), mois('2027-03'), AUJOURDHUI);
+    expect(c.journees.joursTravailles).toBe(0);
+    expect(c.journees.etat).toBe('a_faire');
+  });
+});
+
+describe('les factures du mois', () => {
+  it('restent « à émettre » tant que rien n’est émis, au montant du planning', () => {
+    const c = clotureDuMois(faits(true), JUILLET, AUJOURDHUI);
+    expect(c.factures.etat).toBe('a_faire');
+    expect(c.factures.aEmettre).toHaveLength(1);
+    expect(c.factures.montantAEmettre).toBe(11_000);
+  });
+
+  it('sans mission, il n’y a rien à facturer : l’étape est faite, pas bloquante', () => {
+    const c = clotureDuMois(faitsVides(), JUILLET, AUJOURDHUI);
+    expect(c.factures.total).toBe(0);
+    expect(c.factures.etat).toBe('fait');
+  });
+});
+
+describe('la déclaration', () => {
+  it('mensuel : juillet se déclare avant le 31 août, et n’est « à déclarer » qu’une fois la période close', () => {
+    const f = faits(true, { entreprise: { ...faitsVides().entreprise, urssafPeriodicite: 'mensuel' } });
+    const ferme = clotureDuMois(f, JUILLET, AUJOURDHUI);
+    expect(ferme.declaration.etat).toBe('a_faire');
+    expect(ferme.declaration.periode.limite <= '2026-08-31').toBe(true);
+
+    // En cours de juillet, la période n'est pas close : « à venir », pas « à faire ».
+    const enCours = clotureDuMois(f, JUILLET, '2026-07-10');
+    expect(enCours.declaration.etat).toBe('a_venir');
+  });
+
+  it('passée la limite, elle est en retard', () => {
+    const f = faits(true, { entreprise: { ...faitsVides().entreprise, urssafPeriodicite: 'mensuel' } });
+    expect(clotureDuMois(f, JUILLET, '2026-10-15').declaration.etat).toBe('en_retard');
+  });
+
+  it('le bilan compte les étapes faites, sur quatre', () => {
+    const c = clotureDuMois(faits(true), JUILLET, AUJOURDHUI);
+    // journées, comptes rendus : faits ; factures à émettre et déclaration : non.
+    expect(c.faites).toBe(2);
+  });
+});
