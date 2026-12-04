@@ -405,3 +405,28 @@ describe('aucune échéance jamais saisie', () => {
     expect(sujet === undefined ? '' : formuler(sujet).contexte).toMatch(/SURESTIM/i);
   });
 });
+
+/**
+ * « 1 FACTURE EN RETARD » NE DIT PAS LAQUELLE (lot 52).
+ *
+ * Le contrôle visuel du Pilote a relevé que la planche écrit « Relancer Studio
+ * Lumen · 11 jours · 1 200 € » : sans le client, il faut aller à la liste pour
+ * savoir qui relancer. Avec plusieurs clients en retard, aucun nom ne résume :
+ * le sujet n'en porte pas, plutôt que de nommer le premier venu.
+ */
+describe('le client d\'une facture en retard', () => {
+  const retard = (id: string, clientNom: string) =>
+    recette({ id, clientNom, echeanceLe: dateISO('2026-07-10') });
+
+  it('est nommé quand un seul client est en retard', () => {
+    const e = entree({ recettes: [retard('a', 'Client Alpha'), retard('b', 'Client Alpha')] });
+    const s = sujetsATraiter(e).find((x) => x.id === 'factures-en-retard')!;
+    expect(formuler(s).intitule).toBe('2 factures en retard · Client Alpha');
+  });
+
+  it('n\'est pas nommé quand plusieurs clients sont en retard', () => {
+    const e = entree({ recettes: [retard('a', 'Client Alpha'), retard('b', 'Client Beta')] });
+    const s = sujetsATraiter(e).find((x) => x.id === 'factures-en-retard')!;
+    expect(formuler(s).intitule).toBe('2 factures en retard');
+  });
+});

@@ -306,7 +306,10 @@ export function sujetsATraiter(
       ecran: 'factures',
       gravite: 'retard',
       nombre: enRetard.length,
-      donnees: { total, plusAncienne }
+      // Le client, quand il n'y en a qu'un : « Relancer Studio Lumen » se décide
+      // d'un coup d'œil, « 1 facture en retard » demande d'aller voir laquelle.
+      // Plusieurs clients : `null`, la liste des factures les nomme.
+      donnees: { total, plusAncienne, client: new Set(enRetard.map((r) => r.clientNom)).size === 1 ? (enRetard[0]?.clientNom ?? null) : null }
     });
   }
 

@@ -323,14 +323,24 @@ ajouter l'adresse de l'application aux « Redirect URLs » (mot de passe oublié
 
 ### Lot 52 — Le Pilote en quatre réponses
 
+**Plan arrêté le 4/12 (composition : `AUDIT-PRODUIT-ET-INTERFACE.md` §8.2 pour le bureau, `pilote-telephone.html` pour le téléphone ; `planche.html` n'est qu'un échantillon de composants, pas la mise en page).** Ordre des tranches, un commit chacune, entrée mesurée à chaque tranche :
+1. Inventaire de ce que le Pilote montre et permet aujourd'hui, avec la place de chaque élément dans le nouveau Pilote (ou l'écran qui le porte déjà) — écrit dans `AUDIT-GRAPHES-ET-INDICATEURS` avant de supprimer quoi que ce soit.
+2. Héros seul dans l'entrée : chiffre, `BarreRepartition`, versement tenable, « Verser ».
+3. Quatre cases différées, hauteur réservée : douze mois, activité, échéances, à faire.
+4. Gestes du téléphone ; retrait des actions rapides (à écrire dans `AUDIT-ANCIENNE-VS-NOUVELLE`).
+5. Liens du flux vers `#/obligations/<id>`.
+**À vérifier en parallèle (n'empêche pas le lot)** : la source officielle disant que la déclaration URSSAF et la CA3 valent ordre de prélèvement à l'échéance — si le débit peut tomber après, « à pointer le lendemain » (lot « En cours », fusionné) est faux et passe avant le design.
+
 | Ligne | État |
 |---|---|
-| En tête, seul : ce que tu peux te verser, avec l'équation du solde en une barre et le versement tenable | ⬜ |
-| Quatre cases : douze mois, activité (carnet, couverture), prochaines échéances, à faire | ⬜ |
-| « À faire » porte le client et le montant sur chaque ligne ; il remplace les actions rapides ; les remarques automatiques y entrent par des règles écrites | ⬜ |
-| Sur téléphone : les gestes fréquents (ma journée, achat en photo, compte rendu, facture du mois) sous le chiffre | ⬜ |
-| Composants communs de la planche venus du lot 51, construits ici avec leur premier usage : carte héros (`e-hero`), tuile à tendance (`e-tile`, courbe sur douze mois) | ◐ la tuile à tendance est construite au lot 48 (`components/Tuile`, courbe monotone `components/courbe`), la barre de répartition au lot 49 (`components/BarreRepartition`, l'équation du solde) — à reprendre ici ; reste la carte héros |
-| **Venu du lot 53** : les trois lignes du flux du mois mènent au dossier de leur obligation (`#/obligations/<id>`), et non plus au haut d'Obligations — à faire quand le Pilote est refait, le paquet d'entrée n'ayant pas la place aujourd'hui | ⬜ |
+| En tête, seul : ce que tu peux te verser, avec l'équation du solde en une barre et le versement tenable | ✅ 4/12 — `Pilote.heros`, `Pilote.cases` (`DroiteDuHeros`) ; un dû qui dépasse le solde se dit, sans barre |
+| Quatre cases : douze mois, activité (carnet, couverture), prochaines échéances, à faire | ✅ 4/12 — différées, grille 2 × 2 |
+| « À faire » porte le client et le montant sur chaque ligne ; il remplace les actions rapides ; les remarques automatiques y entrent par des règles écrites | ◐ montant et client (quand il est seul en retard) y sont ; les remarques automatiques (lot 36) restent à écrire ; la ligne reste plus longue que la maquette (le « levier → » est gardé) |
+| Sur téléphone : les gestes fréquents (ma journée, achat en photo, compte rendu, facture du mois) sous le chiffre | ✅ 4/12 |
+| Composants communs de la planche : carte héros (`e-hero`), tuile à tendance (`e-tile`) | ◐ barre de répartition et tuile à tendance existent (lots 48-49) ; le héros reste local au Pilote, la tuile n'y est pas reprise |
+| **Venu du lot 53** : les trois lignes du flux mènent au dossier de leur obligation | ◐ le flux est à la Trésorerie ; la case « échéances » mène à Obligations (pas d'identifiant de dossier sur les lignes du dû) |
+| **Écarts à faire valider par le propriétaire** | ⬜ (1) le navigateur de mois vit à la carte du flux de la Trésorerie, qui porte donc deux commandes (bascule de vue, mois du flux) ; (2) la Trésorerie répète « À te verser » et un second « Verser » dans la carte du flux — à retirer de `FluxCard` ; (3) actions rapides retirées, plus de personnalisation |
+| Entrée mesurée | ✅ 79,88 → 69,84 Ko ; `npm run verifier` vert |
 
 ### Lot 54 — Graphiques
 

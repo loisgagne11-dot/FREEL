@@ -1,0 +1,38 @@
+/* `.e-hero` de la planche : le chiffre qui décide, seul en tête, 76 px. */
+.heros {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 320px);
+  gap: 28px;
+  padding: 26px 28px;
+  background: linear-gradient(160deg, var(--card-a), var(--card-b));
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  box-shadow: var(--sh-2);
+}
+.gauche { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.etiquette { font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted-2); }
+.chiffre {
+  display: inline-flex; align-items: baseline; padding: 0; border: none; background: none;
+  font: inherit; font-size: 76px; line-height: 1; font-weight: 700; letter-spacing: -0.045em;
+  color: var(--green); white-space: nowrap; cursor: pointer; text-align: left;
+}
+.chiffre:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; border-radius: 6px; }
+.negatif { color: var(--red); }
+.devise { font-size: 36px; font-weight: 600; letter-spacing: -0.02em; margin-left: 8px; }
+.legende { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px 16px; margin: 0; padding: 0; list-style: none; }
+.legende li { display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--muted); }
+.legende b { font-family: var(--mono); font-size: 15px; font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; }
+.pastille { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--c); }
+.note { margin: 0; font-size: 13.5px; line-height: 1.45; color: var(--muted); }
+.droite { min-height: 150px; }
+@media (max-width: 900px) {
+  .heros { grid-template-columns: minmax(0, 1fr); padding: 20px; gap: 16px; }
+  .chiffre { font-size: 52px; }
+  .devise { font-size: 26px; margin-left: 6px; }
+  /* `.tel-lignes` de la maquette : une ligne par montant, le montant à droite. */
+  .legende { grid-template-columns: minmax(0, 1fr); gap: 9px; font-size: 14px; }
+  .legende li { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; }
+  /* Le besoin mensuel est dit au bureau ; sous le chiffre, il repousserait le bouton. */
+  .besoin { display: none; }
+  .droite { min-height: 0; }
+}

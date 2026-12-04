@@ -101,7 +101,11 @@ describe('ce que le générateur lit', () => {
  */
 describe('le mois choisi d’office', () => {
   it('ne s’ouvre jamais sur un mois à venir', () => {
-    // L'horloge du poste est en août 2026 ; le rythme couvre juin ET septembre.
+    // L'horloge est posée en août 2026, et non lue du poste : le test disait
+    // « l'horloge du poste est en août » et échouait dès décembre, quand le
+    // mois à venir devenait le mois courant. Le rythme couvre juin ET décembre.
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.setSystemTime(new Date('2026-08-15T09:00:00Z'));
     const m = mission('Client Alpha', { lun: 1 });
     semer({
       missions: [{
@@ -120,6 +124,7 @@ describe('le mois choisi d’office', () => {
     const choisi = (screen.getByLabelText(/^Mois/) as HTMLSelectElement).value;
     expect(Number(choisi.slice(5, 7))).toBeLessThanOrEqual(new Date().getMonth() + 1);
     expect(choisi).toBe('2026-06');
+    vi.useRealTimers();
   });
 
   // Les regarder reste permis : c'est les attester d'office qui ne l'est pas.

@@ -1310,3 +1310,30 @@ URSSAF « ◐ En cours » sans bloc date ambré, ◐ sur la frise en juillet et 
 la légende. La capture de référence au 10 juin ne change pas ; celle du jeu
 d'essai au 15 décembre non plus (trois lignes, toutes du premier palier).
 
+
+## 4/12 — Lot 52 : le Pilote en quatre réponses — inventaire avant retrait
+
+Écrit **avant** de supprimer quoi que ce soit : refaire le Pilote retire
+`FluxCard`, `SanteCard` et `ActionsRapides` de l'écran, et c'est exactement le
+cas où un chiffre disparaît sans qu'un test tombe. Chaque ligne dit où
+l'élément va. Une ligne « ⬜ » n'est pas rangée : le lot n'est pas fini.
+
+| Ce que le Pilote montre ou permet aujourd'hui | Nouvelle place | État |
+|---|---|---|
+| Versable (colonne « À te verser »), cliquable vers sa composition | Héros : le chiffre, ouvert sur `Composition` | ✅ |
+| Équation du solde : à te verser, réserve, dû, solde | Héros : `BarreRepartition` et ses quatre montants ; un dû qui dépasse le solde se dit en phrase, sans barre (test éprouvé par mutation) | ✅ |
+| Versement tenable et mois qui limite | Héros : « Tenable : X € par mois jusqu'en … » (même sélecteur que la Trésorerie, un seul calcul pour le héros et la case) | ✅ |
+| Solde du compte (repère de l'en-tête) | Héros, dans l'équation et en repère d'en-tête | ✅ |
+| Entrées du mois : encaissé, en attente, une ligne par facture avec sa pastille | **Trésorerie** › « Le flux du mois » (`Tresorerie.fluxDuMois`), mêmes lignes et mêmes pastilles ; « À faire » porte les relances | ✅ tests déménagés, verts |
+| Dû du mois : total, une ligne par échéance, charges à provisionner | Trésorerie (même carte) ; échéances à venir dans la case « prochaines échéances » | ✅ |
+| Pointer un encaissement depuis la pastille | Trésorerie (carte du flux) ; `#/pilote/encaissements` et « + Nouveau » inchangés | ✅ |
+| Pointer le paiement d'une échéance depuis la pastille | Trésorerie ; dossier d'obligation (« Enregistrer le paiement ») | ✅ |
+| Déjà versé ce mois (relevé suivi), besoin mensuel | Trésorerie (carte du flux) | ✅ |
+| Flux d'un autre mois (versé au relevé, aucun versable à venir) et son navigateur de mois | Trésorerie, dans l'en-tête de la carte du flux — **écart assumé** : le Pilote n'a plus aucune commande de période (« combien je peux me verser » n'a pas de mois passé), et la Trésorerie en porte deux, la bascule de la vue et le mois du seul flux ; à confirmer par le propriétaire | ✅ à confirmer |
+| Santé : provisions couvertes, factures en retard, déclarations, régime ; phrase de santé ; autonomie ; réserve | Case « À faire » (mêmes sujets : factures en retard, déclarations, régime) et héros (dû non couvert = disponible négatif, phrase) ; **l'autonomie** (« de quoi tenir N mois ») dans le héros | ✅ la phrase de santé et ses cinq rangs ne se lisent plus en une ligne : les sujets la remplacent |
+| Actions rapides (8 gestes, lot 38) | « À faire » au bureau ; gestes fréquents sous le chiffre au téléphone ; le reste par « + Nouveau » (Facture, Encaissement, Dépense, Mission, Congés) ; **ne reviennent nulle part** : « Télécharger le CRA », « Télécharger une facture », « Importer un relevé », « Mes données » — atteints par leur écran | ◐ voir l'inventaire des fonctions |
+| Décisions du jour (`ATraiter`) | Case « À faire », avec le montant dans la phrase de chaque ligne et le client dans l'intitulé d'une facture en retard (un seul client ; plusieurs : aucun nom, test éprouvé par mutation) | ✅ |
+| Bandeaux d'exception (reprise, montants sous-évalués, barème manquant) | Inchangés, en tête | ✅ |
+| Les trois lignes du flux mènent à `#/obligations/<id>` | Sous-titre : la date du jour et le constat (« Rien d'urgent » / « N retards à traiter ») ; le repère « Solde compte » de l'en-tête est retiré (le solde est dans l'équation) | ✅ |
+| Activité : jours signés des quatre prochains mois (la barre dit l'échelle, « — » au-delà d'un contrat) | ✅ |
+| Case « prochaines échéances » : mène à Obligations (le dû par charge ne porte pas l'identifiant d'un dossier) ; « À faire » mène déjà au dossier | ◐ |

@@ -114,13 +114,13 @@
   padding: 0;
 }
 
-/* Les titres des blocs du Pilote en surtitre, comme le handoff (« DÉCISIONS
-   DU JOUR ») : petite capitale espacée, le contenu porte le poids. */
+/* Le titre de « À faire » a la grammaire des trois autres cases de la grille
+   (lot 52) : le surtitre en petites capitales faisait de la quatrième case
+   une carte d'un autre écran. */
 .decisions .titreCarte {
-  font-size: 10.5px;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
-  color: var(--muted-2);
+  font-size: 15px;
+  font-weight: 620;
+  letter-spacing: -0.02em;
 }
 .decisions .compteur { text-transform: none; letter-spacing: 0; }
 
@@ -139,7 +139,7 @@
 
 /* Une décision en retard se détache, comme la carte « urgente » du handoff :
    un liseré et un fond rouges, sans crier sur toute la liste. */
-.sujetRetard { border-color: var(--red-line); background: var(--red-soft); }
+.sujetRetard { border-color: var(--red-line); }
 
 
 
@@ -193,6 +193,9 @@
   font-size: 12px;
   color: var(--muted);
   line-height: 1.5;
+  /* PAS TRONQUÉ. Un essai l'avait coupé à deux lignes : la règle de dépôt de la
+     TVA par initiale (« de A à H, ou d… ») s'arrêtait en plein milieu, ce qui
+     est pire qu'une consigne longue. Seule la note « levier » se tronque. */
 }
 
 /* « levier → … » : ce que l'application a préparé. En chasse fixe et en
@@ -202,6 +205,9 @@
   font-size: 11px;
   color: var(--muted-2);
   line-height: 1.5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Le bloc principal : sa hauteur est réservée pendant le chargement de ses

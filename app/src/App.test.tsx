@@ -109,13 +109,22 @@ describe('la navigation du lot 51', () => {
    * sur un même écran pouvaient se contredire ; aucune l'aurait laissé sans
    * moyen de changer de période.
    */
-  it('le Pilote porte le mois dans l’en-tête de la carte du flux, et nulle part ailleurs', async () => {
+  /*
+   * Lot 52 : le Pilote répond à « combien je peux me verser », qui n'a pas de
+   * mois passé — il ne porte AUCUNE commande de période. Le navigateur de mois
+   * vit dans l'en-tête de la carte du flux, à la Trésorerie, sur ce qu'il
+   * commande (lot 51) ; la bascule « 12 mois | Année » commande la vue.
+   */
+  it('le Pilote ne porte aucune commande de période ; le flux, à la Trésorerie, porte la sienne', async () => {
     await ouvrir('#/pilote');
+    await screen.findByRole('region', { name: /Tu peux te verser/ });
+    expect(screen.queryByRole('button', { name: 'Mois précédent' })).toBeNull();
+    expect(screen.queryByRole('combobox', { name: 'Année' })).toBeNull();
+
+    await allerA('#/tresorerie');
     const flux = await screen.findByRole('region', { name: /Le flux du mois/ });
-    // La commande arrive à la demande, quelques millisecondes après la carte.
     expect(await within(flux).findByRole('button', { name: 'Mois précédent' })).toBeTruthy();
     expect(screen.getAllByRole('button', { name: 'Mois précédent' })).toHaveLength(1);
-    expect(screen.queryByRole('combobox', { name: 'Année' })).toBeNull();
   });
 
   it('#/simulateurs porte l’année dans son en-tête, et rien d’autre', async () => {
@@ -126,13 +135,12 @@ describe('la navigation du lot 51', () => {
 
   /* Lot 49 : la bascule « 12 mois à venir | Année N » remplace le sélecteur
      d'année de la Trésorerie — une seule commande de période, comme la maquette. */
-  it('#/tresorerie porte sa bascule de période, et elle seule', async () => {
+  it('#/tresorerie porte sa bascule de période ; le mois, lui, commande le seul flux', async () => {
     await ouvrir('#/tresorerie');
     const periode = await screen.findByRole('navigation', { name: 'Période' });
     expect(within(periode).getByRole('link', { name: '12 mois à venir' })).toBeTruthy();
     expect(within(periode).getByRole('link', { name: /^Année \d{4}$/u })).toBeTruthy();
     expect(screen.queryByRole('combobox', { name: 'Année' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Mois précédent' })).toBeNull();
   });
 
   it('Achats porte sa barre de période, et elle seule', async () => {
@@ -151,7 +159,7 @@ describe('la navigation du lot 51', () => {
    * relevé sur Argent.
    */
   it('un mois choisi sur un écran est celui qu’on retrouve sur un autre', async () => {
-    await ouvrir('#/pilote');
+    await ouvrir('#/tresorerie');
     fireEvent.click(await screen.findByRole('button', { name: 'Mois précédent' }));
     expect(await screen.findByRole('heading', { name: /Le flux du mois · mai 2026/ })).toBeTruthy();
 
@@ -161,7 +169,7 @@ describe('la navigation du lot 51', () => {
     // Changer d'année garde le mois : mai 2026 → mai 2025, pas décembre.
     await allerA('#/simulateurs');
     fireEvent.change(await screen.findByRole('combobox', { name: 'Année' }), { target: { value: '2025' } });
-    await allerA('#/pilote');
+    await allerA('#/tresorerie');
     expect(await screen.findByRole('heading', { name: /Le flux du mois · mai 2025/ })).toBeTruthy();
   });
 });

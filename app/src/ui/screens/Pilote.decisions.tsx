@@ -37,7 +37,7 @@ export function ATraiter({ sujets }: { sujets: readonly SujetATraiter[] | null }
   if (sujets === null) {
     return (
       <section className={`${styles.carte} ${styles.decisions}`} aria-labelledby="titre-a-traiter" aria-busy="true">
-        <h2 id="titre-a-traiter" className={styles.titreCarte}>Décisions du jour</h2>
+        <h2 id="titre-a-traiter" className={styles.titreCarte}>À faire</h2>
       </section>
     );
   }
@@ -45,7 +45,7 @@ export function ATraiter({ sujets }: { sujets: readonly SujetATraiter[] | null }
   return (
     <section className={`${styles.carte} ${styles.decisions}`} aria-labelledby="titre-a-traiter">
       <h2 id="titre-a-traiter" className={styles.titreCarte}>
-        Décisions du jour
+        À faire
         {sujets.length > 0 && <span className={styles.compteur}>{sujets.length} à traiter</span>}
       </h2>
 
@@ -90,12 +90,12 @@ function Sujet({ sujet: s }: { readonly sujet: SujetATraiter }) {
             entière est donc masquée : y découper le montant
             demanderait au domaine de séparer prose et chiffres, ce
             qui n'est pas son rôle. Le survol la révèle. */}
-        <span className={styles.sujetContexte}>
+        <span className={styles.sujetContexte} title={contexte}>
           <Montant>{contexte}</Montant>
         </span>
         {/* Ce que l'application a déjà préparé pour agir — la ligne
             « levier → » du handoff. */}
-        {levier !== null && <span className={styles.sujetLevier}>levier → {levier}</span>}
+        {levier !== null && <span className={styles.sujetLevier} title={levier}>levier → {levier}</span>}
       </div>
       <a className={styles.sujetAction} href={adresseDuSujet(s.id, s.ecran, s.donnees)}>{action}</a>
     </li>
