@@ -214,9 +214,11 @@ function CaseEcheances({ t }: { readonly t: TresorerieDouzeMois }) {
                   <b>{l.prochaine === null ? '' : Number(l.prochaine.slice(8, 10))}</b>
                   {l.prochaine === null ? '' : MOIS_COURTS[rangDuMois(l.prochaine)]}
                 </span>
+                {/* La date est dans la tuile : la redire en sous-ligne la comptait deux fois.
+                    Pour qui ne voit pas la tuile (aria-hidden), le nom porte la date. */}
                 <span className={styles.quoi}>
                   {nom[l.cle]}
-                  <small>{l.prochaine === null ? '' : jourEtMoisLong(l.prochaine, t.aujourdhui)}</small>
+                  <small className={styles.horsEcran}>{l.prochaine === null ? '' : jourEtMoisLong(l.prochaine, t.aujourdhui)}</small>
                 </span>
                 <span className={styles.montant}><Montant>{eur(l.montant)}</Montant></span>
               </li>

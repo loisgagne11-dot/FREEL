@@ -76,3 +76,4 @@
 .geste:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 .cellule { min-width: 0; display: flex; }
 .cellule > section { flex: 1 1 auto; min-width: 0; }
+.horsEcran { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

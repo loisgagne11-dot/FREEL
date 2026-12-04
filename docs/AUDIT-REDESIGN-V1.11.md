@@ -1900,7 +1900,8 @@ Référence : `AUDIT-PRODUIT-ET-INTERFACE` §8.2 (bureau) et `direction/pilote-t
 | Quatre cases en grille 2 × 2 : douze mois, activité, échéances, à faire | ✅ |
 | Douze mois : courbe constatée / prévue sur aplat, repère « auj. », axe des mois, étiquettes réserve et point bas, phrase « si tu te verses X € par mois » — **sans infobulle** ni pic légendé (la Trésorerie les porte) | ◐ écart assumé |
 | Héros : chiffre 76 px en gras, « € » à 36 px (`.e-big`) ; au téléphone, légende en lignes et phrase « Tenable : … » sous le bouton | ✅ |
-| « À faire » : même grammaire de titre que les autres cases ; **lignes plus longues que la maquette** (le « levier → » est gardé : il dit ce que l'application a préparé) | ◐ |
+| « À faire » : même grammaire de titre que les autres cases ; contexte sur deux lignes, « levier → » sur une (texte entier au survol) ; une ligne reste plus haute que la maquette | ◐ |
+| Prochaines échéances : tuile de date, montant ; **manquent le « ≈ » d'un montant estimé et l'état de déclaration** (« à déclarer », « 2ᵉ trimestre ») — le dû par charge ne dit pas s'il est appelé ou estimé | ⬜ |
 | Tuile à tendance (courbe sur douze mois) reprise ici | ⬜ non reprise : la case Activité écrit ses nombres sans courbe |
 | Carte héros commune (`e-hero`) construite comme composant | ⬜ le héros est local à l'écran |
 | Téléphone : gestes sous le chiffre, tenable sous la barre | ✅ |

@@ -90,12 +90,12 @@ function Sujet({ sujet: s }: { readonly sujet: SujetATraiter }) {
             entière est donc masquée : y découper le montant
             demanderait au domaine de séparer prose et chiffres, ce
             qui n'est pas son rôle. Le survol la révèle. */}
-        <span className={styles.sujetContexte}>
+        <span className={styles.sujetContexte} title={contexte}>
           <Montant>{contexte}</Montant>
         </span>
         {/* Ce que l'application a déjà préparé pour agir — la ligne
             « levier → » du handoff. */}
-        {levier !== null && <span className={styles.sujetLevier}>levier → {levier}</span>}
+        {levier !== null && <span className={styles.sujetLevier} title={levier}>levier → {levier}</span>}
       </div>
       <a className={styles.sujetAction} href={adresseDuSujet(s.id, s.ecran, s.donnees)}>{action}</a>
     </li>
