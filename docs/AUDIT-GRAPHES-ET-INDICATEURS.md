@@ -1365,3 +1365,6 @@ l'élément va. Une ligne « ⬜ » n'est pas rangée : le lot n'est pas fini.
 | Aperçu d'ancrage du solde : solde actuel, solde dérivé, dépenses sans date de paiement, échéances échues non payées | ✅ `apercuAncrage` appelle `soldeDerive` (source unique) |
 | Composition du solde : ligne « Mouvements du compte saisis » | ✅ part signée, comptée, `parts.compte` |
 | « Déjà versé » (`remunerationDuMois`) | ✅ une seule fonction lit le relevé nommé « rémunération » ET les versements à soi saisis |
+| Relevé : « écart avec la banque » au dernier jour du relevé (`ecartAvecLaBanque`) | ✅ `soldeBancaire` contre `soldeAuDernierJourDe`, aucune formule nouvelle ; s'abstient sans relevé, sans date de solde, ou avec une ligne datée d'avant le solde |
+| Réglages › Réserve : « Les marquer payées à leur date d'échéance » (échéances échues non payées) | ✅ `enregistrerPaiementsPasses`, tout ou rien, règles de `validerPaiement` |
+| Relevé : une ligne se rapproche d'une saisie du compte (montant signé) | ✅ `ecrituresRapprochables` ; la saisie rapprochée compte une fois au solde et à « déjà versé » |

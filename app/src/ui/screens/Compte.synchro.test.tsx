@@ -1,7 +1,7 @@
 /** @vitest-environment jsdom */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, render, screen, within } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { VERSION_SCHEMA, faitsVides, type Faits } from '../../state/schema';
 import { useFaits } from '../../state/store';
@@ -151,7 +151,9 @@ describe('synchronisé', () => {
     // L'écran relit le moteur à l'ouverture ; le clic en demande un second
     // passage — qui, ici, trouve le réseau coupé. Une règle à part, à la main,
     // aurait dit « à jour » sur la seule foi de sa propre lecture.
-    expect(moteur.synchroniser).toHaveBeenCalledTimes(1);
+    // « à jour » vient d'abord de l'état gardé : sur une machine chargée, le premier passage du
+    // moteur n'a pas encore eu lieu quand le texte paraît (échec observé en CI, vert en local).
+    await waitFor(() => expect(moteur.synchroniser).toHaveBeenCalledTimes(1));
     moteur.synchroniser.mockResolvedValueOnce({ phase: 'hors-ligne', aEnvoyer: true });
     await userEvent.setup().click(screen.getByRole('button', { name: 'Synchroniser maintenant' }));
     expect(moteur.synchroniser).toHaveBeenCalledTimes(2);

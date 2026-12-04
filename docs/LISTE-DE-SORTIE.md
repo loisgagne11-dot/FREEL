@@ -440,7 +440,7 @@ Cahier des charges transmis : **A** Pilote : ne garder que « Tu peux te verser 
 | (A/B) Pilote : « Disponible » = solde − provisions, au clic vers la Trésorerie ; découpage complet, une ligne par provision même à zéro | ✅ 4/12 — **vocabulaire tranché** : « Disponible » (trésorerie) au Pilote, « Revenu net » (ce qui reste pour vivre) dans l'Analyse ; « bénéfice » réservé à la déclaration |
 | Schéma 30 : `mouvementsDuCompte` (frais, intérêts, versement à soi, autre), liste à part ; solde identique à la migration ; solde, provenance, composition, mois clos, « déjà versé » (une fonction, deux sources) ; contrôle d'entrée hostile | ✅ 4/12 — quatre mutations, quatre tests tombés |
 | Volet « Mouvements du compte » (Trésorerie › Banque) | ✅ 4/12 — **sans maquette : à soumettre au propriétaire** |
-| (E) Saisie en série de paiements passés d'échéances ; écart avec la banque quand un relevé est importé | ⬜ |
+| (E) Saisie en série de paiements passés d'échéances (un bouton « Les marquer payées à leur date d'échéance », tout ou rien — date/montant par ligne à soumettre au propriétaire) ; écart avec la banque au Relevé | ✅ 4/12 — PR #385 |
 | Double compte relevé / saisie à la main : par RAPPROCHEMENT (la ligne du relevé propose la saisie de même montant signé ; supprimer la saisie libère la ligne) — et non par écartement | ✅ 4/12 — PR #385 ; la saisie rapprochée compte une fois au solde et à « déjà versé » |
 | Captures regénérées et relues (dont nuit) ; contrôle visuel ; `verifier:graphes` étendu | ⬜ |
 
