@@ -1,6 +1,6 @@
 {
   "_lisezMoi": "Jeu d’essai à FORME RÉELLE, entièrement fictif : mêmes structures qu’un compte réel (ACRE qui s’éteint, TVA franchie en cours d’année, avoir, foyer à deux parts, passage du 31 décembre), aucune donnée personnelle. Il sert aux tests d’intégration (src/integration) et à capturer-app.mjs --jeu=essai, jamais à la démonstration.",
-  "version": 30,
+  "version": 31,
   "entreprise": {
     "nom": "Entreprise Démo Indépendant",
     "prenom": "",
@@ -40,7 +40,8 @@
       "email": "compta@agence-demo.example.com",
       "delaiPaiement": "fdm_30",
       "pays": "FR",
-      "tvaIntracom": ""
+      "tvaIntracom": "",
+      "lieuParDefaut": null
     },
     {
       "id": "cl-direct",
@@ -50,7 +51,8 @@
       "email": "contact@direct-demo.example.com",
       "delaiPaiement": "net_30",
       "pays": "FR",
-      "tvaIntracom": ""
+      "tvaIntracom": "",
+      "lieuParDefaut": null
     }
   ],
   "missions": [
@@ -730,6 +732,7 @@
       "texte": "Ateliers de cadrage · rédaction de la note de synthèse"
     }
   ],
+  "suiviCra": [],
   "mouvementsDuCompte": [],
   "mouvementsBancaires": [
     {

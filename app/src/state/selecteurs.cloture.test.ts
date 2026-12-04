@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { dateISO, euros, mois } from '../domain/types';
 import { type Faits, type Mission, faitsVides } from './schema';
 import { clotureDuMois } from './selecteurs.cloture';
+import { journeesDuMois } from './selecteurs.cra';
 
 /*
  * « CLÔTURER LE MOIS » SE DÉRIVE, ET SE DÉFAIT TOUT SEUL (lot 55, invariant 2).
@@ -99,5 +100,34 @@ describe('la déclaration', () => {
     const c = clotureDuMois(faits(true), JUILLET, AUJOURDHUI);
     // journées, comptes rendus : faits ; factures à émettre et déclaration : non.
     expect(c.faites).toBe(2);
+  });
+});
+
+/*
+ * LE LIEU PAR DÉFAUT DU CLIENT COMPLÈTE UNE JOURNÉE SANS LIEU — À LA LECTURE.
+ *
+ * Contre-exemple : le recopier dans les ajustements. Changer le défaut ne
+ * toucherait plus les journées déjà « complétées », et l'utilisateur ne saurait
+ * plus lesquelles il avait situées lui-même.
+ */
+describe('le lieu par défaut du client', () => {
+  const client = (lieuParDefaut: 'teletravail' | 'sur_site' | null) =>
+    ({ id: 'c1', nom: 'Client France', adresse: '', siret: '', email: '', delaiPaiement: 'net_30' as const,
+       pays: 'FR', tvaIntracom: '', lieuParDefaut });
+
+  it('ôte les journées « sans lieu » de la clôture et du compte rendu, par le même chemin', () => {
+    const f = faits(false, { clients: [client('sur_site')] });
+    expect(clotureDuMois(f, JUILLET, AUJOURDHUI).journees.sansLieu).toBe(0);
+  });
+
+  it('sans défaut, le comportement d’avant : 22 journées sans lieu', () => {
+    expect(clotureDuMois(faits(false, { clients: [client(null)] }), JUILLET, AUJOURDHUI).journees.sansLieu).toBe(22);
+  });
+
+  it('ne l’applique JAMAIS quand la journée porte déjà un lieu', () => {
+    const f = faits(true, { clients: [client('sur_site')] });
+    const synthese = journeesDuMois(f, JUILLET);
+    expect(synthese.length).toBeGreaterThan(0);
+    expect(synthese.every((j) => j.lieu === 'teletravail')).toBe(true);
   });
 });

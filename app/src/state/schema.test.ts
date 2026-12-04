@@ -527,9 +527,9 @@ describe('schéma 28 → 29 : les factures émises dans un autre logiciel', () =
     expect(avecRecette({ moisFacture: '08/2026' })).toMatch(/recette n° 1/);
   });
 
-  /* Une version 30 qui chargerait un dossier 31 en effacerait ce qu'elle ne sait pas lire. */
-  it('refuse un dossier au schéma 31', () => {
-    expect(motifRefusFaits({ ...faitsVides(), version: 31 })).toMatch(/schéma 31/);
+  /* Une version 31 qui chargerait un dossier 32 en effacerait ce qu'elle ne sait pas lire. */
+  it('refuse un dossier au schéma 32', () => {
+    expect(motifRefusFaits({ ...faitsVides(), version: 32 })).toMatch(/schéma 32/);
   });
 });
 
@@ -1112,9 +1112,9 @@ describe('schéma 22 → 23 : le motif « mis de côté pour l’impôt »', () 
 
   it('un dossier d’un schéma postérieur est refusé', () => {
     expect(motifRefusFaits({ ...faitsVides(), version: VERSION_SCHEMA + 1 })).not.toBeNull();
-    // 30 depuis les mouvements du compte saisis à la main (4/12). L'attente
+    // 31 depuis le lieu par défaut du client et le suivi des CRA (lot 37). L'attente
     // suit le numéro, elle ne le fige pas — ce test dit qu'un saut se voit.
-    expect(VERSION_SCHEMA).toBe(30);
+    expect(VERSION_SCHEMA).toBe(31);
   });
 });
 
@@ -1358,5 +1358,42 @@ describe('schéma 26 → 27 : le carnet de commandes, dans chaque mission', () =
     expect(f.missions[0]).toMatchObject({
       joursCommandes: null, preavisFinJours: null, reconduction: null, probabilite: null
     });
+  });
+});
+
+describe('schéma 30 → 31 : le lieu par défaut du client, le suivi des comptes rendus', () => {
+  const clientDuSchema30 = (id: string, extra: Record<string, unknown> = {}) => ({
+    id, nom: `Client ${id}`, adresse: '', siret: '', email: '', delaiPaiement: 'net_30',
+    pays: 'FR', tvaIntracom: '', ...extra
+  });
+
+  it('la migration descend dans la liste : chaque client reçoit `lieuParDefaut: null`', () => {
+    const f = completerFaits({ version: 30, clients: [clientDuSchema30('a'), clientDuSchema30('b')] });
+    expect(f.version).toBe(VERSION_SCHEMA);
+    expect(f.clients).toHaveLength(2);
+    for (const c of f.clients) expect(c.lieuParDefaut).toBeNull();
+    expect(f.suiviCra).toEqual([]);
+  });
+
+  it('garde un lieu déjà posé, et ramène un lieu illisible à l’absence — jamais à un lieu deviné', () => {
+    const f = completerFaits({
+      version: 30,
+      clients: [clientDuSchema30('a', { lieuParDefaut: 'sur_site' }), clientDuSchema30('b', { lieuParDefaut: 'bureau' })]
+    });
+    expect(f.clients.map((c) => c.lieuParDefaut)).toEqual(['sur_site', null]);
+  });
+
+  it('un lieu hors liste ou une date de suivi illisible sont refusés à l’entrée', () => {
+    const ok = { ...faitsVides(), clients: [clientDuSchema30('a', { lieuParDefaut: 'teletravail' })] };
+    expect(motifRefusExterieur(ok)).toBeNull();
+    expect(motifRefusExterieur({ ...ok, clients: [clientDuSchema30('a', { lieuParDefaut: 'lune' })] })).toMatch(/lieu par défaut/);
+    const suivi = { mois: '2026-06', destinataire: 'X', envoyeLe: null, valideLe: null, archiveLe: null };
+    expect(motifRefusExterieur({ ...ok, suiviCra: [suivi] })).toBeNull();
+    expect(motifRefusExterieur({ ...ok, suiviCra: [{ ...suivi, valideLe: 'hier' }] })).toMatch(/suivi du compte rendu/);
+    expect(motifRefusExterieur({ ...ok, suiviCra: [{ ...suivi, mois: '2026-13' }] })).toMatch(/suivi du compte rendu/);
+  });
+
+  it('refuse, au schéma courant, un dossier postérieur', () => {
+    expect(motifRefusFaits({ ...faitsVides(), version: VERSION_SCHEMA + 1 })).not.toBeNull();
   });
 });
