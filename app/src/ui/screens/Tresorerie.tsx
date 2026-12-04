@@ -26,6 +26,7 @@ const VueAnnee = composantALaDemande(() => import('./Tresorerie.annee').then((m)
  * mois, consulter sa trésorerie n'a pas à en payer le téléchargement.
  */
 const Releve = composantALaDemande(() => import('./Releve').then((m) => m.Releve), false);
+const MouvementsDuCompte = composantALaDemande(() => import('../components/MouvementsDuCompte').then((m) => m.MouvementsDuCompte), false);
 
 export interface ProprietesTresorerie {
   /**
@@ -62,6 +63,7 @@ export function Tresorerie({ annee, onAnnee, mois, onMois }: ProprietesTresoreri
   const { ecran, sousRoute, naviguerVers } = useRoute();
   const routeIci = ecran.id === 'tresorerie' ? sousRoute : '';
   const [releveOuvert, setReleveOuvert] = useState(() => routeIci === 'releve');
+  const [compteOuvert, setCompteOuvert] = useState(false);
   /* `#/tresorerie/releve` est un GESTE — l'action rapide « Importer un
      relevé », le pointage d'un versement : il ouvre le relevé, puis l'adresse
      redevient celle de l'écran. Fermer puis recharger ne doit pas le rouvrir. */
@@ -133,11 +135,22 @@ export function Tresorerie({ annee, onAnnee, mois, onMois }: ProprietesTresoreri
               </small>
             </div>
           </div>
-          <button type="button" className={tr.bouton} onClick={() => setReleveOuvert(true)}>
-            {operations === 0 ? 'Importer un relevé' : 'Ouvrir le relevé'}
-          </button>
+          <div className={tr.gestesBanque}>
+            <button type="button" className={tr.bouton} onClick={() => setCompteOuvert(true)}>
+              Mouvements du compte
+            </button>
+            <button type="button" className={tr.bouton} onClick={() => setReleveOuvert(true)}>
+              {operations === 0 ? 'Importer un relevé' : 'Ouvrir le relevé'}
+            </button>
+          </div>
         </section>
       </div>
+
+      {compteOuvert && (
+        <Suspense fallback={null}>
+          <MouvementsDuCompte ouvert onFermer={() => setCompteOuvert(false)} />
+        </Suspense>
+      )}
 
       {/* Un plan de travail et non un tiroir : on y tranche opération par
           opération, et la liste des candidats a besoin de la largeur. */}

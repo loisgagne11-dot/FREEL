@@ -196,7 +196,7 @@ const VUES = [
      le premier passage a produit un chevron collé au montant comme une
      virgule, que rien d'autre qu'un œil ne pouvait voir. Le libellé est un
      motif — le nom du bouton commence par le montant. */
-  { hash: '#/pilote', nom: 'pilote-composition', handoff: 'pilote-composition', ouvrir: ['.*d’où vient ce chiffre'] },
+  { hash: '#/pilote', nom: 'pilote-composition', handoff: 'pilote-composition', ouvrir: ['D’où vient ce que tu peux te verser'] },
   /* Le panneau s'ouvre par son adresse, comme l'action rapide et « + Nouveau »
      l'ouvrent : c'est le chemin que prend l'utilisateur, et il ne dépend pas de
      la présence d'une facture en retard dans la démo. */

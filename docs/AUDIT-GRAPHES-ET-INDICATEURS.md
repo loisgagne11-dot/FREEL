@@ -1355,3 +1355,13 @@ l'élément va. Une ligne « ⬜ » n'est pas rangée : le lot n'est pas fini.
 | Impôt estimé / cotisation CFE / écart versement libératoire–barème, en bandeau collant (téléphone) | ✅ même valeur que le résultat (jamais un second calcul) ; posé par CSS, flouté par `data-montant` |
 | Clôture : jours vérifiés sur ouvrés, jours sans lieu, jours par client, montant à émettre, factures émises en écart, encaissé de la période, étapes faites / 4 | ✅ dérivés (`selecteurs.cloture`), rien de stocké ; chacun repris de son sélecteur d'origine (`moisEnChiffres`, `syntheseHebdomadaire`, `brouillonsDeFacture`, `periodesADeclarer`) |
 | Factures : les gestes (revoir, avoir, pièce, corriger la date) | ✅ conservés, dans le détail de chaque ligne |
+
+### Lot 55 bis — le solde juste (4/12)
+
+| Nombre | État |
+|---|---|
+| Pilote : « Bénéfice net » = solde − provisions (`dispo`), au clic vers la Trésorerie | ✅ remplace « Tu peux te verser » en tête ; « Tu peux te verser » (versable) et la réserve gardée restent lisibles sous le découpage. **Homonyme** : l'Analyse porte déjà « Bénéfice net après impôt » (annuel, autre chose) — nom à arbitrer par le propriétaire |
+| Pilote : découpage — solde, une ligne par provision (impôt, URSSAF, TVA, CFE) même à zéro, bénéfice net, réserve, versable | ✅ `etat.provisionsParNature`, rien de recalculé |
+| Aperçu d'ancrage du solde : solde actuel, solde dérivé, dépenses sans date de paiement, échéances échues non payées | ✅ `apercuAncrage` appelle `soldeDerive` (source unique) |
+| Composition du solde : ligne « Mouvements du compte saisis » | ✅ part signée, comptée, `parts.compte` |
+| « Déjà versé » (`remunerationDuMois`) | ✅ une seule fonction lit le relevé nommé « rémunération » ET les versements à soi saisis |

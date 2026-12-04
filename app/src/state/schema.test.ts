@@ -527,9 +527,9 @@ describe('schéma 28 → 29 : les factures émises dans un autre logiciel', () =
     expect(avecRecette({ moisFacture: '08/2026' })).toMatch(/recette n° 1/);
   });
 
-  /* Une version 29 qui chargerait un dossier 30 en effacerait ce qu'elle ne sait pas lire. */
-  it('refuse un dossier au schéma 30', () => {
-    expect(motifRefusFaits({ ...faitsVides(), version: 30 })).toMatch(/schéma 30/);
+  /* Une version 30 qui chargerait un dossier 31 en effacerait ce qu'elle ne sait pas lire. */
+  it('refuse un dossier au schéma 31', () => {
+    expect(motifRefusFaits({ ...faitsVides(), version: 31 })).toMatch(/schéma 31/);
   });
 });
 
@@ -1112,9 +1112,9 @@ describe('schéma 22 → 23 : le motif « mis de côté pour l’impôt »', () 
 
   it('un dossier d’un schéma postérieur est refusé', () => {
     expect(motifRefusFaits({ ...faitsVides(), version: VERSION_SCHEMA + 1 })).not.toBeNull();
-    // 29 depuis les factures émises ailleurs (22/11). L'attente suit le
-    // numéro, elle ne le fige pas — ce test dit qu'un saut se voit.
-    expect(VERSION_SCHEMA).toBe(29);
+    // 30 depuis les mouvements du compte saisis à la main (4/12). L'attente
+    // suit le numéro, elle ne le fige pas — ce test dit qu'un saut se voit.
+    expect(VERSION_SCHEMA).toBe(30);
   });
 });
 

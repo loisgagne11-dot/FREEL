@@ -1,7 +1,8 @@
 import { useId } from 'react';
 import { useFaits } from '../../state/store';
 import { soldeEstSuivi } from '../../state/selecteurs';
-import { dateISO, euros } from '../../domain/types';
+import { euros } from '../../domain/types';
+import { DateDuSolde } from './Config.ancrage';
 import { Info } from '../components/Info';
 import { Champ } from '../components/Champ';
 import styles from './Config.module.css';
@@ -45,7 +46,6 @@ import styles from './Config.module.css';
 export function Reserve() {
   const faits = useFaits((e) => e.faits);
   const definirSoldeInitial = useFaits((e) => e.definirSoldeInitial);
-  const definirSoldeInitialAu = useFaits((e) => e.definirSoldeInitialAu);
   const definirBesoinMensuel = useFaits((e) => e.definirBesoinMensuel);
   const idChamp = useId();
   const suivi = soldeEstSuivi(faits);
@@ -84,27 +84,7 @@ export function Reserve() {
           />
         </Champ>
 
-        <Champ
-          id={`${idChamp}-solde-date`}
-          libelle="Ce solde était vrai le"
-          aide={faits.soldeInitialAu === null
-            ? 'Sans cette date, l’application ne peut pas savoir si une recette '
-              + 'ou une dépense que tu enregistres ensuite est déjà comptée '
-              + 'dans ce montant — elle s’abstient donc de l’ajouter, et le '
-              + 'solde affiché reste exactement celui du dessus.'
-            : 'Tout ce que tu encaisses ou paies APRÈS cette date s’ajoute '
-              + 'désormais au solde affiché ; ce qui est daté d’avant, ou de '
-              + 'ce jour-là, est déjà compté dans le montant ci-dessus.'}
-        >
-          <input
-            id={`${idChamp}-solde-date`}
-            type="date"
-            value={faits.soldeInitialAu ?? ''}
-            onChange={(e) => definirSoldeInitialAu(
-              /^\d{4}-\d{2}-\d{2}$/.test(e.target.value) ? dateISO(e.target.value) : null
-            )}
-          />
-        </Champ>
+        <DateDuSolde id={`${idChamp}-solde-date`} />
 
         <Champ
           id={`${idChamp}-besoin`}

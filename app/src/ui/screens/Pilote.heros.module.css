@@ -14,8 +14,11 @@
 .chiffre {
   display: inline-flex; align-items: baseline; padding: 0; border: none; background: none;
   font: inherit; font-size: 76px; line-height: 1; font-weight: 700; letter-spacing: -0.045em;
-  color: var(--green); white-space: nowrap; cursor: pointer; text-align: left;
+  color: var(--green); white-space: nowrap; cursor: pointer; text-align: left; text-decoration: none;
 }
+.composition { align-self: flex-start; padding: 0; border: none; background: none; font: inherit; font-size: 13px; color: var(--muted); text-decoration: underline; cursor: pointer; min-height: 24px; }
+.total { padding-top: 6px; border-top: 1px solid var(--line); }
+.total span, .total b { color: var(--text); }
 .chiffre:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; border-radius: 6px; }
 .negatif { color: var(--red); }
 .devise { font-size: 36px; font-weight: 600; letter-spacing: -0.02em; margin-left: 8px; }

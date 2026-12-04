@@ -10,6 +10,7 @@
 import { MONTANT_MAX } from '../infra/bornes';
 import type { NatureDeclaration } from '../domain/calculs/declarations.declarees';
 import type { PieceAFournir } from '../domain/calculs/pieces';
+import { NATURES_MOUVEMENT_COMPTE } from '../domain/calculs/mouvementsCompte';
 import { VERSION_SCHEMA, motifRefusFaits } from './schema';
 
 /** Le dossier le plus profond (mission › entité › rythme › champ) en a six. */
@@ -36,7 +37,28 @@ const CLES_INTERDITES: ReadonlySet<string> = new Set(['__proto__', 'constructor'
 export function motifRefusExterieur(brut: unknown): string | null {
   return motifRefusFaits(brut) ?? motifRefusChampsDuSchema25(brut) ?? motifRefusChampsDuSchema26(brut)
     ?? motifRefusChampsDuSchema27(brut) ?? motifRefusChampsDuSchema28(brut) ?? motifRefusChampsDuSchema29(brut)
-    ?? motifRefusValeurs(brut);
+    ?? motifRefusMouvementsDuCompte(brut) ?? motifRefusValeurs(brut);
+}
+
+/**
+ * Les mouvements du compte (schéma 30), contrôlés quelle que soit la version
+ * annoncée. Une nature inconnue ne s'afficherait sous aucun libellé ; une date
+ * illisible ne serait retenue ni écartée par la date du solde ; un montant qui
+ * n'est pas un nombre ferait de `NaN` le solde, enregistré puis rouvert tel quel.
+ * (Les valeurs extrêmes, elles, sont arrêtées par `motifRefusValeurs`.)
+ */
+function motifRefusMouvementsDuCompte(brut: unknown): string | null {
+  if (!estObjet(brut)) return null;
+  for (const [i, m] of elements(brut['mouvementsDuCompte']).entries()) {
+    if (!estObjet(m) || typeof m['id'] !== 'string' || typeof m['libelle'] !== 'string'
+      || typeof m['date'] !== 'string' || !FORME_DATE.test(m['date'])
+      || typeof m['montant'] !== 'number' || !Number.isFinite(m['montant'])
+      || typeof m['nature'] !== 'string'
+      || !(NATURES_MOUVEMENT_COMPTE as readonly string[]).includes(m['nature'])) {
+      return `Le mouvement du compte n° ${i + 1} est illisible : rien n’a été chargé.`;
+    }
+  }
+  return null;
 }
 
 /**

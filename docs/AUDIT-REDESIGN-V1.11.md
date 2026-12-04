@@ -1918,3 +1918,11 @@ Corps remonté à 12 px dans les graphes (Pilote : repères de la courbe ; Activ
 | Simulateurs | `direction/simulateurs-colonnes.html` | ✅ gabarit commun aux trois cartes (`Simulateur`) : saisie à gauche, résultat collant à droite au bureau ; bandeau collant au téléphone. Capture relue (bureau et 390 px) |
 | Factures | `direction/factures-liste.html` | ✅ une action visible par ligne selon l'état, détail au clic (cible de 44 px), rangée de table au bureau. **Écart** : la maquette montre une vraie `<table>` avec en-têtes ; le code garde la liste `<ul>` mise en grille (colonnes sans en-tête) — à trancher |
 | Clôturer le mois | `direction/cloture-du-mois.html` | ✅ quatre étapes dérivées, 2 × 2 au bureau ; entrée par « Clôturer <mois> » dans le planning (pas un cinquième onglet : les quatre sont ceux de `activite.html`). **Écart** : la maquette dit « le chiffre à déclarer se fixe quand les factures sont émises » ; la règle micro-BNC déclare l'ENCAISSÉ — l'écran le dit ainsi |
+
+### Lot 55 bis — Pilote, Trésorerie, Réserve (4/12)
+
+| Écran | Maquette | Conformité |
+|---|---|---|
+| Pilote, héros | planche existante, découpage sous le chiffre | ◐ « Bénéfice net » en tête, lien vers la Trésorerie, découpage complet en légende. **Pas de maquette dédiée** à la légende allongée ; capture à relire par le propriétaire |
+| Trésorerie, carte Banque | aucune | ◐ un second bouton « Mouvements du compte » ouvre un volet (`Sheet` panneau) : formulaire à quatre champs, liste, limite dite. À soumettre au propriétaire |
+| Réglages › Réserve | aucune | ◐ la date du solde ne s'écrit plus à la volée : aperçu puis « Dater le solde » |

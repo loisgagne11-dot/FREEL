@@ -1,0 +1,39 @@
+import { type DateISO, euros } from '../domain/types';
+import {
+  type MouvementDuCompte, type NatureMouvementCompte, montantSigne
+} from '../domain/calculs/mouvementsCompte';
+import { ecrireFaits, useFaits } from './store';
+
+/**
+ * Les écritures des mouvements du compte saisis à la main (schéma 30), chargées
+ * à la demande par le volet de la Trésorerie.
+ *
+ * Le montant se saisit en valeur ABSOLUE et le sens vient de la nature
+ * (`montantSigne`) : demander un signe faisait écrire « 12 » pour des frais, et
+ * le solde montait. Un montant nul n'est pas un mouvement : rien n'est écrit.
+ */
+export function ajouterMouvementDuCompte(saisie: {
+  readonly date: DateISO;
+  readonly montant: number;
+  readonly nature: NatureMouvementCompte;
+  readonly libelle: string;
+}): string | null {
+  if (!Number.isFinite(saisie.montant) || saisie.montant === 0) return null;
+  const actuel = useFaits.getState().faits;
+  const id = `compte-${saisie.date}-${Date.now().toString(36)}-${actuel.mouvementsDuCompte.length}`;
+  const mouvement: MouvementDuCompte = {
+    id, date: saisie.date, nature: saisie.nature,
+    montant: euros(montantSigne(saisie.nature, saisie.montant)),
+    libelle: saisie.libelle.trim()
+  };
+  ecrireFaits({ ...actuel, mouvementsDuCompte: [...actuel.mouvementsDuCompte, mouvement] });
+  return id;
+}
+
+export function supprimerMouvementDuCompte(id: string): void {
+  const actuel = useFaits.getState().faits;
+  ecrireFaits({
+    ...actuel,
+    mouvementsDuCompte: actuel.mouvementsDuCompte.filter((m) => m.id !== id)
+  });
+}
