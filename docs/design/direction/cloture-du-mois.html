@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction visuelle — Clôturer le mois (proposition du lot 55)</title>
+<!-- Maquette, pas l'application : polices d'un CDN pour que le fichier s'ouvre seul.
+     PROPOSITION soumise au propriétaire avant d'être codée. Quatre étapes dans l'ordre
+     où le mois se ferme ; chaque état se DÉRIVE (invariant 2) : rien à cocher, rien de
+     stocké. Un état se dit en un signe et un mot. Données fictives. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="./calme.css">
+<style>
+body{margin:0}
+.cl-ensemble { display: flex; gap: 40px; align-items: flex-start; padding: 32px; }
+.cl-tel { width: 390px; border: 1px solid var(--line); border-radius: 26px; overflow: hidden; background: var(--bg); padding: 18px 16px 24px; display: flex; flex-direction: column; gap: 14px; }
+.cl-bureau { width: 760px; border: 1px solid var(--line); border-radius: 20px; background: var(--bg); padding: 28px; display: flex; flex-direction: column; gap: 16px; }
+.cl-titre { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+.cl-sous { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+.cl-etape { display: grid; grid-template-columns: 34px 1fr; gap: 12px; padding: 16px; border-radius: 18px; border: 1px solid var(--line); background: var(--card-a); }
+.cl-num { width: 34px; height: 34px; border-radius: 999px; display: grid; place-items: center; font-family: var(--mono); font-weight: 600; background: var(--tint-2); color: var(--muted); }
+.cl-etape.fait .cl-num { background: var(--green-deep); color: var(--chip-ok); }
+.cl-tete { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.cl-tete h3 { font-size: 16px; font-weight: 650; margin: 0; }
+.cl-corps { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; font-size: 14px; color: var(--muted); line-height: 1.5; }
+.cl-ligne { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); color: var(--text); }
+.cl-ligne:first-of-type { border-top: 0; }
+.cl-ligne b { font-family: var(--mono); font-weight: 600; font-variant-numeric: tabular-nums; }
+.cl-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.cl-bouton { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--card-a); color: var(--text); font: inherit; font-weight: 600; font-size: 14px; }
+.cl-bouton.plein { background: var(--green); border-color: var(--green); color: var(--on-accent); }
+.cl-bilan { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 16px; background: var(--amber-soft); color: var(--text); font-size: 14px; line-height: 1.45; }
+.cl-legende { margin-top: 10px; font-size: 12.5px; color: var(--muted); max-width: 390px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="ec m-calme" style="width: 1400px">
+<div class="cl-ensemble">
+
+<!-- ── 1. Téléphone : juin, deux étapes faites, deux à faire ───────────── -->
+<div>
+<div class="cl-tel">
+<div><div class="cl-titre">Clôturer juin 2026</div><div class="cl-sous">Quatre étapes, dans l’ordre. Rien à cocher : chacune se lit à ce que tu as déjà fait.</div></div>
+
+<section class="cl-etape fait" aria-label="Étape 1, les journées">
+<span class="cl-num" aria-hidden="true">1</span>
+<div><div class="cl-tete"><h3>Les journées</h3><span class="e-chip ok">● Vérifiées</span></div>
+<div class="cl-corps">19,5 j sur 20 ouvrés · 1 j de congé. Aucune demi-journée sans lieu.</div></div>
+</section>
+
+<section class="cl-etape fait" aria-label="Étape 2, les comptes rendus">
+<span class="cl-num" aria-hidden="true">2</span>
+<div><div class="cl-tete"><h3>Comptes rendus</h3><span class="e-chip ok">● Prêts</span></div>
+<div class="cl-corps">
+<div class="cl-ligne"><span>Studio Lumen</span><b>10,5 j</b></div>
+<div class="cl-ligne"><span>Atelier Novak</span><b>6 j</b></div>
+<div class="cl-ligne"><span>Brasserie Vent d’Ouest</span><b>3 j</b></div>
+<div class="cl-actions"><span class="cl-bouton">Télécharger le PDF</span></div></div></div>
+</section>
+
+<section class="cl-etape" aria-label="Étape 3, les factures">
+<span class="cl-num" aria-hidden="true">3</span>
+<div><div class="cl-tete"><h3>Factures du mois</h3><span class="e-chip">◇ À émettre</span></div>
+<div class="cl-corps">
+<div class="cl-ligne"><span>Studio Lumen · 10,5 j</span><b>5 460 €</b></div>
+<div class="cl-ligne"><span>Atelier Novak · 6 j</span><b>2 880 €</b></div>
+<div class="cl-ligne"><span>Brasserie Vent d’Ouest · 3 j</span><b>1 380 €</b></div>
+<div class="cl-actions"><span class="cl-bouton plein">Préparer les 3 factures</span></div></div></div>
+</section>
+
+<section class="cl-etape" aria-label="Étape 4, la déclaration">
+<span class="cl-num" aria-hidden="true">4</span>
+<div><div class="cl-tete"><h3>Déclaration</h3><span class="e-chip">◇ À déclarer</span></div>
+<div class="cl-corps">URSSAF, 2ᵉ trimestre : à déposer avant le 31 juillet. Le chiffre à déclarer se fixe quand les factures sont émises.
+<div class="cl-actions"><span class="cl-bouton">Ouvrir la déclaration</span></div></div></div>
+</section>
+
+<div class="cl-bilan"><span>Juin se clôture quand les quatre étapes sont faites.</span><b style="font-family: var(--mono); white-space: nowrap">2 / 4</b></div>
+</div>
+<p class="cl-legende">Un état est un signe et un mot (● Vérifiées, ◇ À émettre) ; jamais la couleur seule. Les étapes se calculent à partir des journées, des factures et des déclarations existantes : « clôturé » n’est pas un bouton qu’on presse, c’est un constat. Les montants sont ceux du planning signé, au tarif de chaque mission.</p>
+</div>
+
+<!-- ── 2. Bureau : les mêmes quatre étapes, la liste à gauche, le détail à droite ── -->
+<div class="cl-bureau">
+<div class="cl-tete"><div><div class="cl-titre">Clôturer juin 2026</div><div class="cl-sous">Quatre étapes, dans l’ordre. Mois précédent : mai, clôturé le 3 juin.</div></div><span class="e-chip">2 / 4</span></div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px">
+<section class="cl-etape fait"><span class="cl-num">1</span><div><div class="cl-tete"><h3>Les journées</h3><span class="e-chip ok">● Vérifiées</span></div><div class="cl-corps">19,5 j sur 20 ouvrés.</div></div></section>
+<section class="cl-etape fait"><span class="cl-num">2</span><div><div class="cl-tete"><h3>Comptes rendus</h3><span class="e-chip ok">● Prêts</span></div><div class="cl-corps">3 clients · 19,5 j.</div></div></section>
+<section class="cl-etape"><span class="cl-num">3</span><div><div class="cl-tete"><h3>Factures du mois</h3><span class="e-chip">◇ À émettre</span></div><div class="cl-corps">3 factures · 9 720 €.<div class="cl-actions"><span class="cl-bouton plein">Préparer les 3 factures</span></div></div></div></section>
+<section class="cl-etape"><span class="cl-num">4</span><div><div class="cl-tete"><h3>Déclaration</h3><span class="e-chip">◇ À déclarer</span></div><div class="cl-corps">URSSAF avant le 31 juillet.<div class="cl-actions"><span class="cl-bouton">Ouvrir la déclaration</span></div></div></div></section>
+</div>
+</div>
+
+</div>
+</div>
+</body>
+</html>
