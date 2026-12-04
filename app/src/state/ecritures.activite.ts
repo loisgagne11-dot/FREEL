@@ -3,6 +3,7 @@ import type { AjustementJour } from '../domain/calculs/planning';
 import type { PeriodeBareme } from '../domain/bareme/urssaf';
 import { validerAjout } from '../domain/bareme/urssaf.ajout';
 import type { Faits, Mission } from './schema';
+import { type SuiviCra, suiviDe } from '../domain/calculs/suiviCra';
 import { ecrireFaits, useFaits } from './store';
 import { periodesUrssafEffectives } from './selecteurs';
 import {
@@ -152,6 +153,32 @@ export function noterSemaineCra(semaine: DateISO, destinataire: string, texte: s
       .sort((a, b) => a.semaine.localeCompare(b.semaine)
         || a.destinataire.localeCompare(b.destinataire, 'fr'));
   ecrireFaits({ ...actuel, notesCra });
+}
+
+/**
+ * Date une étape du compte rendu d'un mois pour un destinataire — ou la
+ * défait (`date` nulle). On enregistre une DATE, jamais un statut : voir
+ * `calculs/suiviCra`.
+ *
+ * Un suivi dont les trois dates sont vides est retiré : une liste qui garderait
+ * des lignes vides ferait croire qu'un document a été suivi.
+ */
+export function daterEtapeCra(
+  mois: Mois, destinataire: string, etape: 'envoyeLe' | 'valideLe' | 'archiveLe', date: DateISO | null
+): void {
+  const actuel = faitsCourants();
+  const avant = suiviDe(actuel.suiviCra, mois, destinataire);
+  if ((avant?.[etape] ?? null) === date) return;
+  const suivi: SuiviCra = {
+    mois, destinataire, envoyeLe: null, valideLe: null, archiveLe: null, ...avant, [etape]: date
+  };
+  const autres = actuel.suiviCra.filter((x) => !(x.mois === mois && x.destinataire === destinataire));
+  const vide = suivi.envoyeLe === null && suivi.valideLe === null && suivi.archiveLe === null;
+  ecrireFaits({
+    ...actuel,
+    suiviCra: vide ? autres : [...autres, suivi]
+      .sort((a, b) => a.mois.localeCompare(b.mois) || a.destinataire.localeCompare(b.destinataire, 'fr'))
+  });
 }
 
 /* ── Barème saisi ─────────────────────────────────────────────────────── */
