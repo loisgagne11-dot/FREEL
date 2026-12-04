@@ -7,6 +7,9 @@ import { Montant } from '../components/Montant';
 import { eur, moisTexte } from '../format';
 import styles from './Pilote.heros.module.css';
 
+/** Une provision se retranche : « −0 € » ne se lit pas, un zéro reste un zéro. */
+const moins = (montant: number): number => (montant === 0 ? 0 : -montant);
+
 /** Le nombre en grand et la devise en petit, comme `.e-big small` de la planche. */
 function Chiffre({ texte }: { readonly texte: string }) {
   const coupure = texte.lastIndexOf(' ');
@@ -41,7 +44,7 @@ export function Heros({ etat, besoinMensuel, onComposition, droite }: {
   readonly onComposition: () => void;
   readonly droite: ReactNode;
 }) {
-  const { solde, provisions, dispo, reserve, versable } = etat.tresorerie;
+  const { solde, dispo, reserve, versable } = etat.tresorerie;
   const gardee = Math.min(reserve, Math.max(0, dispo));
   const n = etat.provisionsParNature;
   const parts: readonly PartRepartition[] = dispo < 0 ? [] : [
@@ -56,11 +59,11 @@ export function Heros({ etat, besoinMensuel, onComposition, droite }: {
   return (
     <section className={styles.heros} aria-labelledby="titre-heros">
       <div className={styles.gauche}>
-        <h2 id="titre-heros" className={styles.etiquette}>Tu peux te verser</h2>
-        <button type="button" className={`${styles.chiffre} ${dispo < 0 ? styles.negatif : ''}`}
-          onClick={onComposition} aria-label={`${eur(versable)} : d’où vient ce chiffre`}>
-          <Montant><Chiffre texte={eur(versable)} /></Montant>
-        </button>
+        <h2 id="titre-heros" className={styles.etiquette}>Bénéfice net</h2>
+        <a href="#/tresorerie" className={`${styles.chiffre} ${dispo < 0 ? styles.negatif : ''}`}
+          aria-label={`${eur(dispo)} : ouvrir la Trésorerie`}>
+          <Montant><Chiffre texte={eur(dispo)} /></Montant>
+        </a>
         <BarreRepartition
           libelle="Ton solde : ce que tu peux te verser, ta réserve gardée, puis ce qui est dû"
           parts={parts}
@@ -71,15 +74,29 @@ export function Heros({ etat, besoinMensuel, onComposition, droite }: {
             <Montant>{eur(-dispo)}</Montant>. Il n’y a rien à te verser, et la réserve n’est pas constituée.
           </p>
         )}
+        {/* Le découpage ENTIER, une ligne par provision même à zéro : un
+            « Bénéfice net » qui ne dirait pas ce qu'on lui a retranché serait
+            un chiffre pris sur parole (décision 27). Une provision à zéro
+            reste visible — c'est un « rien à mettre de côté », pas un oubli. */}
         <ul className={styles.legende}>
-          <li><span><i className={styles.pastille} style={{ ['--c' as string]: 'var(--green)' }} />À te verser</span>
-            <b><Montant>{eur(versable)}</Montant></b></li>
-          <li><span><i className={styles.pastille} style={{ ['--c' as string]: 'var(--bar-soft)' }} />Réserve gardée</span>
-            <b><Montant>{eur(gardee)}</Montant></b></li>
-          <li><span><i className={styles.pastille} style={{ ['--c' as string]: 'var(--c-urssaf)' }} />Dû à l’URSSAF et au fisc</span>
-            <b><Montant>{eur(provisions)}</Montant></b></li>
           <li><span>Solde du compte</span><b><Montant>{eur(solde)}</Montant></b></li>
+          <li><span><i className={styles.pastille} style={{ ['--c' as string]: 'var(--c-impot)' }} />Impôt sur le revenu à mettre de côté</span>
+            <b><Montant>{eur(moins(n.impot))}</Montant></b></li>
+          <li><span><i className={styles.pastille} style={{ ['--c' as string]: 'var(--c-urssaf)' }} />Cotisations URSSAF</span>
+            <b><Montant>{eur(moins(n.urssaf + n.cfp))}</Montant></b></li>
+          <li><span><i className={styles.pastille} style={{ ['--c' as string]: 'var(--c-tva)' }} />TVA à reverser</span>
+            <b><Montant>{eur(moins(n.tva))}</Montant></b></li>
+          <li><span><i className={styles.pastille} style={{ ['--c' as string]: 'var(--c-cfe)' }} />CFE</span>
+            <b><Montant>{eur(moins(n.cfe))}</Montant></b></li>
+          <li className={styles.total}><span>Bénéfice net, à toi</span><b><Montant>{eur(dispo)}</Montant></b></li>
+          <li><span><i className={styles.pastille} style={{ ['--c' as string]: 'var(--bar-soft)' }} />Dont réserve gardée</span>
+            <b><Montant>{eur(gardee)}</Montant></b></li>
+          <li><span><i className={styles.pastille} style={{ ['--c' as string]: 'var(--green)' }} />Tu peux te verser</span>
+            <b><Montant>{eur(versable)}</Montant></b></li>
         </ul>
+        <button type="button" className={styles.composition} onClick={onComposition}>
+          D’où vient ce que tu peux te verser
+        </button>
         {dispo >= 0 && besoinMensuel > 0 && autonomie !== null && (
           <p className={`${styles.note} ${styles.besoin}`}>
             Ton besoin est de <Montant>{eur(besoinMensuel)}</Montant> par mois — de quoi tenir {moisTexte(autonomie)}.

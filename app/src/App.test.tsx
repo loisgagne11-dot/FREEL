@@ -117,7 +117,7 @@ describe('la navigation du lot 51', () => {
    */
   it('le Pilote ne porte aucune commande de période ; le flux, à la Trésorerie, porte la sienne', async () => {
     await ouvrir('#/pilote');
-    await screen.findByRole('region', { name: /Tu peux te verser/ });
+    await screen.findByRole('region', { name: /Bénéfice net/ });
     expect(screen.queryByRole('button', { name: 'Mois précédent' })).toBeNull();
     expect(screen.queryByRole('combobox', { name: 'Année' })).toBeNull();
 

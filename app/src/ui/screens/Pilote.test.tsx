@@ -7,6 +7,7 @@ import { useFaits } from '../../state/store';
 import { Pilote, salutation, sousTitre } from './Pilote';
 import { ATraiter, adresseDuSujet } from './Pilote.decisions';
 import { resoudreRoute } from '../navigation';
+import { dateISO, euros } from '../../domain/types';
 
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
@@ -90,7 +91,7 @@ describe('la composition du Pilote', () => {
     await screen.findByRole('heading', { name: /À faire/ });
     const ordre = (await screen.findAllByRole('heading', { level: 2 })).map((h) => h.textContent ?? '');
     expect(ordre.map((x) => x.replace(/\d+ à traiter/u, '').trim())).toEqual([
-      'Tu peux te verser',
+      'Bénéfice net',
       'Ton disponible, douze mois devant',
       'Activité',
       'Prochaines échéances',
@@ -137,11 +138,40 @@ describe('la composition du Pilote', () => {
     } finally { vi.unstubAllGlobals(); }
   });
 
-  it('ouvre la composition du versable au clic sur le chiffre', async () => {
+  it('ouvre la composition du versable depuis le lien sous le découpage', async () => {
     semer();
     render(<Pilote />);
-    fireEvent.click(screen.getByRole('button', { name: /d’où vient ce chiffre/ }));
+    fireEvent.click(screen.getByRole('button', { name: /D’où vient ce que tu peux te verser/ }));
     expect(await screen.findByRole('dialog')).toBeTruthy();
+  });
+
+  /**
+   * LE BÉNÉFICE NET EST LE SOLDE MOINS CE QUI EST DÛ — et il mène à la Trésorerie.
+   *
+   * Le propriétaire lisait un solde qui ne bougeait pas ; le chiffre en tête
+   * est maintenant ce qui reste après les provisions, et il dit lesquelles : une
+   * ligne par provision, même à zéro. Une provision à zéro omise ne se
+   * distinguerait pas d'une provision oubliée.
+   */
+  it('met en tête le solde moins les provisions, et mène à la Trésorerie', () => {
+    semer({
+      soldeInitial: euros(10_000), soldeInitialAu: dateISO('2026-01-01'), reserve: euros(1000),
+      echeances: [{
+        id: 'u', nature: 'urssaf', montant: 1500, echeanceLe: '2026-07-31', payeeLe: null, montantPaye: null
+      }] as unknown as Faits['echeances']
+    });
+    render(<Pilote />);
+    const lien = screen.getByRole('link', { name: /ouvrir la Trésorerie/ });
+    expect(lien.getAttribute('href')).toBe('#/tresorerie');
+    expect(lien.textContent?.replace(/\s/gu, '')).toMatch(/^8[  .,]?500/u);
+  });
+
+  it('liste chaque provision, même à zéro', () => {
+    semer({ soldeInitial: euros(10_000), soldeInitialAu: dateISO('2026-01-01') });
+    render(<Pilote />);
+    for (const ligne of ['Impôt sur le revenu à mettre de côté', 'Cotisations URSSAF', 'TVA à reverser', 'CFE']) {
+      expect(screen.getByText(ligne)).toBeTruthy();
+    }
   });
 
   const impayee = {
