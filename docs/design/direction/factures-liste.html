@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction visuelle — Factures en table dense (proposition du lot 55)</title>
+<!-- Maquette, pas l'application : polices d'un CDN pour que le fichier s'ouvre seul.
+     PROPOSITION soumise au propriétaire avant d'être codée. Aujourd'hui chaque facture
+     porte trois à cinq boutons : douze factures = soixante boutons, et l'œil ne sait plus
+     où est l'action utile. Ici : une ligne, UNE action visible (celle que l'état de la
+     facture appelle), le reste dans le détail au clic. L'état se dit en un signe et un
+     mot. Données fictives. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="./calme.css">
+<style>
+body{margin:0}
+.fl-ensemble { display: flex; gap: 40px; align-items: flex-start; padding: 32px; }
+.fl-tel { width: 390px; border: 1px solid var(--line); border-radius: 26px; overflow: hidden; background: var(--bg); padding: 18px 16px 24px; display: flex; flex-direction: column; gap: 12px; }
+.fl-bureau { width: 880px; border: 1px solid var(--line); border-radius: 20px; background: var(--bg); padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+.fl-titre { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+.fl-sous { font-size: 13px; color: var(--muted); }
+.fl-table { width: 100%; border-collapse: collapse; background: var(--card-a); border-radius: 18px; overflow: hidden; border: 1px solid var(--line); font-size: 14px; }
+.fl-table th { text-align: left; font-weight: 500; font-size: 12px; color: var(--muted-2); padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.fl-table td { padding: 10px 12px; border-top: 1px solid var(--line); vertical-align: middle; }
+.fl-table tr:first-child td { border-top: 0; }
+.fl-table td:nth-child(3), .fl-table td:nth-child(4), .fl-table td:nth-child(6) { white-space: nowrap; }
+.fl-num { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.fl-nom small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+.fl-action { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--card-a); font-weight: 600; font-size: 13px; white-space: nowrap; }
+.fl-action.plein { background: var(--green); border-color: var(--green); color: var(--on-accent); }
+.fl-plus { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 999px; color: var(--muted); }
+.fl-detail td { background: var(--tint-2); }
+.fl-detail-corps { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0; }
+.fl-detail-corps .fl-action { min-height: 44px; }
+.fl-carte { display: flex; flex-direction: column; gap: 6px; padding: 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--card-a); }
+.fl-carte-haut { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.fl-carte-haut b { font-family: var(--mono); font-weight: 600; white-space: nowrap; }
+.fl-carte-bas { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.fl-legende { margin-top: 10px; font-size: 12.5px; color: var(--muted); max-width: 390px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="ec m-calme" style="width: 1400px">
+<div class="fl-ensemble">
+
+<!-- ── 1. Téléphone : une carte par facture, une action, le reste au toucher ── -->
+<div>
+<div class="fl-tel">
+<div><div class="fl-titre">Factures</div><div class="fl-sous">Tout · 13 — la plus récente d’abord</div></div>
+
+<div class="fl-carte">
+<div class="fl-carte-haut"><span>Refonte du site — lot 2<br><small style="color: var(--muted)">Studio Lumen · 2026-008</small></span><b>2 410 €</b></div>
+<div class="fl-carte-bas"><span class="e-chip">→ Envoyée</span><span class="fl-action plein">Enregistrer le règlement</span></div>
+</div>
+
+<div class="fl-carte">
+<div class="fl-carte-haut"><span>Refonte du site — ajustements<br><small style="color: var(--muted)">Studio Lumen · 2026-006</small></span><b>1 200 €</b></div>
+<div class="fl-carte-bas"><span class="e-chip" style="color: var(--red)">▲ En retard · 11 j</span><span class="fl-action plein">Relancer</span></div>
+</div>
+
+<div class="fl-carte" style="border-color: var(--line-2)">
+<div class="fl-carte-haut"><span>Identité de marque — lot 1<br><small style="color: var(--muted)">Atelier Novak · 2026-004</small></span><b>3 600 €</b></div>
+<div class="fl-carte-bas"><span class="e-chip ok">● Encaissée</span><span class="fl-plus" aria-hidden="true">⌄</span></div>
+<div class="fl-detail-corps">
+<span class="fl-action">Revoir la facture</span><span class="fl-action">Corriger la date d’envoi</span><span class="fl-action">Annuler par un avoir</span><span class="fl-action">Joindre une pièce</span>
+</div>
+</div>
+
+<div class="fl-carte">
+<div class="fl-carte-haut"><span>Carte &amp; menus<br><small style="color: var(--muted)">Brasserie Vent d’Ouest · 2026-009</small></span><b>2 880 €</b></div>
+<div class="fl-carte-bas"><span class="e-chip">◇ Brouillon</span><span class="fl-action plein">Reprendre le brouillon</span></div>
+</div>
+</div>
+<p class="fl-legende">Une action par facture : celle que son état appelle (Brouillon → reprendre, Envoyée → enregistrer le règlement, En retard → relancer, Encaissée → rien). Le reste — revoir, corriger la date, avoir, joindre une pièce — s’ouvre au toucher, ici sous la facture « Encaissée ». Toutes les cibles font 44 px.</p>
+</div>
+
+<!-- ── 2. Bureau : la table dense ───────────────────────────────────────── -->
+<div class="fl-bureau">
+<div><div class="fl-titre">Tes factures</div><div class="fl-sous">Tout · 13 · de la plus récente à la plus ancienne</div></div>
+<table class="fl-table">
+<thead><tr><th>Facture</th><th>Client</th><th>Émise</th><th>Échéance</th><th class="fl-num">HT</th><th>État</th><th></th></tr></thead>
+<tbody>
+<tr><td class="fl-nom">Carte &amp; menus<small>2026-009</small></td><td>Brasserie Vent d’Ouest</td><td>—</td><td>—</td><td class="fl-num">2 880 €</td><td><span class="e-chip">◇ Brouillon</span></td><td><span class="fl-action plein">Reprendre</span></td></tr>
+<tr><td class="fl-nom">Refonte du site — lot 2<small>2026-008</small></td><td>Studio Lumen</td><td>4 juin</td><td>4 juil.</td><td class="fl-num">2 410 €</td><td><span class="e-chip">→ Envoyée</span></td><td><span class="fl-action plein">Enregistrer le règlement</span></td></tr>
+<tr><td class="fl-nom">Refonte du site — ajustements<small>2026-006</small></td><td>Studio Lumen</td><td>21 avr.</td><td>21 mai</td><td class="fl-num">1 200 €</td><td><span class="e-chip" style="color: var(--red)">▲ En retard · 11 j</span></td><td><span class="fl-action plein">Relancer</span></td></tr>
+<tr><td class="fl-nom">Identité de marque — lot 1<small>2026-004</small></td><td>Atelier Novak</td><td>30 avr.</td><td>30 mai</td><td class="fl-num">3 600 €</td><td><span class="e-chip ok">● Encaissée</span></td><td><span class="fl-plus" aria-label="Voir le détail">⌄</span></td></tr>
+<tr class="fl-detail"><td colspan="7"><div class="fl-detail-corps"><span class="fl-action">Revoir la facture</span><span class="fl-action">Corriger la date d’envoi</span><span class="fl-action">Annuler par un avoir</span><span class="fl-action">Joindre une pièce</span></div></td></tr>
+<tr><td class="fl-nom">Refonte du site — lot 1<small>2026-005</small></td><td>Studio Lumen</td><td>30 avr.</td><td>30 mai</td><td class="fl-num">4 160 €</td><td><span class="e-chip ok">● Encaissée</span></td><td><span class="fl-plus" aria-hidden="true">⌄</span></td></tr>
+</tbody></table>
+</div>
+
+</div>
+</div>
+</body>
+</html>
