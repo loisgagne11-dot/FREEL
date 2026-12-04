@@ -36,7 +36,7 @@ export function provenanceSoldeDe(faits: Faits): ProvenanceSolde {
   return soldeDerive(
     faits.soldeInitial, faits.soldeInitialAu,
     recettesEncaissees(faits), faits.depenses, echeancesDuComptePro(faits),
-    faits.mouvementsBancaires
+    faits.mouvementsBancaires, faits.mouvementsDuCompte
   ).provenance;
 }
 
@@ -67,11 +67,12 @@ export function apercuAncrage(
   const recettes = recettesEncaissees(faits);
   const echeances = echeancesDuComptePro(faits);
   const derive = soldeDerive(
-    montant, date, recettes, faits.depenses, echeances, faits.mouvementsBancaires
+    montant, date, recettes, faits.depenses, echeances, faits.mouvementsBancaires,
+    faits.mouvementsDuCompte
   ).montant;
   const actuel = soldeDerive(
     faits.soldeInitial, faits.soldeInitialAu, recettes, faits.depenses, echeances,
-    faits.mouvementsBancaires
+    faits.mouvementsBancaires, faits.mouvementsDuCompte
   ).montant;
   return {
     actuel,

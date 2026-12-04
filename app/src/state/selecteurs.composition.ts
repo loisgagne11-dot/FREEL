@@ -57,7 +57,7 @@ export function compositionDe(
       const detaille = soldeDerive(
         faits.soldeInitial, faits.soldeInitialAu,
         recettesEncaissees(faits), faits.depenses, echeancesDuComptePro(faits),
-        faits.mouvementsBancaires
+        faits.mouvementsBancaires, faits.mouvementsDuCompte
       );
       return compositionSolde(detaille.parts, detaille.montant, faits.soldeInitialAu);
     }

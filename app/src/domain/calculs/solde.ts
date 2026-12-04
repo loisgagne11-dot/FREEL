@@ -69,6 +69,7 @@ import type { MouvementBancaire } from './banque';
 import { estATraiter } from './banque.etat';
 import { soldeBancaire } from './banque.solde';
 import type { Depense } from './depenses';
+import type { MouvementDuCompte } from './mouvementsCompte';
 import { type Echeance, type RecetteEncaissee, estPayee } from './provisions';
 
 /**
@@ -171,6 +172,8 @@ export interface PartsSolde {
    * correspondent à rien de nommable.
    */
   readonly releve: Euros;
+  /** Le net des mouvements du compte saisis à la main, après la date du solde. Signé. */
+  readonly compte: Euros;
   /**
    * Combien de faits chaque part recouvre.
    *
@@ -182,6 +185,7 @@ export interface PartsSolde {
     readonly depenses: number;
     readonly echeances: number;
     readonly mouvements: number;
+    readonly compte: number;
   };
 }
 
@@ -206,7 +210,8 @@ export function provenanceSolde(
   recettesEncaissees: readonly RecetteEncaissee[],
   depenses: readonly Depense[],
   echeances: readonly Echeance[],
-  mouvements: readonly MouvementBancaire[]
+  mouvements: readonly MouvementBancaire[],
+  mouvementsDuCompte: readonly MouvementDuCompte[] = []
 ): ProvenanceSolde {
   if (soldeInitialAu === null) return 'sansDate';
 
@@ -222,7 +227,9 @@ export function provenanceSolde(
   const echeancesPosterieures = echeances.some(
     (e) => estPayee(e) && (e.payeeLe as DateISO) > soldeInitialAu
   );
-  const aDesFaits = recettesPosterieures.length > 0 || depensesPosterieures || echeancesPosterieures;
+  const compteApres = mouvementsDuCompte.some((m) => m.date > soldeInitialAu);
+  const aDesFaits = recettesPosterieures.length > 0 || depensesPosterieures || echeancesPosterieures
+    || compteApres;
   const aUnReleve = mouvements.length > 0;
 
   if (!aDesFaits && !aUnReleve) return 'saisi';
@@ -264,7 +271,8 @@ export function soldeDerive(
   recettesEncaissees: readonly RecetteEncaissee[],
   depenses: readonly Depense[],
   echeances: readonly Echeance[],
-  mouvements: readonly MouvementBancaire[]
+  mouvements: readonly MouvementBancaire[],
+  mouvementsDuCompte: readonly MouvementDuCompte[] = []
 ): SoldeDetaille {
   // Seuls les mouvements SANS CONTREPARTIE s'ajoutent au solde bancaire brut :
   // les rapprochés sont déjà comptés via leur fait, les « à traiter »
@@ -319,6 +327,14 @@ export function soldeDerive(
     ? []
     : echeances.filter((e) => estPayee(e) && (e.payeeLe as DateISO) > soldeInitialAu);
 
+  // Les saisies du compte suivent la règle des faits, pas celle du relevé :
+  // STRICTEMENT après la date du solde de départ, et aucune sans date (voir
+  // `MouvementDuCompte`). Un frais daté d'avant est déjà dans le montant saisi.
+  const compteRetenus = soldeInitialAu === null
+    ? []
+    : mouvementsDuCompte.filter((m) => m.date > soldeInitialAu);
+  const partCompte = compteRetenus.reduce<number>((s, m) => s + m.montant, 0);
+
   // TTC : c'est ce que le client a versé sur le compte. Le hors-taxe seul
   // faisait manquer la TVA au solde, puis la retranchait une seconde fois au
   // reversement — 800 € calculés pour 1 000 € réels, sur une facture de
@@ -330,13 +346,16 @@ export function soldeDerive(
   );
 
   return {
-    montant: euros(partBanque + partRecettes - partDepenses - partEcheances),
-    provenance: provenanceSolde(soldeInitialAu, recettesEncaissees, depenses, echeances, mouvements),
+    montant: euros(partBanque + partRecettes - partDepenses - partEcheances + partCompte),
+    provenance: provenanceSolde(
+      soldeInitialAu, recettesEncaissees, depenses, echeances, mouvements, mouvementsDuCompte
+    ),
     parts: {
       depart: soldeInitial,
       recettes: euros(partRecettes),
       depenses: euros(partDepenses),
       echeances: euros(partEcheances),
+      compte: euros(partCompte),
       // Le net du relevé se déduit du brut plutôt que de se resommer : c'est
       // `soldeBancaire` qui fait l'addition, et la refaire ici en donnerait une
       // seconde version qui finirait par ne plus tomber d'accord avec elle.
@@ -345,7 +364,8 @@ export function soldeDerive(
         recettes: recettesRetenues.length,
         depenses: depensesRetenues.length,
         echeances: echeancesRetenues.length,
-        mouvements: mouvementsRetenus.length
+        mouvements: mouvementsRetenus.length,
+        compte: compteRetenus.length
       }
     }
   };
@@ -380,7 +400,8 @@ export function soldeAuDernierJourDe(
   recettesEncaissees: readonly RecetteEncaissee[],
   depenses: readonly Depense[],
   echeances: readonly Echeance[],
-  mouvements: readonly MouvementBancaire[]
+  mouvements: readonly MouvementBancaire[],
+  mouvementsDuCompte: readonly MouvementDuCompte[] = []
 ): Euros {
   return soldeDerive(
     soldeInitial,
@@ -388,6 +409,7 @@ export function soldeAuDernierJourDe(
     recettesEncaissees.filter((r) => r.encaisseeLe <= finDeMois),
     depenses.filter((d) => d.payeeLe !== null && d.payeeLe <= finDeMois),
     echeances.filter((e) => estPayee(e) && (e.payeeLe as DateISO) <= finDeMois),
-    mouvements.filter((m) => m.date <= finDeMois)
+    mouvements.filter((m) => m.date <= finDeMois),
+    mouvementsDuCompte.filter((m) => m.date <= finDeMois)
   ).montant;
 }

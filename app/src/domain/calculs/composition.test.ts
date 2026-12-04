@@ -15,8 +15,8 @@ const AVANT_TOUT = dateISO('2025-12-31');
 
 const parts = (o: Partial<PartsSolde> = {}): PartsSolde => ({
   depart: euros(1_000), recettes: euros(0), depenses: euros(0),
-  echeances: euros(0), releve: euros(0),
-  nombres: { recettes: 0, depenses: 0, echeances: 0, mouvements: 0 },
+  echeances: euros(0), releve: euros(0), compte: euros(0),
+  nombres: { recettes: 0, depenses: 0, echeances: 0, mouvements: 0, compte: 0 },
   ...o
 });
 
@@ -46,7 +46,7 @@ describe('la colonne retombe sur son total', () => {
       parts({
         depart: euros(1_000), recettes: euros(4_000), depenses: euros(600),
         echeances: euros(1_200), releve: euros(-40),
-        nombres: { recettes: 3, depenses: 2, echeances: 1, mouvements: 1 }
+        nombres: { recettes: 3, depenses: 2, echeances: 1, mouvements: 1, compte: 0 }
       }),
       euros(3_160),
       AVANT_TOUT
@@ -68,7 +68,7 @@ describe('la colonne retombe sur son total', () => {
     const c = compositionSolde(
       parts({
         depart: euros(8_120), releve: euros(-3_182),
-        nombres: { recettes: 0, depenses: 0, echeances: 0, mouvements: 5 }
+        nombres: { recettes: 0, depenses: 0, echeances: 0, mouvements: 5, compte: 0 }
       }),
       euros(4_938),
       AVANT_TOUT
@@ -84,7 +84,7 @@ describe('la colonne retombe sur son total', () => {
     const c = compositionSolde(
       parts({
         depart: euros(1_000), releve: euros(250),
-        nombres: { recettes: 0, depenses: 0, echeances: 0, mouvements: 2 }
+        nombres: { recettes: 0, depenses: 0, echeances: 0, mouvements: 2, compte: 0 }
       }),
       euros(1_250),
       AVANT_TOUT

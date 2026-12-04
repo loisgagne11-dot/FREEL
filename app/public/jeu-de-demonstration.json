@@ -19,7 +19,7 @@
     "invalide) — invariant n°6 : le dépôt est public, aucune donnée personnelle",
     "n'y entre."
   ],
-  "version": 29,
+  "version": 30,
   "entreprise": {
     "nom": "Atelier de démonstration",
     "prenom": "Camille",
@@ -967,6 +967,7 @@
       "texte": "Préparation des livrables · corrections finales"
     }
   ],
+  "mouvementsDuCompte": [],
   "mouvementsBancaires": [
     {
       "id": "mv-lumen-023",

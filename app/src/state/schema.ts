@@ -22,6 +22,7 @@ import type { AjustementJour, Ajustements, Rythme } from '../domain/calculs/plan
 import type { Echeance } from '../domain/calculs/provisions';
 import type { FormuleDelai } from '../domain/calculs/delaiPaiement';
 import type { PieceAFournir } from '../domain/calculs/pieces';
+import type { MouvementDuCompte } from '../domain/calculs/mouvementsCompte';
 import type { PeriodeOptionVl } from '../domain/calculs/optionVl';
 import type { ModeEmission } from '../domain/calculs/emission';
 
@@ -83,7 +84,7 @@ export type { PieceAFournir };
  * —, et effacerait au premier renvoi le mois que chaque facture couvre. Elle
  * doit refuser le dossier.
  */
-export const VERSION_SCHEMA = 29 as const;
+export const VERSION_SCHEMA = 30 as const;
 export const CLE_STOCKAGE = 'freel.faits.v1' as const;
 /** Instantané pris avant la première écriture, pour pouvoir revenir en arrière. */
 export const CLE_INSTANTANE_AVANT_MIGRATION = 'freel.instantane.avant-migration.v1' as const;
@@ -685,6 +686,11 @@ export interface Faits {
    */
   readonly mouvementsBancaires: readonly MouvementBancaire[];
   /**
+   * Les mouvements du compte saisis à la main — frais, intérêts, versements à
+   * soi (schéma 30). Ils ne touchent que le solde : voir `MouvementDuCompte`.
+   */
+  readonly mouvementsDuCompte: readonly MouvementDuCompte[];
+  /**
    * Périodes de barème URSSAF saisies par l'utilisateur.
    *
    * Elles s'ajoutent à celles livrées avec le code, sans les remplacer : les
@@ -847,7 +853,7 @@ export function faitsVides(): Faits {
     version: VERSION_SCHEMA,
     entreprise: entrepriseVide(),
     clients: [], missions: [], recettes: [], depenses: [], conges: [], notesCra: [],
-    mouvementsBancaires: [], periodesUrssafAjoutees: [],
+    mouvementsBancaires: [], mouvementsDuCompte: [], periodesUrssafAjoutees: [],
     soldeInitial: 0 as Euros, soldeInitialAu: null, reserve: 0 as Euros, besoinMensuel: 0 as Euros,
     objectifCaAnnuel: null,
     periodesDeclarees: [], echeances: [], configImpotBrute: {},
@@ -906,7 +912,7 @@ export function motifRefusFaits(brut: unknown): string | null {
   // faisait tomber l'échéancier au premier `filter`.
   const listes = [
     'clients', 'missions', 'recettes', 'depenses', 'conges', 'notesCra',
-    'mouvementsBancaires', 'periodesUrssafAjoutees', 'periodesDeclarees', 'echeances', 'pieces'
+    'mouvementsBancaires', 'mouvementsDuCompte', 'periodesUrssafAjoutees', 'periodesDeclarees', 'echeances', 'pieces'
   ] as const;
   for (const cle of listes) {
     if (cle in o && !Array.isArray(o[cle])) return `Le champ « ${cle} » devrait être une liste.`;
@@ -1026,7 +1032,7 @@ const illisible = (cle: string, i: number): string =>
 function motifRefusElements(o: Record<string, unknown>, version: number): string | null {
   const enregistrements = [
     'clients', 'missions', 'recettes', 'depenses', 'notesCra',
-    'mouvementsBancaires', 'periodesUrssafAjoutees', 'echeances', 'pieces'
+    'mouvementsBancaires', 'mouvementsDuCompte', 'periodesUrssafAjoutees', 'echeances', 'pieces'
   ] as const;
   for (const cle of enregistrements) {
     const liste = o[cle];

@@ -268,7 +268,7 @@ export function solde(faits: Faits): Euros {
   return soldeDerive(
     faits.soldeInitial, faits.soldeInitialAu,
     recettesEncaissees(faits), faits.depenses, echeancesDuComptePro(faits),
-    faits.mouvementsBancaires
+    faits.mouvementsBancaires, faits.mouvementsDuCompte
   ).montant;
 }
 
@@ -358,13 +358,20 @@ export function soldeEstSuivi(faits: Faits): boolean {
  * qu'il ne sait pas, pas afficher zéro comme un constat.
  */
 export function remunerationDuMois(faits: Faits, m: Mois): Euros {
-  return euros(
-    faits.mouvementsBancaires
-      .filter((mv) => mv.sansContrepartie === 'remuneration' && mv.date.startsWith(m))
-      // Les versements sont des débits, donc négatifs : on rend le montant
-      // versé, pas son opposé.
-      .reduce<number>((somme, mv) => somme + Math.abs(mv.montant), 0)
-  );
+  // UNE fonction lit les DEUX sources — le relevé nommé et la saisie à la main
+  // (schéma 30). Deux lecteurs concurrents finiraient par ne pas tomber
+  // d'accord sur « déjà versé » ; et une saisie ne s'additionne au relevé que
+  // parce que l'utilisateur ne saisit pas ce que son relevé contient déjà
+  // (limite dite à l'écran).
+  const duReleve = faits.mouvementsBancaires
+    .filter((mv) => mv.sansContrepartie === 'remuneration' && mv.date.startsWith(m))
+    // Les versements sont des débits, donc négatifs : on rend le montant
+    // versé, pas son opposé.
+    .reduce<number>((somme, mv) => somme + Math.abs(mv.montant), 0);
+  const duCompte = faits.mouvementsDuCompte
+    .filter((mv) => mv.nature === 'versementASoi' && mv.date.startsWith(m))
+    .reduce<number>((somme, mv) => somme + Math.abs(mv.montant), 0);
+  return euros(duReleve + duCompte);
 }
 
 /**

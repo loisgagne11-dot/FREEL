@@ -238,6 +238,16 @@ export function compositionSolde(
     });
   }
 
+  if (parts.compte !== 0 || parts.nombres.compte > 0) {
+    termes.push({
+      libelle: 'Mouvements du compte saisis',
+      montant: euros(Math.abs(parts.compte)),
+      signe: parts.compte < 0 ? 'moins' : 'plus',
+      precision: comptés(parts.nombres.compte, 'mouvement', 'mouvements'),
+      date: null
+    });
+  }
+
   return composer({
     titre: 'Solde du compte',
     formule: 'solde de départ + encaissements − dépenses − échéances réglées',
