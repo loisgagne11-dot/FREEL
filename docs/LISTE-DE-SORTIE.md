@@ -735,7 +735,7 @@ le test mord.
 | « Ce que Freel remarque » | ⬜ | Seul « Le mois en chiffres » est livré | 36 |
 | Onglet Missions : avancement `j / j` et filtres par statut | ◐ | CA, encaissé, reste, TJM et statut affichés ; ni avancement en jours ni filtre | 36 |
 | Lieu par défaut sur le client | ✅ | `Client.lieuParDefaut` (schéma 31), champ de la fiche client ; complète les journées sans lieu à la lecture, CRA et clôture par le même chemin | 37 |
-| Statut d'un CRA (envoyé, validé, archivé) | ✅ | `suiviCra` : trois dates par mois et destinataire, statut dérivé (`statutCra`) ; ligne « Suivi » du générateur (À envoyer → Envoyé → Validé → Archivé, « Annuler » défait la dernière étape) ; absent du récapitulatif tous clients | 37 |
+| Statut d'un CRA (envoyé, validé, archivé) | ✅ | `suiviCra` : trois dates par mois et destinataire, statut dérivé (`statutCra`) ; ligne « Suivi » du générateur (À envoyer → Envoyé → Validé → Archivé, « Annuler l’envoi/la validation… » défait la dernière étape) ; absent du récapitulatif tous clients | 37 |
 | Composition au clic du TJM effectif et de la marge nette | ⬜ | `Composition` n'est pas importé par Activité | 36 |
 
 ### Facturer / Facture

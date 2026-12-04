@@ -23,6 +23,10 @@ const SUITE = {
   archive: null
 } as const;
 
+const GESTE_ANNULER = {
+  envoyeLe: 'Annuler l’envoi', valideLe: 'Annuler la validation', archiveLe: 'Annuler l’archivage'
+} as const;
+
 const ETAPES = ['archiveLe', 'valideLe', 'envoyeLe'] as const;
 
 function jourLisible(d: DateISO): string {
@@ -53,7 +57,7 @@ export function SuiviCra({ mois, destinataire }: { mois: Mois; destinataire: str
       {derniere !== undefined && (
         <button type="button" className={styles.bouton}
           onClick={() => daterEtapeCra(mois, destinataire, derniere, null)}>
-          Annuler
+          {GESTE_ANNULER[derniere]}
         </button>
       )}
     </div>

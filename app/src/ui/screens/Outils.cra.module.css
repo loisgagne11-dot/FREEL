@@ -172,24 +172,33 @@
   gap: 8px 10px;
 }
 
+.suivi .libelle {
+  flex-basis: 100%;
+}
+
 .suivi .bouton {
   min-height: 32px;
   padding: 0 12px;
 }
 
 .statut {
-  padding: 3px 10px;
-  border: 1px solid var(--line-2);
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 11px;
   border-radius: 999px;
   background: var(--tint-2);
-  font-size: 12px;
-  font-weight: 560;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .statut[data-statut='envoye'],
-.statut[data-statut='valide'] {
-  border-color: var(--green-line);
-  background: var(--green-glow);
+.statut[data-statut='valide'],
+.statut[data-statut='archive'] {
+  background: var(--green-deep);
+  color: var(--chip-ok);
 }
 
 /* ---------- pied ---------- */

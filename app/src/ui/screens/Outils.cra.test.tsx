@@ -376,7 +376,7 @@ describe('le suivi du compte rendu', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Marquer comme envoyé' }));
     await userEvent.click(screen.getByRole('button', { name: 'Marquer comme validé' }));
     expect(screen.getByText(/^Validé le /)).toBeTruthy();
-    await userEvent.click(screen.getByRole('button', { name: 'Annuler' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Annuler la validation' }));
     expect(screen.getByText(/^Envoyé le /)).toBeTruthy();
     expect(useFaits.getState().faits.suiviCra[0]?.valideLe).toBeNull();
   });
