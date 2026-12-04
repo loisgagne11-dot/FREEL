@@ -106,7 +106,7 @@ du compte avant tout nouveau changement de schéma, le reste avant l'ouverture.
 | 17 | 52 | Le Pilote en quatre réponses | ◐ fusionné le 4/12 (PR #379) ; restes : « ≈ » et état de déclaration des échéances, ligne unique de « À faire », nom du client sur chaque ligne, carnet signé vs à produire — voir l'état de reprise du 4/12 |
 | 18 | 54 | Graphiques | ◐ en cours le 4/12 (PR #380) : palette mesurée, texte de graphique mesuré à 390 px ; écarts ouverts dans le tableau du lot |
 | 19 | 55 | Listes, formulaires, clôture du mois | ⬜ |
-| 20 | 47 | Facture électronique : émission — **avant le 01/09/2027** | ⬜ |
+| 20 | 47 | Facture électronique : émission — **avant le 01/09/2027** | ⏸ reporté le 4/12 sur décision du propriétaire : il émet ses factures sur sa plateforme agréée, FREEL n'a pas à le faire « pour le moment dans cette configuration » ; d'autres utilisateurs pourraient choisir une autre plateforme. Sources consignées (`FACTURATION-ELECTRONIQUE-SOURCES.md`) pour la reprise ; **à rouvrir si un utilisateur émet depuis FREEL** (échéance 01/09/2027) |
 | 21 | 37 | Lieu par défaut du client ; état d'un compte rendu | ⬜ |
 | 22 | 39 | Achats : catégorie et compte d'une dépense, filtre, import OFX, achat en photo | ⬜ |
 | 23 | 40 | Justificatifs : synchronisation, suppression encadrée, archive annuelle | ⬜ |
@@ -441,6 +441,8 @@ Cahier des charges transmis : **A** Pilote : ne garder que « Tu peux te verser 
 
 **Fait et fusionné.** Lot 55 (PR #383) : simulateurs en deux colonnes, factures à une action par ligne, clôture du mois (`#/activite/cloture`, dérivée), pièce « autre ». `main` et la branche sont alignées, **aucune PR ouverte**. Trous du lot 55 à combler : captures en thème nuit non regénérées ; `controleur-visuel` non lancé ; `verifier:graphes` non étendu aux trois écrans touchés ; la liste des factures est une grille, pas une `<table>` à en-têtes (maquette) — à trancher.
 
+**Mis à jour le 4/12 (nuit) :** captures nuit regénérées (100, calme et nuit) et relues ; `verifier:graphes` couvre déjà Pilote, Trésorerie et Analyse (le volet « Mouvements du compte » est un panneau, pas un graphe) ; relecture visuelle faite à la main. **Reste ouvert, volontairement** : la liste des factures est une `<ul>` à lignes en flex, pas une `<table>` à en-têtes — l'accessibilité d'une liste suffit, la réécrire (1 500 lignes de `Facturier.tsx`) passe après le faux et l'irréversible ; à trancher par le propriétaire.
+
 **Demande du propriétaire, CONFIRMÉE en conversation (4/12).** Son solde affiché est faux (rien de ce qu'il enregistre dans Obligations ne le fait bouger). Décisions reçues : (1) le chiffre du Pilote s'appelle « **Bénéfice net** », au clic vers la Trésorerie ; (2) « l'argent à moi » = ce qui reste une fois mises de côté les provisions (cotisations, impôt, TVA, CFE) = solde − provisions ; (3) il veut un **volet pour ajouter des mouvements du compte** : frais bancaires, intérêts gagnés, versements à soi, autre — chacun un fait (date, montant signé, nature, libellé) ; (4) le solde d'ouverture et sa date sont **saisis par lui à l'exécution** — aucun montant ni date réels dans le dépôt (règle 1) ; valeurs factices partout dans tests, démo et commits.
 
 **Diagnostic (à reconfirmer en lisant `domain/calculs/solde.ts` l. 270-325).** Le solde se dérive DÉJÀ des faits quand `soldeInitialAu` est renseigné (recettes, dépenses, échéances payées STRICTEMENT après cette date) ; le chiffre faux vient de `soldeInitialAu === null` (solde saisi pris tel quel). Donc la tranche C se fait **sans schéma** : un choix montré UNE fois et confirmé, qui pose `soldeInitial` et `soldeInitialAu` depuis la valeur et la date que le propriétaire saisit lui-même (l'ancre n'est pas forcément `debutActivite`). Avant confirmation : montrer solde actuel et solde dérivé côte à côte, et le nombre d'échéances/dépenses sans date de paiement (cause de l'écart). Ne jamais réinterpréter en silence un `soldeInitial` existant. Pas de second calcul du solde (invariant 4).
@@ -455,9 +457,11 @@ Cahier des charges transmis : **A** Pilote : ne garder que « Tu peux te verser 
 
 ### Lot 47 — Facture électronique : émission (avant le 01/09/2027)
 
+**⏸ Reporté le 4/12 (décision du propriétaire, en conversation)** : « Je fais mes factures sur ma plateforme, FREEL n'a pas à le gérer pour le moment dans cette configuration ; d'autres peuvent en prendre d'autres. » La réception d'une facture déjà émise ailleurs est couverte par les factures « émises ailleurs » (lot précédent). Rouvrir si un utilisateur émet depuis FREEL.
+
 | Ligne | État |
 |---|---|
-| Relever ce que la plateforme du propriétaire accepte à l'import et ce que les spécifications officielles exigent (format, états obligatoires) ; consigner les sources | ⬜ |
+| Relever ce que la plateforme du propriétaire accepte à l'import et ce que les spécifications officielles exigent (format, états obligatoires) ; consigner les sources | ◐ 4/12 — `docs/FACTURATION-ELECTRONIQUE-SOURCES.md` : calendrier, formats et version des spécifications établis ; la plateforme du propriétaire annonce les trois formats (pages publiques) ; **statuts, profil, validateur et le mode d'import par un tiers : à lire dans la source primaire / à vérifier dans son compte** |
 | Export de la facture au format structuré, contrôlé par un validateur | ⬜ |
 | Cycle de vie à côté de « envoyée » : déposée le, rejetée (motif), encaissée | ⬜ |
 | Import d'une facture reçue structurée vers Achats, sans ressaisie | ⬜ |
@@ -661,6 +665,18 @@ l'affichage et la reprise.
 | Jalons réglementaires dans la frise (et plus seulement les échéances saisies), aux dates du relevé ci-dessus, source citée dans le code, report au jour ouvré | ✅ 20/11 — dans `obligationsEntre`, sources citées, report au jour ouvré ; sur la frise d'Obligations (lot 53, phase 3) |
 | TVA : calendrier de la CA3 (entreprise individuelle par initiale), fin du régime simplifié au 01/01/2027 ; TVA autoliquidée d'un franchisé à la date de la CA3, en hypothèse dite | ◐ 20/11 — calculé (CIBS A161-29, CA12 au 04/05/2027 puis CA3 trimestrielle, mensuelle sur option ; acomptes au-delà de 1 000 €, sans jour inventé) et à l'écran (lot 53, phase 3 : ligne, frise, dossier, « date calculée »). *Reste* : le régime de 2026 (`regimeTva`) et l'option mensuelle (`ca3Mensuelle`) n'ont pas encore de champ — ils gardent leur défaut ; le nom de l'exploitant se saisit dans le dossier TVA, pas dans Réglages. CGI 269 et les articles 66 et 196 de la directive cités sans avoir été ouverts : Légifrance et EUR-Lex refusent la lecture automatisée |
 | Barèmes restants de L10 : profil CIPAV (demande un type d'activité au schéma), plafond de revenu fiscal de référence du versement libératoire, seuils de TVA spécifiques ; mention de franchise : **faite au lot 46** (datée, sources divergentes, revérification avant le 01/01/2027) | ⬜ |
+
+### État de reprise (4/12, nuit) — à lire en premier par la session qui reprend
+
+**Fait et fusionné** : lot 55 bis (PR #384, #385). **PR ouverte : #386** (lot 47, docs seuls : sources de la facturation électronique + report). **Décision du propriétaire reçue en conversation (4/12)** : il émet ses factures sur sa plateforme agréée (Tiime, nom à garder hors du dépôt) ; FREEL n'a pas à émettre de facture électronique « pour le moment dans cette configuration » ; d'autres utilisateurs peuvent choisir d'autres plateformes. **Lot 47 reporté** (⏸). La PR #386 ne contient que de la documentation : quand son CI est vert, `ready_for_review` (`gh api -X POST repos/loisgagne11-dot/freel/pulls/386/ccr/ready_for_review`) et dire au propriétaire « tu peux fusionner » ; avant, « ne fusionne pas ».
+
+**Question posée au propriétaire, SANS RÉPONSE** : le nom de la plateforme figure dans une trentaine de commentaires, textes affichés (`Config.facturation.tsx`), tests (`'tiime'`, `TIIME-`) et deux inventaires, contre la décision 16. Le remplacer par « un autre logiciel de facturation » dans un lot à part, en relisant chaque phrase à l'œil (accords) ? **Ne pas le faire sans sa réponse.**
+
+**Reste, dans l'ordre** : lot 37 (lieu par défaut du client — les journées reprises « sans lieu » s'en complètent ; statut d'un compte rendu : envoyé, validé, archivé — **schéma : migration qui descend jusqu'où les champs ont bougé**, invariant 5 ; conseiller AVANT), puis 38, 39, 40… voir le tableau d'ordre. Ouvrir la PR du lot en brouillon au premier commit.
+
+**À soumettre au propriétaire (sans réponse)** : volet « Mouvements du compte » (aucune maquette) ; phrase d'écart avec la banque au Relevé (−8 387 € en démonstration : jeu factice, relevé partiel) ; ligne « Disponible, à toi » seule dans la légende du Pilote ; pointage en série sans date ni montant modifiables par ligne ; liste des factures en `<ul>` et non `<table>`.
+
+**Pièges.** `npm ci` d'abord ; `npm run verifier` > 120 s (arrière-plan) ; `capturer-app.mjs --port=<libre>` ; un `git checkout <fichier>` efface le travail non commité ; figer l'horloge dans les tests (poste en décembre 2026, démonstration au 10 juin 2026) ; la lignée de sessions est à la profondeur 8 sur 8 après cette relève : **ne plus créer de relève, prévenir le propriétaire** avant d'atteindre le seuil.
 
 ### Lots 35 à 45 — Le reste, sans coupe
 
