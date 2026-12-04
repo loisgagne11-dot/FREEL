@@ -154,3 +154,23 @@ mise en demeure tutoyée ne vaut rien.
 Le piège de cette passe : un `vous` de politesse et un `vous` pluriel ne se
 distinguent par aucune expression régulière, et `votre` s'accorde en genre avec
 ce qui suit. Elle se relit à l'œil, jamais au `sed`.
+
+## Règles du propriétaire (valent pour toute session, y compris après un résumé de contexte)
+
+**Façon de travailler**
+
+1. **Le conseiller (Opus) valide avant tout.** `.claude/settings.json` règle `advisorModel`. L'appeler avant de s'engager sur une approche (architecture, calcul fiscal ou comptable, design), quand on bloque, et **avant de déclarer un lot fini** : rien n'est proposé à la fusion sans son accord. Pas à chaque étape.
+2. **Économie de jetons.** Lire par extraits, ne pas relire ce qu'on vient d'écrire, tests ciblés pendant le travail, `npm run verifier` complet (plus de 120 s : en arrière-plan) seulement avant de livrer. Les sous-agents de `.claude/agents/` (expert-plan, executant, controleur-visuel, controleur-adherence) sont permis quand ils servent ; pas sans nécessité.
+3. **Parler le moins possible.** Ne signaler que : une question, un besoin du propriétaire, un blocage, et « tu peux fusionner la PR n° N ». Pas de comptes rendus d'étape.
+4. **Dérouler `docs/LISTE-DE-SORTIE.md` dans son ordre**, jusqu'à ce que l'application soit finie sur le design ET les fonctions. Faire le plus utile et le plus ergonomique pour l'utilisateur. Priorités : irréversible → faux → laid.
+5. **En attendant la fusion d'une PR, passer au lot suivant en autonomie**, pour que les fusions s'accumulent chez le propriétaire. Un lot en attente ne bloque pas le suivant. Branche du lot suivant : `claude/orchestration-redesign-screens-0ee3sz-lotNN`, créée depuis la précédente, PR ouverte vers la branche du lot précédent (PR empilées) ; à chaque fusion, rebaser les suivantes sur `main`. Si un push sur une autre branche est refusé, committer en local, le dire une fois, et attendre. Le travail empilé est soumis aux mêmes cinq conditions de « Livrer » ; le conseiller valide chaque lot avant qu'il sorte du brouillon.
+6. **PR en brouillon** avec « [EN COURS] » en tête du titre, ouverte au premier commit. Sortie du brouillon (`gh api -X POST repos/loisgagne11-dot/freel/pulls/<n>/ccr/ready_for_review`) seulement quand la définition de « Livrer » est remplie et le CI vert ; on le dit alors au propriétaire (« tu peux fusionner »). **Ne jamais fusionner soi-même.**
+7. **Pousser uniquement sur la branche de travail** (et ses branches de lot ci-dessus). Après une fusion : `git fetch origin main && git merge --ff-only origin/main`, puis pousser. Commits non fusionnés restants : les rebaser sur `origin/main` (force-with-lease permis, jamais sur `main`).
+8. **Relève.** Si le contexte dépasse 250 000 jetons (`get_session`, `context_usage.used_tokens`) ou après deux lots livrés : écrire en tête du prochain lot de `docs/LISTE-DE-SORTIE.md` un bloc « État de reprise (date) » — fait, reste, PR ouverte, pièges, décisions du propriétaire reçues en conversation —, committer, pousser, puis créer la session de remplacement. **La lignée est limitée à 8 niveaux** : à la limite, aucune session ne peut être créée ni aucun rappel posé. On prévient alors le propriétaire (une ligne) et il relance à la main avec le prompt de `docs/PROMPT-REPRISE.md`.
+
+**Confidentialité et langue**
+
+9. Le dépôt est **public** : aucune donnée personnelle ou réelle du propriétaire — noms de clients, montants réels, identité, SIRET, IBAN, adresse, courriel, nom de la plateforme de facturation choisie — nulle part, y compris commits, PR et issues. Démonstrations manifestement factices. Ne jamais manipuler ses identifiants Supabase ni rien exécuter sur son projet sans son accord explicite. Ses vraies données ne servent qu'à vérifier des chiffres et ne se copient que dans le dossier temporaire de la session.
+10. Ne jamais supprimer l'ancienne version (`index.html` à la racine). Les données de l'utilisateur vivent à l'exécution, jamais en dur dans le code.
+11. Aucun identifiant de modèle dans les commits, PR, code ou docs. Code, commentaires, commits et libellés en français ; l'application tutoie (sauf `relance.ts`) ; les commentaires disent POURQUOI, avec le contre-exemple.
+12. Les budgets de performance ne se relèvent jamais : on extrait le module qui n'a rien à faire dans le lot. La mutation est la preuve : inverser une correction doit faire tomber un test nommé.
