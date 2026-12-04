@@ -3,7 +3,7 @@ import { type DateISO, type Euros, type Mois, type Resolution, moisDe } from '..
 import type { Faits } from './schema';
 import { recettesEncaissees, echeancesDuComptePro } from './selecteurs';
 import { type ProvenanceSolde, soldeDerive } from '../domain/calculs/solde';
-import { estPayee } from '../domain/calculs/provisions';
+import { type Echeance, estPayee } from '../domain/calculs/provisions';
 
 /*
  * Des sélecteurs que seuls des écrans différés lisent (Config, Argent).
@@ -59,6 +59,8 @@ export interface ApercuAncrage {
   readonly derive: Euros;
   readonly depensesSansDatePaiement: number;
   readonly echeancesEchuesNonPayees: number;
+  /** Les mêmes échéances, pour les pointer d'un geste (`enregistrerPaiementsPasses`). */
+  readonly echeancesAPointer: readonly Echeance[];
 }
 
 export function apercuAncrage(
@@ -74,12 +76,14 @@ export function apercuAncrage(
     faits.soldeInitial, faits.soldeInitialAu, recettes, faits.depenses, echeances,
     faits.mouvementsBancaires, faits.mouvementsDuCompte
   ).montant;
+  const aPointer = echeances.filter(
+    (e) => !estPayee(e) && e.echeanceLe > date && e.echeanceLe <= aujourdhui
+  );
   return {
     actuel,
     derive,
     depensesSansDatePaiement: faits.depenses.filter((d) => d.payeeLe === null).length,
-    echeancesEchuesNonPayees: echeances.filter(
-      (e) => !estPayee(e) && e.echeanceLe > date && e.echeanceLe <= aujourdhui
-    ).length
+    echeancesEchuesNonPayees: aPointer.length,
+    echeancesAPointer: aPointer
   };
 }
