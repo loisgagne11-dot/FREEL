@@ -105,7 +105,14 @@ function CaseDouzeMois({ t }: { readonly t: TresorerieDouzeMois }) {
     ? `${trace(tout)} L${x(tout[tout.length - 1]?.i ?? 0)},${HAUT} L${x(tout[0]?.i ?? 0)},${HAUT} Z`
     : '';
   const iAuj = t.mois.findIndex((m) => m.mois === t.moisCourant);
-  const posAuj = iAuj < 0 ? null : (x(iAuj) / LARGEUR) * 100;
+  // « Aujourd'hui » se place à son jour DANS le mois : entre la fin du mois
+  // dernier (constatée) et la fin de celui-ci (prévue), comme la Trésorerie.
+  // Posé sur la fin du mois courant, il faisait croire que le trait plein
+  // s'arrêtait un mois trop tôt.
+  const jourDuMois = Number(t.aujourdhui.slice(8, 10));
+  const joursDuMois = new Date(Number(t.moisCourant.slice(0, 4)), Number(t.moisCourant.slice(5, 7)), 0).getDate();
+  const xAuj = iAuj < 0 ? 0 : x(iAuj - 1 + jourDuMois / joursDuMois);
+  const posAuj = iAuj < 0 ? null : (xAuj / LARGEUR) * 100;
   return (
     <section className={styles.case} aria-labelledby="case-douze">
       <div className={styles.entete}>
@@ -125,7 +132,7 @@ function CaseDouzeMois({ t }: { readonly t: TresorerieDouzeMois }) {
         <svg className={styles.courbe} viewBox={`0 0 ${LARGEUR} ${HAUT}`} preserveAspectRatio="none">
           <path className={styles.aplat} d={aplat} />
           <line className={styles.reserve} x1="0" x2={LARGEUR} y1={y(reserve)} y2={y(reserve)} />
-          {posAuj !== null && <line className={styles.auj} x1={x(iAuj)} x2={x(iAuj)} y1="0" y2={HAUT} />}
+          {posAuj !== null && <line className={styles.auj} x1={xAuj} x2={xAuj} y1="0" y2={HAUT} />}
           {constates.length > 1 && <path className={styles.constate} d={trace(constates)} />}
           {prevuDepuis.length > 1 && <path className={styles.prevu} d={trace(prevuDepuis)} />}
         </svg>

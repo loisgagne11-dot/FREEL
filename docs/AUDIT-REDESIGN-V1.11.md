@@ -1898,9 +1898,10 @@ Référence : `AUDIT-PRODUIT-ET-INTERFACE` §8.2 (bureau) et `direction/pilote-t
 |---|---|
 | Héros seul en tête : chiffre 76 px, barre d'équation, quatre montants, tenable, « Verser sur mon compte » | ✅ |
 | Quatre cases en grille 2 × 2 : douze mois, activité, échéances, à faire | ✅ |
+| Douze mois : « auj. » posé à son jour dans le mois, comme la Trésorerie | ✅ |
 | Douze mois : courbe constatée / prévue sur aplat, repère « auj. », axe des mois, étiquettes réserve et point bas, phrase « si tu te verses X € par mois » — **sans infobulle** ni pic légendé (la Trésorerie les porte) | ◐ écart assumé |
 | Héros : chiffre 76 px en gras, « € » à 36 px (`.e-big`) ; au téléphone, légende en lignes et phrase « Tenable : … » sous le bouton | ✅ |
-| « À faire » : même grammaire de titre que les autres cases ; contexte sur deux lignes, « levier → » sur une (texte entier au survol) ; une ligne reste plus haute que la maquette | ◐ |
+| « À faire » : même grammaire de titre que les autres cases ; le contexte n'est **pas tronqué** (un essai coupait la règle de dépôt de la TVA par initiale en plein milieu), seule la note « levier → » l'est, texte entier au survol ; une ligne reste plus haute que la maquette (état, contexte, levier) et, au téléphone, le bouton passe sous le texte (décision du 20/11) | ◐ à arbitrer |
 | Prochaines échéances : tuile de date, montant ; **manquent le « ≈ » d'un montant estimé et l'état de déclaration** (« à déclarer », « 2ᵉ trimestre ») — le dû par charge ne dit pas s'il est appelé ou estimé | ⬜ |
 | Tuile à tendance (courbe sur douze mois) reprise ici | ⬜ non reprise : la case Activité écrit ses nombres sans courbe |
 | Carte héros commune (`e-hero`) construite comme composant | ⬜ le héros est local à l'écran |
