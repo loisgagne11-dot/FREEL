@@ -1,11 +1,10 @@
 /** @vitest-environment jsdom */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { type Faits, entrepriseVide, faitsVides } from '../../state/schema';
 import { useFaits } from '../../state/store';
 import { Pilote, salutation } from './Pilote';
-import { mois } from '../../domain/types';
 import { ATraiter, adresseDuSujet } from './Pilote.decisions';
 import { resoudreRoute } from '../navigation';
 
@@ -67,7 +66,7 @@ describe('la salutation', () => {
 
     render(<ATraiter sujets={null} />);
     expect(screen.queryByText(/Rien ne réclame ton attention/)).toBeNull();
-    expect(screen.getByRole('heading', { name: /Décisions du jour/ })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /À faire/ })).toBeTruthy();
   });
 
   it('dit que rien ne réclame d’attention quand la liste est connue et vide', () => {
@@ -77,121 +76,69 @@ describe('la salutation', () => {
 });
 
 /**
- * SANS DOUBLONS.
+ * LE PILOTE EN QUATRE RÉPONSES (lot 52).
  *
- * Le versable avait sa carte ET sa colonne ; quatre tuiles répétaient
- * l'en-tête de l'écran Argent ; « Ce que je dois » répétait la colonne
- * Sorties. Le handoff : le flux, la santé, les décisions.
- *
- * Les noms cherchés sont ceux du vocabulaire du lot 51 (« À te verser »,
- * « Réserve », « Dû ») : chercher les anciens ne trouverait plus rien, quoi
- * qu'on rajoute, et le test ne tiendrait plus aucun doublon.
+ * Le chiffre qui décide, seul en tête ; puis douze mois, activité, échéances,
+ * à faire. Le flux du mois, la santé et les actions rapides n'y sont plus : ils
+ * ont une place ailleurs (`AUDIT-GRAPHES-ET-INDICATEURS`, lot 52), et un test
+ * dit qu'ils ne reviennent pas par la fenêtre.
  */
 describe('la composition du Pilote', () => {
-  it('ne répète plus l’« à te verser », les tuiles d’Argent ni « Ce que je dois »', () => {
+  it('met le chiffre en tête, puis les quatre cases, dans cet ordre', async () => {
     semer();
     render(<Pilote />);
-    expect(screen.queryByRole('heading', { name: 'À te verser' })).toBeNull();
-    expect(screen.queryByRole('heading', { name: 'Ce que je dois' })).toBeNull();
-    expect(screen.queryByText('Réserve')).toBeNull();
-    // « Dû » nomme la colonne du milieu du flux depuis la règle des cinq mots
-    // (lot 51), et seulement elle : une tuile qui le répéterait est un doublon.
-    expect(screen.getAllByText('Dû')).toHaveLength(1);
+    await screen.findByRole('heading', { name: /À faire/ });
+    const ordre = (await screen.findAllByRole('heading', { level: 2 })).map((h) => h.textContent ?? '');
+    expect(ordre.map((x) => x.replace(/\d+ à traiter/u, '').trim())).toEqual([
+      'Tu peux te verser',
+      'Ton disponible, douze mois devant',
+      'Activité',
+      'Prochaines échéances',
+      'À faire'
+    ]);
   });
 
-  it('montre le flux, la santé, puis les décisions du jour', async () => {
+  it('n’affiche plus le flux du mois, la santé ni les actions rapides', async () => {
     semer();
     render(<Pilote />);
-    const titres = async () => (await screen.findAllByRole('heading', { level: 2 }))
-      .map((h) => h.textContent ?? '');
-    await screen.findByRole('heading', { name: /Décisions du jour/ });
-    const ordre = (await titres()).map((t) =>
-      (t.startsWith('Le flux du mois') ? 'flux' : t.startsWith('Santé') ? 'santé'
-        : t.startsWith('Décisions du jour') ? 'décisions' : 'autre'))
-      .filter((t) => t !== 'autre');
-    expect(ordre).toEqual(['flux', 'santé', 'décisions']);
+    await screen.findByRole('heading', { name: /À faire/ });
+    expect(screen.queryByRole('heading', { name: /Le flux du mois/ })).toBeNull();
+    expect(screen.queryByRole('heading', { name: /Santé/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Pointer un encaissement' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Mois précédent/ })).toBeNull();
   });
-});
 
-/**
- * LE FLUX SUIT LE MOIS DE LA BARRE ; LA SANTÉ ET LES DÉCISIONS, NON.
- *
- * Un mois passé se lit en constat, sans versable : le versable du jour
- * affiché sous « mai 2026 » serait un montant qu'on ne pouvait pas se verser.
- */
-describe('un autre mois', () => {
-  it('montre le flux de ce mois-là, sans versable, et ramène au mois courant', async () => {
+  it('dit le dû qui dépasse le solde au lieu de dessiner une barre qui déborde', () => {
+    semer({
+      echeances: [{
+        id: 'gros', nature: 'urssaf', montant: 5000, echeanceLe: '2026-07-31', payeeLe: null, montantPaye: null
+      }] as unknown as Faits['echeances']
+    });
+    render(<Pilote />);
+    expect(screen.getByText(/Ton disponible est/)).toBeTruthy();
+    expect(screen.queryByRole('group', { name: /Ton solde/ })).toBeNull();
+  });
+
+  it('ouvre la composition du versable au clic sur le chiffre', async () => {
     semer();
-    const onMois = vi.fn();
-    render(<Pilote mois={mois('2026-05')} onMois={onMois} />);
-
-    expect(await screen.findByRole('heading', { name: /Le flux du mois · mai 2026/ })).toBeTruthy();
-    expect(screen.queryByRole('link', { name: 'Verser sur mon compte' })).toBeNull();
-    // La santé reste celle d'aujourd'hui.
-    expect(screen.getByRole('heading', { name: /Santé/ })).toBeTruthy();
-
-    fireEvent.click(screen.getAllByRole('button', { name: 'Revenir à juin 2026' })[0]!);
-    expect(onMois).toHaveBeenCalledWith('2026-06');
+    render(<Pilote />);
+    fireEvent.click(screen.getByRole('button', { name: /d’où vient ce chiffre/ }));
+    expect(await screen.findByRole('dialog')).toBeTruthy();
   });
-});
 
-/**
- * LE GESTE DU QUOTIDIEN, DEPUIS LE PILOTE.
- *
- * Un virement arrive : la pastille de la facture dans « Le flux du mois »
- * ouvre son pointage, et le flux suit dès la confirmation — sans passer par
- * le facturier.
- */
-describe('pointer un encaissement', () => {
   const impayee = {
     id: 'impayee', clientNom: 'Client démo', libelle: 'Prestation', montant: 1500,
     emiseLe: '2026-04-02', encaisseeLe: null, modeReglement: null,
     numero: '2026-001', echeanceLe: '2026-05-02'
   } as unknown as Faits['recettes'][number];
 
-  it('ouvre le panneau depuis la pastille en retard, et le flux suit le pointage', async () => {
-    semer({ recettes: [impayee] });
-    render(<Pilote />);
-    const entrees = screen.getByText('Entrées').parentElement as HTMLElement;
-    expect(entrees.querySelector('p')?.textContent).toMatch(/1\s*500.*en attente/u);
-
-    fireEvent.click(screen.getByRole('button', { name: /Client démo.*en retard.*pointer l’encaissement/ }));
-    const panneau = await screen.findByRole('dialog', { name: /Encaissements/ });
-
-    fireEvent.click(within(panneau).getByRole('button', { name: 'Confirmer le règlement' }));
-
-    expect(useFaits.getState().faits.recettes[0]?.encaisseeLe).toBe('2026-06-10');
-    expect(entrees.querySelector('p')?.textContent).toMatch(/rien en attente/);
-  });
-
-  /** L'action rapide et « + Nouveau » ouvrent le panneau de n'importe où. */
+  /** « + Nouveau » ouvre le panneau de n'importe où. */
   it('s’ouvre par son adresse, qui redevient celle du Pilote', async () => {
     semer({ recettes: [impayee] });
     window.location.hash = '#/pilote/encaissements';
     render(<Pilote />);
     expect(await screen.findByRole('dialog', { name: /Encaissements/ })).toBeTruthy();
     await waitFor(() => expect(window.location.hash).toBe('#/pilote'));
-  });
-});
-
-/** Le même geste côté Sorties : un prélèvement est parti, on le pointe d'ici. */
-describe('pointer un paiement', () => {
-  it('ouvre le panneau depuis la pastille d’une échéance en retard, et la colonne suit', async () => {
-    semer({
-      echeances: [{
-        id: 'mai', nature: 'urssaf', montant: 800, echeanceLe: '2026-05-05', payeeLe: null, montantPaye: null
-      }] as unknown as Faits['echeances']
-    });
-    render(<Pilote />);
-
-    fireEvent.click(screen.getByRole('button', { name: /Cotisations URSSAF.*en retard.*pointer le paiement/ }));
-    const panneau = await screen.findByRole('dialog', { name: /Ce qui est dû/ });
-    fireEvent.click(within(panneau).getByRole('button', { name: 'Confirmer le paiement' }));
-
-    expect(useFaits.getState().faits.echeances[0]?.payeeLe).toBe('2026-06-10');
-    fireEvent.click(within(panneau).getByRole('button', { name: 'Terminé' }));
-    const sorties = screen.getByText('Dû').parentElement as HTMLElement;
-    expect(within(sorties).queryByRole('button', { name: /pointer le paiement/ })).toBeNull();
   });
 });
 

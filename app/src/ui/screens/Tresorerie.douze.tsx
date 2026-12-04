@@ -9,12 +9,12 @@ import {
 } from '../../state/selecteurs.tresorerie';
 import type { CleComposition } from '../../domain/calculs/composition';
 import { autonomieMois } from '../../domain/calculs/tresorerie';
-import type { DateISO } from '../../domain/types';
+import type { DateISO, Mois } from '../../domain/types';
 import { BarreRepartition } from '../components/BarreRepartition';
 import { Montant } from '../components/Montant';
 import { Sheet } from '../components/Sheet';
+import { VerserSurMonCompte } from '../components/VerserSurMonCompte';
 import { eur, moisTexte } from '../format';
-import { useRoute } from '../useRoute';
 import { NOM_LIGNE_DU, detailDeLaLigne, moisSeul, provenanceDuSolde } from './Tresorerie.lecture';
 import tr from './Tresorerie.module.css';
 
@@ -41,13 +41,15 @@ import tr from './Tresorerie.module.css';
 const CarteVersementTenable = composantALaDemande(() => import('./Tresorerie.graphe')
   .then((m) => m.CarteVersementTenable), true);
 const CarteFlux = composantALaDemande(() => import('./Tresorerie.flux').then((m) => m.CarteFlux), true);
+const FluxDuMoisCarte = composantALaDemande(() => import('./Tresorerie.fluxDuMois')
+  .then((m) => m.FluxDuMoisCarte), true);
 const CarteSeuils = composantALaDemande(() => import('./Tresorerie.seuils').then((m) => m.CarteSeuils), true);
 const DetailDeLaLigne = composantALaDemande(() => import('./Tresorerie.du.detail')
   .then((m) => m.DetailDeLaLigne), false);
 /** La formule d'un chiffre, au clic sur son libellé — comme sur le Pilote. */
 const Composition = lazy(() => import('../components/Composition').then((m) => ({ default: m.Composition })));
 
-export function DouzeMois() {
+export function DouzeMois({ mois, onMois }: { readonly mois?: Mois; readonly onMois?: (m: Mois) => void } = {}) {
   const faits = useFaits((e) => e.faits);
   const t = useMemo(() => tresorerieDouzeMois(faits, new Date()), [faits]);
   /* Les « et si » sont un ÉTAT D'ÉCRAN : jamais un fait, jamais enregistrés,
@@ -67,6 +69,9 @@ export function DouzeMois() {
       </Suspense>
       <Suspense fallback={attente}>
         <CarteFlux t={t} />
+      </Suspense>
+      <Suspense fallback={attente}>
+        <FluxDuMoisCarte {...(mois === undefined ? {} : { mois })} {...(onMois === undefined ? {} : { onMois })} />
       </Suspense>
       <Suspense fallback={attente}>
         <CarteSeuils />
@@ -103,9 +108,7 @@ function CarteCascade({ t }: { readonly t: TresorerieDouzeMois }) {
   const faits = useFaits((e) => e.faits);
   const besoin = faits.besoinMensuel;
   const provenance = useMemo(() => provenanceSoldeDe(faits), [faits]);
-  const { naviguerVers } = useRoute();
   const [compose, setCompose] = useState<CleComposition | null>(null);
-  const [verser, setVerser] = useState(false);
 
   const { solde, provisions: du, dispo, reserve, versable } = t.tresorerie;
   const constituee = Math.min(reserve, Math.max(0, dispo));
@@ -193,32 +196,12 @@ function CarteCascade({ t }: { readonly t: TresorerieDouzeMois }) {
             </>
           )}
         </p>
-        <button type="button" className={`${tr.bouton} ${tr.boutonVert}`} onClick={() => setVerser(true)}>
-          Verser sur mon compte
-        </button>
+        <VerserSurMonCompte versable={versable} bouton={(ouvrir) => (
+          <button type="button" className={`${tr.bouton} ${tr.boutonVert}`} onClick={ouvrir}>
+            Verser sur mon compte
+          </button>
+        )} />
       </div>
-
-      {/* LE BOUTON NE CRÉE PAS DE FAIT. Se verser n'est pas une écriture en
-          micro : le virement figure déjà au relevé, le saisir ici le
-          compterait deux fois. Le dialogue dit où le geste se fait — le
-          libellé de la maquette promet « verser », l'aide dit comment. */}
-      <Sheet ouvert={verser} titre="Verser sur mon compte" onFermer={() => setVerser(false)}>
-        {verser && (
-          <>
-            <p className={tr.vide}>
-              Fais le virement depuis ta banque&nbsp;: <Montant>{eur(versable)}</Montant> au plus aujourd’hui.
-              Le virement figurera ensuite sur ton relevé&nbsp;: il n’y a rien à saisir, il n’y a qu’à le
-              nommer. Le saisir ici le compterait deux fois.
-            </p>
-            <div className={tr.pied}>
-              <button type="button" className={`${tr.bouton} ${tr.boutonVert}`}
-                onClick={() => { setVerser(false); naviguerVers('tresorerie', 'releve'); }}>
-                Pointer le versement au relevé
-              </button>
-            </div>
-          </>
-        )}
-      </Sheet>
 
       {compose !== null && (
         <Suspense fallback={null}>

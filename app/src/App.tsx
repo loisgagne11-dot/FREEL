@@ -73,7 +73,7 @@ function Ecran([mois, setMois]: EtatMois) {
   return (
     <FiletErreur key={ecran.id} portee="ecran">
       {ecran.id === 'pilote'
-        ? <Pilote mois={mois} onMois={setMois} />
+        ? <Pilote />
         : <EcranDiffere id={ecran.id} mois={mois} onMois={setMois} />}
     </FiletErreur>
   );

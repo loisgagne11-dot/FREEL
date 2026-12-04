@@ -37,7 +37,7 @@ export function ATraiter({ sujets }: { sujets: readonly SujetATraiter[] | null }
   if (sujets === null) {
     return (
       <section className={`${styles.carte} ${styles.decisions}`} aria-labelledby="titre-a-traiter" aria-busy="true">
-        <h2 id="titre-a-traiter" className={styles.titreCarte}>Décisions du jour</h2>
+        <h2 id="titre-a-traiter" className={styles.titreCarte}>À faire</h2>
       </section>
     );
   }
@@ -45,7 +45,7 @@ export function ATraiter({ sujets }: { sujets: readonly SujetATraiter[] | null }
   return (
     <section className={`${styles.carte} ${styles.decisions}`} aria-labelledby="titre-a-traiter">
       <h2 id="titre-a-traiter" className={styles.titreCarte}>
-        Décisions du jour
+        À faire
         {sujets.length > 0 && <span className={styles.compteur}>{sujets.length} à traiter</span>}
       </h2>
 
