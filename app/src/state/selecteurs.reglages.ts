@@ -3,6 +3,7 @@ import { type DateISO, type Euros, type Mois, type Resolution, euros, moisDe } f
 import type { Faits } from './schema';
 import { recettesEncaissees, echeancesDuComptePro } from './selecteurs';
 import { type ProvenanceSolde, soldeAuDernierJourDe, soldeDerive } from '../domain/calculs/solde';
+import { ajouterJours } from '../domain/calculs/aTraiter';
 import { soldeBancaire } from '../domain/calculs/banque.solde';
 import { type Echeance, estPayee } from '../domain/calculs/provisions';
 
@@ -90,30 +91,39 @@ export function apercuAncrage(
 }
 
 /**
- * L'écart entre le solde des faits et celui de la banque, À LA DATE DU DERNIER
- * MOUVEMENT IMPORTÉ.
+ * L'écart entre ce que le relevé a fait bouger et ce que les faits disent, SUR
+ * LA PÉRIODE QUE LE RELEVÉ COUVRE — de sa première à sa dernière opération.
  *
  * Deux fonctions existantes, aucune formule nouvelle : `soldeAuDernierJourDe`
- * (ce que disent les faits) contre `soldeBancaire` (ce que dit le relevé). La
- * comparaison est BORNÉE à la dernière ligne du relevé : comparer à aujourd'hui
- * ferait apparaître en écart chaque recette ou dépense saisie depuis le dernier
- * import — un écart fantôme, qui n'a rien d'une erreur.
+ * (les faits) et la somme des lignes (`soldeBancaire`). Le contre-exemple qui a
+ * motivé la fenêtre : comparer le solde de la banque (solde de départ + les
+ * quatre lignes importées) au solde des faits à la même date affichait −8 387 €
+ * sur le jeu de démonstration — le relevé n'en couvrait qu'une partie, et tout
+ * ce qui s'était passé entre la date du solde et sa première ligne devenait un
+ * « écart ». Une fausse alerte sur l'argent est pire qu'aucune. On compare donc
+ * des VARIATIONS : ce que les lignes ont ajouté, contre ce que les faits ont
+ * ajouté entre la veille de la première ligne et la dernière.
  *
  * ON S'ABSTIENT (`null`) plutôt que de montrer un « 0 € » qui n'a rien contrôlé :
  *   - sans relevé, rien n'est comparé ;
- *   - sans date de solde, `soldeDerive` EST `soldeBancaire` par construction ;
- *   - si une ligne du relevé est datée d'avant ou du jour de la date du solde,
- *     elle serait ajoutée à un montant qui la contient peut-être déjà : l'écart
- *     serait celui de la ligne, pas de l'argent.
+ *   - sans date de solde, les faits ne sont pas dérivés : rien à opposer ;
+ *   - si une ligne est datée d'avant ou du jour de la date du solde, elle serait
+ *     ajoutée à un montant qui la contient peut-être déjà.
+ *
+ * Limite connue : un fait daté d'avant la première ligne dont la ligne tombe dedans (un
+ * paiement daté de la veille de son débit) crée un écart de bord. Il se lit comme les autres.
  *
  * Un écart non nul n'accuse personne : une ligne « à traiter », une saisie du
  * compte absente du relevé, un paiement pointé à une autre date l'expliquent.
  */
 export interface EcartBanque {
-  readonly auJour: DateISO;
+  readonly du: DateISO;
+  readonly au: DateISO;
+  /** Ce que les lignes du relevé ont fait bouger, signé. */
   readonly banque: Euros;
+  /** Ce que les faits ont fait bouger sur la même période, signé. */
   readonly faits: Euros;
-  /** `banque − faits` : positif, la banque a plus que ce que disent tes faits. */
+  /** `banque − faits` : positif, la banque a bougé de plus que ce que disent tes faits. */
   readonly ecart: Euros;
 }
 
@@ -122,11 +132,18 @@ export function ecartAvecLaBanque(faits: Faits): EcartBanque | null {
   const ancre = faits.soldeInitialAu;
   if (lignes.length === 0 || ancre === null) return null;
   if (lignes.some((m) => m.date <= ancre)) return null;
-  const auJour = lignes.reduce<DateISO>((d, m) => (m.date > d ? m.date : d), lignes[0]!.date);
-  const banque = soldeBancaire(faits.soldeInitial, lignes.filter((m) => m.date <= auJour));
-  const derive = soldeAuDernierJourDe(
-    auJour, faits.soldeInitial, ancre, recettesEncaissees(faits), faits.depenses,
-    echeancesDuComptePro(faits), faits.mouvementsBancaires, faits.mouvementsDuCompte
+  const du = lignes.reduce<DateISO>((d, m) => (m.date < d ? m.date : d), lignes[0]!.date);
+  const au = lignes.reduce<DateISO>((d, m) => (m.date > d ? m.date : d), lignes[0]!.date);
+  const recettes = recettesEncaissees(faits);
+  const echeances = echeancesDuComptePro(faits);
+  const finDe = (jour: DateISO): Euros => soldeAuDernierJourDe(
+    jour, faits.soldeInitial, ancre, recettes, faits.depenses, echeances,
+    faits.mouvementsBancaires, faits.mouvementsDuCompte
   );
-  return { auJour, banque, faits: derive, ecart: euros(Math.round((banque - derive) * 100) / 100) };
+  const variationFaits = finDe(au) - finDe(ajouterJours(du, -1));
+  const variationBanque = soldeBancaire(euros(0), lignes);
+  return {
+    du, au, banque: variationBanque, faits: euros(Math.round(variationFaits * 100) / 100),
+    ecart: euros(Math.round((variationBanque - variationFaits) * 100) / 100)
+  };
 }

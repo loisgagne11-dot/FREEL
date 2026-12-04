@@ -100,9 +100,9 @@ export function Releve() {
       {ecart !== null && (
         <p role="status">
           {ecart.ecart === 0
-            ? <>Tes faits et ta banque tombent d’accord au {dateCourte(ecart.auJour)} : <Montant>{eur(ecart.banque)}</Montant>.</>
-            : <>Au {dateCourte(ecart.auJour)}, ta banque dit <Montant>{eur(ecart.banque)}</Montant> et tes faits{' '}
-              <Montant>{eur(ecart.faits)}</Montant> : écart de <Montant>{eur(ecart.ecart)}</Montant>. Une opération
+            ? <>Du {dateCourte(ecart.du)} au {dateCourte(ecart.au)}, ta banque et tes faits tombent d’accord : <Montant>{eur(ecart.banque)}</Montant> de mouvement.</>
+            : <>Du {dateCourte(ecart.du)} au {dateCourte(ecart.au)}, ta banque a bougé de <Montant>{eur(ecart.banque)}</Montant> et tes
+              faits de <Montant>{eur(ecart.faits)}</Montant> : écart de <Montant>{eur(ecart.ecart)}</Montant>. Une opération
               à traiter ou une saisie absente du relevé l’explique souvent.</>}
         </p>
       )}
