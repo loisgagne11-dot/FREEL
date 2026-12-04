@@ -459,7 +459,7 @@ Cahier des charges transmis : **A** Pilote : ne garder que « Tu peux te verser 
 
 | Ligne | État |
 |---|---|
-| Relever ce que la plateforme du propriétaire accepte à l'import et ce que les spécifications officielles exigent (format, états obligatoires) ; consigner les sources | ◐ 4/12 — `docs/FACTURATION-ELECTRONIQUE-SOURCES.md` : calendrier, formats et version des spécifications établis ; **statuts, profil Factur-X, validateur et ce que ta plateforme accepte : à lire dans la source primaire / à demander au propriétaire** |
+| Relever ce que la plateforme du propriétaire accepte à l'import et ce que les spécifications officielles exigent (format, états obligatoires) ; consigner les sources | ◐ 4/12 — `docs/FACTURATION-ELECTRONIQUE-SOURCES.md` : calendrier, formats et version des spécifications établis ; la plateforme du propriétaire annonce les trois formats (pages publiques) ; **statuts, profil, validateur et le mode d'import par un tiers : à lire dans la source primaire / à vérifier dans son compte** |
 | Export de la facture au format structuré, contrôlé par un validateur | ⬜ |
 | Cycle de vie à côté de « envoyée » : déposée le, rejetée (motif), encaissée | ⬜ |
 | Import d'une facture reçue structurée vers Achats, sans ressaisie | ⬜ |
