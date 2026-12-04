@@ -7,6 +7,8 @@ import { ajouterMouvementDuCompte, supprimerMouvementDuCompte } from './ecriture
 import { useFaits } from './store';
 import { dateISO, euros, mois } from '../domain/types';
 import { montantSigne, type MouvementDuCompte } from '../domain/calculs/mouvementsCompte';
+import { candidatsPour } from '../domain/calculs/banque';
+import { ecrituresRapprochables } from './selecteurs.achats';
 
 const ANCRE = dateISO('2026-03-01');
 const MAINTENANT = new Date('2026-06-10T12:00:00');
@@ -157,5 +159,36 @@ describe('« versé » est connu avec un relevé OU un versement saisi', () => {
   it('des frais saisis ne disent rien de ce qui a été versé', async () => {
     const { versementsConnus } = await import('./selecteurs');
     expect(versementsConnus(ancre({ mouvementsDuCompte: [mouvement({ date: dateISO('2026-05-03'), nature: 'frais' })] }))).toBe(false);
+  });
+});
+
+describe('le double compte relevé / saisie à la main se règle par rapprochement', () => {
+  const fraisSaisis = mouvement({ id: 'saisie-1', date: dateISO('2026-04-05'), montant: euros(-12) });
+  const ligne = (extra: Partial<Faits['mouvementsBancaires'][number]> = {}) => ({
+    id: 'l1', date: dateISO('2026-04-06'), libelle: 'FRAIS FACTICES', montant: euros(-12),
+    rapprocheAvec: null, sansContrepartie: null, ignoree: false, ...extra
+  });
+
+  it('la ligne du relevé propose la saisie de même montant signé, pas une autre de signe contraire', () => {
+    const interets = mouvement({ id: 'saisie-2', date: dateISO('2026-04-06'), montant: euros(12), nature: 'interets' });
+    const faits = ancre({ mouvementsDuCompte: [fraisSaisis, interets], mouvementsBancaires: [ligne()] });
+    const ids = candidatsPour(faits.mouvementsBancaires[0]!, ecrituresRapprochables(faits)).map((c) => c.id);
+    expect(ids).toEqual(['saisie-1']);
+  });
+
+  it('rapprochée à la saisie, la ligne ne s’ajoute pas : 12 € une seule fois', () => {
+    const faits = ancre({
+      mouvementsDuCompte: [fraisSaisis],
+      mouvementsBancaires: [ligne({ rapprocheAvec: 'saisie-1' })]
+    });
+    expect(solde(faits)).toBe(5000 - 12);
+  });
+
+  it('supprimer la saisie libère la ligne : elle revient à traiter, sans « rapprochée à rien »', () => {
+    useFaits.setState({ faits: ancre({
+      mouvementsDuCompte: [fraisSaisis], mouvementsBancaires: [ligne({ rapprocheAvec: 'saisie-1' })]
+    }) });
+    supprimerMouvementDuCompte('saisie-1');
+    expect(useFaits.getState().faits.mouvementsBancaires[0]!.rapprocheAvec).toBeNull();
   });
 });

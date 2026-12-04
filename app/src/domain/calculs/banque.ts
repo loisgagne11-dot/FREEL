@@ -183,10 +183,13 @@ export { soldeBancaire } from './banque.solde';
 export interface EcritureRapprochable {
   readonly id: string;
   readonly libelle: string;
-  /** Montant positif ; le sens est donné par `nature`. */
+  /**
+   * Positif pour une dépense ou une recette (le sens est donné par `nature`) ;
+   * SIGNÉ pour un mouvement du compte saisi à la main, qui porte son propre sens.
+   */
   readonly montant: Euros;
   readonly date: DateISO | null;
-  readonly nature: 'depense' | 'recette';
+  readonly nature: 'depense' | 'recette' | 'compte';
   /** `true` si elle est déjà rattachée à un mouvement. */
   readonly dejaRapprochee: boolean;
 }
@@ -215,7 +218,11 @@ export interface Candidats {
  * est précisément ce qu'un rapprochement doit faire apparaître.
  *
  * Le sens, lui, n'est pas négociable : un débit ne peut correspondre qu'à une
- * dépense, un crédit qu'à une recette.
+ * dépense, un crédit qu'à une recette. Seul le mouvement du compte saisi à la
+ * main échappe à cette règle : il est signé, et c'est son signe qui doit
+ * correspondre. Sans lui, des frais saisis puis retrouvés sur le relevé se
+ * comptaient deux fois dès que la ligne était classée « sans contrepartie » —
+ * seul recours qu'on lui offrait.
  */
 export function candidatsPour(
   mouvement: MouvementBancaire,
@@ -229,8 +236,9 @@ export function candidatsPour(
 
   return ecritures
     .filter((e) => !e.dejaRapprochee)
-    .filter((e) => e.nature === natureAttendue)
-    .filter((e) => Math.abs(e.montant - cible) < 0.005)
+    .filter((e) => (e.nature === 'compte'
+      ? Math.abs(e.montant - mouvement.montant) < 0.005
+      : e.nature === natureAttendue && Math.abs(e.montant - cible) < 0.005))
     .filter((e) => e.date === null || Math.abs(joursEntre(e.date, mouvement.date)) <= fenetreJours)
     // La plus proche en date d'abord : c'est le candidat le plus probable, et
     // celui que l'utilisateur voudra voir en tête.
