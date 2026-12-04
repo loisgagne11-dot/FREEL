@@ -166,6 +166,7 @@ const VUES = [
      ne change rien — l'atelier ne s'ouvrait pas. Il s'ouvre quand on vient
      d'ailleurs, ce que fait l'action rapide du Pilote. */
   { hash: '#/activite/compte-rendu', nom: 'activite-compte-rendu-atelier', handoff: 'pilote-cra', attendre: '[role="dialog"]' },
+  { hash: '#/activite/cloture', nom: 'activite-cloture', attendre: 'h3:has-text("Les journées")' },
   { hash: '#/factures', nom: 'factures', handoff: 'activite-factures', attendre: 'button:has-text("Nouvelle facture")' },
   /* Les factures émises dans un autre logiciel (22/11, refondu le 28/11) : le
      même compte, le mode changé au profil, et le cas qui a produit des

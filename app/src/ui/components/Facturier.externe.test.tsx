@@ -1,7 +1,7 @@
 /** @vitest-environment jsdom */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { dateISO, euros, mois } from '../../domain/types';
 import { type Client, type Faits, type Mission, type Recette, faitsVides } from '../../state/schema';
@@ -10,6 +10,7 @@ import { numeroSuivant } from '../../state/selecteurs.facture';
 import { stockageMemoireJustificatifs } from '../../infra/justificatifs';
 import { FournisseurToasts } from './Toasts';
 import { Facturier } from './Facturier';
+import { ouvrirLesDetails } from '../../test/ouvrirDetails';
 
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
@@ -67,6 +68,7 @@ function rendre(stockage = stockageMemoireJustificatifs(), onRevoir?: (n: string
         {...(onRevoir === undefined ? {} : { onRevoir })} />
     </FournisseurToasts>
   );
+  ouvrirLesDetails();
   return stockage;
 }
 
@@ -146,7 +148,9 @@ describe('avec un autre logiciel, la liste est celle des lignes', () => {
     const juillet = await ligne('Mission A — juillet 2026');
     expect(within(juillet).getByText('Facture F-2026-0042')).toBeTruthy();
     expect(within(juillet).queryByRole('button', { name: /^Émise : / })).toBeNull();
+    // Envoyée : le règlement est l'action visible ; la pièce est dans le détail.
     expect(within(juillet).getByRole('button', { name: 'Encaissée le…' })).toBeTruthy();
+    fireEvent.click(within(juillet).getByRole('button', { name: /^Voir les autres gestes/ }));
     expect(within(juillet).getByRole('button', { name: 'Joindre le PDF' })).toBeTruthy();
     expect(within(juillet).getByRole('button', { name: 'Corriger' })).toBeTruthy();
     // Elle entre au reste à rentrer comme une facture de FREEL : c'est tout

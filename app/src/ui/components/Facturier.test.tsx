@@ -10,6 +10,7 @@ import { reediterFacture } from '../../state/selecteurs.facture';
 import { stockageMemoireJustificatifs } from '../../infra/justificatifs';
 import { FournisseurToasts } from './Toasts';
 import { Facturier } from './Facturier';
+import { ouvrirLesDetails } from '../../test/ouvrirDetails';
 
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
@@ -43,12 +44,13 @@ function semer(recettes: readonly Recette[], reste: Partial<Faits> = {}): void {
   });
 }
 
-function rendre(stockage = stockageMemoireJustificatifs()) {
+function rendre(stockage = stockageMemoireJustificatifs(), ouvrir = true) {
   const rendu = render(
     <FournisseurToasts>
       <Facturier onNouvelle={() => { /* testé ailleurs */ }} stockage={stockage} />
     </FournisseurToasts>
   );
+  if (ouvrir) ouvrirLesDetails();
   return { ...rendu, stockage };
 }
 
@@ -211,6 +213,50 @@ describe('les gestes qui ne se défont pas', () => {
     rendre();
     expect(screen.getByText('Envoyée')).toBeTruthy();
     expect(screen.getByRole('button', { name: /^Annuler par un avoir/ })).toBeTruthy();
+  });
+
+  /*
+   * UNE ACTION VISIBLE PAR LIGNE, CELLE QUE L'ÉTAT APPELLE (lot 55).
+   *
+   * Le contre-exemple : trois à cinq boutons par facture, soixante pour douze
+   * factures — l'œil ne savait plus où était l'action utile. La table des
+   * états est la décision du propriétaire (4/12) : brouillon → reprendre,
+   * émise → marquer envoyée, envoyée → enregistrer le règlement, en retard →
+   * relancer, encaissée → aucune. Le reste attend le clic sur le détail.
+   */
+  describe('une action visible par ligne', () => {
+    const ACTIONS = /^(Reprendre le brouillon|Marquer envoyée|Enregistrer le règlement|Relancer|Revoir la facture|Corriger la date d’envoi|Annuler par un avoir|Supprimer le brouillon|Joindre une pièce|Pièce jointe)/;
+    const visibles = () => screen.queryAllByRole('button', { name: ACTIONS }).map((b) => b.textContent);
+    const cas: ReadonlyArray<readonly [string, Partial<Recette>, string | null]> = [
+      ['brouillon', { emiseLe: null, numero: '' }, 'Reprendre le brouillon'],
+      ['émise', { emiseLe: dateISO('2026-08-01') }, 'Marquer envoyée'],
+      ['envoyée', { envoyeeLe: dateISO('2026-08-02') }, 'Enregistrer le règlement'],
+      ['en retard', { emiseLe: dateISO('2026-06-01') }, 'Relancer'],
+      ['encaissée', { encaisseeLe: dateISO('2026-08-05'), modeReglement: 'virement' }, null]
+    ];
+
+    it.each(cas)('%s : une seule action visible, le reste dans le détail', async (_nom, champs, attendue) => {
+      semer([recette({ id: 'r1', ...champs })]);
+      render(
+        <FournisseurToasts>
+          <Facturier onNouvelle={() => {}} onReprendre={() => {}} onRevoir={() => {}} />
+        </FournisseurToasts>
+      );
+      expect(visibles()).toEqual(attendue === null ? [] : [attendue]);
+
+      await userEvent.setup().click(screen.getByRole('button', { name: /^Voir les autres gestes/ }));
+      const apres = visibles();
+      // Le détail ajoute des gestes, sans doubler l'action déjà visible.
+      expect(apres.length).toBeGreaterThan(attendue === null ? 0 : 1);
+      if (attendue !== null) expect(apres.filter((t) => t === attendue)).toHaveLength(1);
+    });
+
+    it('la cible du détail est d’au moins 44 px : un bouton nommé, pas une icône muette', () => {
+      semer([recette({ id: 'r1' })]);
+      rendre(undefined, false);
+      const bouton = screen.getByRole('button', { name: /^Voir les autres gestes de la facture 2026-001/ });
+      expect(bouton.getAttribute('aria-expanded')).toBe('false');
+    });
   });
 
   it('nomme la facture dans le nom du bouton, répété ligne après ligne', () => {
@@ -472,6 +518,7 @@ describe('rouvrir une facture émise', () => {
           onRevoir={(n) => revus.push(n)} />
       </FournisseurToasts>
     );
+    ouvrirLesDetails();
 
     await userEvent.setup().click(screen.getByRole('button', { name: 'Revoir la facture' }));
     expect(revus).toEqual(['2026-014']);
@@ -971,6 +1018,7 @@ describe('pièce jointe d’une recette', () => {
         }} />
       </FournisseurToasts>
     );
+    ouvrirLesDetails();
     const utilisateur = userEvent.setup();
 
     // Une seule ligne a une pièce : une seule propose de l'ouvrir.

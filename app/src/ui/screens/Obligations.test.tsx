@@ -434,6 +434,31 @@ describe('les pièces à fournir', () => {
     ]
   } as Faits);
 
+  /*
+   * UNE PIÈCE « AUTRE » SE CRÉE DEPUIS LA CARTE (lot 55).
+   *
+   * Le contre-exemple : elle n'arrivait que par import. Le client qui demande
+   * un « Kbis de moins de trois mois » n'avait aucun moyen de le consigner. Le
+   * nom est obligatoire : sans lui, la liste afficherait plusieurs fois
+   * « Pièce à fournir ».
+   */
+  it('crée une pièce « autre » nommée, et refuse de l’enregistrer sans nom', async () => {
+    vi.setSystemTime(new Date('2026-06-10T09:00:00Z'));
+    poser(demo());
+    const u = userEvent.setup();
+    await u.click(within(pieces()).getByRole('button', { name: /Ajouter une pièce/ }));
+    await u.type(await within(pieces()).findByLabelText('Obtenue le'), '2026-06-01');
+    await u.click(within(pieces()).getByRole('button', { name: 'Enregistrer' }));
+    expect(within(pieces()).getByRole('alert').textContent).toMatch(/Donne un nom/);
+    expect(useFaits.getState().faits.pieces.some((p) => p.sorte === 'autre')).toBe(false);
+
+    await u.type(within(pieces()).getByLabelText('Nom de la pièce'), 'Kbis de moins de trois mois');
+    await u.click(within(pieces()).getByRole('button', { name: 'Enregistrer' }));
+    const creee = useFaits.getState().faits.pieces.find((p) => p.sorte === 'autre');
+    expect(creee?.libelle).toBe('Kbis de moins de trois mois');
+    expect(within(pieces()).getByRole('button', { name: /^Kbis de moins de trois mois — Obtenue le 1ᵉʳ juin 2026/ })).toBeTruthy();
+  });
+
   // L'avis SIRENE n'a aucune durée officielle : « à jour » serait affirmer ce
   // que personne n'a dit (décision 25). La vigilance se juge à sa date
   // d'obtention, pas à une fin qu'elle ne porte pas.

@@ -946,3 +946,7 @@ non payé, déclaré ou non.
 ### Lot 54 — Graphiques (4/12)
 
 Aucune fonction ajoutée ni retirée. Deux contrôles automatiques nouveaux (`verifier:palette`, `verifier:graphes`) ; le détail est dans `AUDIT-GRAPHES-ET-INDICATEURS.md`.
+
+### Lot 55 (4/12)
+
+Fonctions ajoutées : « Clôturer le mois » (constat en quatre étapes), création d'une pièce « autre » depuis Obligations › Pièces à fournir. Fonctions déplacées sans perte : tous les gestes d'une facture (revoir, corriger la date d'envoi, avoir, pièce jointe, supprimer le brouillon) passent dans le détail de la ligne ; la saisie des trois simulateurs et leur résultat changent de gabarit, pas de contenu.

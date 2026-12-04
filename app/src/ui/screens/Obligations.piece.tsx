@@ -50,9 +50,18 @@ export function EditeurPiece(
   const [valable, setValable] = useState<string>(piece?.valableJusquau ?? '');
   const [provisoire, setProvisoire] = useState(piece?.provisoire ?? false);
   const [erreur, setErreur] = useState<string | null>(null);
+  /* Une pièce « autre » n'a pas de nom que l'application connaisse : c'est celui
+     que le client emploie (« Kbis de moins de trois mois »). Sans lui, la liste
+     afficherait cinq fois « Pièce à fournir ». */
+  const [nom, setNom] = useState<string>(piece?.sorte === 'autre' ? piece.libelle : '');
   const avecFin = s === 'rc_pro' || s === 'autre';
 
   function enregistrer(): void {
+    const nomPropre = nom.trim();
+    if (s === 'autre' && nomPropre === '') {
+      setErreur('Donne un nom à la pièce : c’est lui que tu retrouveras dans la liste.');
+      return;
+    }
     const date = /^\d{4}-\d{2}-\d{2}$/.test(obtenueLe) ? obtenueLe : null;
     if (date !== null && date > aujourdhui) {
       setErreur('Cette date n’est pas encore arrivée : on note une pièce reçue, pas attendue.');
@@ -67,12 +76,12 @@ export function EditeurPiece(
     enregistrerPiece({
       ...(piece === null ? {} : { id: piece.id }),
       sorte: s,
-      libelle: piece?.libelle ?? NOM_DE_PIECE[s],
+      libelle: s === 'autre' ? nomPropre : (piece?.libelle ?? NOM_DE_PIECE[s]),
       obtenueLe: date === null ? null : dateISO(date),
       valableJusquau: fin === null ? null : dateISO(fin),
       provisoire: s === 'vigilance' && provisoire
     });
-    signaler(`${NOM_DE_PIECE[s]} : enregistrée.`);
+    signaler(`${s === 'autre' ? nomPropre : NOM_DE_PIECE[s]} : enregistrée.`);
     onFini?.();
   }
 
@@ -83,6 +92,13 @@ export function EditeurPiece(
           {etat.etat === 'expiree' ? 'Expirée depuis le ' : 'Vaut jusqu’au '}
           {new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
             .format(new Date(`${etat.finValidite}T12:00:00`))}.
+        </p>
+      )}
+      {s === 'autre' && (
+        <p className={g.champ}>
+          <label className={g.libelle} htmlFor={`${champ}-nom`}>Nom de la pièce</label>
+          <input id={`${champ}-nom`} type="text" className={g.saisie} value={nom} maxLength={80}
+            onChange={(e) => setNom(e.target.value)} />
         </p>
       )}
       <p className={g.champ}>

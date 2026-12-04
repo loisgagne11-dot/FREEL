@@ -8,6 +8,7 @@ import { useFaits } from '../../state/store';
 import { caEncaisseAnnee } from '../../state/selecteurs';
 import { Info } from './Info';
 import { Montant } from './Montant';
+import { Simulateur } from './Simulateur';
 import { eur } from '../format';
 import styles from './CarteCfe.module.css';
 
@@ -74,8 +75,10 @@ export function CarteCfe({ maintenant = new Date() }: { readonly maintenant?: Da
   );
 
   return (
-    <section className={styles.carte} aria-labelledby="titre-cfe">
-      <h2 id="titre-cfe" className={styles.titreCarte}>
+    <Simulateur
+      idTitre="titre-cfe"
+      bandeau={montant === null ? null : { libelle: 'Cotisation estimée', valeur: eur(montant) }}
+      titre={<>
         Cotisation foncière des entreprises {annee}
         <Info libelle="Pourquoi aucun montant n’est proposé">
           La CFE est une <strong>base minimum fixée par ta commune</strong>,
@@ -85,8 +88,8 @@ export function CarteCfe({ maintenant = new Date() }: { readonly maintenant?: Da
           Une estimation tirée d’une grille moyenne serait un chiffre qui
           engage sans rien mesurer.
         </Info>
-      </h2>
-
+      </>}
+      intro={
       <p
         className={styles.regime}
         data-du={cfeDue(regime)}
@@ -111,9 +114,8 @@ export function CarteCfe({ maintenant = new Date() }: { readonly maintenant?: Da
       >
         {phrase(regime, annee)}
       </p>
-
-      {cfeDue(regime) && (
-        <>
+      }
+      saisie={cfeDue(regime) ? (
           <div className={styles.champs}>
             <label className={styles.champ} htmlFor={`${idChamp}-base`}>
               <span className={styles.libelleChamp}>Base minimum de ton avis</span>
@@ -141,7 +143,10 @@ export function CarteCfe({ maintenant = new Date() }: { readonly maintenant?: Da
               />
             </label>
           </div>
-
+      ) : null}
+      resultat={<>
+        {cfeDue(regime) && (
+        <>
           {montant === null
             ? (
               <p className={styles.attente}>
@@ -186,7 +191,8 @@ export function CarteCfe({ maintenant = new Date() }: { readonly maintenant?: Da
         acompte de 50&nbsp;% au 15&nbsp;juin si la CFE de l’an passé atteignait{' '}
         <Montant>3&nbsp;000&nbsp;€</Montant>.
       </p>
-    </section>
+      </>}
+    />
   );
 }
 

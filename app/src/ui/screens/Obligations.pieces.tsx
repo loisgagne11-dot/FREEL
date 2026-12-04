@@ -37,6 +37,10 @@ export function PiecesAFournir({ faits, aujourdhui }: { readonly faits: Faits; r
     .sort((a, b) => (a.piece.obtenueLe ?? '').localeCompare(b.piece.obtenueLe ?? ''))
     .at(-1) ?? null;
   const plateforme = faits.entreprise.plateformeAgreee;
+  /* Les pièces « autres » : ce qu'un client demande en plus des trois qu'on
+     connaît. Chacune porte son nom ; « nouvelle » ouvre l'éditeur vide. */
+  const [autreEnCours, setAutreEnCours] = useState<string | null>(null);
+  const autres = etats.filter((x) => x.piece.sorte === 'autre');
 
   return (
     <section className={styles.carte} aria-labelledby="titre-pieces">
@@ -76,6 +80,55 @@ export function PiecesAFournir({ faits, aujourdhui }: { readonly faits: Faits; r
             </li>
           );
         })}
+        {autres.map((x) => {
+          const lecture = lirePiece('autre', x.piece, x.etat);
+          return (
+            <li key={x.piece.id} className={styles.piece}>
+              {autreEnCours === x.piece.id
+                ? (
+                  <>
+                    <span className={styles.pieceNom}>{x.piece.libelle}</span>
+                    <Suspense fallback={<p role="status" className={styles.vide}>Chargement…</p>}>
+                      <EditeurPiece id={x.piece.id} sorte="autre" aujourdhui={aujourdhui} onFini={() => setAutreEnCours(null)} />
+                    </Suspense>
+                  </>
+                )
+                : (
+                  <button
+                    type="button"
+                    className={styles.pieceBouton}
+                    aria-label={`${x.piece.libelle} — ${lecture.precision}, ${lecture.libelle}. Modifier`}
+                    onClick={() => setAutreEnCours(x.piece.id)}
+                  >
+                    <span className={styles.pieceNom}>
+                      {x.piece.libelle}
+                      <small>{lecture.precision}</small>
+                    </span>
+                    <Statut libelle={lecture.libelle} ton={lecture.ton} />
+                  </button>
+                )}
+            </li>
+          );
+        })}
+        <li className={styles.piece}>
+          {autreEnCours === 'nouvelle'
+            ? (
+              <>
+                <span className={styles.pieceNom}>Nouvelle pièce</span>
+                <Suspense fallback={<p role="status" className={styles.vide}>Chargement…</p>}>
+                  <EditeurPiece sorte="autre" aujourdhui={aujourdhui} onFini={() => setAutreEnCours(null)} />
+                </Suspense>
+              </>
+            )
+            : (
+              <button type="button" className={styles.pieceBouton} onClick={() => setAutreEnCours('nouvelle')}>
+                <span className={styles.pieceNom}>
+                  Ajouter une pièce
+                  <small>Celle qu’un client te demande et qui n’est pas dans la liste</small>
+                </span>
+              </button>
+            )}
+        </li>
         <li className={styles.piece}>
           <a
             className={styles.pieceBouton}
@@ -122,6 +175,17 @@ export function lirePiece(
   }
   if (sorte === 'sirene') {
     return { precision: `Téléchargé le ${longue(piece.obtenueLe)}`, libelle: 'Pas de validité', ton: 'neutre' };
+  }
+  if (sorte === 'autre') {
+    const precision = etat.finValidite === null
+      ? `Obtenue le ${longue(piece.obtenueLe)}`
+      : `Obtenue le ${longue(piece.obtenueLe)} · valable jusqu’au ${longue(etat.finValidite)}`;
+    switch (etat.etat) {
+      case 'a_renouveler': return { precision, libelle: 'À renouveler', ton: 'attente' };
+      case 'expiree': return { precision, libelle: 'Expirée', ton: 'retard' };
+      case 'a_jour': return { precision, libelle: 'À jour', ton: 'ok' };
+      default: return { precision, libelle: 'Sans date de fin', ton: 'neutre' };
+    }
   }
   const precision = sorte === 'vigilance'
     ? (piece.provisoire
