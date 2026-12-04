@@ -413,6 +413,24 @@ Cahier des charges transmis : **A** Pilote : ne garder que « Tu peux te verser 
 | Les opérations du relevé dans l'ordre des dates : elles suivent l'ordre d'import (vu au contrôle du lot 28) | ✅ 4/12 — `etatAchats` les range de la plus récente à la plus ancienne (tri stable : à date égale, l'ordre du relevé) ; test `ordre des opérations du relevé`, qui tombe quand le tri est retiré |
 | **Venu du lot 53** : créer une pièce « autre » (celle qu'un client demande) depuis Pièces à fournir — elle n'arrive aujourd'hui que par import | ✅ 4/12 — « Ajouter une pièce » (nom obligatoire), test nommé |
 
+### Lot 55 bis — Le solde juste : « Bénéfice net », mouvements du compte
+
+#### État de reprise (4/12, soir) — à lire en premier par la session qui reprend
+
+**Fait et fusionné.** Lot 55 (PR #383) : simulateurs en deux colonnes, factures à une action par ligne, clôture du mois (`#/activite/cloture`, dérivée), pièce « autre ». `main` et la branche sont alignées, **aucune PR ouverte**. Trous du lot 55 à combler : captures en thème nuit non regénérées ; `controleur-visuel` non lancé ; `verifier:graphes` non étendu aux trois écrans touchés ; la liste des factures est une grille, pas une `<table>` à en-têtes (maquette) — à trancher.
+
+**Demande du propriétaire, CONFIRMÉE en conversation (4/12).** Son solde affiché est faux (rien de ce qu'il enregistre dans Obligations ne le fait bouger). Décisions reçues : (1) le chiffre du Pilote s'appelle « **Bénéfice net** », au clic vers la Trésorerie ; (2) « l'argent à moi » = ce qui reste une fois mises de côté les provisions (cotisations, impôt, TVA, CFE) = solde − provisions ; (3) il veut un **volet pour ajouter des mouvements du compte** : frais bancaires, intérêts gagnés, versements à soi, autre — chacun un fait (date, montant signé, nature, libellé) ; (4) le solde d'ouverture et sa date sont **saisis par lui à l'exécution** — aucun montant ni date réels dans le dépôt (règle 1) ; valeurs factices partout dans tests, démo et commits.
+
+**Diagnostic (à reconfirmer en lisant `domain/calculs/solde.ts` l. 270-325).** Le solde se dérive DÉJÀ des faits quand `soldeInitialAu` est renseigné (recettes, dépenses, échéances payées STRICTEMENT après cette date) ; le chiffre faux vient de `soldeInitialAu === null` (solde saisi pris tel quel). Donc la tranche C se fait **sans schéma** : un choix montré UNE fois et confirmé, qui pose `soldeInitial` et `soldeInitialAu` depuis la valeur et la date que le propriétaire saisit lui-même (l'ancre n'est pas forcément `debutActivite`). Avant confirmation : montrer solde actuel et solde dérivé côte à côte, et le nombre d'échéances/dépenses sans date de paiement (cause de l'écart). Ne jamais réinterpréter en silence un `soldeInitial` existant. Pas de second calcul du solde (invariant 4).
+
+**Ordre des tranches, le conseiller consulté AVANT le schéma :** (C) choix d'ancrage ; (A/B) Pilote = « Bénéfice net » seul, au clic Trésorerie, avec découpage complet (solde, part à lui, une ligne par provision même à zéro) ; liste UNIQUE de mouvements du compte sous UN cran de schéma, migration « solde identique avant et après » éprouvée par mutation — les mouvements de relevé `sansContrepartie: 'remuneration'` comptent déjà via le solde ancré : ne pas les migrer en faits sans rapprochement (double compte) ; variante sûre : une seule fonction lit les deux sources (`remunerationDuMois`, « Déjà versé » ; source unique) ; (E) saisie en série de paiements passés d'échéances ; limite dite à l'écran (frais ou paiement non saisi = dérive ; avec un relevé importé, afficher l'écart avec la banque).
+
+**Contrôle fiscal à tenir par test nommé.** Les intérêts créditeurs ne sont ni une recette BNC ni une assiette URSSAF ; en micro, les frais bancaires ne changent pas la base. Les mouvements du compte ne touchent QUE le solde : un intérêt saisi fait bouger le solde, pas l'encaissé, le CA déclarable ni les cotisations.
+
+**À vérifier.** « Bénéfice net » existe peut-être déjà dans l'Analyse (« Ce que tu gagnes vraiment », annuel) : deux nombres de même nom et de valeurs différentes ; proposer au propriétaire « Bénéfice net sur le compte » en une ligne, sans bloquer la tranche C.
+
+**Pièges.** `npm ci` d'abord ; `npm run verifier` complet plus de 120 s (arrière-plan) ; figer l'horloge dans tout test (poste en décembre 2026, démonstration au 10 juin 2026) ; `captures-app/` hors git ; un `capturer-app.mjs` garde son port : `--port=<libre>` ; une PR « [EN COURS] » ouverte au premier commit ; règle 6 inchangée (commit a76c17a, `.claude/settings.json`).
+
 ### Lot 47 — Facture électronique : émission (avant le 01/09/2027)
 
 | Ligne | État |
