@@ -666,6 +666,18 @@ l'affichage et la reprise.
 | TVA : calendrier de la CA3 (entreprise individuelle par initiale), fin du régime simplifié au 01/01/2027 ; TVA autoliquidée d'un franchisé à la date de la CA3, en hypothèse dite | ◐ 20/11 — calculé (CIBS A161-29, CA12 au 04/05/2027 puis CA3 trimestrielle, mensuelle sur option ; acomptes au-delà de 1 000 €, sans jour inventé) et à l'écran (lot 53, phase 3 : ligne, frise, dossier, « date calculée »). *Reste* : le régime de 2026 (`regimeTva`) et l'option mensuelle (`ca3Mensuelle`) n'ont pas encore de champ — ils gardent leur défaut ; le nom de l'exploitant se saisit dans le dossier TVA, pas dans Réglages. CGI 269 et les articles 66 et 196 de la directive cités sans avoir été ouverts : Légifrance et EUR-Lex refusent la lecture automatisée |
 | Barèmes restants de L10 : profil CIPAV (demande un type d'activité au schéma), plafond de revenu fiscal de référence du versement libératoire, seuils de TVA spécifiques ; mention de franchise : **faite au lot 46** (datée, sources divergentes, revérification avant le 01/01/2027) | ⬜ |
 
+### État de reprise (4/12, nuit) — à lire en premier par la session qui reprend
+
+**Fait et fusionné** : lot 55 bis (PR #384, #385). **PR ouverte : #386** (lot 47, docs seuls : sources de la facturation électronique + report). **Décision du propriétaire reçue en conversation (4/12)** : il émet ses factures sur sa plateforme agréée (Tiime, nom à garder hors du dépôt) ; FREEL n'a pas à émettre de facture électronique « pour le moment dans cette configuration » ; d'autres utilisateurs peuvent choisir d'autres plateformes. **Lot 47 reporté** (⏸). La PR #386 ne contient que de la documentation : quand son CI est vert, `ready_for_review` (`gh api -X POST repos/loisgagne11-dot/freel/pulls/386/ccr/ready_for_review`) et dire au propriétaire « tu peux fusionner » ; avant, « ne fusionne pas ».
+
+**Question posée au propriétaire, SANS RÉPONSE** : le nom de la plateforme figure dans une trentaine de commentaires, textes affichés (`Config.facturation.tsx`), tests (`'tiime'`, `TIIME-`) et deux inventaires, contre la décision 16. Le remplacer par « un autre logiciel de facturation » dans un lot à part, en relisant chaque phrase à l'œil (accords) ? **Ne pas le faire sans sa réponse.**
+
+**Reste, dans l'ordre** : lot 37 (lieu par défaut du client — les journées reprises « sans lieu » s'en complètent ; statut d'un compte rendu : envoyé, validé, archivé — **schéma : migration qui descend jusqu'où les champs ont bougé**, invariant 5 ; conseiller AVANT), puis 38, 39, 40… voir le tableau d'ordre. Ouvrir la PR du lot en brouillon au premier commit.
+
+**À soumettre au propriétaire (sans réponse)** : volet « Mouvements du compte » (aucune maquette) ; phrase d'écart avec la banque au Relevé (−8 387 € en démonstration : jeu factice, relevé partiel) ; ligne « Disponible, à toi » seule dans la légende du Pilote ; pointage en série sans date ni montant modifiables par ligne ; liste des factures en `<ul>` et non `<table>`.
+
+**Pièges.** `npm ci` d'abord ; `npm run verifier` > 120 s (arrière-plan) ; `capturer-app.mjs --port=<libre>` ; un `git checkout <fichier>` efface le travail non commité ; figer l'horloge dans les tests (poste en décembre 2026, démonstration au 10 juin 2026) ; la lignée de sessions est à la profondeur 8 sur 8 après cette relève : **ne plus créer de relève, prévenir le propriétaire** avant d'atteindre le seuil.
+
 ### Lots 35 à 45 — Le reste, sans coupe
 
 | Lot | Contenu |
