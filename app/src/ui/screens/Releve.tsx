@@ -5,6 +5,7 @@ import {
 } from '../../state/ecritures.achats';
 import { importerReleve } from '../../state/ecritures.carnet';
 import { etatAchats } from '../../state/selecteurs.achats';
+import { ecartAvecLaBanque } from '../../state/selecteurs.reglages';
 import type { EcritureRapprochable, MouvementBancaire } from '../../domain/calculs/banque';
 import { estATraiter } from '../../domain/calculs/banque.etat';
 import { decoderFichier, lireReleve, motifReleveTropVolumineux, type RapportLecture } from '../../infra/releveCsv';
@@ -54,6 +55,7 @@ export function Releve() {
 
   const etat = useMemo(() => etatAchats(faits), [faits]);
   const resume = etat.resumeBanque;
+  const ecart = useMemo(() => ecartAvecLaBanque(faits), [faits]);
 
   async function importer(fichier: File): Promise<void> {
     setRetour(null);
@@ -94,6 +96,16 @@ export function Releve() {
         />
         <Chiffre libelle="Sans candidat" valeur={String(resume.sansCandidat)} />
       </div>
+
+      {ecart !== null && (
+        <p role="status">
+          {ecart.ecart === 0
+            ? <>Tes faits et ta banque tombent d’accord au {dateCourte(ecart.auJour)} : <Montant>{eur(ecart.banque)}</Montant>.</>
+            : <>Au {dateCourte(ecart.auJour)}, ta banque dit <Montant>{eur(ecart.banque)}</Montant> et tes faits{' '}
+              <Montant>{eur(ecart.faits)}</Montant> : écart de <Montant>{eur(ecart.ecart)}</Montant>. Une opération
+              à traiter ou une saisie absente du relevé l’explique souvent.</>}
+        </p>
+      )}
 
       <section className={styles.carte} aria-labelledby={`${idChamp}-import`}>
         <h2 id={`${idChamp}-import`} className={styles.titreCarte}>
