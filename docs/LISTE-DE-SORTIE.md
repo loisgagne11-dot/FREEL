@@ -413,7 +413,26 @@ Cahier des charges transmis : **A** Pilote : ne garder que « Tu peux te verser 
 | Les opérations du relevé dans l'ordre des dates : elles suivent l'ordre d'import (vu au contrôle du lot 28) | ✅ 4/12 — `etatAchats` les range de la plus récente à la plus ancienne (tri stable : à date égale, l'ordre du relevé) ; test `ordre des opérations du relevé`, qui tombe quand le tri est retiré |
 | **Venu du lot 53** : créer une pièce « autre » (celle qu'un client demande) depuis Pièces à fournir — elle n'arrive aujourd'hui que par import | ✅ 4/12 — « Ajouter une pièce » (nom obligatoire), test nommé |
 
-### Lot 55 bis — Le solde juste : « Bénéfice net », mouvements du compte
+### Lot 55 bis — Le solde juste : « Disponible », mouvements du compte
+
+#### État de reprise (4/12, nuit) — à lire en premier par la session qui reprend
+
+**Fait et fusionné** : PR #384 (date du solde par aperçu confirmé, `ancrerSolde` ; schéma 30 `mouvementsDuCompte` ; volet « Mouvements du compte » à la Trésorerie › Banque ; Pilote avec découpage). **PR ouverte : #385, EN BROUILLON (draft), « [EN COURS] »** — porte le vocabulaire et la correction `versementsConnus`. **Ne pas la sortir du brouillon** avant que tout soit fini au sens de CLAUDE.md ; alors `ready_for_review` (`gh api -X POST repos/loisgagne11-dot/freel/pulls/385/ccr/ready_for_review`), retirer « [EN COURS] » et DIRE AU PROPRIÉTAIRE « tu peux fusionner ». Tant que ce n'est pas prêt, lui dire « ne fusionne pas ».
+
+**Règle du propriétaire (4/12, en conversation)** : ne pas mettre une PR « à valider » (prête) si elle ne l'est pas, sauf nécessité ; l'avertir quand il faut ou non fusionner. Ouvrir désormais les PR en brouillon.
+
+**Vocabulaire TRANCHÉ (4/12)** : « Disponible » (trésorerie, solde − provisions) au Pilote, comme à la Trésorerie ; « Revenu net après / avant impôt » (ce qui reste pour vivre) dans l'Analyse ; « bénéfice » réservé à celui de la déclaration (recettes − abattement forfaitaire). Le conseiller approuve la découpe. Source à citer, **exacte à vérifier avant d'écrire** : art. 102 ter du CGI (micro-BNC : abattement de 34 %, minimum 305 €).
+
+**Fait dans #385** : libellés renommés (code, tests, inventaires) ; `versementsConnus` (relevé OU versement à soi saisi) remplace `soldeEstSuivi` aux quatre endroits qui décidaient d'afficher « versé » — mutation prouvée.
+
+**Reste (dans l'ordre, conseiller AVANT chacun)** :
+1. **Double compte relevé / saisie à la main** — par RAPPROCHEMENT, pas suppression ni simple avertissement : une ligne de relevé rapprochée d'un `mouvementDuCompte` est déjà écartée du solde ancré (comme pour les dépenses), et « Déjà versé » la compte une fois. **Vérifier d'abord** ce qui résout `rapprocheAvec` (`candidatsPour`, `ecritures.achats`, `selecteurs.achats*`) : un id qui n'est ni dépense ni recette ne doit pas être lu comme orphelin ni planter.
+2. **Saisie en série de paiements passés d'échéances** : UNE écriture (`ecrireFaits`), règles du paiement existant (`FormulairePaiement`) appliquées en mémoire d'abord ; `payeeLe` par défaut = `echeanceLe`, modifiable ; aperçu par `soldeDerive`.
+3. **Écart avec la banque** quand un relevé est importé : `soldeBancaire(soldeInitial, mouvements non ignorés)` contre `soldeDerive` — deux fonctions existantes, aucune formule nouvelle.
+4. **Captures à regénérer et relire** (Pilote et Analyse : libellés changés depuis les dernières) ; `controleur-visuel` non lancé ; `verifier:graphes` non étendu au Pilote, à la Trésorerie, au volet ; `npm run verifier` complet à relancer avant de livrer.
+5. **À soumettre au propriétaire** : le volet « Mouvements du compte » (aucune maquette) ; la ligne « Disponible, à toi » seule dans la grille de la légende du Pilote (filet au-dessus, pas élégant).
+
+**Pièges.** `npm ci` d'abord ; `npm run verifier` > 120 s (arrière-plan) ; figer l'horloge dans les tests (poste en décembre 2026, démonstration au 10 juin 2026) ; `captures-app/` hors git ; `capturer-app.mjs` : `--port=<libre>` ; le conseiller peut être « surchargé » : réessayer plus tard, ne pas le contourner en silence ; les mouvements de relevé `sansContrepartie` ne se convertissent PAS en faits (double compte) ; un mouvement du compte ne touche QUE le solde (jamais l'encaissé, le CA déclarable, les cotisations).
 
 | Ligne | État |
 |---|---|

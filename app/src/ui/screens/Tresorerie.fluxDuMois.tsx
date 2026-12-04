@@ -1,7 +1,7 @@
 import { Suspense, lazy, useCallback, useMemo, useState } from 'react';
 import type { CleComposition } from '../../domain/calculs/composition';
 import type { Mois } from '../../domain/types';
-import { etatPilote, fluxDuMois, moisCourant, remunerationDuMois, soldeEstSuivi } from '../../state/selecteurs';
+import { etatPilote, fluxDuMois, moisCourant, remunerationDuMois, versementsConnus } from '../../state/selecteurs';
 import { useFaits } from '../../state/store';
 import { FluxCard } from '../components/FluxCard';
 import { moisLong } from '../format';
@@ -70,7 +70,7 @@ export function FluxDuMoisCarte({ mois: moisChoisi, onMois }: {
             onVersable={() => setCompose('versable')}
             onPointer={setPointage}
             onPayer={setPaiement}
-            dejaVerse={soldeEstSuivi(faits) ? verseCeMois : null}
+            dejaVerse={versementsConnus(faits) ? verseCeMois : null}
             besoinMensuel={faits.besoinMensuel}
           />
         )

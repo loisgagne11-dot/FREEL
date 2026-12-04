@@ -147,3 +147,15 @@ describe('ce qui vient d’ailleurs : la liste est hostile', () => {
     expect(motifRefusExterieur({ ...ancre(), mouvementsDuCompte: {} })).not.toBeNull();
   });
 });
+
+describe('« versé » est connu avec un relevé OU un versement saisi', () => {
+  it('un versement à soi saisi suffit, sans relevé', async () => {
+    const { versementsConnus } = await import('./selecteurs');
+    expect(versementsConnus(ancre())).toBe(false);
+    expect(versementsConnus(ancre({ mouvementsDuCompte: [mouvement({ date: dateISO('2026-05-03'), nature: 'versementASoi' })] }))).toBe(true);
+  });
+  it('des frais saisis ne disent rien de ce qui a été versé', async () => {
+    const { versementsConnus } = await import('./selecteurs');
+    expect(versementsConnus(ancre({ mouvementsDuCompte: [mouvement({ date: dateISO('2026-05-03'), nature: 'frais' })] }))).toBe(false);
+  });
+});

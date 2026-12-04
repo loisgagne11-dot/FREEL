@@ -334,6 +334,19 @@ export function soldeEstSuivi(faits: Faits): boolean {
 }
 
 /**
+ * Sait-on ce qui a été versé ? Oui dès qu'un relevé est importé, OU qu'au moins
+ * un versement à soi a été saisi à la main (schéma 30).
+ *
+ * Quatre écrans testaient `soldeEstSuivi` seul : un versement saisi dans le volet
+ * « Mouvements du compte » sans relevé s'affichait « versé » à la Trésorerie
+ * (qui n'avait pas la condition) et « à lire sur ton relevé » au flux du mois —
+ * deux réponses pour un même fait.
+ */
+export function versementsConnus(faits: Faits): boolean {
+  return soldeEstSuivi(faits) || faits.mouvementsDuCompte.some((m) => m.nature === 'versementASoi');
+}
+
+/**
  * Ce qu'on s'est effectivement versé sur un mois.
  *
  * ─────────────────────────────────────────────────────────────────────────
@@ -354,8 +367,8 @@ export function soldeEstSuivi(faits: Faits): boolean {
  * partir des encaissements moins les charges, et devait donc enregistrer le
  * salaire pour le retrancher. Ici le solde est réel.
  *
- * Rend zéro tant qu'aucun relevé n'est importé — et l'écran doit alors dire
- * qu'il ne sait pas, pas afficher zéro comme un constat.
+ * Rend zéro tant que rien n'est connu (`versementsConnus`) — et l'écran doit
+ * alors dire qu'il ne sait pas, pas afficher zéro comme un constat.
  */
 export function remunerationDuMois(faits: Faits, m: Mois): Euros {
   // UNE fonction lit les DEUX sources — le relevé nommé et la saisie à la main

@@ -2,7 +2,7 @@ import type { DateISO, Euros, Mois } from '../domain/types';
 import { euros } from '../domain/types';
 import type { Faits } from './schema';
 import {
-  type LigneFlux, LIBELLE_NATURE, dateDuJour, remunerationDuMois, soldeEstSuivi, echeancesDuComptePro
+  type LigneFlux, LIBELLE_NATURE, dateDuJour, remunerationDuMois, versementsConnus, echeancesDuComptePro
 } from './selecteurs';
 import { facturesAEncaisser } from './selecteurs.pipeline';
 import { estPayee } from '../domain/calculs/provisions';
@@ -94,6 +94,6 @@ export function fluxDUnAutreMois(
         enRetard: temps === 'passe' && !estPayee(e)
       }))
     },
-    verse: temps === 'passe' && soldeEstSuivi(faits) ? remunerationDuMois(faits, m) : null
+    verse: temps === 'passe' && versementsConnus(faits) ? remunerationDuMois(faits, m) : null
   };
 }
