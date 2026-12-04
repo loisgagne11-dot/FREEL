@@ -950,3 +950,7 @@ Aucune fonction ajoutée ni retirée. Deux contrôles automatiques nouveaux (`ve
 ### Lot 55 (4/12)
 
 Fonctions ajoutées : « Clôturer le mois » (constat en quatre étapes), création d'une pièce « autre » depuis Obligations › Pièces à fournir. Fonctions déplacées sans perte : tous les gestes d'une facture (revoir, corriger la date d'envoi, avoir, pièce jointe, supprimer le brouillon) passent dans le détail de la ligne ; la saisie des trois simulateurs et leur résultat changent de gabarit, pas de contenu.
+
+### Lot 55 bis (4/12)
+
+Fonctions ajoutées : ancrer le solde par un aperçu confirmé (Réglages › Réserve) ; saisir des mouvements du compte — frais, intérêts, versement à soi, autre (Trésorerie › Banque › « Mouvements du compte »). Le schéma passe à 30 : une liste de premier niveau, vide à la migration, solde identique avant et après. Aucune fonction retirée.

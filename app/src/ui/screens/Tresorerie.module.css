@@ -479,3 +479,6 @@
   .seuils { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
   .banque { padding: 16px 24px; }
 }
+
+/* Les deux portes de la carte Banque : côte à côte, à la ligne au téléphone. */
+.gestesBanque { display: flex; flex-wrap: wrap; gap: 8px; }

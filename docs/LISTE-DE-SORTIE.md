@@ -415,6 +415,16 @@ Cahier des charges transmis : **A** Pilote : ne garder que « Tu peux te verser 
 
 ### Lot 55 bis — Le solde juste : « Bénéfice net », mouvements du compte
 
+| Ligne | État |
+|---|---|
+| (C) Date du solde posée par un aperçu confirmé, une seule écriture (`ancrerSolde`) ; aperçu = `soldeDerive` (source unique) avec dépenses sans date de paiement et échéances échues non payées | ✅ 4/12 — PR #384 |
+| (A/B) Pilote : « Bénéfice net » = solde − provisions, au clic vers la Trésorerie ; découpage complet, une ligne par provision même à zéro | ✅ 4/12 — nom à arbitrer (homonyme dans l'Analyse) |
+| Schéma 30 : `mouvementsDuCompte` (frais, intérêts, versement à soi, autre), liste à part ; solde identique à la migration ; solde, provenance, composition, mois clos, « déjà versé » (une fonction, deux sources) ; contrôle d'entrée hostile | ✅ 4/12 — quatre mutations, quatre tests tombés |
+| Volet « Mouvements du compte » (Trésorerie › Banque) | ✅ 4/12 — **sans maquette : à soumettre au propriétaire** |
+| (E) Saisie en série de paiements passés d'échéances ; écart avec la banque quand un relevé est importé | ⬜ |
+| À l'import d'un relevé : proposer d'écarter les saisies à la main de même date et même montant (double compte) | ⬜ |
+| Captures regénérées et relues (dont nuit) ; contrôle visuel ; `verifier:graphes` étendu | ⬜ |
+
 #### État de reprise (4/12, soir) — à lire en premier par la session qui reprend
 
 **Fait et fusionné.** Lot 55 (PR #383) : simulateurs en deux colonnes, factures à une action par ligne, clôture du mois (`#/activite/cloture`, dérivée), pièce « autre ». `main` et la branche sont alignées, **aucune PR ouverte**. Trous du lot 55 à combler : captures en thème nuit non regénérées ; `controleur-visuel` non lancé ; `verifier:graphes` non étendu aux trois écrans touchés ; la liste des factures est une grille, pas une `<table>` à en-têtes (maquette) — à trancher.
