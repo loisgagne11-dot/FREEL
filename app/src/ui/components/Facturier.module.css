@@ -638,3 +638,58 @@ a.actionLigne:focus-visible {
   .ligneAEmettre,
   .ligneEcart { box-shadow: inset 3px 0 0 var(--amber); }
 }
+
+/* ── Une action visible par ligne, le reste au clic (lot 55) ─────────────── */
+
+.actionPrincipaleLigne {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--green);
+  background: var(--green);
+  color: var(--on-accent);
+  font-size: 12.5px;
+  font-weight: 620;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.actionPrincipaleLigne:focus-visible,
+.plus:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+.plus {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.plus:hover { color: var(--text); border-color: var(--line-2); }
+
+.ligneActions { align-items: center; }
+
+.detailLigne {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: var(--r-sm);
+  background: var(--tint-2);
+}
+
+/* Au bureau, la ligne devient une rangée de table dense : titre et montant,
+   état et dates, puis l'action. Le détail déplié prend toute la largeur. */
+@media (min-width: 761px) {
+  .ligne {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.5fr) auto;
+    align-items: center;
+    column-gap: 18px;
+  }
+  .ligne .detailLigne { grid-column: 1 / -1; margin-top: 6px; }
+}

@@ -578,6 +578,35 @@ function Ligne(
 ) {
   const { recette: r, statut, echeanceLe, joursDeRetard } = facture;
   const designation = `${r.numero || 'sans numéro'}, ${r.clientNom || 'client non renseigné'}`;
+  const [detailOuvert, setDetailOuvert] = useState(false);
+  const idDetail = useId();
+  /* L'action que l'état appelle, et laquelle seule reste visible. Une facture
+     « émise » n'est pas encore partie : la marquer envoyée précède le règlement. */
+  const principale = statut === 'brouillon' && onReprendre !== undefined
+    ? (
+      <button type="button" className={styles.actionPrincipaleLigne} onClick={onReprendre}>
+        Reprendre le brouillon
+      </button>
+    )
+    : statut === 'emise'
+      ? (
+        <button type="button" className={styles.actionPrincipaleLigne} onClick={onEnvoyer}>
+          {externe ? 'Envoyée le…' : 'Marquer envoyée'}
+        </button>
+      )
+      : statut === 'envoyee'
+        ? (
+          <button type="button" className={styles.actionPrincipaleLigne} onClick={onEncaisser}>
+            {externe ? 'Encaissée le…' : 'Enregistrer le règlement'}
+          </button>
+        )
+        : statut === 'en_retard'
+          ? (
+            <button type="button" className={styles.actionPrincipaleLigne} onClick={onRelancer}>
+              Relancer
+            </button>
+          )
+          : null;
 
   return (
     <li className={dansLaLigne ? styles.factureDeLaLigne : styles.ligne}>
@@ -647,112 +676,112 @@ function Ligne(
         )}
       </span>
 
+      {/* UNE ACTION VISIBLE PAR LIGNE, celle que l'état appelle (lot 55, maquette
+          factures-liste) : douze factures portaient soixante boutons, et l'œil ne
+          savait plus où était l'action utile. Le reste est dans le détail, au clic.
+          Brouillon → reprendre ; émise → la marquer envoyée ; envoyée → enregistrer
+          le règlement ; en retard → relancer ; encaissée ou annulée → aucune. */}
       <span className={styles.ligneActions}>
-        {/* LE CHEMIN DE RETOUR, QUI N'EXISTAIT PAS.
-            Le document n'existait qu'à l'instant de l'émission : passé cet
-            instant, plus moyen de le revoir ni de le renvoyer à un client qui
-            dit ne pas l'avoir reçu — la réponse la plus courante à une
-            relance. Un brouillon n'a rien à rouvrir : il n'a pas encore de
-            document. */}
-        {onRevoir !== undefined && statut !== 'brouillon' && (
-          <button type="button" className={styles.actionLigne} onClick={onRevoir}>
-            Revoir la facture
-          </button>
-        )}
-        {/* Le geste manquant : une facture pouvait être émise et réglée, mais
-            jamais « partie ». On relançait donc des clients qui n'avaient rien
-            reçu, et on ne savait pas répondre à « je ne l'ai jamais reçue ». */}
-        {(statut === 'emise' || (statut === 'en_retard' && r.envoyeeLe == null)) && (
-          <button type="button" className={styles.actionLigne} onClick={onEnvoyer}>
-            {externe ? 'Envoyée le…' : 'Marquer envoyée'}
-          </button>
-        )}
-        {/* Partie, elle se corrige tant qu'elle attend son règlement : c'est la
-            date que relit la relance. Réglée, elle ne sert plus à rien. */}
-        {(statut === 'envoyee' || (statut === 'en_retard' && r.envoyeeLe != null)) && (
-          <button type="button" className={styles.actionSecondaire} onClick={onEnvoyer}>
-            Corriger la date d’envoi
-          </button>
-        )}
-        {(statut === 'emise' || statut === 'envoyee' || statut === 'en_retard') && (
-          <button type="button" className={styles.actionLigne} onClick={onEncaisser}>
-            {externe ? 'Encaissée le…' : 'Enregistrer le règlement'}
-          </button>
-        )}
-        {/* L'application désignait déjà « précisément celle qu'il faut
-            relancer » et ne proposait rien au bout. Relancer ne demande pas
-            d'envoyer : cela demande de savoir quoi écrire, ce qu'on peut
-            réclamer, et quand on l'a déjà fait. */}
-        {statut === 'en_retard' && (
-          <button type="button" className={styles.actionSecondaire} onClick={onRelancer}>
-            Relancer
-          </button>
-        )}
-        {/* Une facture émise ne se supprime pas : elle a circulé, et retirer
-            son numéro laisserait un trou que le contrôle lit comme une
-            facture escamotée. Elle s'annule par un avoir — confirmé, car rien
-            ne le défait. « Envoyée » manquait à la liste : la facture partie
-            chez le client, la plus susceptible d'être contestée, était la
-            seule qui ne pouvait pas s'annuler. */}
-        {(statut === 'emise' || statut === 'envoyee' || statut === 'en_retard' || statut === 'encaissee') && (
-          <ConfirmationSurPlace
-            libelle="Annuler par un avoir"
-            precision={designation}
-            classeDeclencheur={styles.actionSecondaire}
-            consequence={<ConsequenceAvoir recette={r} aujourdhui={dateDuJour()} />}
-            libelleConfirmer="Émettre l’avoir"
-            libelleGarder="Garder la facture"
-            onConfirmer={onAnnuler}
-          />
-        )}
-        {/* Un brouillon gardé se FINIT : sans ce chemin, « Enregistrer en
-            brouillon » rangeait la facture là où l'on ne pouvait que la
-            supprimer. */}
-        {onReprendre !== undefined && statut === 'brouillon' && (
-          <button type="button" className={styles.actionLigne} onClick={onReprendre}>
-            Reprendre le brouillon
-          </button>
-        )}
-        {statut === 'brouillon' && (
-          <ConfirmationSurPlace
-            libelle="Supprimer le brouillon"
-            precision={designation}
-            classeDeclencheur={styles.actionSecondaire}
-            consequence={(
-              <>
-                Le brouillon de <Montant>{eur(r.montant)}</Montant> pour
-                {' '}{r.clientNom || 'un client non renseigné'} disparaît
-                {r.numero !== '' && <>&nbsp;; son numéro {r.numero} redevient libre</>}.
-              </>
-            )}
-            libelleConfirmer="Supprimer le brouillon"
-            onConfirmer={onJeter}
-          />
-        )}
-        {/* Disponible quel que soit le statut : une facture reprise de
-            l'ancienne version ou établie hors de l'application peut arriver
-            dans n'importe quel état, brouillon compris. */}
-        {/* La pièce se LIT d'ici, sans passer par son panneau : pour une
-            facture de Tiime, c'est le seul document que FREEL en garde. */}
-        {onOuvrirPiece !== undefined && (
-          <button type="button" className={styles.actionLigne} onClick={onOuvrirPiece}>
-            Ouvrir la pièce
-          </button>
-        )}
-        <button type="button" className={styles.actionSecondaire} onClick={onJustifier}>
-          {externe
-            ? (r.justificatifId != null ? 'Remplacer le PDF' : 'Joindre le PDF')
-            : (r.justificatifId != null ? 'Pièce jointe' : 'Joindre une pièce')}
-        </button>
-        {/* FREEL n'est que le miroir de l'autre logiciel : une reprise au
-            numéro et à la date approximatifs, une faute de frappe, se
-            corrigent pour dire ce que porte le document réel. */}
-        {onCorriger !== undefined && (
-          <button type="button" className={styles.actionSecondaire} onClick={onCorriger}>
-            Corriger
+        {principale}
+        {(
+          <button
+            type="button"
+            className={styles.plus}
+            aria-expanded={detailOuvert}
+            aria-controls={idDetail}
+            aria-label={`${detailOuvert ? 'Masquer' : 'Voir'} les autres gestes de la facture ${r.numero || 'sans numéro'}`}
+            onClick={() => setDetailOuvert((o) => !o)}
+          >
+            <span aria-hidden="true">{detailOuvert ? '⌃' : '⌄'}</span>
           </button>
         )}
       </span>
+      {detailOuvert && (
+        <span id={idDetail} className={styles.detailLigne}>
+          {/* LE CHEMIN DE RETOUR : le document n'existait qu'à l'instant de
+              l'émission ; sans ce geste, plus moyen de le renvoyer à un client
+              qui dit ne pas l'avoir reçu — la réponse la plus courante à une
+              relance. Un brouillon n'a pas encore de document. */}
+          {onRevoir !== undefined && statut !== 'brouillon' && (
+            <button type="button" className={styles.actionLigne} onClick={onRevoir}>
+              Revoir la facture
+            </button>
+          )}
+          {/* « Émise » : marquer envoyée est l'action principale, déjà visible.
+              Le geste manquant d'avant : une facture pouvait être réglée sans
+              jamais être « partie », et on relançait des clients qui n'avaient
+              rien reçu. */}
+          {statut === 'en_retard' && r.envoyeeLe == null && (
+            <button type="button" className={styles.actionLigne} onClick={onEnvoyer}>
+              {externe ? 'Envoyée le…' : 'Marquer envoyée'}
+            </button>
+          )}
+          {/* Partie, elle se corrige tant qu'elle attend son règlement : c'est
+              la date que relit la relance. */}
+          {(statut === 'envoyee' || (statut === 'en_retard' && r.envoyeeLe != null)) && (
+            <button type="button" className={styles.actionSecondaire} onClick={onEnvoyer}>
+              Corriger la date d’envoi
+            </button>
+          )}
+          {/* « Envoyée » : c'est l'action principale, déjà visible. */}
+          {(statut === 'emise' || statut === 'en_retard') && (
+            <button type="button" className={styles.actionLigne} onClick={onEncaisser}>
+              {externe ? 'Encaissée le…' : 'Enregistrer le règlement'}
+            </button>
+          )}
+          {/* Une facture émise ne se supprime pas : elle a circulé, et retirer
+              son numéro laisserait un trou que le contrôle lit comme une
+              facture escamotée. Elle s'annule par un avoir — confirmé, car rien
+              ne le défait. */}
+          {(statut === 'emise' || statut === 'envoyee' || statut === 'en_retard' || statut === 'encaissee') && (
+            <ConfirmationSurPlace
+              libelle="Annuler par un avoir"
+              precision={designation}
+              classeDeclencheur={styles.actionSecondaire}
+              consequence={<ConsequenceAvoir recette={r} aujourdhui={dateDuJour()} />}
+              libelleConfirmer="Émettre l’avoir"
+              libelleGarder="Garder la facture"
+              onConfirmer={onAnnuler}
+            />
+          )}
+          {statut === 'brouillon' && (
+            <ConfirmationSurPlace
+              libelle="Supprimer le brouillon"
+              precision={designation}
+              classeDeclencheur={styles.actionSecondaire}
+              consequence={(
+                <>
+                  Le brouillon de <Montant>{eur(r.montant)}</Montant> pour
+                  {' '}{r.clientNom || 'un client non renseigné'} disparaît
+                  {r.numero !== '' && <>&nbsp;; son numéro {r.numero} redevient libre</>}.
+                </>
+              )}
+              libelleConfirmer="Supprimer le brouillon"
+              onConfirmer={onJeter}
+            />
+          )}
+          {/* La pièce se LIT d'ici : pour une facture de Tiime, c'est le seul
+              document que FREEL en garde. Disponible quel que soit le statut. */}
+          {onOuvrirPiece !== undefined && (
+            <button type="button" className={styles.actionLigne} onClick={onOuvrirPiece}>
+              Ouvrir la pièce
+            </button>
+          )}
+          <button type="button" className={styles.actionSecondaire} onClick={onJustifier}>
+            {externe
+              ? (r.justificatifId != null ? 'Remplacer le PDF' : 'Joindre le PDF')
+              : (r.justificatifId != null ? 'Pièce jointe' : 'Joindre une pièce')}
+          </button>
+          {/* FREEL n'est que le miroir de l'autre logiciel : une reprise au
+              numéro approximatif se corrige pour dire ce que porte le
+              document réel. */}
+          {onCorriger !== undefined && (
+            <button type="button" className={styles.actionSecondaire} onClick={onCorriger}>
+              Corriger
+            </button>
+          )}
+        </span>
+      )}
     </li>
   );
 }
