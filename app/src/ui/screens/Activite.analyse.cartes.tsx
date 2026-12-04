@@ -400,7 +400,7 @@ function JaugeDuBesoin(
   const l = telephone ? 322 : 412;
   const max = Math.ceil((Math.max(besoin, parMois ?? 0, objectif ?? 0) * 1.3) / 1000) * 1000;
   const x = (v: number): number => Math.max(0, Math.min(l, (v / max) * l));
-  const phrase = `Par mois : ${parMois === null ? 'pas encore de bénéfice' : `ton bénéfice de ${annee}, ${eur(parMois)},`} `
+  const phrase = `Par mois : ${parMois === null ? 'pas encore de revenu net' : `ton revenu net de ${annee}, ${eur(parMois)},`} `
     + `${parMois !== null && parMois >= besoin ? 'dépasse' : 'face à'} ton besoin de ${eur(besoin)}`
     + (objectif === null ? '' : ` ; ton objectif en laisserait ${eur(objectif)}`);
   return (
@@ -417,7 +417,7 @@ function JaugeDuBesoin(
       )}
       {parMois !== null && parMois > 0 && (
         <text className={st.texteVert} x={Math.max(x(parMois), telephone ? 130 : 180)} y={64} textAnchor="end">
-          {telephone ? 'ton bénéfice par mois' : `ton bénéfice par mois, ${annee}`}
+          {telephone ? 'ton revenu net par mois' : `ton revenu net par mois, ${annee}`}
         </text>
       )}
     </svg>

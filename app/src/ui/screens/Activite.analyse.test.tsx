@@ -44,7 +44,7 @@ const lignes = (t: HTMLElement): string =>
 describe('le bénéfice net après impôt', () => {
   it('dit le bénéfice de l’année, par mois, et le projeté au 31 décembre', () => {
     ouvrir();
-    const c = screen.getByText('Bénéfice net après impôt').closest('section') as HTMLElement;
+    const c = screen.getByText('Revenu net après impôt').closest('section') as HTMLElement;
     expect(texte(c)).toMatch(/18 077 ?€/u);
     expect(texte(c)).toMatch(/soit 3 013 € par mois, de janvier à juin/u);
     expect(texte(c)).toMatch(/≈ 33 900 €/u);
@@ -60,7 +60,7 @@ describe('le bénéfice net après impôt', () => {
    */
   it('répartit l’encaissé, part par part', () => {
     ouvrir();
-    const c = screen.getByText('Bénéfice net après impôt').closest('section') as HTMLElement;
+    const c = screen.getByText('Revenu net après impôt').closest('section') as HTMLElement;
     expect(texte(c)).toMatch(/Tes 22 720 € encaissés hors taxes : 15,2 % prélevés, 5,2 % dépensés, 79,6 % à toi/u);
     const parts = within(c).getAllByRole('button', { expanded: false }).map(texte);
     expect(parts.find((p) => p.startsWith('Cotisations sociales'))).toMatch(/2 908 € ?12,8 %/u);
@@ -74,7 +74,7 @@ describe('le bénéfice net après impôt', () => {
    */
   it('ouvre le détail d’une part : les cotisations au taux de chaque mois', async () => {
     ouvrir();
-    const c = screen.getByText('Bénéfice net après impôt').closest('section') as HTMLElement;
+    const c = screen.getByText('Revenu net après impôt').closest('section') as HTMLElement;
     const ligne = within(c).getAllByRole('button').find((b) => texte(b).startsWith('Cotisations sociales')) as HTMLElement;
     await userEvent.click(ligne);
     const volet = await screen.findByRole('dialog', { name: /Cotisations sociales/ });
@@ -87,7 +87,7 @@ describe('le bénéfice net après impôt', () => {
 
   it('ouvre les dépenses regroupées par poste', async () => {
     ouvrir();
-    const c = screen.getByText('Bénéfice net après impôt').closest('section') as HTMLElement;
+    const c = screen.getByText('Revenu net après impôt').closest('section') as HTMLElement;
     await userEvent.click(within(c).getAllByRole('button').find((b) => texte(b).startsWith('Dépenses')) as HTMLElement);
     const volet = await screen.findByRole('dialog', { name: /Dépenses/ });
     expect(texte(await within(volet).findByText('Coworking', { exact: false }))).toMatch(/chaque mois depuis avril, 3 × 264 €/u);
@@ -96,7 +96,7 @@ describe('le bénéfice net après impôt', () => {
   /* Une seule commande : l'année. 2025 relit le bénéfice de 2025, sans projeté. */
   it('relit une année close sans la projeter', async () => {
     ouvrir();
-    const c = screen.getByText('Bénéfice net après impôt').closest('section') as HTMLElement;
+    const c = screen.getByText('Revenu net après impôt').closest('section') as HTMLElement;
     await userEvent.click(within(c).getByRole('button', { name: '2025' }));
     expect(texte(c)).toMatch(/2025, d’octobre à décembre/u);
     expect(texte(c)).toMatch(/Tes 5 720 € encaissés/u);

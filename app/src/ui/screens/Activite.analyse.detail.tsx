@@ -92,7 +92,7 @@ function DetailBenefice({ b }: { readonly b: BeneficeNet }) {
         {lignes.map(([nom, v]) => (
           <div key={nom}><dt>− {nom}</dt><dd>{v === null ? 'avant impôt' : <Montant>{eur(v)}</Montant>}</dd></div>
         ))}
-        <div className={st.totalEquation}><dt>= Bénéfice net</dt><dd><Montant>{eur(c.benefice)}</Montant></dd></div>
+        <div className={st.totalEquation}><dt>= Revenu net</dt><dd><Montant>{eur(c.benefice)}</Montant></dd></div>
       </dl>
       <p className={st.indication}>
         Soit <Montant>{eur(c.benefice / b.mois)}</Montant> par mois sur {b.mois} mois. C’est de l’argent compté en
@@ -221,7 +221,7 @@ function DetailImpot({ b, annee }: { readonly b: BeneficeNet; readonly annee: nu
       {d.bareme !== null && (d.bareme.taux.statut === 'refuse'
         ? (
           <p className={st.alerte}>
-            ◇ <span><b>Avant impôt</b>&nbsp;: {d.bareme.taux.motif} Le bénéfice ne compte pas un impôt deviné — renseigne
+            ◇ <span><b>Avant impôt</b>&nbsp;: {d.bareme.taux.motif} Le revenu net ne compte pas un impôt deviné — renseigne
               ton foyer dans Réglages › Paramètres fiscaux.</span>
           </p>
         )

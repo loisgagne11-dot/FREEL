@@ -48,7 +48,7 @@ function semer(m: Partial<Faits> = {}): void {
 
 /** La carte du bénéfice de l'Analyse, une fois arrivée. */
 async function benefice(): Promise<HTMLElement> {
-  const titre = await screen.findByText(/^Bénéfice net (après|avant) impôt$/u, undefined, { timeout: 3000 });
+  const titre = await screen.findByText(/^Revenu net (après|avant) impôt$/u, undefined, { timeout: 3000 });
   return titre.closest('section') as HTMLElement;
 }
 
@@ -120,6 +120,6 @@ describe('bascule d’année, vue depuis les écrans', () => {
     expect(carte.textContent).toMatch(/2026, au 15 juillet/u);
     expect(carte.textContent).toMatch(/Tes 5\s000\s€ encaissés/u);
     // Une seule année d'activité : pas de commande à proposer.
-    expect(within(carte).queryByRole('group', { name: /Année du bénéfice/ })).toBeNull();
+    expect(within(carte).queryByRole('group', { name: /Année du revenu net/ })).toBeNull();
   });
 });
