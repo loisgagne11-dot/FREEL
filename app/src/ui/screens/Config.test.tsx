@@ -623,7 +623,36 @@ describe('trésorerie', () => {
       const champDate = screen.getByLabelText('Ce solde était vrai le');
       await utilisateur.type(champDate, '2026-08-01');
 
+      // Rien n'est écrit tant que l'aperçu n'est pas confirmé : poser la date
+      // change le sens du montant, et le solde affiché bougerait sans un mot.
+      expect(useFaits.getState().faits.soldeInitialAu).toBeNull();
+      await utilisateur.click(screen.getByRole('button', { name: /Dater le solde au 2026-08-01/ }));
       expect(useFaits.getState().faits.soldeInitialAu).toBe('2026-08-01');
+    });
+
+    it('montre le solde qui en résulterait, avec les dépenses sans date de paiement', async () => {
+      const depense = {
+        id: 'd1', libelle: 'Matériel factice', fournisseur: 'Fournisseur factice',
+        provenance: 'manuelle', montantTtc: euros(100), tauxTva: 0, payeeLe: null,
+        justificatifId: null, rapprochement: 'aucun', regimeTva: 'franchise'
+      } as unknown as Faits['depenses'][number];
+      useFaits.setState({ faits: { ...faitsVides(), soldeInitial: euros(5000), depenses: [depense] } });
+      await afficher('reserve');
+      const utilisateur = utilisateurTest();
+
+      await utilisateur.type(screen.getByLabelText('Ce solde était vrai le'), '2026-08-01');
+
+      const apercu = screen.getByRole('group', { name: 'Aperçu du solde daté' });
+      expect(apercu.textContent).toMatch(/1 dépense sans date de paiement/);
+      expect(apercu.textContent).toMatch(/5\s?000/);
+    });
+
+    it('n’écrit rien si l’aperçu est annulé', async () => {
+      await afficher('reserve');
+      const utilisateur = utilisateurTest();
+      await utilisateur.type(screen.getByLabelText('Ce solde était vrai le'), '2026-08-01');
+      await utilisateur.click(screen.getByRole('button', { name: 'Annuler' }));
+      expect(useFaits.getState().faits.soldeInitialAu).toBeNull();
     });
 
     it('dit que l’application s’abstient de dériver tant qu’aucune date n’est posée', async () => {

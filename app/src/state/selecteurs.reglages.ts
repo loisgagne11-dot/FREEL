@@ -1,8 +1,9 @@
 import { dernierMoisAcre } from '../domain/bareme';
-import { type Mois, type Resolution, moisDe } from '../domain/types';
+import { type DateISO, type Euros, type Mois, type Resolution, moisDe } from '../domain/types';
 import type { Faits } from './schema';
 import { recettesEncaissees, echeancesDuComptePro } from './selecteurs';
 import { type ProvenanceSolde, soldeDerive } from '../domain/calculs/solde';
+import { estPayee } from '../domain/calculs/provisions';
 
 /*
  * Des sélecteurs que seuls des écrans différés lisent (Config, Argent).
@@ -37,4 +38,47 @@ export function provenanceSoldeDe(faits: Faits): ProvenanceSolde {
     recettesEncaissees(faits), faits.depenses, echeancesDuComptePro(faits),
     faits.mouvementsBancaires
   ).provenance;
+}
+
+/**
+ * Ce que donnerait le solde si l'utilisateur ancrait SON montant à SA date —
+ * montré avant de rien écrire, pour qu'un solde existant ne soit jamais
+ * réinterprété en silence.
+ *
+ * Même fonction que le solde affiché (`soldeDerive`), appelée avec les valeurs
+ * tapées : un second calcul « pour l'aperçu » finirait par ne plus tomber
+ * d'accord avec le vrai (invariant 4).
+ *
+ * Les deux décomptes disent POURQUOI le solde dérivé peut être faux : une
+ * dépense sans date de paiement et une échéance échue non marquée payée ne
+ * sortent jamais du solde, alors que l'argent, lui, est parti. Sans ces
+ * chiffres, un solde trop haut passait pour une certitude.
+ */
+export interface ApercuAncrage {
+  readonly actuel: Euros;
+  readonly derive: Euros;
+  readonly depensesSansDatePaiement: number;
+  readonly echeancesEchuesNonPayees: number;
+}
+
+export function apercuAncrage(
+  faits: Faits, montant: Euros, date: DateISO, aujourdhui: DateISO
+): ApercuAncrage {
+  const recettes = recettesEncaissees(faits);
+  const echeances = echeancesDuComptePro(faits);
+  const derive = soldeDerive(
+    montant, date, recettes, faits.depenses, echeances, faits.mouvementsBancaires
+  ).montant;
+  const actuel = soldeDerive(
+    faits.soldeInitial, faits.soldeInitialAu, recettes, faits.depenses, echeances,
+    faits.mouvementsBancaires
+  ).montant;
+  return {
+    actuel,
+    derive,
+    depensesSansDatePaiement: faits.depenses.filter((d) => d.payeeLe === null).length,
+    echeancesEchuesNonPayees: echeances.filter(
+      (e) => !estPayee(e) && e.echeanceLe > date && e.echeanceLe <= aujourdhui
+    ).length
+  };
 }

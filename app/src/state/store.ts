@@ -92,6 +92,14 @@ interface MagasinFaits {
    * montant a changé sans qu'on sache depuis quand, redater serait mentir.
    */
   readonly definirSoldeInitialAu: (date: DateISO | null) => void;
+  /**
+   * Le choix d'ancrage confirmé, en UNE écriture : montant et date ensemble.
+   *
+   * Deux écritures successives persistaient (et synchronisaient) un état
+   * intermédiaire — le nouveau montant sous l'ancienne date — qui pendant un
+   * instant dérivait un solde faux sur tous les appareils.
+   */
+  readonly ancrerSolde: (montant: Euros, date: DateISO) => void;
   /** `null` efface l'objectif ; c'est autre chose que de le mettre à zéro. */
   readonly definirObjectifCaAnnuel: (montant: Euros | null) => void;
   /**
@@ -480,6 +488,12 @@ export const useFaits = create<MagasinFaits>((set, get) => ({
 
   definirSoldeInitial: (montant) => {
     const faits: Faits = { ...get().faits, soldeInitial: euros(montant) };
+    set({ faits });
+    persister(stockageActif, faits);
+  },
+
+  ancrerSolde: (montant, date) => {
+    const faits: Faits = { ...get().faits, soldeInitial: euros(montant), soldeInitialAu: date };
     set({ faits });
     persister(stockageActif, faits);
   },
