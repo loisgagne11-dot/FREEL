@@ -1347,3 +1347,11 @@ l'élément va. Une ligne « ⬜ » n'est pas rangée : le lot n'est pas fini.
 | Texte de graphique à 390 px | `verifier:graphes` mesure le rendu (corps × échelle du SVG) sur sept écrans, deux thèmes : plus rien sous 12 px hors `data-axe` (étiquettes d'axe). Remontés à 12 : repères du Pilote, valeurs de la frise des missions, carte du flux, « mois en chiffres », capacités de la vue Année | ✅ |
 | Enveloppes en liste, pas de donut | Aucun donut dans le code (l'anneau de `AnneauSeuil` jauge un seuil, pas une répartition) ; la Trésorerie est en liste depuis le lot 49 | ✅ |
 | Calendrier du planning (cases de 8 à 11 px), listes, pastilles d'état | **Hors graphique** : reportés au lot 30 (contrôle visuel final) | ⬜ lot 30 |
+
+### Lot 55 — nombres ajoutés ou déplacés (4/12)
+
+| Nombre | État |
+|---|---|
+| Impôt estimé / cotisation CFE / écart versement libératoire–barème, en bandeau collant (téléphone) | ✅ même valeur que le résultat (jamais un second calcul) ; posé par CSS, flouté par `data-montant` |
+| Clôture : jours vérifiés sur ouvrés, jours sans lieu, jours par client, montant à émettre, factures émises en écart, encaissé de la période, étapes faites / 4 | ✅ dérivés (`selecteurs.cloture`), rien de stocké ; chacun repris de son sélecteur d'origine (`moisEnChiffres`, `syntheseHebdomadaire`, `brouillonsDeFacture`, `periodesADeclarer`) |
+| Factures : les gestes (revoir, avoir, pièce, corriger la date) | ✅ conservés, dans le détail de chaque ligne |

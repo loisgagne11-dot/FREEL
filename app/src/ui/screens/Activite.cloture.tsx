@@ -146,8 +146,8 @@ export function ClotureDuMois({ mois, onAller }: ProprietesCloture) {
       <p className={styles.bilan} role="status">
         <span>
           {c.faites === 4
-            ? `${moisLong(mois)} est clôturé.`
-            : `${moisLong(mois)} se clôture quand les quatre étapes sont faites.`}
+            ? `Le mois de ${moisLong(mois)} est clôturé.`
+            : `Le mois de ${moisLong(mois)} se clôture quand les quatre étapes sont faites.`}
         </span>
         <b>{c.faites}&nbsp;/&nbsp;4</b>
       </p>

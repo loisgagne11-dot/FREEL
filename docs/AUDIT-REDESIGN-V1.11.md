@@ -1910,3 +1910,11 @@ Référence : `AUDIT-PRODUIT-ET-INTERFACE` §8.2 (bureau) et `direction/pilote-t
 ### Lot 54 — Graphiques (4/12)
 
 Corps remonté à 12 px dans les graphes (Pilote : repères de la courbe ; Activité › Missions : valeurs de la frise ; Trésorerie : carte du flux, capacités de l'année ; mois en chiffres). Les étiquettes d'axe restent à 10,5 px, déclarées par `data-axe`. À relire sur capture au contrôle visuel du lot.
+
+### Lot 55 — Simulateurs, Factures, Clôture (4/12)
+
+| Écran | Maquette | Conformité |
+|---|---|---|
+| Simulateurs | `direction/simulateurs-colonnes.html` | ✅ gabarit commun aux trois cartes (`Simulateur`) : saisie à gauche, résultat collant à droite au bureau ; bandeau collant au téléphone. Capture relue (bureau et 390 px) |
+| Factures | `direction/factures-liste.html` | ✅ une action visible par ligne selon l'état, détail au clic (cible de 44 px), rangée de table au bureau. **Écart** : la maquette montre une vraie `<table>` avec en-têtes ; le code garde la liste `<ul>` mise en grille (colonnes sans en-tête) — à trancher |
+| Clôturer le mois | `direction/cloture-du-mois.html` | ✅ quatre étapes dérivées, 2 × 2 au bureau ; entrée par « Clôturer <mois> » dans le planning (pas un cinquième onglet : les quatre sont ceux de `activite.html`). **Écart** : la maquette dit « le chiffre à déclarer se fixe quand les factures sont émises » ; la règle micro-BNC déclare l'ENCAISSÉ — l'écran le dit ainsi |
