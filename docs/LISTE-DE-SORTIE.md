@@ -441,7 +441,7 @@ Cahier des charges transmis : **A** Pilote : ne garder que « Tu peux te verser 
 | Schéma 30 : `mouvementsDuCompte` (frais, intérêts, versement à soi, autre), liste à part ; solde identique à la migration ; solde, provenance, composition, mois clos, « déjà versé » (une fonction, deux sources) ; contrôle d'entrée hostile | ✅ 4/12 — quatre mutations, quatre tests tombés |
 | Volet « Mouvements du compte » (Trésorerie › Banque) | ✅ 4/12 — **sans maquette : à soumettre au propriétaire** |
 | (E) Saisie en série de paiements passés d'échéances ; écart avec la banque quand un relevé est importé | ⬜ |
-| À l'import d'un relevé : proposer d'écarter les saisies à la main de même date et même montant (double compte) | ⬜ |
+| Double compte relevé / saisie à la main : par RAPPROCHEMENT (la ligne du relevé propose la saisie de même montant signé ; supprimer la saisie libère la ligne) — et non par écartement | ✅ 4/12 — PR #385 ; la saisie rapprochée compte une fois au solde et à « déjà versé » |
 | Captures regénérées et relues (dont nuit) ; contrôle visuel ; `verifier:graphes` étendu | ⬜ |
 
 #### État de reprise (4/12, soir) — à lire en premier par la session qui reprend
