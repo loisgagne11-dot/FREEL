@@ -668,7 +668,7 @@ l'affichage et la reprise.
 
 ### État de reprise (4/12, très tard) — à lire en premier par la session qui reprend
 
-**Fait** : #386 fusionnée. **PR ouverte : #387** (lot 37, EN BROUILLON). Livré : schéma 31 (`Client.lieuParDefaut`, `Faits.suiviCra`), migration descendante, validation d'entrée, lecteur unique `journeesDuMois`, champ « Lieu habituel » dans la fiche client, `daterEtapeCra`, tests et mutations (selecteurs.cloture.test.ts). **Reste** : affichage du statut dans le générateur de CRA — **écran sans maquette, à soumettre au propriétaire avant de coder** — puis inventaires (trois), captures, `npm run verifier` complet, contrôle visuel, puis `ready_for_review` et « tu peux fusionner ». Lignée à 8/8 : pas de relève possible.
+**Fait** : #386 fusionnée. **PR ouverte : #387** (lot 37, EN BROUILLON). Livré : schéma 31 (`Client.lieuParDefaut`, `Faits.suiviCra`), migration descendante, validation d'entrée, lecteur unique `journeesDuMois`, champ « Lieu habituel » dans la fiche client, tests et mutations (selecteurs.cloture.test.ts). **Reste** : affichage du statut dans le générateur de CRA — **écran sans maquette, à soumettre au propriétaire avant de coder** — puis inventaires (trois), captures, `npm run verifier` complet, contrôle visuel, puis `ready_for_review` et « tu peux fusionner ». Lignée à 8/8 : pas de relève possible.
 
 ### État de reprise (4/12, nuit) — à lire en premier par la session qui reprend
 
@@ -735,7 +735,7 @@ le test mord.
 | « Ce que Freel remarque » | ⬜ | Seul « Le mois en chiffres » est livré | 36 |
 | Onglet Missions : avancement `j / j` et filtres par statut | ◐ | CA, encaissé, reste, TJM et statut affichés ; ni avancement en jours ni filtre | 36 |
 | Lieu par défaut sur le client | ✅ | `Client.lieuParDefaut` (schéma 31), champ de la fiche client ; complète les journées sans lieu à la lecture, CRA et clôture par le même chemin | 37 |
-| Statut d'un CRA (envoyé, validé, archivé) | ◐ | Faits et écriture livrés (`suiviCra`, `daterEtapeCra`, statut dérivé) ; **l'affichage attend ta décision** (aucune maquette dans `direction/`, seule la liste « CRA récents » du handoff) | 37 |
+| Statut d'un CRA (envoyé, validé, archivé) | ◐ | Faits livrés (`suiviCra`, statut dérivé `statutCra`) ; l’écriture `daterEtapeCra` est retirée jusqu’à l’écran (câblage) ; **l'affichage attend ta décision** (aucune maquette dans `direction/`, seule la liste « CRA récents » du handoff) | 37 |
 | Composition au clic du TJM effectif et de la marge nette | ⬜ | `Composition` n'est pas importé par Activité | 36 |
 
 ### Facturer / Facture
