@@ -26,14 +26,21 @@ import { extname, join, normalize } from 'node:path';
 const RACINE = new URL('../dist/', import.meta.url).pathname;
 const PLANCHER = 11.95; // 12 px à l'arrondi d'affichage près
 const ECRANS = [
-  ['#/pilote', 'pilote'], ['#/activite', 'activite'], ['#/activite/analyse', 'analyse'],
-  ['#/activite/missions', 'missions'], ['#/tresorerie', 'tresorerie'],
-  ['#/tresorerie/annee', 'tresorerie-annee'], ['#/obligations', 'obligations']
+  // Le dernier champ : ce que l'écran doit avoir rendu avant qu'on le mesure (ses cartes
+  // arrivent à la demande). Sans l'attendre, l'Analyse se mesurait vide et « passait ».
+  ['#/pilote', 'pilote', null], ['#/activite', 'activite', null],
+  ['#/activite/analyse', 'analyse', 'h2:has-text("Ce que chaque mission rapporte")'],
+  ['#/activite/missions', 'missions', 'h2:has-text("Toutes les missions")'],
+  ['#/tresorerie', 'tresorerie', 'h2:has-text("Tes seuils de l’année")'],
+  ['#/tresorerie/annee', 'tresorerie-annee', 'h2:has-text("Ce que chaque mois te permettait de te verser")'],
+  ['#/obligations', 'obligations', null]
 ];
 /** Les conteneurs de graphe dont le HTML est lu : leurs classes disent ce qu'ils sont. */
 const GRAPHE = '[class*=graph],[class*=legende],[class*=frise],[class*=courbe],[class*=Repart],[class*=barre]';
 /** Le calendrier du planning (légende, pinceau) n'est pas un graphique : lot 30. */
 const PLANNING = '[class*=legendeEntree],[data-hors-graphe],[class*=rond]';
+/** Les écrans dont un graphe en SVG doit être rendu : sinon la mesure est vide. */
+const MESURE_ATTENDUE = new Set(['analyse', 'missions', 'tresorerie', 'tresorerie-annee', 'obligations']);
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json' };
 
 const serveur = createServer(async (q, r) => {
@@ -57,7 +64,8 @@ for (const theme of ['calme', 'nuit']) {
   await contexte.addInitScript(({ t, faits }) => {
     localStorage.setItem('freel-v111-theme', t);
     localStorage.setItem('freel.faits.v1', JSON.stringify(faits));
-    const fixe = new Date('2025-06-10T10:00:00').getTime();
+    // 2026 : l'année de la démonstration et des captures. 2025 la rendait en retard d'un an.
+    const fixe = new Date('2026-06-10T10:00:00').getTime();
     const Vraie = Date;
     window.Date = class extends Vraie {
       constructor(...a) { if (a.length === 0) super(fixe); else super(...a); }
@@ -65,15 +73,22 @@ for (const theme of ['calme', 'nuit']) {
     };
   }, { t: theme, faits: JEU });
   const page = await contexte.newPage();
-  for (const [hash, nom] of ECRANS) {
+  for (const [hash, nom, attendre] of ECRANS) {
     await page.goto(base + hash, { waitUntil: 'networkidle' });
     await page.waitForSelector('h1:visible', { timeout: 10000 });
+    if (attendre) await page.waitForSelector(attendre, { timeout: 10000 });
     await page.waitForTimeout(800);
-    const trop = await page.evaluate(({ plancher, graphe, PLANNING }) => {
+    const largeurs = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+    // Un écran qui déborde à 390 px sur la démonstration : la responsive du dépôt, à compte
+    // vide, ne le voit pas (pastille des seuils en nowrap, 32 px, vu sur une capture).
+    if (largeurs[0] > largeurs[1]) echecs.push(`${theme} ${nom} : la page déborde (${largeurs[0]} px pour ${largeurs[1]})`);
+    const { trop, mesures } = await page.evaluate(({ plancher, graphe, PLANNING }) => {
       const sortie = [];
+      let mesures = 0;
       const visible = (cs) => cs.display !== 'none' && cs.visibility !== 'hidden';
       for (const t of document.querySelectorAll('svg text')) {
         if (t.closest('[data-axe]') || !visible(getComputedStyle(t))) continue;
+        mesures++;
         const m = t.getScreenCTM();
         const corps = parseFloat(getComputedStyle(t).fontSize) * (m ? Math.hypot(m.a, m.b) : 1);
         if (corps < plancher) sortie.push(`SVG « ${(t.textContent ?? '').trim().slice(0, 24)} » à ${corps.toFixed(1)} px`);
@@ -85,8 +100,10 @@ for (const theme of ['calme', 'nuit']) {
         if (!visible(cs) || parseFloat(cs.fontSize) >= plancher) continue;
         sortie.push(`HTML « ${(e.textContent ?? '').trim().slice(0, 24)} » à ${cs.fontSize} (${String(e.className).split(' ')[0]})`);
       }
-      return [...new Set(sortie)];
+      return { trop: [...new Set(sortie)], mesures };
     }, { plancher: PLANCHER, graphe: GRAPHE, PLANNING });
+    // Un écran où rien n'a été mesuré n'a rien prouvé : il échoue, il ne passe pas.
+    if (MESURE_ATTENDUE.has(nom) && mesures === 0) echecs.push(`${theme} ${nom} : aucun texte de graphique mesuré (écran non rendu ?)`);
     for (const t of trop) echecs.push(`${theme} ${nom} : ${t}`);
     console.log(`  ${trop.length ? '❌' : '✅'} ${theme} ${nom}`);
   }

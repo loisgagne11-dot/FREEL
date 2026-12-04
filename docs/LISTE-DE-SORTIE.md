@@ -102,9 +102,9 @@ du compte avant tout nouveau changement de schéma, le reste avant l'ouverture.
 | 13 | 31 | Une mission à plusieurs clients | ✅ fini le 16/11 : calcul (PR #343, schéma 24), écrans (PR #344) |
 | 14 | 48 | Mission enrichie et carnet de commandes | ✅ livré le 21/11, en commits locaux (A schéma 27 et règles, B écran, C téléphone, D « à faire ») ; deux restes rangés ci-dessous — le facturé hors fenêtre, « Devis envoyé le » |
 | 15 | 49 | Trésorerie à douze mois | ✅ livré le 21/11, en commits locaux (A1 schéma 28 et décision 24, A2 calculs, B écran, C téléphone, D « et si ») ; placements sans maquette à montrer (seuils, vue Année) ; restes rangés ci-dessous |
-| 16 | 50 | Ce que je gagne vraiment | ⬜ |
+| 16 | 50 | Ce que je gagne vraiment | ✅ fini le 29/11 (PR #373, #375, #376, #377) |
 | 17 | 52 | Le Pilote en quatre réponses | ◐ fusionné le 4/12 (PR #379) ; restes : « ≈ » et état de déclaration des échéances, ligne unique de « À faire », nom du client sur chaque ligne, carnet signé vs à produire — voir l'état de reprise du 4/12 |
-| 18 | 54 | Graphiques | ⬜ |
+| 18 | 54 | Graphiques | ◐ en cours le 4/12 (PR #380) : palette mesurée, texte de graphique mesuré à 390 px ; écarts ouverts dans le tableau du lot |
 | 19 | 55 | Listes, formulaires, clôture du mois | ⬜ |
 | 20 | 47 | Facture électronique : émission — **avant le 01/09/2027** | ⬜ |
 | 21 | 37 | Lieu par défaut du client ; état d'un compte rendu | ⬜ |
@@ -370,8 +370,8 @@ Tout est consigné dans les trois inventaires (`AUDIT-GRAPHES-ET-INDICATEURS` 4/
 
 | Ligne | État |
 |---|---|
-| Palette des charges validée au script dans les deux thèmes ; un état se dit en un signe et un mot ; les couleurs d'état ne servent jamais de série | ✅ 4/12 — `verifier:palette` (daltonisme, quatre thèmes) : voisines de l'empilement au-dessus de la cible ; **impôt/TVA se confondent en protanopie** (ΔE 1,9 en sombre) — non voisines, le nom reste écrit ; mutation : TVA posée sur l'ambre → échec nommé. Vert = « à toi », ambre = seuil, comme la maquette ; aucun état n'est une série |
-| Enveloppes en liste (repliée quand tout est couvert) ; plus de donut | ✅ 4/12 — aucun donut dans le code (`AnneauSeuil` jauge un seuil) ; liste faite au lot 49 |
+| Palette des charges validée au script dans les deux thèmes ; un état se dit en un signe et un mot ; les couleurs d'état ne servent jamais de série | ◐ 4/12 — `verifier:palette` (daltonisme, quatre thèmes) : voisines de l'empilement au-dessus de la cible ; **impôt/TVA se confondent en protanopie** (ΔE 1,9 en sombre) : le script ne garde que les voisines de l'empilement, or l'écran pose parfois impôt contre TVA (URSSAF à zéro) et la barre du héros du Pilote ne nomme pas ses segments violet et bleu — **écart ouvert, à trancher avec le propriétaire** (nommer ou re-nuancer) ; mutation : TVA posée sur l'ambre → échec nommé. Vert = « à toi », ambre = seuil, comme la maquette ; aucun état n'est une série |
+| Enveloppes en liste (repliée quand tout est couvert) ; plus de donut | ◐ 4/12 — aucun donut dans le code (`AnneauSeuil` jauge un seuil) ; liste faite au lot 49 ; **le repli « quand tout est couvert » n'a pas été constaté** |
 | Chaque graphique lisible à 390 px ; aucun texte sous 12 px hors étiquettes d'axe | ✅ 4/12 — **vu en relisant la capture : la Trésorerie débordait de 32 px à 390 px sur la démonstration** (pastille « encore 83 jours facturables… » en `nowrap`) — corrigé ; le responsive du dépôt, à compte vide, ne pouvait pas le voir. À 12 px, « À te verser » passe sur deux lignes dans la troisième colonne de la carte du flux (se règle avec le point 4 du lot 52) — `verifier:graphes` mesure le rendu (corps × échelle du SVG) sur sept écrans et deux thèmes ; l'axe se déclare par `data-axe`. Le calendrier du planning (cases de 8 à 11 px), les listes et pastilles ne sont pas des graphiques : **reportés au lot 30** |
 
 ### Lot 55 — Listes, formulaires, clôture du mois

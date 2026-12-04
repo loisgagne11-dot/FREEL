@@ -18,9 +18,12 @@
  *  · les paires NON voisines (impôt/TVA, impôt/CFE…) ne sont qu'avertissées : le
  *    mesurer a montré (4/12) qu'impôt et TVA se confondent en protanopie
  *    (ΔE 1,9 en sombre, 3,8 en calme) — la promesse de DIRECTION-VISUELLE ne
- *    portait que sur l'ordre d'empilement, et c'est ce qu'on garde. Elles ne
- *    sont jamais voisines à l'écran ; si un graphe les posait côte à côte, il
- *    devrait s'appuyer sur le nom écrit, pas sur la teinte ;
+ *    portait que sur l'ordre d'empilement. C'est ce que le script GARDE (dur) ;
+ *    ce n'est PAS ce que l'écran montre : une barre empilée dont l'URSSAF est à
+ *    zéro pose impôt contre TVA, et la barre du héros du Pilote dessine des
+ *    segments violet et bleu que sa légende (« Dû à l'URSSAF et au fisc », un
+ *    seul point ambre) ne nomme pas. Écart OUVERT, à trancher avec le
+ *    propriétaire (re-nuancer une teinte change un jeton de chaque écran) ;
  *  · voisines : ≥ 15 en vision normale, plancher dur ;
  *  · chaque teinte contre la carte de SON thème : le contraste reste dans
  *    `verifier-contraste.mjs`, qui l'a déjà.
