@@ -249,7 +249,11 @@
   border-radius: 999px;
   font-size: 12.5px;
   font-weight: 600;
-  white-space: nowrap;
+  /* Pas de `nowrap` : « encore 83 jours facturables après le signé » (démonstration)
+     débordait de 32 px à 390 px — la responsive du dépôt, à compte vide, ne le voyait pas. */
+  max-width: 100%;
+  padding-block: 4px;
+  border-radius: 14px;
   background: var(--tint-2);
   color: var(--muted);
 }
