@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction visuelle — Simulateurs en deux colonnes (proposition du lot 55)</title>
+<!-- Maquette, pas l'application : polices d'un CDN pour que le fichier s'ouvre seul.
+     PROPOSITION soumise au propriétaire avant d'être codée. Aujourd'hui la saisie est en
+     haut et le résultat plusieurs écrans plus bas : on change un chiffre, on ne voit pas
+     ce qu'il fait. Au bureau, la saisie à gauche et le résultat à droite, côte à côte ;
+     au téléphone, le résultat se lit en bandeau sous le titre, avant la saisie.
+     Simulation, jamais déclaration : rien n'est enregistré. Données fictives. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="./calme.css">
+<style>
+body{margin:0}
+.sm-ensemble { display: flex; gap: 40px; align-items: flex-start; padding: 32px; }
+.sm-tel { width: 390px; border: 1px solid var(--line); border-radius: 26px; overflow: hidden; background: var(--bg); padding: 18px 16px 24px; display: flex; flex-direction: column; gap: 12px; }
+.sm-bureau { width: 900px; border: 1px solid var(--line); border-radius: 20px; background: var(--bg); padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+.sm-titre { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+.sm-sous { font-size: 13px; color: var(--muted); line-height: 1.5; }
+.sm-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+.sm-carte { padding: 18px; border-radius: 20px; border: 1px solid var(--line); background: var(--card-a); display: flex; flex-direction: column; gap: 12px; }
+.sm-carte h3 { margin: 0; font-size: 16px; font-weight: 650; }
+.sm-champ { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); font-weight: 600; }
+.sm-champ .valeur { display: flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--card-a); color: var(--text); font-weight: 500; font-size: 15px; font-family: var(--mono); }
+.sm-champ small { font-weight: 400; font-size: 12.5px; line-height: 1.45; }
+.sm-resultat { padding: 18px; border-radius: 20px; border: 1px solid var(--green); background: var(--card-a); display: flex; flex-direction: column; gap: 10px; position: sticky; top: 16px; }
+.sm-resultat .e-lab { font-size: 12px; }
+.sm-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sm-cas { padding: 12px; border-radius: 14px; border: 1px solid var(--line); }
+.sm-cas.gagnant { border-color: var(--green); }
+.sm-cas b { display: block; font-family: var(--mono); font-size: 22px; margin-top: 4px; }
+.sm-phrase { font-size: 14px; line-height: 1.5; }
+.sm-bandeau { position: sticky; top: 0; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--green); background: var(--card-a); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.sm-bandeau b { font-family: var(--mono); font-size: 20px; white-space: nowrap; }
+.sm-legende { margin-top: 10px; font-size: 12.5px; color: var(--muted); max-width: 390px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="ec m-calme" style="width: 1400px">
+<div class="sm-ensemble">
+
+<!-- ── 1. Téléphone : le résultat en bandeau, puis la saisie ────────────── -->
+<div>
+<div class="sm-tel">
+<div><div class="sm-titre">Simulateurs</div><div class="sm-sous">Des simulations, jamais des déclarations : rien de ce qui est calculé ici n’est enregistré.</div></div>
+<div class="sm-bandeau"><span class="sm-sous">Le barème te coûterait<br>moins que le versement</span><b>− 500 €</b></div>
+<section class="sm-carte">
+<h3>Versement libératoire ou barème ?</h3>
+<label class="sm-champ">Chiffre d’affaires annuel attendu (€)<span class="valeur">22 720</span><small>Prérempli avec tes 22 720 € encaissés en 2026.</small></label>
+<label class="sm-champ">Parts du foyer<span class="valeur">1</span></label>
+<label class="sm-champ">Autres revenus imposables du foyer (€)<span class="valeur">0</span><small>C’est le champ qui change tout : il décide de la tranche.</small></label>
+<div class="sm-duo"><div class="sm-cas"><span class="e-lab">Versement libératoire</span><b>500 €</b></div><div class="sm-cas gagnant"><span class="e-lab">Barème</span><b>0 €</b></div></div>
+</section>
+</div>
+<p class="sm-legende">Le bandeau reste visible pendant qu’on change un chiffre : le résultat bouge sous les yeux, sans descendre. Le détail (deux cas, sources, « ce que ce calcul ne dit pas ») reste sous la saisie.</p>
+</div>
+
+<!-- ── 2. Bureau : saisie à gauche, résultat à droite ───────────────────── -->
+<div class="sm-bureau">
+<div><div class="sm-titre">Simulateurs</div><div class="sm-sous">Des simulations, jamais des déclarations : rien de ce qui est calculé ici n’est enregistré.</div></div>
+<div class="sm-cols">
+<section class="sm-carte">
+<h3>Versement libératoire ou barème ?</h3>
+<label class="sm-champ">Chiffre d’affaires annuel attendu (€)<span class="valeur">22 720</span><small>Prérempli avec tes 22 720 € encaissés en 2026.</small></label>
+<label class="sm-champ">Parts du foyer<span class="valeur">1</span><small>1 seul·e, 2 en couple, +0,5 par enfant les deux premiers.</small></label>
+<label class="sm-champ">Situation du foyer<span class="valeur">Non renseignée</span></label>
+<label class="sm-champ">Autres revenus imposables du foyer (€)<span class="valeur">0</span><small>C’est le champ qui change tout : il décide de la tranche où le revenu de l’activité vient s’empiler.</small></label>
+</section>
+<aside class="sm-resultat" aria-label="Résultat">
+<span class="e-lab">Résultat</span>
+<div class="sm-duo"><div class="sm-cas"><span class="e-lab">Versement libératoire</span><b>500 €</b><span class="sm-sous">2,2 % du chiffre d’affaires</span></div><div class="sm-cas gagnant"><span class="e-lab">Barème progressif</span><b>0 €</b><span class="sm-sous">sur 14 995 € après abattement</span></div></div>
+<p class="sm-phrase"><b>Le barème te coûterait 500 € de moins</b> sur l’année.</p>
+<p class="sm-sous">Le versement libératoire n’est ouvert en 2027 que si ton revenu fiscal de référence de 2025 ne dépasse pas 29 579 € (1 part).</p>
+<span class="sm-sous">Ce que ce calcul ne dit pas →</span>
+</aside>
+</div>
+</div>
+
+</div>
+</div>
+</body>
+</html>
