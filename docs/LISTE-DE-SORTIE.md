@@ -323,6 +323,14 @@ ajouter l'adresse de l'application aux « Redirect URLs » (mot de passe oublié
 
 ### Lot 52 — Le Pilote en quatre réponses
 
+**Plan arrêté le 4/12 (composition : `AUDIT-PRODUIT-ET-INTERFACE.md` §8.2 pour le bureau, `pilote-telephone.html` pour le téléphone ; `planche.html` n'est qu'un échantillon de composants, pas la mise en page).** Ordre des tranches, un commit chacune, entrée mesurée à chaque tranche :
+1. Inventaire de ce que le Pilote montre et permet aujourd'hui, avec la place de chaque élément dans le nouveau Pilote (ou l'écran qui le porte déjà) — écrit dans `AUDIT-GRAPHES-ET-INDICATEURS` avant de supprimer quoi que ce soit.
+2. Héros seul dans l'entrée : chiffre, `BarreRepartition`, versement tenable, « Verser ».
+3. Quatre cases différées, hauteur réservée : douze mois, activité, échéances, à faire.
+4. Gestes du téléphone ; retrait des actions rapides (à écrire dans `AUDIT-ANCIENNE-VS-NOUVELLE`).
+5. Liens du flux vers `#/obligations/<id>`.
+**À vérifier en parallèle (n'empêche pas le lot)** : la source officielle disant que la déclaration URSSAF et la CA3 valent ordre de prélèvement à l'échéance — si le débit peut tomber après, « à pointer le lendemain » (lot « En cours », fusionné) est faux et passe avant le design.
+
 | Ligne | État |
 |---|---|
 | En tête, seul : ce que tu peux te verser, avec l'équation du solde en une barre et le versement tenable | ⬜ |
