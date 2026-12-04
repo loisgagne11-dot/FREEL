@@ -1844,3 +1844,48 @@ capture de la maquette, Calme et Nuit, 1 440 et 390 px.
 - l'alerte des deux années n'apparaît pas sur la démonstration (2025 est sous
   son plafond réduit) : elle est tenue par des tests sur des faits composés, sans
   capture.
+
+## 29/11 — Obligations : un prélèvement déclaré est « ◐ En cours »
+
+Demandé le 29/11 : « quand j'ai un prélèvement que j'ai déclaré et qui n'est
+pas encore payé, j'aimerais qu'il bascule dans une catégorie "en cours" et pas
+qu'il reste dans "à faire" ». Aucune maquette ne dessine cet état : il suit la
+planche et la règle 4 (signe + mot), et **se soumet au propriétaire sur
+capture**. Captures : `node scripts/capturer-app.mjs --ecran=obligations
+--port=4200` (et `--largeur=390`), Calme et Nuit ; les vues
+`obligations-en-cours` et `obligations-en-cours-dossier` mettent la
+démonstration en scène au 20 juillet (T2 déclaré le 15, appel non payé), sans
+toucher au jeu partagé. Relues le 29/11.
+
+| Zone | Avant (28/11) | Maintenant |
+|---|---|---|
+| Pastille d'une ligne déclarée, prélèvement attendu | « ◇ À payer », ambre | « ◐ En cours », ton neutre ; le signe est **dessiné** (le même rond à moitié plein que la frise) |
+| Sous l'intitulé | Le détail de la période (« Avril à juin · … encaissés ») | « Prélèvement attendu le 31 juillet · déclarée le 15 juillet » |
+| Bloc date | Ambré le mois de la limite | Plus d'ambre pour une ligne en cours |
+| Ordre de la liste | Par date | Ce qui demande un geste, puis ce qui est en cours, puis ce qui vient — par date dans chaque palier |
+| Frise | ◇ au mois du prélèvement | ◐ de la couleur de la ligne ; « ◐ en cours » dans la légende quand la frise en porte un |
+| Dossier URSSAF | « Déclarée le …, avance. » ; pied « À payer le … » | « … ; prélèvement attendu le 31 juillet. » ; pied « Prélèvement attendu le 31 juillet » ; « Enregistrer le paiement » inchangé |
+| Dossier TVA | « Limite le … » ; pied « À payer » | Déposée : « Déclarée le …, prélèvement attendu le … » à la place de la limite ; pied « Prélèvement attendu » |
+| Liste repliée | « prochaine limite » : la première ligne | La plus proche limite de ce qui attend, hors prélèvement en cours |
+
+Écarts corrigés avant livraison, vus sur capture : le caractère ◐, écrit,
+sortait de la pile de polices système comme un « ‹ » de quatre pixels, dans
+la pastille et dans la légende — il est dessiné ; au téléphone, « Déclarée le
+15 juillet, prélèvement attendu l… » perdait sa date à la troncature de deux
+lignes — la ligne dit le prélèvement d'abord ; la barre basse, fixe, tombait en
+pleine page sur la ligne à montrer — la vue se photographie au téléphone dans
+une fenêtre aussi haute que la page.
+
+Écarts assumés, avec leur motif — **à valider par le propriétaire** :
+
+- ◐ et non « → », l'exemple de la spécification : posée sur l'axe de la frise,
+  la flèche se confondait avec le trait de sa ligne, et deux signes pour un
+  état (« → » dans la liste, ◐ sur la frise) auraient défait la légende ; « → »
+  reste celui d'une facture envoyée ;
+- la légende ne nomme « en cours » que quand la frise en porte un, comme « non
+  suivi » : la maquette garde ses quatre signes le reste de l'année ;
+- l'ordre par palier s'écarte de la maquette, rangée par date seule (au 10 juin,
+  la démonstration n'a qu'une chose à faire, et sa capture ne change pas) ;
+- « En cours » se lit aussi « ● En cours », en vert, sur les missions
+  d'Activité : même mot, autre état (une mission active), autre signe.
+

@@ -123,7 +123,7 @@ pour laquelle ce document a été ouvert.
 | V3 | Répartition du solde | ✅ donut | ✅ donut | ✅ **donut livré** (lot B) — la barre segmentée disait le partage, pas la part&nbsp;; le donut porte le disponible en son centre, la phrase explicative à côté, et chaque part son montant en clair. **Lot 49 : remplacé par la cascade** de `direction/tresorerie.html` — solde, − dû, = disponible, − réserve, = à te verser, une barre par ligne posée sur le solde — et, pour le dû, la barre de répartition de la planche (`BarreRepartition`) |
 | V4 | Provisions **par catégorie** | ✅ | ✅ | ✅ **ajouté depuis** |
 | V5 | Jauges de seuils | ✅ | ✅ | ✅ mieux nommées, + **repère de date ajouté depuis**. **Lot 49 : trois anneaux de la planche** (`AnneauSeuil`), avec la date de franchissement par le pipeline et les jours facturables |
-| V6 | Frise de l'échéancier | ✅ | ✅ | ✅ **frise livrée** (lot B), **refaite au lot 53** d'après la maquette Obligations — une ligne par nature présente (URSSAF, TVA avec la DES, Impôt, CFE, Formalités), un signe par mois (● fait, ◇ à faire, ○ à venir, ▲ en retard ; le plus pressant quand plusieurs tombent le même mois, tous nommés dans l'infobulle), bande du mois courant, trait plein jusqu'au dernier fait, une phrase pour qui ne la voit pas. Elle précède la liste, qui porte les montants et les dates en clair |
+| V6 | Frise de l'échéancier | ✅ | ✅ | ✅ **frise livrée** (lot B), **refaite au lot 53** d'après la maquette Obligations — une ligne par nature présente (URSSAF, TVA avec la DES, Impôt, CFE, Formalités), un signe par mois (● fait, ◇ à faire, ◐ en cours — depuis le 29/11, une déclaration faite dont le prélèvement est attendu —, ○ à venir, ▲ en retard ; le plus pressant quand plusieurs tombent le même mois, tous nommés dans l'infobulle), bande du mois courant, trait plein jusqu'au dernier fait, une phrase pour qui ne la voit pas. Elle précède la liste, qui porte les montants et les dates en clair |
 | V7 | Courbe de solde / trésorerie | ✅ | ✅ | ✅ **Lot 49 : deux graphes alignés sur douze mois glissants** — le disponible (trois mois constatés, prévu versement tenable déduit, réserve, point bas) puis ce qui entre et ce qui sort, le dû à sa date ; la vue Année relit l'année civile. *Avant :* **graphe combiné, sur le SOLDE réel** (lot B, refait lot L1) — entrées, sorties et niveau sur un même repère, net écrit sous chaque mois. Couvre janvier à décembre de l'année CHOISIE (plus de « douze mois glissants »)&nbsp;: les mois clos tracent le solde réel en trait plein (un fait, dérivé des faits jusqu'à leur fin de mois), les mois à venir le disponible projeté en pointillés, annoncés « prévu » — jamais un solde deviné, pour la raison que l'infobulle détaille |
 | V8 | Jours par mission, mois par mois | ✅ | ⚠️ | ✅ **tableau rapport / charge ajouté depuis**, trié par euro-jour |
 | V9 | Capacité de versement par mois | ✅ | ✅ | ✅ **affichée** (lot 49 : dans la vue Année de la Trésorerie, restylée planche) — versé à l'intérieur de la barre de capacité, futur hachuré sans plein. Était ✅ à tort&nbsp;: voir la note sous le tableau. **Lot R** : un mois à venir où rien n'est attendu s'ABSTIENT désormais au lieu d'afficher un négatif — voir §8 |
@@ -911,11 +911,11 @@ le dit ci-dessous. Chaque ligne est tenue par un test nommé ; celles marquées
 |---|---|---|---|
 | Titre « N choses à faire d'ici … » † | Obligations, en-tête | « Tes obligations », sans nombre | `nombreAFaire` — la fonction de la pastille du rail, test d'accord rendu côte à côte ; daté par la limite la plus lointaine de ce qui est à faire (« fin juillet » au dernier jour du mois), un retard à la place de la date, « Rien à faire avant le … » au jour où la prochaine chose **s'ouvre** (son ouverture ; la limite d'un prélèvement, qui se pointe le lendemain) — daté par la limite, il disait « avant le 31 juillet » la veille du jour où il comptait une chose à faire |
 | Années du segment | Obligations, en-tête | Années des faits (`anneesDisponibles`, celles d'Argent) | Années qui portent une obligation jusqu'à l'année courante, l'année courante, l'année de la prochaine obligation à venir, l'année affichée |
-| Signe d'un mois sur la frise † | Obligations › L'année | Un jalon par échéance saisie, nom, date et montant écrits dessous | Un signe par nature et par mois ; « déclarée, à payer » est ◇ ; un prélèvement non pointé ◇ (à pointer), jamais ▲ ; ◌ non suivi (pointillé gris) pour une limite passée avant le 17/11 seulement, nommé par la légende quand il y est |
+| Signe d'un mois sur la frise † | Obligations › L'année | Un jalon par échéance saisie, nom, date et montant écrits dessous | Un signe par nature et par mois ; « déclarée, à payer » était ◇ — elle est ◐ « en cours » depuis le 29/11 (voir plus bas) ; un prélèvement non pointé ◇ (à pointer), jamais ▲ ; ◌ non suivi (pointillé gris) pour une limite passée avant le 17/11 seulement, nommé par la légende quand il y est |
 | Montant d'une ligne † (fusion) | Obligations › À faire et à venir | Deux cartes : l'appel saisi d'un côté, la période de l'autre | Une ligne par obligation, prévue et saisie réunies (une CFE et son avis : une ligne) ; « ≈ » quand estimé, « — » quand rien n'est dit ou qu'un taux manque |
 | « Déclarable le 1ᵉʳ juillet » | Obligations, pastille | « Période en cours, pas encore déclarable » | L'ouverture de l'étape, dans le mois qui vient ; « À venir » au-delà |
 | Avance d'une déclaration † | Obligations, faites dépliées et dossier | Absente | « déclarée le 28 avril, deux jours avant la limite », contre la limite reportée ; rien quand la date manque |
-| Reste à payer, prochaine limite | Obligations, liste repliée | « Échéances reçues » repliée : appels non payés, prochaine date | `duSaisi` (au centime le volet des appels) et la prochaine limite de la liste |
+| Reste à payer, prochaine limite | Obligations, liste repliée | « Échéances reçues » repliée : appels non payés, prochaine date | `duSaisi` (au centime le volet des appels) et la prochaine limite de la liste — depuis le 29/11, la plus proche de ce qui attend, un prélèvement en cours excepté (voir plus bas) |
 | Recettes à déclarer, cotisations, VL, CFP | Dossier URSSAF | Montant total seul (« À payer … ») | Ligne par ligne, taux effectif, « avec l'ACRE » ; `ventilationDeclaration`, dont `montantDeclaration` est le total ; « taux manquant » plutôt qu'un montant |
 | TVA collectée, déductible, autoliquidée, à payer | Dossier TVA (CA3, CA12) | Registre de TVA seulement, par trimestre | Sur la période de la déclaration ; « date calculée » et sa règle sur une CA3 |
 | Cases 5TE / 5HQ et leur montant | Dossier déclaration de revenus | Absentes | Montant brut (hors taxes pour un redevable), rien de déduit |
@@ -1268,3 +1268,45 @@ d'essai garde 44 324 €. La Trésorerie ne change que ses jours facturables
 (et la pastille d'un seuil que le signé franchit) ; ses anneaux lisent
 toujours l'encaissé. « Ce que le mois devrait rapporter » (prévu contre
 retenu du mois) reste, hors maquette, en pied de l'Analyse — à trancher.
+
+
+## 29/11 — Obligations : un prélèvement déclaré, pas encore passé, est « en cours »
+
+Demandé par le propriétaire le 29/11 : « quand j'ai un prélèvement que j'ai
+déclaré et qui n'est pas encore payé, j'aimerais qu'il bascule dans une
+catégorie "en cours" et pas qu'il reste dans "à faire" ». Une période URSSAF
+déclarée, une CA3 ou une CA12 déposée ont donné l'ordre de prélèvement : leur
+paiement est `en_cours` jusqu'à sa date comprise, `a_pointer` le lendemain,
+jamais « en retard ». L'impôt garde sa règle (à venir, puis à pointer) ; une
+échéance saisie sans déclaration (régularisation, CFE, appel saisi avant le
+geste) garde la sienne. Aucun nombre ne change de valeur ; quatre changent de
+ce qu'ils comptent ou de la façon dont ils se lisent. Chaque ligne est tenue
+par un test nommé, éprouvée par mutation (compte rendu du lot).
+
+| Nombre ou signe | Où il se lit | Avant (28/11) | Maintenant |
+|---|---|---|---|
+| Titre « N choses à faire … » † | Obligations, en-tête | Comptait la période déclarée jusqu'au débit : le 20 juillet, son T2 seul déclaré le jour même, le compte du test d'écran restait à « une chose à faire » (le paiement) | Ne la compte plus : « Rien à faire avant le … » — `obligationsATraiter` ne retient pas `en_cours` |
+| Pastille du rail † | Rail, Obligations | La comptait | Ne la compte plus (même fonction, `nombreAFaire`) |
+| « À faire » du Pilote † | Pilote, décisions | Un sujet « Payer » pour l'appel déclaré | Aucun : le sujet n'existe plus tant que le prélèvement est attendu, ni après (à pointer) |
+| Pastille d'une ligne † | Obligations › À faire et à venir, dossier | « ◇ À payer » (ambre), puis « ▲ Paiement en retard » | « ◐ En cours » (neutre, le signe dessiné), puis « ◇ À pointer » ; « Prélèvement attendu le 31 juillet · déclarée le 15 juillet » sous l'intitulé — le prélèvement d'abord : au téléphone, la troncature coupait sa date |
+| Signe d'un mois sur la frise † | Obligations › L'année | ◇ | ◐ (rond creux à moitié plein, de la couleur de la ligne) ; « ◐ en cours » dans la légende quand la frise en porte un ; « en cours en juillet » dans la phrase de la frise |
+| Ordre de la liste † | Obligations › À faire et à venir | Par date | Par palier — ce qui demande un geste, puis ce qui est en cours, puis ce qui vient —, par date dans chaque palier |
+| Prochaine limite, liste repliée † | Obligations, liste repliée | La date de la première ligne | La plus proche limite de ce qui attend, hors prélèvement en cours : sa date n'est pas une limite |
+| Dossier URSSAF et TVA † | Dossier | « Déclarée le 15 juillet, 16 jours avant la limite. » ; pied « À payer le 31 juillet » ; TVA « Limite le … », « À payer » | « Déclarée le 15 juillet, 16 jours avant la limite ; prélèvement attendu le 31 juillet. » ; pied « Prélèvement attendu le 31 juillet » (« Prévu le …, à pointer » ensuite) ; TVA « Déclarée le …, prélèvement attendu le … » à la place de la limite, pied « Prélèvement attendu » |
+| Événement du calendrier `.ics` † | « Ajouter au calendrier » | Présent (à payer) | Présent : le jour où l'argent part |
+
+**Non-régression vérifiée** : le dû (`duSaisi`) garde l'appel en cours tant
+que son paiement n'est pas noté — au centime le volet 1 des provisions (test,
+mutation) ; la Trésorerie dit toujours « Appel reçu » sur la ligne URSSAF.
+Le test d'accord avec « Échéances reçues » porte désormais deux différences
+voulues, nommées : l'impôt à pointer, et l'appel d'une déclaration faite en
+cours puis à pointer.
+
+Captures relues (Calme et Nuit, 1 440 et 390 px) : `obligations-en-cours` et
+`obligations-en-cours-dossier`, la démonstration mise en scène au 20 juillet
+par le script (T2 déclaré le 15, appel de 1 970 € non payé) — le titre dit
+« Une chose à faire » (la TVA autoliquidée de juin), le rail 1, la ligne
+URSSAF « ◐ En cours » sans bloc date ambré, ◐ sur la frise en juillet et dans
+la légende. La capture de référence au 10 juin ne change pas ; celle du jeu
+d'essai au 15 décembre non plus (trois lignes, toutes du premier palier).
+

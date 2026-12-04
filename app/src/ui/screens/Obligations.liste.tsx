@@ -5,8 +5,9 @@ import { Montant } from '../components/Montant';
 import { Statut } from '../components/Statut';
 import { eur } from '../format';
 import {
-  avanceLisible, dateDe, etapeEnCours, jourMois, montantLisible, moisCourt, pastilleDe
+  avanceLisible, dateDe, etapeQuiAttend, jourMois, montantLisible, moisCourt, pastilleDe, precisionDuPrelevement
 } from './Obligations.lecture';
+import { signeAffiche } from './Obligations.signe';
 import styles from './Obligations.module.css';
 
 /**
@@ -78,15 +79,19 @@ export function ListeObligations(
  * Ce qu'une ligne dit sous son intitulé.
  *
  * Faite : quand, et avec quelle avance — « déclarée le 28 avril, deux jours
- * avant la limite ». Sinon, le détail de l'obligation, et pour une période
- * URSSAF ce qui est encaissé dessus : le chiffre qu'on recopiera.
+ * avant la limite ». Déclarée, le prélèvement attendu : quand l'argent part,
+ * à côté de la pastille « En cours » qui ne le dit pas. Sinon, le détail de
+ * l'obligation, et pour une période URSSAF ce qui est encaissé dessus : le
+ * chiffre qu'on recopiera.
  */
 function Precision({ o }: { readonly o: Obligation }) {
   const d = o.declaration;
-  if (etapeEnCours(o) === null && d !== undefined && d.faiteLe !== null) {
+  if (etapeQuiAttend(o) === null && d !== undefined && d.faiteLe !== null) {
     const avance = avanceLisible(d.avance);
     return <>{o.dossier === 'des' ? 'Déposée' : 'Déclarée'} le {jourMois(d.faiteLe)}{avance === null ? '' : `, ${avance}`}</>;
   }
+  const prelevement = precisionDuPrelevement(o);
+  if (prelevement !== null) return <>{prelevement}</>;
   const encaisse = o.assiette !== undefined && o.assiette > 0 && o.dossier === 'urssaf';
   return (
     <>
@@ -110,10 +115,11 @@ function Ligne(
   const jour = Number(date.slice(8, 10));
   const pastille = pastilleDe(o, aujourdhui);
   const montant = montantLisible(o, eur);
+  const etape = etapeQuiAttend(o);
   // Le bloc date s'éclaire quand la limite tombe ce mois-ci : c'est elle qu'on
-  // regarde d'abord.
-  const ceMois = date.slice(0, 7) === aujourdhui.slice(0, 7) && etapeEnCours(o) !== null;
-  const etape = etapeEnCours(o);
+  // regarde d'abord. Pas pour un prélèvement en cours : son ambre aurait dit
+  // « à surveiller » là où la pastille, neutre, dit qu'il n'y a rien à faire.
+  const ceMois = date.slice(0, 7) === aujourdhui.slice(0, 7) && etape !== null && etape.etat !== 'en_cours';
   // Une limite dont le jour manque — une CA3 sans nom, une déclaration de
   // revenus d'une année non publiée — se place à la fin de son mois ; le
   // bloc ne prétend pas en connaître le jour.
@@ -143,11 +149,15 @@ function Ligne(
             {montant === '—' ? '—' : <Montant>{montant}</Montant>}
           </span>
           {pastille.court === pastille.libelle
-            ? <Statut libelle={pastille.libelle} ton={pastille.ton} />
+            ? <Statut libelle={pastille.libelle} ton={pastille.ton} signe={signeAffiche(pastille)} />
             : (
               <>
-                <span className={styles.pastilleLongue}><Statut libelle={pastille.libelle} ton={pastille.ton} /></span>
-                <span className={styles.pastilleCourte}><Statut libelle={pastille.court} ton={pastille.ton} /></span>
+                <span className={styles.pastilleLongue}>
+                  <Statut libelle={pastille.libelle} ton={pastille.ton} signe={signeAffiche(pastille)} />
+                </span>
+                <span className={styles.pastilleCourte}>
+                  <Statut libelle={pastille.court} ton={pastille.ton} signe={signeAffiche(pastille)} />
+                </span>
               </>
             )}
         </span>

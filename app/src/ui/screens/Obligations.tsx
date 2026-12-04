@@ -15,10 +15,10 @@ import { useToast } from '../components/Toasts';
 import { useRoute } from '../useRoute';
 import { eur } from '../format';
 import {
-  anneesDuSegment, dateDe, dossierParDefaut, etapeEnCours, jourMois, listeDeLAnnee, obligationDeLaCle,
+  anneesDuSegment, dateDe, dossierParDefaut, etapeQuiAttend, jourMois, listeDeLAnnee, obligationDeLaCle,
   titreObligations
 } from './Obligations.lecture';
-import { FriseObligations, LegendeFrise, porteUnNonSuivi } from './Obligations.frise';
+import { FriseObligations, LegendeFrise, signesPortes } from './Obligations.frise';
 import { ListeObligations } from './Obligations.liste';
 import { PiecesAFournir } from './Obligations.pieces';
 import type { ChampsEcheance } from './Obligations.saisie';
@@ -301,7 +301,7 @@ export function Obligations({ annee, onAnnee }: ProprietesObligations = {}) {
         <section className={ob.carte} aria-labelledby={`${idGroupe}-annee`}>
           <div className={ob.entete}>
             <h2 id={`${idGroupe}-annee`} className={ob.titreCarte}>L’année {anneeVue}</h2>
-            <LegendeFrise classe={ob.legendeHaut} nonSuivi={porteUnNonSuivi(deLAnnee)} />
+            <LegendeFrise classe={ob.legendeHaut} portes={signesPortes(deLAnnee)} />
           </div>
           <FriseObligations obligations={deLAnnee} annee={anneeVue} aujourdhui={aujourdhui} />
         </section>
@@ -426,18 +426,26 @@ export function Obligations({ annee, onAnnee }: ProprietesObligations = {}) {
  * Ce que la liste dit une fois repliée : ce qui reste à payer et la
  * prochaine limite — les deux questions qu'on se pose sans la déplier. Le
  * reste à payer est le dû saisi (`duSaisi`), au centime le volet des appels :
- * une obligation prévue n'y entre pas, la provision la porte déjà.
+ * une obligation prévue n'y entre pas, la provision la porte déjà. Un
+ * prélèvement en cours y reste — l'argent n'est pas parti —, mais sa date
+ * n'est pas une limite : rien n'est à faire avant elle.
+ *
+ * La prochaine limite est la plus proche, et non la première ligne : la liste
+ * se range par palier depuis le 29/11, et sa première ligne peut venir après
+ * une limite plus proche d'un palier suivant.
  */
 function ResumeReplie({ toutes, aFaire }: { readonly toutes: readonly Obligation[]; readonly aFaire: readonly Obligation[] }) {
   const du = duSaisi(toutes);
-  const prochaine = aFaire.map(etapeEnCours).find((e) => e !== null && e.limite.statut !== 'refuse');
+  const prochaine = aFaire
+    .map(etapeQuiAttend)
+    .flatMap((e) => (e === null || e.etat === 'en_cours' || e.limite.statut === 'refuse' ? [] : [e.limite.valeur]))
+    .sort()[0];
   if (du === 0 && prochaine === undefined) return <>Rien à faire ni à venir.</>;
   return (
     <>
       {du > 0 && <><Montant>{eur(du)}</Montant> à payer</>}
       {du > 0 && prochaine !== undefined && ' · '}
-      {prochaine !== undefined && prochaine !== null && prochaine.limite.statut !== 'refuse'
-        && <>prochaine limite le {jourMois(prochaine.limite.valeur)}</>}
+      {prochaine !== undefined && <>prochaine limite le {jourMois(prochaine)}</>}
     </>
   );
 }

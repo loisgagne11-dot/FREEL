@@ -161,7 +161,7 @@ lot 43 (la banque passe sous Trésorerie au lot 51).
 
 | Ligne | État |
 |---|---|
-| Une frise de l'année, une ligne par nature (URSSAF, TVA, impôt, CFE, formalités), obligations saisies ET prévues, aux dates officielles | ✅ 20/11 — la source (`obligationsEntre`, phase 2) et l'écran : une ligne par nature présente (la DES sur la ligne TVA, la CFP sur l'URSSAF, la 1447-C sur la CFE, pièces et facturation électronique sur Formalités), ● fait ◇ à faire ○ à venir ▲ en retard, un signe par mois (le plus pressant), bande du mois courant, trait tenu, mois en une lettre au téléphone, une phrase pour qui ne la voit pas |
+| Une frise de l'année, une ligne par nature (URSSAF, TVA, impôt, CFE, formalités), obligations saisies ET prévues, aux dates officielles | ✅ 20/11 — la source (`obligationsEntre`, phase 2) et l'écran : une ligne par nature présente (la DES sur la ligne TVA, la CFP sur l'URSSAF, la 1447-C sur la CFE, pièces et facturation électronique sur Formalités), ● fait ◇ à faire ○ à venir ▲ en retard (◐ en cours depuis le 29/11, voir « Hors lot »), un signe par mois (le plus pressant), bande du mois courant, trait tenu, mois en une lettre au téléphone, une phrase pour qui ne la voit pas |
 | Une seule liste à cycle daté — à déclarer, déclarée le, payée le — à la place de « Échéances reçues » et « Périodes URSSAF » | ✅ 20/11 — « À faire et à venir » : une ligne par obligation, prévue et saisie réunies, pastille de l'étape en cours, faites repliées ; les deux cartes sont retirées après que chacun de leurs gestes a été repris, test compris (`AUDIT-ANCIENNE-VS-NOUVELLE.md`, lot 53 phase 3). Le titre de l'écran lit `nombreAFaire`, la fonction de la pastille du rail — test d'accord rendu côte à côte, mutation |
 | L'avance ou le retard d'une déclaration, comme la maquette (« deux jours avant la limite ») : la date existe depuis le lot 28, rien ne la compare encore à la limite | ✅ 20/11 — sur les faites dépliées et dans le dossier ; rien quand la date manque (mutation : signe inversé, deux tests tombent) |
 | Chaque ligne ouvre son dossier : URSSAF, TVA, déclaration européenne, CFE, impôt, et la déclaration de revenus (cases relevées sur le formulaire de l'année, en `hypothese` sinon) | ✅ 20/11 — à droite au bureau, en volet au téléphone, celui de la prochaine chose à faire par défaut ; adresse `#/obligations/<id>` (ou `saisie-<échéance>`) suivie par le Pilote, le détail du flux, le flux d'un autre mois et la carte CFE. Tous sur le modèle URSSAF, capturés avant la fusion (décision 25). URSSAF ligne par ligne (cotisations, VL, CFP) ; TVA (collectée, déductible, autoliquidée ; le nom qui date la CA3 demandé là où il manque) ; DES ; CFE (« Saisir l'avis ») ; impôt (« à pointer ») ; revenus (5TE / 5HQ, brut) ; formalité ; pièce. *Reste* : ~~le partage 5TE / 5HQ en cours d'année attend l'histoire de l'option au schéma~~ (fait au lot 34-bis, 21/11) ; les trois lignes du flux du mois sur le Pilote (paquet d'entrée, budget plein) mènent encore au haut de l'écran — son détail et le flux d'un autre mois mènent au dossier — ainsi que « N autres plus tard » de la Trésorerie, qui en désigne plusieurs |
@@ -228,6 +228,12 @@ lot 43 (la banque passe sous Trésorerie au lot 51).
 | **Venu de l'écart** — la règle « tarif de la plage à sa date, celui de la mission à défaut » est écrite trois fois : `valoriser` (prévision), `craDuMois`, et `tarifsDesJoursRetenus`. Les deux premières vivent dans l'entrée, à 0,12 Ko de son plafond : extraire `tarifDuJour` y ajouterait un export. Un test tient les deux dernières d'accord (le tarif unique d'une ligne retombe sur son montant) | ⬜ à placer — avec une extraction de l'entrée |
 | **Venu de l'écart** — deux « écarts facture / planning » : celui du brouillon de FREEL (planning − facturé, par payeur, positif quand on a facturé moins) et celui des lignes d'un autre logiciel (facturé − planning, par groupe de lignes, positif quand on a facturé plus). Le mode FREEL ne devait pas changer dans ce lot ; le jour où il passe aux lignes, une seule notion | ⬜ à placer |
 | **Venu de l'écart** — sur une ligne en écart à une seule facture, « Corriger la facture » (sur la ligne) et « Corriger » (sur la facture) ouvrent le même volet | ⬜ à soumettre au propriétaire |
+| **Obligations : un prélèvement déclaré et pas encore passé est « En cours » — demandé le 29/11.** « Quand j'ai un prélèvement que j'ai déclaré et qui n'est pas encore payé, j'aimerais qu'il bascule dans une catégorie "en cours" et pas qu'il reste dans "à faire", parce que je n'attends plus que le paiement mais j'ai déjà fait toutes les démarches de mon côté. » | ✅ 29/11 (commits locaux, branche `obligations-en-cours`) — état `en_cours` au domaine : URSSAF déclarée, CA3 ou CA12 déposée (`PRELEVEE_SUR_DECLARATION`) → en cours jusqu'au jour du prélèvement compris, « à pointer » le lendemain, jamais en retard ; l'impôt garde sa règle, une saisie sans déclaration la sienne. Hors du titre, du rail et de « À faire » du Pilote ; **dans le dû** jusqu'au paiement noté. Écran : « ◐ En cours » neutre (signe dessiné), « Prélèvement attendu le … · déclarée le … », liste par palier (geste, en cours, à venir), ◐ sur la frise et dans sa légende, dossier « …, prélèvement attendu le … » avec « Enregistrer le paiement », `.ics` inchangé. Les `switch` sur l'état et le signe ne compilent plus sans le nouvel état (vérifié). 21 tests ajoutés, 21 mutations toutes tuées, exhaustivité éprouvée au compilateur ; entrée inchangée (79,88 Ko) ; captures Calme et Nuit, 1 440 et 390 px, relues (`obligations-en-cours*`, démonstration mise en scène au 20 juillet par le script) |
+| **Venu de « en cours »** — à valider sur capture : ◐ plutôt que « → » (l'exemple de la demande) ; « en cours » nommé par la légende seulement quand la frise en porte un ; la liste rangée par palier et non plus par date seule (écart à la maquette) | ⬜ propriétaire |
+| **Venu de « en cours »** — une période déclarée **après** sa limite passe « À pointer » le jour même de la déclaration (la date de l'appel est celle de la limite) : le retard se lit sur la déclaration (« 13 jours après la limite »), plus sur le paiement. Sous « À pointer », le bouton reste « Enregistrer le paiement » (l'impôt dit « Pointer le prélèvement ») | ⬜ à soumettre au propriétaire |
+| **Venu de « en cours »** — que la déclaration URSSAF et la CA3 / CA12 valent ordre de prélèvement, débité à l'échéance, est pris de la demande du 29/11 : **non relu** sur une source officielle. Rien n'engage un montant (le dû reste celui des appels) ; si le débit passe plus tôt, la ligne reste « en cours » jusqu'à ce qu'on la pointe | ⬜ à relire — avec une source officielle datée |
+| **Venu de « en cours »** — le dossier TVA dit « Déposée le » dans son geste et « Déclarée le … » dans sa phrase, comme la liste dit « Déclarée le » d'une CA3 faite : laissé tel quel, un mot à trancher pour toute la TVA | ⬜ connu, accepté |
+| **Venu de « en cours »** — le caractère ◌ de « non suivi » souffre du même défaut que ◐ dans la légende (rendu minuscule par la pile de polices système, capture du 29/11) ; non touché dans ce lot | ⬜ à placer |
 | **Venu de l'écart** — la démonstration n'est pas « au planning » : ses factures viennent du handoff, et passée en mode « autre logiciel » dans l'application, huit lignes sur neuf y signalent un écart. Le script de captures les aligne pour ses vues (`MONTANTS_DU_PLANNING`, relus sur capture : ils ne suivront pas un changement du planning de la démonstration) | ⬜ connu, accepté |
 
 ### Lot 48 — Mission enrichie et carnet de commandes
@@ -273,6 +279,47 @@ lot 43 (la banque passe sous Trésorerie au lot 51).
 | **Venu du lot 50 (PR 2)** : « Ce que le mois devrait rapporter » (prévu au rythme contre retenu, par mission) n'est pas dans la maquette, ni dans ce qui part, ni dans ce qui reste | ⬜ à trancher : gardé en pied de l'Analyse, dans son ancien habillage ; sa place naturelle serait le Planning (« Le mois en chiffres ») |
 | **Venu du lot 50 (PR 2)** : deux moyennes de dépenses — celle de la Trésorerie (six derniers mois, TTC, 100 €) pour les dépenses à venir du projeté, celle d'un mois ordinaire (douze derniers mois entiers, coût réel, 77 €) pour ce qu'il te faut et la journée facturée — comme la maquette les compose | ⬜ à unifier : une notion, deux nombres |
 | **Venu du lot 50 (PR 2)** : la règle « téléphone » (`max-width: 760px`) vit en double — `ui/useTelephone` (Analyse) et la copie privée d'Obligations | ⬜ à réunir quand Obligations sera touché |
+
+### État de reprise (29/11) — à lire en premier par la session qui reprend
+
+**Fait et poussé.** Lot 50 entier : maquette v2 validée (PR #376), écran codé et fusionné (PR #377), avec le correctif
+« pose N jours » refusé quand le dépassement du plafond vient de factures déjà envoyées (vu sur les données réelles,
+hors dépôt). Factures en mode « autre logiciel » : lignes par mois et par mission (PR #373), écart facture / planning
+(PR #375, décision 26). **Sur la PR #378, encore ouverte** : le réglage du conseiller (`.claude/settings.json`) et
+« Obligations : un prélèvement déclaré et pas encore passé est « En cours » » (ligne du 29/11 plus haut), cinq
+commits, `npm run verifier` vert en local (3 782 tests), captures relues (`obligations-en-cours`, `-dossier`).
+
+**Reste, dans l'ordre.**
+1. PR #378 : attendre la CI ; montrer au propriétaire la capture « En cours » et ses six points à valider (écrits dans
+   la ligne du 29/11 : signe ◐ plutôt que →, légende, ordre par palier, prélèvement en tête de ligne, libellé
+   « Enregistrer le paiement », période déclarée après sa limite « à pointer » dès le dépôt) ; retirer « [EN COURS] »
+   et lui dire de fusionner. Source officielle à relire : que la déclaration URSSAF du micro-entrepreneur et la CA3
+   valent ordre de prélèvement débité à l'échéance (repris de sa demande, pas encore sourcé).
+2. Lot 52 (le Pilote), puis la suite du tableau d'ordre. **Budget d'entrée : 79,88 / 80 Ko, 124 octets de marge** —
+   le Pilote est dans l'entrée : extraire avant d'ajouter, ne jamais relever.
+
+**Questions posées au propriétaire, sans réponse au 29/11.**
+- Analyse : remettre ou non l'encaissé d'un mois facture par facture et le total facturé de l'année (partis avec
+  « Facturé et encaissé ») ; garder ou retirer « Ce que le mois devrait rapporter » (pied de l'Analyse, ancien
+  habillage).
+
+**Gestes laissés au propriétaire sur ses propres données (rien à coder).** Vider « Option pour la TVA depuis »
+(Réglages › Fiscal) : il n'a pas opté, il a franchi le seuil majoré, et l'application calcule seule le bon mois ;
+le champ saisi un mois trop tôt l'emportait. Corriger ses factures reprises (vrai numéro, vraie date) et joindre
+leurs PDF ; regarder l'écart d'un mois de 2025 entre planning et facture. Côté Supabase : fermer les inscriptions,
+ajouter l'adresse de l'application aux « Redirect URLs » (mot de passe oublié).
+
+**Pièges et sondes.**
+- Vérifier sur les données réelles : seulement avec son accord dans la conversation, copie dans le dossier temporaire
+  de la session, jamais dans le dépôt ; une sonde = un test temporaire `src/zz-*.test.ts` qui écrit son résultat hors
+  dépôt, supprimé aussitôt. C'est ainsi qu'ont été trouvés les doublons de factures et le faux « pose N jours ».
+- Les sous-agents en worktree touchent la limite d'utilisation : leur faire commiter ce qui est vert au fil de l'eau,
+  les reprendre par message après la levée ; intégrer leurs commits par cherry-pick sur la branche.
+- `captures-app/` n'est pas suivi par git : les captures de l'application se relisent, elles ne se versionnent pas.
+- Une seule branche de travail : une PR à la fois ; ne pas empiler un lot sur une PR ouverte sans rebase après fusion.
+- **Règle 6 à signaler au propriétaire** : le commit a76c17a porte une ligne `Co-Authored-By` avec un nom de modèle,
+  et `.claude/settings.json` un identifiant de modèle ; la règle 6 exclut l'un et l'autre du dépôt. Rien n'a été
+  réécrit (historique partagé) : c'est à lui de trancher.
 
 ### Lot 52 — Le Pilote en quatre réponses
 

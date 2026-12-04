@@ -914,3 +914,21 @@ gardé et signalé.
 | Clic sur un mois → composition (réalisé par mission, encaissé par facture) | 🚫 décidé, **à confirmer** | Partie avec « Facturé et encaissé ». Aucun autre écran ne donne l'encaissé d'un mois facture par facture : signalé dans la liste de sortie |
 | Tarif effectif, « perdu par journée » | 🚫 décidé | Décision 27 |
 | Ce que le mois devrait rapporter (prévu contre retenu) | 🟢 gardé hors maquette | La maquette ne la range nulle part ; la seule carte qui lise le mois. En pied de l'Analyse, ancien habillage, à trancher |
+
+## 29/11 — Obligations : un prélèvement déclaré est « en cours »
+
+Demandé le 29/11 : une déclaration faite dont on attend le prélèvement ne
+reste plus « à faire ». L'ancienne version ne le distinguait pas non plus : sa
+carte « Échéances reçues » disait « À payer » puis « En retard » de tout appel
+non payé, déclaré ou non.
+
+| Fonction | Verdict | Détail |
+|---|---|---|
+| Voir qu'un prélèvement déclaré n'attend plus que le débit, et quand | 🆕 | Ligne « ◐ En cours » et « Déclarée le …, prélèvement attendu le … » ; dossier URSSAF et TVA idem. URSSAF et TVA (CA3, CA12) seulement : leur déclaration vaut ordre de paiement (`PRELEVEE_SUR_DECLARATION`) |
+| Compter ce qui reste à faire (titre, rail, « À faire » du Pilote) | ⚠️ changé | Ne compte plus un prélèvement en cours, ni après sa date (« À pointer », comme l'impôt) : aucun geste ne l'attend |
+| Pointer un prélèvement passé | 🟢 | « Enregistrer le paiement », inchangé, sur l'appel ; sans appel saisi (une CA3 déposée), « Saisir le paiement » |
+| Ordre de « À faire et à venir » | ⚠️ changé | Par palier (geste, en cours, à venir), puis par date ; c'était la date seule |
+| Le dû, la Trésorerie | 🟢 inchangé | L'appel en cours y reste jusqu'au paiement noté |
+| Calendrier `.ics` | 🟢 | Le jour du prélèvement en cours y reste |
+| Accord avec « Échéances reçues » (`obligations.accord.test.ts`) | ⚠️ seconde différence voulue | L'appel d'une déclaration faite : « en cours » avant sa date, « à pointer » après, là où la carte disait « À payer », « En retard » |
+

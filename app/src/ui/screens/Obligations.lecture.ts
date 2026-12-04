@@ -1,7 +1,7 @@
 import type { DateISO, Mois } from '../../domain/types';
 import { decaler } from '../../domain/calculs/calendrier';
 import {
-  type Etape, type NatureObligation, type Obligation, NOM_NATURE, dateDeLEtape, etapePrincipale,
+  type Etape, type EtatEtape, type NatureObligation, type Obligation, NOM_NATURE, dateDeLEtape, etapePrincipale,
   finDuMois, obligationsATraiter
 } from '../../domain/calculs/obligations';
 import type { TonStatut } from '../components/Statut';
@@ -42,38 +42,49 @@ export const nomDeLigne = (l: LigneFrise): string => NOM_NATURE[l];
    ───────────────────────────────────────────────────────────────────────── */
 
 /**
- * Les quatre signes de la légende, et un cinquième sans place dans la
- * légende : `non_suivi`, une limite passée avant que l'application sache
- * noter l'étape. Ni faite, ni en retard — on ne sait pas.
+ * Les quatre signes de la maquette, et deux qui n'entrent dans la légende
+ * que quand la frise les porte : `en_cours`, une déclaration faite dont le
+ * prélèvement est attendu ; `non_suivi`, une limite passée avant que
+ * l'application sache noter l'étape — ni faite, ni en retard, on ne sait pas.
  */
-export type Signe = 'fait' | 'a_faire' | 'a_venir' | 'en_retard' | 'non_suivi';
+export type Signe = 'fait' | 'a_faire' | 'en_cours' | 'a_venir' | 'en_retard' | 'non_suivi';
 
-/** Du plus pressant au moins pressant : deux obligations du même mois prennent le premier. */
+/**
+ * Du plus pressant au moins pressant : deux obligations du même mois prennent
+ * le premier. « En cours » passe après ce qui demande un geste et avant ce
+ * qui vient : la démarche est faite, mais l'argent n'est pas encore parti.
+ */
 export const RANG_SIGNE: Readonly<Record<Signe, number>> = {
-  en_retard: 0, a_faire: 1, a_venir: 2, non_suivi: 3, fait: 4
+  en_retard: 0, a_faire: 1, en_cours: 2, a_venir: 3, non_suivi: 4, fait: 5
+};
+
+/**
+ * Le signe que prend chaque état d'étape. Une table plutôt qu'une suite de
+ * tests : un état ajouté au domaine ne compile pas tant qu'il n'a pas son
+ * signe, là où un `if` de plus l'aurait laissé tomber dans « à venir ».
+ *
+ * Un prélèvement passé sans paiement noté est à pointer — « à faire », jamais
+ * « en retard » : c'est l'administration qui le fait.
+ */
+const SIGNE_D_ETAPE: Readonly<Record<EtatEtape, Signe>> = {
+  en_retard: 'en_retard', a_faire: 'a_faire', a_pointer: 'a_faire', en_cours: 'en_cours',
+  a_venir: 'a_venir', non_suivi: 'non_suivi', fait: 'fait'
 };
 
 const etapesDe = (o: Obligation): readonly Etape[] =>
   [o.declaration, o.paiement, o.formalite].filter((e): e is Etape => e !== undefined);
 
 /**
- * Le signe d'une obligation entière.
- *
- * Une obligation DÉCLARÉE et pas encore payée est « à faire », même quand le
- * prélèvement est dans trois semaines : le rond creux « à venir » la
- * rangeait avec ce qu'on n'a pas encore commencé, et l'appel qui reste à
- * payer disparaissait de la lecture. Un prélèvement d'impôt passé sans
- * paiement noté est à pointer — « à faire », jamais « en retard » : c'est
- * l'administration qui le fait.
+ * Le signe d'une obligation entière : le plus pressant de ses étapes. Une
+ * période déclarée dont le prélèvement est attendu est donc « en cours » —
+ * sa déclaration est faite, son paiement en cours. Elle était « à faire »
+ * jusqu'au 29/11 : le losange ambre la rangeait avec ce qui attend un geste,
+ * alors qu'il ne reste qu'à voir l'argent partir.
  */
 export function signeDe(o: Obligation): Signe {
-  const etapes = etapesDe(o);
-  if (etapes.some((e) => e.etat === 'en_retard')) return 'en_retard';
-  if (etapes.some((e) => e.etat === 'a_faire' || e.etat === 'a_pointer')) return 'a_faire';
-  if (etapes.every((e) => e.etat === 'fait')) return 'fait';
-  if (o.declaration?.etat === 'fait' && o.paiement !== undefined && o.paiement.etat !== 'fait') return 'a_faire';
-  if (etapes.every((e) => e.etat === 'fait' || e.etat === 'non_suivi')) return 'non_suivi';
-  return 'a_venir';
+  return etapesDe(o)
+    .map((e) => SIGNE_D_ETAPE[e.etat])
+    .reduce<Signe>((plus, s) => (RANG_SIGNE[s] < RANG_SIGNE[plus] ? s : plus), 'fait');
 }
 
 /** Une ligne qui n'attend plus rien : elle se replie sous « Voir les N faites ». */
@@ -85,8 +96,12 @@ export const estTerminee = (o: Obligation): boolean => {
 /** La date où placer une obligation : celle de son étape principale. */
 export const dateDe = (o: Obligation): DateISO => dateDeLEtape(etapePrincipale(o));
 
-/** L'étape qui attend encore, dans l'ordre du cycle ; `null` quand tout est fait. */
-export function etapeEnCours(o: Obligation): Etape | null {
+/**
+ * L'étape qui attend encore, dans l'ordre du cycle ; `null` quand tout est
+ * fait. Elle s'appelait `etapeEnCours` : à côté de l'état `en_cours`, le nom
+ * aurait laissé croire qu'elle ne rendait que celles-là.
+ */
+export function etapeQuiAttend(o: Obligation): Etape | null {
   return etapesDe(o).find((e) => e.etat !== 'fait') ?? null;
 }
 
@@ -139,18 +154,36 @@ export interface Pastille {
   /** La forme courte, au téléphone (« Le 1ᵉʳ juil. » pour « Déclarable le 1ᵉʳ juillet »). */
   readonly court: string;
   readonly ton: TonStatut;
+  /** Le signe, quand l'état en a un plus juste que celui de son ton (voir `SIGNE_EN_COURS`). */
+  readonly signe?: string;
 }
+
+/**
+ * Le signe d'« en cours », le même dans la pastille, sur la frise et dans sa
+ * légende : un rond à moitié plein, la moitié faite et la moitié attendue.
+ * Il s'écrit ◐ ici — c'est son nom —, et se DESSINE à l'écran
+ * (`Obligations.signe`) : le caractère dépend de la police, le dessin non.
+ *
+ * Pas « → », le signe d'une facture envoyée : posé sur l'axe de la frise, la
+ * flèche se confondait avec le trait de sa ligne, et une pastille « → » à
+ * côté d'un signe « ◐ » dans la légende aurait fait deux signes pour un état.
+ * Pas l'ambre non plus : il dit « à surveiller », et il n'y a plus rien à
+ * surveiller de ce côté-ci — le ton est neutre, comme « à venir », et le
+ * signe les distingue.
+ */
+export const SIGNE_EN_COURS = '◐';
 
 /** Au-delà d'un mois, « Déclarable le … » cède à « À venir » : la date n'appelle encore rien. */
 const ANNONCE_OUVERTURE_JOURS = 31;
 
 /**
- * Où en est une ligne, en un signe et un mot : l'étape en cours, et ce
- * qu'elle attend.
+ * Où en est une ligne, en un signe et un mot : l'étape qui attend, et ce
+ * qu'elle attend. Le `switch` n'a pas de cas par défaut : un état ajouté au
+ * domaine ne compile pas tant que sa pastille n'est pas dite.
  */
 export function pastilleDe(o: Obligation, aujourdhui: DateISO): Pastille {
   const p = (libelle: string, ton: TonStatut, court = libelle): Pastille => ({ libelle, court, ton });
-  const e = etapeEnCours(o);
+  const e = etapeQuiAttend(o);
   if (e === null) {
     const derniere = o.paiement ?? o.declaration ?? o.formalite;
     const le = derniere?.faiteLe ?? null;
@@ -171,16 +204,66 @@ export function pastilleDe(o: Obligation, aujourdhui: DateISO): Pastille {
       return declaration ? p(o.dossier === 'des' ? 'À déposer' : 'À déclarer', 'attente')
         : e === o.paiement ? p('À payer', 'attente')
           : p(piece ? 'À renouveler' : 'À faire', 'attente');
-    default: {
-      // Déclarée, le prélèvement à venir : il reste à payer, ce n'est plus « à venir ».
-      if (e === o.paiement && o.declaration?.etat === 'fait') return p('À payer', 'attente');
+    case 'en_cours':
+      return { ...p('En cours', 'neutre'), signe: SIGNE_EN_COURS };
+    case 'a_venir':
       if (piece) return p('À renouveler', 'neutre');
       if (declaration && e.ouverture > aujourdhui && e.ouverture <= decaler(aujourdhui, ANNONCE_OUVERTURE_JOURS)) {
         return p(`Déclarable le ${jourMois(e.ouverture)}`, 'neutre', `Le ${jourMoisCourt(e.ouverture)}`);
       }
       return p('À venir', 'neutre');
+    case 'fait':
+      // `etapeQuiAttend` ne rend jamais une étape faite ; le cas est là pour
+      // que le compilateur tienne la liste complète.
+      return p('Faite', 'ok');
+    default: {
+      const jamais: never = e.etat;
+      return jamais;
     }
   }
+}
+
+/**
+ * Ce qu'une ligne déclarée dit de son prélèvement : « Déclarée le 15 juillet,
+ * prélèvement attendu le 31 juillet ». La pastille dit « En cours » ; sans la
+ * date à côté, rien ne disait QUAND l'argent part, et c'est la seule question
+ * qui reste. Passé ce jour, sans paiement noté, « prévu le » : la pastille
+ * dit alors « À pointer ». `null` hors de ces deux cas.
+ */
+export function phraseDuPrelevement(o: Obligation): string | null {
+  const prelevement = prelevementDe(o);
+  const d = o.declaration;
+  if (prelevement === null || d === undefined) return null;
+  return `${o.dossier === 'des' ? 'Déposée' : 'Déclarée'}${d.faiteLe === null ? '' : ` le ${jourMois(d.faiteLe)}`}, ${prelevement}`;
+}
+
+/**
+ * La même chose, sous l'intitulé d'une ligne de liste — le prélèvement
+ * D'ABORD : « Prélèvement attendu le 31 juillet · déclarée le 15 juillet ».
+ * Le dossier suit l'ordre des faits ; la ligne, elle, se coupe à deux lignes,
+ * et au téléphone l'ordre du dossier tronquait « prélèvement attendu l… » —
+ * la date qu'on venait chercher.
+ */
+export function precisionDuPrelevement(o: Obligation): string | null {
+  const prelevement = prelevementDe(o);
+  const d = o.declaration;
+  if (prelevement === null || d === undefined) return null;
+  const enTete = `P${prelevement.slice(1)}`;
+  return d.faiteLe === null ? enTete : `${enTete} · déclarée le ${jourMois(d.faiteLe)}`;
+}
+
+/**
+ * « prélèvement attendu le 31 juillet », « prélèvement prévu le 31 juillet »
+ * (passé, à pointer) : la moitié de `phraseDuPrelevement`, que le dossier
+ * pose après l'avance de la déclaration. `null` quand rien n'est attendu.
+ */
+export function prelevementDe(o: Obligation): string | null {
+  const e = o.paiement;
+  if (o.declaration?.etat !== 'fait' || e === undefined) return null;
+  if (e.etat !== 'en_cours' && e.etat !== 'a_pointer') return null;
+  // Le jour qui manque (une CA3 sans nom) ne s'invente pas : le mois suffit.
+  const quand = e.limite.statut === 'refuse' ? `en ${moisLongDe(dateDeLEtape(e))}` : `le ${jourMois(e.limite.valeur)}`;
+  return `prélèvement ${e.etat === 'en_cours' ? 'attendu' : 'prévu'} ${quand}`;
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -218,7 +301,7 @@ export function titreObligations(
     // Une ouverture déjà passée sans que rien soit à faire se date à la limite.
     const prochaine = obligations
       .filter((o) => signeDe(o) === 'a_venir')
-      .map((o) => etapeEnCours(o))
+      .map((o) => etapeQuiAttend(o))
       .filter((e): e is Etape => e !== null && e.limite.statut !== 'refuse')
       .map((e) => (e.ouverture > aujourdhui ? e.ouverture : dateDeLEtape(e)))
       .filter((d) => d >= aujourdhui)
@@ -238,7 +321,7 @@ export function titreObligations(
       : `${choses(nombre)} à faire, dont ${enLettres(retards)} en retard.`;
   }
   const horizon = aFaire
-    .map((o) => etapeEnCours(o))
+    .map((o) => etapeQuiAttend(o))
     .filter((e): e is Etape => e !== null && e.limite.statut !== 'refuse')
     .map((e) => dateDeLEtape(e))
     .sort()
@@ -280,7 +363,22 @@ const parDate = (a: Obligation, b: Obligation): number =>
   dateDe(a).localeCompare(dateDe(b)) || a.id.localeCompare(b.id);
 
 /**
- * La liste d'une année : ce qui reste, et ce qui est fait.
+ * Les trois paliers de « À faire et à venir » : ce qui demande un geste
+ * (en retard, à faire, à pointer), puis ce qui est en cours, puis ce qui
+ * vient. Rangée à sa seule date, une période déclarée dont on attend le
+ * prélèvement s'intercalait entre deux choses à faire : la liste se lisait
+ * « fais, attends, fais », et ce qui demande un geste ne se lisait plus d'un
+ * bloc (demande du 29/11). Dans un palier, l'ordre reste celui des dates.
+ */
+const PALIER: Readonly<Record<Signe, number>> = {
+  en_retard: 0, a_faire: 0, en_cours: 1, a_venir: 2, non_suivi: 2, fait: 2
+};
+
+const parPalierPuisDate = (a: Obligation, b: Obligation): number =>
+  PALIER[signeDe(a)] - PALIER[signeDe(b)] || parDate(a, b);
+
+/**
+ * La liste d'une année : ce qui reste, par palier, et ce qui est fait.
  *
  * L'année courante reprend aussi ce qui est à traiter d'AILLEURS : une
  * déclaration de 2025 en retard, une attestation qui expire en janvier et
@@ -298,15 +396,16 @@ export function listeDeLAnnee(
     for (const o of obligationsATraiter(obligations, aujourdhui)) aFaire.add(o);
   }
   return {
-    aFaire: [...aFaire].sort(parDate),
+    aFaire: [...aFaire].sort(parPalierPuisDate),
     faites: dans.filter(estTerminee).sort(parDate)
   };
 }
 
 /**
  * Le dossier ouvert quand rien n'est choisi : la prochaine chose à faire de
- * la liste, sinon la prochaine qui vient, sinon la dernière faite — une
- * colonne vide à droite de la liste ne dirait rien.
+ * la liste, sinon ce qui est en cours (le palier suivant), sinon la prochaine
+ * qui vient, sinon la dernière faite — une colonne vide à droite de la liste
+ * ne dirait rien.
  */
 export function dossierParDefaut(
   liste: { readonly aFaire: readonly Obligation[]; readonly faites: readonly Obligation[] }

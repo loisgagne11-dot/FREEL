@@ -21,7 +21,7 @@ import {
 import { moisDeclares } from '../domain/calculs/declarations.declarees';
 import { type PreneurService, declarationDuMois } from '../domain/calculs/des';
 import {
-  type Etape, type Obligation, etape, finDuMois, fusionner, montantDesSaisies,
+  type Etape, type Obligation, PRELEVEE_SUR_DECLARATION, etape, finDuMois, fusionner, montantDesSaisies,
   ouvertureParPreavis, paiementDesSaisies
 } from '../domain/calculs/obligations';
 import {
@@ -186,7 +186,10 @@ function estime(r: Resolution<Euros>, source: string, depuis: Mois): Resolution<
 /** Une étape sans période à clore : ouverte `PREAVIS_A_FAIRE` jours avant sa limite. */
 function etapeDatee(
   limite: Resolution<DateISO>, mois: Mois, aujourdhui: DateISO,
-  options: { faiteLe?: DateISO | null; faite?: boolean; suivi?: boolean; ouverture?: DateISO; retardPossible?: boolean } = {}
+  options: {
+    faiteLe?: DateISO | null; faite?: boolean; suivi?: boolean; ouverture?: DateISO; retardPossible?: boolean;
+    declarationFaite?: boolean;
+  } = {}
 ): Etape {
   const repere = limite.statut === 'refuse' ? finDuMois(mois) : limite.valeur;
   return etape({
@@ -195,7 +198,8 @@ function etapeDatee(
     faite: options.faite ?? false,
     faiteLe: options.faiteLe ?? null,
     ...(options.suivi === false ? {} : { suiviDepuis: SUIVI_DEPUIS }),
-    ...(options.retardPossible === false ? { retardPossible: false } : {})
+    ...(options.retardPossible === false ? { retardPossible: false } : {}),
+    ...(options.declarationFaite === true ? { declarationFaite: true } : {})
   });
 }
 
@@ -340,8 +344,12 @@ function tva(faits: Faits, depuis: Mois, jusquA: Mois, aujourdhui: DateISO): rea
       obligation: {
         id: `ca3-${periode}`, nature: 'tva', dossier: 'tva', libelle, detail, periode,
         declaration,
-        // Un crédit ou une déclaration néant ne se paie pas.
-        ...(aPayer ? { paiement: etapeDatee(limite, depot, aujourdhui, { ...commun }) } : {}),
+        // Un crédit ou une déclaration néant ne se paie pas. Déposée, la CA3
+        // a donné l'ordre de télérèglement : le paiement est en cours, même
+        // sans échéance saisie — rien ne l'attend plus que le jour du débit.
+        ...(aPayer
+          ? { paiement: etapeDatee(limite, depot, aujourdhui, { ...commun, declarationFaite: fait !== undefined }) }
+          : {}),
         montant, saisies: []
       }
     });
@@ -377,7 +385,13 @@ function tva(faits: Faits, depuis: Mois, jusquA: Mois, aujourdhui: DateISO): rea
           declaration: etapeDatee(limite, mois, aujourdhui, {
             ouverture: `${annee + 1}-01-01` as DateISO, faite: fait !== undefined, faiteLe: fait?.declareeLe ?? null
           }),
-          ...(d.aPayer > 0 ? { paiement: etapeDatee(limite, mois, aujourdhui, { ouverture: `${annee + 1}-01-01` as DateISO }) } : {}),
+          ...(d.aPayer > 0
+            ? {
+              paiement: etapeDatee(limite, mois, aujourdhui, {
+                ouverture: `${annee + 1}-01-01` as DateISO, declarationFaite: fait !== undefined
+              })
+            }
+            : {}),
           montant, saisies: []
         }
       });
@@ -756,7 +770,10 @@ function obligationDeSaisie(e: Echeance, aujourdhui: DateISO): Obligation {
       : LIBELLE_SAISIE[e.nature],
     detail: impot ? 'Prélevé par l’administration : à pointer quand il passe.' : 'Échéance saisie.',
     periode: e.echeanceLe.slice(0, 7),
-    paiement: paiementDesSaisies([e], aujourdhui, impot),
+    // Aucune déclaration ne la porte (une régularisation, la CFP, une saisie
+    // libre) : rien ne dit qu'un ordre de paiement a été donné, elle reste à
+    // payer de la main de l'utilisateur.
+    paiement: paiementDesSaisies([e], aujourdhui, { prelevee: impot }),
     montant: montantDesSaisies([e]),
     saisies: [e]
   };
@@ -771,7 +788,13 @@ function reunir(prevue: Obligation, saisies: readonly Echeance[], aujourdhui: Da
     ...reste,
     // « Sans montant saisi, ton disponible est surestimé » ne vaut plus.
     detail: prevue.dossier === 'cfe' ? 'Avis saisi : son montant est compté dans le dû.' : prevue.detail,
-    paiement: paiementDesSaisies(saisies, aujourdhui, prevue.dossier === 'impot'),
+    // Une période URSSAF ou une CA3 déclarée, son appel saisi : le prélèvement
+    // est en cours. Non déclarée — un appel saisi à la main avant le geste —,
+    // elle reste à payer : sans déclaration, aucun ordre n'est parti.
+    paiement: paiementDesSaisies(saisies, aujourdhui, {
+      prelevee: prevue.dossier === 'impot',
+      declarationFaite: prevue.declaration?.etat === 'fait' && PRELEVEE_SUR_DECLARATION.has(prevue.nature)
+    }),
     montant: montantDesSaisies(saisies),
     saisies
   };

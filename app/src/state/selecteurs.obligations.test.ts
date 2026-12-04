@@ -102,9 +102,10 @@ describe('périodes URSSAF à déclarer', () => {
    * JAMAIS « PAYÉE » PARCE QUE « DÉCLARÉE ».
    *
    * Le prélèvement est un fait distinct de la déclaration : une période
-   * déclarée dont l'appel n'est pas payé reste à payer ; déclarée sans appel
-   * — à zéro, ou reprise d'avant le geste unique —, rien ne dit un paiement,
-   * ni dans un sens ni dans l'autre.
+   * déclarée dont l'appel n'est pas payé n'est pas payée — elle est en cours
+   * (29/11 ; « à faire » jusque-là) ; déclarée sans appel — à zéro, ou
+   * reprise d'avant le geste unique —, rien ne dit un paiement, ni dans un
+   * sens ni dans l'autre.
    */
   it('ne déduit jamais le paiement de la déclaration', () => {
     const declaree = {
@@ -115,7 +116,7 @@ describe('périodes URSSAF à déclarer', () => {
     const o = parId(avecAppel, '2026-07-28', 'urssaf-2026-06');
     expect(o?.declaration?.etat).toBe('fait');
     expect(o?.declaration?.avance).toBe(11);
-    expect(o?.paiement?.etat).toBe('a_faire');
+    expect(o?.paiement?.etat).toBe('en_cours');
     expect(o?.montant?.statut === 'publie' ? o.montant.valeur : null).toBe(256);
     expect(parId(declaree, '2026-07-28', 'urssaf-2026-06')?.paiement).toBeUndefined();
   });
@@ -127,6 +128,77 @@ describe('périodes URSSAF à déclarer', () => {
     expect(valeurDe(o)).toBe('2026-10-31');
     expect(o?.declaration?.etat).toBe('a_faire');
     expect(o?.detail).toMatch(/Limite officielle le 30 septembre, tolérée jusqu’au 31 octobre/);
+  });
+});
+
+/**
+ * DÉCLARÉE, UNE OBLIGATION QUI SE PRÉLÈVE EST EN COURS (demande du 29/11).
+ *
+ * L'URSSAF et la TVA se prélèvent sur l'ordre que la déclaration donne.
+ * Laissée « à faire », une période déclarée dont on attend le débit restait
+ * au titre d'Obligations, au rail et dans « À faire » du Pilote jusqu'au jour
+ * du prélèvement — un geste réclamé qui n'existait plus.
+ */
+describe('un prélèvement déclaré, pas encore passé', () => {
+  const juin = faits({ recettes: [recette('r', '2026-06-15', 1000)] }, { debutActivite: dateISO('2026-06-01') });
+  const declaree = {
+    ...juin,
+    periodesDeclarees: [{ nature: 'urssaf' as const, periode: '2026-06', declareeLe: dateISO('2026-07-10') }],
+    echeances: [echeance('appel', { periode: '2026-06', montant: euros(256) })]
+  };
+  const sujet = (f: Faits, jour: string) => aTraiter(f, a9h(jour)).find((s) => s.id === 'echeance-urssaf-2026-06');
+
+  it('est en cours jusqu’au jour du prélèvement, et ne compte pas à traiter — ni au titre, ni au Pilote', () => {
+    const o = parId(declaree, '2026-07-20', 'urssaf-2026-06');
+    expect(o?.paiement?.etat).toBe('en_cours');
+    expect(parId(declaree, '2026-07-31', 'urssaf-2026-06')?.paiement?.etat).toBe('en_cours');
+    expect(obligationsATraiter(toutes(declaree, '2026-07-20'), dateISO('2026-07-20')).map((x) => x.id))
+      .not.toContain('urssaf-2026-06');
+    expect(sujet(declaree, '2026-07-20')).toBeUndefined();
+    expect(aTraiter(declaree, a9h('2026-07-20')).filter((s) => s.ecran === 'obligations' && s.gravite !== 'information'))
+      .toEqual([]);
+  });
+
+  it('est à pointer le lendemain du prélèvement, jamais en retard', () => {
+    expect(parId(declaree, '2026-08-01', 'urssaf-2026-06')?.paiement?.etat).toBe('a_pointer');
+    expect(sujet(declaree, '2026-08-01')).toBeUndefined();
+  });
+
+  // L'argent n'est pas parti : le dû le garde, au centime du volet 1, tant
+  // que le paiement n'est pas noté.
+  it('reste dans le dû tant que le paiement n’est pas noté', () => {
+    expect(duSaisi(toutes(declaree, '2026-07-20'))).toBe(256);
+    expect(duSaisi(toutes(declaree, '2026-07-20'))).toBe(voletConstate(declaree.echeances));
+  });
+
+  // Saisi à la main avant la déclaration, l'appel n'a reçu aucun ordre : il se
+  // paie de la main de l'utilisateur, à faire puis en retard, comme avant.
+  it('laisse à faire un appel saisi sans déclaration, et une régularisation', () => {
+    const nonDeclaree = { ...juin, echeances: [echeance('appel', { periode: '2026-06', montant: euros(256) })] };
+    expect(parId(nonDeclaree, '2026-07-20', 'urssaf-2026-06')?.paiement?.etat).toBe('a_faire');
+    expect(parId(nonDeclaree, '2026-08-01', 'urssaf-2026-06')?.paiement?.etat).toBe('en_retard');
+    const regularisation = { ...declaree, echeances: [echeance('regul', { montant: euros(80), echeanceLe: dateISO('2026-07-31') })] };
+    expect(parId(regularisation, '2026-07-20', 'saisie-regul')?.paiement?.etat).toBe('a_faire');
+  });
+
+  // Une CA3 déposée a donné l'ordre de télérèglement : en cours, l'échéance de
+  // TVA saisie ou non. Novembre 2026 : une limite postérieure au jour où
+  // l'application a su noter une CA3 (sinon « non suivie »).
+  it('vaut pour une CA3 déposée, avec ou sans échéance saisie', () => {
+    const redevable = faits(
+      { recettes: [recette('a', '2026-11-10', 1000, { tvaCollectee: euros(200) })] },
+      { tvaDepuis: mois('2025-01'), nomExploitant: 'Durand', codePostal: '33000', regimeTva: 'reel_normal' }
+    );
+    const deposee = { ...redevable, periodesDeclarees: [{ nature: 'ca3' as const, periode: '2026-11', declareeLe: dateISO('2026-12-10') }] };
+    expect(valeurDe(parId(redevable, '2026-12-10', 'ca3-2026-11'), 'paiement')).toBe('2026-12-16');
+    expect(parId(redevable, '2026-12-10', 'ca3-2026-11')?.paiement?.etat).toBe('a_faire');
+    expect(parId(deposee, '2026-12-10', 'ca3-2026-11')?.paiement?.etat).toBe('en_cours');
+    expect(parId(deposee, '2026-12-17', 'ca3-2026-11')?.paiement?.etat).toBe('a_pointer');
+    const saisie = { ...deposee, echeances: [echeance('tva', { nature: 'tva', montant: euros(200), echeanceLe: dateISO('2026-12-16') })] };
+    const o = parId(saisie, '2026-12-10', 'ca3-2026-11');
+    expect(o?.saisies.map((e) => e.id)).toEqual(['tva']);
+    expect(o?.paiement?.etat).toBe('en_cours');
+    expect(obligationsATraiter(toutes(saisie, '2026-12-10'), dateISO('2026-12-10')).map((x) => x.id)).not.toContain('ca3-2026-11');
   });
 });
 

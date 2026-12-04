@@ -3,7 +3,8 @@ import { type DateISO, type Resolution, dateISO, euros, mois } from '../types';
 import type { Echeance } from './provisions';
 import { voletConstate } from './provisions';
 import {
-  type Obligation, avanceSur, duSaisi, etape, etatEtape, fusionner, obligationsATraiter, paiementDesSaisies
+  type EtatEtape, type Obligation, avanceSur, duSaisi, etape, etatEtape, fusionner, obligationsATraiter,
+  paiementDesSaisies
 } from './obligations';
 
 const limite = (d: string): Resolution<DateISO> =>
@@ -71,6 +72,63 @@ describe('état d’une étape', () => {
     const suivi = { ...base, suiviDepuis: dateISO('2026-11-17') };
     expect(etatEtape({ ...suivi, aujourdhui: dateISO('2026-06-10') })).toBe('a_venir');
     expect(etatEtape({ ...suivi, aujourdhui: dateISO('2026-07-31') })).toBe('a_faire');
+  });
+});
+
+/**
+ * UN PRÉLÈVEMENT DÉCLARÉ EST EN COURS (demande du propriétaire, 29/11).
+ *
+ * « Quand j'ai un prélèvement que j'ai déclaré et qui n'est pas encore payé,
+ * j'aimerais qu'il bascule dans une catégorie "en cours" et pas qu'il reste
+ * dans "à faire" ». Déclarer l'URSSAF ou la TVA donne l'ordre de paiement :
+ * le laisser « à faire » le comptait au titre, au rail et au Pilote jusqu'au
+ * jour du débit, pour une démarche déjà faite.
+ */
+describe('un paiement dont la déclaration est faite', () => {
+  const declare = { ...base, declarationFaite: true };
+
+  it('est en cours jusqu’au jour du prélèvement compris, même avant son préavis', () => {
+    expect(etatEtape({ ...declare, aujourdhui: dateISO('2026-06-20') })).toBe('en_cours');
+    expect(etatEtape({ ...declare, aujourdhui: dateISO('2026-07-31') })).toBe('en_cours');
+  });
+
+  // Le lendemain, sans paiement noté : l'administration l'a fait, il reste à
+  // le constater. Le dire « en retard » ferait croire à une majoration.
+  it('est à pointer le lendemain, jamais en retard', () => {
+    expect(etatEtape({ ...declare, aujourdhui: dateISO('2026-08-01') })).toBe('a_pointer');
+    expect(etatEtape({ ...declare, aujourdhui: dateISO('2026-12-01') })).toBe('a_pointer');
+  });
+
+  it('est fait quand le paiement est noté', () => {
+    expect(etatEtape({ ...declare, faite: true, aujourdhui: dateISO('2026-07-15') })).toBe('fait');
+  });
+
+  // Une CA3 sans nom n'a pas de jour : passé la fin de son mois, le débit est
+  // passé à coup sûr ; avant, on ne prétend pas qu'il l'est.
+  it('se pointe après la fin de son mois quand le jour manque', () => {
+    expect(etatEtape({ ...declare, limite: inconnue, aujourdhui: dateISO('2026-07-31') })).toBe('en_cours');
+    expect(etatEtape({ ...declare, limite: inconnue, aujourdhui: dateISO('2026-08-01') })).toBe('a_pointer');
+  });
+
+  // Une CA3 de 2025 marquée déposée après coup ne fait pas pointer un débit
+  // que l'application ne savait pas noter : on ne sait pas.
+  it('reste non suivi quand sa limite précède le jour où on a su la noter', () => {
+    const ancien = { ...declare, suiviDepuis: dateISO('2026-11-17') };
+    expect(etatEtape({ ...ancien, aujourdhui: dateISO('2026-12-01') })).toBe('non_suivi');
+  });
+
+  // L'impôt garde sa règle : aucune démarche ne précède son prélèvement.
+  it('laisse le prélèvement d’impôt à venir, puis à pointer', () => {
+    const impot = { ...base, prelevee: true };
+    expect(etatEtape({ ...impot, aujourdhui: dateISO('2026-07-15') })).toBe('a_venir');
+  });
+
+  it('se lit sur des échéances saisies : en cours, puis à pointer — sans déclaration, à faire puis en retard', () => {
+    const appel = [echeance({ id: 'appel', nature: 'urssaf', echeanceLe: dateISO('2026-07-31') })];
+    expect(paiementDesSaisies(appel, dateISO('2026-07-20'), { declarationFaite: true }).etat).toBe('en_cours');
+    expect(paiementDesSaisies(appel, dateISO('2026-08-01'), { declarationFaite: true }).etat).toBe('a_pointer');
+    expect(paiementDesSaisies(appel, dateISO('2026-07-20')).etat).toBe('a_faire');
+    expect(paiementDesSaisies(appel, dateISO('2026-08-01')).etat).toBe('en_retard');
   });
 });
 
@@ -168,14 +226,27 @@ describe('le dû des obligations', () => {
  * CE QUI EST À TRAITER : LE TITRE D'OBLIGATIONS ET LE RAIL LE COMPTENT.
  */
 describe('obligations à traiter', () => {
-  const avec = (etat: 'a_faire' | 'en_retard' | 'a_venir' | 'fait' | 'a_pointer', m: Partial<Obligation> = {}) =>
+  const avec = (etat: EtatEtape, m: Partial<Obligation> = {}) =>
     prevue(`o-${etat}`, {
       paiement: { limite: limite('2026-12-15'), mois: mois('2026-12'), ouverture: dateISO('2026-11-15'), faiteLe: null, etat, avance: null }, ...m
     });
 
-  it('retient ce qui est à faire ou en retard, et rien d’autre', () => {
-    const toutes = ['a_faire', 'en_retard', 'a_venir', 'fait', 'a_pointer'].map((e) => avec(e as 'a_faire'));
+  // « En cours » n'y est pas : une déclaration faite dont on attend le débit
+  // comptée au titre et au rail ferait chercher un geste qui n'existe pas.
+  it('retient ce qui est à faire ou en retard, et rien d’autre — ni ce qui est en cours', () => {
+    const etats: readonly EtatEtape[] = ['a_faire', 'en_retard', 'a_venir', 'en_cours', 'fait', 'a_pointer', 'non_suivi'];
+    const toutes = etats.map((e) => avec(e));
     expect(obligationsATraiter(toutes, dateISO('2026-11-17')).map((o) => o.id)).toEqual(['o-a_faire', 'o-en_retard']);
+  });
+
+  // Le montant d'un appel en cours n'est pas parti : il reste dans le dû
+  // jusqu'à ce que son paiement soit noté. Le sortir à la déclaration aurait
+  // fait monter « à te verser » de l'appel entier, avant le débit.
+  it('garde au dû l’appel en cours, que le compteur ne compte pas', () => {
+    const appel = echeance({ id: 'appel', nature: 'urssaf', montant: euros(774), echeanceLe: dateISO('2026-12-15') });
+    const enCours = avec('en_cours', { saisies: [appel] });
+    expect(obligationsATraiter([enCours], dateISO('2026-11-17'))).toEqual([]);
+    expect(duSaisi([enCours])).toBe(774);
   });
 
   // Au-delà de deux ans, une DES omise relève d'une régularisation avec les

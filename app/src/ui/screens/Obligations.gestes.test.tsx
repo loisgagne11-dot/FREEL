@@ -11,6 +11,7 @@ import { etatPilote } from '../../state/selecteurs';
 import { FournisseurToasts } from '../components/Toasts';
 import { Obligations } from './Obligations';
 import { Tresorerie } from './Tresorerie';
+import ob from './Obligations.module.css';
 
 /**
  * LES GESTES DES DEUX ANCIENNES CARTES, À LEUR NOUVELLE PLACE (lot 53, 3d).
@@ -191,9 +192,55 @@ describe('le geste « Déclarée le … pour … € »', () => {
     const [appel] = useFaits.getState().faits.echeances;
     expect(appel).toMatchObject({ nature: 'urssaf', periode: '2026-T2', echeanceLe: '2026-07-31', payeeLe: null });
     expect(appel?.montant).toBeGreaterThan(0);
-    // La suite du cycle : l'appel est à payer — ici, déjà en retard.
-    expect(within(d).getByText('Paiement en retard')).toBeTruthy();
+    // La suite du cycle : déclarée le 13 août, après la limite du 31 juillet,
+    // l'appel a reçu son ordre de prélèvement — à pointer, plus « Paiement en
+    // retard » (29/11) : le retard est celui de la déclaration, qui le dit.
+    expect(within(d).getByText('À pointer')).toBeTruthy();
+    expect(within(d).getByText(/13 jours après la limite/u)).toBeTruthy();
     expect(within(d).getByRole('button', { name: 'Enregistrer le paiement' })).toBeTruthy();
+  });
+
+  /*
+   * LA DEMANDE DU 29/11, À TRAVERS L'ÉCRAN : « quand j'ai un prélèvement que
+   * j'ai déclaré et qui n'est pas encore payé, j'aimerais qu'il bascule dans
+   * une catégorie "en cours" ». Déclarée avant sa limite, la période dit
+   * « ◐ En cours » et quand l'argent part ; le titre et le rail ne la
+   * comptent plus ; la Trésorerie garde l'appel dans le dû ; le paiement se
+   * note toujours depuis le dossier.
+   */
+  it('déclarée avant sa limite, passe « en cours » : hors du compte, dans le dû', async () => {
+    vi.setSystemTime(new Date('2026-07-20T09:00:00Z'));
+    semer({ recettes: [encaissee('r1', '2026-04-10')] });
+    render(<FournisseurToasts><Tresorerie /></FournisseurToasts>);
+    await screen.findByRole('heading', { name: 'Ce qui est dû' });
+    rendre();
+    // Deux écrans montés : le titre d'Obligations est celui qui parle de « faire ».
+    const titre = () => screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent ?? '')
+      .find((t) => /à faire/u.test(t));
+    expect(titre()).toMatch(/^Une chose à faire/u);
+    const ligne = () => within(carteListe()).getByRole('button', { name: /URSSAF, T2 2026/u });
+    // À faire, sa limite ce mois-ci : le bloc date s'éclaire en ambre.
+    expect(ligne().querySelector(`.${ob.dateCeMois}`)).not.toBeNull();
+    const u = userEvent.setup();
+    const d = await ouvrir(/URSSAF, T2 2026/u, u);
+    await declarerTelQuel(d, u);
+    expect(ligne().textContent).toMatch(/En cours/u);
+    // Le signe ◐ est dessiné dans la pastille : écrit, la police le rendait illisible.
+    expect(ligne().querySelector(`svg.${ob.signeDessine}`)).not.toBeNull();
+    expect(ligne().textContent).toMatch(/Prélèvement attendu le 31 juillet · déclarée le 20 juillet/u);
+    // En cours, plus d'ambre : il n'y a plus rien à surveiller de ce côté-ci.
+    expect(ligne().querySelector(`.${ob.dateCeMois}`)).toBeNull();
+    expect(within(d).getByText(/prélèvement attendu le 31 juillet\. Les chiffres/u)).toBeTruthy();
+    expect(within(d).getByText('Prélèvement attendu le 31 juillet')).toBeTruthy();
+    expect(within(d).getByRole('button', { name: 'Enregistrer le paiement' })).toBeTruthy();
+    expect(titre()).toMatch(/^Rien à faire/u);
+    expect(screen.getByRole('button', { name: /^URSSAF et formation/u }).textContent).toMatch(/Appel reçu/u);
+    // Repliée, la liste garde l'appel dans ce qui reste à payer, mais sa date
+    // n'est pas une limite : la prochaine est celle d'une chose à faire.
+    await u.click(screen.getByRole('button', { name: /^À faire et à venir/u }));
+    const resume = carteListe().textContent ?? '';
+    expect(resume).toMatch(/€ à payer · prochaine limite le /u);
+    expect(resume).not.toMatch(/prochaine limite le 31 juillet/u);
   });
 
   it('garde le montant corrigé, et la date saisie — jamais une date future', async () => {

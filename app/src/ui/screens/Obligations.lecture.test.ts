@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { type Mois, dateISO, euros } from '../../domain/types';
 import { type Etape, type EtatEtape, type Obligation } from '../../domain/calculs/obligations';
 import {
-  anneesDuSegment, avanceLisible, dossierParDefaut, listeDeLAnnee, obligationDeLaCle, pastilleDe, signeDe,
-  titreObligations
+  SIGNE_EN_COURS, anneesDuSegment, avanceLisible, dossierParDefaut, listeDeLAnnee, obligationDeLaCle, pastilleDe,
+  phraseDuPrelevement, precisionDuPrelevement, signeDe, titreObligations
 } from './Obligations.lecture';
 
 const AUJ = dateISO('2026-06-10');
@@ -77,18 +77,30 @@ describe('le titre d’Obligations', () => {
 });
 
 /**
- * LE SIGNE D'UNE OBLIGATION : ● fait, ◇ à faire, ○ à venir, ▲ en retard.
+ * LE SIGNE D'UNE OBLIGATION : ● fait, ◇ à faire, ◐ en cours, ○ à venir, ▲ en retard.
  */
 describe('le signe d’une obligation', () => {
-  // Une déclaration faite et un appel à payer dans trois semaines : le rond
-  // creux la rangeait avec ce qu'on n'a pas commencé, et l'appel à payer
-  // disparaissait de la frise.
-  it('« déclarée, à payer » reste à faire', () => {
+  /*
+   * Une déclaration faite et un prélèvement attendu dans trois semaines.
+   * Jusqu'au 29/11, « à faire » : le losange ambre la rangeait avec ce qui
+   * attend un geste, alors que la démarche est faite. Elle est « en cours » —
+   * ni avec ce qui reste à faire, ni avec ce qu'on n'a pas commencé.
+   */
+  it('« déclarée, prélèvement attendu » est en cours, ni à faire ni à venir', () => {
     const o = obligation('o', {
       declaration: etape('fait', '2026-07-31', { faiteLe: dateISO('2026-07-02') }),
-      paiement: etape('a_venir', '2026-07-31')
+      paiement: etape('en_cours', '2026-07-31')
     });
-    expect(signeDe(o)).toBe('a_faire');
+    expect(signeDe(o)).toBe('en_cours');
+  });
+
+  // Le plus pressant l'emporte : une étape à faire passe devant une en cours,
+  // une en cours devant une à venir.
+  it('passe après ce qui demande un geste, avant ce qui vient', () => {
+    expect(signeDe(obligation('a', { declaration: etape('a_faire', '2026-07-31'), paiement: etape('en_cours', '2026-07-31') })))
+      .toBe('a_faire');
+    expect(signeDe(obligation('b', { declaration: etape('a_venir', '2026-07-31'), paiement: etape('en_cours', '2026-07-31') })))
+      .toBe('en_cours');
   });
 
   // Un prélèvement que l'administration fait seule n'est jamais un retard.
@@ -127,6 +139,33 @@ describe('la pastille d’une ligne', () => {
     const des = obligation('d', { nature: 'des', dossier: 'des', declaration: etape('a_faire', '2026-06-12') });
     expect(pastilleDe(des, AUJ).libelle).toBe('À déposer');
   });
+
+  /*
+   * Règle 4 de la direction visuelle : un signe et un mot, jamais la couleur
+   * seule. Ton neutre — l'ambre dirait « à surveiller », et il n'y a plus rien
+   * à surveiller ; le signe ◐ est celui de la frise et de sa légende.
+   */
+  it('dit « ◐ En cours », d’un ton neutre, un prélèvement déclaré et attendu', () => {
+    const t2 = obligation('t2', {
+      declaration: etape('fait', '2026-07-31', { faiteLe: dateISO('2026-07-15') }),
+      paiement: etape('en_cours', '2026-07-31')
+    });
+    expect(pastilleDe(t2, AUJ)).toEqual({ libelle: 'En cours', court: 'En cours', ton: 'neutre', signe: SIGNE_EN_COURS });
+    expect(SIGNE_EN_COURS).toBe('◐');
+  });
+
+  // La pastille ne dit pas QUAND l'argent part : la ligne le dit à côté.
+  it('dit, à côté, quand le prélèvement est attendu — puis qu’il était prévu', () => {
+    const declaration = etape('fait', '2026-07-31', { faiteLe: dateISO('2026-07-15') });
+    const attendu = obligation('t2', { declaration, paiement: etape('en_cours', '2026-07-31') });
+    expect(phraseDuPrelevement(attendu)).toBe('Déclarée le 15 juillet, prélèvement attendu le 31 juillet');
+    const passe = obligation('t2', { declaration, paiement: etape('a_pointer', '2026-07-31') });
+    expect(phraseDuPrelevement(passe)).toBe('Déclarée le 15 juillet, prélèvement prévu le 31 juillet');
+    expect(phraseDuPrelevement(obligation('t3', { declaration: etape('a_venir', '2026-10-31') }))).toBeNull();
+    // Sous l'intitulé, le prélèvement d'abord : tronquée à deux lignes au
+    // téléphone, la ligne coupait sa date dans l'ordre du dossier.
+    expect(precisionDuPrelevement(attendu)).toBe('Prélèvement attendu le 31 juillet · déclarée le 15 juillet');
+  });
 });
 
 describe('l’avance d’une déclaration', () => {
@@ -155,6 +194,25 @@ describe('les années, la liste et le dossier par défaut', () => {
     const liste = listeDeLAnnee([retard2025, faite, aVenir, aFaire, futur], 2026, AUJ);
     expect(liste.aFaire.map((o) => o.id)).toEqual(['des-2025', 't2', 't3']);
     expect(liste.faites.map((o) => o.id)).toEqual(['t1']);
+  });
+
+  /*
+   * Rangée à sa seule date, une période dont on attend le prélèvement
+   * s'intercalait entre deux choses à faire (demande du 29/11) : ce qui
+   * demande un geste d'abord, puis ce qui est en cours, puis ce qui vient —
+   * par date dans chaque palier.
+   */
+  it('range ce qui demande un geste, puis ce qui est en cours, puis ce qui vient', () => {
+    const vientTot = obligation('vient', { declaration: etape('a_venir', '2026-06-20') });
+    const enCours = obligation('en-cours', {
+      declaration: etape('fait', '2026-06-30', { faiteLe: dateISO('2026-06-05') }), paiement: etape('en_cours', '2026-06-30')
+    });
+    const pointer = obligation('pointer', { paiement: etape('a_pointer', '2026-06-05') });
+    const tard = obligation('tard', { declaration: etape('a_faire', '2026-07-31') });
+    const liste = listeDeLAnnee([vientTot, tard, enCours, pointer], 2026, AUJ);
+    expect(liste.aFaire.map((o) => o.id)).toEqual(['pointer', 'tard', 'en-cours', 'vient']);
+    // Rien à faire : le dossier ouvert est celui qui est en cours, pas ce qui vient.
+    expect(dossierParDefaut(listeDeLAnnee([vientTot, enCours], 2026, AUJ))?.id).toBe('en-cours');
   });
 
   // Ouvrir l'écran sur la dernière chose faite, à côté d'une liste qui en

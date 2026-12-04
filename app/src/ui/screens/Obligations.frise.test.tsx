@@ -78,6 +78,28 @@ describe('la frise de l’année', () => {
     expect(screen.getByText('◌ non suivi')).toBeTruthy();
   });
 
+  /*
+   * « En cours » a sa forme, ◐ — le rond creux à moitié plein, de la couleur
+   * de sa ligne, pas l'ambre du losange : sans elle, une période déclarée dont
+   * on attend le débit restait un ◇ « à faire » sur la frise. La légende le
+   * nomme quand la frise en porte un, et la phrase le dit.
+   */
+  it('dessine ◐ en cours, le nomme dans la légende et dans la phrase', () => {
+    const declaree: Obligation = {
+      ...ob('t2-declare', 'urssaf', 'fait', '2026-07-31'), paiement: etape('en_cours', '2026-07-31')
+    };
+    const { rerender } = render(<FriseObligations obligations={annee} annee={2026} aujourdhui={AUJ} />);
+    expect(screen.queryByText('en cours')).toBeNull();
+    rerender(<FriseObligations obligations={[...annee.filter((o) => o.id !== 't2'), declaree]} annee={2026} aujourdhui={AUJ} />);
+    expect(dessin().querySelectorAll(`.${classe('moitie')}`)).toHaveLength(1);
+    expect(dessin().querySelectorAll(`.${classe('losange')}`)).toHaveLength(1);
+    // Dans la légende, le signe est dessiné, pas écrit : la police système ne
+    // portait pas ◐ partout.
+    const legende = screen.getByText('en cours');
+    expect(legende.querySelector(`svg.${classe('signeDessine')}`)).not.toBeNull();
+    expect(dessin().getAttribute('aria-label')).toMatch(/URSSAF : en cours en juillet, fait en janvier et avril/u);
+  });
+
   // Douze acomptes d'impôt et une CA3 au même mois se recouvraient en un
   // pâté : le mois prend le plus pressant, et son infobulle les nomme tous.
   it('ne pose qu’un signe par mois et par ligne, le plus pressant', () => {
