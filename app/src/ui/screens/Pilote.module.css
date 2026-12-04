@@ -114,13 +114,13 @@
   padding: 0;
 }
 
-/* Les titres des blocs du Pilote en surtitre, comme le handoff (« DÉCISIONS
-   DU JOUR ») : petite capitale espacée, le contenu porte le poids. */
+/* Le titre de « À faire » a la grammaire des trois autres cases de la grille
+   (lot 52) : le surtitre en petites capitales faisait de la quatrième case
+   une carte d'un autre écran. */
 .decisions .titreCarte {
-  font-size: 10.5px;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
-  color: var(--muted-2);
+  font-size: 15px;
+  font-weight: 620;
+  letter-spacing: -0.02em;
 }
 .decisions .compteur { text-transform: none; letter-spacing: 0; }
 
@@ -139,7 +139,7 @@
 
 /* Une décision en retard se détache, comme la carte « urgente » du handoff :
    un liseré et un fond rouges, sans crier sur toute la liste. */
-.sujetRetard { border-color: var(--red-line); background: var(--red-soft); }
+.sujetRetard { border-color: var(--red-line); }
 
 
 

@@ -8,7 +8,7 @@ import { cheminMonotone } from '../components/courbe';
 import { Montant } from '../components/Montant';
 import { VerserSurMonCompte } from '../components/VerserSurMonCompte';
 import { eur, formaterJours } from '../format';
-import { jourEtMoisLong, titreDuCarnet } from './Activite.missions.titre';
+import { MOIS_COURTS, jourEtMoisLong, rangDuMois, titreDuCarnet } from './Activite.missions.titre';
 import { moisEtAnnee, moisSeul } from './Tresorerie.lecture';
 import styles from './Pilote.cases.module.css';
 
@@ -40,13 +40,20 @@ export function DroiteDuHeros() {
       {v > 0
         ? (
           <>
-            <p className={styles.grand}><Montant>{eur(v)}</Montant> <span className={styles.texte}>par mois</span></p>
+            <p className={styles.grand}><Montant>{eur(v)}</Montant> <span className={styles.petit}>par mois</span></p>
             <p className={styles.texte}>
               {m === null ? 'sur les douze mois à venir' : <>jusqu’en {moisEtAnnee(m)} — c’est ce mois-là qui limite</>}
             </p>
           </>
         )
         : <p className={styles.texte}>Rien n’est tenable chaque mois sur les douze à venir.</p>}
+      {/* Au téléphone, la phrase de la maquette sous le bouton : l'encadré du
+          bureau y repousserait le reste de l'écran de 250 px. */}
+      {v > 0 && (
+        <p className={`${styles.texte} ${styles.phrase}`}>
+          Tenable : <Montant>{eur(v)}</Montant> par mois{m === null ? '' : <> jusqu’en {moisEtAnnee(m)}</>}.
+        </p>
+      )}
       <VerserSurMonCompte versable={t.tresorerie.versable} bouton={(ouvrir) => (
         <button type="button" className={styles.verser} onClick={ouvrir}>Verser sur mon compte</button>
       )} />
@@ -81,16 +88,24 @@ const HAUT = 120;
 function CaseDouzeMois({ t }: { readonly t: TresorerieDouzeMois }) {
   const points = t.mois.flatMap((m, i) => (m.disponible === null ? [] : [{ i, nature: m.nature, v: Number(m.disponible) }]));
   const valeurs = points.map((p) => p.v);
-  const bas = Math.min(0, Number(t.reserve), ...valeurs);
-  const haut = Math.max(Number(t.reserve), ...valeurs, 1);
-  const x = (i: number): number => 8 + (i / Math.max(1, t.mois.length - 1)) * (LARGEUR - 16);
+  const reserve = Number(t.reserve);
+  const bas = Math.min(0, reserve, ...valeurs);
+  const haut = Math.max(reserve, ...valeurs, 1);
+  const n = Math.max(1, t.mois.length - 1);
+  const x = (i: number): number => 8 + (i / n) * (LARGEUR - 16);
   const y = (v: number): number => HAUT - 10 - ((v - bas) / Math.max(1, haut - bas)) * (HAUT - 24);
   const constates = points.filter((p) => p.nature === 'constate');
   const prevus = points.filter((p) => p.nature === 'prevu');
   const trace = (ps: typeof points): string => cheminMonotone(ps.map((p) => ({ x: x(p.i), y: y(p.v) })));
-  const dernierConstate = points.filter((p) => p.nature === 'constate').pop();
+  const dernierConstate = constates[constates.length - 1];
   // Le tracé prévu part du dernier constaté : la courbe ne saute pas.
   const prevuDepuis = dernierConstate === undefined ? prevus : [dernierConstate, ...prevus];
+  const tout = [...constates, ...prevus];
+  const aplat = tout.length > 1
+    ? `${trace(tout)} L${x(tout[tout.length - 1]?.i ?? 0)},${HAUT} L${x(tout[0]?.i ?? 0)},${HAUT} Z`
+    : '';
+  const iAuj = t.mois.findIndex((m) => m.mois === t.moisCourant);
+  const posAuj = iAuj < 0 ? null : (x(iAuj) / LARGEUR) * 100;
   return (
     <section className={styles.case} aria-labelledby="case-douze">
       <div className={styles.entete}>
@@ -99,18 +114,34 @@ function CaseDouzeMois({ t }: { readonly t: TresorerieDouzeMois }) {
       </div>
       <p className={styles.texte}>
         {t.pointBas === null ? 'Pas de point bas sur les douze mois.' : (
-          <>Point bas <Montant>{eur(t.pointBas.montant)}</Montant> en {moisSeul(t.pointBas.mois)}, réserve de{' '}
-            <Montant>{eur(t.reserve)}</Montant>.</>
+          <>Point bas <Montant>{eur(t.pointBas.montant)}</Montant> en {moisSeul(t.pointBas.mois)}
+            {t.versementTenable > 0 && <>, si tu te verses <Montant>{eur(t.versementTenable)}</Montant> par mois</>}.</>
         )}
       </p>
       {/* Décorative : ses nombres sont dits au-dessus, et la Trésorerie porte
           le détail mois par mois. Une courbe sans axe ne se lit pas au lecteur
-          d'écran. */}
-      <svg className={styles.courbe} viewBox={`0 0 ${LARGEUR} ${HAUT}`} preserveAspectRatio="none" aria-hidden="true">
-        <line className={styles.reserve} x1="0" x2={LARGEUR} y1={y(Number(t.reserve))} y2={y(Number(t.reserve))} />
-        {constates.length > 1 && <path className={styles.constate} d={trace(constates)} />}
-        {prevuDepuis.length > 1 && <path className={styles.prevu} d={trace(prevuDepuis)} />}
-      </svg>
+          d'écran — l'axe ci-dessous est donc dessiné pour l'œil seulement. */}
+      <div className={styles.graphe} aria-hidden="true">
+        <svg className={styles.courbe} viewBox={`0 0 ${LARGEUR} ${HAUT}`} preserveAspectRatio="none">
+          <path className={styles.aplat} d={aplat} />
+          <line className={styles.reserve} x1="0" x2={LARGEUR} y1={y(reserve)} y2={y(reserve)} />
+          {posAuj !== null && <line className={styles.auj} x1={x(iAuj)} x2={x(iAuj)} y1="0" y2={HAUT} />}
+          {constates.length > 1 && <path className={styles.constate} d={trace(constates)} />}
+          {prevuDepuis.length > 1 && <path className={styles.prevu} d={trace(prevuDepuis)} />}
+        </svg>
+        {posAuj !== null && <span className={styles.pastilleAuj} style={{ left: `${posAuj}%` }}>auj.</span>}
+        <span className={styles.etiqReserve}>réserve <Montant>{eur(t.reserve)}</Montant></span>
+        {t.pointBas !== null && (
+          <span className={styles.etiqBas}>point bas · <Montant>{eur(t.pointBas.montant)}</Montant> en {moisSeul(t.pointBas.mois)}</span>
+        )}
+        <div className={styles.axe}>
+          {t.mois.map((m, i) => (
+            <span key={m.mois} className={i === iAuj ? styles.axeCourant : undefined}>
+              {i % 3 === (iAuj < 0 ? 0 : iAuj % 3) ? MOIS_COURTS[rangDuMois(`${m.mois}-01`)] : ''}
+            </span>
+          ))}
+        </div>
+      </div>
     </section>
   );
 }
@@ -120,6 +151,10 @@ function CaseActivite() {
   const etat = useMemo(() => etatDuCarnet(faits), [faits]);
   const { carnet, visibilite, occupation } = etat;
   const c = occupation.chiffres;
+  // Les quatre prochains mois : les jours que le carnet signé y couvre, à la
+  // même échelle. `null` (au-delà de tout contrat) reste un trou, pas un zéro.
+  const prochains = etat.mois.slice(0, 4).map((m, i) => ({ m, j: etat.joursSignes[i] ?? null }));
+  const maxJ = Math.max(1, ...prochains.map((p) => p.j ?? 0));
   return (
     <section className={styles.case} aria-labelledby="case-activite">
       <div className={styles.entete}>
@@ -134,6 +169,19 @@ function CaseActivite() {
         {titreDuCarnet(visibilite, etat.aujourdhui)}
         {visibilite.type === 'date' && visibilite.aPreparer && ' ◇ À préparer'}
       </p>
+      {carnet.signees > 0 && (
+        <ul className={styles.mois} aria-label="Jours signés par mois">
+          {prochains.map((p) => (
+            <li key={p.m}>
+              <span>{MOIS_COURTS[rangDuMois(`${p.m}-01`)]}</span>
+              <i className={styles.piste} aria-hidden="true">
+                <b style={{ width: `${((p.j ?? 0) / maxJ) * 100}%` }} />
+              </i>
+              <span className={styles.montant}>{p.j === null ? '—' : `${formaterJours(p.j)} j`}</span>
+            </li>
+          ))}
+        </ul>
+      )}
       <p className={styles.texte}>
         {c.occupation === null ? 'Aucun jour ouvré ce mois-ci.'
           : `Occupation du mois : ${Math.round(c.occupation * 100)} % — ${formaterJours(c.joursTravailles)} jours sur ${formaterJours(c.joursOuvrables)} ouvrés.`}
@@ -160,7 +208,13 @@ function CaseEcheances({ t }: { readonly t: TresorerieDouzeMois }) {
           <ul className={styles.liste}>
             {prochaines.map((l) => (
               <li key={l.cle}>
-                <span>
+                {/* La date d'abord, comme la tuile de la maquette : on lit ce
+                    qui tombe et quand, avant ce que c'est. */}
+                <span className={styles.date} aria-hidden="true">
+                  <b>{l.prochaine === null ? '' : Number(l.prochaine.slice(8, 10))}</b>
+                  {l.prochaine === null ? '' : MOIS_COURTS[rangDuMois(l.prochaine)]}
+                </span>
+                <span className={styles.quoi}>
                   {nom[l.cle]}
                   <small>{l.prochaine === null ? '' : jourEtMoisLong(l.prochaine, t.aujourdhui)}</small>
                 </span>

@@ -1898,7 +1898,9 @@ Référence : `AUDIT-PRODUIT-ET-INTERFACE` §8.2 (bureau) et `direction/pilote-t
 |---|---|
 | Héros seul en tête : chiffre 76 px, barre d'équation, quatre montants, tenable, « Verser sur mon compte » | ✅ |
 | Quatre cases en grille 2 × 2 : douze mois, activité, échéances, à faire | ✅ |
-| Douze mois : courbe constatée / prévue, réserve, point bas — **sans infobulle ni repère « aujourd'hui »** (la Trésorerie les porte) | ◐ écart assumé |
+| Douze mois : courbe constatée / prévue sur aplat, repère « auj. », axe des mois, étiquettes réserve et point bas, phrase « si tu te verses X € par mois » — **sans infobulle** ni pic légendé (la Trésorerie les porte) | ◐ écart assumé |
+| Héros : chiffre 76 px en gras, « € » à 36 px (`.e-big`) ; au téléphone, légende en lignes et phrase « Tenable : … » sous le bouton | ✅ |
+| « À faire » : même grammaire de titre que les autres cases ; **lignes plus longues que la maquette** (le « levier → » est gardé : il dit ce que l'application a préparé) | ◐ |
 | Tuile à tendance (courbe sur douze mois) reprise ici | ⬜ non reprise : la case Activité écrit ses nombres sans courbe |
 | Carte héros commune (`e-hero`) construite comme composant | ⬜ le héros est local à l'écran |
 | Téléphone : gestes sous le chiffre, tenable sous la barre | ✅ |

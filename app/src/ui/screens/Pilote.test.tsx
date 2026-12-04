@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { type Faits, entrepriseVide, faitsVides } from '../../state/schema';
 import { useFaits } from '../../state/store';
-import { Pilote, salutation } from './Pilote';
+import { Pilote, salutation, sousTitre } from './Pilote';
 import { ATraiter, adresseDuSujet } from './Pilote.decisions';
 import { resoudreRoute } from '../navigation';
 
@@ -193,5 +193,24 @@ describe('où mène l’action d’un sujet', () => {
     for (const ecran of ['factures', 'tresorerie', 'obligations'] as const) {
       expect(resoudreRoute(adresseDuSujet('x', ecran)).ecran.id).toBe(ecran);
     }
+  });
+});
+
+/**
+ * « MARDI 10 JUIN 2026. RIEN D'URGENT. » (lot 52)
+ *
+ * La planche date le jour et dit le constat. Les sujets inconnus ne sont pas
+ * « rien d'urgent » : on ne dit alors que la date.
+ */
+describe('le sous-titre', () => {
+  const JOUR = new Date('2026-06-10T09:00:00Z');
+  it('date le jour, puis dit le constat', () => {
+    expect(sousTitre([], JOUR)).toBe('Mercredi 10 juin 2026. Rien d’urgent.');
+    expect(sousTitre([{ gravite: 'retard' }], JOUR)).toBe('Mercredi 10 juin 2026. Un retard à traiter.');
+    expect(sousTitre([{ gravite: 'retard' }, { gravite: 'retard' }, { gravite: 'a_faire' }], JOUR))
+      .toBe('Mercredi 10 juin 2026. 2 retards à traiter.');
+  });
+  it('ne dit que la date tant que les sujets sont inconnus', () => {
+    expect(sousTitre(null, JOUR)).toBe('Mercredi 10 juin 2026.');
   });
 });

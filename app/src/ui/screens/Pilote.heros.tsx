@@ -7,6 +7,13 @@ import { Montant } from '../components/Montant';
 import { eur, moisTexte } from '../format';
 import styles from './Pilote.heros.module.css';
 
+/** Le nombre en grand et la devise en petit, comme `.e-big small` de la planche. */
+function Chiffre({ texte }: { readonly texte: string }) {
+  const coupure = texte.lastIndexOf(' ');
+  if (coupure < 0) return <>{texte}</>;
+  return <>{texte.slice(0, coupure)}<small className={styles.devise}>{texte.slice(coupure + 1)}</small></>;
+}
+
 /**
  * Le héros : ce que tu peux te verser, seul en tête, et l'équation du solde en
  * une barre — à te verser, réserve gardée, dû (par charge), dont la somme est
@@ -52,7 +59,7 @@ export function Heros({ etat, besoinMensuel, onComposition, droite }: {
         <h2 id="titre-heros" className={styles.etiquette}>Tu peux te verser</h2>
         <button type="button" className={`${styles.chiffre} ${dispo < 0 ? styles.negatif : ''}`}
           onClick={onComposition} aria-label={`${eur(versable)} : d’où vient ce chiffre`}>
-          <Montant>{eur(versable)}</Montant>
+          <Montant><Chiffre texte={eur(versable)} /></Montant>
         </button>
         <BarreRepartition
           libelle="Ton solde : ce que tu peux te verser, ta réserve gardée, puis ce qui est dû"
@@ -74,7 +81,7 @@ export function Heros({ etat, besoinMensuel, onComposition, droite }: {
           <li><span>Solde du compte</span><b><Montant>{eur(solde)}</Montant></b></li>
         </ul>
         {dispo >= 0 && besoinMensuel > 0 && autonomie !== null && (
-          <p className={styles.note}>
+          <p className={`${styles.note} ${styles.besoin}`}>
             Ton besoin est de <Montant>{eur(besoinMensuel)}</Montant> par mois — de quoi tenir {moisTexte(autonomie)}.
           </p>
         )}

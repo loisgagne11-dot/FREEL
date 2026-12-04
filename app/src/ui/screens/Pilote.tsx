@@ -3,10 +3,8 @@ import { useFaits } from '../../state/store';
 import { etatPilote } from '../../state/selecteurs';
 import { Greet } from '../components/Greet';
 import { useATraiter } from '../useATraiter';
-import { eur } from '../format';
 import { useRoute } from '../useRoute';
 import { useTelephone } from '../useTelephone';
-import { Montant } from '../components/Montant';
 import type { CleComposition } from '../../domain/calculs/composition';
 import { Heros } from './Pilote.heros';
 
@@ -72,8 +70,7 @@ export function Pilote() {
     <>
       <Greet
         titre={salutation(faits.entreprise.prenom, sujets === null ? null : sujets.length)}
-        sousTitre="Ce que tu peux te verser, et ce qui demande ton attention."
-        repere={<>Solde compte · <Montant>{eur(etat.tresorerie.solde)}</Montant></>}
+        sousTitre={sousTitre(sujets)}
       />
 
       {/* « Tes saisies ne sont pas conservées » vit dans `App`, au-dessus de
@@ -134,6 +131,25 @@ export function Pilote() {
 
 /* ---------- éléments locaux ---------- */
 
+
+/**
+ * « Mardi 10 juin 2026. Rien d'urgent, une facture à relancer. »
+ *
+ * La date du jour, puis le constat — ce que la planche écrit sous le titre. Le
+ * repère « Solde compte » qui vivait à droite est parti : le solde est une des
+ * quatre lignes de l'équation du héros, deux fois sur le même écran.
+ * `null` : les sujets ne sont pas calculés, on ne dit que la date (inconnu
+ * n'est pas « rien d'urgent »).
+ */
+export function sousTitre(sujets: readonly { readonly gravite: string }[] | null, maintenant: Date = new Date()): string {
+  const date = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+    .format(maintenant);
+  const jour = date.charAt(0).toUpperCase() + date.slice(1);
+  if (sujets === null) return `${jour}.`;
+  const retards = sujets.filter((s) => s.gravite === 'retard').length;
+  if (retards > 0) return `${jour}. ${retards === 1 ? 'Un retard à traiter' : `${retards} retards à traiter`}.`;
+  return `${jour}. Rien d’urgent.`;
+}
 
 /** Les petits nombres s'écrivent en lettres dans une phrase ; au-delà, en chiffres. */
 const EN_LETTRES = ['zéro', 'une', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix'];

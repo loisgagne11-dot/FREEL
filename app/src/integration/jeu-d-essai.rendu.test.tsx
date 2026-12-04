@@ -70,7 +70,9 @@ describe('les écrans sur le jeu d’essai', () => {
           // Le compte du jeu est bien celui qui s'affiche, pas un compte vide.
           expect(useFaits.getState().faits.recettes.length).toBeGreaterThan(20);
           // Un écran vide est conforme à tout : on s'assure qu'il a rendu quelque chose.
-          expect((document.body.textContent ?? '').length).toBeGreaterThan(300);
+          // Attendu, et non lu d'emblée : depuis le lot 52, le Pilote n'a plus dans
+          // son paquet d'entrée que le héros, et ses quatre cases arrivent à la demande.
+          await waitFor(() => expect((document.body.textContent ?? '').length).toBeGreaterThan(300));
           expect(screen.queryByRole('alert'), 'un filet d’erreur est ouvert').toBeNull();
           expect(screen.queryByText(/n’a pas pu s’afficher/)).toBeNull();
           const exceptions = erreurs.flat().filter((e) => e instanceof Error);

@@ -145,7 +145,8 @@ export function formuler(sujet: SujetATraiter): SujetFormule {
   switch (sujet.id) {
     case 'factures-en-retard':
       return {
-        intitule: pluriel(sujet.nombre, 'facture en retard', 'factures en retard'),
+        intitule: pluriel(sujet.nombre, 'facture en retard', 'factures en retard')
+          + (typeof d['client'] === 'string' && d['client'] !== '' ? ` · ${d['client']}` : ''),
         contexte: `${euro(nombre(d['total']))} impayés, dont `
           + `${pluriel(nombre(d['plusAncienne']), 'jour', 'jours')} de retard `
           + 'sur la plus ancienne.',

@@ -1,4 +1,4 @@
-.grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.grille { display: grid; align-items: start; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .case {
   min-width: 0; min-height: 230px; padding: 22px 24px;
   background: linear-gradient(160deg, var(--card-a), var(--card-b));
@@ -11,7 +11,33 @@
 .lien:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 .grand { margin: 0; font-family: var(--mono); font-size: 28px; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--text); }
 .texte { margin: 4px 0 0; font-size: 13.5px; line-height: 1.45; color: var(--muted); }
-.courbe { display: block; width: 100%; height: 120px; margin-top: 10px; }
+.graphe { position: relative; margin-top: 10px; }
+.courbe { display: block; width: 100%; height: 120px; }
+.aplat { fill: var(--green); opacity: 0.08; stroke: none; }
+.auj { stroke: var(--line-2); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.pastilleAuj {
+  position: absolute; top: -2px; transform: translateX(-50%); padding: 2px 8px; border-radius: 999px;
+  background: var(--text); color: var(--card-a); font-size: 11px; font-weight: 600;
+}
+.etiqReserve, .etiqBas { position: absolute; bottom: 24px; font-size: 11.5px; color: var(--amber-ink, var(--muted)); }
+.etiqReserve { left: 4px; }
+.etiqBas { right: 4px; }
+.axe { display: flex; margin-top: 4px; font-family: var(--mono); font-size: 10.5px; color: var(--muted-2); }
+.axe span { flex: 1 1 0; text-align: center; white-space: nowrap; overflow: visible; }
+.axeCourant { color: var(--text); font-weight: 700; }
+.mois { margin: 12px 0 8px; padding: 0; list-style: none; display: grid; gap: 7px; }
+.mois li { display: grid; grid-template-columns: 34px minmax(0, 1fr) 52px; align-items: center; gap: 10px; font-size: 12.5px; color: var(--muted); }
+.piste { display: block; height: 8px; border-radius: 4px; background: var(--bar-soft); overflow: hidden; }
+.piste b { display: block; height: 100%; border-radius: 4px; background: var(--c-urssaf); }
+.mois .montant { text-align: right; }
+.date {
+  flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  width: 52px; padding: 6px 0; border-radius: 12px; background: var(--amber-soft); color: var(--text);
+  font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em;
+}
+.date b { font-size: 18px; line-height: 1.1; letter-spacing: 0; }
+.quoi { flex: 1 1 auto; min-width: 0; }
+.liste li { align-items: center; }
 .constate { fill: none; stroke: var(--green); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .prevu { fill: none; stroke: var(--green); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 2 6; }
 .reserve { stroke: var(--amber); stroke-width: 1.5; stroke-dasharray: 5 5; }
@@ -24,6 +50,8 @@
   height: 100%; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px;
   background: var(--green-glow); border: 1px solid var(--green-line); border-radius: var(--r-sm);
 }
+.petit { font-family: "Hanken Grotesk", system-ui, sans-serif; font-size: 14px; font-weight: 500; color: var(--muted); }
+.phrase { display: none; text-align: center; }
 .tenable .etiquette { font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted-2); }
 .verser {
   margin-top: auto; min-height: 46px; padding: 0 22px; border-radius: 999px;
@@ -31,6 +59,12 @@
   font: inherit; font-weight: 600; cursor: pointer;
 }
 .verser:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+@media (max-width: 900px) {
+  .tenable { padding: 0; background: none; border: none; gap: 12px; }
+  .tenable .etiquette, .tenable .grand, .tenable > .texte:not(.phrase) { display: none; }
+  .phrase { display: block; order: 2; margin: 0; }
+  .verser { width: 100%; min-height: 50px; margin-top: 0; }
+}
 @media (max-width: 900px) { .grille { grid-template-columns: minmax(0, 1fr); gap: 14px; } .case { padding: 18px; min-height: 0; } }
 .gestes { display: flex; gap: 10px; overflow-x: auto; padding: 2px 0 4px; scrollbar-width: none; }
 .gestes::-webkit-scrollbar { display: none; }

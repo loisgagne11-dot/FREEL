@@ -335,7 +335,7 @@ ajouter l'adresse de l'application aux « Redirect URLs » (mot de passe oublié
 |---|---|
 | En tête, seul : ce que tu peux te verser, avec l'équation du solde en une barre et le versement tenable | ✅ 4/12 — `Pilote.heros`, `Pilote.cases` (`DroiteDuHeros`) ; un dû qui dépasse le solde se dit, sans barre |
 | Quatre cases : douze mois, activité (carnet, couverture), prochaines échéances, à faire | ✅ 4/12 — différées, grille 2 × 2 |
-| « À faire » porte le client et le montant sur chaque ligne ; il remplace les actions rapides ; les remarques automatiques y entrent par des règles écrites | ◐ le montant y est ; **le nom du client pas encore sur chaque ligne** ; les remarques automatiques (lot 36) restent à écrire |
+| « À faire » porte le client et le montant sur chaque ligne ; il remplace les actions rapides ; les remarques automatiques y entrent par des règles écrites | ◐ montant et client (quand il est seul en retard) y sont ; les remarques automatiques (lot 36) restent à écrire ; la ligne reste plus longue que la maquette (le « levier → » est gardé) |
 | Sur téléphone : les gestes fréquents (ma journée, achat en photo, compte rendu, facture du mois) sous le chiffre | ✅ 4/12 |
 | Composants communs de la planche : carte héros (`e-hero`), tuile à tendance (`e-tile`) | ◐ barre de répartition et tuile à tendance existent (lots 48-49) ; le héros reste local au Pilote, la tuile n'y est pas reprise |
 | **Venu du lot 53** : les trois lignes du flux mènent au dossier de leur obligation | ◐ le flux est à la Trésorerie ; la case « échéances » mène à Obligations (pas d'identifiant de dossier sur les lignes du dû) |
