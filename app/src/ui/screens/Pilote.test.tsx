@@ -116,7 +116,25 @@ describe('la composition du Pilote', () => {
     });
     render(<Pilote />);
     expect(screen.getByText(/Ton disponible est/)).toBeTruthy();
-    expect(screen.queryByRole('group', { name: /Ton solde/ })).toBeNull();
+    expect(screen.queryByRole('img', { name: /Ton solde/ })).toBeNull();
+  });
+
+  it('porte les gestes fréquents sous le chiffre au téléphone, et pas au bureau', async () => {
+    semer();
+    const { unmount } = render(<Pilote />);
+    await screen.findByRole('heading', { name: /À faire/ });
+    expect(screen.queryByRole('navigation', { name: 'Gestes fréquents' })).toBeNull();
+    unmount();
+
+    vi.stubGlobal('matchMedia', (q: string) => ({
+      matches: true, media: q, addEventListener: () => undefined, removeEventListener: () => undefined
+    }));
+    try {
+      render(<Pilote />);
+      const gestes = await screen.findByRole('navigation', { name: 'Gestes fréquents' });
+      expect(Array.from(gestes.querySelectorAll('a')).map((a) => a.textContent))
+        .toEqual(['Ma journée', 'Achat en photo', 'Compte rendu', 'Facture du mois']);
+    } finally { vi.unstubAllGlobals(); }
   });
 
   it('ouvre la composition du versable au clic sur le chiffre', async () => {

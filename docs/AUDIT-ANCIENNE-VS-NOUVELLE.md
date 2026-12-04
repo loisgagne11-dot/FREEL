@@ -932,3 +932,13 @@ non payé, déclaré ou non.
 | Calendrier `.ics` | 🟢 | Le jour du prélèvement en cours y reste |
 | Accord avec « Échéances reçues » (`obligations.accord.test.ts`) | ⚠️ seconde différence voulue | L'appel d'une déclaration faite : « en cours » avant sa date, « à pointer » après, là où la carte disait « À payer », « En retard » |
 
+
+## 4/12 — Lot 52 : le Pilote en quatre réponses
+
+| Fonction | État | Ce qui change |
+|---|---|---|
+| Actions rapides (huit gestes, personnalisables — lot 38) | ⚠️ changé | **Retirées du bureau.** « Nouvelle facture », « Pointer un encaissement », « Ajouter une dépense », « Activité & congés » vivent dans « + Nouveau » ; « Télécharger le CRA » dans Activité › compte rendu ; « Télécharger une facture » à l'écran Factures ; « Importer un relevé » à la Trésorerie ; « Mes données » en Réglages. Au téléphone, quatre gestes sous le chiffre (ma journée, achat en photo, compte rendu, facture du mois). **Plus de personnalisation** : le catalogue n'existe plus (rien n'était persisté) |
+| Pointer un encaissement, pointer un paiement, depuis la pastille d'une ligne du flux | 🟢 déménagé | Du Pilote à la Trésorerie › « Le flux du mois » ; `#/pilote/encaissements` et « + Nouveau » inchangés |
+| Flux d'un autre mois (navigateur de mois) | 🟢 déménagé | À la Trésorerie, dans l'en-tête de la carte du flux ; le Pilote n'a plus de commande de période |
+| Carte Santé (cinq constats, phrase, autonomie) | ⚠️ changé | Les constats viennent des mêmes sujets : « À faire » les porte un par un ; l'autonomie passe dans le héros ; la phrase de synthèse en une ligne disparaît |
+| Décisions du jour | 🟢 renommé | « À faire », dans la grille des quatre cases |

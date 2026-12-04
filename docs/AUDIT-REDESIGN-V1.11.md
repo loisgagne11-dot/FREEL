@@ -1889,3 +1889,16 @@ une fenêtre aussi haute que la page.
 - « En cours » se lit aussi « ● En cours », en vert, sur les missions
   d'Activité : même mot, autre état (une mission active), autre signe.
 
+
+## 4/12 — Lot 52 : Pilote (bureau et 390 px)
+
+Référence : `AUDIT-PRODUIT-ET-INTERFACE` §8.2 (bureau) et `direction/pilote-telephone.html`. Captures : `pilote`, `pilote-390`, `tresorerie`, `tresorerie-390` (Calme et Nuit), relues.
+
+| Point | État |
+|---|---|
+| Héros seul en tête : chiffre 76 px, barre d'équation, quatre montants, tenable, « Verser sur mon compte » | ✅ |
+| Quatre cases en grille 2 × 2 : douze mois, activité, échéances, à faire | ✅ |
+| Douze mois : courbe constatée / prévue, réserve, point bas — **sans infobulle ni repère « aujourd'hui »** (la Trésorerie les porte) | ◐ écart assumé |
+| Tuile à tendance (courbe sur douze mois) reprise ici | ⬜ non reprise : la case Activité écrit ses nombres sans courbe |
+| Carte héros commune (`e-hero`) construite comme composant | ⬜ le héros est local à l'écran |
+| Téléphone : gestes sous le chiffre, tenable sous la barre | ✅ |
