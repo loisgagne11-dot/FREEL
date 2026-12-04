@@ -1360,8 +1360,11 @@ l'élément va. Une ligne « ⬜ » n'est pas rangée : le lot n'est pas fini.
 
 | Nombre | État |
 |---|---|
-| Pilote : « Bénéfice net » = solde − provisions (`dispo`), au clic vers la Trésorerie | ✅ remplace « Tu peux te verser » en tête ; « Tu peux te verser » (versable) et la réserve gardée restent lisibles sous le découpage. **Homonyme** : l'Analyse porte déjà « Bénéfice net après impôt » (annuel, autre chose) — nom à arbitrer par le propriétaire |
+| Pilote : « Disponible » = solde − provisions (`dispo`), au clic vers la Trésorerie | ✅ remplace « Tu peux te verser » en tête ; « Tu peux te verser » (versable) et la réserve gardée restent lisibles sous le découpage. **Vocabulaire tranché le 4/12** : c'est une trésorerie, pas un bénéfice — même nom qu'à la Trésorerie (« = Disponible »). Le « bénéfice » est réservé à celui de la déclaration (recettes − abattement) ; le chiffre de l'Analyse devient « Revenu net après / avant impôt » |
 | Pilote : découpage — solde, une ligne par provision (impôt, URSSAF, TVA, CFE) même à zéro, bénéfice net, réserve, versable | ✅ `etat.provisionsParNature`, rien de recalculé |
 | Aperçu d'ancrage du solde : solde actuel, solde dérivé, dépenses sans date de paiement, échéances échues non payées | ✅ `apercuAncrage` appelle `soldeDerive` (source unique) |
 | Composition du solde : ligne « Mouvements du compte saisis » | ✅ part signée, comptée, `parts.compte` |
 | « Déjà versé » (`remunerationDuMois`) | ✅ une seule fonction lit le relevé nommé « rémunération » ET les versements à soi saisis |
+| Relevé : « écart avec la banque » sur la période couverte par le relevé (`ecartAvecLaBanque`) | ✅ variation des lignes contre variation des faits (`soldeAuDernierJourDe` aux deux bornes), aucune formule nouvelle ; un comparatif de soldes affichait −8 387 € sur la démonstration ; s'abstient sans relevé, sans date de solde, ou avec une ligne datée d'avant le solde |
+| Réglages › Réserve : « Les marquer payées à leur date d'échéance » (échéances échues non payées) | ✅ `enregistrerPaiementsPasses`, tout ou rien, règles de `validerPaiement` |
+| Relevé : une ligne se rapproche d'une saisie du compte (montant signé) | ✅ `ecrituresRapprochables` ; la saisie rapprochée compte une fois au solde et à « déjà versé » |

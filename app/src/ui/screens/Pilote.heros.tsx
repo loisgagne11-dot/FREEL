@@ -59,7 +59,7 @@ export function Heros({ etat, besoinMensuel, onComposition, droite }: {
   return (
     <section className={styles.heros} aria-labelledby="titre-heros">
       <div className={styles.gauche}>
-        <h2 id="titre-heros" className={styles.etiquette}>Bénéfice net</h2>
+        <h2 id="titre-heros" className={styles.etiquette}>Disponible</h2>
         <a href="#/tresorerie" className={`${styles.chiffre} ${dispo < 0 ? styles.negatif : ''}`}
           aria-label={`${eur(dispo)} : ouvrir la Trésorerie`}>
           <Montant><Chiffre texte={eur(dispo)} /></Montant>
@@ -75,7 +75,7 @@ export function Heros({ etat, besoinMensuel, onComposition, droite }: {
           </p>
         )}
         {/* Le découpage ENTIER, une ligne par provision même à zéro : un
-            « Bénéfice net » qui ne dirait pas ce qu'on lui a retranché serait
+            « Disponible » qui ne dirait pas ce qu'on lui a retranché serait
             un chiffre pris sur parole (décision 27). Une provision à zéro
             reste visible — c'est un « rien à mettre de côté », pas un oubli. */}
         <ul className={styles.legende}>
@@ -88,7 +88,7 @@ export function Heros({ etat, besoinMensuel, onComposition, droite }: {
             <b><Montant>{eur(moins(n.tva))}</Montant></b></li>
           <li><span><i className={styles.pastille} style={{ ['--c' as string]: 'var(--c-cfe)' }} />CFE</span>
             <b><Montant>{eur(moins(n.cfe))}</Montant></b></li>
-          <li className={styles.total}><span>Bénéfice net, à toi</span><b><Montant>{eur(dispo)}</Montant></b></li>
+          <li className={styles.total}><span>Disponible, à toi</span><b><Montant>{eur(dispo)}</Montant></b></li>
           <li><span><i className={styles.pastille} style={{ ['--c' as string]: 'var(--bar-soft)' }} />Dont réserve gardée</span>
             <b><Montant>{eur(gardee)}</Montant></b></li>
           <li><span><i className={styles.pastille} style={{ ['--c' as string]: 'var(--green)' }} />Tu peux te verser</span>

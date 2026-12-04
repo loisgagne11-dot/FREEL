@@ -1923,6 +1923,7 @@ Corps remonté à 12 px dans les graphes (Pilote : repères de la courbe ; Activ
 
 | Écran | Maquette | Conformité |
 |---|---|---|
-| Pilote, héros | planche existante, découpage sous le chiffre | ◐ « Bénéfice net » en tête, lien vers la Trésorerie, découpage complet en légende. **Pas de maquette dédiée** à la légende allongée ; capture à relire par le propriétaire |
+| Pilote, héros | planche existante, découpage sous le chiffre | ◐ « Disponible » en tête, lien vers la Trésorerie, découpage complet en légende. **Pas de maquette dédiée** à la légende allongée ; capture à relire par le propriétaire |
 | Trésorerie, carte Banque | aucune | ◐ un second bouton « Mouvements du compte » ouvre un volet (`Sheet` panneau) : formulaire à quatre champs, liste, limite dite. À soumettre au propriétaire |
 | Réglages › Réserve | aucune | ◐ la date du solde ne s'écrit plus à la volée : aperçu puis « Dater le solde » |
+| Relevé, phrase d'écart avec la banque | aucune | ◐ une phrase sous les quatre chiffres ; absente quand le contrôle est impossible. **À soumettre au propriétaire** (aucune maquette) |

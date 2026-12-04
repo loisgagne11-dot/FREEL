@@ -1,6 +1,6 @@
 import { useMemo, useRef } from 'react';
 import { useFaits } from '../../state/store';
-import { dateDuJour, moisCourant, soldeEstSuivi } from '../../state/selecteurs';
+import { dateDuJour, moisCourant, versementsConnus } from '../../state/selecteurs';
 import { anneesDisponibles, etatProjection } from '../../state/selecteurs.argent';
 import { capaciteParMois } from '../../state/selecteurs.performance';
 import { aujourdhuiDeTresorerie, tresorerieDeLAnnee } from '../../state/selecteurs.tresorerie';
@@ -82,7 +82,7 @@ export function VueAnnee({ annee, onAnnee }: { readonly annee: number; readonly 
         aujourdhui={dateDuJour(maintenant)}
       />
 
-      <CarteCapacite capacites={capacites} indexCourant={indexCourant} verseConnu={soldeEstSuivi(faits)} />
+      <CarteCapacite capacites={capacites} indexCourant={indexCourant} verseConnu={versementsConnus(faits)} />
     </>
   );
 }

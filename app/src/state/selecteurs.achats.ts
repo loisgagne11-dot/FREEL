@@ -30,6 +30,7 @@ import {
   type EcritureRapprochable, candidatsPour, resumerRapprochement
 } from '../domain/calculs/banque';
 import type { MouvementBancaire, ResumeRapprochement } from '../domain/calculs/banque';
+import { LIBELLE_NATURE_MOUVEMENT } from '../domain/calculs/mouvementsCompte';
 import { type Periode, dansLaPeriode, periodeCourante } from '../domain/calculs/periode';
 import { soldeEstSuivi } from './selecteurs';
 import type { Depense, Faits } from './schema';
@@ -167,7 +168,18 @@ export function ecrituresRapprochables(faits: Faits): readonly EcritureRapprocha
       dejaRapprochee: rattachees.has(r.id)
     }));
 
-  return [...depenses, ...recettes];
+  // Les saisies du compte : une ligne de relevé qui les retrouve s'y rattache au
+  // lieu d'être classée « sans contrepartie » et comptée une seconde fois.
+  const compte = faits.mouvementsDuCompte.map((m) => ({
+    id: m.id,
+    libelle: m.libelle || LIBELLE_NATURE_MOUVEMENT[m.nature],
+    montant: m.montant,
+    date: m.date,
+    nature: 'compte' as const,
+    dejaRapprochee: rattachees.has(m.id)
+  }));
+
+  return [...depenses, ...recettes, ...compte];
 }
 
 function comparerParDate(a: Depense, b: Depense): number {

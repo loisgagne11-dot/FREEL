@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import { useFaits } from '../../state/store';
+import { enregistrerPaiementsPasses } from '../../state/ecritures.echeances';
 import { apercuAncrage } from '../../state/selecteurs.reglages';
 import { dateDuJour } from '../../state/selecteurs';
 import { dateISO } from '../../domain/types';
@@ -31,6 +32,7 @@ export function DateDuSolde({ id }: { readonly id: string }) {
   const definirSoldeInitialAu = useFaits((e) => e.definirSoldeInitialAu);
   const [brouillon, setBrouillon] = useState<string | null>(null);
   const idApercu = useId();
+  const [refus, setRefus] = useState<string | null>(null);
 
   const valeur = brouillon ?? faits.soldeInitialAu ?? '';
   const propose = brouillon !== null && /^\d{4}-\d{2}-\d{2}$/.test(brouillon)
@@ -92,6 +94,26 @@ export function DateDuSolde({ id }: { readonly id: string }) {
               n’{apercu.echeancesEchuesNonPayees > 1 ? 'ont' : 'a'} pas été marquée
               {apercu.echeancesEchuesNonPayees > 1 ? 's' : ''} payée
               {apercu.echeancesEchuesNonPayees > 1 ? 's' : ''} : même écart si tu l’as réglée.
+            </p>
+          )}
+          {apercu.echeancesAPointer.length > 0 && (
+            <p>
+              <button
+                type="button"
+                className={styles.action}
+                onClick={() => {
+                  // Le montant appelé, à la date d'échéance : ce qui se pointe d'un geste.
+                  // Un débit à une autre date ou d'un autre montant se corrige ensuite, échéance par échéance.
+                  const verdict = enregistrerPaiementsPasses(
+                    apercu.echeancesAPointer.map((e) => ({ id: e.id, date: e.echeanceLe, montant: null })),
+                    dateDuJour()
+                  );
+                  setRefus(verdict.ok ? null : verdict.erreur);
+                }}
+              >
+                Les marquer payées à leur date d’échéance
+              </button>
+              {refus !== null && <span role="alert"> {refus}</span>}
             </p>
           )}
           <div className={styles.actions}>

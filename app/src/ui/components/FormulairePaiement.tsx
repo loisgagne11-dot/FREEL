@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { type DateISO, type Euros, dateISO, euros } from '../../domain/types';
+import type { DateISO, Euros } from '../../domain/types';
+import { validerPaiement } from '../../domain/calculs/paiement';
 import { dateDuJour } from '../../state/selecteurs';
 import styles from './FormulaireReglement.module.css';
 
@@ -50,24 +51,10 @@ export function FormulairePaiement(
   }, [focaliser]);
 
   function valider(): void {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-      setErreur('La date du débit est obligatoire : sans elle, on ne peut ni la '
-        + 'rapprocher du relevé, ni savoir de quel mois la sortie relève.');
-      return;
-    }
-    if (date > aujourdhui) {
-      setErreur('Cette date n’est pas encore arrivée : on pointe un débit passé, pas prévu.');
-      return;
-    }
-    const valeur = Number.parseFloat(montant.replace(',', '.'));
-    if (!Number.isFinite(valeur) || valeur <= 0) {
-      setErreur('Le montant débité doit être un nombre supérieur à zéro.');
-      return;
-    }
+    const verdict = validerPaiement(date, montant, montantAppele, aujourdhui);
+    if (!verdict.ok) { setErreur(verdict.erreur); return; }
     setErreur(null);
-    // `null` quand les deux coïncident : ne stocker l'écart que lorsqu'il
-    // existe évite de faire croire à une différence là où il n'y en a pas.
-    onValider(dateISO(date), valeur === montantAppele ? null : euros(valeur));
+    onValider(verdict.payeeLe, verdict.montantPaye);
   }
 
   return (

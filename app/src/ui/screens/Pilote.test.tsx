@@ -91,7 +91,7 @@ describe('la composition du Pilote', () => {
     await screen.findByRole('heading', { name: /À faire/ });
     const ordre = (await screen.findAllByRole('heading', { level: 2 })).map((h) => h.textContent ?? '');
     expect(ordre.map((x) => x.replace(/\d+ à traiter/u, '').trim())).toEqual([
-      'Bénéfice net',
+      'Disponible',
       'Ton disponible, douze mois devant',
       'Activité',
       'Prochaines échéances',

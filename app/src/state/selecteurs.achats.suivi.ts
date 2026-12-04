@@ -94,7 +94,9 @@ export function suiviRapprochement(
 ): SuiviRapprochement {
   if (faits.mouvementsBancaires.length === 0) return { operations: [], depenses: [], aTraiter: 0 };
 
-  const ecritures = ecrituresRapprochables(faits);
+  // Les saisies du compte ne sont ni dépense ni recette : « associer » et « relier » les
+  // lieraient à une pièce qui n'existe pas. Elles se rapprochent depuis l'écran Relevé.
+  const ecritures = ecrituresRapprochables(faits).filter((e) => e.nature !== 'compte');
   const contexte = contexteDepense(faits, maintenant);
 
   // Les factures attendues : un crédit les règle plusieurs semaines après leur

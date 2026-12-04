@@ -1,5 +1,6 @@
 import type { DateISO, Euros } from '../domain/types';
 import type { Echeance } from '../domain/calculs/provisions';
+import { validerPaiement } from '../domain/calculs/paiement';
 import type { NatureDeclaration, PeriodeDeclaree } from '../domain/calculs/declarations.declarees';
 import {
   type PeriodeUrssaf, idAppelDeDeclaration, ordreDesDeclarees
@@ -198,4 +199,41 @@ export function supprimerEcheance(id: string): void {
  */
 export function enregistrerPaiement(id: string, payeeLe: DateISO | null, montantPaye: Euros | null): void {
   modifierEcheance(id, { payeeLe, montantPaye });
+}
+
+/**
+ * Pointe d'un coup plusieurs paiements PASSÉS — tout ou rien, UNE écriture.
+ *
+ * Après avoir daté le solde, des échéances échues restent « non payées » alors
+ * que l'argent est parti : une par une, chaque pointage réécrivait les faits et
+ * une interruption laissait la série à moitié faite. Les règles sont celles du
+ * formulaire (`validerPaiement`), appliquées en mémoire AVANT d'écrire : une
+ * seule ligne refusée et rien n'est modifié. Une échéance déjà payée n'est pas
+ * réécrite — pointer deux fois écraserait sa vraie date.
+ */
+export function enregistrerPaiementsPasses(
+  saisies: readonly { readonly id: string; readonly date: string; readonly montant: string | null }[],
+  aujourdhui: string
+): { readonly ok: true; readonly nombre: number } | { readonly ok: false; readonly id: string; readonly erreur: string } {
+  const actuel = faitsCourants();
+  const paiements = new Map<string, { payeeLe: DateISO; montantPaye: Euros | null }>();
+  for (const saisie of saisies) {
+    const echeance = actuel.echeances.find((e) => e.id === saisie.id);
+    if (echeance === undefined) return { ok: false, id: saisie.id, erreur: 'Cette échéance n’existe plus.' };
+    if (echeance.payeeLe !== null) return { ok: false, id: saisie.id, erreur: 'Cette échéance est déjà payée.' };
+    const verdict = validerPaiement(
+      saisie.date, saisie.montant ?? String(echeance.montant), echeance.montant, aujourdhui
+    );
+    if (!verdict.ok) return { ok: false, id: saisie.id, erreur: verdict.erreur };
+    paiements.set(saisie.id, { payeeLe: verdict.payeeLe, montantPaye: verdict.montantPaye });
+  }
+  if (paiements.size === 0) return { ok: true, nombre: 0 };
+  ecrireFaits({
+    ...actuel,
+    echeances: actuel.echeances.map((e) => {
+      const p = paiements.get(e.id);
+      return p === undefined ? e : avecPeriodeDite({ ...e, ...p });
+    })
+  });
+  return { ok: true, nombre: paiements.size };
 }

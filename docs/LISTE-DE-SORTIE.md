@@ -413,16 +413,28 @@ Cahier des charges transmis : **A** Pilote : ne garder que « Tu peux te verser 
 | Les opérations du relevé dans l'ordre des dates : elles suivent l'ordre d'import (vu au contrôle du lot 28) | ✅ 4/12 — `etatAchats` les range de la plus récente à la plus ancienne (tri stable : à date égale, l'ordre du relevé) ; test `ordre des opérations du relevé`, qui tombe quand le tri est retiré |
 | **Venu du lot 53** : créer une pièce « autre » (celle qu'un client demande) depuis Pièces à fournir — elle n'arrive aujourd'hui que par import | ✅ 4/12 — « Ajouter une pièce » (nom obligatoire), test nommé |
 
-### Lot 55 bis — Le solde juste : « Bénéfice net », mouvements du compte
+### Lot 55 bis — Le solde juste : « Disponible », mouvements du compte
+
+#### État de reprise (4/12, nuit, mis à jour) — à lire en premier par la session qui reprend
+
+**Fait** : PR #384 fusionnée. **PR #385 ouverte, EN BROUILLON, « [EN COURS] »** — vocabulaire (« Disponible » / « Revenu net »), `versementsConnus`, rapprochement d'une ligne de relevé avec une saisie du compte (plus de double compte ; lecteurs de `nature` vérifiés, aller-retour du schéma testé, « déjà versé » une fois), pointage d'un geste des échéances échues (`enregistrerPaiementsPasses`, tout ou rien ; règles extraites dans `validerPaiement`), écart avec la banque au Relevé (`ecartAvecLaBanque`, variations sur la période du relevé). Mutations prouvées : rapprochement signé, tout-ou-rien, fenêtre de l'écart, filtre `compte` du suivi.
+
+**Contrôles faits** : captures regénérées (100) et relues à l'œil — Pilote calme et nuit, Achats, Relevé, Analyse nuit ; `verifier:graphes` couvrait déjà Pilote et Trésorerie (le volet est un panneau, pas un graphe). `controleur-visuel` non lancé : relecture faite à la main. Non capturé : l'aperçu de Réglages › Réserve avec son bouton (il n'apparaît qu'après une saisie).
+
+**Reste avant de sortir du brouillon** : relancer `npm run verifier` (dernier lancement en cours à la rédaction de ce bloc) ; si vert → `ready_for_review`, retirer « [EN COURS] », dire au propriétaire « tu peux fusionner ».
+
+**À soumettre au propriétaire (aucune maquette)** : volet « Mouvements du compte » ; phrase d'écart au Relevé (en démonstration elle annonce −8 387 € : le relevé factice ne contient que 4 lignes alors que les faits comptent d'autres encaissements — c'est le jeu, pas un bug) ; ligne « Disponible, à toi » seule dans la légende du Pilote ; pointage en série sans date ni montant modifiables par ligne (un bouton « à leur date d'échéance »).
+
+**Pièges.** `npm ci` d'abord ; `npm run verifier` > 120 s (arrière-plan) ; un test de synchronisation (`Compte.synchro`) a échoué une fois en CI faute d'attendre le premier passage du moteur (corrigé par `waitFor`) ; un `git checkout` sur un fichier modifié efface le travail non commité ; la lignée de sessions est à la profondeur 7 sur 8 : ne pas créer de relève sans nécessité.
 
 | Ligne | État |
 |---|---|
 | (C) Date du solde posée par un aperçu confirmé, une seule écriture (`ancrerSolde`) ; aperçu = `soldeDerive` (source unique) avec dépenses sans date de paiement et échéances échues non payées | ✅ 4/12 — PR #384 |
-| (A/B) Pilote : « Bénéfice net » = solde − provisions, au clic vers la Trésorerie ; découpage complet, une ligne par provision même à zéro | ✅ 4/12 — nom à arbitrer (homonyme dans l'Analyse) |
+| (A/B) Pilote : « Disponible » = solde − provisions, au clic vers la Trésorerie ; découpage complet, une ligne par provision même à zéro | ✅ 4/12 — **vocabulaire tranché** : « Disponible » (trésorerie) au Pilote, « Revenu net » (ce qui reste pour vivre) dans l'Analyse ; « bénéfice » réservé à la déclaration |
 | Schéma 30 : `mouvementsDuCompte` (frais, intérêts, versement à soi, autre), liste à part ; solde identique à la migration ; solde, provenance, composition, mois clos, « déjà versé » (une fonction, deux sources) ; contrôle d'entrée hostile | ✅ 4/12 — quatre mutations, quatre tests tombés |
 | Volet « Mouvements du compte » (Trésorerie › Banque) | ✅ 4/12 — **sans maquette : à soumettre au propriétaire** |
-| (E) Saisie en série de paiements passés d'échéances ; écart avec la banque quand un relevé est importé | ⬜ |
-| À l'import d'un relevé : proposer d'écarter les saisies à la main de même date et même montant (double compte) | ⬜ |
+| (E) Saisie en série de paiements passés d'échéances (un bouton « Les marquer payées à leur date d'échéance », tout ou rien — date/montant par ligne à soumettre au propriétaire) ; écart avec la banque au Relevé | ✅ 4/12 — PR #385 |
+| Double compte relevé / saisie à la main : par RAPPROCHEMENT (la ligne du relevé propose la saisie de même montant signé ; supprimer la saisie libère la ligne) — et non par écartement | ✅ 4/12 — PR #385 ; la saisie rapprochée compte une fois au solde et à « déjà versé » |
 | Captures regénérées et relues (dont nuit) ; contrôle visuel ; `verifier:graphes` étendu | ⬜ |
 
 #### État de reprise (4/12, soir) — à lire en premier par la session qui reprend

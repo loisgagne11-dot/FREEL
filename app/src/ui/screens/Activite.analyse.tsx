@@ -56,7 +56,7 @@ const DetailDeLaPart = composantALaDemande(() => import('./Activite.analyse.deta
 export type PartOuverte = 'benefice' | 'cotisations' | 'formation' | 'impot' | 'cfe' | 'depenses' | 'journee';
 
 const NOMS: Readonly<Record<PartOuverte, string>> = {
-  benefice: 'Bénéfice net',
+  benefice: 'Revenu net',
   cotisations: 'Cotisations sociales',
   formation: 'Formation professionnelle',
   impot: 'Impôt',
@@ -156,14 +156,14 @@ function CarteBenefice(
       <div className={st.enteteHeros}>
         <p className={st.titreHeros}>
           <span className={st.lab} id={`${id}-titre`}>
-            {avantImpot ? 'Bénéfice net avant impôt' : 'Bénéfice net après impôt'}
+            {avantImpot ? 'Revenu net avant impôt' : 'Revenu net après impôt'}
           </span>
           {/* Au téléphone, l'année au-dessus du chiffre suffit (maquette) : la
               date du jour poussait la commande d'année sur une seconde ligne. */}
           {(!telephone || annee !== anneeCourante) && <span className={st.indication}>{periode}</span>}
         </p>
         {annees.length > 1 && (
-          <div className={st.segment} role="group" aria-label="Année du bénéfice et de sa répartition">
+          <div className={st.segment} role="group" aria-label="Année du revenu net et de sa répartition">
             {annees.map((a) => (
               <button key={a} type="button" className={st.option} aria-pressed={a === annee} onClick={() => onAnnee(a)}>
                 {a}

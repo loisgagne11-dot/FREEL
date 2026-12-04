@@ -34,6 +34,11 @@ export function supprimerMouvementDuCompte(id: string): void {
   const actuel = useFaits.getState().faits;
   ecrireFaits({
     ...actuel,
-    mouvementsDuCompte: actuel.mouvementsDuCompte.filter((m) => m.id !== id)
+    mouvementsDuCompte: actuel.mouvementsDuCompte.filter((m) => m.id !== id),
+    // Une ligne de relevé rapprochée à la saisie supprimée ne doit pas rester
+    // « rapprochée » à rien : elle sortirait du solde ET de la file à traiter,
+    // et l'argent disparaîtrait (même règle que `supprimerDepense`).
+    mouvementsBancaires: actuel.mouvementsBancaires.map((m) =>
+      (m.rapprocheAvec === id ? { ...m, rapprocheAvec: null } : m))
   });
 }

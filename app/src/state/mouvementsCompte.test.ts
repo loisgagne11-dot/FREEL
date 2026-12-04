@@ -7,6 +7,10 @@ import { ajouterMouvementDuCompte, supprimerMouvementDuCompte } from './ecriture
 import { useFaits } from './store';
 import { dateISO, euros, mois } from '../domain/types';
 import { montantSigne, type MouvementDuCompte } from '../domain/calculs/mouvementsCompte';
+import { candidatsPour } from '../domain/calculs/banque';
+import { ecrituresRapprochables } from './selecteurs.achats';
+import { suiviRapprochement } from './selecteurs.achats.suivi';
+import { periodeCourante } from '../domain/calculs/periode';
 
 const ANCRE = dateISO('2026-03-01');
 const MAINTENANT = new Date('2026-06-10T12:00:00');
@@ -145,5 +149,72 @@ describe('ce qui vient d’ailleurs : la liste est hostile', () => {
   it('refuse une entrée qui n’est pas un enregistrement', () => { expect(avec('x')).not.toBeNull(); });
   it('refuse une liste qui n’en est pas une', () => {
     expect(motifRefusExterieur({ ...ancre(), mouvementsDuCompte: {} })).not.toBeNull();
+  });
+});
+
+describe('« versé » est connu avec un relevé OU un versement saisi', () => {
+  it('un versement à soi saisi suffit, sans relevé', async () => {
+    const { versementsConnus } = await import('./selecteurs');
+    expect(versementsConnus(ancre())).toBe(false);
+    expect(versementsConnus(ancre({ mouvementsDuCompte: [mouvement({ date: dateISO('2026-05-03'), nature: 'versementASoi' })] }))).toBe(true);
+  });
+  it('des frais saisis ne disent rien de ce qui a été versé', async () => {
+    const { versementsConnus } = await import('./selecteurs');
+    expect(versementsConnus(ancre({ mouvementsDuCompte: [mouvement({ date: dateISO('2026-05-03'), nature: 'frais' })] }))).toBe(false);
+  });
+});
+
+describe('le double compte relevé / saisie à la main se règle par rapprochement', () => {
+  const fraisSaisis = mouvement({ id: 'saisie-1', date: dateISO('2026-04-05'), montant: euros(-12) });
+  const ligne = (extra: Partial<Faits['mouvementsBancaires'][number]> = {}) => ({
+    id: 'l1', date: dateISO('2026-04-06'), libelle: 'FRAIS FACTICES', montant: euros(-12),
+    rapprocheAvec: null, sansContrepartie: null, ignoree: false, ...extra
+  });
+
+  it('la ligne du relevé propose la saisie de même montant signé, pas une autre de signe contraire', () => {
+    const interets = mouvement({ id: 'saisie-2', date: dateISO('2026-04-06'), montant: euros(12), nature: 'interets' });
+    const faits = ancre({ mouvementsDuCompte: [fraisSaisis, interets], mouvementsBancaires: [ligne()] });
+    const ids = candidatsPour(faits.mouvementsBancaires[0]!, ecrituresRapprochables(faits)).map((c) => c.id);
+    expect(ids).toEqual(['saisie-1']);
+  });
+
+  it('rapprochée à la saisie, la ligne ne s’ajoute pas : 12 € une seule fois', () => {
+    const faits = ancre({
+      mouvementsDuCompte: [fraisSaisis],
+      mouvementsBancaires: [ligne({ rapprocheAvec: 'saisie-1' })]
+    });
+    expect(solde(faits)).toBe(5000 - 12);
+  });
+
+  it('supprimer la saisie libère la ligne : elle revient à traiter, sans « rapprochée à rien »', () => {
+    useFaits.setState({ faits: ancre({
+      mouvementsDuCompte: [fraisSaisis], mouvementsBancaires: [ligne({ rapprocheAvec: 'saisie-1' })]
+    }) });
+    supprimerMouvementDuCompte('saisie-1');
+    expect(useFaits.getState().faits.mouvementsBancaires[0]!.rapprocheAvec).toBeNull();
+  });
+
+  it('« déjà versé » : un versement saisi et sa ligne rapprochée comptent une fois, pas deux', () => {
+    const saisie = mouvement({ id: 'v-saisi', date: dateISO('2026-05-03'), nature: 'versementASoi', montant: euros(-800) });
+    const rapprochee = ligne({ id: 'l2', date: dateISO('2026-05-04'), montant: euros(-800), rapprocheAvec: 'v-saisi' });
+    expect(remunerationDuMois(ancre({ mouvementsDuCompte: [saisie], mouvementsBancaires: [rapprochee] }), mois('2026-05'))).toBe(800);
+    // Sans rapprochement, la ligne classée « rémunération » double la saisie : c'est le piège.
+    const doublee = { ...rapprochee, rapprocheAvec: null, sansContrepartie: 'remuneration' as const };
+    expect(remunerationDuMois(ancre({ mouvementsDuCompte: [saisie], mouvementsBancaires: [doublee] }), mois('2026-05'))).toBe(1600);
+  });
+
+  it('le rapprochement survit au rechargement et à l’import (la référence n’est pas « pendante »)', () => {
+    const faits = ancre({
+      mouvementsDuCompte: [fraisSaisis], mouvementsBancaires: [ligne({ rapprocheAvec: 'saisie-1' })]
+    });
+    const recharge = completerFaits(JSON.parse(JSON.stringify(faits)) as Record<string, unknown>);
+    expect(recharge.mouvementsBancaires[0]!.rapprocheAvec).toBe('saisie-1');
+    expect(motifRefusExterieur(JSON.parse(JSON.stringify(faits)))).toBeNull();
+  });
+
+  it('le suivi du registre ne propose pas de « relier » une dépense à une saisie du compte', () => {
+    const faits = ancre({ mouvementsDuCompte: [fraisSaisis], mouvementsBancaires: [ligne()] });
+    const suivi = suiviRapprochement(faits, periodeCourante('tout'), MAINTENANT);
+    expect(suivi.operations.map((o) => o.action.type)).toEqual(['creer']);
   });
 });

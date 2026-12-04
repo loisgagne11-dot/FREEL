@@ -1,7 +1,7 @@
 import { Suspense, lazy, useMemo, useState } from 'react';
 import { composantALaDemande } from '../composantALaDemande';
 import { useFaits } from '../../state/store';
-import { dateDuJour, soldeEstSuivi } from '../../state/selecteurs';
+import { dateDuJour, versementsConnus } from '../../state/selecteurs';
 import { provenanceSoldeDe } from '../../state/selecteurs.reglages';
 import {
   type LigneDuDu, type ScenarioTresorerie, type TresorerieDouzeMois, SANS_SCENARIO, projectionDuScenario,
@@ -185,7 +185,7 @@ function CarteCascade({ t }: { readonly t: TresorerieDouzeMois }) {
             <>
               {/* Le versé se lit au relevé : sans relevé, il est INCONNU, pas nul. */}
               Déjà versé en {moisSeul(t.moisCourant)}&nbsp;:{' '}
-              {soldeEstSuivi(faits) ? <Montant>{eur(t.verseCeMois)}</Montant> : 'à lire sur ton relevé'}.
+              {versementsConnus(faits) ? <Montant>{eur(t.verseCeMois)}</Montant> : 'à lire sur ton relevé'}.
               {/* Un besoin à zéro ne divise rien : ni besoin, ni autonomie — pas d'« Infinity ». */}
               {besoin > 0 && (
                 <>
