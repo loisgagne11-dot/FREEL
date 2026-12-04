@@ -415,24 +415,17 @@ Cahier des charges transmis : **A** Pilote : ne garder que « Tu peux te verser 
 
 ### Lot 55 bis — Le solde juste : « Disponible », mouvements du compte
 
-#### État de reprise (4/12, nuit) — à lire en premier par la session qui reprend
+#### État de reprise (4/12, nuit, mis à jour) — à lire en premier par la session qui reprend
 
-**Fait et fusionné** : PR #384 (date du solde par aperçu confirmé, `ancrerSolde` ; schéma 30 `mouvementsDuCompte` ; volet « Mouvements du compte » à la Trésorerie › Banque ; Pilote avec découpage). **PR ouverte : #385, EN BROUILLON (draft), « [EN COURS] »** — porte le vocabulaire et la correction `versementsConnus`. **Ne pas la sortir du brouillon** avant que tout soit fini au sens de CLAUDE.md ; alors `ready_for_review` (`gh api -X POST repos/loisgagne11-dot/freel/pulls/385/ccr/ready_for_review`), retirer « [EN COURS] » et DIRE AU PROPRIÉTAIRE « tu peux fusionner ». Tant que ce n'est pas prêt, lui dire « ne fusionne pas ».
+**Fait** : PR #384 fusionnée. **PR #385 ouverte, EN BROUILLON, « [EN COURS] »** — vocabulaire (« Disponible » / « Revenu net »), `versementsConnus`, rapprochement d'une ligne de relevé avec une saisie du compte (plus de double compte ; lecteurs de `nature` vérifiés, aller-retour du schéma testé, « déjà versé » une fois), pointage d'un geste des échéances échues (`enregistrerPaiementsPasses`, tout ou rien ; règles extraites dans `validerPaiement`), écart avec la banque au Relevé (`ecartAvecLaBanque`, variations sur la période du relevé). Mutations prouvées : rapprochement signé, tout-ou-rien, fenêtre de l'écart, filtre `compte` du suivi.
 
-**Règle du propriétaire (4/12, en conversation)** : ne pas mettre une PR « à valider » (prête) si elle ne l'est pas, sauf nécessité ; l'avertir quand il faut ou non fusionner. Ouvrir désormais les PR en brouillon.
+**Contrôles faits** : captures regénérées (100) et relues à l'œil — Pilote calme et nuit, Achats, Relevé, Analyse nuit ; `verifier:graphes` couvrait déjà Pilote et Trésorerie (le volet est un panneau, pas un graphe). `controleur-visuel` non lancé : relecture faite à la main. Non capturé : l'aperçu de Réglages › Réserve avec son bouton (il n'apparaît qu'après une saisie).
 
-**Vocabulaire TRANCHÉ (4/12)** : « Disponible » (trésorerie, solde − provisions) au Pilote, comme à la Trésorerie ; « Revenu net après / avant impôt » (ce qui reste pour vivre) dans l'Analyse ; « bénéfice » réservé à celui de la déclaration (recettes − abattement forfaitaire). Le conseiller approuve la découpe. Source à citer, **exacte à vérifier avant d'écrire** : art. 102 ter du CGI (micro-BNC : abattement de 34 %, minimum 305 €).
+**Reste avant de sortir du brouillon** : relancer `npm run verifier` (dernier lancement en cours à la rédaction de ce bloc) ; si vert → `ready_for_review`, retirer « [EN COURS] », dire au propriétaire « tu peux fusionner ».
 
-**Fait dans #385** : libellés renommés (code, tests, inventaires) ; `versementsConnus` (relevé OU versement à soi saisi) remplace `soldeEstSuivi` aux quatre endroits qui décidaient d'afficher « versé » — mutation prouvée.
+**À soumettre au propriétaire (aucune maquette)** : volet « Mouvements du compte » ; phrase d'écart au Relevé (en démonstration elle annonce −8 387 € : le relevé factice ne contient que 4 lignes alors que les faits comptent d'autres encaissements — c'est le jeu, pas un bug) ; ligne « Disponible, à toi » seule dans la légende du Pilote ; pointage en série sans date ni montant modifiables par ligne (un bouton « à leur date d'échéance »).
 
-**Reste (dans l'ordre, conseiller AVANT chacun)** :
-1. **Double compte relevé / saisie à la main** — par RAPPROCHEMENT, pas suppression ni simple avertissement : une ligne de relevé rapprochée d'un `mouvementDuCompte` est déjà écartée du solde ancré (comme pour les dépenses), et « Déjà versé » la compte une fois. **Vérifier d'abord** ce qui résout `rapprocheAvec` (`candidatsPour`, `ecritures.achats`, `selecteurs.achats*`) : un id qui n'est ni dépense ni recette ne doit pas être lu comme orphelin ni planter.
-2. **Saisie en série de paiements passés d'échéances** : UNE écriture (`ecrireFaits`), règles du paiement existant (`FormulairePaiement`) appliquées en mémoire d'abord ; `payeeLe` par défaut = `echeanceLe`, modifiable ; aperçu par `soldeDerive`.
-3. **Écart avec la banque** quand un relevé est importé : `soldeBancaire(soldeInitial, mouvements non ignorés)` contre `soldeDerive` — deux fonctions existantes, aucune formule nouvelle.
-4. **Captures à regénérer et relire** (Pilote et Analyse : libellés changés depuis les dernières) ; `controleur-visuel` non lancé ; `verifier:graphes` non étendu au Pilote, à la Trésorerie, au volet ; `npm run verifier` complet à relancer avant de livrer.
-5. **À soumettre au propriétaire** : le volet « Mouvements du compte » (aucune maquette) ; la ligne « Disponible, à toi » seule dans la grille de la légende du Pilote (filet au-dessus, pas élégant).
-
-**Pièges.** `npm ci` d'abord ; `npm run verifier` > 120 s (arrière-plan) ; figer l'horloge dans les tests (poste en décembre 2026, démonstration au 10 juin 2026) ; `captures-app/` hors git ; `capturer-app.mjs` : `--port=<libre>` ; le conseiller peut être « surchargé » : réessayer plus tard, ne pas le contourner en silence ; les mouvements de relevé `sansContrepartie` ne se convertissent PAS en faits (double compte) ; un mouvement du compte ne touche QUE le solde (jamais l'encaissé, le CA déclarable, les cotisations).
+**Pièges.** `npm ci` d'abord ; `npm run verifier` > 120 s (arrière-plan) ; un test de synchronisation (`Compte.synchro`) a échoué une fois en CI faute d'attendre le premier passage du moteur (corrigé par `waitFor`) ; un `git checkout` sur un fichier modifié efface le travail non commité ; la lignée de sessions est à la profondeur 7 sur 8 : ne pas créer de relève sans nécessité.
 
 | Ligne | État |
 |---|---|
