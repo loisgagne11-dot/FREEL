@@ -163,6 +163,35 @@
   color: var(--green);
 }
 
+/* ---------- suivi ---------- */
+
+.suivi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+
+.suivi .bouton {
+  min-height: 32px;
+  padding: 0 12px;
+}
+
+.statut {
+  padding: 3px 10px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: var(--tint-2);
+  font-size: 12px;
+  font-weight: 560;
+}
+
+.statut[data-statut='envoye'],
+.statut[data-statut='valide'] {
+  border-color: var(--green-line);
+  background: var(--green-glow);
+}
+
 /* ---------- pied ---------- */
 
 .piedNote {

@@ -355,3 +355,37 @@ describe('sortir le document', () => {
     expect(screen.getByRole('button', { name: 'Imprimer' })).toBeTruthy();
   });
 });
+
+describe('le suivi du compte rendu', () => {
+  it('avance par une DATE : le libellé affiché se lit des dates enregistrées', async () => {
+    semer({ missions: [mission('Client Alpha', { lun: 1 })] });
+    rendre();
+
+    expect(screen.getByText('À envoyer')).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: 'Marquer comme envoyé' }));
+    const suivi = useFaits.getState().faits.suiviCra;
+    expect(suivi).toHaveLength(1);
+    expect(suivi[0]).toMatchObject({ destinataire: 'Client Alpha', valideLe: null, archiveLe: null });
+    expect(suivi[0]?.envoyeLe).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(screen.getByText(/^Envoyé le /)).toBeTruthy();
+  });
+
+  it('« Annuler » défait la dernière étape et redescend le libellé', async () => {
+    semer({ missions: [mission('Client Alpha', { lun: 1 })] });
+    rendre();
+    await userEvent.click(screen.getByRole('button', { name: 'Marquer comme envoyé' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Marquer comme validé' }));
+    expect(screen.getByText(/^Validé le /)).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: 'Annuler' }));
+    expect(screen.getByText(/^Envoyé le /)).toBeTruthy();
+    expect(useFaits.getState().faits.suiviCra[0]?.valideLe).toBeNull();
+  });
+
+  it('n’est pas proposé pour le récapitulatif « tous clients », qui ne part chez personne', async () => {
+    semer({ missions: [mission('Client Alpha', { lun: 1 }), mission('Client Bêta', { mar: 1 })] });
+    rendre();
+    expect(screen.getByRole('group', { name: 'Suivi de ce compte rendu' })).toBeTruthy();
+    await userEvent.selectOptions(screen.getByLabelText('Destinataire'), '\u0000tous');
+    expect(screen.queryByRole('group', { name: 'Suivi de ce compte rendu' })).toBeNull();
+  });
+});
