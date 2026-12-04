@@ -376,6 +376,32 @@ Tout est consigné dans les trois inventaires (`AUDIT-GRAPHES-ET-INDICATEURS` 4/
 
 ### Lot 55 — Listes, formulaires, clôture du mois
 
+#### État de reprise (4/12, fin d'après-midi) — à lire en premier par la session qui reprend
+
+**Fait et fusionné.** Lot 54 (PR #380 : `verifier:palette`, `verifier:graphes`, texte de graphique ≥ 12 px mesuré au rendu, débordement de la Trésorerie à 390 px corrigé). Lot 55, deux PR fusionnées (#381, #382) : les opérations du relevé dans l'ordre des dates (test nommé) et **trois maquettes** dans `docs/design/direction/` : `cloture-du-mois.html`, `factures-liste.html`, `simulateurs-colonnes.html`. La branche est alignée sur `main`, **aucune PR ouverte**.
+
+**Décision du propriétaire reçue en conversation (4/12) : « OK pour tout »** — les trois maquettes sont validées, avec mes réponses à ses trois questions : (1) clôture : l'ordre des quatre étapes tient (journées, comptes rendus, factures, déclaration), l'envoi du compte rendu par courriel **reste au lot 44** (PDF seulement ici) ; (2) factures : **une action visible par ligne selon l'état** (brouillon → reprendre ; envoyée → enregistrer le règlement ; en retard → relancer ; encaissée → aucune), le reste dans le détail au clic, cibles de 44 px au téléphone ; (3) simulateurs : saisie à gauche / résultat collant à droite au bureau, **bandeau de résultat collant au-dessus de la saisie au téléphone**, même gabarit pour les trois simulateurs (versement libératoire, CFE, impôt).
+
+**Reste : CODER les trois écrans, d'après les maquettes** (une PR, « [EN COURS] » au premier commit, ouverte dès le premier commit ; ou une PR par écran si le budget d'entrée l'exige). Chaque état de la clôture se **dérive** (invariant 2 : rien de stocké) à partir des journées, des comptes rendus, des factures et des déclarations existants ; ne rien inventer de nouveau dans `faits`. Reste aussi la ligne « pièce autre » (Pièces à fournir) du même lot. Puis mettre à jour les trois inventaires, regénérer et relire les captures (390 px et bureau, calme et nuit), contrôle visuel, `npm run verifier` complet sur la tête finale, CI verte, retirer « [EN COURS] » et DIRE au propriétaire de fusionner.
+
+**Ensuite, dans l'ordre :** lot 47 (facture électronique, **avant le 01/09/2027** : commencer par relever sur une source officielle ce que la plateforme accepte), puis 37, 39, 40… voir le tableau d'ordre. Budget d'entrée libre : environ 10 Ko (les écrans arrivent à la demande : une nouvelle page = son propre morceau).
+
+**Écarts ouverts à ne pas oublier (au propriétaire).**
+- Palette : impôt/TVA se confondent en protanopie (ΔE 1,9 en sombre) ; l'écran les pose parfois côte à côte (URSSAF à zéro dans une barre empilée) et la barre du héros du Pilote ne nomme pas ses segments violet et bleu — nommer chaque segment, ou re-nuancer une teinte (jeton de tous les écrans). Décision non prise.
+- Lot 52 (sans réponse) : « 23,5 jours à produire » contre « 46 jours signés » (Carnet) ; carte du flux qui répète « À te verser » ; Pilote sans commande de période. Lot 50 : l'encaissé d'un mois facture par facture dans l'Analyse, et « Ce que le mois devrait rapporter ».
+- « Enveloppes en liste, repliée quand tout est couvert » : le repli n'a pas été constaté (◐ au lot 54).
+- Règle 6 : le commit a76c17a porte un `Co-Authored-By` avec un nom de modèle, et `.claude/settings.json` un identifiant de modèle ; rien n'a été réécrit.
+
+**Pièges.**
+- `cd app && npm ci` d'abord (rien n'est installé dans un conteneur neuf) ; `npm run build` avant `verifier:graphes` / `verifier:responsive`. `verifier` complet : plus de 120 s — le lancer en arrière-plan.
+- Fige l'horloge dans tout test et toute sonde : le poste est en décembre 2026, la démonstration au 10 juin 2026.
+- La responsive du dépôt tourne à **compte vide** : elle ne voit pas un débordement qui n'apparaît que sur la démonstration (la Trésorerie débordait de 32 px). `verifier:graphes` mesure la largeur sur la démonstration pour sept écrans ; y ajouter les écrans touchés.
+- Un `capturer-app.mjs` lancé en arrière-plan garde le port 4174 : passer `--port=<libre>`, ou tuer `vite preview`.
+- Une capture pleine page cache le milieu derrière la barre d'onglets fixe : relire la carte seule (`locator(...).screenshot()` avec la barre masquée).
+- `captures-app/` n'est pas suivi par git ; les maquettes se rendent avec Playwright (`file://…`).
+- Après une fusion de PR, tout commit poussé ensuite n'est pas dans cette PR : rebaser sur `origin/main` (force-with-lease permis) et ouvrir une nouvelle PR.
+
+
 | Ligne | État |
 |---|---|
 | Factures en table dense, une action visible par ligne, le reste dans le détail | ◐ 4/12 — **maquette soumise, pas codée** : `design/direction/factures-liste.html` (table au bureau, cartes au téléphone). L'action visible suit l'état (brouillon → reprendre, envoyée → enregistrer le règlement, en retard → relancer, encaissée → aucune) ; revoir, corriger la date, avoir et pièce jointe passent dans le détail au clic. À valider : cette correspondance état → action |
