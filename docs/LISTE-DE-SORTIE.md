@@ -666,6 +666,10 @@ l'affichage et la reprise.
 | TVA : calendrier de la CA3 (entreprise individuelle par initiale), fin du régime simplifié au 01/01/2027 ; TVA autoliquidée d'un franchisé à la date de la CA3, en hypothèse dite | ◐ 20/11 — calculé (CIBS A161-29, CA12 au 04/05/2027 puis CA3 trimestrielle, mensuelle sur option ; acomptes au-delà de 1 000 €, sans jour inventé) et à l'écran (lot 53, phase 3 : ligne, frise, dossier, « date calculée »). *Reste* : le régime de 2026 (`regimeTva`) et l'option mensuelle (`ca3Mensuelle`) n'ont pas encore de champ — ils gardent leur défaut ; le nom de l'exploitant se saisit dans le dossier TVA, pas dans Réglages. CGI 269 et les articles 66 et 196 de la directive cités sans avoir été ouverts : Légifrance et EUR-Lex refusent la lecture automatisée |
 | Barèmes restants de L10 : profil CIPAV (demande un type d'activité au schéma), plafond de revenu fiscal de référence du versement libératoire, seuils de TVA spécifiques ; mention de franchise : **faite au lot 46** (datée, sources divergentes, revérification avant le 01/01/2027) | ⬜ |
 
+### État de reprise (4/12, très tard) — à lire en premier par la session qui reprend
+
+**Fait** : #386 fusionnée. **PR ouverte : #387** (lot 37, EN BROUILLON). Livré : schéma 31 (`Client.lieuParDefaut`, `Faits.suiviCra`), migration descendante, validation d'entrée, lecteur unique `journeesDuMois`, champ « Lieu habituel » dans la fiche client, tests et mutations (selecteurs.cloture.test.ts). Affichage du suivi livré (accord du propriétaire 4/12). **Reste** : `npm run verifier` complet, contrôle visuel, puis `ready_for_review` et « tu peux fusionner ». Lignée à 8/8 : pas de relève possible.
+
 ### État de reprise (4/12, nuit) — à lire en premier par la session qui reprend
 
 **Fait et fusionné** : lot 55 bis (PR #384, #385). **PR ouverte : #386** (lot 47, docs seuls : sources de la facturation électronique + report). **Décision du propriétaire reçue en conversation (4/12)** : il émet ses factures sur sa plateforme agréée (Tiime, nom à garder hors du dépôt) ; FREEL n'a pas à émettre de facture électronique « pour le moment dans cette configuration » ; d'autres utilisateurs peuvent choisir d'autres plateformes. **Lot 47 reporté** (⏸). La PR #386 ne contient que de la documentation : quand son CI est vert, `ready_for_review` (`gh api -X POST repos/loisgagne11-dot/freel/pulls/386/ccr/ready_for_review`) et dire au propriétaire « tu peux fusionner » ; avant, « ne fusionne pas ».
@@ -730,8 +734,8 @@ le test mord.
 |---|---|---|---|
 | « Ce que Freel remarque » | ⬜ | Seul « Le mois en chiffres » est livré | 36 |
 | Onglet Missions : avancement `j / j` et filtres par statut | ◐ | CA, encaissé, reste, TJM et statut affichés ; ni avancement en jours ni filtre | 36 |
-| Lieu par défaut sur le client | ⬜ | Aucun `lieuParDefaut` ; les journées reprises restent « sans lieu » (l'ancienne application n'en avait pas) | 37 |
-| Statut d'un CRA (envoyé, validé, archivé) | ⬜ | Aucun champ « envoyé » au schéma | 37 |
+| Lieu par défaut sur le client | ✅ | `Client.lieuParDefaut` (schéma 31), champ de la fiche client ; complète les journées sans lieu à la lecture, CRA et clôture par le même chemin | 37 |
+| Statut d'un CRA (envoyé, validé, archivé) | ✅ | `suiviCra` : trois dates par mois et destinataire, statut dérivé (`statutCra`) ; ligne « Suivi » du générateur (À envoyer → Envoyé → Validé → Archivé, « Annuler l’envoi/la validation… » défait la dernière étape) ; absent du récapitulatif tous clients | 37 |
 | Composition au clic du TJM effectif et de la marge nette | ⬜ | `Composition` n'est pas importé par Activité | 36 |
 
 ### Facturer / Facture

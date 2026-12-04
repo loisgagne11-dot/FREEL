@@ -5,6 +5,7 @@ import { pourDestinataire, syntheseHebdomadaire } from '../../domain/calculs/cra
 import { destinatairesDuMois, journeesDuMois } from '../../state/selecteurs.cra';
 import { useFaits } from '../../state/store';
 import { noterSemaineCra } from '../../state/ecritures.activite';
+import { SuiviCra } from './Outils.cra.suivi';
 import { DocumentCra } from '../documents/DocumentCra';
 import { enJours, modeleDuCra, plageDeSemaine } from '../documents/modeleCra';
 import { Apercu, useSortieDocument } from '../documents/Apercu';
@@ -253,6 +254,10 @@ export function GenerateurCra({ ouvert, onFermer, annee }: ProprietesGenerateurC
               Ce document expose à chaque client le volume consacré aux autres.
               Il sert de récapitulatif ; pour l’envoyer, choisis un client.
             </p>
+          )}
+
+          {destinataire !== null && synthese.semaines.length > 0 && (
+            <SuiviCra mois={m} destinataire={destinataire} />
           )}
 
           {synthese.semaines.length === 0

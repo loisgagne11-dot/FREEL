@@ -36,7 +36,7 @@ import type { DateISO, Euros } from '../domain/types';
 import type { MotifSansContrepartie, MouvementBancaire } from '../domain/calculs/banque';
 import type { NatureDeclaration, PeriodeDeclaree } from '../domain/calculs/declarations.declarees';
 import { ordreDesDeclarees, periodeSelonLeMoisDeLAppel } from '../domain/calculs/declarations';
-import type { AjustementJour, Ajustements, Rythme } from '../domain/calculs/planning';
+import { LIEUX, type AjustementJour, type Ajustements, type Lieu, type Rythme } from '../domain/calculs/planning';
 import type { Echeance } from '../domain/calculs/provisions';
 import {
   FORMULE_PAR_DEFAUT, echeanceDe, formuleDepuisJours, formuleOuNull
@@ -520,7 +520,12 @@ function clientsDuSchema12(brut: unknown): readonly Client[] {
     const jours = typeof o['delaiPaiementJours'] === 'number' ? o['delaiPaiementJours'] : null;
     return [{
       ...(o as unknown as Client),
-      delaiPaiement: deja ?? (jours === null ? FORMULE_PAR_DEFAUT : formuleDepuisJours(jours))
+      delaiPaiement: deja ?? (jours === null ? FORMULE_PAR_DEFAUT : formuleDepuisJours(jours)),
+      // Schéma 31 : le champ vit dans un ÉLÉMENT de liste, que ni la fusion de
+      // surface ni `completerFaitsCourants` ne descendent. Un lieu illisible
+      // devient `null` (« pas de défaut »), jamais un lieu deviné.
+      lieuParDefaut: (LIEUX as readonly unknown[]).includes(o['lieuParDefaut'])
+        ? o['lieuParDefaut'] as Lieu : null
     }];
   });
 }

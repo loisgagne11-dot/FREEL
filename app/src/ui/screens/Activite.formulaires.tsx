@@ -14,7 +14,7 @@ import { Info } from '../components/Info';
 import { entiteVide } from '../../state/schema.entite';
 import type { Client, ClientOperationnel, Mission } from '../../state/schema';
 import {
-  JOURS_SEMAINE as JOURS_DE_LA_SEMAINE, type JourDeSemaine, type Rythme
+  JOURS_SEMAINE as JOURS_DE_LA_SEMAINE, type JourDeSemaine, type Lieu, type Rythme
 } from '../../domain/calculs/planning';
 import {
   FORMULE_PAR_DEFAUT, type FormuleDelai
@@ -104,7 +104,8 @@ export function FormulaireClient(
     email: existant?.email ?? '',
     delaiPaiement: existant?.delaiPaiement ?? FORMULE_PAR_DEFAUT,
     pays: existant?.pays ?? '',
-    tvaIntracom: existant?.tvaIntracom ?? ''
+    tvaIntracom: existant?.tvaIntracom ?? '',
+    lieuParDefaut: existant?.lieuParDefaut ?? null
   }));
   const [erreur, setErreur] = useState<string | null>(null);
 
@@ -155,6 +156,18 @@ export function FormulaireClient(
         valeur={saisie.delaiPaiement}
         onChange={(delaiPaiement) => setSaisie({ ...saisie, delaiPaiement })}
       />
+
+      <Champ id={`${idChamp}-lieu`} libelle="Lieu habituel des journées"
+        aide="Les journées dont tu n'as pas dit où elles se passent s'en complètent, dans le compte rendu comme à la clôture. Une journée qui a son propre lieu le garde.">
+        <select id={`${idChamp}-lieu`} value={saisie.lieuParDefaut ?? ''}
+          onChange={(e) => setSaisie({
+            ...saisie, lieuParDefaut: e.target.value === '' ? null : e.target.value as Lieu
+          })}>
+          <option value="">Pas de lieu par défaut</option>
+          <option value="teletravail">Télétravail</option>
+          <option value="sur_site">Sur site</option>
+        </select>
+      </Champ>
 
       <Champ id={`${idChamp}-email`} libelle="Courriel">
         <input id={`${idChamp}-email`} type="email" value={saisie.email}

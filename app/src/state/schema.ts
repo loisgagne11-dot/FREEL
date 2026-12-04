@@ -25,6 +25,8 @@ import type { PieceAFournir } from '../domain/calculs/pieces';
 import type { MouvementDuCompte } from '../domain/calculs/mouvementsCompte';
 import type { PeriodeOptionVl } from '../domain/calculs/optionVl';
 import type { ModeEmission } from '../domain/calculs/emission';
+import type { Lieu } from '../domain/calculs/planning';
+import type { SuiviCra } from '../domain/calculs/suiviCra';
 
 /**
  * La dépense est définie par le domaine, pas par le schéma.
@@ -83,8 +85,15 @@ export type { PieceAFournir };
  * le document que FREEL reconstruirait, le numéro de Tiime en tête — un faux
  * —, et effacerait au premier renvoi le mois que chaque facture couvre. Elle
  * doit refuser le dossier.
+ *
+ * 31 (lot 37) : le lieu par défaut d'un client (`Client.lieuParDefaut`) et le
+ * suivi des comptes rendus (`Faits.suiviCra`, trois dates par mois et
+ * destinataire). Une version antérieure compterait « sans lieu » des journées
+ * que le client situe d'avance, laisserait renvoyer un CRA déjà validé — puis,
+ * au premier renvoi, effacerait le lieu et les trois dates. Elle doit refuser
+ * le dossier.
  */
-export const VERSION_SCHEMA = 30 as const;
+export const VERSION_SCHEMA = 31 as const;
 export const CLE_STOCKAGE = 'freel.faits.v1' as const;
 /** Instantané pris avant la première écriture, pour pouvoir revenir en arrière. */
 export const CLE_INSTANTANE_AVANT_MIGRATION = 'freel.instantane.avant-migration.v1' as const;
@@ -249,6 +258,16 @@ export interface Client {
   readonly pays: string;
   /** Numéro de TVA intracommunautaire du client. Obligatoire sur la DES. */
   readonly tvaIntracom: string;
+  /**
+   * Où ce client voit travailler, d'ordinaire. Les journées dont le lieu n'est
+   * pas renseigné s'en complètent À LA LECTURE (`journeesDuMois`) : rien n'est
+   * recopié dans le planning, et une journée au lieu explicite garde le sien.
+   * Absent ou `null` : aucun défaut, les journées restent « sans lieu » — comportement
+   * d'avant le schéma 31. Facultatif au type — comme `Ajustement.lieu` —, pour ne
+   * pas obliger chaque constructeur de client à le dire ; la migration le pose
+   * à `null` dans chaque élément.
+   */
+  readonly lieuParDefaut?: Lieu | null;
 }
 
 export interface Mission {
@@ -675,6 +694,8 @@ export interface Faits {
    * reconstruire à chaque lecture.
    */
   readonly notesCra: readonly NoteCra[];
+  /** Envoyé / validé / archivé, par dates. Le statut se dérive : `statutCra`. */
+  readonly suiviCra: readonly SuiviCra[];
   /**
    * Les opérations du compte, importées depuis un relevé.
    *
@@ -852,7 +873,7 @@ export function faitsVides(): Faits {
   return {
     version: VERSION_SCHEMA,
     entreprise: entrepriseVide(),
-    clients: [], missions: [], recettes: [], depenses: [], conges: [], notesCra: [],
+    clients: [], missions: [], recettes: [], depenses: [], conges: [], notesCra: [], suiviCra: [],
     mouvementsBancaires: [], mouvementsDuCompte: [], periodesUrssafAjoutees: [],
     soldeInitial: 0 as Euros, soldeInitialAu: null, reserve: 0 as Euros, besoinMensuel: 0 as Euros,
     objectifCaAnnuel: null,
@@ -911,7 +932,7 @@ export function motifRefusFaits(brut: unknown): string | null {
   // `echeances` manquait à cette liste : un `echeances: {}` passait, puis
   // faisait tomber l'échéancier au premier `filter`.
   const listes = [
-    'clients', 'missions', 'recettes', 'depenses', 'conges', 'notesCra',
+    'clients', 'missions', 'recettes', 'depenses', 'conges', 'notesCra', 'suiviCra',
     'mouvementsBancaires', 'mouvementsDuCompte', 'periodesUrssafAjoutees', 'periodesDeclarees', 'echeances', 'pieces'
   ] as const;
   for (const cle of listes) {
@@ -1031,7 +1052,7 @@ const illisible = (cle: string, i: number): string =>
  */
 function motifRefusElements(o: Record<string, unknown>, version: number): string | null {
   const enregistrements = [
-    'clients', 'missions', 'recettes', 'depenses', 'notesCra',
+    'clients', 'missions', 'recettes', 'depenses', 'notesCra', 'suiviCra',
     'mouvementsBancaires', 'mouvementsDuCompte', 'periodesUrssafAjoutees', 'echeances', 'pieces'
   ] as const;
   for (const cle of enregistrements) {

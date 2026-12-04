@@ -1927,3 +1927,8 @@ Corps remonté à 12 px dans les graphes (Pilote : repères de la courbe ; Activ
 | Trésorerie, carte Banque | aucune | ◐ un second bouton « Mouvements du compte » ouvre un volet (`Sheet` panneau) : formulaire à quatre champs, liste, limite dite. À soumettre au propriétaire |
 | Réglages › Réserve | aucune | ◐ la date du solde ne s'écrit plus à la volée : aperçu puis « Dater le solde » |
 | Relevé, phrase d'écart avec la banque | aucune | ◐ une phrase sous les quatre chiffres ; absente quand le contrôle est impossible. **À soumettre au propriétaire** (aucune maquette) |
+
+
+### Lot 37 (4/12) — générateur de compte rendu : ligne « Suivi »
+
+Une ligne sous le sélecteur de destinataire : pastille de statut (À envoyer / Envoyé le … / Validé le … / Archivé le …), bouton de l'étape suivante, « Annuler ». Dessinée d'après la planche et soumise au propriétaire avant d'être codée (accord reçu le 4/12). Absente du récapitulatif tous clients. Capture : `calme-activite-compte-rendu-atelier.png`, relue.

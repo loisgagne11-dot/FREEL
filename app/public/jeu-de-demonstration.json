@@ -19,7 +19,7 @@
     "invalide) — invariant n°6 : le dépôt est public, aucune donnée personnelle",
     "n'y entre."
   ],
-  "version": 30,
+  "version": 31,
   "entreprise": {
     "nom": "Atelier de démonstration",
     "prenom": "Camille",
@@ -59,7 +59,8 @@
       "email": "compta@studio-lumen.demo",
       "delaiPaiement": "fdm_30",
       "pays": "FR",
-      "tvaIntracom": ""
+      "tvaIntracom": "",
+      "lieuParDefaut": null
     },
     {
       "id": "cl-novak",
@@ -69,7 +70,8 @@
       "email": "facturation@atelier-novak.demo",
       "delaiPaiement": "fdm_45",
       "pays": "FR",
-      "tvaIntracom": ""
+      "tvaIntracom": "",
+      "lieuParDefaut": null
     },
     {
       "id": "cl-kessler",
@@ -79,7 +81,8 @@
       "email": "contact@maison-kessler.demo",
       "delaiPaiement": "fdm_30",
       "pays": "FR",
-      "tvaIntracom": ""
+      "tvaIntracom": "",
+      "lieuParDefaut": null
     },
     {
       "id": "cl-brasserie",
@@ -89,7 +92,8 @@
       "email": "gerance@vent-ouest.demo",
       "delaiPaiement": "fdm_30",
       "pays": "FR",
-      "tvaIntracom": ""
+      "tvaIntracom": "",
+      "lieuParDefaut": null
     }
   ],
   "missions": [
@@ -967,6 +971,7 @@
       "texte": "Préparation des livrables · corrections finales"
     }
   ],
+  "suiviCra": [],
   "mouvementsDuCompte": [],
   "mouvementsBancaires": [
     {

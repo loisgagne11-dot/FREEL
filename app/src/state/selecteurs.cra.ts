@@ -51,6 +51,12 @@ export function journeesDuMois(
   const annee = Number(m.slice(0, 4));
   const feries = new Set<string>(joursFeries(annee, zone));
 
+  // Le lieu par défaut du client facturé complète une journée SANS lieu, à la
+  // lecture : ni le CRA ni le décompte de clôture ne lisent le planning par
+  // un autre chemin, donc ils ne peuvent pas diverger (« 3 j sans lieu » à la
+  // clôture, 0 sur le document). Un lieu explicite l'emporte toujours.
+  const lieuDefaut = new Map(faits.clients.map((c) => [c.nom, c.lieuParDefaut ?? null]));
+
   const conges: Record<string, number> = {};
   for (const c of faits.conges) conges[c.date] = c.quotite;
 
@@ -64,13 +70,14 @@ export function journeesDuMois(
       // lui qui signe. À défaut, celui qui facture — une mission ordinaire n'a
       // jamais eu à saisir de client opérationnel.
       const client = entite.nom !== '' ? entite.nom : mission.clientNom;
+      const parDefaut = lieuDefaut.get(mission.clientNom) ?? null;
       return planning
         .filter((j: JourPlanifie) => j.retenu > 0)
         .map((j: JourPlanifie) => ({
           date: j.date as DateISO,
           client,
           quotite: j.retenu,
-          lieu: j.lieu
+          lieu: j.lieu ?? parDefaut
         }));
     }));
 }

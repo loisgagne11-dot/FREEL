@@ -10,6 +10,7 @@
 import { MONTANT_MAX } from '../infra/bornes';
 import type { NatureDeclaration } from '../domain/calculs/declarations.declarees';
 import type { PieceAFournir } from '../domain/calculs/pieces';
+import { LIEUX } from '../domain/calculs/planning';
 import { NATURES_MOUVEMENT_COMPTE } from '../domain/calculs/mouvementsCompte';
 import { VERSION_SCHEMA, motifRefusFaits } from './schema';
 
@@ -37,7 +38,7 @@ const CLES_INTERDITES: ReadonlySet<string> = new Set(['__proto__', 'constructor'
 export function motifRefusExterieur(brut: unknown): string | null {
   return motifRefusFaits(brut) ?? motifRefusChampsDuSchema25(brut) ?? motifRefusChampsDuSchema26(brut)
     ?? motifRefusChampsDuSchema27(brut) ?? motifRefusChampsDuSchema28(brut) ?? motifRefusChampsDuSchema29(brut)
-    ?? motifRefusMouvementsDuCompte(brut) ?? motifRefusValeurs(brut);
+    ?? motifRefusMouvementsDuCompte(brut) ?? motifRefusChampsDuSchema31(brut) ?? motifRefusValeurs(brut);
 }
 
 /**
@@ -56,6 +57,30 @@ function motifRefusMouvementsDuCompte(brut: unknown): string | null {
       || typeof m['nature'] !== 'string'
       || !(NATURES_MOUVEMENT_COMPTE as readonly string[]).includes(m['nature'])) {
       return `Le mouvement du compte n° ${i + 1} est illisible : rien n’a été chargé.`;
+    }
+  }
+  return null;
+}
+
+/**
+ * Les champs apparus au schéma 31, contrôlés quelle que soit la version
+ * annoncée. Un lieu hors de la liste ne se ventilerait ni en télétravail ni
+ * sur site : la journée retomberait dans « sans lieu » sans un mot ; une date
+ * illisible ferait afficher « Validé le Invalid Date » sur un document signé.
+ */
+function motifRefusChampsDuSchema31(brut: unknown): string | null {
+  if (!estObjet(brut)) return null;
+  for (const [i, c] of elements(brut['clients']).entries()) {
+    const lieu = estObjet(c) ? c['lieuParDefaut'] : null;
+    if (lieu != null && !(LIEUX as readonly unknown[]).includes(lieu)) {
+      return `Le lieu par défaut du client n° ${i + 1} est illisible : rien n’a été chargé.`;
+    }
+  }
+  for (const [i, s] of elements(brut['suiviCra']).entries()) {
+    if (!estObjet(s) || typeof s['mois'] !== 'string' || !FORME_MOIS.test(s['mois'])
+      || typeof s['destinataire'] !== 'string'
+      || !dateOuNul(s['envoyeLe']) || !dateOuNul(s['valideLe']) || !dateOuNul(s['archiveLe'])) {
+      return `Le suivi du compte rendu n° ${i + 1} est illisible : rien n’a été chargé.`;
     }
   }
   return null;
