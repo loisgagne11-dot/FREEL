@@ -380,8 +380,8 @@ Tout est consigné dans les trois inventaires (`AUDIT-GRAPHES-ET-INDICATEURS` 4/
 |---|---|
 | Factures en table dense, une action visible par ligne, le reste dans le détail | ⬜ |
 | Simulateurs en deux colonnes : saisie à gauche, résultat à droite | ⬜ |
-| « Clôturer le mois » : vérifier les journées, compte rendu par client, factures du mois, dépôt et envoi — depuis un seul endroit | ⬜ |
-| Les opérations du relevé dans l'ordre des dates : elles suivent l'ordre d'import (vu au contrôle du lot 28) | ⬜ |
+| « Clôturer le mois » : vérifier les journées, compte rendu par client, factures du mois, dépôt et envoi — depuis un seul endroit | ◐ 4/12 — **maquette soumise, pas codée** : `design/direction/cloture-du-mois.html` (téléphone et bureau) ; quatre étapes dérivées (journées, comptes rendus, factures, déclaration), un état = un signe et un mot, rien de stocké. À valider : l'ordre des étapes, et que « envoi » du compte rendu par courriel reste au lot 44 (ici : PDF seulement) |
+| Les opérations du relevé dans l'ordre des dates : elles suivent l'ordre d'import (vu au contrôle du lot 28) | ✅ 4/12 — `etatAchats` les range de la plus récente à la plus ancienne (tri stable : à date égale, l'ordre du relevé) ; test `ordre des opérations du relevé`, qui tombe quand le tri est retiré |
 | **Venu du lot 53** : créer une pièce « autre » (celle qu'un client demande) depuis Pièces à fournir — elle n'arrive aujourd'hui que par import | ⬜ |
 
 ### Lot 47 — Facture électronique : émission (avant le 01/09/2027)

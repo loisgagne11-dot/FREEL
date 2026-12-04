@@ -121,7 +121,10 @@ export function etatAchats(
     resume: resumerDepenses(retenues, contexte),
     banqueReliee: soldeEstSuivi(faits),
     resumeBanque: resumerRapprochement(faits.mouvementsBancaires, ecritures),
-    mouvements: faits.mouvementsBancaires,
+    // Du plus récent au plus ancien : `faits.mouvementsBancaires` suit l'ordre d'import, et un
+    // relevé importé en deux fois montrait mai sous juin. `sort` est stable : à date égale, l'ordre
+    // d'import (celui du relevé de la banque) reste.
+    mouvements: [...faits.mouvementsBancaires].sort((x, y) => y.date.localeCompare(x.date)),
     candidats: new Map(
       faits.mouvementsBancaires.map((m) => [m.id, candidatsPour(m, ecritures)])
     ),

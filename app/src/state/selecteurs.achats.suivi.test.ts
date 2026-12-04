@@ -156,3 +156,20 @@ describe('tuiles', () => {
     expect(t.recurrentTtc).toBe(62);
   });
 });
+
+describe('ordre des opérations du relevé', () => {
+  // Vu au contrôle du lot 28 : la liste suivait l'ordre d'import du fichier. Un relevé
+  // importé en deux fois (juin puis mai) montrait mai sous juin, et le plus récent n'était
+  // plus en tête. À date égale, l'ordre d'import est conservé (tri stable).
+  it('range les opérations de la plus récente à la plus ancienne, quel que soit l’ordre d’import', () => {
+    const etat = etatAchats(faits({
+      mouvementsBancaires: [
+        mvt({ id: 'a', date: dateISO('2026-05-03') }),
+        mvt({ id: 'b', date: dateISO('2026-06-12') }),
+        mvt({ id: 'c', date: dateISO('2026-06-12') }),
+        mvt({ id: 'd', date: dateISO('2026-05-28') })
+      ]
+    }), MAINTENANT);
+    expect(etat.mouvements.map((m) => m.id)).toEqual(['b', 'c', 'd', 'a']);
+  });
+});
