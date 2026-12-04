@@ -102,9 +102,9 @@ du compte avant tout nouveau changement de schéma, le reste avant l'ouverture.
 | 13 | 31 | Une mission à plusieurs clients | ✅ fini le 16/11 : calcul (PR #343, schéma 24), écrans (PR #344) |
 | 14 | 48 | Mission enrichie et carnet de commandes | ✅ livré le 21/11, en commits locaux (A schéma 27 et règles, B écran, C téléphone, D « à faire ») ; deux restes rangés ci-dessous — le facturé hors fenêtre, « Devis envoyé le » |
 | 15 | 49 | Trésorerie à douze mois | ✅ livré le 21/11, en commits locaux (A1 schéma 28 et décision 24, A2 calculs, B écran, C téléphone, D « et si ») ; placements sans maquette à montrer (seuils, vue Année) ; restes rangés ci-dessous |
-| 16 | 50 | Ce que je gagne vraiment | ⬜ |
-| 17 | 52 | Le Pilote en quatre réponses | ⬜ |
-| 18 | 54 | Graphiques | ⬜ |
+| 16 | 50 | Ce que je gagne vraiment | ✅ fini le 29/11 (PR #373, #375, #376, #377) |
+| 17 | 52 | Le Pilote en quatre réponses | ◐ fusionné le 4/12 (PR #379) ; restes : « ≈ » et état de déclaration des échéances, ligne unique de « À faire », nom du client sur chaque ligne, carnet signé vs à produire — voir l'état de reprise du 4/12 |
+| 18 | 54 | Graphiques | ◐ en cours le 4/12 (PR #380) : palette mesurée, texte de graphique mesuré à 390 px ; écarts ouverts dans le tableau du lot |
 | 19 | 55 | Listes, formulaires, clôture du mois | ⬜ |
 | 20 | 47 | Facture électronique : émission — **avant le 01/09/2027** | ⬜ |
 | 21 | 37 | Lieu par défaut du client ; état d'un compte rendu | ⬜ |
@@ -342,13 +342,37 @@ ajouter l'adresse de l'application aux « Redirect URLs » (mot de passe oublié
 | **Écarts à faire valider par le propriétaire** | ⬜ (1) le navigateur de mois vit à la carte du flux de la Trésorerie, qui porte donc deux commandes (bascule de vue, mois du flux) ; (2) la Trésorerie répète « À te verser » et un second « Verser » dans la carte du flux — à retirer de `FluxCard` ; (3) actions rapides retirées, plus de personnalisation |
 | Entrée mesurée | ✅ 79,88 → 69,84 Ko ; `npm run verifier` vert |
 
+### État de reprise (4/12) — à lire en premier par la session qui reprend
+
+**Fait et fusionné.** PR #378 (« En cours » des Obligations, réglage du conseiller) et PR #379 (lot 52, le Pilote : héros seul, quatre cases différées, gestes du téléphone, flux du mois déménagé à la Trésorerie avec ses gestes, actions rapides et carte Santé retirées ; entrée 79,88 → 69,84 Ko). La branche est alignée sur `main`, aucune PR ouverte.
+
+**Reste du lot 52 (le propriétaire a fusionné sans répondre aux trois questions ; les traiter comme ouvertes).**
+1. Échéances : « ≈ » sur un montant estimé et état de déclaration (« à déclarer », « 2ᵉ trimestre ») — demande de dire, dans `LigneDuDu`, si le dû est appelé ou estimé (domaine, `selecteurs.tresorerie`).
+2. « À faire » : une ligne reste plus haute que la maquette (état, contexte, levier) ; le contexte ne se tronque PAS (la règle de dépôt de la TVA par initiale s'y coupait). Au téléphone le bouton passe sous le texte (décision du 20/11).
+3. Carnet : la case Activité dit « 23,5 jours à produire », la maquette « 46 jours signés » — deux notions, à arbitrer avec le propriétaire.
+4. La carte du flux (Trésorerie) répète « À te verser » et un second « Verser » ; la retirer de `FluxCard` demande d'abord de loger « à mettre de côté pour l'impôt » (`impotAMettreDeCote`) ailleurs.
+5. Le Pilote n'a plus de commande de période ; la Trésorerie en porte deux (bascule de vue, mois du flux) — décision du lot 51 à confirmer.
+6. Tuile à tendance et carte héros communes (`e-hero`) non reprises : le héros est local à `Pilote.heros`.
+Tout est consigné dans les trois inventaires (`AUDIT-GRAPHES-ET-INDICATEURS` 4/12, `AUDIT-ANCIENNE-VS-NOUVELLE` 4/12, `AUDIT-REDESIGN-V1.11` 4/12).
+
+**Ensuite, dans l'ordre :** lot 54 (Graphiques), lot 55, lot 47 (facture électronique, **avant le 01/09/2027**), etc. — voir le tableau d'ordre. Budget d'entrée libre : environ 10 Ko.
+
+**À vérifier, non bloquant.** La source officielle disant que la déclaration URSSAF du micro-entrepreneur et la CA3 valent ordre de prélèvement débité à l'échéance (le code « En cours » fusionné en dépend : si le débit peut tomber après l'échéance, « à pointer le lendemain » est faux). Non sourcée à ce jour.
+
+**Pièges.**
+- L'horloge du poste est en décembre 2026 : un test qui lit `new Date()` sans figer l'horloge casse (vu sur `Outils.cra.test.tsx`, corrigé). Toujours figer l'horloge dans un test.
+- Une capture pleine page cache les gestes du téléphone derrière la barre d'onglets fixe ; ils sont dans le DOM (test nommé).
+- `BarreRepartition` rend `role="img"` hors mode ouvrable, pas `group` : un test qui cherche `group` ne tient rien (une mutation l'a montré).
+- `captures-app/` n'est pas suivi par git ; le contrôleur visuel (`.claude/agents/`) relit ces captures, trois passages ont été nécessaires sur le Pilote.
+- Règle 6 à signaler (inchangé) : le commit a76c17a porte un `Co-Authored-By` avec un nom de modèle et `.claude/settings.json` un identifiant de modèle ; rien n'a été réécrit.
+
 ### Lot 54 — Graphiques
 
 | Ligne | État |
 |---|---|
-| Palette des charges validée au script dans les deux thèmes ; un état se dit en un signe et un mot ; les couleurs d'état ne servent jamais de série | ⬜ |
-| Enveloppes en liste (repliée quand tout est couvert) ; plus de donut | ◐ Trésorerie faite au lot 49 (21/11) : « Ce qui est dû » en liste, plus de donut ni de vignettes ; reste à vérifier les autres écrans |
-| Chaque graphique lisible à 390 px ; aucun texte sous 12 px hors étiquettes d'axe | ⬜ |
+| Palette des charges validée au script dans les deux thèmes ; un état se dit en un signe et un mot ; les couleurs d'état ne servent jamais de série | ◐ 4/12 — `verifier:palette` (daltonisme, quatre thèmes) : voisines de l'empilement au-dessus de la cible ; **impôt/TVA se confondent en protanopie** (ΔE 1,9 en sombre) : le script ne garde que les voisines de l'empilement, or l'écran pose parfois impôt contre TVA (URSSAF à zéro) et la barre du héros du Pilote ne nomme pas ses segments violet et bleu — **écart ouvert, à trancher avec le propriétaire** (nommer ou re-nuancer) ; mutation : TVA posée sur l'ambre → échec nommé. Vert = « à toi », ambre = seuil, comme la maquette ; aucun état n'est une série |
+| Enveloppes en liste (repliée quand tout est couvert) ; plus de donut | ◐ 4/12 — aucun donut dans le code (`AnneauSeuil` jauge un seuil) ; liste faite au lot 49 ; **le repli « quand tout est couvert » n'a pas été constaté** |
+| Chaque graphique lisible à 390 px ; aucun texte sous 12 px hors étiquettes d'axe | ✅ 4/12 — **vu en relisant la capture : la Trésorerie débordait de 32 px à 390 px sur la démonstration** (pastille « encore 83 jours facturables… » en `nowrap`) — corrigé ; le responsive du dépôt, à compte vide, ne pouvait pas le voir. À 12 px, « À te verser » passe sur deux lignes dans la troisième colonne de la carte du flux (se règle avec le point 4 du lot 52) — `verifier:graphes` mesure le rendu (corps × échelle du SVG) sur sept écrans et deux thèmes ; l'axe se déclare par `data-axe`. Le calendrier du planning (cases de 8 à 11 px), les listes et pastilles ne sont pas des graphiques : **reportés au lot 30** |
 
 ### Lot 55 — Listes, formulaires, clôture du mois
 

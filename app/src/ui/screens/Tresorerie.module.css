@@ -249,7 +249,11 @@
   border-radius: 999px;
   font-size: 12.5px;
   font-weight: 600;
-  white-space: nowrap;
+  /* Pas de `nowrap` : « encore 83 jours facturables après le signé » (démonstration)
+     débordait de 32 px à 390 px — la responsive du dépôt, à compte vide, ne le voyait pas. */
+  max-width: 100%;
+  padding-block: 4px;
+  border-radius: 14px;
   background: var(--tint-2);
   color: var(--muted);
 }
@@ -451,7 +455,7 @@
 .barreVerse { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 7px; background: var(--green); }
 .moisCapacite { font-family: var(--mono); font-size: 12px; color: var(--muted-2); }
 .moisCapaciteCourant { color: var(--text); font-weight: 600; }
-.valeurCapacite { font-family: var(--mono); font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+.valeurCapacite { font-family: var(--mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
 
 /* ── Au bureau ────────────────────────────────────────────────────────────── */
 

@@ -182,6 +182,7 @@ export function FriseObligations(
             {g.mois.map((nom, m) => (
               <text
                 key={m}
+                data-axe=""
                 className={m === moisCourant ? `${styles.mois} ${styles.moisCourant}` : styles.mois}
                 x={xDuMois(m)}
                 y={g.yMois}

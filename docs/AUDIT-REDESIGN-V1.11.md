@@ -1906,3 +1906,7 @@ Référence : `AUDIT-PRODUIT-ET-INTERFACE` §8.2 (bureau) et `direction/pilote-t
 | Tuile à tendance (courbe sur douze mois) reprise ici | ⬜ non reprise : la case Activité écrit ses nombres sans courbe |
 | Carte héros commune (`e-hero`) construite comme composant | ⬜ le héros est local à l'écran |
 | Téléphone : gestes sous le chiffre, tenable sous la barre | ✅ |
+
+### Lot 54 — Graphiques (4/12)
+
+Corps remonté à 12 px dans les graphes (Pilote : repères de la courbe ; Activité › Missions : valeurs de la frise ; Trésorerie : carte du flux, capacités de l'année ; mois en chiffres). Les étiquettes d'axe restent à 10,5 px, déclarées par `data-axe`. À relire sur capture au contrôle visuel du lot.

@@ -180,7 +180,7 @@ export function FriseDuCarnet(
           const nom = g.mois[(Number(premier.slice(5, 7)) - 1 + i) % 12] ?? '';
           return (
             <g key={i}>
-              <text className={i === 0 ? `${styles.mois} ${styles.moisCourant}` : styles.mois}
+              <text data-axe="" className={i === 0 ? `${styles.mois} ${styles.moisCourant}` : styles.mois}
                 x={centre(i)} y={g.yMois} fontSize={g.policeMois}>{nom}</text>
               {i > 0 && <line className={styles.colonne} x1={g.x0 + colonne * i} y1={34} x2={g.x0 + colonne * i} y2={yBas - 6} />}
             </g>
@@ -253,7 +253,7 @@ export function FriseDuCarnet(
           fontSize={g === LARGE ? 13.5 : 12}>Jours signés</text>
         {joursSignes.map((j, i) => (
           <text key={i} className={j !== null && j > 0 ? `${styles.valeur} ${styles.valeurForte}` : styles.valeur}
-            x={centre(i)} y={yValeurs + (enQuinconce && i % 2 === 1 ? 12 : 0)} fontSize={g === LARGE ? 13 : 10.5}>
+            x={centre(i)} y={yValeurs + (enQuinconce && i % 2 === 1 ? 12 : 0)} fontSize={g === LARGE ? 13 : 12}>
             {j === null ? '—' : formaterJours(j)}
           </text>
         ))}
