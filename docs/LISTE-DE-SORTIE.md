@@ -106,7 +106,7 @@ du compte avant tout nouveau changement de schéma, le reste avant l'ouverture.
 | 17 | 52 | Le Pilote en quatre réponses | ◐ fusionné le 4/12 (PR #379) ; restes : « ≈ » et état de déclaration des échéances, ligne unique de « À faire », nom du client sur chaque ligne, carnet signé vs à produire — voir l'état de reprise du 4/12 |
 | 18 | 54 | Graphiques | ◐ en cours le 4/12 (PR #380) : palette mesurée, texte de graphique mesuré à 390 px ; écarts ouverts dans le tableau du lot |
 | 19 | 55 | Listes, formulaires, clôture du mois | ⬜ |
-| 20 | 47 | Facture électronique : émission — **avant le 01/09/2027** | ⬜ |
+| 20 | 47 | Facture électronique : émission — **avant le 01/09/2027** | ⏸ reporté le 4/12 sur décision du propriétaire : il émet ses factures sur sa plateforme agréée, FREEL n'a pas à le faire « pour le moment dans cette configuration » ; d'autres utilisateurs pourraient choisir une autre plateforme. Sources consignées (`FACTURATION-ELECTRONIQUE-SOURCES.md`) pour la reprise ; **à rouvrir si un utilisateur émet depuis FREEL** (échéance 01/09/2027) |
 | 21 | 37 | Lieu par défaut du client ; état d'un compte rendu | ⬜ |
 | 22 | 39 | Achats : catégorie et compte d'une dépense, filtre, import OFX, achat en photo | ⬜ |
 | 23 | 40 | Justificatifs : synchronisation, suppression encadrée, archive annuelle | ⬜ |
@@ -456,6 +456,8 @@ Cahier des charges transmis : **A** Pilote : ne garder que « Tu peux te verser 
 **Pièges.** `npm ci` d'abord ; `npm run verifier` complet plus de 120 s (arrière-plan) ; figer l'horloge dans tout test (poste en décembre 2026, démonstration au 10 juin 2026) ; `captures-app/` hors git ; un `capturer-app.mjs` garde son port : `--port=<libre>` ; une PR « [EN COURS] » ouverte au premier commit ; règle 6 inchangée (commit a76c17a, `.claude/settings.json`).
 
 ### Lot 47 — Facture électronique : émission (avant le 01/09/2027)
+
+**⏸ Reporté le 4/12 (décision du propriétaire, en conversation)** : « Je fais mes factures sur ma plateforme, FREEL n'a pas à le gérer pour le moment dans cette configuration ; d'autres peuvent en prendre d'autres. » La réception d'une facture déjà émise ailleurs est couverte par les factures « émises ailleurs » (lot précédent). Rouvrir si un utilisateur émet depuis FREEL.
 
 | Ligne | État |
 |---|---|
