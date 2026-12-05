@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction visuelle — Réglages de facturation, TVA, exploitant (proposition)</title>
+<!-- Maquette, pas l'application : ici les polices viennent d'un CDN pour que
+     le fichier s'ouvre seul. L'application n'en charge aucune de l'extérieur.
+     PROPOSITION soumise au propriétaire avant d'être codée (5/12), lot 41 :
+     numérotation des factures, conditions de paiement et mentions, régime de
+     TVA et option CA3, nom de l'exploitant. Valeurs factices. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="./calme.css">
+<style>
+body { margin: 0; }
+.cp-ensemble { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; padding: 32px; }
+.cp-tel { width: 390px; min-height: 760px; border: 1px solid var(--line); border-radius: 26px; overflow: hidden; background: var(--bg); }
+.cp-top { display: flex; align-items: center; gap: 8px; padding: 16px 16px 0; }
+.cp-top .e-logo { padding: 0; font-size: 24px; margin-right: auto; }
+.cp-top .e-btn { min-height: 44px; padding: 0 16px; }
+.cp-main { display: flex; flex-direction: column; gap: 14px; padding: 14px 16px 20px; }
+.cp-carte { padding: 18px; border-radius: 20px; }
+.cp-carte h3 { margin: 0 0 6px; font-size: 17px; }
+.cp-carte p { margin: 0 0 10px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.cp-carte p strong { color: var(--text); }
+.cp-choix { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+.cp-choix .e-btn { width: 100%; }
+.cp-etapes { list-style: none; margin: 6px 0 0; padding: 0; counter-reset: etape; }
+.cp-etapes > li { position: relative; padding: 12px 0 12px 40px; border-top: 1px solid var(--line); }
+.cp-etapes > li:first-child { border-top: 0; }
+.cp-etapes > li::before { counter-increment: etape; content: counter(etape); position: absolute; left: 0; top: 12px; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; background: var(--tint-2); color: var(--muted); }
+.cp-etapes > li.fait::before { content: "✓"; background: var(--green-deep); color: var(--chip-ok); }
+.cp-etapes > li.ici::before { background: var(--green); color: var(--on-accent); }
+.cp-etapes > li.plus-tard { opacity: .55; }
+.cp-etapes b { display: block; font-size: 15px; margin-bottom: 3px; }
+.cp-etapes small { display: block; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.cp-lien { display: inline-flex; align-items: center; min-height: 44px; color: var(--green); font-weight: 600; font-size: 14px; }
+.cp-champ { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
+.cp-champ label { font-family: var(--mono); font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted-2); }
+.cp-champ input { min-height: 46px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--card-a); font: inherit; font-size: 14px; color: var(--text); }
+.cp-champ small { font-size: 12.5px; color: var(--muted); }
+.cp-verif { list-style: none; margin: 8px 0 0; padding: 0; }
+.cp-verif li { display: flex; gap: 10px; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.cp-verif li:first-child { border-top: 0; }
+.cp-verif .s { flex: 0 0 18px; font-weight: 700; }
+.cp-verif .ok .s { color: var(--green); }
+.cp-verif .ko .s { color: var(--red); }
+.cp-verif .av .s { color: var(--chip-warn); }
+.cp-verif small { display: block; color: var(--muted); font-size: 12.5px; line-height: 1.45; margin-top: 2px; }
+.cp-onglets { display: flex; gap: 6px; padding: 4px; border-radius: 999px; background: var(--tint-2); margin: 6px 0 4px; }
+.cp-onglets span { flex: 1; text-align: center; min-height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 999px; font-weight: 600; font-size: 14px; color: var(--muted); }
+.cp-onglets span.on { background: var(--card-a); color: var(--text); box-shadow: var(--sh-1, 0 1px 2px rgba(0,0,0,.08)); }
+.cp-ligne { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.cp-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.cp-legende { margin-top: 10px; font-size: 12.5px; color: var(--muted); max-width: 390px; line-height: 1.5; }
+.cp-ligne .e-chip { flex: none; }
+.cp-nom { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--card-a); font: inherit; font-size: 14px; color: var(--text); }
+.cp-sous { font-size: 12.5px; color: var(--muted); }
+.cp-alerte { margin: 10px 0 0; padding: 12px 14px; border-radius: 14px; background: var(--amber-soft); color: var(--chip-warn); font-size: 13.5px; line-height: 1.5; }
+.cp-alerte strong { color: var(--text); }
+.cp-photo { height: 150px; border-radius: 16px; background: var(--tint-2); display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 13px; margin: 6px 0 10px; }
+.cp-radio { list-style: none; margin: 6px 0 0; padding: 0; }
+.cp-radio li { display: flex; gap: 12px; align-items: center; min-height: 48px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.cp-radio li:first-child { border-top: 0; }
+.cp-radio .pt { flex: 0 0 20px; height: 20px; border-radius: 50%; border: 2px solid var(--line-2); }
+.cp-radio li.on .pt { border: 6px solid var(--green); }
+.cp-radio code { font-family: var(--mono); font-size: 13px; color: var(--text); }
+.cp-radio small { display: block; color: var(--muted); font-size: 12.5px; }
+.cp-carte .cp-num { font-family: var(--mono); font-size: 22px; font-weight: 600; letter-spacing: .02em; margin: 4px 0 2px; }
+.cp-select { min-height: 46px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--card-a); font-size: 14px; }
+.cp-mentions { margin: 6px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.cp-mentions li { margin: 4px 0; }
+</style>
+</head>
+<body>
+<div class="ec m-calme" style="width: 1340px">
+<div class="cp-ensemble">
+
+<!-- 1. Numérotation -->
+<div>
+<div class="cp-tel">
+<header class="cp-top"><div class="e-logo">fre<b>e</b>l</div><a class="e-btn go" href="#nouveau">+ Nouveau</a></header>
+<main class="cp-main">
+<p class="e-hint"><a href="#reglages" style="color: var(--green); font-weight: 600">Réglages</a> › Facturation</p>
+<section class="e-card cp-carte" aria-labelledby="n1">
+<h3 id="n1">Numérotation</h3>
+<p>Ta prochaine facture portera</p>
+<p class="cp-num">2026-03-31-000043</p>
+<p class="cp-sous">après 2026-02-28-000042, ta dernière, émise le 2 mars.</p>
+<p class="cp-sous" style="margin: 12px 0 0">Forme du numéro</p>
+<ul class="cp-radio" role="radiogroup" aria-label="Forme du numéro">
+<li><span class="pt"></span><span><code>2026-043</code><small>année-numéro</small></span></li>
+<li><span class="pt"></span><span><code>F-2026-043</code><small>F, année, numéro</small></span></li>
+<li><span class="pt"></span><span><code>202603-043</code><small>année et mois, numéro</small></span></li>
+<li class="on"><span class="pt"></span><span><code>2026-03-31-000043</code><small>date et numéro — celle de l’ancienne version</small></span></li>
+</ul>
+<p class="cp-sous" style="margin: 12px 0 0">Compteur</p>
+<ul class="cp-radio" role="radiogroup" aria-label="Compteur">
+<li class="on"><span class="pt"></span><span>Le compteur continue d’une année sur l’autre<small>comme dans l’ancienne version</small></span></li>
+<li><span class="pt"></span><span>Il repart à 1 chaque 1ᵉʳ janvier</span></li>
+</ul>
+</section>
+</main>
+</div>
+<p class="cp-legende">1. Le prochain numéro se LIT, il ne se saisit pas : il se déduit de la dernière facture émise. Le handoff le laissait modifier — un numéro tapé à la main crée un trou ou un doublon. La forme et le compteur reprennent ceux de l’ancienne version, pour que ta suite ne casse pas au passage.</p>
+</div>
+
+<!-- 2. Changement de forme dans l'année -->
+<div>
+<div class="cp-tel">
+<header class="cp-top"><div class="e-logo">fre<b>e</b>l</div><a class="e-btn go" href="#nouveau">+ Nouveau</a></header>
+<main class="cp-main">
+<p class="e-hint"><a href="#reglages" style="color: var(--green); font-weight: 600">Réglages</a> › Facturation</p>
+<section class="e-card cp-carte" aria-labelledby="n2">
+<h3 id="n2">Numérotation</h3>
+<ul class="cp-radio" role="radiogroup" aria-label="Forme du numéro">
+<li class="on"><span class="pt"></span><span><code>2026-043</code><small>année-numéro</small></span></li>
+<li><span class="pt"></span><span><code>2026-03-31-000043</code><small>date et numéro</small></span></li>
+</ul>
+<p class="cp-alerte"><strong>Une nouvelle forme vaut à partir du 1ᵉʳ janvier 2027.</strong> Tu as déjà émis 42 factures cette année sous l’autre&nbsp;: changer en cours d’année ouvrirait une seconde suite, qu’un contrôle lirait comme une facture escamotée.</p>
+<div class="cp-actions"><a class="e-btn go" href="#ok">Changer au 1ᵉʳ janvier</a><a class="e-btn" href="#non">Garder</a></div>
+</section>
+</main>
+</div>
+<p class="cp-legende">2. Changer de forme une année où des factures sont déjà parties&nbsp;: la nouvelle forme est programmée, pas appliquée. Règle à confirmer sur source (BOFiP, numérotation par séries) avant d’être codée.</p>
+</div>
+
+<!-- 3. Conditions de paiement et mentions -->
+<div>
+<div class="cp-tel">
+<header class="cp-top"><div class="e-logo">fre<b>e</b>l</div><a class="e-btn go" href="#nouveau">+ Nouveau</a></header>
+<main class="cp-main">
+<p class="e-hint"><a href="#reglages" style="color: var(--green); font-weight: 600">Réglages</a> › Facturation</p>
+<section class="e-card cp-carte" aria-labelledby="n3">
+<h3 id="n3">Conditions et mentions</h3>
+<div class="cp-champ"><label>Délai pour un nouveau client</label><div class="cp-select">30 jours fin de mois <span aria-hidden="true">▾</span></div><small>Proposé à la création d’un client ; chacun garde le sien.</small></div>
+<div class="cp-champ"><label>Taux des pénalités de retard</label><div class="cp-select">3 fois le taux d’intérêt légal <span aria-hidden="true">▾</span></div><small>Ou le taux de la BCE majoré de 10 points, le défaut légal. Imprimé sur chaque facture.</small></div>
+<div class="cp-champ"><label>Ta mention en pied de facture</label><input value="Dispensé d’immatriculation au RCS et au RM — démo"><small>Facultative. Elle s’ajoute aux mentions légales, ne les remplace pas.</small></div>
+<p style="margin-top: 12px"><strong>Posées d’office</strong></p>
+<ul class="cp-mentions">
+<li>TVA non applicable, art. 293 B du CGI</li>
+<li>Pénalités de retard au taux de 3 fois le taux d’intérêt légal ; indemnité forfaitaire de 40 € pour frais de recouvrement</li>
+<li>Escompte pour paiement anticipé : néant</li>
+<li>Nature des opérations : prestations de services</li>
+</ul>
+</section>
+</main>
+</div>
+<p class="cp-legende">3. Le handoff portait un délai par défaut, un taux de pénalités et la mention de franchise. Le taux se CHOISIT parce que la loi exige qu’il soit écrit sur la facture&nbsp;; la mention de franchise reste dictée par le régime. Le logo est écarté&nbsp;: il demanderait de stocker une image et toucherait la politique de contenu.</p>
+</div>
+
+<!-- 4. TVA (Réglages › Fiscal) -->
+<div>
+<div class="cp-tel">
+<header class="cp-top"><div class="e-logo">fre<b>e</b>l</div><a class="e-btn go" href="#nouveau">+ Nouveau</a></header>
+<main class="cp-main">
+<p class="e-hint"><a href="#reglages" style="color: var(--green); font-weight: 600">Réglages</a> › Fiscal</p>
+<section class="e-card cp-carte" aria-labelledby="n4">
+<h3 id="n4">Ta TVA</h3>
+<p>Tu factures la TVA depuis le 1ᵉʳ avril 2026.</p>
+<ul class="cp-radio" role="radiogroup" aria-label="Régime en 2026">
+<li class="on"><span class="pt"></span><span>Réel simplifié<small>une CA12 au printemps 2027 pour 2026</small></span></li>
+<li><span class="pt"></span><span>Réel normal<small>une CA3 chaque mois</small></span></li>
+</ul>
+<div class="cp-ligne"><span>À partir de 2027, déclarer chaque mois<br><span class="cp-sous">sinon chaque trimestre, le défaut</span></span><span class="e-chip">Non</span></div>
+<p class="cp-sous" style="margin-top: 8px">Ces choix fixent les dates de ta frise d’obligations. Ils se font auprès de ton service des impôts&nbsp;: ici, tu dis ce que tu as choisi.</p>
+</section>
+</main>
+</div>
+<p class="cp-legende">4. Le régime et l’option existent déjà dans les faits (schéma 25), sans écran. Masqués en franchise : sans TVA facturée, ils ne règlent rien.</p>
+</div>
+
+<!-- 5. Nom de l'exploitant (Réglages › Profil) -->
+<div>
+<div class="cp-tel">
+<header class="cp-top"><div class="e-logo">fre<b>e</b>l</div><a class="e-btn go" href="#nouveau">+ Nouveau</a></header>
+<main class="cp-main">
+<p class="e-hint"><a href="#reglages" style="color: var(--green); font-weight: 600">Réglages</a> › Profil</p>
+<section class="e-card cp-carte" aria-labelledby="n5">
+<h3 id="n5">Toi</h3>
+<div class="cp-champ"><label>Nom commercial</label><input value="Atelier Démo"></div>
+<div class="cp-champ"><label>Ton nom de famille</label><input value="Exemple"><small>Son initiale fixe le jour de dépôt de ta CA3 (15 ou 17, 16 ou 19 selon ton département). L’enseigne ne compte pas.</small></div>
+</section>
+</main>
+</div>
+<p class="cp-legende">5. Le nom se demandait dans le dossier TVA&nbsp;; il vit désormais au Profil, et le dossier le lit au même endroit — un seul champ, une seule source.</p>
+</div>
+
+</div>
+</div>
+<script>
+/* ?mode=calme|nuit|sombre|clair — les quatre thèmes de l'application. */
+(function () {
+  var mode = new URLSearchParams(location.search).get('mode');
+  if (['calme', 'nuit', 'sombre', 'clair'].indexOf(mode) === -1) return;
+  document.querySelector('.ec').className = document.querySelector('.ec').className.replace(/m-\w+/, 'm-' + mode);
+})();
+</script>
+</body>
+</html>
