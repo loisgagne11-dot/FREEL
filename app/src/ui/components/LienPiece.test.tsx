@@ -21,6 +21,11 @@ describe('LienPiece', () => {
     expect(screen.getByText(/ouvre le fichier à qui le détient/)).toBeTruthy();
   });
 
+  it('ne répète pas l’avertissement une fois le lien posé', () => {
+    render(<LienPiece lien="https://1drv.ms/b/s!Abc" onEnregistrer={vi.fn()} />);
+    expect(screen.queryByText(/ouvre le fichier à qui le détient/)).toBeNull();
+  });
+
   it('refuse javascript: en disant pourquoi, sans rien enregistrer', async () => {
     const onEnregistrer = vi.fn();
     render(<LienPiece lien={null} onEnregistrer={onEnregistrer} />);
