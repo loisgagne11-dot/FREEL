@@ -100,8 +100,13 @@ export type { PieceAFournir };
  * doubler le solde d'une opération identique passée sur deux comptes — puis, au
  * premier renvoi, effacerait les comptes et l'attribution de chaque ligne. Elle
  * doit refuser le dossier.
+ *
+ * 33 (lot 40 ter) : le lien vers une facture rangée ailleurs
+ * (`lienPiece`, sur une recette et une dépense). Une version antérieure ne
+ * l'afficherait pas — puis, au premier renvoi, l'effacerait. Elle doit refuser
+ * le dossier.
  */
-export const VERSION_SCHEMA = 32 as const;
+export const VERSION_SCHEMA = 33 as const;
 export const CLE_STOCKAGE = 'freel.faits.v1' as const;
 /** Instantané pris avant la première écriture, pour pouvoir revenir en arrière. */
 export const CLE_INSTANTANE_AVANT_MIGRATION = 'freel.instantane.avant-migration.v1' as const;
@@ -569,6 +574,8 @@ export interface Recette {
    * jamais un booléen qui ne permettrait pas de retrouver la pièce.
    */
   readonly justificatifId?: string | null;
+  /** Où retrouver la facture, rangée ailleurs (schéma 33) : un repère, pas une pièce — voir `lienPiece.ts`. */
+  readonly lienPiece?: string | null;
   /**
    * Les lignes du document émis, telles que le client les a reçues.
    *

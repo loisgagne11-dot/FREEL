@@ -179,6 +179,12 @@ const VUES = [
     attendre: '[role="dialog"] label:has-text("Numéro de la facture")', cadre: true, hauteur: 1500 },
   /* « Corriger la facture » depuis l'écart avec le planning (29/11) : le volet
      porte le montant, la TVA selon le régime et le planning de la ligne. */
+  /* La fiche d'une facture rangée ailleurs (lot 40 bis) : le geste « Joindre le
+     PDF » est derrière « Voir les autres gestes », d'où deux clics — la vue
+     avait échoué faute du premier. */
+  { hash: '#/factures', nom: 'factures-piece', externe: true,
+    avantDOuvrir: 'h2:has-text("Sans mission")', ouvrir: ['Voir les autres gestes', 'Joindre le PDF'],
+    attendre: 'text=Lien vers la facture', cadre: true, hauteur: 1300 },
   { hash: '#/factures', nom: 'factures-externe-corriger', externe: true,
     avantDOuvrir: 'h2:has-text("Sans mission")', ouvrir: ['Corriger la facture'],
     attendre: '[role="dialog"] label:has-text("Montant HT")', cadre: true, hauteur: 1300 },
@@ -231,7 +237,8 @@ const VUES = [
   { hash: '#/achats', nom: 'achats', handoff: 'achats' },
   /* Le détail d'une dépense : « Déposer une pièce » et « Photographier la pièce »
      côte à côte (lot 39). */
-  { hash: '#/achats', nom: 'achats-detail', clic: 'table button:has-text("Fnac Pro")', apres: 'text=Photographier la pièce', cadre: true },
+  { hash: '#/achats', nom: 'achats-detail', clic: 'table button:has-text("Fnac Pro")', apres: 'text=Photographier la pièce', cadre: true,
+    hauteur: 1500, hauteurAuTelephone: 1900 },
   { hash: '#/achats/photo', nom: 'achats-ajout-photo', attendre: 'text=Photo de la pièce', cadre: true },
   { hash: '#/simulateurs', nom: 'simulateurs', handoff: 'outils-impot' },
   { hash: '#/reglages', nom: 'reglages-profil', handoff: 'config-profil' },

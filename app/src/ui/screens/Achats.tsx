@@ -2,7 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useId, useMemo, useState } from
 import type { ReactNode } from 'react';
 import { useFaits } from '../../state/store';
 import {
-  ajouterDepense, attacherJustificatif, definirRapprochement, modifierDepense,
+  ajouterDepense, attacherJustificatif, definirLienDepense, definirRapprochement, modifierDepense,
   rapprocherMouvement, supprimerDepense
 } from '../../state/ecritures.achats';
 import { type LigneDepense, etatAchats } from '../../state/selecteurs.achats';
@@ -42,6 +42,9 @@ import { ConfirmationSurPlace } from '../components/ConfirmationSurPlace';
 import { dateCourte, eur, eurExact } from '../format';
 import styles from './Achats.module.css';
 import { Montant } from '../components/Montant';
+import { LienPiece } from '../components/LienPiece';
+import { lienDe } from '../../domain/calculs/lienPiece';
+import { partagerFichier, peutPartagerFichier } from '../../infra/partage';
 
 /**
  * Écran Achats — dépenses, justificatifs et TVA déductible.
@@ -123,6 +126,7 @@ export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois 
    * `#/achats/releve` y mène — voir `redirection`.
    */
   const { sousRoute } = useRoute();
+  const [photoInitiale, setPhotoInitiale] = useState<{ readonly id: string; readonly fichier: File } | null>(null);
   const [panneau, setPanneau] = useState<Panneau>(
     sousRoute === 'depense' ? { type: 'ajout' } : sousRoute === 'photo' ? { type: 'ajout', photoDabord: true } : { type: 'ferme' }
   );
@@ -365,11 +369,14 @@ export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois 
         {alertePiece !== null && <p role="alert" className={styles.verdictDanger}>{alertePiece}</p>}
         {selection !== null && (
           <DetailDepense
+            key={selection.depense.id}
             ligne={selection}
             stockage={stockage}
+            photoInitiale={photoInitiale?.id === selection.depense.id ? photoInitiale.fichier : null}
             banqueReliee={etat.banqueReliee}
             onAttacher={(idJustificatif) =>
               attacherJustificatif(selection.depense.id, idJustificatif)}
+            onLien={(lien) => definirLienDepense(selection.depense.id, lien)}
             onRapprocher={(e) => definirRapprochement(selection.depense.id, e)}
             onCorriger={() => setPanneau({ type: 'edition', id: selection.depense.id })}
             onSupprimer={() => { supprimerDepense(selection.depense.id); fermer(); }}
@@ -398,6 +405,9 @@ export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois 
               // Créée DEPUIS une opération : le lien est posé dans le même
               // geste, sinon l'opération resterait « sans dépense associée ».
               if (depuis !== undefined) rapprocherMouvement(depuis.id, id);
+              // Gardée aussi pour le détail : « Partager la photo… » doit s'y offrir, c'est
+              // le geste du raccourci « photo d'abord ».
+              setPhotoInitiale(photo === null ? null : { id, fichier: photo });
               // La photo n'est déposée qu'ICI, une fois la dépense enregistrée : un
               // ajout abandonné ne laisse aucune pièce orpheline derrière lui.
               setAlertePiece(null);
@@ -458,11 +468,14 @@ function etiquetteRapprochement(etat: EtatRapprochement): string {
 type Retour = { readonly ton: 'succes' | 'echec'; readonly texte: string } | null;
 
 function DetailDepense(
-  { ligne, stockage, banqueReliee, onAttacher, onRapprocher, onCorriger, onSupprimer }: {
+  { ligne, stockage, photoInitiale, banqueReliee, onAttacher, onLien, onRapprocher, onCorriger, onSupprimer }: {
     ligne: LigneDepense;
     stockage: StockageJustificatifs;
+    /** La photo prise à l'ajout (« photo d'abord »), à partager depuis ce détail. */
+    photoInitiale: File | null;
     banqueReliee: boolean;
     onAttacher: (idJustificatif: string | null) => void;
+    onLien: (lien: string | null) => void;
     onRapprocher: (etat: EtatRapprochement) => void;
     onCorriger: () => void;
     onSupprimer: () => void;
@@ -475,7 +488,27 @@ function DetailDepense(
   const comptes = useFaits((e) => e.faits.comptes);
   const [retour, setRetour] = useState<Retour>(null);
   const [enCours, setEnCours] = useState(false);
+  // La photo prise ici, gardée en mémoire le temps de l'envoyer ailleurs : sans
+  // copie dans FREEL (case décochée), elle n'existe nulle part d'autre.
+  const [garderCopie, setGarderCopie] = useState(true);
+  const [photo, setPhoto] = useState<File | null>(photoInitiale);
+  const [inviterLien, setInviterLien] = useState(false);
   const idChamp = useId();
+
+  function prendrePhoto(fichier: File): void {
+    setPhoto(fichier);
+    setInviterLien(false);
+    if (garderCopie) void deposer(fichier);
+  }
+
+  async function envoyerPhoto(): Promise<void> {
+    if (photo === null) return;
+    const issue = await partagerFichier(photo);
+    if (issue === 'partage') setInviterLien(true);
+    else if (issue === 'indisponible') {
+      setRetour({ ton: 'echec', texte: 'Ton navigateur ne peut pas envoyer ce fichier : enregistre la photo sur le téléphone, puis dépose-la dans OneDrive.' });
+    }
+  }
 
   async function deposer(fichier: File): Promise<void> {
     setEnCours(true);
@@ -590,6 +623,19 @@ function DetailDepense(
           }}
         />
 
+        {/* AVANT le champ photo : la case est lue au moment de la photo, et placée
+            dessous, on la décoche une fois la copie déjà déposée. */}
+        <label className={styles.champFichier}>
+          <input type="checkbox" checked={garderCopie} onChange={(e) => setGarderCopie(e.target.checked)} />
+          {' '}Pour la photo : garder aussi une copie dans FREEL
+        </label>
+        {!garderCopie && (
+          <p className={styles.aide}>
+            Sans copie ici, il n’y a ni empreinte ni preuve que la pièce n’a pas changé, et la TVA
+            de cet achat ne sera pas récupérable&nbsp;: seul le lien reste.
+          </p>
+        )}
+
         {/* Sur téléphone, `capture` ouvre l'appareil photo d'un geste. Il reste un
             second déclencheur et ne remplace pas le premier : `capture` seul
             interdirait de choisir un reçu déjà dans la galerie ou un PDF. */}
@@ -602,9 +648,14 @@ function DetailDepense(
           disabled={enCours}
           onChange={(e) => {
             const fichier = e.target.files?.[0];
-            if (fichier) void deposer(fichier);
+            if (fichier) prendrePhoto(fichier);
           }}
         />
+        {photo !== null && peutPartagerFichier(photo) && (
+          <button type="button" className={styles.action} disabled={enCours} onClick={() => void envoyerPhoto()}>
+            Partager la photo… (OneDrive, par exemple)
+          </button>
+        )}
 
         {depense.justificatifId !== null && (
           <div className={styles.actions}>
@@ -643,6 +694,8 @@ function DetailDepense(
           </p>
         )}
       </section>
+
+      <LienPiece lien={lienDe(depense)} onEnregistrer={onLien} classeBloc={styles.bloc} classeTitre={styles.titreBloc} inviter={inviterLien} />
 
       <section className={styles.bloc} aria-labelledby={`${idChamp}-banque`}>
         <h3 id={`${idChamp}-banque`} className={styles.titreBloc}>Rapprochement</h3>
