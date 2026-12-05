@@ -44,6 +44,7 @@ import styles from './Achats.module.css';
 import { Montant } from '../components/Montant';
 import { LienPiece } from '../components/LienPiece';
 import { lienDe } from '../../domain/calculs/lienPiece';
+import { partagerFichier, peutPartagerFichier } from '../../infra/partage';
 
 /**
  * Écran Achats — dépenses, justificatifs et TVA déductible.
@@ -479,7 +480,27 @@ function DetailDepense(
   const comptes = useFaits((e) => e.faits.comptes);
   const [retour, setRetour] = useState<Retour>(null);
   const [enCours, setEnCours] = useState(false);
+  // La photo prise ici, gardée en mémoire le temps de l'envoyer ailleurs : sans
+  // copie dans FREEL (case décochée), elle n'existe nulle part d'autre.
+  const [garderCopie, setGarderCopie] = useState(true);
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [inviterLien, setInviterLien] = useState(false);
   const idChamp = useId();
+
+  function prendrePhoto(fichier: File): void {
+    setPhoto(fichier);
+    setInviterLien(false);
+    if (garderCopie) void deposer(fichier);
+  }
+
+  async function envoyerPhoto(): Promise<void> {
+    if (photo === null) return;
+    const issue = await partagerFichier(photo);
+    if (issue === 'partage') setInviterLien(true);
+    else if (issue === 'indisponible') {
+      setRetour({ ton: 'echec', texte: 'Ton navigateur ne peut pas envoyer ce fichier : enregistre la photo sur le téléphone, puis dépose-la dans OneDrive.' });
+    }
+  }
 
   async function deposer(fichier: File): Promise<void> {
     setEnCours(true);
@@ -606,9 +627,24 @@ function DetailDepense(
           disabled={enCours}
           onChange={(e) => {
             const fichier = e.target.files?.[0];
-            if (fichier) void deposer(fichier);
+            if (fichier) prendrePhoto(fichier);
           }}
         />
+        <label className={styles.champFichier}>
+          <input type="checkbox" checked={garderCopie} onChange={(e) => setGarderCopie(e.target.checked)} />
+          {' '}Garder aussi une copie dans FREEL
+        </label>
+        {!garderCopie && (
+          <p className={styles.aide}>
+            Sans copie ici, il n’y a ni empreinte ni preuve que la pièce n’a pas changé, et la TVA
+            de cet achat ne sera pas récupérable&nbsp;: seul le lien reste.
+          </p>
+        )}
+        {photo !== null && peutPartagerFichier(photo) && (
+          <button type="button" className={styles.action} disabled={enCours} onClick={() => void envoyerPhoto()}>
+            Envoyer vers OneDrive
+          </button>
+        )}
 
         {depense.justificatifId !== null && (
           <div className={styles.actions}>
@@ -648,7 +684,7 @@ function DetailDepense(
         )}
       </section>
 
-      <LienPiece lien={lienDe(depense)} onEnregistrer={onLien} classeBloc={styles.bloc} classeTitre={styles.titreBloc} />
+      <LienPiece lien={lienDe(depense)} onEnregistrer={onLien} classeBloc={styles.bloc} classeTitre={styles.titreBloc} inviter={inviterLien} />
 
       <section className={styles.bloc} aria-labelledby={`${idChamp}-banque`}>
         <h3 id={`${idChamp}-banque`} className={styles.titreBloc}>Rapprochement</h3>

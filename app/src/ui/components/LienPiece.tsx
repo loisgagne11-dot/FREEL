@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { lirePieceEnLigne } from '../../domain/calculs/lienPiece';
 import styles from './LienPiece.module.css';
 
@@ -15,18 +15,22 @@ import styles from './LienPiece.module.css';
  * d'origine ni l'adresse de l'application.
  */
 export function LienPiece(
-  { lien, onEnregistrer, classeBloc, classeTitre }: {
+  { lien, onEnregistrer, classeBloc, classeTitre, inviter = false }: {
     readonly lien: string | null;
     readonly onEnregistrer: (lien: string | null) => void;
     /** Les classes du parent : le bloc doit avoir le rythme de ses voisins, et une copie du CSS dérive. */
     readonly classeBloc?: string | undefined;
     readonly classeTitre?: string | undefined;
+    /** La photo vient d'être envoyée ailleurs : le champ prend le focus et dit quoi coller. */
+    readonly inviter?: boolean;
   }
 ) {
   const id = useId();
   const [saisie, setSaisie] = useState('');
   const [modifie, setModifie] = useState(false);
   const [refus, setRefus] = useState<string | null>(null);
+  const champ = useRef<HTMLInputElement>(null);
+  useEffect(() => { if (inviter) champ.current?.focus(); }, [inviter]);
 
   function valider(): void {
     const lu = lirePieceEnLigne(saisie);
@@ -64,6 +68,7 @@ export function LienPiece(
           <label htmlFor={`${id}-champ`} className={styles.aide}>Adresse de partage</label>
           <input
             id={`${id}-champ`}
+            ref={champ}
             className={styles.champ}
             type="url"
             inputMode="url"
@@ -72,6 +77,11 @@ export function LienPiece(
             value={saisie}
             onChange={(e) => { setSaisie(e.target.value); setRefus(null); }}
           />
+          {inviter && (
+            <p className={styles.aide}>
+              Dans OneDrive&nbsp;: appui long sur la photo › Copier le lien, puis colle-le ici.
+            </p>
+          )}
           {refus !== null && <p role="alert" className={styles.erreur}>{refus}</p>}
         </>
       )}
