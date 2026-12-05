@@ -358,6 +358,13 @@ export function NouvelleFacture(
       {suiteRefusee && suite.statut === 'refuse' && (
         <p className={styles.bandeau} role="alert">{suite.motif}</p>
       )}
+      {/* Une forme lue sur un seul numéro s'imprime : c'est ici qu'on la
+          vérifie, avant « Émettre », pas aux Réglages après coup. */}
+      {numero !== '' && enregistre?.numero !== numero && suite.statut === 'hypothese' && (
+        <p className={styles.bandeau} role="status">
+          Numéro déduit d’une seule facture de ton livre&nbsp;: vérifie qu’il suit bien ta dernière.
+        </p>
+      )}
 
       {aCommence && etat.manques.length > 0 && (
         <div className={`${styles.bandeau} ${styles.bandeauDanger}`} role="status">

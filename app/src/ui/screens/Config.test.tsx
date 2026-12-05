@@ -1302,12 +1302,12 @@ describe('navigation entre les sections', () => {
 
   it('Fiscal : le régime de TVA et l’option mensuelle, masqués en franchise', async () => {
     await afficher('fiscal');
-    expect(screen.queryByRole('radiogroup', { name: 'Ton régime de TVA' })).toBeNull();
+    expect(screen.queryByRole('group', { name: 'Ton régime de TVA en 2026' })).toBeNull();
     cleanup();
     useFaits.setState({ faits: { ...faitsVides(), entreprise: { ...faitsVides().entreprise, tvaDepuis: mois('2026-01') } } });
     await afficher('fiscal');
-    const groupe = screen.getByRole('radiogroup', { name: 'Ton régime de TVA' });
-    await userEvent.setup().click(within(groupe).getByRole('radio', { name: 'Réel normal' }));
+    const groupe = screen.getByRole('group', { name: 'Ton régime de TVA en 2026' });
+    await userEvent.setup().click(within(groupe).getByRole('radio', { name: /Réel normal/u }));
     expect(useFaits.getState().faits.entreprise.regimeTva).toBe('reel_normal');
     await userEvent.setup().click(screen.getByLabelText(/je déclare ma TVA chaque mois/u));
     expect(useFaits.getState().faits.entreprise.ca3Mensuelle).toBe(true);

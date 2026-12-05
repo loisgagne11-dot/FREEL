@@ -31,7 +31,8 @@
  * facture de janvier suivait celle de décembre. Repartir à 1 chaque année
  * ferait dire à sa suite reprise un trou de 41 numéros. Une suite continue est
  * conforme dans tous les cas (CGI, ann. II, art. 242 nonies A, I-7° : « un
- * numéro unique basé sur une séquence chronologique et continue ») : c'est le
+ * numéro unique basé sur une séquence chronologique et continue » — cité de
+ * mémoire, Légifrance refusant la lecture automatisée ; à relire) : c'est le
  * défaut.
  *
  * Mais FREEL repartait à `AAAA-001` chaque année jusqu'au lot 41 : un livre
@@ -137,8 +138,9 @@ export function numerosDeLaSuite<R extends RecetteNumerotee>(recettes: readonly 
  *   la facture la plus récente ;
  * - `hypothese` : un seul la porte — une faute de frappe sur une reprise
  *   suffirait à la donner ;
- * - `refuse` : la suite a des numéros, et aucun ne se lit. FREEL ne numérote
- *   pas : il ouvrirait une seconde suite à côté de celle qu'il ne comprend pas.
+ * - `refuse` : la dernière facture de la suite a un numéro qui ne se lit pas.
+ *   FREEL ne numérote pas : il ouvrirait une seconde suite à côté de celle
+ *   qu'il ne comprend pas.
  *
  * Un livre sans aucun numéro n'est pas un refus : il n'y a rien à continuer,
  * et la forme de FREEL est publiée telle quelle.
@@ -151,21 +153,24 @@ export function formeDeLaSuite(
   if (suite.length === 0) {
     return { statut: 'publie', valeur: FORME_DE_FREEL, source: 'Forme de FREEL : ton livre n’a encore aucun numéro à continuer.', verifieLe: aujourdhui };
   }
-  const lus = suite
-    .map((r) => ({ lu: lireNumero(r.numero), emiseLe: r.emiseLe ?? '' }))
-    .filter((x): x is { lu: NumeroLu; emiseLe: string } => x.lu !== null);
-  if (lus.length === 0) {
+  /*
+   * La plus récente sur TOUTE la suite, lisible ou non. Chercher parmi les
+   * seules lisibles faisait continuer en silence l'ancienne version quand la
+   * dernière facture de Tiime avait une forme inconnue (« FA-2026/12 ») :
+   * l'inverse de la suite voulue, et irréversible.
+   */
+  const derniere = derniereDeLaSuite(recettes);
+  const lu = derniere === null ? null : lireNumero(derniere.numero);
+  if (derniere === null || lu === null) {
     return {
       statut: 'refuse',
-      motif: 'Les numéros de ton livre n’ont pas une forme que FREEL sait continuer : '
-        + 'il ne numérote pas, plutôt que d’ouvrir une seconde suite.'
+      motif: `Ta dernière facture porte le numéro « ${derniere?.numero.trim() ?? ''} », dont FREEL ne sait pas `
+        + 'continuer la forme : il ne numérote pas, plutôt que d’ouvrir une seconde suite.'
     };
   }
-  // La plus récente : par date d'émission, puis par rang à date égale.
-  const recente = lus.reduce((a, b) =>
-    (b.emiseLe > a.emiseLe || (b.emiseLe === a.emiseLe && b.lu.rang > a.lu.rang) ? b : a));
-  const forme = recente.lu.forme;
-  const accord = lus.filter((x) => memeSuite(x.lu.forme, forme)).length;
+  const lus = suite.map((r) => lireNumero(r.numero)).filter((x): x is NumeroLu => x !== null);
+  const forme = lu.forme;
+  const accord = lus.filter((x) => memeSuite(x.forme, forme)).length;
   const source = `Suite de ton livre, ${modeleDe(forme)}, lue sur ${accord} numéro${accord > 1 ? 's' : ''}.`;
   return accord >= 2
     ? { statut: 'publie', valeur: forme, source, verifieLe: aujourdhui }
@@ -258,19 +263,20 @@ export function prochainNumero(
   return { ...forme, valeur: ecrireNumero(forme.valeur, maximum + 1, date) };
 }
 
+
 /**
  * La dernière facture de la suite — celle que le prochain numéro continue, et
- * que les Réglages nomment pour qu'on le vérifie sans ouvrir le livre. La même
- * règle que `formeDeLaSuite` : la date d'émission, puis le rang.
+ * que les Réglages nomment pour qu'on le vérifie sans ouvrir le livre. La
+ * seule règle de « plus récente » : `formeDeLaSuite` la lit aussi. Par date
+ * d'émission ; à date égale, le rang lisible le plus haut, puis l'ordre du livre.
  */
 export function derniereDeLaSuite<R extends RecetteNumerotee>(recettes: readonly R[]): R | null {
   let derniere: { readonly r: R; readonly rang: number } | null = null;
   for (const r of numerosDeLaSuite(recettes)) {
-    const lu = lireNumero(r.numero);
-    if (lu === null) continue;
+    const rang = lireNumero(r.numero)?.rang ?? 0;
     const emise = r.emiseLe ?? '';
-    if (derniere === null || emise > (derniere.r.emiseLe ?? '')
-      || (emise === (derniere.r.emiseLe ?? '') && lu.rang > derniere.rang)) derniere = { r, rang: lu.rang };
+    const avant = derniere?.r.emiseLe ?? '';
+    if (derniere === null || emise > avant || (emise === avant && rang >= derniere.rang)) derniere = { r, rang };
   }
   return derniere?.r ?? null;
 }

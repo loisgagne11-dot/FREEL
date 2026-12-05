@@ -3,7 +3,7 @@ import { useFaits } from '../../state/store';
 import { controlerIban } from '../../domain/calculs/identifiants';
 import { mentionsDuRegime } from '../../domain/calculs/facture';
 import { emetteurDe, numeroSuivant } from '../../state/selecteurs.facture';
-import { derniereDeLaSuite } from '../../domain/calculs/numerotation';
+import { derniereDeLaSuite, lireNumero } from '../../domain/calculs/numerotation';
 import { dateCourte } from '../format';
 import { dateDuJour } from '../../state/selecteurs';
 import type { DateISO } from '../../domain/types';
@@ -187,8 +187,12 @@ function Numerotation() {
   const faits = useFaits((e) => e.faits);
   const suite = numeroSuivant(faits, { emiseLe: dateDuJour() });
   const derniere = derniereDeLaSuite(faits.recettes);
+  /* Une forme datée porte, pour une facture du planning, le dernier jour du
+     mois facturé : le numéro montré, daté d'aujourd'hui, n'en serait pas un
+     que la facture portera. On le dit plutôt que d'annoncer un numéro faux. */
+  const datee = suite.statut !== 'refuse' && lireNumero(suite.valeur)?.forme.gabarit !== 'annee';
   return (
-    <div className={styles.mentions}>
+    <div className={`${styles.mentions} ${styles.numerotation}`}>
       <p className={styles.mentionsTitre}>Ta prochaine facture portera</p>
       {suite.statut === 'refuse'
         ? <p role="alert">{suite.motif}</p>
@@ -201,6 +205,7 @@ function Numerotation() {
                 {derniere.emiseLe === null ? '' : <>, émise le {dateCourte(derniere.emiseLe)}</>}.
                 {' '}Même forme, compteur suivant&nbsp;: FREEL continue la suite que porte ton
                 livre, il n’en ouvre pas une autre.</>}
+            {datee && <> Daté ici d’aujourd’hui&nbsp;: une facture du planning porte le dernier jour du mois qu’elle facture.</>}
             {suite.statut === 'hypothese' && <> Forme lue sur un seul numéro&nbsp;: vérifie-la.</>}
           </p>
         </>}

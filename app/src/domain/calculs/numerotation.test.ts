@@ -52,6 +52,21 @@ describe('la forme, déduite du livre', () => {
     expect(valeur(prochainNumero(livre, AOUT))).toBe('2026-08-31-000043');
   });
 
+  /*
+   * LE CONTRE-EXEMPLE. La dernière facture vient de Tiime sous une forme
+   * inconnue : chercher la plus récente parmi les seules lisibles faisait
+   * continuer, sans rien dire, la suite de l'ancienne version.
+   */
+  it('refuse quand la DERNIÈRE facture ne se lit pas, même si d’anciennes se lisent', () => {
+    const livre = [
+      r('2026-06-30-000041', '2026-07-01'), r('2026-07-31-000042', '2026-08-02'),
+      { ...r('FA-2026/12', '2026-09-01'), emisePar: 'externe' as const }
+    ];
+    const suivant = prochainNumero(livre, AOUT);
+    expect(suivant.statut).toBe('refuse');
+    expect(suivant.statut === 'refuse' && suivant.motif).toMatch(/FA-2026\/12/u);
+  });
+
   it('refuse quand aucun numéro du livre ne se lit, au lieu d’ouvrir une seconde suite', () => {
     expect(prochainNumero([r('FA-2026/99')], AOUT).statut).toBe('refuse');
     expect(lireNumero('FA-2026/99')).toBeNull();
