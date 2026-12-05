@@ -27,6 +27,7 @@ import type { PeriodeOptionVl } from '../domain/calculs/optionVl';
 import type { ModeEmission } from '../domain/calculs/emission';
 import type { Lieu } from '../domain/calculs/planning';
 import type { SuiviCra } from '../domain/calculs/suiviCra';
+import type { Compte } from '../domain/calculs/comptes';
 
 /**
  * La dépense est définie par le domaine, pas par le schéma.
@@ -92,8 +93,15 @@ export type { PieceAFournir };
  * que le client situe d'avance, laisserait renvoyer un CRA déjà validé — puis,
  * au premier renvoi, effacerait le lieu et les trois dates. Elle doit refuser
  * le dossier.
+ *
+ * 32 (lot 39) : les comptes bancaires (`Faits.comptes`) et le compte que
+ * portent une opération du relevé et une dépense (`compteId`). Une version
+ * antérieure afficherait toutes les opérations comme d'un seul compte, ferait
+ * doubler le solde d'une opération identique passée sur deux comptes — puis, au
+ * premier renvoi, effacerait les comptes et l'attribution de chaque ligne. Elle
+ * doit refuser le dossier.
  */
-export const VERSION_SCHEMA = 31 as const;
+export const VERSION_SCHEMA = 32 as const;
 export const CLE_STOCKAGE = 'freel.faits.v1' as const;
 /** Instantané pris avant la première écriture, pour pouvoir revenir en arrière. */
 export const CLE_INSTANTANE_AVANT_MIGRATION = 'freel.instantane.avant-migration.v1' as const;
@@ -712,6 +720,12 @@ export interface Faits {
    */
   readonly mouvementsDuCompte: readonly MouvementDuCompte[];
   /**
+   * Les comptes bancaires de l'utilisateur (schéma 32) : un identifiant, un
+   * libellé. Les opérations et les dépenses les désignent par identifiant,
+   * jamais par nom. Liste vide : aucun compte déclaré, rien n'est attribué.
+   */
+  readonly comptes: readonly Compte[];
+  /**
    * Périodes de barème URSSAF saisies par l'utilisateur.
    *
    * Elles s'ajoutent à celles livrées avec le code, sans les remplacer : les
@@ -874,7 +888,7 @@ export function faitsVides(): Faits {
     version: VERSION_SCHEMA,
     entreprise: entrepriseVide(),
     clients: [], missions: [], recettes: [], depenses: [], conges: [], notesCra: [], suiviCra: [],
-    mouvementsBancaires: [], mouvementsDuCompte: [], periodesUrssafAjoutees: [],
+    mouvementsBancaires: [], mouvementsDuCompte: [], comptes: [], periodesUrssafAjoutees: [],
     soldeInitial: 0 as Euros, soldeInitialAu: null, reserve: 0 as Euros, besoinMensuel: 0 as Euros,
     objectifCaAnnuel: null,
     periodesDeclarees: [], echeances: [], configImpotBrute: {},
@@ -933,7 +947,7 @@ export function motifRefusFaits(brut: unknown): string | null {
   // faisait tomber l'échéancier au premier `filter`.
   const listes = [
     'clients', 'missions', 'recettes', 'depenses', 'conges', 'notesCra', 'suiviCra',
-    'mouvementsBancaires', 'mouvementsDuCompte', 'periodesUrssafAjoutees', 'periodesDeclarees', 'echeances', 'pieces'
+    'mouvementsBancaires', 'mouvementsDuCompte', 'comptes', 'periodesUrssafAjoutees', 'periodesDeclarees', 'echeances', 'pieces'
   ] as const;
   for (const cle of listes) {
     if (cle in o && !Array.isArray(o[cle])) return `Le champ « ${cle} » devrait être une liste.`;
@@ -1053,7 +1067,7 @@ const illisible = (cle: string, i: number): string =>
 function motifRefusElements(o: Record<string, unknown>, version: number): string | null {
   const enregistrements = [
     'clients', 'missions', 'recettes', 'depenses', 'notesCra', 'suiviCra',
-    'mouvementsBancaires', 'mouvementsDuCompte', 'periodesUrssafAjoutees', 'echeances', 'pieces'
+    'mouvementsBancaires', 'mouvementsDuCompte', 'comptes', 'periodesUrssafAjoutees', 'echeances', 'pieces'
   ] as const;
   for (const cle of enregistrements) {
     const liste = o[cle];

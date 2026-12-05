@@ -30,6 +30,7 @@ import {
   type EcritureRapprochable, candidatsPour, resumerRapprochement
 } from '../domain/calculs/banque';
 import type { MouvementBancaire, ResumeRapprochement } from '../domain/calculs/banque';
+import { compteDeDepense, comptesDesRapprochements } from '../domain/calculs/comptes';
 import { LIBELLE_NATURE_MOUVEMENT } from '../domain/calculs/mouvementsCompte';
 import { type Periode, dansLaPeriode, periodeCourante } from '../domain/calculs/periode';
 import { soldeEstSuivi } from './selecteurs';
@@ -50,6 +51,8 @@ export interface LigneDepense {
   readonly tva: TvaDepense;
   readonly rapprochement: EtatRapprochement;
   readonly regimeTva: RegimeTva;
+  /** Le compte de la dépense (schéma 32) : celui de l'opération qui la porte, sinon le sien. */
+  readonly compteId: string | null;
 }
 
 export interface EtatAchats {
@@ -99,6 +102,7 @@ export function etatAchats(
   const reliees = new Set(
     faits.mouvementsBancaires.map((m) => m.rapprocheAvec).filter((id): id is string => id !== null)
   );
+  const comptesRapproches = comptesDesRapprochements(faits.mouvementsBancaires);
   const ligneDe = (depense: Depense): LigneDepense => {
     const c = contexte(depense);
     const effectif = rapprochementEffectif(depense, c);
@@ -106,7 +110,8 @@ export function etatAchats(
       depense,
       tva: tvaDeDepense(depense, c),
       rapprochement: effectif === 'en_attente' && reliees.has(depense.id) ? 'rapproche' : effectif,
-      regimeTva: c.regimeTva
+      regimeTva: c.regimeTva,
+      compteId: compteDeDepense(depense.id, depense.compteId, comptesRapproches)
     };
   };
 

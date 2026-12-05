@@ -38,7 +38,7 @@ const fichier = (contenu = CSV, nom = 'releve.csv') =>
 
 async function importer(contenu = CSV) {
   const utilisateur = userEvent.setup();
-  await utilisateur.upload(screen.getByLabelText(/Fichier CSV du relevé/i), fichier(contenu));
+  await utilisateur.upload(screen.getByLabelText(/Fichier du relevé/i), fichier(contenu));
   await waitFor(() =>
     expect(useFaits.getState().faits.mouvementsBancaires.length).toBeGreaterThan(0));
   return utilisateur;
@@ -67,7 +67,7 @@ describe('import', () => {
     render(<Releve />);
     const utilisateur = await importer();
 
-    await utilisateur.upload(screen.getByLabelText(/Fichier CSV du relevé/i), fichier());
+    await utilisateur.upload(screen.getByLabelText(/Fichier du relevé/i), fichier());
     await screen.findByText(/déjà présente\(s\) et non dupliquée\(s\)/);
     expect(useFaits.getState().faits.mouvementsBancaires).toHaveLength(2);
   });
@@ -76,7 +76,7 @@ describe('import', () => {
     render(<Releve />);
     const utilisateur = userEvent.setup();
     await utilisateur.upload(
-      screen.getByLabelText(/Fichier CSV du relevé/i),
+      screen.getByLabelText(/Fichier du relevé/i),
       fichier('Colonne A;Colonne B\n1;2')
     );
     // Le motif est cherché dans la zone de retour, et non dans la page :

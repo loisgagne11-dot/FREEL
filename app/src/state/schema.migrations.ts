@@ -34,6 +34,8 @@
 export { motifRefusExterieur } from './schema.exterieur';
 import type { DateISO, Euros } from '../domain/types';
 import type { MotifSansContrepartie, MouvementBancaire } from '../domain/calculs/banque';
+import type { Compte } from '../domain/calculs/comptes';
+import type { Depense } from '../domain/calculs/depenses';
 import type { NatureDeclaration, PeriodeDeclaree } from '../domain/calculs/declarations.declarees';
 import { ordreDesDeclarees, periodeSelonLeMoisDeLAppel } from '../domain/calculs/declarations';
 import { LIEUX, type AjustementJour, type Ajustements, type Lieu, type Rythme } from '../domain/calculs/planning';
@@ -296,8 +298,56 @@ function mouvementsDuSchema4(brut: unknown): readonly MouvementBancaire[] {
     return [{
       ...(o as unknown as MouvementBancaire),
       sansContrepartie: motif,
-      ignoree: o['ignoree'] === true
+      ignoree: o['ignoree'] === true,
+      // Schéma 32 : le compte d'une opération. Comblé à `null` — « non
+      // précisé » — et jamais à un compte deviné : avant ce schéma, personne
+      // n'a pu dire d'où venait une ligne, et la rattacher au premier compte
+      // déclaré inventerait une information.
+      compteId: compteIdOuNul(o['compteId'])
     }];
+  });
+}
+
+/**
+ * Un identifiant de compte lisible, ou `null`. Une valeur qui n'est pas une
+ * chaîne non vide ne désigne aucun compte : elle devient « non précisé » plutôt
+ * que de faire lever un lecteur qui attend une chaîne.
+ */
+function compteIdOuNul(brut: unknown): string | null {
+  return typeof brut === 'string' && brut !== '' ? brut : null;
+}
+
+/**
+ * Les dépenses du schéma 32 : chacune gagne `compteId`, comblé à `null`.
+ *
+ * Le champ vit dans un ÉLÉMENT de liste, que ni la fusion de surface ni
+ * `completerFaitsCourants` ne descendent (invariant 5) : sans ce parcours, une
+ * dépense d'avant porterait `undefined`, et le premier `=== null` écrit par un
+ * lecteur la lirait « avec un compte ».
+ */
+function depensesDuSchema31(brut: unknown): readonly Depense[] {
+  if (!Array.isArray(brut)) return [];
+  return brut.flatMap((d): Depense[] => {
+    if (typeof d !== 'object' || d === null) return [];
+    const o = d as Record<string, unknown>;
+    return [{ ...(o as unknown as Depense), compteId: compteIdOuNul(o['compteId']) }];
+  });
+}
+
+/**
+ * La liste des comptes. Un élément sans identifiant ou sans libellé n'est pas
+ * un compte et sort ; un identifiant en double garde le premier — deux comptes
+ * de même identifiant se confondraient dans chaque filtre.
+ */
+function comptesDuSchema31(brut: unknown): readonly Compte[] {
+  if (!Array.isArray(brut)) return [];
+  const vus = new Set<string>();
+  return brut.flatMap((c): Compte[] => {
+    if (typeof c !== 'object' || c === null) return [];
+    const { id, libelle } = c as Record<string, unknown>;
+    if (typeof id !== 'string' || id === '' || typeof libelle !== 'string' || libelle.trim() === '' || vus.has(id)) return [];
+    vus.add(id);
+    return [{ id, libelle }];
   });
 }
 
@@ -846,6 +896,8 @@ export function completerFaits(brut: unknown): Faits {
        pour une valeur qu'aucun d'eux n'a encore saisie. */
     missions: missionsDuSchema1(o['missions']),
     mouvementsBancaires: mouvementsDuSchema4(o['mouvementsBancaires']),
+    depenses: depensesDuSchema31(o['depenses']),
+    comptes: comptesDuSchema31(o['comptes']),
     echeances: echeancesDuSchema5(
       o['echeances'],
       (entreprise as { urssafPeriodicite?: unknown }).urssafPeriodicite === 'trimestriel' ? 'trimestriel' : 'mensuel'

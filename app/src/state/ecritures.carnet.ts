@@ -162,15 +162,20 @@ export function supprimerMission(id: string): string | null {
  *
  * Idempotent : réimporter un relevé qui chevauche le précédent — le cas
  * ordinaire — n'ajoute que ce qui manque et ne double pas le solde. Rend le
- * nombre d'opérations ajoutées et le nombre déjà connues.
+ * nombre d'opérations ajoutées, le nombre déjà connues et, parmi elles, celles
+ * qui n'avaient pas de compte et ont reçu celui de l'import.
  */
 export function importerReleve(
   lignes: readonly {
     readonly date: DateISO; readonly libelle: string; readonly montant: Euros;
-  }[]
-): { readonly ajoutes: number; readonly deja: number } {
+  }[],
+  compteId: string | null = null
+): { readonly ajoutes: number; readonly deja: number; readonly rattaches: number } {
   const actuel = faitsCourants();
-  const resultat = importerMouvements(actuel.mouvementsBancaires, lignes);
+  // Un identifiant qui ne désigne aucun compte de ce dossier ne s'écrit pas :
+  // le contrôle d'entrée refuserait le dossier entier au prochain chargement.
+  const compte = compteId !== null && actuel.comptes.some((c) => c.id === compteId) ? compteId : null;
+  const resultat = importerMouvements(actuel.mouvementsBancaires, lignes, compte);
   ecrireFaits({ ...actuel, mouvementsBancaires: resultat.mouvements });
-  return { ajoutes: resultat.ajoutes, deja: resultat.deja };
+  return { ajoutes: resultat.ajoutes, deja: resultat.deja, rattaches: resultat.rattaches };
 }

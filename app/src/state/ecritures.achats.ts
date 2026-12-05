@@ -1,4 +1,5 @@
 import type { MotifSansContrepartie } from '../domain/calculs/banque';
+import { libelleCompteValide } from '../domain/calculs/comptes';
 import type { EtatRapprochement } from '../domain/calculs/depenses';
 import type { Depense, Faits } from './schema';
 import { ecrireFaits, useFaits } from './store';
@@ -28,6 +29,25 @@ function identifiantDepense(existantes: readonly Depense[]): string {
     id = `dep-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
   } while (connus.has(id));
   return id;
+}
+
+/**
+ * Ajoute un compte bancaire, ou dit pourquoi pas.
+ *
+ * L'identifiant est attribué ici, comme celui d'une dépense : il ne dépend pas
+ * du libellé, pour que renommer un compte ne détache aucune opération.
+ */
+export function ajouterCompte(saisi: string): { readonly id: string } | { readonly motif: string } {
+  const actuel = faitsCourants();
+  const valide = libelleCompteValide(saisi, actuel.comptes);
+  if ('motif' in valide) return valide;
+  const connus = new Set(actuel.comptes.map((c) => c.id));
+  let id = '';
+  do {
+    id = `cpt-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+  } while (connus.has(id));
+  ecrireFaits({ ...actuel, comptes: [...actuel.comptes, { id, libelle: valide.libelle }] });
+  return { id };
 }
 
 export function ajouterDepense(saisie: Omit<Depense, 'id'>): string {

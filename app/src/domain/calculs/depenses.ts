@@ -80,6 +80,12 @@ export interface Depense {
    */
   readonly justificatifId: string | null;
   readonly rapprochement: EtatRapprochement;
+  /**
+   * Le compte déclaré à la saisie (schéma 32), par identifiant. Une dépense
+   * RAPPROCHÉE d'une ligne du relevé lit son compte sur cette ligne, pas ici :
+   * voir `compteDeDepense`. Absent ou `null` : non précisé.
+   */
+  readonly compteId?: string | null;
 }
 
 export interface ContexteDepenses {

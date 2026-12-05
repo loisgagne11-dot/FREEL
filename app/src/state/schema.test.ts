@@ -527,9 +527,9 @@ describe('schéma 28 → 29 : les factures émises dans un autre logiciel', () =
     expect(avecRecette({ moisFacture: '08/2026' })).toMatch(/recette n° 1/);
   });
 
-  /* Une version 31 qui chargerait un dossier 32 en effacerait ce qu'elle ne sait pas lire. */
-  it('refuse un dossier au schéma 32', () => {
-    expect(motifRefusFaits({ ...faitsVides(), version: 32 })).toMatch(/schéma 32/);
+  /* Une version 32 qui chargerait un dossier 33 en effacerait ce qu'elle ne sait pas lire. */
+  it('refuse un dossier au schéma 33', () => {
+    expect(motifRefusFaits({ ...faitsVides(), version: 33 })).toMatch(/schéma 33/);
   });
 });
 
@@ -1112,9 +1112,9 @@ describe('schéma 22 → 23 : le motif « mis de côté pour l’impôt »', () 
 
   it('un dossier d’un schéma postérieur est refusé', () => {
     expect(motifRefusFaits({ ...faitsVides(), version: VERSION_SCHEMA + 1 })).not.toBeNull();
-    // 31 depuis le lieu par défaut du client et le suivi des CRA (lot 37). L'attente
+    // 32 depuis les comptes bancaires (lot 39) ; 31, le lieu par défaut du client et le suivi des CRA (lot 37). L'attente
     // suit le numéro, elle ne le fige pas — ce test dit qu'un saut se voit.
-    expect(VERSION_SCHEMA).toBe(31);
+    expect(VERSION_SCHEMA).toBe(32);
   });
 });
 
@@ -1391,6 +1391,63 @@ describe('schéma 30 → 31 : le lieu par défaut du client, le suivi des compte
     expect(motifRefusExterieur({ ...ok, suiviCra: [suivi] })).toBeNull();
     expect(motifRefusExterieur({ ...ok, suiviCra: [{ ...suivi, valideLe: 'hier' }] })).toMatch(/suivi du compte rendu/);
     expect(motifRefusExterieur({ ...ok, suiviCra: [{ ...suivi, mois: '2026-13' }] })).toMatch(/suivi du compte rendu/);
+  });
+
+  it('refuse, au schéma courant, un dossier postérieur', () => {
+    expect(motifRefusFaits({ ...faitsVides(), version: VERSION_SCHEMA + 1 })).not.toBeNull();
+  });
+});
+
+describe('schéma 31 → 32 : les comptes bancaires', () => {
+  const mouvementDuSchema31 = (id: string) => ({
+    id, date: '2026-07-15', libelle: 'PRLV DEMO', montant: -9.99,
+    rapprocheAvec: null, sansContrepartie: null, ignoree: false
+  });
+  const depenseDuSchema31 = (id: string) => ({
+    id, libelle: 'Abonnement', fournisseur: 'Démo', provenance: 'france', montantTtc: 12,
+    tauxTva: 0.2, payeeLe: '2026-07-15', justificatifId: null, rapprochement: 'en_attente'
+  });
+
+  it('la migration descend dans les listes : chaque opération et chaque dépense reçoit `compteId: null`', () => {
+    const f = completerFaits({
+      version: 31, mouvementsBancaires: [mouvementDuSchema31('m1'), mouvementDuSchema31('m2')],
+      depenses: [depenseDuSchema31('d1'), depenseDuSchema31('d2')]
+    });
+    expect(f.version).toBe(VERSION_SCHEMA);
+    expect(f.comptes).toEqual([]);
+    for (const m of f.mouvementsBancaires) expect(m.compteId).toBeNull();
+    for (const d of f.depenses) expect(d.compteId).toBeNull();
+  });
+
+  it('garde un compte déjà posé, et ramène une valeur illisible à « non précisé »', () => {
+    const f = completerFaits({
+      version: 32,
+      comptes: [{ id: 'a', libelle: 'Compte pro démo' }],
+      mouvementsBancaires: [{ ...mouvementDuSchema31('m1'), compteId: 'a' }, { ...mouvementDuSchema31('m2'), compteId: 42 }],
+      depenses: [{ ...depenseDuSchema31('d1'), compteId: 'a' }]
+    });
+    expect(f.mouvementsBancaires.map((m) => m.compteId)).toEqual(['a', null]);
+    expect(f.depenses[0]?.compteId).toBe('a');
+  });
+
+  it('écarte un compte sans identifiant ou sans libellé, et garde le premier d’un identifiant en double', () => {
+    const f = completerFaits({
+      version: 32,
+      comptes: [{ id: 'a', libelle: 'Premier' }, { id: 'a', libelle: 'Doublon' }, { id: '', libelle: 'Sans id' }, { id: 'b', libelle: '  ' }, null]
+    });
+    expect(f.comptes).toEqual([{ id: 'a', libelle: 'Premier' }]);
+  });
+
+  it('refuse à l’entrée un compte en double, illisible, ou une ligne qui en désigne un qui n’existe pas', () => {
+    const ok = { ...faitsVides(), comptes: [{ id: 'a', libelle: 'Compte pro démo' }],
+      mouvementsBancaires: [{ ...mouvementDuSchema31('m1'), compteId: 'a' }] };
+    expect(motifRefusExterieur(ok)).toBeNull();
+    expect(motifRefusExterieur({ ...ok, comptes: [...ok.comptes, { id: 'a', libelle: 'Autre' }] })).toMatch(/compte n° 2/);
+    expect(motifRefusExterieur({ ...ok, comptes: [{ id: 'a', libelle: '' }] })).toMatch(/compte n° 1/);
+    expect(motifRefusExterieur({ ...ok, mouvementsBancaires: [{ ...mouvementDuSchema31('m1'), compteId: 'fantome' }] }))
+      .toMatch(/opération n° 1 désigne un compte qui n’existe pas/);
+    expect(motifRefusExterieur({ ...ok, depenses: [{ ...depenseDuSchema31('d1'), compteId: 'fantome' }] }))
+      .toMatch(/dépense n° 1 désigne un compte qui n’existe pas/);
   });
 
   it('refuse, au schéma courant, un dossier postérieur', () => {

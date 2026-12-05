@@ -7,9 +7,13 @@ import {
 } from '../../state/ecritures.achats';
 import { type LigneDepense, etatAchats } from '../../state/selecteurs.achats';
 import { fournisseurDepuisLibelle, suiviRapprochement, tuilesAchats } from '../../state/selecteurs.achats.suivi';
+import {
+  type FiltreCompte, TOUS_LES_COMPTES, aDesLignesSansCompte, faitsDuCompte
+} from '../../state/selecteurs.achats.compte';
 import { moisCourant, regimeTvaAu } from '../../state/selecteurs';
 import { depensesRecurrentes } from '../../domain/calculs/depenses.recurrence';
 import type { MouvementBancaire } from '../../domain/calculs/banque';
+import { libelleDuCompte } from '../../domain/calculs/comptes';
 import { BlocRapprochement } from './Achats.rapprochement';
 import { RegistreAchats } from './Achats.registre';
 import type { Depense } from '../../state/schema';
@@ -24,6 +28,7 @@ import {
 } from '../../infra/justificatifs';
 import { Greet } from '../components/Greet';
 import { BarrePeriode } from '../components/BarrePeriode';
+import { SegmentCompte } from '../components/SegmentCompte';
 import {
   type Granularite, ancreDuMois, decalerMois, periodeCourante
 } from '../../domain/calculs/periode';
@@ -140,9 +145,13 @@ export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois 
   const ancre = useMemo(() => ancreDuMois(mois), [mois]);
   const periode = useMemo(() => periodeCourante(granularite, ancre), [granularite, ancre]);
 
-  const etat = useMemo(() => etatAchats(faits, new Date(), periode), [faits, periode]);
-  const suivi = useMemo(() => suiviRapprochement(faits, periode), [faits, periode]);
-  const recurrentes = useMemo(() => depensesRecurrentes(faits.depenses), [faits.depenses]);
+  /* Le filtre par compte restreint les FAITS, puis tout se calcule dessus : les
+     tuiles et le registre ne peuvent pas se contredire. Voir `selecteurs.achats.compte`. */
+  const [filtreCompte, setFiltreCompte] = useState<FiltreCompte>(TOUS_LES_COMPTES);
+  const vue = useMemo(() => faitsDuCompte(faits, filtreCompte), [faits, filtreCompte]);
+  const etat = useMemo(() => etatAchats(vue, new Date(), periode), [vue, periode]);
+  const suivi = useMemo(() => suiviRapprochement(vue, periode), [vue, periode]);
+  const recurrentes = useMemo(() => depensesRecurrentes(vue.depenses), [vue.depenses]);
   const tuiles = useMemo(() => tuilesAchats(etat, suivi, recurrentes), [etat, suivi, recurrentes]);
   // Par `trouver` et non dans `etat.lignes` : la dépense qu'on vient de créer
   // sans date, ou d'un autre mois, n'est pas dans le registre filtré, et son
@@ -177,6 +186,14 @@ export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois 
         periode={periode}
         onGranularite={setGranularite}
         onDecaler={(pas) => changerMois(decalerMois(mois, pas * MOIS_PAR_PAS[granularite]))}
+        droite={(
+          <SegmentCompte
+            comptes={faits.comptes}
+            valeur={filtreCompte}
+            sansCompte={aDesLignesSansCompte(faits)}
+            onChoisir={setFiltreCompte}
+          />
+        )}
       />
 
       <div className={styles.grille}>
@@ -314,6 +331,7 @@ export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois 
                 recurrentes={recurrentes}
                 totalTtc={etat.resume.totalTtc}
                 totalTva={etat.resume.tvaRecuperable}
+                comptes={faits.comptes}
                 onOuvrir={(id) => setPanneau({ type: 'detail', id })}
               />
             )}
@@ -431,6 +449,7 @@ function DetailDepense(
   const rapprocheeAuReleve = useFaits(
     (e) => e.faits.mouvementsBancaires.some((m) => m.rapprocheAvec === depense.id)
   );
+  const comptes = useFaits((e) => e.faits.comptes);
   const [retour, setRetour] = useState<Retour>(null);
   const [enCours, setEnCours] = useState(false);
   const idChamp = useId();
@@ -486,6 +505,13 @@ function DetailDepense(
         <Fait terme="Montant TTC" valeur={eurExact(depense.montantTtc)} />
         <Fait terme="Taux de TVA" valeur={`${(depense.tauxTva * 100).toFixed(1).replace('.', ',')} %`} />
         <Fait terme="Provenance" valeur={libelleProvenance(depense.provenance)} />
+        {comptes.length > 0 && (
+          <Fait
+            terme="Compte"
+            valeur={libelleDuCompte(comptes, ligne.compteId)
+              ?? (ligne.compteId === null ? 'Non précisé' : 'Compte inconnu')}
+          />
+        )}
         <Fait
           terme="Régime au paiement"
           valeur={ligne.regimeTva === 'franchise' ? 'Franchise en base' : 'Assujetti à la TVA'}
@@ -666,7 +692,7 @@ function libelleProvenance(p: ProvenanceFournisseur): string {
  * la ressaisir, et tout ce travail-là était perdu.
  */
 type ChampsDepense = Pick<
-  Depense, 'libelle' | 'fournisseur' | 'provenance' | 'montantTtc' | 'tauxTva' | 'payeeLe'
+  Depense, 'libelle' | 'fournisseur' | 'provenance' | 'montantTtc' | 'tauxTva' | 'payeeLe' | 'compteId'
 >;
 
 /** Ce qu'une opération du relevé donne au formulaire : à relire, pas à croire. */
@@ -675,7 +701,9 @@ function prefillDepuis(m: MouvementBancaire): Prefill {
     libelle: fournisseurDepuisLibelle(m.libelle),
     fournisseur: fournisseurDepuisLibelle(m.libelle),
     montant: String(Math.abs(m.montant)),
-    date: m.date
+    date: m.date,
+    // Le compte de l'opération : c'est lui qui l'emporte de toute façon.
+    compteId: m.compteId ?? null
   };
 }
 
@@ -684,6 +712,7 @@ interface Prefill {
   readonly fournisseur: string;
   readonly montant: string;
   readonly date: string;
+  readonly compteId: string | null;
 }
 
 function FormulaireDepense(
@@ -709,6 +738,8 @@ function FormulaireDepense(
   const [provenance, setProvenance] = useState<ProvenanceFournisseur>(
     initiale?.provenance ?? 'france'
   );
+  const comptes = useFaits((e) => e.faits.comptes);
+  const [compteId, setCompteId] = useState<string>(initiale?.compteId ?? prefill?.compteId ?? '');
   const [erreur, setErreur] = useState<string | null>(null);
 
   function soumettre(evenement: React.FormEvent): void {
@@ -730,7 +761,10 @@ function FormulaireDepense(
       provenance,
       montantTtc: euros(valeur),
       tauxTva: ratio(points / 100),
-      payeeLe: /^\d{4}-\d{2}-\d{2}$/.test(date) ? dateISO(date) : null
+      payeeLe: /^\d{4}-\d{2}-\d{2}$/.test(date) ? dateISO(date) : null,
+      // Vide : « non précisé ». Un identifiant qui ne désigne plus aucun compte
+      // (jamais offert par la liste) retombe aussi à `null`.
+      compteId: comptes.some((c) => c.id === compteId) ? compteId : null
     });
   }
 
@@ -769,6 +803,15 @@ function FormulaireDepense(
           <option value="hors_ue">Hors Union européenne</option>
         </select>
       </Champ>
+
+      {comptes.length > 0 && (
+        <Champ id={`${idChamp}-compte`} libelle="Compte">
+          <select id={`${idChamp}-compte`} value={compteId} onChange={(e) => setCompteId(e.target.value)}>
+            <option value="">Non précisé</option>
+            {comptes.map((c) => <option key={c.id} value={c.id}>{c.libelle}</option>)}
+          </select>
+        </Champ>
+      )}
 
       {erreur !== null && <p role="alert" className={styles.verdictDanger}>{erreur}</p>}
 

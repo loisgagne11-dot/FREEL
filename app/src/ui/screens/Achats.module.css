@@ -471,6 +471,23 @@
 .etatRapprochement[data-etat='rapproche'] { color: var(--green); }
 .etatRapprochement[data-etat='en_attente'] { color: var(--amber); }
 
+/* Le compte d'une dépense : même gabarit que l'état de rapprochement, en
+   neutre — il nomme, il ne demande aucune action. Tronqué plutôt que renvoyé à
+   la ligne : le libellé est libre, et un nom long ne doit pas élargir le tableau. */
+.compte {
+  display: inline-block;
+  max-width: 16ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+  font-size: 11px;
+  border-radius: 6px;
+  padding: 2px 8px;
+  background: var(--panel-2);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
 .recurrentes { margin-top: 12px; font-size: 13px; color: var(--muted); }
 .recurrentes strong { color: var(--text); font-weight: 600; }
 

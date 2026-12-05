@@ -1,20 +1,30 @@
 import { useId, useMemo, useState } from 'react';
 import { useFaits } from '../../state/store';
 import {
-  ignorerMouvement, marquerSansContrepartie, rapprocherMouvement, retirerMouvement, viderReleve
+  ajouterCompte, ignorerMouvement, marquerSansContrepartie, rapprocherMouvement, retirerMouvement, viderReleve
 } from '../../state/ecritures.achats';
+import {
+  type FiltreCompte, TOUS_LES_COMPTES, aDesLignesSansCompte, faitsDuCompte
+} from '../../state/selecteurs.achats.compte';
+import { libelleDuCompte } from '../../domain/calculs/comptes';
 import { importerReleve } from '../../state/ecritures.carnet';
 import { etatAchats } from '../../state/selecteurs.achats';
 import { ecartAvecLaBanque } from '../../state/selecteurs.reglages';
 import type { EcritureRapprochable, MouvementBancaire } from '../../domain/calculs/banque';
 import { estATraiter } from '../../domain/calculs/banque.etat';
-import { decoderFichier, lireReleve, motifReleveTropVolumineux, type RapportLecture } from '../../infra/releveCsv';
+import { motifReleveTropVolumineux } from '../../infra/releveCsv';
+import type { RapportLecture } from '../../infra/releveCsv';
 import { Info } from '../components/Info';
 import { CartePliable } from '../components/CartePliable';
+import { SegmentCompte } from '../components/SegmentCompte';
 import { ConfirmationSurPlace } from '../components/ConfirmationSurPlace';
 import { dateCourte, eur } from '../format';
 import styles from './Releve.module.css';
 import { Montant } from '../components/Montant';
+import { LIBELLE_COMPTE_MAX, libelleCompteValide } from '../../domain/calculs/comptes';
+
+/** Valeur de la liste des comptes qui demande à en créer un. */
+const NOUVEAU = '__nouveau__';
 
 /**
  * Relevé bancaire — import et rapprochement.
@@ -53,7 +63,14 @@ export function Releve() {
   const pointeesALaMain = pointees(faits.mouvementsBancaires);
   const idChamp = useId();
 
-  const etat = useMemo(() => etatAchats(faits), [faits]);
+  /* Le choix du compte de l'import. `''` : non précisé ; `NOUVEAU` : le nom se
+     saisit juste dessous, et le compte n'est créé qu'une fois le fichier lu —
+     un fichier refusé ne doit pas laisser derrière lui un compte vide. */
+  const [compteChoisi, setCompteChoisi] = useState<string>(() => (faits.comptes.length === 1 ? faits.comptes[0]?.id ?? '' : ''));
+  const [nomNouveau, setNomNouveau] = useState('');
+  const [filtreCompte, setFiltreCompte] = useState<FiltreCompte>(TOUS_LES_COMPTES);
+  const vue = useMemo(() => faitsDuCompte(faits, filtreCompte), [faits, filtreCompte]);
+  const etat = useMemo(() => etatAchats(vue), [vue]);
   const resume = etat.resumeBanque;
   const ecart = useMemo(() => ecartAvecLaBanque(faits), [faits]);
 
@@ -61,20 +78,40 @@ export function Releve() {
     setRetour(null);
     const tropLourd = motifReleveTropVolumineux(fichier);
     if (tropLourd !== null) { setRetour({ ton: 'echec', texte: tropLourd }); return; }
+    // Le nom d'un nouveau compte se contrôle AVANT de lire le fichier : un nom
+    // refusé se corrige tout de suite, pas après un import à refaire.
+    if (compteChoisi === NOUVEAU) {
+      const valide = libelleCompteValide(nomNouveau, faits.comptes);
+      if ('motif' in valide) { setRetour({ ton: 'echec', texte: valide.motif }); return; }
+    }
     setEnCours(true);
     try {
-      const lecture = lireReleve(await decoderFichier(fichier));
+      // Chargé au choix du fichier, comme le lecteur de PDF : ni l'analyseur OFX
+      // ni la bascule CSV/OFX n'ont à peser sur l'ouverture de l'écran.
+      const { lireFichierReleve } = await import('../../infra/releve');
+      const lecture = await lireFichierReleve(fichier);
       if (lecture.statut === 'refuse') {
         setRetour({ ton: 'echec', texte: lecture.motif });
         return;
       }
-      const { ajoutes, deja } = importerReleve(lecture.rapport.lignes);
+      let compteId: string | null = compteChoisi === '' ? null : compteChoisi;
+      if (compteChoisi === NOUVEAU) {
+        const cree = ajouterCompte(nomNouveau);
+        if ('motif' in cree) { setRetour({ ton: 'echec', texte: cree.motif }); return; }
+        compteId = cree.id;
+        setCompteChoisi(cree.id);
+        setNomNouveau('');
+      }
+      const { ajoutes, deja, rattaches } = importerReleve(lecture.rapport.lignes, compteId);
+      const nomCompte = libelleDuCompte(useFaits.getState().faits.comptes, compteId);
       setRetour({
         ton: 'succes',
         // Le nombre d'opérations déjà connues est dit explicitement : c'est
         // ce qui rassure sur le fait qu'un réimport n'a pas doublé le solde.
         texte: `${ajoutes} opération(s) ajoutée(s)`
-          + (deja > 0 ? `, ${deja} déjà présente(s) et non dupliquée(s).` : '.'),
+          + (deja > 0 ? `, ${deja} déjà présente(s) et non dupliquée(s)` : '')
+          + (rattaches > 0 && nomCompte !== null ? `, dont ${rattaches} rattachée(s) au compte « ${nomCompte} »` : '')
+          + '.',
         rapport: lecture.rapport
       });
     } catch {
@@ -111,22 +148,52 @@ export function Releve() {
         <h2 id={`${idChamp}-import`} className={styles.titreCarte}>
           Importer un relevé
           <Info libelle="Ce que l’import accepte, et ce qu’il en fait">
-            Un fichier CSV exporté depuis la banque. Il n’existe pas de format
-            commun&nbsp;: séparateur, format de date, montant signé ou réparti
-            sur deux colonnes Débit et Crédit varient d’un établissement à
-            l’autre. L’import dit ce qu’il a compris, pour que tu puisses le
-            vérifier. Réimporter un relevé qui recouvre le précédent n’ajoute
-            que ce qui manque&nbsp;: le solde ne double pas.
+            Un fichier CSV ou OFX exporté depuis la banque. Il n’existe pas de
+            format CSV commun&nbsp;: séparateur, format de date, montant signé
+            ou réparti sur deux colonnes Débit et Crédit varient d’un
+            établissement à l’autre. L’import dit ce qu’il a compris, pour que
+            tu puisses le vérifier. Réimporter un relevé qui recouvre le
+            précédent n’ajoute que ce qui manque&nbsp;: le solde ne double
+            pas. Choisis le compte du relevé&nbsp;: un fichier OFX ou CSV
+            ne dit pas de quel compte il vient. Réimporter un relevé d’avant
+            les comptes, avec son compte, rattache ses opérations sans les
+            dupliquer.
           </Info>
         </h2>
 
+        <div className={styles.champCompte}>
+          <label className={styles.champFichier} htmlFor={`${idChamp}-compte`}>Compte du relevé</label>
+          <select
+            id={`${idChamp}-compte`}
+            value={compteChoisi}
+            disabled={enCours}
+            onChange={(e) => setCompteChoisi(e.target.value)}
+          >
+            <option value="">Non précisé</option>
+            {faits.comptes.map((c) => <option key={c.id} value={c.id}>{c.libelle}</option>)}
+            <option value={NOUVEAU}>Nouveau compte…</option>
+          </select>
+          {compteChoisi === NOUVEAU && (
+            <>
+              <label className={styles.champFichier} htmlFor={`${idChamp}-nom`}>Nom du nouveau compte</label>
+              <input
+                id={`${idChamp}-nom`}
+                value={nomNouveau}
+                maxLength={LIBELLE_COMPTE_MAX}
+                disabled={enCours}
+                onChange={(e) => setNomNouveau(e.target.value)}
+              />
+            </>
+          )}
+        </div>
+
         <label className={styles.champFichier} htmlFor={`${idChamp}-fichier`}>
-          Fichier CSV du relevé
+          Fichier du relevé (CSV ou OFX)
         </label>
         <input
           id={`${idChamp}-fichier`}
           type="file"
-          accept=".csv,text/csv,text/plain"
+          accept=".csv,.ofx,.qfx,text/csv,text/plain,application/x-ofx"
           disabled={enCours}
           onChange={(e) => {
             const fichier = e.target.files?.[0];
@@ -208,12 +275,21 @@ export function Releve() {
                 </Info>}
             resume={syntheseRapprochement(etat.mouvements)}
           >
+            <div className={styles.filtre}>
+              <SegmentCompte
+                comptes={faits.comptes}
+                valeur={filtreCompte}
+                sansCompte={aDesLignesSansCompte(faits)}
+                onChoisir={setFiltreCompte}
+              />
+            </div>
             <ul className={styles.liste}>
               {etat.mouvements.map((m) => (
                 <LigneMouvement
                   key={m.id}
                   mouvement={m}
                   candidats={etat.candidats.get(m.id) ?? []}
+                  compte={faits.comptes.length === 0 ? null : (libelleDuCompte(faits.comptes, m.compteId) ?? 'Non précisé')}
                 />
               ))}
             </ul>
@@ -234,10 +310,14 @@ function Interpretation({ rapport }: { rapport: RapportLecture }) {
   return (
     <>
       <dl className={styles.detail}>
-        <div className={styles.ligne}><dt>Séparateur</dt><dd>{i.separateur}</dd></div>
-        <div className={styles.ligne}><dt>Colonne date</dt><dd>{i.colonneDate}</dd></div>
-        <div className={styles.ligne}><dt>Colonne libellé</dt><dd>{i.colonneLibelle}</dd></div>
-        <div className={styles.ligne}><dt>Colonne montant</dt><dd>{i.colonneMontant}</dd></div>
+        {/* Un OFX n'a ni séparateur ni colonnes : ce sont des balises. Le dire avec
+            les mots du CSV ferait chercher des colonnes qui n'existent pas. */}
+        {i.separateur === 'OFX'
+          ? <div className={styles.ligne}><dt>Format</dt><dd>OFX</dd></div>
+          : <div className={styles.ligne}><dt>Séparateur</dt><dd>{i.separateur}</dd></div>}
+        <div className={styles.ligne}><dt>{i.separateur === 'OFX' ? 'Balise date' : 'Colonne date'}</dt><dd>{i.colonneDate}</dd></div>
+        <div className={styles.ligne}><dt>{i.separateur === 'OFX' ? 'Balises libellé' : 'Colonne libellé'}</dt><dd>{i.colonneLibelle}</dd></div>
+        <div className={styles.ligne}><dt>{i.separateur === 'OFX' ? 'Balise montant' : 'Colonne montant'}</dt><dd>{i.colonneMontant}</dd></div>
         <div className={styles.ligne}><dt>Format de date</dt><dd>{i.formatDate}</dd></div>
       </dl>
       {ignorees.length > 0 && (
@@ -261,9 +341,11 @@ function pointees(mouvements: readonly MouvementBancaire[]): number {
 }
 
 function LigneMouvement(
-  { mouvement, candidats }: {
+  { mouvement, candidats, compte }: {
     mouvement: MouvementBancaire;
     candidats: readonly EcritureRapprochable[];
+    /** Le libellé du compte — `null` tant qu'aucun compte n'est déclaré. */
+    compte: string | null;
   }
 ) {
   const rapprocher = rapprocherMouvement;
@@ -283,6 +365,7 @@ function LigneMouvement(
         <span>{dateCourte(mouvement.date)}</span>
         <span aria-hidden="true">·</span>
         <span>{debit ? 'Débit' : 'Crédit'}</span>
+        {compte !== null && <><span aria-hidden="true">·</span><span>{compte}</span></>}
       </span>
 
       {mouvement.rapprocheAvec !== null

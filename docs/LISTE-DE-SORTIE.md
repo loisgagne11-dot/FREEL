@@ -108,7 +108,7 @@ du compte avant tout nouveau changement de schéma, le reste avant l'ouverture.
 | 19 | 55 | Listes, formulaires, clôture du mois | ⬜ |
 | 20 | 47 | Facture électronique : émission — **avant le 01/09/2027** | ⏸ reporté le 4/12 sur décision du propriétaire : il émet ses factures sur sa plateforme agréée, FREEL n'a pas à le faire « pour le moment dans cette configuration » ; d'autres utilisateurs pourraient choisir une autre plateforme. Sources consignées (`FACTURATION-ELECTRONIQUE-SOURCES.md`) pour la reprise ; **à rouvrir si un utilisateur émet depuis FREEL** (échéance 01/09/2027) |
 | 21 | 37 | Lieu par défaut du client ; état d'un compte rendu | ⬜ |
-| 22 | 39 | Achats : catégorie et compte d'une dépense, filtre, import OFX, achat en photo | ⬜ |
+| 22 | 39 | Achats : catégorie et compte d'une dépense, filtre, import OFX, achat en photo | ◐ 5/12 — compte, filtre, OFX faits ; reste catégorie, achat en photo, renommer un compte |
 | 23 | 40 | Justificatifs : synchronisation, suppression encadrée, archive annuelle | ⬜ |
 | 24 | 41 | Réglages de facturation : numérotation, mentions (le coffre est passé au lot 53) | ⬜ |
 | 25 | 42 | Hors ligne, retard affiché, synchronisation automatique à l'ouverture — **sans temps réel** | ✅ avancé le 22/11 à la demande du propriétaire, livré le 22/11 en commits locaux (A la règle, B le moteur, C l'écran) ; une première ouverture de Réglages › Compte sur chaque appareil déjà relié |
@@ -698,7 +698,7 @@ l'affichage et la reprise.
 | 36 | Activité : « Ce que Freel remarque » et conseils automatiques ; avancement `j / j` et filtres des missions ; composition au clic du TJM effectif et de la marge nette |
 | 37 | Lieu par défaut sur le client (les journées reprises « sans lieu » s'en complètent) ; statut d'un CRA (envoyé, validé, archivé) — schéma |
 | 38 | ~~Pilote : actions rapides personnalisables~~ — sorti du plan le 12/11 (remplacé par « À faire », lot 52) |
-| 39 | Achats : filtre par compte (le compte porté par l'opération et la dépense — schéma) ; import OFX |
+| 39 | Achats : filtre par compte (le compte porté par l'opération et la dépense — schéma) ; import OFX — **fait le 5/12** ; *reste* : renommer / retirer un compte, catégorie d'une dépense (F8), achat en photo |
 | 40 | Justificatifs : synchronisation avec le compte (stockage de fichiers) ; suppression d'une pièce orpheline, refusée pendant la durée de conservation ; archive annuelle « pour le comptable » |
 | 41 | Réglages : numérotation et mentions des factures ; coffre des documents ; **venu du lot 53** : régime de TVA de 2026 (`regimeTva`), option CA3 mensuelle (`ca3Mensuelle`) et nom de l'exploitant, qui n'ont pas de champ — le nom se demande aujourd'hui dans le dossier TVA (écran sans maquette : à dessiner et soumettre) |
 | 42 | Synchronisation : mode hors ligne et retard affiché ; synchronisation automatique entre appareils, sans temps réel — **fait le 22/11** |
@@ -763,8 +763,8 @@ le test mord.
 | Rapprochement : créer une dépense depuis une opération orpheline | ✅ | Lot 8 : formulaire pré-rempli, dépense reliée à l'opération | 8 |
 | État « ignorée » au rapprochement | ◐ | Le motif `autre` s'en approche | 28 |
 | Dépenses récurrentes signalées, totalisées, générées | ◐ | Lot 8 : signalées et totalisées, DÉRIVÉES (même fournisseur, même montant, mois voisins) ; pas générées — une dépense créée d'avance serait un fait inventé | 8 |
-| Filtre par compte | ⬜ | Seule la barre de période existe | 39 |
-| Import OFX | ⬜ | Aucun | 39 |
+| Filtre par compte | ✅ 5/12 | Segment à droite de la barre de période, colonne et liste « Compte » ; schéma 32 | 39 |
+| Import OFX | ✅ 5/12 | `infra/releveOfx` : SGML et XML, `DTPOSTED` jamais passé par un `Date`, sens contradictoire écarté, plusieurs comptes refusés | 39 |
 | Correction ou suppression à la main d'un mouvement importé | ✅ | Retrait d'une ligne, confirmé ; la correction d'un relevé n'a pas de sens : on retire et on réimporte | 21 |
 | Justificatifs sauvegardés et protégés de l'éviction | ✅ | Protégés de l'éviction (S5) ; archive complète et rappel « pas encore archivés » sur Achats (lot 10) | 10 |
 
@@ -927,7 +927,7 @@ Sert de filet aux lots 5 et 6.
 | Quatre tuiles du handoff : Dépenses de la période (TTC, nombre d'achats), TVA déductible (dont non récupérable faute de pièce), À rapprocher (opérations · dépenses), Justificatifs manquants ; l'autoliquidation reste en bandeau | ✅ fait : les « justificatifs manquants » comptent les PIÈCES absentes, pas la TVA perdue (nulle en franchise, alors que la pièce manque) |
 | Bloc « Rapprochement bancaire » sur l'onglet Dépenses : opérations du compte sans dépense, avec l'action proposée (associer à une facture, relier à une dépense, **créer la dépense depuis l'opération**), et dépenses en attente de leur opération | ✅ fait : associer (encaisse la facture à la date de l'opération), relier, créer la dépense pré-remplie et reliée, hors compte. Un crédit sans facture propose « sans contrepartie », jamais une dépense |
 | Registre des achats en tableau : date, fournisseur, TTC, dont TVA, justificatif, rapprochement ; ligne de total ; dépenses récurrentes DÉRIVÉES (même fournisseur, même montant, mois consécutifs), jamais saisies ; lien « Suivi & déclaration TVA » (`#/argent/tva`) | ✅ fait ; défile dans sa carte sur téléphone |
-| Filtre par compte (Tous / Qonto / BNP / Perso) | ⬜ → lot 39 : ni les dépenses ni les mouvements ne portent de compte — demande un schéma |
+| Filtre par compte (Tous / Qonto / BNP / Perso) | ✅ 5/12 (lot 39) : schéma 32, `Faits.comptes`, `compteId` sur l'opération et la dépense |
 | Contrôle visuel du lot 8 | ✅ fait (agent contrôleur, deux thèmes et téléphone 390 px) : conforme avec réserves. Corrigé dans le lot : une seule navigation de mois (la barre de période gardait ses flèches), en-têtes chiffrés alignés, « clic = détail & pièce », icônes des justificatifs et du rapprochement, sous-ligne de franchise sous la TVA déductible. *Restent mineurs : rien n'indique sur téléphone que le registre défile ; les actions « associer / relier / créer » ne se voient sur aucune capture (la démonstration n'a pas d'opération orpheline) — elles sont tenues par des tests. Écran Achats à 39,1 / 40 Ko : extraire avant tout ajout* |
 
 ### Lot 9 — Réglages du handoff (priorité 2 : quatre onglets contre sept sections dans la maquette)

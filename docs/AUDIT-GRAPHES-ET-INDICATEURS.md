@@ -1368,3 +1368,12 @@ l'élément va. Une ligne « ⬜ » n'est pas rangée : le lot n'est pas fini.
 | Relevé : « écart avec la banque » sur la période couverte par le relevé (`ecartAvecLaBanque`) | ✅ variation des lignes contre variation des faits (`soldeAuDernierJourDe` aux deux bornes), aucune formule nouvelle ; un comparatif de soldes affichait −8 387 € sur la démonstration ; s'abstient sans relevé, sans date de solde, ou avec une ligne datée d'avant le solde |
 | Réglages › Réserve : « Les marquer payées à leur date d'échéance » (échéances échues non payées) | ✅ `enregistrerPaiementsPasses`, tout ou rien, règles de `validerPaiement` |
 | Relevé : une ligne se rapproche d'une saisie du compte (montant signé) | ✅ `ecrituresRapprochables` ; la saisie rapprochée compte une fois au solde et à « déjà versé » |
+
+## Lot 39 — Les comptes bancaires (5/12)
+
+| Nombre lu | Où | Avant | Après |
+|---|---|---|---|
+| Tuiles « Dépenses », « TVA déductible », « À rapprocher », « Justificatifs manquants » et registre | Achats, filtre « Compte » | Toujours sur toutes les dépenses | Calculés sur le **sous-ensemble** du compte choisi (`faitsDuCompte`) : tuiles et registre ne peuvent pas se contredire ; aucun total « tous comptes » n'est recalculé à côté |
+| Opérations ajoutées / déjà présentes / **rattachées** au compte | Trésorerie › Relevé, après import | Ajoutées et déjà présentes | Une troisième part : les opérations d'avant les comptes qui reçoivent celui de l'import (réimport sans doublon) |
+| Compte d'une dépense | Achats › registre (colonne), détail | — | Le compte de l'opération qui la porte, sinon le sien (`compteDeDepense`) ; « — » quand non précisé |
+| Opérations du relevé par compte | Trésorerie › Relevé, filtre | — | Les tuiles « Opérations / Rapprochées / À trancher / Sans candidat » suivent le filtre |
