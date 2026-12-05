@@ -161,7 +161,7 @@ un trou qui ne fait échouer aucun test.
 | `parseCSV`, `parseBankFile` | ✅ | Import CSV qui **dit ce qu'il a compris** : séparateur, colonnes, format de date, lignes écartées et pourquoi |
 | `parseOFX` | ✅ | **Lot 39 (5/12)** : OFX 1.x (SGML) et 2.x (XML) lus sans bibliothèque, au contenu et non à l'extension ; même compte rendu que le CSV, même empreinte (une opération vue dans les deux formats n'est pas doublée) ; un fichier de plusieurs comptes est refusé plutôt que versé dans un seul |
 | Catégorie d'une dépense (liste de l'ancienne version) | ⚠️ changé | **Neuf catégories** du handoff + « non classée » (`null`, jamais « Autre »). À la reprise, seuls les noms de même sens se traduisent (`categorieDepuisLegacy` : « Déplacements » → Déplacement) ; « Autres », « Banque » et le reste restent non classés. `CHARGE_TYPES` ne liste que les charges fiscales et « Autres » ; une catégorie saisie librement ne se traduit que si son nom a le même sens. Le fournisseur reste, à la reprise, rempli du nom de l'ancienne catégorie. Schéma 32 |
-| Achat en photo | 🟢 | Détail d'une dépense : « Photographier la pièce » ouvre l'appareil photo ; le raccourci du Pilote ouvre l'ajout, **sans appareil photo** : la photo vient au détail, après la création (parcours en deux temps, lot 40 si le propriétaire veut la photo d'abord) |
+| Achat en photo | 🟢 | Le raccourci du Pilote ouvre l'ajout **sur la photo** (`#/achats/photo`) : « Photo de la pièce » (appareil photo sur téléphone, sélecteur sur ordinateur) est le premier champ ; la photo reste en mémoire et n'est déposée qu'à l'enregistrement (lot 40). « Photographier la pièce » reste au détail. Pas de lecture automatique du ticket : aucun service externe |
 | `reconcileTransactions`, `scoreCandidate` | 🟢 | L'écran **propose**, l'utilisateur tranche. Correspondance au centime — une tolérance masquerait un écart de règlement |
 | `editMovement`, `deleteMovement` | ⚠️ | Un mouvement importé ne se corrige pas à la main ; on réimporte le relevé (qui n'ajoute que ce qui manque) |
 | État de rapprochement | 🟢 | Stocké et non redéduit à l'affichage |
@@ -391,6 +391,9 @@ chiffre faux.
 | Sauvegarde des justificatifs | 🟢 nouveau | L'ancienne application n'exportait aucune pièce (livre des recettes, PDF et FEC seulement). Archive ZIP : faits, pièces nommées et rangées par année du fait et par nature, manifeste à empreintes, LISEZMOI ; lisible sans l'application |
 | Restauration des justificatifs | 🟢 nouveau | Pièces recontrôlées (CRC et SHA-256) avant d'être redéposées avec leur identifiant et leur date de dépôt ; jamais de doublon ni de suppression ; « Ajouter seulement les pièces manquantes » laisse les faits intacts |
 | Rappel d'archive | 🟢 nouveau | « Dernière archive le … » et pièces déposées depuis, en Données et sur Achats ; la date vit dans ce navigateur, hors des faits |
+| Gérer ses comptes bancaires | 🟢 nouveau | **Lot 40** : « Tes comptes » dans Trésorerie › Relevé — renommer sans toucher aux opérations (elles portent l'identifiant), retirer avec confirmation qui dit combien d'opérations et de dépenses passent à « non précisé » (compte effectif, le rapprochement l'emporte). L'ancienne filtrait par nom libre |
+| Supprimer une pièce | 🟢 nouveau | **Lot 40** : Données › « Pièces que plus rien ne désigne ». Refusée tant qu'un fait la désigne ; sinon supprimable seulement si une archive complète faite ici la contient. L'ancienne n'avait pas de pièces conservées |
+| Archive d'une année | 🟢 nouveau | **Lot 40** : Données › « Archive d'une année » — pour le comptable, non restaurable |
 
 ## Lot 11 (08/11) — ce qui change dans les fonctions
 
