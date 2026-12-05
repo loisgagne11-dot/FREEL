@@ -13,6 +13,7 @@ import type { NatureDeclaration } from '../domain/calculs/declarations.declarees
 import type { PieceAFournir } from '../domain/calculs/pieces';
 import { LIEUX } from '../domain/calculs/planning';
 import { NATURES_MOUVEMENT_COMPTE } from '../domain/calculs/mouvementsCompte';
+import { lirePieceEnLigne } from '../domain/calculs/lienPiece';
 import { VERSION_SCHEMA, motifRefusFaits } from './schema';
 
 /** Le dossier le plus profond (mission › entité › rythme › champ) en a six. */
@@ -40,6 +41,7 @@ export function motifRefusExterieur(brut: unknown): string | null {
   return motifRefusFaits(brut) ?? motifRefusChampsDuSchema25(brut) ?? motifRefusChampsDuSchema26(brut)
     ?? motifRefusChampsDuSchema27(brut) ?? motifRefusChampsDuSchema28(brut) ?? motifRefusChampsDuSchema29(brut)
     ?? motifRefusMouvementsDuCompte(brut) ?? motifRefusChampsDuSchema31(brut) ?? motifRefusChampsDuSchema32(brut)
+    ?? motifRefusLiensDuSchema33(brut)
     ?? motifRefusValeurs(brut);
 }
 
@@ -97,6 +99,25 @@ function motifRefusChampsDuSchema32(brut: unknown): string | null {
   for (const [i, d] of elements(brut['depenses']).entries()) {
     if (estObjet(d) && d['categorie'] != null && !estCategorieDepense(d['categorie'])) {
       return `La catégorie de la dépense n° ${i + 1} est illisible : rien n’a été chargé.`;
+    }
+  }
+  return null;
+}
+
+/**
+ * Le lien d'une facture rangée ailleurs (schéma 33), contrôlé quelle que soit
+ * la version annoncée. Il est rendu en lien cliquable : un fichier fabriqué qui
+ * y glisserait `javascript:` exécuterait du code au clic. Absent ou `null`, il
+ * est légitime.
+ */
+function motifRefusLiensDuSchema33(brut: unknown): string | null {
+  if (!estObjet(brut)) return null;
+  for (const [cle, nom] of [['recettes', 'La facture'], ['depenses', 'La dépense']] as const) {
+    for (const [i, e] of elements(brut[cle]).entries()) {
+      const lien = estObjet(e) ? e['lienPiece'] : null;
+      if (lien != null && (typeof lien !== 'string' || lirePieceEnLigne(lien).statut !== 'ok')) {
+        return `Le lien vers la pièce de ${nom.toLowerCase()} n° ${i + 1} est illisible : rien n’a été chargé.`;
+      }
     }
   }
   return null;

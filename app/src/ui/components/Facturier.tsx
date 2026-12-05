@@ -1,7 +1,9 @@
 import { Suspense, lazy, useId, useMemo, useState } from 'react';
+import { LienPiece } from './LienPiece';
+import { lienDe } from '../../domain/calculs/lienPiece';
 import type { ReactNode } from 'react';
 import { useFaits } from '../../state/store';
-import { ajouterRecette, annulerRecette, attacherJustificatifRecette, consignerRelance, encaisserRecette, marquerEnvoyee, supprimerBrouillon } from '../../state/ecritures.recettes';
+import { ajouterRecette, annulerRecette, attacherJustificatifRecette, consignerRelance, definirLienRecette, encaisserRecette, marquerEnvoyee, supprimerBrouillon } from '../../state/ecritures.recettes';
 import { brouillonsDeFacture, emetteurDe, etatFacturier } from '../../state/selecteurs.facture';
 import { dernierModeDeReglement } from '../../state/selecteurs.encaissement';
 import type { EcartDeFacturation } from '../../domain/calculs/brouillon';
@@ -537,6 +539,7 @@ export function Facturier(
             stockage={stockage}
             onAttacher={(idJustificatif) =>
               attacherJustificatifRecette(aJustifier.recette.id, idJustificatif)}
+            onLien={(lien) => definirLienRecette(aJustifier.recette.id, lien)}
             onOuvrir={ouvrir}
           />
         )}
@@ -838,10 +841,11 @@ type RetourJustificatif = { readonly ton: 'succes' | 'echec'; readonly texte: st
  * probant, seule la nature du fait change.
  */
 function PanneauJustificatif(
-  { facture, stockage, onAttacher, onOuvrir }: {
+  { facture, stockage, onAttacher, onLien, onOuvrir }: {
     readonly facture: FactureSuivie<Recette>;
     readonly stockage: StockageJustificatifs;
     readonly onAttacher: (idJustificatif: string | null) => void;
+    readonly onLien: (lien: string | null) => void;
     readonly onOuvrir: (idJustificatif: string) => void;
   }
 ) {
@@ -984,6 +988,8 @@ function PanneauJustificatif(
           {retour.texte}
         </p>
       )}
+
+      <LienPiece lien={lienDe(recette)} onEnregistrer={onLien} />
     </div>
   );
 }

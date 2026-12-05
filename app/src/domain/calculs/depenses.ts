@@ -87,6 +87,8 @@ export interface Depense {
    * voir `compteDeDepense`. Absent ou `null` : non précisé.
    */
   readonly compteId?: string | null;
+  /** Où retrouver la facture, rangée ailleurs (schéma 33) : un repère, pas une pièce — voir `lienPiece.ts`. */
+  readonly lienPiece?: string | null;
   /**
    * La catégorie (schéma 32). Absente ou `null` : non classée — jamais « Autre »
    * (voir `depenses.categories`).
