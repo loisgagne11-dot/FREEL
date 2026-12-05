@@ -902,6 +902,10 @@ export function completerFaits(brut: unknown): Faits {
        pour une valeur qu'aucun d'eux n'a encore saisie. */
     missions: missionsDuSchema1(o['missions']),
     mouvementsBancaires: mouvementsDuSchema4(o['mouvementsBancaires']),
+    // Schéma 33 : `lienPiece` n'est PAS comblé dans les listes. Champ facultatif,
+    // lu partout par `lienDe` (`?? null`) : « absent » et « aucun lien » sont la
+    // même chose. Même précédent que le délai de mission (schéma 13) — le combler
+    // coûterait un parcours de chaque liste pour une valeur que personne n'a saisie.
     depenses: depensesDuSchema31(o['depenses']),
     comptes: comptesDuSchema31(o['comptes']),
     echeances: echeancesDuSchema5(

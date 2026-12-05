@@ -2,10 +2,11 @@
 -- FREEL — stockage des pièces justificatives (lot 40 bis) — NON ENCORE ACTIF
 -- ═══════════════════════════════════════════════════════════════════════════
 --
--- À NE PAS EXÉCUTER TANT QUE L'APPLICATION NE L'ANNONCE PAS. Aucun code de
--- l'application n'envoie encore de pièce : ce fichier prépare le terrain, et
--- le propriétaire a une décision à prendre avant (clair ou chiffré, voir
--- docs/LISTE-DE-SORTIE.md, lot 40 bis).
+-- À NE PAS EXÉCUTER : GARDÉ EN RÉSERVE. Le 5/12, le propriétaire a choisi un
+-- lien vers la facture rangée ailleurs (OneDrive) plutôt que d'envoyer les
+-- pièces chez Supabase (lot 40 bis, `lienPiece`). Aucun code de l'application
+-- n'envoie de pièce ; ce fichier ne sert que si l'on y revient un jour, et la
+-- question clair / chiffré se reposerait alors.
 --
 -- Fichier séparé de `supabase.sql` à dessein : l'éditeur SQL exécute un script
 -- d'un bloc, et l'échec d'une instruction de stockage annulerait aussi la

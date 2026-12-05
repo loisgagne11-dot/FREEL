@@ -43,6 +43,7 @@ import { dateCourte, eur, eurExact } from '../format';
 import styles from './Achats.module.css';
 import { Montant } from '../components/Montant';
 import { LienPiece } from '../components/LienPiece';
+import { lienDe } from '../../domain/calculs/lienPiece';
 
 /**
  * Écran Achats — dépenses, justificatifs et TVA déductible.
@@ -647,7 +648,7 @@ function DetailDepense(
         )}
       </section>
 
-      <LienPiece lien={depense.lienPiece ?? null} onEnregistrer={onLien} />
+      <LienPiece lien={lienDe(depense)} onEnregistrer={onLien} classeBloc={styles.bloc} classeTitre={styles.titreBloc} />
 
       <section className={styles.bloc} aria-labelledby={`${idChamp}-banque`}>
         <h3 id={`${idChamp}-banque`} className={styles.titreBloc}>Rapprochement</h3>

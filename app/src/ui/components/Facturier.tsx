@@ -1,5 +1,6 @@
 import { Suspense, lazy, useId, useMemo, useState } from 'react';
 import { LienPiece } from './LienPiece';
+import { lienDe } from '../../domain/calculs/lienPiece';
 import type { ReactNode } from 'react';
 import { useFaits } from '../../state/store';
 import { ajouterRecette, annulerRecette, attacherJustificatifRecette, consignerRelance, definirLienRecette, encaisserRecette, marquerEnvoyee, supprimerBrouillon } from '../../state/ecritures.recettes';
@@ -988,7 +989,7 @@ function PanneauJustificatif(
         </p>
       )}
 
-      <LienPiece lien={recette.lienPiece ?? null} onEnregistrer={onLien} />
+      <LienPiece lien={lienDe(recette)} onEnregistrer={onLien} />
     </div>
   );
 }

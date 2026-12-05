@@ -15,9 +15,12 @@ import styles from './LienPiece.module.css';
  * d'origine ni l'adresse de l'application.
  */
 export function LienPiece(
-  { lien, onEnregistrer }: {
+  { lien, onEnregistrer, classeBloc, classeTitre }: {
     readonly lien: string | null;
     readonly onEnregistrer: (lien: string | null) => void;
+    /** Les classes du parent : le bloc doit avoir le rythme de ses voisins, et une copie du CSS dérive. */
+    readonly classeBloc?: string | undefined;
+    readonly classeTitre?: string | undefined;
   }
 ) {
   const id = useId();
@@ -38,8 +41,8 @@ export function LienPiece(
   const saisieOuverte = lien === null || modifie;
 
   return (
-    <section className={styles.bloc} aria-labelledby={`${id}-t`}>
-      <h3 id={`${id}-t`} className={styles.titre}>Lien vers la facture</h3>
+    <section className={classeBloc ?? styles.bloc} aria-labelledby={`${id}-t`}>
+      <h3 id={`${id}-t`} className={classeTitre ?? styles.titre}>Lien vers la facture</h3>
       <p className={styles.aide}>
         Pour la retrouver là où tu la ranges (OneDrive, par exemple). C’est un
         repère&nbsp;: il ne remplace pas la pièce conservée ici et ne justifie
@@ -77,6 +80,11 @@ export function LienPiece(
         {saisieOuverte
           ? <button type="button" className={styles.action} onClick={valider}>Enregistrer le lien</button>
           : <button type="button" className={styles.action} onClick={() => setModifie(true)}>Changer le lien</button>}
+        {lien !== null && modifie && (
+          <button type="button" className={styles.action} onClick={() => { setModifie(false); setSaisie(''); setRefus(null); }}>
+            Annuler
+          </button>
+        )}
         {lien !== null && (
           <button type="button" className={styles.action} onClick={() => { setModifie(false); setRefus(null); onEnregistrer(null); }}>
             Retirer le lien

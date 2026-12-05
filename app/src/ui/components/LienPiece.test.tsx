@@ -46,4 +46,13 @@ describe('LienPiece', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Retirer le lien' }));
     expect(onEnregistrer).toHaveBeenCalledWith(null);
   });
+
+  it('« Annuler » referme la saisie sans effacer le lien posé', async () => {
+    const onEnregistrer = vi.fn();
+    render(<LienPiece lien="https://1drv.ms/x" onEnregistrer={onEnregistrer} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Changer le lien' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Annuler' }));
+    expect(onEnregistrer).not.toHaveBeenCalled();
+    expect(screen.getByRole('link', { name: 'Ouvrir la facture' })).toBeTruthy();
+  });
 });

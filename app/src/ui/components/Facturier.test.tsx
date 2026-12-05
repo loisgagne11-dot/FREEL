@@ -966,6 +966,23 @@ describe('pièce jointe d’une recette', () => {
     expect(await within(screen.getByRole('dialog')).findByRole('button', { name: 'Ouvrir la pièce' })).toBeTruthy();
   });
 
+  it('colle un lien vers la facture : il s’affiche aussitôt, panneau ouvert, sans toucher à la pièce', async () => {
+    semer([recette({ id: 'r1' })]);
+    rendre();
+    const utilisateur = userEvent.setup();
+
+    await utilisateur.click(screen.getByRole('button', { name: 'Joindre une pièce' }));
+    const panneau = within(await screen.findByRole('dialog'));
+    await utilisateur.type(panneau.getByLabelText('Adresse de partage'), 'https://exemple.test/facture-demo');
+    await utilisateur.click(panneau.getByRole('button', { name: 'Enregistrer le lien' }));
+
+    expect((await panneau.findByRole('link', { name: 'Ouvrir la facture' })).getAttribute('href'))
+      .toBe('https://exemple.test/facture-demo');
+    const r = useFaits.getState().faits.recettes[0];
+    expect(r?.lienPiece).toBe('https://exemple.test/facture-demo');
+    expect(r?.justificatifId ?? null).toBeNull();
+  });
+
   // Une facture émise par l'application n'a besoin d'aucune pièce : le
   // panneau doit le dire, sinon on croit que joindre est obligatoire.
   it('dit qu’une pièce n’est pas obligatoire pour une facture émise ici', async () => {
