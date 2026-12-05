@@ -16,6 +16,11 @@ describe('LienPiece', () => {
     expect(onEnregistrer).toHaveBeenCalledWith('https://1drv.ms/b/s!Abc');
   });
 
+  it('avertit, avant le collage, que le lien ouvre le fichier à qui le détient', () => {
+    render(<LienPiece lien={null} onEnregistrer={vi.fn()} />);
+    expect(screen.getByText(/ouvre le fichier à qui le détient/)).toBeTruthy();
+  });
+
   it('refuse javascript: en disant pourquoi, sans rien enregistrer', async () => {
     const onEnregistrer = vi.fn();
     render(<LienPiece lien={null} onEnregistrer={onEnregistrer} />);
