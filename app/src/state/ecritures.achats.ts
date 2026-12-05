@@ -50,6 +50,43 @@ export function ajouterCompte(saisi: string): { readonly id: string } | { readon
   return { id };
 }
 
+/**
+ * Renomme un compte. L'identifiant ne bouge pas : aucune opération n'est
+ * touchée, c'est la raison d'être de la référence par identifiant.
+ */
+export function renommerCompte(id: string, saisi: string): { readonly ok: true } | { readonly motif: string } {
+  const actuel = faitsCourants();
+  if (!actuel.comptes.some((c) => c.id === id)) return { motif: 'Ce compte n’existe plus.' };
+  const valide = libelleCompteValide(saisi, actuel.comptes, id);
+  if ('motif' in valide) return valide;
+  ecrireFaits({
+    ...actuel,
+    comptes: actuel.comptes.map((c) => (c.id === id ? { ...c, libelle: valide.libelle } : c))
+  });
+  return { ok: true };
+}
+
+/**
+ * Retire un compte : ses opérations et ses dépenses passent à « non précisé ».
+ *
+ * Une seule écriture pour les trois listes : retirer le compte en laissant son
+ * identifiant sur des opérations ferait un identifiant orphelin, que le filtre
+ * ne saurait plus nommer — une seconde vérité à côté de la liste des comptes.
+ * Aucune opération n'est supprimée : seul le rattachement tombe. Une dépense
+ * rapprochée à une opération sans compte retombe sur le sien (`compteDeDepense`),
+ * d'où la remise à `null` des deux côtés.
+ */
+export function retirerCompte(id: string): void {
+  const actuel = faitsCourants();
+  if (!actuel.comptes.some((c) => c.id === id)) return;
+  ecrireFaits({
+    ...actuel,
+    comptes: actuel.comptes.filter((c) => c.id !== id),
+    mouvementsBancaires: actuel.mouvementsBancaires.map((m) => (m.compteId === id ? { ...m, compteId: null } : m)),
+    depenses: actuel.depenses.map((d) => (d.compteId === id ? { ...d, compteId: null } : d))
+  });
+}
+
 export function ajouterDepense(saisie: Omit<Depense, 'id'>): string {
   const actuel = faitsCourants();
   const id = identifiantDepense(actuel.depenses);

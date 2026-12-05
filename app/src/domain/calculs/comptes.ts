@@ -84,7 +84,8 @@ export function libelleDuCompte(comptes: readonly Compte[], id: string | null | 
  */
 export function libelleCompteValide(
   saisi: string,
-  existants: readonly Compte[]
+  existants: readonly Compte[],
+  renomme?: string
 ): { readonly libelle: string } | { readonly motif: string } {
   const libelle = saisi.replace(/\s+/g, ' ').trim();
   if (libelle === '') return { motif: 'Donne un nom au compte.' };
@@ -92,8 +93,29 @@ export function libelleCompteValide(
     return { motif: `Le nom d’un compte tient en ${LIBELLE_COMPTE_MAX} caractères au plus.` };
   }
   const cle = libelle.toLowerCase();
-  if (existants.some((c) => c.libelle.toLowerCase() === cle)) {
+  // Renommer « Compte pro » en « Compte Pro » (ou ré-enregistrer sans rien
+  // changer) n'est pas un doublon : le compte ne se heurte pas à lui-même.
+  if (existants.some((c) => c.id !== renomme && c.libelle.toLowerCase() === cle)) {
     return { motif: 'Un compte porte déjà ce nom.' };
   }
   return { libelle };
+}
+
+/**
+ * Ce que le retrait d'un compte touche : les opérations du relevé et les
+ * dépenses qui le portent. Calculé, jamais stocké — le nombre affiché à la
+ * confirmation est celui des faits du moment, pas celui d'un compteur qui
+ * aurait dérivé.
+ */
+export function usageDuCompte(
+  faits: {
+    readonly mouvementsBancaires: readonly { readonly compteId?: string | null }[];
+    readonly depenses: readonly { readonly compteId?: string | null }[];
+  },
+  id: string
+): { readonly operations: number; readonly depenses: number } {
+  return {
+    operations: faits.mouvementsBancaires.filter((m) => m.compteId === id).length,
+    depenses: faits.depenses.filter((d) => d.compteId === id).length
+  };
 }
