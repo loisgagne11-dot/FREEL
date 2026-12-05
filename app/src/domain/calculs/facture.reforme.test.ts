@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { dateISO, euros, ratio } from '../types';
+import { type DateISO, dateISO, euros, ratio } from '../types';
 import {
   type Destinataire, type Emetteur, type Facture,
   MENTIONS_FRANCHISE, factureDepuisRecette, mentionFranchise, mentionsDuRegime, mentionsManquantes,
-  nomAvecStatut, sirenDe
+  TAUX_DES_PENALITES_ECRIT_LE, nomAvecStatut, sirenDe
 } from './facture';
 
 const EMETTEUR: Emetteur = {
@@ -94,4 +94,23 @@ it('la référence de commande se réimprime telle qu’émise', () => {
     tvaCollectee: euros(0), lignes: null, referenceCommande: 'BC-DEMO-42'
   }, EMETTEUR, CLIENT);
   expect(r.cas === 'reeditee' && r.facture.referenceCommande).toBe('BC-DEMO-42');
+});
+
+describe('la mention des pénalités écrit le taux', () => {
+  /*
+   * LE CONTRE-EXEMPLE. « Au taux d'intérêt légal majoré » ne désigne aucun
+   * taux, et la facture doit porter le sien (L441-9 I). Le libellé ancien
+   * reste celui des factures émises avant : rééditées, elles ne changent pas.
+   */
+  const penalites = (le: string): string | undefined =>
+    mentionsDuRegime('franchise', le as DateISO).find((m) => m.includes('pénalités'));
+
+  it('écrit le taux de la BCE majoré de 10 points à partir de sa date', () => {
+    expect(penalites(TAUX_DES_PENALITES_ECRIT_LE)).toMatch(/Banque centrale européenne, majoré de 10 points/u);
+  });
+
+  it('garde l’ancien libellé pour une facture émise avant', () => {
+    expect(penalites('2026-11-30')).toMatch(/taux d’intérêt légal majoré/u);
+    expect(penalites('2026-11-30')).not.toMatch(/Banque centrale/u);
+  });
 });
