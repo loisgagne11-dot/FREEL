@@ -250,17 +250,25 @@ describe('archive des justificatifs', () => {
 });
 
 describe('archive d’une seule année', () => {
+  /** Les faits désignent leurs pièces, comme dans l'application. */
   async function pret() {
     const s = stockageMemoireJustificatifs();
-    await pieceDe(s, 'depense', 'd1', 1);                 // 2026
-    await pieceDe(s, 'depense', 'd2', 2, 'ancienne.pdf'); // 2025 : hors de l'année
-    await pieceDe(s, 'recette', 'r1', 3, 'vente.pdf');    // 2026
-    await pieceDe(s, 'depense', 'disparue', 4, 'orpheline.pdf'); // sans fait : sans année
-    return s;
+    const p1 = await pieceDe(s, 'depense', 'd1', 1);                 // 2026
+    const p2 = await pieceDe(s, 'depense', 'd2', 2, 'ancienne.pdf'); // 2025 : hors de l'année
+    const p3 = await pieceDe(s, 'recette', 'r1', 3, 'vente.pdf');    // 2026
+    await pieceDe(s, 'depense', 'disparue', 4, 'orpheline.pdf');     // sans fait : sans année
+    const base = faitsDemo();
+    const faits = {
+      ...base,
+      depenses: base.depenses.map((d) => ({ ...d, justificatifId: d.id === 'd1' ? p1.id : d.id === 'd2' ? p2.id : null })),
+      recettes: base.recettes.map((r) => ({ ...r, justificatifId: p3.id }))
+    } as unknown as Faits;
+    return { s, faits };
   }
 
   it('ne contient que les pièces et les faits de l’année, jamais les autres', async () => {
-    const { archive, manifeste, bilan } = await construireArchive(faitsDemo(), await pret(), MAINTENANT, 2026);
+    const { s, faits } = await pret();
+    const { archive, manifeste, bilan } = await construireArchive(faits, s, MAINTENANT, 2026);
     expect(manifeste.annee).toBe(2026);
     expect(manifeste.pieces.map((p) => p.nomFichier).sort()).toEqual(['facture.pdf', 'vente.pdf']);
     expect(bilan.pieces).toBe(2);
@@ -277,13 +285,25 @@ describe('archive d’une seule année', () => {
   // Une archive d'une année restaurée « remplacerait » toute l'activité par une
   // seule année : la restauration, qui est le même bouton que la sauvegarde, la refuse.
   it('est refusée à la restauration, avec une phrase qui dit pourquoi', async () => {
-    const { archive } = await construireArchive(faitsDemo(), await pret(), MAINTENANT, 2026);
+    const { s, faits } = await pret();
+    const { archive } = await construireArchive(faits, s, MAINTENANT, 2026);
     await expect(lireArchive(archive)).rejects.toThrow(/ne couvre qu’une année/);
   });
 
   it('le LISEZMOI dit qu’elle est non restaurable', async () => {
-    const { archive } = await construireArchive(faitsDemo(), await pret(), MAINTENANT, 2026);
+    const { s, faits } = await pret();
+    const { archive } = await construireArchive(faits, s, MAINTENANT, 2026);
     const lisezmoi = (await lireZip(archive)).find((e) => e.nom === 'LISEZMOI.txt')!;
     expect(await (await lisezmoi.lire()).text()).toMatch(/NON RESTAURABLE/);
+  });
+
+  // Une pièce remplacée ou détachée d'une dépense 2026 ne la justifie plus : elle
+  // entrerait sinon dans l'archive du comptable sous le nom de cette dépense.
+  it('n’y range pas une pièce que son fait ne désigne plus', async () => {
+    const { s, faits } = await pret();
+    const ancienne = await pieceDe(s, 'depense', 'd1', 9, 'remplacee.pdf');
+    const { manifeste } = await construireArchive(faits, s, MAINTENANT, 2026);
+    expect(manifeste.pieces.map((p) => p.nomFichier)).not.toContain('remplacee.pdf');
+    expect(ancienne.id).not.toBe(faits.depenses[0]?.justificatifId);
   });
 });

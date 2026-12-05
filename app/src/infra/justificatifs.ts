@@ -240,7 +240,7 @@ export type PiecesArchivees = ReadonlyMap<string, string>;
  *    dernière copie ne disparaît jamais. Une comparaison de dates ne suffirait
  *    pas : une pièce redéposée par une restauration garde sa date d'origine.
  */
-export function pieceDesignee(meta: MetaJustificatif, faits: FaitsConnus): boolean {
+export function pieceDesignee(meta: Pick<MetaJustificatif, 'id' | 'fait'>, faits: FaitsConnus): boolean {
   const fait = meta.fait.nature === 'depense'
     ? faits.depenses.find((d) => d.id === meta.fait.id)
     : faits.recettes.find((r) => r.id === meta.fait.id);

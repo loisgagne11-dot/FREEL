@@ -25,7 +25,7 @@ import {
 import { type Mois, dateISO, euros, ratio } from '../../domain/types';
 import {
   type MetaJustificatif, type StockageJustificatifs,
-  deposerJustificatif, stockageIndexedDB, verifierIntegrite
+  deposerJustificatif, motifRefusFichier, stockageIndexedDB, verifierIntegrite
 } from '../../infra/justificatifs';
 import { Greet } from '../components/Greet';
 import { BarrePeriode } from '../components/BarrePeriode';
@@ -166,7 +166,7 @@ export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois 
   const enEdition = panneau.type === 'edition' ? etat.trouver(panneau.id)?.depense ?? null : null;
   const n = tuiles.justificatifsManquants;
 
-  const fermer = useCallback(() => setPanneau({ type: 'ferme' }), []);
+  const fermer = useCallback(() => { setPanneau({ type: 'ferme' }); setAlertePiece(null); }, []);
 
   return (
     <>
@@ -184,8 +184,6 @@ export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois 
           </button>
         ) : undefined}
       />
-
-      {alertePiece !== null && <p role="alert" className={styles.verdictDanger}>{alertePiece}</p>}
 
       <Suspense fallback={null}><RappelArchive stockage={stockage} /></Suspense>
 
@@ -362,6 +360,9 @@ export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois 
         titre={selection?.depense.libelle || 'Dépense'}
         onFermer={fermer}
       >
+        {/* Dans la feuille du détail, où l'on atterrit : sur la page, derrière elle, le message
+            passerait inaperçu — surtout au téléphone, où la feuille couvre l'écran. */}
+        {alertePiece !== null && <p role="alert" className={styles.verdictDanger}>{alertePiece}</p>}
         {selection !== null && (
           <DetailDepense
             ligne={selection}
@@ -404,6 +405,8 @@ export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois 
                 void deposerJustificatif(
                   stockage, { nom: photo.name, typeMime: photo.type, contenu: photo }, { nature: 'depense', id }
                 ).then((r) => {
+                  // Le refus prévisible (type, taille) est dit au choix du fichier ; ici
+                  // il ne reste que ce qu'on ne pouvait pas savoir avant.
                   if (r.statut === 'refuse') setAlertePiece(r.motif);
                   else attacherJustificatif(id, r.meta.id);
                 }).catch(() => setAlertePiece('La pièce n’a pas pu être conservée : la dépense est enregistrée sans elle.'));
@@ -784,6 +787,7 @@ function FormulaireDepense(
   /* La photo reste un fichier EN MÉMOIRE jusqu'à « Enregistrer » : rien n'est déposé
      tant que la dépense n'existe pas. */
   const [photo, setPhoto] = useState<File | null>(null);
+  const [refusPhoto, setRefusPhoto] = useState<string | null>(null);
 
   function soumettre(evenement: React.FormEvent): void {
     evenement.preventDefault();
@@ -826,8 +830,16 @@ function FormulaireDepense(
             accept="image/*,application/pdf"
             capture="environment"
             autoFocus={photoDabord}
-            onChange={(e) => setPhoto(e.target.files?.[0] ?? null)}
+            onChange={(e) => {
+              // Un type ou une taille refusés se disent TOUT DE SUITE, avant que la dépense
+              // existe : après l'enregistrement, le message tomberait derrière le détail.
+              const f = e.target.files?.[0] ?? null;
+              const refus = f === null ? null : motifRefusFichier({ typeMime: f.type, taille: f.size });
+              setRefusPhoto(refus);
+              setPhoto(refus === null ? f : null);
+            }}
           />
+          {refusPhoto !== null && <span role="alert" className={styles.verdictDanger}>{refusPhoto}</span>}
           <span className={styles.aide}>
             {photo === null
               ? 'Facultative. Elle n’est enregistrée qu’avec l’achat : si tu abandonnes, rien n’est gardé.'
@@ -889,7 +901,7 @@ function FormulaireDepense(
       {erreur !== null && <p role="alert" className={styles.verdictDanger}>{erreur}</p>}
 
       <button type="submit" className={styles.actionPrincipale}>
-        {correction ? 'Enregistrer la correction' : prefill === undefined ? 'Ajouter, puis déposer la pièce' : 'Créer et relier à l’opération'}
+        {correction ? 'Enregistrer la correction' : prefill === undefined ? (photo === null ? 'Ajouter, puis déposer la pièce' : 'Ajouter l’achat') : 'Créer et relier à l’opération'}
       </button>
     </form>
   );

@@ -10,10 +10,13 @@
  * Volontairement sans dépendance lourde : l'écran l'importe sans charger le
  * module ZIP.
  */
+import { pieceDesignee } from './justificatifs';
+
 export interface FaitsAnnuels {
-  readonly depenses: readonly { readonly id: string; readonly payeeLe: string | null }[];
+  readonly depenses: readonly { readonly id: string; readonly payeeLe: string | null; readonly justificatifId?: string | null }[];
   readonly recettes: readonly {
     readonly id: string; readonly emiseLe?: string | null; readonly encaisseeLe?: string | null;
+    readonly justificatifId?: string | null;
   }[];
 }
 
@@ -40,16 +43,19 @@ export function anneesDesFaits(faits: FaitsAnnuels): readonly number[] {
 
 export function compteDeLAnnee(
   faits: FaitsAnnuels,
-  metas: readonly { readonly fait: { readonly nature: 'depense' | 'recette'; readonly id: string } }[],
+  metas: readonly { readonly id: string; readonly fait: { readonly nature: 'depense' | 'recette'; readonly id: string } }[],
   annee: number
 ): { readonly recettes: number; readonly depenses: number; readonly pieces: number } {
   const a = String(annee);
   return {
     recettes: faits.recettes.filter((r) => anneeDeLaDate(r.emiseLe ?? r.encaisseeLe ?? null) === a).length,
     depenses: faits.depenses.filter((d) => anneeDeLaDate(d.payeeLe) === a).length,
+    // Seules les pièces que le fait DÉSIGNE encore : une pièce remplacée ou
+    // détachée entrerait sinon dans l'archive sous le nom d'une dépense qu'elle
+    // ne justifie plus.
     pieces: metas.filter((m) => {
       const d = dateDuFaitDe(faits, m.fait.nature, m.fait.id);
-      return d !== undefined && anneeDeLaDate(d) === a;
+      return d !== undefined && anneeDeLaDate(d) === a && pieceDesignee(m, faits);
     }).length
   };
 }

@@ -22,7 +22,7 @@ describe('l’achat en photo', () => {
     await u.type(await screen.findByLabelText('Libellé'), 'Matériel');
     await u.type(screen.getByLabelText('Montant TTC (€)'), '50');
   }
-  const bouton = () => screen.getByRole('button', { name: /Ajouter, puis déposer la pièce/ });
+  const bouton = () => screen.getByRole('button', { name: /Ajouter l’achat|Ajouter, puis déposer la pièce/ });
 
   it('dépose la photo une fois la dépense enregistrée, et la lui attache', async () => {
     const stockage = stockageMemoireJustificatifs();
@@ -50,13 +50,26 @@ describe('l’achat en photo', () => {
     expect(useFaits.getState().faits.depenses).toHaveLength(0);
   });
 
-  it('un type de fichier refusé le dit, la dépense reste enregistrée', async () => {
-    render(<Achats stockage={stockageMemoireJustificatifs()} mois={mois('2026-09')} />);
+  // Le refus se connaît dès le choix : le dire après l'enregistrement le laisserait
+  // derrière la feuille du détail, invisible au téléphone.
+  it('un type de fichier refusé le dit dans le formulaire, avant tout enregistrement', async () => {
+    const stockage = stockageMemoireJustificatifs();
+    render(<Achats stockage={stockage} mois={mois('2026-09')} />);
     const u = userEvent.setup({ applyAccept: false });
     await remplir(u);
     await u.upload(screen.getByLabelText('Photo de la pièce'), new File(['x'], 'macro.exe', { type: 'application/x-msdownload' }));
+    expect((await screen.findByRole('alert')).textContent).toMatch(/type|format|accept/i);
     await u.click(bouton());
-    expect((await screen.findAllByRole('alert')).length).toBeGreaterThan(0);
-    expect(useFaits.getState().faits.depenses).toHaveLength(1);
+    await waitFor(() => expect(useFaits.getState().faits.depenses).toHaveLength(1));
+    expect(await stockage.lister()).toHaveLength(0);
+  });
+
+  it('une fois la photo choisie, le bouton dit « Ajouter l’achat »', async () => {
+    render(<Achats stockage={stockageMemoireJustificatifs()} mois={mois('2026-09')} />);
+    const u = userEvent.setup();
+    await remplir(u);
+    expect(screen.queryByRole('button', { name: 'Ajouter l’achat' })).toBeNull();
+    await u.upload(screen.getByLabelText('Photo de la pièce'), new File(['x'], 'ticket.jpg', { type: 'image/jpeg' }));
+    expect(screen.getByRole('button', { name: 'Ajouter l’achat' })).toBeTruthy();
   });
 });

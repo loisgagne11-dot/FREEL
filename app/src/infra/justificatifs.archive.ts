@@ -20,7 +20,7 @@
 import { anneeDeLaDate } from './justificatifs.annee';
 import { ErreurArchive, type EntreeLue, ecrireZip, lireZip, nomDeFichierSur } from './archive.zip';
 import {
-  type MetaJustificatif, type StockageJustificatifs, TAILLE_MAX_OCTETS, empreinteDe, typeAccepte
+  type MetaJustificatif, type StockageJustificatifs, TAILLE_MAX_OCTETS, empreinteDe, pieceDesignee, typeAccepte
 } from './justificatifs';
 import { TAILLE_MAX_SAUVEGARDE, motifTropVolumineux } from './bornes';
 import type { EntreeZip } from './archive.zip';
@@ -256,7 +256,7 @@ export async function construireArchive(
 
     for (const meta of metas) {
       const fait = resoudreFait(faits, meta.fait.nature, meta.fait.id);
-      if (annee !== undefined && (fait === null || anneeDeLaDate(fait.date) !== String(annee))) continue;
+      if (annee !== undefined && (fait === null || anneeDeLaDate(fait.date) !== String(annee) || !pieceDesignee(meta, faits))) continue;
       const base = {
         id: meta.id, nomFichier: meta.nomFichier, typeMime: meta.typeMime,
         taille: meta.taille, empreinte: meta.empreinte, deposeLe: meta.deposeLe,
