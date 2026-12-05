@@ -668,6 +668,25 @@ l'affichage et la reprise.
 | TVA : calendrier de la CA3 (entreprise individuelle par initiale), fin du régime simplifié au 01/01/2027 ; TVA autoliquidée d'un franchisé à la date de la CA3, en hypothèse dite | ◐ 20/11 — calculé (CIBS A161-29, CA12 au 04/05/2027 puis CA3 trimestrielle, mensuelle sur option ; acomptes au-delà de 1 000 €, sans jour inventé) et à l'écran (lot 53, phase 3 : ligne, frise, dossier, « date calculée »). *Reste* : le régime de 2026 (`regimeTva`) et l'option mensuelle (`ca3Mensuelle`) n'ont pas encore de champ — ils gardent leur défaut ; le nom de l'exploitant se saisit dans le dossier TVA, pas dans Réglages. CGI 269 et les articles 66 et 196 de la directive cités sans avoir été ouverts : Légifrance et EUR-Lex refusent la lecture automatisée |
 | Barèmes restants de L10 : profil CIPAV (demande un type d'activité au schéma), plafond de revenu fiscal de référence du versement libératoire, seuils de TVA spécifiques ; mention de franchise : **faite au lot 46** (datée, sources divergentes, revérification avant le 01/01/2027) | ⬜ |
 
+### État de reprise (5/12, soir tard) — à lire en premier par la session qui reprend
+
+**Fait** : **#393** (lot 40 bis) et **#394** (lot 40 ter) **sortis du brouillon**, verifier vert, CI vert, validés par le conseiller ; le propriétaire fusionne **#393 puis #394**. Avertissement ajouté au bloc « Lien vers la facture » avant le collage (« Ce lien ouvre le fichier à qui le détient… »), accepté par le propriétaire (« avance »). **#395** (lot 41, `-lot41`, « à fusionner après #394 ») : **brouillon, planche seule** (`docs/design/direction/reglages-facturation.html`), aucun code.
+
+**Réponses du propriétaire (5/12, verbatim)** aux trois questions de la planche :
+1. Continuer la suite de numéros de l'ancienne version plutôt qu'en ouvrir une seconde : « oui ».
+2. Changer de forme en cours d'année : « Je veux garder la même suite que sur mes factures » → **aucun choix de forme ni de compteur** ; FREEL continue la suite que porte le livre.
+3. Taux des pénalités par défaut : « mes factures faites via tiime l'indique » → **aucun réglage** ; la mention des factures produites par FREEL doit tout de même écrire un taux.
+La planche est mise à jour en conséquence (retraits dictés : pas de resoumission). Écartés : délai par défaut d'un nouveau client, mention libre en pied de facture, logo — à reprendre seulement si le propriétaire le demande.
+
+**Reste, dans l'ordre (lot 41)**
+1. **Numérotation** (irréversible). Un seul analyseur pour `prochainNumero` et `ecartsDeNumerotation` (invariant 4). La forme se DÉDUIT des numéros du livre, en `Resolution` : `publie` si au moins deux numéros s'accordent sur une forme, `hypothese` sur un seul, `refuse` si aucune n'est reconnue (FREEL ne numérote pas et l'écran le dit). Compteur continu d'une année sur l'autre par défaut ; une remise à 1 seulement si l'année est dans le numéro ET qu'une source (BOFiP, numérotation des factures) est citée. Forme `AAAA-MM-JJ-NNNNNN` : vérifier, dans `index.html`, quelle date passaient les appelants de `getNextInvoiceNumber` (l'audit dit : dernier jour du mois facturé). **Conflit à trancher explicitement** : aujourd'hui les numéros d'un autre logiciel ne nourrissent pas la suite (`Facturier.externe.test.tsx`, audit ancienne/nouvelle) ; piste : ils l'amorcent seulement s'il n'existe encore aucun numéro de FREEL ni de reprise. Mutation : après une reprise à `…-000042`, le suivant est `…-000043` avec la bonne date. Ne porter ni `invoiceGlobalCounter` ni `repairInvoiceNumbers` (il renumérote des factures émises).
+2. **Mention des pénalités** (faux) : écrire le taux — celui de refinancement de la BCE majoré de 10 points (code de commerce L441-10 II ; la facture doit porter le taux, L441-9 I). Dater le changement dans `mentionsDuRegime` : une facture émise avant doit se rééditer avec son ancien libellé.
+3. **TVA** (faux) : exposer `regimeTva` et `ca3Mensuelle` dans Réglages › Fiscal (masqués en franchise) ; éditeur de `nomExploitant` au Profil (un seul fait, déjà dans `entreprise` ; le dossier TVA le lit au même endroit).
+4. Réglages › Facturation : « Ta prochaine facture portera … », lecture seule ; décider s'il entre à `AUDIT-GRAPHES-ET-INDICATEURS` (c'est un nombre lu à l'écran).
+5. Inventaires, captures, verifier, conseiller ; sortie du brouillon de #395 seulement après.
+
+**Pièges** : `npm run verifier` dure plusieurs minutes, le lancer en arrière-plan et attendre « EXIT= » dans son journal ; `validate` (CI) ne lance PAS le verifier. `capturer-direction.mjs` regénère toutes les maquettes : ne garder que la nouvelle. Une vue de capture derrière « Voir les autres gestes » demande deux clics (`ouvrir: [...]`). `captures-app/` est ignoré par git. Lignée : 3/8 à la création de la session suivante.
+
 ### État de reprise (5/12, soir) — à lire en premier par la session qui reprend
 
 **Décisions du propriétaire reçues en conversation (écrites nulle part ailleurs)**

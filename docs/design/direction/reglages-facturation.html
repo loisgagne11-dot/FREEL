@@ -87,42 +87,11 @@ body { margin: 0; }
 <p>Ta prochaine facture portera</p>
 <p class="cp-num">2026-03-31-000043</p>
 <p class="cp-sous">après 2026-02-28-000042, ta dernière, émise le 2 mars.</p>
-<p class="cp-sous" style="margin: 12px 0 0">Forme du numéro</p>
-<ul class="cp-radio" role="radiogroup" aria-label="Forme du numéro">
-<li><span class="pt"></span><span><code>2026-043</code><small>année-numéro</small></span></li>
-<li><span class="pt"></span><span><code>F-2026-043</code><small>F, année, numéro</small></span></li>
-<li><span class="pt"></span><span><code>202603-043</code><small>année et mois, numéro</small></span></li>
-<li class="on"><span class="pt"></span><span><code>2026-03-31-000043</code><small>date et numéro — celle de l’ancienne version</small></span></li>
-</ul>
-<p class="cp-sous" style="margin: 12px 0 0">Compteur</p>
-<ul class="cp-radio" role="radiogroup" aria-label="Compteur">
-<li class="on"><span class="pt"></span><span>Le compteur continue d’une année sur l’autre<small>comme dans l’ancienne version</small></span></li>
-<li><span class="pt"></span><span>Il repart à 1 chaque 1ᵉʳ janvier</span></li>
-</ul>
+<p class="cp-sous" style="margin-top: 10px">Même forme, compteur suivant&nbsp;: FREEL continue la suite que porte ton livre, il n’en ouvre pas une autre.</p>
 </section>
 </main>
 </div>
-<p class="cp-legende">1. Le prochain numéro se LIT, il ne se saisit pas : il se déduit de la dernière facture émise. Le handoff le laissait modifier — un numéro tapé à la main crée un trou ou un doublon. La forme et le compteur reprennent ceux de l’ancienne version, pour que ta suite ne casse pas au passage.</p>
-</div>
-
-<!-- 2. Changement de forme dans l'année -->
-<div>
-<div class="cp-tel">
-<header class="cp-top"><div class="e-logo">fre<b>e</b>l</div><a class="e-btn go" href="#nouveau">+ Nouveau</a></header>
-<main class="cp-main">
-<p class="e-hint"><a href="#reglages" style="color: var(--green); font-weight: 600">Réglages</a> › Facturation</p>
-<section class="e-card cp-carte" aria-labelledby="n2">
-<h3 id="n2">Numérotation</h3>
-<ul class="cp-radio" role="radiogroup" aria-label="Forme du numéro">
-<li class="on"><span class="pt"></span><span><code>2026-043</code><small>année-numéro</small></span></li>
-<li><span class="pt"></span><span><code>2026-03-31-000043</code><small>date et numéro</small></span></li>
-</ul>
-<p class="cp-alerte"><strong>Une nouvelle forme vaut à partir du 1ᵉʳ janvier 2027.</strong> Tu as déjà émis 42 factures cette année sous l’autre&nbsp;: changer en cours d’année ouvrirait une seconde suite, qu’un contrôle lirait comme une facture escamotée.</p>
-<div class="cp-actions"><a class="e-btn go" href="#ok">Changer au 1ᵉʳ janvier</a><a class="e-btn" href="#non">Garder</a></div>
-</section>
-</main>
-</div>
-<p class="cp-legende">2. Changer de forme une année où des factures sont déjà parties&nbsp;: la nouvelle forme est programmée, pas appliquée. Règle à confirmer sur source (BOFiP, numérotation par séries) avant d’être codée.</p>
+<p class="cp-legende">1. Le prochain numéro se LIT, il ne se saisit pas : il se déduit de la dernière facture émise. Le handoff le laissait modifier — un numéro tapé à la main crée un trou ou un doublon. Aucun choix de forme ni de compteur (décision du propriétaire, 5/12)&nbsp;: la suite est celle de tes factures.</p>
 </div>
 
 <!-- 3. Conditions de paiement et mentions -->
@@ -132,21 +101,18 @@ body { margin: 0; }
 <main class="cp-main">
 <p class="e-hint"><a href="#reglages" style="color: var(--green); font-weight: 600">Réglages</a> › Facturation</p>
 <section class="e-card cp-carte" aria-labelledby="n3">
-<h3 id="n3">Conditions et mentions</h3>
-<div class="cp-champ"><label>Délai pour un nouveau client</label><div class="cp-select">30 jours fin de mois <span aria-hidden="true">▾</span></div><small>Proposé à la création d’un client ; chacun garde le sien.</small></div>
-<div class="cp-champ"><label>Taux des pénalités de retard</label><div class="cp-select">3 fois le taux d’intérêt légal <span aria-hidden="true">▾</span></div><small>Ou le taux de la BCE majoré de 10 points, le défaut légal. Imprimé sur chaque facture.</small></div>
-<div class="cp-champ"><label>Ta mention en pied de facture</label><input value="Texte de démonstration en pied de facture"><small>Facultative. Elle s’ajoute aux mentions légales, ne les remplace pas.</small></div>
-<p style="margin-top: 12px"><strong>Posées d’office</strong></p>
+<h3 id="n3">Mentions</h3>
+<p><strong>Posées d’office</strong> sur les factures que FREEL produit</p>
 <ul class="cp-mentions">
 <li>TVA non applicable, art. 293 B du CGI</li>
-<li>Pénalités de retard au taux de 3 fois le taux d’intérêt légal ; indemnité forfaitaire de 40 € pour frais de recouvrement</li>
+<li>Pénalités de retard au taux de refinancement de la BCE majoré de 10 points ; indemnité forfaitaire de 40 € pour frais de recouvrement</li>
 <li>Escompte pour paiement anticipé : néant</li>
 <li>Nature des opérations : prestations de services</li>
 </ul>
 </section>
 </main>
 </div>
-<p class="cp-legende">3. Le handoff portait un délai par défaut, un taux de pénalités et la mention de franchise. Le taux se CHOISIT parce que la loi exige qu’il soit écrit sur la facture&nbsp;; la mention de franchise reste dictée par le régime. Le logo est écarté&nbsp;: il demanderait de stocker une image et toucherait la politique de contenu. « EI » suit déjà ton nom dans l’en-tête de la facture (code de commerce, L526-22)&nbsp;: il ne se règle pas.</p>
+<p class="cp-legende">2. Rien à régler&nbsp;: le taux des pénalités est écrit (celui que la loi applique à défaut, L441-10 II), la franchise suit le régime, « EI » suit ton nom dans l’en-tête (L526-22). Délai par défaut, mention libre et logo&nbsp;: écartés (5/12).</p>
 </div>
 
 <!-- 4. TVA (Réglages › Fiscal) -->
@@ -167,7 +133,7 @@ body { margin: 0; }
 </section>
 </main>
 </div>
-<p class="cp-legende">4. Le régime et l’option existent déjà dans les faits (schéma 25), sans écran. Masqués en franchise : sans TVA facturée, ils ne règlent rien.</p>
+<p class="cp-legende">3. Le régime et l’option existent déjà dans les faits (schéma 25), sans écran. Masqués en franchise : sans TVA facturée, ils ne règlent rien.</p>
 </div>
 
 <!-- 5. Nom de l'exploitant (Réglages › Profil) -->
@@ -183,7 +149,7 @@ body { margin: 0; }
 </section>
 </main>
 </div>
-<p class="cp-legende">5. Le nom se demandait dans le dossier TVA&nbsp;; il vit désormais au Profil, et le dossier le lit au même endroit — un seul champ, une seule source.</p>
+<p class="cp-legende">4. Le nom se demandait dans le dossier TVA&nbsp;; il vit désormais au Profil, et le dossier le lit au même endroit — un seul champ, une seule source.</p>
 </div>
 
 </div>
