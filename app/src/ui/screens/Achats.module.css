@@ -476,7 +476,7 @@
    la ligne : le libellé est libre, et un nom long ne doit pas élargir le tableau. */
 .compte {
   display: inline-block;
-  max-width: 16ch;
+  max-width: 22ch;
   overflow: hidden;
   text-overflow: ellipsis;
   vertical-align: bottom;
