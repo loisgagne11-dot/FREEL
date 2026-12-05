@@ -668,6 +668,23 @@ l'affichage et la reprise.
 | TVA : calendrier de la CA3 (entreprise individuelle par initiale), fin du régime simplifié au 01/01/2027 ; TVA autoliquidée d'un franchisé à la date de la CA3, en hypothèse dite | ◐ 20/11 — calculé (CIBS A161-29, CA12 au 04/05/2027 puis CA3 trimestrielle, mensuelle sur option ; acomptes au-delà de 1 000 €, sans jour inventé) et à l'écran (lot 53, phase 3 : ligne, frise, dossier, « date calculée »). *Reste* : le régime de 2026 (`regimeTva`) et l'option mensuelle (`ca3Mensuelle`) n'ont pas encore de champ — ils gardent leur défaut ; le nom de l'exploitant se saisit dans le dossier TVA, pas dans Réglages. CGI 269 et les articles 66 et 196 de la directive cités sans avoir été ouverts : Légifrance et EUR-Lex refusent la lecture automatisée |
 | Barèmes restants de L10 : profil CIPAV (demande un type d'activité au schéma), plafond de revenu fiscal de référence du versement libératoire, seuils de TVA spécifiques ; mention de franchise : **faite au lot 46** (datée, sources divergentes, revérification avant le 01/01/2027) | ⬜ |
 
+### État de reprise (5/12, soir) — à lire en premier par la session qui reprend
+
+**Décisions du propriétaire reçues en conversation (écrites nulle part ailleurs)**
+- Les pièces **ne partent pas chez Supabase** : un **lien par pièce** (OneDrive), `lienPiece`, schéma 33. `docs/supabase.pieces.sql` est gardé en réserve, inactif. La question clair/chiffré est sans objet.
+- Photo vers OneDrive : **voie A** (menu « Partager » du téléphone), **lien collé à la main** — le menu ne renvoie pas l'adresse ; **pas d'API Microsoft Graph** (elle ouvrirait la politique de contenu). La copie dans FREEL est facultative, cochée par défaut.
+- Question encore ouverte : le texte d'aide du bloc « Lien vers la facture » doit-il avertir qu'un lien « toute personne disposant du lien » est une clé d'accès (copiée dans les faits, l'historique et l'export JSON) ?
+
+**Fait** : **PR #393** (lot 40 bis, lien, schéma 33) et **PR #394** (lot 40 ter, photo vers OneDrive, « à fusionner après #393 »), toutes deux en **brouillon**, `verifier` vert, mutation faite, CI vert sur leurs têtes ; les corrections du conseiller sur #394 sont poussées (case avant la photo, partage aussi après « photo d'abord », inventaires).
+
+**Reste, dans l'ordre**
+1. **Soumettre l'écran au propriétaire** (captures `calme-achats-detail(.png|-390.png)` déjà envoyées) et obtenir son accord ; **fiche d'une facture non capturée** : la vue `factures-piece` a échoué (le bouton « Joindre le PDF / Pièce jointe » est introuvable dans `capturer-app.mjs` pour le jeu de démonstration, même avec `externe: true`) — à reprendre avec un jeu où une facture hors FREEL existe, ou à faire à la main.
+2. Faire valider #393 puis #394 par le conseiller sur leurs têtes finales, **puis seulement** les sortir du brouillon (`gh api -X POST repos/loisgagne11-dot/freel/pulls/<n>/ccr/ready_for_review`) et dire « tu peux fusionner : #393 d'abord, puis #394 ». Ne jamais fusionner soi-même.
+3. **Constat sur téléphone après fusion** : le déploiement ne vient que de `main`, il n'y a pas d'aperçu par branche ; le bouton se masque seul si le navigateur ne sait pas partager.
+4. Ensuite le tableau d'ordre : **lot 41** (réglages de facturation, numérotation, mentions ; régime de TVA, option CA3 mensuelle, nom de l'exploitant) — écran sans maquette : **dessiner une planche et la soumettre avant de coder**.
+
+**Pièges** : `git commit` et `git push` sont parfois refusés par le classificateur — réessayer sans contourner. Un `verifier` lancé en arrière-plan peut s'arrêter sans erreur : relancer les étapes restantes. Le moniteur qui guette « FIN » peut se déclencher sur le test de fumée de l'ancienne version (même motif de sortie). `captures-app/` est ignoré par git. Le lien n'est lu par aucun calcul : ne jamais le faire compter comme une pièce conservée.
+
 ### État de reprise (5/12, nuit) — à lire en premier par la session qui reprend
 
 **Fait et fusionné** : lots 39 (#389) et 40 (#390) — comptes bancaires, import OFX, « Tes comptes » (renommer, retirer), suppression encadrée d'une pièce (refus par référence + archive complète exigée), archive d'une année non restaurable, achat en photo d'abord. Planche `docs/design/direction/comptes-pieces.html` validée par le conseiller sur délégation du propriétaire (à revoir par lui : écart connu, « Retirer » offert sur chaque compte).
