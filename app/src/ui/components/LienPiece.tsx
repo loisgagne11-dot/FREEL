@@ -48,6 +48,17 @@ export function LienPiece(
         repère&nbsp;: il ne remplace pas la pièce conservée ici et ne justifie
         aucune TVA.
       </p>
+      {/* Un lien « toute personne disposant du lien » ouvre le fichier sans
+          compte : il est copié dans les faits, l'historique et l'export JSON,
+          et qui obtient l'export obtient la facture. Le dire avant le collage,
+          sans quoi le choix du partage se fait à l'aveugle ; une fois posé, il
+          ne se répète plus. */}
+      {saisieOuverte && (
+      <p className={styles.aide}>
+        Ce lien ouvre le fichier à qui le détient&nbsp;: il part avec
+        l’export de tes données. Préfère un partage réservé à ton compte.
+      </p>
+      )}
 
       {lu !== null && lu.statut === 'ok' && (
         <p className={styles.lien}>
