@@ -676,3 +676,11 @@
 
 /* Une phrase qui conclut un bloc pleine largeur ne se range pas dans une colonne. */
 .pleineLargeur { grid-column: 1 / -1; }
+
+/* Lu par le lecteur d'écran, invisible à l'œil. */
+.pourLecteur {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.etatInterrupteur { flex: none; min-width: 26px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.basculeEtEtat { display: inline-flex; align-items: center; gap: 10px; flex: none; }

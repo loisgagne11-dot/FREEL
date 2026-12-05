@@ -259,7 +259,9 @@ function TaTva() {
             déclarer (planche `reglages-facturation`, 3). « En 2026 » : le
             simplifié disparaît au 01/01/2027 (loi 2025-127, art. 38). */}
         <fieldset className={styles.regimes}>
-          <legend className={fiscal.periodiciteTitre}>Ton régime de TVA en 2026</legend>
+          {/* Nommé pour le lecteur d'écran seulement : le titre « Ta TVA » le
+              dit déjà à l'œil, et la planche n'en porte pas d'autre. */}
+          <legend className={styles.pourLecteur}>Ton régime de TVA en 2026</legend>
           {(tvaDue ?? entreprise.tvaDepuis) !== null && (
             <p className={fiscal.aide}>Tu factures la TVA depuis {moisLong(tvaDue ?? entreprise.tvaDepuis ?? mois('2026-01')).toLowerCase()}.</p>
           )}
@@ -283,8 +285,13 @@ function TaTva() {
             </label>
             <span className={styles.interrupteurResume}>sinon chaque trimestre, le défaut</span>
           </span>
-          <input id={`${idChamp}-ca3`} type="checkbox" role="switch" checked={entreprise.ca3Mensuelle}
-            onChange={(e) => modifier({ ca3Mensuelle: e.target.checked })} />
+          <span className={styles.basculeEtEtat}>
+            <input id={`${idChamp}-ca3`} type="checkbox" role="switch" checked={entreprise.ca3Mensuelle}
+              onChange={(e) => modifier({ ca3Mensuelle: e.target.checked })} />
+            {/* L'état en clair, comme la planche : une bascule seule ne dit pas
+                laquelle de ses deux positions vaut « oui ». */}
+            <span className={styles.etatInterrupteur} aria-hidden="true">{entreprise.ca3Mensuelle ? 'Oui' : 'Non'}</span>
+          </span>
         </div>
         <p className={`${fiscal.aide} ${styles.pleineLargeur}`}>
           Ces choix fixent les dates de ta frise d’obligations. Ils se font auprès de ton
