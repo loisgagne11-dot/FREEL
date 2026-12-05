@@ -283,6 +283,12 @@ export function supprimerBrouillon(id: string): string | null {
   return null;
 }
 
+/** Pose, ou retire avec `null`, le lien vers la facture rangée ailleurs. Un repère, pas une pièce. */
+export function definirLienRecette(id: string, lienPiece: string | null): void {
+  const actuel = faitsCourants();
+  ecrireFaits(avecRecettes(actuel, actuel.recettes.map((r) => (r.id === id ? { ...r, lienPiece } : r))));
+}
+
 /**
  * Rattache une pièce à une recette — ou la détache avec `null`.
  *
