@@ -33,6 +33,11 @@ export function Facturation() {
   const externe = entreprise.emissionFactures === 'externe';
 
   return (
+    <>
+    {/* La numérotation, carte à part au-dessus (planche, 1) : c'est le seul
+        chiffre de la section, et un encadré dans la grille l'étirait sur six
+        lignes. */}
+    {!externe && <Numerotation />}
     <div className={styles.carte}>
       <div className={styles.formulaire}>
         {/* LE CHOIX D'ABORD (demandé le 22/11) : générer la facture, ou suivre
@@ -73,8 +78,6 @@ export function Facturation() {
             ))}
           </div>
         </div>
-
-        {!externe && <Numerotation />}
 
         <Champ
           id={`${idChamp}-iban`}
@@ -172,6 +175,7 @@ export function Facturation() {
             celui que la loi applique à défaut (L441-10 II), rien n’est à régler.</>}
       </p>
     </div>
+    </>
   );
 }
 
@@ -192,19 +196,20 @@ function Numerotation() {
      que la facture portera. On le dit plutôt que d'annoncer un numéro faux. */
   const datee = suite.statut !== 'refuse' && lireNumero(suite.valeur)?.forme.gabarit !== 'annee';
   return (
-    <div className={`${styles.mentions} ${styles.numerotation}`}>
-      <p className={styles.mentionsTitre}>Ta prochaine facture portera</p>
+    <div className={styles.carte}>
+      <h3 className={styles.titreCarte}>Numérotation</h3>
       {suite.statut === 'refuse'
-        ? <p role="alert">{suite.motif}</p>
+        ? <p className={fiscal.aide} role="alert">{suite.motif}</p>
         : <>
+          <p className={fiscal.aide}>Ta prochaine facture portera</p>
           <p className={styles.prochainNumero}>{suite.valeur}</p>
+          {derniere === null
+            ? <p className={fiscal.aide}>Ta première facture&nbsp;: la suite commence ici.</p>
+            : <p className={fiscal.aide}>après {derniere.numero}, ta dernière
+              {derniere.emiseLe === null ? '' : <>, émise le {dateCourte(derniere.emiseLe)}</>}.</p>}
           <p className={fiscal.aide}>
-            {derniere === null
-              ? 'Ta première facture : la suite commence ici.'
-              : <>Après {derniere.numero}, ta dernière
-                {derniere.emiseLe === null ? '' : <>, émise le {dateCourte(derniere.emiseLe)}</>}.
-                {' '}Même forme, compteur suivant&nbsp;: FREEL continue la suite que porte ton
-                livre, il n’en ouvre pas une autre.</>}
+            Même forme, compteur suivant&nbsp;: FREEL continue la suite que porte ton livre, il
+            n’en ouvre pas une autre.
             {datee && <> Daté ici d’aujourd’hui&nbsp;: une facture du planning porte le dernier jour du mois qu’elle facture.</>}
             {suite.statut === 'hypothese' && <> Forme lue sur un seul numéro&nbsp;: vérifie-la.</>}
           </p>

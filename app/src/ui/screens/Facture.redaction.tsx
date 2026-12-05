@@ -358,6 +358,14 @@ export function NouvelleFacture(
       {suiteRefusee && suite.statut === 'refuse' && (
         <p className={styles.bandeau} role="alert">{suite.motif}</p>
       )}
+      {/* Un brouillon gardé se rouvre sans l'écran d'avertissement du mode
+          « autre logiciel » : le doublon se dit donc ici aussi. */}
+      {faits.entreprise.emissionFactures === 'externe' && numero !== '' && enregistre?.numero !== numero && (
+        <p className={styles.bandeau} role="status">
+          Tu émets d’ordinaire avec ton logiciel&nbsp;: cette facture prendra {numero}, le numéro
+          qu’il donnerait à sa prochaine. N’émets pas les deux.
+        </p>
+      )}
       {/* Une forme lue sur un seul numéro s'imprime : c'est ici qu'on la
           vérifie, avant « Émettre », pas aux Réglages après coup. */}
       {numero !== '' && enregistre?.numero !== numero && suite.statut === 'hypothese' && (

@@ -218,6 +218,7 @@ function Profil() {
   const idChamp = useId();
   return (
     <div className={styles.carte}>
+      <h3 className={styles.titreCarte}>Toi</h3>
       <div className={styles.formulaire}>
         <Champ id={`${idChamp}-nom`} libelle="Nom commercial">
           <input id={`${idChamp}-nom`} value={entreprise.nom}

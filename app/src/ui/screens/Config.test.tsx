@@ -1297,7 +1297,7 @@ describe('navigation entre les sections', () => {
     await afficher('facturation');
     expect(screen.getByText('Ta prochaine facture portera')).toBeTruthy();
     expect(screen.getByText(/-000043$/u)).toBeTruthy();
-    expect(screen.getByText(/Après 2026-07-31-000042, ta dernière/u)).toBeTruthy();
+    expect(screen.getByText(/après 2026-07-31-000042, ta dernière/u)).toBeTruthy();
   });
 
   it('Fiscal : le régime de TVA et l’option mensuelle, masqués en franchise', async () => {
@@ -1309,7 +1309,7 @@ describe('navigation entre les sections', () => {
     const groupe = screen.getByRole('group', { name: 'Ton régime de TVA en 2026' });
     await userEvent.setup().click(within(groupe).getByRole('radio', { name: /Réel normal/u }));
     expect(useFaits.getState().faits.entreprise.regimeTva).toBe('reel_normal');
-    await userEvent.setup().click(screen.getByLabelText(/je déclare ma TVA chaque mois/u));
+    await userEvent.setup().click(screen.getByRole('switch', { name: 'À partir de 2027, déclarer chaque mois' }));
     expect(useFaits.getState().faits.entreprise.ca3Mensuelle).toBe(true);
   });
 
