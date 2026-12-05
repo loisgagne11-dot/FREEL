@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction visuelle — Comptes, pièces, archive annuelle, achat en photo (proposition)</title>
+<!-- Maquette, pas l'application : ici les polices viennent d'un CDN pour que
+     le fichier s'ouvre seul. L'application n'en charge aucune de l'extérieur.
+     PROPOSITION soumise au propriétaire avant d'être codée (5/12), lot 40 :
+     gérer les comptes bancaires, supprimer une pièce que plus rien ne désigne,
+     l'archive d'une année, l'achat en photo d'abord. Valeurs factices. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="./calme.css">
+<style>
+body { margin: 0; }
+.cp-ensemble { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; padding: 32px; }
+.cp-tel { width: 390px; min-height: 760px; border: 1px solid var(--line); border-radius: 26px; overflow: hidden; background: var(--bg); }
+.cp-top { display: flex; align-items: center; gap: 8px; padding: 16px 16px 0; }
+.cp-top .e-logo { padding: 0; font-size: 24px; margin-right: auto; }
+.cp-top .e-btn { min-height: 44px; padding: 0 16px; }
+.cp-main { display: flex; flex-direction: column; gap: 14px; padding: 14px 16px 20px; }
+.cp-carte { padding: 18px; border-radius: 20px; }
+.cp-carte h3 { margin: 0 0 6px; font-size: 17px; }
+.cp-carte p { margin: 0 0 10px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.cp-carte p strong { color: var(--text); }
+.cp-choix { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+.cp-choix .e-btn { width: 100%; }
+.cp-etapes { list-style: none; margin: 6px 0 0; padding: 0; counter-reset: etape; }
+.cp-etapes > li { position: relative; padding: 12px 0 12px 40px; border-top: 1px solid var(--line); }
+.cp-etapes > li:first-child { border-top: 0; }
+.cp-etapes > li::before { counter-increment: etape; content: counter(etape); position: absolute; left: 0; top: 12px; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; background: var(--tint-2); color: var(--muted); }
+.cp-etapes > li.fait::before { content: "✓"; background: var(--green-deep); color: var(--chip-ok); }
+.cp-etapes > li.ici::before { background: var(--green); color: var(--on-accent); }
+.cp-etapes > li.plus-tard { opacity: .55; }
+.cp-etapes b { display: block; font-size: 15px; margin-bottom: 3px; }
+.cp-etapes small { display: block; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.cp-lien { display: inline-flex; align-items: center; min-height: 44px; color: var(--green); font-weight: 600; font-size: 14px; }
+.cp-champ { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
+.cp-champ label { font-family: var(--mono); font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted-2); }
+.cp-champ input { min-height: 46px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--card-a); font: inherit; font-size: 14px; color: var(--text); }
+.cp-champ small { font-size: 12.5px; color: var(--muted); }
+.cp-verif { list-style: none; margin: 8px 0 0; padding: 0; }
+.cp-verif li { display: flex; gap: 10px; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.cp-verif li:first-child { border-top: 0; }
+.cp-verif .s { flex: 0 0 18px; font-weight: 700; }
+.cp-verif .ok .s { color: var(--green); }
+.cp-verif .ko .s { color: var(--red); }
+.cp-verif .av .s { color: var(--chip-warn); }
+.cp-verif small { display: block; color: var(--muted); font-size: 12.5px; line-height: 1.45; margin-top: 2px; }
+.cp-onglets { display: flex; gap: 6px; padding: 4px; border-radius: 999px; background: var(--tint-2); margin: 6px 0 4px; }
+.cp-onglets span { flex: 1; text-align: center; min-height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 999px; font-weight: 600; font-size: 14px; color: var(--muted); }
+.cp-onglets span.on { background: var(--card-a); color: var(--text); box-shadow: var(--sh-1, 0 1px 2px rgba(0,0,0,.08)); }
+.cp-ligne { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.cp-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.cp-legende { margin-top: 10px; font-size: 12.5px; color: var(--muted); max-width: 390px; line-height: 1.5; }
+.cp-ligne .e-chip { flex: none; }
+.cp-nom { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--card-a); font: inherit; font-size: 14px; color: var(--text); }
+.cp-sous { font-size: 12.5px; color: var(--muted); }
+.cp-alerte { margin: 10px 0 0; padding: 12px 14px; border-radius: 14px; background: var(--amber-soft); color: var(--chip-warn); font-size: 13.5px; line-height: 1.5; }
+.cp-alerte strong { color: var(--text); }
+.cp-photo { height: 150px; border-radius: 16px; background: var(--tint-2); display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 13px; margin: 6px 0 10px; }
+</style>
+</head>
+<body>
+<div class="ec m-calme" style="width: 1340px">
+<div class="cp-ensemble">
+
+<!-- 1. Tes comptes (Relevé) -->
+<div>
+<div class="cp-tel">
+<header class="cp-top"><div class="e-logo">fre<b>e</b>l</div><a class="e-btn go" href="#nouveau">+ Nouveau</a></header>
+<main class="cp-main">
+<p class="e-hint"><a href="#releve" style="color: var(--green); font-weight: 600">Relevé</a> › Tes comptes</p>
+<section class="e-card cp-carte" aria-labelledby="c1">
+<h3 id="c1">Tes comptes</h3>
+<p>Un nom pour t’y retrouver. Les opérations suivent le compte, pas son nom&nbsp;: <strong>renommer ne déplace rien</strong>.</p>
+<div class="cp-ligne"><input class="cp-nom" value="Compte pro démo" aria-label="Nom du compte"><a class="e-btn" href="#r">Renommer</a></div>
+<div class="cp-sous" style="padding: 0 0 8px">12 opérations · 3 dépenses</div>
+<div class="cp-ligne"><input class="cp-nom" value="Compte perso démo" aria-label="Nom du compte"><a class="e-btn" href="#r">Renommer</a></div>
+<div class="cp-sous" style="padding: 0 0 8px">4 opérations · 1 dépense</div>
+<div class="cp-actions"><a class="e-btn" href="#retirer">Retirer « Compte perso démo »</a></div>
+</section>
+</main>
+</div>
+<p class="cp-legende">1. Dans Relevé, sous le choix du compte à l’import. Le nom se modifie à la ligne ; chaque compte dit ce qu’il porte. « Retirer » ne s’offre que pour le compte choisi, pour qu’un geste rare ne soit pas à côté d’un geste courant.</p>
+</div>
+
+<!-- 2. Retirer un compte -->
+<div>
+<div class="cp-tel">
+<header class="cp-top"><div class="e-logo">fre<b>e</b>l</div><a class="e-btn go" href="#nouveau">+ Nouveau</a></header>
+<main class="cp-main">
+<p class="e-hint"><a href="#releve" style="color: var(--green); font-weight: 600">Relevé</a> › Tes comptes</p>
+<section class="e-card cp-carte" aria-labelledby="c2">
+<h3 id="c2">Retirer « Compte perso démo » ?</h3>
+<p>Les <strong>4 opérations et 1 dépense</strong> de ce compte passent à «&nbsp;Non précisé&nbsp;». <strong>Rien n’est supprimé</strong>&nbsp;: ni opération, ni dépense, ni pièce.</p>
+<p>Tu pourras les rattacher à un autre compte en important de nouveau le relevé.</p>
+<div class="cp-actions"><a class="e-btn go" href="#ok">Retirer le compte</a><a class="e-btn" href="#non">Garder</a></div>
+</section>
+</main>
+</div>
+<p class="cp-legende">2. Confirmation sur place : elle dit le nombre exact et ce qui reste. Après le retrait, le filtre repasse sur « Tous » — on ne reste pas sur un compte qui n’existe plus.</p>
+</div>
+
+<!-- 3. Pièces sans fait (Données) -->
+<div>
+<div class="cp-tel">
+<header class="cp-top"><div class="e-logo">fre<b>e</b>l</div><a class="e-btn go" href="#nouveau">+ Nouveau</a></header>
+<main class="cp-main">
+<p class="e-hint"><a href="#reglages" style="color: var(--green); font-weight: 600">Réglages</a> › Données &amp; export</p>
+<section class="e-card cp-carte" aria-labelledby="c3">
+<h3 id="c3">Pièces que plus rien ne désigne</h3>
+<p>Ces fichiers ne sont rattachés à aucune dépense ni recette. Les supprimer est <strong>définitif</strong>.</p>
+<div class="cp-ligne"><span>facture-fournisseur.pdf<br><span class="cp-sous">déposée le 14/03/2026 · archivée le 02/12/2026</span></span><a class="e-btn" href="#sup">Supprimer</a></div>
+<div class="cp-ligne"><span>ticket-001.jpg<br><span class="cp-sous">déposée le 28/11/2026 · pas encore archivée</span></span><span class="e-chip warn">Archive d’abord</span></div>
+<div class="cp-alerte"><strong>Pourquoi pas tout de suite&nbsp;?</strong> Sans fait, la date du document est inconnue, donc le délai de conservation aussi (6&nbsp;ans au moins, LPF L102&nbsp;B). Une pièce ne se supprime qu’une fois <strong>une archive faite ici la contient</strong>&nbsp;: la dernière copie ne disparaît jamais.</div>
+</section>
+</main>
+</div>
+<p class="cp-legende">3. Une pièce encore désignée par un fait n’apparaît pas ici — elle se détache d’abord depuis la dépense. Le refus dit quoi faire (« Archive d’abord »), il ne se contente pas de griser le bouton.</p>
+</div>
+
+<!-- 4. Archive d'une année -->
+<div>
+<div class="cp-tel">
+<header class="cp-top"><div class="e-logo">fre<b>e</b>l</div><a class="e-btn go" href="#nouveau">+ Nouveau</a></header>
+<main class="cp-main">
+<p class="e-hint"><a href="#reglages" style="color: var(--green); font-weight: 600">Réglages</a> › Données &amp; export</p>
+<section class="e-card cp-carte" aria-labelledby="c4">
+<h3 id="c4">Archive d’une année</h3>
+<p>Pour ton comptable&nbsp;: les faits et les pièces d’<strong>une seule année</strong>, rangés et nommés lisiblement.</p>
+<div class="cp-onglets"><span>2024</span><span>2025</span><span class="on">2026</span></div>
+<div class="cp-ligne"><span>Recettes</span><span>24</span></div>
+<div class="cp-ligne"><span>Dépenses</span><span>31</span></div>
+<div class="cp-ligne"><span>Pièces</span><span>29</span></div>
+<div class="cp-alerte"><strong>Non restaurable.</strong> Cette archive se lit, elle ne remplace pas ta sauvegarde&nbsp;: FREEL la refusera si tu essaies de la restaurer. Pour une sauvegarde complète, utilise l’archive complète.</div>
+<div class="cp-actions"><a class="e-btn go" href="#zip">Créer l’archive 2026</a></div>
+</section>
+</main>
+</div>
+<p class="cp-legende">4. Même rangement que l’archive complète (année, puis nature), limité à une année. Le fichier porte « non restaurable » dans son manifeste et son LISEZMOI ; le bouton de restauration le refuse avec une phrase claire.</p>
+</div>
+
+<!-- 5. Achat en photo d'abord -->
+<div>
+<div class="cp-tel">
+<header class="cp-top"><div class="e-logo">fre<b>e</b>l</div><a class="e-btn go" href="#nouveau">+ Nouveau</a></header>
+<main class="cp-main">
+<p class="e-hint"><a href="#pilote" style="color: var(--green); font-weight: 600">Pilote</a> › Achat en photo</p>
+<section class="e-card cp-carte" aria-labelledby="c5">
+<h3 id="c5">Nouvel achat</h3>
+<div class="cp-photo">Photo de la pièce</div>
+<div class="cp-champ"><label>Fournisseur</label><input value="" placeholder="Fournisseur"></div>
+<div class="cp-champ"><label>Montant TTC</label><input value="" placeholder="0,00 €"></div>
+<p class="cp-sous">La photo n’est <strong>enregistrée qu’avec l’achat</strong>. Si tu abandonnes, rien n’est gardé.</p>
+<div class="cp-actions"><a class="e-btn go" href="#enr">Enregistrer</a><a class="e-btn" href="#refaire">Reprendre la photo</a></div>
+</section>
+</main>
+</div>
+<p class="cp-legende">5. Le raccourci du Pilote ouvre l’appareil photo ; l’ajout s’ouvre avec la pièce déjà jointe. Sur ordinateur, c’est le sélecteur de fichier. Pas de lecture automatique du ticket : aucun service externe.</p>
+</div>
+
+</div>
+</div>
+<script>
+/* ?mode=calme|nuit|sombre|clair — les quatre thèmes de l'application. */
+(function () {
+  var mode = new URLSearchParams(location.search).get('mode');
+  if (['calme', 'nuit', 'sombre', 'clair'].indexOf(mode) === -1) return;
+  document.querySelector('.ec').className = document.querySelector('.ec').className.replace(/m-\w+/, 'm-' + mode);
+})();
+</script>
+</body>
+</html>
