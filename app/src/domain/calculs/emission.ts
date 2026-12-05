@@ -62,8 +62,10 @@ const FORME_REPRISE = /^(\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])-\d{6}$/u;
  * LA DATE DU NUMÉRO EST CELLE DU MOIS FACTURÉ, PAS CELLE DE L'ENVOI
  * ─────────────────────────────────────────────────────────────────────────
  *
- * L'ancienne version numérotait `AAAA-MM-JJ-NNNNNN`, daté du DERNIER jour du
- * mois facturé (`formatInvoiceNumber`, appelé sur la fin du mois). Reprises
+ * L'ancienne version numérotait `AAAA-MM-JJ-NNNNNN`. À l'émission, daté du
+ * jour saisi dans le formulaire ; mais `repairInvoiceNumbers`, lancé à chaque
+ * démarrage, renumérotait les factures non verrouillées au DERNIER jour du
+ * mois facturé. Un livre repris porte donc surtout cette date-là. Reprises
  * avant le schéma 29, ses factures ne disent pas leur mois, et leur date
  * d'émission est approximative — l'envoi, ou le premier du mois à défaut.
  * Lue à cette date, la facture de novembre envoyée le 2 décembre couvrait
@@ -94,13 +96,26 @@ const FORME_SUITE_FREEL = /^\d{4}-\d+$/u;
  * et une date approximatifs, se corrigent pour dire ce que porte le document
  * réel. Rien ne s'y oppose, puisque FREEL n'en a imprimé aucun.
  *
- * Sauf une facture que FREEL a numérotée dans SA suite (`AAAA-NNN`) : son
- * document existe, le client l'a reçu, et changer son numéro le rendrait libre
- * — `prochainNumero` le redonnerait à la facture suivante le jour où l'on
- * revient à FREEL, deux documents sous un même numéro.
+ * Sauf une facture dont FREEL a produit le document : le client l'a reçue,
+ * et changer son numéro le rendrait libre — `prochainNumero` le redonnerait à
+ * la facture suivante, deux documents sous un même numéro. FREEL l'a produite
+ * quand il en garde les lignes (schéma 20 : c'est ce qui la fait rééditer) ;
+ * avant le schéma 20, quand elle porte un numéro de sa forme d'alors,
+ * `AAAA-NNN`.
+ *
+ * La forme seule ne suffit plus depuis que FREEL continue la suite reprise
+ * (lot 41) : sa facture `2026-08-31-000043` ressemble trait pour trait à la
+ * reprise `2026-07-31-000042`, que l'on corrige parce que l'ancienne version
+ * renumérotait au démarrage et que le numéro repris peut différer du PDF.
  */
-export function seCorrigeIci(r: { readonly emisePar?: ModeEmission; readonly numero: string }): boolean {
-  return !emiseParFreel(r) || !FORME_SUITE_FREEL.test(r.numero.trim());
+export function seCorrigeIci(r: {
+  readonly emisePar?: ModeEmission;
+  readonly numero: string;
+  readonly lignes?: readonly unknown[] | null;
+}): boolean {
+  if (!emiseParFreel(r)) return true;
+  if (Array.isArray(r.lignes) && r.lignes.length > 0) return false;
+  return !FORME_SUITE_FREEL.test(r.numero.trim());
 }
 
 /** Un numéro tel qu'il se compare : sans blancs autour, sans casse. */

@@ -1,5 +1,6 @@
 /**
- * Écrire au livre des recettes : le numéro suivant, et l'annulation.
+ * Écrire au livre des recettes : l'annulation. Le numéro suivant vit dans
+ * `numerotation.ts`, avec le seul analyseur des numéros.
  *
  * ─────────────────────────────────────────────────────────────────────────
  * POURQUOI CES DEUX FONCTIONS ONT QUITTÉ `livreRecettes.ts`
@@ -22,28 +23,6 @@
 
 import { type DateISO, euros } from '../types';
 import type { EcritureRecette } from './livreRecettes';
-
-/**
- * Le numéro suivant de l'année, au format `AAAA-NNN`.
- *
- * Reprend le plus grand numéro déjà émis pour l'année plutôt que de compter
- * les écritures : un trou dans la numérotation ne doit pas se refermer, sinon
- * deux factures porteraient le même numéro et le registre deviendrait
- * incontrôlable.
- */
-export function prochainNumero(
-  recettes: readonly EcritureRecette[],
-  annee: number
-): string {
-  const prefixe = String(annee);
-  let maximum = 0;
-  for (const r of recettes) {
-    const correspond = new RegExp(`^${prefixe}-(\\d+)$`).exec(r.numero.trim());
-    if (correspond === null) continue;
-    maximum = Math.max(maximum, Number(correspond[1]));
-  }
-  return `${prefixe}-${String(maximum + 1).padStart(3, '0')}`;
-}
 
 /**
  * L'écriture qui annule une recette.

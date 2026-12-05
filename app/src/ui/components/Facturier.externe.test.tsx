@@ -130,7 +130,7 @@ describe('avec un autre logiciel, la liste est celle des lignes', () => {
   it('émise, la facture entre au suivi sur sa ligne, au payeur et au mois de la ligne', async () => {
     semer();
     rendre();
-    const avant = numeroSuivant(useFaits.getState().faits);
+    const avant = numeroSuivant(useFaits.getState().faits, { emiseLe: dateISO('2026-08-13') });
     const utilisateur = userEvent.setup();
     const volet = await emettreJuillet(utilisateur);
     await utilisateur.type(await within(volet).findByLabelText('Numéro de la facture'), 'F-2026-0042');
@@ -142,7 +142,7 @@ describe('avec un autre logiciel, la liste est celle des lignes', () => {
       emisePar: 'externe', moisFacture: '2026-07', montant: 11000,
       tvaCollectee: 0, emiseLe: '2026-08-13', envoyeeLe: '2026-08-13', lignes: null
     });
-    expect(numeroSuivant(useFaits.getState().faits)).toBe(avant);
+    expect(numeroSuivant(useFaits.getState().faits, { emiseLe: dateISO('2026-08-13') })).toEqual(avant);
     await screen.findByText(/aucun numéro de FREEL n’a été pris/);
 
     const juillet = await ligne('Mission A — juillet 2026');

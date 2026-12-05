@@ -1,6 +1,7 @@
 import type { DateISO, Mois } from '../domain/types';
 import type { ModeReglement } from '../domain/calculs/livreRecettes';
-import { ecritureDAnnulation, prochainNumero } from '../domain/calculs/ecritureRecette';
+import { ecritureDAnnulation } from '../domain/calculs/ecritureRecette';
+import { prochainNumero } from '../domain/calculs/numerotation';
 import type { Faits, Recette } from './schema';
 import { ecrireFaits, useFaits } from './store';
 import { dateDuJour } from './selecteurs';
@@ -51,8 +52,14 @@ const nouvelId = (): string =>
 function numeroDe(saisie: SaisieRecette, autres: readonly Recette[]): string {
   const fourni = saisie.numero?.trim() ?? '';
   if (fourni !== '' || (saisie.emiseLe === null && saisie.encaisseeLe === null)) return fourni;
-  const annee = Number((saisie.emiseLe ?? saisie.encaisseeLe ?? '').slice(0, 4)) || new Date().getFullYear();
-  return prochainNumero(autres, annee);
+  const emiseLe = saisie.emiseLe ?? saisie.encaisseeLe;
+  if (emiseLe === null) return fourni;
+  const suivant = prochainNumero(autres, { emiseLe, moisFacture: saisie.moisFacture ?? null });
+  // L'écran ne propose pas d'émettre quand la suite est refusée (`numeroSuivant`) :
+  // arriver ici quand même, c'est inscrire une facture sans numéro, qu'aucune
+  // relecture du livre ne rattraperait. Mieux vaut l'échec visible.
+  if (suivant.statut === 'refuse') throw new Error(suivant.motif);
+  return suivant.valeur;
 }
 
 /**

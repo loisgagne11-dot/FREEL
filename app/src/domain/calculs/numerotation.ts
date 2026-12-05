@@ -1,0 +1,259 @@
+/**
+ * La numérotation des factures : lire un numéro, déduire la suite, la continuer.
+ *
+ * ─────────────────────────────────────────────────────────────────────────
+ * UN SEUL ANALYSEUR, POUR LE NUMÉRO SUIVANT ET POUR LES TROUS
+ * ─────────────────────────────────────────────────────────────────────────
+ *
+ * `prochainNumero` lisait `AAAA-NNN` sur tout le livre ; le contrôle des trous
+ * lisait la même forme, mais seulement sur les factures de FREEL. Un
+ * « 2026-012 » recopié de l'autre logiciel avançait donc la suite sans que le
+ * contrôle le voie : FREEL sautait onze numéros et ne le signalait pas. Les
+ * deux lisent désormais `numerosDeLaSuite`, et rien d'autre.
+ *
+ * ─────────────────────────────────────────────────────────────────────────
+ * LA FORME SE DÉDUIT DU LIVRE, ELLE NE SE CHOISIT PAS
+ * ─────────────────────────────────────────────────────────────────────────
+ *
+ * Le propriétaire veut « garder la même suite que sur ses factures » (5/12) :
+ * celui qui reprend l'ancienne version a des numéros `2026-07-31-000007`, et
+ * FREEL qui repartait à `2026-001` ouvrait une seconde suite. Le client, lui,
+ * voit deux numérotations ; le contrôleur, une série qui recommence. La forme
+ * est donc celle de la facture la plus récente de la suite, son préfixe et sa
+ * largeur compris — « F-2026-0042 » se continue en « F-2026-0043 », pas en
+ * « F-2026-043 ».
+ *
+ * ─────────────────────────────────────────────────────────────────────────
+ * LE COMPTEUR NE REVIENT À 1 AU 1ER JANVIER QUE SI LE LIVRE L'A DÉJÀ FAIT
+ * ─────────────────────────────────────────────────────────────────────────
+ *
+ * L'ancienne version tenait un compteur unique (`invoiceGlobalCounter`) : sa
+ * facture de janvier suivait celle de décembre. Repartir à 1 chaque année
+ * ferait dire à sa suite reprise un trou de 41 numéros. Une suite continue est
+ * conforme dans tous les cas (CGI, ann. II, art. 242 nonies A, I-7° : « un
+ * numéro unique basé sur une séquence chronologique et continue ») : c'est le
+ * défaut.
+ *
+ * Mais FREEL repartait à `AAAA-001` chaque année jusqu'au lot 41 : un livre
+ * qui porte « 2025-004 » puis « 2026-001 » a une suite annuelle, et la rendre
+ * continue en plein exercice ferait sauter « 2026-002 » à « 2026-005 ». La
+ * remise à 1 n'est donc pas un réglage, ni une règle supposée : elle se
+ * CONSTATE dans le livre — une année qui commence à 1 après une année
+ * numérotée — et ne se pratique que là, l'année étant dans le numéro.
+ *
+ * Écrire au livre ne vit pas ici : ce module ne fait que lire et calculer, et
+ * reste assez petit pour entrer dans le lot de premier rendu, où le magasin
+ * des faits l'appelle.
+ */
+
+import type { DateISO, Mois, Resolution } from '../types';
+
+/** Ce qui suit l'éventuel préfixe : l'année, l'année et le mois, ou le jour. */
+export type Gabarit = 'annee' | 'annee-mois' | 'jour';
+
+export interface FormeNumero {
+  /** « F- », « FA- »… ; vide pour la forme de FREEL. */
+  readonly prefixe: string;
+  readonly gabarit: Gabarit;
+  /** Le nombre de chiffres du rang, zéros de tête compris. */
+  readonly largeur: number;
+}
+
+export interface NumeroLu {
+  readonly forme: FormeNumero;
+  readonly rang: number;
+  /** L'année que porte le numéro : chaque gabarit en a une. */
+  readonly annee: number;
+}
+
+/** La forme de FREEL, celle d'un livre qui n'a encore rien à continuer. */
+export const FORME_DE_FREEL: FormeNumero = { prefixe: '', gabarit: 'annee', largeur: 3 };
+
+const MOIS = '(?:0[1-9]|1[0-2])';
+const JOUR = '(?:0[1-9]|[12]\\d|3[01])';
+/*
+ * Les formes de l'ancienne version (`formatInvoiceNumber`) et celles d'un
+ * préfixe en lettres. Pas davantage : deviner un rang dans « FA-2026/99 »
+ * serait l'inventer, et un rang inventé fait un doublon.
+ */
+const LECTURES: readonly { readonly motif: RegExp; readonly gabarit: Gabarit }[] = [
+  { motif: new RegExp(`^([A-Z]{1,4}-)?(\\d{4})-${MOIS}-${JOUR}-(\\d+)$`, 'u'), gabarit: 'jour' },
+  { motif: new RegExp(`^([A-Z]{1,4}-)?(\\d{4})${MOIS}-(\\d+)$`, 'u'), gabarit: 'annee-mois' },
+  { motif: /^([A-Z]{1,4}-)?(\d{4})-(\d+)$/u, gabarit: 'annee' }
+];
+
+/** Le numéro, lu ; `null` quand sa forme n'est pas l'une de celles qu'on sait continuer. */
+export function lireNumero(numero: string): NumeroLu | null {
+  const n = numero.trim();
+  for (const { motif, gabarit } of LECTURES) {
+    const m = motif.exec(n);
+    if (m === null) continue;
+    const chiffres = m[3] as string;
+    return {
+      forme: { prefixe: m[1] ?? '', gabarit, largeur: chiffres.length },
+      rang: Number(chiffres),
+      annee: Number(m[2])
+    };
+  }
+  return null;
+}
+
+/** Deux numéros sont de la même suite s'ils ont le même préfixe et le même gabarit — pas forcément la même largeur. */
+export const memeSuite = (a: FormeNumero, b: FormeNumero): boolean =>
+  a.prefixe === b.prefixe && a.gabarit === b.gabarit;
+
+/** Le modèle d'une forme, tel qu'on le montre : « F-AAAA-NNNN ». */
+export function modeleDe(f: FormeNumero): string {
+  const date = f.gabarit === 'jour' ? 'AAAA-MM-JJ' : f.gabarit === 'annee-mois' ? 'AAAAMM' : 'AAAA';
+  return `${f.prefixe}${date}-${'N'.repeat(f.largeur)}`;
+}
+
+/** Ce que la suite doit savoir d'une recette. */
+export interface RecetteNumerotee {
+  readonly numero: string;
+  readonly emiseLe: DateISO | null;
+  readonly emisePar?: 'freel' | 'externe';
+  readonly annuleEcriture?: string | null;
+}
+
+/**
+ * Les recettes qui portent la suite de FREEL : émises par lui (ou par
+ * l'ancienne version, reprise), numérotées, et pas des annulations — celles-ci
+ * recopient le numéro qu'elles annulent.
+ *
+ * Les factures d'un autre logiciel n'y entrent pas : elles ont leur propre
+ * suite, tenue ailleurs, et la mêler à celle-ci ferait annoncer des trous
+ * qu'aucune facture de FREEL n'a laissés.
+ */
+export function numerosDeLaSuite<R extends RecetteNumerotee>(recettes: readonly R[]): readonly R[] {
+  return recettes.filter((r) =>
+    r.emisePar !== 'externe' && typeof r.annuleEcriture !== 'string' && r.numero.trim() !== '');
+}
+
+/**
+ * La forme que FREEL continue, déduite du livre.
+ *
+ * - `publie` : au moins deux numéros de la suite s'accordent sur la forme de
+ *   la facture la plus récente ;
+ * - `hypothese` : un seul la porte — une faute de frappe sur une reprise
+ *   suffirait à la donner ;
+ * - `refuse` : la suite a des numéros, et aucun ne se lit. FREEL ne numérote
+ *   pas : il ouvrirait une seconde suite à côté de celle qu'il ne comprend pas.
+ *
+ * Un livre sans aucun numéro n'est pas un refus : il n'y a rien à continuer,
+ * et la forme de FREEL est publiée telle quelle.
+ */
+export function formeDeLaSuite(
+  recettes: readonly RecetteNumerotee[],
+  aujourdhui: DateISO
+): Resolution<FormeNumero> {
+  const suite = numerosDeLaSuite(recettes);
+  if (suite.length === 0) {
+    return { statut: 'publie', valeur: FORME_DE_FREEL, source: 'Forme de FREEL : ton livre n’a encore aucun numéro à continuer.', verifieLe: aujourdhui };
+  }
+  const lus = suite
+    .map((r) => ({ lu: lireNumero(r.numero), emiseLe: r.emiseLe ?? '' }))
+    .filter((x): x is { lu: NumeroLu; emiseLe: string } => x.lu !== null);
+  if (lus.length === 0) {
+    return {
+      statut: 'refuse',
+      motif: 'Les numéros de ton livre n’ont pas une forme que FREEL sait continuer : '
+        + 'il ne numérote pas, plutôt que d’ouvrir une seconde suite.'
+    };
+  }
+  // La plus récente : par date d'émission, puis par rang à date égale.
+  const recente = lus.reduce((a, b) =>
+    (b.emiseLe > a.emiseLe || (b.emiseLe === a.emiseLe && b.lu.rang > a.lu.rang) ? b : a));
+  const forme = recente.lu.forme;
+  const accord = lus.filter((x) => memeSuite(x.lu.forme, forme)).length;
+  const source = `Suite de ton livre, ${modeleDe(forme)}, lue sur ${accord} numéro${accord > 1 ? 's' : ''}.`;
+  return accord >= 2
+    ? { statut: 'publie', valeur: forme, source, verifieLe: aujourdhui }
+    : { statut: 'hypothese', valeur: forme, source, verifieLe: aujourdhui, depuis: aujourdhui.slice(0, 7) as Mois };
+}
+
+/** Le dernier jour d'un mois `AAAA-MM`. */
+function dernierJour(mois: Mois): DateISO {
+  const [a, m] = mois.split('-').map(Number) as [number, number];
+  const j = new Date(Date.UTC(a, m, 0)).getUTCDate();
+  return `${mois}-${String(j).padStart(2, '0')}` as DateISO;
+}
+
+/**
+ * La date que porte le numéro : le dernier jour du mois facturé quand on le
+ * connaît, sinon la date d'émission.
+ *
+ * C'est la date que `moisFactureDe` relit dans un numéro sans mois dit :
+ * dater du 2 décembre la facture de novembre ferait croire, à la relecture,
+ * que décembre est facturé et novembre encore à faire — le défaut qui a fait
+ * enregistrer deux fois des mois déjà facturés.
+ */
+export function dateDuNumero(emiseLe: DateISO, moisFacture?: Mois | null): DateISO {
+  return moisFacture ? dernierJour(moisFacture) : emiseLe;
+}
+
+/** Écrit un numéro de la forme, au rang et à la date donnés. */
+export function ecrireNumero(forme: FormeNumero, rang: number, date: DateISO): string {
+  const [a, m, j] = date.split('-') as [string, string, string];
+  const tete = forme.gabarit === 'jour' ? `${a}-${m}-${j}` : forme.gabarit === 'annee-mois' ? `${a}${m}` : a;
+  return `${forme.prefixe}${tete}-${String(rang).padStart(forme.largeur, '0')}`;
+}
+
+const cleDeSuite = (f: FormeNumero): string => modeleDe({ ...f, largeur: 1 });
+
+/** Une année qui repart à 1 après une année déjà numérotée : la suite est annuelle. */
+function constateeAnnuelle(lus: readonly NumeroLu[]): boolean {
+  const premiers = new Map<number, number>();
+  for (const l of lus) premiers.set(l.annee, Math.min(premiers.get(l.annee) ?? Infinity, l.rang));
+  const annees = [...premiers.keys()].sort((a, b) => a - b);
+  return annees.slice(1).some((a) => premiers.get(a) === 1);
+}
+
+/**
+ * Les rangs de chaque série : une par suite, ou une par année quand le livre
+ * montre que la suite repart à 1 (voir l'en-tête). La clé est lisible — elle
+ * nomme la série dans le message d'un trou.
+ */
+export function seriesDeLaSuite(recettes: readonly RecetteNumerotee[]): ReadonlyMap<string, readonly number[]> {
+  const parSuite = new Map<string, NumeroLu[]>();
+  for (const r of numerosDeLaSuite(recettes)) {
+    const lu = lireNumero(r.numero);
+    if (lu === null) continue;
+    const cle = cleDeSuite(lu.forme);
+    const lus = parSuite.get(cle);
+    if (lus) lus.push(lu); else parSuite.set(cle, [lu]);
+  }
+  const series = new Map<string, number[]>();
+  for (const [cle, lus] of parSuite) {
+    const annuelle = constateeAnnuelle(lus);
+    for (const lu of lus) {
+      const serie = annuelle ? `${cle} de ${lu.annee}` : cle;
+      const rangs = series.get(serie);
+      if (rangs) rangs.push(lu.rang); else series.set(serie, [lu.rang]);
+    }
+  }
+  return series;
+}
+
+/**
+ * Le numéro suivant de la suite, pour une facture émise à `emiseLe`.
+ *
+ * Le rang suit le plus grand déjà émis dans la même suite, toutes années
+ * confondues — compter les écritures refermerait un trou, et deux factures
+ * porteraient le même numéro.
+ */
+export function prochainNumero(
+  recettes: readonly RecetteNumerotee[],
+  facture: { readonly emiseLe: DateISO; readonly moisFacture?: Mois | null }
+): Resolution<string> {
+  const forme = formeDeLaSuite(recettes, facture.emiseLe);
+  if (forme.statut === 'refuse') return forme;
+  const date = dateDuNumero(facture.emiseLe, facture.moisFacture);
+  const series = seriesDeLaSuite(recettes);
+  const cle = cleDeSuite(forme.valeur);
+  const annuelle = [...series.keys()].some((k) => k.startsWith(`${cle} de `));
+  // Une année neuve d'une suite annuelle n'a pas encore de série : elle commence à 1.
+  const rangs = (annuelle ? series.get(`${cle} de ${date.slice(0, 4)}`) : series.get(cle)) ?? [];
+  const maximum = rangs.reduce((m, n) => Math.max(m, n), 0);
+  return { ...forme, valeur: ecrireNumero(forme.valeur, maximum + 1, date) };
+}

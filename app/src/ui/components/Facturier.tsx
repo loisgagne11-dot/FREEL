@@ -4,7 +4,7 @@ import { lienDe } from '../../domain/calculs/lienPiece';
 import type { ReactNode } from 'react';
 import { useFaits } from '../../state/store';
 import { ajouterRecette, annulerRecette, attacherJustificatifRecette, consignerRelance, definirLienRecette, encaisserRecette, marquerEnvoyee, supprimerBrouillon } from '../../state/ecritures.recettes';
-import { brouillonsDeFacture, emetteurDe, etatFacturier } from '../../state/selecteurs.facture';
+import { brouillonsDeFacture, emetteurDe, etatFacturier, numeroSuivant } from '../../state/selecteurs.facture';
 import { dernierModeDeReglement } from '../../state/selecteurs.encaissement';
 import type { EcartDeFacturation } from '../../domain/calculs/brouillon';
 import { euros, ratio } from '../../domain/types';
@@ -1284,11 +1284,15 @@ function BrouillonDuMois(
     // Appelée en franchise seulement (voir le bouton) : la TVA de la facture y
     // est CONNUE — zéro — et ses lignes aussi. Sans elles, la facture ne
     // pouvait pas être revue, et le dossier de TVA la signalait « inconnue ».
+    const suite = numeroSuivant(faits, { emiseLe: dateDuJour(), moisFacture: b.mois });
+    if (suite.statut === 'refuse') { signaler(suite.motif); return; }
     ajouterRecette({
       clientNom: b.clientNom,
       libelle: libelleDeLaFacture(b),
       montant: b.total,
       emiseLe: dateDuJour(),
+      // Le mois du brouillon : il date le numéro et range la facture sur sa ligne.
+      moisFacture: b.mois,
       encaisseeLe: null,
       modeReglement: null,
       tvaCollectee: euros(0),

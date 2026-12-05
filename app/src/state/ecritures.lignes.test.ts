@@ -95,11 +95,11 @@ describe('émettre une ligne : la facture de l’autre logiciel entre au suivi',
       clientNom: 'Intermédiaire Démo', libelle: 'Prestation', montant: euros(1000),
       emiseLe: dateISO('2026-03-31'), encaisseeLe: null, modeReglement: null
     });
-    const avant = numeroSuivant(useFaits.getState().faits, new Date('2026-09-10T09:00:00'));
+    const avant = numeroSuivant(useFaits.getState().faits, { emiseLe: dateISO('2026-09-10') });
     emettreSurLaLigne(saisie(), AUJOURDHUI);
     emettreSurLaLigne(saisie({ cle: ligne('2026-07').cle, numero: 'F-2026-0043' }), AUJOURDHUI);
-    expect(numeroSuivant(useFaits.getState().faits, new Date('2026-09-10T09:00:00'))).toBe(avant);
-    expect(avant).toBe('2026-002');
+    expect(numeroSuivant(useFaits.getState().faits, { emiseLe: dateISO('2026-09-10') })).toEqual(avant);
+    expect(avant).toMatchObject({ valeur: '2026-002' });
   });
 
   /* Sans numéro, le livre des recettes ne renverrait à aucune pièce — et FREEL

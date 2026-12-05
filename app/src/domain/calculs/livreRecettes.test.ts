@@ -5,7 +5,7 @@ import {
   ecrituresDuLivre, estAnnulation,
   totaliser, verifierConformite
 } from './livreRecettes';
-import { ecritureDAnnulation, prochainNumero } from './ecritureRecette';
+import { ecritureDAnnulation } from './ecritureRecette';
 
 function ecriture(m: Partial<EcritureRecette> = {}): EcritureRecette {
   return {
@@ -193,27 +193,6 @@ describe('annulation par écriture inverse', () => {
     const origine = ecriture();
     const inverse = ecritureDAnnulation(origine, dateISO('2026-09-30'), 'r1-annul');
     expect(natures([origine, inverse])).not.toContain('numero_duplique');
-  });
-});
-
-describe('numéro suivant', () => {
-  // Compter les factures redonnerait un numéro déjà utilisé après une
-  // suppression, ce qui casserait l'unicité exigée par le contrôle.
-  it('reprend le rang le plus élevé, pas le nombre de factures', () => {
-    const recettes = [
-      ecriture({ id: 'a', numero: '2026-001' }),
-      ecriture({ id: 'c', numero: '2026-007' })
-    ];
-    expect(prochainNumero(recettes, 2026)).toBe('2026-008');
-  });
-
-  it('commence à 001 sur une année vierge', () => {
-    expect(prochainNumero([], 2027)).toBe('2027-001');
-    expect(prochainNumero([ecriture()], 2027)).toBe('2027-001');
-  });
-
-  it('ignore les numéros d’un autre format', () => {
-    expect(prochainNumero([ecriture({ numero: 'FA-2026/99' })], 2026)).toBe('2026-001');
   });
 });
 
