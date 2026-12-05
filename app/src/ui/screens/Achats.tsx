@@ -101,7 +101,7 @@ type Panneau =
   | { readonly type: 'ferme' }
   | { readonly type: 'detail'; readonly id: string }
   /** `depuis` : l'opération du relevé dont la dépense est créée. */
-  | { readonly type: 'ajout'; readonly depuis?: MouvementBancaire }
+  | { readonly type: 'ajout'; readonly depuis?: MouvementBancaire; readonly photoDabord?: boolean }
   | { readonly type: 'edition'; readonly id: string };
 
 const stockageParDefaut = stockageIndexedDB();
@@ -124,11 +124,16 @@ export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois 
    */
   const { sousRoute } = useRoute();
   const [panneau, setPanneau] = useState<Panneau>(
-    sousRoute === 'depense' ? { type: 'ajout' } : { type: 'ferme' }
+    sousRoute === 'depense' ? { type: 'ajout' } : sousRoute === 'photo' ? { type: 'ajout', photoDabord: true } : { type: 'ferme' }
   );
   useEffect(() => {
     if (sousRoute === 'depense') setPanneau({ type: 'ajout' });
+    // « Achat en photo » du Pilote : l'ajout s'ouvre sur la photo.
+    if (sousRoute === 'photo') setPanneau({ type: 'ajout', photoDabord: true });
   }, [sousRoute]);
+  /* Une photo qui n'a pas pu être conservée à l'enregistrement : la dépense existe,
+     la pièce non — on le dit, plutôt que de laisser croire qu'elle est jointe. */
+  const [alertePiece, setAlertePiece] = useState<string | null>(null);
   const [granularite, setGranularite] = useState<Granularite>('mois');
   const [moisLocal, setMoisLocal] = useState<Mois>(() => moisCourant());
   const mois = moisChoisi ?? moisLocal;
@@ -179,6 +184,8 @@ export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois 
           </button>
         ) : undefined}
       />
+
+      {alertePiece !== null && <p role="alert" className={styles.verdictDanger}>{alertePiece}</p>}
 
       <Suspense fallback={null}><RappelArchive stockage={stockage} /></Suspense>
 
@@ -376,7 +383,8 @@ export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois 
             // repartir d'un formulaire neuf, pas garder la saisie précédente.
             key={panneau.depuis?.id ?? 'vierge'}
             {...(panneau.depuis === undefined ? {} : { prefill: prefillDepuis(panneau.depuis) })}
-            onValider={(champs) => {
+            photoDabord={panneau.photoDabord === true}
+            onValider={(champs, photo) => {
               const depuis = panneau.depuis;
               const id = ajouterDepense({
                 ...champs,
@@ -389,6 +397,17 @@ export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois 
               // Créée DEPUIS une opération : le lien est posé dans le même
               // geste, sinon l'opération resterait « sans dépense associée ».
               if (depuis !== undefined) rapprocherMouvement(depuis.id, id);
+              // La photo n'est déposée qu'ICI, une fois la dépense enregistrée : un
+              // ajout abandonné ne laisse aucune pièce orpheline derrière lui.
+              setAlertePiece(null);
+              if (photo !== null) {
+                void deposerJustificatif(
+                  stockage, { nom: photo.name, typeMime: photo.type, contenu: photo }, { nature: 'depense', id }
+                ).then((r) => {
+                  if (r.statut === 'refuse') setAlertePiece(r.motif);
+                  else attacherJustificatif(id, r.meta.id);
+                }).catch(() => setAlertePiece('La pièce n’a pas pu être conservée : la dépense est enregistrée sans elle.'));
+              }
               // On enchaîne sur le détail : c'est là que la pièce se dépose, et
               // une dépense créée sans pièce est précisément le problème.
               setPanneau({ type: 'detail', id });
@@ -734,8 +753,10 @@ interface Prefill {
 }
 
 function FormulaireDepense(
-  { onValider, initiale, prefill }: {
-    readonly onValider: (champs: ChampsDepense) => void;
+  { onValider, initiale, prefill, photoDabord = false }: {
+    readonly onValider: (champs: ChampsDepense, photo: File | null) => void;
+    /** Ouvert par « Achat en photo » : la photo est le premier champ. */
+    readonly photoDabord?: boolean;
     /** Valeurs de départ d'une création, tirées d'une opération bancaire. */
     readonly prefill?: Prefill;
     /** La dépense à corriger. Absente, le formulaire en crée une. */
@@ -760,6 +781,9 @@ function FormulaireDepense(
   const [compteId, setCompteId] = useState<string>(initiale?.compteId ?? prefill?.compteId ?? '');
   const [categorie, setCategorie] = useState<string>(initiale?.categorie ?? '');
   const [erreur, setErreur] = useState<string | null>(null);
+  /* La photo reste un fichier EN MÉMOIRE jusqu'à « Enregistrer » : rien n'est déposé
+     tant que la dépense n'existe pas. */
+  const [photo, setPhoto] = useState<File | null>(null);
 
   function soumettre(evenement: React.FormEvent): void {
     evenement.preventDefault();
@@ -786,11 +810,32 @@ function FormulaireDepense(
       compteId: comptes.some((c) => c.id === compteId) ? compteId : null,
       // Vide : « non classée » — pas « Autre », qui dirait qu'on a regardé.
       categorie: estCategorieDepense(categorie) ? categorie : null
-    });
+    }, photo);
   }
 
   return (
     <form className={styles.formulaire} onSubmit={soumettre}>
+      {!correction && (
+        <Champ id={`${idChamp}-photo`} libelle="Photo de la pièce">
+          {/* Sur téléphone, `capture` ouvre l'appareil photo ; sur ordinateur, c'est le
+              sélecteur de fichier. Aucune lecture automatique du ticket : elle
+              demanderait un service externe. */}
+          <input
+            id={`${idChamp}-photo`}
+            type="file"
+            accept="image/*,application/pdf"
+            capture="environment"
+            autoFocus={photoDabord}
+            onChange={(e) => setPhoto(e.target.files?.[0] ?? null)}
+          />
+          <span className={styles.aide}>
+            {photo === null
+              ? 'Facultative. Elle n’est enregistrée qu’avec l’achat : si tu abandonnes, rien n’est gardé.'
+              : `${photo.name} — enregistrée avec l’achat.`}
+          </span>
+        </Champ>
+      )}
+
       <Champ id={`${idChamp}-libelle`} libelle="Libellé">
         <input id={`${idChamp}-libelle`} value={libelle}
           onChange={(e) => setLibelle(e.target.value)} required />

@@ -511,3 +511,5 @@
 /* « clic = détail & pièce » : une indication, pas un titre. */
 .indice { font-size: 11.5px; color: var(--muted-2); white-space: nowrap; }
 @media (max-width: 760px) { .indice { display: none; } }
+
+.aide { font-size: 12px; line-height: 1.5; color: var(--muted); }
