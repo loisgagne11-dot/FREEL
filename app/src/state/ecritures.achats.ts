@@ -1,5 +1,5 @@
 import type { MotifSansContrepartie } from '../domain/calculs/banque';
-import { libelleCompteValide } from '../domain/calculs/comptes';
+import { compteDeDepense, comptesDesRapprochements, libelleCompteValide } from '../domain/calculs/comptes';
 import type { EtatRapprochement } from '../domain/calculs/depenses';
 import type { Depense, Faits } from './schema';
 import { ecrireFaits, useFaits } from './store';
@@ -79,11 +79,17 @@ export function renommerCompte(id: string, saisi: string): { readonly ok: true }
 export function retirerCompte(id: string): void {
   const actuel = faitsCourants();
   if (!actuel.comptes.some((c) => c.id === id)) return;
+  // Lu AVANT de détacher les opérations : après, `compteDeDepense` ne retrouverait
+  // plus que le compte déclaré, et une dépense rapprochée sur ce compte (déclarée
+  // ailleurs) passerait à l'autre compte au lieu de « non précisé ».
+  const rapproches = comptesDesRapprochements(actuel.mouvementsBancaires);
   ecrireFaits({
     ...actuel,
     comptes: actuel.comptes.filter((c) => c.id !== id),
     mouvementsBancaires: actuel.mouvementsBancaires.map((m) => (m.compteId === id ? { ...m, compteId: null } : m)),
-    depenses: actuel.depenses.map((d) => (d.compteId === id ? { ...d, compteId: null } : d))
+    depenses: actuel.depenses.map((d) => (
+      d.compteId === id || compteDeDepense(d.id, d.compteId, rapproches) === id ? { ...d, compteId: null } : d
+    ))
   });
 }
 

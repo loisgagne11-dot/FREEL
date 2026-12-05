@@ -4,7 +4,7 @@ import {
   ajouterCompte, ignorerMouvement, marquerSansContrepartie, rapprocherMouvement, retirerMouvement, viderReleve
 } from '../../state/ecritures.achats';
 import {
-  type FiltreCompte, TOUS_LES_COMPTES, aDesLignesSansCompte
+  type FiltreCompte, TOUS_LES_COMPTES, aDesLignesSansCompte, filtreEffectif
 } from '../../state/selecteurs.achats.compte';
 import { libelleDuCompte } from '../../domain/calculs/comptes';
 import { importerReleve } from '../../state/ecritures.carnet';
@@ -21,6 +21,7 @@ import { ConfirmationSurPlace } from '../components/ConfirmationSurPlace';
 import { dateCourte, eur } from '../format';
 import styles from './Releve.module.css';
 import { Montant } from '../components/Montant';
+import { ComptesDuReleve } from './Releve.comptes';
 import { LIBELLE_COMPTE_MAX, libelleCompteValide } from '../../domain/calculs/comptes';
 
 /** Valeur de la liste des comptes qui demande à en créer un. */
@@ -68,7 +69,8 @@ export function Releve() {
      un fichier refusé ne doit pas laisser derrière lui un compte vide. */
   const [compteChoisi, setCompteChoisi] = useState<string>(() => (faits.comptes.length === 1 ? faits.comptes[0]?.id ?? '' : ''));
   const [nomNouveau, setNomNouveau] = useState('');
-  const [filtreCompte, setFiltreCompte] = useState<FiltreCompte>(TOUS_LES_COMPTES);
+  const [filtreChoisi, setFiltreCompte] = useState<FiltreCompte>(TOUS_LES_COMPTES);
+  const filtreCompte = filtreEffectif(filtreChoisi, faits.comptes);
   const etat = useMemo(() => etatAchats(faits, new Date(), undefined, filtreCompte), [faits, filtreCompte]);
   const resume = etat.resumeBanque;
   const ecart = useMemo(() => ecartAvecLaBanque(faits), [faits]);
@@ -236,6 +238,8 @@ export function Releve() {
           />
         )}
       </section>
+
+      <ComptesDuReleve faits={faits} />
 
       {resume.total === 0
         ? (

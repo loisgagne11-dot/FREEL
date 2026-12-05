@@ -8,7 +8,7 @@ import {
 import { type LigneDepense, etatAchats } from '../../state/selecteurs.achats';
 import { fournisseurDepuisLibelle, suiviRapprochement, tuilesAchats } from '../../state/selecteurs.achats.suivi';
 import {
-  type FiltreCompte, TOUS_LES_COMPTES, aDesLignesSansCompte
+  type FiltreCompte, TOUS_LES_COMPTES, aDesLignesSansCompte, filtreEffectif
 } from '../../state/selecteurs.achats.compte';
 import { moisCourant, regimeTvaAu } from '../../state/selecteurs';
 import { CATEGORIES_DEPENSE, estCategorieDepense } from '../../domain/calculs/depenses.categories';
@@ -148,7 +148,8 @@ export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois 
 
   /* Le filtre par compte restreint les FAITS, puis tout se calcule dessus : les
      tuiles et le registre ne peuvent pas se contredire. Voir `selecteurs.achats.compte`. */
-  const [filtreCompte, setFiltreCompte] = useState<FiltreCompte>(TOUS_LES_COMPTES);
+  const [filtreChoisi, setFiltreCompte] = useState<FiltreCompte>(TOUS_LES_COMPTES);
+  const filtreCompte = filtreEffectif(filtreChoisi, faits.comptes);
   const etat = useMemo(() => etatAchats(faits, new Date(), periode, filtreCompte), [faits, periode, filtreCompte]);
   const suivi = useMemo(() => suiviRapprochement(faits, periode, undefined, filtreCompte), [faits, periode, filtreCompte]);
   const recurrentes = useMemo(() => depensesRecurrentes(faits.depenses), [faits.depenses]);

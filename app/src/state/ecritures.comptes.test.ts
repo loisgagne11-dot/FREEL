@@ -53,6 +53,19 @@ describe('retirer un compte', () => {
     expect(f.depenses.map((d) => d.compteId ?? null)).toEqual([null, 'cpt-b']);
   });
 
+  it('une dépense déclarée sur B mais rapprochée sur A quitte A pour « non précisé », pas pour B', () => {
+    const f = useFaits.getState().faits;
+    useFaits.setState({ faits: {
+      ...f,
+      depenses: [depense('d9', 'cpt-b')],
+      mouvementsBancaires: [{ ...mouvement('m9', 'cpt-a'), rapprocheAvec: 'd9' }]
+    } });
+    expect(usageDuCompte(useFaits.getState().faits, 'cpt-a')).toEqual({ operations: 1, depenses: 1 });
+    expect(usageDuCompte(useFaits.getState().faits, 'cpt-b')).toEqual({ operations: 0, depenses: 0 });
+    retirerCompte('cpt-a');
+    expect(useFaits.getState().faits.depenses[0]?.compteId ?? null).toBeNull();
+  });
+
   it('un compte inconnu n’écrit rien', () => {
     const avant = useFaits.getState().faits;
     retirerCompte('cpt-zzz');

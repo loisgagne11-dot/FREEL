@@ -117,3 +117,58 @@ describe('le filtre par compte du relevé', () => {
     expect(screen.queryByRole('group', { name: 'Compte' })).toBeNull();
   });
 });
+
+describe('« Tes comptes » : renommer et retirer', () => {
+  const COMPTES = [{ id: 'cpt-a', libelle: 'Compte pro démo' }, { id: 'cpt-b', libelle: 'Compte perso démo' }];
+  const mvt = (id: string, compteId: string | null) => ({
+    id, date: dateISO('2026-07-15'), libelle: `OP ${id}`, montant: euros(-10),
+    rapprocheAvec: null, sansContrepartie: null, ignoree: false, compteId
+  });
+
+  it('renomme sans toucher aux opérations', async () => {
+    semer({ comptes: COMPTES, mouvementsBancaires: [mvt('m1', 'cpt-a')] });
+    render(<Releve />);
+    const u = userEvent.setup();
+    const champ = screen.getAllByLabelText('Nom du compte')[0] as HTMLInputElement;
+    await u.clear(champ);
+    await u.type(champ, 'Pro');
+    await u.click(screen.getAllByRole('button', { name: 'Renommer' })[0] as HTMLElement);
+    await waitFor(() => expect(useFaits.getState().faits.comptes[0]?.libelle).toBe('Pro'));
+    expect(useFaits.getState().faits.mouvementsBancaires[0]?.compteId).toBe('cpt-a');
+  });
+
+  it('refuse le nom d’un autre compte et le dit', async () => {
+    semer({ comptes: COMPTES });
+    render(<Releve />);
+    const u = userEvent.setup();
+    const champ = screen.getAllByLabelText('Nom du compte')[0] as HTMLInputElement;
+    await u.clear(champ);
+    await u.type(champ, 'compte perso démo');
+    await u.click(screen.getAllByRole('button', { name: 'Renommer' })[0] as HTMLElement);
+    expect((await screen.findByRole('alert')).textContent).toMatch(/déjà ce nom/);
+  });
+
+  it('le retrait dit ce que deviennent les opérations, puis les passe à « non précisé »', async () => {
+    semer({ comptes: COMPTES, mouvementsBancaires: [mvt('m1', 'cpt-b'), mvt('m2', 'cpt-b'), mvt('m3', 'cpt-a')] });
+    render(<Releve />);
+    const u = userEvent.setup();
+    await u.click(screen.getByRole('button', { name: /Retirer « Compte perso démo »/ }));
+    expect(screen.getByText(/2 opérations et 0 dépense de ce compte passent à « Non précisé »/)).toBeTruthy();
+    await u.click(screen.getByRole('button', { name: 'Retirer le compte' }));
+    const f = useFaits.getState().faits;
+    expect(f.comptes.map((c) => c.id)).toEqual(['cpt-a']);
+    expect(f.mouvementsBancaires.map((m) => m.compteId ?? null)).toEqual([null, null, 'cpt-a']);
+  });
+
+  it('un filtre posé sur un compte retiré retombe sur « Tous », sans liste vide silencieuse', async () => {
+    semer({ comptes: COMPTES, mouvementsBancaires: [mvt('m1', 'cpt-b'), mvt('m2', 'cpt-a')] });
+    render(<Releve />);
+    const u = userEvent.setup();
+    await u.click(within(screen.getByRole('group', { name: 'Compte' })).getByRole('button', { name: 'Compte perso démo' }));
+    await waitFor(() => expect(screen.queryByText('OP m2')).toBeNull());
+    await u.click(screen.getByRole('button', { name: /Retirer « Compte perso démo »/ }));
+    await u.click(screen.getByRole('button', { name: 'Retirer le compte' }));
+    await waitFor(() => expect(screen.getByText('OP m2')).toBeTruthy());
+    expect(screen.getByText('OP m1')).toBeTruthy();
+  });
+});

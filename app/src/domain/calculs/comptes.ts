@@ -103,19 +103,24 @@ export function libelleCompteValide(
 
 /**
  * Ce que le retrait d'un compte touche : les opérations du relevé et les
- * dépenses qui le portent. Calculé, jamais stocké — le nombre affiché à la
- * confirmation est celui des faits du moment, pas celui d'un compteur qui
- * aurait dérivé.
+ * dépenses qu'il porte. Calculé, jamais stocké.
+ *
+ * Une dépense compte par son compte EFFECTIF (`compteDeDepense` : le mouvement
+ * rapproché l'emporte), pas par celui qu'elle déclare. Contre-exemple : une
+ * dépense déclarée sur B mais rapprochée d'une opération de A se lit sous A ;
+ * lire le champ stocké la compterait sous B, et la confirmation de retrait de A
+ * ne la mentionnerait pas alors qu'elle quitte A.
  */
 export function usageDuCompte(
   faits: {
-    readonly mouvementsBancaires: readonly { readonly compteId?: string | null }[];
-    readonly depenses: readonly { readonly compteId?: string | null }[];
+    readonly mouvementsBancaires: readonly { readonly rapprocheAvec: string | null; readonly compteId?: string | null }[];
+    readonly depenses: readonly { readonly id: string; readonly compteId?: string | null }[];
   },
   id: string
 ): { readonly operations: number; readonly depenses: number } {
+  const rapproches = comptesDesRapprochements(faits.mouvementsBancaires);
   return {
     operations: faits.mouvementsBancaires.filter((m) => m.compteId === id).length,
-    depenses: faits.depenses.filter((d) => d.compteId === id).length
+    depenses: faits.depenses.filter((d) => compteDeDepense(d.id, d.compteId, rapproches) === id).length
   };
 }
