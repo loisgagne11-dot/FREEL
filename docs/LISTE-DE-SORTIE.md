@@ -673,7 +673,7 @@ l'affichage et la reprise.
 **Décisions du propriétaire reçues en conversation (écrites nulle part ailleurs)**
 - Les pièces **ne partent pas chez Supabase** : un **lien par pièce** (OneDrive), `lienPiece`, schéma 33. `docs/supabase.pieces.sql` est gardé en réserve, inactif. La question clair/chiffré est sans objet.
 - Photo vers OneDrive : **voie A** (menu « Partager » du téléphone), **lien collé à la main** — le menu ne renvoie pas l'adresse ; **pas d'API Microsoft Graph** (elle ouvrirait la politique de contenu). La copie dans FREEL est facultative, cochée par défaut.
-- Question encore ouverte : le texte d'aide du bloc « Lien vers la facture » doit-il avertir qu'un lien « toute personne disposant du lien » est une clé d'accès (copiée dans les faits, l'historique et l'export JSON) ?
+- Lien « toute personne disposant du lien » : l'avertissement est ajouté au bloc, avant le collage (5/12, le propriétaire a dit « avance » sur la question posée).
 
 **Fait** : **PR #393** (lot 40 bis, lien, schéma 33) et **PR #394** (lot 40 ter, photo vers OneDrive, « à fusionner après #393 »), toutes deux en **brouillon**, `verifier` vert, mutation faite, CI vert sur leurs têtes ; les corrections du conseiller sur #394 sont poussées (case avant la photo, partage aussi après « photo d'abord », inventaires).
 
