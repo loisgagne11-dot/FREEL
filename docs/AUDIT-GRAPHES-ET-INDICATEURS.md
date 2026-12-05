@@ -1379,3 +1379,13 @@ l'élément va. Une ligne « ⬜ » n'est pas rangée : le lot n'est pas fini.
 | Catégorie d'une dépense | Achats › registre (ligne grise sous le fournisseur), détail, formulaire | — | Une des neuf catégories du handoff, ou « non classée » (`null`) — **jamais « Autre »**, qui dirait qu'on a regardé. Aucun total n'en dépend ; `depensesParPoste` reste groupé par libellé et fournisseur |
 | Pièce par appareil photo | Achats › détail d'une dépense | « Déposer une pièce » seul | « Photographier la pièce » (`capture`) en plus ; le dépôt de fichier reste pour la galerie et les PDF |
 | Opérations du relevé par compte | Trésorerie › Relevé, filtre | — | Les tuiles « Opérations / Rapprochées / À trancher / Sans candidat » suivent le filtre |
+
+## Lot 40 — Pièces, comptes et archive d'une année (5/12)
+
+| Nombre lu | Où | Avant | Après |
+|---|---|---|---|
+| « N opérations · N dépenses » par compte | Trésorerie › Relevé, « Tes comptes » | — | `usageDuCompte` : les opérations qui portent le compte, et les dépenses par leur compte **effectif** (le rapprochement l'emporte). Même nombre à la confirmation de retrait |
+| « N opérations et N dépenses passent à « Non précisé » » | Confirmation de retrait d'un compte | — | Calculé à l'ouverture, jamais gardé |
+| « Archivée / pas encore archivée » par pièce | Données › « Pièces que plus rien ne désigne » | — | Vrai seulement si la dernière archive **complète** faite ici contient la pièce, intacte, avec la même empreinte |
+| « N recettes · N dépenses · N pièces » de l'année | Données › « Archive d'une année » | — | `compteDeLAnnee` — même définition de l'année du fait que l'archive (`justificatifs.annee.ts`) |
+

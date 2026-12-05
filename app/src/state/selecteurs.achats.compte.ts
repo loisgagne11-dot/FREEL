@@ -32,6 +32,15 @@ export const TOUS_LES_COMPTES: FiltreCompte = 'tous';
 export const SANS_COMPTE: FiltreCompte = 'aucun';
 
 /** Le filtre retient-il une ligne de ce compte (`null` : non précisé) ? */
+/**
+ * Le filtre qu'on applique vraiment : un compte qui n'existe plus (retiré ici,
+ * ou depuis un autre appareil) vaut « Tous ». Le remettre dans le gestionnaire du
+ * clic ne couvrirait que le retrait fait sur cet écran ; calculé à l'affichage,
+ * il couvre aussi la synchronisation — sinon la liste serait vide, sans un mot.
+ */
+export const filtreEffectif = (filtre: FiltreCompte, comptes: readonly { readonly id: string }[]): FiltreCompte =>
+  filtre === TOUS_LES_COMPTES || filtre === SANS_COMPTE || comptes.some((c) => c.id === filtre) ? filtre : TOUS_LES_COMPTES;
+
 export const retientCompte = (filtre: FiltreCompte, compte: string | null | undefined): boolean =>
   filtre === TOUS_LES_COMPTES || (filtre === SANS_COMPTE ? (compte ?? null) === null : compte === filtre);
 

@@ -287,6 +287,8 @@
 }
 
 .action:hover { color: var(--text); border-color: var(--red); }
+/* Le choix d'une année (archive d'une année) : le bouton enfoncé se voit. */
+.action[aria-pressed='true'] { color: var(--text); border-color: var(--green); }
 
 .succes { font-size: 12.5px; line-height: 1.55; color: var(--green); }
 .echec { font-size: 12.5px; line-height: 1.55; color: var(--red); }
@@ -632,3 +634,9 @@
 .interrupteurLibelle { font-size: 13.5px; font-weight: 600; color: var(--text); }
 .interrupteurResume { font-size: 12px; color: var(--muted); line-height: 1.45; }
 .interrupteurs > .interrupteur + .interrupteur { border-top: 1px solid var(--line); }
+
+/* Pièces sans fait : une pièce par bloc — nom, ce qu'on en sait, puis le geste ou ce qui le précède. */
+.pieces { list-style: none; margin: 8px 0 0; padding: 0; }
+.piece { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 10px 0; border-top: 1px solid var(--line); }
+.piece:first-child { border-top: 0; }
+.nomPiece { font-size: 13.5px; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }

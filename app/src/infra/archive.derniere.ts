@@ -68,3 +68,42 @@ export function piecesNonArchivees(
     return Number.isNaN(depot) || depot > seuil;
   }).length;
 }
+
+/**
+ * Les pièces que la dernière archive COMPLÈTE contient, intactes : identifiant
+ * → empreinte. C'est ce qui rend une suppression sûre (`motifRefusSuppression`).
+ *
+ * Une liste, pas une date. Une pièce redéposée par une restauration garde sa
+ * date de dépôt d'origine : comparée à la date de l'archive, elle semblerait
+ * déjà archivée alors qu'aucune archive ne l'a jamais contenue. Remplacée à
+ * chaque archive complète (la plus récente fait foi) et jamais écrite par
+ * l'archive d'une seule année, qui ne contient pas toutes les pièces.
+ * Comme la date, un fait de CET appareil : hors des faits, hors de l'export.
+ */
+export const CLE_PIECES_ARCHIVEES = 'freel.pieces-archivees.v1';
+
+export function noterPiecesArchivees(
+  pieces: readonly { readonly id: string; readonly empreinte: string }[],
+  stockage: Pick<Storage, 'setItem'> | null = stockageParDefaut()
+): void {
+  try {
+    stockage?.setItem(CLE_PIECES_ARCHIVEES, JSON.stringify(pieces.map((p) => [p.id, p.empreinte])));
+  } catch {
+    // Même règle que la date : ne pas noter laisse les pièces protégées.
+  }
+}
+
+export function lirePiecesArchivees(
+  stockage: Pick<Storage, 'getItem'> | null = stockageParDefaut()
+): ReadonlyMap<string, string> {
+  try {
+    const brut: unknown = JSON.parse(stockage?.getItem(CLE_PIECES_ARCHIVEES) ?? '[]');
+    if (!Array.isArray(brut)) return new Map();
+    const paires = brut.filter((e): e is [string, string] =>
+      Array.isArray(e) && typeof e[0] === 'string' && typeof e[1] === 'string');
+    return new Map(paires);
+  } catch {
+    // Illisible : aucune pièce n'est tenue pour archivée.
+    return new Map();
+  }
+}

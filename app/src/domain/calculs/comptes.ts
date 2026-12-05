@@ -84,7 +84,8 @@ export function libelleDuCompte(comptes: readonly Compte[], id: string | null | 
  */
 export function libelleCompteValide(
   saisi: string,
-  existants: readonly Compte[]
+  existants: readonly Compte[],
+  renomme?: string
 ): { readonly libelle: string } | { readonly motif: string } {
   const libelle = saisi.replace(/\s+/g, ' ').trim();
   if (libelle === '') return { motif: 'Donne un nom au compte.' };
@@ -92,8 +93,34 @@ export function libelleCompteValide(
     return { motif: `Le nom d’un compte tient en ${LIBELLE_COMPTE_MAX} caractères au plus.` };
   }
   const cle = libelle.toLowerCase();
-  if (existants.some((c) => c.libelle.toLowerCase() === cle)) {
+  // Renommer « Compte pro » en « Compte Pro » (ou ré-enregistrer sans rien
+  // changer) n'est pas un doublon : le compte ne se heurte pas à lui-même.
+  if (existants.some((c) => c.id !== renomme && c.libelle.toLowerCase() === cle)) {
     return { motif: 'Un compte porte déjà ce nom.' };
   }
   return { libelle };
+}
+
+/**
+ * Ce que le retrait d'un compte touche : les opérations du relevé et les
+ * dépenses qu'il porte. Calculé, jamais stocké.
+ *
+ * Une dépense compte par son compte EFFECTIF (`compteDeDepense` : le mouvement
+ * rapproché l'emporte), pas par celui qu'elle déclare. Contre-exemple : une
+ * dépense déclarée sur B mais rapprochée d'une opération de A se lit sous A ;
+ * lire le champ stocké la compterait sous B, et la confirmation de retrait de A
+ * ne la mentionnerait pas alors qu'elle quitte A.
+ */
+export function usageDuCompte(
+  faits: {
+    readonly mouvementsBancaires: readonly { readonly rapprocheAvec: string | null; readonly compteId?: string | null }[];
+    readonly depenses: readonly { readonly id: string; readonly compteId?: string | null }[];
+  },
+  id: string
+): { readonly operations: number; readonly depenses: number } {
+  const rapproches = comptesDesRapprochements(faits.mouvementsBancaires);
+  return {
+    operations: faits.mouvementsBancaires.filter((m) => m.compteId === id).length,
+    depenses: faits.depenses.filter((d) => compteDeDepense(d.id, d.compteId, rapproches) === id).length
+  };
 }

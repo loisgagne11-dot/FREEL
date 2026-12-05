@@ -246,7 +246,7 @@ function CaseEcheances({ t }: { readonly t: TresorerieDouzeMois }) {
  */
 const GESTES = [
   { libelle: 'Ma journée', href: '#/activite' },
-  { libelle: 'Achat en photo', href: '#/achats/depense' },
+  { libelle: 'Achat en photo', href: '#/achats/photo' },
   { libelle: 'Compte rendu', href: '#/activite/compte-rendu' },
   { libelle: 'Facture du mois', href: '#/facture/nouvelle' }
 ] as const;
