@@ -42,14 +42,14 @@ export function RangeePiecesSansFait(
           une pièce ne se supprime qu’une fois une archive complète faite ici la
           contenant — la dernière copie ne disparaît jamais.
         </span>
-        <ul>
+        <ul className={styles.pieces}>
           {sansFait.map((m) => {
             const archivee = archivees.get(m.id) === m.empreinte;
             return (
-              <li key={m.id}>
-                <span>{m.nomFichier}</span>
+              <li key={m.id} className={styles.piece}>
+                <span className={styles.nomPiece}>{m.nomFichier}</span>
                 <span className={styles.rangeeAide}>
-                  {' '}déposée le {dateCourte(m.deposeLe.slice(0, 10))}
+                  déposée le {dateCourte(m.deposeLe.slice(0, 10))}
                   {archivee ? ' · archivée' : ' · pas encore archivée'}
                 </span>
                 {archivee
