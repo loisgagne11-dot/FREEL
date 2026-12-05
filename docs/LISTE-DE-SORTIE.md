@@ -668,6 +668,18 @@ l'affichage et la reprise.
 | TVA : calendrier de la CA3 (entreprise individuelle par initiale), fin du régime simplifié au 01/01/2027 ; TVA autoliquidée d'un franchisé à la date de la CA3, en hypothèse dite | ◐ 20/11 — calculé (CIBS A161-29, CA12 au 04/05/2027 puis CA3 trimestrielle, mensuelle sur option ; acomptes au-delà de 1 000 €, sans jour inventé) et à l'écran (lot 53, phase 3 : ligne, frise, dossier, « date calculée »). Le régime de 2026 (`regimeTva`) et l'option mensuelle (`ca3Mensuelle`) se règlent dans Réglages › Fiscal, le nom de l'exploitant au Profil (lot 41). CGI 269 et les articles 66 et 196 de la directive cités sans avoir été ouverts : Légifrance et EUR-Lex refusent la lecture automatisée |
 | Barèmes restants de L10 : profil CIPAV (demande un type d'activité au schéma), plafond de revenu fiscal de référence du versement libératoire, seuils de TVA spécifiques ; mention de franchise : **faite au lot 46** (datée, sources divergentes, revérification avant le 01/01/2027) | ⬜ |
 
+### État de reprise (5/12, nuit tard) — à lire en premier par la session qui reprend
+
+**Fait** : #393 et #394 **fusionnées**. **#395** (lot 41, `-lot41`) : code livré — numérotation (`app/src/domain/calculs/numerotation.ts`, un seul analyseur pour le suivant et les trous), mention des pénalités datée (`TAUX_DES_PENALITES_ECRIT_LE`), Réglages › Facturation « Ta prochaine facture portera … », Fiscal (régime de TVA, option CA3 mensuelle), Profil (« Ton nom de famille »). Inventaires à jour.
+
+**Décision du propriétaire (5/12, en conversation)** : le jour où FREEL produit une facture, il continue **la suite de Tiime** (« La suite de Tiime ») — les factures d'un autre logiciel entrent dans la suite et dans le contrôle des trous. Les tests de l'émission externe ont été changés délibérément.
+
+**Choix faits sans le propriétaire, à connaître** : la remise à 1 au 1er janvier n'est pratiquée que si le livre la montre déjà (FREEL repartait à `AAAA-001` jusqu'ici) ; une facture dont FREEL garde les lignes ne se corrige plus, même dans la forme reprise ; la date d'un numéro `AAAA-MM-JJ` est le dernier jour du mois facturé, à défaut le jour d'émission (la rédaction ne connaît le mois que lorsqu'elle part d'un brouillon du planning).
+
+**Reste** : verifier, conseiller, sortie du brouillon de #395 ; puis la ligne 41 du tableau d'ordre (coffre des documents) et la suite.
+
+**Pièges** : un `vite preview` resté ouvert fait échouer `capturer-app.mjs` en silence (« Le port 4174 répond déjà ») : `pkill -f "vite preview"` avant. Avec `--jeu=essai`, `factures-externe-corriger` et `achats-detail` échouent (jeu sans ces éléments) ; le jeu de démonstration passe en entier.
+
 ### État de reprise (5/12, soir tard) — à lire en premier par la session qui reprend
 
 **Fait** : **#393** (lot 40 bis) et **#394** (lot 40 ter) **sortis du brouillon**, verifier vert, CI vert, validés par le conseiller ; le propriétaire fusionne **#393 puis #394**. Avertissement ajouté au bloc « Lien vers la facture » avant le collage (« Ce lien ouvre le fichier à qui le détient… »), accepté par le propriétaire (« avance »). **#395** (lot 41, `-lot41`, « à fusionner après #394 ») : **brouillon, planche seule** (`docs/design/direction/reglages-facturation.html`), aucun code.
