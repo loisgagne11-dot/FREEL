@@ -67,7 +67,7 @@ describe('profil', () => {
   it('écrit dans les faits sans bouton d’enregistrement', async () => {
     await afficher('profil');
     const utilisateur = utilisateurTest();
-    await utilisateur.type(screen.getByLabelText('Nom'), 'Exemple');
+    await utilisateur.type(screen.getByLabelText('Nom commercial'), 'Exemple');
     expect(useFaits.getState().faits.entreprise.nom).toBe('Exemple');
   });
 
@@ -1223,11 +1223,13 @@ describe('navigation entre les sections', () => {
 
   // Dire qu'aucun réglage n'existe vaut mieux que dessiner des champs qui
   // n'écrivent nulle part.
-  it('Facturation : IBAN, BIC, et l’aveu que la numérotation n’est pas réglable', async () => {
+  it('Facturation : IBAN, BIC, et le prochain numéro, lu et non saisi', async () => {
     await afficher('facturation');
     expect(screen.getByLabelText('IBAN')).toBeTruthy();
     expect(screen.getByLabelText('BIC')).toBeTruthy();
-    expect(screen.getByText(/numérotation des factures est automatique/)).toBeTruthy();
+    // Le numéro se lit (lot 41) : aucun champ ne permet de le taper.
+    expect(screen.getByText('Ta prochaine facture portera')).toBeTruthy();
+    expect(screen.queryByLabelText(/numéro/iu)).toBeNull();
   });
 
   /**
@@ -1278,8 +1280,43 @@ describe('navigation entre les sections', () => {
     });
     await afficher('facturation');
     expect(screen.queryByText(/Mentions portées sur chaque facture/)).toBeNull();
-    expect(screen.queryByText(/numérotation des factures est automatique/)).toBeNull();
+    expect(screen.queryByText('Ta prochaine facture portera')).toBeNull();
     expect(screen.getByText(/FREEL ne lui attribue aucun numéro/)).toBeTruthy();
+  });
+
+  /* LE CONTRE-EXEMPLE (lot 41) : le livre repris finit à …-000042, et rien
+     ne disait que FREEL repartirait à « 2026-001 ». Le numéro se lit ici. */
+  it('Facturation : la prochaine facture continue la suite du livre, et nomme la dernière', async () => {
+    const reprise = (id: string, numero: string, emiseLe: string) => ({
+      id, clientNom: 'Client Démo', libelle: 'Prestation', montant: euros(1000),
+      emiseLe: dateISO(emiseLe), encaisseeLe: null, modeReglement: null, numero, emisePar: 'freel' as const
+    });
+    useFaits.setState({ faits: { ...faitsVides(), recettes: [
+      reprise('a', '2026-06-30-000041', '2026-07-01'), reprise('b', '2026-07-31-000042', '2026-08-02')
+    ] } });
+    await afficher('facturation');
+    expect(screen.getByText('Ta prochaine facture portera')).toBeTruthy();
+    expect(screen.getByText(/-000043$/u)).toBeTruthy();
+    expect(screen.getByText(/Après 2026-07-31-000042, ta dernière/u)).toBeTruthy();
+  });
+
+  it('Fiscal : le régime de TVA et l’option mensuelle, masqués en franchise', async () => {
+    await afficher('fiscal');
+    expect(screen.queryByRole('radiogroup', { name: 'Ton régime de TVA' })).toBeNull();
+    cleanup();
+    useFaits.setState({ faits: { ...faitsVides(), entreprise: { ...faitsVides().entreprise, tvaDepuis: mois('2026-01') } } });
+    await afficher('fiscal');
+    const groupe = screen.getByRole('radiogroup', { name: 'Ton régime de TVA' });
+    await userEvent.setup().click(within(groupe).getByRole('radio', { name: 'Réel normal' }));
+    expect(useFaits.getState().faits.entreprise.regimeTva).toBe('reel_normal');
+    await userEvent.setup().click(screen.getByLabelText(/je déclare ma TVA chaque mois/u));
+    expect(useFaits.getState().faits.entreprise.ca3Mensuelle).toBe(true);
+  });
+
+  it('Profil : le nom de famille de l’exploitant, celui que lit le dossier TVA', async () => {
+    await afficher('profil');
+    await userEvent.setup().type(screen.getByLabelText('Ton nom de famille'), 'Exemple');
+    expect(useFaits.getState().faits.entreprise.nomExploitant).toBe('Exemple');
   });
 
   it('Données : l’export et la restauration', async () => {

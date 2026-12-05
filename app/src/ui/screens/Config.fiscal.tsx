@@ -10,6 +10,7 @@ import {
 } from '../../domain/bareme';
 import { dateCourte, eur, moisLong, pct } from '../format';
 import { Champ } from '../components/Champ';
+import { emetteurDe } from '../../state/selecteurs.facture';
 import { Bareme } from './Config.bareme';
 import styles from './Config.module.css';
 import fiscal from './Config.fiscal.module.css';
@@ -226,6 +227,53 @@ function Declaration() {
                 : null
             })} />
         </Champ>
+
+        {/* LE RÉGIME ET L'OPTION EXISTAIENT DANS LES FAITS (schéma 25), SANS
+            ÉCRAN : la frise datait la CA12 ou la CA3 d'après un défaut que
+            personne ne pouvait corriger. Masqués en franchise : sans TVA
+            facturée, ils ne règlent rien, et les proposer ferait croire le
+            contraire. Le choix se fait auprès du service des impôts : ici, on
+            dit ce qu'on a choisi. */}
+        {!emetteurDe(faits).enFranchise && (
+          <>
+            <div className={fiscal.periodicite}>
+              <div>
+                <p id={`${idChamp}-regime`} className={fiscal.periodiciteTitre}>Ton régime de TVA</p>
+                <p className={fiscal.aide}>
+                  {entreprise.regimeTva === 'simplifie'
+                    ? 'Réel simplifié : une CA12 au printemps pour l’année écoulée. Il est supprimé au 1ᵉʳ janvier 2027.'
+                    : 'Réel normal : une CA3 à chaque période.'}
+                  {' '}Ce choix fixe les dates de ta frise d’obligations.
+                </p>
+              </div>
+              <div role="radiogroup" aria-labelledby={`${idChamp}-regime`} className={fiscal.interrupteur}>
+                {([['simplifie', 'Réel simplifié'], ['reel_normal', 'Réel normal']] as const).map(([valeur, libelle]) => (
+                  <button key={valeur} type="button" role="radio"
+                    aria-checked={entreprise.regimeTva === valeur}
+                    tabIndex={entreprise.regimeTva === valeur ? 0 : -1}
+                    className={fiscal.position}
+                    onClick={() => modifier({ regimeTva: valeur })}
+                    onKeyDown={(e) => {
+                      if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+                      e.preventDefault();
+                      modifier({ regimeTva: valeur === 'simplifie' ? 'reel_normal' : 'simplifie' });
+                      e.currentTarget.parentElement
+                        ?.querySelector<HTMLElement>('button:not([aria-checked="true"])')?.focus();
+                    }}>
+                    {libelle}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <p className={styles.champ}>
+              <label>
+                <input type="checkbox" checked={entreprise.ca3Mensuelle}
+                  onChange={(e) => modifier({ ca3Mensuelle: e.target.checked })} />
+                {' '}À partir de 2027, je déclare ma TVA chaque mois (sinon chaque trimestre, le défaut)
+              </label>
+            </p>
+          </>
+        )}
       </div>
     </div>
   );

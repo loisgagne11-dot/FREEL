@@ -640,3 +640,13 @@
 .piece { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 10px 0; border-top: 1px solid var(--line); }
 .piece:first-child { border-top: 0; }
 .nomPiece { font-size: 13.5px; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+
+/* Le prochain numéro de facture : lu, en chiffres de même chasse, comme sur le document. */
+.prochainNumero {
+  margin: 4px 0 2px;
+  font-family: var(--mono);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text);
+}

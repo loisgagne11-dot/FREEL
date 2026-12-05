@@ -257,3 +257,20 @@ export function prochainNumero(
   const maximum = rangs.reduce((m, n) => Math.max(m, n), 0);
   return { ...forme, valeur: ecrireNumero(forme.valeur, maximum + 1, date) };
 }
+
+/**
+ * La dernière facture de la suite — celle que le prochain numéro continue, et
+ * que les Réglages nomment pour qu'on le vérifie sans ouvrir le livre. La même
+ * règle que `formeDeLaSuite` : la date d'émission, puis le rang.
+ */
+export function derniereDeLaSuite<R extends RecetteNumerotee>(recettes: readonly R[]): R | null {
+  let derniere: { readonly r: R; readonly rang: number } | null = null;
+  for (const r of numerosDeLaSuite(recettes)) {
+    const lu = lireNumero(r.numero);
+    if (lu === null) continue;
+    const emise = r.emiseLe ?? '';
+    if (derniere === null || emise > (derniere.r.emiseLe ?? '')
+      || (emise === (derniere.r.emiseLe ?? '') && lu.rang > derniere.rang)) derniere = { r, rang: lu.rang };
+  }
+  return derniere?.r ?? null;
+}

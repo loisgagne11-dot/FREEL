@@ -2,7 +2,9 @@ import { useId } from 'react';
 import { useFaits } from '../../state/store';
 import { controlerIban } from '../../domain/calculs/identifiants';
 import { mentionsDuRegime } from '../../domain/calculs/facture';
-import { emetteurDe } from '../../state/selecteurs.facture';
+import { emetteurDe, numeroSuivant } from '../../state/selecteurs.facture';
+import { derniereDeLaSuite } from '../../domain/calculs/numerotation';
+import { dateCourte } from '../format';
 import { dateDuJour } from '../../state/selecteurs';
 import type { DateISO } from '../../domain/types';
 import type { ModeEmission } from '../../domain/calculs/emission';
@@ -71,6 +73,8 @@ export function Facturation() {
             ))}
           </div>
         </div>
+
+        {!externe && <Numerotation />}
 
         <Champ
           id={`${idChamp}-iban`}
@@ -164,10 +168,42 @@ export function Facturation() {
           ? <>Chaque facture émise dans ton logiciel s’enregistre dans Factures,
             avec son numéro, ses dates et son PDF&nbsp;: FREEL ne lui attribue
             aucun numéro.</>
-          : <>La numérotation des factures est automatique (année-numéro) et ces
-            mentions suivent ton régime de TVA&nbsp;: aucun réglage n’existe encore
-            pour les personnaliser.</>}
+          : <>Ces mentions suivent ton régime de TVA&nbsp;: le taux des pénalités est
+            celui que la loi applique à défaut (L441-10 II), rien n’est à régler.</>}
       </p>
+    </div>
+  );
+}
+
+/**
+ * Le prochain numéro, LU — il ne se saisit pas.
+ *
+ * Le handoff le laissait modifier : un numéro tapé à la main crée un trou ou
+ * un doublon, et ni l'un ni l'autre ne se rattrape une fois la facture partie.
+ * Il se déduit de la dernière facture de la suite (`numerotation.ts`), et la
+ * nommer permet de le vérifier sans ouvrir le livre.
+ */
+function Numerotation() {
+  const faits = useFaits((e) => e.faits);
+  const suite = numeroSuivant(faits, { emiseLe: dateDuJour() });
+  const derniere = derniereDeLaSuite(faits.recettes);
+  return (
+    <div className={styles.mentions}>
+      <p className={styles.mentionsTitre}>Ta prochaine facture portera</p>
+      {suite.statut === 'refuse'
+        ? <p role="alert">{suite.motif}</p>
+        : <>
+          <p className={styles.prochainNumero}>{suite.valeur}</p>
+          <p className={fiscal.aide}>
+            {derniere === null
+              ? 'Ta première facture : la suite commence ici.'
+              : <>Après {derniere.numero}, ta dernière
+                {derniere.emiseLe === null ? '' : <>, émise le {dateCourte(derniere.emiseLe)}</>}.
+                {' '}Même forme, compteur suivant&nbsp;: FREEL continue la suite que porte ton
+                livre, il n’en ouvre pas une autre.</>}
+            {suite.statut === 'hypothese' && <> Forme lue sur un seul numéro&nbsp;: vérifie-la.</>}
+          </p>
+        </>}
     </div>
   );
 }
