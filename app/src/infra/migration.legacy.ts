@@ -29,6 +29,7 @@
 /* Réexporté pour le magasin, qui charge ce module à la demande et doit
    contrôler ce qu'il convertit sans un second chargement (lot 59). */
 export { motifRefusExterieur } from '../state/schema.exterieur';
+import { categorieDepuisLegacy } from '../domain/calculs/depenses.categories';
 import { type DateISO, type Mois, type TypeActivite, euros, ratio } from '../domain/types';
 import {
   CLE_STOCKAGE, VERSION_SCHEMA,
@@ -883,7 +884,10 @@ function extraireDepenses(mouvements: unknown[], anomalies: Anomalie[]): Depense
       tauxTva: ratio(taux),
       payeeLe,
       justificatifId: null,
-      rapprochement: 'en_attente'
+      rapprochement: 'en_attente',
+      // Les noms de même sens se traduisent ; « Autres », « Banque » et le reste
+      // restent non classés — voir `categorieDepuisLegacy`.
+      categorie: categorieDepuisLegacy(texte(mv['categorie']))
     });
   });
 

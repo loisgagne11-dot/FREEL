@@ -29,7 +29,7 @@ export function SegmentCompte(
     ...(sansCompte ? [{ id: SANS_COMPTE, libelle: 'Non précisé' }] : [])
   ];
   return (
-    <div className={styles.segments} role="group" aria-label="Compte">
+    <div className={`${styles.segments} ${styles.aLaLigne}`} role="group" aria-label="Compte">
       {choix.map((c) => (
         <button
           key={c.id}

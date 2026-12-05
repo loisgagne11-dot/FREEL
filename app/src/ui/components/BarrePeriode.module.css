@@ -27,6 +27,12 @@
 
 .segments::-webkit-scrollbar { display: none; }
 
+/* Le segment des comptes passe à la ligne au lieu de défiler : les noms sont
+   choisis par l'utilisateur et longs, et un nom coupé (« Compte perso dé… »,
+   relevé sur la capture du Relevé à 390 px) laisse croire qu'il n'y a que deux
+   comptes. Les mailles de période, courtes et en nombre fixe, gardent le défilement. */
+.aLaLigne { flex-wrap: wrap; overflow-x: visible; border-radius: 22px; }
+
 .segment {
   flex: none;
   min-height: 38px;
