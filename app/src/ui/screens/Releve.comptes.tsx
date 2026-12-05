@@ -24,7 +24,7 @@ export function ComptesDuReleve({ faits }: { readonly faits: Faits }) {
         Un nom pour t’y retrouver. Les opérations suivent le compte, pas son nom&nbsp;:
         renommer ne déplace rien.
       </p>
-      <ul className={styles.liste}>
+      <ul className={styles.comptes}>
         {faits.comptes.map((c) => <LigneCompte key={c.id} compte={c} faits={faits} />)}
       </ul>
     </section>
@@ -40,15 +40,17 @@ function LigneCompte({ compte, faits }: { readonly compte: Compte; readonly fait
   const inchange = nom.replace(/\s+/g, ' ').trim() === compte.libelle;
 
   return (
-    <li>
-      <label className={styles.champFichier} htmlFor={id}>Nom du compte</label>
-      <input
-        id={id}
-        value={nom}
-        maxLength={LIBELLE_COMPTE_MAX}
-        aria-invalid={motif !== null}
-        onChange={(e) => { setNom(e.target.value); setMotif(null); }}
-      />
+    <li className={styles.ligneCompte}>
+      <div className={styles.champCompte}>
+        <label className={styles.champFichier} htmlFor={id}>Nom du compte</label>
+        <input
+          id={id}
+          value={nom}
+          maxLength={LIBELLE_COMPTE_MAX}
+          aria-invalid={motif !== null}
+          onChange={(e) => { setNom(e.target.value); setMotif(null); }}
+        />
+      </div>
       <p className={styles.vide}>
         {pluriel(usage.operations, 'opération')} · {pluriel(usage.depenses, 'dépense')}
       </p>

@@ -287,6 +287,8 @@
 }
 
 .action:hover { color: var(--text); border-color: var(--red); }
+/* Le choix d'une année (archive d'une année) : le bouton enfoncé se voit. */
+.action[aria-pressed='true'] { color: var(--text); border-color: var(--green); }
 
 .succes { font-size: 12.5px; line-height: 1.55; color: var(--green); }
 .echec { font-size: 12.5px; line-height: 1.55; color: var(--red); }
