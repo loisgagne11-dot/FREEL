@@ -32,14 +32,15 @@ const sansAccent = (t: string): string => t.normalize('NFD').replace(/\p{M}/gu, 
 
 /**
  * Les noms que l'ancienne version a pu saisir à la main pour la même chose :
- * le pluriel, ou le nom sans l'accent. Rien d'autre — « Banque » (des frais) et
- * « Autres » ne vont dans aucune catégorie : les y ranger serait choisir à la
- * place de l'utilisateur.
+ * le pluriel, ou le nom sans l'accent. Rien d'autre — « Banque » (des frais),
+ * « Autres » et même « Assurance » (multirisque, prévoyance, auto : pas
+ * forcément une RC Pro) ne vont dans aucune catégorie : les y ranger serait
+ * choisir à la place de l'utilisateur.
  */
 const SYNONYMES_LEGACY: ReadonlyMap<string, CategorieDepense> = new Map([
   ...CATEGORIES_DEPENSE.map((c): [string, CategorieDepense] => [sansAccent(c), c]),
   ['logiciel', 'Logiciels'], ['deplacements', 'Déplacement'], ['telecoms', 'Télécom'],
-  ['assurance', 'Assurance RC Pro'], ['formations', 'Formation']
+  ['formations', 'Formation']
 ]);
 
 /**
