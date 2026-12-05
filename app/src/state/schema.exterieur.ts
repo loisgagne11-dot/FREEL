@@ -7,6 +7,7 @@
  * (voir pourquoi ci-dessous). Rangé dans `schema.ts`, il faisait passer
  * l'entrée de 80 Ko ; le magasin le charge à la demande, comme les migrations.
  */
+import { estCategorieDepense } from '../domain/calculs/depenses.categories';
 import { MONTANT_MAX } from '../infra/bornes';
 import type { NatureDeclaration } from '../domain/calculs/declarations.declarees';
 import type { PieceAFournir } from '../domain/calculs/pieces';
@@ -90,6 +91,12 @@ function motifRefusChampsDuSchema32(brut: unknown): string | null {
       if (estObjet(e) && !designeUnCompte(e['compteId'])) {
         return `${nom} n° ${i + 1} désigne un compte qui n’existe pas : rien n’a été chargé.`;
       }
+    }
+  }
+  // Une catégorie hors liste ne se lirait sous aucun libellé du registre.
+  for (const [i, d] of elements(brut['depenses']).entries()) {
+    if (estObjet(d) && d['categorie'] != null && !estCategorieDepense(d['categorie'])) {
+      return `La catégorie de la dépense n° ${i + 1} est illisible : rien n’a été chargé.`;
     }
   }
   return null;

@@ -61,7 +61,9 @@ export function RegistreAchats(
                         </span>
                       )}
                     </span>
-                    <span className={styles.ligneMeta}>{depense.libelle || 'Sans libellé'}</span>
+                    <span className={styles.ligneMeta}>
+                      {avecCategorie(depense.categorie, depense.libelle)}
+                    </span>
                   </button>
                 </td>
                 <td className={styles.numerique}><Montant>{eurExact(depense.montantTtc)}</Montant></td>
@@ -132,3 +134,14 @@ function motif(ligne: LigneDepense): string {
   }
 }
 
+
+/**
+ * « Catégorie · libellé », sauf quand le libellé ne fait que redire la catégorie :
+ * « Coworking · Coworking » prend la place de deux mots pour n'en dire qu'un
+ * (relevé sur la capture du registre, lot 39).
+ */
+function avecCategorie(categorie: string | null | undefined, libelle: string): string {
+  const texte = libelle || 'Sans libellé';
+  if (categorie == null) return texte;
+  return texte.trim().toLowerCase() === categorie.toLowerCase() ? texte : `${categorie} · ${texte}`;
+}

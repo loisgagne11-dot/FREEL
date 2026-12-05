@@ -32,6 +32,7 @@
    magasin les charge au même moment, et un second chargement à la demande
    coûtait au paquet d'entrée ce qui le faisait dépasser (lot 59). */
 export { motifRefusExterieur } from './schema.exterieur';
+import { estCategorieDepense } from '../domain/calculs/depenses.categories';
 import type { DateISO, Euros } from '../domain/types';
 import type { MotifSansContrepartie, MouvementBancaire } from '../domain/calculs/banque';
 import type { Compte } from '../domain/calculs/comptes';
@@ -330,7 +331,12 @@ function depensesDuSchema31(brut: unknown): readonly Depense[] {
   return brut.flatMap((d): Depense[] => {
     if (typeof d !== 'object' || d === null) return [];
     const o = d as Record<string, unknown>;
-    return [{ ...(o as unknown as Depense), compteId: compteIdOuNul(o['compteId']) }];
+    return [{
+      ...(o as unknown as Depense),
+      compteId: compteIdOuNul(o['compteId']),
+      // Une catégorie inconnue devient « non classée » : la deviner serait inventer.
+      categorie: estCategorieDepense(o['categorie']) ? o['categorie'] : null
+    }];
   });
 }
 

@@ -1450,6 +1450,27 @@ describe('schéma 31 → 32 : les comptes bancaires', () => {
       .toMatch(/dépense n° 1 désigne un compte qui n’existe pas/);
   });
 
+  // « Autre » dirait qu'on a regardé : une dépense sans catégorie reste « non classée » (`null`).
+  it('la catégorie : absente ou illisible, elle devient « non classée » ; connue, elle se garde', () => {
+    const f = completerFaits({
+      version: 32,
+      depenses: [
+        depenseDuSchema31('d1'),
+        { ...depenseDuSchema31('d2'), categorie: 'Logiciels' },
+        { ...depenseDuSchema31('d3'), categorie: 'Autre' },
+        { ...depenseDuSchema31('d4'), categorie: 7 }
+      ]
+    });
+    expect(f.depenses.map((d) => d.categorie)).toEqual([null, 'Logiciels', null, null]);
+  });
+
+  it('refuse à l’entrée une catégorie hors liste', () => {
+    const ok = { ...faitsVides(), depenses: [{ ...depenseDuSchema31('d1'), categorie: 'Télécom' }] };
+    expect(motifRefusExterieur(ok)).toBeNull();
+    expect(motifRefusExterieur({ ...ok, depenses: [{ ...depenseDuSchema31('d1'), categorie: 'Autre' }] }))
+      .toMatch(/catégorie de la dépense n° 1/);
+  });
+
   it('refuse, au schéma courant, un dossier postérieur', () => {
     expect(motifRefusFaits({ ...faitsVides(), version: VERSION_SCHEMA + 1 })).not.toBeNull();
   });

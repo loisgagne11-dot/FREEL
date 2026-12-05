@@ -188,9 +188,11 @@ export interface PosteDeDepense {
 
 /**
  * Les dépenses payées de `du` à `au`, regroupées par POSTE : le même libellé
- * chez le même fournisseur. Elles n'ont pas encore de catégorie — elle vient
- * au lot 39 ; d'ici là, trois loyers de coworking se lisent en une ligne plutôt
- * qu'en trois, et c'est ce que la question « qu'est-ce qui me coûte » demande.
+ * chez le même fournisseur. La catégorie (schéma 32) ne sert PAS de clé : une
+ * dépense « non classée » (`null`) ferait un poste fourre-tout, et deux
+ * fournisseurs d'une même catégorie se lisent mieux séparés. Trois loyers de
+ * coworking se lisent en une ligne plutôt qu'en trois, et c'est ce que la
+ * question « qu'est-ce qui me coûte » demande.
  *
  * Du plus cher au moins cher. La somme des postes est la part « dépenses » du
  * bénéfice, à l'euro près (test).

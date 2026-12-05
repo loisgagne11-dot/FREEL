@@ -24,6 +24,7 @@
  *    Ici, on détecte et on signale — on ne calcule pas la déclaration.
  */
 
+import type { CategorieDepense } from './depenses.categories';
 import { type DateISO, type Euros, type Ratio, euros } from '../types';
 import { tvaContenue, tvaDeDepense } from './depenses.tva';
 
@@ -86,6 +87,11 @@ export interface Depense {
    * voir `compteDeDepense`. Absent ou `null` : non précisé.
    */
   readonly compteId?: string | null;
+  /**
+   * La catégorie (schéma 32). Absente ou `null` : non classée — jamais « Autre »
+   * (voir `depenses.categories`).
+   */
+  readonly categorie?: CategorieDepense | null;
 }
 
 export interface ContexteDepenses {

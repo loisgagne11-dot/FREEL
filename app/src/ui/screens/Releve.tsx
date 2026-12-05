@@ -4,7 +4,7 @@ import {
   ajouterCompte, ignorerMouvement, marquerSansContrepartie, rapprocherMouvement, retirerMouvement, viderReleve
 } from '../../state/ecritures.achats';
 import {
-  type FiltreCompte, TOUS_LES_COMPTES, aDesLignesSansCompte, faitsDuCompte
+  type FiltreCompte, TOUS_LES_COMPTES, aDesLignesSansCompte
 } from '../../state/selecteurs.achats.compte';
 import { libelleDuCompte } from '../../domain/calculs/comptes';
 import { importerReleve } from '../../state/ecritures.carnet';
@@ -69,8 +69,7 @@ export function Releve() {
   const [compteChoisi, setCompteChoisi] = useState<string>(() => (faits.comptes.length === 1 ? faits.comptes[0]?.id ?? '' : ''));
   const [nomNouveau, setNomNouveau] = useState('');
   const [filtreCompte, setFiltreCompte] = useState<FiltreCompte>(TOUS_LES_COMPTES);
-  const vue = useMemo(() => faitsDuCompte(faits, filtreCompte), [faits, filtreCompte]);
-  const etat = useMemo(() => etatAchats(vue), [vue]);
+  const etat = useMemo(() => etatAchats(faits, new Date(), undefined, filtreCompte), [faits, filtreCompte]);
   const resume = etat.resumeBanque;
   const ecart = useMemo(() => ecartAvecLaBanque(faits), [faits]);
 
@@ -324,8 +323,10 @@ function Interpretation({ rapport }: { rapport: RapportLecture }) {
         <details className={styles.repli}>
           <summary>{ignorees.length} ligne(s) écartée(s)</summary>
           <ul className={styles.ecartes}>
-            {ignorees.slice(0, 20).map((l) => (
-              <li key={l.ligne}>Ligne {l.ligne} — {l.motif}</li>
+            {ignorees.slice(0, 20).map((l, rang) => (
+              // Le rang s'ajoute au numéro : un OFX tenu sur une seule ligne donne le même « n° de ligne »
+              // à toutes ses opérations écartées, et des clés identiques feraient disparaître des lignes.
+              <li key={`${l.ligne}-${rang}`}>Ligne {l.ligne} — {l.motif}</li>
             ))}
             {ignorees.length > 20 && <li>…et {ignorees.length - 20} autre(s).</li>}
           </ul>

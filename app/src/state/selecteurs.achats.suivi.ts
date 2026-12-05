@@ -18,6 +18,8 @@ import { type MouvementBancaire, candidatsPour } from '../domain/calculs/banque'
 import { estATraiter } from '../domain/calculs/banque.etat';
 import { type Periode, dansLaPeriode } from '../domain/calculs/periode';
 import { rapprochementEffectif } from '../domain/calculs/depenses';
+import { compteDeDepense, comptesDesRapprochements } from '../domain/calculs/comptes';
+import { type FiltreCompte, TOUS_LES_COMPTES, retientCompte } from './selecteurs.achats.compte';
 import { contexteDepense, ecrituresRapprochables, type EtatAchats } from './selecteurs.achats';
 import type { Depense, Faits } from './schema';
 import { dateDuJour } from './selecteurs';
@@ -90,7 +92,8 @@ const estEnAttente = estATraiter;
 export function suiviRapprochement(
   faits: Faits,
   periode: Periode,
-  maintenant: Date = new Date()
+  maintenant: Date = new Date(),
+  filtreCompte: FiltreCompte = TOUS_LES_COMPTES
 ): SuiviRapprochement {
   if (faits.mouvementsBancaires.length === 0) return { operations: [], depenses: [], aTraiter: 0 };
 
@@ -116,7 +119,7 @@ export function suiviRapprochement(
     }));
 
   const operations: PropositionOperation[] = faits.mouvementsBancaires
-    .filter((m) => estEnAttente(m) && dansLaPeriode(m.date, periode))
+    .filter((m) => estEnAttente(m) && dansLaPeriode(m.date, periode) && retientCompte(filtreCompte, m.compteId))
     .map((mouvement) => {
       const candidate = candidatsPour(mouvement, ecritures)[0]; // déjà saisie ou déjà encaissée
       if (mouvement.montant >= 0) {
@@ -140,8 +143,10 @@ export function suiviRapprochement(
     });
 
   const enAttente = faits.mouvementsBancaires.filter(estEnAttente);
+  const comptesRapproches = comptesDesRapprochements(faits.mouvementsBancaires);
   const depenses: PropositionDepense[] = faits.depenses
     .filter((d) => dansLaPeriode(d.payeeLe, periode))
+    .filter((d) => retientCompte(filtreCompte, compteDeDepense(d.id, d.compteId, comptesRapproches)))
     .filter((d) => rapprochementEffectif(d, contexte(d)) === 'en_attente')
     .filter((d) => !faits.mouvementsBancaires.some((m) => m.rapprocheAvec === d.id))
     .map((depense) => {

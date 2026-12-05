@@ -8,9 +8,10 @@ import {
 import { type LigneDepense, etatAchats } from '../../state/selecteurs.achats';
 import { fournisseurDepuisLibelle, suiviRapprochement, tuilesAchats } from '../../state/selecteurs.achats.suivi';
 import {
-  type FiltreCompte, TOUS_LES_COMPTES, aDesLignesSansCompte, faitsDuCompte
+  type FiltreCompte, TOUS_LES_COMPTES, aDesLignesSansCompte
 } from '../../state/selecteurs.achats.compte';
 import { moisCourant, regimeTvaAu } from '../../state/selecteurs';
+import { CATEGORIES_DEPENSE, estCategorieDepense } from '../../domain/calculs/depenses.categories';
 import { depensesRecurrentes } from '../../domain/calculs/depenses.recurrence';
 import type { MouvementBancaire } from '../../domain/calculs/banque';
 import { libelleDuCompte } from '../../domain/calculs/comptes';
@@ -148,10 +149,9 @@ export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois 
   /* Le filtre par compte restreint les FAITS, puis tout se calcule dessus : les
      tuiles et le registre ne peuvent pas se contredire. Voir `selecteurs.achats.compte`. */
   const [filtreCompte, setFiltreCompte] = useState<FiltreCompte>(TOUS_LES_COMPTES);
-  const vue = useMemo(() => faitsDuCompte(faits, filtreCompte), [faits, filtreCompte]);
-  const etat = useMemo(() => etatAchats(vue, new Date(), periode), [vue, periode]);
-  const suivi = useMemo(() => suiviRapprochement(vue, periode), [vue, periode]);
-  const recurrentes = useMemo(() => depensesRecurrentes(vue.depenses), [vue.depenses]);
+  const etat = useMemo(() => etatAchats(faits, new Date(), periode, filtreCompte), [faits, periode, filtreCompte]);
+  const suivi = useMemo(() => suiviRapprochement(faits, periode, undefined, filtreCompte), [faits, periode, filtreCompte]);
+  const recurrentes = useMemo(() => depensesRecurrentes(faits.depenses), [faits.depenses]);
   const tuiles = useMemo(() => tuilesAchats(etat, suivi, recurrentes), [etat, suivi, recurrentes]);
   // Par `trouver` et non dans `etat.lignes` : la dépense qu'on vient de créer
   // sans date, ou d'un autre mois, n'est pas dans le registre filtré, et son
@@ -505,6 +505,7 @@ function DetailDepense(
         <Fait terme="Montant TTC" valeur={eurExact(depense.montantTtc)} />
         <Fait terme="Taux de TVA" valeur={`${(depense.tauxTva * 100).toFixed(1).replace('.', ',')} %`} />
         <Fait terme="Provenance" valeur={libelleProvenance(depense.provenance)} />
+        <Fait terme="Catégorie" valeur={depense.categorie ?? 'Non classée'} />
         {comptes.length > 0 && (
           <Fait
             terme="Compte"
@@ -559,6 +560,22 @@ function DetailDepense(
           id={`${idChamp}-fichier`}
           type="file"
           accept="application/pdf,image/jpeg,image/png,image/heic,image/webp"
+          disabled={enCours}
+          onChange={(e) => {
+            const fichier = e.target.files?.[0];
+            if (fichier) void deposer(fichier);
+          }}
+        />
+
+        {/* Sur téléphone, `capture` ouvre l'appareil photo d'un geste. Il reste un
+            second déclencheur et ne remplace pas le premier : `capture` seul
+            interdirait de choisir un reçu déjà dans la galerie ou un PDF. */}
+        <label className={styles.champFichier} htmlFor={`${idChamp}-photo`}>Photographier la pièce</label>
+        <input
+          id={`${idChamp}-photo`}
+          type="file"
+          accept="image/*"
+          capture="environment"
           disabled={enCours}
           onChange={(e) => {
             const fichier = e.target.files?.[0];
@@ -692,7 +709,7 @@ function libelleProvenance(p: ProvenanceFournisseur): string {
  * la ressaisir, et tout ce travail-là était perdu.
  */
 type ChampsDepense = Pick<
-  Depense, 'libelle' | 'fournisseur' | 'provenance' | 'montantTtc' | 'tauxTva' | 'payeeLe' | 'compteId'
+  Depense, 'libelle' | 'fournisseur' | 'provenance' | 'montantTtc' | 'tauxTva' | 'payeeLe' | 'compteId' | 'categorie'
 >;
 
 /** Ce qu'une opération du relevé donne au formulaire : à relire, pas à croire. */
@@ -740,6 +757,7 @@ function FormulaireDepense(
   );
   const comptes = useFaits((e) => e.faits.comptes);
   const [compteId, setCompteId] = useState<string>(initiale?.compteId ?? prefill?.compteId ?? '');
+  const [categorie, setCategorie] = useState<string>(initiale?.categorie ?? '');
   const [erreur, setErreur] = useState<string | null>(null);
 
   function soumettre(evenement: React.FormEvent): void {
@@ -764,7 +782,9 @@ function FormulaireDepense(
       payeeLe: /^\d{4}-\d{2}-\d{2}$/.test(date) ? dateISO(date) : null,
       // Vide : « non précisé ». Un identifiant qui ne désigne plus aucun compte
       // (jamais offert par la liste) retombe aussi à `null`.
-      compteId: comptes.some((c) => c.id === compteId) ? compteId : null
+      compteId: comptes.some((c) => c.id === compteId) ? compteId : null,
+      // Vide : « non classée » — pas « Autre », qui dirait qu'on a regardé.
+      categorie: estCategorieDepense(categorie) ? categorie : null
     });
   }
 
@@ -801,6 +821,13 @@ function FormulaireDepense(
           <option value="france">France</option>
           <option value="ue">Union européenne</option>
           <option value="hors_ue">Hors Union européenne</option>
+        </select>
+      </Champ>
+
+      <Champ id={`${idChamp}-categorie`} libelle="Catégorie">
+        <select id={`${idChamp}-categorie`} value={categorie} onChange={(e) => setCategorie(e.target.value)}>
+          <option value="">Non classée</option>
+          {CATEGORIES_DEPENSE.map((c) => <option key={c} value={c}>{c}</option>)}
         </select>
       </Champ>
 

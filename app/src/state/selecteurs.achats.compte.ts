@@ -1,15 +1,23 @@
 /**
- * La vue d'Achats restreinte à un compte (lot 39).
+ * Le filtre par compte d'Achats et du relevé (lot 39).
  *
  * ─────────────────────────────────────────────────────────────────────────
- * FILTRER LES FAITS, PAS CHAQUE TUILE
+ * FILTRER CE QUI SORT, PAS CE QUI SERT À CALCULER
  * ─────────────────────────────────────────────────────────────────────────
  *
- * Le filtre par compte restreint les dépenses ET les opérations du relevé, puis
- * laisse `etatAchats` et `suiviRapprochement` calculer comme d'habitude sur ce
- * sous-ensemble. Les tuiles, le registre, « à rapprocher » et les totaux
- * disent donc tous la même chose : filtrer chaque tuile à part aurait fait
- * afficher « 4 à rapprocher » sous un registre filtré qui en montre deux.
+ * La première version restreignait les FAITS (dépenses et opérations du compte)
+ * puis laissait `etatAchats` calculer dessus. Contre-exemple : une dépense
+ * déclarée sur le compte B, rapprochée depuis le relevé d'une opération SANS
+ * compte (d'avant le schéma 32). Sous le filtre « B », l'opération disparaissait
+ * des faits : la dépense n'était plus « reliée », s'affichait « en attente » et
+ * gonflait la tuile « À rapprocher » — un état que la vue « Tous » ne montrait
+ * pas. Même défaut côté candidats : une dépense du compte B ne retrouvait pas
+ * une opération sans compte.
+ *
+ * Les rapprochements, les candidats et les états se calculent donc sur les
+ * faits ENTIERS ; le filtre ne retient, à la fin, que les lignes à afficher
+ * (`retientCompte`). Les tuiles et le registre restent d'accord parce qu'ils
+ * lisent les mêmes lignes retenues.
  *
  * Ce que le filtre laisse entier, volontairement : les recettes (elles ne
  * portent pas de compte — l'encaissement se lit sur le relevé) et les
@@ -23,18 +31,9 @@ export type FiltreCompte = string;
 export const TOUS_LES_COMPTES: FiltreCompte = 'tous';
 export const SANS_COMPTE: FiltreCompte = 'aucun';
 
-const retient = (filtre: FiltreCompte, compte: string | null): boolean =>
-  filtre === TOUS_LES_COMPTES || (filtre === SANS_COMPTE ? compte === null : compte === filtre);
-
-export function faitsDuCompte(faits: Faits, filtre: FiltreCompte): Faits {
-  if (filtre === TOUS_LES_COMPTES) return faits;
-  const rapproches = comptesDesRapprochements(faits.mouvementsBancaires);
-  return {
-    ...faits,
-    depenses: faits.depenses.filter((d) => retient(filtre, compteDeDepense(d.id, d.compteId, rapproches))),
-    mouvementsBancaires: faits.mouvementsBancaires.filter((m) => retient(filtre, m.compteId ?? null))
-  };
-}
+/** Le filtre retient-il une ligne de ce compte (`null` : non précisé) ? */
+export const retientCompte = (filtre: FiltreCompte, compte: string | null | undefined): boolean =>
+  filtre === TOUS_LES_COMPTES || (filtre === SANS_COMPTE ? (compte ?? null) === null : compte === filtre);
 
 /**
  * Reste-t-il des dépenses ou des opérations sans compte ? C'est ce qui décide

@@ -839,7 +839,8 @@
       "payeeLe": "2026-06-03",
       "justificatifId": "just-adobe",
       "rapprochement": "rapproche",
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "categorie": "Logiciels"
     },
     {
       "id": "dep-ovh",
@@ -851,7 +852,8 @@
       "payeeLe": "2026-06-03",
       "justificatifId": "just-ovh",
       "rapprochement": "rapproche",
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "categorie": "Hébergement"
     },
     {
       "id": "dep-sncf",
@@ -863,7 +865,8 @@
       "payeeLe": "2026-06-08",
       "justificatifId": "just-sncf",
       "rapprochement": "rapproche",
-      "compteId": "cpt-perso-demo"
+      "compteId": "cpt-perso-demo",
+      "categorie": "Déplacement"
     },
     {
       "id": "dep-clavier",
@@ -875,7 +878,8 @@
       "payeeLe": "2026-06-07",
       "justificatifId": null,
       "rapprochement": "en_attente",
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "categorie": "Matériel"
     },
     {
       "id": "dep-wework",
@@ -887,7 +891,8 @@
       "payeeLe": "2026-06-02",
       "justificatifId": "just-wework",
       "rapprochement": "rapproche",
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "categorie": "Coworking"
     },
     {
       "id": "dep-axa",
@@ -899,7 +904,8 @@
       "payeeLe": "2026-06-01",
       "justificatifId": "just-axa",
       "rapprochement": "rapproche",
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "categorie": "Assurance RC Pro"
     },
     {
       "id": "dep-adobe-mai",
@@ -911,7 +917,8 @@
       "payeeLe": "2026-05-12",
       "justificatifId": "just-adobe-mai",
       "rapprochement": "rapproche",
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "categorie": "Logiciels"
     },
     {
       "id": "dep-wework-mai",
@@ -923,7 +930,8 @@
       "payeeLe": "2026-05-02",
       "justificatifId": "just-wework-mai",
       "rapprochement": "rapproche",
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "categorie": "Coworking"
     },
     {
       "id": "dep-wework-avr",
@@ -935,7 +943,8 @@
       "payeeLe": "2026-04-02",
       "justificatifId": "just-wework-avr",
       "rapprochement": "rapproche",
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "categorie": "Coworking"
     }
   ],
   "conges": [
