@@ -181,12 +181,10 @@ function reference(e: EcritureRecette): string {
  * il peut venir d'un logiciel antérieur, et le déclarer fautif ferait crier au
  * loup sur tout un historique repris.
  *
- * Une facture émise dans un autre logiciel n'entre pas dans la suite, même à
- * cette forme : sa numérotation est celle de ce logiciel, qui en répond. Si
- * Tiime numérote « 2026-012 » et que FREEL a émis jusqu'à 2026-005, la suite
- * annoncerait six numéros manquants qu'aucune facture de FREEL n'a jamais
- * portés. Le doublon, lui, reste contrôlé sur tout le livre : une pièce, une
- * écriture, d'où qu'elle vienne.
+ * Une facture émise dans un autre logiciel est de la suite : le propriétaire
+ * n'en veut qu'une, quel que soit le logiciel qui imprime (5/12), et une
+ * facture de Tiime absente du livre est une facture absente du registre. Le
+ * doublon se contrôle aussi sur tout le livre : une pièce, une écriture.
  */
 function ecartsDeNumerotation(
   recettes: readonly EcritureRecette[]

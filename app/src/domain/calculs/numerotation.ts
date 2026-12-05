@@ -8,8 +8,8 @@
  * `prochainNumero` lisait `AAAA-NNN` sur tout le livre ; le contrôle des trous
  * lisait la même forme, mais seulement sur les factures de FREEL. Un
  * « 2026-012 » recopié de l'autre logiciel avançait donc la suite sans que le
- * contrôle le voie : FREEL sautait onze numéros et ne le signalait pas. Les
- * deux lisent désormais `numerosDeLaSuite`, et rien d'autre.
+ * contrôle la voie avancer. Les deux lisent désormais `numerosDeLaSuite`, et
+ * rien d'autre.
  *
  * ─────────────────────────────────────────────────────────────────────────
  * LA FORME SE DÉDUIT DU LIVRE, ELLE NE SE CHOISIT PAS
@@ -112,22 +112,22 @@ export function modeleDe(f: FormeNumero): string {
 export interface RecetteNumerotee {
   readonly numero: string;
   readonly emiseLe: DateISO | null;
-  readonly emisePar?: 'freel' | 'externe';
   readonly annuleEcriture?: string | null;
 }
 
 /**
- * Les recettes qui portent la suite de FREEL : émises par lui (ou par
- * l'ancienne version, reprise), numérotées, et pas des annulations — celles-ci
- * recopient le numéro qu'elles annulent.
+ * Les recettes qui portent la suite : numérotées, et pas des annulations —
+ * celles-ci recopient le numéro qu'elles annulent.
  *
- * Les factures d'un autre logiciel n'y entrent pas : elles ont leur propre
- * suite, tenue ailleurs, et la mêler à celle-ci ferait annoncer des trous
- * qu'aucune facture de FREEL n'a laissés.
+ * Les factures d'un autre logiciel EN SONT. Le propriétaire émet dans Tiime
+ * et veut, le jour où FREEL produit une facture, que celle-ci suive sa
+ * dernière facture Tiime (5/12) : une seule suite, quel que soit le logiciel
+ * qui a imprimé le document. Les tenir à part faisait repartir FREEL de la
+ * suite de l'ancienne version — deux numérotations chez un même client, et
+ * bientôt un même numéro sur deux factures.
  */
 export function numerosDeLaSuite<R extends RecetteNumerotee>(recettes: readonly R[]): readonly R[] {
-  return recettes.filter((r) =>
-    r.emisePar !== 'externe' && typeof r.annuleEcriture !== 'string' && r.numero.trim() !== '');
+  return recettes.filter((r) => typeof r.annuleEcriture !== 'string' && r.numero.trim() !== '');
 }
 
 /**

@@ -57,13 +57,19 @@ describe('la forme, déduite du livre', () => {
     expect(lireNumero('FA-2026/99')).toBeNull();
   });
 
-  it('les factures d’un autre logiciel et les annulations n’avancent pas la suite', () => {
+  /*
+   * LE CONTRE-EXEMPLE (décision du propriétaire, 5/12). Il émet dans Tiime ;
+   * FREEL tenait ces numéros à part et repartait de la suite de l'ancienne
+   * version : deux numérotations chez un même client.
+   */
+  it('continue la dernière facture d’un autre logiciel ; les annulations n’avancent pas la suite', () => {
     const livre = [
-      r('2026-001'), r('2026-002', '2026-07-02'),
-      r('2026-012', '2026-08-01', { emisePar: 'externe' }),
-      r('2026-002', '2026-08-03', { annuleEcriture: 'x' })
+      r('2026-06-30-000041', '2026-07-01'), r('2026-07-31-000042', '2026-08-02'),
+      { ...r('F-2026-0011', '2026-08-20'), emisePar: 'externe' as const },
+      { ...r('F-2026-0012', '2026-09-01'), emisePar: 'externe' as const },
+      r('F-2026-0012', '2026-09-03', { annuleEcriture: 'x' })
     ];
-    expect(valeur(prochainNumero(livre, AOUT))).toBe('2026-003');
+    expect(valeur(prochainNumero(livre, { emiseLe: dateISO('2026-10-01'), moisFacture: mois('2026-09') }))).toBe('F-2026-0013');
   });
 });
 

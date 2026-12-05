@@ -643,7 +643,7 @@ ligne : chaque fonction des deux cartes est ATTEINTE ailleurs, et son test a
 | Dossier par obligation | 🆕 | URSSAF, TVA, DES, CFE, impôt, déclaration de revenus (5TE / 5HQ), formalité, pièce |
 | Pièces à fournir | 🆕 | Vigilance, RC pro, avis SIRENE, plateforme ; modifiées sur place |
 | Calendrier `.ics` | 🆕 | « Ajouter au calendrier » : un fichier, pas un abonnement |
-| Nom de l'exploitant (jour de la CA3) | 🆕 | Demandé dans le dossier TVA quand il manque — il n'a pas encore de champ dans Réglages (lot 41) |
+| Nom de l'exploitant (jour de la CA3) | 🆕 | Réglages › Profil, « Ton nom de famille » (lot 41) ; le dossier TVA le demande encore quand il manque, au même champ |
 | Jeu de démonstration, recalé à la date du jour | 🟢 | Déclare aussi ses revenus des années passées, le 15 mai : recalé en juillet 2027, il annonçait la déclaration des revenus 2026 à faire, limite passée |
 
 ## Lot 34-bis (21/11) — caisse de retraite, plafond du versement libératoire, histoire de l'option (schéma 26)
@@ -842,7 +842,7 @@ lot.
 | Rééditer une facture | 🟢 | « Revoir la facture » et `#/facture/<numéro>` refusés pour une facture émise ailleurs : FREEL n'en a pas le document |
 | `setFactureStatus(…, 'envoyée')` — qui posait `dateEnvoi` au jour du clic | 🟢 | La date se propose (aujourd'hui) et se corrige ensuite ; un envoi à venir ou avant l'émission est refusé |
 | Ouvrir la pièce d'une facture | 🆕 | N'existait nulle part : la pièce se déposait et se vérifiait, ne se lisait pas. Nouvel onglet, adresse locale révoquée à sa fermeture, type forcé à ceux du dépôt (une pièce `text/html` ne s'ouvre pas) |
-| Numérotation continue au livre | ⚠️ (5/12) | Les numéros d'un autre logiciel ne comptent plus dans la suite de FREEL (ils y créaient des trous imaginaires) ; les doublons restent contrôlés partout. **Mais** la suite et son contrôle ne lisent que la forme `AAAA-NNN` : une suite reprise de l'ancienne version (`AAAA-MM-JJ-NNNNNN`, compteur continu d'une année sur l'autre) n'est ni continuée ni contrôlée, et la première facture de FREEL en ouvrirait une seconde (`2026-001`). Lot 41, planche soumise |
+| Numérotation continue au livre | 🟢 (lot 41, 5/12) | Une seule suite et un seul analyseur (`numerotation.ts`) pour le numéro suivant et pour les trous. La forme se déduit de la facture la plus récente — préfixe et largeur gardés —, **y compris celle d'un autre logiciel** (décision du propriétaire, 5/12 : « la suite de Tiime ») ; `refuse` si aucun numéro ne se lit. Compteur continu d'une année sur l'autre, sauf remise à 1 constatée dans le livre. Une facture dont FREEL garde les lignes ne se corrige plus, même dans la forme reprise. `invoiceGlobalCounter` et `repairInvoiceNumbers` non portés (le second renumérote des factures émises) |
 
 
 ## 28/11 — Le planning : fériés lisibles, saisie au pinceau (demandés le 22/11)
@@ -875,7 +875,7 @@ mais dérivé du planning et sans rien stocker pour la ligne.
 | Fonction | Verdict | Détail |
 |---|---|---|
 | Une facture par mois et par mission (`buildMission`, `f.mois`) | 🟢 | Les lignes du mois : mois × mission × payeur, nom « Mission — mois », HT du planning. Dérivées, jamais enregistrées — l'ancienne fabriquait des brouillons d'avance, qui finissaient au livre |
-| Numérotation `YYYY-MM-DD-NNNNNN` (`formatInvoiceNumber`) | ⚠️ (5/12) | Lue : la date du numéro — le dernier jour du mois facturé — dit le mois que couvre une reprise sans mois dit (`moisDuNumeroDeReprise`). **Pas continuée** : `COMPANY.invoiceFormat` n'est pas repris et `prochainNumero` repart à `AAAA-001` (lot 41) |
+| Numérotation `YYYY-MM-DD-NNNNNN` (`formatInvoiceNumber`) | 🟢 (lot 41) | Lue et **continuée** : après `…-000042`, `…-000043`, daté du dernier jour du mois facturé (à défaut, du jour d'émission — l'ancienne datait du formulaire à l'émission, du dernier jour du mois à la réparation de démarrage). Les formes `F-AAAA-NNN` et `AAAAMM-NNN` aussi. `COMPANY.invoiceFormat` n'est pas repris : il est inutile, la forme se lit sur les numéros |
 | Les mois travaillés sans facture (27/11) | 🟢 | Devenus les lignes « À émettre », mêmes règles de fenêtre ; une facture couvre sa ligne sous le payeur, un client opérationnel ou le payeur d'une plage — plus seulement le payeur |
 | Enregistrer une facture émise ailleurs (27/11) | 🟢 | « Émise » sur sa ligne : payeur, mois et nom de la ligne, plus de saisie libre. Une seconde facture sur une ligne couverte est **refusée par l'écriture**, sauf « facture complémentaire » dite |
 | Enregistrer une facture sans ligne (27/11, « Enregistrer une facture ») | 🚫 retiré | Il créait une recette rattachée à rien. Une facture « hors planning » ne revient pas : décision 26 du 29/11, voir la section suivante |

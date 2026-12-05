@@ -72,16 +72,15 @@ describe('numérotation', () => {
   });
 
   /*
-   * LA SUITE D'UN AUTRE LOGICIEL N'EST PAS CELLE DE FREEL. Tiime numérote
-   * « 2026-012 » quand FREEL s'est arrêté à 2026-001 : la suite annoncerait
-   * dix numéros manquants qu'aucune facture de FREEL n'a jamais portés — une
-   * alarme fausse sur le registre, dans le sens qui fait peur.
+   * UNE SEULE SUITE, QUEL QUE SOIT LE LOGICIEL (décision du propriétaire,
+   * 5/12) : le contrôle des trous lit les mêmes numéros que le numéro suivant.
+   * Une facture de Tiime absente du livre est une facture absente du registre.
    */
-  it('ne compte pas dans la suite une facture numérotée par un autre logiciel', () => {
+  it('compte dans la suite une facture numérotée par un autre logiciel', () => {
     expect(natures([
       ecriture({ id: 'a', numero: '2026-001' }),
-      ecriture({ id: 'b', numero: '2026-012', emisePar: 'externe' })
-    ])).not.toContain('numero_manquant_dans_la_suite');
+      ecriture({ id: 'b', numero: '2026-003', emisePar: 'externe' })
+    ])).toContain('numero_manquant_dans_la_suite');
   });
 
   /* Le doublon, lui, se contrôle sur tout le livre : une pièce, une écriture. */
