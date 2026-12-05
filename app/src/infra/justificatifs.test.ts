@@ -273,10 +273,49 @@ describe('refus de suppression', () => {
     if (r.statut !== 'depose') throw new Error('dépôt attendu');
 
     const motif = await supprimerJustificatif(
-      stockage, r.meta.id, { depenses: [], recettes: [] }
+      stockage, r.meta.id, { depenses: [], recettes: [] }, new Map([[r.meta.id, r.meta.empreinte]])
     );
     expect(motif).toBeNull();
     expect(await stockage.lire(r.meta.id)).toBeNull();
+  });
+
+  it('une pièce que rien ne désigne reste si aucune archive complète ne la contient', async () => {
+    const stockage = stockageMemoireJustificatifs();
+    const r = await deposerJustificatif(stockage, pdf('abc'), RECETTE, LE_10_JUILLET);
+    if (r.statut !== 'depose') throw new Error('dépôt attendu');
+    const motif = await supprimerJustificatif(stockage, r.meta.id, { depenses: [], recettes: [] });
+    expect(motif).toContain('archive complète');
+    expect(await stockage.lire(r.meta.id)).not.toBeNull();
+  });
+
+  // Une archive d'un autre contenu sous le même identifiant ne protège rien :
+  // la copie qu'elle porte n'est pas celle qu'on s'apprête à détruire.
+  it('une archive qui porte une autre empreinte ne libère pas la pièce', async () => {
+    const stockage = stockageMemoireJustificatifs();
+    const r = await deposerJustificatif(stockage, pdf('abc'), RECETTE, LE_10_JUILLET);
+    if (r.statut !== 'depose') throw new Error('dépôt attendu');
+    const motif = await supprimerJustificatif(
+      stockage, r.meta.id, { depenses: [], recettes: [] }, new Map([[r.meta.id, 'autre']])
+    );
+    expect(motif).not.toBeNull();
+  });
+
+  // Le cas qui contredisait le message : « Détache-la d'abord » puis refus.
+  it('une pièce détachée de sa dépense, archivée, se supprime ; non archivée, non', async () => {
+    const stockage = stockageMemoireJustificatifs();
+    const r = await deposerJustificatif(stockage, pdf('abc'), DEPENSE, LE_10_JUILLET);
+    if (r.statut !== 'depose') throw new Error('dépôt attendu');
+    const detachee = { depenses: [{ id: 'dep-1', justificatifId: null }], recettes: [] };
+    expect(motifRefusSuppression(r.meta, detachee)).toContain('archive complète');
+    expect(motifRefusSuppression(r.meta, detachee, new Map([[r.meta.id, r.meta.empreinte]]))).toBeNull();
+  });
+
+  it('une pièce encore jointe à sa dépense reste protégée même archivée', async () => {
+    const stockage = stockageMemoireJustificatifs();
+    const r = await deposerJustificatif(stockage, pdf('abc'), DEPENSE, LE_10_JUILLET);
+    if (r.statut !== 'depose') throw new Error('dépôt attendu');
+    const jointe = { depenses: [{ id: 'dep-1', justificatifId: r.meta.id }], recettes: [] };
+    expect(motifRefusSuppression(r.meta, jointe, new Map([[r.meta.id, r.meta.empreinte]]))).toContain('dépense');
   });
 
   it('une pièce déjà absente n’est pas un échec', async () => {

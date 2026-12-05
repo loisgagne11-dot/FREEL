@@ -5,7 +5,7 @@ import { dateDuJour } from '../../state/selecteurs';
 import { ANNEES_CONSERVATION } from '../../domain/bareme/recettes';
 import type { MetaJustificatif, StockageJustificatifs } from '../../infra/justificatifs';
 import type { BilanArchive } from '../../infra/justificatifs.archive';
-import { noterArchive, piecesNonArchivees } from '../../infra/archive.derniere';
+import { noterArchive, noterPiecesArchivees, piecesNonArchivees } from '../../infra/archive.derniere';
 import { telecharger } from '../../infra/telechargement';
 import { ErreurArchive } from '../../infra/archive.zip';
 import { dateCourte } from '../format';
@@ -44,6 +44,9 @@ export async function creerArchiveComplete(
   const resultat = await module.construireArchive(faits, stockage, maintenant);
   telecharger(module.nomDeLArchive(faits.entreprise.nom, dateDuJour()), resultat.archive, 'application/zip');
   noterArchive(maintenant);
+  // Seules les pièces lues intactes comptent : une copie altérée ne protège pas
+  // la suppression de l'original.
+  noterPiecesArchivees(resultat.manifeste.pieces.filter((p) => p.etat === 'intacte'));
   return resultat.bilan;
 }
 

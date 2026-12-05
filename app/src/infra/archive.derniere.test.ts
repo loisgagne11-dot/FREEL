@@ -39,3 +39,23 @@ describe('date de la dernière archive', () => {
     expect(piecesNonArchivees(metas, '2026-07-01T00:00:00Z')).toBe(0);
   });
 });
+
+describe('les pièces de la dernière archive complète', () => {
+  const memoire = () => {
+    const m = new Map<string, string>();
+    return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => { m.set(k, v); } };
+  };
+
+  it('se relisent telles qu’écrites, et la plus récente remplace la précédente', async () => {
+    const { lirePiecesArchivees, noterPiecesArchivees } = await import('./archive.derniere');
+    const s = memoire();
+    noterPiecesArchivees([{ id: 'p1', empreinte: 'a' }, { id: 'p2', empreinte: 'b' }], s);
+    noterPiecesArchivees([{ id: 'p2', empreinte: 'b' }], s);
+    expect([...lirePiecesArchivees(s)]).toEqual([['p2', 'b']]);
+  });
+
+  it('une valeur illisible ne tient aucune pièce pour archivée', async () => {
+    const { lirePiecesArchivees } = await import('./archive.derniere');
+    expect(lirePiecesArchivees({ getItem: () => '{pas du json' }).size).toBe(0);
+  });
+});

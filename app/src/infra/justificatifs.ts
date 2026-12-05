@@ -203,39 +203,67 @@ export async function verifierIntegrite(
  * sans navigateur.
  */
 export interface FaitsConnus {
-  readonly depenses: readonly { readonly id: string }[];
-  readonly recettes: readonly { readonly id: string }[];
+  /**
+   * `justificatifId` : la pièce que le fait désigne. `undefined` (inconnu) se
+   * lit « peut-être désignée » : on protège. Seul un `null` ou un autre
+   * identifiant dit que le fait a lâché cette pièce — c'est ce que fait
+   * « Détacher » sur une dépense.
+   */
+  readonly depenses: readonly { readonly id: string; readonly justificatifId?: string | null }[];
+  readonly recettes: readonly { readonly id: string; readonly justificatifId?: string | null }[];
 }
+
+/**
+ * Les pièces qu'une archive COMPLÈTE faite ici contient, intactes : identifiant
+ * → empreinte. Voir `archive.derniere.ts` : c'est une liste, pas une date.
+ */
+export type PiecesArchivees = ReadonlyMap<string, string>;
 
 /**
  * Pourquoi cette pièce ne peut PAS être supprimée, ou `null` si elle le peut.
  *
  * ─────────────────────────────────────────────────────────────────────────
- * LE REFUS PORTE SUR LE FAIT, PAS SUR LA NATURE
+ * DEUX CONDITIONS, ET AUCUN DÉLAI INVENTÉ
  * ─────────────────────────────────────────────────────────────────────────
  *
- * Refusé si et seulement si le fait rattaché — dépense OU recette — existe
- * ENCORE dans les faits courants. Ce n'est pas la présence d'un rattachement
- * en soi qui bloque : une pièce dont le fait a depuis disparu redevient
- * orpheline, et rien n'oblige à la garder indéfiniment. C'est cette
- * distinction qui a longtemps manqué : avant ce lot, la seule dépense pouvait
- * bloquer une suppression — une facture de vente échappait totalement au
- * contrôle, alors qu'elle est soumise au même délai de conservation légal
- * (voir `ANNEES_CONSERVATION`, `domain/bareme/recettes.ts`).
+ * 1. Le refus porte sur la RÉFÉRENCE, pas sur l'existence du fait : une pièce
+ *    est protégée tant qu'un fait existant la désigne. Détacher la pièce d'une
+ *    dépense la libère. Le rattachement de la pièce (`meta.fait`) ne bouge pas
+ *    au détachement ; refuser tant que le fait existe disait « détache-la
+ *    d'abord » puis refusait quand même — une pièce déposée par erreur ne
+ *    s'enlevait jamais.
+ *
+ * 2. Une pièce que rien ne désigne ne se supprime que si une archive complète
+ *    faite ICI la contient, intacte, avec la même empreinte. Sans fait, sa date
+ *    est inconnue : le délai de conservation (6 ans au moins, LPF art. L102 B)
+ *    ne se calcule pas, et on n'en invente pas. L'archive garantit que la
+ *    dernière copie ne disparaît jamais. Une comparaison de dates ne suffirait
+ *    pas : une pièce redéposée par une restauration garde sa date d'origine.
  */
+export function pieceDesignee(meta: MetaJustificatif, faits: FaitsConnus): boolean {
+  const fait = meta.fait.nature === 'depense'
+    ? faits.depenses.find((d) => d.id === meta.fait.id)
+    : faits.recettes.find((r) => r.id === meta.fait.id);
+  return fait !== undefined && (fait.justificatifId === undefined || fait.justificatifId === meta.id);
+}
+
 export function motifRefusSuppression(
   meta: MetaJustificatif,
-  faits: FaitsConnus
+  faits: FaitsConnus,
+  archivees: PiecesArchivees = new Map()
 ): string | null {
-  const existeEncore = meta.fait.nature === 'depense'
-    ? faits.depenses.some((d) => d.id === meta.fait.id)
-    : faits.recettes.some((r) => r.id === meta.fait.id);
-  if (!existeEncore) return null;
-
-  const nature = meta.fait.nature === 'depense' ? 'dépense' : 'recette';
-  return `Cette pièce est rattachée à une ${nature} qui existe encore : elle ne `
-    + 'peut pas être supprimée tant que ce document existe. Détache-la d’abord '
-    + 'si tu veux t’en défaire.';
+  if (pieceDesignee(meta, faits)) {
+    const nature = meta.fait.nature === 'depense' ? 'dépense' : 'recette';
+    return `Cette pièce justifie une ${nature} qui existe encore : elle ne peut pas être `
+      + 'supprimée tant qu’elle y est jointe. Détache-la depuis cette '
+      + `${nature} si tu veux t’en défaire.`;
+  }
+  if (archivees.get(meta.id) !== meta.empreinte) {
+    return 'Cette pièce n’est dans aucune archive complète faite sur cet appareil : la '
+      + 'supprimer ferait disparaître sa dernière copie. Crée d’abord l’archive complète '
+      + '(Données & export). Les pièces se conservent 6 ans au moins.';
+  }
+  return null;
 }
 
 /**
@@ -249,11 +277,12 @@ export function motifRefusSuppression(
 export async function supprimerJustificatif(
   stockage: StockageJustificatifs,
   id: string,
-  faits: FaitsConnus
+  faits: FaitsConnus,
+  archivees: PiecesArchivees = new Map()
 ): Promise<string | null> {
   const meta = await stockage.lire(id);
   if (meta === null) return null;
-  const motif = motifRefusSuppression(meta, faits);
+  const motif = motifRefusSuppression(meta, faits, archivees);
   if (motif !== null) return motif;
   await stockage.supprimer(id);
   return null;
