@@ -650,3 +650,15 @@
   letter-spacing: 0.02em;
   color: var(--text);
 }
+
+/* Une option à cocher : la phrase en clair, la case à sa taille. Rangée dans
+   `.champ`, elle prenait le libellé en capitales et une case de la hauteur
+   d'un champ de saisie — on lisait un formulaire vide, pas une option. */
+.caseACocher {
+  grid-column: 1 / -1;
+  margin: 4px 0;
+  font-size: 14px;
+  color: var(--text);
+}
+.caseACocher label { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+.caseACocher input { width: 18px; height: 18px; margin: 0; flex: 0 0 auto; accent-color: var(--green); }

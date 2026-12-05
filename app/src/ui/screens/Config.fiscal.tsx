@@ -265,7 +265,7 @@ function Declaration() {
                 ))}
               </div>
             </div>
-            <p className={styles.champ}>
+            <p className={styles.caseACocher}>
               <label>
                 <input type="checkbox" checked={entreprise.ca3Mensuelle}
                   onChange={(e) => modifier({ ca3Mensuelle: e.target.checked })} />

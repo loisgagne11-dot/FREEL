@@ -127,7 +127,7 @@ export function Facturation() {
             (réforme 2026-2027). Sans objet en franchise : sans TVA facturée,
             elle ne règle rien, et la proposer ferait croire le contraire. */}
         {!emetteurDe(faits).enFranchise && (
-          <p className={styles.champ}>
+          <p className={styles.caseACocher}>
             <label>
               <input type="checkbox" checked={entreprise.optionTvaDebits}
                 onChange={(e) => modifier({ optionTvaDebits: e.target.checked })} />
