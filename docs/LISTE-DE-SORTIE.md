@@ -666,6 +666,24 @@ l'affichage et la reprise.
 | TVA : calendrier de la CA3 (entreprise individuelle par initiale), fin du régime simplifié au 01/01/2027 ; TVA autoliquidée d'un franchisé à la date de la CA3, en hypothèse dite | ◐ 20/11 — calculé (CIBS A161-29, CA12 au 04/05/2027 puis CA3 trimestrielle, mensuelle sur option ; acomptes au-delà de 1 000 €, sans jour inventé) et à l'écran (lot 53, phase 3 : ligne, frise, dossier, « date calculée »). *Reste* : le régime de 2026 (`regimeTva`) et l'option mensuelle (`ca3Mensuelle`) n'ont pas encore de champ — ils gardent leur défaut ; le nom de l'exploitant se saisit dans le dossier TVA, pas dans Réglages. CGI 269 et les articles 66 et 196 de la directive cités sans avoir été ouverts : Légifrance et EUR-Lex refusent la lecture automatisée |
 | Barèmes restants de L10 : profil CIPAV (demande un type d'activité au schéma), plafond de revenu fiscal de référence du versement libératoire, seuils de TVA spécifiques ; mention de franchise : **faite au lot 46** (datée, sources divergentes, revérification avant le 01/01/2027) | ⬜ |
 
+### État de reprise (5/12) — à lire en premier par la session qui reprend
+
+**Fait** : lot 39 livré, **PR #389 sortie du brouillon** (verifier vert, CI vert sur la tête finale, captures relues en calme et nuit, bureau et 390 px, conseiller d'accord) — schéma 32 : comptes, `compteId` sur l'opération et la dépense, `Depense.categorie` ; filtre par compte appliqué **en sortie** (rapprochement et candidats sur tous les faits) ; import OFX ; « Photographier la pièce » au détail. **À fusionner par le propriétaire** ; la branche `-lot40` part de sa pointe, donc la PR du lot 40 dit « à fusionner après #389 ».
+
+**Reste, dans l'ordre**
+1. **Lot 40** (rang 23) : synchronisation des justificatifs, suppression encadrée d'une pièce orpheline, archive annuelle. Y ajouter ce qui est **reporté du lot 39** : renommer / retirer un compte (un retrait dit ce que deviennent ses opérations), et l'achat en photo dès l'ajout (à arbitrer avec le propriétaire : le raccourci du Pilote ouvre l'ajout, la photo n'arrive qu'au détail).
+2. Ensuite le tableau d'ordre, dans l'ordre. Les captures s'ajoutent avec `capturer-app.mjs` ; un geste avant la photo se déclare par `clic` (+ `apres`) dans la liste des vues.
+
+**Pièges**
+- Le classificateur d'actions refuse parfois `git commit` : ne pas le contourner, continuer le travail, réessayer ; le propriétaire a dit qu'il ajouterait la règle Bash.
+- `docs/design/captures-app/` est ignoré par git : les captures se relisent, elles ne se commitent pas.
+- `schema.ts` est dans le bundle d'entrée (budget) : y mettre le minimum ; les listes de valeurs vivent dans `domain/calculs/`, les refus d'entrée dans `schema.exterieur.ts` (chargé à la demande).
+- Un filtre se calcule sur les faits complets et s'applique à la sortie : `selecteurs.achats.compte.ts` donne le contre-exemple.
+- Les ID de notification d'une PR portent un `head_sha` : ignorer ceux des têtes antérieures.
+- La lignée de sessions est limitée à 8 niveaux : si la création d'une session échoue, le propriétaire relance à la main avec `docs/PROMPT-REPRISE.md`.
+
+**Questions du propriétaire encore ouvertes (ne rien faire sans réponse)** : remplacer le nom de la plateforme de facturation dans le dépôt (trentaine d'occurrences). À soumettre : volet « Mouvements du compte », phrase d'écart avec la banque au Relevé, ligne « Disponible, à toi » du Pilote, pointage en série, liste des factures en `<ul>`.
+
 ### État de reprise (4/12, minuit) — à lire en premier par la session qui reprend
 
 **Fait et fusionné** : lot 37 (PR #387) — schéma 31, lieu par défaut du client, suivi des CRA par dates, ligne « Suivi » du générateur. #386 fusionnée aussi. **PR ouverte : #388** (docs seuls : les règles du propriétaire vivent désormais dans `CLAUDE.md`, section « Règles du propriétaire », et `docs/PROMPT-REPRISE.md`). La branche est alignée sur `main` hors #388. Lot 38 : sorti du plan le 12/11, marqué ainsi dans le tableau.
