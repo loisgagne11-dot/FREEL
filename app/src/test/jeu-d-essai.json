@@ -1,6 +1,6 @@
 {
   "_lisezMoi": "Jeu d’essai à FORME RÉELLE, entièrement fictif : mêmes structures qu’un compte réel (ACRE qui s’éteint, TVA franchie en cours d’année, avoir, foyer à deux parts, passage du 31 décembre), aucune donnée personnelle. Il sert aux tests d’intégration (src/integration) et à capturer-app.mjs --jeu=essai, jamais à la démonstration.",
-  "version": 31,
+  "version": 32,
   "entreprise": {
     "nom": "Entreprise Démo Indépendant",
     "prenom": "",
@@ -648,7 +648,9 @@
       "tauxTva": 0,
       "payeeLe": "2026-01-15",
       "justificatifId": "just-demo-assurance",
-      "rapprochement": "sans_banque"
+      "rapprochement": "sans_banque",
+      "compteId": "cpt-perso-demo",
+      "categorie": "Assurance RC Pro"
     },
     {
       "id": "dep-logiciel",
@@ -659,7 +661,9 @@
       "tauxTva": 0.2,
       "payeeLe": "2026-02-10",
       "justificatifId": "just-demo-logiciel",
-      "rapprochement": "sans_banque"
+      "rapprochement": "sans_banque",
+      "compteId": null,
+      "categorie": "Logiciels"
     },
     {
       "id": "dep-materiel",
@@ -670,7 +674,9 @@
       "tauxTva": 0.2,
       "payeeLe": "2026-07-08",
       "justificatifId": "just-demo-ecran",
-      "rapprochement": "sans_banque"
+      "rapprochement": "sans_banque",
+      "compteId": null,
+      "categorie": "Matériel"
     },
     {
       "id": "dep-licence-ue",
@@ -681,7 +687,9 @@
       "tauxTva": 0.2,
       "payeeLe": "2026-09-12",
       "justificatifId": "just-demo-licence",
-      "rapprochement": "sans_banque"
+      "rapprochement": "sans_banque",
+      "compteId": null,
+      "categorie": "Logiciels"
     },
     {
       "id": "dep-train",
@@ -692,7 +700,9 @@
       "tauxTva": 0.1,
       "payeeLe": "2026-10-02",
       "justificatifId": null,
-      "rapprochement": "sans_banque"
+      "rapprochement": "sans_banque",
+      "compteId": null,
+      "categorie": "Déplacement"
     }
   ],
   "conges": [
@@ -734,6 +744,16 @@
   ],
   "suiviCra": [],
   "mouvementsDuCompte": [],
+  "comptes": [
+    {
+      "id": "cpt-pro-demo",
+      "libelle": "Compte pro démo"
+    },
+    {
+      "id": "cpt-perso-demo",
+      "libelle": "Compte perso démo"
+    }
+  ],
   "mouvementsBancaires": [
     {
       "id": "mv-remuneration-2026-01",
@@ -742,7 +762,8 @@
       "montant": -3000,
       "rapprocheAvec": null,
       "sansContrepartie": "remuneration",
-      "ignoree": false
+      "ignoree": false,
+      "compteId": "cpt-pro-demo"
     },
     {
       "id": "mv-remuneration-2026-02",
@@ -751,7 +772,8 @@
       "montant": -3000,
       "rapprocheAvec": null,
       "sansContrepartie": "remuneration",
-      "ignoree": false
+      "ignoree": false,
+      "compteId": "cpt-pro-demo"
     },
     {
       "id": "mv-remuneration-2026-03",
@@ -760,7 +782,8 @@
       "montant": -3000,
       "rapprocheAvec": null,
       "sansContrepartie": "remuneration",
-      "ignoree": false
+      "ignoree": false,
+      "compteId": "cpt-pro-demo"
     },
     {
       "id": "mv-remuneration-2026-04",
@@ -769,7 +792,8 @@
       "montant": -3000,
       "rapprocheAvec": null,
       "sansContrepartie": "remuneration",
-      "ignoree": false
+      "ignoree": false,
+      "compteId": "cpt-pro-demo"
     },
     {
       "id": "mv-remuneration-2026-05",
@@ -778,7 +802,8 @@
       "montant": -3000,
       "rapprocheAvec": null,
       "sansContrepartie": "remuneration",
-      "ignoree": false
+      "ignoree": false,
+      "compteId": "cpt-pro-demo"
     },
     {
       "id": "mv-remuneration-2026-06",
@@ -787,7 +812,8 @@
       "montant": -3000,
       "rapprocheAvec": null,
       "sansContrepartie": "remuneration",
-      "ignoree": false
+      "ignoree": false,
+      "compteId": "cpt-pro-demo"
     },
     {
       "id": "mv-remuneration-2026-07",
@@ -796,7 +822,8 @@
       "montant": -3000,
       "rapprocheAvec": null,
       "sansContrepartie": "remuneration",
-      "ignoree": false
+      "ignoree": false,
+      "compteId": "cpt-pro-demo"
     },
     {
       "id": "mv-remuneration-2026-08",
@@ -805,7 +832,8 @@
       "montant": -3000,
       "rapprocheAvec": null,
       "sansContrepartie": "remuneration",
-      "ignoree": false
+      "ignoree": false,
+      "compteId": "cpt-pro-demo"
     },
     {
       "id": "mv-remuneration-2026-09",
@@ -814,7 +842,8 @@
       "montant": -3000,
       "rapprocheAvec": null,
       "sansContrepartie": "remuneration",
-      "ignoree": false
+      "ignoree": false,
+      "compteId": "cpt-pro-demo"
     },
     {
       "id": "mv-remuneration-2026-10",
@@ -823,7 +852,8 @@
       "montant": -3000,
       "rapprocheAvec": null,
       "sansContrepartie": "remuneration",
-      "ignoree": false
+      "ignoree": false,
+      "compteId": "cpt-pro-demo"
     },
     {
       "id": "mv-remuneration-2026-11",
@@ -832,7 +862,8 @@
       "montant": -3000,
       "rapprocheAvec": null,
       "sansContrepartie": "remuneration",
-      "ignoree": false
+      "ignoree": false,
+      "compteId": "cpt-pro-demo"
     }
   ],
   "periodesUrssafAjoutees": [],

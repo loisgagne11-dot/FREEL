@@ -1023,7 +1023,7 @@ déjà portés à la liste de sortie, sauf les libellés : ajoutés ci-dessous.
 | Tuiles | Total TTC, TVA récupérable, TVA perdue, à autoliquider | Les quatre du handoff : dépenses, TVA déductible, à rapprocher, justificatifs manquants (liseré ambre quand non nulles) ; l'autoliquidation en bandeau |
 | Rapprochement bancaire | Seulement dans l'onglet Relevé | Bloc du handoff sur l'onglet Dépenses : opérations sans dépense avec l'action proposée, dépenses en attente de leur opération |
 | Dépenses | Liste de cartes à pastilles | Registre en tableau, total, dépenses récurrentes « ↻ » et leur total, lien vers le dossier de TVA |
-| Filtre par compte | — | Absent, assumé : aucun compte n'est porté par les données (schéma 20 à prévoir) |
+| Filtre par compte | — | **Lot 39 (5/12)** : segment « Tous · comptes · Non précisé » à droite de la barre de période (handoff `PeriodBar`/`acctseg`), colonne « Compte » dans le registre, liste « Compte » dans le formulaire, ligne « Compte » du détail. Même mouvement pour la **catégorie** (liste « Catégorie » du formulaire, ligne grise sous le fournisseur, ligne du détail) et le bouton « Photographier la pièce ». Le compte vient du schéma 32 ; le choix se fait à l'import du relevé (aucune maquette : soumis et validé par le propriétaire le 5/12) |
 
 Contrôle image contre image du lot 8 (agent contrôleur, deux thèmes et
 téléphone) : conforme avec réserves, les réserves gênantes corrigées dans le

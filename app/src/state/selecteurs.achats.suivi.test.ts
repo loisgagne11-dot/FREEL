@@ -173,3 +173,39 @@ describe('ordre des opérations du relevé', () => {
     expect(etat.mouvements.map((m) => m.id)).toEqual(['b', 'c', 'd', 'a']);
   });
 });
+
+describe('le filtre par compte ne fausse ni le rapprochement ni les candidats', () => {
+  const COMPTES = [{ id: 'cpt-a', libelle: 'Compte A' }, { id: 'cpt-b', libelle: 'Compte B' }];
+
+  // Contre-exemple qui a motivé le calcul sur les faits COMPLETS : une dépense déclarée sur B,
+  // rapprochée d'une opération sans compte. Si l'on filtrait les faits AVANT de calculer,
+  // l'opération (compte null) disparaîtrait de la vue de B, la dépense ne trouverait plus sa
+  // contrepartie et passerait « en attente » — gonflant « À rapprocher » d'un faux travail.
+  it('une dépense rapprochée d’une opération sans compte reste rapprochée sous le filtre de son compte', () => {
+    const f = faits({
+      comptes: COMPTES,
+      depenses: [dep({ id: 'd1', compteId: 'cpt-b', rapprochement: 'en_attente' })],
+      mouvementsBancaires: [mvt({ id: 'm1', rapprocheAvec: 'd1', compteId: null })]
+    });
+    const etat = etatAchats(f, MAINTENANT, TOUT, 'cpt-b');
+    expect(etat.lignes).toHaveLength(1);
+    expect(etat.lignes[0]?.rapprochement).toBe('rapproche');
+    const suivi = suiviRapprochement(f, TOUT, MAINTENANT, 'cpt-b');
+    expect(suivi.depenses).toHaveLength(0);
+    expect(suivi.aTraiter).toBe(0);
+  });
+
+  // Un relevé importé sans compte précis doit rester rapprochable depuis la vue d'un compte :
+  // la dépense saisie sur B propose son opération comme candidate même si l'opération n'a pas de compte.
+  it('une opération du compte filtré garde ses candidats, même quand la dépense déclare un autre compte', () => {
+    const f = faits({
+      comptes: COMPTES,
+      depenses: [dep({ id: 'd1', compteId: 'cpt-a' })],
+      mouvementsBancaires: [mvt({ id: 'm1', compteId: 'cpt-b' })]
+    });
+    const etat = etatAchats(f, MAINTENANT, TOUT, 'cpt-b');
+    expect(etat.candidats.get('m1')?.map((c) => c.id)).toContain('d1');
+    expect(suiviRapprochement(f, TOUT, MAINTENANT, 'cpt-b').operations[0]?.action)
+      .toMatchObject({ type: 'relier', depenseId: 'd1' });
+  });
+});

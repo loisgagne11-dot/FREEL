@@ -222,7 +222,7 @@ describe('relevé CSV', () => {
 
   it('refuse un relevé trop lourd AVANT de le lire', async () => {
     render(<Releve />);
-    await userEvent.setup().upload(screen.getByLabelText(/Fichier CSV du relevé/i),
+    await userEvent.setup().upload(screen.getByLabelText(/Fichier du relevé/i),
       fichierPiege('releve.csv', 'text/csv', TAILLE_MAX_RELEVE + 1));
     await screen.findByText(/au-delà des 5\s+Mo acceptés/);
     expect(useFaits.getState().faits.mouvementsBancaires).toEqual([]);
@@ -232,7 +232,7 @@ describe('relevé CSV', () => {
     const csv = ['Date;Libellé;Montant',
       ...TEXTES_HOSTILES.map((t, i) => `${String(10 + i)}/07/2026;"${t.replace(/"/g, '""')}";-1,00`)].join('\n');
     const { container } = render(<Releve />);
-    await userEvent.setup().upload(screen.getByLabelText(/Fichier CSV du relevé/i),
+    await userEvent.setup().upload(screen.getByLabelText(/Fichier du relevé/i),
       new File([csv], 'releve.csv', { type: 'text/csv' }));
     await waitFor(() => expect(useFaits.getState().faits.mouvementsBancaires).toHaveLength(TEXTES_HOSTILES.length));
     expect(container.querySelector('img, script')).toBeNull();

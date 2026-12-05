@@ -19,7 +19,7 @@
     "invalide) — invariant n°6 : le dépôt est public, aucune donnée personnelle",
     "n'y entre."
   ],
-  "version": 31,
+  "version": 32,
   "entreprise": {
     "nom": "Atelier de démonstration",
     "prenom": "Camille",
@@ -838,7 +838,9 @@
       "tauxTva": 0.2,
       "payeeLe": "2026-06-03",
       "justificatifId": "just-adobe",
-      "rapprochement": "rapproche"
+      "rapprochement": "rapproche",
+      "compteId": "cpt-pro-demo",
+      "categorie": "Logiciels"
     },
     {
       "id": "dep-ovh",
@@ -849,7 +851,9 @@
       "tauxTva": 0.2,
       "payeeLe": "2026-06-03",
       "justificatifId": "just-ovh",
-      "rapprochement": "rapproche"
+      "rapprochement": "rapproche",
+      "compteId": "cpt-pro-demo",
+      "categorie": "Hébergement"
     },
     {
       "id": "dep-sncf",
@@ -860,7 +864,9 @@
       "tauxTva": 0,
       "payeeLe": "2026-06-08",
       "justificatifId": "just-sncf",
-      "rapprochement": "rapproche"
+      "rapprochement": "rapproche",
+      "compteId": "cpt-perso-demo",
+      "categorie": "Déplacement"
     },
     {
       "id": "dep-clavier",
@@ -871,7 +877,9 @@
       "tauxTva": 0.2,
       "payeeLe": "2026-06-07",
       "justificatifId": null,
-      "rapprochement": "en_attente"
+      "rapprochement": "en_attente",
+      "compteId": "cpt-pro-demo",
+      "categorie": "Matériel"
     },
     {
       "id": "dep-wework",
@@ -882,7 +890,9 @@
       "tauxTva": 0.2,
       "payeeLe": "2026-06-02",
       "justificatifId": "just-wework",
-      "rapprochement": "rapproche"
+      "rapprochement": "rapproche",
+      "compteId": "cpt-pro-demo",
+      "categorie": "Coworking"
     },
     {
       "id": "dep-axa",
@@ -893,7 +903,9 @@
       "tauxTva": 0,
       "payeeLe": "2026-06-01",
       "justificatifId": "just-axa",
-      "rapprochement": "rapproche"
+      "rapprochement": "rapproche",
+      "compteId": "cpt-pro-demo",
+      "categorie": "Assurance RC Pro"
     },
     {
       "id": "dep-adobe-mai",
@@ -904,7 +916,9 @@
       "tauxTva": 0.2,
       "payeeLe": "2026-05-12",
       "justificatifId": "just-adobe-mai",
-      "rapprochement": "rapproche"
+      "rapprochement": "rapproche",
+      "compteId": "cpt-pro-demo",
+      "categorie": "Logiciels"
     },
     {
       "id": "dep-wework-mai",
@@ -915,7 +929,9 @@
       "tauxTva": 0.2,
       "payeeLe": "2026-05-02",
       "justificatifId": "just-wework-mai",
-      "rapprochement": "rapproche"
+      "rapprochement": "rapproche",
+      "compteId": "cpt-pro-demo",
+      "categorie": "Coworking"
     },
     {
       "id": "dep-wework-avr",
@@ -926,7 +942,9 @@
       "tauxTva": 0.2,
       "payeeLe": "2026-04-02",
       "justificatifId": "just-wework-avr",
-      "rapprochement": "rapproche"
+      "rapprochement": "rapproche",
+      "compteId": "cpt-pro-demo",
+      "categorie": "Coworking"
     }
   ],
   "conges": [
@@ -973,6 +991,16 @@
   ],
   "suiviCra": [],
   "mouvementsDuCompte": [],
+  "comptes": [
+    {
+      "id": "cpt-pro-demo",
+      "libelle": "Compte pro démo"
+    },
+    {
+      "id": "cpt-perso-demo",
+      "libelle": "Compte perso démo"
+    }
+  ],
   "mouvementsBancaires": [
     {
       "id": "mv-lumen-023",
@@ -981,7 +1009,8 @@
       "montant": 4160,
       "rapprocheAvec": "rec-023",
       "sansContrepartie": null,
-      "ignoree": false
+      "ignoree": false,
+      "compteId": "cpt-pro-demo"
     },
     {
       "id": "mv-remu-mai",
@@ -990,7 +1019,8 @@
       "montant": -2400,
       "rapprocheAvec": null,
       "sansContrepartie": "remuneration",
-      "ignoree": false
+      "ignoree": false,
+      "compteId": "cpt-pro-demo"
     },
     {
       "id": "mv-remu-avr",
@@ -999,7 +1029,8 @@
       "montant": -2200,
       "rapprocheAvec": null,
       "sansContrepartie": "remuneration",
-      "ignoree": false
+      "ignoree": false,
+      "compteId": "cpt-pro-demo"
     },
     {
       "id": "mv-remu-mar",
@@ -1008,7 +1039,8 @@
       "montant": -2300,
       "rapprocheAvec": null,
       "sansContrepartie": "remuneration",
-      "ignoree": false
+      "ignoree": false,
+      "compteId": "cpt-pro-demo"
     }
   ],
   "periodesUrssafAjoutees": [],

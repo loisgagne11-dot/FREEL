@@ -24,6 +24,7 @@
  *    Ici, on détecte et on signale — on ne calcule pas la déclaration.
  */
 
+import type { CategorieDepense } from './depenses.categories';
 import { type DateISO, type Euros, type Ratio, euros } from '../types';
 import { tvaContenue, tvaDeDepense } from './depenses.tva';
 
@@ -80,6 +81,17 @@ export interface Depense {
    */
   readonly justificatifId: string | null;
   readonly rapprochement: EtatRapprochement;
+  /**
+   * Le compte déclaré à la saisie (schéma 32), par identifiant. Une dépense
+   * RAPPROCHÉE d'une ligne du relevé lit son compte sur cette ligne, pas ici :
+   * voir `compteDeDepense`. Absent ou `null` : non précisé.
+   */
+  readonly compteId?: string | null;
+  /**
+   * La catégorie (schéma 32). Absente ou `null` : non classée — jamais « Autre »
+   * (voir `depenses.categories`).
+   */
+  readonly categorie?: CategorieDepense | null;
 }
 
 export interface ContexteDepenses {

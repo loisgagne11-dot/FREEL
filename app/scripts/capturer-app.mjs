@@ -229,6 +229,9 @@ const VUES = [
   { hash: '#/obligations/urssaf-2026-T2', nom: 'obligations-en-cours-dossier', enCours: true,
     attendre: 'text=Prélèvement attendu le 31 juillet', cadreAuTelephone: true },
   { hash: '#/achats', nom: 'achats', handoff: 'achats' },
+  /* Le détail d'une dépense : « Déposer une pièce » et « Photographier la pièce »
+     côte à côte (lot 39). */
+  { hash: '#/achats', nom: 'achats-detail', clic: 'table button:has-text("Fnac Pro")', apres: 'text=Photographier la pièce', cadre: true },
   { hash: '#/simulateurs', nom: 'simulateurs', handoff: 'outils-impot' },
   { hash: '#/reglages', nom: 'reglages-profil', handoff: 'config-profil' },
   /* Les autres sections des Réglages (lot 9), chacune appariée à sa capture
@@ -674,6 +677,16 @@ for (const theme of THEMES) {
         }
         continue;
       }
+      await page.waitForTimeout(400);
+    }
+
+    /* `clic` : un geste avant la photo, pour les panneaux qu'aucune adresse n'ouvre
+       (le détail d'une dépense). Un clic sans cible est une capture manquée, pas
+       une photo de l'écran d'avant. */
+    if (vue.clic) {
+      const clique = await page.locator(vue.clic).first().click({ timeout: 5000 }).then(() => true).catch(() => false);
+      if (!clique) { manquees.push(`${theme}-${vue.nom} (« ${vue.clic} » introuvable)`); continue; }
+      if (vue.apres) await page.waitForSelector(vue.apres, { timeout: 8000 }).catch(() => {});
       await page.waitForTimeout(400);
     }
 

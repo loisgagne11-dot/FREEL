@@ -491,6 +491,14 @@ describe('reprise des charges en dépenses', () => {
     expect(r.anomalies.some((a) => /sans date exploitable/i.test(a.message))).toBe(true);
   });
 
+  // Traduire « Déplacements » en « Déplacement » n'est pas deviner ; ranger « Banque » quelque part, si.
+  it('classe les charges dont le nom a le même sens qu’une catégorie, et laisse les autres non classées', () => {
+    const d = depenses();
+    expect(d[0]?.categorie).toBe('Logiciels');
+    expect(d.find((x) => x.fournisseur === 'Banque')?.categorie).toBeNull();
+    expect(d.find((x) => x.fournisseur === 'Déplacements')?.categorie).toBe('Déplacement');
+  });
+
   it('conserve la catégorie faute de fournisseur, plutôt que de la perdre', () => {
     expect(depenses()[0]?.fournisseur).toBe('Logiciels');
   });

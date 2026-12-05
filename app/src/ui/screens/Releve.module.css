@@ -67,6 +67,26 @@
   margin-bottom: 6px;
 }
 
+.champCompte { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.champCompte select,
+.champCompte input {
+  /* Même gabarit que les champs d'Achats : 44 px au doigt, bordure comprise. */
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 320px;
+  min-height: 44px;
+  padding: 0 11px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line-2);
+  background: var(--panel-2);
+  color: var(--text);
+  font-size: 13.5px;
+}
+.champCompte select:focus-visible,
+.champCompte input:focus-visible { border-color: var(--green); outline: none; }
+
+.filtre { margin-bottom: 12px; }
+
 .carte input[type='file'] { font-size: 12px; color: var(--muted); max-width: 100%; }
 
 .retour { margin-top: 12px; }

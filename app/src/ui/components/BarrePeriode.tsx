@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { Granularite, Periode } from '../../domain/calculs/periode';
 import styles from './BarrePeriode.module.css';
 
@@ -33,10 +34,12 @@ const CHOIX: readonly { readonly id: Granularite; readonly libelle: string }[] =
  * cesse de les essayer là où elles marchent.
  */
 export function BarrePeriode(
-  { periode, onGranularite, onDecaler }: {
+  { periode, onGranularite, onDecaler, droite }: {
     readonly periode: Periode;
     readonly onGranularite: (g: Granularite) => void;
     readonly onDecaler: (pas: number) => void;
+    /** Un second filtre de l'écran (le compte), à droite de la barre — comme dans le handoff. */
+    readonly droite?: ReactNode;
   }
 ) {
   /* Elle se taisait sur Achats quand la barre du haut portait le mois, pour ne
@@ -83,6 +86,8 @@ export function BarrePeriode(
           </button>
         </div>
       )}
+
+      {droite}
     </div>
   );
 }

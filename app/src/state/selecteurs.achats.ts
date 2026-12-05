@@ -30,9 +30,11 @@ import {
   type EcritureRapprochable, candidatsPour, resumerRapprochement
 } from '../domain/calculs/banque';
 import type { MouvementBancaire, ResumeRapprochement } from '../domain/calculs/banque';
+import { compteDeDepense, comptesDesRapprochements } from '../domain/calculs/comptes';
 import { LIBELLE_NATURE_MOUVEMENT } from '../domain/calculs/mouvementsCompte';
 import { type Periode, dansLaPeriode, periodeCourante } from '../domain/calculs/periode';
 import { soldeEstSuivi } from './selecteurs';
+import { type FiltreCompte, TOUS_LES_COMPTES, retientCompte } from './selecteurs.achats.compte';
 import type { Depense, Faits } from './schema';
 
 /* `regimeTvaAu` vit dans `selecteurs` : la provision de TVA en a besoin, et
@@ -50,6 +52,8 @@ export interface LigneDepense {
   readonly tva: TvaDepense;
   readonly rapprochement: EtatRapprochement;
   readonly regimeTva: RegimeTva;
+  /** Le compte de la dépense (schéma 32) : celui de l'opération qui la porte, sinon le sien. */
+  readonly compteId: string | null;
 }
 
 export interface EtatAchats {
@@ -82,7 +86,8 @@ export interface EtatAchats {
 export function etatAchats(
   faits: Faits,
   maintenant: Date = new Date(),
-  periode: Periode = periodeCourante('tout', maintenant)
+  periode: Periode = periodeCourante('tout', maintenant),
+  filtreCompte: FiltreCompte = TOUS_LES_COMPTES
 ): EtatAchats {
   const contexte = contexteDepense(faits, maintenant);
   const ecritures = ecrituresRapprochables(faits);
@@ -90,7 +95,12 @@ export function etatAchats(
   // Le filtre s'applique AVANT le résumé : des totaux calculés sur toutes les
   // dépenses sous un en-tête « T3 2026 » diraient autre chose que la liste
   // affichée juste en dessous.
-  const retenues = faits.depenses.filter((d) => dansLaPeriode(d.payeeLe, periode));
+  const comptesRapproches = comptesDesRapprochements(faits.mouvementsBancaires);
+  // Le compte se filtre ICI, sur la sortie : les rapprochements et les candidats
+  // restent calculés sur tout le relevé (voir `selecteurs.achats.compte`).
+  const dansLeCompte = (d: Depense): boolean =>
+    retientCompte(filtreCompte, compteDeDepense(d.id, d.compteId, comptesRapproches));
+  const retenues = faits.depenses.filter((d) => dansLaPeriode(d.payeeLe, periode) && dansLeCompte(d));
 
   // Un mouvement qui pointe vers la dépense la rapproche, quel que soit l'état
   // stocké sur la dépense : le rapprochement fait depuis le relevé ne touche
@@ -106,7 +116,8 @@ export function etatAchats(
       depense,
       tva: tvaDeDepense(depense, c),
       rapprochement: effectif === 'en_attente' && reliees.has(depense.id) ? 'rapproche' : effectif,
-      regimeTva: c.regimeTva
+      regimeTva: c.regimeTva,
+      compteId: compteDeDepense(depense.id, depense.compteId, comptesRapproches)
     };
   };
 
@@ -121,15 +132,17 @@ export function etatAchats(
     },
     resume: resumerDepenses(retenues, contexte),
     banqueReliee: soldeEstSuivi(faits),
-    resumeBanque: resumerRapprochement(faits.mouvementsBancaires, ecritures),
+    resumeBanque: resumerRapprochement(
+      faits.mouvementsBancaires.filter((m) => retientCompte(filtreCompte, m.compteId)), ecritures
+    ),
     // Du plus récent au plus ancien : `faits.mouvementsBancaires` suit l'ordre d'import, et un
     // relevé importé en deux fois montrait mai sous juin. `sort` est stable : à date égale, l'ordre
     // d'import (celui du relevé de la banque) reste.
-    mouvements: [...faits.mouvementsBancaires].sort((x, y) => y.date.localeCompare(x.date)),
+    mouvements: faits.mouvementsBancaires.filter((m) => retientCompte(filtreCompte, m.compteId)).sort((x, y) => y.date.localeCompare(x.date)),
     candidats: new Map(
       faits.mouvementsBancaires.map((m) => [m.id, candidatsPour(m, ecritures)])
     ),
-    sansDate: faits.depenses.filter((d) => d.payeeLe === null).length
+    sansDate: faits.depenses.filter((d) => d.payeeLe === null && dansLeCompte(d)).length
   };
 }
 

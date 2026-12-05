@@ -2,6 +2,7 @@ import { Montant } from '../components/Montant';
 import type { LigneDepense } from '../../state/selecteurs.achats';
 import type { EtatRapprochement } from '../../domain/calculs/depenses';
 import type { Periode } from '../../domain/calculs/periode';
+import { type Compte, libelleDuCompte } from '../../domain/calculs/comptes';
 import { eurExact } from '../format';
 import styles from './Achats.module.css';
 
@@ -17,8 +18,10 @@ import styles from './Achats.module.css';
  * le clic remonte à la ligne.
  */
 export function RegistreAchats(
-  { lignes, periode, recurrentes, totalTtc, totalTva, onOuvrir }: {
+  { lignes, periode, recurrentes, totalTtc, totalTva, comptes, onOuvrir }: {
     readonly lignes: readonly LigneDepense[];
+    /** Les comptes déclarés : la colonne « Compte » n'existe que s'il y en a, comme dans le handoff. */
+    readonly comptes: readonly Compte[];
     readonly periode: Periode;
     readonly recurrentes: ReadonlySet<string>;
     readonly totalTtc: number;
@@ -37,6 +40,7 @@ export function RegistreAchats(
             <th scope="col" className={styles.numerique}>dont TVA</th>
             <th scope="col">Justificatif</th>
             <th scope="col">Rapprochement</th>
+            {comptes.length > 0 && <th scope="col">Compte</th>}
           </tr>
         </thead>
         <tbody>
@@ -57,7 +61,9 @@ export function RegistreAchats(
                         </span>
                       )}
                     </span>
-                    <span className={styles.ligneMeta}>{depense.libelle || 'Sans libellé'}</span>
+                    <span className={styles.ligneMeta}>
+                      {avecCategorie(depense.categorie, depense.libelle)}
+                    </span>
                   </button>
                 </td>
                 <td className={styles.numerique}><Montant>{eurExact(depense.montantTtc)}</Montant></td>
@@ -77,6 +83,17 @@ export function RegistreAchats(
                     {etat(ligne.rapprochement)}
                   </span>
                 </td>
+                {comptes.length > 0 && (
+                  <td>
+                    {/* Un identifiant sans compte (fichier d'un autre appareil) se dit
+                        « inconnu » : le taire laisserait croire à « non précisé ». */}
+                    {ligne.compteId === null
+                      ? <span className={styles.ligneMeta}>—</span>
+                      : <span className={styles.compte} title={libelleDuCompte(comptes, ligne.compteId) ?? undefined}>
+                        {libelleDuCompte(comptes, ligne.compteId) ?? 'Compte inconnu'}
+                      </span>}
+                  </td>
+                )}
               </tr>
             );
           })}
@@ -88,7 +105,7 @@ export function RegistreAchats(
             </th>
             <td className={styles.numerique}><Montant>{eurExact(totalTtc)}</Montant></td>
             <td className={styles.numerique}><Montant>{eurExact(totalTva)}</Montant></td>
-            <td colSpan={2} />
+            <td colSpan={comptes.length > 0 ? 3 : 2} />
           </tr>
         </tfoot>
       </table>
@@ -117,3 +134,14 @@ function motif(ligne: LigneDepense): string {
   }
 }
 
+
+/**
+ * « Catégorie · libellé », sauf quand le libellé ne fait que redire la catégorie :
+ * « Coworking · Coworking » prend la place de deux mots pour n'en dire qu'un
+ * (relevé sur la capture du registre, lot 39).
+ */
+function avecCategorie(categorie: string | null | undefined, libelle: string): string {
+  const texte = libelle || 'Sans libellé';
+  if (categorie == null) return texte;
+  return texte.trim().toLowerCase() === categorie.toLowerCase() ? texte : `${categorie} · ${texte}`;
+}

@@ -7,6 +7,7 @@
  * (voir pourquoi ci-dessous). Rangé dans `schema.ts`, il faisait passer
  * l'entrée de 80 Ko ; le magasin le charge à la demande, comme les migrations.
  */
+import { estCategorieDepense } from '../domain/calculs/depenses.categories';
 import { MONTANT_MAX } from '../infra/bornes';
 import type { NatureDeclaration } from '../domain/calculs/declarations.declarees';
 import type { PieceAFournir } from '../domain/calculs/pieces';
@@ -38,7 +39,8 @@ const CLES_INTERDITES: ReadonlySet<string> = new Set(['__proto__', 'constructor'
 export function motifRefusExterieur(brut: unknown): string | null {
   return motifRefusFaits(brut) ?? motifRefusChampsDuSchema25(brut) ?? motifRefusChampsDuSchema26(brut)
     ?? motifRefusChampsDuSchema27(brut) ?? motifRefusChampsDuSchema28(brut) ?? motifRefusChampsDuSchema29(brut)
-    ?? motifRefusMouvementsDuCompte(brut) ?? motifRefusChampsDuSchema31(brut) ?? motifRefusValeurs(brut);
+    ?? motifRefusMouvementsDuCompte(brut) ?? motifRefusChampsDuSchema31(brut) ?? motifRefusChampsDuSchema32(brut)
+    ?? motifRefusValeurs(brut);
 }
 
 /**
@@ -57,6 +59,44 @@ function motifRefusMouvementsDuCompte(brut: unknown): string | null {
       || typeof m['nature'] !== 'string'
       || !(NATURES_MOUVEMENT_COMPTE as readonly string[]).includes(m['nature'])) {
       return `Le mouvement du compte n° ${i + 1} est illisible : rien n’a été chargé.`;
+    }
+  }
+  return null;
+}
+
+/**
+ * Les comptes (schéma 32) et le compte porté par chaque opération et chaque
+ * dépense, contrôlés quelle que soit la version annoncée.
+ *
+ * Un `compteId` qui ne désigne aucun compte ne se lirait nulle part : la ligne
+ * sortirait de chaque filtre par compte — y compris de celui qu'elle devrait
+ * alimenter — sans que rien ne dise pourquoi. Deux comptes de même identifiant
+ * se confondraient. Le contrôle est ici, à l'entrée, parce qu'un fichier fabriqué
+ * (ou un autre appareil) est le seul endroit d'où ce désaccord peut venir : la
+ * saisie, elle, n'offre que les comptes qui existent.
+ */
+function motifRefusChampsDuSchema32(brut: unknown): string | null {
+  if (!estObjet(brut)) return null;
+  const ids = new Set<string>();
+  for (const [i, c] of elements(brut['comptes']).entries()) {
+    if (!estObjet(c) || typeof c['id'] !== 'string' || c['id'] === ''
+      || typeof c['libelle'] !== 'string' || c['libelle'].trim() === '' || ids.has(c['id'])) {
+      return `Le compte n° ${i + 1} est illisible ou en double : rien n’a été chargé.`;
+    }
+    ids.add(c['id']);
+  }
+  const designeUnCompte = (v: unknown): boolean => v == null || (typeof v === 'string' && ids.has(v));
+  for (const [cle, nom] of [['mouvementsBancaires', 'L’opération'], ['depenses', 'La dépense']] as const) {
+    for (const [i, e] of elements(brut[cle]).entries()) {
+      if (estObjet(e) && !designeUnCompte(e['compteId'])) {
+        return `${nom} n° ${i + 1} désigne un compte qui n’existe pas : rien n’a été chargé.`;
+      }
+    }
+  }
+  // Une catégorie hors liste ne se lirait sous aucun libellé du registre.
+  for (const [i, d] of elements(brut['depenses']).entries()) {
+    if (estObjet(d) && d['categorie'] != null && !estCategorieDepense(d['categorie'])) {
+      return `La catégorie de la dépense n° ${i + 1} est illisible : rien n’a été chargé.`;
     }
   }
   return null;

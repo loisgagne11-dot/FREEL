@@ -1,0 +1,119 @@
+/** @vitest-environment jsdom */
+
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { dateISO, euros } from '../../domain/types';
+import { type Faits, faitsVides } from '../../state/schema';
+import { useFaits } from '../../state/store';
+import { Releve } from './Releve';
+
+afterEach(cleanup);
+
+beforeEach(() => {
+  useFaits.setState({ faits: faitsVides() });
+  useFaits.getState().initialiser(null);
+  useFaits.setState({ faits: faitsVides() });
+});
+
+const semer = (m: Partial<Faits> = {}): void => useFaits.setState({ faits: { ...faitsVides(), ...m } });
+
+const CSV = 'Date;Libellé;Montant\n15/07/2026;PRLV ABONNEMENT;-120,00\n20/07/2026;FRAIS DE TENUE DE COMPTE;-4,50';
+const OFX = 'OFXHEADER:100\r\nDATA:OFXSGML\r\nVERSION:102\r\nCHARSET:1252\r\n\r\n<OFX><BANKMSGSRSV1><STMTTRNRS><STMTRS><BANKACCTFROM><ACCTID>ACCT-DEMO-0001</BANKACCTFROM><BANKTRANLIST>'
+  + '<STMTTRN><TRNTYPE>DEBIT<DTPOSTED>20260715<TRNAMT>-120.00<FITID>1<NAME>PRLV ABONNEMENT</STMTTRN>'
+  + '<STMTTRN><TRNTYPE>DEBIT<DTPOSTED>20260720<TRNAMT>-4,50<FITID>2<NAME>FRAIS DE TENUE DE COMPTE</STMTTRN>'
+  + '</BANKTRANLIST></STMTRS></STMTTRNRS></BANKMSGSRSV1></OFX>';
+const fichier = (contenu: string, nom: string) => new File([contenu], nom);
+
+describe('importer un relevé sur un compte', () => {
+  it('crée le compte nommé au moment de l’import et y range les opérations', async () => {
+    render(<Releve />);
+    const u = userEvent.setup();
+    await u.selectOptions(screen.getByLabelText('Compte du relevé'), 'Nouveau compte…');
+    await u.type(screen.getByLabelText('Nom du nouveau compte'), 'Compte pro démo');
+    await u.upload(screen.getByLabelText(/Fichier du relevé/i), fichier(CSV, 'releve.csv'));
+    await screen.findByText(/2 opération\(s\) ajoutée\(s\)/);
+    const faits = useFaits.getState().faits;
+    expect(faits.comptes).toHaveLength(1);
+    expect(faits.comptes[0]?.libelle).toBe('Compte pro démo');
+    expect(faits.mouvementsBancaires.every((m) => m.compteId === faits.comptes[0]?.id)).toBe(true);
+  });
+
+  it('un fichier refusé ne laisse pas de compte vide derrière lui', async () => {
+    render(<Releve />);
+    const u = userEvent.setup();
+    await u.selectOptions(screen.getByLabelText('Compte du relevé'), 'Nouveau compte…');
+    await u.type(screen.getByLabelText('Nom du nouveau compte'), 'Compte pro démo');
+    await u.upload(screen.getByLabelText(/Fichier du relevé/i), fichier('Colonne A;Colonne B\n1;2', 'x.csv'));
+    await screen.findByText(/Aucune ligne de titres reconnue/);
+    expect(useFaits.getState().faits.comptes).toEqual([]);
+  });
+
+  it('refuse un nom de compte vide ou déjà pris AVANT de lire le fichier', async () => {
+    semer({ comptes: [{ id: 'cpt-a', libelle: 'Compte pro démo' }] });
+    render(<Releve />);
+    const u = userEvent.setup();
+    await u.selectOptions(screen.getByLabelText('Compte du relevé'), 'Nouveau compte…');
+    await u.type(screen.getByLabelText('Nom du nouveau compte'), 'compte PRO démo');
+    await u.upload(screen.getByLabelText(/Fichier du relevé/i), fichier(CSV, 'releve.csv'));
+    await screen.findByText('Un compte porte déjà ce nom.');
+    expect(useFaits.getState().faits.mouvementsBancaires).toHaveLength(0);
+  });
+
+  it('lit un fichier OFX par le même chemin, et le dit dans ce qu’il a compris', async () => {
+    semer({ comptes: [{ id: 'cpt-a', libelle: 'Compte pro démo' }] });
+    render(<Releve />);
+    const u = userEvent.setup();
+    await u.upload(screen.getByLabelText(/Fichier du relevé/i), fichier(OFX, 'releve.ofx'));
+    await screen.findByText(/2 opération\(s\) ajoutée\(s\)/);
+    expect(screen.getByText('Balise montant').nextSibling?.textContent).toBe('TRNAMT');
+    // Un seul compte déclaré : il est préchoisi, et visible dans la liste.
+    expect(useFaits.getState().faits.mouvementsBancaires.every((m) => m.compteId === 'cpt-a')).toBe(true);
+  });
+
+  it('réimporter, avec son compte, un relevé d’avant les comptes rattache sans dupliquer', async () => {
+    const lignes = [
+      { id: 'm1', date: '2026-07-15', libelle: 'PRLV ABONNEMENT', montant: -120, rapprocheAvec: null, sansContrepartie: null, ignoree: false },
+      { id: 'm2', date: '2026-07-20', libelle: 'FRAIS DE TENUE DE COMPTE', montant: -4.5, rapprocheAvec: null, sansContrepartie: null, ignoree: false }
+    ];
+    semer({ comptes: [{ id: 'cpt-a', libelle: 'Compte pro démo' }], mouvementsBancaires: lignes as unknown as Faits['mouvementsBancaires'] });
+    render(<Releve />);
+    const u = userEvent.setup();
+    await u.upload(screen.getByLabelText(/Fichier du relevé/i), fichier(CSV, 'releve.csv'));
+    await screen.findByText(/dont 2 rattachée\(s\) au compte « Compte pro démo »/);
+    const faits = useFaits.getState().faits;
+    expect(faits.mouvementsBancaires).toHaveLength(2);
+    expect(faits.mouvementsBancaires.every((m) => m.compteId === 'cpt-a')).toBe(true);
+  });
+});
+
+describe('le filtre par compte du relevé', () => {
+  it('ne montre que les opérations du compte choisi, et nomme le compte sur chaque ligne', async () => {
+    const mv = (id: string, libelle: string, compteId: string | null) =>
+      ({ id, date: '2026-07-15', libelle, montant: euros(-10), rapprocheAvec: null, sansContrepartie: null, ignoree: false, compteId });
+    semer({
+      comptes: [{ id: 'cpt-a', libelle: 'Compte pro démo' }, { id: 'cpt-b', libelle: 'Compte perso démo' }],
+      mouvementsBancaires: [mv('1', 'LIGNE PRO', 'cpt-a'), mv('2', 'LIGNE PERSO', 'cpt-b'), mv('3', 'LIGNE LIBRE', null)] as unknown as Faits['mouvementsBancaires']
+    });
+    render(<Releve />);
+    const u = userEvent.setup();
+    expect(screen.getByText('LIGNE PRO')).toBeTruthy();
+    expect(screen.getByText('LIGNE PERSO')).toBeTruthy();
+
+    const filtre = screen.getByRole('group', { name: 'Compte' });
+    await u.click(within(filtre).getByRole('button', { name: 'Compte perso démo' }));
+    await waitFor(() => expect(screen.queryByText('LIGNE PRO')).toBeNull());
+    expect(screen.getByText('LIGNE PERSO')).toBeTruthy();
+    expect(screen.queryByText('LIGNE LIBRE')).toBeNull();
+
+    await u.click(within(filtre).getByRole('button', { name: 'Non précisé' }));
+    expect(await screen.findByText('LIGNE LIBRE')).toBeTruthy();
+    expect(screen.queryByText('LIGNE PERSO')).toBeNull();
+  });
+
+  it('n’offre aucun filtre tant qu’aucun compte n’est déclaré', () => {
+    semer({ mouvementsBancaires: [{ id: '1', date: dateISO('2026-07-15'), libelle: 'X', montant: euros(-10), rapprocheAvec: null, sansContrepartie: null, ignoree: false }] });
+    render(<Releve />);
+    expect(screen.queryByRole('group', { name: 'Compte' })).toBeNull();
+  });
+});

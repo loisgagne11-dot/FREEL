@@ -7,9 +7,14 @@ import {
 } from '../../state/ecritures.achats';
 import { type LigneDepense, etatAchats } from '../../state/selecteurs.achats';
 import { fournisseurDepuisLibelle, suiviRapprochement, tuilesAchats } from '../../state/selecteurs.achats.suivi';
+import {
+  type FiltreCompte, TOUS_LES_COMPTES, aDesLignesSansCompte
+} from '../../state/selecteurs.achats.compte';
 import { moisCourant, regimeTvaAu } from '../../state/selecteurs';
+import { CATEGORIES_DEPENSE, estCategorieDepense } from '../../domain/calculs/depenses.categories';
 import { depensesRecurrentes } from '../../domain/calculs/depenses.recurrence';
 import type { MouvementBancaire } from '../../domain/calculs/banque';
+import { libelleDuCompte } from '../../domain/calculs/comptes';
 import { BlocRapprochement } from './Achats.rapprochement';
 import { RegistreAchats } from './Achats.registre';
 import type { Depense } from '../../state/schema';
@@ -24,6 +29,7 @@ import {
 } from '../../infra/justificatifs';
 import { Greet } from '../components/Greet';
 import { BarrePeriode } from '../components/BarrePeriode';
+import { SegmentCompte } from '../components/SegmentCompte';
 import {
   type Granularite, ancreDuMois, decalerMois, periodeCourante
 } from '../../domain/calculs/periode';
@@ -140,8 +146,11 @@ export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois 
   const ancre = useMemo(() => ancreDuMois(mois), [mois]);
   const periode = useMemo(() => periodeCourante(granularite, ancre), [granularite, ancre]);
 
-  const etat = useMemo(() => etatAchats(faits, new Date(), periode), [faits, periode]);
-  const suivi = useMemo(() => suiviRapprochement(faits, periode), [faits, periode]);
+  /* Le filtre par compte restreint les FAITS, puis tout se calcule dessus : les
+     tuiles et le registre ne peuvent pas se contredire. Voir `selecteurs.achats.compte`. */
+  const [filtreCompte, setFiltreCompte] = useState<FiltreCompte>(TOUS_LES_COMPTES);
+  const etat = useMemo(() => etatAchats(faits, new Date(), periode, filtreCompte), [faits, periode, filtreCompte]);
+  const suivi = useMemo(() => suiviRapprochement(faits, periode, undefined, filtreCompte), [faits, periode, filtreCompte]);
   const recurrentes = useMemo(() => depensesRecurrentes(faits.depenses), [faits.depenses]);
   const tuiles = useMemo(() => tuilesAchats(etat, suivi, recurrentes), [etat, suivi, recurrentes]);
   // Par `trouver` et non dans `etat.lignes` : la dépense qu'on vient de créer
@@ -177,6 +186,14 @@ export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois 
         periode={periode}
         onGranularite={setGranularite}
         onDecaler={(pas) => changerMois(decalerMois(mois, pas * MOIS_PAR_PAS[granularite]))}
+        droite={(
+          <SegmentCompte
+            comptes={faits.comptes}
+            valeur={filtreCompte}
+            sansCompte={aDesLignesSansCompte(faits)}
+            onChoisir={setFiltreCompte}
+          />
+        )}
       />
 
       <div className={styles.grille}>
@@ -314,6 +331,7 @@ export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois 
                 recurrentes={recurrentes}
                 totalTtc={etat.resume.totalTtc}
                 totalTva={etat.resume.tvaRecuperable}
+                comptes={faits.comptes}
                 onOuvrir={(id) => setPanneau({ type: 'detail', id })}
               />
             )}
@@ -431,6 +449,7 @@ function DetailDepense(
   const rapprocheeAuReleve = useFaits(
     (e) => e.faits.mouvementsBancaires.some((m) => m.rapprocheAvec === depense.id)
   );
+  const comptes = useFaits((e) => e.faits.comptes);
   const [retour, setRetour] = useState<Retour>(null);
   const [enCours, setEnCours] = useState(false);
   const idChamp = useId();
@@ -486,6 +505,14 @@ function DetailDepense(
         <Fait terme="Montant TTC" valeur={eurExact(depense.montantTtc)} />
         <Fait terme="Taux de TVA" valeur={`${(depense.tauxTva * 100).toFixed(1).replace('.', ',')} %`} />
         <Fait terme="Provenance" valeur={libelleProvenance(depense.provenance)} />
+        <Fait terme="Catégorie" valeur={depense.categorie ?? 'Non classée'} />
+        {comptes.length > 0 && (
+          <Fait
+            terme="Compte"
+            valeur={libelleDuCompte(comptes, ligne.compteId)
+              ?? (ligne.compteId === null ? 'Non précisé' : 'Compte inconnu')}
+          />
+        )}
         <Fait
           terme="Régime au paiement"
           valeur={ligne.regimeTva === 'franchise' ? 'Franchise en base' : 'Assujetti à la TVA'}
@@ -533,6 +560,22 @@ function DetailDepense(
           id={`${idChamp}-fichier`}
           type="file"
           accept="application/pdf,image/jpeg,image/png,image/heic,image/webp"
+          disabled={enCours}
+          onChange={(e) => {
+            const fichier = e.target.files?.[0];
+            if (fichier) void deposer(fichier);
+          }}
+        />
+
+        {/* Sur téléphone, `capture` ouvre l'appareil photo d'un geste. Il reste un
+            second déclencheur et ne remplace pas le premier : `capture` seul
+            interdirait de choisir un reçu déjà dans la galerie ou un PDF. */}
+        <label className={styles.champFichier} htmlFor={`${idChamp}-photo`}>Photographier la pièce</label>
+        <input
+          id={`${idChamp}-photo`}
+          type="file"
+          accept="image/*"
+          capture="environment"
           disabled={enCours}
           onChange={(e) => {
             const fichier = e.target.files?.[0];
@@ -666,7 +709,7 @@ function libelleProvenance(p: ProvenanceFournisseur): string {
  * la ressaisir, et tout ce travail-là était perdu.
  */
 type ChampsDepense = Pick<
-  Depense, 'libelle' | 'fournisseur' | 'provenance' | 'montantTtc' | 'tauxTva' | 'payeeLe'
+  Depense, 'libelle' | 'fournisseur' | 'provenance' | 'montantTtc' | 'tauxTva' | 'payeeLe' | 'compteId' | 'categorie'
 >;
 
 /** Ce qu'une opération du relevé donne au formulaire : à relire, pas à croire. */
@@ -675,7 +718,9 @@ function prefillDepuis(m: MouvementBancaire): Prefill {
     libelle: fournisseurDepuisLibelle(m.libelle),
     fournisseur: fournisseurDepuisLibelle(m.libelle),
     montant: String(Math.abs(m.montant)),
-    date: m.date
+    date: m.date,
+    // Le compte de l'opération : c'est lui qui l'emporte de toute façon.
+    compteId: m.compteId ?? null
   };
 }
 
@@ -684,6 +729,7 @@ interface Prefill {
   readonly fournisseur: string;
   readonly montant: string;
   readonly date: string;
+  readonly compteId: string | null;
 }
 
 function FormulaireDepense(
@@ -709,6 +755,9 @@ function FormulaireDepense(
   const [provenance, setProvenance] = useState<ProvenanceFournisseur>(
     initiale?.provenance ?? 'france'
   );
+  const comptes = useFaits((e) => e.faits.comptes);
+  const [compteId, setCompteId] = useState<string>(initiale?.compteId ?? prefill?.compteId ?? '');
+  const [categorie, setCategorie] = useState<string>(initiale?.categorie ?? '');
   const [erreur, setErreur] = useState<string | null>(null);
 
   function soumettre(evenement: React.FormEvent): void {
@@ -730,7 +779,12 @@ function FormulaireDepense(
       provenance,
       montantTtc: euros(valeur),
       tauxTva: ratio(points / 100),
-      payeeLe: /^\d{4}-\d{2}-\d{2}$/.test(date) ? dateISO(date) : null
+      payeeLe: /^\d{4}-\d{2}-\d{2}$/.test(date) ? dateISO(date) : null,
+      // Vide : « non précisé ». Un identifiant qui ne désigne plus aucun compte
+      // (jamais offert par la liste) retombe aussi à `null`.
+      compteId: comptes.some((c) => c.id === compteId) ? compteId : null,
+      // Vide : « non classée » — pas « Autre », qui dirait qu'on a regardé.
+      categorie: estCategorieDepense(categorie) ? categorie : null
     });
   }
 
@@ -769,6 +823,22 @@ function FormulaireDepense(
           <option value="hors_ue">Hors Union européenne</option>
         </select>
       </Champ>
+
+      <Champ id={`${idChamp}-categorie`} libelle="Catégorie">
+        <select id={`${idChamp}-categorie`} value={categorie} onChange={(e) => setCategorie(e.target.value)}>
+          <option value="">Non classée</option>
+          {CATEGORIES_DEPENSE.map((c) => <option key={c} value={c}>{c}</option>)}
+        </select>
+      </Champ>
+
+      {comptes.length > 0 && (
+        <Champ id={`${idChamp}-compte`} libelle="Compte">
+          <select id={`${idChamp}-compte`} value={compteId} onChange={(e) => setCompteId(e.target.value)}>
+            <option value="">Non précisé</option>
+            {comptes.map((c) => <option key={c.id} value={c.id}>{c.libelle}</option>)}
+          </select>
+        </Champ>
+      )}
 
       {erreur !== null && <p role="alert" className={styles.verdictDanger}>{erreur}</p>}
 

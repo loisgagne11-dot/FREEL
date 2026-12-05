@@ -106,6 +106,13 @@ export interface MouvementBancaire {
    * tiennent (`ecritures.achats`).
    */
   readonly ignoree: boolean;
+  /**
+   * Le compte d'où vient l'opération (schéma 32), par identifiant — `null` :
+   * non précisé (importée avant le schéma 32, ou sans compte choisi).
+   * Facultatif au type pour ne pas obliger chaque constructeur de mouvement à
+   * le dire ; la migration le pose à `null` dans chaque élément.
+   */
+  readonly compteId?: string | null;
 }
 
 /**
@@ -137,6 +144,12 @@ export interface ResultatImport {
   readonly ajoutes: number;
   /** Mouvements déjà présents, écartés pour ne pas doubler le solde. */
   readonly deja: number;
+  /**
+   * Parmi les déjà présents, ceux qui n'avaient pas de compte et qui ont reçu
+   * celui de l'import (schéma 32) : réimporter un relevé d'avant les comptes
+   * est la façon de les rattacher.
+   */
+  readonly rattaches: number;
 }
 
 /**
@@ -145,34 +158,90 @@ export interface ResultatImport {
  * Les mouvements existants ne sont jamais remplacés : un rapprochement déjà
  * tranché par l'utilisateur survit au réimport. C'est la propriété qui rend
  * l'opération sans risque, et donc réellement utilisable.
+ *
+ * ─────────────────────────────────────────────────────────────────────────
+ * LE COMPTE ET L'EMPREINTE (schéma 32)
+ * ─────────────────────────────────────────────────────────────────────────
+ *
+ * Deux contre-exemples tirent en sens contraire, et la règle tient les deux.
+ *
+ *  · Le compte DANS l'identité seule — `compte|empreinte` pour tous : un relevé
+ *    importé avant le schéma 32 (sans compte), réimporté après avoir choisi un
+ *    compte, ne retrouvait pas ses lignes. Chacune se doublait, et le solde
+ *    avec elle.
+ *  · Le compte HORS de l'identité — l'empreinte seule : le même prélèvement de
+ *    9,99 € au même libellé le même jour, passé sur deux comptes, se lisait
+ *    comme un réimport. La seconde ligne était écartée « déjà présente » et le
+ *    solde de ce compte manquait 9,99 € sans que rien ne le dise.
+ *
+ * Donc : une ligne est « déjà présente » si une opération de même empreinte
+ * existe sur le MÊME compte. Une opération SANS compte (d'avant le schéma 32,
+ * ou importée sans en choisir) est reconnue — et reçoit alors le compte de
+ * l'import : c'est ce qui permet de rattacher l'existant sans le ressaisir, et
+ * ce qui empêche qu'une opération sans compte « avale » à son tour la ligne
+ * d'un autre compte. Le rapprochement et le motif déjà posés ne bougent pas.
+ *
+ * L'identifiant d'une opération sans compte reste l'empreinte seule (rien
+ * d'existant ne change de nom) ; celui d'une opération créée sur un compte la
+ * préfixe du compte, pour que deux comptes puissent porter la même empreinte.
+ * L'empreinte est la même pour le CSV et pour l'OFX : une opération vue dans
+ * les deux formats est la même opération.
  */
 export function importerMouvements(
   existants: readonly MouvementBancaire[],
-  lignes: readonly { readonly date: DateISO; readonly libelle: string; readonly montant: Euros }[]
+  lignes: readonly { readonly date: DateISO; readonly libelle: string; readonly montant: Euros }[],
+  compteId: string | null = null
 ): ResultatImport {
-  const connus = new Map(existants.map((m) => [m.id, m]));
+  const liste: MouvementBancaire[] = [...existants];
+  // Index par empreinte : un relevé de 5 000 lignes ne doit pas coûter 25 millions de comparaisons.
+  const parEmpreinte = new Map<string, number[]>();
+  const indexer = (m: MouvementBancaire, i: number): void => {
+    const e = empreinteMouvement(m.date, m.montant, m.libelle);
+    parEmpreinte.set(e, [...(parEmpreinte.get(e) ?? []), i]);
+  };
+  liste.forEach(indexer);
+
   let ajoutes = 0;
   let deja = 0;
+  let rattaches = 0;
 
   for (const ligne of lignes) {
-    const id = empreinteMouvement(ligne.date, ligne.montant, ligne.libelle);
-    if (connus.has(id)) { deja += 1; continue; }
-    connus.set(id, {
+    const empreinte = empreinteMouvement(ligne.date, ligne.montant, ligne.libelle);
+    const candidats = parEmpreinte.get(empreinte) ?? [];
+    const memeCompte = candidats.find((i) => (liste[i]?.compteId ?? null) === compteId);
+    if (memeCompte !== undefined) { deja += 1; continue; }
+    // Sans compte à poser, toute opération de même empreinte est « déjà là » :
+    // importer sans choisir ne crée pas de doublon d'un relevé déjà rattaché.
+    const sansCompte = compteId === null
+      ? candidats[0]
+      : candidats.find((i) => (liste[i]?.compteId ?? null) === null);
+    if (sansCompte !== undefined) {
+      deja += 1;
+      const m = liste[sansCompte];
+      if (m !== undefined && compteId !== null) { liste[sansCompte] = { ...m, compteId }; rattaches += 1; }
+      continue;
+    }
+    const id = compteId === null ? empreinte : `${compteId}|${empreinte}`;
+    const nouveau: MouvementBancaire = {
       id,
       date: ligne.date,
       libelle: ligne.libelle,
       montant: ligne.montant,
       rapprocheAvec: null,
       sansContrepartie: null,
-      ignoree: false
-    });
+      ignoree: false,
+      compteId
+    };
+    liste.push(nouveau);
+    indexer(nouveau, liste.length - 1);
     ajoutes += 1;
   }
 
   return {
-    mouvements: [...connus.values()].sort((a, b) => b.date.localeCompare(a.date)),
+    mouvements: liste.sort((a, b) => b.date.localeCompare(a.date)),
     ajoutes,
-    deja
+    deja,
+    rattaches
   };
 }
 
