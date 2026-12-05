@@ -248,3 +248,42 @@ describe('archive des justificatifs', () => {
     expect(lue.manifeste).toEqual(JSON.parse(JSON.stringify(manifeste)) as Manifeste);
   });
 });
+
+describe('archive d’une seule année', () => {
+  async function pret() {
+    const s = stockageMemoireJustificatifs();
+    await pieceDe(s, 'depense', 'd1', 1);                 // 2026
+    await pieceDe(s, 'depense', 'd2', 2, 'ancienne.pdf'); // 2025 : hors de l'année
+    await pieceDe(s, 'recette', 'r1', 3, 'vente.pdf');    // 2026
+    await pieceDe(s, 'depense', 'disparue', 4, 'orpheline.pdf'); // sans fait : sans année
+    return s;
+  }
+
+  it('ne contient que les pièces et les faits de l’année, jamais les autres', async () => {
+    const { archive, manifeste, bilan } = await construireArchive(faitsDemo(), await pret(), MAINTENANT, 2026);
+    expect(manifeste.annee).toBe(2026);
+    expect(manifeste.pieces.map((p) => p.nomFichier).sort()).toEqual(['facture.pdf', 'vente.pdf']);
+    expect(bilan.pieces).toBe(2);
+    const noms = (await lireZip(archive)).map((e) => e.nom);
+    expect(noms).toContain('freel-faits-2026.json');
+    expect(noms).not.toContain('freel-donnees.json');
+    expect(noms.some((n) => n.includes('2025'))).toBe(false);
+    const entree = (await lireZip(archive)).find((e) => e.nom === 'freel-faits-2026.json')!;
+    const extrait = JSON.parse(await (await entree.lire()).text()) as { depenses: { id: string }[]; recettes: { id: string }[] };
+    expect(extrait.depenses.map((d) => d.id)).toEqual(['d1']);
+    expect(extrait.recettes.map((r) => r.id)).toEqual(['r1']);
+  });
+
+  // Une archive d'une année restaurée « remplacerait » toute l'activité par une
+  // seule année : la restauration, qui est le même bouton que la sauvegarde, la refuse.
+  it('est refusée à la restauration, avec une phrase qui dit pourquoi', async () => {
+    const { archive } = await construireArchive(faitsDemo(), await pret(), MAINTENANT, 2026);
+    await expect(lireArchive(archive)).rejects.toThrow(/ne couvre qu’une année/);
+  });
+
+  it('le LISEZMOI dit qu’elle est non restaurable', async () => {
+    const { archive } = await construireArchive(faitsDemo(), await pret(), MAINTENANT, 2026);
+    const lisezmoi = (await lireZip(archive)).find((e) => e.nom === 'LISEZMOI.txt')!;
+    expect(await (await lisezmoi.lire()).text()).toMatch(/NON RESTAURABLE/);
+  });
+});

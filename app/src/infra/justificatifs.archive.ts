@@ -17,6 +17,7 @@
  *   supprime rien : elle ne peut donc que réparer.
  */
 
+import { anneeDeLaDate } from './justificatifs.annee';
 import { ErreurArchive, type EntreeLue, ecrireZip, lireZip, nomDeFichierSur } from './archive.zip';
 import {
   type MetaJustificatif, type StockageJustificatifs, TAILLE_MAX_OCTETS, empreinteDe, typeAccepte
@@ -58,6 +59,14 @@ export interface Manifeste {
   readonly application: 'FREEL';
   readonly produiteLe: string;
   readonly pieces: readonly PieceDuManifeste[];
+  /**
+   * Présents seulement sur l'archive d'UNE année : `restaurable: false` est ce
+   * qui la fait refuser par la restauration (`lireArchive`). Elle ne porte pas
+   * toutes les pièces ni tous les faits : la restaurer « remplacerait » une
+   * activité entière par une seule année.
+   */
+  readonly annee?: number;
+  readonly restaurable?: false;
 }
 
 export interface BilanArchive {
@@ -69,6 +78,10 @@ export interface BilanArchive {
 }
 
 /** Même esprit que `nomSauvegarde` : lisible, daté, jamais de nom vide. */
+export function nomDeLArchiveAnnee(nomEntreprise: string, annee: number): string {
+  return nomDeLArchive(nomEntreprise, `annee-${annee}`);
+}
+
 export function nomDeLArchive(nomEntreprise: string, jour: string): string {
   const nom = nomEntreprise.trim().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
   return `freel-${nom === '' ? 'donnees' : nom.toLowerCase()}-archive-${jour}.zip`;
@@ -148,7 +161,7 @@ function cheminDe(
       ext, pris
     );
   }
-  const annee = fait.date === null ? 'sans-date' : fait.date.slice(0, 4);
+  const annee = anneeDeLaDate(fait.date);
   const dossier = `justificatifs/${nomDeFichierSur(annee)}/`
     + `${meta.fait.nature === 'depense' ? 'depenses' : 'recettes'}/`;
   return cheminLibre(
@@ -168,12 +181,20 @@ function lisezmoi(manifeste: Manifeste, bilan: BilanArchive): string {
     manifeste.pieces.filter(pred).map((p) => `  - ${p.nomFichier}`).join('\n');
   const liste = (titre: string, n: number, pred: (p: PieceDuManifeste) => boolean): string =>
     n === 0 ? '' : `\n${titre} :\n${noms(pred)}\n`;
+  const annuelle = manifeste.annee !== undefined;
   return [
-    'ARCHIVE DES JUSTIFICATIFS — FREEL',
+    annuelle
+      ? `ARCHIVE DE L’ANNÉE ${manifeste.annee} — FREEL — NON RESTAURABLE`
+      : 'ARCHIVE DES JUSTIFICATIFS — FREEL',
     `Produite le ${manifeste.produiteLe}.`,
+    ...(annuelle
+      ? ['', 'Cette archive se LIT : elle est faite pour ton comptable. Elle ne contient que les faits et les pièces de l’année, et FREEL refuse de la restaurer. Pour une sauvegarde complète, utilise l’archive complète.']
+      : []),
     '',
     'CONTENU',
-    `- ${CHEMIN_FAITS} : les données de l’application (même contenu que la sauvegarde JSON).`,
+    annuelle
+      ? `- ${cheminFaitsAnnee(manifeste.annee!)} : les recettes et les dépenses de l’année.`
+      : `- ${CHEMIN_FAITS} : les données de l’application (même contenu que la sauvegarde JSON).`,
     `- ${CHEMIN_MANIFESTE} : la liste des pièces, avec nom d’origine, empreinte, date de dépôt, fait rattaché et état.`,
     '- justificatifs/ : les pièces elles-mêmes.',
     '',
@@ -200,8 +221,16 @@ function lisezmoi(manifeste: Manifeste, bilan: BilanArchive): string {
 
 // ── Construction ────────────────────────────────────────────────────────
 
+export const cheminFaitsAnnee = (annee: number): string => `freel-faits-${annee}.json`;
+
+/**
+ * `annee` : l'archive d'une seule année — les faits de l'année et les pièces
+ * qui les justifient, marquée non restaurable. Les pièces sans fait ou sans date
+ * n'y sont pas : sans année, elles n'appartiennent à aucune. Elle ne touche pas à
+ * la liste des pièces archivées : seule l'archive complète garantit une copie.
+ */
 export async function construireArchive(
-  faits: Faits, stockage: StockageJustificatifs, maintenant: Date
+  faits: Faits, stockage: StockageJustificatifs, maintenant: Date, annee?: number
 ): Promise<{ readonly archive: Blob; readonly bilan: BilanArchive; readonly manifeste: Manifeste }> {
   const metas = await stockage.lister();
   const pieces: PieceDuManifeste[] = [];
@@ -214,10 +243,20 @@ export async function construireArchive(
     ({ nom, contenu: new Blob([encodeur.encode(s)]), date: maintenant });
 
   async function* entrees(): AsyncGenerator<EntreeZip> {
-    yield texte(CHEMIN_FAITS, JSON.stringify(faits, null, 2));
+    if (annee === undefined) {
+      yield texte(CHEMIN_FAITS, JSON.stringify(faits, null, 2));
+    } else {
+      const a = String(annee);
+      yield texte(cheminFaitsAnnee(annee), JSON.stringify({
+        annee,
+        recettes: faits.recettes.filter((r) => anneeDeLaDate(r.emiseLe ?? r.encaisseeLe ?? null) === a),
+        depenses: faits.depenses.filter((d) => anneeDeLaDate(d.payeeLe) === a)
+      }, null, 2));
+    }
 
     for (const meta of metas) {
       const fait = resoudreFait(faits, meta.fait.nature, meta.fait.id);
+      if (annee !== undefined && (fait === null || anneeDeLaDate(fait.date) !== String(annee))) continue;
       const base = {
         id: meta.id, nomFichier: meta.nomFichier, typeMime: meta.typeMime,
         taille: meta.taille, empreinte: meta.empreinte, deposeLe: meta.deposeLe,
@@ -252,7 +291,8 @@ export async function construireArchive(
 
     manifeste = {
       format: FORMAT_ARCHIVE, application: 'FREEL',
-      produiteLe: maintenant.toISOString(), pieces
+      produiteLe: maintenant.toISOString(), pieces,
+      ...(annee === undefined ? {} : { annee, restaurable: false as const })
     };
     bilan = {
       pieces: pieces.length,
@@ -279,6 +319,8 @@ export interface ArchiveLue {
 }
 
 const PAS_UNE_ARCHIVE = 'Ce fichier ZIP n’est pas une archive de l’application.';
+const ANNUELLE_NON_RESTAURABLE =
+  'Cette archive ne couvre qu’une année et ne se restaure pas : elle est faite pour être lue. Pour restaurer, utilise l’archive complète ou la sauvegarde JSON.';
 const TROP_RECENTE =
   'Cette archive vient d’une version plus récente de l’application : mets l’application à jour avant de la restaurer.';
 
@@ -317,7 +359,14 @@ export async function lireArchive(
   const entrees = new Map(liste.map((e) => [e.nom, e] as const));
   const eManifeste = entrees.get(CHEMIN_MANIFESTE);
   const eFaits = entrees.get(CHEMIN_FAITS);
-  if (!eManifeste || !eFaits) throw new ErreurArchive(PAS_UNE_ARCHIVE);
+  if (!eManifeste) throw new ErreurArchive(PAS_UNE_ARCHIVE);
+  // L'archive d'une année n'a pas de bloc de faits complet : sans ce test elle
+  // serait refusée comme « pas une archive », sans dire pourquoi.
+  if (!eFaits) {
+    const brutM = await jsonDe(eManifeste);
+    if (estObjet(brutM) && brutM['restaurable'] === false) throw new ErreurArchive(ANNUELLE_NON_RESTAURABLE);
+    throw new ErreurArchive(PAS_UNE_ARCHIVE);
+  }
   // Lot 59 : le manifeste et les faits sont lus en mémoire, en entier ; leur
   // taille se vérifie AVANT, sur ce que l'annuaire annonce.
   for (const e of [eManifeste, eFaits]) {
@@ -330,6 +379,7 @@ export async function lireArchive(
     throw new ErreurArchive(PAS_UNE_ARCHIVE);
   }
   if (brut['format'] > FORMAT_ARCHIVE) throw new ErreurArchive(TROP_RECENTE);
+  if (brut['restaurable'] === false) throw new ErreurArchive(ANNUELLE_NON_RESTAURABLE);
   if (brut['format'] !== FORMAT_ARCHIVE || brut['application'] !== 'FREEL'
       || !estTexte(brut['produiteLe']) || !Array.isArray(brut['pieces'])
       || !brut['pieces'].every(pieceValide)) {

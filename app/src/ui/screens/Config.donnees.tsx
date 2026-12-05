@@ -15,6 +15,7 @@ import { lireDerniereArchive } from '../../infra/archive.derniere';
 import { ErreurArchive } from '../../infra/archive.zip';
 import { TAILLE_MAX_SAUVEGARDE, motifTropVolumineux } from '../../infra/bornes';
 import { RangeeArchive } from './Config.donnees.archive';
+import { RangeeArchiveAnnee } from './Config.donnees.archive.annee';
 import { RangeePiecesSansFait } from './Config.donnees.pieces';
 import { PanneauEffacerAppareil } from './EffacerAppareil';
 import styles from './Config.module.css';
@@ -171,6 +172,8 @@ export function Donnees(
           faits={faits} stockage={stockage} metas={metas} derniere={derniere}
           onFaite={relirePieces}
         />
+
+        <RangeeArchiveAnnee faits={faits} stockage={stockage} metas={metas} />
 
         <RangeePiecesSansFait faits={faits} stockage={stockage} metas={metas} onChange={relirePieces} />
 

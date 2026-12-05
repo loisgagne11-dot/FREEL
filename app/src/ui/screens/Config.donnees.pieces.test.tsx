@@ -87,3 +87,23 @@ describe('supprimer une pièce que plus rien ne désigne', () => {
     expect(screen.queryByText(/Pièces que plus rien ne désigne/)).toBeNull();
   });
 });
+
+describe('l’archive d’une année', () => {
+  it('part en téléchargement sans compter comme une sauvegarde : ni date, ni pièces archivées', async () => {
+    const stockage = stockageMemoireJustificatifs();
+    useFaits.setState({ faits: { ...faitsVides(), depenses: [{
+      id: 'dep-1', libelle: 'Abonnement', fournisseur: 'Fournisseur démo', provenance: 'france',
+      montantTtc: 89 as never, tauxTva: 0.2 as never, payeeLe: '2026-03-14' as never,
+      justificatifId: null, rapprochement: 'en_attente'
+    }] } });
+    render(<FournisseurToasts><Donnees stockage={stockage} /></FournisseurToasts>);
+    const u = userEvent.setup();
+
+    await u.click(await screen.findByRole('button', { name: 'Créer l’archive 2026' }));
+    await waitFor(() => expect(telecharges).toHaveLength(1));
+    expect(telecharges[0]).toMatch(/archive-annee-2026\.zip$/);
+    expect(screen.getByText(/Non restaurable/)).toBeTruthy();
+    expect(localStorage.getItem(CLE_DERNIERE_ARCHIVE)).toBeNull();
+    expect(localStorage.getItem(CLE_PIECES_ARCHIVEES)).toBeNull();
+  });
+});
