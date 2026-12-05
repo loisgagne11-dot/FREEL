@@ -126,6 +126,7 @@ export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois 
    * `#/achats/releve` y mène — voir `redirection`.
    */
   const { sousRoute } = useRoute();
+  const [photoInitiale, setPhotoInitiale] = useState<{ readonly id: string; readonly fichier: File } | null>(null);
   const [panneau, setPanneau] = useState<Panneau>(
     sousRoute === 'depense' ? { type: 'ajout' } : sousRoute === 'photo' ? { type: 'ajout', photoDabord: true } : { type: 'ferme' }
   );
@@ -368,8 +369,10 @@ export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois 
         {alertePiece !== null && <p role="alert" className={styles.verdictDanger}>{alertePiece}</p>}
         {selection !== null && (
           <DetailDepense
+            key={selection.depense.id}
             ligne={selection}
             stockage={stockage}
+            photoInitiale={photoInitiale?.id === selection.depense.id ? photoInitiale.fichier : null}
             banqueReliee={etat.banqueReliee}
             onAttacher={(idJustificatif) =>
               attacherJustificatif(selection.depense.id, idJustificatif)}
@@ -402,6 +405,9 @@ export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois 
               // Créée DEPUIS une opération : le lien est posé dans le même
               // geste, sinon l'opération resterait « sans dépense associée ».
               if (depuis !== undefined) rapprocherMouvement(depuis.id, id);
+              // Gardée aussi pour le détail : « Partager la photo… » doit s'y offrir, c'est
+              // le geste du raccourci « photo d'abord ».
+              setPhotoInitiale(photo === null ? null : { id, fichier: photo });
               // La photo n'est déposée qu'ICI, une fois la dépense enregistrée : un
               // ajout abandonné ne laisse aucune pièce orpheline derrière lui.
               setAlertePiece(null);
@@ -462,9 +468,11 @@ function etiquetteRapprochement(etat: EtatRapprochement): string {
 type Retour = { readonly ton: 'succes' | 'echec'; readonly texte: string } | null;
 
 function DetailDepense(
-  { ligne, stockage, banqueReliee, onAttacher, onLien, onRapprocher, onCorriger, onSupprimer }: {
+  { ligne, stockage, photoInitiale, banqueReliee, onAttacher, onLien, onRapprocher, onCorriger, onSupprimer }: {
     ligne: LigneDepense;
     stockage: StockageJustificatifs;
+    /** La photo prise à l'ajout (« photo d'abord »), à partager depuis ce détail. */
+    photoInitiale: File | null;
     banqueReliee: boolean;
     onAttacher: (idJustificatif: string | null) => void;
     onLien: (lien: string | null) => void;
@@ -483,7 +491,7 @@ function DetailDepense(
   // La photo prise ici, gardée en mémoire le temps de l'envoyer ailleurs : sans
   // copie dans FREEL (case décochée), elle n'existe nulle part d'autre.
   const [garderCopie, setGarderCopie] = useState(true);
-  const [photo, setPhoto] = useState<File | null>(null);
+  const [photo, setPhoto] = useState<File | null>(photoInitiale);
   const [inviterLien, setInviterLien] = useState(false);
   const idChamp = useId();
 
@@ -615,6 +623,19 @@ function DetailDepense(
           }}
         />
 
+        {/* AVANT le champ photo : la case est lue au moment de la photo, et placée
+            dessous, on la décoche une fois la copie déjà déposée. */}
+        <label className={styles.champFichier}>
+          <input type="checkbox" checked={garderCopie} onChange={(e) => setGarderCopie(e.target.checked)} />
+          {' '}Pour la photo : garder aussi une copie dans FREEL
+        </label>
+        {!garderCopie && (
+          <p className={styles.aide}>
+            Sans copie ici, il n’y a ni empreinte ni preuve que la pièce n’a pas changé, et la TVA
+            de cet achat ne sera pas récupérable&nbsp;: seul le lien reste.
+          </p>
+        )}
+
         {/* Sur téléphone, `capture` ouvre l'appareil photo d'un geste. Il reste un
             second déclencheur et ne remplace pas le premier : `capture` seul
             interdirait de choisir un reçu déjà dans la galerie ou un PDF. */}
@@ -630,19 +651,9 @@ function DetailDepense(
             if (fichier) prendrePhoto(fichier);
           }}
         />
-        <label className={styles.champFichier}>
-          <input type="checkbox" checked={garderCopie} onChange={(e) => setGarderCopie(e.target.checked)} />
-          {' '}Garder aussi une copie dans FREEL
-        </label>
-        {!garderCopie && (
-          <p className={styles.aide}>
-            Sans copie ici, il n’y a ni empreinte ni preuve que la pièce n’a pas changé, et la TVA
-            de cet achat ne sera pas récupérable&nbsp;: seul le lien reste.
-          </p>
-        )}
         {photo !== null && peutPartagerFichier(photo) && (
           <button type="button" className={styles.action} disabled={enCours} onClick={() => void envoyerPhoto()}>
-            Envoyer vers OneDrive
+            Partager la photo… (OneDrive, par exemple)
           </button>
         )}
 

@@ -67,7 +67,7 @@ describe('Achats — photo envoyée vers OneDrive', () => {
 
     await u.upload(screen.getByLabelText('Photographier la pièce'), photo());
     await waitFor(() => expect(useFaits.getState().faits.depenses[0]?.justificatifId ?? null).not.toBeNull());
-    await u.click(await screen.findByRole('button', { name: 'Envoyer vers OneDrive' }));
+    await u.click(await screen.findByRole('button', { name: /Partager la photo/ }));
 
     expect(share).toHaveBeenCalledTimes(1);
     expect(await screen.findByText(/Copier le lien, puis colle-le ici/)).toBeTruthy();
@@ -84,10 +84,10 @@ describe('Achats — photo envoyée vers OneDrive', () => {
     const u = userEvent.setup();
     await ouvrirDetail(u);
 
-    await u.click(screen.getByLabelText('Garder aussi une copie dans FREEL'));
+    await u.click(screen.getByLabelText('Pour la photo : garder aussi une copie dans FREEL'));
     expect(screen.getByText(/ni empreinte ni preuve/)).toBeTruthy();
     await u.upload(screen.getByLabelText('Photographier la pièce'), photo());
-    await u.click(await screen.findByRole('button', { name: 'Envoyer vers OneDrive' }));
+    await u.click(await screen.findByRole('button', { name: /Partager la photo/ }));
 
     expect(share).toHaveBeenCalledTimes(1);
     expect(await stockage.lister()).toHaveLength(0);
@@ -101,7 +101,7 @@ describe('Achats — photo envoyée vers OneDrive', () => {
     const u = userEvent.setup();
     await ouvrirDetail(u);
     await u.upload(screen.getByLabelText('Photographier la pièce'), photo());
-    await u.click(await screen.findByRole('button', { name: 'Envoyer vers OneDrive' }));
+    await u.click(await screen.findByRole('button', { name: /Partager la photo/ }));
     expect(screen.queryByText(/Copier le lien, puis colle-le ici/)).toBeNull();
   });
 
@@ -111,6 +111,35 @@ describe('Achats — photo envoyée vers OneDrive', () => {
     const u = userEvent.setup();
     await ouvrirDetail(u);
     await u.upload(screen.getByLabelText('Photographier la pièce'), photo());
-    expect(screen.queryByRole('button', { name: 'Envoyer vers OneDrive' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Partager la photo/ })).toBeNull();
+  });
+
+  // Le raccourci « photo d'abord » : la photo est prise à l'ajout, et c'est le détail
+  // qui s'ouvre ensuite — le partage doit s'y offrir, pas seulement après une
+  // seconde photo.
+  it('une photo prise à l’ajout peut être partagée depuis le détail qui s’ouvre ensuite', async () => {
+    const share = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal('navigator', { ...navigator, canShare: () => true, share });
+    render(<Achats stockage={stockageMemoireJustificatifs()} mois={mois('2026-09')} />);
+    const u = userEvent.setup();
+    await u.click(screen.getByRole('button', { name: 'Ajouter une dépense' }));
+    await u.type(await screen.findByLabelText('Libellé'), 'Matériel');
+    await u.type(screen.getByLabelText('Montant TTC (€)'), '50');
+    await u.upload(screen.getByLabelText('Photo de la pièce'), photo());
+    await u.click(screen.getByRole('button', { name: /Ajouter l’achat/ }));
+
+    await u.click(await screen.findByRole('button', { name: /Partager la photo/ }));
+    expect(share).toHaveBeenCalledTimes(1);
+    expect(await screen.findByText(/Copier le lien, puis colle-le ici/)).toBeTruthy();
+  });
+
+  it('la case de copie précède le champ photo : on la décoche avant de photographier', async () => {
+    vi.stubGlobal('navigator', { ...navigator, canShare: undefined, share: undefined });
+    render(<Achats stockage={stockageMemoireJustificatifs()} mois={mois('2026-09')} />);
+    const u = userEvent.setup();
+    await ouvrirDetail(u);
+    const case_ = screen.getByLabelText('Pour la photo : garder aussi une copie dans FREEL');
+    const champ = screen.getByLabelText('Photographier la pièce');
+    expect(case_.compareDocumentPosition(champ) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });
