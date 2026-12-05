@@ -1,0 +1,49 @@
+/** @vitest-environment jsdom */
+
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { LienPiece } from './LienPiece';
+
+afterEach(cleanup);
+
+describe('LienPiece', () => {
+  it('enregistre une adresse https collée', async () => {
+    const onEnregistrer = vi.fn();
+    render(<LienPiece lien={null} onEnregistrer={onEnregistrer} />);
+    await userEvent.type(screen.getByLabelText('Adresse de partage'), 'https://1drv.ms/b/s!Abc');
+    await userEvent.click(screen.getByRole('button', { name: 'Enregistrer le lien' }));
+    expect(onEnregistrer).toHaveBeenCalledWith('https://1drv.ms/b/s!Abc');
+  });
+
+  it('refuse javascript: en disant pourquoi, sans rien enregistrer', async () => {
+    const onEnregistrer = vi.fn();
+    render(<LienPiece lien={null} onEnregistrer={onEnregistrer} />);
+    await userEvent.type(screen.getByLabelText('Adresse de partage'), 'javascript:alert(1)');
+    await userEvent.click(screen.getByRole('button', { name: 'Enregistrer le lien' }));
+    expect(onEnregistrer).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert').textContent).toContain('https://');
+  });
+
+  it('un lien posé s’ouvre sans transmettre la page d’origine, et montre l’hôte réel', () => {
+    render(<LienPiece lien="https://1drv.ms/b/s!Abc" onEnregistrer={vi.fn()} />);
+    const a = screen.getByRole('link', { name: 'Ouvrir la facture' });
+    expect(a.getAttribute('href')).toBe('https://1drv.ms/b/s!Abc');
+    expect(a.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(a.getAttribute('target')).toBe('_blank');
+    expect(screen.getByText('(1drv.ms)')).toBeTruthy();
+  });
+
+  it('un lien devenu illisible n’est jamais rendu en lien cliquable', () => {
+    render(<LienPiece lien="javascript:alert(1)" onEnregistrer={vi.fn()} />);
+    expect(screen.queryByRole('link')).toBeNull();
+    expect(screen.getByText(/n’est plus lisible/)).toBeTruthy();
+  });
+
+  it('retire le lien d’un clic', async () => {
+    const onEnregistrer = vi.fn();
+    render(<LienPiece lien="https://1drv.ms/x" onEnregistrer={onEnregistrer} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Retirer le lien' }));
+    expect(onEnregistrer).toHaveBeenCalledWith(null);
+  });
+});

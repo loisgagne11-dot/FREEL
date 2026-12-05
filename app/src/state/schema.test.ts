@@ -528,8 +528,8 @@ describe('schéma 28 → 29 : les factures émises dans un autre logiciel', () =
   });
 
   /* Une version 32 qui chargerait un dossier 33 en effacerait ce qu'elle ne sait pas lire. */
-  it('refuse un dossier au schéma 33', () => {
-    expect(motifRefusFaits({ ...faitsVides(), version: 33 })).toMatch(/schéma 33/);
+  it('refuse un dossier au schéma postérieur', () => {
+    expect(motifRefusFaits({ ...faitsVides(), version: VERSION_SCHEMA + 1 })).toMatch(/schéma 3[0-9]/);
   });
 });
 
@@ -1112,9 +1112,9 @@ describe('schéma 22 → 23 : le motif « mis de côté pour l’impôt »', () 
 
   it('un dossier d’un schéma postérieur est refusé', () => {
     expect(motifRefusFaits({ ...faitsVides(), version: VERSION_SCHEMA + 1 })).not.toBeNull();
-    // 32 depuis les comptes bancaires (lot 39) ; 31, le lieu par défaut du client et le suivi des CRA (lot 37). L'attente
+    // 33 depuis le lien vers une facture rangée ailleurs (lot 40 ter) ; 32, les comptes bancaires (lot 39) ; 31, le lieu par défaut du client et le suivi des CRA (lot 37). L'attente
     // suit le numéro, elle ne le fige pas — ce test dit qu'un saut se voit.
-    expect(VERSION_SCHEMA).toBe(32);
+    expect(VERSION_SCHEMA).toBe(33);
   });
 });
 

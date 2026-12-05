@@ -2,7 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useId, useMemo, useState } from
 import type { ReactNode } from 'react';
 import { useFaits } from '../../state/store';
 import {
-  ajouterDepense, attacherJustificatif, definirRapprochement, modifierDepense,
+  ajouterDepense, attacherJustificatif, definirLienDepense, definirRapprochement, modifierDepense,
   rapprocherMouvement, supprimerDepense
 } from '../../state/ecritures.achats';
 import { type LigneDepense, etatAchats } from '../../state/selecteurs.achats';
@@ -42,6 +42,7 @@ import { ConfirmationSurPlace } from '../components/ConfirmationSurPlace';
 import { dateCourte, eur, eurExact } from '../format';
 import styles from './Achats.module.css';
 import { Montant } from '../components/Montant';
+import { LienPiece } from '../components/LienPiece';
 
 /**
  * Écran Achats — dépenses, justificatifs et TVA déductible.
@@ -370,6 +371,7 @@ export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois 
             banqueReliee={etat.banqueReliee}
             onAttacher={(idJustificatif) =>
               attacherJustificatif(selection.depense.id, idJustificatif)}
+            onLien={(lien) => definirLienDepense(selection.depense.id, lien)}
             onRapprocher={(e) => definirRapprochement(selection.depense.id, e)}
             onCorriger={() => setPanneau({ type: 'edition', id: selection.depense.id })}
             onSupprimer={() => { supprimerDepense(selection.depense.id); fermer(); }}
@@ -458,11 +460,12 @@ function etiquetteRapprochement(etat: EtatRapprochement): string {
 type Retour = { readonly ton: 'succes' | 'echec'; readonly texte: string } | null;
 
 function DetailDepense(
-  { ligne, stockage, banqueReliee, onAttacher, onRapprocher, onCorriger, onSupprimer }: {
+  { ligne, stockage, banqueReliee, onAttacher, onLien, onRapprocher, onCorriger, onSupprimer }: {
     ligne: LigneDepense;
     stockage: StockageJustificatifs;
     banqueReliee: boolean;
     onAttacher: (idJustificatif: string | null) => void;
+    onLien: (lien: string | null) => void;
     onRapprocher: (etat: EtatRapprochement) => void;
     onCorriger: () => void;
     onSupprimer: () => void;
@@ -643,6 +646,8 @@ function DetailDepense(
           </p>
         )}
       </section>
+
+      <LienPiece lien={depense.lienPiece ?? null} onEnregistrer={onLien} />
 
       <section className={styles.bloc} aria-labelledby={`${idChamp}-banque`}>
         <h3 id={`${idChamp}-banque`} className={styles.titreBloc}>Rapprochement</h3>

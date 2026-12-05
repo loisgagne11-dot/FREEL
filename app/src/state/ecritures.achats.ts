@@ -143,6 +143,11 @@ export function attacherJustificatif(id: string, justificatifId: string | null):
   modifierDepense(id, { justificatifId });
 }
 
+/** Pose, ou retire avec `null`, le lien vers la facture rangée ailleurs. Un repère, pas une pièce : il ne rend rien récupérable. */
+export function definirLienDepense(id: string, lienPiece: string | null): void {
+  modifierDepense(id, { lienPiece });
+}
+
 /** Corrige l'état de rapprochement d'une dépense. */
 export function definirRapprochement(id: string, etat: EtatRapprochement): void {
   modifierDepense(id, { rapprochement: etat });
