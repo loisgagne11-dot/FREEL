@@ -120,7 +120,7 @@ du compte avant tout nouveau changement de schéma, le reste avant l'ouverture.
 | 26 | 43 | Comparateur micro-BNC / déclaration contrôlée, poids des frais réels — **sans l'onglet banque** | ✅ 6/12 (PR #407) — barème TNS 2025-2026 après la réforme de l'assiette (`bareme/tns.ts`, retraite sur les circulaires de la Cnav, le reste en hypothèse sur un barème d'éditeur, recoupé sur des exemples publiés) ; comparaison de ce qui reste, frais d'équilibre ; carte en Simulateurs d'après la planche validée, préremplie des faits (recettes encaissées, achats TVA récupérée déduite, CFE, foyer) ; s'abstient sous l'ACRE, hors Cipav, en BIC, foyer incomplet. À reprendre quand l'Urssaf publiera son propre barème 2026 : les lignes hors retraite passent alors de ◇ à publiées Pour le **lot 30** : la démonstration montre la carte en abstention (ACRE en 2026, foyer vide) ; son résultat ne se voit qu'en retouchant les faits |
 | 26 bis | 43 bis | Le poids des frais sur Achats (F8) : frais de l'année ÷ recettes, à côté des 34 %, avec la précaution de F8 et le lien vers le comparateur — **planche à soumettre au propriétaire** | ⬜ |
 | 26 ter | 43 ter | Barème TNS 2027 (PASS, taux) dans `bareme/tns.ts` — **avant juin 2027** : passé mai, 2027 est le seul exercice ouvert à l'option, et sans ce barème le comparateur s'abstient toute l'année | ⬜ |
-| 27 | 44 | Envoi du compte rendu par courriel ; la semaine sur le Pilote ; la facture ne part plus par courriel (lot 47) | ⬜ |
+| 27 | 44 | Envoi du compte rendu par courriel ; la semaine sur le Pilote ; la facture ne part plus par courriel (lot 47) | ✅ 6/12 (PR #408) — compte rendu : « Envoyer par courriel » (Outils › Compte rendu) ouvre la messagerie par un lien `mailto:` avec objet et texte vouvoyés (`courrielCra.ts`), PDF téléchargé à côté (un `mailto:` ne joint rien, RFC 6068), ou le menu « Partager » du téléphone avec le PDF joint ; aucun service d'envoi. Pilote : case « Cette semaine » sous « À déclarer, à payer » (option A de `pilote-semaine.html`, décision 28) — cinq jours lus sur le planning, échéances de paiement des factures de la semaine, « Attendu sur le compte cette semaine » ; le week-end, la semaine qui vient. Comparaison N−1 : déjà à l'Analyse. La facture par courriel reste au lot 47, en pause |
 | 28 | 45 | Raccourcis clavier — **sans le harnais différentiel** | ⬜ |
 | 29 | 60 | **Sécurité** — une origine à soi, des en-têtes | ⬜ attend la décision 22 |
 | 30 | 61 | **Sécurité** — ce qu'un site public doit dire | ⬜ attend la décision 23 |
@@ -880,7 +880,7 @@ La planche est mise à jour en conséquence (retraits dictés : pas de resoumiss
 | 41 | ◐ 5/12 (#395) — **fait** : numérotation (une seule suite, déduite du livre, celle de Tiime comprise, décision du 5/12), taux des pénalités écrit et daté, « Ta prochaine facture portera … » lu dans Réglages › Facturation, régime de TVA et option CA3 mensuelle dans Fiscal, nom de famille au Profil (planche `reglages-facturation.html`). coffre des documents **fermé le 6/12 par le propriétaire** (« Fermer, c'est remplacé ») : le lien par pièce (lots 40 bis et 40 ter) en tient lieu |
 | 42 | Synchronisation : mode hors ligne et retard affiché ; synchronisation automatique entre appareils, sans temps réel — **fait le 22/11** |
 | 43 | Outils : ~~onglet « Compte pro & banque »~~ (sorti du plan le 12/11) ; comparateur micro-BNC / déclaration contrôlée |
-| 44 | Envoi par courriel de la facture et du CRA ; comparaison N−1 et tendance ; brief du lundi |
+| 44 | Envoi par courriel du CRA ✅ (la facture : lot 47) ; comparaison N−1 et tendance ✅ (Analyse) ; brief du lundi ✅ — case « Cette semaine » du Pilote, sans courriel |
 | 45 | Raccourcis clavier ; harnais différentiel contre l'ancienne application |
 
 ## Reste fonctionnel par écran
@@ -911,7 +911,7 @@ le test mord.
 | Abattement ACRE à 25 % au 01/07/2026 | ✅ | Confirmé par le décret 2026-69 ; appliqué aux créations à partir de cette date, lu sous l'interrupteur (lot 9) | 7 (L10) |
 | Provision mensuelle de l'IR (`addIRMonthlyProvisions`) | ✅ | Répartie mois par mois sous la note d'impôt d'Argent | 27 |
 | Provisions automatiques : enveloppes remplies à chaque encaissement, ordre de virement préparé | ⬜ | Aucun code | 35 |
-| Comparaison N−1 / tendance | ⬜ | Plus de report (décision 7) | 44 |
+| Comparaison N−1 / tendance | ✅ | Carte « Comparaison N−1 » de l'Analyse | 44 |
 
 ### Activité
 
@@ -929,7 +929,7 @@ le test mord.
 |---|---|---|---|
 | Conservation des lignes d'une facture | ✅ | Schéma 20 ; les factures émises avant restent rééditées en une désignation | 18 |
 | « Enregistrer brouillon » | ⬜ | Les lignes se conservent depuis le lot 18 | 29 |
-| Envoi par courriel | ⬜ | Aucun envoi, ni pour la facture ni pour le CRA | 44 |
+| Envoi par courriel | ◐ | Le CRA part par la messagerie ou le menu « Partager » (lot 44) ; la facture attend le lot 47, en pause | 44, 47 |
 | Place de « Facturer » dans le rail | ✅ | Formule A : onglet « Factures » d'Activité, création par « + Nouveau » et le Pilote | 6 |
 
 ### Achats
@@ -977,7 +977,7 @@ le test mord.
 
 | Élément | État | Ce qui manque | Lot |
 |---|---|---|---|
-| Brief du lundi | ⬜ | Aucun code | 44 |
+| Brief du lundi | ✅ | Sans courriel (aucun service d'envoi) : la case « Cette semaine » du Pilote | 44 |
 | Bascule : nouvelle version à la racine, ancienne sous `/legacy/` neutralisée en écriture | ✅ | — | 24 |
 | Test Playwright « zéro écriture depuis `/legacy/` » | ✅ | `verifier:bascule` | 24 |
 | Harnais différentiel contre l'application actuelle | ⬜ | Aucun script | 45 |
@@ -1093,7 +1093,7 @@ Sert de filet aux lots 5 et 6.
 | L10 — barèmes à recouper : taux BNC, ACRE, tranches 2025-2026, profil CIPAV, plafond du versement libératoire, seuils de TVA spécifiques, plafond micro proratisé | ◐ lot 7 : recoupés le 07/11/2026 contre Légifrance, BOFiP, impots.gouv et service-public (urssaf.fr était inaccessible). Corrigés : ACRE à 25 % d'exonération pour un début d'activité à partir du 01/07/2026 (décret 2026-69) ; barème de l'IR et décote des revenus 2025 (loi 2026-103) ; plafond du micro proratisé l'année de création ; sources officielles à la place de « ancienne application » ; commentaires périmés (« hausse au 1er juillet 2026 » en BNC : il n'y en a pas). *Restent, → lot 34 : profil CIPAV (23,2 %, demande un type d'activité au schéma) ; plafond de revenu fiscal de référence du versement libératoire ; seuils de TVA spécifiques (avocats, auteurs) ; acompte de CFE non recoupé ; **mention « article 293 B du CGI » à remplacer au 01/01/2027 par l'article du CIBS** — les sources divergent sur le numéro (L. 223-3 ou L. 233-3), à vérifier au Journal officiel avant décembre* |
 | L13 (provision : ✅ lot 13) — autoliquidation en franchise : la TVA due sur un achat de service à un fournisseur de l'UE (`aAutoliquider`, ex. un abonnement logiciel) n'entre dans aucune provision ni aucun dossier — à confirmer côté fiscal avant de coder (vu au lot 4) | ◐ lot 7 : **confirmé** (art. 283-2 et 259 du CGI ; BOFiP BOI-TVA-DECLA-10-10-20 §140 : la franchise est sans incidence ; FAQ impots.gouv) — due, déclarée sur une CA3 (ligne A3), non déductible, numéro de TVA intracommunautaire requis. **Erreur de calcul corrigée** : le montant était tiré d'un TTC (16,67 € pour 100 €) au lieu de base × 20 % (20 €). *Restent : l'entrée de cette TVA dans les provisions et un rappel de déclaration — la date d'exigibilité et l'échéance de dépôt d'un franchisé ne sont écrites dans aucun texte trouvé, à confirmer auprès du SIE avant de coder une date* |
 | Contrôles à ajouter à `verifier` : octets nuls, lint des hooks, contraste, impératifs en -ez, code mort | ✅ fait au lot 7 : cinq contrôles, chacun prouvé en introduisant le défaut. Le contrôle du tutoiement lit l'arbre syntaxique (chaînes et texte JSX seulement) ; il a trouvé trois vouvoiements restants (Compte, formulaires d'Activité), corrigés |
-| Modules retenus du handoff encore absents : provisions en pilote automatique, brief du lundi | ⬜ → lots 35 et 44 |
+| Modules retenus du handoff encore absents : provisions en pilote automatique, brief du lundi | ◐ brief du lundi ✅ lot 44 (case « Cette semaine ») ; provisions → lot 35 |
 | Contrôle visuel du lot 7 | ✅ fait (agent contrôleur, deux thèmes) : aucune régression. Relevé au passage, antérieur au lot : trois libellés du handoff remplacés — « Réserve matelas » (chez nous « Seuil de sécurité »), « CA réalisé » (« CA facturé »), « Réserve auto gardée » (« Part gardée ») ; à trancher avant la fin, chacun avait une raison au lot qui l'a posé |
 
 ### Lot 8 — Achats du handoff (priorité 2 : l'écran le plus éloigné de la maquette au contrôle visuel du lot 7)

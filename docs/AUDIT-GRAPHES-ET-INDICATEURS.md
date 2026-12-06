@@ -1476,3 +1476,11 @@ nommé ; † : éprouvée par mutation.
 | Poids des frais, frais d'équilibre | Même carte, jauge (avant la saisie au téléphone, dans le résultat au bureau) | Absent | Frais en plein sur une échelle de 0 à 34 % des recettes (prolongée si l'équilibre ou les frais la dépassent) ; repère aux frais à partir desquels le réel laisse au moins autant (dichotomie, à l'euro) ; pourcentages entiers |
 | Cotisations, impôt de l'activité, CFE, prélevé | Même carte, table | Absent | Micro : taux de la caisse en moyenne des douze mois, plus la formation ; réel : barème TNS 2025-2026 sur l'assiette après abattement de 26 %. Impôt : surcroît d'impôt du foyer (ou versement libératoire au micro) |
 | Frais déductibles préremplis | Même carte, aide du champ | Absent | Σ (TTC − TVA récupérée) des achats payés dans l'année (`prerempliDuComparateurReel`, test et mutation) ; achats de plus de 500 € HT comptés : « un bien durable s'amortit au réel » |
+
+## Lot 44 — La semaine sur le Pilote (6/12)
+
+| Nombre | Où | Avant | Maintenant |
+|---|---|---|---|
+| Attendu sur le compte cette semaine | Pilote, case « Cette semaine » (au téléphone « Attendu d'ici vendredi ») | Absent | Somme des factures émises non réglées dont l'échéance de paiement tombe du lundi au vendredi (`semaineDuPilote`, test nommé). Les retards n'y entrent pas (ils n'ont plus de date à attendre, ils sont dans « À faire ») ; aucune projection du planning : seulement ce qui est facturé |
+| Échéances de la semaine, une par facture | Même case, sous la frise | Absent | Jour, numéro, client, montant ; « Aucune facture n'arrive à échéance … » sinon |
+| Journées de la semaine | Même case, frise de cinq jours | Absent (le planning ne se lisait qu'à l'Activité) | Client, quotité (½ j), lieu, congé, férié, libre — le même calcul que le compte rendu (`journeesDuMois`, sur deux mois quand la semaine les chevauche) |

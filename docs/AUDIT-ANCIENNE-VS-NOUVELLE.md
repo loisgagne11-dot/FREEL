@@ -83,7 +83,7 @@ un trou qui ne fait échouer aucun test.
 | `setFactureStatus`, `togglePaid`, `markAllPaid`, `bulkSetFactureStatus` | 🟢 | Remplacés par `encaisserRecette` **avec date et mode de règlement obligatoires** (mentions du livre). Pas de passage en masse : chaque encaissement porte sa propre date |
 | `logInvoiceAudit`, `getInvoiceRegistry` | 🟢 | Le registre est le livre lui-même, en ajout seul |
 | `downloadInvoiceAsHTML`, `generateAndDownloadPDF` | 🟢 | Impression navigateur → PDF. 419 Ko de jsPDF en moins |
-| `showSendInvoiceModal` — envoi par courriel | ❌ | Aucun envoi. Il faut passer par sa messagerie, avec le PDF imprimé |
+| `showSendInvoiceModal` — envoi par courriel | ❌ | Aucun envoi de facture : lot 47, en pause. Le compte rendu, lui, part par la messagerie ou le menu « Partager » depuis le lot 44 |
 | `attachInvoiceDragHandlers` — réordonner par glisser | 🚫 | L'ordre d'une facture au registre est chronologique, il ne se choisit pas |
 | Avoir / annulation | 🟢 | Écriture inverse datée, les deux lignes restent visibles. L'ancienne supprimait |
 | Rattacher une pièce à une facture existante | 🆕 | **N'existe dans aucune des deux.** Signalé par un utilisateur : « je n'ai aucun moyen de relier une facture déjà existante ». `infra/justificatifs.ts` ne savait joindre un fichier qu'à une DÉPENSE ; une facture de vente établie hors de l'application, ou reprise de l'ancienne version, n'avait aucun moyen d'être jointe à sa recette. Le panneau « Pièce jointe » du Facturier fait le même geste que celui d'Achats — dépôt, remplacement, vérification d'intégrité, détachement — et dit explicitement qu'une facture émise ICI n'en a pas besoin : elle se reconstruit depuis les faits |
@@ -985,3 +985,7 @@ Fonctions nouvelles : pensions alimentaires, réductions et crédits d'impôt, p
 ### Lot 43 (6/12) — micro-BNC ou déclaration contrôlée
 
 Fonction nouvelle : le comparateur micro-BNC / déclaration contrôlée, en Simulateurs. L'ancienne application n'en avait pas. Il reprend les recettes encaissées, les achats payés de l'année (TVA récupérée déduite), l'avis de CFE et le foyer, et compare ce qui reste dans chaque régime ; cotisations au réel sur le barème TNS après la réforme de l'assiette (`bareme/tns.ts`). S'abstient sous l'ACRE, hors Cipav, pour une activité BIC, et quand le foyer manque (avec le chemin vers Réglages › Impôt). L'onglet « Compte pro & banque » du handoff est sorti du plan le 12/11 (la banque passe sous Trésorerie). Le poids des frais sur Achats (F8) a sa ligne, lot 43 bis. Aucune fonction perdue.
+
+### Lot 44 (6/12) — la semaine sur le Pilote, le compte rendu par courriel
+
+Le « brief du lundi » du handoff (un courriel à 8 h) n'existait pas dans l'ancienne application ; FREEL n'a pas de service d'envoi. Ce qu'il apportait, la semaine d'un coup d'œil, est une case du Pilote : « Cette semaine », planning du lundi au vendredi et factures attendues sur le compte. Le compte rendu d'activité part par courriel sans serveur : menu « Partager » du téléphone avec le PDF, sinon lien `mailto:` (texte vouvoyé, il part chez le client) et PDF téléchargé à côté. La comparaison N−1 était déjà à l'Analyse. L'envoi de la facture reste au lot 47, en pause. Aucune fonction perdue.
