@@ -62,7 +62,7 @@ describe('micro-BNC ou réel', () => {
   it('s’abstient quand le foyer n’est pas renseigné', () => {
     semer({ partsFiscales: null });
     render(<ComparateurReel />);
-    expect(screen.getByRole('alert').textContent).toMatch(/À compléter/);
+    expect(screen.getByRole('status').textContent).toMatch(/À compléter/);
     expect(screen.getByRole('link', { name: /Réglages › Impôt/ }).getAttribute('href')).toBe('#/reglages/impot');
   });
 

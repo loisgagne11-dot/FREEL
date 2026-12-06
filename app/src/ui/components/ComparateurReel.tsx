@@ -160,8 +160,11 @@ function Carte({ annee, ouvertes, onAnnee, prerempli }: {
       }
       resultat={<>
         {resultat === null && <p className={vl.attente}>Saisis tes recettes de l’année pour comparer.</p>}
-        {resultat !== null && resultat.statut === 'refuse' && <p className={vl.refus} role="alert">{resultat.motif}</p>}
-        {/* Le refus dit ce qui manque ; sans le chemin, il faudrait chercher où
+        {resultat !== null && resultat.statut === 'refuse' && <p className={vl.refus} role="status">{resultat.motif}</p>}
+        {/* `status`, pas `alert` : l'abstention s'affiche dès l'ouverture (ACRE,
+            foyer incomplet) et n'a rien d'urgent ; une alerte l'annoncerait par
+            dessus tout le reste, et se confondrait avec un filet d'erreur.
+            Le refus dit ce qui manque ; sans le chemin, il faudrait chercher où
             le foyer se saisit. */}
         {resultat !== null && resultat.statut === 'refuse' && prerempli.contexte.foyerManquant.length > 0 && (
           <p className={vl.plafond}><a href="#/reglages/impot">Renseigner ton foyer dans Réglages › Impôt</a></p>
