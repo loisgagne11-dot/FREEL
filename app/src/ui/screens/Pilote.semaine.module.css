@@ -1,0 +1,58 @@
+/* La case « Cette semaine » (lot 44, planche `pilote-semaine.html`). */
+
+.periode { margin: -4px 0 10px; font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted-2); }
+
+.jours { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 0 0 12px; padding: 0; list-style: none; }
+
+.jour {
+  min-width: 0; min-height: 64px; padding: 8px;
+  border: 1px solid var(--line); border-radius: 12px;
+  display: flex; flex-direction: column; gap: 4px;
+}
+
+/* Aujourd'hui se lit au trait, pas à la couleur : la couleur dit le client. */
+.aujourdhui { border-color: var(--text); }
+.passe { opacity: 0.55; }
+
+.d { font-family: var(--mono); font-size: 11.5px; color: var(--muted-2); letter-spacing: 0.06em; text-transform: uppercase; }
+
+.place { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+
+.c {
+  display: block;
+  font-size: 12.5px; font-weight: 600; color: var(--text);
+  /* Le nom passe à la ligne, comme sur la planche : « Studio Lu… » dans une
+     colonne de 100 px ne dit plus à qui va la journée. */
+  overflow-wrap: anywhere;
+}
+
+.c i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 5px; vertical-align: 0; }
+.k1 { background: var(--k1t); }
+.k2 { background: var(--k2t); }
+.k3 { background: var(--k3t); }
+
+.libre { font-weight: 500; color: var(--muted); }
+.r { font-size: 11.5px; color: var(--muted); }
+
+.lignes { margin: 0 0 4px; padding: 0; list-style: none; }
+.lignes li {
+  display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 10px; align-items: baseline;
+  padding: 9px 0; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--text);
+}
+.lignes small { display: block; font-size: 12.5px; color: var(--muted); }
+.q { font-family: var(--mono); font-size: 12px; color: var(--muted-2); text-transform: uppercase; }
+.m { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.chiffre {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+  padding-top: 10px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--muted);
+}
+.chiffre b { font-family: var(--mono); font-size: 18px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+
+/* Au téléphone, le chiffre est un bouton qui déplie les échéances. */
+.bascule {
+  width: 100%; min-height: 44px; margin: 0; padding: 10px 0 0;
+  background: none; border: none; border-top: 1px solid var(--line); border-radius: 0;
+  font: inherit; text-align: left; cursor: pointer;
+}
+.bascule:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
