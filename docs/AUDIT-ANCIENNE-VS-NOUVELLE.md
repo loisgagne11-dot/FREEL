@@ -361,7 +361,7 @@ chiffre faux.
 | Fonction | Verdict | Détail |
 |---|---|---|
 | Synchronisation avec le compte | 🟢 | Une coupure réseau ne déconnecte plus (seul un refus 400/401 périme la session) ; 15 s au plus par requête ; une adresse en http est refusée à la saisie, avec le motif |
-| Import de relevé CSV | 🟢 | « 1e5 » et « 12abc » ne sont plus lus comme des montants : la ligne est écartée et nommée ; un libellé cité sur plusieurs lignes reste un seul libellé |
+| Import de relevé CSV | 🟢 | « 1e5 » et « 12abc » ne sont plus lus comme des montants : la ligne est écartée et nommée ; un libellé cité sur plusieurs lignes reste un seul libellé ; deux opérations identiques le même jour restent deux (lot 40 quater) |
 | Impression, téléchargement | 🟢 | Cadre d'impression isolé et retiré après l'impression ; l'URL d'un export n'est plus révoquée avant que le navigateur l'ait lue |
 | Sécurité du contenu | 🆕 | Politique CSP sans script en ligne non déclaré — l'ancienne n'en avait aucune |
 | Autoliquidation de la TVA (franchise) | 🟢 | Montant corrigé (base × 20 %) ; libellé juste selon le régime |

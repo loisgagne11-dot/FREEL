@@ -1398,3 +1398,10 @@ l'élément va. Une ligne « ⬜ » n'est pas rangée : le lot n'est pas fini.
 | « N numéro(s) manquant(s) » | Contrôle du livre des recettes | Par année, factures de FREEL seules | Par série de la suite (une, ou une par année quand le livre repart à 1), mêmes numéros que le suivant |
 | Taux des pénalités de retard (mention) | Facture, Réglages › Facturation | « taux d'intérêt légal majoré » | Taux de refinancement de la BCE majoré de 10 points (L441-10 II), à partir du 06/12/2026 ; avant, l'ancien libellé (réédition fidèle) |
 
+## Lot 40 quater — Relecture des lots 39 à 40 ter (6/12)
+
+| Nombre | Où | Avant | Maintenant |
+|---|---|---|---|
+| « N opérations ajoutées, N déjà connues » | Trésorerie › Relevé, compte rendu d'import | Une opération identique à une autre le même jour (même montant, même libellé) comptait « déjà connue » et n'entrait pas | k lignes identiques dans le fichier, j connues : k − j ajoutées, j « déjà connues » |
+| Solde bancaire, et tout ce qui le lit | Trésorerie, Pilote | Manquait le montant de chaque opération identique écartée | Juste après réimport du relevé |
+
