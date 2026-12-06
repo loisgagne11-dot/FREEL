@@ -64,7 +64,7 @@ export function EcranDiffere({ id, mois, onMois }: ProprietesEcranDiffere) {
   switch (id) {
     case 'activite': return <Activite mois={mois} onMois={onMois} />;
     case 'factures': return <Factures mois={mois} onMois={onMois} />;
-    case 'tresorerie': return <Tresorerie annee={annee} onAnnee={changerAnnee} mois={mois} onMois={onMois} />;
+    case 'tresorerie': return <Tresorerie annee={annee} onAnnee={changerAnnee} />;
     case 'obligations': return <Obligations annee={annee} onAnnee={changerAnnee} />;
     case 'facture': return <Facture />;
     case 'achats': return <Achats mois={mois} onMois={onMois} />;

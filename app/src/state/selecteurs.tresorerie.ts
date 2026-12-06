@@ -27,7 +27,7 @@ import {
 import { plafondMicro } from '../domain/bareme/plafonds';
 import type { Faits, Mission } from './schema';
 import {
-  caEncaisseAnnee, dateDuJour, echeancesDuComptePro, etatPilote, moisCourant, recettesEncaissees, remunerationDuMois,
+  caEncaisseAnnee, dateDuJour, echeancesDuComptePro, etatPilote, impotAMettreDeCote, moisCourant, recettesEncaissees, remunerationDuMois,
   solde, tvaDesDepensesPayees, vlAu
 } from './selecteurs';
 import { moisDeclares } from '../domain/calculs/declarations.declarees';
@@ -309,6 +309,8 @@ export interface TresorerieDouzeMois extends ResumeDeProjection {
   readonly dansUnAn: { readonly sansVersement: Euros; readonly avecVersement: Euros; readonly verseCumule: Euros } | null;
   /** Ce qui est dû, par charge, avec ses dates — dans l'ordre de la maquette. */
   readonly du: readonly LigneDuDu[];
+  /** Dont l'impôt à mettre de côté sur le compte personnel ; `null` sous versement libératoire. */
+  readonly impotAMettreDeCote: Euros | null;
 }
 
 const resume = (p: EtatProjection): ResumeDeProjection => ({
@@ -341,7 +343,8 @@ export function tresorerieDouzeMois(faits: Faits, maintenant: Date = new Date())
     dansUnAn: dernier === undefined ? null : {
       sansVersement: dernier.sansVersement, avecVersement: dernier.avecVersement, verseCumule: dernier.verseCumule
     },
-    du: lignesDuDu(faits, p, pilote.provisionsParNature, maintenant)
+    du: lignesDuDu(faits, p, pilote.provisionsParNature, maintenant),
+    impotAMettreDeCote: impotAMettreDeCote(pilote)
   };
 }
 

@@ -1,4 +1,4 @@
-import { type ReactNode, Suspense, lazy, useId, useState } from 'react';
+import { Suspense, lazy, useId, useState } from 'react';
 import type { Euros } from '../../domain/types';
 import type { FluxDuMois, LigneFlux } from '../../state/selecteurs';
 import { Info } from './Info';
@@ -26,12 +26,13 @@ import { Montant } from './Montant';
  * toutes les lignes sur la largeur.
  *
  * ─────────────────────────────────────────────────────────────────────────
- * L'« À TE VERSER » VIT ICI, ET NULLE PART AILLEURS SUR LE PILOTE
+ * L'« À TE VERSER » N'EST PLUS ICI (propriétaire, 6/12)
  * ─────────────────────────────────────────────────────────────────────────
  *
- * Il avait sa propre carte au-dessus, et la colonne « À te verser » le
- * répétait : deux fois le même chiffre, et une demi-largeur vide à côté de la
- * carte. Il s'ouvre sur sa composition, comme la carte le faisait.
+ * La carte vit sous celle du solde de la Trésorerie, qui dit « À te verser »
+ * et porte « Verser sur mon compte » : la troisième colonne les répétait.
+ * « À mettre de côté pour l'impôt », qui y était, est une part du dû : il se
+ * lit sous « Ce qui est dû ».
  */
 
 /**
@@ -51,18 +52,9 @@ export const VERS_FACTURES = '#/factures';
 const VERS_ECHEANCIER = '#/obligations';
 
 export function FluxCard(
-  { flux, periode, navigation, onVersable, onPointer, onPayer, dejaVerse, besoinMensuel }: {
+  { flux, periode, onPointer, onPayer }: {
     readonly flux: FluxDuMois;
     readonly periode: string;
-    /**
-     * La commande du mois — « ‹ juin 2026 › » —, dans l'en-tête de la carte :
-     * c'est le flux qui suit le mois, pas la santé ni les décisions, et la
-     * commande se pose sur ce qu'elle commande (lot 51). Absente, le titre
-     * écrit le mois lui-même.
-     */
-    readonly navigation?: ReactNode;
-    /** Ouvre la composition du versable. */
-    readonly onVersable: () => void;
     /**
      * Ouvre le panneau d'encaissement sur une facture. Absent, les pastilles
      * des entrées restent des liens vers le facturier — le cas d'un montage
@@ -71,14 +63,10 @@ export function FluxCard(
     readonly onPointer?: (idRecette: string) => void;
     /** Ouvre le panneau des sorties sur une échéance. Même règle que `onPointer`. */
     readonly onPayer?: (idEcheance: string) => void;
-    /** Ce qui est déjà sorti vers soi ce mois-ci, ou `null` sans relevé. */
-    readonly dejaVerse: Euros | null;
-    readonly besoinMensuel: Euros;
   }
 ) {
   const [ouvert, setOuvert] = useState(false);
   const idDetail = useId();
-  const versementPossible = flux.remuneration.versable > 0;
 
   const sorties: readonly LigneFlux[] = [
     ...flux.sorties.lignes,
@@ -102,17 +90,16 @@ export function FluxCard(
     <section className={styles.carte} aria-labelledby="titre-flux">
       <header className={styles.entete}>
         <h2 id="titre-flux" className={styles.titreCarte}>
-          Le flux du mois<TitreMois periode={periode} navigation={navigation} />
-          <Info libelle="Ce que montrent les trois colonnes">
-            Ce qui est <strong>entré</strong> sur le mois, ce qui doit en
-            <strong> sortir</strong>, et ce qu’il reste pour toi. L’argent en
+          Le flux du mois · {periode}
+          <Info libelle="Ce que montrent les deux colonnes">
+            Ce qui est <strong>entré</strong> sur le mois, et ce qui doit en
+            <strong> sortir</strong>. L’argent en
             attente n’est pas borné au mois&nbsp;: une facture impayée
             n’appartient à aucun mois, et la masquer ferait disparaître de
             l’écran celle qu’il faut relancer.
           </Info>
         </h2>
         <p className={styles.indice}>clique un statut pour le mettre à jour</p>
-        {navigation !== undefined && <div className={styles.navigation}>{navigation}</div>}
       </header>
 
       <div className={styles.colonnes}>
@@ -146,55 +133,9 @@ export function FluxCard(
           <Lignes lignes={sorties} vers={VERS_ECHEANCIER} onPointer={onPayer} />
         </div>
 
-        <div className={styles.colonne}>
-          <span className={`${styles.libelle} ${styles.entree}`}>À te verser</span>
-          <button type="button" className={`${styles.montant} ${styles.versable}`} onClick={onVersable}>
-            <Montant>{eur(flux.remuneration.versable)}</Montant>
-            {' '}<span className={styles.horsEcran}>— d’où vient ce chiffre</span>
-            <span className={styles.chevron} aria-hidden="true">›</span>
-          </button>
-          <p className={styles.note}>
-            {/* « hors provisions » se lisait dans les deux sens — comprises ou
-                retirées ? La note dit ce qui est déjà ôté, et avec quels mots. */}
-            {versementPossible
-              ? <>une fois le dû et la réserve <strong>retirés</strong></>
-              : 'Rien à te verser ce mois-ci.'}
-          </p>
-          {/* Ce qui est DÉJÀ sorti ce mois-ci : sans cette ligne, « 3 000 »
-              se lit « en plus », alors qu'on s'est peut-être versé 2 500 le 5. */}
-          {dejaVerse !== null && (
-            <p className={styles.note}>
-              Déjà versé&nbsp;: <Montant>{eur(dejaVerse)}</Montant>
-              {besoinMensuel > 0 && dejaVerse < besoinMensuel && (
-                <> — il manque <Montant>{eur((besoinMensuel - dejaVerse) as Euros)}</Montant> pour ton besoin</>
-              )}
-            </p>
-          )}
-          {/* À côté de l'« à te verser », ce qui reste à mettre de côté pour
-              l'impôt (lot 35) : il se paie depuis le compte personnel, et le
-              virer au fil des encaissements évite la marche d'escalier de
-              l'automne. Pour l'argent, « de côté » ne nomme plus que l'impôt
-              (lot 51) : le dû a son propre mot, et les deux ne se confondent
-              plus. */}
-          {flux.remuneration.impotAMettreDeCote !== null && (
-            <p className={styles.note}>
-              À mettre de côté pour l’impôt&nbsp;: <Montant>{eur(flux.remuneration.impotAMettreDeCote)}</Montant>
-            </p>
-          )}
-          {versementPossible && (
-            <a className={`${styles.action} ${styles.principale} ${styles.dansLaColonne}`} href="#/tresorerie">
-              Verser sur mon compte
-            </a>
-          )}
-        </div>
       </div>
 
       <div className={styles.pied}>
-        {versementPossible && (
-          <a className={`${styles.action} ${styles.principale} ${styles.sousLesColonnes}`} href="#/tresorerie">
-            Verser sur mon compte
-          </a>
-        )}
         {detaillables.length > 0 && (
           <button
             type="button"
@@ -219,22 +160,6 @@ export function FluxCard(
       </div>
     </section>
   );
-}
-
-/**
- * Le mois dans le titre — écrit quand rien d'autre ne le dit, hors écran quand
- * la commande du mois l'affiche juste à côté : deux « juin 2026 » sur une même
- * ligne se liraient comme deux informations. Le titre garde le mois dans son
- * nom accessible, qui est ce qu'un lecteur d'écran annonce en y arrivant.
- */
-export function TitreMois(
-  { periode, navigation }: { readonly periode: string; readonly navigation?: ReactNode }
-) {
-  // L'espace hors du `span` : à l'intérieur, le calcul du nom accessible la
-  // rogne, et le titre s'annonçait « Le flux du mois· juin 2026 ».
-  return navigation === undefined
-    ? <> · {periode}</>
-    : <>{' '}<span className={styles.horsEcran}>· {periode}</span></>;
 }
 
 /** La pastille d'une ligne : ce qui est fait, ce qui attend, ce qui est en retard. */

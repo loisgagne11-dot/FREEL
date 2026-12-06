@@ -18,6 +18,9 @@ beforeEach(() => {
   window.location.hash = '#/tresorerie';
 });
 
+const ESSAI = completerFaitsCourants(
+  JSON.parse(readFileSync('src/test/jeu-d-essai.json', 'utf8')) as Record<string, unknown>
+);
 const DEMO = completerFaitsCourants(
   JSON.parse(readFileSync('public/jeu-de-demonstration.json', 'utf8')) as Record<string, unknown>
 );
@@ -176,6 +179,30 @@ describe('la cascade', () => {
     await attendreLaVue();
     const pied = screen.getByText(/Déjà versé en juin/).textContent ?? '';
     expect(pied).not.toMatch(/besoin|tenir|Infinity/u);
+  });
+
+  /* « Il manque … pour ton besoin » vivait dans la colonne « À te verser » du
+     flux, retirée le 6/12 : il passe ici, à côté du versé et du besoin. */
+  it('dit ce qui manque au besoin quand le versé est connu', async () => {
+    poser({
+      besoinMensuel: euros(2_300),
+      mouvementsDuCompte: [{
+        id: 'v1', date: dateISO('2026-06-05'), montant: euros(-800), nature: 'versementASoi', libelle: 'Versement factice'
+      }] as unknown as Faits['mouvementsDuCompte']
+    });
+    render(<Tresorerie />);
+    await attendreLaVue();
+    expect(screen.getByText(/Déjà versé en juin/).textContent).toMatch(/il manque 1\s*500/u);
+  });
+
+  /* L'impôt à mettre de côté a quitté la carte du flux pour « Ce qui est dû » (6/12). */
+  it('dit l’impôt à mettre de côté sous « Ce qui est dû », et plus dans le flux', async () => {
+    useFaits.setState({ faits: ESSAI });
+    render(<Tresorerie />);
+    await attendreLaVue();
+    const du = screen.getByRole('region', { name: 'Ce qui est dû' });
+    expect(within(du).getByText(/d’impôt à mettre de côté sur ton compte/u)).toBeTruthy();
+    expect(screen.queryByText(/À mettre de côté pour l’impôt/u)).toBeNull();
   });
 
   /* Sans relevé, le versé est INCONNU, pas nul. */

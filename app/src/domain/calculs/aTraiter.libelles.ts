@@ -34,16 +34,6 @@ export interface SujetFormule {
   readonly contexte: string;
   /** Libellé de l'action à mener. */
   readonly action: string;
-  /**
-   * Ce que l'application a déjà préparé pour la mener — la ligne
-   * « levier → » du handoff. `null` quand l'action suffit à le dire.
-   *
-   * Un levier ne promet que ce qui EXISTE : chacun a été vérifié contre la
-   * fonction qu'il annonce (relance à trois tons, montants de l'échéancier,
-   * lignes par client de la déclaration européenne). Un levier qui promet une
-   * aide absente est un manque silencieux.
-   */
-  readonly levier: string | null;
 }
 
 /** Accorde un nom au nombre, en préfixant la quantité. */
@@ -107,8 +97,7 @@ export function formuler(sujet: SujetATraiter): SujetFormule {
     return {
       intitule: texte(d['intitule']),
       contexte: complement === '' ? delai : `${delai} ${complement}`.trim(),
-      action: texte(d['action']) === '' ? 'Se préparer' : texte(d['action']),
-      levier: null
+      action: texte(d['action']) === '' ? 'Se préparer' : texte(d['action'])
     };
   }
 
@@ -121,8 +110,7 @@ export function formuler(sujet: SujetATraiter): SujetFormule {
       intitule: `${texte(d['mission'])} se termine ${quand}`,
       contexte: `Le ${jourLisible(texte(d['echeance']))}. C’est le moment d’en parler au client : `
         + 'une suite, ou une autre mission à trouver.',
-      action: 'Préparer la suite',
-      levier: 'la mission s’ouvre sur son formulaire : prolonge sa fin, dis sa reconduction, ou arrête-la'
+      action: 'Préparer la suite'
     };
   }
 
@@ -137,8 +125,7 @@ export function formuler(sujet: SujetATraiter): SujetFormule {
         + `${euro(nombre(d['montant']))} HT d’après le planning. Émise dans ton logiciel, elle `
         + 's’enregistre ici avec son numéro et son PDF : sans elle, ni le reste à rentrer ni les '
         + 'relances ne la connaissent.',
-      action: 'Enregistrer',
-      levier: 'le client et le montant sont repris du planning ; il reste le numéro, les dates et le PDF'
+      action: 'Enregistrer'
     };
   }
 
@@ -150,9 +137,7 @@ export function formuler(sujet: SujetATraiter): SujetFormule {
         contexte: `${euro(nombre(d['total']))} impayés, dont `
           + `${pluriel(nombre(d['plusAncienne']), 'jour', 'jours')} de retard `
           + 'sur la plus ancienne.',
-        action: 'Relancer',
-        levier: 'la relance est rédigée au ton qui convient — rappel, ferme, puis mise en '
-          + 'demeure ; tu n’as qu’à l’envoyer'
+        action: 'Relancer'
       };
 
     /* La sanction est forfaitaire et par déclaration : 750 € qu'on ait vendu
@@ -169,8 +154,7 @@ export function formuler(sujet: SujetATraiter): SujetFormule {
         contexte: depuis === '' ? '' :
           `Depuis ${moisLisible(depuis)}. L’amende est forfaitaire : `
           + `${euro(nombre(d['amende']))} encourus. La franchise en base n’en dispense pas.`,
-        action: 'Déposer',
-        levier: 'les lignes par client sont prêtes dans Obligations › Déclaration européenne de services'
+        action: 'Déposer'
       };
     }
 
@@ -180,16 +164,13 @@ export function formuler(sujet: SujetATraiter): SujetFormule {
        manque : « à vérifier », jamais un montant calculé à taux zéro. */
     case 'periodes-a-declarer': {
       const enRetard = sujet.gravite === 'retard';
-      const levier = 'les montants à recopier sur le site de l’URSSAF sont prêts dans '
-        + 'l’échéancier';
       if (sujet.nombre > 1) {
         return {
           intitule: pluriel(sujet.nombre, 'période à déclarer', 'périodes à déclarer'),
           contexte: `Depuis ${moisLisible(texte(d['depuis']))}. Tant qu’une période n’est `
             + 'pas déclarée, sa charge reste estimée dans le dû, et ce qui est à te '
             + 'verser est minoré d’autant.',
-          action: 'Déclarer',
-          levier
+          action: 'Déclarer'
         };
       }
       const limite = jourLisible(texte(d['limite']));
@@ -198,8 +179,7 @@ export function formuler(sujet: SujetATraiter): SujetFormule {
         intitule: `Déclarer l’URSSAF ${texte(d['libelle'])} — `
           + (enRetard ? `date limite dépassée (${limite})` : `avant le ${limite}`),
         contexte: `Base encaissée ${euro(nombre(d['base']))} · à payer ${montant}.`,
-        action: 'Déclarer',
-        levier
+        action: 'Déclarer'
       };
     }
 
@@ -212,8 +192,7 @@ export function formuler(sujet: SujetATraiter): SujetFormule {
           + 'cotisations, avis d’impôt ou CFE ne soit saisi. Tant qu’ils manquent, '
           + 'le disponible et ce qui est à te verser sont SURESTIMÉS — c’est le sens '
           + 'qui coûte cher.',
-        action: 'Saisir mes échéances',
-        levier: 'saisir un avis prend une minute, et rend juste ce qui est à te verser'
+        action: 'Saisir mes échéances'
       };
 
     case 'tva-a-regulariser':
@@ -223,8 +202,7 @@ export function formuler(sujet: SujetATraiter): SujetFormule {
           + 'sont réputées TTC, et la TVA est à reverser sur ce que tu as encaissé. Pour '
           + 'régulariser, annule-les par un avoir et réémets-les avec la TVA. Les '
           + 'nouvelles factures la portent déjà.',
-        action: 'Voir les factures',
-        levier: 'un avoir puis une nouvelle facture, depuis le facturier'
+        action: 'Voir les factures'
       };
 
     case 'seuil-tva': {
@@ -235,15 +213,13 @@ export function formuler(sujet: SujetATraiter): SujetFormule {
           ? 'La TVA est due immédiatement. Une facture émise sans TVA après le '
             + 'franchissement est réputée TTC : la part de TVA est à reverser sans '
             + 'avoir pu être répercutée au client.'
-          : `Il reste ${euro(nombre(d['reste']))} facturables avant assujettissement immédiat.`,
-        action: franchi ? 'Régulariser' : 'Voir le détail',
-        /* En franchise, on ne facture pas la TVA de sa propre initiative : il
-           faut opter (un engagement) ou franchir le seuil. Et en BNC, c'est
-           l'ENCAISSEMENT qui compte, pas la facture. */
-        levier: franchi
-          ? null
-          : 'repousser un encaissement à l’an prochain, ou opter pour la TVA — un '
-            + 'engagement, à voir avec ton expert-comptable'
+          /* En franchise, on ne facture pas la TVA de sa propre initiative : il
+             faut opter (un engagement) ou franchir le seuil. Et en BNC, c'est
+             l'ENCAISSEMENT qui compte, pas la facture. */
+          : `Il reste ${euro(nombre(d['reste']))} facturables avant assujettissement immédiat. `
+            + 'Tu peux repousser un encaissement à l’an prochain, ou opter pour la TVA — un '
+            + 'engagement, à voir avec ton expert-comptable.',
+        action: franchi ? 'Régulariser' : 'Voir le détail'
       };
     }
 
@@ -252,10 +228,10 @@ export function formuler(sujet: SujetATraiter): SujetFormule {
         intitule: d['depasse'] === true
           ? 'Plafond du régime micro dépassé'
           : 'Plafond du régime micro proche',
-        contexte: `${euro(nombre(d['ca']))} encaissés sur ${euro(nombre(d['plafond']))} de plafond.`,
-        action: 'Voir le détail',
-        levier: 'un seul dépassement ne te sort pas du micro si tu repasses sous le plafond '
-          + 'l’année suivante ; deux années de suite, oui'
+        contexte: `${euro(nombre(d['ca']))} encaissés sur ${euro(nombre(d['plafond']))} de plafond. `
+          + 'Un seul dépassement ne te sort pas du micro si tu repasses sous le plafond '
+          + 'l’année suivante ; deux années de suite, oui.',
+        action: 'Voir le détail'
       };
 
     case 'livre-recettes-incomplet':
@@ -266,23 +242,20 @@ export function formuler(sujet: SujetATraiter): SujetFormule {
           'recettes sans mode de règlement'
         ),
         contexte: 'Le mode de règlement est une mention obligatoire du livre des recettes.',
-        action: 'Compléter',
-        levier: null
+        action: 'Compléter'
       };
 
     case 'bareme-a-verifier':
       return {
         intitule: 'Barème à revérifier',
         contexte: `Dernière vérification en ${moisLisible(texte(d['verifieLe']))}. Les taux `
-          + 'changent au 1er janvier et, depuis 2024, en cours d’année.',
-        action: 'Vérifier',
-        levier: 'comparer avec urssaf.fr, et ajouter une période dans Réglages › Paramètres fiscaux si le '
-          + 'taux a changé'
+          + 'changent au 1er janvier et, depuis 2024, en cours d’année : compare avec urssaf.fr.',
+        action: 'Vérifier'
       };
 
     default:
       /* Un identifiant inconnu ne doit pas faire tomber le panneau : la ligne
          s'affiche sans texte, ce qui se voit — et ce qui se voit se corrige. */
-      return { intitule: sujet.id, contexte: '', action: 'Voir', levier: null };
+      return { intitule: sujet.id, contexte: '', action: 'Voir' };
   }
 }
