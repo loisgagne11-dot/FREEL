@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction visuelle — Lot 52 quater, second tour : objectif, vocabulaire, impôt (planche à valider)</title>
+<!-- Maquette, pas l'application : ici les polices viennent d'un CDN pour que
+     le fichier s'ouvre seul. L'application, elle, les embarque (lot 51). -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="./calme.css">
+<style>
+body { margin: 0 }
+.t2-bande { padding: 40px 32px 0; }
+.t2-bande h2 { margin: 0; font-size: 21px; line-height: 1.2; font-weight: 700; letter-spacing: -0.015em; }
+.t2-bande p { margin-top: 6px; max-width: 860px; }
+.t2-ensemble { display: flex; gap: 32px; align-items: flex-start; flex-wrap: wrap; padding: 24px 32px 8px; }
+.t2-col { width: 380px; }
+.t2-large { width: 760px; }
+.t2-col > .e-lab, .t2-large > .e-lab { display: block; margin-bottom: 10px; }
+.t2-legende { margin-top: 10px; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+.t2-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+.t2-duo .v { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 19px; font-weight: 600; letter-spacing: -0.02em; margin-top: 4px; white-space: nowrap; }
+.t2-duo p { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.t2-barre { display: flex; height: 12px; gap: 3px; margin-top: 8px; }
+.t2-barre i { display: block; height: 100%; border-radius: 6px; }
+.t2-hach { background: repeating-linear-gradient(135deg, var(--green-lite) 0 4px, transparent 4px 8px); border: 1px solid var(--green-line); }
+.t2-vide { background: var(--tint-2); }
+.t2-occ { display: flex; align-items: baseline; gap: 10px; }
+.t2-occ .e-num { margin: 6px 0 2px; }
+.t2-ligne { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--muted); margin-top: 6px; }
+.t2-ligne b { font-family: "JetBrains Mono", ui-monospace, monospace; color: var(--text); font-weight: 600; }
+.t2-sep { border-top: 1px solid var(--line); margin: 16px 0 12px; }
+.t2-table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 8px; }
+.t2-table th, .t2-table td { text-align: left; vertical-align: top; padding: 9px 10px; border-top: 1px solid var(--line); }
+.t2-table thead th { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted-2); font-weight: 500; }
+.t2-table td.barre { color: var(--muted); text-decoration: line-through; }
+.t2-champ { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.t2-champ .n { flex: 1 1 auto; }
+.t2-champ .n small { display: block; color: var(--muted); font-size: 12.5px; }
+.t2-saisie { min-width: 120px; min-height: 40px; display: inline-flex; align-items: center; justify-content: flex-end; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line-2); font-family: "JetBrains Mono", ui-monospace, monospace; font-weight: 600; }
+.t2-saisie.vide { color: var(--muted-2); border-style: dashed; }
+.t2-q { margin: 26px 32px 40px; padding: 18px 22px; border-radius: 16px; background: var(--amber-soft); }
+.t2-q h3 { font-size: 16px; margin: 0 0 8px; }
+.t2-q ol { margin: 0; padding-left: 20px; line-height: 1.55; }
+.t2-texte { padding: 0 32px; max-width: 1180px; }
+.t2-texte h3 { font-size: 16px; margin: 22px 0 6px; }
+.t2-texte ul { margin: 0; padding-left: 20px; line-height: 1.55; font-size: 14px; }
+.t2-frise { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; align-items: end; height: 110px; margin-top: 12px; }
+.t2-frise div { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; gap: 4px; font-size: 11.5px; color: var(--muted); }
+.t2-frise span { display: block; width: 18px; border-radius: 6px; background: var(--c-impot); }
+.t2-frise span.cfe { background: var(--c-cfe); }
+</style>
+</head>
+<body>
+<div class="ec m-calme" style="width: 1240px; display: block">
+
+<div class="t2-bande">
+<h2>Lot 52 quater, second tour : ce qui change après tes réponses</h2>
+<p class="e-hint">Ne figure ici que ce qui change ou reste à trancher. Le reste de tes réponses est acté : la case mène à l’Analyse, « couvert jusqu’au … » remplace les jours signés, la vue Année de la Trésorerie déménage dans l’Analyse, les segments impôt et TVA sont nommés. Démonstration au 10 juin 2026.</p>
+</div>
+
+<!-- (a) La case Activité ─────────────────────────────────────────── -->
+<div class="t2-ensemble">
+<div class="t2-col">
+<span class="e-lab">(a) Pilote › Activité — les deux, et ton objectif</span>
+<section class="e-card" aria-labelledby="a-titre">
+<div class="e-h"><h3 id="a-titre">Activité</h3><a class="e-mini" href="#analyse">Analyse</a></div>
+<div class="e-lab">Taux d’occupation, au 10 juin</div>
+<div class="t2-occ"><div class="e-num">43&nbsp;%</div><span class="e-hint">46,5 j sur 109 j ouvrés</span></div>
+<div class="t2-sep"></div>
+<div class="e-lab">Objectif 2026 · 225 jours</div>
+<div class="t2-barre" aria-hidden="true">
+<i style="flex: 46.5; background: var(--green)"></i>
+<i class="t2-hach" style="flex: 18.5"></i>
+<i class="t2-vide" style="flex: 160"></i>
+</div>
+<div class="t2-ligne"><span>Faits <b>46,5 j</b></span><span>Signés <b>18,5 j</b></span><span>À trouver <b>160 j</b></span></div>
+<p class="e-hint" style="margin-top: 6px">Couvert jusqu’au 28 août · 29 % de l’objectif atteint ou signé</p>
+<div class="t2-duo">
+<div><div class="e-lab">CA encaissé</div><div class="v">22&nbsp;720&nbsp;€</div><p>du 1ᵉʳ janvier à ce jour</p></div>
+<div><div class="e-lab">CA projeté 31/12</div><div class="v">≈&nbsp;42&nbsp;090&nbsp;€</div><p>factures émises et planning signé</p></div>
+</div>
+</section>
+<p class="t2-legende">Deux mesures, deux mots : le <b>taux d’occupation</b> (ce qui est fait, sur ce qui était ouvré) et l’<b>objectif</b> en jours (fait + signé, sur ce que tu vises). Jamais deux pourcentages sur des bases différentes côte à côte.</p>
+</div>
+
+<div class="t2-col" style="width: 760px">
+<span class="e-lab">L’objectif, défini</span>
+<table class="t2-table">
+<tr><th style="width: 190px">Objectif de l’année</th><td><b>Jours ouvrés de l’année − jours de repos prévus.</b> 2026 : 250 j ouvrés − 25 j (5 semaines) = <b>225 j</b>. Le repos se règle dans Réglages › Activité, 5 semaines par défaut.</td></tr>
+<tr><th>Sans double compte</th><td>Les congés que tu poses se décomptent <b>de</b> tes 5 semaines, ils ne s’y ajoutent pas : l’objectif ne baisse que si tu poses plus de 25 jours. Le taux d’occupation, lui, retire déjà les congés posés de sa base — c’est pourquoi l’objectif se dit en jours.</td></tr>
+<tr><th>Faits · signés · à trouver</th><td>Faits : les jours du planning jusqu’à aujourd’hui (ou lus sur les factures sans rythme). Signés : les jours planifiés après aujourd’hui sur les missions signées. À trouver : le reste de l’objectif. Au-delà de 100 %, la barre déborde et le dit.</td></tr>
+<tr><th>Une seule source</th><td>Le même réglage nourrit le <b>TJM plancher</b> : il compte aujourd’hui tous les jours non posés comme facturables, donc il sort trop bas ; avec 25 jours de repos retirés, il monte, jusqu’à 11 % sur une année pleine (250 → 225 jours). Ce chiffre changera à l’écran.</td></tr>
+</table>
+</div>
+</div>
+
+<!-- (b) Le vocabulaire ──────────────────────────────────────────── -->
+<div class="t2-texte">
+<h3>(b) Analyse : les termes comptables et financiers</h3>
+<p class="e-hint">L’application continue de te tutoyer ; seuls les titres et les étiquettes changent.</p>
+<table class="t2-table">
+<thead><tr><th>Aujourd’hui</th><th>Proposé</th><th>Pourquoi ce terme</th></tr></thead>
+<tbody>
+<tr><td class="barre">Ce que tu gagnes vraiment (titre de l’écran)</td><td><b>Résultat et rentabilité</b></td><td>Ce que l’écran mesure</td></tr>
+<tr><td class="barre">Bénéfice net après impôt</td><td><b>Résultat net après impôt</b></td><td>CA encaissé − cotisations, formation, impôt, CFE et dépenses : un résultat de trésorerie</td></tr>
+<tr><td class="barre">Réalisé et encaissé, mois par mois</td><td><b>Chiffre d’affaires facturé et encaissé</b></td><td>Les deux bases, nommées</td></tr>
+<tr><td class="barre">Plafond de la micro-entreprise</td><td><b>Seuil de CA du régime micro</b></td><td>Le régime micro-BNC du CGI (art. 102 ter)</td></tr>
+<tr><td class="barre">Sur une journée facturée</td><td><b>TJM : du brut au net</b></td><td>Ton mot, à la question 7</td></tr>
+<tr><td class="barre">Ce qu’il te faut</td><td><b>CA cible et TJM plancher</b></td><td>Pas « point mort » : la cible comprend ta rémunération, le point mort ne la compte pas</td></tr>
+<tr><td class="barre">Ce qu’on te doit</td><td><b>Créances clients</b></td><td>Factures émises non encaissées, avec leur ancienneté</td></tr>
+<tr><td class="barre">Par rapport à l’an passé</td><td><b>Comparaison N−1</b></td><td>Même période, année précédente</td></tr>
+<tr><td class="barre">Ce que chaque mission rapporte</td><td><b>Rentabilité par mission</b></td><td></td></tr>
+<tr><td class="barre">D’où vient ce que tu encaisses</td><td><b>CA encaissé par client</b></td><td>Et ta dépendance au premier client</td></tr>
+<tr><td class="barre">Ce que tu t’es versé (venu de la Trésorerie)</td><td><b>Rémunération : capacité et versé</b></td><td></td></tr>
+</tbody>
+</table>
+<table class="t2-table" style="margin-top: 16px">
+<thead><tr><th>Étiquette de portée, au 1ᵉʳ tour</th><th>Proposé</th><th>Sur quelles cartes</th></tr></thead>
+<tbody>
+<tr><td class="barre">Année civile</td><td><b>Exercice 2026</b></td><td>Seuil de CA du régime micro</td></tr>
+<tr><td class="barre">Aujourd’hui</td><td><b>Situation au 10 juin</b></td><td>Créances clients</td></tr>
+<tr><td class="barre">12 mois à venir</td><td><b>Prévisionnel 12 mois</b></td><td>CA cible et TJM plancher · TJM : du brut au net</td></tr>
+<tr><td class="barre">(la période choisie)</td><td><b>Période : juin 2026</b></td><td>Toutes les autres</td></tr>
+<tr><td class="barre">Année · Trimestre · Mois</td><td><b>Exercice · Trimestre · Mois · Depuis la création</b></td><td>La commande de période ; « Depuis la création » ajouté comme tu l’as demandé</td></tr>
+</tbody>
+</table>
+<ul style="margin-top: 10px">
+<li>« Depuis la création » : le CA se lit en barres par exercice ; le seuil de CA et la comparaison N−1 n’ont pas de sens sur cette période et le disent ; au barème, chaque exercice porte son propre impôt, et un exercice sans informations fiscales n’affiche pas de résultat (jamais zéro).</li>
+</ul>
+</div>
+
+<!-- (c) L'impôt ─────────────────────────────────────────────────── -->
+<div class="t2-ensemble" style="padding-top: 34px">
+<div class="t2-col">
+<span class="e-lab">(c) Réglages › Impôt — au barème seulement</span>
+<section class="e-card" aria-labelledby="c-titre">
+<div class="e-h"><h3 id="c-titre">Ton foyer fiscal, 2026</h3><span class="e-chip warn">◇ 2 à compléter</span></div>
+<div class="e-lab" style="margin-top: 4px">Le foyer</div>
+<div class="t2-champ"><div class="n">Parts fiscales</div><span class="t2-saisie">1</span></div>
+<div class="t2-champ"><div class="n">Situation<small>seul ou en couple : elle fixe la décote</small></div><span class="t2-saisie">Seul</span></div>
+<div class="t2-champ"><div class="n">Autres revenus imposables du foyer<small>salaires, pensions, fonciers… nets ; 0 s’il n’y en a pas</small></div><span class="t2-saisie">0 €</span></div>
+<div class="e-lab" style="margin-top: 14px">Ce qui réduit le revenu imposable</div>
+<div class="t2-champ"><div class="n">Versements sur un PER<small>déductibles dans la limite du plafond de ton avis</small></div><span class="t2-saisie">2&nbsp;000 €</span></div>
+<div class="t2-champ"><div class="n">Pensions alimentaires versées</div><span class="t2-saisie vide">à saisir</span></div>
+<div class="e-lab" style="margin-top: 14px">Ce qui réduit l’impôt</div>
+<div class="t2-champ"><div class="n">Réductions d’impôt<small>dons, investissements… ; non remboursables</small></div><span class="t2-saisie vide">à saisir</span></div>
+<div class="t2-champ"><div class="n">Crédits d’impôt<small>emploi à domicile, garde d’enfant… ; remboursables</small></div><span class="t2-saisie">0 €</span></div>
+</section>
+<p class="t2-legende">Le CA de l’exercice n’est pas demandé : il est pris automatiquement, projection comprise si l’exercice est en cours. Tant qu’un champ est vide, la provision d’impôt ne s’affiche pas (« à compléter »), et une ligne apparaît dans <b>À faire</b>. Zéro est une réponse ; vide n’en est pas une. Pas de fenêtre bloquante.</p>
+</div>
+
+<div class="t2-col" style="width: 760px">
+<span class="e-lab">Provisionner chaque mois, jusqu’à 100 % au paiement</span>
+<section class="e-card" aria-labelledby="p-titre">
+<div class="e-h"><h3 id="p-titre">Provision d’impôt et de CFE, 2026</h3><span class="e-hint">schéma</span></div>
+<div class="t2-frise" aria-hidden="true">
+<div><span style="height: 8%"></span>janv.</div><div><span style="height: 16%"></span>févr.</div><div><span style="height: 24%"></span>mars</div>
+<div><span style="height: 33%"></span>avr.</div><div><span style="height: 41%"></span>mai</div><div><span style="height: 50%"></span>juin</div>
+<div><span style="height: 58%"></span>juil.</div><div><span style="height: 66%"></span>août</div><div><span style="height: 74%"></span>sept.</div>
+<div><span style="height: 83%"></span>oct.</div><div><span style="height: 91%"></span>nov.</div><div><span style="height: 100%"></span>déc.</div>
+</div>
+<p class="e-hint" style="margin-top: 10px">Impôt : chaque euro encaissé met de côté sa part de l’impôt de l’exercice projeté ; au 31 décembre, 100 % de l’impôt de l’année est de côté, net des acomptes déjà prélevés.</p>
+</section>
+<table class="t2-table" style="margin-top: 10px">
+<tr><th style="width: 190px">Impôt — déjà en place</th><td>La règle est déjà celle-là (provision au prorata de l’encaissé, acomptes retranchés). Mais au barème, l’impôt n’a pas <b>un</b> mois de paiement : des <b>acomptes</b> le 15 de chaque mois (ou les 15 février, mai, août, novembre sur option), puis le <b>solde en septembre N+1</b> — en une fois le 25 septembre s’il fait 300 € ou moins, sinon en quatre prélèvements de septembre à décembre. La provision couvre l’impôt de l’année ; chaque prélèvement la solde.</td></tr>
+<tr><th>CFE — nouveau</th><td>Aujourd’hui, la CFE n’entre dans le dû que lorsque tu saisis l’avis : elle tombe d’un bloc. Proposé : un douzième par mois du dernier avis connu, de janvier au 15 décembre (son échéance), marqué ◇ hypothèse jusqu’à l’avis de l’année. L’année de création, aucune CFE n’est due : rien n’est provisionné.</td></tr>
+<tr><th>Ce qui manque au calcul</th><td>Le <b>plafonnement du quotient familial</b> et les <b>réductions et crédits d’impôt</b> sont aujourd’hui ignorés (et l’écran le dit) ; ils entrent dans le calcul. Le PER reste plafonné ; les pensions se déduisent avant le barème ; réductions puis crédits après, dans cet ordre.</td></tr>
+<tr><th>TJM net, lissé</th><td>TJM − cotisations et formation au taux du mois − impôt au <b>taux effectif de l’exercice</b> (impôt de l’activité ÷ CA projeté) − dépenses et CFE de l’année réparties sur les jours facturés. Un mois faible n’a pas un TJM net négatif : il porte la même part que les autres.</td></tr>
+</table>
+</div>
+</div>
+
+<div class="t2-q">
+<h3>Questions</h3>
+<ol>
+<li><b>(a) La case Activité</b> : taux d’occupation à ce jour, puis objectif en jours (faits · signés · à trouver), puis CA encaissé et projeté. Recommandé : tel que dessiné.</li>
+<li><b>(a) L’objectif</b> : jours ouvrés − 5 semaines de repos, congés posés décomptés des 5 semaines, réglable dans Réglages › Activité, et le même réglage relève le TJM plancher. Recommandé : oui.</li>
+<li><b>(b) Le vocabulaire</b> : les deux tableaux. Corrige directement les termes qui ne te parlent pas.</li>
+<li><b>(c) Réductions et crédits d’impôt</b> : un montant annuel de chaque (repris de ton dernier avis, modifiable) plutôt qu’une dépense par catégorie avec ses taux et plafonds. Recommandé : le montant annuel — juste à l’euro près, sans recopier le code des impôts.</li>
+<li><b>(c) La CFE provisionnée au douzième</b> sur le dernier avis. Recommandé : oui.</li>
+</ol>
+</div>
+
+<div class="t2-texte" style="padding-bottom: 40px">
+<p class="e-hint">Sources : <a href="https://www.impots.gouv.fr/particulier/les-acomptes-de-prelevement-la-source">impots.gouv.fr — les acomptes de prélèvement à la source</a> ; <a href="https://www.impots.gouv.fr/professionnel/questions/en-tant-que-micro-entrepreneur-suis-je-concerne-par-le-prelevement-la-sourc">micro-entrepreneur et prélèvement à la source</a> ; <a href="https://www.impots.gouv.fr/particulier/questions/jai-recu-mon-avis-dimpot-et-constate-une-somme-payer-quand-et-comment-devrais">solde de l’avis, en une ou quatre fois</a>. CGI art. 197 (barème, plafonnement du quotient familial, décote), 163 quatervicies (PER), 156 II (charges déductibles), 1478 (CFE de l’année de création).</p>
+</div>
+
+</div>
+</body>
+</html>
