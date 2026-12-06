@@ -5,7 +5,6 @@ import { euros } from '../../domain/types';
 import { DateDuSolde } from './Config.ancrage';
 import { Info } from '../components/Info';
 import { Champ } from '../components/Champ';
-import { formaterJours } from '../format';
 import styles from './Config.module.css';
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -118,8 +117,6 @@ export function Reserve() {
 function Objectif() {
   const definirObjectif = useFaits((e) => e.definirObjectifCaAnnuel);
   const objectifCaAnnuel = useFaits((e) => e.faits.objectifCaAnnuel);
-  const joursDeRepos = useFaits((e) => e.faits.joursDeReposParAn);
-  const definirJoursDeRepos = useFaits((e) => e.definirJoursDeRepos);
   const idChamp = useId();
   return (
     <div className={styles.formulaire}>
@@ -145,25 +142,6 @@ function Objectif() {
             onChange={(e) => definirObjectif(
               e.target.value === '' ? null : euros(Number(e.target.value) || 0)
             )}
-          />
-        </Champ>
-        {/* Le repos se règle à côté de l'objectif de CA : les deux disent ce que
-            l'année doit être. Sans lui, le TJM plancher comptait tout jour non
-            posé comme facturable. Stocké en jours ouvrés, dit en semaines. */}
-        <Champ
-          id={`${idChamp}-repos`}
-          libelle="Jours de repos sur l’année"
-          aide={`${formaterJours(joursDeRepos)} jours ouvrés, soit ${formaterJours(joursDeRepos / 5)} semaines. Tes congés posés s’en décomptent, ils ne s’y ajoutent pas. Fixe l’objectif en jours du Pilote et ton TJM plancher.`}
-        >
-          <input
-            id={`${idChamp}-repos`}
-            type="number"
-            inputMode="numeric"
-            step="1"
-            min="0"
-            max="261"
-            value={joursDeRepos}
-            onChange={(e) => definirJoursDeRepos(e.target.value === '' ? Number.NaN : Number(e.target.value))}
           />
         </Champ>
     </div>

@@ -12,7 +12,7 @@ import type { Mois } from '../../domain/types';
 import { HORS_DE_PORTEE } from '../../domain/calculs/seuilsPipeline';
 import { BarreRepartition, type TeintePart } from '../components/BarreRepartition';
 import { Montant } from '../components/Montant';
-import { eur, initiales } from '../format';
+import { eur, formaterJours, initiales } from '../format';
 import {
   dixieme, finDuMois, jourEtMoisLong, lireLeTaux, moisSeul, surUneJournee, taux
 } from './Activite.analyse.lecture';
@@ -372,7 +372,7 @@ function CarteBesoin({ telephone }: { readonly telephone: boolean }) {
           <span className={st.liNom}>Tarif plancher
             <small>{plancher.statut === 'refuse' ? plancher.motif
               : telephone ? 'le plus bas qui couvre tes douze mois à venir'
-                : `Le plus bas qui couvre tes douze mois à venir : besoin, dépenses et charges au taux légal de chaque mois, sur ${plancher.valeur.joursFacturables} jours facturables, tes jours de repos retirés.`}</small>
+                : `Le plus bas qui couvre tes douze mois à venir : besoin, dépenses et charges au taux légal de chaque mois, sur ${formaterJours(plancher.valeur.joursFacturables)} jours facturables, tes jours de repos retirés.`}</small>
           </span>
           {plancher.statut !== 'refuse' && <span className={st.liValeur}><Montant>{eur(plancher.valeur.tarif)}</Montant></span>}
         </li>
