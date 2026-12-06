@@ -981,3 +981,7 @@ Fonction retrouvée : le flux d'un mois passé (encaissé, échu non encaissé, 
 ### Lot fiscal (6/12)
 
 Fonctions nouvelles : pensions alimentaires, réductions et crédits d'impôt, plafonnement du quotient familial, CFE provisionnée au douzième — l'ancienne application n'en avait aucune. Fonction déplacée : le foyer fiscal passe de « Paramètres fiscaux » à « Impôt ». Comportement changé, sur décision du propriétaire : au barème, un foyer incomplet fait s'abstenir le versable au lieu de compter l'impôt pour zéro. Aucune fonction perdue.
+
+### Lot 43 (6/12) — micro-BNC ou déclaration contrôlée
+
+Fonction nouvelle : le comparateur micro-BNC / déclaration contrôlée, en Simulateurs. L'ancienne application n'en avait pas. Il reprend les recettes encaissées, les achats payés de l'année (TVA récupérée déduite), l'avis de CFE et le foyer, et compare ce qui reste dans chaque régime ; cotisations au réel sur le barème TNS après la réforme de l'assiette (`bareme/tns.ts`). S'abstient sous l'ACRE, hors Cipav, pour une activité BIC, et quand le foyer manque (avec le chemin vers Réglages › Impôt). L'onglet « Compte pro & banque » du handoff est sorti du plan le 12/11 (la banque passe sous Trésorerie). Le poids des frais sur Achats (F8) a sa ligne, lot 43 bis. Aucune fonction perdue.
