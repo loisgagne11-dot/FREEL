@@ -676,9 +676,9 @@ l'affichage et la reprise.
 
 **Choix faits sans le propriétaire, à connaître** : la remise à 1 au 1er janvier n'est pratiquée que si le livre la montre déjà (FREEL repartait à `AAAA-001` jusqu'ici) ; une facture dont FREEL garde les lignes ne se corrige plus, même dans la forme reprise ; la date d'un numéro `AAAA-MM-JJ` est le dernier jour du mois facturé, à défaut le jour d'émission (la rédaction ne connaît le mois que lorsqu'elle part d'un brouillon du planning).
 
-**Reste** : verifier, conseiller, sortie du brouillon de #395 ; puis la ligne 41 du tableau d'ordre (coffre des documents) et la suite.
+**Reste** : #395 sortie du brouillon, validée par le conseiller, à fusionner par le propriétaire. Ensuite : coffre des documents (ligne 41 du tableau d'ordre), lot à part sur sa branche depuis la pointe de `-lot41`, PR « à fusionner après #395 » ; chercher une maquette, sinon planche soumise avant tout code.
 
-**Pièges** : un `vite preview` resté ouvert fait échouer `capturer-app.mjs` en silence (« Le port 4174 répond déjà ») : `pkill -f "vite preview"` avant. Avec `--jeu=essai`, `factures-externe-corriger` et `achats-detail` échouent (jeu sans ces éléments) ; le jeu de démonstration passe en entier.
+**Pièges** : un `vite preview` resté ouvert fait échouer `capturer-app.mjs` en silence (« Le port 4174 répond déjà ») : `pkill -f "vite preview"` avant. À 390 px, la barre du bas est figée au milieu des captures pleine page et masque un bloc (Fiscal, Profil, rédaction) : défaut du script de capture, pas des écrans. Avec `--jeu=essai`, `factures-externe-corriger` et `achats-detail` échouent (jeu sans ces éléments) ; le jeu de démonstration passe en entier.
 
 ### État de reprise (5/12, soir tard) — à lire en premier par la session qui reprend
 
