@@ -239,7 +239,7 @@ export function Releve() {
         )}
       </section>
 
-      <ComptesDuReleve faits={faits} />
+      <ComptesDuReleve faits={faits} compteChoisi={compteChoisi} onRetire={() => setCompteChoisi('')} />
 
       {resume.total === 0
         ? (

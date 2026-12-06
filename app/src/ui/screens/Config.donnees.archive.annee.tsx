@@ -52,40 +52,46 @@ export function RangeeArchiveAnnee(
   }
 
   return (
-    <li className={styles.rangee}>
+    /* Mise en page de `comptes-pieces.html` (4) : un sélecteur segmenté, trois
+       comptes alignés à droite, l'avertissement dans un encadré. Les trois
+       comptes en une phrase (« 24 recettes · 31 dépenses · 29 pièces ») se
+       lisaient comme une aide et non comme ce que l'archive va contenir. */
+    <li className={`${styles.rangee} ${styles.rangeeEmpilee}`}>
       <div className={styles.rangeeTexte}>
         <span className={styles.rangeeTitre}>Archive d’une année</span>
         <span className={styles.rangeeAide}>
           Pour ton comptable&nbsp;: les faits et les pièces d’<strong>une seule année</strong>,
           rangés et nommés lisiblement.
         </span>
-        <div role="group" aria-label="Année de l’archive">
-          {annees.map((a) => (
-            <button
-              key={a}
-              type="button"
-              className={styles.action}
-              aria-pressed={a === annee}
-              onClick={() => setChoisie(a)}
-            >
-              {a}
-            </button>
-          ))}
-        </div>
-        <span className={styles.rangeeAide}>
-          {pluriel(compte.recettes, 'recette')} · {pluriel(compte.depenses, 'dépense')} · {pluriel(compte.pieces, 'pièce')}
-        </span>
-        <span className={styles.rangeeAide} role="note">
-          <strong>Non restaurable.</strong> Cette archive se lit, elle ne remplace pas ta
-          sauvegarde&nbsp;: FREEL la refusera si tu essaies de la restaurer. Pour une
-          sauvegarde complète, utilise l’archive complète.
-        </span>
-        {echec !== null && <span className={styles.echec} role="alert">{echec}</span>}
       </div>
-      <div className={styles.rangeeAction}>
+      <div role="group" aria-label="Année de l’archive" className={styles.segmentsAnnee}>
+        {annees.map((a) => (
+          <button
+            key={a}
+            type="button"
+            className={styles.segmentAnnee}
+            aria-pressed={a === annee}
+            onClick={() => setChoisie(a)}
+          >
+            {a}
+          </button>
+        ))}
+      </div>
+      <dl className={styles.compteArchive} aria-label={`Contenu de l’archive ${annee}`}>
+        <div><dt>Recettes</dt><dd>{compte.recettes}</dd></div>
+        <div><dt>Dépenses</dt><dd>{compte.depenses}</dd></div>
+        <div><dt>Pièces</dt><dd>{compte.pieces}</dd></div>
+      </dl>
+      <p className={styles.encadreAmbre} role="note">
+        <strong>Non restaurable.</strong> Cette archive se lit, elle ne remplace pas ta
+        sauvegarde&nbsp;: FREEL la refusera si tu essaies de la restaurer. Pour une
+        sauvegarde complète, utilise l’archive complète.
+      </p>
+      {echec !== null && <span className={styles.echec} role="alert">{echec}</span>}
+      <div>
         <button
           type="button"
-          className={styles.action}
+          className={styles.boutonPlein}
           aria-label={`Créer l’archive ${annee}`}
           disabled={enCours}
           onClick={() => { void archiver(); }}

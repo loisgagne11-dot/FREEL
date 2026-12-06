@@ -248,3 +248,52 @@
 .comptes { list-style: none; margin: 0; padding: 0; }
 .ligneCompte { padding: 12px 0; border-top: 1px solid var(--line); }
 .ligneCompte:first-child { border-top: 0; padding-top: 0; }
+
+/* ---------- « Tes comptes » (`comptes-pieces.html`, 1) ---------- */
+
+.nomEtGeste { display: flex; align-items: center; gap: 8px; max-width: 420px; }
+
+.nomCompte {
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line-2);
+  background: var(--card-a);
+  color: var(--text);
+  font: inherit;
+  font-size: 13.5px;
+}
+.nomCompte:focus-visible { border-color: var(--green); outline: none; }
+
+.renommer {
+  flex: none;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.renommer:disabled { cursor: default; }
+.renommer:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+.ligneCompte .vide { margin: 6px 0 0; }
+
+.retraitCompte { margin-top: 14px; }
+
+/* Lu par le lecteur d'écran, caché à l'œil : le champ porte le nom lui-même. */
+.pourLecteur {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
