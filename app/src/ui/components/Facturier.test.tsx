@@ -352,10 +352,15 @@ describe('grand nombre de factures', () => {
     montant: euros(100)
   }));
 
+  /* Les rangées de factures, et elles seules : la table compte aussi sa tête
+     et, dépliée, la rangée du détail — les compter ferait mentir les bornes. */
+  const rangeesDeFacture = (): HTMLElement[] => within(screen.getByRole('table', { name: 'Factures' }))
+    .getAllByRole('row').filter((r) => r.querySelectorAll('td').length > 1);
+
   it('n’affiche pas les quatre cents lignes d’un coup', () => {
     semer(beaucoup);
     rendre();
-    expect(screen.getAllByRole('listitem').length).toBeLessThan(beaucoup.length);
+    expect(rangeesDeFacture().length).toBeLessThan(beaucoup.length);
   });
 
   /** LE POINT QUI COMPTE : tronquer la liste ne tronque pas les totaux. */
@@ -378,11 +383,11 @@ describe('grand nombre de factures', () => {
   it('permet de dérouler la suite', async () => {
     semer(beaucoup);
     rendre();
-    const avant = screen.getAllByRole('listitem').length;
+    const avant = rangeesDeFacture().length;
 
     await userEvent.setup().click(screen.getByRole('button', { name: /Voir .* de plus/ }));
 
-    expect(screen.getAllByRole('listitem').length).toBeGreaterThan(avant);
+    expect(rangeesDeFacture().length).toBeGreaterThan(avant);
   });
 
   // Garder 200 lignes révélées en passant à « brouillons » n'aurait aucun sens.
@@ -398,7 +403,7 @@ describe('grand nombre de factures', () => {
     await utilisateur.click(within(filtres).getByRole('button', { name: /^Encaissées/ }));
     await utilisateur.click(within(filtres).getByRole('button', { name: /^Tout/ }));
 
-    expect(screen.getAllByRole('listitem').length).toBeLessThanOrEqual(50);
+    expect(rangeesDeFacture().length).toBeLessThanOrEqual(50);
   });
 });
 
@@ -551,7 +556,7 @@ describe('les montants d’une facture', () => {
     })]);
     rendre();
 
-    const ligne = screen.getByText('Prestation').closest('li') as HTMLElement;
+    const ligne = screen.getByText('Prestation').closest('tr') as HTMLElement;
     expect(ligne.textContent).toMatch(/1\s?200\s?€\s?TTC/u);
     expect(ligne.textContent).toMatch(/1\s?000\s?€\s?HT/u);
   });
@@ -566,7 +571,7 @@ describe('les montants d’une facture', () => {
     semer([recette({ id: 'r1', montant: euros(1000), tvaCollectee: euros(0) })]);
     rendre();
 
-    const ligne = screen.getByText('Prestation').closest('li') as HTMLElement;
+    const ligne = screen.getByText('Prestation').closest('tr') as HTMLElement;
     expect(ligne.textContent).toMatch(/sans TVA/);
     expect(ligne.textContent).not.toMatch(/TTC/);
   });
@@ -580,7 +585,7 @@ describe('les montants d’une facture', () => {
     semer([recette({ id: 'r1', montant: euros(1000) })]);
     rendre();
 
-    const ligne = screen.getByText('Prestation').closest('li') as HTMLElement;
+    const ligne = screen.getByText('Prestation').closest('tr') as HTMLElement;
     expect(ligne.textContent).toMatch(/TTC inconnu/);
   });
 });
@@ -1063,7 +1068,7 @@ it('une facture encaissée sans mode de règlement reste encaissée', () => {
   semer([recette({ id: 'r1', emiseLe: dateISO('2026-05-01'), encaisseeLe: dateISO('2026-06-10'), modeReglement: null })]);
   rendre();
   // La ligne, et non l'écran : le filtre « En retard » est toujours là.
-  const ligne = screen.getByText('Prestation').closest('li') as HTMLElement;
+  const ligne = screen.getByText('Prestation').closest('tr') as HTMLElement;
   expect(within(ligne).getByText('Encaissée')).toBeTruthy();
   expect(within(ligne).queryByText('En retard')).toBeNull();
   expect(within(ligne).queryByRole('button', { name: 'Enregistrer le règlement' })).toBeNull();
