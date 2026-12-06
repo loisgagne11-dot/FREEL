@@ -24,6 +24,7 @@ import type { Faits } from './schema';
 import { dateDuJour } from './selecteurs';
 import { moisEnChiffres } from './selecteurs.activite';
 import { premierMoisConnu } from './selecteurs.debut';
+import { bornesDeLaPeriode } from './selecteurs.periode';
 import { planningsDuMois } from './selecteurs.prevision';
 import { seuilsDeLAnnee } from './selecteurs.tresorerie';
 
@@ -132,8 +133,9 @@ export function activiteDeLAnnee(faits: Faits, maintenant: Date = new Date()): A
   const annee = Number(courant.slice(0, 4));
   const janvier = `${annee}-01` as Mois;
   const decembre = `${annee}-12` as Mois;
-  const premier = premierMoisConnu(faits);
-  const du = premier !== null && premier > janvier ? premier : janvier;
+  // La règle des bornes de l'Analyse : du premier mois connu, jamais d'avant.
+  const du = bornesDeLaPeriode(faits, { pas: 'exercice', debut: janvier }, maintenant)?.du
+    ?? premierMoisConnu(faits) ?? janvier;
 
   let travailles = 0;
   let ouvrables = 0;

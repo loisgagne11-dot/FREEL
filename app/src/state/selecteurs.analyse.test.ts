@@ -66,6 +66,25 @@ const avisCfe: Echeance = {
 
 describe('le bénéfice net après impôt', () => {
   /*
+   * Lot 52 quater : au pas Trimestre ou Mois, la CFE de l'année se répartit au
+   * prorata de l'encaissé. Imputée à son échéance, mars portait les 300 € et
+   * avril rien ; la somme des mois retombe sur l'exercice.
+   */
+  it('répartit la CFE au prorata de l’encaissé sur un mois, en hypothèse', () => {
+    const faits = poser({
+      recettes: [encaissee('a', 3_000, '2026-03-15'), encaissee('b', 1_000, '2026-04-15')],
+      echeances: [avisCfe]
+    });
+    const mars = beneficeNetEntre(faits, mois('2026-03'), mois('2026-03'), JUIN, 'repartie');
+    const avril = beneficeNetEntre(faits, mois('2026-04'), mois('2026-04'), JUIN, 'repartie');
+    expect(mars.statut).toBe('hypothese');
+    if (mars.statut === 'refuse' || avril.statut === 'refuse') throw new Error('refusé');
+    expect(mars.valeur.composition.cfe).toBe(225);
+    expect(avril.valeur.composition.cfe).toBe(75);
+    expect(valeurPubliee(beneficeNetEntre(faits, mois('2026-04'), mois('2026-04'), JUIN)).composition.cfe).toBe(0);
+  });
+
+  /*
    * Encaissé hors taxes, moins chaque terme : un bénéfice qui oublierait les
    * dépenses ou la CFE se lirait plus haut que ce qui reste. Retirer l'un des
    * termes fait tomber ce test.
@@ -378,6 +397,19 @@ describe('l’an passé à la même date', () => {
       .toEqual(['2026-01-01', '2026-12-15', '2025-01-01', '2025-12-15']);
     expect([c.cetteAnnee.encaisse, c.cetteAnnee.jours]).toEqual([72_480, 197]);
     expect([c.anPasse.encaisse, c.anPasse.jours]).toEqual([23_760, 134]);
+  });
+
+  /* Lot 52 quater : la période choisie face à la même un an plus tôt —
+     entière si elle est close, coupée au même jour si elle est en cours. */
+  it('compare une période de l’Analyse à la même l’an passé', () => {
+    const juin = valeurPubliee(comparaisonAnPasse(ESSAI, DECEMBRE, { pas: 'mois', debut: mois('2026-06') }));
+    expect([juin.cetteAnnee.du, juin.cetteAnnee.au, juin.anPasse.du, juin.anPasse.au])
+      .toEqual(['2026-06-01', '2026-06-30', '2025-06-01', '2025-06-30']);
+    const t4 = valeurPubliee(comparaisonAnPasse(ESSAI, DECEMBRE, { pas: 'trimestre', debut: mois('2026-10') }));
+    expect([t4.cetteAnnee.du, t4.cetteAnnee.au]).toEqual(['2026-10-01', '2026-12-15']);
+    const exercice = valeurPubliee(comparaisonAnPasse(ESSAI, DECEMBRE, { pas: 'exercice', debut: mois('2026-01') }));
+    expect([exercice.cetteAnnee.encaisse, exercice.anPasse.encaisse]).toEqual([72_480, 23_760]);
+    expect(valeurRefusee(comparaisonAnPasse(ESSAI, DECEMBRE, { pas: 'creation', debut: mois('2026-01') }))).toMatch(/Sans objet/);
   });
 
   it('compare un 29 février au 28', () => {

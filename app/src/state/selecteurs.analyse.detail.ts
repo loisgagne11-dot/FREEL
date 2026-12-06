@@ -53,11 +53,14 @@ export interface CotisationsMoisParMois {
  * l'appel au barème que fait le dû (`voletAProvisionner`), au même mois.
  */
 export function cotisationsMoisParMois(
-  faits: Faits, annee: number, maintenant: Date = new Date()
+  faits: Faits, annee: number, maintenant: Date = new Date(), bornes: { readonly du: Mois; readonly au: Mois } | null = null
 ): CotisationsMoisParMois {
   const m0 = moisCourant(maintenant);
-  const courante = annee === maintenant.getFullYear();
-  const tous = moisEntre(`${annee}-01` as Mois, `${annee}-12` as Mois);
+  /* Une période plus courte que l'exercice (lot 52 quater) ne montre que ses
+     mois, et rien d'attendu : elle s'arrête au mois courant, et la part de son
+     résultat n'en compte aucun. */
+  const courante = bornes === null && annee === maintenant.getFullYear();
+  const tous = bornes === null ? moisEntre(`${annee}-01` as Mois, `${annee}-12` as Mois) : moisEntre(bornes.du, bornes.au);
   const encaissees = recettesEncaissees(faits);
   const taux = (m: Mois): number | null => {
     const t = tauxCotisationsAu(faits, m);
@@ -111,7 +114,18 @@ export interface DetailImpot {
  */
 export function detailImpot(faits: Faits, annee: number, maintenant: Date = new Date()): DetailImpot {
   const fin = annee === maintenant.getFullYear() ? moisCourant(maintenant) : `${annee}-12` as Mois;
-  const recettes = recettesEncaissees(faits).filter((r) => r.encaisseeLe.startsWith(String(annee)) && r.encaisseeLe.slice(0, 7) <= fin);
+  return detailImpotEntre(faits, `${annee}-01` as Mois, fin, maintenant);
+}
+
+/**
+ * La même lecture sur des bornes quelconques (la période de l'Analyse). Sur
+ * plusieurs exercices (« Depuis la création »), le taux du barème est la
+ * moyenne des taux de chaque exercice pondérée par son assiette — la règle
+ * même du résultat, qui applique à chaque année SON taux. Un exercice refusé
+ * refuse le tout : une moyenne qui en oublierait un serait un taux inventé.
+ */
+export function detailImpotEntre(faits: Faits, du: Mois, au: Mois, maintenant: Date = new Date()): DetailImpot {
+  const recettes = recettesEncaissees(faits).filter((r) => r.encaisseeLe.slice(0, 7) >= du && r.encaisseeLe.slice(0, 7) <= au);
   const sousVl = recettes.filter((r) => vlAu(faits, r.encaisseeLe.slice(0, 7) as Mois));
   const horsVl = recettes.filter((r) => !vlAu(faits, r.encaisseeLe.slice(0, 7) as Mois));
   const somme = (rs: typeof recettes): number => rs.reduce((t, r) => t + r.montant, 0);
@@ -121,11 +135,40 @@ export function detailImpot(faits: Faits, annee: number, maintenant: Date = new 
     const contributions = tauxImpotAu(faits)(m);
     return t + r.montant * (contributions - Math.min(contributions, cfp.statut === 'refuse' ? 0 : cfp.valeur));
   }, 0);
-  const taux = horsVl.length === 0 ? null : tauxImpotBareme(faits, annee, maintenant);
   return {
     liberatoire: sousVl.length === 0 ? null : { assiette: euros(somme(sousVl)), montant: euros(vl) },
-    bareme: taux === null ? null : { assiette: euros(somme(horsVl)), taux }
+    bareme: (() => {
+      const taux = horsVl.length === 0 ? null : tauxPondere(faits, horsVl, maintenant);
+      return taux === null ? null : { assiette: euros(somme(horsVl)), taux };
+    })()
   };
+}
+
+function tauxPondere(
+  faits: Faits, horsVl: readonly { readonly encaisseeLe: DateISO; readonly montant: number }[], maintenant: Date
+): Resolution<number> | null {
+  const parAnnee = new Map<number, number>();
+  for (const r of horsVl) {
+    const a = Number(r.encaisseeLe.slice(0, 4));
+    parAnnee.set(a, (parAnnee.get(a) ?? 0) + r.montant);
+  }
+  let total = 0;
+  let impot = 0;
+  let premier: Resolution<number> | null = null;
+  let hypothese: Resolution<number> | null = null;
+  for (const [a, assiette] of parAnnee) {
+    const t = tauxImpotBareme(faits, a, maintenant);
+    if (t === null) continue;
+    if (t.statut === 'refuse') return t;
+    if (t.statut === 'hypothese') hypothese = t;
+    premier ??= t;
+    total += assiette;
+    impot += assiette * t.valeur;
+  }
+  const modele = hypothese ?? premier;
+  // Aucun exercice au barème (versement libératoire partout) : pas de taux, comme `tauxImpotBareme`.
+  if (modele === null || total === 0) return null;
+  return parAnnee.size === 1 ? modele : { ...modele, valeur: impot / total };
 }
 
 /* ─────────────────────────────────────────────────────────────────────────

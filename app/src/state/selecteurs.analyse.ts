@@ -43,6 +43,7 @@ import { tvaDeDepense } from '../domain/calculs/depenses.tva';
 import { decalerMois } from '../domain/calculs/periode';
 import type { Faits } from './schema';
 import { premierMoisConnu } from './selecteurs.debut';
+import { type Periode, bornesDeLaPeriode } from './selecteurs.periode';
 import {
   dateDuJour, moisCourant, periodesUrssafEffectives, provisionIrDe, recettesEncaissees, regimeTvaAu,
   soldeEstSuivi, sousAcreLe, tauxImpotAu, vlAu
@@ -211,33 +212,60 @@ function cfeEntre(faits: Faits, du: Mois, au: Mois): number {
 }
 
 /**
+ * La CFE d'une période plus courte qu'un exercice, RÉPARTIE au prorata de
+ * l'encaissé : la CFE de chaque année × la part de son encaissé tombée dans
+ * la période.
+ *
+ * Imputée à son mois d'échéance, toute la CFE de l'année tombait sur décembre
+ * (ou novembre) : un résultat de décembre amputé de 500 €, onze mois qui n'en
+ * portaient rien. La CFE est un impôt annuel ; sur un mois ou un trimestre,
+ * elle ne peut être qu'une répartition, et l'écran la dit en hypothèse.
+ */
+function cfeRepartie(faits: Faits, recettes: readonly RecetteEncaissee[], du: Mois, au: Mois): number {
+  let total = 0;
+  for (const annee of new Set(moisEntre(du, au).map((m) => Number(m.slice(0, 4))))) {
+    const cfe = cfeEntre(faits, `${annee}-01` as Mois, `${annee}-12` as Mois);
+    if (cfe === 0) continue;
+    const deLAnnee = recettesEncaissees(faits).filter((r) => r.encaisseeLe.startsWith(String(annee)))
+      .reduce((t, r) => t + r.montant, 0);
+    const deLaPeriode = recettes.filter((r) => r.encaisseeLe.startsWith(String(annee)))
+      .reduce((t, r) => t + r.montant, 0);
+    if (deLAnnee > 0) total += cfe * deLaPeriode / deLAnnee;
+  }
+  return total;
+}
+
+/**
  * Le bénéfice net après impôt de `du` à `au`, mois entiers.
  *
  * Refusé quand une cotisation ne se calcule pas : un bénéfice sans
  * cotisations serait d'un quart trop haut. Une hypothèse quand un barème
  * l'est, ou quand l'impôt ne se calcule pas (parts non saisies) — jamais un
  * impôt deviné.
+ *
+ * `cfe: 'repartie'` (un trimestre, un mois de l'Analyse) répartit la CFE au
+ * prorata de l'encaissé au lieu de l'imputer à son échéance — et le résultat
+ * devient une hypothèse dès qu'il en porte.
  */
 export function beneficeNetEntre(
-  faits: Faits, du: Mois, au: Mois, maintenant: Date = new Date()
+  faits: Faits, du: Mois, au: Mois, maintenant: Date = new Date(), cfe: 'echeance' | 'repartie' = 'echeance'
 ): Resolution<BeneficeNet> {
   const mois = moisEntre(du, au);
   const recettes = recettesEncaissees(faits)
     .filter((r) => r.encaisseeLe.slice(0, 7) >= du && r.encaisseeLe.slice(0, 7) <= au);
-  const r = composer(faits, {
-    recettes, mois, depenses: depensesEntre(faits, du, au), cfe: cfeEntre(faits, du, au)
-  }, maintenant);
+  const montantCfe = cfe === 'echeance' ? cfeEntre(faits, du, au) : cfeRepartie(faits, recettes, du, au);
+  const r = composer(faits, { recettes, mois, depenses: depensesEntre(faits, du, au), cfe: montantCfe }, maintenant);
   if (r.statut === 'refuse') return r;
-  return { ...r, valeur: { du, au, mois: mois.length, ...r.valeur } };
+  const valeur = { du, au, mois: mois.length, ...r.valeur };
+  if (r.statut === 'publie' && cfe === 'repartie' && montantCfe > 0) {
+    return { statut: 'hypothese', valeur, source: `${r.source} ; CFE répartie au prorata de l’encaissé`, verifieLe: r.verifieLe, depuis: du };
+  }
+  return { ...r, valeur };
 }
 
 /** Du 1ᵉʳ janvier — ou du début d'activité — au mois courant, ou à décembre d'une année close. */
 function bornesDeLAnnee(faits: Faits, annee: number, maintenant: Date): { du: Mois; au: Mois } | null {
-  const premier = premierMoisConnu(faits);
-  const debut = `${annee}-01` as Mois;
-  const fin = annee === maintenant.getFullYear() ? moisCourant(maintenant) : `${annee}-12` as Mois;
-  const du = premier !== null && premier > debut ? premier : debut;
-  return du > fin ? null : { du, au: fin };
+  return bornesDeLaPeriode(faits, { pas: 'exercice', debut: `${annee}-01` as Mois }, maintenant);
 }
 
 /**
@@ -250,6 +278,19 @@ export function beneficeNetDeLAnnee(
   const b = bornesDeLAnnee(faits, annee, maintenant);
   if (b === null) return { statut: 'refuse', motif: `Aucune activité en ${annee}.` };
   return beneficeNetEntre(faits, b.du, b.au, maintenant);
+}
+
+/**
+ * Le résultat net de la période choisie dans l'Analyse : le héros ET le volet
+ * de ses parts le lisent ici, pour qu'un clic sur la part de juin n'ouvre pas
+ * l'année. Sur un trimestre ou un mois, la CFE se répartit (`cfeRepartie`).
+ */
+export function beneficeNetDeLaPeriode(
+  faits: Faits, p: Periode, maintenant: Date = new Date()
+): Resolution<BeneficeNet> {
+  const b = bornesDeLaPeriode(faits, p, maintenant);
+  if (b === null) return { statut: 'refuse', motif: 'Aucune activité sur cette période.' };
+  return beneficeNetEntre(faits, b.du, b.au, maintenant, p.pas === 'trimestre' || p.pas === 'mois' ? 'repartie' : 'echeance');
 }
 
 /**
@@ -445,10 +486,13 @@ export interface RealiseEtEncaisse {
  * même mois : l'écart entre les deux séries est le délai de paiement, et c'est
  * ce qu'on vient y lire.
  */
-export function realiseEtEncaisse(faits: Faits, maintenant: Date = new Date()): RealiseEtEncaisse {
+export function realiseEtEncaisse(
+  faits: Faits, maintenant: Date = new Date(), bornes: { readonly du: Mois; readonly au: Mois } | null = null
+): RealiseEtEncaisse {
   const annee = maintenant.getFullYear();
   const m0 = moisCourant(maintenant);
-  const tous = moisEntre(`${annee}-01` as Mois, `${annee}-12` as Mois);
+  // Les mois de la période de l'Analyse (`moisDessines`), l'année en cours sans elle.
+  const tous = bornes === null ? moisEntre(`${annee}-01` as Mois, `${annee}-12` as Mois) : moisEntre(bornes.du, bornes.au);
   const reste = tous.filter((m) => m >= m0);
   const { factures, planning } = encaissementsAttendusDetailles(faits, reste, maintenant);
   const encaissees = recettesEncaissees(faits);
@@ -541,14 +585,21 @@ export const MOIS_MINIMUM_COMPARAISON = 12;
 
 /**
  * Cette année du 1ᵉʳ janvier à aujourd'hui, face à l'an passé du 1ᵉʳ janvier
- * à la même date : l'encaissé et les jours travaillés.
+ * à la même date : l'encaissé et les jours travaillés. Avec une période de
+ * l'Analyse (lot 52 quater), la période face à la même un an plus tôt — juin
+ * 2026 contre juin 2025, coupée au même jour si elle est en cours.
  *
  * La même période, et non l'année passée entière : à la mi-juin, comparer six
  * mois à douze dirait « deux fois moins » d'une année qui va peut-être mieux.
  * Le 29 février d'une année bissextile se compare au 28. Refusé sous douze
  * mois d'historique.
  */
-export function comparaisonAnPasse(faits: Faits, maintenant: Date = new Date()): Resolution<ComparaisonAnPasse> {
+export function comparaisonAnPasse(
+  faits: Faits, maintenant: Date = new Date(), periode: Periode | null = null
+): Resolution<ComparaisonAnPasse> {
+  if (periode?.pas === 'creation') {
+    return { statut: 'refuse', motif: 'Sans objet depuis la création : il n’y a pas d’an passé à toute ton activité.' };
+  }
   const premier = premierMoisConnu(faits);
   const m0 = moisCourant(maintenant);
   const anciennete = premier === null ? 0 : moisEntre(premier, m0).length - 1;
@@ -562,13 +613,25 @@ export function comparaisonAnPasse(faits: Faits, maintenant: Date = new Date()):
   const au = dateDuJour(maintenant);
   const annee = maintenant.getFullYear();
   const jourAnPasse = au.slice(5) === '02-29' ? '02-28' : au.slice(5);
-  const periode = (a: number, fin: string): PeriodeComparee => {
-    const du = `${a}-01-01` as DateISO;
+  /* Le début et la fin, en « MM-JJ » : du 1ᵉʳ janvier à aujourd'hui sans
+     période ; sinon du premier jour de la période à son dernier, ou à
+     aujourd'hui si elle est en cours. */
+  const debutMj = periode === null ? '01-01' : `${periode.debut.slice(5)}-01`;
+  const finPeriode = periode === null ? null : decalerMois(periode.debut, periode.pas === 'exercice' ? 11 : periode.pas === 'trimestre' ? 2 : 0);
+  const enCours = finPeriode === null || finPeriode >= m0;
+  const finMj = enCours ? au.slice(5) : (() => {
+    const f = finPeriode as Mois;
+    return `${f.slice(5)}-${String(new Date(Date.UTC(Number(f.slice(0, 4)), Number(f.slice(5, 7)), 0)).getUTCDate()).padStart(2, '0')}`;
+  })();
+  const anneeDeLaPeriode = periode === null ? annee : Number(periode.debut.slice(0, 4));
+  const finAnPasse = finMj === '02-29' ? '02-28' : finMj;
+  const tranche = (a: number, fin: string): PeriodeComparee => {
+    const du = `${a}-${debutMj}` as DateISO;
     const jusqua = `${a}-${fin}` as DateISO;
     const encaisse = recettesEncaissees(faits)
       .filter((r) => r.encaisseeLe >= du && r.encaisseeLe <= jusqua)
       .reduce((t, r) => t + r.montant, 0);
-    const jours = moisEntre(`${a}-01` as Mois, jusqua.slice(0, 7) as Mois)
+    const jours = moisEntre(du.slice(0, 7) as Mois, jusqua.slice(0, 7) as Mois)
       .flatMap((m) => planningDuMois(faits, m).jours)
       .filter((j) => j.date <= jusqua)
       .reduce((t, j) => t + j.retenu, 0);
@@ -576,7 +639,9 @@ export function comparaisonAnPasse(faits: Faits, maintenant: Date = new Date()):
   };
   return {
     statut: 'publie',
-    valeur: { cetteAnnee: periode(annee, au.slice(5)), anPasse: periode(annee - 1, jourAnPasse) },
+    valeur: periode === null
+      ? { cetteAnnee: tranche(annee, au.slice(5)), anPasse: tranche(annee - 1, jourAnPasse) }
+      : { cetteAnnee: tranche(anneeDeLaPeriode, finMj), anPasse: tranche(anneeDeLaPeriode - 1, finAnPasse) },
     source: 'encaissements et planning saisis',
     verifieLe: au
   };
