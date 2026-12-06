@@ -50,10 +50,10 @@ export function Heros({ etat, besoinMensuel, onComposition, droite }: {
   const parts: readonly PartRepartition[] = dispo < 0 ? [] : [
     { cle: 'versable', montant: versable, teinte: 'vert' },
     { cle: 'reserve', montant: gardee, teinte: 'retrait' },
-    { cle: 'impot', montant: n.impot, teinte: 'impot' },
-    { cle: 'urssaf', montant: n.urssaf + n.cfp, teinte: 'urssaf' },
-    { cle: 'tva', montant: n.tva, teinte: 'tva' },
-    { cle: 'cfe', montant: n.cfe, teinte: 'cfe' }
+    { cle: 'impot', montant: n.impot, teinte: 'impot', court: 'Impôt' },
+    { cle: 'urssaf', montant: n.urssaf + n.cfp, teinte: 'urssaf', court: 'URSSAF' },
+    { cle: 'tva', montant: n.tva, teinte: 'tva', court: 'TVA' },
+    { cle: 'cfe', montant: n.cfe, teinte: 'cfe', court: 'CFE' }
   ];
   const autonomie = autonomieMois(versable, besoinMensuel);
   return (
@@ -67,6 +67,7 @@ export function Heros({ etat, besoinMensuel, onComposition, droite }: {
         <BarreRepartition
           libelle="Ton solde : ce que tu peux te verser, ta réserve gardée, puis ce qui est dû"
           parts={parts}
+          nommee
         />
         {dispo < 0 && (
           <p className={styles.note}>

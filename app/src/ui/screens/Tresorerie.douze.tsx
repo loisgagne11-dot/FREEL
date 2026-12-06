@@ -19,6 +19,23 @@ import { NOM_LIGNE_DU, detailDeLaLigne, moisSeul, provenanceDuSolde } from './Tr
 import tr from './Tresorerie.module.css';
 
 /**
+ * Un seul ordre pour la barre du dû ET pour sa liste.
+ *
+ * La liste suivait l'ordre de la maquette (URSSAF en tête), la barre celui
+ * validé pour le daltonisme (impôt, URSSAF, TVA, CFE : l'URSSAF sépare
+ * l'impôt de la TVA, que la protanopie confond). Une part trop étroite pour
+ * porter son nom sous la barre ne se retrouve que par sa POSITION dans la
+ * liste — et l'impôt de la démonstration, premier segment, était la deuxième
+ * ligne. On perd l'URSSAF en tête de liste ; elle reste nommée sous la barre.
+ */
+export const ORDRE_DU = ['impot', 'urssaf', 'tva', 'cfe'] as const;
+const COURT_DU: Readonly<Record<(typeof ORDRE_DU)[number], string>> = {
+  impot: 'Impôt', urssaf: 'URSSAF', tva: 'TVA', cfe: 'CFE'
+};
+const enOrdreDuDu = <L extends { readonly cle: (typeof ORDRE_DU)[number] }>(lignes: readonly L[]): readonly L[] =>
+  [...lignes].sort((x, y) => ORDRE_DU.indexOf(x.cle) - ORDRE_DU.indexOf(y.cle));
+
+/**
  * La vue « douze mois à venir » de la Trésorerie, d'après
  * `direction/tresorerie.html` : la cascade du solde et ce qui est dû en tête,
  * puis la courbe du versement tenable, ce qui entre et ce qui sort, les seuils.
@@ -263,15 +280,11 @@ function CarteDu({ t }: { readonly t: TresorerieDouzeMois }) {
           URSSAF, TVA, CFE (`DIRECTION-VISUELLE.md`). */}
       <BarreRepartition
         libelle={phrase}
-        parts={[
-          { cle: 'impot', montant: montant('impot'), teinte: 'impot' },
-          { cle: 'urssaf', montant: montant('urssaf'), teinte: 'urssaf' },
-          { cle: 'tva', montant: montant('tva'), teinte: 'tva' },
-          { cle: 'cfe', montant: montant('cfe'), teinte: 'cfe' }
-        ]}
+        parts={ORDRE_DU.map((cle) => ({ cle, montant: montant(cle), teinte: cle, court: COURT_DU[cle] }))}
+        nommee
       />
       <ul className={tr.lignesDu}>
-        {t.du.map((l) => (
+        {enOrdreDuDu(t.du).map((l) => (
           <li key={l.cle}>
             <button type="button" className={tr.ligneDu} onClick={() => setOuverte(l)}>
               <i className={`${tr.point} ${tr[l.cle]}`} aria-hidden="true" />

@@ -80,6 +80,20 @@ describe('la démonstration, au 10 juin 2026', () => {
     expect(ligne(/^CFE/)).toMatch(/Avis en novembre · rien à garder avant/);
   });
 
+  /* Impôt et TVA se confondent en protanopie (décision 8, 6/12) : une part
+     se lit soit par son nom sous la barre, soit par sa position dans la liste.
+     La liste suivait l'ordre de la maquette (URSSAF en tête), la barre celui
+     du daltonisme — l'impôt, premier segment, était la deuxième ligne. */
+  it('nomme l’impôt et l’URSSAF sous la barre du dû, et la liste suit l’ordre de la barre', async () => {
+    render(<Tresorerie />);
+    await attendreLaVue();
+    const du = screen.getByRole('region', { name: 'Ce qui est dû' });
+    expect(within(du).getByTestId('noms-de-la-barre').textContent).toBe('ImpôtURSSAF');
+    const ordre = within(du).getAllByRole('button', { name: /^(URSSAF|Impôt|TVA|CFE)/ })
+      .map((b) => /^(URSSAF|Impôt|TVA|CFE)/.exec(b.textContent ?? '')?.[1]);
+    expect(ordre).toEqual(['Impôt', 'URSSAF', 'TVA', 'CFE']);
+  });
+
   it('met le versement tenable en titre : 1 896 € par mois jusqu’en mai 2027', async () => {
     render(<Tresorerie />);
     expect((await screen.findByRole('heading', { name: /^Tu peux te verser/ })).textContent)

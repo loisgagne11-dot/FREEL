@@ -966,6 +966,10 @@ Fonctions ajoutées : ancrer le solde par un aperçu confirmé (Réglages › R�
 
 Aucune fonction perdue. La case des échéances du Pilote lit la liste d'Obligations : une ligne par période, avec son état de déclaration (« à déclarer », « déclarable le … », « en cours », « en retard »), les retards et les montants inconnus (« — ») compris ; les pièces, formalités et lignes non suivies en sont écartées.
 
+### Lot 54 bis (6/12)
+
+Rien : aucune fonction ajoutée ni retirée. Les barres du dû nomment leurs segments et la liste de « Ce qui est dû » change d'ordre (impôt en tête) ; tout ce qui s'y lisait s'y lit encore.
+
 ### Lot 52 ter (6/12)
 
 Fonction retirée sur décision du propriétaire : lire le flux d'un autre mois depuis la Trésorerie (navigateur « ‹ mois › »). Le constaté d'un mois passé reste lisible dans la vue Année ; les périodes passeront à l'Analyse (planche à venir). Note « levier → » d'« À faire » retirée ; ses trois conseils sont dans le contexte.

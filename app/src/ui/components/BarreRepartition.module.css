@@ -24,3 +24,8 @@
 .retrait { background: var(--bar-soft); }
 .ambre { background: var(--amber); }
 .rouge { background: var(--red); }
+
+/* Les noms sous les segments : mêmes flex et même écart que la barre, pour
+   qu'un nom tombe sous SON segment ; 12 px, le plancher du texte de graphique. */
+.noms { display: flex; gap: 3px; margin: -4px 0 8px; font-size: 12px; line-height: 16px; color: var(--muted); }
+.noms span { overflow: hidden; white-space: nowrap; }

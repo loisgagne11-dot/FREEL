@@ -9,7 +9,21 @@ export interface PartRepartition {
   readonly teinte: TeintePart;
   /** Le nom de la part, dit au lecteur d'écran quand le segment s'ouvre. */
   readonly libelle?: string;
+  /** Son nom court, écrit sous le segment quand la barre est `nommee` et qu'il y tient. */
+  readonly court?: string;
 }
+
+/**
+ * La part du total sous laquelle un nom ne s'écrit plus : selon SA longueur.
+ *
+ * Environ 7 px par lettre à 12 px, plus 8 de marge, sur la barre la plus
+ * étroite (une carte à 390 px, environ 340 px). Un seuil unique calé sur
+ * « URSSAF » taisait « Impôt » à 14 % du dû de la démonstration — le segment
+ * même que la décision devait nommer. Sous son seuil, le nom serait coupé
+ * (« URS »), qu'on lirait moins bien que rien : la part reste nommée par la
+ * légende, dans le même ordre.
+ */
+export const partMinimumNommee = (nom: string): number => (nom.length * 7 + 8) / 340;
 
 /**
  * La barre de répartition de la planche (`e-split`) : un total en segments
@@ -43,9 +57,19 @@ export interface PartRepartition {
  * lui : le Pilote la reprend au lot 52 pour l'équation du solde.
  */
 export function BarreRepartition(
-  { parts, libelle, onOuvrir, ouverte = null }: {
+  { parts, libelle, onOuvrir, ouverte = null, nommee = false }: {
     readonly parts: readonly PartRepartition[];
     readonly libelle: string;
+    /**
+     * Écrire le nom court de chaque part sous son segment.
+     *
+     * Impôt (violet) et TVA (bleu) se confondent en protanopie, à ΔE 1,9 en
+     * thème sombre (`verifier:palette`) ; ils se touchent dès que l'URSSAF
+     * est à zéro. Une pastille de légende ne les sépare pas : elle porte la
+     * même couleur. Le propriétaire a tranché le 6/12 : nommer, plutôt que
+     * re-nuancer la palette pour tous.
+     */
+    readonly nommee?: boolean;
     readonly onOuvrir?: (cle: string) => void;
     /** La part dont le détail est ouvert. */
     readonly ouverte?: string | null;
@@ -53,8 +77,18 @@ export function BarreRepartition(
 ) {
   const visibles = parts.filter((p) => p.montant > 0);
   if (visibles.length === 0) return null;
+  const total = visibles.reduce((s, p) => s + p.montant, 0);
+  const noms = nommee && (
+    <div className={styles.noms} aria-hidden="true" data-testid="noms-de-la-barre">
+      {visibles.map((p) => (
+        <span key={p.cle} style={{ flex: `${p.montant} 1 0`, minWidth: 8 }}>
+          {p.court !== undefined && p.montant / total >= partMinimumNommee(p.court) ? p.court : ''}
+        </span>
+      ))}
+    </div>
+  );
   if (onOuvrir !== undefined) {
-    return (
+    return (<>
       <div className={styles.barre} role="group" aria-label={libelle}>
         {visibles.map((p) => (
           <button
@@ -69,9 +103,10 @@ export function BarreRepartition(
           />
         ))}
       </div>
-    );
+      {noms}
+    </>);
   }
-  return (
+  return (<>
     <div className={styles.barre} role="img" aria-label={libelle}>
       {visibles.map((p) => (
         <i
@@ -81,5 +116,6 @@ export function BarreRepartition(
         />
       ))}
     </div>
-  );
+    {noms}
+  </>);
 }
