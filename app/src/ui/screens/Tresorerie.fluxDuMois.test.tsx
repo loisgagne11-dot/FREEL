@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { type Faits, faitsVides } from '../../state/schema';
 import { useFaits } from '../../state/store';
-import { mois } from '../../domain/types';
 import { FluxDuMoisCarte } from './Tresorerie.fluxDuMois';
 
 afterEach(() => { cleanup(); vi.useRealTimers(); });
@@ -26,17 +25,16 @@ function semer(modif: Partial<Faits> = {}): void {
  * lot 6 : en déménageant la carte, on ne les a pas rendus moins vrais. Un
  * déménagement sans eux aurait laissé la carte verte et le geste perdu.
  */
-describe('un autre mois', () => {
-  it('montre le flux de ce mois-là, sans versable, et ramène au mois courant', async () => {
+/*
+ * La Trésorerie dit l'instant t ; les périodes se règlent dans l'Analyse
+ * (propriétaire, 6/12). La carte n'a plus de commande de mois.
+ */
+describe('le mois courant, et lui seul', () => {
+  it('ne propose aucune commande de mois', async () => {
     semer();
-    const onMois = vi.fn();
-    render(<FluxDuMoisCarte mois={mois('2026-05')} onMois={onMois} />);
-
-    expect(await screen.findByRole('heading', { name: /Le flux du mois · mai 2026/ })).toBeTruthy();
-    expect(screen.queryByRole('link', { name: 'Verser sur mon compte' })).toBeNull();
-
-    fireEvent.click(screen.getAllByRole('button', { name: 'Revenir à juin 2026' })[0]!);
-    expect(onMois).toHaveBeenCalledWith('2026-06');
+    render(<FluxDuMoisCarte />);
+    expect(await screen.findByRole('heading', { name: /Le flux du mois/ })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Mois précédent|Mois suivant|Revenir à/ })).toBeNull();
   });
 });
 

@@ -18,19 +18,7 @@
   margin-bottom: 14px;
 }
 
-/* La commande du mois, à droite de l'en-tête : le mois se choisit là où il
-   change quelque chose (lot 51 — la barre du haut n'en porte plus). Sa
-   hauteur est réservée : elle arrive à la demande, et l'en-tête ne doit pas
-   pousser les colonnes en la recevant. */
-.navigation { margin-left: auto; min-height: 44px; }
 
-/* Au téléphone, le titre et la commande ne tiennent pas sur une ligne : la
-   commande passe juste sous le titre, avant l'indice — on lit ce qu'on
-   regarde, puis comment s'en servir. */
-@media (max-width: 760px) {
-  .navigation { margin-left: -10px; flex-basis: 100%; }
-  .indice { order: 1; }
-}
 
 /* En surtitre, comme le handoff (« → LE FLUX DU MOIS · JUIN 2026 ») : la
    carte se lit par ses montants, pas par son titre. */
@@ -49,12 +37,12 @@
 
 .indice { font-size: 12px; color: var(--muted-2); }
 
-/* Trois colonnes côte à côte À TOUTE LARGEUR, y compris sur téléphone.
-   C'est le choix de la spec (`v1.11.css` : `.flux3{repeat(3,1fr);gap:10px}`) et
-   c'est ce qui fait de la carte une comparaison plutôt qu'une liste. */
+/* Deux colonnes côte à côte À TOUTE LARGEUR, y compris sur téléphone : ce qui
+   entre, ce qui doit sortir. La troisième, « À te verser », répétait la carte
+   du solde juste au-dessus (propriétaire, 6/12). */
 .colonnes {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
   min-width: 0;
 }
@@ -110,22 +98,6 @@
   overflow-wrap: anywhere;
 }
 
-/* Le versable est le chiffre de la colonne qu'on vient vérifier avant de
-   virer l'argent : il s'ouvre sur sa composition. */
-.versable {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-  padding: 0;
-  border: 0;
-  background: none;
-  font-family: inherit;
-  color: var(--green);
-  cursor: pointer;
-  text-align: left;
-}
-.versable:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; border-radius: 4px; }
-.chevron { font-size: 0.7em; color: var(--muted-2); }
 
 .horsEcran {
   position: absolute;
@@ -209,10 +181,6 @@ button.item {
   cursor: pointer;
 }
 
-/* Le bouton de versement : dans sa colonne en grand écran, comme le handoff ;
-   sous les colonnes sur téléphone, où une colonne n'a pas la place d'un
-   bouton de 44 px. */
-.dansLaColonne { display: none; margin-top: 8px; justify-content: center; }
 
 /* ── Pied : les actions ─────────────────────────────────────────────────── */
 
@@ -241,13 +209,6 @@ button.item {
 
 .action:hover { border-color: var(--green); }
 
-.principale {
-  background: var(--green);
-  border-color: var(--green);
-  color: var(--bg);
-}
-
-.principale:hover { filter: brightness(1.06); }
 
 /* ── Lignes de détail ───────────────────────────────────────────────────── */
 
@@ -318,8 +279,6 @@ button.item {
 
 @media (min-width: 761px) {
   .items { display: flex; }
-  .dansLaColonne { display: inline-flex; }
-  .sousLesColonnes { display: none; }
   .colonnes { gap: 18px; }
   .colonne + .colonne { padding-left: 18px; }
   .libelle { font-size: 12px; letter-spacing: 0.02em; }

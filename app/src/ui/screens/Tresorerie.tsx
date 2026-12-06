@@ -2,7 +2,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { adresseCourante, composantALaDemande, sousRouteSiEcran } from '../composantALaDemande';
 import { useFaits } from '../../state/store';
 import { estATraiter } from '../../domain/calculs/banque.etat';
-import type { DateISO, Mois } from '../../domain/types';
+import type { DateISO } from '../../domain/types';
 import { Greet } from '../components/Greet';
 import { Sheet } from '../components/Sheet';
 import { dateDuJour } from '../../state/selecteurs';
@@ -37,9 +37,6 @@ export interface ProprietesTresorerie {
   readonly annee?: number;
   /** De quoi la changer, depuis la vue Année. */
   readonly onAnnee?: (annee: number) => void;
-  /** Le mois partagé par les écrans : le flux du mois le suit (lot 52). */
-  readonly mois?: Mois;
-  readonly onMois?: (m: Mois) => void;
 }
 
 /**
@@ -58,7 +55,7 @@ export interface ProprietesTresorerie {
  * pas dans les faits : ce n'est pas une préférence à synchroniser, c'est où
  * l'on regarde.
  */
-export function Tresorerie({ annee, onAnnee, mois, onMois }: ProprietesTresorerie = {}) {
+export function Tresorerie({ annee, onAnnee }: ProprietesTresorerie = {}) {
   const faits = useFaits((e) => e.faits);
   const { ecran, sousRoute, naviguerVers } = useRoute();
   const routeIci = ecran.id === 'tresorerie' ? sousRoute : '';
@@ -116,7 +113,7 @@ export function Tresorerie({ annee, onAnnee, mois, onMois }: ProprietesTresoreri
         <Suspense fallback={<p role="status" className={tr.vide}>Chargement…</p>}>
           {vueAnnee
             ? <VueAnnee annee={anneeVue} {...(onAnnee === undefined ? {} : { onAnnee })} />
-            : <DouzeMois {...(mois === undefined ? {} : { mois })} {...(onMois === undefined ? {} : { onMois })} />}
+            : <DouzeMois />}
         </Suspense>
 
         {/* La banque, en bas, comme la maquette : où en est le relevé, et la

@@ -9,7 +9,7 @@ import {
 } from '../../state/selecteurs.tresorerie';
 import type { CleComposition } from '../../domain/calculs/composition';
 import { autonomieMois } from '../../domain/calculs/tresorerie';
-import type { DateISO, Mois } from '../../domain/types';
+import type { DateISO } from '../../domain/types';
 import { BarreRepartition } from '../components/BarreRepartition';
 import { Montant } from '../components/Montant';
 import { Sheet } from '../components/Sheet';
@@ -49,7 +49,7 @@ const DetailDeLaLigne = composantALaDemande(() => import('./Tresorerie.du.detail
 /** La formule d'un chiffre, au clic sur son libellé — comme sur le Pilote. */
 const Composition = lazy(() => import('../components/Composition').then((m) => ({ default: m.Composition })));
 
-export function DouzeMois({ mois, onMois }: { readonly mois?: Mois; readonly onMois?: (m: Mois) => void } = {}) {
+export function DouzeMois() {
   const faits = useFaits((e) => e.faits);
   const t = useMemo(() => tresorerieDouzeMois(faits, new Date()), [faits]);
   /* Les « et si » sont un ÉTAT D'ÉCRAN : jamais un fait, jamais enregistrés,
@@ -71,7 +71,7 @@ export function DouzeMois({ mois, onMois }: { readonly mois?: Mois; readonly onM
         <CarteFlux t={t} />
       </Suspense>
       <Suspense fallback={attente}>
-        <FluxDuMoisCarte {...(mois === undefined ? {} : { mois })} {...(onMois === undefined ? {} : { onMois })} />
+        <FluxDuMoisCarte />
       </Suspense>
       <Suspense fallback={attente}>
         <CarteSeuils />
@@ -185,7 +185,13 @@ function CarteCascade({ t }: { readonly t: TresorerieDouzeMois }) {
             <>
               {/* Le versé se lit au relevé : sans relevé, il est INCONNU, pas nul. */}
               Déjà versé en {moisSeul(t.moisCourant)}&nbsp;:{' '}
-              {versementsConnus(faits) ? <Montant>{eur(t.verseCeMois)}</Montant> : 'à lire sur ton relevé'}.
+              {versementsConnus(faits) ? <Montant>{eur(t.verseCeMois)}</Montant> : 'à lire sur ton relevé'}
+              {/* Venu de la carte du flux, retirée de sa colonne « À te verser »
+                  (6/12) : sans l'écart, le versé et le besoin restaient deux
+                  nombres à soustraire de tête. Seulement quand le versé est connu. */}
+              {versementsConnus(faits) && besoin > 0 && t.verseCeMois < besoin && (
+                <> — il manque <Montant>{eur(besoin - t.verseCeMois)}</Montant> pour ton besoin</>
+              )}.
               {/* Un besoin à zéro ne divise rien : ni besoin, ni autonomie — pas d'« Infinity ». */}
               {besoin > 0 && (
                 <>

@@ -1,5 +1,4 @@
 import { Suspense, lazy, useCallback, useMemo, useState } from 'react';
-import type { Mois } from '../../domain/types';
 import { etatPilote, fluxDuMois, moisCourant } from '../../state/selecteurs';
 import { useFaits } from '../../state/store';
 import { FluxCard } from '../components/FluxCard';
@@ -12,9 +11,6 @@ import { moisLong } from '../format';
  */
 const Encaissements = lazy(() => import('../components/Encaissements').then((m) => ({ default: m.Encaissements })));
 const Sorties = lazy(() => import('../components/Sorties').then((m) => ({ default: m.Sorties })));
-const FluxAutreMois = lazy(() => import('../components/FluxAutreMois.carte')
-  .then((m) => ({ default: m.FluxAutreMoisCarte })));
-const NavigateurMois = lazy(() => import('../components/NavigateurMois').then((m) => ({ default: m.NavigateurMois })));
 
 /**
  * Le flux du mois — ce qui entre, ce qui sort, ce qui reste pour soi — avec ses
@@ -32,10 +28,7 @@ const NavigateurMois = lazy(() => import('../components/NavigateurMois').then((m
  * est celui que tiennent les écrans (`App`) : lire juillet ici, c'est le lire
  * partout.
  */
-export function FluxDuMoisCarte({ mois: moisChoisi, onMois }: {
-  readonly mois?: Mois;
-  readonly onMois?: (m: Mois) => void;
-}) {
+export function FluxDuMoisCarte() {
   const faits = useFaits((e) => e.faits);
   const [pointage, setPointage] = useState<string | null>(null);
   // Stable : le dialogue rejoue son effet d'ouverture (focus au premier
@@ -46,37 +39,12 @@ export function FluxDuMoisCarte({ mois: moisChoisi, onMois }: {
   const fermerPaiement = useCallback(() => setPaiement(null), []);
 
   const courant = moisCourant();
-  const moisVu = moisChoisi ?? courant;
   const etat = useMemo(() => etatPilote(faits), [faits]);
   const flux = useMemo(() => fluxDuMois(faits, courant, etat), [faits, courant, etat]);
-  const navigation = onMois === undefined ? undefined : (
-    <Suspense fallback={null}>
-      <NavigateurMois mois={moisVu} courant={courant} onMois={onMois} />
-    </Suspense>
-  );
 
   return (
     <>
-      {moisVu === courant
-        ? (
-          <FluxCard
-            flux={flux}
-            periode={moisLong(courant).toLowerCase()}
-            {...(navigation === undefined ? {} : { navigation })}
-            onPointer={setPointage}
-            onPayer={setPaiement}
-          />
-        )
-        : (
-          <Suspense fallback={null}>
-            <FluxAutreMois
-              mois={moisVu}
-              courant={courant}
-              onRevenir={() => onMois?.(courant)}
-              {...(navigation === undefined ? {} : { navigation })}
-            />
-          </Suspense>
-        )}
+      <FluxCard flux={flux} periode={moisLong(courant).toLowerCase()} onPointer={setPointage} onPayer={setPaiement} />
       {pointage !== null && (
         <Suspense fallback={null}>
           <Encaissements cible={pointage === '' ? null : pointage} onFermer={fermerPointage} />
