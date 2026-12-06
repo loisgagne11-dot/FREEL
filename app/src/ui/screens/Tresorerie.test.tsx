@@ -1,7 +1,7 @@
 /** @vitest-environment jsdom */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { dateISO, euros } from '../../domain/types';
 import { faitsVides } from '../../state/schema';
@@ -35,17 +35,14 @@ describe('l’écran Trésorerie', () => {
   });
 
   /*
-   * La vue vit dans l'adresse, pas dans les faits : « retour » y ramène, et un
-   * lien partagé ouvre la même vue. Si la bascule écrivait un fait, elle
-   * voyagerait d'un appareil à l'autre.
+   * Lot 52 quater : la Trésorerie ne dit plus que l'instant t. La vue Année a
+   * déménagé dans l'Analyse, et son ancienne adresse y mène.
    */
-  it('bascule entre douze mois à venir et l’année, par l’adresse', async () => {
-    render(<Tresorerie annee={2026} />);
-    const periode = screen.getByRole('navigation', { name: 'Période' });
-    expect(within(periode).getByRole('link', { name: '12 mois à venir' }).getAttribute('aria-current')).toBe('page');
-    await userEvent.click(within(periode).getByRole('link', { name: 'Année 2026' }));
-    expect(window.location.hash).toBe('#/tresorerie/annee');
-    expect(await screen.findByRole('heading', { name: 'Ton disponible en 2026' })).toBeTruthy();
+  it('n’a plus de commande de période, et l’ancienne vue Année mène à l’Analyse', async () => {
+    window.location.hash = '#/tresorerie/annee';
+    render(<Tresorerie />);
+    expect(screen.queryByRole('navigation', { name: 'Période' })).toBeNull();
+    await waitFor(() => expect(window.location.hash).toBe('#/activite/analyse'));
     expect(useFaits.getState().faits).toEqual(faitsVides());
   });
 

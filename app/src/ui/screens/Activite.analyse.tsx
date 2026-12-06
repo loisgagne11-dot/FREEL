@@ -3,8 +3,11 @@ import { composantALaDemande } from '../composantALaDemande';
 import { useFaits } from '../../state/store';
 import { dateDuJour, moisCourant } from '../../state/selecteurs';
 import {
-  type BeneficeNet, type BeneficeProjete, anneesDuBenefice, beneficeNetDeLAnnee, beneficeNetProjete, tauxDePrelevement
+  type BeneficeNet, type BeneficeProjete, beneficeNetDeLaPeriode, beneficeNetProjete, tauxDePrelevement
 } from '../../state/selecteurs.analyse';
+import {
+  type Pas, type Periode, bornesDeLaPeriode, decalerPeriode, periodeCourante, periodeDuMois, periodeLisible
+} from '../../state/selecteurs.periode';
 import { cfeDeLAnnee } from '../../state/selecteurs.analyse.detail';
 import { tauxAbattement } from '../../domain/bareme/abattement';
 import type { Mois, Resolution } from '../../domain/types';
@@ -13,7 +16,7 @@ import { Montant } from '../components/Montant';
 import { Sheet } from '../components/Sheet';
 import { eur } from '../format';
 import { useTelephone } from '../useTelephone';
-import { centaine, deMoisAMois, entier, jourEtMoisLong, pourcent } from './Activite.analyse.lecture';
+import { centaine, deMoisAMois, entier, jourEtMoisLong, libellePeriode, pourcent } from './Activite.analyse.lecture';
 import st from './Activite.analyse.module.css';
 
 /**
@@ -31,9 +34,11 @@ import st from './Activite.analyse.module.css';
  * clients et les missions. Aucun chiffre n'est calculé ici : tout vient des
  * sélecteurs (`selecteurs.analyse*`, `plafondDeLAnnee`).
  *
- * Une seule commande : l'année, en tête du bénéfice. Elle gouverne le chiffre,
- * sa répartition et leurs détails ; le reste lit l'année en cours ou
- * aujourd'hui. Aucun bouton vert : tout s'y lit.
+ * Une seule commande : la période (lot 52 quater), en tête de l'écran. Elle
+ * gouverne le résultat, sa répartition et leurs détails, le CA, la
+ * rémunération, la comparaison N−1, les clients et les missions ; le seuil, les
+ * créances et le prévisionnel gardent leur portée et la disent. Aucun bouton
+ * vert : tout s'y lit.
  *
  * ─────────────────────────────────────────────────────────────────────────
  * POURQUOI L'ÉCRAN EST EN QUATRE MORCEAUX
@@ -49,6 +54,8 @@ import st from './Activite.analyse.module.css';
 const CarteMois = composantALaDemande(() => import('./Activite.analyse.mois').then((m) => m.CarteMois), true);
 const CartePlafond = composantALaDemande(() => import('./Activite.analyse.cartes').then((m) => m.CartePlafond), true);
 const Cartes = composantALaDemande(() => import('./Activite.analyse.cartes').then((m) => m.CartesDeLAnalyse), true);
+/** La rémunération, venue de la vue Année de la Trésorerie (lot 52 quater) : ses graphes voyagent avec elle. */
+const Remuneration = composantALaDemande(() => import('./Activite.analyse.remuneration').then((m) => m.Remuneration), true);
 /** Le détail d'une part : au clic, jamais avant — on n'en ouvre qu'un, parfois aucun. */
 const DetailDeLaPart = composantALaDemande(() => import('./Activite.analyse.detail').then((m) => m.DetailDeLaPart));
 
@@ -56,7 +63,7 @@ const DetailDeLaPart = composantALaDemande(() => import('./Activite.analyse.deta
 export type PartOuverte = 'benefice' | 'cotisations' | 'formation' | 'impot' | 'cfe' | 'depenses' | 'journee';
 
 const NOMS: Readonly<Record<PartOuverte, string>> = {
-  benefice: 'Revenu net',
+  benefice: 'Résultat net',
   cotisations: 'Cotisations sociales',
   formation: 'Formation professionnelle',
   impot: 'Impôt',
@@ -65,44 +72,101 @@ const NOMS: Readonly<Record<PartOuverte, string>> = {
   journee: 'Une journée facturée'
 };
 
-/** Les cartes de l'onglet. `mois` est celui de l'application : seule la prévision du mois le lit. */
+/**
+ * Les cartes de l'onglet. `mois` est celui de l'application : seule la
+ * prévision du mois le lit. La période (lot 52 quater) gouverne tout l'écran,
+ * sauf trois cartes qui gardent leur portée et la disent : le seuil de CA
+ * (l'exercice, par la loi), les créances (la situation du jour), le CA cible
+ * et le TJM (le prévisionnel des douze mois).
+ */
 export function OngletAnalyse({ mois }: { readonly mois: Mois }) {
-  const anneeCourante = Number(moisCourant().slice(0, 4));
-  const [annee, setAnnee] = useState(anneeCourante);
+  const [periode, setPeriode] = useState<Periode>(() => periodeCourante('exercice'));
   const [ouverte, setOuverte] = useState<PartOuverte | null>(null);
   const telephone = useTelephone();
+  const sousTitre = ouverte === 'journee' ? 'au taux légal des mois qui viennent' : `${libellePeriode(periode)} · une part de ton encaissé`;
 
   return (
     <div className={st.onglet}>
-      <CarteBenefice
-        annee={annee} onAnnee={setAnnee} ouverte={ouverte} onOuvrir={setOuverte} telephone={telephone}
-      />
+      <CommandeDePeriode periode={periode} onPeriode={setPeriode} telephone={telephone} />
+
+      <CarteBenefice periode={periode} ouverte={ouverte} onOuvrir={setOuverte} telephone={telephone} />
 
       <div className={st.rangee}>
-        <Suspense fallback={null}><CarteMois telephone={telephone} /></Suspense>
-        <Suspense fallback={null}><CartePlafond telephone={telephone} /></Suspense>
+        <Suspense fallback={null}><CarteMois telephone={telephone} periode={periode} /></Suspense>
+        <Suspense fallback={null}><CartePlafond telephone={telephone} periode={periode} /></Suspense>
       </div>
 
+      <Suspense fallback={null}><Remuneration periode={periode} /></Suspense>
+
       <Suspense fallback={null}>
-        <Cartes telephone={telephone} mois={mois} onDetailJournee={() => setOuverte('journee')} />
+        <Cartes telephone={telephone} mois={mois} periode={periode} onDetailJournee={() => setOuverte('journee')} />
       </Suspense>
 
       <Sheet
         ouvert={ouverte !== null}
         titre={ouverte === null ? '' : NOMS[ouverte]}
-        sousTitre={ouverte === 'journee' ? 'au taux légal des mois qui viennent' : `${annee} · une part de ton encaissé`}
+        sousTitre={sousTitre}
         variante={telephone ? 'volet' : 'panneau'}
         onFermer={() => setOuverte(null)}
       >
         {ouverte !== null && (
           <Suspense fallback={<p role="status" className={st.indication}>Chargement…</p>}>
             <DetailDeLaPart
-              part={ouverte} annee={annee}
-              titre={telephone ? { nom: NOMS[ouverte], lab: ouverte === 'journee' ? 'au taux légal des mois qui viennent' : `${annee} · une part de ton encaissé` } : null}
+              part={ouverte} periode={periode}
+              titre={telephone ? { nom: NOMS[ouverte], lab: sousTitre } : null}
             />
           </Suspense>
         )}
       </Sheet>
+    </div>
+  );
+}
+
+const PAS: readonly { readonly pas: Pas; readonly nom: string; readonly court: string }[] = [
+  { pas: 'exercice', nom: 'Exercice', court: 'Exercice' },
+  { pas: 'trimestre', nom: 'Trimestre', court: 'Trim.' },
+  { pas: 'mois', nom: 'Mois', court: 'Mois' },
+  { pas: 'creation', nom: 'Depuis la création', court: 'Création' }
+];
+
+/**
+ * La commande de période, en tête de l'écran (planche `analyse-periodes.html`).
+ * Changer de pas garde le mois qu'on regardait : de l'exercice 2025 au pas
+ * « mois », on tombe sur décembre 2025, pas sur le mois courant d'une autre
+ * année. Les flèches se taisent vers une période sans mois lisible.
+ */
+function CommandeDePeriode(
+  { periode, onPeriode, telephone }: { readonly periode: Periode; readonly onPeriode: (p: Periode) => void; readonly telephone: boolean }
+) {
+  const faits = useFaits((e) => e.faits);
+  const avant = decalerPeriode(periode, -1);
+  const apres = decalerPeriode(periode, 1);
+  const repere = bornesDeLaPeriode(faits, periode)?.au ?? moisCourant();
+  return (
+    <div className={st.commande}>
+      <div className={st.segment} role="group" aria-label="Période de l’analyse">
+        {PAS.map((x) => (
+          <button
+            key={x.pas} type="button" className={st.option} aria-pressed={x.pas === periode.pas}
+            onClick={() => onPeriode(periodeDuMois(x.pas, repere))}
+          >
+            {telephone ? x.court : x.nom}
+          </button>
+        ))}
+      </div>
+      {periode.pas !== 'creation' && (
+        <div className={st.pas}>
+          <button
+            type="button" className={st.fleche} aria-label="Période précédente"
+            disabled={!periodeLisible(faits, avant)} onClick={() => onPeriode(avant)}
+          >‹</button>
+          <b aria-live="polite">{libellePeriode(periode)}</b>
+          <button
+            type="button" className={st.fleche} aria-label="Période suivante"
+            disabled={!periodeLisible(faits, apres)} onClick={() => onPeriode(apres)}
+          >›</button>
+        </div>
+      )}
     </div>
   );
 }
@@ -126,9 +190,8 @@ interface Part {
  * plus rien à projeter.
  */
 function CarteBenefice(
-  { annee, onAnnee, ouverte, onOuvrir, telephone }: {
-    readonly annee: number;
-    readonly onAnnee: (a: number) => void;
+  { periode, ouverte, onOuvrir, telephone }: {
+    readonly periode: Periode;
     readonly ouverte: PartOuverte | null;
     readonly onOuvrir: (p: PartOuverte) => void;
     readonly telephone: boolean;
@@ -138,39 +201,33 @@ function CarteBenefice(
   const id = useId();
   const aujourdhui = dateDuJour();
   const anneeCourante = Number(aujourdhui.slice(0, 4));
-  const b = useMemo(() => beneficeNetDeLAnnee(faits, annee), [faits, annee]);
+  const b = useMemo(() => beneficeNetDeLaPeriode(faits, periode), [faits, periode]);
+  const annee = b.statut === 'refuse' ? Number(periode.debut.slice(0, 4)) : Number(b.valeur.au.slice(0, 4));
+  // Le projeté au 31 décembre n'a de sens que sur l'exercice en cours.
   const projete = useMemo(
-    () => (annee === anneeCourante ? beneficeNetProjete(faits) : null), [faits, annee, anneeCourante]
+    () => (periode.pas === 'exercice' && annee === anneeCourante ? beneficeNetProjete(faits) : null),
+    [faits, periode.pas, annee, anneeCourante]
   );
-  const annees = useMemo(() => anneesDuBenefice(faits), [faits]);
   const cfe = useMemo(() => cfeDeLAnnee(faits, annee), [faits, annee]);
   const abattement = tauxAbattement(`${annee}-01` as Mois, faits.entreprise.typeActivite);
   const avantImpot = b.statut !== 'refuse' && b.valeur.composition.impot === null;
+  const enCours = b.statut !== 'refuse' && b.valeur.au === aujourdhui.slice(0, 7);
+  const repartie = (periode.pas === 'trimestre' || periode.pas === 'mois') && b.statut === 'hypothese';
 
-  const periode = annee === anneeCourante
-    ? `${annee}, au ${jourEtMoisLong(aujourdhui, aujourdhui)}`
-    : b.statut === 'refuse' ? String(annee) : `${annee}, ${deMoisAMois(b.valeur.du, b.valeur.au)}`;
+  const quand = b.statut === 'refuse' ? libellePeriode(periode)
+    : periode.pas === 'creation' ? `${deMoisAMois(b.valeur.du, b.valeur.au)}${enCours ? `, au ${jourEtMoisLong(aujourdhui, aujourdhui)}` : ''}`
+      : enCours ? `${libellePeriode(periode)}, au ${jourEtMoisLong(aujourdhui, aujourdhui)}`
+        : periode.pas === 'exercice' ? `${annee}, ${deMoisAMois(b.valeur.du, b.valeur.au)}` : libellePeriode(periode);
 
   return (
     <section className={`${st.carte} ${st.heros}`} aria-labelledby={`${id}-titre`}>
       <div className={st.enteteHeros}>
         <p className={st.titreHeros}>
           <span className={st.lab} id={`${id}-titre`}>
-            {avantImpot ? 'Revenu net avant impôt' : 'Revenu net après impôt'}
+            {avantImpot ? 'Résultat net avant impôt' : 'Résultat net après impôt'}
           </span>
-          {/* Au téléphone, l'année au-dessus du chiffre suffit (maquette) : la
-              date du jour poussait la commande d'année sur une seconde ligne. */}
-          {(!telephone || annee !== anneeCourante) && <span className={st.indication}>{periode}</span>}
+          <span className={st.indication}>{quand}</span>
         </p>
-        {annees.length > 1 && (
-          <div className={st.segment} role="group" aria-label="Année du revenu net et de sa répartition">
-            {annees.map((a) => (
-              <button key={a} type="button" className={st.option} aria-pressed={a === annee} onClick={() => onAnnee(a)}>
-                {a}
-              </button>
-            ))}
-          </div>
-        )}
       </div>
 
       {b.statut === 'refuse'
@@ -183,10 +240,12 @@ function CarteBenefice(
                   <p className={`${st.grand} ${avantImpot ? st.grandAvant : ''}`}>
                     <Montant>{entier(b.valeur.composition.benefice)}<small>€</small></Montant>
                   </p>
-                  <p className={st.soit}>
-                    soit <b><Montant>{eur(b.valeur.composition.benefice / b.valeur.mois)}</Montant></b> par mois,{' '}
-                    {deMoisAMois(b.valeur.du, b.valeur.au)}
-                  </p>
+                  {b.valeur.mois > 1 && (
+                    <p className={st.soit}>
+                      soit <b><Montant>{eur(b.valeur.composition.benefice / b.valeur.mois)}</Montant></b> par mois,{' '}
+                      {deMoisAMois(b.valeur.du, b.valeur.au)}
+                    </p>
+                  )}
                 </div>
                 <p className={`${st.indication} ${st.definition}`}>
                   {telephone
@@ -199,6 +258,10 @@ function CarteBenefice(
                       vraies charges.</>}
                   {avantImpot && b.valeur.avantImpot !== null && (
                     <> <strong>◇ Avant impôt&nbsp;:</strong> {b.valeur.avantImpot}</>
+                  )}
+                  {repartie && (
+                    <> <strong>◇ Réparti&nbsp;:</strong> l’impôt au barème et la CFE sont annuels&nbsp;; sur un
+                      {periode.pas === 'mois' ? ' mois' : ' trimestre'}, ils sont répartis au prorata de l’encaissé.</>
                   )}
                 </p>
               </div>

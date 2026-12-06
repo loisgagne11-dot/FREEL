@@ -19,7 +19,7 @@
     "invalide) — invariant n°6 : le dépôt est public, aucune donnée personnelle",
     "n'y entre."
   ],
-  "version": 33,
+  "version": 34,
   "entreprise": {
     "nom": "Atelier de démonstration",
     "prenom": "Camille",
@@ -1048,6 +1048,7 @@
   "soldeInitialAu": "2026-03-30",
   "reserve": 2470,
   "besoinMensuel": 2300,
+  "joursDeReposParAn": 25,
   "objectifCaAnnuel": 72000,
   "periodesDeclarees": [
     {

@@ -105,8 +105,15 @@ export type { PieceAFournir };
  * (`lienPiece`, sur une recette et une dépense). Une version antérieure ne
  * l'afficherait pas — puis, au premier renvoi, l'effacerait. Elle doit refuser
  * le dossier.
+ *
+ * 34 (lot 52 quater) : les jours de repos de l'année (`joursDeReposParAn`).
+ * Une version antérieure compterait tous les jours non posés comme facturables
+ * — un TJM plancher trop bas, un objectif de jours trop haut — puis, au premier
+ * renvoi, effacerait le réglage. Elle doit refuser le dossier.
  */
-export const VERSION_SCHEMA = 33 as const;
+export const VERSION_SCHEMA = 34 as const;
+/** Cinq semaines de cinq jours ouvrés : ce que le propriétaire prend (6/12). */
+export const JOURS_DE_REPOS_PAR_DEFAUT = 25;
 export const CLE_STOCKAGE = 'freel.faits.v1' as const;
 /** Instantané pris avant la première écriture, pour pouvoir revenir en arrière. */
 export const CLE_INSTANTANE_AVANT_MIGRATION = 'freel.instantane.avant-migration.v1' as const;
@@ -784,6 +791,17 @@ export interface Faits {
   readonly reserve: Euros;
   readonly besoinMensuel: Euros;
   /**
+   * Les jours ouvrés de repos que l'on se donne sur une année (schéma 34),
+   * 25 par défaut — cinq semaines.
+   *
+   * Les congés POSÉS s'en décomptent, ils ne s'y ajoutent pas : l'année visée
+   * retire `max(repos, congés posés)`, jamais la somme. Sans ce réglage, le TJM
+   * plancher comptait tous les jours non posés comme facturables : en juin,
+   * avant d'avoir posé l'été, il sortait d'un dixième trop bas. Stocké en jours
+   * ouvrés ; « 5 semaines » n'est qu'une façon de le dire à l'écran.
+   */
+  readonly joursDeReposParAn: number;
+  /**
    * L'objectif de chiffre d'affaires encaissé sur l'année civile, ou `null`.
    *
    * ───────────────────────────────────────────────────────────────────────
@@ -897,7 +915,7 @@ export function faitsVides(): Faits {
     clients: [], missions: [], recettes: [], depenses: [], conges: [], notesCra: [], suiviCra: [],
     mouvementsBancaires: [], mouvementsDuCompte: [], comptes: [], periodesUrssafAjoutees: [],
     soldeInitial: 0 as Euros, soldeInitialAu: null, reserve: 0 as Euros, besoinMensuel: 0 as Euros,
-    objectifCaAnnuel: null,
+    joursDeReposParAn: JOURS_DE_REPOS_PAR_DEFAUT, objectifCaAnnuel: null,
     periodesDeclarees: [], echeances: [], configImpotBrute: {},
     partsFiscales: null, autresRevenusFoyer: null, versementPerDeductible: null,
     impositionCommune: null, pieces: []
@@ -1000,6 +1018,13 @@ export function motifRefusFaits(brut: unknown): string | null {
     if (cle in o && v !== null && (typeof v !== 'number' || !Number.isFinite(v))) {
       return `Le champ « ${cle} » devrait être un nombre, être nul, ou être absent.`;
     }
+  }
+  // Absent : un dossier d'avant le schéma 34, comblé à 25 par la migration.
+  // Négatif ou au-delà d'une année ouvrée ferait viser des jours négatifs.
+  const repos = o['joursDeReposParAn'];
+  if ('joursDeReposParAn' in o
+    && (typeof repos !== 'number' || !Number.isFinite(repos) || repos < 0 || repos > 261)) {
+    return 'Le champ « joursDeReposParAn » devrait être un nombre de jours entre 0 et 261, ou être absent.';
   }
   const commune = o['impositionCommune'];
   if ('impositionCommune' in o && commune !== null && typeof commune !== 'boolean') {

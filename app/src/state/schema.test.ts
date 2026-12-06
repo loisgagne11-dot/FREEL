@@ -1112,9 +1112,19 @@ describe('schéma 22 → 23 : le motif « mis de côté pour l’impôt »', () 
 
   it('un dossier d’un schéma postérieur est refusé', () => {
     expect(motifRefusFaits({ ...faitsVides(), version: VERSION_SCHEMA + 1 })).not.toBeNull();
-    // 33 depuis le lien vers une facture rangée ailleurs (lot 40 ter) ; 32, les comptes bancaires (lot 39) ; 31, le lieu par défaut du client et le suivi des CRA (lot 37). L'attente
+    // 34 depuis les jours de repos de l'année (lot 52 quater) ; 33 depuis le lien vers une facture rangée ailleurs (lot 40 ter) ; 32, les comptes bancaires (lot 39) ; 31, le lieu par défaut du client et le suivi des CRA (lot 37). L'attente
     // suit le numéro, elle ne le fige pas — ce test dit qu'un saut se voit.
-    expect(VERSION_SCHEMA).toBe(33);
+    expect(VERSION_SCHEMA).toBe(34);
+  });
+
+  /* Un dossier 33 n'a pas de repos : comblé à cinq semaines, jamais à zéro —
+     zéro ferait viser chaque jour ouvré de l'année et baisser le TJM plancher. */
+  it('schéma 33 → 34 : les jours de repos se comblent à 25', () => {
+    expect(completerFaits({ version: 33 }).joursDeReposParAn).toBe(25);
+    expect(completerFaits({ version: 33, joursDeReposParAn: 30 }).joursDeReposParAn).toBe(30);
+    expect(motifRefusFaits({ ...faitsVides(), joursDeReposParAn: -1 })).toMatch(/joursDeReposParAn/);
+    expect(motifRefusFaits({ ...faitsVides(), joursDeReposParAn: 'cinq' })).toMatch(/joursDeReposParAn/);
+    expect(motifRefusFaits({ ...faitsVides(), joursDeReposParAn: 30 })).toBeNull();
   });
 });
 

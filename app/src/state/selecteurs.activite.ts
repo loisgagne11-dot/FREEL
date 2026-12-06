@@ -17,6 +17,7 @@
 
 import type { Jour, ZoneFeries } from '../domain/calculs/activite';
 import { joursFeries } from '../domain/calculs/activite';
+import { decalerMois } from '../domain/calculs/periode';
 import { type NomDeFerie, nommerFeries } from '../domain/calculs/calendrier.noms';
 import type { Creneau, JourPlanifie, Lieu } from '../domain/calculs/planning';
 import {
@@ -143,11 +144,15 @@ export interface PoidsClient {
  * condition de la mesurer.
  */
 export function poidsParClient(faits: Faits, annee: number): readonly PoidsClient[] {
-  const prefixe = String(annee);
+  return poidsParClientEntre(faits, `${annee}-01` as Mois, `${annee}-12` as Mois);
+}
+
+/** Le même poids sur des mois quelconques : la période de l'Analyse. */
+export function poidsParClientEntre(faits: Faits, du: Mois, au: Mois): readonly PoidsClient[] {
   const parClient = new Map<string, number>();
 
   for (const r of faits.recettes) {
-    if (r.encaisseeLe === null || !r.encaisseeLe.startsWith(prefixe)) continue;
+    if (r.encaisseeLe === null || r.encaisseeLe.slice(0, 7) < du || r.encaisseeLe.slice(0, 7) > au) continue;
     const nom = r.clientNom.trim() === '' ? 'Sans client' : r.clientNom;
     parClient.set(nom, (parClient.get(nom) ?? 0) + r.montant);
   }
@@ -668,10 +673,16 @@ export function rapportParMission(
   annee: number,
   zone: ZoneFeries = 'general'
 ): readonly RapportDeMission[] {
+  return rapportParMissionEntre(faits, `${annee}-01` as Mois, `${annee}-12` as Mois, zone);
+}
+
+/** Le même rapport sur des mois quelconques : la période de l'Analyse. */
+export function rapportParMissionEntre(
+  faits: Faits, du: Mois, au: Mois, zone: ZoneFeries = 'general'
+): readonly RapportDeMission[] {
   const cumul = new Map<string, { ligne: Omit<RapportDeMission, 'parJour' | 'partDuTemps'> }>();
 
-  for (let m = 1; m <= 12; m++) {
-    const mois = `${annee}-${String(m).padStart(2, '0')}` as Mois;
+  for (let mois = du; mois <= au; mois = decalerMois(mois, 1)) {
     for (const p of previsionDuMoisParMission(faits, mois, zone)) {
       const cle = `${p.missionId}/${p.entiteId}`;
       const acc = cumul.get(cle)?.ligne ?? {

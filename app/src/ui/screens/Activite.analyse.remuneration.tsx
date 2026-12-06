@@ -1,7 +1,9 @@
 import { useMemo, useRef } from 'react';
 import { useFaits } from '../../state/store';
 import { dateDuJour, moisCourant, versementsConnus } from '../../state/selecteurs';
-import { anneesDisponibles, etatProjection } from '../../state/selecteurs.argent';
+import { etatProjection } from '../../state/selecteurs.argent';
+import { fluxDUnAutreMois } from '../../state/selecteurs.flux';
+import { type Periode, moisDessines } from '../../state/selecteurs.periode';
 import { capaciteParMois } from '../../state/selecteurs.performance';
 import { aujourdhuiDeTresorerie, tresorerieDeLAnnee } from '../../state/selecteurs.tresorerie';
 import type { CapaciteDuMois } from '../../domain/calculs/capaciteVersement';
@@ -15,7 +17,79 @@ import { MOIS_COURTS, MOIS_LETTRES, rangDuMois } from './Activite.missions.titre
 import { CourbeDuDisponible } from './Tresorerie.graphe';
 import { GrapheFlux } from './Tresorerie.flux';
 import { capitale, moisSeul } from './Tresorerie.lecture';
+import { etiquettePeriode } from './Activite.analyse.lecture';
 import tr from './Tresorerie.module.css';
+
+/**
+ * La rémunération dans l'Analyse (lot 52 quater) : la vue Année de la
+ * Trésorerie y a déménagé — la Trésorerie ne dit plus que l'instant t, comme
+ * le propriétaire l'a demandé le 6/12 (planche `analyse-periodes.html`).
+ * Elle suit la période : l'exercice garde ses trois cartes (le disponible de
+ * chaque fin de mois, ce qui est entré et sorti, la capacité de versement) ;
+ * un trimestre ou un mois, la capacité de ses mois — et au pas « mois », le
+ * flux de ce mois-là, qui n'avait plus d'écran depuis le lot 52 ter.
+ */
+export function Remuneration({ periode }: { readonly periode: Periode }) {
+  const faits = useFaits((e) => e.faits);
+  const maintenant = useMemo(() => new Date(), []);
+  const dessines = useMemo(() => moisDessines(faits, periode, maintenant), [faits, periode, maintenant]);
+  const colonnes = useMemo(() => {
+    if (dessines === null) return [];
+    const projection = etatProjection(faits, maintenant);
+    const liste: { mois: Mois; c: Resolution<CapaciteDuMois> }[] = [];
+    for (let a = Number(dessines.du.slice(0, 4)); a <= Number(dessines.au.slice(0, 4)); a += 1) {
+      capaciteParMois(faits, maintenant, projection, a).forEach((c, i) => {
+        const m = `${a}-${String(i + 1).padStart(2, '0')}` as Mois;
+        if (m >= dessines.du && m <= dessines.au) liste.push({ mois: m, c });
+      });
+    }
+    return liste;
+  }, [faits, maintenant, dessines]);
+  if (periode.pas === 'exercice') return <VueAnnee annee={Number(periode.debut.slice(0, 4))} />;
+  const m0 = moisCourant(maintenant);
+  return (
+    <>
+      <CarteCapacite
+        colonnes={colonnes} indexCourant={colonnes.findIndex((x) => x.mois === m0)}
+        verseConnu={versementsConnus(faits)} portee={etiquettePeriode(periode)}
+      />
+      {periode.pas === 'mois' && <CarteFluxDuMois m={periode.debut} />}
+    </>
+  );
+}
+
+/**
+ * Le flux d'un mois passé ou à venir (`fluxDUnAutreMois`) : un mois passé en
+ * CONSTAT — rentré, sorti, versé —, un mois à venir en ÉCHÉANCES. Ni l'un ni
+ * l'autre n'a de versable : c'est celui de l'instant t, sur la Trésorerie.
+ */
+function CarteFluxDuMois({ m }: { readonly m: Mois }) {
+  const faits = useFaits((e) => e.faits);
+  const aujourdhui = dateDuJour();
+  const f = useMemo(() => (m === aujourdhui.slice(0, 7) ? null : fluxDUnAutreMois(faits, m, aujourdhui)), [faits, m, aujourdhui]);
+  if (f === null) return null;
+  const passe = f.temps === 'passe';
+  return (
+    <section className={tr.carte} aria-labelledby="t-flux-mois">
+      <div className={tr.entete}>
+        <h2 id="t-flux-mois" className={tr.titreCarte}>Flux de trésorerie, {moisSeul(m)} {m.slice(0, 4)}</h2>
+      </div>
+      <ul className={tr.lignesFlux}>
+        <li><span>{passe ? 'Encaissé' : 'Attendu'}</span><Montant>{eur(passe ? f.entrees.encaisse : f.entrees.attendu)}</Montant></li>
+        {passe && f.entrees.attendu > 0 && (
+          <li><span>▲ Échu, pas encore encaissé</span><Montant>{eur(f.entrees.attendu)}</Montant></li>
+        )}
+        <li><span>{passe ? 'Sorti (échéances réglées)' : 'À payer'}</span><Montant>{eur(passe ? f.sorties.regle : f.sorties.total)}</Montant></li>
+        {passe && (
+          <li>
+            <span>Versé sur ton compte perso</span>
+            {f.verse === null ? <span>inconnu — aucun relevé suivi</span> : <Montant>{eur(f.verse)}</Montant>}
+          </li>
+        )}
+      </ul>
+    </section>
+  );
+}
 
 /**
  * La vue « Année <N> » : on y relit le passé — le disponible de chaque fin de
@@ -26,7 +100,7 @@ import tr from './Tresorerie.module.css';
  * Les mois clos sont constatés ; les mois à venir sont ceux de la projection
  * — la même —, et au-delà de ses douze mois rien n'est prévu.
  */
-export function VueAnnee({ annee, onAnnee }: { readonly annee: number; readonly onAnnee?: (a: number) => void }) {
+function VueAnnee({ annee }: { readonly annee: number }) {
   const faits = useFaits((e) => e.faits);
   const [confidentiel] = useConfidentialite();
   const cadre = useRef<HTMLDivElement>(null);
@@ -38,10 +112,7 @@ export function VueAnnee({ annee, onAnnee }: { readonly annee: number; readonly 
   const capacites = useMemo(
     () => capaciteParMois(faits, maintenant, etatProjection(faits, maintenant), annee), [faits, maintenant, annee]
   );
-  const annees = useMemo(() => anneesDisponibles(faits, maintenant), [faits, maintenant]);
   const courante = annee === maintenant.getFullYear();
-  const precedente = annees.includes(annee - 1) ? annee - 1 : null;
-  const suivante = annees.includes(annee + 1) ? annee + 1 : null;
   const indexCourant = mois.findIndex((m) => m.mois === m0);
 
   return (
@@ -49,12 +120,6 @@ export function VueAnnee({ annee, onAnnee }: { readonly annee: number; readonly 
       <section className={tr.carte} aria-labelledby="t-annee">
         <div className={tr.entete}>
           <h2 id="t-annee" className={tr.titreCarte}>Ton disponible en {annee}</h2>
-          {onAnnee !== undefined && (precedente !== null || suivante !== null) && (
-            <nav className={tr.filtres} aria-label="Autre année">
-              {precedente !== null && <button type="button" className={tr.filtre} onClick={() => onAnnee(precedente)}>‹ {precedente}</button>}
-              {suivante !== null && <button type="button" className={tr.filtre} onClick={() => onAnnee(suivante)}>{suivante} ›</button>}
-            </nav>
-          )}
         </div>
         <p className={tr.sousTitre}>
           Le disponible de chaque fin de mois — le solde moins ce qui est dû —, recalculé depuis les faits de
@@ -82,7 +147,10 @@ export function VueAnnee({ annee, onAnnee }: { readonly annee: number; readonly 
         aujourdhui={dateDuJour(maintenant)}
       />
 
-      <CarteCapacite capacites={capacites} indexCourant={indexCourant} verseConnu={versementsConnus(faits)} />
+      <CarteCapacite
+        colonnes={capacites.map((c, i) => ({ mois: `${annee}-${String(i + 1).padStart(2, '0')}` as Mois, c }))}
+        indexCourant={indexCourant} verseConnu={versementsConnus(faits)} portee={`Période : exercice ${annee}`}
+      />
     </>
   );
 }
@@ -105,12 +173,16 @@ export function VueAnnee({ annee, onAnnee }: { readonly annee: number; readonly 
  * motif — la retirer décalerait les onze autres.
  */
 function CarteCapacite(
-  { capacites, indexCourant, verseConnu }: {
-    readonly capacites: readonly Resolution<CapaciteDuMois>[];
+  { colonnes, indexCourant, verseConnu, portee }: {
+    readonly colonnes: readonly { readonly mois: Mois; readonly c: Resolution<CapaciteDuMois> }[];
     readonly indexCourant: number;
     readonly verseConnu: boolean;
+    readonly portee: string;
   }
 ) {
+  const capacites = colonnes.map((x) => x.c);
+  // Une colonne par mois de la période : douze, trois, une — ou toutes depuis la création.
+  const n = Math.max(1, colonnes.length);
   const cadre = useRef<HTMLDivElement>(null);
   const etroit = (useLargeur(cadre) ?? 1076) < 600;
   const valeurs = capacites.flatMap((c) => (c.statut === 'refuse' ? [] : [c.valeur]));
@@ -121,13 +193,14 @@ function CarteCapacite(
   return (
     <section className={tr.carte} aria-labelledby="t-capacite">
       <div className={tr.entete}>
-        <h2 id="t-capacite" className={tr.titreCarte}>Ce que chaque mois te permettait de te verser</h2>
+        <h2 id="t-capacite" className={tr.titreCarte}>Rémunération&nbsp;: capacité et versé</h2>
         <p className={tr.legende}>
           <span><i className={tr.point} style={{ background: 'var(--bar-soft)' }} aria-hidden="true" />capacité du mois</span>
           <span><i className={tr.point} style={{ background: 'var(--green)' }} aria-hidden="true" />versé, à l’intérieur</span>
         </p>
       </div>
-      <div className={tr.capacite} ref={cadre}>
+      <p className={tr.sousTitre}>{portee} · ce que chaque mois te permettait de te verser</p>
+      <div className={tr.capacite} ref={cadre} style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>
         {capacites.map((c, i) => {
           if (c.statut === 'refuse') {
             return (
@@ -135,7 +208,7 @@ function CarteCapacite(
                 <span className={tr.valeurCapacite}>—</span>
                 <span className={tr.barres} aria-hidden="true" />
                 <span className={tr.moisCapacite}>
-                  {(etroit ? MOIS_LETTRES : MOIS_COURTS)[i]}
+                  {(() => { const m = colonnes[i]?.mois; return m === undefined ? '' : libelle(m); })()}
                   {/* Le motif d'un mois qui s'abstient, pour qui ne voit pas
                       la colonne vide : un tiret seul ne dit rien. */}
                   <span className={tr.horsEcran}> : {c.motif}</span>

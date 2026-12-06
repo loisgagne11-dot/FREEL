@@ -973,3 +973,7 @@ Rien : aucune fonction ajoutée ni retirée. Les barres du dû nomment leurs seg
 ### Lot 52 ter (6/12)
 
 Fonction retirée sur décision du propriétaire : lire le flux d'un autre mois depuis la Trésorerie (navigateur « ‹ mois › »). Le constaté d'un mois passé reste lisible dans la vue Année ; les périodes passeront à l'Analyse (planche à venir). Note « levier → » d'« À faire » retirée ; ses trois conseils sont dans le contexte.
+
+### Lot 52 quater (6/12)
+
+Fonction retrouvée : le flux d'un mois passé (encaissé, échu non encaissé, sorti, versé), à l'Analyse au pas « Mois ». Fonction déplacée : la vue Année de la Trésorerie (disponible de l'année, entrées et sorties, capacité de versement) vit dans l'Analyse et suit sa période ; `#/tresorerie/annee` y mène. Fonction nouvelle : les jours de repos de l'année (Réglages › Activité), qui fixent l'objectif en jours du Pilote et le TJM plancher — l'ancienne application n'en avait pas, son plancher comptait tout jour non posé. Aucune fonction perdue.

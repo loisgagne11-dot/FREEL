@@ -1172,9 +1172,10 @@ describe('navigation entre les sections', () => {
   // Sept depuis le lot 51 : Affichage (thème, montants masqués) s'est ajouté
   // quand le thème a quitté la barre du haut, et le livre des recettes — un
   // lien seul, rien à régler — est parti vivre dans Obligations.
-  it('liste les sept sections, sous-titre compris, sans le livre des recettes', async () => {
+  it('liste les huit sections, sous-titre compris, sans le livre des recettes', async () => {
     await afficher('profil');
-    expect(within(nav()).getAllByRole('button')).toHaveLength(7);
+    expect(within(nav()).getAllByRole('button')).toHaveLength(8);
+    expect(within(nav()).getByText('Jours de repos de l’année')).toBeTruthy();
     expect(within(nav()).queryByRole('button', { name: /^Livre des recettes/ })).toBeNull();
     expect(within(nav()).getByText('Abattement, cotisations, TVA')).toBeTruthy();
     expect(within(nav()).getByText('Livre CSV, sauvegarde, restauration')).toBeTruthy();
@@ -1336,5 +1337,18 @@ describe('navigation entre les sections', () => {
     await afficher('profil');
     expect(screen.queryByRole('tab')).toBeNull();
     expect(screen.queryByText('Sections de l’écran Config')).toBeNull();
+  });
+});
+
+/* Lot 52 quater : le repos de l'année se règle dans sa section, en jours
+   ouvrés ; l'aide le redit en semaines, et la saisie s'écrit dans les faits. */
+describe('Réglages › Activité', () => {
+  it('règle les jours de repos de l’année', async () => {
+    await afficher('activite');
+    const champ = await screen.findByLabelText('Jours de repos sur l’année') as HTMLInputElement;
+    expect(champ.value).toBe('25');
+    expect(document.body.textContent).toMatch(/25 jours ouvrés, soit 5 semaines/u);
+    fireEvent.change(champ, { target: { value: '30' } });
+    expect(useFaits.getState().faits.joursDeReposParAn).toBe(30);
   });
 });

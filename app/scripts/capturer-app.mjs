@@ -152,15 +152,24 @@ const VUES = [
      n'apparaît sur aucune autre capture. Les dépenses, comme la maquette les
      ouvre au téléphone. */
   { hash: '#/activite/analyse', nom: 'activite-analyse', handoff: 'argent-performance',
-    attendre: 'h2:has-text("Ce que chaque mission rapporte")' },
+    attendre: 'h2:has-text("Rentabilité par mission")' },
   /* `recharger` : la même adresse ne recharge rien, et le volet de la vue
      d'avant, resté ouvert, recouvrait la part à toucher. */
   { hash: '#/activite/analyse', nom: 'activite-analyse-cotisations', recharger: true,
-    avantDOuvrir: 'h2:has-text("Ce que chaque mission rapporte")', ouvrir: ['Cotisations sociales'],
+    avantDOuvrir: 'h2:has-text("Rentabilité par mission")', ouvrir: ['Cotisations sociales'],
     attendre: '[role="dialog"] table', cadre: true },
   { hash: '#/activite/analyse', nom: 'activite-analyse-depenses', recharger: true,
-    avantDOuvrir: 'h2:has-text("Ce que chaque mission rapporte")', ouvrir: ['Dépenses'],
+    avantDOuvrir: 'h2:has-text("Rentabilité par mission")', ouvrir: ['Dépenses'],
     attendre: '[role="dialog"] li', cadre: true },
+  /* Les périodes de l'Analyse (lot 52 quater) : le pas « Mois » sur le mois
+     d'avant (sa carte du flux n'existe qu'hors du mois courant), et « Depuis la
+     création » (une barre par exercice, le seuil sans objet). */
+  { hash: '#/activite/analyse', nom: 'activite-analyse-mois', recharger: true,
+    avantDOuvrir: 'h2:has-text("Rentabilité par mission")', ouvrir: ['Mois', 'Période précédente'],
+    attendre: 'h2:has-text("Flux de trésorerie")' },
+  { hash: '#/activite/analyse', nom: 'activite-analyse-creation', recharger: true,
+    avantDOuvrir: 'h2:has-text("Rentabilité par mission")', ouvrir: ['Depuis la création'],
+    attendre: 'text=Sans objet depuis la création' },
   /* APRÈS l'Analyse, et pas juste après l'onglet Compte rendu : cliquer
      l'onglet écrit déjà `#/activite/compte-rendu`, et une adresse identique
      ne change rien — l'atelier ne s'ouvrait pas. Il s'ouvre quand on vient
@@ -212,7 +221,7 @@ const VUES = [
   { hash: '#/tresorerie', nom: 'tresorerie', handoff: 'argent-tresorerie', attendre: 'h2:has-text("Tes seuils de l’année")' },
   /* La vue Année, par son adresse : sans elle, aucune capture ne montrerait la
      capacité de versement, qui n'y vit plus que là. */
-  { hash: '#/tresorerie/annee', nom: 'tresorerie-annee', attendre: 'h2:has-text("Ce que chaque mois te permettait de te verser")' },
+  { hash: '#/activite/analyse', nom: 'analyse-remuneration', attendre: 'h2:has-text("Rémunération")' },
   /* Le relevé n'avait pas de capture : un écran que rien ne photographie ne
      se compare à rien, et c'est sur lui que le lot 28 a posé « ignorée ». Il
      vit sous la Trésorerie depuis le lot 51, en plan de travail. */
@@ -247,6 +256,7 @@ const VUES = [
      montrait « Chargement… » et le contrôle visuel ne pouvait rien juger. */
   { hash: '#/reglages/fiscal', nom: 'reglages-fiscal', handoff: 'config-fiscal', attendre: 'text=Périodicité des cotisations' },
   { hash: '#/reglages/reserve', nom: 'reglages-reserve', handoff: 'config-reserve', attendre: 'text=Besoin mensuel' },
+  { hash: '#/reglages/activite', nom: 'reglages-activite', attendre: 'text=Jours de repos sur l’année' },
   { hash: '#/reglages/facturation', nom: 'reglages-facturation', handoff: 'config-facturation', attendre: 'label:has-text("IBAN")' },
   { hash: '#/reglages/donnees', nom: 'reglages-donnees', handoff: 'config-donnees', attendre: 'text=Archive complète (ZIP)' },
   /* Compte & synchronisation (22/11) : la maquette `direction/compte.html` en

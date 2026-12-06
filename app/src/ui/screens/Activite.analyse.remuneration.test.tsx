@@ -2,17 +2,16 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { dateISO, euros } from '../../domain/types';
 import { type Faits, faitsVides } from '../../state/schema';
 import { useFaits } from '../../state/store';
-import { Tresorerie } from './Tresorerie';
+import { mois } from '../../domain/types';
+import { Remuneration } from './Activite.analyse.remuneration';
 
 afterEach(() => { cleanup(); vi.useRealTimers(); window.location.hash = ''; });
 beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
   vi.setSystemTime(new Date('2026-06-10T09:00:00Z'));
-  window.location.hash = '#/tresorerie/annee';
 });
 
 const recette = (id: string, le: string, montant = 3_000) => ({
@@ -30,7 +29,7 @@ function poser(m: Partial<Faits> = {}): void {
 }
 
 const capacite = async () =>
-  (await screen.findByRole('heading', { name: 'Ce que chaque mois te permettait de te verser' })).closest('section') as HTMLElement;
+  (await screen.findByRole('heading', { name: 'Rémunération\u00a0: capacité et versé' })).closest('section') as HTMLElement;
 
 /**
  * LA VUE ANNÉE : ON Y RELIT LE PASSÉ (lot 49) — et la capacité de versement y
@@ -39,7 +38,7 @@ const capacite = async () =>
 describe('la vue Année', () => {
   it('porte les douze mois de l’année, même vides', async () => {
     poser();
-    render(<Tresorerie annee={2026} />);
+    render(<Remuneration periode={{ pas: 'exercice', debut: mois('2026-01') }} />);
     const carte = await capacite();
     expect(within(carte).getByText('janv.')).toBeTruthy();
     expect(within(carte).getByText('déc.')).toBeTruthy();
@@ -48,7 +47,7 @@ describe('la vue Année', () => {
   /* `capaciteDuMois` rend `verse: null` sur un mois à venir — jamais zéro, qui serait un constat. */
   it('ne prête aucun versé à un mois à venir', async () => {
     poser();
-    render(<Tresorerie annee={2026} />);
+    render(<Remuneration periode={{ pas: 'exercice', debut: mois('2026-01') }} />);
     const carte = await capacite();
     expect(within(carte).getByText('sept.').textContent).not.toContain('versés');
   });
@@ -59,7 +58,7 @@ describe('la vue Année', () => {
    */
   it('s’abstient sur un mois à venir où rien n’est attendu, plutôt que d’afficher un négatif', async () => {
     poser();
-    render(<Tresorerie annee={2026} />);
+    render(<Remuneration periode={{ pas: 'exercice', debut: mois('2026-01') }} />);
     const carte = await capacite();
     expect(within(carte).getByText('sept.').textContent).toMatch(/Rien n’est encore attendu/);
     expect(within(carte).getByText('déc.')).toBeTruthy();
@@ -67,7 +66,7 @@ describe('la vue Année', () => {
 
   it('signale qu’aucun relevé n’est importé plutôt que de laisser lire zéro', async () => {
     poser();
-    render(<Tresorerie annee={2026} />);
+    render(<Remuneration periode={{ pas: 'exercice', debut: mois('2026-01') }} />);
     const carte = await capacite();
     expect(within(carte).getByText(/le versé est/).textContent).toContain('inconnu');
   });
@@ -83,25 +82,28 @@ describe('la vue Année', () => {
         rapprocheAvec: null, sansContrepartie: 'remuneration', ignoree: false
       }]
     });
-    const { container } = render(<Tresorerie annee={2026} />);
+    const { container } = render(<Remuneration periode={{ pas: 'exercice', debut: mois('2026-01') }} />);
     await capacite();
     const verses = container.querySelectorAll('[class*="barreVerse"]');
     expect(verses).toHaveLength(1);
     expect(verses[0]?.parentElement?.className).toMatch(/barreCapacite/);
   });
 
-  it('relit l’année dite, et passe à l’année d’avant', async () => {
-    poser({ recettes: [recette('r0', '2025-04-10'), recette('r1', '2026-03-10')] });
-    const onAnnee = vi.fn();
-    render(<Tresorerie annee={2026} onAnnee={onAnnee} />);
-    expect(await screen.findByRole('heading', { name: 'Ton disponible en 2026' })).toBeTruthy();
-    await userEvent.click(screen.getByRole('button', { name: '‹ 2025' }));
-    expect(onAnnee).toHaveBeenCalledWith(2025);
+  /* Au pas « mois » : la capacité du seul mois, et son flux — le constat
+     d'un mois passé (`fluxDUnAutreMois`), sans écran depuis le lot 52 ter. */
+  it('au pas Mois : la capacité du mois et le flux de ce mois-là', async () => {
+    poser({ recettes: [recette('r1', '2026-03-10')] });
+    render(<Remuneration periode={{ pas: 'mois', debut: mois('2026-03') }} />);
+    const carte = await capacite();
+    expect(within(carte).getByText('Période : mars 2026 · ce que chaque mois te permettait de te verser')).toBeTruthy();
+    const flux = screen.getByRole('heading', { name: 'Flux de trésorerie, mars 2026' }).closest('section') as HTMLElement;
+    expect(flux.textContent).toMatch(/Encaissé3\s000/u);
+    expect(screen.queryByRole('heading', { name: /Ton disponible en/ })).toBeNull();
   });
 
   it('dit d’une année passée qu’elle est constatée en entier', async () => {
     poser({ recettes: [recette('r0', '2025-04-10')] });
-    render(<Tresorerie annee={2025} />);
+    render(<Remuneration periode={{ pas: 'exercice', debut: mois('2025-01') }} />);
     await screen.findByRole('heading', { name: 'Ton disponible en 2025' });
     expect(screen.getByRole('img', { name: /^Ton disponible de janvier 2025 à décembre 2025, constaté/ })).toBeTruthy();
   });

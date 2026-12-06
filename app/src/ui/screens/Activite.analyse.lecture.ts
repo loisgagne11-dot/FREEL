@@ -1,5 +1,6 @@
 import type { DateISO, Mois } from '../../domain/types';
 import type { DecompositionDeJournee, TauxLegal } from '../../state/selecteurs.analyse.besoin';
+import type { Periode } from '../../state/selecteurs.periode';
 import { eur } from '../format';
 import { MOIS_LONGS, jourEtMoisLong, rangDuMois } from './Activite.missions.titre';
 
@@ -34,9 +35,29 @@ export const moisSeul = (m: Mois | DateISO): string => MOIS_LONGS[rangDuMois(m)]
 /** « de janvier à juin », « en juin », « d'octobre à décembre » */
 export function deMoisAMois(du: Mois, au: Mois): string {
   if (du === au) return `en ${moisSeul(du)}`;
-  const premier = moisSeul(du);
+  // Sur deux années (« Depuis la création »), « d'octobre à juin » ne dirait pas lesquelles.
+  const deuxAnnees = du.slice(0, 4) !== au.slice(0, 4);
+  const premier = deuxAnnees ? `${moisSeul(du)} ${du.slice(0, 4)}` : moisSeul(du);
+  const dernier = deuxAnnees ? `${moisSeul(au)} ${au.slice(0, 4)}` : moisSeul(au);
   const de = /^[aeiouy]/u.test(premier) ? 'd’' : 'de ';
-  return `${de}${premier} à ${moisSeul(au)}`;
+  return `${de}${premier} à ${dernier}`;
+}
+
+/** La période dans la commande : « 2026 », « T2 2026 », « juin 2026 », « Depuis la création ». */
+export function libellePeriode(p: Periode): string {
+  const annee = p.debut.slice(0, 4);
+  switch (p.pas) {
+    case 'exercice': return annee;
+    case 'trimestre': return `T${Math.floor((Number(p.debut.slice(5, 7)) - 1) / 3) + 1} ${annee}`;
+    case 'mois': return `${moisSeul(p.debut)} ${annee}`;
+    case 'creation': return 'Depuis la création';
+  }
+}
+
+/** L'étiquette de portée d'une carte qui suit la période (planche du tour 2) : « Période : juin 2026 ». */
+export function etiquettePeriode(p: Periode): string {
+  return p.pas === 'creation' ? 'Période : depuis la création'
+    : p.pas === 'exercice' ? `Période : exercice ${p.debut.slice(0, 4)}` : `Période : ${libellePeriode(p)}`;
 }
 
 /** Le dernier jour d'un mois : « 30 septembre ». */
