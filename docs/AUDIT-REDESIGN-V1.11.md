@@ -1981,3 +1981,9 @@ D'après `direction/pilote-activite.html`, `analyse-periodes.html` et `lot52quat
 |---|---|---|---|
 | Pilote (héros), Trésorerie (sous « Du solde à ce que tu peux te verser ») | « ◇ Sans ton impôt sur le revenu » en note, au Pilote en plus du bandeau « Montants sous-évalués » | Encadré ambré « ◇ Ton disponible est surévalué », ce qui manque, lien « Compléter ton foyer fiscal ». **Sans maquette** : l'encadré ambré de la planche `comptes-pieces.html` (« Non restaurable »), réutilisé ; captures soumises au propriétaire. Le bandeau du Pilote ne redit plus ce motif. Les autres mentions « ◇ » (ligne du dû, « douze mois devant », graphe) restent | ✅ |
 
+
+## Lot 43 (6/12) — micro-BNC ou déclaration contrôlée
+
+| Zone | Avant | Après | État |
+|---|---|---|---|
+| Simulateurs, sous le comparateur du versement libératoire | Rien | Carte « Micro-BNC ou déclaration contrôlée ? » d'après la planche `design/direction/comparateur-reel.html` validée par le propriétaire (« OK », 6/12) : gabarit `Simulateur` (saisie à gauche, résultat à droite, bandeau au téléphone), jauge du poids des frais, table des prélèvements, note ◇. Écart assumé : au téléphone, le bandeau collant recouvre le titre quand on défile, comme sur les autres simulateurs. Exercices : une note quand un seul est ouvert, un choix de deux de janvier à mai. Captures relues (bureau Calme, téléphone Nuit) | ✅ |
