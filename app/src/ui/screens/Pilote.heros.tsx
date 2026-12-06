@@ -1,4 +1,4 @@
-import { FoyerAIncompleter } from '../components/FoyerAIncompleter';
+import { AlerteFoyerIncomplet, FoyerAIncompleter } from '../components/FoyerAIncompleter';
 import type { ReactNode } from 'react';
 import type { EtatPilote } from '../../state/selecteurs';
 import type { Euros } from '../../domain/types';
@@ -72,10 +72,9 @@ export function Heros({ etat, besoinMensuel, onComposition, droite }: {
           nommee
         />
         {/* Le disponible ne compte pas l'impôt qu'on ne sait pas calculer :
-            le dire, plutôt que de le présenter comme le compte (invariant 3). */}
-        {etat.foyerIncomplet !== null && (
-          <p className={styles.note}>◇ Sans ton impôt sur le revenu&nbsp;: ton foyer fiscal est incomplet, il n’est pas encore calculable.</p>
-        )}
+            le dire en alerte, avec le geste qui le corrige (invariant 3 ;
+            propriétaire, 6/12). */}
+        {etat.foyerIncomplet !== null && <AlerteFoyerIncomplet manquants={etat.foyerIncomplet} />}
         {dispo < 0 && (
           <p className={styles.note}>
             Ton disponible est <strong>négatif</strong>&nbsp;: le dû dépasse le solde de{' '}

@@ -6,6 +6,7 @@ import { useATraiter } from '../useATraiter';
 import { useRoute } from '../useRoute';
 import { useTelephone } from '../useTelephone';
 import type { CleComposition } from '../../domain/calculs/composition';
+import { DEBUT_MOTIF_FOYER_INCOMPLET } from '../../domain/calculs/provisionImpotRevenu';
 import { Heros } from './Pilote.heros';
 
 /*
@@ -66,6 +67,13 @@ export function Pilote() {
   // `null` tant que le calcul n'est pas chargé : inconnu, pas « aucun sujet ».
   const sujets = useATraiter(faits);
 
+  /* Le foyer incomplet se dit dans l'alerte du disponible, avec son lien :
+     le bandeau ne le redit pas (propriétaire, 6/12). */
+  const autresMotifs = etat.tresorerie.incomplet
+    ? etat.tresorerie.motifsIncomplets.filter((m) => etat.foyerIncomplet === null || !m.startsWith(DEBUT_MOTIF_FOYER_INCOMPLET))
+    : [];
+  const motifsDuBandeau = autresMotifs.length > 0 ? autresMotifs : null;
+
   return (
     <>
       <Greet
@@ -78,12 +86,12 @@ export function Pilote() {
           seulement quand l'un d'eux a quelque chose à dire : ce sont des états
           RARES. */}
       {((chargement.phase === 'pret' && chargement.migrationEffectuee)
-        || etat.tresorerie.incomplet
+        || motifsDuBandeau !== null
         || (etat.tauxImpotIndisponible && etat.motifTauxImpot !== null)) && (
         <Suspense fallback={null}>
           <BandeauxDuPilote
             migration={chargement.phase === 'pret' && chargement.migrationEffectuee}
-            motifsIncomplets={etat.tresorerie.incomplet ? etat.tresorerie.motifsIncomplets : null}
+            motifsIncomplets={motifsDuBandeau}
             motifTauxImpot={etat.tauxImpotIndisponible ? etat.motifTauxImpot : null}
           />
         </Suspense>

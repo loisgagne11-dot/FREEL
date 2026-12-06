@@ -1,2 +1,5 @@
 .lien { white-space: normal; overflow-wrap: anywhere; font-family: "Hanken Grotesk", system-ui, sans-serif; font-size: 14px; letter-spacing: 0; text-transform: none; color: var(--amber-ink, var(--text)); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .lien:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.alerte { margin: 10px 0 0; padding: 12px 14px; border-radius: 14px; background: var(--amber-soft); color: var(--chip-warn); font-size: 13.5px; line-height: 1.5; }
+.alerte strong { color: var(--text); }
+.alerte .lien { font-size: 13.5px; display: inline-block; min-height: 24px; }

@@ -47,6 +47,13 @@ import { revenuApresAbattement } from '../bareme/abattement';
 import { baremeIR, impotDuFoyer, situationDecote, surcroitDImpot } from '../bareme/impot';
 
 /** Les faits du foyer fiscal. `null` veut dire « pas renseigné », jamais zéro. */
+/**
+ * Le début du motif « foyer incomplet ». Le Pilote le reconnaît pour ne pas le
+ * redire dans son bandeau : l'alerte du disponible le porte déjà, avec son
+ * lien (propriétaire, 6/12) — deux encadrés ambrés pour un même manque.
+ */
+export const DEBUT_MOTIF_FOYER_INCOMPLET = 'Impôt sur le revenu à compléter';
+
 export interface FoyerFiscalImpot {
   readonly partsFiscales: number | null;
   readonly autresRevenusFoyer: Euros | null;
@@ -219,7 +226,7 @@ export function provisionImpotRevenu(
   if (manquants.length > 0) {
     return {
       statut: 'refuse',
-      motif: `Impôt sur le revenu à compléter : ${manquants.join(', ')} (Réglages › Impôt). `
+      motif: `${DEBUT_MOTIF_FOYER_INCOMPLET} : ${manquants.join(', ')} (Réglages › Impôt). `
         + 'Zéro est une réponse ; vide n’en est pas une.'
     };
   }
