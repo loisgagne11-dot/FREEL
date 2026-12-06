@@ -6,6 +6,7 @@ import { completerFaits } from '../../state/schema.migrations';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { type Faits, entrepriseVide, faitsVides } from '../../state/schema';
 import { useFaits } from '../../state/store';
+import { etatPilote } from '../../state/selecteurs';
 import { Pilote, salutation, sousTitre } from './Pilote';
 import { ATraiter, adresseDuSujet } from './Pilote.decisions';
 import { resoudreRoute } from '../navigation';
@@ -295,5 +296,36 @@ describe('« À déclarer, à payer » sur la démonstration, au 10 juin 2026', 
     expect(texte).toMatch(/≈/u);
     expect(texte).toMatch(/déclarable le 1ᵉʳ juillet/u);
     expect(texte).toMatch(/jour à confirmer/u);
+  });
+});
+
+/*
+ * Lot fiscal, décision du propriétaire (6/12) : au barème, un foyer incomplet
+ * fait s'abstenir le versable ET le versement tenable — aucun des deux montants
+ * calculés sans l'impôt ne s'affiche, « Verser » se retire, et « À faire »
+ * mène à Réglages › Impôt.
+ */
+describe('le foyer fiscal incomplet', () => {
+  it('le Pilote ne montre ni versable ni tenable sans l’impôt', async () => {
+    semer({
+      soldeInitial: euros(30_000), soldeInitialAu: dateISO('2026-01-01'), reserve: euros(1_000),
+      recettes: [{
+        id: 'r', clientNom: 'Client démo', libelle: 'Mission', montant: euros(20_000), emiseLe: dateISO('2026-04-01'),
+        encaisseeLe: dateISO('2026-04-10'), modeReglement: 'virement', numero: 'F-1'
+      }]
+    });
+    const etat = etatPilote(useFaits.getState().faits, useFaits.getState().faits.echeances, new Date());
+    expect(etat.foyerIncomplet).not.toBeNull();
+    render(<Pilote />);
+    const liens = await screen.findAllByRole('link', { name: /À compléter.: ton foyer fiscal/u });
+    expect(liens.length).toBeGreaterThanOrEqual(2);
+    expect(screen.queryByRole('button', { name: 'Verser sur mon compte' })).toBeNull();
+    const texte = (document.body.textContent ?? '').replace(/\s/gu, ' ');
+    expect(texte).not.toContain(new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 }).format(etat.tresorerie.versable).replace(/\s/gu, ' '));
+    expect(texte).toMatch(/Sans ton impôt sur le revenu/u);
+  });
+
+  it('« À faire » mène au foyer fiscal', () => {
+    expect(adresseDuSujet('foyer-fiscal-incomplet', 'reglages')).toBe('#/reglages/impot');
   });
 });

@@ -162,7 +162,7 @@ function CarteCascade({ t }: { readonly t: TresorerieDouzeMois }) {
           <div className={tr.piste} aria-hidden="true"><i className={tr.pisteSolde} style={segment(0, solde)} /></div>
         </div>
         <div>
-          <dt>− Dû, à garder de côté</dt>
+          <dt>− Dû, à garder de côté{t.foyerIncomplet !== null && <span className={tr.indication}> ◇ sans ton impôt sur le revenu</span>}</dt>
           <dd><Montant>{eur(du)}</Montant></dd>
           <div className={tr.piste} aria-hidden="true">
             <i className={tr.pisteDu} style={segment(Math.max(0, solde - du), Math.max(0, solde))} />
@@ -276,9 +276,12 @@ function CarteDu({ t }: { readonly t: TresorerieDouzeMois }) {
     <section className={tr.carte} aria-labelledby="t-du">
       <div className={tr.entete}>
         <h2 id="t-du" className={tr.titreCarte}>Ce qui est dû</h2>
+        {/* Sans l'impôt, « tout est couvert » ne se sait pas (lot fiscal). */}
         {manque > 0
           ? <span className={`${tr.pastille} ${tr.pastilleRetard}`}>▲ <Montant>{eur(manque)}</Montant> non couverts</span>
-          : <span className={`${tr.pastille} ${tr.pastilleOk}`}>● Tout est couvert</span>}
+          : t.foyerIncomplet !== null
+            ? <span className={tr.pastille}>◇ Sans ton impôt</span>
+            : <span className={`${tr.pastille} ${tr.pastilleOk}`}>● Tout est couvert</span>}
       </div>
       <p className={tr.total}><Montant>{eur(du)}</Montant></p>
       {/* L'ordre d'empilement validé pour un lecteur daltonien : impôt,
@@ -295,9 +298,13 @@ function CarteDu({ t }: { readonly t: TresorerieDouzeMois }) {
               <i className={`${tr.point} ${tr[l.cle]}`} aria-hidden="true" />
               <span className={tr.nomDu}>
                 {NOM_LIGNE_DU[l.cle]}
-                <small>{detailDeLaLigne(l, t.aujourdhui)}</small>
+                <small>{l.cle === 'impot' && t.foyerIncomplet !== null
+                  ? 'Foyer fiscal incomplet : pas encore calculable'
+                  : detailDeLaLigne(l, t.aujourdhui)}</small>
               </span>
-              <span className={tr.valeurDu}><Montant>{eur(l.montant)}</Montant></span>
+              <span className={tr.valeurDu}>
+                {l.cle === 'impot' && t.foyerIncomplet !== null ? '◇ à compléter' : <Montant>{eur(l.montant)}</Montant>}
+              </span>
               <span className={tr.chevron} aria-hidden="true">›</span>
               <span className={tr.horsEcran}> — le détail</span>
             </button>

@@ -172,7 +172,9 @@ describe('les douze mois à venir', () => {
  * LES « ET SI » : DES FAITS CHANGÉS EN MÉMOIRE, LE MÊME CALCUL (lot 49, phase D).
  */
 describe('les « et si »', () => {
+  // Un foyer complet : au barème, un foyer vide n'a pas de versement tenable (lot fiscal).
   const avecProspect = poser({
+    ...FOYER_SANS_ALLEGEMENT, partsFiscales: 1, autresRevenusFoyer: euros(0),
     soldeInitial: euros(20_000),
     missions: [mission('signee', 'active', '2026-06-01', '2026-12-31'), mission('prospect', 'prospect', '2026-09-01', '2026-10-31', 40)]
   });

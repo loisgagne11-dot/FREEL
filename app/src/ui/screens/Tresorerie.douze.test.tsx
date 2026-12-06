@@ -78,7 +78,7 @@ describe('la démonstration, au 10 juin 2026', () => {
     expect(ligne(/^Impôt sur le revenu/)).toContain(eur(285));
     expect(ligne(/^Impôt sur le revenu/)).toMatch(/Versement libératoire, payé avec l’URSSAF/);
     expect(ligne(/^TVA à reverser/)).toContain(eur(29));
-    expect(ligne(/^CFE/)).toMatch(/Avis en novembre · rien à garder avant/);
+    expect(ligne(/^CFE/)).toMatch(/◇ Due cette année · rien de côté avant l’avis de novembre/);
   });
 
   /* Impôt et TVA se confondent en protanopie (décision 8, 6/12) : une part

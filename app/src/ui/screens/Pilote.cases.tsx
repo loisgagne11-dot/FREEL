@@ -146,6 +146,7 @@ function CaseDouzeMois({ t }: { readonly t: TresorerieDouzeMois }) {
           <>Point bas <Montant>{eur(t.pointBas.montant)}</Montant> en {moisSeul(t.pointBas.mois)}
             {t.versementTenable > 0 && <>, si tu te verses <Montant>{eur(t.versementTenable)}</Montant> par mois</>}.</>
         )}
+        {t.foyerIncomplet !== null && <> ◇ Sans ton impôt sur le revenu, pas encore calculable.</>}
       </p>
       {/* Décorative : ses nombres sont dits au-dessus, et la Trésorerie porte
           le détail mois par mois. Une courbe sans axe ne se lit pas au lecteur

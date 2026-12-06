@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import { useFaits } from '../../state/store';
-import { foyerDe, moisCourant } from '../../state/selecteurs';
+import { foyerDe, moisCourant, vlAu } from '../../state/selecteurs';
 import { champsDuFoyerManquants } from '../../domain/calculs/provisionImpotRevenu';
 import { type Euros, euros } from '../../domain/types';
 import { Champ } from '../components/Champ';
@@ -29,7 +29,10 @@ export function Impot() {
   const definir = useFaits((e) => e.definirFoyerFiscal);
   const id = useId();
   const manquants = champsDuFoyerManquants(foyerDe(faits)).length;
-  const annee = moisCourant().slice(0, 4);
+  const m = moisCourant();
+  const annee = m.slice(0, 4);
+  // « Au barème seulement » (planche) : sous le versement libératoire, rien n'est réclamé.
+  const auBareme = !vlAu(faits, m);
 
   const nombreOuNull = (valeur: string): number | null => (valeur === '' ? null : (Number(valeur) || 0));
   const montant = (
@@ -52,7 +55,9 @@ export function Impot() {
     <div className={styles.carte}>
       <h2 className={styles.titreCarte}>
         Ton foyer fiscal, {annee}
-        {manquants > 0 && <> · <span>◇ {manquants} à compléter</span></>}
+        {auBareme
+          ? manquants > 0 && <> · <span>◇ {manquants} à compléter</span></>
+          : <> · <span>facultatif, pour le comparateur</span></>}
       </h2>
       <p className={styles.aide}>
         Au barème, ces sept faits sont obligatoires&nbsp;: tant qu’un champ est vide, la provision d’impôt et

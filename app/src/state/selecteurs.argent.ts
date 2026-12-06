@@ -444,7 +444,8 @@ export function etatProjection(
       tauxDeCharges: tauxRetenu,
       depensesMensuelles: depenses ?? euros(0),
       soldeDepart: pilote.tresorerie.solde,
-      chargesPayees: sorties.map(totalDesSorties)
+      chargesPayees: sorties.map(totalDesSorties),
+      sansVersementTenable: pilote.foyerIncomplet !== null
     }),
     // Ce qui entre sur le compte : la TVA d'un redevable arrive avec.
     attendus: moisProjetes.map((m) => ({

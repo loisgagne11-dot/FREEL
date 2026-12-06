@@ -21,7 +21,7 @@
  * trimestre ou d'un mois) : là, la CHARGE d'une période ; ici, ce qu'il faut
  * avoir de côté AUJOURD'HUI. Deux grandeurs, deux règles.
  */
-import { paiementCfe, regimeCfe } from '../domain/bareme/cfe';
+import { cfeDue, paiementCfe, regimeCfe } from '../domain/bareme/cfe';
 import { type DateISO, type Euros, euros } from '../domain/types';
 import type { Faits } from './schema';
 import { caEncaisseAnnee, moisCourant } from './selecteurs';
@@ -34,6 +34,20 @@ export interface CfeAuDouzieme {
   readonly reference: Euros;
   /** Les douzièmes comptés : le rang du mois courant. */
   readonly douziemes: number;
+}
+
+/**
+ * La CFE est due cette année, son avis n'est pas saisi, et l'an passé n'en
+ * donne aucun : rien ne se met de côté, et l'écran doit le dire au lieu de
+ * « rien à garder » — la deuxième année d'activité, elle est due (base réduite).
+ */
+export function cfeDueSansReference(faits: Faits, maintenant: Date = new Date()): boolean {
+  const annee = Number(moisCourant(maintenant).slice(0, 4));
+  const cfe = faits.echeances.filter((e) => e.nature === 'cfe');
+  if (cfe.some((e) => e.echeanceLe.startsWith(String(annee)))) return false;
+  const debut = faits.entreprise.debutActivite;
+  const caReference = debut !== null && Number(debut.slice(0, 4)) <= annee - 2 ? caEncaisseAnnee(faits, annee - 2) : null;
+  return cfeDue(regimeCfe(debut, annee, caReference)) && cfeAuDouzieme(faits, maintenant) === null;
 }
 
 /** `null` quand rien n'est à provisionner : avis de l'année saisi, année de création, ou aucun avis de référence. */
