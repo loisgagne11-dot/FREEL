@@ -681,7 +681,7 @@ l'affichage et la reprise.
 
 ### État de reprise (6/12, soir) — à lire en premier par la session qui reprend
 
-**Fait** : lot 52 quater codé sur `-lot52quater` (#399) — tableau ci-dessous. **#400** (lot 54 bis) prête, à fusionner après #399 ; elle touche `Tresorerie.douze.tsx`, que #399 ne touche pas : pas de conflit attendu, sinon `git merge origin/main` sur `-lot54bis` (jamais de rebase).
+**Fait** : lot 52 quater codé sur `-lot52quater` (#399) — tableau ci-dessous. **#400** (lot 54 bis) **fusionnée** (avant #399) ; `main` est fusionnée dans `-lot52quater`, conflit d'inventaire résolu.
 
 **Reste** : (1) **lot fiscal** (planche tour 2, (c)) — infos fiscales obligatoires au barème (`refuse` + « À faire » + Réglages › Impôt), pensions alimentaires, réductions et crédits d'impôt en montant annuel (schéma + migration), plafonnement du quotient familial (aujourd'hui dans `ignore` de `provisionImpotRevenu`), **CFE provisionnée au douzième du dernier avis** (elle entre aujourd'hui d'un bloc à la saisie de l'avis ; l'Analyse la répartit déjà au prorata sur un trimestre ou un mois, ce que le lot fiscal remplacera), TJM net lissé au taux effectif. Conseiller et sources officielles (CGI 197, 156 II, 163 quatervicies, 1478) avant le code. (2) Puis le tableau d'ordre : lot 54 (Graphiques), lot 55, lot 47 (facture électronique, avant le 01/09/2027).
 
