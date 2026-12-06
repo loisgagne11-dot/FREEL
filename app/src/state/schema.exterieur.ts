@@ -14,6 +14,7 @@ import type { PieceAFournir } from '../domain/calculs/pieces';
 import { LIEUX } from '../domain/calculs/planning';
 import { NATURES_MOUVEMENT_COMPTE } from '../domain/calculs/mouvementsCompte';
 import { lirePieceEnLigne } from '../domain/calculs/lienPiece';
+import { LIBELLE_COMPTE_MAX } from '../domain/calculs/comptes';
 import { VERSION_SCHEMA, motifRefusFaits } from './schema';
 
 /** Le dossier le plus profond (mission › entité › rythme › champ) en a six. */
@@ -82,7 +83,11 @@ function motifRefusChampsDuSchema32(brut: unknown): string | null {
   const ids = new Set<string>();
   for (const [i, c] of elements(brut['comptes']).entries()) {
     if (!estObjet(c) || typeof c['id'] !== 'string' || c['id'] === ''
-      || typeof c['libelle'] !== 'string' || c['libelle'].trim() === '' || ids.has(c['id'])) {
+      || typeof c['libelle'] !== 'string' || c['libelle'].trim() === '' || ids.has(c['id'])
+      // La saisie borne le nom à LIBELLE_COMPTE_MAX et le nettoie (`libelleCompteValide`) ;
+      // un fichier passait outre : un nom de 100 000 caractères ou porteur de
+      // caractères de contrôle entrait tel quel dans chaque liste de comptes.
+      || c['libelle'].length > LIBELLE_COMPTE_MAX || /[\u0000-\u001f\u007f]/u.test(c['libelle'])) {
       return `Le compte n° ${i + 1} est illisible ou en double : rien n’a été chargé.`;
     }
     ids.add(c['id']);

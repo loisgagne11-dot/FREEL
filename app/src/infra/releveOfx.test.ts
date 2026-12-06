@@ -145,3 +145,23 @@ describe('dispatch CSV / OFX et identité commune', () => {
     expect(second.mouvements).toHaveLength(1);
   });
 });
+
+describe('la lecture reste linéaire', () => {
+  /*
+   * LE CONTRE-EXEMPLE. Le numéro de ligne de chaque bloc se recomptait depuis
+   * le début du fichier : 3,9 Mo et 10 000 opérations, sous les bornes
+   * acceptées, figeaient la page 101 secondes.
+   */
+  it('lit 2 000 opérations (≈ 800 Ko) en moins d’une seconde, et numérote juste', () => {
+    const bloc = (i: number): string => `<STMTTRN>\n<TRNTYPE>DEBIT\n<DTPOSTED>20260105\n<TRNAMT>-12.50\n`
+      + `<FITID>${i}\n<NAME>${'Libellé '.repeat(40)}\n</STMTTRN>\n`;
+    const contenu = '<OFX>\n<ACCTID>1\n' + Array.from({ length: 2000 }, (_, i) => bloc(i)).join('')
+      + '<STMTTRN>\n<DTPOSTED>xx\n</STMTTRN>\n</OFX>';
+    const debut = performance.now();
+    const r = lireOfx(contenu);
+    expect(performance.now() - debut).toBeLessThan(1000);
+    expect(r.statut === 'lu' && r.rapport.lignes.length).toBe(2000);
+    // Le bloc fautif commence après 2 lignes d'en-tête et 2 000 blocs de 7 lignes.
+    expect(r.statut === 'lu' && r.rapport.ignorees[0]?.ligne).toBe(3 + 2000 * 7);
+  });
+});

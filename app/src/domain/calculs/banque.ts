@@ -204,24 +204,44 @@ export function importerMouvements(
   let ajoutes = 0;
   let deja = 0;
   let rattaches = 0;
+  /*
+   * UNE OPÉRATION CONNUE NE RECONNAÎT QU'UNE LIGNE DU FICHIER.
+   *
+   * Deux cafés à 3,50 € chez le même commerçant le même jour ont la même
+   * empreinte : la seconde ligne trouvait la première (connue, ou ajoutée
+   * l'instant d'avant) et passait « déjà présente ». Le solde manquait 3,50 €
+   * et rien ne le disait. Chaque opération existante absorbe donc au plus une
+   * ligne : k lignes identiques dans le fichier, j déjà connues, k − j
+   * ajoutées. Réimporter le même fichier n'ajoute rien ; le réimporter après
+   * cette correction récupère les doublons perdus.
+   */
+  const consommes = new Set<number>();
+  const ids = new Set(liste.map((m) => m.id));
 
   for (const ligne of lignes) {
     const empreinte = empreinteMouvement(ligne.date, ligne.montant, ligne.libelle);
-    const candidats = parEmpreinte.get(empreinte) ?? [];
+    const candidats = (parEmpreinte.get(empreinte) ?? []).filter((i) => !consommes.has(i));
     const memeCompte = candidats.find((i) => (liste[i]?.compteId ?? null) === compteId);
-    if (memeCompte !== undefined) { deja += 1; continue; }
+    if (memeCompte !== undefined) { consommes.add(memeCompte); deja += 1; continue; }
     // Sans compte à poser, toute opération de même empreinte est « déjà là » :
     // importer sans choisir ne crée pas de doublon d'un relevé déjà rattaché.
     const sansCompte = compteId === null
       ? candidats[0]
       : candidats.find((i) => (liste[i]?.compteId ?? null) === null);
     if (sansCompte !== undefined) {
+      consommes.add(sansCompte);
       deja += 1;
       const m = liste[sansCompte];
       if (m !== undefined && compteId !== null) { liste[sansCompte] = { ...m, compteId }; rattaches += 1; }
       continue;
     }
-    const id = compteId === null ? empreinte : `${compteId}|${empreinte}`;
+    // La deuxième opération identique prend « #2 » : l'identifiant n'est
+    // qu'une poignée (aucun autre fait ne le cite), et ceux qui existent ne
+    // changent pas de nom.
+    const base = compteId === null ? empreinte : `${compteId}|${empreinte}`;
+    let id = base;
+    for (let n = 2; ids.has(id); n++) id = `${base}#${n}`;
+    ids.add(id);
     const nouveau: MouvementBancaire = {
       id,
       date: ligne.date,
@@ -234,6 +254,8 @@ export function importerMouvements(
     };
     liste.push(nouveau);
     indexer(nouveau, liste.length - 1);
+    // Ajoutée par CETTE ligne : elle ne reconnaîtra pas la ligne identique suivante.
+    consommes.add(liste.length - 1);
     ajoutes += 1;
   }
 

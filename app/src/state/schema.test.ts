@@ -1444,6 +1444,9 @@ describe('schéma 31 → 32 : les comptes bancaires', () => {
     expect(motifRefusExterieur(ok)).toBeNull();
     expect(motifRefusExterieur({ ...ok, comptes: [...ok.comptes, { id: 'a', libelle: 'Autre' }] })).toMatch(/compte n° 2/);
     expect(motifRefusExterieur({ ...ok, comptes: [{ id: 'a', libelle: '' }] })).toMatch(/compte n° 1/);
+    // Les bornes de la saisie valent aussi pour un fichier (lot 40 quater).
+    expect(motifRefusExterieur({ ...ok, comptes: [{ id: 'a', libelle: 'x'.repeat(41) }] })).toMatch(/compte n° 1/);
+    expect(motifRefusExterieur({ ...ok, comptes: [{ id: 'a', libelle: 'Compte\u0007pro' }] })).toMatch(/compte n° 1/);
     expect(motifRefusExterieur({ ...ok, mouvementsBancaires: [{ ...mouvementDuSchema31('m1'), compteId: 'fantome' }] }))
       .toMatch(/opération n° 1 désigne un compte qui n’existe pas/);
     expect(motifRefusExterieur({ ...ok, depenses: [{ ...depenseDuSchema31('d1'), compteId: 'fantome' }] }))
