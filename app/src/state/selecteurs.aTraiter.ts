@@ -35,7 +35,9 @@ export { compteursParEcran };
 // Déplacés dans `selecteurs.obligations`, qui ne peut pas importer ce module ;
 // leurs lecteurs les trouvent toujours ici.
 export { montantDeclaration, preneursDeServices };
-import { periodesUrssafEffectives, tvaDueDepuisDe } from './selecteurs';
+import {
+  foyerIncompletAuBareme, periodesUrssafEffectives, provisionIrDe, soldeImpotPrecedentDe, tvaDueDepuisDe
+} from './selecteurs';
 
 /**
  * L'échéance d'une facture, pour le sujet « en retard » : une seule règle.
@@ -89,6 +91,7 @@ export function entreeATraiter(
     })),
     echeancesSaisies: faits.echeances.length,
     periodesUrssaf: periodesUrssafEffectives(faits),
+    foyerIncomplet: foyerIncompletAuBareme(faits, maintenant, provisionIrDe(faits, maintenant), soldeImpotPrecedentDe(faits, maintenant)),
     debutActiviteLe: faits.entreprise.debutActivite,
     ...sujetsDesObligations(faits, obligations, aujourdhui),
     tvaDueDepuis: tvaDue,

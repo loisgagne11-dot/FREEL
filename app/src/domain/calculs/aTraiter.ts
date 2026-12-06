@@ -131,6 +131,11 @@ export interface EntreeATraiter {
    */
   readonly periodesUrssaf: readonly PeriodeBareme[];
   /**
+   * Au barème, les champs du foyer fiscal qui manquent (lot fiscal) : tant
+   * qu'il y en a, la provision d'impôt et « Tu peux te verser » s'abstiennent.
+   */
+  readonly foyerIncomplet?: readonly string[] | null;
+  /**
    * Déclarations européennes de services dont la date limite est passée.
    *
    * Calculées à part (`calculs/des`) et passées ici : cette requête assemble
@@ -454,6 +459,17 @@ export function sujetsATraiter(
       gravite: 'a_faire',
       nombre: 1,
       donnees: { verifieLe }
+    });
+  }
+
+  /* ---------- foyer fiscal incomplet au barème ---------- */
+  if (e.foyerIncomplet !== undefined && e.foyerIncomplet !== null && e.foyerIncomplet.length > 0) {
+    sujets.push({
+      id: 'foyer-fiscal-incomplet',
+      ecran: 'reglages',
+      gravite: 'a_faire',
+      nombre: e.foyerIncomplet.length,
+      donnees: { manquants: e.foyerIncomplet.join(', ') }
     });
   }
 

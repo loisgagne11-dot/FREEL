@@ -107,6 +107,7 @@ function Sujet({ sujet: s }: { readonly sujet: SujetATraiter }) {
 export function adresseDuSujet(id: string, ecran: string, donnees: SujetATraiter['donnees'] = {}): string {
   if (id === 'echeance-facturation-electronique-reception') return '#/reglages/facturation';
   if (id === 'bareme-a-verifier') return '#/reglages/fiscal';
+  if (id === 'foyer-fiscal-incomplet') return '#/reglages/impot';
   // « Préparer la suite » ouvre la mission elle-même (lot 48), pas la liste.
   if (id.startsWith('fin-mission-') && typeof donnees['missionId'] === 'string') {
     return `#/activite/mission-${encodeURIComponent(donnees['missionId'])}`;

@@ -72,7 +72,9 @@ export function CarteVersementTenable(
         <div>
           <h2 id={`${id}-titre`} className={tr.titreCarte}>
             {conditions.length > 0 && <>Si {conditions.join(' et ')}, </>}
-            <TitreTenable r={principal} conditionnel={conditions.length > 0} />
+            {t.foyerIncomplet === null
+              ? <TitreTenable r={principal} conditionnel={conditions.length > 0} />
+              : <>Ton versement tenable attend ton foyer fiscal</>}
           </h2>
           <p className={tr.sousTitre}>
             {principal.versementTenable > 0

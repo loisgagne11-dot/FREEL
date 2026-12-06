@@ -292,6 +292,8 @@ export interface TresorerieDouzeMois extends ResumeDeProjection {
   readonly reserve: Euros;
   /** Le solde d'aujourd'hui découpé — dû, disponible, réserve, à te verser : celui du Pilote. */
   readonly tresorerie: ResultatTresorerie;
+  /** Le foyer fiscal incomplet au barème : ce qui manque, ou `null` (voir `EtatPilote`). */
+  readonly foyerIncomplet: readonly string[] | null;
   /** Ce qu'on s'est versé ce mois-ci, lu au relevé. */
   readonly verseCeMois: Euros;
   /** Trois mois constatés, puis le mois courant et les onze suivants, prévus. */
@@ -334,6 +336,7 @@ export function tresorerieDouzeMois(faits: Faits, maintenant: Date = new Date())
     solde: p.solde,
     reserve: faits.reserve,
     tresorerie: pilote.tresorerie,
+    foyerIncomplet: pilote.foyerIncomplet,
     verseCeMois: remunerationDuMois(faits, m0),
     mois: [...constates, ...moisPrevus(p)],
     depensesMensuelles: p.depensesMensuelles,
