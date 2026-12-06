@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { FOYER_SANS_ALLEGEMENT } from '../test/foyer';
 import { dateISO, euros } from '../domain/types';
 import { type Faits, faitsVides } from './schema';
 import { etatPilote, impotRevenuAProvisionner, provisionIrDe } from './selecteurs';
@@ -34,7 +35,7 @@ function foyer(modifications: Partial<Faits> = {}): Faits {
         modeReglement: null, numero: '2026-003'
       }
     ],
-    partsFiscales: 1,
+    ...FOYER_SANS_ALLEGEMENT, partsFiscales: 1,
     autresRevenusFoyer: euros(0),
     versementPerDeductible: euros(0),
     ...modifications

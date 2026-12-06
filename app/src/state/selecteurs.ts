@@ -10,6 +10,7 @@
  * testent sans React et sans magasin.
  */
 
+import { cfeAuDouzieme } from './selecteurs.cfe';
 import { moisDeclares } from '../domain/calculs/declarations.declarees';
 import {
   type DateISO, type Euros, type Mois, type Resolution, type TypeActivite,
@@ -25,7 +26,7 @@ import {
 } from '../domain/calculs/provisions';
 import { type ResultatTresorerie, autonomieMois, calculerTresorerie } from '../domain/calculs/tresorerie';
 import {
-  type ProvisionImpotRevenu, provisionImpotRevenu
+  type FoyerFiscalImpot, type ProvisionImpotRevenu, champsDuFoyerManquants, provisionImpotRevenu
 } from '../domain/calculs/provisionImpotRevenu';
 import {
   type PeriodeBareme, baremeDeLaCaisse, fusionnerPeriodes
@@ -452,6 +453,42 @@ function acomptesPasDeLAnnee(faits: Faits, annee: number): Euros {
  * passe, et `undefined` — pas `null` — déclenche le calcul : `null` y dit
  * explicitement « non fourni ».
  */
+/** Le foyer fiscal, tel que la provision et le comparateur le lisent : une seule lecture des faits. */
+export function foyerDe(faits: Faits): FoyerFiscalImpot {
+  return {
+    partsFiscales: faits.partsFiscales,
+    autresRevenusFoyer: faits.autresRevenusFoyer,
+    versementPerDeductible: faits.versementPerDeductible,
+    impositionCommune: faits.impositionCommune,
+    pensionsAlimentaires: faits.pensionsAlimentaires,
+    reductionsImpot: faits.reductionsImpot,
+    creditsImpot: faits.creditsImpot
+  };
+}
+
+/**
+ * Les champs du foyer qui manquent, quand le barème s'applique et que la
+ * provision (de l'année ou du solde de l'an passé) s'abstient faute d'eux.
+ */
+export function foyerIncompletAuBareme(
+  faits: Faits,
+  maintenant: Date,
+  provisionIr: Resolution<ProvisionImpotRevenu> | null,
+  soldeImpot: Resolution<ProvisionImpotRevenu> | null
+): readonly string[] | null {
+  const refuse = provisionIr?.statut === 'refuse' || soldeImpot?.statut === 'refuse';
+  if (!refuse) return null;
+  /* Rien d'imposable au barème — ni encaissé cette année ou l'an passé, ni
+     attendu : un dossier qui commence n'a pas d'impôt, et bloquer son versable
+     pour un foyer qui ne change rien serait du bruit. */
+  const annee = maintenant.getFullYear();
+  const imposable = (encaisseAuBareme(faits, annee) ?? 0) > 0 || (encaisseAuBareme(faits, annee - 1) ?? 0) > 0
+    || (provisionIr !== null && (encaissementsAttendusDeLAnnee(faits, maintenant) ?? 0) > 0);
+  if (!imposable) return null;
+  const manquants = champsDuFoyerManquants(foyerDe(faits));
+  return manquants.length > 0 ? manquants : null;
+}
+
 export function provisionIrDe(
   faits: Faits,
   maintenant: Date = new Date(),
@@ -471,12 +508,7 @@ export function provisionIrDe(
     // 1er janvier.
     caAttendu: vlAu(faits, m) ? euros(0)
       : caAttendu === undefined ? encaissementsAttendusDeLAnnee(faits, maintenant) : caAttendu,
-    foyer: {
-      partsFiscales: faits.partsFiscales,
-      autresRevenusFoyer: faits.autresRevenusFoyer,
-      versementPerDeductible: faits.versementPerDeductible,
-      impositionCommune: faits.impositionCommune
-    },
+    foyer: foyerDe(faits),
     acomptesPasSaisis: acomptesPasDeLAnnee(faits, annee)
   });
 }
@@ -523,12 +555,7 @@ export function soldeImpotPrecedentDe(
     // l'estimation se présente comme un plancher.
     caAttendu: euros(0),
     anneeClose: true,
-    foyer: {
-      partsFiscales: faits.partsFiscales,
-      autresRevenusFoyer: faits.autresRevenusFoyer,
-      versementPerDeductible: faits.versementPerDeductible,
-      impositionCommune: faits.impositionCommune
-    },
+    foyer: foyerDe(faits),
     acomptesPasSaisis: acomptesPasDeLAnnee(faits, precedente)
   });
 }
@@ -600,6 +627,13 @@ export interface EtatPilote {
   readonly provisionImpotRevenu: Resolution<ProvisionImpotRevenu> | null;
   /** Le solde estimé de l'impôt de l'année précédente, tant que son avis manque. */
   readonly soldeImpotPrecedent: Resolution<ProvisionImpotRevenu> | null;
+  /**
+   * Au barème, les champs du foyer fiscal qui manquent ; `null` quand rien ne
+   * manque ou que le barème ne s'applique pas. Tant qu'il y en a, « Tu peux te
+   * verser » s'abstient (décision du propriétaire, 6/12) : il comptait l'impôt
+   * pour zéro — sur le jeu d'essai, 17 415 € au lieu de 7 750 €.
+   */
+  readonly foyerIncomplet: readonly string[] | null;
 }
 
 /**
@@ -635,6 +669,7 @@ export function etatPilote(
   // de tout l'impôt de l'année pour qui n'a pas opté pour le versement
   // libératoire.
   const provisionIr = provisionIrDe(faits, maintenant);
+  const soldeImpot = soldeImpotPrecedentDe(faits, maintenant);
 
   const detail = calculerProvisions(
     echeances,
@@ -646,6 +681,7 @@ export function etatPilote(
       debutActivite: faits.entreprise.debutActivite,
       tauxImpotEtContributions: tauxImpotAu(faits),
       impotRevenu: impotRevenuAProvisionner(faits, maintenant),
+      cfeAuDouzieme: cfeAuDouzieme(faits, maintenant)?.montant ?? 0,
       tvaAReverser: tvaAReverserDe(faits),
       periodesUrssaf: periodesUrssafEffectives(faits)
     }
@@ -665,7 +701,8 @@ export function etatPilote(
     tauxImpotIndisponible: tauxImpotR.statut === 'refuse',
     motifTauxImpot: tauxImpotR.statut === 'refuse' ? tauxImpotR.motif : null,
     provisionImpotRevenu: provisionIr,
-    soldeImpotPrecedent: soldeImpotPrecedentDe(faits, maintenant)
+    soldeImpotPrecedent: soldeImpot,
+    foyerIncomplet: foyerIncompletAuBareme(faits, maintenant, provisionIr, soldeImpot)
   };
 }
 

@@ -1,6 +1,7 @@
 /** @vitest-environment jsdom */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { FOYER_SANS_ALLEGEMENT } from '../../test/foyer';
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { dateISO, euros, mois } from '../../domain/types';
@@ -178,7 +179,7 @@ describe('la liste « À faire et à venir »', () => {
         emiseLe: dateISO('2025-06-01'), encaisseeLe: dateISO('2025-06-10'),
         modeReglement: 'virement', numero: '2025-001'
       }],
-      partsFiscales: 1, autresRevenusFoyer: euros(0), versementPerDeductible: euros(0)
+      ...FOYER_SANS_ALLEGEMENT, partsFiscales: 1, autresRevenusFoyer: euros(0)
     } as Faits);
     const soldes = lignes().filter((b) => /solde 2025/u.test(b.textContent ?? ''));
     expect(soldes).toHaveLength(4);

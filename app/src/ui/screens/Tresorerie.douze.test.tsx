@@ -2,6 +2,7 @@
 
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { FOYER_SANS_ALLEGEMENT } from '../../test/foyer';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { dateISO, euros } from '../../domain/types';
@@ -317,7 +318,9 @@ describe('les « et si »', () => {
     entites: [{ ...entiteVide(), id: `${id}-co1`, nom: 'Client d’essai',
       rythmes: [{ du: dateISO(du), au: dateISO(au), parJour: { lun: 1, mar: 1, mer: 1 }, tjm: null, facturerA: null }] }]
   });
+  // Un foyer complet : au barème, un foyer vide fait s'abstenir le versement tenable (lot fiscal).
   const avecProspect = () => poser({
+    ...FOYER_SANS_ALLEGEMENT, partsFiscales: 1, autresRevenusFoyer: euros(0),
     reserve: euros(2_000),
     missions: [mission('s', 'active', '2026-06-01', '2026-12-31'), mission('p', 'prospect', '2026-09-01', '2026-11-30')]
   });
@@ -467,5 +470,24 @@ describe('une charge en retard', () => {
     await attendreLaVue();
     expect(screen.getByRole('button', { name: /^URSSAF et formation/ }).textContent)
       .toMatch(/Sur tes encaissements depuis août · ▲ était à payer le 31 octobre/u);
+  });
+});
+
+/* Lot fiscal, décision du propriétaire (6/12) : au barème, un foyer incomplet
+   fait s'abstenir « À te verser » et le geste de verser — rien de faux ne
+   s'affiche, et le lien mène au formulaire. */
+describe('le foyer fiscal incomplet', () => {
+  it('« À te verser » attend le foyer, sans bouton « Verser »', async () => {
+    poser({
+      entreprise: { ...faitsVides().entreprise, urssafPeriodicite: 'trimestriel', versementLiberatoire: false },
+      recettes: [{
+        id: 'r', clientNom: 'Client démo', libelle: 'Mission', montant: euros(20_000), emiseLe: dateISO('2026-04-01'),
+        encaisseeLe: dateISO('2026-04-10'), modeReglement: 'virement', numero: 'F-1'
+      }]
+    });
+    render(<Tresorerie />);
+    const lien = await screen.findAllByRole('link', { name: /À compléter.: ton foyer fiscal/u });
+    expect(lien[0]?.getAttribute('href')).toBe('#/reglages/impot');
+    expect(screen.queryByRole('button', { name: 'Verser sur mon compte' })).toBeNull();
   });
 });

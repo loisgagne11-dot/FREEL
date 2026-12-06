@@ -1,0 +1,2 @@
+.lien { white-space: normal; overflow-wrap: anywhere; font-family: inherit; font-size: 14px; color: var(--amber-ink, var(--text)); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.lien:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }

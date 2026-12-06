@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { FOYER_SANS_ALLEGEMENT } from '../test/foyer';
 import { dateISO, euros, mois } from '../domain/types';
 import { type Faits, type Mission, completerFaitsCourants, faitsVides } from './schema';
 import { entiteVide } from './schema.entite';
@@ -89,7 +90,7 @@ describe('le calendrier des sorties', () => {
    */
   it('ne date pas un impôt que le dû ne compte pas', () => {
     const barème = poser({
-      partsFiscales: 1, autresRevenusFoyer: euros(0), impositionCommune: false,
+      ...FOYER_SANS_ALLEGEMENT, partsFiscales: 1, autresRevenusFoyer: euros(0), impositionCommune: false,
       recettes: [recette('r25', 30_000, '2025-06-01', '2025-06-15'), recette('r26', 10_000, '2026-02-01', '2026-02-15')]
     });
     const pilote = etatPilote(barème, barème.echeances, MAINTENANT);
@@ -411,7 +412,7 @@ describe('la vue Année', () => {
  */
 describe('l’impôt des encaissements à venir', () => {
   const foyer = {
-    partsFiscales: 1, autresRevenusFoyer: euros(0), versementPerDeductible: euros(0), impositionCommune: false
+    ...FOYER_SANS_ALLEGEMENT, partsFiscales: 1, autresRevenusFoyer: euros(0), versementPerDeductible: euros(0), impositionCommune: false
   };
   const auBareme = (m: Partial<Faits> = {}) => poser({
     ...foyer,

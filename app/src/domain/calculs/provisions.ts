@@ -235,6 +235,11 @@ export interface ContexteProvisions {
    */
   readonly impotRevenu?: Resolution<Euros> | undefined;
   /**
+   * La CFE de l'année, au douzième du dernier avis tant que celui de l'année
+   * n'est pas saisi (`cfeAuDouzieme`, lot fiscal). Zéro ou absent : rien.
+   */
+  readonly cfeAuDouzieme?: number;
+  /**
    * La TVA encaissée et pas encore appelée par une échéance, en euros.
    *
    * Encaissée TTC, la TVA n'est pas à soi : elle se reverse. Le solde la
@@ -468,6 +473,10 @@ export function voletAProvisionner(
   const impotRevenu = impotR !== undefined && impotR.statut !== 'refuse' ? impotR.valeur : 0;
   somme += impotRevenu;
   parNature.impot += impotRevenu;
+
+  const cfe = Math.max(0, ctx.cfeAuDouzieme ?? 0);
+  somme += cfe;
+  parNature.cfe += cfe;
 
   const tva = Math.max(0, ctx.tvaAReverser ?? 0);
   somme += tva;

@@ -71,7 +71,9 @@ describe('surcroît d’impôt du foyer', () => {
 
   it('tient compte des parts', () => {
     const une = comparaison(40000, { parts: 1, autresRevenus: euros(60000) });
-    const deux = comparaison(40000, { parts: 2, autresRevenus: euros(60000) });
+    // En couple : les deux parts sont de base. Seul, la seconde est plafonnée
+    // (CGI 197, I-2) et, à ce revenu, l'avantage du quotient s'efface.
+    const deux = comparaison(40000, { parts: 2, autresRevenus: euros(60000), impositionCommune: true });
     // À revenu égal, plus de parts font un quotient plus bas, donc moins d'impôt.
     expect(deux.bareme).toBeLessThan(une.bareme);
   });
@@ -145,6 +147,8 @@ describe('décote', () => {
     expect(inconnue.situationDecisive).toBe(true);
     const declaree = comparaison(ca, { parts: 2, autresRevenus: euros(46000), impositionCommune: false });
     expect(declaree.situationDecisive).toBe(false);
-    expect(declaree.bareme).toBe(660);
+    // Seul avec deux parts : décote d'une personne seule ET plafonnement du
+    // quotient familial (lot fiscal) — 1 800 €, au lieu de 660 € sans lui.
+    expect(declaree.bareme).toBe(1800);
   });
 });

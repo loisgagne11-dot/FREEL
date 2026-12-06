@@ -79,6 +79,7 @@ export function detailDeLaLigne(l: LigneDuDu, aujourdhui: DateISO): string {
         ? (l.autoliquidee ? 'Sur un achat hors de France' : 'Collectée sur tes factures')
         : `${l.autoliquidee ? 'Sur un achat hors de France' : 'Collectée sur tes factures'} · ${quand.replace(/^à payer le /u, '')}`;
     case 'cfe':
+      if (l.douziemesCfe !== null) return avec(`◇ ${l.douziemesCfe}/12 de l’avis de l’an passé`);
       return l.montant > 0 ? avec('Avis saisi') : 'Avis en novembre · rien à garder avant';
   }
 }

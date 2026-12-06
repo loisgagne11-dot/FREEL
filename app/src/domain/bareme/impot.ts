@@ -72,6 +72,11 @@ export interface PeriodeIR {
   readonly tranches: readonly TrancheIR[];
   /** La décote du même millésime : elle est votée avec les tranches. */
   readonly decote: ParametresDecote;
+  /**
+   * Le plafond général de l'avantage par demi-part de quotient familial
+   * (CGI art. 197, I-2), du même millésime.
+   */
+  readonly plafondDemiPart: Euros;
   readonly source: string;
   readonly verifieLe: DateISO;
 }
@@ -117,6 +122,7 @@ export function decote(impotBrut: number, situation: SituationDecote, p: Paramet
 export interface BaremeIR {
   readonly tranches: readonly TrancheIR[];
   readonly decote: ParametresDecote;
+  readonly plafondDemiPart: Euros;
 }
 
 /**
@@ -149,8 +155,11 @@ export const PERIODES_IR: readonly PeriodeIR[] = [
     // 45,25 % de l'impôt brut — décote nulle à partir de 1 965 € (seul) et
     // 3 249 € (imposition commune) d'impôt brut.
     decote: { plafondSeul: euros(889), plafondCommune: euros(1470), coefficient: ratio(0.4525) },
+    // BOI-IR-LIQ-20-20-20-20250414, § 40 : « 1 791 € par demi-part
+    // supplémentaire à compter de l'imposition des revenus de l'année 2024 ».
+    plafondDemiPart: euros(1791),
     source: 'Audit comptable §3 — tranches revenus 2024, déclaration 2025 ; '
-      + 'décote : BOFiP BOI-IR-LIQ-20-20-30-20250414',
+      + 'décote : BOFiP BOI-IR-LIQ-20-20-30-20250414 ; quotient familial : BOI-IR-LIQ-20-20-20-20250414',
     verifieLe: dateISO('2026-07-27')
   },
   {
@@ -164,8 +173,12 @@ export const PERIODES_IR: readonly PeriodeIR[] = [
       { seuil: euros(181917), taux: ratio(0.45) }
     ],
     decote: { plafondSeul: euros(897), plafondCommune: euros(1483), coefficient: ratio(0.4525) },
+    // BOI-IR-LIQ-20-20-20-20260407, § 40 : « 1 807 € par demi-part
+    // supplémentaire à compter de l'imposition des revenus de l'année 2025 ».
+    plafondDemiPart: euros(1807),
     source: 'loi n° 2026-103 du 19/02/2026, https://entreprendre.service-public.gouv.fr/actualites/A18045 ; '
-      + 'décote : https://bofip.impots.gouv.fr/bofip/2495-PGP.html/identifiant=BOI-IR-LIQ-20-20-30-20260407',
+      + 'décote : https://bofip.impots.gouv.fr/bofip/2495-PGP.html/identifiant=BOI-IR-LIQ-20-20-30-20260407 ; '
+      + 'quotient familial : https://bofip.impots.gouv.fr/bofip/2494-PGP.html/identifiant=BOI-IR-LIQ-20-20-20-20260407 (lu le 06/12/2026)',
     verifieLe: dateISO('2026-11-07')
   }
 ];
@@ -186,7 +199,7 @@ export function baremeIR(m: Mois): Resolution<BaremeIR> {
   const couvrante = periodeTranchesIRPour(m);
   if (couvrante) {
     return {
-      statut: 'publie', valeur: { tranches: couvrante.tranches, decote: couvrante.decote },
+      statut: 'publie', valeur: { tranches: couvrante.tranches, decote: couvrante.decote, plafondDemiPart: couvrante.plafondDemiPart },
       source: couvrante.source, verifieLe: couvrante.verifieLe
     };
   }
@@ -206,7 +219,7 @@ export function baremeIR(m: Mois): Resolution<BaremeIR> {
   }
 
   return {
-    statut: 'hypothese', valeur: { tranches: fin.tranches, decote: fin.decote },
+    statut: 'hypothese', valeur: { tranches: fin.tranches, decote: fin.decote, plafondDemiPart: fin.plafondDemiPart },
     source: fin.source, verifieLe: fin.verifieLe, depuis: fin.du
   };
 }
@@ -237,8 +250,47 @@ export function irParTranches(revenuImposable: Euros, tranches: readonly Tranche
 }
 
 /**
+ * Ce qui allège l'impôt du foyer après le barème, dans l'ordre de liquidation :
+ * le plafonnement du quotient familial (CGI 197, I-2), la décote, puis les
+ * réductions d'impôt (jamais sous zéro), puis les crédits d'impôt
+ * (remboursables : l'impôt peut devenir négatif, c'est une restitution).
+ */
+export interface AllegementsDuFoyer {
+  /** `null` : pas de plafonnement (un appelant qui ne connaît pas le millésime). */
+  readonly plafondDemiPart?: number | null;
+  readonly reductions?: number;
+  readonly credits?: number;
+}
+
+/**
+ * L'impôt brut, quotient familial PLAFONNÉ : le plus haut de l'impôt avec
+ * toutes les parts et de l'impôt avec les parts de base (1 seul, 2 en
+ * imposition commune) diminué du plafond par demi-part en plus
+ * (BOI-IR-LIQ-20-20-20, § 20).
+ *
+ * Le plafond GÉNÉRAL s'applique à toute demi-part : le premier enfant d'un
+ * parent isolé (4 262 € en 2025) ou la demi-part d'une personne seule
+ * (1 079 €) ont leurs propres plafonds, que l'application ne demande pas. Le
+ * général surestime l'impôt du premier et sous-estime à peine celui du second
+ * — le sens prudent pour le cas qu'on rencontre : une provision trop haute
+ * revient, une trop basse se paie de sa poche.
+ */
+function brutPlafonne(
+  revenu: number, parts: number, tranches: readonly TrancheIR[],
+  situation: SituationDecote | null, plafond: number | null | undefined
+): number {
+  const brut = irParTranches(euros(revenu / parts), tranches) * parts;
+  if (plafond === null || plafond === undefined) return brut;
+  const base = situation === 'commune' ? 2 : 1;
+  if (parts <= base) return brut;
+  const brutBase = irParTranches(euros(revenu / base), tranches) * base;
+  return Math.max(brut, brutBase - plafond * (parts - base) * 2);
+}
+
+/**
  * L'impôt d'un foyer : le barème sur UNE part, remultiplié par les parts,
- * puis la décote quand la situation du foyer est connue.
+ * plafonné, puis la décote quand la situation du foyer est connue, puis les
+ * réductions et les crédits.
  *
  * Situation inconnue (`null`), c'est le plafond d'une personne seule qui
  * s'applique : la plus petite des deux décotes, donc l'impôt le plus haut des
@@ -249,12 +301,15 @@ export function impotDuFoyer(
   revenu: number,
   parts: number,
   tranches: readonly TrancheIR[],
-  decoteFoyer: DecoteDuFoyer | null = null
+  decoteFoyer: DecoteDuFoyer | null = null,
+  allegements: AllegementsDuFoyer = {}
 ): Euros {
-  if (revenu <= 0 || parts <= 0) return euros(0);
-  const brut = irParTranches(euros(revenu / parts), tranches) * parts;
-  if (decoteFoyer === null) return euros(brut);
-  return euros(brut - decote(brut, decoteFoyer.situation ?? 'seul', decoteFoyer.parametres));
+  if (parts <= 0) return euros(0);
+  const situation = decoteFoyer?.situation ?? null;
+  const brut = revenu <= 0 ? 0 : brutPlafonne(revenu, parts, tranches, situation, allegements.plafondDemiPart);
+  const apresDecote = decoteFoyer === null ? brut : brut - decote(brut, situation ?? 'seul', decoteFoyer.parametres);
+  const apresReductions = Math.max(0, apresDecote - (allegements.reductions ?? 0));
+  return euros(apresReductions - (allegements.credits ?? 0));
 }
 
 /**
@@ -296,11 +351,16 @@ export function surcroitDImpot(
   deduction: number,
   parts: number,
   tranches: readonly TrancheIR[],
-  decoteFoyer: DecoteDuFoyer | null = null
+  decoteFoyer: DecoteDuFoyer | null = null,
+  allegements: AllegementsDuFoyer = {}
 ): Euros {
+  /* Les crédits, remboursables et retranchés après le plancher, valent autant
+     avec et sans l'activité : ils s'annulent dans la différence. Ils allègent
+     le foyer, pas ce que coûte l'activité. Les réductions, elles, ne pèsent
+     sur le surcroît que si l'impôt sans l'activité est plus petit qu'elles. */
   const pour = (d: DecoteDuFoyer | null): number => {
-    const avec = impotDuFoyer(Math.max(0, revenuActivite + autresRevenus - deduction), parts, tranches, d);
-    const sans = impotDuFoyer(Math.max(0, autresRevenus - deduction), parts, tranches, d);
+    const avec = impotDuFoyer(Math.max(0, revenuActivite + autresRevenus - deduction), parts, tranches, d, allegements);
+    const sans = impotDuFoyer(Math.max(0, autresRevenus - deduction), parts, tranches, d, allegements);
     return Math.max(0, avec - sans);
   };
   if (decoteFoyer === null || decoteFoyer.situation !== null) return euros(pour(decoteFoyer));
@@ -328,14 +388,15 @@ export function situationDecoteDecisive(
   deduction: number,
   parts: number,
   tranches: readonly TrancheIR[],
-  decoteFoyer: DecoteDuFoyer | null
+  decoteFoyer: DecoteDuFoyer | null,
+  allegements: AllegementsDuFoyer = {}
 ): boolean {
   if (decoteFoyer === null || decoteFoyer.situation !== null) return false;
   const { parametres } = decoteFoyer;
   const seul = surcroitDImpot(revenuActivite, autresRevenus, deduction, parts, tranches,
-    { parametres, situation: 'seul' });
+    { parametres, situation: 'seul' }, allegements);
   const commune = surcroitDImpot(revenuActivite, autresRevenus, deduction, parts, tranches,
-    { parametres, situation: 'commune' });
+    { parametres, situation: 'commune' }, allegements);
   return Math.abs(seul - commune) >= 0.01;
 }
 

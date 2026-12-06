@@ -1,3 +1,4 @@
+import { FoyerAIncompleter } from '../components/FoyerAIncompleter';
 import type { ReactNode } from 'react';
 import type { EtatPilote } from '../../state/selecteurs';
 import type { Euros } from '../../domain/types';
@@ -48,7 +49,8 @@ export function Heros({ etat, besoinMensuel, onComposition, droite }: {
   const gardee = Math.min(reserve, Math.max(0, dispo));
   const n = etat.provisionsParNature;
   const parts: readonly PartRepartition[] = dispo < 0 ? [] : [
-    { cle: 'versable', montant: versable, teinte: 'vert' },
+    // Foyer incomplet au barème : le versable s'abstient, sa part aussi.
+    ...(etat.foyerIncomplet === null ? [{ cle: 'versable', montant: versable, teinte: 'vert' } as const] : []),
     { cle: 'reserve', montant: gardee, teinte: 'retrait' },
     { cle: 'impot', montant: n.impot, teinte: 'impot', court: 'Impôt' },
     { cle: 'urssaf', montant: n.urssaf + n.cfp, teinte: 'urssaf', court: 'URSSAF' },
@@ -93,7 +95,7 @@ export function Heros({ etat, besoinMensuel, onComposition, droite }: {
           <li><span><i className={styles.pastille} style={{ ['--c' as string]: 'var(--bar-soft)' }} />Dont réserve gardée</span>
             <b><Montant>{eur(gardee)}</Montant></b></li>
           <li><span><i className={styles.pastille} style={{ ['--c' as string]: 'var(--green)' }} />Tu peux te verser</span>
-            <b><Montant>{eur(versable)}</Montant></b></li>
+            <b>{etat.foyerIncomplet === null ? <Montant>{eur(versable)}</Montant> : <FoyerAIncompleter manquants={etat.foyerIncomplet} />}</b></li>
         </ul>
         <button type="button" className={styles.composition} onClick={onComposition}>
           D’où vient ce que tu peux te verser

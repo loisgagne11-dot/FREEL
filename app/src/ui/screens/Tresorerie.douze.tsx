@@ -13,6 +13,7 @@ import type { DateISO } from '../../domain/types';
 import { BarreRepartition } from '../components/BarreRepartition';
 import { Montant } from '../components/Montant';
 import { Sheet } from '../components/Sheet';
+import { FoyerAIncompleter } from '../components/FoyerAIncompleter';
 import { VerserSurMonCompte } from '../components/VerserSurMonCompte';
 import { eur, moisTexte } from '../format';
 import { NOM_LIGNE_DU, detailDeLaLigne, moisSeul, provenanceDuSolde } from './Tresorerie.lecture';
@@ -186,7 +187,9 @@ function CarteCascade({ t }: { readonly t: TresorerieDouzeMois }) {
         </div>
         <div>
           <dt className={tr.fort}>= {ouvrable('versable', 'À te verser')}</dt>
-          <dd className={tr.fin}><Montant>{eur(versable)}</Montant></dd>
+          <dd className={tr.fin}>
+            {t.foyerIncomplet === null ? <Montant>{eur(versable)}</Montant> : <FoyerAIncompleter manquants={t.foyerIncomplet} />}
+          </dd>
           <div className={tr.piste} aria-hidden="true"><i className={tr.pisteVerser} style={segment(0, versable)} /></div>
         </div>
       </dl>
@@ -219,11 +222,13 @@ function CarteCascade({ t }: { readonly t: TresorerieDouzeMois }) {
             </>
           )}
         </p>
-        <VerserSurMonCompte versable={versable} bouton={(ouvrir) => (
-          <button type="button" className={`${tr.bouton} ${tr.boutonVert}`} onClick={ouvrir}>
-            Verser sur mon compte
-          </button>
-        )} />
+        {t.foyerIncomplet === null && (
+          <VerserSurMonCompte versable={versable} bouton={(ouvrir) => (
+            <button type="button" className={`${tr.bouton} ${tr.boutonVert}`} onClick={ouvrir}>
+              Verser sur mon compte
+            </button>
+          )} />
+        )}
       </div>
 
       {compose !== null && (

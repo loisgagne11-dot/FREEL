@@ -118,6 +118,9 @@ interface MagasinFaits {
     readonly autresRevenusFoyer?: Euros | null;
     readonly versementPerDeductible?: Euros | null;
     readonly impositionCommune?: boolean | null;
+    readonly pensionsAlimentaires?: Euros | null;
+    readonly reductionsImpot?: Euros | null;
+    readonly creditsImpot?: Euros | null;
   }) => void;
 
   /* Les écritures des PÉRIODES DÉCLARÉES et des ÉCHÉANCES ont migré dans
