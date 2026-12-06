@@ -280,6 +280,16 @@ function CarteDu({ t }: { readonly t: TresorerieDouzeMois }) {
           </li>
         ))}
       </ul>
+      {/* Venue de la carte du flux, où elle répétait « À te verser » et un
+          second « Verser » (propriétaire, 6/12) : c'est une part du dû,
+          l'impôt qui se paie depuis le compte personnel — elle se lit sous le
+          dû, pas à côté du versement. */}
+      {t.impotAMettreDeCote !== null && (
+        <p className={tr.indication}>
+          Dont <Montant>{eur(t.impotAMettreDeCote)}</Montant> d’impôt à mettre de côté sur ton compte
+          personnel, d’où il se paie.
+        </p>
+      )}
 
       <Sheet
         ouvert={ouverte !== null}

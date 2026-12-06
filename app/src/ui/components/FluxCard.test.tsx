@@ -9,7 +9,7 @@ import { FluxCard } from './FluxCard';
 
 afterEach(cleanup);
 
-const RIEN = { onVersable: () => {}, dejaVerse: null, besoinMensuel: euros(0) };
+const RIEN = {};
 
 const FLUX: FluxDuMois = {
   entrees: {
@@ -33,12 +33,11 @@ const FLUX: FluxDuMois = {
 };
 
 describe('le flux du mois', () => {
-  it('montre les trois chiffres côte à côte', () => {
+  it('montre les entrées et le dû côte à côte', () => {
     render(<FluxCard flux={FLUX} periode="août 2026" {...RIEN} />);
     expect(screen.getByText('Entrées')).toBeTruthy();
-    // La colonne du milieu porte le dû du jour : « Dû », pas « Sorties » (E3).
+    // La colonne porte le dû du jour : « Dû », pas « Sorties » (E3).
     expect(screen.getByText('Dû')).toBeTruthy();
-    expect(screen.getByText('À te verser')).toBeTruthy();
   });
 
   it('chiffre ce qui reste en attente de règlement', () => {
@@ -59,21 +58,13 @@ describe('le flux du mois', () => {
     expect(screen.getAllByText('Charges sur encaissements').length).toBeGreaterThan(0);
   });
 
-  // Un bouton actif alors que l'« à te verser » est nul invite à un geste qui
-  // ne peut pas aboutir.
-  it('ne propose pas de verser quand il n’y a rien à te verser', () => {
-    const rien: FluxDuMois = {
-      ...FLUX,
-      remuneration: { versable: euros(0), provisions: euros(980), impotAMettreDeCote: null }
-    };
-    render(<FluxCard flux={rien} periode="août 2026" {...RIEN} />);
-    expect(screen.queryAllByRole('link', { name: /Verser/ })).toHaveLength(0);
-    expect(screen.getByText(/Rien à te verser/)).toBeTruthy();
-  });
-
-  it('propose de verser quand il y a de quoi', () => {
+  /* La carte est sous celle du solde, qui dit déjà « À te verser » et porte
+     « Verser sur mon compte » : les répéter faisait deux fois le même chiffre
+     et deux boutons pour un geste (propriétaire, 6/12). */
+  it('ne répète ni l’« à te verser » ni le bouton de versement', () => {
     render(<FluxCard flux={FLUX} periode="août 2026" {...RIEN} />);
-    expect(screen.getAllByRole('link', { name: 'Verser sur mon compte' }).length).toBeGreaterThan(0);
+    expect(screen.queryByText('À te verser')).toBeNull();
+    expect(screen.queryAllByRole('link', { name: /Verser/ })).toHaveLength(0);
   });
 });
 
@@ -223,24 +214,4 @@ describe('les lignes et leurs pastilles', () => {
   });
 });
 
-/**
- * L'« À TE VERSER » VIT DANS SA COLONNE, ET S'OUVRE SUR SA COMPOSITION.
- *
- * Il avait sa propre carte au-dessus du flux, que la colonne répétait.
- */
-describe('l’« à te verser »', () => {
-  it('ouvre sa composition', async () => {
-    const ouvrir = vi.fn();
-    render(<FluxCard flux={FLUX} periode="août 2026" {...RIEN} onVersable={ouvrir} />);
-    await userEvent.setup().click(screen.getByRole('button', { name: /d’où vient ce chiffre/ }));
-    expect(ouvrir).toHaveBeenCalledOnce();
-  });
-
-  // « À te verser 2 500 » se lirait « en plus » sans ce qui est déjà
-  // parti ce mois-ci.
-  it('dit ce qui est déjà versé, et ce qui manque au besoin', () => {
-    render(<FluxCard flux={FLUX} periode="août 2026" {...RIEN} dejaVerse={euros(800)} besoinMensuel={euros(2300)} />);
-    expect(screen.getByText(/Déjà versé/).textContent).toMatch(/il manque 1\s*500/u);
-  });
-});
 

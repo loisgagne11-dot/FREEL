@@ -606,3 +606,21 @@ describe('la TVA des encaissements à venir', () => {
     expect(avril?.entrees).toBe(6_000);
   });
 });
+
+/*
+ * « À mettre de côté pour l'impôt » a quitté la carte du flux pour « Ce qui
+ * est dû » (lot 52 ter) : les deux lisent `impotAMettreDeCote`, une fonction.
+ * Un second calcul, recopié au déménagement, aurait fini par diverger.
+ */
+describe('l’impôt à mettre de côté, sous « Ce qui est dû »', () => {
+  it('vaut ce que disait la carte du flux, sur les deux jeux', async () => {
+    const { fluxDuMois, moisCourant } = await import('./selecteurs');
+    // Le jeu d'essai est sans versement libératoire : le montant existe, la comparaison tient quelque chose.
+    expect(tresorerieDouzeMois(ESSAI, MAINTENANT).impotAMettreDeCote).not.toBeNull();
+    for (const f of [DEMO, ESSAI]) {
+      const t = tresorerieDouzeMois(f, MAINTENANT);
+      const etat = etatPilote(f, f.echeances, MAINTENANT);
+      expect(t.impotAMettreDeCote).toBe(fluxDuMois(f, moisCourant(MAINTENANT), etat).remuneration.impotAMettreDeCote);
+    }
+  });
+});

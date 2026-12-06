@@ -880,15 +880,25 @@ export function fluxDuMois(
       provisions: etat.tresorerie.provisions,
       // Les deux parts que lit le versable, et rien d'autre : la même règle
       // que `impotRevenuAProvisionner`, sur l'état déjà calculé.
-      impotAMettreDeCote: (() => {
-        const parts = [etat.provisionImpotRevenu, etat.soldeImpotPrecedent]
-          .map(resteAProvisionnerDe)
-          .filter((r): r is Resolution<Euros> => r !== undefined && r.statut !== 'refuse');
-        const total = parts.reduce((t, r) => t + (r.statut === 'refuse' ? 0 : r.valeur), 0);
-        return total > 0 ? euros(total) : null;
-      })()
+      impotAMettreDeCote: impotAMettreDeCote(etat)
     }
   };
+}
+
+/**
+ * L'impôt sur le revenu encore à mettre de côté — la part du dû qui se paie
+ * depuis le compte personnel (décision 17). Une fonction, lue par le flux et
+ * par « Ce qui est dû » de la Trésorerie (lot 52 ter) : la ligne a déménagé
+ * de l'un à l'autre, le calcul ne se recopie pas.
+ */
+export function impotAMettreDeCote(etat: EtatPilote): Euros | null {
+  // Les deux parts que lit le versable, et rien d'autre : la même règle
+  // que `impotRevenuAProvisionner`, sur l'état déjà calculé.
+  const parts = [etat.provisionImpotRevenu, etat.soldeImpotPrecedent]
+    .map(resteAProvisionnerDe)
+    .filter((r): r is Resolution<Euros> => r !== undefined && r.statut !== 'refuse');
+  const total = parts.reduce((t, r) => t + (r.statut === 'refuse' ? 0 : r.valeur), 0);
+  return total > 0 ? euros(total) : null;
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
