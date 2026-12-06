@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction visuelle — Le poids des frais sur Achats (lot 43 bis)</title>
+<!-- Maquette, pas l'application : polices d'un CDN pour que le fichier s'ouvre seul.
+     PROPOSITION soumise au propriétaire avant d'être codée (F8 de l'audit produit).
+     Mêmes données fictives que la planche du comparateur (lot 43) : 60 000 € de recettes
+     encaissées en 2026, 6 000 € de frais payés, équilibre à 7 683 €. La jauge est celle
+     du comparateur, au trait près : une seule jauge dans l'application. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="./calme.css">
+<style>
+body{margin:0}
+.pl { padding: 32px; display: flex; flex-direction: column; gap: 24px; width: 1376px; }
+.pl h1 { margin: 0; font-size: 22px; }
+.intro { font-size: 13.5px; color: var(--muted); line-height: 1.55; max-width: 900px; margin: 0; }
+.option { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted-2); }
+.rang { display: flex; gap: 32px; align-items: flex-start; }
+.col { display: flex; flex-direction: column; gap: 8px; }
+.bureau { width: 940px; border: 1px solid var(--line); border-radius: 20px; background: var(--bg); padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+.tel { width: 390px; border: 1px solid var(--line); border-radius: 26px; background: var(--bg); padding: 18px 16px 24px; display: flex; flex-direction: column; gap: 12px; }
+.titre { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+.sous { font-size: 13px; color: var(--muted); line-height: 1.5; }
+.periode { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--muted); }
+.periode b { color: var(--text); }
+.tuiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.tel .tuiles { grid-template-columns: 1fr 1fr; }
+.t { padding: 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--card-a); display: flex; flex-direction: column; gap: 4px; }
+.t b { font-family: var(--mono); font-size: 20px; }
+.t small { font-size: 12px; color: var(--muted); line-height: 1.4; }
+.t.vise { border-color: var(--green); }
+.bande { padding: 16px 18px; border-radius: 18px; border: 1px solid var(--line); background: var(--card-a); display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px; align-items: center; }
+.tel .bande { grid-template-columns: 1fr; gap: 10px; }
+.jg { display: flex; flex-direction: column; gap: 6px; }
+.jg-barre { position: relative; height: 12px; border-radius: 6px; background: var(--bar-soft); }
+.jg-plein { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; background: var(--amber); }
+.jg-repere { position: absolute; top: -6px; bottom: -6px; width: 3px; border-radius: 2px; background: var(--text); }
+.jg-axe { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11.5px; color: var(--muted-2); }
+.phrase { font-size: 14px; line-height: 1.5; margin: 0; }
+.note { font-size: 12.5px; color: var(--muted); line-height: 1.5; margin: 0; }
+.lien { font-size: 13px; font-weight: 600; color: var(--green); }
+.liste { height: 90px; border-radius: 16px; border: 1px dashed var(--line-2); display: flex; align-items: center; justify-content: center; font-size: 12.5px; color: var(--muted-2); }
+.legende { font-size: 12.5px; color: var(--muted); line-height: 1.5; max-width: 940px; margin: 0; }
+.questions { padding: 18px 22px; border-radius: 18px; background: var(--amber-soft); font-size: 14px; line-height: 1.55; max-width: 1100px; }
+.questions h3 { margin: 0 0 6px; font-size: 15px; }
+.questions ol { margin: 0; padding-left: 20px; }
+</style>
+</head>
+<body>
+<div class="ec m-calme">
+<div class="pl">
+<h1>Le poids des frais sur Achats (lot 43 bis)</h1>
+<p class="intro">Un micro-BNC ne déduit pas ses frais : un abattement de 34 % en tient lieu. Ce que l'écran Achats peut lui dire, c'est <b>combien pèsent ses frais</b> face à cet abattement — avec la précaution de l'audit (F8) : « 10 % contre 34 % » se lit « le micro gagne », alors qu'au réel les cotisations changent aussi. La jauge reprend donc le <b>point d'équilibre</b> du comparateur (lot 43) plutôt que les 34 % seuls, et y renvoie.</p>
+
+<span class="option">Option B — recommandée : une bande sous les tuiles, toujours sur l'exercice</span>
+<div class="rang">
+<div class="col">
+<div class="bureau">
+  <div><div class="titre">Achats &amp; justificatifs</div><div class="sous">Une dépense sans pièce ne récupère pas sa TVA : c'est la règle, et elle n'est pas contournable.</div></div>
+  <div class="periode"><b>Mois</b> · Trimestre · Année · Tout &nbsp;&nbsp; ‹ <b>Juin 2026</b> › &nbsp;&nbsp; <b>Tous</b> · Compte pro démo · Compte perso démo</div>
+  <div class="tuiles">
+    <div class="t"><span class="e-lab">Dépenses · juin 2026</span><b>561 €</b><small>6 achats · TTC</small></div>
+    <div class="t"><span class="e-lab">TVA déductible</span><b>0 €</b><small>franchise : aucune TVA à déduire</small></div>
+    <div class="t"><span class="e-lab">À rapprocher</span><b>1</b><small>0 opération · 1 dépense</small></div>
+    <div class="t"><span class="e-lab">Justificatifs manquants</span><b>1</b><small>à joindre avant déclaration</small></div>
+  </div>
+  <section class="bande" aria-label="Poids de tes frais">
+    <div class="jg">
+      <span class="e-lab">Poids de tes frais · exercice 2026</span>
+      <div class="jg-barre"><div class="jg-plein" style="width: 29.4%"></div><div class="jg-repere" style="left: 37.7%"></div></div>
+      <div class="jg-axe"><span>0</span><span>équilibre 7 683 €</span><span>34 % · 20 400 €</span></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <p class="phrase">Tes frais : <b>6 000 €</b>, 10 % de tes recettes. Le réel ne l'emporterait qu'<b>au-delà de 7 683 €</b> — pas à 34 % : il change aussi tes cotisations.</p>
+      <span class="lien">Comparer micro et réel →</span>
+    </div>
+  </section>
+  <div class="liste">Bandeau d'autoliquidation, rapprochement bancaire, registre des achats — inchangés</div>
+</div>
+<p class="legende">La bande ignore la période choisie au-dessus : un poids de frais sur un mois ne veut rien dire (un ordinateur acheté en juin ferait 80 %). Son étiquette dit « exercice 2026 » pour que personne ne la lise comme le mois. Sans foyer complet ou sans recettes, le comparateur s'abstient : la bande garde la jauge et les 34 %, sans repère d'équilibre, et dit « Le point où le réel l'emporte dépend de tes cotisations et de ton impôt : le comparateur le calcule. »</p>
+</div>
+
+<div class="col">
+<div class="tel">
+  <div><div class="titre">Achats &amp; justificatifs</div><div class="sous">Une dépense sans pièce ne récupère pas sa TVA : c'est la règle, et elle n'est pas contournable.</div></div>
+  <div class="periode"><b>Mois</b> · Trimestre · Année · Tout</div>
+  <div class="periode">‹ <b>Juin 2026</b> ›</div>
+  <div class="tuiles">
+    <div class="t"><span class="e-lab">Dépenses · juin 2026</span><b>561 €</b><small>6 achats · TTC</small></div>
+    <div class="t"><span class="e-lab">TVA déductible</span><b>0 €</b><small>franchise : aucune TVA à déduire</small></div>
+    <div class="t"><span class="e-lab">À rapprocher</span><b>1</b><small>0 opération · 1 dépense</small></div>
+    <div class="t"><span class="e-lab">Justificatifs manquants</span><b>1</b><small>à joindre avant déclaration</small></div>
+  </div>
+  <section class="bande" aria-label="Poids de tes frais">
+    <div class="jg">
+      <span class="e-lab">Poids de tes frais · 2026</span>
+      <div class="jg-barre"><div class="jg-plein" style="width: 29.4%"></div><div class="jg-repere" style="left: 37.7%"></div></div>
+      <div class="jg-axe"><span>0</span><span>34 % · 20 400 €</span></div>
+    </div>
+    <p class="phrase">Tes frais : <b>6 000 €</b> (10 %). Le réel l'emporte <b>au-delà de 7 683 €</b>, pas à 34 %.</p>
+    <span class="lien">Comparer micro et réel →</span>
+  </section>
+  <div class="liste">Autoliquidation, rapprochement, registre</div>
+</div>
+<p class="legende" style="max-width:390px">Au téléphone, la phrase courte du comparateur, et l'axe réduit à ses bornes : le trait d'équilibre se lit dans la phrase.</p>
+</div>
+</div>
+
+<span class="option">Option A — écartée : une cinquième tuile</span>
+<div class="rang">
+<div class="col">
+<div class="bureau" style="width: 940px">
+  <div class="tuiles" style="grid-template-columns: repeat(5, 1fr)">
+    <div class="t"><span class="e-lab">Dépenses · juin</span><b>561 €</b><small>6 achats · TTC</small></div>
+    <div class="t"><span class="e-lab">TVA déductible</span><b>0 €</b><small>franchise</small></div>
+    <div class="t"><span class="e-lab">À rapprocher</span><b>1</b><small>0 op. · 1 dép.</small></div>
+    <div class="t"><span class="e-lab">Manquants</span><b>1</b><small>justificatifs</small></div>
+    <div class="t vise"><span class="e-lab">Frais · 2026</span><b>10 %</b><small>des recettes · équilibre 13 %</small></div>
+  </div>
+</div>
+<p class="legende">Plus compacte, mais une tuile n'a pas la place de la précaution : « 10 % » seul à côté de tuiles du mois se lit comme le mois, et l'équilibre réduit à « 13 % » ne dit pas pourquoi ce n'est pas 34 %. C'est exactement la lecture que F8 demande d'empêcher.</p>
+</div>
+</div>
+
+<div class="questions">
+<h3>Questions</h3>
+<ol>
+<li>Option B (bande sous les tuiles, sur l'exercice) — d'accord ?</li>
+<li>L'autre moitié de F8, jamais traitée : <b>en franchise de TVA, l'écran parle de TVA à quelqu'un qui n'en récupère pas</b>. Le sous-titre (« Une dépense sans pièce ne récupère pas sa TVA ») est faux pour toi ; l'audit recommandait d'adapter le sous-titre, la tuile et la colonne « Dont TVA ». Ma recommandation : <b>changer le sous-titre en franchise</b> — « Au micro, tes frais ne se déduisent pas : l'abattement de 34 % en tient lieu. Garde tes pièces : elles comptent si tu passes au réel. » —, mais <b>garder la tuile et la colonne</b> : elles disent déjà « franchise » et « — », et se remettent à parler le jour où la TVA est franchie (une grille qui change de forme selon le régime surprend). D'accord, ou tout adapter comme l'audit le proposait ?</li>
+</ol>
+</div>
+</div>
+</div>
+</body>
+</html>
