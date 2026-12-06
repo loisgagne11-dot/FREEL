@@ -679,17 +679,17 @@ l'affichage et la reprise.
 | TVA : calendrier de la CA3 (entreprise individuelle par initiale), fin du régime simplifié au 01/01/2027 ; TVA autoliquidée d'un franchisé à la date de la CA3, en hypothèse dite | ◐ 20/11 — calculé (CIBS A161-29, CA12 au 04/05/2027 puis CA3 trimestrielle, mensuelle sur option ; acomptes au-delà de 1 000 €, sans jour inventé) et à l'écran (lot 53, phase 3 : ligne, frise, dossier, « date calculée »). Le régime de 2026 (`regimeTva`) et l'option mensuelle (`ca3Mensuelle`) se règlent dans Réglages › Fiscal, le nom de l'exploitant au Profil (lot 41). CGI 269 et les articles 66 et 196 de la directive cités sans avoir été ouverts : Légifrance et EUR-Lex refusent la lecture automatisée |
 | Barèmes restants de L10 : profil CIPAV (demande un type d'activité au schéma), plafond de revenu fiscal de référence du versement libératoire, seuils de TVA spécifiques ; mention de franchise : **faite au lot 46** (datée, sources divergentes, revérification avant le 01/01/2027) | ⬜ |
 
-### Lot fiscal — l'impôt au barème au plus juste, la CFE au douzième — PR à venir
+### Lot fiscal — l'impôt au barème au plus juste, la CFE au douzième — PR #402
 
 Planche `lot52quater-tour2.html`, (c), validée (« OK pou tout »). **Décision du propriétaire (6/12)** : tant que le foyer fiscal est incomplet au barème, « Tu peux te verser » **s'abstient** (montant non affiché, « Verser » désactivé, « À faire » mène au formulaire) — aujourd'hui il compte l'impôt pour zéro (jeu d'essai : 7 750 € → 17 415 € sans les parts).
 
 | Ligne | État |
 |---|---|
-| Calcul : plafonnement du quotient familial (CGI 197 I-2), pensions alimentaires déduites avec le PER (CGI 156 II), réductions puis crédits d'impôt après la décote ; une seule source (`impotDuFoyer`), des deux côtés du surcroît, comparateur compris | ⬜ |
-| Schéma 35 : pensions, réductions et crédits d'impôt (montants annuels, `null` = non renseigné) ; Réglages › Impôt en trois groupes, « ◇ N à compléter » | ⬜ |
-| Au barème, foyer incomplet : provision `refuse`, ligne « À faire », versable qui s'abstient | ⬜ |
-| CFE provisionnée au douzième du dernier avis (◇), à 0 une fois l'avis de l'année saisi, rien l'année de création | ⬜ |
-| TJM net lissé au taux effectif de l'exercice | ⬜ à vérifier (déjà `tauxImpotBareme`) |
+| Calcul : plafonnement du quotient familial (CGI 197 I-2), pensions alimentaires déduites avec le PER (CGI 156 II), réductions puis crédits d'impôt après la décote ; une seule source (`impotDuFoyer`), des deux côtés du surcroît, comparateur compris | ✅ 6/12 — plafond 1 791 € (2024) et 1 807 € (2025) par demi-part, lus au BOFiP (BOI-IR-LIQ-20-20-20, versions 2025 et 2026) ; plafond général pour toute demi-part (parent isolé, personne seule : sens prudent, dit en commentaire) ; crédits neutres pour le surcroît de l'activité (test) ; trois mutations tombent |
+| Schéma 35 : pensions, réductions et crédits d'impôt (montants annuels, `null` = non renseigné) ; Réglages › Impôt en trois groupes, « ◇ N à compléter » | ✅ 6/12 — le foyer quitte « Paramètres fiscaux » pour sa section |
+| Au barème, foyer incomplet : provision `refuse`, ligne « À faire », versable qui s'abstient | ✅ 6/12 — Pilote, cascade et titre du versement tenable disent « ◇ À compléter : ton foyer fiscal », « Verser » se retire ; un dossier sans rien d'imposable au barème n'est pas bloqué. Reste : la courbe du versement tenable se dessine encore sous un titre qui s'abstient |
+| CFE provisionnée au douzième du dernier avis (◇), à 0 une fois l'avis de l'année saisi, rien l'année de création | ✅ 6/12 — `selecteurs.cfe.ts`, datée au 15 décembre dans le dû ; deux mutations tombent. Sans avis de l'an passé : rien, la ligne dit « Avis en novembre » |
+| TJM net lissé au taux effectif de l'exercice | ✅ déjà en place : impôt au taux effectif de l'exercice (`tauxImpotBareme`), dépenses et CFE réparties sur les journées de `moisLisse` ; il suit le nouveau calcul de l'impôt sans changement |
 
 ### État de reprise (6/12, soir) — à lire en premier par la session qui reprend
 

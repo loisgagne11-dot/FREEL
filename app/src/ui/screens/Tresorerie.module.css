@@ -487,3 +487,5 @@
 .lignesFlux li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
 .lignesFlux li:first-child { border-top: none; }
 .lignesFlux li > :last-child { font-family: var(--mono); color: var(--text); white-space: nowrap; }
+/* Le versable qui s'abstient (lot fiscal) : une phrase, pas un montant — elle passe à la ligne. */
+.cascade dd.fin a { display: inline-block; max-width: 100%; text-align: right; }

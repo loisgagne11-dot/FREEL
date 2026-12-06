@@ -68,6 +68,7 @@ const ECRANS = [
   { hash: '#/reglages/fiscal', nom: 'reglages-fiscal', attendre: 'text=Ajouter une période' },
   { hash: '#/reglages/reserve', nom: 'reglages-reserve', attendre: 'text=Besoin mensuel' },
   { hash: '#/reglages/activite', nom: 'reglages-activite', attendre: 'text=Jours de repos sur l’année' },
+  { hash: '#/reglages/impot', nom: 'reglages-impot', attendre: 'text=Ce qui réduit l’impôt' },
   { hash: '#/reglages/facturation', nom: 'reglages-facturation', attendre: 'text=Mentions portées' },
   { hash: '#/reglages/compte', nom: 'reglages-compte', attendre: 'h2:has-text("Compte & synchronisation")' },
   { hash: '#/reglages/donnees', nom: 'reglages-donnees', attendre: 'text=Archive complète (ZIP)' },
