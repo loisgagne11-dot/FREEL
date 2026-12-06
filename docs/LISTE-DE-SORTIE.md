@@ -685,7 +685,7 @@ l'affichage et la reprise.
 
 **Décisions du propriétaire (6/12)** : verbatim dans « Reste du lot 52 » (bloc « Réponses du propriétaire »).
 
-**Reste — lot 52 quater** (branche `-lot52quater`, depuis la pointe de `-lot52ter`, PR « à fusionner après #398 ») : deux **planches à soumettre avant le code**, en un seul envoi.
+**Reste — lot 52 quater** (branche `-lot52quater`, depuis la pointe de `-lot52ter`, PR « à fusionner après #398 ») : deux **planches à soumettre avant le code**, en un seul envoi. **Soumises le 6/12** : `docs/design/direction/pilote-activite.html` et `analyse-periodes.html` (captures dans `captures/`), sept questions numérotées avec une réponse recommandée, plus la palette impôt/TVA du lot 54 ; **en attente de réponse, aucun code avant**.
 1. **Case Activité du Pilote** : « pourcentage global d'occupation sur la période (l'année) couplé à mon CA collecté + projection ». Définitions sur la planche, sans nouveau calcul : occupation = le calcul d'« Occupation du mois » étendu à l'année (à trancher : jusqu'à aujourd'hui, ou l'année entière planning compris) ; CA collecté = encaissé (BNC) ; projection = la source déjà lue par le Pilote et l'Analyse (`encaissementsAttendusParMois`, `beneficeNetProjete`).
 2. **Périodes dans l'Analyse (2b)** : « dans l'analyse je dois pouvoir gérer les périodes ». À préciser sur la planche : année seule ou aussi mois / trimestre ; toutes les cartes suivent-elles ; la vue Année de la Trésorerie (capacité de versement, versé à l'intérieur de la barre) y déménage-t-elle. Elle reste en place jusque-là. `fluxDUnAutreMois` attend au domaine, sans écran.
 Ensuite, le tableau d'ordre : lot 54 (Graphiques), lot 55, lot 47 (facture électronique, avant le 01/09/2027).
