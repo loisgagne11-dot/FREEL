@@ -138,7 +138,9 @@ function Carte({ annee, ouvertes, onAnnee, prerempli }: {
             <span id={`${id}-frais-aide`} className={vl.aide}>
               {prerempli.nombreDAchats === 0
                 ? <>Aucun achat payé en {annee} dans l’application.</>
-                : <>Tes {prerempli.nombreDAchats} achat{prerempli.nombreDAchats > 1 ? 's' : ''} payé{prerempli.nombreDAchats > 1 ? 's' : ''} en {annee}, TVA récupérée déduite.</>}
+                : prerempli.nombreDAchats === 1
+                  ? <>Ton achat payé en {annee}, TVA récupérée déduite.</>
+                  : <>Tes {prerempli.nombreDAchats} achats payés en {annee}, TVA récupérée déduite.</>}
               {' '}Ajoute ce que coûterait un comptable&nbsp;: il n’est pas compté.
               {prerempli.achatsAuDelaDe500 > 0 && (
                 <> {prerempli.achatsAuDelaDe500} achat{prerempli.achatsAuDelaDe500 > 1 ? 's' : ''} de

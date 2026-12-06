@@ -19,6 +19,7 @@ import { aDeclarerAPayer, dateDe, etapeQuiAttend, montantLisible, pastilleDe } f
 import { signeAffiche } from './Obligations.signe';
 import { moisEtAnnee, moisSeul } from './Tresorerie.lecture';
 import styles from './Pilote.cases.module.css';
+import { CaseSemaine } from './Pilote.semaine';
 
 /** L'horizon de la liste d'Obligations : la case en montre le début, pas une autre liste. */
 const HORIZON_JOURS = 366;
@@ -91,7 +92,13 @@ export function Cases({ sujets }: { readonly sujets: readonly SujetATraiter[] | 
     <div className={styles.grille}>
       <CaseDouzeMois t={t} />
       <CaseActivite />
-      <CaseEcheances />
+      {/* « Cette semaine » sous « À déclarer, à payer », dans la même colonne :
+          posée comme cinquième case, elle tomberait sous la plus haute des deux
+          (« À faire ») et laisserait un trou à gauche (planche du lot 44). */}
+      <div className={styles.pile}>
+        <CaseEcheances />
+        <CaseSemaine />
+      </div>
       {/* Une cellule à part : la carte des décisions porte une règle de page
           (`grid-column: 1 / -1`, d'avant le lot 52) qui la sortirait de la
           grille et laisserait un trou à côté des échéances. */}
