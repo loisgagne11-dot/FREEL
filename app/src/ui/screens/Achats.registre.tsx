@@ -18,7 +18,7 @@ import styles from './Achats.module.css';
  * le clic remonte à la ligne.
  */
 export function RegistreAchats(
-  { lignes, periode, recurrentes, totalTtc, totalTva, comptes, onOuvrir }: {
+  { lignes, periode, recurrentes, totalTtc, totalTva, avecTva = true, comptes, onOuvrir }: {
     readonly lignes: readonly LigneDepense[];
     /** Les comptes déclarés : la colonne « Compte » n'existe que s'il y en a, comme dans le handoff. */
     readonly comptes: readonly Compte[];
@@ -26,6 +26,8 @@ export function RegistreAchats(
     readonly recurrentes: ReadonlySet<string>;
     readonly totalTtc: number;
     readonly totalTva: number;
+    /** Faux en franchise : la colonne « dont TVA » ne dirait que « — » (F8). */
+    readonly avecTva?: boolean;
     readonly onOuvrir: (id: string) => void;
   }
 ) {
@@ -37,7 +39,7 @@ export function RegistreAchats(
             <th scope="col">Date</th>
             <th scope="col">Fournisseur</th>
             <th scope="col" className={styles.numerique}>TTC</th>
-            <th scope="col" className={styles.numerique}>dont TVA</th>
+            {avecTva && <th scope="col" className={styles.numerique}>dont TVA</th>}
             <th scope="col">Justificatif</th>
             <th scope="col">Rapprochement</th>
             {comptes.length > 0 && <th scope="col">Compte</th>}
@@ -67,11 +69,13 @@ export function RegistreAchats(
                   </button>
                 </td>
                 <td className={styles.numerique}><Montant>{eurExact(depense.montantTtc)}</Montant></td>
-                <td className={styles.numerique} title={tva.motifNonRecuperable === null ? undefined : motif(ligne)}>
-                  {tva.motifNonRecuperable === null
-                    ? <Montant>{eurExact(tva.recuperable)}</Montant>
-                    : '—'}
-                </td>
+                {avecTva && (
+                  <td className={styles.numerique} title={tva.motifNonRecuperable === null ? undefined : motif(ligne)}>
+                    {tva.motifNonRecuperable === null
+                      ? <Montant>{eurExact(tva.recuperable)}</Montant>
+                      : '—'}
+                  </td>
+                )}
                 <td>
                   {depense.justificatifId === null
                     ? <button type="button" className={`${styles.lienPiece} ${styles.manquant}`}><span aria-hidden="true">⚠ </span>à joindre</button>
@@ -104,7 +108,7 @@ export function RegistreAchats(
               Total {periode.granularite === 'mois' ? periode.libelle.toLowerCase() : periode.libelle} · {lignes.length} achat{lignes.length > 1 ? 's' : ''}
             </th>
             <td className={styles.numerique}><Montant>{eurExact(totalTtc)}</Montant></td>
-            <td className={styles.numerique}><Montant>{eurExact(totalTva)}</Montant></td>
+            {avecTva && <td className={styles.numerique}><Montant>{eurExact(totalTva)}</Montant></td>}
             <td colSpan={comptes.length > 0 ? 3 : 2} />
           </tr>
         </tfoot>

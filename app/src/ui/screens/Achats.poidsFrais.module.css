@@ -1,0 +1,25 @@
+/* Mesures de la planche `docs/design/direction/achats-poids-frais.html`. */
+.bande {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 20px;
+  align-items: center;
+  margin-bottom: 12px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: var(--card-a);
+}
+
+.texte { display: flex; flex-direction: column; gap: 6px; }
+
+.phrase { margin: 0; font-size: 14px; line-height: 1.5; color: var(--text); }
+
+.lien { font-size: 13px; font-weight: 600; color: var(--green); }
+
+/* La bande sans jauge (aucune recette) : la phrase seule, sur toute la largeur. */
+.bande > .phrase:only-child { grid-column: 1 / -1; }
+
+@media (max-width: 760px) {
+  .bande { grid-template-columns: 1fr; gap: 10px; }
+}
