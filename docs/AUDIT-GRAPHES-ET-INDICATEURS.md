@@ -1410,3 +1410,28 @@ l'élément va. Une ligne « ⬜ » n'est pas rangée : le lot n'est pas fini.
 | Impôt à mettre de côté | Trésorerie | Colonne « À te verser » du flux | Sous « Ce qui est dû » ; `impotAMettreDeCote`, une fonction lue par le flux et la Trésorerie (test : même valeur, rendu dans la bonne carte) |
 | « Il manque … pour ton besoin » | Trésorerie | Colonne « À te verser » du flux | Carte du solde, après « Déjà versé » ; seulement quand le versé est connu (relevé) |
 | Flux d'un autre mois (encaissé, attendu, échéances, versé au relevé) | Trésorerie › flux du mois | Navigateur de mois sur la carte | **Retiré** (instant t). Où chacun se relit : encaissé du mois → vue Année de la Trésorerie (entrées constatées, en total) ; factures attendues et toujours impayées → Factures (en attente, en retard), plus par mois ; échéances payées / impayées d'un mois → Obligations (une ligne par période) ; versé au relevé → vue Année (« pour toi » constaté, en total). **Perdu** : la vue de ces quatre listes ensemble pour un mois passé, jusqu'aux périodes de l'Analyse (2b). `fluxDUnAutreMois` reste au domaine, sans écran, en attendant les périodes de l'Analyse (2b) |
+
+## Lot 52 quater — Case Activité du Pilote, périodes de l'Analyse (6/12)
+
+Planches validées : `direction/pilote-activite.html`, `analyse-periodes.html`,
+`lot52quater-tour2.html` (« OK pou tout »). Chaque ligne est tenue par un test
+nommé ; † : éprouvée par mutation.
+
+| Nombre | Où | Avant | Maintenant |
+|---|---|---|---|
+| Taux d'occupation à ce jour † | Pilote › Activité | Occupation du mois (`moisEnChiffres`, mois entier) | Σ jours travaillés ÷ Σ ouvrables du 1ᵉʳ janvier (ou du début d'activité) à aujourd'hui, **mois courant coupé au jour** au numérateur et au dénominateur (`joursDuMoisJusquA`) ; démonstration au 10 juin : 42 %, 45 j sur 108 |
+| Objectif de l'année en jours † | Pilote › Activité | Absent | Ouvrés bruts − max(repos, congés posés) (`joursVises`) ; 2026 : 252 − 25 = **227 j** (la planche disait 225 sur 250 ouvrés : 2026 en compte 252). Première année : ses mois seuls, repos au prorata, dit sur la case |
+| Faits · signés · à trouver † | Pilote › Activité, barre | Absents | Faits = **le numérateur du taux** (test d'accord) ; signés = jours planifiés après aujourd'hui jusqu'au 31/12, missions signées, échéance comprise ; à trouver = le reste. La barre déborde au-delà de 100 % |
+| « x % de l'objectif atteint ou signé », « Couvert jusqu'au … » | Pilote › Activité | « Couvert jusqu'au … » seul | (faits + signés) ÷ visés ; la couverture lit `finDeVisibilite`, sans les jours |
+| CA encaissé, CA projeté au 31/12 | Pilote › Activité | Absents de la case | `seuilsDeLAnnee` : `seuils.caEncaisse`, `projete` — la source du seuil de l'Analyse, lue à la source pour ne pas sauter quand le plafond est inconnu |
+| Sortis de la case Activité | Pilote | Jours du carnet signé, « € à produire », barres des quatre prochains mois, occupation du mois, « ◇ À préparer » | Se relisent : carnet et « à produire » → Activité › Missions (tuile « Carnet signé ») ; jours signés par mois → « Les douze mois à venir » ; occupation du mois → Planning et « Le mois en chiffres » ; « ◇ À préparer » → tuile « Fin de visibilité » |
+| TJM plancher † | Analyse › CA cible et TJM plancher | 149 € sur 254 jours (tout jour non posé comptait) | **165 € sur 229 jours** : les jours visés des douze mois à venir, `joursVises` — la règle de l'objectif. Mutation « somme au lieu du maximum » : deux tests tombent |
+| Jours de repos de l'année | Réglages › Activité | Absent | Fait du schéma 34, 25 par défaut ; nourrit l'objectif et le TJM plancher (une source) |
+| Résultat net de la période † | Analyse, héros | L'année seule, commande dans la carte | Exercice · Trimestre · Mois · Depuis la création, en tête de l'écran (`beneficeNetDeLaPeriode`). Trimestre et mois : **CFE répartie au prorata de l'encaissé**, ◇ (test : 225 + 75 = 300) ; au barème, un mois est toujours une hypothèse, même sans CFE (mutation : le test tombe) ; l'impôt au barème était déjà au taux de chaque exercice |
+| Parts du résultat, dans le volet | Analyse › volet | L'année, quelle que soit la période | La même période que le héros (test d'accord sur juin) ; cotisations des seuls mois de la période ; impôt au barème pondéré par exercice depuis la création (`detailImpotEntre`) |
+| CA facturé et encaissé | Analyse | Douze mois de l'année en cours | Les mois de la période, mois à venir compris (`moisDessines`) ; depuis la création, une barre par exercice |
+| Comparaison N−1 † | Analyse | Du 1ᵉʳ janvier à aujourd'hui | La période face à la même un an plus tôt, coupée au même jour si elle est en cours ; « sans objet » depuis la création |
+| Rentabilité par mission, CA encaissé par client | Analyse | L'année | La période (`rapportParMissionEntre`, `poidsParClientEntre`) |
+| Seuil de CA du régime micro | Analyse | L'année en cours seule | L'exercice de la période, étiqueté « Exercice N » ; un exercice clos se lit sans attendu (`plafondDUnExerciceClos`, jamais de `maintenant` contrefait) ; sans objet depuis la création |
+| Rémunération : capacité et versé ; disponible de l'année ; entrées et sorties de l'année | Analyse (ex-vue Année de la Trésorerie) | Trésorerie › « Année N » | Suivent la période : l'exercice garde les trois cartes ; trimestre et mois, la capacité de leurs mois. La Trésorerie n'a plus de commande de période |
+| Flux d'un autre mois | Analyse, pas « Mois » | **Perdu** au lot 52 ter | Retrouvé : encaissé, échu non encaissé, sorti, versé (`fluxDUnAutreMois`) ; « inconnu » sans relevé, jamais zéro |

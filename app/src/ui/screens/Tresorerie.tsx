@@ -18,9 +18,6 @@ import tr from './Tresorerie.module.css';
  */
 const DouzeMois = composantALaDemande(() => import('./Tresorerie.douze').then((m) => m.DouzeMois), true);
 
-/** La vue « Année » : on y relit le passé, capacité de versement comprise. */
-const VueAnnee = composantALaDemande(() => import('./Tresorerie.annee').then((m) => m.VueAnnee), false);
-
 /**
  * Le relevé bancaire et son rapprochement : on importe un relevé une fois par
  * mois, consulter sa trésorerie n'a pas à en payer le téléchargement.
@@ -28,34 +25,23 @@ const VueAnnee = composantALaDemande(() => import('./Tresorerie.annee').then((m)
 const Releve = composantALaDemande(() => import('./Releve').then((m) => m.Releve), false);
 const MouvementsDuCompte = composantALaDemande(() => import('../components/MouvementsDuCompte').then((m) => m.MouvementsDuCompte), false);
 
-export interface ProprietesTresorerie {
-  /**
-   * L'année de la vue Année — celle du mois partagé par les écrans, tenu par
-   * `App`. `undefined` retombe sur l'année de l'horloge : le cas des tests qui
-   * montent cet écran seul.
-   */
-  readonly annee?: number;
-  /** De quoi la changer, depuis la vue Année. */
-  readonly onAnnee?: (annee: number) => void;
-}
-
 /**
  * Écran Trésorerie — « combien j'ai là, pour de vrai, et combien je peux me
  * verser » (lot 51, décision 1), redessiné d'après `direction/tresorerie.html`
  * (lot 49).
  *
  * ─────────────────────────────────────────────────────────────────────────
- * DOUZE MOIS GLISSANTS PAR DÉFAUT, L'ANNÉE POUR RELIRE LE PASSÉ
+ * L'INSTANT T, ET RIEN D'AUTRE
  * ─────────────────────────────────────────────────────────────────────────
  *
  * La question de l'écran porte sur ce qui VIENT : de quoi tiendra le compte
  * en mai prochain. Une année civile coupait la projection au 31 décembre —
- * en novembre, elle ne voyait plus qu'un mois. La vue Année reste, pour relire
- * ce que le compte a fait ; le choix vit dans l'adresse (`#/tresorerie/annee`),
- * pas dans les faits : ce n'est pas une préférence à synchroniser, c'est où
- * l'on regarde.
+ * en novembre, elle ne voyait plus qu'un mois. La vue Année, qui relisait le
+ * passé, a déménagé dans l'Analyse au lot 52 quater (« le pilote me donne une
+ * image à l'instant t […] dans l'analyse je dois pouvoir gérer les périodes »,
+ * 6/12) : l'écran n'a plus de commande de période.
  */
-export function Tresorerie({ annee, onAnnee }: ProprietesTresorerie = {}) {
+export function Tresorerie() {
   const faits = useFaits((e) => e.faits);
   const { ecran, sousRoute, naviguerVers } = useRoute();
   const routeIci = ecran.id === 'tresorerie' ? sousRoute : '';
@@ -70,8 +56,12 @@ export function Tresorerie({ annee, onAnnee }: ProprietesTresorerie = {}) {
     window.location.replace('#/tresorerie');
   }, [routeIci]);
 
-  const vueAnnee = routeIci === 'annee';
-  const anneeVue = annee ?? new Date().getFullYear();
+  /* `#/tresorerie/annee`, l'adresse de l'ancienne vue Année, mène désormais
+     à l'Analyse, où elle vit : un favori ne doit pas tomber sur un écran qui
+     ne la montre plus sans rien dire. */
+  useEffect(() => {
+    if (routeIci === 'annee') naviguerVers('activite', 'analyse');
+  }, [routeIci, naviguerVers]);
   const operations = faits.mouvementsBancaires.length;
   const aRapprocher = faits.mouvementsBancaires.filter(estATraiter).length;
   const dernierReleve = faits.mouvementsBancaires.reduce<DateISO | null>(
@@ -83,37 +73,12 @@ export function Tresorerie({ annee, onAnnee }: ProprietesTresorerie = {}) {
       <Greet
         titre="Ton solde n’est pas tout à toi."
         sousTitre="Ce que tu as, ce que tu dois, ce que tu peux te verser — aujourd’hui et sur douze mois."
-        actions={(
-          /* La seule commande de période de l'écran, comme la maquette. Des
-             liens et non des onglets : chaque vue a son adresse, et « retour »
-             doit y ramener. */
-          <nav className={tr.segment} aria-label="Période">
-            <a
-              href="#/tresorerie"
-              className={vueAnnee ? tr.option : `${tr.option} ${tr.choisie}`}
-              aria-current={vueAnnee ? undefined : 'page'}
-              onClick={(e) => { e.preventDefault(); naviguerVers('tresorerie'); }}
-            >
-              12 mois à venir
-            </a>
-            <a
-              href="#/tresorerie/annee"
-              className={vueAnnee ? `${tr.option} ${tr.choisie}` : tr.option}
-              aria-current={vueAnnee ? 'page' : undefined}
-              onClick={(e) => { e.preventDefault(); naviguerVers('tresorerie', 'annee'); }}
-            >
-              Année {anneeVue}
-            </a>
-          </nav>
-        )}
       />
 
       <div className={tr.page}>
         <PartGardeeRetiree />
         <Suspense fallback={<p role="status" className={tr.vide}>Chargement…</p>}>
-          {vueAnnee
-            ? <VueAnnee annee={anneeVue} {...(onAnnee === undefined ? {} : { onAnnee })} />
-            : <DouzeMois />}
+          <DouzeMois />
         </Suspense>
 
         {/* La banque, en bas, comme la maquette : où en est le relevé, et la

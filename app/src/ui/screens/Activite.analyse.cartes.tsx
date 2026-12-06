@@ -5,16 +5,19 @@ import {
   type Anciennete, beneficeNetDeLAnnee, comparaisonAnPasse, encoursParAnciennete
 } from '../../state/selecteurs.analyse';
 import { joursNecessaires, journeeFacturee, objectifEnNet, tarifPlancher } from '../../state/selecteurs.analyse.besoin';
-import { poidsParClient, previsionDuMoisParMission, rapportParMission } from '../../state/selecteurs.activite';
+import { poidsParClientEntre, previsionDuMoisParMission, rapportParMissionEntre } from '../../state/selecteurs.activite';
+import {
+  type Bornes, type Periode, bornesDeLaPeriode, exerciceDeLaPeriode, moisDessines
+} from '../../state/selecteurs.periode';
 import { type PlafondDeLAnnee, plafondDeLAnnee } from '../../state/selecteurs.tresorerie';
 import type { Faits } from '../../state/schema';
 import type { Mois } from '../../domain/types';
 import { HORS_DE_PORTEE } from '../../domain/calculs/seuilsPipeline';
 import { BarreRepartition, type TeintePart } from '../components/BarreRepartition';
 import { Montant } from '../components/Montant';
-import { eur, initiales } from '../format';
+import { eur, formaterJours, initiales } from '../format';
 import {
-  dixieme, finDuMois, jourEtMoisLong, lireLeTaux, moisSeul, surUneJournee, taux
+  dixieme, etiquettePeriode, finDuMois, jourEtMoisLong, libellePeriode, lireLeTaux, moisSeul, surUneJournee, taux
 } from './Activite.analyse.lecture';
 import { CartePrevision } from './Activite.prevision';
 import st from './Activite.analyse.module.css';
@@ -30,14 +33,14 @@ import st from './Activite.analyse.module.css';
  * on peut encore travailler.
  */
 export function CartesDeLAnalyse(
-  { telephone, mois, onDetailJournee }: {
+  { telephone, mois, periode, onDetailJournee }: {
     readonly telephone: boolean;
     /** Le mois de l'application : seule la prévision du mois le lit. */
     readonly mois: Mois;
+    readonly periode: Periode;
     readonly onDetailJournee: () => void;
   }
 ) {
-  const annee = Number(dateDuJour().slice(0, 4));
   return (
     <>
       <div className={st.rangee}>
@@ -46,9 +49,9 @@ export function CartesDeLAnalyse(
       </div>
       <div className={st.rangee}>
         <CarteDoit telephone={telephone} />
-        <CarteAnPasse telephone={telephone} />
+        <CarteAnPasse telephone={telephone} periode={periode} />
       </div>
-      <SectionClients annee={annee} telephone={telephone} mois={mois} />
+      <SectionClients periode={periode} telephone={telephone} mois={mois} />
     </>
   );
 }
@@ -79,17 +82,23 @@ const ETAT_DU_PLAFOND = (p: PlafondDeLAnnee): { ton: 'ok' | 'attention' | 'retar
  * nombre que la carte « Tes seuils » de la Trésorerie (`plafondDeLAnnee` lit
  * `seuilsDeLAnnee`).
  */
-export function CartePlafond({ telephone }: { readonly telephone: boolean }) {
+export function CartePlafond({ telephone, periode }: { readonly telephone: boolean; readonly periode: Periode }) {
   const faits = useFaits((e) => e.faits);
-  const r = useMemo(() => plafondDeLAnnee(faits), [faits]);
+  /* Le seuil se juge sur l'exercice, par la loi (CGI, art. 102 ter) : la carte
+     prend l'exercice de la période choisie, et le dit. Depuis la création, il
+     n'a pas de sens. */
+  const exercice = exerciceDeLaPeriode(periode);
+  const r = useMemo(() => (exercice === null ? null : plafondDeLAnnee(faits, new Date(), exercice)), [faits, exercice]);
   const id = useId();
   const aujourdhui = dateDuJour();
-  const titre = telephone ? 'Plafond de la micro' : 'Plafond de la micro-entreprise';
-  if (r.statut === 'refuse') {
+  const titre = telephone ? 'Seuil de CA micro' : 'Seuil de CA du régime micro';
+  if (r === null || r.statut === 'refuse') {
     return (
       <section className={st.carte} aria-labelledby={`${id}-titre`}>
         <div className={st.entete}><h2 id={`${id}-titre`} className={st.titreCarte}>{titre}</h2></div>
-        <p className={st.indication}>{r.motif}</p>
+        <p className={st.indication}>
+          {r === null ? 'Sans objet depuis la création : le seuil se juge exercice par exercice.' : r.motif}
+        </p>
       </section>
     );
   }
@@ -110,6 +119,7 @@ export function CartePlafond({ telephone }: { readonly telephone: boolean }) {
         <h2 id={`${id}-titre`} className={st.titreCarte}>{titre}</h2>
         <Pastille ton={etat.ton}>{etat.mot}</Pastille>
       </div>
+      <p className={st.portee}>Exercice {p.annee}</p>
       <p className={st.lab}>
         {horsDePortee ? 'Au-dessus du plafond de' : dessus ? 'Pour rester sous le plafond, pose' : 'Tu peux encore travailler'}
       </p>
@@ -240,9 +250,10 @@ function CarteJournee({ telephone, onDetail }: { readonly telephone: boolean; re
   return (
     <section className={`${st.carte} ${st.colonne}`} aria-labelledby={`${id}-titre`}>
       <div className={st.entete}>
-        <h2 id={`${id}-titre`} className={st.titreCarte}>Sur une journée facturée</h2>
+        <h2 id={`${id}-titre`} className={st.titreCarte}>TJM&nbsp;: du brut au net</h2>
         {!telephone && <p className={st.indication}>{indication}</p>}
       </div>
+      <p className={st.portee}>Prévisionnel 12 mois</p>
       {telephone && <p className={st.indication}>{indication}</p>}
       {r.statut === 'refuse' ? <p className={st.indication}>{r.motif}</p> : (() => {
         const j = r.valeur;
@@ -339,9 +350,10 @@ function CarteBesoin({ telephone }: { readonly telephone: boolean }) {
   return (
     <section className={st.carte} aria-labelledby={`${id}-titre`}>
       <div className={st.entete}>
-        <h2 id={`${id}-titre`} className={st.titreCarte}>Ce qu’il te faut</h2>
+        <h2 id={`${id}-titre`} className={st.titreCarte}>CA cible et TJM plancher</h2>
         {!telephone && lien}
       </div>
+      <p className={st.portee}>Prévisionnel 12 mois</p>
       {j.statut === 'refuse' ? <p className={st.indication}>{j.motif}</p> : (() => {
         const [p0, p1] = j.valeur.periodes;
         if (p0 === undefined) return null;
@@ -372,7 +384,7 @@ function CarteBesoin({ telephone }: { readonly telephone: boolean }) {
           <span className={st.liNom}>Tarif plancher
             <small>{plancher.statut === 'refuse' ? plancher.motif
               : telephone ? 'le plus bas qui couvre tes douze mois à venir'
-                : `Le plus bas qui couvre tes douze mois à venir : besoin, dépenses et charges au taux légal de chaque mois, sur ${plancher.valeur.joursFacturables} jours facturables, congés posés retirés.`}</small>
+                : `Le plus bas qui couvre tes douze mois à venir : besoin, dépenses et charges au taux légal de chaque mois, sur ${formaterJours(plancher.valeur.joursFacturables)} jours facturables, tes jours de repos retirés.`}</small>
           </span>
           {plancher.statut !== 'refuse' && <span className={st.liValeur}><Montant>{eur(plancher.valeur.tarif)}</Montant></span>}
         </li>
@@ -400,7 +412,7 @@ function JaugeDuBesoin(
   const l = telephone ? 322 : 412;
   const max = Math.ceil((Math.max(besoin, parMois ?? 0, objectif ?? 0) * 1.3) / 1000) * 1000;
   const x = (v: number): number => Math.max(0, Math.min(l, (v / max) * l));
-  const phrase = `Par mois : ${parMois === null ? 'pas encore de revenu net' : `ton revenu net de ${annee}, ${eur(parMois)},`} `
+  const phrase = `Par mois : ${parMois === null ? 'pas encore de résultat net' : `ton résultat net de ${annee}, ${eur(parMois)},`} `
     + `${parMois !== null && parMois >= besoin ? 'dépasse' : 'face à'} ton besoin de ${eur(besoin)}`
     + (objectif === null ? '' : ` ; ton objectif en laisserait ${eur(objectif)}`);
   return (
@@ -417,7 +429,7 @@ function JaugeDuBesoin(
       )}
       {parMois !== null && parMois > 0 && (
         <text className={st.texteVert} x={Math.max(x(parMois), telephone ? 130 : 180)} y={64} textAnchor="end">
-          {telephone ? 'ton revenu net par mois' : `ton revenu net par mois, ${annee}`}
+          {telephone ? 'ton résultat net par mois' : `ton résultat net par mois, ${annee}`}
         </text>
       )}
     </svg>
@@ -448,12 +460,13 @@ function CarteDoit({ telephone }: { readonly telephone: boolean }) {
   return (
     <section className={st.carte} aria-labelledby={`${id}-titre`}>
       <div className={st.entete}>
-        <h2 id={`${id}-titre`} className={st.titreCarte}>Ce qu’on te doit</h2>
+        <h2 id={`${id}-titre`} className={st.titreCarte}>Créances clients</h2>
         {enRetard > 0
           ? <Pastille ton="retard">{telephone ? `▲ ${enRetard > 1 ? `${enRetard} relances` : 'Une relance'}`
             : `▲ ${enRetard > 1 ? `${enRetard} relances` : 'Une relance'} à faire`}</Pastille>
           : total > 0 && <Pastille ton="ok">● Rien en retard</Pastille>}
       </div>
+      <p className={st.portee}>Situation au {jourEtMoisLong(dateDuJour(), dateDuJour())}</p>
       <p className={st.num} style={{ marginTop: 0 }}><Montant>{eur(total)}</Montant></p>
       {total <= 0
         ? <p className={st.indication}>Rien ne t’est dû&nbsp;: toutes tes factures envoyées sont payées.</p>
@@ -497,31 +510,34 @@ function CarteDoit({ telephone }: { readonly telephone: boolean }) {
 }
 
 /** Même période, pas l'année entière ; refusé sous douze mois, et dit quand. */
-function CarteAnPasse({ telephone }: { readonly telephone: boolean }) {
+function CarteAnPasse({ telephone, periode }: { readonly telephone: boolean; readonly periode: Periode }) {
   const faits = useFaits((e) => e.faits);
   const id = useId();
-  const c = useMemo(() => comparaisonAnPasse(faits), [faits]);
+  const c = useMemo(() => comparaisonAnPasse(faits, new Date(), periode), [faits, periode]);
   const aujourdhui = dateDuJour();
-  const annee = Number(aujourdhui.slice(0, 4));
+  const annee = Number(periode.debut.slice(0, 4));
+  const libelle = periode.pas === 'exercice' ? null : libellePeriode(periode);
+  const libelleAnPasse = libelle === null ? null : libellePeriode({ ...periode, debut: `${annee - 1}${periode.debut.slice(4)}` as Mois });
   return (
     <section className={st.carte} aria-labelledby={`${id}-titre`}>
       <div className={st.entete}>
-        <h2 id={`${id}-titre`} className={st.titreCarte}>Par rapport à l’an passé</h2>
-        {c.statut === 'refuse' && <Pastille ton="neutre">○ À venir</Pastille>}
+        <h2 id={`${id}-titre`} className={st.titreCarte}>Comparaison N−1</h2>
+        {c.statut === 'refuse' && periode.pas !== 'creation' && <Pastille ton="neutre">○ À venir</Pastille>}
       </div>
+      <p className={st.portee}>{etiquettePeriode(periode)}</p>
       {c.statut === 'refuse'
         ? <p className={st.indication} style={{ color: 'var(--text)', fontWeight: 600 }}>{c.motif}</p>
         : null}
       {!telephone && (
         <p className={st.indication} style={{ margin: '8px 0 10px' }}>
-          {c.statut === 'refuse' ? 'Elle mettra' : 'Elle met'} côte à côte, du 1ᵉʳ janvier au même jour, ce que tu as
-          encaissé et les jours travaillés — la même période, jamais l’année entière.
+          {c.statut === 'refuse' ? 'Elle mettra' : 'Elle met'} côte à côte la période choisie et la même l’an passé,
+          coupées au même jour si elle est en cours&nbsp;: ce que tu as encaissé et les jours travaillés.
         </p>
       )}
       {(!telephone || c.statut !== 'refuse') && (
         <ul className={st.lignes}>
           <li className={st.li}>
-            <span className={st.liNom}>Encaissé<small>{annee} contre {annee - 1}, au {jourEtMoisLong(aujourdhui, aujourdhui)}</small></span>
+            <span className={st.liNom}>Encaissé<small>{libelle === null ? `${annee} contre ${annee - 1}` : `${libelle} contre ${libelleAnPasse}`}{c.statut !== 'refuse' && c.valeur.cetteAnnee.au === aujourdhui ? `, au ${jourEtMoisLong(aujourdhui, aujourdhui)}` : ''}</small></span>
             <span className={`${st.liValeur} ${c.statut === 'refuse' ? st.vide : ''}`}>
               {c.statut === 'refuse' ? '—' : <><Montant>{eur(c.valeur.cetteAnnee.encaisse)}</Montant> contre{' '}
                 <Montant>{eur(c.valeur.anPasse.encaisse)}</Montant></>}
@@ -544,20 +560,25 @@ function CarteAnPasse({ telephone }: { readonly telephone: boolean }) {
    ───────────────────────────────────────────────────────────────────────── */
 
 function SectionClients(
-  { annee, telephone, mois }: { readonly annee: number; readonly telephone: boolean; readonly mois: Mois }
+  { periode, telephone, mois }: { readonly periode: Periode; readonly telephone: boolean; readonly mois: Mois }
 ) {
   const faits = useFaits((e) => e.faits);
+  /* Les missions se lisent sur les mois DESSINÉS (planning à venir compris,
+     comme avant le lot 52 quater sur l'année) ; l'encaissé, sur les mois
+     écoulés de la période. */
+  const dessines = useMemo(() => moisDessines(faits, periode), [faits, periode]);
+  const bornes = useMemo(() => bornesDeLaPeriode(faits, periode), [faits, periode]);
   const previsions = useMemo(() => previsionDuMoisParMission(faits, mois), [faits, mois]);
   const id = useId();
   return (
     <>
       <div className={st.section}>
-        <h2 id={`${id}-section`}>Tes clients et tes missions, en {annee}</h2>
-        <p className={st.indication}>D’où vient ce que tu encaisses, et ce que chaque mission produit au planning.</p>
+        <h2 id={`${id}-section`}>Tes clients et tes missions</h2>
+        <p className={st.indication}>{etiquettePeriode(periode)} · d’où vient ce que tu encaisses, et ce que chaque mission produit au planning.</p>
       </div>
       <div className={st.rangee}>
-        <CarteMissions faits={faits} annee={annee} telephone={telephone} />
-        <CarteEncaisse faits={faits} annee={annee} />
+        <CarteMissions faits={faits} bornes={dessines} libelle={libellePeriode(periode)} telephone={telephone} />
+        <CarteEncaisse faits={faits} bornes={bornes} libelle={libellePeriode(periode)} />
       </div>
       <CartePrevision previsions={previsions} mois={mois} />
     </>
@@ -569,9 +590,13 @@ function SectionClients(
  * euro-jour : une mission qui pèse 15 % du chiffre d'affaires en consommant
  * 40 % du temps est un problème que sa part ne montre pas.
  */
-function CarteMissions({ faits, annee, telephone }: { readonly faits: Faits; readonly annee: number; readonly telephone: boolean }) {
+function CarteMissions(
+  { faits, bornes, libelle, telephone }: {
+    readonly faits: Faits; readonly bornes: Bornes | null; readonly libelle: string; readonly telephone: boolean;
+  }
+) {
   const id = useId();
-  const rapports = useMemo(() => rapportParMission(faits, annee), [faits, annee]);
+  const rapports = useMemo(() => (bornes === null ? [] : rapportParMissionEntre(faits, bornes.du, bornes.au)), [faits, bornes]);
   const missions = new Map(faits.missions.map((m) => [m.id, m]));
   let rang = 0;
   const avatar = (missionId: string): string => {
@@ -583,11 +608,11 @@ function CarteMissions({ faits, annee, telephone }: { readonly faits: Faits; rea
   return (
     <section className={st.carte} aria-labelledby={`${id}-titre`}>
       <div className={st.entete}>
-        <h2 id={`${id}-titre`} className={st.titreCarte}>Ce que chaque mission rapporte</h2>
-        {!telephone && <p className={st.indication}>au planning de {annee}, de la mieux payée à la moins bien</p>}
+        <h2 id={`${id}-titre`} className={st.titreCarte}>Rentabilité par mission</h2>
+        {!telephone && <p className={st.indication}>au planning, de la mieux payée à la moins bien</p>}
       </div>
       {rapports.length === 0
-        ? <p className={st.indication}>Aucune journée au planning en {annee}.</p>
+        ? <p className={st.indication}>Aucune journée au planning sur la période ({libelle}).</p>
         : telephone
           ? (
             <ul className={st.lignes}>
@@ -608,7 +633,7 @@ function CarteMissions({ faits, annee, telephone }: { readonly faits: Faits; rea
           : (
             <div className={st.defile}>
               <table className={st.tableau}>
-                <caption className={st.horsEcran}>Missions de {annee}, de la mieux à la moins bien rémunérée par journée</caption>
+                <caption className={st.horsEcran}>Missions, {libelle}, de la mieux à la moins bien rémunérée par journée</caption>
                 <thead>
                   <tr><th scope="col">Mission</th><th scope="col" className={st.d}>Jours</th>
                     <th scope="col" className={st.d}>Réalisé</th><th scope="col" className={st.d}>Par jour</th>
@@ -646,19 +671,21 @@ function CarteMissions({ faits, annee, telephone }: { readonly faits: Faits; rea
  * l'année : perdre un client qui pèse 60 % ne se rattrape pas en un trimestre.
  * Aucun seuil n'est posé : les parts sont dites, le lecteur juge.
  */
-function CarteEncaisse({ faits, annee }: { readonly faits: Faits; readonly annee: number }) {
+function CarteEncaisse(
+  { faits, bornes, libelle }: { readonly faits: Faits; readonly bornes: Bornes | null; readonly libelle: string }
+) {
   const id = useId();
-  const poids = useMemo(() => poidsParClient(faits, annee), [faits, annee]);
+  const poids = useMemo(() => (bornes === null ? [] : poidsParClientEntre(faits, bornes.du, bornes.au)), [faits, bornes]);
   const teintes: readonly TeintePart[] = ['vert', 'vertLeger', 'retrait'];
   const points = [st.vert, st.vertLeger, st.retrait];
-  const resume = `Encaissé en ${annee} : ${poids.map((p) => `${p.nom} ${eur(p.montant)}, ${Math.round(p.part * 100)} %`).join(' ; ')}`;
+  const resume = `Encaissé, ${libelle} : ${poids.map((p) => `${p.nom} ${eur(p.montant)}, ${Math.round(p.part * 100)} %`).join(' ; ')}`;
   return (
     <section className={st.carte} aria-labelledby={`${id}-titre`}>
       <div className={st.entete}>
-        <h2 id={`${id}-titre`} className={st.titreCarte}>D’où vient ce que tu encaisses</h2>
+        <h2 id={`${id}-titre`} className={st.titreCarte}>CA encaissé par client</h2>
       </div>
       {poids.length === 0
-        ? <p className={st.indication}>Aucun encaissement en {annee}&nbsp;: la dépendance client ne se mesure pas encore.</p>
+        ? <p className={st.indication}>Aucun encaissement sur la période ({libelle})&nbsp;: la dépendance client ne se mesure pas.</p>
         : (
           <>
             <BarreRepartition

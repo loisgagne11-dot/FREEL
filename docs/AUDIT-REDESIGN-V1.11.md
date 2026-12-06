@@ -1946,6 +1946,19 @@ Une ligne sous le sélecteur de destinataire : pastille de statut (À envoyer / 
 | Trésorerie › « Ce qui est dû » | « Dont … d'impôt à mettre de côté sur ton compte personnel » sous la liste | ✅ |
 | Trésorerie › solde | « — il manque … pour ton besoin » après le versé | ✅ |
 
+## Lot 52 quater (6/12) — case Activité, périodes de l'Analyse
+
+D'après `direction/pilote-activite.html`, `analyse-periodes.html` et `lot52quater-tour2.html`, validées.
+
+| Écran | Changement | État |
+|---|---|---|
+| Pilote › Activité | Taux d'occupation au jour, objectif en jours (faits · signés · à trouver, barre hachurée pour le signé), couverture et part de l'objectif, CA encaissé et projeté ; lien « Analyse » | ✅ capture `captures-app/calme-pilote.png` relue |
+| Réglages › Activité | Nouvelle section : jours de repos de l'année (25 par défaut), dits en semaines | ✅ |
+| Activité › Analyse | Commande Exercice · Trimestre · Mois · Depuis la création, en tête ; « ‹ période › » à 44 px | ✅ |
+| Activité › Analyse | Vocabulaire du tour 2 : Résultat et rentabilité, Résultat net, CA facturé et encaissé, Seuil de CA du régime micro, TJM : du brut au net, CA cible et TJM plancher, Créances clients, Comparaison N−1, Rentabilité par mission, CA encaissé par client, Rémunération : capacité et versé | ✅ |
+| Activité › Analyse | Étiquettes de portée : « Période : … », « Exercice N », « Situation au … », « Prévisionnel 12 mois » | ✅ |
+| Trésorerie | Plus de commande « 12 mois à venir · Année N » : l'instant t seul ; la vue Année est dans l'Analyse | ✅ |
+
 ## Lot 54 bis (6/12) — impôt et TVA nommés (décision 8 du propriétaire)
 
 | Écran | Changement | État |

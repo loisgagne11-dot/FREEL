@@ -29,10 +29,10 @@ const ECRANS = [
   // Le dernier champ : ce que l'écran doit avoir rendu avant qu'on le mesure (ses cartes
   // arrivent à la demande). Sans l'attendre, l'Analyse se mesurait vide et « passait ».
   ['#/pilote', 'pilote', null], ['#/activite', 'activite', null],
-  ['#/activite/analyse', 'analyse', 'h2:has-text("Ce que chaque mission rapporte")'],
+  ['#/activite/analyse', 'analyse', 'h2:has-text("Rentabilité par mission")'],
   ['#/activite/missions', 'missions', 'h2:has-text("Toutes les missions")'],
   ['#/tresorerie', 'tresorerie', 'h2:has-text("Tes seuils de l’année")'],
-  ['#/tresorerie/annee', 'tresorerie-annee', 'h2:has-text("Ce que chaque mois te permettait de te verser")'],
+  ['#/activite/analyse', 'analyse-remuneration', 'h2:has-text("Rémunération")'],
   ['#/obligations', 'obligations', null]
 ];
 /** Les conteneurs de graphe dont le HTML est lu : leurs classes disent ce qu'ils sont. */
@@ -40,7 +40,7 @@ const GRAPHE = '[class*=graph],[class*=legende],[class*=frise],[class*=courbe],[
 /** Le calendrier du planning (légende, pinceau) n'est pas un graphique : lot 30. */
 const PLANNING = '[class*=legendeEntree],[data-hors-graphe],[class*=rond]';
 /** Les écrans dont un graphe en SVG doit être rendu : sinon la mesure est vide. */
-const MESURE_ATTENDUE = new Set(['analyse', 'missions', 'tresorerie', 'tresorerie-annee', 'obligations']);
+const MESURE_ATTENDUE = new Set(['analyse', 'missions', 'tresorerie', 'analyse-remuneration', 'obligations']);
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json' };
 
 const serveur = createServer(async (q, r) => {

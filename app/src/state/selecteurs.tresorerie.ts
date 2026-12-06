@@ -560,7 +560,10 @@ export interface PlafondDeLAnnee {
  * 5 720 € en 2025 pour un début en octobre se lisent contre 19 585 €, pas
  * contre 77 700 € — un début d'activité en novembre à 30 000 € a dépassé.
  */
-export function plafondDeLAnnee(faits: Faits, maintenant: Date = new Date()): Resolution<PlafondDeLAnnee> {
+export function plafondDeLAnnee(
+  faits: Faits, maintenant: Date = new Date(), annee: number = maintenant.getFullYear()
+): Resolution<PlafondDeLAnnee> {
+  if (annee < maintenant.getFullYear()) return plafondDUnExerciceClos(faits, annee);
   const s = seuilsDeLAnnee(faits, maintenant);
   const { plafondMicro: plafond } = s.seuils;
   const ligne = s.lignes.find((l) => l.nom === 'plafond');
@@ -572,9 +575,7 @@ export function plafondDeLAnnee(faits: Faits, maintenant: Date = new Date()): Re
   const premierEncaisse = recettesEncaissees(faits).map((r) => r.encaisseeLe).sort()[0];
   const debutConnu = debut ?? premierEncaisse ?? null;
   const anneePrecedente = debutConnu === null || Number(debutConnu.slice(0, 4)) > precedente ? null : (() => {
-    const encaisse = caEncaisseAnnee(faits, precedente);
-    const p = plafondMicro(`${precedente}-01` as Mois, faits.entreprise.typeActivite, debut);
-    return { annee: precedente, encaisse, plafond: p, depasse: p.statut !== 'refuse' && encaisse > p.valeur };
+    return exerciceCompare(faits, precedente);
   })();
   const auDessus = s.projete > plafond.valeur;
   const alerte: AlerteDuPlafond = anneePrecedente?.depasse === true
@@ -597,3 +598,38 @@ export function plafondDeLAnnee(faits: Faits, maintenant: Date = new Date()): Re
     }
   };
 }
+
+/** Un exercice, son encaissé et SON plafond (prorata de l'année de création compris). */
+function exerciceCompare(faits: Faits, annee: number): NonNullable<PlafondDeLAnnee['anneePrecedente']> {
+  const encaisse = caEncaisseAnnee(faits, annee);
+  const p = plafondMicro(`${annee}-01` as Mois, faits.entreprise.typeActivite, faits.entreprise.debutActivite);
+  return { annee, encaisse, plafond: p, depasse: p.statut !== 'refuse' && encaisse > p.valeur };
+}
+
+/**
+ * Le seuil d'un exercice clos, quand l'Analyse en choisit un (lot 52 quater).
+ *
+ * On ne contrefait pas `maintenant` au 31 décembre de cette année-là : les
+ * attendus se recalculeraient depuis une date fictive, sur des factures
+ * encaissées depuis. Un exercice clos n'attend plus rien — son projeté est son
+ * encaissé, et il n'y a plus de jour à facturer ni à poser.
+ */
+function plafondDUnExerciceClos(faits: Faits, annee: number): Resolution<PlafondDeLAnnee> {
+  const ici = exerciceCompare(faits, annee);
+  if (ici.plafond.statut === 'refuse') return ici.plafond;
+  const debut = faits.entreprise.debutActivite;
+  const anneePrecedente = debut === null || Number(debut.slice(0, 4)) > annee - 1 ? null : exerciceCompare(faits, annee - 1);
+  const clos = { statut: 'refuse' as const, motif: 'Exercice clos : plus rien à facturer sur cette année.' };
+  const alerte: AlerteDuPlafond = anneePrecedente?.depasse === true
+    ? (ici.depasse ? 'deux_annees' : 'annee_precedente')
+    : (ici.depasse ? 'cette_annee' : 'aucune');
+  return {
+    ...ici.plafond,
+    valeur: {
+      annee, plafond: ici.plafond.valeur, encaisse: ici.encaisse,
+      attenduFactures: euros(0), attenduPlanning: euros(0), projete: ici.encaisse,
+      joursFacturables: clos, joursAPoser: clos, tarifMoyen: null, anneePrecedente, alerte
+    }
+  };
+}
+

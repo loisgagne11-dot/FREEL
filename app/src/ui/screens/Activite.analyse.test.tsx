@@ -44,7 +44,7 @@ const lignes = (t: HTMLElement): string =>
 describe('le bénéfice net après impôt', () => {
   it('dit le bénéfice de l’année, par mois, et le projeté au 31 décembre', () => {
     ouvrir();
-    const c = screen.getByText('Revenu net après impôt').closest('section') as HTMLElement;
+    const c = screen.getByText('Résultat net après impôt').closest('section') as HTMLElement;
     expect(texte(c)).toMatch(/18 077 ?€/u);
     expect(texte(c)).toMatch(/soit 3 013 € par mois, de janvier à juin/u);
     expect(texte(c)).toMatch(/≈ 33 900 €/u);
@@ -60,7 +60,7 @@ describe('le bénéfice net après impôt', () => {
    */
   it('répartit l’encaissé, part par part', () => {
     ouvrir();
-    const c = screen.getByText('Revenu net après impôt').closest('section') as HTMLElement;
+    const c = screen.getByText('Résultat net après impôt').closest('section') as HTMLElement;
     expect(texte(c)).toMatch(/Tes 22 720 € encaissés hors taxes : 15,2 % prélevés, 5,2 % dépensés, 79,6 % à toi/u);
     const parts = within(c).getAllByRole('button', { expanded: false }).map(texte);
     expect(parts.find((p) => p.startsWith('Cotisations sociales'))).toMatch(/2 908 € ?12,8 %/u);
@@ -74,7 +74,7 @@ describe('le bénéfice net après impôt', () => {
    */
   it('ouvre le détail d’une part : les cotisations au taux de chaque mois', async () => {
     ouvrir();
-    const c = screen.getByText('Revenu net après impôt').closest('section') as HTMLElement;
+    const c = screen.getByText('Résultat net après impôt').closest('section') as HTMLElement;
     const ligne = within(c).getAllByRole('button').find((b) => texte(b).startsWith('Cotisations sociales')) as HTMLElement;
     await userEvent.click(ligne);
     const volet = await screen.findByRole('dialog', { name: /Cotisations sociales/ });
@@ -87,7 +87,7 @@ describe('le bénéfice net après impôt', () => {
 
   it('ouvre les dépenses regroupées par poste', async () => {
     ouvrir();
-    const c = screen.getByText('Revenu net après impôt').closest('section') as HTMLElement;
+    const c = screen.getByText('Résultat net après impôt').closest('section') as HTMLElement;
     await userEvent.click(within(c).getAllByRole('button').find((b) => texte(b).startsWith('Dépenses')) as HTMLElement);
     const volet = await screen.findByRole('dialog', { name: /Dépenses/ });
     expect(texte(await within(volet).findByText('Coworking', { exact: false }))).toMatch(/chaque mois depuis avril, 3 × 264 €/u);
@@ -96,8 +96,9 @@ describe('le bénéfice net après impôt', () => {
   /* Une seule commande : l'année. 2025 relit le bénéfice de 2025, sans projeté. */
   it('relit une année close sans la projeter', async () => {
     ouvrir();
-    const c = screen.getByText('Revenu net après impôt').closest('section') as HTMLElement;
-    await userEvent.click(within(c).getByRole('button', { name: '2025' }));
+    const c = screen.getByText('Résultat net après impôt').closest('section') as HTMLElement;
+    // La commande de période est en tête de l'écran (lot 52 quater) : l'exercice précédent.
+    await userEvent.click(screen.getByRole('button', { name: 'Période précédente' }));
     expect(texte(c)).toMatch(/2025, d’octobre à décembre/u);
     expect(texte(c)).toMatch(/Tes 5 720 € encaissés/u);
     expect(within(c).queryByLabelText('Projeté au 31 décembre')).toBeNull();
@@ -105,10 +106,54 @@ describe('le bénéfice net après impôt', () => {
   });
 });
 
+/*
+ * Lot 52 quater : une commande de période pour tout l'écran. Au pas « mois »,
+ * le héros, le volet, le graphe et les clients lisent juin ; le seuil garde
+ * l'exercice, les créances la situation du jour — et chaque carte le dit.
+ */
+describe('la période de l’Analyse', () => {
+  it('au pas Mois : juin partout, et le volet retombe sur la part touchée', async () => {
+    ouvrir();
+    await userEvent.click(screen.getByRole('button', { name: 'Mois' }));
+    const h = screen.getByText('Résultat net après impôt').closest('section') as HTMLElement;
+    expect(texte(h)).toMatch(/juin 2026, au 10 juin/u);
+    expect(texte(h)).not.toMatch(/par mois/u);
+    expect(texte(await carte('Chiffre d’affaires facturé et encaissé'))).toMatch(/Période : juin 2026/u);
+    expect(texte(await carte('Seuil de CA du régime micro'))).toMatch(/Exercice 2026/u);
+    expect(texte(await carte('Créances clients'))).toMatch(/Situation au 10 juin/u);
+    expect(texte(await carte('TJM\u00a0: du brut au net'))).toMatch(/Prévisionnel 12 mois/u);
+    const ligne = within(h).getAllByRole('button').find((b) => texte(b).startsWith('Cotisations sociales')) as HTMLElement;
+    const montant = texte(ligne).match(/(\d[\d  ]*) €/u)?.[1];
+    await userEvent.click(ligne);
+    const volet = await screen.findByRole('dialog', { name: /Cotisations sociales/ });
+    expect(texte(volet)).toMatch(/juin 2026 · une part de ton encaissé/u);
+    const t = await within(volet).findByRole('table', undefined, { timeout: 3000 });
+    expect(lignes(t)).not.toMatch(/janvier/u);
+    expect(texte(volet)).toContain(`${montant} €`);
+  });
+
+  it('se décale d’un mois, et se tait au-delà d’aujourd’hui', async () => {
+    ouvrir();
+    await userEvent.click(screen.getByRole('button', { name: 'Mois' }));
+    expect((screen.getByRole('button', { name: 'Période suivante' }) as HTMLButtonElement).disabled).toBe(true);
+    await userEvent.click(screen.getByRole('button', { name: 'Période précédente' }));
+    expect(texte(screen.getByText('Résultat net après impôt').closest('section') as HTMLElement)).toMatch(/mai 2026/u);
+  });
+
+  it('depuis la création : un exercice par barre, et le seuil sans objet', async () => {
+    ouvrir();
+    await userEvent.click(screen.getByRole('button', { name: 'Depuis la création' }));
+    expect(texte(await carte('Seuil de CA du régime micro'))).toMatch(/Sans objet depuis la création/u);
+    expect(texte(await carte('Comparaison N−1'))).toMatch(/Sans objet/u);
+    const graphe = within(await carte('Chiffre d’affaires facturé et encaissé')).getByRole('img');
+    expect(graphe.getAttribute('aria-label')).toMatch(/exercice par exercice depuis 2025/u);
+  });
+});
+
 describe('les cartes de l’Analyse', () => {
   it('lit le plafond sur l’année projetée : 83 jours, comme la Trésorerie', async () => {
     ouvrir();
-    const c = await carte('Plafond de la micro-entreprise');
+    const c = await carte('Seuil de CA du régime micro');
     expect(texte(c)).toMatch(/● Sous le plafond/u);
     expect(texte(c)).toMatch(/Tu peux encore travailler83 jours/u);
     expect(texte(c)).toMatch(/2025 : 5 720 €, sous son plafond réduit de 19 585 €/u);
@@ -116,7 +161,7 @@ describe('les cartes de l’Analyse', () => {
 
   it('dit ce qui reste d’une journée, et dès la fin de l’ACRE', async () => {
     ouvrir();
-    const c = await carte('Sur une journée facturée');
+    const c = await carte('TJM\u00a0: du brut au net');
     expect(within(c).getByRole('columnheader', { name: 'Dès octobre' })).toBeTruthy();
     const ligne = within(c).getAllByRole('row').find((r) => texte(r).includes('Refonte du site')) as HTMLElement;
     expect(lignes(ligne.closest('table') as HTMLElement)).toMatch(/Studio Lumen, jusqu’au 31 juillet 520 € HT 430 € 364 €/u);
@@ -128,16 +173,16 @@ describe('les cartes de l’Analyse', () => {
 
   it('dit ce qu’il te faut au taux de chaque mois : 5,6 jours, puis 6,6', async () => {
     ouvrir();
-    const c = await carte('Ce qu’il te faut');
+    const c = await carte('CA cible et TJM plancher');
     expect(texte(c)).toMatch(/5,6 jours/u);
     expect(texte(c)).toMatch(/puis 6,6 jours dès octobre, quand l’ACRE s’arrête/u);
-    expect(texte(c)).toMatch(/Tarif plancher.*149 €/u);
+    expect(texte(c)).toMatch(/Tarif plancher.*165 €/u);
     expect(texte(c)).toMatch(/≈ 4 435 €/u);
   });
 
   it('dessine le réalisé et l’encaissé, février repris de ses factures', async () => {
     ouvrir();
-    const c = await carte('Réalisé et encaissé, mois par mois');
+    const c = await carte('Chiffre d’affaires facturé et encaissé');
     const graphe = within(c).getByRole('img', { name: /Réalisé et encaissé hors taxes/ });
     expect(espaces(graphe.getAttribute('aria-label') ?? '')).toMatch(/février 2 080 €/u);
     // « Signé » se lit sur le réalisé : août n'encaisse que le travail de juin.
@@ -149,7 +194,7 @@ describe('les cartes de l’Analyse', () => {
 
   it('range ce qu’on te doit par retard', async () => {
     ouvrir();
-    const c = await carte('Ce qu’on te doit');
+    const c = await carte('Créances clients');
     expect(texte(c)).toMatch(/▲ Une relance à faire/u);
     expect(texte(c)).toMatch(/Pas encore dues4 810 €2 factures/u);
   });
@@ -163,7 +208,7 @@ describe('les cartes de l’Analyse', () => {
 describe('ce qui part', () => {
   it('ne montre ni net de poche, ni tarif effectif, ni résultat projeté, ni CA facturé', async () => {
     ouvrir();
-    await carte('Ce que chaque mission rapporte');
+    await carte('Rentabilité par mission');
     const page = texte(document.body);
     expect(page).not.toMatch(/net de poche/iu);
     expect(page).not.toMatch(/tarif effectif/iu);

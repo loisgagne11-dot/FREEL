@@ -102,6 +102,8 @@ interface MagasinFaits {
   readonly ancrerSolde: (montant: Euros, date: DateISO) => void;
   /** `null` efface l'objectif ; c'est autre chose que de le mettre à zéro. */
   readonly definirObjectifCaAnnuel: (montant: Euros | null) => void;
+  /** Les jours ouvrés de repos de l'année : l'objectif en jours et le TJM plancher les lisent. */
+  readonly definirJoursDeRepos: (jours: number) => void;
   /**
    * Les faits du foyer fiscal, un à la fois.
    *
@@ -512,6 +514,16 @@ export const useFaits = create<MagasinFaits>((set, get) => ({
   definirObjectifCaAnnuel: (montant) => {
     const objectif = montant === null || montant <= 0 ? null : euros(montant);
     const faits: Faits = { ...get().faits, objectifCaAnnuel: objectif };
+    set({ faits });
+    persister(stockageActif, faits);
+  },
+
+  /* Une saisie hors d'une année ouvrée est bornée plutôt que refusée : le
+     schéma refuserait au prochain chargement un dossier que l'écran aurait
+     laissé écrire. Un champ vidé (NaN) ne touche à rien. */
+  definirJoursDeRepos: (jours) => {
+    if (!Number.isFinite(jours)) return;
+    const faits: Faits = { ...get().faits, joursDeReposParAn: Math.min(261, Math.max(0, jours)) };
     set({ faits });
     persister(stockageActif, faits);
   },

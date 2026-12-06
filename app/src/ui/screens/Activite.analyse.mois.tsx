@@ -7,7 +7,9 @@ import { eur } from '../format';
 import { useConfidentialite } from '../useConfidentialite';
 import { useLargeur } from '../useLargeur';
 import { MOIS_COURTS, MOIS_LETTRES, rangDuMois } from './Activite.missions.titre';
-import { jourEtMoisLong, moisSeul } from './Activite.analyse.lecture';
+import { deMoisAMois, etiquettePeriode, jourEtMoisLong, moisSeul } from './Activite.analyse.lecture';
+import { type Periode, moisDessines } from '../../state/selecteurs.periode';
+import { type Mois, euros } from '../../domain/types';
 import { enMilliers, graduations, useMoisLu } from './Tresorerie.survol';
 import st from './Activite.analyse.module.css';
 
@@ -39,9 +41,16 @@ import st from './Activite.analyse.module.css';
  * de la Trésorerie). Sa phrase de résumé est son `aria-label`, et ses nombres
  * existent en texte dessous — et en tableau, à la demande.
  */
-export function CarteMois({ telephone }: { readonly telephone: boolean }) {
+export function CarteMois({ telephone, periode }: { readonly telephone: boolean; readonly periode: Periode }) {
   const faits = useFaits((e) => e.faits);
-  const r = useMemo(() => realiseEtEncaisse(faits), [faits]);
+  /* Les mois de la période, mois à venir compris (lot 52 quater) ; depuis la
+     création, une barre par exercice — vingt-quatre paires ne se liraient plus. */
+  const r = useMemo(() => {
+    const m = moisDessines(faits, periode) ?? null;
+    const brut = realiseEtEncaisse(faits, new Date(), m);
+    return periode.pas === 'creation' ? parExercice(brut) : brut;
+  }, [faits, periode]);
+  const parAn = periode.pas === 'creation';
   const [tableau, setTableau] = useState(false);
   const id = useId();
   const aujourdhui = dateDuJour();
@@ -51,7 +60,11 @@ export function CarteMois({ telephone }: { readonly telephone: boolean }) {
     <section className={`${st.carte} ${st.colonne}`} aria-labelledby={`${id}-titre`}>
       <div className={st.entete}>
         <h2 id={`${id}-titre`} className={st.titreCarte}>
-          {telephone ? 'Réalisé et encaissé' : 'Réalisé et encaissé, mois par mois'}
+          {/* Le titre du tour 2, validé. Le corps garde « réalisé » : la série est la
+              valeur du planning (`moisEnChiffres.realise`), pas la somme des factures —
+              29 040 € de réalisé contre 24 430 € facturés sur la démonstration, de
+              janvier à juin. Écart signalé au propriétaire. */}
+          {telephone ? 'CA facturé et encaissé' : 'Chiffre d’affaires facturé et encaissé'}
         </h2>
         <p className={st.legende}>
           <span><i className={`${st.point} ${st.retrait}`} aria-hidden="true" />réalisé</span>
@@ -59,12 +72,13 @@ export function CarteMois({ telephone }: { readonly telephone: boolean }) {
           <span><i className={st.pastillePrevue} aria-hidden="true" />prévu</span>
         </p>
       </div>
+      <p className={st.portee}>{etiquettePeriode(periode)}</p>
 
-      <Graphe r={r} telephone={telephone} />
+      <Graphe r={r} telephone={telephone} parAn={parAn} />
 
       <dl className={st.leg}>
         <div>
-          <dt>Réalisé, {premier === r.moisCourant ? moisSeul(premier) : `${moisSeul(premier)} à ${moisSeul(r.moisCourant)}`}</dt>
+          <dt>Réalisé, {parAn ? `depuis ${premier.slice(0, 4)}` : premier === r.moisCourant ? moisSeul(premier) : `${moisSeul(premier)} à ${moisSeul(r.moisCourant)}`}</dt>
           <dd><Montant>{eur(r.realiseADate)}</Montant></dd>
         </div>
         <div>
@@ -87,25 +101,25 @@ export function CarteMois({ telephone }: { readonly telephone: boolean }) {
         </button>
       </div>
 
-      {tableau && <Tableau r={r} />}
+      {tableau && <Tableau r={r} parAn={parAn} />}
     </section>
   );
 }
 
 /** Les mêmes nombres, en tableau : le graphe n'en est jamais la seule place. */
-function Tableau({ r }: { readonly r: RealiseEtEncaisse }) {
+function Tableau({ r, parAn }: { readonly r: RealiseEtEncaisse; readonly parAn: boolean }) {
   return (
     <div className={st.defile}>
       <table className={`${st.tableau} ${st.serre}`} style={{ marginTop: 12 }}>
-        <caption className={st.horsEcran}>Réalisé, encaissé et à encaisser, mois par mois, {r.annee}</caption>
+        <caption className={st.horsEcran}>Réalisé, encaissé et à encaisser, {parAn ? 'exercice par exercice' : `mois par mois, ${r.annee}`}</caption>
         <thead>
-          <tr><th scope="col">Mois</th><th scope="col" className={st.d}>Réalisé</th>
+          <tr><th scope="col">{parAn ? 'Exercice' : 'Mois'}</th><th scope="col" className={st.d}>Réalisé</th>
             <th scope="col" className={st.d}>Encaissé</th><th scope="col" className={st.d}>À encaisser</th></tr>
         </thead>
         <tbody>
           {r.mois.map((m) => (
             <tr key={m.mois} className={m.realisePrevu ? st.prevu : undefined}>
-              <th scope="row">{moisSeul(m.mois)}{m.mois === r.moisCourant ? ', en cours' : m.realisePrevu ? ', prévu' : ''}</th>
+              <th scope="row">{parAn ? m.mois.slice(0, 4) : moisSeul(m.mois)}{m.mois === r.moisCourant ? ', en cours' : m.realisePrevu ? ', prévu' : ''}</th>
               <td className={`${st.d} ${st.m}`}><Montant>{eur(m.realise)}</Montant></td>
               <td className={`${st.d} ${st.m}`}>{m.realisePrevu ? '—' : <Montant>{eur(m.encaisse)}</Montant>}</td>
               <td className={`${st.d} ${st.m}`}>{m.attendu > 0 ? <Montant>{eur(m.attendu)}</Montant> : '—'}</td>
@@ -120,11 +134,16 @@ function Tableau({ r }: { readonly r: RealiseEtEncaisse }) {
 const HAUT = 20;
 
 /** Le graphe : douze paires de barres, le mois courant sur un fond teinté. */
-function Graphe({ r, telephone }: { readonly r: RealiseEtEncaisse; readonly telephone: boolean }) {
+function Graphe(
+  { r, telephone, parAn }: { readonly r: RealiseEtEncaisse; readonly telephone: boolean; readonly parAn: boolean }
+) {
   const cadre = useRef<HTMLDivElement>(null);
   const largeur = useLargeur(cadre) ?? (telephone ? 322 : 596);
   const [confidentiel] = useConfidentialite();
-  const lu = useMoisLu(12);
+  // Autant de colonnes que la période en compte : douze, trois, une, ou une par exercice.
+  const n = Math.max(1, r.mois.length);
+  const lu = useMoisLu(n);
+  const nom = (m: Mois): string => (parAn ? m.slice(0, 4) : moisSeul(m));
 
   const hauteur = telephone ? 204 : 272;
   const gauche = telephone ? 30 : 44;
@@ -132,7 +151,7 @@ function Graphe({ r, telephone }: { readonly r: RealiseEtEncaisse; readonly tele
   const yBase = hauteur - bas;
   const largeurBarre = telephone ? 8 : 14;
   const ecart = telephone ? 2 : 4;
-  const pas = (largeur - gauche) / 12;
+  const pas = (largeur - gauche) / n;
   const centre = (i: number): number => gauche + pas * (i + 0.5);
 
   const max = Math.max(1, ...r.mois.map((m) => Math.max(m.realise, m.encaisse + m.attendu)));
@@ -153,7 +172,7 @@ function Graphe({ r, telephone }: { readonly r: RealiseEtEncaisse; readonly tele
      recouvrir sa barre pointillée. */
   const dernierSigne = r.mois.reduce((d, m, i) => (m.realise > 0 ? i : d), -1);
   const dernierPorte = r.mois.reduce((d, m, i) => (m.realise > 0 || m.attendu > 0 || m.encaisse > 0 ? i : d), -1);
-  const videApres = dernierSigne >= courant && dernierPorte < 10 ? dernierSigne : null;
+  const videApres = !parAn && n === 12 && dernierSigne >= courant && dernierPorte < 10 ? dernierSigne : null;
 
   const barre = (x: number, v: number, classe: string | undefined) => {
     if (v <= 0) return null;
@@ -167,14 +186,16 @@ function Graphe({ r, telephone }: { readonly r: RealiseEtEncaisse; readonly tele
       rx={(largeurBarre - 1.5) / 2} />;
   };
 
-  const phrase = `Réalisé et encaissé hors taxes, de janvier à décembre ${r.annee}`
+  const bornes = r.mois.length === 0 ? '' : parAn ? `, exercice par exercice depuis ${r.mois[0]?.mois.slice(0, 4)}`
+    : `, ${deMoisAMois(r.mois[0]?.mois ?? r.moisCourant, r.mois[r.mois.length - 1]?.mois ?? r.moisCourant)} ${r.mois[0]?.mois.slice(0, 4)}`;
+  const phrase = `Réalisé et encaissé hors taxes${bornes}`
     + (confidentiel ? '' : `. Réalisé : ${r.mois.filter((m) => m.realise > 0)
-      .map((m) => `${moisSeul(m.mois)} ${eur(m.realise)}${m.realisePrevu ? ' prévus' : ''}`).join(', ') || 'rien'}`
+      .map((m) => `${nom(m.mois)} ${eur(m.realise)}${m.realisePrevu ? ' prévus' : ''}`).join(', ') || 'rien'}`
       + `. Encaissé : ${r.mois.filter((m) => m.encaisse > 0 || m.attendu > 0)
-        .map((m) => `${moisSeul(m.mois)} ${m.encaisse > 0 ? eur(m.encaisse) : ''}${m.encaisse > 0 && m.attendu > 0 ? ' et ' : ''}`
+        .map((m) => `${nom(m.mois)} ${m.encaisse > 0 ? eur(m.encaisse) : ''}${m.encaisse > 0 && m.attendu > 0 ? ' et ' : ''}`
           + `${m.attendu > 0 ? `${eur(m.attendu)} attendus` : ''}`).join(', ') || 'rien'}`)
     + (videApres === null ? '' : `, rien de signé après ${moisSeul(r.mois[videApres]?.mois ?? r.moisCourant)}`)
-    + '. Les flèches lisent chaque mois.';
+    + (parAn ? '. Les flèches lisent chaque exercice.' : '. Les flèches lisent chaque mois.');
   const actif = lu.actif === null ? null : r.mois[lu.actif] ?? null;
 
   return (
@@ -234,12 +255,12 @@ function Graphe({ r, telephone }: { readonly r: RealiseEtEncaisse; readonly tele
         {pic !== null && (
           <Annotation
             x={centre(pic.i)} y={y(pic.m.attendu)} largeur={largeur} telephone={telephone}
-            haut={`${moisSeul(pic.m.mois)}, à encaisser`} valeur={pic.m.attendu}
+            haut={`${nom(pic.m.mois)}, à encaisser`} valeur={pic.m.attendu}
           />
         )}
 
         {videApres !== null && (
-          <text className={st.texteMuet} x={(centre(dernierPorte + 1) + centre(11)) / 2} y={yBase - 12} textAnchor="middle">
+          <text className={st.texteMuet} x={(centre(dernierPorte + 1) + centre(n - 1)) / 2} y={yBase - 12} textAnchor="middle">
             {telephone ? 'rien de signé' : `rien de signé après ${moisSeul(r.mois[videApres]?.mois ?? r.moisCourant)}`}
           </text>
         )}
@@ -252,7 +273,7 @@ function Graphe({ r, telephone }: { readonly r: RealiseEtEncaisse; readonly tele
             y={hauteur - 10}
             textAnchor="middle"
           >
-            {(telephone ? MOIS_LETTRES : MOIS_COURTS)[rangDuMois(m.mois)]}
+            {parAn ? m.mois.slice(0, 4) : (telephone && n > 6 ? MOIS_LETTRES : MOIS_COURTS)[rangDuMois(m.mois)]}
           </text>
         ))}
       </svg>
@@ -261,7 +282,7 @@ function Graphe({ r, telephone }: { readonly r: RealiseEtEncaisse; readonly tele
         {actif !== null && lu.actif !== null && (
           <div className={st.bulle} style={{ left: `${(centre(lu.actif) / largeur) * 100}%`, top: 8 }}>
             <strong>
-              {moisSeul(actif.mois)} {actif.mois.slice(0, 4)}
+              {parAn ? actif.mois.slice(0, 4) : `${moisSeul(actif.mois)} ${actif.mois.slice(0, 4)}`}
               {actif.mois === r.moisCourant ? ', en cours' : actif.realisePrevu ? ', prévu' : ''}
             </strong>
             <span>réalisé <Montant>{eur(actif.realise)}</Montant></span>
@@ -272,6 +293,31 @@ function Graphe({ r, telephone }: { readonly r: RealiseEtEncaisse; readonly tele
       </div>
     </div>
   );
+}
+
+/**
+ * Depuis la création : les mois regroupés par exercice, sous la forme des mois
+ * (`mois` = janvier de l'exercice) pour que le graphe et le tableau les lisent
+ * sans seconde implémentation. L'exercice en cours est « le mois courant ».
+ */
+function parExercice(r: RealiseEtEncaisse): RealiseEtEncaisse {
+  const parAnnee = new Map<string, { realise: number; encaisse: number; attendu: number; prevu: boolean }>();
+  for (const m of r.mois) {
+    const a = m.mois.slice(0, 4);
+    const acc = parAnnee.get(a) ?? { realise: 0, encaisse: 0, attendu: 0, prevu: true };
+    acc.realise += m.realise;
+    acc.encaisse += m.encaisse;
+    acc.attendu += m.attendu;
+    acc.prevu &&= m.realisePrevu;
+    parAnnee.set(a, acc);
+  }
+  return {
+    ...r,
+    moisCourant: `${r.moisCourant.slice(0, 4)}-01` as Mois,
+    mois: [...parAnnee.entries()].map(([a, v]) => ({
+      mois: `${a}-01` as Mois, realise: euros(v.realise), realisePrevu: v.prevu, encaisse: euros(v.encaisse), attendu: euros(v.attendu)
+    }))
+  };
 }
 
 /** La petite carte posée près du mois le plus attendu (`DIRECTION-VISUELLE.md` : deux points nommés au plus). */

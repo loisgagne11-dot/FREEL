@@ -1,7 +1,7 @@
 import { Suspense, lazy, useMemo } from 'react';
 import type { SujetATraiter } from '../../domain/calculs/aTraiter';
 import type { Faits } from '../../state/schema';
-import { etatDuCarnet } from '../../state/selecteurs.carnet';
+import { activiteDeLAnnee } from '../../state/selecteurs.activite.annee';
 import { type TresorerieDouzeMois, tresorerieDouzeMois } from '../../state/selecteurs.tresorerie';
 import { obligationsEntre } from '../../state/selecteurs.obligations';
 import { useFaits } from '../../state/store';
@@ -163,46 +163,62 @@ function CaseDouzeMois({ t }: { readonly t: TresorerieDouzeMois }) {
   );
 }
 
+/*
+ * La case Activité (lot 52 quater, planche validée le 6/12) : deux mesures sur
+ * deux bases, jamais deux pourcentages côte à côte — le taux d'occupation à ce
+ * jour (le fait sur l'ouvré), puis l'objectif de l'année en jours (fait + signé
+ * sur ce qu'on vise), puis le chiffre d'affaires encaissé et projeté. Elle
+ * mène à l'Analyse, où l'année se lit en détail.
+ */
 function CaseActivite() {
   const faits = useFaits((e) => e.faits);
-  const etat = useMemo(() => etatDuCarnet(faits), [faits]);
-  const { carnet, visibilite, occupation } = etat;
-  const c = occupation.chiffres;
-  // Les quatre prochains mois : les jours que le carnet signé y couvre, à la
-  // même échelle. `null` (au-delà de tout contrat) reste un trou, pas un zéro.
-  const prochains = etat.mois.slice(0, 4).map((m, i) => ({ m, j: etat.joursSignes[i] ?? null }));
-  const maxJ = Math.max(1, ...prochains.map((p) => p.j ?? 0));
+  const a = useMemo(() => activiteDeLAnnee(faits), [faits]);
+  const { occupation: occ, objectif: o } = a;
+  const date = jourEtMoisLong(a.aujourdhui, a.aujourdhui);
+  // La barre déborde au-delà de l'objectif : le « à trouver » disparaît, le reste se dit.
+  const total = Math.max(o.vises, o.faits + o.signes, 1);
   return (
     <section className={styles.case} aria-labelledby="case-activite">
       <div className={styles.entete}>
         <h2 id="case-activite" className={styles.titre}>Activité</h2>
-        <a className={styles.lien} href="#/activite">Carnet</a>
+        <a className={styles.lien} href="#/activite/analyse">Analyse</a>
       </div>
-      <p className={styles.grand}>
-        {carnet.signees === 0 ? '—' : `${formaterJours(carnet.jours)} ${carnet.jours > 1 ? 'jours' : 'jour'}`}
-      </p>
+      <p className={styles.lab}>Taux d’occupation, au {date}</p>
+      <div className={styles.occ}>
+        <p className={styles.grand}>{occ.taux === null ? '—' : `${Math.round(occ.taux * 100)} %`}</p>
+        <span className={styles.texte}>
+          {occ.taux === null ? 'Aucun jour ouvré encore.' : `${formaterJours(occ.travailles)} j sur ${formaterJours(occ.ouvrables)} j ouvrés`}
+        </span>
+      </div>
+      <div className={styles.sep} />
+      <p className={styles.lab}>Objectif {a.annee} · {formaterJours(Math.round(o.vises))} jours</p>
+      <div className={styles.barre} aria-hidden="true">
+        {o.faits > 0 && <i className={styles.fait} style={{ flex: o.faits / total }} />}
+        {o.signes > 0 && <i className={styles.hach} style={{ flex: o.signes / total }} />}
+        {o.aTrouver > 0 && <i className={styles.vide} style={{ flex: o.aTrouver / total }} />}
+      </div>
+      <div className={styles.ligne}>
+        <span>Faits <b>{formaterJours(o.faits)} j</b></span>
+        <span>Signés <b>{formaterJours(o.signes)} j</b></span>
+        <span>À trouver <b>{formaterJours(Math.round(o.aTrouver * 2) / 2)} j</b></span>
+      </div>
       <p className={styles.texte}>
-        {carnet.signees > 0 && carnet.jours > 0 && <><Montant>{eur(carnet.euros)}</Montant> à produire · </>}
-        {titreDuCarnet(visibilite, etat.aujourdhui)}
-        {visibilite.type === 'date' && visibilite.aPreparer && ' ◇ À préparer'}
+        {titreDuCarnet(a.visibilite, a.aujourdhui).replace(/\.$/, '')}
+        {o.part !== null && ` · ${Math.round(o.part * 100)} % de l’objectif atteint ou signé`}
+        {o.depuis !== null && ` · depuis ${moisEtAnnee(o.depuis)}, repos au prorata`}
       </p>
-      {carnet.signees > 0 && (
-        <ul className={styles.mois} aria-label="Jours signés par mois">
-          {prochains.map((p) => (
-            <li key={p.m}>
-              <span>{MOIS_COURTS[rangDuMois(`${p.m}-01`)]}</span>
-              <i className={styles.piste} aria-hidden="true">
-                <b style={{ width: `${((p.j ?? 0) / maxJ) * 100}%` }} />
-              </i>
-              <span className={styles.montant}>{p.j === null ? '—' : `${formaterJours(p.j)} j`}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-      <p className={styles.texte}>
-        {c.occupation === null ? 'Aucun jour ouvré ce mois-ci.'
-          : `Occupation du mois : ${Math.round(c.occupation * 100)} % — ${formaterJours(c.joursTravailles)} jours sur ${formaterJours(c.joursOuvrables)} ouvrés.`}
-      </p>
+      <div className={styles.duo}>
+        <div>
+          <p className={styles.lab}>CA encaissé</p>
+          <p className={styles.v}><Montant>{eur(a.encaisse)}</Montant></p>
+          <p className={styles.texte}>du 1ᵉʳ janvier à ce jour</p>
+        </div>
+        <div>
+          <p className={styles.lab}>CA projeté 31/12</p>
+          <p className={styles.v}>≈&nbsp;<Montant>{eur(a.projete)}</Montant></p>
+          <p className={styles.texte}>factures émises et planning signé</p>
+        </div>
+      </div>
     </section>
   );
 }

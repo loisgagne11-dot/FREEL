@@ -88,16 +88,27 @@ describe('le tarif plancher', () => {
    * sont ceux de l'occupation — fériés et congés posés retirés. Prendre un
    * seul taux, ou l'année civile, fait tomber ce test.
    */
-  it('couvre les douze mois à venir au taux de chacun — démonstration : 149 € sur 254 jours', () => {
+  it('couvre les douze mois à venir au taux de chacun — démonstration : 165 € sur 229 jours', () => {
     const p = valeurPubliee(tarifPlancher(DEMO, JUIN));
     const mois_ = douzeMoisAVenir(JUIN);
-    const jours = mois_.map((m) => planDeCharge(m, DEMO.conges, 0).joursOuvrables);
-    expect(p.joursFacturables).toBe(jours.reduce((a, b) => a + b, 0));
-    expect(p.joursFacturables).toBe(254);
+    const bruts = mois_.map((m) => planDeCharge(m, [], 0).joursOuvrables);
+    const ouvres = bruts.reduce((a, b) => a + b, 0);
+    const poses = mois_.reduce((t, m) => t + planDeCharge(m, DEMO.conges, 0).joursDeConge, 0);
+    // Les congés posés se décomptent des 25 jours de repos : le maximum, pas la somme.
+    expect(p.joursFacturables).toBe(ouvres - Math.max(25, poses));
+    expect(p.joursFacturables).toBe(229);
     expect([p.du, p.au]).toEqual(['2026-07', '2027-06']);
-    const utile = mois_.reduce((t, m, i) => t + (jours[i] ?? 0) * (1 - valeurPubliee(tauxLegalDuMois(DEMO, m, JUIN)).total), 0);
-    expect(p.tarif * utile).toBeCloseTo(p.besoinAnnuel + p.fixesAnnuels, 0);
-    expect(Math.round(p.tarif)).toBe(149);
+    const utile = mois_.reduce((t, m, i) => t + ((bruts[i] ?? 0) * p.joursFacturables / ouvres) * (1 - valeurPubliee(tauxLegalDuMois(DEMO, m, JUIN)).total), 0);
+    // Le tarif est arrondi au centime : l'écart, multiplié par ~190 jours utiles, reste sous 5 €.
+    expect(p.tarif * utile).toBeCloseTo(p.besoinAnnuel + p.fixesAnnuels, -1);
+    expect(Math.round(p.tarif)).toBe(165);
+  });
+
+  /* Le repos réglé relève le plancher : sans lui, tout jour non posé comptait. */
+  it('le repos de l’année relève le plancher', () => {
+    const sans = valeurPubliee(tarifPlancher({ ...DEMO, joursDeReposParAn: 0 }, JUIN));
+    const avec = valeurPubliee(tarifPlancher(DEMO, JUIN));
+    expect(avec.tarif).toBeGreaterThan(sans.tarif);
   });
 
   /* Les dépenses d'une installation ne disent pas une année. */

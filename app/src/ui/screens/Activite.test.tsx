@@ -419,7 +419,7 @@ describe('la dépendance client, dans l’Analyse', () => {
     });
     render(<Activite />, analyse());
 
-    const c = await carte('D’où vient ce que tu encaisses');
+    const c = await carte('CA encaissé par client');
     expect(within(c).getByText('Client A')).toBeTruthy();
     expect(within(c).getByText('75 %')).toBeTruthy();
     expect(within(c).getByText('25 %')).toBeTruthy();
@@ -437,7 +437,7 @@ describe('la dépendance client, dans l’Analyse', () => {
       ]
     });
     render(<Activite />, analyse());
-    const c = await carte('D’où vient ce que tu encaisses');
+    const c = await carte('CA encaissé par client');
     expect(within(c).getByText('Client A')).toBeTruthy();
     expect(within(c).getByText('100 %')).toBeTruthy();
   });
@@ -447,7 +447,7 @@ describe('la dépendance client, dans l’Analyse', () => {
   it('dit que la dépendance ne se mesure pas encore', async () => {
     semer({ recettes: [] });
     render(<Activite />, analyse());
-    expect(within(await carte('D’où vient ce que tu encaisses')).getByText(/ne se mesure pas encore/)).toBeTruthy();
+    expect(within(await carte('CA encaissé par client')).getByText(/ne se mesure pas/)).toBeTruthy();
   });
 });
 
@@ -1098,7 +1098,7 @@ describe('prévision de revenu du mois', () => {
   it('ne s’affiche pas sans rythme saisi', async () => {
     semer({ missions: [mission()] });
     render(<Activite />, analyse());
-    await carte('Ce que chaque mission rapporte');
+    await carte('Rentabilité par mission');
     expect(screen.queryByText(/devrait rapporter/)).toBeNull();
   });
 });
@@ -1145,7 +1145,7 @@ describe('rapport et charge par mission', () => {
     semer({ missions: [missionB, missionA] });
     render(<Activite />, analyse());
 
-    const lignes = within(await carte('Ce que chaque mission rapporte')).getAllByRole('row').filter(
+    const lignes = within(await carte('Rentabilité par mission')).getAllByRole('row').filter(
       (l) => l.textContent?.includes('Studio Lumen') || l.textContent?.includes('Atelier Novak')
     );
     expect(lignes[0]?.textContent).toContain('Studio Lumen');
@@ -1161,7 +1161,7 @@ describe('rapport et charge par mission', () => {
     semer({ missions: [missionA, missionB] });
     render(<Activite />, analyse());
 
-    const table = within(await carte('Ce que chaque mission rapporte')).getByRole('table');
+    const table = within(await carte('Rentabilité par mission')).getByRole('table');
     expect(within(table).getByRole('columnheader', { name: 'Par jour' })).toBeTruthy();
     expect(within(table).getByRole('columnheader', { name: 'Part du temps' })).toBeTruthy();
     expect(within(table).getByText('800 €')).toBeTruthy();
@@ -1171,7 +1171,7 @@ describe('rapport et charge par mission', () => {
   it('ne montre rien sans mission planifiée', async () => {
     semer({ missions: [] });
     render(<Activite />, analyse());
-    const c = await carte('Ce que chaque mission rapporte');
+    const c = await carte('Rentabilité par mission');
     expect(within(c).queryByRole('table')).toBeNull();
     expect(within(c).getByText(/Aucune journée au planning/)).toBeTruthy();
   });
@@ -1184,7 +1184,7 @@ describe('rapport et charge par mission', () => {
     semer({ missions: [missionA] });
     render(<Activite />, analyse());
 
-    const table = within(await carte('Ce que chaque mission rapporte')).getByRole('table');
+    const table = within(await carte('Rentabilité par mission')).getByRole('table');
     expect(within(table).getByText('800 €').closest('[data-montant]')).toBeTruthy();
   });
 });

@@ -1,10 +1,11 @@
 import { Fragment, useMemo } from 'react';
 import { useFaits } from '../../state/store';
 import { dateDuJour } from '../../state/selecteurs';
-import { type BeneficeNet, beneficeNetDeLAnnee } from '../../state/selecteurs.analyse';
+import { type BeneficeNet, beneficeNetDeLaPeriode } from '../../state/selecteurs.analyse';
+import type { Periode } from '../../state/selecteurs.periode';
 import { type DecompositionDeJournee, journeeFacturee, tauxLegalDuMois } from '../../state/selecteurs.analyse.besoin';
 import {
-  type LigneDeCotisations, cfeDeLAnnee, cotisationsMoisParMois, depensesParPoste, detailImpot
+  type LigneDeCotisations, cfeDeLAnnee, cotisationsMoisParMois, depensesParPoste, detailImpotEntre
 } from '../../state/selecteurs.analyse.detail';
 import type { Mois } from '../../domain/types';
 import { Montant } from '../components/Montant';
@@ -25,9 +26,9 @@ import st from './Activite.analyse.module.css';
  * Chargé au clic seulement — on n'en ouvre qu'un, parfois aucun.
  */
 export function DetailDeLaPart(
-  { part, annee, titre }: {
+  { part, periode, titre }: {
     readonly part: PartOuverte;
-    readonly annee: number;
+    readonly periode: Periode;
     /**
      * Au téléphone, le panneau qui monte du bas ne montre pas l'en-tête du
      * dialogue (sa poignée le ferme) : le nom de la part s'écrit alors dans
@@ -44,22 +45,29 @@ export function DetailDeLaPart(
           <p className={st.titreCarte} style={{ fontSize: 18, marginTop: 4 }} aria-hidden="true">{titre.nom}</p>
         </div>
       )}
-      <Contenu part={part} annee={annee} />
+      <Contenu part={part} periode={periode} />
     </>
   );
 }
 
-function Contenu({ part, annee }: { readonly part: PartOuverte; readonly annee: number }) {
+/*
+ * Le volet lit le résultat de la MÊME période que le héros (lot 52 quater) :
+ * un clic sur la part de juin qui ouvrirait l'année montrerait un autre
+ * nombre que celui qu'on vient de toucher.
+ */
+function Contenu({ part, periode }: { readonly part: PartOuverte; readonly periode: Periode }) {
   const faits = useFaits((e) => e.faits);
-  const b = useMemo(() => beneficeNetDeLAnnee(faits, annee), [faits, annee]);
+  const b = useMemo(() => beneficeNetDeLaPeriode(faits, periode), [faits, periode]);
   if (part === 'journee') return <DetailJournee />;
   if (b.statut === 'refuse') return <p className={st.indication}>{b.motif}</p>;
+  const annee = Number(b.valeur.au.slice(0, 4));
+  const exercice = periode.pas === 'exercice';
   switch (part) {
     case 'benefice': return <DetailBenefice b={b.valeur} />;
-    case 'cotisations': return <DetailCotisations b={b.valeur} annee={annee} />;
+    case 'cotisations': return <DetailCotisations b={b.valeur} annee={annee} exercice={exercice} />;
     case 'formation': return <DetailFormation b={b.valeur} />;
-    case 'impot': return <DetailImpot b={b.valeur} annee={annee} />;
-    case 'cfe': return <DetailCfe b={b.valeur} annee={annee} />;
+    case 'impot': return <DetailImpot b={b.valeur} />;
+    case 'cfe': return <DetailCfe b={b.valeur} annee={annee} repartie={periode.pas === 'trimestre' || periode.pas === 'mois'} />;
     case 'depenses': return <DetailDepenses b={b.valeur} />;
   }
 }
@@ -92,7 +100,7 @@ function DetailBenefice({ b }: { readonly b: BeneficeNet }) {
         {lignes.map(([nom, v]) => (
           <div key={nom}><dt>− {nom}</dt><dd>{v === null ? 'avant impôt' : <Montant>{eur(v)}</Montant>}</dd></div>
         ))}
-        <div className={st.totalEquation}><dt>= Revenu net</dt><dd><Montant>{eur(c.benefice)}</Montant></dd></div>
+        <div className={st.totalEquation}><dt>= Résultat net</dt><dd><Montant>{eur(c.benefice)}</Montant></dd></div>
       </dl>
       <p className={st.indication}>
         Soit <Montant>{eur(c.benefice / b.mois)}</Montant> par mois sur {b.mois} mois. C’est de l’argent compté en
@@ -107,9 +115,14 @@ function DetailBenefice({ b }: { readonly b: BeneficeNet }) {
  * Le taux légal de chaque mois, sur ce qui a été encaissé ce mois-là — puis
  * les mois à venir, au leur : la fin de l'ACRE se voit avant de coûter.
  */
-function DetailCotisations({ b, annee }: { readonly b: BeneficeNet; readonly annee: number }) {
+function DetailCotisations(
+  { b, annee, exercice }: { readonly b: BeneficeNet; readonly annee: number; readonly exercice: boolean }
+) {
   const faits = useFaits((e) => e.faits);
-  const c = useMemo(() => cotisationsMoisParMois(faits, annee), [faits, annee]);
+  const c = useMemo(
+    () => cotisationsMoisParMois(faits, annee, new Date(), exercice ? null : { du: b.du, au: b.au }),
+    [faits, annee, exercice, b.du, b.au]
+  );
   const aujourdhui = dateDuJour();
   const constates = c.lignes.filter((l) => l.nature === 'constate');
   const attendus = regrouper(c.lignes.filter((l) => l.nature === 'attendu'));
@@ -200,9 +213,9 @@ function DetailFormation({ b }: { readonly b: BeneficeNet }) {
 }
 
 /** La méthode, et ce qu'elle engage : versement libératoire, barème au taux de l'année, ou rien de calculable. */
-function DetailImpot({ b, annee }: { readonly b: BeneficeNet; readonly annee: number }) {
+function DetailImpot({ b }: { readonly b: BeneficeNet }) {
   const faits = useFaits((e) => e.faits);
-  const d = useMemo(() => detailImpot(faits, annee), [faits, annee]);
+  const d = useMemo(() => detailImpotEntre(faits, b.du, b.au), [faits, b.du, b.au]);
   const impot = b.composition.impot;
   return (
     <div className={st.detail}>
@@ -221,7 +234,7 @@ function DetailImpot({ b, annee }: { readonly b: BeneficeNet; readonly annee: nu
       {d.bareme !== null && (d.bareme.taux.statut === 'refuse'
         ? (
           <p className={st.alerte}>
-            ◇ <span><b>Avant impôt</b>&nbsp;: {d.bareme.taux.motif} Le revenu net ne compte pas un impôt deviné — renseigne
+            ◇ <span><b>Avant impôt</b>&nbsp;: {d.bareme.taux.motif} Le résultat net ne compte pas un impôt deviné — renseigne
               ton foyer dans Réglages › Paramètres fiscaux.</span>
           </p>
         )
@@ -241,12 +254,19 @@ function DetailImpot({ b, annee }: { readonly b: BeneficeNet; readonly annee: nu
 }
 
 /** L'avis, ou pourquoi il n'y en a pas — exonérée ou pas encore arrivée, jamais un « 0 € » muet. */
-function DetailCfe({ b, annee }: { readonly b: BeneficeNet; readonly annee: number }) {
+function DetailCfe(
+  { b, annee, repartie }: { readonly b: BeneficeNet; readonly annee: number; readonly repartie: boolean }
+) {
   const faits = useFaits((e) => e.faits);
   const c = useMemo(() => cfeDeLAnnee(faits, annee), [faits, annee]);
   return (
     <div className={st.detail}>
       <p className={st.num}><Montant>{eur(b.composition.cfe)}</Montant></p>
+      {repartie && c.avis.length > 0 && (
+        <p className={st.indication}>
+          ◇ <b>Répartie</b>&nbsp;: la part de la période, au prorata de ce que tu y as encaissé. L’avis, lui, est annuel.
+        </p>
+      )}
       {c.avis.length > 0
         ? (
           <ul className={st.lignes}>

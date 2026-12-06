@@ -134,13 +134,12 @@ describe('la navigation du lot 51', () => {
     expect(screen.queryByRole('button', { name: 'Mois précédent' })).toBeNull();
   });
 
-  /* Lot 49 : la bascule « 12 mois à venir | Année N » remplace le sélecteur
-     d'année de la Trésorerie — une seule commande de période, comme la maquette. */
-  it('#/tresorerie porte sa bascule de période ; le flux dit le mois courant', async () => {
+  /* Lot 52 quater : la Trésorerie ne dit plus que l'instant t — sa vue Année
+     a déménagé dans l'Analyse, avec la commande de période. */
+  it('#/tresorerie n’a plus de commande de période', async () => {
     await ouvrir('#/tresorerie');
-    const periode = await screen.findByRole('navigation', { name: 'Période' });
-    expect(within(periode).getByRole('link', { name: '12 mois à venir' })).toBeTruthy();
-    expect(within(periode).getByRole('link', { name: /^Année \d{4}$/u })).toBeTruthy();
+    await screen.findByRole('heading', { name: 'Ce qui est dû' }, { timeout: 3000 });
+    expect(screen.queryByRole('navigation', { name: 'Période' })).toBeNull();
     expect(screen.queryByRole('combobox', { name: 'Année' })).toBeNull();
   });
 
