@@ -118,7 +118,7 @@ describe('la période de l’Analyse', () => {
     const h = screen.getByText('Résultat net après impôt').closest('section') as HTMLElement;
     expect(texte(h)).toMatch(/juin 2026, au 10 juin/u);
     expect(texte(h)).not.toMatch(/par mois/u);
-    expect(texte(await carte('Chiffre d’affaires facturé et encaissé'))).toMatch(/Période : juin 2026/u);
+    expect(texte(await carte('Chiffre d’affaires réalisé et encaissé'))).toMatch(/Période : juin 2026/u);
     expect(texte(await carte('Seuil de CA du régime micro'))).toMatch(/Exercice 2026/u);
     expect(texte(await carte('Créances clients'))).toMatch(/Situation au 10 juin/u);
     expect(texte(await carte('TJM\u00a0: du brut au net'))).toMatch(/Prévisionnel 12 mois/u);
@@ -145,7 +145,7 @@ describe('la période de l’Analyse', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Depuis la création' }));
     expect(texte(await carte('Seuil de CA du régime micro'))).toMatch(/Sans objet depuis la création/u);
     expect(texte(await carte('Comparaison N−1'))).toMatch(/Sans objet/u);
-    const graphe = within(await carte('Chiffre d’affaires facturé et encaissé')).getByRole('img');
+    const graphe = within(await carte('Chiffre d’affaires réalisé et encaissé')).getByRole('img');
     expect(graphe.getAttribute('aria-label')).toMatch(/exercice par exercice depuis 2025/u);
   });
 });
@@ -182,7 +182,7 @@ describe('les cartes de l’Analyse', () => {
 
   it('dessine le réalisé et l’encaissé, février repris de ses factures', async () => {
     ouvrir();
-    const c = await carte('Chiffre d’affaires facturé et encaissé');
+    const c = await carte('Chiffre d’affaires réalisé et encaissé');
     const graphe = within(c).getByRole('img', { name: /Réalisé et encaissé hors taxes/ });
     expect(espaces(graphe.getAttribute('aria-label') ?? '')).toMatch(/février 2 080 €/u);
     // « Signé » se lit sur le réalisé : août n'encaisse que le travail de juin.
