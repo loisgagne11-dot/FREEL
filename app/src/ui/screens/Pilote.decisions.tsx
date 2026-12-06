@@ -60,42 +60,33 @@ export function ATraiter({ sujets }: { sujets: readonly SujetATraiter[] | null }
   );
 }
 
-/** Une décision : sa gravité, son intitulé, son contexte, son action. */
+/**
+ * Une décision, en ligne compacte comme la maquette (`pilote-telephone.html`) :
+ * l'intitulé, puis une sous-ligne qui commence par l'état — un signe et un
+ * mot, la couleur seule n'excluant personne — et dit le contexte en entier,
+ * puis l'action à droite.
+ *
+ * La tuile de gravité et la note « levier → » du handoff sont parties
+ * (propriétaire, 6/12) : elles faisaient chaque ligne deux fois plus haute que
+ * la maquette, et le levier, tronqué, ne se lisait pas au téléphone. Les trois
+ * leviers qui étaient des conseils (seuil de TVA, plafond du micro, barème)
+ * sont entrés dans le contexte ; les autres disaient ce que l'action ouvre.
+ */
 function Sujet({ sujet: s }: { readonly sujet: SujetATraiter }) {
-  const { intitule, contexte, action, levier } = formuler(s);
+  const { intitule, contexte, action } = formuler(s);
+  const [signe, etat, ton] = s.gravite === 'retard' ? ['▲', 'en retard', styles.graviteRetard]
+    : s.gravite === 'a_faire' ? ['◇', 'à faire', styles.graviteAFaire]
+      : ['○', 'information', styles.graviteInfo];
   return (
-    <li className={`${styles.sujet} ${s.gravite === 'retard' ? styles.sujetRetard : ''}`}>
-      <span
-        className={`${styles.puce} ${
-          s.gravite === 'retard' ? styles.puceRetard
-          : s.gravite === 'a_faire' ? styles.puceAFaire
-          : styles.puceInfo
-        }`}
-        aria-hidden="true"
-      />
+    <li className={styles.sujet}>
       <div className={styles.sujetCorps}>
-        <span className={styles.sujetIntitule}>
-          {intitule}
-          {/* Le libellé porte déjà la quantité quand elle compte ; on
-              n'affiche pas « 1 » qui n'apprendrait rien. */}
-          <span className={`${styles.sujetGravite} ${
-            s.gravite === 'retard' ? styles.graviteRetard
-            : s.gravite === 'a_faire' ? styles.graviteAFaire : styles.graviteInfo}`}>
-            {s.gravite === 'retard' ? 'En retard'
-              : s.gravite === 'a_faire' ? 'À faire' : 'Information'}
-          </span>
+        <span className={styles.sujetIntitule}>{intitule}</span>
+        {/* Le contexte n'est PAS tronqué : un essai coupait la règle de dépôt
+            de la TVA par initiale (« de A à H, ou d… ») en plein milieu. */}
+        <span className={styles.sujetContexte}>
+          <span className={`${styles.sujetGravite} ${ton}`}><span aria-hidden="true">{signe} </span>{etat}</span>
+          {contexte === '' ? null : <> · <Montant>{contexte}</Montant></>}
         </span>
-        {/* Le contexte d'un sujet porte des montants dans sa phrase
-            (« 5 250 € impayés, dont 43 jours de retard »). La phrase
-            entière est donc masquée : y découper le montant
-            demanderait au domaine de séparer prose et chiffres, ce
-            qui n'est pas son rôle. Le survol la révèle. */}
-        <span className={styles.sujetContexte} title={contexte}>
-          <Montant>{contexte}</Montant>
-        </span>
-        {/* Ce que l'application a déjà préparé pour agir — la ligne
-            « levier → » du handoff. */}
-        {levier !== null && <span className={styles.sujetLevier} title={levier}>levier → {levier}</span>}
       </div>
       <a className={styles.sujetAction} href={adresseDuSujet(s.id, s.ecran, s.donnees)}>{action}</a>
     </li>

@@ -72,6 +72,21 @@ describe('la salutation', () => {
     expect(screen.getByRole('heading', { name: /À faire/ })).toBeTruthy();
   });
 
+  /* La ligne compacte de la maquette (propriétaire, 6/12) : l'état ouvre la
+     sous-ligne, plus de note « levier → » ; le conseil du plafond, qui était
+     un levier, est dans le contexte. */
+  it('écrit l’état en tête de la sous-ligne, sans « levier → », et garde le conseil du plafond', () => {
+    render(<ATraiter sujets={[{
+      id: 'plafond-micro', ecran: 'argent', gravite: 'a_faire', nombre: 1,
+      donnees: { ca: 70000, plafond: 77700, depasse: false }
+    }] as never} />);
+    const ligne = screen.getByText(/Plafond du régime micro proche/).closest('li');
+    const texte = ligne?.textContent ?? '';
+    expect(texte).toMatch(/◇ à faire · /u);
+    expect(texte).toMatch(/deux années de suite, oui/u);
+    expect(texte).not.toMatch(/levier/u);
+  });
+
   it('dit que rien ne réclame d’attention quand la liste est connue et vide', () => {
     render(<ATraiter sujets={[]} />);
     expect(screen.getByText(/Rien ne réclame ton attention/)).toBeTruthy();

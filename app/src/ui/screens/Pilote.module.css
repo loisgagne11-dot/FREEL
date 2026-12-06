@@ -109,7 +109,7 @@
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 0;
   margin: 12px 0 0;
   padding: 0;
 }
@@ -124,41 +124,18 @@
 }
 .decisions .compteur { text-transform: none; letter-spacing: 0; }
 
+/* Une ligne par décision, séparées d'un filet comme les autres listes de la
+   grille (maquette) : plus de carte bordée par ligne. */
 .sujet {
   display: grid;
-  /* La puce et l'action gardent leur largeur, le corps absorbe le reste et
-     peut rétrécir : c'est ce qui évite tout débordement en portrait. */
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: start;
+  /* Le corps absorbe la largeur et peut rétrécir ; l'action garde la sienne. */
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
   gap: 12px;
-  padding: 12px 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  background: var(--panel);
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
 }
-
-/* Une décision en retard se détache, comme la carte « urgente » du handoff :
-   un liseré et un fond rouges, sans crier sur toute la liste. */
-.sujetRetard { border-color: var(--red-line); }
-
-
-
-/* La tuile de gravité, à la place de l'icône du handoff : un carré teinté et
-   son point — la gravité se lit aussi dans l'étiquette, pour qui ne distingue
-   pas les couleurs. */
-.puce {
-  width: 30px;
-  height: 30px;
-  border-radius: 9px;
-  flex: none;
-  display: grid;
-  place-items: center;
-}
-.puce::after { content: ''; width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
-
-.puceRetard { color: var(--red); background: var(--red-soft); }
-.puceAFaire { color: var(--amber); background: var(--amber-soft); }
-.puceInfo { color: var(--blue); background: var(--blue-soft); }
+.sujet:first-child { border-top: none; }
 
 .sujetCorps {
   display: flex;
@@ -168,46 +145,22 @@
 }
 
 .sujetIntitule {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  flex-wrap: wrap;
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 560;
   color: var(--text);
 }
 
-/* La gravité est écrite, pas seulement colorée : la couleur seule exclut les
-   personnes qui ne la distinguent pas. */
-.sujetGravite {
-  font-size: 10.5px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  font-weight: 600;
-}
+/* L'état est écrit, pas seulement coloré, et ouvre la sous-ligne
+   (« ▲ en retard · 1 200 € impayés… ») comme dans la maquette. */
+.sujetGravite { font-weight: 600; }
 .graviteRetard { color: var(--red); }
 .graviteAFaire { color: var(--amber); }
 .graviteInfo { color: var(--blue); }
 
 .sujetContexte {
-  font-size: 12px;
+  font-size: 12.5px;
   color: var(--muted);
   line-height: 1.5;
-  /* PAS TRONQUÉ. Un essai l'avait coupé à deux lignes : la règle de dépôt de la
-     TVA par initiale (« de A à H, ou d… ») s'arrêtait en plein milieu, ce qui
-     est pire qu'une consigne longue. Seule la note « levier » se tronque. */
-}
-
-/* « levier → … » : ce que l'application a préparé. En chasse fixe et en
-   retrait, comme le handoff — c'est une note de l'outil, pas une consigne. */
-.sujetLevier {
-  font-family: var(--mono, ui-monospace, monospace);
-  font-size: 11px;
-  color: var(--muted-2);
-  line-height: 1.5;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 /* Le bloc principal : sa hauteur est réservée pendant le chargement de ses
@@ -245,6 +198,6 @@
 /* Au téléphone, l'action passe sous le texte : « Renseigner ma plateforme »,
    à côté, réduisait le corps à un mot par ligne (vu à 390 px le 20/11). */
 @media (max-width: 480px) {
-  .sujet { grid-template-columns: auto minmax(0, 1fr); }
-  .sujetAction { grid-column: 2; justify-self: start; }
+  .sujet { grid-template-columns: minmax(0, 1fr); }
+  .sujetAction { justify-self: start; }
 }
