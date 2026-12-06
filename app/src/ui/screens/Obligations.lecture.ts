@@ -438,3 +438,33 @@ export function montantLisible(o: Obligation, formater: (n: number) => string): 
   if (m === null || m.statut === 'refuse') return '—';
   return m.statut === 'hypothese' ? `≈ ${formater(m.valeur)}` : formater(m.valeur);
 }
+
+/**
+ * « À déclarer, à payer », la case du Pilote (`pilote-telephone.html`) : les
+ * prochaines obligations qui attendent quelque chose, LES MÊMES que la liste
+ * d'Obligations — une ligne par période, avec sa pastille et son montant.
+ *
+ * Elle lisait la ventilation du dû par nature (`LigneDuDu`) : « URSSAF et
+ * formation 1 684,80 € » le 10 juin, sans « ≈ » alors que le trimestre
+ * n'était pas fini, et sans dire qu'il restait à déclarer. Le dû par nature
+ * n'a pas d'état de déclaration ; l'obligation, si — et son montant est le
+ * même calcul (1 684,80 + 285,12 d'impôt prélevé avec = 1 969,92, test nommé).
+ *
+ * Écartées : les pièces et les formalités, qui ne se déclarent ni ne se
+ * paient (le titre de la case les démentirait), et ce que l'application ne
+ * suit pas — une ligne « Non suivie » ne demande rien qu'elle sache dire.
+ * Un montant inconnu reste : une obligation sans taux est due quand même, et
+ * la masquer parce qu'on ne sait pas la chiffrer serait taire une échéance.
+ */
+export function aDeclarerAPayer(obligations: readonly Obligation[], nombre = 3): readonly Obligation[] {
+  return obligations
+    .filter((o) => o.declaration !== undefined || o.paiement !== undefined)
+    .filter((o) => o.dossier !== 'piece' && o.dossier !== 'formalite')
+    .filter((o) => {
+      const e = etapeQuiAttend(o);
+      return e !== null && e.etat !== 'non_suivi';
+    })
+    .slice()
+    .sort((a, b) => dateDe(a).localeCompare(dateDe(b)))
+    .slice(0, nombre);
+}

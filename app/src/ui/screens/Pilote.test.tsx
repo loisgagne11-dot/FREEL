@@ -94,7 +94,7 @@ describe('la composition du Pilote', () => {
       'Disponible',
       'Ton disponible, douze mois devant',
       'Activité',
-      'Prochaines échéances',
+      'À déclarer, à payer',
       'À faire'
     ]);
   });

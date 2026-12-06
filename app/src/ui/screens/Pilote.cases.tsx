@@ -3,14 +3,24 @@ import type { SujetATraiter } from '../../domain/calculs/aTraiter';
 import type { Faits } from '../../state/schema';
 import { etatDuCarnet } from '../../state/selecteurs.carnet';
 import { type TresorerieDouzeMois, tresorerieDouzeMois } from '../../state/selecteurs.tresorerie';
+import { obligationsEntre } from '../../state/selecteurs.obligations';
 import { useFaits } from '../../state/store';
+import { decaler } from '../../domain/calculs/calendrier';
+import type { DateISO } from '../../domain/types';
+import { dateDuJour } from '../../state/selecteurs';
+import { SIGNES } from '../components/Statut';
 import { cheminMonotone } from '../components/courbe';
 import { Montant } from '../components/Montant';
 import { VerserSurMonCompte } from '../components/VerserSurMonCompte';
 import { eur, formaterJours } from '../format';
 import { MOIS_COURTS, jourEtMoisLong, rangDuMois, titreDuCarnet } from './Activite.missions.titre';
+import { aDeclarerAPayer, dateDe, etapeQuiAttend, montantLisible, pastilleDe } from './Obligations.lecture';
+import { signeAffiche } from './Obligations.signe';
 import { moisEtAnnee, moisSeul } from './Tresorerie.lecture';
 import styles from './Pilote.cases.module.css';
+
+/** L'horizon de la liste d'Obligations : la case en montre le début, pas une autre liste. */
+const HORIZON_JOURS = 366;
 
 const ATraiter = lazy(() => import('./Pilote.decisions').then((m) => ({ default: m.ATraiter })));
 
@@ -69,7 +79,7 @@ export function Cases({ sujets }: { readonly sujets: readonly SujetATraiter[] | 
     <div className={styles.grille}>
       <CaseDouzeMois t={t} />
       <CaseActivite />
-      <CaseEcheances t={t} />
+      <CaseEcheances />
       {/* Une cellule à part : la carte des décisions porte une règle de page
           (`grid-column: 1 / -1`, d'avant le lot 52) qui la sortirait de la
           grille et laisserait un trou à côté des échéances. */}
@@ -197,44 +207,61 @@ function CaseActivite() {
   );
 }
 
-function CaseEcheances({ t }: { readonly t: TresorerieDouzeMois }) {
-  const prochaines = t.du
-    .filter((l) => l.prochaine !== null && l.montant > 0)
-    .sort((a, b) => String(a.prochaine).localeCompare(String(b.prochaine)))
-    .slice(0, 3);
-  const nom = { urssaf: 'URSSAF et formation', impot: 'Impôt sur le revenu', tva: 'TVA', cfe: 'CFE' } as const;
+function CaseEcheances() {
+  const faits = useFaits((e) => e.faits);
+  const aujourdhui = dateDuJour();
+  const lignes = useMemo(
+    () => aDeclarerAPayer(obligationsEntre(faits, '1970-01-01' as DateISO, decaler(aujourdhui, HORIZON_JOURS), aujourdhui)),
+    [faits, aujourdhui]
+  );
   return (
     <section className={styles.case} aria-labelledby="case-echeances">
       <div className={styles.entete}>
-        <h2 id="case-echeances" className={styles.titre}>Prochaines échéances</h2>
-        <a className={styles.lien} href="#/obligations">Tout voir</a>
+        <h2 id="case-echeances" className={styles.titre}>À déclarer, à payer</h2>
+        <a className={styles.lien} href="#/obligations">Tout</a>
       </div>
-      {prochaines.length === 0
-        ? <p className={styles.texte}>Aucune échéance datée à venir.</p>
+      {lignes.length === 0
+        ? <p className={styles.texte}>Rien à déclarer ni à payer d’ici un an.</p>
         : (
           <ul className={styles.liste}>
-            {prochaines.map((l) => (
-              <li key={l.cle}>
-                {/* La date d'abord, comme la tuile de la maquette : on lit ce
-                    qui tombe et quand, avant ce que c'est. */}
-                <span className={styles.date} aria-hidden="true">
-                  <b>{l.prochaine === null ? '' : Number(l.prochaine.slice(8, 10))}</b>
-                  {l.prochaine === null ? '' : MOIS_COURTS[rangDuMois(l.prochaine)]}
-                </span>
-                {/* La date est dans la tuile : la redire en sous-ligne la comptait deux fois.
-                    Pour qui ne voit pas la tuile (aria-hidden), le nom porte la date. */}
-                <span className={styles.quoi}>
-                  {nom[l.cle]}
-                  <small className={styles.horsEcran}>{l.prochaine === null ? '' : jourEtMoisLong(l.prochaine, t.aujourdhui)}</small>
-                </span>
-                <span className={styles.montant}><Montant>{eur(l.montant)}</Montant></span>
-              </li>
-            ))}
+            {lignes.map((o) => {
+              const date = dateDe(o);
+              const pastille = pastilleDe(o, aujourdhui);
+              const montant = montantLisible(o, eur);
+              // Le jour d'une limite inconnue (une CA3 sans nom) ne s'invente pas.
+              const jourInconnu = etapeQuiAttend(o)?.limite.statut === 'refuse';
+              /* Le signe seulement quand l'état appelle quelque chose : la
+                 maquette écrit « ◇ à déclarer » mais « déclarable le 1ᵉʳ
+                 juillet » sans rond — un ○ devant chaque ligne à venir ne
+                 distinguerait plus rien. */
+              const signe = pastille.signe !== undefined ? signeAffiche(pastille)
+                : pastille.ton === 'neutre' ? null : SIGNES[pastille.ton];
+              return (
+                <li key={o.id}>
+                  <span className={styles.date} aria-hidden="true">
+                    <b>{jourInconnu ? '—' : Number(date.slice(8, 10))}</b>
+                    {MOIS_COURTS[rangDuMois(date)]}
+                  </span>
+                  <span className={styles.quoi}>
+                    <span className={styles.horsEcran}>{jourEtMoisLong(date, aujourdhui)} — </span>
+                    {o.libelle}
+                    <small>
+                      {signe === null ? null : <span className={styles.signe} aria-hidden="true">{signe}</span>}
+                      {minusculeInitiale(pastille.libelle)}
+                    </small>
+                  </span>
+                  <span className={styles.montant}>{montant === '—' ? '—' : <Montant>{montant}</Montant>}</span>
+                </li>
+              );
+            })}
           </ul>
         )}
     </section>
   );
 }
+
+/** « Déclarable le 1ᵉʳ juillet » se lit en sous-ligne : « déclarable le 1ᵉʳ juillet ». */
+const minusculeInitiale = (s: string): string => s.charAt(0).toLocaleLowerCase('fr') + s.slice(1);
 
 /**
  * Les gestes fréquents, sous le chiffre — au téléphone seulement
