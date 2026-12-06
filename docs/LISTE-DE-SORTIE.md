@@ -690,7 +690,7 @@ l'affichage et la reprise.
 
 **Lot 45** (raccourcis clavier, PR **#409**, à fusionner après #408) : **fait le 6/12** — aide par « ? » (panneau latéral, chargé au premier « ? » par l'écouteur déjà posé), interrupteur de Réglages › Affichage, aucun raccourci au téléphone (sans interrupteur, des raccourcis d'une lettre resteraient incoupables), cinq mutations qui tombent, captures `raccourcis-aide` et `reglages-affichage` relues, inventaires portés. **Reste, dans l'ordre** : lots 43 bis (poids des frais sur Achats, **planche à soumettre**) et 43 ter (barème TNS 2027, avant juin 2027) ; le lot 32 attend l'export du propriétaire ; 52 (◐) à relire contre 52 bis à quater ; sécurités 60 et 61 attendent les décisions 22 et 23. Le lot 47 reste ⏸.
 
-**Pièges** : le morceau différé d'Outils pèse 39,3 Ko pour 40 — au prochain ajout, **extraire** (charger le comparateur à la demande), jamais relever ; l'entrée 79,0 Ko pour 80. Tout « € » affiché passe par `<Montant>` (contrôle de confidentialité). Un refus de calcul est un état (`role="status"`), pas une alerte : le jeu d'essai refuse tout `role="alert"`. La démonstration est datée du jour : pour capturer une semaine pleine ou le comparateur sans abstention, horloge fixée et faits retouchés dans `localStorage` (script de capture jetable, hors dépôt). Aucun `Co-Authored-By` nommant un modèle.
+**Pièges** : le morceau différé d'Outils pèse 39,3 Ko pour 40 — au prochain ajout, **extraire** (charger le comparateur à la demande), jamais relever ; l'entrée **79,6 Ko pour 80** après le lot 45 : au prochain ajout dans l'entrée, extraire. Tout « € » affiché passe par `<Montant>` (contrôle de confidentialité). Un refus de calcul est un état (`role="status"`), pas une alerte : le jeu d'essai refuse tout `role="alert"`. La démonstration est datée du jour : pour capturer une semaine pleine ou le comparateur sans abstention, horloge fixée et faits retouchés dans `localStorage` (script de capture jetable, hors dépôt). Aucun `Co-Authored-By` nommant un modèle.
 
 ### État de reprise (6/12, soir) — à lire en premier par la session qui reprend
 
@@ -995,6 +995,7 @@ le test mord.
 | Onboarding de première ouverture | ✅ | Accueil et bandeau de démonstration | 26 |
 | Recherche globale | ✅ | ⌘K / Ctrl K : factures (brouillons compris), clients, missions, dépenses ; montant par valeur | 6 |
 | Raccourcis clavier | ✅ | `?` aide, `/` et Ctrl K recherche, `n` Nouveau, `g` + lettre pour chaque écran ; interrupteur dans Réglages › Affichage ; aucun au téléphone | 45 |
+| Rapport PDF de synthèse (`exportPDFReport` de l'ancienne version) | ⬜ à arbitrer | Absent : relevé au lot 45 en retirant sa touche `e` ; l'Analyse et le compte rendu en tiennent lieu à l'écran, aucun document d'ensemble ne s'exporte | — |
 | Conseils automatiques (`getInsights`) | ⬜ | Aucun | 36 |
 | Écart du CA encaissé de l'année : quelle ligne l'explique | ⬜ à vérifier | Données réelles du propriétaire, hors dépôt (décision 12) | 32 |
 | Reprise de l'ancienne application à refaire | ⬜ à vérifier | Action du propriétaire ; la répartition jour par jour entre clients d'une mission n'est pas reprise (lot 31) | 31, 32 |
