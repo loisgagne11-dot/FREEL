@@ -13,7 +13,7 @@ import { useSyncExternalStore } from 'react';
  * Obligations porte la même règle en propre (`useTelephone`, lot 53) ; la
  * réunir ici toucherait cet écran hors du lot de l'Analyse — signalé.
  */
-const TELEPHONE = '(max-width: 760px)';
+export const TELEPHONE = '(max-width: 760px)';
 
 export function useTelephone(): boolean {
   return useSyncExternalStore(

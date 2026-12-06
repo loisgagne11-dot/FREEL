@@ -62,3 +62,19 @@
   font-weight: 400;
   color: var(--muted);
 }
+
+/* Les touches de l'aide des raccourcis : le dessin de l'aide ouverte par « ? »
+   (`AideRaccourcis.module.css`), réduit à la taille du texte d'aide. */
+.touche {
+  display: inline-block;
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 5px;
+  border: 1px solid var(--line-2);
+  border-bottom-width: 2px;
+  font-family: var(--mono);
+  font-size: 11px;
+  text-align: center;
+  color: var(--text);
+  background: var(--card-a);
+}

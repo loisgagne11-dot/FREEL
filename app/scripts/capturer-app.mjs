@@ -310,7 +310,11 @@ const VUES = [
     avantDOuvrir: 'h3:has-text("À choisir")', ouvrir: ['Garder ce que j’ai ici'],
     attendre: 'text=Télécharger la version que tu écartes' },
   /* Affichage (lot 51) : la maquette `navigation.html` en est la référence. */
-  { hash: '#/reglages/affichage', nom: 'reglages-affichage', attendre: 'text=Le thème choisi reste mémorisé' }
+  { hash: '#/reglages/affichage', nom: 'reglages-affichage', attendre: 'text=Le thème choisi reste mémorisé' },
+  /* Raccourcis clavier (lot 45) : la planche `raccourcis.html`. L'écouteur est
+     posé au repos : on attend le rendu de l'écran avant de taper « ? ». */
+  { hash: '#/pilote', nom: 'raccourcis-aide', attendre: 'main h1', frappe: '?',
+    apres: '[role="dialog"][aria-modal="true"]', cadre: true, bureauSeul: true }
 ];
 
 /**
@@ -591,6 +595,8 @@ for (const theme of THEMES) {
   await contexte.route(`${PROJET_FACTICE}/**`, (route) => repondreCommeLeProjet(route, page));
 
   for (const vue of vues) {
+    /* `bureauSeul` : ce qui n'existe pas au téléphone (les raccourcis). */
+    if (vue.bureauSeul === true && LARGEUR < 761) continue;
     erreurs.length = 0;
     projetCourant = vue.compte?.projet ?? 'pret';
     /* Un envoi qui ne finit pas (« Envoi… ») garde une requête ouverte :
@@ -722,6 +728,17 @@ for (const theme of THEMES) {
     /* `clic` : un geste avant la photo, pour les panneaux qu'aucune adresse n'ouvre
        (le détail d'une dépense). Un clic sans cible est une capture manquée, pas
        une photo de l'écran d'avant. */
+    /* `frappe` : une touche pressée sur la page, pour ce que seul le clavier
+       ouvre (l'aide des raccourcis, « ? »). Même règle que `clic` : rien
+       d'arrivé, c'est une capture manquée. */
+    if (vue.frappe) {
+      await page.locator('body').click({ position: { x: 1, y: 1 } }).catch(() => {});
+      await page.keyboard.press(vue.frappe);
+      const arrive = await page.waitForSelector(vue.apres, { timeout: 8000 }).then(() => true).catch(() => false);
+      if (!arrive) { manquees.push(`${theme}-${vue.nom} (la touche « ${vue.frappe} » n’a rien ouvert)`); continue; }
+      await page.waitForTimeout(400);
+    }
+
     if (vue.clic) {
       const clique = await page.locator(vue.clic).first().click({ timeout: 5000 }).then(() => true).catch(() => false);
       if (!clique) { manquees.push(`${theme}-${vue.nom} (« ${vue.clic} » introuvable)`); continue; }

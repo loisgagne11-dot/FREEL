@@ -1,0 +1,47 @@
+/* Mesures de la planche `docs/design/direction/raccourcis.html`. */
+
+.groupe {
+  margin: 14px 0 4px;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted-2);
+}
+
+section:first-child > .groupe { margin-top: 0; }
+
+.liste { margin: 0; }
+
+.ligne {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--text);
+}
+
+.ligne dt, .ligne dd { margin: 0; }
+
+.touche {
+  display: inline-block;
+  min-width: 22px;
+  padding: 2px 7px;
+  margin-left: 4px;
+  border-radius: 6px;
+  border: 1px solid var(--line-2);
+  border-bottom-width: 2px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  text-align: center;
+  color: var(--text);
+  background: var(--card-a);
+}
+
+.puis { margin-left: 4px; font-size: 12px; color: var(--muted); }
+
+.note { margin: 14px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); }

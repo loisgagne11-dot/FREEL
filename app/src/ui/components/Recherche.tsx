@@ -1,4 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import { EVENEMENT_RACCOURCI, surMac, type ActionRaccourci } from '../raccourcis.evenement';
 import styles from './Recherche.module.css';
 
 /**
@@ -21,9 +22,6 @@ import styles from './Recherche.module.css';
 
 const Palette = lazy(() => import('./Recherche.palette'));
 
-/** ⌘ sur Mac, Ctrl ailleurs : afficher ⌘K à qui n'a pas cette touche est faux. */
-const surMac = (): boolean =>
-  typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
 export function Recherche() {
   const [ouverte, setOuverte] = useState(false);
@@ -38,8 +36,17 @@ export function Recherche() {
         setOuverte((o) => !o);
       }
     }
+    // `/` (lot 45) passe par le Shell, qui a vérifié qu'on n'écrit pas dans
+    // un champ ; ⌘K reste ici, parce qu'il doit marcher même depuis un champ.
+    function surRaccourci(e: Event): void {
+      if ((e as CustomEvent<ActionRaccourci>).detail?.type === 'chercher') setOuverte(true);
+    }
     window.addEventListener('keydown', surTouche);
-    return () => window.removeEventListener('keydown', surTouche);
+    window.addEventListener(EVENEMENT_RACCOURCI, surRaccourci);
+    return () => {
+      window.removeEventListener('keydown', surTouche);
+      window.removeEventListener(EVENEMENT_RACCOURCI, surRaccourci);
+    };
   }, []);
 
   const fermer = useCallback(() => {

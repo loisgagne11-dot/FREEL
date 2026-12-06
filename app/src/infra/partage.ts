@@ -19,7 +19,7 @@ export type IssuePartage = 'partage' | 'annule' | 'indisponible';
 
 interface NavigateurPartage {
   readonly canShare?: (donnees: { files: File[] }) => boolean;
-  readonly share?: (donnees: { files: File[]; title?: string }) => Promise<void>;
+  readonly share?: (donnees: { files: File[]; title?: string; text?: string }) => Promise<void>;
 }
 
 /** Le navigateur sait-il envoyer CE fichier ? Un navigateur de bureau, souvent, non. */
@@ -32,10 +32,14 @@ export function peutPartagerFichier(fichier: File, nav: NavigateurPartage = navi
   }
 }
 
-export async function partagerFichier(fichier: File, nav: NavigateurPartage = navigator): Promise<IssuePartage> {
+export async function partagerFichier(
+  fichier: File, nav: NavigateurPartage = navigator, accompagnement: { readonly title?: string; readonly text?: string } = {}
+): Promise<IssuePartage> {
   if (!peutPartagerFichier(fichier, nav) || nav.share === undefined) return 'indisponible';
   try {
-    await nav.share({ files: [fichier] });
+    // L'objet et le texte : la messagerie choisie dans le menu les reprend
+    // (pas toutes — un fichier seul reste un envoi valable).
+    await nav.share({ files: [fichier], ...accompagnement });
     return 'partage';
   } catch (e) {
     // Fermer le menu lève `AbortError` : un choix, pas une panne.

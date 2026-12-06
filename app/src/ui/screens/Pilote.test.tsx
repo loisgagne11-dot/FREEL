@@ -103,7 +103,7 @@ describe('la salutation', () => {
  * dit qu'ils ne reviennent pas par la fenêtre.
  */
 describe('la composition du Pilote', () => {
-  it('met le chiffre en tête, puis les quatre cases, dans cet ordre', async () => {
+  it('met le chiffre en tête, puis les cinq cases, dans cet ordre', async () => {
     semer();
     render(<Pilote />);
     await screen.findByRole('heading', { name: /À faire/ });
@@ -113,6 +113,7 @@ describe('la composition du Pilote', () => {
       'Ton disponible, douze mois devant',
       'Activité',
       'À déclarer, à payer',
+      'Cette semaine',
       'À faire'
     ]);
   });

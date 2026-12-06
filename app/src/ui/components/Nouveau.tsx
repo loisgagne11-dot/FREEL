@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
+import { EVENEMENT_RACCOURCI, type ActionRaccourci } from '../raccourcis.evenement';
 import styles from './Nouveau.module.css';
 import menu from './Nouveau.menu.module.css';
 
@@ -27,6 +28,8 @@ const ENTREES: readonly { readonly libelle: string; readonly href: string }[] = 
   { libelle: 'Congés', href: '#/activite/conges' }
 ];
 
+const sansAccent = (t: string): string => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+
 export function Nouveau() {
   const [ouvert, setOuvert] = useState(false);
   const enveloppe = useRef<HTMLDivElement>(null);
@@ -35,6 +38,16 @@ export function Nouveau() {
 
   const elements = (): HTMLElement[] =>
     Array.from(liste.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []);
+
+  // `n`, depuis n'importe où (lot 45) : le Shell le demande par un événement,
+  // pour ne pas importer ce menu dans son paquet.
+  useEffect(() => {
+    function surRaccourci(e: Event): void {
+      if ((e as CustomEvent<ActionRaccourci>).detail?.type === 'nouveau') setOuvert(true);
+    }
+    window.addEventListener(EVENEMENT_RACCOURCI, surRaccourci);
+    return () => window.removeEventListener(EVENEMENT_RACCOURCI, surRaccourci);
+  }, []);
 
   useEffect(() => {
     if (!ouvert) return undefined;
@@ -65,6 +78,16 @@ export function Nouveau() {
       case 'Home': aller(0); break;
       case 'End': aller(items.length - 1); break;
       case 'Tab': fermer(false); break;
+      default: {
+        // L'initiale d'une entrée y mène (le motif « menu » de l'ARIA) : « n »
+        // puis « d » pour une dépense — ce que faisait « c » dans l'ancienne
+        // version, sans une touche par formulaire à retenir. Les accents ne
+        // comptent pas : « e » trouve « Encaissement », pas « Dépense ».
+        if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey) break;
+        const lettre = sansAccent(e.key);
+        const cible = items.find((el) => sansAccent(el.textContent ?? '').startsWith(lettre));
+        if (cible !== undefined) { e.preventDefault(); cible.focus(); }
+      }
     }
   }
 

@@ -101,3 +101,24 @@ export function destinatairesDuMois(
     .map(([nom, jours]) => ({ id: nom, nom, jours }))
     .sort((a, b) => b.jours - a.jours || a.nom.localeCompare(b.nom, 'fr'));
 }
+
+/**
+ * L'adresse à laquelle envoyer le compte rendu d'un destinataire.
+ *
+ * Celle du client opérationnel d'abord — c'est lui qui signe —, puis celle du
+ * client facturé quand l'opérationnel n'en a pas : une mission ordinaire n'a
+ * jamais eu à saisir l'adresse de son interlocuteur deux fois. Vide si rien
+ * de valable n'est connu ; `courrielDuCra` revalide de toute façon.
+ */
+export function adresseDuDestinataire(faits: Faits, nom: string): string {
+  for (const mission of faits.missions) {
+    for (const entite of mission.entites) {
+      const signe = entite.nom !== '' ? entite.nom : mission.clientNom;
+      if (signe !== nom) continue;
+      if (entite.email.trim() !== '') return entite.email.trim();
+      const client = faits.clients.find((c) => c.nom === mission.clientNom);
+      if (client !== undefined && client.email.trim() !== '') return client.email.trim();
+    }
+  }
+  return '';
+}

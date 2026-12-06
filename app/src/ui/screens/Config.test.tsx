@@ -13,6 +13,7 @@ import { periodesUrssafEffectives } from '../../state/selecteurs';
 import { FournisseurToasts } from '../components/Toasts';
 import { PastillesSysteme } from '../components/PastillesSysteme';
 import { CLE_STOCKAGE_THEME } from '../theme';
+import { CLE_STOCKAGE_RACCOURCIS, raccourcisActifs } from '../raccourcis';
 import { Config } from './Config';
 
 afterEach(() => { cleanup(); vi.useRealTimers(); });
@@ -533,6 +534,36 @@ describe('affichage', () => {
     await utilisateurTest().click(screen.getByRole('button', { name: /Montants masqués/ }));
     expect((screen.getByRole('switch', { name: 'Masquer les montants' }) as HTMLInputElement).checked)
       .toBe(false);
+  });
+
+  /**
+   * Coché = actifs, à l'inverse de « Masquer les montants » : un sens inversé
+   * couperait les raccourcis au moment où l'on croit les rallumer.
+   */
+  it('l’interrupteur des raccourcis écrit la préférence, dans les deux sens', async () => {
+    await afficher('affichage');
+    const interrupteur = await screen.findByRole('switch', { name: 'Raccourcis clavier' }) as HTMLInputElement;
+    expect(interrupteur.checked).toBe(true);
+    await utilisateurTest().click(interrupteur);
+    expect(localStorage.getItem(CLE_STOCKAGE_RACCOURCIS)).toBe('coupes');
+    expect(raccourcisActifs()).toBe(false);
+    expect(interrupteur.checked).toBe(false);
+    await utilisateurTest().click(interrupteur);
+    expect(raccourcisActifs()).toBe(true);
+  });
+
+  it('au téléphone, pas d’interrupteur des raccourcis', async () => {
+    const avant = window.matchMedia;
+    window.matchMedia = ((requete: string) => ({
+      matches: true, media: requete, addEventListener: () => undefined, removeEventListener: () => undefined
+    })) as unknown as typeof window.matchMedia;
+    try {
+      await afficher('affichage');
+      await screen.findByRole('switch', { name: 'Masquer les montants' });
+      expect(screen.queryByRole('switch', { name: 'Raccourcis clavier' })).toBeNull();
+    } finally {
+      window.matchMedia = avant;
+    }
   });
 });
 
