@@ -1974,3 +1974,10 @@ D'après `direction/pilote-activite.html`, `analyse-periodes.html` et `lot52quat
 | Réglages › Paramètres fiscaux | Le bloc « Foyer fiscal » en sort | ✅ |
 | Pilote, Trésorerie | « ◇ À compléter : ton foyer fiscal » à la place du versable quand le foyer manque au barème | ✅ |
 | Trésorerie › « Ce qui est dû » | CFE : « ◇ m/12 de l'avis de l'an passé » | ✅ |
+
+## Foyer incomplet : le disponible en alerte (6/12, décision du propriétaire, PR #406)
+
+| Zone | Avant | Après | État |
+|---|---|---|---|
+| Pilote (héros), Trésorerie (sous « Du solde à ce que tu peux te verser ») | « ◇ Sans ton impôt sur le revenu » en note, au Pilote en plus du bandeau « Montants sous-évalués » | Encadré ambré « ◇ Ton disponible est surévalué », ce qui manque, lien « Compléter ton foyer fiscal ». **Sans maquette** : l'encadré ambré de la planche `comptes-pieces.html` (« Non restaurable »), réutilisé ; captures soumises au propriétaire. Le bandeau du Pilote ne redit plus ce motif. Les autres mentions « ◇ » (ligne du dû, « douze mois devant », graphe) restent | ✅ |
+

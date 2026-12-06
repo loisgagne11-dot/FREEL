@@ -1465,4 +1465,4 @@ nommé ; † : éprouvée par mutation.
 
 | Nombre | Où | Avant | Maintenant |
 |---|---|---|---|
-| Disponible, foyer fiscal incomplet au barème | Pilote (héros), Trésorerie (« Du solde à ce que tu peux te verser ») | Affiché, marqué « ◇ sans ton impôt sur le revenu » | Affiché, sous une alerte « ▲ Ton disponible est surévalué » qui dit ce qui manque et mène à Réglages › Impôt (`AlerteFoyerIncomplet`) ; au Pilote, le bandeau « Montants sous-évalués » ne redit plus ce motif (test, mutation : il tombe) |
+| Disponible, foyer fiscal incomplet au barème | Pilote (héros), Trésorerie (« Du solde à ce que tu peux te verser ») | Affiché, marqué « ◇ sans ton impôt sur le revenu » | Affiché, sous une alerte « ◇ Ton disponible est surévalué » (l'impôt qui reste à mettre de côté n'y est pas retranché ; les échéances d'impôt déjà émises restent dans le dû) qui dit ce qui manque et mène à Réglages › Impôt (`AlerteFoyerIncomplet`) ; au Pilote, le bandeau « Montants sous-évalués » ne redit plus ce motif (test, mutation : il tombe) |

@@ -490,4 +490,19 @@ describe('le foyer fiscal incomplet', () => {
     expect(lien[0]?.getAttribute('href')).toBe('#/reglages/impot');
     expect(screen.queryByRole('button', { name: 'Verser sur mon compte' })).toBeNull();
   });
+
+  // Le disponible se dit surévalué, en alerte, avec le geste qui le corrige
+  // (propriétaire, 6/12).
+  it('le disponible est dit surévalué, avec le lien qui le corrige', async () => {
+    poser({
+      entreprise: { ...faitsVides().entreprise, urssafPeriodicite: 'trimestriel', versementLiberatoire: false },
+      recettes: [{
+        id: 'r', clientNom: 'Client démo', libelle: 'Mission', montant: euros(20_000), emiseLe: dateISO('2026-04-01'),
+        encaisseeLe: dateISO('2026-04-10'), modeReglement: 'virement', numero: 'F-1'
+      }]
+    });
+    render(<Tresorerie />);
+    expect(await screen.findByText('◇ Ton disponible est surévalué')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Compléter ton foyer fiscal' }).getAttribute('href')).toBe('#/reglages/impot');
+  });
 });

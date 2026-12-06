@@ -162,7 +162,7 @@ function CarteCascade({ t }: { readonly t: TresorerieDouzeMois }) {
           <div className={tr.piste} aria-hidden="true"><i className={tr.pisteSolde} style={segment(0, solde)} /></div>
         </div>
         <div>
-          <dt>− Dû, à garder de côté{t.foyerIncomplet !== null && <span className={tr.indication}> ▲ sans ton impôt sur le revenu</span>}</dt>
+          <dt>− Dû, à garder de côté{t.foyerIncomplet !== null && <span className={tr.indication}> ◇ sans ton impôt sur le revenu</span>}</dt>
           <dd><Montant>{eur(du)}</Montant></dd>
           <div className={tr.piste} aria-hidden="true">
             <i className={tr.pisteDu} style={segment(Math.max(0, solde - du), Math.max(0, solde))} />
