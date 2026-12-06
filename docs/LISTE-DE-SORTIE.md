@@ -355,14 +355,14 @@ ajouter l'adresse de l'application aux « Redirect URLs » (mot de passe oublié
 2. ✅ 6/12 (#398) — « À faire » en ligne compacte, tuile et « levier → » retirés (propriétaire).
 3. Carnet : la case Activité dit « 23,5 jours à produire », la maquette « 46 jours signés » — deux notions, à arbitrer avec le propriétaire.
 4. ✅ 6/12 (#398) — doublon retiré de `FluxCard` ; l'impôt à mettre de côté sous « Ce qui est dû ».
-5. ◐ 6/12 — le Pilote et la Trésorerie disent l'instant t (2a fait, #398) ; les périodes de l'Analyse et la vue Année : **lot 52 quater, planche à soumettre**.
+5. ✅ 6/12 — le Pilote et la Trésorerie disent l'instant t (2a fait, #398) ; les périodes de l'Analyse et la vue Année : **faits au lot 52 quater (#399)** — Exercice · Trimestre · Mois · Depuis la création, la vue Année dans l'Analyse, la Trésorerie sans commande de période.
 6. Tuile à tendance et carte héros communes (`e-hero`) non reprises : le héros est local à `Pilote.heros`.
 
 **Questions posées au propriétaire le 6/12, en une fois (sans réponse à ce jour)** : (a) point 3, « jours à produire » ou « jours signés » ; (b) point 5 et écart (1), une commande de période au Pilote, deux à la Trésorerie ; (c) point 4, loger « à mettre de côté pour l'impôt » dans « Ce qui est dû » avant de retirer le doublon de `FluxCard` ; (d) écart (3), actions rapides et leur personnalisation retirées ; (e) point 2, retirer la puce et la note « levier → » d'« À faire » pour rejoindre la ligne compacte de la maquette (état en tête de la sous-ligne, contexte jamais tronqué).
 
 **Réponses du propriétaire (6/12, verbatim)** et ce qu'elles impliquent :
-- (a) « Je préférerai voir mon pourcentage global d'occupation sur la période (l'année) couplé à mon ÇA collecté +projection » → la case Activité du Pilote change : occupation de l'année, CA encaissé, projection. **Planche à soumettre avant le code** (lot 52 quater) : définitions et sources écrites (occupation = le calcul d'« Occupation du mois » étendu à l'année — jusqu'à aujourd'hui ou année entière, à faire trancher ; encaissé BNC ; projection = la source déjà lue par le Pilote et l'Analyse).
-- (b) « ok le pilote me donne une image à l'instant t. La trésorerie aussi normalement mais dans l'analyse je dois pouvoir gérer les périodes » → **2a fait** (#398) : plus de commande de mois sur la carte du flux. **2b à dessiner** (lot 52 quater) : la vue Année de la Trésorerie et la période de toute l'Analyse — « gérer les périodes » à préciser sur la planche (année seule ? mois, trimestre ? toutes les cartes ?). La vue Année reste en place jusque-là (elle porte la capacité de versement).
+- (a) ✅ #399 — « Je préférerai voir mon pourcentage global d'occupation sur la période (l'année) couplé à mon ÇA collecté +projection » → la case Activité du Pilote change : occupation de l'année, CA encaissé, projection. **Planche à soumettre avant le code** (lot 52 quater) : définitions et sources écrites (occupation = le calcul d'« Occupation du mois » étendu à l'année — jusqu'à aujourd'hui ou année entière, à faire trancher ; encaissé BNC ; projection = la source déjà lue par le Pilote et l'Analyse).
+- (b) ✅ #399 (2b) — « ok le pilote me donne une image à l'instant t. La trésorerie aussi normalement mais dans l'analyse je dois pouvoir gérer les périodes » → **2a fait** (#398) : plus de commande de mois sur la carte du flux. **2b à dessiner** (lot 52 quater) : la vue Année de la Trésorerie et la période de toute l'Analyse — « gérer les périodes » à préciser sur la planche (année seule ? mois, trimestre ? toutes les cartes ?). La vue Année reste en place jusque-là (elle porte la capacité de versement).
 - (c) « ok » → fait (#398) : « À te verser » et « Verser » retirés du flux ; l'impôt à mettre de côté sous « Ce qui est dû » ; « il manque … pour ton besoin » dans la carte du solde.
 - (d) « ok » → acté : les actions rapides et leur personnalisation restent retirées.
 - (e) « ok » → fait (#398) : « À faire » en ligne compacte, sans tuile ni « levier → » ; trois conseils entrés dans le contexte.
@@ -678,6 +678,26 @@ l'affichage et la reprise.
 | Jalons réglementaires dans la frise (et plus seulement les échéances saisies), aux dates du relevé ci-dessus, source citée dans le code, report au jour ouvré | ✅ 20/11 — dans `obligationsEntre`, sources citées, report au jour ouvré ; sur la frise d'Obligations (lot 53, phase 3) |
 | TVA : calendrier de la CA3 (entreprise individuelle par initiale), fin du régime simplifié au 01/01/2027 ; TVA autoliquidée d'un franchisé à la date de la CA3, en hypothèse dite | ◐ 20/11 — calculé (CIBS A161-29, CA12 au 04/05/2027 puis CA3 trimestrielle, mensuelle sur option ; acomptes au-delà de 1 000 €, sans jour inventé) et à l'écran (lot 53, phase 3 : ligne, frise, dossier, « date calculée »). Le régime de 2026 (`regimeTva`) et l'option mensuelle (`ca3Mensuelle`) se règlent dans Réglages › Fiscal, le nom de l'exploitant au Profil (lot 41). CGI 269 et les articles 66 et 196 de la directive cités sans avoir été ouverts : Légifrance et EUR-Lex refusent la lecture automatisée |
 | Barèmes restants de L10 : profil CIPAV (demande un type d'activité au schéma), plafond de revenu fiscal de référence du versement libératoire, seuils de TVA spécifiques ; mention de franchise : **faite au lot 46** (datée, sources divergentes, revérification avant le 01/01/2027) | ⬜ |
+
+### État de reprise (6/12, soir) — à lire en premier par la session qui reprend
+
+**Fait** : lot 52 quater codé sur `-lot52quater` (#399) — tableau ci-dessous. **#400** (lot 54 bis) prête, à fusionner après #399 ; elle touche `Tresorerie.douze.tsx`, que #399 ne touche pas : pas de conflit attendu, sinon `git merge origin/main` sur `-lot54bis` (jamais de rebase).
+
+**Reste** : (1) **lot fiscal** (planche tour 2, (c)) — infos fiscales obligatoires au barème (`refuse` + « À faire » + Réglages › Impôt), pensions alimentaires, réductions et crédits d'impôt en montant annuel (schéma + migration), plafonnement du quotient familial (aujourd'hui dans `ignore` de `provisionImpotRevenu`), **CFE provisionnée au douzième du dernier avis** (elle entre aujourd'hui d'un bloc à la saisie de l'avis ; l'Analyse la répartit déjà au prorata sur un trimestre ou un mois, ce que le lot fiscal remplacera), TJM net lissé au taux effectif. Conseiller et sources officielles (CGI 197, 156 II, 163 quatervicies, 1478) avant le code. (2) Puis le tableau d'ordre : lot 54 (Graphiques), lot 55, lot 47 (facture électronique, avant le 01/09/2027).
+
+**Décisions prises sans le propriétaire, à lui dire** : une première année d'activité vise ses seuls mois, repos au prorata (la planche ne tranchait pas ; dit sur la case). Depuis la création, le seuil de CA et la comparaison N−1 disent « sans objet » ; le CA se lit en une barre par exercice.
+
+**Pièges** : cette session est au niveau **7/8** de la lignée et **ne crée pas de relève** (consigne du propriétaire) : à la relève, elle le prévient en une ligne, et il relance à la main avec `docs/PROMPT-REPRISE.md`. Un commit dont le `Co-Authored-By` nomme un modèle est refusé (règle 11). Un seul `verifier`, en arrière-plan. Les tests de titres de l'Analyse sont écrits avec l'espace insécable de « TJM : du brut au net » (`\u00a0`).
+
+### Lot 52 quater — case Activité, périodes de l'Analyse, vocabulaire — PR #399
+
+| Ligne | État |
+|---|---|
+| Case Activité du Pilote : taux d'occupation à ce jour (mois courant coupé au jour, `joursDuMoisJusquA`), objectif en jours (faits · signés · à trouver), « couvert jusqu'au … », CA encaissé et projeté, lien vers l'Analyse | ✅ 6/12 — `selecteurs.activite.annee.ts` ; faits = numérateur du taux (test) ; mutation de la coupure : deux tests tombent. Démonstration au 10 juin : 42 % (45/108), objectif 227 j (2026 compte 252 ouvrés, la planche en supposait 250) |
+| Jours de repos de l'année (schéma 34, migration 33 → 34 qui comble 25), Réglages › Activité ; une source pour l'objectif et le TJM plancher (`joursVises` : ouvrés − max(repos, congés posés)) | ✅ 6/12 — TJM plancher de la démonstration 149 → 165 € (229 j) ; mutation max → somme : deux tests tombent |
+| Périodes de l'Analyse : Exercice · Trimestre · Mois · Depuis la création, une commande pour tout l'écran ; portée par carte et ses étiquettes ; CFE répartie au prorata de l'encaissé sur un trimestre ou un mois (◇) ; volet de la même période que le héros | ✅ 6/12 — `selecteurs.periode.ts` (une règle de bornes, que l'année de l'Analyse et la case Activité lisent) |
+| La vue Année de la Trésorerie déménage dans l'Analyse (« Rémunération : capacité et versé », versé dans la barre) ; la Trésorerie perd sa commande ; `fluxDUnAutreMois` retrouve un écran au pas « mois » | ✅ 6/12 — `Activite.analyse.remuneration.tsx` ; `#/tresorerie/annee` mène à l'Analyse |
+| Vocabulaire du tour 2 (titres et étiquettes de portée) | ✅ 6/12 |
 
 ### État de reprise (6/12, après-midi) — à lire en premier par la session qui reprend
 
