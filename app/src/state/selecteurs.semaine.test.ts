@@ -59,7 +59,7 @@ describe('la semaine du Pilote', () => {
   });
 
   /**
-   * Ce qui doit arriver sur le compte d'ici vendredi : les échéances de la
+   * Ce qui doit arriver sur le compte cette semaine : les échéances de la
    * semaine. Une facture déjà en retard n'y est pas — elle est dans « À faire ».
    */
   it('additionne les factures dont l’échéance tombe dans la semaine, sans les retards', () => {
@@ -73,5 +73,23 @@ describe('la semaine du Pilote', () => {
     }), MERCREDI);
     expect(s.attendues.map((f) => f.recette.id)).toEqual(['jeudi']);
     expect(s.attendu).toBe(2400);
+  });
+
+  /**
+   * Une échéance du samedi ou du dimanche compte dans la semaine. Bornée au
+   * vendredi, elle n'aurait été attendue dans aucune : le lundi suivant, elle
+   * est déjà en retard.
+   */
+  it('compte une échéance du week-end, dans la semaine courante comme le week-end même', () => {
+    const r = [
+      recette({ id: 'samedi', numero: '2026-001', echeanceLe: dateISO('2026-06-13'), montant: euros(800) }),
+      recette({ id: 'dimanche', numero: '2026-002', echeanceLe: dateISO('2026-06-14'), montant: euros(200) })
+    ];
+    expect(semaineDuPilote(faits({ recettes: r }), MERCREDI).attendu).toBe(1000);
+    // Le samedi, la case montre la semaine qui vient : l'échéance du jour et
+    // celle du lendemain n'en restent pas moins attendues.
+    const samedi = semaineDuPilote(faits({ recettes: r }), dateISO('2026-06-13'));
+    expect(samedi.lundi).toBe('2026-06-15');
+    expect(samedi.attendues.map((f) => f.recette.id)).toEqual(['samedi', 'dimanche']);
   });
 });

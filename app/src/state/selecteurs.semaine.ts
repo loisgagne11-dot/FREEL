@@ -80,8 +80,14 @@ export function semaineDuPilote(faits: Faits, aujourdhui: DateISO): Semaine {
     aujourdhui: date === aujourdhui
   }));
 
+  // L'argent se compte du lundi au DIMANCHE, et le week-end dès aujourd'hui.
+  // Contre-exemple : une facture à trente jours tombe un samedi deux fois sur
+  // sept ; bornée au vendredi, elle n'était attendue dans aucune semaine — le
+  // lundi suivant, elle était déjà en retard.
+  const debut = lundi > aujourdhui ? aujourdhui : lundi;
+  const dimanche = ajouterJours(lundi, 6);
   const attendues = facturesAEncaisser(faits, aujourdhui)
-    .filter((f) => f.statut !== 'en_retard' && f.echeanceLe !== null && f.echeanceLe >= lundi && f.echeanceLe <= vendredi);
+    .filter((f) => f.statut !== 'en_retard' && f.echeanceLe !== null && f.echeanceLe >= debut && f.echeanceLe <= dimanche);
   const attendu = euros(Math.round(attendues.reduce((s, f) => s + f.recette.montant, 0) * 100) / 100);
   return { lundi, vendredi, jours, attendues, attendu };
 }

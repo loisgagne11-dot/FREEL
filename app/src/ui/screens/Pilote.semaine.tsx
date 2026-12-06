@@ -60,7 +60,8 @@ export function CaseSemaine() {
   // Le week-end, la case montre la semaine qui vient : son titre le dit.
   const avenir = semaine.lundi > aujourdhui;
   const titre = avenir ? 'La semaine prochaine' : 'Cette semaine';
-  const libelleChiffre = telephone ? 'Attendu d’ici vendredi' : `Attendu sur le compte ${avenir ? 'la semaine prochaine' : 'cette semaine'}`;
+  // « d'ici vendredi » (planche) mentait : une échéance du samedi compte aussi.
+  const libelleChiffre = `Attendu${telephone ? '' : ' sur le compte'} ${avenir ? 'la semaine prochaine' : 'cette semaine'}`;
 
   const lignes = semaine.attendues.length === 0
     ? <p className={cases.texte} id={`${id}-lignes`}>Aucune facture n’arrive à échéance {avenir ? 'la semaine prochaine' : 'cette semaine'}.</p>
@@ -94,7 +95,8 @@ export function CaseSemaine() {
             aria-controls={`${id}-lignes`} onClick={() => setDeplie((d) => !d)}>
             <span>{libelleChiffre}</span><b><Montant>{eur(semaine.attendu)}</Montant></b>
           </button>
-          {deplie && lignes}
+          {/* Monté replié : `aria-controls` doit désigner un élément qui existe. */}
+          <div hidden={!deplie}>{lignes}</div>
         </>
       ) : (
         <>
