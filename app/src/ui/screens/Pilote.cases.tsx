@@ -243,7 +243,11 @@ function CaseEcheances() {
                     {MOIS_COURTS[rangDuMois(date)]}
                   </span>
                   <span className={styles.quoi}>
-                    <span className={styles.horsEcran}>{jourEtMoisLong(date, aujourdhui)} — </span>
+                    {/* Un jour inconnu ne se lit pas plus qu'il ne s'affiche : la tuile
+                        dit « — », la voix dit « jour à confirmer » (règle d'Obligations). */}
+                    <span className={styles.horsEcran}>
+                      {jourInconnu ? `${MOIS_COURTS[rangDuMois(date)]} ${date.slice(0, 4)}, jour à confirmer` : jourEtMoisLong(date, aujourdhui)} —{' '}
+                    </span>
                     {o.libelle}
                     <small>
                       {signe === null ? null : <span className={styles.signe} aria-hidden="true">{signe}</span>}

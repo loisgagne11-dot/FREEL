@@ -5,7 +5,7 @@ import { completerFaits } from '../../state/schema.migrations';
 import { obligationsEntre } from '../../state/selecteurs.obligations';
 import { tresorerieDouzeMois } from '../../state/selecteurs.tresorerie';
 import { eur } from '../format';
-import { aDeclarerAPayer, montantLisible, pastilleDe } from './Obligations.lecture';
+import { aDeclarerAPayer, dateDe, montantLisible, pastilleDe } from './Obligations.lecture';
 
 /** Le jeu réel, tel qu'il est servi — ancré au 10 juin 2026. */
 const demo = completerFaits(JSON.parse(
@@ -47,8 +47,11 @@ describe('la case « À déclarer, à payer » du Pilote, sur la démonstration'
     expect(l.length).toBeLessThanOrEqual(3);
     expect(l.some((o) => o.dossier === 'piece' || o.dossier === 'formalite')).toBe(false);
     expect(l.map((o) => o.libelle)).not.toContain('Déclaration initiale de CFE (1447-C)');
-    const dates = l.map((o) => o.paiement?.limite ?? o.declaration?.limite);
-    expect(dates).toHaveLength(l.length);
+    const dates = l.map(dateDe);
+    expect(dates).toEqual([...dates].sort());
+    // Les trois plus proches : rien d'ouvert et de suivi ne tombe avant la dernière retenue.
+    const toutes = aDeclarerAPayer(obligationsEntre(demo, '1970-01-01' as DateISO, '2027-12-31' as DateISO, '2026-06-10' as DateISO), 99);
+    expect(l.map((o) => o.id)).toEqual(toutes.slice(0, 3).map((o) => o.id));
   });
 
   /*

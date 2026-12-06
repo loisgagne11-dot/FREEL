@@ -1,6 +1,8 @@
 /** @vitest-environment jsdom */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { completerFaits } from '../../state/schema.migrations';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { type Faits, entrepriseVide, faitsVides } from '../../state/schema';
 import { useFaits } from '../../state/store';
@@ -242,5 +244,27 @@ describe('le sous-titre', () => {
   });
   it('ne dit que la date tant que les sujets sont inconnus', () => {
     expect(sousTitre(null, JOUR)).toBe('Mercredi 10 juin 2026.');
+  });
+});
+
+/*
+ * La case lit les obligations, pas le dû par nature : rebranchée sur
+ * `tresorerieDouzeMois().du`, elle perdait le « ≈ » et l'état de déclaration.
+ */
+describe('« À déclarer, à payer » sur la démonstration, au 10 juin 2026', () => {
+  it('dit le montant estimé et que l’URSSAF est déclarable le 1ᵉʳ juillet', async () => {
+    const brut: unknown = JSON.parse(
+      readFileSync(`${process.cwd()}/public/jeu-de-demonstration.json`, 'utf8')
+    );
+    useFaits.setState({ faits: completerFaits(brut) });
+    render(<Pilote />);
+    const titre = await screen.findByRole('heading', { name: 'À déclarer, à payer' });
+    const cas = titre.closest('section');
+    expect(cas).not.toBeNull();
+    const texte = cas?.textContent ?? '';
+    expect(texte).toMatch(/URSSAF, T2 2026/u);
+    expect(texte).toMatch(/≈/u);
+    expect(texte).toMatch(/déclarable le 1ᵉʳ juillet/u);
+    expect(texte).toMatch(/jour à confirmer/u);
   });
 });
