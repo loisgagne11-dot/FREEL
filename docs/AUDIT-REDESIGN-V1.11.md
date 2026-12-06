@@ -2002,3 +2002,10 @@ D'après `direction/pilote-activite.html`, `analyse-periodes.html` et `lot52quat
 | Aide des raccourcis | Aucune (seul Ctrl K / ⌘K, affiché dans la recherche) | Panneau latéral « Raccourcis clavier » ouvert par « ? », d'après `design/direction/raccourcis.html` validée (« OK », 6/12, décision 28) : groupes « Partout » et « Aller à », une ligne par geste (« Ctrl K ou / »), « puis l'initiale » en suite discrète, note « Inactifs pendant la saisie dans un champ… ». Lu dans la table que l'écouteur applique (`lignesDAide`), chargé au premier « ? » | ✅ — capture `raccourcis-aide`, relue |
 | Réglages › Affichage | Thème, Masquer les montants | Troisième carte « Raccourcis clavier », même interrupteur que les montants, coché = actifs, aide de la planche avec ses touches | ✅ — capture `reglages-affichage`, relue |
 | Téléphone | — | Ni aide ni interrupteur, et aucun raccourci : les laisser actifs sans interrupteur aurait laissé des raccourcis d'une lettre impossibles à couper (WCAG 2.1.4). La planche disait « à confirmer » : tranché dans ce sens | ✅ |
+
+## Lot 43 bis (7/12) — le poids des frais sur Achats
+
+| Zone | Avant | Après | État |
+|---|---|---|---|
+| Achats, sous les tuiles | Rien | Bande « Poids de tes frais · exercice N » d'après l'option B de `design/direction/achats-poids-frais.html`, validée (« Oui », 6/12) : jauge partagée avec le comparateur, phrase, « Comparer micro et réel → ». Écart assumé : quand le comparateur s'abstient, la phrase redit son motif plutôt que « le comparateur le calcule » (il s'abstiendrait aussi) | ✅ — captures `achats` (calme, nuit, 390, jeu d'essai) relues ; la démonstration et le jeu d'essai sont sous ACRE en 2026, si bien que la capture montre l'abstention ; le trait d'équilibre est celui du comparateur (même composant) et est tenu par les tests |
+| Achats en franchise | Sous-titre sur la TVA, tuile « TVA déductible » à 0 €, colonne « dont TVA » à « — » | Sous-titre du micro (« Au micro, tes frais ne se déduisent pas… »), trois tuiles (la troisième prend la ligne au téléphone), registre sans colonne de TVA — décision « comme l'audit » (6/12) | ✅ |

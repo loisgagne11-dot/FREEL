@@ -43,7 +43,9 @@ export function PoidsDesFrais() {
     const p = prerempliDuComparateurReel(faits, annee);
     if (p.recettes <= 0) return null;
     const r = comparerMicroEtReel({ ...p.contexte, recettes: p.recettes, frais: p.frais, cfe: p.cfe ?? euros(0) });
-    return { recettes: p.recettes, frais: p.frais, comparaison: r.statut === 'refuse' ? null : r.valeur };
+    return r.statut === 'refuse'
+      ? { recettes: p.recettes, frais: p.frais, comparaison: null, refus: r.motif }
+      : { recettes: p.recettes, frais: p.frais, comparaison: r.valeur, refus: '' };
   }, [faits, annee]); // même prérempli, même CFE par défaut (0) que le comparateur : un seul équilibre
 
   if (lecture === null) {
@@ -56,7 +58,7 @@ export function PoidsDesFrais() {
     );
   }
 
-  const { recettes, frais, comparaison } = lecture;
+  const { recettes, frais, comparaison, refus } = lecture;
   const equilibre = comparaison?.fraisDEquilibre ?? null;
   return (
     <section className={styles.bande} aria-label="Poids de tes frais">
@@ -65,7 +67,9 @@ export function PoidsDesFrais() {
         <p className={styles.phrase}>
           Tes frais&nbsp;: <strong><Montant>{eur(frais)}</Montant></strong>, {pctRond(frais / recettes)} de tes recettes.{' '}
           {comparaison === null
-            ? <>Le point où le réel l’emporte dépend de tes cotisations et de ton impôt&nbsp;: le comparateur le calcule.</>
+            // Le motif du comparateur, tel quel : promettre que « le comparateur
+            // le calcule » envoyait vers un écran qui s'abstient pour la même raison.
+            ? <>L’équilibre avec le réel ne se calcule pas&nbsp;: {refus.charAt(0).toLowerCase() + refus.slice(1)}</>
             : equilibre === null
               ? <>Le réel ne l’emporterait pas, même avec des frais égaux aux recettes.</>
               : frais > equilibre

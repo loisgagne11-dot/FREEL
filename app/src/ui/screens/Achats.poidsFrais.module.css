@@ -4,7 +4,6 @@
   grid-template-columns: 1.3fr 1fr;
   gap: 20px;
   align-items: center;
-  margin-bottom: 12px;
   padding: 16px 18px;
   border-radius: 18px;
   border: 1px solid var(--line);

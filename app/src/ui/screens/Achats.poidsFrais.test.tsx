@@ -68,8 +68,9 @@ describe('le poids des frais sur Achats', () => {
     semer({ partsFiscales: null } as unknown as Partial<Faits>);
     render(<PoidsDesFrais />);
     const bande = screen.getByRole('region', { name: 'Poids de tes frais' });
-    expect(bande.textContent).toContain('le comparateur le calcule');
-    expect(bande.textContent).not.toContain('équilibre');
+    expect(bande.textContent).toContain('L’équilibre avec le réel ne se calcule pas');
+    expect(bande.textContent).toMatch(/à compléter/i);
+    expect(bande.textContent).not.toMatch(/équilibre\s*\d/); // pas de trait ni de montant d'équilibre
   });
 
   it('sans recettes, ne divise pas par zéro', () => {

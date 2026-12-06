@@ -118,7 +118,7 @@ du compte avant tout nouveau changement de schéma, le reste avant l'ouverture.
 | 24 | 41 | Réglages de facturation : numérotation, mentions (le coffre est passé au lot 53) | ✅ 6/12 (PR #395) — numérotation, pénalités, TVA, exploitant ; coffre fermé (remplacé par le lien par pièce) |
 | 25 | 42 | Hors ligne, retard affiché, synchronisation automatique à l'ouverture — **sans temps réel** | ✅ avancé le 22/11 à la demande du propriétaire, livré le 22/11 en commits locaux (A la règle, B le moteur, C l'écran) ; une première ouverture de Réglages › Compte sur chaque appareil déjà relié |
 | 26 | 43 | Comparateur micro-BNC / déclaration contrôlée, poids des frais réels — **sans l'onglet banque** | ✅ 6/12 (PR #407) — barème TNS 2025-2026 après la réforme de l'assiette (`bareme/tns.ts`, retraite sur les circulaires de la Cnav, le reste en hypothèse sur un barème d'éditeur, recoupé sur des exemples publiés) ; comparaison de ce qui reste, frais d'équilibre ; carte en Simulateurs d'après la planche validée, préremplie des faits (recettes encaissées, achats TVA récupérée déduite, CFE, foyer) ; s'abstient sous l'ACRE, hors Cipav, en BIC, foyer incomplet. À reprendre quand l'Urssaf publiera son propre barème 2026 : les lignes hors retraite passent alors de ◇ à publiées Pour le **lot 30** : la démonstration montre la carte en abstention (ACRE en 2026, foyer vide) ; son résultat ne se voit qu'en retouchant les faits |
-| 26 bis | 43 bis | Le poids des frais sur Achats (F8) : frais de l'année ÷ recettes, à côté des 34 %, avec la précaution de F8 et le lien vers le comparateur — **planche à soumettre au propriétaire** | ⬜ |
+| 26 bis | 43 bis | Le poids des frais sur Achats (F8) : frais de l'année ÷ recettes, à côté des 34 %, avec la précaution de F8 et le lien vers le comparateur — planche validée le 6/12 (option B ; en franchise, « comme l'audit ») | ✅ 7/12 — PR #410 |
 | 26 ter | 43 ter | Barème TNS 2027 (PASS, taux) dans `bareme/tns.ts` — **avant juin 2027** : passé mai, 2027 est le seul exercice ouvert à l'option, et sans ce barème le comparateur s'abstient toute l'année | ⬜ |
 | 27 | 44 | Envoi du compte rendu par courriel ; la semaine sur le Pilote ; la facture ne part plus par courriel (lot 47) | ✅ 6/12 (PR #408) — compte rendu : « Envoyer par courriel » (Outils › Compte rendu) ouvre la messagerie par un lien `mailto:` avec objet et texte vouvoyés (`courrielCra.ts`), PDF téléchargé à côté (un `mailto:` ne joint rien, RFC 6068), ou le menu « Partager » du téléphone avec le PDF joint ; aucun service d'envoi. Pilote : case « Cette semaine » sous « À déclarer, à payer » (option A de `pilote-semaine.html`, décision 28) — cinq jours lus sur le planning, échéances de paiement des factures de la semaine, samedi et dimanche compris, « Attendu sur le compte cette semaine » ; le week-end, la semaine qui vient. Comparaison N−1 : déjà à l'Analyse. La facture par courriel reste au lot 47, en pause |
 | 28 | 45 | Raccourcis clavier — **sans le harnais différentiel** | ✅ 6/12 — PR #409 |
@@ -682,6 +682,16 @@ l'affichage et la reprise.
 | TVA : calendrier de la CA3 (entreprise individuelle par initiale), fin du régime simplifié au 01/01/2027 ; TVA autoliquidée d'un franchisé à la date de la CA3, en hypothèse dite | ◐ 20/11 — calculé (CIBS A161-29, CA12 au 04/05/2027 puis CA3 trimestrielle, mensuelle sur option ; acomptes au-delà de 1 000 €, sans jour inventé) et à l'écran (lot 53, phase 3 : ligne, frise, dossier, « date calculée »). Le régime de 2026 (`regimeTva`) et l'option mensuelle (`ca3Mensuelle`) se règlent dans Réglages › Fiscal, le nom de l'exploitant au Profil (lot 41). CGI 269 et les articles 66 et 196 de la directive cités sans avoir été ouverts : Légifrance et EUR-Lex refusent la lecture automatisée |
 | Barèmes restants de L10 : profil CIPAV (demande un type d'activité au schéma), plafond de revenu fiscal de référence du versement libératoire, seuils de TVA spécifiques ; mention de franchise : **faite au lot 46** (datée, sources divergentes, revérification avant le 01/01/2027) | ⬜ |
 
+### État de reprise (7/12) — à lire en premier par la session qui reprend
+
+**Fait** : #407 (lot 43), #408 (lot 44), #409 (lot 45) **fusionnées**. **#410** (lot 43 bis : poids des frais sur Achats ; en franchise, ni tuile ni colonne ni sous-titre de TVA) — branche `-lot43bis`.
+
+**Décisions du propriétaire (6/12, tard)** : planche 43 bis — option B « Oui » ; en franchise, « Comme l'audit » (tuile, colonne et sous-titre de TVA adaptés).
+
+**Reste** : 43 ter (barème TNS 2027) attend la publication des taux 2027, avant juin 2027 ; le lot 32 attend l'export du propriétaire ; sécurités 60 et 61 attendent les décisions 22 et 23 ; le rapport PDF de synthèse de l'ancienne version (`exportPDFReport`) est **à arbitrer** (relevé au lot 45). Le lot 47 reste ⏸. Rien d'autre n'est faisable sans le propriétaire.
+
+**Pièges** : entrée 79,6 Ko pour 80 — au prochain ajout dans l'entrée, extraire. La démonstration et le jeu d'essai sont sous ACRE en 2026 : le comparateur et la bande d'Achats s'y abstiennent ; pour voir l'équilibre à l'écran, retoucher les faits dans `localStorage` (script jetable, hors dépôt). Aucun `Co-Authored-By` nommant un modèle (refusé).
+
 ### État de reprise (6/12, nuit tard) — à lire en premier par la session qui reprend
 
 **Ce bloc vit sur la branche `claude/orchestration-redesign-screens-0ee3sz-lot45`** tant que #409 n'est pas fusionnée : la session qui reprend la récupère (`git fetch origin` puis `git checkout` de cette branche) avant de lire.
@@ -954,7 +964,7 @@ le test mord.
 | Import OFX | ✅ 5/12 | `infra/releveOfx` : SGML et XML, `DTPOSTED` jamais passé par un `Date`, sens contradictoire écarté, plusieurs comptes refusés | 39 |
 | Correction ou suppression à la main d'un mouvement importé | ✅ | Retrait d'une ligne, confirmé ; la correction d'un relevé n'a pas de sens : on retire et on réimporte | 21 |
 | Justificatifs sauvegardés et protégés de l'éviction | ✅ | Protégés de l'éviction (S5) ; archive complète et rappel « pas encore archivés » sur Achats (lot 10) | 10 |
-| Poids des frais réels (F8) | ⬜ | La jauge vit dans le comparateur de Simulateurs (lot 43) ; sur Achats, rien encore — planche à soumettre | 43 bis |
+| Poids des frais réels (F8) | ✅ | Bande d'Achats sur l'exercice, jauge et équilibre du comparateur ; en franchise, l'écran ne parle plus de TVA | 43 bis |
 
 ### Outils
 
