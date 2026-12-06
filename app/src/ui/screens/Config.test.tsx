@@ -1014,45 +1014,45 @@ describe('la réserve', () => {
   });
 });
 
-describe('foyer fiscal', () => {
+describe('Réglages › Impôt, le foyer fiscal', () => {
   /**
    * LES CHAMPS RESTENT VIDES, ET C'EST LE POINT.
    *
-   * Si ce test sautait et qu'un « 1 » s'affichait par défaut dans les parts,
-   * la provision d'impôt se calculerait sur un foyer inventé et s'afficherait
-   * comme un résultat. Entre une part et trois, l'impôt va du simple au
-   * double, et c'est le versable qui en dépend.
+   * Si un « 1 » ou un « 0 » s'affichait par défaut, la provision d'impôt se
+   * calculerait sur un foyer inventé. Le compteur dit combien manquent.
    */
-  it('n’affiche aucune valeur tant que rien n’est renseigné', async () => {
-    await afficher('fiscal');
-    const parts = screen.getByLabelText(/Parts fiscales/) as HTMLInputElement;
-    const autres = screen.getByLabelText(/Autres revenus imposables/) as HTMLInputElement;
-    const per = screen.getByLabelText(/Versement PER/) as HTMLInputElement;
-    expect(parts.value).toBe('');
-    expect(autres.value).toBe('');
-    expect(per.value).toBe('');
+  it('n’affiche aucune valeur tant que rien n’est renseigné, et compte ce qui manque', async () => {
+    await afficher('impot');
+    for (const l of [/Parts fiscales/, /Autres revenus imposables/, /Versements sur un PER/, /Pensions alimentaires/, /Réductions d’impôt/, /Crédits d’impôt/]) {
+      expect((screen.getByLabelText(l) as HTMLInputElement).value).toBe('');
+    }
+    expect(document.body.textContent).toMatch(/◇ 7 à compléter/u);
   });
 
-  it('enregistre les trois faits du foyer à la frappe', async () => {
-    await afficher('fiscal');
+  it('enregistre les sept faits du foyer à la frappe', async () => {
+    await afficher('impot');
     fireEvent.change(screen.getByLabelText(/Parts fiscales/), { target: { value: '2.5' } });
+    fireEvent.change(screen.getByLabelText(/^Situation/), { target: { value: 'commune' } });
     fireEvent.change(screen.getByLabelText(/Autres revenus imposables/), { target: { value: '12000' } });
-    fireEvent.change(screen.getByLabelText(/Versement PER/), { target: { value: '3000' } });
+    fireEvent.change(screen.getByLabelText(/Versements sur un PER/), { target: { value: '3000' } });
+    fireEvent.change(screen.getByLabelText(/Pensions alimentaires/), { target: { value: '0' } });
+    fireEvent.change(screen.getByLabelText(/Réductions d’impôt/), { target: { value: '500' } });
+    fireEvent.change(screen.getByLabelText(/Crédits d’impôt/), { target: { value: '800' } });
 
     const f = useFaits.getState().faits;
-    expect(f.partsFiscales).toBe(2.5);
-    expect(f.autresRevenusFoyer).toBe(12000);
-    expect(f.versementPerDeductible).toBe(3000);
+    expect([f.partsFiscales, f.impositionCommune, f.autresRevenusFoyer, f.versementPerDeductible,
+      f.pensionsAlimentaires, f.reductionsImpot, f.creditsImpot]).toEqual([2.5, true, 12000, 3000, 0, 500, 800]);
+    expect(document.body.textContent).not.toMatch(/à compléter/u);
   });
 
-  // Effacer un champ n'est pas saisir zéro : c'est revenir à « non renseigné »,
-  // ce qui fait de nouveau refuser la provision d'impôt au lieu de la calculer
-  // sur un foyer sans autres revenus.
+  // Effacer un champ n'est pas saisir zéro : c'est revenir à « non renseigné ».
   it('un champ vidé redevient « non renseigné », pas zéro', async () => {
-    useFaits.setState({ faits: { ...faitsVides(), partsFiscales: 2 } });
-    await afficher('fiscal');
+    useFaits.setState({ faits: { ...faitsVides(), partsFiscales: 2, creditsImpot: euros(300) } });
+    await afficher('impot');
     fireEvent.change(screen.getByLabelText(/Parts fiscales/), { target: { value: '' } });
+    fireEvent.change(screen.getByLabelText(/Crédits d’impôt/), { target: { value: '' } });
     expect(useFaits.getState().faits.partsFiscales).toBeNull();
+    expect(useFaits.getState().faits.creditsImpot).toBeNull();
   });
 });
 
@@ -1172,9 +1172,10 @@ describe('navigation entre les sections', () => {
   // Sept depuis le lot 51 : Affichage (thème, montants masqués) s'est ajouté
   // quand le thème a quitté la barre du haut, et le livre des recettes — un
   // lien seul, rien à régler — est parti vivre dans Obligations.
-  it('liste les huit sections, sous-titre compris, sans le livre des recettes', async () => {
+  it('liste les neuf sections, sous-titre compris, sans le livre des recettes', async () => {
     await afficher('profil');
-    expect(within(nav()).getAllByRole('button')).toHaveLength(8);
+    expect(within(nav()).getAllByRole('button')).toHaveLength(9);
+    expect(within(nav()).getByText('Ton foyer fiscal, au barème')).toBeTruthy();
     expect(within(nav()).getByText('Jours de repos de l’année')).toBeTruthy();
     expect(within(nav()).queryByRole('button', { name: /^Livre des recettes/ })).toBeNull();
     expect(within(nav()).getByText('Abattement, cotisations, TVA')).toBeTruthy();
@@ -1206,11 +1207,11 @@ describe('navigation entre les sections', () => {
     expect(screen.getByLabelText('Numéro de TVA intracommunautaire')).toBeTruthy();
   });
 
-  it('Paramètres fiscaux : périodicité, option TVA, foyer et barème', async () => {
+  it('Paramètres fiscaux : périodicité, option TVA et barème — le foyer a sa section', async () => {
     await afficher('fiscal');
     expect(screen.getByRole('radiogroup', { name: 'Périodicité des cotisations' })).toBeTruthy();
     expect(screen.getByLabelText(/Option pour la TVA depuis/)).toBeTruthy();
-    expect(screen.getByLabelText(/Parts fiscales/)).toBeTruthy();
+    expect(screen.queryByLabelText(/Parts fiscales/)).toBeNull();
     expect(screen.getByRole('table')).toBeTruthy();
   });
 

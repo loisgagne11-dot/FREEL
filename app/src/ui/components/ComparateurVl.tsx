@@ -91,9 +91,14 @@ export function ComparateurVl() {
     return comparerRegimes(euros(ca), moisDe(m), faits.entreprise.typeActivite, {
       parts: Number.isFinite(p) && p > 0 ? p : 1,
       autresRevenus: euros(Number.isFinite(a) && a > 0 ? a : 0),
-      impositionCommune: situation === '' ? null : situation === 'commune'
+      impositionCommune: situation === '' ? null : situation === 'commune',
+      // Les mêmes entrées que la provision (lot fiscal) : un seul « impôt de l'activité ».
+      deductions: (faits.versementPerDeductible ?? 0) + (faits.pensionsAlimentaires ?? 0),
+      reductions: faits.reductionsImpot ?? 0,
+      credits: faits.creditsImpot ?? 0
     });
-  }, [ca, caValide, parts, autres, situation, m, faits.entreprise.typeActivite]);
+  }, [ca, caValide, parts, autres, situation, m, faits.entreprise.typeActivite, faits.versementPerDeductible,
+    faits.pensionsAlimentaires, faits.reductionsImpot, faits.creditsImpot]);
 
   const bandeau = resultat === null || resultat.statut === 'refuse'
     ? null
