@@ -133,3 +133,4 @@ a:hover {
 @media print {
   [data-confidentiel='oui'] [data-montant] { filter: none; user-select: auto; }
 }
+

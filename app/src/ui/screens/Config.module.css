@@ -686,3 +686,75 @@
 .basculeEtEtat { display: inline-flex; align-items: center; gap: 10px; flex: none; }
 /* Les trois groupes de Réglages › Impôt (planche du tour 2, (c)). */
 .sousTitreCarte { margin: 18px 0 8px; font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted-2); font-weight: 500; }
+
+/* ---------- archive d'une année (`comptes-pieces.html`, 4) ---------- */
+
+/* La rangée se lit de haut en bas : choisir l'année, voir ce qu'elle
+   contient, être prévenu, créer. Côte à côte, le bouton se séparait de
+   l'avertissement qu'il faut avoir lu avant. */
+.rangeeEmpilee { flex-direction: column; align-items: stretch; gap: 10px; }
+
+.segmentsAnnee {
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--tint-2);
+  max-width: 420px;
+}
+
+.segmentAnnee {
+  flex: 1;
+  min-height: 40px;
+  border: none;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.segmentAnnee:hover { color: var(--text); }
+.segmentAnnee:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
+.segmentAnnee[aria-pressed='true'] { background: var(--card-a); color: var(--text); box-shadow: var(--sh-1); }
+
+.compteArchive { margin: 0; max-width: 420px; }
+.compteArchive div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.compteArchive dt { color: var(--text); }
+.compteArchive dd { margin: 0; color: var(--text); font-variant-numeric: tabular-nums; }
+
+.encadreAmbre {
+  margin: 0;
+  max-width: 62ch;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--amber-soft);
+  color: var(--chip-warn);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.encadreAmbre strong { color: var(--text); }
+
+.boutonPlein {
+  min-height: 46px;
+  padding: 0 22px;
+  border-radius: 999px;
+  border: 1px solid var(--green);
+  background: var(--green);
+  color: var(--on-accent);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 620;
+  cursor: pointer;
+}
+.boutonPlein:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.boutonPlein:disabled { opacity: .6; cursor: default; }

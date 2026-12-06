@@ -87,7 +87,9 @@
 
 .filtre { margin-bottom: 12px; }
 
-.carte input[type='file'] { font-size: 12px; color: var(--muted); max-width: 100%; }
+/* Sur sa ligne : collé au bouton « Effacer », le champ se serrait et le
+   navigateur tronquait son texte en « Aucun f…er choisi ». */
+.carte input[type='file'] { display: block; width: 100%; margin-bottom: 10px; font-size: 12px; color: var(--muted); }
 
 .retour { margin-top: 12px; }
 .succes { font-size: 13px; line-height: 1.55; color: var(--green); }
@@ -248,3 +250,83 @@
 .comptes { list-style: none; margin: 0; padding: 0; }
 .ligneCompte { padding: 12px 0; border-top: 1px solid var(--line); }
 .ligneCompte:first-child { border-top: 0; padding-top: 0; }
+
+/* ---------- « Tes comptes » (`comptes-pieces.html`, 1) ---------- */
+
+.nomEtGeste { display: flex; align-items: center; gap: 8px; max-width: 420px; }
+
+.nomCompte {
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line-2);
+  background: var(--card-a);
+  color: var(--text);
+  font: inherit;
+  font-size: 13.5px;
+}
+.nomCompte:focus-visible { border-color: var(--green); outline: none; }
+
+.renommer {
+  flex: none;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.renommer:disabled { cursor: default; }
+.renommer:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+.ligneCompte .vide { margin: 6px 0 0; }
+
+.retraitCompte { margin-top: 14px; }
+
+/* Lu par le lecteur d'écran, caché à l'œil : le champ porte le nom lui-même. */
+.pourLecteur {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* LES CONTRÔLES NATIFS À LA MAIN DE L'ÉCRAN (lot 40 quinquies). Le bouton
+   « Choisir un fichier » et la flèche de la liste « Non précisé » gardaient
+   l'allure du système — gris, carrés, 22 px de haut — au milieu de boutons en
+   pilule de 44 px : la capture du Relevé les faisait lire comme des restes.
+   Limité au Relevé, que le contrôle visuel a relevé : étendu à toute
+   l'application, il toucherait des listes qu'aucune capture n'a relues. */
+.carte input[type='file']::file-selector-button {
+  min-height: 44px;
+  margin-right: 10px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.carte input[type='file']::file-selector-button:hover { border-color: var(--green); }
+
+.champCompte select {
+  appearance: none;
+  padding-right: 32px;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - 17px) 50%, calc(100% - 12px) 50%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}

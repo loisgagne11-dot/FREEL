@@ -152,6 +152,7 @@ describe('« Tes comptes » : renommer et retirer', () => {
     semer({ comptes: COMPTES, mouvementsBancaires: [mvt('m1', 'cpt-b'), mvt('m2', 'cpt-b'), mvt('m3', 'cpt-a')] });
     render(<Releve />);
     const u = userEvent.setup();
+    await u.selectOptions(screen.getByLabelText('Compte du relevé'), 'cpt-b');
     await u.click(screen.getByRole('button', { name: /Retirer « Compte perso démo »/ }));
     expect(screen.getByText(/2 opérations et 0 dépense de ce compte passent à « Non précisé »/)).toBeTruthy();
     await u.click(screen.getByRole('button', { name: 'Retirer le compte' }));
@@ -160,12 +161,24 @@ describe('« Tes comptes » : renommer et retirer', () => {
     expect(f.mouvementsBancaires.map((m) => m.compteId ?? null)).toEqual([null, null, 'cpt-a']);
   });
 
+  /* Un geste rare et lourd ne se tient pas à côté du geste courant : sans
+     compte choisi à l'import, aucun « Retirer » ; choisi, le sien seul. */
+  it('« Retirer » ne s’offre que pour le compte choisi à l’import', async () => {
+    semer({ comptes: COMPTES });
+    render(<Releve />);
+    const u = userEvent.setup();
+    expect(screen.queryByRole('button', { name: /^Retirer « / })).toBeNull();
+    await u.selectOptions(screen.getByLabelText('Compte du relevé'), 'cpt-a');
+    expect(screen.getAllByRole('button', { name: /^Retirer « / }).map((b) => b.textContent)).toEqual(['Retirer « Compte pro démo »']);
+  });
+
   it('un filtre posé sur un compte retiré retombe sur « Tous », sans liste vide silencieuse', async () => {
     semer({ comptes: COMPTES, mouvementsBancaires: [mvt('m1', 'cpt-b'), mvt('m2', 'cpt-a')] });
     render(<Releve />);
     const u = userEvent.setup();
     await u.click(within(screen.getByRole('group', { name: 'Compte' })).getByRole('button', { name: 'Compte perso démo' }));
     await waitFor(() => expect(screen.queryByText('OP m2')).toBeNull());
+    await u.selectOptions(screen.getByLabelText('Compte du relevé'), 'cpt-b');
     await u.click(screen.getByRole('button', { name: /Retirer « Compte perso démo »/ }));
     await u.click(screen.getByRole('button', { name: 'Retirer le compte' }));
     await waitFor(() => expect(screen.getByText('OP m2')).toBeTruthy());

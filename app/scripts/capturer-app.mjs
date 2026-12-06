@@ -231,6 +231,12 @@ const VUES = [
      se compare à rien, et c'est sur lui que le lot 28 a posé « ignorée ». Il
      vit sous la Trésorerie depuis le lot 51, en plan de travail. */
   { hash: '#/tresorerie/releve', nom: 'tresorerie-releve', attendre: '[role="dialog"] h2:has-text("Importer un relevé")' },
+  /* « Retirer » et sa confirmation, pour le compte choisi à l'import (lot 40
+     quinquies). La démonstration n'a pas de compte : la vue n'existe qu'au
+     jeu d'essai (`--jeu=essai`), elle se dit manquée sinon. */
+  { hash: '#/tresorerie/releve', nom: 'tresorerie-releve-retirer', avantDOuvrir: '[role="dialog"] h2:has-text("Tes comptes")',
+    choisir: ['Compte du relevé', 'Compte perso démo'], ouvrir: ['Retirer « Compte perso démo »'],
+    attendre: 'button:has-text("Retirer le compte")', hauteurAuTelephone: 2000 },
   /* Obligations n'a pas d'homonyme au handoff : sa référence est la maquette
      `docs/design/direction/obligations.html`. */
   { hash: '#/obligations', nom: 'obligations', attendre: 'text=À faire et à venir' },
@@ -642,6 +648,15 @@ for (const theme of THEMES) {
     // Ce qui doit être là AVANT de cliquer : la carte « À choisir » n'apparaît
     // qu'une fois le compte lu, et le clic la cherchait trop tôt (lot 42).
     if (vue.avantDOuvrir) await page.waitForSelector(vue.avantDOuvrir, { timeout: 15000 }).catch(() => {});
+
+    // Une liste déroulante à régler avant d'ouvrir : « Retirer » ne s'offre que
+    // pour le compte choisi à l'import (lot 40 quinquies), et aucun clic ne
+    // choisit une option.
+    if (vue.choisir) {
+      const [libelleListe, option] = vue.choisir;
+      const choisie = await page.getByLabel(libelleListe, { exact: true }).selectOption({ label: option }).then(() => true).catch((e) => { console.error(String(e).slice(0, 400)); return false; });
+      if (!choisie) { manquees.push(`${theme}-${vue.nom} (option « ${option} » introuvable)`); continue; }
+    }
 
     let ouverte = true;
     for (const libelle of vue.ouvrir ?? []) {
