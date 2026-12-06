@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { euros } from '../types';
-import { comparerMicroEtReel, type EntreesComparateurReel } from './comparateurReel';
+import { dateISO, euros } from '../types';
+import { anneesOuvertesAuReel, comparerMicroEtReel, type EntreesComparateurReel } from './comparateurReel';
 
 const BASE: EntreesComparateurReel = {
   annee: 2026, recettes: euros(60_000), frais: euros(6_000), cfe: euros(500), type: 'BNC', caisse: 'ssi',
@@ -88,5 +88,13 @@ describe('micro-BNC ou déclaration contrôlée', () => {
   it('avertit, sans refuser, quand les recettes de l’année passent le plafond', () => {
     expect(comparer({ recettes: euros(90_000), frais: euros(9_000) }).valeur.depasseLePlafond).toBe(true);
     expect(comparer().valeur.depasseLePlafond).toBe(false);
+  });
+});
+
+describe('les exercices dont l’option est ouverte', () => {
+  it('deux de janvier à mai, un seul ensuite', () => {
+    expect(anneesOuvertesAuReel(dateISO('2027-02-10'))).toEqual([2027, 2026]);
+    expect(anneesOuvertesAuReel(dateISO('2027-05-31'))).toEqual([2027, 2026]);
+    expect(anneesOuvertesAuReel(dateISO('2026-12-06'))).toEqual([2026]);
   });
 });

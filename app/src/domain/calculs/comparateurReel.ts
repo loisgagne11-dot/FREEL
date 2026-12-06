@@ -272,3 +272,20 @@ export function comparerMicroEtReel(e: EntreesComparateurReel): Resolution<Compa
   }
   return { statut: 'publie', valeur, source: tns.source, verifieLe: tns.verifieLe };
 }
+
+/**
+ * Les exercices dont l'option pour la déclaration contrôlée est encore
+ * ouverte au jour dit, le plus récent d'abord.
+ *
+ * L'option pour l'année N se prend jusqu'au dépôt de la déclaration 2035 de
+ * N, début mai N+1 (BOI-BNC-DECLA-10-10, § 130-140). De janvier à mai, deux
+ * exercices sont donc ouverts ; de juin à décembre, un seul. Contre-exemple :
+ * proposer 2025 en décembre 2026 ferait comparer une option qu'on ne peut
+ * plus prendre. La date exacte de dépôt change chaque année : mai entier est
+ * compté ouvert, et l'écran renvoie au dépôt plutôt qu'à un jour.
+ */
+export function anneesOuvertesAuReel(aujourdhui: DateISO): readonly number[] {
+  const annee = Number(aujourdhui.slice(0, 4));
+  const m = Number(aujourdhui.slice(5, 7));
+  return m <= 5 ? [annee, annee - 1] : [annee];
+}
