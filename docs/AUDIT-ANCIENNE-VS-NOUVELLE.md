@@ -961,3 +961,7 @@ Fonctions ajoutées : « Clôturer le mois » (constat en quatre étapes), créa
 ### Lot 55 bis (4/12)
 
 Fonctions ajoutées : ancrer le solde par un aperçu confirmé (Réglages › Réserve) ; saisir des mouvements du compte — frais, intérêts, versement à soi, autre (Trésorerie › Banque › « Mouvements du compte »). Le schéma passe à 30 : une liste de premier niveau, vide à la migration, solde identique avant et après. Un relevé se rapproche aussi d'une saisie du compte (plus de double compte) ; les échéances échues se pointent d'un geste, tout ou rien ; l'écart avec la banque se lit au Relevé. Aucune fonction retirée.
+
+### Lot 52 bis (6/12)
+
+Aucune fonction perdue. La case des échéances du Pilote lit la liste d'Obligations : une ligne par période, avec son état de déclaration (« à déclarer », « déclarable le … », « en cours », « en retard »), les retards et les montants inconnus (« — ») compris ; les pièces, formalités et lignes non suivies en sont écartées.

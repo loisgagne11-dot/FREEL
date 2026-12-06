@@ -1398,3 +1398,9 @@ l'élément va. Une ligne « ⬜ » n'est pas rangée : le lot n'est pas fini.
 | « N numéro(s) manquant(s) » | Contrôle du livre des recettes | Par année, factures de FREEL seules | Par série de la suite (une, ou une par année quand le livre repart à 1), mêmes numéros que le suivant |
 | Taux des pénalités de retard (mention) | Facture, Réglages › Facturation | « taux d'intérêt légal majoré » | Taux de refinancement de la BCE majoré de 10 points (L441-10 II), à partir du 06/12/2026 ; avant, l'ancien libellé (réédition fidèle) |
 
+
+## Lot 52 bis — Les restes du Pilote (6/12)
+
+| Nombre | Où | Avant | Maintenant |
+|---|---|---|---|
+| Montant de chaque échéance, « ≈ » s'il est estimé | Pilote › « À déclarer, à payer » (ex-« Prochaines échéances ») | Le dû par nature (`LigneDuDu`) : « URSSAF et formation 1 684,80 € » le 10 juin, sans « ≈ » ni impôt prélevé avec | L'obligation de la période (`obligationsEntre` → `aDeclarerAPayer`), la même ligne qu'à Obligations : « URSSAF, T2 2026 ≈ 1 970 € », « déclarable le 1ᵉʳ juillet ». Un test tient l'accord avec le dû de la Trésorerie (1 684,80 + 285,12 = 1 969,92) ; le « ≈ » tombe quand le trimestre est clos |
