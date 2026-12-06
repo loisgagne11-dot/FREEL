@@ -156,11 +156,22 @@ function libelleDe(bloc: string): string {
 
 /* ── Lecture ───────────────────────────────────────────────────────────── */
 
-/** Le numéro de la ligne PHYSIQUE où commence l'enregistrement, pour le compte rendu. */
-function ligneDe(contenu: string, decalage: number): number {
-  let n = 1;
-  for (let i = 0; i < decalage; i++) if (contenu.charCodeAt(i) === 10) n++;
-  return n;
+/**
+ * Le numéro de la ligne PHYSIQUE où commence chaque enregistrement, pour le
+ * compte rendu — compté de proche en proche.
+ *
+ * Recompté depuis le début du fichier pour chaque bloc, il coûtait le carré de
+ * la taille : un relevé de 3,9 Mo et 10 000 opérations, sous les bornes
+ * acceptées, figeait la page 101 secondes. `matchAll` rend les blocs dans
+ * l'ordre : il suffit de reprendre là où le bloc précédent s'est arrêté.
+ */
+function compteurDeLignes(contenu: string): (decalage: number) => number {
+  let position = 0;
+  let ligne = 1;
+  return (decalage) => {
+    for (; position < decalage; position++) if (contenu.charCodeAt(position) === 10) ligne++;
+    return ligne;
+  };
 }
 
 /**
@@ -196,12 +207,13 @@ export function lireOfx(contenu: string): ResultatLecture {
     };
   }
 
+  const ligneDe = compteurDeLignes(contenu);
   const retenues: LigneReleve[] = [];
   const ignorees: { ligne: number; motif: string }[] = [];
 
   for (const m of blocs) {
     const bloc = m[1] ?? '';
-    const ligne = ligneDe(contenu, m.index ?? 0);
+    const ligne = ligneDe(m.index ?? 0);
 
     const date = lireDateOfx(feuille(bloc, 'DTPOSTED'));
     if (date === null) {
