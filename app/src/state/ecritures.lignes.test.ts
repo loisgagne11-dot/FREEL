@@ -86,20 +86,22 @@ describe('émettre une ligne : la facture de l’autre logiciel entre au suivi',
   });
 
   /*
-   * AUCUNE NUMÉROTATION DE FREEL N'EST CONSOMMÉE. Si elle l'était, la suite de
-   * FREEL avancerait d'un cran à chaque facture de l'autre logiciel ; le jour où
-   * l'on revient à FREEL, elle aurait des trous qu'aucune facture n'explique.
+   * UNE SEULE SUITE, QUEL QUE SOIT LE LOGICIEL (décision du propriétaire,
+   * 5/12). L'émission sur la ligne ne donne aucun numéro : elle inscrit celui
+   * de Tiime. Mais ce numéro-là fait la suite, et la prochaine facture que
+   * FREEL produirait le continue — au lieu de repartir de « 2026-002 », une
+   * seconde numérotation chez le même client.
    */
-  it('ne prend aucun numéro de FREEL : la suite reste celle d’avant', () => {
+  it('n’attribue aucun numéro, et la suite continue la dernière facture de l’autre logiciel', () => {
     ajouterRecette({
       clientNom: 'Intermédiaire Démo', libelle: 'Prestation', montant: euros(1000),
       emiseLe: dateISO('2026-03-31'), encaisseeLe: null, modeReglement: null
     });
-    const avant = numeroSuivant(useFaits.getState().faits, new Date('2026-09-10T09:00:00'));
     emettreSurLaLigne(saisie(), AUJOURDHUI);
     emettreSurLaLigne(saisie({ cle: ligne('2026-07').cle, numero: 'F-2026-0043' }), AUJOURDHUI);
-    expect(numeroSuivant(useFaits.getState().faits, new Date('2026-09-10T09:00:00'))).toBe(avant);
-    expect(avant).toBe('2026-002');
+    expect(recettes().map((r) => r.numero)).toEqual(['2026-001', 'F-2026-0042', 'F-2026-0043']);
+    expect(numeroSuivant(useFaits.getState().faits, { emiseLe: dateISO('2026-09-10') }))
+      .toMatchObject({ valeur: 'F-2026-0044' });
   });
 
   /* Sans numéro, le livre des recettes ne renverrait à aucune pièce — et FREEL

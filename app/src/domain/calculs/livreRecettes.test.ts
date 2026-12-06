@@ -5,7 +5,7 @@ import {
   ecrituresDuLivre, estAnnulation,
   totaliser, verifierConformite
 } from './livreRecettes';
-import { ecritureDAnnulation, prochainNumero } from './ecritureRecette';
+import { ecritureDAnnulation } from './ecritureRecette';
 
 function ecriture(m: Partial<EcritureRecette> = {}): EcritureRecette {
   return {
@@ -72,16 +72,15 @@ describe('numérotation', () => {
   });
 
   /*
-   * LA SUITE D'UN AUTRE LOGICIEL N'EST PAS CELLE DE FREEL. Tiime numérote
-   * « 2026-012 » quand FREEL s'est arrêté à 2026-001 : la suite annoncerait
-   * dix numéros manquants qu'aucune facture de FREEL n'a jamais portés — une
-   * alarme fausse sur le registre, dans le sens qui fait peur.
+   * UNE SEULE SUITE, QUEL QUE SOIT LE LOGICIEL (décision du propriétaire,
+   * 5/12) : le contrôle des trous lit les mêmes numéros que le numéro suivant.
+   * Une facture de Tiime absente du livre est une facture absente du registre.
    */
-  it('ne compte pas dans la suite une facture numérotée par un autre logiciel', () => {
+  it('compte dans la suite une facture numérotée par un autre logiciel', () => {
     expect(natures([
       ecriture({ id: 'a', numero: '2026-001' }),
-      ecriture({ id: 'b', numero: '2026-012', emisePar: 'externe' })
-    ])).not.toContain('numero_manquant_dans_la_suite');
+      ecriture({ id: 'b', numero: '2026-003', emisePar: 'externe' })
+    ])).toContain('numero_manquant_dans_la_suite');
   });
 
   /* Le doublon, lui, se contrôle sur tout le livre : une pièce, une écriture. */
@@ -193,27 +192,6 @@ describe('annulation par écriture inverse', () => {
     const origine = ecriture();
     const inverse = ecritureDAnnulation(origine, dateISO('2026-09-30'), 'r1-annul');
     expect(natures([origine, inverse])).not.toContain('numero_duplique');
-  });
-});
-
-describe('numéro suivant', () => {
-  // Compter les factures redonnerait un numéro déjà utilisé après une
-  // suppression, ce qui casserait l'unicité exigée par le contrôle.
-  it('reprend le rang le plus élevé, pas le nombre de factures', () => {
-    const recettes = [
-      ecriture({ id: 'a', numero: '2026-001' }),
-      ecriture({ id: 'c', numero: '2026-007' })
-    ];
-    expect(prochainNumero(recettes, 2026)).toBe('2026-008');
-  });
-
-  it('commence à 001 sur une année vierge', () => {
-    expect(prochainNumero([], 2027)).toBe('2027-001');
-    expect(prochainNumero([ecriture()], 2027)).toBe('2027-001');
-  });
-
-  it('ignore les numéros d’un autre format', () => {
-    expect(prochainNumero([ecriture({ numero: 'FA-2026/99' })], 2026)).toBe('2026-001');
   });
 });
 

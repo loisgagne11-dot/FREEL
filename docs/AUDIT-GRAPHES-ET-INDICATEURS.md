@@ -799,7 +799,7 @@ Aucun chiffre du dossier ne change.
 | Nombre lu | Où | Avant | Après |
 |---|---|---|---|
 | Numéro d'un brouillon | Factures, filtre « Brouillons » ; rédaction | Le numéro suivant, réservé dès la création | « Sans numéro » : il naît à l'émission. Un brouillon numéroté avant le lot garde le sien |
-| Numéro de la facture suivante | Rédaction, en-tête et document | Comptait les brouillons numérotés | Inchangé dans son calcul ; les nouveaux brouillons n'y pèsent plus |
+| Numéro de la facture suivante | Rédaction, en-tête et document | Comptait les brouillons numérotés | Lot 41 : la suite du livre, dans sa forme (`prochainNumero`, `numerotation.ts`) ; « Sans numéro » et émission bloquée quand la suite est refusée |
 
 ## Lot 46 (14/11) — facture conforme 2026-2027
 
@@ -1388,4 +1388,13 @@ l'élément va. Une ligne « ⬜ » n'est pas rangée : le lot n'est pas fini.
 | « N opérations et N dépenses passent à « Non précisé » » | Confirmation de retrait d'un compte | — | Calculé à l'ouverture, jamais gardé |
 | « Archivée / pas encore archivée » par pièce | Données › « Pièces que plus rien ne désigne » | — | Vrai seulement si la dernière archive **complète** faite ici contient la pièce, intacte, avec la même empreinte |
 | « N recettes · N dépenses · N pièces » de l'année | Données › « Archive d'une année » | — | `compteDeLAnnee` — même définition de l'année du fait que l'archive (`justificatifs.annee.ts`) |
+
+## Lot 41 — La numérotation et les réglages de facturation (5/12)
+
+| Nombre | Où | Avant | Maintenant |
+|---|---|---|---|
+| « Ta prochaine facture portera … » | Réglages › Facturation | — (le texte disait « année-numéro ») | `numeroSuivant` au jour, la même fonction que la rédaction ; nomme la dernière facture de la suite et sa date (`derniereDeLaSuite`). Forme lue sur un seul numéro : « vérifie-la ». Refusée : le motif, sans numéro |
+| Numéro de la facture suivante | Rédaction, Facturier (émission en franchise) | `AAAA-NNN`, remis à 1 chaque année, numéros d'un autre logiciel comptés sans être contrôlés | La suite du livre, factures d'un autre logiciel comprises (décision du 5/12) ; daté du mois facturé quand la rédaction part d'un brouillon du planning |
+| « N numéro(s) manquant(s) » | Contrôle du livre des recettes | Par année, factures de FREEL seules | Par série de la suite (une, ou une par année quand le livre repart à 1), mêmes numéros que le suivant |
+| Taux des pénalités de retard (mention) | Facture, Réglages › Facturation | « taux d'intérêt légal majoré » | Taux de refinancement de la BCE majoré de 10 points (L441-10 II), à partir du 06/12/2026 ; avant, l'ancien libellé (réédition fidèle) |
 

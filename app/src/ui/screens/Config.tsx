@@ -218,10 +218,24 @@ function Profil() {
   const idChamp = useId();
   return (
     <div className={styles.carte}>
+      <h3 className={styles.titreCarte}>Toi</h3>
       <div className={styles.formulaire}>
-        <Champ id={`${idChamp}-nom`} libelle="Nom">
+        <Champ id={`${idChamp}-nom`} libelle="Nom commercial">
           <input id={`${idChamp}-nom`} value={entreprise.nom}
             onChange={(e) => modifier({ nom: e.target.value })} />
+        </Champ>
+
+        {/* Le nom de famille ne se demandait que dans le dossier TVA, le jour
+            où la date de dépôt l'exigeait : on l'y découvrait au dernier
+            moment. Même fait (`entreprise.nomExploitant`), un seul champ que
+            le dossier lit au même endroit. */}
+        <Champ
+          id={`${idChamp}-exploitant`}
+          libelle="Ton nom de famille"
+          aide="Son initiale fixe le jour de dépôt de ta CA3. L’enseigne ne compte pas."
+        >
+          <input id={`${idChamp}-exploitant`} value={entreprise.nomExploitant} autoComplete="family-name"
+            onChange={(e) => modifier({ nomExploitant: e.target.value })} />
         </Champ>
 
         <Champ

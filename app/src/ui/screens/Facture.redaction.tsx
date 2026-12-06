@@ -147,10 +147,22 @@ export function NouvelleFacture(
    * Un brouillon numéroté AVANT le lot 29 garde son numéro : il l'a réservé,
    * et l'émettre sous le suivant laisserait ce numéro-là en trou au registre.
    */
-  const numero = useMemo(
-    () => (enregistre !== null && enregistre.numero !== '' ? enregistre.numero : numeroSuivant(faits)),
-    [faits, enregistre]
+  /*
+   * Le mois facturé, quand la rédaction part d'un brouillon du planning : il
+   * date le numéro (`dateDuNumero`) et s'inscrit avec la facture. Sans lui,
+   * la date d'émission — celle que relira `moisFactureDe`.
+   */
+  const moisFacture = depuisBrouillon?.mois ?? null;
+  const suite = useMemo(
+    () => numeroSuivant(faits, {
+      emiseLe: /^\d{4}-\d{2}-\d{2}$/.test(emiseLe) ? dateISO(emiseLe) : dateISO(dateDuJour()),
+      moisFacture
+    }),
+    [faits, emiseLe, moisFacture]
   );
+  const numero = enregistre !== null && enregistre.numero !== ''
+    ? enregistre.numero
+    : suite.statut === 'refuse' ? '' : suite.valeur;
   const client = faits.clients.find((c) => c.nom === clientNom);
 
   const facture: FactureDomaine = useMemo(() => ({
@@ -168,7 +180,9 @@ export function NouvelleFacture(
   }), [numero, emiseLe, faits, client, clientNom, lignes, referenceCommande]);
 
   const etat = useMemo(() => etatFacture(facture), [facture]);
-  const emissionPossible = etat.manques.length === 0;
+  // Une suite que FREEL ne sait pas lire n'émet rien : voir `formeDeLaSuite`.
+  const suiteRefusee = numero === '' && suite.statut === 'refuse';
+  const emissionPossible = etat.manques.length === 0 && !suiteRefusee;
 
   /**
    * La saisie a-t-elle commencé ?
@@ -234,7 +248,8 @@ export function NouvelleFacture(
     if (idBrouillon !== null) {
       // Le brouillon devient la facture, sous son identifiant : voir `emettreBrouillon`.
       const motif = emettreBrouillon(idBrouillon, {
-        ...contenu(), emiseLe: facture.emiseLe, encaisseeLe: null, modeReglement: null, numero
+        ...contenu(), emiseLe: facture.emiseLe, encaisseeLe: null, modeReglement: null, numero,
+        ...(moisFacture === null ? {} : { moisFacture })
       });
       if (motif !== null) { setGarde(motif); return; }
       setEmise(etat);
@@ -259,7 +274,8 @@ export function NouvelleFacture(
       // à l'émission ferait déclarer un revenu qui n'est pas rentré.
       encaisseeLe: null,
       modeReglement: null,
-      numero
+      numero,
+      ...(moisFacture === null ? {} : { moisFacture })
     });
     setEmise(etat);
   }
@@ -311,7 +327,7 @@ export function NouvelleFacture(
     <>
       <header className={styles.entete}>
         <h1 className={styles.titre}>{idBrouillon === null ? 'Nouvelle facture' : 'Brouillon de facture'}</h1>
-        <span className={styles.numero}>{numero}</span>
+        <span className={styles.numero}>{numero === '' ? 'Sans numéro' : numero}</span>
         <button type="button" className={styles.action} onClick={onListe}>
           Retour aux factures
         </button>
@@ -336,6 +352,25 @@ export function NouvelleFacture(
       {brouillonEnregistre !== null && enregistre === null && (
         <p className={styles.bandeau} role="status">
           Ce brouillon n’existe plus — supprimé ou déjà émis. La facture part d’une page vierge.
+        </p>
+      )}
+
+      {suiteRefusee && suite.statut === 'refuse' && (
+        <p className={styles.bandeau} role="alert">{suite.motif}</p>
+      )}
+      {/* Un brouillon gardé se rouvre sans l'écran d'avertissement du mode
+          « autre logiciel » : le doublon se dit donc ici aussi. */}
+      {faits.entreprise.emissionFactures === 'externe' && numero !== '' && enregistre?.numero !== numero && (
+        <p className={styles.bandeau} role="status">
+          Tu émets d’ordinaire avec ton logiciel&nbsp;: cette facture prendra {numero}, le numéro
+          qu’il donnerait à sa prochaine. N’émets pas les deux.
+        </p>
+      )}
+      {/* Une forme lue sur un seul numéro s'imprime : c'est ici qu'on la
+          vérifie, avant « Émettre », pas aux Réglages après coup. */}
+      {numero !== '' && enregistre?.numero !== numero && suite.statut === 'hypothese' && (
+        <p className={styles.bandeau} role="status">
+          Numéro déduit d’une seule facture de ton livre&nbsp;: vérifie qu’il suit bien ta dernière.
         </p>
       )}
 
@@ -471,7 +506,8 @@ export function NouvelleFacture(
         <div className={styles.piedTotaux}>
           <button type="button" className={styles.actionPrincipale}
             disabled={!emissionPossible} onClick={emettre}>
-            {emissionPossible ? 'Émettre la facture' : 'Compléter les mentions manquantes'}
+            {emissionPossible ? 'Émettre la facture'
+              : suiteRefusee ? 'Numérotation à reprendre' : 'Compléter les mentions manquantes'}
           </button>
           <button type="button" className={styles.action}
             disabled={!aCommence} onClick={garderEnBrouillon}>

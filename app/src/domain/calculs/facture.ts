@@ -612,6 +612,23 @@ export function mentionsAPorter(facture: Facture): readonly string[] {
 }
 
 /**
+ * Le jour où la mention des pénalités a cessé de dire « taux d'intérêt légal
+ * majoré » pour écrire le taux.
+ *
+ * « Légal majoré » ne désigne aucun taux : majoré de combien ? La facture doit
+ * porter LE taux (code de commerce, L441-9 I), et le taux par défaut est celui
+ * de refinancement de la BCE majoré de 10 points (L441-10 II) — trois fois le
+ * taux légal n'en est que le plancher conventionnel. Une mise en demeure qui
+ * réclamerait des pénalités sur un taux que la facture ne dit pas se
+ * discuterait.
+ *
+ * Daté, et non remplacé : une facture émise avant se réédite avec le libellé
+ * qu'elle portait. La rééditer avec le nouveau ferait circuler, sous un même
+ * numéro, deux documents qui ne disent pas la même chose.
+ */
+export const TAUX_DES_PENALITES_ECRIT_LE = '2026-12-06' as DateISO;
+
+/**
  * Les mentions d'un régime, sans facture.
  *
  * Les Réglages les montrent avant toute facture : « posées d'office » ne
@@ -640,10 +657,15 @@ export function mentionsDuRegime(
   }
 
   // Dues de plein droit entre professionnels, mais réclamables seulement si la
-  // facture les annonce.
+  // facture les annonce. Le libellé d'avant reste celui des factures d'avant :
+  // voir `TAUX_DES_PENALITES_ECRIT_LE`.
   mentions.push(
-    'En cas de retard de paiement, des pénalités sont dues au taux d’intérêt '
-    + 'légal majoré, ainsi qu’une indemnité forfaitaire de '
+    'En cas de retard de paiement, des pénalités sont dues '
+    + (le < TAUX_DES_PENALITES_ECRIT_LE
+      ? 'au taux d’intérêt légal majoré'
+      : 'au taux de refinancement le plus récent de la Banque centrale européenne, '
+        + 'majoré de 10 points de pourcentage')
+    + ', ainsi qu’une indemnité forfaitaire de '
     + `${INDEMNITE_RECOUVREMENT.valeur} € pour frais de recouvrement `
     + '(articles L441-10 et L441-11 du code de commerce).'
   );

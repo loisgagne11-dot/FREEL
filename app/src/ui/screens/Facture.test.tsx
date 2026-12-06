@@ -587,7 +587,10 @@ describe('avec un autre logiciel de facturation', () => {
     externe();
     window.location.hash = '#/facture/nouvelle';
     render(<Facture />);
-    await userEvent.setup().click(screen.getByRole('button', { name: /Rédiger quand même avec FREEL — elle prendra un numéro de FREEL/ }));
+    // Livre vide : la suite commence, et le doublon avec l'autre logiciel est dit avant le clic.
+    expect(screen.getByText(/elle prendra le numéro suivant de ta suite, \d{4}-001/u)).toBeTruthy();
+    expect(screen.getByText(/N’émets pas les deux/u)).toBeTruthy();
+    await userEvent.setup().click(screen.getByRole('button', { name: /Rédiger quand même avec FREEL — elle continue ta suite/ }));
     expect(await screen.findByLabelText('Client')).toBeTruthy();
   });
 });

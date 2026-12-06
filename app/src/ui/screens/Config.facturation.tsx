@@ -2,7 +2,9 @@ import { useId } from 'react';
 import { useFaits } from '../../state/store';
 import { controlerIban } from '../../domain/calculs/identifiants';
 import { mentionsDuRegime } from '../../domain/calculs/facture';
-import { emetteurDe } from '../../state/selecteurs.facture';
+import { emetteurDe, numeroSuivant } from '../../state/selecteurs.facture';
+import { derniereDeLaSuite, lireNumero } from '../../domain/calculs/numerotation';
+import { dateCourte } from '../format';
 import { dateDuJour } from '../../state/selecteurs';
 import type { DateISO } from '../../domain/types';
 import type { ModeEmission } from '../../domain/calculs/emission';
@@ -31,6 +33,11 @@ export function Facturation() {
   const externe = entreprise.emissionFactures === 'externe';
 
   return (
+    <>
+    {/* La numérotation, carte à part au-dessus (planche, 1) : c'est le seul
+        chiffre de la section, et un encadré dans la grille l'étirait sur six
+        lignes. */}
+    {!externe && <Numerotation />}
     <div className={styles.carte}>
       <div className={styles.formulaire}>
         {/* LE CHOIX D'ABORD (demandé le 22/11) : générer la facture, ou suivre
@@ -123,7 +130,7 @@ export function Facturation() {
             (réforme 2026-2027). Sans objet en franchise : sans TVA facturée,
             elle ne règle rien, et la proposer ferait croire le contraire. */}
         {!emetteurDe(faits).enFranchise && (
-          <p className={styles.champ}>
+          <p className={styles.caseACocher}>
             <label>
               <input type="checkbox" checked={entreprise.optionTvaDebits}
                 onChange={(e) => modifier({ optionTvaDebits: e.target.checked })} />
@@ -164,10 +171,49 @@ export function Facturation() {
           ? <>Chaque facture émise dans ton logiciel s’enregistre dans Factures,
             avec son numéro, ses dates et son PDF&nbsp;: FREEL ne lui attribue
             aucun numéro.</>
-          : <>La numérotation des factures est automatique (année-numéro) et ces
-            mentions suivent ton régime de TVA&nbsp;: aucun réglage n’existe encore
-            pour les personnaliser.</>}
+          : <>Ces mentions suivent ton régime de TVA&nbsp;: le taux des pénalités est
+            celui que la loi applique à défaut (L441-10 II), rien n’est à régler.</>}
       </p>
+    </div>
+    </>
+  );
+}
+
+/**
+ * Le prochain numéro, LU — il ne se saisit pas.
+ *
+ * Le handoff le laissait modifier : un numéro tapé à la main crée un trou ou
+ * un doublon, et ni l'un ni l'autre ne se rattrape une fois la facture partie.
+ * Il se déduit de la dernière facture de la suite (`numerotation.ts`), et la
+ * nommer permet de le vérifier sans ouvrir le livre.
+ */
+function Numerotation() {
+  const faits = useFaits((e) => e.faits);
+  const suite = numeroSuivant(faits, { emiseLe: dateDuJour() });
+  const derniere = derniereDeLaSuite(faits.recettes);
+  /* Une forme datée porte, pour une facture du planning, le dernier jour du
+     mois facturé : le numéro montré, daté d'aujourd'hui, n'en serait pas un
+     que la facture portera. On le dit plutôt que d'annoncer un numéro faux. */
+  const datee = suite.statut !== 'refuse' && lireNumero(suite.valeur)?.forme.gabarit !== 'annee';
+  return (
+    <div className={styles.carte}>
+      <h3 className={styles.titreCarte}>Numérotation</h3>
+      {suite.statut === 'refuse'
+        ? <p className={fiscal.aide} role="alert">{suite.motif}</p>
+        : <>
+          <p className={fiscal.aide}>Ta prochaine facture portera</p>
+          <p className={styles.prochainNumero}>{suite.valeur}</p>
+          {derniere === null
+            ? <p className={fiscal.aide}>Ta première facture&nbsp;: la suite commence ici.</p>
+            : <p className={fiscal.aide}>après {derniere.numero}, ta dernière
+              {derniere.emiseLe === null ? '' : <>, émise le {dateCourte(derniere.emiseLe)}</>}.</p>}
+          <p className={fiscal.aide}>
+            Même forme, compteur suivant&nbsp;: FREEL continue la suite que porte ton livre, il
+            n’en ouvre pas une autre.
+            {datee && <> Daté ici d’aujourd’hui&nbsp;: une facture du planning porte le dernier jour du mois qu’elle facture.</>}
+            {suite.statut === 'hypothese' && <> Forme lue sur un seul numéro&nbsp;: vérifie-la.</>}
+          </p>
+        </>}
     </div>
   );
 }

@@ -31,7 +31,8 @@
 
 import { type DateISO, type Euros, euros } from '../types';
 import { SEUIL_GLOBALISATION_DETAIL } from '../bareme/recettes';
-import { type ModeEmission, emiseParFreel } from './emission';
+import type { ModeEmission } from './emission';
+import { seriesDeLaSuite } from './numerotation';
 
 export type ModeReglement = 'virement' | 'cheque' | 'especes' | 'carte' | 'autre';
 
@@ -175,24 +176,21 @@ function reference(e: EcritureRecette): string {
 /**
  * Numéros dupliqués et trous dans la suite.
  *
- * La suite n'est contrôlée que sur les numéros de la forme `AAAA-NNN`, celle
- * que l'application produit. Un numéro d'une autre forme n'est pas une erreur :
+ * La suite est contrôlée sur les numéros que `numerotation.ts` sait lire —
+ * ceux que FREEL continue. Un numéro d'une autre forme n'est pas une erreur :
  * il peut venir d'un logiciel antérieur, et le déclarer fautif ferait crier au
  * loup sur tout un historique repris.
  *
- * Une facture émise dans un autre logiciel n'entre pas dans la suite, même à
- * cette forme : sa numérotation est celle de ce logiciel, qui en répond. Si
- * Tiime numérote « 2026-012 » et que FREEL a émis jusqu'à 2026-005, la suite
- * annoncerait six numéros manquants qu'aucune facture de FREEL n'a jamais
- * portés. Le doublon, lui, reste contrôlé sur tout le livre : une pièce, une
- * écriture, d'où qu'elle vienne.
+ * Une facture émise dans un autre logiciel est de la suite : le propriétaire
+ * n'en veut qu'une, quel que soit le logiciel qui imprime (5/12), et une
+ * facture de Tiime absente du livre est une facture absente du registre. Le
+ * doublon se contrôle aussi sur tout le livre : une pièce, une écriture.
  */
 function ecartsDeNumerotation(
   recettes: readonly EcritureRecette[]
 ): readonly EcartConformite[] {
   const ecarts: EcartConformite[] = [];
   const vus = new Map<string, string>();
-  const parAnnee = new Map<string, number[]>();
 
   for (const e of recettes) {
     const numero = e.numero.trim();
@@ -209,16 +207,13 @@ function ecartsDeNumerotation(
     } else {
       vus.set(numero, e.id);
     }
-
-    const correspond = emiseParFreel(e) ? /^(\d{4})-(\d+)$/.exec(numero) : null;
-    if (correspond === null) continue;
-    const annee = correspond[1] as string;
-    const rang = Number(correspond[2]);
-    const rangs = parAnnee.get(annee);
-    if (rangs) rangs.push(rang); else parAnnee.set(annee, [rang]);
   }
 
-  for (const [annee, rangs] of parAnnee) {
+  // Les mêmes séries que celles d'où `prochainNumero` part, lues par le même
+  // analyseur : d'une année sur l'autre quand la suite est continue — un saut
+  // de « 2026-012 » à « 2027-015 » est trois factures absentes, pas une
+  // nouvelle série.
+  for (const [suite, rangs] of seriesDeLaSuite(recettes)) {
     const tries = [...new Set(rangs)].sort((a, b) => a - b);
     const premier = tries[0];
     const dernier = tries[tries.length - 1];
@@ -232,7 +227,7 @@ function ecartsDeNumerotation(
       ecarts.push({
         nature: 'numero_manquant_dans_la_suite',
         ecritureId: null,
-        message: `Numérotation ${annee} : ${manquants.length} numéro(s) manquant(s) `
+        message: `Numérotation ${suite} : ${manquants.length} numéro(s) manquant(s) `
           + `(${manquants.slice(0, 5).join(', ')}${manquants.length > 5 ? '…' : ''}). `
           + 'En contrôle, un numéro absent se lit comme une facture retirée du registre.'
       });

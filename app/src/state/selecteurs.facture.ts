@@ -23,7 +23,7 @@ import {
   amendeMentions, factureDepuisRecette, mentionsAPorter, mentionsManquantes,
   regimeDeLaFacture, totaux
 } from '../domain/calculs/facture';
-import { prochainNumero } from '../domain/calculs/ecritureRecette';
+import { prochainNumero } from '../domain/calculs/numerotation';
 import { emiseParFreel } from '../domain/calculs/emission';
 import {
  type FactureSuivie, type StatutFacture,
@@ -31,7 +31,7 @@ import {
 } from '../domain/calculs/facturier';
 import { type Recouvrement, recouvrementDe } from '../domain/calculs/recouvrement';
 import { dansLaPeriode, type Periode } from '../domain/calculs/periode';
-import type { DateISO, Euros } from '../domain/types';
+import type { DateISO, Euros, Mois, Resolution } from '../domain/types';
 import { euros } from '../domain/types';
 import type { Client, Faits, Recette } from './schema';
 import { dateDuJour, debutTvaEffectif } from './selecteurs';
@@ -154,9 +154,18 @@ export function etatFacture(facture: Facture): EtatFacture {
   };
 }
 
-/** Le prochain numéro de facture de l'année en cours. */
-export function numeroSuivant(faits: Faits, maintenant: Date = new Date()): string {
-  return prochainNumero(faits.recettes, maintenant.getFullYear());
+/**
+ * Le numéro que portera la facture émise à `emiseLe` — la suite du livre,
+ * dans sa forme. Le document montré et l'écriture inscrite le lisent avec les
+ * MÊMES entrées : l'un daté autrement que l'autre, le PDF et le livre
+ * porteraient deux numéros pour une facture. `refuse` quand le livre a des
+ * numéros que FREEL ne sait pas continuer.
+ */
+export function numeroSuivant(
+  faits: Faits,
+  facture: { readonly emiseLe: DateISO; readonly moisFacture?: Mois | null }
+): Resolution<string> {
+  return prochainNumero(faits.recettes, facture);
 }
 
 /* ─────────────────────────────────────────────────────────────────────────

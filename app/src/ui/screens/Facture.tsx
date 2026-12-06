@@ -1,7 +1,9 @@
 import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { composantALaDemande } from '../composantALaDemande';
 import { useFaits } from '../../state/store';
-import { etatFacture, reediterFacture } from '../../state/selecteurs.facture';
+import { etatFacture, numeroSuivant, reediterFacture } from '../../state/selecteurs.facture';
+import { dateDuJour } from '../../state/selecteurs';
+import { dateISO } from '../../domain/types';
 import styles from './Facture.module.css';
 import { useRoute } from '../useRoute';
 import { Apercu, useSortieDocument } from '../documents/Apercu';
@@ -95,6 +97,11 @@ export function Facture() {
 function EmiseAilleurs(
   { onListe, onRediger }: { readonly onListe: () => void; readonly onRediger: () => void }
 ) {
+  /* Une seule suite, celle de ton logiciel comprise (décision du 5/12) : la
+     facture rédigée ici prend le numéro que ton logiciel donnerait à sa
+     prochaine. L'émettre aussi là-bas, c'est deux factures sous un numéro. */
+  const faits = useFaits((e) => e.faits);
+  const suite = numeroSuivant(faits, { emiseLe: dateISO(dateDuJour()) });
   return (
     <>
       <header className={styles.entete}>
@@ -111,11 +118,18 @@ function EmiseAilleurs(
         </button>
         {/* Le choix reste (22/11) : « générer la facture, ou juste suivre ».
             Mais la facture rédigée ici prendra un numéro de FREEL, à côté de
-            ceux de l'autre logiciel — dit avant le clic, pas après. */}
+            ceux de l'autre logiciel — dit avant le clic, pas après. Depuis le
+            lot 41, elle CONTINUE leur suite : le risque est le doublon. */}
         <button type="button" className={styles.action} onClick={onRediger}>
-          Rédiger quand même avec FREEL — elle prendra un numéro de FREEL
+          Rédiger quand même avec FREEL — elle continue ta suite
         </button>
       </div>
+      <p className={styles.bandeau}>
+        {suite.statut === 'refuse'
+          ? suite.motif
+          : <>Rédigée ici, elle prendra le numéro suivant de ta suite, {suite.valeur}&nbsp;: ton
+            logiciel donnerait le même à sa prochaine facture. N’émets pas les deux.</>}
+      </p>
     </>
   );
 }
