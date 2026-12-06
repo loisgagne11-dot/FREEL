@@ -43,6 +43,7 @@ import {
   type BrouillonDeFacture, libelleDeLaFacture, lignesDuBrouillon
 } from '../../domain/calculs/brouillon';
 import styles from './Facturier.module.css';
+import { TableDesFactures } from './Facturier.table';
 import { sousRouteDuBrouillon } from '../adresseBrouillon';
 import { emiseParFreel, seCorrigeIci } from '../../domain/calculs/emission';
 import type { LigneDuFacturier } from '../../state/selecteurs.lignes';
@@ -429,32 +430,7 @@ export function Facturier(
                 />
               )
               : (
-                /* UNE TABLE, PAS UNE LISTE (lot 55, maquette factures-liste) : au
-                   bureau, les dates et l'état se lisaient à la suite, dans une
-                   phrase dont la longueur changeait d'une facture à l'autre — rien
-                   ne s'alignait, et comparer deux échéances demandait de les
-                   chercher. Les rôles sont posés à la main : au téléphone, la
-                   rangée devient une carte (`display: block`), et un navigateur
-                   qui voit une table sans affichage de table oublie qu'elle en
-                   est une. */
-                <table className={styles.table} role="table" aria-label="Factures">
-                  <thead role="rowgroup" className={styles.tableTete}>
-                    <tr role="row">
-                      <th role="columnheader" scope="col">Facture</th>
-                      <th role="columnheader" scope="col">Client</th>
-                      <th role="columnheader" scope="col">Émise</th>
-                      <th role="columnheader" scope="col">Échéance</th>
-                      {/* « Montant » et non « HT » : une facture avec TVA s'y lit
-                          TTC, et un en-tête HT au-dessus d'un TTC serait faux. */}
-                      <th role="columnheader" scope="col" className={styles.colNombre}>Montant</th>
-                      <th role="columnheader" scope="col">État</th>
-                      <th role="columnheader" scope="col"><span className={styles.horsEcran}>Action</span></th>
-                    </tr>
-                  </thead>
-                  <tbody role="rowgroup">
-                    {visibles.map((f) => rendreFacture(f, null, true))}
-                  </tbody>
-                </table>
+                <TableDesFactures>{visibles.map((f) => rendreFacture(f, null, true))}</TableDesFactures>
               )}
 
             {restantes > 0 && (
@@ -747,7 +723,7 @@ function Ligne(
           <td role="cell" className={styles.colFacture}>
             <span className={styles.ligneLibelle}>{r.libelle || 'Sans désignation'}</span>
             <span className={styles.sousLigne}>
-              {r.numero || 'Sans numéro'}
+              <span>{r.numero || 'Sans numéro'}</span>
               {/* Dit, parce que c'est ce qui explique l'absence de « Revoir la
                   facture » : son document est celui de l'autre logiciel. */}
               {!emiseParFreel(r) && <> · émise dans ton logiciel</>}
@@ -767,13 +743,22 @@ function Ligne(
             <Statut libelle={LIBELLE_STATUT[statut]} ton={TONS[statut]} signe={statut === 'envoyee' ? '→' : undefined} />
             {/* Sous l'état, ce qui le date. L'envoi ne se dit que s'il diffère
                 de l'émission : c'est cet écart qui explique un client qui n'a
-                rien reçu, et le même jour redit deux fois ne l'éclaire pas. */}
+                rien reçu, et le même jour redit deux fois ne l'éclaire pas.
+                SAUF EN RETARD : « Relancer » y est l'action visible, et une
+                facture jamais partie ressemblait alors trait pour trait à une
+                facture envoyée le jour même — on relançait un client qui
+                n'avait rien reçu. */}
             {statut === 'en_retard' && (
               <span className={`${styles.sousLigne} ${styles.retard}`}>
                 {joursDeRetard} jour{joursDeRetard > 1 ? 's' : ''} de retard
               </span>
             )}
-            {statut !== 'encaissee' && r.envoyeeLe != null && r.envoyeeLe !== r.emiseLe && (
+            {statut === 'en_retard' && (
+              <span className={styles.sousLigne}>
+                {r.envoyeeLe == null ? 'jamais marquée envoyée' : `envoyée le ${dateCourte(r.envoyeeLe)}`}
+              </span>
+            )}
+            {statut !== 'encaissee' && statut !== 'en_retard' && r.envoyeeLe != null && r.envoyeeLe !== r.emiseLe && (
               <span className={styles.sousLigne}>envoyée le {dateCourte(r.envoyeeLe)}</span>
             )}
             {r.encaisseeLe !== null && (

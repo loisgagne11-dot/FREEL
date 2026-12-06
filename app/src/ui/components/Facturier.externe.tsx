@@ -18,6 +18,7 @@ import { Vide } from './Vide';
 import { dateCourte, eur, eurExact, formaterJours, moisLong } from '../format';
 import { sousRouteDuPlanning } from '../adressePlanning';
 import styles from './Facturier.module.css';
+import { TableDesFactures } from './Facturier.table';
 
 /** Ce que la liste dit d'une facture qu'elle confie au facturier. */
 export interface ContexteDeFacture {
@@ -95,7 +96,7 @@ export function LignesDuFacturier(
     readonly periode: Periode;
     /** Combien de lignes d'un coup : la règle de la liste des factures. */
     readonly parPage: number;
-    readonly rendreFacture: (f: FactureSuivie<Recette>, contexte: ContexteDeFacture) => ReactNode;
+    readonly rendreFacture: (f: FactureSuivie<Recette>, contexte: ContexteDeFacture, enTable?: boolean) => ReactNode;
     /** Ouvre le volet « Émise » d'une ligne — ou d'une facture complémentaire, dite. */
     readonly onEmettre: (l: LigneDuFacturier, complementaire: boolean) => void;
     /**
@@ -200,9 +201,9 @@ export function LignesDuFacturier(
             Elles comptent au chiffre d’affaires comme les autres&nbsp;: c’est pour
             cela qu’elles restent sous tes yeux.
           </p>
-          <ul className={styles.liste}>
-            {sansLigne.map((f) => rendreFacture(f, { ligne: null, auNomDe: null }))}
-          </ul>
+          <TableDesFactures libelle="Factures sans mission">
+            {sansLigne.map((f) => rendreFacture(f, { ligne: null, auNomDe: null }, true))}
+          </TableDesFactures>
         </section>
       )}
     </>

@@ -177,6 +177,11 @@ const VUES = [
   { hash: '#/activite/compte-rendu', nom: 'activite-compte-rendu-atelier', handoff: 'pilote-cra', attendre: '[role="dialog"]' },
   { hash: '#/activite/cloture', nom: 'activite-cloture', attendre: 'h3:has-text("Les journées")' },
   { hash: '#/factures', nom: 'factures', handoff: 'activite-factures', attendre: 'button:has-text("Nouvelle facture")' },
+  /* La rangée du détail dépliée (lot 55) : la maquette la montre sous une
+     facture encaissée, et rien d'autre ne la photographie — elle ne s'ouvre
+     qu'au clic. */
+  { hash: '#/factures', nom: 'factures-detail', avantDOuvrir: 'button:has-text("Nouvelle facture")',
+    ouvrir: ['Voir les autres gestes de la facture 2026-004'], attendre: 'button:has-text("Annuler par un avoir")' },
   /* Les factures émises dans un autre logiciel (22/11, refondu le 28/11) : le
      même compte, le mode changé au profil, et le cas qui a produit des
      doublons — voir `faitsExternes`. Sans ces vues, aucune capture ne
