@@ -48,8 +48,8 @@ export function Heros({ etat, besoinMensuel, onComposition, droite }: {
   const gardee = Math.min(reserve, Math.max(0, dispo));
   const n = etat.provisionsParNature;
   const parts: readonly PartRepartition[] = dispo < 0 ? [] : [
-    { cle: 'versable', montant: versable, teinte: 'vert', court: 'À toi' },
-    { cle: 'reserve', montant: gardee, teinte: 'retrait', court: 'Réserve' },
+    { cle: 'versable', montant: versable, teinte: 'vert' },
+    { cle: 'reserve', montant: gardee, teinte: 'retrait' },
     { cle: 'impot', montant: n.impot, teinte: 'impot', court: 'Impôt' },
     { cle: 'urssaf', montant: n.urssaf + n.cfp, teinte: 'urssaf', court: 'URSSAF' },
     { cle: 'tva', montant: n.tva, teinte: 'tva', court: 'TVA' },

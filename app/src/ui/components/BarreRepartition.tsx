@@ -14,14 +14,16 @@ export interface PartRepartition {
 }
 
 /**
- * La part du total sous laquelle un nom ne s'écrit plus.
+ * La part du total sous laquelle un nom ne s'écrit plus : selon SA longueur.
  *
- * Six lettres à 12 px font une cinquantaine de pixels ; la barre la plus
- * étroite (une carte à 390 px) en fait environ 340. Sous 15 %, « URSSAF »
- * serait coupé en « URS », qu'on lirait moins bien que rien : la part reste
- * alors nommée par la légende, dans le même ordre.
+ * Environ 7 px par lettre à 12 px, plus 8 de marge, sur la barre la plus
+ * étroite (une carte à 390 px, environ 340 px). Un seuil unique calé sur
+ * « URSSAF » taisait « Impôt » à 14 % du dû de la démonstration — le segment
+ * même que la décision devait nommer. Sous son seuil, le nom serait coupé
+ * (« URS »), qu'on lirait moins bien que rien : la part reste nommée par la
+ * légende, dans le même ordre.
  */
-export const PART_MINIMUM_NOMMEE = 0.15;
+export const partMinimumNommee = (nom: string): number => (nom.length * 7 + 8) / 340;
 
 /**
  * La barre de répartition de la planche (`e-split`) : un total en segments
@@ -80,7 +82,7 @@ export function BarreRepartition(
     <div className={styles.noms} aria-hidden="true" data-testid="noms-de-la-barre">
       {visibles.map((p) => (
         <span key={p.cle} style={{ flex: `${p.montant} 1 0`, minWidth: 8 }}>
-          {p.montant / total >= PART_MINIMUM_NOMMEE ? p.court ?? '' : ''}
+          {p.court !== undefined && p.montant / total >= partMinimumNommee(p.court) ? p.court : ''}
         </span>
       ))}
     </div>

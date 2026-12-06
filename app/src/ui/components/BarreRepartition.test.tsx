@@ -14,7 +14,7 @@ describe('BarreRepartition nommée', () => {
   const parts = [
     { cle: 'impot', montant: 400, teinte: 'impot' as const, court: 'Impôt' },
     { cle: 'tva', montant: 500, teinte: 'tva' as const, court: 'TVA' },
-    { cle: 'cfe', montant: 100, teinte: 'cfe' as const, court: 'CFE' }
+    { cle: 'cfe', montant: 40, teinte: 'cfe' as const, court: 'CFE' }
   ];
 
   it('écrit le nom des parts assez larges sous leur segment, dans l’ordre de la barre', () => {
@@ -22,7 +22,7 @@ describe('BarreRepartition nommée', () => {
     expect(screen.getByTestId('noms-de-la-barre').textContent).toBe('ImpôtTVA');
   });
 
-  it('ne nomme pas une part sous 15 % du total : 10 % de CFE reste sans nom', () => {
+  it('ne nomme pas une part trop étroite pour son nom : 4 % de CFE reste sans nom', () => {
     render(<BarreRepartition libelle="Ce qui est dû" parts={parts} nommee />);
     expect(screen.queryByText('CFE')).toBeNull();
   });
