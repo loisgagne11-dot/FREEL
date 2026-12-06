@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction visuelle — Pilote › la semaine (lot 44)</title>
+<!-- Maquette, pas l'application : polices d'un CDN pour que le fichier s'ouvre seul.
+     PROPOSITION soumise au propriétaire avant d'être codée. Le « brief du lundi » du handoff
+     (le Flux en une ligne, trois décisions, un chiffre) refondu : rien ne part par courriel
+     (aucun service d'envoi), la semaine se lit sur le Pilote. Elle ne redit pas « À faire » ni
+     « À déclarer » : elle range les DATES de la semaine — où tu travailles, ce qui doit
+     arriver sur le compte, ce qui se dépose. Démonstration au mercredi 10 juin 2026 ; données
+     fictives, recalculées à la main. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="./calme.css">
+<style>
+body{margin:0}
+.pl { padding: 32px; display: flex; flex-direction: column; gap: 24px; width: 1240px; }
+.pl h1 { margin: 0; font-size: 22px; }
+.pl .intro { font-size: 13.5px; color: var(--muted); line-height: 1.55; max-width: 780px; margin: 0; }
+.rang { display: flex; gap: 32px; align-items: flex-start; }
+.col { display: flex; flex-direction: column; gap: 8px; }
+.carte { width: 520px; padding: 22px 24px; border-radius: 22px; border: 1px solid var(--line); background: var(--card-a); box-shadow: var(--sh-1); display: flex; flex-direction: column; gap: 14px; }
+.carte.tel { width: 358px; padding: 18px; }
+.tete { display: flex; justify-content: space-between; align-items: baseline; }
+.tete h3 { margin: 0; font-size: 16px; font-weight: 650; }
+.tete a { font-size: 13px; color: var(--green); font-weight: 600; text-decoration: none; }
+.jours { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.jour { border: 1px solid var(--line); border-radius: 12px; padding: 8px; min-height: 64px; display: flex; flex-direction: column; gap: 4px; }
+.jour.auj { border-color: var(--text); }
+.jour.passe { opacity: .55; }
+.jour .d { font-family: var(--mono); font-size: 11.5px; color: var(--muted-2); letter-spacing: .06em; text-transform: uppercase; }
+.jour .c { font-size: 12.5px; font-weight: 600; }
+.jour .c i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: var(--green); margin-right: 5px; }
+.jour .c.libre { color: var(--muted); font-weight: 500; }
+.jour .r { font-size: 11.5px; color: var(--muted); }
+.lignes { display: flex; flex-direction: column; }
+.ligne { display: grid; grid-template-columns: 64px 1fr auto; gap: 10px; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+.ligne .q { font-family: var(--mono); font-size: 12px; color: var(--muted-2); text-transform: uppercase; }
+.ligne .m { font-family: var(--mono); }
+.ligne small { display: block; color: var(--muted); font-size: 12.5px; }
+.chiffre { display: flex; justify-content: space-between; align-items: baseline; padding-top: 4px; font-size: 13.5px; color: var(--muted); }
+.chiffre b { font-family: var(--mono); font-size: 18px; color: var(--text); }
+.legende { font-size: 12.5px; color: var(--muted); line-height: 1.5; max-width: 520px; margin: 0; }
+.e-lab { font-size: 12px; }
+.option { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted-2); }
+.heros { width: 820px; padding: 22px 24px; border-radius: 22px; border: 1px solid var(--line); background: var(--card-a); }
+.heros h2 { margin: 0 0 4px; font-size: 22px; }
+.heros p { margin: 0; font-size: 13.5px; color: var(--muted); }
+.heros p.sem { margin-top: 8px; color: var(--text); }
+.questions { padding: 18px 22px; border-radius: 18px; background: var(--amber-soft); font-size: 14px; line-height: 1.55; max-width: 1100px; }
+.questions h3 { margin: 0 0 6px; font-size: 15px; }
+.questions ol { margin: 0; padding-left: 20px; }
+table.def { border-collapse: collapse; font-size: 13px; max-width: 1100px; }
+table.def td { padding: 8px 12px; border-top: 1px solid var(--line); vertical-align: top; line-height: 1.5; }
+table.def td:first-child { font-weight: 600; width: 190px; }
+</style>
+</head>
+<body>
+<div class="ec m-calme">
+<div class="pl">
+<h1>Pilote › la semaine — le brief du lundi, sans courriel</h1>
+<p class="intro">Le handoff prévoyait un « brief du lundi » envoyé par courriel à 8 h. FREEL n'a pas de service d'envoi, et un rappel qui n'existe que dans l'application a le défaut de tous les rappels internes (le calendrier .ics y répond déjà). Reste ce qu'il apportait : <b>la semaine d'un coup d'œil</b>. Le Pilote dit déjà ce qui est à décider (À faire) et ce qui est dû (À déclarer, à payer) ; il ne dit pas <b>où tu travailles cette semaine ni ce qui doit arriver sur le compte</b>.</p>
+
+<div class="rang">
+<div class="col">
+<span class="option">Option A — recommandée · une case « Cette semaine »</span>
+<section class="carte" aria-label="Cette semaine">
+  <div class="tete"><h3>Cette semaine</h3><a href="#">Planning</a></div>
+  <span class="e-lab">Du lundi 8 au vendredi 12 juin</span>
+  <div class="jours">
+    <div class="jour passe"><span class="d">lun. 8</span><span class="c"><i></i>Studio Lumen</span><span class="r">site</span></div>
+    <div class="jour passe"><span class="d">mar. 9</span><span class="c"><i></i>Studio Lumen</span><span class="r">site</span></div>
+    <div class="jour auj"><span class="d">mer. 10</span><span class="c"><i></i>Studio Lumen</span><span class="r">télétravail</span></div>
+    <div class="jour"><span class="d">jeu. 11</span><span class="c"><i style="background: var(--k2)"></i>Atelier Nord</span><span class="r">½ j</span></div>
+    <div class="jour"><span class="d">ven. 12</span><span class="c libre">libre</span></div>
+  </div>
+  <div class="lignes">
+    <div class="ligne"><span class="q">jeu. 11</span><span>Facture F-2026-014 · Atelier Nord<small>échéance de paiement</small></span><span class="m">2 400 €</span></div>
+    <div class="ligne"><span class="q">ven. 12</span><span>Rien d'autre de daté</span><span></span></div>
+  </div>
+  <div class="chiffre"><span>Attendu sur le compte cette semaine</span><b>2 400 €</b></div>
+</section>
+<p class="legende">Cinq jours ouvrés, lus sur le planning (le même calcul que le compte rendu : congés et fériés compris). Sous la frise, ce qui a une DATE cette semaine et qui n'est ni une décision ni une déclaration : les échéances de paiement de tes factures. Le chiffre : ce qui doit arriver sur le compte d'ici vendredi. Le week-end, la case montre la semaine qui vient.</p>
+<p class="legende">Place : à gauche, sous « À déclarer, à payer », où la colonne s'arrête plus tôt que celle d'« À faire ».</p>
+</div>
+
+<div class="col">
+<span class="option">Au téléphone</span>
+<section class="carte tel" aria-label="Cette semaine">
+  <div class="tete"><h3>Cette semaine</h3><a href="#">Planning</a></div>
+  <div class="jours">
+    <div class="jour passe"><span class="d">lun.</span><span class="c"><i></i>Lumen</span></div>
+    <div class="jour passe"><span class="d">mar.</span><span class="c"><i></i>Lumen</span></div>
+    <div class="jour auj"><span class="d">mer.</span><span class="c"><i></i>Lumen</span></div>
+    <div class="jour"><span class="d">jeu.</span><span class="c"><i style="background: var(--k2)"></i>Nord</span><span class="r">½ j</span></div>
+    <div class="jour"><span class="d">ven.</span><span class="c libre">libre</span></div>
+  </div>
+  <div class="chiffre"><span>Attendu d'ici vendredi</span><b>2 400 €</b></div>
+</section>
+<p class="legende" style="max-width: 358px">Au téléphone, les noms abrégés par leur dernier mot et la liste des échéances repliée dans le chiffre (un toucher l'ouvre).</p>
+</div>
+</div>
+
+<div class="col">
+<span class="option">Option B — une ligne sous la salutation, rien de plus</span>
+<div class="heros">
+  <h2>Bonjour Camille — quatre décisions t'attendent.</h2>
+  <p>Mercredi 10 juin 2026. Un retard à traiter.</p>
+  <p class="sem">Cette semaine : Studio Lumen jusqu'à mercredi, Atelier Nord jeudi (½ j), vendredi libre · 2 400 € attendus jeudi.</p>
+</div>
+<p class="legende" style="max-width: 820px">Plus léger, mais une phrase ne se parcourt pas comme une frise, et elle s'allonge vite avec trois clients.</p>
+</div>
+
+<table class="def">
+<tr><td>Jours de la semaine</td><td>Le planning du lundi au vendredi de la semaine en cours (<code>journeesDuMois</code>, sur deux mois si la semaine les chevauche) : le client opérationnel, la quotité si elle n'est pas pleine, le lieu s'il est connu. Congé posé : « congé ». Férié : « férié ». Rien : « libre ».</td></tr>
+<tr><td>Attendu sur le compte</td><td>Les factures émises non réglées dont l'échéance tombe de lundi à vendredi (les retards restent dans « À faire » : ils n'ont plus de date à attendre). Aucun planning, aucune projection : seulement ce qui est facturé.</td></tr>
+<tr><td>Ce que la case ne redit pas</td><td>Les déclarations et paiements (« À déclarer, à payer »), les relances et décisions (« À faire »), le carnet et l'occupation (« Activité »).</td></tr>
+<tr><td>Comparaison N−1, tendance</td><td>Déjà à l'Analyse (carte « Comparaison N−1 ») : rien à ajouter ici.</td></tr>
+</table>
+
+<div class="questions">
+<h3>Questions</h3>
+<ol>
+<li><b>Option A ou B ?</b> Recommandée : A — la semaine se lit en frise, et elle remplit le vide de la colonne de gauche.</li>
+<li><b>Le chiffre</b> : « attendu sur le compte cette semaine » (recommandé), ou autre chose à retenir pour la semaine ?</li>
+</ol>
+</div>
+</div>
+</div>
+</body>
+</html>
