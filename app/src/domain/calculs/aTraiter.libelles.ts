@@ -245,6 +245,14 @@ export function formuler(sujet: SujetATraiter): SujetFormule {
         action: 'Compléter'
       };
 
+    case 'foyer-fiscal-incomplet':
+      return {
+        intitule: 'Compléter ton foyer fiscal',
+        contexte: `Il manque : ${texte(d['manquants'])}. Au barème, ton impôt n’est pas calculable sans eux — `
+          + 'et « Tu peux te verser » attend plutôt que de le compter pour zéro. Zéro est une réponse.',
+        action: 'Compléter'
+      };
+
     case 'bareme-a-verifier':
       return {
         intitule: 'Barème à revérifier',

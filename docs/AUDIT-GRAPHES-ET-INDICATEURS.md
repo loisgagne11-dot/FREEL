@@ -1435,3 +1435,12 @@ nommé ; † : éprouvée par mutation.
 | Seuil de CA du régime micro | Analyse | L'année en cours seule | L'exercice de la période, étiqueté « Exercice N » ; un exercice clos se lit sans attendu (`plafondDUnExerciceClos`, jamais de `maintenant` contrefait) ; sans objet depuis la création |
 | Rémunération : capacité et versé ; disponible de l'année ; entrées et sorties de l'année | Analyse (ex-vue Année de la Trésorerie) | Trésorerie › « Année N » | Suivent la période : l'exercice garde les trois cartes ; trimestre et mois, la capacité de leurs mois. La Trésorerie n'a plus de commande de période |
 | Flux d'un autre mois | Analyse, pas « Mois » | **Perdu** au lot 52 ter | Retrouvé : encaissé, échu non encaissé, sorti, versé (`fluxDUnAutreMois`) ; « inconnu » sans relevé, jamais zéro |
+
+## Lot fiscal — l'impôt au barème au plus juste, la CFE au douzième (6/12)
+
+| Nombre | Où | Avant | Maintenant |
+|---|---|---|---|
+| Impôt de l'activité au barème † | Dû (Pilote, Trésorerie), Analyse, comparateur VL | Sans plafonnement du quotient familial, ni pensions, ni réductions, ni crédits (`ignore`) ; champs vides supposés nuls | `impotDuFoyer` : barème par part, plafonnement (1 807 € / demi-part en 2025), décote, réductions, crédits ; pensions déduites avec le PER. Les crédits ne changent pas l'impôt de l'activité (s'annulent dans le surcroît) |
+| Provision d'impôt au barème | Dû | Calculée avec des champs vides à zéro | **Refusée** tant qu'un des sept faits du foyer manque, avec ce qui manque |
+| « Tu peux te verser », versement tenable † | Pilote, Trésorerie | Comptait l'impôt pour zéro quand la provision refusait (jeu d'essai : 17 415 € au lieu de 7 750 €) | **S'abstient** (« ◇ À compléter : ton foyer fiscal ») ; « Verser » se retire. Décision du propriétaire, 6/12 |
+| CFE dans le dû † | Pilote, Trésorerie › « Ce qui est dû » | D'un bloc à la saisie de l'avis | m/12 de l'avis de l'an passé, ◇, au 15 décembre ; l'avis de l'année le remplace. L'Analyse garde sa règle : la CFE d'un trimestre ou d'un mois y est répartie au prorata de l'encaissé (la charge d'une période, pas la provision du jour) |

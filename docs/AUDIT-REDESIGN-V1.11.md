@@ -1965,3 +1965,12 @@ D'après `direction/pilote-activite.html`, `analyse-periodes.html` et `lot52quat
 |---|---|---|
 | Trésorerie › « Ce qui est dû » | Nom court sous chaque segment assez large pour lui (« Impôt », « URSSAF » sur la démonstration) ; la liste suit l'ordre de la barre (impôt, URSSAF, TVA, CFE). **Écart à la maquette** : `planche.html` met l'URSSAF en tête de liste et ne nomme pas les segments — l'ordre de la barre, validé pour le daltonisme, l'emporte | ✅ |
 | Pilote › héros | Seules les quatre charges peuvent être nommées ; sur la démonstration, impôt (2 %) et TVA (0,2 %) sont trop étroits : la légende les nomme, dans l'ordre de la barre | ✅ |
+
+## Lot fiscal (6/12)
+
+| Écran | Changement | État |
+|---|---|---|
+| Réglages › Impôt | Nouvelle section, d'après la planche `lot52quater-tour2.html` (c) : le foyer, ce qui réduit le revenu imposable, ce qui réduit l'impôt ; « ◇ N à compléter » | ✅ |
+| Réglages › Paramètres fiscaux | Le bloc « Foyer fiscal » en sort | ✅ |
+| Pilote, Trésorerie | « ◇ À compléter : ton foyer fiscal » à la place du versable quand le foyer manque au barème | ✅ |
+| Trésorerie › « Ce qui est dû » | CFE : « ◇ m/12 de l'avis de l'an passé » | ✅ |

@@ -11,17 +11,19 @@ import { comparerRegimes } from './comparateurVl';
  * moyen d'avoir des montants attendus vérifiables à la main plutôt que des
  * chiffres recopiés de la sortie du code.
  */
+/** Un foyer complet : une part, seul, rien d'autre — zéro est une réponse. */
+const FOYER = {
+  partsFiscales: 1, autresRevenusFoyer: euros(0), versementPerDeductible: euros(0), impositionCommune: false,
+  pensionsAlimentaires: euros(0), reductionsImpot: euros(0), creditsImpot: euros(0)
+} as const;
+
 const entree = (modifications: Partial<EntreeProvisionIr> = {}): EntreeProvisionIr => ({
   annee: 2024,
   moisCourant: mois('2024-06') as Mois,
   typeActivite: 'BNC',
   caEncaisseConstate: euros(60000),
   caAttendu: euros(0),
-  foyer: {
-    partsFiscales: 1,
-    autresRevenusFoyer: euros(0),
-    versementPerDeductible: euros(0)
-  },
+  foyer: FOYER,
   acomptesPasSaisis: euros(0),
   ...modifications
 });
@@ -74,7 +76,7 @@ describe('provision d\'impôt sur le revenu', () => {
   it('impute à l’activité ce qu’elle ajoute à l’impôt du foyer', () => {
     const v = valeur({
       caEncaisseConstate: euros(30000),
-      foyer: { partsFiscales: 1, autresRevenusFoyer: euros(30000), versementPerDeductible: euros(0) }
+      foyer: { ...FOYER, partsFiscales: 1, autresRevenusFoyer: euros(30000), versementPerDeductible: euros(0) }
     });
     expect(v.impotFoyer).toBeCloseTo(8105.48, 2);
     expect(v.impotMicro).toBeCloseTo(5940, 2);
@@ -85,7 +87,7 @@ describe('provision d\'impôt sur le revenu', () => {
   it('rend le même impôt de l’activité que le comparateur', () => {
     const v = valeur({
       caEncaisseConstate: euros(30000),
-      foyer: { partsFiscales: 2, autresRevenusFoyer: euros(30000), versementPerDeductible: euros(0) }
+      foyer: { ...FOYER, partsFiscales: 2, autresRevenusFoyer: euros(30000), versementPerDeductible: euros(0) }
     });
     const c = comparerRegimes(euros(30000), mois('2024-06') as Mois, 'BNC', {
       parts: 2, autresRevenus: euros(30000)
@@ -102,7 +104,7 @@ describe('provision d\'impôt sur le revenu', () => {
   it('les autres revenus du foyer relèvent la tranche du micro', () => {
     const seul = valeur().impotMicro;
     const accompagne = valeur({
-      foyer: { partsFiscales: 1, autresRevenusFoyer: euros(39600), versementPerDeductible: euros(0) }
+      foyer: { ...FOYER, partsFiscales: 1, autresRevenusFoyer: euros(39600), versementPerDeductible: euros(0) }
     }).impotMicro;
     expect(accompagne).toBeGreaterThan(seul);
   });
@@ -110,7 +112,7 @@ describe('provision d\'impôt sur le revenu', () => {
   it('le versement PER déduit du revenu imposable du foyer', () => {
     const sans = valeur().impotMicro;
     const avec = valeur({
-      foyer: { partsFiscales: 1, autresRevenusFoyer: euros(0), versementPerDeductible: euros(10000) }
+      foyer: { ...FOYER, partsFiscales: 1, autresRevenusFoyer: euros(0), versementPerDeductible: euros(10000) }
     }).impotMicro;
     expect(avec).toBeLessThan(sans);
   });
@@ -123,7 +125,7 @@ describe('provision d\'impôt sur le revenu', () => {
   it('divise le revenu par les parts avant d’appliquer le barème', () => {
     const unePart = valeur().impotFoyer;
     const deuxParts = valeur({
-      foyer: { partsFiscales: 2, autresRevenusFoyer: euros(0), versementPerDeductible: euros(0) }
+      foyer: { ...FOYER, partsFiscales: 2, autresRevenusFoyer: euros(0), versementPerDeductible: euros(0) }
     }).impotFoyer;
     expect(deuxParts).toBeLessThan(unePart);
     // 39 600 / 2 = 19 800, entièrement dans la tranche à 11 % :
@@ -142,7 +144,7 @@ describe('provision d\'impôt sur le revenu', () => {
    */
   it('refuse tant que le nombre de parts n’est pas renseigné', () => {
     const r = provisionImpotRevenu(entree({
-      foyer: { partsFiscales: null, autresRevenusFoyer: euros(0), versementPerDeductible: euros(0) }
+      foyer: { ...FOYER, partsFiscales: null, autresRevenusFoyer: euros(0), versementPerDeductible: euros(0) }
     }));
     expect(r.statut).toBe('refuse');
     expect(r.statut === 'refuse' && r.motif).toMatch(/parts/i);
@@ -169,46 +171,65 @@ describe('provision d\'impôt sur le revenu', () => {
     expect(v.ignore).toContain('encaissements_a_venir_non_fournis');
   });
 
-  it('dit ce qu’il ignore : autres revenus et PER non renseignés', () => {
-    const v = valeur({
-      foyer: { partsFiscales: 1, autresRevenusFoyer: null, versementPerDeductible: null }
-    });
-    expect(v.ignore).toContain('autres_revenus_foyer_non_renseignes');
-    expect(v.ignore).toContain('versement_per_non_renseigne');
-    // Toujours dites, celles-là : elles ne dépendent d'aucune saisie.
-    expect(v.ignore).toContain('plafonnement_quotient_familial');
-    expect(v.ignore).toContain('reductions_et_credits_d_impot');
+  /* Lot fiscal : au barème, le foyer est obligatoire — un champ vide supposé
+     nul sous-estimait l'impôt (autres revenus) et le présentait comme fini. */
+  it('refuse tant qu’un champ du foyer manque, et nomme ce qui manque', () => {
+    const r = provisionImpotRevenu(entree({
+      foyer: { ...FOYER, autresRevenusFoyer: null, impositionCommune: null, creditsImpot: null }
+    }));
+    expect(r.statut === 'refuse' && r.motif).toMatch(/situation \(seul ou en couple\), autres revenus du foyer, crédits d’impôt/u);
+    expect(provisionImpotRevenu(entree()).statut).not.toBe('refuse');
   });
 
-  /**
+  /*
    * LA DÉCOTE DÉPEND D'UNE SITUATION QUE LES PARTS NE DISENT PAS.
    *
    * Deux parts, 46 000 € d'autres revenus, 9 091 € encaissés (6 000 €
-   * imposables après 34 %) : 660 € si l'on est seul, 958,65 € en couple. La
-   * situation inconnue fait retenir le plus haut, et le dire.
+   * imposables après 34 %) : 958,65 € en couple, décote comprise. Seul avec
+   * deux parts, le plafonnement du quotient familial joue en plus : 1 800 €.
    */
-  it('retient la décote la moins favorable tant que la situation manque, et le dit', () => {
-    const foyer = { partsFiscales: 2, autresRevenusFoyer: euros(46000), versementPerDeductible: euros(0) };
+  it('applique la décote de la situation saisie', () => {
+    const foyer = { ...FOYER, partsFiscales: 2, autresRevenusFoyer: euros(46000) };
     const ca = { caEncaisseConstate: euros(6000 / 0.66) };
-    const inconnue = valeur({ ...ca, foyer });
-    const couple = valeur({ ...ca, foyer: { ...foyer, impositionCommune: true } });
-    const seule = valeur({ ...ca, foyer: { ...foyer, impositionCommune: false } });
-
-    expect(seule.impotMicro).toBe(660);
-    expect(couple.impotMicro).toBe(958.65);
-    expect(inconnue.impotMicro).toBe(958.65);
-    expect(inconnue.ignore).toContain('situation_familiale_non_renseignee');
-    expect(couple.ignore).not.toContain('situation_familiale_non_renseignee');
+    expect(valeur({ ...ca, foyer: { ...foyer, impositionCommune: true } }).impotMicro).toBe(958.65);
+    expect(valeur({ ...ca, foyer: { ...foyer, impositionCommune: false } }).impotMicro).toBe(1800);
   });
 
-  it('ne réclame pas la situation quand aucune décote ne joue', () => {
-    // 120 000 € encaissés pour deux parts : 10 090,96 € d'impôt brut, bien
-    // au-dessus des 3 249 € où la décote du couple s'éteint.
-    const v = valeur({
-      caEncaisseConstate: euros(120000),
-      foyer: { partsFiscales: 2, autresRevenusFoyer: euros(0), versementPerDeductible: euros(0) }
-    });
-    expect(v.ignore).not.toContain('situation_familiale_non_renseignee');
+  /*
+   * LE PLAFONNEMENT DU QUOTIENT FAMILIAL (CGI 197, I-2 ; BOI-IR-LIQ-20-20-20).
+   * Seul avec deux parts (deux demi-parts au-delà de la base), 60 000 €
+   * imposables, barème 2024 : sur deux parts, 2 × 2 165,48 = 4 330,96 € ; sur
+   * une part, 11 165,48 € − 1 791 € × 2 = 7 583,48 €. Le plus haut l'emporte.
+   */
+  it('plafonne l’avantage des demi-parts au-delà des parts de base', () => {
+    const v = valeur({ caEncaisseConstate: euros(60000 / 0.66), foyer: { ...FOYER, partsFiscales: 2 } });
+    expect(v.impotMicro).toBeCloseTo(7583.48, 1);
+    // En couple, les deux parts sont de base : aucun plafonnement.
+    const couple = valeur({ caEncaisseConstate: euros(60000 / 0.66), foyer: { ...FOYER, partsFiscales: 2, impositionCommune: true } });
+    expect(couple.impotMicro).toBeCloseTo(4330.96, 1);
+  });
+
+  /* Les pensions se déduisent avec le PER : 3 000 € de pensions valent 3 000 € de PER. */
+  it('déduit les pensions alimentaires comme le PER', () => {
+    const avecPension = valeur({ foyer: { ...FOYER, autresRevenusFoyer: euros(20000), pensionsAlimentaires: euros(3000) } });
+    const avecPer = valeur({ foyer: { ...FOYER, autresRevenusFoyer: euros(20000), versementPerDeductible: euros(3000) } });
+    expect(avecPension.impotMicro).toBe(avecPer.impotMicro);
+    expect(avecPension.impotMicro).toBeLessThan(valeur({ foyer: { ...FOYER, autresRevenusFoyer: euros(20000) } }).impotMicro);
+  });
+
+  /*
+   * Les réductions ne descendent pas l'impôt sous zéro : sans autre revenu,
+   * l'impôt « sans l'activité » est nul, 1 000 € de réductions s'imputent tout
+   * entiers sur ce que l'activité ajoute. Les crédits, remboursables, valent
+   * autant avec et sans elle : ils ne changent pas son coût.
+   */
+  it('impute les réductions sur le surcroît quand l’impôt sans l’activité est nul ; les crédits s’annulent', () => {
+    const base = valeur().impotMicro;
+    expect(valeur({ foyer: { ...FOYER, reductionsImpot: euros(1000) } }).impotMicro).toBeCloseTo(base - 1000, 2);
+    expect(valeur({ foyer: { ...FOYER, creditsImpot: euros(1000) } }).impotMicro).toBe(base);
+    // Avec 60 000 € d'autres revenus, l'impôt sans l'activité absorbe les 1 000 € : le surcroît ne bouge pas.
+    const riche = { ...FOYER, autresRevenusFoyer: euros(60000) };
+    expect(valeur({ foyer: { ...riche, reductionsImpot: euros(1000) } }).impotMicro).toBe(valeur({ foyer: riche }).impotMicro);
   });
 
   it('compte les mois restants, mois courant inclus', () => {
@@ -325,7 +346,7 @@ describe('année close', () => {
     const base = {
       annee: 2025, moisCourant: mois('2025-12'), typeActivite: 'BNC' as const,
       caEncaisseConstate: euros(40000), caAttendu: euros(0),
-      foyer: { partsFiscales: 1, autresRevenusFoyer: euros(0), versementPerDeductible: euros(0), impositionCommune: null },
+      foyer: { ...FOYER, partsFiscales: 1, autresRevenusFoyer: euros(0), versementPerDeductible: euros(0) },
       acomptesPasSaisis: euros(0)
     };
     const ouverte = provisionImpotRevenu(base);

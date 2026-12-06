@@ -12,6 +12,7 @@ import { SIGNES } from '../components/Statut';
 import { cheminMonotone } from '../components/courbe';
 import { Montant } from '../components/Montant';
 import { VerserSurMonCompte } from '../components/VerserSurMonCompte';
+import { FoyerAIncompleter } from '../components/FoyerAIncompleter';
 import { eur, formaterJours } from '../format';
 import { MOIS_COURTS, jourEtMoisLong, rangDuMois, titreDuCarnet } from './Activite.missions.titre';
 import { aDeclarerAPayer, dateDe, etapeQuiAttend, montantLisible, pastilleDe } from './Obligations.lecture';
@@ -44,6 +45,17 @@ export function DroiteDuHeros() {
   const faits = useFaits((e) => e.faits);
   const t = useMemo(() => douzeMois(faits), [faits]);
   const { versementTenable: v, moisContraignant: m } = t;
+  if (t.foyerIncomplet !== null) {
+    return (
+      <div className={styles.tenable}>
+        <span className={styles.etiquette}>Tenable chaque mois</span>
+        <p className={styles.texte}>
+          L’impôt de ton foyer n’est pas encore calculable&nbsp;: rien ne s’affiche plutôt qu’un montant
+          qui le compterait pour zéro. <FoyerAIncompleter manquants={t.foyerIncomplet} />
+        </p>
+      </div>
+    );
+  }
   return (
     <div className={styles.tenable}>
       <span className={styles.etiquette}>Tenable chaque mois</span>
@@ -134,6 +146,7 @@ function CaseDouzeMois({ t }: { readonly t: TresorerieDouzeMois }) {
           <>Point bas <Montant>{eur(t.pointBas.montant)}</Montant> en {moisSeul(t.pointBas.mois)}
             {t.versementTenable > 0 && <>, si tu te verses <Montant>{eur(t.versementTenable)}</Montant> par mois</>}.</>
         )}
+        {t.foyerIncomplet !== null && <> ◇ Sans ton impôt sur le revenu, pas encore calculable.</>}
       </p>
       {/* Décorative : ses nombres sont dits au-dessus, et la Trésorerie porte
           le détail mois par mois. Une courbe sans axe ne se lit pas au lecteur

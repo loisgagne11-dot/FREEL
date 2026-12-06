@@ -977,3 +977,7 @@ Fonction retirée sur décision du propriétaire : lire le flux d'un autre mois 
 ### Lot 52 quater (6/12)
 
 Fonction retrouvée : le flux d'un mois passé (encaissé, échu non encaissé, sorti, versé), à l'Analyse au pas « Mois ». Fonction déplacée : la vue Année de la Trésorerie (disponible de l'année, entrées et sorties, capacité de versement) vit dans l'Analyse et suit sa période ; `#/tresorerie/annee` y mène. Fonction nouvelle : les jours de repos de l'année (Réglages › Activité), qui fixent l'objectif en jours du Pilote et le TJM plancher — l'ancienne application n'en avait pas, son plancher comptait tout jour non posé. Aucune fonction perdue.
+
+### Lot fiscal (6/12)
+
+Fonctions nouvelles : pensions alimentaires, réductions et crédits d'impôt, plafonnement du quotient familial, CFE provisionnée au douzième — l'ancienne application n'en avait aucune. Fonction déplacée : le foyer fiscal passe de « Paramètres fiscaux » à « Impôt ». Comportement changé, sur décision du propriétaire : au barème, un foyer incomplet fait s'abstenir le versable au lieu de compter l'impôt pour zéro. Aucune fonction perdue.

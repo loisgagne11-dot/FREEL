@@ -3,7 +3,7 @@ import { useFaits } from '../../state/store';
 import {
   moisCourant, periodesUrssafEffectives, tvaDueDepuisDe, vlAu
 } from '../../state/selecteurs';
-import { euros, estUtilisable, mois, moisDe, type Resolution } from '../../domain/types';
+import { estUtilisable, mois, moisDe, type Resolution } from '../../domain/types';
 import {
   MINIMUM_ABATTEMENT, moisSousAcre, plafondMicro, seuilsTvaPourAnnee,
   tauxAbattement, tauxCfp, tauxCotisations, tauxVersementLiberatoire
@@ -14,133 +14,6 @@ import { emetteurDe } from '../../state/selecteurs.facture';
 import { Bareme } from './Config.bareme';
 import styles from './Config.module.css';
 import fiscal from './Config.fiscal.module.css';
-
-/**
- * Le foyer fiscal : parts, autres revenus, versement PER.
- *
- * ─────────────────────────────────────────────────────────────────────────
- * TROIS FAITS QUI DORMAIENT SANS PORTE D'ENTRÉE
- * ─────────────────────────────────────────────────────────────────────────
- *
- * Ils étaient repris de l'ancienne application dans `configImpotBrute` —
- * conservés bruts, jamais interprétés, jamais saisissables. Sans eux, la
- * provision d'impôt sur le revenu ne peut pas se calculer : sous le régime du
- * barème, la ligne « impôt » du volet 2 ne valait donc que la CFP, 0,2 %, et
- * le versable était surévalué de tout l'impôt de l'année.
- *
- * ─────────────────────────────────────────────────────────────────────────
- * LES CHAMPS RESTENT VIDES, ET C'EST LE POINT
- * ─────────────────────────────────────────────────────────────────────────
- *
- * Ni « 1 » de parts, ni « 0 » d'autres revenus par défaut : « je n'ai pas
- * renseigné » et « je suis seul » sont deux états différents, et le second se
- * déclare. Un défaut affiché ferait passer pour un résultat un impôt calculé
- * sur un foyer inventé — et l'écart entre une et trois parts va du simple au
- * double.
- *
- * Ils sont rangés avec les paramètres fiscaux et non dans le profil : c'est la
- * seule chose que ces trois faits servent à calculer, et le handoff les y met.
- */
-function FoyerFiscal() {
-  const faits = useFaits((e) => e.faits);
-  const definir = useFaits((e) => e.definirFoyerFiscal);
-  const idChamp = useId();
-
-  const nombreOuNull = (valeur: string): number | null =>
-    valeur === '' ? null : (Number(valeur) || 0);
-
-  return (
-    <div className={styles.carte}>
-    {/* Sans titre, ce bloc de quatre champs se lisait comme la suite de la
-        périodicité, alors qu'il ne sert qu'à l'impôt sur le revenu. */}
-    <h2 className={styles.titreCarte}>Foyer fiscal</h2>
-    <div className={styles.formulaire}>
-      <Champ
-        id={`${idChamp}-parts`}
-        libelle="Parts fiscales du foyer"
-        aide="Le quotient familial de ton avis d’imposition. Tant qu’il est vide,
-              l’impôt sur le revenu n’est pas compté dans le dû — et l’application le dit
-              plutôt que d’en supposer une."
-      >
-        <input
-          id={`${idChamp}-parts`}
-          type="number"
-          inputMode="decimal"
-          step="0.25"
-          min="0.5"
-          placeholder="Non renseigné"
-          value={faits.partsFiscales ?? ''}
-          onChange={(e) => definir({ partsFiscales: nombreOuNull(e.target.value) })}
-        />
-      </Champ>
-
-      <Champ
-        id={`${idChamp}-commune`}
-        libelle="Situation du foyer"
-        aide="Elle fixe le plafond de la décote, qui allège l’impôt des foyers
-              modestes. Les parts ne la disent pas : un parent isolé en a deux,
-              comme un couple."
-      >
-        <select
-          id={`${idChamp}-commune`}
-          value={faits.impositionCommune === null ? '' : faits.impositionCommune ? 'commune' : 'seul'}
-          onChange={(e) => definir({
-            impositionCommune: e.target.value === '' ? null : e.target.value === 'commune'
-          })}
-        >
-          <option value="">Non renseignée</option>
-          <option value="seul">Seul·e — célibataire, divorcé·e, veuf·ve</option>
-          <option value="commune">Marié·e ou pacsé·e</option>
-        </select>
-      </Champ>
-
-      <Champ
-        id={`${idChamp}-autres`}
-        libelle="Autres revenus imposables du foyer, sur l’année"
-        aide="Salaires du conjoint, revenus fonciers… hors micro-entreprise. Ils
-              déterminent la tranche où ton résultat vient s’empiler : les ignorer
-              sous-estime l’impôt."
-      >
-        <input
-          id={`${idChamp}-autres`}
-          type="number"
-          inputMode="decimal"
-          step="100"
-          min="0"
-          placeholder="Non renseignés"
-          value={faits.autresRevenusFoyer ?? ''}
-          onChange={(e) => {
-            const v = nombreOuNull(e.target.value);
-            definir({ autresRevenusFoyer: v === null ? null : euros(v) });
-          }}
-        />
-      </Champ>
-
-      <Champ
-        id={`${idChamp}-per`}
-        libelle="Versement PER déductible, sur l’année"
-        aide="Ce que tu verses sur un plan d’épargne retraite, déductible du revenu
-              global. Non renseigné, il n’est pas déduit : l’impôt estimé est alors au
-              plus haut."
-      >
-        <input
-          id={`${idChamp}-per`}
-          type="number"
-          inputMode="decimal"
-          step="100"
-          min="0"
-          placeholder="Non renseigné"
-          value={faits.versementPerDeductible ?? ''}
-          onChange={(e) => {
-            const v = nombreOuNull(e.target.value);
-            definir({ versementPerDeductible: v === null ? null : euros(v) });
-          }}
-        />
-      </Champ>
-    </div>
-    </div>
-  );
-}
 
 /**
  * Le contenu de la section « Paramètres fiscaux » : le régime déclaratif, le
@@ -156,7 +29,6 @@ export function Fiscal() {
       <BaremesEnVigueur />
       <Declaration />
       <TaTva />
-      <FoyerFiscal />
       <Bareme />
     </>
   );

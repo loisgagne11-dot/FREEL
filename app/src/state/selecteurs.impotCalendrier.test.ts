@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { FOYER_SANS_ALLEGEMENT } from '../test/foyer';
 import { dateISO, euros } from '../domain/types';
 import type { Echeance } from '../domain/calculs/provisions';
 import { type Faits, faitsVides } from './schema';
@@ -15,7 +16,7 @@ function foyer(modifications: Partial<Faits> = {}): Faits {
   return {
     ...faitsVides(),
     recettes: [recette('r1', 40000, '2025-06-10'), recette('r2', 20000, '2026-03-10'), recette('r3', 30000, '2026-07-10')],
-    partsFiscales: 1,
+    ...FOYER_SANS_ALLEGEMENT, partsFiscales: 1,
     autresRevenusFoyer: euros(0),
     versementPerDeductible: euros(0),
     ...modifications

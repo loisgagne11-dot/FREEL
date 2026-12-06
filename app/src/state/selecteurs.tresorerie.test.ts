@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { FOYER_SANS_ALLEGEMENT } from '../test/foyer';
 import { dateISO, euros, mois } from '../domain/types';
 import { type Faits, type Mission, completerFaitsCourants, faitsVides } from './schema';
 import { entiteVide } from './schema.entite';
@@ -89,7 +90,7 @@ describe('le calendrier des sorties', () => {
    */
   it('ne date pas un impôt que le dû ne compte pas', () => {
     const barème = poser({
-      partsFiscales: 1, autresRevenusFoyer: euros(0), impositionCommune: false,
+      ...FOYER_SANS_ALLEGEMENT, partsFiscales: 1, autresRevenusFoyer: euros(0), impositionCommune: false,
       recettes: [recette('r25', 30_000, '2025-06-01', '2025-06-15'), recette('r26', 10_000, '2026-02-01', '2026-02-15')]
     });
     const pilote = etatPilote(barème, barème.echeances, MAINTENANT);
@@ -171,7 +172,9 @@ describe('les douze mois à venir', () => {
  * LES « ET SI » : DES FAITS CHANGÉS EN MÉMOIRE, LE MÊME CALCUL (lot 49, phase D).
  */
 describe('les « et si »', () => {
+  // Un foyer complet : au barème, un foyer vide n'a pas de versement tenable (lot fiscal).
   const avecProspect = poser({
+    ...FOYER_SANS_ALLEGEMENT, partsFiscales: 1, autresRevenusFoyer: euros(0),
     soldeInitial: euros(20_000),
     missions: [mission('signee', 'active', '2026-06-01', '2026-12-31'), mission('prospect', 'prospect', '2026-09-01', '2026-10-31', 40)]
   });
@@ -411,7 +414,7 @@ describe('la vue Année', () => {
  */
 describe('l’impôt des encaissements à venir', () => {
   const foyer = {
-    partsFiscales: 1, autresRevenusFoyer: euros(0), versementPerDeductible: euros(0), impositionCommune: false
+    ...FOYER_SANS_ALLEGEMENT, partsFiscales: 1, autresRevenusFoyer: euros(0), versementPerDeductible: euros(0), impositionCommune: false
   };
   const auBareme = (m: Partial<Faits> = {}) => poser({
     ...foyer,

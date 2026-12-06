@@ -181,7 +181,7 @@ export function versementSoutenable(
  * dépense future, et l'appelant doit dire d'où vient son chiffre.
  */
 export function projeterDisponible(
-  { depart, reserve, entrees, tauxDeCharges, depensesMensuelles, soldeDepart, chargesPayees }: {
+  { depart, reserve, entrees, tauxDeCharges, depensesMensuelles, soldeDepart, chargesPayees, sansVersementTenable }: {
     readonly depart: Euros;
     readonly reserve: Euros;
     readonly entrees: readonly EntreeMois[];
@@ -191,6 +191,13 @@ export function projeterDisponible(
     readonly soldeDepart?: Euros;
     /** Ce qui quitte le compte pour le dû, mois par mois, aligné sur `entrees`. */
     readonly chargesPayees?: readonly Euros[];
+    /**
+     * Aucun versement tenable : le dû n'est pas calculable (foyer fiscal
+     * incomplet au barème, lot fiscal). Un tenable sans l'impôt se lirait
+     * partout — titre, case du Pilote, flux, « dans un an » — comme un montant
+     * qu'on peut se verser.
+     */
+    readonly sansVersementTenable?: boolean;
   }
 ): ProjectionSolde {
   // Première passe : le disponible cumulé sans se verser quoi que ce soit.
@@ -206,9 +213,9 @@ export function projeterDisponible(
     return { entree: e, charges };
   });
 
-  const { montant, moisLimitant } = versementSoutenable(
-    sansVersement.map((d) => euros(d)), reserve
-  );
+  const { montant, moisLimitant } = sansVersementTenable === true
+    ? { montant: euros(0), moisLimitant: null }
+    : versementSoutenable(sansVersement.map((d) => euros(d)), reserve);
 
   /* Le solde suit les mêmes mouvements que le disponible, sauf la charge :
      elle n'en sort qu'à l'échéance. Le dû se déduit des deux, il ne se

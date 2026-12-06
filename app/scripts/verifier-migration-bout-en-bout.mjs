@@ -207,11 +207,22 @@ constate(
 // Et le versable en découle, sans être écrit en dur : solde dérivé
 // − provision − 1 500. Le calculer à partir des deux autres plutôt que de le
 // figer évite qu'une correction en laisse un à jour et pas l'autre.
-const versableAttendu = soldeAttendu - provisionAttendue - 1500;
+//
+// LOT FISCAL (6/12) : ce dossier est au barème, et l'ancienne application ne
+// portait pas le foyer fiscal. Le versable comptait alors l'impôt pour zéro
+// — 25 920 € affichés. Sur décision du propriétaire, il S'ABSTIENT tant que le
+// foyer est incomplet : on constate l'abstention, et que le montant d'avant
+// n'est plus présenté comme versable.
+const versableSansImpot = soldeAttendu - provisionAttendue - 1500;
 constate(
-  affichage.nombres.includes(versableAttendu),
-  'le versable découle du solde, des provisions et de la réserve',
-  `${versableAttendu} €`
+  /À compléter\s*: ton foyer fiscal/u.test(affichage.texte),
+  'le versable s’abstient tant que le foyer fiscal manque (barème)',
+  '« À compléter : ton foyer fiscal »'
+);
+constate(
+  !affichage.nombres.includes(versableSansImpot),
+  'le versable qui compterait l’impôt pour zéro n’est plus affiché',
+  `${versableSansImpot} € absent`
 );
 
 console.log('\n🔁 Rechargement : rien ne doit être dupliqué');

@@ -1,3 +1,4 @@
+import { FoyerAIncompleter } from '../components/FoyerAIncompleter';
 import type { ReactNode } from 'react';
 import type { EtatPilote } from '../../state/selecteurs';
 import type { Euros } from '../../domain/types';
@@ -48,7 +49,8 @@ export function Heros({ etat, besoinMensuel, onComposition, droite }: {
   const gardee = Math.min(reserve, Math.max(0, dispo));
   const n = etat.provisionsParNature;
   const parts: readonly PartRepartition[] = dispo < 0 ? [] : [
-    { cle: 'versable', montant: versable, teinte: 'vert' },
+    // Foyer incomplet au barème : le versable s'abstient, sa part aussi.
+    ...(etat.foyerIncomplet === null ? [{ cle: 'versable', montant: versable, teinte: 'vert' } as const] : []),
     { cle: 'reserve', montant: gardee, teinte: 'retrait' },
     { cle: 'impot', montant: n.impot, teinte: 'impot', court: 'Impôt' },
     { cle: 'urssaf', montant: n.urssaf + n.cfp, teinte: 'urssaf', court: 'URSSAF' },
@@ -69,6 +71,11 @@ export function Heros({ etat, besoinMensuel, onComposition, droite }: {
           parts={parts}
           nommee
         />
+        {/* Le disponible ne compte pas l'impôt qu'on ne sait pas calculer :
+            le dire, plutôt que de le présenter comme le compte (invariant 3). */}
+        {etat.foyerIncomplet !== null && (
+          <p className={styles.note}>◇ Sans ton impôt sur le revenu&nbsp;: ton foyer fiscal est incomplet, il n’est pas encore calculable.</p>
+        )}
         {dispo < 0 && (
           <p className={styles.note}>
             Ton disponible est <strong>négatif</strong>&nbsp;: le dû dépasse le solde de{' '}
@@ -82,7 +89,7 @@ export function Heros({ etat, besoinMensuel, onComposition, droite }: {
         <ul className={styles.legende}>
           <li><span>Solde du compte</span><b><Montant>{eur(solde)}</Montant></b></li>
           <li><span><i className={styles.pastille} style={{ ['--c' as string]: 'var(--c-impot)' }} />Impôt sur le revenu à mettre de côté</span>
-            <b><Montant>{eur(moins(n.impot))}</Montant></b></li>
+            <b>{etat.foyerIncomplet === null ? <Montant>{eur(moins(n.impot))}</Montant> : '◇ à compléter'}</b></li>
           <li><span><i className={styles.pastille} style={{ ['--c' as string]: 'var(--c-urssaf)' }} />Cotisations URSSAF</span>
             <b><Montant>{eur(moins(n.urssaf + n.cfp))}</Montant></b></li>
           <li><span><i className={styles.pastille} style={{ ['--c' as string]: 'var(--c-tva)' }} />TVA à reverser</span>
@@ -93,7 +100,7 @@ export function Heros({ etat, besoinMensuel, onComposition, droite }: {
           <li><span><i className={styles.pastille} style={{ ['--c' as string]: 'var(--bar-soft)' }} />Dont réserve gardée</span>
             <b><Montant>{eur(gardee)}</Montant></b></li>
           <li><span><i className={styles.pastille} style={{ ['--c' as string]: 'var(--green)' }} />Tu peux te verser</span>
-            <b><Montant>{eur(versable)}</Montant></b></li>
+            <b>{etat.foyerIncomplet === null ? <Montant>{eur(versable)}</Montant> : <FoyerAIncompleter manquants={etat.foyerIncomplet} />}</b></li>
         </ul>
         <button type="button" className={styles.composition} onClick={onComposition}>
           D’où vient ce que tu peux te verser

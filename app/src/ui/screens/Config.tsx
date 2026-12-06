@@ -19,7 +19,7 @@ import { Champ } from '../components/Champ';
 import styles from './Config.module.css';
 
 /**
- * Écran Réglages — en huit sections. Le fichier garde son nom d'avant le
+ * Écran Réglages — en neuf sections. Le fichier garde son nom d'avant le
  * lot 51, comme ses sections (`Config.fiscal`, `Config.reserve`…) : renommer
  * vingt fichiers n'apprendrait rien à personne.
  *
@@ -48,10 +48,12 @@ import styles from './Config.module.css';
  * (décision D5) : elle proposait des actions que rien ne rattachait aux faits.
  */
 
-type Section = 'profil' | 'fiscal' | 'activite' | 'reserve' | 'facturation' | 'compte' | 'donnees' | 'affichage';
+type Section = 'profil' | 'fiscal' | 'impot' | 'activite' | 'reserve' | 'facturation' | 'compte' | 'donnees' | 'affichage';
 
 const Fiscal = composantALaDemande(() => import('./Config.fiscal')
   .then((m) => m.Fiscal), false);
+const Impot = composantALaDemande(() => import('./Config.impot')
+  .then((m) => m.Impot), false);
 const Activite = composantALaDemande(() => import('./Config.activite')
   .then((m) => m.Activite), false);
 const Reserve = composantALaDemande(() => import('./Config.reserve')
@@ -79,6 +81,7 @@ const TYPES_ACTIVITE: readonly { readonly id: TypeActivite; readonly libelle: st
 const ICONES: Record<Section, string> = {
   profil: 'M4 2h8v12H4zM6 5h4M6 8h4M6 11h2',
   fiscal: 'M3 13L13 3M5 5.5a1 1 0 100-.01M11 11.5a1 1 0 100-.01',
+  impot: 'M3 2.5h10v11H3zM5.5 5.5h5M5.5 8h5M5.5 10.5h3',
   activite: 'M2.5 3.5h11v10h-11zM2.5 6.5h11M5.5 2v3M10.5 2v3',
   reserve: 'M2.5 4h11v9h-11zM2.5 7h11M10 10h2',
   facturation: 'M4 2h6l3 3v9H4zM10 2v3h3',
@@ -125,6 +128,7 @@ export function Config() {
   const entrees: readonly { id: Section; titre: string; sousTitre: string }[] = [
     { id: 'profil', titre: 'Profil & statut', sousTitre: sousTitreProfil },
     { id: 'fiscal', titre: 'Paramètres fiscaux', sousTitre: 'Abattement, cotisations, TVA' },
+    { id: 'impot', titre: 'Impôt', sousTitre: 'Ton foyer fiscal, au barème' },
     { id: 'activite', titre: 'Activité', sousTitre: 'Jours de repos de l’année' },
     { id: 'reserve', titre: 'Réserve & versements', sousTitre: 'Solde, besoin, réserve, objectif' },
     { id: 'facturation', titre: 'Facturation', sousTitre: 'RIB, mentions, plateforme agréée' },
@@ -183,6 +187,7 @@ export function Config() {
           <Suspense fallback={attente}>
             {section === 'profil' && <Profil />}
             {section === 'fiscal' && <Fiscal />}
+            {section === 'impot' && <Impot />}
             {section === 'activite' && <Activite />}
             {section === 'reserve' && <Reserve />}
             {section === 'facturation' && <Facturation />}
@@ -197,7 +202,7 @@ export function Config() {
 }
 
 const SECTIONS: readonly { id: Section }[] = [
-  { id: 'profil' }, { id: 'fiscal' }, { id: 'activite' }, { id: 'reserve' }, { id: 'facturation' },
+  { id: 'profil' }, { id: 'fiscal' }, { id: 'impot' }, { id: 'activite' }, { id: 'reserve' }, { id: 'facturation' },
   { id: 'compte' }, { id: 'donnees' }, { id: 'affichage' }
 ];
 

@@ -110,8 +110,13 @@ export type { PieceAFournir };
  * Une version antérieure compterait tous les jours non posés comme facturables
  * — un TJM plancher trop bas, un objectif de jours trop haut — puis, au premier
  * renvoi, effacerait le réglage. Elle doit refuser le dossier.
+ *
+ * 35 (lot fiscal) : pensions alimentaires versées, réductions et crédits
+ * d'impôt (`pensionsAlimentaires`, `reductionsImpot`, `creditsImpot`). Une
+ * version antérieure calculerait l'impôt sans eux — puis, au premier renvoi,
+ * les effacerait. Elle doit refuser le dossier.
  */
-export const VERSION_SCHEMA = 34 as const;
+export const VERSION_SCHEMA = 35 as const;
 /** Cinq semaines de cinq jours ouvrés : ce que le propriétaire prend (6/12). */
 export const JOURS_DE_REPOS_PAR_DEFAUT = 25;
 export const CLE_STOCKAGE = 'freel.faits.v1' as const;
@@ -883,11 +888,30 @@ export interface Faits {
    * Marié ou pacsé, soumis à imposition commune (`true`), seul (`false`), ou
    * `null` tant que rien n'est saisi.
    *
-   * Il ne fixe qu'une chose : le plafond de la décote. Les parts ne le disent
+   * Il fixe le plafond de la décote et, depuis le lot fiscal, les parts de
+   * base du plafonnement du quotient familial (1 seul, 2 en couple). Les parts ne le disent
    * pas — un parent isolé en a deux, comme un couple sans enfant — et le
    * deviner ferait appliquer la décote d'un couple à qui n'en est pas un.
    */
   readonly impositionCommune: boolean | null;
+  /**
+   * Les pensions alimentaires versées, en montant annuel (schéma 35),
+   * déductibles du revenu global (CGI 156 II, 2°) dans la limite que l'avis
+   * applique — l'application ne recopie pas les plafonds.
+   *
+   * `null` : pas renseigné. Au barème, un des sept faits obligatoires : zéro
+   * est une réponse, vide n'en est pas une (planche du tour 2, (c)).
+   */
+  readonly pensionsAlimentaires: Euros | null;
+  /**
+   * Les réductions d'impôt de l'année (dons, investissements…), en montant
+   * annuel repris de l'avis : elles ne descendent pas l'impôt sous zéro.
+   * Un montant plutôt qu'une dépense par catégorie (décision du 6/12) : juste
+   * à l'euro près, sans recopier le code des impôts.
+   */
+  readonly reductionsImpot: Euros | null;
+  /** Les crédits d'impôt de l'année (emploi à domicile, garde d'enfant…) : remboursables. */
+  readonly creditsImpot: Euros | null;
   /**
    * Les pièces que les clients demandent : attestation de vigilance,
    * assurance, avis SIRENE (schéma 25). Leur état — à jour, à renouveler —
@@ -918,7 +942,7 @@ export function faitsVides(): Faits {
     joursDeReposParAn: JOURS_DE_REPOS_PAR_DEFAUT, objectifCaAnnuel: null,
     periodesDeclarees: [], echeances: [], configImpotBrute: {},
     partsFiscales: null, autresRevenusFoyer: null, versementPerDeductible: null,
-    impositionCommune: null, pieces: []
+    impositionCommune: null, pensionsAlimentaires: null, reductionsImpot: null, creditsImpot: null, pieces: []
   };
 }
 
@@ -1013,7 +1037,11 @@ export function motifRefusFaits(brut: unknown): string | null {
   // dire « pas renseigné » et non « zéro ». Seule une valeur présente mais qui
   // n'est pas un nombre fini est refusée : elle ferait entrer un `NaN` dans le
   // barème progressif, dont le résultat est un montant d'impôt sans forme.
-  for (const cle of ['partsFiscales', 'autresRevenusFoyer', 'versementPerDeductible'] as const) {
+  // Les trois du schéma 35 suivent la même règle : absents (dossier plus
+  // ancien) ou `null` veulent dire « pas renseigné », jamais zéro.
+  for (const cle of [
+    'partsFiscales', 'autresRevenusFoyer', 'versementPerDeductible', 'pensionsAlimentaires', 'reductionsImpot', 'creditsImpot'
+  ] as const) {
     const v = o[cle];
     if (cle in o && v !== null && (typeof v !== 'number' || !Number.isFinite(v))) {
       return `Le champ « ${cle} » devrait être un nombre, être nul, ou être absent.`;

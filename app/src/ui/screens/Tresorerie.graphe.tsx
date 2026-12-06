@@ -7,6 +7,7 @@ import {
 } from '../../state/selecteurs.tresorerie';
 import { type DateISO, type Mois, dateISO } from '../../domain/types';
 import { cheminMonotone } from '../components/courbe';
+import { FoyerAIncompleter } from '../components/FoyerAIncompleter';
 import { Montant } from '../components/Montant';
 import { eur } from '../format';
 import { useConfidentialite } from '../useConfidentialite';
@@ -72,10 +73,15 @@ export function CarteVersementTenable(
         <div>
           <h2 id={`${id}-titre`} className={tr.titreCarte}>
             {conditions.length > 0 && <>Si {conditions.join(' et ')}, </>}
-            <TitreTenable r={principal} conditionnel={conditions.length > 0} />
+            {t.foyerIncomplet === null
+              ? <TitreTenable r={principal} conditionnel={conditions.length > 0} />
+              : <>Ton versement tenable attend ton foyer fiscal</>}
           </h2>
           <p className={tr.sousTitre}>
-            {principal.versementTenable > 0
+            {t.foyerIncomplet !== null
+              ? <>◇ Ton disponible, mois par mois, sans versement et sans ton impôt sur le revenu&nbsp;: il n’est pas
+                calculable tant que ton foyer fiscal est incomplet. <FoyerAIncompleter manquants={t.foyerIncomplet} /></>
+              : principal.versementTenable > 0
               ? <>Ton disponible, mois par mois, si tu te verses cette somme.{principal.moisContraignant !== null
                 && <> C’est {moisSeul(principal.moisContraignant)} qui limite&nbsp;: au-delà, tu passerais sous ta réserve.</>}</>
               : <>Ton disponible ne dépasse pas ta réserve sur les douze mois&nbsp;: rien n’est tenable chaque mois pour l’instant.</>}

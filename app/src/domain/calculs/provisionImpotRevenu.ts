@@ -44,9 +44,7 @@ import {
   euros
 } from '../types';
 import { revenuApresAbattement } from '../bareme/abattement';
-import {
-  baremeIR, impotDuFoyer, situationDecote, situationDecoteDecisive, surcroitDImpot
-} from '../bareme/impot';
+import { baremeIR, impotDuFoyer, situationDecote, surcroitDImpot } from '../bareme/impot';
 
 /** Les faits du foyer fiscal. `null` veut dire « pas renseigné », jamais zéro. */
 export interface FoyerFiscalImpot {
@@ -55,9 +53,39 @@ export interface FoyerFiscalImpot {
   readonly versementPerDeductible: Euros | null;
   /**
    * Marié ou pacsé, soumis à imposition commune — ou `null`, pas renseigné.
-   * Facultatif pour l'appelant : il ne sert qu'à la décote.
+   * Il fixe la décote et les parts de base du plafonnement du quotient familial.
    */
-  readonly impositionCommune?: boolean | null;
+  readonly impositionCommune: boolean | null;
+  /** Pensions alimentaires versées, déductibles du revenu global (CGI 156 II, 2°), dans la limite que l'avis applique. */
+  readonly pensionsAlimentaires: Euros | null;
+  /** Réductions d'impôt de l'année, en montant annuel : elles ne descendent pas l'impôt sous zéro. */
+  readonly reductionsImpot: Euros | null;
+  /** Crédits d'impôt de l'année, en montant annuel : remboursables. */
+  readonly creditsImpot: Euros | null;
+}
+
+/** Les champs du foyer, nommés comme l'écran les nomme, pour dire ce qui manque. */
+const CHAMPS_DU_FOYER: readonly { readonly cle: keyof FoyerFiscalImpot; readonly nom: string }[] = [
+  { cle: 'partsFiscales', nom: 'parts fiscales' },
+  { cle: 'impositionCommune', nom: 'situation (seul ou en couple)' },
+  { cle: 'autresRevenusFoyer', nom: 'autres revenus du foyer' },
+  { cle: 'versementPerDeductible', nom: 'versements PER' },
+  { cle: 'pensionsAlimentaires', nom: 'pensions alimentaires versées' },
+  { cle: 'reductionsImpot', nom: 'réductions d’impôt' },
+  { cle: 'creditsImpot', nom: 'crédits d’impôt' }
+];
+
+/**
+ * Ce qui manque au foyer pour calculer l'impôt au barème — vide quand il est
+ * complet. Zéro est une réponse ; vide n'en est pas une (planche du tour 2).
+ */
+export function champsDuFoyerManquants(foyer: FoyerFiscalImpot): readonly string[] {
+  return CHAMPS_DU_FOYER
+    .filter(({ cle }) => {
+      const v = foyer[cle];
+      return v === null || (cle === 'partsFiscales' && (v as number) <= 0);
+    })
+    .map(({ nom }) => nom);
 }
 
 export interface EntreeProvisionIr {
@@ -101,11 +129,6 @@ export interface EntreeProvisionIr {
 export type IgnoreParLaProvisionIr =
   | 'encaissements_a_venir_non_fournis'
   | 'aucun_encaissement_attendu'
-  | 'autres_revenus_foyer_non_renseignes'
-  | 'versement_per_non_renseigne'
-  | 'plafonnement_quotient_familial'
-  | 'situation_familiale_non_renseignee'
-  | 'reductions_et_credits_d_impot'
   | 'bareme_de_l_annee_non_publie';
 
 export interface ProvisionImpotRevenu {
@@ -120,7 +143,7 @@ export interface ProvisionImpotRevenu {
   readonly caProjete: Euros;
   /** L'assiette après abattement forfaitaire : le revenu imposable du micro. */
   readonly revenuImposableMicro: Euros;
-  /** Micro + autres revenus du foyer − versement PER. */
+  /** Micro + autres revenus du foyer − versement PER − pensions alimentaires. */
   readonly revenuImposableFoyer: Euros;
   /** Impôt du foyer entier, quotient familial appliqué. */
   readonly impotFoyer: Euros;
@@ -188,16 +211,20 @@ export interface ProvisionImpotRevenu {
 export function provisionImpotRevenu(
   entree: EntreeProvisionIr
 ): Resolution<ProvisionImpotRevenu> {
-  const { partsFiscales, autresRevenusFoyer, versementPerDeductible } = entree.foyer;
-
-  if (partsFiscales === null || partsFiscales <= 0) {
+  /* Le foyer est OBLIGATOIRE au barème (planche du tour 2, (c), validée) :
+     chaque champ vide supposé à zéro ou à « seul » faisait un impôt faux
+     — autres revenus ignorés, il était sous-estimé — et ce que l'écran
+     présentait comme une provision n'en était pas une. */
+  const manquants = champsDuFoyerManquants(entree.foyer);
+  if (manquants.length > 0) {
     return {
       statut: 'refuse',
-      motif: 'Impôt sur le revenu non compté dans le dû : le nombre de parts fiscales n’est pas '
-        + 'renseigné (Réglages). Une part supposée surestimerait l’impôt d’un foyer qui en '
-        + 'compte plusieurs.'
+      motif: `Impôt sur le revenu à compléter : ${manquants.join(', ')} (Réglages › Impôt). `
+        + 'Zéro est une réponse ; vide n’en est pas une.'
     };
   }
+  const partsFiscales = entree.foyer.partsFiscales as number;
+  const autres = entree.foyer.autresRevenusFoyer as Euros;
 
   const bareme = baremeIR(entree.moisCourant);
   if (bareme.statut === 'refuse') return bareme;
@@ -206,8 +233,13 @@ export function provisionImpotRevenu(
   const apresAbattement = revenuApresAbattement(assiette, entree.moisCourant, entree.typeActivite);
   if (apresAbattement.statut === 'refuse') return apresAbattement;
 
-  const autres = autresRevenusFoyer ?? 0;
-  const per = versementPerDeductible ?? 0;
+  // Pensions et PER se déduisent ensemble du revenu global (CGI 156 II, 163 quatervicies).
+  const per = (entree.foyer.versementPerDeductible ?? 0) + (entree.foyer.pensionsAlimentaires ?? 0);
+  const allegements = {
+    plafondDemiPart: bareme.valeur.plafondDemiPart,
+    reductions: entree.foyer.reductionsImpot ?? 0,
+    credits: entree.foyer.creditsImpot ?? 0
+  };
   const revenuMicro = apresAbattement.valeur;
   const revenuFoyer = euros(Math.max(0, revenuMicro + autres - per));
 
@@ -217,13 +249,13 @@ export function provisionImpotRevenu(
   const { tranches } = bareme.valeur;
   const decoteFoyer = {
     parametres: bareme.valeur.decote,
-    situation: situationDecote(partsFiscales, entree.foyer.impositionCommune ?? null)
+    situation: situationDecote(partsFiscales, entree.foyer.impositionCommune)
   };
-  const impotFoyer = impotDuFoyer(revenuFoyer, partsFiscales, tranches, decoteFoyer);
+  const impotFoyer = impotDuFoyer(revenuFoyer, partsFiscales, tranches, decoteFoyer, allegements);
 
   // Ce que l'activité AJOUTE à l'impôt du foyer, pas sa quote-part au taux
   // moyen : voir `surcroitDImpot`, la même fonction que le comparateur.
-  const impotMicro = surcroitDImpot(revenuMicro, autres, per, partsFiscales, tranches, decoteFoyer);
+  const impotMicro = surcroitDImpot(revenuMicro, autres, per, partsFiscales, tranches, decoteFoyer, allegements);
 
   // Assiette nulle : rien n'est entré ni attendu, la part est sans objet et
   // vaut 1 plutôt qu'une division par zéro.
@@ -239,12 +271,6 @@ export function provisionImpotRevenu(
   const ignore: IgnoreParLaProvisionIr[] = [];
   if (entree.caAttendu === null) ignore.push('encaissements_a_venir_non_fournis');
   else if (entree.caAttendu === 0 && entree.anneeClose !== true) ignore.push('aucun_encaissement_attendu');
-  if (autresRevenusFoyer === null) ignore.push('autres_revenus_foyer_non_renseignes');
-  if (versementPerDeductible === null) ignore.push('versement_per_non_renseigne');
-  if (situationDecoteDecisive(revenuMicro, autres, per, partsFiscales, tranches, decoteFoyer)) {
-    ignore.push('situation_familiale_non_renseignee');
-  }
-  ignore.push('plafonnement_quotient_familial', 'reductions_et_credits_d_impot');
   if (bareme.statut === 'hypothese') ignore.push('bareme_de_l_annee_non_publie');
 
   const valeur: ProvisionImpotRevenu = {

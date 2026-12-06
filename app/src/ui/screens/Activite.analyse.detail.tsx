@@ -235,7 +235,7 @@ function DetailImpot({ b }: { readonly b: BeneficeNet }) {
         ? (
           <p className={st.alerte}>
             ◇ <span><b>Avant impôt</b>&nbsp;: {d.bareme.taux.motif} Le résultat net ne compte pas un impôt deviné — renseigne
-              ton foyer dans Réglages › Paramètres fiscaux.</span>
+              ton foyer dans Réglages › Impôt.</span>
           </p>
         )
         : (
@@ -247,7 +247,7 @@ function DetailImpot({ b }: { readonly b: BeneficeNet }) {
           </p>
         ))}
       <div className={st.pied}>
-        <a className={st.plus} href="#/reglages/fiscal">Voir mes paramètres fiscaux</a>
+        <a className={st.plus} href="#/reglages/impot">Voir mon foyer fiscal</a>
       </div>
     </div>
   );

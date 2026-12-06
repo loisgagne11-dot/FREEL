@@ -18,6 +18,7 @@
  * n'est dû nulle part.
  */
 
+import { cfeAuDouzieme } from './selecteurs.cfe';
 import { type DateISO, type Euros, type Mois, euros } from '../domain/types';
 import { type Echeance, voletAProvisionner } from '../domain/calculs/provisions';
 import { periodeDuMois } from '../domain/calculs/declarations';
@@ -51,7 +52,8 @@ const SANS_DATE = '9999-12-31' as DateISO;
  *    prélèvements (`soldeImpotPrevuDe`), celui de l'année à l'automne qui suit ;
  *  · la TVA à reverser : la prochaine déclaration de TVA qui la paie
  *    (`limiteTva`, lue sur les obligations — lot 53) ;
- *  · la CFE n'a de montant qu'avec son avis : elle est une échéance saisie.
+ *  · la CFE : son avis, une échéance saisie ; avant lui, le douzième du
+ *    dernier avis (`cfeAuDouzieme`), au 15 décembre.
  */
 export function sortiesDuDu(
   faits: Faits,
@@ -104,6 +106,9 @@ export function sortiesDuDu(
     for (const x of calendrierDuSolde(ir)) ajouter('impot', x.le, ir.resteAProvisionner * x.part);
     for (const x of soldeImpotPrevuDe(faits, maintenant)) ajouter('impot', x.date, x.montant);
   }
+
+  const cfe = cfeAuDouzieme(faits, maintenant);
+  if (cfe !== null) ajouter('cfe', cfe.le, cfe.montant);
 
   const tva = pilote.provisionsParNature.tva - voletConstateTva(echeancesDuComptePro(faits));
   if (tva > 0.004) ajouter('tva', limiteTva() ?? SANS_DATE, tva);
