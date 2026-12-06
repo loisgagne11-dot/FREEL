@@ -93,8 +93,10 @@ describe('micro-BNC ou déclaration contrôlée', () => {
 
 describe('les exercices dont l’option est ouverte', () => {
   it('deux de janvier à mai, un seul ensuite', () => {
-    expect(anneesOuvertesAuReel(dateISO('2027-02-10'))).toEqual([2027, 2026]);
-    expect(anneesOuvertesAuReel(dateISO('2027-05-31'))).toEqual([2027, 2026]);
+    // L'année passée d'abord : c'est elle qui périme au dépôt de mai.
+    expect(anneesOuvertesAuReel(dateISO('2027-02-10'))).toEqual([2026, 2027]);
+    expect(anneesOuvertesAuReel(dateISO('2027-05-31'))).toEqual([2026, 2027]);
+    expect(anneesOuvertesAuReel(dateISO('2027-06-01'))).toEqual([2027]);
     expect(anneesOuvertesAuReel(dateISO('2026-12-06'))).toEqual([2026]);
   });
 });

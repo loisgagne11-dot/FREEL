@@ -45,6 +45,7 @@ describe('micro-BNC ou réel', () => {
     // 60 000 € passent le seuil de la franchise : la TVA des achats se récupère.
     expect(screen.getByLabelText<HTMLInputElement>(/Frais déductibles/).value).toBe('5000');
     expect(screen.getByText(/Exercice 2026 — le seul/)).toBeTruthy();
+    expect(screen.getByText(/Foyer : 1 part, sans autres revenus/)).toBeTruthy();
     expect(screen.getByText(/Le micro te laisse/)).toBeTruthy();
     // L'équilibre n'est pas à 34 % : la jauge le dit.
     expect(screen.getAllByText(/Le réel l’emporte au-delà de/).length).toBeGreaterThan(0);
@@ -66,11 +67,12 @@ describe('micro-BNC ou réel', () => {
     expect(screen.getByRole('link', { name: /Réglages › Impôt/ }).getAttribute('href')).toBe('#/reglages/impot');
   });
 
-  it('de janvier à mai, propose les deux exercices encore ouverts', () => {
+  it('de janvier à mai, propose les deux exercices ouverts, celui qui périme d’abord', () => {
     vi.setSystemTime(new Date('2027-02-10T09:00:00Z'));
     semer();
     render(<ComparateurReel />);
-    expect(screen.getByRole('button', { name: '2027' }).getAttribute('aria-pressed')).toBe('true');
-    expect(screen.getByRole('button', { name: '2026' })).toBeTruthy();
+    // 2026 d'abord : son option périme en mai, et 2027 n'a que deux mois.
+    expect(screen.getByRole('button', { name: '2026' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: '2027' })).toBeTruthy();
   });
 });

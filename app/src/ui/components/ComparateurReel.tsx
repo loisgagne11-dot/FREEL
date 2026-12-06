@@ -156,6 +156,18 @@ function Carte({ annee, ouvertes, onAnnee, prerempli }: {
               Payée dans les deux régimes&nbsp;; elle ne se déduit qu’au réel.
             </span>
           </p>
+          {/* Le foyer ne se modifie pas ici et il change l'impôt : sans cette
+              ligne, rien ne dirait d'où vient le chiffre (planche du lot 43). */}
+          {prerempli.contexte.foyerManquant.length === 0 && (
+            <p className={vl.aide}>
+              Foyer&nbsp;: {String(prerempli.contexte.foyer.parts).replace('.', ',')}{' '}
+              part{prerempli.contexte.foyer.parts >= 2 ? 's' : ''},{' '}
+              {prerempli.contexte.foyer.autresRevenus === 0
+                ? 'sans autres revenus'
+                : <>autres revenus <Montant>{eur(prerempli.contexte.foyer.autresRevenus)}</Montant></>}
+              {' '}— repris de <a href="#/reglages/impot">Réglages › Impôt</a>.
+            </p>
+          )}
         </div>
       }
       resultat={<>

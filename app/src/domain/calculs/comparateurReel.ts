@@ -275,7 +275,7 @@ export function comparerMicroEtReel(e: EntreesComparateurReel): Resolution<Compa
 
 /**
  * Les exercices dont l'option pour la déclaration contrôlée est encore
- * ouverte au jour dit, le plus récent d'abord.
+ * ouverte au jour dit, celui qui périme d'abord.
  *
  * L'option pour l'année N se prend jusqu'au dépôt de la déclaration 2035 de
  * N, début mai N+1 (BOI-BNC-DECLA-10-10, § 130-140). De janvier à mai, deux
@@ -283,9 +283,13 @@ export function comparerMicroEtReel(e: EntreesComparateurReel): Resolution<Compa
  * proposer 2025 en décembre 2026 ferait comparer une option qu'on ne peut
  * plus prendre. La date exacte de dépôt change chaque année : mai entier est
  * compté ouvert, et l'écran renvoie au dépôt plutôt qu'à un jour.
+ *
+ * L'année passée vient EN PREMIER de janvier à mai : c'est elle qui périme
+ * (« ce qui périme se met devant », `Outils.tsx`), et l'année qui commence
+ * n'a que quelques mois de recettes — et pas encore de barème au réel.
  */
 export function anneesOuvertesAuReel(aujourdhui: DateISO): readonly number[] {
   const annee = Number(aujourdhui.slice(0, 4));
   const m = Number(aujourdhui.slice(5, 7));
-  return m <= 5 ? [annee, annee - 1] : [annee];
+  return m <= 5 ? [annee - 1, annee] : [annee];
 }
