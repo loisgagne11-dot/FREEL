@@ -1945,3 +1945,10 @@ Une ligne sous le sélecteur de destinataire : pastille de statut (À envoyer / 
 | Trésorerie › « Le flux du mois » | Deux colonnes (Entrées, Dû) ; plus de commande de mois — la Trésorerie dit l'instant t, les périodes iront à l'Analyse (2b, planche à venir) | ✅ |
 | Trésorerie › « Ce qui est dû » | « Dont … d'impôt à mettre de côté sur ton compte personnel » sous la liste | ✅ |
 | Trésorerie › solde | « — il manque … pour ton besoin » après le versé | ✅ |
+
+## Lot 54 bis (6/12) — impôt et TVA nommés (décision 8 du propriétaire)
+
+| Écran | Changement | État |
+|---|---|---|
+| Trésorerie › « Ce qui est dû » | Nom court sous chaque segment assez large pour lui (« Impôt », « URSSAF » sur la démonstration) ; la liste suit l'ordre de la barre (impôt, URSSAF, TVA, CFE). **Écart à la maquette** : `planche.html` met l'URSSAF en tête de liste et ne nomme pas les segments — l'ordre de la barre, validé pour le daltonisme, l'emporte | ✅ |
+| Pilote › héros | Seules les quatre charges peuvent être nommées ; sur la démonstration, impôt (2 %) et TVA (0,2 %) sont trop étroits : la légende les nomme, dans l'ordre de la barre | ✅ |
