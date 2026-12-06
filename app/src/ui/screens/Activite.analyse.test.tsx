@@ -131,7 +131,7 @@ describe('les cartes de l’Analyse', () => {
     const c = await carte('Ce qu’il te faut');
     expect(texte(c)).toMatch(/5,6 jours/u);
     expect(texte(c)).toMatch(/puis 6,6 jours dès octobre, quand l’ACRE s’arrête/u);
-    expect(texte(c)).toMatch(/Tarif plancher.*149 €/u);
+    expect(texte(c)).toMatch(/Tarif plancher.*165 €/u);
     expect(texte(c)).toMatch(/≈ 4 435 €/u);
   });
 

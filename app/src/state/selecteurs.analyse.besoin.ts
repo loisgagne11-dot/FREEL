@@ -28,6 +28,7 @@ import type { DateISO, Euros, Mois, Resolution } from '../domain/types';
 import { euros } from '../domain/types';
 import { tauxCfp } from '../domain/bareme/impot';
 import { planDeCharge } from '../domain/calculs/activite';
+import { joursVises } from './selecteurs.activite.annee';
 import { decalerMois } from '../domain/calculs/periode';
 import type { Faits } from './schema';
 import { dateDuJour, moisCourant, sousAcreLe, tauxImpotAu, vlAu } from './selecteurs';
@@ -230,7 +231,7 @@ export interface TarifPlancher {
   readonly besoinAnnuel: Euros;
   /** Dépenses et CFE des douze mois, à leur niveau d'un mois ordinaire. */
   readonly fixesAnnuels: Euros;
-  /** Jours ouvrés des douze mois, fériés et congés posés retirés — le dénominateur de l'occupation. */
+  /** Jours visés des douze mois : ouvrés, moins le repos de l'année ou les congés posés s'ils le dépassent. */
   readonly joursFacturables: number;
   readonly du: Mois;
   readonly au: Mois;
@@ -246,10 +247,12 @@ export const MOIS_MINIMUM_PLANCHER = 3;
  *
  *     Σ jours(m) × tarif × (1 − taux(m)) = 12 × (besoin + dépenses + CFE)
  *
- * Les jours facturables sont ceux de l'occupation (`planDeCharge`) : jours
- * ouvrés, fériés et congés posés retirés. Un congé qui n'est pas encore posé
- * n'est pas retiré — le plancher est donc un minimum, et il monte à mesure
- * qu'on pose ses vacances.
+ * Les jours facturables sont les jours VISÉS (`joursVises`, la règle de
+ * l'objectif du Pilote) : ouvrés moins `max(repos de l'année, congés posés)`.
+ * Ils étaient jusqu'au lot 52 quater ceux de l'occupation — tout jour non posé
+ * comptait comme facturable, et en juin, l'été pas encore posé, le plancher
+ * sortait d'un dixième trop bas. Le retrait se répartit sur les mois au
+ * prorata de leurs ouvrés : chaque mois garde son propre taux de prélèvement.
  *
  * Refusé sous trois mois d'historique : les dépenses d'un mois d'installation
  * donneraient un plancher qu'on prendrait pour un prix.
@@ -273,12 +276,12 @@ export function tarifPlancher(faits: Faits, maintenant: Date = new Date()): Reso
   const taux = tauxAVenir(faits, maintenant);
   if (taux.statut === 'refuse') return taux;
   const { depenses, cfe } = fixesDuMois(lisse.valeur);
-  let jours = 0;
+  const vises = joursVises(faits, taux.valeur.map((t) => t.mois));
+  const jours = vises.vises;
   let utile = 0;
   for (const t of taux.valeur) {
-    const j = planDeCharge(t.mois, faits.conges, 0).joursOuvrables;
-    jours += j;
-    utile += j * (1 - t.total);
+    const ouvres = planDeCharge(t.mois, [], 0).joursOuvrables;
+    utile += (vises.ouvres > 0 ? jours * ouvres / vises.ouvres : 0) * (1 - t.total);
   }
   if (utile <= 0) return { statut: 'refuse', motif: 'Aucun jour facturable sur les douze mois à venir.' };
   const besoinAnnuel = euros(besoin * 12);

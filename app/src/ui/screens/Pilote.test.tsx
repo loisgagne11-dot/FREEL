@@ -116,6 +116,20 @@ describe('la composition du Pilote', () => {
     ]);
   });
 
+  /* Lot 52 quater : la case Activité porte le taux d'occupation À CE JOUR et
+     l'objectif de l'année en jours, et mène à l'Analyse (elle menait au carnet). */
+  it('la case Activité : occupation au jour, objectif en jours, CA, lien vers l’Analyse', async () => {
+    semer();
+    render(<Pilote />);
+    const titre = await screen.findByRole('heading', { name: 'Activité' });
+    const c = titre.closest('section') as HTMLElement;
+    expect(c.textContent).toMatch(/Taux d’occupation, au 10 juin/u);
+    expect(c.textContent).toMatch(/Objectif 2026 · \d+ jours/u);
+    expect(c.textContent).toMatch(/Faits .*Signés .*À trouver/u);
+    expect(c.textContent).toMatch(/CA encaissé.*CA projeté 31\/12/u);
+    expect(c.querySelector('a')?.getAttribute('href')).toBe('#/activite/analyse');
+  });
+
   it('n’affiche plus le flux du mois, la santé ni les actions rapides', async () => {
     semer();
     render(<Pilote />);

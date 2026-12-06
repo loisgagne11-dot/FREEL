@@ -372,7 +372,7 @@ function CarteBesoin({ telephone }: { readonly telephone: boolean }) {
           <span className={st.liNom}>Tarif plancher
             <small>{plancher.statut === 'refuse' ? plancher.motif
               : telephone ? 'le plus bas qui couvre tes douze mois à venir'
-                : `Le plus bas qui couvre tes douze mois à venir : besoin, dépenses et charges au taux légal de chaque mois, sur ${plancher.valeur.joursFacturables} jours facturables, congés posés retirés.`}</small>
+                : `Le plus bas qui couvre tes douze mois à venir : besoin, dépenses et charges au taux légal de chaque mois, sur ${plancher.valeur.joursFacturables} jours facturables, tes jours de repos retirés.`}</small>
           </span>
           {plancher.statut !== 'refuse' && <span className={st.liValeur}><Montant>{eur(plancher.valeur.tarif)}</Montant></span>}
         </li>
