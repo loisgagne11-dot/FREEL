@@ -10,7 +10,7 @@
   color: var(--muted-2);
 }
 
-.groupe:first-of-type { margin-top: 0; }
+section:first-child > .groupe { margin-top: 0; }
 
 .liste { margin: 0; }
 

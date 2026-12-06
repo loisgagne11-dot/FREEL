@@ -1484,3 +1484,7 @@ nommé ; † : éprouvée par mutation.
 | Attendu sur le compte cette semaine | Pilote, case « Cette semaine » (au téléphone « Attendu d'ici vendredi ») | Absent | Somme des factures émises non réglées dont l'échéance de paiement tombe dans la semaine, **samedi et dimanche compris** (le week-end, dès le jour même) — bornée au vendredi, une échéance du samedi n'aurait été attendue dans aucune semaine et serait passée directement en retard (`semaineDuPilote`, test nommé, mutation des deux bornes : il tombe). Les retards n'y entrent pas (ils n'ont plus de date à attendre, ils sont dans « À faire ») ; aucune projection du planning : seulement ce qui est facturé |
 | Échéances de la semaine, une par facture | Même case, sous la frise | Absent | Jour, numéro, client, montant ; « Aucune facture n'arrive à échéance … » sinon |
 | Journées de la semaine | Même case, frise de cinq jours | Absent (le planning ne se lisait qu'à l'Activité) | Client, quotité (½ j), lieu, congé, férié, libre — le même calcul que le compte rendu (`journeesDuMois`, sur deux mois quand la semaine les chevauche) |
+
+## Lot 45 — Raccourcis clavier (6/12)
+
+**Aucun nombre** ajouté, retiré ni modifié : le lot ne touche qu'à la navigation au clavier, à son aide et à son interrupteur. Consigné pour que l'absence se lise.
