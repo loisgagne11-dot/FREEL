@@ -1466,3 +1466,13 @@ nommé ; † : éprouvée par mutation.
 | Nombre | Où | Avant | Maintenant |
 |---|---|---|---|
 | Disponible, foyer fiscal incomplet au barème | Pilote (héros), Trésorerie (« Du solde à ce que tu peux te verser ») | Affiché, marqué « ◇ sans ton impôt sur le revenu » | Affiché, sous une alerte « ◇ Ton disponible est surévalué » (l'impôt qui reste à mettre de côté n'y est pas retranché ; les échéances d'impôt déjà émises restent dans le dû) qui dit ce qui manque et mène à Réglages › Impôt (`AlerteFoyerIncomplet`) ; au Pilote, le bandeau « Montants sous-évalués » ne redit plus ce motif (test, mutation : il tombe) |
+
+## Lot 43 — Micro-BNC ou déclaration contrôlée (6/12)
+
+| Nombre | Où | Avant | Maintenant |
+|---|---|---|---|
+| Ce qui reste sur l'année, micro et réel | Simulateurs, carte « Micro-BNC ou déclaration contrôlée ? » | Absent | Recettes − frais − prélèvements de chaque régime (`comparerMicroEtReel`) ; le régime qui laisse le plus bordé de vert ; réel marqué ◇ (cotisations en hypothèse : retraite lue sur les circulaires de la Cnav, le reste sur un barème d'éditeur) |
+| Écart entre les deux | Même carte, phrase et bandeau du téléphone | Absent | « Le micro (ou le réel) te laisse N € de plus en AAAA », arrondi à l'euro (test nommé, mutation : il tombe) |
+| Poids des frais, frais d'équilibre | Même carte, jauge (avant la saisie au téléphone, dans le résultat au bureau) | Absent | Frais en plein sur une échelle de 0 à 34 % des recettes (prolongée si l'équilibre ou les frais la dépassent) ; repère aux frais à partir desquels le réel laisse au moins autant (dichotomie, à l'euro) ; pourcentages entiers |
+| Cotisations, impôt de l'activité, CFE, prélevé | Même carte, table | Absent | Micro : taux de la caisse en moyenne des douze mois, plus la formation ; réel : barème TNS 2025-2026 sur l'assiette après abattement de 26 %. Impôt : surcroît d'impôt du foyer (ou versement libératoire au micro) |
+| Frais déductibles préremplis | Même carte, aide du champ | Absent | Σ (TTC − TVA récupérée) des achats payés dans l'année (`prerempliDuComparateurReel`, test et mutation) ; achats de plus de 500 € HT comptés : « un bien durable s'amortit au réel » |
