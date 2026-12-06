@@ -34,9 +34,11 @@ import st from './Activite.analyse.module.css';
  * clients et les missions. Aucun chiffre n'est calculé ici : tout vient des
  * sélecteurs (`selecteurs.analyse*`, `plafondDeLAnnee`).
  *
- * Une seule commande : l'année, en tête du bénéfice. Elle gouverne le chiffre,
- * sa répartition et leurs détails ; le reste lit l'année en cours ou
- * aujourd'hui. Aucun bouton vert : tout s'y lit.
+ * Une seule commande : la période (lot 52 quater), en tête de l'écran. Elle
+ * gouverne le résultat, sa répartition et leurs détails, le CA, la
+ * rémunération, la comparaison N−1, les clients et les missions ; le seuil, les
+ * créances et le prévisionnel gardent leur portée et la disent. Aucun bouton
+ * vert : tout s'y lit.
  *
  * ─────────────────────────────────────────────────────────────────────────
  * POURQUOI L'ÉCRAN EST EN QUATRE MORCEAUX

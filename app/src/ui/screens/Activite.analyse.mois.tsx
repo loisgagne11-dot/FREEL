@@ -60,10 +60,14 @@ export function CarteMois({ telephone, periode }: { readonly telephone: boolean;
     <section className={`${st.carte} ${st.colonne}`} aria-labelledby={`${id}-titre`}>
       <div className={st.entete}>
         <h2 id={`${id}-titre`} className={st.titreCarte}>
+          {/* Le titre du tour 2, validé. Le corps garde « réalisé » : la série est la
+              valeur du planning (`moisEnChiffres.realise`), pas la somme des factures —
+              29 040 € de réalisé contre 24 430 € facturés sur la démonstration, de
+              janvier à juin. Écart signalé au propriétaire. */}
           {telephone ? 'CA facturé et encaissé' : 'Chiffre d’affaires facturé et encaissé'}
         </h2>
         <p className={st.legende}>
-          <span><i className={`${st.point} ${st.retrait}`} aria-hidden="true" />facturé</span>
+          <span><i className={`${st.point} ${st.retrait}`} aria-hidden="true" />réalisé</span>
           <span><i className={`${st.point} ${st.vert}`} aria-hidden="true" />encaissé</span>
           <span><i className={st.pastillePrevue} aria-hidden="true" />prévu</span>
         </p>
@@ -74,7 +78,7 @@ export function CarteMois({ telephone, periode }: { readonly telephone: boolean;
 
       <dl className={st.leg}>
         <div>
-          <dt>Facturé, {parAn ? `depuis ${premier.slice(0, 4)}` : premier === r.moisCourant ? moisSeul(premier) : `${moisSeul(premier)} à ${moisSeul(r.moisCourant)}`}</dt>
+          <dt>Réalisé, {parAn ? `depuis ${premier.slice(0, 4)}` : premier === r.moisCourant ? moisSeul(premier) : `${moisSeul(premier)} à ${moisSeul(r.moisCourant)}`}</dt>
           <dd><Montant>{eur(r.realiseADate)}</Montant></dd>
         </div>
         <div>
@@ -89,7 +93,7 @@ export function CarteMois({ telephone, periode }: { readonly telephone: boolean;
 
       <div className={st.pied}>
         <p className={st.indication}>
-          Le facturé d’un mois arrive sur ton compte au délai de paiement de chaque client&nbsp;: l’écart entre
+          Le réalisé d’un mois arrive sur ton compte au délai de paiement de chaque client&nbsp;: l’écart entre
           les deux barres d’un mois, c’est lui.
         </p>
         <button type="button" className={st.plus} aria-expanded={tableau} onClick={() => setTableau((v) => !v)}>
@@ -107,7 +111,7 @@ function Tableau({ r, parAn }: { readonly r: RealiseEtEncaisse; readonly parAn: 
   return (
     <div className={st.defile}>
       <table className={`${st.tableau} ${st.serre}`} style={{ marginTop: 12 }}>
-        <caption className={st.horsEcran}>Facturé, encaissé et à encaisser, {parAn ? 'exercice par exercice' : `mois par mois, ${r.annee}`}</caption>
+        <caption className={st.horsEcran}>Réalisé, encaissé et à encaisser, {parAn ? 'exercice par exercice' : `mois par mois, ${r.annee}`}</caption>
         <thead>
           <tr><th scope="col">{parAn ? 'Exercice' : 'Mois'}</th><th scope="col" className={st.d}>Réalisé</th>
             <th scope="col" className={st.d}>Encaissé</th><th scope="col" className={st.d}>À encaisser</th></tr>
@@ -184,8 +188,8 @@ function Graphe(
 
   const bornes = r.mois.length === 0 ? '' : parAn ? `, exercice par exercice depuis ${r.mois[0]?.mois.slice(0, 4)}`
     : `, ${deMoisAMois(r.mois[0]?.mois ?? r.moisCourant, r.mois[r.mois.length - 1]?.mois ?? r.moisCourant)} ${r.mois[0]?.mois.slice(0, 4)}`;
-  const phrase = `Chiffre d’affaires facturé et encaissé hors taxes${bornes}`
-    + (confidentiel ? '' : `. Facturé : ${r.mois.filter((m) => m.realise > 0)
+  const phrase = `Réalisé et encaissé hors taxes${bornes}`
+    + (confidentiel ? '' : `. Réalisé : ${r.mois.filter((m) => m.realise > 0)
       .map((m) => `${nom(m.mois)} ${eur(m.realise)}${m.realisePrevu ? ' prévus' : ''}`).join(', ') || 'rien'}`
       + `. Encaissé : ${r.mois.filter((m) => m.encaisse > 0 || m.attendu > 0)
         .map((m) => `${nom(m.mois)} ${m.encaisse > 0 ? eur(m.encaisse) : ''}${m.encaisse > 0 && m.attendu > 0 ? ' et ' : ''}`
@@ -281,7 +285,7 @@ function Graphe(
               {parAn ? actif.mois.slice(0, 4) : `${moisSeul(actif.mois)} ${actif.mois.slice(0, 4)}`}
               {actif.mois === r.moisCourant ? ', en cours' : actif.realisePrevu ? ', prévu' : ''}
             </strong>
-            <span>facturé <Montant>{eur(actif.realise)}</Montant></span>
+            <span>réalisé <Montant>{eur(actif.realise)}</Montant></span>
             {!actif.realisePrevu && <span>encaissé <Montant>{eur(actif.encaisse)}</Montant></span>}
             {actif.attendu > 0 && <span>à encaisser <Montant>{eur(actif.attendu)}</Montant></span>}
           </div>

@@ -183,7 +183,7 @@ describe('les cartes de l’Analyse', () => {
   it('dessine le réalisé et l’encaissé, février repris de ses factures', async () => {
     ouvrir();
     const c = await carte('Chiffre d’affaires facturé et encaissé');
-    const graphe = within(c).getByRole('img', { name: /Chiffre d’affaires facturé et encaissé hors taxes/ });
+    const graphe = within(c).getByRole('img', { name: /Réalisé et encaissé hors taxes/ });
     expect(espaces(graphe.getAttribute('aria-label') ?? '')).toMatch(/février 2 080 €/u);
     // « Signé » se lit sur le réalisé : août n'encaisse que le travail de juin.
     expect(graphe.getAttribute('aria-label')).toMatch(/rien de signé après juillet/u);

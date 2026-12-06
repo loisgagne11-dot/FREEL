@@ -70,6 +70,21 @@ describe('le bénéfice net après impôt', () => {
    * prorata de l'encaissé. Imputée à son échéance, mars portait les 300 € et
    * avril rien ; la somme des mois retombe sur l'exercice.
    */
+  /* Au barème, un mois est la part d'un impôt annuel : hypothèse, même sans CFE. */
+  it('au barème, le résultat d’un mois est une hypothèse, même sans CFE', () => {
+    const faits = poser({
+      entreprise: { ...poser().entreprise, versementLiberatoire: false },
+      partsFiscales: 1, autresRevenusFoyer: euros(0), versementPerDeductible: euros(0), impositionCommune: false,
+      recettes: [encaissee('a', 3_000, '2025-04-15')]
+    });
+    // Sur l'exercice, au barème, l'impôt est calculé : le mois seul le répartit.
+    const avril = beneficeNetEntre(faits, mois('2025-04'), mois('2025-04'), JUIN, 'repartie');
+    // Un exercice clos : son taux est publié, seule la répartition fait l'hypothèse.
+    expect(valeurPubliee(beneficeNetEntre(faits, mois('2025-04'), mois('2025-04'), JUIN)).composition.impot).not.toBeNull();
+    expect(avril.statut).toBe('hypothese');
+    expect(beneficeNetEntre(poser({ recettes: [encaissee('a', 3_000, '2026-04-15')] }), mois('2026-04'), mois('2026-04'), JUIN, 'repartie').statut).toBe('publie');
+  });
+
   it('répartit la CFE au prorata de l’encaissé sur un mois, en hypothèse', () => {
     const faits = poser({
       recettes: [encaissee('a', 3_000, '2026-03-15'), encaissee('b', 1_000, '2026-04-15')],

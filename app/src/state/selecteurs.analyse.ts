@@ -257,8 +257,12 @@ export function beneficeNetEntre(
   const r = composer(faits, { recettes, mois, depenses: depensesEntre(faits, du, au), cfe: montantCfe }, maintenant);
   if (r.statut === 'refuse') return r;
   const valeur = { du, au, mois: mois.length, ...r.valeur };
-  if (r.statut === 'publie' && cfe === 'repartie' && montantCfe > 0) {
-    return { statut: 'hypothese', valeur, source: `${r.source} ; CFE répartie au prorata de l’encaissé`, verifieLe: r.verifieLe, depuis: du };
+  /* Sur un trimestre ou un mois, l'impôt au barème est la part d'un impôt
+     annuel (le taux de l'exercice × l'encaissé), comme la CFE : une
+     répartition, jamais un fait (planche `analyse-periodes.html`, question 4). */
+  const auBareme = recettes.some((x) => !vlAu(faits, x.encaisseeLe.slice(0, 7) as Mois));
+  if (r.statut === 'publie' && cfe === 'repartie' && (montantCfe > 0 || auBareme)) {
+    return { statut: 'hypothese', valeur, source: `${r.source} ; impôt au barème et CFE répartis au prorata de l’encaissé`, verifieLe: r.verifieLe, depuis: du };
   }
   return { ...r, valeur };
 }
