@@ -63,6 +63,26 @@ describe('lignes du barème des indépendants', () => {
   });
 });
 
+describe('recoupement externe', () => {
+  /**
+   * Les seuls chiffres de ce fichier qui ne sortent pas de ce calcul : les
+   * exemples de Légifiscal (12/09/2024) pour 2025, PASS gelé à 46 368 €. Leur
+   * « revenu » est déjà l'assiette (ils supposent la nouvelle assiette égale à
+   * l'ancienne) : on pose donc un revenu tel que 74 % fassent ce montant.
+   */
+  it('recoupe les exemples chiffrés publiés pour la maladie et la complémentaire', () => {
+    const r = baremeTns(2025, 'ssi');
+    if (r.statut === 'refuse') throw new Error(r.motif);
+    const b = { ...r.valeur, pass: 46_368 };
+    const cas: readonly [number, number, number][] = [[24_000, 713, 1_944], [36_000, 1_758, 2_916], [60_000, 4_055, 4_996]];
+    for (const [assiette, maladie, complementaire] of cas) {
+      const c = cotisationsTns(assiette / 0.74, b);
+      expect(Math.round(c.maladie)).toBe(maladie);
+      expect(Math.round(c.retraiteComplementaire)).toBe(complementaire);
+    }
+  });
+});
+
 describe('résolution du barème', () => {
   it('est une hypothèse en 2026 : plusieurs lignes ne sont lues que sur une source secondaire', () => {
     expect(baremeTns(2026, 'ssi').statut).toBe('hypothese');

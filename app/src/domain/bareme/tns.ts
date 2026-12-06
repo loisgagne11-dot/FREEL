@@ -8,8 +8,8 @@
  * POURQUOI UN BARÈME À PART, ET PAS LE TAUX MICRO
  * ─────────────────────────────────────────────────────────────────────────
  *
- * L'option pour la déclaration contrôlée fait sortir du micro-social (le
- * micro-social suppose le micro-fiscal) : les cotisations ne sont plus un
+ * L'option pour la déclaration contrôlée fait sortir du micro-social, qui
+ * suppose le micro-fiscal (CSS L.613-7) : les cotisations ne sont plus un
  * pourcentage des recettes, mais un barème par risque sur le revenu — maladie
  * progressive, retraite de base, complémentaire, invalidité-décès,
  * allocations familiales progressives, CSG-CRDS, minima. Appliquer le taux
@@ -48,6 +48,15 @@
  * journalières, l'invalidité-décès, les allocations familiales, la CSG-CRDS et
  * sa part déductible, la contribution à la formation professionnelle, les
  * minima. Urssaf.fr et Légifrance refusaient la lecture automatisée ce jour-là.
+ *
+ * Deux recoupements indépendants, le 6/12/2026 : le modèle de règles publié
+ * par l'Urssaf (paquet `modele-social` 11.1.0, encore à l'ancienne assiette)
+ * porte les mêmes indemnités journalières (0,50 % jusqu'à 5 PASS, depuis
+ * 2024), invalidité-décès (1,3 % sous le PASS), allocations familiales (0 à
+ * 3,1 % entre 110 % et 140 % du PASS), formation (0,25 % du PASS) et part
+ * déductible de la CSG (6,8 %, CGI 154 quinquies) ; les exemples chiffrés de
+ * Légifiscal (12/09/2024) retombent sur la maladie progressive et la
+ * complémentaire de 2025 à l'euro près (test « recoupe »).
  * Ces lignes sont donc en hypothèse, et le total avec elles : l'écran le dit
  * (◇). À passer en `publie` après lecture des articles D.621-1, D.621-3,
  * D.613-1 du CSS, 154 quinquies du CGI et L.6331-48 du code du travail.
@@ -101,7 +110,12 @@ interface PeriodeTns {
 const SOURCE = 'Circulaires Cnav n° 2025-14 (assiette, retraite de base et complémentaire) et 2026-01 (PASS) ; '
   + 'dépliant Urssaf NAT6913 ; barème Lefebvre Dalloz du 15/01/2026 pour les autres lignes';
 
-/** Les bandes de la maladie progressive, en fraction du PASS (décret 2024-688, art. 2 ; bandes lues chez Lefebvre). */
+/**
+ * Les bandes de la maladie progressive, en fraction du PASS (décret 2024-688,
+ * art. 2 ; bandes lues chez Lefebvre). Lefebvre écrit 19 924 € pour la
+ * deuxième borne de 2026 : c'est 40 % du PASS, donc 19 224 € — en 2025, la
+ * même borne y vaut 18 840 €, soit 40 % de 47 100 €. On retient 40 %.
+ */
 const POINTS_MALADIE: readonly (readonly [number, number])[] = [
   [0.2, 0], [0.4, 0.015], [0.6, 0.04], [1.1, 0.065], [2, 0.077], [3, 0.085]
 ];

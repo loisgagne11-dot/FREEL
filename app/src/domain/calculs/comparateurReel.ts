@@ -5,6 +5,7 @@ import {
 } from '../bareme/impot';
 import { revenuApresAbattement } from '../bareme/abattement';
 import { baremeDeLaCaisse, tauxCotisations, type CaisseRetraite } from '../bareme/urssaf';
+import { depasseLePlafond } from '../bareme/plafonds';
 import { baremeTns, cotisationsTns, type CotisationsTns } from '../bareme/tns';
 import type { FoyerFiscal } from './comparateurVl';
 
@@ -64,6 +65,16 @@ export interface EntreesComparateurReel {
   /** L'impôt en micro se paie-t-il en versement libératoire cette année ? */
   readonly versementLiberatoire: boolean;
   readonly foyer: FoyerFiscal;
+  /**
+   * Les champs du foyer qui manquent (`champsDuFoyerManquants`). Non vide, on
+   * s'abstient : la colonne du réel est toujours au barème, même pour qui paie
+   * en versement libératoire — décision du propriétaire du 6/12, la même que
+   * pour « Tu peux te verser ».
+   */
+  readonly foyerManquant: readonly string[];
+  /** Recettes encaissées des deux années précédentes, `null` si l'activité n'existait pas. */
+  readonly recettesN1: Euros | null;
+  readonly recettesN2: Euros | null;
 }
 
 export interface ColonneMicro {
@@ -98,6 +109,12 @@ export interface ComparaisonReel {
    * avec des frais égaux aux recettes.
    */
   readonly fraisDEquilibre: Euros | null;
+  /**
+   * Les recettes de l'année passent le plafond du micro. Une année seule ne
+   * fait pas sortir du micro (deux années consécutives, `plafonds.ts`) : c'est
+   * un avertissement, pas un verdict.
+   */
+  readonly depasseLePlafond: boolean;
 }
 
 const centimes = (n: number): Euros => euros(Math.round(n * 100) / 100);
@@ -127,7 +144,7 @@ interface Parametres {
   readonly cotisationsReel: (revenu: number) => CotisationsTns;
 }
 
-function calculer(e: EntreesComparateurReel, frais: number, p: Parametres): Omit<ComparaisonReel, 'fraisDEquilibre'> | null {
+function calculer(e: EntreesComparateurReel, frais: number, p: Parametres): Omit<ComparaisonReel, 'fraisDEquilibre' | 'depasseLePlafond'> | null {
   const { recettes, cfe } = e;
   const impotMicro = p.tauxVl !== null ? euros(recettes * p.tauxVl) : p.irMicro(recettes);
   if (impotMicro === null) return null;
@@ -188,8 +205,28 @@ export function comparerMicroEtReel(e: EntreesComparateurReel): Resolution<Compa
   if (e.sousAcre) {
     return { statut: 'refuse', motif: 'Sous l’ACRE, l’exonération au réel suit d’autres règles, qui ne sont pas calculées ici.' };
   }
+  if (e.foyerManquant.length > 0) {
+    return { statut: 'refuse', motif: `À compléter : ${e.foyerManquant.join(', ')}.` };
+  }
   const tns = baremeTns(e.annee, e.caisse);
   if (tns.statut === 'refuse') return tns;
+
+  /* Le micro reste ouvert en N si N−1 OU N−2 est sous le plafond (`plafonds.ts`) ;
+     deux années au-dessus, le réel s'applique d'office et il n'y a rien à
+     comparer. Une année inconnue (l'activité n'existait pas) compte comme
+     « sous le plafond » : on ne sort pas du micro sur une année qu'on n'a pas eue. */
+  const audessus = (recettes: Euros | null, annee: number): boolean => {
+    if (recettes === null) return false;
+    const r = depasseLePlafond(recettes, mois(`${annee}-12`), e.type, e.debutActivite);
+    return estUtilisable(r) && r.valeur;
+  };
+  if (audessus(e.recettesN1, e.annee - 1) && audessus(e.recettesN2, e.annee - 2)) {
+    return {
+      statut: 'refuse',
+      motif: `Tes recettes de ${e.annee - 2} et de ${e.annee - 1} dépassent le plafond du micro : `
+        + `en ${e.annee}, la déclaration contrôlée s'applique d'office.`
+    };
+  }
 
   const decembre = mois(`${e.annee}-12`);
   const periodes = baremeDeLaCaisse(e.caisse, e.type);
@@ -225,7 +262,9 @@ export function comparerMicroEtReel(e: EntreesComparateurReel): Resolution<Compa
   };
   const base = calculer(e, e.frais, p);
   if (base === null) return { statut: 'refuse', motif: 'Abattement du micro introuvable.' };
-  const valeur: ComparaisonReel = { ...base, fraisDEquilibre: chercherEquilibre(e, p) };
+  const valeur: ComparaisonReel = {
+    ...base, fraisDEquilibre: chercherEquilibre(e, p), depasseLePlafond: audessus(e.recettes, e.annee)
+  };
 
   const hypothese = lus.find((r) => r.statut === 'hypothese');
   if (hypothese !== undefined && hypothese.statut === 'hypothese') {

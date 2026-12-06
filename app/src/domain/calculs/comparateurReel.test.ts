@@ -5,7 +5,8 @@ import { comparerMicroEtReel, type EntreesComparateurReel } from './comparateurR
 const BASE: EntreesComparateurReel = {
   annee: 2026, recettes: euros(60_000), frais: euros(6_000), cfe: euros(500), type: 'BNC', caisse: 'ssi',
   sousAcre: false, debutActivite: null, versementLiberatoire: false,
-  foyer: { parts: 1, autresRevenus: euros(0), impositionCommune: false }
+  foyer: { parts: 1, autresRevenus: euros(0), impositionCommune: false },
+  foyerManquant: [], recettesN1: null, recettesN2: null
 };
 
 function comparer(e: Partial<EntreesComparateurReel> = {}) {
@@ -69,5 +70,23 @@ describe('micro-BNC ou déclaration contrôlée', () => {
     expect(comparerMicroEtReel({ ...BASE, type: 'BIC_service' }).statut).toBe('refuse');
     expect(comparerMicroEtReel({ ...BASE, sousAcre: true }).statut).toBe('refuse');
     expect(comparerMicroEtReel({ ...BASE, caisse: 'cipav' }).statut).toBe('refuse');
+  });
+
+  /** Décision du propriétaire (6/12) : foyer incomplet au barème, le calcul s'abstient — ici aussi, VL compris. */
+  it('s’abstient quand le foyer fiscal est incomplet, même sous versement libératoire', () => {
+    const r = comparerMicroEtReel({ ...BASE, versementLiberatoire: true, foyerManquant: ['parts du foyer'] });
+    expect(r.statut).toBe('refuse');
+    if (r.statut === 'refuse') expect(r.motif).toMatch(/À compléter : parts du foyer/);
+  });
+
+  it('ne compare pas quand deux années au-dessus du plafond imposent le réel', () => {
+    expect(comparerMicroEtReel({ ...BASE, recettesN1: euros(90_000), recettesN2: euros(90_000) }).statut).toBe('refuse');
+    // Une seule année au-dessus : le micro reste ouvert.
+    expect(comparerMicroEtReel({ ...BASE, recettesN1: euros(90_000), recettesN2: euros(50_000) }).statut).not.toBe('refuse');
+  });
+
+  it('avertit, sans refuser, quand les recettes de l’année passent le plafond', () => {
+    expect(comparer({ recettes: euros(90_000), frais: euros(9_000) }).valeur.depasseLePlafond).toBe(true);
+    expect(comparer().valeur.depasseLePlafond).toBe(false);
   });
 });
