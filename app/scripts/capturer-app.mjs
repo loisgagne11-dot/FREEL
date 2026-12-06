@@ -161,6 +161,15 @@ const VUES = [
   { hash: '#/activite/analyse', nom: 'activite-analyse-depenses', recharger: true,
     avantDOuvrir: 'h2:has-text("Rentabilité par mission")', ouvrir: ['Dépenses'],
     attendre: '[role="dialog"] li', cadre: true },
+  /* Les périodes de l'Analyse (lot 52 quater) : le pas « Mois » sur le mois
+     d'avant (sa carte du flux n'existe qu'hors du mois courant), et « Depuis la
+     création » (une barre par exercice, le seuil sans objet). */
+  { hash: '#/activite/analyse', nom: 'activite-analyse-mois', recharger: true,
+    avantDOuvrir: 'h2:has-text("Rentabilité par mission")', ouvrir: ['Mois', 'Période précédente'],
+    attendre: 'h2:has-text("Flux de trésorerie")' },
+  { hash: '#/activite/analyse', nom: 'activite-analyse-creation', recharger: true,
+    avantDOuvrir: 'h2:has-text("Rentabilité par mission")', ouvrir: ['Depuis la création'],
+    attendre: 'text=Sans objet depuis la création' },
   /* APRÈS l'Analyse, et pas juste après l'onglet Compte rendu : cliquer
      l'onglet écrit déjà `#/activite/compte-rendu`, et une adresse identique
      ne change rien — l'atelier ne s'ouvrait pas. Il s'ouvre quand on vient
@@ -247,6 +256,7 @@ const VUES = [
      montrait « Chargement… » et le contrôle visuel ne pouvait rien juger. */
   { hash: '#/reglages/fiscal', nom: 'reglages-fiscal', handoff: 'config-fiscal', attendre: 'text=Périodicité des cotisations' },
   { hash: '#/reglages/reserve', nom: 'reglages-reserve', handoff: 'config-reserve', attendre: 'text=Besoin mensuel' },
+  { hash: '#/reglages/activite', nom: 'reglages-activite', attendre: 'text=Jours de repos sur l’année' },
   { hash: '#/reglages/facturation', nom: 'reglages-facturation', handoff: 'config-facturation', attendre: 'label:has-text("IBAN")' },
   { hash: '#/reglages/donnees', nom: 'reglages-donnees', handoff: 'config-donnees', attendre: 'text=Archive complète (ZIP)' },
   /* Compte & synchronisation (22/11) : la maquette `direction/compte.html` en

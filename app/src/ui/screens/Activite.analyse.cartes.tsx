@@ -534,7 +534,7 @@ function CarteAnPasse({ telephone, periode }: { readonly telephone: boolean; rea
           coupées au même jour si elle est en cours&nbsp;: ce que tu as encaissé et les jours travaillés.
         </p>
       )}
-      {(!telephone || c.statut !== 'refuse') && (
+      {(!telephone || c.statut !== 'refuse') && periode.pas !== 'creation' && (
         <ul className={st.lignes}>
           <li className={st.li}>
             <span className={st.liNom}>Encaissé<small>{libelle === null ? `${annee} contre ${annee - 1}` : `${libelle} contre ${libelleAnPasse}`}{c.statut !== 'refuse' && c.valeur.cetteAnnee.au === aujourdhui ? `, au ${jourEtMoisLong(aujourdhui, aujourdhui)}` : ''}</small></span>

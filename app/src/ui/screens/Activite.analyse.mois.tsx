@@ -55,6 +55,10 @@ export function CarteMois({ telephone, periode }: { readonly telephone: boolean;
   const id = useId();
   const aujourdhui = dateDuJour();
   const premier = r.mois[0]?.mois ?? r.moisCourant;
+  const dernier = r.mois[r.mois.length - 1]?.mois ?? r.moisCourant;
+  // Une période passée finit à son dernier mois ; une période en cours, au mois courant.
+  const close = !parAn && dernier < r.moisCourant;
+  const finLue = close ? dernier : r.moisCourant;
 
   return (
     <section className={`${st.carte} ${st.colonne}`} aria-labelledby={`${id}-titre`}>
@@ -78,17 +82,20 @@ export function CarteMois({ telephone, periode }: { readonly telephone: boolean;
 
       <dl className={st.leg}>
         <div>
-          <dt>Réalisé, {parAn ? `depuis ${premier.slice(0, 4)}` : premier === r.moisCourant ? moisSeul(premier) : `${moisSeul(premier)} à ${moisSeul(r.moisCourant)}`}</dt>
+          <dt>Réalisé, {parAn ? `depuis ${premier.slice(0, 4)}` : premier === finLue ? moisSeul(premier) : `${moisSeul(premier)} à ${moisSeul(finLue)}`}</dt>
           <dd><Montant>{eur(r.realiseADate)}</Montant></dd>
         </div>
         <div>
-          <dt>Encaissé, au {jourEtMoisLong(aujourdhui, aujourdhui)}</dt>
+          {/* Une période close se dit par ses mois, pas « au 15 décembre ». */}
+          <dt>Encaissé, {close ? (premier === dernier ? `en ${moisSeul(premier)}` : deMoisAMois(premier, dernier)) : `au ${jourEtMoisLong(aujourdhui, aujourdhui)}`}</dt>
           <dd><Montant>{eur(r.encaisseADate)}</Montant></dd>
         </div>
-        <div>
-          <dt>À encaisser d’ici décembre</dt>
-          <dd><Montant>{eur(r.aEncaisser)}</Montant></dd>
-        </div>
+        {!close && (
+          <div>
+            <dt>À encaisser d’ici décembre</dt>
+            <dd><Montant>{eur(r.aEncaisser)}</Montant></dd>
+          </div>
+        )}
       </dl>
 
       <div className={st.pied}>
