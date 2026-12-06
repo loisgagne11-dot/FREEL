@@ -13,7 +13,7 @@ import type { DateISO } from '../../domain/types';
 import { BarreRepartition } from '../components/BarreRepartition';
 import { Montant } from '../components/Montant';
 import { Sheet } from '../components/Sheet';
-import { FoyerAIncompleter } from '../components/FoyerAIncompleter';
+import { AlerteFoyerIncomplet, FoyerAIncompleter } from '../components/FoyerAIncompleter';
 import { VerserSurMonCompte } from '../components/VerserSurMonCompte';
 import { eur, moisTexte } from '../format';
 import { NOM_LIGNE_DU, detailDeLaLigne, moisSeul, provenanceDuSolde } from './Tresorerie.lecture';
@@ -195,6 +195,9 @@ function CarteCascade({ t }: { readonly t: TresorerieDouzeMois }) {
           </div>
         </div>
       </dl>
+      {/* Sous l'équation, et non dans sa ligne : l'alerte porte le lien qui
+          corrige le disponible (propriétaire, 6/12). */}
+      {t.foyerIncomplet !== null && <AlerteFoyerIncomplet manquants={t.foyerIncomplet} />}
 
       <div className={tr.pied} style={{ marginTop: 'auto' }}>
         <p className={tr.indication}>

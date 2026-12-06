@@ -322,7 +322,12 @@ describe('le foyer fiscal incomplet', () => {
     expect(screen.queryByRole('button', { name: 'Verser sur mon compte' })).toBeNull();
     const texte = (document.body.textContent ?? '').replace(/\s/gu, ' ');
     expect(texte).not.toContain(new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 }).format(etat.tresorerie.versable).replace(/\s/gu, ' '));
-    expect(texte).toMatch(/Sans ton impôt sur le revenu/u);
+    // Le disponible est dit surévalué, en alerte, avec le lien qui le corrige
+    // (propriétaire, 6/12) — et non plus une simple mention « ◇ ».
+    expect(texte).toMatch(/Ton disponible est surévalué/u);
+    // Un seul encadré pour un même manque : le bandeau ne le redit pas.
+    expect(screen.queryByText('Montants sous-évalués')).toBeNull();
+    expect(screen.getAllByRole('link', { name: 'Compléter ton foyer fiscal' })[0]?.getAttribute('href')).toBe('#/reglages/impot');
   });
 
   it('« À faire » mène au foyer fiscal', () => {
