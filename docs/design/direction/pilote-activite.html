@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction visuelle — Pilote, case Activité sur l’année (lot 52 quater, planche à valider)</title>
+<!-- Maquette, pas l'application : ici les polices viennent d'un CDN pour que
+     le fichier s'ouvre seul. L'application, elle, les embarque (lot 51). -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="./calme.css">
+<style>
+body { margin: 0 }
+.pl-bande { padding: 40px 32px 0; }
+.pl-bande h2 { margin: 0; font-size: 21px; line-height: 1.2; font-weight: 700; letter-spacing: -0.015em; }
+.pl-bande p { margin-top: 6px; max-width: 760px; }
+.pl-ensemble { display: flex; gap: 32px; align-items: flex-start; flex-wrap: wrap; padding: 24px 32px 8px; }
+.pl-col { width: 380px; }
+.pl-col > .e-lab { display: block; margin-bottom: 10px; }
+.pl-legende { margin-top: 10px; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+.pl-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+.pl-duo .v { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 19px; font-weight: 600; letter-spacing: -0.02em; margin-top: 4px; white-space: nowrap; }
+.pl-duo p { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.pl-barre { display: flex; height: 12px; gap: 3px; margin-top: 14px; }
+.pl-barre i { display: block; height: 100%; border-radius: 6px; }
+.pl-hach { background: repeating-linear-gradient(135deg, var(--green-lite) 0 4px, transparent 4px 8px); border: 1px solid var(--green-line); }
+.pl-occ { display: flex; align-items: baseline; gap: 10px; }
+.pl-occ .e-num { margin: 6px 0 2px; }
+.pl-jauge { position: relative; height: 8px; border-radius: 4px; background: var(--tint-2); margin-top: 6px; }
+.pl-jauge i { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 4px; background: var(--green); }
+.pl-table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 12px; }
+.pl-table th, .pl-table td { text-align: left; vertical-align: top; padding: 9px 10px; border-top: 1px solid var(--line); }
+.pl-table th { font-weight: 600; width: 190px; }
+.pl-q { margin: 0 32px 40px; padding: 18px 22px; border-radius: 16px; background: var(--amber-soft); }
+.pl-q h3 { font-size: 16px; margin: 0 0 8px; }
+.pl-q ol { margin: 0; padding-left: 20px; line-height: 1.55; }
+.pl-texte { padding: 0 32px; max-width: 980px; }
+.pl-texte h3 { font-size: 16px; margin: 22px 0 6px; }
+.pl-texte ul { margin: 0; padding-left: 20px; line-height: 1.55; font-size: 14px; }
+.pl-barre-op { opacity: .45; }
+</style>
+</head>
+<body>
+<div class="ec m-calme" style="width: 1240px; display: block">
+
+<div class="pl-bande">
+<h2>Pilote › case Activité : ton année, occupée et encaissée</h2>
+<p class="e-hint">Ta demande du 6/12 : « mon pourcentage global d’occupation sur la période (l’année) couplé à mon CA collecté + projection ».
+Démonstration au 10 juin 2026. Les montants sont ceux de l’Analyse (plafond de la micro) ; les jours sont recalculés à la main sur la démonstration — le code les recalculera.</p>
+</div>
+
+<div class="pl-ensemble">
+
+<div class="pl-col">
+<span class="e-lab">Option A — recommandée · à ce jour</span>
+<section class="e-card" aria-labelledby="a-titre">
+<div class="e-h"><h3 id="a-titre">Activité</h3><a class="e-mini" href="#analyse">Analyse</a></div>
+<div class="e-lab">Occupation 2026, au 10 juin</div>
+<div class="pl-occ"><div class="e-num">43&nbsp;%</div><span class="e-hint">46,5 j sur 109 ouvrés</span></div>
+<div class="pl-jauge" aria-hidden="true"><i style="width: 43%"></i></div>
+<div class="pl-barre" aria-hidden="true">
+<i style="flex: 22720; background: var(--green)"></i>
+<i style="flex: 6010; background: var(--green-lite)"></i>
+<i class="pl-hach" style="flex: 13360"></i>
+</div>
+<div class="pl-duo">
+<div><div class="e-lab">Encaissé</div><div class="v">22&nbsp;720&nbsp;€</div><p>du 1ᵉʳ janvier à aujourd’hui</p></div>
+<div><div class="e-lab">Projeté au 31/12</div><div class="v">≈&nbsp;42&nbsp;090&nbsp;€</div><p>+ 6&nbsp;010 € de factures envoyées, + 13&nbsp;360 € du planning signé</p></div>
+</div>
+<p class="e-hint" style="margin-top: 12px">23,5 jours signés à venir · couvert jusqu’au 28 août</p>
+</section>
+<p class="pl-legende">Le taux et l’encaissé ont le <b>même horizon</b> : ce qui est fait. La projection reste en euros, là où elle a un sens. Le carnet signé tient en une ligne.</p>
+</div>
+
+<div class="pl-col">
+<span class="e-lab">Option B · l’année entière, planning compris</span>
+<section class="e-card" aria-labelledby="b-titre">
+<div class="e-h"><h3 id="b-titre">Activité</h3><a class="e-mini" href="#analyse">Analyse</a></div>
+<div class="e-lab">Occupation 2026, année entière</div>
+<div class="pl-occ"><div class="e-num">26&nbsp;%</div><span class="e-hint">65 j sur 250 ouvrés</span></div>
+<div class="pl-jauge" aria-hidden="true"><i style="width: 26%"></i></div>
+<div class="pl-barre" aria-hidden="true">
+<i style="flex: 22720; background: var(--green)"></i>
+<i style="flex: 6010; background: var(--green-lite)"></i>
+<i class="pl-hach" style="flex: 13360"></i>
+</div>
+<div class="pl-duo">
+<div><div class="e-lab">Encaissé</div><div class="v">22&nbsp;720&nbsp;€</div><p>du 1ᵉʳ janvier à aujourd’hui</p></div>
+<div><div class="e-lab">Projeté au 31/12</div><div class="v">≈&nbsp;42&nbsp;090&nbsp;€</div><p>factures envoyées et planning signé</p></div>
+</div>
+</section>
+<p class="pl-legende">Le taux compte les mois d’août à décembre, sans mission signée, comme vides : <b>26 %</b> se lit comme une mauvaise année alors que juin est plein. Il baisse quand tu signes tard, monte quand tu signes tôt — il mesure ton carnet, pas ton occupation.</p>
+</div>
+
+<div class="pl-col">
+<span class="e-lab">Aujourd’hui dans l’application</span>
+<section class="e-card pl-barre-op" aria-labelledby="c-titre">
+<div class="e-h"><h3 id="c-titre">Activité</h3><a class="e-mini" href="#carnet">Carnet</a></div>
+<div class="e-num">23,5 jours</div>
+<p class="e-hint">à produire · couvert jusqu’au 28 août</p>
+<div class="e-li first"><div class="n">juin</div><span class="mono">16,5 j</span></div>
+<div class="e-li"><div class="n">juil.</div><span class="mono">7 j</span></div>
+<div class="e-li"><div class="n">août</div><span class="mono">—</span></div>
+<p class="e-hint" style="margin-top: 8px">Occupation du mois : 98 % — 19,5 jours sur 20 ouvrés.</p>
+</section>
+<p class="pl-legende">Ce qui quitte la case, et où il reste lisible : les jours signés par mois → Activité › Missions (tuile « Carnet signé ») ; l’occupation du mois → Activité › Planning (plan de charge du mois).</p>
+</div>
+
+</div>
+
+<div class="pl-texte">
+<h3>Les définitions — aucune nouvelle source, une seule coupure à ajouter</h3>
+<table class="pl-table">
+<tr><th>Occupation de l’année</th><td><b>Σ jours travaillés ÷ Σ jours ouvrables</b>, mois par mois, par le calcul d’« Occupation du mois » (`moisEnChiffres`) : congés posés et fériés hors du dénominateur, jours lus sur le planning, ou sur les factures quand le mois n’a pas de rythme (février, dans la démonstration). Pas la moyenne des taux mensuels : un mois de congés pèserait autant qu’un mois plein. Bornes : celles de l’année d’activité (`bornesDeLAnnee`) — une activité commencée en mars ne compte pas janvier.</td></tr>
+<tr><th>« À ce jour » (option A)</th><td>Le mois en cours s’arrête à aujourd’hui, au numérateur <b>et</b> au dénominateur. `moisEnChiffres` rend aujourd’hui le mois entier, planning à venir compris : la coupure est le seul calcul nouveau, et un test nommé la tiendra (un jour planifié demain ne compte pas).</td></tr>
+<tr><th>Encaissé</th><td>Les recettes encaissées de l’année : le CA de la micro-BNC (`plafondDeLAnnee().encaisse`), le même que l’Analyse.</td></tr>
+<tr><th>Projeté au 31/12</th><td>Encaissé + factures envoyées attendues + planning signé au délai de paiement du client — la ligne « Ton année, projetée » du plafond de la micro (`plafondDeLAnnee().projete`). Une seule source : le Pilote et l’Analyse ne peuvent pas diverger. Aucun prospect, aucune tendance prolongée. « ≈ » parce que c’est une projection.</td></tr>
+<tr><th>États limites</th><td>Compte vide : « — » et « Aucune activité en 2026 ». Début janvier, aucun jour ouvrable passé : pas de taux (jamais 0 %), « l’année commence ». Au-delà de 100 % (deux missions le même jour) : le taux s’affiche tel quel avec ▲ « jours surengagés », comme au Planning.</td></tr>
+</table>
+<h3>Ce que la planche ne dessine pas</h3>
+<ul>
+<li>Le clic sur la case mène à Activité › Analyse (le détail de l’année), plus au Carnet.</li>
+<li>Au téléphone, la case garde le même ordre : taux, barre, les deux montants l’un sous l’autre.</li>
+</ul>
+</div>
+
+<div class="pl-q" style="margin-top: 26px">
+<h3>Questions</h3>
+<ol>
+<li><b>Option A ou B ?</b> Recommandée : <b>A</b> — un taux et un montant couplés doivent avoir le même horizon, et B se lit faux dès qu’un mois futur n’est pas encore signé.</li>
+<li><b>Garder la ligne « 23,5 jours signés à venir · couvert jusqu’au 28 août » ?</b> Recommandé : oui, c’est la seule vue vers l’avant en jours sur le Pilote.</li>
+<li><b>Le lien de la case</b> : vers l’Analyse (recommandé, elle porte l’année) plutôt que vers le Carnet.</li>
+</ol>
+</div>
+
+</div>
+</body>
+</html>
