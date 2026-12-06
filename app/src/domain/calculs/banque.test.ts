@@ -207,3 +207,30 @@ describe('rapprochement — l’opération ignorée', () => {
     expect(resume).toMatchObject({ ignorees: 1, sansContrepartie: 1, sansCandidat: 0 });
   });
 });
+
+describe('opérations identiques le même jour', () => {
+  /*
+   * LE CONTRE-EXEMPLE. Deux cafés à 3,50 € le même jour au même libellé ont la
+   * même empreinte : la seconde passait « déjà présente », et le solde
+   * manquait 3,50 € sans que rien ne le dise.
+   */
+  const cafe = { date: dateISO('2026-03-02'), libelle: 'CB CAFE DEMO', montant: euros(-3.5) };
+
+  it('deux opérations identiques dans un relevé restent deux', () => {
+    const r = importerMouvements([], [cafe, cafe]);
+    expect(r.ajoutes).toBe(2);
+    expect(new Set(r.mouvements.map((m) => m.id)).size).toBe(2);
+  });
+
+  it('réimporter le même relevé n’ajoute rien ; un relevé qui en porte une de plus ajoute la différence', () => {
+    const premier = importerMouvements([], [cafe, cafe]);
+    expect(importerMouvements(premier.mouvements, [cafe, cafe])).toMatchObject({ ajoutes: 0, deja: 2 });
+    expect(importerMouvements(premier.mouvements, [cafe, cafe, cafe])).toMatchObject({ ajoutes: 1, deja: 2 });
+  });
+
+  it('sur un compte, deux opérations sans compte identiques se rattachent chacune à une ligne', () => {
+    const sans = importerMouvements([], [cafe, cafe]).mouvements;
+    const r = importerMouvements(sans, [cafe, cafe], 'compte-demo');
+    expect(r).toMatchObject({ ajoutes: 0, deja: 2, rattaches: 2 });
+  });
+});
