@@ -264,11 +264,12 @@ function CarteDu({ t }: { readonly t: TresorerieDouzeMois }) {
       <BarreRepartition
         libelle={phrase}
         parts={[
-          { cle: 'impot', montant: montant('impot'), teinte: 'impot' },
-          { cle: 'urssaf', montant: montant('urssaf'), teinte: 'urssaf' },
-          { cle: 'tva', montant: montant('tva'), teinte: 'tva' },
-          { cle: 'cfe', montant: montant('cfe'), teinte: 'cfe' }
+          { cle: 'impot', montant: montant('impot'), teinte: 'impot', court: 'Impôt' },
+          { cle: 'urssaf', montant: montant('urssaf'), teinte: 'urssaf', court: 'URSSAF' },
+          { cle: 'tva', montant: montant('tva'), teinte: 'tva', court: 'TVA' },
+          { cle: 'cfe', montant: montant('cfe'), teinte: 'cfe', court: 'CFE' }
         ]}
+        nommee
       />
       <ul className={tr.lignesDu}>
         {t.du.map((l) => (
