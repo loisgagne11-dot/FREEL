@@ -349,12 +349,14 @@ ajouter l'adresse de l'application aux « Redirect URLs » (mot de passe oublié
 **Fait et fusionné.** PR #378 (« En cours » des Obligations, réglage du conseiller) et PR #379 (lot 52, le Pilote : héros seul, quatre cases différées, gestes du téléphone, flux du mois déménagé à la Trésorerie avec ses gestes, actions rapides et carte Santé retirées ; entrée 79,88 → 69,84 Ko). La branche est alignée sur `main`, aucune PR ouverte.
 
 **Reste du lot 52 (le propriétaire a fusionné sans répondre aux trois questions ; les traiter comme ouvertes).**
-1. Échéances : « ≈ » sur un montant estimé et état de déclaration (« à déclarer », « 2ᵉ trimestre ») — demande de dire, dans `LigneDuDu`, si le dû est appelé ou estimé (domaine, `selecteurs.tresorerie`).
+1. ✅ 6/12 (lot 52 bis, #396) — Échéances : « ≈ » et état de déclaration. Fait autrement que prévu : la case lit les obligations (`aDeclarerAPayer`), pas un drapeau ajouté à `LigneDuDu`, qui n'a pas d'état de déclaration.
 2. « À faire » : une ligne reste plus haute que la maquette (état, contexte, levier) ; le contexte ne se tronque PAS (la règle de dépôt de la TVA par initiale s'y coupait). Au téléphone le bouton passe sous le texte (décision du 20/11).
 3. Carnet : la case Activité dit « 23,5 jours à produire », la maquette « 46 jours signés » — deux notions, à arbitrer avec le propriétaire.
 4. La carte du flux (Trésorerie) répète « À te verser » et un second « Verser » ; la retirer de `FluxCard` demande d'abord de loger « à mettre de côté pour l'impôt » (`impotAMettreDeCote`) ailleurs.
 5. Le Pilote n'a plus de commande de période ; la Trésorerie en porte deux (bascule de vue, mois du flux) — décision du lot 51 à confirmer.
 6. Tuile à tendance et carte héros communes (`e-hero`) non reprises : le héros est local à `Pilote.heros`.
+
+**Questions posées au propriétaire le 6/12, en une fois (sans réponse à ce jour)** : (a) point 3, « jours à produire » ou « jours signés » ; (b) point 5 et écart (1), une commande de période au Pilote, deux à la Trésorerie ; (c) point 4, loger « à mettre de côté pour l'impôt » dans « Ce qui est dû » avant de retirer le doublon de `FluxCard` ; (d) écart (3), actions rapides et leur personnalisation retirées ; (e) point 2, retirer la puce et la note « levier → » d'« À faire » pour rejoindre la ligne compacte de la maquette (état en tête de la sous-ligne, contexte jamais tronqué).
 Tout est consigné dans les trois inventaires (`AUDIT-GRAPHES-ET-INDICATEURS` 4/12, `AUDIT-ANCIENNE-VS-NOUVELLE` 4/12, `AUDIT-REDESIGN-V1.11` 4/12).
 
 **Ensuite, dans l'ordre :** lot 54 (Graphiques), lot 55, lot 47 (facture électronique, **avant le 01/09/2027**), etc. — voir le tableau d'ordre. Budget d'entrée libre : environ 10 Ko.

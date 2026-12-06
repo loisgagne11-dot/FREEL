@@ -43,7 +43,7 @@ export function Statut(
  * « En retard » ne différaient plus que par le mot. Le signe est décoratif
  * pour le lecteur d'écran (`aria-hidden`) : le mot suffit à l'oreille.
  */
-const SIGNES: Readonly<Record<TonStatut, string>> = {
+export const SIGNES: Readonly<Record<TonStatut, string>> = {
   ok: '●',
   attente: '◇',
   retard: '▲',
