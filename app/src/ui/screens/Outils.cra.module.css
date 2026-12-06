@@ -228,6 +228,12 @@
   background: var(--tint-3);
 }
 
+/* Au téléphone, le pied porte trois gestes l'un sous l'autre : 40 px laissaient
+   « Envoyer par courriel » sous la cible tactile de 44 px que tient le reste. */
+@media (max-width: 900px) {
+  .bouton:not(.suivi .bouton) { min-height: 44px; }
+}
+
 .bouton:focus-visible {
   outline: 2px solid var(--green);
   outline-offset: 2px;
