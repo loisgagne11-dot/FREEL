@@ -134,35 +134,3 @@ a:hover {
   [data-confidentiel='oui'] [data-montant] { filter: none; user-select: auto; }
 }
 
-/* LES CONTRÔLES NATIFS À LA MAIN DE L'APPLICATION (lot 40 quinquies). Le
-   bouton « Choisir un fichier » et la flèche d'une liste déroulante gardaient
-   l'allure du système — gris, carrés, 22 px de haut — au milieu de boutons en
-   pilule de 44 px : la capture du Relevé les faisait lire comme des restes. */
-input[type='file']::file-selector-button {
-  min-height: 44px;
-  margin-right: 10px;
-  padding: 0 16px;
-  border-radius: 999px;
-  border: 1px solid var(--line-2);
-  background: var(--panel);
-  color: var(--text);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-input[type='file']::file-selector-button:hover { border-color: var(--green); }
-
-/* `!important` parce que chaque écran pose `background:` en raccourci sur ses
-   listes, ce qui remettrait l'image à « none » — et sans la flèche native,
-   une liste ne se distinguerait plus d'un champ. */
-select {
-  appearance: none;
-  padding-right: 32px !important;
-  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
-    linear-gradient(135deg, currentColor 50%, transparent 50%) !important;
-  background-position: calc(100% - 17px) 50%, calc(100% - 12px) 50% !important;
-  background-size: 5px 5px, 5px 5px !important;
-  background-repeat: no-repeat !important;
-}
