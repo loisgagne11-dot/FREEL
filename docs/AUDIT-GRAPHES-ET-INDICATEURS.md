@@ -1453,3 +1453,10 @@ nommé ; † : éprouvée par mutation.
 | Date d'envoi | Même liste, sous l'état | Toujours dite | En retard : toujours dite — « envoyée le … », ou « jamais marquée envoyée » (test nommé, mutation : il tombe). Autres états en attente : dite quand elle diffère de l'émission (c'est cet écart qui explique un client qui n'a rien reçu). Encaissée : plus dite dans la rangée. Le détail ne la montre pas, il offre « Corriger la date d'envoi » |
 | Date de règlement, jours de retard | Même liste, sous l'état | Dans la phrase | Sous la pastille d'état |
 | Montant | Colonne « Montant » | En tête de ligne | Inchangé (`MontantsDeLigne` : TTC et HT, « sans TVA », « TTC inconnu ») ; sous une ligne de mission, la facture reste un élément de liste |
+
+## Lot 40 quinquies — Comptes et archive d'une année selon la planche (6/12)
+
+| Nombre | Où | Avant | Maintenant |
+|---|---|---|---|
+| Recettes, dépenses, pièces de l'année archivée | Réglages › Données, « Archive d'une année » | Une phrase d'aide (« 8 recettes · 9 dépenses · 0 pièce ») | Trois lignes alignées à droite (`compteDeLAnnee`, inchangé) ; années de la plus ancienne à la plus récente |
+| Opérations et dépenses d'un compte retiré | Relevé, confirmation du retrait | Offerte sous chaque compte | Offerte pour le seul compte choisi à l'import (`usageDuCompte`, inchangé) |
