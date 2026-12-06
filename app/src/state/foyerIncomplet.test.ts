@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { chargerJeu, faitsAu, le } from '../test/jeu-d-essai';
 import { etatPilote } from './selecteurs';
+import { tresorerieDouzeMois } from './selecteurs.tresorerie';
 import { aTraiter } from './selecteurs.aTraiter';
 
 /*
@@ -26,5 +27,19 @@ describe('le foyer fiscal incomplet au barème', () => {
   it('sous le versement libératoire, rien n’est réclamé', () => {
     const f = { ...complet, entreprise: { ...complet.entreprise, versementLiberatoire: true }, partsFiscales: null };
     expect(etatPilote(f, f.echeances, D).foyerIncomplet).toBeNull();
+  });
+});
+
+/* Le tenable est nul à la source (`projeterDisponible`) : la case du Pilote, le
+   flux et « dans un an » le lisent tous. Sans le drapeau, ils montreraient un
+   versement calculé sans l'impôt. */
+describe('le versement tenable d’un foyer incomplet', () => {
+  it('est nul, et rien n’est « pour toi » dans la projection', () => {
+    const D = le(2026, 12, 15);
+    const f = { ...faitsAu(chargerJeu(), D), creditsImpot: null };
+    const t = tresorerieDouzeMois(f, D);
+    expect(t.versementTenable).toBe(0);
+    expect(t.dansUnAn?.avecVersement).toBe(t.dansUnAn?.sansVersement);
+    expect(t.mois.filter((m) => m.nature === 'prevu').every((m) => m.pourToi === 0)).toBe(true);
   });
 });

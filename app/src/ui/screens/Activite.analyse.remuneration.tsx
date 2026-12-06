@@ -1,6 +1,6 @@
 import { useMemo, useRef } from 'react';
 import { useFaits } from '../../state/store';
-import { dateDuJour, moisCourant, versementsConnus } from '../../state/selecteurs';
+import { dateDuJour, etatPilote, moisCourant, versementsConnus } from '../../state/selecteurs';
 import { etatProjection } from '../../state/selecteurs.argent';
 import { fluxDUnAutreMois } from '../../state/selecteurs.flux';
 import { type Periode, moisDessines } from '../../state/selecteurs.periode';
@@ -113,6 +113,8 @@ function VueAnnee({ annee }: { readonly annee: number }) {
     () => capaciteParMois(faits, maintenant, etatProjection(faits, maintenant), annee), [faits, maintenant, annee]
   );
   const courante = annee === maintenant.getFullYear();
+  // Foyer incomplet au barème (lot fiscal) : le tenable est nul, la phrase ne le prétend pas pris.
+  const foyerIncomplet = useMemo(() => etatPilote(faits, faits.echeances, maintenant).foyerIncomplet !== null, [faits, maintenant]);
   const indexCourant = mois.findIndex((m) => m.mois === m0);
 
   return (
@@ -123,7 +125,7 @@ function VueAnnee({ annee }: { readonly annee: number }) {
         </div>
         <p className={tr.sousTitre}>
           Le disponible de chaque fin de mois — le solde moins ce qui est dû —, recalculé depuis les faits de
-          ce soir-là. {courante ? 'Les mois à venir sont prévus, ton versement tenable pris chaque mois.' : ''}
+          ce soir-là. {courante ? (foyerIncomplet ? 'Les mois à venir sont prévus, sans versement : ton foyer fiscal est incomplet.' : 'Les mois à venir sont prévus, ton versement tenable pris chaque mois.') : ''}
         </p>
         <div className={tr.cadre} ref={cadre}>
           <CourbeDuDisponible

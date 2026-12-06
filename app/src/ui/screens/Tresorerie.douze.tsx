@@ -190,7 +190,9 @@ function CarteCascade({ t }: { readonly t: TresorerieDouzeMois }) {
           <dd className={tr.fin}>
             {t.foyerIncomplet === null ? <Montant>{eur(versable)}</Montant> : <FoyerAIncompleter manquants={t.foyerIncomplet} />}
           </dd>
-          <div className={tr.piste} aria-hidden="true"><i className={tr.pisteVerser} style={segment(0, versable)} /></div>
+          <div className={tr.piste} aria-hidden="true">
+            {t.foyerIncomplet === null && <i className={tr.pisteVerser} style={segment(0, versable)} />}
+          </div>
         </div>
       </dl>
 
