@@ -679,6 +679,19 @@ l'affichage et la reprise.
 | TVA : calendrier de la CA3 (entreprise individuelle par initiale), fin du régime simplifié au 01/01/2027 ; TVA autoliquidée d'un franchisé à la date de la CA3, en hypothèse dite | ◐ 20/11 — calculé (CIBS A161-29, CA12 au 04/05/2027 puis CA3 trimestrielle, mensuelle sur option ; acomptes au-delà de 1 000 €, sans jour inventé) et à l'écran (lot 53, phase 3 : ligne, frise, dossier, « date calculée »). Le régime de 2026 (`regimeTva`) et l'option mensuelle (`ca3Mensuelle`) se règlent dans Réglages › Fiscal, le nom de l'exploitant au Profil (lot 41). CGI 269 et les articles 66 et 196 de la directive cités sans avoir été ouverts : Légifrance et EUR-Lex refusent la lecture automatisée |
 | Barèmes restants de L10 : profil CIPAV (demande un type d'activité au schéma), plafond de revenu fiscal de référence du versement libératoire, seuils de TVA spécifiques ; mention de franchise : **faite au lot 46** (datée, sources divergentes, revérification avant le 01/01/2027) | ⬜ |
 
+### État de reprise (6/12) — à lire en premier par la session qui reprend
+
+**Fait** : **#396** (lot 52 bis : « À déclarer, à payer » du Pilote lit les obligations, « ≈ » et état de déclaration) fusionnée. **#397** (lot 40 quater, session parente) reprise, conflit d'inventaire résolu, fusionnée. **#398** (lot 52 ter : « À faire » compact ; flux de la Trésorerie en deux colonnes, sans commande de mois ; impôt à mettre de côté sous « Ce qui est dû » ; « il manque … pour ton besoin » dans la carte du solde) **sortie du brouillon, validée par le conseiller, à fusionner par le propriétaire**.
+
+**Décisions du propriétaire (6/12)** : verbatim dans « Reste du lot 52 » (bloc « Réponses du propriétaire »).
+
+**Reste — lot 52 quater** (branche `-lot52quater`, depuis la pointe de `-lot52ter`, PR « à fusionner après #398 ») : deux **planches à soumettre avant le code**, en un seul envoi.
+1. **Case Activité du Pilote** : « pourcentage global d'occupation sur la période (l'année) couplé à mon CA collecté + projection ». Définitions sur la planche, sans nouveau calcul : occupation = le calcul d'« Occupation du mois » étendu à l'année (à trancher : jusqu'à aujourd'hui, ou l'année entière planning compris) ; CA collecté = encaissé (BNC) ; projection = la source déjà lue par le Pilote et l'Analyse (`encaissementsAttendusParMois`, `beneficeNetProjete`).
+2. **Périodes dans l'Analyse (2b)** : « dans l'analyse je dois pouvoir gérer les périodes ». À préciser sur la planche : année seule ou aussi mois / trimestre ; toutes les cartes suivent-elles ; la vue Année de la Trésorerie (capacité de versement, versé à l'intérieur de la barre) y déménage-t-elle. Elle reste en place jusque-là. `fluxDUnAutreMois` attend au domaine, sans écran.
+Ensuite, le tableau d'ordre : lot 54 (Graphiques), lot 55, lot 47 (facture électronique, avant le 01/09/2027).
+
+**Pièges** : les tests ciblés `src/ui src/state` ne couvrent pas `src/App.test.tsx` — le CI l'a montré deux fois ; lancer aussi `src/App.test.tsx` quand une commande ou une navigation change. Un `verifier` interrompu par `pkill` écrit quand même `EXIT=0` dans le journal : lire la ligne « Résultats ». La phrase d'impôt sous « Ce qui est dû » ne se voit pas sur la démonstration (versement libératoire) : capturer avec `--jeu=essai --ecran=tresorerie`. Lignée : 6/8 à la création de la session suivante.
+
 ### État de reprise (5/12, nuit tard) — à lire en premier par la session qui reprend
 
 **Fait** : #393 et #394 **fusionnées**. **#395** (lot 41, `-lot41`) : code livré — numérotation (`app/src/domain/calculs/numerotation.ts`, un seul analyseur pour le suivant et les trous), mention des pénalités datée (`TAUX_DES_PENALITES_ECRIT_LE`), Réglages › Facturation « Ta prochaine facture portera … », Fiscal (régime de TVA, option CA3 mensuelle), Profil (« Ton nom de famille »). Inventaires à jour.
