@@ -52,6 +52,8 @@ import st from './Activite.analyse.module.css';
 const CarteMois = composantALaDemande(() => import('./Activite.analyse.mois').then((m) => m.CarteMois), true);
 const CartePlafond = composantALaDemande(() => import('./Activite.analyse.cartes').then((m) => m.CartePlafond), true);
 const Cartes = composantALaDemande(() => import('./Activite.analyse.cartes').then((m) => m.CartesDeLAnalyse), true);
+/** La rémunération, venue de la vue Année de la Trésorerie (lot 52 quater) : ses graphes voyagent avec elle. */
+const Remuneration = composantALaDemande(() => import('./Activite.analyse.remuneration').then((m) => m.Remuneration), true);
 /** Le détail d'une part : au clic, jamais avant — on n'en ouvre qu'un, parfois aucun. */
 const DetailDeLaPart = composantALaDemande(() => import('./Activite.analyse.detail').then((m) => m.DetailDeLaPart));
 
@@ -91,6 +93,8 @@ export function OngletAnalyse({ mois }: { readonly mois: Mois }) {
         <Suspense fallback={null}><CarteMois telephone={telephone} periode={periode} /></Suspense>
         <Suspense fallback={null}><CartePlafond telephone={telephone} periode={periode} /></Suspense>
       </div>
+
+      <Suspense fallback={null}><Remuneration periode={periode} /></Suspense>
 
       <Suspense fallback={null}>
         <Cartes telephone={telephone} mois={mois} periode={periode} onDetailJournee={() => setOuverte('journee')} />

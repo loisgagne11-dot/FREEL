@@ -482,3 +482,8 @@
 
 /* Les deux portes de la carte Banque : côte à côte, à la ligne au téléphone. */
 .gestesBanque { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Le flux d'un autre mois, dans l'Analyse au pas « mois » (lot 52 quater). */
+.lignesFlux { margin: 8px 0 0; padding: 0; list-style: none; }
+.lignesFlux li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+.lignesFlux li:first-child { border-top: none; }
+.lignesFlux li > :last-child { font-family: var(--mono); color: var(--text); white-space: nowrap; }

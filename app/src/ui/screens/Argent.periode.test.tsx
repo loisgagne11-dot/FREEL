@@ -1,12 +1,11 @@
 /** @vitest-environment jsdom */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { dateISO, euros, mois } from '../../domain/types';
 import { type Faits, faitsVides } from '../../state/schema';
 import { useFaits } from '../../state/store';
-import { Tresorerie } from './Tresorerie';
 import { Activite } from './Activite';
 
 /**
@@ -48,7 +47,7 @@ function semer(m: Partial<Faits> = {}): void {
 
 /** La carte du bénéfice de l'Analyse, une fois arrivée. */
 async function benefice(): Promise<HTMLElement> {
-  const titre = await screen.findByText(/^Revenu net (après|avant) impôt$/u, undefined, { timeout: 3000 });
+  const titre = await screen.findByText(/^Résultat net (après|avant) impôt$/u, undefined, { timeout: 3000 });
   return titre.closest('section') as HTMLElement;
 }
 
@@ -70,45 +69,17 @@ describe('bascule d’année, vue depuis les écrans', () => {
     window.location.hash = '#/activite/analyse';
     render(<Activite mois={mois('2026-07')} onMois={onMois} />);
     const carte = await benefice();
-    await userEvent.click(within(carte).getByRole('button', { name: '2025' }));
-    expect(within(carte).getByRole('button', { name: '2025' }).getAttribute('aria-pressed')).toBe('true');
+    // Lot 52 quater : la période se choisit en tête de l'onglet, pas dans la carte.
+    await userEvent.click(screen.getByRole('button', { name: 'Période précédente' }));
+    expect(screen.getByRole('button', { name: 'Exercice' }).getAttribute('aria-pressed')).toBe('true');
     expect(carte.textContent).toMatch(/Tes 12\s000\s€ encaissés/u);
     expect(carte.textContent).not.toMatch(/40\s000/u);
     expect(onMois).not.toHaveBeenCalled();
   });
 
-  /**
-   * LE POINT DUR DU LOT, VU DEPUIS L'ÉCRAN.
-   *
-   * La Trésorerie affiche le disponible du compte : un état instantané, pas
-   * une période. S'il changeait avec l'année choisie, l'utilisateur verrait
-   * son compte en banque « changer de valeur » en naviguant dans un
-   * historique — ce qui n'a pas de sens pour de l'argent qui est, ou n'est
-   * pas, sur le compte aujourd'hui.
-   */
-  it('n’affiche pas un disponible différent selon l’année choisie', async () => {
-    semer({
-      recettes: [
-        recette('a', 12_000, '2025-04-01'),
-        recette('b', 40_000, '2026-04-01')
-      ]
-    });
-
-    /* Le disponible de la cascade (lot 49) : la valeur qui suit son libellé. */
-    const disponible = async (): Promise<string | null | undefined> =>
-      (await screen.findByRole('button', { name: /^Disponible : d’où vient ce chiffre/ }))
-        .closest('dt')?.nextElementSibling?.textContent;
-    window.location.hash = '#/tresorerie';
-    render(<Tresorerie annee={2025} />);
-    const disponible2025 = await disponible();
-    cleanup();
-
-    render(<Tresorerie annee={2026} />);
-    const disponible2026 = await disponible();
-
-    expect(disponible2025).toMatch(/\d/u);
-    expect(disponible2025).toBe(disponible2026);
-  });
+  /* « N'affiche pas un disponible différent selon l'année choisie » n'a plus
+     d'objet : la Trésorerie n'a plus d'année depuis le lot 52 quater (l'instant
+     t seul), et le disponible ne prend plus aucune période. */
 
   /** Sans mois, l'écran retombe sur l'année de l'horloge — le cas de tous les
    *  tests qui montent un écran seul. */
@@ -119,7 +90,7 @@ describe('bascule d’année, vue depuis les écrans', () => {
     const carte = await benefice();
     expect(carte.textContent).toMatch(/2026, au 15 juillet/u);
     expect(carte.textContent).toMatch(/Tes 5\s000\s€ encaissés/u);
-    // Une seule année d'activité : pas de commande à proposer.
-    expect(within(carte).queryByRole('group', { name: /Année du revenu net/ })).toBeNull();
+    // Une seule année d'activité : la flèche vers l'exercice d'avant se tait.
+    expect((screen.getByRole('button', { name: 'Période précédente' }) as HTMLButtonElement).disabled).toBe(true);
   });
 });
