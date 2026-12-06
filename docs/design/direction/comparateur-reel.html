@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction visuelle — Micro-BNC ou déclaration contrôlée ? (lot 43)</title>
+<!-- Maquette, pas l'application : polices d'un CDN pour que le fichier s'ouvre seul.
+     PROPOSITION soumise au propriétaire avant d'être codée : la carte n'a pas de maquette.
+     Elle suit « simulateurs-colonnes.html » (saisie à gauche, résultat à droite ; au
+     téléphone, le résultat en bandeau). Ce qu'elle ajoute : la jauge du POIDS DES FRAIS —
+     tes frais de l'année sur une barre, avec le repère où le réel l'emporte. Montants du
+     calcul codé (lot 43) sur des données fictives : 60 000 € de recettes, 6 000 € de frais. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="./calme.css">
+<style>
+body{margin:0}
+.sm-ensemble { display: flex; gap: 40px; align-items: flex-start; padding: 32px; }
+.sm-tel { width: 390px; border: 1px solid var(--line); border-radius: 26px; overflow: hidden; background: var(--bg); padding: 18px 16px 24px; display: flex; flex-direction: column; gap: 12px; }
+.sm-bureau { width: 940px; border: 1px solid var(--line); border-radius: 20px; background: var(--bg); padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+.sm-titre { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+.sm-sous { font-size: 13px; color: var(--muted); line-height: 1.5; }
+.sm-cols { display: grid; grid-template-columns: 1fr 1.15fr; gap: 20px; align-items: start; }
+.sm-carte { padding: 18px; border-radius: 20px; border: 1px solid var(--line); background: var(--card-a); display: flex; flex-direction: column; gap: 12px; }
+.sm-carte h3 { margin: 0; font-size: 16px; font-weight: 650; }
+.sm-echeance { font-size: 13px; line-height: 1.5; margin: 0; }
+.sm-champ { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); font-weight: 600; }
+.sm-champ .valeur { display: flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--card-a); color: var(--text); font-weight: 500; font-size: 15px; font-family: var(--mono); }
+.sm-champ small { font-weight: 400; font-size: 12.5px; line-height: 1.45; }
+.sm-seg { display: flex; gap: 4px; padding: 3px; border-radius: 12px; border: 1px solid var(--line-2); width: max-content; }
+.sm-seg span { padding: 6px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.sm-seg span.on { background: var(--green); color: var(--on-accent); }
+.sm-resultat { padding: 18px; border-radius: 20px; border: 1px solid var(--green); background: var(--card-a); display: flex; flex-direction: column; gap: 12px; }
+.sm-resultat .e-lab, .sm-carte .e-lab { font-size: 12px; }
+.sm-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sm-cas { padding: 12px; border-radius: 14px; border: 1px solid var(--line); }
+.sm-cas.gagnant { border-color: var(--green); }
+.sm-cas b { display: block; font-family: var(--mono); font-size: 22px; margin-top: 4px; }
+.sm-phrase { font-size: 14px; line-height: 1.5; margin: 0; }
+.sm-bandeau { position: sticky; top: 0; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--green); background: var(--card-a); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.sm-bandeau b { font-family: var(--mono); font-size: 20px; white-space: nowrap; }
+.sm-legende { margin-top: 10px; font-size: 12.5px; color: var(--muted); max-width: 390px; line-height: 1.5; }
+/* La jauge du poids des frais : de 0 à 34 % des recettes (l'abattement), tes frais en
+   plein, le repère d'équilibre en trait. Le 34 % est au bout parce que c'est le chiffre
+   que tout le monde a en tête : la jauge montre que le basculement arrive bien avant. */
+.jg { display: flex; flex-direction: column; gap: 6px; }
+.jg-barre { position: relative; height: 12px; border-radius: 6px; background: var(--bar-soft); }
+.jg-plein { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; background: var(--amber); }
+.jg-repere { position: absolute; top: -6px; bottom: -6px; width: 3px; border-radius: 2px; background: var(--text); }
+.jg-axe { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11.5px; color: var(--muted-2); }
+.tb { width: 100%; border-collapse: collapse; font-size: 13px; }
+.tb th { text-align: left; font-weight: 600; color: var(--muted); padding: 6px 0; border-bottom: 1px solid var(--line); }
+.tb th:not(:first-child), .tb td:not(:first-child) { text-align: right; font-family: var(--mono); }
+.tb td { padding: 6px 0; border-bottom: 1px solid var(--line); }
+.tb tr.total td { font-weight: 650; border-bottom: none; }
+.losange { color: var(--amber); }
+.sm-note { font-size: 12.5px; color: var(--muted); line-height: 1.5; margin: 0; }
+</style>
+</head>
+<body>
+<div class="ec m-calme" style="width: 1440px">
+<div class="sm-ensemble">
+
+<!-- ── 1. Téléphone : le bandeau, la jauge, puis la saisie ──────────────── -->
+<div>
+<div class="sm-tel">
+<div><div class="sm-titre">Simulateurs</div><div class="sm-sous">Des simulations, jamais des déclarations : rien de ce qui est calculé ici n’est enregistré.</div></div>
+<div class="sm-bandeau"><span class="sm-sous">Le micro te laisse<br>plus que le réel</span><b>+ 921 €</b></div>
+<section class="sm-carte">
+<h3>Micro-BNC ou déclaration contrôlée ?</h3>
+<div class="jg" aria-label="Poids de tes frais">
+  <span class="e-lab">Poids de tes frais</span>
+  <div class="jg-barre"><div class="jg-plein" style="width: 29.4%"></div><div class="jg-repere" style="left: 37.7%"></div></div>
+  <div class="jg-axe"><span>0</span><span>34 % des recettes</span></div>
+  <p class="sm-phrase">Tes frais : <b>6 000 €</b> (10 %). Le réel l’emporte <b>au-delà de 7 683 €</b> (13 %), pas à 34 %.</p>
+</div>
+<div class="sm-seg" role="radiogroup" aria-label="Exercice"><span>2025</span><span class="on">2026</span></div>
+<label class="sm-champ">Recettes de l’année (€)<span class="valeur">60 000</span><small>Prérempli avec tes recettes encaissées en 2026.</small></label>
+<label class="sm-champ">Frais déductibles (€)<span class="valeur">6 000</span><small>Tes 41 achats payés en 2026, TVA récupérée déduite.</small></label>
+<label class="sm-champ">CFE (€)<span class="valeur">500</span></label>
+<div class="sm-duo"><div class="sm-cas gagnant"><span class="e-lab">Micro-BNC</span><b>33 036 €</b><span class="sm-sous">te restent</span></div><div class="sm-cas"><span class="e-lab">Réel ◇</span><b>32 115 €</b><span class="sm-sous">te restent</span></div></div>
+</section>
+</div>
+<p class="sm-legende">Au téléphone, le bandeau puis la jauge : on voit d’abord qui gagne, puis à quelle distance on est du basculement. Le détail par régime et les mentions passent sous la saisie, dans « Le détail ».</p>
+</div>
+
+<!-- ── 2. Bureau : saisie et jauge à gauche, résultat à droite ──────────── -->
+<div class="sm-bureau">
+<div><div class="sm-titre">Simulateurs</div><div class="sm-sous">Des simulations, jamais des déclarations : rien de ce qui est calculé ici n’est enregistré.</div></div>
+<div class="sm-cols">
+<section class="sm-carte">
+<h3>Micro-BNC ou déclaration contrôlée ?</h3>
+<p class="sm-echeance">L’option pour 2026 se prend <b>jusqu’au dépôt de ta déclaration de mai 2027</b> (la 2035) ; elle vaut un an et se reconduit seule. Elle fait perdre le versement libératoire et le micro-social.</p>
+<div class="sm-seg" role="radiogroup" aria-label="Exercice"><span>2025</span><span class="on">2026</span></div>
+<label class="sm-champ">Recettes de l’année (€)<span class="valeur">60 000</span><small>Prérempli avec tes recettes encaissées en 2026.</small></label>
+<label class="sm-champ">Frais déductibles (€)<span class="valeur">6 000</span><small>Tes 41 achats payés en 2026, TVA récupérée déduite. Ajoute ce que coûterait un comptable : il n’est pas compté.</small></label>
+<label class="sm-champ">CFE (€)<span class="valeur">500</span><small>Payée dans les deux régimes ; elle ne se déduit qu’au réel.</small></label>
+<p class="sm-note">Foyer : 1 part, sans autres revenus — repris de Réglages › Impôt.</p>
+</section>
+<aside class="sm-resultat" aria-label="Résultat">
+<span class="e-lab">Ce qui te reste sur l’année</span>
+<div class="sm-duo"><div class="sm-cas gagnant"><span class="e-lab">Micro-BNC</span><b>33 036 €</b><span class="sm-sous">au barème</span></div><div class="sm-cas"><span class="e-lab">Réel <span class="losange">◇</span></span><b>32 115 €</b><span class="sm-sous">bénéfice imposable 37 667 €</span></div></div>
+<p class="sm-phrase"><b>Le micro te laisse 921 € de plus</b> en 2026.</p>
+<div class="jg" aria-label="Poids de tes frais">
+  <span class="e-lab">Poids de tes frais</span>
+  <div class="jg-barre"><div class="jg-plein" style="width: 29.4%"></div><div class="jg-repere" style="left: 37.7%"></div></div>
+  <div class="jg-axe"><span>0</span><span>équilibre 7 683 €</span><span>34 % · 20 400 €</span></div>
+  <p class="sm-phrase">Le réel l’emporte au-delà de <b>7 683 € de frais</b> (13 % des recettes) : il change aussi tes cotisations, et le bénéfice se diminue des cotisations et de la CSG déductible.</p>
+</div>
+<table class="tb">
+<thead><tr><th></th><th>Micro</th><th>Réel ◇</th></tr></thead>
+<tbody>
+<tr><td>Cotisations et CSG-CRDS</td><td>15 480 €</td><td>16 981 €</td></tr>
+<tr><td>Impôt de l’activité</td><td>4 984 €</td><td>4 404 €</td></tr>
+<tr><td>CFE</td><td>500 €</td><td>500 €</td></tr>
+<tr class="total"><td>Prélevé</td><td>20 964 €</td><td>21 885 €</td></tr>
+</tbody>
+</table>
+<p class="sm-note"><span class="losange">◇</span> Cotisations au réel : retraite lue sur les circulaires de la Cnav, les autres lignes sur un barème d’éditeur. Cotisations de l’année sur son revenu, comme une fois les régularisations passées. Sans l’ACRE, et hors Cipav.</p>
+<span class="sm-sous">Ce que ce calcul ne dit pas →</span>
+</aside>
+</div>
+</div>
+
+</div>
+</div>
+</body>
+</html>
