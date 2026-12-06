@@ -15,6 +15,7 @@ import styles from './Outils.module.css';
 import { Montant } from '../components/Montant';
 import { ComparateurVl } from '../components/ComparateurVl';
 import { CarteCfe } from '../components/CarteCfe';
+import { ComparateurReel } from '../components/ComparateurReel';
 import { Simulateur } from '../components/Simulateur';
 
 /**
@@ -104,6 +105,10 @@ export function Outils({ annee, onAnnee }: ProprietesOutils = {}) {
           simulateur non. Ce qui périme se met devant. Et la CFE juste après :
           elle aussi porte une date — le 15 décembre — mais chaque année. */}
       <ComparateurVl />
+
+      {/* Le choix du régime d'imposition des bénéfices, lui aussi daté : jusqu'au
+          dépôt de la 2035 de mai (lot 43). */}
+      <ComparateurReel />
 
       <CarteCfe />
 
