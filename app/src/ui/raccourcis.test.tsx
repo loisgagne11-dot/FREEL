@@ -1,7 +1,7 @@
 /** @vitest-environment jsdom */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { CLE_STOCKAGE_RACCOURCIS, lignesDAide, lireFrappe, type Frappe } from './raccourcis';
 import { EVENEMENT_RACCOURCI } from './raccourcis.evenement';
 import { useRaccourcis } from './useRaccourcis';
@@ -130,14 +130,17 @@ describe('useRaccourcis', () => {
     expect(window.location.hash).toBe('#/pilote');
   });
 
-  it('« ? » ouvre l’aide, qui nomme chaque écran du rail et se referme par Échap', async () => {
+  it('« ? » ouvre l’aide, qui nomme chaque écran du rail et se referme', async () => {
     await monter();
     fireEvent.keyDown(document.body, { key: '?' });
     const aide = await screen.findByRole('dialog', { name: 'Raccourcis clavier' });
     expect(aide.textContent).toContain('Trésorerie');
     expect(aide.textContent).toContain('Réglages › Affichage');
-    fireEvent.keyDown(document, { key: 'Escape' });
-    expect(screen.queryByRole('dialog')).toBeNull();
+    // Le bouton, pas Échap : l'écouteur d'Échap de `Sheet` est posé dans un
+    // effet, qu'une machine lente (la CI) n'a pas encore exécuté quand la
+    // frappe arrive. Échap est testé par `Sheet.test.tsx`.
+    fireEvent.click(screen.getByRole('button', { name: 'Fermer le panneau' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
   it('au téléphone, aucun raccourci : « g » puis « f » ne quittent pas l’écran', async () => {
