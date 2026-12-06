@@ -142,7 +142,7 @@ function Carte({ annee, ouvertes, onAnnee, prerempli }: {
               {' '}Ajoute ce que coûterait un comptable&nbsp;: il n’est pas compté.
               {prerempli.achatsAuDelaDe500 > 0 && (
                 <> {prerempli.achatsAuDelaDe500} achat{prerempli.achatsAuDelaDe500 > 1 ? 's' : ''} de
-                  plus de 500&nbsp;€ HT&nbsp;: un bien durable s’amortit au réel, il ne se
+                  plus de <Montant>500&nbsp;€</Montant> HT&nbsp;: un bien durable s’amortit au réel, il ne se
                   déduit pas en une fois.</>
               )}
             </span>
@@ -176,7 +176,7 @@ function Carte({ annee, ouvertes, onAnnee, prerempli }: {
             <li><strong>Les cotisations de l’année sur son revenu</strong>, comme une fois les
               régularisations passées&nbsp;: l’année du changement, l’Urssaf appelle d’abord des
               acomptes sur le revenu d’avant.</li>
-            <li><strong>Un bien durable s’amortit</strong>&nbsp;: un achat de plus de 500&nbsp;€ HT
+            <li><strong>Un bien durable s’amortit</strong>&nbsp;: un achat de plus de <Montant>500&nbsp;€</Montant> HT
               ne se déduit pas en une fois au réel.</li>
             <li><strong>La tenue d’une comptabilité</strong> (livre des recettes et des dépenses,
               déclaration 2035) et son coût, si tu la confies.</li>
