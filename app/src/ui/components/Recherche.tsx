@@ -1,5 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
-import { EVENEMENT_RACCOURCI, type ActionRaccourci } from '../raccourcis.evenement';
+import { EVENEMENT_RACCOURCI, surMac, type ActionRaccourci } from '../raccourcis.evenement';
 import styles from './Recherche.module.css';
 
 /**
@@ -22,9 +22,6 @@ import styles from './Recherche.module.css';
 
 const Palette = lazy(() => import('./Recherche.palette'));
 
-/** ⌘ sur Mac, Ctrl ailleurs : afficher ⌘K à qui n'a pas cette touche est faux. */
-const surMac = (): boolean =>
-  typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
 export function Recherche() {
   const [ouverte, setOuverte] = useState(false);

@@ -1,12 +1,15 @@
 import { useId, useState } from 'react';
+import { raccourcisActifs, reglerRaccourcis } from '../raccourcis';
 import { type Theme, appliquerTheme, lireTheme, themesDisponibles } from '../theme';
+import { useTelephone } from '../useTelephone';
 import { useConfidentialite } from '../useConfidentialite';
 import styles from './Config.module.css';
 import affichage from './Config.affichage.module.css';
 
 /**
- * Réglages › Affichage : le thème, et le masquage des montants (lot 51,
- * décision 4 — maquette `docs/design/direction/navigation.html`).
+ * Réglages › Affichage : le thème, le masquage des montants (lot 51,
+ * décision 4 — maquette `docs/design/direction/navigation.html`), et les
+ * raccourcis clavier (lot 45 — planche `docs/design/direction/raccourcis.html`).
  *
  * ─────────────────────────────────────────────────────────────────────────
  * POURQUOI LE THÈME QUITTE LA BARRE DU HAUT
@@ -33,7 +36,14 @@ import affichage from './Config.affichage.module.css';
 export function Affichage() {
   const [theme, setTheme] = useState<Theme>(() => lireTheme());
   const [confidentiel, setConfidentiel] = useConfidentialite();
+  const [raccourcis, setRaccourcis] = useState<boolean>(() => raccourcisActifs());
+  const telephone = useTelephone();
   const id = useId();
+
+  function basculerRaccourcis(actifs: boolean): void {
+    reglerRaccourcis(actifs);
+    setRaccourcis(actifs);
+  }
 
   function choisir(valeur: Theme): void {
     appliquerTheme(valeur);
@@ -88,6 +98,30 @@ export function Affichage() {
           montants se floutent, et le survol de l’un d’eux le rend lisible le temps de le lire.
         </p>
       </section>
+
+      {/* Au téléphone, pas d'interrupteur : les raccourcis y sont coupés
+          d'office (`raccourcis.ecoute.ts`), faute de clavier en général. */}
+      {!telephone && (
+        <section className={styles.carte} aria-label="Raccourcis clavier">
+          <div className={styles.interrupteur}>
+            <label htmlFor={`${id}-raccourcis`}>Raccourcis clavier</label>
+            <input
+              id={`${id}-raccourcis`}
+              type="checkbox"
+              role="switch"
+              checked={raccourcis}
+              onChange={(e) => basculerRaccourcis(e.target.checked)}
+              aria-describedby={`${id}-raccourcis-aide`}
+            />
+          </div>
+          {/* Pourquoi on les couperait, dit à qui en a besoin : un raccourci
+              d'une lettre se déclenche tout seul chez qui dicte (WCAG 2.1.4). */}
+          <p id={`${id}-raccourcis-aide`} className={styles.aide}>
+            Une lettre suffit&nbsp;: <kbd className={affichage.touche}>g</kbd> puis <kbd className={affichage.touche}>f</kbd> ouvre Factures, <kbd className={affichage.touche}>?</kbd> les montre
+            tous. Coupe-les si tu dictes ou si une touche t’échappe.
+          </p>
+        </section>
+      )}
     </>
   );
 }

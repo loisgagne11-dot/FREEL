@@ -1,7 +1,7 @@
 /** @vitest-environment jsdom */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { CLE_STOCKAGE_RACCOURCIS, lignesDAide, lireFrappe, type Frappe } from './raccourcis';
 import { EVENEMENT_RACCOURCI } from './raccourcis.evenement';
 import { useRaccourcis } from './useRaccourcis';
@@ -60,16 +60,30 @@ describe('lireFrappe', () => {
 
 describe('lignesDAide', () => {
   it('nomme une destination par écran du rail, sans la rédaction de facture', () => {
-    const lignes = lignesDAide(false).filter((l) => l.touches[0] === 'g');
+    const lignes = lignesDAide(false).find((g) => g.titre === 'Aller à')?.lignes ?? [];
     expect(lignes).toHaveLength(8);
-    expect(lignes.some((l) => l.libelle === 'Aller à Facture')).toBe(false);
-    expect(new Set(lignes.map((l) => l.touches[1])).size).toBe(8);
+    expect(lignes.every((l) => l.touches[0]?.[0] === 'g')).toBe(true);
+    expect(lignes.some((l) => l.libelle === 'Facture')).toBe(false);
+    expect(new Set(lignes.map((l) => l.touches[0]?.[1])).size).toBe(8);
   });
 });
 
 function Hote() {
-  useRaccourcis();
-  return <input aria-label="Libellé" />;
+  const { Aide, fermerAide } = useRaccourcis();
+  return (
+    <>
+      <input aria-label="Libellé" />
+      {Aide !== null && <Aide onFermer={fermerAide} />}
+    </>
+  );
+}
+
+/** Le téléphone tel que `useTelephone` le lit ; jsdom n'a pas de `matchMedia`. */
+function simulerTelephone(): void {
+  window.matchMedia = ((requete: string) => ({
+    matches: requete.includes('max-width'), media: requete,
+    addEventListener: () => undefined, removeEventListener: () => undefined
+  })) as unknown as typeof window.matchMedia;
 }
 
 /** L'écouteur arrive par un import dynamique : on attend qu'il soit posé. */
@@ -114,6 +128,29 @@ describe('useRaccourcis', () => {
     fireEvent.keyDown(document.body, { key: 'g' });
     fireEvent.keyDown(document.body, { key: 'f' });
     expect(window.location.hash).toBe('#/pilote');
+  });
+
+  it('« ? » ouvre l’aide, qui nomme chaque écran du rail et se referme par Échap', async () => {
+    await monter();
+    fireEvent.keyDown(document.body, { key: '?' });
+    const aide = await screen.findByRole('dialog', { name: 'Raccourcis clavier' });
+    expect(aide.textContent).toContain('Trésorerie');
+    expect(aide.textContent).toContain('Réglages › Affichage');
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('au téléphone, aucun raccourci : « g » puis « f » ne quittent pas l’écran', async () => {
+    const avant = window.matchMedia;
+    simulerTelephone();
+    try {
+      await monter();
+      fireEvent.keyDown(document.body, { key: 'g' });
+      fireEvent.keyDown(document.body, { key: 'f' });
+      expect(window.location.hash).toBe('#/pilote');
+    } finally {
+      window.matchMedia = avant;
+    }
   });
 
   it('oublie « g » après le délai', async () => {

@@ -59,20 +59,42 @@ export const LETTRE_DE_L_ECRAN: Readonly<Record<EcranDuRail, string>> = {
 };
 
 export interface LigneDAide {
-  readonly touches: readonly string[];
   readonly libelle: string;
+  /** Les combinaisons qui font la même chose : « Ctrl K » ou « / ». Chacune se tape dans l'ordre. */
+  readonly touches: readonly (readonly string[])[];
+  /** Ce qui suit la frappe, dit à part du libellé : « puis l'initiale ». */
+  readonly suite?: string;
 }
 
-/** Ce que l'aide affiche, dans l'ordre : dérivé de la même table que l'écouteur. */
-export function lignesDAide(surMac: boolean): readonly LigneDAide[] {
+export interface GroupeDAide {
+  readonly titre: string;
+  readonly lignes: readonly LigneDAide[];
+}
+
+/**
+ * Ce que l'aide affiche, dans l'ordre de la planche : ce qui marche partout,
+ * puis les destinations. Dérivé de la même table que l'écouteur — un écran
+ * ajouté au rail apparaît ici sans qu'on y touche.
+ *
+ * Une ligne par geste, pas par touche : « Rechercher » sur deux lignes (une
+ * pour Ctrl K, une pour /) faisait croire à deux recherches différentes.
+ */
+export function lignesDAide(surMac: boolean): readonly GroupeDAide[] {
   return [
-    { touches: [surMac ? '⌘' : 'Ctrl', 'K'], libelle: 'Rechercher' },
-    { touches: ['/'], libelle: 'Rechercher' },
-    { touches: ['n'], libelle: 'Nouveau : facture, encaissement, dépense… (puis l’initiale)' },
-    ...ECRANS.flatMap((e) =>
-      e.id === 'facture' ? [] : [{ touches: ['g', LETTRE_DE_L_ECRAN[e.id]], libelle: `Aller à ${e.libelle}` }]
-    ),
-    { touches: ['?'], libelle: 'Afficher cette aide' }
+    {
+      titre: 'Partout',
+      lignes: [
+        { libelle: 'Rechercher', touches: [[surMac ? '⌘' : 'Ctrl', 'K'], ['/']] },
+        { libelle: 'Nouveau : facture, encaissement, dépense…', touches: [['n']], suite: 'puis l’initiale' },
+        { libelle: 'Afficher cette aide', touches: [['?']] }
+      ]
+    },
+    {
+      titre: 'Aller à',
+      lignes: ECRANS.flatMap((e) =>
+        e.id === 'facture' ? [] : [{ libelle: e.libelle, touches: [['g', LETTRE_DE_L_ECRAN[e.id]]] }]
+      )
+    }
   ];
 }
 

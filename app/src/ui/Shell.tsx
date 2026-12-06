@@ -61,7 +61,7 @@ function surClicEvitement(evenement: MouseEvent<HTMLAnchorElement>): void {
  */
 export function Shell({ children, compteurs, actions }: ProprietesShell) {
   const { ecran } = useRoute();
-  useRaccourcis();
+  const { Aide, fermerAide } = useRaccourcis();
 
   return (
     <div className={styles.app}>
@@ -81,6 +81,7 @@ export function Shell({ children, compteurs, actions }: ProprietesShell) {
           {children}
         </main>
       </div>
+      {Aide !== null && <Aide onFermer={fermerAide} />}
     </div>
   );
 }

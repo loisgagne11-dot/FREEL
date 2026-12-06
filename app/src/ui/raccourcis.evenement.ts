@@ -14,3 +14,11 @@ export type ActionRaccourci =
   | { readonly type: 'aller'; readonly ecran: IdEcran };
 
 export const EVENEMENT_RACCOURCI = 'freel:raccourci';
+
+/**
+ * ⌘ sur Mac, Ctrl ailleurs : afficher ⌘K à qui n'a pas cette touche est faux.
+ * Ici, et non dans la recherche, parce que l'aide des raccourcis le lit aussi :
+ * deux détections finiraient par ne pas dire la même touche.
+ */
+export const surMac = (): boolean =>
+  typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
