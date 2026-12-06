@@ -88,6 +88,15 @@ describe('l’activité de l’année', () => {
     expect(a.objectif.aTrouver).toBe(a.objectif.vises - a.objectif.faits - 14);
   });
 
+  /* Un contrat reconduit au mois dont le rythme court jusqu'en décembre :
+     seule la période en cours est signée — jusqu'au 30 juin, pas au-delà. */
+  it('signés : s’arrêtent à l’échéance de la période en cours', () => {
+    const base = mission('r', '2026-06-01', '2026-12-31');
+    const m = { ...base, fin: dateISO('2026-06-30'), reconduction: { dureeMois: 1 } };
+    const a = activiteDeLAnnee(faits({ missions: [m] }), LE_10_JUIN);
+    expect(a.objectif.signes).toBe(14);
+  });
+
   it('une première année ne vise que ses mois, repos au prorata', () => {
     const f = { ...faits(), entreprise: { ...faitsVides().entreprise, debutActivite: dateISO('2026-03-01') } };
     const a = activiteDeLAnnee(f, LE_10_JUIN);
