@@ -87,7 +87,9 @@
 
 .filtre { margin-bottom: 12px; }
 
-.carte input[type='file'] { font-size: 12px; color: var(--muted); max-width: 100%; }
+/* Sur sa ligne : collé au bouton « Effacer », le champ se serrait et le
+   navigateur tronquait son texte en « Aucun f…er choisi ». */
+.carte input[type='file'] { display: block; width: 100%; margin-bottom: 10px; font-size: 12px; color: var(--muted); }
 
 .retour { margin-top: 12px; }
 .succes { font-size: 13px; line-height: 1.55; color: var(--green); }

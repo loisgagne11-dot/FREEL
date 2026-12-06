@@ -65,7 +65,9 @@ export function RangeeArchiveAnnee(
         </span>
       </div>
       <div role="group" aria-label="Année de l’archive" className={styles.segmentsAnnee}>
-        {annees.map((a) => (
+        {/* De la plus ancienne à la plus récente, comme une frise (planche) ;
+            la plus récente reste choisie d'office. */}
+        {[...annees].reverse().map((a) => (
           <button
             key={a}
             type="button"
