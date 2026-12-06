@@ -1,9 +1,10 @@
 /** @vitest-environment jsdom */
 
 import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { act, cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Nouveau } from './Nouveau';
+import { EVENEMENT_RACCOURCI } from '../raccourcis.evenement';
 
 afterEach(() => { cleanup(); });
 
@@ -33,5 +34,16 @@ describe('« + Nouveau »', () => {
     await userEvent.keyboard('{Escape}');
     expect(screen.queryByRole('menu')).toBeNull();
     expect(document.activeElement).toBe(bouton);
+  });
+
+  it('s’ouvre sur la demande du raccourci « n », puis l’initiale mène à l’entrée', async () => {
+    render(<Nouveau />);
+    act(() => { window.dispatchEvent(new CustomEvent(EVENEMENT_RACCOURCI, { detail: { type: 'nouveau' } })); });
+    const menu = screen.getByRole('menu', { name: 'Créer' });
+    await userEvent.keyboard('d');
+    expect(document.activeElement).toBe(within(menu).getByRole('menuitem', { name: 'Dépense' }));
+    // « e » trouve Encaissement : l'accent de « Dépense » ne compte pas pour un « e ».
+    await userEvent.keyboard('e');
+    expect(document.activeElement).toBe(within(menu).getByRole('menuitem', { name: 'Encaissement' }));
   });
 });

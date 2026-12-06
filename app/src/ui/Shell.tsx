@@ -1,6 +1,7 @@
 import { type MouseEvent, type ReactNode } from 'react';
 import { RailNav } from './components/RailNav';
 import { useRoute } from './useRoute';
+import { useRaccourcis } from './useRaccourcis';
 import type { IdEcran } from './navigation';
 import styles from './Shell.module.css';
 
@@ -60,6 +61,7 @@ function surClicEvitement(evenement: MouseEvent<HTMLAnchorElement>): void {
  */
 export function Shell({ children, compteurs, actions }: ProprietesShell) {
   const { ecran } = useRoute();
+  useRaccourcis();
 
   return (
     <div className={styles.app}>
