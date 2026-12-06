@@ -538,3 +538,18 @@
   .leg { gap: 14px 34px; }
   .section { padding-top: 24px; }
 }
+
+/* ── La commande de période (planche `analyse-periodes.html`) ──────────────── */
+.commande { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.pas { display: inline-flex; align-items: center; gap: 4px; }
+.pas b { min-width: 120px; text-align: center; font-weight: 650; color: var(--text); }
+.fleche {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px;
+  border-radius: 999px; border: 1px solid var(--line-2); background: none; color: var(--text);
+  font: inherit; font-size: 18px; font-weight: 600; cursor: pointer;
+}
+.fleche:disabled { opacity: 0.35; cursor: default; }
+.fleche:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+@media (max-width: 600px) { .pas { width: 100%; justify-content: space-between; } }
+/* L'étiquette de portée d'une carte (planche du tour 2) : « Exercice 2026 », « Situation au 10 juin »… */
+.portee { margin: -6px 0 10px; font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted-2); }

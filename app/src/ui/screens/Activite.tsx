@@ -222,7 +222,7 @@ const TITRES: Readonly<Record<Section, { readonly titre: string; readonly sousTi
     sousTitre: 'Quatre étapes, dans l’ordre. Rien à cocher : chacune se lit à ce que tu as déjà fait.'
   },
   analyse: {
-    titre: 'Ce que tu gagnes vraiment.',
+    titre: 'Résultat et rentabilité.',
     sousTitre: 'Ce que tes journées produisent, ce qui arrive sur ton compte, et ce qu’il t’en reste une fois tout payé.'
   }
 };
