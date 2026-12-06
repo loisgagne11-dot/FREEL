@@ -48,7 +48,7 @@ const ECRANS = [
   { hash: '#/activite', nom: 'activite' },
   // L'Analyse (lot 50, maquette v2) : ses cartes arrivent à la demande, la
   // dernière est celle des missions — présente même sur un compte vide.
-  { hash: '#/activite/analyse', nom: 'activite-analyse', attendre: 'h2:has-text("Ce que chaque mission rapporte")' },
+  { hash: '#/activite/analyse', nom: 'activite-analyse', attendre: 'h2:has-text("Rentabilité par mission")' },
   // Le carnet de commandes (lot 48) : son onglet arrive à la demande, et sans
   // l'attendre on mesurait le « Chargement… » du planning.
   { hash: '#/activite/missions', nom: 'activite-missions', attendre: 'h2:has-text("Toutes les missions")' },
@@ -56,7 +56,7 @@ const ECRANS = [
   // La Trésorerie redessinée (lot 49) : ses cartes arrivent à la demande, la
   // dernière est celle des seuils ; la vue Année a son adresse et ses graphes.
   { hash: '#/tresorerie', nom: 'tresorerie', attendre: 'h2:has-text("Tes seuils de l’année")' },
-  { hash: '#/tresorerie/annee', nom: 'tresorerie-annee', attendre: 'h2:has-text("Ce que chaque mois te permettait de te verser")' },
+  { hash: '#/activite/analyse', nom: 'analyse-remuneration', attendre: 'h2:has-text("Rémunération")' },
   { hash: '#/obligations', nom: 'obligations' },
   { hash: '#/achats', nom: 'achats' },
   { hash: '#/simulateurs', nom: 'simulateurs' },
