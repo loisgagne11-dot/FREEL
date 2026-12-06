@@ -58,10 +58,18 @@ describe('importer un relevé sur un compte', () => {
     expect(r.mouvements[0]).toMatchObject({ rapprocheAvec: 'dep-1', compteId: 'cpt-pro' });
   });
 
-  it('une même ligne répétée dans le fichier reste une seule opération', () => {
+  /*
+   * Changé délibérément au lot 40 quater. Ce test voulait qu'une ligne répétée
+   * dans un relevé n'en fasse qu'une : or une banque n'écrit pas deux fois la
+   * même opération, deux lignes identiques sont deux paiements (deux cafés le
+   * même jour), et le solde en manquait un. Le réimport, lui, n'ajoute rien :
+   * voir « opérations identiques le même jour » dans `banque.test.ts`.
+   */
+  it('une même ligne répétée dans le fichier fait deux opérations, sur le compte choisi', () => {
     const r = importerMouvements([], [ligne('2026-07-15', 'PRLV DEMO', -9.99), ligne('2026-07-15', 'PRLV DEMO', -9.99)], 'cpt-pro');
-    expect(r.ajoutes).toBe(1);
-    expect(r.deja).toBe(1);
+    expect(r.ajoutes).toBe(2);
+    expect(r.deja).toBe(0);
+    expect(r.mouvements.every((m) => m.compteId === 'cpt-pro')).toBe(true);
   });
 });
 
