@@ -693,3 +693,118 @@ a.actionLigne:focus-visible {
   }
   .ligne .detailLigne { grid-column: 1 / -1; margin-top: 6px; }
 }
+
+/* ── La table des factures (lot 55, maquette factures-liste) ─────────────────
+   Au bureau, une vraie table : les dates et les montants s'alignent en
+   colonnes, ce que la ligne en phrase ne permettait pas. Au téléphone, chaque
+   rangée redevient une carte — 390 px ne tiennent pas sept colonnes. */
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.table th {
+  text-align: left;
+  font-size: 11.5px;
+  font-weight: 560;
+  color: var(--muted-2);
+  padding: 8px 10px 10px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.table td {
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.table th:first-child,
+.table td:first-child { padding-left: 0; }
+
+.rangee:last-child td,
+.rangeeDetail:last-child td { border-bottom: none; }
+
+.colFacture { min-width: 0; }
+.colFacture .ligneLibelle { display: block; }
+.colClient { overflow-wrap: anywhere; }
+.colDate { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.colNombre { text-align: right; }
+.table th.colNombre { text-align: right; }
+.colMontant .ligneMontant { white-space: nowrap; }
+.colEtat { white-space: nowrap; }
+.colAction { text-align: right; }
+.colAction .ligneActions { justify-content: flex-end; flex-wrap: nowrap; }
+
+.sousLigne {
+  display: block;
+  margin-top: 3px;
+  font-size: 11.5px;
+  color: var(--muted-2);
+}
+
+.colEtat .sousLigne.retard { color: var(--red); }
+
+/* Plus spécifique que `.table td:first-child` : la rangée du détail n'a qu'une
+   cellule, et sans retrait ses boutons collaient au bord du fond teinté. */
+.table .rangeeDetail td { background: var(--tint-2); padding: 10px 12px; }
+.rangeeDetail .detailLigne { padding: 0; background: transparent; }
+
+.horsEcran {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Au bureau, la colonne dit « Émise » : le mot devant la date serait redit. */
+.horsEcranEtroit { display: none; }
+
+@media (max-width: 760px) {
+  .table,
+  .table tbody,
+  .table tr,
+  .table td { display: block; }
+
+  /* Cachée à l'œil seulement : `display: none` la retirerait aussi de
+     l'arbre d'accessibilité, et les cellules perdraient leur en-tête. */
+  .tableTete {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .rangee {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 8px;
+    row-gap: 4px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    background: var(--panel-2);
+    padding: 12px;
+    margin-bottom: 8px;
+  }
+
+  .table td { padding: 0; border-bottom: none; }
+  .table td:first-child { padding-left: 0; }
+  .colFacture { flex: 1 1 60%; }
+  .colMontant { order: 1; flex: 0 0 auto; }
+  .colClient { order: 2; flex: 1 1 100%; font-size: 12px; color: var(--muted-2); }
+  .colDate { order: 3; font-size: 11.5px; color: var(--muted-2); }
+  .colDate + .colDate::before { content: '· '; }
+  .colEtat { order: 4; flex: 1 1 auto; margin-top: 6px; white-space: normal; }
+  .colAction { order: 5; margin-top: 6px; }
+  .horsEcranEtroit { display: inline; }
+
+  .rangeeDetail { margin: -6px 0 8px; }
+  .table .rangeeDetail td { padding: 10px 12px; border-radius: var(--r-sm); }
+}

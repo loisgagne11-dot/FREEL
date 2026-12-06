@@ -1444,3 +1444,12 @@ nommé ; † : éprouvée par mutation.
 | Provision d'impôt au barème | Dû | Calculée avec des champs vides à zéro | **Refusée** tant qu'un des sept faits du foyer manque, avec ce qui manque |
 | « Tu peux te verser », versement tenable † | Pilote, Trésorerie | Comptait l'impôt pour zéro quand la provision refusait (jeu d'essai : 17 415 € au lieu de 7 750 €) | **S'abstient** (« ◇ À compléter : ton foyer fiscal ») ; « Verser » se retire. Décision du propriétaire, 6/12 |
 | CFE dans le dû † | Pilote, Trésorerie › « Ce qui est dû » | D'un bloc à la saisie de l'avis | m/12 de l'avis de l'an passé, ◇, au 15 décembre ; l'avis de l'année le remplace. L'Analyse garde sa règle : la CFE d'un trimestre ou d'un mois y est répartie au prorata de l'encaissé (la charge d'une période, pas la provision du jour) |
+
+## Lot 55 — La table des factures (6/12)
+
+| Nombre | Où | Avant | Maintenant |
+|---|---|---|---|
+| Dates d'émission et d'échéance | Factures, liste principale et « Sans mission » (autre logiciel) | Dans la phrase de la ligne (« émise le … · échéance … »), l'échéance seulement tant que la facture attendait son règlement | Deux colonnes « Émise » et « Échéance » au bureau, alignées ; l'échéance dite pour tout état sauf brouillon ; au téléphone, « émise le … · échéance … » sur la carte |
+| Date d'envoi | Même liste, sous l'état | Toujours dite | En retard : toujours dite — « envoyée le … », ou « jamais marquée envoyée » (test nommé, mutation : il tombe). Autres états en attente : dite quand elle diffère de l'émission (c'est cet écart qui explique un client qui n'a rien reçu). Encaissée : plus dite dans la rangée. Le détail ne la montre pas, il offre « Corriger la date d'envoi » |
+| Date de règlement, jours de retard | Même liste, sous l'état | Dans la phrase | Sous la pastille d'état |
+| Montant | Colonne « Montant » | En tête de ligne | Inchangé (`MontantsDeLigne` : TTC et HT, « sans TVA », « TTC inconnu ») ; sous une ligne de mission, la facture reste un élément de liste |

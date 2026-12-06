@@ -43,6 +43,7 @@ import {
   type BrouillonDeFacture, libelleDeLaFacture, lignesDuBrouillon
 } from '../../domain/calculs/brouillon';
 import styles from './Facturier.module.css';
+import { TableDesFactures } from './Facturier.table';
 import { sousRouteDuBrouillon } from '../adresseBrouillon';
 import { emiseParFreel, seCorrigeIci } from '../../domain/calculs/emission';
 import type { LigneDuFacturier } from '../../state/selecteurs.lignes';
@@ -300,11 +301,12 @@ export function Facturier(
     return corrigeable ? () => setACorriger({ facture: f, ligne }) : undefined;
   }
 
-  function rendreFacture(f: FactureSuivie<Recette>, contexte: ContexteDeFacture | null = null) {
+  function rendreFacture(f: FactureSuivie<Recette>, contexte: ContexteDeFacture | null = null, enTable = false) {
     return (
       <Ligne
         key={f.recette.id}
         facture={f}
+        enTable={enTable}
         externe={externe}
         dansLaLigne={contexte?.ligne != null}
         auNomDe={contexte?.auNomDe ?? null}
@@ -428,9 +430,7 @@ export function Facturier(
                 />
               )
               : (
-                <ul className={styles.liste}>
-                  {visibles.map((f) => rendreFacture(f))}
-                </ul>
+                <TableDesFactures>{visibles.map((f) => rendreFacture(f, null, true))}</TableDesFactures>
               )}
 
             {restantes > 0 && (
@@ -551,9 +551,15 @@ export function Facturier(
 function Ligne(
   {
     facture, onEncaisser, onAnnuler, onJeter, onRelancer, onEnvoyer, onJustifier, onRevoir, onReprendre,
-    onOuvrirPiece, onCorriger, externe = false, dansLaLigne = false, auNomDe = null
+    onOuvrirPiece, onCorriger, externe = false, dansLaLigne = false, auNomDe = null, enTable = false
   }: {
     readonly facture: FactureSuivie<Recette>;
+    /**
+     * Une rangée de la table des factures, et non une ligne de liste. Sous une
+     * ligne de mission, la facture reste un élément de liste : elle n'a qu'un
+     * numéro à dire, et des colonnes vides n'y aligneraient rien.
+     */
+    readonly enTable?: boolean;
     /** Les mots d'un autre logiciel : « Envoyée le… », « Encaissée le… », « Joindre le PDF ». */
     readonly externe?: boolean;
     /**
@@ -611,96 +617,20 @@ function Ligne(
           )
           : null;
 
-  return (
-    <li className={dansLaLigne ? styles.factureDeLaLigne : styles.ligne}>
-      <span className={styles.ligneTitre}>
-        <span className={styles.ligneLibelle}>
-          {dansLaLigne ? `Facture ${r.numero || 'sans numéro'}` : (r.libelle || 'Sans désignation')}
-        </span>
-        <MontantsDeLigne recette={r} />
-      </span>
-
-      <span className={styles.ligneMeta}>
-        <Statut libelle={LIBELLE_STATUT[statut]} ton={TONS[statut]} signe={statut === 'envoyee' ? '→' : undefined} />
-        {/* Sous sa ligne, le payeur est déjà dit : la facture ne dit son nom que
-            s'il diffère — une reprise au nom du client final, sur la ligne de
-            l'intermédiaire qui paie. */}
-        {!dansLaLigne && (
-          <>
-            <span>{r.clientNom || 'Client non renseigné'}</span>
-            <span aria-hidden="true">·</span>
-            <span>{r.numero || 'Sans numéro'}</span>
-          </>
-        )}
-        {dansLaLigne && auNomDe !== null && <span>au nom de {auNomDe}</span>}
-        {/* Dit, parce que c'est ce qui explique l'absence de « Revoir la
-            facture » : son document est celui de l'autre logiciel. */}
-        {!emiseParFreel(r) && (
-          <>
-            <span aria-hidden="true">·</span>
-            <span>émise dans ton logiciel</span>
-          </>
-        )}
-        {r.emiseLe !== null && (
-          <>
-            <span aria-hidden="true">·</span>
-            <span>émise le {dateCourte(r.emiseLe)}</span>
-          </>
-        )}
-        {/* La date d'envoi se lit à côté de celle d'émission : c'est l'écart
-            entre les deux qui explique un client qui n'a rien reçu. */}
-        {r.envoyeeLe != null && (
-          <>
-            <span aria-hidden="true">·</span>
-            <span>envoyée le {dateCourte(r.envoyeeLe)}</span>
-          </>
-        )}
-        {r.encaisseeLe !== null && (
-          <>
-            <span aria-hidden="true">·</span>
-            <span>réglée le {dateCourte(r.encaisseeLe)}</span>
-          </>
-        )}
-        {statut === 'en_retard' && echeanceLe !== null && (
-          <>
-            <span aria-hidden="true">·</span>
-            {/* Le nombre de jours, pas seulement l'étiquette : « en retard »
-                se relativise, « 43 jours » se relance. */}
-            <span className={styles.retard}>
-              {joursDeRetard} jour{joursDeRetard > 1 ? 's' : ''} de retard
-            </span>
-          </>
-        )}
-        {(statut === 'emise' || statut === 'envoyee') && echeanceLe !== null && (
-          <>
-            <span aria-hidden="true">·</span>
-            <span>échéance {dateCourte(echeanceLe)}</span>
-          </>
-        )}
-      </span>
-
-      {/* UNE ACTION VISIBLE PAR LIGNE, celle que l'état appelle (lot 55, maquette
-          factures-liste) : douze factures portaient soixante boutons, et l'œil ne
-          savait plus où était l'action utile. Le reste est dans le détail, au clic.
-          Brouillon → reprendre ; émise → la marquer envoyée ; envoyée → enregistrer
-          le règlement ; en retard → relancer ; encaissée ou annulée → aucune. */}
-      <span className={styles.ligneActions}>
-        {principale}
-        {(
-          <button
-            type="button"
-            className={styles.plus}
-            aria-expanded={detailOuvert}
-            aria-controls={idDetail}
-            aria-label={`${detailOuvert ? 'Masquer' : 'Voir'} les autres gestes de la facture ${r.numero || 'sans numéro'}`}
-            onClick={() => setDetailOuvert((o) => !o)}
-          >
-            <span aria-hidden="true">{detailOuvert ? '⌃' : '⌄'}</span>
-          </button>
-        )}
-      </span>
-      {detailOuvert && (
-        <span id={idDetail} className={styles.detailLigne}>
+  const boutonPlus = (
+    <button
+      type="button"
+      className={styles.plus}
+      aria-expanded={detailOuvert}
+      aria-controls={idDetail}
+      aria-label={`${detailOuvert ? 'Masquer' : 'Voir'} les autres gestes de la facture ${r.numero || 'sans numéro'}`}
+      onClick={() => setDetailOuvert((o) => !o)}
+    >
+      <span aria-hidden="true">{detailOuvert ? '⌃' : '⌄'}</span>
+    </button>
+  );
+  const detail = (
+    <>
           {/* LE CHEMIN DE RETOUR : le document n'existait qu'à l'instant de
               l'émission ; sans ce geste, plus moyen de le renvoyer à un client
               qui dit ne pas l'avoir reçu — la réponse la plus courante à une
@@ -783,8 +713,151 @@ function Ligne(
               Corriger
             </button>
           )}
+    </>
+  );
+
+  if (enTable) {
+    return (
+      <>
+        <tr role="row" className={styles.rangee}>
+          <td role="cell" className={styles.colFacture}>
+            <span className={styles.ligneLibelle}>{r.libelle || 'Sans désignation'}</span>
+            <span className={styles.sousLigne}>
+              <span>{r.numero || 'Sans numéro'}</span>
+              {/* Dit, parce que c'est ce qui explique l'absence de « Revoir la
+                  facture » : son document est celui de l'autre logiciel. */}
+              {!emiseParFreel(r) && <> · émise dans ton logiciel</>}
+            </span>
+          </td>
+          <td role="cell" className={styles.colClient}>{r.clientNom || 'Client non renseigné'}</td>
+          <td role="cell" className={styles.colDate}>
+            {r.emiseLe === null ? '—' : <><span className={styles.horsEcranEtroit}>émise le </span>{dateCourte(r.emiseLe)}</>}
+          </td>
+          <td role="cell" className={styles.colDate}>
+            {echeanceLe === null || statut === 'brouillon'
+              ? '—'
+              : <><span className={styles.horsEcranEtroit}>échéance </span>{dateCourte(echeanceLe)}</>}
+          </td>
+          <td role="cell" className={`${styles.colNombre} ${styles.colMontant}`}><MontantsDeLigne recette={r} /></td>
+          <td role="cell" className={styles.colEtat}>
+            <Statut libelle={LIBELLE_STATUT[statut]} ton={TONS[statut]} signe={statut === 'envoyee' ? '→' : undefined} />
+            {/* Sous l'état, ce qui le date. L'envoi ne se dit que s'il diffère
+                de l'émission : c'est cet écart qui explique un client qui n'a
+                rien reçu, et le même jour redit deux fois ne l'éclaire pas.
+                SAUF EN RETARD : « Relancer » y est l'action visible, et une
+                facture jamais partie ressemblait alors trait pour trait à une
+                facture envoyée le jour même — on relançait un client qui
+                n'avait rien reçu. */}
+            {statut === 'en_retard' && (
+              <span className={`${styles.sousLigne} ${styles.retard}`}>
+                {joursDeRetard} jour{joursDeRetard > 1 ? 's' : ''} de retard
+              </span>
+            )}
+            {statut === 'en_retard' && (
+              <span className={styles.sousLigne}>
+                {r.envoyeeLe == null ? 'jamais marquée envoyée' : `envoyée le ${dateCourte(r.envoyeeLe)}`}
+              </span>
+            )}
+            {statut !== 'encaissee' && statut !== 'en_retard' && r.envoyeeLe != null && r.envoyeeLe !== r.emiseLe && (
+              <span className={styles.sousLigne}>envoyée le {dateCourte(r.envoyeeLe)}</span>
+            )}
+            {r.encaisseeLe !== null && (
+              <span className={styles.sousLigne}>réglée le {dateCourte(r.encaisseeLe)}</span>
+            )}
+          </td>
+          <td role="cell" className={styles.colAction}>
+            <span className={styles.ligneActions}>{principale}{boutonPlus}</span>
+          </td>
+        </tr>
+        {detailOuvert && (
+          <tr role="row" className={styles.rangeeDetail}>
+            <td role="cell" colSpan={7}>
+              <span id={idDetail} className={styles.detailLigne}>{detail}</span>
+            </td>
+          </tr>
+        )}
+      </>
+    );
+  }
+
+  return (
+    <li className={dansLaLigne ? styles.factureDeLaLigne : styles.ligne}>
+      <span className={styles.ligneTitre}>
+        <span className={styles.ligneLibelle}>
+          {dansLaLigne ? `Facture ${r.numero || 'sans numéro'}` : (r.libelle || 'Sans désignation')}
         </span>
-      )}
+        <MontantsDeLigne recette={r} />
+      </span>
+
+      <span className={styles.ligneMeta}>
+        <Statut libelle={LIBELLE_STATUT[statut]} ton={TONS[statut]} signe={statut === 'envoyee' ? '→' : undefined} />
+        {/* Sous sa ligne, le payeur est déjà dit : la facture ne dit son nom que
+            s'il diffère — une reprise au nom du client final, sur la ligne de
+            l'intermédiaire qui paie. */}
+        {!dansLaLigne && (
+          <>
+            <span>{r.clientNom || 'Client non renseigné'}</span>
+            <span aria-hidden="true">·</span>
+            <span>{r.numero || 'Sans numéro'}</span>
+          </>
+        )}
+        {dansLaLigne && auNomDe !== null && <span>au nom de {auNomDe}</span>}
+        {/* Dit, parce que c'est ce qui explique l'absence de « Revoir la
+            facture » : son document est celui de l'autre logiciel. */}
+        {!emiseParFreel(r) && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span>émise dans ton logiciel</span>
+          </>
+        )}
+        {r.emiseLe !== null && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span>émise le {dateCourte(r.emiseLe)}</span>
+          </>
+        )}
+        {/* La date d'envoi se lit à côté de celle d'émission : c'est l'écart
+            entre les deux qui explique un client qui n'a rien reçu. */}
+        {r.envoyeeLe != null && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span>envoyée le {dateCourte(r.envoyeeLe)}</span>
+          </>
+        )}
+        {r.encaisseeLe !== null && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span>réglée le {dateCourte(r.encaisseeLe)}</span>
+          </>
+        )}
+        {statut === 'en_retard' && echeanceLe !== null && (
+          <>
+            <span aria-hidden="true">·</span>
+            {/* Le nombre de jours, pas seulement l'étiquette : « en retard »
+                se relativise, « 43 jours » se relance. */}
+            <span className={styles.retard}>
+              {joursDeRetard} jour{joursDeRetard > 1 ? 's' : ''} de retard
+            </span>
+          </>
+        )}
+        {(statut === 'emise' || statut === 'envoyee') && echeanceLe !== null && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span>échéance {dateCourte(echeanceLe)}</span>
+          </>
+        )}
+      </span>
+
+      {/* UNE ACTION VISIBLE PAR LIGNE, celle que l'état appelle (lot 55, maquette
+          factures-liste) : douze factures portaient soixante boutons, et l'œil ne
+          savait plus où était l'action utile. Le reste est dans le détail, au clic.
+          Brouillon → reprendre ; émise → la marquer envoyée ; envoyée → enregistrer
+          le règlement ; en retard → relancer ; encaissée ou annulée → aucune. */}
+      <span className={styles.ligneActions}>
+        {principale}
+        {boutonPlus}
+      </span>
+      {detailOuvert && <span id={idDetail} className={styles.detailLigne}>{detail}</span>}
     </li>
   );
 }
