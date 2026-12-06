@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { FOYER_SANS_ALLEGEMENT } from '../test/foyer';
 import { dateISO, euros, mois, ratio } from '../domain/types';
 import type { Depense } from '../domain/calculs/depenses';
 import type { Echeance } from '../domain/calculs/provisions';
@@ -74,7 +75,7 @@ describe('le bénéfice net après impôt', () => {
   it('au barème, le résultat d’un mois est une hypothèse, même sans CFE', () => {
     const faits = poser({
       entreprise: { ...poser().entreprise, versementLiberatoire: false },
-      partsFiscales: 1, autresRevenusFoyer: euros(0), versementPerDeductible: euros(0), impositionCommune: false,
+      ...FOYER_SANS_ALLEGEMENT, partsFiscales: 1, autresRevenusFoyer: euros(0), versementPerDeductible: euros(0), impositionCommune: false,
       recettes: [encaissee('a', 3_000, '2025-04-15')]
     });
     // Sur l'exercice, au barème, l'impôt est calculé : le mois seul le répartit.
@@ -132,7 +133,7 @@ describe('le bénéfice net après impôt', () => {
   it('prend l’impôt au barème au taux de l’année, sur la provision', () => {
     const faits = poser({
       entreprise: { ...poser().entreprise, versementLiberatoire: false },
-      partsFiscales: 1, autresRevenusFoyer: euros(0), versementPerDeductible: euros(0), impositionCommune: false,
+      ...FOYER_SANS_ALLEGEMENT, partsFiscales: 1, autresRevenusFoyer: euros(0), versementPerDeductible: euros(0), impositionCommune: false,
       recettes: [
         encaissee('r1', 25_000, '2026-02-15'), encaissee('r2', 25_000, '2026-05-15'),
         // Une facture attendue en septembre : l'année projetée vaut 75 000 €.

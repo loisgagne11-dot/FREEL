@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { FOYER_SANS_ALLEGEMENT } from '../test/foyer';
 import { dateISO, euros, mois, ratio } from '../domain/types';
 import type { Depense } from '../domain/calculs/depenses';
 import { type Echeance, LIBELLE_NATURE } from '../domain/calculs/provisions';
@@ -174,7 +175,7 @@ describe('détail de la dette « impôt »', () => {
       emiseLe: dateISO('2026-07-01'), encaisseeLe: dateISO('2026-07-10'),
       modeReglement: 'virement', numero: '2026-001'
     }],
-    partsFiscales: 1,
+    ...FOYER_SANS_ALLEGEMENT, partsFiscales: 1,
     autresRevenusFoyer: euros(0),
     versementPerDeductible: euros(0)
   });
@@ -215,7 +216,7 @@ describe('accord du Pilote, de la composition, des enveloppes et de la dette', (
       emiseLe: dateISO('2026-07-01'), encaisseeLe: dateISO('2026-07-10'),
       modeReglement: 'virement', numero: '2026-001'
     }],
-    partsFiscales: 1,
+    ...FOYER_SANS_ALLEGEMENT, partsFiscales: 1,
     autresRevenusFoyer: euros(0),
     versementPerDeductible: euros(0),
     // Payé en mai, avant le franchissement du seuil : en franchise, donc dû

@@ -73,6 +73,14 @@ export interface FoyerFiscal {
   readonly autresRevenus: Euros;
   /** Marié ou pacsé (`true`), seul (`false`), ou pas renseigné (`null`). */
   readonly impositionCommune?: boolean | null;
+  /**
+   * Ce que le foyer déduit de son revenu (PER, pensions alimentaires), et ses
+   * réductions et crédits d'impôt : les mêmes entrées que la provision, pour
+   * qu'il n'existe qu'un « impôt de l'activité » (lot fiscal). Absents : zéro.
+   */
+  readonly deductions?: number;
+  readonly reductions?: number;
+  readonly credits?: number;
 }
 
 export interface Comparaison {
@@ -131,7 +139,11 @@ export function comparerRegimes(
   };
 
   // Le surcroît : l'impôt du foyer AVEC l'activité, moins celui SANS elle.
-  const bareme = surcroitDImpot(revenuR.valeur, foyer.autresRevenus, 0, parts, tranches, decoteFoyer);
+  const deduction = foyer.deductions ?? 0;
+  const allegements = {
+    plafondDemiPart: tranchesR.valeur.plafondDemiPart, reductions: foyer.reductions ?? 0, credits: foyer.credits ?? 0
+  };
+  const bareme = surcroitDImpot(revenuR.valeur, foyer.autresRevenus, deduction, parts, tranches, decoteFoyer, allegements);
 
   const ecart = euros(vl - bareme);
   const valeur: Comparaison = {
@@ -142,7 +154,7 @@ export function comparerRegimes(
     ecart,
     avantage: ecart === 0 ? null : (ecart > 0 ? 'bareme' : 'versement_liberatoire'),
     situationDecisive: situationDecoteDecisive(
-      revenuR.valeur, foyer.autresRevenus, 0, parts, tranches, decoteFoyer
+      revenuR.valeur, foyer.autresRevenus, deduction, parts, tranches, decoteFoyer, allegements
     )
   };
 

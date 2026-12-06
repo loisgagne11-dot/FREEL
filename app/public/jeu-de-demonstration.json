@@ -19,7 +19,7 @@
     "invalide) — invariant n°6 : le dépôt est public, aucune donnée personnelle",
     "n'y entre."
   ],
-  "version": 34,
+  "version": 35,
   "entreprise": {
     "nom": "Atelier de démonstration",
     "prenom": "Camille",
@@ -1112,6 +1112,9 @@
   "autresRevenusFoyer": null,
   "versementPerDeductible": null,
   "impositionCommune": null,
+  "pensionsAlimentaires": null,
+  "reductionsImpot": null,
+  "creditsImpot": null,
   "pieces": [
     {
       "id": "piece-vigilance",

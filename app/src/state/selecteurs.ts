@@ -25,7 +25,7 @@ import {
 } from '../domain/calculs/provisions';
 import { type ResultatTresorerie, autonomieMois, calculerTresorerie } from '../domain/calculs/tresorerie';
 import {
-  type ProvisionImpotRevenu, provisionImpotRevenu
+  type FoyerFiscalImpot, type ProvisionImpotRevenu, provisionImpotRevenu
 } from '../domain/calculs/provisionImpotRevenu';
 import {
   type PeriodeBareme, baremeDeLaCaisse, fusionnerPeriodes
@@ -452,6 +452,19 @@ function acomptesPasDeLAnnee(faits: Faits, annee: number): Euros {
  * passe, et `undefined` — pas `null` — déclenche le calcul : `null` y dit
  * explicitement « non fourni ».
  */
+/** Le foyer fiscal, tel que la provision et le comparateur le lisent : une seule lecture des faits. */
+export function foyerDe(faits: Faits): FoyerFiscalImpot {
+  return {
+    partsFiscales: faits.partsFiscales,
+    autresRevenusFoyer: faits.autresRevenusFoyer,
+    versementPerDeductible: faits.versementPerDeductible,
+    impositionCommune: faits.impositionCommune,
+    pensionsAlimentaires: faits.pensionsAlimentaires,
+    reductionsImpot: faits.reductionsImpot,
+    creditsImpot: faits.creditsImpot
+  };
+}
+
 export function provisionIrDe(
   faits: Faits,
   maintenant: Date = new Date(),
@@ -471,12 +484,7 @@ export function provisionIrDe(
     // 1er janvier.
     caAttendu: vlAu(faits, m) ? euros(0)
       : caAttendu === undefined ? encaissementsAttendusDeLAnnee(faits, maintenant) : caAttendu,
-    foyer: {
-      partsFiscales: faits.partsFiscales,
-      autresRevenusFoyer: faits.autresRevenusFoyer,
-      versementPerDeductible: faits.versementPerDeductible,
-      impositionCommune: faits.impositionCommune
-    },
+    foyer: foyerDe(faits),
     acomptesPasSaisis: acomptesPasDeLAnnee(faits, annee)
   });
 }
@@ -523,12 +531,7 @@ export function soldeImpotPrecedentDe(
     // l'estimation se présente comme un plancher.
     caAttendu: euros(0),
     anneeClose: true,
-    foyer: {
-      partsFiscales: faits.partsFiscales,
-      autresRevenusFoyer: faits.autresRevenusFoyer,
-      versementPerDeductible: faits.versementPerDeductible,
-      impositionCommune: faits.impositionCommune
-    },
+    foyer: foyerDe(faits),
     acomptesPasSaisis: acomptesPasDeLAnnee(faits, precedente)
   });
 }

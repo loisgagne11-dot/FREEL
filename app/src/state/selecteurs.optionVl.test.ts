@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { FOYER_SANS_ALLEGEMENT } from '../test/foyer';
 import { dateISO, euros, mois } from '../domain/types';
 import { changerOptionVl } from '../domain/calculs/optionVl.changement';
 import { type Faits, type Recette, faitsVides } from './schema';
@@ -22,7 +23,7 @@ const quitteeAu1erJanvier2026 = (): Faits => ({
     versementLiberatoire: false, historiqueVl: [{ jusquA: mois('2025-12'), actif: true }]
   },
   recettes: [recette('a', '2025-03-10', 10000), recette('b', '2025-11-20', 8000), recette('c', '2026-02-10', 12000)],
-  partsFiscales: 1, autresRevenusFoyer: euros(0), versementPerDeductible: euros(0)
+  ...FOYER_SANS_ALLEGEMENT, partsFiscales: 1, autresRevenusFoyer: euros(0), versementPerDeductible: euros(0)
 });
 
 /** La même, corrigée : « je n'ai jamais été sous versement libératoire ». */

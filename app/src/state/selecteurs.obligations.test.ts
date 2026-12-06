@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { FOYER_SANS_ALLEGEMENT } from '../test/foyer';
 import { dateISO, euros, mois, ratio } from '../domain/types';
 import type { Depense } from '../domain/calculs/depenses';
 import { type Echeance, voletConstate } from '../domain/calculs/provisions';
@@ -285,7 +286,7 @@ describe('le dû des obligations', () => {
 describe('le solde d’impôt prélevé', () => {
   it('s’ouvre le lendemain de son prélèvement, le jour où il devient à pointer', () => {
     const f = faits(
-      { recettes: [recette('r', '2025-05-01', 40000)], partsFiscales: 1 },
+      { recettes: [recette('r', '2025-05-01', 40000)], ...FOYER_SANS_ALLEGEMENT, partsFiscales: 1, autresRevenusFoyer: euros(0) },
       { debutActivite: dateISO('2020-01-01'), versementLiberatoire: false }
     );
     const soldes = toutes(f, '2026-06-10').filter((o) => o.libelle.startsWith('Impôt sur le revenu, solde'));
