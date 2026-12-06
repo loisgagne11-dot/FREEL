@@ -343,7 +343,7 @@ ajouter l'adresse de l'application aux « Redirect URLs » (mot de passe oublié
 | Sur téléphone : les gestes fréquents (ma journée, achat en photo, compte rendu, facture du mois) sous le chiffre | ✅ 4/12 |
 | Composants communs de la planche : carte héros (`e-hero`), tuile à tendance (`e-tile`) | ◐ barre de répartition et tuile à tendance existent (lots 48-49) ; le héros reste local au Pilote, la tuile n'y est pas reprise |
 | **Venu du lot 53** : les trois lignes du flux mènent au dossier de leur obligation | ◐ le flux est à la Trésorerie ; la case « échéances » mène à Obligations (pas d'identifiant de dossier sur les lignes du dû) |
-| **Écarts à faire valider par le propriétaire** | ⬜ (1) le navigateur de mois vit à la carte du flux de la Trésorerie, qui porte donc deux commandes (bascule de vue, mois du flux) ; (2) la Trésorerie répète « À te verser » et un second « Verser » dans la carte du flux — à retirer de `FluxCard` ; (3) actions rapides retirées, plus de personnalisation |
+| **Écarts à faire valider par le propriétaire** | ✅ 6/12 — tranchés : (1) plus de commande de mois à la Trésorerie, fait (#398), les périodes iront à l'Analyse (lot 52 quater, planche) ; (2) doublon retiré, fait (#398) ; (3) acté. Énoncé d'origine : (1) le navigateur de mois vit à la carte du flux de la Trésorerie, qui porte donc deux commandes (bascule de vue, mois du flux) ; (2) la Trésorerie répète « À te verser » et un second « Verser » dans la carte du flux — à retirer de `FluxCard` ; (3) actions rapides retirées, plus de personnalisation |
 | Entrée mesurée | ✅ 79,88 → 69,84 Ko ; `npm run verifier` vert |
 
 ### État de reprise (4/12) — à lire en premier par la session qui reprend
@@ -352,10 +352,10 @@ ajouter l'adresse de l'application aux « Redirect URLs » (mot de passe oublié
 
 **Reste du lot 52 (le propriétaire a fusionné sans répondre aux trois questions ; les traiter comme ouvertes).**
 1. ✅ 6/12 (lot 52 bis, #396) — Échéances : « ≈ » et état de déclaration. Fait autrement que prévu : la case lit les obligations (`aDeclarerAPayer`), pas un drapeau ajouté à `LigneDuDu`, qui n'a pas d'état de déclaration.
-2. « À faire » : une ligne reste plus haute que la maquette (état, contexte, levier) ; le contexte ne se tronque PAS (la règle de dépôt de la TVA par initiale s'y coupait). Au téléphone le bouton passe sous le texte (décision du 20/11).
+2. ✅ 6/12 (#398) — « À faire » en ligne compacte, tuile et « levier → » retirés (propriétaire).
 3. Carnet : la case Activité dit « 23,5 jours à produire », la maquette « 46 jours signés » — deux notions, à arbitrer avec le propriétaire.
-4. La carte du flux (Trésorerie) répète « À te verser » et un second « Verser » ; la retirer de `FluxCard` demande d'abord de loger « à mettre de côté pour l'impôt » (`impotAMettreDeCote`) ailleurs.
-5. Le Pilote n'a plus de commande de période ; la Trésorerie en porte deux (bascule de vue, mois du flux) — décision du lot 51 à confirmer.
+4. ✅ 6/12 (#398) — doublon retiré de `FluxCard` ; l'impôt à mettre de côté sous « Ce qui est dû ».
+5. ◐ 6/12 — le Pilote et la Trésorerie disent l'instant t (2a fait, #398) ; les périodes de l'Analyse et la vue Année : **lot 52 quater, planche à soumettre**.
 6. Tuile à tendance et carte héros communes (`e-hero`) non reprises : le héros est local à `Pilote.heros`.
 
 **Questions posées au propriétaire le 6/12, en une fois (sans réponse à ce jour)** : (a) point 3, « jours à produire » ou « jours signés » ; (b) point 5 et écart (1), une commande de période au Pilote, deux à la Trésorerie ; (c) point 4, loger « à mettre de côté pour l'impôt » dans « Ce qui est dû » avant de retirer le doublon de `FluxCard` ; (d) écart (3), actions rapides et leur personnalisation retirées ; (e) point 2, retirer la puce et la note « levier → » d'« À faire » pour rejoindre la ligne compacte de la maquette (état en tête de la sous-ligne, contexte jamais tronqué).
