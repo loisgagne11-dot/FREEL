@@ -606,7 +606,6 @@ solde − provisions − réserve.
 | « N périodes à déclarer » | Pilote, échéancier | « En retard » dès la clôture | « À faire » jusqu'à la date limite, avec base et montant à payer |
 | Phrase de santé | Pilote | Trois rangs (provisions, déclarations, factures) | Cinq rangs écrits, régime et déclaration à faire compris |
 
-
 ## Lot 6 (07/11) — barre du haut et rail
 
 | Nombre lu | Où | Avant | Après |
@@ -691,7 +690,6 @@ solde − provisions − réserve.
 | TVA autoliquidée à déclarer (base, TVA due) | Argent → Préparer ma déclaration de TVA | Absente | Ligne A3 pour les achats de l'Union ; totaux à part pour les achats hors Union (ligne à confirmer) |
 | Solde à payer du dossier | Même panneau | Collectée − déductible | + autoliquidée due − autoliquidée déductible : inchangé chez un redevable, + la TVA due en franchise ; égal à la provision TVA |
 
-
 ## Lot 16 (11/11) — pointer un encaissement
 
 | Nombre lu | Où | Avant | Après |
@@ -765,7 +763,6 @@ Aucun nombre lu ne change.
 | Montant et date de chaque prélèvement du solde estimé de l'an passé | Argent › Échéancier, frise — depuis le lot 53, Obligations : une ligne « ≈ » par prélèvement, et la ligne Impôt de la frise | — | Le solde estimé (`soldeImpotPrecedentDe`) découpé par `prelevementsDuSolde` ; la somme retombe au centime sur l'estimation, tenu par un test. Affichage seul : la provision le compte déjà, une fois |
 | Nombre, dates et montants des prélèvements d'un avis | Saisir une échéance › Impôt › solde, aperçu | — | `prelevementsDuSolde` : 1 (≤ 300 €), 4 ou 2 (avis tardif) ; parts égales au centime, le reste au dernier. Dates 2026 relevées (`publie`) ; autre année : le 25 ou le jour ouvré suivant (`hypothese`, dit à l'écran) |
 | Acomptes retranchés de la provision de l'année | Argent › note d'impôt | Inchangé (par exercice depuis le lot L4) | Inchangé — désormais traversé par le test du cas « première année puis automne suivant » |
-
 
 ## Lot 28 (13/11) — déclaration datée, opération ignorée
 
@@ -1141,7 +1138,6 @@ du PDF, dans le même ordre.
 |---|---|---|---|
 | Jours de la semaine, du client, du mois (V24) | Aperçu du CRA, fichier téléchargé | Aperçu et fichier HTML (le même nœud sérialisé) | Aperçu et PDF, depuis le même modèle ; « 1 / 2 » en pied du PDF, qui n'est pas un nombre de l'activité |
 
-
 ## 27/11 — Les factures émises dans un autre logiciel (demandé le 22/11)
 
 Le propriétaire émet dans Tiime ; FREEL suit. Quatre nombres naissent, un
@@ -1185,7 +1181,6 @@ de cinq se lit enfin, l'Ascension est écrite dans la colonne.
 le CRA lisent `ferie` comme avant ; le nom sort du même appel au calendrier
 que le booléen (test : le rythme ne remplit pas l'Ascension, et la nomme).
 
-
 ## 28/11 — Les factures d'un autre logiciel : les lignes du mois
 
 Le chiffre qui a été faux : « mois à enregistrer » annonçait des mois déjà
@@ -1211,7 +1206,6 @@ recettes de la période, au-dessus des lignes ; une facture émise sur sa ligne
 y entre (test). « Sans mission » ne retire rien de ces totaux : il ne fait
 que montrer ce qu'aucune ligne ne reconnaît.
 
-
 ## 29/11 — Les factures d'un autre logiciel : l'écart avec le planning
 
 Le nombre qui manquait : la différence entre ce qu'une facture porte et ce que
@@ -1233,7 +1227,6 @@ voir la liste de sortie.
 **Non-régression vérifiée** : les quatre tuiles du facturier et le montant HT
 d'une ligne ne changent pas de source ; une facture corrigée y entre à son
 nouveau montant (test : l'écart se referme). L'entrée est inchangée à l'octet.
-
 
 ## 29/11 — Lot 50, PR 2 : l'écran Analyse, d'après la maquette v2
 
@@ -1268,7 +1261,6 @@ d'essai garde 44 324 €. La Trésorerie ne change que ses jours facturables
 (et la pastille d'un seuil que le signé franchit) ; ses anneaux lisent
 toujours l'encaissé. « Ce que le mois devrait rapporter » (prévu contre
 retenu du mois) reste, hors maquette, en pied de l'Analyse — à trancher.
-
 
 ## 29/11 — Obligations : un prélèvement déclaré, pas encore passé, est « en cours »
 
@@ -1309,7 +1301,6 @@ par le script (T2 déclaré le 15, appel de 1 970 € non payé) — le titre di
 URSSAF « ◐ En cours » sans bloc date ambré, ◐ sur la frise en juillet et dans
 la légende. La capture de référence au 10 juin ne change pas ; celle du jeu
 d'essai au 15 décembre non plus (trois lignes, toutes du premier palier).
-
 
 ## 4/12 — Lot 52 : le Pilote en quatre réponses — inventaire avant retrait
 
@@ -1405,3 +1396,8 @@ l'élément va. Une ligne « ⬜ » n'est pas rangée : le lot n'est pas fini.
 | « N opérations ajoutées, N déjà connues » | Trésorerie › Relevé, compte rendu d'import | Une opération identique à une autre le même jour (même montant, même libellé) comptait « déjà connue » et n'entrait pas | k lignes identiques dans le fichier, j connues : k − j ajoutées, j « déjà connues » |
 | Solde bancaire, et tout ce qui le lit | Trésorerie, Pilote | Manquait le montant de chaque opération identique écartée | Juste après réimport du relevé |
 
+## Lot 52 bis — Les restes du Pilote (6/12)
+
+| Nombre | Où | Avant | Maintenant |
+|---|---|---|---|
+| Montant de chaque échéance, « ≈ » s'il est estimé | Pilote › « À déclarer, à payer » (ex-« Prochaines échéances ») | Le dû par nature (`LigneDuDu`) : « URSSAF et formation 1 684,80 € » le 10 juin, sans « ≈ » ni impôt prélevé avec | L'obligation de la période (`obligationsEntre` → `aDeclarerAPayer`), la même ligne qu'à Obligations : « URSSAF, T2 2026 ≈ 1 970 € », « déclarable le 1ᵉʳ juillet ». Un test tient l'accord avec le dû de la Trésorerie (1 684,80 + 285,12 = 1 969,92) ; le « ≈ » tombe quand le trimestre est clos |
