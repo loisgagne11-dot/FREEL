@@ -1074,6 +1074,25 @@ it('une facture encaissée sans mode de règlement reste encaissée', () => {
   expect(within(ligne).queryByRole('button', { name: 'Enregistrer le règlement' })).toBeNull();
 });
 
+/**
+ * EN RETARD, LA RANGÉE DIT SI LA FACTURE EST PARTIE. « Relancer » y est
+ * l'action visible : une facture jamais envoyée et une facture envoyée le jour
+ * de son émission ne doivent pas se ressembler — on relancerait un client qui
+ * n'a rien reçu.
+ */
+it('en retard, la rangée dit si la facture est partie, même envoyée le jour de son émission', () => {
+  semer([
+    recette({ id: 'r1', libelle: 'Jamais partie', emiseLe: dateISO('2026-06-01') }),
+    recette({ id: 'r2', libelle: 'Partie le jour même', emiseLe: dateISO('2026-06-01'), envoyeeLe: dateISO('2026-06-01') })
+  ]);
+  rendre();
+  const jamais = screen.getByText('Jamais partie').closest('tr') as HTMLElement;
+  const partie = screen.getByText('Partie le jour même').closest('tr') as HTMLElement;
+  expect(within(jamais).getByText('En retard')).toBeTruthy();
+  expect(jamais.textContent).toMatch(/jamais marquée envoyée/);
+  expect(partie.textContent).toMatch(/envoyée le 1 juin 2026/);
+});
+
 /* ─────────────────────────────────────────────────────────────────────────
    N1 — le taux de recouvrement
    ───────────────────────────────────────────────────────────────────────── */

@@ -748,7 +748,9 @@ a.actionLigne:focus-visible {
 
 .colEtat .sousLigne.retard { color: var(--red); }
 
-.rangeeDetail td { background: var(--tint-2); padding: 8px 10px; }
+/* Plus spécifique que `.table td:first-child` : la rangée du détail n'a qu'une
+   cellule, et sans retrait ses boutons collaient au bord du fond teinté. */
+.table .rangeeDetail td { background: var(--tint-2); padding: 10px 12px; }
 .rangeeDetail .detailLigne { padding: 0; background: transparent; }
 
 .horsEcran {
@@ -804,5 +806,5 @@ a.actionLigne:focus-visible {
   .horsEcranEtroit { display: inline; }
 
   .rangeeDetail { margin: -6px 0 8px; }
-  .rangeeDetail td { border-radius: 0 0 var(--r-sm) var(--r-sm); }
+  .table .rangeeDetail td { padding: 10px 12px; border-radius: var(--r-sm); }
 }
