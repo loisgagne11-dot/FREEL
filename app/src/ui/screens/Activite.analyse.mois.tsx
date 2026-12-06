@@ -64,11 +64,11 @@ export function CarteMois({ telephone, periode }: { readonly telephone: boolean;
     <section className={`${st.carte} ${st.colonne}`} aria-labelledby={`${id}-titre`}>
       <div className={st.entete}>
         <h2 id={`${id}-titre`} className={st.titreCarte}>
-          {/* Le titre du tour 2, validé. Le corps garde « réalisé » : la série est la
-              valeur du planning (`moisEnChiffres.realise`), pas la somme des factures —
-              29 040 € de réalisé contre 24 430 € facturés sur la démonstration, de
-              janvier à juin. Écart signalé au propriétaire. */}
-          {telephone ? 'CA facturé et encaissé' : 'Chiffre d’affaires facturé et encaissé'}
+          {/* « Réalisé », et non « facturé » (propriétaire, 6/12) : la série est la
+              valeur du planning ; le facturé n'existe qu'une fois la facture
+              envoyée — 29 040 € de réalisé contre 24 430 € facturés sur la
+              démonstration, de janvier à juin. */}
+          {telephone ? 'CA réalisé et encaissé' : 'Chiffre d’affaires réalisé et encaissé'}
         </h2>
         <p className={st.legende}>
           <span><i className={`${st.point} ${st.retrait}`} aria-hidden="true" />réalisé</span>
