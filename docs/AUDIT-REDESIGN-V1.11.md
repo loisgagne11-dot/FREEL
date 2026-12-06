@@ -1905,7 +1905,7 @@ Référence : `AUDIT-PRODUIT-ET-INTERFACE` §8.2 (bureau) et `direction/pilote-t
 | Douze mois : « auj. » posé à son jour dans le mois, comme la Trésorerie | ✅ |
 | Douze mois : courbe constatée / prévue sur aplat, repère « auj. », axe des mois, étiquettes réserve et point bas, phrase « si tu te verses X € par mois » — **sans infobulle** ni pic légendé (la Trésorerie les porte) | ◐ écart assumé |
 | Héros : chiffre 76 px en gras, « € » à 36 px (`.e-big`) ; au téléphone, légende en lignes et phrase « Tenable : … » sous le bouton | ✅ |
-| « À faire » : même grammaire de titre que les autres cases ; le contexte n'est **pas tronqué** (un essai coupait la règle de dépôt de la TVA par initiale en plein milieu), seule la note « levier → » l'est, texte entier au survol ; une ligne reste plus haute que la maquette (état, contexte, levier) et, au téléphone, le bouton passe sous le texte (décision du 20/11) | ◐ à arbitrer |
+| « À faire » : même grammaire de titre que les autres cases ; ligne compacte de la maquette depuis le 6/12 — intitulé, sous-ligne « ▲ en retard · contexte » (contexte **jamais tronqué**), action à droite ; tuile de gravité, carte bordée et « levier → » retirés (propriétaire). Au téléphone, l'action passe sous le texte (décision du 20/11) | ✅ 6/12 |
 | « À déclarer, à payer » (titre et lien « Tout » de la maquette) : tuile de date, montant **avec « ≈ » quand il est estimé**, état de déclaration en sous-ligne (« ◇ à déclarer », « déclarable le 1ᵉʳ juillet ») — lit la liste d'Obligations, une ligne par période. Écarts restants : l'intitulé dit « URSSAF, T2 2026 » (celui d'Obligations), la maquette « URSSAF, 2ᵉ trimestre » ; la TVA autoliquidée s'affiche par période « ≈ 14 € » (statut `hypothese` du domaine), la maquette « 29 € » sans « ≈ » — hors du lot, le statut vient du domaine | ✅ 6/12 |
 | Tuile à tendance (courbe sur douze mois) reprise ici | ⬜ non reprise : la case Activité écrit ses nombres sans courbe |
 | Carte héros commune (`e-hero`) construite comme composant | ⬜ le héros est local à l'écran |
@@ -1936,3 +1936,12 @@ Corps remonté à 12 px dans les graphes (Pilote : repères de la courbe ; Activ
 ### Lot 37 (4/12) — générateur de compte rendu : ligne « Suivi »
 
 Une ligne sous le sélecteur de destinataire : pastille de statut (À envoyer / Envoyé le … / Validé le … / Archivé le …), bouton de l'étape suivante, « Annuler ». Dessinée d'après la planche et soumise au propriétaire avant d'être codée (accord reçu le 4/12). Absente du récapitulatif tous clients. Capture : `calme-activite-compte-rendu-atelier.png`, relue.
+
+## Lot 52 ter (6/12) — réponses du propriétaire
+
+| Écran | Changement | État |
+|---|---|---|
+| Pilote › « À faire » | Ligne compacte de la maquette (voir la ligne du lot 52) | ✅ |
+| Trésorerie › « Le flux du mois » | Deux colonnes (Entrées, Dû) ; plus de commande de mois — la Trésorerie dit l'instant t, les périodes iront à l'Analyse (2b, planche à venir) | ✅ |
+| Trésorerie › « Ce qui est dû » | « Dont … d'impôt à mettre de côté sur ton compte personnel » sous la liste | ✅ |
+| Trésorerie › solde | « — il manque … pour ton besoin » après le versé | ✅ |

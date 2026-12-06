@@ -1401,3 +1401,12 @@ l'élément va. Une ligne « ⬜ » n'est pas rangée : le lot n'est pas fini.
 | Nombre | Où | Avant | Maintenant |
 |---|---|---|---|
 | Montant de chaque échéance, « ≈ » s'il est estimé | Pilote › « À déclarer, à payer » (ex-« Prochaines échéances ») | Le dû par nature (`LigneDuDu`) : « URSSAF et formation 1 684,80 € » le 10 juin, sans « ≈ » ni impôt prélevé avec | L'obligation de la période (`obligationsEntre` → `aDeclarerAPayer`), la même ligne qu'à Obligations : « URSSAF, T2 2026 ≈ 1 970 € », « déclarable le 1ᵉʳ juillet ». Un test tient l'accord avec le dû de la Trésorerie (1 684,80 + 285,12 = 1 969,92) ; le « ≈ » tombe quand le trimestre est clos |
+
+## Lot 52 ter — Réponses du propriétaire (6/12)
+
+| Nombre | Où | Avant | Maintenant |
+|---|---|---|---|
+| « À te verser » | Trésorerie › flux du mois | Troisième colonne, en double de la carte du solde | **Retiré du flux** ; reste dans la carte du solde (cascade) et au Pilote |
+| Impôt à mettre de côté | Trésorerie | Colonne « À te verser » du flux | Sous « Ce qui est dû » ; `impotAMettreDeCote`, une fonction lue par le flux et la Trésorerie (test : même valeur, rendu dans la bonne carte) |
+| « Il manque … pour ton besoin » | Trésorerie | Colonne « À te verser » du flux | Carte du solde, après « Déjà versé » ; seulement quand le versé est connu (relevé) |
+| Flux d'un autre mois (encaissé, attendu, échéances, versé au relevé) | Trésorerie › flux du mois | Navigateur de mois sur la carte | **Retiré** (instant t). Le passé se relit dans la vue Année de la Trésorerie (constaté mois par mois, versé compris) ; les mois à venir dans les douze mois. `fluxDUnAutreMois` reste au domaine, sans écran, en attendant les périodes de l'Analyse (2b) |
