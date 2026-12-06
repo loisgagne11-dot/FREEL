@@ -10,6 +10,7 @@
  * testent sans React et sans magasin.
  */
 
+import { cfeAuDouzieme } from './selecteurs.cfe';
 import { moisDeclares } from '../domain/calculs/declarations.declarees';
 import {
   type DateISO, type Euros, type Mois, type Resolution, type TypeActivite,
@@ -680,6 +681,7 @@ export function etatPilote(
       debutActivite: faits.entreprise.debutActivite,
       tauxImpotEtContributions: tauxImpotAu(faits),
       impotRevenu: impotRevenuAProvisionner(faits, maintenant),
+      cfeAuDouzieme: cfeAuDouzieme(faits, maintenant)?.montant ?? 0,
       tvaAReverser: tvaAReverserDe(faits),
       periodesUrssaf: periodesUrssafEffectives(faits)
     }

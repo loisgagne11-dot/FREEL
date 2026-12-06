@@ -14,6 +14,7 @@
  * qu'elle lit (`faitsDuScenario`), en mémoire, et elle refait le même calcul.
  */
 
+import { cfeAuDouzieme } from './selecteurs.cfe';
 import { type DateISO, type Euros, type Mois, type Resolution, euros } from '../domain/types';
 import { type NatureDette, type VentilationProvisions, estPayee } from '../domain/calculs/provisions';
 import type { ResultatTresorerie } from '../domain/calculs/tresorerie';
@@ -282,6 +283,8 @@ export interface LigneDuDu {
   readonly avecUrssaf: boolean;
   /** TVA : une part vient d'un achat autoliquidé. */
   readonly autoliquidee: boolean;
+  /** CFE : les douzièmes de l'avis de l'an passé mis de côté (◇), `null` sans provision au douzième. */
+  readonly douziemesCfe: number | null;
 }
 
 export interface TresorerieDouzeMois extends ResumeDeProjection {
@@ -389,7 +392,8 @@ function lignesDuDu(
       prochaine: dates[0] ?? null,
       depuis: cle === 'urssaf' ? nonDeclares[0] ?? null : null,
       avecUrssaf: cle === 'impot' && vlAu(faits, moisCourant(maintenant)),
-      autoliquidee: cle === 'tva' && tvaDesDepensesPayees(faits).autoliquidee > 0
+      autoliquidee: cle === 'tva' && tvaDesDepensesPayees(faits).autoliquidee > 0,
+      douziemesCfe: cle === 'cfe' ? cfeAuDouzieme(faits, maintenant)?.douziemes ?? null : null
     };
   };
   return [ligne('urssaf', ['urssaf', 'cfp']), ligne('impot', ['impot']), ligne('tva', ['tva']), ligne('cfe', ['cfe'])];
