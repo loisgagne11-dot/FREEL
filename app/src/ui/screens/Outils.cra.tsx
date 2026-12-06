@@ -2,7 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import type { Mois } from '../../domain/types';
 import { mois as moisDe } from '../../domain/types';
 import { pourDestinataire, syntheseHebdomadaire } from '../../domain/calculs/cra';
-import { destinatairesDuMois, journeesDuMois } from '../../state/selecteurs.cra';
+import { adresseDuDestinataire, destinatairesDuMois, journeesDuMois } from '../../state/selecteurs.cra';
+import { courrielDuCra, lienMailto } from '../../domain/calculs/courrielCra';
+import { partagerFichier, peutPartagerFichier } from '../../infra/partage';
+import { ouvrirMessagerie } from '../../infra/messagerie';
 import { useFaits } from '../../state/store';
 import { noterSemaineCra } from '../../state/ecritures.activite';
 import { SuiviCra } from './Outils.cra.suivi';
@@ -173,15 +176,54 @@ export function GenerateurCra({ ouvert, onFermer, annee }: ProprietesGenerateurC
    * et le clic, réseau coupé) : on le DIT, au lieu d'un bouton qui ne fait
    * rien, et « Imprimer » reste là pour s'en passer.
    */
-  async function telechargerPdf(): Promise<void> {
+  async function fabriquerPdf(): Promise<{ readonly nom: string; readonly contenu: Blob } | null> {
     try {
       const { pdfDuCra } = await import('../documents/craPdf');
       const nom = `${nomDeFichier(...modele.morceauxDuNom)}.pdf`;
-      telecharger(nom, new Blob([pdfDuCra(modele, new Date())], { type: 'application/pdf' }));
-      toast(`${nom} téléchargé`);
+      return { nom, contenu: new Blob([pdfDuCra(modele, new Date())], { type: 'application/pdf' }) };
     } catch {
       toast('Le PDF n’a pas pu être préparé — réessaie, ou passe par « Imprimer »');
+      return null;
     }
+  }
+
+  async function telechargerPdf(): Promise<void> {
+    const pdf = await fabriquerPdf();
+    if (pdf === null) return;
+    telecharger(pdf.nom, pdf.contenu);
+    toast(`${pdf.nom} téléchargé`);
+  }
+
+  /*
+   * ENVOYER, C'EST PRÉPARER : FREEL N'EXPÉDIE RIEN (lot 44).
+   *
+   * Au téléphone, le menu « Partager » emporte le PDF dans la messagerie, avec
+   * l'objet et le texte. Ailleurs, un lien `mailto:` ouvre un courriel prêt à
+   * partir — mais il ne sait pas joindre de fichier : le PDF se télécharge à
+   * côté, et le message le dit. Ni l'un ni l'autre ne confirme l'envoi : le
+   * compte rendu ne se marque donc pas « envoyé » tout seul, c'est le suivi
+   * ci-dessous qui le note.
+   */
+  async function envoyer(): Promise<void> {
+    const pdf = await fabriquerPdf();
+    if (pdf === null) return;
+    const courriel = courrielDuCra({
+      mois: m,
+      destinataire,
+      adresse: destinataire === null ? '' : adresseDuDestinataire(faits, destinataire),
+      emetteur: faits.entreprise.nom,
+      jours: synthese.total
+    });
+    const fichier = new File([pdf.contenu], pdf.nom, { type: 'application/pdf' });
+    if (peutPartagerFichier(fichier)) {
+      const issue = await partagerFichier(fichier, navigator, { title: courriel.objet, text: courriel.corps });
+      if (issue !== 'indisponible') return;
+    }
+    telecharger(pdf.nom, pdf.contenu);
+    ouvrirMessagerie(lienMailto(courriel));
+    toast(courriel.a === ''
+      ? `${pdf.nom} téléchargé — joins-le au courriel, et ajoute l’adresse du client`
+      : `${pdf.nom} téléchargé — joins-le au courriel qui s’ouvre`);
   }
 
   return (
@@ -199,6 +241,9 @@ export function GenerateurCra({ ouvert, onFermer, annee }: ProprietesGenerateurC
           </span>
           <button type="button" className={styles.bouton} onClick={imprimer}>
             Imprimer
+          </button>
+          <button type="button" className={styles.bouton} onClick={() => { void envoyer(); }}>
+            Envoyer par courriel
           </button>
           {/* Le seul fichier : le HTML autonome qu'on téléchargeait ici ne
               s'ouvrait proprement que dans un navigateur, et un client

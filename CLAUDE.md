@@ -150,6 +150,8 @@ et la passe a été faite d'un coup, sur les 31 fichiers concernés.
 des lettres de relance et des mises en demeure adressées au client, pas à
 l'utilisateur. Elles vouvoient, et c'est le contraire d'une incohérence — une
 mise en demeure tutoyée ne vaut rien.
+Le courriel qui accompagne un compte rendu (`courrielCra.ts`, lot 44) part
+chez le client lui aussi : il vouvoie.
 
 Le piège de cette passe : un `vous` de politesse et un `vous` pluriel ne se
 distinguent par aucune expression régulière, et `votre` s'accorde en genre avec

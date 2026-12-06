@@ -9,6 +9,9 @@ import { useFaits } from '../../state/store';
 import { relirePdf, titreDuPdf } from '../../test/lirePdf';
 import { FournisseurToasts } from '../components/Toasts';
 import { GenerateurCra } from './Outils.cra';
+import { ouvrirMessagerie } from '../../infra/messagerie';
+
+vi.mock('../../infra/messagerie', () => ({ ouvrirMessagerie: vi.fn() }));
 
 afterEach(cleanup);
 
@@ -346,6 +349,35 @@ describe('sortir le document', () => {
     // modèle de l'aperçu, cloisonnement compris.
     expect(textes).toContain('Tâches — Cadrage et recette');
     expect(textes.join(' ')).not.toMatch(/Beta/);
+  });
+
+  /**
+   * Lot 44 : FREEL n'expédie rien. Sans menu de partage (bureau), le PDF se
+   * télécharge et un courriel prêt s'ouvre, adressé au client opérationnel —
+   * celui qui signe —, et qui vouvoie.
+   */
+  it('envoie par courriel : PDF téléchargé et courriel prêt, adressé à qui signe', async () => {
+    const m = mission('Client Alpha', { lun: 1 });
+    const entite = m.entites[0];
+    if (entite === undefined) throw new Error('entité');
+    semer({ missions: [{ ...m, entites: [{ ...entite, email: 'signe@exemple.test' }] }] });
+    URL.createObjectURL = vi.fn(() => 'blob:x');
+    URL.revokeObjectURL = vi.fn();
+    const noms: string[] = [];
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      noms.push(this.download);
+    });
+
+    render(
+      <FournisseurToasts><GenerateurCra ouvert annee={2026} onFermer={() => {}} /></FournisseurToasts>
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Envoyer par courriel' }));
+    expect(await screen.findByText(/joins-le au courriel qui s’ouvre/, {}, { timeout: 4000 })).toBeTruthy();
+
+    expect(noms).toEqual(['CRA_2026-06_Client-Alpha.pdf']);
+    const lien = vi.mocked(ouvrirMessagerie).mock.calls.at(-1)?.[0] ?? '';
+    expect(lien.startsWith('mailto:signe@exemple.test?subject=')).toBe(true);
+    expect(decodeURIComponent(lien)).toContain('Vous trouverez en pièce jointe le compte rendu d’activité de juin 2026');
   });
 
   it('n’offre plus de fichier HTML, et garde l’impression', () => {
