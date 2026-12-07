@@ -513,3 +513,9 @@
 @media (max-width: 760px) { .indice { display: none; } }
 
 .aide { font-size: 12px; line-height: 1.5; color: var(--muted); }
+
+/* En franchise, trois tuiles (lot 43 bis) : au téléphone, sur deux colonnes,
+   la troisième resterait seule à gauche ; elle prend la ligne. */
+@media (max-width: 760px) {
+  .grille > :last-child:nth-child(3) { grid-column: 1 / -1; }
+}

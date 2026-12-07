@@ -17,6 +17,8 @@ import type { MouvementBancaire } from '../../domain/calculs/banque';
 import { libelleDuCompte } from '../../domain/calculs/comptes';
 import { BlocRapprochement } from './Achats.rapprochement';
 import { RegistreAchats } from './Achats.registre';
+
+const PoidsDesFrais = lazy(() => import('./Achats.poidsFrais').then((m) => ({ default: m.PoidsDesFrais })));
 import type { Depense } from '../../state/schema';
 import {
   type EtatRapprochement, type ProvenanceFournisseur,
@@ -169,6 +171,13 @@ export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois 
   const selection = panneau.type === 'detail' ? etat.trouver(panneau.id) : null;
   const enEdition = panneau.type === 'edition' ? etat.trouver(panneau.id)?.depense ?? null : null;
   const n = tuiles.justificatifsManquants;
+  /* En franchise, l'écran ne parle plus de TVA (F8 de l'audit produit, tranché
+     par le propriétaire le 6/12 : « comme l'audit ») : un micro en franchise
+     n'en récupère aucune, et « une dépense sans pièce ne récupère pas sa TVA »
+     lui était faux. Mais une période qui porte encore de la TVA récupérable —
+     une année où la franchise a été perdue en cours de route — la garde : on
+     ne cache pas un montant qui existe. */
+  const enFranchise = regimeTvaAu(faits, mois) === 'franchise' && etat.resume.tvaRecuperable === 0;
 
   const fermer = useCallback(() => { setPanneau({ type: 'ferme' }); setAlertePiece(null); }, []);
 
@@ -176,7 +185,9 @@ export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois 
     <>
       <Greet
         titre="Achats & justificatifs"
-        sousTitre="Une dépense sans pièce ne récupère pas sa TVA : c’est la règle, et elle n’est pas contournable."
+        sousTitre={enFranchise
+          ? 'Au micro, tes frais ne se déduisent pas : l’abattement de 34 % en tient lieu. Garde tes pièces : elles comptent si tu passes au réel.'
+          : 'Une dépense sans pièce ne récupère pas sa TVA : c’est la règle, et elle n’est pas contournable.'}
         repere={n === 0 ? 'Tout est justifié' : `${n} justificatif${n > 1 ? 's' : ''} manquant${n > 1 ? 's' : ''}`}
         actions={faits.depenses.length > 0 ? (
           <button
@@ -213,19 +224,16 @@ export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois 
             {tuiles.depenses.nombre} achat{tuiles.depenses.nombre > 1 ? 's' : ''} · TTC
           </span>
         </Tuile>
-        <Tuile libelle="TVA déductible">
-          <Montant>{eur(tuiles.tva.deductible)}</Montant>
-          {tuiles.tva.nonRecuperable > 0 && (
-            <span className={styles.tuileSous}>
-              <Montant>{eur(tuiles.tva.nonRecuperable)}</Montant> non récup. · pièce manquante
-            </span>
-          )}
-          {/* « 0 € » seul se lit comme un oubli ; en franchise, c'est la règle. */}
-          {tuiles.tva.nonRecuperable === 0 && tuiles.tva.deductible === 0
-            && regimeTvaAu(faits, mois) === 'franchise' && (
-            <span className={styles.tuileSous}>franchise : aucune TVA à déduire</span>
-          )}
-        </Tuile>
+        {!enFranchise && (
+          <Tuile libelle="TVA déductible">
+            <Montant>{eur(tuiles.tva.deductible)}</Montant>
+            {tuiles.tva.nonRecuperable > 0 && (
+              <span className={styles.tuileSous}>
+                <Montant>{eur(tuiles.tva.nonRecuperable)}</Montant> non récup. · pièce manquante
+              </span>
+            )}
+          </Tuile>
+        )}
         <Tuile libelle="À rapprocher" soulignee={tuiles.aRapprocher.total > 0}>
           {tuiles.aRapprocher.total}
           <span className={styles.tuileSous}>
@@ -238,6 +246,11 @@ export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois 
           <span className={styles.tuileSous}>à joindre avant déclaration</span>
         </Tuile>
       </div>
+
+      {/* Le poids des frais, sur l'exercice et non sur la période choisie : un
+          ordinateur acheté en juin ferait 80 % du mois. Chargé à part : il
+          porte le calcul du comparateur (barèmes, foyer). */}
+      <Suspense fallback={null}><PoidsDesFrais /></Suspense>
 
       {/* Les avertissements sont au-dessus de la liste : les mettre en bas
           reviendrait à ne les montrer qu'à ceux qui n'en ont pas besoin. */}
@@ -341,6 +354,7 @@ export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois 
                 recurrentes={recurrentes}
                 totalTtc={etat.resume.totalTtc}
                 totalTva={etat.resume.tvaRecuperable}
+                avecTva={!enFranchise}
                 comptes={faits.comptes}
                 onOuvrir={(id) => setPanneau({ type: 'detail', id })}
               />

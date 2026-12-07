@@ -1,0 +1,50 @@
+/* La jauge du poids des frais : de 0 à 34 % des recettes (l'abattement), les
+   frais en plein, l'équilibre en trait. Le 34 % au bout parce que c'est le
+   chiffre que tout le monde a en tête : la jauge montre que le basculement
+   arrive bien avant. Partagée par le comparateur et Achats. */
+.jauge { display: flex; flex-direction: column; gap: 6px; }
+
+.libelle {
+  font-size: 10.5px;
+  font-weight: 620;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-2);
+}
+
+.barre {
+  position: relative;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--bar-soft);
+}
+
+.plein {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  border-radius: 6px;
+  background: var(--amber);
+  max-width: 100%;
+}
+
+.repere {
+  position: absolute;
+  top: -6px; bottom: -6px;
+  width: 3px;
+  margin-left: -1px;
+  border-radius: 2px;
+  background: var(--text);
+}
+
+.axe {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--muted-2);
+}
+
+@media (max-width: 760px) {
+  .axeEquilibre { display: none; }
+}

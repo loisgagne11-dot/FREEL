@@ -178,8 +178,37 @@ describe('franchise en base', () => {
       depenses: [depense({ justificatifId: 'p1' })]
     });
     rendre();
-    expect(screen.getByTitle('Franchise en base')).toBeTruthy();
+    expect(screen.queryByText('TVA déductible')).toBeNull();
+    expect(screen.queryByRole('columnheader', { name: 'dont TVA' })).toBeNull();
     expect(screen.queryByText(/sans justificatif/i)).toBeNull();
+  });
+
+  /**
+   * F8, tranché le 6/12 (« comme l'audit ») : en franchise, l'écran ne parle
+   * plus de TVA. « Une dépense sans pièce ne récupère pas sa TVA » était faux
+   * pour qui n'en récupère aucune.
+   */
+  it('dit ce que les frais sont au micro, et retire tuile et colonne de TVA', () => {
+    semer({
+      entreprise: { ...faitsVides().entreprise, tvaDepuis: null },
+      depenses: [depense({ justificatifId: null })]
+    });
+    rendre();
+    expect(screen.getByText(/Au micro, tes frais ne se déduisent pas/)).toBeTruthy();
+    expect(screen.queryByText(/ne récupère pas sa TVA/)).toBeNull();
+    expect(screen.queryByText('TVA déductible')).toBeNull();
+    expect(screen.queryByRole('columnheader', { name: 'dont TVA' })).toBeNull();
+    // Une pièce manque : la tuile le dit ; le bandeau de TVA perdue ne compte
+    // que la TVA qu'une pièce aurait rendue récupérable — aucune en franchise.
+    expect(document.body.textContent).not.toContain('TVA non récupérable');
+  });
+
+  it('assujetti, garde le sous-titre, la tuile et la colonne de TVA', () => {
+    semer({ depenses: [depense({ justificatifId: 'p1' })] });
+    rendre();
+    expect(screen.getByText(/ne récupère pas sa TVA/)).toBeTruthy();
+    expect(screen.getByText('TVA déductible')).toBeTruthy();
+    expect(screen.getByRole('columnheader', { name: 'dont TVA' })).toBeTruthy();
   });
 });
 
@@ -193,8 +222,9 @@ describe('achats hors de France', () => {
       depenses: [depense({ provenance: 'ue', montantTtc: euros(120), tauxTva: ratio(0.2) })]
     });
     rendre();
+    // Le bandeau seul : en franchise, la colonne « dont TVA » n'existe plus
+    // (F8) ; le détail de la dépense redit ce qu'il faut autoliquider.
     expect(screen.getByText(/de TVA à autoliquider/i)).toBeTruthy();
-    expect(screen.getByTitle('Autoliquidation')).toBeTruthy();
   });
 });
 

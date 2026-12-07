@@ -989,3 +989,7 @@ Fonction nouvelle : le comparateur micro-BNC / déclaration contrôlée, en Simu
 ### Lot 44 (6/12) — la semaine sur le Pilote, le compte rendu par courriel
 
 Le « brief du lundi » du handoff (un courriel à 8 h) n'existait pas dans l'ancienne application ; FREEL n'a pas de service d'envoi. Ce qu'il apportait, la semaine d'un coup d'œil, est une case du Pilote : « Cette semaine », planning du lundi au vendredi et factures attendues sur le compte. Le compte rendu d'activité part par courriel sans serveur : menu « Partager » du téléphone avec le PDF, sinon lien `mailto:` (texte vouvoyé, il part chez le client) et PDF téléchargé à côté. La comparaison N−1 était déjà à l'Analyse. L'envoi de la facture reste au lot 47, en pause. Aucune fonction perdue.
+
+### Lot 43 bis (7/12) — le poids des frais sur Achats
+
+Fonction nouvelle : l'ancienne application ne disait pas à un micro-BNC ce que pèsent ses frais face à l'abattement. Achats porte une bande « Poids de tes frais · exercice N » : la jauge du comparateur (composant partagé), les frais de l'exercice rapportés aux recettes encaissées, et le point d'équilibre du comparateur (même prérempli, même calcul), avec un lien vers lui. Quand le comparateur s'abstient (ACRE dans l'année, foyer incomplet), la bande garde la jauge et dit son motif. Fonction retirée **en franchise de TVA** (décision du propriétaire du 6/12, « comme l'audit », F8) : la tuile « TVA déductible », la colonne « dont TVA » du registre et le sous-titre sur la TVA ; l'autoliquidation reste en bandeau et au détail de la dépense.

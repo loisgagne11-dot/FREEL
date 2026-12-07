@@ -5,6 +5,7 @@ import { prerempliDuComparateurReel, type PrerempliComparateurReel } from '../..
 import { anneesOuvertesAuReel, comparerMicroEtReel, type ComparaisonReel } from '../../domain/calculs/comparateurReel';
 import { euros } from '../../domain/types';
 import { Info } from './Info';
+import { JaugeFrais } from './JaugeFrais';
 import { Montant } from './Montant';
 import { Simulateur } from './Simulateur';
 import { eur } from '../format';
@@ -31,7 +32,6 @@ import styles from './ComparateurReel.module.css';
  * déduite, avis de CFE, foyer), mais modifiable : c'est un simulateur, rien
  * n'est enregistré.
  */
-const ABATTEMENT_BNC = 0.34;
 
 const enNombre = (t: string): number | null => {
   if (t.trim() === '') return null;
@@ -268,22 +268,9 @@ function Jauge({ classe, recettes, frais, comparaison }: {
   readonly comparaison: ComparaisonReel;
 }) {
   const equilibre = comparaison.fraisDEquilibre;
-  // L'échelle s'arrête à 34 % — ou plus loin si l'équilibre ou les frais y
-  // sont : un repère hors de la barre ne se lirait plus.
-  const borne = Math.max(ABATTEMENT_BNC, frais / recettes, equilibre === null ? 0 : equilibre / recettes);
-  const position = (montant: number): string => `${Math.min(100, (montant / recettes / borne) * 100)}%`;
   return (
     <div className={`${styles.jauge} ${classe ?? ''}`}>
-      <span className={vl.optionLibelle}>Poids de tes frais</span>
-      <div className={styles.barre} aria-hidden="true">
-        <div className={styles.plein} style={{ width: position(frais) }} />
-        {equilibre !== null && <div className={styles.repere} style={{ left: position(equilibre) }} />}
-      </div>
-      <div className={styles.axe} aria-hidden="true">
-        <span>0</span>
-        {equilibre !== null && <span>équilibre <Montant>{eur(equilibre)}</Montant></span>}
-        <span>34&nbsp;% · <Montant>{eur(Math.round(recettes * ABATTEMENT_BNC))}</Montant></span>
-      </div>
+      <JaugeFrais libelle="Poids de tes frais" recettes={recettes} frais={frais} equilibre={equilibre} />
       <p className={styles.phrase}>
         Tes frais&nbsp;: <strong><Montant>{eur(frais)}</Montant></strong> ({pctRond(frais / recettes)}).{' '}
         {equilibre === null
