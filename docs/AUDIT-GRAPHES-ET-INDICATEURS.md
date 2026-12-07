@@ -1493,7 +1493,7 @@ nommé ; † : éprouvée par mutation.
 
 | Nombre | Où | Avant | Maintenant |
 |---|---|---|---|
-| Poids des frais de l'exercice (montant et % des recettes encaissées) | Achats, bande sous les tuiles | Absent (seulement dans le comparateur de Simulateurs) | Frais payés de l'exercice, TVA récupérée déduite, ÷ recettes encaissées — le prérempli du comparateur (`prerempliDuComparateurReel`), année ouverte par défaut au comparateur ; ignore la période choisie |
+| Poids des frais de l'exercice (montant et % des recettes encaissées) | Achats, bande sous les tuiles | Absent (seulement dans le comparateur de Simulateurs) | Frais payés de l'exercice, TVA récupérée déduite, ÷ recettes encaissées — le prérempli du comparateur (`prerempliDuComparateurReel`), année ouverte par défaut au comparateur ; ignore la période choisie **et le filtre de compte** (« Compte perso démo » sélectionné, elle compte toujours tous les frais : l'abattement porte sur toute l'activité) |
 | Équilibre micro / réel (frais au-delà desquels le réel l'emporte) | Même bande, trait et phrase | Absent | `fraisDEquilibre` de `comparerMicroEtReel`, le même que le comparateur (test « une seule source ») ; abstention avec le motif du comparateur |
 | 34 % des recettes | Même bande, borne de la jauge | Absent | Abattement BNC × recettes encaissées |
 | TVA déductible (tuile), « dont TVA » (colonne et total du registre) | Achats | Affichés en franchise : « 0 € » et « — » | **Retirés en franchise** (F8, décision du 6/12) ; gardés si la période porte de la TVA récupérable |

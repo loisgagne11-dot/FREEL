@@ -690,6 +690,8 @@ l'affichage et la reprise.
 
 **Reste** : 43 ter (barème TNS 2027) attend la publication des taux 2027, avant juin 2027 ; le lot 32 attend l'export du propriétaire ; sécurités 60 et 61 attendent les décisions 22 et 23 ; le rapport PDF de synthèse de l'ancienne version (`exportPDFReport`) est **à arbitrer** (relevé au lot 45). Le lot 47 reste ⏸. Rien d'autre n'est faisable sans le propriétaire.
 
+**Lignée** : la session du 7/12 est au niveau 1 sur 8 (relance manuelle du propriétaire) ; sa relève a été créée après #410, contexte dépassant 250 000 jetons.
+
 **Pièges** : entrée 79,6 Ko pour 80 — au prochain ajout dans l'entrée, extraire. La démonstration et le jeu d'essai sont sous ACRE en 2026 : le comparateur et la bande d'Achats s'y abstiennent ; pour voir l'équilibre à l'écran, retoucher les faits dans `localStorage` (script jetable, hors dépôt). Aucun `Co-Authored-By` nommant un modèle (refusé).
 
 ### État de reprise (6/12, nuit tard) — à lire en premier par la session qui reprend
