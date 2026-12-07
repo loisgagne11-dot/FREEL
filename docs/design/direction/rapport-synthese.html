@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction visuelle — Rapport de synthèse (lot 66)</title>
+<!-- Maquette, pas l'application : polices d'un CDN pour que le fichier s'ouvre seul.
+     PROPOSITION soumise au propriétaire avant d'être codée (décision 29). La feuille A4 imite
+     le PDF que produirait `infra/pdf` (Helvetica, noir et gris, comme le compte rendu) : la
+     palette de l'écran ne passe pas au papier. Valeurs factices (persona Camille Demo). -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="./calme.css">
+<style>
+body{margin:0}
+.pl { padding: 32px; display: flex; flex-direction: column; gap: 24px; width: 1320px; }
+.pl h1 { margin: 0; font-size: 22px; }
+.pl .intro { font-size: 13.5px; color: var(--muted); line-height: 1.55; max-width: 900px; margin: 0; }
+.rang { display: flex; gap: 32px; align-items: flex-start; }
+.col { display: flex; flex-direction: column; gap: 8px; }
+.option { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted-2); }
+/* La feuille : A4 à 72 dpi × 1,1 — 655 × 926 px. Helvetica, comme le PDF du compte rendu. */
+.a4 { width: 655px; height: 926px; box-sizing: border-box; padding: 46px 50px; background: #fff; color: #111;
+      font-family: Helvetica, Arial, sans-serif; font-size: 11px; line-height: 1.4; box-shadow: var(--sh-1); border: 1px solid #ddd; position: relative; }
+.a4 h2 { font-size: 19px; margin: 0; }
+.a4 .sous { color: #555; margin: 3px 0 0; }
+.a4 h3 { font-size: 12px; margin: 22px 0 6px; padding-bottom: 3px; border-bottom: 1px solid #bbb; }
+.a4 table { width: 100%; border-collapse: collapse; }
+.a4 td { padding: 3px 0; vertical-align: top; }
+.a4 td:first-child { width: 58%; }
+.a4 td.m { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.a4 td.n { color: #666; font-size: 10px; padding-left: 12px; }
+.a4 .grand { font-size: 15px; font-weight: bold; }
+.a4 .abst { color: #666; font-style: italic; }
+.a4 .pied { position: absolute; left: 50px; right: 50px; bottom: 26px; font-size: 8.5px; color: #888; display: flex; justify-content: space-between; }
+.carte { width: 560px; padding: 18px 20px; border-radius: 18px; border: 1px solid var(--line); background: var(--card-a); }
+.carte table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.carte th { text-align: left; font-weight: 600; color: var(--muted); font-size: 12px; padding: 4px 6px 6px 0; border-bottom: 1px solid var(--line-2); }
+.carte td { padding: 6px 6px 6px 0; border-top: 1px solid var(--line); vertical-align: top; line-height: 1.4; }
+.carte td:first-child { color: var(--muted); }
+.non { color: var(--muted-2); text-decoration: line-through; }
+.legende { font-size: 12.5px; color: var(--muted); line-height: 1.5; max-width: 560px; margin: 0; }
+.bouton { display: inline-flex; gap: 8px; align-items: center; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--card-a); font-size: 13.5px; font-weight: 600; }
+.questions { padding: 18px 22px; border-radius: 18px; background: var(--amber-soft); font-size: 14px; line-height: 1.55; max-width: 1200px; }
+.questions h3 { margin: 0 0 6px; font-size: 15px; }
+.questions ol { margin: 0; padding-left: 20px; }
+</style>
+</head>
+<body>
+<div class="ec m-calme">
+<div class="pl">
+<h1>Rapport de synthèse en PDF — ce que l'ancien « Rapport de gestion » devient</h1>
+<p class="intro">L'ancienne version exportait une page : un score de santé, huit indicateurs, le CA comparé à N−1, les charges à payer. Le rapport revient (décision 29), mais <b>chaque chiffre est lu à la source qui le montre déjà à l'écran</b> : aucun calcul propre au papier. Là où l'écran s'abstient (◇), le rapport s'abstient aussi, avec la même phrase — jamais un zéro ni un nombre inventé. Fait technique, pas une question : le rapport est un morceau chargé au clic (l'entrée est à 79,6 Ko pour 80), et c'est un vrai PDF, écrit comme celui du compte rendu.</p>
+
+<div class="rang">
+<div class="col">
+<span class="option">La feuille — une page A4, exercice 2026 au 10 juin</span>
+<section class="a4" aria-label="Aperçu du rapport">
+  <h2>Rapport de synthèse</h2>
+  <p class="sous">Camille Demo · Exercice 2026, du 1er janvier au 10 juin · édité le 10/06/2026</p>
+
+  <h3>Ta position aujourd'hui</h3>
+  <table>
+    <tr><td>Disponible</td><td class="m grand">12 400 €</td></tr>
+    <tr><td>Tu peux te verser</td><td class="m abst">◇ À compléter : ton foyer fiscal</td></tr>
+    <tr><td>Reste à sortir (URSSAF, CFP, TVA, impôt, CFE)</td><td class="m">8 600 €</td></tr>
+    <tr><td>Autonomie au rythme des derniers mois</td><td class="m">5 mois</td></tr>
+  </table>
+
+  <h3>Ton activité</h3>
+  <table>
+    <tr><td>Chiffre d'affaires encaissé</td><td class="m"><b>41 000 €</b></td><td class="n">N−1 à date : 36 000 € (+14 %)</td></tr>
+    <tr><td>Projeté sur l'exercice</td><td class="m">88 000 €</td><td class="n">encaissé + facturé + planning</td></tr>
+    <tr><td>Taux d'occupation à ce jour</td><td class="m">42 %</td><td class="n">jours faits ÷ jours ouvrés</td></tr>
+    <tr><td>TJM effectif · TJM net</td><td class="m">500 € · 310 €</td><td class="n"></td></tr>
+    <tr><td>Ce que tu gagnes vraiment</td><td class="m">24 500 €</td><td class="n">après cotisations, impôt et frais</td></tr>
+  </table>
+
+  <h3>Tes clients</h3>
+  <table>
+    <tr><td>Créances en cours</td><td class="m">6 000 €</td><td class="n">3 factures</td></tr>
+    <tr><td>Dont en retard</td><td class="m">1 000 €</td><td class="n">1 facture, Exemple SAS, 12 jours</td></tr>
+  </table>
+
+  <h3>À déclarer, à payer — les trois prochains mois</h3>
+  <table>
+    <tr><td>30/06 · Déclaration URSSAF du 2e trimestre</td><td class="m">≈ 2 600 €</td></tr>
+    <tr><td>15/07 · Acompte d'impôt sur le revenu</td><td class="m">410 €</td></tr>
+    <tr><td>15/12 · CFE</td><td class="m abst">◇ en attente de l'avis</td></tr>
+  </table>
+
+  <h3>Impôt sur le revenu de l'exercice</h3>
+  <p class="abst">◇ À compléter : ton foyer fiscal — sans lui, l'impôt au barème n'est pas calculé, et « Tu peux te verser » s'abstient (exemple d'abstention, tel que l'écran l'affiche).</p>
+
+  <div class="pied"><span>Établi par FREEL à partir de tes saisies. Les montants marqués ≈ sont estimés, ◇ ne sont pas calculés.</span><span>1 / 1</span></div>
+</section>
+</div>
+
+<div class="col">
+<span class="option">D'où vient chaque ligne</span>
+<section class="carte" aria-label="Correspondance">
+<table>
+<tr><th>Ancien rapport</th><th>Nouveau rapport — même source que l'écran</th></tr>
+<tr><td><span class="non">Score santé /100</span></td><td>Ne revient pas : il ne mesurait rien (valeurs en dur, refusé à l'audit)</td></tr>
+<tr><td>Cash disponible</td><td>Disponible, et Tu peux te verser (Pilote)</td></tr>
+<tr><td>Charges à payer + leur liste</td><td>Reste à sortir, un seul total (décision 8) ; la liste devient les échéances des trois prochains mois (Obligations)</td></tr>
+<tr><td>CA encaissé HT · comparatif N−1</td><td>CA encaissé et projeté (case Activité) ; N−1 à date (Analyse)</td></tr>
+<tr><td>Taux de facturation</td><td>Taux d'occupation à ce jour (case Activité)</td></tr>
+<tr><td>Bénéfice net</td><td>Ce que tu gagnes vraiment (Analyse)</td></tr>
+<tr><td>TJM effectif</td><td>TJM effectif et net (Analyse)</td></tr>
+<tr><td>Autonomie</td><td>Autonomie en mois (Trésorerie)</td></tr>
+<tr><td>Factures en retard</td><td>Créances clients, dont en retard (Analyse)</td></tr>
+</table>
+</section>
+<p class="legende">Le nom du fichier : <span class="mono">rapport-synthese_2026-06-10.pdf</span>. Les ◇ et ≈ suivent l'écran : un rapport sous ACRE ou sans foyer fiscal complet le dit, il ne comble pas.</p>
+
+<span class="option" style="margin-top:14px">Le bouton — en tête de l'Analyse</span>
+<div><span class="bouton">↓ Rapport PDF</span></div>
+<p class="legende">À côté de la commande de période. Au téléphone aussi : il télécharge le fichier, comme le compte rendu.</p>
+</div>
+</div>
+
+<div class="questions">
+<h3>Questions</h3>
+<ol>
+<li><b>Pour qui ?</b> Pour toi (le rapport tutoie, comme l'application) — ou pour un tiers, banquier ou comptable (il vouvoie, et « Ce que tu gagnes vraiment » devient « Revenu après charges ») ?</li>
+<li><b>Quelle période ?</b> Celle choisie dans l'Analyse (Exercice · Trimestre · Mois · Depuis la création) — ou toujours l'exercice en cours, comme ci-dessus ?</li>
+<li><b>Le contenu</b> : une page, ces cinq blocs. Un à retirer, un à ajouter (par exemple la rentabilité par mission) ?</li>
+<li><b>« Masquer les montants »</b> : s'il est actif, le rapport sort-il quand même en clair ? (Proposition : oui — c'est un document que tu demandes, le masque protège l'écran.)</li>
+</ol>
+</div>
+</div>
+</div>
+</body>
+</html>

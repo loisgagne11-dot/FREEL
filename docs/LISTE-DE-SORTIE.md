@@ -48,6 +48,7 @@ Légende : ✅ fait · ◐ partiel · ⬜ pas fait.
 | 26 | Avec un autre logiciel, une facture « hors planning » (acompte, prestation ponctuelle, sans journée derrière) | ✅ tranché le 29/11 : **non**. « Bouton facture hors planning, inutile. Si j'ai un écart, j'ai soit une erreur dans ma facture, soit une erreur à corriger dans le planning, donc c'est ça qu'il faut. » En régie au TJM, la facture d'un mois vaut ses journées fois le tarif : une facture sans planning derrière n'existe pas, et l'offrir n'aurait servi qu'à faire taire un écart sans rien corriger. À la place : l'écart se voit sur la ligne, et ses deux gestes — voir le planning du mois, corriger la facture — le referment | Fait le 29/11, voir « l'écart entre la facture et le planning » |
 | 27 | Ce que l'Analyse fait lire (réponses à la maquette du lot 50) | ✅ répondu le 29/11, mot pour mot : « Faut juste appliquer le taux légal sur le mois concerné, donc en 2025 le taux avec l'ACRE et quand ça s'arrête revenir au taux normal et légal. » — « [Le tarif effectif] c'est inutile comme indicateur. L'info intéressante ça serait plutôt : sur mon HT de TJM, j'ai combien après toutes mes charges, que je peux me verser. Un autre indicateur utile : sur la projection de l'année, combien de jours je peux poser pour être sous mon plafond de CA. Avec une alerte si j'ai dépassé l'année N-1, et donc changement de statut. » — « Il y a deux notions : le réalisé (produit sur le mois) et l'encaissé (reçu sur le compte bancaire sur le mois). Ces infos m'intéressent. À partir de l'encaissé, on peut faire un graphe qui montre la répartition entre toutes les charges en pourcentage et valeur totale, et donc le bénéfice net après impôt. Au clic sur un composant, je vois tous les détails qui le composent. Ne pas utiliser des termes comme "net de poche", ça veut rien dire. » | Lot 50 : maquette refaite (version 2, `design/direction/analyse.html`), validée (PR #376), **codée le 29/11** (PR 2 du lot 50) |
 | 28 | Les trois planches des lots 43, 44 et 45 | ✅ répondu le 6/12, mot pour mot : « OK ». Lu comme une validation des planches telles que dessinées, ce qui a été dit au propriétaire dans la même conversation : **43** la carte de `design/direction/comparateur-reel.html` ; **44** l'option A de `pilote-semaine.html` (la case « Cette semaine » en frise) et le chiffre « attendu sur le compte cette semaine » ; **45** l'aide en panneau latéral (`raccourcis.html`), « c » pour Achats, aucun raccourci de l'ancienne version repris (`s`, `e`, `g` objectif, flèches) | Lots 43, 44, 45 |
+| 29 | Rapport PDF de synthèse de l'ancienne version (`exportPDFReport`) | ✅ répondu le 7/12 : « oui », à refaire dans la nouvelle version → **lot 66**. Écran sans maquette : planche soumise avant tout code | — |
 
 ## Dates officielles relevées (11/11/2026)
 
@@ -90,7 +91,7 @@ du compte avant tout nouveau changement de schéma, le reste avant l'ouverture.
 | 2 | 56 | **Sécurité** — la chaîne qui publie est verrouillée | ✅ fusionné le 14/11 (PR #326) ; reste les réglages du dépôt (§6), au propriétaire |
 | 3 | 57 | **Sécurité** — le compte garde la mémoire : historique côté serveur, règles durcies | ✅ fusionné le 14/11 (PR #332) ; le SQL reste à exécuter par le propriétaire |
 | 4 | 29 | « Enregistrer en brouillon » | ✅ fusionné le 14/11 (PR #335) |
-| 5 | 32 | Vérification sur les données réelles (hors dépôt) | ⬜ attend l'export du propriétaire |
+| 5 | 32 | Vérification sur les données réelles (hors dépôt) | ⬜ attend l'export du propriétaire — annoncé le 7/12 en CSV ; la sauvegarde JSON complète de l'ancienne version (`exportJSON`) lui est demandée en plus. Les deux se lisent dans le dossier temporaire de la session, rien n'en sort vers le dépôt |
 | 6 | 46 | Facture conforme 2026-2027 | ✅ fusionné le 14/11 (PR #336, schéma 22) |
 | 7 | 33 | « Reste à sortir » : un seul total | ✅ fusionné le 14/11 (PR #337) |
 | 8 | 35 | Mis de côté pour l'impôt, sur le compte personnel (redéfini, décision 17) | ✅ fusionné le 15/11 (PR #338, schéma 23) |
@@ -124,6 +125,7 @@ du compte avant tout nouveau changement de schéma, le reste avant l'ouverture.
 | 28 | 45 | Raccourcis clavier — **sans le harnais différentiel** | ✅ 6/12 — PR #409 |
 | 29 | 60 | **Sécurité** — une origine à soi, des en-têtes | ⬜ attend la décision 22 |
 | 30 | 61 | **Sécurité** — ce qu'un site public doit dire | ⬜ attend la décision 23 |
+| 30 bis | 66 | Rapport de synthèse en PDF (décision 29) : ce que l'ancien `exportPDFReport` disait, lu aux sources de la nouvelle version ; morceau chargé au clic, rien dans l'entrée | ⬜ planche soumise au propriétaire le 7/12 |
 | 31 | 30 | Contrôle visuel final, contre les maquettes de `design/direction/` : Calme et un thème sombre au moins, quatre largeurs, clavier, lecteur d'écran | ⬜ |
 | 32 | 62 | **Sécurité** — revue avant ouverture ; le propriétaire dit « on publie » | ⬜ |
 | hors plan | 63 à 65 | Comptes hébergés — seulement si la décision 21 retient le modèle B | ⬜ non engagé |
@@ -682,6 +684,16 @@ l'affichage et la reprise.
 | TVA : calendrier de la CA3 (entreprise individuelle par initiale), fin du régime simplifié au 01/01/2027 ; TVA autoliquidée d'un franchisé à la date de la CA3, en hypothèse dite | ◐ 20/11 — calculé (CIBS A161-29, CA12 au 04/05/2027 puis CA3 trimestrielle, mensuelle sur option ; acomptes au-delà de 1 000 €, sans jour inventé) et à l'écran (lot 53, phase 3 : ligne, frise, dossier, « date calculée »). Le régime de 2026 (`regimeTva`) et l'option mensuelle (`ca3Mensuelle`) se règlent dans Réglages › Fiscal, le nom de l'exploitant au Profil (lot 41). CGI 269 et les articles 66 et 196 de la directive cités sans avoir été ouverts : Légifrance et EUR-Lex refusent la lecture automatisée |
 | Barèmes restants de L10 : profil CIPAV (demande un type d'activité au schéma), plafond de revenu fiscal de référence du versement libératoire, seuils de TVA spécifiques ; mention de franchise : **faite au lot 46** (datée, sources divergentes, revérification avant le 01/01/2027) | ⬜ |
 
+### État de reprise (7/12, midi) — à lire en premier par la session qui reprend
+
+**Fait** : #410 (lot 43 bis) prête, à fusionner. **Lot 66** (rapport de synthèse en PDF, décision 29) ouvert sur `-lot66`, empilé sur `-lot43bis` : planche `docs/design/direction/rapport-synthese.html` soumise au propriétaire, **aucun code avant sa réponse**.
+
+**Décisions du propriétaire (7/12)** : rapport PDF de l'ancienne version — « oui » (décision 29, lot 66). Lot 32 : un export CSV annoncé ; la sauvegarde JSON complète lui est demandée en plus — dossier temporaire de la session seulement. Décisions 22 et 23 : expliquées, réponse attendue.
+
+**Reste** : lot 66 après la planche ; 43 ter avant juin 2027 ; lot 32 à l'arrivée des fichiers ; 60 et 61 après les décisions 22 et 23 ; lot 47 ⏸.
+
+**Pièges** : le morceau différé le plus lourd (Outils) est à 35,6 Ko pour 40 depuis le lot 43 bis (calcul du comparateur partagé), l'entrée à 79,6 Ko pour 80 — le rapport sera un morceau à part, chargé au clic, jamais dans l'un ni dans l'autre.
+
 ### État de reprise (7/12) — à lire en premier par la session qui reprend
 
 **Fait** : #407 (lot 43), #408 (lot 44), #409 (lot 45) **fusionnées**. **#410** (lot 43 bis : poids des frais sur Achats ; en franchise, ni tuile ni colonne ni sous-titre de TVA) — branche `-lot43bis`.
@@ -1007,7 +1019,7 @@ le test mord.
 | Onboarding de première ouverture | ✅ | Accueil et bandeau de démonstration | 26 |
 | Recherche globale | ✅ | ⌘K / Ctrl K : factures (brouillons compris), clients, missions, dépenses ; montant par valeur | 6 |
 | Raccourcis clavier | ✅ | `?` aide, `/` et Ctrl K recherche, `n` Nouveau, `g` + lettre pour chaque écran ; interrupteur dans Réglages › Affichage ; aucun au téléphone | 45 |
-| Rapport PDF de synthèse (`exportPDFReport` de l'ancienne version) | ⬜ à arbitrer | Absent : relevé au lot 45 en retirant sa touche `e` ; l'Analyse et le compte rendu en tiennent lieu à l'écran, aucun document d'ensemble ne s'exporte | — |
+| Rapport PDF de synthèse (`exportPDFReport` de l'ancienne version) | ⬜ lot 66 | Absent : relevé au lot 45 en retirant sa touche `e` ; à refaire (décision 29, 7/12) — planche d'abord | 66 |
 | Conseils automatiques (`getInsights`) | ⬜ | Aucun | 36 |
 | Écart du CA encaissé de l'année : quelle ligne l'explique | ⬜ à vérifier | Données réelles du propriétaire, hors dépôt (décision 12) | 32 |
 | Reprise de l'ancienne application à refaire | ⬜ à vérifier | Action du propriétaire ; la répartition jour par jour entre clients d'une mission n'est pas reprise (lot 31) | 31, 32 |
