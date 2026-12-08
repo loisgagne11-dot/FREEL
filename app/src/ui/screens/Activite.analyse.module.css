@@ -541,7 +541,7 @@
 
 /* ── La commande de période (planche `analyse-periodes.html`) ──────────────── */
 .commande { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.pas { display: inline-flex; align-items: center; gap: 4px; }
+.pas { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; }
 .pas b { min-width: 120px; text-align: center; font-weight: 650; color: var(--text); }
 .fleche {
   display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px;
@@ -571,3 +571,4 @@
 }
 .champRapport select { font: inherit; color: var(--text); background: none; border: 0; min-height: 36px; max-width: 60%; }
 @media (max-width: 600px) { .boutonRapport { width: 100%; } }
+.questionRapport { margin: 0 0 12px; }

@@ -128,7 +128,7 @@ du compte avant tout nouveau changement de schéma, le reste avant l'ouverture.
 | 28 | 45 | Raccourcis clavier — **sans le harnais différentiel** | ✅ 6/12 — PR #409 |
 | 29 | 60 | **Sécurité** — une origine à soi, des en-têtes | ⏸ reporté le 7/12 (décision 22) — dû avant toute ouverture au public |
 | 30 | 61 | **Sécurité** — ce qu'un site public doit dire | ⏸ reporté le 7/12 (décision 23) — dû avant toute ouverture au public |
-| 30 bis | 66 | Rapport de synthèse en PDF (décision 29) : ce que l'ancien `exportPDFReport` disait, lu aux sources de la nouvelle version ; morceau chargé au clic, rien dans l'entrée | ⬜ planche validée le 8/12 (décisions 30 et 31) — à coder |
+| 30 bis | 66 | Rapport de synthèse en PDF (décision 29) : ce que l'ancien `exportPDFReport` disait, lu aux sources de la nouvelle version ; morceau chargé au clic, rien dans l'entrée | ✅ 8/12 — PR #411 : sélecteur `rapportDeSynthese`, balance du compte pro, modèle et PDF, fenêtre de période ; ≈, ◇, − empruntés à Symbol |
 | 31 | 30 | Contrôle visuel final, contre les maquettes de `design/direction/` : Calme et un thème sombre au moins, quatre largeurs, clavier, lecteur d'écran | ⬜ |
 | 32 | 62 | **Sécurité** — revue avant ouverture ; le propriétaire dit « on publie » | ⏸ ne peut passer tant que les lots 60 et 61 ne sont pas faits |
 | hors plan | 63 à 65 | Comptes hébergés — seulement si la décision 21 retient le modèle B | ⬜ non engagé |
@@ -1038,7 +1038,7 @@ le test mord.
 | Onboarding de première ouverture | ✅ | Accueil et bandeau de démonstration | 26 |
 | Recherche globale | ✅ | ⌘K / Ctrl K : factures (brouillons compris), clients, missions, dépenses ; montant par valeur | 6 |
 | Raccourcis clavier | ✅ | `?` aide, `/` et Ctrl K recherche, `n` Nouveau, `g` + lettre pour chaque écran ; interrupteur dans Réglages › Affichage ; aucun au téléphone | 45 |
-| Rapport PDF de synthèse (`exportPDFReport` de l'ancienne version) | ⬜ lot 66 | Absent : relevé au lot 45 en retirant sa touche `e` ; à refaire (décision 29, 7/12) — planche d'abord | 66 |
+| Rapport PDF de synthèse (`exportPDFReport` de l'ancienne version) | ✅ lot 66 | « Rapport PDF » en tête de l'Analyse, fenêtre de période, PDF chargé au clic (décisions 29 à 31) | 66 |
 | Conseils automatiques (`getInsights`) | ⬜ | Aucun | 36 |
 | Écart du CA encaissé de l'année : quelle ligne l'explique | ⬜ à vérifier | Données réelles du propriétaire, hors dépôt (décision 12) | 32 |
 | Reprise de l'ancienne application à refaire | ⬜ à vérifier | Action du propriétaire ; la répartition jour par jour entre clients d'une mission n'est pas reprise (lot 31) | 31, 32 |

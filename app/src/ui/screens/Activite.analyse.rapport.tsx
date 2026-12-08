@@ -22,11 +22,11 @@ import st from './Activite.analyse.module.css';
  * des ouvertures de l'Analyse ne demandent aucun rapport.
  */
 
-const PAS: readonly { readonly pas: Pas; readonly nom: string }[] = [
-  { pas: 'exercice', nom: 'Exercice' },
-  { pas: 'trimestre', nom: 'Trimestre' },
-  { pas: 'mois', nom: 'Mois' },
-  { pas: 'creation', nom: 'Depuis la création' }
+const PAS: readonly { readonly pas: Pas; readonly nom: string; readonly court: string }[] = [
+  { pas: 'exercice', nom: 'Exercice', court: 'Exercice' },
+  { pas: 'trimestre', nom: 'Trimestre', court: 'Trim.' },
+  { pas: 'mois', nom: 'Mois', court: 'Mois' },
+  { pas: 'creation', nom: 'Depuis la création', court: 'Création' }
 ];
 
 /** Au plus cinq ans de mois : au-delà, la liste ne se parcourt plus. */
@@ -96,13 +96,15 @@ function FenetreRapport(
         </div>
       )}
     >
+      {/* Le volet du téléphone tait son titre (sa poignée ferme) : la question se pose ici. */}
+      {telephone && <p className={`${st.titreCarte} ${st.questionRapport}`} aria-hidden="true">Rapport de synthèse — quelle période&nbsp;?</p>}
       <div className={st.segment} role="group" aria-label="Période du rapport">
         {PAS.map((x) => (
           <button
             key={x.pas} type="button" className={st.option} aria-pressed={x.pas === choisie.pas}
             onClick={() => setChoisie(periodeDuMois(x.pas, choisie.debut))}
           >
-            {x.nom}
+            {telephone ? x.court : x.nom}
           </button>
         ))}
       </div>

@@ -170,6 +170,11 @@ const VUES = [
   { hash: '#/activite/analyse', nom: 'activite-analyse-creation', recharger: true,
     avantDOuvrir: 'h2:has-text("Rentabilité par mission")', ouvrir: ['Depuis la création'],
     attendre: 'text=Sans objet depuis la création' },
+  /* Le rapport de synthèse (lot 66, planche `rapport-synthese.html`) : sa
+     fenêtre de période, qui ne s'ouvre qu'au clic sur « Rapport PDF ». */
+  { hash: '#/activite/analyse', nom: 'activite-analyse-rapport', recharger: true,
+    avantDOuvrir: 'h2:has-text("Rentabilité par mission")', ouvrir: ['Rapport PDF'],
+    attendre: '[role="dialog"] select', cadre: true },
   /* APRÈS l'Analyse, et pas juste après l'onglet Compte rendu : cliquer
      l'onglet écrit déjà `#/activite/compte-rendu`, et une adresse identique
      ne change rien — l'atelier ne s'ouvrait pas. Il s'ouvre quand on vient
