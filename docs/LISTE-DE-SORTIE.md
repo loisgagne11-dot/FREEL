@@ -91,7 +91,7 @@ du compte avant tout nouveau changement de schéma, le reste avant l'ouverture.
 | 3 | 57 | **Sécurité** — le compte garde la mémoire : historique côté serveur, règles durcies | ✅ fusionné le 14/11 (PR #332) ; le SQL reste à exécuter par le propriétaire |
 | 4 | 29 | « Enregistrer en brouillon » | ✅ fusionné le 14/11 (PR #335) |
 | 5 | 32 | Vérification sur les données réelles (hors dépôt) | ⬜ attend l'export du propriétaire |
-| 5 bis | 32 bis | Import de relevé CSV : la retenue à la source (`tax`, `fee`) déduite du montant | ✅ 8/12 — trouvé sur le relevé réel du propriétaire : le solde reconstitué dépassait le sien de la somme des retenues ; il tombe au centime depuis (solde confirmé par le propriétaire). Test factice de même forme, deux mutations qui tombent |
+| 5 bis | 32 bis | Import de relevé CSV : la retenue à la source (`tax`, `fee`) déduite du montant | ✅ 8/12 — trouvé sur le relevé réel du propriétaire : le solde reconstitué dépassait le sien de la somme des retenues ; il tombe au centime depuis (solde confirmé par le propriétaire). Test factice de même forme, deux mutations qui tombent. **Limite** : l'empreinte d'une opération contient son montant ; une ligne à retenue importée AVANT le correctif (montant brut) n'est pas reconnue à la réimport — doublon, et son « ignorée » ne suit pas. À traiter si le propriétaire a déjà importé un tel relevé (question posée le 8/12) |
 | 6 | 46 | Facture conforme 2026-2027 | ✅ fusionné le 14/11 (PR #336, schéma 22) |
 | 7 | 33 | « Reste à sortir » : un seul total | ✅ fusionné le 14/11 (PR #337) |
 | 8 | 35 | Mis de côté pour l'impôt, sur le compte personnel (redéfini, décision 17) | ✅ fusionné le 15/11 (PR #338, schéma 23) |
