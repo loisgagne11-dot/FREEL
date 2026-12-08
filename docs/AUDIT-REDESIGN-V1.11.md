@@ -2018,3 +2018,10 @@ D'après `direction/pilote-activite.html`, `analyse-periodes.html` et `lot52quat
 | Activité › Analyse, commande de période | Pas (Exercice · Trimestre · Mois · Depuis la création) et flèches | Bouton « Rapport PDF » au bout de la commande, d'après `design/direction/rapport-synthese.html` validée (décisions 30 et 31) ; les flèches se calent à droite, à côté de lui ; au téléphone, pleine largeur sous les flèches | ✅ |
 | Fenêtre « Rapport de synthèse — quelle période ? » | — | Les quatre pas de l'Analyse et la liste des périodes lisibles, ouverte sur celle que l'écran montre ; « Annuler », « Télécharger le PDF ». Fenêtre centrée de 420 px comme `.dlg` de la planche — variante `fenetre` de `Sheet`, même piège de focus — ; volet au téléphone | ✅ |
 | Le PDF | — | Feuille A4 de la planche : Helvetica, noir et gris, cinq blocs avec leur portée à droite, pied légendé à gauche et numéroté à droite | ✅ relu en image (`pdftoppm`), exercice 2026 et T2 2025 |
+
+## Lot 67 (8/12) — la TVA de l'année du passage
+
+| Zone | Avant | Après | État |
+|---|---|---|---|
+| Obligations › dossier de TVA | « À payer — » sans raison quand le montant ne se calculait pas (jamais arrivé avant ce lot) | Sous le pied, « ◇ » et le motif, dans le style `refus` déjà employé par le dossier URSSAF | ✅ test nommé |
+| Obligations › déclaration initiale de CFE, Simulateurs › carte CFE | « l'omettre fait perdre l'exonération de première année » | Phrase sourcée : CGI 1477 (la base), 1478 II (année de création, base réduite de moitié) | ✅ |

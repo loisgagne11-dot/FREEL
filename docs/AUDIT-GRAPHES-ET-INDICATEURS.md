@@ -1514,3 +1514,11 @@ Le rapport ne calcule rien qu'un écran ne montre déjà, sauf la balance. Chaqu
 | Reste à sortir | aujourd'hui | `resteASortir` (décision 31) |
 | Tu peux te verser | aujourd'hui | Versable du Pilote (`etatPilote`) ; ◇ foyer fiscal incomplet ; « Rien » quand le disponible est négatif (décision 31) |
 | Franchise, seuil majoré, plafond micro | année civile de la période | `seuilsDeLAnnee` ; projeté de l'année face au plafond (≈, `projete`, le « CA projeté 31/12 » du Pilote : 42 090 € sur la démonstration) ; une année close se lit au 31 décembre, sans projection |
+
+## Lot 67 — La TVA de l'année du passage (8/12)
+
+| Nombre | Où | Avant | Maintenant |
+|---|---|---|---|
+| Montant de la CA12 (et d'une CA3) | Obligations, liste et dossier ; Pilote, « À déclarer, à payer » | « ≈ 0 € » quand des encaissements d'après le passage à la TVA n'avaient pas de TVA saisie | **◇** et le motif, pièces nommées (`montantDuDossierTva`) ; le paiement reste attendu |
+| Acomptes de TVA de juillet et de décembre | Obligations, Pilote | Absents quand la base de l'an passé s'estimait à zéro ; sans montant (« sur ton espace professionnel ») ; dus au-delà de 1 000 € | Présents dès 1 000 € (CGI 287, 3) ; montant ≈ 55 % / 40 % de la TVA de l'an passé, ◇ quand celle-ci ne se calcule pas |
+| Provision de TVA du Pilote | Pilote, disponible | Compte pour zéro un encaissement sans TVA saisie | **Inchangé** — inscrit au lot 69 |

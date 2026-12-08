@@ -579,6 +579,9 @@ function DossierTva({ obligation: o, aujourdhui, onSaisir, onRegistre }: Proprie
           ? <button type="button" className={styles.lienVert} onClick={() => onRegistre('tva')}>Les lignes de la déclaration</button>
           : undefined}
       />
+      {/* Le montant qui ne se calcule pas dit pourquoi, pièces nommées (lot 67) :
+          « — » seul laissait croire à une déclaration néant. */}
+      {o.montant?.statut === 'refuse' && <p className={g.refus}>◇ {o.montant.motif}</p>}
       {bornes !== null && o.declaration !== undefined && (
         <DeclarerLe
           nature={bornes.nature}

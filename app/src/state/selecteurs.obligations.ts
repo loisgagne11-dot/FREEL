@@ -39,6 +39,7 @@ import {
   caEncaisseAnnee, periodesUrssafEffectives, recettesEncaissees, regimeDe, regimeTvaAu, sousAcreLe, vlAu
 } from './selecteurs';
 import { dossierTvaDuTrimestre } from './selecteurs.dossierTva';
+import type { DossierTva } from '../domain/calculs/dossierTva';
 import { soldeImpotPrevuDe } from './selecteurs.impotCalendrier';
 
 /**
@@ -317,6 +318,40 @@ function des(faits: Faits, jusquA: Mois, aujourdhui: DateISO): readonly Prevue[]
    TVA — CA12 et acomptes, CA3, TVA autoliquidée d'un franchisé
    ───────────────────────────────────────────────────────────────────────── */
 
+/**
+ * Le montant d'un dossier de TVA, ou l'abstention quand il ne se calcule pas.
+ *
+ * Une facture émise en franchise n'a pas de TVA saisie, et c'est juste —
+ * jusqu'au jour où le seuil est franchi. Encaissée APRÈS ce passage, elle
+ * doit la TVA, que la facture l'ait portée ou non. Le dossier comptait ces
+ * encaissements pour zéro : l'année du dépassement d'un utilisateur réel
+ * s'estimait à « ≈ 0 € », la CA12 comme la base des acomptes de l'année
+ * suivante, que l'application taisait du même coup (lot 67, 8/12). On
+ * s'abstient, en nommant les pièces (invariant 3).
+ *
+ * Le passage se lit au mois (`regimeTvaAu`) : un encaissement de franchise
+ * reçu le même mois, avant le franchissement, est compté parmi les pièces à
+ * vérifier — une de trop plutôt qu'une TVA perdue.
+ */
+export function montantDuDossierTva(
+  faits: Faits, d: DossierTva, base: Omit<Extract<Resolution<Euros>, { statut: 'hypothese' }>, 'valeur' | 'statut'>
+): Resolution<Euros> {
+  const inconnues = d.encaissementsSansTva.filter((p) => regimeTvaAu(faits, moisDe(p.encaisseeLe)) === 'assujetti');
+  if (inconnues.length > 0) {
+    const pieces = inconnues.map((p) => `n° ${p.numero} encaissée le ${p.encaisseeLe.slice(8, 10)}/${p.encaisseeLe.slice(5, 7)}/${p.encaisseeLe.slice(0, 4)}`);
+    return {
+      statut: 'refuse',
+      motif: `${inconnues.length > 1 ? `${inconnues.length} encaissements reçus` : 'Un encaissement reçu'} après ton passage à la TVA `
+        + `${inconnues.length > 1 ? 'n’ont' : 'n’a'} pas de TVA connue (${pieces.join(', ')}) : la TVA y est due, `
+        + 'que la facture l’ait portée ou non. Le montant ne se calcule pas sans elle.'
+    };
+  }
+  return { statut: 'hypothese', valeur: d.aPayer, ...base };
+}
+
+/** La part d'un acompte du régime simplifié : 55 % en juillet, 40 % en décembre (CGI 287, 3). */
+const PART_ACOMPTE: Readonly<Record<7 | 12, number>> = { 7: 0.55, 12: 0.4 };
+
 function tva(faits: Faits, depuis: Mois, jusquA: Mois, aujourdhui: DateISO): readonly Prevue[] {
   const e = faits.entreprise;
   const maintenant = new Date(`${aujourdhui}T12:00:00`);
@@ -338,7 +373,8 @@ function tva(faits: Faits, depuis: Mois, jusquA: Mois, aujourdhui: DateISO): rea
     const declaration = etapeDatee(limite, depot, aujourdhui, {
       ...commun, faite: fait !== undefined, faiteLe: fait?.declareeLe ?? null
     });
-    const aPayer = montant !== null && montant.statut !== 'refuse' && montant.valeur > 0;
+    // Un montant refusé est une TVA inconnue, pas nulle : le paiement reste attendu.
+    const aPayer = montant !== null && (montant.statut === 'refuse' || montant.valeur > 0);
     prevues.push({
       cle: `tva:${depot}`,
       obligation: {
@@ -368,10 +404,12 @@ function tva(faits: Faits, depuis: Mois, jusquA: Mois, aujourdhui: DateISO): rea
       const d = dossier(`${annee}-01-01`, `${annee}-12-31`);
       const limite = limiteCa12(annee);
       const fait = declaree(faits, 'ca12', String(annee));
-      const montant: Resolution<Euros> = {
-        statut: 'hypothese', valeur: d.aPayer, verifieLe: VERIFIE_LE, depuis: `${annee}-12` as Mois,
+      const montant = montantDuDossierTva(faits, d, {
+        verifieLe: VERIFIE_LE, depuis: `${annee}-12` as Mois,
         source: 'estimé sur tes encaissements et tes achats de l’année, avant déduction des acomptes versés'
-      };
+      });
+      // Une TVA inconnue n'est pas une TVA nulle : le paiement reste attendu.
+      const aPayerCa12 = montant.statut === 'refuse' || montant.valeur > 0;
       const mois = `${annee + 1}-05` as Mois;
       prevues.push({
         cle: `tva:${limite.statut === 'refuse' ? mois : limite.valeur.slice(0, 7)}`,
@@ -385,7 +423,7 @@ function tva(faits: Faits, depuis: Mois, jusquA: Mois, aujourdhui: DateISO): rea
           declaration: etapeDatee(limite, mois, aujourdhui, {
             ouverture: `${annee + 1}-01-01` as DateISO, faite: fait !== undefined, faiteLe: fait?.declareeLe ?? null
           }),
-          ...(d.aPayer > 0
+          ...(aPayerCa12
             ? {
               paiement: etapeDatee(limite, mois, aujourdhui, {
                 ouverture: `${annee + 1}-01-01` as DateISO, declarationFaite: fait !== undefined
@@ -396,22 +434,35 @@ function tva(faits: Faits, depuis: Mois, jusquA: Mois, aujourdhui: DateISO): rea
         }
       });
       // Les acomptes de juillet et de décembre, quand la TVA de l'année
-      // précédente dépassait le seuil. Aucun en 2027 : le régime n'existe plus.
-      const precedente = dossier(`${annee - 1}-01-01`, `${annee - 1}-12-31`).aPayer;
-      if (precedente > SEUIL_ACOMPTES_SIMPLIFIE) {
+      // précédente atteint le seuil. Aucun en 2027 : le régime n'existe plus.
+      // Une base inconnue ne les tait pas : c'est en les taisant que
+      // l'application a laissé un utilisateur deviner son acompte (lot 67).
+      const precedente = montantDuDossierTva(faits, dossier(`${annee - 1}-01-01`, `${annee - 1}-12-31`), {
+        verifieLe: VERIFIE_LE, depuis: `${annee - 1}-12` as Mois, source: ''
+      });
+      if (precedente.statut === 'refuse' || precedente.valeur >= SEUIL_ACOMPTES_SIMPLIFIE) {
         for (const m of [7, 12] as const) {
           const moisAcompte = `${annee}-${String(m).padStart(2, '0')}` as Mois;
+          const part = PART_ACOMPTE[m];
           prevues.push({
             cle: `tva:${moisAcompte}`,
             obligation: {
               id: `tva-acompte-${moisAcompte}`, nature: 'tva', dossier: 'tva',
               libelle: `TVA, acompte ${deMois(moisAcompte)} ${annee}`,
-              detail: 'Régime simplifié : le montant est sur ton espace professionnel.',
+              detail: `Régime simplifié : ${Math.round(part * 100)} % de la TVA due pour ${annee - 1} ; `
+                + 'le montant qui fait foi est sur ton espace professionnel.',
               periode: moisAcompte,
               paiement: etapeDatee(limiteAcompteSimplifie(annee, m), moisAcompte, aujourdhui, {
                 ouverture: premierJour(moisAcompte)
               }),
-              montant: null, saisies: []
+              montant: precedente.statut === 'refuse'
+                ? { statut: 'refuse', motif: `Il dépend de ta TVA ${annee - 1}, qui ne se calcule pas. ${precedente.motif}` }
+                : {
+                  statut: 'hypothese', valeur: euros(Math.round(precedente.valeur * part * 100) / 100),
+                  verifieLe: VERIFIE_LE, depuis: moisAcompte,
+                  source: `CGI 287, 3 : ${Math.round(part * 100)} % de la taxe due pour ${annee - 1}, sur l’estimation de FREEL — dispense sous 1 000 €`
+                },
+              saisies: []
             }
           });
         }
@@ -435,10 +486,10 @@ function tva(faits: Faits, depuis: Mois, jusquA: Mois, aujourdhui: DateISO): rea
           periode, tous,
           trimestriel ? `TVA, ${periode.slice(5)} ${annee} (CA3)` : `TVA, ${nomDuMois(periode)} ${annee} (CA3)`,
           trimestriel ? 'Réel normal trimestriel.' : 'Réel normal mensuel.',
-          aVenir && d.aPayer === 0 ? null : {
-            statut: 'hypothese', valeur: d.aPayer, verifieLe: VERIFIE_LE, depuis: tous[tous.length - 1] as Mois,
+          aVenir && d.aPayer === 0 && d.encaissementsSansTva.length === 0 ? null : montantDuDossierTva(faits, d, {
+            verifieLe: VERIFIE_LE, depuis: tous[tous.length - 1] as Mois,
             source: 'estimé sur tes encaissements et tes achats de la période'
-          }
+          })
         );
       }
     }
@@ -566,8 +617,11 @@ function cfe(faits: Faits, depuis: Mois, jusquA: Mois, aujourdhui: DateISO): rea
         cle: `cfe-1447c:${annee}`,
         obligation: obligationCfe(d1447, {
           libelle: 'Déclaration initiale de CFE (1447-C)',
-          detail: 'C’est elle qui établit ta base d’imposition ; l’omettre fait perdre l’exonération '
-            + 'de première année.',
+          // « L'omettre fait perdre l'exonération de première année » : aucun
+          // texte relu ne le dit (lot 67, 8/12) — l'année de création est hors
+          // CFE par la loi, pas par la déclaration. Reste ce qui est sourcé.
+          detail: 'C’est elle qui établit ta base d’imposition (CGI 1477). L’année de création n’est pas '
+            + 'imposée ; la première année d’imposition, la base est réduite de moitié (CGI 1478 II).',
           declaration: etapeDatee(publie(d1447.date, 'CGI 1477 — avant le 1ᵉʳ janvier qui suit la création'),
             d1447.date.slice(0, 7) as Mois, aujourdhui, { faite: fait !== undefined, faiteLe: fait?.declareeLe ?? null })
         })

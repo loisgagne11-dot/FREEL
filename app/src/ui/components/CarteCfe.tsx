@@ -202,7 +202,7 @@ function phrase(regime: RegimeCfe, annee: number): string {
     case 'exonere-creation':
       return `Année de création : tu es exonéré de CFE pour ${annee}. Pense en revanche `
         + 'à déposer la déclaration initiale 1447-C avant le 31 décembre — c’est elle qui '
-        + 'établit ta base, et l’omettre fait perdre l’exonération de première année.';
+        + 'établit ta base (CGI 1477).';
     case 'base-reduite-moitie':
       return 'Première année d’imposition : ta base est réduite de moitié. La CFE est '
         + 'due, pour un montant deux fois moindre.';

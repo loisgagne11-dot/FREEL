@@ -509,6 +509,7 @@ chiffre faux.
 |---|---|---|
 | Provision d'impôt répartie par mois (`addIRMonthlyProvisions`) | 🟢 | L'ancienne posait une ligne « IR Estimé » par mois encaissé, au prorata du CA HT. La nouvelle déplie la provision mois par mois (encaissé, impôt du mois, acomptes prélevés, à garder fin de mois) ; le dernier mois retombe sur la provision du jour, acomptes appelés compris. Pas de case « payé » par mois : c'est l'acompte saisi qui règle, pas la ligne de provision |
 | Solde de l'avis d'impôt | 🟢 nouveau | Saisi tel qu'il est écrit (reste à payer) ; découpé selon la règle officielle — une fois sous 300 €, quatre prélèvements de septembre à décembre au-delà, deux pour un avis tardif ; enregistré sur l'exercice qu'il règle |
+| Acomptes de TVA du régime simplifié (juillet, décembre) | 🟢 nouveau (lot 67) | L'ancienne n'en avait pas. Dus dès 1 000 € de TVA l'an passé (CGI 287, 3), montant ≈ 55 % / 40 % ; présents même quand l'année du passage à la TVA ne se calcule pas, montant ◇ — la CA12 de cette année s'abstient en nommant les encaissements sans TVA |
 | Première année BNC, puis l'automne suivant | 🟢 nouveau | Aucun acompte la première année ; à l'automne suivant, solde de N-1 et acomptes de N les mêmes mois, chacun sur son exercice — test d'intégration de bout en bout |
 | Solde estimé de l'an passé dans la frise | 🟢 nouveau | Aux dates officielles, tant que l'avis manque |
 
