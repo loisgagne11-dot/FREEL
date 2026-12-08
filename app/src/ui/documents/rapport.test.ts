@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { chargerJeu, faitsAu, le } from '../../test/jeu-d-essai';
 import { relirePdf, titreDuPdf } from '../../test/lirePdf';
 import { periodeCourante } from '../../state/selecteurs.periode';
+import { mois } from '../../domain/types';
 import { rapportDeSynthese } from '../../state/selecteurs.rapport';
 import { modeleDuRapport } from './modeleRapport';
 import { fichierDuRapport } from './rapport';
@@ -49,5 +50,14 @@ describe('le rapport de synthèse en PDF (lot 66)', () => {
     expect(benefice('exercice')?.valeur).not.toMatch(/≈/u);
     expect(benefice('exercice')?.notes ?? []).toEqual([]);
     expect(benefice('trimestre')?.notes?.[0]).toMatch(/^◇ Réparti/u);
+  });
+
+  // L'avis face au plafond (planche du tour 2) : le projeté de l'année, sur
+  // une année ouverte ; une année close n'a plus rien à projeter.
+  it('donne le projeté face au plafond, sur l’année en cours seulement', () => {
+    const plafond = (p: ReturnType<typeof periodeCourante>) => modeleDuRapport(ESSAI, rapportDeSynthese(ESSAI, p, JUIN))
+      .blocs.at(-1)?.lignes.find((l) => l.libelle.startsWith('Plafond'))?.notes ?? [];
+    expect(plafond(periodeCourante('exercice', JUIN)).some((n) => /projetés sur l’année/u.test(n))).toBe(true);
+    expect(plafond({ pas: 'exercice', debut: mois('2025-01') }).some((n) => /projetés/u.test(n))).toBe(false);
   });
 });

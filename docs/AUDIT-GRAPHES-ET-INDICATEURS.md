@@ -1505,7 +1505,7 @@ Le rapport ne calcule rien qu'un écran ne montre déjà, sauf la balance. Chaqu
 | Nombre | Portée | Source |
 |---|---|---|
 | CA réalisé, CA encaissé hors taxes | période | `realiseEtEncaisse` sur `moisDessines`, comme la carte « Chiffre d'affaires réalisé et encaissé » ; un test vérifie que l'encaissé égale celui de la composition du bénéfice, sur les quatre pas |
-| Bénéfice net après cotisations, frais et impôt | période | `beneficeNetDeLaPeriode` (héros de l'Analyse) ; « avant impôt » et ◇ quand l'impôt ne se calcule pas ; ≈ quand la CFE est répartie |
+| Bénéfice net après cotisations, frais et impôt | période | `beneficeNetDeLaPeriode` (héros de l'Analyse) ; « avant impôt » et ◇ quand l'impôt ne se calcule pas ; montant sans marque, et « ◇ Réparti » sur un trimestre ou un mois en hypothèse — la règle du héros |
 | **Balance** — entrées moins sorties du compte, TVA comprise | période | **Nouveau** (décision 31) : `balanceDuComptePro`, somme de `moisConstate` (Trésorerie) sur les mois de la période ; le mois en cours compte ce qui est daté. Mutation : retirer les sorties fait tomber deux tests nommés |
 | Taux d'occupation, fin des jours signés | aujourd'hui | `activiteDeLAnnee` (case Activité du Pilote) |
 | Clients qui t'ont payé | période | `poidsParClientEntre` (carte « CA encaissé par client ») — libellé aligné sur la source : des clients encaissés, pas facturés |
@@ -1513,4 +1513,4 @@ Le rapport ne calcule rien qu'un écran ne montre déjà, sauf la balance. Chaqu
 | Obligations en retard | aujourd'hui | `obligationsATraiter` puis `signeDe === 'en_retard'`, le décompte du titre d'Obligations |
 | Reste à sortir | aujourd'hui | `resteASortir` (décision 31) |
 | Tu peux te verser | aujourd'hui | Versable du Pilote (`etatPilote`) ; ◇ foyer fiscal incomplet ; « Rien » quand le disponible est négatif (décision 31) |
-| Franchise, seuil majoré, plafond micro | année civile de la période | `seuilsDeLAnnee` ; une année close se lit au 31 décembre, sans projection |
+| Franchise, seuil majoré, plafond micro | année civile de la période | `seuilsDeLAnnee` ; projeté de l'année face au plafond (≈, `projete`, le « CA projeté 31/12 » du Pilote : 42 090 € sur la démonstration) ; une année close se lit au 31 décembre, sans projection |

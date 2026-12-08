@@ -231,6 +231,9 @@ function blocSeuils(r: RapportDeSynthese, faits: Faits): BlocRapport {
       valeur: `${Math.round((plafond.encaisse / plafond.seuil) * 100)} % atteint`,
       notes: [
         ...noteDeSeuil(plafond, r.anneeClose),
+        // L'avis face au plafond (décision 30), lu au CA projeté du Pilote :
+        // encaissé de l'année plus factures envoyées et planning signé.
+        ...(r.anneeClose ? [] : [`≈ ${eur(s.projete)} projetés sur l’année, ${s.projete > plafond.seuil ? 'au-dessus' : 'en dessous'} du plafond.`]),
         'Dépassé deux années de suite, il fait sortir du régime micro au 1er janvier suivant.'
       ]
     });

@@ -692,7 +692,7 @@ l'affichage et la reprise.
 
 **Ce bloc vit sur la branche `claude/orchestration-redesign-screens-0ee3sz-lot66`** (PR **#411**) tant qu'elle n'est pas fusionnée : `git fetch origin` puis `git checkout` de cette branche avant de lire.
 
-**Fait** : #410 (lot 43 bis) et #412 (lot 32 bis) fusionnées. **Lot 66 codé** (#411) : « Rapport PDF » en tête de l'Analyse, fenêtre centrée (variante `fenetre` de `Sheet`, volet au téléphone), `rapportDeSynthese` + `balanceDuComptePro` (seul calcul neuf, somme de `moisConstate`), modèle `modeleRapport.ts`, dessin `rapportPdf.ts`, morceau chargé au clic. PDF de démonstration confronté à l'écran nombre par nombre. Écarts de contenu gardés : seuil majoré sur sa propre ligne ; « Clients qui t'ont payé » (la source compte l'encaissé) ; factures, obligations et versable lus à aujourd'hui même pour une période passée.
+**Fait** : #410 (lot 43 bis) et #412 (lot 32 bis) fusionnées. **Lot 66 prêt, en attente de fusion** (#411) : « Rapport PDF » en tête de l'Analyse, fenêtre centrée (variante `fenetre` de `Sheet`, volet au téléphone), `rapportDeSynthese` + `balanceDuComptePro` (seul calcul neuf, somme de `moisConstate`), modèle `modeleRapport.ts`, dessin `rapportPdf.ts`, morceau chargé au clic. PDF de démonstration confronté à l'écran nombre par nombre. Écarts de contenu gardés : seuil majoré sur sa propre ligne ; « Clients qui t'ont payé » (la source compte l'encaissé) ; factures, obligations et versable lus à aujourd'hui même pour une période passée.
 
 **Reste, dans l'ordre** :
 1. **Lot 32** : expliquer l'écart du CA encaissé contre le relevé du propriétaire. Reçu **par relais d'une autre session** (pas de sa main dans cette session) : il n'a pas de sauvegarde JSON, propose qu'on lise son projet Supabase ; il n'a **pas** importé le relevé dans la nouvelle version (aucun doublon d'empreinte à craindre). **Aucune lecture Supabase avant son « oui » donné directement** ; lecture seule, copies dans le dossier temporaire seulement, aucun montant réel dans le dépôt (règle 9).
@@ -700,7 +700,7 @@ l'affichage et la reprise.
 
 **Pièges** : Outils 35,6 Ko pour 40, entrée 79,7 Ko pour 80. Aucun `Co-Authored-By` nommant un modèle (refusé). `docs/design/captures-app/` est ignoré par git : les captures de l'app se regénèrent, elles ne se committent pas. Aucun montant réel, aucun nom de banque ou de contrepartie dans le dépôt.
 
-**Lignée** : session du 7-8/12 au niveau 2 sur 8 ; relève créée à 256 000 jetons.
+**Lignée** : session du 8/12 (après-midi), relève de celle du 7-8/12 ; aucune relève créée.
 
 ### État de reprise (7/12, midi) — à lire en premier par la session qui reprend
 
