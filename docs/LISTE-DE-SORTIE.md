@@ -50,6 +50,7 @@ Légende : ✅ fait · ◐ partiel · ⬜ pas fait.
 | 28 | Les trois planches des lots 43, 44 et 45 | ✅ répondu le 6/12, mot pour mot : « OK ». Lu comme une validation des planches telles que dessinées, ce qui a été dit au propriétaire dans la même conversation : **43** la carte de `design/direction/comparateur-reel.html` ; **44** l'option A de `pilote-semaine.html` (la case « Cette semaine » en frise) et le chiffre « attendu sur le compte cette semaine » ; **45** l'aide en panneau latéral (`raccourcis.html`), « c » pour Achats, aucun raccourci de l'ancienne version repris (`s`, `e`, `g` objectif, flèches) | Lots 43, 44, 45 |
 | 29 | Rapport PDF de synthèse de l'ancienne version (`exportPDFReport`) | ✅ répondu le 7/12 : « oui », à refaire dans la nouvelle version → **lot 66**. Écran sans maquette : planche soumise avant tout code | — |
 | 30 | Planche du rapport de synthèse (lot 66), tour 1 | ✅ répondu le 8/12, mot pour mot : « 1. ok 2. popup qui demande la période voulue 3. Occupation, nombre de client, balance de l'exercice, nombre de factures en attentes et en retard. Chiffre d'affaire sur la période réalise en encaissé. Bénéfice net après impôt. Obligation en retard, date de fin de jours de travail. Éligibilité a la collecte de tva et avis face au plafond de CA 4. ne pas masquer ». « 1. ok » lu comme : le rapport est pour lui, au tutoiement. Tour 2 de la planche soumis le 8/12 (« balance de l'exercice » à préciser) | — |
+| 31 | Planche du rapport de synthèse (lot 66), tour 2 | ✅ répondu le 8/12, mot pour mot : « 1. Oui c'est ça 2. reste à sortir c'est dans les obligations normalement. Tu peux te verser je l'ai aussi normalement. » Lu comme : « Balance » = entrées moins sorties du compte professionnel sur la période ; le bloc Obligations porte aussi « Reste à sortir » (aujourd'hui), et « Tu peux te verser » revient (aujourd'hui) ; le reste de la planche du tour 2 est validé tel que dessiné | — |
 
 ## Dates officielles relevées (11/11/2026)
 
@@ -127,7 +128,7 @@ du compte avant tout nouveau changement de schéma, le reste avant l'ouverture.
 | 28 | 45 | Raccourcis clavier — **sans le harnais différentiel** | ✅ 6/12 — PR #409 |
 | 29 | 60 | **Sécurité** — une origine à soi, des en-têtes | ⏸ reporté le 7/12 (décision 22) — dû avant toute ouverture au public |
 | 30 | 61 | **Sécurité** — ce qu'un site public doit dire | ⏸ reporté le 7/12 (décision 23) — dû avant toute ouverture au public |
-| 30 bis | 66 | Rapport de synthèse en PDF (décision 29) : ce que l'ancien `exportPDFReport` disait, lu aux sources de la nouvelle version ; morceau chargé au clic, rien dans l'entrée | ⬜ planche, tour 1 répondu le 8/12 (décision 30), tour 2 soumis |
+| 30 bis | 66 | Rapport de synthèse en PDF (décision 29) : ce que l'ancien `exportPDFReport` disait, lu aux sources de la nouvelle version ; morceau chargé au clic, rien dans l'entrée | ⬜ planche validée le 8/12 (décisions 30 et 31) — à coder |
 | 31 | 30 | Contrôle visuel final, contre les maquettes de `design/direction/` : Calme et un thème sombre au moins, quatre largeurs, clavier, lecteur d'écran | ⬜ |
 | 32 | 62 | **Sécurité** — revue avant ouverture ; le propriétaire dit « on publie » | ⏸ ne peut passer tant que les lots 60 et 61 ne sont pas faits |
 | hors plan | 63 à 65 | Comptes hébergés — seulement si la décision 21 retient le modèle B | ⬜ non engagé |
@@ -686,6 +687,21 @@ l'affichage et la reprise.
 | Jalons réglementaires dans la frise (et plus seulement les échéances saisies), aux dates du relevé ci-dessus, source citée dans le code, report au jour ouvré | ✅ 20/11 — dans `obligationsEntre`, sources citées, report au jour ouvré ; sur la frise d'Obligations (lot 53, phase 3) |
 | TVA : calendrier de la CA3 (entreprise individuelle par initiale), fin du régime simplifié au 01/01/2027 ; TVA autoliquidée d'un franchisé à la date de la CA3, en hypothèse dite | ◐ 20/11 — calculé (CIBS A161-29, CA12 au 04/05/2027 puis CA3 trimestrielle, mensuelle sur option ; acomptes au-delà de 1 000 €, sans jour inventé) et à l'écran (lot 53, phase 3 : ligne, frise, dossier, « date calculée »). Le régime de 2026 (`regimeTva`) et l'option mensuelle (`ca3Mensuelle`) se règlent dans Réglages › Fiscal, le nom de l'exploitant au Profil (lot 41). CGI 269 et les articles 66 et 196 de la directive cités sans avoir été ouverts : Légifrance et EUR-Lex refusent la lecture automatisée |
 | Barèmes restants de L10 : profil CIPAV (demande un type d'activité au schéma), plafond de revenu fiscal de référence du versement libératoire, seuils de TVA spécifiques ; mention de franchise : **faite au lot 46** (datée, sources divergentes, revérification avant le 01/01/2027) | ⬜ |
+
+### État de reprise (8/12) — à lire en premier par la session qui reprend
+
+**Ce bloc vit sur la branche `claude/orchestration-redesign-screens-0ee3sz-lot66`** (PR **#411**, brouillon) tant qu'elle n'est pas fusionnée : `git fetch origin` puis `git checkout` de cette branche avant de lire.
+
+**Fait** : #410 (lot 43 bis) et #412 (lot 32 bis : l'import CSV déduit la retenue `tax`/`fee`) fusionnées. Lot 66 : planche `docs/design/direction/rapport-synthese.html` (tour 2) **validée** (décisions 30 et 31).
+
+**Reste, dans l'ordre** :
+1. **Lot 66 — coder le rapport** (#411) d'après la planche et la décision 31 : fenêtre de période (les quatre périodes de l'Analyse, `selecteurs.periode.ts`, une règle de bornes) ; vrai PDF par `infra/pdf.ts` (comme le compte rendu), **morceau chargé au clic**, rien dans l'entrée ni dans Outils ; bouton « Rapport PDF » en tête de l'Analyse ; tutoiement ; « Masquer les montants » ne s'applique pas. Chaque ligne lue à son sélecteur existant (tableau « D'où vient chaque ligne » de la planche) ; s'abstient (◇) là où l'écran s'abstient ; portée par bloc (période · aujourd'hui · année civile). Ajouts de la décision 31 : « Reste à sortir » (`resteASortir`) dans le bloc Obligations, « Tu peux te verser » de retour. « Balance » = entrées − sorties du compte pro sur la période : chercher la source avant d'en écrire une (invariant 4) ; conseiller AVANT si c'est un calcul neuf. Captures, trois inventaires, contrôle visuel, conseiller avant la sortie du brouillon.
+2. **Lot 32** : attend la sauvegarde JSON du propriétaire (export de l'ancienne version : Ctrl K, « json », « Exporter données JSON » ; ou nouvelle version : Réglages › Données › Sauvegarder). Son relevé CSV a été lu (dossier temporaire seulement) ; l'écart de CA encaissé reste à expliquer avec le JSON. **Question ouverte** : a-t-il déjà importé ce relevé dans la nouvelle version ? L'empreinte d'une opération contient son montant : des lignes à retenue importées avant #412 reviendraient en double à la réimport. **Proposition faite, sans réponse** : lire ses données dans son projet Supabase — seulement sur un « oui » explicite (règle 9).
+3. 43 ter avant juin 2027 ; 60, 61, 62 ⏸ (décisions 22, 23) ; 47 ⏸.
+
+**Pièges** : Outils 35,6 Ko pour 40, entrée 79,6 Ko pour 80 — le rapport est un morceau à part. Aucun `Co-Authored-By` nommant un modèle (refusé). `capturer-direction.mjs` re-rend aussi `analyse`, `compte`, `planche-nuit`, `raccourcis` à l'octet près différents : ne committer que la capture du lot. Aucun montant réel, aucun nom de banque ou de contrepartie dans le dépôt.
+
+**Lignée** : session du 7-8/12 au niveau 2 sur 8 ; relève créée à 256 000 jetons.
 
 ### État de reprise (7/12, midi) — à lire en premier par la session qui reprend
 
