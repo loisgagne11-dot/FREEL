@@ -61,6 +61,13 @@ export function balanceDuComptePro(faits: Faits, du: Mois, au: Mois): { readonly
   return { entrees: euros(entrees), sorties: euros(sorties), balance: euros(entrees - sorties) };
 }
 
+/** La borne de l'écran Obligations : le 31 décembre, ou 366 jours devant si c'est plus loin. */
+function finDesObligations(aujourdhui: DateISO): DateISO {
+  const d = new Date(`${aujourdhui}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + 366);
+  return [`${aujourdhui.slice(0, 4)}-12-31`, d.toISOString().slice(0, 10)].sort().at(-1) as DateISO;
+}
+
 export interface RapportDeSynthese {
   readonly periode: Periode;
   /** Les mois lus ; `null` quand la période n'a aucun mois d'activité. */
@@ -107,7 +114,9 @@ export function rapportDeSynthese(faits: Faits, periode: Periode, maintenant: Da
     clients: bornes === null ? 0 : poidsParClientEntre(faits, bornes.du, bornes.au).length,
     activite: activiteDeLAnnee(faits, maintenant),
     creances: encoursParAnciennete(faits, maintenant),
-    obligations: obligationsATraiter(obligationsEntre(faits, '1970-01-01' as DateISO, aujourdhui, aujourdhui), aujourdhui),
+    // La plage de l'écran Obligations (fin d'année ou un an devant) : le
+    // décompte « en retard » est alors celui de son titre par construction.
+    obligations: obligationsATraiter(obligationsEntre(faits, '1970-01-01' as DateISO, finDesObligations(aujourdhui), aujourdhui), aujourdhui),
     resteASortir: resteASortir(faits, maintenant).total,
     versable: pilote.foyerIncomplet !== null
       ? { statut: 'refuse', motif: 'À compléter : ton foyer fiscal' }

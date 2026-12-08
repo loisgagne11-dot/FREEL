@@ -81,9 +81,13 @@ function blocChiffre(r: RapportDeSynthese): BlocRapport {
       }
       : {
         libelle: 'Bénéfice net, après cotisations, frais et impôt',
-        // Un trimestre ou un mois reçoit sa part de la CFE de l'année : l'écran le dit « réparti ».
-        valeur: b.statut === 'hypothese' ? `≈ ${eur(b.valeur.composition.benefice)}` : eur(b.valeur.composition.benefice),
-        gras: true
+        // La règle du héros de l'Analyse, à l'identique : le montant reste nu,
+        // et seul un trimestre ou un mois en hypothèse dit sa répartition.
+        valeur: eur(b.valeur.composition.benefice),
+        gras: true,
+        ...((r.periode.pas === 'trimestre' || r.periode.pas === 'mois') && b.statut === 'hypothese'
+          ? { notes: [`◇ Réparti : l’impôt au barème et la CFE sont annuels ; sur un ${r.periode.pas === 'mois' ? 'mois' : 'trimestre'}, ils sont répartis au prorata de l’encaissé.`] }
+          : {})
       };
   return {
     titre,

@@ -40,4 +40,14 @@ describe('le rapport de synthèse en PDF (lot 66)', () => {
     ]);
     expect(modele.blocs[0]?.lignes.at(-1)?.libelle).toMatch(/^Balance/u);
   });
+
+  // La règle du héros de l'Analyse : le bénéfice reste nu, et seul un
+  // trimestre ou un mois en hypothèse dit que l'impôt et la CFE y sont répartis.
+  it('marque le bénéfice comme l’écran, ni plus ni moins', () => {
+    const benefice = (pas: 'exercice' | 'trimestre') => modeleDuRapport(ESSAI, rapportDeSynthese(ESSAI, periodeCourante(pas, JUIN), JUIN))
+      .blocs[0]?.lignes.find((l) => l.libelle.startsWith('Bénéfice net'));
+    expect(benefice('exercice')?.valeur).not.toMatch(/≈/u);
+    expect(benefice('exercice')?.notes ?? []).toEqual([]);
+    expect(benefice('trimestre')?.notes?.[0]).toMatch(/^◇ Réparti/u);
+  });
 });

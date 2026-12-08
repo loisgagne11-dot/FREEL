@@ -84,7 +84,7 @@ function FenetreRapport(
     <Sheet
       ouvert
       titre="Rapport de synthèse — quelle période ?"
-      variante={telephone ? 'volet' : 'panneau'}
+      variante={telephone ? 'volet' : 'fenetre'}
       onFermer={onFermer}
       pied={(
         <div className={st.actionsRapport}>
@@ -98,7 +98,7 @@ function FenetreRapport(
     >
       {/* Le volet du téléphone tait son titre (sa poignée ferme) : la question se pose ici. */}
       {telephone && <p className={`${st.titreCarte} ${st.questionRapport}`} aria-hidden="true">Rapport de synthèse — quelle période&nbsp;?</p>}
-      <div className={st.segment} role="group" aria-label="Période du rapport">
+      <div className={`${st.segment} ${st.segmentRapport}`} role="group" aria-label="Période du rapport">
         {PAS.map((x) => (
           <button
             key={x.pas} type="button" className={st.option} aria-pressed={x.pas === choisie.pas}
