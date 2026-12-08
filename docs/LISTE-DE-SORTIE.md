@@ -91,6 +91,7 @@ du compte avant tout nouveau changement de schéma, le reste avant l'ouverture.
 | 3 | 57 | **Sécurité** — le compte garde la mémoire : historique côté serveur, règles durcies | ✅ fusionné le 14/11 (PR #332) ; le SQL reste à exécuter par le propriétaire |
 | 4 | 29 | « Enregistrer en brouillon » | ✅ fusionné le 14/11 (PR #335) |
 | 5 | 32 | Vérification sur les données réelles (hors dépôt) | ⬜ attend l'export du propriétaire |
+| 5 bis | 32 bis | Import de relevé CSV : la retenue à la source (`tax`, `fee`) déduite du montant | ✅ 8/12 — trouvé sur le relevé réel du propriétaire : le solde reconstitué dépassait le sien de la somme des retenues ; il tombe au centime depuis (solde confirmé par le propriétaire). Test factice de même forme, deux mutations qui tombent |
 | 6 | 46 | Facture conforme 2026-2027 | ✅ fusionné le 14/11 (PR #336, schéma 22) |
 | 7 | 33 | « Reste à sortir » : un seul total | ✅ fusionné le 14/11 (PR #337) |
 | 8 | 35 | Mis de côté pour l'impôt, sur le compte personnel (redéfini, décision 17) | ✅ fusionné le 15/11 (PR #338, schéma 23) |
@@ -664,7 +665,8 @@ l'affichage et la reprise.
 | Ligne | État |
 |---|---|
 | Les données du propriétaire, transmises selon la procédure convenue, lues dans le dossier temporaire de la session seulement ; rien n'en sort vers le dépôt | ⬜ |
-| Écart du CA encaissé de l'année : quelle ligne l'explique ; reprise vérifiée mission par mission | ⬜ |
+| Relevé bancaire CSV du propriétaire (8/12) : lu par l'import, 117 opérations sur 117 depuis le lot 32 bis ; solde reconstitué = solde de la banque | ✅ 8/12 |
+| Écart du CA encaissé de l'année : quelle ligne l'explique ; reprise vérifiée mission par mission | ⬜ | — attend la sauvegarde JSON (le relevé dit l'encaissé, pas ce que l'application affiche) |
 | Chaque défaut trouvé se corrige avec un test sur des données FACTICES de même forme | ⬜ |
 
 ### Lot 33 — « Reste à sortir » : un seul total

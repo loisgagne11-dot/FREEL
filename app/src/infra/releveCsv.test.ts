@@ -117,6 +117,44 @@ describe('relevé à colonne de montant signée', () => {
   });
 });
 
+describe('relevé à retenue à la source (colonnes tax et fee)', () => {
+  // Forme d'un export de banque en ligne : intérêts bruts dans `amount`,
+  // impôt prélevé dans `tax`. Lu sur `amount` seul, le solde d'un relevé
+  // réel dépassait celui de la banque exactement de la somme de `tax`.
+  const CSV = [
+    '"date","type","amount","fee","tax","currency","description"',
+    '"2026-03-01","INTEREST_PAYMENT","10.000000","","-3.00","EUR","Interets du mois"',
+    '"2026-03-31","INTEREST_PAYMENT","0.000000","","-0.40","EUR","Correction d impot"',
+    '"2026-04-02","TRANSFER_INBOUND","1500.000000","","","EUR","Virement client fictif"'
+  ].join('\n');
+
+  it('déduit la retenue du montant : le net est ce qui entre sur le compte', () => {
+    const r = lignes(CSV);
+    expect(r.lignes.map((l) => l.montant)).toEqual([7, -0.4, 1500]);
+  });
+
+  it('juge une ligne nulle sur son net : la correction d’impôt est une sortie', () => {
+    const r = lignes(CSV);
+    expect(r.lignes).toHaveLength(3);
+    expect(r.ignorees).toEqual([]);
+  });
+
+  it('annonce la somme lue', () => {
+    expect(lignes(CSV).interpretation.colonneMontant).toBe('amount + tax + fee');
+  });
+
+  it('écarte une retenue illisible plutôt que de la compter pour zéro', () => {
+    const r = lignes(CSV.replace('"-3.00"', '"n/a"'));
+    expect(r.lignes).toHaveLength(2);
+    expect(r.ignorees).toEqual([{ ligne: 2, motif: 'retenue illisible' }]);
+  });
+
+  it('ne lit aucune retenue à côté de colonnes Débit et Crédit, de signe inconnu', () => {
+    const r = lignes(['Date;Débit;Crédit;tax', '01/03/2026;;10,00;-3,00'].join('\n'));
+    expect(r.lignes[0]?.montant).toBe(10);
+  });
+});
+
 describe('relevé à colonnes Débit et Crédit', () => {
   // Certaines banques exportent le débit positif, d'autres négatif :
   // additionner les deux conventions donnerait un solde faux une fois sur deux.
