@@ -163,8 +163,12 @@ describe('synchronisé', () => {
 
   it('la carte dit « hors ligne » et ce qui attend, sans rien perdre', async () => {
     reponses(ligne(AVEC_DONNEES));
-    render(<Compte stockage={synchronise()} verifier={async () => SANTE} moteur={fauxMoteur()} />);
+    const moteur = fauxMoteur();
+    render(<Compte stockage={synchronise()} verifier={async () => SANTE} moteur={moteur} />);
     await screen.findByText('à jour');
+    // Même course que ci-dessus : « à jour » vient de l'état gardé, et le premier passage du
+    // moteur, s'il arrive après la publication, la recouvre de « à jour » (échec observé en CI).
+    await waitFor(() => expect(moteur.synchroniser).toHaveBeenCalledTimes(1));
     act(() => { publierEtatSynchro({ phase: 'hors-ligne', aEnvoyer: true }); });
     expect(screen.getByText('hors ligne')).toBeTruthy();
     expect(screen.getByText(/partiront au retour du réseau/)).toBeTruthy();
