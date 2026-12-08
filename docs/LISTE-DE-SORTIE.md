@@ -691,19 +691,22 @@ l'affichage et la reprise.
 | TVA : calendrier de la CA3 (entreprise individuelle par initiale), fin du régime simplifié au 01/01/2027 ; TVA autoliquidée d'un franchisé à la date de la CA3, en hypothèse dite | ◐ 20/11 — calculé (CIBS A161-29, CA12 au 04/05/2027 puis CA3 trimestrielle, mensuelle sur option ; acomptes au-delà de 1 000 €, sans jour inventé) et à l'écran (lot 53, phase 3 : ligne, frise, dossier, « date calculée »). Le régime de 2026 (`regimeTva`) et l'option mensuelle (`ca3Mensuelle`) se règlent dans Réglages › Fiscal, le nom de l'exploitant au Profil (lot 41). CGI 269 et les articles 66 et 196 de la directive cités sans avoir été ouverts : Légifrance et EUR-Lex refusent la lecture automatisée |
 | Barèmes restants de L10 : profil CIPAV (demande un type d'activité au schéma), plafond de revenu fiscal de référence du versement libératoire, seuils de TVA spécifiques ; mention de franchise : **faite au lot 46** (datée, sources divergentes, revérification avant le 01/01/2027) | ⬜ |
 
-### État de reprise (8/12) — à lire en premier par la session qui reprend
+### État de reprise (8/12, soir) — à lire en premier par la session qui reprend
 
-**Ce bloc vit sur la branche `claude/orchestration-redesign-screens-0ee3sz-lot66`** (PR **#411**) tant qu'elle n'est pas fusionnée : `git fetch origin` puis `git checkout` de cette branche avant de lire.
+**Ce bloc vit sur la branche `claude/orchestration-redesign-screens-0ee3sz-lot67`** (PR **#413**, à fusionner après #411) tant qu'elle n'est pas fusionnée : `git fetch origin` puis `git checkout` de cette branche avant de lire.
 
-**Fait** : #410 (lot 43 bis) et #412 (lot 32 bis) fusionnées. **Lot 66 prêt, en attente de fusion** (#411) : « Rapport PDF » en tête de l'Analyse, fenêtre centrée (variante `fenetre` de `Sheet`, volet au téléphone), `rapportDeSynthese` + `balanceDuComptePro` (seul calcul neuf, somme de `moisConstate`), modèle `modeleRapport.ts`, dessin `rapportPdf.ts`, morceau chargé au clic. PDF de démonstration confronté à l'écran nombre par nombre. Écarts de contenu gardés : seuil majoré sur sa propre ligne ; « Clients qui t'ont payé » (la source compte l'encaissé) ; factures, obligations et versable lus à aujourd'hui même pour une période passée.
+**Fait** : lot 66 prêt (#411, « tu peux fusionner » dit au propriétaire). Lot 67 prêt (#413) : `montantDuDossierTva` (abstention nommant les pièces, trois au plus), acomptes de TVA émis dès 1 000 € (CGI 287, 3) avec montant ≈ 55 % / 40 %, ◇ quand la base ne se calcule pas ; `montantLisible` rend « ◇ » pour un montant refusé ; 1447-C sourcée.
+
+**Lot 32 — l'écart du CA encaissé est expliqué** (données lues le 8/12 sur le « oui » direct du propriétaire, lecture seule, copies dans le dossier temporaire seulement, aucun montant ici) : une facture de 2026 payée mais non marquée encaissée ; la TVA d'une facture de 2025 non enregistrée (le client a payé TTC). Le relevé n'avait **pas** été importé. Un paiement de TVA de juillet 2026 mêlait le solde de 2025 et l'acompte de juillet. Corrections de données laissées au propriétaire (l'application tient sa copie locale ; la règle de sécurité 4 veut que l'écriture vienne de lui). Ses Réglages portent un début de TVA (`tvaDepuis`) antérieur au franchissement que FREEL calcule : question posée.
 
 **Reste, dans l'ordre** :
-1. **Lot 32** : expliquer l'écart du CA encaissé contre le relevé du propriétaire. Reçu **par relais d'une autre session** (pas de sa main dans cette session) : il n'a pas de sauvegarde JSON, propose qu'on lise son projet Supabase ; il n'a **pas** importé le relevé dans la nouvelle version (aucun doublon d'empreinte à craindre). **Aucune lecture Supabase avant son « oui » donné directement** ; lecture seule, copies dans le dossier temporaire seulement, aucun montant réel dans le dépôt (règle 9).
-2. 43 ter avant juin 2027 ; 60, 61, 62 ⏸ (décisions 22, 23) ; 47 ⏸.
+1. **Lot 69** (faux) : **question au propriétaire** — comment dire la TVA d'une facture encaissée sans TVA saisie : facture rectificative, ou TVA à sa charge ? Une facture encaissée est verrouillée (`FormulaireCorrection`) : sans ce geste, l'abstention du lot 67 n'a pas d'issue. Puis la provision de TVA du Pilote (`tvaAReverserDe`, compte ces encaissements pour zéro : disponible surévalué) et le rattachement d'une échéance de TVA (au mois : un solde de l'an passé payé en juillet se range sur l'acompte de juillet).
+2. **Lot 68** : la valeur à déclarer avec son rationnel (TVA, CFE) — planche d'abord.
+3. 43 ter avant juin 2027 ; 60, 61, 62 ⏸ (décisions 22, 23) ; 47 ⏸.
 
-**Pièges** : Outils 35,6 Ko pour 40, entrée 79,7 Ko pour 80. Aucun `Co-Authored-By` nommant un modèle (refusé). `docs/design/captures-app/` est ignoré par git : les captures de l'app se regénèrent, elles ne se committent pas. Aucun montant réel, aucun nom de banque ou de contrepartie dans le dépôt.
+**Pièges** : entrée 79,7 Ko pour 80. Aucun `Co-Authored-By` nommant un modèle (refusé). `docs/design/captures-app/` est ignoré par git. Un contrôle visuel sur données factices se fait par un script Playwright gardé dans le dossier temporaire (`executablePath: '/opt/pw-browsers/chromium'`), après `npm run build` — un `dist` d'avant la correction photographie l'ancien code. Aucun montant réel, aucun nom de client ou de banque dans le dépôt.
 
-**Lignée** : session du 8/12 (après-midi), relève de celle du 7-8/12 ; aucune relève créée.
+**Lignée** : session du 8/12 au niveau 3 sur 8 ; relève à 423 000 jetons.
 
 ### État de reprise (7/12, midi) — à lire en premier par la session qui reprend
 

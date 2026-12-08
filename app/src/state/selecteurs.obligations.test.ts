@@ -358,6 +358,15 @@ describe('TVA d’un redevable', () => {
       expect(o?.paiement).toBeDefined();
     });
 
+    it('nomme trois pièces au plus, et compte les autres', () => {
+      const cinq = ['10', '11', '12', '13', '14'].map((j) => recette(`r${j}`, `2025-10-${j}`, 1000));
+      const o = parId(passage(cinq), '2026-11-20', 'ca12-2025');
+      const motif = o?.montant?.statut === 'refuse' ? o.montant.motif : '';
+      expect(motif).toMatch(/^5 encaissements reçus depuis ton passage à la TVA \(septembre 2025\)/u);
+      expect(motif).toMatch(/n° r12 encaissée le 12\/10\/2025 et 2 autres\)/u);
+      expect(motif).not.toMatch(/r13/u);
+    });
+
     it('ne s’abstient pas pour un encaissement de franchise, d’avant le passage', () => {
       const o = parId(passage([
         recette('a', '2025-06-06', 3000),

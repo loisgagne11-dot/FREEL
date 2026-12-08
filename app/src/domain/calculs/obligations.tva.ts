@@ -154,8 +154,11 @@ export function limiteCa12(exercice: number): Resolution<DateISO> {
 /**
  * Le seuil des acomptes du régime simplifié : dus en juillet et en décembre,
  * sauf quand la TVA de l'exercice précédent est INFÉRIEURE à 1 000 € (CGI
- * 287, 3). L'annonce de la DGFiP du 22/09/2026 dit « excède 1 000 € » : à
- * 1 000 € tout rond, la loi l'emporte et les acomptes sont dus (lot 67). Payés « entre les
+ * 287, 3, « inférieure à 1 000 € », relu le 8/12/2026 dans une réponse
+ * ministérielle et la fiche de la CCI Paris Île-de-France ; l'article même
+ * n'a pas été relu, Légifrance refusant la lecture automatisée). L'annonce de
+ * la DGFiP du 22/09/2026 dit « excède 1 000 € » : à 1 000 € tout rond, la loi
+ * l'emporte et les acomptes sont dus (lot 67). Payés « entre les
  * 15 et 24 » du mois, « à la date limite figurant dans votre espace
  * professionnel » (calendrier fiscal de juillet et décembre 2026) : la
  * fenêtre est publiée, le jour ne l'est pas, et rien ici ne dit que A161-29

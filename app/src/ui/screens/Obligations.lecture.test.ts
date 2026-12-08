@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { type Mois, dateISO, euros } from '../../domain/types';
+import { type Mois, dateISO, euros, mois } from '../../domain/types';
 import { type Etape, type EtatEtape, type Obligation } from '../../domain/calculs/obligations';
 import {
-  SIGNE_EN_COURS, anneesDuSegment, avanceLisible, dossierParDefaut, listeDeLAnnee, obligationDeLaCle, pastilleDe,
+  SIGNE_EN_COURS, anneesDuSegment, avanceLisible, dossierParDefaut, listeDeLAnnee, montantLisible, obligationDeLaCle, pastilleDe,
   phraseDuPrelevement, precisionDuPrelevement, signeDe, titreObligations
 } from './Obligations.lecture';
 
@@ -243,5 +243,19 @@ describe('l’adresse d’un dossier', () => {
     expect(obligationDeLaCle([t1], 'urssaf-2026-T1')?.id).toBe('urssaf-2026-T1');
     expect(obligationDeLaCle([t1], 'saisie-ech-1')?.id).toBe('urssaf-2026-T1');
     expect(obligationDeLaCle([t1], 'saisie-ech-2')).toBeUndefined();
+  });
+});
+
+/* Lot 67 : un montant dû qu'on ne sait pas chiffrer se lit « ◇ », pas « — »,
+   qui disait qu'il n'y avait rien à payer. */
+describe('le montant d’une ligne', () => {
+  const avec = (montant: Obligation['montant']): Obligation => ({
+    id: 'o', nature: 'tva', dossier: 'tva', libelle: 'TVA', detail: '', periode: '2026-12', montant, saisies: []
+  });
+  it('dit ◇ pour un montant refusé, — pour aucun montant, ≈ pour une estimation', () => {
+    const eurSimple = (n: number): string => `${n} €`;
+    expect(montantLisible(avec({ statut: 'refuse', motif: 'inconnu' }), eurSimple)).toBe('◇');
+    expect(montantLisible(avec(null), eurSimple)).toBe('—');
+    expect(montantLisible(avec({ statut: 'hypothese', valeur: euros(10), source: 's', verifieLe: dateISO('2026-01-01'), depuis: mois('2026-01') }), eurSimple)).toBe('≈ 10 €');
   });
 });

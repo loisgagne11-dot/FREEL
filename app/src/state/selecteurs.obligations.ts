@@ -36,7 +36,7 @@ import { type EtatDePiece, type PieceAFournir, etatDePiece } from '../domain/cal
 import { tauxImpotEtContributions } from '../domain/bareme';
 import type { Faits } from './schema';
 import {
-  caEncaisseAnnee, periodesUrssafEffectives, recettesEncaissees, regimeDe, regimeTvaAu, sousAcreLe, vlAu
+  caEncaisseAnnee, debutTvaEffectif, periodesUrssafEffectives, recettesEncaissees, regimeDe, regimeTvaAu, sousAcreLe, vlAu
 } from './selecteurs';
 import { dossierTvaDuTrimestre } from './selecteurs.dossierTva';
 import type { DossierTva } from '../domain/calculs/dossierTva';
@@ -338,12 +338,17 @@ export function montantDuDossierTva(
 ): Resolution<Euros> {
   const inconnues = d.encaissementsSansTva.filter((p) => regimeTvaAu(faits, moisDe(p.encaisseeLe)) === 'assujetti');
   if (inconnues.length > 0) {
-    const pieces = inconnues.map((p) => `n° ${p.numero} encaissée le ${p.encaisseeLe.slice(8, 10)}/${p.encaisseeLe.slice(5, 7)}/${p.encaisseeLe.slice(0, 4)}`);
+    // Trois pièces au plus : une année entière sans TVA saisie en listait onze.
+    const jj = (d: DateISO): string => `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}`;
+    const nommees = inconnues.slice(0, 3).map((p) => `n° ${p.numero} encaissée le ${jj(p.encaisseeLe)}`);
+    const reste = inconnues.length > 3 ? ` et ${inconnues.length - 3} autre${inconnues.length > 4 ? 's' : ''}` : '';
+    const passage = debutTvaEffectif(faits);
     return {
       statut: 'refuse',
-      motif: `${inconnues.length > 1 ? `${inconnues.length} encaissements reçus` : 'Un encaissement reçu'} après ton passage à la TVA `
-        + `${inconnues.length > 1 ? 'n’ont' : 'n’a'} pas de TVA connue (${pieces.join(', ')}) : la TVA y est due, `
-        + 'que la facture l’ait portée ou non. Le montant ne se calcule pas sans elle.'
+      motif: `${inconnues.length > 1 ? `${inconnues.length} encaissements reçus` : 'Un encaissement reçu'} depuis ton passage à la TVA`
+        + `${passage === null ? '' : ` (${nomDuMois(passage)} ${passage.slice(0, 4)})`} `
+        + `${inconnues.length > 1 ? 'n’ont' : 'n’a'} pas de TVA connue (${nommees.join(', ')}${reste}). `
+        + 'Si elle y était due, le montant ne se calcule pas sans elle.'
     };
   }
   return { statut: 'hypothese', valeur: d.aPayer, ...base };
@@ -456,7 +461,7 @@ function tva(faits: Faits, depuis: Mois, jusquA: Mois, aujourdhui: DateISO): rea
                 ouverture: premierJour(moisAcompte)
               }),
               montant: precedente.statut === 'refuse'
-                ? { statut: 'refuse', motif: `Il dépend de ta TVA ${annee - 1}, qui ne se calcule pas. ${precedente.motif}` }
+                ? { statut: 'refuse', motif: `Il dépend de ta TVA ${annee - 1}, qui ne se calcule pas : vois la déclaration annuelle ${annee - 1} (CA12).` }
                 : {
                   statut: 'hypothese', valeur: euros(Math.round(precedente.valeur * part * 100) / 100),
                   verifieLe: VERIFIE_LE, depuis: moisAcompte,
