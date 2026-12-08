@@ -159,6 +159,23 @@ const INTITULES = {
   credit: ['credit', 'credits', 'depot', 'entree']
 } as const;
 
+/**
+ * Les colonnes de retenue, à côté d'une colonne de montant signée.
+ *
+ * Un export de banque en ligne porte des intérêts bruts dans `amount` et
+ * l'impôt prélevé à la source dans `tax`, négatif : lu sur `amount` seul,
+ * le solde reconstitué d'un relevé réel dépassait de quelques centaines
+ * d'euros celui que la banque affiche — l'écart était exactement la somme de
+ * la colonne `tax`. Le net d'une ligne est donc `amount + tax + fee`.
+ *
+ * Correspondance EXACTE seulement : une colonne « taxe » ou « frais » d'une
+ * autre banque n'a pas de signe connu (« frais : 2,00 » se retranche-t-il ou
+ * est-il déjà compté dans le montant ?) — l'ajouter serait deviner. `fee`
+ * suit la même convention que `tax` dans l'export qui l'a motivé, mais n'y
+ * était renseigné sur aucune ligne : son signe est supposé, pas constaté.
+ */
+const RETENUES = ['tax', 'fee'] as const;
+
 function trouverColonne(titres: readonly string[], candidats: readonly string[]): number {
   const normalises = titres.map(normaliser);
   // Correspondance exacte d'abord : « date » ne doit pas être capté par
@@ -315,8 +332,15 @@ export function lireReleve(contenu: string): ResultatLecture {
     const aUnMontant = iMontant !== -1 || (iDebit !== -1 && iCredit !== -1);
     if (iDate === -1 || !aUnMontant) continue;
 
+    // En Débit / Crédit, le signe d'une retenue n'est pas connu : on ne lit
+    // les retenues qu'à côté d'un montant signé.
+    const normalises = titres.map(normaliser);
+    const iRetenues = iMontant === -1
+      ? []
+      : RETENUES.map((r) => normalises.indexOf(r)).filter((k) => k !== -1);
+
     return lireCorps(lignes, numeros, i + 1, {
-      separateur, titres, iDate, iLibelle, iMontant, iDebit, iCredit
+      separateur, titres, iDate, iLibelle, iMontant, iDebit, iCredit, iRetenues
     });
   }
 
@@ -336,6 +360,7 @@ interface Reperes {
   readonly iMontant: number;
   readonly iDebit: number;
   readonly iCredit: number;
+  readonly iRetenues: readonly number[];
 }
 
 function lireCorps(
@@ -344,7 +369,7 @@ function lireCorps(
   depart: number,
   reperes: Reperes
 ): ResultatLecture {
-  const { separateur, titres, iDate, iLibelle, iMontant, iDebit, iCredit } = reperes;
+  const { separateur, titres, iDate, iLibelle, iMontant, iDebit, iCredit, iRetenues } = reperes;
 
   // Le format de date est décidé sur la première ligne exploitable, puis
   // appliqué à tout le fichier.
@@ -376,12 +401,21 @@ function lireCorps(
       continue;
     }
 
-    const montant = montantDeLigne(champs, iMontant, iDebit, iCredit);
-    if (montant === null) {
+    const brut = montantDeLigne(champs, iMontant, iDebit, iCredit);
+    if (brut === null) {
       ignorees.push({ ligne: numeros[i] ?? i + 1, motif: 'montant illisible ou absent' });
       continue;
     }
+    const retenue = retenueDeLigne(champs, iRetenues);
+    if (retenue === null) {
+      ignorees.push({ ligne: numeros[i] ?? i + 1, motif: 'retenue illisible' });
+      continue;
+    }
+    // Au centime : 6,85 + (−2,05) en flottants ne vaut pas 4,80.
+    const montant = Math.round((brut + retenue) * 100) / 100;
     // Une opération à zéro n'a rien à rapprocher et fausserait les compteurs.
+    // Le NET est jugé : une correction d'impôt porte 0 en montant et −0,38
+    // en retenue, et c'est bien une sortie du compte.
     if (montant === 0) {
       ignorees.push({ ligne: numeros[i] ?? i + 1, motif: 'montant nul' });
       continue;
@@ -413,7 +447,7 @@ function lireCorps(
         colonneDate: titres[iDate] ?? '',
         colonneLibelle: iLibelle === -1 ? '(aucune)' : titres[iLibelle] ?? '',
         colonneMontant: iMontant !== -1
-          ? titres[iMontant] ?? ''
+          ? [iMontant, ...iRetenues].map((k) => titres[k] ?? '').join(' + ')
           : `${titres[iDebit] ?? ''} / ${titres[iCredit] ?? ''}`,
         formatDate: format
       },
@@ -443,6 +477,23 @@ function montantDeLigne(
   if (debit !== null && debit !== 0) return -Math.abs(debit);
   if (credit !== null && credit !== 0) return Math.abs(credit);
   return null;
+}
+
+/**
+ * La somme des retenues d'une ligne, déjà signées. Vide vaut zéro (la plupart
+ * des lignes n'en portent pas) ; illisible vaut `null`, et la ligne est
+ * écartée avec son motif plutôt que comptée sans sa retenue.
+ */
+function retenueDeLigne(champs: readonly string[], iRetenues: readonly number[]): number | null {
+  let somme = 0;
+  for (const k of iRetenues) {
+    const brut = (champs[k] ?? '').trim();
+    if (brut === '') continue;
+    const v = lireMontant(brut);
+    if (v === null) return null;
+    somme += v;
+  }
+  return somme;
 }
 
 /**

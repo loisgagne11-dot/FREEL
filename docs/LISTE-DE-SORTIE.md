@@ -93,6 +93,7 @@ du compte avant tout nouveau changement de schéma, le reste avant l'ouverture.
 | 3 | 57 | **Sécurité** — le compte garde la mémoire : historique côté serveur, règles durcies | ✅ fusionné le 14/11 (PR #332) ; le SQL reste à exécuter par le propriétaire |
 | 4 | 29 | « Enregistrer en brouillon » | ✅ fusionné le 14/11 (PR #335) |
 | 5 | 32 | Vérification sur les données réelles (hors dépôt) | ⬜ attend l'export du propriétaire — annoncé le 7/12 en CSV ; la sauvegarde JSON complète de l'ancienne version (`exportJSON`) lui est demandée en plus. Les deux se lisent dans le dossier temporaire de la session, rien n'en sort vers le dépôt |
+| 5 bis | 32 bis | Import de relevé CSV : la retenue à la source (`tax`, `fee`) déduite du montant | ✅ fusionné le 8/12 (PR #412) — trouvé sur le relevé réel du propriétaire : le solde reconstitué dépassait le sien de la somme des retenues ; il tombe au centime depuis (solde confirmé par le propriétaire). Test factice de même forme, deux mutations qui tombent. **Limite** : l'empreinte d'une opération contient son montant ; une ligne à retenue importée AVANT le correctif (montant brut) n'est pas reconnue à la réimport — doublon, et son « ignorée » ne suit pas. À traiter si le propriétaire a déjà importé un tel relevé (question posée le 8/12) |
 | 6 | 46 | Facture conforme 2026-2027 | ✅ fusionné le 14/11 (PR #336, schéma 22) |
 | 7 | 33 | « Reste à sortir » : un seul total | ✅ fusionné le 14/11 (PR #337) |
 | 8 | 35 | Mis de côté pour l'impôt, sur le compte personnel (redéfini, décision 17) | ✅ fusionné le 15/11 (PR #338, schéma 23) |
@@ -667,7 +668,8 @@ l'affichage et la reprise.
 | Ligne | État |
 |---|---|
 | Les données du propriétaire, transmises selon la procédure convenue, lues dans le dossier temporaire de la session seulement ; rien n'en sort vers le dépôt | ⬜ |
-| Écart du CA encaissé de l'année : quelle ligne l'explique ; reprise vérifiée mission par mission | ⬜ |
+| Relevé bancaire CSV du propriétaire (8/12) : lu par l'import, 117 opérations sur 117 depuis le lot 32 bis ; solde reconstitué = solde de la banque | ✅ 8/12 |
+| Écart du CA encaissé de l'année : quelle ligne l'explique ; reprise vérifiée mission par mission | ⬜ | — attend la sauvegarde JSON (le relevé dit l'encaissé, pas ce que l'application affiche) |
 | Chaque défaut trouvé se corrige avec un test sur des données FACTICES de même forme | ⬜ |
 
 ### Lot 33 — « Reste à sortir » : un seul total
@@ -687,7 +689,7 @@ l'affichage et la reprise.
 
 ### État de reprise (7/12, midi) — à lire en premier par la session qui reprend
 
-**Fait** : #410 (lot 43 bis) prête, à fusionner. **Lot 66** (rapport de synthèse en PDF, décision 29) ouvert sur `-lot66`, empilé sur `-lot43bis` : planche `docs/design/direction/rapport-synthese.html` soumise au propriétaire, **aucun code avant sa réponse**.
+**Fait** : #410 (lot 43 bis) et #412 (lot 32 bis, retenue à la source dans l'import CSV) fusionnées. **Lot 66** (rapport de synthèse en PDF, décision 29) ouvert sur `-lot66`, empilé sur `-lot43bis` : planche `docs/design/direction/rapport-synthese.html` soumise au propriétaire, **aucun code avant sa réponse**.
 
 **Décisions du propriétaire (7/12)** : rapport PDF de l'ancienne version — « oui » (décision 29, lot 66). Lot 32 : un export CSV annoncé ; la sauvegarde JSON complète lui est demandée en plus — dossier temporaire de la session seulement. Décisions 22 et 23 : reportées (« on reste comme ça » ; « gratuite dans un premier temps ») — lots 60, 61 et 62 en ⏸, dus avant toute ouverture au public.
 
