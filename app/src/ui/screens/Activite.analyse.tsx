@@ -1,4 +1,4 @@
-import { Suspense, useId, useMemo, useState } from 'react';
+import { type ReactNode, Suspense, useId, useMemo, useState } from 'react';
 import { composantALaDemande } from '../composantALaDemande';
 import { useFaits } from '../../state/store';
 import { dateDuJour, moisCourant } from '../../state/selecteurs';
@@ -57,6 +57,7 @@ const Cartes = composantALaDemande(() => import('./Activite.analyse.cartes').the
 /** La rémunération, venue de la vue Année de la Trésorerie (lot 52 quater) : ses graphes voyagent avec elle. */
 const Remuneration = composantALaDemande(() => import('./Activite.analyse.remuneration').then((m) => m.Remuneration), true);
 /** Le détail d'une part : au clic, jamais avant — on n'en ouvre qu'un, parfois aucun. */
+const BoutonRapport = composantALaDemande(() => import('./Activite.analyse.rapport').then((m) => m.BoutonRapport), true);
 const DetailDeLaPart = composantALaDemande(() => import('./Activite.analyse.detail').then((m) => m.DetailDeLaPart));
 
 /** Les parts de l'encaissé, et le détail d'une journée facturée : ce qui s'ouvre dans le volet. */
@@ -87,7 +88,9 @@ export function OngletAnalyse({ mois }: { readonly mois: Mois }) {
 
   return (
     <div className={st.onglet}>
-      <CommandeDePeriode periode={periode} onPeriode={setPeriode} telephone={telephone} />
+      <CommandeDePeriode periode={periode} onPeriode={setPeriode} telephone={telephone}>
+        <Suspense fallback={null}><BoutonRapport periode={periode} telephone={telephone} /></Suspense>
+      </CommandeDePeriode>
 
       <CarteBenefice periode={periode} ouverte={ouverte} onOuvrir={setOuverte} telephone={telephone} />
 
@@ -136,7 +139,11 @@ const PAS: readonly { readonly pas: Pas; readonly nom: string; readonly court: s
  * année. Les flèches se taisent vers une période sans mois lisible.
  */
 function CommandeDePeriode(
-  { periode, onPeriode, telephone }: { readonly periode: Periode; readonly onPeriode: (p: Periode) => void; readonly telephone: boolean }
+  { periode, onPeriode, telephone, children }: {
+    readonly periode: Periode; readonly onPeriode: (p: Periode) => void; readonly telephone: boolean;
+    /** Le bouton « Rapport PDF » (lot 66), au bout de la commande. */
+    readonly children?: ReactNode;
+  }
 ) {
   const faits = useFaits((e) => e.faits);
   const avant = decalerPeriode(periode, -1);
@@ -167,6 +174,7 @@ function CommandeDePeriode(
           >›</button>
         </div>
       )}
+      {children}
     </div>
   );
 }

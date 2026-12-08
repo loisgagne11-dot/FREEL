@@ -116,7 +116,14 @@ const WINANSI_HAUT: ReadonlyMap<number, number> = new Map([
 
 /** Ce que Symbol fournit et que WinAnsi n'a pas : code, chasse en millièmes. */
 const SYMBOLE: ReadonlyMap<number, readonly [number, number]> = new Map([
-  [0x2192, [0xAE, 987]] // →, la plage d'une semaine
+  [0x2192, [0xAE, 987]], // →, la plage d'une semaine
+  // Les trois marques du rapport de synthèse (lot 66) : en « ? », le lecteur
+  // ne saurait plus distinguer un montant estimé (≈) d'un montant non
+  // calculé (◇), ni un solde négatif d'un tiret. Symbol n'a pas le losange
+  // blanc ◇ : son losange ◊ en tient lieu, c'est la même marque à l'œil.
+  [0x2248, [0xBB, 549]], // ≈
+  [0x25C7, [0xE0, 494]], // ◇, dessiné ◊
+  [0x2212, [0x2D, 549]] // −, le signe moins
 ]);
 
 const POINT_D_INTERROGATION = 0x3F;
@@ -397,7 +404,15 @@ export interface MetaPdf {
   readonly titre: string;
   readonly creation: Date;
   /** Le pied « 1 / 2 » : taille, couleur, et sa ligne de base depuis le bas. */
-  readonly pied?: { readonly taille: number; readonly couleur: string; readonly depuisLeBas: number };
+  readonly pied?: {
+    readonly taille: number; readonly couleur: string; readonly depuisLeBas: number;
+    /**
+     * La marge droite où caler le numéro ; centré sans elle. Le rapport de
+     * synthèse (lot 66) pose sa légende à gauche du pied : centré, le
+     * numéro venait la toucher.
+     */
+    readonly droite?: number;
+  };
 }
 
 /**
@@ -506,10 +521,12 @@ export class DocumentPdf {
     // deux pieds l'un sur l'autre.
     const pages = this.pages.map((page, i) => {
       const numero = `${i + 1} / ${total}`;
+      const largeur = largeurTexte(numero, 'normal', pied.taille);
+      const x = pied.droite === undefined ? this.largeur / 2 - largeur / 2 : this.largeur - pied.droite - largeur;
       return [...page, [
         'q BT',
         `${teinte(pied.couleur)} rg`,
-        `1 0 0 1 ${nombre(this.largeur / 2 - largeurTexte(numero, 'normal', pied.taille) / 2)} ${nombre(pied.depuisLeBas)} Tm`,
+        `1 0 0 1 ${nombre(x)} ${nombre(pied.depuisLeBas)} Tm`,
         `/F1 ${nombre(pied.taille)} Tf ${chaineLitterale(encoderWinAnsi(numero))} Tj`,
         'ET Q'
       ].join('\n')];
@@ -518,10 +535,16 @@ export class DocumentPdf {
     const polices = (['normal', 'gras', 'italique', 'grasItalique'] as const).map((p) =>
       `<< /Type /Font /Subtype /Type1 /BaseFont /${NOM_DE_BASE[p]} /Encoding /WinAnsiEncoding`
       + ` /FirstChar 32 /LastChar 255 /Widths [${chasses(p).join(' ')}] >>`);
-    const symbole = SYMBOLE.get(0x2192) as readonly [number, number];
+    // Une seule plage pour les codes de Symbol employés : la chasse de ceux
+    // qu'on n'emploie pas vaut zéro, le lecteur ne les demandera jamais.
+    const codes = [...SYMBOLE.values()];
+    const premier = Math.min(...codes.map((c) => c[0]));
+    const dernier = Math.max(...codes.map((c) => c[0]));
+    const largeurs = Array.from({ length: dernier - premier + 1 }, (_, i) =>
+      codes.find((c) => c[0] === premier + i)?.[1] ?? 0);
     polices.push(
       `<< /Type /Font /Subtype /Type1 /BaseFont /${NOM_DE_BASE.symbole}`
-      + ` /FirstChar ${symbole[0]} /LastChar ${symbole[0]} /Widths [${symbole[1]}] >>`
+      + ` /FirstChar ${premier} /LastChar ${dernier} /Widths [${largeurs.join(' ')}] >>`
     );
 
     // 1 catalogue, 2 arbre des pages, 3 informations, 4 à 8 polices, puis
