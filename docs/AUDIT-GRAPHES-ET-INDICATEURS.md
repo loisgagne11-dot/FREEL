@@ -1552,3 +1552,13 @@ Une source : `casesDeDeclaration` (`domain/calculs/casesDeDeclaration.ts`), lue 
 | TVA déductible (case 20 / dossier) | Obligations, Argent › TVA | Toute dépense du mois du dépassement | Seules celles payées à partir du jour du dépassement |
 | Montant de la CA12 de l'année du passage | Obligations, Pilote | Refus dès qu'un encaissement d'après le passage était sans TVA | Refus seulement pour une PRESTATION d'après le passage ; mois de prestation pris à l'émission quand il n'est pas dit, et le motif le dit |
 | Compteur « factures sans TVA » | À traiter | Au mois d'émission | Au mois de prestation |
+
+## Lot 69 bis (11/12, en cours) — un prédicat, une obligation par paiement
+
+| Indicateur | Écran | Avant | Après |
+|---|---|---|---|
+| TVA à reverser (provision) | Versable, enveloppes, composition, dette | Une prestation d'après le passage portant une TVA de **0** (facture émise en franchise) comptait pour zéro ; une facture sans TVA annulée par un avoir y restait | Le prédicat commun `tvaDueNonPortee` : 0 et nul se valent, ni annulée ni annulante — reçu × 20/120 |
+| Montant de la CA12 / CA3 de l'année du passage | Obligations, Pilote | S'abstenait sur la seule TVA nulle | S'abstient aussi sur 0 connu pour une prestation d'après le passage, mêmes pièces que la provision |
+| Compteur « factures sans TVA » | À traiter | Son propre calcul du passage (mois de prestation ≥ début) | Le prédicat commun (régime de la recette) ; même nombre que les pièces du dossier |
+| Acomptes payés (case 30) et statut de chaque obligation de TVA | Obligations, Déclarer | Une échéance de TVA réglait toutes les obligations du mois de sa date (solde de la CA12 et CA3 d'avril en mai 2027) ; un solde payé en juillet comptait comme acompte | Lien `obligation` posé par « Saisir le paiement » ; sans lien, la limite la plus proche du mois. Une règle (`obligationDeTva`) pour les obligations et la case 30 |
+| Acomptes payés dans la provision | Pilote | Non vérifié | Vérifié (test nommé) : l'acompte puis le solde soldent la TVA collectée, sans double retrait |

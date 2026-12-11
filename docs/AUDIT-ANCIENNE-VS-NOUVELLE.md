@@ -1014,3 +1014,12 @@ Fonction nouvelle : l'ancienne application ne disait pas à un micro-BNC ce que 
 | Déduction des dépenses | 🟢 corrigé | Au jour de paiement |
 | Provision de TVA | 🟢 corrigé | Les prestations d'après le passage encaissées sans TVA y entrent, en dedans du reçu |
 | Geste « TVA à ta charge » | ⬜ lot 69 bis | Planche au propriétaire d'abord |
+
+## Lot 69 bis (11/12, en cours) — la TVA due non portée
+
+| Fonction | Verdict | Détail |
+|---|---|---|
+| Prestation d'après le passage sans TVA | 🟢 corrigé | Une définition pour le compteur, le dossier et la provision : une TVA de 0 compte comme absente ; facture annulée ou avoir exclus |
+| Rattachement d'un paiement de TVA | 🟢 corrigé | À une obligation, une seule : le lien posé depuis le dossier, sinon la limite la plus proche du mois ; validé à l'entrée d'un fichier (grammaire fermée) |
+| Acomptes payés dans la provision | 🟢 vérifié | Déjà retranchés ; test nommé |
+| Geste « TVA à ta charge » | ⏸ lot 69 bis | Planche `tva-a-ta-charge.html` soumise au propriétaire le 11/12 |
