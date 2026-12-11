@@ -4,9 +4,9 @@
 .sous { font-size: 13.5px; color: var(--muted); line-height: 1.5; margin: 0; }
 .groupe { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 10px 0 0; }
 .table { border: 1px solid var(--line); border-radius: 16px; background: var(--card-a); margin: 0; padding: 0; list-style: none; }
-.ligne { display: grid; grid-template-columns: 52px 1fr minmax(96px, auto); gap: 4px 12px; padding: 11px 16px; border-top: 1px solid var(--line); align-items: baseline; }
+.ligne { display: grid; grid-template-columns: 92px 1fr minmax(96px, auto); gap: 4px 12px; padding: 11px 16px; border-top: 1px solid var(--line); align-items: baseline; }
 .ligne:first-child { border-top: 0; }
-.case { font-family: var(--mono); font-weight: 600; font-size: 13px; color: var(--green); }
+.case { white-space: nowrap; font-family: var(--mono); font-weight: 600; font-size: 13px; color: var(--green); }
 .lib { font-size: 14px; color: var(--text); }
 .val { font-family: var(--mono); font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; font-size: 15px; }
 .pourquoi { grid-column: 2 / 4; font-size: 12.5px; color: var(--muted); line-height: 1.5; margin: 0; }
@@ -25,5 +25,7 @@
 .calcul dt { margin: 0; }
 .egal { border-top: 1px solid var(--line); padding-top: 8px; font-size: 16px; }
 @media (max-width: 600px) {
-  .ligne { grid-template-columns: 40px 1fr auto; padding: 10px 12px; }
+  .ligne { grid-template-columns: 1fr auto; padding: 10px 12px; }
+  .case { grid-column: 1 / 3; }
+  .pourquoi, .pieces { grid-column: 1 / 3; }
 }

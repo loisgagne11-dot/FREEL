@@ -184,7 +184,8 @@ export function casesDeDeclaration(
   });
   brute.push({
     cases: caseNormale, libelle: 'Taux normal 20 % — taxe due',
-    valeur: motifBrute === null ? estime(taxeNormale, 'la TVA de tes factures') : refuse(motifBrute),
+    // Le motif une fois, sur la base : répété mot pour mot, il noyait la page.
+    valeur: motifBrute === null ? estime(taxeNormale, 'la TVA de tes factures') : refuse('Même raison que la base.'),
     rationnel: 'La TVA écrite sur ces factures.'
   });
   for (const p of autresArrondis) {
@@ -226,11 +227,12 @@ export function casesDeDeclaration(
       cases: '20', libelle: ca12 ? 'Déductions sur factures' : 'Autres biens et services',
       valeur: estime(case20, 'tes achats payés'),
       rationnel: `${eurosEntiers(deductibleAchats)} sur ${pluriel(d.achats.length, 'achat')} payé${d.achats.length > 1 ? 's' : ''}, facture conservée`
-        + (autoTaxe > 0 ? ` · + ${eurosEntiers(autoTaxe)} autoliquidés (case ${caseAuto}).` : '.'),
-      pieces: 'achats',
-      // La ligne 19 de la CA3 reçoit les immobilisations ; FREEL ne les
-      // distingue pas des autres achats.
-      doute: 'FREEL ne distingue pas les immobilisations (ordinateur, mobilier) : si un achat en est une, sa TVA va sur la ligne des immobilisations.'
+        + (autoTaxe > 0 ? ` · + ${eurosEntiers(autoTaxe)} autoliquidés (case ${caseAuto}).` : '.')
+        // Les immobilisations ont leur ligne ; FREEL ne les distingue pas.
+        // Dit dans la phrase, pas en ◇ : sinon la case serait en doute chez
+        // tout le monde, et le signe ne distinguerait plus rien.
+        + ' FREEL ne distingue pas les immobilisations (ordinateur, mobilier) : la TVA de l’une d’elles va sur sa propre ligne.',
+      pieces: 'achats'
     },
     {
       cases: ca12 ? '22 · 26' : '23', libelle: ca12 ? 'Total · total de la TVA déductible' : 'Total de la TVA déductible',
