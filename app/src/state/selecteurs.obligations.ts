@@ -36,7 +36,7 @@ import { type EtatDePiece, type PieceAFournir, etatDePiece } from '../domain/cal
 import { tauxImpotEtContributions } from '../domain/bareme';
 import type { Faits } from './schema';
 import {
-  caEncaisseAnnee, debutTvaEffectif, periodesUrssafEffectives, recettesEncaissees, regimeDe, regimeTvaAu, regimeTvaDeRecette, sousAcreLe, vlAu
+  caEncaisseAnnee, debutTvaEffectif, periodesUrssafEffectives, recettesEncaissees, regimeDe, regimeTvaAu, regimeTvaDeRecette, sousAcreLe, tvaDueNonPortee, vlAu
 } from './selecteurs';
 import { dossierTvaDuTrimestre } from './selecteurs.dossierTva';
 import type { DossierTva } from '../domain/calculs/dossierTva';
@@ -343,16 +343,16 @@ export function montantDuDossierTva(
   faits: Faits, d: DossierTva, base: Omit<Extract<Resolution<Euros>, { statut: 'hypothese' }>, 'valeur' | 'statut'>
 ): Resolution<Euros> {
   const recettes = new Map(faits.recettes.map((r) => [r.id, r]));
-  const lues = d.encaissementsSansTva.map((p) => {
+  const due = tvaDueNonPortee(faits);
+  // Toutes les pièces, et plus seulement celles à TVA nulle : une facture émise
+  // en franchise porte 0 connu, et passait le dossier pour une prestation
+  // d'après le passage (lot 69 bis, le prédicat commun avec la provision).
+  const inconnues = d.encaissements.flatMap((p) => {
     const r = recettes.get(p.id);
-    return {
-      p,
-      lu: r === undefined
-        ? { regime: regimeTvaAu(faits, moisDe(p.encaisseeLe)), moisDit: false }
-        : regimeTvaDeRecette(faits, r)
-    };
+    if (r !== undefined) return due(r) ? [{ p, lu: regimeTvaDeRecette(faits, r) }] : [];
+    return p.tva === null && regimeTvaAu(faits, moisDe(p.encaisseeLe)) === 'assujetti'
+      ? [{ p, lu: { moisDit: false } }] : [];
   });
-  const inconnues = lues.filter((x) => x.lu.regime === 'assujetti');
   if (inconnues.length > 0) {
     // Trois pièces au plus : une année entière sans TVA saisie en listait onze.
     const jj = (d: DateISO): string => `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}`;

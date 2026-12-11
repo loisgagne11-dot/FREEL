@@ -29,7 +29,8 @@ import type { Euros, Mois, Resolution } from '../domain/types';
 import { euros } from '../domain/types';
 import { type CapaciteDuMois, capaciteDuMois } from '../domain/calculs/capaciteVersement';
 import type { Faits } from './schema';
-import { moisCourant, remunerationDuMois } from './selecteurs';
+import { moisCourant } from './selecteurs';
+import { remunerationDuMois } from './selecteurs.flux';
 import { tauxDeChargesAu } from './selecteurs.activite';
 import { type EtatProjection, etatProjection } from './selecteurs.argent';
 

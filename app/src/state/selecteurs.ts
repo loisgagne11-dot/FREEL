@@ -278,12 +278,32 @@ export function tvaAReverserDe(faits: Faits): Euros {
  * facture vient au lot 69 bis ; il donnera une TVA connue, qui sortira d'ici.
  */
 function tvaSupposeeDesEncaissementsSansTva(faits: Faits): number {
-  const pays = new Map(faits.clients.map((c) => [c.nom, c.pays.trim().toLowerCase()]));
+  const due = tvaDueNonPortee(faits);
   return faits.recettes
-    .filter((r) => r.encaisseeLe !== null && r.tvaCollectee == null && r.montant > 0
-      && ['', 'france', 'fr'].includes(pays.get(r.clientNom) ?? '')
-      && regimeTvaDeRecette(faits, r).regime === 'assujetti')
+    .filter((r) => r.encaisseeLe !== null && due(r))
     .reduce<number>((t, r) => t + r.montant * TAUX_TVA_NORMAL.taux / (1 + TAUX_TVA_NORMAL.taux), 0);
+}
+
+/**
+ * Le prédicat « prestation d'après le passage, sans TVA » : UNE définition pour
+ * ses trois lecteurs — le compteur d'Obligations, le refus du dossier et la
+ * provision. Ils divergeaient : le compteur comptait une TVA nulle OU à 0, les
+ * deux autres seulement nulle. Une facture émise par FREEL en franchise porte
+ * 0 connu ; pour une prestation du mois du dépassement, elle échappait au
+ * dossier et à la provision tout en restant « à traiter ».
+ *
+ * Au mois de PRESTATION (`regimeTvaDeRecette`, lot 69), client en France
+ * (hors de France, la TVA est due par le preneur, CGI 283-2), ni annulée ni
+ * annulante : l'avoir est précisément la régularisation, et une facture
+ * annulée ne doit plus rien. Chaque lecteur ajoute sa portée (émise, encaissée).
+ */
+export function tvaDueNonPortee(faits: Faits): (r: Recette) => boolean {
+  const pays = new Map(faits.clients.map((c) => [c.nom, c.pays.trim().toLowerCase()]));
+  const annulees = new Set(faits.recettes.map((r) => r.annuleEcriture));
+  return (r) => !((r.tvaCollectee ?? 0) > 0) && r.montant > 0
+    && typeof r.annuleEcriture !== 'string' && !annulees.has(r.id)
+    && ['', 'france', 'fr'].includes(pays.get(r.clientNom) ?? '')
+    && regimeTvaDeRecette(faits, r).regime === 'assujetti';
 }
 
 /** La TVA déductible et la TVA autoliquidée des dépenses payées : une règle, un passage. */
@@ -420,46 +440,6 @@ export function soldeEstSuivi(faits: Faits): boolean {
 }
 
 
-/**
- * Ce qu'on s'est effectivement versé sur un mois.
- *
- * ─────────────────────────────────────────────────────────────────────────
- * DÉRIVÉ DU RELEVÉ, JAMAIS SAISI
- * ─────────────────────────────────────────────────────────────────────────
- *
- * Se verser de l'argent n'est pas une opération comptable en micro : la
- * personne et l'entreprise sont la même, et un virement du compte pro vers le
- * compte perso ne crée ni charge ni recette.
- *
- * L'audit demandait « un versement de rémunération à enregistrer ». Ç'aurait
- * été un fait de trop : le virement figure déjà au relevé, le solde le reflète
- * déjà, et le saisir une seconde fois le compterait deux fois. Ce qui manquait
- * n'était pas un fait mais un NOM — savoir lequel des mouvements sortants est
- * une rémunération.
- *
- * L'ancienne application n'avait pas ce choix : elle simulait un solde à
- * partir des encaissements moins les charges, et devait donc enregistrer le
- * salaire pour le retrancher. Ici le solde est réel.
- *
- * Rend zéro tant que rien n'est connu (`versementsConnus`) — et l'écran doit
- * alors dire qu'il ne sait pas, pas afficher zéro comme un constat.
- */
-export function remunerationDuMois(faits: Faits, m: Mois): Euros {
-  // UNE fonction lit les DEUX sources — le relevé nommé et la saisie à la main
-  // (schéma 30). Deux lecteurs concurrents finiraient par ne pas tomber
-  // d'accord sur « déjà versé » ; et une saisie ne s'additionne au relevé que
-  // parce que l'utilisateur ne saisit pas ce que son relevé contient déjà
-  // (limite dite à l'écran).
-  const duReleve = faits.mouvementsBancaires
-    .filter((mv) => mv.sansContrepartie === 'remuneration' && mv.date.startsWith(m))
-    // Les versements sont des débits, donc négatifs : on rend le montant
-    // versé, pas son opposé.
-    .reduce<number>((somme, mv) => somme + Math.abs(mv.montant), 0);
-  const duCompte = faits.mouvementsDuCompte
-    .filter((mv) => mv.nature === 'versementASoi' && mv.date.startsWith(m))
-    .reduce<number>((somme, mv) => somme + Math.abs(mv.montant), 0);
-  return euros(duReleve + duCompte);
-}
 
 /**
  * Sous ACRE à ce mois, d'après la date de début d'activité.

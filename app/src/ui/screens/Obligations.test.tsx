@@ -306,9 +306,12 @@ describe('le dossier', () => {
       emiseLe: dateISO('2026-11-02'), encaisseeLe: dateISO('2026-11-10'), modeReglement: 'virement'
     };
     window.location.hash = '#/obligations/ca12-2026';
-    poser({ ...f, entreprise: { ...f.entreprise, tvaDepuis: mois('2026-01') }, recettes: [...f.recettes, sansTva] });
+    // Le jeu franchit en juin ; ses missions de juillet et de septembre
+    // portent une TVA de 0, qui compte comme absente depuis le lot 69 bis
+    // (le prédicat commun) : elles sont nommées avec la facture ajoutée.
+    poser({ ...f, recettes: [...f.recettes, sansTva] });
     expect(await titreDuDossier()).toBe('TVA, déclaration annuelle 2026 (CA12)');
-    expect(screen.getByText(/◇ Une prestation d’après ton passage à la TVA \(janvier 2026\) n’a pas de TVA connue \(n° F-ESSAI-1/u)).toBeTruthy();
+    expect(screen.getByText(/◇ 3 prestations d’après ton passage à la TVA \(juin 2026\) n’ont pas de TVA connue \(n° 2026-007 .*n° F-ESSAI-1/u)).toBeTruthy();
   });
 
   // Une adresse vient de n'importe où : mal formée, elle ne casse rien, et

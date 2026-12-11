@@ -28,7 +28,8 @@ import type { ProvisionImpotRevenu } from '../domain/calculs/provisionImpotReven
 import { encoursDe } from '../domain/calculs/facturier';
 import { decalerMois } from '../domain/calculs/periode';
 import type { Faits } from './schema';
-import { dateDuJour, etatPilote, moisCourant, recettesEncaissees, regimeTvaAu, remunerationDuMois } from './selecteurs';
+import { dateDuJour, etatPilote, moisCourant, recettesEncaissees, regimeTvaAu } from './selecteurs';
+import { remunerationDuMois } from './selecteurs.flux';
 import { tauxDeChargesAu } from './selecteurs.activite';
 import {
   type ProjectionSolde, depensesMensuellesMoyennes, projeterDisponible

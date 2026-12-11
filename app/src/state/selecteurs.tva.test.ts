@@ -9,6 +9,7 @@ import { aTraiter } from './selecteurs.aTraiter';
 import { regimeTvaAu } from './selecteurs.achats';
 import { dossierTvaDuTrimestre } from './selecteurs.argent';
 import { emetteurDe } from './selecteurs.facture';
+import { montantDuDossierTva } from './selecteurs.obligations';
 
 /*
  * Prestations de services (BNC) : franchise 37 500 €, seuil majoré 41 250 €.
@@ -164,7 +165,10 @@ describe('TVA encaissée', () => {
   // La propriété qui compte : encaisser puis reverser la TVA ne change pas ce
   // qu'on peut se verser. Avant, le reversement le faisait baisser de 200 €.
   it('ne fait varier le versable ni à l’encaissement ni au reversement', () => {
-    const sansFacture = faits({ ...base, recettes: [recette('2026-10-05', 1000, { tvaCollectee: euros(0) })] });
+    // La référence : la même somme pour une prestation d'avant le passage, en
+    // franchise. Dite « TVA 0 » d'après le passage, elle doit 1 000 × 20/120
+    // depuis le lot 69 bis, et ne servait plus de témoin.
+    const sansFacture = faits({ ...base, recettes: [recette('2026-10-05', 1000, { moisFacture: mois('2025-12') })] });
     const payee = { ...appel, payeeLe: dateISO('2026-10-24') };
     const reversee = faits({ ...base, echeances: [payee] });
 
@@ -260,5 +264,35 @@ describe('déduction au jour du dépassement', () => {
     const le5octobre = new Date('2026-10-05T12:00:00');
     expect(emetteurDe(f, le5octobre, mois('2026-08')).enFranchise).toBe(true);
     expect(emetteurDe(f, le5octobre, mois('2026-09')).enFranchise).toBe(false);
+  });
+});
+
+/**
+ * UN PRÉDICAT, TROIS LECTEURS (lot 69 bis).
+ *
+ * Une facture émise par FREEL en franchise porte une TVA de 0 connue. Pour
+ * une prestation d'après le passage, le compteur « à traiter » la comptait,
+ * mais le dossier et la provision ne lisaient que la TVA nulle : elle leur
+ * échappait. Les trois lisent désormais `tvaDueNonPortee`.
+ */
+describe('prestation d’après le passage portant une TVA de 0', () => {
+  const octobre = new Date('2026-10-20T10:00:00');
+  const zero = recette('2026-10-05', 3000, { tvaCollectee: euros(0) });
+  const base = chaqueMois(9);
+  const f = faits({ recettes: [...base, zero] });
+
+  it('la compte au sujet, la provisionne et fait s’abstenir le dossier', () => {
+    expect(aTraiter(f, octobre).find((s) => s.id === 'tva-a-regulariser')?.nombre).toBe(2);
+    // Septembre (TVA nulle) et octobre (TVA 0) : les deux en dedans du reçu.
+    expect(tvaAReverserDe(f)).toBeCloseTo(8000 * 0.2 / 1.2, 2);
+    const d = dossierTvaDuTrimestre(f, dateISO('2026-10-01'), dateISO('2026-12-31'), octobre);
+    const m = montantDuDossierTva(f, d, { verifieLe: dateISO('2026-10-20'), depuis: mois('2026-12'), source: '' });
+    expect(m.statut).toBe('refuse');
+  });
+
+  it('ne provisionne rien sur une facture annulée par un avoir', () => {
+    const avoir = recette('2026-10-07', -3000, { annuleEcriture: zero.id });
+    const g = faits({ recettes: [...base, zero, avoir] });
+    expect(tvaAReverserDe(g)).toBeCloseTo(5000 * 0.2 / 1.2, 2);
   });
 });

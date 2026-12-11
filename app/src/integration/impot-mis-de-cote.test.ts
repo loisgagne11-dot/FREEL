@@ -4,8 +4,9 @@ import { dateISO, euros, mois } from '../domain/types';
 import type { MouvementBancaire } from '../domain/calculs/banque';
 import type { Faits } from '../state/schema';
 import {
-  etatPilote, impotRevenuAProvisionner, remunerationDuMois, solde, virementsImpotDe
+  etatPilote, impotRevenuAProvisionner, solde, virementsImpotDe
 } from '../state/selecteurs';
+import { remunerationDuMois } from '../state/selecteurs.flux';
 import { chargerJeu, le } from '../test/jeu-d-essai';
 
 /**

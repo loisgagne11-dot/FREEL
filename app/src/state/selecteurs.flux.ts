@@ -3,10 +3,55 @@ import { euros } from '../domain/types';
 import type { Faits } from './schema';
 import {
   type EcheancesAPayer, type EtatPilote, resteAProvisionnerDe, type FluxDuMois, type LigneFlux, LIBELLE_NATURE, dateDuJour,
-  remunerationDuMois, soldeEstSuivi, echeancesDuComptePro
+  soldeEstSuivi, echeancesDuComptePro
 } from './selecteurs';
 import { facturesAEncaisser } from './selecteurs.pipeline';
 import { type Echeance, estPayee } from '../domain/calculs/provisions';
+
+/**
+ * Sorti de `selecteurs.ts` au lot 69 bis : seuls des écrans différés le
+ * lisent, et l'entrée dépassait son budget de 0,13 Ko avec le prédicat commun
+ * de la TVA, que la provision du Pilote doit garder.
+ *
+ * Ce qu'on s'est effectivement versé sur un mois.
+ *
+ * ─────────────────────────────────────────────────────────────────────────
+ * DÉRIVÉ DU RELEVÉ, JAMAIS SAISI
+ * ─────────────────────────────────────────────────────────────────────────
+ *
+ * Se verser de l'argent n'est pas une opération comptable en micro : la
+ * personne et l'entreprise sont la même, et un virement du compte pro vers le
+ * compte perso ne crée ni charge ni recette.
+ *
+ * L'audit demandait « un versement de rémunération à enregistrer ». Ç'aurait
+ * été un fait de trop : le virement figure déjà au relevé, le solde le reflète
+ * déjà, et le saisir une seconde fois le compterait deux fois. Ce qui manquait
+ * n'était pas un fait mais un NOM — savoir lequel des mouvements sortants est
+ * une rémunération.
+ *
+ * L'ancienne application n'avait pas ce choix : elle simulait un solde à
+ * partir des encaissements moins les charges, et devait donc enregistrer le
+ * salaire pour le retrancher. Ici le solde est réel.
+ *
+ * Rend zéro tant que rien n'est connu (`versementsConnus`) — et l'écran doit
+ * alors dire qu'il ne sait pas, pas afficher zéro comme un constat.
+ */
+export function remunerationDuMois(faits: Faits, m: Mois): Euros {
+  // UNE fonction lit les DEUX sources — le relevé nommé et la saisie à la main
+  // (schéma 30). Deux lecteurs concurrents finiraient par ne pas tomber
+  // d'accord sur « déjà versé » ; et une saisie ne s'additionne au relevé que
+  // parce que l'utilisateur ne saisit pas ce que son relevé contient déjà
+  // (limite dite à l'écran).
+  const duReleve = faits.mouvementsBancaires
+    .filter((mv) => mv.sansContrepartie === 'remuneration' && mv.date.startsWith(m))
+    // Les versements sont des débits, donc négatifs : on rend le montant
+    // versé, pas son opposé.
+    .reduce<number>((somme, mv) => somme + Math.abs(mv.montant), 0);
+  const duCompte = faits.mouvementsDuCompte
+    .filter((mv) => mv.nature === 'versementASoi' && mv.date.startsWith(m))
+    .reduce<number>((somme, mv) => somme + Math.abs(mv.montant), 0);
+  return euros(duReleve + duCompte);
+}
 
 /**
  * Le flux d'un mois qui n'est pas le mois courant.
