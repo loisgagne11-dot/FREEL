@@ -1,7 +1,8 @@
 import { Suspense, lazy, useMemo, useState } from 'react';
 import { composantALaDemande } from '../composantALaDemande';
 import { useFaits } from '../../state/store';
-import { dateDuJour, versementsConnus } from '../../state/selecteurs';
+import { dateDuJour } from '../../state/selecteurs';
+import { versementsConnus } from '../../state/selecteurs.flux';
 import { provenanceSoldeDe } from '../../state/selecteurs.reglages';
 import {
   type LigneDuDu, type ScenarioTresorerie, type TresorerieDouzeMois, SANS_SCENARIO, projectionDuScenario,

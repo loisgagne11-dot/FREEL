@@ -297,6 +297,20 @@ describe('le dossier', () => {
     expect(await titreDuDossier()).toBe('CFE 2026');
   });
 
+  /* Lot 67 : une CA12 dont le montant ne se calcule pas le dit, pièce
+     nommée — « — » seul se lisait comme une déclaration néant. */
+  it('dit pourquoi le montant d’une CA12 ne se calcule pas', async () => {
+    const f = essai();
+    const sansTva: Recette = {
+      id: 'r-sans-tva', numero: 'F-ESSAI-1', clientNom: 'Client démo', libelle: 'Prestation', montant: euros(1000),
+      emiseLe: dateISO('2026-11-02'), encaisseeLe: dateISO('2026-11-10'), modeReglement: 'virement'
+    };
+    window.location.hash = '#/obligations/ca12-2026';
+    poser({ ...f, entreprise: { ...f.entreprise, tvaDepuis: mois('2026-01') }, recettes: [...f.recettes, sansTva] });
+    expect(await titreDuDossier()).toBe('TVA, déclaration annuelle 2026 (CA12)');
+    expect(screen.getByText(/◇ Une prestation d’après ton passage à la TVA \(janvier 2026\) n’a pas de TVA connue \(n° F-ESSAI-1/u)).toBeTruthy();
+  });
+
   // Une adresse vient de n'importe où : mal formée, elle ne casse rien, et
   // l'écran s'ouvre sur son dossier par défaut.
   it('ignore une adresse mal formée', async () => {

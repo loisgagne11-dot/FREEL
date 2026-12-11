@@ -688,7 +688,7 @@ solde − provisions − réserve.
 | Nombre lu | Où | Avant | Après |
 |---|---|---|---|
 | TVA autoliquidée à déclarer (base, TVA due) | Argent → Préparer ma déclaration de TVA | Absente | Ligne A3 pour les achats de l'Union ; totaux à part pour les achats hors Union (ligne à confirmer) |
-| Solde à payer du dossier | Même panneau | Collectée − déductible | + autoliquidée due − autoliquidée déductible : inchangé chez un redevable, + la TVA due en franchise ; égal à la provision TVA |
+| Solde à payer du dossier | Même panneau | Collectée − déductible | + autoliquidée due − autoliquidée déductible : inchangé chez un redevable, + la TVA due en franchise ; égal à la provision TVA, sauf l'année du passage quand une prestation d'après le passage est encaissée sans TVA : le dossier s'abstient, la provision suppose reçu × 20/120 (lot 69) |
 
 ## Lot 16 (11/11) — pointer un encaissement
 
@@ -1497,3 +1497,58 @@ nommé ; † : éprouvée par mutation.
 | Équilibre micro / réel (frais au-delà desquels le réel l'emporte) | Même bande, trait et phrase | Absent | `fraisDEquilibre` de `comparerMicroEtReel`, le même que le comparateur (test « une seule source ») ; abstention avec le motif du comparateur |
 | 34 % des recettes | Même bande, borne de la jauge | Absent | Abattement BNC × recettes encaissées |
 | TVA déductible (tuile), « dont TVA » (colonne et total du registre) | Achats | Affichés en franchise : « 0 € » et « — » | **Retirés en franchise** (F8, décision du 6/12) ; gardés si la période porte de la TVA récupérable |
+
+## Lot 66 — Le rapport de synthèse en PDF (8/12)
+
+Le rapport ne calcule rien qu'un écran ne montre déjà, sauf la balance. Chaque ligne, sa source :
+
+| Nombre | Portée | Source |
+|---|---|---|
+| CA réalisé, CA encaissé hors taxes | période | `realiseEtEncaisse` sur `moisDessines`, comme la carte « Chiffre d'affaires réalisé et encaissé » ; un test vérifie que l'encaissé égale celui de la composition du bénéfice, sur les quatre pas |
+| Bénéfice net après cotisations, frais et impôt | période | `beneficeNetDeLaPeriode` (héros de l'Analyse) ; « avant impôt » et ◇ quand l'impôt ne se calcule pas ; montant sans marque, et « ◇ Réparti » sur un trimestre ou un mois en hypothèse — la règle du héros |
+| **Balance** — entrées moins sorties du compte, TVA comprise | période | **Nouveau** (décision 31) : `balanceDuComptePro`, somme de `moisConstate` (Trésorerie) sur les mois de la période ; le mois en cours compte ce qui est daté. Mutation : retirer les sorties fait tomber deux tests nommés |
+| Taux d'occupation, fin des jours signés | aujourd'hui | `activiteDeLAnnee` (case Activité du Pilote) |
+| Clients qui t'ont payé | période | `poidsParClientEntre` (carte « CA encaissé par client ») — libellé aligné sur la source : des clients encaissés, pas facturés |
+| Factures en attente, dont en retard | aujourd'hui | `encoursParAnciennete` (carte « Créances clients ») |
+| Obligations en retard | aujourd'hui | `obligationsATraiter` puis `signeDe === 'en_retard'`, le décompte du titre d'Obligations |
+| Reste à sortir | aujourd'hui | `resteASortir` (décision 31) |
+| Tu peux te verser | aujourd'hui | Versable du Pilote (`etatPilote`) ; ◇ foyer fiscal incomplet ; « Rien » quand le disponible est négatif (décision 31) |
+| Franchise, seuil majoré, plafond micro | année civile de la période | `seuilsDeLAnnee` ; projeté de l'année face au plafond (≈, `projete`, le « CA projeté 31/12 » du Pilote : 42 090 € sur la démonstration) ; une année close se lit au 31 décembre, sans projection |
+
+## Lot 67 — La TVA de l'année du passage (8/12)
+
+| Nombre | Où | Avant | Maintenant |
+|---|---|---|---|
+| Montant de la CA12 (et d'une CA3) | Obligations, liste et dossier ; Pilote, « À déclarer, à payer » | « ≈ 0 € » quand des encaissements d'après le passage à la TVA n'avaient pas de TVA saisie | **◇** et le motif, pièces nommées (`montantDuDossierTva`) ; le paiement reste attendu |
+| Acomptes de TVA de juillet et de décembre | Obligations, Pilote | Absents quand la base de l'an passé s'estimait à zéro ; sans montant (« sur ton espace professionnel ») ; dus au-delà de 1 000 € | Présents dès 1 000 € (CGI 287, 3) ; montant ≈ 55 % / 40 % de la TVA de l'an passé, ◇ quand celle-ci ne se calcule pas |
+| Provision de TVA du Pilote | Pilote, disponible | Compte pour zéro un encaissement sans TVA saisie | **Inchangé** — inscrit au lot 69 |
+
+## Lot 68 — La valeur à déclarer, case par case (11/12)
+
+Une source : `casesDeDeclaration` (`domain/calculs/casesDeDeclaration.ts`), lue par `casesDeTva` (`selecteurs.obligations.ts`). Chaque case est arrondie à l'euro (0,50 compté pour 1, notice 3310-CA3 2026, cadre B) ; les totaux sont la somme des cases arrondies.
+
+| Nombre | Où | Avant | Maintenant |
+|---|---|---|---|
+| CA12 : 5A base et taxe | Obligations › dossier de TVA › « Les lignes de la déclaration » | « Base hors taxes encaissée » et « TVA collectée » du **trimestre écoulé**, sans numéro de case | Base et taxe au taux de 20 % des encaissements de l'**année** en régime de TVA (`parTaux`, pas `baseHt` qui porte la franchise) ; ◇ avec le motif quand un encaissement n'a pas de TVA connue ou mêle des taux sans détail |
+| CA12 : AC base et taxe | même panneau | Ligne A3 « intracommunautaire », hors Union « à confirmer » | Tout service acheté à un prestataire non établi en France, Union ou non, payé en régime de TVA |
+| CA12 : 16 · 19, 20, 22 · 26, 28 | même panneau | « TVA à reverser » ou « Crédit de TVA à reporter » | Une ligne par case ; 20 = achats payés + autoliquidée ; 28 jamais négatif, le crédit est dit |
+| CA12 : 30 (acomptes) | même panneau | — | Juillet et décembre : payé s'il égale l'acompte calculé, sinon l'acompte calculé et ◇ (le paiement peut mêler le solde N−1) ; restant dû ; sous la dispense, le seul payé ; acompte incalculable mais payé : le payé, avec ◇ |
+| CA12 : 33 · 54 · 56 (total à payer) | même panneau | — | 28 − 30, jamais négatif ; refusé si 28 ou 30 l'est. Mutation : 28 + 30 fait tomber trois tests nommés |
+| Montant de la CA12 | pied du dossier, liste d'Obligations, Pilote | La TVA **avant** acomptes : mai annonçait ce que juillet et décembre avaient réglé, compté deux fois avec les obligations d'acompte | Le même solde au centime (`aPayerExact`), mêmes filtres que les cases, acomptes déduits ; la case 56 en est l'arrondi. Test nommé : sur une année au régime simplifié (CA12, acomptes, mois de franchise), la somme des obligations de TVA égale le dû de la Trésorerie au centime ; relire la case arrondie le fait tomber |
+| CA12 : 57 (base des acomptes suivants) | même panneau ; **montant des acomptes** | Les acomptes partaient du solde du dossier, qui comptait l'autoliquidée d'un achat payé en franchise | 16 − 22 ; l'acompte = case 57 de N−1 × 55 % / 40 %, dispense sous 1 000 € |
+| CA3 : A1, 08, A3, 16, 20, 23, TD, 28, 32 | même panneau, à partir de 2027 | Trois totaux | Une ligne par case ; 08 porte ◇ « la taxe de A3 s'y ajoute-t-elle ? » (la notice 2026 ne le dit pas). A3 porte tous les achats de la période, y compris ceux payés en franchise ; seule la part payée en régime de TVA se déduit en 20 |
+| Montant d'une CA3 (dont celle du franchisé qui achète un service hors de France) | pied du dossier, Obligations, Pilote | Solde du dossier | Solde au centime, mêmes filtres que les cases ; la case 32 en est l'arrondi. Sur la CA3 du franchisé, les cases disaient 0 € quand le pied disait la TVA due (A3 filtrée comme sur la CA12) : corrigé, test nommé |
+| CA12 d'un franchisé de toute l'année | panneau des lignes | — | « Aucune CA12 à déposer », sans cases à zéro |
+| Acompte de TVA : base × part = à payer | Obligations › dossier de l'acompte | Un montant, sans calcul | Trois lignes ; lien vers la CA12 de N−1 |
+| CFE : avis N−1 × m/12 = de côté | Obligations › dossier de la CFE | Rien (seule la Trésorerie le disait) | Trois lignes, mêmes sélecteurs que la Trésorerie (`cfeAuDouzieme`, `cfeDueSansReference`) ; la 1447-C dite sans montant |
+
+## Lot 69 (11/12) — le passage à la TVA, au jour et à la prestation
+
+| Indicateur | Écran | Avant | Après |
+|---|---|---|---|
+| « Redevable de la TVA depuis le … » | Trésorerie › seuils, rapport annuel | « depuis le 1ᵉʳ {mois} » | Au jour de l'encaissement qui fait franchir le seuil majoré (« depuis le 20 septembre 2026 »), règle et source dites (CGI 293 B, III ; rescrit BOI-RES-TVA-000198) ; « 1ᵉʳ janvier » pour une franchise perdue par l'an passé |
+| « La TVA est due depuis … » | Réglages › fiscal | Le mois | Le jour, puis le mois des prestations qui la portent |
+| TVA à reverser (provision) | Versable, enveloppes, composition, dette | Une prestation d'après le passage encaissée sans TVA comptait pour zéro | + reçu × 20/120 pour chacune (client en France) ; dépenses déduites au jour de paiement, plus au mois |
+| TVA déductible (case 20 / dossier) | Obligations, Argent › TVA | Toute dépense du mois du dépassement | Seules celles payées à partir du jour du dépassement |
+| Montant de la CA12 de l'année du passage | Obligations, Pilote | Refus dès qu'un encaissement d'après le passage était sans TVA | Refus seulement pour une PRESTATION d'après le passage ; mois de prestation pris à l'émission quand il n'est pas dit, et le motif le dit |
+| Compteur « factures sans TVA » | À traiter | Au mois d'émission | Au mois de prestation |

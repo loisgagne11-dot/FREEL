@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { type DateISO, dateISO, euros, mois } from '../domain/types';
+import { type DateISO, dateISO, euros, mois, ratio } from '../domain/types';
 import { tvaDueDepuis } from '../domain/bareme/tva';
 import type { Echeance } from '../domain/calculs/provisions';
 import { type Faits, type Recette, faitsVides } from './schema';
 import { ecritureDAnnulation } from '../domain/calculs/ecritureRecette';
-import { debutTvaEffectif, etatPilote, solde, tvaAReverserDe } from './selecteurs';
+import { debutTvaEffectif, debutTvaLe, etatPilote, regimeTvaLe, solde, tvaAReverserDe, tvaDesDepensesPayees } from './selecteurs';
 import { aTraiter } from './selecteurs.aTraiter';
 import { regimeTvaAu } from './selecteurs.achats';
 import { dossierTvaDuTrimestre } from './selecteurs.argent';
@@ -38,7 +38,7 @@ const encaissements = (recettes: readonly Recette[]) => recettes.map((r) => ({
   encaisseeLe: r.encaisseeLe as DateISO, montant: r.montant
 }));
 
-const date = (r: ReturnType<typeof tvaDueDepuis>) => (r.statut === 'refuse' ? 'refus' : r.valeur);
+const date = (r: ReturnType<typeof tvaDueDepuis>) => (r.statut === 'refuse' ? 'refus' : r.valeur?.mois ?? null);
 
 /**
  * LA DATE DE TVA SE DÉDUIT DES ENCAISSEMENTS, ANNÉE PAR ANNÉE.
@@ -206,5 +206,59 @@ describe('TVA des avoirs', () => {
 
   it('ne laisse plus rien à reverser une fois la facture annulée', () => {
     expect(tvaAReverserDe(f)).toBe(0);
+  });
+});
+
+/*
+ * LOT 69 — LE DROIT À DÉDUCTION NAÎT AU JOUR DU DÉPASSEMENT, PAS AU PREMIER
+ * DU MOIS. 40 000 € encaissés fin août ; 5 000 € le 20 septembre font passer
+ * le seuil majoré (41 250 €) : redevable le 20 septembre. Une dépense payée le
+ * 5 septembre n'ouvre aucun droit ; payée le 25, si. Au mois, les deux
+ * l'ouvraient. Le dossier (case 20) et la provision lisent la même règle.
+ */
+describe('déduction au jour du dépassement', () => {
+  const achat = (id: string, payeeLe: string) => ({
+    id, libelle: 'Fournitures', fournisseur: 'Papeterie démo', provenance: 'france' as const,
+    montantTtc: euros(120), tauxTva: ratio(0.2), payeeLe: dateISO(payeeLe),
+    justificatifId: `piece-${id}`, rapprochement: 'sans_banque' as const
+  });
+  const f = faits({
+    recettes: [...chaqueMois(8), recette('2026-09-20', 5000)],
+    depenses: [achat('avant', '2026-09-05'), achat('apres', '2026-09-25')]
+  });
+
+  it('date le passage au 20 septembre', () => {
+    expect(debutTvaLe(f)).toBe('2026-09-20');
+    expect(regimeTvaLe(f, dateISO('2026-09-19'))).toBe('franchise');
+    expect(regimeTvaLe(f, dateISO('2026-09-20'))).toBe('assujetti');
+  });
+
+  it('ne déduit que la dépense payée après le passage, au dossier comme à la provision', () => {
+    const d = dossierTvaDuTrimestre(f, dateISO('2026-07-01'), dateISO('2026-09-30'), new Date('2026-10-15T12:00:00'));
+    // Le dossier ne liste que les achats qui déduisent quelque chose.
+    expect(d.achats.map((a) => [a.id, a.tvaRecuperable])).toEqual([['apres', 20]]);
+    expect(d.deductible).toBe(20);
+    expect(tvaDesDepensesPayees(f).deductible).toBe(20);
+  });
+
+  /*
+   * La prestation de septembre, encaissée sans TVA connue, en doit une prise
+   * en dedans du reçu : 5 000 × 20/120. Comptée pour zéro, elle laissait « tu
+   * peux te verser » trop haut. Les huit mois d'avant le passage n'en doivent
+   * pas. Moins les 20 € déductibles du 25 septembre.
+   */
+  it('provisionne la TVA d’une prestation d’après le passage encaissée sans TVA', () => {
+    expect(tvaAReverserDe(f)).toBeCloseTo(5000 * 0.2 / 1.2 - 20, 2);
+  });
+
+  /*
+   * La facture d'août rédigée le 5 octobre, après un passage en septembre, ne
+   * porte pas la TVA : la mention la rendrait due (CGI 283-3) sur une
+   * prestation qui ne l'était pas. Lire le mois du jour fait tomber ce test.
+   */
+  it('n’ajoute pas la TVA à la facture d’une prestation d’avant le passage', () => {
+    const le5octobre = new Date('2026-10-05T12:00:00');
+    expect(emetteurDe(f, le5octobre, mois('2026-08')).enFranchise).toBe(true);
+    expect(emetteurDe(f, le5octobre, mois('2026-09')).enFranchise).toBe(false);
   });
 });

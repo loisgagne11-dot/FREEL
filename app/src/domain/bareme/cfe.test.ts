@@ -163,9 +163,10 @@ describe('calendrier', () => {
 /**
  * LA FORMALITÉ QUI N'ÉTAIT MODÉLISÉE NULLE PART.
  *
- * La 1447-C établit la base d'imposition. Ne pas la déposer n'annule pas la
- * CFE : cela fait perdre l'exonération de première année et expose à une
- * taxation d'office. Elle est due avant le 1er janvier suivant la création.
+ * La 1447-C établit la base d'imposition (CGI 1477). Elle est due avant le
+ * 1er janvier suivant la création. L'exonération de l'année de création tient
+ * à la loi (CGI 1478 II), pas au dépôt : la phrase qui disait le contraire
+ * n'avait pas de source (lot 67).
  */
 describe('déclaration initiale 1447-C', () => {
   it('échoit le 31 décembre de l’année de création', () => {

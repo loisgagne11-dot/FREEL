@@ -541,7 +541,7 @@
 
 /* ── La commande de période (planche `analyse-periodes.html`) ──────────────── */
 .commande { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.pas { display: inline-flex; align-items: center; gap: 4px; }
+.pas { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; }
 .pas b { min-width: 120px; text-align: center; font-weight: 650; color: var(--text); }
 .fleche {
   display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px;
@@ -553,3 +553,26 @@
 @media (max-width: 600px) { .pas { width: 100%; justify-content: space-between; } }
 /* L'étiquette de portée d'une carte (planche du tour 2) : « Exercice 2026 », « Situation au 10 juin »… */
 .portee { margin: -6px 0 10px; font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted-2); }
+
+/* « Rapport PDF » et sa fenêtre (lot 66, planche `rapport-synthese.html`) : le
+   bouton reprend `.bouton` de la planche, la fenêtre `.choix`, `.btn1`, `.btn2`. */
+.boutonRapport, .secondaireRapport, .primaireRapport {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px;
+  padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line-2);
+  background: var(--card-a); color: var(--text); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer;
+}
+.primaireRapport { background: var(--text); color: var(--card-a); border-color: var(--text); }
+.primaireRapport:disabled { opacity: 0.5; cursor: default; }
+.boutonRapport:focus-visible, .secondaireRapport:focus-visible, .primaireRapport:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.actionsRapport { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.champRapport {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 12px 0;
+  padding: 8px 12px; border: 1px solid var(--line-2); border-radius: 10px; font-size: 13.5px;
+}
+.champRapport select { font: inherit; color: var(--text); background: none; border: 0; min-height: 36px; max-width: 60%; }
+@media (max-width: 600px) { .boutonRapport { width: 100%; } }
+.questionRapport { margin: 0 0 12px; }
+/* Le segment de la fenêtre, comme `.seg` de la planche : les quatre pas se
+   partagent les 380 px, « Depuis la création » compris, sans défilement. */
+.segmentRapport { display: flex; width: 100%; box-sizing: border-box; }
+.segmentRapport .option { flex: 1 1 auto; justify-content: center; padding: 0 8px; font-size: 13px; white-space: nowrap; }

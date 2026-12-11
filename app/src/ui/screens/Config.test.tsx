@@ -210,7 +210,8 @@ describe('profil', () => {
       }
     });
     await afficher('fiscal');
-    expect(screen.getByText(/la TVA est due depuis septembre 2026/)).toBeTruthy();
+    // Le jour, puis le mois des prestations qui la portent (lot 69).
+    expect(screen.getByText(/la TVA est due depuis le 10 septembre 2026, jour du dépassement : tes factures la portent depuis les prestations de septembre 2026/)).toBeTruthy();
   });
 });
 

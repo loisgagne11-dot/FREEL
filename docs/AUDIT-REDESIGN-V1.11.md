@@ -2010,3 +2010,37 @@ D'après `direction/pilote-activite.html`, `analyse-periodes.html` et `lot52quat
 | Achats, sous les tuiles | Rien | Bande « Poids de tes frais · exercice N » d'après l'option B de `design/direction/achats-poids-frais.html`, validée (« Oui », 6/12) : jauge partagée avec le comparateur, phrase, « Comparer micro et réel → ». Écart assumé : quand le comparateur s'abstient, la phrase redit son motif plutôt que « le comparateur le calcule » (il s'abstiendrait aussi) | ✅ — captures `achats` (calme, nuit, 390, jeu d'essai) relues ; la démonstration et le jeu d'essai sont sous ACRE en 2026, si bien que la capture montre l'abstention ; le trait d'équilibre a été vu sur un jeu retouché hors dépôt (ACRE éteinte, foyer complet), au bureau et à 390 px, conforme à la planche ; grille vue à 390 et 600 px |
 | Simulateurs › comparateur micro / réel | Jauge propre au composant ; au téléphone, axe à trois libellés | Jauge extraite (`JaugeFrais`, partagée avec Achats), rendu inchangé au bureau ; au téléphone, l'axe se réduit à ses bornes comme sur sa planche du lot 43 (l'équilibre est dans la phrase) | ✅ — vu sur un jeu retouché hors dépôt (ACRE éteinte, foyer complet) : même équilibre, 10 123 €, sur Achats et au comparateur |
 | Achats en franchise | Sous-titre sur la TVA, tuile « TVA déductible » à 0 €, colonne « dont TVA » à « — » | Sous-titre du micro (« Au micro, tes frais ne se déduisent pas… »), trois tuiles (la troisième prend la ligne au téléphone), registre sans colonne de TVA — décision « comme l'audit » (6/12) | ✅ |
+
+## Lot 66 (8/12) — le rapport de synthèse en PDF
+
+| Zone | Avant | Après | État |
+|---|---|---|---|
+| Activité › Analyse, commande de période | Pas (Exercice · Trimestre · Mois · Depuis la création) et flèches | Bouton « Rapport PDF » au bout de la commande, d'après `design/direction/rapport-synthese.html` validée (décisions 30 et 31) ; les flèches se calent à droite, à côté de lui ; au téléphone, pleine largeur sous les flèches | ✅ |
+| Fenêtre « Rapport de synthèse — quelle période ? » | — | Les quatre pas de l'Analyse et la liste des périodes lisibles, ouverte sur celle que l'écran montre ; « Annuler », « Télécharger le PDF ». Fenêtre centrée de 420 px comme `.dlg` de la planche — variante `fenetre` de `Sheet`, même piège de focus — ; volet au téléphone | ✅ |
+| Le PDF | — | Feuille A4 de la planche : Helvetica, noir et gris, cinq blocs avec leur portée à droite, pied légendé à gauche et numéroté à droite | ✅ relu en image (`pdftoppm`), exercice 2026 et T2 2025 |
+
+## Lot 67 (8/12) — la TVA de l'année du passage
+
+| Zone | Avant | Après | État |
+|---|---|---|---|
+| Obligations › dossier de TVA | « À payer — » sans raison quand le montant ne se calculait pas (jamais arrivé avant ce lot) | Sous le pied, « ◇ » et le motif, dans le style `refus` déjà employé par le dossier URSSAF | ✅ test nommé |
+| Obligations › déclaration initiale de CFE, Simulateurs › carte CFE | « l'omettre fait perdre l'exonération de première année » | Phrase sourcée : CGI 1477 (la base), 1478 II (année de création, base réduite de moitié) | ✅ |
+
+## Lot 68 (11/12) — la valeur à déclarer, case par case
+
+Référence : `design/direction/declarer.html` (planche validée le 11/12, décision 33).
+
+| Zone | Avant | Après | État |
+|---|---|---|---|
+| Obligations › « Les lignes de la déclaration » (TVA) | Trois totaux et des listes de pièces ; s'ouvrait toujours sur le trimestre écoulé, même devant une CA12 annuelle | Une ligne par case du formulaire, dans son ordre et par groupe (I, II, III) ; sous chaque montant, d'où il vient ; pièces dépliables ; ◇ et motif sur une case refusée ou douteuse ; s'ouvre sur la période de l'obligation, ‹ › du même pas | ✅ tests nommés |
+| Obligations › dossier d'un acompte de TVA | Un montant | Calcul en trois lignes (A de la planche), lien « Voir la CA12 N−1 » | ✅ |
+| Obligations › dossier de la CFE | Montant de l'avis | Calcul au douzième en trois lignes (D de la planche) ; phrase sur la 1447-C sans montant | ✅ |
+| Boutons « Marquer déposée », « Copier les montants » de la planche | — | « Marquer déposée » reste au dossier, où il était ; « Copier les montants » au pied du panneau, une case par ligne, une case refusée copiée « ◇ », jamais 0 | ✅ |
+
+## Lot 69 (11/12) — le passage à la TVA
+
+| Zone | Avant | Après | État |
+|---|---|---|---|
+| Trésorerie › seuils, phrase de redevabilité | « Redevable de la TVA depuis le 1ᵉʳ {mois} — le seuil majoré a été franchi ce mois-là. » | Le jour exact, et la règle : « Depuis 2025, la franchise cesse à la date du dépassement, plus au premier du mois (CGI 293 B, III) ; tes prestations de ce mois-là la portent, celles d'avant non. » Même dessin | ✅ texte seul, aucun changement de mise en page |
+| Réglages › fiscal, aide du champ « Option pour la TVA » | Le mois | Le jour du dépassement et le mois des prestations | ✅ texte seul |
+| Obligations › motif d'abstention de la CA12 | « N encaissements reçus depuis ton passage… » | « N prestations d'après ton passage… », et la phrase sur le mois pris à l'émission quand il n'est pas dit | ✅ texte seul |

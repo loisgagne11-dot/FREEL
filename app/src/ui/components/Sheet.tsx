@@ -42,12 +42,17 @@ export interface ProprietesSheet {
    * EST le bouton de fermeture — un ✕ en plus d'une poignée en ferait deux
    * pour le même geste, et la maquette n'en dessine qu'une.
    *
+   * `fenetre` — une petite fenêtre centrée, au bureau : une seule question
+   * posée avant une action (la période du rapport de synthèse, lot 66,
+   * planche `rapport-synthese.html`, `.dlg`). Un panneau de 580 px pour un
+   * choix et deux boutons se lisait presque vide.
+   *
    * La variante ne change QUE l'habillage : le piège de focus, la fermeture
    * par Échap, le verrou de défilement et la restitution du focus sont les
    * mêmes. Deux composants de dialogue auraient fini par n'en respecter qu'un
    * sur deux.
    */
-  readonly variante?: 'panneau' | 'atelier' | 'volet';
+  readonly variante?: 'panneau' | 'atelier' | 'volet' | 'fenetre';
   /** Une précision à côté du titre, sur la même ligne. */
   readonly sousTitre?: string;
   /**

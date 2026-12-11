@@ -337,7 +337,10 @@ describe('état de l\'écran Pilote', () => {
 
   const auBareme = (modifications: Partial<Faits> = {}) => faits({
     soldeInitial: euros(60000),
-    recettes: [recette('a', 60000, '2026-07-10')],
+    // TVA dite nulle : ces 60 000 € d'un coup franchissent le seuil majoré,
+    // et sans TVA connue la provision en supposerait 10 000 € (lot 69). Ce
+    // test porte sur l'impôt seul.
+    recettes: [{ ...recette('a', 60000, '2026-07-10'), tvaCollectee: euros(0) }],
     ...FOYER_SANS_ALLEGEMENT, partsFiscales: 1,
     autresRevenusFoyer: euros(0),
     versementPerDeductible: euros(0),
@@ -752,7 +755,7 @@ describe('obligations de CFE', () => {
 
   /**
    * L'année de création, c'est la 1447-C qui est due — et elle, elle mérite
-   * d'être rappelée : l'omettre fait perdre l'exonération de première année.
+   * d'être rappelée : c'est elle qui établit la base d'imposition (CGI 1477).
    */
   it('rappelle la déclaration initiale l’année de la création', () => {
     const sujets = aTraiter(faits({ entreprise: entreprise('2026-02-01') }), enOctobre);

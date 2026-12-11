@@ -1,13 +1,21 @@
 import { useMemo, useState } from 'react';
 import { useFaits } from '../../state/store';
 import { dossierTvaDuTrimestre } from '../../state/selecteurs.argent';
-import { estComplet, estUnCredit } from '../../domain/calculs/dossierTva';
-import type { DateISO } from '../../domain/types';
-import { euros } from '../../domain/types';
+import type { DossierTva } from '../../domain/calculs/dossierTva';
+import {
+  type PeriodeTva, bornesPeriodeTva, decalerPeriodeTva, libellePeriodeTva
+} from '../../domain/calculs/casesDeDeclaration';
+import { casesDeTva } from '../../state/selecteurs.obligations';
+import type { DateISO, Mois } from '../../domain/types';
+import { Statut } from '../components/Statut';
 import { Info } from '../components/Info';
 import { Montant } from '../components/Montant';
 import { dateCourte, eur } from '../format';
+import { dateDuJour, regimeTvaAu } from '../../state/selecteurs';
 import styles from './Argent.module.css';
+import t from './Argent.tva.module.css';
+import g from './Obligations.gestes.module.css';
+import { useToast } from '../components/Toasts';
 
 /**
  * Le dossier de déclaration de TVA.
@@ -34,12 +42,15 @@ import styles from './Argent.module.css';
  * en permanence.
  *
  * ─────────────────────────────────────────────────────────────────────────
- * LE TRIMESTRE PAR DÉFAUT EST CELUI QU'ON DÉCLARE
+ * LA PÉRIODE EST CELLE DE LA DÉCLARATION, CASE PAR CASE
  * ─────────────────────────────────────────────────────────────────────────
  *
- * L'écoulé, jamais celui en cours : déclarer un trimestre qui n'est pas fini
- * n'a pas de sens, et faire reculer d'un cran à chaque ouverture est un geste
- * de trop.
+ * Le panneau s'ouvre sur la période de l'obligation dont on vient — l'année
+ * d'une CA12, le mois ou le trimestre d'une CA3 — et ‹ › avancent du même
+ * pas. Il ouvrait toujours le trimestre écoulé : pour une CA12, un quart de
+ * l'année, sans que rien le dise. Et il ne donnait que trois totaux, qu'aucune
+ * case ne reçoit tels quels : il donne désormais une ligne par case du
+ * formulaire, d'où vient chaque montant, pièces dépliables (lot 68).
  */
 
 /** Le trimestre civil décalé de `decalage` par rapport à celui de `d`. */
@@ -62,262 +73,148 @@ export function trimestreDe(
   };
 }
 
-export function DossierTvaPanneau() {
+export function DossierTvaPanneau({ periode: initiale }: { readonly periode: PeriodeTva }) {
   const faits = useFaits((e) => e.faits);
-  const [decalage, setDecalage] = useState(-1);
-  const trimestre = useMemo(() => trimestreDe(new Date(), decalage), [decalage]);
-  const dossier = useMemo(
-    () => dossierTvaDuTrimestre(faits, trimestre.du, trimestre.au),
-    [faits, trimestre]
-  );
-
-  const credit = estUnCredit(dossier);
-  const complet = estComplet(dossier);
+  const { regimeTva, ca3Mensuelle } = faits.entreprise;
+  const [periode, setPeriode] = useState(initiale);
+  const aujourdhui = dateDuJour(new Date());
+  const { du, au } = bornesPeriodeTva(periode);
+  const dossier = useMemo(() => dossierTvaDuTrimestre(faits, du, au), [faits, du, au]);
+  const cases = useMemo(() => casesDeTva(faits, periode.sorte, du, au, aujourdhui), [faits, periode.sorte, du, au, aujourdhui]);
+  const ca12 = periode.sorte === 'ca12';
+  const libelle = libellePeriodeTva(periode);
   const enFranchise = dossier.autoliquidations.some((a) => a.regime === 'franchise');
-  const chezUnRedevable = dossier.autoliquidations.some((a) => a.regime === 'assujetti');
-  const horsUnion = dossier.autoliquidations.some((a) => a.provenance === 'hors_ue');
-  const totauxDe = (provenance: 'ue' | 'hors_ue') => dossier.autoliquidations
-    .filter((a) => a.provenance === provenance)
-    .reduce((t, a) => ({ base: euros(t.base + a.baseHt), tva: euros(t.tva + a.tvaDue) }),
-      { base: euros(0), tva: euros(0) });
-  const intraUnion = totauxDe('ue');
-  const horsUnionTotaux = totauxDe('hors_ue');
+  const motifBrute = cases.groupes[0]?.cases.find((c) => c.valeur.statut === 'refuse')?.valeur;
+  const signaler = useToast();
+  // Un franchisé toute l'année ne dépose pas de CA12 : des zéros case par
+  // case se liraient comme une déclaration néant à faire.
+  const sansDeclaration = ca12 && Array.from({ length: 12 }, (_, i) => `${periode.debut.slice(0, 4)}-${String(i + 1).padStart(2, '0')}` as Mois)
+    .every((m) => regimeTvaAu(faits, m) !== 'assujetti');
+  const unite = ca12 ? 'Année' : periode.pas === 3 ? 'Trimestre' : 'Mois';
 
   return (
     <div className={styles.dossier}>
       <div className={styles.navigationMois}>
         <button type="button" className={styles.pas}
-          onClick={() => setDecalage((d) => d - 1)} aria-label="Trimestre précédent">
+          onClick={() => setPeriode((p) => decalerPeriodeTva(p, -1, { regimeTva, ca3Mensuelle }))}
+          aria-label={`${unite} précédent${unite === 'Année' ? 'e' : ''}`}>
           ‹
         </button>
-        <span className={styles.moisCourant} role="status" aria-label="Trimestre déclaré">
-          {trimestre.libelle}
-        </span>
+        <span className={styles.moisCourant} role="status" aria-label="Période déclarée">{libelle}</span>
         <button type="button" className={styles.pas}
-          onClick={() => setDecalage((d) => d + 1)} aria-label="Trimestre suivant">
+          onClick={() => setPeriode((p) => decalerPeriodeTva(p, 1, { regimeTva, ca3Mensuelle }))}
+          aria-label={`${unite} suivant${unite === 'Année' ? 'e' : ''}`}>
           ›
         </button>
         <Info libelle="Quelle date fait entrer une facture dans la déclaration">
           Celle de l’<strong>encaissement</strong>, et non de l’émission&nbsp;:
           sur les prestations de services, la TVA est exigible au paiement
           (art. 269-2-c du CGI). Une facture émise en juin et réglée en août
-          relève du trimestre d’août. C’est l’inverse de la règle qui range les
-          factures partout ailleurs ici, et les confondre décale la déclaration
-          d’un trimestre entier. La TVA déductible suit la même logique&nbsp;:
+          relève de la période d’août. C’est l’inverse de la règle qui range les
+          factures partout ailleurs ici. La TVA déductible suit la même logique&nbsp;:
           elle se déduit sur la période de <em>paiement</em> de la dépense.
         </Info>
       </div>
 
-      <dl className={styles.detail}>
-        <div className={styles.ligne}>
-          <dt>Base hors taxes encaissée</dt>
-          <dd><Montant>{eur(dossier.baseHt)}</Montant></dd>
-        </div>
-        <div className={styles.ligne}>
-          <dt>TVA collectée</dt>
-          <dd><Montant>{eur(dossier.collectee)}</Montant></dd>
-        </div>
-        <div className={styles.ligne}>
-          <dt>TVA déductible sur achats</dt>
-          <dd><Montant>{eur(dossier.deductible)}</Montant></dd>
-        </div>
-        {dossier.autoliquidations.length > 0 && (
-          <div className={styles.ligne}>
-            <dt>TVA autoliquidée due</dt>
-            <dd><Montant>{eur(dossier.autoliquideeDue)}</Montant></dd>
-          </div>
-        )}
-        {dossier.autoliquideeDeductible > 0 && (
-          <div className={styles.ligne}>
-            <dt>TVA autoliquidée déductible</dt>
-            <dd><Montant>{eur(dossier.autoliquideeDeductible)}</Montant></dd>
-          </div>
-        )}
-        <div className={`${styles.ligne} ${styles.total}`}>
-          {/* Un crédit n'est pas une somme à payer : afficher « −450 € à
-              reverser » ferait chercher une erreur là où il y a un droit. */}
-          <dt>{credit ? 'Crédit de TVA à reporter' : 'TVA à reverser'}</dt>
-          <dd><Montant>{eur(euros(Math.abs(dossier.aPayer)))}</Montant></dd>
-        </div>
-      </dl>
-
-      {/* PAR TAUX, COMME LE FORMULAIRE LE DEMANDE.
-          Le total collecté ne se reporte nulle part tel quel : le formulaire
-          veut la base et la TVA taux par taux. Les donner ici évite de rouvrir
-          chaque facture pour les répartir. Le taux zéro n'y figure pas : il
-          n'appelle aucune TVA. */}
-      {dossier.parTaux.some((p) => p.taux > 0) && (
-        <>
-          <h3 className={styles.sousTitre}>Collectée, par taux</h3>
-          <dl className={styles.detail} aria-label="TVA collectée par taux">
-            {dossier.parTaux.filter((p) => p.taux > 0).map((p) => (
-              <div key={p.taux} className={styles.ligne}>
-                <dt>{libelleTaux(p.taux)} · base <Montant>{eur(p.base)}</Montant></dt>
-                <dd><Montant>{eur(p.tva)}</Montant></dd>
-              </div>
-            ))}
-          </dl>
-        </>
-      )}
-      {dossier.aVentiler.length > 0 && (
-        <p className={styles.bandeau} role="status">
-          {dossier.aVentiler.length} encaissement{dossier.aVentiler.length > 1 ? 's mêlent' : ' mêle'} plusieurs
-          taux sans détail conservé ({dossier.aVentiler.map((e) => e.numero || 'sans numéro').join(', ')})&nbsp;:
-          {dossier.aVentiler.length > 1 ? ' leur' : ' sa'} TVA est comptée au total, mais{' '}
-          {dossier.aVentiler.length > 1 ? 'leur base est' : 'sa base est'} à répartir entre les taux
-          d’après {dossier.aVentiler.length > 1 ? 'les documents' : 'le document'}.
+      <div className={t.entete}>
+        <p className={t.sous}>
+          Formulaire {ca12 ? '3517-S-SD' : '3310-CA3-SD'} · <strong>tous les montants à l’euro</strong>,
+          sans centimes, comme le formulaire le demande. Seules les cases que FREEL sait remplir
+          apparaissent&nbsp;; les autres restent vides.
         </p>
-      )}
+        <Statut libelle="Estimée" ton="attente" />
+      </div>
 
-      {/* Sous-évaluer une TVA collectée est le sens dangereux de l'erreur :
-          c'est celui qui produit un rappel. On le dit plutôt que d'annoncer un
-          total qui a l'air complet — c'est un montant qui part sur un
+      {/* Variante refusée (planche, bandeau) : tant qu'une facture encaissée
+          en régime de TVA n'a pas de TVA connue, tout ce qui découle de la
+          TVA brute se tait — un total qui a l'air complet partirait sur un
           formulaire officiel. */}
-      {!complet && (
-        <p className={styles.bandeau} role="status">
-          {dossier.encaissementsSansTva.length} encaissement
-          {dossier.encaissementsSansTva.length > 1 ? 's ne portent' : ' ne porte'} pas
-          de TVA connue&nbsp;: le total collecté est <strong>sous-évalué</strong> d’autant.
-          <Info libelle="Pourquoi cette TVA manque">
-            La TVA d’une facture ne se recalcule pas depuis son total&nbsp;: un
-            document peut porter plusieurs taux — 20 %, 10 %, 5,5 %. Les
-            factures émises depuis que l’application garde leur TVA la portent,
-            et celles émises depuis qu’elle garde leurs lignes se ventilent
-            seules&nbsp;; les plus anciennes sont à relever sur le document
-            lui-même.
-          </Info>
-        </p>
+      {motifBrute?.statut === 'refuse' && (
+        <p className={t.bandeau} role="status">◇ {motifBrute.motif} Tout ce qui en découle affiche ◇ au lieu d’un chiffre.</p>
       )}
 
-      <h3 className={styles.sousTitre}>
-        Encaissements du trimestre ({dossier.encaissements.length})
-      </h3>
-      {dossier.encaissements.length === 0
-        ? <p className={styles.vide}>Aucun encaissement sur ce trimestre.</p>
-        : (
-          <ul className={styles.listePieces}>
-            {dossier.encaissements.map((e) => (
-              <li key={e.id}>
-                <span className={styles.pieceNom}>
-                  {e.avoir === true ? 'Avoir sur ' : ''}
-                  {e.numero || 'Sans numéro'} — {e.clientNom || 'Client non renseigné'}
+      {sansDeclaration && (
+        <p className={t.bandeau} role="status">
+          En franchise de TVA toute l’année&nbsp;: aucune CA12 à déposer pour {periode.debut.slice(0, 4)}.
+        </p>
+      )}
+      {!sansDeclaration && cases.groupes.map((g) => (
+        <section key={g.titre} aria-label={g.titre}>
+          <h3 className={t.groupe}>{g.titre}</h3>
+          <ul className={t.table}>
+            {g.cases.map((c, i) => (
+              <li key={`${c.cases}-${i}`}
+                className={`${t.ligne}${c.total === true ? ` ${t.total}` : ''}${c.doute !== undefined || c.valeur.statut === 'refuse' ? ` ${t.doute}` : ''}`}>
+                <span className={t.case}>{c.cases}</span>
+                <span className={t.lib}>{c.libelle}</span>
+                <span className={t.val}>
+                  {c.valeur.statut === 'refuse' ? '◇' : <Montant>{`${c.doute === undefined ? '' : '◇ '}${entier(c.valeur.valeur)}`}</Montant>}
                 </span>
-                <span className={styles.pieceDate}>{dateCourte(e.encaisseeLe)}</span>
-                <span className={styles.pieceMontant}>
-                  <Montant>{eur(e.montantHt)}</Montant>
-                </span>
-                <span className={styles.pieceMontant}>
-                  {e.tva === null
-                    ? <span className={styles.manquant}>TVA inconnue</span>
-                    : <Montant>{eur(e.tva)}</Montant>}
-                </span>
+                <p className={t.pourquoi}>
+                  {c.valeur.statut === 'refuse' ? c.valeur.motif : c.rationnel}
+                  {c.doute !== undefined && <> ◇ {c.doute}</>}
+                </p>
+                {c.pieces !== undefined && <Pieces sorte={c.pieces} dossier={dossier} />}
               </li>
             ))}
           </ul>
-        )}
+        </section>
+      ))}
 
-      <h3 className={styles.sousTitre}>
-        Achats déductibles du trimestre ({dossier.achats.length})
-      </h3>
-      {dossier.achats.length === 0
-        ? <p className={styles.vide}>Aucun achat à TVA récupérable sur ce trimestre.</p>
-        : (
-          <ul className={styles.listePieces}>
-            {dossier.achats.map((a) => (
-              <li key={a.id}>
-                <span className={styles.pieceNom}>{a.libelle || 'Sans libellé'}</span>
-                <span className={styles.pieceDate}>{dateCourte(a.payeeLe)}</span>
-                <span className={styles.pieceMontant}>
-                  <Montant>{eur(a.montantTtc)}</Montant>
-                </span>
-                <span className={styles.pieceMontant}>
-                  <Montant>{eur(a.tvaRecuperable)}</Montant>
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
+      {/* Copier, pour coller à côté du formulaire en ligne : une case refusée
+          part en « ◇ », jamais en 0 — un zéro collé serait déclaré. */}
+      {!sansDeclaration && <div className={g.actions}>
+        <button type="button" className={g.bouton} onClick={() => {
+          const texte = cases.groupes.flatMap((gr) => gr.cases).map((c) =>
+            `${c.cases}\t${c.libelle}\t${c.valeur.statut === 'refuse' ? '◇' : String(c.valeur.valeur)}`).join('\n');
+          void navigator.clipboard?.writeText(texte)
+            .then(() => signaler('Montants copiés, une case par ligne.'), () => signaler('Copie refusée par le navigateur.'));
+        }}>
+          Copier les montants
+        </button>
+      </div>}
 
-      {dossier.autoliquidations.length > 0 && (
-        <>
-          <h3 className={styles.sousTitre}>
-            Achats de services à l’étranger (autoliquidation) ({dossier.autoliquidations.length})
-          </h3>
-          <ul className={styles.listePieces}>
-            {dossier.autoliquidations.map((a) => (
-              <li key={a.id}>
-                <span className={styles.pieceNom}>
-                  {a.libelle || 'Sans libellé'} — {a.fournisseur || 'Fournisseur non renseigné'}
-                  {a.provenance === 'hors_ue' ? ' (hors Union)' : ''}
-                </span>
-                <span className={styles.pieceDate}>{dateCourte(a.payeeLe)}</span>
-                <span className={styles.pieceMontant}>
-                  <Montant>{eur(a.baseHt)}</Montant>
-                </span>
-                <span className={styles.pieceMontant}>
-                  <Montant>{eur(a.tvaDue)}</Montant>
-                </span>
-              </li>
-            ))}
-          </ul>
-          {/* « Ligne A3 » vient du cahier des charges du lot 15 ; aucune autre
-              ligne du formulaire n'est numérotée dans l'application : une
-              numérotation non sourcée ferait recopier un chiffre au mauvais
-              endroit d'un document officiel. */}
-          {/* La ligne A3 ne reçoit QUE les prestations intracommunautaires :
-              y reporter le total, achats hors Union compris, ferait déclarer
-              à la mauvaise ligne un abonnement d'un fournisseur américain. */}
-          {intraUnion.base > 0 && (
-            <dl className={styles.detail}>
-              <div className={styles.ligne}>
-                <dt>Ligne A3 — achats de prestations de services intracommunautaires : base</dt>
-                <dd><Montant>{eur(intraUnion.base)}</Montant></dd>
-              </div>
-              <div className={styles.ligne}>
-                <dt>Ligne A3 : TVA due</dt>
-                <dd><Montant>{eur(intraUnion.tva)}</Montant></dd>
-              </div>
-            </dl>
-          )}
-          {horsUnion && (
-            <>
-              <dl className={styles.detail}>
-                <div className={styles.ligne}>
-                  <dt>Achats hors Union : base</dt>
-                  <dd><Montant>{eur(horsUnionTotaux.base)}</Montant></dd>
-                </div>
-                <div className={styles.ligne}>
-                  <dt>Achats hors Union : TVA due</dt>
-                  <dd><Montant>{eur(horsUnionTotaux.tva)}</Montant></dd>
-                </div>
-              </dl>
-              <p className={styles.vide}>
-                Les achats hors Union ne vont pas sur la ligne des prestations
-                intracommunautaires&nbsp;: la ligne qui les reçoit est à confirmer.
-              </p>
-            </>
-          )}
-          {chezUnRedevable && (
-            <p className={styles.vide}>
-              La même TVA est déductible sur cette déclaration&nbsp;: elle se
-              reporte aussi en TVA déductible, et le solde à payer ne bouge pas.
-            </p>
-          )}
-          {/* Aucune date : l'échéance de dépôt d'un franchisé n'est pas sourcée. */}
-          {enFranchise && (
-            <p className={styles.bandeau} role="status">
-              Due et non déductible en franchise&nbsp;: une déclaration est à
-              déposer pour ces achats&nbsp;; date de dépôt à confirmer auprès de
-              ton service des impôts.
-            </p>
-          )}
-        </>
+      {/* Aucune date : l'échéance de dépôt d'un franchisé n'est pas sourcée. */}
+      {enFranchise && ca12 && (
+        <p className={t.bandeau} role="status">
+          Des services achetés hors de France pendant ta franchise sont dus et non
+          déductibles&nbsp;: ils se déclarent sur une CA3 à part, pas ici.
+        </p>
       )}
     </div>
   );
 }
 
-/** « 20 % », « 5,5 % » : le taux comme le formulaire l'écrit. */
-function libelleTaux(taux: number): string {
-  return `${String(Math.round(taux * 1000) / 10).replace('.', ',')}\u00a0%`;
+/** Les pièces d'une ligne, dépliables (▾) : vérifier une ligne sans rouvrir le facturier. */
+function Pieces({ sorte, dossier }: { readonly sorte: 'encaissements' | 'achats' | 'autoliquidations'; readonly dossier: DossierTva }) {
+  const lignes = sorte === 'encaissements'
+    ? dossier.encaissements.map((e) => ({
+      id: e.id,
+      nom: `${e.avoir === true ? 'Avoir sur ' : ''}${e.numero || 'Sans numéro'} · ${e.clientNom || 'Client non renseigné'} · encaissée le ${dateCourte(e.encaisseeLe)}${e.tva === null ? ' · TVA inconnue' : ''}`,
+      montant: e.montantHt
+    }))
+    : sorte === 'achats'
+      ? dossier.achats.map((a) => ({ id: a.id, nom: `${a.libelle || 'Sans libellé'} · payé le ${dateCourte(a.payeeLe)}`, montant: a.tvaRecuperable }))
+      : dossier.autoliquidations.filter((a) => a.regime === 'assujetti').map((a) => ({
+        id: a.id,
+        nom: `${a.libelle || 'Sans libellé'} · ${a.fournisseur || 'Fournisseur non renseigné'}${a.provenance === 'hors_ue' ? ' (hors Union)' : ' (Union)'} · payé le ${dateCourte(a.payeeLe)}`,
+        montant: a.baseHt
+      }));
+  if (lignes.length === 0) return null;
+  const quoi = sorte === 'encaissements' ? 'hors taxe' : sorte === 'achats' ? 'TVA récupérable' : 'base hors taxe';
+  return (
+    <details className={t.pieces}>
+      <summary>Les {lignes.length} pièce{lignes.length > 1 ? 's' : ''} ({quoi})</summary>
+      <ul className={t.listePieces}>
+        {lignes.map((l) => (
+          <li key={l.id}><span>{l.nom}</span><b><Montant>{eur(l.montant)}</Montant></b></li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
+/** « 38 400 » : l'euro entier, comme le formulaire le reçoit. */
+function entier(n: number): string {
+  return new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 }).format(n);
 }

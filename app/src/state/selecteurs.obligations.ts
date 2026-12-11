@@ -36,9 +36,13 @@ import { type EtatDePiece, type PieceAFournir, etatDePiece } from '../domain/cal
 import { tauxImpotEtContributions } from '../domain/bareme';
 import type { Faits } from './schema';
 import {
-  caEncaisseAnnee, periodesUrssafEffectives, recettesEncaissees, regimeDe, regimeTvaAu, sousAcreLe, vlAu
+  caEncaisseAnnee, debutTvaEffectif, periodesUrssafEffectives, recettesEncaissees, regimeDe, regimeTvaAu, regimeTvaDeRecette, sousAcreLe, vlAu
 } from './selecteurs';
 import { dossierTvaDuTrimestre } from './selecteurs.dossierTva';
+import type { DossierTva } from '../domain/calculs/dossierTva';
+import {
+  type AcompteVerse, type CasesDeDeclaration, type SorteDeDeclaration, PART_ACOMPTE, casesDeDeclaration
+} from '../domain/calculs/casesDeDeclaration';
 import { soldeImpotPrevuDe } from './selecteurs.impotCalendrier';
 
 /**
@@ -317,6 +321,132 @@ function des(faits: Faits, jusquA: Mois, aujourdhui: DateISO): readonly Prevue[]
    TVA — CA12 et acomptes, CA3, TVA autoliquidée d'un franchisé
    ───────────────────────────────────────────────────────────────────────── */
 
+/**
+ * Le montant d'un dossier de TVA, ou l'abstention quand il ne se calcule pas.
+ *
+ * Une facture émise en franchise n'a pas de TVA saisie, et c'est juste —
+ * jusqu'au jour où le seuil est franchi. Une PRESTATION d'après ce passage
+ * doit la TVA, que la facture l'ait portée ou non. Le dossier comptait ces
+ * encaissements pour zéro : l'année du dépassement d'un utilisateur réel
+ * s'estimait à « ≈ 0 € », la CA12 comme la base des acomptes de l'année
+ * suivante, que l'application taisait du même coup (lot 67, 8/12). On
+ * s'abstient, en nommant les pièces (invariant 3).
+ *
+ * Le passage se lit au mois de la PRESTATION (`regimeTvaDeRecette`, lot 69),
+ * plus à celui de l'encaissement : la mission de novembre réglée en
+ * décembre, après un dépassement en décembre, n'est pas grevée de la taxe
+ * (BOI-TVA-DECLA-40-10-20, § 160), et le lot 67 s'abstenait à tort sur elle.
+ * Quand le mois de prestation n'est pas dit, il est pris à l'émission, et le
+ * motif le dit.
+ */
+export function montantDuDossierTva(
+  faits: Faits, d: DossierTva, base: Omit<Extract<Resolution<Euros>, { statut: 'hypothese' }>, 'valeur' | 'statut'>
+): Resolution<Euros> {
+  const recettes = new Map(faits.recettes.map((r) => [r.id, r]));
+  const lues = d.encaissementsSansTva.map((p) => {
+    const r = recettes.get(p.id);
+    return {
+      p,
+      lu: r === undefined
+        ? { regime: regimeTvaAu(faits, moisDe(p.encaisseeLe)), moisDit: false }
+        : regimeTvaDeRecette(faits, r)
+    };
+  });
+  const inconnues = lues.filter((x) => x.lu.regime === 'assujetti');
+  if (inconnues.length > 0) {
+    // Trois pièces au plus : une année entière sans TVA saisie en listait onze.
+    const jj = (d: DateISO): string => `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}`;
+    const nommees = inconnues.slice(0, 3).map(({ p }) => `n° ${p.numero} encaissée le ${jj(p.encaisseeLe)}`);
+    const reste = inconnues.length > 3 ? ` et ${inconnues.length - 3} autre${inconnues.length > 4 ? 's' : ''}` : '';
+    const passage = debutTvaEffectif(faits);
+    const devine = inconnues.some((x) => !x.lu.moisDit)
+      ? ' Le mois de prestation n’étant pas dit sur la facture, il est pris à son émission : '
+        + 'une facture émise après le passage pour une prestation d’avant ne doit pas la TVA.'
+      : '';
+    return {
+      statut: 'refuse',
+      motif: `${inconnues.length > 1 ? `${inconnues.length} prestations` : 'Une prestation'} d’après ton passage à la TVA`
+        + `${passage === null ? '' : ` (${nomDuMois(passage)} ${passage.slice(0, 4)})`} `
+        + `${inconnues.length > 1 ? 'n’ont' : 'n’a'} pas de TVA connue (${nommees.join(', ')}${reste}). `
+        + 'Si elle y était due, le montant ne se calcule pas sans elle.' + devine
+    };
+  }
+  return { statut: 'hypothese', valeur: d.aPayer, ...base };
+}
+
+/**
+ * Les cases d'une déclaration de TVA (lot 68) : la CA12 d'une année, ou la
+ * CA3 d'un mois ou d'un trimestre. Une seule source pour le dossier, le
+ * panneau des lignes, le montant de l'obligation et la base des acomptes :
+ * deux calculs concurrents finiraient par ne pas tomber d'accord.
+ */
+export function casesDeTva(
+  faits: Faits, sorte: SorteDeDeclaration, du: DateISO, au: DateISO, aujourdhui: DateISO, avecAcomptes = true
+): CasesDeDeclaration {
+  const d = dossierTvaDuTrimestre(faits, du, au, new Date(`${aujourdhui}T12:00:00`));
+  const depuis = au.slice(0, 7) as Mois;
+  const m = montantDuDossierTva(faits, d, { verifieLe: VERIFIE_LE, depuis, source: '' });
+  return casesDeDeclaration({
+    sorte, dossier: d, refus: m.statut === 'refuse' ? m.motif : null,
+    acomptes: sorte === 'ca12' && avecAcomptes ? acomptesDeLAnnee(faits, Number(du.slice(0, 4)), aujourdhui) : [],
+    verifieLe: VERIFIE_LE, depuis
+  });
+}
+
+/**
+ * La case 57 de la CA12 d'une année : la base des acomptes de la suivante.
+ *
+ * Les acomptes se calculaient sur le solde du dossier (`aPayer`), qui compte
+ * aussi la TVA autoliquidée d'un achat payé en franchise — déclarée à part,
+ * sur sa propre CA3, et absente de la case 16. La notice définit la base par
+ * les cases 16 et 22 : on les lit.
+ */
+/**
+ * Le montant d'une CA3 : sa case 32, comme la CA12 lit sa case 56. Le pied
+ * lisait le solde du dossier, au centime et signé, quand le panneau des lignes
+ * disait la case à l'euro : deux chiffres pour une notion. Le refus garde son
+ * motif détaillé, pièces nommées.
+ */
+function montantDeLaCase32(
+  faits: Faits, d: DossierTva, du: DateISO, au: DateISO, aujourdhui: DateISO, source: string
+): Resolution<Euros> {
+  const depuis = au.slice(0, 7) as Mois;
+  const brut = montantDuDossierTva(faits, d, { verifieLe: VERIFIE_LE, depuis, source: '' });
+  if (brut.statut === 'refuse') return brut;
+  const c = casesDeTva(faits, 'ca3', du, au, aujourdhui).aPayerExact;
+  return c.statut === 'refuse' ? c : { statut: 'hypothese', valeur: euros(c.valeur), verifieLe: VERIFIE_LE, depuis, source };
+}
+
+// Sans les acomptes de l'année : la case 57 n'en dépend pas, et les lire
+// remonterait d'année en année jusqu'à l'an 999.
+export function baseDesAcomptes(faits: Faits, annee: number, aujourdhui: DateISO): Resolution<number> {
+  return casesDeTva(faits, 'ca12', dateISO(`${annee}-01-01`), dateISO(`${annee}-12-31`), aujourdhui, false).baseAcomptes
+    ?? { statut: 'refuse', motif: 'Une CA3 n’a pas de base d’acomptes.' };
+}
+
+/** L'acompte calculé d'un mois, au centime ; `null` quand la base ne se calcule pas. */
+export function acompteCalcule(base: Resolution<number>, mois: 7 | 12): number | null {
+  return base.statut === 'refuse' ? null : Math.round(base.valeur * PART_ACOMPTE[mois] * 100) / 100;
+}
+
+/**
+ * Les acomptes de juillet et de décembre d'une année, pour la case 30 : le
+ * calculé, et ce qui a été payé sur les échéances qui s'y rattachent (une
+ * échéance de TVA se range au mois de son paiement — `cleDeSaisie`).
+ */
+function acomptesDeLAnnee(faits: Faits, annee: number, aujourdhui: DateISO): readonly AcompteVerse[] {
+  const base = baseDesAcomptes(faits, annee - 1, aujourdhui);
+  return ([7, 12] as const).map((mois) => {
+    const prefixe = `${annee}-${String(mois).padStart(2, '0')}`;
+    const payees = faits.echeances.filter((e) => e.nature === 'tva' && e.echeanceLe.startsWith(prefixe) && e.payeeLe !== null);
+    return {
+      mois,
+      attendu: acompteCalcule(base, mois),
+      paye: payees.length === 0 ? null : Math.round(payees.reduce((s, e) => s + (e.montantPaye ?? e.montant), 0) * 100) / 100
+    };
+  });
+}
+
 function tva(faits: Faits, depuis: Mois, jusquA: Mois, aujourdhui: DateISO): readonly Prevue[] {
   const e = faits.entreprise;
   const maintenant = new Date(`${aujourdhui}T12:00:00`);
@@ -338,7 +468,8 @@ function tva(faits: Faits, depuis: Mois, jusquA: Mois, aujourdhui: DateISO): rea
     const declaration = etapeDatee(limite, depot, aujourdhui, {
       ...commun, faite: fait !== undefined, faiteLe: fait?.declareeLe ?? null
     });
-    const aPayer = montant !== null && montant.statut !== 'refuse' && montant.valeur > 0;
+    // Un montant refusé est une TVA inconnue, pas nulle : le paiement reste attendu.
+    const aPayer = montant !== null && (montant.statut === 'refuse' || montant.valeur > 0);
     prevues.push({
       cle: `tva:${depot}`,
       obligation: {
@@ -368,10 +499,19 @@ function tva(faits: Faits, depuis: Mois, jusquA: Mois, aujourdhui: DateISO): rea
       const d = dossier(`${annee}-01-01`, `${annee}-12-31`);
       const limite = limiteCa12(annee);
       const fait = declaree(faits, 'ca12', String(annee));
-      const montant: Resolution<Euros> = {
-        statut: 'hypothese', valeur: d.aPayer, verifieLe: VERIFIE_LE, depuis: `${annee}-12` as Mois,
-        source: 'estimé sur tes encaissements et tes achats de l’année, avant déduction des acomptes versés'
-      };
+      // Le pied lit la case 56, après acomptes : il lisait le solde avant
+      // eux, et le mois de mai annonçait à payer ce que juillet et décembre
+      // avaient déjà réglé — compté deux fois avec les obligations d'acompte.
+      const brut = montantDuDossierTva(faits, d, { verifieLe: VERIFIE_LE, depuis: `${annee}-12` as Mois, source: '' });
+      const case56 = casesDeTva(faits, 'ca12', dateISO(`${annee}-01-01`), dateISO(`${annee}-12-31`), aujourdhui).aPayerExact;
+      const montant: Resolution<Euros> = brut.statut === 'refuse' ? brut
+        : case56.statut === 'refuse' ? case56
+          : {
+            statut: 'hypothese', valeur: euros(case56.valeur), verifieLe: VERIFIE_LE, depuis: `${annee}-12` as Mois,
+            source: 'la CA12, case 56 au centime : estimée sur tes encaissements et tes achats de l’année, acomptes déduits'
+          };
+      // Une TVA inconnue n'est pas une TVA nulle : le paiement reste attendu.
+      const aPayerCa12 = montant.statut === 'refuse' || montant.valeur > 0;
       const mois = `${annee + 1}-05` as Mois;
       prevues.push({
         cle: `tva:${limite.statut === 'refuse' ? mois : limite.valeur.slice(0, 7)}`,
@@ -385,7 +525,7 @@ function tva(faits: Faits, depuis: Mois, jusquA: Mois, aujourdhui: DateISO): rea
           declaration: etapeDatee(limite, mois, aujourdhui, {
             ouverture: `${annee + 1}-01-01` as DateISO, faite: fait !== undefined, faiteLe: fait?.declareeLe ?? null
           }),
-          ...(d.aPayer > 0
+          ...(aPayerCa12
             ? {
               paiement: etapeDatee(limite, mois, aujourdhui, {
                 ouverture: `${annee + 1}-01-01` as DateISO, declarationFaite: fait !== undefined
@@ -396,22 +536,33 @@ function tva(faits: Faits, depuis: Mois, jusquA: Mois, aujourdhui: DateISO): rea
         }
       });
       // Les acomptes de juillet et de décembre, quand la TVA de l'année
-      // précédente dépassait le seuil. Aucun en 2027 : le régime n'existe plus.
-      const precedente = dossier(`${annee - 1}-01-01`, `${annee - 1}-12-31`).aPayer;
-      if (precedente > SEUIL_ACOMPTES_SIMPLIFIE) {
+      // précédente atteint le seuil. Aucun en 2027 : le régime n'existe plus.
+      // Une base inconnue ne les tait pas : c'est en les taisant que
+      // l'application a laissé un utilisateur deviner son acompte (lot 67).
+      const precedente = baseDesAcomptes(faits, annee - 1, aujourdhui);
+      if (precedente.statut === 'refuse' || precedente.valeur >= SEUIL_ACOMPTES_SIMPLIFIE) {
         for (const m of [7, 12] as const) {
           const moisAcompte = `${annee}-${String(m).padStart(2, '0')}` as Mois;
+          const part = PART_ACOMPTE[m];
           prevues.push({
             cle: `tva:${moisAcompte}`,
             obligation: {
               id: `tva-acompte-${moisAcompte}`, nature: 'tva', dossier: 'tva',
               libelle: `TVA, acompte ${deMois(moisAcompte)} ${annee}`,
-              detail: 'Régime simplifié : le montant est sur ton espace professionnel.',
+              detail: `Régime simplifié : ${Math.round(part * 100)} % de la case 57 de ta CA12 ${annee - 1} ; `
+                + 'le montant qui fait foi est sur ton espace professionnel.',
               periode: moisAcompte,
               paiement: etapeDatee(limiteAcompteSimplifie(annee, m), moisAcompte, aujourdhui, {
                 ouverture: premierJour(moisAcompte)
               }),
-              montant: null, saisies: []
+              montant: precedente.statut === 'refuse'
+                ? { statut: 'refuse', motif: `Il dépend de ta TVA ${annee - 1}, qui ne se calcule pas : vois la déclaration annuelle ${annee - 1} (CA12).` }
+                : {
+                  statut: 'hypothese', valeur: euros(acompteCalcule(precedente, m) ?? 0),
+                  verifieLe: VERIFIE_LE, depuis: moisAcompte,
+                  source: `CGI 287, 3 : ${Math.round(part * 100)} % de la case 57 de ta CA12 ${annee - 1}, sur l’estimation de FREEL — dispense sous 1 000 €`
+                },
+              saisies: []
             }
           });
         }
@@ -435,10 +586,9 @@ function tva(faits: Faits, depuis: Mois, jusquA: Mois, aujourdhui: DateISO): rea
           periode, tous,
           trimestriel ? `TVA, ${periode.slice(5)} ${annee} (CA3)` : `TVA, ${nomDuMois(periode)} ${annee} (CA3)`,
           trimestriel ? 'Réel normal trimestriel.' : 'Réel normal mensuel.',
-          aVenir && d.aPayer === 0 ? null : {
-            statut: 'hypothese', valeur: d.aPayer, verifieLe: VERIFIE_LE, depuis: tous[tous.length - 1] as Mois,
-            source: 'estimé sur tes encaissements et tes achats de la période'
-          }
+          aVenir && d.aPayer === 0 && d.encaissementsSansTva.length === 0 ? null
+            : montantDeLaCase32(faits, d, `${tous[0]}-01` as DateISO, finDuMois(tous[tous.length - 1] as Mois), aujourdhui,
+              'case 32 de la CA3 : estimée sur tes encaissements et tes achats de la période')
         );
       }
     }
@@ -469,10 +619,8 @@ function tva(faits: Faits, depuis: Mois, jusquA: Mois, aujourdhui: DateISO): rea
         'TVA sur un achat hors de France',
         `CA3 ${deMois(m)} ${m.slice(0, 4)}, au titre de ce seul mois · mois du paiement retenu pour celui `
           + 'de la prestation',
-        {
-          statut: 'hypothese', valeur: d.autoliquideeDue, verifieLe: VERIFIE_LE, depuis: m,
-          source: 'TVA due par l’acheteur d’un service venu d’un autre État (autoliquidation)'
-        },
+        montantDeLaCase32(faits, d, `${m}-01` as DateISO, finDuMois(m), aujourdhui,
+          'case 32 de la CA3 : TVA due par l’acheteur d’un service venu d’un autre État (autoliquidation)'),
         true
       );
     }
@@ -566,8 +714,11 @@ function cfe(faits: Faits, depuis: Mois, jusquA: Mois, aujourdhui: DateISO): rea
         cle: `cfe-1447c:${annee}`,
         obligation: obligationCfe(d1447, {
           libelle: 'Déclaration initiale de CFE (1447-C)',
-          detail: 'C’est elle qui établit ta base d’imposition ; l’omettre fait perdre l’exonération '
-            + 'de première année.',
+          // « L'omettre fait perdre l'exonération de première année » : aucun
+          // texte relu ne le dit (lot 67, 8/12) — l'année de création est hors
+          // CFE par la loi, pas par la déclaration. Reste ce qui est sourcé.
+          detail: 'C’est elle qui établit ta base d’imposition (CGI 1477). L’année de création n’est pas '
+            + 'imposée ; la première année d’imposition, la base est réduite de moitié (CGI 1478 II).',
           declaration: etapeDatee(publie(d1447.date, 'CGI 1477 — avant le 1ᵉʳ janvier qui suit la création'),
             d1447.date.slice(0, 7) as Mois, aujourdhui, { faite: fait !== undefined, faiteLe: fait?.declareeLe ?? null })
         })

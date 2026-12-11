@@ -63,6 +63,16 @@ describe('l’encodage des caractères', () => {
     expect(texte?.texte).toBe('01 → 05 juin');
     expect(texte?.polices).toEqual(['F2', 'F5', 'F2']);
   });
+
+  // Le rapport de synthèse (lot 66) distingue l'estimé (≈) du non calculé
+  // (◇), et une balance négative (−) : trois « ? » les confondraient.
+  it('emprunte aussi ≈, ◇ et le signe moins à Symbol', () => {
+    const pdf = nouveau();
+    pdf.texte(40, 100, '≈ 9 800 € ◇ −1 €', { taille: 10 });
+    const texte = relirePdf(pdf.terminer()).pages[0]?.[0];
+    expect(texte?.texte).toBe('≈ 9 800 € ◇ −1 €');
+    expect(largeurTexte('≈', 'normal', 10)).toBeCloseTo(5.49);
+  });
 });
 
 describe('les mesures', () => {

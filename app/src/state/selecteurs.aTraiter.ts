@@ -19,6 +19,7 @@ import {
   type EcranCible, type EntreeATraiter, type Gravite, type PeriodeATraiter, type SujetATraiter,
   compteursParEcran, sujetsATraiter
 } from '../domain/calculs/aTraiter';
+import { moisFactureDe } from '../domain/calculs/emission';
 import { decaler } from '../domain/calculs/calendrier';
 import { moisDeLaPeriode, periodeDuMois } from '../domain/calculs/declarations';
 import {
@@ -36,7 +37,7 @@ export { compteursParEcran };
 // leurs lecteurs les trouvent toujours ici.
 export { montantDeclaration, preneursDeServices };
 import {
-  foyerIncompletAuBareme, periodesUrssafEffectives, provisionIrDe, soldeImpotPrecedentDe, tvaDueDepuisDe
+  foyerIncompletAuBareme, periodesUrssafEffectives, provisionIrDe, soldeImpotPrecedentDe, debutTvaDuDe
 } from './selecteurs';
 
 /**
@@ -75,7 +76,7 @@ export function entreeATraiter(
   maintenant: Date = new Date()
 ): EntreeATraiter {
   const echeance = echeanceDesFactures(faits);
-  const tvaDue = tvaDueDepuisDe(faits);
+  const tvaDue = debutTvaDuDe(faits)?.mois ?? null;
   const aujourdhui = dateISOde(maintenant);
   return {
     aujourdhui,
@@ -237,7 +238,7 @@ function sujetDeLObligation(o: Obligation, aujourdhui: DateISO): EntreeATraiter[
 }
 
 /**
- * Les factures émises depuis le mois où la TVA est due, sans TVA, à un client
+ * Les factures des prestations faites depuis le mois où la TVA est due, sans TVA, à un client
  * établi en France — et non annulées.
  *
  * Elles sont réputées TTC : la TVA est à reverser sur ce qui a été encaissé.
@@ -250,7 +251,9 @@ function facturesEmisesSansTva(faits: Faits, depuis: Mois): number {
   const annulees = new Set(faits.recettes.flatMap((r) =>
     (typeof r.annuleEcriture === 'string' ? [r.annuleEcriture] : [])));
   return faits.recettes.filter((r) =>
-    r.emiseLe !== null && r.emiseLe.slice(0, 7) >= depuis
+    // Au mois de PRESTATION (lot 69) : la facture de novembre émise en
+    // décembre, après un passage en décembre, ne doit pas la TVA.
+    r.emiseLe !== null && (moisFactureDe(r) ?? r.emiseLe.slice(0, 7)) >= depuis
     && typeof r.annuleEcriture !== 'string' && !annulees.has(r.id)
     && !((r.tvaCollectee ?? 0) > 0)
     && ['', 'france', 'fr'].includes(pays.get(r.clientNom) ?? '')).length;

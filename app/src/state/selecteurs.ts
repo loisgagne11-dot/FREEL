@@ -17,12 +17,13 @@ import {
   euros, moisDe
 } from '../domain/types';
 import { moisSousAcre, tauxImpotEtContributions } from '../domain/bareme';
-import { tvaDueDepuis } from '../domain/bareme/tva';
+import { type DebutTva, TAUX_TVA_NORMAL, tvaDueDepuis } from '../domain/bareme/tva';
+import { moisDuNumeroDeReprise, moisFactureDe } from '../domain/calculs/emission';
 import type { RegimeImposition } from '../domain/bareme';
 import {
   type Echeance, type NatureDette, type RecetteEncaissee,
   type VentilationProvisions,
-  estPayee, exerciceDe, provisions as calculerProvisions
+  exerciceDe, provisions as calculerProvisions
 } from '../domain/calculs/provisions';
 import { type ResultatTresorerie, autonomieMois, calculerTresorerie } from '../domain/calculs/tresorerie';
 import {
@@ -35,8 +36,8 @@ import { soldeDerive } from '../domain/calculs/solde';
 import { optionVlAu } from '../domain/calculs/optionVl';
 import type { RegimeTva } from '../domain/calculs/depenses';
 import { tvaDeDepense } from '../domain/calculs/depenses.tva';
-import type { Faits } from './schema';
-import { encaissementsAttendusDeLAnnee, facturesAEncaisser } from './selecteurs.pipeline';
+import type { Faits, Recette } from './schema';
+import { encaissementsAttendusDeLAnnee } from './selecteurs.pipeline';
 
 /**
  * Le barème URSSAF effectivement appliqué.
@@ -64,10 +65,11 @@ export function moisCourant(maintenant: Date = new Date()): Mois {
 
 
 /**
- * Le mois depuis lequel la TVA est due d'après les seuils, `null` si elle ne
- * l'a jamais été ou si les seuils manquent pour en juger.
+ * Le mois et le jour depuis lesquels la TVA est due d'après les seuils, `null`
+ * si elle ne l'a jamais été ou si les seuils manquent pour en juger — voir
+ * `DebutTva`.
  */
-export function tvaDueDepuisDe(faits: Faits): Mois | null {
+export function debutTvaDuDe(faits: Faits): DebutTva | null {
   /* Gardé par objet de faits. `regimeTvaAu` le demande pour chaque dépense
      de chaque période de TVA : sur trois ans d'historique, les obligations du
      lot 53 recalculaient le franchissement des seuils des centaines de fois,
@@ -82,7 +84,7 @@ export function tvaDueDepuisDe(faits: Faits): Mois | null {
   memoTvaDue.set(faits, v);
   return v;
 }
-const memoTvaDue = new WeakMap<Faits, Mois | null>();
+const memoTvaDue = new WeakMap<Faits, DebutTva | null>();
 
 /**
  * Le mois depuis lequel l'entreprise applique la TVA : l'OPTION saisie dans
@@ -94,9 +96,69 @@ const memoTvaDue = new WeakMap<Faits, Mois | null>();
  */
 export function debutTvaEffectif(faits: Faits): Mois | null {
   const option = faits.entreprise.tvaDepuis;
-  const due = tvaDueDepuisDe(faits);
+  const due = debutTvaDuDe(faits)?.mois ?? null;
   if (due === null) return option;
   return option !== null && option < due ? option : due;
+}
+
+/**
+ * Le JOUR depuis lequel l'entreprise est redevable : l'option (au premier du
+ * mois saisi) ou le franchissement (au jour de l'encaissement qui fait
+ * passer le seuil majoré, depuis 2025), le plus tôt des deux.
+ *
+ * Seule une dépense le lit : son droit à déduction naît au jour, et une
+ * facture payée le 3 quand le seuil tombe le 12 n'en ouvre aucun. Les
+ * recettes et les déclarations se rangent au mois (`debutTvaEffectif`).
+ */
+export function debutTvaLe(faits: Faits): DateISO | null {
+  const option = faits.entreprise.tvaDepuis === null ? null : `${faits.entreprise.tvaDepuis}-01` as DateISO;
+  const due = debutTvaDuDe(faits)?.le ?? null;
+  if (due === null) return option;
+  return option !== null && option < due ? option : due;
+}
+
+/** Le régime de TVA d'une dépense payée ce jour-là — voir `debutTvaLe`. */
+export function regimeTvaLe(faits: Faits, jour: DateISO): RegimeTva {
+  const depuis = debutTvaLe(faits);
+  return depuis !== null && jour >= depuis ? 'assujetti' : 'franchise';
+}
+
+/**
+ * Le régime de TVA d'une RECETTE : celui du mois de la prestation qu'elle
+ * paie, et non celui de son encaissement.
+ *
+ * ─────────────────────────────────────────────────────────────────────────
+ * LA PRESTATION DÉCIDE, L'ENCAISSEMENT NE FAIT QUE DATER LA DÉCLARATION
+ * ─────────────────────────────────────────────────────────────────────────
+ *
+ * La franchise cesse « pour les opérations intervenant à compter de la date
+ * de ce dépassement » (rescrit BOI-RES-TVA-000198, 28/05/2025, § 1.2) ; « les
+ * encaissements relatifs à des prestations de services réalisées avant la
+ * date du dépassement […] ne sont pas grevés de la taxe » (BOI-TVA-DECLA-40-
+ * 10-20, § 160). Rangé au mois d'encaissement, le règlement en décembre de
+ * la mission de novembre passait « assujetti », et le dossier de la CA12
+ * s'abstenait sur une TVA qui n'était pas due.
+ *
+ * Une mission se facture au mois, à terme échu : son fait générateur est
+ * « l'expiration des périodes auxquelles ces décomptes […] se rapportent »
+ * (CGI 269, 1-a bis ; BOI-TVA-BASE-20-20). La prestation du mois du
+ * dépassement est donc taxable en entier, celles des mois d'avant pas du
+ * tout — le mois suffit, le jour n'y change rien. Une prestation ponctuelle
+ * achevée avant le jour du dépassement, dans ce même mois, serait comptée
+ * taxable : FREEL ne connaît pas son jour, c'est le sens prudent.
+ *
+ * `moisDit` : faux quand le mois de prestation n'est ni saisi ni porté par
+ * un numéro de reprise — il est alors pris à l'émission (ou à
+ * l'encaissement), et une facture de novembre émise le 3 décembre y passe
+ * pour décembre. L'appelant doit le dire, jamais le taire.
+ */
+export function regimeTvaDeRecette(
+  faits: Faits, r: Pick<Recette, 'moisFacture' | 'emiseLe' | 'encaisseeLe' | 'numero'>
+): { readonly regime: RegimeTva; readonly mois: Mois; readonly moisDit: boolean } {
+  const dit = (r.moisFacture ?? null) ?? moisDuNumeroDeReprise(r.numero);
+  const m = dit ?? moisFactureDe(r) ?? (r.encaisseeLe === null ? null : moisDe(r.encaisseeLe))
+    ?? moisCourant();
+  return { regime: regimeTvaAu(faits, m), mois: m, moisDit: dit !== null };
 }
 
 /**
@@ -195,12 +257,33 @@ export function regimeTvaAu(faits: Faits, m: Mois): RegimeTva {
 export function tvaAReverserDe(faits: Faits): Euros {
   const collectee = faits.recettes
     .filter((r) => r.encaisseeLe !== null)
-    .reduce<number>((t, r) => t + (r.tvaCollectee ?? 0), 0);
+    .reduce<number>((t, r) => t + (r.tvaCollectee ?? 0), 0) + tvaSupposeeDesEncaissementsSansTva(faits);
   const { deductible, autoliquidee } = tvaDesDepensesPayees(faits);
   const appelee = faits.echeances
     .filter((e) => e.nature === 'tva')
     .reduce<number>((t, e) => t + (e.montantPaye ?? e.montant), 0);
   return euros(Math.max(0, collectee + autoliquidee - deductible - appelee));
+}
+
+/**
+ * La TVA des prestations d'après le passage, encaissées sans TVA connue :
+ * reçu × 20/120, la taxe « à ta charge » sortie du montant reçu.
+ *
+ * Comptées pour zéro, elles laissaient la provision trop basse et « tu peux
+ * te verser » trop haut d'autant, alors que le dossier de la déclaration
+ * s'abstient sur elles (lot 67). Sans facture rectificative (décision 34),
+ * la TVA due se calcule en dedans du prix reçu : c'est le sens prudent, une
+ * provision plutôt qu'un versement. Un client établi hors de France en est
+ * exclu (TVA due par le preneur, CGI 283-2). Le geste qui la fixe sur la
+ * facture vient au lot 69 bis ; il donnera une TVA connue, qui sortira d'ici.
+ */
+function tvaSupposeeDesEncaissementsSansTva(faits: Faits): number {
+  const pays = new Map(faits.clients.map((c) => [c.nom, c.pays.trim().toLowerCase()]));
+  return faits.recettes
+    .filter((r) => r.encaisseeLe !== null && r.tvaCollectee == null && r.montant > 0
+      && ['', 'france', 'fr'].includes(pays.get(r.clientNom) ?? '')
+      && regimeTvaDeRecette(faits, r).regime === 'assujetti')
+    .reduce<number>((t, r) => t + r.montant * TAUX_TVA_NORMAL.taux / (1 + TAUX_TVA_NORMAL.taux), 0);
 }
 
 /** La TVA déductible et la TVA autoliquidée des dépenses payées : une règle, un passage. */
@@ -210,7 +293,9 @@ export function tvaDesDepensesPayees(faits: Faits): { deductible: number; autoli
   let autoliquidee = 0;
   for (const d of faits.depenses) {
     if (d.payeeLe === null) continue;
-    const regime = regimeTvaAu(faits, moisDe(d.payeeLe));
+    // Au jour de paiement, comme le dossier (`contexteDepense`) : lue au mois,
+    // la provision et la case 20 divergeaient pendant le mois du dépassement.
+    const regime = regimeTvaLe(faits, d.payeeLe);
     const tva = tvaDeDepense(d, { regimeTva: regime, banqueSynchronisee });
     deductible += tva.recuperable;
     // Chez un redevable, la TVA autoliquidée est due ET déductible sur la même
@@ -334,18 +419,6 @@ export function soldeEstSuivi(faits: Faits): boolean {
   return faits.mouvementsBancaires.length > 0;
 }
 
-/**
- * Sait-on ce qui a été versé ? Oui dès qu'un relevé est importé, OU qu'au moins
- * un versement à soi a été saisi à la main (schéma 30).
- *
- * Quatre écrans testaient `soldeEstSuivi` seul : un versement saisi dans le volet
- * « Mouvements du compte » sans relevé s'affichait « versé » à la Trésorerie
- * (qui n'avait pas la condition) et « à lire sur ton relevé » au flux du mois —
- * deux réponses pour un même fait.
- */
-export function versementsConnus(faits: Faits): boolean {
-  return soldeEstSuivi(faits) || faits.mouvementsDuCompte.some((m) => m.nature === 'versementASoi');
-}
 
 /**
  * Ce qu'on s'est effectivement versé sur un mois.
@@ -773,170 +846,8 @@ export interface EcheancesAPayer {
   readonly plusTard: readonly Echeance[];
 }
 
-/**
- * Les échéances non payées : celles du mois et les retards, puis le reste.
- *
- * ─────────────────────────────────────────────────────────────────────────
- * UN APPEL IMPAYÉ N'APPARTIENT À AUCUN MOIS
- * ─────────────────────────────────────────────────────────────────────────
- *
- * Le flux ne listait que les échéances DU MOIS. Un prélèvement URSSAF de mai
- * resté impayé disparaissait de la colonne Sorties le 1ᵉʳ juin — alors que le
- * total, tiré des provisions, le comptait toujours. La colonne montrait donc
- * un chiffre sans la ligne qui le faisait, et cachait précisément la sortie
- * qui demande un geste. Côté Entrées, la règle est la même depuis le début :
- * une facture impayée ne quitte pas l'écran parce que le mois a changé.
- *
- * Le flux et le panneau qui pointe un paiement lisent cette liste ; aucun des
- * deux ne la recalcule.
- */
-export function echeancesAPayer(
-  echeances: readonly Echeance[],
-  aujourdhui: DateISO = dateDuJour(),
-  /** Le mois jusqu'au bout duquel on regarde : celui du flux affiché. */
-  jusquA: Mois = aujourdhui.slice(0, 7) as Mois
-): EcheancesAPayer {
-  // Borne haute en texte : « 2026-06-31 » n'existe pas, mais il suit bien
-  // toutes les dates de juin et précède toutes celles de juillet.
-  const finDuMois = `${jusquA}-31`;
-  const ouvertes = echeances
-    .filter((e) => !estPayee(e))
-    .sort((a, b) => a.echeanceLe.localeCompare(b.echeanceLe));
-  return {
-    // Strictement : une échéance n'est pas en retard LE jour où elle tombe.
-    maintenant: ouvertes
-      .filter((e) => e.echeanceLe <= finDuMois)
-      .map((e) => ({ ...e, enRetard: aujourdhui > e.echeanceLe })),
-    plusTard: ouvertes.filter((e) => e.echeanceLe > finDuMois)
-  };
-}
 
-/**
- * Le flux du mois : ce qui rentre, ce qui sort, ce qui reste.
- *
- * ─────────────────────────────────────────────────────────────────────────
- * TROIS COLONNES PARCE QUE CE SONT TROIS QUESTIONS
- * ─────────────────────────────────────────────────────────────────────────
- *
- * « Combien est rentré ce mois-ci », « combien doit sortir », « combien
- * reste-t-il pour moi » ne se répondent pas avec le même chiffre, et les
- * empiler dans une seule liste oblige à faire la soustraction de tête. La
- * spec de design les met côte à côte ; ce sélecteur les produit d'un seul
- * calcul, pour qu'aucune colonne ne puisse diverger d'une autre.
- *
- * ─────────────────────────────────────────────────────────────────────────
- * « EN ATTENTE » N'EST PAS BORNÉ AU MOIS, ET C'EST VOULU
- * ─────────────────────────────────────────────────────────────────────────
- *
- * L'encaissement est daté : le limiter au mois observé a un sens. Une facture
- * impayée, elle, n'appartient à aucun mois — elle traîne. La borner au mois
- * ferait disparaître de l'écran la facture de mars toujours pas réglée en
- * août, c'est-à-dire précisément celle qu'il faut relancer.
- */
-export function fluxDuMois(
-  faits: Faits,
-  m: Mois,
-  etat: EtatPilote,
-  toutesEcheances: readonly Echeance[] = faits.echeances,
-  aujourdhui: DateISO = dateDuJour()
-): FluxDuMois {
-  // Un acompte d'impôt prélevé sur le compte personnel n'est pas une sortie
-  // du compte pro : voir `echeancesDuComptePro`.
-  const echeances = echeancesDuComptePro(faits, toutesEcheances);
-  const encaisseesDuMois = faits.recettes.filter(
-    (r) => r.encaisseeLe !== null && r.encaisseeLe.startsWith(m)
-  );
-  // Une écriture d'annulation porte un montant négatif : elle doit diminuer
-  // l'encaissé, pas s'y ajouter comme une recette de plus.
-  //
-  // L'attente, elle, vient de la liste que pointe le panneau d'encaissement :
-  // voir `facturesAEncaisser` pour la facture annulée qui y apparaissait deux
-  // fois.
-  const enAttente = facturesAEncaisser(faits, aujourdhui);
 
-  const echeancesDuMois = echeances.filter((e) => e.echeanceLe.startsWith(m));
-
-  const total = (liste: readonly { readonly montant: Euros }[]): Euros =>
-    euros(liste.reduce((s, x) => s + x.montant, 0));
-
-  return {
-    entrees: {
-      encaisse: total(encaisseesDuMois),
-      enAttente: total(enAttente.map((f) => f.recette)),
-      lignes: [
-        ...encaisseesDuMois.map((r) => ({
-          id: r.id,
-          libelle: r.clientNom !== '' ? r.clientNom : r.libelle,
-          montant: r.montant,
-          date: r.encaisseeLe,
-          regle: true
-        })),
-        ...enAttente.map(({ recette: r, statut }) => ({
-          id: r.id,
-          libelle: r.clientNom !== '' ? r.clientNom : r.libelle,
-          montant: r.montant,
-          date: r.emiseLe,
-          regle: false,
-          enRetard: statut === 'en_retard'
-        }))
-      ]
-    },
-    sorties: {
-      // Le total vient des PROVISIONS, pas de la liste d'échéances.
-      //
-      // Tant qu'aucune échéance n'est saisie, la liste est vide — mais la
-      // dette, elle, existe : elle naît de l'encaissement. Additionner la
-      // liste afficherait « 0 € de sorties » à quelqu'un qui doit plusieurs
-      // milliers d'euros de cotisations, ce qui est le pire chiffre possible
-      // sur cet écran.
-      total: etat.tresorerie.provisions,
-      constate: etat.voletConstate,
-      aProvisionner: etat.voletAProvisionner,
-      // Les payées du mois, puis tout ce qui reste à payer d'ici la fin du
-      // mois, retards des mois passés compris : voir `echeancesAPayer`.
-      lignes: [
-        ...echeancesDuMois.filter(estPayee).map((e) => ({
-          id: e.id,
-          libelle: LIBELLE_NATURE[e.nature],
-          montant: e.montant,
-          date: e.echeanceLe,
-          regle: true
-        })),
-        ...echeancesAPayer(echeances, aujourdhui, m).maintenant.map((e) => ({
-          id: e.id,
-          libelle: LIBELLE_NATURE[e.nature],
-          montant: e.montant,
-          date: e.echeanceLe,
-          regle: false,
-          enRetard: e.enRetard
-        }))
-      ]
-    },
-    remuneration: {
-      versable: etat.tresorerie.versable,
-      provisions: etat.tresorerie.provisions,
-      // Les deux parts que lit le versable, et rien d'autre : la même règle
-      // que `impotRevenuAProvisionner`, sur l'état déjà calculé.
-      impotAMettreDeCote: impotAMettreDeCote(etat)
-    }
-  };
-}
-
-/**
- * L'impôt sur le revenu encore à mettre de côté — la part du dû qui se paie
- * depuis le compte personnel (décision 17). Une fonction, lue par le flux et
- * par « Ce qui est dû » de la Trésorerie (lot 52 ter) : la ligne a déménagé
- * de l'un à l'autre, le calcul ne se recopie pas.
- */
-export function impotAMettreDeCote(etat: EtatPilote): Euros | null {
-  // Les deux parts que lit le versable, et rien d'autre : la même règle
-  // que `impotRevenuAProvisionner`, sur l'état déjà calculé.
-  const parts = [etat.provisionImpotRevenu, etat.soldeImpotPrecedent]
-    .map(resteAProvisionnerDe)
-    .filter((r): r is Resolution<Euros> => r !== undefined && r.statut !== 'refuse');
-  const total = parts.reduce((t, r) => t + (r.statut === 'refuse' ? 0 : r.valeur), 0);
-  return total > 0 ? euros(total) : null;
-}
 
 /* ─────────────────────────────────────────────────────────────────────────
    Écran Activité

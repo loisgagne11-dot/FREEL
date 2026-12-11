@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction visuelle — La valeur à déclarer (proposition du lot 68)</title>
+<!-- Maquette, pas l'application : polices d'un CDN pour que le fichier s'ouvre seul.
+     PROPOSITION soumise au propriétaire avant d'être codée. Le dossier d'une
+     obligation dit, case par case, ce qu'on reporte sur le formulaire officiel et
+     d'où vient le chiffre. Numéros de case lus sur le formulaire 3517-S-SD (2026),
+     sa notice (2025) et la notice 3310-CA3-SD (2026) : aucun de mémoire.
+     Données fictives. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="./calme.css">
+<style>
+body{margin:0}
+.dv-ensemble { display: flex; gap: 40px; align-items: flex-start; padding: 32px; }
+.dv-tel { width: 390px; border: 1px solid var(--line); border-radius: 26px; overflow: hidden; background: var(--bg); padding: 18px 16px 24px; display: flex; flex-direction: column; gap: 14px; }
+.dv-bureau { width: 820px; border: 1px solid var(--line); border-radius: 20px; background: var(--bg); padding: 28px; display: flex; flex-direction: column; gap: 14px; }
+.dv-titre { font-size: 21px; font-weight: 700; letter-spacing: -0.01em; }
+.dv-sous { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+.dv-groupe { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 10px 0 0; }
+.dv-table { border: 1px solid var(--line); border-radius: 16px; background: var(--card-a); }
+.dv-ligne { display: grid; grid-template-columns: 44px 1fr 120px; gap: 4px 12px; padding: 11px 16px; border-top: 1px solid var(--line); align-items: baseline; }
+.dv-ligne:first-child { border-top: 0; }
+.dv-case { font-family: var(--mono); font-weight: 600; font-size: 13px; color: var(--green); }
+.dv-lib { font-size: 14px; color: var(--text); }
+.dv-val { font-family: var(--mono); font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; font-size: 15px; }
+.dv-pourquoi { grid-column: 2 / 4; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+.dv-pourquoi u { text-decoration: none; color: var(--green); font-weight: 600; }
+.dv-ligne.total { background: var(--tint-2); }
+.dv-ligne.total .dv-val { font-size: 17px; }
+.dv-ligne.doute .dv-val { color: var(--amber, #b7791f); }
+.dv-pieces { grid-column: 2 / 4; margin: 4px 0 2px; padding: 8px 12px; border-radius: 10px; background: var(--bg); font-size: 12.5px; display: flex; flex-direction: column; gap: 4px; }
+.dv-pieces div { display: flex; justify-content: space-between; gap: 8px; }
+.dv-pieces b { font-family: var(--mono); font-weight: 500; }
+.dv-bandeau { padding: 12px 14px; border-radius: 14px; background: var(--amber-soft); font-size: 13.5px; line-height: 1.5; }
+.dv-calcul { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--line); background: var(--card-a); font-size: 14px; }
+.dv-calcul div { display: flex; justify-content: space-between; gap: 10px; }
+.dv-calcul b { font-family: var(--mono); font-weight: 600; font-variant-numeric: tabular-nums; }
+.dv-calcul .egal { border-top: 1px solid var(--line); padding-top: 8px; font-size: 16px; }
+.dv-bouton { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--card-a); color: var(--text); font: inherit; font-weight: 600; font-size: 14px; }
+.dv-bouton.plein { background: var(--green); border-color: var(--green); color: var(--on-accent); }
+.dv-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.dv-legende { font-size: 12.5px; color: var(--muted); line-height: 1.5; max-width: 820px; }
+.dv-legende b { color: var(--text); }
+.dv-col { display: flex; flex-direction: column; gap: 14px; }
+</style>
+</head>
+<body>
+<div class="ec m-calme" style="width: 1340px">
+<div class="dv-ensemble">
+
+<!-- ── A. Téléphone : la prochaine chose à payer, l'acompte de décembre ── -->
+<div class="dv-col">
+<div class="dv-tel">
+<div><div class="dv-titre">TVA, acompte de décembre 2026</div>
+<div class="dv-sous">À payer avant le 15 décembre · avis 3514 sur ton espace professionnel</div></div>
+<div class="dv-calcul" aria-label="D’où vient le montant">
+<div><span>Base des acomptes 2026<br><span class="dv-sous">case 57 de ta CA12 2025</span></span><b>2 800 €</b></div>
+<div><span>Part de décembre</span><b>× 40 %</b></div>
+<div class="egal"><span>À payer</span><b>1 120 €</b></div>
+</div>
+<div class="dv-sous">Case 57 = TVA due (16) − déductible (22), hors cessions et livraisons à soi-même. Sous 1 000 €, aucun acompte. <span class="e-chip warn">Estimé</span> le montant qui fait foi est celui de l’avis.</div>
+<div class="dv-actions"><span class="dv-bouton plein">Saisir le paiement</span><span class="dv-bouton">Voir la CA12 2025</span></div>
+</div>
+<p class="dv-legende" style="max-width:390px"><b>A — ce qui tombe en premier.</b> Un acompte ne se déclare pas, il se paie : le rationnel est un calcul en trois lignes, pas une liste de cases.</p>
+
+<div class="dv-tel">
+<div><div class="dv-titre">CFE 2027</div>
+<div class="dv-sous">Avis attendu en novembre · payée le 15 décembre</div></div>
+<div class="dv-calcul" aria-label="D’où vient l’estimation">
+<div><span>Ton avis 2026</span><b>312 €</b></div>
+<div><span>Mis de côté à fin mars 2027</span><b>× 3/12</b></div>
+<div class="egal"><span>De côté aujourd’hui</span><b>78 €</b></div>
+</div>
+<div class="dv-sous">La 1447-C, déposée l’année de ta création, ne porte aucun montant : ta date de début et ton adresse sont dans FREEL, le reste du formulaire porte sur tes locaux. Le taux de ta commune n’est connu qu’à l’avis : FREEL ne l’invente pas.</div>
+</div>
+<p class="dv-legende" style="max-width:390px"><b>D — la CFE.</b> Pas de case à reporter : ce qui se déclare (1447-C) ne porte pas de montant ; l’estimation dit seulement de quel avis elle part.</p>
+</div>
+
+<!-- ── B. Bureau : la CA12 2026, case par case ─────────────────────────── -->
+<div class="dv-col">
+<div class="dv-bureau">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px">
+<div><div class="dv-titre">TVA, déclaration annuelle 2026 (CA12)</div>
+<div class="dv-sous">Formulaire 3517-S-SD · à déposer avant le 4 mai 2027 · <b>tous les montants à l’euro</b>, sans centimes, comme le formulaire le demande</div></div>
+<span class="e-chip warn">Estimée</span>
+</div>
+
+<div class="dv-groupe">I — TVA brute</div>
+<div class="dv-table">
+<div class="dv-ligne"><span class="dv-case">5A</span><span class="dv-lib">Taux normal 20 % — base hors taxe</span><span class="dv-val">38 400</span>
+<span class="dv-pourquoi">14 factures <u>encaissées</u> du 1ᵉʳ mars (ton passage à la TVA) au 31 décembre — la date d’encaissement, pas d’émission, pour des services. ▾</span>
+<div class="dv-pieces"><div><span>F-2026-004 · Studio Lumen · encaissée le 18/03</span><b>2 400</b></div><div><span>F-2026-005 · Atelier Novak · encaissée le 02/04</span><b>3 600</b></div><div><span>… 12 autres</span><b>32 400</b></div></div></div>
+<div class="dv-ligne"><span class="dv-case">5A</span><span class="dv-lib">Taux normal 20 % — taxe due</span><span class="dv-val">7 680</span>
+<span class="dv-pourquoi">La TVA écrite sur ces 14 factures (20 % de la base).</span></div>
+<div class="dv-ligne"><span class="dv-case">AC</span><span class="dv-lib">Achats de services auprès d’un assujetti non établi en France — base · taxe</span><span class="dv-val">600 · 120</span>
+<span class="dv-pourquoi">3 abonnements payés à un fournisseur hors de France (autoliquidation, CGI 283-2). La même taxe revient en déductible, case 20.</span></div>
+<div class="dv-ligne total"><span class="dv-case">16 · 19</span><span class="dv-lib">Total de la taxe due · total de la TVA brute due</span><span class="dv-val">7 800</span></div>
+</div>
+
+<div class="dv-groupe">II — TVA déductible</div>
+<div class="dv-table">
+<div class="dv-ligne"><span class="dv-case">20</span><span class="dv-lib">Déductions sur factures</span><span class="dv-val">310</span>
+<span class="dv-pourquoi">190 sur 9 achats <u>payés</u> en 2026, facture conservée · + 120 autoliquidés (case AC). ▸</span></div>
+<div class="dv-ligne total"><span class="dv-case">22 · 26</span><span class="dv-lib">Total · total de la TVA déductible</span><span class="dv-val">310</span></div>
+</div>
+
+<div class="dv-groupe">III — TVA nette et acomptes</div>
+<div class="dv-table">
+<div class="dv-ligne"><span class="dv-case">28</span><span class="dv-lib">TVA due (19 − 26)</span><span class="dv-val">7 490</span></div>
+<div class="dv-ligne doute"><span class="dv-case">30</span><span class="dv-lib">Acomptes payés et / ou restant dus</span><span class="dv-val">◇ 2 660</span>
+<span class="dv-pourquoi">Juillet 1 540 (payé le 15/07) + décembre 1 120 (à payer). Cocher « juillet » et « décembre » en 58. ◇ Ton paiement de juillet était de 2 900 : s’il mêle le solde 2025, dis la part de l’acompte — <i>en attente de ta réponse (lot 69)</i>.</span></div>
+<div class="dv-ligne total"><span class="dv-case">33 · 54 · 56</span><span class="dv-lib">Solde dû · TVA nette due · total à payer</span><span class="dv-val">4 830</span></div>
+<div class="dv-ligne"><span class="dv-case">57</span><span class="dv-lib">Base des acomptes de l’exercice suivant (16 − 22)</span><span class="dv-val">7 490</span>
+<span class="dv-pourquoi">À remplir quand même ; aucun acompte ne suivra : le régime simplifié est supprimé au 1ᵉʳ janvier 2027.</span></div>
+</div>
+
+<div class="dv-bandeau">◇ <b>Variante refusée</b> (l’état réel tant qu’une facture encaissée n’a pas de TVA) : la case 5A affiche « ◇ ne se calcule pas — F-2026-007 encaissée le 12/04 n’a pas de TVA connue », et tout ce qui en découle (16 à 56) affiche ◇ au lieu d’un chiffre. Le geste qui la résout attend ta réponse (lot 69).</div>
+<div class="dv-actions"><span class="dv-bouton plein">Marquer déposée</span><span class="dv-bouton">Copier les montants</span></div>
+</div>
+<p class="dv-legende"><b>B — la CA12.</b> Une ligne par case du formulaire, dans son ordre ; sous chaque montant, d’où il vient, en une phrase ; les pièces se déplient (▾). Seules les cases que FREEL sait remplir apparaissent ; les autres restent vides sur le formulaire. Ce panneau s’ouvre sur <b>l’année</b> de la CA12 — aujourd’hui « Les lignes de la déclaration » ouvre le trimestre écoulé, ce qui est faux pour une déclaration annuelle.</p>
+<p class="dv-legende"><b>C — la CA3, à partir de 2027</b> (même dessin, autres cases, notice 3310-CA3-SD 2026) : <b>A1</b> chiffre d’affaires encaissé hors taxe · <b>08</b> taux normal 20 %, base et taxe · <b>A3</b> achats de services à un prestataire non établi en France · <b>20</b> TVA déductible, autres biens et services · <b>16 / 23</b> totaux · <b>TD</b> TVA due (16 − 23) · <b>28</b> TVA nette due · <b>32</b> total à payer. <b>Correction au passage :</b> l’application dit aujourd’hui que A3 ne reçoit que les achats intracommunautaires et laisse les achats hors Union « à confirmer » ; la notice 2026 y met tout service acheté à un prestataire non établi en France (CGI 259-1° et 283-2), Union ou non.</p>
+</div>
+
+</div>
+</div>
+</body>
+</html>

@@ -435,7 +435,11 @@ export function obligationDeLaCle(obligations: readonly Obligation[], cle: strin
 /** Les montants d'une ligne : « ≈ » pour une estimation ; « — » quand il n'y a rien à dire. */
 export function montantLisible(o: Obligation, formater: (n: number) => string): string {
   const m = o.montant;
-  if (m === null || m.statut === 'refuse') return '—';
+  // « ◇ » : un montant dû qu'on ne sait pas chiffrer (la légende de
+  // l'application) ; « — » : rien à dire. Un acompte de TVA en abstention se
+  // lisait « — », comme s'il n'y avait rien à payer (lot 67).
+  if (m === null) return '—';
+  if (m.statut === 'refuse') return '◇';
   return m.statut === 'hypothese' ? `≈ ${formater(m.valeur)}` : formater(m.valeur);
 }
 

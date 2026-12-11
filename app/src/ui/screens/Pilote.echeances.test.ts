@@ -70,3 +70,41 @@ describe('la case « À déclarer, à payer » du Pilote, sur la démonstration'
     expect(total('tva')).toBeCloseTo(du('tva'), 2);
   });
 });
+
+/*
+ * Lot 68 : la CA12 lit sa case 56 au centime, acomptes déduits. Le dû de la
+ * Trésorerie et la somme des obligations de TVA doivent tomber d'accord sur
+ * une année au régime simplifié : CA12, acompte de juillet payé au montant
+ * calculé, acompte de décembre dû, et un mois de franchise avec un achat de
+ * service autoliquidé. La démonstration n'a ni CA12 ni acompte. Un paiement
+ * qui diffère de l'acompte calculé (case 57 de 2025, 1 600 € × 55 %) s'en
+ * écarterait légitimement — la case 30 le signale par ◇.
+ */
+describe('la TVA d’une année au régime simplifié, obligations contre Trésorerie', () => {
+  it('la somme des obligations de TVA égale le dû de la Trésorerie', () => {
+    const recette = (id: string, le: string, ht: number) => ({
+      id, clientNom: 'Client démo', libelle: 'Prestation', montant: ht, emiseLe: le, encaisseeLe: le,
+      modeReglement: 'virement', numero: id, tvaCollectee: Math.round(ht * 20) / 100, relancesLe: [], echeanceLe: le,
+      justificatifId: null, lignes: [{ designation: 'Prestation', quantite: 1, prixUnitaireHt: ht, tauxTva: 0.2 }]
+    });
+    const faits = completerFaits({
+      ...JSON.parse(JSON.stringify(demo)),
+      entreprise: { ...demo.entreprise, tvaDepuis: '2025-06-01', nomExploitant: 'Exemple' },
+      recettes: [recette('a', '2025-09-10', 8000.37), recette('b', '2026-02-10', 12_000.41), recette('c', '2026-09-10', 9000.13)],
+      depenses: [{
+        id: 'u', libelle: 'Logiciel', fournisseur: 'Éditeur démo', provenance: 'ue', montantTtc: 99.99, tauxTva: 0,
+        payeeLe: '2025-03-10', justificatifId: 'p', rapprochement: 'sans_banque'
+      }],
+      echeances: [{ id: 'j', nature: 'tva', montant: 880, echeanceLe: '2026-07-24', payeeLe: '2026-07-20', montantPaye: null }]
+    });
+    const jour = '2026-11-20';
+    const t = tresorerieDouzeMois(faits, new Date(`${jour}T09:00:00Z`));
+    const du = t.du.find((x) => x.cle === 'tva')?.montant ?? 0;
+    const ouvertes = obligationsEntre(faits, '1970-01-01' as DateISO, '2027-12-31' as DateISO, jour as DateISO)
+      .filter((o) => o.nature === 'tva' && o.montant !== null && o.montant.statut !== 'refuse' && o.paiement?.etat !== 'fait');
+    const total = ouvertes.reduce((s, o) => s + (o.montant?.statut === 'refuse' ? 0 : o.montant?.valeur ?? 0), 0);
+    // Rien de 2025 n'est saisi payé : sa CA12 et la CA3 du mois de franchise restent dues.
+    expect(ouvertes.map((o) => o.id).sort()).toEqual(['ca12-2025', 'ca12-2026', 'ca3-2025-03', 'tva-acompte-2026-12']);
+    expect(total).toBeCloseTo(du, 2);
+  });
+});

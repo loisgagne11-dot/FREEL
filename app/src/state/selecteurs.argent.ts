@@ -28,7 +28,7 @@ import type { ProvisionImpotRevenu } from '../domain/calculs/provisionImpotReven
 import { encoursDe } from '../domain/calculs/facturier';
 import { decalerMois } from '../domain/calculs/periode';
 import type { Faits } from './schema';
-import { dateDuJour, etatPilote, moisCourant, regimeTvaAu, remunerationDuMois } from './selecteurs';
+import { dateDuJour, etatPilote, moisCourant, recettesEncaissees, regimeTvaAu, remunerationDuMois } from './selecteurs';
 import { tauxDeChargesAu } from './selecteurs.activite';
 import {
   type ProjectionSolde, depensesMensuellesMoyennes, projeterDisponible
@@ -278,7 +278,8 @@ export function etatArgent(
       assujettissementTva: assujettissementTva({
         annee, type, debutActivite,
         caAnneePrecedente: caEncaissePrecedent,
-        parMoisAnneeEnCours: parMois.map((mc) => ({ mois: mc.mois, encaisse: mc.encaisse }))
+        parMoisAnneeEnCours: parMois.map((mc) => ({ mois: mc.mois, encaisse: mc.encaisse })),
+        encaissementsAnneeEnCours: recettesEncaissees(faits).filter((r) => r.encaisseeLe.startsWith(`${annee}-`))
       }),
       caEncaisse
     },

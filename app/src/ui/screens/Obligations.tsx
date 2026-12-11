@@ -6,6 +6,7 @@ import type { Echeance } from '../../domain/calculs/provisions';
 import { useFaits } from '../../state/store';
 import { dateDuJour } from '../../state/selecteurs';
 import { obligationsEntre } from '../../state/selecteurs.obligations';
+import { type PeriodeTva, periodeTvaParDefaut } from '../../domain/calculs/casesDeDeclaration';
 import { nombreAFaire } from '../../state/selecteurs.aTraiter';
 import { CartePliable } from '../components/CartePliable';
 import { Greet } from '../components/Greet';
@@ -161,6 +162,10 @@ export function Obligations({ annee, onAnnee }: ProprietesObligations = {}) {
   const signaler = useToast();
   const { ecran, sousRoute } = useRoute();
   const routeIci = ecran.id === 'obligations' ? sousRoute : '';
+  /* La période du panneau des lignes de TVA : celle de l'obligation dont on
+     vient, ou à défaut celle qu'on déclare (`periodeTvaParDefaut`). Sans
+     elle, le panneau ouvrait un trimestre devant une CA12 annuelle. */
+  const [periodeTva, setPeriodeTva] = useState<PeriodeTva | null>(null);
   const [registre, setRegistre] = useState<Registre | null>(
     () => (estRegistre(routeIci) ? routeIci : null)
   );
@@ -236,7 +241,7 @@ export function Obligations({ annee, onAnnee }: ProprietesObligations = {}) {
         /* Un panneau ne s'ouvre pas sur un autre : deux pièges de focus se
            disputeraient la tabulation. Le volet du dossier se ferme d'abord. */
         onSaisir={(s) => { setPanneauDossier(false); setSaisie(s); }}
-        onRegistre={(r) => { setPanneauDossier(false); setRegistre(r); }}
+        onRegistre={(r, p) => { setPanneauDossier(false); setPeriodeTva(p ?? null); setRegistre(r); }}
       />
     </Suspense>
   );
@@ -365,7 +370,7 @@ export function Obligations({ annee, onAnnee }: ProprietesObligations = {}) {
         Registres&nbsp;:{' '}
         <button type="button" className={ob.registre} onClick={() => setRegistre('livre')}>livre des recettes</button>
         <span aria-hidden="true"> · </span>
-        <button type="button" className={ob.registre} aria-label="Déclaration de TVA" onClick={() => setRegistre('tva')}>
+        <button type="button" className={ob.registre} aria-label="Déclaration de TVA" onClick={() => { setPeriodeTva(null); setRegistre('tva'); }}>
           TVA
         </button>
         <span aria-hidden="true"> · </span>
@@ -414,7 +419,9 @@ export function Obligations({ annee, onAnnee }: ProprietesObligations = {}) {
           <Suspense fallback={<p role="status" className={styles.vide}>Chargement…</p>}>
             {registre === 'livre' && <LivreDesRecettes idGroupe={idGroupe} />}
             {registre === 'des' && <DeclarationServices idGroupe={idGroupe} />}
-            {registre === 'tva' && <DossierTvaPanneau />}
+            {registre === 'tva' && (
+              <DossierTvaPanneau periode={periodeTva ?? periodeTvaParDefaut(aujourdhui, faits.entreprise)} />
+            )}
           </Suspense>
         )}
       </Sheet>

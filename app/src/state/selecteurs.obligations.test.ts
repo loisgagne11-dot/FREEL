@@ -329,6 +329,111 @@ describe('TVA d’un redevable', () => {
     expect(ids(redevable({}, [avecTva('a', '2026-03-10', 9000)])).some((id) => id.includes('2027'))).toBe(false);
   });
 
+  /* Lot 67 : la borne de l'article 287, 3 du CGI — dispense quand la taxe de
+     l'an passé est INFÉRIEURE à 1 000 € ; à 1 000 € tout rond, les acomptes
+     sont dus. Et leur montant : 55 % en juillet, 40 % en décembre. */
+  it('appelle les acomptes dès 1 000 € tout rond, pas à 999 €, et dit leur part', () => {
+    const acomptes = (f: Faits) => toutes(f, '2026-11-20').filter((o) => o.id.startsWith('tva-acompte'));
+    expect(acomptes(redevable({}, [recette('a', '2025-03-10', 5000, { tvaCollectee: euros(1000) })]))).toHaveLength(2);
+    expect(acomptes(redevable({}, [recette('a', '2025-03-10', 4995, { tvaCollectee: euros(999) })]))).toHaveLength(0);
+    const [juillet, decembre] = acomptes(redevable({}, [recette('a', '2025-03-10', 10_000, { tvaCollectee: euros(2000) })]));
+    expect(juillet?.montant).toMatchObject({ statut: 'hypothese', valeur: 1100 });
+    expect(decembre?.montant).toMatchObject({ statut: 'hypothese', valeur: 800 });
+  });
+
+  /* Lot 68 : le pied de la CA12 lit la case 56, acomptes déduits. Il lisait
+     le solde avant eux, et mai annonçait à payer ce que juillet et décembre
+     avaient réglé — compté deux fois avec les obligations d'acompte. */
+  it('annonce pour la CA12 la case 56, après les acomptes payés et dus', () => {
+    const f = {
+      ...redevable({}, [recette('a', '2025-03-10', 10_000, { tvaCollectee: euros(2000) }), avecTva('b', '2026-03-10', 20_000)]),
+      echeances: [echeance('j', { nature: 'tva', echeanceLe: dateISO('2026-07-24'), montant: euros(1100), payeeLe: dateISO('2026-07-20') })]
+    };
+    // 2026 : 4 000 de TVA − juillet 1 100 (payé) − décembre 800 (dû) = 2 100.
+    expect(parId(f, '2026-11-20', 'ca12-2026')?.montant).toMatchObject({ statut: 'hypothese', valeur: 2100 });
+  });
+
+  /* Lot 68 : la base des acomptes est la case 57 (16 − 22), pas le solde du
+     dossier. Celui-ci comptait l'autoliquidée d'un achat payé en franchise,
+     déclarée sur sa propre CA3 : 1 000 € de TVA devenaient 1 200 €. */
+  it('calcule les acomptes sur la case 57 de N−1, sans l’autoliquidée payée en franchise', () => {
+    const f = {
+      ...redevable({ tvaDepuis: mois('2025-06') }, [recette('a', '2025-09-10', 5000, { tvaCollectee: euros(1000) })]),
+      depenses: [depenseUe('u', '2025-03-10', 1000)]
+    };
+    const juillet = parId(f, '2026-11-20', 'tva-acompte-2026-07');
+    expect(juillet?.montant).toMatchObject({ statut: 'hypothese', valeur: 550 });
+  });
+
+  /* Lot 68 : le pied d'une CA3 lit sa case 32, celle du panneau des lignes. */
+  it('annonce pour la CA3 du franchisé la case 32 de son panneau', () => {
+    const f = { ...faits({ depenses: [depenseUe('u', '2026-03-10', 1000)] }), recettes: [] };
+    const o = toutes(f, '2026-11-20').find((x) => x.id === 'ca3-2026-03');
+    expect(o?.montant).toMatchObject({ statut: 'hypothese', valeur: 200 });
+    expect(o?.montant?.statut === 'hypothese' ? o.montant.source : '').toMatch(/case 32/u);
+  });
+
+  /*
+   * Lot 67 (8/12) : une facture émise en franchise, encaissée après le
+   * passage à la TVA, n'a pas de TVA saisie. Le dossier la comptait pour zéro
+   * — la CA12 de l'année s'estimait à « ≈ 0 € », et les acomptes de l'année
+   * suivante disparaissaient. Le montant s'abstient, en nommant la pièce.
+   */
+  describe('l’année du passage à la TVA', () => {
+    const passage = (recettes: readonly Recette[]) => redevable({ tvaDepuis: mois('2025-09') }, recettes);
+
+    it('s’abstient sur la CA12 quand un encaissement d’après le passage n’a pas de TVA, en le nommant', () => {
+      const o = parId(passage([recette('b', '2025-10-06', 3000, { numero: 'F-12' })]), '2026-11-20', 'ca12-2025');
+      expect(o?.montant?.statut).toBe('refuse');
+      expect(o?.montant?.statut === 'refuse' ? o.montant.motif : '').toMatch(/n° F-12 encaissée le 06\/10\/2025/u);
+      // Une TVA inconnue n'est pas une TVA nulle : le paiement reste attendu.
+      expect(o?.paiement).toBeDefined();
+    });
+
+    it('nomme trois pièces au plus, et compte les autres', () => {
+      const cinq = ['10', '11', '12', '13', '14'].map((j) => recette(`r${j}`, `2025-10-${j}`, 1000));
+      const o = parId(passage(cinq), '2026-11-20', 'ca12-2025');
+      const motif = o?.montant?.statut === 'refuse' ? o.montant.motif : '';
+      expect(motif).toMatch(/^5 prestations d’après ton passage à la TVA \(septembre 2025\)/u);
+      expect(motif).toMatch(/n° r12 encaissée le 12\/10\/2025 et 2 autres\)/u);
+      expect(motif).not.toMatch(/r13/u);
+    });
+
+    it('ne s’abstient pas pour un encaissement de franchise, d’avant le passage', () => {
+      const o = parId(passage([
+        recette('a', '2025-06-06', 3000),
+        recette('b', '2025-10-06', 3000, { tvaCollectee: euros(600) })
+      ]), '2026-11-20', 'ca12-2025');
+      expect(o?.montant).toMatchObject({ statut: 'hypothese', valeur: 600 });
+    });
+
+    /*
+     * Lot 69 : la PRESTATION décide, pas l'encaissement (BOI-TVA-DECLA-40-10-20,
+     * § 160). La mission d'août réglée en octobre, après un passage en
+     * septembre, n'est pas grevée : le lot 67 s'abstenait à tort sur elle.
+     * Ranger de nouveau au mois d'encaissement fait tomber ce test.
+     */
+    it('ne s’abstient pas pour la prestation d’avant le passage, encaissée après', () => {
+      const o = parId(passage([
+        recette('a', '2025-10-06', 3000, { emiseLe: dateISO('2025-09-02'), moisFacture: mois('2025-08') }),
+        recette('b', '2025-10-06', 3000, { tvaCollectee: euros(600) })
+      ]), '2026-11-20', 'ca12-2025');
+      expect(o?.montant).toMatchObject({ statut: 'hypothese', valeur: 600 });
+    });
+
+    it('dit quand le mois de prestation est pris à l’émission, faute d’être saisi', () => {
+      const o = parId(passage([recette('a', '2025-10-06', 3000, { emiseLe: dateISO('2025-09-02') })]), '2026-11-20', 'ca12-2025');
+      expect(o?.montant?.statut === 'refuse' ? o.montant.motif : '').toMatch(/pris à son émission/u);
+    });
+
+    it('appelle quand même les acomptes de l’année suivante, montant en abstention', () => {
+      const acomptes = toutes(passage([recette('b', '2025-10-06', 3000, { numero: 'F-12' })]), '2026-11-20')
+        .filter((o) => o.id.startsWith('tva-acompte'));
+      expect(acomptes.map((o) => o.id)).toEqual(['tva-acompte-2026-07', 'tva-acompte-2026-12']);
+      expect(acomptes.every((o) => o.montant?.statut === 'refuse')).toBe(true);
+    });
+  });
+
   it('dépose une CA3 mensuelle au réel normal en 2026', () => {
     const o = parId(redevable({ regimeTva: 'reel_normal' }, [avecTva('a', '2026-06-10', 1000)]), '2026-11-20', 'ca3-2026-06');
     expect(valeurDe(o)).toBe('2026-07-16');

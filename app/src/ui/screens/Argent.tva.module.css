@@ -1,0 +1,31 @@
+/* Les lignes d'une déclaration de TVA — mesures de la planche
+   `design/direction/declarer.html` (lot 68, décision 33). */
+.entete { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.sous { font-size: 13.5px; color: var(--muted); line-height: 1.5; margin: 0; }
+.groupe { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 10px 0 0; }
+.table { border: 1px solid var(--line); border-radius: 16px; background: var(--card-a); margin: 0; padding: 0; list-style: none; }
+.ligne { display: grid; grid-template-columns: 92px 1fr minmax(96px, auto); gap: 4px 12px; padding: 11px 16px; border-top: 1px solid var(--line); align-items: baseline; }
+.ligne:first-child { border-top: 0; }
+.case { white-space: nowrap; font-family: var(--mono); font-weight: 600; font-size: 13px; color: var(--green); }
+.lib { font-size: 14px; color: var(--text); }
+.val { font-family: var(--mono); font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; font-size: 15px; }
+.pourquoi { grid-column: 2 / 4; font-size: 12.5px; color: var(--muted); line-height: 1.5; margin: 0; }
+.total { background: var(--tint-2); }
+.total .val { font-size: 17px; }
+.doute .val { color: var(--amber); }
+.pieces { grid-column: 2 / 4; font-size: 12.5px; }
+.pieces summary { cursor: pointer; color: var(--green); font-weight: 600; min-height: 32px; display: flex; align-items: center; }
+.listePieces { margin: 4px 0 2px; padding: 8px 12px; border-radius: 10px; background: var(--bg); display: flex; flex-direction: column; gap: 4px; list-style: none; }
+.listePieces li { display: flex; justify-content: space-between; gap: 8px; }
+.listePieces b { font-family: var(--mono); font-weight: 500; white-space: nowrap; }
+.bandeau { padding: 12px 14px; border-radius: 14px; background: var(--amber-soft); font-size: 13.5px; line-height: 1.5; margin: 0; }
+.calcul { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--line); background: var(--card-a); font-size: 14px; margin: 0; }
+.calcul > div { display: flex; justify-content: space-between; gap: 10px; }
+.calcul dd { margin: 0; font-family: var(--mono); font-weight: 600; font-variant-numeric: tabular-nums; }
+.calcul dt { margin: 0; }
+.egal { border-top: 1px solid var(--line); padding-top: 8px; font-size: 16px; }
+@media (max-width: 600px) {
+  .ligne { grid-template-columns: 1fr auto; padding: 10px 12px; }
+  .case { grid-column: 1 / 3; }
+  .pourquoi, .pieces { grid-column: 1 / 3; }
+}

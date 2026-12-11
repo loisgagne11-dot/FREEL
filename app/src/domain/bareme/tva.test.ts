@@ -220,6 +220,9 @@ describe('assujettissementTva — le CA de N-1 rend redevable dès le 1er janvie
       const m = String(i + 1).padStart(2, '0');
       return { mois: mois(`2026-${m}`), encaisse: euros(montants[m] ?? 0) };
     });
+  /** Les mêmes montants, chacun encaissé le 10 du mois. */
+  const auDix = (montants: Readonly<Record<string, number>>) =>
+    Object.entries(montants).map(([m, montant]) => ({ encaisseeLe: `2026-${m}-10`, montant }));
 
   // C'EST LE CAS DU BUG : la franchise a été dépassée en 2025 (zone tolérée,
   // sans même atteindre le seuil majoré) ; l'application qui ne regarde que
@@ -229,11 +232,11 @@ describe('assujettissementTva — le CA de N-1 rend redevable dès le 1er janvie
     const r = assujettissementTva({
       annee: 2026, type: 'BNC', debutActivite: ancienne,
       caAnneePrecedente: euros(39_000), // > 37 500, ≤ 41 250
-      parMoisAnneeEnCours: parMois({})
+      parMoisAnneeEnCours: parMois({}), encaissementsAnneeEnCours: auDix({})
     });
     expect(r.statut).not.toBe('refuse');
     expect(r.statut !== 'refuse' && r.valeur).toEqual({
-      cas: 'redevable', depuis: '2026-01', motif: 'annee_precedente'
+      cas: 'redevable', depuis: '2026-01', depuisLe: '2026-01-01', motif: 'annee_precedente'
     });
   });
 
@@ -241,10 +244,10 @@ describe('assujettissementTva — le CA de N-1 rend redevable dès le 1er janvie
     const r = assujettissementTva({
       annee: 2026, type: 'BNC', debutActivite: ancienne,
       caAnneePrecedente: euros(50_000),
-      parMoisAnneeEnCours: parMois({})
+      parMoisAnneeEnCours: parMois({}), encaissementsAnneeEnCours: auDix({})
     });
     expect(r.statut !== 'refuse' && r.valeur).toEqual({
-      cas: 'redevable', depuis: '2026-01', motif: 'annee_precedente'
+      cas: 'redevable', depuis: '2026-01', depuisLe: '2026-01-01', motif: 'annee_precedente'
     });
   });
 
@@ -252,7 +255,7 @@ describe('assujettissementTva — le CA de N-1 rend redevable dès le 1er janvie
     const r = assujettissementTva({
       annee: 2026, type: 'BNC', debutActivite: ancienne,
       caAnneePrecedente: euros(10_000),
-      parMoisAnneeEnCours: parMois({ '01': 5_000 })
+      parMoisAnneeEnCours: parMois({ '01': 5_000 }), encaissementsAnneeEnCours: auDix({ '01': 5_000 })
     });
     expect(r.statut !== 'refuse' && r.valeur).toEqual({ cas: 'sous_franchise' });
   });
@@ -261,10 +264,10 @@ describe('assujettissementTva — le CA de N-1 rend redevable dès le 1er janvie
     const r = assujettissementTva({
       annee: 2026, type: 'BNC', debutActivite: ancienne,
       caAnneePrecedente: euros(10_000),
-      parMoisAnneeEnCours: parMois({ '01': 39_000 }) // > 37 500, ≤ 41 250
+      parMoisAnneeEnCours: parMois({ '01': 39_000 }), encaissementsAnneeEnCours: auDix({ '01': 39_000 }) // > 37 500, ≤ 41 250
     });
     expect(r.statut !== 'refuse' && r.valeur).toEqual({
-      cas: 'perte_franchise', depuis: '2027-01'
+      cas: 'perte_franchise', depuis: '2027-01', depuisLe: '2027-01-01'
     });
   });
 
@@ -275,10 +278,30 @@ describe('assujettissementTva — le CA de N-1 rend redevable dès le 1er janvie
     const r = assujettissementTva({
       annee: 2026, type: 'BNC', debutActivite: ancienne,
       caAnneePrecedente: euros(10_000),
-      parMoisAnneeEnCours: parMois({ '01': 10_000, '02': 10_000, '03': 25_000 }) // cumul mars : 45 000
+      parMoisAnneeEnCours: parMois({ '01': 10_000, '02': 10_000, '03': 25_000 }), encaissementsAnneeEnCours: auDix({ '01': 10_000, '02': 10_000, '03': 25_000 }) // cumul mars : 45 000
     });
     expect(r.statut !== 'refuse' && r.valeur).toEqual({
-      cas: 'redevable', depuis: '2026-03', motif: 'annee_en_cours'
+      cas: 'redevable', depuis: '2026-03', depuisLe: '2026-03-10', motif: 'annee_en_cours'
+    });
+  });
+
+  // LE JOUR, PAS LE PREMIER DU MOIS (lot 69). Depuis le 1er janvier 2025, la
+  // franchise cesse à la date du dépassement (rescrit BOI-RES-TVA-000198,
+  // 28/05/2025, § 1.2). Le 4 mars ne fait pas franchir (cumul 41 000), le
+  // 20 mars si : redevable le 20, pas le 1er. Remettre le premier du mois dans
+  // `jourDuDepassement` fait tomber ce test.
+  it('date le dépassement au jour de l’encaissement qui fait franchir, pas au 1er du mois', () => {
+    const r = assujettissementTva({
+      annee: 2026, type: 'BNC', debutActivite: ancienne,
+      caAnneePrecedente: euros(10_000),
+      parMoisAnneeEnCours: parMois({ '01': 20_000, '02': 20_000, '03': 6_000 }),
+      encaissementsAnneeEnCours: [
+        { encaisseeLe: '2026-01-15', montant: 20_000 }, { encaisseeLe: '2026-02-15', montant: 20_000 },
+        { encaisseeLe: '2026-03-20', montant: 5_000 }, { encaisseeLe: '2026-03-04', montant: 1_000 }
+      ]
+    });
+    expect(r.statut !== 'refuse' && r.valeur).toEqual({
+      cas: 'redevable', depuis: '2026-03', depuisLe: '2026-03-20', motif: 'annee_en_cours'
     });
   });
 
@@ -289,7 +312,7 @@ describe('assujettissementTva — le CA de N-1 rend redevable dès le 1er janvie
     const r = assujettissementTva({
       annee: 2026, type: 'BNC', debutActivite: dateISO('2026-04-01'),
       caAnneePrecedente: euros(999_999), // ignoré : pas de N-1 pour une création en 2026
-      parMoisAnneeEnCours: parMois({ '05': 1_000 })
+      parMoisAnneeEnCours: parMois({ '05': 1_000 }), encaissementsAnneeEnCours: auDix({ '05': 1_000 })
     });
     expect(r.statut !== 'refuse' && r.valeur).toEqual({ cas: 'sous_franchise' });
   });
@@ -300,7 +323,7 @@ describe('assujettissementTva — le CA de N-1 rend redevable dès le 1er janvie
     const r = assujettissementTva({
       annee: 2025, type: 'BNC', debutActivite: null,
       caAnneePrecedente: euros(0),
-      parMoisAnneeEnCours: parMois({})
+      parMoisAnneeEnCours: parMois({}), encaissementsAnneeEnCours: auDix({})
     });
     expect(r.statut).toBe('refuse');
   });

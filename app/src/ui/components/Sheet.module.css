@@ -198,3 +198,26 @@
 @media (min-width: 761px) {
   .volet { width: auto; }
 }
+
+/* ---------- variante « fenetre » ----------
+   La fenêtre centrée de la planche `rapport-synthese.html` (`.dlg`) : 420 px,
+   rayon 18, ombre `sh-1`, marges 18/20. Au téléphone, on prend le volet. */
+
+@media (min-width: 761px) {
+  .fenetre {
+    top: 50%;
+    left: 50%;
+    right: auto;
+    bottom: auto;
+    width: 420px;
+    max-height: 85dvh;
+    transform: translate(-50%, -50%);
+    border: 1px solid var(--line-2);
+    border-radius: 18px;
+    background: var(--card-a);
+    box-shadow: var(--sh-1);
+  }
+  .fenetre .entete { padding: 18px 20px 0; border-bottom: none; }
+  .fenetre .corps { padding: 12px 20px 0; }
+  .fenetre .pied { justify-content: flex-end; padding: 16px 20px 18px; border-top: none; background: none; }
+}

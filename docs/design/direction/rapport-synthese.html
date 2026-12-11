@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction visuelle — Rapport de synthèse (lot 66)</title>
+<!-- Maquette, pas l'application : polices d'un CDN pour que le fichier s'ouvre seul.
+     PROPOSITION soumise au propriétaire avant d'être codée (décision 29). La feuille A4 imite
+     le PDF que produirait `infra/pdf` (Helvetica, noir et gris, comme le compte rendu) : la
+     palette de l'écran ne passe pas au papier. Valeurs factices (persona Camille Demo). -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="./calme.css">
+<style>
+body{margin:0}
+.pl { padding: 32px; display: flex; flex-direction: column; gap: 24px; width: 1320px; }
+.pl h1 { margin: 0; font-size: 22px; }
+.pl .intro { font-size: 13.5px; color: var(--muted); line-height: 1.55; max-width: 900px; margin: 0; }
+.rang { display: flex; gap: 32px; align-items: flex-start; }
+.col { display: flex; flex-direction: column; gap: 8px; }
+.option { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted-2); }
+/* La feuille : A4 à 72 dpi × 1,1 — 655 × 926 px. Helvetica, comme le PDF du compte rendu. */
+.a4 { width: 655px; height: 926px; box-sizing: border-box; padding: 46px 50px; background: #fff; color: #111;
+      font-family: Helvetica, Arial, sans-serif; font-size: 11px; line-height: 1.4; box-shadow: var(--sh-1); border: 1px solid #ddd; position: relative; }
+.a4 h2 { font-size: 19px; margin: 0; }
+.a4 .sous { color: #555; margin: 3px 0 0; }
+.a4 h3 { font-size: 12px; margin: 22px 0 6px; padding-bottom: 3px; border-bottom: 1px solid #bbb; }
+.a4 table { width: 100%; border-collapse: collapse; }
+.a4 td { padding: 3px 0; vertical-align: top; }
+.a4 td:first-child { width: 58%; }
+.a4 td.m { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.a4 td.n { color: #666; font-size: 10px; padding-left: 12px; }
+.a4 .grand { font-size: 15px; font-weight: bold; }
+.a4 .abst { color: #666; font-style: italic; }
+.a4 .pied { position: absolute; left: 50px; right: 50px; bottom: 26px; font-size: 8.5px; color: #888; display: flex; justify-content: space-between; }
+.carte { width: 560px; padding: 18px 20px; border-radius: 18px; border: 1px solid var(--line); background: var(--card-a); }
+.carte table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.carte th { text-align: left; font-weight: 600; color: var(--muted); font-size: 12px; padding: 4px 6px 6px 0; border-bottom: 1px solid var(--line-2); }
+.carte td { padding: 6px 6px 6px 0; border-top: 1px solid var(--line); vertical-align: top; line-height: 1.4; }
+.carte td:first-child { color: var(--muted); }
+.non { color: var(--muted-2); text-decoration: line-through; }
+.legende { font-size: 12.5px; color: var(--muted); line-height: 1.5; max-width: 560px; margin: 0; }
+.bouton { display: inline-flex; gap: 8px; align-items: center; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--card-a); font-size: 13.5px; font-weight: 600; }
+.questions { padding: 18px 22px; border-radius: 18px; background: var(--amber-soft); font-size: 14px; line-height: 1.55; max-width: 1200px; }
+.questions h3 { margin: 0 0 6px; font-size: 15px; }
+.questions ol { margin: 0; padding-left: 20px; }
+.dlg { width: 420px; border: 1px solid var(--line-2); border-radius: 18px; background: var(--card-a); box-shadow: var(--sh-1); padding: 18px 20px; }
+.dlg h2 { margin: 0 0 12px; font-size: 15px; font-weight: 620; }
+.seg { display: flex; gap: 4px; padding: 3px; border-radius: 999px; background: var(--bar-soft, var(--line)); font-size: 13px; }
+.seg span { flex: 1; text-align: center; padding: 6px 0; border-radius: 999px; }
+.seg .on { background: var(--card-a); font-weight: 600; box-shadow: var(--sh-1); }
+.choix { margin: 12px 0 0; font-size: 13.5px; display: flex; justify-content: space-between; padding: 8px 12px; border: 1px solid var(--line-2); border-radius: 10px; }
+.actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.btn2 { padding: 7px 14px; border-radius: 999px; font-size: 13.5px; font-weight: 600; border: 1px solid var(--line-2); }
+.btn1 { padding: 7px 14px; border-radius: 999px; font-size: 13.5px; font-weight: 600; background: var(--text); color: var(--card-a); }
+.a4 .portee { float: right; font-weight: normal; color: #777; font-size: 9.5px; }
+.a4 td.ex { color: #555; font-style: italic; font-size: 10px; padding: 0 0 5px 12px; }
+</style>
+</head>
+<body>
+<div class="ec m-calme">
+<div class="pl">
+<h1>Rapport de synthèse en PDF — tour 2, d'après tes réponses</h1>
+<p class="intro">Tes réponses du 8/12 : le rapport est pour toi (il tutoie) ; la période se choisit dans une fenêtre ; le contenu est ta liste ; « Masquer les montants » ne s'applique pas au rapport. Chaque ligne reste lue à la source qui la montre déjà à l'écran, et chaque bloc dit sa portée : <b>la période choisie</b>, <b>aujourd'hui</b> ou <b>l'année civile</b> — la franchise de TVA et le plafond micro se jugent sur l'année, même dans un rapport d'un mois.</p>
+
+<div class="rang">
+<div class="col">
+<span class="option">La feuille — exercice 2026, édité le 10 juin</span>
+<section class="a4" aria-label="Aperçu du rapport">
+  <h2>Rapport de synthèse</h2>
+  <p class="sous">Camille Demo · Exercice 2026, du 1er janvier au 10 juin · édité le 10/06/2026</p>
+
+  <h3>Ton chiffre d'affaires et ton bénéfice <span class="portee">période choisie</span></h3>
+  <table>
+    <tr><td>Chiffre d'affaires réalisé</td><td class="m"><b>46 000 €</b></td></tr>
+    <tr><td>Chiffre d'affaires encaissé</td><td class="m"><b>41 000 €</b></td></tr>
+    <tr><td>Bénéfice net, après cotisations, frais et impôt</td><td class="m">24 500 €</td></tr>
+    <tr><td>Balance — entrées moins sorties du compte (à confirmer)</td><td class="m">+ 9 800 €</td></tr>
+  </table>
+
+  <h3>Ton activité <span class="portee">période · aujourd'hui</span></h3>
+  <table>
+    <tr><td>Taux d'occupation</td><td class="m">42 %</td></tr>
+    <tr><td>Clients facturés sur la période</td><td class="m">3</td></tr>
+    <tr><td>Jours de travail signés jusqu'au</td><td class="m">31/10/2026</td></tr>
+  </table>
+
+  <h3>Tes factures <span class="portee">aujourd'hui</span></h3>
+  <table>
+    <tr><td>En attente de paiement</td><td class="m">3 · 6 000 €</td></tr>
+    <tr><td>Dont en retard</td><td class="m">1 · 1 000 €</td></tr>
+  </table>
+
+  <h3>Tes obligations <span class="portee">aujourd'hui</span></h3>
+  <table>
+    <tr><td>En retard</td><td class="m">Aucune</td></tr>
+  </table>
+
+  <h3>Tes seuils de l'année <span class="portee">année civile 2026</span></h3>
+  <table>
+    <tr><td>Franchise de TVA — 37 500 €, majorée à 41 250 €</td><td class="m">41 000 € encaissés</td></tr>
+    <tr><td colspan="2" class="ex">Tu restes en franchise : pas de TVA à collecter tant que tu ne dépasses pas 41 250 €. ≈ Au rythme de l'encaissé, franchi en juillet — tu la collecterais alors dès le jour du dépassement.</td></tr>
+    <tr><td>Plafond du régime micro — 83 600 €</td><td class="m">49 % atteint</td></tr>
+    <tr><td colspan="2" class="ex">≈ 88 000 € projetés sur l'année, au-dessus du plafond. Dépassé deux années de suite, il fait sortir du régime micro au 1er janvier suivant.</td></tr>
+  </table>
+
+  <div class="pied"><span>Établi par FREEL à partir de tes saisies. ≈ estimé, ◇ non calculé.</span><span>1 / 1</span></div>
+</section>
+</div>
+
+<div class="col">
+<span class="option">La fenêtre — au clic sur « Rapport PDF »</span>
+<section class="dlg" aria-label="Choisir la période">
+  <h2>Rapport de synthèse — quelle période ?</h2>
+  <div class="seg"><span class="on">Exercice</span><span>Trimestre</span><span>Mois</span><span>Depuis la création</span></div>
+  <div class="choix"><span>Exercice 2026 · au 10 juin</span><span aria-hidden="true">▾</span></div>
+  <div class="actions"><span class="btn2">Annuler</span><span class="btn1">Télécharger le PDF</span></div>
+</section>
+<p class="legende">Les quatre périodes de l'Analyse, même règle de bornes ; la liste propose les exercices, trimestres ou mois passés. Le bouton reste en tête de l'Analyse.</p>
+
+<span class="option" style="margin-top:14px">D'où vient chaque ligne</span>
+<section class="carte" aria-label="Correspondance">
+<table>
+<tr><th>Ta liste</th><th>Source, déjà à l'écran</th></tr>
+<tr><td>CA réalisé et encaissé</td><td>Héros de l'Analyse</td></tr>
+<tr><td>Bénéfice net après impôt</td><td>« Ce que tu gagnes vraiment » (Analyse) — pas le bénéfice fiscal micro, qui est le CA moins l'abattement de 34 %</td></tr>
+<tr><td>Occupation · fin des jours de travail</td><td>Case Activité (« couvert jusqu'au »)</td></tr>
+<tr><td>Nombre de clients</td><td>CA encaissé par client (Analyse)</td></tr>
+<tr><td>Factures en attente, en retard</td><td>Créances clients (Analyse)</td></tr>
+<tr><td>Obligations en retard</td><td>Obligations</td></tr>
+<tr><td>TVA et plafond de CA</td><td>Tes seuils de l'année (Trésorerie)</td></tr>
+<tr><td>Balance de l'exercice</td><td>◇ à préciser — question 1</td></tr>
+</table>
+</section>
+</div>
+</div>
+
+<div class="questions">
+<h3>Questions</h3>
+<ol>
+<li><b>« Balance de l'exercice »</b> : je propose <i>entrées moins sorties du compte professionnel</i> sur la période (le bénéfice a déjà sa ligne). C'est bien ça — ou autre chose, le solde du compte au dernier jour par exemple ?</li>
+<li><b>Ce qui sort du rapport</b> par rapport au premier tour : Disponible, Tu peux te verser, Reste à sortir, autonomie, TJM, échéances à venir. Un à garder ?</li>
+</ol>
+</div>
+</div>
+</div>
+</body>
+</html>

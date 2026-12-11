@@ -8,7 +8,9 @@ import {
 } from '../../domain/calculs/declarations';
 import { useFaits } from '../../state/store';
 import { recettesEncaissees, sousAcreLe } from '../../state/selecteurs';
-import { ventilationDeclaration } from '../../state/selecteurs.obligations';
+import { baseDesAcomptes, ventilationDeclaration } from '../../state/selecteurs.obligations';
+import { cfeAuDouzieme, cfeDueSansReference } from '../../state/selecteurs.cfe';
+import { PART_ACOMPTE, type PeriodeTva } from '../../domain/calculs/casesDeDeclaration';
 import { dossierTvaDuTrimestre } from '../../state/selecteurs.dossierTva';
 import {
   annulerDeclaration, annulerDeclarationUrssaf, declarerPeriode, enregistrerPaiement
@@ -28,6 +30,7 @@ import { signeAffiche } from './Obligations.signe';
 import { EditeurPiece } from './Obligations.piece';
 import styles from './Obligations.module.css';
 import g from './Obligations.gestes.module.css';
+import t from './Argent.tva.module.css';
 
 /**
  * Le dossier d'une obligation : ce qu'il faut déclarer ou payer, les chiffres
@@ -60,7 +63,8 @@ export interface ProprietesDossier {
   /** Ouvre la saisie : corriger une échéance, ou saisir celle qu'un dossier attend. */
   readonly onSaisir: (s: { readonly initiale: Echeance | null; readonly prerempli?: Partial<ChampsEcheance> }) => void;
   /** Ouvre un registre par-dessus l'écran. */
-  readonly onRegistre: (r: 'livre' | 'tva' | 'des') => void;
+  /** La période, pour la TVA : le panneau des lignes s'ouvre sur celle de l'obligation. */
+  readonly onRegistre: (r: 'livre' | 'tva' | 'des', periode?: PeriodeTva) => void;
   /** Dans le volet du téléphone, le titre du dialogue nomme déjà le dossier. */
   readonly enPanneau?: boolean;
 }
@@ -540,6 +544,16 @@ function bornesTva(o: Obligation): { readonly du: DateISO; readonly au: DateISO;
   return { du: premierJour(o.periode), au: finDuMois(o.periode), nature: 'ca3' };
 }
 
+/** La période de la déclaration que porte l'obligation. */
+function periodeDe(bornes: { readonly nature: NatureDeclaration }, o: Obligation): PeriodeTva {
+  if (bornes.nature === 'ca12') return { sorte: 'ca12', debut: `${o.periode}-01` as Mois, pas: 12 };
+  if (/-T\d$/u.test(o.periode)) {
+    const mois = moisDeLaPeriode(o.periode, 'trimestriel');
+    return { sorte: 'ca3', debut: mois[0] as Mois, pas: 3 };
+  }
+  return { sorte: 'ca3', debut: o.periode as Mois, pas: 1 };
+}
+
 function DossierTva({ obligation: o, aujourdhui, onSaisir, onRegistre }: ProprietesDossier) {
   const faits = useFaits((e) => e.faits);
   const bornes = bornesTva(o);
@@ -560,6 +574,7 @@ function DossierTva({ obligation: o, aujourdhui, onSaisir, onRegistre }: Proprie
       {/* Le nom qui manque, demandé là où il manque : une date tirée de
           l'enseigne (« Atelier … ») serait fausse une fois sur deux. */}
       {o.declaration?.limite.statut === 'refuse' && faits.entreprise.nomExploitant.trim() === '' && <NomExploitant />}
+      {o.id.startsWith('tva-acompte-') && <CalculAcompte o={o} aujourdhui={aujourdhui} onRegistre={onRegistre} />}
       {dossier !== null && (
         <div className={styles.chiffres}>
           <Chiffre libelle="TVA collectée" precision="sur tes encaissements de la période" montant={dossier.collectee} />
@@ -576,9 +591,12 @@ function DossierTva({ obligation: o, aujourdhui, onSaisir, onRegistre }: Proprie
         montant={o.montant === null || o.montant.statut === 'refuse' ? null : o.montant.valeur}
         approx={o.montant?.statut === 'hypothese'}
         lien={bornes?.nature === 'ca3' || bornes?.nature === 'ca12'
-          ? <button type="button" className={styles.lienVert} onClick={() => onRegistre('tva')}>Les lignes de la déclaration</button>
+          ? <button type="button" className={styles.lienVert} onClick={() => onRegistre('tva', periodeDe(bornes, o))}>Les lignes de la déclaration</button>
           : undefined}
       />
+      {/* Le montant qui ne se calcule pas dit pourquoi, pièces nommées (lot 67) :
+          « — » seul laissait croire à une déclaration néant. */}
+      {o.montant?.statut === 'refuse' && <p className={g.refus}>◇ {o.montant.motif}</p>}
       {bornes !== null && o.declaration !== undefined && (
         <DeclarerLe
           nature={bornes.nature}
@@ -610,6 +628,43 @@ function DossierTva({ obligation: o, aujourdhui, onSaisir, onRegistre }: Proprie
           </button>
         </div>
       )}
+    </>
+  );
+}
+
+/**
+ * Un acompte ne se déclare pas, il se paie : son rationnel est un calcul en
+ * trois lignes, pas une liste de cases (planche du lot 68, A). La base est la
+ * case 57 de la CA12 de l'an passé — la même que celle que le panneau des
+ * lignes affiche : une source.
+ */
+function CalculAcompte({ o, aujourdhui, onRegistre }: {
+  readonly o: Obligation; readonly aujourdhui: DateISO; readonly onRegistre: ProprietesDossier['onRegistre'];
+}) {
+  const faits = useFaits((e) => e.faits);
+  const annee = Number(o.periode.slice(0, 4));
+  const mois = o.periode.endsWith('-07') ? 7 : 12;
+  const base = useMemo(() => baseDesAcomptes(faits, annee - 1, aujourdhui), [faits, annee, aujourdhui]);
+  return (
+    <>
+      {base.statut !== 'refuse' && o.montant !== null && o.montant.statut !== 'refuse' && (
+        <dl className={t.calcul} aria-label="D’où vient le montant">
+          <div><dt>Base des acomptes {annee}<br /><span className={g.aide}>case 57 de ta CA12 {annee - 1}</span></dt>
+            <dd><Montant>{eur(euros(base.valeur))}</Montant></dd></div>
+          <div><dt>Part de {mois === 7 ? 'juillet' : 'décembre'}</dt><dd>× {Math.round(PART_ACOMPTE[mois] * 100)}&nbsp;%</dd></div>
+          <div className={t.egal}><dt>À payer</dt><dd><Montant>{eur(o.montant.valeur)}</Montant></dd></div>
+        </dl>
+      )}
+      <p className={g.aide}>
+        Case 57 = TVA due (16) − déductible (22), hors cessions et livraisons à soi-même.
+        Sous 1&nbsp;000&nbsp;€, aucun acompte. Estimé&nbsp;: le montant qui fait foi est celui de ton espace professionnel.
+      </p>
+      <div className={g.actions}>
+        <button type="button" className={styles.lienVert}
+          onClick={() => onRegistre('tva', { sorte: 'ca12', debut: `${annee - 1}-01` as Mois, pas: 12 })}>
+          Voir la CA12 {annee - 1}
+        </button>
+      </div>
     </>
   );
 }
@@ -686,6 +741,7 @@ function DossierCfe({ obligation: o, aujourdhui, onSaisir }: ProprietesDossier) 
     <>
       <p className={g.aide}>{o.detail}</p>
       <Limite o={o} />
+      <EstimationCfe o={o} aujourdhui={aujourdhui} />
       {o.declaration !== undefined && (
         <DeclarerLe
           nature="cfe_1447c"
@@ -720,6 +776,40 @@ function DossierCfe({ obligation: o, aujourdhui, onSaisir }: ProprietesDossier) 
             Saisir l’avis
           </button>
         </div>
+      )}
+    </>
+  );
+}
+
+/**
+ * D'où vient ce qui est mis de côté pour la CFE (planche du lot 68, D) : pas
+ * de case à reporter — la 1447-C ne porte aucun montant —, seulement l'avis
+ * dont l'estimation part et la part de l'année écoulée. Les mêmes sélecteurs
+ * que la Trésorerie : une source.
+ */
+function EstimationCfe({ o, aujourdhui }: { readonly o: Obligation; readonly aujourdhui: DateISO }) {
+  const faits = useFaits((e) => e.faits);
+  const maintenant = useMemo(() => new Date(`${aujourdhui}T12:00:00`), [aujourdhui]);
+  const cetteAnnee = o.periode === aujourdhui.slice(0, 4);
+  const douzieme = cetteAnnee && o.saisies.length === 0 ? cfeAuDouzieme(faits, maintenant) : null;
+  const sansReference = cetteAnnee && o.saisies.length === 0 && cfeDueSansReference(faits, maintenant);
+  return (
+    <>
+      {douzieme !== null && (
+        <dl className={t.calcul} aria-label="D’où vient l’estimation">
+          <div><dt>Ton avis {Number(o.periode) - 1}</dt><dd><Montant>{eur(douzieme.reference)}</Montant></dd></div>
+          <div><dt>Mis de côté à fin {moisLongDe(aujourdhui)}</dt><dd>× {douzieme.douziemes}/12</dd></div>
+          <div className={t.egal}><dt>De côté aujourd’hui</dt><dd><Montant>{eur(douzieme.montant)}</Montant></dd></div>
+        </dl>
+      )}
+      {sansReference && (
+        <p className={g.aide}>◇ Due cette année, et aucun avis de l’an passé pour l’estimer&nbsp;: rien de côté avant l’avis de novembre.</p>
+      )}
+      {o.declaration !== undefined && (
+        <p className={g.aide}>
+          La 1447-C ne porte aucun montant&nbsp;: ta date de début et ton adresse sont dans FREEL, le reste du
+          formulaire porte sur tes locaux. Le taux de ta commune n’est connu qu’à l’avis&nbsp;: FREEL ne l’invente pas.
+        </p>
       )}
     </>
   );

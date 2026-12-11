@@ -39,6 +39,8 @@ export interface PdfRelu {
 }
 
 const windows1252 = new TextDecoder('windows-1252');
+/** Les codes de Symbol que l'écrivain emploie, relus en caractères (le losange ◊ tient lieu de ◇). */
+const SYMBOL_LU: ReadonlyMap<number, string> = new Map([[0xAE, '→'], [0xBB, '≈'], [0xE0, '◇'], [0x2D, '−']]);
 
 /** Les octets d'une chaîne littérale, `(` d'ouverture à la position `debut`. */
 function lireLitterale(s: string, debut: number): { octets: number[]; fin: number } {
@@ -125,9 +127,9 @@ function textesDuFlux(flux: string, hauteur: number): TexteRelu[] {
       case 'Tj': {
         const s = pile[pile.length - 1];
         if (bloc !== null && s !== undefined && 'chaine' in s) {
-          // Symbol (F5) n'a qu'un caractère dans ce projet : la flèche.
+          // Symbol (F5) : la flèche, et les marques du rapport (lot 66).
           bloc.texte += police === 'F5'
-            ? s.chaine.map((o) => (o === 0xAE ? '→' : '�')).join('')
+            ? s.chaine.map((o) => SYMBOL_LU.get(o) ?? '�').join('')
             : windows1252.decode(new Uint8Array(s.chaine));
         }
         break;

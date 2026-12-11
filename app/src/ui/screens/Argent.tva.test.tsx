@@ -8,11 +8,11 @@ import { type Faits, faitsVides } from '../../state/schema';
 import { useFaits } from '../../state/store';
 import { Obligations } from './Obligations';
 
-afterEach(() => { cleanup(); vi.useRealTimers(); });
+afterEach(() => { cleanup(); vi.useRealTimers(); window.location.hash = ''; });
 
 beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
-  // 15 octobre 2026 : le trimestre à déclarer est le T3.
+  // 15 octobre 2026 : régime simplifié, la déclaration est la CA12 de l'année.
   vi.setSystemTime(new Date('2026-10-15T09:00:00Z'));
   useFaits.setState({ faits: faitsVides() });
 });
@@ -38,87 +38,81 @@ const recette = (
 });
 
 /**
- * Le dossier s'ouvre depuis son jalon, comme l'énoncé le demande — et son
- * module arrive à la demande. On attend donc son arrivée avant d'interroger
- * le contenu.
+ * Le panneau des lignes s'ouvre depuis les registres — et son module arrive à
+ * la demande. On attend donc son arrivée avant d'interroger le contenu.
  */
 async function ouvrirDossier(): Promise<HTMLElement> {
   render(<Obligations />);
-  await userEvent.setup().click(
-    screen.getByRole('button', { name: 'Déclaration de TVA' })
-  );
-  const trimestre = await screen.findByLabelText('Trimestre déclaré');
-  return trimestre.closest('div[class]')?.parentElement as HTMLElement;
+  await userEvent.setup().click(screen.getByRole('button', { name: 'Déclaration de TVA' }));
+  const periode = await screen.findByLabelText('Période déclarée');
+  return periode.closest('div[class]')?.parentElement as HTMLElement;
+}
+
+/** La ligne d'une case, par son numéro et un bout de libellé. */
+function ligne(panneau: HTMLElement, cases: string, libelle: RegExp = /./u): string {
+  const l = [...panneau.querySelectorAll('li')].find((li) =>
+    li.firstElementChild?.textContent === cases && libelle.test(li.textContent ?? ''));
+  return l?.textContent ?? '';
 }
 
 /**
- * « JE DOIS DÉCLARER MA TVA POUR UN TRIMESTRE. AU CLIC, J'AI TOUTES LES
- * INFORMATIONS POUR REMPLIR MA DÉCLARATION. »
- *
- * L'exigence est d'usage, pas d'affichage : le critère est qu'on puisse
- * remplir le formulaire officiel sans quitter l'écran ni chercher ailleurs.
+ * « JE DOIS DÉCLARER MA TVA. AU CLIC, J'AI TOUTES LES INFORMATIONS POUR
+ * REMPLIR MA DÉCLARATION. » Une ligne par case du formulaire (lot 68).
  */
-describe('dossier de déclaration de TVA', () => {
-  it('s’ouvre sur le trimestre écoulé, celui qu’on a à déclarer', async () => {
+describe('les lignes de la déclaration de TVA', () => {
+  /* Le panneau ouvrait le trimestre écoulé, d'un pas de trois mois, devant
+     une CA12 annuelle : un quart de l'année, sans que rien le dise. */
+  it('s’ouvre sur la CA12 de l’année au régime simplifié, et recule d’une année', async () => {
     semer();
     const d = within(await ouvrirDossier());
-    expect(d.getByLabelText('Trimestre déclaré').textContent).toBe('T3 2026');
+    expect(d.getByLabelText('Période déclarée').textContent).toBe('CA12 2026');
+    await userEvent.setup().click(d.getByRole('button', { name: 'Année précédente' }));
+    expect(d.getByLabelText('Période déclarée').textContent).toBe('CA12 2025');
   });
 
-  /**
-   * LE PIÈGE QUI FAIT DÉCLARER FAUX. La TVA sur les prestations de services
-   * est exigible à l'ENCAISSEMENT, pas à la facturation. Une facture émise en
-   * juin et réglée en août relève du trimestre d'août.
-   */
-  it('retient la date d’encaissement, pas celle d’émission', async () => {
-    semer({
-      recettes: [
-        recette('dedans', '2026-08-10', 5000, 1000),
-        recette('avant', '2026-06-20', 9000, 1800)
-      ]
-    });
+  it('passe de la CA12 2026 au premier trimestre 2027, puis avance d’un trimestre', async () => {
+    semer();
     const d = within(await ouvrirDossier());
-
-    expect(d.getByText('Encaissements du trimestre (1)')).toBeTruthy();
-    expect(d.getByText('TVA collectée').parentElement?.textContent).toMatch(/1\s*000/u);
-    // La facture de juin est encaissée hors période : ni sa TVA ni sa base
-    // n'entrent dans ce trimestre.
-    expect(d.queryByText('1 800 €')).toBeNull();
-    expect(d.getByText('Base hors taxes encaissée').parentElement?.textContent)
-      .toMatch(/5\s*000/u);
+    const u = userEvent.setup();
+    await u.click(d.getByRole('button', { name: 'Année suivante' }));
+    expect(d.getByLabelText('Période déclarée').textContent).toBe('T1 2027');
+    await u.click(d.getByRole('button', { name: 'Trimestre suivant' }));
+    expect(d.getByLabelText('Période déclarée').textContent).toBe('T2 2027');
   });
 
-  /** Le détail des pièces, sans quoi il faut rouvrir le facturier. */
-  it('liste les factures précises concernées', async () => {
-    semer({ recettes: [recette('2026-014', '2026-08-10', 5000, 1000)] });
-    expect(within(await ouvrirDossier()).getByText(/2026-014/)).toBeTruthy();
+  it('ouvre en 2027 le trimestre écoulé, et en février la CA12 de 2026', async () => {
+    vi.setSystemTime(new Date('2027-05-10T09:00:00Z'));
+    semer();
+    expect(within(await ouvrirDossier()).getByLabelText('Période déclarée').textContent).toBe('T1 2027');
+    cleanup();
+    vi.setSystemTime(new Date('2027-02-10T09:00:00Z'));
+    semer();
+    expect(within(await ouvrirDossier()).getByLabelText('Période déclarée').textContent).toBe('CA12 2026');
   });
 
-  /**
-   * CE QU'ON NE SAIT PAS NE VAUT PAS ZÉRO. Sous-évaluer une TVA collectée est
-   * le sens dangereux de l'erreur : c'est celui qui produit un rappel.
-   */
-  it('signale les encaissements dont la TVA n’a pas été conservée', async () => {
-    semer({
-      recettes: [
-        recette('connu', '2026-08-10', 5000, 1000),
-        recette('inconnu', '2026-09-01', 3000, null)
-      ]
-    });
-    const d = within(await ouvrirDossier());
-
-    expect(d.getByText(/sous-évalué/)).toBeTruthy();
-    expect(d.getByText('TVA inconnue')).toBeTruthy();
-    // La base hors taxes, elle, reste complète : seule la taxe manque.
-    expect(d.getByText('Base hors taxes encaissée').parentElement?.textContent)
-      .toMatch(/8\s*000/u);
+  /* LE PIÈGE QUI FAIT DÉCLARER FAUX : la TVA des services est exigible à
+     l'ENCAISSEMENT. Une facture de 2026 réglée en 2027 relève de 2027. */
+  it('reporte en 5A la base et la taxe encaissées dans l’année, pièces dépliables', async () => {
+    semer({ recettes: [recette('2026-014', '2026-08-10', 5000, 1000), recette('avant', '2025-12-20', 9000, 1800)] });
+    const panneau = await ouvrirDossier();
+    expect(ligne(panneau, '5A', /base/u)).toMatch(/5\s000/u);
+    expect(ligne(panneau, '5A', /taxe due/u)).toMatch(/1\s000/u);
+    expect(ligne(panneau, '5A', /base/u)).not.toMatch(/14\s000/u);
+    expect(within(panneau).getByText(/2026-014 · Client/u)).toBeTruthy();
   });
 
-  /**
-   * Un crédit n'est pas une somme à payer : afficher « −450 € à reverser »
-   * ferait chercher une erreur là où il y a un droit.
-   */
-  it('annonce un crédit plutôt qu’un montant négatif à payer', async () => {
+  /* CE QU'ON NE SAIT PAS NE VAUT PAS ZÉRO (lot 67) : tout ce qui découle de
+     la TVA brute se tait. */
+  it('se tait sur 16 à 56 quand un encaissement n’a pas de TVA connue', async () => {
+    semer({ recettes: [recette('connu', '2026-08-10', 5000, 1000), recette('inconnu', '2026-09-01', 3000, null)] });
+    const panneau = await ouvrirDossier();
+    expect(within(panneau).getByText(/Tout ce qui en découle affiche ◇/u)).toBeTruthy();
+    expect(ligne(panneau, '16 · 19')).toMatch(/◇/u);
+    expect(ligne(panneau, '33 · 54 · 56')).toMatch(/◇/u);
+  });
+
+  /* « Ne jamais indiquer de sommes négatives » : un crédit n'est pas un 28 négatif. */
+  it('annonce un crédit plutôt qu’une case 28 négative', async () => {
     semer({
       recettes: [recette('r', '2026-08-10', 500, 100)],
       depenses: [{
@@ -128,105 +122,91 @@ describe('dossier de déclaration de TVA', () => {
         justificatifId: 'j1', rapprochement: 'aucun' as never
       }] as Faits['depenses']
     });
-    const d = within(await ouvrirDossier());
-
-    expect(d.getByText('Crédit de TVA à reporter')).toBeTruthy();
-    expect(d.queryByText('TVA à reverser')).toBeNull();
+    const panneau = await ouvrirDossier();
+    expect(ligne(panneau, '28')).toMatch(/Crédit de TVA de 450/u);
+    expect(ligne(panneau, '28')).not.toMatch(/[−-]\s*450/u);
   });
 
-  it('permet de reculer d’un trimestre', async () => {
-    semer();
-    const d = within(await ouvrirDossier());
-
-    await userEvent.setup().click(d.getByRole('button', { name: 'Trimestre précédent' }));
-    expect(d.getByLabelText('Trimestre déclaré').textContent).toBe('T2 2026');
-  });
-
-  /** Le passage d'année ne doit pas produire un « T0 » ni un « T5 ». */
-  it('franchit correctement le passage à l’année', async () => {
-    semer();
-    const d = within(await ouvrirDossier());
-    const utilisateur = userEvent.setup();
-
-    for (let i = 0; i < 3; i++) {
-      await utilisateur.click(d.getByRole('button', { name: 'Trimestre précédent' }));
-    }
-    expect(d.getByLabelText('Trimestre déclaré').textContent).toBe('T4 2025');
-  });
-
-  const achatUe = (montant: number) => ({
-    id: 'ue1', libelle: 'Hébergement', fournisseur: 'Fournisseur d’essai',
-    provenance: 'ue' as const, montantTtc: euros(montant), tauxTva: 0.2 as never,
+  const achat = (id: string, montant: number, provenance: 'ue' | 'hors_ue') => ({
+    id, libelle: 'Hébergement', fournisseur: 'Fournisseur d’essai',
+    provenance, montantTtc: euros(montant), tauxTva: 0.2 as never,
     payeeLe: dateISO('2026-08-05'), justificatifId: null, rapprochement: 'aucun' as never
   });
 
-  /**
-   * La ligne A3 ne reçoit que les prestations intracommunautaires. Y reporter
-   * le total, achat américain compris, ferait déclarer à la mauvaise ligne.
-   */
-  it('ne met à la ligne A3 que les achats de l’Union, pas ceux d’ailleurs', async () => {
-    semer({
-      depenses: [
-        achatUe(120),
-        { ...achatUe(240), id: 'us1', fournisseur: 'Logiciel d’essai', provenance: 'hors_ue' as const }
-      ] as Faits['depenses']
-    });
-    const d = within(await ouvrirDossier());
-    const a3 = d.getByText(/Ligne A3 : TVA due/).closest('div');
-    const horsUnion = d.getByText(/Achats hors Union : TVA due/).closest('div');
-    expect(a3?.textContent).toMatch(/due\s*20\s€/u);
-    expect(a3?.textContent).not.toMatch(/60/);
-    expect(horsUnion?.textContent).toMatch(/due\s*40\s€/u);
+  /* Notice 3310-CA3 2026, ligne A3 : tout service acheté à un prestataire
+     non établi en France, « articles 259-1° et 283-2 » — Union ou non.
+     L'application laissait les achats hors Union « à confirmer ». */
+  it('met en AC les services achetés dans l’Union et hors Union, et les reprend en 20', async () => {
+    semer({ depenses: [achat('ue1', 120, 'ue'), achat('us1', 240, 'hors_ue')] as Faits['depenses'] });
+    const panneau = await ouvrirDossier();
+    expect(ligne(panneau, 'AC', /base/u)).toMatch(/300/u);
+    expect(ligne(panneau, 'AC', /— taxe/u)).toMatch(/60/u);
+    expect(ligne(panneau, 'AC', /base/u)).toMatch(/non établi en France/u);
+    expect(panneau.textContent).not.toMatch(/à confirmer|intracommunautaires/u);
+    expect(ligne(panneau, '20')).toMatch(/60/u);
   });
 
-  it('montre le bloc des achats autoliquidés quand il y en a, pas sinon', async () => {
-    semer();
-    expect(within(await ouvrirDossier()).queryByText(/Achats de services à l’étranger/)).toBeNull();
-    cleanup();
-    semer({ depenses: [achatUe(120)] as Faits['depenses'] });
-    const d = within(await ouvrirDossier());
-    expect(d.getByText(/Achats de services à l’étranger/)).toBeTruthy();
-    expect(d.getByText(/Ligne A3 : TVA due/)).toBeTruthy();
-    expect(d.getByText(/la même TVA est déductible/i)).toBeTruthy();
-  });
-
-  // Aucune échéance de dépôt n'est sourcée : une date inventée ferait déposer
-  // trop tard ou trop tôt.
-  it('dit au franchisé qu’une déclaration est à déposer, sans aucune date', async () => {
-    useFaits.setState({ faits: { ...faitsVides(), depenses: [achatUe(100)] as Faits['depenses'] } as Faits });
-    const d = within(await ouvrirDossier());
-    const phrase = d.getByText(/Due et non déductible en franchise/);
-    expect(phrase.textContent).toMatch(/ton service des impôts/);
-    expect(phrase.textContent).not.toMatch(/\d/);
+  /* Un franchisé toute l'année ne dépose pas de CA12 : des zéros case par
+     case se liraient comme une déclaration néant à faire. */
+  it('dit au franchisé de toute l’année qu’il n’a pas de CA12, sans cases à zéro', async () => {
+    useFaits.setState({ faits: { ...faitsVides(), depenses: [achat('ue1', 100, 'ue')] as Faits['depenses'] } as Faits });
+    const panneau = await ouvrirDossier();
+    expect(within(panneau).getByText(/aucune CA12 à déposer pour 2026/u)).toBeTruthy();
+    expect(ligne(panneau, '5A')).toBe('');
   });
 });
 
 /**
- * PAR TAUX, COMME LE FORMULAIRE LE DEMANDE.
- *
- * Le formulaire veut la base et la TVA taux par taux. Une facture émise avec
- * ses lignes se ventile seule ; une facture plus ancienne qui mêlait deux taux
- * est signalée « à répartir », jamais répartie au hasard.
+ * Depuis un dossier, le panneau s'ouvre sur la période de L'OBLIGATION, pas
+ * sur celle qu'on déclare aujourd'hui. Ouvert depuis la CA12 de 2025 en
+ * octobre 2026, il montrait la CA12 de 2026 — le défaut que nomme la planche
+ * (légende B), sous une autre forme.
+ */
+describe('le panneau ouvert depuis un dossier', () => {
+  const avec2025 = () => semer({ recettes: [recette('a', '2025-03-10', 10_000, 2000)] });
+
+  it('montre la CA12 du dossier ouvert, pas celle de l’année en cours', async () => {
+    avec2025();
+    window.location.hash = '#/obligations/ca12-2025';
+    render(<Obligations />);
+    await userEvent.setup().click(await screen.findByRole('button', { name: 'Les lignes de la déclaration' }));
+    expect((await screen.findByLabelText('Période déclarée')).textContent).toBe('CA12 2025');
+  });
+
+  it('montre la CA12 de l’an passé depuis l’acompte', async () => {
+    avec2025();
+    window.location.hash = '#/obligations/tva-acompte-2026-12';
+    render(<Obligations />);
+    await userEvent.setup().click(await screen.findByRole('button', { name: 'Voir la CA12 2025' }));
+    expect((await screen.findByLabelText('Période déclarée')).textContent).toBe('CA12 2025');
+  });
+});
+
+/**
+ * PAR TAUX, COMME LE FORMULAIRE LE DEMANDE. Une facture émise avec ses lignes
+ * se ventile seule ; une plus ancienne qui mêlait deux taux est « à répartir »,
+ * jamais répartie au hasard.
  */
 describe('la TVA collectée par taux', () => {
-  it('ventile les lignes conservées, et signale la facture mêlée sans détail', async () => {
-    semer({
-      recettes: [
-        {
-          ...recette('2026-010', '2026-08-10', 1000, 150),
-          lignes: [
-            { designation: 'Conseil', quantite: 5, prixUnitaireHt: euros(100), tauxTva: 0.2 },
-            { designation: 'Formation', quantite: 1, prixUnitaireHt: euros(500), tauxTva: 0.1 }
-          ]
-        },
-        recette('2025-014', '2026-09-02', 1000, 150)
-      ] as unknown as Faits['recettes']
-    });
-    const panneau = await ouvrirDossier();
+  const mixte = {
+    ...recette('2026-010', '2026-08-10', 1000, 150),
+    lignes: [
+      { designation: 'Conseil', quantite: 5, prixUnitaireHt: euros(100), tauxTva: 0.2 },
+      { designation: 'Formation', quantite: 1, prixUnitaireHt: euros(500), tauxTva: 0.1 }
+    ]
+  };
 
-    const parTaux = within(panneau).getByLabelText('TVA collectée par taux');
-    expect(parTaux.textContent).toMatch(/20\s%.*base\s*500.*100/u);
-    expect(parTaux.textContent).toMatch(/10\s%.*base\s*500.*50/u);
-    expect(within(panneau).getByText(/mêle plusieurs taux sans détail conservé \(2025-014\)/)).toBeTruthy();
+  it('ventile les lignes conservées : 20 % en 5A, l’autre taux à part', async () => {
+    semer({ recettes: [mixte] as unknown as Faits['recettes'] });
+    const panneau = await ouvrirDossier();
+    expect(ligne(panneau, '5A', /base/u)).toMatch(/500/u);
+    expect(ligne(panneau, '5A', /taxe due/u)).toMatch(/100/u);
+    expect(within(panneau).getByText(/Taux 10 %/u)).toBeTruthy();
+  });
+
+  it('refuse la base quand une facture mêle des taux sans détail', async () => {
+    semer({ recettes: [mixte, recette('2025-014', '2026-09-02', 1000, 150)] as unknown as Faits['recettes'] });
+    const panneau = await ouvrirDossier();
+    expect(ligne(panneau, '5A', /base/u)).toMatch(/mêle plusieurs taux sans détail conservé \(2025-014\)/u);
   });
 });
