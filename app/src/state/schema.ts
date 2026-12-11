@@ -16,6 +16,7 @@ import type { DateISO, Euros, Mois, Ratio, TypeActivite } from '../domain/types'
 import type { Depense } from '../domain/calculs/depenses';
 import type { CaisseRetraite, PeriodeBareme } from '../domain/bareme/urssaf';
 import type { ModeReglement } from '../domain/calculs/livreRecettes';
+import type { TvaEnDedans } from '../domain/calculs/tvaEnDedans';
 import type { MouvementBancaire } from '../domain/calculs/banque';
 import type { PeriodeDeclaree } from '../domain/calculs/declarations.declarees';
 import type { AjustementJour, Ajustements, Rythme } from '../domain/calculs/planning';
@@ -521,6 +522,15 @@ export interface Recette {
    * comptée pour zéro.
    */
   readonly tvaCollectee?: Euros | null;
+  /**
+   * La TVA prise en dedans du prix reçu (lot 69 bis, `calculs/tvaEnDedans`) :
+   * le geste « TVA à ta charge » sur une prestation d'après le passage
+   * encaissée sans TVA. Le montant et le document ne bougent pas ; le
+   * hors-taxes et la TVA se dérivent (`partsDe`). Pas de nouvelle version de
+   * schéma — précédent d'`Echeance.exercice` : facultatif, absent partout
+   * avant, et une version antérieure recopie l'élément entier.
+   */
+  readonly tvaEnDedans?: TvaEnDedans | null;
   /** Recette globalisée en fin de journée, sans identité de client. */
   readonly globalisee?: boolean;
   /**

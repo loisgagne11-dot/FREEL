@@ -25,6 +25,7 @@
  * pipeline.
  */
 
+import { partsDe } from '../domain/calculs/tvaEnDedans';
 import type { Euros, Mois, Resolution } from '../domain/types';
 import { euros } from '../domain/types';
 import { type CapaciteDuMois, capaciteDuMois } from '../domain/calculs/capaciteVersement';
@@ -46,7 +47,8 @@ const moisDeLAnnee = (annee: number, n: number): Mois =>
 function encaisseDuMois(faits: Faits, m: Mois): Euros {
   return euros(faits.recettes
     .filter((r) => r.encaisseeLe !== null && r.encaisseeLe.startsWith(m))
-    .reduce<number>((s, r) => s + r.montant, 0));
+    // Hors taxes, TVA à ta charge déduite (lot 69 bis) : le chiffre d'affaires.
+    .reduce<number>((s, r) => s + partsDe(r).ht, 0));
 }
 
 /** Dépenses payées sur un mois : un fait, pas une hypothèse. */

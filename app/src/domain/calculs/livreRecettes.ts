@@ -29,6 +29,7 @@
  * comptable serait exactement le geste qu'il faut rendre impossible.
  */
 
+import type { TvaEnDedans } from './tvaEnDedans';
 import { type DateISO, type Euros, euros } from '../types';
 import { SEUIL_GLOBALISATION_DETAIL } from '../bareme/recettes';
 import type { ModeEmission } from './emission';
@@ -60,6 +61,8 @@ export interface EcritureRecette {
    * `ecritureDAnnulation`) ; le livre lui-même tient en hors taxe.
    */
   readonly tvaCollectee?: Euros | null;
+  /** La TVA prise en dedans du reçu (lot 69 bis) : voir `tvaEnDedans.ts`. */
+  readonly tvaEnDedans?: TvaEnDedans | null;
   /** Recette globalisée en fin de journée, sans identité de client. */
   readonly globalisee?: boolean;
   /**

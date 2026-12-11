@@ -19,6 +19,7 @@ import {
 import { moisSousAcre, tauxImpotEtContributions } from '../domain/bareme';
 import { type DebutTva, TAUX_TVA_NORMAL, tvaDueDepuis } from '../domain/bareme/tva';
 import { moisDuNumeroDeReprise, moisFactureDe } from '../domain/calculs/emission';
+import { partsDe } from '../domain/calculs/tvaEnDedans';
 import type { RegimeImposition } from '../domain/bareme';
 import {
   type Echeance, type NatureDette, type RecetteEncaissee,
@@ -202,9 +203,13 @@ export function tauxImpotAu(faits: Faits): (m: Mois) => number {
 export function recettesEncaissees(faits: Faits): readonly RecetteEncaissee[] {
   return faits.recettes
     .filter((r): r is typeof r & { encaisseeLe: DateISO } => r.encaisseeLe !== null)
-    .map((r) => ({
-      id: r.id, montant: r.montant, encaisseeLe: r.encaisseeLe, tva: euros(r.tvaCollectee ?? 0)
-    }));
+    // Le hors-taxes et la TVA dérivés (`partsDe`) : la TVA à ta charge
+    // (lot 69 bis) baisse le chiffre d'affaires du mois d'encaissement
+    // d'origine, sans toucher au reçu ; ses lecteurs n'ont rien à changer.
+    .map((r) => {
+      const p = partsDe(r);
+      return { id: r.id, montant: p.ht, encaisseeLe: r.encaisseeLe, tva: euros(p.tva ?? 0) };
+    });
 }
 
 /**
@@ -255,9 +260,8 @@ export function regimeTvaAu(faits: Faits, m: Mois): RegimeTva {
  * côté, pas d'en laisser se verser.
  */
 export function tvaAReverserDe(faits: Faits): Euros {
-  const collectee = faits.recettes
-    .filter((r) => r.encaisseeLe !== null)
-    .reduce<number>((t, r) => t + (r.tvaCollectee ?? 0), 0) + tvaSupposeeDesEncaissementsSansTva(faits);
+  const collectee = recettesEncaissees(faits)
+    .reduce<number>((t, r) => t + (r.tva ?? 0), 0) + tvaSupposeeDesEncaissementsSansTva(faits);
   const { deductible, autoliquidee } = tvaDesDepensesPayees(faits);
   const appelee = faits.echeances
     .filter((e) => e.nature === 'tva')
@@ -300,7 +304,7 @@ function tvaSupposeeDesEncaissementsSansTva(faits: Faits): number {
 export function tvaDueNonPortee(faits: Faits): (r: Recette) => boolean {
   const pays = new Map(faits.clients.map((c) => [c.nom, c.pays.trim().toLowerCase()]));
   const annulees = new Set(faits.recettes.map((r) => r.annuleEcriture));
-  return (r) => !((r.tvaCollectee ?? 0) > 0) && r.montant > 0
+  return (r) => r.tvaEnDedans == null && !((r.tvaCollectee ?? 0) > 0) && r.montant > 0
     && typeof r.annuleEcriture !== 'string' && !annulees.has(r.id)
     && ['', 'france', 'fr'].includes(pays.get(r.clientNom) ?? '')
     && regimeTvaDeRecette(faits, r).regime === 'assujetti';

@@ -42,8 +42,26 @@ export function motifRefusExterieur(brut: unknown): string | null {
   return motifRefusFaits(brut) ?? motifRefusChampsDuSchema25(brut) ?? motifRefusChampsDuSchema26(brut)
     ?? motifRefusChampsDuSchema27(brut) ?? motifRefusChampsDuSchema28(brut) ?? motifRefusChampsDuSchema29(brut)
     ?? motifRefusMouvementsDuCompte(brut) ?? motifRefusChampsDuSchema31(brut) ?? motifRefusChampsDuSchema32(brut)
-    ?? motifRefusLiensDuSchema33(brut)
+    ?? motifRefusLiensDuSchema33(brut) ?? motifRefusTvaEnDedans(brut)
     ?? motifRefusValeurs(brut);
+}
+
+/**
+ * La TVA à ta charge (lot 69 bis), contrôlée quelle que soit la version : un
+ * taux hors de (0, 1) ferait d'un reçu une TVA négative ou supérieure au prix,
+ * reportée telle quelle dans la CA12 ; un jour illisible ne s'afficherait pas.
+ */
+function motifRefusTvaEnDedans(brut: unknown): string | null {
+  if (!estObjet(brut)) return null;
+  for (const [i, r] of elements(brut['recettes']).entries()) {
+    const d = estObjet(r) ? r['tvaEnDedans'] : undefined;
+    if (d === undefined || d === null) continue;
+    if (!estObjet(d) || typeof d['taux'] !== 'number' || !(d['taux'] > 0 && d['taux'] < 1)
+      || typeof d['le'] !== 'string' || !FORME_DATE.test(d['le'])) {
+      return `La recette n° ${i + 1} porte une TVA à ta charge illisible : rien n’a été chargé.`;
+    }
+  }
+  return null;
 }
 
 /**

@@ -4,7 +4,7 @@ import { tvaDueDepuis } from '../domain/bareme/tva';
 import type { Echeance } from '../domain/calculs/provisions';
 import { type Faits, type Recette, faitsVides } from './schema';
 import { ecritureDAnnulation } from '../domain/calculs/ecritureRecette';
-import { debutTvaEffectif, debutTvaLe, etatPilote, regimeTvaLe, solde, tvaAReverserDe, tvaDesDepensesPayees } from './selecteurs';
+import { caEncaisseAnnee, debutTvaEffectif, debutTvaLe, etatPilote, regimeTvaLe, solde, tvaAReverserDe, tvaDesDepensesPayees } from './selecteurs';
 import { aTraiter } from './selecteurs.aTraiter';
 import { regimeTvaAu } from './selecteurs.achats';
 import { dossierTvaDuTrimestre } from './selecteurs.argent';
@@ -322,5 +322,49 @@ describe('acomptes de TVA dans la provision', () => {
     expect(tvaAReverserDe(collectee)).toBe(3000);
     expect(tvaAReverserDe({ ...collectee, echeances: [acompte] })).toBe(1900);
     expect(tvaAReverserDe({ ...collectee, echeances: [acompte, solde] })).toBe(0);
+  });
+});
+
+/**
+ * LA TVA À TA CHARGE (lot 69 bis) : le geste qui fixe la TVA en dedans du reçu.
+ *
+ * Planche validée le 11/12 : le document ne bouge pas, le hors-taxes et la
+ * TVA se dérivent du reçu, au mois d'encaissement d'origine.
+ */
+describe('TVA à ta charge', () => {
+  const octobre = new Date('2026-10-20T10:00:00');
+  const base = chaqueMois(9);
+  const sans = recette('2026-10-05', 3000, { tvaCollectee: euros(0) });
+  const avant = faits({ recettes: [...base, sans] });
+  const fixee = { ...sans, tvaEnDedans: { taux: 0.2, le: dateISO('2026-10-20') } };
+  const apres = faits({ recettes: [...base, fixee] });
+
+  it('ne change ni la provision ni le versable : la TVA supposée devient connue', () => {
+    expect(tvaAReverserDe(apres)).toBeCloseTo(tvaAReverserDe(avant), 2);
+    expect(etatPilote(apres, [], octobre).tresorerie.versable)
+      .toBeCloseTo(etatPilote(avant, [], octobre).tresorerie.versable, 2);
+  });
+
+  it('sort la pièce de l’abstention : 2 500 € hors taxes, 500 € de TVA', () => {
+    const d = dossierTvaDuTrimestre(apres, dateISO('2026-10-01'), dateISO('2026-12-31'), octobre);
+    const m = montantDuDossierTva(apres, d, { verifieLe: dateISO('2026-10-20'), depuis: mois('2026-12'), source: '' });
+    expect(m.statut).toBe('hypothese');
+    expect(d.collectee).toBe(500);
+    expect(d.encaissements.find((p) => p.id === sans.id)?.montantHt).toBe(2500);
+    expect(aTraiter(apres, octobre).find((s) => s.id === 'tva-a-regulariser')?.nombre).toBe(1);
+  });
+
+  it('baisse le chiffre d’affaires du mois d’origine, pas le solde', () => {
+    expect(caEncaisseAnnee(avant, 2026) - caEncaisseAnnee(apres, 2026)).toBeCloseTo(500, 2);
+    expect(solde(apres)).toBe(solde(avant));
+  });
+
+  it('s’annule avec la facture : un avoir après le geste rend zéro en HT, en TVA et en caisse', () => {
+    const avoir = ecritureDAnnulation(fixee, dateISO('2026-11-02'), 'avoir');
+    const f = faits({ recettes: [...base, fixee, avoir] });
+    const g = faits({ recettes: base });
+    expect(caEncaisseAnnee(f, 2026)).toBeCloseTo(caEncaisseAnnee(g, 2026), 2);
+    expect(tvaAReverserDe(f)).toBeCloseTo(tvaAReverserDe(g), 2);
+    expect(solde(f)).toBe(solde(g));
   });
 });

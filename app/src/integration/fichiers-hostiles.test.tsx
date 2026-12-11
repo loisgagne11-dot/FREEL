@@ -167,6 +167,9 @@ const BLOCS_HOSTILES: readonly (readonly [string, string, RegExp])[] = [
   ['un paiement de TVA lié à une obligation illisible',
     blocHostile({ echeances: [{ id: 'e1', nature: 'tva', montant: 200, echeanceLe: '2026-07-16', payeeLe: null, montantPaye: null, obligation: '<script>' }] }),
     /obligation illisible/],
+  ['une TVA à ta charge au taux de 150 %',
+    blocHostile({ recettes: [{ ...JSON.parse(recetteHostile({ libelle: 'x', montant: 1200 })).recettes[0], tvaEnDedans: { taux: 1.5, le: '2026-12-11' } }] }),
+    /TVA à ta charge illisible/],
   ['une probabilité de 250 %, dans un bloc qui se dit au schéma 26',
     JSON.stringify({ ...faitsVides(), version: 26, missions: [missionHostile({ probabilite: 250 })] }), /mission n° 1/]
 ];
