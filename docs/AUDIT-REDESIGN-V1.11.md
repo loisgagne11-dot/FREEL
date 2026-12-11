@@ -2050,4 +2050,4 @@ Référence : `design/direction/declarer.html` (planche validée le 11/12, déci
 | Zone | Avant | Après | État |
 |---|---|---|---|
 | Obligations › dossier de TVA, « Saisir le paiement » | Le paiement saisi se rangeait au mois de sa date | Il porte le lien à son obligation ; aucun changement visuel | ✅ |
-| Factures, dossier de TVA, Obligations : geste « TVA à ta charge » | — | Planche `docs/design/direction/tva-a-ta-charge.html` (capture `tva-a-ta-charge-calme.png`) | ⏸ soumise au propriétaire, rien n'est codé |
+| Factures, dossier de TVA, Obligations : geste « TVA à ta charge » | — | D'après la planche validée le 11/12 : état « ◇ Encaissée sans TVA » et son action, panneau en trois blocs (calcul, effets, bandeau URSSAF si le mois est déclaré), ligne au hors-taxes, « Défaire » au détail ; pièces du dossier vers le geste ; texte du compteur | ✅ capture `factures-tva-a-charge` |

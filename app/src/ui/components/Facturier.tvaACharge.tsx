@@ -73,7 +73,7 @@ export function PanneauTvaACharge(
       )}
       {refus !== null && <p className={styles.refus} role="alert">{refus}</p>}
       <p className={styles.actionsTva}>
-        <button type="button" className={styles.actionPrincipale} onClick={fixer}>
+        <button type="button" className={styles.actionPrincipaleLigne} onClick={fixer}>
           Fixer <Montant>{eurExact(p.tva ?? 0)}</Montant> de TVA
         </button>
         <button type="button" className={styles.actionSecondaire} onClick={() => onFini(null)}>Pas maintenant</button>

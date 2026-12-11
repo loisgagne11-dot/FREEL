@@ -209,6 +209,12 @@ const VUES = [
     attendre: '[role="dialog"] label:has-text("Montant HT")', cadre: true, hauteur: 1300 },
   { hash: '#/reglages/facturation', nom: 'reglages-facturation-externe', externe: true,
     attendre: 'text=relèvent alors de ce logiciel' },
+  /* La TVA à ta charge (lot 69 bis) : la scène du dossier refusé porte une
+     prestation d'après le passage encaissée sans TVA ; le panneau ne s'ouvre
+     qu'au clic. */
+  { hash: '#/factures', nom: 'factures-tva-a-charge', scene: 'declarerRefus',
+    avantDOuvrir: 'button:has-text("Nouvelle facture")', ouvrir: ['TVA à ta charge'],
+    attendre: '[role="dialog"] button:has-text("Fixer")', cadre: true, hauteur: 1300 },
   { hash: '#/factures/clients', nom: 'factures-clients', handoff: 'activite-clients', attendre: 'h2:has-text("Carnet")' },
   /* La rédaction, avec son aperçu vivant : elle s'apparie à
      `pilote-nouvelle-facture` du handoff. L'écran n'est pas une modale chez

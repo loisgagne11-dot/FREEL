@@ -1022,4 +1022,4 @@ Fonction nouvelle : l'ancienne application ne disait pas à un micro-BNC ce que 
 | Prestation d'après le passage sans TVA | 🟢 corrigé | Une définition pour le compteur, le dossier et la provision : une TVA de 0 compte comme absente ; facture annulée ou avoir exclus |
 | Rattachement d'un paiement de TVA | 🟢 corrigé | À une obligation, une seule : le lien posé depuis le dossier, sinon la limite la plus proche du mois ; validé à l'entrée d'un fichier (grammaire fermée) |
 | Acomptes payés dans la provision | 🟢 vérifié | Déjà retranchés ; test nommé |
-| Geste « TVA à ta charge » | ⏸ lot 69 bis | Planche `tva-a-ta-charge.html` soumise au propriétaire le 11/12 |
+| Geste « TVA à ta charge » | 🟢 nouveau | Planche validée le 11/12 : annotation `tvaEnDedans` (taux, jour), document inchangé, hors-taxes et TVA dérivés au mois d'encaissement d'origine ; se défait ; l'avoir la reprend. L'ancienne version n'avait aucun équivalent |
