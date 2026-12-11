@@ -694,6 +694,33 @@ l'affichage et la reprise.
 | TVA : calendrier de la CA3 (entreprise individuelle par initiale), fin du régime simplifié au 01/01/2027 ; TVA autoliquidée d'un franchisé à la date de la CA3, en hypothèse dite | ◐ 20/11 — calculé (CIBS A161-29, CA12 au 04/05/2027 puis CA3 trimestrielle, mensuelle sur option ; acomptes au-delà de 1 000 €, sans jour inventé) et à l'écran (lot 53, phase 3 : ligne, frise, dossier, « date calculée »). Le régime de 2026 (`regimeTva`) et l'option mensuelle (`ca3Mensuelle`) se règlent dans Réglages › Fiscal, le nom de l'exploitant au Profil (lot 41). CGI 269 et les articles 66 et 196 de la directive cités sans avoir été ouverts : Légifrance et EUR-Lex refusent la lecture automatisée |
 | Barèmes restants de L10 : profil CIPAV (demande un type d'activité au schéma), plafond de revenu fiscal de référence du versement libératoire, seuils de TVA spécifiques ; mention de franchise : **faite au lot 46** (datée, sources divergentes, revérification avant le 01/01/2027) | ⬜ |
 
+### État de reprise (11/12) — à lire en premier par la session qui reprend
+
+**Ce bloc vit sur la branche `claude/orchestration-redesign-screens-0ee3sz-lot68`** (PR **#414**, brouillon, « à fusionner après #413 ») : `git fetch origin` puis `git checkout` de cette branche. #411 et #413 sont prêtes (« tu peux fusionner » dit), non fusionnées au 11/12.
+
+**Fait** : planche du lot 68 (`design/direction/declarer.html`, capture `declarer-calme.png`) **validée le 11/12 (décision 33)**. Numéros de case sourcés : formulaire 3517-S-SD 2026 (impots.gouv `formulaires/3517-s-sd/2026/3517-s-sd_5291.pdf`), notice 3517-S-NOT-SD 2025 (`…/2025/3517-s-sd_4980.pdf`), notice 3310-CA3-SD 2026 (`formulaires/3310-ca3-sd/2026/3310-ca3-sd_5426.pdf`). Le PDF se lit par `pdftotext -layout` après WebFetch (le sous-agent seul rend des octets). Décisions 32 (vision légale : seuils proratisés l'année de création, BOFiP BOI-TVA-DECLA-40-10-10 §285, §290, §295), 33, 34 consignées. Test `Compte.synchro` stabilisé (même course que son voisin).
+
+**Pourquoi le lot 68 passe avant le 69** : le 69 attendait une réponse (reçue le 11/12, décision 34) et la planche du 68 était validée la première ; le 68 ne touche pas la provision.
+
+**Reste, dans l'ordre** :
+1. **Lot 68, le code** (plan validé par le conseiller le 11/12) :
+   - fonction pure dans `domain/calculs/` (ex. `casesDeDeclaration.ts`) : CA12 (5A base/taxe, AC base/taxe, 16·19, 20, 22·26, 28, 30, 33·54·56, 57) et CA3 (A1, 08, A3, 20, 16/23, TD, 28, 32) ; valeur `Resolution` en euros entiers ; **chaque case arrondie à l'euro, totaux = somme des cases arrondies** (notice 3517 : « ne portez pas de centimes ») ; un rationnel par case ;
+   - **refus propagé** : 5A ◇ ⇒ 16 à 56 et 57 ◇ ; test nommé ;
+   - case 30 : saisies rattachées à `tva-acompte-AAAA-07` / `-12` ; col. 1 payé (`montantPaye ?? montant`), col. 2 attendu non payé ; sous 550 € / 400 € attendus, seul le payé (notice 3517, ligne 30) ; payé ≠ attendu ⇒ ◇ « peut mêler le solde N-1 (lot 69) », sans ventiler ;
+   - **une source** : le pied du dossier CA12 lit la case 56 (aujourd'hui `montantDuDossierTva`, avant acomptes) ; l'acompte = case 57 de N-1 × 55 % / 40 %, dispense comparée à la case 57 (`selecteurs.obligations.ts`, `tva()`, utilise encore `precedente.valeur`) ; FREEL ne distingue pas la TVA sur immobilisations (ligne 23) : le dire en hypothèse ; si la provision ne retranche pas les acomptes payés, le noter au lot 69, ne pas élargir ;
+   - `DossierTvaPanneau` (`Argent.tva.tsx`) ouvert sur la période de l'obligation (année CA12, mois/trimestre CA3), ‹ › du même pas ; depuis les registres, `declarationTvaDe` de l'année en cours ; `onRegistre('tva')` doit passer la période ;
+   - **libellés A3 / AC** : tout prestataire non établi en France, Union ou non (notice CA3 2026 : « articles 259-1° et 283-2 ») ; retirer « à confirmer » ; mutation sur le libellé et sur le filtre de provenance ;
+   - **taxe de A3 en 08** : non dite par la notice ; lire le formulaire 3310-CA3-SD 2026 lui-même, sinon « case à confirmer » (première CA3 au printemps 2027) ;
+   - acompte (`DossierTva`, id `tva-acompte-*`) : calcul en trois lignes ; CFE (`DossierCfe`) : `cfeAuDouzieme` (avis N-1 × m/12) et `cfeDueSansReference` tels quels ; 1447-C sans montant ;
+   - seuls des modules différés importent la fonction ; entrée 79,7 / 80 Ko : mesurer après build ;
+   - captures de l'application (CA12 estimée et refusée, acompte, CFE ; Calme et Nuit ; 1 440 et 390) après `npm run build` ; trois inventaires (`AUDIT-GRAPHES-ET-INDICATEURS.md` : une ligne par case ou groupe) ; mutations : arrondi, signe de la case 30, période du panneau, libellé A3.
+2. **Lot 69** (faux), décision 34 reçue : **aucune facture rectificative envoyée** ; le propriétaire a collecté la TVA à partir de décembre 2025. **À vérifier d'abord, chez FREEL** : `assujettissementTva` compare bien au seuil majoré proratisé (§290, juste) mais bascule **au mois** du dépassement (`depuis = moisDepassement`), alors que le BOFiP dit « dès la date du dépassement » — règle d'avant 2025 (premier jour du mois) ? Lire BOI-TVA-DECLA-40-10-10 §130 et BOI-TVA-DECLA-40-10-20 §160 à 180 : si la date fait foi, des encaissements du mois antérieurs à l'opération qui franchit sont rangés à tort « assujetti » — faux chez nous, test nommé et mutation. Puis le geste « TVA à ta charge » (TVA extraite du montant reçu : reçu × 20/120) pour l'encaissement resté sans TVA, la provision de TVA du Pilote (`tvaAReverserDe`) et le rattachement d'une échéance de TVA (un solde N-1 payé en juillet se range sur l'acompte). Dire la règle appliquée et sa source à l'écran.
+3. 43 ter avant juin 2027 ; 60, 61, 62 ⏸ (décisions 22, 23) ; 47 ⏸.
+
+**Pièges** : aucun `Co-Authored-By` nommant un modèle (le dépôt le refuse) ; `capturer-direction.mjs` regénère aussi `analyse`, `compte`, `planche-nuit` avec des écarts de rendu : ne committer que la capture du lot ; `npm ci` avant tout script dans un conteneur neuf ; captures de l'application via Playwright (`executablePath: '/opt/pw-browsers/chromium'`) après `npm run build`. Aucun montant réel ni nom de client dans le dépôt.
+
+**Lignée** : session du 8/12 au niveau 4 sur 8 ; relève à ≈ 210 000 jetons.
+
 ### État de reprise (8/12, soir) — à lire en premier par la session qui reprend
 
 **Ce bloc vit sur la branche `claude/orchestration-redesign-screens-0ee3sz-lot67`** (PR **#413**, à fusionner après #411) tant qu'elle n'est pas fusionnée : `git fetch origin` puis `git checkout` de cette branche avant de lire.
