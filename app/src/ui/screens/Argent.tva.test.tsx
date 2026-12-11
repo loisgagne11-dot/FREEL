@@ -146,13 +146,13 @@ describe('les lignes de la déclaration de TVA', () => {
     expect(ligne(panneau, '20')).toMatch(/60/u);
   });
 
-  // Aucune échéance de dépôt n'est sourcée : une date inventée ferait déposer
-  // trop tard ou trop tôt.
-  it('dit au franchisé que ses achats autoliquidés se déclarent à part, sans aucune date', async () => {
+  /* Un franchisé toute l'année ne dépose pas de CA12 : des zéros case par
+     case se liraient comme une déclaration néant à faire. */
+  it('dit au franchisé de toute l’année qu’il n’a pas de CA12, sans cases à zéro', async () => {
     useFaits.setState({ faits: { ...faitsVides(), depenses: [achat('ue1', 100, 'ue')] as Faits['depenses'] } as Faits });
-    const d = within(await ouvrirDossier());
-    const phrase = d.getByText(/pendant ta franchise/u);
-    expect(phrase.textContent).not.toMatch(/\d{1,2}\/\d{2}|\d{1,2}\s(janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)/u);
+    const panneau = await ouvrirDossier();
+    expect(within(panneau).getByText(/aucune CA12 à déposer pour 2026/u)).toBeTruthy();
+    expect(ligne(panneau, '5A')).toBe('');
   });
 });
 

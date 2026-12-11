@@ -6,12 +6,12 @@ import {
   type PeriodeTva, bornesPeriodeTva, decalerPeriodeTva, libellePeriodeTva
 } from '../../domain/calculs/casesDeDeclaration';
 import { casesDeTva } from '../../state/selecteurs.obligations';
-import type { DateISO } from '../../domain/types';
+import type { DateISO, Mois } from '../../domain/types';
 import { Statut } from '../components/Statut';
 import { Info } from '../components/Info';
 import { Montant } from '../components/Montant';
 import { dateCourte, eur } from '../format';
-import { dateDuJour } from '../../state/selecteurs';
+import { dateDuJour, regimeTvaAu } from '../../state/selecteurs';
 import styles from './Argent.module.css';
 import t from './Argent.tva.module.css';
 import g from './Obligations.gestes.module.css';
@@ -86,6 +86,10 @@ export function DossierTvaPanneau({ periode: initiale }: { readonly periode: Per
   const enFranchise = dossier.autoliquidations.some((a) => a.regime === 'franchise');
   const motifBrute = cases.groupes[0]?.cases.find((c) => c.valeur.statut === 'refuse')?.valeur;
   const signaler = useToast();
+  // Un franchisé toute l'année ne dépose pas de CA12 : des zéros case par
+  // case se liraient comme une déclaration néant à faire.
+  const sansDeclaration = ca12 && Array.from({ length: 12 }, (_, i) => `${periode.debut.slice(0, 4)}-${String(i + 1).padStart(2, '0')}` as Mois)
+    .every((m) => regimeTvaAu(faits, m) !== 'assujetti');
   const unite = ca12 ? 'Année' : periode.pas === 3 ? 'Trimestre' : 'Mois';
 
   return (
@@ -129,7 +133,12 @@ export function DossierTvaPanneau({ periode: initiale }: { readonly periode: Per
         <p className={t.bandeau} role="status">◇ {motifBrute.motif} Tout ce qui en découle affiche ◇ au lieu d’un chiffre.</p>
       )}
 
-      {cases.groupes.map((g) => (
+      {sansDeclaration && (
+        <p className={t.bandeau} role="status">
+          En franchise de TVA toute l’année&nbsp;: aucune CA12 à déposer pour {periode.debut.slice(0, 4)}.
+        </p>
+      )}
+      {!sansDeclaration && cases.groupes.map((g) => (
         <section key={g.titre} aria-label={g.titre}>
           <h3 className={t.groupe}>{g.titre}</h3>
           <ul className={t.table}>
@@ -154,7 +163,7 @@ export function DossierTvaPanneau({ periode: initiale }: { readonly periode: Per
 
       {/* Copier, pour coller à côté du formulaire en ligne : une case refusée
           part en « ◇ », jamais en 0 — un zéro collé serait déclaré. */}
-      <div className={g.actions}>
+      {!sansDeclaration && <div className={g.actions}>
         <button type="button" className={g.bouton} onClick={() => {
           const texte = cases.groupes.flatMap((gr) => gr.cases).map((c) =>
             `${c.cases}\t${c.libelle}\t${c.valeur.statut === 'refuse' ? '◇' : String(c.valeur.valeur)}`).join('\n');
@@ -163,10 +172,10 @@ export function DossierTvaPanneau({ periode: initiale }: { readonly periode: Per
         }}>
           Copier les montants
         </button>
-      </div>
+      </div>}
 
       {/* Aucune date : l'échéance de dépôt d'un franchisé n'est pas sourcée. */}
-      {enFranchise && (
+      {enFranchise && ca12 && (
         <p className={t.bandeau} role="status">
           Des services achetés hors de France pendant ta franchise sont dus et non
           déductibles&nbsp;: ils se déclarent sur une CA3 à part, pas ici.

@@ -1,6 +1,6 @@
 import type { DateISO, Mois, Resolution } from '../types';
 import type { DossierTva, PartTaux } from './dossierTva';
-import { declarationTvaDe } from './obligations.tva';
+import { FIN_REGIME_SIMPLIFIE, declarationTvaDe } from './obligations.tva';
 
 /**
  * Les cases d'une déclaration de TVA, une par une, avec d'où vient chaque
@@ -149,11 +149,15 @@ export function casesDeDeclaration(
   const autresArrondis = autres.map((p) => ({ taux: p.taux, base: aLEuro(p.base), taxe: aLEuro(p.tva) }));
 
   // Achats de services à un prestataire non établi en France, Union ou non :
-  // notice 3310-CA3 2026, ligne A3, « articles 259-1° et 283-2 du CGI ». Seuls
-  // ceux payés en régime de TVA : en franchise, ils se déclarent à part.
-  const auto = d.autoliquidations.filter((a) => a.regime === 'assujetti');
+  // notice 3310-CA3 2026, ligne A3, « articles 259-1° et 283-2 du CGI ».
+  // Sur la CA12, seuls ceux payés en régime de TVA : en franchise, ils se
+  // déclarent sur une CA3 à part. Sur une CA3, tous — c'est justement la CA3
+  // du franchisé qui les porte, et les retirer y annonçait 0 € quand le pied
+  // disait la TVA due. Seule la part payée en régime de TVA se déduit.
+  const auto = d.autoliquidations.filter((a) => !ca12 || a.regime === 'assujetti');
   const autoBase = aLEuro(auto.reduce((s, a) => s + a.baseHt, 0));
   const autoTaxe = aLEuro(auto.reduce((s, a) => s + a.tvaDue, 0));
+  const autoDeductible = aLEuro(auto.filter((a) => a.regime === 'assujetti').reduce((s, a) => s + a.tvaDue, 0));
   const caseAuto = ca12 ? 'AC' : 'A3';
 
   const brute: CaseDeclaration[] = [];
@@ -208,7 +212,9 @@ export function casesDeDeclaration(
     brute.push({
       cases: caseAuto, libelle: 'Services achetés à un prestataire non établi en France — taxe',
       valeur: estime(autoTaxe, 'tes achats autoliquidés'),
-      rationnel: `Tu la dois à la place du prestataire ; la même taxe revient en déductible, case 20.`
+      rationnel: autoDeductible === autoTaxe
+        ? 'Tu la dois à la place du prestataire ; la même taxe revient en déductible, case 20.'
+        : 'Tu la dois à la place du prestataire ; payée pendant ta franchise, elle ne se déduit pas.'
     });
   }
   const totalBrute = taxeNormale + autresArrondis.reduce((s, p) => s + p.taxe, 0) + autoTaxe;
@@ -221,13 +227,13 @@ export function casesDeDeclaration(
 
   // ── TVA déductible ───────────────────────────────────────────────────
   const deductibleAchats = aLEuro(d.deductible);
-  const case20 = deductibleAchats + autoTaxe;
+  const case20 = deductibleAchats + autoDeductible;
   const deductible: CaseDeclaration[] = [
     {
       cases: '20', libelle: ca12 ? 'Déductions sur factures' : 'Autres biens et services',
       valeur: estime(case20, 'tes achats payés'),
       rationnel: `${eurosEntiers(deductibleAchats)} sur ${pluriel(d.achats.length, 'achat')} payé${d.achats.length > 1 ? 's' : ''}, facture conservée`
-        + (autoTaxe > 0 ? ` · + ${eurosEntiers(autoTaxe)} autoliquidés (case ${caseAuto}).` : '.')
+        + (autoDeductible > 0 ? ` · + ${eurosEntiers(autoDeductible)} autoliquidés (case ${caseAuto}).` : '.')
         // Les immobilisations ont leur ligne ; FREEL ne les distingue pas.
         // Dit dans la phrase, pas en ◇ : sinon la case serait en doute chez
         // tout le monde, et le signe ne distinguerait plus rien.
@@ -315,7 +321,9 @@ export function casesDeDeclaration(
           },
           {
             cases: '57', libelle: 'Base des acomptes de l’exercice suivant (16 − 22)', valeur: base57,
-            rationnel: 'À remplir même sans acompte à suivre. Sous 1 000 €, aucun acompte l’année suivante.'
+            rationnel: Number(depuis.slice(0, 4)) + 1 >= FIN_REGIME_SIMPLIFIE
+              ? 'À remplir quand même ; aucun acompte ne suivra : le régime simplifié est supprimé au 1ᵉʳ janvier 2027.'
+              : 'À remplir même sans acompte à suivre. Sous 1 000 €, aucun acompte l’année suivante.'
           }
         ]
       }
@@ -354,6 +362,12 @@ function caseAcomptes(
       } else {
         somme += a.paye;
         mots.push(`${nom} ${eurosEntiers(aLEuro(a.paye))} (payé)`);
+        // Sans base connue, rien ne dit que ce paiement n'est que l'acompte :
+        // un solde de l'an passé payé en juillet s'y range aussi. C'est le cas
+        // de l'année qui suit un passage à la TVA non chiffré (lot 67).
+        if (a.attendu === null) {
+          doutes.push(`L’acompte de ${nom.toLowerCase()} ne se calcule pas (TVA de l’année précédente inconnue) : rien ne dit que ton paiement de ${eurosEntiers(aLEuro(a.paye))} € n’est que l’acompte.`);
+        }
       }
     } else if (dispense) {
       // Rien de dû, rien de payé.
@@ -364,7 +378,8 @@ function caseAcomptes(
       mots.push(`${nom} ${eurosEntiers(aLEuro(a.attendu))} (à payer)`);
     }
   }
-  const rationnel = mots.length === 0 ? 'Aucun acompte dû ni payé cette année.' : `${mots.join(' + ')}.`;
+  const rationnel = mots.length === 0 ? 'Aucun acompte dû ni payé cette année.'
+    : `${mots.join(' + ')}. Coche les mois concernés en 58.`;
   return {
     cases: '30', libelle,
     valeur: inconnu === null ? estime(aLEuro(somme), 'tes acomptes') : refuse(inconnu),

@@ -384,6 +384,22 @@ export function casesDeTva(
  * sur sa propre CA3, et absente de la case 16. La notice définit la base par
  * les cases 16 et 22 : on les lit.
  */
+/**
+ * Le montant d'une CA3 : sa case 32, comme la CA12 lit sa case 56. Le pied
+ * lisait le solde du dossier, au centime et signé, quand le panneau des lignes
+ * disait la case à l'euro : deux chiffres pour une notion. Le refus garde son
+ * motif détaillé, pièces nommées.
+ */
+function montantDeLaCase32(
+  faits: Faits, d: DossierTva, du: DateISO, au: DateISO, aujourdhui: DateISO, source: string
+): Resolution<Euros> {
+  const depuis = au.slice(0, 7) as Mois;
+  const brut = montantDuDossierTva(faits, d, { verifieLe: VERIFIE_LE, depuis, source: '' });
+  if (brut.statut === 'refuse') return brut;
+  const c = casesDeTva(faits, 'ca3', du, au, aujourdhui).aPayer;
+  return c.statut === 'refuse' ? c : { statut: 'hypothese', valeur: euros(c.valeur), verifieLe: VERIFIE_LE, depuis, source };
+}
+
 // Sans les acomptes de l'année : la case 57 n'en dépend pas, et les lire
 // remonterait d'année en année jusqu'à l'an 999.
 export function baseDesAcomptes(faits: Faits, annee: number, aujourdhui: DateISO): Resolution<number> {
@@ -516,7 +532,7 @@ function tva(faits: Faits, depuis: Mois, jusquA: Mois, aujourdhui: DateISO): rea
             obligation: {
               id: `tva-acompte-${moisAcompte}`, nature: 'tva', dossier: 'tva',
               libelle: `TVA, acompte ${deMois(moisAcompte)} ${annee}`,
-              detail: `Régime simplifié : ${Math.round(part * 100)} % de la TVA due pour ${annee - 1} ; `
+              detail: `Régime simplifié : ${Math.round(part * 100)} % de la case 57 de ta CA12 ${annee - 1} ; `
                 + 'le montant qui fait foi est sur ton espace professionnel.',
               periode: moisAcompte,
               paiement: etapeDatee(limiteAcompteSimplifie(annee, m), moisAcompte, aujourdhui, {
@@ -553,10 +569,9 @@ function tva(faits: Faits, depuis: Mois, jusquA: Mois, aujourdhui: DateISO): rea
           periode, tous,
           trimestriel ? `TVA, ${periode.slice(5)} ${annee} (CA3)` : `TVA, ${nomDuMois(periode)} ${annee} (CA3)`,
           trimestriel ? 'Réel normal trimestriel.' : 'Réel normal mensuel.',
-          aVenir && d.aPayer === 0 && d.encaissementsSansTva.length === 0 ? null : montantDuDossierTva(faits, d, {
-            verifieLe: VERIFIE_LE, depuis: tous[tous.length - 1] as Mois,
-            source: 'estimé sur tes encaissements et tes achats de la période'
-          })
+          aVenir && d.aPayer === 0 && d.encaissementsSansTva.length === 0 ? null
+            : montantDeLaCase32(faits, d, `${tous[0]}-01` as DateISO, finDuMois(tous[tous.length - 1] as Mois), aujourdhui,
+              'case 32 de la CA3 : estimée sur tes encaissements et tes achats de la période')
         );
       }
     }
@@ -587,10 +602,8 @@ function tva(faits: Faits, depuis: Mois, jusquA: Mois, aujourdhui: DateISO): rea
         'TVA sur un achat hors de France',
         `CA3 ${deMois(m)} ${m.slice(0, 4)}, au titre de ce seul mois · mois du paiement retenu pour celui `
           + 'de la prestation',
-        {
-          statut: 'hypothese', valeur: d.autoliquideeDue, verifieLe: VERIFIE_LE, depuis: m,
-          source: 'TVA due par l’acheteur d’un service venu d’un autre État (autoliquidation)'
-        },
+        montantDeLaCase32(faits, d, `${m}-01` as DateISO, finDuMois(m), aujourdhui,
+          'case 32 de la CA3 : TVA due par l’acheteur d’un service venu d’un autre État (autoliquidation)'),
         true
       );
     }

@@ -126,6 +126,17 @@ describe('la case 30, acomptes payés et restant dus', () => {
     expect(val(paye, '30')).toBe(300);
   });
 
+  /* Le cas du propriétaire : la TVA de l'année du passage ne se calcule pas
+     (lot 67), l'acompte de l'année suivante non plus, et le paiement de
+     juillet peut porter le solde. Le payé entre, mais pas sans réserve. */
+  it('garde le payé sans base connue, en le disant douteux', () => {
+    const c = cases({ ...base, acomptes: [{ mois: 7, attendu: null, paye: 2900 }, { mois: 12, attendu: null, paye: null }] });
+    expect(val(c, '30')).toBe('◇');
+    const seul = cases({ ...base, acomptes: [{ mois: 7, attendu: null, paye: 2900 }] });
+    expect(val(seul, '30')).toBe(2900);
+    expect(ligne(seul, '30')?.doute).toMatch(/rien ne dit que ton paiement de 2\u00a0900/u);
+  });
+
   it('se tait quand l’acompte dû ne se calcule pas et n’est pas payé', () => {
     const c = cases({ ...base, acomptes: [{ mois: 7, attendu: null, paye: null }] });
     expect(val(c, '30')).toBe('◇');
@@ -146,5 +157,12 @@ describe('la CA3', () => {
       .toEqual([1000, 1000, 200, 230, 30, 200, 200]);
     // La notice ne dit pas si A3 s'ajoute en 08 : la case le dit.
     expect(ligne(c, '08')?.doute).toMatch(/confirmer/u);
+  });
+
+  /* La CA3 du franchisé qui achète un service hors de France : A3 la porte,
+     rien ne se déduit. Filtrée comme sur la CA12, elle annonçait 0 €. */
+  it('porte en A3 l’achat payé en franchise, sans le déduire', () => {
+    const c = cases({ sorte: 'ca3', autos: [auto('u', 100, 'franchise', 'ue')] });
+    expect([val(c, 'A3', 0), val(c, 'A3', 1), val(c, '16'), val(c, '20'), val(c, '32')]).toEqual([100, 20, 20, 0, 20]);
   });
 });

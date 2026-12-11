@@ -353,6 +353,26 @@ describe('TVA d’un redevable', () => {
     expect(parId(f, '2026-11-20', 'ca12-2026')?.montant).toMatchObject({ statut: 'hypothese', valeur: 2100 });
   });
 
+  /* Lot 68 : la base des acomptes est la case 57 (16 − 22), pas le solde du
+     dossier. Celui-ci comptait l'autoliquidée d'un achat payé en franchise,
+     déclarée sur sa propre CA3 : 1 000 € de TVA devenaient 1 200 €. */
+  it('calcule les acomptes sur la case 57 de N−1, sans l’autoliquidée payée en franchise', () => {
+    const f = {
+      ...redevable({ tvaDepuis: mois('2025-06') }, [recette('a', '2025-09-10', 5000, { tvaCollectee: euros(1000) })]),
+      depenses: [depenseUe('u', '2025-03-10', 1000)]
+    };
+    const juillet = parId(f, '2026-11-20', 'tva-acompte-2026-07');
+    expect(juillet?.montant).toMatchObject({ statut: 'hypothese', valeur: 550 });
+  });
+
+  /* Lot 68 : le pied d'une CA3 lit sa case 32, celle du panneau des lignes. */
+  it('annonce pour la CA3 du franchisé la case 32 de son panneau', () => {
+    const f = { ...faits({ depenses: [depenseUe('u', '2026-03-10', 1000)] }), recettes: [] };
+    const o = toutes(f, '2026-11-20').find((x) => x.id === 'ca3-2026-03');
+    expect(o?.montant).toMatchObject({ statut: 'hypothese', valeur: 200 });
+    expect(o?.montant?.statut === 'hypothese' ? o.montant.source : '').toMatch(/case 32/u);
+  });
+
   /*
    * Lot 67 (8/12) : une facture émise en franchise, encaissée après le
    * passage à la TVA, n'a pas de TVA saisie. Le dossier la comptait pour zéro
