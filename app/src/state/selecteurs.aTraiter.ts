@@ -37,7 +37,7 @@ export { compteursParEcran };
 // leurs lecteurs les trouvent toujours ici.
 export { montantDeclaration, preneursDeServices };
 import {
-  foyerIncompletAuBareme, periodesUrssafEffectives, provisionIrDe, soldeImpotPrecedentDe, tvaDueDepuisDe
+  foyerIncompletAuBareme, periodesUrssafEffectives, provisionIrDe, soldeImpotPrecedentDe, debutTvaDuDe
 } from './selecteurs';
 
 /**
@@ -76,7 +76,7 @@ export function entreeATraiter(
   maintenant: Date = new Date()
 ): EntreeATraiter {
   const echeance = echeanceDesFactures(faits);
-  const tvaDue = tvaDueDepuisDe(faits);
+  const tvaDue = debutTvaDuDe(faits)?.mois ?? null;
   const aujourdhui = dateISOde(maintenant);
   return {
     aujourdhui,

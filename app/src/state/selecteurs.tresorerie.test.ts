@@ -617,7 +617,8 @@ describe('la TVA des encaissements à venir', () => {
  */
 describe('l’impôt à mettre de côté, sous « Ce qui est dû »', () => {
   it('vaut ce que disait la carte du flux, sur les deux jeux', async () => {
-    const { fluxDuMois, moisCourant } = await import('./selecteurs');
+    const { moisCourant } = await import('./selecteurs');
+    const { fluxDuMois } = await import('./selecteurs.flux');
     // Le jeu d'essai est sans versement libératoire : le montant existe, la comparaison tient quelque chose.
     expect(tresorerieDouzeMois(ESSAI, MAINTENANT).impotAMettreDeCote).not.toBeNull();
     for (const f of [DEMO, ESSAI]) {

@@ -1,7 +1,7 @@
 import { useId, type ReactNode } from 'react';
 import { useFaits } from '../../state/store';
 import {
-  moisCourant, periodesUrssafEffectives, tvaDueDepuisDe, tvaDueLeDe, vlAu
+  moisCourant, periodesUrssafEffectives, debutTvaDuDe, vlAu
 } from '../../state/selecteurs';
 import { estUtilisable, mois, moisDe, type Resolution } from '../../domain/types';
 import {
@@ -39,7 +39,7 @@ function Declaration() {
   const entreprise = useFaits((e) => e.faits.entreprise);
   const faits = useFaits((e) => e.faits);
   const modifier = useFaits((e) => e.modifierEntreprise);
-  const tvaDue = tvaDueDepuisDe(faits);
+  const tvaDue = debutTvaDuDe(faits)?.mois ?? null;
   const idChamp = useId();
 
   return (
@@ -92,7 +92,7 @@ function Declaration() {
           libelle="Option pour la TVA depuis (facultatif)"
           aide={tvaDue === null
             ? 'Le franchissement des seuils est détecté d’après tes encaissements. Ne renseigne ce mois que si tu as choisi la TVA avant d’y être tenu.'
-            : `D’après tes encaissements, la TVA est due depuis le ${jourMoisAnnee(tvaDueLeDe(faits) ?? `${tvaDue}-01`)}, jour du dépassement : tes factures la portent depuis les prestations de ${moisLong(tvaDue).toLowerCase()}. Ne renseigne ce mois que pour une option antérieure.`}
+            : `D’après tes encaissements, la TVA est due depuis le ${jourMoisAnnee(debutTvaDuDe(faits)?.le ?? `${tvaDue}-01`)}, jour du dépassement : tes factures la portent depuis les prestations de ${moisLong(tvaDue).toLowerCase()}. Ne renseigne ce mois que pour une option antérieure.`}
         >
           <input id={`${idChamp}-tva`} type="month" value={entreprise.tvaDepuis ?? ''}
             onChange={(e) => modifier({
@@ -121,7 +121,7 @@ function TaTva() {
   const entreprise = useFaits((e) => e.faits.entreprise);
   const faits = useFaits((e) => e.faits);
   const modifier = useFaits((e) => e.modifierEntreprise);
-  const tvaDue = tvaDueDepuisDe(faits);
+  const tvaDue = debutTvaDuDe(faits)?.mois ?? null;
   const idChamp = useId();
   if (emetteurDe(faits).enFranchise) return null;
   return (

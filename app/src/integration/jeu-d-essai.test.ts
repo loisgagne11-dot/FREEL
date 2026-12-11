@@ -1,3 +1,4 @@
+import { fluxDuMois } from '../state/selecteurs.flux';
 import { describe, expect, it } from 'vitest';
 import { periodesADeclarer } from '../domain/calculs/declarations';
 import { moisDeclares } from '../domain/calculs/declarations.declarees';
@@ -5,7 +6,7 @@ import { ecritureDAnnulation } from '../domain/calculs/ecritureRecette';
 import type { EcritureRecette } from '../domain/calculs/livreRecettes';
 import { type DateISO, type Mois, dateISO, euros, mois } from '../domain/types';
 import { VERSION_SCHEMA, type Faits, motifRefusFaits } from '../state/schema';
-import { debutTvaEffectif, dateDuJour, etatPilote, fluxDuMois, moisCourant, provisionIrDe, recettesEncaissees, sousAcreLe, soldeImpotPrecedentDe, solde, caEncaisseAnnee, tvaDueDepuisDe } from '../state/selecteurs';
+import { debutTvaEffectif, dateDuJour, etatPilote, moisCourant, provisionIrDe, recettesEncaissees, sousAcreLe, soldeImpotPrecedentDe, solde, caEncaisseAnnee, debutTvaDuDe } from '../state/selecteurs';
 import { aTraiter } from '../state/selecteurs.aTraiter';
 import { finAcreDe } from '../state/selecteurs.reglages';
 import { etatActivite, craDuMoisParMission, lignesDeMission, tauxCotisationsAu } from '../state/selecteurs.activite';
@@ -251,7 +252,7 @@ describe('la TVA franchie en cours d’année', () => {
   // c'est le mois où les factures doivent commencer à porter la TVA.
   it('est due à partir de juin 2026', () => {
     expect(debutTvaEffectif(jeu)).toBe('2026-06');
-    expect(tvaDueDepuisDe(jeu)).toBe('2026-06');
+    expect(debutTvaDuDe(jeu)?.mois).toBe('2026-06');
   });
 
   it('n’est pas encore due avant le franchissement, ni à la veille de l’encaissement', () => {

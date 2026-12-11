@@ -28,9 +28,10 @@ import {
 import { plafondMicro } from '../domain/bareme/plafonds';
 import type { Faits, Mission } from './schema';
 import {
-  caEncaisseAnnee, dateDuJour, echeancesDuComptePro, etatPilote, impotAMettreDeCote, moisCourant, recettesEncaissees, remunerationDuMois,
+  caEncaisseAnnee, dateDuJour, echeancesDuComptePro, etatPilote, moisCourant, recettesEncaissees, remunerationDuMois,
   solde, tvaDesDepensesPayees, vlAu
 } from './selecteurs';
+import { impotAMettreDeCote } from './selecteurs.flux';
 import { moisDeclares } from '../domain/calculs/declarations.declarees';
 import { type EtatProjection, type EtatSeuils, etatArgent, etatProjection } from './selecteurs.argent';
 import { encaissementsAttendusDetailles, finDuMoisISO } from './selecteurs.pipeline';

@@ -1,7 +1,8 @@
+import { fluxDuMois } from './selecteurs.flux';
 import { describe, expect, it } from 'vitest';
 import { dateISO, euros, mois } from '../domain/types';
 import { type Faits, type Recette, faitsVides } from './schema';
-import { etatPilote, fluxDuMois } from './selecteurs';
+import { etatPilote } from './selecteurs';
 import { fluxDUnAutreMois } from './selecteurs.flux';
 import { facturesAEncaisser } from './selecteurs.pipeline';
 

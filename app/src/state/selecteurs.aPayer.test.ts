@@ -1,8 +1,10 @@
+import { fluxDuMois } from './selecteurs.flux';
 import { describe, expect, it } from 'vitest';
 import { dateISO, euros, mois } from '../domain/types';
 import type { Echeance } from '../domain/calculs/provisions';
 import { faitsVides } from './schema';
-import { echeancesAPayer, etatPilote, fluxDuMois } from './selecteurs';
+import { etatPilote } from './selecteurs';
+import { echeancesAPayer } from './selecteurs.flux';
 
 /*
  * Les échéances à payer : une seule liste, lue par la colonne Sorties du flux

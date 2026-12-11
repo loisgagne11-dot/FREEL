@@ -1,9 +1,10 @@
+import { fluxDuMois } from '../state/selecteurs.flux';
 import { describe, expect, it } from 'vitest';
 import { dateISO, euros, mois } from '../domain/types';
 import type { MouvementBancaire } from '../domain/calculs/banque';
 import type { Faits } from '../state/schema';
 import {
-  etatPilote, fluxDuMois, impotRevenuAProvisionner, remunerationDuMois, solde, virementsImpotDe
+  etatPilote, impotRevenuAProvisionner, remunerationDuMois, solde, virementsImpotDe
 } from '../state/selecteurs';
 import { chargerJeu, le } from '../test/jeu-d-essai';
 
