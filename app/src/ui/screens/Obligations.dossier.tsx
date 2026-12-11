@@ -7,7 +7,8 @@ import {
   type PeriodeUrssaf, idAppelDeDeclaration, moisDeLaPeriode, periodeDuMois
 } from '../../domain/calculs/declarations';
 import { useFaits } from '../../state/store';
-import { recettesEncaissees, sousAcreLe, tvaDueNonPortee } from '../../state/selecteurs';
+import { recettesEncaissees, sousAcreLe } from '../../state/selecteurs';
+import { PiecesSansTva } from '../components/PiecesSansTva';
 import { baseDesAcomptes, ventilationDeclaration } from '../../state/selecteurs.obligations';
 import { cfeAuDouzieme, cfeDueSansReference } from '../../state/selecteurs.cfe';
 import { PART_ACOMPTE, type PeriodeTva } from '../../domain/calculs/casesDeDeclaration';
@@ -565,13 +566,6 @@ function DossierTva({ obligation: o, aujourdhui, onSaisir, onRegistre }: Proprie
   );
   const limite = o.paiement?.limite ?? o.declaration?.limite;
   const prelevement = phraseDuPrelevement(o);
-  // Les pièces que le dossier ne sait pas chiffrer : le prédicat commun.
-  const sansTva = useMemo(() => {
-    if (dossier === null) return [];
-    const due = tvaDueNonPortee(faits);
-    const ids = new Set(dossier.encaissements.map((p) => p.id));
-    return faits.recettes.filter((r) => ids.has(r.id) && due(r));
-  }, [faits, dossier]);
   return (
     <>
       <p className={g.aide}>{o.detail}</p>
@@ -606,16 +600,7 @@ function DossierTva({ obligation: o, aujourdhui, onSaisir, onRegistre }: Proprie
       {o.montant?.statut === 'refuse' && <p className={g.refus}>◇ {o.montant.motif}</p>}
       {/* Chaque pièce nommée mène au geste qui la règle (lot 69 bis, planche
           tva-a-ta-charge, C) : le motif seul disait quoi, pas où le faire. */}
-      {o.montant?.statut === 'refuse' && sansTva.length > 0 && (
-        <ul className={g.piecesTva} aria-label="Factures encaissées sans TVA après ton passage">
-          {sansTva.map((r) => (
-            <li key={r.id}>
-              <span>{r.numero || 'sans numéro'} · {r.clientNom || 'client non renseigné'} · <Montant>{eur(r.montant)}</Montant></span>
-              <a className={styles.lienVert} href="#/factures">TVA à ta charge →</a>
-            </li>
-          ))}
-        </ul>
-      )}
+      {o.montant?.statut === 'refuse' && <PiecesSansTva dossier={dossier} />}
       {bornes !== null && o.declaration !== undefined && (
         <DeclarerLe
           nature={bornes.nature}

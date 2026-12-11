@@ -9,7 +9,7 @@ import { aTraiter } from './selecteurs.aTraiter';
 import { regimeTvaAu } from './selecteurs.achats';
 import { dossierTvaDuTrimestre } from './selecteurs.argent';
 import { emetteurDe } from './selecteurs.facture';
-import { montantDuDossierTva } from './selecteurs.obligations';
+import { montantDeclaration, montantDuDossierTva } from './selecteurs.obligations';
 
 /*
  * Prestations de services (BNC) : franchise 37 500 €, seuil majoré 41 250 €.
@@ -339,10 +339,30 @@ describe('TVA à ta charge', () => {
   const fixee = { ...sans, tvaEnDedans: { taux: 0.2, le: dateISO('2026-10-20') } };
   const apres = faits({ recettes: [...base, fixee] });
 
-  it('ne change ni la provision ni le versable : la TVA supposée devient connue', () => {
-    expect(tvaAReverserDe(apres)).toBeCloseTo(tvaAReverserDe(avant), 2);
-    expect(etatPilote(apres, [], octobre).tresorerie.versable)
-      .toBeCloseTo(etatPilote(avant, [], octobre).tresorerie.versable, 2);
+  /* La TVA supposée devient connue : la provision de TVA ne bouge pas. Le
+     chiffre d'affaires du mois baisse de 500 € : les cotisations provisionnées
+     et la déclaration URSSAF d'octobre baissent, le versable monte d'autant. */
+  it('garde la provision de TVA, baisse les cotisations et la déclaration, monte le versable', () => {
+    const solde = { soldeInitial: euros(60000), soldeInitialAu: dateISO('2025-12-31') };
+    const a = etatPilote({ ...avant, ...solde }, [], octobre);
+    const b = etatPilote({ ...apres, ...solde }, [], octobre);
+    expect(b.provisionsParNature.tva).toBeCloseTo(a.provisionsParNature.tva, 2);
+    expect(b.provisionsParNature.urssaf).toBeLessThan(a.provisionsParNature.urssaf);
+    expect(b.tresorerie.versable).toBeGreaterThan(a.tresorerie.versable);
+    const oct = (f: Faits) => { const m = montantDeclaration(f, [mois('2026-10')]); return m.statut === 'refuse' ? null : m.valeur; };
+    expect((oct(avant) ?? 0) - (oct(apres) ?? 0)).toBeGreaterThan(0);
+  });
+
+  /* Le seuil se lit sur le REÇU : le geste posé sur la recette qui fait
+     franchir ne doit pas faire reculer le passage qu'il suppose. */
+  it('laisse la date du passage où elle est, même posé sur la recette du franchissement', () => {
+    // 40 000 € à fin août, 1 400 € reçus le 10 septembre : 41 400 € franchissent
+    // le seuil majoré (41 250 €) ; lus hors taxes (1 166,67 €), plus.
+    const franchit = recette('2026-09-10', 1400, { tvaCollectee: euros(0) });
+    const sansGeste = faits({ recettes: [...base.slice(0, 8), franchit] });
+    const avecGeste = faits({ recettes: [...base.slice(0, 8), { ...franchit, tvaEnDedans: { taux: 0.2, le: dateISO('2026-10-20') } }] });
+    expect(debutTvaLe(sansGeste)).toBe('2026-09-10');
+    expect(debutTvaLe(avecGeste)).toBe('2026-09-10');
   });
 
   it('sort la pièce de l’abstention : 2 500 € hors taxes, 500 € de TVA', () => {

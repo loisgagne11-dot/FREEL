@@ -1565,4 +1565,7 @@ Une source : `casesDeDeclaration` (`domain/calculs/casesDeDeclaration.ts`), lue 
 | Chiffre d'affaires encaissé (URSSAF, impôt, plafonds, analyse, performance, poids par client) | Pilote, Activité, Analyse, Trésorerie | Le reçu d'une prestation encaissée sans TVA après le passage | Le hors-taxes dérivé (`partsDe`) une fois « TVA à ta charge » fixée : 1 200 reçus → 1 000, au mois d'encaissement d'origine |
 | Montant d'une facture dans la liste | Factures | « 1 200 € sans TVA » | Avec la TVA à ta charge : « 1 000 € HT · reçu 1 200 € » ; le détail dit la TVA et le jour du geste |
 | Livre des recettes (CSV) | Argent › livre | Montant reçu, TVA vide | Hors-taxes et TVA dérivés pour une recette annotée |
-| Pièces sans TVA du dossier | Obligations › dossier TVA | Le motif nommait trois pièces | Une liste, chaque pièce vers le geste |
+| Pièces sans TVA du dossier | Obligations › dossier TVA, Déclarer | Le motif nommait trois pièces | Une liste (`PiecesSansTva`), chaque pièce vers le geste |
+| Cotisations provisionnées et déclaration URSSAF du mois d'encaissement | Pilote, Obligations | Sur le reçu | Sur le hors-taxes une fois la TVA à ta charge fixée : elles baissent, le versable monte (test nommé) |
+| Date du passage à la TVA | Trésorerie › seuils, Réglages | Sur les encaissements | Toujours sur le **reçu** : le geste posé sur la recette qui fait franchir ne recule pas le passage (test nommé) |
+| Facturé à l'émission (Activité « réalisé », Argent « chiffre par mois », facturé par mission) | Activité, Argent | Montant du document | **Inchangé, volontairement** : il dit ce que le document facture ; le chiffre d'affaires encaissé, lui, est hors taxes |

@@ -78,8 +78,13 @@ export function debutTvaDuDe(faits: Faits): DebutTva | null {
      Les faits sont immuables : une écriture donne un nouvel objet, donc un
      calcul neuf. */
   if (memoTvaDue.has(faits)) return memoTvaDue.get(faits) ?? null;
+  /* Sur le REÇU, pas sur la vue hors taxes : la TVA à ta charge (lot 69 bis)
+     suppose le passage. Lue hors taxes, la recette qui fait franchir — 1 400 €
+     reçus, 1 166,67 € hors taxes — repassait sous le seuil, et le geste
+     faisait reculer au 1er janvier suivant le passage dont il découle. */
   const r = tvaDueDepuis(
-    recettesEncaissees(faits), faits.entreprise.typeActivite, faits.entreprise.debutActivite
+    faits.recettes.flatMap((x) => (x.encaisseeLe === null ? [] : [{ encaisseeLe: x.encaisseeLe, montant: x.montant }])),
+    faits.entreprise.typeActivite, faits.entreprise.debutActivite
   );
   const v = r.statut === 'refuse' ? null : r.valeur;
   memoTvaDue.set(faits, v);

@@ -212,6 +212,10 @@ const VUES = [
   /* La TVA à ta charge (lot 69 bis) : la scène du dossier refusé porte une
      prestation d'après le passage encaissée sans TVA ; le panneau ne s'ouvre
      qu'au clic. */
+  { hash: '#/factures', nom: 'factures-tva-due', scene: 'declarerRefus', attendre: 'text=Encaissée sans TVA' },
+  { hash: '#/factures', nom: 'factures-tva-fixee', scene: 'tvaFixee',
+    avantDOuvrir: 'button:has-text("Nouvelle facture")', ouvrir: ['Voir les autres gestes de la facture 2026-003'],
+    attendre: 'button:has-text("Défaire la TVA à ta charge")' },
   { hash: '#/factures', nom: 'factures-tva-a-charge', scene: 'declarerRefus',
     avantDOuvrir: 'button:has-text("Nouvelle facture")', ouvrir: ['TVA à ta charge'],
     attendre: '[role="dialog"] button:has-text("Fixer")', cadre: true, hauteur: 1300 },
@@ -419,10 +423,12 @@ function faitsEnCours() {
  * d'une facture de 2026. La CFE se photographie au 31 mars 2027, sur un avis
  * 2026 fictif de 312 € : trois douzièmes.
  */
-function faitsDeclarer({ refus = false } = {}) {
+function faitsDeclarer({ refus = false, fixee = false } = {}) {
   const avecTva = JEU.recettes.map((r) => (r.encaisseeLe === null ? r : {
     ...r,
     tvaCollectee: refus && r.encaisseeLe.startsWith('2026-04') ? null : Math.round(r.montant * 20) / 100,
+    // Le geste fait (lot 69 bis) : la même pièce, TVA à ta charge fixée.
+    ...(fixee && r.encaisseeLe.startsWith('2026-04') ? { tvaEnDedans: { taux: 0.2, le: '2026-12-11' } } : {}),
     lignes: (r.lignes ?? []).map((l) => ({ ...l, tauxTva: 0.2 }))
   }));
   return {
@@ -441,6 +447,7 @@ const SCENES = {
   enCours: () => ({ faits: faitsEnCours(), maintenant: MAINTENANT_EN_COURS }),
   declarer: () => ({ faits: faitsDeclarer(), maintenant: '2026-12-11T09:00:00Z' }),
   declarerRefus: () => ({ faits: faitsDeclarer({ refus: true }), maintenant: '2026-12-11T09:00:00Z' }),
+  tvaFixee: () => ({ faits: faitsDeclarer({ refus: true, fixee: true }), maintenant: '2026-12-11T09:00:00Z' }),
   declarerCfe: () => ({ faits: faitsDeclarer(), maintenant: '2027-03-31T09:00:00Z' })
 };
 /** La mise en scène d'une vue, ou `null` : `enCours: true` est la plus ancienne. */

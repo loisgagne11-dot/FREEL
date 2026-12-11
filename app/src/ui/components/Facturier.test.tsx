@@ -1264,6 +1264,25 @@ describe('TVA à ta charge', () => {
     await waitFor(() => expect(useFaits.getState().faits.recettes[0]?.tvaEnDedans).toBeUndefined());
   });
 
+  /* Le chiffre d'affaires d'un mois déjà déclaré baisse sous la déclaration :
+     le panneau le dit, et seulement alors. En trimestriel, la période est le
+     trimestre du mois d'encaissement. */
+  it.each([
+    ['mensuel, août déclaré', 'mensuel', '2026-08', true],
+    ['mensuel, rien de déclaré', 'mensuel', null, false],
+    ['trimestriel, T3 déclaré', 'trimestriel', '2026-T3', true],
+    ['trimestriel, T2 seulement', 'trimestriel', '2026-T2', false]
+  ] as const)('dit la déclaration URSSAF à corriger : %s', async (_, periodicite, periode, attendu) => {
+    semer([sansTva], {
+      entreprise: { ...option.entreprise, urssafPeriodicite: periodicite },
+      periodesDeclarees: periode === null ? [] : [{ nature: 'urssaf', periode, declareeLe: dateISO('2026-08-10') }]
+    });
+    rendre();
+    await userEvent.click(screen.getAllByRole('button', { name: 'TVA à ta charge' })[0] as HTMLElement);
+    await screen.findByRole('button', { name: /^Fixer/u });
+    expect(screen.queryByText(/est déjà déclaré à l’URSSAF/u) !== null).toBe(attendu);
+  });
+
   it('ne s’offre pas sur une facture qui porte sa TVA', () => {
     semer([{ ...sansTva, tvaCollectee: euros(240), montant: euros(1200) }], option);
     rendre();
