@@ -314,6 +314,21 @@ describe('le dossier', () => {
     expect(screen.getByText(/◇ 3 prestations d’après ton passage à la TVA \(juin 2026\) n’ont pas de TVA connue \(n° 2026-007 .*n° F-ESSAI-1/u)).toBeTruthy();
   });
 
+  /* Lot 69 bis : le paiement saisi depuis un dossier de TVA porte le lien à
+     son obligation. Rangé au seul mois de sa date, le solde de la CA12
+     partageait mai 2027 avec la CA3 d'avril. */
+  it('lie le paiement saisi depuis la CA12 à la CA12', async () => {
+    window.location.hash = '#/obligations/ca12-2026';
+    poser(essai());
+    expect(await titreDuDossier()).toBe('TVA, déclaration annuelle 2026 (CA12)');
+    await userEvent.click(within(dossier()).getByRole('button', { name: 'Saisir le paiement' }));
+    const montant = await screen.findByLabelText(/Montant appelé/u);
+    await userEvent.clear(montant);
+    await userEvent.type(montant, '500');
+    await userEvent.click(screen.getByRole('button', { name: /^Enregistrer/u }));
+    await waitFor(() => expect(useFaits.getState().faits.echeances.some((e) => e.obligation === 'ca12-2026')).toBe(true));
+  });
+
   // Une adresse vient de n'importe où : mal formée, elle ne casse rien, et
   // l'écran s'ouvre sur son dossier par défaut.
   it('ignore une adresse mal formée', async () => {

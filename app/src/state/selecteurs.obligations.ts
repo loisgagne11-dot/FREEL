@@ -207,7 +207,11 @@ function etapeDatee(
   });
 }
 
-type Prevue = { readonly cle: string; readonly obligation: Obligation };
+/**
+ * `moisTva` : le mois où une obligation de TVA attend son paiement — celui
+ * auquel une échéance saisie sans lien se range (`obligationDeTva`).
+ */
+type Prevue = { readonly cle: string; readonly obligation: Obligation; readonly moisTva?: string };
 
 /* ─────────────────────────────────────────────────────────────────────────
    URSSAF — une obligation par période, déclaration puis paiement
@@ -432,13 +436,19 @@ export function acompteCalcule(base: Resolution<number>, mois: 7 | 12): number |
 /**
  * Les acomptes de juillet et de décembre d'une année, pour la case 30 : le
  * calculé, et ce qui a été payé sur les échéances qui s'y rattachent (une
- * échéance de TVA se range au mois de son paiement — `cleDeSaisie`).
+ * échéance de TVA s'y rattache par `obligationDeTva`, comme aux obligations).
  */
 function acomptesDeLAnnee(faits: Faits, annee: number, aujourdhui: DateISO): readonly AcompteVerse[] {
   const base = baseDesAcomptes(faits, annee - 1, aujourdhui);
   return ([7, 12] as const).map((mois) => {
     const prefixe = `${annee}-${String(mois).padStart(2, '0')}`;
-    const payees = faits.echeances.filter((e) => e.nature === 'tva' && e.echeanceLe.startsWith(prefixe) && e.payeeLe !== null);
+    // La règle des obligations (`obligationDeTva`) : un solde de CA12 payé en
+    // juillet, lié à sa CA12, n'est pas l'acompte de juillet.
+    const candidats = ['07', '12'].map((mm) => ({
+      id: `tva-acompte-${annee}-${mm}`, mois: `${annee}-${mm}`, limite: `${annee}-${mm}-15`
+    }));
+    const payees = faits.echeances.filter((e) => e.nature === 'tva' && e.payeeLe !== null
+      && obligationDeTva(e, candidats) === `tva-acompte-${prefixe}`);
     return {
       mois,
       attendu: acompteCalcule(base, mois),
@@ -471,7 +481,7 @@ function tva(faits: Faits, depuis: Mois, jusquA: Mois, aujourdhui: DateISO): rea
     // Un montant refusé est une TVA inconnue, pas nulle : le paiement reste attendu.
     const aPayer = montant !== null && (montant.statut === 'refuse' || montant.valeur > 0);
     prevues.push({
-      cle: `tva:${depot}`,
+      cle: `tva:ca3-${periode}`, moisTva: depot,
       obligation: {
         id: `ca3-${periode}`, nature: 'tva', dossier: 'tva', libelle, detail, periode,
         declaration,
@@ -514,7 +524,7 @@ function tva(faits: Faits, depuis: Mois, jusquA: Mois, aujourdhui: DateISO): rea
       const aPayerCa12 = montant.statut === 'refuse' || montant.valeur > 0;
       const mois = `${annee + 1}-05` as Mois;
       prevues.push({
-        cle: `tva:${limite.statut === 'refuse' ? mois : limite.valeur.slice(0, 7)}`,
+        cle: `tva:ca12-${annee}`, moisTva: limite.statut === 'refuse' ? mois : limite.valeur.slice(0, 7),
         obligation: {
           id: `ca12-${annee}`, nature: 'tva', dossier: 'tva',
           libelle: `TVA, déclaration annuelle ${annee} (CA12)`,
@@ -545,7 +555,7 @@ function tva(faits: Faits, depuis: Mois, jusquA: Mois, aujourdhui: DateISO): rea
           const moisAcompte = `${annee}-${String(m).padStart(2, '0')}` as Mois;
           const part = PART_ACOMPTE[m];
           prevues.push({
-            cle: `tva:${moisAcompte}`,
+            cle: `tva:tva-acompte-${moisAcompte}`, moisTva: moisAcompte,
             obligation: {
               id: `tva-acompte-${moisAcompte}`, nature: 'tva', dossier: 'tva',
               libelle: `TVA, acompte ${deMois(moisAcompte)} ${annee}`,
@@ -885,19 +895,19 @@ function pieces(faits: Faits, aujourdhui: DateISO): readonly Prevue[] {
  *  · URSSAF : la période de l'appel (`Echeance.periode`, schéma 25) — un lien,
  *    plus le mois d'une limite que le report déplace ;
  *  · CFE : l'année, l'acompte se reconnaissant à son mois de juin ;
- *  · TVA : le mois où elle se paie, celui de la limite de la déclaration —
- *    une CA3 se dépose entre le 15 et le 24, et aucun report n'en sort ;
+ *  · TVA : pas ici — son lien ou, à défaut, UNE obligation du mois de sa
+ *    date (`obligationDeTva`, lot 69 bis) ;
  *  · impôt : l'exercice et le mois du prélèvement.
  *
  * `null` pour ce qui ne règle aucune obligation prévue : un appel URSSAF sans
  * période (régularisation), la CFP.
  */
-export function cleDeSaisie(e: Echeance): string | null {
+function cleDeSaisie(e: Echeance): string | null {
   const mois = e.echeanceLe.slice(0, 7);
   switch (e.nature) {
     case 'urssaf': return typeof e.periode === 'string' ? `urssaf:${e.periode}` : null;
     case 'cfe': return mois.endsWith('-06') ? `cfe-acompte:${mois.slice(0, 4)}` : `cfe:${mois.slice(0, 4)}`;
-    case 'tva': return `tva:${mois}`;
+    case 'tva': return null;
     case 'impot': return `impot:${exerciceDe(e)}:${mois}`;
     case 'cfp': return null;
   }
@@ -906,6 +916,24 @@ export function cleDeSaisie(e: Echeance): string | null {
 const LIBELLE_SAISIE: Readonly<Record<Echeance['nature'], string>> = {
   urssaf: 'URSSAF, appel', tva: 'TVA, paiement', impot: 'Impôt sur le revenu', cfe: 'CFE', cfp: 'CFP, formation professionnelle'
 };
+
+/** Une obligation de TVA candidate au rattachement : son id, son mois, sa limite. */
+type CandidatTva = { readonly id: string; readonly mois: string; readonly limite: string };
+
+/**
+ * L'obligation de TVA qu'une échéance règle — LA règle, pour les obligations
+ * et pour la case 30 (lot 69 bis). Le lien posé à la saisie fait foi ; sans
+ * lui, le mois de la date désigne UNE obligation, celle dont la limite est la
+ * plus proche : deux obligations du même mois (solde de la CA12, CA3 d'avril)
+ * se partageaient le même paiement.
+ */
+export function obligationDeTva(e: Echeance, candidats: readonly CandidatTva[]): string | null {
+  if (typeof e.obligation === 'string') return e.obligation;
+  const ecart = (c: CandidatTva): number =>
+    Math.abs(Date.parse(c.limite) - Date.parse(e.echeanceLe)) || 0;
+  return candidats.filter((c) => c.mois === e.echeanceLe.slice(0, 7))
+    .sort((a, b) => ecart(a) - ecart(b))[0]?.id ?? null;
+}
 
 /** Une échéance saisie que rien de prévu ne porte : une obligation à elle seule. */
 function obligationDeSaisie(e: Echeance, aujourdhui: DateISO): Obligation {
@@ -997,8 +1025,19 @@ export function obligationsEntre(
     ...pieces(faits, aujourdhui)
   ];
 
+  const candidatsTva: CandidatTva[] = prevues.flatMap((p) => {
+    if (p.moisTva === undefined) return [];
+    const limite = (p.obligation.paiement ?? p.obligation.declaration)?.limite;
+    return [{ id: p.obligation.id, mois: p.moisTva,
+      limite: limite?.statut === 'refuse' || limite === undefined ? `${p.moisTva}-15` : limite.valeur }];
+  });
+  const cleDe = (e: Echeance): string | null => {
+    if (e.nature !== 'tva') return cleDeSaisie(e);
+    const id = obligationDeTva(e, candidatsTva);
+    return id === null ? null : `tva:${id}`;
+  };
   const toutes = fusionner(
-    prevues, faits.echeances, cleDeSaisie,
+    prevues, faits.echeances, cleDe,
     (p, s) => reunir(p, s, aujourdhui),
     (e) => obligationDeSaisie(e, aujourdhui)
   );

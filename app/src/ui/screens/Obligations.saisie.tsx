@@ -237,7 +237,11 @@ export function SaisieEcheance(
     // avec sa date et ce qui est réellement parti.
     const modele = {
       nature, montant: euros(valeur), payeeLe: null, montantPaye: null,
-      exercice: nature === 'impot' && solde ? Number(date.slice(0, 4)) - 1 : undefined
+      exercice: nature === 'impot' && solde ? Number(date.slice(0, 4)) - 1 : undefined,
+      // Le lien à l'obligation de TVA (lot 69 bis) : posé par le dossier, gardé
+      // à la correction. Changer de nature le défait.
+      ...(nature === 'tva' && (initiale?.obligation ?? prerempli?.obligation) !== undefined
+        ? { obligation: initiale?.obligation ?? prerempli?.obligation } : {})
     };
     const urssaf = nature === 'urssaf';
 

@@ -296,3 +296,31 @@ describe('prestation d’après le passage portant une TVA de 0', () => {
     expect(tvaAReverserDe(g)).toBeCloseTo(5000 * 0.2 / 1.2, 2);
   });
 });
+
+/**
+ * LES ACOMPTES PAYÉS SORTENT DE LA PROVISION, UNE FOIS (lot 69 bis, point 4).
+ *
+ * Vérifié, pas corrigé : `tvaAReverserDe` retranche toute échéance de TVA,
+ * acompte compris. Le test garde la propriété — l'acompte de juillet puis le
+ * solde de la CA12 soldent la TVA collectée, sans double retrait.
+ */
+describe('acomptes de TVA dans la provision', () => {
+  const collectee = faits({
+    recettes: [recette('2026-03-10', 15000, { tvaCollectee: euros(3000) })],
+    entreprise: { ...faitsVides().entreprise, debutActivite: dateISO('2025-01-01'), tvaDepuis: mois('2025-01') }
+  });
+  const acompte: Echeance = {
+    id: 'acompte', nature: 'tva', montant: euros(1100), echeanceLe: dateISO('2026-07-16'),
+    payeeLe: dateISO('2026-07-16'), montantPaye: euros(1100), obligation: 'tva-acompte-2026-07'
+  };
+  const solde: Echeance = {
+    id: 'solde', nature: 'tva', montant: euros(1900), echeanceLe: dateISO('2027-05-04'),
+    payeeLe: dateISO('2027-05-04'), montantPaye: euros(1900), obligation: 'ca12-2026'
+  };
+
+  it('retranche l’acompte payé, puis le solde, sans retrait double', () => {
+    expect(tvaAReverserDe(collectee)).toBe(3000);
+    expect(tvaAReverserDe({ ...collectee, echeances: [acompte] })).toBe(1900);
+    expect(tvaAReverserDe({ ...collectee, echeances: [acompte, solde] })).toBe(0);
+  });
+});

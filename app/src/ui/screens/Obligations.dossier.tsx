@@ -619,6 +619,7 @@ function DossierTva({ obligation: o, aujourdhui, onSaisir, onRegistre }: Proprie
               initiale: null,
               prerempli: {
                 nature: 'tva',
+                obligation: o.id,
                 ...(limite.statut === 'refuse' ? {} : { echeanceLe: limite.valeur }),
                 ...(o.montant === null || o.montant.statut === 'refuse' ? {} : { montant: o.montant.valeur })
               }

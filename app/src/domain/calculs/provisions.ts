@@ -111,6 +111,22 @@ export interface Echeance {
    */
   readonly exercice?: number | undefined;
   /**
+   * L'obligation de TVA que ce paiement règle (lot 69 bis) : `ca12-AAAA`,
+   * `tva-acompte-AAAA-07|12`, `ca3-AAAA-MM` ou `ca3-AAAA-Tn`. Posé par
+   * « Saisir le paiement » depuis le dossier.
+   *
+   * Rangée au mois de sa date, une échéance allait à TOUTES les obligations
+   * dont la limite tombait ce mois-là : le solde de la CA12 2026 et la CA3
+   * d'avril 2027 partagent mai 2027, et un paiement les réglait toutes deux ;
+   * un solde de CA12 payé en juillet se rangeait sur l'acompte de juillet.
+   *
+   * Absent, le mois de la date décide, vers UNE obligation (la limite la plus
+   * proche). Même précédent qu'`exercice` : aucune donnée existante ne change
+   * de sens, une version antérieure recopie l'élément entier et retrouve son
+   * ancien comportement — pas de nouvelle version de schéma.
+   */
+  readonly obligation?: string | undefined;
+  /**
    * La période URSSAF que cet appel règle (schéma 25) : `AAAA-MM` en mensuel,
    * `AAAA-Tn` en trimestriel — l'identifiant de `PeriodeADeclarer`.
    *

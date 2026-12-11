@@ -161,6 +161,12 @@ const BLOCS_HOSTILES: readonly (readonly [string, string, RegExp])[] = [
     blocHostile({ missions: [missionHostile({ preavisFinJours: -1 })] }), /mission n° 1/],
   ['une reconduction sans durée lisible',
     blocHostile({ missions: [missionHostile({ reconduction: { dureeMois: 'trois' } })] }), /mission n° 1/],
+  /* Lot 69 bis : le lien d'un paiement de TVA à son obligation se lit dans une
+     grammaire fermée — un lien vers « n'importe quoi » rangerait le paiement
+     nulle part tout en le retirant du mois de sa date. */
+  ['un paiement de TVA lié à une obligation illisible',
+    blocHostile({ echeances: [{ id: 'e1', nature: 'tva', montant: 200, echeanceLe: '2026-07-16', payeeLe: null, montantPaye: null, obligation: '<script>' }] }),
+    /obligation illisible/],
   ['une probabilité de 250 %, dans un bloc qui se dit au schéma 26',
     JSON.stringify({ ...faitsVides(), version: 26, missions: [missionHostile({ probabilite: 250 })] }), /mission n° 1/]
 ];
