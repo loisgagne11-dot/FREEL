@@ -1002,4 +1002,4 @@ Fonction nouvelle : l'ancienne application ne disait pas à un micro-BNC ce que 
 |---|---|---|
 | Lignes de la déclaration de TVA, case par case | 🟢 nouveau | L'ancienne donnait la TVA collectée et déductible du trimestre. La nouvelle donne chaque case de la CA12 (3517-S-SD 2026) ou de la CA3 (3310-CA3-SD 2026) à l'euro, d'où vient chaque montant, pièces dépliables ; elle s'abstient au lieu d'additionner du connu |
 | Ligne A3 (achats de services à un prestataire étranger) | 🟢 corrigé | Union et hors Union sur la même ligne (notice 2026 : CGI 259-1° et 283-2) ; l'application laissait les achats hors Union « à confirmer » |
-| Montant de la CA12 | 🟢 corrigé | Acomptes déduits (case 56) ; il était annoncé avant eux |
+| Montant de la CA12 | 🟢 corrigé | Acomptes déduits, au centime (la case 56 en est l'arrondi) ; il était annoncé avant eux |

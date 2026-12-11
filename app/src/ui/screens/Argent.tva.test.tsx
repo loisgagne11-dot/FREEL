@@ -8,7 +8,7 @@ import { type Faits, faitsVides } from '../../state/schema';
 import { useFaits } from '../../state/store';
 import { Obligations } from './Obligations';
 
-afterEach(() => { cleanup(); vi.useRealTimers(); });
+afterEach(() => { cleanup(); vi.useRealTimers(); window.location.hash = ''; });
 
 beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
@@ -153,6 +153,32 @@ describe('les lignes de la déclaration de TVA', () => {
     const panneau = await ouvrirDossier();
     expect(within(panneau).getByText(/aucune CA12 à déposer pour 2026/u)).toBeTruthy();
     expect(ligne(panneau, '5A')).toBe('');
+  });
+});
+
+/**
+ * Depuis un dossier, le panneau s'ouvre sur la période de L'OBLIGATION, pas
+ * sur celle qu'on déclare aujourd'hui. Ouvert depuis la CA12 de 2025 en
+ * octobre 2026, il montrait la CA12 de 2026 — le défaut que nomme la planche
+ * (légende B), sous une autre forme.
+ */
+describe('le panneau ouvert depuis un dossier', () => {
+  const avec2025 = () => semer({ recettes: [recette('a', '2025-03-10', 10_000, 2000)] });
+
+  it('montre la CA12 du dossier ouvert, pas celle de l’année en cours', async () => {
+    avec2025();
+    window.location.hash = '#/obligations/ca12-2025';
+    render(<Obligations />);
+    await userEvent.setup().click(await screen.findByRole('button', { name: 'Les lignes de la déclaration' }));
+    expect((await screen.findByLabelText('Période déclarée')).textContent).toBe('CA12 2025');
+  });
+
+  it('montre la CA12 de l’an passé depuis l’acompte', async () => {
+    avec2025();
+    window.location.hash = '#/obligations/tva-acompte-2026-12';
+    render(<Obligations />);
+    await userEvent.setup().click(await screen.findByRole('button', { name: 'Voir la CA12 2025' }));
+    expect((await screen.findByLabelText('Période déclarée')).textContent).toBe('CA12 2025');
   });
 });
 
