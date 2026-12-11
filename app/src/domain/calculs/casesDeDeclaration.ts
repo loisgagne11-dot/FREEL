@@ -83,6 +83,14 @@ export interface CasesDeDeclaration {
   readonly groupes: readonly GroupeDeCases[];
   /** Ce qui se paie au dépôt : case 56 (CA12) ou 32 (CA3). */
   readonly aPayer: Resolution<number>;
+  /**
+   * Le même solde au centime, signé, mêmes filtres que les cases : c'est
+   * l'argent que la Trésorerie met de côté, et le pied de l'obligation doit
+   * tomber dessus au centime — la case arrondie s'en écarte de moins d'un euro
+   * et faisait tomber le test du Pilote (dû = somme des obligations). Négatif :
+   * un crédit, rien à payer.
+   */
+  readonly aPayerExact: Resolution<number>;
   /** Case 57 de la CA12 : la base des acomptes de l'année suivante. `null` pour une CA3. */
   readonly baseAcomptes: Resolution<number> | null;
 }
@@ -157,7 +165,10 @@ export function casesDeDeclaration(
   const auto = d.autoliquidations.filter((a) => !ca12 || a.regime === 'assujetti');
   const autoBase = aLEuro(auto.reduce((s, a) => s + a.baseHt, 0));
   const autoTaxe = aLEuro(auto.reduce((s, a) => s + a.tvaDue, 0));
-  const autoDeductible = aLEuro(auto.filter((a) => a.regime === 'assujetti').reduce((s, a) => s + a.tvaDue, 0));
+  const autoDeductibleExact = auto.filter((a) => a.regime === 'assujetti').reduce((s, a) => s + a.tvaDue, 0);
+  const autoDeductible = aLEuro(autoDeductibleExact);
+  const bruteExacte = parts.reduce((s, p) => s + p.tva, 0) + auto.reduce((s, a) => s + a.tvaDue, 0);
+  const ecartExact = bruteExacte - d.deductible - autoDeductibleExact;
   const caseAuto = ca12 ? 'AC' : 'A3';
 
   const brute: CaseDeclaration[] = [];
@@ -265,6 +276,7 @@ export function casesDeDeclaration(
     const aPayer = td.valeur;
     return {
       sorte, aPayer, baseAcomptes: null,
+      aPayerExact: motifBrute === null ? estime(ecartExact, 'au centime') : refuse('La TVA brute ne se calcule pas.'),
       groupes: [
         { titre: 'TVA brute', cases: brute },
         { titre: 'TVA déductible', cases: deductible },
@@ -307,6 +319,7 @@ export function casesDeDeclaration(
 
   return {
     sorte, aPayer: c56, baseAcomptes: base57,
+    aPayerExact: c56.statut === 'refuse' ? c56 : estime(ecartExact - case30.exact, 'au centime'),
     groupes: [
       { titre: 'I — TVA brute', cases: brute },
       { titre: 'II — TVA déductible', cases: deductible },
@@ -345,7 +358,7 @@ function caseAcomptes(
   acomptes: readonly AcompteVerse[],
   estime: (v: number, s: string) => Resolution<number>,
   refuse: (m: string) => Resolution<number>
-): CaseDeclaration {
+): CaseDeclaration & { readonly exact: number } {
   const libelle = 'Acomptes payés et / ou restant dus';
   const mots: string[] = [];
   const doutes: string[] = [];
@@ -381,6 +394,7 @@ function caseAcomptes(
   const rationnel = mots.length === 0 ? 'Aucun acompte dû ni payé cette année.'
     : `${mots.join(' + ')}. Coche les mois concernés en 58.`;
   return {
+    exact: somme,
     cases: '30', libelle,
     valeur: inconnu === null ? estime(aLEuro(somme), 'tes acomptes') : refuse(inconnu),
     rationnel,

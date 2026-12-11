@@ -159,6 +159,15 @@ describe('la CA3', () => {
     expect(ligne(c, '08')?.doute).toMatch(/confirmer/u);
   });
 
+  /* Le pied de l'obligation lit le solde au centime (la Trésorerie le met de
+     côté au centime) ; la case 32 en est l'arrondi à l'euro. */
+  it('donne le solde au centime, dont la case 32 est l’arrondi', () => {
+    const c = cases({ sorte: 'ca3', encaissements: [enc('1', '2026-03-18', 1002.6, 200.52)], achats: 10.27 });
+    expect(c.aPayerExact).toMatchObject({ valeur: expect.closeTo(190.25, 5) });
+    // Les cases, elles, s'arrondissent chacune : 201 − 10 = 191, pas aLEuro(190,25) = 190.
+    expect(val(c, '32')).toBe(191);
+  });
+
   /* La CA3 du franchisé qui achète un service hors de France : A3 la porte,
      rien ne se déduit. Filtrée comme sur la CA12, elle annonçait 0 €. */
   it('porte en A3 l’achat payé en franchise, sans le déduire', () => {

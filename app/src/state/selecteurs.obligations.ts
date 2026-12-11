@@ -396,7 +396,7 @@ function montantDeLaCase32(
   const depuis = au.slice(0, 7) as Mois;
   const brut = montantDuDossierTva(faits, d, { verifieLe: VERIFIE_LE, depuis, source: '' });
   if (brut.statut === 'refuse') return brut;
-  const c = casesDeTva(faits, 'ca3', du, au, aujourdhui).aPayer;
+  const c = casesDeTva(faits, 'ca3', du, au, aujourdhui).aPayerExact;
   return c.statut === 'refuse' ? c : { statut: 'hypothese', valeur: euros(c.valeur), verifieLe: VERIFIE_LE, depuis, source };
 }
 
@@ -486,12 +486,12 @@ function tva(faits: Faits, depuis: Mois, jusquA: Mois, aujourdhui: DateISO): rea
       // eux, et le mois de mai annonçait à payer ce que juillet et décembre
       // avaient déjà réglé — compté deux fois avec les obligations d'acompte.
       const brut = montantDuDossierTva(faits, d, { verifieLe: VERIFIE_LE, depuis: `${annee}-12` as Mois, source: '' });
-      const case56 = casesDeTva(faits, 'ca12', dateISO(`${annee}-01-01`), dateISO(`${annee}-12-31`), aujourdhui).aPayer;
+      const case56 = casesDeTva(faits, 'ca12', dateISO(`${annee}-01-01`), dateISO(`${annee}-12-31`), aujourdhui).aPayerExact;
       const montant: Resolution<Euros> = brut.statut === 'refuse' ? brut
         : case56.statut === 'refuse' ? case56
           : {
             statut: 'hypothese', valeur: euros(case56.valeur), verifieLe: VERIFIE_LE, depuis: `${annee}-12` as Mois,
-            source: 'case 56 de la CA12 : estimée sur tes encaissements et tes achats de l’année, acomptes déduits'
+            source: 'la CA12, case 56 au centime : estimée sur tes encaissements et tes achats de l’année, acomptes déduits'
           };
       // Une TVA inconnue n'est pas une TVA nulle : le paiement reste attendu.
       const aPayerCa12 = montant.statut === 'refuse' || montant.valeur > 0;
