@@ -199,9 +199,11 @@ export function formuler(sujet: SujetATraiter): SujetFormule {
       return {
         intitule: pluriel(sujet.nombre, 'facture émise sans TVA', 'factures émises sans TVA'),
         contexte: `La TVA est due depuis ${moisLisible(texte(d['depuis']))} : ces factures `
-          + 'sont réputées TTC, et la TVA est à reverser sur ce que tu as encaissé. Pour '
-          + 'régulariser, annule-les par un avoir et réémets-les avec la TVA. Les '
-          + 'nouvelles factures la portent déjà.',
+          + 'sont réputées TTC, et la TVA est à reverser, prise en dedans de ce que tu as '
+          + 'encaissé. Sur chacune, « TVA à ta charge » la fixe sans réécrire le document '
+          // Décision 34 : pas de facture rectificative ; l'avoir reste possible
+          // mais n'est plus le seul chemin proposé (lot 69 bis).
+          + 'envoyé. Les nouvelles factures la portent déjà.',
         action: 'Voir les factures'
       };
 

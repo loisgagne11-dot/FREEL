@@ -4,7 +4,7 @@ import { dateISO, euros, mois } from '../domain/types';
 import { type Faits, type Recette, faitsVides } from './schema';
 import { etatPilote } from './selecteurs';
 import { fluxDUnAutreMois } from './selecteurs.flux';
-import { facturesAEncaisser } from './selecteurs.pipeline';
+import { facturesAEncaisser } from './selecteurs.aEncaisser';
 
 /*
  * Les factures qui attendent leur argent : une seule liste, lue par le flux du

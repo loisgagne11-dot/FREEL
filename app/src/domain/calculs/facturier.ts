@@ -1,4 +1,5 @@
 import type { DateISO, Euros } from '../types';
+import type { TvaEnDedans } from './tvaEnDedans';
 import { euros } from '../types';
 import { joursEntre } from '../dates';
 
@@ -85,6 +86,8 @@ export interface RecetteSuivie {
    * chose, et les confondre est précisément ce qu'on ne veut pas faire.
    */
   readonly tvaCollectee?: Euros | null;
+  /** La TVA à ta charge (lot 69 bis) : voir `tvaEnDedans.ts`. */
+  readonly tvaEnDedans?: TvaEnDedans | null;
 }
 
 /**

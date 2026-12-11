@@ -5,7 +5,7 @@ import {
   type EcheancesAPayer, type EtatPilote, resteAProvisionnerDe, type FluxDuMois, type LigneFlux, LIBELLE_NATURE, dateDuJour,
   soldeEstSuivi, echeancesDuComptePro
 } from './selecteurs';
-import { facturesAEncaisser } from './selecteurs.pipeline';
+import { facturesAEncaisser } from './selecteurs.aEncaisser';
 import { type Echeance, estPayee } from '../domain/calculs/provisions';
 
 /**

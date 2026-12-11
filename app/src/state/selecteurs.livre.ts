@@ -30,7 +30,7 @@ import {
   amendeEncourue, declarationDuMois, declarationsEnRetard, moisDeposes
 } from '../domain/calculs/des';
 import { dateDuJour } from './selecteurs';
-import { facturesAEncaisser } from './selecteurs.pipeline';
+import { facturesAEncaisser } from './selecteurs.aEncaisser';
 import { preneursDeServices } from './selecteurs.aTraiter';
 import type { Faits, Recette } from './schema';
 
