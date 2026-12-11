@@ -995,3 +995,11 @@ Le « brief du lundi » du handoff (un courriel à 8 h) n'existait pas dans l'an
 ### Lot 43 bis (7/12) — le poids des frais sur Achats
 
 Fonction nouvelle : l'ancienne application ne disait pas à un micro-BNC ce que pèsent ses frais face à l'abattement. Achats porte une bande « Poids de tes frais · exercice N » : la jauge du comparateur (composant partagé), les frais de l'exercice rapportés aux recettes encaissées, et le point d'équilibre du comparateur (même prérempli, même calcul), avec un lien vers lui. Quand le comparateur s'abstient (ACRE dans l'année, foyer incomplet), la bande garde la jauge et dit son motif. Fonction retirée **en franchise de TVA** (décision du propriétaire du 6/12, « comme l'audit », F8) : la tuile « TVA déductible », la colonne « dont TVA » du registre et le sous-titre sur la TVA ; l'autoliquidation reste en bandeau et au détail de la dépense.
+
+## Lot 68 (11/12) — la valeur à déclarer
+
+| Fonction | Verdict | Détail |
+|---|---|---|
+| Lignes de la déclaration de TVA, case par case | 🟢 nouveau | L'ancienne donnait la TVA collectée et déductible du trimestre. La nouvelle donne chaque case de la CA12 (3517-S-SD 2026) ou de la CA3 (3310-CA3-SD 2026) à l'euro, d'où vient chaque montant, pièces dépliables ; elle s'abstient au lieu d'additionner du connu |
+| Ligne A3 (achats de services à un prestataire étranger) | 🟢 corrigé | Union et hors Union sur la même ligne (notice 2026 : CGI 259-1° et 283-2) ; l'application laissait les achats hors Union « à confirmer » |
+| Montant de la CA12 | 🟢 corrigé | Acomptes déduits (case 56) ; il était annoncé avant eux |

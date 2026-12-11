@@ -1522,3 +1522,19 @@ Le rapport ne calcule rien qu'un écran ne montre déjà, sauf la balance. Chaqu
 | Montant de la CA12 (et d'une CA3) | Obligations, liste et dossier ; Pilote, « À déclarer, à payer » | « ≈ 0 € » quand des encaissements d'après le passage à la TVA n'avaient pas de TVA saisie | **◇** et le motif, pièces nommées (`montantDuDossierTva`) ; le paiement reste attendu |
 | Acomptes de TVA de juillet et de décembre | Obligations, Pilote | Absents quand la base de l'an passé s'estimait à zéro ; sans montant (« sur ton espace professionnel ») ; dus au-delà de 1 000 € | Présents dès 1 000 € (CGI 287, 3) ; montant ≈ 55 % / 40 % de la TVA de l'an passé, ◇ quand celle-ci ne se calcule pas |
 | Provision de TVA du Pilote | Pilote, disponible | Compte pour zéro un encaissement sans TVA saisie | **Inchangé** — inscrit au lot 69 |
+
+## Lot 68 — La valeur à déclarer, case par case (11/12)
+
+Une source : `casesDeDeclaration` (`domain/calculs/casesDeDeclaration.ts`), lue par `casesDeTva` (`selecteurs.obligations.ts`). Chaque case est arrondie à l'euro (0,50 compté pour 1, notice 3310-CA3 2026, cadre B) ; les totaux sont la somme des cases arrondies.
+
+| Nombre | Où | Avant | Maintenant |
+|---|---|---|---|
+| CA12 : 5A base et taxe | Obligations › dossier de TVA › « Les lignes de la déclaration » | « Base hors taxes encaissée » et « TVA collectée » du **trimestre écoulé**, sans numéro de case | Base et taxe au taux de 20 % des encaissements de l'**année** en régime de TVA (`parTaux`, pas `baseHt` qui porte la franchise) ; ◇ avec le motif quand un encaissement n'a pas de TVA connue ou mêle des taux sans détail |
+| CA12 : AC base et taxe | même panneau | Ligne A3 « intracommunautaire », hors Union « à confirmer » | Tout service acheté à un prestataire non établi en France, Union ou non, payé en régime de TVA |
+| CA12 : 16 · 19, 20, 22 · 26, 28 | même panneau | « TVA à reverser » ou « Crédit de TVA à reporter » | Une ligne par case ; 20 = achats payés + autoliquidée ; 28 jamais négatif, le crédit est dit |
+| CA12 : 30 (acomptes) | même panneau | — | Juillet et décembre : payé s'il égale l'acompte calculé, sinon l'acompte calculé et ◇ (le paiement peut mêler le solde N−1) ; restant dû ; sous la dispense, le seul payé |
+| CA12 : 33 · 54 · 56 (total à payer) | même panneau ; **pied du dossier CA12, liste d'Obligations, Pilote** | Le pied lisait la TVA **avant** acomptes : mai annonçait ce que juillet et décembre avaient réglé, compté deux fois avec les obligations d'acompte | 28 − 30, jamais négatif ; refusé si 28 ou 30 l'est. Mutation : 28 + 30 fait tomber trois tests nommés |
+| CA12 : 57 (base des acomptes suivants) | même panneau ; **montant des acomptes** | Les acomptes partaient du solde du dossier, qui comptait l'autoliquidée d'un achat payé en franchise | 16 − 22 ; l'acompte = case 57 de N−1 × 55 % / 40 %, dispense sous 1 000 € |
+| CA3 : A1, 08, A3, 16, 20, 23, TD, 28, 32 | même panneau, à partir de 2027 | Trois totaux | Une ligne par case ; 08 porte ◇ « la taxe de A3 s'y ajoute-t-elle ? » (la notice 2026 ne le dit pas) |
+| Acompte de TVA : base × part = à payer | Obligations › dossier de l'acompte | Un montant, sans calcul | Trois lignes ; lien vers la CA12 de N−1 |
+| CFE : avis N−1 × m/12 = de côté | Obligations › dossier de la CFE | Rien (seule la Trésorerie le disait) | Trois lignes, mêmes sélecteurs que la Trésorerie (`cfeAuDouzieme`, `cfeDueSansReference`) ; la 1447-C dite sans montant |

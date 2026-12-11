@@ -2025,3 +2025,14 @@ D'après `direction/pilote-activite.html`, `analyse-periodes.html` et `lot52quat
 |---|---|---|---|
 | Obligations › dossier de TVA | « À payer — » sans raison quand le montant ne se calculait pas (jamais arrivé avant ce lot) | Sous le pied, « ◇ » et le motif, dans le style `refus` déjà employé par le dossier URSSAF | ✅ test nommé |
 | Obligations › déclaration initiale de CFE, Simulateurs › carte CFE | « l'omettre fait perdre l'exonération de première année » | Phrase sourcée : CGI 1477 (la base), 1478 II (année de création, base réduite de moitié) | ✅ |
+
+## Lot 68 (11/12) — la valeur à déclarer, case par case
+
+Référence : `design/direction/declarer.html` (planche validée le 11/12, décision 33).
+
+| Zone | Avant | Après | État |
+|---|---|---|---|
+| Obligations › « Les lignes de la déclaration » (TVA) | Trois totaux et des listes de pièces ; s'ouvrait toujours sur le trimestre écoulé, même devant une CA12 annuelle | Une ligne par case du formulaire, dans son ordre et par groupe (I, II, III) ; sous chaque montant, d'où il vient ; pièces dépliables ; ◇ et motif sur une case refusée ou douteuse ; s'ouvre sur la période de l'obligation, ‹ › du même pas | ✅ tests nommés |
+| Obligations › dossier d'un acompte de TVA | Un montant | Calcul en trois lignes (A de la planche), lien « Voir la CA12 N−1 » | ✅ |
+| Obligations › dossier de la CFE | Montant de l'avis | Calcul au douzième en trois lignes (D de la planche) ; phrase sur la 1447-C sans montant | ✅ |
+| Boutons « Marquer déposée », « Copier les montants » de la planche | — | « Marquer déposée » reste au dossier, où il était ; « Copier les montants » au pied du panneau, une case par ligne, une case refusée copiée « ◇ », jamais 0 | ✅ |

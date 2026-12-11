@@ -259,6 +259,15 @@ const VUES = [
     hauteurAuTelephone: 2300 },
   { hash: '#/obligations/urssaf-2026-T2', nom: 'obligations-en-cours-dossier', enCours: true,
     attendre: 'text=Prélèvement attendu le 31 juillet', cadreAuTelephone: true },
+  /* La valeur à déclarer, case par case (lot 68, `design/direction/declarer.html`) :
+     les lignes de la CA12 estimée, puis refusée ; l'acompte en trois lignes ;
+     la CFE au douzième. Au téléphone, le dossier en volet. */
+  { hash: '#/obligations/tva', nom: 'declarer-ca12', scene: 'declarer', attendre: 'text=Base des acomptes de l’exercice suivant',
+    hauteur: 2200, hauteurAuTelephone: 3200 },
+  { hash: '#/obligations/tva', nom: 'declarer-ca12-refusee', scene: 'declarerRefus', attendre: 'text=Tout ce qui en découle',
+    hauteur: 1600, hauteurAuTelephone: 2400 },
+  { hash: '#/obligations/tva-acompte-2026-12', nom: 'declarer-acompte', scene: 'declarer', attendre: 'text=Part de décembre', cadreAuTelephone: true },
+  { hash: '#/obligations/cfe-paiement-2027', nom: 'declarer-cfe', scene: 'declarerCfe', attendre: 'text=De côté aujourd’hui', cadreAuTelephone: true },
   { hash: '#/achats', nom: 'achats', handoff: 'achats' },
   /* Le détail d'une dépense : « Déposer une pièce » et « Photographier la pièce »
      côte à côte (lot 39). */
@@ -395,6 +404,42 @@ function faitsEnCours() {
   };
 }
 
+/**
+ * La valeur à déclarer, case par case (lot 68) : la démonstration est en
+ * franchise et figée au 10 juin, sa CA12 n'existe pas. Ces scènes la passent
+ * à la TVA dès son premier encaissement (novembre 2025), toutes factures à
+ * 20 %, horloge au 11 décembre 2026 : la CA12 2026 estimée, avec l'acompte de
+ * juillet payé et celui de décembre dû. La variante refusée retire la TVA
+ * d'une facture de 2026. La CFE se photographie au 31 mars 2027, sur un avis
+ * 2026 fictif de 312 € : trois douzièmes.
+ */
+function faitsDeclarer({ refus = false } = {}) {
+  const avecTva = JEU.recettes.map((r) => (r.encaisseeLe === null ? r : {
+    ...r,
+    tvaCollectee: refus && r.encaisseeLe.startsWith('2026-04') ? null : Math.round(r.montant * 20) / 100,
+    lignes: (r.lignes ?? []).map((l) => ({ ...l, tauxTva: 0.2 }))
+  }));
+  return {
+    ...JEU,
+    entreprise: { ...JEU.entreprise, tvaDepuis: '2025-11-01', nomExploitant: 'Exemple' },
+    recettes: avecTva,
+    echeances: [
+      ...JEU.echeances,
+      { id: 'ech-tva-acompte-2026-07', nature: 'tva', montant: 1000, echeanceLe: '2026-07-24', payeeLe: '2026-07-20', montantPaye: null },
+      { id: 'ech-cfe-2026', nature: 'cfe', montant: 312, echeanceLe: '2026-12-15', payeeLe: '2026-12-14', montantPaye: null }
+    ]
+  };
+}
+
+const SCENES = {
+  enCours: () => ({ faits: faitsEnCours(), maintenant: MAINTENANT_EN_COURS }),
+  declarer: () => ({ faits: faitsDeclarer(), maintenant: '2026-12-11T09:00:00Z' }),
+  declarerRefus: () => ({ faits: faitsDeclarer({ refus: true }), maintenant: '2026-12-11T09:00:00Z' }),
+  declarerCfe: () => ({ faits: faitsDeclarer(), maintenant: '2027-03-31T09:00:00Z' })
+};
+/** La mise en scène d'une vue, ou `null` : `enCours: true` est la plus ancienne. */
+const sceneDe = (vue) => (vue.enCours === true ? SCENES.enCours() : vue.scene === undefined ? null : SCENES[vue.scene]());
+
 /* ── Le Compte : un appareil préparé, un projet factice ─────────────────── */
 
 /** Un projet qui n'existe pas : le navigateur n'en sort jamais, `route` répond. */
@@ -501,7 +546,7 @@ const ecranDemande = argument('ecran');
    trimestre déclaré : posée sur le jeu d'essai, qui l'a déjà déclaré et payé,
    elle y aurait ajouté un second appel — une dette qui n'existe pas. */
 const vues = (ecranDemande ? VUES.filter((v) => v.nom.includes(ecranDemande)) : VUES)
-  .filter((v) => !(JEU_ESSAI && v.enCours === true));
+  .filter((v) => !(JEU_ESSAI && (v.enCours === true || v.scene !== undefined)));
 
 if (vues.length === 0) {
   console.error(`Aucune vue ne correspond à « ${ecranDemande} ».`);
@@ -627,13 +672,14 @@ for (const theme of THEMES) {
     }
     /* « En cours » : les faits ET l'horloge de la mise en scène, posés de la
        même façon, retirés de même après la photo. */
-    if (vue.enCours === true) {
+    const scene = sceneDe(vue);
+    if (scene !== null) {
       await page.goto(`${base}#/`, { waitUntil: 'networkidle' });
       await page.evaluate(({ faits, maintenant }) => {
         sessionStorage.setItem('capture.faits', '1');
         sessionStorage.setItem('capture.maintenant', maintenant);
         localStorage.setItem('freel.faits.v1', JSON.stringify(faits));
-      }, { faits: faitsEnCours(), maintenant: MAINTENANT_EN_COURS });
+      }, scene);
       await page.goto(base + vue.hash, { waitUntil: jusqua });
       await page.reload({ waitUntil: jusqua });
     }
@@ -721,7 +767,7 @@ for (const theme of THEMES) {
         manquees.push(`${theme}-${vue.nom} (« ${vue.attendre} » n’est jamais apparu${etat === null ? '' : ` ; synchronisation : ${etat}`})`);
         // Manquée, la mise en scène s'en va quand même : sinon chaque vue
         // suivante aurait été photographiée au 20 juillet, sur ses faits.
-        if (vue.enCours === true) {
+        if (scene !== null) {
           await page.evaluate(() => { sessionStorage.removeItem('capture.faits'); sessionStorage.removeItem('capture.maintenant'); });
           await page.reload({ waitUntil: jusqua });
         }
@@ -764,7 +810,7 @@ for (const theme of THEMES) {
     capturees += 1;
     if (vue.compte !== undefined) await page.evaluate(oublierCompte);
     if (hauteur !== undefined) await page.setViewportSize({ width: LARGEUR, height: 960 });
-    if (vue.externe === true || vue.enCours === true) {
+    if (vue.externe === true || scene !== null) {
       await page.evaluate(() => {
         sessionStorage.removeItem('capture.faits');
         sessionStorage.removeItem('capture.maintenant');

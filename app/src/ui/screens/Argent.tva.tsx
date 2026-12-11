@@ -14,6 +14,8 @@ import { dateCourte, eur } from '../format';
 import { dateDuJour } from '../../state/selecteurs';
 import styles from './Argent.module.css';
 import t from './Argent.tva.module.css';
+import g from './Obligations.gestes.module.css';
+import { useToast } from '../components/Toasts';
 
 /**
  * Le dossier de déclaration de TVA.
@@ -83,6 +85,7 @@ export function DossierTvaPanneau({ periode: initiale }: { readonly periode: Per
   const libelle = libellePeriodeTva(periode);
   const enFranchise = dossier.autoliquidations.some((a) => a.regime === 'franchise');
   const motifBrute = cases.groupes[0]?.cases.find((c) => c.valeur.statut === 'refuse')?.valeur;
+  const signaler = useToast();
   const unite = ca12 ? 'Année' : periode.pas === 3 ? 'Trimestre' : 'Mois';
 
   return (
@@ -148,6 +151,19 @@ export function DossierTvaPanneau({ periode: initiale }: { readonly periode: Per
           </ul>
         </section>
       ))}
+
+      {/* Copier, pour coller à côté du formulaire en ligne : une case refusée
+          part en « ◇ », jamais en 0 — un zéro collé serait déclaré. */}
+      <div className={g.actions}>
+        <button type="button" className={g.bouton} onClick={() => {
+          const texte = cases.groupes.flatMap((gr) => gr.cases).map((c) =>
+            `${c.cases}\t${c.libelle}\t${c.valeur.statut === 'refuse' ? '◇' : String(c.valeur.valeur)}`).join('\n');
+          void navigator.clipboard?.writeText(texte)
+            .then(() => signaler('Montants copiés, une case par ligne.'), () => signaler('Copie refusée par le navigateur.'));
+        }}>
+          Copier les montants
+        </button>
+      </div>
 
       {/* Aucune date : l'échéance de dépôt d'un franchisé n'est pas sourcée. */}
       {enFranchise && (
