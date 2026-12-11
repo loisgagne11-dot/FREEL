@@ -341,6 +341,18 @@ describe('TVA d’un redevable', () => {
     expect(decembre?.montant).toMatchObject({ statut: 'hypothese', valeur: 800 });
   });
 
+  /* Lot 68 : le pied de la CA12 lit la case 56, acomptes déduits. Il lisait
+     le solde avant eux, et mai annonçait à payer ce que juillet et décembre
+     avaient réglé — compté deux fois avec les obligations d'acompte. */
+  it('annonce pour la CA12 la case 56, après les acomptes payés et dus', () => {
+    const f = {
+      ...redevable({}, [recette('a', '2025-03-10', 10_000, { tvaCollectee: euros(2000) }), avecTva('b', '2026-03-10', 20_000)]),
+      echeances: [echeance('j', { nature: 'tva', echeanceLe: dateISO('2026-07-24'), montant: euros(1100), payeeLe: dateISO('2026-07-20') })]
+    };
+    // 2026 : 4 000 de TVA − juillet 1 100 (payé) − décembre 800 (dû) = 2 100.
+    expect(parId(f, '2026-11-20', 'ca12-2026')?.montant).toMatchObject({ statut: 'hypothese', valeur: 2100 });
+  });
+
   /*
    * Lot 67 (8/12) : une facture émise en franchise, encaissée après le
    * passage à la TVA, n'a pas de TVA saisie. Le dossier la comptait pour zéro
