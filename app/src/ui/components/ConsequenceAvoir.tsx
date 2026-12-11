@@ -1,4 +1,5 @@
 import type { DateISO, Euros } from '../../domain/types';
+import { partsDe, type TvaEnDedans } from '../../domain/calculs/tvaEnDedans';
 import { montantsDeLaFacture } from '../../domain/calculs/facturier';
 import { dateCourte, eur } from '../format';
 import { Montant } from './Montant';
@@ -22,6 +23,7 @@ export function ConsequenceAvoir(
     readonly recette: {
       readonly montant: Euros;
       readonly tvaCollectee?: Euros | null;
+      readonly tvaEnDedans?: TvaEnDedans | null;
       readonly clientNom: string;
       readonly numero: string;
       readonly encaisseeLe: DateISO | null;
@@ -39,9 +41,15 @@ export function ConsequenceAvoir(
   const client = r.clientNom !== '' ? r.clientNom : 'ce client';
   // Le montant tel qu'il a circulé : TTC quand il y a une TVA, avec le
   // hors-taxe qui, lui, se déclare.
-  const montant = m.tva !== null && m.tva > 0 && m.ttc !== null
-    ? <><Montant>{eur(m.ttc)}</Montant> TTC (<Montant>{eur(m.ht)}</Montant> HT)</>
-    : <Montant>{eur(m.ht)}</Montant>;
+  // TVA à ta charge (lot 69 bis) : l'avoir la reprend — le reçu, dont le
+  // hors-taxes qui se déclare ; dire le reçu seul ferait baisser le chiffre
+  // d'affaires de 1 200 € quand il baisse de 1 000.
+  const p = r.tvaEnDedans == null ? null : partsDe(r);
+  const montant = p !== null
+    ? <><Montant>{eur(r.montant)}</Montant> (<Montant>{eur(p.ht)}</Montant> HT, dont <Montant>{eur(p.tva ?? 0)}</Montant> de TVA à ta charge)</>
+    : m.tva !== null && m.tva > 0 && m.ttc !== null
+      ? <><Montant>{eur(m.ttc)}</Montant> TTC (<Montant>{eur(m.ht)}</Montant> HT)</>
+      : <Montant>{eur(m.ht)}</Montant>;
 
   if (r.encaisseeLe !== null) {
     return (

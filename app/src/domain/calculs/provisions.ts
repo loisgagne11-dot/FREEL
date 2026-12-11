@@ -121,9 +121,8 @@ export interface Echeance {
    * un solde de CA12 payé en juillet se rangeait sur l'acompte de juillet.
    *
    * Absent, le mois de la date décide, vers UNE obligation (la limite la plus
-   * proche). Même précédent qu'`exercice` : aucune donnée existante ne change
-   * de sens, une version antérieure recopie l'élément entier et retrouve son
-   * ancien comportement — pas de nouvelle version de schéma.
+   * proche). Schéma 36 : une version antérieure rangerait encore le paiement
+   * au mois de sa date ; elle refuse le dossier (voir `VERSION_SCHEMA`).
    */
   readonly obligation?: string | undefined;
   /**

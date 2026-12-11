@@ -116,8 +116,16 @@ export type { PieceAFournir };
  * d'impôt (`pensionsAlimentaires`, `reductionsImpot`, `creditsImpot`). Une
  * version antérieure calculerait l'impôt sans eux — puis, au premier renvoi,
  * les effacerait. Elle doit refuser le dossier.
+ *
+ * 36 (lot 69 bis) : la TVA à ta charge (`Recette.tvaEnDedans`) et le lien d'un
+ * paiement de TVA à son obligation (`Echeance.obligation`). Les éléments de
+ * liste sont recopiés entiers, rien ne s'efface ; mais une version antérieure
+ * compterait le reçu comme chiffre d'affaires, supposerait une seconde fois la
+ * TVA en provision et rangerait le paiement au mois de sa date — une CA12 et
+ * une déclaration URSSAF fausses, sans rien dire. Elle doit refuser le dossier.
+ * Aucune migration : les deux champs sont facultatifs, et absents avant.
  */
-export const VERSION_SCHEMA = 35 as const;
+export const VERSION_SCHEMA = 36 as const;
 /** Cinq semaines de cinq jours ouvrés : ce que le propriétaire prend (6/12). */
 export const JOURS_DE_REPOS_PAR_DEFAUT = 25;
 export const CLE_STOCKAGE = 'freel.faits.v1' as const;
@@ -526,9 +534,8 @@ export interface Recette {
    * La TVA prise en dedans du prix reçu (lot 69 bis, `calculs/tvaEnDedans`) :
    * le geste « TVA à ta charge » sur une prestation d'après le passage
    * encaissée sans TVA. Le montant et le document ne bougent pas ; le
-   * hors-taxes et la TVA se dérivent (`partsDe`). Pas de nouvelle version de
-   * schéma — précédent d'`Echeance.exercice` : facultatif, absent partout
-   * avant, et une version antérieure recopie l'élément entier.
+   * hors-taxes et la TVA se dérivent (`partsDe`). Schéma 36 : voir
+   * `VERSION_SCHEMA`.
    */
   readonly tvaEnDedans?: TvaEnDedans | null;
   /** Recette globalisée en fin de journée, sans identité de client. */

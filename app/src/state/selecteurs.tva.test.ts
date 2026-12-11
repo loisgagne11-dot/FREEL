@@ -9,7 +9,9 @@ import { aTraiter } from './selecteurs.aTraiter';
 import { regimeTvaAu } from './selecteurs.achats';
 import { dossierTvaDuTrimestre } from './selecteurs.argent';
 import { emetteurDe } from './selecteurs.facture';
-import { montantDeclaration, montantDuDossierTva } from './selecteurs.obligations';
+import { casesDeTva, montantDeclaration, montantDuDossierTva } from './selecteurs.obligations';
+import { livreRecettesCsv } from '../domain/calculs/livreRecettesCsv';
+import { poidsParClientEntre } from './selecteurs.activite';
 
 /*
  * Prestations de services (BNC) : franchise 37 500 €, seuil majoré 41 250 €.
@@ -386,5 +388,39 @@ describe('TVA à ta charge', () => {
     expect(caEncaisseAnnee(f, 2026)).toBeCloseTo(caEncaisseAnnee(g, 2026), 2);
     expect(tvaAReverserDe(f)).toBeCloseTo(tvaAReverserDe(g), 2);
     expect(solde(f)).toBe(solde(g));
+  });
+});
+
+/**
+ * LES LECTEURS DE LA TVA À TA CHARGE (lot 69 bis) : chacun tombe sous sa
+ * mutation. Une facture émise par FREEL en franchise porte des lignes à 0 % :
+ * elles décrivent le document, pas la taxe due.
+ */
+describe('TVA à ta charge, ses lecteurs', () => {
+  const base = chaqueMois(9);
+  const fixee = recette('2026-10-05', 1200, {
+    clientNom: 'Client démo', tvaCollectee: euros(0),
+    lignes: [{ designation: 'Mission', quantite: 1, prixUnitaireHt: euros(1200), tauxTva: ratio(0) }],
+    tvaEnDedans: { taux: 0.2, le: dateISO('2026-10-20') }
+  });
+  const f = faits({ recettes: [...base, fixee] });
+
+  it('porte en 5A, au taux normal, 1 000 € de base et 200 € de taxe malgré des lignes à 0 %', () => {
+    const c = casesDeTva(f, 'ca3', dateISO('2026-10-01'), dateISO('2026-10-31'), dateISO('2026-11-10'));
+    const cases = c.groupes.flatMap((g) => g.cases);
+    const a1 = cases.filter((x) => /^(A1|08)$/u.test(x.cases)).map((x) => (x.valeur.statut === 'refuse' ? null : x.valeur.valeur));
+    // A1 (opérations imposables), puis 08 : base et taxe.
+    expect(a1).toEqual([1000, 1000, 200]);
+  });
+
+  it('écrit au livre 1 000 € hors taxes et 200 € de TVA', () => {
+    const csv = livreRecettesCsv([fixee]);
+    const ligne = csv.split('\r\n').find((l) => l.includes(fixee.numero)) ?? '';
+    expect(ligne).toMatch(/;1000,00;200,00;/u);
+  });
+
+  it('compte le hors-taxes au poids du client', () => {
+    const poids = poidsParClientEntre(faits({ recettes: [fixee] }), mois('2026-10'), mois('2026-10'));
+    expect(poids[0]?.montant).toBe(1000);
   });
 });
