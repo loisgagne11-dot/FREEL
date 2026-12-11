@@ -694,6 +694,20 @@ l'affichage et la reprise.
 | TVA : calendrier de la CA3 (entreprise individuelle par initiale), fin du régime simplifié au 01/01/2027 ; TVA autoliquidée d'un franchisé à la date de la CA3, en hypothèse dite | ◐ 20/11 — calculé (CIBS A161-29, CA12 au 04/05/2027 puis CA3 trimestrielle, mensuelle sur option ; acomptes au-delà de 1 000 €, sans jour inventé) et à l'écran (lot 53, phase 3 : ligne, frise, dossier, « date calculée »). Le régime de 2026 (`regimeTva`) et l'option mensuelle (`ca3Mensuelle`) se règlent dans Réglages › Fiscal, le nom de l'exploitant au Profil (lot 41). CGI 269 et les articles 66 et 196 de la directive cités sans avoir été ouverts : Légifrance et EUR-Lex refusent la lecture automatisée |
 | Barèmes restants de L10 : profil CIPAV (demande un type d'activité au schéma), plafond de revenu fiscal de référence du versement libératoire, seuils de TVA spécifiques ; mention de franchise : **faite au lot 46** (datée, sources divergentes, revérification avant le 01/01/2027) | ⬜ |
 
+### État de reprise (11/12, soir) — à lire en premier par la session qui reprend
+
+**Ce bloc vit sur la branche `claude/orchestration-redesign-screens-0ee3sz-lot69`** (PR du lot 69, brouillon, « à fusionner après #414 »), créée depuis la pointe du lot 68. #411, #413 et #414 sont prêtes (« tu peux fusionner » dit), non fusionnées au 11/12 au soir ; le propriétaire fusionne dans l'ordre.
+
+**Fait** : lot 68 livré sur #414 (ligne 30 quater) — cases de la CA12 et de la CA3 à l'euro, pied au centime sur les mêmes filtres (`aPayerExact`), acomptes sur la case 57 de N−1, panneau des lignes sur la période de l'obligation, A3 Union et hors Union, acompte et CFE en trois lignes. BOFiP lu pour le 69 (voir le bloc suivant, point 2) : version du 01/07/2026, « à compter de la date dudit dépassement » ; **réserve** : version en vigueur à fin 2025 non relue.
+
+**Reste, dans l'ordre** :
+1. **Lot 69** : d'abord lire, dans l'historique de `https://bofip.impots.gouv.fr/bofip/1079-PGP.html/identifiant%3DBOI-TVA-DECLA-40-10-20-20260701`, la version en vigueur au dépassement du propriétaire (fin 2025 ; l'agent web a indiqué une version du 18/01/2023, `…identifiant%3DBOI-TVA-DECLA-40-10-20-20230118`, et la loi de finances 2025 a pu changer la règle entre les deux). Elle décide : bascule au mois ou à la date, et critère prestation (fait générateur) ou encaissement — ce qui touche aussi le filtre de `montantDuDossierTva` (lot 67). Puis le plan du bloc suivant (point 2). Conseiller avant de coder.
+2. 43 ter avant juin 2027 ; 60, 61, 62 ⏸ (décisions 22, 23) ; 47 ⏸.
+
+**Pièges** : les pieds d'obligation de TVA lisent `aPayerExact` (au centime), jamais la case arrondie — le test « obligations contre Trésorerie » (`Pilote.echeances.test.ts`) tombe sinon. `docs/design/captures-app/` est ignoré par git : les captures de l'application se regénèrent (`node scripts/capturer-app.mjs --ecran=declarer`, scènes `declarer*` sur des données fictives) et se relisent, elles ne se committent pas. Aucun `Co-Authored-By` nommant un modèle. Aucune donnée réelle dans le dépôt.
+
+**Lignée** : session du 11/12 au niveau 5 sur 8 ; relève à ≈ 250 000 jetons.
+
 ### État de reprise (11/12) — à lire en premier par la session qui reprend
 
 **Ce bloc vit sur la branche `claude/orchestration-redesign-screens-0ee3sz-lot68`** (PR **#414**, brouillon, « à fusionner après #413 ») : `git fetch origin` puis `git checkout` de cette branche. #411 et #413 sont prêtes (« tu peux fusionner » dit), non fusionnées au 11/12.
