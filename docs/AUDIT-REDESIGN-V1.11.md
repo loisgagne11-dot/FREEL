@@ -2036,3 +2036,11 @@ Référence : `design/direction/declarer.html` (planche validée le 11/12, déci
 | Obligations › dossier d'un acompte de TVA | Un montant | Calcul en trois lignes (A de la planche), lien « Voir la CA12 N−1 » | ✅ |
 | Obligations › dossier de la CFE | Montant de l'avis | Calcul au douzième en trois lignes (D de la planche) ; phrase sur la 1447-C sans montant | ✅ |
 | Boutons « Marquer déposée », « Copier les montants » de la planche | — | « Marquer déposée » reste au dossier, où il était ; « Copier les montants » au pied du panneau, une case par ligne, une case refusée copiée « ◇ », jamais 0 | ✅ |
+
+## Lot 69 (11/12) — le passage à la TVA
+
+| Zone | Avant | Après | État |
+|---|---|---|---|
+| Trésorerie › seuils, phrase de redevabilité | « Redevable de la TVA depuis le 1ᵉʳ {mois} — le seuil majoré a été franchi ce mois-là. » | Le jour exact, et la règle : « Depuis 2025, la franchise cesse à la date du dépassement, plus au premier du mois (CGI 293 B, III) ; tes prestations de ce mois-là la portent, celles d'avant non. » Même dessin | ✅ texte seul, aucun changement de mise en page |
+| Réglages › fiscal, aide du champ « Option pour la TVA » | Le mois | Le jour du dépassement et le mois des prestations | ✅ texte seul |
+| Obligations › motif d'abstention de la CA12 | « N encaissements reçus depuis ton passage… » | « N prestations d'après ton passage… », et la phrase sur le mois pris à l'émission quand il n'est pas dit | ✅ texte seul |

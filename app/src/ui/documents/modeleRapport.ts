@@ -6,7 +6,7 @@ import { eur, formaterJours } from '../format';
 import { deMoisAMois, libellePeriode } from '../screens/Activite.analyse.lecture';
 import { jourEtMoisLong } from '../screens/Activite.missions.titre';
 import { signeDe } from '../screens/Obligations.lecture';
-import { moisEtAnnee } from '../screens/Tresorerie.lecture';
+import { jourMoisAnnee, moisEtAnnee } from '../screens/Tresorerie.lecture';
 
 /**
  * Le rapport de synthèse mis en mots (lot 66) : tout le texte du PDF, et
@@ -201,7 +201,7 @@ function blocSeuils(r: RapportDeSynthese, faits: Faits): BlocRapport {
       : a.valeur.cas === 'sous_franchise' ? 'Tu restes en franchise : pas de TVA à collecter.'
         : a.valeur.cas === 'perte_franchise'
           ? `Franchise perdue à compter du 1er ${moisEtAnnee(a.valeur.depuis)} : l’encaissé a dépassé la franchise simple, sans atteindre le seuil majoré.`
-          : `Redevable de la TVA depuis le 1er ${moisEtAnnee(a.valeur.depuis)}.`;
+          : `Redevable de la TVA depuis le ${jourMoisAnnee(a.valeur.depuisLe)}.`;
     lignes.push({
       libelle: `Franchise de TVA — ${eur(franchise.seuil)}`,
       valeur: `${eur(franchise.encaisse)} encaissés`,

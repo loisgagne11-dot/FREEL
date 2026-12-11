@@ -36,7 +36,7 @@ import { type EtatDePiece, type PieceAFournir, etatDePiece } from '../domain/cal
 import { tauxImpotEtContributions } from '../domain/bareme';
 import type { Faits } from './schema';
 import {
-  caEncaisseAnnee, debutTvaEffectif, periodesUrssafEffectives, recettesEncaissees, regimeDe, regimeTvaAu, sousAcreLe, vlAu
+  caEncaisseAnnee, debutTvaEffectif, periodesUrssafEffectives, recettesEncaissees, regimeDe, regimeTvaAu, regimeTvaDeRecette, sousAcreLe, vlAu
 } from './selecteurs';
 import { dossierTvaDuTrimestre } from './selecteurs.dossierTva';
 import type { DossierTva } from '../domain/calculs/dossierTva';
@@ -325,33 +325,50 @@ function des(faits: Faits, jusquA: Mois, aujourdhui: DateISO): readonly Prevue[]
  * Le montant d'un dossier de TVA, ou l'abstention quand il ne se calcule pas.
  *
  * Une facture émise en franchise n'a pas de TVA saisie, et c'est juste —
- * jusqu'au jour où le seuil est franchi. Encaissée APRÈS ce passage, elle
+ * jusqu'au jour où le seuil est franchi. Une PRESTATION d'après ce passage
  * doit la TVA, que la facture l'ait portée ou non. Le dossier comptait ces
  * encaissements pour zéro : l'année du dépassement d'un utilisateur réel
  * s'estimait à « ≈ 0 € », la CA12 comme la base des acomptes de l'année
  * suivante, que l'application taisait du même coup (lot 67, 8/12). On
  * s'abstient, en nommant les pièces (invariant 3).
  *
- * Le passage se lit au mois (`regimeTvaAu`) : un encaissement de franchise
- * reçu le même mois, avant le franchissement, est compté parmi les pièces à
- * vérifier — une de trop plutôt qu'une TVA perdue.
+ * Le passage se lit au mois de la PRESTATION (`regimeTvaDeRecette`, lot 69),
+ * plus à celui de l'encaissement : la mission de novembre réglée en
+ * décembre, après un dépassement en décembre, n'est pas grevée de la taxe
+ * (BOI-TVA-DECLA-40-10-20, § 160), et le lot 67 s'abstenait à tort sur elle.
+ * Quand le mois de prestation n'est pas dit, il est pris à l'émission, et le
+ * motif le dit.
  */
 export function montantDuDossierTva(
   faits: Faits, d: DossierTva, base: Omit<Extract<Resolution<Euros>, { statut: 'hypothese' }>, 'valeur' | 'statut'>
 ): Resolution<Euros> {
-  const inconnues = d.encaissementsSansTva.filter((p) => regimeTvaAu(faits, moisDe(p.encaisseeLe)) === 'assujetti');
+  const recettes = new Map(faits.recettes.map((r) => [r.id, r]));
+  const lues = d.encaissementsSansTva.map((p) => {
+    const r = recettes.get(p.id);
+    return {
+      p,
+      lu: r === undefined
+        ? { regime: regimeTvaAu(faits, moisDe(p.encaisseeLe)), moisDit: false }
+        : regimeTvaDeRecette(faits, r)
+    };
+  });
+  const inconnues = lues.filter((x) => x.lu.regime === 'assujetti');
   if (inconnues.length > 0) {
     // Trois pièces au plus : une année entière sans TVA saisie en listait onze.
     const jj = (d: DateISO): string => `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}`;
-    const nommees = inconnues.slice(0, 3).map((p) => `n° ${p.numero} encaissée le ${jj(p.encaisseeLe)}`);
+    const nommees = inconnues.slice(0, 3).map(({ p }) => `n° ${p.numero} encaissée le ${jj(p.encaisseeLe)}`);
     const reste = inconnues.length > 3 ? ` et ${inconnues.length - 3} autre${inconnues.length > 4 ? 's' : ''}` : '';
     const passage = debutTvaEffectif(faits);
+    const devine = inconnues.some((x) => !x.lu.moisDit)
+      ? ' Le mois de prestation n’étant pas dit sur la facture, il est pris à son émission : '
+        + 'une facture émise après le passage pour une prestation d’avant ne doit pas la TVA.'
+      : '';
     return {
       statut: 'refuse',
-      motif: `${inconnues.length > 1 ? `${inconnues.length} encaissements reçus` : 'Un encaissement reçu'} depuis ton passage à la TVA`
+      motif: `${inconnues.length > 1 ? `${inconnues.length} prestations` : 'Une prestation'} d’après ton passage à la TVA`
         + `${passage === null ? '' : ` (${nomDuMois(passage)} ${passage.slice(0, 4)})`} `
         + `${inconnues.length > 1 ? 'n’ont' : 'n’a'} pas de TVA connue (${nommees.join(', ')}${reste}). `
-        + 'Si elle y était due, le montant ne se calcule pas sans elle.'
+        + 'Si elle y était due, le montant ne se calcule pas sans elle.' + devine
     };
   }
   return { statut: 'hypothese', valeur: d.aPayer, ...base };

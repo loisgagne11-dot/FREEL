@@ -17,6 +17,12 @@ export const moisSeul = (m: Mois | DateISO): string => MOIS_LONGS[rangDuMois(m)]
 /** « mai 2027 » : le mois qui limite se dit avec son année, il est souvent l'an prochain. */
 export const moisEtAnnee = (m: Mois): string => `${moisSeul(m)} ${m.slice(0, 4)}`;
 
+/** « 20 septembre 2026 », « 1ᵉʳ janvier 2027 ». */
+export const jourMoisAnnee = (d: string): string => {
+  const j = Number(d.slice(8, 10));
+  return `${j === 1 ? '1ᵉʳ' : String(j)} ${moisEtAnnee(d.slice(0, 7) as Mois)}`;
+};
+
 /** « Juillet » en tête de phrase. */
 export const capitale = (t: string): string => t.charAt(0).toUpperCase() + t.slice(1);
 

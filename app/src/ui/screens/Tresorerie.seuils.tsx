@@ -8,7 +8,7 @@ import type { DateISO, Mois } from '../../domain/types';
 import { AnneauSeuil } from '../components/AnneauSeuil';
 import { Montant } from '../components/Montant';
 import { eur } from '../format';
-import { moisEtAnnee } from './Tresorerie.lecture';
+import { jourMoisAnnee, moisEtAnnee } from './Tresorerie.lecture';
 import tr from './Tresorerie.module.css';
 
 /**
@@ -144,10 +144,12 @@ function Redevabilite({ a }: { readonly a: ReturnType<typeof seuilsDeLAnnee>['se
   }
   return (
     <p className={tr.sousTitre}>
-      <span className={tr.alerte}>▲ Redevable de la TVA depuis le 1ᵉʳ {mois}</span> —{' '}
+      <span className={tr.alerte}>▲ Redevable de la TVA depuis le {jourMoisAnnee(etat.depuisLe)}</span> —{' '}
       {etat.motif === 'annee_precedente'
         ? 'l’encaissé de l’an dernier avait déjà dépassé la franchise : cette année n’en a jamais eu.'
-        : 'le seuil majoré a été franchi ce mois-là.'}
+        : 'l’encaissement de ce jour a fait franchir le seuil majoré. Depuis 2025, la franchise cesse '
+          + 'à la date du dépassement, plus au premier du mois (CGI 293 B, III) ; tes prestations '
+          + 'de ce mois-là la portent, celles d’avant non.'}
     </p>
   );
 }

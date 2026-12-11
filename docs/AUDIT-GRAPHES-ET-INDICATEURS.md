@@ -1541,3 +1541,14 @@ Une source : `casesDeDeclaration` (`domain/calculs/casesDeDeclaration.ts`), lue 
 | CA12 d'un franchisé de toute l'année | panneau des lignes | — | « Aucune CA12 à déposer », sans cases à zéro |
 | Acompte de TVA : base × part = à payer | Obligations › dossier de l'acompte | Un montant, sans calcul | Trois lignes ; lien vers la CA12 de N−1 |
 | CFE : avis N−1 × m/12 = de côté | Obligations › dossier de la CFE | Rien (seule la Trésorerie le disait) | Trois lignes, mêmes sélecteurs que la Trésorerie (`cfeAuDouzieme`, `cfeDueSansReference`) ; la 1447-C dite sans montant |
+
+## Lot 69 (11/12) — le passage à la TVA, au jour et à la prestation
+
+| Indicateur | Écran | Avant | Après |
+|---|---|---|---|
+| « Redevable de la TVA depuis le … » | Trésorerie › seuils, rapport annuel | « depuis le 1ᵉʳ {mois} » | Au jour de l'encaissement qui fait franchir le seuil majoré (« depuis le 20 septembre 2026 »), règle et source dites (CGI 293 B, III ; rescrit BOI-RES-TVA-000198) ; « 1ᵉʳ janvier » pour une franchise perdue par l'an passé |
+| « La TVA est due depuis … » | Réglages › fiscal | Le mois | Le jour, puis le mois des prestations qui la portent |
+| TVA à reverser (provision) | Versable, enveloppes, composition, dette | Une prestation d'après le passage encaissée sans TVA comptait pour zéro | + reçu × 20/120 pour chacune (client en France) ; dépenses déduites au jour de paiement, plus au mois |
+| TVA déductible (case 20 / dossier) | Obligations, Argent › TVA | Toute dépense du mois du dépassement | Seules celles payées à partir du jour du dépassement |
+| Montant de la CA12 de l'année du passage | Obligations, Pilote | Refus dès qu'un encaissement d'après le passage était sans TVA | Refus seulement pour une PRESTATION d'après le passage ; mois de prestation pris à l'émission quand il n'est pas dit, et le motif le dit |
+| Compteur « factures sans TVA » | À traiter | Au mois d'émission | Au mois de prestation |

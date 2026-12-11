@@ -1,7 +1,7 @@
 import { useId, type ReactNode } from 'react';
 import { useFaits } from '../../state/store';
 import {
-  moisCourant, periodesUrssafEffectives, tvaDueDepuisDe, vlAu
+  moisCourant, periodesUrssafEffectives, tvaDueDepuisDe, tvaDueLeDe, vlAu
 } from '../../state/selecteurs';
 import { estUtilisable, mois, moisDe, type Resolution } from '../../domain/types';
 import {
@@ -9,6 +9,7 @@ import {
   tauxAbattement, tauxCfp, tauxCotisations, tauxVersementLiberatoire
 } from '../../domain/bareme';
 import { dateCourte, eur, moisLong, pct } from '../format';
+import { jourMoisAnnee } from './Tresorerie.lecture';
 import { Champ } from '../components/Champ';
 import { emetteurDe } from '../../state/selecteurs.facture';
 import { Bareme } from './Config.bareme';
@@ -91,7 +92,7 @@ function Declaration() {
           libelle="Option pour la TVA depuis (facultatif)"
           aide={tvaDue === null
             ? 'Le franchissement des seuils est détecté d’après tes encaissements. Ne renseigne ce mois que si tu as choisi la TVA avant d’y être tenu.'
-            : `D’après tes encaissements, la TVA est due depuis ${moisLong(tvaDue)} : tes factures la portent depuis. Ne renseigne ce mois que pour une option antérieure.`}
+            : `D’après tes encaissements, la TVA est due depuis le ${jourMoisAnnee(tvaDueLeDe(faits) ?? `${tvaDue}-01`)}, jour du dépassement : tes factures la portent depuis les prestations de ${moisLong(tvaDue).toLowerCase()}. Ne renseigne ce mois que pour une option antérieure.`}
         >
           <input id={`${idChamp}-tva`} type="month" value={entreprise.tvaDepuis ?? ''}
             onChange={(e) => modifier({

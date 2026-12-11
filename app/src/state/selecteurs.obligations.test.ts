@@ -394,7 +394,7 @@ describe('TVA d’un redevable', () => {
       const cinq = ['10', '11', '12', '13', '14'].map((j) => recette(`r${j}`, `2025-10-${j}`, 1000));
       const o = parId(passage(cinq), '2026-11-20', 'ca12-2025');
       const motif = o?.montant?.statut === 'refuse' ? o.montant.motif : '';
-      expect(motif).toMatch(/^5 encaissements reçus depuis ton passage à la TVA \(septembre 2025\)/u);
+      expect(motif).toMatch(/^5 prestations d’après ton passage à la TVA \(septembre 2025\)/u);
       expect(motif).toMatch(/n° r12 encaissée le 12\/10\/2025 et 2 autres\)/u);
       expect(motif).not.toMatch(/r13/u);
     });
@@ -405,6 +405,25 @@ describe('TVA d’un redevable', () => {
         recette('b', '2025-10-06', 3000, { tvaCollectee: euros(600) })
       ]), '2026-11-20', 'ca12-2025');
       expect(o?.montant).toMatchObject({ statut: 'hypothese', valeur: 600 });
+    });
+
+    /*
+     * Lot 69 : la PRESTATION décide, pas l'encaissement (BOI-TVA-DECLA-40-10-20,
+     * § 160). La mission d'août réglée en octobre, après un passage en
+     * septembre, n'est pas grevée : le lot 67 s'abstenait à tort sur elle.
+     * Ranger de nouveau au mois d'encaissement fait tomber ce test.
+     */
+    it('ne s’abstient pas pour la prestation d’avant le passage, encaissée après', () => {
+      const o = parId(passage([
+        recette('a', '2025-10-06', 3000, { emiseLe: dateISO('2025-09-02'), moisFacture: mois('2025-08') }),
+        recette('b', '2025-10-06', 3000, { tvaCollectee: euros(600) })
+      ]), '2026-11-20', 'ca12-2025');
+      expect(o?.montant).toMatchObject({ statut: 'hypothese', valeur: 600 });
+    });
+
+    it('dit quand le mois de prestation est pris à l’émission, faute d’être saisi', () => {
+      const o = parId(passage([recette('a', '2025-10-06', 3000, { emiseLe: dateISO('2025-09-02') })]), '2026-11-20', 'ca12-2025');
+      expect(o?.montant?.statut === 'refuse' ? o.montant.motif : '').toMatch(/pris à son émission/u);
     });
 
     it('appelle quand même les acomptes de l’année suivante, montant en abstention', () => {

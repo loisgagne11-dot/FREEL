@@ -1349,7 +1349,8 @@ function BrouillonDuMois(
    * le haut des factures émises ailleurs lit le même.
    */
   const brouillons = useMemo(() => brouillonsDeFacture(faits, mois), [faits, mois]);
-  const enFranchise = emetteurDe(faits).enFranchise;
+  // Au mois des brouillons, pas au jour (lot 69 : voir `emetteurDe`).
+  const enFranchise = emetteurDe(faits, new Date(), mois).enFranchise;
 
   if (brouillons.length === 0) return null;
 

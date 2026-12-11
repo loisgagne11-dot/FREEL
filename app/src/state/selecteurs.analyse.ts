@@ -45,7 +45,7 @@ import type { Faits } from './schema';
 import { premierMoisConnu } from './selecteurs.debut';
 import { type Periode, bornesDeLaPeriode } from './selecteurs.periode';
 import {
-  dateDuJour, moisCourant, periodesUrssafEffectives, provisionIrDe, recettesEncaissees, regimeTvaAu,
+  dateDuJour, moisCourant, periodesUrssafEffectives, provisionIrDe, recettesEncaissees, regimeTvaLe,
   soldeEstSuivi, sousAcreLe, tauxImpotAu, vlAu
 } from './selecteurs';
 import { moisEnChiffres, planningDuMois, tauxCotisationsAu } from './selecteurs.activite';
@@ -123,7 +123,7 @@ export function coutReelDeDepense(
   faits: Faits, d: Depense
 ): { readonly cout: number; readonly tvaDue: number } {
   if (d.payeeLe === null) return { cout: 0, tvaDue: 0 };
-  const regimeTva = regimeTvaAu(faits, d.payeeLe.slice(0, 7) as Mois);
+  const regimeTva = regimeTvaLe(faits, d.payeeLe);
   const tva = tvaDeDepense(d, { regimeTva, banqueSynchronisee: soldeEstSuivi(faits) });
   const tvaDue = regimeTva === 'franchise' ? tva.aAutoliquider : 0;
   return { cout: d.montantTtc - tva.recuperable + tvaDue, tvaDue };

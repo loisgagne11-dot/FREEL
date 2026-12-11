@@ -337,7 +337,10 @@ describe('état de l\'écran Pilote', () => {
 
   const auBareme = (modifications: Partial<Faits> = {}) => faits({
     soldeInitial: euros(60000),
-    recettes: [recette('a', 60000, '2026-07-10')],
+    // TVA dite nulle : ces 60 000 € d'un coup franchissent le seuil majoré,
+    // et sans TVA connue la provision en supposerait 10 000 € (lot 69). Ce
+    // test porte sur l'impôt seul.
+    recettes: [{ ...recette('a', 60000, '2026-07-10'), tvaCollectee: euros(0) }],
     ...FOYER_SANS_ALLEGEMENT, partsFiscales: 1,
     autresRevenusFoyer: euros(0),
     versementPerDeductible: euros(0),

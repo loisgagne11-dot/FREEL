@@ -24,7 +24,7 @@ import {
   regimeDeLaFacture, totaux
 } from '../domain/calculs/facture';
 import { prochainNumero } from '../domain/calculs/numerotation';
-import { emiseParFreel } from '../domain/calculs/emission';
+import { emiseParFreel, moisFactureDe } from '../domain/calculs/emission';
 import {
  type FactureSuivie, type StatutFacture,
   encoursDe, suivre
@@ -39,8 +39,17 @@ import {
   FORMULE_PAR_DEFAUT, echeanceDe
 } from '../domain/calculs/delaiPaiement';
 
-/** L'émetteur, tel qu'il doit figurer sur une facture. */
-export function emetteurDe(faits: Faits, maintenant: Date = new Date()): Emetteur {
+/**
+ * L'émetteur, tel qu'il doit figurer sur une facture.
+ *
+ * `moisPrestation` : le mois que la facture couvre. C'est LUI qui décide si
+ * elle porte la TVA, pas le jour où on la rédige (lot 69) : la facture de
+ * novembre émise le 5 décembre, après un dépassement en décembre, partait
+ * avec 20 % — et la TVA portée sur une facture est due du seul fait de sa
+ * mention (CGI 283-3). Un document client faux et une dette créée. Sans
+ * mois (réglages, aperçu), le mois du jour.
+ */
+export function emetteurDe(faits: Faits, maintenant: Date = new Date(), moisPrestation: Mois | null = null): Emetteur {
   const e = faits.entreprise;
   const debutTva = debutTvaEffectif(faits);
   return {
@@ -53,7 +62,7 @@ export function emetteurDe(faits: Faits, maintenant: Date = new Date()): Emetteu
     // La même source que la TVA déductible des dépenses : l'option saisie ou
     // le franchissement des seuils. Au franchissement, les factures portent la
     // TVA d'elles-mêmes — ce que promet le handoff.
-    enFranchise: debutTva === null || dateDuJour(maintenant).slice(0, 7) < debutTva,
+    enFranchise: debutTva === null || (moisPrestation ?? dateDuJour(maintenant).slice(0, 7)) < debutTva,
     // Ils existaient au schéma et n'atteignaient jamais le document : la
     // facture partait sans dire où payer.
     optionTvaDebits: e.optionTvaDebits,
@@ -122,7 +131,7 @@ export function reediterFacture(faits: Faits, numero: string): ReeditionFacture 
     };
   }
 
-  return factureDepuisRecette(recette, emetteurDe(faits), destinataireDe(client));
+  return factureDepuisRecette(recette, emetteurDe(faits, new Date(), moisFactureDe(recette)), destinataireDe(client));
 }
 
 export interface EtatFacture {

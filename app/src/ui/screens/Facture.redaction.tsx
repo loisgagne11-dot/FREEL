@@ -168,7 +168,7 @@ export function NouvelleFacture(
   const facture: FactureDomaine = useMemo(() => ({
     numero,
     emiseLe: /^\d{4}-\d{2}-\d{2}$/.test(emiseLe) ? dateISO(emiseLe) : dateISO('1970-01-01'),
-    emetteur: emetteurDe(faits),
+    emetteur: emetteurDe(faits, new Date(), moisFacture),
     destinataire: client === undefined
       ? {
         nom: clientNom, adresse: '', siret: '', pays: '', tvaIntracom: '',
@@ -177,7 +177,7 @@ export function NouvelleFacture(
       : destinataireDe(client),
     lignes,
     referenceCommande
-  }), [numero, emiseLe, faits, client, clientNom, lignes, referenceCommande]);
+  }), [numero, emiseLe, faits, moisFacture, client, clientNom, lignes, referenceCommande]);
 
   const etat = useMemo(() => etatFacture(facture), [facture]);
   // Une suite que FREEL ne sait pas lire n'émet rien : voir `formeDeLaSuite`.

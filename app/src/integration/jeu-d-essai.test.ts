@@ -298,7 +298,7 @@ describe('le suivi des seuils de TVA', () => {
   it('est en franchise avant le franchissement, redevable depuis juin ensuite', () => {
     expect(statut(faitsAu(jeu, le(2026, 5, 15)), le(2026, 5, 15)).cas).toBe('sous_franchise');
     expect(statut(jeu, le(2026, 12, 15))).toEqual({
-      cas: 'redevable', depuis: '2026-06', motif: 'annee_en_cours'
+      cas: 'redevable', depuis: '2026-06', depuisLe: '2026-06-26', motif: 'annee_en_cours'
     });
   });
 
@@ -307,7 +307,7 @@ describe('le suivi des seuils de TVA', () => {
   // la Saint-Sylvestre, où l'écran annonçait un retour en franchise.
   it('reste redevable le 2 janvier, par le chiffre d’affaires de l’année écoulée', () => {
     expect(statut(auPassageDeLAnnee(), le(2027, 1, 2))).toEqual({
-      cas: 'redevable', depuis: '2027-01', motif: 'annee_precedente'
+      cas: 'redevable', depuis: '2027-01', depuisLe: '2027-01-01', motif: 'annee_precedente'
     });
   });
 });

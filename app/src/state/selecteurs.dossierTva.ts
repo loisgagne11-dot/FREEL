@@ -9,7 +9,6 @@
  */
 
 import type { DateISO } from '../domain/types';
-import { moisDe } from '../domain/types';
 import type { ContexteDepenses } from '../domain/calculs/depenses';
 import { tvaDeDepense } from '../domain/calculs/depenses';
 import { baseHtAutoliquidee } from '../domain/calculs/depenses.tva';
@@ -18,7 +17,7 @@ import {
   ventilationParTaux
 } from '../domain/calculs/dossierTva';
 import type { Depense, Faits } from './schema';
-import { moisCourant, regimeTvaAu, soldeEstSuivi } from './selecteurs';
+import { dateDuJour, regimeTvaLe, soldeEstSuivi } from './selecteurs';
 
 /**
  * Le contexte d'une dépense : régime à sa date de paiement, et disponibilité
@@ -31,9 +30,11 @@ export function contexteDepense(
   faits: Faits,
   maintenant: Date = new Date()
 ): (d: Depense) => ContexteDepenses {
-  const courant = moisCourant(maintenant);
+  const aujourdhui = dateDuJour(maintenant);
   return (d) => ({
-    regimeTva: regimeTvaAu(faits, d.payeeLe === null ? courant : moisDe(d.payeeLe)),
+    // Au JOUR de paiement (`debutTvaLe`) : payée le 3 quand le seuil tombe le
+    // 12, la dépense n'ouvre aucun droit à déduction ; au mois, elle l'ouvrait.
+    regimeTva: regimeTvaLe(faits, d.payeeLe ?? aujourdhui),
     banqueSynchronisee: soldeEstSuivi(faits)
   });
 }

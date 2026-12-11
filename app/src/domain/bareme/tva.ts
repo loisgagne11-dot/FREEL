@@ -334,9 +334,17 @@ export type StatutAssujettissementTva =
   | { readonly cas: 'sous_franchise' }
   /** Franchise dépassée cette année (zone tolérée) : perdue au 1er janvier
    * suivant, indiqué par `depuis`. */
-  | { readonly cas: 'perte_franchise'; readonly depuis: Mois }
+  | { readonly cas: 'perte_franchise'; readonly depuis: Mois; readonly depuisLe: DateISO }
   /**
-   * Redevable de la TVA à compter de `depuis` (premier jour de ce mois).
+   * Redevable de la TVA à compter du jour `depuisLe`, dans le mois `depuis`.
+   *
+   * DEUX DATES, PARCE QUE DEUX QUESTIONS. `depuis` range les déclarations et
+   * les prestations : une mission facturée au mois, à terme échu, a son fait
+   * générateur à l'expiration de la période (CGI 269, 1-a bis ; BOFiP
+   * BOI-TVA-BASE-20-20), donc la prestation du mois du dépassement est
+   * taxable en entier. `depuisLe` dit le jour, qui seul décide pour une
+   * dépense : payée le 3 quand le seuil tombe le 12, elle n'ouvre aucun droit
+   * à déduction — au mois, elle l'ouvrait.
    *
    * `motif` distingue POURQUOI, ce qui change le message à l'écran :
    *  - `annee_precedente` : le CA de N-1 dépassait déjà la franchise de N-1 ;
@@ -348,6 +356,7 @@ export type StatutAssujettissementTva =
   | {
       readonly cas: 'redevable';
       readonly depuis: Mois;
+      readonly depuisLe: DateISO;
       readonly motif: 'annee_precedente' | 'annee_en_cours';
     };
 
@@ -386,6 +395,58 @@ export interface DonneesAssujettissementTva {
    * annuel seul ne le permettrait pas.
    */
   readonly parMoisAnneeEnCours: readonly { readonly mois: Mois; readonly encaisse: Euros }[];
+  /**
+   * Les encaissements de l'année N, un par un : le mois ne suffit plus à
+   * dater le dépassement depuis 2025 (voir `jourDuDepassement`). Obligatoire
+   * pour qu'aucun appelant ne retombe en silence sur le premier du mois.
+   */
+  readonly encaissementsAnneeEnCours: readonly { readonly encaisseeLe: string; readonly montant: number }[];
+}
+
+/**
+ * Le jour où la franchise cesse, dans le mois où le cumul franchit le seuil
+ * majoré.
+ *
+ * ─────────────────────────────────────────────────────────────────────────
+ * AU JOUR DEPUIS LE 1ER JANVIER 2025, AU PREMIER DU MOIS AVANT
+ * ─────────────────────────────────────────────────────────────────────────
+ *
+ * Le BOFiP en ligne jusqu'au 01/07/2026 (BOI-TVA-DECLA-40-10-20 du
+ * 18/01/2023, § 160) disait encore « à compter du 1er jour du mois au cours
+ * duquel ces limites sont dépassées » : il commentait le texte d'avant. La
+ * loi n° 2023-1322 du 29 décembre 2023 de finances pour 2024 (art. 82) a
+ * réécrit l'article 293 B, et le rescrit BOI-RES-TVA-000198 (publié le
+ * 28/05/2025, § 1.2) le dit : « Depuis le 1er janvier 2025, lorsque le seuil
+ * de l'année en cours est dépassé, la franchise cesse de s'appliquer pour les
+ * opérations intervenant à compter de la date de ce dépassement et non plus
+ * à compter du premier jour du mois du dépassement » (III de l'article 293 B
+ * dans sa rédaction au 1er janvier 2025). Le barème ne couvre aucune année
+ * avant 2025 ; la branche du premier du mois reste pour qu'une période
+ * ajoutée plus tôt ne prenne pas la règle nouvelle.
+ *
+ * Le jour est celui de l'encaissement qui fait franchir : le seuil se mesure
+ * sur l'encaissé (voir l'avertissement en tête de fichier).
+ */
+function jourDuDepassement(
+  annee: number,
+  moisDepassement: Mois,
+  parMois: readonly { readonly mois: Mois; readonly encaisse: Euros }[],
+  encaissements: readonly { readonly encaisseeLe: string; readonly montant: number }[],
+  seuil: Euros
+): DateISO {
+  const premier = dateISO(`${moisDepassement}-01`);
+  if (annee < 2025) return premier;
+  let cumule = parMois.filter((m) => m.mois < moisDepassement).reduce<number>((t, m) => t + m.encaisse, 0);
+  const duMois = encaissements
+    .filter((e) => e.encaisseeLe.slice(0, 7) === moisDepassement)
+    .sort((a, b) => a.encaisseeLe.localeCompare(b.encaisseeLe));
+  for (const e of duMois) {
+    cumule += e.montant;
+    if (cumule > seuil) return dateISO(e.encaisseeLe.slice(0, 10));
+  }
+  // Le détail ne recoupe pas le total du mois (appelant incohérent) : le
+  // premier du mois est le sens prudent — redevable trop tôt, jamais trop tard.
+  return premier;
 }
 
 /**
@@ -412,7 +473,8 @@ export function assujettissementTva(
 
     if (d.caAnneePrecedente > seuilsPrecedents.valeur.franchise) {
       return porterResolution(seuilsPrecedents, {
-        cas: 'redevable', depuis: mois(`${d.annee}-01`), motif: 'annee_precedente'
+        cas: 'redevable', depuis: mois(`${d.annee}-01`), depuisLe: dateISO(`${d.annee}-01-01`),
+        motif: 'annee_precedente'
       });
     }
   }
@@ -425,18 +487,28 @@ export function assujettissementTva(
   );
   if (moisDepassement !== null) {
     return porterResolution(seuilsCourants, {
-      cas: 'redevable', depuis: moisDepassement, motif: 'annee_en_cours'
+      cas: 'redevable', depuis: moisDepassement,
+      depuisLe: jourDuDepassement(
+        d.annee, moisDepassement, d.parMoisAnneeEnCours, d.encaissementsAnneeEnCours, seuilsCourants.valeur.majore
+      ),
+      motif: 'annee_en_cours'
     });
   }
 
   const totalAnnee = euros(d.parMoisAnneeEnCours.reduce<number>((s, m) => s + m.encaisse, 0));
   if (totalAnnee > seuilsCourants.valeur.franchise) {
     return porterResolution(seuilsCourants, {
-      cas: 'perte_franchise', depuis: mois(`${d.annee + 1}-01`)
+      cas: 'perte_franchise', depuis: mois(`${d.annee + 1}-01`), depuisLe: dateISO(`${d.annee + 1}-01-01`)
     });
   }
 
   return porterResolution(seuilsCourants, { cas: 'sous_franchise' });
+}
+
+/** Le début de la TVA : le mois qui range, le jour qui tranche (voir `StatutAssujettissementTva`). */
+export interface DebutTva {
+  readonly mois: Mois;
+  readonly le: DateISO;
 }
 
 /**
@@ -469,7 +541,7 @@ export function tvaDueDepuis(
   encaissements: readonly { readonly encaisseeLe: string; readonly montant: number }[],
   type: TypeActivite,
   debutActivite: DateISO | null
-): Resolution<Mois | null> {
+): Resolution<DebutTva | null> {
   const parAnneeMois = new Map<string, number>();
   for (const e of encaissements) {
     const m = e.encaisseeLe.slice(0, 7);
@@ -486,7 +558,7 @@ export function tvaDueDepuis(
   const totalAnnee = (a: number): Euros => euros([...parAnneeMois.entries()]
     .filter(([m]) => m.startsWith(`${a}-`)).reduce<number>((t, [, v]) => t + v, 0));
 
-  let refus: Resolution<Mois | null> | null = null;
+  let refus: Resolution<DebutTva | null> | null = null;
   let derniereResolue: Exclude<Resolution<StatutAssujettissementTva>, { statut: 'refuse' }> | null = null;
   for (let a = premiere; a <= derniere; a += 1) {
     const r = assujettissementTva({
@@ -495,12 +567,13 @@ export function tvaDueDepuis(
       parMoisAnneeEnCours: Array.from({ length: 12 }, (_, i) => {
         const m = mois(`${a}-${String(i + 1).padStart(2, '0')}`);
         return { mois: m, encaisse: euros(parAnneeMois.get(m) ?? 0) };
-      })
+      }),
+      encaissementsAnneeEnCours: encaissements.filter((e) => e.encaisseeLe.startsWith(`${a}-`))
     });
     if (r.statut === 'refuse') { refus = r; continue; }
     derniereResolue = r;
     if (r.valeur.cas !== 'sous_franchise') {
-      const depuis = r.valeur.depuis;
+      const depuis: DebutTva = { mois: r.valeur.depuis, le: r.valeur.depuisLe };
       return r.statut === 'publie'
         ? { statut: 'publie', valeur: depuis, source: r.source, verifieLe: r.verifieLe }
         : { statut: 'hypothese', valeur: depuis, source: r.source, verifieLe: r.verifieLe, depuis: r.depuis };

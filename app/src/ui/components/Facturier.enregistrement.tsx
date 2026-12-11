@@ -53,10 +53,10 @@ function clientDuCarnet<C extends { readonly nom: string }>(clients: readonly C[
  * règles finiraient par ne plus s'accorder sur le même client. L'émission et
  * la correction le lisent ici toutes deux.
  */
-function regimeDuPayeur(faits: Faits, nom: string): RegimeFacture {
+function regimeDuPayeur(faits: Faits, nom: string, moisPrestation: Mois | null): RegimeFacture {
   const client = clientDuCarnet(faits.clients, nom);
   return regimeDeLaFacture(
-    emetteurDe(faits),
+    emetteurDe(faits, new Date(), moisPrestation),
     client === undefined
       ? { nom, adresse: '', siret: '', pays: '', tvaIntracom: '', delaiPaiement: FORMULE_PAR_DEFAUT }
       : destinataireDe(client)
@@ -165,7 +165,7 @@ export function FormulaireEmission(
   const echeanceCalculee = FORME_DATE.test(emiseLe) ? echeanceDe(dateISO(emiseLe), formule) : '';
   const echeance = echeanceSaisie ?? echeanceCalculee;
 
-  const regime = useMemo(() => regimeDuPayeur(faits, ligne.payeur), [faits, ligne.payeur]);
+  const regime = useMemo(() => regimeDuPayeur(faits, ligne.payeur, ligne.mois), [faits, ligne.payeur, ligne.mois]);
   const tauxRetenu = regime === 'tva_francaise' ? taux : 0;
   const montant = lireMontant(montantSaisi);
   const tva = Number.isFinite(montant) ? Math.round(montant * tauxRetenu * 100) / 100 : Number.NaN;
@@ -400,7 +400,10 @@ export function FormulaireCorrection(
 
   const encaissee = r.encaisseeLe !== null;
   const montant = lireMontant(montantSaisi);
-  const regime = useMemo(() => regimeDuPayeur(faits, clientNom), [faits, clientNom]);
+  const regime = useMemo(
+    () => regimeDuPayeur(faits, clientNom, /^\d{4}-\d{2}$/u.test(mois) ? mois as Mois : moisFactureDe(r)),
+    [faits, clientNom, mois, r]
+  );
   const tauxInitial = tauxPorte(r.montant, r.tvaCollectee);
   const taux = regime === 'tva_francaise' ? tauxChoisi ?? tauxInitial ?? 0.20 : 0;
   /* La TVA ne se récrit que si le montant ou le taux changent : corriger le

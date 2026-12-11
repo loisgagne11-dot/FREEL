@@ -308,7 +308,7 @@ describe('le dossier', () => {
     window.location.hash = '#/obligations/ca12-2026';
     poser({ ...f, entreprise: { ...f.entreprise, tvaDepuis: mois('2026-01') }, recettes: [...f.recettes, sansTva] });
     expect(await titreDuDossier()).toBe('TVA, déclaration annuelle 2026 (CA12)');
-    expect(screen.getByText(/◇ Un encaissement reçu depuis ton passage à la TVA \(janvier 2026\) n’a pas de TVA connue \(n° F-ESSAI-1/u)).toBeTruthy();
+    expect(screen.getByText(/◇ Une prestation d’après ton passage à la TVA \(janvier 2026\) n’a pas de TVA connue \(n° F-ESSAI-1/u)).toBeTruthy();
   });
 
   // Une adresse vient de n'importe où : mal formée, elle ne casse rien, et

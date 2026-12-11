@@ -1003,3 +1003,14 @@ Fonction nouvelle : l'ancienne application ne disait pas à un micro-BNC ce que 
 | Lignes de la déclaration de TVA, case par case | 🟢 nouveau | L'ancienne donnait la TVA collectée et déductible du trimestre. La nouvelle donne chaque case de la CA12 (3517-S-SD 2026) ou de la CA3 (3310-CA3-SD 2026) à l'euro, d'où vient chaque montant, pièces dépliables ; elle s'abstient au lieu d'additionner du connu |
 | Ligne A3 (achats de services à un prestataire étranger) | 🟢 corrigé | Union et hors Union sur la même ligne (notice 2026 : CGI 259-1° et 283-2) ; l'application laissait les achats hors Union « à confirmer » |
 | Montant de la CA12 | 🟢 corrigé | Acomptes déduits, au centime (la case 56 en est l'arrondi) ; il était annoncé avant eux |
+
+## Lot 69 (11/12) — le passage à la TVA
+
+| Fonction | Verdict | Détail |
+|---|---|---|
+| Date du passage à la TVA en cours d'année | 🟢 corrigé | Au jour du dépassement depuis 2025 (CGI 293 B, III ; rescrit BOI-RES-TVA-000198 du 28/05/2025), plus au premier du mois ; l'ancienne version ne datait rien |
+| Régime d'une recette | 🟢 corrigé | Au mois de la prestation (CGI 269, 1-a bis), plus à l'encaissement : la mission d'avant le passage réglée après ne doit pas la TVA |
+| TVA portée par une facture rédigée après le passage | 🟢 corrigé | Selon le mois couvert, plus le jour de rédaction : une facture d'une prestation d'avant ne porte plus 20 % (la mention rendrait la TVA due, CGI 283-3) |
+| Déduction des dépenses | 🟢 corrigé | Au jour de paiement |
+| Provision de TVA | 🟢 corrigé | Les prestations d'après le passage encaissées sans TVA y entrent, en dedans du reçu |
+| Geste « TVA à ta charge » | ⬜ lot 69 bis | Planche au propriétaire d'abord |
