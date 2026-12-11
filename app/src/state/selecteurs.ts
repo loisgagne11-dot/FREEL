@@ -66,6 +66,17 @@ export function moisCourant(maintenant: Date = new Date()): Mois {
 
 
 /**
+ * Les encaissements au REÇU : la base des seuils de TVA, pour le passage et
+ * pour la jauge — une fonction, deux lecteurs. Lue hors taxes, la TVA à ta
+ * charge (lot 69 bis) faisait repasser sous le seuil la recette qui l'avait
+ * fait franchir : la jauge aurait dit « sous le seuil majoré » à côté de
+ * « redevable depuis le 10 septembre ».
+ */
+export function encaissementsRecus(faits: Faits): readonly { readonly encaisseeLe: DateISO; readonly montant: Euros }[] {
+  return faits.recettes.flatMap((x) => (x.encaisseeLe === null ? [] : [{ encaisseeLe: x.encaisseeLe, montant: x.montant }]));
+}
+
+/**
  * Le mois et le jour depuis lesquels la TVA est due d'après les seuils, `null`
  * si elle ne l'a jamais été ou si les seuils manquent pour en juger — voir
  * `DebutTva`.
@@ -82,10 +93,7 @@ export function debutTvaDuDe(faits: Faits): DebutTva | null {
      suppose le passage. Lue hors taxes, la recette qui fait franchir — 1 400 €
      reçus, 1 166,67 € hors taxes — repassait sous le seuil, et le geste
      faisait reculer au 1er janvier suivant le passage dont il découle. */
-  const r = tvaDueDepuis(
-    faits.recettes.flatMap((x) => (x.encaisseeLe === null ? [] : [{ encaisseeLe: x.encaisseeLe, montant: x.montant }])),
-    faits.entreprise.typeActivite, faits.entreprise.debutActivite
-  );
+  const r = tvaDueDepuis(encaissementsRecus(faits), faits.entreprise.typeActivite, faits.entreprise.debutActivite);
   const v = r.statut === 'refuse' ? null : r.valeur;
   memoTvaDue.set(faits, v);
   return v;

@@ -28,7 +28,7 @@ import type { ProvisionImpotRevenu } from '../domain/calculs/provisionImpotReven
 import { encoursDe } from '../domain/calculs/facturier';
 import { decalerMois } from '../domain/calculs/periode';
 import type { Faits } from './schema';
-import { dateDuJour, etatPilote, moisCourant, recettesEncaissees, regimeTvaAu } from './selecteurs';
+import { dateDuJour, encaissementsRecus, etatPilote, moisCourant, regimeTvaAu } from './selecteurs';
 import { remunerationDuMois } from './selecteurs.flux';
 import { tauxDeChargesAu } from './selecteurs.activite';
 import {
@@ -280,7 +280,8 @@ export function etatArgent(
         annee, type, debutActivite,
         caAnneePrecedente: caEncaissePrecedent,
         parMoisAnneeEnCours: parMois.map((mc) => ({ mois: mc.mois, encaisse: mc.encaisse })),
-        encaissementsAnneeEnCours: recettesEncaissees(faits).filter((r) => r.encaisseeLe.startsWith(`${annee}-`))
+        // Au reçu, comme le passage (`encaissementsRecus`, lot 69 bis).
+        encaissementsAnneeEnCours: encaissementsRecus(faits).filter((r) => r.encaisseeLe.startsWith(`${annee}-`))
       }),
       caEncaisse
     },

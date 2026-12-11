@@ -8,7 +8,7 @@ import { caEncaisseAnnee, debutTvaEffectif, debutTvaLe, etatPilote, regimeTvaLe,
 import { aTraiter } from './selecteurs.aTraiter';
 import { formuler } from '../domain/calculs/aTraiter.libelles';
 import { regimeTvaAu } from './selecteurs.achats';
-import { dossierTvaDuTrimestre } from './selecteurs.argent';
+import { dossierTvaDuTrimestre, etatArgent } from './selecteurs.argent';
 import { emetteurDe } from './selecteurs.facture';
 import { casesDeTva, montantDeclaration, montantDuDossierTva } from './selecteurs.obligations';
 import { livreRecettesCsv } from '../domain/calculs/livreRecettesCsv';
@@ -366,6 +366,13 @@ describe('TVA à ta charge', () => {
     const avecGeste = faits({ recettes: [...base.slice(0, 8), { ...franchit, tvaEnDedans: { taux: 0.2, le: dateISO('2026-10-20') } }] });
     expect(debutTvaLe(sansGeste)).toBe('2026-09-10');
     expect(debutTvaLe(avecGeste)).toBe('2026-09-10');
+    // La jauge des seuils lit la même base : elle ne dit pas « sous le seuil »
+    // à côté d'un passage daté.
+    const jauge = (f: Faits) => {
+      const a = etatArgent(f, [], new Date('2026-10-20T10:00:00'), 2026).seuils.assujettissementTva;
+      return a.statut === 'refuse' ? null : a.valeur;
+    };
+    expect(jauge(avecGeste)).toEqual(jauge(sansGeste));
   });
 
   it('sort la pièce de l’abstention : 2 500 € hors taxes, 500 € de TVA', () => {
