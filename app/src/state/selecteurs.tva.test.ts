@@ -6,6 +6,7 @@ import { type Faits, type Recette, faitsVides } from './schema';
 import { ecritureDAnnulation } from '../domain/calculs/ecritureRecette';
 import { caEncaisseAnnee, debutTvaEffectif, debutTvaLe, etatPilote, regimeTvaLe, solde, tvaAReverserDe, tvaDesDepensesPayees } from './selecteurs';
 import { aTraiter } from './selecteurs.aTraiter';
+import { formuler } from '../domain/calculs/aTraiter.libelles';
 import { regimeTvaAu } from './selecteurs.achats';
 import { dossierTvaDuTrimestre } from './selecteurs.argent';
 import { emetteurDe } from './selecteurs.facture';
@@ -422,5 +423,21 @@ describe('TVA à ta charge, ses lecteurs', () => {
   it('compte le hors-taxes au poids du client', () => {
     const poids = poidsParClientEntre(faits({ recettes: [fixee] }), mois('2026-10'), mois('2026-10'));
     expect(poids[0]?.montant).toBe(1000);
+  });
+});
+
+/* Lot 69 bis : le compteur compte aussi les factures pas encore réglées, sur
+   lesquelles le geste ne vaut pas (il prend la TVA en dedans du REÇU). Son
+   texte dit donc les deux chemins. */
+describe('le compteur « factures émises sans TVA »', () => {
+  it('compte réglées et en attente, et dit le chemin de chacune', () => {
+    const reglee = recette('2026-10-05', 1200, { tvaCollectee: euros(0) });
+    const enAttente = { ...recette('2026-10-08', 800, { tvaCollectee: euros(0) }), encaisseeLe: null };
+    const f = faits({ recettes: [...chaqueMois(9), reglee, enAttente] });
+    const sujet = aTraiter(f, new Date('2026-10-20T10:00:00')).find((s) => s.id === 'tva-a-regulariser');
+    expect(sujet?.nombre).toBe(3);
+    const texte = sujet === undefined ? '' : formuler(sujet).contexte;
+    expect(texte).toMatch(/Déjà réglée, « TVA à ta charge »/u);
+    expect(texte).toMatch(/Pas encore réglée, annule-la par un avoir/u);
   });
 });

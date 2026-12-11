@@ -1283,6 +1283,19 @@ describe('TVA à ta charge', () => {
     expect(screen.queryByText(/est déjà déclaré à l’URSSAF/u) !== null).toBe(attendu);
   });
 
+  /* Le lien du dossier de TVA mène au panneau de LA facture (lot 69 bis) :
+     une pièce d'il y a un an tombait hors de la première page de la liste. */
+  it('s’ouvre directement sur la facture que l’adresse désigne', async () => {
+    semer([sansTva], option);
+    render(
+      <FournisseurToasts>
+        <Facturier onNouvelle={() => { /* sans objet */ }} stockage={stockageMemoireJustificatifs()} tvaAOuvrir="r1" />
+      </FournisseurToasts>
+    );
+    await userEvent.click(await screen.findByRole('button', { name: /^Fixer/u }));
+    await waitFor(() => expect(useFaits.getState().faits.recettes[0]?.tvaEnDedans?.taux).toBe(0.2));
+  });
+
   it('ne s’offre pas sur une facture qui porte sa TVA', () => {
     semer([{ ...sansTva, tvaCollectee: euros(240), montant: euros(1200) }], option);
     rendre();

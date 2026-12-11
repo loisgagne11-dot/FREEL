@@ -313,7 +313,9 @@ describe('le dossier', () => {
     expect(await titreDuDossier()).toBe('TVA, déclaration annuelle 2026 (CA12)');
     expect(screen.getByText(/◇ 3 prestations d’après ton passage à la TVA \(juin 2026\) n’ont pas de TVA connue \(n° 2026-007 .*n° F-ESSAI-1/u)).toBeTruthy();
     // Chaque pièce mène au geste (lot 69 bis).
-    expect(within(dossier()).getAllByRole('link', { name: 'TVA à ta charge →' })).toHaveLength(3);
+    const liens = within(dossier()).getAllByRole('link', { name: 'TVA à ta charge →' });
+    expect(liens).toHaveLength(3);
+    expect(liens.at(-1)?.getAttribute('href')).toBe('#/factures/tva-r-sans-tva');
   });
 
   /* Lot 69 bis : le paiement saisi depuis un dossier de TVA porte le lien à

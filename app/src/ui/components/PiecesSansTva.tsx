@@ -26,7 +26,7 @@ export function PiecesSansTva({ dossier }: { readonly dossier: DossierTva | null
       {pieces.map((r) => (
         <li key={r.id}>
           <span>{r.numero || 'sans numéro'} · {r.clientNom || 'client non renseigné'} · <Montant>{eur(r.montant)}</Montant></span>
-          <a className={g.lienTva} href="#/factures">TVA à ta charge →</a>
+          <a className={g.lienTva} href={`#/factures/tva-${encodeURIComponent(r.id)}`}>TVA à ta charge →</a>
         </li>
       ))}
     </ul>

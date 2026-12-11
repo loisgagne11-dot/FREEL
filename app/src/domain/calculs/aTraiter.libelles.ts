@@ -198,12 +198,14 @@ export function formuler(sujet: SujetATraiter): SujetFormule {
     case 'tva-a-regulariser':
       return {
         intitule: pluriel(sujet.nombre, 'facture émise sans TVA', 'factures émises sans TVA'),
+        // Deux chemins, selon le règlement (lot 69 bis) : le geste ne vaut que
+        // sur ce qui est encaissé — il prend la TVA en dedans du reçu. Une
+        // facture qui attend encore son argent se refait avant d'être payée.
         contexte: `La TVA est due depuis ${moisLisible(texte(d['depuis']))} : ces factures `
-          + 'sont réputées TTC, et la TVA est à reverser, prise en dedans de ce que tu as '
-          + 'encaissé. Sur chacune, « TVA à ta charge » la fixe sans réécrire le document '
-          // Décision 34 : pas de facture rectificative ; l'avoir reste possible
-          // mais n'est plus le seul chemin proposé (lot 69 bis).
-          + 'envoyé. Les nouvelles factures la portent déjà.',
+          + 'sont réputées TTC. Déjà réglée, « TVA à ta charge » la prend en dedans de ce que tu '
+          + 'as encaissé, sans réécrire le document envoyé. Pas encore réglée, annule-la par un '
+          + 'avoir et réémets-la avec la TVA avant que le client paie. Les nouvelles factures '
+          + 'la portent déjà.',
         action: 'Voir les factures'
       };
 

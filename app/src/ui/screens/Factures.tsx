@@ -123,6 +123,10 @@ export function Factures({ mois: moisChoisi, onMois }: ProprietesFactures = {}) 
               annee={annee}
               mois={mois}
               onMois={setMois}
+              /* `#/factures/tva-<id>` (lot 69 bis) : le dossier de TVA mène au
+                 panneau de LA facture, pas à une liste paginée où une pièce
+                 d'il y a un an tombe hors de la première page. */
+              tvaAOuvrir={routeIci.startsWith('tva-') ? decodeURIComponent(routeIci.slice(4)) : null}
             />
           </Suspense>
         </PanneauOnglet>

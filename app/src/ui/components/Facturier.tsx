@@ -1,4 +1,4 @@
-import { Suspense, lazy, useId, useMemo, useState } from 'react';
+import { Suspense, lazy, useEffect, useId, useMemo, useState } from 'react';
 import { LienPiece } from './LienPiece';
 import { lienDe } from '../../domain/calculs/lienPiece';
 import type { ReactNode } from 'react';
@@ -143,6 +143,10 @@ const TONS: Readonly<Record<StatutFacture, TonStatut>> = {
  */
 const LIGNES_PAR_PAGE = 50;
 
+/** La facture encaissée, sans TVA à ta charge encore fixée, que l'adresse désigne. */
+const recetteATaxer = (faits: { readonly recettes: readonly Recette[] }, id: string | null): Recette | null =>
+  faits.recettes.find((r) => r.id === id && r.encaisseeLe !== null && r.tvaEnDedans == null) ?? null;
+
 /** Les filtres proposés. « Tout » d'abord : c'est la vue par défaut. */
 const FILTRES: readonly { readonly id: StatutFacture | 'tout'; readonly libelle: string }[] = [
   { id: 'tout', libelle: 'Tout' },
@@ -158,8 +162,10 @@ const navigateurParDefaut = navigateurReel();
 export function Facturier(
   {
     onNouvelle, onRevoir, onReprendre, stockage = stockageParDefaut, annee, mois, onMois,
-    navigateurPieces = navigateurParDefaut
+    navigateurPieces = navigateurParDefaut, tvaAOuvrir = null
   }: {
+    /** La facture dont ouvrir le panneau « TVA à ta charge » à l'arrivée (lot 69 bis). */
+    readonly tvaAOuvrir?: string | null;
     readonly onNouvelle: () => void;
     /**
      * Rouvre un brouillon enregistré dans la rédaction, par son identifiant
@@ -213,7 +219,13 @@ export function Facturier(
   /** Le volet « Corriger » d'une facture recopiée, depuis sa ligne ou depuis « Sans mission ». */
   const [aCorriger, setACorriger] = useState<{ readonly facture: FactureSuivie<Recette>; readonly ligne: LigneDuFacturier | null } | null>(null);
   /** Le panneau « TVA à ta charge » (lot 69 bis). */
-  const [aTaxer, setATaxer] = useState<Recette | null>(null);
+  const [aTaxer, setATaxer] = useState<Recette | null>(() => recetteATaxer(faits, tvaAOuvrir));
+  // L'écran déjà ouvert suit l'adresse : un second lien du dossier ouvre sa
+  // facture. Les faits sont lus à l'instant, pas suivis : une autre écriture,
+  // l'adresse restant la même, ne doit pas rouvrir un panneau refermé.
+  useEffect(() => {
+    if (tvaAOuvrir !== null) setATaxer(recetteATaxer(useFaits.getState().faits, tvaAOuvrir));
+  }, [tvaAOuvrir]);
   // Le prédicat commun du compteur, du dossier et de la provision : l'état
   // « Encaissée sans TVA » désigne exactement les mêmes factures.
   const tvaDue = useMemo(() => tvaDueNonPortee(faits), [faits]);
