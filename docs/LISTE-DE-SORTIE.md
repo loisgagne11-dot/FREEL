@@ -695,6 +695,22 @@ l'affichage et la reprise.
 | TVA : calendrier de la CA3 (entreprise individuelle par initiale), fin du régime simplifié au 01/01/2027 ; TVA autoliquidée d'un franchisé à la date de la CA3, en hypothèse dite | ◐ 20/11 — calculé (CIBS A161-29, CA12 au 04/05/2027 puis CA3 trimestrielle, mensuelle sur option ; acomptes au-delà de 1 000 €, sans jour inventé) et à l'écran (lot 53, phase 3 : ligne, frise, dossier, « date calculée »). Le régime de 2026 (`regimeTva`) et l'option mensuelle (`ca3Mensuelle`) se règlent dans Réglages › Fiscal, le nom de l'exploitant au Profil (lot 41). CGI 269 et les articles 66 et 196 de la directive cités sans avoir été ouverts : Légifrance et EUR-Lex refusent la lecture automatisée |
 | Barèmes restants de L10 : profil CIPAV (demande un type d'activité au schéma), plafond de revenu fiscal de référence du versement libératoire, seuils de TVA spécifiques ; mention de franchise : **faite au lot 46** (datée, sources divergentes, revérification avant le 01/01/2027) | ⬜ |
 
+### État de reprise (11/12, nuit) — à lire en premier par la session qui reprend
+
+**Ce bloc vit sur la branche `claude/orchestration-redesign-screens-0ee3sz-lot69bis`** (PR du lot 69 bis, brouillon, « à fusionner après #415 »), créée depuis la pointe du lot 69. #411, #413, #414 et #415 sont prêtes (« tu peux fusionner » dit), non fusionnées ; le propriétaire fusionne dans l'ordre.
+
+**Fait** : lot 69 livré sur #415 (ligne 30 ter bis). Règle lue avant le code : depuis le 01/01/2025, la franchise cesse **au jour** du dépassement (rescrit BOI-RES-TVA-000198 du 28/05/2025, § 1.2 ; CGI 293 B, III ; loi 2023-1322 du 29/12/2023, art. 82) ; le BOFiP BOI-TVA-DECLA-40-10-20 du 18/01/2023 (« 1er jour du mois ») commentait le texte d'avant. Dépenses au jour de paiement (`regimeTvaLe`) ; recettes au mois de prestation (`regimeTvaDeRecette`, CGI 269, 1-a bis, BOI-TVA-BASE-20-20) ; émetteur d'une facture au mois couvert (`emetteurDe(…, moisPrestation)`, CGI 283-3) ; provision : reçu × 20/120 sur les prestations d'après le passage encaissées sans TVA.
+
+**Reste, dans l'ordre** :
+1. **Lot 69 bis** (ligne 30 ter ter) : (1) planche du geste « TVA à ta charge » d'après `docs/design/direction/` et ses règles, **soumise au propriétaire avant tout code** (écran sans maquette) — la facture encaissée est verrouillée (`FormulaireCorrection`) : le geste fixe la TVA en dedans du reçu (montant × 20/120) sans réécrire le document envoyé, et lève l'abstention du lot 67 ; (2) prédicat commun « prestation d'après le passage sans TVA » (le compteur « à traiter » compte 0 connu, le dossier et la provision seulement nul) — trancher avec le conseiller ; (3) rattachement d'une échéance de TVA à son obligation ; (4) acomptes payés dans la provision, à vérifier.
+2. 43 ter avant juin 2027 ; 60, 61, 62 ⏸ (décisions 22, 23) ; 47 ⏸.
+
+**Pièges** : **entrée à 79,99 / 80 Ko** — tout ajout à `selecteurs.ts` ou `bareme/tva.ts` demande d'extraire encore (analyse : construire avec `vite build` en `write:false` et trier `entry.modules` par `renderedLength` ; ce qui n'est lu que par des écrans différés part dans un module à part, comme `selecteurs.flux`). Les pieds d'obligation de TVA lisent `aPayerExact`. `docs/design/captures-app/` est ignoré par git : regénérer et relire (`--jeu=essai`, `--largeur=390`, scènes `declarer*`), ne pas committer. Légifrance refuse la lecture automatisée (403, et le classifieur refuse curl) : passer par le BOFiP, Service-Public, ou une recherche web restreinte à `bofip.impots.gouv.fr`. Aucun `Co-Authored-By` nommant un modèle. Aucune donnée réelle dans le dépôt.
+
+**Décisions du propriétaire reçues en conversation** : aucune nouvelle depuis la décision 34.
+
+**Lignée** : session du 11/12 (soir) au niveau 6 sur 8 ; la suivante sera au niveau 7 ; relève à ≈ 250 000 jetons.
+
 ### État de reprise (11/12, soir) — à lire en premier par la session qui reprend
 
 **Ce bloc vit sur la branche `claude/orchestration-redesign-screens-0ee3sz-lot69`** (PR du lot 69, brouillon, « à fusionner après #414 »), créée depuis la pointe du lot 68. #411, #413 et #414 sont prêtes (« tu peux fusionner » dit), non fusionnées au 11/12 au soir ; le propriétaire fusionne dans l'ordre.
