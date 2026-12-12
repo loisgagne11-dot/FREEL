@@ -1,4 +1,5 @@
 import { Suspense, lazy, useMemo } from 'react';
+import { enK, graduationsDe } from '../graduations';
 import type { SujetATraiter } from '../../domain/calculs/aTraiter';
 import type { Faits } from '../../state/schema';
 import { activiteDeLAnnee } from '../../state/selecteurs.activite.annee';
@@ -142,6 +143,7 @@ function CaseDouzeMois({ t }: { readonly t: TresorerieDouzeMois }) {
   const joursDuMois = new Date(Number(t.moisCourant.slice(0, 4)), Number(t.moisCourant.slice(5, 7)), 0).getDate();
   const xAuj = iAuj < 0 ? 0 : x(iAuj - 1 + jourDuMois / joursDuMois);
   const posAuj = iAuj < 0 ? null : (xAuj / LARGEUR) * 100;
+  const graduations = graduationsDe(bas, haut);
   return (
     <section className={styles.case} aria-labelledby="case-douze">
       <div className={styles.entete}>
@@ -160,12 +162,18 @@ function CaseDouzeMois({ t }: { readonly t: TresorerieDouzeMois }) {
           d'écran — l'axe ci-dessous est donc dessiné pour l'œil seulement. */}
       <div className={styles.graphe} aria-hidden="true">
         <svg className={styles.courbe} viewBox={`0 0 ${LARGEUR} ${HAUT}`} preserveAspectRatio="none">
+          {graduations.map((v) => (
+            <line key={v} className={styles.grille3} x1="0" x2={LARGEUR} y1={y(v)} y2={y(v)} />
+          ))}
           <path className={styles.aplat} d={aplat} />
           <line className={styles.reserve} x1="0" x2={LARGEUR} y1={y(reserve)} y2={y(reserve)} />
           {posAuj !== null && <line className={styles.auj} x1={xAuj} x2={xAuj} y1="0" y2={HAUT} />}
           {constates.length > 1 && <path className={styles.constate} d={trace(constates)} />}
           {prevuDepuis.length > 1 && <path className={styles.prevu} d={trace(prevuDepuis)} />}
         </svg>
+        {graduations.map((v) => (
+          <span key={v} className={styles.graduation} style={{ top: `${(y(v) / HAUT) * 120}px` }}>{enK(v)}</span>
+        ))}
         {posAuj !== null && <span className={styles.pastilleAuj} style={{ left: `${posAuj}%` }}>auj.</span>}
         <span className={styles.etiqReserve}>réserve <Montant>{eur(t.reserve)}</Montant></span>
         {t.pointBas !== null && (
