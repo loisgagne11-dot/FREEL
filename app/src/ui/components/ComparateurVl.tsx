@@ -280,7 +280,10 @@ export function ComparateurVl() {
           {resultat.statut === 'hypothese' && (
             <p className={styles.hypothese} role="note">
               Barème non encore publié pour cette période&nbsp;: le calcul
-              reconduit le dernier connu ({resultat.source}).
+              {/* Le nom du site, pas l'adresse entière : deux URL brutes de
+                  quatre-vingts caractères au milieu d'une phrase (contrôle du
+                  lot 30). La source complète reste dans le code et l'audit. */}
+              reconduit le dernier connu ({resultat.source.replace(/https?:\/\/(?:www\.)?([^/\s]+)\S*/gu, '$1')}).
             </p>
           )}
         </>
