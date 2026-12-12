@@ -38,13 +38,15 @@ describe('le jeu de démonstration, au 10 juin 2026', () => {
    * du site s'arrête dans 51 jours, dans son préavis. L'attente disait deux ;
    * elle suit le carnet de commandes, que la démonstration porte désormais.
    */
-  it('a trois sujets à traiter : la facture à relancer, la TVA d’un achat hors de France, une fin de mission', () => {
+  it('a quatre sujets à traiter : la facture à relancer, le congé travaillé, la TVA d’un achat hors de France, une fin de mission', () => {
     const ids = sujets(demo, ANCRE_DEMONSTRATION);
     expect(ids).toContain('factures-en-retard');
     expect(ids).not.toContain('periodes-a-declarer');
     // Le reste est de l'information réglementaire, datée par la loi.
     expect(aTraiter(demo, a9h(ANCRE_DEMONSTRATION)).filter((s) => s.gravite !== 'information').map((s) => s.id))
-      .toEqual(['factures-en-retard', 'echeance-ca3-2026-05', 'fin-mission-mis-refonte']);
+      // Le jeudi 11 juin est posé en congé ET corrigé en journée : la décision
+      // 35 (lot 30) le fait trancher — la démonstration montre l'alerte.
+      .toEqual(['factures-en-retard', 'conge-travaille', 'echeance-ca3-2026-05', 'fin-mission-mis-refonte']);
   });
 
   it('laisse plusieurs mois d’autonomie, provisions couvertes', () => {

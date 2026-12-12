@@ -118,6 +118,12 @@ export interface EntreeATraiter {
   readonly debutActiviteLe?: DateISO | null;
   /** Mois depuis lequel la TVA est due d'après les seuils (`null` : jamais, ou inconnu). */
   readonly tvaDueDepuis?: Mois | null;
+  /**
+   * Les jours posés en congé ET travaillés (décision 35), le plus ancien
+   * d'abord, avec le premier client du travail. Ils ne restent pas en l'état :
+   * l'utilisateur tranche.
+   */
+  readonly congesTravailles?: readonly { readonly date: DateISO; readonly client: string }[];
   /** Factures émises depuis ce mois sans TVA, à un client en France, non annulées. */
   readonly facturesSansTva?: number;
   /**
@@ -393,6 +399,20 @@ export function sujetsATraiter(
       .filter((r) => r.encaisseeLe !== null && r.encaisseeLe.startsWith(String(annee)))
       .reduce<number>((s, r) => s + r.montant, 0)
   );
+  // Décision 35 : un congé posé que le travail contredit se tranche. Une
+  // ligne pour tous les jours — une par case noierait le reste.
+  const travailles = e.congesTravailles ?? [];
+  const premierTravaille = travailles[0];
+  if (premierTravaille !== undefined) {
+    sujets.push({
+      id: 'conge-travaille',
+      ecran: 'activite',
+      gravite: 'a_faire',
+      nombre: travailles.length,
+      donnees: { date: premierTravaille.date, client: premierTravaille.client }
+    });
+  }
+
   const resteTva = resteAvantMajore(caAnnee, moisCourant, e.typeActivite);
   const tvaDue = e.tvaDueDepuis ?? null;
   if (tvaDue !== null && tvaDue <= moisCourant) {
