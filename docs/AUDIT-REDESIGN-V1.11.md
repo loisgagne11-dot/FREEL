@@ -2062,4 +2062,4 @@ Maquette de référence : `docs/design/direction/conge-travaille.html` (validée
 | 1 · Bandeau « congé posé et journée travaillée… Trancher » ; en-tête « · N à trancher » | ✅ `Activite.aTrancher` |
 | 2 · Ligne « À faire » du Pilote, une seule pour tous les jours | ✅ — gravité « ◇ à faire » au lieu de « ▲ à trancher » (vocabulaire des gravités existant) |
 | 3 · Choix à deux boutons, chacun avec sa conséquence | ✅ en place dans le bandeau, pas en fenêtre — « facture déjà émise nommée, avec l'avoir » : dit sans nommer la facture |
-| 4 · Question au moment du geste (éditeur du jour, plage de congés) | ◐ plage de congés ✅ ; pinceau et éditeur du jour ⬜ — le pinceau retire aujourd'hui le congé sans demander |
+| 4 · Question au moment du geste (éditeur du jour, plage de congés) | ✅ plage de congés ; pinceau et éditeur du jour sans question, **décision du propriétaire (12/12)** : le dernier geste retire le congé de la même moitié |
