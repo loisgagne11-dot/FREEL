@@ -32,6 +32,10 @@ describe('trancher un congé travaillé au planning (décision 35)', () => {
     expect(congesTravailles(useFaits.getState().faits)).toEqual([]);
     expect(useFaits.getState().faits.conges.some((c) => c.date === '2026-06-11')).toBe(false);
     expect(screen.queryByText(/congé posé et journée travaillée/)).toBeNull();
+    // Lot 30 bis : trancher se défait.
+    await u.click(screen.getByRole('button', { name: 'Annuler' }));
+    expect(congesTravailles(useFaits.getState().faits)).toHaveLength(1);
+    expect(await screen.findByText(/Jeudi 11 juin : congé posé et journée travaillée/)).toBeTruthy();
   });
 
   it('« Garder le congé » retire la journée corrigée, le congé reste', async () => {

@@ -688,7 +688,7 @@ Reportés explicitement du lot 30 (avis du conseiller, 12/12) : rien de faux, ri
 | Trésorerie : « Le flux du mois » à l'ancien style, lignes Entrées sans montant | ⬜ |
 | Vue semaine à 390 : noms de client coupés à trois lettres (« Stu… ») — antérieur au lot 30 | ⬜ |
 | Obligations : borne du titre (« … d'ici fin juillet ») ; « d'ici janvier » sans l'année quand la dernière limite tombe l'an suivant | ⬜ |
-| Trancher un congé : aucun toast « Annuler » (les `Changements` le permettraient) ; la confirmation d'une plage écrit deux fois (`retirerAjustements` puis `poserPlage`) | ⬜ |
+| Trancher un congé : aucun toast « Annuler » (les `Changements` le permettraient) ; la confirmation d'une plage écrit deux fois (`retirerAjustements` puis `poserPlage`) | ◐ 12/12 — « Annuler » offert dans le bandeau après un choix (testé) ; la double écriture reste |
 | « Ce que le mois devrait rapporter » au pied de l'Analyse, au style d'une autre carte ; « Ton disponible » et « Entré et sorti » dans l'Analyse sans place dans `analyse-periodes` | ⬜ |
 
 ### Lot 31 — Une mission à plusieurs clients
