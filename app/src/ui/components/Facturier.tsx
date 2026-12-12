@@ -35,7 +35,7 @@ import { Sheet } from './Sheet';
 import { Statut, type TonStatut } from './Statut';
 import { useToast } from './Toasts';
 import { Vide } from './Vide';
-import { dateCourte, eur, eurExact } from '../format';
+import { dateCourte, eur, eurExact, formaterJours } from '../format';
 import { decalerMois } from '../../domain/calculs/periode';
 import { dateDuJour, moisCourant, tvaDueNonPortee } from '../../state/selecteurs';
 import { defaireTvaACharge } from '../../state/ecritures.tvaACharge';
@@ -1497,7 +1497,7 @@ function BrouillonDuMois(
                 <li key={`${l.missionId}-${l.entiteId}`}>
                   <span>{l.libelle}</span>
                   <span className={styles.brouillonDetail}>
-                    {l.jours} j · <Montant>{eur(l.montant)}</Montant>
+                    {formaterJours(l.jours)}&nbsp;j · <Montant>{eur(l.montant)}</Montant>
                   </span>
                 </li>
               ))}

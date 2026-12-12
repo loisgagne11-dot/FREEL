@@ -575,3 +575,6 @@
 /* « 6 échéances d’ici décembre », à côté de « + Saisir » (maquette
    `obligations`, `.e-hint`). */
 .compte { font-size: 13px; color: var(--muted); white-space: nowrap; }
+/* Au téléphone, le compte coupait le titre de la carte en « À fai… » (second
+   contrôle du lot 30) : le titre passe avant, le compte se tait. */
+@media (max-width: 760px) { .compte { display: none; } }
