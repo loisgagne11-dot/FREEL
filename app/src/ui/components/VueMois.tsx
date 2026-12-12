@@ -252,7 +252,7 @@ function Demi(
   return (
     <button
       type="button"
-      className={`${styles.demi} ${occupe ? styles.occupee : ''} ${enConge ? styles.conge : ''} ${vise ? styles.vise : ''}`}
+      className={`${styles.demi} ${partage ? styles.partagee : ''} ${occupe ? styles.occupee : ''} ${enConge ? styles.conge : ''} ${vise ? styles.vise : ''}`}
       // Ce que le pinceau lit pour savoir quelle moitié est sous le pointeur.
       data-date={jour.date}
       data-creneau={creneau.creneau}

@@ -162,6 +162,10 @@
   .demi:first-of-type { padding-left: 13px; }
   .demi:has(.lieu) { padding-right: 8px; }
   .initiales { letter-spacing: 0; }
+  /* Une bande à deux clients ne porte pas de lieu au téléphone : le
+     pictogramme couvrait la fin de « AN/BV ». Option B du propriétaire
+     (12/12) ; le lieu reste lisible dans la vue semaine. */
+  .partagee .lieu { display: none; }
 }
 
 /* Le FILET entre matin et après-midi : une bordure fine plutôt qu'une
