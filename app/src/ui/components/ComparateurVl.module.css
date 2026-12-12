@@ -38,12 +38,13 @@
 
 .champ { display: flex; flex-direction: column; gap: 4px; margin: 0; min-width: 0; }
 
+/* En casse normale, comme les autres cartes de Simulateurs et la maquette
+   `simulateurs-colonnes` : les capitales à 10,5 px faisaient de ce formulaire
+   le seul à crier (contrôle du lot 30). */
 .libelle {
-  font-size: 10.5px;
-  font-weight: 620;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted-2);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
 }
 
 .saisie {
