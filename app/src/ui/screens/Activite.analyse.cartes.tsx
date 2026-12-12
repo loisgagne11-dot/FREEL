@@ -212,8 +212,11 @@ function JaugeDuPlafond({ p, telephone }: { readonly p: PlafondDeLAnnee; readonl
     + (marge >= 0 ? `${eur(marge)} de marge` : `${eur(-marge)} au-dessus`);
   return (
     <svg className={st.graphe} viewBox={`0 0 ${l} 64`} role="img" aria-label={phrase} style={{ margin: '14px 0 6px' }}>
-      <text className={st.texteMuet} x={marge >= 0 ? (projete + l) / 2 : x(p.plafond) - 4} y={18}
-        textAnchor={marge >= 0 ? 'middle' : 'end'} data-montant="">
+      {/* Calé à droite, au-dessus de la marge : centré sur un segment étroit
+          (le projeté près du plafond), « 3 920 € de marge » sortait de la
+          carte au jeu d'essai (contrôle du lot 30). */}
+      <text className={st.texteMuet} x={marge >= 0 ? l : x(p.plafond) - 4} y={18}
+        textAnchor="end" data-montant="">
         {marge >= 0 ? `${eur(marge)} de marge` : `${eur(-marge)} au-dessus`}
       </text>
       <rect className={st.piste} x={0} y={26} width={l} height={12} rx={6} />
