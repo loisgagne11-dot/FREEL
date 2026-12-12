@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { nombreDe } from '../pluriel';
 import { useFaits } from '../../state/store';
 import {
   type ConfigSupabase, type DonneesLegacy, type InstantaneDistant, type ResultatEffacement,
@@ -154,7 +155,7 @@ function motifDeConfirmation(faits: Faits): MotifDeConfirmation | null {
 function resumeCourt(r: Resume): string {
   return estVide(r)
     ? 'rien pour l’instant'
-    : `${r.recettes} recette(s), ${r.depenses} dépense(s), ${r.clients} client(s)`;
+    : `${nombreDe(r.recettes, 'recette')}, ${nombreDe(r.depenses, 'dépense')}, ${nombreDe(r.clients, 'client')}`;
 }
 
 /**
@@ -672,7 +673,7 @@ export function Relie(
           <div className={styles.ligne}><dt>Projet</dt><dd className={styles.mono}>{new URL(config.url).host}</dd></div>
           <div className={styles.ligne}><dt>Connecté</dt><dd>{session.email}</dd></div>
           <div className={styles.ligne}>
-            <dt>Cet appareil</dt><dd>{ici.recettes} recette(s), {ici.depenses} dépense(s)</dd>
+            <dt>Cet appareil</dt><dd>{nombreDe(ici.recettes, 'recette')}, {nombreDe(ici.depenses, 'dépense')}</dd>
           </div>
         </dl>
 
@@ -931,8 +932,8 @@ function ConfirmerEnvoi(
   const cote = resumeDistant(distant);
   const contenuDuCompte = cote === null
     ? '.'
-    : ` — ${cote.recettes} recette(s), ${cote.depenses} dépense(s), `
-      + `${cote.clients} client(s).`;
+    : ` — ${nombreDe(cote.recettes, 'recette')}, ${nombreDe(cote.depenses, 'dépense')}, `
+      + `${nombreDe(cote.clients, 'client')}.`;
 
   return (
     <div className={styles.apercu}>
@@ -1011,14 +1012,14 @@ function Conflit(
       <dl className={styles.detail}>
         <div className={styles.ligne}>
           <dt>Cet appareil</dt>
-          <dd>{local.recettes} recette(s), {local.depenses} dépense(s)</dd>
+          <dd>{nombreDe(local.recettes, 'recette')}, {nombreDe(local.depenses, 'dépense')}</dd>
         </div>
         <div className={styles.ligne}>
           <dt>Le compte</dt>
           <dd>
             {cote === null
               ? 'contenu illisible'
-              : `${cote.recettes} recette(s), ${cote.depenses} dépense(s)`}
+              : `${nombreDe(cote.recettes, 'recette')}, ${nombreDe(cote.depenses, 'dépense')}`}
           </dd>
         </div>
         {distant?.majLe != null && (
@@ -1130,14 +1131,14 @@ function Apercu(
         <details className={styles.repli}>
           <summary>
             <span className={styles.chevron} aria-hidden="true" />
-            {rapport.anomalies.length} point(s) à connaître
+            {nombreDe(rapport.anomalies.length, 'point')} à connaître
           </summary>
           <ul className={styles.anomalies}>
             {rapport.anomalies.slice(0, 15).map((a, i) => (
               <li key={`${a.gravite}-${i}`}>{a.message}</li>
             ))}
             {rapport.anomalies.length > 15 && (
-              <li>…et {rapport.anomalies.length - 15} autre(s).</li>
+              <li>…et {nombreDe(rapport.anomalies.length - 15, 'autre')}.</li>
             )}
           </ul>
         </details>

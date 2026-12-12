@@ -284,7 +284,7 @@ describe('envoi d’un appareil vide', () => {
       await screen.findByRole('button', { name: 'Enregistrer cet appareil sur le compte' })
     );
 
-    expect((await screen.findByText(/2 recette\(s\)/)).textContent).toMatch(/1 client\(s\)/);
+    expect((await screen.findByText(/2 recettes/)).textContent).toMatch(/1 client\b/);
   });
 
   it('laisse revenir en arrière sans rien envoyer', async () => {
@@ -409,7 +409,7 @@ describe('envoi d’un appareil rempli de la démonstration', () => {
     const marqueur = await screen.findByText(/jeu de démonstration/i);
     const avertissement = marqueur.closest('p') as HTMLElement;
     expect(avertissement.textContent).toMatch(/fictifs/);
-    expect(avertissement.textContent).toMatch(/2 recette\(s\)/);
+    expect(avertissement.textContent).toMatch(/2 recettes/);
   });
 
   /** Le garde-fou informe, il n'interdit pas : le remplacement reste possible. */
