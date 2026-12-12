@@ -6,6 +6,7 @@ import {
   type PeriodeTva, bornesPeriodeTva, decalerPeriodeTva, libellePeriodeTva
 } from '../../domain/calculs/casesDeDeclaration';
 import { casesDeTva } from '../../state/selecteurs.obligations';
+import { limiteCa12 } from '../../domain/calculs/obligations.tva';
 import type { DateISO, Mois } from '../../domain/types';
 import { Statut } from '../components/Statut';
 import { Info } from '../components/Info';
@@ -83,6 +84,7 @@ export function DossierTvaPanneau({ periode: initiale }: { readonly periode: Per
   const dossier = useMemo(() => dossierTvaDuTrimestre(faits, du, au), [faits, du, au]);
   const cases = useMemo(() => casesDeTva(faits, periode.sorte, du, au, aujourdhui), [faits, periode.sorte, du, au, aujourdhui]);
   const ca12 = periode.sorte === 'ca12';
+  const limite = ca12 ? limiteCa12(Number(periode.debut.slice(0, 4))) : null;
   const libelle = libellePeriodeTva(periode);
   const enFranchise = dossier.autoliquidations.some((a) => a.regime === 'franchise');
   const motifBrute = cases.groupes[0]?.cases.find((c) => c.valeur.statut === 'refuse')?.valeur;
@@ -119,7 +121,12 @@ export function DossierTvaPanneau({ periode: initiale }: { readonly periode: Per
 
       <div className={t.entete}>
         <p className={t.sous}>
-          Formulaire {ca12 ? '3517-S-SD' : '3310-CA3-SD'} · <strong>tous les montants à l’euro</strong>,
+          Formulaire {ca12 ? '3517-S-SD' : '3310-CA3-SD'}
+          {/* La date de dépôt, comme la maquette `declarer` : le volet disait
+              quoi remplir, pas pour quand (contrôle du lot 30). Seulement si
+              elle est publiée — une date calculée se lit sur la frise. */}
+          {limite?.statut === 'publie' && <> · à déposer avant le {dateLongue(limite.valeur)}</>}
+          {' '}· <strong>tous les montants à l’euro</strong>,
           sans centimes, comme le formulaire le demande. Seules les cases que FREEL sait remplir
           apparaissent&nbsp;; les autres restent vides.
         </p>
@@ -219,4 +226,9 @@ function Pieces({ sorte, dossier }: { readonly sorte: 'encaissements' | 'achats'
 /** « 38 400 » : l'euro entier, comme le formulaire le reçoit. */
 function entier(n: number): string {
   return new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 }).format(n);
+}
+
+/** « 4 mai 2027 » : la date de dépôt dans la phrase, avec son année. */
+function dateLongue(d: DateISO): string {
+  return new Date(`${d}T00:00:00Z`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 }
