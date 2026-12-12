@@ -683,7 +683,7 @@ Reportés explicitement du lot 30 (avis du conseiller, 12/12) : rien de faux, ri
 | Pilote 1 150 : carte « Tenable » étirée, trou sous « douze mois », légende du héros désalignée quand l'impôt passe sur deux lignes | ⬜ |
 | Compte : boutons pleine largeur, onglets soulignés au lieu d'un segmenté, rectangles au lieu de pilules | ⬜ |
 | Factures, TVA fixée : « Défaire la TVA à ta charge » au dernier rang au lieu du deuxième | ✅ 12/12 |
-| CFE 2027 : carte étirée (≈ 900 px de vide) | ⬜ |
+| CFE 2027 : carte étirée (≈ 900 px de vide) | ✅ 12/12 — le pied suit le contenu (plus de `margin-top: auto`) ; la carte garde la hauteur de la liste voisine, le vide est sous le bouton |
 | Simulateurs : capitales dans deux cartes, milliers sans espace dans les champs, adresses brutes, champ d'impôt qui paraît désactivé | ⬜ |
 | Trésorerie : « Le flux du mois » à l'ancien style, lignes Entrées sans montant | ⬜ |
 | Vue semaine à 390 : noms de client coupés à trois lettres (« Stu… ») — antérieur au lot 30 | ⬜ |
