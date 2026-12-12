@@ -139,6 +139,7 @@ du compte avant tout nouveau changement de schéma, le reste avant l'ouverture.
 | 31 | 30 | Contrôle visuel final, contre les maquettes de `design/direction/` : Calme et un thème sombre au moins, quatre largeurs, clavier, lecteur d'écran | ⬜ |
 | 32 | 62 | **Sécurité** — revue avant ouverture ; le propriétaire dit « on publie » | ⏸ ne peut passer tant que les lots 60 et 61 ne sont pas faits |
 | hors plan | 63 à 65 | Comptes hébergés — seulement si la décision 21 retient le modèle B | ⬜ non engagé |
+| après les lots | 70 | **Revue d'ergonomie et d'utilité** (demande du propriétaire, 12/12) : chaque écran, chaque graphique, chaque indicateur — sert-il, se trouve-t-il ? Point de départ noté : au Pilote, le bénéfice après impôt (actuel et projeté au 31/12) et la progression du CA sur N−1, aujourd'hui seulement dans Activité › Analyse (le Pilote porte CA encaissé et CA projeté). Planche avant tout code ; budget d'entrée à ≈ 0,2 Ko près | ⬜ après la fin des lots |
 
 **Sortis du plan le 12/11** : le lot 36 (ses lignes sont reprises par les lots
 48, 50 et 52) ; le lot 38 (actions rapides personnalisables — remplacé par
