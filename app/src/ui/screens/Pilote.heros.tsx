@@ -12,8 +12,12 @@ import styles from './Pilote.heros.module.css';
 const moins = (montant: number): number => (montant === 0 ? 0 : -montant);
 
 /** Le nombre en grand et la devise en petit, comme `.e-big small` de la planche. */
-function Chiffre({ texte }: { readonly texte: string }) {
-  const coupure = texte.lastIndexOf(' ');
+export function Chiffre({ texte }: { readonly texte: string }) {
+  /* La dernière espace, QUELLE QU'ELLE SOIT : `eur()` sépare le nombre du
+     « € » par une espace insécable (U+00A0, voire fine U+202F). Chercher la
+     seule espace ordinaire rendait −1, et le « € » s'affichait aussi grand
+     que le nombre sur toutes les captures du Pilote (contrôle du lot 30). */
+  const coupure = texte.search(/[\s\u00a0\u202f](?=\S*$)/u);
   if (coupure < 0) return <>{texte}</>;
   return <>{texte.slice(0, coupure)}<small className={styles.devise}>{texte.slice(coupure + 1)}</small></>;
 }

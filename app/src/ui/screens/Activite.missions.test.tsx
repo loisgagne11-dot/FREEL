@@ -91,8 +91,11 @@ describe('les trois tuiles, sur la démonstration', () => {
   it('disent l’occupation du mois, congés retirés', async () => {
     semer(demonstration());
     await ouvrirLOnglet();
-    expect(tuile('Occupation de juin')).toMatch(/98 %/);
-    expect(tuile('Occupation de juin')).toMatch(/19,5 jours sur 20 ouvrés, 2 jours de congé retirés/);
+    // Lot 30 : le 11 juin est posé en congé ET corrigé en journée travaillée.
+    // Le travail l'emporte — un seul congé pris, comme la maquette de clôture
+    // (« 1 j de congé ») ; on lisait 98 %, sur 20 ouvrés et 2 congés.
+    expect(tuile('Occupation de juin')).toMatch(/93 %/);
+    expect(tuile('Occupation de juin')).toMatch(/19,5 jours sur 21 ouvrés, 1 jour de congé retiré/);
   });
 });
 

@@ -54,6 +54,23 @@ export interface CongePose {
   readonly quotite: number;
 }
 
+/**
+ * La part d'un congé POSÉ réellement PRISE, une fois le travail du jour connu.
+ *
+ * Le congé n'occupe que les moitiés libres de la journée : c'est ce que dessine
+ * la case du planning. Le contrôle visuel du lot 30 a trouvé, sur la
+ * démonstration, un jeudi posé en congé ET corrigé en journée travaillée :
+ * l'en-tête comptait « dont 2 de congé », la grille n'en dessinait qu'un, et
+ * le jour travaillé sortait du dénominateur de l'occupation. Le travail saisi
+ * l'emporte : c'est le fait le plus récent, et le seul que le CRA facture.
+ *
+ * Une soustraction « posé − travaillé » serait fausse pour la demi-journée :
+ * congé le matin, travail l'après-midi — le congé est bien pris.
+ */
+export function congePris(pose: number, travail: number): number {
+  return Math.min(pose, Math.max(0, 1 - Math.min(1, travail)));
+}
+
 export function calendrierDuMois(
   m: Mois,
   conges: readonly CongePose[],

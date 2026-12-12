@@ -180,7 +180,10 @@ const VUES = [
      ne change rien — l'atelier ne s'ouvrait pas. Il s'ouvre quand on vient
      d'ailleurs, ce que fait l'action rapide du Pilote. */
   { hash: '#/activite/compte-rendu', nom: 'activite-compte-rendu-atelier', handoff: 'pilote-cra', attendre: '[role="dialog"]' },
-  { hash: '#/activite/cloture', nom: 'activite-cloture', attendre: 'h3:has-text("Les journées")' },
+  /* `recharger` : la vue précédente (l'atelier du compte rendu) laissait sa
+     fenêtre ouverte par-dessus la clôture — la paire n'était pas comparable
+     (contrôle du lot 30). */
+  { hash: '#/activite/cloture', nom: 'activite-cloture', recharger: true, attendre: 'h3:has-text("Les journées")' },
   { hash: '#/factures', nom: 'factures', handoff: 'activite-factures', attendre: 'button:has-text("Nouvelle facture")' },
   /* La rangée du détail dépliée (lot 55) : la maquette la montre sous une
      facture encaissée, et rien d'autre ne la photographie — elle ne s'ouvre
@@ -235,7 +238,7 @@ const VUES = [
   /* Le panneau s'ouvre par son adresse, comme l'action rapide et « + Nouveau »
      l'ouvrent : c'est le chemin que prend l'utilisateur, et il ne dépend pas de
      la présence d'une facture en retard dans la démo. */
-  { hash: '#/pilote/encaissements', nom: 'pilote-encaissements', handoff: 'pilote-encaissements', attendre: 'text=Reste à encaisser' },
+  { hash: '#/pilote/encaissements', nom: 'pilote-encaissements', handoff: 'pilote-encaissements', recharger: true, attendre: 'text=Reste à encaisser' },
   /* La Trésorerie se compare à `direction/tresorerie.html` (lot 49). Ses
      cartes arrivent à la demande : on attend la dernière, les seuils. */
   { hash: '#/tresorerie', nom: 'tresorerie', handoff: 'argent-tresorerie', attendre: 'h2:has-text("Tes seuils de l’année")' },
@@ -278,7 +281,9 @@ const VUES = [
     hauteur: 1600, hauteurAuTelephone: 2400 },
   { hash: '#/obligations/tva-acompte-2026-12', nom: 'declarer-acompte', scene: 'declarer', attendre: 'text=Part de décembre', cadreAuTelephone: true },
   { hash: '#/obligations/cfe-paiement-2027', nom: 'declarer-cfe', scene: 'declarerCfe', attendre: 'text=De côté aujourd’hui', cadreAuTelephone: true },
-  { hash: '#/achats', nom: 'achats', handoff: 'achats' },
+  /* La bande « Poids de tes frais » est chargée à la demande : sans attente,
+     la photo partait avant elle (contrôle du lot 30). */
+  { hash: '#/achats', nom: 'achats', handoff: 'achats', attendre: '[aria-label="Poids de tes frais"]' },
   /* Le détail d'une dépense : « Déposer une pièce » et « Photographier la pièce »
      côte à côte (lot 39). */
   { hash: '#/achats', nom: 'achats-detail', clic: 'table button:has-text("Fnac Pro")', apres: 'text=Photographier la pièce', cadre: true,

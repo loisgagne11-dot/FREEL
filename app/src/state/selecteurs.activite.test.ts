@@ -716,3 +716,25 @@ describe('journées surengagées', () => {
     expect(moisEnChiffres(avec(), mois('2026-06')).joursSurengages).toBe(0);
   });
 });
+
+describe('congés pris : un jour posé en congé puis travaillé (lot 30)', () => {
+  // Jeudi 11 juin 2026, posé en congé ET corrigé en journée travaillée : la
+  // démonstration du contrôle visuel. L'en-tête disait « dont 2 de congé »
+  // pour un seul congé dessiné.
+  const faits = avec({
+    missions: [avecAjustement({ '2026-06-11': 1 })],
+    conges: [{ date: D('2026-06-10'), quotite: 1 }, { date: D('2026-06-11'), quotite: 1 }]
+  });
+
+  it('le plan de charge et le solde de l’année ne comptent que le congé pris', () => {
+    const e = etatActivite(faits, mois('2026-06'), new Date('2026-06-15T09:00:00Z'));
+    expect(e.plan.joursDeConge).toBe(1);
+    expect(e.congesDeLAnnee).toBe(1);
+  });
+
+  it('la case du planning ne porte plus de congé le jour travaillé', () => {
+    const p = planningDuMois(faits, mois('2026-06'));
+    expect(p.jours.find((j) => j.date === '2026-06-11')?.conge).toBe(0);
+    expect(p.jours.find((j) => j.date === '2026-06-10')?.conge).toBe(1);
+  });
+});
