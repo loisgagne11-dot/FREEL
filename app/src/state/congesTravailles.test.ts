@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { dateISO, euros } from '../domain/types';
 import { type Faits, faitsVides } from './schema';
 import { annulerChangements } from './pinceau';
-import { garderLeConge, garderLeTravail } from './congesTravailles';
+import { garderLeConge, garderLeTravail, joursContredits } from './congesTravailles';
 import { congesTravailles } from './selecteurs.activite';
 
 const D = dateISO;
@@ -50,5 +50,19 @@ describe('trancher un congé travaillé (décision 35)', () => {
   it('un jour sans conflit n’est pas touché', () => {
     const f = faits(0.5, 0.5);
     expect(garderLeConge(f, D('2026-06-11')).faits).toBe(f);
+  });
+});
+
+describe('poser une plage sur des jours travaillés (décision 35, panneau 4)', () => {
+  const sansConge = (correction: number): Faits => ({ ...faits(0, correction), conges: [] });
+
+  it('nomme le jour où une journée corrigée contredirait le congé', () => {
+    expect(joursContredits(sansConge(1), [D('2026-06-10'), D('2026-06-11')], 1)).toEqual(['2026-06-11']);
+  });
+  it('une demi-journée de congé sur une demi-journée travaillée ne contredit rien', () => {
+    expect(joursContredits(sansConge(0.5), [D('2026-06-11')], 0.5)).toEqual([]);
+  });
+  it('le rythme seul ne contredit rien : il s’arrête sur le congé', () => {
+    expect(joursContredits(sansConge(0), [D('2026-06-11')], 1)).toEqual([]);
   });
 });

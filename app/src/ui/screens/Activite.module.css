@@ -756,3 +756,12 @@
 }
 
 .auPinceau [data-date] { cursor: cell; }
+
+/* Décision 35, panneau 4 : poser une plage sur des jours travaillés demande
+   d'abord — le conflit ne s'enregistre pas en silence. */
+.plageConfirmer {
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 12px 14px; border-radius: 14px; background: var(--amber-soft);
+  font-size: 13.5px; line-height: 1.5;
+}
+.plageConfirmer p { margin: 0; }

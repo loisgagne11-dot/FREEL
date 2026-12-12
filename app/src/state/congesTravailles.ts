@@ -11,7 +11,7 @@
  * les corrections du jour, sur chaque client — et rien d'autre.
  */
 import type { DateISO } from '../domain/types';
-import { congePris } from '../domain/calculs/activite';
+import { congeEnConflit, congePris } from '../domain/calculs/activite';
 import type { Changements, Retouche, RetoucheDeConge } from './pinceau';
 import type { Faits } from './schema';
 import { congesTravailles } from './selecteurs.activite';
@@ -55,4 +55,19 @@ export function garderLeConge(faits: Faits, date: DateISO): Tranche {
     return touchee ? { ...m, entites } : m;
   });
   return { faits: { ...faits, missions }, changements: { ajustements: retouches, conges: [] } };
+}
+
+/**
+ * Parmi des jours où l'on s'apprête à poser un congé, ceux que le travail
+ * SAISI contredirait (panneau 4 de la planche) : le geste pose la question au
+ * lieu de créer le conflit en silence. Le rythme ne compte pas — il s'arrête
+ * de lui-même sur un congé posé ; seules les corrections du jour restent.
+ */
+export function joursContredits(faits: Faits, dates: readonly DateISO[], quotite: number): DateISO[] {
+  return dates.filter((date) => {
+    const travail = faits.missions
+      .flatMap((m) => m.entites)
+      .reduce((s, e) => s + (e.ajustements[date]?.quotite ?? 0), 0);
+    return congeEnConflit(quotite, travail);
+  });
 }
