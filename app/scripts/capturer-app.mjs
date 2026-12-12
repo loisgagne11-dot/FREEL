@@ -571,7 +571,12 @@ async function repondreCommeLeProjet(route, page) {
     return route.fulfill({ status: absente ? 404 : 200, headers: { ...entetes, 'content-range': '*/0' } });
   }
   if (url.includes('/rest/v1/freel_faits?') && requete.method() === 'GET') {
-    const faits = JSON.parse(await page.evaluate(() => localStorage.getItem('freel.faits.v1')) ?? 'null');
+    /* La page peut naviguer pendant la requête (rechargement d'une vue) : la
+       lecture échouait alors hors de toute attente, et le rejet non tenu
+       arrêtait tout le script au milieu des vues Nuit (constaté au lot 30,
+       à 390 et à 760 px). La page qui recharge refera sa requête. */
+    const brut = await page.evaluate(() => localStorage.getItem('freel.faits.v1')).catch(() => null);
+    const faits = JSON.parse(brut ?? 'null');
     /* Lot 42 : « conflit », le compte a avancé (version 4) avec un client
        saisi ailleurs ; « envoi-lent », il n'a pas bougé mais ne porte pas la
        même chose — l'appareil, modifié, envoie. */
@@ -864,7 +869,7 @@ for (const theme of THEMES) {
        tête n'offre pas le partage de fichiers ; on le déclare présent, sans
        rien partager — la vue ne montre que le bouton. */
     if (vue.photo === true) {
-      await page.evaluate(() => { navigator.canShare = () => true; });
+      await page.evaluate(() => { navigator.canShare = () => true; navigator.share = async () => {}; });
       const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
       await page.locator('input[type="file"][capture]').first()
         .setInputFiles({ name: 'photo-exemple.png', mimeType: 'image/png', buffer: png }).catch(() => {});
