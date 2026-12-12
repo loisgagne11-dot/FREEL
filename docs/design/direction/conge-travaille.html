@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction visuelle — Un congé travaillé (proposition du lot 30, décision 35)</title>
+<!-- Maquette, pas l'application : polices d'un CDN pour que le fichier s'ouvre seul.
+     PROPOSITION soumise au propriétaire avant d'être codée. Décision 35 (12/12) : un
+     jour posé en congé ET travaillé « s'alerte, ne peut pas rester ainsi, et se
+     tranche ». Quatre endroits : la case du planning, la ligne « À faire » du Pilote,
+     le choix à deux boutons, et le geste qui crée le conflit. Données fictives. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="./calme.css">
+<style>
+body{margin:0}
+.ct-ensemble { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; padding: 32px; }
+.ct-col { display: flex; flex-direction: column; gap: 12px; width: 390px; }
+.ct-panneau { box-sizing: border-box; border: 1px solid var(--line); border-radius: 22px; background: var(--bg); padding: 18px 16px 22px; display: flex; flex-direction: column; gap: 12px; }
+.ct-etape { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.ct-titre { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+.ct-sous { font-size: 13px; color: var(--muted); line-height: 1.5; }
+.ct-semaine { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.ct-jour { display: flex; flex-direction: column; gap: 3px; }
+.ct-jour > span { font-family: var(--mono); font-size: 11px; color: var(--muted); text-align: center; }
+.ct-demi { position: relative; min-height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; border: 1px solid var(--line); background: var(--card-a); }
+.ct-demi.sl { background: color-mix(in srgb, var(--green) 18%, var(--card-a)); color: var(--green); border-color: transparent; }
+.ct-demi.conge { background: repeating-linear-gradient(135deg, var(--card-a) 0 5px, color-mix(in srgb, #8a6a3a 22%, var(--card-a)) 5px 9px); color: #7a5a2a; }
+.ct-demi.conflit { outline: 2px solid var(--amber, #b7791f); outline-offset: -2px; }
+.ct-pastille { position: absolute; top: -6px; right: -4px; width: 16px; height: 16px; border-radius: 50%; background: var(--amber, #b7791f); color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.ct-ligne { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--card-a); }
+.ct-ligne b { font-size: 14px; }
+.ct-ligne small { grid-column: 1; color: var(--muted); font-size: 12.5px; }
+.ct-ligne .ct-ambre { color: var(--amber, #b7791f); font-weight: 600; }
+.ct-action { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--card-a); color: var(--text); font-weight: 600; font-size: 13.5px; white-space: nowrap; }
+.ct-action.plein { background: var(--green); border-color: var(--green); color: var(--on-accent); }
+.ct-choix { display: flex; flex-direction: column; gap: 10px; }
+.ct-option { display: flex; flex-direction: column; gap: 6px; padding: 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--card-a); }
+.ct-option p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
+.ct-bandeau { padding: 12px 14px; border-radius: 14px; background: var(--amber-soft); font-size: 13.5px; line-height: 1.5; }
+.ct-note { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="ec m-calme" style="width: 1700px">
+<div class="ct-ensemble">
+
+  <div class="ct-col">
+    <div class="ct-etape">1 · La case du planning</div>
+    <div class="ct-panneau">
+      <div class="ct-titre">Semaine du 8 juin</div>
+      <div class="ct-semaine">
+        <div class="ct-jour"><span>LUN 8</span><div class="ct-demi sl">SL</div><div class="ct-demi sl">SL</div></div>
+        <div class="ct-jour"><span>MAR 9</span><div class="ct-demi sl">SL</div><div class="ct-demi sl">SL</div></div>
+        <div class="ct-jour"><span>MER 10</span><div class="ct-demi conge">C</div><div class="ct-demi conge">C</div></div>
+        <div class="ct-jour"><span>JEU 11</span><div class="ct-demi sl conflit">SL<i class="ct-pastille" aria-hidden="true">!</i></div><div class="ct-demi sl conflit">SL</div></div>
+        <div class="ct-jour"><span>VEN 12</span><div class="ct-demi sl">SL</div><div class="ct-demi"></div></div>
+      </div>
+      <div class="ct-bandeau"><b>Jeudi 11 : congé posé et journée travaillée.</b> Le travail est compté en attendant que tu tranches. <a href="#3">Trancher</a></div>
+      <p class="ct-note">La case garde le travail (c'est ce que le compte rendu facture), cerclée d'ambre, une pastille « ! ». L'en-tête dit « 5 j ouvrés, dont 1 de congé · 1 à trancher ».</p>
+    </div>
+  </div>
+
+  <div class="ct-col">
+    <div class="ct-etape">2 · « À faire » du Pilote</div>
+    <div class="ct-panneau">
+      <div class="ct-ligne">
+        <b>Jeudi 11 juin : congé ou travail ?</b>
+        <span class="ct-action">Trancher</span>
+        <small><span class="ct-ambre">▲ à trancher</span> · posé en congé, corrigé en journée chez Studio Lumen</small>
+      </div>
+      <p class="ct-note">Même grammaire que les autres lignes : intitulé, sous-ligne jamais tronquée, une action. La ligne disparaît dès que c'est tranché. Plusieurs jours : une seule ligne, « 3 jours : congé ou travail ? ».</p>
+    </div>
+  </div>
+
+  <div class="ct-col" id="3">
+    <div class="ct-etape">3 · Trancher</div>
+    <div class="ct-panneau">
+      <div class="ct-titre">Jeudi 11 juin</div>
+      <p class="ct-sous">Tu as posé ce jour en congé, puis saisi une journée chez Studio Lumen. Les deux ne peuvent pas être vrais.</p>
+      <div class="ct-choix">
+        <div class="ct-option">
+          <span class="ct-action plein">Garder le travail</span>
+          <p>Le congé du jeudi est retiré. La journée reste au compte rendu de juin et dans le brouillon de facture ; ton solde de congés regagne 1 jour.</p>
+        </div>
+        <div class="ct-option">
+          <span class="ct-action">Garder le congé</span>
+          <p>La journée corrigée est retirée : le compte rendu et le brouillon de juin perdent 1 jour (500 €). Une facture déjà émise pour juin n'est pas touchée : elle est nommée, avec l'avoir à faire.</p>
+        </div>
+      </div>
+      <p class="ct-note">Une demi-journée de chaque côté (congé le matin, travail l'après-midi) n'est pas un conflit : rien ne s'alerte.</p>
+    </div>
+  </div>
+
+  <div class="ct-col">
+    <div class="ct-etape">4 · Au moment du geste</div>
+    <div class="ct-panneau">
+      <div class="ct-bandeau"><b>Jeudi 11 est posé en congé.</b> Y mettre une journée de travail ?</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <span class="ct-action plein">Travaillé : retirer le congé</span>
+        <span class="ct-action">Annuler</span>
+      </div>
+      <p class="ct-note">Le pinceau ou la correction qui tombe sur un congé pose la question sur place, comme « Arrêter ce client » : le conflit ne s'enregistre pas en silence. Dans l'autre sens, poser un congé sur un jour travaillé demande « Retirer la journée ? ».</p>
+    </div>
+  </div>
+
+</div>
+</div>
+</body>
+</html>

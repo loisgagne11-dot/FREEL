@@ -152,6 +152,18 @@
   overflow: hidden;
 }
 
+/* AU TÉLÉPHONE, LA CASE FAIT ≈ 48 PX. Le contrôle visuel du lot 30 y a vu,
+   une fois les textes relevés à 10 px, le numéro du jour (en coin, en haut à
+   gauche) couvrir le début de « AN/BV » et le pictogramme du lieu (en coin, en
+   bas à droite) couvrir sa fin. Plutôt que de redescendre sous le plancher, le
+   matin laisse la place du numéro, la bande qui porte un lieu celle du
+   pictogramme, et les initiales se resserrent. */
+@media (max-width: 760px) {
+  .demi:first-of-type { padding-left: 13px; }
+  .demi:has(.lieu) { padding-right: 8px; }
+  .initiales { letter-spacing: 0; }
+}
+
 /* Le FILET entre matin et après-midi : une bordure fine plutôt qu'une
    gouttière, pour qu'une même journée se lise comme UNE carte à deux temps —
    sur les deux vues, semaine et mois. `:first-of-type`, et non `:first-child` :
