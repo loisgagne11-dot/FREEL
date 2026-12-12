@@ -652,8 +652,13 @@ Ce document, réécrit selon les décisions du 11/11 ; et la confirmation de
 
 | Ligne | État |
 |---|---|
-| Chaque écran contre sa capture du handoff, deux thèmes, quatre largeurs, par l'agent contrôleur ; écarts corrigés dans le lot | ⬜ |
-| « Évolution du compte » relue dans les deux thèmes ; sélecteur d'année sur un jeu à deux années | ⬜ |
+| (1) Chaque écran à maquette contre **sa maquette de `docs/design/direction/`** (référence depuis le 13/11 — plus le handoff), en Calme et en Nuit, à 390, 760, 1 150 et 1 440 px (360 reste tenu par `verifier:responsive`), par `controleur-visuel` ; écarts triés irréversible → faux → laid, un chiffre tronqué ou masqué compte pour faux ; corrigés dans le lot | ⬜ |
+| (2) Les écrans sans maquette contre la planche et `DIRECTION-VISUELLE.md` : mise aux règles (taille, jeton, débordement) dans le lot ; tout ce qui redessinerait un écran part en question au propriétaire, pas en code | ⬜ |
+| (3) « Évolution du compte » relue dans les deux thèmes ; sélecteur d'année sur un jeu à deux années (`jeu-d-essai.json` porte 2025 et 2026) | ⬜ |
+| (4) Rapatrié de 40 quinquies (4) : les vues que la démonstration ne montre pas — pièces que plus rien ne désigne, achat avec pièce et « Partager la photo » — par une scène de capture, pas dans le jeu de démonstration (ses chiffres font référence) | ⬜ |
+| (5) Rapatrié du lot 43 : le résultat chiffré du comparateur (la démonstration ne montre que l'abstention), par une scène | ⬜ |
+| (6) Rapatrié du lot 29 (ligne des graphiques à 390 px) et de `AUDIT-GRAPHES-ET-INDICATEURS.md` : calendrier du planning (cases de 8 à 11 px), listes et pastilles sous 12 px | ⬜ |
+| (7) Clavier et lecteur d'écran : parcours au Tab (ordre, focus visible, aucun piège) et arbre d'accessibilité (nom des boutons-icônes, alternative des graphes, repères) mesurés par un `verifier:*` ; **non vérifiable ici** : NVDA et VoiceOver réels, à faire par le propriétaire | ⬜ |
 
 ### Lot 31 — Une mission à plusieurs clients
 
