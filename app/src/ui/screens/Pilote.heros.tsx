@@ -1,5 +1,4 @@
-import { AlerteFoyerIncomplet, FoyerAIncompleter } from '../components/FoyerAIncompleter';
-import type { ReactNode } from 'react';
+import { Suspense, lazy, type ReactNode } from 'react';
 import type { EtatPilote } from '../../state/selecteurs';
 import type { Euros } from '../../domain/types';
 import { autonomieMois } from '../../domain/calculs/tresorerie';
@@ -7,6 +6,14 @@ import { BarreRepartition, type PartRepartition } from '../components/BarreRepar
 import { Montant } from '../components/Montant';
 import { eur, moisTexte } from '../format';
 import styles from './Pilote.heros.module.css';
+
+/* À la demande : ces deux-là ne s'affichent que si le foyer fiscal est
+   incomplet, et l'entrée était à 80,01 / 80 Ko (lot 30) — le budget ne se
+   relève pas, on sort ce que le premier rendu n'exige pas. */
+const FoyerAIncompleter = lazy(() => import('../components/FoyerAIncompleter')
+  .then((m) => ({ default: m.FoyerAIncompleter })));
+const AlerteFoyerIncomplet = lazy(() => import('../components/FoyerAIncompleter')
+  .then((m) => ({ default: m.AlerteFoyerIncomplet })));
 
 /** Une provision se retranche : « −0 € » ne se lit pas, un zéro reste un zéro. */
 const moins = (montant: number): number => (montant === 0 ? 0 : -montant);
@@ -78,7 +85,7 @@ export function Heros({ etat, besoinMensuel, onComposition, droite }: {
         {/* Le disponible ne compte pas l'impôt qu'on ne sait pas calculer :
             le dire en alerte, avec le geste qui le corrige (invariant 3 ;
             propriétaire, 6/12). */}
-        {etat.foyerIncomplet !== null && <AlerteFoyerIncomplet manquants={etat.foyerIncomplet} />}
+        {etat.foyerIncomplet !== null && <Suspense fallback={null}><AlerteFoyerIncomplet manquants={etat.foyerIncomplet} /></Suspense>}
         {dispo < 0 && (
           <p className={styles.note}>
             Ton disponible est <strong>négatif</strong>&nbsp;: le dû dépasse le solde de{' '}
@@ -103,7 +110,7 @@ export function Heros({ etat, besoinMensuel, onComposition, droite }: {
           <li><span><i className={styles.pastille} style={{ ['--c' as string]: 'var(--bar-soft)' }} />Dont réserve gardée</span>
             <b><Montant>{eur(gardee)}</Montant></b></li>
           <li><span><i className={styles.pastille} style={{ ['--c' as string]: 'var(--green)' }} />Tu peux te verser</span>
-            <b>{etat.foyerIncomplet === null ? <Montant>{eur(versable)}</Montant> : <FoyerAIncompleter manquants={etat.foyerIncomplet} />}</b></li>
+            <b>{etat.foyerIncomplet === null ? <Montant>{eur(versable)}</Montant> : <Suspense fallback={null}><FoyerAIncompleter manquants={etat.foyerIncomplet} /></Suspense>}</b></li>
         </ul>
         <button type="button" className={styles.composition} onClick={onComposition}>
           D’où vient ce que tu peux te verser
