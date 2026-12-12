@@ -35,7 +35,7 @@ import { Sheet } from './Sheet';
 import { Statut, type TonStatut } from './Statut';
 import { useToast } from './Toasts';
 import { Vide } from './Vide';
-import { dateCourte, eur } from '../format';
+import { dateCourte, eur, eurExact } from '../format';
 import { decalerMois } from '../../domain/calculs/periode';
 import { dateDuJour, moisCourant, tvaDueNonPortee } from '../../state/selecteurs';
 import { defaireTvaACharge } from '../../state/ecritures.tvaACharge';
@@ -694,10 +694,12 @@ function Ligne(
   const parts = tvaACharge === 'fixee' ? partsDe(r) : null;
   const detail = (
     <>
-          {/* Le reçu et la TVA se lisent ici : la ligne montre le hors-taxes. */}
+          {/* Le reçu et la TVA se lisent ici : la ligne montre le hors-taxes.
+              Au centime, comme le volet qui l'a fixée : « 867 € » ici contre
+              « 866,67 € » au volet faisait deux montants (contrôle du lot 30). */}
           {parts !== null && r.tvaEnDedans != null && (
             <span className={styles.sousLigne}>
-              Reçu <Montant>{eur(r.montant)}</Montant> · dont TVA à ta charge <Montant>{eur(parts.tva ?? 0)}</Montant>
+              Reçu <Montant>{eurExact(r.montant)}</Montant> · dont TVA à ta charge <Montant>{eurExact(parts.tva ?? 0)}</Montant>
               {' '}(fixée le {dateCourte(r.tvaEnDedans.le)})
             </span>
           )}
