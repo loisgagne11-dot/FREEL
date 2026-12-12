@@ -129,7 +129,7 @@ qui valent pour tout lot :
 ## Vérification
 
 `cd app && npm run verifier` enchaîne : typecheck, tests, build, câblage,
-budgets, responsive, index, confidentialité, migration, vitesse, fuites.
+budgets, responsive, index, confidentialité, migration, vitesse, accessibilité (clavier et noms), fuites.
 Aucun travail n'est fini avant qu'il soit vert.
 
 La mutation est la preuve : après avoir corrigé un calcul, inverser la
