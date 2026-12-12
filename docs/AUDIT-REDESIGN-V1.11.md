@@ -2063,3 +2063,20 @@ Maquette de référence : `docs/design/direction/conge-travaille.html` (validée
 | 2 · Ligne « À faire » du Pilote, une seule pour tous les jours | ✅ — gravité « ◇ à faire » au lieu de « ▲ à trancher » (vocabulaire des gravités existant) |
 | 3 · Choix à deux boutons, chacun avec sa conséquence | ✅ en place dans le bandeau, pas en fenêtre — « facture déjà émise nommée, avec l'avoir » : dit sans nommer la facture |
 | 4 · Question au moment du geste (éditeur du jour, plage de congés) | ✅ plage de congés ; pinceau et éditeur du jour sans question, **décision du propriétaire (12/12)** : le dernier geste retire le congé de la même moitié |
+
+## 12/12 — Contrôle visuel final (lot 30) : écrans corrigés
+
+| Écran | Correction | Maquette |
+|---|---|---|
+| Pilote, héros | « € » à 36 px (coupe sur l'insécable) | `planche` |
+| Pilote, « douze mois » | Axe vertical, trois graduations | `pilote-telephone` |
+| Pilote, téléphone | « À faire » après « À déclarer, à payer », dans le DOM (clavier et lecteur d'écran suivent) | `pilote-telephone` |
+| Pilote, « Cette semaine » | Plus de coupure en plein mot | `pilote-semaine` |
+| Planning | Textes ≥ 10 px ; au téléphone, pas de lieu sur une bande à deux clients (option B du propriétaire) ; congé travaillé cerclé | `conge-travaille` |
+| Obligations | Détail d'une ligne jamais coupé ; « N échéances d’ici <mois> » | `obligations` |
+| Obligations, CA12 | « à déposer avant le … » ; « Marquer déposée » reste sur le dossier de l'obligation, d'où l'on ouvre toujours ce volet — **écart accepté** | `declarer` |
+| Obligations, CA3 | Nom de famille : renvoi au Profil, plus de second champ | `reglages-facturation` |
+| Analyse | « ● Calcul exact au versement libératoire » au mois et au trimestre | `analyse-periodes` |
+| Factures | TVA à ta charge au centime sur la ligne | `tva-a-ta-charge` |
+| Compte, Données | « 13 recettes », plus de « recette(s) » | `compte` |
+| Achats, Relevé, Factures émises ailleurs | « Choisir un fichier » en pilule, partout | `comptes-pieces` |

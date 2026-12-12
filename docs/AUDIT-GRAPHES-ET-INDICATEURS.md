@@ -1572,3 +1572,13 @@ Une source : `casesDeDeclaration` (`domain/calculs/casesDeDeclaration.ts`), lue 
 | Cotisations provisionnées et déclaration URSSAF du mois d'encaissement | Pilote, Obligations | Sur le reçu | Sur le hors-taxes une fois la TVA à ta charge fixée : elles baissent, le versable monte (test nommé) |
 | Date du passage à la TVA et jauge d'assujettissement | Trésorerie › seuils, Réglages | Sur les encaissements | Une base, `encaissementsRecus`, au **reçu** : le geste posé sur la recette qui fait franchir ne recule ni le passage ni la jauge (test nommé) |
 | Facturé à l'émission (Activité « réalisé », Argent « chiffre par mois », facturé par mission) | Activité, Argent | Montant du document | **Inchangé, volontairement** : il dit ce que le document facture ; le chiffre d'affaires encaissé, lui, est hors taxes |
+
+## Lot 30 (12/12) — nombres ajoutés ou rendus exacts
+
+| Nombre lu à l'écran | Source | État |
+|---|---|---|
+| Graduations du graphe « Ton disponible, douze mois devant » (Pilote) — au plus trois, pas ronds, Mono 12 px | `ui/graduations.ts` (`graduationsDe`), sur le même `bas`/`haut` que la courbe | ✅ tests nommés |
+| « N échéances d’ici <mois> » (Obligations, « À faire et à venir ») | `liste.aFaire` et la dernière limite publiée de `etapeQuiAttend` | ✅ test |
+| « à déposer avant le … » (volet de la CA12) | `limiteCa12` — date **publiée** seulement ; une date calculée reste sur la frise | ✅ test |
+| « dont TVA à ta charge » sur la ligne d'une facture — au centime, comme au volet | `partsDe(r).tva`, `eurExact` | ✅ |
+| « ● Calcul exact au versement libératoire » (Analyse, mois ou trimestre) | `b.statut === 'publie'` sur une période infra-annuelle | ✅ test |

@@ -1024,3 +1024,12 @@ Fonction nouvelle : l'ancienne application ne disait pas à un micro-BNC ce que 
 | Acomptes payés dans la provision | 🟢 vérifié | Déjà retranchés ; test nommé |
 | Schéma | 🟢 36 | `Recette.tvaEnDedans`, `Echeance.obligation` ; une version antérieure refuse le dossier plutôt que de calculer sans eux |
 | Geste « TVA à ta charge » | 🟢 nouveau | Planche validée le 11/12 : annotation `tvaEnDedans` (taux, jour), document inchangé, hors-taxes et TVA dérivés au mois d'encaissement d'origine ; se défait ; l'avoir la reprend. L'ancienne version n'avait aucun équivalent |
+
+## Lot 30 (12/12) — fonctions ajoutées ou changées
+
+| Fonction | État | Note |
+|---|---|---|
+| Poser une plage de congés sur des jours travaillés | 🟢 **changée** | Demande d'abord (« N jours portent du travail saisi ») ; « Retirer le travail et poser » ou « Annuler » — l'ancienne posait sans rien dire (`joursContredits`) |
+| Trancher un congé posé et travaillé | 🟢 **nouvelle** | Bandeau au planning, ligne « À faire » ; « Garder le travail » / « Garder le congé » (`congesTravailles.ts`) — l'ancienne ne rapprochait pas les deux |
+| Nom de famille de l'exploitant | 🟢 **une seule saisie** | Au Profil seulement ; le dossier de la CA3 y mène au lieu de le redemander |
+| Contrôle clavier et arbre d'accessibilité | 🟢 **nouveau** | `verifier:accessibilite` dans `verifier` ; NVDA / VoiceOver réels restent au propriétaire |

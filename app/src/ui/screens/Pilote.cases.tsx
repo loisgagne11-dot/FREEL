@@ -1,4 +1,5 @@
 import { Suspense, lazy, useMemo } from 'react';
+import { useTelephone } from '../useTelephone';
 import { enK, graduationsDe } from '../graduations';
 import type { SujetATraiter } from '../../domain/calculs/aTraiter';
 import type { Faits } from '../../state/schema';
@@ -89,6 +90,29 @@ export function DroiteDuHeros() {
 export function Cases({ sujets }: { readonly sujets: readonly SujetATraiter[] | null }) {
   const faits = useFaits((e) => e.faits);
   const t = useMemo(() => douzeMois(faits), [faits]);
+  const telephone = useTelephone();
+  const aFaire = (
+    <div className={styles.cellule}>
+      <Suspense fallback={<section className={styles.case} aria-busy="true" />}>
+        <ATraiter sujets={sujets} />
+      </Suspense>
+    </div>
+  );
+  /* Au téléphone, « À faire » suit « À déclarer, à payer » (maquette
+     `pilote-telephone`). Rendu dans CET ordre, et non replacé en CSS : un
+     `order` déplace la case pour l'œil seulement — le Tab et le lecteur
+     d'écran la lisaient encore après « Cette semaine » (avis du lot 30). */
+  if (telephone) {
+    return (
+      <div className={styles.grille}>
+        <CaseDouzeMois t={t} />
+        <CaseActivite />
+        <CaseEcheances />
+        {aFaire}
+        <CaseSemaine />
+      </div>
+    );
+  }
   return (
     <div className={styles.grille}>
       <CaseDouzeMois t={t} />
@@ -103,11 +127,7 @@ export function Cases({ sujets }: { readonly sujets: readonly SujetATraiter[] | 
       {/* Une cellule à part : la carte des décisions porte une règle de page
           (`grid-column: 1 / -1`, d'avant le lot 52) qui la sortirait de la
           grille et laisserait un trou à côté des échéances. */}
-      <div className={styles.cellule}>
-        <Suspense fallback={<section className={styles.case} aria-busy="true" />}>
-          <ATraiter sujets={sujets} />
-        </Suspense>
-      </div>
+      {aFaire}
     </div>
   );
 }

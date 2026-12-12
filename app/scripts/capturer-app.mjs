@@ -892,7 +892,25 @@ for (const theme of THEMES) {
        (`hauteur`), et cadré (`cadre`) : en pleine page, seul son premier
        écran figurait, le dépôt du PDF et le bouton coupés. */
     const pleinePage = !((vue.cadreAuTelephone === true && LARGEUR < 761) || vue.cadre === true);
-    await page.screenshot({ path: join(SORTIE, `${theme}-${vue.nom}${suffixe}.png`), fullPage: pleinePage });
+    /* UNE FENÊTRE AUSSI HAUTE QUE LA PAGE, PAS `fullPage`. Playwright
+       photographie une page défilée en morceaux : le rail, la barre du haut et
+       la barre basse — fixes ou collantes — s'y incrustaient au milieu de
+       l'image et couvraient des chiffres (contrôle du lot 30 : tuiles de
+       factures-detail, lignes de tva-fixee, toutes les vues à 390). Une
+       fenêtre à la hauteur du contenu montre ce que montrerait un écran assez
+       haut : rien n'est retouché. */
+    if (pleinePage) {
+      const hauteurPage = await page.evaluate(() => Math.ceil(document.documentElement.scrollHeight));
+      const hauteurAvant = page.viewportSize()?.height ?? 960;
+      if (hauteurPage > hauteurAvant) {
+        await page.setViewportSize({ width: LARGEUR, height: Math.min(hauteurPage, 16000) });
+        await page.waitForTimeout(300);
+      }
+      await page.screenshot({ path: join(SORTIE, `${theme}-${vue.nom}${suffixe}.png`) });
+      if (hauteurPage > hauteurAvant) await page.setViewportSize({ width: LARGEUR, height: hauteurAvant });
+    } else {
+      await page.screenshot({ path: join(SORTIE, `${theme}-${vue.nom}${suffixe}.png`) });
+    }
     capturees += 1;
     if (vue.compte !== undefined) await page.evaluate(oublierCompte);
     if (hauteur !== undefined) await page.setViewportSize({ width: LARGEUR, height: 960 });
