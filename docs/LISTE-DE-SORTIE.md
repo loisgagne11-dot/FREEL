@@ -680,7 +680,7 @@ Reportés explicitement du lot 30 (avis du conseiller, 12/12) : rien de faux, ri
 | Libellé « réalisé et encaissé » contre « facturé et encaissé » (`lot52quater-tour2`) — chercher d'abord une décision postérieure | ✅ 12/12 — rien à changer : **tranché par le propriétaire le 6/12** (« réalisé et encaissé », PR #401), postérieur à la planche |
 | Rapport PDF : « Exercice » et « 2026 » en deux listes, la maquette n'en a qu'une | ⬜ |
 | Nuit : sous-libellé de mission peu lisible sur l'aplat vert du planning | ✅ 12/12 — `--muted` au lieu de `--muted-2` |
-| Pilote 1 150 : carte « Tenable » étirée, trou sous « douze mois », légende du héros désalignée quand l'impôt passe sur deux lignes | ⬜ |
+| Pilote 1 150 : carte « Tenable » étirée, trou sous « douze mois », légende du héros désalignée quand l'impôt passe sur deux lignes | ◐ 12/12 — légende alignée (montant au pied de chaque case, capture relue) ; reste la carte « Tenable » étirée et le trou sous « douze mois » |
 | Compte : boutons pleine largeur, onglets soulignés au lieu d'un segmenté, rectangles au lieu de pilules | ◐ 12/12 — pilules de 46 px, côte à côte sur bureau, pleine largeur au téléphone (capture relue) ; reste les onglets « Me connecter / Créer mon compte » en segmenté |
 | Factures, TVA fixée : « Défaire la TVA à ta charge » au dernier rang au lieu du deuxième | ✅ 12/12 |
 | CFE 2027 : carte étirée (≈ 900 px de vide) | ✅ 12/12 — le pied suit le contenu (plus de `margin-top: auto`) ; la carte garde la hauteur de la liste voisine, le vide est sous le bouton |
