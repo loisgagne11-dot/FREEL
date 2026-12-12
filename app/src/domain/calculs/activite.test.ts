@@ -3,7 +3,7 @@ import { dateISO, euros, mois } from '../types';
 import { joursEntre } from '../dates';
 import {
   type RecettePayee,
-  calendrierDuMois, chargeDuMois, congePris, decompterJours, delaisParClient, estWeekEnd,
+  calendrierDuMois, chargeDuMois, congeEnConflit, congePris, decompterJours, delaisParClient, estWeekEnd,
   joursCongeables, joursDuMois, joursEquivalents, joursFeries,
   paques, planDeCharge
 } from './activite';
@@ -479,4 +479,14 @@ describe('congePris — le travail saisi l’emporte sur le congé posé (lot 30
     expect(congePris(1, 0)).toBe(1);
     expect(congePris(0, 0)).toBe(0);
   });
+});
+
+describe('congeEnConflit — un congé posé que le travail contredit (décision 35)', () => {
+  it('congé d’une journée, journée travaillée : conflit', () => { expect(congeEnConflit(1, 1)).toBe(true); });
+  it('congé d’une journée, demi-journée travaillée : conflit', () => { expect(congeEnConflit(1, 0.5)).toBe(true); });
+  it('demi-journée de congé, demi-journée travaillée : la journée se partage, pas de conflit', () => {
+    expect(congeEnConflit(0.5, 0.5)).toBe(false);
+  });
+  it('demi-journée de congé, journée travaillée : conflit', () => { expect(congeEnConflit(0.5, 1)).toBe(true); });
+  it('sans congé posé, aucun conflit', () => { expect(congeEnConflit(0, 1)).toBe(false); });
 });

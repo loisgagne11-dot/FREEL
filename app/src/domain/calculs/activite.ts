@@ -71,6 +71,15 @@ export function congePris(pose: number, travail: number): number {
   return Math.min(pose, Math.max(0, 1 - Math.min(1, travail)));
 }
 
+/**
+ * Un congé posé que le travail du jour contredit (décision 35) : la part posée
+ * n'est pas entièrement prise. Une demi-journée de congé et une demi-journée de
+ * travail se partagent la journée — ce n'est pas un conflit.
+ */
+export function congeEnConflit(pose: number, travail: number): boolean {
+  return pose > 0 && congePris(pose, travail) < pose;
+}
+
 export function calendrierDuMois(
   m: Mois,
   conges: readonly CongePose[],

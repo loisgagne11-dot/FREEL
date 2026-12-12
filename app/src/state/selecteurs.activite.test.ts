@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { dateISO, euros, mois } from '../domain/types';
 import { type Faits, faitsVides } from './schema';
 import {
-  craDuMoisParMission, etatActivite, lundiDeLaSemaine, moisEnChiffres, planningDeLaSemaine,
+  congesTravailles, craDuMoisParMission, etatActivite, lundiDeLaSemaine, moisEnChiffres, planningDeLaSemaine,
   planningDuMois,
   rapportParMission
 } from './selecteurs.activite';
@@ -736,5 +736,22 @@ describe('congés pris : un jour posé en congé puis travaillé (lot 30)', () =
     const p = planningDuMois(faits, mois('2026-06'));
     expect(p.jours.find((j) => j.date === '2026-06-11')?.conge).toBe(0);
     expect(p.jours.find((j) => j.date === '2026-06-10')?.conge).toBe(1);
+  });
+});
+
+describe('congesTravailles — les jours à trancher (décision 35)', () => {
+  it('nomme le jour posé en congé puis corrigé en journée, et lui seul', () => {
+    const faits = avec({
+      missions: [avecAjustement({ '2026-06-11': 1 })],
+      conges: [{ date: D('2026-06-10'), quotite: 1 }, { date: D('2026-06-11'), quotite: 1 }]
+    });
+    expect(congesTravailles(faits)).toEqual([
+      { date: '2026-06-11', pose: 1, travail: 1, clients: ['Client de démo'] }
+    ]);
+  });
+
+  it('le rythme s’arrête sur le congé posé : sans correction, aucun conflit', () => {
+    const faits = avec({ conges: [{ date: D('2026-06-11'), quotite: 1 }] });
+    expect(congesTravailles(faits)).toEqual([]);
   });
 });
