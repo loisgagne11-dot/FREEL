@@ -685,7 +685,7 @@ Reportés explicitement du lot 30 (avis du conseiller, 12/12) : rien de faux, ri
 | Factures, TVA fixée : « Défaire la TVA à ta charge » au dernier rang au lieu du deuxième | ✅ 12/12 |
 | CFE 2027 : carte étirée (≈ 900 px de vide) | ✅ 12/12 — le pied suit le contenu (plus de `margin-top: auto`) ; la carte garde la hauteur de la liste voisine, le vide est sous le bouton |
 | Simulateurs : capitales dans deux cartes, milliers sans espace dans les champs, adresses brutes, champ d'impôt qui paraît désactivé | ◐ 12/12 — libellés du comparateur VL en casse normale ; reste : milliers (champs `number`), adresses, champ grisé, et la seconde carte en capitales à identifier |
-| Trésorerie : « Le flux du mois » à l'ancien style, lignes Entrées sans montant | → **lot 70** : carte sans maquette, la redessiner se soumet d'abord au propriétaire |
+| Trésorerie : « Le flux du mois » à l'ancien style, lignes Entrées sans montant | ◐ 12/12 — **montant de chaque ligne ajouté** (entrées et dû : la donnée existait, rien ne l'affichait) ; l'en-tête à l'ancien style → **lot 70** (carte sans maquette) |
 | Vue semaine à 390 : noms de client coupés à trois lettres (« Stu… ») — antérieur au lot 30 | ⬜ |
 | Obligations : borne du titre (« … d'ici fin juillet ») ; « d'ici janvier » sans l'année quand la dernière limite tombe l'an suivant | ◐ 12/12 — l'année est dite quand la limite tombe une autre année ; la borne du titre reste |
 | Trancher un congé : aucun toast « Annuler » (les `Changements` le permettraient) ; la confirmation d'une plage écrit deux fois (`retirerAjustements` puis `poserPlage`) | ◐ 12/12 — « Annuler » offert dans le bandeau après un choix (testé) ; la double écriture reste |

@@ -206,6 +206,7 @@ function Lignes(
             ? (
               <button type="button" className={styles.item} onClick={() => onPointer(l.id)}>
                 <span className={styles.itemNom}>{l.libelle}</span>
+                <span className={styles.itemMontant}><Montant>{eur(l.montant)}</Montant></span>
                 <Pastille ligne={l} vers={vers} />
                 {' '}<span className={styles.horsEcran}>— {gesteDe(vers)}</span>
               </button>
@@ -213,6 +214,7 @@ function Lignes(
             : (
               <a className={styles.item} href={vers}>
                 <span className={styles.itemNom}>{l.libelle}</span>
+                <span className={styles.itemMontant}><Montant>{eur(l.montant)}</Montant></span>
                 <Pastille ligne={l} vers={vers} />
               </a>
             )}

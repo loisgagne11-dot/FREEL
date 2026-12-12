@@ -1584,3 +1584,6 @@ Une source : `casesDeDeclaration` (`domain/calculs/casesDeDeclaration.ts`), lue 
 | « ● Calcul exact au versement libératoire » (Analyse, mois ou trimestre) | `b.statut === 'publie'` sur une période infra-annuelle | ✅ test |
 
 | Trésorerie, phrase du mois : « N € d’URSSAF le 31 (dont M € sur ce qui reste à encaisser) » | `sortiesParOrganisme` sépare l'`a_venir` du dû ; le dû est celui des Obligations | ✅ lot 30 bis (12/12) |
+| Trésorerie, « Le flux du mois » : le montant de chaque ligne (encaissements et dû) | `selecteurs.flux` (`montant` de chaque ligne, déjà calculé) | ✅ lot 30 bis (12/12) — il n'était pas affiché |
+| Clôture, étape 3 : « émise X €, le planning dit Y € » et l'écart signé ; brouillon déjà enregistré signalé | `brouillonsDeFacture` (`ecart`), `clotureDuMois.brouillonsEnregistres` | ✅ lot 30 bis (12/12) |
+| Obligations : « N échéances d’ici <mois> [<année>] » — l'année quand la limite tombe une autre année | `CompteDesEcheances` | ✅ lot 30 bis (12/12) |
