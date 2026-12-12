@@ -19,7 +19,6 @@ import {
   type EcranCible, type EntreeATraiter, type Gravite, type PeriodeATraiter, type SujetATraiter,
   compteursParEcran, sujetsATraiter
 } from '../domain/calculs/aTraiter';
-import { moisFactureDe } from '../domain/calculs/emission';
 import { decaler } from '../domain/calculs/calendrier';
 import { moisDeLaPeriode, periodeDuMois } from '../domain/calculs/declarations';
 import {
@@ -37,7 +36,8 @@ export { compteursParEcran };
 // leurs lecteurs les trouvent toujours ici.
 export { montantDeclaration, preneursDeServices };
 import {
-  foyerIncompletAuBareme, periodesUrssafEffectives, provisionIrDe, soldeImpotPrecedentDe, debutTvaDuDe
+  foyerIncompletAuBareme, periodesUrssafEffectives, provisionIrDe, soldeImpotPrecedentDe, debutTvaDuDe,
+  tvaDueNonPortee
 } from './selecteurs';
 
 /**
@@ -96,7 +96,7 @@ export function entreeATraiter(
     debutActiviteLe: faits.entreprise.debutActivite,
     ...sujetsDesObligations(faits, obligations, aujourdhui),
     tvaDueDepuis: tvaDue,
-    facturesSansTva: tvaDue === null ? 0 : facturesEmisesSansTva(faits, tvaDue),
+    facturesSansTva: tvaDue === null ? 0 : facturesEmisesSansTva(faits),
     finsAnnoncees: finsAnnonceesDe(faits, aujourdhui),
     facturesAEnregistrer: faits.entreprise.emissionFactures === 'externe'
       ? facturesAEnregistrerDe(faits, maintenant)
@@ -246,17 +246,11 @@ function sujetDeLObligation(o: Obligation, aujourdhui: DateISO): EntreeATraiter[
  * exonération), ni une facture déjà annulée par un avoir — c'est précisément
  * ainsi qu'on régularise, et le compteur doit alors retomber.
  */
-function facturesEmisesSansTva(faits: Faits, depuis: Mois): number {
-  const pays = new Map(faits.clients.map((c) => [c.nom, c.pays.trim().toLowerCase()]));
-  const annulees = new Set(faits.recettes.flatMap((r) =>
-    (typeof r.annuleEcriture === 'string' ? [r.annuleEcriture] : [])));
-  return faits.recettes.filter((r) =>
-    // Au mois de PRESTATION (lot 69) : la facture de novembre émise en
-    // décembre, après un passage en décembre, ne doit pas la TVA.
-    r.emiseLe !== null && (moisFactureDe(r) ?? r.emiseLe.slice(0, 7)) >= depuis
-    && typeof r.annuleEcriture !== 'string' && !annulees.has(r.id)
-    && !((r.tvaCollectee ?? 0) > 0)
-    && ['', 'france', 'fr'].includes(pays.get(r.clientNom) ?? '')).length;
+function facturesEmisesSansTva(faits: Faits): number {
+  // Le prédicat commun (lot 69 bis) : compté ici avec « 0 connu », le même
+  // trou restait ouvert au dossier et à la provision, qui ne lisaient que nul.
+  const due = tvaDueNonPortee(faits);
+  return faits.recettes.filter((r) => r.emiseLe !== null && due(r)).length;
 }
 
 /** Date du jour au format ISO, dérivée de l'horloge locale. */

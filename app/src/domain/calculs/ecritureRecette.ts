@@ -49,6 +49,9 @@ export function ecritureDAnnulation(
     ...(origine.tvaCollectee === undefined ? {} : {
       tvaCollectee: origine.tvaCollectee === null ? null : euros(-origine.tvaCollectee)
     }),
+    // La TVA à ta charge suit l'avoir : sans elle, il annulait le reçu en
+    // hors taxes face à une facture dont le hors-taxes était réduit (lot 69 bis).
+    ...(origine.tvaEnDedans == null ? {} : { tvaEnDedans: origine.tvaEnDedans }),
     emiseLe: origine.emiseLe,
     encaisseeLe: aujourdhui,
     modeReglement: origine.modeReglement,

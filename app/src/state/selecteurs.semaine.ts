@@ -6,7 +6,7 @@ import { ajouterJours } from '../domain/calculs/aTraiter';
 import type { FactureSuivie } from '../domain/calculs/facturier';
 import type { Faits, Recette } from './schema';
 import { journeesDuMois } from './selecteurs.cra';
-import { facturesAEncaisser } from './selecteurs.pipeline';
+import { facturesAEncaisser } from './selecteurs.aEncaisser';
 
 /**
  * La semaine sur le Pilote (lot 44) : le « brief du lundi » du handoff, sans

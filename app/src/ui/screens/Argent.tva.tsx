@@ -16,6 +16,7 @@ import styles from './Argent.module.css';
 import t from './Argent.tva.module.css';
 import g from './Obligations.gestes.module.css';
 import { useToast } from '../components/Toasts';
+import { PiecesSansTva } from '../components/PiecesSansTva';
 
 /**
  * Le dossier de déclaration de TVA.
@@ -132,6 +133,7 @@ export function DossierTvaPanneau({ periode: initiale }: { readonly periode: Per
       {motifBrute?.statut === 'refuse' && (
         <p className={t.bandeau} role="status">◇ {motifBrute.motif} Tout ce qui en découle affiche ◇ au lieu d’un chiffre.</p>
       )}
+      {motifBrute?.statut === 'refuse' && <PiecesSansTva dossier={dossier} />}
 
       {sansDeclaration && (
         <p className={t.bandeau} role="status">

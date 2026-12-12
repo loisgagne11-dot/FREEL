@@ -23,7 +23,7 @@ import { type FiltreCompte, TOUS_LES_COMPTES, retientCompte } from './selecteurs
 import { contexteDepense, ecrituresRapprochables, type EtatAchats } from './selecteurs.achats';
 import type { Depense, Faits } from './schema';
 import { dateDuJour } from './selecteurs';
-import { facturesAEncaisser } from './selecteurs.pipeline';
+import { facturesAEncaisser } from './selecteurs.aEncaisser';
 
 export type ActionOperation =
   /** Un crédit qui règle une facture : `encaisser` quand elle n'est pas encore passée en encaissée. */

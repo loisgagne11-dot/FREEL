@@ -4,7 +4,8 @@ import { formuler } from '../domain/calculs/aTraiter.libelles';
 import { dateISO, euros, mois, ratio } from '../domain/types';
 import type { Echeance } from '../domain/calculs/provisions';
 import { type Depense, type Faits, faitsVides } from './schema';
-import { caEncaisseAnnee, etatPilote, moisCourant, recettesEncaissees, regimeDe, remunerationDuMois, solde, sousAcreLe } from './selecteurs';
+import { caEncaisseAnnee, etatPilote, moisCourant, recettesEncaissees, regimeDe, solde, sousAcreLe } from './selecteurs';
+import { remunerationDuMois } from './selecteurs.flux';
 import { aTraiter } from './selecteurs.aTraiter';
 import { finAcreDe, provenanceSoldeDe } from './selecteurs.reglages';
 import { periodeCourante } from '../domain/calculs/periode';
@@ -337,10 +338,11 @@ describe('état de l\'écran Pilote', () => {
 
   const auBareme = (modifications: Partial<Faits> = {}) => faits({
     soldeInitial: euros(60000),
-    // TVA dite nulle : ces 60 000 € d'un coup franchissent le seuil majoré,
-    // et sans TVA connue la provision en supposerait 10 000 € (lot 69). Ce
-    // test porte sur l'impôt seul.
-    recettes: [{ ...recette('a', 60000, '2026-07-10'), tvaCollectee: euros(0) }],
+    // TVA dite : ces 60 000 € d'un coup franchissent le seuil majoré, et la
+    // prestation qui fait franchir doit la TVA. Dite « 0 », elle passait par
+    // le trou que le lot 69 bis bouche (0 connu traité autrement que nul) ;
+    // portée, elle est la même avant et après l'impôt. Ce test porte sur l'impôt.
+    recettes: [{ ...recette('a', 60000, '2026-07-10'), tvaCollectee: euros(12000) }],
     ...FOYER_SANS_ALLEGEMENT, partsFiscales: 1,
     autresRevenusFoyer: euros(0),
     versementPerDeductible: euros(0),

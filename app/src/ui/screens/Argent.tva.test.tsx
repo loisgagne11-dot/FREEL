@@ -109,6 +109,8 @@ describe('les lignes de la déclaration de TVA', () => {
     expect(within(panneau).getByText(/Tout ce qui en découle affiche ◇/u)).toBeTruthy();
     expect(ligne(panneau, '16 · 19')).toMatch(/◇/u);
     expect(ligne(panneau, '33 · 54 · 56')).toMatch(/◇/u);
+    // La pièce mène au geste qui la règle (lot 69 bis).
+    expect(within(panneau).getAllByRole('link', { name: 'TVA à ta charge →' })).toHaveLength(1);
   });
 
   /* « Ne jamais indiquer de sommes négatives » : un crédit n'est pas un 28 négatif. */

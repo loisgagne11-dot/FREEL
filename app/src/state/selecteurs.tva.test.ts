@@ -4,11 +4,15 @@ import { tvaDueDepuis } from '../domain/bareme/tva';
 import type { Echeance } from '../domain/calculs/provisions';
 import { type Faits, type Recette, faitsVides } from './schema';
 import { ecritureDAnnulation } from '../domain/calculs/ecritureRecette';
-import { debutTvaEffectif, debutTvaLe, etatPilote, regimeTvaLe, solde, tvaAReverserDe, tvaDesDepensesPayees } from './selecteurs';
+import { caEncaisseAnnee, debutTvaEffectif, debutTvaLe, etatPilote, regimeTvaLe, solde, tvaAReverserDe, tvaDesDepensesPayees } from './selecteurs';
 import { aTraiter } from './selecteurs.aTraiter';
+import { formuler } from '../domain/calculs/aTraiter.libelles';
 import { regimeTvaAu } from './selecteurs.achats';
-import { dossierTvaDuTrimestre } from './selecteurs.argent';
+import { dossierTvaDuTrimestre, etatArgent } from './selecteurs.argent';
 import { emetteurDe } from './selecteurs.facture';
+import { casesDeTva, montantDeclaration, montantDuDossierTva } from './selecteurs.obligations';
+import { livreRecettesCsv } from '../domain/calculs/livreRecettesCsv';
+import { poidsParClientEntre } from './selecteurs.activite';
 
 /*
  * Prestations de services (BNC) : franchise 37 500 €, seuil majoré 41 250 €.
@@ -164,7 +168,10 @@ describe('TVA encaissée', () => {
   // La propriété qui compte : encaisser puis reverser la TVA ne change pas ce
   // qu'on peut se verser. Avant, le reversement le faisait baisser de 200 €.
   it('ne fait varier le versable ni à l’encaissement ni au reversement', () => {
-    const sansFacture = faits({ ...base, recettes: [recette('2026-10-05', 1000, { tvaCollectee: euros(0) })] });
+    // La référence : la même somme pour une prestation d'avant le passage, en
+    // franchise. Dite « TVA 0 » d'après le passage, elle doit 1 000 × 20/120
+    // depuis le lot 69 bis, et ne servait plus de témoin.
+    const sansFacture = faits({ ...base, recettes: [recette('2026-10-05', 1000, { moisFacture: mois('2025-12') })] });
     const payee = { ...appel, payeeLe: dateISO('2026-10-24') };
     const reversee = faits({ ...base, echeances: [payee] });
 
@@ -260,5 +267,184 @@ describe('déduction au jour du dépassement', () => {
     const le5octobre = new Date('2026-10-05T12:00:00');
     expect(emetteurDe(f, le5octobre, mois('2026-08')).enFranchise).toBe(true);
     expect(emetteurDe(f, le5octobre, mois('2026-09')).enFranchise).toBe(false);
+  });
+});
+
+/**
+ * UN PRÉDICAT, TROIS LECTEURS (lot 69 bis).
+ *
+ * Une facture émise par FREEL en franchise porte une TVA de 0 connue. Pour
+ * une prestation d'après le passage, le compteur « à traiter » la comptait,
+ * mais le dossier et la provision ne lisaient que la TVA nulle : elle leur
+ * échappait. Les trois lisent désormais `tvaDueNonPortee`.
+ */
+describe('prestation d’après le passage portant une TVA de 0', () => {
+  const octobre = new Date('2026-10-20T10:00:00');
+  const zero = recette('2026-10-05', 3000, { tvaCollectee: euros(0) });
+  const base = chaqueMois(9);
+  const f = faits({ recettes: [...base, zero] });
+
+  it('la compte au sujet, la provisionne et fait s’abstenir le dossier', () => {
+    expect(aTraiter(f, octobre).find((s) => s.id === 'tva-a-regulariser')?.nombre).toBe(2);
+    // Septembre (TVA nulle) et octobre (TVA 0) : les deux en dedans du reçu.
+    expect(tvaAReverserDe(f)).toBeCloseTo(8000 * 0.2 / 1.2, 2);
+    const d = dossierTvaDuTrimestre(f, dateISO('2026-10-01'), dateISO('2026-12-31'), octobre);
+    const m = montantDuDossierTva(f, d, { verifieLe: dateISO('2026-10-20'), depuis: mois('2026-12'), source: '' });
+    expect(m.statut).toBe('refuse');
+  });
+
+  it('ne provisionne rien sur une facture annulée par un avoir', () => {
+    const avoir = recette('2026-10-07', -3000, { annuleEcriture: zero.id });
+    const g = faits({ recettes: [...base, zero, avoir] });
+    expect(tvaAReverserDe(g)).toBeCloseTo(5000 * 0.2 / 1.2, 2);
+  });
+});
+
+/**
+ * LES ACOMPTES PAYÉS SORTENT DE LA PROVISION, UNE FOIS (lot 69 bis, point 4).
+ *
+ * Vérifié, pas corrigé : `tvaAReverserDe` retranche toute échéance de TVA,
+ * acompte compris. Le test garde la propriété — l'acompte de juillet puis le
+ * solde de la CA12 soldent la TVA collectée, sans double retrait.
+ */
+describe('acomptes de TVA dans la provision', () => {
+  const collectee = faits({
+    recettes: [recette('2026-03-10', 15000, { tvaCollectee: euros(3000) })],
+    entreprise: { ...faitsVides().entreprise, debutActivite: dateISO('2025-01-01'), tvaDepuis: mois('2025-01') }
+  });
+  const acompte: Echeance = {
+    id: 'acompte', nature: 'tva', montant: euros(1100), echeanceLe: dateISO('2026-07-16'),
+    payeeLe: dateISO('2026-07-16'), montantPaye: euros(1100), obligation: 'tva-acompte-2026-07'
+  };
+  const solde: Echeance = {
+    id: 'solde', nature: 'tva', montant: euros(1900), echeanceLe: dateISO('2027-05-04'),
+    payeeLe: dateISO('2027-05-04'), montantPaye: euros(1900), obligation: 'ca12-2026'
+  };
+
+  it('retranche l’acompte payé, puis le solde, sans retrait double', () => {
+    expect(tvaAReverserDe(collectee)).toBe(3000);
+    expect(tvaAReverserDe({ ...collectee, echeances: [acompte] })).toBe(1900);
+    expect(tvaAReverserDe({ ...collectee, echeances: [acompte, solde] })).toBe(0);
+  });
+});
+
+/**
+ * LA TVA À TA CHARGE (lot 69 bis) : le geste qui fixe la TVA en dedans du reçu.
+ *
+ * Planche validée le 11/12 : le document ne bouge pas, le hors-taxes et la
+ * TVA se dérivent du reçu, au mois d'encaissement d'origine.
+ */
+describe('TVA à ta charge', () => {
+  const octobre = new Date('2026-10-20T10:00:00');
+  const base = chaqueMois(9);
+  const sans = recette('2026-10-05', 3000, { tvaCollectee: euros(0) });
+  const avant = faits({ recettes: [...base, sans] });
+  const fixee = { ...sans, tvaEnDedans: { taux: 0.2, le: dateISO('2026-10-20') } };
+  const apres = faits({ recettes: [...base, fixee] });
+
+  /* La TVA supposée devient connue : la provision de TVA ne bouge pas. Le
+     chiffre d'affaires du mois baisse de 500 € : les cotisations provisionnées
+     et la déclaration URSSAF d'octobre baissent, le versable monte d'autant. */
+  it('garde la provision de TVA, baisse les cotisations et la déclaration, monte le versable', () => {
+    const solde = { soldeInitial: euros(60000), soldeInitialAu: dateISO('2025-12-31') };
+    const a = etatPilote({ ...avant, ...solde }, [], octobre);
+    const b = etatPilote({ ...apres, ...solde }, [], octobre);
+    expect(b.provisionsParNature.tva).toBeCloseTo(a.provisionsParNature.tva, 2);
+    expect(b.provisionsParNature.urssaf).toBeLessThan(a.provisionsParNature.urssaf);
+    expect(b.tresorerie.versable).toBeGreaterThan(a.tresorerie.versable);
+    const oct = (f: Faits) => { const m = montantDeclaration(f, [mois('2026-10')]); return m.statut === 'refuse' ? null : m.valeur; };
+    expect((oct(avant) ?? 0) - (oct(apres) ?? 0)).toBeGreaterThan(0);
+  });
+
+  /* Le seuil se lit sur le REÇU : le geste posé sur la recette qui fait
+     franchir ne doit pas faire reculer le passage qu'il suppose. */
+  it('laisse la date du passage où elle est, même posé sur la recette du franchissement', () => {
+    // 40 000 € à fin août, 1 400 € reçus le 10 septembre : 41 400 € franchissent
+    // le seuil majoré (41 250 €) ; lus hors taxes (1 166,67 €), plus.
+    const franchit = recette('2026-09-10', 1400, { tvaCollectee: euros(0) });
+    const sansGeste = faits({ recettes: [...base.slice(0, 8), franchit] });
+    const avecGeste = faits({ recettes: [...base.slice(0, 8), { ...franchit, tvaEnDedans: { taux: 0.2, le: dateISO('2026-10-20') } }] });
+    expect(debutTvaLe(sansGeste)).toBe('2026-09-10');
+    expect(debutTvaLe(avecGeste)).toBe('2026-09-10');
+    // La jauge des seuils lit la même base : elle ne dit pas « sous le seuil »
+    // à côté d'un passage daté.
+    const jauge = (f: Faits) => {
+      const a = etatArgent(f, [], new Date('2026-10-20T10:00:00'), 2026).seuils.assujettissementTva;
+      return a.statut === 'refuse' ? null : a.valeur;
+    };
+    expect(jauge(avecGeste)).toEqual(jauge(sansGeste));
+  });
+
+  it('sort la pièce de l’abstention : 2 500 € hors taxes, 500 € de TVA', () => {
+    const d = dossierTvaDuTrimestre(apres, dateISO('2026-10-01'), dateISO('2026-12-31'), octobre);
+    const m = montantDuDossierTva(apres, d, { verifieLe: dateISO('2026-10-20'), depuis: mois('2026-12'), source: '' });
+    expect(m.statut).toBe('hypothese');
+    expect(d.collectee).toBe(500);
+    expect(d.encaissements.find((p) => p.id === sans.id)?.montantHt).toBe(2500);
+    expect(aTraiter(apres, octobre).find((s) => s.id === 'tva-a-regulariser')?.nombre).toBe(1);
+  });
+
+  it('baisse le chiffre d’affaires du mois d’origine, pas le solde', () => {
+    expect(caEncaisseAnnee(avant, 2026) - caEncaisseAnnee(apres, 2026)).toBeCloseTo(500, 2);
+    expect(solde(apres)).toBe(solde(avant));
+  });
+
+  it('s’annule avec la facture : un avoir après le geste rend zéro en HT, en TVA et en caisse', () => {
+    const avoir = ecritureDAnnulation(fixee, dateISO('2026-11-02'), 'avoir');
+    const f = faits({ recettes: [...base, fixee, avoir] });
+    const g = faits({ recettes: base });
+    expect(caEncaisseAnnee(f, 2026)).toBeCloseTo(caEncaisseAnnee(g, 2026), 2);
+    expect(tvaAReverserDe(f)).toBeCloseTo(tvaAReverserDe(g), 2);
+    expect(solde(f)).toBe(solde(g));
+  });
+});
+
+/**
+ * LES LECTEURS DE LA TVA À TA CHARGE (lot 69 bis) : chacun tombe sous sa
+ * mutation. Une facture émise par FREEL en franchise porte des lignes à 0 % :
+ * elles décrivent le document, pas la taxe due.
+ */
+describe('TVA à ta charge, ses lecteurs', () => {
+  const base = chaqueMois(9);
+  const fixee = recette('2026-10-05', 1200, {
+    clientNom: 'Client démo', tvaCollectee: euros(0),
+    lignes: [{ designation: 'Mission', quantite: 1, prixUnitaireHt: euros(1200), tauxTva: ratio(0) }],
+    tvaEnDedans: { taux: 0.2, le: dateISO('2026-10-20') }
+  });
+  const f = faits({ recettes: [...base, fixee] });
+
+  it('porte en 5A, au taux normal, 1 000 € de base et 200 € de taxe malgré des lignes à 0 %', () => {
+    const c = casesDeTva(f, 'ca3', dateISO('2026-10-01'), dateISO('2026-10-31'), dateISO('2026-11-10'));
+    const cases = c.groupes.flatMap((g) => g.cases);
+    const a1 = cases.filter((x) => /^(A1|08)$/u.test(x.cases)).map((x) => (x.valeur.statut === 'refuse' ? null : x.valeur.valeur));
+    // A1 (opérations imposables), puis 08 : base et taxe.
+    expect(a1).toEqual([1000, 1000, 200]);
+  });
+
+  it('écrit au livre 1 000 € hors taxes et 200 € de TVA', () => {
+    const csv = livreRecettesCsv([fixee]);
+    const ligne = csv.split('\r\n').find((l) => l.includes(fixee.numero)) ?? '';
+    expect(ligne).toMatch(/;1000,00;200,00;/u);
+  });
+
+  it('compte le hors-taxes au poids du client', () => {
+    const poids = poidsParClientEntre(faits({ recettes: [fixee] }), mois('2026-10'), mois('2026-10'));
+    expect(poids[0]?.montant).toBe(1000);
+  });
+});
+
+/* Lot 69 bis : le compteur compte aussi les factures pas encore réglées, sur
+   lesquelles le geste ne vaut pas (il prend la TVA en dedans du REÇU). Son
+   texte dit donc les deux chemins. */
+describe('le compteur « factures émises sans TVA »', () => {
+  it('compte réglées et en attente, et dit le chemin de chacune', () => {
+    const reglee = recette('2026-10-05', 1200, { tvaCollectee: euros(0) });
+    const enAttente = { ...recette('2026-10-08', 800, { tvaCollectee: euros(0) }), encaisseeLe: null };
+    const f = faits({ recettes: [...chaqueMois(9), reglee, enAttente] });
+    const sujet = aTraiter(f, new Date('2026-10-20T10:00:00')).find((s) => s.id === 'tva-a-regulariser');
+    expect(sujet?.nombre).toBe(3);
+    const texte = sujet === undefined ? '' : formuler(sujet).contexte;
+    expect(texte).toMatch(/Déjà réglée, « TVA à ta charge »/u);
+    expect(texte).toMatch(/Pas encore réglée, annule-la par un avoir/u);
   });
 });

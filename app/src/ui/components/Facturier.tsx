@@ -1,4 +1,4 @@
-import { Suspense, lazy, useId, useMemo, useState } from 'react';
+import { Suspense, lazy, useEffect, useId, useMemo, useState } from 'react';
 import { LienPiece } from './LienPiece';
 import { lienDe } from '../../domain/calculs/lienPiece';
 import type { ReactNode } from 'react';
@@ -37,7 +37,9 @@ import { useToast } from './Toasts';
 import { Vide } from './Vide';
 import { dateCourte, eur } from '../format';
 import { decalerMois } from '../../domain/calculs/periode';
-import { dateDuJour, moisCourant } from '../../state/selecteurs';
+import { dateDuJour, moisCourant, tvaDueNonPortee } from '../../state/selecteurs';
+import { defaireTvaACharge } from '../../state/ecritures.tvaACharge';
+import { partsDe } from '../../domain/calculs/tvaEnDedans';
 import { detteDeRetard, redigerRelance } from '../../domain/calculs/relance';
 import {
   type BrouillonDeFacture, libelleDeLaFacture, lignesDuBrouillon
@@ -63,6 +65,8 @@ const FormulaireEmission = lazy(() => import('./Facturier.enregistrement')
   .then((m) => ({ default: m.FormulaireEmission })));
 const FormulaireCorrection = lazy(() => import('./Facturier.enregistrement')
   .then((m) => ({ default: m.FormulaireCorrection })));
+const PanneauTvaACharge = lazy(() => import('./Facturier.tvaACharge')
+  .then((m) => ({ default: m.PanneauTvaACharge })));
 
 /**
  * Le facturier — toutes les factures, et ce qu'on peut en faire.
@@ -139,6 +143,10 @@ const TONS: Readonly<Record<StatutFacture, TonStatut>> = {
  */
 const LIGNES_PAR_PAGE = 50;
 
+/** La facture encaissée, sans TVA à ta charge encore fixée, que l'adresse désigne. */
+const recetteATaxer = (faits: { readonly recettes: readonly Recette[] }, id: string | null): Recette | null =>
+  faits.recettes.find((r) => r.id === id && r.encaisseeLe !== null && r.tvaEnDedans == null) ?? null;
+
 /** Les filtres proposés. « Tout » d'abord : c'est la vue par défaut. */
 const FILTRES: readonly { readonly id: StatutFacture | 'tout'; readonly libelle: string }[] = [
   { id: 'tout', libelle: 'Tout' },
@@ -154,8 +162,10 @@ const navigateurParDefaut = navigateurReel();
 export function Facturier(
   {
     onNouvelle, onRevoir, onReprendre, stockage = stockageParDefaut, annee, mois, onMois,
-    navigateurPieces = navigateurParDefaut
+    navigateurPieces = navigateurParDefaut, tvaAOuvrir = null
   }: {
+    /** La facture dont ouvrir le panneau « TVA à ta charge » à l'arrivée (lot 69 bis). */
+    readonly tvaAOuvrir?: string | null;
     readonly onNouvelle: () => void;
     /**
      * Rouvre un brouillon enregistré dans la rédaction, par son identifiant
@@ -208,6 +218,17 @@ export function Facturier(
   const [aEmettre, setAEmettre] = useState<{ readonly ligne: LigneDuFacturier; readonly complementaire: boolean } | null>(null);
   /** Le volet « Corriger » d'une facture recopiée, depuis sa ligne ou depuis « Sans mission ». */
   const [aCorriger, setACorriger] = useState<{ readonly facture: FactureSuivie<Recette>; readonly ligne: LigneDuFacturier | null } | null>(null);
+  /** Le panneau « TVA à ta charge » (lot 69 bis). */
+  const [aTaxer, setATaxer] = useState<Recette | null>(() => recetteATaxer(faits, tvaAOuvrir));
+  // L'écran déjà ouvert suit l'adresse : un second lien du dossier ouvre sa
+  // facture. Les faits sont lus à l'instant, pas suivis : une autre écriture,
+  // l'adresse restant la même, ne doit pas rouvrir un panneau refermé.
+  useEffect(() => {
+    if (tvaAOuvrir !== null) setATaxer(recetteATaxer(useFaits.getState().faits, tvaAOuvrir));
+  }, [tvaAOuvrir]);
+  // Le prédicat commun du compteur, du dossier et de la provision : l'état
+  // « Encaissée sans TVA » désigne exactement les mêmes factures.
+  const tvaDue = useMemo(() => tvaDueNonPortee(faits), [faits]);
   const [moisLocal, setMoisLocal] = useState<Mois>(() => moisCourant());
   const moisPartage = mois ?? moisLocal;
   const changerMois = onMois ?? setMoisLocal;
@@ -324,6 +345,13 @@ export function Facturier(
           ? undefined
           : () => ouvrir(f.recette.justificatifId as string)}
         onCorriger={ouvrirCorrection(f, contexte?.ligne ?? null)}
+        tvaACharge={f.recette.tvaEnDedans != null ? 'fixee'
+          : f.statut === 'encaissee' && tvaDue(f.recette) ? 'due' : null}
+        onTvaACharge={() => setATaxer(f.recette)}
+        onDefaireTva={() => {
+          const motif = defaireTvaACharge(f.recette.id);
+          signaler(motif ?? `TVA à ta charge défaite sur la facture ${f.recette.numero || 'sans numéro'}.`);
+        }}
       />
     );
   }
@@ -506,6 +534,21 @@ export function Facturier(
       </Sheet>
 
       <Sheet
+        ouvert={aTaxer !== null}
+        titre="TVA à ta charge"
+        onFermer={() => setATaxer(null)}
+      >
+        {aTaxer !== null && (
+          <Suspense fallback={<p role="status" className={styles.aide}>Chargement…</p>}>
+            <PanneauTvaACharge
+              recette={aTaxer}
+              onFini={(message) => { setATaxer(null); if (message !== null) signaler(message); }}
+            />
+          </Suspense>
+        )}
+      </Sheet>
+
+      <Sheet
         ouvert={aRelancer !== null}
         titre="Relancer"
         onFermer={() => setARelancer(null)}
@@ -551,7 +594,7 @@ export function Facturier(
 function Ligne(
   {
     facture, onEncaisser, onAnnuler, onJeter, onRelancer, onEnvoyer, onJustifier, onRevoir, onReprendre,
-    onOuvrirPiece, onCorriger, externe = false, dansLaLigne = false, auNomDe = null, enTable = false
+    onOuvrirPiece, onCorriger, tvaACharge = null, onTvaACharge, onDefaireTva, externe = false, dansLaLigne = false, auNomDe = null, enTable = false
   }: {
     readonly facture: FactureSuivie<Recette>;
     /**
@@ -583,9 +626,22 @@ function Ligne(
     readonly onJustifier: () => void;
     /** `undefined` quand aucune pièce n'est jointe : rien à ouvrir. */
     readonly onOuvrirPiece?: (() => void) | undefined;
+    /**
+     * La TVA à ta charge (lot 69 bis) : `due` sur une prestation d'après le
+     * passage encaissée sans TVA, `fixee` une fois le geste fait.
+     */
+    readonly tvaACharge?: 'due' | 'fixee' | null;
+    readonly onTvaACharge?: () => void;
+    readonly onDefaireTva?: () => void;
   }
 ) {
   const { recette: r, statut, echeanceLe, joursDeRetard } = facture;
+  // « Encaissée » n'appelait rien ; sans TVA après le passage, elle appelle
+  // le geste — une seule action visible, comme les autres états.
+  const due = tvaACharge === 'due';
+  const etat = due
+    ? <Statut libelle="Encaissée sans TVA" ton="attente" signe="◇" />
+    : <Statut libelle={LIBELLE_STATUT[statut]} ton={TONS[statut]} signe={statut === 'envoyee' ? '→' : undefined} />;
   const designation = `${r.numero || 'sans numéro'}, ${r.clientNom || 'client non renseigné'}`;
   const [detailOuvert, setDetailOuvert] = useState(false);
   const idDetail = useId();
@@ -615,7 +671,13 @@ function Ligne(
               Relancer
             </button>
           )
-          : null;
+          : due && onTvaACharge !== undefined
+            ? (
+              <button type="button" className={styles.actionPrincipaleLigne} onClick={onTvaACharge}>
+                TVA à ta charge
+              </button>
+            )
+            : null;
 
   const boutonPlus = (
     <button
@@ -629,8 +691,16 @@ function Ligne(
       <span aria-hidden="true">{detailOuvert ? '⌃' : '⌄'}</span>
     </button>
   );
+  const parts = tvaACharge === 'fixee' ? partsDe(r) : null;
   const detail = (
     <>
+          {/* Le reçu et la TVA se lisent ici : la ligne montre le hors-taxes. */}
+          {parts !== null && r.tvaEnDedans != null && (
+            <span className={styles.sousLigne}>
+              Reçu <Montant>{eur(r.montant)}</Montant> · dont TVA à ta charge <Montant>{eur(parts.tva ?? 0)}</Montant>
+              {' '}(fixée le {dateCourte(r.tvaEnDedans.le)})
+            </span>
+          )}
           {/* LE CHEMIN DE RETOUR : le document n'existait qu'à l'instant de
               l'émission ; sans ce geste, plus moyen de le renvoyer à un client
               qui dit ne pas l'avoir reçu — la réponse la plus courante à une
@@ -713,6 +783,11 @@ function Ligne(
               Corriger
             </button>
           )}
+          {tvaACharge === 'fixee' && onDefaireTva !== undefined && (
+            <button type="button" className={styles.actionSecondaire} onClick={onDefaireTva}>
+              Défaire la TVA à ta charge
+            </button>
+          )}
     </>
   );
 
@@ -740,7 +815,7 @@ function Ligne(
           </td>
           <td role="cell" className={`${styles.colNombre} ${styles.colMontant}`}><MontantsDeLigne recette={r} /></td>
           <td role="cell" className={styles.colEtat}>
-            <Statut libelle={LIBELLE_STATUT[statut]} ton={TONS[statut]} signe={statut === 'envoyee' ? '→' : undefined} />
+            {etat}
             {/* Sous l'état, ce qui le date. L'envoi ne se dit que s'il diffère
                 de l'émission : c'est cet écart qui explique un client qui n'a
                 rien reçu, et le même jour redit deux fois ne l'éclaire pas.
@@ -790,7 +865,7 @@ function Ligne(
       </span>
 
       <span className={styles.ligneMeta}>
-        <Statut libelle={LIBELLE_STATUT[statut]} ton={TONS[statut]} signe={statut === 'envoyee' ? '→' : undefined} />
+        {etat}
         {/* Sous sa ligne, le payeur est déjà dit : la facture ne dit son nom que
             s'il diffère — une reprise au nom du client final, sur la ligne de
             l'intermédiaire qui paie. */}
@@ -1494,6 +1569,18 @@ function BrouillonDuMois(
  */
 function MontantsDeLigne({ recette }: { readonly recette: RecetteSuivie }) {
   const m = montantsDeLaFacture(recette);
+
+  // TVA à ta charge (lot 69 bis) : la ligne dit le hors-taxes, celui du
+  // chiffre d'affaires ; le reçu reste lisible dessous.
+  if (recette.tvaEnDedans != null) {
+    return (
+      <span className={styles.ligneMontant}>
+        <Montant>{eur(partsDe(recette).ht)}</Montant>
+        <span className={styles.montantNote}> HT</span>
+        <span className={styles.montantSecondaire}>reçu <Montant>{eur(recette.montant)}</Montant></span>
+      </span>
+    );
+  }
 
   if (m.ttc === null) {
     return (

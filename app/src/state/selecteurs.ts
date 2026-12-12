@@ -19,6 +19,7 @@ import {
 import { moisSousAcre, tauxImpotEtContributions } from '../domain/bareme';
 import { type DebutTva, TAUX_TVA_NORMAL, tvaDueDepuis } from '../domain/bareme/tva';
 import { moisDuNumeroDeReprise, moisFactureDe } from '../domain/calculs/emission';
+import { partsDe } from '../domain/calculs/tvaEnDedans';
 import type { RegimeImposition } from '../domain/bareme';
 import {
   type Echeance, type NatureDette, type RecetteEncaissee,
@@ -65,6 +66,17 @@ export function moisCourant(maintenant: Date = new Date()): Mois {
 
 
 /**
+ * Les encaissements au REÇU : la base des seuils de TVA, pour le passage et
+ * pour la jauge — une fonction, deux lecteurs. Lue hors taxes, la TVA à ta
+ * charge (lot 69 bis) faisait repasser sous le seuil la recette qui l'avait
+ * fait franchir : la jauge aurait dit « sous le seuil majoré » à côté de
+ * « redevable depuis le 10 septembre ».
+ */
+export function encaissementsRecus(faits: Faits): readonly { readonly encaisseeLe: DateISO; readonly montant: Euros }[] {
+  return faits.recettes.flatMap((x) => (x.encaisseeLe === null ? [] : [{ encaisseeLe: x.encaisseeLe, montant: x.montant }]));
+}
+
+/**
  * Le mois et le jour depuis lesquels la TVA est due d'après les seuils, `null`
  * si elle ne l'a jamais été ou si les seuils manquent pour en juger — voir
  * `DebutTva`.
@@ -77,9 +89,11 @@ export function debutTvaDuDe(faits: Faits): DebutTva | null {
      Les faits sont immuables : une écriture donne un nouvel objet, donc un
      calcul neuf. */
   if (memoTvaDue.has(faits)) return memoTvaDue.get(faits) ?? null;
-  const r = tvaDueDepuis(
-    recettesEncaissees(faits), faits.entreprise.typeActivite, faits.entreprise.debutActivite
-  );
+  /* Sur le REÇU, pas sur la vue hors taxes : la TVA à ta charge (lot 69 bis)
+     suppose le passage. Lue hors taxes, la recette qui fait franchir — 1 400 €
+     reçus, 1 166,67 € hors taxes — repassait sous le seuil, et le geste
+     faisait reculer au 1er janvier suivant le passage dont il découle. */
+  const r = tvaDueDepuis(encaissementsRecus(faits), faits.entreprise.typeActivite, faits.entreprise.debutActivite);
   const v = r.statut === 'refuse' ? null : r.valeur;
   memoTvaDue.set(faits, v);
   return v;
@@ -202,9 +216,13 @@ export function tauxImpotAu(faits: Faits): (m: Mois) => number {
 export function recettesEncaissees(faits: Faits): readonly RecetteEncaissee[] {
   return faits.recettes
     .filter((r): r is typeof r & { encaisseeLe: DateISO } => r.encaisseeLe !== null)
-    .map((r) => ({
-      id: r.id, montant: r.montant, encaisseeLe: r.encaisseeLe, tva: euros(r.tvaCollectee ?? 0)
-    }));
+    // Le hors-taxes et la TVA dérivés (`partsDe`) : la TVA à ta charge
+    // (lot 69 bis) baisse le chiffre d'affaires du mois d'encaissement
+    // d'origine, sans toucher au reçu ; ses lecteurs n'ont rien à changer.
+    .map((r) => {
+      const p = partsDe(r);
+      return { id: r.id, montant: p.ht, encaisseeLe: r.encaisseeLe, tva: euros(p.tva ?? 0) };
+    });
 }
 
 /**
@@ -255,9 +273,8 @@ export function regimeTvaAu(faits: Faits, m: Mois): RegimeTva {
  * côté, pas d'en laisser se verser.
  */
 export function tvaAReverserDe(faits: Faits): Euros {
-  const collectee = faits.recettes
-    .filter((r) => r.encaisseeLe !== null)
-    .reduce<number>((t, r) => t + (r.tvaCollectee ?? 0), 0) + tvaSupposeeDesEncaissementsSansTva(faits);
+  const collectee = recettesEncaissees(faits)
+    .reduce<number>((t, r) => t + (r.tva ?? 0), 0) + tvaSupposeeDesEncaissementsSansTva(faits);
   const { deductible, autoliquidee } = tvaDesDepensesPayees(faits);
   const appelee = faits.echeances
     .filter((e) => e.nature === 'tva')
@@ -278,12 +295,32 @@ export function tvaAReverserDe(faits: Faits): Euros {
  * facture vient au lot 69 bis ; il donnera une TVA connue, qui sortira d'ici.
  */
 function tvaSupposeeDesEncaissementsSansTva(faits: Faits): number {
-  const pays = new Map(faits.clients.map((c) => [c.nom, c.pays.trim().toLowerCase()]));
+  const due = tvaDueNonPortee(faits);
   return faits.recettes
-    .filter((r) => r.encaisseeLe !== null && r.tvaCollectee == null && r.montant > 0
-      && ['', 'france', 'fr'].includes(pays.get(r.clientNom) ?? '')
-      && regimeTvaDeRecette(faits, r).regime === 'assujetti')
+    .filter((r) => r.encaisseeLe !== null && due(r))
     .reduce<number>((t, r) => t + r.montant * TAUX_TVA_NORMAL.taux / (1 + TAUX_TVA_NORMAL.taux), 0);
+}
+
+/**
+ * Le prédicat « prestation d'après le passage, sans TVA » : UNE définition pour
+ * ses trois lecteurs — le compteur d'Obligations, le refus du dossier et la
+ * provision. Ils divergeaient : le compteur comptait une TVA nulle OU à 0, les
+ * deux autres seulement nulle. Une facture émise par FREEL en franchise porte
+ * 0 connu ; pour une prestation du mois du dépassement, elle échappait au
+ * dossier et à la provision tout en restant « à traiter ».
+ *
+ * Au mois de PRESTATION (`regimeTvaDeRecette`, lot 69), client en France
+ * (hors de France, la TVA est due par le preneur, CGI 283-2), ni annulée ni
+ * annulante : l'avoir est précisément la régularisation, et une facture
+ * annulée ne doit plus rien. Chaque lecteur ajoute sa portée (émise, encaissée).
+ */
+export function tvaDueNonPortee(faits: Faits): (r: Recette) => boolean {
+  const pays = new Map(faits.clients.map((c) => [c.nom, c.pays.trim().toLowerCase()]));
+  const annulees = new Set(faits.recettes.map((r) => r.annuleEcriture));
+  return (r) => r.tvaEnDedans == null && !((r.tvaCollectee ?? 0) > 0) && r.montant > 0
+    && typeof r.annuleEcriture !== 'string' && !annulees.has(r.id)
+    && ['', 'france', 'fr'].includes(pays.get(r.clientNom) ?? '')
+    && regimeTvaDeRecette(faits, r).regime === 'assujetti';
 }
 
 /** La TVA déductible et la TVA autoliquidée des dépenses payées : une règle, un passage. */
@@ -420,46 +457,6 @@ export function soldeEstSuivi(faits: Faits): boolean {
 }
 
 
-/**
- * Ce qu'on s'est effectivement versé sur un mois.
- *
- * ─────────────────────────────────────────────────────────────────────────
- * DÉRIVÉ DU RELEVÉ, JAMAIS SAISI
- * ─────────────────────────────────────────────────────────────────────────
- *
- * Se verser de l'argent n'est pas une opération comptable en micro : la
- * personne et l'entreprise sont la même, et un virement du compte pro vers le
- * compte perso ne crée ni charge ni recette.
- *
- * L'audit demandait « un versement de rémunération à enregistrer ». Ç'aurait
- * été un fait de trop : le virement figure déjà au relevé, le solde le reflète
- * déjà, et le saisir une seconde fois le compterait deux fois. Ce qui manquait
- * n'était pas un fait mais un NOM — savoir lequel des mouvements sortants est
- * une rémunération.
- *
- * L'ancienne application n'avait pas ce choix : elle simulait un solde à
- * partir des encaissements moins les charges, et devait donc enregistrer le
- * salaire pour le retrancher. Ici le solde est réel.
- *
- * Rend zéro tant que rien n'est connu (`versementsConnus`) — et l'écran doit
- * alors dire qu'il ne sait pas, pas afficher zéro comme un constat.
- */
-export function remunerationDuMois(faits: Faits, m: Mois): Euros {
-  // UNE fonction lit les DEUX sources — le relevé nommé et la saisie à la main
-  // (schéma 30). Deux lecteurs concurrents finiraient par ne pas tomber
-  // d'accord sur « déjà versé » ; et une saisie ne s'additionne au relevé que
-  // parce que l'utilisateur ne saisit pas ce que son relevé contient déjà
-  // (limite dite à l'écran).
-  const duReleve = faits.mouvementsBancaires
-    .filter((mv) => mv.sansContrepartie === 'remuneration' && mv.date.startsWith(m))
-    // Les versements sont des débits, donc négatifs : on rend le montant
-    // versé, pas son opposé.
-    .reduce<number>((somme, mv) => somme + Math.abs(mv.montant), 0);
-  const duCompte = faits.mouvementsDuCompte
-    .filter((mv) => mv.nature === 'versementASoi' && mv.date.startsWith(m))
-    .reduce<number>((somme, mv) => somme + Math.abs(mv.montant), 0);
-  return euros(duReleve + duCompte);
-}
 
 /**
  * Sous ACRE à ce mois, d'après la date de début d'activité.

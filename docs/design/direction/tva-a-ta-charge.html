@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction visuelle — TVA à ta charge (proposition du lot 69 bis)</title>
+<!-- Maquette, pas l'application : polices d'un CDN pour que le fichier s'ouvre seul.
+     PROPOSITION soumise au propriétaire avant d'être codée. Une facture d'une
+     prestation faite après le passage à la TVA, encaissée sans TVA, à un client en
+     France : sans facture rectificative (décision 34), la TVA se prend EN DEDANS du
+     prix reçu (reçu × 20/120). Le geste le fixe dans FREEL sans réécrire le document
+     envoyé, et lève l'abstention du dossier de TVA (lot 67). Données fictives. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="./calme.css">
+<style>
+body{margin:0}
+.tc-ensemble { display: flex; gap: 32px; align-items: flex-start; padding: 32px; }
+.tc-col { display: flex; flex-direction: column; gap: 12px; }
+.tc-tel { width: 390px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 26px; overflow: hidden; background: var(--bg); padding: 18px 16px 24px; display: flex; flex-direction: column; gap: 12px; }
+.tc-bureau { width: 760px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 20px; background: var(--bg); padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+.tc-etape { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.tc-titre { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+.tc-sous { font-size: 13px; color: var(--muted); line-height: 1.5; }
+.tc-carte { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--card-a); }
+.tc-haut { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.tc-haut b { font-family: var(--mono); font-weight: 600; white-space: nowrap; }
+.tc-haut small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+.tc-bas { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.tc-action { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--card-a); color: var(--text); font-weight: 600; font-size: 13.5px; white-space: nowrap; }
+.tc-action.plein { background: var(--green); border-color: var(--green); color: var(--on-accent); }
+.tc-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.tc-doute { color: var(--amber, #b7791f); }
+.tc-calcul { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--line); background: var(--card-a); font-size: 14px; }
+.tc-calcul div { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.tc-calcul b { font-family: var(--mono); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tc-calcul .egal { border-top: 1px solid var(--line); padding-top: 8px; font-size: 16px; }
+.tc-calcul .egal b { color: var(--green); }
+.tc-bandeau { padding: 12px 14px; border-radius: 14px; background: var(--amber-soft); font-size: 13.5px; line-height: 1.5; }
+.tc-effets { display: flex; flex-direction: column; gap: 0; border: 1px solid var(--line); border-radius: 16px; background: var(--card-a); font-size: 13.5px; }
+.tc-effets div { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 10px 14px; border-top: 1px solid var(--line); }
+.tc-effets div:first-child { border-top: 0; }
+.tc-effets b { font-family: var(--mono); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tc-effets small { grid-column: 1 / 3; color: var(--muted); font-size: 12.5px; line-height: 1.45; }
+.tc-source { font-size: 12px; color: var(--muted); line-height: 1.5; }
+.tc-table { width: 100%; border-collapse: collapse; background: var(--card-a); border-radius: 18px; overflow: hidden; border: 1px solid var(--line); font-size: 14px; }
+.tc-table th { text-align: left; font-weight: 500; font-size: 12px; color: var(--muted-2); padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.tc-table td { padding: 10px 12px; border-top: 1px solid var(--line); vertical-align: middle; }
+.tc-table tr:first-child td { border-top: 0; }
+.tc-num { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.tc-nom small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+.tc-detail td { background: var(--tint-2); }
+.tc-dossier { border: 1px solid var(--line); border-radius: 16px; background: var(--card-a); padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.tc-dossier-ligne { display: grid; grid-template-columns: 44px 1fr 110px; gap: 4px 12px; align-items: baseline; }
+.tc-case { font-family: var(--mono); font-weight: 600; font-size: 13px; color: var(--green); }
+.tc-val { font-family: var(--mono); font-weight: 600; text-align: right; }
+.tc-pieces { grid-column: 2 / 4; display: flex; flex-direction: column; gap: 6px; padding: 8px 12px; border-radius: 10px; background: var(--bg); font-size: 12.5px; }
+.tc-pieces div { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.tc-lien { color: var(--green); font-weight: 600; }
+.tc-legende { font-size: 12.5px; color: var(--muted); line-height: 1.5; max-width: 390px; }
+.tc-legende b { color: var(--text); }
+</style>
+</head>
+<body>
+<div class="ec m-calme" style="width: 1680px">
+<div class="tc-ensemble">
+
+<!-- ── A. Téléphone : la facture qui appelle le geste ── -->
+<div class="tc-col">
+<div class="tc-tel">
+<div class="tc-etape">A · La facture le dit</div>
+<div><div class="tc-titre">Factures</div><div class="tc-sous">Tout · 14 — la plus récente d’abord</div></div>
+
+<div class="tc-carte">
+<div class="tc-haut"><span>Refonte du site — lot 3<small>Studio Lumen · 2026-011</small></span><b>1 200 €</b></div>
+<div class="tc-bas"><span class="e-chip tc-doute">◇ Encaissée sans TVA</span><span class="tc-action plein">TVA à ta charge</span></div>
+<div class="tc-sous">Prestation d’octobre, après ton passage à la TVA le 20 septembre 2026 : la TVA est due sur ce que tu as reçu.</div>
+</div>
+
+<div class="tc-carte">
+<div class="tc-haut"><span>Identité de marque — lot 1<small>Atelier Novak · 2026-004</small></span><b>3 600 €</b></div>
+<div class="tc-bas"><span class="e-chip">● Encaissée</span><span style="color: var(--muted)">⌄</span></div>
+</div>
+</div>
+<p class="tc-legende">L’état « ◇ Encaissée sans TVA » n’existe que pour une prestation faite <b>après</b> le passage, encaissée, sans TVA, chez un client en France. Il appelle une seule action, comme les autres états de la liste.</p>
+</div>
+
+<!-- ── B. Téléphone : le panneau du geste ── -->
+<div class="tc-col">
+<div class="tc-tel">
+<div class="tc-etape">B · Le geste</div>
+<div><div class="tc-titre">TVA à ta charge</div><div class="tc-sous">Facture 2026-011 · Studio Lumen · encaissée le 12 novembre 2026</div></div>
+
+<div class="tc-calcul" aria-label="La TVA prise en dedans du prix reçu">
+<div><span>Reçu du client</span><b>1 200,00 €</b></div>
+<div><span>dont hors taxes <span class="tc-sous">reçu × 100/120</span></span><b>1 000,00 €</b></div>
+<div class="egal"><span>dont TVA à ta charge <span class="tc-sous">20 %</span></span><b>200,00 €</b></div>
+</div>
+
+<div class="tc-effets" aria-label="Ce que ça change">
+<div><span>Dossier de TVA 2026</span><b>+ 200,00 €</b><small>La facture sort des pièces en attente : la CA12 ne s’abstient plus sur elle.</small></div>
+<div><span>Chiffre d’affaires de novembre</span><b>1 200 → 1 000 €</b><small>L’URSSAF compte le chiffre d’affaires hors taxes.</small></div>
+<div><span>Le document envoyé</span><b>inchangé</b><small>FREEL ne réécrit pas la facture : le client a payé ce qu’elle dit.</small></div>
+</div>
+
+<div class="tc-bandeau">Novembre est déjà déclaré à l’URSSAF avec 1 200 €. Une déclaration dont l’échéance est passée se corrige par la messagerie de ton espace, avec la période et le montant corrigé.</div>
+
+<div class="tc-actions"><span class="tc-action plein">Fixer 200,00 € de TVA</span><span class="tc-action">Pas maintenant</span></div>
+<p class="tc-source">Pourquoi : la franchise cesse au jour du dépassement (CGI 293 B, III ; rescrit BOI-RES-TVA-000198 du 28/05/2025). Sans facture rectificative, le prix reçu s’entend TVA comprise. Le geste se défait depuis la facture.</p>
+</div>
+</div>
+
+<!-- ── C. Bureau : les deux autres entrées, et l'après ── -->
+<div class="tc-col">
+<div class="tc-bureau">
+<div class="tc-etape">C · Où on le trouve, et l’après</div>
+<div><div class="tc-titre">Déclarer · CA12 2026</div><div class="tc-sous">Estimée · le dossier nomme les factures qui l’empêchent de conclure</div></div>
+
+<div class="tc-dossier">
+<div class="tc-dossier-ligne"><span class="tc-case">5A</span><span>Prestations de services — base hors taxes</span><span class="tc-val tc-doute">◇</span>
+<div class="tc-pieces">
+<div><span>2 factures encaissées sans TVA après ton passage</span><span></span></div>
+<div><span>2026-011 · Studio Lumen · 1 200 €</span><span class="tc-lien">TVA à ta charge →</span></div>
+<div><span>2026-013 · Brasserie Vent d’Ouest · 840 €</span><span class="tc-lien">TVA à ta charge →</span></div>
+</div>
+</div>
+</div>
+
+<div class="tc-sous">Après le geste, dans la liste des factures :</div>
+<table class="tc-table">
+<thead><tr><th>Facture</th><th>Client</th><th>Encaissée</th><th style="text-align:right">HT</th><th>État</th><th></th></tr></thead>
+<tbody>
+<tr><td class="tc-nom">Refonte du site — lot 3<small>2026-011</small></td><td>Studio Lumen</td><td>12 nov.</td><td class="tc-num">1 000 €</td><td><span class="e-chip">● Encaissée</span></td><td style="color: var(--muted)">⌄</td></tr>
+<tr class="tc-detail"><td colspan="6"><div class="tc-sous" style="margin-bottom: 8px">Reçu 1 200,00 € · dont TVA à ta charge 200,00 € (fixée le 11 décembre)</div><div class="tc-actions"><span class="tc-action">Revoir la facture</span><span class="tc-action">Défaire la TVA à ta charge</span><span class="tc-action">Annuler par un avoir</span><span class="tc-action">Joindre une pièce</span></div></td></tr>
+</tbody>
+</table>
+<p class="tc-legende" style="max-width: none">Trois entrées, un seul panneau : la facture (A), chaque pièce nommée par le dossier (C), et le compteur « factures sans TVA » d’Obligations, qui retombe d’un à chaque geste. Après, la ligne montre le hors-taxes ; le reçu et la TVA se lisent au détail.</p>
+</div>
+</div>
+
+</div>
+</div>
+</body>
+</html>

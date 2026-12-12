@@ -5,7 +5,7 @@ import type { Depense } from '../domain/calculs/depenses';
 import { type Echeance, voletConstate } from '../domain/calculs/provisions';
 import { type Obligation, duSaisi, obligationsATraiter } from '../domain/calculs/obligations';
 import { type Faits, type Recette, faitsVides } from './schema';
-import { obligationsEntre } from './selecteurs.obligations';
+import { casesDeTva, obligationsEntre } from './selecteurs.obligations';
 import { aTraiter } from './selecteurs.aTraiter';
 
 const recette = (id: string, encaisseeLe: string, montant: number, m: Partial<Recette> = {}): Recette => ({
@@ -445,6 +445,43 @@ describe('TVA d’un redevable', () => {
     const mensuelle = redevable({ ca3Mensuelle: true }, [avecTva('a', '2027-02-10', 1000)]);
     expect(valeurDe(parId(mensuelle, '2027-03-01', 'ca3-2027-02'))).toBe('2027-03-16');
     expect(parId(mensuelle, '2027-03-01', 'ca3-2027-T1')).toBeUndefined();
+  });
+
+  /* Lot 69 bis : une échéance de TVA se rattache à UNE obligation. Rangée au
+     mois de sa date, elle allait à toutes celles dont la limite tombe ce
+     mois-là — le solde de la CA12 2026 et la CA3 d'avril 2027 se partagent
+     mai 2027, et un même paiement les réglait toutes deux. */
+  it('ne rattache pas une échéance à deux obligations du même mois', () => {
+    const f = { ...redevable({ ca3Mensuelle: true }, [avecTva('a', '2026-03-10', 1000), avecTva('b', '2027-04-10', 1000)]),
+      echeances: [echeance('solde', { nature: 'tva', montant: euros(200), echeanceLe: dateISO('2027-05-04') })] };
+    const porteuses = toutes(f, '2027-05-01').filter((o) => o.saisies.some((e) => e.id === 'solde'));
+    expect(porteuses.map((o) => o.id)).toEqual(['ca12-2026']);
+  });
+
+  /* Le solde de la CA12 2025 payé en juillet 2026 se rangeait sur l'acompte
+     de juillet, et sa case 30. Le lien posé par « Saisir le paiement » le
+     garde sur son obligation, quel que soit le mois. */
+  it('range un solde de CA12 payé en juillet sur sa CA12, pas sur l’acompte', () => {
+    const f = { ...redevable({}, [avecTva('a', '2025-03-10', 10000), avecTva('b', '2026-03-10', 1000)]),
+      echeances: [echeance('solde', {
+        nature: 'tva', montant: euros(2000), echeanceLe: dateISO('2026-07-10'), obligation: 'ca12-2025'
+      })] };
+    expect(parId(f, '2026-07-01', 'tva-acompte-2026-07')?.saisies ?? []).toEqual([]);
+    expect(parId(f, '2026-07-01', 'ca12-2025')?.saisies.map((e) => e.id)).toEqual(['solde']);
+    // La case 30 lit la même règle : payé, ce solde n'y est pas l'acompte.
+    const payee = { ...f, echeances: f.echeances.map((e) => ({ ...e, payeeLe: dateISO('2026-07-10'), montantPaye: euros(2000) })) };
+    const cases = casesDeTva(payee, 'ca12', dateISO('2026-01-01'), dateISO('2026-12-31'), dateISO('2026-07-20'));
+    expect(JSON.stringify(cases.groupes)).not.toMatch(/Ton paiement de juillet/u);
+  });
+
+  /* Sans lien, le mois désigne UNE obligation : celle dont la limite est la
+     plus proche. La CA3 d'avril (limite à la mi-mai) prend un paiement du
+     20 mai ; le solde de la CA12 (4 mai), celui du 4. */
+  it('range une échéance sans lien sur la limite la plus proche du mois', () => {
+    const f = { ...redevable({ ca3Mensuelle: true }, [avecTva('a', '2026-03-10', 1000), avecTva('b', '2027-04-10', 1000)]),
+      echeances: [echeance('ca3', { nature: 'tva', montant: euros(200), echeanceLe: dateISO('2027-05-20') })] };
+    const porteuses = toutes(f, '2027-05-01').filter((o) => o.saisies.some((e) => e.id === 'ca3'));
+    expect(porteuses.map((o) => o.id)).toEqual(['ca3-2027-04']);
   });
 
   // On demande le nom ; on ne devine pas l'initiale depuis l'enseigne.

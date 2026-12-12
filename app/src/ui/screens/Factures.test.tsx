@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { faitsVides } from '../../state/schema';
+import { dateISO, euros, mois } from '../../domain/types';
 import { useFaits } from '../../state/store';
 import { Factures } from './Factures';
 
@@ -28,6 +29,21 @@ describe('l’écran Factures', () => {
     expect(screen.getByRole('tab', { name: /^Factures/ }).getAttribute('aria-selected')).toBe('true');
     expect(screen.getByRole('tab', { name: /^Clients/ })).toBeTruthy();
     expect(await screen.findByRole('button', { name: 'Nouvelle facture' })).toBeTruthy();
+  });
+
+  /* Lot 69 bis : le lien d'une pièce du dossier de TVA ouvre le panneau de sa
+     facture, où qu'elle soit dans la liste. Valeurs fictives. */
+  it('ouvre « TVA à ta charge » sur la facture que l’adresse désigne', async () => {
+    useFaits.setState({ faits: {
+      ...faitsVides(),
+      entreprise: { ...faitsVides().entreprise, tvaDepuis: mois('2026-01') },
+      recettes: [{ id: 'r-ancienne', clientNom: 'Client démo', libelle: 'Prestation', montant: euros(1200),
+        tvaCollectee: euros(0), emiseLe: dateISO('2026-02-27'), encaisseeLe: dateISO('2026-03-20'),
+        modeReglement: 'virement', numero: 'F-1', moisFacture: mois('2026-02') }]
+    } });
+    window.location.hash = '#/factures/tva-r-ancienne';
+    render(<Factures />);
+    expect(await screen.findByRole('button', { name: /^Fixer/u })).toBeTruthy();
   });
 
   it('ouvre les clients quand l’adresse les désigne', async () => {

@@ -15,6 +15,7 @@
  * les emploie, et ne pèsent plus sur l'ouverture de l'application.
  */
 
+import { partsDe } from '../domain/calculs/tvaEnDedans';
 import type { Jour, ZoneFeries } from '../domain/calculs/activite';
 import { joursFeries } from '../domain/calculs/activite';
 import { decalerMois } from '../domain/calculs/periode';
@@ -154,7 +155,7 @@ export function poidsParClientEntre(faits: Faits, du: Mois, au: Mois): readonly 
   for (const r of faits.recettes) {
     if (r.encaisseeLe === null || r.encaisseeLe.slice(0, 7) < du || r.encaisseeLe.slice(0, 7) > au) continue;
     const nom = r.clientNom.trim() === '' ? 'Sans client' : r.clientNom;
-    parClient.set(nom, (parClient.get(nom) ?? 0) + r.montant);
+    parClient.set(nom, (parClient.get(nom) ?? 0) + partsDe(r).ht);
   }
 
   const total = [...parClient.values()].reduce((s, m) => s + m, 0);
@@ -192,7 +193,8 @@ export function etatActivite(
     caDuMois: euros(
       faits.recettes
         .filter((r) => r.encaisseeLe !== null && r.encaisseeLe.startsWith(m))
-        .reduce<number>((s, r) => s + r.montant, 0)
+        // Hors taxes, TVA à ta charge déduite (lot 69 bis).
+        .reduce<number>((s, r) => s + partsDe(r).ht, 0)
     ),
     poidsClients: poidsParClient(faits, Number(m.slice(0, 4))),
     // Somme des QUOTITÉS : deux demi-journées valent un jour, et compter les

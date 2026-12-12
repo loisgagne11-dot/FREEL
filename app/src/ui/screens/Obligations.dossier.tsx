@@ -8,6 +8,7 @@ import {
 } from '../../domain/calculs/declarations';
 import { useFaits } from '../../state/store';
 import { recettesEncaissees, sousAcreLe } from '../../state/selecteurs';
+import { PiecesSansTva } from '../components/PiecesSansTva';
 import { baseDesAcomptes, ventilationDeclaration } from '../../state/selecteurs.obligations';
 import { cfeAuDouzieme, cfeDueSansReference } from '../../state/selecteurs.cfe';
 import { PART_ACOMPTE, type PeriodeTva } from '../../domain/calculs/casesDeDeclaration';
@@ -597,6 +598,9 @@ function DossierTva({ obligation: o, aujourdhui, onSaisir, onRegistre }: Proprie
       {/* Le montant qui ne se calcule pas dit pourquoi, pièces nommées (lot 67) :
           « — » seul laissait croire à une déclaration néant. */}
       {o.montant?.statut === 'refuse' && <p className={g.refus}>◇ {o.montant.motif}</p>}
+      {/* Chaque pièce nommée mène au geste qui la règle (lot 69 bis, planche
+          tva-a-ta-charge, C) : le motif seul disait quoi, pas où le faire. */}
+      {o.montant?.statut === 'refuse' && <PiecesSansTva dossier={dossier} />}
       {bornes !== null && o.declaration !== undefined && (
         <DeclarerLe
           nature={bornes.nature}
@@ -619,6 +623,7 @@ function DossierTva({ obligation: o, aujourdhui, onSaisir, onRegistre }: Proprie
               initiale: null,
               prerempli: {
                 nature: 'tva',
+                obligation: o.id,
                 ...(limite.statut === 'refuse' ? {} : { echeanceLe: limite.valeur }),
                 ...(o.montant === null || o.montant.statut === 'refuse' ? {} : { montant: o.montant.valeur })
               }

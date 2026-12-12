@@ -358,10 +358,15 @@ describe('la provision de TVA', () => {
   // 2 604 € collectés moins 160 € déductibles : les 160 € restaient en
   // provision indéfiniment — 1 300 € provisionnés quand le dossier du
   // trimestre en cours dit 1 140 €. Deux calculs de la même dette.
-  it('égale ce que dit le dossier du trimestre en cours, au 15 décembre', () => {
+  // Lot 69 bis : les missions de juillet et de septembre, d'après le passage
+  // de juin, portent une TVA de 0. Elle est due en dedans du reçu (× 20/120),
+  // et la provision la garde en plus du dossier — qui, lui, s'abstient sur
+  // elles. Lue « seulement nulle », la provision égalait le dossier en
+  // laissant 2 000 € de TVA due dans « tu peux te verser ».
+  it('égale ce que dit le dossier du trimestre en cours, au 15 décembre, plus la TVA en dedans des missions sans TVA', () => {
     const d = dossierTvaDuTrimestre(jeu, dateISO('2026-10-01'), dateISO('2026-12-31'), le(2026, 12, 15));
     const e = etatPilote(jeu, jeu.echeances, le(2026, 12, 15));
-    expect(e.provisionsParNature.tva).toBeCloseTo(d.aPayer, 2);
+    expect(e.provisionsParNature.tva).toBeCloseTo(d.aPayer + (4800 + 7200) * 0.2 / 1.2, 2);
   });
 
   it('retient au moins la TVA collectée au dernier trimestre, nette de l’avoir', () => {

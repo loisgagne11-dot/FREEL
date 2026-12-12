@@ -1552,3 +1552,21 @@ Une source : `casesDeDeclaration` (`domain/calculs/casesDeDeclaration.ts`), lue 
 | TVA déductible (case 20 / dossier) | Obligations, Argent › TVA | Toute dépense du mois du dépassement | Seules celles payées à partir du jour du dépassement |
 | Montant de la CA12 de l'année du passage | Obligations, Pilote | Refus dès qu'un encaissement d'après le passage était sans TVA | Refus seulement pour une PRESTATION d'après le passage ; mois de prestation pris à l'émission quand il n'est pas dit, et le motif le dit |
 | Compteur « factures sans TVA » | À traiter | Au mois d'émission | Au mois de prestation |
+
+## Lot 69 bis (11/12, en cours) — un prédicat, une obligation par paiement
+
+| Indicateur | Écran | Avant | Après |
+|---|---|---|---|
+| TVA à reverser (provision) | Versable, enveloppes, composition, dette | Une prestation d'après le passage portant une TVA de **0** (facture émise en franchise) comptait pour zéro ; une facture sans TVA annulée par un avoir y restait | Le prédicat commun `tvaDueNonPortee` : 0 et nul se valent, ni annulée ni annulante — reçu × 20/120 |
+| Montant de la CA12 / CA3 de l'année du passage | Obligations, Pilote | S'abstenait sur la seule TVA nulle | S'abstient aussi sur 0 connu pour une prestation d'après le passage, mêmes pièces que la provision |
+| Compteur « factures sans TVA » | À traiter | Son propre calcul du passage (mois de prestation ≥ début) | Le prédicat commun (régime de la recette) ; même nombre que les pièces du dossier |
+| Acomptes payés (case 30) et statut de chaque obligation de TVA | Obligations, Déclarer | Une échéance de TVA réglait toutes les obligations du mois de sa date (solde de la CA12 et CA3 d'avril en mai 2027) ; un solde payé en juillet comptait comme acompte | Lien `obligation` posé par « Saisir le paiement » ; sans lien, la limite la plus proche du mois. Une règle (`obligationDeTva`) pour les obligations et la case 30 |
+| Acomptes payés dans la provision | Pilote | Non vérifié | Vérifié (test nommé) : l'acompte puis le solde soldent la TVA collectée, sans double retrait |
+| Chiffre d'affaires encaissé (URSSAF, impôt, plafonds, analyse, performance, poids par client) | Pilote, Activité, Analyse, Trésorerie | Le reçu d'une prestation encaissée sans TVA après le passage | Le hors-taxes dérivé (`partsDe`) une fois « TVA à ta charge » fixée : 1 200 reçus → 1 000, au mois d'encaissement d'origine |
+| Montant d'une facture dans la liste | Factures | « 1 200 € sans TVA » | Avec la TVA à ta charge : « 1 000 € HT · reçu 1 200 € » ; le détail dit la TVA et le jour du geste |
+| Livre des recettes (CSV) | Argent › livre | Montant reçu, TVA vide | Hors-taxes et TVA dérivés pour une recette annotée |
+| Pièces sans TVA du dossier | Obligations › dossier TVA, Déclarer | Le motif nommait trois pièces | Une liste (`PiecesSansTva`), chaque pièce ouvre le panneau de SA facture (`#/factures/tva-<id>`) : une pièce d'il y a un an tombait hors de la première page |
+| Texte du compteur « factures émises sans TVA » | Obligations | Un chemin (avoir puis réémission) | Deux : réglée → « TVA à ta charge » ; pas encore réglée → avoir et réémission avant le paiement (le geste ne vaut que sur le reçu) |
+| Cotisations provisionnées et déclaration URSSAF du mois d'encaissement | Pilote, Obligations | Sur le reçu | Sur le hors-taxes une fois la TVA à ta charge fixée : elles baissent, le versable monte (test nommé) |
+| Date du passage à la TVA et jauge d'assujettissement | Trésorerie › seuils, Réglages | Sur les encaissements | Une base, `encaissementsRecus`, au **reçu** : le geste posé sur la recette qui fait franchir ne recule ni le passage ni la jauge (test nommé) |
+| Facturé à l'émission (Activité « réalisé », Argent « chiffre par mois », facturé par mission) | Activité, Argent | Montant du document | **Inchangé, volontairement** : il dit ce que le document facture ; le chiffre d'affaires encaissé, lui, est hors taxes |

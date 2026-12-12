@@ -8,6 +8,7 @@
  * grossissait d'autant, sur un budget d'entrée à 436 octets de sa limite.
  */
 
+import { partsDe } from '../domain/calculs/tvaEnDedans';
 import type { DateISO } from '../domain/types';
 import type { ContexteDepenses } from '../domain/calculs/depenses';
 import { tvaDeDepense } from '../domain/calculs/depenses';
@@ -71,18 +72,24 @@ export function dossierTvaDuTrimestre(
 ): DossierTva {
   const encaissements: PieceCollectee[] = faits.recettes
     .filter((r): r is typeof r & { encaisseeLe: DateISO } => r.encaisseeLe !== null)
-    .map((r) => ({
-      id: r.id,
-      numero: r.numero,
-      clientNom: r.clientNom,
-      encaisseeLe: r.encaisseeLe,
-      montantHt: r.montant,
-      // `undefined` et `null` disent la même chose ici — la TVA n'a pas été
-      // conservée — et le dossier les compte à part plutôt que pour zéro.
-      tva: r.tvaCollectee ?? null,
-      avoir: typeof r.annuleEcriture === 'string',
-      ventilation: ventilationParTaux(r.montant, r.tvaCollectee ?? null, r.lignes ?? null)
-    }));
+    .map((r) => {
+      // La TVA à ta charge (lot 69 bis) : parts dérivées du reçu, et la
+      // recette entière au taux pris — ses lignes décrivent le document envoyé,
+      // sans TVA, pas la taxe due.
+      const p = partsDe(r);
+      return {
+        id: r.id,
+        numero: r.numero,
+        clientNom: r.clientNom,
+        encaisseeLe: r.encaisseeLe,
+        montantHt: p.ht,
+        // `undefined` et `null` disent la même chose ici — la TVA n'a pas été
+        // conservée — et le dossier les compte à part plutôt que pour zéro.
+        tva: p.tva,
+        avoir: typeof r.annuleEcriture === 'string',
+        ventilation: ventilationParTaux(p.ht, p.tva, r.tvaEnDedans == null ? r.lignes ?? null : null)
+      };
+    });
 
   const contexte = contexteDepense(faits, maintenant);
   const achats: PieceDeduite[] = faits.depenses

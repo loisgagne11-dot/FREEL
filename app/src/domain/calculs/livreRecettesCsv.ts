@@ -34,6 +34,7 @@
  * dit « inconnue » ; seul un `0` explicite dit « franchise ».
  */
 
+import { partsDe } from './tvaEnDedans';
 import type { DateISO } from '../types';
 import {
   type EcritureRecette, type ModeReglement, ecrituresDuLivre
@@ -93,13 +94,15 @@ export function livreRecettesCsv(
     ? recettes
     : recettes.filter((r) => r.encaisseeLe?.startsWith(`${annee}-`) === true);
 
-  const lignes = ecrituresDuLivre(retenues).map((e) => [
+  // Le livre tient en hors taxes : la TVA à ta charge (lot 69 bis) en sort,
+  // dérivée du reçu (`partsDe`), comme dans le dossier de TVA.
+  const lignes = ecrituresDuLivre(retenues).map((e) => [e, partsDe(e)] as const).map(([e, p]) => [
     e.encaisseeLe === null ? '' : date(e.encaisseeLe),
     champ(e.numero),
     champ(e.clientNom),
     champ(e.libelle),
-    nombre(e.montant),
-    e.tvaCollectee === undefined || e.tvaCollectee === null ? '' : nombre(e.tvaCollectee),
+    nombre(p.ht),
+    p.tva === null ? '' : nombre(p.tva),
     e.modeReglement === null ? '' : champ(MODES[e.modeReglement])
   ].join(SEPARATEUR));
 

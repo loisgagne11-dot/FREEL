@@ -42,8 +42,26 @@ export function motifRefusExterieur(brut: unknown): string | null {
   return motifRefusFaits(brut) ?? motifRefusChampsDuSchema25(brut) ?? motifRefusChampsDuSchema26(brut)
     ?? motifRefusChampsDuSchema27(brut) ?? motifRefusChampsDuSchema28(brut) ?? motifRefusChampsDuSchema29(brut)
     ?? motifRefusMouvementsDuCompte(brut) ?? motifRefusChampsDuSchema31(brut) ?? motifRefusChampsDuSchema32(brut)
-    ?? motifRefusLiensDuSchema33(brut)
+    ?? motifRefusLiensDuSchema33(brut) ?? motifRefusTvaEnDedans(brut)
     ?? motifRefusValeurs(brut);
+}
+
+/**
+ * La TVA à ta charge (lot 69 bis), contrôlée quelle que soit la version : un
+ * taux hors de (0, 1) ferait d'un reçu une TVA négative ou supérieure au prix,
+ * reportée telle quelle dans la CA12 ; un jour illisible ne s'afficherait pas.
+ */
+function motifRefusTvaEnDedans(brut: unknown): string | null {
+  if (!estObjet(brut)) return null;
+  for (const [i, r] of elements(brut['recettes']).entries()) {
+    const d = estObjet(r) ? r['tvaEnDedans'] : undefined;
+    if (d === undefined || d === null) continue;
+    if (!estObjet(d) || typeof d['taux'] !== 'number' || !(d['taux'] > 0 && d['taux'] < 1)
+      || typeof d['le'] !== 'string' || !FORME_DATE.test(d['le'])) {
+      return `La recette n° ${i + 1} porte une TVA à ta charge illisible : rien n’a été chargé.`;
+    }
+  }
+  return null;
 }
 
 /**
@@ -257,6 +275,8 @@ const SORTES_PIECE: Readonly<Record<PieceAFournir['sorte'], true>> = {
 };
 const FORME_DATE = /^\d{4}-\d{2}-\d{2}$/u;
 const FORME_PERIODE_URSSAF = /^\d{4}-(\d{2}|T[1-4])$/u;
+/** Le lien d'un paiement de TVA à son obligation : une grammaire fermée, le fichier est hostile. */
+const FORME_OBLIGATION_TVA = /^(ca12-\d{4}|tva-acompte-\d{4}-(07|12)|ca3-\d{4}-(\d{2}|T[1-4]))$/u;
 const FORME_MOIS = /^\d{4}-(0[1-9]|1[0-2])$/u;
 
 const estObjet = (v: unknown): v is Record<string, unknown> =>
@@ -302,6 +322,10 @@ function motifRefusChampsDuSchema25(brut: unknown): string | null {
     if (periode !== undefined && periode !== null
       && (typeof periode !== 'string' || !FORME_PERIODE_URSSAF.test(periode))) {
       return `L’échéance n° ${i + 1} est rattachée à une période illisible : rien n’a été chargé.`;
+    }
+    const obligation = estObjet(e) ? e['obligation'] : undefined;
+    if (obligation !== undefined && (typeof obligation !== 'string' || !FORME_OBLIGATION_TVA.test(obligation))) {
+      return `L’échéance n° ${i + 1} est rattachée à une obligation illisible : rien n’a été chargé.`;
     }
   }
 

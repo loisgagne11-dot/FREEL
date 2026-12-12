@@ -215,9 +215,11 @@ describe('accord du Pilote, de la composition, des enveloppes et de la dette', (
       id: 'r1', clientNom: 'Client démo', libelle: 'Mission', montant: euros(60000),
       emiseLe: dateISO('2026-07-01'), encaisseeLe: dateISO('2026-07-10'),
       modeReglement: 'virement', numero: '2026-001',
-      // TVA dite nulle : ces 60 000 € franchissent le seuil, et sans TVA
-      // connue la provision en supposerait 10 000 € (lot 69) ; ce test
-      // porte sur l'autoliquidée seule.
+      // Prestation de juin, encaissée en juillet : ces 60 000 € franchissent
+      // le seuil, mais une prestation d'avant le passage ne doit pas la TVA.
+      // Dite « 0 » sans mois, elle passait par le trou que le lot 69 bis
+      // bouche ; ce test porte sur l'autoliquidée seule.
+      moisFacture: mois('2026-06'),
       tvaCollectee: euros(0)
     }],
     ...FOYER_SANS_ALLEGEMENT, partsFiscales: 1,

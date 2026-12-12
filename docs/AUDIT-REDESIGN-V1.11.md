@@ -2044,3 +2044,10 @@ Référence : `design/direction/declarer.html` (planche validée le 11/12, déci
 | Trésorerie › seuils, phrase de redevabilité | « Redevable de la TVA depuis le 1ᵉʳ {mois} — le seuil majoré a été franchi ce mois-là. » | Le jour exact, et la règle : « Depuis 2025, la franchise cesse à la date du dépassement, plus au premier du mois (CGI 293 B, III) ; tes prestations de ce mois-là la portent, celles d'avant non. » Même dessin | ✅ texte seul, aucun changement de mise en page |
 | Réglages › fiscal, aide du champ « Option pour la TVA » | Le mois | Le jour du dépassement et le mois des prestations | ✅ texte seul |
 | Obligations › motif d'abstention de la CA12 | « N encaissements reçus depuis ton passage… » | « N prestations d'après ton passage… », et la phrase sur le mois pris à l'émission quand il n'est pas dit | ✅ texte seul |
+
+## Lot 69 bis (11/12, en cours)
+
+| Zone | Avant | Après | État |
+|---|---|---|---|
+| Obligations › dossier de TVA, « Saisir le paiement » | Le paiement saisi se rangeait au mois de sa date | Il porte le lien à son obligation ; aucun changement visuel | ✅ |
+| Factures, dossier de TVA, Obligations : geste « TVA à ta charge » | — | D'après la planche validée le 11/12 : état « ◇ Encaissée sans TVA » et son action, panneau en trois blocs (calcul, effets, bandeau URSSAF si le mois est déclaré), ligne au hors-taxes, « Défaire » au détail ; pièces du dossier vers le geste ; texte du compteur | ✅ capture `factures-tva-a-charge` |

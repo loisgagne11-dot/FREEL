@@ -306,9 +306,31 @@ describe('le dossier', () => {
       emiseLe: dateISO('2026-11-02'), encaisseeLe: dateISO('2026-11-10'), modeReglement: 'virement'
     };
     window.location.hash = '#/obligations/ca12-2026';
-    poser({ ...f, entreprise: { ...f.entreprise, tvaDepuis: mois('2026-01') }, recettes: [...f.recettes, sansTva] });
+    // Le jeu franchit en juin ; ses missions de juillet et de septembre
+    // portent une TVA de 0, qui compte comme absente depuis le lot 69 bis
+    // (le prédicat commun) : elles sont nommées avec la facture ajoutée.
+    poser({ ...f, recettes: [...f.recettes, sansTva] });
     expect(await titreDuDossier()).toBe('TVA, déclaration annuelle 2026 (CA12)');
-    expect(screen.getByText(/◇ Une prestation d’après ton passage à la TVA \(janvier 2026\) n’a pas de TVA connue \(n° F-ESSAI-1/u)).toBeTruthy();
+    expect(screen.getByText(/◇ 3 prestations d’après ton passage à la TVA \(juin 2026\) n’ont pas de TVA connue \(n° 2026-007 .*n° F-ESSAI-1/u)).toBeTruthy();
+    // Chaque pièce mène au geste (lot 69 bis).
+    const liens = within(dossier()).getAllByRole('link', { name: 'TVA à ta charge →' });
+    expect(liens).toHaveLength(3);
+    expect(liens.at(-1)?.getAttribute('href')).toBe('#/factures/tva-r-sans-tva');
+  });
+
+  /* Lot 69 bis : le paiement saisi depuis un dossier de TVA porte le lien à
+     son obligation. Rangé au seul mois de sa date, le solde de la CA12
+     partageait mai 2027 avec la CA3 d'avril. */
+  it('lie le paiement saisi depuis la CA12 à la CA12', async () => {
+    window.location.hash = '#/obligations/ca12-2026';
+    poser(essai());
+    expect(await titreDuDossier()).toBe('TVA, déclaration annuelle 2026 (CA12)');
+    await userEvent.click(within(dossier()).getByRole('button', { name: 'Saisir le paiement' }));
+    const montant = await screen.findByLabelText(/Montant appelé/u);
+    await userEvent.clear(montant);
+    await userEvent.type(montant, '500');
+    await userEvent.click(screen.getByRole('button', { name: /^Enregistrer/u }));
+    await waitFor(() => expect(useFaits.getState().faits.echeances.some((e) => e.obligation === 'ca12-2026')).toBe(true));
   });
 
   // Une adresse vient de n'importe où : mal formée, elle ne casse rien, et

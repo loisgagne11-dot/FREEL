@@ -6,7 +6,7 @@ import type { Client, Recette } from '../../state/schema';
 import { useFaits } from '../../state/store';
 import { encaisserRecette } from '../../state/ecritures.recettes';
 import { dernierModeDeReglement } from '../../state/selecteurs.encaissement';
-import { facturesAEncaisser } from '../../state/selecteurs.pipeline';
+import { facturesAEncaisser } from '../../state/selecteurs.aEncaisser';
 import { dateCourte, eur, initiales } from '../format';
 import { FormulaireEncaissement } from './FormulaireEncaissement';
 import { Montant } from './Montant';
