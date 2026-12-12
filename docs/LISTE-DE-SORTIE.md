@@ -705,6 +705,10 @@ l'affichage et la reprise.
 | TVA : calendrier de la CA3 (entreprise individuelle par initiale), fin du régime simplifié au 01/01/2027 ; TVA autoliquidée d'un franchisé à la date de la CA3, en hypothèse dite | ◐ 20/11 — calculé (CIBS A161-29, CA12 au 04/05/2027 puis CA3 trimestrielle, mensuelle sur option ; acomptes au-delà de 1 000 €, sans jour inventé) et à l'écran (lot 53, phase 3 : ligne, frise, dossier, « date calculée »). Le régime de 2026 (`regimeTva`) et l'option mensuelle (`ca3Mensuelle`) se règlent dans Réglages › Fiscal, le nom de l'exploitant au Profil (lot 41). CGI 269 et les articles 66 et 196 de la directive cités sans avoir été ouverts : Légifrance et EUR-Lex refusent la lecture automatisée |
 | Barèmes restants de L10 : profil CIPAV (demande un type d'activité au schéma), plafond de revenu fiscal de référence du versement libératoire, seuils de TVA spécifiques ; mention de franchise : **faite au lot 46** (datée, sources divergentes, revérification avant le 01/01/2027) | ⬜ |
 
+### État de reprise (12/12, matin, après « Reprend ») — à lire en premier
+
+**Fait depuis le bloc ci-dessous** : CI rétabli (entrée 79,78 Ko, `FoyerAIncompleter` à la demande) ; option B au planning téléphone ; **décision 35 livrée** sauf le panneau 4 du pinceau et de l'éditeur du jour — détection, gestes pour trancher, « À faire », cases cerclées, « · N à trancher », bandeau « Trancher », question à la pose d'une plage (ligne (12) du lot 30). **Question ouverte au propriétaire** : le pinceau qui peint du travail sur un congé retire ce congé sans demander (aucun conflit ne reste, mais sans question) — le garder ainsi, ou poser la question comme la plage ? **Reste ensuite** : lignes (9), (10), (11) du lot 30, puis `npm run verifier` complet, captures relues, conseiller, sortie du brouillon de #417.
+
 ### État de reprise (12/12, tôt le matin) — à lire en premier par la session qui reprend
 
 **Lignée épuisée** : la session du 12/12 était au niveau 8 sur 8. **Le propriétaire relance à la main** avec `docs/PROMPT-REPRISE.md`.
