@@ -679,7 +679,7 @@ Reportés explicitement du lot 30 (avis du conseiller, 12/12) : rien de faux, ri
 | Résultat chiffré du comparateur micro-BNC / déclaration contrôlée : une scène sans ACRE, foyer rempli (la démonstration ne montre que l'abstention) | ⬜ |
 | Libellé « réalisé et encaissé » contre « facturé et encaissé » (`lot52quater-tour2`) — chercher d'abord une décision postérieure | ✅ 12/12 — rien à changer : **tranché par le propriétaire le 6/12** (« réalisé et encaissé », PR #401), postérieur à la planche |
 | Rapport PDF : « Exercice » et « 2026 » en deux listes, la maquette n'en a qu'une | ⬜ |
-| Nuit : sous-libellé de mission peu lisible sur l'aplat vert du planning | ⬜ |
+| Nuit : sous-libellé de mission peu lisible sur l'aplat vert du planning | ✅ 12/12 — `--muted` au lieu de `--muted-2` |
 | Pilote 1 150 : carte « Tenable » étirée, trou sous « douze mois », légende du héros désalignée quand l'impôt passe sur deux lignes | ⬜ |
 | Compte : boutons pleine largeur, onglets soulignés au lieu d'un segmenté, rectangles au lieu de pilules | ⬜ |
 | Factures, TVA fixée : « Défaire la TVA à ta charge » au dernier rang au lieu du deuxième | ✅ 12/12 |
@@ -689,7 +689,7 @@ Reportés explicitement du lot 30 (avis du conseiller, 12/12) : rien de faux, ri
 | Vue semaine à 390 : noms de client coupés à trois lettres (« Stu… ») — antérieur au lot 30 | → **lot 70** : à 390, une colonne fait ≈ 42 px ; coupé en syllabes, « Studio Lumen » prend quatre lignes par demi-journée. La réponse est de dessin (initiales au téléphone, comme la vue mois, ou une semaine sur deux écrans) : au propriétaire |
 | Obligations : borne du titre (« … d'ici fin juillet ») ; « d'ici janvier » sans l'année quand la dernière limite tombe l'an suivant | ◐ 12/12 — l'année est dite quand la limite tombe une autre année ; la borne du titre reste |
 | Trancher un congé : aucun toast « Annuler » (les `Changements` le permettraient) ; la confirmation d'une plage écrit deux fois (`retirerAjustements` puis `poserPlage`) | ✅ 12/12 — « Annuler » offert dans le bandeau après un choix (testé) ; la plage retire le travail et pose le congé en **une** écriture |
-| « Ce que le mois devrait rapporter » au pied de l'Analyse, au style d'une autre carte ; « Ton disponible » et « Entré et sorti » dans l'Analyse sans place dans `analyse-periodes` | ⬜ |
+| « Ce que le mois devrait rapporter » au pied de l'Analyse, au style d'une autre carte ; « Ton disponible » et « Entré et sorti » dans l'Analyse sans place dans `analyse-periodes` | → **lot 70** : « cette carte sert-elle ? » est l'objet même de la revue |
 
 ### Lot 31 — Une mission à plusieurs clients
 

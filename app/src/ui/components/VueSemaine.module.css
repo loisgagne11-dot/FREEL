@@ -200,7 +200,9 @@
 .descriptionMission {
   display: none;
   font-size: 10px;
-  color: var(--muted-2);
+  /* `--muted` et non `--muted-2` : en Nuit, sur l'aplat teinté du client, le
+     plus pâle des deux gris ne se lisait plus (contrôle du lot 30). */
+  color: var(--muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
