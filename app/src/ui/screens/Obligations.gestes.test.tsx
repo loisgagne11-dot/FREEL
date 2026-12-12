@@ -149,6 +149,8 @@ describe('le dossier URSSAF', () => {
     rendre();
     const urssaf = within(carteListe()).getAllByRole('button', { name: /URSSAF/u });
     expect(urssaf.length).toBeGreaterThan(0);
+    // Lot 30 (maquette `obligations`) : la carte dit combien, et jusqu'où.
+    expect(within(carteListe()).getByText(/^\d+ échéances? d’ici \p{L}+$/u)).toBeTruthy();
     expect(urssaf.every((b) => !/À déclarer|En retard/u.test(b.textContent ?? ''))).toBe(true);
   });
 

@@ -22,8 +22,11 @@
   display: block;
   font-size: 12.5px; font-weight: 600; color: var(--text);
   /* Le nom passe à la ligne, comme sur la planche : « Studio Lu… » dans une
-     colonne de 100 px ne dit plus à qui va la journée. */
-  overflow-wrap: anywhere;
+     colonne de 100 px ne dit plus à qui va la journée. Coupé entre les
+     mots, et à défaut en syllabes avec un tiret : `anywhere` donnait
+     « Brasseri / e » à 1 150 px (contrôle du lot 30). */
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 
 .c i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 5px; vertical-align: 0; }

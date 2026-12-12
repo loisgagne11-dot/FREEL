@@ -1,4 +1,8 @@
 /* La grille du mois. Mobile-first, aucune largeur calculée en JS. */
+/* Plancher : 10 px, la plus petite taille des maquettes de `direction/`
+   (les libellés de la frise d’Obligations). Le lot 30 a relevé ici des
+   textes à 8 et 9 px — un nom de férié, le lieu d’une case — qui ne se
+   lisaient plus au téléphone, là même où la case est la plus petite. */
 
 .grille {
   display: grid;
@@ -9,7 +13,7 @@
 
 .entete {
   text-align: center;
-  font-size: 9.5px;
+  font-size: 10px;
   letter-spacing: 0.08em;
   color: var(--muted-2);
   padding-bottom: 3px;
@@ -85,7 +89,7 @@
   left: 16px;
   right: 3px;
   z-index: 1;
-  font-size: 8.5px;
+  font-size: 10px;
   font-weight: 650;
   line-height: 1.1;
   text-align: right;
@@ -117,7 +121,7 @@
   top: 2px;
   left: 3px;
   z-index: 1;
-  font-size: 9.5px;
+  font-size: 10px;
   line-height: 1;
   color: var(--muted-2);
   font-variant-numeric: tabular-nums;
@@ -146,6 +150,22 @@
   padding: 0;
   min-width: 0;
   overflow: hidden;
+}
+
+/* AU TÉLÉPHONE, LA CASE FAIT ≈ 48 PX. Le contrôle visuel du lot 30 y a vu,
+   une fois les textes relevés à 10 px, le numéro du jour (en coin, en haut à
+   gauche) couvrir le début de « AN/BV » et le pictogramme du lieu (en coin, en
+   bas à droite) couvrir sa fin. Plutôt que de redescendre sous le plancher, le
+   matin laisse la place du numéro, la bande qui porte un lieu celle du
+   pictogramme, et les initiales se resserrent. */
+@media (max-width: 760px) {
+  .demi:first-of-type { padding-left: 13px; }
+  .demi:has(.lieu) { padding-right: 8px; }
+  .initiales { letter-spacing: 0; }
+  /* Une bande à deux clients ne porte pas de lieu au téléphone : le
+     pictogramme couvrait la fin de « AN/BV ». Option B du propriétaire
+     (12/12) ; le lieu reste lisible dans la vue semaine. */
+  .partagee .lieu { display: none; }
 }
 
 /* Le FILET entre matin et après-midi : une bordure fine plutôt qu'une
@@ -186,7 +206,7 @@
 }
 
 .initiales {
-  font-size: 9.5px;
+  font-size: 10px;
   letter-spacing: 0.04em;
   line-height: 1;
 }
@@ -198,7 +218,7 @@
   position: absolute;
   right: 2px;
   bottom: 1px;
-  font-size: 8px;
+  font-size: 10px;
   line-height: 1;
   color: var(--muted-2);
   opacity: 0.85;
@@ -292,5 +312,10 @@
   .demi { min-height: 28px; }
   .initiales { font-size: 11px; }
   .numero { font-size: 10.5px; }
-  .lieu { font-size: 9px; }
+  .lieu { font-size: 10px; }
 }
+
+/* Un jour posé en congé ET travaillé (décision 35, planche `conge-travaille`) :
+   cerclé d'ambre jusqu'à ce qu'il soit tranché. Le contour ne change pas la
+   taille de la case : rien ne bouge dans la grille. */
+.jour.aTrancher { outline: 2px solid var(--amber); outline-offset: 1px; border-radius: 12px; }

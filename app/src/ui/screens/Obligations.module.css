@@ -306,12 +306,13 @@
   line-height: 1.35;
 }
 
-/* Le détail tient en deux lignes : le reste est dans le dossier. */
+/* Le détail n'est jamais tronqué. Il tenait en deux lignes, « le reste dans
+   le dossier » : à 390 px, le contrôle visuel du lot 30 a lu « Le client la
+   demande datée d… » et « CA3 de mai 2026, au titre de ce seul mois… » — une
+   phrase coupée au milieu ne dit plus rien, et c'est la règle déjà tenue par
+   « À faire » du Pilote (contexte jamais tronqué). */
 .intitule small {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  display: block;
   margin-top: 2px;
   font-weight: 400;
   font-size: 13px;
@@ -570,3 +571,7 @@
 
 .registre:hover { text-decoration: underline; }
 .registre:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 6px; }
+
+/* « 6 échéances d’ici décembre », à côté de « + Saisir » (maquette
+   `obligations`, `.e-hint`). */
+.compte { font-size: 13px; color: var(--muted); white-space: nowrap; }

@@ -118,6 +118,9 @@ describe('la période de l’Analyse', () => {
     const h = screen.getByText('Résultat net après impôt').closest('section') as HTMLElement;
     expect(texte(h)).toMatch(/juin 2026, au 10 juin/u);
     expect(texte(h)).not.toMatch(/par mois/u);
+    // Lot 30 (maquette `analyse-periodes`) : au versement libératoire, le net
+    // d'un mois est exact, et le héros le dit.
+    expect(texte(h)).toMatch(/● Calcul exact au versement libératoire/u);
     expect(texte(await carte('Chiffre d’affaires réalisé et encaissé'))).toMatch(/Période : juin 2026/u);
     expect(texte(await carte('Seuil de CA du régime micro'))).toMatch(/Exercice 2026/u);
     expect(texte(await carte('Créances clients'))).toMatch(/Situation au 10 juin/u);

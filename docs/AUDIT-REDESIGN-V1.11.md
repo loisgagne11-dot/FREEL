@@ -1903,8 +1903,8 @@ Référence : `AUDIT-PRODUIT-ET-INTERFACE` §8.2 (bureau) et `direction/pilote-t
 | Héros seul en tête : chiffre 76 px, barre d'équation, quatre montants, tenable, « Verser sur mon compte » | ✅ |
 | Quatre cases en grille 2 × 2 : douze mois, activité, échéances, à faire | ✅ |
 | Douze mois : « auj. » posé à son jour dans le mois, comme la Trésorerie | ✅ |
-| Douze mois : courbe constatée / prévue sur aplat, repère « auj. », axe des mois, étiquettes réserve et point bas, phrase « si tu te verses X € par mois » — **sans infobulle** ni pic légendé (la Trésorerie les porte) | ◐ écart assumé |
-| Héros : chiffre 76 px en gras, « € » à 36 px (`.e-big`) ; au téléphone, légende en lignes et phrase « Tenable : … » sous le bouton | ✅ |
+| Douze mois : courbe constatée / prévue sur aplat, repère « auj. », axe des mois, étiquettes réserve et point bas, phrase « si tu te verses X € par mois » — **sans infobulle** ni pic légendé (la Trésorerie les porte) ; **axe vertical à trois graduations ajouté au lot 30 (12/12)** | ◐ écart assumé |
+| Héros : chiffre 76 px en gras, « € » à 36 px (`.e-big`) ; au téléphone, légende en lignes et phrase « Tenable : … » sous le bouton | ✅ — **corrigé au lot 30 (12/12)** : la coche était fausse, le « € » sortait à 76 px — `Chiffre` coupait sur l'espace ordinaire, `eur()` pose une insécable ; test nommé, mutation faite |
 | « À faire » : même grammaire de titre que les autres cases ; ligne compacte de la maquette depuis le 6/12 — intitulé, sous-ligne « ▲ en retard · contexte » (contexte **jamais tronqué**), action à droite ; tuile de gravité, carte bordée et « levier → » retirés (propriétaire). Au téléphone, l'action passe sous le texte (décision du 20/11) | ✅ 6/12 |
 | « À déclarer, à payer » (titre et lien « Tout » de la maquette) : tuile de date, montant **avec « ≈ » quand il est estimé**, état de déclaration en sous-ligne (« ◇ à déclarer », « déclarable le 1ᵉʳ juillet ») — lit la liste d'Obligations, une ligne par période. Écarts restants : l'intitulé dit « URSSAF, T2 2026 » (celui d'Obligations), la maquette « URSSAF, 2ᵉ trimestre » ; la TVA autoliquidée s'affiche par période « ≈ 14 € » (statut `hypothese` du domaine), la maquette « 29 € » sans « ≈ » — hors du lot, le statut vient du domaine | ✅ 6/12 |
 | Tuile à tendance (courbe sur douze mois) reprise ici | ⬜ non reprise : la case Activité écrit ses nombres sans courbe |
@@ -2051,3 +2051,15 @@ Référence : `design/direction/declarer.html` (planche validée le 11/12, déci
 |---|---|---|---|
 | Obligations › dossier de TVA, « Saisir le paiement » | Le paiement saisi se rangeait au mois de sa date | Il porte le lien à son obligation ; aucun changement visuel | ✅ |
 | Factures, dossier de TVA, Obligations : geste « TVA à ta charge » | — | D'après la planche validée le 11/12 : état « ◇ Encaissée sans TVA » et son action, panneau en trois blocs (calcul, effets, bandeau URSSAF si le mois est déclaré), ligne au hors-taxes, « Défaire » au détail ; pièces du dossier vers le geste ; texte du compteur | ✅ capture `factures-tva-a-charge` |
+
+## 12/12 — Activité › Planning : un congé travaillé (décision 35, lot 30)
+
+Maquette de référence : `docs/design/direction/conge-travaille.html` (validée par le propriétaire le 12/12).
+
+| Élément de la planche | État |
+|---|---|
+| 1 · Case du planning cerclée d'ambre, travail gardé à l'affichage | ✅ semaine et mois (`aTrancher`) — sans la pastille « ! » de la planche : le contour seul, pour ne pas couvrir le numéro du jour au téléphone |
+| 1 · Bandeau « congé posé et journée travaillée… Trancher » ; en-tête « · N à trancher » | ✅ `Activite.aTrancher` |
+| 2 · Ligne « À faire » du Pilote, une seule pour tous les jours | ✅ — gravité « ◇ à faire » au lieu de « ▲ à trancher » (vocabulaire des gravités existant) |
+| 3 · Choix à deux boutons, chacun avec sa conséquence | ✅ en place dans le bandeau, pas en fenêtre — « facture déjà émise nommée, avec l'avoir » : dit sans nommer la facture |
+| 4 · Question au moment du geste (éditeur du jour, plage de congés) | ✅ plage de congés ; pinceau et éditeur du jour sans question, **décision du propriétaire (12/12)** : le dernier geste retire le congé de la même moitié |

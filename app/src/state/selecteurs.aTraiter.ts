@@ -29,6 +29,7 @@ import { montantDeclaration, obligationsEntre, preneursDeServices } from './sele
 import { FORMULE_PAR_DEFAUT, echeanceDe } from '../domain/calculs/delaiPaiement';
 import { finAnnoncee } from '../domain/calculs/carnetDeCommandes.echeance';
 import { lignesDeFacturation } from './selecteurs.lignes';
+import { congesTravailles } from './selecteurs.activite';
 
 // Servi ici pour que le rail le calcule avec les sujets, dans le même paquet différé.
 export { compteursParEcran };
@@ -97,6 +98,7 @@ export function entreeATraiter(
     ...sujetsDesObligations(faits, obligations, aujourdhui),
     tvaDueDepuis: tvaDue,
     facturesSansTva: tvaDue === null ? 0 : facturesEmisesSansTva(faits),
+    congesTravailles: congesTravailles(faits).map((c) => ({ date: c.date, client: c.clients[0] ?? '' })),
     finsAnnoncees: finsAnnonceesDe(faits, aujourdhui),
     facturesAEnregistrer: faits.entreprise.emissionFactures === 'externe'
       ? facturesAEnregistrerDe(faits, maintenant)

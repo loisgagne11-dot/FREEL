@@ -674,33 +674,19 @@ function CalculAcompte({ o, aujourdhui, onRegistre }: {
   );
 }
 
+/*
+ * Le nom de famille se saisit au Profil, et là seulement (maquette
+ * `reglages-facturation` : « un seul champ, une seule source »). Le dossier le
+ * redemandait avec son propre champ et son bouton : deux endroits pour un même
+ * fait, et le contrôle visuel du lot 30 l'a relevé. Le dossier dit pourquoi il
+ * manque, et mène au champ.
+ */
 function NomExploitant() {
-  const id = useId();
-  const signaler = useToast();
-  const modifierEntreprise = useFaits((e) => e.modifierEntreprise);
-  const [nom, setNom] = useState('');
   return (
-    <div className={g.formulaire}>
-      <p className={g.champ}>
-        <label className={g.libelle} htmlFor={`${id}-nom`}>Ton nom de famille</label>
-        <input id={`${id}-nom`} className={g.saisie} value={nom} autoComplete="family-name"
-          onChange={(e) => setNom(e.target.value)} />
-        <span className={g.aide}>Seule son initiale compte : de A à H, ou de I à Z.</span>
-      </p>
-      <div className={g.actions}>
-        <button
-          type="button"
-          className={g.bouton}
-          onClick={() => {
-            if (nom.trim() === '') return;
-            modifierEntreprise({ nomExploitant: nom.trim() });
-            signaler('Nom enregistré : la date de la CA3 est calculée.');
-          }}
-        >
-          Enregistrer le nom
-        </button>
-      </div>
-    </div>
+    <p className={g.aide}>
+      Le jour de dépôt de ta CA3 dépend de l’initiale de ton nom de famille (de A à H, ou de I à Z).
+      {' '}<a href="#/reglages" className={styles.lienVert}>Le renseigner dans ton profil</a>
+    </p>
   );
 }
 

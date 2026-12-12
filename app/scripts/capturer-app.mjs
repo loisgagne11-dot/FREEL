@@ -180,7 +180,10 @@ const VUES = [
      ne change rien — l'atelier ne s'ouvrait pas. Il s'ouvre quand on vient
      d'ailleurs, ce que fait l'action rapide du Pilote. */
   { hash: '#/activite/compte-rendu', nom: 'activite-compte-rendu-atelier', handoff: 'pilote-cra', attendre: '[role="dialog"]' },
-  { hash: '#/activite/cloture', nom: 'activite-cloture', attendre: 'h3:has-text("Les journées")' },
+  /* `recharger` : la vue précédente (l'atelier du compte rendu) laissait sa
+     fenêtre ouverte par-dessus la clôture — la paire n'était pas comparable
+     (contrôle du lot 30). */
+  { hash: '#/activite/cloture', nom: 'activite-cloture', recharger: true, attendre: 'h3:has-text("Les journées")' },
   { hash: '#/factures', nom: 'factures', handoff: 'activite-factures', attendre: 'button:has-text("Nouvelle facture")' },
   /* La rangée du détail dépliée (lot 55) : la maquette la montre sous une
      facture encaissée, et rien d'autre ne la photographie — elle ne s'ouvre
@@ -235,7 +238,7 @@ const VUES = [
   /* Le panneau s'ouvre par son adresse, comme l'action rapide et « + Nouveau »
      l'ouvrent : c'est le chemin que prend l'utilisateur, et il ne dépend pas de
      la présence d'une facture en retard dans la démo. */
-  { hash: '#/pilote/encaissements', nom: 'pilote-encaissements', handoff: 'pilote-encaissements', attendre: 'text=Reste à encaisser' },
+  { hash: '#/pilote/encaissements', nom: 'pilote-encaissements', handoff: 'pilote-encaissements', recharger: true, attendre: 'text=Reste à encaisser' },
   /* La Trésorerie se compare à `direction/tresorerie.html` (lot 49). Ses
      cartes arrivent à la demande : on attend la dernière, les seuils. */
   { hash: '#/tresorerie', nom: 'tresorerie', handoff: 'argent-tresorerie', attendre: 'h2:has-text("Tes seuils de l’année")' },
@@ -278,12 +281,22 @@ const VUES = [
     hauteur: 1600, hauteurAuTelephone: 2400 },
   { hash: '#/obligations/tva-acompte-2026-12', nom: 'declarer-acompte', scene: 'declarer', attendre: 'text=Part de décembre', cadreAuTelephone: true },
   { hash: '#/obligations/cfe-paiement-2027', nom: 'declarer-cfe', scene: 'declarerCfe', attendre: 'text=De côté aujourd’hui', cadreAuTelephone: true },
-  { hash: '#/achats', nom: 'achats', handoff: 'achats' },
+  /* La bande « Poids de tes frais » est chargée à la demande : sans attente,
+     la photo partait avant elle (contrôle du lot 30). */
+  { hash: '#/achats', nom: 'achats', handoff: 'achats', attendre: '[aria-label="Poids de tes frais"]' },
   /* Le détail d'une dépense : « Déposer une pièce » et « Photographier la pièce »
      côte à côte (lot 39). */
   { hash: '#/achats', nom: 'achats-detail', clic: 'table button:has-text("Fnac Pro")', apres: 'text=Photographier la pièce', cadre: true,
     hauteur: 1500, hauteurAuTelephone: 1900 },
   { hash: '#/achats/photo', nom: 'achats-ajout-photo', attendre: 'text=Photo de la pièce', cadre: true },
+  /* Lot 30, rapatrié de 40 quinquies (4) : la démonstration n'a aucune pièce
+     déposée, ces vues-là restaient vides. `pieces` dépose trois fichiers
+     factices dans la base du navigateur — un joint au clavier, un remplacé,
+     un d'une dépense effacée — et les retire après la photo. */
+  { hash: '#/achats', nom: 'achats-detail-avec-piece', pieces: true, clic: 'table button:has-text("Fnac Pro")',
+    apres: 'text=Remplacer la pièce', photo: true, cadre: true, hauteur: 1500, hauteurAuTelephone: 1900 },
+  { hash: '#/reglages/donnees', nom: 'reglages-donnees-pieces-sans-fait', pieces: true,
+    attendre: 'text=Pièces que plus rien ne désigne' },
   { hash: '#/simulateurs', nom: 'simulateurs', handoff: 'outils-impot' },
   { hash: '#/reglages', nom: 'reglages-profil', handoff: 'config-profil' },
   /* Les autres sections des Réglages (lot 9), chacune appariée à sa capture
@@ -443,6 +456,38 @@ function faitsDeclarer({ refus = false, fixee = false } = {}) {
   };
 }
 
+/** Les faits de la vue `pieces` : le clavier désigne sa pièce. */
+const faitsPieces = () => ({
+  ...JEU,
+  depenses: JEU.depenses.map((d) => (d.id === 'dep-clavier' ? { ...d, justificatifId: 'pj-clavier' } : d))
+});
+
+/** Exécuté dans la page : trois pièces factices dans la base des justificatifs. */
+async function deposerPiecesFactices() {
+  const base = await new Promise((ok, ko) => {
+    const rq = indexedDB.open('freel-justificatifs', 2);
+    rq.onupgradeneeded = () => {
+      if (!rq.result.objectStoreNames.contains('pieces')) rq.result.createObjectStore('pieces', { keyPath: 'id' });
+    };
+    rq.onsuccess = () => ok(rq.result);
+    rq.onerror = () => ko(rq.error);
+  });
+  const piece = (id, nomFichier, deposeLe, fait) => ({
+    id, nomFichier, typeMime: 'application/pdf', taille: 18,
+    empreinte: '0'.repeat(64), deposeLe, fait, contenu: new Blob(['%PDF-1.4 factice'], { type: 'application/pdf' })
+  });
+  await new Promise((ok, ko) => {
+    const t = base.transaction('pieces', 'readwrite');
+    const m = t.objectStore('pieces');
+    m.put(piece('pj-clavier', 'facture-clavier-exemple.pdf', '2026-06-08T09:00:00.000Z', { nature: 'depense', id: 'dep-clavier' }));
+    m.put(piece('pj-clavier-ancienne', 'facture-clavier-premiere-photo.pdf', '2026-06-07T18:00:00.000Z', { nature: 'depense', id: 'dep-clavier' }));
+    m.put(piece('pj-depense-effacee', 'ticket-exemple-efface.pdf', '2026-03-02T12:00:00.000Z', { nature: 'depense', id: 'dep-effacee-exemple' }));
+    t.oncomplete = ok;
+    t.onerror = () => ko(t.error);
+  });
+  base.close();
+}
+
 const SCENES = {
   enCours: () => ({ faits: faitsEnCours(), maintenant: MAINTENANT_EN_COURS }),
   declarer: () => ({ faits: faitsDeclarer(), maintenant: '2026-12-11T09:00:00Z' }),
@@ -531,7 +576,12 @@ async function repondreCommeLeProjet(route, page) {
     return route.fulfill({ status: absente ? 404 : 200, headers: { ...entetes, 'content-range': '*/0' } });
   }
   if (url.includes('/rest/v1/freel_faits?') && requete.method() === 'GET') {
-    const faits = JSON.parse(await page.evaluate(() => localStorage.getItem('freel.faits.v1')) ?? 'null');
+    /* La page peut naviguer pendant la requête (rechargement d'une vue) : la
+       lecture échouait alors hors de toute attente, et le rejet non tenu
+       arrêtait tout le script au milieu des vues Nuit (constaté au lot 30,
+       à 390 et à 760 px). La page qui recharge refera sa requête. */
+    const brut = await page.evaluate(() => localStorage.getItem('freel.faits.v1')).catch(() => null);
+    const faits = JSON.parse(brut ?? 'null');
     /* Lot 42 : « conflit », le compte a avancé (version 4) avec un client
        saisi ailleurs ; « envoi-lent », il n'a pas bougé mais ne porte pas la
        même chose — l'appareil, modifié, envoie. */
@@ -683,6 +733,16 @@ for (const theme of THEMES) {
       await page.goto(base + vue.hash, { waitUntil: jusqua });
       await page.reload({ waitUntil: jusqua });
     }
+    if (vue.pieces === true) {
+      await page.goto(`${base}#/`, { waitUntil: 'networkidle' });
+      await page.evaluate((faits) => {
+        sessionStorage.setItem('capture.faits', '1');
+        localStorage.setItem('freel.faits.v1', JSON.stringify(faits));
+      }, faitsPieces());
+      await page.evaluate(deposerPiecesFactices);
+      await page.goto(base + vue.hash, { waitUntil: jusqua });
+      await page.reload({ waitUntil: jusqua });
+    }
     /* « En cours » : les faits ET l'horloge de la mise en scène, posés de la
        même façon, retirés de même après la photo. */
     const scene = sceneDe(vue);
@@ -810,6 +870,19 @@ for (const theme of THEMES) {
       await page.waitForTimeout(400);
     }
 
+    /* `photo` : une photo prise, pour « Partager la photo… ». Chromium sans
+       tête n'offre pas le partage de fichiers ; on le déclare présent, sans
+       rien partager — la vue ne montre que le bouton. */
+    if (vue.photo === true) {
+      await page.evaluate(() => { navigator.canShare = () => true; navigator.share = async () => {}; });
+      const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+      await page.locator('input[type="file"][capture]').first()
+        .setInputFiles({ name: 'photo-exemple.png', mimeType: 'image/png', buffer: png }).catch(() => {});
+      const arrive = await page.waitForSelector('text=Partager la photo', { timeout: 8000 }).then(() => true).catch(() => false);
+      if (!arrive) manquees.push(`${theme}-${vue.nom} (« Partager la photo » absent)`);
+      await page.waitForTimeout(400);
+    }
+
     const suffixe = LARGEUR === 1440 ? '' : `-${LARGEUR}`;
     /* Un volet du téléphone est fixé à l'écran : photographié en pleine page,
        il flotte au milieu d'une image de trois écrans de haut. On prend alors
@@ -823,7 +896,13 @@ for (const theme of THEMES) {
     capturees += 1;
     if (vue.compte !== undefined) await page.evaluate(oublierCompte);
     if (hauteur !== undefined) await page.setViewportSize({ width: LARGEUR, height: 960 });
-    if (vue.externe === true || scene !== null) {
+    if (vue.pieces === true) {
+      await page.evaluate(() => new Promise((ok) => {
+        const rq = indexedDB.deleteDatabase('freel-justificatifs');
+        rq.onsuccess = ok; rq.onerror = ok; rq.onblocked = ok;
+      }));
+    }
+    if (vue.externe === true || scene !== null || vue.pieces === true) {
       await page.evaluate(() => {
         sessionStorage.removeItem('capture.faits');
         sessionStorage.removeItem('capture.maintenant');

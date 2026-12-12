@@ -125,7 +125,7 @@ describe('la restauration d’une archive', () => {
 
     // Attendre la FIN du geste (son message), pas l'arrivée de la pièce :
     // une adoption des faits, si elle avait lieu, viendrait après.
-    expect(await screen.findByText(/1 pièce\(s\) ajoutée\(s\)/)).toBeTruthy();
+    expect(await screen.findByText(/1 pièce ajoutée/)).toBeTruthy();
     expect(ici.contenu.has('piece-1')).toBe(true);
     expect(useFaits.getState().faits.depenses).toHaveLength(2);
   });
@@ -151,7 +151,7 @@ describe('la restauration d’une archive', () => {
     await screen.findByText(/Jamais archivés/);
 
     await utilisateur.upload(screen.getByLabelText('Restaurer une sauvegarde'), fichier);
-    expect((await screen.findByRole('alert')).textContent).toMatch(/1 justificatif\(s\) déposé\(s\) ici\s+ne correspondront plus/);
+    expect((await screen.findByRole('alert')).textContent).toMatch(/1 justificatif déposé ici\s+ne correspondront plus/);
   });
 
   /**
