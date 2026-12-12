@@ -77,3 +77,16 @@ describe('une facture émise qui ne tombe plus sur le planning (lot 30 bis)', ()
     expect(within(etape).queryByRole('button', { name: /Préparer/ })).toBeNull();
   });
 });
+
+describe('un brouillon déjà enregistré pour le client (lot 30 bis)', () => {
+  it('le signale au lieu de laisser croire qu’il faut en préparer un', () => {
+    const f = useFaits.getState().faits;
+    useFaits.setState({ faits: { ...f, recettes: [{
+      id: 'r-b', numero: '2026-009', clientId: null, clientNom: 'Client France', missionId: null,
+      montant: euros(1000), emiseLe: null, encaisseeLe: null, tvaCollectee: null, lignes: null
+    } as never] } });
+    render(<ClotureDuMois mois={mois('2026-07')} onAller={() => {}} />);
+    const etape = screen.getByRole('listitem', { name: 'Étape 3, Factures du mois' });
+    expect(within(etape).getByText(/Un brouillon est déjà enregistré pour Client France/)).toBeTruthy();
+  });
+});

@@ -109,6 +109,12 @@ export function ClotureDuMois({ mois, onAller }: ProprietesCloture) {
                 ))}
               </ul>
             )}
+          {factures.brouillonsEnregistres.length > 0 && (
+            <p className={styles.note}>
+              Un brouillon est déjà enregistré pour {factures.brouillonsEnregistres.join(', ')}&nbsp;: reprends-le
+              dans Factures plutôt que d’en préparer un second.
+            </p>
+          )}
           {factures.enEcart.length > 0 && (
             <p className={styles.note}>
               {factures.enEcart.length}{' '}
