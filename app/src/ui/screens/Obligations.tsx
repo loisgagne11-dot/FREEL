@@ -454,8 +454,13 @@ function CompteDesEcheances({ aFaire }: { readonly aFaire: readonly Obligation[]
     .sort();
   const derniere = limites[limites.length - 1];
   if (aFaire.length === 0) return null;
+  // L'année quand la dernière limite tombe l'an prochain : « d’ici janvier »
+  // en décembre se lisait comme le mois écoulé.
+  const autreAnnee = derniere !== undefined && derniere.slice(0, 4) !== String(new Date().getFullYear());
   const mois = derniere === undefined ? ''
-    : ` d’ici ${new Date(`${derniere}T00:00:00Z`).toLocaleDateString('fr-FR', { month: 'long', timeZone: 'UTC' })}`;
+    : ` d’ici ${new Date(`${derniere}T00:00:00Z`).toLocaleDateString('fr-FR', {
+      month: 'long', timeZone: 'UTC', ...(autreAnnee ? { year: 'numeric' } : {})
+    })}`;
   return (
     <span className={ob.compte}>
       {aFaire.length} échéance{aFaire.length > 1 ? 's' : ''}{mois}
