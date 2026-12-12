@@ -1,4 +1,8 @@
 /* La grille du mois. Mobile-first, aucune largeur calculée en JS. */
+/* Plancher : 10 px, la plus petite taille des maquettes de `direction/`
+   (les libellés de la frise d’Obligations). Le lot 30 a relevé ici des
+   textes à 8 et 9 px — un nom de férié, le lieu d’une case — qui ne se
+   lisaient plus au téléphone, là même où la case est la plus petite. */
 
 .grille {
   display: grid;
@@ -9,7 +13,7 @@
 
 .entete {
   text-align: center;
-  font-size: 9.5px;
+  font-size: 10px;
   letter-spacing: 0.08em;
   color: var(--muted-2);
   padding-bottom: 3px;
@@ -85,7 +89,7 @@
   left: 16px;
   right: 3px;
   z-index: 1;
-  font-size: 8.5px;
+  font-size: 10px;
   font-weight: 650;
   line-height: 1.1;
   text-align: right;
@@ -117,7 +121,7 @@
   top: 2px;
   left: 3px;
   z-index: 1;
-  font-size: 9.5px;
+  font-size: 10px;
   line-height: 1;
   color: var(--muted-2);
   font-variant-numeric: tabular-nums;
@@ -186,7 +190,7 @@
 }
 
 .initiales {
-  font-size: 9.5px;
+  font-size: 10px;
   letter-spacing: 0.04em;
   line-height: 1;
 }
@@ -198,7 +202,7 @@
   position: absolute;
   right: 2px;
   bottom: 1px;
-  font-size: 8px;
+  font-size: 10px;
   line-height: 1;
   color: var(--muted-2);
   opacity: 0.85;
@@ -292,5 +296,5 @@
   .demi { min-height: 28px; }
   .initiales { font-size: 11px; }
   .numero { font-size: 10.5px; }
-  .lieu { font-size: 9px; }
+  .lieu { font-size: 10px; }
 }

@@ -1,4 +1,8 @@
 /* Vue semaine du planning. Mobile-first, aucune largeur calculée en JS. */
+/* Plancher : 10 px, la plus petite taille des maquettes de `direction/`
+   (les libellés de la frise d’Obligations). Le lot 30 a relevé ici des
+   textes à 8 et 9 px — un nom de férié, le lieu d’une case — qui ne se
+   lisaient plus au téléphone, là même où la case est la plus petite. */
 
 .semaine {
   display: grid;
@@ -145,7 +149,7 @@
   /* Le texte de l'application, pas le Mono de la date : un nom n'est pas un
      chiffre à aligner. */
   font-family: "Hanken Grotesk", system-ui, sans-serif;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 650;
   letter-spacing: 0;
   line-height: 1.15;
@@ -169,7 +173,7 @@
 }
 
 .etiquetteCreneau {
-  font-size: 8.5px;
+  font-size: 10px;
   letter-spacing: 0.09em;
   color: var(--muted-2);
   white-space: nowrap;
@@ -195,7 +199,7 @@
 
 .descriptionMission {
   display: none;
-  font-size: 9px;
+  font-size: 10px;
   color: var(--muted-2);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -274,7 +278,7 @@
   .creneau { min-height: 44px; font-size: 11px; }
   .descriptionMission { display: block; }
   .nomClient { font-size: 11px; }
-  .etiquetteCreneau { font-size: 9px; }
+  .etiquetteCreneau { font-size: 10px; }
 }
 
 /* Défaire les corrections d'une semaine. En retrait : c'est un retour en

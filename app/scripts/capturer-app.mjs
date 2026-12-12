@@ -284,6 +284,14 @@ const VUES = [
   { hash: '#/achats', nom: 'achats-detail', clic: 'table button:has-text("Fnac Pro")', apres: 'text=Photographier la pièce', cadre: true,
     hauteur: 1500, hauteurAuTelephone: 1900 },
   { hash: '#/achats/photo', nom: 'achats-ajout-photo', attendre: 'text=Photo de la pièce', cadre: true },
+  /* Lot 30, rapatrié de 40 quinquies (4) : la démonstration n'a aucune pièce
+     déposée, ces vues-là restaient vides. `pieces` dépose trois fichiers
+     factices dans la base du navigateur — un joint au clavier, un remplacé,
+     un d'une dépense effacée — et les retire après la photo. */
+  { hash: '#/achats', nom: 'achats-detail-avec-piece', pieces: true, clic: 'table button:has-text("Fnac Pro")',
+    apres: 'text=Remplacer la pièce', photo: true, cadre: true, hauteur: 1500, hauteurAuTelephone: 1900 },
+  { hash: '#/reglages/donnees', nom: 'reglages-donnees-pieces-sans-fait', pieces: true,
+    attendre: 'text=Pièces que plus rien ne désigne' },
   { hash: '#/simulateurs', nom: 'simulateurs', handoff: 'outils-impot' },
   { hash: '#/reglages', nom: 'reglages-profil', handoff: 'config-profil' },
   /* Les autres sections des Réglages (lot 9), chacune appariée à sa capture
@@ -441,6 +449,38 @@ function faitsDeclarer({ refus = false, fixee = false } = {}) {
       { id: 'ech-cfe-2026', nature: 'cfe', montant: 312, echeanceLe: '2026-12-15', payeeLe: '2026-12-14', montantPaye: null }
     ]
   };
+}
+
+/** Les faits de la vue `pieces` : le clavier désigne sa pièce. */
+const faitsPieces = () => ({
+  ...JEU,
+  depenses: JEU.depenses.map((d) => (d.id === 'dep-clavier' ? { ...d, justificatifId: 'pj-clavier' } : d))
+});
+
+/** Exécuté dans la page : trois pièces factices dans la base des justificatifs. */
+async function deposerPiecesFactices() {
+  const base = await new Promise((ok, ko) => {
+    const rq = indexedDB.open('freel-justificatifs', 2);
+    rq.onupgradeneeded = () => {
+      if (!rq.result.objectStoreNames.contains('pieces')) rq.result.createObjectStore('pieces', { keyPath: 'id' });
+    };
+    rq.onsuccess = () => ok(rq.result);
+    rq.onerror = () => ko(rq.error);
+  });
+  const piece = (id, nomFichier, deposeLe, fait) => ({
+    id, nomFichier, typeMime: 'application/pdf', taille: 18,
+    empreinte: '0'.repeat(64), deposeLe, fait, contenu: new Blob(['%PDF-1.4 factice'], { type: 'application/pdf' })
+  });
+  await new Promise((ok, ko) => {
+    const t = base.transaction('pieces', 'readwrite');
+    const m = t.objectStore('pieces');
+    m.put(piece('pj-clavier', 'facture-clavier-exemple.pdf', '2026-06-08T09:00:00.000Z', { nature: 'depense', id: 'dep-clavier' }));
+    m.put(piece('pj-clavier-ancienne', 'facture-clavier-premiere-photo.pdf', '2026-06-07T18:00:00.000Z', { nature: 'depense', id: 'dep-clavier' }));
+    m.put(piece('pj-depense-effacee', 'ticket-exemple-efface.pdf', '2026-03-02T12:00:00.000Z', { nature: 'depense', id: 'dep-effacee-exemple' }));
+    t.oncomplete = ok;
+    t.onerror = () => ko(t.error);
+  });
+  base.close();
 }
 
 const SCENES = {
@@ -683,6 +723,16 @@ for (const theme of THEMES) {
       await page.goto(base + vue.hash, { waitUntil: jusqua });
       await page.reload({ waitUntil: jusqua });
     }
+    if (vue.pieces === true) {
+      await page.goto(`${base}#/`, { waitUntil: 'networkidle' });
+      await page.evaluate((faits) => {
+        sessionStorage.setItem('capture.faits', '1');
+        localStorage.setItem('freel.faits.v1', JSON.stringify(faits));
+      }, faitsPieces());
+      await page.evaluate(deposerPiecesFactices);
+      await page.goto(base + vue.hash, { waitUntil: jusqua });
+      await page.reload({ waitUntil: jusqua });
+    }
     /* « En cours » : les faits ET l'horloge de la mise en scène, posés de la
        même façon, retirés de même après la photo. */
     const scene = sceneDe(vue);
@@ -810,6 +860,19 @@ for (const theme of THEMES) {
       await page.waitForTimeout(400);
     }
 
+    /* `photo` : une photo prise, pour « Partager la photo… ». Chromium sans
+       tête n'offre pas le partage de fichiers ; on le déclare présent, sans
+       rien partager — la vue ne montre que le bouton. */
+    if (vue.photo === true) {
+      await page.evaluate(() => { navigator.canShare = () => true; });
+      const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+      await page.locator('input[type="file"][capture]').first()
+        .setInputFiles({ name: 'photo-exemple.png', mimeType: 'image/png', buffer: png }).catch(() => {});
+      const arrive = await page.waitForSelector('text=Partager la photo', { timeout: 8000 }).then(() => true).catch(() => false);
+      if (!arrive) manquees.push(`${theme}-${vue.nom} (« Partager la photo » absent)`);
+      await page.waitForTimeout(400);
+    }
+
     const suffixe = LARGEUR === 1440 ? '' : `-${LARGEUR}`;
     /* Un volet du téléphone est fixé à l'écran : photographié en pleine page,
        il flotte au milieu d'une image de trois écrans de haut. On prend alors
@@ -823,7 +886,13 @@ for (const theme of THEMES) {
     capturees += 1;
     if (vue.compte !== undefined) await page.evaluate(oublierCompte);
     if (hauteur !== undefined) await page.setViewportSize({ width: LARGEUR, height: 960 });
-    if (vue.externe === true || scene !== null) {
+    if (vue.pieces === true) {
+      await page.evaluate(() => new Promise((ok) => {
+        const rq = indexedDB.deleteDatabase('freel-justificatifs');
+        rq.onsuccess = ok; rq.onerror = ok; rq.onblocked = ok;
+      }));
+    }
+    if (vue.externe === true || scene !== null || vue.pieces === true) {
       await page.evaluate(() => {
         sessionStorage.removeItem('capture.faits');
         sessionStorage.removeItem('capture.maintenant');

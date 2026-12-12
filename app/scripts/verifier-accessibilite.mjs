@@ -12,7 +12,8 @@
  *  1. chaque contrôle (bouton, lien, champ, liste) a un nom accessible ;
  *  2. chaque graphe SVG est soit décrit (`role="img"` + nom), soit masqué
  *     (`aria-hidden`) parce que son contenu est dit à côté ;
- *  3. un seul `main`, un seul `h1`, une navigation nommée ;
+ *  3. un seul `main`, un seul `h1`, une navigation nommée ; aucun texte
+ *     sous 10 px (la plus petite taille des maquettes) ;
  *  4. au Tab : chaque arrêt est visible, porte un indicateur de focus (contour
  *     ou ombre), et le parcours avance — aucun piège.
  *
@@ -126,7 +127,19 @@ function constatsStatiques() {
   const h1 = [...document.querySelectorAll('h1')].filter((h) => visible(h) && !h.closest('[data-papier]')).length;
   const navs = [...document.querySelectorAll('nav, [role="navigation"]')].filter(visible);
   const navsSansNom = navs.filter((n) => !n.getAttribute('aria-label') && !n.getAttribute('aria-labelledby')).length;
-  return { sansNom, graphesMuets, mains, h1, navs: navs.length, navsSansNom };
+  /* Plancher de 10 px, la plus petite taille des maquettes : le lot 30 a
+     trouvé au planning des textes à 8 et 9 px, illisibles au téléphone.
+     Le texte des SVG a son propre contrôle (`verifier:graphes`), à l'échelle
+     du dessin ; l'aperçu d'un document suit la feuille imprimée. */
+  const minuscules = [];
+  const marche = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = marche.nextNode(); n; n = marche.nextNode()) {
+    const el = n.parentElement;
+    if (!el || !n.textContent.trim() || el.closest('svg, [data-papier], [aria-hidden="true"]') || !visible(el)) continue;
+    const taille = parseFloat(getComputedStyle(el).fontSize);
+    if (taille < 10) minuscules.push(`${decrire(el)} ${taille}px « ${n.textContent.trim().slice(0, 20)} »`);
+  }
+  return { sansNom, graphesMuets, mains, h1, navs: navs.length, navsSansNom, minuscules };
 }
 
 /** Exécuté dans la page après chaque Tab : où est le focus, et se voit-il. */
@@ -192,6 +205,7 @@ try {
       console.log(`\n♿ ${ou}`);
       constate(s.sansNom.length === 0, `${ou} : contrôle sans nom accessible`, [...new Set(s.sansNom)].slice(0, 6).join(', '));
       constate(s.graphesMuets.length === 0, `${ou} : graphe que rien ne décrit`, s.graphesMuets.slice(0, 4).join(', '));
+      constate(s.minuscules.length === 0, `${ou} : texte sous 10 px`, [...new Set(s.minuscules)].slice(0, 4).join(', '));
       constate(s.mains === 1, `${ou} : un seul main`, `${s.mains}`);
       constate(s.h1 === 1, `${ou} : un seul h1 visible`, `${s.h1}`);
       constate(s.navs >= 1 && s.navsSansNom === 0, `${ou} : navigation présente et nommée`, `${s.navs} nav, ${s.navsSansNom} sans nom`);
