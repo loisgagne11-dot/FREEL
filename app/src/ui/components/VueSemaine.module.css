@@ -319,3 +319,17 @@
    cerclé d'ambre jusqu'à ce qu'il soit tranché. Le contour ne change pas la
    taille de la case : rien ne bouge dans la grille. */
 .colonne.aTrancher { outline: 2px solid var(--amber); outline-offset: 1px; border-radius: 12px; }
+
+/* La pastille « ! » de la planche `conge-travaille`, sur bureau seulement :
+   au téléphone, en coin d'une case de 48 px, elle couvrirait le numéro du
+   jour — le contour suffit (adaptation écrite dans AUDIT-REDESIGN). */
+.colonne.aTrancher { position: relative; }
+.pastilleTrancher { display: none; }
+@media (min-width: 761px) {
+  .pastilleTrancher {
+    display: flex; align-items: center; justify-content: center;
+    position: absolute; top: -7px; right: -5px; z-index: 2;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: var(--amber); color: var(--on-accent); font-size: 11px; font-weight: 700;
+  }
+}

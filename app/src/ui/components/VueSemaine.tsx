@@ -140,6 +140,7 @@ export function VueSemaine(
               ].filter((c) => c !== '').join(' ')}
               {...(jour.nomDuFerie !== null ? { title: jour.nomDuFerie.nom } : {})}
             >
+              {aTrancher?.has(jour.date) === true && <span className={styles.pastilleTrancher} aria-hidden="true">!</span>}
               <div className={styles.enteteJour}>
                 <span aria-hidden="true">{JOURS[index]} {numero}</span>
                 <span className={styles.invisible}>{dateCourte(jour.date)}</span>
