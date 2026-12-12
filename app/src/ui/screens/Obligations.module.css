@@ -571,3 +571,7 @@
 
 .registre:hover { text-decoration: underline; }
 .registre:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 6px; }
+
+/* « 6 échéances d’ici décembre », à côté de « + Saisir » (maquette
+   `obligations`, `.e-hint`). */
+.compte { font-size: 13px; color: var(--muted); white-space: nowrap; }
