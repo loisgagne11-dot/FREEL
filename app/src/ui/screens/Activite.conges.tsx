@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { joursCongeables } from '../../domain/calculs/activite';
 import { type DateISO, dateISO } from '../../domain/types';
-import { poserPlageDeConges, retirerAjustements } from '../../state/ecritures.activite';
+import { poserPlageDeConges } from '../../state/ecritures.activite';
 import { joursContredits } from '../../state/congesTravailles';
 import { useFaits } from '../../state/store';
 import { Info } from '../components/Info';
@@ -73,9 +73,9 @@ export function PlageDeConges() {
       const contredits = joursContredits(faits, jours, demiJournee ? 0.5 : 1);
       if (contredits.length > 0) { setAConfirmer(contredits); return; }
     }
-    if (pose && confirme && aConfirmer !== null) retirerAjustements(aConfirmer);
+    const sansTravail = pose && confirme && aConfirmer !== null ? aConfirmer : [];
     setAConfirmer(null);
-    poserPlage(jours, pose, demiJournee ? 0.5 : 1);
+    poserPlage(jours, pose, demiJournee ? 0.5 : 1, sansTravail);
     const quoi = demiJournee ? 'demi-journée' : 'jour';
     signaler(
       pose

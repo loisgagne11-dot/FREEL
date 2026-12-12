@@ -688,7 +688,7 @@ Reportés explicitement du lot 30 (avis du conseiller, 12/12) : rien de faux, ri
 | Trésorerie : « Le flux du mois » à l'ancien style, lignes Entrées sans montant | ◐ 12/12 — **montant de chaque ligne ajouté** (entrées et dû : la donnée existait, rien ne l'affichait) ; l'en-tête à l'ancien style → **lot 70** (carte sans maquette) |
 | Vue semaine à 390 : noms de client coupés à trois lettres (« Stu… ») — antérieur au lot 30 | → **lot 70** : à 390, une colonne fait ≈ 42 px ; coupé en syllabes, « Studio Lumen » prend quatre lignes par demi-journée. La réponse est de dessin (initiales au téléphone, comme la vue mois, ou une semaine sur deux écrans) : au propriétaire |
 | Obligations : borne du titre (« … d'ici fin juillet ») ; « d'ici janvier » sans l'année quand la dernière limite tombe l'an suivant | ◐ 12/12 — l'année est dite quand la limite tombe une autre année ; la borne du titre reste |
-| Trancher un congé : aucun toast « Annuler » (les `Changements` le permettraient) ; la confirmation d'une plage écrit deux fois (`retirerAjustements` puis `poserPlage`) | ◐ 12/12 — « Annuler » offert dans le bandeau après un choix (testé) ; la double écriture reste |
+| Trancher un congé : aucun toast « Annuler » (les `Changements` le permettraient) ; la confirmation d'une plage écrit deux fois (`retirerAjustements` puis `poserPlage`) | ✅ 12/12 — « Annuler » offert dans le bandeau après un choix (testé) ; la plage retire le travail et pose le congé en **une** écriture |
 | « Ce que le mois devrait rapporter » au pied de l'Analyse, au style d'une autre carte ; « Ton disponible » et « Entré et sorti » dans l'Analyse sans place dans `analyse-periodes` | ⬜ |
 
 ### Lot 31 — Une mission à plusieurs clients
