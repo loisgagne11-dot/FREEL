@@ -160,7 +160,11 @@
    pictogramme, et les initiales se resserrent. */
 @media (max-width: 760px) {
   .demi:first-of-type { padding-left: 13px; }
-  .demi:has(.lieu) { padding-right: 8px; }
+  .demi:not(.partagee):has(.lieu) { padding-right: 8px; }
+  /* Une bande à deux clients garde toute sa largeur : « AN/BV » perdait sa
+     dernière lettre (« AN/B », second contrôle du lot 30). Le numéro peut la
+     toucher — accepté avec l'option B — une initiale ne disparaît pas. */
+  .demi.partagee:first-of-type { padding-left: 0; }
   .initiales { letter-spacing: 0; }
   /* Une bande à deux clients ne porte pas de lieu au téléphone : le
      pictogramme couvrait la fin de « AN/BV ». Option B du propriétaire
