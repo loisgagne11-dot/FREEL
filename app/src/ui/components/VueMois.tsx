@@ -1,4 +1,5 @@
 import type { CreneauDuJour, JourDeLaSemaine, PlanningPeriode } from '../../state/selecteurs.activite';
+import { nombreATrancher } from './aTrancher';
 import type { Creneau } from '../../domain/calculs/planning';
 import type { DateISO } from '../../domain/types';
 import { dateCourte, initiales } from '../format';
@@ -49,7 +50,7 @@ const NOM_CRENEAU: Readonly<Record<Creneau, string>> = {
  * sur un mois qu'on ne regarde pas, et le CRA du mois affiché n'en dirait rien.
  */
 export function VueMois(
-  { planning, libellePeriode, aujourdhui, onBasculer, apercu = null }: {
+  { planning, libellePeriode, aujourdhui, onBasculer, apercu = null, aTrancher = null }: {
     readonly planning: PlanningPeriode;
     /**
      * « juin 2026 ». Un LIBELLÉ, pas un `Mois` : sert au sous-titre affiché
@@ -67,6 +68,8 @@ export function VueMois(
      * l'écran (`Activite.geste`) : la vue ne fait que l'allumer.
      */
     readonly apercu?: ReadonlySet<string> | null;
+    /** Les jours posés en congé ET travaillés (décision 35) : cerclés d'ambre. */
+    readonly aTrancher?: ReadonlySet<string> | null;
   }
 ) {
   const decompte = decompterJours(planning.jours);
@@ -113,6 +116,7 @@ export function VueMois(
               la lecture du chiffre. */}
           {decompte.ouvres} j ouvré{decompte.ouvres > 1 ? 's' : ''}
           {decompte.enConge > 0 && `, dont ${decompte.enConge} de congé`}
+          {nombreATrancher(planning.jours, aTrancher) > 0 && ` · ${nombreATrancher(planning.jours, aTrancher)} à trancher`}
         </strong>
       </p>
 
@@ -134,6 +138,7 @@ export function VueMois(
             estAujourdhui={jour.date === aujourdhui}
             onBasculer={onBasculer}
             apercu={apercu}
+            aTrancher={aTrancher?.has(jour.date) === true}
           />
         ))}
       </div>
@@ -182,7 +187,8 @@ export function VueMois(
 }
 
 function CaseDeJour(
-  { jour, estAujourdhui, onBasculer, apercu }: {
+  { jour, estAujourdhui, onBasculer, apercu, aTrancher }: {
+    readonly aTrancher: boolean;
     readonly jour: JourDeLaSemaine;
     readonly estAujourdhui: boolean;
     readonly onBasculer: (
@@ -195,7 +201,8 @@ function CaseDeJour(
     styles.jour,
     estAujourdhui ? styles.jourCourant : '',
     jour.weekEnd ? styles.weekEnd : '',
-    jour.ferie ? styles.ferie : ''
+    jour.ferie ? styles.ferie : '',
+    aTrancher ? styles.aTrancher : ''
   ].filter((c) => c !== '').join(' ');
 
   return (

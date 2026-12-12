@@ -1,4 +1,5 @@
 import type { CreneauDuJour, JourDeLaSemaine, PlanningSemaine } from '../../state/selecteurs.activite';
+import { nombreATrancher } from './aTrancher';
 import type { Creneau, Lieu } from '../../domain/calculs/planning';
 import type { DateISO } from '../../domain/types';
 import { dateCourte } from '../format';
@@ -62,7 +63,7 @@ const NOM_LIEU: Readonly<Record<Lieu, string>> = {
  * déclarées, indiscernables des vraies.
  */
 export function VueSemaine(
-  { planning, aujourdhui, onBasculer, onRevenirAuRythme, apercu = null }: {
+  { planning, aujourdhui, onBasculer, onRevenirAuRythme, apercu = null, aTrancher = null }: {
     readonly planning: PlanningSemaine;
     readonly aujourdhui: DateISO;
     /** Bascule UN créneau d'une ligne. Ligne vide : on demande à qui l'affecter. */
@@ -73,6 +74,8 @@ export function VueSemaine(
     readonly onRevenirAuRythme: () => void;
     /** Les moitiés que le pinceau s'apprête à poser — voir `VueMois`. */
     readonly apercu?: ReadonlySet<string> | null;
+    /** Les jours posés en congé ET travaillés (décision 35) : cerclés d'ambre. */
+    readonly aTrancher?: ReadonlySet<string> | null;
   }
 ) {
   // Le bouton n'apparaît que s'il y a quelque chose à défaire. Un bouton
@@ -117,6 +120,7 @@ export function VueSemaine(
               abréviation dans VueMois. */}
           {decompte.ouvres} j ouvré{decompte.ouvres > 1 ? 's' : ''}
           {decompte.enConge > 0 && `, dont ${decompte.enConge} de congé`}
+          {nombreATrancher(planning.jours, aTrancher) > 0 && ` · ${nombreATrancher(planning.jours, aTrancher)} à trancher`}
         </strong>
       </p>
 
@@ -131,7 +135,8 @@ export function VueSemaine(
               className={[
                 styles.colonne,
                 estAujourdhui ? styles.colonneDuJour : '',
-                jour.ferie ? styles.colonneFerie : ''
+                jour.ferie ? styles.colonneFerie : '',
+                aTrancher?.has(jour.date) === true ? styles.aTrancher : ''
               ].filter((c) => c !== '').join(' ')}
               {...(jour.nomDuFerie !== null ? { title: jour.nomDuFerie.nom } : {})}
             >
@@ -382,3 +387,4 @@ function etatDuCreneau(jour: JourDeLaSemaine, creneau: CreneauDuJour): string {
 /** Une quotité lisible : « 4,5 » plutôt que « 4.5 ». */
 const formater = (n: number): string =>
   new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(n);
+

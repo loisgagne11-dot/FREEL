@@ -314,3 +314,8 @@
   .numero { font-size: 10.5px; }
   .lieu { font-size: 10px; }
 }
+
+/* Un jour posé en congé ET travaillé (décision 35, planche `conge-travaille`) :
+   cerclé d'ambre jusqu'à ce qu'il soit tranché. Le contour ne change pas la
+   taille de la case : rien ne bouge dans la grille. */
+.jour.aTrancher { outline: 2px solid var(--amber); outline-offset: 1px; border-radius: 12px; }

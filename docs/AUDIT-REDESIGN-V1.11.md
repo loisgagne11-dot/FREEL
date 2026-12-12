@@ -2051,3 +2051,15 @@ Référence : `design/direction/declarer.html` (planche validée le 11/12, déci
 |---|---|---|---|
 | Obligations › dossier de TVA, « Saisir le paiement » | Le paiement saisi se rangeait au mois de sa date | Il porte le lien à son obligation ; aucun changement visuel | ✅ |
 | Factures, dossier de TVA, Obligations : geste « TVA à ta charge » | — | D'après la planche validée le 11/12 : état « ◇ Encaissée sans TVA » et son action, panneau en trois blocs (calcul, effets, bandeau URSSAF si le mois est déclaré), ligne au hors-taxes, « Défaire » au détail ; pièces du dossier vers le geste ; texte du compteur | ✅ capture `factures-tva-a-charge` |
+
+## 12/12 — Activité › Planning : un congé travaillé (décision 35, lot 30)
+
+Maquette de référence : `docs/design/direction/conge-travaille.html` (validée par le propriétaire le 12/12).
+
+| Élément de la planche | État |
+|---|---|
+| 1 · Case du planning cerclée d'ambre, travail gardé à l'affichage | ✅ semaine et mois (`aTrancher`) — sans la pastille « ! » de la planche : le contour seul, pour ne pas couvrir le numéro du jour au téléphone |
+| 1 · Bandeau « congé posé et journée travaillée… Trancher » ; en-tête « · N à trancher » | ✅ `Activite.aTrancher` |
+| 2 · Ligne « À faire » du Pilote, une seule pour tous les jours | ✅ — gravité « ◇ à faire » au lieu de « ▲ à trancher » (vocabulaire des gravités existant) |
+| 3 · Choix à deux boutons, chacun avec sa conséquence | ✅ en place dans le bandeau, pas en fenêtre — « facture déjà émise nommée, avec l'avoir » : dit sans nommer la facture |
+| 4 · Question au moment du geste (éditeur du jour, plage de congés) | ⬜ — le pinceau retire aujourd'hui le congé sans demander |
