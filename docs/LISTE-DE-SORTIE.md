@@ -678,7 +678,7 @@ Reportés explicitement du lot 30 (avis du conseiller, 12/12) : rien de faux, ri
 | Pastille « ! » de la planche `conge-travaille` absente de la case (contour seul) | ✅ 12/12 — à partir de 761 px ; au téléphone le contour seul (elle couvrirait le numéro) |
 | Résultat chiffré du comparateur micro-BNC / déclaration contrôlée : une scène sans ACRE, foyer rempli (la démonstration ne montre que l'abstention) | ⬜ |
 | Libellé « réalisé et encaissé » contre « facturé et encaissé » (`lot52quater-tour2`) — chercher d'abord une décision postérieure | ✅ 12/12 — rien à changer : **tranché par le propriétaire le 6/12** (« réalisé et encaissé », PR #401), postérieur à la planche |
-| Rapport PDF : « Exercice » et « 2026 » en deux listes, la maquette n'en a qu'une | ⬜ |
+| Rapport PDF : « Exercice » et « 2026 » en deux listes, la maquette n'en a qu'une | ✅ 13/12 — une seule liste, « Exercice 2026 » ; le libellé reste pour le lecteur d'écran |
 | Nuit : sous-libellé de mission peu lisible sur l'aplat vert du planning | ✅ 12/12 — `--muted` au lieu de `--muted-2` |
 | Pilote 1 150 : carte « Tenable » étirée, trou sous « douze mois », légende du héros désalignée quand l'impôt passe sur deux lignes | ◐ 12/12 — légende alignée (montant au pied de chaque case, capture relue) ; reste la carte « Tenable » étirée et le trou sous « douze mois » |
 | Compte : boutons pleine largeur, onglets soulignés au lieu d'un segmenté, rectangles au lieu de pilules | ✅ 13/12 — pilules de 46 px, côte à côte sur bureau, pleine largeur au téléphone ; « Me connecter / Créer mon compte » en sélecteur segmenté (`Onglets segmente`) ; captures relues |
