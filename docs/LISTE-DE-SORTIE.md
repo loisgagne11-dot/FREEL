@@ -149,6 +149,46 @@ du compte avant tout nouveau changement de schéma, le reste avant l'ouverture.
 synchronisation en temps réel du lot 42 ; l'onglet « Compte pro & banque » du
 lot 43 (la banque passe sous Trésorerie au lot 51).
 
+### Lot 71 — Les restes (tri du 13/12)
+
+Chaque ligne ouverte de la liste est classée ici. Les numéros renvoient au fichier au commit `01156b5`. Une ligne **périmée** est close par ce tri, avec sa preuve. Elle n'est pas réécrite là où elle se trouve, pour ne pas toucher à l'historique d'un lot livré. L'actionnable se traite dans l'ordre du tableau.
+
+| Ligne | Reste | Classement | Preuve, ou ce qu'il faut |
+|---|---|---|---|
+| 243 | Mode FREEL : le brouillon ne reconnaît que le payeur, « Émettre » reste ouvert | **Actionnable — irréversible** | Une 2ᵉ facture numérotée dans un livre tenu en ajout seul |
+| 242 | « Corriger » une facture écrase l'ancienne valeur, sans trace | **Actionnable — irréversible** | `Facturier.enregistrement.tsx` ; budget d'entrée à surveiller |
+| 237 | Lieu du pinceau déduit, alors que `Client.lieuParDefaut` existe | **Actionnable — faux** | `Activite.pinceau.tsx` (`lieuHabituel`) : deux sources |
+| 250 | Règle « tarif de la plage à sa date » écrite trois fois | **Actionnable — faux** | `prevision.ts`, `planning.ts`, `brouillon.ts` (invariant 4) ; conseiller avant |
+| 251 | Deux « écarts facture / planning », de signes opposés | **Actionnable — faux** | `brouillon.ts` contre `lignesFacturation.ts` |
+| 302 | Deux moyennes de dépenses (6 mois TTC, 12 mois coût réel) | **Actionnable — faux** | `selecteurs.argent.ts` contre `selecteurs.analyse.besoin.ts` ; conseiller avant |
+| 212 | Un 401 sur les données donne « Reconnecte-toi » sans tenter le renouvellement | **Actionnable — faux** | `synchro.moteur.ts` |
+| 240 | Fériés d'Alsace-Moselle : aucun réglage ne les choisit | **Actionnable — faux** | `calendrier.ts` seul ; champ de schéma ; conseiller avant |
+| 283 (reste) | TVA d'un franchissement seulement prévu, absente du projeté | **Actionnable — faux** | Calcul fiscal ; conseiller avant |
+| 225 | La connexion affiche le texte brut du serveur en dernier recours | Actionnable — laid | `infra/supabase.ts`, `messageDErreur` |
+| 226 | `<summary>` sans chevron | Actionnable — laid | Relevé, TVA, mois par mois, comparateur |
+| 258 | ◌ « non suivi » rendu trop petit | Actionnable — laid | `Obligations.frise.tsx` ; ◐ est dessiné, ◌ non |
+| 303 | Règle « téléphone » copiée dans Obligations | Actionnable — laid | `Obligations.tsx` duplique `ui/useTelephone.ts` |
+| 1293 | Anti-rebond de `persister`, modules de plus de 800 lignes, CSS morte | Actionnable — laid | `store.ts` ; `.jauges` sans usage |
+| 362 | Héros local au Pilote, tuile non reprise | Actionnable — laid | Composants communs de la planche |
+| 257 | « Déposée le » et « Déclarée le » pour un même état de la TVA | Actionnable — laid | Un seul mot suffit |
+| 210, 223, 517, 529 | Synchronisation de chaque appareil ; Redirect URLs et inscriptions Supabase ; réglages du dépôt ; `docs/supabase.sql` | Propriétaire | Actions sur ses appareils, son projet, son dépôt : **une seule question en fin de lot** |
+| 211 | Synchronisation arrêtée en « sans persistance » | Propriétaire | À trancher |
+| 231, 245, 248 | Avoir émis ailleurs, retrait du miroir, facture encaissée au mauvais montant | Propriétaire | Une seule décision (248) |
+| 233 | Visionneuse PDF en `blob:` sous `object-src 'none'` | Propriétaire | À essayer dans de vrais navigateurs |
+| 238, 252, 254, 255, 284, 300 | Barre du pinceau au téléphone ; deux boutons, un volet ; « En cours » ; « À pointer » ; seuils et vue Année ; composition d'un mois | Propriétaire | À valider sur capture |
+| 249, 270 | Rappel d'un écart sur le Pilote ; date de devis | Propriétaire | Choix de conception |
+| 1133 | Facture par courriel | Propriétaire | Lot 47, ⏸ (décisions 22 et 23) |
+| 734, 1295 (seuils), 256, 733, 1296, 1409 | Seuils de TVA spécifiques, acompte de CFE, prélèvement par la déclaration, CA3, TVA autoliquidée | Texte officiel | Rien ne s'invente : source datée à trouver |
+| 220, 301, 360, 1121, 1190, 363, 200 (reste) | Trimestres de retraite ; « ce que le mois devrait rapporter » ; conseils automatiques ; flux → dossier ; histoire de l'option VL | Lot 70 | Revue de gestion |
+| 734, 1295 (Cipav, plafond RFR) | Profil Cipav, plafond du versement libératoire | Périmé | #352 (`bareme/tns.ts`, `bareme/plafondVl.ts`) |
+| 230 | La facture émise depuis le brouillon ne dit pas son mois | Périmé | `moisFacture` posé (`Facturier.tsx`, `Facture.redaction.tsx`) |
+| 1075-1085 | Tableau des lots 35 à 45, lot 41 ◐ | Périmé | #338, #387, #389, #390, #395, #407, #408, #409 ; 36 et 38 sortis le 12/11 |
+| 1107, 1142, 1132 | Échéance déclarée datée ; « ignorée » ; « Enregistrer brouillon » | Périmé | Lot 28 (#325), lot 29 (#335) |
+| 1109, 1114, 1298, 1122, 1125, 1322 | Autonomie, provisions, avancement des missions, TJM effectif, effacer le compte distant | Périmé | `Tresorerie.douze.tsx` ; décisions 17 et 27 ; `Activite.missions.tsx` ; #321 |
+| 1143, 1155, 1342 | Dépenses récurrentes, CFE par commune, pièces synchronisées | Périmé | Écartés par décision écrite |
+| 469 | Captures du bloc de reprise du 4/12 | Périmé | Lot 30, #417 |
+| 213, 232, 234, 239, 244, 259 | « Connu, accepté » | Périmé | Accepté par écrit : rien à faire, sauf veiller au budget |
+
 ### Lot 46 — Facture conforme 2026-2027 (schéma suivant)
 
 | Ligne | État |
