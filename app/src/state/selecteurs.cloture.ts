@@ -48,6 +48,13 @@ export interface EtapeFactures {
   readonly enEcart: readonly BrouillonDeFacture[];
   readonly total: number;
   readonly montantAEmettre: Euros;
+  /**
+   * Parmi les clients à facturer, ceux qui ont déjà un brouillon ENREGISTRÉ
+   * (une facture sans date d'émission). Le brouillon ne dit pas son mois : on
+   * ne le rattache pas, on le signale — sans quoi « Préparer » envoyait en
+   * créer un second pour le même client (second contrôle du lot 30).
+   */
+  readonly brouillonsEnregistres: readonly string[];
 }
 
 export interface EtapeDeclaration {
@@ -101,7 +108,10 @@ export function clotureDuMois(faits: Faits, m: Mois, aujourdhui: string): Clotur
     aEmettre,
     enEcart,
     total: brouillons.length,
-    montantAEmettre: euros(aEmettre.reduce((s, b) => s + b.total, 0))
+    montantAEmettre: euros(aEmettre.reduce((s, b) => s + b.total, 0)),
+    brouillonsEnregistres: aEmettre
+      .map((b) => b.clientNom)
+      .filter((nom) => faits.recettes.some((r) => r.emiseLe === null && r.clientNom === nom && typeof r.annuleEcriture !== 'string'))
   };
 
   const periodicite = faits.entreprise.urssafPeriodicite;

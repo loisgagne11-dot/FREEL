@@ -1033,3 +1033,5 @@ Fonction nouvelle : l'ancienne application ne disait pas à un micro-BNC ce que 
 | Trancher un congé posé et travaillé | 🟢 **nouvelle** | Bandeau au planning, ligne « À faire » ; « Garder le travail » / « Garder le congé » (`congesTravailles.ts`) — l'ancienne ne rapprochait pas les deux |
 | Nom de famille de l'exploitant | 🟢 **une seule saisie** | Au Profil seulement ; le dossier de la CA3 y mène au lieu de le redemander |
 | Contrôle clavier et arbre d'accessibilité | 🟢 **nouveau** | `verifier:accessibilite` dans `verifier` ; NVDA / VoiceOver réels restent au propriétaire |
+| « Annuler » après avoir tranché un congé travaillé | 🟢 **nouveau** (lot 30 bis) | Le bandeau garde le dernier geste et le défait (`annulerAuPinceau`) |
+| Simulateur d'impôt sur le revenu | 🟢 **part des faits** (lot 30 bis) | Prérempli avec l'encaissé de l'année choisie, au lieu d'un champ vide |

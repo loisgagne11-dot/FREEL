@@ -119,7 +119,7 @@ describe('la démonstration, au 10 juin 2026', () => {
     render(<Tresorerie />);
     const carte = (await screen.findByRole('heading', { name: /Ce qui entre et ce qui sort/ })).closest('section') as HTMLElement;
     const phrase = () => within(carte).getByText(/^Juillet|^Août/).parentElement?.textContent ?? '';
-    expect(phrase()).toMatch(/^Juillet — .*de factures à échéance.*du planning signé\. Il sort .* pour toi, .* d’URSSAF le 31 et .* de dépenses/u);
+    expect(phrase()).toMatch(/^Juillet — .*de factures à échéance.*du planning signé\. Il sort .* pour toi, .* d’URSSAF le 31 \(dont .* sur ce qui reste à encaisser\) et .* de dépenses/u);
     fireEvent.keyDown(within(carte).getByRole('img'), { key: 'ArrowRight' });
     expect(phrase()).toMatch(/^Août/u);
   });

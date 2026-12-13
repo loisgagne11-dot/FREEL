@@ -104,15 +104,18 @@
   border-top: 1px solid var(--line);
 }
 
+/* Les boutons de la maquette `compte` (`.e-btn` de `calme.css`) : pilule de
+   46 px, 14,5 px en 600. Ils étaient des rectangles de 44 px à 13 px, seuls de
+   leur espèce dans l'application (contrôle du lot 30). */
 .actionPrincipale {
-  min-height: 44px;
-  padding: 0 15px;
-  border-radius: var(--r-sm);
+  min-height: 46px;
+  padding: 0 22px;
+  border-radius: 999px;
   border: 1px solid var(--line-2);
-  background: var(--panel-2);
+  background: var(--card-a);
   color: var(--text);
-  font-size: 13px;
-  font-weight: 560;
+  font-size: 14.5px;
+  font-weight: 600;
   cursor: pointer;
   align-self: start;
 }
@@ -230,10 +233,17 @@
 .actionVerte { background: var(--green); border-color: var(--green); color: var(--on-accent); }
 .actionVerte:hover { border-color: var(--green); filter: brightness(1.05); }
 
-.pleineLargeur { width: 100%; align-self: stretch; }
+/* Pleine largeur au téléphone seulement : sur bureau, deux boutons de 830 px
+   l'un sous l'autre ne ressemblaient à rien de la maquette. */
+.pleineLargeur { align-self: flex-start; }
 
-/* Les deux portes de l'accueil, l'une sous l'autre, sur toute la largeur. */
-.choix { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+/* Les deux portes de l'accueil : côte à côte sur bureau, l'une sous l'autre
+   sur toute la largeur au téléphone. */
+.choix { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+@media (max-width: 760px) {
+  .choix { flex-direction: column; }
+  .pleineLargeur { width: 100%; align-self: stretch; }
+}
 
 /* Un lien qui se touche : 44 px de haut, même posé dans une phrase. */
 .lien {

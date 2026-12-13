@@ -2058,7 +2058,7 @@ Maquette de référence : `docs/design/direction/conge-travaille.html` (validée
 
 | Élément de la planche | État |
 |---|---|
-| 1 · Case du planning cerclée d'ambre, travail gardé à l'affichage | ✅ semaine et mois (`aTrancher`) — sans la pastille « ! » de la planche : le contour seul, pour ne pas couvrir le numéro du jour au téléphone |
+| 1 · Case du planning cerclée d'ambre, travail gardé à l'affichage | ✅ semaine et mois (`aTrancher`) ; pastille « ! » à partir de 761 px (lot 30 bis) — **adaptation** : au téléphone le contour seul, la pastille couvrirait le numéro du jour |
 | 1 · Bandeau « congé posé et journée travaillée… Trancher » ; en-tête « · N à trancher » | ✅ `Activite.aTrancher` |
 | 2 · Ligne « À faire » du Pilote, une seule pour tous les jours | ✅ — gravité « ◇ à faire » au lieu de « ▲ à trancher » (vocabulaire des gravités existant) |
 | 3 · Choix à deux boutons, chacun avec sa conséquence | ✅ en place dans le bandeau, pas en fenêtre — « facture déjà émise nommée, avec l'avoir » : dit sans nommer la facture |
@@ -2080,3 +2080,22 @@ Maquette de référence : `docs/design/direction/conge-travaille.html` (validée
 | Factures | TVA à ta charge au centime sur la ligne | `tva-a-ta-charge` |
 | Compte, Données | « 13 recettes », plus de « recette(s) » | `compte` |
 | Achats, Relevé, Factures émises ailleurs | « Choisir un fichier » en pilule, partout | `comptes-pieces` |
+
+## 12/12 — Lot 30 bis
+
+| Écran | Correction | Maquette |
+|---|---|---|
+| Clôture, étape 3 | Facture déjà émise en écart : « émise X €, le planning dit Y € », écart signé ; brouillon enregistré signalé | `cloture-du-mois` |
+| Factures, TVA fixée | « Défaire la TVA à ta charge » au deuxième rang | `tva-a-ta-charge` |
+| Obligations, dossier CFE | Le pied suit le contenu | `obligations` |
+| Simulateurs, comparateur VL | Libellés en casse normale | `simulateurs-colonnes` |
+| Analyse, seuil de CA | « N € de marge » calé à droite, dans la carte | `analyse` |
+| Trésorerie, « Le flux du mois » | Montant de chaque ligne (l'en-tête reste à l'ancien style : lot 70) | — sans maquette |
+| Planning | Pastille « ! » sur bureau ; « Annuler » après un tranchage | `conge-travaille` |
+| Compte | Boutons en pilules, côte à côte sur bureau ; « Me connecter / Créer mon compte » en sélecteur segmenté | `compte` |
+| Pilote, héros | Légende : les montants d'une rangée alignés | `planche` |
+| Rapport de synthèse | Une seule liste « Exercice 2026 » | `rapport-synthese` |
+| Simulateurs | Carte de l'impôt préremplie (suit l'année et les faits) ; sources par le nom du site ; scène du comparateur chiffré | `simulateurs-colonnes`, `comparateur-reel` |
+| Trésorerie, « Le flux du mois » | Montants en colonne après la pastille | — sans maquette |
+
+Notes pour le prochain contrôleur : la scène `tvaFixee` (et `declarerRefus`) tourne au **11/12/2026** — les retards de 134 à 195 jours et « Dont en retard 6 010 € » de `factures-tva-fixee` sont attendus. La scène `declarerCfe` tourne au **31/03/2027** : URSSAF T3 et T4 2026 « En retard » pour 0 € sont justes (déclaration due même à chiffre d'affaires nul). Au téléphone, le trait vert en haut d'un volet ouvert est l'indicateur de focus de sa poignée — voulu. À 390 px, le repère « équilibre » de la jauge des frais disparaît **par choix** (commentaire de `JaugeFrais`) : le montant reste dans la phrase.

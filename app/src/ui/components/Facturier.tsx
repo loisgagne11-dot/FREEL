@@ -734,6 +734,14 @@ function Ligne(
               {externe ? 'Encaissée le…' : 'Enregistrer le règlement'}
             </button>
           )}
+          {/* Au deuxième rang, comme la planche `tva-a-ta-charge` : le geste
+              qu'on vient de faire se défait à côté de l'action principale, pas
+              après la pièce jointe (contrôle du lot 30). */}
+          {tvaACharge === 'fixee' && onDefaireTva !== undefined && (
+            <button type="button" className={styles.actionSecondaire} onClick={onDefaireTva}>
+              Défaire la TVA à ta charge
+            </button>
+          )}
           {/* Une facture émise ne se supprime pas : elle a circulé, et retirer
               son numéro laisserait un trou que le contrôle lit comme une
               facture escamotée. Elle s'annule par un avoir — confirmé, car rien
@@ -783,11 +791,6 @@ function Ligne(
           {onCorriger !== undefined && (
             <button type="button" className={styles.actionSecondaire} onClick={onCorriger}>
               Corriger
-            </button>
-          )}
-          {tvaACharge === 'fixee' && onDefaireTva !== undefined && (
-            <button type="button" className={styles.actionSecondaire} onClick={onDefaireTva}>
-              Défaire la TVA à ta charge
             </button>
           )}
     </>

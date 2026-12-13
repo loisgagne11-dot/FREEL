@@ -110,15 +110,18 @@ function FenetreRapport(
       </div>
       {choisie.pas !== 'creation' && (
         <label className={st.champRapport} htmlFor={`${id}-periode`}>
-          <span>{PAS.find((x) => x.pas === choisie.pas)?.nom}</span>
+          {/* Une seule liste, comme la maquette `rapport-synthese` (« Exercice
+              2026 · au 10 juin ») : le libellé à part et l'année seule dans la
+              liste faisaient deux commandes pour un choix (contrôle du lot 30). */}
+          <span className={st.horsEcran}>{PAS.find((x) => x.pas === choisie.pas)?.nom}</span>
           <select
             id={`${id}-periode`}
             value={choisie.debut}
             onChange={(e) => setChoisie({ pas: choisie.pas, debut: e.target.value as Periode['debut'] })}
           >
             {/* La période de départ peut être hors liste (une période vide affichée à l'écran) : elle reste choisie, visible. */}
-            {!liste.some((p) => p.debut === choisie.debut) && <option value={choisie.debut}>{libellePeriode(choisie)}</option>}
-            {liste.map((p) => <option key={p.debut} value={p.debut}>{libellePeriode(p)}</option>)}
+            {!liste.some((p) => p.debut === choisie.debut) && <option value={choisie.debut}>{nomDansLaListe(choisie)}</option>}
+            {liste.map((p) => <option key={p.debut} value={p.debut}>{nomDansLaListe(p)}</option>)}
           </select>
         </label>
       )}
@@ -128,4 +131,10 @@ function FenetreRapport(
       </p>
     </Sheet>
   );
+}
+
+/** « Exercice 2026 » : l'année seule ne dit pas ce qu'elle borne ; un mois ou un trimestre se nomme seul. */
+function nomDansLaListe(p: Periode): string {
+  const libelle = libellePeriode(p);
+  return p.pas === 'exercice' && !libelle.startsWith('Exercice') ? `Exercice ${libelle}` : libelle;
 }

@@ -174,19 +174,24 @@ export function GrapheFlux(
 const deMois = (m: Mois): string => (/^[aeiou]/u.test(moisSeul(m)) ? `d’${moisSeul(m)}` : `de ${moisSeul(m)}`);
 
 /** Les sorties de charges d'un mois, réunies par organisme et par jour : « 1 970 € d'URSSAF le 31 ». */
-export function sortiesParOrganisme(charges: readonly SortieDeCharge[]): readonly { nom: string; le: DateISO; montant: number }[] {
+export function sortiesParOrganisme(charges: readonly SortieDeCharge[]): readonly { nom: string; le: DateISO; montant: number; aVenir: number }[] {
   const joursUrssaf = new Set(charges.filter((c) => c.nature === 'urssaf' || c.nature === 'cfp').map((c) => c.le));
   const nom = (c: SortieDeCharge): string => {
     // Le versement libératoire part avec l'URSSAF, le même jour.
     if (c.nature === 'urssaf' || c.nature === 'cfp' || (c.nature === 'impot' && joursUrssaf.has(c.le))) return 'URSSAF';
     return c.nature === 'impot' ? 'impôt' : c.nature === 'tva' ? 'TVA' : 'CFE';
   };
-  const groupes = new Map<string, { nom: string; le: DateISO; montant: number }>();
+  /* `aVenir` : la part tirée d'encaissements encore attendus. Le contrôle
+     visuel du lot 30 a lu « 2 152 € d'URSSAF le 31 » ici et « ≈ 1 970 € » aux
+     Obligations : pas deux calculs, mais 182 € de cotisations sur la facture
+     en retard que la projection compte encaissée en juin. La phrase le dit. */
+  const groupes = new Map<string, { nom: string; le: DateISO; montant: number; aVenir: number }>();
   for (const c of charges) {
     const cle = `${nom(c)} ${c.le}`;
+    const aVenir = c.origine === 'a_venir' ? c.montant : 0;
     const g = groupes.get(cle);
-    if (g === undefined) groupes.set(cle, { nom: nom(c), le: c.le, montant: c.montant });
-    else g.montant += c.montant;
+    if (g === undefined) groupes.set(cle, { nom: nom(c), le: c.le, montant: c.montant, aVenir });
+    else { g.montant += c.montant; g.aVenir += aVenir; }
   }
   return [...groupes.values()].sort((a, b) => a.le.localeCompare(b.le));
 }
@@ -203,7 +208,8 @@ function PhraseDuMois({ m }: { readonly m: MoisDeTresorerie }) {
   const sorties = [
     ...(m.pourToi > 0 ? [<><Montant>{eur(m.pourToi)}</Montant> pour toi</>] : []),
     ...sortiesParOrganisme(m.charges).map((g) => (
-      <><Montant>{eur(g.montant)}</Montant> {de(g.nom)} {g.le.startsWith(m.mois) ? leJour(g.le) : 'en retard'}</>
+      <><Montant>{eur(g.montant)}</Montant> {de(g.nom)} {g.le.startsWith(m.mois) ? leJour(g.le) : 'en retard'}
+        {g.aVenir >= 1 && g.aVenir < g.montant && <> (dont <Montant>{eur(g.aVenir)}</Montant> sur ce qui reste à encaisser)</>}</>
     )),
     ...(m.depenses > 0 ? [<><Montant>{eur(m.depenses)}</Montant> de dépenses{prevu ? ' (moyenne des six derniers mois)' : ''}</>] : []),
     ...(m.autres > 0 ? [<><Montant>{eur(m.autres)}</Montant> d’autres virements</>] : [])

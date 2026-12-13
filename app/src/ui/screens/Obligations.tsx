@@ -326,7 +326,7 @@ export function Obligations({ annee, onAnnee }: ProprietesObligations = {}) {
             {/* « 6 échéances d’ici décembre » (maquette `obligations`) : la
                 carte dépliée ne disait pas combien elle en portait, ni
                 jusqu'où (contrôle du lot 30). */}
-            <CompteDesEcheances aFaire={liste.aFaire} />
+            <CompteDesEcheances aFaire={liste.aFaire} aujourdhui={aujourdhui} />
             <button type="button" className={ob.saisir} onClick={() => setSaisie({ initiale: null })}>
               + Saisir
             </button>
@@ -447,15 +447,20 @@ export function Obligations({ annee, onAnnee }: ProprietesObligations = {}) {
  * se range par palier depuis le 29/11, et sa première ligne peut venir après
  * une limite plus proche d'un palier suivant.
  */
-function CompteDesEcheances({ aFaire }: { readonly aFaire: readonly Obligation[] }) {
+function CompteDesEcheances({ aFaire, aujourdhui }: { readonly aFaire: readonly Obligation[]; readonly aujourdhui: string }) {
   const limites = aFaire
     .map(etapeQuiAttend)
     .flatMap((e) => (e === null || e.limite.statut === 'refuse' ? [] : [e.limite.valeur]))
     .sort();
   const derniere = limites[limites.length - 1];
   if (aFaire.length === 0) return null;
+  // L'année quand la dernière limite tombe l'an prochain : « d’ici janvier »
+  // en décembre se lisait comme le mois écoulé.
+  const autreAnnee = derniere !== undefined && derniere.slice(0, 4) !== aujourdhui.slice(0, 4);
   const mois = derniere === undefined ? ''
-    : ` d’ici ${new Date(`${derniere}T00:00:00Z`).toLocaleDateString('fr-FR', { month: 'long', timeZone: 'UTC' })}`;
+    : ` d’ici ${new Date(`${derniere}T00:00:00Z`).toLocaleDateString('fr-FR', {
+      month: 'long', timeZone: 'UTC', ...(autreAnnee ? { year: 'numeric' } : {})
+    })}`;
   return (
     <span className={ob.compte}>
       {aFaire.length} échéance{aFaire.length > 1 ? 's' : ''}{mois}

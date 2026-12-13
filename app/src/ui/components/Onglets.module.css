@@ -126,3 +126,15 @@
   outline-offset: 4px;
   border-radius: var(--r-sm);
 }
+
+/* Le sélecteur segmenté de la maquette `compte` (`.e-seg`). */
+.segmente {
+  display: inline-flex; gap: 0; padding: 3px; border: 1px solid var(--line);
+  border-radius: 999px; background: var(--tint-2); border-bottom: 1px solid var(--line);
+}
+.segmente .onglet {
+  min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px;
+  font-size: 13.5px; font-weight: 600; color: var(--muted); background: none; box-shadow: none;
+}
+.segmente .onglet::after { display: none; }
+.segmente .actif { background: var(--card-a); box-shadow: var(--sh-1); color: var(--text); }

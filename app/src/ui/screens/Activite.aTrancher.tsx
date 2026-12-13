@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { CongeTravaille } from '../../state/selecteurs.activite';
-import { trancherCongeTravaille } from '../../state/ecritures.activite';
+import type { Changements } from '../../state/pinceau';
+import { annulerAuPinceau, trancherCongeTravaille } from '../../state/ecritures.activite';
 import { useToast } from '../components/Toasts';
 import styles from './Activite.aTrancher.module.css';
 
@@ -19,19 +20,39 @@ const jourLong = (d: string): string => {
  */
 export function CongesATrancher({ conflits }: { readonly conflits: readonly CongeTravaille[] }) {
   const [ouvert, setOuvert] = useState<string | null>(null);
+  /* Le dernier geste, pour « Annuler » : trancher retire un fait (un congé ou
+     une journée corrigée) — il se défait comme un coup de pinceau, au même
+     format (`Changements`). Le lot 30 l'avait rendu possible sans l'offrir. */
+  const [dernier, setDernier] = useState<{ readonly texte: string; readonly changements: Changements } | null>(null);
   const signaler = useToast();
-  if (conflits.length === 0) return null;
 
   const trancher = (c: CongeTravaille, garder: 'travail' | 'conge'): void => {
-    trancherCongeTravaille(c.date, garder);
+    const changements = trancherCongeTravaille(c.date, garder);
     setOuvert(null);
-    signaler(garder === 'travail'
-      ? `${jourLong(c.date)} : congé retiré, la journée reste travaillée.`
-      : `${jourLong(c.date)} : journée retirée, le congé reste posé.`);
+    setDernier({
+      texte: garder === 'travail'
+        ? `${jourLong(c.date)} : congé retiré, la journée reste travaillée.`
+        : `${jourLong(c.date)} : journée retirée, le congé reste posé.`,
+      changements
+    });
   };
+
+  if (conflits.length === 0 && dernier === null) return null;
+
+  const annonce = dernier === null ? null : (
+    <div className={styles.conflit}>
+      <p className={styles.texte} role="status">{dernier.texte}</p>
+      <button type="button" className={styles.action} onClick={() => {
+        annulerAuPinceau(dernier.changements);
+        setDernier(null);
+        signaler('Annulé : le jour est de nouveau à trancher.');
+      }}>Annuler</button>
+    </div>
+  );
 
   return (
     <section className={styles.bandeau} aria-label="Congés à trancher">
+      {annonce}
       {conflits.map((c) => {
         const chez = c.clients.length > 0 ? ` chez ${c.clients.join(', ')}` : '';
         return (

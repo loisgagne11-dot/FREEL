@@ -212,6 +212,7 @@ function CaseDeJour(
           désormais CONTIGUËS, pleine hauteur, et une ligne de numéro séparée
           rouvrirait l'espace qu'on vient de refermer. */}
       <span className={styles.numero} aria-hidden="true">{Number(jour.date.slice(8, 10))}</span>
+      {aTrancher && <span className={styles.pastilleTrancher} aria-hidden="true">!</span>}
       {/* LE FÉRIÉ SE NOMME DANS SA CASE (22/11). Une bordure en pointillé
           disait seulement « hors du cadre », comme un week-end : on cherchait
           pourquoi le rythme n'avait pas rempli ce jeudi. La forme courte au

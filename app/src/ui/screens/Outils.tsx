@@ -4,7 +4,7 @@ import {
   irParTranches, revenuApresAbattement, tauxAbattement, tranchesIR
 } from '../../domain/bareme';
 import { useFaits } from '../../state/store';
-import { moisCourant } from '../../state/selecteurs';
+import { caEncaisseAnnee, moisCourant } from '../../state/selecteurs';
 import { ancreDeLAnnee } from '../../domain/calculs/periode';
 import { Greet } from '../components/Greet';
 import { ChoixAnnee } from '../components/ChoixAnnee';
@@ -56,7 +56,19 @@ export interface ProprietesOutils {
 
 export function Outils({ annee, onAnnee }: ProprietesOutils = {}) {
   const faits = useFaits((e) => e.faits);
-  const [caSaisi, setCaSaisi] = useState('');
+  /* Prérempli avec l'encaissé de l'année, la même source que le comparateur
+     voisin (`caEncaisseAnnee`) : un champ vide au « 0 » indicatif se lisait
+     comme un chiffre d'affaires nul à côté de cartes remplies à 22 720 €
+     (contrôle du lot 30 bis). DÉRIVÉ tant que rien n'est tapé, et non figé au
+     premier rendu : figé, il gardait l'encaissé de 2026 en passant à 2025 —
+     un impôt faux sous le barème juste — et restait vide si les faits
+     arrivaient après (synchronisation). Une saisie vaut pour son année. */
+  const anneeDuCalcul = annee ?? new Date().getFullYear();
+  const caDesFaits = Math.round(Number(caEncaisseAnnee(faits, anneeDuCalcul)));
+  const [saisie, setSaisie] = useState<{ readonly annee: number; readonly texte: string } | null>(null);
+  const caSaisi = saisie !== null && saisie.annee === anneeDuCalcul
+    ? saisie.texte
+    : (caDesFaits > 0 ? String(caDesFaits) : '');
   const [detailOuvert, setDetailOuvert] = useState(false);
 
   /* Le barème suit l'année choisie : un abattement, des tranches et un
@@ -134,7 +146,7 @@ export function Outils({ annee, onAnnee }: ProprietesOutils = {}) {
             inputMode="decimal"
             className={styles.saisie}
             value={caSaisi}
-            onChange={(e) => setCaSaisi(e.target.value)}
+            onChange={(e) => setSaisie({ annee: anneeDuCalcul, texte: e.target.value })}
             placeholder="0"
             aria-describedby="aide-ca"
           />

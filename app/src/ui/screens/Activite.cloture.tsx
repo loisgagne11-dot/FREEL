@@ -90,14 +90,34 @@ export function ClotureDuMois({ mois, onAller }: ProprietesCloture) {
             ? 'Le planning du mois ne porte aucune facture.'
             : (
               <ul className={styles.lignes}>
-                {[...factures.aEmettre, ...factures.enEcart].map((b) => (
+                {factures.aEmettre.map((b) => (
                   <li key={b.cle} className={styles.ligne}>
                     <span>{b.clientNom} · {formaterJours(b.jours)}&nbsp;j</span>
                     <b><Montant>{eur(b.total)}</Montant></b>
                   </li>
                 ))}
+                {/* Une facture déjà émise qui ne tombe plus sur le planning : son
+                    ÉCART, pas le total du planning. Le second contrôle du lot 30
+                    lisait « Studio Lumen 5 460 € » à côté de « Préparer les 2
+                    factures » — un montant qu'on aurait cru à émettre en entier,
+                    quand 2 410 € l'étaient déjà. */}
+                {factures.enEcart.length > 0 && factures.aEmettre.length > 0 && (
+                  <li className={styles.sousTitreListe} aria-hidden="true">Déjà émises, à revoir</li>
+                )}
+                {factures.enEcart.map((b) => (
+                  <li key={b.cle} className={styles.ligne}>
+                    <span>{b.clientNom} · émise <Montant>{eur(b.ecart?.facture ?? 0)}</Montant>, le planning dit <Montant>{eur(b.total)}</Montant></span>
+                    <b><Montant>{`${(b.ecart?.montant ?? 0) > 0 ? '+' : ''}${eur(b.ecart?.montant ?? 0)}`}</Montant></b>
+                  </li>
+                ))}
               </ul>
             )}
+          {factures.brouillonsEnregistres.length > 0 && (
+            <p className={styles.note}>
+              Un brouillon est déjà enregistré pour {factures.brouillonsEnregistres.join(', ')}&nbsp;: reprends-le
+              dans Factures plutôt que d’en préparer un second.
+            </p>
+          )}
           {factures.enEcart.length > 0 && (
             <p className={styles.note}>
               {factures.enEcart.length}{' '}
