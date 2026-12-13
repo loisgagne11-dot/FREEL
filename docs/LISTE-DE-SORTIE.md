@@ -151,6 +151,23 @@ lot 43 (la banque passe sous Trésorerie au lot 51).
 
 ### Lot 71 — Les restes (tri du 13/12)
 
+#### État de reprise (13/12, soir) — à lire en premier par la session qui reprend
+
+La lignée de sessions est à sa limite (8/8) : le propriétaire relance à la main avec `docs/PROMPT-REPRISE.md`. Le bloc « 13/12, matin », plus bas, reste valable pour tout ce qu'il dit.
+
+- **Fusionnées le 13/12** : #417 (lot 30), #418 (lot 30 bis).
+- **PR ouverte** : #419, en brouillon, « [EN COURS] Lot 71 — les restes », branche `claude/orchestration-redesign-screens-0ee3sz-lot71`, cible `main`. CI verte jusqu'à `3cc942b` ; les commits suivants n'ont pas encore été contrôlés.
+- **Fait dans le lot 71** :
+  - la mention de franchise reste « 293 B » tout 2027 ;
+  - le tableau de tri ci-dessous ;
+  - les lignes 243 et 251. Le brouillon reconnaît ses factures et mesure son écart par `repartirLesFactures`. L'écart se lit partout facturé − planning. `numeroQuiCouvre` est vérifié par les deux chemins d'émission. Tests nommés et mutations faits.
+- **Reste, dans l'ordre du tableau** :
+  - **242 ensuite**. Forme validée par le conseiller : `corrections?: { le, avant: champs changés seulement }[]` sur `Recette`, ajoutée par `corrigerFacture` seul (rien si la correction ne change rien). Passage au schéma 37 avec une migration identité : le numéro de version est obligatoire, sinon une 36 lirait un fichier 37 et perdrait l'historique. Chaque élément est validé à l'import. Mesurer le budget d'entrée juste après le validateur (marge d'environ 0,26 Ko ; au-delà, extraire). Une ligne discrète « Corrigée le … — était : … » remplace « FREEL n'en garde pas l'historique ».
+  - Puis, dans l'ordre : 237, 250, 302, 212, 240, 283 (conseiller avant 250, 302, 240 et 283), puis les lignes « laid ».
+  - Les tâches du propriétaire (210, 223, 517, 529) font une seule question, en fin de lot.
+- **Piège** : le contrôle automatique bloque un script qui modifie la doc **puis** committe **puis** pousse dans une seule commande. Faire l'édition avec Edit, puis `git commit` seul, puis `git push` seul.
+- **Attendu du propriétaire** (ne pas redemander à chaque message) : ses corrections de la liste A du lot 70 ; la sauvegarde JSON de l'ancienne version, ou la clôture du lot 32.
+
 Chaque ligne ouverte de la liste est classée ici. Les numéros renvoient au fichier au commit `01156b5`. Une ligne **périmée** est close par ce tri, avec sa preuve. Elle n'est pas réécrite là où elle se trouve, pour ne pas toucher à l'historique d'un lot livré. L'actionnable se traite dans l'ordre du tableau.
 
 | Ligne | Reste | Classement | Preuve, ou ce qu'il faut |
