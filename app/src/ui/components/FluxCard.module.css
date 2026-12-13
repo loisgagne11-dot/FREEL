@@ -156,7 +156,7 @@ button.item {
   outline-offset: 1px;
 }
 
-.itemNom { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.itemNom { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .pastille {
   flex-shrink: 0;
@@ -300,4 +300,6 @@ button.item {
 /* Le montant de chaque ligne : la donnée était là, rien ne l'affichait —
    « URSSAF » ou « Studio Lumen » sans somme ne disait pas ce qui entre ni ce
    qui sort (contrôle du lot 30). */
-.itemMontant { margin-left: auto; font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.itemMontant { min-width: 72px; text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* En dernier, sur une largeur fixe : derrière des pastilles de largeurs
+   inégales, les montants ne s'alignaient pas (contrôle du 30 bis). */
