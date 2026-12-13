@@ -1587,3 +1587,4 @@ Une source : `casesDeDeclaration` (`domain/calculs/casesDeDeclaration.ts`), lue 
 | Trésorerie, « Le flux du mois » : le montant de chaque ligne (encaissements et dû) | `selecteurs.flux` (`montant` de chaque ligne, déjà calculé) | ✅ lot 30 bis (12/12) — il n'était pas affiché |
 | Clôture, étape 3 : « émise X €, le planning dit Y € » et l'écart signé ; brouillon déjà enregistré signalé | `brouillonsDeFacture` (`ecart`), `clotureDuMois.brouillonsEnregistres` | ✅ lot 30 bis (12/12) |
 | Obligations : « N échéances d’ici <mois> [<année>] » — l'année quand la limite tombe une autre année | `CompteDesEcheances` | ✅ lot 30 bis (12/12) |
+| Simulateurs, carte de l'impôt : chiffre d'affaires prérempli, et « Impôt estimé » affiché dès l'arrivée | `caEncaisseAnnee` (la source du comparateur), dérivé tant que rien n'est tapé — suit l'année choisie | ✅ lot 30 bis (13/12) — test nommé |

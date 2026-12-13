@@ -44,3 +44,16 @@ describe('la carte de l’impôt part des faits (lot 30 bis)', () => {
     expect(screen.getByLabelText<HTMLInputElement>(/^Chiffre d’affaires encaissé sur l’année/).value).toBe('12000');
   });
 });
+
+describe('la carte de l’impôt suit l’année choisie (lot 30 bis)', () => {
+  it('passe à l’encaissé de 2025 quand on passe à 2025', () => {
+    useFaits.setState({ faits: { ...faitsVides(), recettes: [
+      { id: 'a', numero: '2025-001', clientId: null, clientNom: 'C', montant: 8000, emiseLe: '2025-03-01', encaisseeLe: '2025-03-20', tvaCollectee: null, lignes: null },
+      { id: 'b', numero: '2026-001', clientId: null, clientNom: 'C', montant: 12000, emiseLe: '2026-03-01', encaisseeLe: '2026-03-20', tvaCollectee: null, lignes: null }
+    ] as never } });
+    const { rerender } = render(<Outils annee={2026} />);
+    expect(screen.getByLabelText<HTMLInputElement>(/^Chiffre d’affaires encaissé sur l’année/).value).toBe('12000');
+    rerender(<Outils annee={2025} />);
+    expect(screen.getByLabelText<HTMLInputElement>(/^Chiffre d’affaires encaissé sur l’année/).value).toBe('8000');
+  });
+});
