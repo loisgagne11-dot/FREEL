@@ -48,10 +48,16 @@ export interface ProprietesOnglets<T extends string> {
    * qu'un contexte implicite qui masquerait l'oubli.
    */
   readonly idGroupe: string;
+  /**
+   * En sélecteur segmenté (`.e-seg` de `calme.css`) plutôt qu'en onglets
+   * soulignés : pour deux choix exclusifs d'un même formulaire, comme
+   * « Me connecter / Créer mon compte » (maquette `compte`, lot 30 bis).
+   */
+  readonly segmente?: boolean;
 }
 
 export function Onglets<T extends string>(
-  { onglets, actif, onChange, libelle, idGroupe }: ProprietesOnglets<T>
+  { onglets, actif, onChange, libelle, idGroupe, segmente = false }: ProprietesOnglets<T>
 ) {
   const prefixe = idGroupe;
   const boutons = useRef<Map<T, HTMLButtonElement>>(new Map());
@@ -79,7 +85,7 @@ export function Onglets<T extends string>(
   }
 
   return (
-    <div className={styles.rangee} role="tablist" aria-label={libelle}>
+    <div className={segmente ? `${styles.rangee} ${styles.segmente}` : styles.rangee} role="tablist" aria-label={libelle}>
       {onglets.map((onglet, index) => {
         const estActif = onglet.id === actif;
         return (

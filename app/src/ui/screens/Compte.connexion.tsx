@@ -181,7 +181,7 @@ export function TonCompte({ config, stockage, titre, entete, pied, onSession }: 
         )
         : (
           <>
-            <Onglets onglets={ONGLETS} actif={onglet} onChange={changerDOnglet} libelle="Ton compte" idGroupe={id} />
+            <Onglets onglets={ONGLETS} actif={onglet} onChange={changerDOnglet} libelle="Ton compte" idGroupe={id} segmente />
             <PanneauOnglet idGroupe={id} id={onglet} actif>
               <form
                 className={styles.formulaire}
