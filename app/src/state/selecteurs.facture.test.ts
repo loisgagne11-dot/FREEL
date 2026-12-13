@@ -119,6 +119,24 @@ describe('brouillon d’une mission à plusieurs clients', () => {
     expect(b[0]?.total).toBe(7500);
   });
 
+  /**
+   * LIGNE 243 — la reprise au nom du client final.
+   *
+   * L'ancienne version nommait la facture d'après le client chez qui l'on
+   * travaillait ; la mission, elle, est facturée à l'agence. Le brouillon ne
+   * lisait que le nom du payeur : le mois restait « à émettre », et « Émettre »
+   * aurait porté au livre une seconde facture numérotée pour un mois payé.
+   */
+  it('une facture reprise au nom du client final couvre le brouillon du payeur', () => {
+    const reprise = {
+      id: 'r-rep', clientNom: 'Client final A', libelle: 'Mars', montant: euros(7500),
+      emiseLe: dateISO('2026-03-31'), encaisseeLe: null, modeReglement: null, numero: '2026-03-31-000017'
+    };
+    const b = brouillonsDeFacture(faits(undefined, [reprise]), M);
+    expect(b.map((x) => x.dejaEmise)).toEqual(['2026-03-31-000017']);
+    expect(b[0]?.ecart?.montant).toBe(0);
+  });
+
   it('par client, rend un brouillon par client opérationnel et par payeur', () => {
     const b = brouillonsDeFacture(faits('par_client'), M);
     expect(b.map((x) => x.cle).sort()).toEqual([
@@ -159,8 +177,9 @@ describe('brouillon d’une mission à plusieurs clients', () => {
     const aLAgence = brouillonsDeFacture(faits('par_client', [emise]), M)
       .filter((x) => x.clientNom === 'Agence fictive');
     expect(new Set(aLAgence.map((x) => x.cle)).size).toBe(2);
-    // 5 000 (A) + 1 500 (B, trois journées) − 6 000 facturés.
-    expect(aLAgence.map((x) => x.ecart?.montant)).toEqual([500, 500]);
+    // 6 000 facturés − (5 000 (A) + 1 500 (B, trois journées)).
+    // Facturé moins planning, la règle des lignes : 500 € travaillés et non facturés.
+    expect(aLAgence.map((x) => x.ecart?.montant)).toEqual([-500, -500]);
     expect(aLAgence.every((x) => x.dejaEmise === '2026-900')).toBe(true);
   });
 });

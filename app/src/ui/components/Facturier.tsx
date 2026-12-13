@@ -1438,6 +1438,11 @@ function BrouillonDuMois(
     // Appelée en franchise seulement (voir le bouton) : la TVA de la facture y
     // est CONNUE — zéro — et ses lignes aussi. Sans elles, la facture ne
     // pouvait pas être revue, et le dossier de TVA la signalait « inconnue ».
+    // Relu dans le magasin, pas dans le rendu : un second clic parti avant que
+    // l'écran ne se redessine émettait une deuxième facture numérotée pour le
+    // même mois — et le livre ne s'efface pas.
+    const couvert = brouillonsDeFacture(useFaits.getState().faits, b.mois).find((x) => x.cle === b.cle)?.dejaEmise ?? null;
+    if (couvert !== null) { signaler(`Ce mois est déjà facturé (${couvert}).`); return; }
     const suite = numeroSuivant(faits, { emiseLe: dateDuJour(), moisFacture: b.mois });
     if (suite.statut === 'refuse') { signaler(suite.motif); return; }
     ajouterRecette({
@@ -1678,13 +1683,14 @@ function EcartDeFacture({ ecart }: { readonly ecart: EcartDeFacturation | null }
     );
   }
 
-  const enPlus = ecart.montant > 0;
+  // Facturé moins planning, comme sur les lignes : négatif, du travail non facturé.
+  const nonFacture = ecart.montant < 0;
   return (
     <p className={styles.ecartFacture} role="status">
       <strong>
         <Montant>{eur(euros(Math.abs(ecart.montant)))}</Montant>
       </strong>
-      {enPlus
+      {nonFacture
         ? ' de travail au planning n’ont pas été facturés. Une facture complémentaire les rattrape ; sans elle, ils se perdent à la clôture.'
         : ' ont été facturés en plus de ce que le planning porte. C’est le client qui le remarquera : un avoir corrige.'}
     </p>

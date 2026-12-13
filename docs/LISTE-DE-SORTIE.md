@@ -155,11 +155,11 @@ Chaque ligne ouverte de la liste est classée ici. Les numéros renvoient au fic
 
 | Ligne | Reste | Classement | Preuve, ou ce qu'il faut |
 |---|---|---|---|
-| 243 | Mode FREEL : le brouillon ne reconnaît que le payeur, « Émettre » reste ouvert | **Actionnable — irréversible** | Une 2ᵉ facture numérotée dans un livre tenu en ajout seul |
+| 243 | Mode FREEL : le brouillon ne reconnaît que le payeur, « Émettre » reste ouvert | ✅ 13/12 | Le brouillon lit sa couverture dans `repartirLesFactures` (payeur, alias, client opérationnel) : une seule règle de « ce mois est facturé ». « Émettre » relit le magasin avant d'écrire (double clic). Test « une facture reprise au nom du client final couvre le brouillon du payeur » ; mutation (nom exact) le fait tomber. Entrée inchangée (79,74 Ko) |
 | 242 | « Corriger » une facture écrase l'ancienne valeur, sans trace | **Actionnable — irréversible** | `Facturier.enregistrement.tsx` ; budget d'entrée à surveiller |
 | 237 | Lieu du pinceau déduit, alors que `Client.lieuParDefaut` existe | **Actionnable — faux** | `Activite.pinceau.tsx` (`lieuHabituel`) : deux sources |
 | 250 | Règle « tarif de la plage à sa date » écrite trois fois | **Actionnable — faux** | `prevision.ts`, `planning.ts`, `brouillon.ts` (invariant 4) ; conseiller avant |
-| 251 | Deux « écarts facture / planning », de signes opposés | **Actionnable — faux** | `brouillon.ts` contre `lignesFacturation.ts` |
+| 251 | Deux « écarts facture / planning », de signes opposés | ✅ 13/12 | Avec 243 : le brouillon porte l'écart des lignes (`ecartAvecLePlanning`, facturé − planning) ; la carte de la facture et la clôture le lisent dans ce sens. Les tests de sens de `Facturier.test` tombent si on l'inverse |
 | 302 | Deux moyennes de dépenses (6 mois TTC, 12 mois coût réel) | **Actionnable — faux** | `selecteurs.argent.ts` contre `selecteurs.analyse.besoin.ts` ; conseiller avant |
 | 212 | Un 401 sur les données donne « Reconnecte-toi » sans tenter le renouvellement | **Actionnable — faux** | `synchro.moteur.ts` |
 | 240 | Fériés d'Alsace-Moselle : aucun réglage ne les choisit | **Actionnable — faux** | `calendrier.ts` seul ; champ de schéma ; conseiller avant |

@@ -1,6 +1,7 @@
 import type { DateISO, Euros, Mois, Ratio } from '../types';
 import { euros } from '../types';
 import type { LigneFacture } from './facture';
+import type { EcartAvecLePlanning } from './lignesFacturation';
 import type { Rythme } from './planning';
 import { rythmePour } from './planification';
 
@@ -211,39 +212,41 @@ export interface BrouillonDeFacture {
    * porte déjà plusieurs. Un écart qu'on doit calculer soi-même est un écart
    * qu'on ne remarque pas.
    *
-   * Il est donc CALCULÉ. Positif : le planning compte plus que ce qui a été
-   * facturé — du travail fait et non facturé, qui se perd si personne ne le
-   * voit avant la clôture. Négatif : on a facturé plus que le planning ne
-   * porte, et c'est le client qui le remarquera.
+   * Il est donc CALCULÉ, et par la même règle que les lignes du facturier
+   * (`ecartAvecLePlanning`) : facturé MOINS planning. Négatif : du travail
+   * fait et non facturé, qui se perd si personne ne le voit avant la clôture.
+   * Positif : on a facturé plus que le planning ne porte, et c'est le client
+   * qui le remarquera. Le brouillon le comptait à l'envers (planning moins
+   * facturé) : le même mois disait « +250 € » sur la carte de la facture et
+   * « −250 € » sur sa ligne.
    */
   readonly ecart: EcartDeFacturation | null;
 }
 
-/** De combien la facture émise et le planning divergent. */
-export interface EcartDeFacturation {
-  /** Ce que porte la facture déjà émise. */
-  readonly facture: Euros;
-  /** Planning moins facturé. Signé : le sens de l'écart est l'information. */
-  readonly montant: Euros;
-}
+/** De combien la facture émise et le planning divergent : une seule définition, celle des lignes. */
+export type EcartDeFacturation = EcartAvecLePlanning;
 
-/** Ce qu'une facture émise porte, pour la comparer au planning. */
+/**
+ * Ce qui couvre déjà un brouillon : le numéro de la facture, et l'écart que
+ * la répartition des lignes a mesuré. Ni l'un ni l'autre ne se recalcule ici.
+ */
 export interface FactureEmise {
   readonly numero: string;
-  readonly montant: Euros;
+  readonly ecart: EcartDeFacturation | null;
 }
 
 /**
  * Rassemble les journées du mois en brouillons de facture, un par clé.
  *
- * `emisesParClient` associe un nom de client à la facture déjà émise pour ce
- * mois — son numéro ET son montant. Un brouillon dont le client y figure est
- * marqué, pas supprimé, et l'écart entre les deux montants est calculé.
+ * `emisesParCle` associe la clé d'un brouillon à ce qui le couvre déjà. Un
+ * brouillon couvert est marqué, pas supprimé.
  *
- * L'écart se mesure sur l'ENSEMBLE des brouillons d'un même payeur : une
- * facture émise ne dit pas de quel client opérationnel elle portait les
- * journées, et la comparer à un seul des brouillons du même nom ferait lire
- * un écart qui n'existe pas.
+ * Ce qui couvre ne se décide PAS ici. Le brouillon lisait le nom exact du
+ * client sur la facture : une facture reprise au nom du client final d'une
+ * mission facturée à un intermédiaire ne couvrait rien, et « Émettre » restait
+ * ouvert sur un mois déjà facturé — une seconde facture numérotée, dans un
+ * livre qui ne s'efface pas. La reconnaissance (payeur, alias, client
+ * opérationnel) est celle des lignes du facturier, `repartirLesFactures`.
  *
  * Les lignes sans journée ne produisent rien : facturer zéro jour n'est pas
  * une facture à zéro euro, c'est une facture qui n'a pas lieu d'être.
@@ -251,38 +254,29 @@ export interface FactureEmise {
 export function brouillonsDuMois(
   mois: Mois,
   lignes: readonly LigneDeBrouillon[],
-  emisesParClient: ReadonlyMap<string, FactureEmise> = new Map()
+  emisesParCle: ReadonlyMap<string, FactureEmise> = new Map()
 ): readonly BrouillonDeFacture[] {
   const parCle = new Map<string, LigneDeBrouillon[]>();
-  const parPayeur = new Map<string, number>();
 
   for (const l of lignes) {
     if (l.jours <= 0) continue;
     const groupe = parCle.get(l.cle);
     if (groupe === undefined) parCle.set(l.cle, [l]);
     else groupe.push(l);
-    parPayeur.set(l.clientNom, (parPayeur.get(l.clientNom) ?? 0) + l.montant);
   }
 
   return [...parCle.entries()]
     .map(([cle, sesLignes]) => {
-      const clientNom = (sesLignes[0] as LigneDeBrouillon).clientNom;
-      const total = euros(sesLignes.reduce((s, l) => s + l.montant, 0));
-      const emise = emisesParClient.get(clientNom);
+      const emise = emisesParCle.get(cle);
       return {
         mois,
         cle,
-        clientNom,
+        clientNom: (sesLignes[0] as LigneDeBrouillon).clientNom,
         lignes: sesLignes,
         jours: sesLignes.reduce((s, l) => s + l.jours, 0),
-        total,
+        total: euros(sesLignes.reduce((s, l) => s + l.montant, 0)),
         dejaEmise: emise?.numero ?? null,
-        ecart: emise === undefined
-          ? null
-          : {
-            facture: emise.montant,
-            montant: euros((parPayeur.get(clientNom) ?? 0) - emise.montant)
-          }
+        ecart: emise?.ecart ?? null
       };
     })
     // Le plus gros montant d'abord : c'est celui qu'on veut envoyer en premier,
