@@ -298,6 +298,10 @@ const VUES = [
   { hash: '#/reglages/donnees', nom: 'reglages-donnees-pieces-sans-fait', pieces: true,
     attendre: 'text=Pièces que plus rien ne désigne' },
   { hash: '#/simulateurs', nom: 'simulateurs', handoff: 'outils-impot' },
+  /* Lot 30 bis (ligne rapatriée du lot 43) : la démonstration est sous ACRE
+     et son foyer est vide — le comparateur ne montre que son abstention. La
+     scène retire l'ACRE et remplit le foyer de valeurs neutres. */
+  { hash: '#/simulateurs', nom: 'simulateurs-comparateur-chiffre', scene: 'comparateurChiffre' },
   { hash: '#/reglages', nom: 'reglages-profil', handoff: 'config-profil' },
   /* Les autres sections des Réglages (lot 9), chacune appariée à sa capture
      du handoff. Chacune arrive à la demande : sans `attendre`, la photo
@@ -488,7 +492,16 @@ async function deposerPiecesFactices() {
   base.close();
 }
 
+/** Le comparateur chiffré : sans ACRE, un foyer d'une part, rien d'autre. */
+const faitsComparateur = () => ({
+  ...JEU,
+  entreprise: { ...JEU.entreprise, acre: false },
+  partsFiscales: 1, autresRevenusFoyer: 0, impositionCommune: false,
+  versementPerDeductible: 0, pensionsAlimentaires: 0, reductionsImpot: 0, creditsImpot: 0
+});
+
 const SCENES = {
+  comparateurChiffre: () => ({ faits: faitsComparateur(), maintenant: '2026-06-10T09:00:00Z' }),
   enCours: () => ({ faits: faitsEnCours(), maintenant: MAINTENANT_EN_COURS }),
   declarer: () => ({ faits: faitsDeclarer(), maintenant: '2026-12-11T09:00:00Z' }),
   declarerRefus: () => ({ faits: faitsDeclarer({ refus: true }), maintenant: '2026-12-11T09:00:00Z' }),
