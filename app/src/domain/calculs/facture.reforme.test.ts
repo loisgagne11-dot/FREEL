@@ -25,13 +25,16 @@ const facture = (m: Partial<Facture> = {}): Facture => ({
  * lectures ; la formule CIBS ensuite reste une hypothèse.
  */
 describe('mention de franchise datée', () => {
-  it('293 B du CGI jusqu’au 31/12/2026, le CIBS dès le 01/01/2027', () => {
+  it('293 B du CGI tout 2027 : la seule mention juste dans toutes les lectures (lot 71)', () => {
     expect(mentionFranchise(dateISO('2026-12-31'))).toBe('TVA non applicable, article 293 B du CGI.');
-    expect(mentionFranchise(dateISO('2027-01-01'))).toMatch(/^TVA non applicable, article L\. 223-3 du code des impositions sur les biens et services \(CIBS\)\.$/);
+    // L. 223-3, L. 233-3 ou « L. 223 et s. » : les sources divergent sur
+    // l'article ; toutes tolèrent 293 B jusqu'au 31/12/2027 au moins.
+    expect(mentionFranchise(dateISO('2027-06-15'))).toBe('TVA non applicable, article 293 B du CGI.');
+    expect(mentionFranchise(dateISO('2027-12-31'))).toBe('TVA non applicable, article 293 B du CGI.');
   });
 
   it('la formule CIBS se dit hypothèse, sources citées', () => {
-    const cibs = MENTIONS_FRANCHISE.find((m) => m.depuis === '2027-01-01');
+    const cibs = MENTIONS_FRANCHISE.find((m) => m.depuis === '2028-01-01');
     expect(cibs?.statut).toBe('hypothese');
     expect(cibs?.source).toMatch(/impots\.gouv\.fr.*F23208/s);
   });

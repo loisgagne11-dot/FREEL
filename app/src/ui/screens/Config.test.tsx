@@ -1273,9 +1273,9 @@ describe('navigation entre les sections', () => {
    */
   it('Facturation : montre la mention de franchise tant qu’on y est, et plus après', async () => {
     await afficher('facturation');
-    // L'horloge de ces tests est au 20/01/2027 : la mention est celle du CIBS
-    // (voir `MENTIONS_FRANCHISE`).
-    expect(screen.getByText(/^TVA non applicable, article L\. 223-3 du code des impositions/)).toBeTruthy();
+    // L'horloge de ces tests est au 20/01/2027 : la mention reste « 293 B »
+    // tout 2027, seule juste dans toutes les lectures (lot 71, `MENTIONS_FRANCHISE`).
+    expect(screen.getByText(/^TVA non applicable, article 293 B du CGI/)).toBeTruthy();
     cleanup();
 
     useFaits.setState({

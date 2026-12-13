@@ -149,10 +149,21 @@ export interface Facture {
  *     du CIBS » dès le 01/09/2026, « 293 B du CGI » toléré jusqu'au
  *     31/12/2027.
  *
- * La seule règle juste DANS LES DEUX lectures : 293 B jusqu'au 31/12/2026 —
- * en vigueur pour l'une, toléré pour l'autre —, la formule CIBS de la DGFiP
- * ensuite. Celle-ci reste une `hypothese` tant que les deux sources n'ont pas
- * convergé : à revérifier avant le 01/01/2027 (liste de sortie).
+ * Revérifié le 13/12/2026 (lot 71) : les lectures divergent encore, et sur
+ * l'ARTICLE même —
+ *   - service-public F23208 (vérifiée le 07/08/2026) : « art. L. 223 et s. du
+ *     CIBS » dès le 01/09/2026, « 293 B » toléré jusqu'au 31/12/2027 ;
+ *   - LégiFiscal (26/08/2026), citant l'ordonnance n° 2026-671 du 27/07/2026
+ *     qui reporte la bascule au 01/01/2027 : « article L. 233-3 du CIBS »,
+ *     anciennes références tolérées jusqu'au 30/06/2028 ;
+ *   - impots.gouv.fr (relevé du 14/11) : « L. 223-3 ».
+ * Légifrance (403) et la page d'impots.gouv.fr (404) ont refusé la lecture.
+ *
+ * Basculer au 01/01/2027 sur « L. 223-3 » aurait porté, sur des factures qui
+ * partent chez le client, un article qu'une des sources contredit. La seule
+ * mention juste DANS TOUTES les lectures est « 293 B » jusqu'au 31/12/2027 —
+ * tolérée par chacune. La formule CIBS reste une `hypothese`, repoussée au
+ * 01/01/2028 : à revérifier sur Légifrance avant (liste de sortie).
  */
 export const MENTIONS_FRANCHISE: readonly {
   readonly depuis: DateISO;
@@ -167,11 +178,12 @@ export const MENTIONS_FRANCHISE: readonly {
     source: 'CGI, art. 293 B ; impots.gouv.fr (14/10/2026) et service-public F23208 (07/08/2026)'
   },
   {
-    depuis: '2027-01-01' as DateISO,
+    depuis: '2028-01-01' as DateISO,
     texte: 'TVA non applicable, article L. 223-3 du code des impositions sur les biens et services (CIBS).',
     statut: 'hypothese',
-    source: 'impots.gouv.fr, page micro-entrepreneur et TVA, modifiée le 14/10/2026 — '
-      + 'service-public F23208 écrit « art. L. 223 et s. » et date la bascule au 01/09/2026'
+    source: 'impots.gouv.fr, page micro-entrepreneur et TVA, modifiée le 14/10/2026 (« L. 223-3 ») — '
+      + 'service-public F23208 écrit « art. L. 223 et s. » et date la bascule au 01/09/2026 — '
+      + 'LégiFiscal (ordonnance n° 2026-671) écrit « L. 233-3 » au 01/01/2027'
   }
 ];
 
