@@ -33,3 +33,14 @@ describe('l’écran Simulateurs', () => {
     expect(screen.queryByRole('heading', { name: /compte-rendu/i })).toBeNull();
   });
 });
+
+describe('la carte de l’impôt part des faits (lot 30 bis)', () => {
+  it('préremplit le chiffre d’affaires encaissé de l’année, comme le comparateur', () => {
+    useFaits.setState({ faits: { ...faitsVides(), recettes: [{
+      id: 'r1', numero: '2026-001', clientId: null, clientNom: 'Client', montant: 12000,
+      emiseLe: '2026-03-01', encaisseeLe: '2026-03-20', tvaCollectee: null, lignes: null
+    } as never] } });
+    render(<Outils annee={2026} />);
+    expect(screen.getByLabelText<HTMLInputElement>(/^Chiffre d’affaires encaissé sur l’année/).value).toBe('12000');
+  });
+});

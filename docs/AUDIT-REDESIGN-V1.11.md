@@ -2093,4 +2093,4 @@ Maquette de référence : `docs/design/direction/conge-travaille.html` (validée
 | Trésorerie, « Le flux du mois » | Montant de chaque ligne (l'en-tête reste à l'ancien style : lot 70) | — sans maquette |
 | Planning | Pastille « ! » sur bureau ; « Annuler » après un tranchage | `conge-travaille` |
 
-Note pour le prochain contrôleur : la scène `tvaFixee` (et `declarerRefus`) tourne au **11/12/2026** — les retards de 134 à 195 jours et « Dont en retard 6 010 € » de `factures-tva-fixee` sont attendus, pas un défaut.
+Notes pour le prochain contrôleur : la scène `tvaFixee` (et `declarerRefus`) tourne au **11/12/2026** — les retards de 134 à 195 jours et « Dont en retard 6 010 € » de `factures-tva-fixee` sont attendus. La scène `declarerCfe` tourne au **31/03/2027** : URSSAF T3 et T4 2026 « En retard » pour 0 € sont justes (déclaration due même à chiffre d'affaires nul). Au téléphone, le trait vert en haut d'un volet ouvert est l'indicateur de focus de sa poignée — voulu.

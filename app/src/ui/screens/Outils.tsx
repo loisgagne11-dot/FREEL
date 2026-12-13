@@ -4,7 +4,7 @@ import {
   irParTranches, revenuApresAbattement, tauxAbattement, tranchesIR
 } from '../../domain/bareme';
 import { useFaits } from '../../state/store';
-import { moisCourant } from '../../state/selecteurs';
+import { caEncaisseAnnee, moisCourant } from '../../state/selecteurs';
 import { ancreDeLAnnee } from '../../domain/calculs/periode';
 import { Greet } from '../components/Greet';
 import { ChoixAnnee } from '../components/ChoixAnnee';
@@ -56,7 +56,14 @@ export interface ProprietesOutils {
 
 export function Outils({ annee, onAnnee }: ProprietesOutils = {}) {
   const faits = useFaits((e) => e.faits);
-  const [caSaisi, setCaSaisi] = useState('');
+  /* Prérempli avec l'encaissé de l'année, la même source que le comparateur
+     voisin (`caEncaisseAnnee`) : un champ vide au « 0 » indicatif se lisait
+     comme un chiffre d'affaires nul à côté de cartes remplies à 22 720 €
+     (contrôle du lot 30 bis). */
+  const [caSaisi, setCaSaisi] = useState(() => {
+    const ca = Math.round(Number(caEncaisseAnnee(faits, annee ?? new Date().getFullYear())));
+    return ca > 0 ? String(ca) : '';
+  });
   const [detailOuvert, setDetailOuvert] = useState(false);
 
   /* Le barème suit l'année choisie : un abattement, des tranches et un
