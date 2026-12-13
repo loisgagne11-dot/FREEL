@@ -101,6 +101,9 @@ export function ClotureDuMois({ mois, onAller }: ProprietesCloture) {
                     lisait « Studio Lumen 5 460 € » à côté de « Préparer les 2
                     factures » — un montant qu'on aurait cru à émettre en entier,
                     quand 2 410 € l'étaient déjà. */}
+                {factures.enEcart.length > 0 && factures.aEmettre.length > 0 && (
+                  <li className={styles.sousTitreListe} aria-hidden="true">Déjà émises, à revoir</li>
+                )}
                 {factures.enEcart.map((b) => (
                   <li key={b.cle} className={styles.ligne}>
                     <span>{b.clientNom} · émise <Montant>{eur(b.ecart?.facture ?? 0)}</Montant>, le planning dit <Montant>{eur(b.total)}</Montant></span>

@@ -330,7 +330,9 @@
 @media (min-width: 761px) {
   .pastilleTrancher {
     display: flex; align-items: center; justify-content: center;
-    position: absolute; top: -7px; right: -5px; z-index: 2;
+    position: absolute; top: 3px; right: 3px; z-index: 2;
+    /* À l'intérieur : la case rogne ce qui dépasse de son coin arrondi, et la
+       pastille posée dehors n'en montrait qu'un quart (contrôle du 30 bis). */
     width: 16px; height: 16px; border-radius: 50%;
     background: var(--amber); color: var(--on-accent); font-size: 11px; font-weight: 700;
   }

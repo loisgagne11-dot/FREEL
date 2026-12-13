@@ -283,7 +283,7 @@ export function ComparateurVl() {
               {/* Le nom du site, pas l'adresse entière : deux URL brutes de
                   quatre-vingts caractères au milieu d'une phrase (contrôle du
                   lot 30). La source complète reste dans le code et l'audit. */}
-              reconduit le dernier connu ({resultat.source.replace(/https?:\/\/(?:www\.)?([^/\s]+)\S*/gu, '$1')}).
+              {' '}reconduit le dernier connu ({resultat.source.replace(/https?:\/\/(?:www\.)?([^/\s]+)\S*/gu, '$1')}).
             </p>
           )}
         </>

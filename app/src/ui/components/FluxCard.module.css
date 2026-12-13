@@ -36,6 +36,9 @@
 .titreCarte::before { content: '→'; }
 
 .indice { font-size: 12px; color: var(--muted-2); }
+/* Au téléphone, les lignes sont repliées : « clique un statut » n'y montrait
+   rien à cliquer (contrôle du lot 30 bis). */
+@media (max-width: 760px) { .indice { display: none; } }
 
 /* Deux colonnes côte à côte À TOUTE LARGEUR, y compris sur téléphone : ce qui
    entre, ce qui doit sortir. La troisième, « À te verser », répétait la carte

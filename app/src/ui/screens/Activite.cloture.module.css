@@ -61,3 +61,11 @@
 @media (min-width: 761px) {
   .etapes { grid-template-columns: 1fr 1fr; gap: 14px; }
 }
+
+/* Sépare les factures à préparer de celles déjà émises qui ne tombent plus
+   sur le planning : une même liste les faisait lire comme trois à émettre
+   (contrôle du lot 30 bis). */
+.sousTitreListe {
+  list-style: none; padding: 10px 0 2px; border-top: 1px solid var(--line);
+  font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: var(--muted);
+}
