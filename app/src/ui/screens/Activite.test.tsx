@@ -1012,6 +1012,22 @@ describe('poser une plage de congés', () => {
     expect(useFaits.getState().faits.conges.every((c) => c.quotite === 0.5)).toBe(true);
   });
 
+  // Décision 35, panneau 4 : un congé posé sur une journée travaillée ne
+  // s'enregistre pas en silence — la plage demande, puis retire le travail.
+  it('demande avant de poser un congé sur un jour travaillé, puis retire la journée', async () => {
+    semer({ missions: [mission({ entites: [entite({ ajustements: poses({ '2026-07-07': 1 }) })] })] });
+    render(<Activite />);
+    const utilisateur = await saisirPlage('2026-07-06', '2026-07-07');
+    await utilisateur.click(screen.getByRole('button', { name: 'Poser ces congés' }));
+    expect(useFaits.getState().faits.conges).toHaveLength(0);
+    expect(screen.getByText(/1 jour porte du travail saisi/)).toBeTruthy();
+
+    await utilisateur.click(screen.getByRole('button', { name: 'Retirer le travail et poser' }));
+    const f = useFaits.getState().faits;
+    expect(f.conges).toHaveLength(2);
+    expect(f.missions[0]?.entites[0]?.ajustements).toEqual({});
+  });
+
   // Corriger une erreur de saisie doit coûter le même geste que la faire.
   it('retire une plage aussi facilement qu’elle la pose', async () => {
     semer({ conges: [

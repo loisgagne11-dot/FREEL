@@ -1,4 +1,8 @@
 /* La palette de recherche. Chargée à la demande, hors du paquet d'entrée. */
+/* Plancher : 10 px, la plus petite taille des maquettes de `direction/`
+   (les libellés de la frise d’Obligations). Le lot 30 a relevé ici des
+   textes à 8 et 9 px — un nom de férié, le lieu d’une case — qui ne se
+   lisaient plus au téléphone, là même où la case est la plus petite. */
 
 .voile {
   position: fixed;
@@ -41,7 +45,7 @@
 
 .groupe {
   padding: 10px 12px 4px;
-  font-size: 9px;
+  font-size: 10px;
   letter-spacing: 0.11em;
   text-transform: uppercase;
   color: var(--muted-2);

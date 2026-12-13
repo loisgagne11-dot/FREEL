@@ -10,6 +10,7 @@ import {
   type Application, type Changements, type Geste,
   aucunChangement, annulerChangements, appliquerPinceau
 } from './pinceau';
+import { garderLeConge, garderLeTravail } from './congesTravailles';
 
 /**
  * Les écritures d'Activité (missions, planning, congés, notes de CRA) et du
@@ -209,4 +210,13 @@ export function retirerPeriodeUrssaf(du: Mois): void {
     ...actuel,
     periodesUrssafAjoutees: actuel.periodesUrssafAjoutees.filter((p) => p.du !== du)
   });
+}
+
+/* ── Congé posé et travaillé (décision 35) ────────────────────────────── */
+
+/** Tranche un jour en conflit ; rend ce qu'« Annuler » défera. */
+export function trancherCongeTravaille(date: DateISO, garder: 'travail' | 'conge'): Changements {
+  const t = (garder === 'travail' ? garderLeTravail : garderLeConge)(faitsCourants(), date);
+  if (!aucunChangement(t.changements)) ecrireFaits(t.faits);
+  return t.changements;
 }

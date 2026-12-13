@@ -173,6 +173,8 @@ describe('le panneau ouvert depuis un dossier', () => {
     render(<Obligations />);
     await userEvent.setup().click(await screen.findByRole('button', { name: 'Les lignes de la déclaration' }));
     expect((await screen.findByLabelText('Période déclarée')).textContent).toBe('CA12 2025');
+    // Lot 30 (maquette `declarer`) : le volet dit pour quand, pas seulement quoi.
+    expect(screen.getByText(/à déposer avant le 5 mai 2026/)).toBeTruthy();
   });
 
   it('montre la CA12 de l’an passé depuis l’acompte', async () => {

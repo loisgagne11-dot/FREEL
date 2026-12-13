@@ -403,14 +403,14 @@ describe('les dossiers des autres natures', () => {
   });
 
   // Le jour de la CA3 dépend de l'initiale du nom : demandée, jamais devinée.
-  it('TVA : demande le nom qui date la CA3, là où il manque', async () => {
+  // Lot 30 : un seul champ, au Profil — le dossier y mène au lieu de le redemander.
+  it('TVA : dit pourquoi le nom manque et mène au profil, sans second champ', async () => {
     vi.setSystemTime(new Date('2027-04-02T09:00:00Z'));
     const faits = essai();
     poser({ ...faits, entreprise: { ...faits.entreprise, nomExploitant: '' } }, 2027);
     const d = await ouvrirLigne(/TVA, T1 2027 \(CA3\)/u);
-    await userEvent.type(within(d).getByLabelText('Ton nom de famille'), 'Essai');
-    await userEvent.click(within(d).getByRole('button', { name: 'Enregistrer le nom' }));
-    expect(useFaits.getState().faits.entreprise.nomExploitant).toBe('Essai');
+    expect(within(d).queryByLabelText('Ton nom de famille')).toBeNull();
+    expect(within(d).getByRole('link', { name: 'Le renseigner dans ton profil' }).getAttribute('href')).toBe('#/reglages');
   });
 
   /*

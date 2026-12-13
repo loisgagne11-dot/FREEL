@@ -1,7 +1,9 @@
 import { useId, useState } from 'react';
 import { joursCongeables } from '../../domain/calculs/activite';
-import { dateISO } from '../../domain/types';
-import { poserPlageDeConges } from '../../state/ecritures.activite';
+import { type DateISO, dateISO } from '../../domain/types';
+import { poserPlageDeConges, retirerAjustements } from '../../state/ecritures.activite';
+import { joursContredits } from '../../state/congesTravailles';
+import { useFaits } from '../../state/store';
 import { Info } from '../components/Info';
 import { useToast } from '../components/Toasts';
 import styles from './Activite.module.css';
@@ -57,11 +59,22 @@ export function PlageDeConges() {
   const [au, setAu] = useState('');
   const [demiJournee, setDemiJournee] = useState(false);
 
+  const faits = useFaits((e) => e.faits);
+  /* Décision 35, panneau 4 : poser un congé sur des jours où du travail est
+     saisi créerait un conflit en silence. On demande d'abord. */
+  const [aConfirmer, setAConfirmer] = useState<readonly DateISO[] | null>(null);
+
   const valide = /^\d{4}-\d{2}-\d{2}$/.test(du) && /^\d{4}-\d{2}-\d{2}$/.test(au);
   const jours = valide ? joursCongeables(dateISO(du), dateISO(au)) : [];
 
-  function appliquer(pose: boolean): void {
+  function appliquer(pose: boolean, confirme = false): void {
     if (jours.length === 0) return;
+    if (pose && !confirme) {
+      const contredits = joursContredits(faits, jours, demiJournee ? 0.5 : 1);
+      if (contredits.length > 0) { setAConfirmer(contredits); return; }
+    }
+    if (pose && confirme && aConfirmer !== null) retirerAjustements(aConfirmer);
+    setAConfirmer(null);
     poserPlage(jours, pose, demiJournee ? 0.5 : 1);
     const quoi = demiJournee ? 'demi-journée' : 'jour';
     signaler(
@@ -120,6 +133,23 @@ export function PlageDeConges() {
             : `${jours.length} jour${jours.length > 1 ? 's' : ''} ouvré${jours.length > 1 ? 's' : ''}`
               + `${demiJournee ? ', comptés pour une demi-journée chacun' : ''}.`}
       </p>
+
+      {aConfirmer !== null && (
+        <div className={styles.plageConfirmer} role="alert">
+          <p>
+            <b>{aConfirmer.length === 1 ? '1 jour porte' : `${aConfirmer.length} jours portent`} du travail saisi.</b>
+            {' '}Poser le congé retire {aConfirmer.length === 1 ? 'cette journée' : 'ces journées'} du compte rendu et du brouillon de facture.
+          </p>
+          <div className={styles.plageActions}>
+            <button type="button" className={styles.plageAction} onClick={() => appliquer(true, true)}>
+              Retirer le travail et poser
+            </button>
+            <button type="button" className={styles.plageAction} onClick={() => setAConfirmer(null)}>
+              Annuler
+            </button>
+          </div>
+        </div>
+      )}
 
       <div className={styles.plageActions}>
         <button type="button" className={styles.plageAction}

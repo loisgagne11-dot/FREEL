@@ -322,9 +322,15 @@ export function Obligations({ annee, onAnnee }: ProprietesObligations = {}) {
           titre="À faire et à venir"
           resume={<ResumeReplie toutes={toutes} aFaire={liste.aFaire} />}
           actions={(
+            <>
+            {/* « 6 échéances d’ici décembre » (maquette `obligations`) : la
+                carte dépliée ne disait pas combien elle en portait, ni
+                jusqu'où (contrôle du lot 30). */}
+            <CompteDesEcheances aFaire={liste.aFaire} />
             <button type="button" className={ob.saisir} onClick={() => setSaisie({ initiale: null })}>
               + Saisir
             </button>
+            </>
           )}
         >
           <ListeObligations
@@ -441,6 +447,22 @@ export function Obligations({ annee, onAnnee }: ProprietesObligations = {}) {
  * se range par palier depuis le 29/11, et sa première ligne peut venir après
  * une limite plus proche d'un palier suivant.
  */
+function CompteDesEcheances({ aFaire }: { readonly aFaire: readonly Obligation[] }) {
+  const limites = aFaire
+    .map(etapeQuiAttend)
+    .flatMap((e) => (e === null || e.limite.statut === 'refuse' ? [] : [e.limite.valeur]))
+    .sort();
+  const derniere = limites[limites.length - 1];
+  if (aFaire.length === 0) return null;
+  const mois = derniere === undefined ? ''
+    : ` d’ici ${new Date(`${derniere}T00:00:00Z`).toLocaleDateString('fr-FR', { month: 'long', timeZone: 'UTC' })}`;
+  return (
+    <span className={ob.compte}>
+      {aFaire.length} échéance{aFaire.length > 1 ? 's' : ''}{mois}
+    </span>
+  );
+}
+
 function ResumeReplie({ toutes, aFaire }: { readonly toutes: readonly Obligation[]; readonly aFaire: readonly Obligation[] }) {
   const du = duSaisi(toutes);
   const prochaine = aFaire

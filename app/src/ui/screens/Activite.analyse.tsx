@@ -267,6 +267,13 @@ function CarteBenefice(
                   {avantImpot && b.valeur.avantImpot !== null && (
                     <> <strong>◇ Avant impôt&nbsp;:</strong> {b.valeur.avantImpot}</>
                   )}
+                  {/* L'autre face de « Réparti » (maquette `analyse-periodes`) :
+                      sur un mois ou un trimestre au versement libératoire, rien
+                      n'est réparti — le net est exact, et l'écran le dit. Il ne
+                      le disait pas (contrôle du lot 30). */}
+                  {(periode.pas === 'trimestre' || periode.pas === 'mois') && b.statut === 'publie' && !avantImpot && (
+                    <> <strong>● Calcul exact</strong> au versement libératoire.</>
+                  )}
                   {repartie && (
                     <> <strong>◇ Réparti&nbsp;:</strong> l’impôt au barème et la CFE sont annuels&nbsp;; sur un
                       {periode.pas === 'mois' ? ' mois' : ' trimestre'}, ils sont répartis au prorata de l’encaissé.</>

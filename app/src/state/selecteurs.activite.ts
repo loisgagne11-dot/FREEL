@@ -47,7 +47,7 @@ import {
   calendrierDuMois, chargeDuMois, joursDuMois, planDeCharge
 } from '../domain/calculs/activite';
 import type { ChargeDuMois, PlanDeCharge, SourceCharge } from '../domain/calculs/activite';
-import { delaisParClient, type DelaiClient } from '../domain/calculs/activite';
+import { congeEnConflit, congePris, delaisParClient, type CongePose, type DelaiClient } from '../domain/calculs/activite';
 import type { DateISO, Euros, Mois, Resolution } from '../domain/types';
 import { euros } from '../domain/types';
 import type { Faits, Mission } from './schema';
@@ -181,11 +181,12 @@ export function etatActivite(
   const charge = chargeDuMoisPlanifiee(faits, m)
     ?? chargeDuMois(faits.recettes, tarifsParClient(faits), m);
   const annee = m.slice(0, 4);
+  const pris = congesPris(faits);
 
   return {
     mois: m,
-    calendrier: calendrierDuMois(m, faits.conges),
-    plan: planDeCharge(m, faits.conges, charge.jours),
+    calendrier: calendrierDuMois(m, pris),
+    plan: planDeCharge(m, pris, charge.jours),
     sourceCharge: charge.source,
     recettesSansTarif: charge.recettesSansTarif,
     missions: lignesDeMission(faits),
@@ -199,7 +200,7 @@ export function etatActivite(
     poidsClients: poidsParClient(faits, Number(m.slice(0, 4))),
     // Somme des QUOTITÉS : deux demi-journées valent un jour, et compter les
     // entrées en donnerait deux.
-    congesDeLAnnee: faits.conges
+    congesDeLAnnee: pris
       .filter((c) => c.date.startsWith(annee))
       .reduce((s, c) => s + c.quotite, 0)
   };
@@ -442,6 +443,47 @@ export function planningDuMois(
   return planningDesDates(faits, dates, zone);
 }
 
+/**
+ * Les congés PRIS : les congés posés, moins ce que le travail saisi a repris.
+ * La seule source des compteurs de congé (plan de charge, clôture, missions,
+ * solde de l'année) ; le posé ne sert plus qu'à arrêter le rythme.
+ */
+export function congesPris(faits: Faits, zone: ZoneFeries = 'general'): CongePose[] {
+  if (faits.conges.length === 0) return [];
+  const { jours } = planningDesDates(faits, faits.conges.map((c) => c.date), zone);
+  return jours.map((j) => ({ date: j.date, quotite: j.conge })).filter((c) => c.quotite > 0);
+}
+
+/** Un jour posé en congé et travaillé (décision 35) : à trancher. */
+export interface CongeTravaille {
+  readonly date: DateISO;
+  /** Le congé posé — le fait, avant ce que le travail en reprend. */
+  readonly pose: number;
+  /** Le travail retenu ce jour-là, toutes missions confondues. */
+  readonly travail: number;
+  /** Les clients du travail, dans l'ordre du planning. */
+  readonly clients: readonly string[];
+}
+
+/**
+ * Les jours posés en congé que le travail saisi contredit. Lit le congé POSÉ
+ * dans les faits : le `conge` d'un jour du planning est déjà le congé PRIS, et
+ * un jour entièrement travaillé y vaut zéro — un détecteur qui le lirait ne
+ * verrait jamais le conflit.
+ */
+export function congesTravailles(faits: Faits, zone: ZoneFeries = 'general'): CongeTravaille[] {
+  if (faits.conges.length === 0) return [];
+  const { jours } = planningDesDates(faits, faits.conges.map((c) => c.date), zone);
+  return faits.conges.flatMap((c, i) => {
+    const j = jours[i];
+    if (j === undefined || !congeEnConflit(c.quotite, j.retenu)) return [];
+    return [{
+      date: c.date, pose: c.quotite, travail: j.retenu,
+      clients: j.parMission.filter((l) => l.retenu > 0).map((l) => l.nom)
+    }];
+  });
+}
+
 function planningDesDates(
   faits: Faits, dates: readonly DateISO[], zone: ZoneFeries
 ): PlanningPeriode {
@@ -530,7 +572,9 @@ function planningDesDates(
        * Le jour de la semaine ne dépend d'aucune mission. Il se lit sur la date.
        */
       weekEnd: JOURS_DE_REPOS.has(jourDeSemaine(date)),
-      conge: conges[date] ?? 0,
+      // Le congé PRIS, pas le posé : voir `congePris`. Le rythme, lui, s'est
+      // arrêté sur le posé (plus haut) — c'est ce qui évite toute boucle.
+      conge: congePris(conges[date] ?? 0, detail.reduce((s, d) => s + d.retenu, 0)),
       prevu: detail.reduce((s, d) => s + d.prevu, 0),
       retenu: detail.reduce((s, d) => s + d.retenu, 0),
       parMission: detail.map(({ creneaux: _positions, ...ligne }) => ligne),
@@ -929,7 +973,8 @@ export function moisEnChiffres(
      journées du PLANNING, qui sont un fait, là où celle du plan de charge est
      déduite d'un montant divisé par un tarif. Passer les jours facturés ici
      ferait exister un second taux d'occupation dans la même structure. */
-  const plan = planDeCharge(m, faits.conges, 0, zone);
+  const pris = congesPris(faits, zone);
+  const plan = planDeCharge(m, pris, 0, zone);
   const total = totaliserPrevisions(
     previsionDuMoisParMission(faits, m).map((p) => p.prevision), m
   );
@@ -987,7 +1032,7 @@ export function moisEnChiffres(
   // un jour, et les compter en donnerait deux. Même règle que `etatActivite`,
   // dont c'est la seule autre lecture.
   const annee = m.slice(0, 4);
-  const congesDeLAnnee = faits.conges
+  const congesDeLAnnee = pris
     .filter((c) => c.date.startsWith(annee))
     .reduce((s, c) => s + c.quotite, 0);
 

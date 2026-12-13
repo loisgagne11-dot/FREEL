@@ -1,4 +1,6 @@
 import { Suspense, lazy, useMemo } from 'react';
+import { useTelephone } from '../useTelephone';
+import { enK, graduationsDe } from '../graduations';
 import type { SujetATraiter } from '../../domain/calculs/aTraiter';
 import type { Faits } from '../../state/schema';
 import { activiteDeLAnnee } from '../../state/selecteurs.activite.annee';
@@ -88,6 +90,29 @@ export function DroiteDuHeros() {
 export function Cases({ sujets }: { readonly sujets: readonly SujetATraiter[] | null }) {
   const faits = useFaits((e) => e.faits);
   const t = useMemo(() => douzeMois(faits), [faits]);
+  const telephone = useTelephone();
+  const aFaire = (
+    <div className={styles.cellule}>
+      <Suspense fallback={<section className={styles.case} aria-busy="true" />}>
+        <ATraiter sujets={sujets} />
+      </Suspense>
+    </div>
+  );
+  /* Au téléphone, « À faire » suit « À déclarer, à payer » (maquette
+     `pilote-telephone`). Rendu dans CET ordre, et non replacé en CSS : un
+     `order` déplace la case pour l'œil seulement — le Tab et le lecteur
+     d'écran la lisaient encore après « Cette semaine » (avis du lot 30). */
+  if (telephone) {
+    return (
+      <div className={styles.grille}>
+        <CaseDouzeMois t={t} />
+        <CaseActivite />
+        <CaseEcheances />
+        {aFaire}
+        <CaseSemaine />
+      </div>
+    );
+  }
   return (
     <div className={styles.grille}>
       <CaseDouzeMois t={t} />
@@ -102,11 +127,7 @@ export function Cases({ sujets }: { readonly sujets: readonly SujetATraiter[] | 
       {/* Une cellule à part : la carte des décisions porte une règle de page
           (`grid-column: 1 / -1`, d'avant le lot 52) qui la sortirait de la
           grille et laisserait un trou à côté des échéances. */}
-      <div className={styles.cellule}>
-        <Suspense fallback={<section className={styles.case} aria-busy="true" />}>
-          <ATraiter sujets={sujets} />
-        </Suspense>
-      </div>
+      {aFaire}
     </div>
   );
 }
@@ -142,6 +163,7 @@ function CaseDouzeMois({ t }: { readonly t: TresorerieDouzeMois }) {
   const joursDuMois = new Date(Number(t.moisCourant.slice(0, 4)), Number(t.moisCourant.slice(5, 7)), 0).getDate();
   const xAuj = iAuj < 0 ? 0 : x(iAuj - 1 + jourDuMois / joursDuMois);
   const posAuj = iAuj < 0 ? null : (xAuj / LARGEUR) * 100;
+  const graduations = graduationsDe(bas, haut);
   return (
     <section className={styles.case} aria-labelledby="case-douze">
       <div className={styles.entete}>
@@ -160,12 +182,18 @@ function CaseDouzeMois({ t }: { readonly t: TresorerieDouzeMois }) {
           d'écran — l'axe ci-dessous est donc dessiné pour l'œil seulement. */}
       <div className={styles.graphe} aria-hidden="true">
         <svg className={styles.courbe} viewBox={`0 0 ${LARGEUR} ${HAUT}`} preserveAspectRatio="none">
+          {graduations.map((v) => (
+            <line key={v} className={styles.grille3} x1="0" x2={LARGEUR} y1={y(v)} y2={y(v)} />
+          ))}
           <path className={styles.aplat} d={aplat} />
           <line className={styles.reserve} x1="0" x2={LARGEUR} y1={y(reserve)} y2={y(reserve)} />
           {posAuj !== null && <line className={styles.auj} x1={xAuj} x2={xAuj} y1="0" y2={HAUT} />}
           {constates.length > 1 && <path className={styles.constate} d={trace(constates)} />}
           {prevuDepuis.length > 1 && <path className={styles.prevu} d={trace(prevuDepuis)} />}
         </svg>
+        {graduations.map((v) => (
+          <span key={v} className={styles.graduation} style={{ top: `${(y(v) / HAUT) * 120}px` }}>{enK(v)}</span>
+        ))}
         {posAuj !== null && <span className={styles.pastilleAuj} style={{ left: `${posAuj}%` }}>auj.</span>}
         <span className={styles.etiqReserve}>réserve <Montant>{eur(t.reserve)}</Montant></span>
         {t.pointBas !== null && (

@@ -53,6 +53,10 @@ function jourLisible(d: string): string {
   return `${jour === 1 ? '1ᵉʳ' : String(jour)} ${mois}`;
 }
 
+const jourDeSemaineLisible = (d: string): string =>
+  new Date(`${d}T00:00:00Z`).toLocaleDateString('fr-FR', { weekday: 'long', timeZone: 'UTC' });
+const capitale = (t: string): string => t.charAt(0).toUpperCase() + t.slice(1);
+
 const euro = (n: number): string =>
   `${new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 }).format(n)} €`;
 
@@ -194,6 +198,19 @@ export function formuler(sujet: SujetATraiter): SujetFormule {
           + 'qui coûte cher.',
         action: 'Saisir mes échéances'
       };
+
+    /* Décision 35 et sa planche (`direction/conge-travaille.html`). */
+    case 'conge-travaille': {
+      const client = texte(d['client']);
+      return {
+        intitule: sujet.nombre > 1
+          ? `${sujet.nombre} jours : congé ou travail ?`
+          : `${capitale(jourDeSemaineLisible(texte(d['date'])))} ${jourLisible(texte(d['date']))} : congé ou travail ?`,
+        contexte: `posé en congé, corrigé en journée${client !== '' ? ` chez ${client}` : ''}`
+          + (sujet.nombre > 1 ? ` · le premier le ${jourLisible(texte(d['date']))}` : ''),
+        action: 'Trancher'
+      };
+    }
 
     case 'tva-a-regulariser':
       return {

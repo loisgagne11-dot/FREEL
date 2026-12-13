@@ -985,7 +985,7 @@ describe('jeu de démonstration', () => {
     await utilisateur.click(screen.getByRole('button', { name: 'Charger un jeu de démonstration' }));
 
     // La confirmation annonce le contenu, et rien n'est encore écrit.
-    expect(await screen.findByText(/recette\(s\)/)).toBeTruthy();
+    expect(await screen.findByText(/Cette sauvegarde contient/)).toBeTruthy();
     expect(useFaits.getState().faits.soldeInitial).toBe(4242);
   });
 

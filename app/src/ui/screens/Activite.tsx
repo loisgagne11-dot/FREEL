@@ -8,7 +8,7 @@ import type { RetourDuGeste } from './Activite.pinceau';
 import { dateDuJour, moisCourant } from '../../state/selecteurs';
 import {
   type MoisEnChiffres as ChiffresDuMois,
-  craDuMoisParMission, etatActivite, moisEnChiffres, planningDeLaSemaine, planningDuMois
+  congesTravailles, craDuMoisParMission, etatActivite, moisEnChiffres, planningDeLaSemaine, planningDuMois
 } from '../../state/selecteurs.activite';
 import { VueSemaine } from '../components/VueSemaine';
 import { MoisEnChiffres } from '../components/MoisEnChiffres';
@@ -28,6 +28,7 @@ import { Sheet } from '../components/Sheet';
 import { dateCourte, formaterJours, moisLong } from '../format';
 import { decalerMois } from '../../domain/calculs/periode';
 import styles from './Activite.module.css';
+import { CongesATrancher } from './Activite.aTrancher';
 import { useRoute } from '../useRoute';
 import { moisDuPlanningVise, viseUnPlanning } from '../adressePlanning';
 import { finDeVisibilite } from '../../domain/calculs/carnetDeCommandes.echeance';
@@ -367,6 +368,9 @@ export function Activite({ mois: moisChoisi, onMois }: ProprietesActivite = {}) 
     () => planningDeLaSemaine(faits, ancreSemaine), [faits, ancreSemaine]
   );
   const planningMois = useMemo(() => planningDuMois(faits, mois), [faits, mois]);
+  // Décision 35 : les jours posés en congé ET travaillés, à trancher.
+  const conflits = useMemo(() => congesTravailles(faits), [faits]);
+  const aTrancher = useMemo(() => new Set<string>(conflits.map((c) => c.date)), [conflits]);
   const chiffres = useMemo(() => moisEnChiffres(faits, mois), [faits, mois]);
   const cras = useMemo(() => craDuMoisParMission(faits, mois), [faits, mois]);
 
@@ -783,6 +787,8 @@ export function Activite({ mois: moisChoisi, onMois }: ProprietesActivite = {}) 
                   />
                 </Suspense>
 
+                <CongesATrancher conflits={conflits} />
+
                 {/* Les gestes du pinceau sont délégués ici, pour les deux vues :
                     voir `Activite.geste`. */}
                 <div className={pinceau !== null ? styles.auPinceau : undefined} {...geste.proprietes}>
@@ -795,6 +801,7 @@ export function Activite({ mois: moisChoisi, onMois }: ProprietesActivite = {}) 
                         aujourdhui={dateDuJour()}
                         onBasculer={ouvrirEditeur}
                         apercu={geste.apercu}
+                        aTrancher={aTrancher}
                       />
                     </Suspense>
                   )
@@ -804,6 +811,7 @@ export function Activite({ mois: moisChoisi, onMois }: ProprietesActivite = {}) 
                       aujourdhui={dateDuJour()}
                       onBasculer={ouvrirEditeur}
                       apercu={geste.apercu}
+                      aTrancher={aTrancher}
                       onRevenirAuRythme={() => {
                         const n = retirerAjustements(semaine.jours.map((j) => j.date));
                         // L'effet se voit — la grille change sous les yeux — mais

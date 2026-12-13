@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { motPour, nombreDe } from '../pluriel';
 import { useToast } from '../components/Toasts';
 import { instantaneAvantRemplacement, useFaits } from '../../state/store';
 import { dateDuJour } from '../../state/selecteurs';
@@ -109,7 +110,7 @@ export function Donnees(
     const { restaurerPieces } = await import('../../infra/justificatifs.archive');
     const bilan = await restaurerPieces(lue, stockage);
     const refus = avecLesFaits ? await adopter(lue.faits) : null;
-    const pieces = `${bilan.ajoutees}\u00a0pièce(s) ajoutée(s), ${bilan.dejaPresentes} déjà présente(s)`;
+    const pieces = `${bilan.ajoutees}\u00a0${motPour(bilan.ajoutees, 'pièce')} ${motPour(bilan.ajoutees, 'ajoutée')}, ${bilan.dejaPresentes} déjà ${motPour(bilan.dejaPresentes, 'présente')}`;
     signaler(refus ?? (avecLesFaits ? `Archive restaurée : ${pieces}.` : `${pieces}.`));
     setRefusPieces(bilan.refusees.length > 0 ? bilan.refusees : null);
     setARestaurer(null);
@@ -355,10 +356,10 @@ export function Donnees(
                   )
                   : (
                     <p>
-                      Cette sauvegarde contient <strong>{aRestaurer.resume.recettes}</strong> recette(s),
-                      {' '}<strong>{aRestaurer.resume.depenses}</strong> dépense(s),
-                      {' '}<strong>{aRestaurer.resume.missions}</strong> mission(s) et
-                      {' '}<strong>{aRestaurer.resume.clients}</strong> client(s).
+                      Cette sauvegarde contient <strong>{aRestaurer.resume.recettes}</strong> {motPour(aRestaurer.resume.recettes, 'recette')},
+                      {' '}<strong>{aRestaurer.resume.depenses}</strong> {motPour(aRestaurer.resume.depenses, 'dépense')},
+                      {' '}<strong>{aRestaurer.resume.missions}</strong> {motPour(aRestaurer.resume.missions, 'mission')} et
+                      {' '}<strong>{aRestaurer.resume.clients}</strong> {motPour(aRestaurer.resume.clients, 'client')}.
                     </p>
                   )}
                 {aRestaurer.origine !== 'archive' && (
@@ -429,7 +430,7 @@ export function Donnees(
       {refusPieces !== null && (
         <div className={styles.confirmation} role="alert">
           <p>
-            {refusPieces.length} pièce(s) de l’archive n’ont pas été restaurées&nbsp;:
+            {nombreDe(refusPieces.length, 'pièce')} de l’archive n’ont pas été restaurées&nbsp;:
           </p>
           <ul className={styles.listeRefus}>
             {refusPieces.map((r) => <li key={`${r.nomFichier}-${r.motif}`}>{r.nomFichier} — {r.motif}</li>)}
@@ -642,9 +643,9 @@ function ConfirmationArchive(
     <>
       <p>
         Cette archive du {dateCourte(archive.produiteLe.slice(0, 10))} contient
-        {' '}<strong>{resume.recettes}</strong> recette(s), <strong>{resume.depenses}</strong> dépense(s),
-        {' '}<strong>{resume.missions}</strong> mission(s), <strong>{resume.clients}</strong> client(s)
-        {' '}et <strong>{archive.pieces}</strong> justificatif(s).
+        {' '}<strong>{resume.recettes}</strong> {motPour(resume.recettes, 'recette')}, <strong>{resume.depenses}</strong> {motPour(resume.depenses, 'dépense')},
+        {' '}<strong>{resume.missions}</strong> {motPour(resume.missions, 'mission')}, <strong>{resume.clients}</strong> {motPour(resume.clients, 'client')}
+        {' '}et <strong>{archive.pieces}</strong> {motPour(archive.pieces, 'justificatif')}.
       </p>
       <p className={styles.explication}>
         «&nbsp;Tout remplacer&nbsp;» restaure d’abord les justificatifs, puis
@@ -653,7 +654,7 @@ function ConfirmationArchive(
         le geste quand tu changes de navigateur. Aucun justificatif d’ici n’est
         jamais supprimé.
         {archive.orphelines > 0 && (
-          <> Si tu remplaces tout, {archive.orphelines} justificatif(s) déposé(s) ici
+          <> Si tu remplaces tout, {nombreDe(archive.orphelines, 'justificatif')} {motPour(archive.orphelines, 'déposé')} ici
           ne correspondront plus à aucun fait&nbsp;: ils restent conservés, mais
           détachés.</>
         )}

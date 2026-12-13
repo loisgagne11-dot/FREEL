@@ -300,26 +300,8 @@
   white-space: nowrap;
 }
 
-/* LES CONTRÔLES NATIFS À LA MAIN DE L'ÉCRAN (lot 40 quinquies). Le bouton
-   « Choisir un fichier » et la flèche de la liste « Non précisé » gardaient
-   l'allure du système — gris, carrés, 22 px de haut — au milieu de boutons en
-   pilule de 44 px : la capture du Relevé les faisait lire comme des restes.
-   Limité au Relevé, que le contrôle visuel a relevé : étendu à toute
-   l'application, il toucherait des listes qu'aucune capture n'a relues. */
-.carte input[type='file']::file-selector-button {
-  min-height: 44px;
-  margin-right: 10px;
-  padding: 0 16px;
-  border-radius: 999px;
-  border: 1px solid var(--line-2);
-  background: var(--panel);
-  color: var(--text);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.carte input[type='file']::file-selector-button:hover { border-color: var(--green); }
+/* Le bouton « Choisir un fichier » est stylé pour toute l'application dans
+   `styles/base.css` (lot 30) ; la flèche de la liste reste ici. */
 
 .champCompte select {
   appearance: none;

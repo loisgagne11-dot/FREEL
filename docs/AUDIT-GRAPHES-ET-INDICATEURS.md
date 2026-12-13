@@ -1337,7 +1337,9 @@ l'élément va. Une ligne « ⬜ » n'est pas rangée : le lot n'est pas fini.
 | Vert / ambre dans les graphes | Vert = « à toi » (courbe du solde, entrées), ambre = seuil (réserve, point bas) : la maquette `tresorerie.html` fait de même ; aucun état n'est une série | ✅ |
 | Texte de graphique à 390 px | `verifier:graphes` mesure le rendu (corps × échelle du SVG) sur sept écrans, deux thèmes : plus rien sous 12 px hors `data-axe` (étiquettes d'axe). Remontés à 12 : repères du Pilote, valeurs de la frise des missions, carte du flux, « mois en chiffres », capacités de la vue Année | ✅ |
 | Enveloppes en liste, pas de donut | Aucun donut dans le code (l'anneau de `AnneauSeuil` jauge un seuil, pas une répartition) ; la Trésorerie est en liste depuis le lot 49 | ✅ |
-| Calendrier du planning (cases de 8 à 11 px), listes, pastilles d'état | **Hors graphique** : reportés au lot 30 (contrôle visuel final) | ⬜ lot 30 |
+| Calendrier du planning (cases de 8 à 11 px), listes, pastilles d'état | **Hors graphique** : plancher de 10 px (la plus petite taille des maquettes), mesuré sur tout texte HTML par `verifier:accessibilite` | ✅ lot 30 (12/12) — à 390 px, chevauchements à relire en vue mois (voir la liste de sortie) |
+| « · N à trancher » à l'en-tête du planning (semaine et mois) — jours posés en congé ET travaillés | Décision 35 : `congesTravailles` (lit le congé POSÉ), une source pour l'en-tête, les cases cerclées, le bandeau et « À faire » | ✅ lot 30 (12/12) |
+| Jours de congé du mois (plan de charge, en-tête du planning, clôture, missions) et congés de l'année ; dénominateur de l'occupation | **Faux, corrigé au lot 30** : un jour posé en congé PUIS travaillé (correction saisie) comptait comme congé et sortait du dénominateur — « dont 2 de congé » pour un seul dessiné. Une source : `congesPris` (`congePris(posé, travail) = min(posé, 1 − travail)`), le posé n'arrête plus que le rythme | ✅ lot 30 (12/12) — tests nommés, mutation faite |
 
 ### Lot 55 — nombres ajoutés ou déplacés (4/12)
 
@@ -1570,3 +1572,13 @@ Une source : `casesDeDeclaration` (`domain/calculs/casesDeDeclaration.ts`), lue 
 | Cotisations provisionnées et déclaration URSSAF du mois d'encaissement | Pilote, Obligations | Sur le reçu | Sur le hors-taxes une fois la TVA à ta charge fixée : elles baissent, le versable monte (test nommé) |
 | Date du passage à la TVA et jauge d'assujettissement | Trésorerie › seuils, Réglages | Sur les encaissements | Une base, `encaissementsRecus`, au **reçu** : le geste posé sur la recette qui fait franchir ne recule ni le passage ni la jauge (test nommé) |
 | Facturé à l'émission (Activité « réalisé », Argent « chiffre par mois », facturé par mission) | Activité, Argent | Montant du document | **Inchangé, volontairement** : il dit ce que le document facture ; le chiffre d'affaires encaissé, lui, est hors taxes |
+
+## Lot 30 (12/12) — nombres ajoutés ou rendus exacts
+
+| Nombre lu à l'écran | Source | État |
+|---|---|---|
+| Graduations du graphe « Ton disponible, douze mois devant » (Pilote) — au plus trois, pas ronds, Mono 12 px | `ui/graduations.ts` (`graduationsDe`), sur le même `bas`/`haut` que la courbe | ✅ tests nommés |
+| « N échéances d’ici <mois> » (Obligations, « À faire et à venir ») | `liste.aFaire` et la dernière limite publiée de `etapeQuiAttend` | ✅ test |
+| « à déposer avant le … » (volet de la CA12) | `limiteCa12` — date **publiée** seulement ; une date calculée reste sur la frise | ✅ test |
+| « dont TVA à ta charge » sur la ligne d'une facture — au centime, comme au volet | `partsDe(r).tva`, `eurExact` | ✅ |
+| « ● Calcul exact au versement libératoire » (Analyse, mois ou trimestre) | `b.statut === 'publie'` sur une période infra-annuelle | ✅ test |

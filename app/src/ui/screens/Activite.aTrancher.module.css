@@ -1,0 +1,21 @@
+/* Planche `direction/conge-travaille.html` : bandeau ambre, choix à deux
+   boutons, chacun avec sa conséquence. */
+.bandeau { display: flex; flex-direction: column; gap: 8px; margin: 0 0 12px; }
+.conflit {
+  display: flex; flex-direction: column; gap: 10px; align-items: flex-start;
+  padding: 12px 14px; border-radius: 14px; background: var(--amber-soft);
+}
+.texte { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--text); }
+.choix { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+.option {
+  display: flex; flex-direction: column; gap: 6px; align-items: flex-start;
+  padding: 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel);
+}
+.aide { margin: 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.action {
+  min-height: 44px; padding: 0 16px; border-radius: 999px;
+  border: 1px solid var(--line-2); background: var(--panel); color: var(--text);
+  font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer;
+}
+.action:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.plein { background: var(--green); border-color: var(--green); color: var(--on-accent); }

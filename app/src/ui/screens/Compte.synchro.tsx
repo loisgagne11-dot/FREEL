@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { nombreDe } from '../pluriel';
 import { VERSION_SCHEMA, type Faits } from '../../state/schema';
 import { completerFaits } from '../../state/schema.migrations';
 import type { BaseSynchro } from '../../infra/synchro.appareil';
@@ -63,7 +64,7 @@ const ANOMALIES: Readonly<Record<Extract<EtatSynchroAppareil, { phase: 'anomalie
     + 'cet appareil sur le compte » le remplace, si c’est ce que tu veux.'
 };
 
-const resume = (f: Faits) => `${f.recettes.length} recette(s), ${f.depenses.length} dépense(s), ${f.clients.length} client(s)`;
+const resume = (f: Faits) => `${nombreDe(f.recettes.length, 'recette')}, ${nombreDe(f.depenses.length, 'dépense')}, ${nombreDe(f.clients.length, 'client')}`;
 
 /**
  * Les deux côtés ont changé depuis la dernière synchronisation — ou cet

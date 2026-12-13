@@ -97,9 +97,9 @@ export function jourCa3(moisDepot: Mois, nomExploitant: string, codePostal: stri
   if (initiale === null) {
     return {
       statut: 'refuse',
-      // Demandé dans le dossier de la TVA, sous Obligations : Réglages n'a
-      // pas (encore) ce champ, et y renvoyer promettait un réglage absent.
-      motif: 'Indique ton nom de famille dans le dossier de la TVA, sous Obligations : le jour de dépôt '
+      // Au Profil, son seul champ depuis le lot 30 (maquette
+      // `reglages-facturation`) : le dossier de la TVA n'en a plus, il y mène.
+      motif: 'Indique ton nom de famille dans Réglages, au profil : le jour de dépôt '
         + 'dépend de son initiale (de A à H, ou de I à Z).'
     };
   }
