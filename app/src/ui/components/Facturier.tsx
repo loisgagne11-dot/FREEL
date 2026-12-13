@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { useFaits } from '../../state/store';
 import { ajouterRecette, annulerRecette, attacherJustificatifRecette, consignerRelance, definirLienRecette, encaisserRecette, marquerEnvoyee, supprimerBrouillon } from '../../state/ecritures.recettes';
 import { brouillonsDeFacture, emetteurDe, etatFacturier, numeroSuivant } from '../../state/selecteurs.facture';
+import { numeroQuiCouvre } from '../../state/selecteurs.brouillon';
 import { dernierModeDeReglement } from '../../state/selecteurs.encaissement';
 import type { EcartDeFacturation } from '../../domain/calculs/brouillon';
 import { euros, ratio } from '../../domain/types';
@@ -1441,7 +1442,7 @@ function BrouillonDuMois(
     // Relu dans le magasin, pas dans le rendu : un second clic parti avant que
     // l'écran ne se redessine émettait une deuxième facture numérotée pour le
     // même mois — et le livre ne s'efface pas.
-    const couvert = brouillonsDeFacture(useFaits.getState().faits, b.mois).find((x) => x.cle === b.cle)?.dejaEmise ?? null;
+    const couvert = numeroQuiCouvre(useFaits.getState().faits, b.mois, b.cle);
     if (couvert !== null) { signaler(`Ce mois est déjà facturé (${couvert}).`); return; }
     const suite = numeroSuivant(faits, { emiseLe: dateDuJour(), moisFacture: b.mois });
     if (suite.statut === 'refuse') { signaler(suite.motif); return; }

@@ -64,6 +64,18 @@ export function brouillonsDeFacture(
   return brouillonsDuMois(m, lignes, couverturesDuMois(faits, m, lignes));
 }
 
+/**
+ * Le numéro qui couvre déjà ce brouillon, ou `null` s'il reste à émettre.
+ *
+ * Lu au moment d'écrire, par les deux chemins d'émission : l'éditeur lit son
+ * brouillon une fois, à l'ouverture, et un onglet resté ouvert — ou le
+ * bouton « précédent » — émettait une seconde facture numérotée pour un mois
+ * que l'autre onglet venait de facturer.
+ */
+export function numeroQuiCouvre(faits: Faits, m: Mois, cle: string): string | null {
+  return brouillonsDeFacture(faits, m).find((b) => b.cle === cle)?.dejaEmise ?? null;
+}
+
 /** Une ligne du planning valorisée, et les tarifs qui l'ont valorisée. */
 export type LigneValorisee = LigneDeBrouillon & {
   /** Voir `tarifsDesJoursRetenus` : ce qui dit un écart en journées sans l'inventer. */

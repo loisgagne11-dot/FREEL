@@ -1588,3 +1588,10 @@ Une source : `casesDeDeclaration` (`domain/calculs/casesDeDeclaration.ts`), lue 
 | Clôture, étape 3 : « émise X €, le planning dit Y € » et l'écart signé ; brouillon déjà enregistré signalé | `brouillonsDeFacture` (`ecart`), `clotureDuMois.brouillonsEnregistres` | ✅ lot 30 bis (12/12) |
 | Obligations : « N échéances d’ici <mois> [<année>] » — l'année quand la limite tombe une autre année | `CompteDesEcheances` | ✅ lot 30 bis (12/12) |
 | Simulateurs, carte de l'impôt : chiffre d'affaires prérempli, et « Impôt estimé » affiché dès l'arrivée | `caEncaisseAnnee` (la source du comparateur), dérivé tant que rien n'est tapé — suit l'année choisie | ✅ lot 30 bis (13/12) — test nommé |
+
+## 13/12 — Lot 71 : l'écart facturé / planning n'a plus qu'un sens
+
+| Nombre | Où il se lit | Avant | Après |
+|---|---|---|---|
+| Écart du brouillon (mode FREEL) | Factures, carte « La facture de <mois> » ; Activité, clôture, « Déjà émises, à revoir » | Planning − facturé, calculé par le brouillon sur le nom exact du payeur | **Facturé − planning**, l'écart des lignes (`ecartAvecLePlanning`), comme sous les lignes du mode externe. La clôture affiche donc « −7 000 € » là où elle affichait « +7 000 € » pour du travail non facturé ; la phrase de la carte de la facture ne change pas de sens |
+| « Déjà émise » d'un brouillon | Factures, clôture, « À faire » | Facture au nom exact du payeur | Toute facture que la répartition des lignes reconnaît : payeur, payeur de plage, client opérationnel — une reprise au nom du client final couvre le mois |

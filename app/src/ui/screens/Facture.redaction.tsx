@@ -34,6 +34,7 @@ import { useId, useMemo, useState } from 'react';
 import { useFaits } from '../../state/store';
 import { dateDuJour } from '../../state/selecteurs';
 import { ajouterRecette, emettreBrouillon, enregistrerBrouillon } from '../../state/ecritures.recettes';
+import { numeroQuiCouvre } from '../../state/selecteurs.brouillon';
 import {
   brouillonsDeFacture, destinataireDe, emetteurDe, etatFacture, numeroSuivant
 } from '../../state/selecteurs.facture';
@@ -245,6 +246,14 @@ export function NouvelleFacture(
 
   function emettre(): void {
     if (!emissionPossible) return;
+    if (depuisBrouillon !== null && repris !== null) {
+      const couvert = numeroQuiCouvre(useFaits.getState().faits, depuisBrouillon.mois, repris.cle);
+      if (couvert !== null) {
+        setGarde(`Ce mois est déjà facturé (${couvert}) : une seconde facture le compterait deux fois. `
+          + 'Si elle existe vraiment, rédige-la depuis « Nouveau › Facture ».');
+        return;
+      }
+    }
     if (idBrouillon !== null) {
       // Le brouillon devient la facture, sous son identifiant : voir `emettreBrouillon`.
       const motif = emettreBrouillon(idBrouillon, {
