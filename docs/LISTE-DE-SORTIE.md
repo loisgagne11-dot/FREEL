@@ -166,6 +166,9 @@ Le propriétaire a validé le 14/12 les deux planches (`indicateurs.html`, `synt
    - Une phrase et le détail montrent « versé à toi », pour que la courbe du disponible se réconcilie avec les barres.
    - La légende est à réécrire.
 3. **Dépenses du mois en cours : double compte.** La moyenne entière s'ajoute à ce qui est déjà payé ce mois-ci. Dans le graphe, l'attendu vaut max(0, moyenne − déjà payé). Corriger aussi `projeterDisponible` change le tenable : conseiller d'abord.
+   - **T1 ✅ FAIT (b1e4b61).** `chargesActivite` (sans `pourToi`), `arrive` et `attendu` sur `MoisDeTresorerie` ; plein / hachuré ; détail Arrivé / Attendu, « Versé à toi », « en retard ». `sorties`, disponible et tenable inchangés, figés par `selecteurs.tresorerie.flux.test.ts`.
+   - **T1 bis, en cours.** Le conseiller a validé la correction : une source unique pour le reste attendu des dépenses du mois courant, lue par `projeterDisponible` ET `moisPrevus` ; `sorties` du mois courant = arrivé + reste attendu. **Le tenable de la démonstration baisse moins** (l'écart vaut le déjà payé du mois, plafonné à la moyenne) : les gels se réécrivent délibérément.
+   - Non bloquant, « laid », d'avant le lot : `--c-impot` et `--c-cfe` se confondent dans le thème calme (ΔE 14,8 < 15). À voir au contrôle visuel : la pastille hachurée de 4 px des mois futurs (75 € de dépenses moyennes) et la vue Année de l'Analyse.
 4. **T2 : ne rien deviner du libellé** (règle de sécurité 2).
    - Lister tous les débits non rapprochés du mois, un geste par ligne, jamais précoché. Ceux qui ont le montant d'une échéance ou d'une dépense ouverte passent en dernier.
    - Proposer aussi « Mis de côté pour l'impôt ».

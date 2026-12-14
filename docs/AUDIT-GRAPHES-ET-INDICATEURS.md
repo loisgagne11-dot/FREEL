@@ -1655,6 +1655,8 @@ Faux, à corriger dans ce lot :
 | J4 ✅ | Simulateurs : « Barème progressif 0 € » et « Impôt estimé 373 € » pour le même revenu | La carte applique la décote par `impotDuFoyer`, ligne « Décote » affichée. Test et mutation |
 | J5 ✅ | Le résultat net de l'exercice s'affichait exact alors que son statut est `hypothese` | « ◇ Estimé : un taux de 2026 n'est pas encore publié… ». Test et mutation |
 | J6 ✅ | « soit 3 013 € par mois, de janvier à juin » divisait par six un juin entamé | « …, le mois en cours compté entier » |
+| J7 ✅ | Retour du propriétaire : les barres de sorties des deux graphes (Trésorerie, Analyse › Année) comptaient « pour toi » comme une charge, et ne distinguaient pas l'arrivé de l'attendu | T1 : nouveau nombre `chargesActivite` (charges + dépenses + impôt mis de côté + autres débits, **jamais** le versé), seul dessiné ; mois clos en plein, mois futurs hachurés, mois courant les deux. « Versé à toi » se lit dans le détail du mois, sous « Net de l'activité ». Les barres des deux graphes ne montrent donc plus le même nombre que la colonne « sorties » du tableau et du rapport, qui garde le versé. Tests et six mutations |
+| J8 — en cours | Mois courant : la projection retire la moyenne des dépenses entière alors que le solde a déjà payé une partie | T1 bis : une source pour le reste attendu, max(0, moyenne − déjà payé), lue par la courbe et les barres |
 
 ### Lisibilité — ce que la planche doit trancher
 
