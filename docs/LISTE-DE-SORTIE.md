@@ -151,7 +151,59 @@ lot 43 (la banque passe sous Trésorerie au lot 51).
 
 ### Lot 71 — Les restes (tri du 13/12)
 
-#### Lot 70 — demandes et décisions du propriétaire, 14/12 après-midi (à lire en premier)
+#### Lot 70 — plan d'implémentation (14/12, « OK implémente tout ce qu'on s'est dit »)
+
+Le propriétaire a validé le 14/12 les deux planches (`indicateurs.html`, `synthese.html`) et les corrections des graphiques : « OK implémente tout ce qu'on s'est dit ». Cela vaut **oui à toutes les questions** des deux planches et de la carte « Rémunération », telles que dessinées. Ne pas les reposer.
+
+**Suite immédiate** : avis critique de l'expert métier sur T1 à T4, demandé par le propriétaire ; puis **T0**, qui libère de la place dans le paquet d'entrée (79,84 / 80 Ko) en rendant un module chargé à la demande, sans jamais relever le budget. Quatre tranches, dans l'ordre ; une tranche est commitée et poussée avant la suivante :
+
+**Avis critique de l'expert métier (14/12) : GO avec réserves.** À intégrer, dans cet ordre de valeur :
+
+1. **Faux d'avant le lot, à prouver par un test puis à corriger AVANT T1 (conseiller d'abord).** Le planning du mois compte deux fois une facture déjà émise ce mois-là. `encaissementsAttendusDetailles` (`selecteurs.pipeline.ts:146-172`) additionne la facture et le `montantRetenu` du même mois. Cela gonfle la projection, la provision d'impôt et le tenable.
+2. **T1 : ne pas modifier `sorties` en place.** Le rapport (`selecteurs.rapport.ts:53-61`), le tableau et « Net du mois » en ont besoin. Ajouter un champ « charges de l'activité », que `GrapheFlux` lit seul.
+   - Les mois PASSÉS sortent aussi le versé des barres (`moisConstate`, `selecteurs.tresorerie.ts:226`).
+   - Les sorties `autre` restent des charges ; les sorties `impot` vont dans « impôt ».
+   - Une phrase et le détail montrent « versé à toi », pour que la courbe du disponible se réconcilie avec les barres.
+   - La légende est à réécrire.
+3. **Dépenses du mois en cours : double compte.** La moyenne entière s'ajoute à ce qui est déjà payé ce mois-ci. Dans le graphe, l'attendu vaut max(0, moyenne − déjà payé). Corriger aussi `projeterDisponible` change le tenable : conseiller d'abord.
+4. **T2 : ne rien deviner du libellé** (règle de sécurité 2).
+   - Lister tous les débits non rapprochés du mois, un geste par ligne, jamais précoché. Ceux qui ont le montant d'une échéance ou d'une dépense ouverte passent en dernier.
+   - Proposer aussi « Mis de côté pour l'impôt ».
+   - **Garde contre le double comptage** d'une saisie manuelle et d'une ligne du relevé (`remunerationDuMois` et `soldeDerive` additionnent les deux) : « Ajouter un versement » ne s'offre que si aucun relevé ne couvre le mois. Un débit marqué alors qu'une saisie de même montant existe à ±5 jours propose de la remplacer.
+   - Les moyennes excluent les mois refusés, projetés et le mois en cours. Le versé moyen se divise par les seuls mois connus.
+5. **T3 : il n'y a pas d'entrée « Rapport » dans le menu.** Le rapport est un bouton « Rapport PDF » de l'Analyse, qui choisit n'importe quelle période passée.
+   - **Le garder.** La Synthèse est une page de plus, à date.
+   - Les sélecteurs existent pour chaque ligne : `rapportDeSynthese`, `poidsParClientEntre`, `delaiMedian`, `etatDuCarnet`, `comparaisonAnPasse`, `beneficeNetEntre` et `beneficeNetProjete`, `seuilsDeLAnnee`, `obligationsEntre`, `encoursParAnciennete`, `etatPilote` et `etatProjection`.
+   - Le CA HT ne se lit pas aux flux, qui sont TTC.
+   - Diviser par des mois entiers.
+   - Le résultat d'un mois au barème porte ◇.
+   - Retirer « tes attestations les confirment ».
+   - « Déclarations à jour » se tait si un dossier s'abstient.
+6. **HCSF 35 %.** La règle vise le crédit **immobilier des ménages**, sur les revenus AVANT impôt du foyer, toutes mensualités comprises. Elle ne vaut pas pour un prêt professionnel, et l'appliquer à un résultat après impôt est faux.
+   - Formulation : « Repère pour un crédit immobilier personnel : 35 % des revenus nets avant impôt du foyer, toutes mensualités et assurance comprises (HCSF). La banque retient tes avis d'imposition. »
+   - Le taux vit dans un barème daté et sourcé, sinon `hypothese`. Sinon, ne rien afficher.
+7. **T4 : renommer au cas par cas, jamais au `sed`.** « Bénéfice » reste là où il désigne l'imposable, et « en attente » est aussi un statut de facture.
+   - La planche se contredit : « héros inchangé » d'un côté, « Disponible aujourd'hui » de l'autre. Garder le héros tel quel et renommer ailleurs.
+   - Pour la progression N−1 : pas de pourcentage si `anPasse.debutActivite` n'est pas nul, et un refus sous douze mois d'activité.
+   - Retirer l'exemple « + 12 % » des captures.
+
+- **T1, graphiques des flux.** `moisPrevus` et `GrapheFlux`, communs à l'Analyse et à la Trésorerie :
+  - les sorties sans « pour toi » ;
+  - le réel en plein, le prévu en hachuré, le mois en cours en deux parts ;
+  - le détail du mois sépare « arrivé » et « attendu ».
+- **T2, carte « Rémunération ».**
+  - Toucher un mois ouvre son détail : les versements comptés, « Ajouter un versement » (mouvement du compte `versementASoi`), et les débits non rapprochés du relevé de ce mois, chacun avec « C'est un versement à moi » (`sansContrepartie = remuneration`).
+  - Une ligne de moyenne de la capacité des mois réels, et le versé moyen.
+- **T3, page Synthèse.**
+  - Route `#/synthese`, une page imprimable.
+  - Elle remplace le rapport dans le menu, et un lien en tête du Pilote y mène.
+  - Ses chiffres viennent des sélecteurs existants, sans aucun second calcul. Les nouveaux sont la part des clients, les périodes sur deux ans, la moyenne, le mois le plus bas et le repère des 35 % (HCSF, cité).
+- **T4, Pilote et noms.**
+  - Case « Ton année » au Pilote (P1), chargée à la demande.
+  - « À faire » : l'encours et le seuil de TVA prévu (P4, P5).
+  - L'occupation dit sa période (P7) ; un nom par notion et « HT » (P2, P3) ; le TJM pour l'objectif (P6) ; les sigles expliqués (P8).
+
+#### Lot 70 — demandes et décisions du propriétaire, 14/12 après-midi
 
 - **« Ce qui est entré et sorti » (Analyse) et « Ce qui entre et ce qui sort » (Trésorerie)** passent par le même calcul (`tresorerieDeLAnnee` / `moisPrevus`, `GrapheFlux`). Constat du propriétaire, mot pour mot : « décembre aucun sens », « il ne note pas ce qui est attendu et ce qui est réellement arrivé », « le "pour toi" n'a aucun sens comme valeur à soustraire », « des énormes dépenses tous les mois ». Correction proposée, **validée par son « OK go »** :
   - les sorties ne portent que les charges de l'activité (URSSAF, impôt, TVA, CFE, dépenses), jamais « pour toi » ni le versement tenable ;
