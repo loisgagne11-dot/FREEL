@@ -213,6 +213,37 @@ export function creerMoteur(ports: PortsSynchro): MoteurSynchro {
     return aJour(noterSynchronisation(ports.stockage, base.compte, version, faits, ports.maintenant()));
   }
 
+  /**
+   * Après un 401 sur une requête au compte : la session est renouvelée une
+   * fois, et la requête refaite avec elle : un jeton que l'horloge croit valide peut
+   * être refusé (révoqué, horloge de l'appareil en avance), et dire d'emblée
+   * « Reconnecte-toi » faisait ressaisir le mot de passe pour un jeton que le
+   * renouvellement aurait remplacé sans un mot. Toutes les requêtes du cycle
+   * passent par ici : la lecture seule renouvelée, un envoi refusé à 401
+   * redemandait la connexion quand même.
+   *
+   * Un renouvellement qui n'aboutit pas alors que la session est encore là n'a
+   * pas été REFUSÉ — le réseau a manqué : c'est « hors ligne », on réessaie.
+   *
+   * Appelée seulement APRÈS le 401, jamais autour de chaque requête : un
+   * passage de plus dans la file des promesses sur le chemin ordinaire
+   * décalait deux onglets l'un par rapport à l'autre, et le second se croyait
+   * en conflit avec le premier (`deux onglets du même navigateur`).
+   */
+  async function renouveler<R extends { readonly statut: string; readonly code?: number }>(
+    ctx: Extract<Contexte, { ok: true }>, r: R, requete: (c: Extract<Contexte, { ok: true }>) => Promise<R>
+  ): Promise<{ r: R; ctx: Extract<Contexte, { ok: true }> }> {
+    const neuve = await reprendreSession(ctx.config, ports.stockage, ports.verrou, delais.session, ctx.session);
+    if (neuve === null) {
+      return lireSession(ports.stockage) === null ? { r, ctx } : { r: { ...r, code: undefined, panne: 'reseau' }, ctx };
+    }
+    const c = { ...ctx, session: neuve };
+    return { r: await requete(c), ctx: c };
+  }
+
+  const refuseA401 = (r: { readonly statut: string; readonly code?: number }): boolean =>
+    r.statut === 'erreur' && r.code === 401;
+
   /** Un échec de requête : coupure (on réessaie), jeton refusé (on le dit), autre (on réessaie aussi). */
   function echec(
     r: { readonly motif: string; readonly code?: number; readonly panne?: 'reseau' | 'delai' }, aEnvoyer: boolean
@@ -257,15 +288,19 @@ export function creerMoteur(ports: PortsSynchro): MoteurSynchro {
     ctx: Extract<Contexte, { ok: true }>, faits: Faits, versionAttendue: number, tour: number
   ): Promise<EtatSynchroAppareil> {
     publier({ phase: 'envoi' });
-    const r = await pousserFaits(ctx.config, ctx.session, faits, VERSION_SCHEMA, versionAttendue);
-    if (r.statut === 'ok') return retenir(ctx.base, r.instantane.version, faits);
+    const pousser = (x: Extract<Contexte, { ok: true }>) => pousserFaits(x.config, x.session, faits, VERSION_SCHEMA, versionAttendue);
+    let r = await pousser(ctx);
+    let c = ctx;
+    if (refuseA401(r)) ({ r, ctx: c } = await renouveler(ctx, r, pousser));
+    if (r.statut === 'ok') return retenir(c.base, r.instantane.version, faits);
     if (r.statut === 'erreur') return echec(r, true);
     // Refusé : le compte a bougé entre la lecture et l'écriture. On RELIT —
     // `r.distant` vaut `null` aussi bien pour « plus de ligne » que pour
     // « relecture échouée », et les confondre dirait « effacé ailleurs » à tort.
-    const relu = await tirerFaits(ctx.config, ctx.session);
+    let relu = await tirerFaits(c.config, c.session);
+    if (refuseA401(relu)) ({ r: relu, ctx: c } = await renouveler(c, relu, (x) => tirerFaits(x.config, x.session)));
     if (relu.statut === 'erreur') return echec(relu, true);
-    return appliquer(ctx, relu.valeur, tour + 1);
+    return appliquer(c, relu.valeur, tour + 1);
   }
 
   /** La règle, appliquée à ce qu'on vient de lire. */
@@ -324,17 +359,7 @@ export function creerMoteur(ports: PortsSynchro): MoteurSynchro {
     }
     let lu = await tirerFaits(ctx.config, ctx.session);
     let c = ctx;
-    // Un 401 sur une session que l'horloge croit valide : on la renouvelle une
-    // fois avant de dire « Reconnecte-toi ». Le dire d'emblée faisait
-    // ressaisir le mot de passe pour un jeton que le renouvellement aurait
-    // remplacé sans un mot — un jeton révoqué, une horloge en avance.
-    if (lu.statut === 'erreur' && lu.code === 401) {
-      const neuve = await reprendreSession(ctx.config, ports.stockage, ports.verrou, delais.session, ctx.session);
-      if (neuve !== null) {
-        c = { ...ctx, session: neuve };
-        lu = await tirerFaits(c.config, neuve);
-      }
-    }
+    if (refuseA401(lu)) ({ r: lu, ctx: c } = await renouveler(ctx, lu, (x) => tirerFaits(x.config, x.session)));
     if (lu.statut === 'erreur') return echec(lu, local.modifie);
     return appliquer(c, lu.valeur);
   }
@@ -349,9 +374,10 @@ export function creerMoteur(ports: PortsSynchro): MoteurSynchro {
     choix: 'garder-ici' | 'prendre-compte', versionVue: number
   ): Promise<EtatSynchroAppareil> {
     return ports.verrou(VERROU_SYNCHRO, async () => {
-      const ctx = await contexte();
+      let ctx = await contexte();
       if (!ctx.ok) return publier(ctx.etat);
-      const lu = await tirerFaits(ctx.config, ctx.session);
+      let lu = await tirerFaits(ctx.config, ctx.session);
+      if (refuseA401(lu)) ({ r: lu, ctx } = await renouveler(ctx, lu, (x) => tirerFaits(x.config, x.session)));
       if (lu.statut === 'erreur') return echec(lu, true);
       // Le compte a encore bougé depuis la question : la réponse portait sur
       // un état qui n'existe plus. On repose la question, sur le nouvel état.
