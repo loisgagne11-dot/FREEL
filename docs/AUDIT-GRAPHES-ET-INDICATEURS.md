@@ -1649,7 +1649,7 @@ Faux, à corriger dans ce lot :
 
 | | Constat | Cause |
 |---|---|---|
-| J1 ? | Le solde retire une dépense payée depuis le compte **perso** (démo : 89 €) | Pas une erreur de calcul seule : un compte n'a pas de nature pro / perso, et le solde n'est pas tenu par compte. **Question au propriétaire** : une dépense payée de ta poche compte-t-elle au solde pro (tu te la rembourses) ou non ? |
+| J1 — tranché | Le solde retire une dépense payée depuis le compte **perso** (démo : 89 €) | **Décision du propriétaire (14/12)** : « Non, et on ne verra jamais de dépense depuis mon compte perso mais que du pro de toute façon. » Le calcul ne change pas. L'écart de 89 € n'existe que dans la démonstration, qui porte une dépense sur un compte perso. Si un jour une dépense perso devait être saisie, la règle est écrite : elle ne baisse pas le solde pro |
 | J2 ✅ | « moyenne des six derniers mois » à la Trésorerie, faux depuis le lot 71 | Devenu « moyenne d'un mois ordinaire » |
 | J3 ✅ | Comparaison N−1 : l'écran ne disait pas que l'an passé est une année de création (« 41 760 contre 7 440 » sur trois mois d'activité) | `PeriodeComparee.debutActivite` ; la carte le dit. Test et mutation |
 | J4 ✅ | Simulateurs : « Barème progressif 0 € » et « Impôt estimé 373 € » pour le même revenu | La carte applique la décote par `impotDuFoyer`, ligne « Décote » affichée. Test et mutation |

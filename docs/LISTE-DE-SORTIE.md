@@ -151,7 +151,30 @@ lot 43 (la banque passe sous Trésorerie au lot 51).
 
 ### Lot 71 — Les restes (tri du 13/12)
 
-#### État de reprise (14/12) — à lire en premier par la session qui reprend
+#### État de reprise du lot 70 (14/12, midi) — à lire en premier
+
+Le lot 71 est fusionné (#419). Le lot 70 est en cours : PR #420, en brouillon, branche `-lot70`. Le bloc suivant (lot 71) reste valable pour le reste.
+
+- **Fait** :
+  - l'analyse, dans `AUDIT-GRAPHES-ET-INDICATEURS.md`, section « Lot 70 » : liste A refaite (décisions D1 à D9), inventaire, justesse J1 à J6 (J2 à J6 corrigés avec test et mutation, J1 tranché par le propriétaire), propositions P1 à P11 ;
+  - un lien « C'est un achat : créer la dépense » sur une sortie du relevé qu'aucune écriture n'explique (demande du propriétaire, 14/12).
+- **Décisions du propriétaire (14/12)** :
+  - « Jours fériés » et « Corrigée le … » : validés ;
+  - inscriptions Supabase : restent ouvertes, voulu (« ça permet à d'autres personnes d'utiliser l'appli ») ;
+  - dépense depuis le compte perso : ne baisse pas le solde pro, et n'arrivera pas chez lui.
+- **Ensuite** :
+  - P10 en code, sans planche (les montants de « Rémunération » à 390 px) ;
+  - puis une seule planche dans `docs/design/direction/`, dans l'ordre de l'avis de l'expert métier : Pilote (P1 en tuiles sous le héros, P5 et P4 dans « À faire », P7), puis le bandeau lexique (P2, P3), l'Analyse (P6) et les Obligations (P8) ;
+  - P9 (retraite) attend le tableau URSSAF du CA minimal par trimestre en micro, par activité et par caisse : rien ne s'invente ;
+  - P11 se traite en retouches.
+- **Règles de l'expert pour la planche** :
+  - écrire « Résultat net après impôt », jamais « bénéfice » (qui désigne le bénéfice imposable) ;
+  - les seuils se jugent sur l'encaissé HT ;
+  - la progression sur N−1 se refuse si l'an passé manque, et reste en deux montants sans pourcentage pour une année de création ;
+  - le résultat net projeté porte « ◇ Estimé » ;
+  - au Pilote, en tuiles, chargées à la demande (budget d'entrée à 79,84 Ko).
+
+#### État de reprise (14/12) — lot 71
 
 La lignée de sessions est à sa limite (8/8) : le propriétaire relance à la main avec `docs/PROMPT-REPRISE.md`. Le bloc « 13/12, matin », plus bas, reste valable pour tout ce qu'il dit.
 

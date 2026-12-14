@@ -202,7 +202,7 @@ function CarteCapacite(
           <span><i className={tr.point} style={{ background: 'var(--green)' }} aria-hidden="true" />versé, à l’intérieur</span>
         </p>
       </div>
-      <p className={tr.sousTitre}>{portee} · ce que chaque mois te permettait de te verser</p>
+      <p className={tr.sousTitre}>{portee} · ce que chaque mois te permettait de te verser{etroit ? ', en milliers d’euros' : ''}</p>
       <div className={tr.capacite} ref={cadre} style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>
         {capacites.map((c, i) => {
           if (c.statut === 'refuse') {
@@ -223,7 +223,12 @@ function CarteCapacite(
           const futur = v.nature === 'projete';
           return (
             <div key={v.mois} className={tr.colonne}>
-              <span className={tr.valeurCapacite}><Montant>{etroit ? '' : enKiloEuros(v.capacite)}</Montant></span>
+              {/* Lot 70 (P10) : au téléphone, les montants manquaient — douze
+                  colonnes de 25 px ne tiennent pas « 3,6 k€ ». Le nombre seul, en
+                  milliers, et l'unité dite une fois dans le sous-titre. */}
+              <span className={etroit ? `${tr.valeurCapacite} ${tr.valeurCapaciteEtroite}` : tr.valeurCapacite}>
+                <Montant>{etroit ? enMilliers(v.capacite) : enKiloEuros(v.capacite)}</Montant>
+              </span>
               <span className={tr.barres} aria-hidden="true">
                 <span
                   className={`${tr.barreCapacite} ${futur ? tr.barreCapaciteFuture : ''}`}
@@ -256,4 +261,9 @@ function CarteCapacite(
       </p>
     </section>
   );
+}
+
+/** « 3,6 » : des milliers d'euros, à un chiffre après la virgule — l'unité est dite par le sous-titre. */
+function enMilliers(valeur: number): string {
+  return new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(Math.round(valeur / 100) / 10);
 }
