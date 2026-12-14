@@ -245,6 +245,10 @@ const VUES = [
   /* La vue Année, par son adresse : sans elle, aucune capture ne montrerait la
      capacité de versement, qui n'y vit plus que là. */
   { hash: '#/activite/analyse', nom: 'analyse-remuneration', attendre: 'h2:has-text("Rémunération")' },
+  /* Le détail d'un mois (lot 70, T2) : mai, que le relevé de la démonstration
+     couvre — ses versements, sans saisie offerte, et ses débits à trancher. */
+  { hash: '#/activite/analyse', nom: 'analyse-remuneration-mois', recharger: true, attendre: 'h2:has-text("Rémunération")',
+    clic: 'button[aria-haspopup="dialog"]:has-text("Mai :")', apres: '[role="dialog"]' },
   /* Le relevé n'avait pas de capture : un écran que rien ne photographie ne
      se compare à rien, et c'est sur lui que le lot 28 a posé « ignorée ». Il
      vit sous la Trésorerie depuis le lot 51, en plan de travail. */

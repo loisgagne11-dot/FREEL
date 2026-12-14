@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { type ReactNode, Suspense, useMemo, useRef, useState } from 'react';
 import { useFaits } from '../../state/store';
 import { dateDuJour, moisCourant } from '../../state/selecteurs';
 import { etatPilote } from '../../state/selecteurs.pilote';
@@ -15,12 +15,20 @@ import { eur } from '../format';
 import { enKiloEuros } from '../format.kilo';
 import { useConfidentialite } from '../useConfidentialite';
 import { useLargeur } from '../useLargeur';
+import { composantALaDemande } from '../composantALaDemande';
+import { moyennesDeRemuneration, type Moyenne } from '../../domain/calculs/capaciteVersement.moyennes';
+import { verseConnuAuMois } from '../../state/selecteurs.remuneration';
 import { MOIS_COURTS, MOIS_LETTRES, rangDuMois } from './Activite.missions.titre';
 import { CourbeDuDisponible } from './Tresorerie.graphe';
 import { GrapheFlux } from './Tresorerie.flux';
 import { capitale, moisSeul } from './Tresorerie.lecture';
 import { etiquettePeriode } from './Activite.analyse.lecture';
 import tr from './Tresorerie.module.css';
+import rm from './Activite.analyse.remuneration.module.css';
+
+/** Le détail d'un mois : deux écritures et un formulaire, téléchargés au premier mois ouvert. */
+const DetailDuMois = composantALaDemande(() => import('./Activite.analyse.remuneration.mois')
+  .then((m) => m.DetailDuMois), false);
 
 /**
  * La rémunération dans l'Analyse (lot 52 quater) : la vue Année de la
@@ -193,6 +201,24 @@ function CarteCapacite(
   const maximum = Math.max(1, ...valeurs.map((v) => Math.max(v.capacite, v.verse ?? 0)));
   const hauteur = (v: number): string => `${Math.max(0, (v / maximum) * 100)}%`;
   const libelle = (m: Mois): string => (etroit ? MOIS_LETTRES : MOIS_COURTS)[rangDuMois(m)] ?? m;
+  const faits = useFaits((e) => e.faits);
+  const m0 = useMemo(() => moisCourant(new Date()), []);
+  const moyennes = useMemo(
+    () => moyennesDeRemuneration(colonnes, m0, (m) => verseConnuAuMois(faits, m)), [colonnes, m0, faits]
+  );
+  const [ouvert, setOuvert] = useState<Mois | null>(null);
+  /*
+   * Un mois vécu s'ouvre, le mois en cours compris ; un mois projeté non : il
+   * n'a rien à trancher, et rien ne s'y verse encore. Un mois qui s'abstient
+   * sur son taux s'ouvre aussi — ses versements, eux, sont réels.
+   */
+  const colonne = (m: Mois | undefined, classe: string | undefined, contenu: ReactNode, cle: string | number) =>
+    (m !== undefined && m <= m0 ? (
+      <button key={cle} type="button" className={`${classe} ${rm.colonneBouton}`} aria-haspopup="dialog"
+        onClick={() => setOuvert(m)}>
+        {contenu}
+      </button>
+    ) : <div key={cle} className={classe}>{contenu}</div>);
 
   return (
     <section className={tr.carte} aria-labelledby="t-capacite">
@@ -207,27 +233,30 @@ function CarteCapacite(
       <div className={tr.capacite} ref={cadre} style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>
         {capacites.map((c, i) => {
           if (c.statut === 'refuse') {
-            return (
-              <div key={i} className={tr.colonne}>
+            return colonne(colonnes[i]?.mois, tr.colonne, (
+              <>
                 <span className={tr.valeurCapacite}>—</span>
                 <span className={tr.barres} aria-hidden="true" />
                 <span className={tr.moisCapacite}>
                   {(() => { const m = colonnes[i]?.mois; return m === undefined ? '' : libelle(m); })()}
                   {/* Le motif d'un mois qui s'abstient, pour qui ne voit pas
                       la colonne vide : un tiret seul ne dit rien. */}
-                  <span className={tr.horsEcran}> : {c.motif}</span>
+                  <span className={tr.horsEcran}> : {c.motif}{colonnes[i]?.mois !== undefined && colonnes[i].mois <= m0 ? ' — voir ses versements' : ''}</span>
                 </span>
-              </div>
-            );
+              </>
+            ), i);
           }
           const v = c.valeur;
           const futur = v.nature === 'projete';
-          return (
-            <div key={v.mois} className={tr.colonne}>
+          return colonne(v.mois, tr.colonne, (
+            <>
               {/* Lot 70 (P10) : au téléphone, les montants manquaient — douze
                   colonnes de 25 px ne tiennent pas « 3,6 k€ ». Le nombre seul, en
                   milliers, et l'unité dite une fois dans le sous-titre. */}
-              <span className={etroit ? `${tr.valeurCapacite} ${tr.valeurCapaciteEtroite}` : tr.valeurCapacite}>
+              {/* Le montant et le mois visibles se taisent pour le lecteur d'écran :
+                  la phrase hors écran les redit en entier, et nomme le bouton
+                  « Mars : … » plutôt que « 2,3 k€ mars Mars : … ». */}
+              <span className={etroit ? `${tr.valeurCapacite} ${tr.valeurCapaciteEtroite}` : tr.valeurCapacite} aria-hidden="true">
                 <Montant>{etroit ? enMilliers(v.capacite) : enKiloEuros(v.capacite)}</Montant>
               </span>
               <span className={tr.barres} aria-hidden="true">
@@ -242,19 +271,27 @@ function CarteCapacite(
                 </span>
               </span>
               <span className={i === indexCourant ? `${tr.moisCapacite} ${tr.moisCapaciteCourant}` : tr.moisCapacite}>
-                {libelle(v.mois)}
+                <span className={rm.moisLien} aria-hidden="true">{libelle(v.mois)}</span>
                 {/* Les nombres pour qui ne voit pas les barres : masqués en mode
                     discret comme le reste de l'écran. */}
                 <span className={tr.horsEcran}>
-                  {' '}{capitale(moisSeul(v.mois))} : <Montant>{eur(v.capacite)}</Montant> de capacité
-                  {v.verse === null ? ', mois à venir' : <>, <Montant>{eur(v.verse)}</Montant> versés</>}
+                  {capitale(moisSeul(v.mois))} : <Montant>{eur(v.capacite)}</Montant> de capacité
+                  {v.verse === null ? ', mois à venir' : <>, <Montant>{eur(v.verse)}</Montant> versés — voir ses versements</>}
                 </span>
               </span>
-            </div>
-          );
+            </>
+          ), v.mois);
         })}
       </div>
+      <p className={rm.moyennes}>
+        <span>Capacité moyenne <LigneMoyenne moyenne={moyennes.capacite} unite="mois terminé" /></span>
+        <span>Versé moyen <LigneMoyenne moyenne={moyennes.verse} unite="mois connu" /></span>
+      </p>
+      {ouvert !== null && (
+        <Suspense fallback={null}><DetailDuMois m={ouvert} onFermer={() => setOuvert(null)} /></Suspense>
+      )}
       <p className={tr.notePied}>
+        Touche un mois passé pour voir ses versements, en ajouter un ou trancher ton relevé.
         La capacité d’un mois&nbsp;: son encaissé, moins les cotisations au taux de ce mois-là, moins ses
         dépenses. Au barème, l’impôt sur le revenu n’y est pas retiré&nbsp;: il se met de côté à part, et compte
         dans le dû. Les mois à venir sont hachurés, sans versé.
@@ -262,6 +299,15 @@ function CarteCapacite(
       </p>
     </section>
   );
+}
+
+/**
+ * Une moyenne et le nombre de mois qui la portent : « 2 300 € sur 3 mois
+ * connus » ne se lit pas comme sur douze. Sans mois, le motif — jamais zéro.
+ */
+function LigneMoyenne({ moyenne, unite }: { readonly moyenne: Moyenne; readonly unite: string }) {
+  if (moyenne.valeur === null) return <>— <small>({moyenne.motif})</small></>;
+  return <><b><Montant>{eur(moyenne.valeur)}</Montant></b> <small>sur {moyenne.mois} {moyenne.mois > 1 ? unite.replace(/(\S+)$/, '$1s') : unite}</small></>;
 }
 
 /** « 3,6 » : des milliers d'euros, à un chiffre après la virgule — l'unité est dite par le sous-titre. */

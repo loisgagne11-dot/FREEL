@@ -1,0 +1,27 @@
+/* La carte « Rémunération » (lot 70, T2) : un mois vécu s'ouvre, la moyenne se lit sous le graphe. */
+.colonneBouton { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; border-radius: var(--r-sm); }
+.colonneBouton:hover .moisLien { color: var(--text); text-decoration: underline; }
+.moisLien { text-underline-offset: 3px; }
+.moyennes { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--muted); }
+.moyennes b { color: var(--text); font-family: var(--mono); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* Le détail du mois, dans un volet. */
+.plan { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.titreBloc { margin: 0 0 6px; font-size: 14px; font-weight: 600; }
+.note { margin: 0; font-size: 13.5px; line-height: 1.45; color: var(--muted); }
+.liste { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+.ligne { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 12px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+.ligne small { display: block; color: var(--muted); font-size: 12px; }
+.libelle { overflow-wrap: anywhere; }
+.ligne b { font-family: var(--mono); font-weight: 500; font-variant-numeric: tabular-nums; }
+.gestes { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
+.geste { min-height: 44px; padding: 0 12px; border-radius: var(--r-sm); border: 1px solid var(--line-2); background: transparent; color: var(--text); font: inherit; font-size: 12.5px; cursor: pointer; }
+.geste:hover { border-color: var(--green); }
+.discret { min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 12.5px; text-decoration: underline; cursor: pointer; }
+.doublon { grid-column: 1 / -1; margin: 0; padding: 10px 12px; border-radius: var(--r-sm); border: 1px solid var(--line-2); font-size: 13px; line-height: 1.45; }
+.total { margin: 0; display: flex; justify-content: space-between; gap: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13.5px; font-weight: 600; }
+.formulaire { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.champ { display: flex; flex-direction: column; gap: 4px; margin: 0; font-size: 13px; color: var(--muted); }
+.champ input { min-height: 44px; padding: 0 10px; border-radius: var(--r-sm); border: 1px solid var(--line-2); background: transparent; color: var(--text); font: inherit; }
+.formulaire .geste { justify-self: start; }
+@media (min-width: 640px) { .formulaire { grid-template-columns: repeat(2, minmax(0, 1fr)); } .formulaire .geste, .formulaire .large { grid-column: 1 / -1; } }

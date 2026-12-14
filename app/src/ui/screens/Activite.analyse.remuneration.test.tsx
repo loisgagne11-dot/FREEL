@@ -1,7 +1,7 @@
 /** @vitest-environment jsdom */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { dateISO, euros } from '../../domain/types';
 import { type Faits, faitsVides } from '../../state/schema';
 import { useFaits } from '../../state/store';
@@ -106,5 +106,91 @@ describe('la vue Année', () => {
     render(<Remuneration periode={{ pas: 'exercice', debut: mois('2025-01') }} />);
     await screen.findByRole('heading', { name: 'Ton disponible en 2025' });
     expect(screen.getByRole('img', { name: /^Ton disponible de janvier 2025 à décembre 2025, constaté/ })).toBeTruthy();
+  });
+});
+
+const ligneReleve = (id: string, date: string, montant: number, libelle = 'LIBELLE FACTICE') => ({
+  id, date: dateISO(date), libelle, montant: euros(montant), rapprocheAvec: null, sansContrepartie: null, ignoree: false
+});
+
+const ouvrirMars = async () => {
+  await capacite();
+  fireEvent.click(screen.getByRole('button', { name: /^Mars : / }));
+  return (await screen.findByRole('dialog', { name: /^Versements de mars 2026/ })) as HTMLElement;
+};
+
+/*
+ * « COMMENT J'INDIQUE PAR MOIS CE QUE JE ME SUIS VERSÉ ? » (propriétaire,
+ * 14/12). Toucher un mois ouvre ses versements, la saisie quand aucun relevé
+ * ne le couvre, et les débits du relevé à trancher.
+ */
+describe('le détail d’un mois de rémunération', () => {
+  it('n’ouvre que les mois vécus : un mois à venir n’a rien à trancher', async () => {
+    poser();
+    render(<Remuneration periode={{ pas: 'exercice', debut: mois('2026-01') }} />);
+    const carte = await capacite();
+    expect(within(carte).getByText('mars').closest('button')).not.toBeNull();
+    expect(within(carte).getByText('sept.').closest('button')).toBeNull();
+  });
+
+  /*
+   * Saisi par-dessus un relevé qui le contient déjà, un versement compterait
+   * deux fois — au versé et au solde. La saisie ne s'offre donc que hors relevé.
+   */
+  it('n’offre « Ajouter un versement » que sur un mois qu’aucun relevé ne couvre', async () => {
+    poser({ mouvementsBancaires: [ligneReleve('l1', '2026-03-12', -40)] });
+    render(<Remuneration periode={{ pas: 'exercice', debut: mois('2026-01') }} />);
+    const detail = await ouvrirMars();
+    expect(within(detail).queryByRole('heading', { name: 'Ajouter un versement' })).toBeNull();
+    expect(detail.textContent).toContain('Ton relevé couvre ce mois');
+  });
+
+  it('range un versement saisi dans le mois ouvert, pas au jour d’aujourd’hui', async () => {
+    poser();
+    render(<Remuneration periode={{ pas: 'exercice', debut: mois('2026-01') }} />);
+    const detail = await ouvrirMars();
+    fireEvent.change(within(detail).getByLabelText('Montant'), { target: { value: '1500' } });
+    fireEvent.click(within(detail).getByRole('button', { name: 'Ajouter ce versement' }));
+    expect(useFaits.getState().faits.mouvementsDuCompte).toMatchObject([
+      { date: '2026-03-31', nature: 'versementASoi', montant: -1500 }
+    ]);
+  });
+
+  /* Ne rien deviner du libellé : aucun geste précoché, les deux proposés à chaque débit. */
+  it('propose chaque débit non tranché, sans rien décider à la place de l’utilisateur', async () => {
+    poser({ mouvementsBancaires: [ligneReleve('l1', '2026-03-12', -700, 'VIR <b>PERSO</b>')] });
+    render(<Remuneration periode={{ pas: 'exercice', debut: mois('2026-01') }} />);
+    const detail = await ouvrirMars();
+    // Le libellé d'un tiers se lit en texte, jamais en balises.
+    expect(within(detail).getByText('VIR <b>PERSO</b>')).toBeTruthy();
+    fireEvent.click(within(detail).getByRole('button', { name: /^Mis de côté pour l’impôt/ }));
+    expect(useFaits.getState().faits.mouvementsBancaires[0]?.sansContrepartie).toBe('impot');
+  });
+
+  /*
+   * Marquer « versement à moi » une ligne qu'une saisie annonçait déjà la
+   * compterait deux fois : on propose de remplacer la saisie, sans le faire seul.
+   */
+  it('propose de remplacer une saisie de même montant à cinq jours au plus, et la remplace', async () => {
+    poser({
+      mouvementsBancaires: [ligneReleve('l1', '2026-03-31', -2_300)],
+      mouvementsDuCompte: [{ id: 's1', date: dateISO('2026-03-28'), montant: euros(-2_300), nature: 'versementASoi', libelle: '' }]
+    });
+    render(<Remuneration periode={{ pas: 'exercice', debut: mois('2026-01') }} />);
+    const detail = await ouvrirMars();
+    fireEvent.click(within(detail).getByRole('button', { name: /^C’est un versement à moi/ }));
+    expect(useFaits.getState().faits.mouvementsBancaires[0]?.sansContrepartie).toBeNull();
+    fireEvent.click(within(detail).getByRole('button', { name: 'Remplacer ma saisie par cette ligne' }));
+    const f = useFaits.getState().faits;
+    expect(f.mouvementsDuCompte).toEqual([]);
+    expect(f.mouvementsBancaires[0]?.sansContrepartie).toBe('remuneration');
+  });
+
+  it('dit la capacité moyenne et le versé moyen sous le graphe', async () => {
+    poser({ mouvementsBancaires: [{ ...ligneReleve('v1', '2026-03-20', -1_000), sansContrepartie: 'remuneration' as const }] });
+    render(<Remuneration periode={{ pas: 'exercice', debut: mois('2026-01') }} />);
+    const carte = await capacite();
+    expect(carte.textContent).toMatch(/Capacité moyenne.*sur 5 mois terminés/u);
+    expect(carte.textContent).toMatch(/Versé moyen\s*1\s000\s€\s*sur 1 mois connu/u);
   });
 });

@@ -42,3 +42,27 @@ export function supprimerMouvementDuCompte(id: string): void {
       (m.rapprocheAvec === id ? { ...m, rapprocheAvec: null } : m))
   });
 }
+
+/**
+ * Remplace une saisie à la main par la ligne du relevé qui porte le même
+ * versement : la saisie part, la ligne est nommée « rémunération ».
+ *
+ * UNE seule écriture, pas `marquerSansContrepartie` puis
+ * `supprimerMouvementDuCompte` : entre les deux, le versement compterait deux
+ * fois — dans le versé et dans le solde calculé —, et c'est cet état
+ * intermédiaire qui serait persisté si l'onglet se fermait. La ligne du relevé
+ * est gardée plutôt que la saisie : elle est le fait de la banque, la saisie
+ * n'en était que l'annonce.
+ */
+export function remplacerSaisieParLeReleve(saisieId: string, mouvementId: string): void {
+  const actuel = useFaits.getState().faits;
+  ecrireFaits({
+    ...actuel,
+    mouvementsDuCompte: actuel.mouvementsDuCompte.filter((m) => m.id !== saisieId),
+    mouvementsBancaires: actuel.mouvementsBancaires.map((m) => {
+      if (m.id === mouvementId) return { ...m, sansContrepartie: 'remuneration' as const, rapprocheAvec: null, ignoree: false };
+      // Même règle que `supprimerMouvementDuCompte` : rien ne reste rapproché à une saisie disparue.
+      return m.rapprocheAvec === saisieId ? { ...m, rapprocheAvec: null } : m;
+    })
+  });
+}
