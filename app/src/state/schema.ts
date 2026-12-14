@@ -12,6 +12,7 @@
  * `freel_app_version` qui déclenche un `location.reload()` dans le legacy.
  */
 
+import type { ZoneFeries } from '../domain/calculs/calendrier';
 import type { DateISO, Euros, Mois, Ratio, TypeActivite } from '../domain/types';
 import type { Depense } from '../domain/calculs/depenses';
 import type { CaisseRetraite, PeriodeBareme } from '../domain/bareme/urssaf';
@@ -124,8 +125,20 @@ export type { PieceAFournir };
  * TVA en provision et rangerait le paiement au mois de sa date — une CA12 et
  * une déclaration URSSAF fausses, sans rien dire. Elle doit refuser le dossier.
  * Aucune migration : les deux champs sont facultatifs, et absents avant.
+ *
+ * 37 (lot 71) : la trace des corrections d'une facture d'un autre logiciel
+ * (`Recette.corrections`). Une version antérieure recopierait l'élément
+ * entier, mais un fichier relu par elle puis renvoyé n'aurait rien perdu
+ * qu'à condition qu'elle ne réécrive jamais la recette — or « Corriger » la
+ * réécrit, sans la trace. L'ancienne valeur se perdrait, sans rien dire, et
+ * c'est précisément ce que ce champ existe pour empêcher. Elle doit refuser le
+ * dossier. Aucune migration : le champ est facultatif, et absent avant.
+ * Même schéma, même lot : la zone des jours fériés (`entreprise.zoneFeries`).
+ * Une version antérieure compterait le Vendredi saint et le 26 décembre comme
+ * facturables en Alsace-Moselle — puis, au premier renvoi, effacerait le
+ * réglage.
  */
-export const VERSION_SCHEMA = 36 as const;
+export const VERSION_SCHEMA = 37 as const;
 /** Cinq semaines de cinq jours ouvrés : ce que le propriétaire prend (6/12). */
 export const JOURS_DE_REPOS_PAR_DEFAUT = 25;
 export const CLE_STOCKAGE = 'freel.faits.v1' as const;
@@ -262,6 +275,17 @@ export interface Entreprise {
    * ou enregistrer ce qui a été émis ailleurs.
    */
   readonly emissionFactures: ModeEmission;
+  /**
+   * Les jours fériés qui s'appliquent (schéma 37) : `alsace_moselle` ajoute le
+   * Vendredi saint et le 26 décembre, que le droit local y chôme. Absent : le
+   * calendrier général — ce que faisait tout dossier d'avant.
+   *
+   * Le calendrier savait les deux depuis le début, aucun réglage ne le
+   * choisissait : un indépendant de Strasbourg voyait ces deux jours comptés
+   * facturables — au planning, au CRA, au TJM plancher. Lu seulement par
+   * `zoneFeriesDe`.
+   */
+  readonly zoneFeries?: ZoneFeries;
 }
 
 export interface Client {
@@ -645,6 +669,24 @@ export interface Recette {
    * voir `moisFactureDe`.
    */
   readonly moisFacture?: Mois | null;
+  /**
+   * Les corrections reçues, la plus ancienne d'abord (schéma 37) : la date, et
+   * les SEULES valeurs qui ont changé, telles qu'elles étaient. Les nouvelles
+   * sont la recette elle-même.
+   *
+   * « Corriger » remplaçait l'ancienne valeur sans trace : un numéro, un mois
+   * ou un montant recopiés de travers devenaient introuvables une fois
+   * corrigés — et c'est justement ce qu'on cherche quand le relevé de
+   * l'autre logiciel ne colle plus. Seul `corrigerFacture` l'écrit.
+   */
+  readonly corrections?: readonly CorrectionDeFacture[];
+}
+
+/** Ce qu'une correction a remplacé, champ par champ. */
+export interface CorrectionDeFacture {
+  readonly le: DateISO;
+  readonly avant: Partial<Pick<Recette,
+    'numero' | 'emiseLe' | 'echeanceLe' | 'clientNom' | 'moisFacture' | 'montant' | 'tvaCollectee'>>;
 }
 
 /** Une ligne de facture conservée : ce que le document imprimait. */
@@ -1266,3 +1308,7 @@ export function completerFaitsCourants(brut: Record<string, unknown>): Faits {
     entreprise: { ...entrepriseVide(), ...entreprise }
   } as Faits;
 }
+
+/** La zone des jours fériés : le seul lecteur du réglage. Absent, le calendrier général. */
+export const zoneFeriesDe = (faits: { readonly entreprise: Entreprise }): ZoneFeries =>
+  faits.entreprise.zoneFeries ?? 'general';

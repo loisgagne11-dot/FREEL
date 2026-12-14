@@ -1,6 +1,6 @@
 # Liste de sortie — ce qui reste avant de dire « l'application est finie »
 
-**Date : 15 novembre 2026.** Schéma des faits : v22 en ligne, v23 livré par le lot 35 (PR #338) ; v26 par le lot 34-bis (21/11) ; v27 par le lot 48 (21/11) ; v28 par le lot 49 (21/11) ; v29 par les factures émises dans un autre logiciel (27/11).
+**Date : 15 novembre 2026.** Schéma des faits : v22 en ligne, v23 livré par le lot 35 (PR #338) ; v26 par le lot 34-bis (21/11) ; v27 par le lot 48 (21/11) ; v28 par le lot 49 (21/11) ; v29 par les factures émises dans un autre logiciel (27/11) ; … ; v37 par le lot 71 (14/12 : trace des corrections d'une facture, zone des jours fériés).
 
 Cette liste est **la seule** : elle remplace `AVANCEMENT.md` comme état
 d'avancement et les quatre plans (archivés dans `docs/archives/`). Elle existe
@@ -140,6 +140,7 @@ du compte avant tout nouveau changement de schéma, le reste avant l'ouverture.
 | 31 bis | 30 bis | Ce que le contrôle visuel final a laissé : **d'abord les faux antérieurs** (URSSAF de juillet à deux montants — invariant 4, conseiller avant ; clôture ; débordement au jeu d'essai), puis les laids | ✅ 13/12 — PR #418 (après #417) ; ce qui demande un dessin → lot 70 |
 | 32 | 62 | **Sécurité** — revue avant ouverture ; le propriétaire dit « on publie » | ⏸ ne peut passer tant que les lots 60 et 61 ne sont pas faits |
 | hors plan | 63 à 65 | Comptes hébergés — seulement si la décision 21 retient le modèle B | ⬜ non engagé |
+| 31 ter | 71 | **Les restes** (décidé par le propriétaire le 13/12 : « Fais le lot 71 », avant le lot 70) : tri des lignes ouvertes de toute la liste — périmé / attend le propriétaire / attend un texte / actionnable — puis l'actionnable, irréversible → faux → laid ; d'abord la revérification datée de la mention de franchise (avant le 01/01/2027) | ✅ 14/12 — #419 (tri des restes ; 243, 251, 242, 237, 250, 302, 212, 240, 283 ; « laid » 225, 226, 258, 303, 1293 ; schéma 37) |
 | après les lots | 70 | **Revue d'ergonomie et d'utilité** (demande du propriétaire, 12/12 ; **lancée le 13/12** : « en prenant une vision de gestion d'entreprise et des indicateurs pertinents à avoir, puis de leur ergonomie. Quelles infos j'ai besoin d'avoir, et est-ce que je les comprends facilement ») : chaque écran, chaque graphique, chaque indicateur — sert-il, se trouve-t-il ? Point de départ noté : au Pilote, le bénéfice après impôt (actuel et projeté au 31/12) et la progression du CA sur N−1, aujourd'hui seulement dans Activité › Analyse (le Pilote porte CA encaissé et CA projeté). Planche avant tout code ; budget d'entrée à ≈ 0,2 Ko près. **Faux nommé, à y traiter** : à 390, la capacité par mois de « Rémunération : capacité et versé » n'a pas ses montants (`etroit ? ''`, voulu par un lot antérieur ; le corriger redessine le graphique) | ⬜ après la fin des lots |
 
 **Sortis du plan le 12/11** : le lot 36 (ses lignes sont reprises par les lots
@@ -148,12 +149,78 @@ du compte avant tout nouveau changement de schéma, le reste avant l'ouverture.
 synchronisation en temps réel du lot 42 ; l'onglet « Compte pro & banque » du
 lot 43 (la banque passe sous Trésorerie au lot 51).
 
+### Lot 71 — Les restes (tri du 13/12)
+
+#### État de reprise (14/12) — à lire en premier par la session qui reprend
+
+La lignée de sessions est à sa limite (8/8) : le propriétaire relance à la main avec `docs/PROMPT-REPRISE.md`. Le bloc « 13/12, matin », plus bas, reste valable pour tout ce qu'il dit.
+
+- **Fusionnées le 13/12** : #417 (lot 30), #418 (lot 30 bis).
+- **Lot 71 fini** : PR #419, sortie du brouillon, en attente de fusion. Ce qui a été fait :
+  - la mention de franchise reste « 293 B » tout 2027 ;
+  - le tri des restes, ci-dessous ;
+  - les lignes 243, 251, 242, 237, 250, 302, 212, 240 et 283, puis les lignes « laid » ;
+  - le schéma 37.
+  - Le lot a été livré au sens de « Livrer » : `npm run verifier` vert, captures 1440 et 390 relues, contrôleur visuel, conseiller.
+- **Ensuite** :
+  - **lot 70**, qui attend les corrections du propriétaire sur la liste A ;
+  - **43 ter**, qui attend la LFSS 2027 (adoption visée le 19/12) et la reconfirmation du SMIC le 2/1/2027 ;
+  - la mention CIBS, à revérifier avant le 31/12/2027.
+  - 60, 61, 62 et 47 restent en attente (⏸, décisions 22 et 23).
+- **La question posée au propriétaire en fin de lot** (14/12) :
+  - ses actions 210, 223, 517 et 529 ;
+  - le choix Alsace-Moselle dans Réglages et la ligne « Corrigée le … — était : … », tous deux sans maquette ;
+  - l'écart de la clôture, qui s'affiche maintenant signé (« −3 050 € » sur la démonstration pour du travail non facturé) ;
+  - les chiffres qui ont bougé avec 302 (« Tu peux te verser 1 921 € », projeté ≈ 34 000 €) ;
+  - le passage à la TVA prévu par la projection ;
+  - les lignes 1293 et 362, laissées telles quelles.
+- **Piège** : le contrôle automatique bloque un script qui modifie la doc **puis** committe **puis** pousse dans une seule commande. Faire l'édition avec Edit, puis `git commit` seul, puis `git push` seul.
+- **Attendu du propriétaire** (ne pas redemander à chaque message) : ses corrections de la liste A du lot 70 ; la sauvegarde JSON de l'ancienne version, ou la clôture du lot 32.
+
+Chaque ligne ouverte de la liste est classée ici. Les numéros renvoient au fichier au commit `01156b5`. Une ligne **périmée** est close par ce tri, avec sa preuve. Elle n'est pas réécrite là où elle se trouve, pour ne pas toucher à l'historique d'un lot livré. L'actionnable se traite dans l'ordre du tableau.
+
+| Ligne | Reste | Classement | Preuve, ou ce qu'il faut |
+|---|---|---|---|
+| 243 | Mode FREEL : le brouillon ne reconnaît que le payeur, « Émettre » reste ouvert | ✅ 13/12 | Le brouillon lit sa couverture dans `repartirLesFactures` (payeur, alias, client opérationnel) : une seule règle de « ce mois est facturé ». « Émettre » relit le magasin avant d'écrire (double clic). Test « une facture reprise au nom du client final couvre le brouillon du payeur » ; mutation (nom exact) le fait tomber. Entrée inchangée (79,74 Ko) |
+| 242 | « Corriger » une facture écrase l'ancienne valeur, sans trace | ✅ 14/12 | **Schéma 37** : `Recette.corrections` (la date, et les seules valeurs remplacées), écrit par `corrigerFacture` seul ; rien si la correction ne change rien. Contrôle à l'import (`motifRefusCorrections`). Le volet dit la dernière correction : « Corrigée le … — était : … ». Une version 36 refuse le dossier. Tests nommés ; deux mutations (trace retirée, contrôle retiré) tombent. Entrée inchangée (79,74 Ko) |
+| 237 | Lieu du pinceau déduit, alors que `Client.lieuParDefaut` existe | ✅ 14/12 | La puce propose le lieu que le client déclare (celui du client qui facture, comme `selecteurs.cra`), puis à défaut le dernier saisi (`lieuPropose`). Test « reprend le lieu par défaut du client, avant la dernière journée saisie » ; mutation tuée. La ligne 294 (« à trancher ») est close par le schéma 31 |
+| 250 | Règle « tarif de la plage à sa date » écrite trois fois | ✅ 14/12 | `tarifALaDate` (`planification.ts`), seule écriture de la règle : la prévision, le CRA et les tarifs du brouillon l'appellent. Mutation (toujours le tarif de la mission) : deux tests tombent. Entrée 79,76 Ko |
+| 251 | Deux « écarts facture / planning », de signes opposés | ✅ 13/12 | Avec 243 : le brouillon porte l'écart des lignes (`ecartAvecLePlanning`, facturé − planning) ; la carte de la facture et la clôture le lisent dans ce sens. Les tests de sens de `Facturier.test` tombent si on l'inverse |
+| 302 | Deux moyennes de dépenses (6 mois TTC, 12 mois coût réel) | ✅ 14/12 | Une seule fenêtre : `moisDUnMoisOrdinaire` (douze derniers mois entiers, bornés au début de l'activité), lue par la Trésorerie et par le mois lissé. Deux bases gardées : le TTC pour la Trésorerie (ce qui sort du compte), le coût réel pour le bénéfice projeté au 31/12, qui prenait la moyenne TTC. Démonstration : « Tu peux te verser » 1 896 → **1 921 €**, projeté ≈ 33 900 → **≈ 34 000 €**, dépenses à venir 600 → 462 € (77 € par mois, comme « ce qu'il te faut »). Tests : charge annuelle, écart TTC − coût réel ; la mutation de la fenêtre fait tomber cinq tests. Ligne 359 close par celle-ci. Rien n'est compté deux fois : aucune catégorie de dépense n'est un impôt ou une cotisation, la CFE et l'URSSAF passent par les échéances. **Captures Trésorerie et Analyse à relire en fin de lot** |
+| 212 | Un 401 sur les données donne « Reconnecte-toi » sans tenter le renouvellement | ✅ 14/12 | Le cycle renouvelle une fois une session que le serveur refuse avant son échéance (`reprendreSession(…, refusee)`, sous le verrou des onglets ; la session d'un autre onglet est reprise si elle a déjà remplacé celle-ci), puis relit. « Reconnecte-toi » seulement si le renouvellement est refusé. Toutes les requêtes du cycle passent par `renouveler` (lecture, envoi, relecture après refus, « trancher »). Si le renouvellement reste sans réponse alors que la session est encore là, c'est « hors ligne » avec un nouvel essai, pas « Reconnecte-toi ». Quatre tests sur le serveur simulé (jeton révoqué, refusé à l'écriture seulement, renouvellement coupé) ; mutations tuées |
+| 240 | Fériés d'Alsace-Moselle : aucun réglage ne les choisit | ✅ 14/12 | `entreprise.zoneFeries` (schéma 37, absent = général), lu par `zoneFeriesDe` seul. Les sélecteurs prennent la zone du réglage par défaut. Elle est passée à chaque appel du domaine : planning, CRA, semaine du Pilote, pinceau, congés, jours visés, besoin, arrêt d'un client. Deux exceptions, écrites dans le code : la reprise de l'ancienne version reste en calendrier général (elle ne connaissait pas l'Alsace-Moselle) ; les reports d'échéances administratives aussi (calendrier national). Contrôle à l'import. Réglages › Activité : « Jours fériés : France / Alsace-Moselle ». Test de cohérence planning, CRA et jours ouvrés ; deux mutations tuées ; aucun chiffre de la démonstration ne bouge |
+| 283 (reste) | TVA d'un franchissement seulement prévu, absente du projeté | ✅ 14/12 | `passageATvaPrevu` applique la règle des seuils réels (`tvaDueDepuis`) aux encaissements reçus plus les attendus du 15 de chaque mois. La projection prend alors des faits hypothétiques, avec ce mois comme option de TVA. Le taux du planning et le calendrier des déclarations (`obligationsDeTva`) en découlent par leurs propres règles : aucune date de CA3 n'est inventée. La TVA entre au solde et en repart dans la fenêtre. Elle reste neutre sur le disponible : « Tu peux te verser » ne bouge pas. « Voir en tableau » le dit comme une hypothèse. Tests : seuil majoré, seuil de base au 1er janvier, option déjà prise, de bout en bout ; deux mutations tuées. La démonstration ne franchit pas : rien n'y bouge |
+| 225 | La connexion affiche le texte brut du serveur en dernier recours | ✅ 14/12 | Une phrase en français d'abord (« Le serveur ne répond pas correctement (erreur 502)… », « La demande a été refusée… »). Le texte du serveur ne vient qu'ensuite, borné à 120 caractères, en « Détail du serveur ». Test nommé |
+| 226 | `<summary>` sans chevron | ✅ 14/12 | Un seul chevron, posé par `styles/base.css` sur tout `<summary>` (› qui tourne à l'ouverture, sans animation si l'utilisateur la refuse). Compte perd sa copie locale (`.chevron`). Relevé, TVA, mois par mois, comparateurs, filet d'erreur. **Captures à relire en fin de lot** |
+| 258 | ◌ « non suivi » rendu trop petit | ✅ 14/12 | `SigneNonSuivi`, dessiné comme `SigneEnCours` : un rond en pointillé à la couleur du texte. Test de la légende mis à jour |
+| 303 | Règle « téléphone » copiée dans Obligations | ✅ 14/12 | Obligations lit `ui/useTelephone.ts` ; sa copie est retirée |
+| 1293 | Anti-rebond de `persister`, modules de plus de 800 lignes, CSS morte | ✅ 14/12, en partie | La CSS morte `.jauges` est retirée. **Pas d'anti-rebond, décidé** : l'écriture immédiate est la garde entre onglets (`persister` relit le disque avant d'écrire). Retarder l'écriture rouvrirait la fenêtre où un autre onglet écrase la saisie. Les modules longs restent : les couper sans changer ce qu'ils font ne corrige rien de visible |
+| 362 | Héros local au Pilote, tuile non reprise | Lot 70 (14/12) | Le héros n'a qu'un lecteur, le Pilote : en faire un composant commun avant un second lecteur créerait une abstraction pour un seul usage. La tuile à tendance existe (lots 48-49) mais le Pilote ne la reprend pas. Quels indicateurs le Pilote porte, et sous quelle forme, c'est la question du lot 70 : la tuile s'y décide |
+| 257 | « Déposée le » et « Déclarée le » pour un même état de la TVA | Périmé (14/12) | Le dossier de TVA ne dit plus « Déposée le » : seule la DES le dit, et c'est son mot (une DES se dépose) |
+| 210, 223, 517, 529 | Synchronisation de chaque appareil ; Redirect URLs et inscriptions Supabase ; réglages du dépôt ; `docs/supabase.sql` | Propriétaire | Actions sur ses appareils, son projet, son dépôt : **une seule question en fin de lot** |
+| 211 | Synchronisation arrêtée en « sans persistance » | Propriétaire | À trancher |
+| 231, 245, 248 | Avoir émis ailleurs, retrait du miroir, facture encaissée au mauvais montant | Propriétaire | Une seule décision (248) |
+| 233 | Visionneuse PDF en `blob:` sous `object-src 'none'` | Propriétaire | À essayer dans de vrais navigateurs |
+| 238, 252, 254, 255, 284, 300 | Barre du pinceau au téléphone ; deux boutons, un volet ; « En cours » ; « À pointer » ; seuils et vue Année ; composition d'un mois | Propriétaire | À valider sur capture |
+| 249, 270 | Rappel d'un écart sur le Pilote ; date de devis | Propriétaire | Choix de conception |
+| 1133 | Facture par courriel | Propriétaire | Lot 47, ⏸ (décisions 22 et 23) |
+| 734, 1295 (seuils), 256, 733, 1296, 1409 | Seuils de TVA spécifiques, acompte de CFE, prélèvement par la déclaration, CA3, TVA autoliquidée | Texte officiel | Rien ne s'invente : source datée à trouver |
+| 220, 301, 360, 1121, 1190, 363, 200 (reste) | Trimestres de retraite ; « ce que le mois devrait rapporter » ; conseils automatiques ; flux → dossier ; histoire de l'option VL | Lot 70 | Revue de gestion |
+| 734, 1295 (Cipav, plafond RFR) | Profil Cipav, plafond du versement libératoire | Périmé | #352 (`bareme/tns.ts`, `bareme/plafondVl.ts`) |
+| 230 | La facture émise depuis le brouillon ne dit pas son mois | Périmé | `moisFacture` posé (`Facturier.tsx`, `Facture.redaction.tsx`) |
+| 1075-1085 | Tableau des lots 35 à 45, lot 41 ◐ | Périmé | #338, #387, #389, #390, #395, #407, #408, #409 ; 36 et 38 sortis le 12/11 |
+| 1107, 1142, 1132 | Échéance déclarée datée ; « ignorée » ; « Enregistrer brouillon » | Périmé | Lot 28 (#325), lot 29 (#335) |
+| 1109, 1114, 1298, 1122, 1125, 1322 | Autonomie, provisions, avancement des missions, TJM effectif, effacer le compte distant | Périmé | `Tresorerie.douze.tsx` ; décisions 17 et 27 ; `Activite.missions.tsx` ; #321 |
+| 1143, 1155, 1342 | Dépenses récurrentes, CFE par commune, pièces synchronisées | Périmé | Écartés par décision écrite |
+| 469 | Captures du bloc de reprise du 4/12 | Périmé | Lot 30, #417 |
+| 213, 232, 234, 239, 244, 259 | « Connu, accepté » | Périmé | Accepté par écrit : rien à faire, sauf veiller au budget |
+
 ### Lot 46 — Facture conforme 2026-2027 (schéma suivant)
 
 | Ligne | État |
 |---|---|
 | Mention de franchise : « TVA non applicable, art. L. 223 et s. du code des impositions sur les biens et services (CIBS) », applicable depuis le 01/09/2026 ; l'ancienne (293 B du CGI) tolérée jusqu'au 31/12/2027. Datée et sourcée dans le barème (Service public, F23208) | ✅ 14/11 — **les sources officielles divergent** (impots.gouv.fr du 14/10/2026 : « L. 223-3 », au 01/01/2027) : 293 B jusqu'au 31/12/2026, juste dans les deux lectures, puis la formule DGFiP en `hypothese` |
-| Revérifier la formule CIBS sur Légifrance ou le BOFiP **avant le 01/01/2027**, et passer `MENTIONS_FRANCHISE` en `publie` | ⬜ |
+| Revérifier la formule CIBS sur Légifrance ou le BOFiP **avant le 01/01/2027**, et passer `MENTIONS_FRANCHISE` en `publie` | ◐ 13/12 (lot 71) — revérifié : les sources **divergent sur l'article** (service-public « L. 223 et s. » au 01/09/2026 ; LégiFiscal, ordonnance n° 2026-671, « L. 233-3 » au 01/01/2027 ; impots.gouv.fr « L. 223-3 ») ; Légifrance (403), impots.gouv.fr (404) et le BOFiP BOI-RES-TVA-000253 (404) illisibles d'ici. Toutes tolèrent « 293 B » **jusqu'au 31/12/2027 au moins** : la mention reste « 293 B » tout 2027 (bascule CIBS repoussée au 01/01/2028, toujours `hypothese`, test et mutation). **Reste : revérifier avant le 31/12/2027**, sur Légifrance, à la main si besoin |
 | « Entrepreneur individuel » ou « EI » accolé au nom ; « Escompte pour paiement anticipé : néant » ; référence de commande portée par la mission et reprise sur chaque facture | ✅ 14/11 — « EI » dérivé, sans doublon ; référence figée sur la recette à l'émission |
 | Fait « ma plateforme agréée » (nom, depuis le) en Réglages ; le rappel « réception obligatoire » devient un état, plus un compte à rebours | ✅ 14/11 — Réglages › Facturation ; le rappel reste tant qu'elle manque |
 | Champs des quatre mentions du 01/09/2027, saisis dès maintenant et imprimés à la date : SIREN du client (dérivé du SIRET, contrôlé), adresse de livraison si différente, nature de l'opération, option pour la TVA sur les débits | ✅ 14/11 — imprimées **dès maintenant** (les sources ne s'accordent pas sur la date ; les porter plus tôt ne coûte rien) ; l'adresse de livraison ne vise que les biens : sans objet pour un BNC ; un SIRET client illisible bloque l'émission |

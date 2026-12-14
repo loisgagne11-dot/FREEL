@@ -12,7 +12,7 @@ import { ConfirmationSurPlace } from '../components/ConfirmationSurPlace';
 import { peutSupprimerClient, peutSupprimerMission } from '../../domain/calculs/carnet';
 import { Info } from '../components/Info';
 import { entiteVide } from '../../state/schema.entite';
-import type { Client, ClientOperationnel, Mission } from '../../state/schema';
+import { type Client, type ClientOperationnel, type Mission, zoneFeriesDe } from '../../state/schema';
 import {
   JOURS_SEMAINE as JOURS_DE_LA_SEMAINE, type JourDeSemaine, type Lieu, type Rythme
 } from '../../domain/calculs/planning';
@@ -269,6 +269,7 @@ export function FormulaireMission(
   const contexte: ContexteDesGestes = {
     aujourdhui: dateDuJour(),
     conges: Object.fromEntries(faits.conges.map((c) => [c.date, c.quotite])),
+    zone: zoneFeriesDe(faits),
     livre: faits.recettes,
     payeur: saisie.clientNom
   };

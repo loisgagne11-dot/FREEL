@@ -10,8 +10,8 @@ import { useSyncExternalStore } from 'react';
  * mettraient les deux dans le document, et un lecteur d'écran lirait chaque
  * montant deux fois.
  *
- * Obligations porte la même règle en propre (`useTelephone`, lot 53) ; la
- * réunir ici toucherait cet écran hors du lot de l'Analyse — signalé.
+ * La seule écriture de la règle : Obligations en portait une copie (lot 53),
+ * réunie ici au lot 71 — deux seuils finissent par ne plus tomber d'accord.
  */
 export const TELEPHONE = '(max-width: 760px)';
 

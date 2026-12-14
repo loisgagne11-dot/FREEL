@@ -881,7 +881,7 @@ mais dérivé du planning et sans rien stocker pour la ligne.
 | Les mois travaillés sans facture (27/11) | 🟢 | Devenus les lignes « À émettre », mêmes règles de fenêtre ; une facture couvre sa ligne sous le payeur, un client opérationnel ou le payeur d'une plage — plus seulement le payeur |
 | Enregistrer une facture émise ailleurs (27/11) | 🟢 | « Émise » sur sa ligne : payeur, mois et nom de la ligne, plus de saisie libre. Une seconde facture sur une ligne couverte est **refusée par l'écriture**, sauf « facture complémentaire » dite |
 | Enregistrer une facture sans ligne (27/11, « Enregistrer une facture ») | 🚫 retiré | Il créait une recette rattachée à rien. Une facture « hors planning » ne revient pas : décision 26 du 29/11, voir la section suivante |
-| Corriger une facture recopiée | 🆕 | N'existait dans aucune des deux versions : numéro, date d'émission, échéance, payeur, mois. Refusé pour une facture de la suite de FREEL, un avoir, une facture annulée, ou si elle viendrait couvrir une ligne qu'une autre couvre déjà. Sans historique |
+| Corriger une facture recopiée | 🆕 | N'existait dans aucune des deux versions : numéro, date d'émission, échéance, payeur, mois. Refusé pour une facture de la suite de FREEL, un avoir, une facture annulée, ou si elle viendrait couvrir une ligne qu'une autre couvre déjà. Historique gardé depuis le lot 71 (schéma 37, `Recette.corrections`) : le volet dit « Corrigée le … — était : … » |
 | Les factures qu'aucune mission ne reconnaît | 🆕 | « Sans mission », sous la liste : jamais tues |
 | Rattacher une facture au mois qu'elle couvre (27/11) | 🟢 | Inchangé, déplacé sur la ligne « À émettre » ; n'est plus proposé pour une reprise dont le numéro dit déjà le mois |
 
@@ -1035,3 +1035,9 @@ Fonction nouvelle : l'ancienne application ne disait pas à un micro-BNC ce que 
 | Contrôle clavier et arbre d'accessibilité | 🟢 **nouveau** | `verifier:accessibilite` dans `verifier` ; NVDA / VoiceOver réels restent au propriétaire |
 | « Annuler » après avoir tranché un congé travaillé | 🟢 **nouveau** (lot 30 bis) | Le bandeau garde le dernier geste et le défait (`annulerAuPinceau`) |
 | Simulateur d'impôt sur le revenu | 🟢 **part des faits** (lot 30 bis) | Prérempli avec l'encaissé de l'année choisie, au lieu d'un champ vide |
+
+## 14/12 — Lot 71 : les fériés d'Alsace-Moselle
+
+| Fonction | État | Note |
+|---|---|---|
+| Choisir les jours fériés (France / Alsace-Moselle) | 🆕 | L'ancienne version ne connaissait que le calendrier général. Réglages › Activité ; le planning, le CRA, la semaine du Pilote, le pinceau, les congés et le TJM plancher sautent le Vendredi saint et le 26 décembre en Alsace-Moselle (schéma 37, `entreprise.zoneFeries`) |

@@ -18,7 +18,7 @@ import { planifier } from '../domain/calculs/planification';
 import type { JourPlanifie } from '../domain/calculs/planning';
 import { type PrevisionDuMois, previsionDuMois } from '../domain/calculs/prevision';
 import type { Mois } from '../domain/types';
-import type { ClientOperationnel, Faits, Mission } from './schema';
+import { type ClientOperationnel, type Faits, type Mission, zoneFeriesDe } from './schema';
 
 /** La prévision d'une mission sur un mois, prête à afficher. */
 export interface PrevisionDeMission {
@@ -48,7 +48,7 @@ export interface PrevisionDeMission {
 export function previsionDuMoisParMission(
   faits: Faits,
   m: Mois,
-  zone: ZoneFeries = 'general'
+  zone: ZoneFeries = zoneFeriesDe(faits)
 ): readonly PrevisionDeMission[] {
   return planningsDuMois(faits, m, zone)
     .map(({ mission, entite, planning }) => ({
@@ -71,7 +71,7 @@ export function previsionDuMoisParMission(
 export function planningsDuMois(
   faits: Faits,
   m: Mois,
-  zone: ZoneFeries = 'general'
+  zone: ZoneFeries = zoneFeriesDe(faits)
 ): readonly { readonly mission: Mission; readonly entite: ClientOperationnel; readonly planning: readonly JourPlanifie[] }[] {
   const dates = joursDuMois(m);
   const feries = new Set<string>(joursFeries(Number(m.slice(0, 4)), zone));

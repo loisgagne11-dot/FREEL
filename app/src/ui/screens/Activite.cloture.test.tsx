@@ -74,6 +74,10 @@ describe('une facture émise qui ne tombe plus sur le planning (lot 30 bis)', ()
     render(<ClotureDuMois mois={mois('2026-07')} onAller={() => {}} />);
     const etape = screen.getByRole('listitem', { name: 'Étape 3, Factures du mois' });
     expect(within(etape).getByText(/· émise/)).toBeTruthy();
+    // Facturé moins planning, la règle des lignes du facturier : 4 000 € émis
+    // pour 22 jours à 500 € — du travail non facturé, donc négatif.
+    const signe = within(etape).getByText(/· émise/).closest('li')?.querySelector('b')?.textContent ?? '';
+    expect(signe.replace(/[\s\u00a0\u202f]/gu, '')).toMatch(/^[−-]7000/u);
     expect(within(etape).queryByRole('button', { name: /Préparer/ })).toBeNull();
   });
 });

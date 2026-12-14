@@ -178,6 +178,27 @@ export interface SaisieCorrection {
 /** Deux montants au centime près : la saisie « 3 200,00 » ne change pas une facture à 3 200. */
 const memeMontant = (a: number, b: number): boolean => Math.abs(a - b) < 0.005;
 
+/** Les champs que « Corriger » peut toucher : ceux dont la trace se garde. */
+const CHAMPS_CORRIGES = ['numero', 'emiseLe', 'echeanceLe', 'clientNom', 'moisFacture', 'montant', 'tvaCollectee'] as const;
+
+/**
+ * La recette corrigée, et la trace de ce qu'elle disait avant (schéma 37).
+ *
+ * Seuls les champs qui ont CHANGÉ entrent dans la trace, et une correction
+ * qui ne change rien n'en laisse aucune : rouvrir le volet puis valider sans
+ * rien toucher n'est pas une correction, et une trace de « rien » noierait
+ * les vraies.
+ */
+function avecLaTrace(avant: Recette, apres: Recette, le: DateISO): Recette {
+  const change: Record<string, unknown> = {};
+  for (const c of CHAMPS_CORRIGES) {
+    const a = avant[c] ?? null;
+    if (a !== (apres[c] ?? null)) change[c] = a;
+  }
+  if (Object.keys(change).length === 0) return apres;
+  return { ...apres, corrections: [...(avant.corrections ?? []), { le, avant: change }] };
+}
+
 /**
  * Corrige une facture recopiée — son numéro, sa date d'émission, son échéance,
  * son payeur, son mois, son montant. Rend le motif du refus, ou `null`.
@@ -256,12 +277,13 @@ export function corrigerFacture(
     saisie.emiseLe, saisie.echeanceLe, recette.envoyeeLe ?? null, recette.encaisseeLe, aujourdhui);
   if (motifDates !== null) return motifDates;
 
-  const corrigee: Recette = {
+  const nouvelle: Recette = {
     ...recette, numero, emiseLe: saisie.emiseLe, echeanceLe: saisie.echeanceLe, clientNom,
     moisFacture: saisie.moisFacture, emisePar: 'externe',
     ...(montantTouche ? { montant: saisie.montant } : {}),
     ...(tvaCollectee === undefined ? {} : { tvaCollectee })
   };
+  const corrigee = avecLaTrace(recette, nouvelle, aujourdhui);
   const apres: Faits = { ...actuel, recettes: actuel.recettes.map((r) => (r.id === id ? corrigee : r)) };
   const doublon = ligneDejaCouverte(actuel, apres, id, aMidi(aujourdhui));
   if (doublon !== null) {

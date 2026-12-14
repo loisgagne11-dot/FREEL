@@ -4,6 +4,7 @@ import { type DateISO, dateISO } from '../../domain/types';
 import { poserPlageDeConges } from '../../state/ecritures.activite';
 import { joursContredits } from '../../state/congesTravailles';
 import { useFaits } from '../../state/store';
+import { zoneFeriesDe } from '../../state/schema';
 import { Info } from '../components/Info';
 import { useToast } from '../components/Toasts';
 import styles from './Activite.module.css';
@@ -65,7 +66,7 @@ export function PlageDeConges() {
   const [aConfirmer, setAConfirmer] = useState<readonly DateISO[] | null>(null);
 
   const valide = /^\d{4}-\d{2}-\d{2}$/.test(du) && /^\d{4}-\d{2}-\d{2}$/.test(au);
-  const jours = valide ? joursCongeables(dateISO(du), dateISO(au)) : [];
+  const jours = valide ? joursCongeables(dateISO(du), dateISO(au), zoneFeriesDe(faits)) : [];
 
   function appliquer(pose: boolean, confirme = false): void {
     if (jours.length === 0) return;

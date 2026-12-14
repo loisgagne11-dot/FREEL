@@ -42,8 +42,47 @@ export function motifRefusExterieur(brut: unknown): string | null {
   return motifRefusFaits(brut) ?? motifRefusChampsDuSchema25(brut) ?? motifRefusChampsDuSchema26(brut)
     ?? motifRefusChampsDuSchema27(brut) ?? motifRefusChampsDuSchema28(brut) ?? motifRefusChampsDuSchema29(brut)
     ?? motifRefusMouvementsDuCompte(brut) ?? motifRefusChampsDuSchema31(brut) ?? motifRefusChampsDuSchema32(brut)
-    ?? motifRefusLiensDuSchema33(brut) ?? motifRefusTvaEnDedans(brut)
+    ?? motifRefusLiensDuSchema33(brut) ?? motifRefusTvaEnDedans(brut) ?? motifRefusCorrections(brut) ?? motifRefusZoneFeries(brut)
     ?? motifRefusValeurs(brut);
+}
+
+/** La zone des jours fériés (schéma 37) : une valeur inconnue ferait lire un calendrier qui n'existe pas. */
+function motifRefusZoneFeries(brut: unknown): string | null {
+  const entreprise = estObjet(brut) ? brut['entreprise'] : undefined;
+  const zone = estObjet(entreprise) ? entreprise['zoneFeries'] : undefined;
+  if (zone === undefined || zone === 'general' || zone === 'alsace_moselle') return null;
+  return 'Le champ « entreprise.zoneFeries » devrait être « general » ou « alsace_moselle ».';
+}
+
+/** Ce que chaque champ d'une trace de correction peut valoir (schéma 37). */
+const FORMES_CORRIGEES: Readonly<Record<string, (v: unknown) => boolean>> = {
+  numero: (v) => typeof v === 'string',
+  clientNom: (v) => typeof v === 'string',
+  emiseLe: (v) => v === null || (typeof v === 'string' && FORME_DATE.test(v)),
+  echeanceLe: (v) => v === null || (typeof v === 'string' && FORME_DATE.test(v)),
+  moisFacture: (v) => v === null || (typeof v === 'string' && FORME_MOIS.test(v)),
+  montant: (v) => v === null || typeof v === 'number',
+  tvaCollectee: (v) => v === null || typeof v === 'number'
+};
+
+/**
+ * La trace des corrections d'une facture (schéma 37). Une trace fabriquée
+ * s'afficherait « était : … » sous la facture — un ancien numéro ou un
+ * ancien client qu'aucune saisie n'a jamais porté. Un champ inconnu ou une
+ * forme illisible refuse le dossier ; les montants passent ensuite par la
+ * borne commune (`motifRefusValeurs`).
+ */
+function motifRefusCorrections(brut: unknown): string | null {
+  if (!estObjet(brut)) return null;
+  for (const [i, r] of elements(brut['recettes']).entries()) {
+    const liste = estObjet(r) ? r['corrections'] : undefined;
+    if (liste === undefined) continue;
+    const lisible = Array.isArray(liste) && liste.every((c) => estObjet(c)
+      && typeof c['le'] === 'string' && FORME_DATE.test(c['le']) && estObjet(c['avant'])
+      && Object.entries(c['avant']).every(([k, v]) => FORMES_CORRIGEES[k]?.(v) === true));
+    if (!lisible) return `La recette n° ${i + 1} porte une trace de corrections illisible : rien n’a été chargé.`;
+  }
+  return null;
 }
 
 /**

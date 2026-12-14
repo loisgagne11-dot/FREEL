@@ -55,6 +55,12 @@ function serveur() {
     apresLecture: null as (() => void) | null,
     /** Le renouvellement de session refusé (jeton révoqué). */
     refuserRenouvellement: false,
+    /** Les jetons d'accès que le serveur refuse (401) avant leur échéance : révoqués. */
+    jetonsRefuses: new Set<string>(),
+    /** Les mêmes, refusés seulement à l'écriture : la lecture passe, l'envoi non. */
+    jetonsRefusesALEcriture: new Set<string>(),
+    /** Le renouvellement n'obtient aucune réponse : le réseau manque à ce moment-là. */
+    couperRenouvellement: false,
     appels: [] as { methode: string; chemin: string; keepalive: boolean }[]
   };
   const reponse = (status: number, corps: unknown) => ({
@@ -69,6 +75,7 @@ function serveur() {
     // croiseraient jamais — le verrou ne serait jamais mis à l'épreuve.
     await new Promise((r) => setTimeout(r, 2));
     if (etat.coupe) throw new TypeError('Failed to fetch');
+    if (u.pathname === '/auth/v1/token' && etat.couperRenouvellement) throw new TypeError('Failed to fetch');
     if (u.pathname === '/auth/v1/token') {
       if (etat.refuserRenouvellement) return reponse(400, { error_description: 'Invalid Refresh Token' });
       return reponse(200, {
@@ -77,6 +84,9 @@ function serveur() {
       });
     }
     if (u.pathname !== '/rest/v1/freel_faits') return reponse(404, {});
+    const jeton = new Headers(init?.headers).get('Authorization')?.replace('Bearer ', '') ?? '';
+    if (etat.jetonsRefuses.has(jeton)
+      || (methode !== 'GET' && etat.jetonsRefusesALEcriture.has(jeton))) return reponse(401, { message: 'JWT expired' });
     const corps = init?.body === undefined ? null : JSON.parse(String(init.body)) as Record<string, unknown>;
     const rendre = (l: Ligne) => ({ ...l, faits: rangerAutrement(l.faits) });
     if (methode === 'GET') {
@@ -515,6 +525,47 @@ describe('ce que l’appareil ne fait pas tout seul', () => {
     expect(nomsDesClients(b.faits)).toContain('Saisi sur B');
     expect(lireBase(b.stockage, UTILISATEUR)?.version).toBe(1);
     expect(s.compter('PATCH')).toBe(0);
+  });
+
+  /**
+   * LIGNE 212 — un 401 sur une session que l'horloge croit valide (jeton
+   * révoqué, horloge en avance) se renouvelle avant de dire « Reconnecte-toi ».
+   */
+  it('un jeton refusé avant son échéance se renouvelle, et l’envoi part', async () => {
+    const b = appareil();
+    s.etat.jetonsRefuses.add('jeton');
+    b.modifier((f) => avecClient(f, 'c3', 'Saisi sur B'));
+    expect((await b.moteur.synchroniser('ecriture')).phase).toBe('a-jour');
+    expect(s.compter('PATCH')).toBe(1);
+  });
+
+  it('un jeton refusé dont le renouvellement est refusé demande de se reconnecter', async () => {
+    const b = appareil();
+    s.etat.jetonsRefuses.add('jeton');
+    s.etat.refuserRenouvellement = true;
+    b.modifier((f) => avecClient(f, 'c3', 'Saisi sur B'));
+    expect(await b.moteur.synchroniser('ecriture')).toEqual({ phase: 'reconnecter' });
+    expect(nomsDesClients(b.faits)).toContain('Saisi sur B');
+  });
+
+  it('un envoi refusé à 401 renouvelle la session, et repart', async () => {
+    const b = appareil();
+    s.etat.jetonsRefusesALEcriture.add('jeton');
+    b.modifier((f) => avecClient(f, 'c3', 'Saisi sur B'));
+    expect((await b.moteur.synchroniser('ecriture')).phase).toBe('a-jour');
+    expect(s.compter('PATCH')).toBe(2);
+  });
+
+  /* Rien n'a été refusé : le réseau a manqué pendant le renouvellement. */
+  it('un renouvellement sans réponse reste hors ligne, sans demander de se reconnecter', async () => {
+    const b = appareil();
+    s.etat.jetonsRefuses.add('jeton');
+    s.etat.couperRenouvellement = true;
+    b.modifier((f) => avecClient(f, 'c3', 'Saisi sur B'));
+    expect((await b.moteur.synchroniser('ecriture')).phase).toBe('hors-ligne');
+    // Hors ligne programme un nouvel essai : arrêté ici, il partirait pendant
+    // le test suivant et lui ferait voir un conflit qui n'est pas le sien.
+    b.moteur.arreter();
   });
 
   it('une session expirée se renouvelle, et l’envoi part', async () => {

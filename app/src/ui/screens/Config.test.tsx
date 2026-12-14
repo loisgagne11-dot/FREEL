@@ -1208,7 +1208,7 @@ describe('navigation entre les sections', () => {
     await afficher('profil');
     expect(within(nav()).getAllByRole('button')).toHaveLength(9);
     expect(within(nav()).getByText('Ton foyer fiscal, au barème')).toBeTruthy();
-    expect(within(nav()).getByText('Jours de repos de l’année')).toBeTruthy();
+    expect(within(nav()).getByText('Jours de repos, jours fériés')).toBeTruthy();
     expect(within(nav()).queryByRole('button', { name: /^Livre des recettes/ })).toBeNull();
     expect(within(nav()).getByText('Abattement, cotisations, TVA')).toBeTruthy();
     expect(within(nav()).getByText('Livre CSV, sauvegarde, restauration')).toBeTruthy();
@@ -1273,9 +1273,9 @@ describe('navigation entre les sections', () => {
    */
   it('Facturation : montre la mention de franchise tant qu’on y est, et plus après', async () => {
     await afficher('facturation');
-    // L'horloge de ces tests est au 20/01/2027 : la mention est celle du CIBS
-    // (voir `MENTIONS_FRANCHISE`).
-    expect(screen.getByText(/^TVA non applicable, article L\. 223-3 du code des impositions/)).toBeTruthy();
+    // L'horloge de ces tests est au 20/01/2027 : la mention reste « 293 B »
+    // tout 2027, seule juste dans toutes les lectures (lot 71, `MENTIONS_FRANCHISE`).
+    expect(screen.getByText(/^TVA non applicable, article 293 B du CGI/)).toBeTruthy();
     cleanup();
 
     useFaits.setState({

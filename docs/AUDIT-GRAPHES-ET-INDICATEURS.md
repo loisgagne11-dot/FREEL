@@ -1588,3 +1588,29 @@ Une source : `casesDeDeclaration` (`domain/calculs/casesDeDeclaration.ts`), lue 
 | Clôture, étape 3 : « émise X €, le planning dit Y € » et l'écart signé ; brouillon déjà enregistré signalé | `brouillonsDeFacture` (`ecart`), `clotureDuMois.brouillonsEnregistres` | ✅ lot 30 bis (12/12) |
 | Obligations : « N échéances d’ici <mois> [<année>] » — l'année quand la limite tombe une autre année | `CompteDesEcheances` | ✅ lot 30 bis (12/12) |
 | Simulateurs, carte de l'impôt : chiffre d'affaires prérempli, et « Impôt estimé » affiché dès l'arrivée | `caEncaisseAnnee` (la source du comparateur), dérivé tant que rien n'est tapé — suit l'année choisie | ✅ lot 30 bis (13/12) — test nommé |
+
+## 13/12 — Lot 71 : l'écart facturé / planning n'a plus qu'un sens
+
+| Nombre | Où il se lit | Avant | Après |
+|---|---|---|---|
+| Écart du brouillon (mode FREEL) | Factures, carte « La facture de <mois> » ; Activité, clôture, « Déjà émises, à revoir » | Planning − facturé, calculé par le brouillon sur le nom exact du payeur | **Facturé − planning**, l'écart des lignes (`ecartAvecLePlanning`), comme sous les lignes du mode externe. La clôture affiche donc « −7 000 € » là où elle affichait « +7 000 € » pour du travail non facturé ; la phrase de la carte de la facture ne change pas de sens |
+| « Déjà émise » d'un brouillon | Factures, clôture, « À faire » | Facture au nom exact du payeur | Toute facture que la répartition des lignes reconnaît : payeur, payeur de plage, client opérationnel — une reprise au nom du client final couvre le mois |
+
+## 14/12 — Lot 71 : une fenêtre pour ce qu'un mois coûte (ligne 302)
+
+| Nombre | Où il se lit | Avant | Après |
+|---|---|---|---|
+| Dépenses d'un mois de la projection | Trésorerie, « Tu peux te verser », solde prévu | Six derniers mois, TTC, sans borne au début d'activité | Douze derniers mois entiers bornés au début de l'activité (`moisDUnMoisOrdinaire`), TTC. Démonstration : versement tenable 1 896 → **1 921 €** |
+| Dépenses à venir du bénéfice projeté | Analyse, « Résultat net après impôt », projeté au 31/12 | La moyenne de la Trésorerie (TTC, six mois) : 600 € | La même fenêtre, au **coût réel** : 462 € (77 € par mois, la dépense d'un mois ordinaire de « ce qu'il te faut »). Projeté ≈ 33 900 → **≈ 34 000 €** |
+
+## 14/12 — Lot 71 : les fériés du réglage (ligne 240)
+
+| Nombre | Où il se lit | Avant | Après |
+|---|---|---|---|
+| Jours ouvrés, jours visés, TJM plancher, CA prévu d'un mois, jours du CRA | Pilote, Activité, Analyse, CRA | Toujours le calendrier général | La zone de Réglages › Activité. En Alsace-Moselle, deux jours de moins par an quand ils tombent en semaine. Rien ne change en France, ni sur la démonstration |
+
+## 14/12 — Lot 71 : le passage à la TVA prévu (ligne 283)
+
+| Nombre | Où il se lit | Avant | Après |
+|---|---|---|---|
+| Solde prévu, TVA encaissée à venir, sorties de TVA | Trésorerie, graphe des douze mois et « Voir en tableau » | Un franchissement que seul le planning annonçait ne faisait porter aucune TVA aux factures qui le suivent | Depuis le mois du passage prévu (règle des seuils réels sur reçu + attendu), le planning porte 20 %. La TVA entre au solde et repart à la déclaration que le calendrier en tire. Le disponible et « Tu peux te verser » ne bougent pas. La phrase « Si le planning se réalise, tu passes à la TVA en … » s'ajoute aux hypothèses. La démonstration ne franchit pas |

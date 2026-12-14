@@ -256,7 +256,13 @@ function messageDErreur(code: number, corps: unknown): string {
   if (code === 429) {
     return 'Trop de tentatives. Attends une minute avant de réessayer.';
   }
-  return brut !== '' ? brut : `Erreur ${code}.`;
+  // Ligne 225 : le texte du serveur, tel quel, s'affichait seul — en anglais,
+  // et choisi par un tiers. Une phrase d'abord ; le texte brut, borné, ne sert
+  // qu'à le signaler à qui saurait le lire.
+  const detail = brut === '' ? '' : ` Détail du serveur : « ${brut.slice(0, 120)} ».`;
+  return code >= 500
+    ? `Le serveur ne répond pas correctement (erreur ${code}). Réessaie dans un moment.${detail}`
+    : `La demande a été refusée par le serveur (erreur ${code}).${detail}`;
 }
 
 /** Le `error_code` de GoTrue, s'il a la forme d'un identifiant — rien d'autre ne passe. */
@@ -364,12 +370,16 @@ const VERROU_SESSION = 'freel.session';
  */
 export async function reprendreSession(
   config: ConfigSupabase, stockage: StockageLocal, verrou: Verrou = verrouDuNavigateur,
-  attenteMs: number = ATTENTE_AUTRE_ONGLET_MS
+  attenteMs: number = ATTENTE_AUTRE_ONGLET_MS, refusee: Session | null = null
 ): Promise<Session | null> {
   return verrou(VERROU_SESSION, async () => {
     const session = lireSession(stockage);
     if (session === null) return null;
-    if (sessionValide(session)) return session;
+    // `refusee` : le serveur vient de répondre 401 avec cette session, que
+    // l'horloge disait encore valide (jeton révoqué, horloge de l'appareil en
+    // avance). On la renouvelle quand même ; si un autre onglet l'a déjà
+    // remplacée, c'est la sienne qu'on prend.
+    if (sessionValide(session) && session.jeton !== refusee?.jeton) return session;
     const r = await rafraichir(config, session);
     if (r.statut === 'ok') {
       ecrireSession(stockage, r.valeur);

@@ -53,10 +53,15 @@
 import type { DateISO, Mois } from '../types';
 import { dateDe, decaler, joursFeries } from './calendrier';
 
-/** Les fêtes légales des années d'une date et de la suivante : un report de fin décembre franchit l'an. */
+/**
+ * Les fêtes légales des années d'une date et de la suivante : un report de fin
+ * décembre franchit l'an. Le calendrier NATIONAL, quelle que soit la zone du
+ * réglage : les échéances de l'administration se reportent sur lui, et une
+ * échéance laissée au Vendredi saint tombe plus tôt, jamais en retard.
+ */
 function feriesAutourDe(d: DateISO): ReadonlySet<string> {
   const annee = Number(d.slice(0, 4));
-  return new Set<string>([...joursFeries(annee), ...joursFeries(annee + 1)]);
+  return new Set<string>([...joursFeries(annee, 'general'), ...joursFeries(annee + 1, 'general')]);
 }
 
 /** 0 = dimanche, 6 = samedi. */

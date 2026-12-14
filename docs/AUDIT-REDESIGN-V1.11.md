@@ -2099,3 +2099,15 @@ Maquette de référence : `docs/design/direction/conge-travaille.html` (validée
 | Trésorerie, « Le flux du mois » | Montants en colonne après la pastille | — sans maquette |
 
 Notes pour le prochain contrôleur : la scène `tvaFixee` (et `declarerRefus`) tourne au **11/12/2026** — les retards de 134 à 195 jours et « Dont en retard 6 010 € » de `factures-tva-fixee` sont attendus. La scène `declarerCfe` tourne au **31/03/2027** : URSSAF T3 et T4 2026 « En retard » pour 0 € sont justes (déclaration due même à chiffre d'affaires nul). Au téléphone, le trait vert en haut d'un volet ouvert est l'indicateur de focus de sa poignée — voulu. À 390 px, le repère « équilibre » de la jauge des frais disparaît **par choix** (commentaire de `JaugeFrais`) : le montant reste dans la phrase.
+
+## 14/12 — Lot 71, les restes
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Tous les volets repliables (`<summary>`) | Un chevron « › » qui tourne à l'ouverture, posé une fois par `styles/base.css` (Relevé, TVA, mois par mois, comparateurs, Compte, filet d'erreur) | — sans maquette ; règle de la planche (un volet se dit) |
+| Réglages › Activité | Champ « Jours fériés : France / Alsace-Moselle » sous les jours de repos | — sans maquette ; même gabarit que le champ voisin, **à soumettre** |
+| Factures › Corriger (autre logiciel) | « Corrigée le … — était : … » sous l'aide ; l'aide ne dit plus « FREEL n'en garde pas l'historique » | — sans maquette, **à soumettre** |
+| Activité › Clôture | Écart signé facturé − planning (« −7 000 € » pour du travail non facturé) | `activite-cloture` |
+| Obligations, légende de la frise | « non suivi » dessiné (rond en pointillé) au lieu du caractère ◌ | `obligations` |
+| Activité › Pinceau | La puce propose le lieu déclaré du client | `activite-planning` |
+| Trésorerie › Voir en tableau | Hypothèse « Si le planning se réalise, tu passes à la TVA en … » quand c'est le cas | `tresorerie` |

@@ -12,7 +12,7 @@
  * l'emporte toujours) sont décrites dans l'en-tête de `planning.ts`.
  */
 
-import type { DateISO } from '../types';
+import type { DateISO, Euros } from '../types';
 import type { Ajustements, JourPlanifie, Quotite, Rythme } from './planning';
 
 /** Les sept jours, du lundi au dimanche, tels que l'ancienne app les nomme. */
@@ -36,6 +36,19 @@ export function rythmePour(date: DateISO, rythmes: readonly Rythme[]): Rythme | 
     if (date >= r.du && date <= r.au) return r;
   }
   return undefined;
+}
+
+/**
+ * Le tarif d'une journée : celui de la plage qui la couvre À SA DATE, celui
+ * de la mission à défaut.
+ *
+ * La seule écriture de la règle. La prévision, le compte rendu et les tarifs
+ * du brouillon l'avaient chacun : une renégociation qui changerait la règle
+ * d'un côté (la plage, le jour de l'édition) laisserait le CRA et la facture
+ * du même mois dire deux montants.
+ */
+export function tarifALaDate(date: DateISO, rythmes: readonly Rythme[], tjmMission: Euros): Euros {
+  return rythmePour(date, rythmes)?.tjm ?? tjmMission;
 }
 
 /** Ce que le rythme prévoit pour une date, hors ajustement. */

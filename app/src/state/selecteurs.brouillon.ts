@@ -9,21 +9,24 @@
  * démarrage du Pilote. Il lisait le brouillon du mois dans
  * `selecteurs.facture`, qui emporte avec lui les mentions obligatoires, le
  * calcul d'amende et la réédition : tout le Pilote aurait attendu un document
- * qu'il ne montre pas. Le brouillon ne dépend que du planning ; il vit ici,
+ * qu'il ne montre pas. Le brouillon dépend du planning et des factures déjà
+ * émises (leur couverture, lot 71) ; il vit ici,
  * et `selecteurs.facture` le réexporte pour ses lecteurs d'avant. Les lignes
  * du facturier d'un autre logiciel vivent dans `selecteurs.lignes`, et lisent
  * d'ici la valorisation du planning (`lignesDuPlanning`).
  */
 
 import type { Euros, Mois } from '../domain/types';
-import { euros } from '../domain/types';
 import {
   type BrouillonDeFacture, type FactureEmise, type LigneDeBrouillon, brouillonsDuMois,
   cleDuBrouillon, tarifsDesJoursRetenus, ventilerParFacturation
 } from '../domain/calculs/brouillon';
-import { moisFactureDe } from '../domain/calculs/emission';
+import {
+  type NomsDeLaMission, type PartDuPlanning, cleDuNom, repartirLesFactures
+} from '../domain/calculs/lignesFacturation';
 import { previsionDuMois } from '../domain/calculs/prevision';
 import type { Faits } from './schema';
+import { facturesSuivies } from './selecteurs.pipeline';
 import { libelleDeLaLigne, planningsDuMois } from './selecteurs.prevision';
 
 /**
@@ -58,7 +61,20 @@ export function brouillonsDeFacture(
   faits: Faits,
   m: Mois
 ): readonly BrouillonDeFacture[] {
-  return brouillonsDuMois(m, lignesDuPlanning(faits, m), facturesEmisesDuMois(faits, m));
+  const lignes = lignesDuPlanning(faits, m);
+  return brouillonsDuMois(m, lignes, couverturesDuMois(faits, m, lignes));
+}
+
+/**
+ * Le numéro qui couvre déjà ce brouillon, ou `null` s'il reste à émettre.
+ *
+ * Lu au moment d'écrire, par les deux chemins d'émission : l'éditeur lit son
+ * brouillon une fois, à l'ouverture, et un onglet resté ouvert — ou le
+ * bouton « précédent » — émettait une seconde facture numérotée pour un mois
+ * que l'autre onglet venait de facturer.
+ */
+export function numeroQuiCouvre(faits: Faits, m: Mois, cle: string): string | null {
+  return brouillonsDeFacture(faits, m).find((b) => b.cle === cle)?.dejaEmise ?? null;
 }
 
 /** Une ligne du planning valorisée, et les tarifs qui l'ont valorisée. */
@@ -105,35 +121,73 @@ export function lignesDuPlanning(faits: Faits, m: Mois): readonly LigneValorisee
 }
 
 /**
- * Les factures déjà émises POUR ce mois-là, par client.
+ * Ce qui couvre déjà chaque brouillon du mois, par clé de brouillon.
  *
- * Sert à marquer un brouillon plutôt qu'à le supprimer : voir côte à côte ce
- * qui a été facturé et ce que le planning compte est la seule façon de
- * remarquer un écart avant que le client le remarque.
+ * La couverture est celle des lignes du facturier (`repartirLesFactures`) :
+ * le mois que la facture COUVRE (`moisFactureDe`, la facture d'août émise le
+ * 2 septembre marque août), son payeur ou l'un de ses alias, et ni une
+ * facture annulée ni son avoir. Le brouillon avait sa propre règle — le nom
+ * exact du client — et une reprise au nom du client final laissait
+ * « Émettre » ouvert sur un mois facturé. Deux règles de « ce mois est-il
+ * facturé ? » finissent par ne pas tomber d'accord ; il n'y en a plus qu'une.
  *
- * Le mois retenu est celui que la facture COUVRE (`moisFactureDe`) : la
- * facture d'août enregistrée depuis Tiime le 2 septembre marque août. Faute de
- * mois dit, celui d'émission, la règle d'avant.
- *
- * Une facture annulée par un avoir ne couvre plus rien : l'avoir l'a effacée,
- * et la compter laisserait le mois « déjà facturé » alors qu'il est à
- * refacturer — et le brouillon ne proposerait plus de l'émettre.
+ * Un brouillon rassemble une ou plusieurs lignes (en commun, toutes celles du
+ * payeur) : il est couvert dès que l'une l'est, et porte l'écart que la
+ * répartition a mesuré sur les factures partagées.
  */
-function facturesEmisesDuMois(faits: Faits, m: Mois): ReadonlyMap<string, FactureEmise> {
-  const annulees = new Set(faits.recettes.flatMap((r) =>
-    (typeof r.annuleEcriture === 'string' ? [r.annuleEcriture] : [])));
-  const parClient = new Map<string, FactureEmise>();
-  for (const r of faits.recettes) {
-    if (moisFactureDe(r) !== m) continue;
-    if (typeof r.annuleEcriture === 'string' || annulees.has(r.id)) continue;
-    // Le montant CUMULÉ du mois, et non celui de la première facture : deux
-    // factures au même client le même mois se comparent au planning
-    // ensemble. N'en retenir qu'une afficherait un écart qui n'existe pas.
-    const acc = parClient.get(r.clientNom);
-    parClient.set(r.clientNom, {
-      numero: acc === undefined ? r.numero : `${acc.numero} +`,
-      montant: euros((acc?.montant ?? 0) + r.montant)
-    });
+function couverturesDuMois(
+  faits: Faits, m: Mois, lignes: readonly LigneValorisee[]
+): ReadonlyMap<string, FactureEmise> {
+  const { lignes: reparties } = repartirLesFactures(
+    partsDuMois(faits, m, lignes), nomsDesMissions(faits), facturesSuivies(faits));
+  const parCle = new Map<string, { numeros: Set<string>; ecart: FactureEmise['ecart'] }>();
+  for (const l of lignes) {
+    const couvertes = reparties.filter((r) => r.factures.length > 0
+      && r.missionId === l.missionId && cleDuNom(r.payeur) === cleDuNom(l.clientNom));
+    if (couvertes.length === 0) continue;
+    const acc = parCle.get(l.cle) ?? { numeros: new Set<string>(), ecart: couvertes[0]?.ecart ?? null };
+    for (const r of couvertes) for (const f of r.factures) acc.numeros.add(f.recette.numero);
+    parCle.set(l.cle, acc);
   }
-  return parClient;
+  return new Map([...parCle].map(([cle, { numeros, ecart }]) => {
+    const [premier = ''] = numeros;
+    return [cle, { numero: numeros.size > 1 ? `${premier} +` : premier, ecart }];
+  }));
+}
+
+/** Le payeur, les clients opérationnels et les payeurs de plage de chaque mission. */
+export function nomsDesMissions(faits: Faits): ReadonlyMap<string, NomsDeLaMission> {
+  return new Map(faits.missions.map((x) => [x.id, {
+    payeur: x.clientNom,
+    entites: x.entites.map((e) => e.nom),
+    // Lus même quand la mission se facture en commun et les ignore : une
+    // facture a pu être émise au nom de la plage avant le passage en commun.
+    facturerA: x.entites.flatMap((e) => e.rythmes.map((r) => r.facturerA?.trim() ?? '')).filter((n) => n !== '')
+  }]));
+}
+
+/**
+ * Le planning du mois, découpé comme la facture l'attend : la valorisation du
+ * brouillon (`lignesDuPlanning`), et non une seconde.
+ */
+export function partsDuMois(
+  faits: Faits, m: Mois, lignes: readonly LigneValorisee[] = lignesDuPlanning(faits, m)
+): readonly PartDuPlanning[] {
+  const missions = new Map(faits.missions.map((x) => [x.id, x]));
+  return lignes.map((l) => {
+    const mission = missions.get(l.missionId);
+    return {
+      mois: m,
+      missionId: l.missionId,
+      // Le nom de la mission, sans celui du client opérationnel que
+      // `libelleDeLaLigne` y accole : une ligne couvre toute la mission chez ce
+      // payeur, ses clients opérationnels se lisent à côté.
+      mission: mission === undefined ? l.libelle : (mission.description !== '' ? mission.description : mission.clientNom),
+      payeur: l.clientNom,
+      entite: mission?.entites.find((e) => e.id === l.entiteId)?.nom ?? '',
+      jours: l.jours,
+      montant: l.montant,
+      tarifs: l.tarifs
+    };
+  });
 }

@@ -5,7 +5,7 @@ import {
   arreterClient, bilanDuRetrait, facturesTouchees, finDuClient, joursPerdusApres
 } from '../../domain/calculs/clientsOperationnels';
 import { type ModeDeFacturation, payeurDeLaPlage } from '../../domain/calculs/brouillon';
-import { joursFeries } from '../../domain/calculs/calendrier';
+import { type ZoneFeries, joursFeries } from '../../domain/calculs/calendrier';
 import {
   JOURS_SEMAINE, type JourDeSemaine, type Quotite, type Rythme
 } from '../../domain/calculs/planning';
@@ -40,6 +40,8 @@ import styles from './Activite.clientsMission.module.css';
 export interface ContexteDesGestes {
   readonly aujourdhui: DateISO;
   readonly conges: Readonly<Record<string, Quotite>>;
+  /** Les fériés du réglage (`zoneFeriesDe`) : ceux que le planning saute aussi. */
+  readonly zone: ZoneFeries;
   readonly livre: readonly FactureDuLivre[];
   /** Le payeur de la mission, celui de la facture commune. */
   readonly payeur: string;
@@ -147,7 +149,7 @@ export function GestesDuClient(
 
   function demanderRetrait(): void {
     if (!enregistre) { onRetirer(); return; }
-    const bilan = bilanDuRetrait(entite, contexte.aujourdhui, feriesDu(entite, contexte.aujourdhui), contexte.conges);
+    const bilan = bilanDuRetrait(entite, contexte.aujourdhui, feriesDu(entite, contexte.aujourdhui, contexte.zone), contexte.conges);
     if (bilan.joursPasses <= 0 && bilan.corrections === 0) { onRetirer(); return; }
     setGeste('retirer');
   }
@@ -165,7 +167,7 @@ export function GestesDuClient(
   }
 
   if (geste === 'retirer') {
-    const bilan = bilanDuRetrait(entite, contexte.aujourdhui, feriesDu(entite, contexte.aujourdhui), contexte.conges);
+    const bilan = bilanDuRetrait(entite, contexte.aujourdhui, feriesDu(entite, contexte.aujourdhui, contexte.zone), contexte.conges);
     const aLaPlace = arreterClient(entite, contexte.aujourdhui);
     return (
       <BlocConfirmation
@@ -292,7 +294,7 @@ function consequenceDeLArret(
 ): React.ReactNode {
   const finConnue = finDuClient(entite);
   const perdus = finConnue === null || finConnue <= le ? 0
-    : joursPerdusApres(entite, le, finConnue, feriesDu(entite, le), contexte.conges);
+    : joursPerdusApres(entite, le, finConnue, feriesDu(entite, le, contexte.zone), contexte.conges);
   const clauses: string[] = [];
   const corrigees = bilan.correctionsRetirees;
   if (corrigees > 0) {
@@ -385,7 +387,7 @@ function passeDuRetrait(jours: Quotite, corrections: number): string {
  * annoncerait le lundi de Pentecôte comme un jour perdu, et le planning, qui le
  * sait férié, le démentirait.
  */
-function feriesDu(entite: ClientOperationnel, jour: DateISO): ReadonlySet<string> {
+function feriesDu(entite: ClientOperationnel, jour: DateISO, zone: ZoneFeries): ReadonlySet<string> {
   const annees = [
     jour, ...entite.rythmes.flatMap((r) => [r.du, r.au]), ...Object.keys(entite.ajustements)
   ].filter((d) => /^\d{4}-/.test(d) && !d.startsWith('0000')).map((d) => Number(d.slice(0, 4)));
@@ -393,7 +395,7 @@ function feriesDu(entite: ClientOperationnel, jour: DateISO): ReadonlySet<string
   // Une borne aberrante ne doit pas faire calculer mille ans de calendrier.
   const derniere = Math.min(Math.max(...annees), premiere + 20);
   const feries = new Set<string>();
-  for (let a = premiere; a <= derniere; a += 1) for (const f of joursFeries(a)) feries.add(f);
+  for (let a = premiere; a <= derniere; a += 1) for (const f of joursFeries(a, zone)) feries.add(f);
   return feries;
 }
 

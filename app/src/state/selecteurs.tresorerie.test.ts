@@ -150,9 +150,9 @@ describe('les douze mois à venir', () => {
   });
 
   /* Les nombres de la maquette sont ceux de la démonstration. */
-  it('démonstration : 1 896 € par mois jusqu’en mai 2027, le point bas en mai', () => {
+  it('démonstration : 1 921 € par mois jusqu’en mai 2027, le point bas en mai', () => {
     const t = tresorerieDouzeMois(DEMO, MAINTENANT);
-    expect(t.versementTenable).toBe(1_896);
+    expect(t.versementTenable).toBe(1_921);
     expect(t.moisContraignant).toBe('2027-05');
     expect(t.pointBas?.mois).toBe('2027-05');
     expect(Math.round(t.disponible)).toBe(9_997);

@@ -63,6 +63,22 @@ async function ouvrirLeMois(utilisateur: ReturnType<typeof userEvent.setup>): Pr
   await screen.findByRole('group', { name: /^Plan de charge de / });
 }
 
+/**
+ * LIGNE 237 — le lieu de la puce est celui que le client déclare, comme le
+ * compte rendu ; la puce le déduisait de la dernière journée saisie.
+ */
+describe('le lieu que propose la puce', () => {
+  it('reprend le lieu par défaut du client, avant la dernière journée saisie', async () => {
+    const m = mission();
+    semer({
+      clients: [{ id: 'c', nom: 'ClientA', adresse: '', siret: '', email: '', delaiPaiement: 'net_30', pays: 'FR', tvaIntracom: '', lieuParDefaut: 'sur_site' }],
+      missions: [{ ...m, entites: [{ ...(m.entites[0] as Faits['missions'][number]['entites'][number]), ajustements: { '2026-05-04': { quotite: 1, lieu: 'teletravail' } } }] }]
+    });
+    render(<Activite />);
+    expect(await screen.findByRole('button', { name: 'Pinceau ClientA, sur site' })).toBeTruthy();
+  });
+});
+
 describe('poser au pinceau', () => {
   /**
    * Une semaine ordinaire, glissée du lundi au dimanche : cinq jours posés,

@@ -156,3 +156,22 @@ input[type='file']::file-selector-button {
   cursor: pointer;
 }
 input[type='file']::file-selector-button:hover { border-color: var(--green); }
+
+/* Un volet repliable se dit par son chevron (ligne 226). En `display: flex`,
+   un <summary> perd le triangle du navigateur : « Ce que ce calcul ne dit
+   pas », « 3 lignes écartées » se lisaient comme des phrases, rien ne disait
+   qu'elles s'ouvrent. Écrit une fois ici — Compte en avait sa copie. */
+summary { cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::before {
+  content: "›";
+  display: inline-block;
+  flex: none;
+  width: 0.9em;
+  margin-right: 6px;
+  text-align: center;
+  font-weight: 700;
+  transition: transform 120ms ease;
+}
+details[open] > summary::before { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) { summary::before { transition: none; } }

@@ -26,13 +26,13 @@ import { ventilerParFacturation } from '../domain/calculs/brouillon';
 import { MOIS_EN_ATTENTE_MAX, moisFactureDe } from '../domain/calculs/emission';
 import type { FactureSuivie } from '../domain/calculs/facturier';
 import {
-  type LigneDeFacturation, type NomsDeLaMission, type PartDuPlanning,
+  type LigneDeFacturation, type NomsDeLaMission,
   cleDuNom, facturesARattacher as aRattacher, ordonnerLesLignes, repartirLesFactures
 } from '../domain/calculs/lignesFacturation';
 import { decalerMois } from '../domain/calculs/periode';
 import type { Faits, Recette } from './schema';
 import { dateDuJour } from './selecteurs';
-import { lignesDuPlanning } from './selecteurs.brouillon';
+import { nomsDesMissions, partsDuMois } from './selecteurs.brouillon';
 import { facturesSuivies } from './selecteurs.pipeline';
 import { planningsDuMois } from './selecteurs.prevision';
 
@@ -49,41 +49,6 @@ export interface EtatDesLignes {
   readonly noms: ReadonlyMap<string, NomsDeLaMission>;
   /** Toutes les factures suivies : celles qu'une ligne à émettre peut se voir proposer. */
   readonly factures: readonly FactureSuivie<Recette>[];
-}
-
-/** Le payeur, les clients opérationnels et les payeurs de plage de chaque mission. */
-function nomsDesMissions(faits: Faits): ReadonlyMap<string, NomsDeLaMission> {
-  return new Map(faits.missions.map((m) => [m.id, {
-    payeur: m.clientNom,
-    entites: m.entites.map((e) => e.nom),
-    // Lus même quand la mission se facture en commun et les ignore : une
-    // facture a pu être émise au nom de la plage avant le passage en commun.
-    facturerA: m.entites.flatMap((e) => e.rythmes.map((r) => r.facturerA?.trim() ?? '')).filter((n) => n !== '')
-  }]));
-}
-
-/**
- * Le planning du mois, découpé comme la facture l'attend : la valorisation du
- * brouillon (`lignesDuPlanning`), et non une seconde.
- */
-function partsDuMois(faits: Faits, m: Mois): readonly PartDuPlanning[] {
-  const missions = new Map(faits.missions.map((x) => [x.id, x]));
-  return lignesDuPlanning(faits, m).map((l) => {
-    const mission = missions.get(l.missionId);
-    return {
-      mois: m,
-      missionId: l.missionId,
-      // Le nom de la mission, sans celui du client opérationnel que
-      // `libelleDeLaLigne` y accole : une ligne couvre toute la mission chez ce
-      // payeur, ses clients opérationnels se lisent à côté.
-      mission: mission === undefined ? l.libelle : (mission.description !== '' ? mission.description : mission.clientNom),
-      payeur: l.clientNom,
-      entite: mission?.entites.find((e) => e.id === l.entiteId)?.nom ?? '',
-      jours: l.jours,
-      montant: l.montant,
-      tarifs: l.tarifs
-    };
-  });
 }
 
 /**

@@ -1,5 +1,6 @@
 /** @vitest-environment jsdom */
 
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -68,7 +69,10 @@ describe('santé du projet', () => {
   it('le détail table par table s’annonce par un chevron, replié quand tout va bien', async () => {
     monter(async () => verification());
     const resume = (await screen.findByText('Le détail, table par table')).closest('summary') as HTMLElement;
-    expect(resume.querySelector('[aria-hidden="true"]')).not.toBeNull();
+    // Le chevron est celui de tous les volets (ligne 226), posé par la feuille
+    // de base : jsdom ne rend pas les pseudo-éléments, on lit la règle.
+    expect(readFileSync('src/styles/base.css', 'utf8'))
+      .toMatch(/details\[open\] > summary::before \{ transform: rotate\(90deg\); \}/u);
     expect((resume.closest('details') as HTMLDetailsElement).open).toBe(false);
   });
 

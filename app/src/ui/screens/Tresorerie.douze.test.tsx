@@ -95,10 +95,10 @@ describe('la démonstration, au 10 juin 2026', () => {
     expect(ordre).toEqual(['Impôt', 'URSSAF', 'TVA', 'CFE']);
   });
 
-  it('met le versement tenable en titre : 1 896 € par mois jusqu’en mai 2027', async () => {
+  it('met le versement tenable en titre : 1 921 € par mois jusqu’en mai 2027', async () => {
     render(<Tresorerie />);
     expect((await screen.findByRole('heading', { name: /^Tu peux te verser/ })).textContent)
-      .toBe(`Tu peux te verser ${eur(1_896)} par mois jusqu’en mai 2027`);
+      .toBe(`Tu peux te verser ${eur(1_921)} par mois jusqu’en mai 2027`);
     expect(screen.getByText(/C’est mai qui limite/)).toBeTruthy();
   });
 

@@ -52,6 +52,15 @@ describe('connexion', () => {
     expect(r.valeur.expireLe).toBeGreaterThan(Date.now());
   });
 
+  /* Ligne 225 : le texte du serveur, en anglais et choisi par un tiers,
+     s'affichait seul. Une phrase d'abord, le détail borné ensuite. */
+  it('dit une erreur inconnue en français, le texte du serveur en détail seulement', async () => {
+    vi.stubGlobal('fetch', repondre({ message: 'upstream connect error' }, 502));
+    const r = await seConnecter(CONFIG, 'demo@exemple.test', 'motdepasse');
+    expect(r.statut === 'erreur' && r.motif)
+      .toBe('Le serveur ne répond pas correctement (erreur 502). Réessaie dans un moment. Détail du serveur : « upstream connect error ».');
+  });
+
   // « Invalid login credentials » n'aide pas à savoir quoi corriger.
   it('traduit un refus d’identifiants', async () => {
     vi.stubGlobal('fetch', repondre({ error_description: 'Invalid login credentials' }, 400));

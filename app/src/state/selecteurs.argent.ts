@@ -19,7 +19,7 @@
 import type { DateISO, Euros, Mois } from '../domain/types';
 import { euros, mois } from '../domain/types';
 import { assujettissementTva, plafondMicro, seuilsTvaPourAnnee } from '../domain/bareme';
-import { TAUX_TVA_NORMAL } from '../domain/bareme/tva';
+import { TAUX_TVA_NORMAL, tvaDueDepuis } from '../domain/bareme/tva';
 import type { SeuilsTva, StatutAssujettissementTva } from '../domain/bareme';
 import type { Resolution } from '../domain/types';
 import type { Echeance, VentilationProvisions } from '../domain/calculs/provisions';
@@ -28,13 +28,14 @@ import type { ProvisionImpotRevenu } from '../domain/calculs/provisionImpotReven
 import { encoursDe } from '../domain/calculs/facturier';
 import { decalerMois } from '../domain/calculs/periode';
 import type { Faits } from './schema';
-import { dateDuJour, encaissementsRecus, etatPilote, moisCourant, regimeTvaAu } from './selecteurs';
+import { dateDuJour, debutTvaEffectif, encaissementsRecus, etatPilote, moisCourant, regimeTvaAu } from './selecteurs';
 import { remunerationDuMois } from './selecteurs.flux';
 import { tauxDeChargesAu } from './selecteurs.activite';
 import {
   type ProjectionSolde, depensesMensuellesMoyennes, projeterDisponible
 } from '../domain/calculs/projectionSolde';
 import { encaissementsAttendusDetailles, facturesSuivies } from './selecteurs.pipeline';
+import { moisDUnMoisOrdinaire } from './selecteurs.debut';
 import { type SortieDeCharge, sortiesParMois, totalDesSorties } from '../domain/calculs/sortiesDeCharges';
 import { type Obligation, dateDeLEtape } from '../domain/calculs/obligations';
 import { decaler } from '../domain/calculs/calendrier';
@@ -318,10 +319,6 @@ export { dossierTvaDuTrimestre } from './selecteurs.dossierTva';
 /** Combien de mois la projection couvre. Un an : au-delà, tout est fiction. */
 const MOIS_PROJETES = 12;
 
-/** Sur combien de mois passés on moyenne les dépenses courantes. */
-const MOIS_D_HISTORIQUE = 6;
-
-
 export interface EtatProjection {
   readonly projection: ProjectionSolde;
   /**
@@ -340,6 +337,11 @@ export interface EtatProjection {
    * lieu de présenter le résultat comme un chiffre.
    */
   readonly tauxDeCharges: number | null;
+  /**
+   * Le mois où la TVA commencera à s'appliquer si le planning se réalise, quand
+   * seul le planning l'annonce — `null` sinon. Une hypothèse : l'écran la dit.
+   */
+  readonly passageTvaPrevu: Mois | null;
   /** Ce qu'on s'est réellement versé, mois par mois, sur l'année écoulée. */
   readonly versementsPasses: readonly { readonly mois: Mois; readonly montant: Euros }[];
   /**
@@ -358,27 +360,27 @@ export interface EtatProjection {
 }
 
 /**
- * Six mois d'historique de dépenses payées, ramenés à leur moyenne — ou
- * `null` si l'historique est trop court.
+ * Les dépenses payées d'un mois ordinaire (`moisDUnMoisOrdinaire`) — ou `null`
+ * si l'historique est trop court.
  *
- * Six mois à zéro ne sont pas six mois d'historique : sans AUCUNE dépense
- * enregistrée, on ne sait pas ce que coûte le mois — on ne sait pas non plus
- * qu'il ne coûte rien. Moyenner des zéros répondrait « zéro » à une question
- * qui n'a pas de réponse.
+ * Au TTC par défaut : c'est ce qui sort du compte, et la Trésorerie projette
+ * le compte. Le bénéfice passe `cout`, le coût réel de l'Analyse — une
+ * dépense dont on récupère la TVA ne coûte pas son TTC. Une fenêtre, deux
+ * bases : chacune répond à sa question, la fenêtre ne change pas d'un écran
+ * à l'autre.
  *
- * Exportée pour le bénéfice projeté au 31 décembre (lot 50) : les dépenses à
- * venir de l'Analyse sont celles de la projection, pas une seconde moyenne.
+ * Des mois à zéro ne sont pas un historique : sans AUCUNE dépense enregistrée,
+ * on ne sait pas ce que coûte le mois — on ne sait pas non plus qu'il ne
+ * coûte rien. Moyenner des zéros répondrait « zéro » à une question qui n'a
+ * pas de réponse.
  */
-export function depensesMoyennesRecentes(faits: Faits, m0: Mois): Euros | null {
+export function depensesMoyennesRecentes(
+  faits: Faits, m0: Mois, cout: (d: Faits['depenses'][number]) => number = (d) => d.montantTtc
+): Euros | null {
   if (faits.depenses.length === 0) return null;
-  return depensesMensuellesMoyennes(
-    Array.from({ length: MOIS_D_HISTORIQUE }, (_, i) => {
-      const m = decalerMois(m0, -(i + 1));
-      return euros(faits.depenses
-        .filter((d) => d.payeeLe !== null && d.payeeLe.startsWith(m))
-        .reduce<number>((s, d) => s + d.montantTtc, 0));
-    })
-  );
+  return depensesMensuellesMoyennes(moisDUnMoisOrdinaire(faits, m0).map((m) => euros(faits.depenses
+    .filter((d) => d.payeeLe !== null && d.payeeLe.startsWith(m))
+    .reduce<number>((s, d) => s + cout(d), 0))));
 }
 
 /**
@@ -408,9 +410,18 @@ export function etatProjection(
 ): EtatProjection {
   const m0 = moisCourant(maintenant);
   const moisProjetes = Array.from({ length: MOIS_PROJETES }, (_, i) => decalerMois(m0, i));
-  const { factures, planning, tvaFactures, tvaPlanning } = encaissementsAttendusDetailles(
-    faits, moisProjetes, maintenant, tauxTvaDuPlanning(faits)
-  );
+  const premier = encaissementsAttendusDetailles(faits, moisProjetes, maintenant, tauxTvaDuPlanning(faits));
+  // Ligne 283 : un franchissement que seul le planning annonce. Les faits
+  // hypothétiques portent ce mois comme option de TVA : le taux du planning
+  // ET le calendrier des déclarations (`obligationsDeTva`) en découlent par
+  // leurs propres règles — aucune date de CA3 inventée ici.
+  const passageTvaPrevu = passageATvaPrevu(faits, premier.factures, premier.planning);
+  const faitsTva: Faits = passageTvaPrevu === null
+    ? faits
+    : { ...faits, entreprise: { ...faits.entreprise, tvaDepuis: passageTvaPrevu } };
+  const { factures, planning, tvaFactures, tvaPlanning } = passageTvaPrevu === null
+    ? premier
+    : encaissementsAttendusDetailles(faits, moisProjetes, maintenant, tauxTvaDuPlanning(faitsTva));
 
   const pilote = etatPilote(faits, faits.echeances, maintenant);
   const taux = tauxDeChargesAu(faits, m0);
@@ -430,11 +441,16 @@ export function etatProjection(
   // Les obligations ne se lisent qu'une fois, et seulement s'il y a de la TVA
   // à dater : un franchisé sans achat hors de France n'en a jamais besoin.
   let obligations: readonly Obligation[] | null = null;
+  let obligationsPrevues: readonly Obligation[] | null = null;
   const tvas = (): readonly Obligation[] => (obligations ??= obligationsDeTva(faits, maintenant));
+  // Le dû d'aujourd'hui garde le calendrier RÉEL ; seuls les encaissements à
+  // venir suivent le passage prévu (`faitsTva`).
+  const tvasPrevues = (): readonly Obligation[] =>
+    (faitsTva === faits ? tvas() : (obligationsPrevues ??= obligationsDeTva(faitsTva, maintenant)));
   const duDate = sortiesDuDu(faits, pilote, maintenant, () => prochaineLimiteDeTva(tvas()));
   const sorties = sortiesParMois([
     ...duDate,
-    ...sortiesAVenir(faits, pilote, entrees, tauxRetenu, maintenant, (m) => limiteDeLaTvaDuMois(tvas(), m))
+    ...sortiesAVenir(faits, pilote, entrees, tauxRetenu, maintenant, (m) => limiteDeLaTvaDuMois(tvasPrevues(), m))
   ], moisProjetes);
 
   return {
@@ -457,6 +473,7 @@ export function etatProjection(
     })),
     sorties,
     duDate,
+    passageTvaPrevu,
     solde: pilote.tresorerie.solde,
     // Sur l'année écoulée, mois courant inclus : c'est la question « est-ce
     // que je me verse plus ou moins que ce que je peux ? ».
@@ -468,6 +485,34 @@ export function etatProjection(
 }
 
 
+
+/**
+ * Le mois où la TVA deviendrait due si les encaissements attendus arrivent,
+ * quand ce n'est pas déjà le cas — ou `null`.
+ *
+ * La règle des seuils est celle du réel (`tvaDueDepuis`), appliquée aux
+ * encaissements reçus PLUS les attendus, datés au 15 de leur mois : le seuil
+ * majoré dès le mois du franchissement, le seuil de base au 1er janvier
+ * suivant. Avant le passage, hors taxes et reçu se confondent (franchise) :
+ * les montants attendus sont bien ceux que la règle compte.
+ *
+ * Sans elle, le planning qui franchissait le seuil en août laissait ses
+ * factures de septembre sans TVA dans la projection, et la Trésorerie
+ * ignorait la première déclaration à payer.
+ */
+export function passageATvaPrevu(
+  faits: Faits, factures: ReadonlyMap<Mois, number>, planning: ReadonlyMap<Mois, number>
+): Mois | null {
+  const reel = debutTvaEffectif(faits);
+  const attendus = [...new Set([...factures.keys(), ...planning.keys()])].map((m) => ({
+    encaisseeLe: `${m}-15`, montant: (factures.get(m) ?? 0) + (planning.get(m) ?? 0)
+  })).filter((e) => e.montant > 0);
+  if (attendus.length === 0) return null;
+  const r = tvaDueDepuis([...encaissementsRecus(faits), ...attendus],
+    faits.entreprise.typeActivite, faits.entreprise.debutActivite);
+  const prevu = r.statut === 'refuse' ? null : r.valeur?.mois ?? null;
+  return prevu !== null && (reel === null || prevu < reel) ? prevu : null;
+}
 
 /**
  * Les déclarations de TVA de l'année qui vient — CA3, CA12, celle d'un achat

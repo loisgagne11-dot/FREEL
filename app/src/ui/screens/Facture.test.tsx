@@ -554,6 +554,30 @@ describe('la rédaction reprise d’un brouillon', () => {
     expect((await screen.findByLabelText<HTMLInputElement>('Référence de commande')).value).toBe('BC-DEMO-7');
   });
 
+  /**
+   * L'éditeur lit son brouillon UNE fois, à l'ouverture. Un mois facturé
+   * entre-temps — un autre onglet, le bouton « précédent » — laissait
+   * « Émettre » porter au livre une seconde facture numérotée.
+   */
+  it('refuse d’émettre un brouillon que le mois a couvert depuis l’ouverture', async () => {
+    semer({ clients: [client()], missions: [missionDeJuillet], entreprise: { ...ENTREPRISE, tvaDepuis: mois('2026-01') } });
+    window.location.hash = '#/facture/brouillon:2026-07:Client%20France';
+    render(<Facture />);
+    await screen.findByLabelText<HTMLInputElement>('Client');
+    const u = userEvent.setup();
+    await u.selectOptions(screen.getByLabelText('TVA'), screen.getAllByRole('option', { name: /20/ })[0] as HTMLOptionElement);
+    const couvrante = {
+      id: 'r-autre-onglet', clientNom: 'Client France', libelle: 'Juillet', montant: euros(11000),
+      emiseLe: '2026-07-31', moisFacture: '2026-07', encaisseeLe: null, modeReglement: null, numero: '2026-007'
+    } as unknown as Faits['recettes'][number];
+    useFaits.setState({ faits: { ...useFaits.getState().faits, recettes: [couvrante] } });
+
+    await u.click(screen.getByRole('button', { name: 'Émettre la facture' }));
+
+    expect(useFaits.getState().faits.recettes).toHaveLength(1);
+    expect(screen.getByText(/déjà facturé \(2026-007\)/)).toBeTruthy();
+  });
+
   it('dit que le brouillon n’existe plus, et part d’une page vierge', async () => {
     semer({ clients: [client()] });
     window.location.hash = '#/facture/brouillon:2026-07:Client%20France';

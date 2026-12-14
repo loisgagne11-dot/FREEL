@@ -474,11 +474,16 @@ interface ContexteDeReprise {
   readonly conges: Readonly<Record<string, number>>;
 }
 
-/** Les fériés des années que couvrent ces dates. */
+/**
+ * Les fériés des années que couvrent ces dates — du calendrier GÉNÉRAL,
+ * explicitement : l'ancienne version ne connaissait pas l'Alsace-Moselle, et
+ * la reprise refait ses partages de journées tels qu'elle les comptait. La zone
+ * se règle ensuite, dans Réglages, sur des faits déjà repris.
+ */
 function feriesDe(dates: readonly DateISO[]): ReadonlySet<string> {
   const feries = new Set<string>();
   for (const a of new Set(dates.map((d) => Number(d.slice(0, 4))))) {
-    for (const f of joursFeries(a)) feries.add(f);
+    for (const f of joursFeries(a, 'general')) feries.add(f);
   }
   return feries;
 }

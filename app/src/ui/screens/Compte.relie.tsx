@@ -1130,7 +1130,6 @@ function Apercu(
       {rapport.anomalies.length > 0 && (
         <details className={styles.repli}>
           <summary>
-            <span className={styles.chevron} aria-hidden="true" />
             {nombreDe(rapport.anomalies.length, 'point')} à connaître
           </summary>
           <ul className={styles.anomalies}>

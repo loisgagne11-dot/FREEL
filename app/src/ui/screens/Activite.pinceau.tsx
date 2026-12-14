@@ -53,16 +53,21 @@ const NOM_PORTEE: Readonly<Record<Portee, string>> = {
 const NOM_LIEU: Readonly<Record<Lieu, string>> = { teletravail: 'télétravail', sur_site: 'sur site' };
 
 /**
- * Le lieu « par défaut » d'un client : le dernier qu'on a saisi pour lui.
+ * Le lieu que propose la puce d'un client.
  *
- * Ni la mission ni le client ne portent de lieu au schéma, et en ajouter un
- * stockerait une préférence qu'on peut DÉDUIRE de ce qui a été déclaré. La
- * déduction se trompe moins : un client chez qui l'on va le mardi depuis
- * trois mois le dit par ses journées. Sans journée documentée, aucun lieu :
- * l'inventer remplirait la part de télétravail de journées que personne n'a
- * déclarées.
+ * Celui que le client DÉCLARE d'abord (`Client.lieuParDefaut`, schéma 31) — le
+ * même que le compte rendu prête aux journées sans lieu, par le client qui
+ * facture (`selecteurs.cra`). La puce le déduisait des journées saisies alors
+ * que le champ existait déjà : un client réglé « sur site » proposait
+ * « télétravail » parce que la dernière journée saisie l'était, et le CRA
+ * disait l'inverse de la barre.
+ *
+ * Sans lieu déclaré, le dernier saisi pour lui ; sans journée documentée,
+ * aucun : l'inventer remplirait la part de télétravail de journées que
+ * personne n'a déclarées.
  */
-function lieuHabituel(e: Mission['entites'][number]): Lieu | null {
+function lieuPropose(e: Mission['entites'][number], declare: Lieu | null): Lieu | null {
+  if (declare !== null) return declare;
   let quand = '';
   let lieu: Lieu | null = null;
   for (const [date, a] of Object.entries(e.ajustements)) {
@@ -88,6 +93,7 @@ export function BarrePinceaux({
   readonly onAnnuler: () => void;
 }) {
   const missions = useFaits((e) => e.faits.missions);
+  const clients = useFaits((e) => e.faits.clients);
   const [masque, setMasque] = useState<number | null>(null);
 
   const puces = affectations.map((a) => {
@@ -98,7 +104,8 @@ export function BarrePinceaux({
       // Le nom du client, comme la grille l'écrit ; le libellé de la mission
       // reste dans l'infobulle.
       nom: e !== undefined && e.nom !== '' ? e.nom : (m?.clientNom ?? a.libelle),
-      lieu: e === undefined ? null : lieuHabituel(e)
+      lieu: e === undefined ? null
+        : lieuPropose(e, clients.find((c) => c.nom === m?.clientNom)?.lieuParDefaut ?? null)
     };
   });
   // Deux missions chez le même client : le nom seul ne les distinguerait plus.
