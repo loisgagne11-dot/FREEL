@@ -1,7 +1,7 @@
 import type { DateISO, Euros, Mois } from '../types';
 import { euros } from '../types';
 import {
-  JOURS_SEMAINE, type JourDeSemaine, jourDeSemaine, planifier, quotitePrevue, rythmePour
+  JOURS_SEMAINE, type JourDeSemaine, jourDeSemaine, planifier, quotitePrevue, rythmePour, tarifALaDate
 } from './planification';
 
 // Réexport : le calcul a migré dans `planification.ts`, mais tout le reste du
@@ -420,11 +420,7 @@ export function craDuMois(
     .map((j) => ({ date: j.date, quotite: j.retenu }));
 
   const totalJours = lignes.reduce((s, l) => s + l.quotite, 0);
-  const montant = lignes.reduce((s, l) => {
-    const r = rythmePour(l.date, rythmes);
-    const tjm = r?.tjm ?? tjmMission;
-    return s + l.quotite * tjm;
-  }, 0);
+  const montant = lignes.reduce((s, l) => s + l.quotite * tarifALaDate(l.date, rythmes, tjmMission), 0);
 
   return { mois, lignes, totalJours, montant: euros(montant) };
 }

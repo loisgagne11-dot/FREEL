@@ -3,7 +3,7 @@ import { euros } from '../types';
 import type { LigneFacture } from './facture';
 import type { EcartAvecLePlanning } from './lignesFacturation';
 import type { Rythme } from './planning';
-import { rythmePour } from './planification';
+import { rythmePour, tarifALaDate } from './planification';
 
 /**
  * La facture du mois, avant qu'elle existe.
@@ -141,10 +141,9 @@ export function ventilerParFacturation<J extends { readonly date: DateISO }>(
  * par la moyenne de deux tarifs, un écart d'argent devient un nombre de jours
  * que personne n'a travaillé ni facturé.
  *
- * La règle est celle de la valorisation (`previsionDuMois`) : le tarif de la
- * plage à sa date, celui de la mission à défaut. Elle n'en est pas extraite —
- * la prévision vit dans le paquet d'entrée, à quelques octets de son plafond —,
- * et un test vérifie que les deux retombent sur le même montant.
+ * La règle est celle de la valorisation (`previsionDuMois`) : `tarifALaDate`,
+ * la même fonction, et un test vérifie que les deux retombent sur le même
+ * montant.
  */
 export function tarifsDesJoursRetenus(
   jours: readonly { readonly date: DateISO; readonly retenu: number }[],
@@ -152,7 +151,7 @@ export function tarifsDesJoursRetenus(
   tjmMission: Euros
 ): readonly Euros[] {
   const tarifs = new Set<Euros>();
-  for (const j of jours) if (j.retenu > 0) tarifs.add(rythmePour(j.date, rythmes)?.tjm ?? tjmMission);
+  for (const j of jours) if (j.retenu > 0) tarifs.add(tarifALaDate(j.date, rythmes, tjmMission));
   return [...tarifs];
 }
 

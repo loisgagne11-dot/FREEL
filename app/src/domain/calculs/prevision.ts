@@ -1,7 +1,7 @@
 import type { DateISO, Euros, Mois } from '../types';
 import { euros } from '../types';
 import type { JourPlanifie, Quotite, Rythme } from './planning';
-import { rythmePour } from './planification';
+import { tarifALaDate } from './planification';
 
 /**
  * La prévision de revenu d'une mission.
@@ -65,10 +65,7 @@ function valoriser(
   rythmes: readonly Rythme[],
   tjmDefaut: Euros
 ): Euros {
-  return euros(jours.reduce((somme, j) => {
-    const r = rythmePour(j.date, rythmes);
-    return somme + j.quotite * (r?.tjm ?? tjmDefaut);
-  }, 0));
+  return euros(jours.reduce((somme, j) => somme + j.quotite * tarifALaDate(j.date, rythmes, tjmDefaut), 0));
 }
 
 /**
