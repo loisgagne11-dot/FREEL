@@ -7,6 +7,7 @@ import { useRoute } from '../useRoute';
 import { useTelephone } from '../useTelephone';
 import type { CleComposition } from '../../domain/calculs/composition';
 import { Heros } from './Pilote.heros';
+import lien from './Pilote.lien.module.css';
 
 /*
  * Tout ce qui n'est pas le héros arrive à la demande : le Pilote est le seul
@@ -75,6 +76,9 @@ export function Pilote() {
       <Greet
         titre={salutation(faits.entreprise.prenom, sujets === null ? null : sujets.length)}
         sousTitre={sousTitre(sujets)}
+        /* La Synthèse (lot 70) : la page qu'on tend à un banquier. Un lien, en
+           tête et à l'écart du héros — on y vient pour un rendez-vous. */
+        actions={<a className={lien.lien} href="#/synthese">Synthèse de l’année</a>}
       />
 
       {/* « Tes saisies ne sont pas conservées » vit dans `App`, au-dessus de

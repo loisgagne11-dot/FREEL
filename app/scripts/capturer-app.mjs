@@ -261,6 +261,9 @@ const VUES = [
     attendre: 'button:has-text("Retirer le compte")', hauteurAuTelephone: 2000 },
   /* Obligations n'a pas d'homonyme au handoff : sa référence est la maquette
      `docs/design/direction/obligations.html`. */
+  /* La Synthèse (lot 70) se compare à `direction/synthese.html`, dessinée sur la
+     démonstration au 10 juin. Sa dernière carte arrive avec le reste. */
+  { hash: '#/synthese', nom: 'synthese', attendre: 'h2:has-text("Sur deux ans")' },
   { hash: '#/obligations', nom: 'obligations', attendre: 'text=À faire et à venir' },
   /* Un dossier ouvert par son adresse, comme le flux du Pilote l'ouvre : au
      bureau, à droite de la liste ; au téléphone (`--largeur=390`), en volet

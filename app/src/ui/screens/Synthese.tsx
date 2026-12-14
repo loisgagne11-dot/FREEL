@@ -1,0 +1,482 @@
+import { useMemo, type ReactNode } from 'react';
+import type { Mois } from '../../domain/types';
+import { useFaits } from '../../state/store';
+import {
+  type LigneDesAnnees, type Synthese as ModeleSynthese, porteLeLosange, synthese
+} from '../../state/selecteurs.synthese';
+import { Greet } from '../components/Greet';
+import { Montant } from '../components/Montant';
+import { BarreRepartition, type PartRepartition } from '../components/BarreRepartition';
+import { eur, formaterJours, moisTexte } from '../format';
+import st from './Synthese.module.css';
+
+/**
+ * La Synthèse (lot 70, planche `synthese.html`) : la situation de l'entreprise
+ * en une minute — quatre réponses, le chiffre d'affaires, les clients, le
+ * futur signé, la solidité, puis deux ans de résultat. L'ordre est celui que
+ * le propriétaire a validé le 14/12.
+ *
+ * Aucun nombre n'est calculé ici : tout vient de `selecteurs.synthese`, qui
+ * lit les sélecteurs des autres écrans. Une hypothèse porte ◇, un projeté ≈,
+ * un refus se dit avec son motif — jamais un zéro à sa place : c'est la page
+ * qu'on tend à un banquier.
+ *
+ * Imprimable par le navigateur (`window.print()`), qui sait aussi enregistrer
+ * en PDF : aucune bibliothèque, rien d'externe.
+ */
+export function Synthese() {
+  const faits = useFaits((e) => e.faits);
+  const s = useMemo(() => synthese(faits), [faits]);
+  return (
+    <div className={st.page} data-page="synthese">
+      <Greet
+        titre={`Synthèse ${s.annee}`}
+        sousTitre={<SousTitre s={s} />}
+        actions={(
+          <button type="button" className={st.bouton} onClick={() => window.print()}>
+            Imprimer ou enregistrer en PDF
+          </button>
+        )}
+      />
+
+      <section aria-labelledby="sy-reponses">
+        <p id="sy-reponses" className={st.q}>Les quatre réponses</p>
+        <div className={st.g4}>
+          <CarteCaADate s={s} />
+          <CarteCaPrevu s={s} />
+          <CarteReste s={s} />
+          <CarteDeclaration s={s} />
+        </div>
+      </section>
+
+      <div className={st.g2}>
+        <CarteCaParMois s={s} />
+        <CarteCumul s={s} />
+      </div>
+
+      <div className={st.g3}>
+        <CarteClients s={s} />
+        <CarteFutur s={s} />
+        <CarteSolidite s={s} />
+      </div>
+
+      <CarteDeuxAns s={s} />
+    </div>
+  );
+}
+
+/* ---------- mise en mots ---------- */
+
+const NOM_DU_MOIS = new Intl.DateTimeFormat('fr-FR', { month: 'long' });
+/* Des parts entières, comme la planche : « 50,4 % » d'un client ou « 35,0 % »
+   d'une règle prêteraient une précision que la lecture d'un banquier n'a pas. */
+const POURCENT_ENTIER = new Intl.NumberFormat('fr-FR', { style: 'percent', maximumFractionDigits: 0 });
+const pct = (part: number): string => POURCENT_ENTIER.format(part);
+const JOUR_ET_MOIS = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' });
+const nomDuMois = (m: Mois): string => NOM_DU_MOIS.format(new Date(Number(m.slice(0, 4)), Number(m.slice(5, 7)) - 1, 1));
+const jourEtMois = (d: string): string => JOUR_ET_MOIS.format(new Date(`${d}T12:00:00`)).replace(/^1 /u, '1ᵉʳ ');
+const initiale = (m: Mois): string => nomDuMois(m).slice(0, 1).toUpperCase();
+
+/** ◇ et son mot : le signe seul ne se lit pas à voix haute. */
+function Estime() {
+  return <span className={st.estime}>◇ Estimé</span>;
+}
+
+
+function SousTitre({ s }: { readonly s: ModeleSynthese }) {
+  return (
+    <>
+      Au {jourEtMois(s.aujourdhui)} · chiffre d’affaires hors taxes, encaissé — la base que tu déclares
+      {s.premierMois !== null && s.moisDActivite < 24 && (
+        <> · activité depuis {nomDuMois(s.premierMois)} {s.premierMois.slice(0, 4)}&nbsp;: {s.moisDActivite} mois, moins de deux ans</>
+      )}
+    </>
+  );
+}
+
+function Carte({ titre, children, classe }: { readonly titre: ReactNode; readonly children: ReactNode; readonly classe?: string | undefined }) {
+  return (
+    <section className={`${st.carte} ${classe ?? ''}`}>
+      <h2 className={st.titreCarte}>{titre}</h2>
+      {children}
+    </section>
+  );
+}
+
+function Reponse({ titre, children }: { readonly titre: string; readonly children: ReactNode }) {
+  return (
+    <section className={st.carte}>
+      <h2 className={st.lab}>{titre}</h2>
+      {children}
+    </section>
+  );
+}
+
+function Motif({ children }: { readonly children: ReactNode }) {
+  return <p className={st.motif}>{children}</p>;
+}
+
+/* ---------- les quatre réponses ---------- */
+
+function CarteCaADate({ s }: { readonly s: ModeleSynthese }) {
+  const debut = s.premierMois !== null && s.premierMois > `${s.annee}-01` ? `${s.premierMois}-01` : `${s.annee}-01-01`;
+  return (
+    <Reponse titre="CA fait à ce jour">
+      <p className={st.v}><Montant>{eur(s.caADate)}</Montant><small>HT</small></p>
+      <p className={st.p}>du {jourEtMois(debut)} au {jourEtMois(s.aujourdhui)}</p>
+    </Reponse>
+  );
+}
+
+function CarteCaPrevu({ s }: { readonly s: ModeleSynthese }) {
+  const p = s.projete;
+  return (
+    <Reponse titre="CA prévu sur l’année">
+      {p.statut === 'refuse' ? <Motif>{p.motif}</Motif> : (
+        <>
+          <p className={st.v}>≈&nbsp;<Montant>{eur(p.valeur.composition.encaisse)}</Montant><small>HT</small></p>
+          <p className={st.p}>encaissé + factures envoyées + planning signé</p>
+        </>
+      )}
+    </Reponse>
+  );
+}
+
+function CarteReste({ s }: { readonly s: ModeleSynthese }) {
+  const r = s.resteADate;
+  const avantImpot = r.statut !== 'refuse' && r.valeur.avantImpot !== null;
+  return (
+    <Reponse titre={avantImpot ? 'Il te reste, avant impôt' : 'Il te reste, tout payé'}>
+      {r.statut === 'refuse' ? <Motif>{r.motif}</Motif> : (
+        <>
+          <p className={`${st.v} ${st.vert}`}><Montant>{eur(r.valeur.composition.benefice)}</Montant></p>
+          <p className={st.p}>
+            {s.parMoisAnnee.statut === 'refuse'
+              ? s.parMoisAnnee.motif
+              /* Le « par mois » dit sa base : 18 077 € courent jusqu'à aujourd'hui, le
+                 par mois sur les seuls mois entiers — sans elle, 3 025 × 5 ou × 6 ne
+                 retombait sur rien de ce que la carte affiche. */
+              : <>dont {nomDuMois(s.parMoisAnnee.valeur.benefice.du)} à {nomDuMois(s.parMoisAnnee.valeur.benefice.au)}&nbsp;: <Montant>{eur(s.parMoisAnnee.valeur.benefice.composition.benefice)}</Montant>, soit <Montant>{eur(s.parMoisAnnee.valeur.parMois)}</Montant> par mois sur {s.parMoisAnnee.valeur.benefice.mois} mois entiers{porteLeLosange(s.parMoisAnnee) && <> <Estime /></>}</>}
+            {s.projete.statut !== 'refuse' && (
+              <> · ≈&nbsp;<Montant>{eur(s.projete.valeur.composition.benefice)}</Montant> projetés au 31/12 <Estime /></>
+            )}
+          </p>
+          {r.valeur.avantImpot !== null && <Motif>{r.valeur.avantImpot}</Motif>}
+          {r.statut === 'hypothese' && r.valeur.avantImpot === null && <p className={st.p}><Estime /> {r.source}</p>}
+        </>
+      )}
+    </Reponse>
+  );
+}
+
+function CarteDeclaration({ s }: { readonly s: ModeleSynthese }) {
+  const o = s.prochaineDeclaration;
+  if (o === null) {
+    return <Reponse titre="Prochaine déclaration"><Motif>Rien à déclarer d’ici fin {s.annee + 1}.</Motif></Reponse>;
+  }
+  const m = o.montant;
+  const limite = o.declaration?.limite;
+  return (
+    <Reponse titre="Prochaine déclaration">
+      {m === null || m.statut === 'refuse'
+        ? <p className={st.v}>—</p>
+        : <p className={st.v}>{m.statut === 'hypothese' && <>≈&nbsp;</>}<Montant>{eur(m.valeur)}</Montant></p>}
+      <p className={st.p}>
+        {o.libelle}
+        {o.assiette !== undefined && <> · sur <Montant>{eur(o.assiette)}</Montant> encaissés</>}
+        {limite !== undefined && limite.statut !== 'refuse' && <> · avant le {jourEtMois(limite.valeur)}</>}
+      </p>
+      {m !== null && m.statut === 'refuse' && <Motif>{m.motif}</Motif>}
+      {limite !== undefined && limite.statut === 'refuse' && <Motif>Date à préciser&nbsp;: {limite.motif}</Motif>}
+    </Reponse>
+  );
+}
+
+/* ---------- le chiffre d'affaires ---------- */
+
+function CarteCaParMois({ s }: { readonly s: ModeleSynthese }) {
+  const plus = Math.max(1, ...s.caParMois.map((m) => m.encaisse + m.attendu));
+  const attendu = s.caParMois.reduce((t, m) => t + m.attendu, 0);
+  return (
+    <Carte titre="Ton chiffre d’affaires, mois par mois">
+      <p className={st.note}>Encaissé hors taxes&nbsp;; hachuré, l’attendu&nbsp;: factures envoyées et planning signé.</p>
+      <div className={st.barres} role="img" aria-label="Chiffre d’affaires de l’année, mois par mois : encaissé, puis attendu">
+        {s.caParMois.map((m) => (
+          <div key={m.mois} className={st.colonne}>
+            <div className={st.pile}>
+              {m.attendu > 0 && <i className={st.prevu} style={{ height: `${(m.attendu / plus) * 100}%` }} />}
+              {m.encaisse > 0 && <i className={st.reel} style={{ height: `${(m.encaisse / plus) * 100}%` }} />}
+            </div>
+            <span data-axe="">{initiale(m.mois)}</span>
+          </div>
+        ))}
+      </div>
+      <p className={st.p}>
+        Encaissé&nbsp;: <Montant>{eur(s.caADate)}</Montant> · attendu d’ici décembre&nbsp;: <Montant>{eur(attendu)}</Montant>
+      </p>
+    </Carte>
+  );
+}
+
+/** Les points d'une courbe cumulée, sur un cadre de 300 × 120. */
+function points(valeurs: readonly number[], plus: number): string {
+  let cumul = 0;
+  return valeurs.map((v, i) => {
+    cumul += v;
+    return `${(i * 300) / 11},${118 - (cumul / plus) * 110}`;
+  }).join(' ');
+}
+
+function CarteCumul({ s }: { readonly s: ModeleSynthese }) {
+  const cetteAnnee = s.caParMois.filter((m) => m.mois <= s.moisCourant).map((m) => m.encaisse);
+  const total = (l: readonly number[]): number => l.reduce((t, v) => t + v, 0);
+  const plus = Math.max(1, total(cetteAnnee), total(s.anPasseParMois));
+  const c = s.comparaison;
+  return (
+    <Carte titre="Cumulé, cette année et l’an passé">
+      <p className={st.note}>À la même date, encaissé hors taxes. Douze mois d’activité au moins pour comparer.</p>
+      <svg className={st.courbe} viewBox="0 0 300 120" preserveAspectRatio="none" aria-hidden="true">
+        {s.anPasseParMois.length > 0 && <polyline className={st.courbePassee} points={points(s.anPasseParMois, plus)} />}
+        <polyline className={st.courbeCourante} points={points(cetteAnnee, plus)} />
+      </svg>
+      <p className={st.legende}>
+        <span><i className={st.traitPlein} />{s.annee}</span>
+        {s.anPasseParMois.length > 0 && <span><i className={st.traitPointille} />{s.annee - 1}</span>}
+      </p>
+      {c.statut === 'refuse' ? <Motif>{c.motif}</Motif> : (
+        <div className={st.li}>
+          <span>Sur l’an passé, au {jourEtMois(s.aujourdhui)}</span>
+          <b>
+            {s.progression !== null
+              ? `${s.progression >= 0 ? '+' : '−'} ${pct(Math.abs(s.progression))}`
+              : <><Montant>{eur(c.valeur.cetteAnnee.encaisse)}</Montant> contre <Montant>{eur(c.valeur.anPasse.encaisse)}</Montant></>}
+          </b>
+        </div>
+      )}
+      {c.statut !== 'refuse' && c.valeur.anPasse.debutActivite !== null && (
+        <p className={st.note}>L’an passé commençait le {jourEtMois(c.valeur.anPasse.debutActivite)}&nbsp;: pas de pourcentage, il comparerait des durées différentes.</p>
+      )}
+    </Carte>
+  );
+}
+
+/* ---------- clients, futur, solidité ---------- */
+
+const TEINTES: readonly PartRepartition['teinte'][] = ['vert', 'vertLeger', 'retrait'];
+
+function CarteClients({ s }: { readonly s: ModeleSynthese }) {
+  const premier = s.clients[0];
+  const trois = s.clients.slice(0, 3).reduce((t, c) => t + c.part, 0);
+  return (
+    <Carte titre="Tes clients">
+      {premier === undefined ? <Motif>Aucun encaissement cette année.</Motif> : (
+        <>
+          <div className={st.repartition}>
+            <BarreRepartition
+              libelle="Part de chaque client dans le chiffre d’affaires encaissé de l’année"
+              parts={s.clients.map((c, i) => ({ cle: c.nom, montant: c.part, teinte: TEINTES[Math.min(i, 2)] ?? 'retrait', libelle: c.nom }))}
+            />
+          </div>
+          <div className={st.li}><span>Premier client</span><b>{pct(premier.part)}</b></div>
+          <div className={st.li}><span>Trois premiers</span><b>{pct(trois)}</b></div>
+          <p className={st.note}>Au-delà de 50&nbsp;% pour un client, un banquier pose la question de la dépendance.</p>
+        </>
+      )}
+    </Carte>
+  );
+}
+
+function CarteFutur({ s }: { readonly s: ModeleSynthese }) {
+  const v = s.visibilite;
+  const aEncaisser = s.creances.reduce((t, c) => t + c.montant, 0);
+  const enRetard = s.creances.filter((c) => c.anciennete !== 'non_echue').reduce((t, c) => t + c.montant, 0);
+  return (
+    <Carte titre="Le futur signé">
+      <div className={st.li}>
+        <span>Carnet signé</span>
+        <b>{formaterJours(s.carnet.jours)}&nbsp;j · <Montant>{eur(s.carnet.euros)}</Montant></b>
+      </div>
+      {(s.carnet.sansTarif.length > 0 || s.carnet.sansFinFixee.length > 0) && (
+        <p className={st.note}>
+          {s.carnet.sansFinFixee.length > 0 && <>Sans fin fixée, non comptées&nbsp;: {s.carnet.sansFinFixee.join(', ')}. </>}
+          {s.carnet.sansTarif.length > 0 && <>Sans tarif, leurs jours comptent mais pas leurs euros&nbsp;: {s.carnet.sansTarif.join(', ')}.</>}
+        </p>
+      )}
+      <div className={st.li}>
+        <span>Couvert jusqu’au</span>
+        <b>{v.type === 'date' ? jourEtMois(v.date) : v.type === 'sans_fin' ? 'sans fin fixée' : 'rien de signé'}</b>
+      </div>
+      <div className={st.li}>
+        <span>Clients qui paient</span>
+        <b>{s.delaiMedian === null ? 'pas encore mesuré' : `${s.delaiMedian} j médiane`}</b>
+      </div>
+      <div className={st.li}><span>À encaisser</span><b><Montant>{eur(aEncaisser)}</Montant></b></div>
+      <div className={st.li}><span>dont en retard</span><b><Montant>{eur(enRetard)}</Montant></b></div>
+    </Carte>
+  );
+}
+
+function Jauge({ libelle, part }: { readonly libelle: string; readonly part: number }) {
+  return (
+    <div className={st.jaugeBloc}>
+      <p className={st.lab}>{libelle}</p>
+      <div className={st.jauge} aria-hidden="true"><i style={{ width: `${Math.min(100, Math.max(0, part * 100))}%` }} /></div>
+    </div>
+  );
+}
+
+function CarteSolidite({ s }: { readonly s: ModeleSynthese }) {
+  const plafond = s.seuils.find((l) => l.nom === 'plafond');
+  const franchise = s.seuils.find((l) => l.nom === 'franchise');
+  return (
+    <Carte titre="Ta solidité">
+      <div className={st.li}><span>Disponible aujourd’hui</span><b><Montant>{eur(s.disponible)}</Montant></b></div>
+      <div className={st.li}>
+        <span>Tenable chaque mois</span>
+        <b>{s.tenable.statut === 'refuse' ? '—' : <Montant>{eur(s.tenable.valeur)}</Montant>}</b>
+      </div>
+      {s.tenable.statut === 'refuse' && <Motif>{s.tenable.motif}</Motif>}
+      {s.autonomie !== null && (
+        <div className={st.li}><span>De quoi tenir, à ton besoin</span><b>{moisTexte(s.autonomie)}</b></div>
+      )}
+      {plafond !== undefined && <Jauge libelle={`Plafond micro · ${pct(plafond.encaisse / plafond.seuil)}`} part={plafond.encaisse / plafond.seuil} />}
+      {franchise !== undefined && (
+        <Jauge libelle={`Seuil de TVA · ${pct(franchise.encaisse / franchise.seuil)} · sur l’encaissé`} part={franchise.encaisse / franchise.seuil} />
+      )}
+      {/* « À jour » se tait quand un dossier s'abstient : `null`, aucune ligne. */}
+      {s.declarations !== null && (
+        <div className={st.li}>
+          <span>Déclarations</span>
+          <b className={s.declarations.statut === 'en_retard' ? st.retard : undefined}>
+            {s.declarations.statut === 'a_jour' ? 'à jour ✓' : `${s.declarations.nombre} en retard`}
+          </b>
+        </div>
+      )}
+    </Carte>
+  );
+}
+
+/* ---------- sur deux ans ---------- */
+
+function libelleDeLaLigne(l: LigneDesAnnees): ReactNode {
+  switch (l.nature) {
+    case 'close': return `${l.annee}${l.creation ? ' — création' : ''}, réel`;
+    case 'en_cours': return l.resultat.statut === 'refuse'
+      ? `${l.annee} — réel`
+      : `${l.annee} — réel, ${nomDuMois(l.resultat.valeur.benefice.du)} à ${nomDuMois(l.resultat.valeur.benefice.au)}`;
+    case 'projete': return <>{l.annee} — projeté au 31/12 <span className={st.estime}>◇</span></>;
+    case 'vision': return l.creation ? 'Depuis la création, réel' : '24 derniers mois, réel';
+    default: {
+      const jamais: never = l.nature;
+      return jamais;
+    }
+  }
+}
+
+function LigneAnnee({ l }: { readonly l: LigneDesAnnees }) {
+  const r = l.resultat;
+  const environ = l.nature === 'projete' ? '≈ ' : '';
+  return (
+    <tr className={l.nature === 'vision' ? st.total : undefined}>
+      <th scope="row">{libelleDeLaLigne(l)}</th>
+      {r.statut === 'refuse' ? <td colSpan={4} className={st.motifCellule}>{r.motif}</td> : (
+        <>
+          <td>{r.valeur.benefice.mois}</td>
+          <td>{environ}<Montant>{eur(r.valeur.benefice.composition.encaisse)}</Montant></td>
+          <td>{environ}<Montant>{eur(r.valeur.benefice.composition.benefice)}</Montant></td>
+          <td>{environ}<Montant>{eur(r.valeur.parMois)}</Montant>{l.nature !== 'projete' && porteLeLosange(r) && <> <span className={st.estime}>◇</span></>}</td>
+        </>
+      )}
+    </tr>
+  );
+}
+
+function CarteDeuxAns({ s }: { readonly s: ModeleSynthese }) {
+  const lus = s.moisReels.filter((m) => m.resultat.statut !== 'refuse')
+    .map((m) => ({ mois: m.mois, montant: m.resultat.statut === 'refuse' ? 0 : m.resultat.valeur.composition.benefice, estime: m.auBareme || m.resultat.statut === 'hypothese' }));
+  const plus = Math.max(1, ...lus.map((m) => m.montant));
+  const bas = lus.reduce<(typeof lus)[number] | null>((b, m) => (b === null || m.montant < b.montant ? m : b), null);
+  const moyenne = s.moyenneReelle;
+  const unEstime = lus.some((m) => m.estime);
+  return (
+    <Carte titre="Sur deux ans — ce que ton activité te dégage" classe={st.large}>
+      <p className={st.note}>
+        Chaque période, son chiffre d’affaires, ce qui reste tout payé, et ce que cela fait par mois — sur des mois
+        entiers. Le réel d’abord, le prévu ensuite, toujours dit comme tel.
+      </p>
+      <div className={st.defile}>
+        <table className={st.table}>
+          <thead>
+            <tr><th scope="col">Période</th><th scope="col">Mois</th><th scope="col">CA HT</th><th scope="col">Reste, tout payé</th><th scope="col">Par mois</th></tr>
+          </thead>
+          <tbody>{s.annees.map((l) => <LigneAnnee key={`${l.nature}-${l.annee}`} l={l} />)}</tbody>
+        </table>
+      </div>
+
+      <div className={st.g2bas}>
+        <div>
+          <p className={st.lab}>Ce qui reste chaque mois, tout payé — {lus.length} mois{unEstime && <> <span className={st.estime}>◇</span></>}</p>
+          {lus.length === 0 ? <Motif>Pas encore un mois entier d’activité.</Motif> : (
+            <div className={`${st.barres} ${st.barresBas}`} role="img" aria-label="Ce qui reste chaque mois, tout payé, sur les mois entiers">
+              {moyenne.statut !== 'refuse' && moyenne.valeur.parMois > 0 && (
+                <div className={st.zoneMoyenne} aria-hidden="true">
+                  <span className={st.moyenne} style={{ bottom: `${(moyenne.valeur.parMois / plus) * 100}%` }} />
+                </div>
+              )}
+              {lus.map((m) => (
+                <div key={m.mois} className={st.colonne}>
+                  <div className={st.pile}><i className={st.reel} style={{ height: `${(Math.max(0, m.montant) / plus) * 100}%` }} /></div>
+                  <span data-axe="">{initiale(m.mois)}</span>
+                </div>
+              ))}
+            </div>
+          )}
+          {moyenne.statut !== 'refuse' && (
+            <p className={st.note}>Pointillé&nbsp;: la moyenne des mois réels, <Montant>{eur(moyenne.valeur.parMois)}</Montant>. Les mois à venir ne sont pas dessinés.</p>
+          )}
+        </div>
+        <div>
+          <p className={st.lab}>Ce qu’un banquier en tire</p>
+          <div className={st.li}>
+            <span>Revenu mensuel moyen, réel{moyenne.statut !== 'refuse' && porteLeLosange(moyenne) && <> <span className={st.estime}>◇</span></>}</span>
+            <b>{moyenne.statut === 'refuse' ? '—' : <Montant>{eur(moyenne.valeur.parMois)}</Montant>}</b>
+          </div>
+          {bas !== null && (
+            <div className={st.li}>
+              <span>Le mois le plus bas, réel ({nomDuMois(bas.mois)})</span>
+              <b><Montant>{eur(bas.montant)}</Montant></b>
+            </div>
+          )}
+          <RepereHcsf s={s} />
+        </div>
+      </div>
+      <p className={st.note}>Les chiffres d’affaires sont tes encaissements hors taxes&nbsp;: la base que tu déclares à l’URSSAF.</p>
+    </Carte>
+  );
+}
+
+function RepereHcsf({ s }: { readonly s: ModeleSynthese }) {
+  // Sans taux sourcé, rien : ni repère, ni phrase.
+  if (s.tauxHcsf.statut === 'refuse') return null;
+  const taux = pct(s.tauxHcsf.valeur);
+  const h = s.hcsf;
+  return (
+    <>
+      {h.statut !== 'refuse' && (
+        <div className={st.li}>
+          <span>Mensualité au plus, repère {taux} <Estime /></span>
+          <b>≈&nbsp;<Montant>{eur(h.valeur.mensualite)}</Montant></b>
+        </div>
+      )}
+      <p className={st.note}>
+        Repère pour un crédit immobilier personnel&nbsp;: {taux} des revenus nets avant impôt du foyer, toutes
+        mensualités et assurance comprises (HCSF). La banque retient tes avis d’imposition.
+      </p>
+      {h.statut !== 'refuse' && (
+        <p className={st.note}>
+          Calculé sur ton activité seule, avant impôt sur le revenu&nbsp;: <Montant>{eur(h.valeur.revenuAvantImpot)}</Montant> par mois.
+        </p>
+      )}
+    </>
+  );
+}

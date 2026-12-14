@@ -13,7 +13,7 @@
 /** Identifiant stable d'un écran. Ne varie jamais, contrairement au libellé affiché. */
 export type IdEcran =
   | 'pilote' | 'activite' | 'factures' | 'tresorerie' | 'obligations' | 'achats'
-  | 'simulateurs' | 'reglages' | 'facture';
+  | 'simulateurs' | 'reglages' | 'facture' | 'synthese';
 
 /** Icône sobre au trait, exprimée comme l'attribut `d` d'un unique `<path>` sur un viewBox 24x24. */
 export interface Ecran {
@@ -113,6 +113,18 @@ export const ECRANS: readonly Ecran[] = [
     rattacheA: 'factures',
     chemin: '#/facture',
     icone: 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6'
+  },
+  {
+    /* La Synthèse (lot 70) : la page qu'on montre à un banquier. Pas d'entrée
+       au rail — six entrées pour ce qu'on vient faire, deux sous le filet
+       (décision 1) — : on y vient du Pilote, qui s'allume. L'entrée de menu
+       « à la place de Rapport » de la planche reste à trancher : il n'y a pas
+       d'entrée « Rapport » dans le menu. */
+    id: 'synthese',
+    libelle: 'Synthèse',
+    rattacheA: 'pilote',
+    chemin: '#/synthese',
+    icone: 'M4 20V10M10 20V4M16 20v-7M22 20H2'
   }
 ];
 
