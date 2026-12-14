@@ -418,6 +418,9 @@ describe('l’an passé à la même date', () => {
       .toEqual(['2026-01-01', '2026-12-15', '2025-01-01', '2025-12-15']);
     expect([c.cetteAnnee.encaisse, c.cetteAnnee.jours]).toEqual([72_480, 197]);
     expect([c.anPasse.encaisse, c.anPasse.jours]).toEqual([23_760, 134]);
+    // Lot 70 (J3) : 2025 est l'année de création — commencée le 1ᵉʳ avril —,
+    // et la comparaison le dit ; 2026 a commencé avant sa fenêtre.
+    expect([c.anPasse.debutActivite, c.cetteAnnee.debutActivite]).toEqual(['2025-04-01', null]);
   });
 
   /* Lot 52 quater : la période choisie face à la même un an plus tôt —

@@ -252,6 +252,8 @@ function CarteBenefice(
                     <p className={st.soit}>
                       soit <b><Montant>{eur(b.valeur.composition.benefice / b.valeur.mois)}</Montant></b> par mois,{' '}
                       {deMoisAMois(b.valeur.du, b.valeur.au)}
+                      {/* Lot 70 (J6) : le mois en cours compte pour un mois entier. */}
+                      {enCours && ', le mois en cours compté entier'}
                     </p>
                   )}
                 </div>
@@ -273,6 +275,13 @@ function CarteBenefice(
                       le disait pas (contrôle du lot 30). */}
                   {(periode.pas === 'trimestre' || periode.pas === 'mois') && b.statut === 'publie' && !avantImpot && (
                     <> <strong>● Calcul exact</strong> au versement libératoire.</>
+                  )}
+                  {/* Lot 70 (J5) : hors répartition, une hypothèse se lisait comme un
+                      chiffre exact — le barème de l'année repris du précédent, sans
+                      un signe à côté du grand nombre. */}
+                  {b.statut === 'hypothese' && !repartie && (
+                    <> <strong>◇ Estimé&nbsp;:</strong> un taux de {annee} n’est pas encore publié&nbsp;; le calcul
+                      reprend le dernier connu.</>
                   )}
                   {repartie && (
                     <> <strong>◇ Réparti&nbsp;:</strong> l’impôt au barème et la CFE sont annuels&nbsp;; sur un

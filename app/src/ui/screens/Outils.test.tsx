@@ -57,3 +57,21 @@ describe('la carte de l’impôt suit l’année choisie (lot 30 bis)', () => {
     expect(screen.getByLabelText<HTMLInputElement>(/^Chiffre d’affaires encaissé sur l’année/).value).toBe('8000');
   });
 });
+
+/*
+ * LOT 70 (J4) : la carte appliquait le barème nu — « Impôt estimé 373 € » —
+ * quand le comparateur, juste au-dessus, disait « 0 € » pour le même revenu :
+ * la décote manquait. Un même impôt, un seul calcul (`impotDuFoyer`).
+ */
+describe('la carte de l’impôt applique la décote', () => {
+  it('22 720 € encaissés : la décote efface l’impôt d’une personne seule', () => {
+    useFaits.setState({ faits: { ...faitsVides(), recettes: [{
+      id: 'r1', numero: '2026-001', clientId: null, clientNom: 'Client', montant: 22720,
+      emiseLe: '2026-03-01', encaisseeLe: '2026-03-20', tvaCollectee: null, lignes: null
+    } as never] } });
+    render(<Outils annee={2026} />);
+    expect(screen.getByText('Décote, pour une personne seule')).toBeTruthy();
+    const total = screen.getAllByText('Impôt estimé').map((e) => e.parentElement?.textContent ?? '');
+    expect(total.some((t) => /Impôt estimé0\s?€/u.test(t.replace(/[  ]/gu, ' ')))).toBe(true);
+  });
+});

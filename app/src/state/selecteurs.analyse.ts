@@ -573,6 +573,13 @@ export interface PeriodeComparee {
   readonly encaisse: Euros;
   /** Journées retenues au planning, la source du compte rendu et de la facture du mois. */
   readonly jours: number;
+  /**
+   * Le premier jour d'activité quand il tombe DANS la période, `null` sinon.
+   * L'an passé d'un créateur ne commence pas au 1ᵉʳ janvier : « 41 760 contre
+   * 7 440 » comparait six mois à trois sans le dire, et se lisait comme une
+   * activité multipliée par cinq.
+   */
+  readonly debutActivite: DateISO | null;
 }
 
 export interface ComparaisonAnPasse {
@@ -629,6 +636,8 @@ export function comparaisonAnPasse(
   })();
   const anneeDeLaPeriode = periode === null ? annee : Number(periode.debut.slice(0, 4));
   const finAnPasse = finMj === '02-29' ? '02-28' : finMj;
+  const debut = [faits.entreprise.debutActivite, ...recettesEncaissees(faits).map((r) => r.encaisseeLe)]
+    .filter((d): d is DateISO => d !== null).sort()[0] ?? null;
   const tranche = (a: number, fin: string): PeriodeComparee => {
     const du = `${a}-${debutMj}` as DateISO;
     const jusqua = `${a}-${fin}` as DateISO;
@@ -639,7 +648,7 @@ export function comparaisonAnPasse(
       .flatMap((m) => planningDuMois(faits, m).jours)
       .filter((j) => j.date <= jusqua)
       .reduce((t, j) => t + j.retenu, 0);
-    return { du, au: jusqua, encaisse: euros(encaisse), jours };
+    return { du, au: jusqua, encaisse: euros(encaisse), jours, debutActivite: debut !== null && debut > du && debut <= jusqua ? debut : null };
   };
   return {
     statut: 'publie',

@@ -617,6 +617,20 @@ describe('rapprochement bancaire', () => {
     expect(faits.mouvementsBancaires[0]?.rapprocheAvec).toBe(faits.depenses[0]?.id);
   });
 
+  /* Demandé le 14/12 : une sortie inconnue du relevé (un restaurant) ne
+     pouvait devenir une dépense — pièce et TVA comprises — que d'ici. Le
+     relevé y mène désormais, l'opération désignée par l'adresse. */
+  it('ouvre la saisie préremplie et reliée depuis l’adresse du relevé', async () => {
+    semer({ mouvementsBancaires: [mouvement()] });
+    window.location.hash = '#/achats/depense:m1';
+    rendre();
+    expect(screen.getByLabelText<HTMLInputElement>('Montant TTC (€)').value).toBe('24');
+    await userEvent.setup().click(screen.getByRole('button', { name: /Créer et relier/ }));
+    const faits = useFaits.getState().faits;
+    expect(faits.mouvementsBancaires[0]?.rapprocheAvec).toBe(faits.depenses[0]?.id);
+    window.location.hash = '';
+  });
+
   it('relie une dépense saisie à l’opération qui lui correspond', async () => {
     semer({
       depenses: [depense({ montantTtc: euros(24), payeeLe: dateISO('2026-09-12') })],

@@ -1649,12 +1649,12 @@ Faux, à corriger dans ce lot :
 
 | | Constat | Cause |
 |---|---|---|
-| J1 | Le solde retire une dépense payée depuis le compte **perso** (démo : 89 €) | `domain/calculs/solde.ts`, les dépenses sont retirées sans regarder `compteId` |
-| J2 | « moyenne des six derniers mois » à la Trésorerie, faux depuis le lot 71 (douze mois bornés au début d'activité) | `Tresorerie.flux.tsx` |
-| J3 | Comparaison N−1 : la fenêtre N−1 n'est pas bornée au début d'activité, et l'écran ne dit pas qu'elle est une année de création (« 41 760 contre 7 440 » sur trois mois d'activité) | `selecteurs.analyse.ts`, `Activite.analyse.cartes.tsx` |
-| J4 | Simulateurs : « Barème progressif 0 € » (avec foyer et décote) et « Impôt estimé 373 € » (barème nu) pour le même revenu : deux calculs d'une notion | `Outils.tsx` |
-| J5 | Le résultat net de l'exercice s'affiche exact alors que son statut est `hypothese` (barème 2026 repris du 2025) | `Activite.analyse.tsx` |
-| J6 | « soit 3 013 € par mois, de janvier à juin » divise par six un juin entamé au 10 | Analyse |
+| J1 ? | Le solde retire une dépense payée depuis le compte **perso** (démo : 89 €) | Pas une erreur de calcul seule : un compte n'a pas de nature pro / perso, et le solde n'est pas tenu par compte. **Question au propriétaire** : une dépense payée de ta poche compte-t-elle au solde pro (tu te la rembourses) ou non ? |
+| J2 ✅ | « moyenne des six derniers mois » à la Trésorerie, faux depuis le lot 71 | Devenu « moyenne d'un mois ordinaire » |
+| J3 ✅ | Comparaison N−1 : l'écran ne disait pas que l'an passé est une année de création (« 41 760 contre 7 440 » sur trois mois d'activité) | `PeriodeComparee.debutActivite` ; la carte le dit. Test et mutation |
+| J4 ✅ | Simulateurs : « Barème progressif 0 € » et « Impôt estimé 373 € » pour le même revenu | La carte applique la décote par `impotDuFoyer`, ligne « Décote » affichée. Test et mutation |
+| J5 ✅ | Le résultat net de l'exercice s'affichait exact alors que son statut est `hypothese` | « ◇ Estimé : un taux de 2026 n'est pas encore publié… ». Test et mutation |
+| J6 ✅ | « soit 3 013 € par mois, de janvier à juin » divisait par six un juin entamé | « …, le mois en cours compté entier » |
 
 ### Lisibilité — ce que la planche doit trancher
 
@@ -1667,3 +1667,21 @@ Faux, à corriger dans ce lot :
 - **Base non dite** : HT ou TTC aux Factures et au flux ; encaissé ou projeté aux seuils. « Encaissé sur la période 28 440 € » (filtre « Tout ») côtoie 22 720 € partout ailleurs.
 - **Jargon** : CA3, DES, autoliquidée, sans explication au premier niveau.
 - **Au Pilote**, ce qui manque des cinq demandés : bénéfice après impôt (actuel et projeté), progression sur N−1.
+
+### Propositions — à dessiner sur une planche, soumise avant tout code
+
+| | Proposition | Décision | Écran |
+|---|---|---|---|
+| P1 | **Au Pilote, les cinq demandés** : à côté de « CA encaissé » et « CA projeté 31/12 », le **résultat net après impôt** (à ce jour, et projeté au 31/12), et la **progression sur N−1** de l'encaissé, date à date (« +12 % sur l'an passé au 10 juin »), avec la mention « année de création » quand elle s'applique. Chargé à la demande (budget d'entrée) | D2, D3 | Pilote |
+| P2 | **Un nom par notion** : « Tenable chaque mois » (flux, partout), « Disponible aujourd'hui » (stock, au lieu de « Tu peux te verser 7 527 € ») ; « Résultat net après impôt » partout pour le bénéfice ; « À encaisser » pour les créances ; « CA du mois » pour généré, réalisé, produit | D1, D3, D5 | Pilote, Trésorerie, Analyse, Factures, Planning |
+| P3 | **La base dite près du chiffre** : « HT » sur tout CA ; « sur l'encaissé » / « sur le projeté » aux seuils ; la période près de « Encaissé sur la période » | D2, D6 | Pilote, Trésorerie, Analyse, Factures |
+| P4 | **Un franchissement prévu se signale au Pilote** (« À faire » : « Le seuil de TVA sera franchi en août si le planning se réalise ») | D6 | Pilote |
+| P5 | **L'encours total** au Pilote, dans « À faire » (« 6 010 € à encaisser, dont 1 200 € en retard ») | D5 | Pilote |
+| P6 | **TJM plancher, deux lectures** : celui qui couvre le besoin, celui qui tient l'objectif | D7 | Analyse |
+| P7 | **L'occupation dit sa période** : « sur l'année » au Pilote, « en juin » au Planning | D2 | Pilote, Planning |
+| P8 | **Le jargon expliqué au premier niveau** : « CA3 (déclaration de TVA) », « DES », « autoliquidée » | D4 | Obligations, Pilote |
+| P9 | **Retraite** : les trimestres validés par le CA de l'année. Seulement sur un barème sourcé (seuil en SMIC horaire, publication officielle) ; rien ne s'invente | D9 | Analyse ou Simulateurs |
+| P10 | **Faux nommé** : à 390 px, les montants de « Rémunération : capacité et versé » | D1 | Analyse |
+| P11 | **Restes du lot 30** : noms de la vue semaine à 390, séparateurs de milliers dans les champs, titre d'Obligations, en-tête du flux, cartes de l'Analyse hors maquette, fond du champ d'impôt | — | divers |
+
+Sortis du plan le 12/11, non repris : les conseils automatiques (lignes 360, 1121, 1190).

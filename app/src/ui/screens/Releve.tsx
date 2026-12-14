@@ -437,6 +437,15 @@ function LigneMouvement(
                   </span>
                 )}
               <span className={styles.actions}>
+                {/* Une sortie qu'aucune écriture n'explique est d'abord, le plus
+                    souvent, un achat — un repas, un abonnement : la saisie de
+                    l'achat s'ouvre préremplie et reliée à l'opération, pour sa
+                    pièce et sa TVA. */}
+                {debit && candidats.length === 0 && (
+                  <a className={styles.action} href={`#/achats/depense:${encodeURIComponent(mouvement.id)}`}>
+                    C’est un achat&nbsp;: créer la dépense
+                  </a>
+                )}
                 {candidats.map((c) => (
                   <button
                     key={c.id}

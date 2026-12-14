@@ -211,7 +211,7 @@ function PhraseDuMois({ m }: { readonly m: MoisDeTresorerie }) {
       <><Montant>{eur(g.montant)}</Montant> {de(g.nom)} {g.le.startsWith(m.mois) ? leJour(g.le) : 'en retard'}
         {g.aVenir >= 1 && g.aVenir < g.montant && <> (dont <Montant>{eur(g.aVenir)}</Montant> sur ce qui reste à encaisser)</>}</>
     )),
-    ...(m.depenses > 0 ? [<><Montant>{eur(m.depenses)}</Montant> de dépenses{prevu ? ' (moyenne des six derniers mois)' : ''}</>] : []),
+    ...(m.depenses > 0 ? [<><Montant>{eur(m.depenses)}</Montant> de dépenses{prevu ? ' (moyenne d’un mois ordinaire)' : ''}</>] : []),
     ...(m.autres > 0 ? [<><Montant>{eur(m.autres)}</Montant> d’autres virements</>] : [])
   ];
   const entrees = prevu
@@ -241,7 +241,7 @@ function DetailDuMois({ m, aujourdhui }: { readonly m: MoisDeTresorerie; readonl
     [m.nature === 'prevu' ? 'Pour toi (versement tenable)' : 'Versé pour toi', -m.pourToi],
     ...sortiesParOrganisme(m.charges).map((g): [string, number] =>
       [`${g.nom}, ${g.le < aujourdhui && m.nature === 'prevu' ? 'en retard' : leJour(g.le)}`, -g.montant]),
-    [m.nature === 'prevu' ? 'Dépenses (moyenne des six derniers mois)' : 'Dépenses payées', -m.depenses],
+    [m.nature === 'prevu' ? 'Dépenses (moyenne d’un mois ordinaire)' : 'Dépenses payées', -m.depenses],
     ...(m.autres > 0 ? [['Autres virements', -m.autres] as [string, number]] : [])
   ];
   return (

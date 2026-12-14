@@ -554,6 +554,13 @@ function CarteAnPasse({ telephone, periode }: { readonly telephone: boolean; rea
           </li>
         </ul>
       )}
+      {c.statut !== 'refuse' && c.valeur.anPasse.debutActivite !== null && (
+        <p className={st.indication}>
+          L’an passé est ton année de création&nbsp;: l’activité y commence le{' '}
+          {jourEtMoisLong(c.valeur.anPasse.debutActivite, aujourdhui)}. La comparaison porte donc sur moins de jours
+          d’activité l’an passé que cette année.
+        </p>
+      )}
     </section>
   );
 }

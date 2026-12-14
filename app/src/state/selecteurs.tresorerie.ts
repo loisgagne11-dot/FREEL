@@ -181,7 +181,7 @@ export interface MoisDeTresorerie {
   readonly charges: readonly SortieDeCharge[];
   /** Ce qui sort pour toi : versé (constaté), versement tenable (prévu). */
   readonly pourToi: Euros;
-  /** Dépenses payées (constaté), moyenne des six derniers mois (prévu). */
+  /** Dépenses payées (constaté), moyenne d’un mois ordinaire, douze mois entiers au plus (prévu, voir `moisDUnMoisOrdinaire`). */
   readonly depenses: Euros;
   /** Constaté : les autres débits du relevé (mis de côté pour l'impôt, autre). */
   readonly autres: Euros;
