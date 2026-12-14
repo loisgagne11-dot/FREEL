@@ -1614,3 +1614,56 @@ Une source : `casesDeDeclaration` (`domain/calculs/casesDeDeclaration.ts`), lue 
 | Nombre | Où il se lit | Avant | Après |
 |---|---|---|---|
 | Solde prévu, TVA encaissée à venir, sorties de TVA | Trésorerie, graphe des douze mois et « Voir en tableau » | Un franchissement que seul le planning annonçait ne faisait porter aucune TVA aux factures qui le suivent | Depuis le mois du passage prévu (règle des seuils réels sur reçu + attendu), le planning porte 20 %. La TVA entre au solde et repart à la déclaration que le calendrier en tire. Le disponible et « Tu peux te verser » ne bougent pas. La phrase « Si le planning se réalise, tu passes à la TVA en … » s'ajoute aux hypothèses. La démonstration ne franchit pas |
+
+## 14/12 — Lot 70 : utilité, justesse, lisibilité
+
+### Liste A — les décisions, et l'indicateur qui y répond
+
+La première version, envoyée le 13/12, n'a pas été conservée. Celle-ci est refaite d'après la demande du propriétaire : « quelles infos j'ai besoin d'avoir, et est-ce que je les comprends facilement ». **À corriger par lui au passage.**
+
+| | Décision | Fréquence | Ce qui y répond aujourd'hui | Où | Ce qui manque |
+|---|---|---|---|---|---|
+| D1 | Combien me verser ce mois sans me mettre en danger | mensuelle | « Tenable chaque mois » ; disponible | Pilote (0) | Une seule réponse nommée : « disponible », « à te verser » (un stock) et « tu peux te verser » (un flux) se concurrencent |
+| D2 | Mon activité tient-elle l'année | hebdomadaire | CA encaissé, CA projeté au 31/12, objectif en jours | Pilote (0) | La progression sur N−1 n'est pas sur le Pilote, et aucune capture ne l'a jamais montrée remplie |
+| D3 | Combien je gagne vraiment | mensuelle | « Résultat net après impôt » et son projeté | Analyse (1) | Absent du Pilote ; le projeté n'a pas de nom ; le bénéfice porte quatre noms selon l'endroit |
+| D4 | Que dois-je payer et quand | hebdomadaire | « À déclarer, à payer », Obligations | Pilote (0), Obligations (1) | Le total des trois prochains mois |
+| D5 | Qui me doit de l'argent | hebdomadaire | « À faire » (retards), créances par ancienneté | Pilote (0), Analyse (1) | L'encours total sur le Pilote ; 6 010 € porte quatre libellés |
+| D6 | Suis-je dans les clous du régime | trimestrielle | Seuils de l'année | Trésorerie (1), Analyse (1) | « Il reste 60 880 € » (sur l'encaissé) et « 41 510 € de marge » (sur le projeté) ne disent pas leur base ; aucun signal au Pilote avant un franchissement prévu |
+| D7 | Mon prix est-il bon | à chaque devis | TJM plancher, du brut au net | Analyse (1) | Le plancher couvre le besoin, pas l'objectif, et ne le dit qu'en petit |
+| D8 | Que dois-je facturer, rendre ce mois | mensuelle | « La facture de juin », clôture | Factures (1), Activité (1) | — |
+| D9 | Préparer l'avenir (retraite, VL ou barème, micro ou réel) | annuelle | Simulateurs | (1) | Aucun nombre sur la retraite (trimestres validés) |
+
+Les cinq indicateurs demandés : CA actuel et CA prévu sont sur le Pilote. Le bénéfice après impôt actuel, le bénéfice prévu et la progression sur N−1 sont à un clic, dans l'Analyse. Aucun ne donne un pourcentage d'évolution.
+
+### Justesse — recalcul indépendant (démo au 10/06/2026, jeu d'essai au 30/06 et au 31/12)
+
+Justes, recalculés à la main :
+- CA encaissé (22 720 €, partout, hors taxes) ;
+- CA projeté (42 090 € = 22 720 + 6 010 factures émises + 13 360 de planning signé) ;
+- cotisations trimestrielles ;
+- résultat net après impôt (18 077 €) ;
+- impôt au versement libératoire et au barème ;
+- créances (6 010 €) et CA par client.
+
+Faux, à corriger dans ce lot :
+
+| | Constat | Cause |
+|---|---|---|
+| J1 | Le solde retire une dépense payée depuis le compte **perso** (démo : 89 €) | `domain/calculs/solde.ts`, les dépenses sont retirées sans regarder `compteId` |
+| J2 | « moyenne des six derniers mois » à la Trésorerie, faux depuis le lot 71 (douze mois bornés au début d'activité) | `Tresorerie.flux.tsx` |
+| J3 | Comparaison N−1 : la fenêtre N−1 n'est pas bornée au début d'activité, et l'écran ne dit pas qu'elle est une année de création (« 41 760 contre 7 440 » sur trois mois d'activité) | `selecteurs.analyse.ts`, `Activite.analyse.cartes.tsx` |
+| J4 | Simulateurs : « Barème progressif 0 € » (avec foyer et décote) et « Impôt estimé 373 € » (barème nu) pour le même revenu : deux calculs d'une notion | `Outils.tsx` |
+| J5 | Le résultat net de l'exercice s'affiche exact alors que son statut est `hypothese` (barème 2026 repris du 2025) | `Activite.analyse.tsx` |
+| J6 | « soit 3 013 € par mois, de janvier à juin » divise par six un juin entamé au 10 | Analyse |
+
+### Lisibilité — ce que la planche doit trancher
+
+- **« Tu peux te verser »** désigne deux nombres : une somme aujourd'hui (7 527 €, Pilote) et un montant par mois (1 921 €, Trésorerie). La capacité de l'Analyse en est un troisième.
+- **Une notion, plusieurs noms** :
+  - le bénéfice (quatre noms) ;
+  - les créances (quatre libellés) ;
+  - le CA du mois (« généré », « réalisé », « devrait rapporter », « a produit ») ;
+  - l'occupation (42 % sur l'année au Pilote, 93 % sur le mois au Planning).
+- **Base non dite** : HT ou TTC aux Factures et au flux ; encaissé ou projeté aux seuils. « Encaissé sur la période 28 440 € » (filtre « Tout ») côtoie 22 720 € partout ailleurs.
+- **Jargon** : CA3, DES, autoliquidée, sans explication au premier niveau.
+- **Au Pilote**, ce qui manque des cinq demandés : bénéfice après impôt (actuel et projeté), progression sur N−1.
