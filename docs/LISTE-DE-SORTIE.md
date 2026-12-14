@@ -187,6 +187,15 @@ Le propriétaire a validé le 14/12 les deux planches (`indicateurs.html`, `synt
    - Pour la progression N−1 : pas de pourcentage si `anPasse.debutActivite` n'est pas nul, et un refus sous douze mois d'activité.
    - Retirer l'exemple « + 12 % » des captures.
 
+**Point 1, état au 14/12 au soir (agent d'exécution).** Le double compte est **prouvé** : une facture de 9 500 € qui couvre un mois planifié à 11 000 € donnait 20 500 € attendus. Le test (3 cas) et le correctif sont mis de côté, **hors dépôt**, dans le dossier temporaire de la session. Ils sont perdus si la session s'arrête : les refaire d'après cette description.
+- **Pourquoi rien n'est livré.** `selecteurs.pipeline` est dans le paquet d'entrée (provision d'impôt de `etatPilote`), et la règle de couverture (`brouillonsDeFacture`) pèse environ 8 Ko. L'entrée passerait à 87,86 Ko. **T0 doit donc libérer environ 8 Ko d'abord**, sans relever le budget : rendre la provision d'impôt du Pilote chargée à la demande, ou une autre extraction.
+- **La dépendance circulaire.** `brouillon` importe `facturesSuivies` du pipeline. Sortir `facturesSuivies` et `suivreAu` dans un petit module partagé.
+- **Le correctif.** Par mois, retirer du `montantRetenu` du planning ce que couvrent les brouillons déjà émis, par mission et client opérationnel, jamais sous zéro. La TVA du planning suit le même reste.
+- **Effets sur la démonstration** : tenable 1 921 → 1 535 €/mois ; juillet 11 650 → 6 190 € ; jours sous le plafond 83 → 94 ; la franchise de TVA n'est plus atteinte en août. Cela tient à un seul fait : la facture 2026-008 (Studio Lumen, émise le 4/6, sans `moisFacture`) couvre juin.
+- **À trancher avant d'appliquer :**
+  - (a) **Décision métier** : un mois couvert par une facture retire-t-il tout son planning, ou seulement ce que la facture couvre (le reste, 3 050 € sur la démo, restant attendu) ?
+  - (b) **Démonstration probablement incohérente** : 2026-008 ressemble à la facture de mai (le brouillon de mai de Studio Lumen, 5 720 €, n'est couvert par rien). Lui poser `moisFacture: '2026-05'` dans le jeu de démonstration, puis recalculer les chiffres figés.
+
 - **T1, graphiques des flux.** `moisPrevus` et `GrapheFlux`, communs à l'Analyse et à la Trésorerie :
   - les sorties sans « pour toi » ;
   - le réel en plein, le prévu en hachuré, le mois en cours en deux parts ;
