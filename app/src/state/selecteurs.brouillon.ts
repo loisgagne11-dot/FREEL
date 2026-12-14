@@ -9,7 +9,8 @@
  * démarrage du Pilote. Il lisait le brouillon du mois dans
  * `selecteurs.facture`, qui emporte avec lui les mentions obligatoires, le
  * calcul d'amende et la réédition : tout le Pilote aurait attendu un document
- * qu'il ne montre pas. Le brouillon ne dépend que du planning ; il vit ici,
+ * qu'il ne montre pas. Le brouillon dépend du planning et des factures déjà
+ * émises (leur couverture, lot 71) ; il vit ici,
  * et `selecteurs.facture` le réexporte pour ses lecteurs d'avant. Les lignes
  * du facturier d'un autre logiciel vivent dans `selecteurs.lignes`, et lisent
  * d'ici la valorisation du planning (`lignesDuPlanning`).

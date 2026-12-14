@@ -74,8 +74,8 @@ export function TableauDouzeMois({ t }: { readonly t: TresorerieDouzeMois }) {
               la déclaration qui la reverse.</>
           )}
           {t.passageTvaPrevu !== null && (
-            <> Si le planning se réalise, tu passes à la TVA en {moisEtAnnee(t.passageTvaPrevu)}&nbsp;: ses factures
-              porteront alors 20&nbsp;%, et la projection les compte ainsi.</>
+            <> Si le planning se réalise, tu passes à la TVA en {moisEtAnnee(t.passageTvaPrevu)}&nbsp;: la projection
+              fait porter la TVA aux factures qui suivent.</>
           )}
         </li>
         <li>

@@ -1,6 +1,6 @@
 # Liste de sortie — ce qui reste avant de dire « l'application est finie »
 
-**Date : 15 novembre 2026.** Schéma des faits : v22 en ligne, v23 livré par le lot 35 (PR #338) ; v26 par le lot 34-bis (21/11) ; v27 par le lot 48 (21/11) ; v28 par le lot 49 (21/11) ; v29 par les factures émises dans un autre logiciel (27/11).
+**Date : 15 novembre 2026.** Schéma des faits : v22 en ligne, v23 livré par le lot 35 (PR #338) ; v26 par le lot 34-bis (21/11) ; v27 par le lot 48 (21/11) ; v28 par le lot 49 (21/11) ; v29 par les factures émises dans un autre logiciel (27/11) ; … ; v37 par le lot 71 (14/12 : trace des corrections d'une facture, zone des jours fériés).
 
 Cette liste est **la seule** : elle remplace `AVANCEMENT.md` comme état
 d'avancement et les quatre plans (archivés dans `docs/archives/`). Elle existe
@@ -140,7 +140,7 @@ du compte avant tout nouveau changement de schéma, le reste avant l'ouverture.
 | 31 bis | 30 bis | Ce que le contrôle visuel final a laissé : **d'abord les faux antérieurs** (URSSAF de juillet à deux montants — invariant 4, conseiller avant ; clôture ; débordement au jeu d'essai), puis les laids | ✅ 13/12 — PR #418 (après #417) ; ce qui demande un dessin → lot 70 |
 | 32 | 62 | **Sécurité** — revue avant ouverture ; le propriétaire dit « on publie » | ⏸ ne peut passer tant que les lots 60 et 61 ne sont pas faits |
 | hors plan | 63 à 65 | Comptes hébergés — seulement si la décision 21 retient le modèle B | ⬜ non engagé |
-| 31 ter | 71 | **Les restes** (décidé par le propriétaire le 13/12 : « Fais le lot 71 », avant le lot 70) : tri des lignes ouvertes de toute la liste — périmé / attend le propriétaire / attend un texte / actionnable — puis l'actionnable, irréversible → faux → laid ; d'abord la revérification datée de la mention de franchise (avant le 01/01/2027) | ◐ engagé le 13/12 — branche `-lot71` |
+| 31 ter | 71 | **Les restes** (décidé par le propriétaire le 13/12 : « Fais le lot 71 », avant le lot 70) : tri des lignes ouvertes de toute la liste — périmé / attend le propriétaire / attend un texte / actionnable — puis l'actionnable, irréversible → faux → laid ; d'abord la revérification datée de la mention de franchise (avant le 01/01/2027) | ✅ 14/12 — #419 (tri des restes ; 243, 251, 242, 237, 250, 302, 212, 240, 283 ; « laid » 225, 226, 258, 303, 1293 ; schéma 37) |
 | après les lots | 70 | **Revue d'ergonomie et d'utilité** (demande du propriétaire, 12/12 ; **lancée le 13/12** : « en prenant une vision de gestion d'entreprise et des indicateurs pertinents à avoir, puis de leur ergonomie. Quelles infos j'ai besoin d'avoir, et est-ce que je les comprends facilement ») : chaque écran, chaque graphique, chaque indicateur — sert-il, se trouve-t-il ? Point de départ noté : au Pilote, le bénéfice après impôt (actuel et projeté au 31/12) et la progression du CA sur N−1, aujourd'hui seulement dans Activité › Analyse (le Pilote porte CA encaissé et CA projeté). Planche avant tout code ; budget d'entrée à ≈ 0,2 Ko près. **Faux nommé, à y traiter** : à 390, la capacité par mois de « Rémunération : capacité et versé » n'a pas ses montants (`etroit ? ''`, voulu par un lot antérieur ; le corriger redessine le graphique) | ⬜ après la fin des lots |
 
 **Sortis du plan le 12/11** : le lot 36 (ses lignes sont reprises par les lots
@@ -151,32 +151,29 @@ lot 43 (la banque passe sous Trésorerie au lot 51).
 
 ### Lot 71 — Les restes (tri du 13/12)
 
-#### État de reprise (13/12, soir) — à lire en premier par la session qui reprend
+#### État de reprise (14/12) — à lire en premier par la session qui reprend
 
 La lignée de sessions est à sa limite (8/8) : le propriétaire relance à la main avec `docs/PROMPT-REPRISE.md`. Le bloc « 13/12, matin », plus bas, reste valable pour tout ce qu'il dit.
 
 - **Fusionnées le 13/12** : #417 (lot 30), #418 (lot 30 bis).
-- **PR ouverte** : #419, en brouillon, « [EN COURS] Lot 71 — les restes », branche `claude/orchestration-redesign-screens-0ee3sz-lot71`, cible `main`. CI verte jusqu'à `3cc942b` ; les commits suivants n'ont pas encore été contrôlés.
-- **Fait dans le lot 71** :
+- **Lot 71 fini** : PR #419, sortie du brouillon, en attente de fusion. Ce qui a été fait :
   - la mention de franchise reste « 293 B » tout 2027 ;
-  - le tableau de tri ci-dessous ;
-  - les lignes 243 et 251. Le brouillon reconnaît ses factures et mesure son écart par `repartirLesFactures`. L'écart se lit partout facturé − planning. `numeroQuiCouvre` est vérifié par les deux chemins d'émission. Tests nommés et mutations faits.
-  - 14/12 : 242 (schéma 37, `Recette.corrections`), 237 (lieu déclaré du client dans le pinceau), 250 (`tarifALaDate`). Le propriétaire a demandé de relancer une session : impossible (lignée 8/8), le lot se finit dans cette session.
-- **Reste, dans l'ordre du tableau** :
-  - 14/12, suite : 302 (une fenêtre, deux bases) et 212 (renouvellement après tout 401, hors ligne si le réseau manque pendant le renouvellement).
-  - 14/12, suite : 240 (`entreprise.zoneFeries`, schéma 37, Réglages › Activité).
-  - **283 en cours**. La TVA de la projection entre au solde et sort à la date de l'obligation ; elle est neutre sur le disponible. Avant tout code :
-    - chercher si un franchissement projeté existe déjà (`plafondDeLAnnee.projete`, la carte TVA) : une seule source ;
-    - le retour de la TVA : `limiteTva` lit les obligations RÉELLES. Après un franchissement seulement prévu, il n'y en a pas, et la sortie tombe en `SANS_DATE` : le solde resterait trop haut. Vérifier si `obligationsDeTva` accepte un mois de départ ; sinon, revenir au conseiller, sans inventer de date de CA3 ;
-    - la démonstration projette 42 090 € : la comparer au seuil majoré 2026 ; si elle le franchit, ses soldes bougent, et chaque chiffre qui bouge se nomme.
-  - Puis les lignes « laid ». Puis Livrer : `npm run verifier` complet, captures (Trésorerie, Analyse, Réglages › Activité, volet de correction, clôture), contrôleur visuel, conseiller, puis `ready_for_review`.
-- **La question unique au propriétaire, en fin de lot** (à tenir à jour ici) :
+  - le tri des restes, ci-dessous ;
+  - les lignes 243, 251, 242, 237, 250, 302, 212, 240 et 283, puis les lignes « laid » ;
+  - le schéma 37.
+  - Le lot a été livré au sens de « Livrer » : `npm run verifier` vert, captures 1440 et 390 relues, contrôleur visuel, conseiller.
+- **Ensuite** :
+  - **lot 70**, qui attend les corrections du propriétaire sur la liste A ;
+  - **43 ter**, qui attend la LFSS 2027 (adoption visée le 19/12) et la reconfirmation du SMIC le 2/1/2027 ;
+  - la mention CIBS, à revérifier avant le 31/12/2027.
+  - 60, 61, 62 et 47 restent en attente (⏸, décisions 22 et 23).
+- **La question posée au propriétaire en fin de lot** (14/12) :
   - ses actions 210, 223, 517 et 529 ;
-  - le choix Alsace-Moselle dans Réglages ;
-  - la ligne « Corrigée le … — était : … » ;
-  - l'écart de la clôture, qui s'affiche maintenant « −7 000 € » pour du travail non facturé ;
-  - les chiffres de la Trésorerie et de l'Analyse qui ont bougé avec 302 ;
-  - le passage à la TVA prévu par la projection (283).
+  - le choix Alsace-Moselle dans Réglages et la ligne « Corrigée le … — était : … », tous deux sans maquette ;
+  - l'écart de la clôture, qui s'affiche maintenant signé (« −3 050 € » sur la démonstration pour du travail non facturé) ;
+  - les chiffres qui ont bougé avec 302 (« Tu peux te verser 1 921 € », projeté ≈ 34 000 €) ;
+  - le passage à la TVA prévu par la projection ;
+  - les lignes 1293 et 362, laissées telles quelles.
 - **Piège** : le contrôle automatique bloque un script qui modifie la doc **puis** committe **puis** pousse dans une seule commande. Faire l'édition avec Edit, puis `git commit` seul, puis `git push` seul.
 - **Attendu du propriétaire** (ne pas redemander à chaque message) : ses corrections de la liste A du lot 70 ; la sauvegarde JSON de l'ancienne version, ou la clôture du lot 32.
 
@@ -198,7 +195,7 @@ Chaque ligne ouverte de la liste est classée ici. Les numéros renvoient au fic
 | 258 | ◌ « non suivi » rendu trop petit | ✅ 14/12 | `SigneNonSuivi`, dessiné comme `SigneEnCours` : un rond en pointillé à la couleur du texte. Test de la légende mis à jour |
 | 303 | Règle « téléphone » copiée dans Obligations | ✅ 14/12 | Obligations lit `ui/useTelephone.ts` ; sa copie est retirée |
 | 1293 | Anti-rebond de `persister`, modules de plus de 800 lignes, CSS morte | ✅ 14/12, en partie | La CSS morte `.jauges` est retirée. **Pas d'anti-rebond, décidé** : l'écriture immédiate est la garde entre onglets (`persister` relit le disque avant d'écrire). Retarder l'écriture rouvrirait la fenêtre où un autre onglet écrase la saisie. Les modules longs restent : les couper sans changer ce qu'ils font ne corrige rien de visible |
-| 362 | Héros local au Pilote, tuile non reprise | Accepté (14/12) | Le héros n'a qu'un lecteur, le Pilote. En faire un composant commun avant un second lecteur créerait une abstraction pour un seul usage. À reprendre si le lot 70 ajoute un écran qui en a besoin |
+| 362 | Héros local au Pilote, tuile non reprise | Lot 70 (14/12) | Le héros n'a qu'un lecteur, le Pilote : en faire un composant commun avant un second lecteur créerait une abstraction pour un seul usage. La tuile à tendance existe (lots 48-49) mais le Pilote ne la reprend pas. Quels indicateurs le Pilote porte, et sous quelle forme, c'est la question du lot 70 : la tuile s'y décide |
 | 257 | « Déposée le » et « Déclarée le » pour un même état de la TVA | Périmé (14/12) | Le dossier de TVA ne dit plus « Déposée le » : seule la DES le dit, et c'est son mot (une DES se dépose) |
 | 210, 223, 517, 529 | Synchronisation de chaque appareil ; Redirect URLs et inscriptions Supabase ; réglages du dépôt ; `docs/supabase.sql` | Propriétaire | Actions sur ses appareils, son projet, son dépôt : **une seule question en fin de lot** |
 | 211 | Synchronisation arrêtée en « sans persistance » | Propriétaire | À trancher |

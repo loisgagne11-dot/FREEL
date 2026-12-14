@@ -441,11 +441,16 @@ export function etatProjection(
   // Les obligations ne se lisent qu'une fois, et seulement s'il y a de la TVA
   // à dater : un franchisé sans achat hors de France n'en a jamais besoin.
   let obligations: readonly Obligation[] | null = null;
-  const tvas = (): readonly Obligation[] => (obligations ??= obligationsDeTva(faitsTva, maintenant));
+  let obligationsPrevues: readonly Obligation[] | null = null;
+  const tvas = (): readonly Obligation[] => (obligations ??= obligationsDeTva(faits, maintenant));
+  // Le dû d'aujourd'hui garde le calendrier RÉEL ; seuls les encaissements à
+  // venir suivent le passage prévu (`faitsTva`).
+  const tvasPrevues = (): readonly Obligation[] =>
+    (faitsTva === faits ? tvas() : (obligationsPrevues ??= obligationsDeTva(faitsTva, maintenant)));
   const duDate = sortiesDuDu(faits, pilote, maintenant, () => prochaineLimiteDeTva(tvas()));
   const sorties = sortiesParMois([
     ...duDate,
-    ...sortiesAVenir(faits, pilote, entrees, tauxRetenu, maintenant, (m) => limiteDeLaTvaDuMois(tvas(), m))
+    ...sortiesAVenir(faits, pilote, entrees, tauxRetenu, maintenant, (m) => limiteDeLaTvaDuMois(tvasPrevues(), m))
   ], moisProjetes);
 
   return {
