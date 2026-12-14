@@ -257,6 +257,44 @@ describe('corriger une facture recopiée', () => {
   });
 });
 
+/**
+ * LIGNE 242 — LA TRACE DE CE QUI A ÉTÉ CORRIGÉ (schéma 37).
+ *
+ * « Corriger » remplaçait l'ancienne valeur sans rien garder : un numéro ou
+ * un mois recopiés de travers devenaient introuvables une fois corrigés —
+ * justement ce qu'on cherche quand le relevé de l'autre logiciel ne colle plus.
+ */
+describe('la trace des corrections', () => {
+  it('garde la date et les seules valeurs remplacées', () => {
+    semer([reprise()]);
+    expect(corrigerFacture('rep-07', correction(), AUJOURDHUI)).toBeNull();
+    expect(recettes()[0]?.corrections).toEqual([{
+      le: AUJOURDHUI,
+      avant: {
+        numero: '2026-07-31-000007', emiseLe: '2026-07-01', echeanceLe: '2026-07-31',
+        clientNom: 'Client Final Démo', moisFacture: null
+      }
+    }]);
+  });
+
+  it('ajoute une seconde correction après la première, sans la réécrire', () => {
+    semer([reprise()]);
+    corrigerFacture('rep-07', correction(), AUJOURDHUI);
+    expect(corrigerFacture('rep-07', correction({ numero: 'F-2026-0032' }), dateISO('2026-09-11'))).toBeNull();
+    expect(recettes()[0]?.corrections?.map((c) => [c.le, c.avant])).toEqual([
+      [AUJOURDHUI, expect.objectContaining({ numero: '2026-07-31-000007' })],
+      ['2026-09-11', { numero: 'F-2026-0031' }]
+    ]);
+  });
+
+  it('une correction qui ne change rien ne laisse aucune trace', () => {
+    semer([reprise()]);
+    corrigerFacture('rep-07', correction(), AUJOURDHUI);
+    corrigerFacture('rep-07', correction(), dateISO('2026-09-11'));
+    expect(recettes()[0]?.corrections).toHaveLength(1);
+  });
+});
+
 describe('dire le mois d’une facture déjà au livre', () => {
   it('pose le mois, sans toucher au reste de la facture', () => {
     const id = ajouterRecette({

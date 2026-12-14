@@ -17,7 +17,7 @@ import {
   type StockageJustificatifs, deposerJustificatif, motifRefusFichier
 } from '../../infra/justificatifs';
 import { Montant } from './Montant';
-import { eur, eurExact, formaterJours } from '../format';
+import { dateCourte, eur, eurExact, formaterJours } from '../format';
 import styles from './Facturier.module.css';
 
 const TAUX = [
@@ -434,9 +434,10 @@ export function FormulaireCorrection(
       <p className={styles.aide}>
         Avec un autre logiciel, FREEL est le miroir de celui qui fait foi&nbsp;:
         une faute de saisie se corrige ici, une facture réellement fausse se
-        corrige dans ton logiciel, par un avoir. La correction remplace
-        l’ancienne valeur — FREEL n’en garde pas l’historique.
+        corrige dans ton logiciel, par un avoir. FREEL garde ce que la facture
+        disait avant chaque correction.
       </p>
+      {traceDe(r) !== null && <p className={styles.aide}>{traceDe(r)}</p>}
 
       <p className={styles.champ}>
         <label className={styles.libelle} htmlFor={`${id}-numero`}>Numéro de la facture</label>
@@ -512,3 +513,31 @@ export function FormulaireCorrection(
     </form>
   );
 }
+
+/**
+ * « Corrigée le 13 déc. 2026 — était : n° 2026-12, mai 2026. »
+ *
+ * La dernière correction seulement, et le nombre des autres : la trace sert à
+ * retrouver la valeur qu'on vient de remplacer quand le relevé de l'autre
+ * logiciel ne colle plus, pas à relire un journal. Exportée pour son test.
+ */
+export function traceDe(r: Recette): string | null {
+  const toutes = r.corrections ?? [];
+  const derniere = toutes[toutes.length - 1];
+  if (derniere === undefined) return null;
+  const a = derniere.avant;
+  const parties = [
+    a.numero !== undefined ? `n° ${a.numero || 'sans numéro'}` : null,
+    a.clientNom !== undefined ? `à ${a.clientNom}` : null,
+    a.moisFacture !== undefined ? (a.moisFacture === null ? 'sans mois' : moisLong(a.moisFacture)) : null,
+    a.emiseLe !== undefined ? `émise le ${dateCourte(a.emiseLe)}` : null,
+    a.echeanceLe !== undefined ? `due le ${dateCourte(a.echeanceLe)}` : null,
+    a.montant != null ? `${eur(a.montant)} HT` : null,
+    a.tvaCollectee !== undefined ? `TVA ${a.tvaCollectee === null ? 'non dite' : eur(a.tvaCollectee)}` : null
+  ].filter((p) => p !== null);
+  const autres = toutes.length > 1 ? ` (${toutes.length} corrections en tout)` : '';
+  return `Corrigée le ${dateCourte(derniere.le)}${autres} — était : ${parties.join(', ')}.`;
+}
+
+const MOIS_LONG = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const moisLong = (m: Mois): string => MOIS_LONG.format(new Date(`${m}-01T00:00:00Z`));
