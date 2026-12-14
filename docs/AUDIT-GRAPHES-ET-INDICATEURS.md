@@ -1595,3 +1595,10 @@ Une source : `casesDeDeclaration` (`domain/calculs/casesDeDeclaration.ts`), lue 
 |---|---|---|---|
 | Écart du brouillon (mode FREEL) | Factures, carte « La facture de <mois> » ; Activité, clôture, « Déjà émises, à revoir » | Planning − facturé, calculé par le brouillon sur le nom exact du payeur | **Facturé − planning**, l'écart des lignes (`ecartAvecLePlanning`), comme sous les lignes du mode externe. La clôture affiche donc « −7 000 € » là où elle affichait « +7 000 € » pour du travail non facturé ; la phrase de la carte de la facture ne change pas de sens |
 | « Déjà émise » d'un brouillon | Factures, clôture, « À faire » | Facture au nom exact du payeur | Toute facture que la répartition des lignes reconnaît : payeur, payeur de plage, client opérationnel — une reprise au nom du client final couvre le mois |
+
+## 14/12 — Lot 71 : une fenêtre pour ce qu'un mois coûte (ligne 302)
+
+| Nombre | Où il se lit | Avant | Après |
+|---|---|---|---|
+| Dépenses d'un mois de la projection | Trésorerie, « Tu peux te verser », solde prévu | Six derniers mois, TTC, sans borne au début d'activité | Douze derniers mois entiers bornés au début de l'activité (`moisDUnMoisOrdinaire`), TTC. Démonstration : versement tenable 1 896 → **1 921 €** |
+| Dépenses à venir du bénéfice projeté | Analyse, « Résultat net après impôt », projeté au 31/12 | La moyenne de la Trésorerie (TTC, six mois) : 600 € | La même fenêtre, au **coût réel** : 462 € (77 € par mois, la dépense d'un mois ordinaire de « ce qu'il te faut »). Projeté ≈ 33 900 → **≈ 34 000 €** |

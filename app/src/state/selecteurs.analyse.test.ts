@@ -10,9 +10,10 @@ import { provisionIrDe } from './selecteurs';
 import { moisEnChiffres, tauxCotisationsAu } from './selecteurs.activite';
 import { facturesSuivies } from './selecteurs.pipeline';
 import { plafondDeLAnnee } from './selecteurs.tresorerie';
+import { depensesMoyennesRecentes } from './selecteurs.argent';
 import {
   beneficeNetDeLAnnee, beneficeNetEntre, beneficeNetProjete, comparaisonAnPasse, encoursParAnciennete, moisLisse,
-  realiseEtEncaisse, tauxDePrelevement
+  coutReelDeDepense, realiseEtEncaisse, tauxDePrelevement
 } from './selecteurs.analyse';
 import { chargerJeu, faitsAu, le } from '../test/jeu-d-essai';
 import { valeurPubliee, valeurRefusee } from '../test/resolution';
@@ -21,7 +22,7 @@ import { valeurPubliee, valeurRefusee } from '../test/resolution';
  * Ce que je gagne vraiment (lot 50). Les nombres de la démonstration au
  * 10 juin 2026 sont ceux de la maquette VERSION 2 (`direction/analyse.html`,
  * validée le 29/11) : le bénéfice net après impôt (18 077 €, ex-« net de
- * poche »), son projeté au 31 décembre (≈ 33 900 €), le réalisé et l'encaissé
+ * poche »), son projeté au 31 décembre (≈ 34 000 €), le réalisé et l'encaissé
  * mois par mois. Ceux de la version 1 — mois lissé en tuile (2 500 €), taux
  * lissé — ne s'affichent plus ; le mois lissé reste le socle des charges
  * fixes. Si un calcul en change un, la maquette cesse de dire la vérité sur
@@ -227,14 +228,14 @@ describe('le bénéfice projeté au 31 décembre', () => {
    * Compter l'attendu à part, ou pas du tout, ferait dire au projeté une
    * autre année que le plafond juste à côté.
    */
-  it('compte l’encaissé et l’attendu de l’année — démonstration : 42 090 € encaissés, ≈ 33 900 € (2 825 € par mois)', () => {
+  it('compte l’encaissé et l’attendu de l’année — démonstration : 42 090 € encaissés, ≈ 34 000 € (2 837 € par mois)', () => {
     const p = valeurPubliee(beneficeNetProjete(DEMO, JUIN));
     const plafond = valeurPubliee(plafondDeLAnnee(DEMO, JUIN));
     expect([p.encaisse, p.attenduFactures, p.attenduPlanning]).toEqual([22_720, 6_010, 13_360]);
     expect(p.composition.encaisse).toBe(plafond.projete);
     expect(p.composition.encaisse).toBe(42_090);
-    expect(Math.round(p.composition.benefice / 100) * 100).toBe(33_900);
-    expect(Math.round(p.composition.benefice / p.mois)).toBe(2_825);
+    expect(Math.round(p.composition.benefice / 100) * 100).toBe(34_000);
+    expect(Math.round(p.composition.benefice / p.mois)).toBe(2_837);
   });
 
   /*
@@ -272,14 +273,18 @@ describe('le bénéfice projeté au 31 décembre', () => {
   });
 
   /*
-   * Les dépenses à venir sont celles de la Trésorerie (100 € par mois sur la
-   * démonstration), pour les mois ENTIERS qui restent : juin a déjà les
-   * siennes. Compter juin deux fois baisserait le projeté de 100 €.
+   * Les dépenses à venir sont celles d'un mois ordinaire (77 € sur la
+   * démonstration : les 614 € de ses huit mois entiers, au coût réel), pour
+   * les mois ENTIERS qui restent : juin a déjà les siennes. Ligne 302 : elles
+   * prenaient la moyenne de la Trésorerie — six mois, au TTC —, et le même
+   * mois coûtait 100 € ici, 77 € dans « ce qu'il te faut ».
    */
-  it('ajoute aux dépenses payées celles des mois entiers qui restent, à la moyenne de la Trésorerie', () => {
+  it('ajoute aux dépenses payées celles des mois entiers qui restent, à la dépense d’un mois ordinaire', () => {
     const p = valeurPubliee(beneficeNetProjete(DEMO, JUIN));
-    expect(p.depensesAVenir).toBe(600);
-    expect(Math.round(p.composition.depenses)).toBe(1_190 + 600);
+    const l = valeurPubliee(moisLisse(DEMO, JUIN));
+    expect(p.depensesAVenir).toBe(Math.round(l.periode.composition.depenses / l.periode.mois) * 6);
+    expect(p.depensesAVenir).toBe(462);
+    expect(Math.round(p.composition.depenses)).toBe(1_190 + 462);
   });
 });
 
@@ -432,5 +437,34 @@ describe('l’an passé à la même date', () => {
     const faits = poser({ entreprise: { ...poser().entreprise, debutActivite: dateISO('2026-01-01') } });
     const c = valeurPubliee(comparaisonAnPasse(faits, new Date(2028, 1, 29, 12)));
     expect(c.anPasse.au).toBe('2027-02-28');
+  });
+});
+
+/**
+ * LIGNE 302 — UNE FENÊTRE POUR CE QU'UN MOIS COÛTE.
+ *
+ * La Trésorerie moyennait six mois : une assurance annuelle de 600 € pesait
+ * 100 € par mois tant qu'elle tombait dans les six derniers, rien ensuite. Le
+ * même compte disait deux « dépenses d'un mois » selon le jour où on l'ouvrait.
+ */
+describe('la dépense d’un mois ordinaire', () => {
+  const faits: Faits = {
+    ...faitsVides(),
+    entreprise: { ...faitsVides().entreprise, debutActivite: dateISO('2025-01-01') },
+    depenses: [
+      depense('annuelle', 600, '2025-09-15'),
+      ...Array.from({ length: 12 }, (_, i) => depense(`m${i}`, 50, `${i < 7 ? '2025' : '2026'}-${String(((i + 5) % 12) + 1).padStart(2, '0')}-10`))
+    ]
+  };
+
+  it('compte une charge annuelle sur les douze derniers mois entiers, où qu’elle tombe', () => {
+    expect(depensesMoyennesRecentes(faits, mois('2026-06'))).toBe(100);
+  });
+
+  it('au coût réel, retire la TVA qu’un assujetti récupère', () => {
+    const assujetti: Faits = { ...faits, entreprise: { ...faits.entreprise, tvaDepuis: mois('2024-01') } };
+    const ttc = depensesMoyennesRecentes(assujetti, mois('2026-06')) ?? 0;
+    const reel = depensesMoyennesRecentes(assujetti, mois('2026-06'), (d) => coutReelDeDepense(assujetti, d).cout) ?? 0;
+    expect(ttc - reel).toBeCloseTo(ttc / 6, 0);
   });
 });

@@ -47,7 +47,7 @@ describe('le bénéfice net après impôt', () => {
     const c = screen.getByText('Résultat net après impôt').closest('section') as HTMLElement;
     expect(texte(c)).toMatch(/18 077 ?€/u);
     expect(texte(c)).toMatch(/soit 3 013 € par mois, de janvier à juin/u);
-    expect(texte(c)).toMatch(/≈ 33 900 €/u);
+    expect(texte(c)).toMatch(/≈ 34 000 €/u);
     expect(texte(c)).toMatch(/◇ Sans la CFE 2026/u);
     // L'abattement est lu au barème, pas écrit en dur.
     expect(texte(c)).toMatch(/abattement forfaitaire de 34 %/u);

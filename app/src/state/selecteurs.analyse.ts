@@ -42,7 +42,7 @@ import type { Depense } from '../domain/calculs/depenses';
 import { tvaDeDepense } from '../domain/calculs/depenses.tva';
 import { decalerMois } from '../domain/calculs/periode';
 import type { Faits } from './schema';
-import { premierMoisConnu } from './selecteurs.debut';
+import { moisDUnMoisOrdinaire, premierMoisConnu } from './selecteurs.debut';
 import { type Periode, bornesDeLaPeriode } from './selecteurs.periode';
 import {
   dateDuJour, moisCourant, periodesUrssafEffectives, provisionIrDe, recettesEncaissees, regimeTvaLe,
@@ -366,7 +366,9 @@ export function beneficeNetProjete(faits: Faits, maintenant: Date = new Date()):
   })).filter((r) => r.montant !== 0);
   const encaissees = recettesEncaissees(faits).filter((r) => r.encaisseeLe.slice(0, 7) >= b.du && r.encaisseeLe.slice(0, 7) <= b.au);
 
-  const moyenne = depensesMoyennesRecentes(faits, m0);
+  // Au coût réel, comme les dépenses déjà payées qu'elle prolonge : au TTC,
+  // un assujetti aurait compté deux fois la TVA qu'il récupère.
+  const moyenne = depensesMoyennesRecentes(faits, m0, (d) => coutReelDeDepense(faits, d).cout);
   const moisRestants = 12 - Number(m0.slice(5, 7));
   const depensesAVenir = moyenne === null ? null : euros(moyenne * moisRestants);
   const fin = `${annee}-12` as Mois;
@@ -424,12 +426,10 @@ export interface MoisLisse {
  * existé compteraient pour zéro.
  */
 export function moisLisse(faits: Faits, maintenant: Date = new Date()): Resolution<MoisLisse> {
-  const m0 = moisCourant(maintenant);
-  const au = decalerMois(m0, -1);
-  const premier = premierMoisConnu(faits);
-  const douze = decalerMois(m0, -12);
-  const du = premier !== null && premier > douze ? premier : douze;
-  if (du > au) {
+  const fenetre = moisDUnMoisOrdinaire(faits, moisCourant(maintenant));
+  const du = fenetre[0];
+  const au = fenetre[fenetre.length - 1];
+  if (du === undefined || au === undefined) {
     return { statut: 'refuse', motif: 'Pas encore un mois entier d’activité : un mois ordinaire se lira le mois prochain.' };
   }
   const periode = beneficeNetEntre(faits, du, au, maintenant);

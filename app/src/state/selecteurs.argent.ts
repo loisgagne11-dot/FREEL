@@ -35,6 +35,7 @@ import {
   type ProjectionSolde, depensesMensuellesMoyennes, projeterDisponible
 } from '../domain/calculs/projectionSolde';
 import { encaissementsAttendusDetailles, facturesSuivies } from './selecteurs.pipeline';
+import { moisDUnMoisOrdinaire } from './selecteurs.debut';
 import { type SortieDeCharge, sortiesParMois, totalDesSorties } from '../domain/calculs/sortiesDeCharges';
 import { type Obligation, dateDeLEtape } from '../domain/calculs/obligations';
 import { decaler } from '../domain/calculs/calendrier';
@@ -318,10 +319,6 @@ export { dossierTvaDuTrimestre } from './selecteurs.dossierTva';
 /** Combien de mois la projection couvre. Un an : au-delà, tout est fiction. */
 const MOIS_PROJETES = 12;
 
-/** Sur combien de mois passés on moyenne les dépenses courantes. */
-const MOIS_D_HISTORIQUE = 6;
-
-
 export interface EtatProjection {
   readonly projection: ProjectionSolde;
   /**
@@ -358,27 +355,27 @@ export interface EtatProjection {
 }
 
 /**
- * Six mois d'historique de dépenses payées, ramenés à leur moyenne — ou
- * `null` si l'historique est trop court.
+ * Les dépenses payées d'un mois ordinaire (`moisDUnMoisOrdinaire`) — ou `null`
+ * si l'historique est trop court.
  *
- * Six mois à zéro ne sont pas six mois d'historique : sans AUCUNE dépense
- * enregistrée, on ne sait pas ce que coûte le mois — on ne sait pas non plus
- * qu'il ne coûte rien. Moyenner des zéros répondrait « zéro » à une question
- * qui n'a pas de réponse.
+ * Au TTC par défaut : c'est ce qui sort du compte, et la Trésorerie projette
+ * le compte. Le bénéfice passe `cout`, le coût réel de l'Analyse — une
+ * dépense dont on récupère la TVA ne coûte pas son TTC. Une fenêtre, deux
+ * bases : chacune répond à sa question, la fenêtre ne change pas d'un écran
+ * à l'autre.
  *
- * Exportée pour le bénéfice projeté au 31 décembre (lot 50) : les dépenses à
- * venir de l'Analyse sont celles de la projection, pas une seconde moyenne.
+ * Des mois à zéro ne sont pas un historique : sans AUCUNE dépense enregistrée,
+ * on ne sait pas ce que coûte le mois — on ne sait pas non plus qu'il ne
+ * coûte rien. Moyenner des zéros répondrait « zéro » à une question qui n'a
+ * pas de réponse.
  */
-export function depensesMoyennesRecentes(faits: Faits, m0: Mois): Euros | null {
+export function depensesMoyennesRecentes(
+  faits: Faits, m0: Mois, cout: (d: Faits['depenses'][number]) => number = (d) => d.montantTtc
+): Euros | null {
   if (faits.depenses.length === 0) return null;
-  return depensesMensuellesMoyennes(
-    Array.from({ length: MOIS_D_HISTORIQUE }, (_, i) => {
-      const m = decalerMois(m0, -(i + 1));
-      return euros(faits.depenses
-        .filter((d) => d.payeeLe !== null && d.payeeLe.startsWith(m))
-        .reduce<number>((s, d) => s + d.montantTtc, 0));
-    })
-  );
+  return depensesMensuellesMoyennes(moisDUnMoisOrdinaire(faits, m0).map((m) => euros(faits.depenses
+    .filter((d) => d.payeeLe !== null && d.payeeLe.startsWith(m))
+    .reduce<number>((s, d) => s + cout(d), 0))));
 }
 
 /**
