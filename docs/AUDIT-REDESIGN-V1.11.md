@@ -2105,8 +2105,8 @@ Notes pour le prochain contrôleur : la scène `tvaFixee` (et `declarerRefus`) t
 | Écran | Ce qui change à l'écran | Maquette |
 |---|---|---|
 | Tous les volets repliables (`<summary>`) | Un chevron « › » qui tourne à l'ouverture, posé une fois par `styles/base.css` (Relevé, TVA, mois par mois, comparateurs, Compte, filet d'erreur) | — sans maquette ; règle de la planche (un volet se dit) |
-| Réglages › Activité | Champ « Jours fériés : France / Alsace-Moselle » sous les jours de repos | — sans maquette ; même gabarit que le champ voisin, **à soumettre** |
-| Factures › Corriger (autre logiciel) | « Corrigée le … — était : … » sous l'aide ; l'aide ne dit plus « FREEL n'en garde pas l'historique » | — sans maquette, **à soumettre** |
+| Réglages › Activité | Champ « Jours fériés : France / Alsace-Moselle » sous les jours de repos | — sans maquette ; même gabarit que le champ voisin, **validé par le propriétaire le 14/12** |
+| Factures › Corriger (autre logiciel) | « Corrigée le … — était : … » sous l'aide ; l'aide ne dit plus « FREEL n'en garde pas l'historique » | — sans maquette, **validé par le propriétaire le 14/12** |
 | Activité › Clôture | Écart signé facturé − planning (« −7 000 € » pour du travail non facturé) | `activite-cloture` |
 | Obligations, légende de la frise | « non suivi » dessiné (rond en pointillé) au lieu du caractère ◌ | `obligations` |
 | Activité › Pinceau | La puce propose le lieu déclaré du client | `activite-planning` |
