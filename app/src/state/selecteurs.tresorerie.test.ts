@@ -149,10 +149,13 @@ describe('les douze mois à venir', () => {
     expect(t.mois.map((m) => m.nature)).toEqual([...Array(3).fill('constate'), ...Array(12).fill('prevu')]);
   });
 
-  /* Les nombres de la maquette sont ceux de la démonstration. */
-  it('démonstration : 1 921 € par mois jusqu’en mai 2027, le point bas en mai', () => {
+  /* Les nombres de la maquette sont ceux de la démonstration. 1 921 € jusqu'au
+     lot 70 : la projection retirait à juin la moyenne entière des dépenses
+     (75 €) que le solde avait déjà payée ; rendus sur douze mois, 6 € de plus
+     par mois (voir `selecteurs.tresorerie.flux.test.ts`). */
+  it('démonstration : 1 927 € par mois jusqu’en mai 2027, le point bas en mai', () => {
     const t = tresorerieDouzeMois(DEMO, MAINTENANT);
-    expect(t.versementTenable).toBe(1_921);
+    expect(t.versementTenable).toBe(1_927);
     expect(t.moisContraignant).toBe('2027-05');
     expect(t.pointBas?.mois).toBe('2027-05');
     expect(Math.round(t.disponible)).toBe(9_997);

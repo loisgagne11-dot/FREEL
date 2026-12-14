@@ -47,7 +47,7 @@ import { type Periode, bornesDeLaPeriode } from './selecteurs.periode';
 import { dateDuJour, moisCourant, periodesUrssafEffectives, recettesEncaissees, regimeTvaLe, soldeEstSuivi, sousAcreLe, tauxImpotAu, vlAu } from './selecteurs';
 import { provisionIrDe } from './selecteurs.pilote';
 import { moisEnChiffres, planningDuMois, tauxCotisationsAu } from './selecteurs.activite';
-import { depensesMoyennesRecentes } from './selecteurs.argent';
+import { depensesMoyennesRecentes, depensesRestantesDuMoisCourant } from './selecteurs.argent';
 import { encaissementsAttendusDetailles, facturesSuivies } from './selecteurs.pipeline';
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -323,7 +323,7 @@ export interface BeneficeProjete {
   readonly composition: CompositionDuBenefice;
   /** Les mois de l'année comptés, de janvier (ou du début) à décembre. */
   readonly mois: number;
-  /** Les dépenses des mois entiers qui restent, à la moyenne de la Trésorerie ; `null` sans historique. */
+  /** Les dépenses qui restent à l’année : le reste du mois en cours, puis ses mois entiers à la moyenne de la Trésorerie ; `null` sans historique. */
   readonly depensesAVenir: Euros | null;
   /** Aucun avis de CFE pour l'année : la CFE n'est pas comptée, et l'écran le dit. */
   readonly cfeSansAvis: boolean;
@@ -344,7 +344,8 @@ export interface BeneficeProjete {
  * au taux légal de SON mois d'encaissement : un encaissement de novembre, ACRE
  * finie en septembre, en paie le double d'un encaissement de juillet. L'impôt
  * au taux de l'année ; les dépenses payées, plus celles des mois entiers qui
- * restent à la moyenne de la Trésorerie (le mois en cours a déjà les siennes).
+ * restent à la moyenne de la Trésorerie, et pour le mois en cours ce que la
+ * moyenne n'a pas encore payé (`depensesRestantesDuMois`).
  *
  * La CFE n'est comptée que si un avis existe pour l'année : la deviner, c'est
  * inventer un montant qui dépend de la commune. Sans avis, `cfeSansAvis` le
@@ -366,9 +367,13 @@ export function beneficeNetProjete(faits: Faits, maintenant: Date = new Date()):
 
   // Au coût réel, comme les dépenses déjà payées qu'elle prolonge : au TTC,
   // un assujetti aurait compté deux fois la TVA qu'il récupère.
-  const moyenne = depensesMoyennesRecentes(faits, m0, (d) => coutReelDeDepense(faits, d).cout);
+  const cout = (d: Faits['depenses'][number]): number => coutReelDeDepense(faits, d).cout;
+  const moyenne = depensesMoyennesRecentes(faits, m0, cout);
   const moisRestants = 12 - Number(m0.slice(5, 7));
-  const depensesAVenir = moyenne === null ? null : euros(moyenne * moisRestants);
+  // Le mois en cours garde ses dépenses payées ET ce qu'il attend encore : la
+  // règle de la Trésorerie. Le 3 du mois, rien payé, le mois comptait zéro.
+  const resteDuMois = depensesRestantesDuMoisCourant(faits, m0, moyenne, cout);
+  const depensesAVenir = moyenne === null ? null : euros(moyenne * moisRestants + (resteDuMois ?? 0));
   const fin = `${annee}-12` as Mois;
   const cfe = cfeEntre(faits, b.du, fin);
   const cfeSansAvis = !faits.echeances.some((e) => e.nature === 'cfe' && e.echeanceLe.startsWith(String(annee)));

@@ -173,6 +173,23 @@ export function versementSoutenable(
 }
 
 /**
+ * Ce que le mois en cours attend encore de dépenses : la moyenne d'un mois
+ * ordinaire, moins ce qu'il a déjà payé — jamais moins que rien.
+ *
+ * La projection part du solde d'aujourd'hui, qui a DÉJÀ payé les dépenses du
+ * mois. Lui retirer la moyenne entière comptait deux fois le payé : le 10 juin,
+ * 250 € déjà sortis sur 300 € de moyenne faisaient 550 € de dépenses pour juin,
+ * et le versement tenable baissait d'autant. Un mois qui a payé plus que la
+ * moyenne n'en attend plus rien : il n'en rend pas non plus.
+ *
+ * La seule règle du mois courant : la projection, les barres de la Trésorerie
+ * et le bénéfice projeté de l'Analyse la lisent ici.
+ */
+export function depensesRestantesDuMois(moyenne: Euros, dejaPayees: Euros): Euros {
+  return euros(Math.max(0, moyenne - dejaPayees));
+}
+
+/**
  * Projette le disponible sur les mois fournis.
  *
  * `tauxDeCharges` est la part d'un encaissement qui part en cotisations et
@@ -181,12 +198,20 @@ export function versementSoutenable(
  * dépense future, et l'appelant doit dire d'où vient son chiffre.
  */
 export function projeterDisponible(
-  { depart, reserve, entrees, tauxDeCharges, depensesMensuelles, soldeDepart, chargesPayees, sansVersementTenable }: {
+  {
+    depart, reserve, entrees, tauxDeCharges, depensesMensuelles, depensesPremierMois,
+    soldeDepart, chargesPayees, sansVersementTenable
+  }: {
     readonly depart: Euros;
     readonly reserve: Euros;
     readonly entrees: readonly EntreeMois[];
     readonly tauxDeCharges: number;
     readonly depensesMensuelles: Euros;
+    /**
+     * Les dépenses du PREMIER mois, quand il est entamé : le départ en a déjà
+     * payé une part (voir `depensesRestantesDuMois`). Absent : la moyenne.
+     */
+    readonly depensesPremierMois?: Euros;
     /** Le solde du compte aujourd'hui : sans lui, la projection ne dit que le disponible. */
     readonly soldeDepart?: Euros;
     /** Ce qui quitte le compte pour le dû, mois par mois, aligné sur `entrees`. */
@@ -203,12 +228,14 @@ export function projeterDisponible(
   // Première passe : le disponible cumulé sans se verser quoi que ce soit.
   let courant = depart as number;
   const sansVersement: number[] = [];
-  const detail = entrees.map((e) => {
+  const depensesDu = (i: number): Euros =>
+    (i === 0 && depensesPremierMois !== undefined ? depensesPremierMois : depensesMensuelles);
+  const detail = entrees.map((e, i) => {
     // La TVA et l'impôt naissent avec l'encaissement, comme les cotisations :
     // le disponible les retire ce jour-là, le solde à leur échéance.
     const tva = e.tva ?? 0;
     const charges = e.encaissements * tauxDeCharges + (e.impot ?? 0) + tva;
-    courant += e.encaissements + tva - charges - depensesMensuelles;
+    courant += e.encaissements + tva - charges - depensesDu(i);
     sansVersement.push(courant);
     return { entree: e, charges };
   });
@@ -224,14 +251,14 @@ export function projeterDisponible(
   const mois = detail.map(({ entree, charges }, i) => {
     const payees = chargesPayees?.[i] ?? 0;
     const avecVersement = (sansVersement[i] ?? 0) - montant * (i + 1);
-    if (solde !== null) solde += entree.encaissements + (entree.tva ?? 0) - payees - depensesMensuelles - montant;
+    if (solde !== null) solde += entree.encaissements + (entree.tva ?? 0) - payees - depensesDu(i) - montant;
     return {
       mois: entree.mois,
       encaissements: entree.encaissements,
       tva: entree.tva ?? euros(0),
       impot: entree.impot ?? euros(0),
       charges: euros(Math.round(charges)),
-      depenses: depensesMensuelles,
+      depenses: depensesDu(i),
       sansVersement: euros(Math.round(sansVersement[i] ?? 0)),
       avecVersement: euros(Math.round(avecVersement)),
       verseCumule: euros(montant * (i + 1)),

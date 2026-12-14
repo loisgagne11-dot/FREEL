@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { euros, mois } from '../types';
 import type { EntreeMois } from './projectionSolde';
 import {
-  depensesMensuellesMoyennes, projeterDisponible, versementSoutenable
+  depensesMensuellesMoyennes, depensesRestantesDuMois, projeterDisponible, versementSoutenable
 } from './projectionSolde';
 
 const entree = (m: string, montant: number): EntreeMois => ({
@@ -268,5 +268,32 @@ describe('le point bas', () => {
 
   it('n’existe pas sans mois projeté', () => {
     expect(projeter([]).pointBas).toBeNull();
+  });
+});
+
+/**
+ * LE PREMIER MOIS EST ENTAMÉ : SES DÉPENSES PAYÉES SONT DÉJÀ AU DÉPART.
+ *
+ * Lui retirer la moyenne entière comptait deux fois le payé, et le versement
+ * tenable baissait d'autant. Le reste se retire du disponible ET du solde : à
+ * ne le corriger que d'un côté, le dû (solde − disponible) dériverait du payé.
+ */
+describe('les dépenses du mois entamé', () => {
+  it('le reste attendu vaut la moyenne moins le payé, jamais moins que rien', () => {
+    expect(depensesRestantesDuMois(euros(300), euros(250))).toBe(50);
+    expect(depensesRestantesDuMois(euros(300), euros(450))).toBe(0);
+    expect(depensesRestantesDuMois(euros(300), euros(0))).toBe(300);
+  });
+
+  it('ne retire au premier mois que son reste, aux suivants la moyenne, au disponible comme au solde', () => {
+    const p = projeterDisponible({
+      depart: euros(10_000), reserve: euros(0), entrees: [entree('2026-06', 0), entree('2026-07', 0)],
+      tauxDeCharges: 0, depensesMensuelles: euros(300), depensesPremierMois: euros(50),
+      soldeDepart: euros(12_000), sansVersementTenable: true
+    });
+    expect(p.mois.map((m) => m.depenses)).toEqual([50, 300]);
+    expect(p.mois.map((m) => m.sansVersement)).toEqual([9_950, 9_650]);
+    expect(p.mois.map((m) => m.solde)).toEqual([11_950, 11_650]);
+    expect(p.mois.map((m) => m.du)).toEqual([2_000, 2_000]);
   });
 });

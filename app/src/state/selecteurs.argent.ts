@@ -33,7 +33,7 @@ import { etatPilote } from './selecteurs.pilote';
 import { remunerationDuMois } from './selecteurs.flux';
 import { tauxDeChargesAu } from './selecteurs.activite';
 import {
-  type ProjectionSolde, depensesMensuellesMoyennes, projeterDisponible
+  type ProjectionSolde, depensesMensuellesMoyennes, depensesRestantesDuMois, projeterDisponible
 } from '../domain/calculs/projectionSolde';
 import { encaissementsAttendusDetailles, facturesSuivies } from './selecteurs.pipeline';
 import { moisDUnMoisOrdinaire } from './selecteurs.debut';
@@ -376,12 +376,38 @@ export interface EtatProjection {
  * pas de réponse.
  */
 export function depensesMoyennesRecentes(
-  faits: Faits, m0: Mois, cout: (d: Faits['depenses'][number]) => number = (d) => d.montantTtc
+  faits: Faits, m0: Mois, cout: CoutDeDepense = auTtc
 ): Euros | null {
   if (faits.depenses.length === 0) return null;
-  return depensesMensuellesMoyennes(moisDUnMoisOrdinaire(faits, m0).map((m) => euros(faits.depenses
+  return depensesMensuellesMoyennes(moisDUnMoisOrdinaire(faits, m0).map((m) => depensesPayeesDuMois(faits, m, cout)));
+}
+
+type CoutDeDepense = (d: Faits['depenses'][number]) => number;
+const auTtc: CoutDeDepense = (d) => d.montantTtc;
+
+/**
+ * Les dépenses payées d'un mois, quelle que soit leur date dans le mois.
+ *
+ * Toute la date de paiement compte, même après aujourd'hui : le solde dérivé
+ * (`soldeDerive`) retire une dépense dès qu'elle est saisie payée. N'en
+ * compter ici que la part passée rouvrirait le double compte que
+ * `depensesRestantesDuMois` ferme — une dépense datée du 28, déjà au solde,
+ * serait encore attendue.
+ */
+export function depensesPayeesDuMois(faits: Faits, m: Mois, cout: CoutDeDepense = auTtc): Euros {
+  return euros(faits.depenses
     .filter((d) => d.payeeLe !== null && d.payeeLe.startsWith(m))
-    .reduce<number>((s, d) => s + cout(d), 0))));
+    .reduce<number>((s, d) => s + cout(d), 0));
+}
+
+/**
+ * Ce que le mois `m0` attend encore de dépenses, sur la même base que la
+ * moyenne (`cout`) — `null` sans moyenne. Voir `depensesRestantesDuMois`.
+ */
+export function depensesRestantesDuMoisCourant(
+  faits: Faits, m0: Mois, moyenne: Euros | null, cout: CoutDeDepense = auTtc
+): Euros | null {
+  return moyenne === null ? null : depensesRestantesDuMois(moyenne, depensesPayeesDuMois(faits, m0, cout));
 }
 
 /**
@@ -463,6 +489,8 @@ export function etatProjection(
       entrees,
       tauxDeCharges: tauxRetenu,
       depensesMensuelles: depenses ?? euros(0),
+      // Le départ a déjà payé les dépenses du mois : il n'en reste que le reste.
+      depensesPremierMois: depensesRestantesDuMoisCourant(faits, m0, depenses) ?? euros(0),
       soldeDepart: pilote.tresorerie.solde,
       chargesPayees: sorties.map(totalDesSorties),
       sansVersementTenable: pilote.foyerIncomplet !== null
