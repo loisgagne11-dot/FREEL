@@ -70,12 +70,13 @@ describe('la frise de l’année', () => {
   // schéma 25 en était couverte, sans un mot pour le lire.
   it('nomme « non suivi » dans la légende quand la frise en porte un, et seulement alors', () => {
     const { rerender } = render(<FriseObligations obligations={annee} annee={2026} aujourdhui={AUJ} />);
-    expect(screen.queryByText('◌ non suivi')).toBeNull();
+    expect(screen.queryByText('non suivi')).toBeNull();
     rerender(
       <FriseObligations obligations={[...annee, ob('ca12', 'tva', 'non_suivi', '2026-05-05')]} annee={2026} aujourdhui={AUJ} />
     );
     expect(dessin().querySelectorAll(`.${classe('inconnu')}`)).toHaveLength(1);
-    expect(screen.getByText('◌ non suivi')).toBeTruthy();
+    // Dessiné, comme « en cours » (ligne 258) : écrit, ◌ se réduisait à un point.
+    expect(screen.getByText('non suivi').querySelector(`svg.${classe('signeDessine')}`)).not.toBeNull();
   });
 
   /*

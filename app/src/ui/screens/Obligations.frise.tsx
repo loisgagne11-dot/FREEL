@@ -6,7 +6,7 @@ import {
   LIGNES_FRISE, LIGNE_DE_NATURE, type LigneFrise, RANG_SIGNE, type Signe, dateDe, jourMois, moisLongDe,
   nomDeLigne, signeDe
 } from './Obligations.lecture';
-import { SigneEnCours } from './Obligations.signe';
+import { SigneEnCours, SigneNonSuivi } from './Obligations.signe';
 import styles from './Obligations.module.css';
 
 /**
@@ -239,7 +239,7 @@ export function LegendeFrise({ classe, portes }: { readonly classe: string | und
       <span>● fait</span><span>◇ à faire</span>
       {portes.has('en_cours') && <span><SigneEnCours /> en cours</span>}
       <span>○ à venir</span><span>▲ en retard</span>
-      {portes.has('non_suivi') && <span>◌ non suivi</span>}
+      {portes.has('non_suivi') && <span><SigneNonSuivi /> non suivi</span>}
     </p>
   );
 }

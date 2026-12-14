@@ -1,4 +1,5 @@
-import { Suspense, lazy, useEffect, useId, useMemo, useState, useSyncExternalStore } from 'react';
+import { Suspense, lazy, useEffect, useId, useMemo, useState } from 'react';
+import { useTelephone } from '../useTelephone';
 import type { DateISO } from '../../domain/types';
 import { decaler } from '../../domain/calculs/calendrier';
 import { type Obligation, duSaisi } from '../../domain/calculs/obligations';
@@ -54,23 +55,6 @@ const PanneauSaisie = lazy(() => import('./Obligations.saisie')
 const Dossier = lazy(() => import('./Obligations.dossier')
   .then((m) => ({ default: m.Dossier })));
 
-/**
- * Le téléphone, au sens de la feuille de style : en dessous de 761 px, le
- * dossier quitte la colonne de droite pour un panneau. Hors navigateur
- * (tests), le bureau.
- */
-const TELEPHONE = '(max-width: 760px)';
-function useTelephone(): boolean {
-  return useSyncExternalStore(
-    (rappel) => {
-      if (typeof window.matchMedia !== 'function') return () => undefined;
-      const requete = window.matchMedia(TELEPHONE);
-      requete.addEventListener('change', rappel);
-      return () => requete.removeEventListener('change', rappel);
-    },
-    () => typeof window.matchMedia === 'function' && window.matchMedia(TELEPHONE).matches
-  );
-}
 
 /** Une clé d'adresse lisible : `#/obligations/urssaf-2026-T2`, encodée à l'aller. */
 function decoder(cle: string): string {

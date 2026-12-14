@@ -22,6 +22,19 @@ export function SigneEnCours() {
   );
 }
 
+/**
+ * Le signe de « non suivi », dessiné lui aussi (ligne 258) : le ◌ écrit
+ * tombait dans la même pile système que ◐, réduit à un point. Un rond en
+ * pointillé, à la couleur du texte — celui de la frise (`.inconnu`).
+ */
+export function SigneNonSuivi() {
+  return (
+    <svg className={styles.signeDessine} viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+      <circle cx="6" cy="6" r="4.75" fill="none" stroke="currentColor" strokeWidth="1.5" strokeDasharray="2 1.75" />
+    </svg>
+  );
+}
+
 /** Le signe d'une pastille tel qu'il s'affiche : dessiné pour « en cours », écrit sinon. */
 export const signeAffiche = (p: Pastille): ReactNode =>
   (p.signe === SIGNE_EN_COURS ? <SigneEnCours /> : p.signe);

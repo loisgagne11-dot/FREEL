@@ -256,7 +256,13 @@ function messageDErreur(code: number, corps: unknown): string {
   if (code === 429) {
     return 'Trop de tentatives. Attends une minute avant de réessayer.';
   }
-  return brut !== '' ? brut : `Erreur ${code}.`;
+  // Ligne 225 : le texte du serveur, tel quel, s'affichait seul — en anglais,
+  // et choisi par un tiers. Une phrase d'abord ; le texte brut, borné, ne sert
+  // qu'à le signaler à qui saurait le lire.
+  const detail = brut === '' ? '' : ` Détail du serveur : « ${brut.slice(0, 120)} ».`;
+  return code >= 500
+    ? `Le serveur ne répond pas correctement (erreur ${code}). Réessaie dans un moment.${detail}`
+    : `La demande a été refusée par le serveur (erreur ${code}).${detail}`;
 }
 
 /** Le `error_code` de GoTrue, s'il a la forme d'un identifiant — rien d'autre ne passe. */
