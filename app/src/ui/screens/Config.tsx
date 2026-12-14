@@ -129,7 +129,7 @@ export function Config() {
     { id: 'profil', titre: 'Profil & statut', sousTitre: sousTitreProfil },
     { id: 'fiscal', titre: 'Paramètres fiscaux', sousTitre: 'Abattement, cotisations, TVA' },
     { id: 'impot', titre: 'Impôt', sousTitre: 'Ton foyer fiscal, au barème' },
-    { id: 'activite', titre: 'Activité', sousTitre: 'Jours de repos de l’année' },
+    { id: 'activite', titre: 'Activité', sousTitre: 'Jours de repos, jours fériés' },
     { id: 'reserve', titre: 'Réserve & versements', sousTitre: 'Solde, besoin, réserve, objectif' },
     { id: 'facturation', titre: 'Facturation', sousTitre: 'RIB, mentions, plateforme agréée' },
     { id: 'compte', titre: 'Compte & synchronisation', sousTitre: 'Multi-appareils · pièces' },

@@ -1208,7 +1208,7 @@ describe('navigation entre les sections', () => {
     await afficher('profil');
     expect(within(nav()).getAllByRole('button')).toHaveLength(9);
     expect(within(nav()).getByText('Ton foyer fiscal, au barème')).toBeTruthy();
-    expect(within(nav()).getByText('Jours de repos de l’année')).toBeTruthy();
+    expect(within(nav()).getByText('Jours de repos, jours fériés')).toBeTruthy();
     expect(within(nav()).queryByRole('button', { name: /^Livre des recettes/ })).toBeNull();
     expect(within(nav()).getByText('Abattement, cotisations, TVA')).toBeTruthy();
     expect(within(nav()).getByText('Livre CSV, sauvegarde, restauration')).toBeTruthy();
