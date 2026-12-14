@@ -1,6 +1,7 @@
 import { useMemo, useRef } from 'react';
 import { useFaits } from '../../state/store';
-import { dateDuJour, etatPilote, moisCourant } from '../../state/selecteurs';
+import { dateDuJour, moisCourant } from '../../state/selecteurs';
+import { etatPilote } from '../../state/selecteurs.pilote';
 import { versementsConnus } from '../../state/selecteurs.flux';
 import { etatProjection } from '../../state/selecteurs.argent';
 import { fluxDUnAutreMois } from '../../state/selecteurs.flux';

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { dateISO, euros, mois } from '../domain/types';
 import type { Echeance } from '../domain/calculs/provisions';
 import { faitsVides } from './schema';
-import { etatPilote } from './selecteurs';
+import { etatPilote } from './selecteurs.pilote';
 import { echeancesAPayer } from './selecteurs.flux';
 
 /*

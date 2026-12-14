@@ -6,7 +6,7 @@ import type { Depense } from '../domain/calculs/depenses';
 import type { Echeance } from '../domain/calculs/provisions';
 import { encoursDe } from '../domain/calculs/facturier';
 import { type Faits, completerFaitsCourants, faitsVides } from './schema';
-import { provisionIrDe } from './selecteurs';
+import { provisionIrDe } from './selecteurs.pilote';
 import { moisEnChiffres, tauxCotisationsAu } from './selecteurs.activite';
 import { facturesSuivies } from './selecteurs.pipeline';
 import { plafondDeLAnnee } from './selecteurs.tresorerie';

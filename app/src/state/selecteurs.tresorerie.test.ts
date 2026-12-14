@@ -4,7 +4,7 @@ import { FOYER_SANS_ALLEGEMENT } from '../test/foyer';
 import { dateISO, euros, mois } from '../domain/types';
 import { type Faits, type Mission, completerFaitsCourants, faitsVides } from './schema';
 import { entiteVide } from './schema.entite';
-import { etatPilote, provisionIrDe } from './selecteurs';
+import { etatPilote, provisionIrDe } from './selecteurs.pilote';
 import { TAUX_TVA_NORMAL } from '../domain/bareme/tva';
 import { valeurPubliee } from '../test/resolution';
 import { etatProjection } from './selecteurs.argent';

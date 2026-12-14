@@ -1,10 +1,8 @@
 import type { DateISO, Euros, Mois, Resolution } from '../domain/types';
 import { euros } from '../domain/types';
 import type { Faits } from './schema';
-import {
-  type EcheancesAPayer, type EtatPilote, resteAProvisionnerDe, type FluxDuMois, type LigneFlux, LIBELLE_NATURE, dateDuJour,
-  soldeEstSuivi, echeancesDuComptePro
-} from './selecteurs';
+import { type EcheancesAPayer, type FluxDuMois, type LigneFlux, LIBELLE_NATURE, dateDuJour, soldeEstSuivi, echeancesDuComptePro } from './selecteurs';
+import { type EtatPilote, resteAProvisionnerDe } from './selecteurs.pilote';
 import { facturesAEncaisser } from './selecteurs.aEncaisser';
 import { type Echeance, estPayee } from '../domain/calculs/provisions';
 

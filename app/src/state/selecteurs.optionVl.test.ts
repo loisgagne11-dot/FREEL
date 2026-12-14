@@ -3,7 +3,8 @@ import { FOYER_SANS_ALLEGEMENT } from '../test/foyer';
 import { dateISO, euros, mois } from '../domain/types';
 import { changerOptionVl } from '../domain/calculs/optionVl.changement';
 import { type Faits, type Recette, faitsVides } from './schema';
-import { etatPilote, provisionIrDe, soldeImpotPrecedentDe, vlAu } from './selecteurs';
+import { vlAu } from './selecteurs';
+import { etatPilote, provisionIrDe, soldeImpotPrecedentDe } from './selecteurs.pilote';
 import { obligationsEntre, ventilationDeclaration } from './selecteurs.obligations';
 
 const recette = (id: string, le: string, montant: number): Recette => ({

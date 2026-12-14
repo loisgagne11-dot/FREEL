@@ -3,7 +3,8 @@ import { type Echeance, exerciceDe } from '../domain/calculs/provisions';
 import { prelevementsDuSolde } from '../domain/bareme/soldeImpot';
 import { type MoisDImpot, repartitionMensuelleImpot } from '../domain/calculs/repartitionImpot';
 import type { Faits } from './schema';
-import { moisCourant, provisionIrDe, recettesEncaissees, soldeImpotPrecedentDe } from './selecteurs';
+import { moisCourant, recettesEncaissees } from './selecteurs';
+import { provisionIrDe, soldeImpotPrecedentDe } from './selecteurs.pilote';
 
 /**
  * L'impôt sur le revenu posé sur le calendrier : la provision de l'année

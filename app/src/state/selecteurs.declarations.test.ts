@@ -3,7 +3,8 @@ import { dateISO, euros, mois } from '../domain/types';
 import { periodesADeclarer } from '../domain/calculs/declarations';
 import { moisDeclares } from '../domain/calculs/declarations.declarees';
 import { type Faits, faitsVides } from './schema';
-import { etatPilote, recettesEncaissees } from './selecteurs';
+import { recettesEncaissees } from './selecteurs';
+import { etatPilote } from './selecteurs.pilote';
 import { aTraiter, montantDeclaration } from './selecteurs.aTraiter';
 import type { Recette } from './schema';
 

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { FOYER_SANS_ALLEGEMENT } from '../test/foyer';
 import { dateISO, euros } from '../domain/types';
 import { type Faits, faitsVides } from './schema';
-import { etatPilote, impotRevenuAProvisionner, provisionIrDe } from './selecteurs';
+import { etatPilote, impotRevenuAProvisionner, provisionIrDe } from './selecteurs.pilote';
 import { encaissementsAttendusDeLAnnee } from './selecteurs.pipeline';
 import { compositionDe } from './selecteurs.composition';
 

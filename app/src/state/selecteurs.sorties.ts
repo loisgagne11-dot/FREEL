@@ -28,10 +28,8 @@ import type { SortieDeCharge } from '../domain/calculs/sortiesDeCharges';
 import type { EntreeMois } from '../domain/calculs/projectionSolde';
 import type { ProvisionImpotRevenu } from '../domain/calculs/provisionImpotRevenu';
 import type { Faits } from './schema';
-import {
-  type EtatPilote, dateDuJour, echeancesDuComptePro, periodesUrssafEffectives, recettesEncaissees,
-  sousAcreLe, tauxImpotAu, vlAu
-} from './selecteurs';
+import { dateDuJour, echeancesDuComptePro, periodesUrssafEffectives, recettesEncaissees, sousAcreLe, tauxImpotAu, vlAu } from './selecteurs';
+import { type EtatPilote } from './selecteurs.pilote';
 import { soldeImpotPrevuDe } from './selecteurs.impotCalendrier';
 
 /**

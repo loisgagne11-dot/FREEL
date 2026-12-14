@@ -44,10 +44,8 @@ import { decalerMois } from '../domain/calculs/periode';
 import type { Faits } from './schema';
 import { moisDUnMoisOrdinaire, premierMoisConnu } from './selecteurs.debut';
 import { type Periode, bornesDeLaPeriode } from './selecteurs.periode';
-import {
-  dateDuJour, moisCourant, periodesUrssafEffectives, provisionIrDe, recettesEncaissees, regimeTvaLe,
-  soldeEstSuivi, sousAcreLe, tauxImpotAu, vlAu
-} from './selecteurs';
+import { dateDuJour, moisCourant, periodesUrssafEffectives, recettesEncaissees, regimeTvaLe, soldeEstSuivi, sousAcreLe, tauxImpotAu, vlAu } from './selecteurs';
+import { provisionIrDe } from './selecteurs.pilote';
 import { moisEnChiffres, planningDuMois, tauxCotisationsAu } from './selecteurs.activite';
 import { depensesMoyennesRecentes } from './selecteurs.argent';
 import { encaissementsAttendusDetailles, facturesSuivies } from './selecteurs.pipeline';

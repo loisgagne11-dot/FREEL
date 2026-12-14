@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { useFaits } from '../../state/store';
-import { foyerDe, moisCourant, vlAu } from '../../state/selecteurs';
+import { moisCourant, vlAu } from '../../state/selecteurs';
+import { foyerDe } from '../../state/selecteurs.pilote';
 import { champsDuFoyerManquants } from '../../domain/calculs/provisionImpotRevenu';
 import { type Euros, euros } from '../../domain/types';
 import { Champ } from '../components/Champ';

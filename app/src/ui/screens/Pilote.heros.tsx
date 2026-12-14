@@ -1,5 +1,5 @@
 import { Suspense, lazy, type ReactNode } from 'react';
-import type { EtatPilote } from '../../state/selecteurs';
+import type { EtatPilote } from '../../state/selecteurs.pilote';
 import type { Euros } from '../../domain/types';
 import { autonomieMois } from '../../domain/calculs/tresorerie';
 import { BarreRepartition, type PartRepartition } from '../components/BarreRepartition';
@@ -51,10 +51,32 @@ export function Chiffre({ texte }: { readonly texte: string }) {
  * la projection sur douze mois, que l'entrée n'a pas à porter.
  */
 export function Heros({ etat, besoinMensuel, onComposition, droite }: {
-  readonly etat: EtatPilote;
+  /** `null` tant que la provision d'impôt est en route (voir `useEtatPilote`). */
+  readonly etat: EtatPilote | null;
   readonly besoinMensuel: Euros;
   readonly onComposition: () => void;
   readonly droite: ReactNode;
+}) {
+  /* La colonne de droite reste à sa place pendant l'attente : changer de
+     composant à l'arrivée du calcul la démonterait, et elle se rechargerait. */
+  return (
+    <section className={styles.heros} aria-labelledby="titre-heros" aria-busy={etat === null}>
+      {etat === null
+        ? <div className={`${styles.gauche} ${styles.attente}`}>
+          <h2 id="titre-heros" className={styles.etiquette}>Disponible</h2>
+          {/* Aucun montant, pas même zéro : « 0 € » se lirait comme un fait. */}
+          <p className={styles.note}>Calcul en cours…</p>
+        </div>
+        : <Gauche etat={etat} besoinMensuel={besoinMensuel} onComposition={onComposition} />}
+      <div className={styles.droite}>{droite}</div>
+    </section>
+  );
+}
+
+function Gauche({ etat, besoinMensuel, onComposition }: {
+  readonly etat: EtatPilote;
+  readonly besoinMensuel: Euros;
+  readonly onComposition: () => void;
 }) {
   const { solde, dispo, reserve, versable } = etat.tresorerie;
   const gardee = Math.min(reserve, Math.max(0, dispo));
@@ -70,58 +92,55 @@ export function Heros({ etat, besoinMensuel, onComposition, droite }: {
   ];
   const autonomie = autonomieMois(versable, besoinMensuel);
   return (
-    <section className={styles.heros} aria-labelledby="titre-heros">
-      <div className={styles.gauche}>
-        <h2 id="titre-heros" className={styles.etiquette}>Disponible</h2>
-        <a href="#/tresorerie" className={`${styles.chiffre} ${dispo < 0 ? styles.negatif : ''}`}
-          aria-label={`${eur(dispo)} : ouvrir la Trésorerie`}>
-          <Montant><Chiffre texte={eur(dispo)} /></Montant>
-        </a>
-        <BarreRepartition
-          libelle="Ton solde : ce que tu peux te verser, ta réserve gardée, puis ce qui est dû"
-          parts={parts}
-          nommee
-        />
-        {/* Le disponible ne compte pas l'impôt qu'on ne sait pas calculer :
-            le dire en alerte, avec le geste qui le corrige (invariant 3 ;
-            propriétaire, 6/12). */}
-        {etat.foyerIncomplet !== null && <Suspense fallback={null}><AlerteFoyerIncomplet manquants={etat.foyerIncomplet} /></Suspense>}
-        {dispo < 0 && (
-          <p className={styles.note}>
-            Ton disponible est <strong>négatif</strong>&nbsp;: le dû dépasse le solde de{' '}
-            <Montant>{eur(-dispo)}</Montant>. Il n’y a rien à te verser, et la réserve n’est pas constituée.
-          </p>
-        )}
-        {/* Le découpage ENTIER, une ligne par provision même à zéro : un
-            « Disponible » qui ne dirait pas ce qu'on lui a retranché serait
-            un chiffre pris sur parole (décision 27). Une provision à zéro
-            reste visible — c'est un « rien à mettre de côté », pas un oubli. */}
-        <ul className={styles.legende}>
-          <li><span>Solde du compte</span><b><Montant>{eur(solde)}</Montant></b></li>
-          <li><span><i className={styles.pastille} style={{ ['--c' as string]: 'var(--c-impot)' }} />Impôt sur le revenu à mettre de côté</span>
-            <b>{etat.foyerIncomplet === null ? <Montant>{eur(moins(n.impot))}</Montant> : '◇ à compléter'}</b></li>
-          <li><span><i className={styles.pastille} style={{ ['--c' as string]: 'var(--c-urssaf)' }} />Cotisations URSSAF</span>
-            <b><Montant>{eur(moins(n.urssaf + n.cfp))}</Montant></b></li>
-          <li><span><i className={styles.pastille} style={{ ['--c' as string]: 'var(--c-tva)' }} />TVA à reverser</span>
-            <b><Montant>{eur(moins(n.tva))}</Montant></b></li>
-          <li><span><i className={styles.pastille} style={{ ['--c' as string]: 'var(--c-cfe)' }} />CFE</span>
-            <b><Montant>{eur(moins(n.cfe))}</Montant></b></li>
-          <li className={styles.total}><span>Disponible, à toi</span><b><Montant>{eur(dispo)}</Montant></b></li>
-          <li><span><i className={styles.pastille} style={{ ['--c' as string]: 'var(--bar-soft)' }} />Dont réserve gardée</span>
-            <b><Montant>{eur(gardee)}</Montant></b></li>
-          <li><span><i className={styles.pastille} style={{ ['--c' as string]: 'var(--green)' }} />Tu peux te verser</span>
-            <b>{etat.foyerIncomplet === null ? <Montant>{eur(versable)}</Montant> : <Suspense fallback={null}><FoyerAIncompleter manquants={etat.foyerIncomplet} /></Suspense>}</b></li>
-        </ul>
-        <button type="button" className={styles.composition} onClick={onComposition}>
-          D’où vient ce que tu peux te verser
-        </button>
-        {dispo >= 0 && besoinMensuel > 0 && autonomie !== null && (
-          <p className={`${styles.note} ${styles.besoin}`}>
-            Ton besoin est de <Montant>{eur(besoinMensuel)}</Montant> par mois — de quoi tenir {moisTexte(autonomie)}.
-          </p>
-        )}
-      </div>
-      <div className={styles.droite}>{droite}</div>
-    </section>
+    <div className={styles.gauche}>
+      <h2 id="titre-heros" className={styles.etiquette}>Disponible</h2>
+      <a href="#/tresorerie" className={`${styles.chiffre} ${dispo < 0 ? styles.negatif : ''}`}
+        aria-label={`${eur(dispo)} : ouvrir la Trésorerie`}>
+        <Montant><Chiffre texte={eur(dispo)} /></Montant>
+      </a>
+      <BarreRepartition
+        libelle="Ton solde : ce que tu peux te verser, ta réserve gardée, puis ce qui est dû"
+        parts={parts}
+        nommee
+      />
+      {/* Le disponible ne compte pas l'impôt qu'on ne sait pas calculer :
+          le dire en alerte, avec le geste qui le corrige (invariant 3 ;
+          propriétaire, 6/12). */}
+      {etat.foyerIncomplet !== null && <Suspense fallback={null}><AlerteFoyerIncomplet manquants={etat.foyerIncomplet} /></Suspense>}
+      {dispo < 0 && (
+        <p className={styles.note}>
+          Ton disponible est <strong>négatif</strong>&nbsp;: le dû dépasse le solde de{' '}
+          <Montant>{eur(-dispo)}</Montant>. Il n’y a rien à te verser, et la réserve n’est pas constituée.
+        </p>
+      )}
+      {/* Le découpage ENTIER, une ligne par provision même à zéro : un
+          « Disponible » qui ne dirait pas ce qu'on lui a retranché serait
+          un chiffre pris sur parole (décision 27). Une provision à zéro
+          reste visible — c'est un « rien à mettre de côté », pas un oubli. */}
+      <ul className={styles.legende}>
+        <li><span>Solde du compte</span><b><Montant>{eur(solde)}</Montant></b></li>
+        <li><span><i className={styles.pastille} style={{ ['--c' as string]: 'var(--c-impot)' }} />Impôt sur le revenu à mettre de côté</span>
+          <b>{etat.foyerIncomplet === null ? <Montant>{eur(moins(n.impot))}</Montant> : '◇ à compléter'}</b></li>
+        <li><span><i className={styles.pastille} style={{ ['--c' as string]: 'var(--c-urssaf)' }} />Cotisations URSSAF</span>
+          <b><Montant>{eur(moins(n.urssaf + n.cfp))}</Montant></b></li>
+        <li><span><i className={styles.pastille} style={{ ['--c' as string]: 'var(--c-tva)' }} />TVA à reverser</span>
+          <b><Montant>{eur(moins(n.tva))}</Montant></b></li>
+        <li><span><i className={styles.pastille} style={{ ['--c' as string]: 'var(--c-cfe)' }} />CFE</span>
+          <b><Montant>{eur(moins(n.cfe))}</Montant></b></li>
+        <li className={styles.total}><span>Disponible, à toi</span><b><Montant>{eur(dispo)}</Montant></b></li>
+        <li><span><i className={styles.pastille} style={{ ['--c' as string]: 'var(--bar-soft)' }} />Dont réserve gardée</span>
+          <b><Montant>{eur(gardee)}</Montant></b></li>
+        <li><span><i className={styles.pastille} style={{ ['--c' as string]: 'var(--green)' }} />Tu peux te verser</span>
+          <b>{etat.foyerIncomplet === null ? <Montant>{eur(versable)}</Montant> : <Suspense fallback={null}><FoyerAIncompleter manquants={etat.foyerIncomplet} /></Suspense>}</b></li>
+      </ul>
+      <button type="button" className={styles.composition} onClick={onComposition}>
+        D’où vient ce que tu peux te verser
+      </button>
+      {dispo >= 0 && besoinMensuel > 0 && autonomie !== null && (
+        <p className={`${styles.note} ${styles.besoin}`}>
+          Ton besoin est de <Montant>{eur(besoinMensuel)}</Montant> par mois — de quoi tenir {moisTexte(autonomie)}.
+        </p>
+      )}
+    </div>
   );
 }

@@ -1,12 +1,11 @@
-import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { useFaits } from '../../state/store';
-import { etatPilote } from '../../state/selecteurs';
 import { Greet } from '../components/Greet';
 import { useATraiter } from '../useATraiter';
+import { useEtatPilote } from '../useEtatPilote';
 import { useRoute } from '../useRoute';
 import { useTelephone } from '../useTelephone';
 import type { CleComposition } from '../../domain/calculs/composition';
-import { DEBUT_MOTIF_FOYER_INCOMPLET } from '../../domain/calculs/provisionImpotRevenu';
 import { Heros } from './Pilote.heros';
 
 /*
@@ -62,17 +61,14 @@ export function Pilote() {
     window.location.replace('#/pilote');
   }, [routeEncaissements]);
 
-  // Recalculé à chaque changement de faits, jamais stocké.
-  const etat = useMemo(() => etatPilote(faits), [faits]);
+  // `null` tant que la provision d'impôt n'est pas chargée : le héros se tait.
+  const pilote = useEtatPilote(faits);
+  const etat = pilote?.etat ?? null;
   // `null` tant que le calcul n'est pas chargé : inconnu, pas « aucun sujet ».
   const sujets = useATraiter(faits);
 
-  /* Le foyer incomplet se dit dans l'alerte du disponible, avec son lien :
-     le bandeau ne le redit pas (propriétaire, 6/12). */
-  const autresMotifs = etat.tresorerie.incomplet
-    ? etat.tresorerie.motifsIncomplets.filter((m) => etat.foyerIncomplet === null || !m.startsWith(DEBUT_MOTIF_FOYER_INCOMPLET))
-    : [];
-  const motifsDuBandeau = autresMotifs.length > 0 ? autresMotifs : null;
+  const motifsDuBandeau = pilote?.motifsDuBandeau ?? null;
+  const motifTauxImpot = etat !== null && etat.tauxImpotIndisponible ? etat.motifTauxImpot : null;
 
   return (
     <>
@@ -87,12 +83,12 @@ export function Pilote() {
           RARES. */}
       {((chargement.phase === 'pret' && chargement.migrationEffectuee)
         || motifsDuBandeau !== null
-        || (etat.tauxImpotIndisponible && etat.motifTauxImpot !== null)) && (
+        || motifTauxImpot !== null) && (
         <Suspense fallback={null}>
           <BandeauxDuPilote
             migration={chargement.phase === 'pret' && chargement.migrationEffectuee}
             motifsIncomplets={motifsDuBandeau}
-            motifTauxImpot={etat.tauxImpotIndisponible ? etat.motifTauxImpot : null}
+            motifTauxImpot={motifTauxImpot}
           />
         </Suspense>
       )}

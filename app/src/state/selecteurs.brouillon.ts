@@ -26,7 +26,7 @@ import {
 } from '../domain/calculs/lignesFacturation';
 import { previsionDuMois } from '../domain/calculs/prevision';
 import type { Faits } from './schema';
-import { facturesSuivies } from './selecteurs.pipeline';
+import { facturesSuivies } from './selecteurs.suivi';
 import { libelleDeLaLigne, planningsDuMois } from './selecteurs.prevision';
 
 /**

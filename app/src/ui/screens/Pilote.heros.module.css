@@ -42,3 +42,5 @@
   .besoin { display: none; }
   .droite { min-height: 0; }
 }
+/* Une hauteur minimale réservée pendant le calcul, pour que la page saute moins à son arrivée — pas celle, mesurée, du héros rempli, qui dépend de la largeur. */
+.attente { min-height: 330px; }

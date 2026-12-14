@@ -187,7 +187,16 @@ Le propriétaire a validé le 14/12 les deux planches (`indicateurs.html`, `synt
    - Pour la progression N−1 : pas de pourcentage si `anPasse.debutActivite` n'est pas nul, et un refus sous douze mois d'activité.
    - Retirer l'exemple « + 12 % » des captures.
 
-**Point 1, état au 14/12 au soir (agent d'exécution).** Le double compte est **prouvé** : une facture de 9 500 € qui couvre un mois planifié à 11 000 € donnait 20 500 € attendus. Le test (3 cas) et le correctif sont mis de côté, **hors dépôt**, dans le dossier temporaire de la session. Ils sont perdus si la session s'arrête : les refaire d'après cette description.
+**Point 1 — ✅ FAIT le 14/12 (soir).**
+- **T0.** La provision d'impôt et `etatPilote` sont chargés à la demande. Ils vivent dans `selecteurs.pilote.ts`, lu par `useEtatPilote`, et ne sont jamais réexportés depuis `selecteurs.ts`. Entrée 79,84 → **66,68 Ko**. Pendant le calcul, le héros dit « Calcul en cours… », sans montant (test et mutation).
+- **Cycle cassé.** `facturesSuivies` et `suivreAu` vivent dans `selecteurs.suivi.ts`.
+- **Double compte corrigé.** Par `couvertParLesFactures`, qui suit la même règle de couverture que le brouillon. Test `selecteurs.pipeline.couverture.test.ts`, 4 cas, 3 mutations tuées.
+- **Démonstration.** 2026-008 est rattachée à mai, et aucun chiffre figé ne bouge.
+- **À surveiller.**
+  - L'écran différé le plus lourd est à 38,98 / 40 Ko.
+  - La capture du Pilote doit attendre la fin du calcul.
+
+Historique de ce point, avant la correction : Le double compte est **prouvé** : une facture de 9 500 € qui couvre un mois planifié à 11 000 € donnait 20 500 € attendus. Le test (3 cas) et le correctif sont mis de côté, **hors dépôt**, dans le dossier temporaire de la session. Ils sont perdus si la session s'arrête : les refaire d'après cette description.
 - **Pourquoi rien n'est livré.** `selecteurs.pipeline` est dans le paquet d'entrée (provision d'impôt de `etatPilote`), et la règle de couverture (`brouillonsDeFacture`) pèse environ 8 Ko. L'entrée passerait à 87,86 Ko. **T0 doit donc libérer environ 8 Ko d'abord**, sans relever le budget : rendre la provision d'impôt du Pilote chargée à la demande, ou une autre extraction.
 - **La dépendance circulaire.** `brouillon` importe `facturesSuivies` du pipeline. Sortir `facturesSuivies` et `suivreAu` dans un petit module partagé.
 - **Le correctif.** Par mois, retirer du `montantRetenu` du planning ce que couvrent les brouillons déjà émis, par mission et client opérationnel, jamais sous zéro. La TVA du planning suit le même reste.

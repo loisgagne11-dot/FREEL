@@ -6,7 +6,7 @@ import { completerFaits } from '../../state/schema.migrations';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { type Faits, entrepriseVide, faitsVides } from '../../state/schema';
 import { useFaits } from '../../state/store';
-import { etatPilote } from '../../state/selecteurs';
+import { etatPilote } from '../../state/selecteurs.pilote';
 import { Pilote, salutation, sousTitre } from './Pilote';
 import { ATraiter, adresseDuSujet } from './Pilote.decisions';
 import { resoudreRoute } from '../navigation';

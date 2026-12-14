@@ -5,7 +5,8 @@ import { tvaContenue } from '../domain/calculs/depenses.tva';
 import { champsDuFoyerManquants } from '../domain/calculs/provisionImpotRevenu';
 import type { EntreesComparateurReel } from '../domain/calculs/comparateurReel';
 import type { Faits } from './schema';
-import { caEncaisseAnnee, foyerDe, sousAcreLe, vlAu } from './selecteurs';
+import { caEncaisseAnnee, sousAcreLe, vlAu } from './selecteurs';
+import { foyerDe } from './selecteurs.pilote';
 import { contexteDepense } from './selecteurs.dossierTva';
 
 /**

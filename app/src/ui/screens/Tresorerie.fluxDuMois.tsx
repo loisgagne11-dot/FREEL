@@ -1,6 +1,7 @@
 import { fluxDuMois } from '../../state/selecteurs.flux';
 import { Suspense, lazy, useCallback, useMemo, useState } from 'react';
-import { etatPilote, moisCourant } from '../../state/selecteurs';
+import { moisCourant } from '../../state/selecteurs';
+import { etatPilote } from '../../state/selecteurs.pilote';
 import { useFaits } from '../../state/store';
 import { FluxCard } from '../components/FluxCard';
 import { moisLong } from '../format';

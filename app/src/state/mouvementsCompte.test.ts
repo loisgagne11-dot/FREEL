@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { completerFaits, motifRefusExterieur } from './schema.migrations';
 import { type Faits, faitsVides } from './schema';
-import { caEncaisseAnnee, etatPilote, solde } from './selecteurs';
+import { caEncaisseAnnee, solde } from './selecteurs';
+import { etatPilote } from './selecteurs.pilote';
 import { remunerationDuMois } from './selecteurs.flux';
 import { provenanceSoldeDe } from './selecteurs.reglages';
 import { ajouterMouvementDuCompte, supprimerMouvementDuCompte } from './ecritures.compte';
