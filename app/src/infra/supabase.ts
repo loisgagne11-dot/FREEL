@@ -364,12 +364,16 @@ const VERROU_SESSION = 'freel.session';
  */
 export async function reprendreSession(
   config: ConfigSupabase, stockage: StockageLocal, verrou: Verrou = verrouDuNavigateur,
-  attenteMs: number = ATTENTE_AUTRE_ONGLET_MS
+  attenteMs: number = ATTENTE_AUTRE_ONGLET_MS, refusee: Session | null = null
 ): Promise<Session | null> {
   return verrou(VERROU_SESSION, async () => {
     const session = lireSession(stockage);
     if (session === null) return null;
-    if (sessionValide(session)) return session;
+    // `refusee` : le serveur vient de répondre 401 avec cette session, que
+    // l'horloge disait encore valide (jeton révoqué, horloge de l'appareil en
+    // avance). On la renouvelle quand même ; si un autre onglet l'a déjà
+    // remplacée, c'est la sienne qu'on prend.
+    if (sessionValide(session) && session.jeton !== refusee?.jeton) return session;
     const r = await rafraichir(config, session);
     if (r.statut === 'ok') {
       ecrireSession(stockage, r.valeur);

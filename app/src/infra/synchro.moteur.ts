@@ -322,9 +322,21 @@ export function creerMoteur(ports: PortsSynchro): MoteurSynchro {
       && (declencheur === 'ouverture' || declencheur === 'retour' || declencheur === 'reseau')) {
       return aJour(ctx.base);
     }
-    const lu = await tirerFaits(ctx.config, ctx.session);
+    let lu = await tirerFaits(ctx.config, ctx.session);
+    let c = ctx;
+    // Un 401 sur une session que l'horloge croit valide : on la renouvelle une
+    // fois avant de dire « Reconnecte-toi ». Le dire d'emblée faisait
+    // ressaisir le mot de passe pour un jeton que le renouvellement aurait
+    // remplacé sans un mot — un jeton révoqué, une horloge en avance.
+    if (lu.statut === 'erreur' && lu.code === 401) {
+      const neuve = await reprendreSession(ctx.config, ports.stockage, ports.verrou, delais.session, ctx.session);
+      if (neuve !== null) {
+        c = { ...ctx, session: neuve };
+        lu = await tirerFaits(c.config, neuve);
+      }
+    }
     if (lu.statut === 'erreur') return echec(lu, local.modifie);
-    return appliquer(ctx, lu.valeur);
+    return appliquer(c, lu.valeur);
   }
 
   function synchroniser(declencheur: Declencheur): Promise<EtatSynchroAppareil> {

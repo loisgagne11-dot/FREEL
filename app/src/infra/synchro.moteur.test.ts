@@ -55,6 +55,8 @@ function serveur() {
     apresLecture: null as (() => void) | null,
     /** Le renouvellement de session refusé (jeton révoqué). */
     refuserRenouvellement: false,
+    /** Les jetons d'accès que le serveur refuse (401) avant leur échéance : révoqués. */
+    jetonsRefuses: new Set<string>(),
     appels: [] as { methode: string; chemin: string; keepalive: boolean }[]
   };
   const reponse = (status: number, corps: unknown) => ({
@@ -77,6 +79,8 @@ function serveur() {
       });
     }
     if (u.pathname !== '/rest/v1/freel_faits') return reponse(404, {});
+    const jeton = new Headers(init?.headers).get('Authorization')?.replace('Bearer ', '') ?? '';
+    if (etat.jetonsRefuses.has(jeton)) return reponse(401, { message: 'JWT expired' });
     const corps = init?.body === undefined ? null : JSON.parse(String(init.body)) as Record<string, unknown>;
     const rendre = (l: Ligne) => ({ ...l, faits: rangerAutrement(l.faits) });
     if (methode === 'GET') {
@@ -515,6 +519,27 @@ describe('ce que l’appareil ne fait pas tout seul', () => {
     expect(nomsDesClients(b.faits)).toContain('Saisi sur B');
     expect(lireBase(b.stockage, UTILISATEUR)?.version).toBe(1);
     expect(s.compter('PATCH')).toBe(0);
+  });
+
+  /**
+   * LIGNE 212 — un 401 sur une session que l'horloge croit valide (jeton
+   * révoqué, horloge en avance) se renouvelle avant de dire « Reconnecte-toi ».
+   */
+  it('un jeton refusé avant son échéance se renouvelle, et l’envoi part', async () => {
+    const b = appareil();
+    s.etat.jetonsRefuses.add('jeton');
+    b.modifier((f) => avecClient(f, 'c3', 'Saisi sur B'));
+    expect((await b.moteur.synchroniser('ecriture')).phase).toBe('a-jour');
+    expect(s.compter('PATCH')).toBe(1);
+  });
+
+  it('un jeton refusé dont le renouvellement est refusé demande de se reconnecter', async () => {
+    const b = appareil();
+    s.etat.jetonsRefuses.add('jeton');
+    s.etat.refuserRenouvellement = true;
+    b.modifier((f) => avecClient(f, 'c3', 'Saisi sur B'));
+    expect(await b.moteur.synchroniser('ecriture')).toEqual({ phase: 'reconnecter' });
+    expect(nomsDesClients(b.faits)).toContain('Saisi sur B');
   });
 
   it('une session expirée se renouvelle, et l’envoi part', async () => {
