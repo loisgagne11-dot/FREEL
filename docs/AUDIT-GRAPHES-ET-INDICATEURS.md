@@ -1608,3 +1608,9 @@ Une source : `casesDeDeclaration` (`domain/calculs/casesDeDeclaration.ts`), lue 
 | Nombre | Où il se lit | Avant | Après |
 |---|---|---|---|
 | Jours ouvrés, jours visés, TJM plancher, CA prévu d'un mois, jours du CRA | Pilote, Activité, Analyse, CRA | Toujours le calendrier général | La zone de Réglages › Activité. En Alsace-Moselle, deux jours de moins par an quand ils tombent en semaine. Rien ne change en France, ni sur la démonstration |
+
+## 14/12 — Lot 71 : le passage à la TVA prévu (ligne 283)
+
+| Nombre | Où il se lit | Avant | Après |
+|---|---|---|---|
+| Solde prévu, TVA encaissée à venir, sorties de TVA | Trésorerie, graphe des douze mois et « Voir en tableau » | Un franchissement que seul le planning annonçait ne faisait porter aucune TVA aux factures qui le suivent | Depuis le mois du passage prévu (règle des seuils réels sur reçu + attendu), le planning porte 20 %. La TVA entre au solde et repart à la déclaration que le calendrier en tire. Le disponible et « Tu peux te verser » ne bougent pas. La phrase « Si le planning se réalise, tu passes à la TVA en … » s'ajoute aux hypothèses. La démonstration ne franchit pas |

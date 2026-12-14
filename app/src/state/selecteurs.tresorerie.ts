@@ -313,6 +313,8 @@ export interface TresorerieDouzeMois extends ResumeDeProjection {
    */
   readonly impotAVenir: Euros;
   readonly tvaAVenir: Euros;
+  /** Voir `EtatProjection.passageTvaPrevu` : une hypothèse, que « Voir en tableau » dit. */
+  readonly passageTvaPrevu: Mois | null;
   /** Le dernier mois prévu, dans les deux scénarios — « Dans un an : … ». */
   readonly dansUnAn: { readonly sansVersement: Euros; readonly avecVersement: Euros; readonly verseCumule: Euros } | null;
   /** Ce qui est dû, par charge, avec ses dates — dans l'ordre de la maquette. */
@@ -349,6 +351,7 @@ export function tresorerieDouzeMois(faits: Faits, maintenant: Date = new Date())
     tauxDeCharges: p.tauxDeCharges,
     impotAVenir: somme(p.projection.mois.map((m) => m.impot)),
     tvaAVenir: somme(p.projection.mois.map((m) => m.tva)),
+    passageTvaPrevu: p.passageTvaPrevu,
     dansUnAn: dernier === undefined ? null : {
       sansVersement: dernier.sansVersement, avecVersement: dernier.avecVersement, verseCumule: dernier.verseCumule
     },

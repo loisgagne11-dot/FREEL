@@ -164,20 +164,19 @@ La lignée de sessions est à sa limite (8/8) : le propriétaire relance à la m
   - 14/12 : 242 (schéma 37, `Recette.corrections`), 237 (lieu déclaré du client dans le pinceau), 250 (`tarifALaDate`). Le propriétaire a demandé de relancer une session : impossible (lignée 8/8), le lot se finit dans cette session.
 - **Reste, dans l'ordre du tableau** :
   - 14/12, suite : 302 (une fenêtre, deux bases) et 212 (renouvellement après tout 401, hors ligne si le réseau manque pendant le renouvellement).
-  - **240 en cours**, selon la forme du conseiller :
-    - le fait `entreprise.zoneFeries?` (absent = général), lu seulement par `zoneFeriesDe(faits)` ;
-    - il entre dans le schéma 37 (commentaire, `schema.exterieur`, `completerFaits`) ;
-    - retirer les `= 'general'` par défaut et passer la zone partout, y compris `calendrier.ouvres`, `selecteurs.semaine` et `Activite.clientsMission` ; lire `migration.legacy` avant de toucher à ce qu'elle fait des fériés ;
-    - un test de cohérence (planning, CRA et jours facturables), et aucun chiffre de la démonstration ne doit bouger ;
-    - un `<select>` dans Réglages.
-  - Puis 283, avec le conseiller avant : la projection appelle `assujettissementTva` / `seuilsTvaPourAnnee` sur le CA cumulé projeté, et ne réécrit aucun seuil.
-  - Puis les lignes « laid ».
+  - 14/12, suite : 240 (`entreprise.zoneFeries`, schéma 37, Réglages › Activité).
+  - **283 en cours**. La TVA de la projection entre au solde et sort à la date de l'obligation ; elle est neutre sur le disponible. Avant tout code :
+    - chercher si un franchissement projeté existe déjà (`plafondDeLAnnee.projete`, la carte TVA) : une seule source ;
+    - le retour de la TVA : `limiteTva` lit les obligations RÉELLES. Après un franchissement seulement prévu, il n'y en a pas, et la sortie tombe en `SANS_DATE` : le solde resterait trop haut. Vérifier si `obligationsDeTva` accepte un mois de départ ; sinon, revenir au conseiller, sans inventer de date de CA3 ;
+    - la démonstration projette 42 090 € : la comparer au seuil majoré 2026 ; si elle le franchit, ses soldes bougent, et chaque chiffre qui bouge se nomme.
+  - Puis les lignes « laid ». Puis Livrer : `npm run verifier` complet, captures (Trésorerie, Analyse, Réglages › Activité, volet de correction, clôture), contrôleur visuel, conseiller, puis `ready_for_review`.
 - **La question unique au propriétaire, en fin de lot** (à tenir à jour ici) :
   - ses actions 210, 223, 517 et 529 ;
   - le choix Alsace-Moselle dans Réglages ;
   - la ligne « Corrigée le … — était : … » ;
   - l'écart de la clôture, qui s'affiche maintenant « −7 000 € » pour du travail non facturé ;
-  - les chiffres de la Trésorerie et de l'Analyse qui ont bougé avec 302.
+  - les chiffres de la Trésorerie et de l'Analyse qui ont bougé avec 302 ;
+  - le passage à la TVA prévu par la projection (283).
 - **Piège** : le contrôle automatique bloque un script qui modifie la doc **puis** committe **puis** pousse dans une seule commande. Faire l'édition avec Edit, puis `git commit` seul, puis `git push` seul.
 - **Attendu du propriétaire** (ne pas redemander à chaque message) : ses corrections de la liste A du lot 70 ; la sauvegarde JSON de l'ancienne version, ou la clôture du lot 32.
 
@@ -193,7 +192,7 @@ Chaque ligne ouverte de la liste est classée ici. Les numéros renvoient au fic
 | 302 | Deux moyennes de dépenses (6 mois TTC, 12 mois coût réel) | ✅ 14/12 | Une seule fenêtre : `moisDUnMoisOrdinaire` (douze derniers mois entiers, bornés au début de l'activité), lue par la Trésorerie et par le mois lissé. Deux bases gardées : le TTC pour la Trésorerie (ce qui sort du compte), le coût réel pour le bénéfice projeté au 31/12, qui prenait la moyenne TTC. Démonstration : « Tu peux te verser » 1 896 → **1 921 €**, projeté ≈ 33 900 → **≈ 34 000 €**, dépenses à venir 600 → 462 € (77 € par mois, comme « ce qu'il te faut »). Tests : charge annuelle, écart TTC − coût réel ; la mutation de la fenêtre fait tomber cinq tests. Ligne 359 close par celle-ci. Rien n'est compté deux fois : aucune catégorie de dépense n'est un impôt ou une cotisation, la CFE et l'URSSAF passent par les échéances. **Captures Trésorerie et Analyse à relire en fin de lot** |
 | 212 | Un 401 sur les données donne « Reconnecte-toi » sans tenter le renouvellement | ✅ 14/12 | Le cycle renouvelle une fois une session que le serveur refuse avant son échéance (`reprendreSession(…, refusee)`, sous le verrou des onglets ; la session d'un autre onglet est reprise si elle a déjà remplacé celle-ci), puis relit. « Reconnecte-toi » seulement si le renouvellement est refusé. Toutes les requêtes du cycle passent par `renouveler` (lecture, envoi, relecture après refus, « trancher »). Si le renouvellement reste sans réponse alors que la session est encore là, c'est « hors ligne » avec un nouvel essai, pas « Reconnecte-toi ». Quatre tests sur le serveur simulé (jeton révoqué, refusé à l'écriture seulement, renouvellement coupé) ; mutations tuées |
 | 240 | Fériés d'Alsace-Moselle : aucun réglage ne les choisit | ✅ 14/12 | `entreprise.zoneFeries` (schéma 37, absent = général), lu par `zoneFeriesDe` seul. Les sélecteurs prennent la zone du réglage par défaut. Elle est passée à chaque appel du domaine : planning, CRA, semaine du Pilote, pinceau, congés, jours visés, besoin, arrêt d'un client. Deux exceptions, écrites dans le code : la reprise de l'ancienne version reste en calendrier général (elle ne connaissait pas l'Alsace-Moselle) ; les reports d'échéances administratives aussi (calendrier national). Contrôle à l'import. Réglages › Activité : « Jours fériés : France / Alsace-Moselle ». Test de cohérence planning, CRA et jours ouvrés ; deux mutations tuées ; aucun chiffre de la démonstration ne bouge |
-| 283 (reste) | TVA d'un franchissement seulement prévu, absente du projeté | **Actionnable — faux** | Calcul fiscal ; conseiller avant |
+| 283 (reste) | TVA d'un franchissement seulement prévu, absente du projeté | ✅ 14/12 | `passageATvaPrevu` applique la règle des seuils réels (`tvaDueDepuis`) aux encaissements reçus plus les attendus du 15 de chaque mois. La projection prend alors des faits hypothétiques, avec ce mois comme option de TVA. Le taux du planning et le calendrier des déclarations (`obligationsDeTva`) en découlent par leurs propres règles : aucune date de CA3 n'est inventée. La TVA entre au solde et en repart dans la fenêtre. Elle reste neutre sur le disponible : « Tu peux te verser » ne bouge pas. « Voir en tableau » le dit comme une hypothèse. Tests : seuil majoré, seuil de base au 1er janvier, option déjà prise, de bout en bout ; deux mutations tuées. La démonstration ne franchit pas : rien n'y bouge |
 | 225 | La connexion affiche le texte brut du serveur en dernier recours | Actionnable — laid | `infra/supabase.ts`, `messageDErreur` |
 | 226 | `<summary>` sans chevron | Actionnable — laid | Relevé, TVA, mois par mois, comparateur |
 | 258 | ◌ « non suivi » rendu trop petit | Actionnable — laid | `Obligations.frise.tsx` ; ◐ est dessiné, ◌ non |

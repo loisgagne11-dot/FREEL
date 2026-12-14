@@ -1,7 +1,7 @@
 import type { TresorerieDouzeMois } from '../../state/selecteurs.tresorerie';
 import { Montant } from '../components/Montant';
 import { eur } from '../format';
-import { capitale, moisSeul } from './Tresorerie.lecture';
+import { capitale, moisEtAnnee, moisSeul } from './Tresorerie.lecture';
 import tr from './Tresorerie.module.css';
 
 /**
@@ -72,6 +72,10 @@ export function TableauDouzeMois({ t }: { readonly t: TresorerieDouzeMois }) {
           {t.tvaAVenir > 0 && (
             <> La TVA encaissée, <Montant>{eur(t.tvaAVenir)}</Montant>, entre avec la facture et quitte le compte à
               la déclaration qui la reverse.</>
+          )}
+          {t.passageTvaPrevu !== null && (
+            <> Si le planning se réalise, tu passes à la TVA en {moisEtAnnee(t.passageTvaPrevu)}&nbsp;: ses factures
+              porteront alors 20&nbsp;%, et la projection les compte ainsi.</>
           )}
         </li>
         <li>
