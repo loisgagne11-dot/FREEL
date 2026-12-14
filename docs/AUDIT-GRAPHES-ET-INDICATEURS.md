@@ -1602,3 +1602,9 @@ Une source : `casesDeDeclaration` (`domain/calculs/casesDeDeclaration.ts`), lue 
 |---|---|---|---|
 | Dépenses d'un mois de la projection | Trésorerie, « Tu peux te verser », solde prévu | Six derniers mois, TTC, sans borne au début d'activité | Douze derniers mois entiers bornés au début de l'activité (`moisDUnMoisOrdinaire`), TTC. Démonstration : versement tenable 1 896 → **1 921 €** |
 | Dépenses à venir du bénéfice projeté | Analyse, « Résultat net après impôt », projeté au 31/12 | La moyenne de la Trésorerie (TTC, six mois) : 600 € | La même fenêtre, au **coût réel** : 462 € (77 € par mois, la dépense d'un mois ordinaire de « ce qu'il te faut »). Projeté ≈ 33 900 → **≈ 34 000 €** |
+
+## 14/12 — Lot 71 : les fériés du réglage (ligne 240)
+
+| Nombre | Où il se lit | Avant | Après |
+|---|---|---|---|
+| Jours ouvrés, jours visés, TJM plancher, CA prévu d'un mois, jours du CRA | Pilote, Activité, Analyse, CRA | Toujours le calendrier général | La zone de Réglages › Activité. En Alsace-Moselle, deux jours de moins par an quand ils tombent en semaine. Rien ne change en France, ni sur la démonstration |

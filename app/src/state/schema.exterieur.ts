@@ -42,8 +42,16 @@ export function motifRefusExterieur(brut: unknown): string | null {
   return motifRefusFaits(brut) ?? motifRefusChampsDuSchema25(brut) ?? motifRefusChampsDuSchema26(brut)
     ?? motifRefusChampsDuSchema27(brut) ?? motifRefusChampsDuSchema28(brut) ?? motifRefusChampsDuSchema29(brut)
     ?? motifRefusMouvementsDuCompte(brut) ?? motifRefusChampsDuSchema31(brut) ?? motifRefusChampsDuSchema32(brut)
-    ?? motifRefusLiensDuSchema33(brut) ?? motifRefusTvaEnDedans(brut) ?? motifRefusCorrections(brut)
+    ?? motifRefusLiensDuSchema33(brut) ?? motifRefusTvaEnDedans(brut) ?? motifRefusCorrections(brut) ?? motifRefusZoneFeries(brut)
     ?? motifRefusValeurs(brut);
+}
+
+/** La zone des jours fériés (schéma 37) : une valeur inconnue ferait lire un calendrier qui n'existe pas. */
+function motifRefusZoneFeries(brut: unknown): string | null {
+  const entreprise = estObjet(brut) ? brut['entreprise'] : undefined;
+  const zone = estObjet(entreprise) ? entreprise['zoneFeries'] : undefined;
+  if (zone === undefined || zone === 'general' || zone === 'alsace_moselle') return null;
+  return 'Le champ « entreprise.zoneFeries » devrait être « general » ou « alsace_moselle ».';
 }
 
 /** Ce que chaque champ d'une trace de correction peut valoir (schéma 37). */

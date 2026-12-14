@@ -1035,3 +1035,9 @@ Fonction nouvelle : l'ancienne application ne disait pas à un micro-BNC ce que 
 | Contrôle clavier et arbre d'accessibilité | 🟢 **nouveau** | `verifier:accessibilite` dans `verifier` ; NVDA / VoiceOver réels restent au propriétaire |
 | « Annuler » après avoir tranché un congé travaillé | 🟢 **nouveau** (lot 30 bis) | Le bandeau garde le dernier geste et le défait (`annulerAuPinceau`) |
 | Simulateur d'impôt sur le revenu | 🟢 **part des faits** (lot 30 bis) | Prérempli avec l'encaissé de l'année choisie, au lieu d'un champ vide |
+
+## 14/12 — Lot 71 : les fériés d'Alsace-Moselle
+
+| Fonction | État | Note |
+|---|---|---|
+| Choisir les jours fériés (France / Alsace-Moselle) | 🆕 | L'ancienne version ne connaissait que le calendrier général. Réglages › Activité ; le planning, le CRA, la semaine du Pilote, le pinceau, les congés et le TJM plancher sautent le Vendredi saint et le 26 décembre en Alsace-Moselle (schéma 37, `entreprise.zoneFeries`) |

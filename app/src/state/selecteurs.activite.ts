@@ -50,7 +50,7 @@ import type { ChargeDuMois, PlanDeCharge, SourceCharge } from '../domain/calculs
 import { congeEnConflit, congePris, delaisParClient, type CongePose, type DelaiClient } from '../domain/calculs/activite';
 import type { DateISO, Euros, Mois, Resolution } from '../domain/types';
 import { euros } from '../domain/types';
-import type { Faits, Mission } from './schema';
+import { type Faits, type Mission, zoneFeriesDe } from './schema';
 import { rattacherFactures } from '../domain/calculs/rattachementFactures';
 import {
   dateDuJour, periodesUrssafEffectives, regimeDe, sousAcreLe
@@ -185,8 +185,8 @@ export function etatActivite(
 
   return {
     mois: m,
-    calendrier: calendrierDuMois(m, pris),
-    plan: planDeCharge(m, pris, charge.jours),
+    calendrier: calendrierDuMois(m, pris, zoneFeriesDe(faits)),
+    plan: planDeCharge(m, pris, charge.jours, zoneFeriesDe(faits)),
     sourceCharge: charge.source,
     recettesSansTarif: charge.recettesSansTarif,
     missions: lignesDeMission(faits),
@@ -400,7 +400,7 @@ export interface PlanningSemaine extends PlanningPeriode {
 export function planningDeLaSemaine(
   faits: Faits,
   dansLaSemaine: DateISO,
-  zone: ZoneFeries = 'general'
+  zone: ZoneFeries = zoneFeriesDe(faits)
 ): PlanningSemaine {
   const lundi = lundiDeLaSemaine(dansLaSemaine);
   const dates: DateISO[] = [];
@@ -429,7 +429,7 @@ export function planningDeLaSemaine(
  * Le mois est donc la même fonction, appliquée à un autre lot de dates.
  */
 export function planningDuMois(
-  faits: Faits, m: Mois, zone: ZoneFeries = 'general'
+  faits: Faits, m: Mois, zone: ZoneFeries = zoneFeriesDe(faits)
 ): PlanningPeriode {
   const annee = Number(m.slice(0, 4));
   const numero = Number(m.slice(5, 7));
@@ -448,7 +448,7 @@ export function planningDuMois(
  * La seule source des compteurs de congé (plan de charge, clôture, missions,
  * solde de l'année) ; le posé ne sert plus qu'à arrêter le rythme.
  */
-export function congesPris(faits: Faits, zone: ZoneFeries = 'general'): CongePose[] {
+export function congesPris(faits: Faits, zone: ZoneFeries = zoneFeriesDe(faits)): CongePose[] {
   if (faits.conges.length === 0) return [];
   const { jours } = planningDesDates(faits, faits.conges.map((c) => c.date), zone);
   return jours.map((j) => ({ date: j.date, quotite: j.conge })).filter((c) => c.quotite > 0);
@@ -471,7 +471,7 @@ export interface CongeTravaille {
  * un jour entièrement travaillé y vaut zéro — un détecteur qui le lirait ne
  * verrait jamais le conflit.
  */
-export function congesTravailles(faits: Faits, zone: ZoneFeries = 'general'): CongeTravaille[] {
+export function congesTravailles(faits: Faits, zone: ZoneFeries = zoneFeriesDe(faits)): CongeTravaille[] {
   if (faits.conges.length === 0) return [];
   const { jours } = planningDesDates(faits, faits.conges.map((c) => c.date), zone);
   return faits.conges.flatMap((c, i) => {
@@ -625,7 +625,7 @@ export interface CraDeMission {
 export function craDuMoisParMission(
   faits: Faits,
   m: Mois,
-  zone: ZoneFeries = 'general'
+  zone: ZoneFeries = zoneFeriesDe(faits)
 ): readonly CraDeMission[] {
   const dates = joursDuMois(m);
   const annee = Number(m.slice(0, 4));
@@ -717,14 +717,14 @@ export interface RapportDeMission {
 export function rapportParMission(
   faits: Faits,
   annee: number,
-  zone: ZoneFeries = 'general'
+  zone: ZoneFeries = zoneFeriesDe(faits)
 ): readonly RapportDeMission[] {
   return rapportParMissionEntre(faits, `${annee}-01` as Mois, `${annee}-12` as Mois, zone);
 }
 
 /** Le même rapport sur des mois quelconques : la période de l'Analyse. */
 export function rapportParMissionEntre(
-  faits: Faits, du: Mois, au: Mois, zone: ZoneFeries = 'general'
+  faits: Faits, du: Mois, au: Mois, zone: ZoneFeries = zoneFeriesDe(faits)
 ): readonly RapportDeMission[] {
   const cumul = new Map<string, { ligne: Omit<RapportDeMission, 'parJour' | 'partDuTemps'> }>();
 
@@ -817,7 +817,7 @@ export function tauxDeChargesAu(faits: Faits, m: Mois): Resolution<number> {
  * venir comprises, et la démonstration lisait « 102 € perdus par journée » au
  * 10 juin quand juin et juillet n'étaient simplement pas encore facturés.
  */
-export function tarifDesContrats(faits: Faits, annee: number, zone: ZoneFeries = 'general'): Euros | null {
+export function tarifDesContrats(faits: Faits, annee: number, zone: ZoneFeries = zoneFeriesDe(faits)): Euros | null {
   const lignes = rapportParMission(faits, annee, zone);
   const jours = lignes.reduce((s, l) => s + l.jours, 0);
   if (jours <= 0) return null;
@@ -958,7 +958,7 @@ export interface MoisEnChiffres {
  * confondre ferait lire un mois creux comme un mois faible.
  */
 export function moisEnChiffres(
-  faits: Faits, m: Mois, zone: ZoneFeries = 'general'
+  faits: Faits, m: Mois, zone: ZoneFeries = zoneFeriesDe(faits)
 ): MoisEnChiffres {
   const planning = planningDuMois(faits, m, zone);
   /* LE MÊME REPLI QUE LES TUILES DE L'ÉCRAN, ET PAR LA MÊME FONCTION.

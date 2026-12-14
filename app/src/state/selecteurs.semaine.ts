@@ -4,7 +4,7 @@ import { joursFeries } from '../domain/calculs/activite';
 import { lundiDeLaSemaine } from '../domain/calculs/planning';
 import { ajouterJours } from '../domain/calculs/aTraiter';
 import type { FactureSuivie } from '../domain/calculs/facturier';
-import type { Faits, Recette } from './schema';
+import { type Faits, type Recette, zoneFeriesDe } from './schema';
 import { journeesDuMois } from './selecteurs.cra';
 import { facturesAEncaisser } from './selecteurs.aEncaisser';
 
@@ -66,7 +66,7 @@ export function semaineDuPilote(faits: Faits, aujourdhui: DateISO): Semaine {
   // Une semaine peut chevaucher deux mois, voire deux années.
   const moisVus = [...new Set(dates.map((d) => d.slice(0, 7) as Mois))];
   const journees = moisVus.flatMap((m) => journeesDuMois(faits, m));
-  const feries = new Set<string>([...new Set(dates.map((d) => Number(d.slice(0, 4))))].flatMap((a) => joursFeries(a)));
+  const feries = new Set<string>([...new Set(dates.map((d) => Number(d.slice(0, 4))))].flatMap((a) => joursFeries(a, zoneFeriesDe(faits))));
   const conges = new Map(faits.conges.map((c) => [c.date as string, c.quotite]));
 
   const jours = dates.map((date): JourDeLaSemaine => ({

@@ -20,7 +20,7 @@ import {
 } from '../domain/calculs/carnetDeCommandes.echeance';
 import { decalerMois } from '../domain/calculs/periode';
 import { type DateISO, type Euros, type Mois, moisDe } from '../domain/types';
-import type { Faits } from './schema';
+import { type Faits, zoneFeriesDe } from './schema';
 import { dateDuJour } from './selecteurs';
 import { congesPris, moisEnChiffres } from './selecteurs.activite';
 import { premierMoisConnu } from './selecteurs.debut';
@@ -63,9 +63,10 @@ export function joursVises(faits: Faits, mois: readonly Mois[]): JoursVises {
   let ouvres = 0;
   let congesPoses = 0;
   const pris = congesPris(faits);
+  const zone = zoneFeriesDe(faits);
   for (const m of mois) {
-    ouvres += planDeCharge(m, [], 0).joursOuvrables;
-    congesPoses += planDeCharge(m, pris, 0).joursDeConge;
+    ouvres += planDeCharge(m, [], 0, zone).joursOuvrables;
+    congesPoses += planDeCharge(m, pris, 0, zone).joursDeConge;
   }
   const repos = faits.joursDeReposParAn * mois.length / 12;
   return { ouvres, congesPoses, repos, vises: Math.max(0, ouvres - Math.max(repos, congesPoses)) };
@@ -91,7 +92,7 @@ export function joursDuMoisJusquA(
   faits: Faits, m: Mois, jusquAu: DateISO
 ): { readonly travailles: number; readonly ouvrables: number } {
   const chiffres = moisEnChiffres(faits, m);
-  const ouvrables = calendrierDuMois(m, congesPris(faits))
+  const ouvrables = calendrierDuMois(m, congesPris(faits), zoneFeriesDe(faits))
     .filter((j) => j.nature === 'ouvrable' && j.date <= jusquAu).length;
   if (chiffres.source !== 'planning') return { travailles: chiffres.joursTravailles, ouvrables };
   const travailles = planningsDuMois(faits, m)

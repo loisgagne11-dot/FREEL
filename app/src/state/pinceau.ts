@@ -41,7 +41,7 @@ import {
 import { estWeekEnd } from '../domain/calculs/calendrier';
 import { type NomDeFerie, nommerFeries } from '../domain/calculs/calendrier.noms';
 import { arretDuClient } from '../domain/calculs/clientsOperationnels.lecture';
-import type { Faits } from './schema';
+import { type Faits, zoneFeriesDe } from './schema';
 
 /**
  * Ce qu'on pose.
@@ -189,10 +189,10 @@ export function appliquerPinceau(faits: Faits, geste: Geste): Application {
   const { pinceau, portee } = geste;
 
   // Les fériés peuvent tomber sur deux années : une semaine à cheval sur le
-  // 31 décembre. La zone est celle de tout le planning (régime général).
+  // 31 décembre. La zone est celle de tout le planning (`zoneFeriesDe`).
   const nomsDesFeries = new Map<string, NomDeFerie>();
   for (const a of new Set(geste.dates.map((d) => Number(d.slice(0, 4))))) {
-    for (const [d, n] of nommerFeries(a)) nomsDesFeries.set(d, n);
+    for (const [d, n] of nommerFeries(a, zoneFeriesDe(faits))) nomsDesFeries.set(d, n);
   }
   const feries = new Set<string>(nomsDesFeries.keys());
   const conges: Record<string, number> = {};

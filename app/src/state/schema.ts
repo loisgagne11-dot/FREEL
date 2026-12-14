@@ -12,6 +12,7 @@
  * `freel_app_version` qui déclenche un `location.reload()` dans le legacy.
  */
 
+import type { ZoneFeries } from '../domain/calculs/calendrier';
 import type { DateISO, Euros, Mois, Ratio, TypeActivite } from '../domain/types';
 import type { Depense } from '../domain/calculs/depenses';
 import type { CaisseRetraite, PeriodeBareme } from '../domain/bareme/urssaf';
@@ -132,6 +133,10 @@ export type { PieceAFournir };
  * réécrit, sans la trace. L'ancienne valeur se perdrait, sans rien dire, et
  * c'est précisément ce que ce champ existe pour empêcher. Elle doit refuser le
  * dossier. Aucune migration : le champ est facultatif, et absent avant.
+ * Même schéma, même lot : la zone des jours fériés (`entreprise.zoneFeries`).
+ * Une version antérieure compterait le Vendredi saint et le 26 décembre comme
+ * facturables en Alsace-Moselle — puis, au premier renvoi, effacerait le
+ * réglage.
  */
 export const VERSION_SCHEMA = 37 as const;
 /** Cinq semaines de cinq jours ouvrés : ce que le propriétaire prend (6/12). */
@@ -270,6 +275,17 @@ export interface Entreprise {
    * ou enregistrer ce qui a été émis ailleurs.
    */
   readonly emissionFactures: ModeEmission;
+  /**
+   * Les jours fériés qui s'appliquent (schéma 37) : `alsace_moselle` ajoute le
+   * Vendredi saint et le 26 décembre, que le droit local y chôme. Absent : le
+   * calendrier général — ce que faisait tout dossier d'avant.
+   *
+   * Le calendrier savait les deux depuis le début, aucun réglage ne le
+   * choisissait : un indépendant de Strasbourg voyait ces deux jours comptés
+   * facturables — au planning, au CRA, au TJM plancher. Lu seulement par
+   * `zoneFeriesDe`.
+   */
+  readonly zoneFeries?: ZoneFeries;
 }
 
 export interface Client {
@@ -1292,3 +1308,7 @@ export function completerFaitsCourants(brut: Record<string, unknown>): Faits {
     entreprise: { ...entrepriseVide(), ...entreprise }
   } as Faits;
 }
+
+/** La zone des jours fériés : le seul lecteur du réglage. Absent, le calendrier général. */
+export const zoneFeriesDe = (faits: { readonly entreprise: Entreprise }): ZoneFeries =>
+  faits.entreprise.zoneFeries ?? 'general';

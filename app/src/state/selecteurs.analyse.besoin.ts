@@ -30,7 +30,7 @@ import { tauxCfp } from '../domain/bareme/impot';
 import { planDeCharge } from '../domain/calculs/activite';
 import { joursVises } from './selecteurs.activite.annee';
 import { decalerMois } from '../domain/calculs/periode';
-import type { Faits } from './schema';
+import { type Faits, zoneFeriesDe } from './schema';
 import { dateDuJour, moisCourant, sousAcreLe, tauxImpotAu, vlAu } from './selecteurs';
 import { moisEnChiffres, tarifDesContrats, tauxCotisationsAu } from './selecteurs.activite';
 import { type MoisLisse, moisEntre, moisLisse, premierMoisConnu, tauxImpotBareme } from './selecteurs.analyse';
@@ -280,7 +280,7 @@ export function tarifPlancher(faits: Faits, maintenant: Date = new Date()): Reso
   const jours = vises.vises;
   let utile = 0;
   for (const t of taux.valeur) {
-    const ouvres = planDeCharge(t.mois, [], 0).joursOuvrables;
+    const ouvres = planDeCharge(t.mois, [], 0, zoneFeriesDe(faits)).joursOuvrables;
     utile += (vises.ouvres > 0 ? jours * ouvres / vises.ouvres : 0) * (1 - t.total);
   }
   if (utile <= 0) return { statut: 'refuse', motif: 'Aucun jour facturable sur les douze mois à venir.' };

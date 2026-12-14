@@ -4,7 +4,7 @@ import type { JourPlanifie } from '../domain/calculs/planning';
 import { planifier } from '../domain/calculs/planning';
 import type { JourTravaille } from '../domain/calculs/cra';
 import type { DateISO, Mois } from '../domain/types';
-import type { Faits } from './schema';
+import { type Faits, zoneFeriesDe } from './schema';
 
 /**
  * Ce que le compte rendu d'activité lit dans les faits.
@@ -45,7 +45,7 @@ export interface DestinataireCra {
  * dans un CRA le rendrait incontestablement faux.
  */
 export function journeesDuMois(
-  faits: Faits, m: Mois, zone: ZoneFeries = 'general'
+  faits: Faits, m: Mois, zone: ZoneFeries = zoneFeriesDe(faits)
 ): readonly JourTravaille[] {
   const dates = joursDuMois(m);
   const annee = Number(m.slice(0, 4));
@@ -91,7 +91,7 @@ export function journeesDuMois(
  * document — « Studio Lumen, 12 j » se choisit d'un coup d'œil.
  */
 export function destinatairesDuMois(
-  faits: Faits, m: Mois, zone: ZoneFeries = 'general'
+  faits: Faits, m: Mois, zone: ZoneFeries = zoneFeriesDe(faits)
 ): readonly DestinataireCra[] {
   const par = new Map<string, number>();
   for (const j of journeesDuMois(faits, m, zone)) {

@@ -215,7 +215,7 @@ export function creerMoteur(ports: PortsSynchro): MoteurSynchro {
 
   /**
    * Après un 401 sur une requête au compte : la session est renouvelée une
-   * fois, et la requête refaite avec elle : un jeton que l'horloge croit valide peut
+   * fois, et la requête refaite avec elle. Un jeton que l'horloge croit valide peut
    * être refusé (révoqué, horloge de l'appareil en avance), et dire d'emblée
    * « Reconnecte-toi » faisait ressaisir le mot de passe pour un jeton que le
    * renouvellement aurait remplacé sans un mot. Toutes les requêtes du cycle
@@ -224,11 +224,6 @@ export function creerMoteur(ports: PortsSynchro): MoteurSynchro {
    *
    * Un renouvellement qui n'aboutit pas alors que la session est encore là n'a
    * pas été REFUSÉ — le réseau a manqué : c'est « hors ligne », on réessaie.
-   *
-   * Appelée seulement APRÈS le 401, jamais autour de chaque requête : un
-   * passage de plus dans la file des promesses sur le chemin ordinaire
-   * décalait deux onglets l'un par rapport à l'autre, et le second se croyait
-   * en conflit avec le premier (`deux onglets du même navigateur`).
    */
   async function renouveler<R extends { readonly statut: string; readonly code?: number }>(
     ctx: Extract<Contexte, { ok: true }>, r: R, requete: (c: Extract<Contexte, { ok: true }>) => Promise<R>
