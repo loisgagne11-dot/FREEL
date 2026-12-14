@@ -491,3 +491,11 @@
 .lignesFlux li > :last-child { font-family: var(--mono); color: var(--text); white-space: nowrap; }
 /* Le versable qui s'abstient (lot fiscal) : une phrase, pas un montant — elle passe à la ligne. */
 .cascade dd.fin a { display: inline-block; max-width: 100%; text-align: right; }
+/* L'attendu des flux, hachuré comme la capacité à venir (`.barreCapaciteFuture`) :
+   un SVG ne prend pas un dégradé CSS, le motif est un `<pattern>` du graphe. */
+.hachureEntree { stroke: var(--green-lite); stroke-width: 3; }
+.hachureSortie { stroke: var(--bar-soft); stroke-width: 3; }
+.barreEntreeAttendue { stroke: var(--green-lite); stroke-width: 1; }
+.barreEntreeAttendueForte { stroke: var(--green); stroke-width: 1.5; }
+.barreSortieAttendue { stroke: var(--bar-soft); stroke-width: 1; }
+.barreSortieAttendueForte { stroke: var(--muted-2); stroke-width: 1.5; }

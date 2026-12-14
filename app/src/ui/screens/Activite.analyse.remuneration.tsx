@@ -144,7 +144,7 @@ function VueAnnee({ annee }: { readonly annee: number }) {
       </section>
 
       <GrapheFlux
-        mois={mois.filter((m) => m.disponible !== null || m.entrees > 0 || m.sorties > 0)}
+        mois={mois.filter((m) => m.disponible !== null || m.entrees > 0 || m.chargesActivite > 0)}
         titre={`Ce qui est entré et sorti en ${annee}`}
         entrees="entrées"
         initial={Math.max(0, indexCourant >= 0 ? indexCourant - 1 : 11)}

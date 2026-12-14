@@ -119,7 +119,11 @@ describe('la démonstration, au 10 juin 2026', () => {
     render(<Tresorerie />);
     const carte = (await screen.findByRole('heading', { name: /Ce qui entre et ce qui sort/ })).closest('section') as HTMLElement;
     const phrase = () => within(carte).getByText(/^Juillet|^Août/).parentElement?.textContent ?? '';
-    expect(phrase()).toMatch(/^Juillet — .*de factures à échéance.*du planning signé\. Il sort .* pour toi, .* d’URSSAF le 31 \(dont .* sur ce qui reste à encaisser\) et .* de dépenses/u);
+    /* « Pour toi » n'y est plus (lot 70) : le versement tenable comptait comme
+       une charge, et chaque mois portait « d'énormes dépenses » qui n'étaient
+       que le salaire qu'on se verse. Le détail le dit, sous le net. */
+    expect(phrase()).toMatch(/^Juillet — .*de factures à échéance.*du planning signé\. Il doit sortir .* d’URSSAF le 31 \(dont .* sur ce qui reste à encaisser\) et .* de dépenses/u);
+    expect(phrase()).not.toMatch(/pour toi/u);
     fireEvent.keyDown(within(carte).getByRole('img'), { key: 'ArrowRight' });
     expect(phrase()).toMatch(/^Août/u);
   });
