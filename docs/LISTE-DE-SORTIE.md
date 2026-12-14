@@ -151,7 +151,26 @@ lot 43 (la banque passe sous Trésorerie au lot 51).
 
 ### Lot 71 — Les restes (tri du 13/12)
 
-#### État de reprise du lot 70 (14/12, midi) — à lire en premier
+#### Lot 70 — demandes et décisions du propriétaire, 14/12 après-midi (à lire en premier)
+
+- **« Ce qui est entré et sorti » (Analyse) et « Ce qui entre et ce qui sort » (Trésorerie)** passent par le même calcul (`tresorerieDeLAnnee` / `moisPrevus`, `GrapheFlux`). Constat du propriétaire, mot pour mot : « décembre aucun sens », « il ne note pas ce qui est attendu et ce qui est réellement arrivé », « le "pour toi" n'a aucun sens comme valeur à soustraire », « des énormes dépenses tous les mois ». Correction proposée, **validée par son « OK go »** :
+  - les sorties ne portent que les charges de l'activité (URSSAF, impôt, TVA, CFE, dépenses), jamais « pour toi » ni le versement tenable ;
+  - le réel en plein, le prévu en hachuré ; le mois en cours porte les deux ;
+  - le détail du mois sépare « arrivé » et « attendu ».
+- **« Rémunération : capacité et versé »**, demandé : toucher un mois ouvre son détail, avec les versements comptés, « Ajouter un versement », et les virements du relevé de ce mois qui ressemblent à un versement, chacun avec « C'est un versement à moi ». Ajouter aussi une ligne de **moyenne** de la capacité, et le versé moyen. Aujourd'hui, un versement se dit par le relevé (« Rémunération que je me suis versée ») ou par Trésorerie › « Mouvements du compte » (« Versement à moi »).
+- **Page « Synthèse »**, validée (« OK go, il faut réorganiser un peu tout et rendre l'info facilement accessible et compréhensible »). C'est la page qu'on montre à un banquier, et celle des questions de tous les jours : CA HT fait à ce jour, CA HT prévu sur l'année, ce qui reste tout payé, quelle déclaration et de quel montant. Elle tient en une page imprimable et exportable, à un clic du Pilote, et remplace le rapport de synthèse en gardant sa partie déclaration. Ses lignes :
+  - CA HT des années complètes N−1 et N−2 ;
+  - CA HT cumulé à date et projeté au 31/12, avec les cumuls N et N−1 superposés ;
+  - CA mensuel sur 12 à 24 mois ;
+  - part du premier client et des trois premiers ;
+  - carnet signé et mois de visibilité ;
+  - résultat net après impôt, à date, projeté et par mois ;
+  - revenu net mensuel et trésorerie en mois de charges ;
+  - encours, retards et délai de paiement ;
+  - seuils et déclarations à jour, dont la prochaine déclaration et son montant.
+  **Planche d'abord**, avant tout code.
+
+#### État de reprise du lot 70 (14/12, midi)
 
 Le lot 71 est fusionné (#419). Le lot 70 est en cours : PR #420, en brouillon, branche `-lot70`. Le bloc suivant (lot 71) reste valable pour le reste.
 
