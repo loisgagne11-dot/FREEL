@@ -161,9 +161,11 @@ La lignée de sessions est à sa limite (8/8) : le propriétaire relance à la m
   - la mention de franchise reste « 293 B » tout 2027 ;
   - le tableau de tri ci-dessous ;
   - les lignes 243 et 251. Le brouillon reconnaît ses factures et mesure son écart par `repartirLesFactures`. L'écart se lit partout facturé − planning. `numeroQuiCouvre` est vérifié par les deux chemins d'émission. Tests nommés et mutations faits.
+  - 14/12 : 242 (schéma 37, `Recette.corrections`), 237 (lieu déclaré du client dans le pinceau), 250 (`tarifALaDate`). Le propriétaire a demandé de relancer une session : impossible (lignée 8/8), le lot se finit dans cette session.
 - **Reste, dans l'ordre du tableau** :
-  - **242 ensuite**. Forme validée par le conseiller : `corrections?: { le, avant: champs changés seulement }[]` sur `Recette`, ajoutée par `corrigerFacture` seul (rien si la correction ne change rien). Passage au schéma 37 avec une migration identité : le numéro de version est obligatoire, sinon une 36 lirait un fichier 37 et perdrait l'historique. Chaque élément est validé à l'import. Mesurer le budget d'entrée juste après le validateur (marge d'environ 0,26 Ko ; au-delà, extraire). Une ligne discrète « Corrigée le … — était : … » remplace « FREEL n'en garde pas l'historique ».
-  - Puis, dans l'ordre : 237, 250, 302, 212, 240, 283 (conseiller avant 250, 302, 240 et 283), puis les lignes « laid ».
+  - **302 ensuite**, selon le plan du conseiller. Garder deux bases : TTC pour la trésorerie, coût réel pour le besoin. Unifier la fenêtre et les exclusions en une seule fonction, qui divise par les mois couverts depuis `debutActivite`. Regarder `git log -S MOIS_D_HISTORIQUE` avant de changer six mois en douze. Vérifier qu'une CFE ou une cotisation n'est pas comptée deux fois (moyenne + échéance). Le bénéfice projeté de l'Analyse passe au coût réel.
+  - Puis 212, 240 et 283, avec le conseiller avant 240 et 283. Pour 240, chercher d'où vient la `zone` ; un champ éventuel entre dans le schéma 37, pas dans un 38.
+  - Puis les lignes « laid ».
   - Les tâches du propriétaire (210, 223, 517, 529) font une seule question, en fin de lot.
 - **Piège** : le contrôle automatique bloque un script qui modifie la doc **puis** committe **puis** pousse dans une seule commande. Faire l'édition avec Edit, puis `git commit` seul, puis `git push` seul.
 - **Attendu du propriétaire** (ne pas redemander à chaque message) : ses corrections de la liste A du lot 70 ; la sauvegarde JSON de l'ancienne version, ou la clôture du lot 32.
