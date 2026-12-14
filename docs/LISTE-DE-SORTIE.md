@@ -192,9 +192,15 @@ Le propriétaire a validé le 14/12 les deux planches (`indicateurs.html`, `synt
 - **La dépendance circulaire.** `brouillon` importe `facturesSuivies` du pipeline. Sortir `facturesSuivies` et `suivreAu` dans un petit module partagé.
 - **Le correctif.** Par mois, retirer du `montantRetenu` du planning ce que couvrent les brouillons déjà émis, par mission et client opérationnel, jamais sous zéro. La TVA du planning suit le même reste.
 - **Effets sur la démonstration** : tenable 1 921 → 1 535 €/mois ; juillet 11 650 → 6 190 € ; jours sous le plafond 83 → 94 ; la franchise de TVA n'est plus atteinte en août. Cela tient à un seul fait : la facture 2026-008 (Studio Lumen, émise le 4/6, sans `moisFacture`) couvre juin.
-- **À trancher avant d'appliquer :**
-  - (a) **Décision métier** : un mois couvert par une facture retire-t-il tout son planning, ou seulement ce que la facture couvre (le reste, 3 050 € sur la démo, restant attendu) ?
-  - (b) **Démonstration probablement incohérente** : 2026-008 ressemble à la facture de mai (le brouillon de mai de Studio Lumen, 5 720 €, n'est couvert par rien). Lui poser `moisFacture: '2026-05'` dans le jeu de démonstration, puis recalculer les chiffres figés.
+- **Tranché par le propriétaire (14/12) :**
+  - (a) **La facture remplace le planning du mois, en entier.** Mot pour mot : « Elle remplace car on avait une prévision initiale sur le mois et la facture ancre la facturation qui sera effective quelques mois plus tard, donc devient la réalité attendue. » La règle actuelle de couverture reste telle quelle.
+  - (b) **Rattacher à mai la facture 2026-008 de la démonstration** (« si c'est la facture qui est encaissée en mai, oui, faut la rattacher à mai »). Précision : elle n'est pas encaissée, elle est émise le 4 juin. Mais elle porte le travail de mai, dont le brouillon (5 720 €) n'est couvert par rien. Poser `moisFacture: '2026-05'` dans `public/jeu-de-demonstration.json`, puis recalculer à la main et commenter chaque chiffre figé qui bouge.
+- **Ordre de reprise :**
+  1. T0 : libérer environ 8 Ko d'entrée (provision d'impôt du Pilote chargée à la demande, ou autre extraction mesurée) ;
+  2. sortir `facturesSuivies` et `suivreAu` du pipeline ;
+  3. refaire le test (3 cas) et le correctif décrits ci-dessus ;
+  4. corriger la démonstration (b) ;
+  5. ensuite T1 à T4.
 
 - **T1, graphiques des flux.** `moisPrevus` et `GrapheFlux`, communs à l'Analyse et à la Trésorerie :
   - les sorties sans « pour toi » ;
