@@ -1041,3 +1041,14 @@ Fonction nouvelle : l'ancienne application ne disait pas à un micro-BNC ce que 
 | Fonction | État | Note |
 |---|---|---|
 | Choisir les jours fériés (France / Alsace-Moselle) | 🆕 | L'ancienne version ne connaissait que le calendrier général. Réglages › Activité ; le planning, le CRA, la semaine du Pilote, le pinceau, les congés et le TJM plancher sautent le Vendredi saint et le 26 décembre en Alsace-Moselle (schéma 37, `entreprise.zoneFeries`) |
+
+## 15/12 — Lot 70 : indicateurs, Synthèse, versements du mois
+
+| Fonction | État | Note |
+|---|---|---|
+| Synthèse de l'entreprise, imprimable (CA HT fait et prévu, ce qui reste tout payé, prochaine déclaration, clients, carnet, solidité, deux ans mois par mois, repère HCSF) | 🆕 | `#/synthese`, lien depuis le Pilote ; impression par le navigateur. Le « Rapport PDF » de l'Analyse reste |
+| Indiquer ce qu'on s'est versé, mois par mois | 🆕 | Analyse › « Rémunération : capacité et versé » : toucher un mois → ses versements, « Ajouter un versement » (si aucun relevé ne couvre le mois), débits du relevé à trancher (« versement à moi », « mis de côté pour l'impôt ») ; une saisie doublée par une ligne du relevé se remplace en une écriture |
+| Créer une dépense depuis une sortie du relevé | 🆕 | Relevé : « C'est un achat : créer la dépense » sur un débit qu'aucune écriture n'explique ; le formulaire s'ouvre prérempli et rapproché |
+| Les cinq chiffres de l'année au Pilote | 🆕 | Case « Ton année » : CA HT encaissé et projeté, résultat net après impôt à date et projeté, comparaison à l'an passé |
+| Encours et TVA prévue dans « À faire » | 🆕 | Une ligne « à encaisser, dont en retard », une ligne « TVA due dès <mois> » si le planning se réalise |
+| TJM pour l'objectif | 🆕 | Analyse, à côté du TJM plancher ; absent sans objectif |
