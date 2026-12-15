@@ -260,6 +260,40 @@ Historique de ce point, avant la correction : Le double compte est **prouvé** :
   - seuils et déclarations à jour, dont la prochaine déclaration et son montant.
   **Planche d'abord**, avant tout code.
 
+#### État de reprise du lot 70 (15/12)
+
+PR #420, en brouillon, branche `-lot70`. La session est la dernière de la lignée (8/8). Si elle s'arrête, le propriétaire relance à la main avec `docs/PROMPT-REPRISE.md`.
+
+- **Poussé, CI vert** :
+  - T0 : `selecteurs.pilote` extrait, et le planning ne compte plus deux fois une facture du mois ;
+  - T1 : graphes de flux ;
+  - T1 bis : dépenses du mois courant ;
+  - T2 : détail du mois de la carte Rémunération ;
+  - T3 : Synthèse ;
+  - T4 : « Ton année », noms.
+- **En cours, T5** :
+  - le tenable au mois 0, option B : V×(i+1) − min(V, d) ≤ D_i − R ;
+  - P6, le TJM de l'objectif ;
+  - le retard compté deux fois dans « À faire » ;
+  - le vide de la grille du Pilote à 1440 ;
+  - `DetailDette` ;
+  - P11.
+- **Reste pour livrer** :
+  - le volet « lot 70 » de `AUDIT-ANCIENNE-VS-NOUVELLE` et de `AUDIT-REDESIGN-V1.11` (Synthèse, détail du mois, lien Relevé → achat, case « Ton année ») ;
+  - `verifier` complet ;
+  - les captures des écrans touchés, dans les quatre thèmes, relues ;
+  - le contrôleur d'adhérence, puis le contrôleur visuel ;
+  - le conseiller.
+- **Questions au propriétaire, à poser en un seul message avec captures** :
+  - le dessin du détail du mois et de la ligne des moyennes (sans maquette) ;
+  - une entrée de menu pour la Synthèse ?
+  - un nom pour « Disponible aujourd'hui » : il heurterait le « Disponible » du héros ;
+  - le HCSF reste `hypothese` si la décision D-HCSF-2021-7 ne peut pas être relue.
+- **Pièges** :
+  - le Facturier est à 39,03 / 40 Ko ;
+  - P9 (retraite) attend le tableau URSSAF ;
+  - les chiffres d'illustration des planches ne se corrigent pas.
+
 #### État de reprise du lot 70 (14/12, midi)
 
 Le lot 71 est fusionné (#419). Le lot 70 est en cours : PR #420, en brouillon, branche `-lot70`. Le bloc suivant (lot 71) reste valable pour le reste.
