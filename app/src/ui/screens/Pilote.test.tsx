@@ -3,7 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { completerFaits } from '../../state/schema.migrations';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { type Faits, entrepriseVide, faitsVides } from '../../state/schema';
 import { useFaits } from '../../state/store';
 import { etatPilote } from '../../state/selecteurs.pilote';
@@ -347,6 +347,34 @@ describe('« À faire » : l’encours et la TVA prévue', () => {
     const total = encoursParAnciennete(faits).reduce((t, x) => t + x.montant, 0);
     expect(total).toBeGreaterThan(0);
     expect(screen.getByText(/HT à encaisser/u).textContent).toContain(eur(total));
+  });
+
+  /*
+   * Le retard se dit une fois, et le compteur compte ce qu'on voit. L'encours
+   * disait « dont 1 200 € en retard » et le sujet « 1 facture en retard » juste
+   * dessous ; « 1 à traiter » surmontait trois lignes. Si la règle sautait,
+   * on lirait deux fois le même retard et un nombre qui ne tombe sur rien.
+   */
+  it('dit le retard une seule fois, Relancer sur l’encours, et compte les lignes affichées', () => {
+    const faits = completerFaits(JSON.parse(readFileSync(`${process.cwd()}/public/jeu-de-demonstration.json`, 'utf8')) as unknown);
+    useFaits.setState({ faits });
+    expect(encoursParAnciennete(faits).some((x) => x.anciennete !== 'non_echue' && x.nombre > 0)).toBe(true);
+    render(<ATraiter
+      sujets={[
+        { id: 'factures-en-retard', ecran: 'factures', gravite: 'retard', nombre: 1, donnees: { total: 1200, plusAncienne: 20, client: 'Client d’essai' } },
+        { id: 'plafond-micro', ecran: 'argent', gravite: 'a_faire', nombre: 1, donnees: { ca: 70000, plafond: 77700, depasse: false } }
+      ] as never}
+      passageTvaPrevu={'2026-08' as Mois}
+    />);
+    const carteAFaire = screen.getByRole('heading', { name: /À faire/ }).closest('section') as HTMLElement;
+    const lignes = carteAFaire.querySelectorAll('li');
+    expect(lignes).toHaveLength(3);
+    expect(carteAFaire.textContent).toMatch(/3 à traiter/u);
+    expect(carteAFaire.textContent?.match(/en retard/gu)).toHaveLength(2);
+    expect(screen.queryByText(/facture en retard/u)).toBeNull();
+    const encours = screen.getByText(/HT à encaisser/u).closest('li') as HTMLElement;
+    expect(encours.textContent).toMatch(/la plus ancienne en retard de 20 jours/u);
+    expect(within(encours).getByRole('link', { name: 'Relancer' }).getAttribute('href')).toBe('#/factures');
   });
 
   it('annonce le mois où la TVA deviendrait due, au conditionnel du planning', () => {

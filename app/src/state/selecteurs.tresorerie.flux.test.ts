@@ -239,7 +239,10 @@ describe('le mois courant', () => {
     expect(duAttendu).toBe(0);
     expect(juin?.arrive?.chargesActivite).toBe(800 + 250);
     expect(juin?.arrive?.pourToi).toBe(1_000);
-    expect(juin?.sorties).toBe(800 + 1_000 + 250 + duAttendu + t.versementTenable + 50);
+    // Le versé du 3 juin est déjà une part du tenable : juin n'en attend que le
+    // reste. L'ancienne attente y ajoutait le tenable entier — le double compte
+    // que corrige `versementRestantDuMois`.
+    expect(juin?.sorties).toBe(800 + 1_000 + 250 + duAttendu + Math.max(0, t.versementTenable - 1_000) + 50);
     expect(juin?.depenses).toBe(300);
   });
 

@@ -51,24 +51,64 @@ export function ATraiter(
       </section>
     );
   }
+  const l = lignesDuAFaire(sujets, encours, passageTvaPrevu);
 
   return (
     <section className={`${styles.carte} ${styles.decisions}`} aria-labelledby="titre-a-traiter">
       <h2 id="titre-a-traiter" className={styles.titreCarte}>
         À faire
-        {sujets.length > 0 && <span className={styles.compteur}>{sujets.length} à traiter</span>}
+        {l.nombre > 0 && <span className={styles.compteur}>{l.nombre} à traiter</span>}
       </h2>
 
-      {sujets.length === 0 && <p className={styles.aideCarte}>Rien ne réclame ton attention aujourd’hui.</p>}
-      {(sujets.length > 0 || passageTvaPrevu !== null || encours.some((x) => x.nombre > 0)) && (
+      {l.nombre === 0 && <p className={styles.aideCarte}>Rien ne réclame ton attention aujourd’hui.</p>}
+      {l.nombre > 0 && (
         <ul className={styles.sujets}>
-          <LigneEncours encours={encours} />
-          {passageTvaPrevu !== null && <LignePassageTva mois={passageTvaPrevu} />}
-          {sujets.map((s) => <Sujet key={s.id} sujet={s} />)}
+          {l.encours !== null && <LigneEncours encours={l.encours} retard={l.retard} />}
+          {l.passageTvaPrevu !== null && <LignePassageTva mois={l.passageTvaPrevu} />}
+          {l.sujets.map((s) => <Sujet key={s.id} sujet={s} />)}
         </ul>
       )}
     </section>
   );
+}
+
+type Encours = ReturnType<typeof encoursParAnciennete>;
+
+/**
+ * Les lignes que « À faire » affiche, comptées une fois.
+ *
+ * Le retard se dit UNE fois. La ligne d'encours (P5) dit « dont 1 200 € en
+ * retard » ; le sujet « 1 facture en retard » le redisait juste dessous, et le
+ * compteur « N à traiter » ne comptait que les sujets — deux lignes de plus à
+ * l'écran que dans le nombre. La planche (`indicateurs.html`, étape 2) ne
+ * garde que l'encours, son retard en pastille : le sujet s'y fond, et son
+ * geste (« Relancer ») passe sur la ligne d'encours.
+ *
+ * Seulement sur le Pilote : le sujet reste dans `aTraiter`, où le compteur du
+ * rail le lit pour Factures. Et seulement quand l'encours voit lui-même un
+ * retard — si les deux règles divergeaient un jour, le sujet resterait plutôt
+ * que de disparaître sans que rien ne le dise.
+ */
+export function lignesDuAFaire(
+  sujets: readonly SujetATraiter[], encours: Encours, passageTvaPrevu: Mois | null
+): {
+  readonly encours: Encours | null;
+  readonly retard: SujetATraiter | null;
+  readonly passageTvaPrevu: Mois | null;
+  readonly sujets: readonly SujetATraiter[];
+  readonly nombre: number;
+} {
+  const visible = encours.some((x) => x.nombre > 0);
+  const encoursEnRetard = visible && encours.some((x) => x.anciennete !== 'non_echue' && x.nombre > 0);
+  const retard = encoursEnRetard ? (sujets.find((s) => s.id === 'factures-en-retard') ?? null) : null;
+  const restants = retard === null ? sujets : sujets.filter((s) => s !== retard);
+  return {
+    encours: visible ? encours : null,
+    retard,
+    passageTvaPrevu,
+    sujets: restants,
+    nombre: (visible ? 1 : 0) + (passageTvaPrevu !== null ? 1 : 0) + restants.length
+  };
 }
 
 /**
@@ -79,13 +119,14 @@ export function ATraiter(
  * l'Analyse et de la Synthèse (`encoursParAnciennete`) : hors taxes, comme
  * elles, et l'écran le dit.
  */
-function LigneEncours({ encours }: { readonly encours: ReturnType<typeof encoursParAnciennete> }) {
+function LigneEncours({ encours, retard: sujet }: { readonly encours: Encours; readonly retard: SujetATraiter | null }) {
   const total = encours.reduce((t, x) => t + x.montant, 0);
   const nombre = encours.reduce((t, x) => t + x.nombre, 0);
-  if (nombre === 0) return null;
   const retard = encours.filter((x) => x.anciennete !== 'non_echue');
   const enRetard = retard.reduce((t, x) => t + x.montant, 0);
   const nbRetard = retard.reduce((t, x) => t + x.nombre, 0);
+  const plusAncienne = sujet?.donnees['plusAncienne'];
+  const envoyees = nombre === 1 ? 'une facture envoyée' : `${nombre} factures envoyées`;
   return (
     <li className={styles.sujet}>
       <div className={styles.sujetCorps}>
@@ -93,12 +134,16 @@ function LigneEncours({ encours }: { readonly encours: ReturnType<typeof encours
         <span className={styles.sujetContexte}>
           {nbRetard > 0
             ? <><span className={`${styles.sujetGravite} ${styles.graviteRetard}`}><span aria-hidden="true">▲ </span>dont <Montant>{eur(enRetard)}</Montant> en retard</span>
-              {' '}· {nombre === 1 ? 'une facture envoyée' : `${nombre} factures envoyées`}</>
+              {' '}· {envoyees}
+              {typeof plusAncienne === 'number' && plusAncienne > 0
+                && <>, la plus ancienne en retard de {plusAncienne === 1 ? 'un jour' : `${plusAncienne} jours`}</>}</>
             : <><span className={`${styles.sujetGravite} ${styles.graviteInfo}`}><span aria-hidden="true">○ </span>information</span>
-              {' '}· {nombre === 1 ? 'une facture envoyée' : `${nombre} factures envoyées`}, aucune en retard</>}
+              {' '}· {envoyees}, aucune en retard</>}
         </span>
       </div>
-      <a className={styles.sujetAction} href="#/factures">Voir les factures</a>
+      {sujet !== null
+        ? <a className={styles.sujetAction} href={adresseDuSujet(sujet.id, sujet.ecran, sujet.donnees)}>{formuler(sujet).action}</a>
+        : <a className={styles.sujetAction} href="#/factures">Voir les factures</a>}
     </li>
   );
 }

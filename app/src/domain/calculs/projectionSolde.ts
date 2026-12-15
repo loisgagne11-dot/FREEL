@@ -64,7 +64,10 @@ export interface MoisProjete {
   readonly sansVersement: Euros;
   /** Disponible à la fin du mois, versement mensuel soutenable déduit. */
   readonly avecVersement: Euros;
-  /** Total versé depuis le début de la projection, dans ce scénario. */
+  /**
+   * Total versé depuis aujourd'hui, dans ce scénario : le déjà versé du mois
+   * n'y est pas, il est sorti du départ.
+   */
   readonly verseCumule: Euros;
   /**
    * Ce qui quitte le compte ce mois-ci pour régler le dû — l'URSSAF à la
@@ -150,26 +153,77 @@ export interface EntreeMois {
  *
  * Jamais négatif : on ne se verse pas une dette. Zéro veut alors dire « rien,
  * pour l'instant », et c'est une réponse.
+ *
+ * ─────────────────────────────────────────────────────────────────────────
+ * LE MOIS ENTAMÉ A PEUT-ÊTRE DÉJÀ PAYÉ SON VERSEMENT
+ * ─────────────────────────────────────────────────────────────────────────
+ *
+ * Le départ est le disponible d'AUJOURD'HUI : ce qu'on s'est déjà versé ce
+ * mois (`dejaVerse`) en est sorti. Exiger quand même `V × (m + 1)` le
+ * retirait une seconde fois : le 10 juin, 1 000 € déjà versés faisaient
+ * tomber le tenable de 1 927 € à 1 843 €, et le point bas ne touchait plus
+ * la réserve — le mois courant comptait deux versements. Le mois
+ * courant n'attend plus que `max(0, V − déjà versé)`, d'où la contrainte
+ *
+ *     V × (m + 1) − min(V, déjà versé) ≤ disponible(m) − réserve
+ *
+ * Résolue sans tâtonner : au-dessus du déjà versé, `V ≤ (D − R + d)/(m + 1)`
+ * pour chaque mois ; en dessous, le mois courant ne demande plus rien et les
+ * suivants `V ≤ (D − R)/m`. Mais il demande encore d'être au-dessus de la
+ * réserve : un mois courant déjà dessous ne se rattrape pas en se versant
+ * moins, et la réponse reste zéro, comme sans versement.
  */
 export function versementSoutenable(
   disponiblesCumules: readonly Euros[],
-  reserve: Euros
+  reserve: Euros,
+  dejaVerse: Euros = euros(0)
 ): { readonly montant: Euros; readonly moisLimitant: number | null } {
-  let montant = Number.POSITIVE_INFINITY;
-  let moisLimitant: number | null = null;
-
+  const rien = { montant: euros(0), moisLimitant: null };
+  const d = Math.max(0, dejaVerse);
+  let auDessus = Number.POSITIVE_INFINITY;
+  let limiteAuDessus: number | null = null;
   disponiblesCumules.forEach((dispo, i) => {
-    const plafond = (dispo - reserve) / (i + 1);
-    if (plafond < montant) {
-      montant = plafond;
-      moisLimitant = i;
+    const plafond = (dispo - reserve + d) / (i + 1);
+    if (plafond < auDessus) {
+      auDessus = plafond;
+      limiteAuDessus = i;
     }
   });
+  if (!Number.isFinite(auDessus)) return rien;
 
-  if (!Number.isFinite(montant) || montant <= 0) {
-    return { montant: euros(0), moisLimitant: null };
+  let montant = auDessus;
+  let moisLimitant: number | null = limiteAuDessus;
+  if (auDessus < d) {
+    // Sous le déjà versé : le mois courant n'exige que la réserve, les
+    // suivants leur part, et le déjà versé plafonne (au-delà, c'est l'autre
+    // branche, qui vient d'échouer).
+    if ((disponiblesCumules[0] ?? 0) < reserve) return rien;
+    montant = d;
+    disponiblesCumules.forEach((dispo, i) => {
+      if (i === 0) return;
+      const plafond = (dispo - reserve) / i;
+      if (plafond < montant) {
+        montant = plafond;
+        moisLimitant = i;
+      }
+    });
   }
+
+  if (montant <= 0) return rien;
   return { montant: euros(Math.floor(montant)), moisLimitant };
+}
+
+/**
+ * Ce que le mois en cours attend encore de versement à soi : le tenable,
+ * moins ce qui est déjà parti — jamais moins que rien.
+ *
+ * Même règle que les dépenses (`depensesRestantesDuMois`), pour la même
+ * raison : le départ a déjà payé ce qui est sorti. Le 10 juin, 1 000 € versés
+ * sur 1 927 € de tenable n'en laissent que 927 à verser ; le tableau
+ * écrivait 2 843 € pour juin — le versé, plus un tenable entier.
+ */
+export function versementRestantDuMois(tenable: Euros, dejaVerse: Euros): Euros {
+  return euros(Math.max(0, tenable - Math.max(0, dejaVerse)));
 }
 
 /**
@@ -200,7 +254,7 @@ export function depensesRestantesDuMois(moyenne: Euros, dejaPayees: Euros): Euro
 export function projeterDisponible(
   {
     depart, reserve, entrees, tauxDeCharges, depensesMensuelles, depensesPremierMois,
-    soldeDepart, chargesPayees, sansVersementTenable
+    dejaVerseCeMois, soldeDepart, chargesPayees, sansVersementTenable
   }: {
     readonly depart: Euros;
     readonly reserve: Euros;
@@ -212,6 +266,11 @@ export function projeterDisponible(
      * payé une part (voir `depensesRestantesDuMois`). Absent : la moyenne.
      */
     readonly depensesPremierMois?: Euros;
+    /**
+     * Ce qu'on s'est déjà versé dans le PREMIER mois : le départ l'a déjà
+     * payé (voir `versementSoutenable`). Absent : rien.
+     */
+    readonly dejaVerseCeMois?: Euros;
     /** Le solde du compte aujourd'hui : sans lui, la projection ne dit que le disponible. */
     readonly soldeDepart?: Euros;
     /** Ce qui quitte le compte pour le dû, mois par mois, aligné sur `entrees`. */
@@ -242,7 +301,11 @@ export function projeterDisponible(
 
   const { montant, moisLimitant } = sansVersementTenable === true
     ? { montant: euros(0), moisLimitant: null }
-    : versementSoutenable(sansVersement.map((d) => euros(d)), reserve);
+    : versementSoutenable(sansVersement.map((d) => euros(d)), reserve, dejaVerseCeMois);
+  // Ce qui sort encore pour soi, du départ à la fin de chaque mois : le
+  // premier mois n'attend que le reste de son versement.
+  const resteCeMois = versementRestantDuMois(montant, dejaVerseCeMois ?? euros(0));
+  const verseDepuisLeDepart = (i: number): number => resteCeMois + montant * i;
 
   /* Le solde suit les mêmes mouvements que le disponible, sauf la charge :
      elle n'en sort qu'à l'échéance. Le dû se déduit des deux, il ne se
@@ -250,8 +313,10 @@ export function projeterDisponible(
   let solde: number | null = soldeDepart ?? null;
   const mois = detail.map(({ entree, charges }, i) => {
     const payees = chargesPayees?.[i] ?? 0;
-    const avecVersement = (sansVersement[i] ?? 0) - montant * (i + 1);
-    if (solde !== null) solde += entree.encaissements + (entree.tva ?? 0) - payees - depensesDu(i) - montant;
+    const avecVersement = (sansVersement[i] ?? 0) - verseDepuisLeDepart(i);
+    if (solde !== null) {
+      solde += entree.encaissements + (entree.tva ?? 0) - payees - depensesDu(i) - (i === 0 ? resteCeMois : montant);
+    }
     return {
       mois: entree.mois,
       encaissements: entree.encaissements,
@@ -261,7 +326,7 @@ export function projeterDisponible(
       depenses: depensesDu(i),
       sansVersement: euros(Math.round(sansVersement[i] ?? 0)),
       avecVersement: euros(Math.round(avecVersement)),
-      verseCumule: euros(montant * (i + 1)),
+      verseCumule: euros(verseDepuisLeDepart(i)),
       chargesPayees: euros(Math.round(payees)),
       solde: solde === null ? null : euros(Math.round(solde)),
       du: solde === null ? null : euros(Math.round(solde - avecVersement))

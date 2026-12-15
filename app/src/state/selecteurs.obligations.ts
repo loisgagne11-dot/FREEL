@@ -10,6 +10,7 @@
  * module ne fait que les appliquer aux faits.
  */
 
+import { AUTOLIQUIDEE_EXPLIQUEE } from '../domain/calculs/autoliquidation.libelle';
 import { type DateISO, type Euros, type Mois, type Resolution, dateISO, euros, moisDe } from '../domain/types';
 import { type Echeance, exerciceDe } from '../domain/calculs/provisions';
 import { voletAProvisionner } from '../domain/calculs/provisions';
@@ -629,7 +630,7 @@ function tva(faits: Faits, depuis: Mois, jusquA: Mois, aujourdhui: DateISO): rea
       ca3(
         m, [m],
         'TVA sur un achat hors de France',
-        `Autoliquidée : tu la déclares et la paies toi-même, à la place du fournisseur étranger · `
+        `Autoliquidée : ${AUTOLIQUIDEE_EXPLIQUEE} · `
           + `CA3 (déclaration de TVA) ${deMois(m)} ${m.slice(0, 4)}, au titre de ce seul mois · mois du paiement retenu pour celui `
           + 'de la prestation',
         montantDeLaCase32(faits, d, `${m}-01` as DateISO, finDuMois(m), aujourdhui,

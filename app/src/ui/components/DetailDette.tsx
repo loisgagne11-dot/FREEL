@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { AUTOLIQUIDEE_EXPLIQUEE } from '../../domain/calculs/autoliquidation.libelle';
 import type { DetailDette, LigneDette, StatutLigneDette } from '../../domain/calculs/detailDette';
 import { enregistrerPaiement } from '../../state/ecritures.echeances';
 import { dateDuJour } from '../../state/selecteurs';
@@ -99,7 +100,7 @@ export function PanneauDetailDette({ detail }: { readonly detail: DetailDette })
           elle ne s'y ajoute pas. Pas de date : aucune n'est connue. */}
       {detail.tvaAutoliquidee !== null && detail.tvaAutoliquidee.statut !== 'refuse' && (
         <p className={styles.provisionIr} role="status">
-          dont TVA autoliquidée sur tes achats de services dans l’Union&nbsp;:{' '}
+          dont TVA autoliquidée sur tes achats de services dans l’Union ({AUTOLIQUIDEE_EXPLIQUEE})&nbsp;:{' '}
           <strong><Montant>{eur(detail.tvaAutoliquidee.valeur)}</Montant></strong>
           {' '}— date de dépôt à confirmer auprès de ton service des impôts
         </p>

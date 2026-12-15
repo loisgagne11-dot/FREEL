@@ -271,7 +271,21 @@ PR #420, en brouillon, branche `-lot70`. La session est la dernière de la lign�
   - T2 : détail du mois de la carte Rémunération ;
   - T3 : Synthèse ;
   - T4 : « Ton année », noms.
-- **En cours, T5** :
+- **T5 ✅** :
+  - le tenable tient compte du versement déjà fait dans le mois (option B), sans effet sur la démonstration ;
+  - P6 : le TJM de l'objectif (314 € sur la démonstration) ;
+  - « À faire » ne dit le retard qu'une fois, et son compteur égale les lignes affichées ;
+  - la grille du Pilote est en trois rangées au-dessus de 900 px ;
+  - `DetailDette` explique l'autoliquidation, par un libellé unique ;
+  - le fond du champ d'impôt.
+- **Ouvert par T5** : la salutation du Pilote (« cinq décisions ») ne compte plus comme le compteur (« 6 à traiter »).
+- **P11, à soumettre au propriétaire** :
+  - les noms de la vue semaine à 390 ;
+  - les séparateurs de milliers dans les champs ;
+  - ce que compte le titre d'Obligations ;
+  - l'en-tête de « Le flux du mois » ;
+  - les cartes de l'Analyse hors maquette.
+- **Était en cours, T5** :
   - le tenable au mois 0, option B : V×(i+1) − min(V, d) ≤ D_i − R ;
   - P6, le TJM de l'objectif ;
   - le retard compté deux fois dans « À faire » ;

@@ -20,6 +20,7 @@ import { type NatureDette, type VentilationProvisions, estPayee } from '../domai
 import type { ResultatTresorerie } from '../domain/calculs/tresorerie';
 import type { SortieDeCharge } from '../domain/calculs/sortiesDeCharges';
 import { decalerMois } from '../domain/calculs/periode';
+import { versementRestantDuMois } from '../domain/calculs/projectionSolde';
 import { type Franchissement, franchissementPrevu } from '../domain/calculs/allure';
 import {
   type FranchissementPipeline, franchissementParLePipeline, joursAPoserSousLeSeuil, joursFacturablesAvantSeuil,
@@ -345,11 +346,13 @@ function moisPrevus(faits: Faits, p: EtatProjection, maintenant: Date): readonly
       impotMisDeCote: euros(0),
       autresSorties: euros(0),
       chargesActivite: somme([m.chargesPayees, m.depenses]),
-      pourToi: v
+      // Le mois courant n'attend que le reste du tenable : le versé est
+      // « arrivé », et la projection l'a déjà retiré du départ.
+      pourToi: courant ? versementRestantDuMois(v, dejaArrive.pourToi) : v
     };
     const arrive = courant ? dejaArrive : null;
     const autres = arrive === null ? euros(0) : euros(arrive.impotMisDeCote + arrive.autresSorties);
-    const pourToi = euros(v + (arrive?.pourToi ?? 0));
+    const pourToi = euros(attendu.pourToi + (arrive?.pourToi ?? 0));
     const chargesActivite = euros(attendu.chargesActivite + (arrive?.chargesActivite ?? 0));
     return {
       mois: m.mois,

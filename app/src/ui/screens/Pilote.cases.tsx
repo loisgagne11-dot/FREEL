@@ -121,21 +121,31 @@ export function Cases({ sujets }: { readonly sujets: readonly SujetATraiter[] | 
       </div>
     );
   }
+  /* Au bureau, trois rangées nommées (`grilleBureau`) : « Ton année », la plus
+     haute, couvre les deux premières à droite, en face de « douze mois » puis
+     d'« À déclarer, à payer ». Posée seule sur la première rangée, elle
+     laissait ≈ 250 px de vide sous « douze mois » à 1 440 px depuis qu'elle a
+     grandi (lot 70). « Cette semaine » reste à gauche sous les échéances (planche
+     `pilote-semaine` : « où la colonne s'arrête plus tôt que celle
+     d'“À faire” »), « À faire » à droite sous « Ton année ».
+     Les cases restent dans l'ordre de lecture des rangées — douze mois, ton
+     année, échéances, semaine, à faire — et c'est cet ordre que suit le Tab :
+     deux piles en colonnes auraient fait passer « Ton année » après « Cette
+     semaine ». */
   return (
-    <div className={styles.grille}>
-      <CaseDouzeMois t={t} />
-      {annee}
-      {/* « Cette semaine » sous « À déclarer, à payer », dans la même colonne :
-          posée comme cinquième case, elle tomberait sous la plus haute des deux
-          (« À faire ») et laisserait un trou à gauche (planche du lot 44). */}
-      <div className={styles.pile}>
-        <CaseEcheances />
-        <CaseSemaine />
-      </div>
+    <div className={`${styles.grille} ${styles.grilleBureau}`}>
+      <div className={styles.zDouze}><CaseDouzeMois t={t} /></div>
+      <div className={`${styles.cellule} ${styles.zAnnee}`}>{annee}</div>
+      <div className={styles.zEcheances}><CaseEcheances /></div>
+      <div className={styles.zSemaine}><CaseSemaine /></div>
       {/* Une cellule à part : la carte des décisions porte une règle de page
           (`grid-column: 1 / -1`, d'avant le lot 52) qui la sortirait de la
           grille et laisserait un trou à côté des échéances. */}
-      {aFaire}
+      <div className={`${styles.cellule} ${styles.zAFaire}`}>
+        <Suspense fallback={<section className={styles.case} aria-busy="true" />}>
+          <ATraiter sujets={sujets} passageTvaPrevu={t.passageTvaPrevu} />
+        </Suspense>
+      </div>
     </div>
   );
 }

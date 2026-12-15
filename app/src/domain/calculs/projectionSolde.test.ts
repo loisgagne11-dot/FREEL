@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { euros, mois } from '../types';
 import type { EntreeMois } from './projectionSolde';
 import {
-  depensesMensuellesMoyennes, depensesRestantesDuMois, projeterDisponible, versementSoutenable
+  depensesMensuellesMoyennes, depensesRestantesDuMois, projeterDisponible, versementRestantDuMois, versementSoutenable
 } from './projectionSolde';
 
 const entree = (m: string, montant: number): EntreeMois => ({
@@ -295,5 +295,90 @@ describe('les dépenses du mois entamé', () => {
     expect(p.mois.map((m) => m.sansVersement)).toEqual([9_950, 9_650]);
     expect(p.mois.map((m) => m.solde)).toEqual([11_950, 11_650]);
     expect(p.mois.map((m) => m.du)).toEqual([2_000, 2_000]);
+  });
+});
+
+/**
+ * LE VERSEMENT DÉJÀ PARTI CE MOIS.
+ *
+ * Le départ est le disponible d'aujourd'hui : un versement fait le 5 en est
+ * déjà sorti. Exiger encore un versement entier au mois courant le retirait
+ * deux fois — le 10 juin, 1 000 € versés faisaient baisser le tenable de
+ * 1 927 € à 1 843 €, et le tableau écrivait 2 843 € « pour toi » en juin.
+ * Si la règle sautait, se verser son tenable ferait baisser son tenable.
+ */
+describe('le versement déjà fait dans le mois entamé', () => {
+  const trois = [euros(6000), euros(6000), euros(6000)];
+
+  it('n’est pas exigé une seconde fois : le mois courant n’attend que le reste', () => {
+    // 6 000 € au-dessus de la réserve sur trois mois, 1 000 € déjà versés :
+    // 3 V − 1 000 ≤ 6 000, soit 2 333 € — et non 2 000 € comme sans rien.
+    expect(versementSoutenable(trois, euros(0)).montant).toBe(2000);
+    expect(versementSoutenable(trois, euros(0), euros(1000)).montant).toBe(2333);
+  });
+
+  it('au-delà du tenable, le déjà versé couvre le mois et les suivants gardent leur part', () => {
+    // 5 000 € déjà versés : le mois courant n'attend plus rien, et les deux
+    // suivants se partagent ce qui reste, 3 000 € chacun.
+    const { montant, moisLimitant } = versementSoutenable(trois, euros(0), euros(5000));
+    expect(montant).toBe(3000);
+    expect(moisLimitant).toBe(2);
+  });
+
+  it('ne rattrape pas un mois courant déjà sous la réserve', () => {
+    // Juin finit 1 000 € sous la réserve : aucun versement ne l'y remonte, et
+    // le déjà versé ne fabrique pas un tenable de 3 500 € pour la suite.
+    const r = versementSoutenable([euros(1000), euros(9000), euros(9000)], euros(2000), euros(5000));
+    expect(r.montant).toBe(0);
+    expect(r.moisLimitant).toBeNull();
+  });
+
+  it('rend le plus grand versement qui tienne chaque mois, déjà versé déduit du premier', () => {
+    // Contre une recherche par dichotomie, sur des disponibles tirés au sort :
+    // la forme directe ne doit ni dépasser la contrainte, ni la laisser lâche
+    // de plus d'un euro (l'arrondi vers le bas).
+    let graine = 7;
+    const hasard = (): number => { graine = (graine * 16807) % 2147483647; return graine / 2147483647; };
+    for (let essai = 0; essai < 300; essai++) {
+      const n = 1 + Math.floor(hasard() * 12);
+      const dispos = Array.from({ length: n }, () => euros(Math.round(hasard() * 40_000 - 5_000)));
+      const reserve = euros(Math.round(hasard() * 5_000));
+      const deja = euros([0, 500, 2_000, 8_000][essai % 4] ?? 0);
+      const tient = (v: number): boolean => dispos.every((d, i) => v * (i + 1) - Math.min(v, deja) <= d - reserve);
+      let bas = 0, haut = 1e6;
+      if (!tient(0)) haut = 0;
+      for (let k = 0; k < 80 && haut > 0; k++) { const m = (bas + haut) / 2; if (tient(m)) bas = m; else haut = m; }
+      const attendu = haut === 0 ? 0 : Math.floor(bas);
+      const { montant } = versementSoutenable(dispos, reserve, deja);
+      expect(Math.abs(montant - attendu), `essai ${essai}`).toBeLessThanOrEqual(1);
+      if (montant > 0) expect(tient(montant), `essai ${essai}`).toBe(true);
+    }
+  });
+
+  it('le reste à verser ce mois vaut le tenable moins le versé, jamais moins que rien', () => {
+    expect(versementRestantDuMois(euros(1927), euros(1000))).toBe(927);
+    expect(versementRestantDuMois(euros(1884), euros(2400))).toBe(0);
+    expect(versementRestantDuMois(euros(1927), euros(0))).toBe(1927);
+  });
+
+  it('versé en milieu de mois, laisse le point bas sur la réserve et le dû inchangé', () => {
+    const projette = (deja: number) => projeterDisponible({
+      depart: euros(8000), reserve: euros(2000),
+      entrees: [entree('2026-06', 0), entree('2026-07', 0), entree('2026-08', 0)],
+      tauxDeCharges: 0, depensesMensuelles: euros(0), dejaVerseCeMois: euros(deja),
+      soldeDepart: euros(9000), chargesPayees: [euros(0), euros(0), euros(0)]
+    });
+    const avant = projette(0);
+    const apres = projette(1000);
+    expect(apres.versementMensuel).toBe(2333);
+    // Juin n'attend plus que 1 333 € : le reste du versement, pas un entier.
+    expect(apres.mois.map((m) => m.verseCumule)).toEqual([1333, 3666, 5999]);
+    expect(apres.mois[0]?.avecVersement).toBe(6667);
+    expect(apres.mois[0]?.solde).toBe(7667);
+    // La contrainte serrée : le point bas retombe sur la réserve, à l'arrondi près.
+    expect(apres.pointBas?.montant).toBeGreaterThanOrEqual(2000);
+    expect(apres.pointBas?.montant).toBeLessThanOrEqual(2002);
+    // Le versement n'est pas une charge : le dû ne bouge pas.
+    expect(apres.mois.map((m) => m.du)).toEqual(avant.mois.map((m) => m.du));
   });
 });

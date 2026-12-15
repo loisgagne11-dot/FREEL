@@ -183,6 +183,17 @@ describe('les cartes de l’Analyse', () => {
     expect(texte(c)).toMatch(/≈ 4 435 €/u);
   });
 
+  /* P6 : le TJM qui tient l'objectif, à côté du plancher — et rien sans objectif. */
+  it('dit le TJM pour ton objectif, et le tait sans objectif saisi', async () => {
+    ouvrir();
+    const c = await carte('CA cible et TJM plancher');
+    expect(texte(c)).toMatch(/TJM pour ton objectifce qu’il faut pour atteindre 4 435 € nets par mois.*314 €/u);
+    cleanup();
+    useFaits.setState({ faits: { ...DEMO, objectifCaAnnuel: null } });
+    ouvrir();
+    expect(texte(await carte('CA cible et TJM plancher'))).not.toMatch(/TJM pour ton objectif/u);
+  });
+
   it('dessine le réalisé et l’encaissé, février repris de ses factures', async () => {
     ouvrir();
     const c = await carte('Chiffre d’affaires réalisé et encaissé');

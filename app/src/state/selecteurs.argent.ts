@@ -491,6 +491,9 @@ export function etatProjection(
       depensesMensuelles: depenses ?? euros(0),
       // Le départ a déjà payé les dépenses du mois : il n'en reste que le reste.
       depensesPremierMois: depensesRestantesDuMoisCourant(faits, m0, depenses) ?? euros(0),
+      // Et le versement à soi du mois, s'il est parti : même lecteur que le
+      // détail du mois de la Rémunération, pour qu'un seul « déjà versé » existe.
+      dejaVerseCeMois: remunerationDuMois(faits, m0),
       soldeDepart: pilote.tresorerie.solde,
       chargesPayees: sorties.map(totalDesSorties),
       sansVersementTenable: pilote.foyerIncomplet !== null

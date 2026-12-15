@@ -4,7 +4,7 @@ import { dateDuJour } from '../../state/selecteurs';
 import {
   type Anciennete, beneficeNetDeLAnnee, comparaisonAnPasse, encoursParAnciennete
 } from '../../state/selecteurs.analyse';
-import { joursNecessaires, journeeFacturee, objectifEnNet, tarifPlancher } from '../../state/selecteurs.analyse.besoin';
+import { joursNecessaires, journeeFacturee, objectifEnNet, tarifPlancher, tarifPourObjectif } from '../../state/selecteurs.analyse.besoin';
 import { poidsParClientEntre, previsionDuMoisParMission, rapportParMissionEntre } from '../../state/selecteurs.activite';
 import {
   type Bornes, type Periode, bornesDeLaPeriode, exerciceDeLaPeriode, moisDessines
@@ -345,6 +345,7 @@ function CarteBesoin({ telephone }: { readonly telephone: boolean }) {
   const j = useMemo(() => joursNecessaires(faits), [faits]);
   const plancher = useMemo(() => tarifPlancher(faits), [faits]);
   const objectif = useMemo(() => objectifEnNet(faits), [faits]);
+  const pourObjectif = useMemo(() => tarifPourObjectif(faits), [faits]);
   const annee = Number(dateDuJour().slice(0, 4));
   const benefice = useMemo(() => beneficeNetDeLAnnee(faits, annee), [faits, annee]);
   const parMois = benefice.statut === 'refuse' ? null : benefice.valeur.composition.benefice / benefice.valeur.mois;
@@ -391,6 +392,19 @@ function CarteBesoin({ telephone }: { readonly telephone: boolean }) {
           </span>
           {plancher.statut !== 'refuse' && <span className={st.liValeur}><Montant>{eur(plancher.valeur.tarif)}</Montant></span>}
         </li>
+        {/* Absente sans objectif (planche P6) : la ligne suivante dit déjà où
+            le fixer, et un tarif pour un objectif qui n'existe pas n'en est pas un. */}
+        {pourObjectif.statut !== 'refuse' && (
+          <li className={st.li}>
+            <span className={st.liNom}>TJM pour ton objectif
+              <small>ce qu’il faut pour atteindre <Montant>{eur(pourObjectif.valeur.netParMois)}</Montant> nets par mois
+                {!telephone && <>, sur les mêmes {formaterJours(pourObjectif.valeur.joursFacturables)} jours facturables</>}</small>
+            </span>
+            <span className={st.liValeur}>
+              <Montant>{pourObjectif.statut === 'hypothese' ? <>≈&nbsp;</> : null}{eur(pourObjectif.valeur.tarif)}</Montant>
+            </span>
+          </li>
+        )}
         <li className={st.li}>
           <span className={st.liNom}>Ton objectif, en net
             <small>{objectif.statut === 'refuse' ? objectif.motif

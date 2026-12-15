@@ -20,3 +20,9 @@
   .v { font-size: 17px; }
   .attente { min-height: 555px; }
 }
+/* Entre le téléphone et le bureau, une colonne large : la case y fait
+   de 468 (900 px) à 486 px (800), pas les 555 du téléphone — la case
+   chargée faisait remonter tout le bas de la page de 70 à 90 px. */
+@media (min-width: 761px) and (max-width: 900px) {
+  .attente { min-height: 478px; }
+}
