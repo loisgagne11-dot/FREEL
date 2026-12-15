@@ -25,5 +25,7 @@ describe('le héros tant que la provision d’impôt est en route (lot 70)', () 
     expect(container.textContent).not.toMatch(/€/u);
     expect(container.textContent).toContain('droite');
     expect(container.querySelector('section')?.getAttribute('aria-busy')).toBe('true');
+    // Sans la phrase, une case vide se lit comme « rien à te verser ».
+    expect(container.textContent).toContain('Calcul en cours…');
   });
 });

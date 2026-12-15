@@ -557,7 +557,7 @@ un test nommé, prouvé par mutation.
 | Impôt de l'activité | Provision et comparateur VL | Prorata au taux moyen dans la provision, surcroît dans le comparateur | Surcroît (taux marginal) partout, une seule fonction — décision du propriétaire |
 | Enveloppe URSSAF / impôt | Argent → enveloppes, donut | CFP (0,2 %) rangée en impôt | CFP dans sa propre enveloppe ; URSSAF + CFP = ce que demande la déclaration |
 | « N périodes à déclarer » | Pilote, Santé, échéancier | Pilote : périodes à zéro comprises ; échéancier : seulement avec encaissement | Une seule règle ; l'échéancier dit « à déclarer à zéro » |
-| « N à traiter » | Barre du haut | Somme des quantités (« 5 ») | Nombre de sujets (« 2 »), comme la salutation et les badges |
+| « N à traiter » | Barre du haut | Somme des quantités (« 5 ») | Nombre de sujets (« 2 »), comme les badges. *Lot 70 : la carte « À faire » du Pilote et la salutation comptent désormais les lignes affichées (`lignesDuAFaire`)* |
 | TJM net, capacité de versement | Activité, Argent → performance | « net de cotisations et impôt » | « avant impôt sur le revenu » au barème |
 
 **Non fait, reporté au lot 7** : le même montant s'affiche encore en k€ avec
@@ -1661,6 +1661,7 @@ Faux, à corriger dans ce lot :
 | T3 ✅ | Retour du propriétaire : les informations de base (CA HT cumulé, CA prévu, ce qui reste, la déclaration à faire, la vision sur deux ans pour un banquier) ne se trouvent pas facilement | Écran **Synthèse**, nouveau. Il porte : CA à date, CA prévu, ce qui reste tout payé et son équivalent par mois entier, prochaine déclaration, cumul et N−1 (sans pourcentage après une année de création), poids des clients, carnet signé, couverture, délai médian, encours et retard, disponible, tenable, autonomie, jauges plafond et TVA, table sur deux ans, barres mensuelles avec leur moyenne, mois le plus bas, **repère HCSF** (avant impôt, toujours ◇). Aucun calcul concurrent : chaque ligne lit un sélecteur existant |
 | T4 ✅ | Les cinq indicateurs demandés au Pilote (P1), l'encours et la TVA prévue (P4, P5), les périodes et les noms (P2, P3, P7), le jargon (P8) | Pilote : nouvelle case « Ton année » (CA HT encaissé et projeté, résultat net après impôt à date et projeté ◇, N−1 par `progressionSurLAnPasse`, source unique avec la Synthèse) ; dans « À faire », encours HT avec le retard et TVA due dès <mois> ◇. Libellés : « Tenable chaque mois », « À encaisser (HT) », « CA du mois », « TJM plancher — couvre ton besoin ». P6 (TJM pour l'objectif) n'est pas fait : il n'a pas de sélecteur |
 | T5 ✅ | Le tenable comptait deux fois un versement à soi déjà fait dans le mois ; P6 absent ; retard dit deux fois dans « À faire » | `versementSoutenable(dispos, reserve, dejaVerse)` : V×(i+1) − min(V, d) ≤ D_i − R, avec d lu par `remunerationDuMois` (au 10/06 avec 1 000 € déjà versés : 1 843 → 1 927 €). Nouveau nombre **TJM pour ton objectif** (mêmes jours que le plancher, refus sans objectif). Compteur de « À faire » = lignes affichées. Neuf mutations |
+| Salutation ✅ | « cinq décisions t'attendent » au-dessus de « 6 à traiter » | Salutation : « N choses à faire », N = lignes de « À faire » (`lignesDuAFaire`, remontée de la carte différée ; « Bonjour Camille. » tant qu'elle n'est pas chargée). Mutation tenue |
 
 ### Lisibilité — ce que la planche doit trancher
 

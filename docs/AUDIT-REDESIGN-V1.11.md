@@ -2117,7 +2117,7 @@ Notes pour le prochain contrôleur : la scène `tvaFixee` (et `declarerRefus`) t
 | Écran | Ce qui change à l'écran | Maquette |
 |---|---|---|
 | Synthèse (nouvel écran) | Quatre réponses, CA mois par mois, clients, futur signé, solidité, « Sur deux ans », repère HCSF ; impression | `synthese` (validée le 14/12). Écarts : pas d'entrée au menu, pas de barres pour les mois à venir, un seul bouton d'impression |
-| Pilote | Case « Ton année » ; « À faire » porte l'encours et la TVA prévue, retard dit une fois ; grille en trois rangées au-dessus de 900 px ; lien « Synthèse de l'année » | `indicateurs` (validée le 14/12) |
+| Pilote | Case « Ton année » ; « À faire » porte l'encours et la TVA prévue, retard dit une fois ; grille en trois rangées au-dessus de 900 px ; lien « Synthèse de l'année » ; salutation « N choses à faire » (lignes de « À faire ») | `indicateurs` (validée le 14/12) |
 | Trésorerie, Analyse › Année | Barres : charges de l'activité seules, arrivé plein, attendu hachuré ; détail du mois Arrivé / Attendu, « Versé à toi » ; titre « Tenable chaque mois » | `indicateurs` |
 | Analyse › Rémunération | Mois touchables, détail « Versements de <mois> », ligne des moyennes | — **sans maquette, à soumettre au propriétaire** |
 | Analyse › CA cible | « TJM plancher — couvre ton besoin », « TJM pour ton objectif » | `indicateurs` |

@@ -168,7 +168,7 @@ Le propriétaire a validé le 14/12 les deux planches (`indicateurs.html`, `synt
 3. **Dépenses du mois en cours : double compte.** La moyenne entière s'ajoute à ce qui est déjà payé ce mois-ci. Dans le graphe, l'attendu vaut max(0, moyenne − déjà payé). Corriger aussi `projeterDisponible` change le tenable : conseiller d'abord.
    - **T1 ✅ FAIT (b1e4b61).** `chargesActivite` (sans `pourToi`), `arrive` et `attendu` sur `MoisDeTresorerie` ; plein / hachuré ; détail Arrivé / Attendu, « Versé à toi », « en retard ». `sorties`, disponible et tenable inchangés, figés par `selecteurs.tresorerie.flux.test.ts`.
    - **T1 bis ✅.** Le conseiller a validé la correction : une source unique pour le reste attendu des dépenses du mois courant, lue par `projeterDisponible` ET `moisPrevus` ; `sorties` du mois courant = arrivé + reste attendu. **Le tenable de la démonstration baisse moins** (l'écart vaut le déjà payé du mois, plafonné à la moyenne) : les gels se réécrivent délibérément. Démonstration au 10/06 : tenable 1 921 → **1 927 €**, point bas 2 471 → 2 474 €, disponible sans versement +75 € chaque mois ; au 14/12, rien ne bouge (décembre n'a rien payé). Analyse au 14/12 : dépenses à venir 0 → 99 €. Une seule règle, `depensesRestantesDuMois` (`projectionSolde.ts`). `entrees` et `sorties` du mois courant = arrivé + attendu.
-   - **Reste, même famille** : « pour toi » est compté deux fois au mois 0 si un versement à soi est déjà sorti ce mois-ci (sans effet sur la démonstration). À traiter avec T2, qui touche aux versements.
+   - ~~Reste, même famille : « pour toi » compté deux fois au mois 0~~ → corrigé par T5 (option B).
    - Non bloquant, « laid », d'avant le lot : `--c-impot` et `--c-cfe` se confondent dans le thème calme (ΔE 14,8 < 15). À voir au contrôle visuel : la pastille hachurée de 4 px des mois futurs (75 € de dépenses moyennes) et la vue Année de l'Analyse.
 4. **T2 : ne rien deviner du libellé** (règle de sécurité 2).
    - **T2 ✅ (code ; dessin à soumettre au propriétaire, pas de maquette pour le détail).** Toucher un mois vécu ouvre « Versements de <mois> » (module à la demande) : versements comptés avec leur origine, « Ajouter un versement » si aucun relevé ne couvre le mois, débits non tranchés avec deux gestes jamais précochés, garde de doublon ±5 jours (`remplacerSaisieParLeReleve`, une écriture). Moyennes sous le graphe (démonstration au 10/06 : capacité 3 028 € sur 5 mois terminés, versé 2 300 € sur 3 mois connus). Neuf mutations. Restent : « pour toi » compté deux fois au mois 0 ; ◇ sur la moyenne quand un taux est `hypothese` ; « 0 € versés » au lieu d'« inconnu » pour un mois sans relevé ni saisie (d'avant le lot).
@@ -191,12 +191,12 @@ Le propriétaire a validé le 14/12 les deux planches (`indicateurs.html`, `synt
    - Le taux vit dans un barème daté et sourcé, sinon `hypothese`. Sinon, ne rien afficher.
 7. **T4 : renommer au cas par cas, jamais au `sed`.**
    - **T4 ✅ (en partie).** Case « Ton année » au Pilote, chargée à la demande. « À faire » porte l'encours HT et la TVA prévue. L'occupation dit sa période. Jargon expliqué : CA3, DES, autoliquidée. Dix renommages, chacun décidé au cas par cas. « Déclarations à jour » ne se tait plus que pour une étape échue. Restent :
-     - le point 8 (« pour toi » compté deux fois au mois 0, dans la contrainte même du tenable) ;
+     - ~~le point 8~~ → T5 ✅ ;
      - P6, le TJM de l'objectif, qui n'a pas de sélecteur ;
      - « Disponible aujourd'hui », écarté parce qu'il collerait le même nom au héros du Pilote ;
-     - le retard compté deux fois dans « À faire » ;
+     - ~~le retard compté deux fois dans « À faire »~~ → T5 ✅ ;
      - un vide d'environ 250 px sous la case douze mois à 1440 ;
-     - « TVA autoliquidée » sans explication dans `DetailDette.tsx`. « Bénéfice » reste là où il désigne l'imposable, et « en attente » est aussi un statut de facture.
+     - ~~« TVA autoliquidée » sans explication dans `DetailDette.tsx`~~ → T5 ✅. « Bénéfice » reste là où il désigne l'imposable, et « en attente » est aussi un statut de facture.
    - La planche se contredit : « héros inchangé » d'un côté, « Disponible aujourd'hui » de l'autre. Garder le héros tel quel et renommer ailleurs.
    - Pour la progression N−1 : pas de pourcentage si `anPasse.debutActivite` n'est pas nul, et un refus sous douze mois d'activité.
    - Retirer l'exemple « + 12 % » des captures.
@@ -278,7 +278,8 @@ PR #420, en brouillon, branche `-lot70`. La session est la dernière de la lign�
   - la grille du Pilote est en trois rangées au-dessus de 900 px ;
   - `DetailDette` explique l'autoliquidation, par un libellé unique ;
   - le fond du champ d'impôt.
-- **Ouvert par T5** : la salutation du Pilote (« cinq décisions ») ne compte plus comme le compteur (« 6 à traiter »).
+- **Salutation du Pilote ✅ (af0a038)** : « Bonjour Camille — N choses à faire », N = les lignes de « À faire » (`lignesDuAFaire`, une source), comme la planche `indicateurs`.
+- **Restes de T2, non bloquants** : ◇ sur la capacité moyenne quand un taux est `hypothese` ; « 0 € versés » au lieu d'« inconnu » pour un mois sans relevé ni saisie (d'avant le lot).
 - **P11, à soumettre au propriétaire** :
   - les noms de la vue semaine à 390 ;
   - les séparateurs de milliers dans les champs ;
