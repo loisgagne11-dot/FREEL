@@ -90,7 +90,10 @@ export function DroiteDuHeros() {
 }
 
 /** Les quatre réponses : douze mois, ton année, échéances, à faire. */
-export function Cases({ sujets }: { readonly sujets: readonly SujetATraiter[] | null }) {
+export function Cases({ sujets, onLignesAFaire }: {
+  readonly sujets: readonly SujetATraiter[] | null;
+  readonly onLignesAFaire?: (nombre: number | null) => void;
+}) {
   const faits = useFaits((e) => e.faits);
   const t = useMemo(() => douzeMois(faits), [faits]);
   const telephone = useTelephone();
@@ -102,7 +105,7 @@ export function Cases({ sujets }: { readonly sujets: readonly SujetATraiter[] | 
   const aFaire = (
     <div className={styles.cellule}>
       <Suspense fallback={<section className={styles.case} aria-busy="true" />}>
-        <ATraiter sujets={sujets} passageTvaPrevu={t.passageTvaPrevu} />
+        <ATraiter sujets={sujets} passageTvaPrevu={t.passageTvaPrevu} onNombre={onLignesAFaire} />
       </Suspense>
     </div>
   );
@@ -143,7 +146,7 @@ export function Cases({ sujets }: { readonly sujets: readonly SujetATraiter[] | 
           grille et laisserait un trou à côté des échéances. */}
       <div className={`${styles.cellule} ${styles.zAFaire}`}>
         <Suspense fallback={<section className={styles.case} aria-busy="true" />}>
-          <ATraiter sujets={sujets} passageTvaPrevu={t.passageTvaPrevu} />
+          <ATraiter sujets={sujets} passageTvaPrevu={t.passageTvaPrevu} onNombre={onLignesAFaire} />
         </Suspense>
       </div>
     </div>

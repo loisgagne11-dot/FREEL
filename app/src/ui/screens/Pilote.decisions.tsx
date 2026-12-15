@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import type { SujetATraiter } from '../../domain/calculs/aTraiter';
 import { formuler } from '../../domain/calculs/aTraiter.libelles';
 import type { Mois } from '../../domain/types';
@@ -38,10 +38,17 @@ import styles from './Pilote.module.css';
  * meilleure qu'on puisse donner.
  */
 export function ATraiter(
-  { sujets, passageTvaPrevu = null }: { sujets: readonly SujetATraiter[] | null; passageTvaPrevu?: Mois | null }
+  { sujets, passageTvaPrevu = null, onNombre }: {
+    sujets: readonly SujetATraiter[] | null;
+    passageTvaPrevu?: Mois | null;
+    /** Le nombre de lignes affichées, pour la salutation du Pilote : une seule source. */
+    onNombre?: ((nombre: number | null) => void) | undefined;
+  }
 ) {
   const faits = useFaits((e) => e.faits);
   const encours = useMemo(() => encoursParAnciennete(faits), [faits]);
+  const nombre = sujets === null ? null : lignesDuAFaire(sujets, encours, passageTvaPrevu).nombre;
+  useEffect(() => { onNombre?.(nombre); }, [onNombre, nombre]);
   // `null` : le calcul n'est pas chargé. Ni liste ni « Rien ne réclame ton
   // attention » — on ne sait pas encore, et dire le contraire serait faux.
   if (sujets === null) {

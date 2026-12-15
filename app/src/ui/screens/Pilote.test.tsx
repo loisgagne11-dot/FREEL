@@ -36,8 +36,8 @@ function semer(modif: Partial<Faits> = {}): void {
  */
 describe('la salutation', () => {
   it('nomme la personne et dit combien de décisions l’attendent, en lettres', () => {
-    expect(salutation('Camille', 2)).toBe('Bonjour Camille — deux décisions t’attendent.');
-    expect(salutation('Camille', 1)).toBe('Bonjour Camille — une décision t’attend.');
+    expect(salutation('Camille', 2)).toBe('Bonjour Camille — deux choses à faire.');
+    expect(salutation('Camille', 1)).toBe('Bonjour Camille — une chose à faire.');
   });
 
   it('salue sans nommer tant que le prénom manque, plutôt que de saluer l’entreprise', () => {
@@ -45,7 +45,7 @@ describe('la salutation', () => {
   });
 
   it('passe aux chiffres au-delà de dix', () => {
-    expect(salutation('Camille', 12)).toBe('Bonjour Camille — 12 décisions t’attendent.');
+    expect(salutation('Camille', 12)).toBe('Bonjour Camille — 12 choses à faire.');
   });
 
   it('lit le prénom saisi en Réglages', async () => {
@@ -120,6 +120,31 @@ describe('la composition du Pilote', () => {
       'Cette semaine',
       'À faire'
     ]);
+  });
+
+  /* La salutation et le compteur de « À faire » disent le même nombre : les
+     lignes affichées (`lignesDuAFaire`). Elle comptait les sujets et lisait
+     « cinq décisions t'attendent » au-dessus de « 6 à traiter ». */
+  it('salue avec le nombre de lignes que compte « À faire »', async () => {
+    // La démonstration : un encours en retard et un passage de TVA prévu, là
+    // où les lignes et les sujets ne tombent pas sur le même nombre.
+    useFaits.setState({ faits: completerFaits(JSON.parse(readFileSync(`${process.cwd()}/public/jeu-de-demonstration.json`, 'utf8')) as unknown) });
+    render(<Pilote />);
+    const titre = await screen.findByRole('heading', { name: /À faire.*\d+ à traiter/u });
+    const n = Number(/(\d+) à traiter/u.exec(titre.textContent ?? '')?.[1]);
+    expect(n).toBe(titre.closest('section')?.querySelectorAll('li').length);
+    const mots = ['zéro', 'une', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix'];
+    await screen.findByRole('heading', { level: 1, name: new RegExp(`${mots[n] ?? String(n)} choses? à faire`, 'u') });
+  });
+
+  it('aucun sujet mais un encours : une ligne, et la salutation ne dit pas « rien ne réclame »', () => {
+    useFaits.setState({ faits: completerFaits(JSON.parse(readFileSync(`${process.cwd()}/public/jeu-de-demonstration.json`, 'utf8')) as unknown) });
+    const nombre = vi.fn();
+    render(<ATraiter sujets={[]} onNombre={nombre} />);
+    expect(nombre).toHaveBeenLastCalledWith(1);
+    expect(screen.getByText(/1 à traiter/u)).toBeTruthy();
+    expect(screen.queryByText(/Rien ne réclame/u)).toBeNull();
+    expect(salutation('Camille', 1)).toBe('Bonjour Camille — une chose à faire.');
   });
 
   /* Lot 70 (P1, P7) : la case Activité devient « Ton année ». L'occupation dit
