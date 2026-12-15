@@ -329,7 +329,7 @@ it('totalise ce qui reste à rentrer, hors factures réglées', () => {
     })
   ]);
   rendre();
-  const tuile = screen.getByText('Reste à rentrer').closest('div') as HTMLElement;
+  const tuile = screen.getByText('À encaisser (HT)').closest('div') as HTMLElement;
   expect(tuile.textContent).toContain('1');
   expect(tuile.textContent).not.toContain('6');
 });
@@ -367,7 +367,7 @@ describe('grand nombre de factures', () => {
   it('totalise sur TOUTES les factures, pas sur celles affichées', () => {
     semer(beaucoup);
     rendre();
-    const tuile = screen.getByText('Reste à rentrer').closest('div') as HTMLElement;
+    const tuile = screen.getByText('À encaisser (HT)').closest('div') as HTMLElement;
     // 120 × 100 € = 12 000 €, quel que soit le nombre de lignes rendues.
     expect(tuile.textContent).toMatch(/12\s*000/u);
   });
@@ -933,7 +933,7 @@ describe('cycle de vie : envoyée, avec sa date', () => {
        recouvrement écrit son assiette, « 3 000 € » apparaît deux fois — et
        `getByText` échouait alors sur une ambiguïté qui n'apprend rien du reste
        à rentrer. */
-    expect(valeurDeLaTuile('Reste à rentrer')).toBe('3 000 €');
+    expect(valeurDeLaTuile('À encaisser (HT)')).toBe('3 000 €');
   });
 });
 

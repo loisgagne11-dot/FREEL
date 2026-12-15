@@ -891,7 +891,7 @@ export function Activite({ mois: moisChoisi, onMois }: ProprietesActivite = {}) 
                   </Info>
                 </h2>
 
-                <MoisEnChiffres chiffres={chiffres} />
+                <MoisEnChiffres chiffres={chiffres} mois={moisLong(mois)} />
               </section>
 
               <CraCard cras={cras} periode={moisLong(mois)} />

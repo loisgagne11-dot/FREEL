@@ -581,7 +581,7 @@ function DossierTva({ obligation: o, aujourdhui, onSaisir, onRegistre }: Proprie
           <Chiffre libelle="TVA collectée" precision="sur tes encaissements de la période" montant={dossier.collectee} />
           <Chiffre libelle="TVA déductible" precision="sur tes achats" montant={dossier.deductible} />
           {dossier.autoliquideeDue > 0 && (
-            <Chiffre libelle="TVA autoliquidée" precision="services achetés hors de France" montant={dossier.autoliquideeDue} />
+            <Chiffre libelle="TVA autoliquidée" precision="due par toi, l’acheteur, sur des services achetés hors de France" montant={dossier.autoliquideeDue} />
           )}
         </div>
       )}

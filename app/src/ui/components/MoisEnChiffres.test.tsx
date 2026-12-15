@@ -64,7 +64,7 @@ describe('les chiffres du mois', () => {
 
     // Juin 2026 compte cinq lundis : 5 j à 400 €.
     expect(screen.getByText('Jours travaillés').parentElement?.textContent).toContain('5');
-    expect(screen.getByText('CA généré').parentElement?.textContent).toContain(eur(2000));
+    expect(screen.getByText('CA du mois').parentElement?.textContent).toContain(eur(2000));
   });
 
   /**
@@ -97,8 +97,8 @@ describe('les chiffres du mois', () => {
     }));
     rendre({ conges: toutJuin });
 
-    expect(screen.getByText('Occupation').parentElement?.textContent).toContain('—');
-    expect(screen.getByText('Occupation').parentElement?.textContent).not.toContain('0 %');
+    expect(screen.getByText(/^Occupation/u).parentElement?.textContent).toContain('—');
+    expect(screen.getByText(/^Occupation/u).parentElement?.textContent).not.toContain('0 %');
   });
 
   // La jauge est une image : sans valeur à tracer, elle ne se dessine pas.

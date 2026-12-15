@@ -3,7 +3,6 @@ import { useTelephone } from '../useTelephone';
 import { enK, graduationsDe } from '../graduations';
 import type { SujetATraiter } from '../../domain/calculs/aTraiter';
 import type { Faits } from '../../state/schema';
-import { activiteDeLAnnee } from '../../state/selecteurs.activite.annee';
 import { type TresorerieDouzeMois, tresorerieDouzeMois } from '../../state/selecteurs.tresorerie';
 import { obligationsEntre } from '../../state/selecteurs.obligations';
 import { useFaits } from '../../state/store';
@@ -15,18 +14,22 @@ import { cheminMonotone } from '../components/courbe';
 import { Montant } from '../components/Montant';
 import { VerserSurMonCompte } from '../components/VerserSurMonCompte';
 import { FoyerAIncompleter } from '../components/FoyerAIncompleter';
-import { eur, formaterJours } from '../format';
-import { MOIS_COURTS, jourEtMoisLong, rangDuMois, titreDuCarnet } from './Activite.missions.titre';
+import { eur } from '../format';
+import { MOIS_COURTS, jourEtMoisLong, rangDuMois } from './Activite.missions.titre';
 import { aDeclarerAPayer, dateDe, etapeQuiAttend, montantLisible, pastilleDe } from './Obligations.lecture';
 import { signeAffiche } from './Obligations.signe';
 import { moisEtAnnee, moisSeul } from './Tresorerie.lecture';
 import styles from './Pilote.cases.module.css';
+import an from './Pilote.annee.module.css';
 import { CaseSemaine } from './Pilote.semaine';
 
 /** L'horizon de la liste d'Obligations : la case en montre le début, pas une autre liste. */
 const HORIZON_JOURS = 366;
 
 const ATraiter = lazy(() => import('./Pilote.decisions').then((m) => ({ default: m.ATraiter })));
+/* « Ton année » tire le résultat net — la provision d'impôt, l'attendu de
+   l'année : les autres cases ne l'attendent pas, et sa hauteur est réservée. */
+const CaseTonAnnee = lazy(() => import('./Pilote.annee').then((m) => ({ default: m.CaseTonAnnee })));
 
 /*
  * Un seul calcul des douze mois pour le héros ET pour la case : ils lisent le
@@ -86,15 +89,20 @@ export function DroiteDuHeros() {
   );
 }
 
-/** Les quatre réponses : douze mois, activité, échéances, à faire. */
+/** Les quatre réponses : douze mois, ton année, échéances, à faire. */
 export function Cases({ sujets }: { readonly sujets: readonly SujetATraiter[] | null }) {
   const faits = useFaits((e) => e.faits);
   const t = useMemo(() => douzeMois(faits), [faits]);
   const telephone = useTelephone();
+  const annee = (
+    <Suspense fallback={<section className={`${styles.case} ${an.attente}`} aria-busy="true" aria-label="Ton année" />}>
+      <CaseTonAnnee />
+    </Suspense>
+  );
   const aFaire = (
     <div className={styles.cellule}>
       <Suspense fallback={<section className={styles.case} aria-busy="true" />}>
-        <ATraiter sujets={sujets} />
+        <ATraiter sujets={sujets} passageTvaPrevu={t.passageTvaPrevu} />
       </Suspense>
     </div>
   );
@@ -106,7 +114,7 @@ export function Cases({ sujets }: { readonly sujets: readonly SujetATraiter[] | 
     return (
       <div className={styles.grille}>
         <CaseDouzeMois t={t} />
-        <CaseActivite />
+        {annee}
         <CaseEcheances />
         {aFaire}
         <CaseSemaine />
@@ -116,7 +124,7 @@ export function Cases({ sujets }: { readonly sujets: readonly SujetATraiter[] | 
   return (
     <div className={styles.grille}>
       <CaseDouzeMois t={t} />
-      <CaseActivite />
+      {annee}
       {/* « Cette semaine » sous « À déclarer, à payer », dans la même colonne :
           posée comme cinquième case, elle tomberait sous la plus haute des deux
           (« À faire ») et laisserait un trou à gauche (planche du lot 44). */}
@@ -205,66 +213,6 @@ function CaseDouzeMois({ t }: { readonly t: TresorerieDouzeMois }) {
               {i % 3 === (iAuj < 0 ? 0 : iAuj % 3) ? MOIS_COURTS[rangDuMois(`${m.mois}-01`)] : ''}
             </span>
           ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/*
- * La case Activité (lot 52 quater, planche validée le 6/12) : deux mesures sur
- * deux bases, jamais deux pourcentages côte à côte — le taux d'occupation à ce
- * jour (le fait sur l'ouvré), puis l'objectif de l'année en jours (fait + signé
- * sur ce qu'on vise), puis le chiffre d'affaires encaissé et projeté. Elle
- * mène à l'Analyse, où l'année se lit en détail.
- */
-function CaseActivite() {
-  const faits = useFaits((e) => e.faits);
-  const a = useMemo(() => activiteDeLAnnee(faits), [faits]);
-  const { occupation: occ, objectif: o } = a;
-  const date = jourEtMoisLong(a.aujourdhui, a.aujourdhui);
-  // La barre déborde au-delà de l'objectif : le « à trouver » disparaît, le reste se dit.
-  const total = Math.max(o.vises, o.faits + o.signes, 1);
-  return (
-    <section className={styles.case} aria-labelledby="case-activite">
-      <div className={styles.entete}>
-        <h2 id="case-activite" className={styles.titre}>Activité</h2>
-        <a className={styles.lien} href="#/activite/analyse">Analyse</a>
-      </div>
-      <p className={styles.lab}>Taux d’occupation, au {date}</p>
-      <div className={styles.occ}>
-        <p className={styles.grand}>{occ.taux === null ? '—' : `${Math.round(occ.taux * 100)} %`}</p>
-        <span className={styles.texte}>
-          {occ.taux === null ? 'Aucun jour ouvré encore.' : `${formaterJours(occ.travailles)} j sur ${formaterJours(occ.ouvrables)} j ouvrés`}
-        </span>
-      </div>
-      <div className={styles.sep} />
-      <p className={styles.lab}>Objectif {a.annee} · {formaterJours(Math.round(o.vises))} jours</p>
-      <div className={styles.barre} aria-hidden="true">
-        {o.faits > 0 && <i className={styles.fait} style={{ flex: o.faits / total }} />}
-        {o.signes > 0 && <i className={styles.hach} style={{ flex: o.signes / total }} />}
-        {o.aTrouver > 0 && <i className={styles.vide} style={{ flex: o.aTrouver / total }} />}
-      </div>
-      <div className={styles.ligne}>
-        <span>Faits <b>{formaterJours(o.faits)} j</b></span>
-        <span>Signés <b>{formaterJours(o.signes)} j</b></span>
-        <span>À trouver <b>{formaterJours(Math.round(o.aTrouver * 2) / 2)} j</b></span>
-      </div>
-      <p className={styles.texte}>
-        {titreDuCarnet(a.visibilite, a.aujourdhui).replace(/\.$/, '')}
-        {o.part !== null && ` · ${Math.round(o.part * 100)} % de l’objectif atteint ou signé`}
-        {o.depuis !== null && ` · depuis ${moisEtAnnee(o.depuis)}, repos au prorata`}
-      </p>
-      <div className={styles.duo}>
-        <div>
-          <p className={styles.lab}>CA encaissé</p>
-          <p className={styles.v}><Montant>{eur(a.encaisse)}</Montant></p>
-          <p className={styles.texte}>du 1ᵉʳ janvier à ce jour</p>
-        </div>
-        <div>
-          <p className={styles.lab}>CA projeté 31/12</p>
-          <p className={styles.v}>≈&nbsp;<Montant>{eur(a.projete)}</Montant></p>
-          <p className={styles.texte}>factures émises et planning signé</p>
         </div>
       </div>
     </section>

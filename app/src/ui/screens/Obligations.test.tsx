@@ -105,7 +105,7 @@ describe('les registres', () => {
   it.each([
     ['Déclaration de TVA', 'Déclaration de TVA'],
     ['livre des recettes', 'Livre des recettes'],
-    ['Déclaration européenne de services (DES)', 'Déclaration européenne de services']
+    ['déclaration européenne de services (DES)', 'Déclaration européenne de services']
   ])('ouvre « %s » en panneau', async (bouton, titre) => {
     vi.setSystemTime(new Date('2026-06-10T09:00:00Z'));
     render(<Obligations annee={2026} />);
@@ -408,7 +408,7 @@ describe('les dossiers des autres natures', () => {
     vi.setSystemTime(new Date('2027-04-02T09:00:00Z'));
     const faits = essai();
     poser({ ...faits, entreprise: { ...faits.entreprise, nomExploitant: '' } }, 2027);
-    const d = await ouvrirLigne(/TVA, T1 2027 \(CA3\)/u);
+    const d = await ouvrirLigne(/Déclaration de TVA, T1 2027 \(CA3\)/u);
     expect(within(d).queryByLabelText('Ton nom de famille')).toBeNull();
     expect(within(d).getByRole('link', { name: 'Le renseigner dans ton profil' }).getAttribute('href')).toBe('#/reglages');
   });

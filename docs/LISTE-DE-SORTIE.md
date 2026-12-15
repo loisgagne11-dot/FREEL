@@ -189,7 +189,14 @@ Le propriétaire a validé le 14/12 les deux planches (`indicateurs.html`, `synt
 6. **HCSF 35 %.** La règle vise le crédit **immobilier des ménages**, sur les revenus AVANT impôt du foyer, toutes mensualités comprises. Elle ne vaut pas pour un prêt professionnel, et l'appliquer à un résultat après impôt est faux.
    - Formulation : « Repère pour un crédit immobilier personnel : 35 % des revenus nets avant impôt du foyer, toutes mensualités et assurance comprises (HCSF). La banque retient tes avis d'imposition. »
    - Le taux vit dans un barème daté et sourcé, sinon `hypothese`. Sinon, ne rien afficher.
-7. **T4 : renommer au cas par cas, jamais au `sed`.** « Bénéfice » reste là où il désigne l'imposable, et « en attente » est aussi un statut de facture.
+7. **T4 : renommer au cas par cas, jamais au `sed`.**
+   - **T4 ✅ (en partie).** Case « Ton année » au Pilote, chargée à la demande. « À faire » porte l'encours HT et la TVA prévue. L'occupation dit sa période. Jargon expliqué : CA3, DES, autoliquidée. Dix renommages, chacun décidé au cas par cas. « Déclarations à jour » ne se tait plus que pour une étape échue. Restent :
+     - le point 8 (« pour toi » compté deux fois au mois 0, dans la contrainte même du tenable) ;
+     - P6, le TJM de l'objectif, qui n'a pas de sélecteur ;
+     - « Disponible aujourd'hui », écarté parce qu'il collerait le même nom au héros du Pilote ;
+     - le retard compté deux fois dans « À faire » ;
+     - un vide d'environ 250 px sous la case douze mois à 1440 ;
+     - « TVA autoliquidée » sans explication dans `DetailDette.tsx`. « Bénéfice » reste là où il désigne l'imposable, et « en attente » est aussi un statut de facture.
    - La planche se contredit : « héros inchangé » d'un côté, « Disponible aujourd'hui » de l'autre. Garder le héros tel quel et renommer ailleurs.
    - Pour la progression N−1 : pas de pourcentage si `anPasse.debutActivite` n'est pas nul, et un refus sous douze mois d'activité.
    - Retirer l'exemple « + 12 % » des captures.

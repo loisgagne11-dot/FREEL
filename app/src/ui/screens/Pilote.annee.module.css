@@ -1,0 +1,22 @@
+/* « Ton année » (planche `indicateurs.html`, colonne 1) : mesures de la planche. */
+.quatre { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 14px; margin-top: 14px; }
+.v { margin: 4px 0 0; font-family: var(--mono); font-size: 19px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--text); }
+.vert { color: var(--green); }
+.base { margin-left: 4px; font-family: "Hanken Grotesk", system-ui, sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0; color: var(--muted); }
+.note { margin: 2px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+.estime { color: var(--chip-warn); font-weight: 600; white-space: nowrap; }
+.n1 { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.n1Ligne { margin: 0; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 13.5px; color: var(--text); }
+.n1Ligne b { white-space: nowrap; font-family: var(--mono); font-size: 16px; font-weight: 600; color: var(--green); }
+/* Deux montants passent à la ligne à 390 px plutôt que de sortir de la case. */
+.n1Ligne b.montants { white-space: normal; text-align: right; font-size: 14px; }
+.taux { margin: 0; font-family: var(--mono); font-size: 19px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); }
+.objectif { margin-top: 14px; }
+/* La place réservée tant que la case se charge : sa hauteur rendue, à la
+   planche près — plus basse, les cases de dessous sautaient à son arrivée. */
+.attente { min-height: 500px; }
+@media (max-width: 900px) {
+  .quatre { gap: 14px 12px; }
+  .v { font-size: 17px; }
+  .attente { min-height: 555px; }
+}

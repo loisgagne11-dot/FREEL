@@ -99,8 +99,8 @@ describe('la démonstration, au 10 juin 2026', () => {
      payées (voir `selecteurs.tresorerie.flux.test.ts`). */
   it('met le versement tenable en titre : 1 927 € par mois jusqu’en mai 2027', async () => {
     render(<Tresorerie />);
-    expect((await screen.findByRole('heading', { name: /^Tu peux te verser/ })).textContent)
-      .toBe(`Tu peux te verser ${eur(1_927)} par mois jusqu’en mai 2027`);
+    expect((await screen.findByRole('heading', { name: /^Tenable chaque mois/ })).textContent)
+      .toBe(`Tenable chaque mois\u00a0: ${eur(1_927)} jusqu’en mai 2027`);
     expect(screen.getByText(/C’est mai qui limite/)).toBeTruthy();
   });
 
@@ -339,7 +339,7 @@ describe('les « et si »', () => {
     expect(bouton.getAttribute('aria-pressed')).toBe('false');
     await userEvent.click(bouton);
     expect(bouton.getAttribute('aria-pressed')).toBe('true');
-    expect(screen.getByRole('heading', { name: /^Si le prospect est signé, tu pourrais te verser/ })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /^Si le prospect est signé, tenable chaque mois/ })).toBeTruthy();
     expect(screen.getByText(/Sans «\s?et si\s?»/u)).toBeTruthy();
     expect(JSON.stringify(useFaits.getState().faits)).toBe(avant);
   });

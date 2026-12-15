@@ -117,7 +117,7 @@ describe('dates du calendrier', () => {
       { recettes: [{ ...recette('a', '2026-11-05', 1000), tvaCollectee: euros(200) }] },
       { tvaDepuis: mois('2026-01'), regimeTva: 'reel_normal', nomExploitant: 'Durand', codePostal: '33000' }
     );
-    const ca3 = evenementsDuCalendrier(redevable, AUJOURDHUI).find((e) => e.titre.startsWith('TVA, novembre 2026'));
+    const ca3 = evenementsDuCalendrier(redevable, AUJOURDHUI).find((e) => e.titre.startsWith('Déclaration de TVA, novembre 2026'));
     expect(ca3?.date).toBe('2026-12-16');
     expect(ca3?.description).toMatch(/Date calculée/u);
   });

@@ -662,3 +662,20 @@ export function comparaisonAnPasse(
     verifieLe: au
   };
 }
+
+/**
+ * La progression sur l'an passé, en part ; `null` quand elle ne se dit pas.
+ *
+ * Pas de pourcentage quand l'an passé est une année de création : « + 300 % »
+ * de qui a commencé en octobre compare neuf mois à trois et se lirait comme
+ * une activité quadruplée. Les deux montants restent, côte à côte. Pas non
+ * plus de pourcentage sur un an passé à zéro : il n'y a rien à diviser.
+ *
+ * Ici, à côté de la comparaison, et non dans la Synthèse qui l'a vue naître :
+ * le Pilote la lit aussi (« Ton année »), et l'importer de la Synthèse lui
+ * aurait fait charger la projection et le repère du HCSF pour une division.
+ */
+export function progressionSurLAnPasse(c: ComparaisonAnPasse): number | null {
+  if (c.anPasse.debutActivite !== null || c.anPasse.encaisse <= 0) return null;
+  return (c.cetteAnnee.encaisse - c.anPasse.encaisse) / c.anPasse.encaisse;
+}

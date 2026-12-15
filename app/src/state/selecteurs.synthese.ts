@@ -19,7 +19,7 @@
  * provision d'impôt et la projection, que l'entrée n'a pas à porter.
  */
 import { decalerMois } from '../domain/calculs/periode';
-import type { Obligation } from '../domain/calculs/obligations';
+import type { Etape, Obligation } from '../domain/calculs/obligations';
 import { recouvrementDe } from '../domain/calculs/recouvrement';
 import { autonomieMois } from '../domain/calculs/tresorerie';
 import { tauxEffortHcsf } from '../domain/bareme/hcsf';
@@ -31,7 +31,8 @@ import { premierMoisConnu } from './selecteurs.debut';
 import { type PoidsClient, poidsParClientEntre } from './selecteurs.activite';
 import {
   type BeneficeNet, type BeneficeProjete, type ComparaisonAnPasse, type MoisRealiseEncaisse, type TrancheDEncours,
-  beneficeNetEntre, beneficeNetProjete, comparaisonAnPasse, encoursParAnciennete, moisEntre, realiseEtEncaisse
+  beneficeNetEntre, beneficeNetProjete, comparaisonAnPasse, encoursParAnciennete, moisEntre, progressionSurLAnPasse,
+  realiseEtEncaisse
 } from './selecteurs.analyse';
 import { type EtatDuCarnet, etatDuCarnet } from './selecteurs.carnet';
 import { obligationsEntre } from './selecteurs.obligations';
@@ -94,19 +95,6 @@ export function porteLeLosange(r: Resolution<ParMois>): boolean {
   return r.statut === 'hypothese' || (r.statut === 'publie' && r.valeur.auBareme);
 }
 
-/**
- * La progression sur l'an passé, en part ; `null` quand elle ne se dit pas.
- *
- * Pas de pourcentage quand l'an passé est une année de création : « + 300 % »
- * de qui a commencé en octobre compare neuf mois à trois et se lirait comme
- * une activité quadruplée. Les deux montants restent, côte à côte. Pas non
- * plus de pourcentage sur un an passé à zéro : il n'y a rien à diviser.
- */
-export function progressionSurLAnPasse(c: ComparaisonAnPasse): number | null {
-  if (c.anPasse.debutActivite !== null || c.anPasse.encaisse <= 0) return null;
-  return (c.cetteAnnee.encaisse - c.anPasse.encaisse) / c.anPasse.encaisse;
-}
-
 export interface RepereHcsf {
   /** Le taux d'effort maximal, du barème daté. */
   readonly taux: number;
@@ -162,19 +150,36 @@ const DOSSIERS_DECLARES: ReadonlySet<Obligation['dossier']> = new Set(['urssaf',
  * « Déclarations à jour » — ou rien.
  *
  * Un retard se dit toujours : c'est un fait. Mais « à jour » est une
- * affirmation, et elle se tait dès qu'un dossier s'abstient — une étape
+ * affirmation, et elle se tait dès qu'un dossier ÉCHU s'abstient — une étape
  * `non_suivi` (passée avant que l'application ne sache la noter : on ne sait
  * pas), une limite ou un montant refusés. Un banquier qui lit « à jour ✓ »
  * d'une page où la CA12 de l'an passé n'a jamais été notée lit un mensonge.
+ *
+ * Seule une étape échue peut faire taire : « à jour » ne dit rien de
+ * l'avenir. La CFE de décembre sans avis, une CA3 de l'automne dont le jour
+ * ne se sait pas encore, faisaient taire la page en juin — une incertitude
+ * sur ce qui n'est pas dû ne rend pas douteux ce qui l'est.
  */
-export function etatDesDeclarations(obligations: readonly Obligation[]): EtatDesDeclarations | null {
+export function etatDesDeclarations(obligations: readonly Obligation[], aujourdhui: DateISO): EtatDesDeclarations | null {
   const declarees = obligations.filter((o) => DOSSIERS_DECLARES.has(o.dossier));
-  const etapes = declarees.flatMap((o) => [o.declaration, o.paiement].filter((e) => e !== undefined));
   const enRetard = declarees.filter((o) => o.declaration?.etat === 'en_retard' || o.paiement?.etat === 'en_retard');
   if (enRetard.length > 0) return { statut: 'en_retard', nombre: enRetard.length };
-  const sAbstient = etapes.some((e) => e.etat === 'non_suivi' || e.limite.statut === 'refuse')
-    || declarees.some((o) => o.montant?.statut === 'refuse');
+  const etapesDe = (o: Obligation): readonly Etape[] => [o.declaration, o.paiement].filter((e) => e !== undefined);
+  const sAbstient = declarees.some((o) => {
+    const echues = etapesDe(o).filter((e) => estEchue(e, aujourdhui));
+    return echues.some((e) => e.etat === 'non_suivi' || e.limite.statut === 'refuse')
+      || (echues.length > 0 && o.montant?.statut === 'refuse');
+  });
   return sAbstient ? null : { statut: 'a_jour' };
+}
+
+/**
+ * Une étape dont la limite est passée. Le jour d'une limite refusée ne se
+ * sait pas, mais son mois si : dès qu'il a commencé, la limite PEUT être
+ * passée — et dans le doute, « à jour » se tait plutôt que d'affirmer.
+ */
+function estEchue(e: Etape, aujourdhui: DateISO): boolean {
+  return e.limite.statut === 'refuse' ? `${e.mois}-01` <= aujourdhui : e.limite.valeur <= aujourdhui;
 }
 
 /** La prochaine déclaration à faire : la première dont la déclaration n'est ni faite ni déposée. */
@@ -343,7 +348,7 @@ export function synthese(faits: Faits, maintenant: Date = new Date()): Synthese 
     resteADate,
     parMoisAnnee,
     prochaineDeclaration: prochaineDeclaration(obligations),
-    declarations: etatDesDeclarations(obligations),
+    declarations: etatDesDeclarations(obligations, aujourdhui),
     caParMois: re.mois,
     comparaison,
     progression: comparaison.statut === 'refuse' ? null : progressionSurLAnPasse(comparaison.valeur),

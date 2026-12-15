@@ -4,9 +4,9 @@ import { dateISO, euros, mois } from '../domain/types';
 import type { EtatEtape, Etape, Obligation } from '../domain/calculs/obligations';
 import { tauxEffortHcsf, verifierIntegriteHcsf } from '../domain/bareme/hcsf';
 import { completerFaitsCourants } from './schema';
-import { beneficeNetEntre } from './selecteurs.analyse';
+import { beneficeNetEntre, progressionSurLAnPasse } from './selecteurs.analyse';
 import {
-  etatDesDeclarations, porteLeLosange, progressionSurLAnPasse, repereHcsf, resultatParMoisEntier, synthese
+  etatDesDeclarations, porteLeLosange, repereHcsf, resultatParMoisEntier, synthese
 } from './selecteurs.synthese';
 import { valeurPubliee, valeurRefusee } from '../test/resolution';
 
@@ -143,6 +143,7 @@ describe('le repère du HCSF', () => {
 });
 
 describe('« Déclarations à jour »', () => {
+  const AUJ = dateISO('2026-06-10');
   const etape = (etat: EtatEtape, limite: 'connue' | 'inconnue' = 'connue'): Etape => ({
     limite: limite === 'connue'
       ? { statut: 'publie', valeur: dateISO('2026-04-30'), source: 'test', verifieLe: dateISO('2026-01-01') }
@@ -156,7 +157,7 @@ describe('« Déclarations à jour »', () => {
 
   /* Tout est fait : c'est la seule situation où la page l'affirme. */
   it('se dit quand chaque dossier est fait', () => {
-    expect(etatDesDeclarations([obligation(etape('fait')), obligation(etape('a_venir'))])).toEqual({ statut: 'a_jour' });
+    expect(etatDesDeclarations([obligation(etape('fait')), obligation(etape('a_venir'))], AUJ)).toEqual({ statut: 'a_jour' });
   });
 
   /*
@@ -165,20 +166,41 @@ describe('« Déclarations à jour »', () => {
    * serait une affirmation sans fondement.
    */
   it('se tait dès qu’un dossier s’abstient — non suivi, limite ou montant refusés', () => {
-    expect(etatDesDeclarations([obligation(etape('fait')), obligation(etape('non_suivi'), 'tva')])).toBeNull();
-    expect(etatDesDeclarations([obligation(etape('a_faire', 'inconnue'), 'tva')])).toBeNull();
-    expect(etatDesDeclarations([{ ...obligation(etape('fait')), montant: { statut: 'refuse', motif: 'taux manquant' } }])).toBeNull();
+    expect(etatDesDeclarations([obligation(etape('fait')), obligation(etape('non_suivi'), 'tva')], AUJ)).toBeNull();
+    expect(etatDesDeclarations([obligation(etape('a_faire', 'inconnue'), 'tva')], AUJ)).toBeNull();
+    expect(etatDesDeclarations([{ ...obligation(etape('fait')), montant: { statut: 'refuse', motif: 'taux manquant' } }], AUJ)).toBeNull();
+  });
+
+  /*
+   * « À jour » ne parle que de ce qui est échu. En juin, la CFE de décembre
+   * sans avis ou une CA3 d'automne dont le jour reste à publier faisaient
+   * taire la page : le banquier lisait un doute là où tout ce qui était dû
+   * avait été fait. Un mois de limite déjà commencé, lui, peut être échu :
+   * dans le doute, on se tait.
+   */
+  it('ne se tait pas pour une étape future dont la limite ou le montant s’abstiennent', () => {
+    const future = (limite: 'connue' | 'inconnue'): Etape => ({
+      ...etape('a_venir', limite),
+      limite: limite === 'connue'
+        ? { statut: 'publie', valeur: dateISO('2026-12-15'), source: 'test', verifieLe: dateISO('2026-01-01') }
+        : { statut: 'refuse', motif: 'jour à publier' },
+      mois: mois('2026-12')
+    });
+    expect(etatDesDeclarations([obligation(etape('fait')), obligation(future('inconnue'), 'tva')], AUJ)).toEqual({ statut: 'a_jour' });
+    expect(etatDesDeclarations([obligation(etape('fait')), { ...obligation(future('connue'), 'cfe'), montant: { statut: 'refuse', motif: 'avis non reçu' } }], AUJ))
+      .toEqual({ statut: 'a_jour' });
+    expect(etatDesDeclarations([obligation({ ...etape('a_venir', 'inconnue'), mois: mois('2026-06') }, 'tva')], AUJ)).toBeNull();
   });
 
   /* Un retard est un fait : il se dit même quand un autre dossier s'abstient. */
   it('dit un retard, même à côté d’un dossier qui s’abstient', () => {
-    expect(etatDesDeclarations([obligation(etape('en_retard')), obligation(etape('non_suivi'), 'tva')]))
+    expect(etatDesDeclarations([obligation(etape('en_retard')), obligation(etape('non_suivi'), 'tva')], AUJ))
       .toEqual({ statut: 'en_retard', nombre: 1 });
   });
 
   /* Une pièce à renouveler n'est pas une déclaration : son état ne fait ni taire ni dire « à jour ». */
   it('ne compte pas une pièce à renouveler parmi les déclarations', () => {
-    expect(etatDesDeclarations([obligation(etape('fait')), obligation(etape('non_suivi'), 'piece')])).toEqual({ statut: 'a_jour' });
+    expect(etatDesDeclarations([obligation(etape('fait')), obligation(etape('non_suivi'), 'piece')], AUJ)).toEqual({ statut: 'a_jour' });
   });
 
   /* La démonstration a des étapes d'avant le suivi : la page ne dit pas « à jour ». */

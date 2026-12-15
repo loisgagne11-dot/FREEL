@@ -140,7 +140,7 @@ export function CartePlafond({ telephone, periode }: { readonly telephone: boole
           : telephone
             ? <>payés avant le 31 décembre{p.tarifMoyen !== null && <>, à <Montant>{eur(p.tarifMoyen)}</Montant> la journée en moyenne</>}.</>
             : <>payés avant le 31 décembre{p.tarifMoyen !== null && <>, au tarif moyen de tes missions
-              (<Montant>{eur(p.tarifMoyen)}</Montant>)</>}&nbsp;: il reste <Montant>{eur(p.plafond - p.projete)}</Montant> sous
+              (<Montant>{eur(p.tarifMoyen)}</Montant>)</>}&nbsp;: en prévision, il reste <Montant>{eur(p.plafond - p.projete)}</Montant> sous
               les <Montant>{eur(p.plafond)}</Montant> de {p.annee}.</>}
       </p>
 
@@ -209,7 +209,7 @@ function JaugeDuPlafond({ p, telephone }: { readonly p: PlafondDeLAnnee; readonl
   const marge = p.plafond - p.projete;
   const phrase = `Plafond ${p.annee} : ${eur(p.plafond)}. ${eur(p.encaisse)} encaissés, `
     + `${eur(p.attenduFactures + p.attenduPlanning)} à encaisser d’ici décembre, soit ${eur(p.projete)} ; `
-    + (marge >= 0 ? `${eur(marge)} de marge` : `${eur(-marge)} au-dessus`);
+    + (marge >= 0 ? `${eur(marge)} de marge prévue` : `${eur(-marge)} au-dessus, en prévision`);
   return (
     <svg className={st.graphe} viewBox={`0 0 ${l} 64`} role="img" aria-label={phrase} style={{ margin: '14px 0 6px' }}>
       {/* Calé à droite, au-dessus de la marge : centré sur un segment étroit
@@ -217,7 +217,7 @@ function JaugeDuPlafond({ p, telephone }: { readonly p: PlafondDeLAnnee; readonl
           carte au jeu d'essai (contrôle du lot 30). */}
       <text className={st.texteMuet} x={marge >= 0 ? l : x(p.plafond) - 4} y={18}
         textAnchor="end" data-montant="">
-        {marge >= 0 ? `${eur(marge)} de marge` : `${eur(-marge)} au-dessus`}
+        {marge >= 0 ? `${eur(marge)} de marge prévue` : `${eur(-marge)} au-dessus`}
       </text>
       <rect className={st.piste} x={0} y={26} width={l} height={12} rx={6} />
       {encaisse > 0 && <rect className={`${st.pisteVerte} ${st.trace}`} x={0} y={26} width={Math.max(12, encaisse)} height={12} rx={6} />}
@@ -384,7 +384,7 @@ function CarteBesoin({ telephone }: { readonly telephone: boolean }) {
       })()}
       <ul className={st.lignes}>
         <li className={st.li}>
-          <span className={st.liNom}>Tarif plancher
+          <span className={st.liNom}>TJM plancher — couvre ton besoin
             <small>{plancher.statut === 'refuse' ? plancher.motif
               : telephone ? 'le plus bas qui couvre tes douze mois à venir'
                 : `Le plus bas qui couvre tes douze mois à venir : besoin, dépenses et charges au taux légal de chaque mois, sur ${formaterJours(plancher.valeur.joursFacturables)} jours facturables, tes jours de repos retirés.`}</small>
@@ -463,14 +463,17 @@ function CarteDoit({ telephone }: { readonly telephone: boolean }) {
   return (
     <section className={st.carte} aria-labelledby={`${id}-titre`}>
       <div className={st.entete}>
-        <h2 id={`${id}-titre`} className={st.titreCarte}>Créances clients</h2>
+        {/* « À encaisser », le nom de cette notion partout (lot 70, P2) : le
+            Facturier disait « Reste à rentrer », l'Analyse « Créances
+            clients », pour les mêmes factures. */}
+        <h2 id={`${id}-titre`} className={st.titreCarte}>À encaisser</h2>
         {enRetard > 0
           ? <Pastille ton="retard">{telephone ? `▲ ${enRetard > 1 ? `${enRetard} relances` : 'Une relance'}`
             : `▲ ${enRetard > 1 ? `${enRetard} relances` : 'Une relance'} à faire`}</Pastille>
           : total > 0 && <Pastille ton="ok">● Rien en retard</Pastille>}
       </div>
       <p className={st.portee}>Situation au {jourEtMoisLong(dateDuJour(), dateDuJour())}</p>
-      <p className={st.num} style={{ marginTop: 0 }}><Montant>{eur(total)}</Montant></p>
+      <p className={st.num} style={{ marginTop: 0 }}><Montant>{eur(total)}</Montant> <small>HT</small></p>
       {total <= 0
         ? <p className={st.indication}>Rien ne t’est dû&nbsp;: toutes tes factures envoyées sont payées.</p>
         : (

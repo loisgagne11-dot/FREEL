@@ -172,13 +172,20 @@ export function CarteVersementTenable(
   );
 }
 
-/** Le titre : le versement tenable, le mois qui limite — ou rien de tenable. */
+/**
+ * Le titre : le versement tenable, le mois qui limite — ou rien de tenable.
+ *
+ * « Tenable chaque mois », le nom de ce flux partout (lot 70, P2) : « Tu peux
+ * te verser 1 927 € par mois » côtoyait « Tu peux te verser 7 527 € » au
+ * Pilote — le même verbe pour un flux et pour un stock, deux montants que
+ * rien ne distinguait.
+ */
 function TitreTenable({ r, conditionnel }: { readonly r: ResumeDeProjection; readonly conditionnel: boolean }) {
-  const verbe = conditionnel ? 'tu pourrais te verser' : 'Tu peux te verser';
-  if (r.versementTenable <= 0) return <>{conditionnel ? 'rien' : 'Rien'} à te verser chaque mois pour l’instant</>;
+  const nom = conditionnel ? 'tenable chaque mois' : 'Tenable chaque mois';
+  if (r.versementTenable <= 0) return <>{conditionnel ? 'rien' : 'Rien'} de tenable chaque mois pour l’instant</>;
   return (
     <>
-      {verbe} <Montant>{eur(r.versementTenable)}</Montant> par mois{' '}
+      {nom}&nbsp;: <Montant>{eur(r.versementTenable)}</Montant>{' '}
       {r.moisContraignant === null ? 'pendant douze mois' : <>jusqu’en {moisEtAnnee(r.moisContraignant)}</>}
     </>
   );

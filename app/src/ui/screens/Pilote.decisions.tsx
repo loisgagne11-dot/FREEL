@@ -1,6 +1,12 @@
+import { useMemo } from 'react';
 import type { SujetATraiter } from '../../domain/calculs/aTraiter';
 import { formuler } from '../../domain/calculs/aTraiter.libelles';
+import type { Mois } from '../../domain/types';
+import { encoursParAnciennete } from '../../state/selecteurs.analyse';
+import { useFaits } from '../../state/store';
 import { Montant } from '../components/Montant';
+import { eur } from '../format';
+import { moisEtAnnee } from './Tresorerie.lecture';
 import styles from './Pilote.module.css';
 
 /**
@@ -31,7 +37,11 @@ import styles from './Pilote.module.css';
  * Une liste vide n'est pas un vide à masquer : c'est une information, et la
  * meilleure qu'on puisse donner.
  */
-export function ATraiter({ sujets }: { sujets: readonly SujetATraiter[] | null }) {
+export function ATraiter(
+  { sujets, passageTvaPrevu = null }: { sujets: readonly SujetATraiter[] | null; passageTvaPrevu?: Mois | null }
+) {
+  const faits = useFaits((e) => e.faits);
+  const encours = useMemo(() => encoursParAnciennete(faits), [faits]);
   // `null` : le calcul n'est pas chargé. Ni liste ni « Rien ne réclame ton
   // attention » — on ne sait pas encore, et dire le contraire serait faux.
   if (sujets === null) {
@@ -49,14 +59,72 @@ export function ATraiter({ sujets }: { sujets: readonly SujetATraiter[] | null }
         {sujets.length > 0 && <span className={styles.compteur}>{sujets.length} à traiter</span>}
       </h2>
 
-      {sujets.length === 0 ? (
-        <p className={styles.aideCarte}>Rien ne réclame ton attention aujourd’hui.</p>
-      ) : (
+      {sujets.length === 0 && <p className={styles.aideCarte}>Rien ne réclame ton attention aujourd’hui.</p>}
+      {(sujets.length > 0 || passageTvaPrevu !== null || encours.some((x) => x.nombre > 0)) && (
         <ul className={styles.sujets}>
+          <LigneEncours encours={encours} />
+          {passageTvaPrevu !== null && <LignePassageTva mois={passageTvaPrevu} />}
           {sujets.map((s) => <Sujet key={s.id} sujet={s} />)}
         </ul>
       )}
     </section>
+  );
+}
+
+/**
+ * « 6 010 € HT à encaisser, dont 1 200 € en retard » (P5) : l'encours entier,
+ * que le Pilote ne disait nulle part — chaque facture en retard y était un
+ * sujet, celles qui attendent leur échéance n'y étaient pas, et rien ne
+ * disait la somme qu'on attend. La source est celle des créances de
+ * l'Analyse et de la Synthèse (`encoursParAnciennete`) : hors taxes, comme
+ * elles, et l'écran le dit.
+ */
+function LigneEncours({ encours }: { readonly encours: ReturnType<typeof encoursParAnciennete> }) {
+  const total = encours.reduce((t, x) => t + x.montant, 0);
+  const nombre = encours.reduce((t, x) => t + x.nombre, 0);
+  if (nombre === 0) return null;
+  const retard = encours.filter((x) => x.anciennete !== 'non_echue');
+  const enRetard = retard.reduce((t, x) => t + x.montant, 0);
+  const nbRetard = retard.reduce((t, x) => t + x.nombre, 0);
+  return (
+    <li className={styles.sujet}>
+      <div className={styles.sujetCorps}>
+        <span className={styles.sujetIntitule}><Montant>{eur(total)}</Montant> HT à encaisser</span>
+        <span className={styles.sujetContexte}>
+          {nbRetard > 0
+            ? <><span className={`${styles.sujetGravite} ${styles.graviteRetard}`}><span aria-hidden="true">▲ </span>dont <Montant>{eur(enRetard)}</Montant> en retard</span>
+              {' '}· {nombre === 1 ? 'une facture envoyée' : `${nombre} factures envoyées`}</>
+            : <><span className={`${styles.sujetGravite} ${styles.graviteInfo}`}><span aria-hidden="true">○ </span>information</span>
+              {' '}· {nombre === 1 ? 'une facture envoyée' : `${nombre} factures envoyées`}, aucune en retard</>}
+        </span>
+      </div>
+      <a className={styles.sujetAction} href="#/factures">Voir les factures</a>
+    </li>
+  );
+}
+
+/**
+ * Un passage à la TVA que seul le planning annonce (P4) : la Trésorerie le
+ * disait au pied de son tableau, le Pilote pas du tout — on l'apprenait en
+ * émettant la première facture qui devait la porter.
+ *
+ * Le mois est celui où la TVA devient DUE (`passageATvaPrevu`), pas celui du
+ * franchissement : au seuil de base, elle n'est due qu'au 1ᵉʳ janvier suivant,
+ * et « seuil franchi en janvier » aurait daté faux un dépassement d'août.
+ */
+function LignePassageTva({ mois }: { readonly mois: Mois }) {
+  return (
+    <li className={styles.sujet}>
+      <div className={styles.sujetCorps}>
+        <span className={styles.sujetIntitule}>TVA due dès {moisEtAnnee(mois)}, si le planning se réalise</span>
+        <span className={styles.sujetContexte}>
+          <span className={`${styles.sujetGravite} ${styles.graviteAFaire}`}><span aria-hidden="true">◇ </span>prévu</span>
+          {' '}· tes encaissements attendus passent le seuil de la franchise&nbsp;: tes factures porteront la TVA
+          à partir de ce mois-là. Rien n’est encore dû.
+        </span>
+      </div>
+      <a className={styles.sujetAction} href="#/tresorerie">Voir la projection</a>
+    </li>
   );
 }
 

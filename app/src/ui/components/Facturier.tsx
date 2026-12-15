@@ -370,13 +370,13 @@ export function Facturier(
       {!externe && <BrouillonDuMois mois={moisPartage} onMois={changerMois} />}
 
       <div className={styles.grille}>
-        <Chiffre libelle="Reste à rentrer" valeur={eur(etat.resteARentrer)} />
+        <Chiffre libelle="À encaisser (HT)" valeur={eur(etat.resteARentrer)} />
         <Chiffre
           libelle="Dont en retard"
           valeur={eur(etat.enRetard)}
           ton={etat.enRetard > 0 ? 'alerte' : 'neutre'}
         />
-        <Chiffre libelle="Encaissé sur la période" valeur={eur(etat.encaisse)} ton="accent" />
+        <Chiffre libelle="Encaissé sur la période (HT)" valeur={eur(etat.encaisse)} ton="accent" />
         {/*
           * LE TAUX RÉPOND À LA QUESTION QUE LES TROIS AUTRES POSENT.
           *

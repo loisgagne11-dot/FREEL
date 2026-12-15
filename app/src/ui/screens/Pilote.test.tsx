@@ -11,6 +11,9 @@ import { Pilote, salutation, sousTitre } from './Pilote';
 import { ATraiter, adresseDuSujet } from './Pilote.decisions';
 import { resoudreRoute } from '../navigation';
 import { dateISO, euros } from '../../domain/types';
+import { beneficeNetDeLAnnee, encoursParAnciennete } from '../../state/selecteurs.analyse';
+import type { Mois } from '../../domain/types';
+import { eur } from '../format';
 
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
@@ -107,28 +110,33 @@ describe('la composition du Pilote', () => {
     semer();
     render(<Pilote />);
     await screen.findByRole('heading', { name: /À faire/ });
+    await screen.findByRole('heading', { name: 'Ton année' });
     const ordre = (await screen.findAllByRole('heading', { level: 2 })).map((h) => h.textContent ?? '');
     expect(ordre.map((x) => x.replace(/\d+ à traiter/u, '').trim())).toEqual([
       'Disponible',
       'Ton disponible, douze mois devant',
-      'Activité',
+      'Ton année',
       'À déclarer, à payer',
       'Cette semaine',
       'À faire'
     ]);
   });
 
-  /* Lot 52 quater : la case Activité porte le taux d'occupation À CE JOUR et
-     l'objectif de l'année en jours, et mène à l'Analyse (elle menait au carnet). */
-  it('la case Activité : occupation au jour, objectif en jours, CA, lien vers l’Analyse', async () => {
+  /* Lot 70 (P1, P7) : la case Activité devient « Ton année ». L'occupation dit
+     sa période — sans elle, 42 % au Pilote et 93 % au Planning se lisaient
+     comme deux mesures du même fait —, le CA dit sa base, et l'objectif en
+     jours reste. Elle mène toujours à l'Analyse. */
+  it('« Ton année » : CA hors taxes, résultat net, occupation sur l’année avec sa période, objectif en jours', async () => {
     semer();
     render(<Pilote />);
-    const titre = await screen.findByRole('heading', { name: 'Activité' });
+    const titre = await screen.findByRole('heading', { name: 'Ton année' });
     const c = titre.closest('section') as HTMLElement;
-    expect(c.textContent).toMatch(/Taux d’occupation, au 10 juin/u);
+    expect(c.textContent).toMatch(/CA encaissé.*HT.*CA projeté au 31\/12.*HT/u);
+    expect(c.textContent).toMatch(/Résultat net (après|avant) impôt/u);
+    expect(c.textContent).toMatch(/Occupation sur l’année/u);
+    expect(c.textContent).toMatch(/du 1ᵉʳ janvier au 10 juin/u);
     expect(c.textContent).toMatch(/Objectif 2026 · \d+ jours/u);
     expect(c.textContent).toMatch(/Faits .*Signés .*À trouver/u);
-    expect(c.textContent).toMatch(/CA encaissé.*CA projeté 31\/12/u);
     expect(c.querySelector('a')?.getAttribute('href')).toBe('#/activite/analyse');
   });
 
@@ -282,6 +290,74 @@ describe('le sous-titre', () => {
  * La case lit les obligations, pas le dû par nature : rebranchée sur
  * `tresorerieDouzeMois().du`, elle perdait le « ≈ » et l'état de déclaration.
  */
+/*
+ * « Ton année » ne calcule rien : elle lit le résultat net de l'Analyse, la
+ * comparaison de la Synthèse. Un Pilote qui dirait un autre résultat que
+ * l'Analyse ouverte juste après ferait douter des deux (invariant 4) ; et la
+ * démonstration, qui n'a pas douze mois, ne peut pas afficher de progression
+ * — la planche en montrait une, « + 12 % », d'exemple.
+ */
+describe('« Ton année » sur la démonstration, au 10 juin 2026', () => {
+  it('dit le résultat net de l’Analyse, et pourquoi l’an passé ne se compare pas encore', async () => {
+    const brut: unknown = JSON.parse(readFileSync(`${process.cwd()}/public/jeu-de-demonstration.json`, 'utf8'));
+    const faits = completerFaits(brut);
+    useFaits.setState({ faits });
+    render(<Pilote />);
+    const titre = await screen.findByRole('heading', { name: 'Ton année' });
+    const texte = titre.closest('section')?.textContent ?? '';
+    const net = beneficeNetDeLAnnee(faits, 2026);
+    expect(net.statut).not.toBe('refuse');
+    if (net.statut === 'refuse') return;
+    expect(texte).toContain(eur(net.valeur.composition.benefice));
+    expect(texte).toMatch(/Il faut douze mois d’activité pour te comparer à l’an passé/u);
+    expect(texte).toMatch(/Sur l’an passé—Il faut douze mois/u);
+  });
+});
+
+/*
+ * « À faire » dit ce que le Pilote taisait (P4, P5) : la somme qu'on attend
+ * de ses clients, et un passage à la TVA que seul le planning annonce. Sans
+ * eux, on apprenait la TVA en émettant la première facture qui devait la
+ * porter.
+ */
+/*
+ * En décembre, la démonstration a un an passé — celui de sa création, commencé
+ * en cours d'année. Le Pilote formate la ligne lui-même : un « + 240 % » y
+ * comparerait des mois de 2026 à quelques mois de 2025, et se lirait comme une
+ * activité triplée.
+ */
+it('« Ton année » au 14 décembre : l’an passé de création se dit en deux montants, sans pourcentage', async () => {
+  vi.setSystemTime(new Date('2026-12-14T09:00:00Z'));
+  const brut: unknown = JSON.parse(readFileSync(`${process.cwd()}/public/jeu-de-demonstration.json`, 'utf8'));
+  // Non recalé : écrite au 10 juin 2026, la démonstration a encaissé en 2025, son année de création.
+  useFaits.setState({ faits: completerFaits(brut) });
+  render(<Pilote />);
+  await screen.findByRole('heading', { name: 'Ton année' });
+  const ligne = screen.getByText(/^Sur l’an passé, au 14 décembre/u).parentElement?.textContent ?? '';
+  expect(ligne).toMatch(/contre/u);
+  expect(ligne).not.toMatch(/%/u);
+  expect(screen.getByText(/L’an passé commence le/u)).toBeTruthy();
+});
+
+describe('« À faire » : l’encours et la TVA prévue', () => {
+  it('dit l’encours hors taxes de la démonstration, à la source des créances de l’Analyse', () => {
+    const faits = completerFaits(JSON.parse(readFileSync(`${process.cwd()}/public/jeu-de-demonstration.json`, 'utf8')) as unknown);
+    useFaits.setState({ faits });
+    render(<ATraiter sujets={[]} />);
+    const total = encoursParAnciennete(faits).reduce((t, x) => t + x.montant, 0);
+    expect(total).toBeGreaterThan(0);
+    expect(screen.getByText(/HT à encaisser/u).textContent).toContain(eur(total));
+  });
+
+  it('annonce le mois où la TVA deviendrait due, au conditionnel du planning', () => {
+    render(<ATraiter sujets={[]} passageTvaPrevu={'2026-08' as Mois} />);
+    expect(screen.getByText(/TVA due dès août 2026, si le planning se réalise/u)).toBeTruthy();
+    cleanup();
+    render(<ATraiter sujets={[]} />);
+    expect(screen.queryByText(/TVA due dès/u)).toBeNull();
+  });
+});
+
 describe('« À déclarer, à payer » sur la démonstration, au 10 juin 2026', () => {
   it('dit le montant estimé et que l’URSSAF est déclarable le 1ᵉʳ juillet', async () => {
     const brut: unknown = JSON.parse(

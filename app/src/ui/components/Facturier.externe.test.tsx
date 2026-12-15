@@ -157,7 +157,7 @@ describe('avec un autre logiciel, la liste est celle des lignes', () => {
     expect(within(juillet).getByRole('button', { name: 'Corriger' })).toBeTruthy();
     // Elle entre au reste à rentrer comme une facture de FREEL : c'est tout
     // l'intérêt de l'enregistrer.
-    const tuile = screen.getByText('Reste à rentrer').closest('div') as HTMLElement;
+    const tuile = screen.getByText('À encaisser (HT)').closest('div') as HTMLElement;
     expect((tuile.textContent ?? '').replace(/[  ]/gu, ' ')).toContain('11 000 €');
     expect(screen.getAllByRole('button', { name: /^Émise : / })).toHaveLength(6);
   });

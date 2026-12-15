@@ -111,7 +111,9 @@ const AUJOURDHUI = JEU_ESSAI ? '2026-12-15T09:00:00Z' : '2026-06-10T09:00:00Z';
  * pendant que le fragment arrive encore, et rend une image qui a l'air normale.
  */
 const VUES = [
-  { hash: '#/pilote', nom: 'pilote', handoff: 'pilote' },
+  /* « Ton année » arrive à la demande, après le héros (lot 70) : sans l'attendre,
+     la capture photographiait sa place réservée et « Calcul en cours… ». */
+  { hash: '#/pilote', nom: 'pilote', handoff: 'pilote', attendre: '#case-annee' },
   /* Rien à ouvrir : l'écran s'ouvre sur la vue SEMAINE, comme le handoff.
      Il a porté `ouvrir: ['Semaine']` le temps que le mois reste la vue par
      défaut — et ce clic est devenu nuisible le jour où il ne l'a plus été :
