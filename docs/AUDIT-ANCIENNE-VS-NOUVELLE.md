@@ -1052,3 +1052,6 @@ Fonction nouvelle : l'ancienne application ne disait pas à un micro-BNC ce que 
 | Les cinq chiffres de l'année au Pilote | 🆕 | Case « Ton année » : CA HT encaissé et projeté, résultat net après impôt à date et projeté, comparaison à l'an passé |
 | Encours et TVA prévue dans « À faire » | 🆕 | Une ligne « à encaisser, dont en retard », une ligne « TVA due dès <mois> » si le planning se réalise |
 | TJM pour l'objectif | 🆕 | Analyse, à côté du TJM plancher ; absent sans objectif |
+| Émettre la facture du mois quand un brouillon existe pour ce payeur | 🔄 | T6 : l'émission en un clic se refuse (Facturier, Rédaction, Clôture) et propose « Reprendre le brouillon » ; un brouillon sans mois bloque tous les mois du payeur (décision du 18/12) |
+| Filtre « À encaisser » des factures | 🔄 | Compte émises, envoyées et en retard, comme la tuile du même nom (il ne comptait que les « à envoyer ») |
+| Prochaine déclaration (Synthèse) | 🔄 | Choisie parmi les étapes datées ; celles dont le jour manque sont signalées à part (« Date à préciser ») |

@@ -2116,9 +2116,14 @@ Notes pour le prochain contrôleur : la scène `tvaFixee` (et `declarerRefus`) t
 
 | Écran | Ce qui change à l'écran | Maquette |
 |---|---|---|
-| Synthèse (nouvel écran) | Quatre réponses, CA mois par mois, clients, futur signé, solidité, « Sur deux ans », repère HCSF ; impression | `synthese` (validée le 14/12). Écarts : pas d'entrée au menu, pas de barres pour les mois à venir, un seul bouton d'impression |
+| Synthèse (nouvel écran) | Quatre réponses, CA mois par mois, clients, futur signé, solidité, « Sur deux ans », repère HCSF ; impression | `synthese` (validée le 14/12). Pas d'entrée au menu (**décision du 18/12**) ; écarts : pas de barres pour les mois à venir, un seul bouton d'impression. Impression en thème calme, bandeau de démonstration masqué ; tableau « Sur deux ans » tenu à 390 |
 | Pilote | Case « Ton année » ; « À faire » porte l'encours et la TVA prévue, retard dit une fois ; grille en trois rangées au-dessus de 900 px ; lien « Synthèse de l'année » ; salutation « N choses à faire » (lignes de « À faire ») | `indicateurs` (validée le 14/12) |
 | Trésorerie, Analyse › Année | Barres : charges de l'activité seules, arrivé plein, attendu hachuré ; détail du mois Arrivé / Attendu, « Versé à toi » ; titre « Tenable chaque mois » | `indicateurs` |
-| Analyse › Rémunération | Mois touchables, détail « Versements de <mois> », ligne des moyennes | — **sans maquette, à soumettre au propriétaire** |
+| Analyse › Rémunération | Mois touchables, détail « Versements de <mois> » (Fermer en pied), ligne des moyennes, trait de dépassement quand le versé passe la capacité | — sans maquette, **validé par le propriétaire le 18/12** |
 | Analyse › CA cible | « TJM plancher — couvre ton besoin », « TJM pour ton objectif » | `indicateurs` |
 | Libellés (Facturier, Planning, Analyse, Trésorerie, Obligations) | « À encaisser (HT) », « CA du mois », « Occupation sur l'année / en <mois> », CA3, DES, autoliquidée expliqués | `indicateurs`, tableau des noms |
+| Analyse › Rentabilité par mission | « Au planning » au lieu de « Réalisé » (mois à venir compris) | `analyse` — écart au mot de la maquette, **décidé le 18/12** |
+| Factures | Le filtre « À encaisser » compte comme la tuile ; « Reprendre le brouillon » au lieu d'« Émettre » quand un brouillon existe | `factures-liste` |
+| Obligations | La ligne de la TVA d'un achat hors de France ne répète plus l'explication de l'autoliquidation (elle reste dans le dossier CA3) | `obligations` |
+| Tous les montants | Séparateur des milliers en espace insécable, visible en gras (**décision du 18/12**) | — |
+| Graphes de flux, Rémunération | Hachures en `--muted-2`, lisibles dans les quatre thèmes ; attendu ≥ 8 px | `indicateurs`, `synthese` |

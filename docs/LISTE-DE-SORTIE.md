@@ -308,13 +308,13 @@ PR #420, en brouillon, branche `-lot70`. La session est la dernière de la lign�
   - le vide de la grille du Pilote à 1440 ;
   - `DetailDette` ;
   - P11.
-- **Reste pour livrer** :
+- ~~Reste pour livrer~~ (fait au 18/12 : inventaires, verifier, contrôles d'adhérence et visuel, T6) :
   - le volet « lot 70 » de `AUDIT-ANCIENNE-VS-NOUVELLE` et de `AUDIT-REDESIGN-V1.11` (Synthèse, détail du mois, lien Relevé → achat, case « Ton année ») ;
   - `verifier` complet ;
   - les captures des écrans touchés, dans les quatre thèmes, relues ;
   - le contrôleur d'adhérence, puis le contrôleur visuel ;
   - le conseiller.
-- **Questions au propriétaire, à poser en un seul message avec captures** :
+- ~~Questions au propriétaire~~ (tranchées le 18/12, voir les décisions ci-dessus) :
   - le dessin du détail du mois et de la ligne des moyennes (sans maquette) ;
   - une entrée de menu pour la Synthèse ?
   - un nom pour « Disponible aujourd'hui » : il heurterait le « Disponible » du héros ;

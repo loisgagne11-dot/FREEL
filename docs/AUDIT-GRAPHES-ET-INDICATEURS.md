@@ -1681,7 +1681,7 @@ Faux, à corriger dans ce lot :
 | | Proposition | Décision | Écran |
 |---|---|---|---|
 | P1 | **Au Pilote, les cinq demandés** : à côté de « CA encaissé » et « CA projeté 31/12 », le **résultat net après impôt** (à ce jour, et projeté au 31/12), et la **progression sur N−1** de l'encaissé, date à date (« +12 % sur l'an passé au 10 juin »), avec la mention « année de création » quand elle s'applique. Chargé à la demande (budget d'entrée) | D2, D3 | Pilote |
-| P2 | **Un nom par notion** : « Tenable chaque mois » (flux, partout), « Disponible aujourd'hui » (stock, au lieu de « Tu peux te verser 7 527 € ») ; « Résultat net après impôt » partout pour le bénéfice ; « À encaisser » pour les créances ; « CA du mois » pour généré, réalisé, produit | D1, D3, D5 | Pilote, Trésorerie, Analyse, Factures, Planning |
+| P2 | **Un nom par notion** : « Tenable chaque mois » (flux, partout), ~~« Disponible aujourd'hui »~~ (écarté le 18/12 : « Disponible » et « Tu peux te verser » gardent leur nom) ; « Résultat net après impôt » partout pour le bénéfice ; « À encaisser » pour les créances ; « CA du mois » pour généré, réalisé, produit | D1, D3, D5 | Pilote, Trésorerie, Analyse, Factures, Planning |
 | P3 | **La base dite près du chiffre** : « HT » sur tout CA ; « sur l'encaissé » / « sur le projeté » aux seuils ; la période près de « Encaissé sur la période » | D2, D6 | Pilote, Trésorerie, Analyse, Factures |
 | P4 | **Un franchissement prévu se signale au Pilote** (« À faire » : « Le seuil de TVA sera franchi en août si le planning se réalise ») | D6 | Pilote |
 | P5 | **L'encours total** au Pilote, dans « À faire » (« 6 010 € à encaisser, dont 1 200 € en retard ») | D5 | Pilote |
