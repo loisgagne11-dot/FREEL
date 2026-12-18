@@ -260,6 +260,15 @@ Historique de ce point, avant la correction : Le double compte est **prouvé** :
   - seuils et déclarations à jour, dont la prochaine déclaration et son montant.
   **Planche d'abord**, avant tout code.
 
+**Décisions du propriétaire (18/12, « Ok » à toutes les recommandations)** :
+- le détail du mois de la carte Rémunération et la ligne des moyennes sont validés tels que dessinés ;
+- la Synthèse n'a pas d'entrée au menu, le lien du Pilote suffit ;
+- pas de « Disponible aujourd'hui » : « Disponible » (avant réserve) et « Tu peux te verser » (versable) gardent leur nom ;
+- le repère HCSF reste `hypothese` tant que le texte n'est pas relu ;
+- le séparateur des milliers devient l'espace insécable U+00A0, visible en gras ;
+- « Au planning » remplace « Réalisé » dans la rentabilité par mission ;
+- un brouillon sans mois bloque l'émission en un clic pour son payeur.
+
 #### État de reprise du lot 70 (15/12)
 
 PR #420, en brouillon, branche `-lot70`. La session est la dernière de la lignée (8/8). Si elle s'arrête, le propriétaire relance à la main avec `docs/PROMPT-REPRISE.md`.
