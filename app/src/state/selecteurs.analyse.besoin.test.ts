@@ -4,7 +4,7 @@ import { dateISO, euros, mois } from '../domain/types';
 import { planDeCharge } from '../domain/calculs/activite';
 import { type Faits, completerFaitsCourants } from './schema';
 import {
-  douzeMoisAVenir, joursNecessaires, journeeFacturee, objectifEnNet, tarifPlancher, tauxLegalDuMois
+  douzeMoisAVenir, joursNecessaires, journeeFacturee, objectifEnNet, tarifPlancher, tarifPourObjectif, tauxLegalDuMois
 } from './selecteurs.analyse.besoin';
 import { valeurPubliee, valeurRefusee } from '../test/resolution';
 
@@ -150,6 +150,43 @@ describe('l’objectif exprimé en net', () => {
 
   it('refuse sans objectif fixé', () => {
     expect(valeurRefusee(objectifEnNet({ ...DEMO, objectifCaAnnuel: null }, JUIN))).toMatch(/objectif/);
+  });
+});
+
+/*
+ * Le TJM pour ton objectif (P6) : le plancher, avec le net de l'objectif à la
+ * place du besoin. Si le tarif était tiré d'ailleurs — l'objectif divisé par
+ * les jours, ou le besoin resté en place —, l'écran dirait « pour atteindre
+ * 4 435 € nets par mois » à côté d'un tarif qui ne les laisse pas.
+ */
+describe('le TJM pour ton objectif', () => {
+  it('facturé chaque jour visé, laisse le net de l’objectif — démonstration : 314 € pour 4 435 € nets', () => {
+    const t = valeurPubliee(tarifPourObjectif(DEMO, JUIN));
+    const p = valeurPubliee(tarifPlancher(DEMO, JUIN));
+    const o = valeurPubliee(objectifEnNet(DEMO, JUIN));
+    expect(t.netParMois).toBe(o.netParMois);
+    expect(t.joursFacturables).toBe(p.joursFacturables);
+    // Même équation que le plancher : le tarif monte de ce que le net dépasse
+    // le besoin, réparti sur les mêmes jours utiles.
+    // Les tarifs sont arrondis au centime : l'écart, sur ~190 jours utiles, reste sous 5 €.
+    const utile = (p.besoinAnnuel + p.fixesAnnuels) / p.tarif;
+    expect(t.tarif * utile).toBeCloseTo(o.netParMois * 12 + p.fixesAnnuels, -1);
+    expect(Math.round(t.tarif)).toBe(314);
+  });
+
+  it('égal au besoin, l’objectif donne le plancher', () => {
+    const j = valeurPubliee(joursNecessaires(SANS_ACRE, JUIN));
+    const ca = (j.periodes[0]?.caMensuel ?? 0) * 12;
+    const faits = { ...SANS_ACRE, objectifCaAnnuel: euros(ca) };
+    expect(valeurPubliee(tarifPourObjectif(faits, JUIN)).tarif).toBeCloseTo(valeurPubliee(tarifPlancher(faits, JUIN)).tarif, 0);
+  });
+
+  it('est absent sans objectif saisi', () => {
+    expect(valeurRefusee(tarifPourObjectif({ ...DEMO, objectifCaAnnuel: null }, JUIN))).toMatch(/objectif/);
+  });
+
+  it('s’abstient quand l’objectif ne paie même pas les charges fixes', () => {
+    expect(valeurRefusee(tarifPourObjectif({ ...DEMO, objectifCaAnnuel: euros(100) }, JUIN))).toMatch(/ne laisse rien/);
   });
 });
 

@@ -3,15 +3,15 @@
  * valeurs déjà calculées par le domaine.
  *
  * Le format est français : espace insécable avant le symbole monétaire, virgule
- * décimale, séparateur de milliers. `Intl` s'en charge, et le faire à la main
- * produirait des écarts entre les écrans.
+ * décimale, séparateur de milliers insécable (`domain/nombres.ts`). `Intl` s'en
+ * charge, et le faire à la main produirait des écarts entre les écrans.
  */
 
-const EUROS = new Intl.NumberFormat('fr-FR', {
-  style: 'currency', currency: 'EUR', maximumFractionDigits: 0
-});
+import { nombreFr } from '../domain/nombres';
 
-const EUROS_CENTIMES = new Intl.NumberFormat('fr-FR', {
+const EUROS = nombreFr({ style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+
+const EUROS_CENTIMES = nombreFr({
   style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2
 });
 
@@ -20,10 +20,10 @@ const POURCENT = new Intl.NumberFormat('fr-FR', {
 });
 
 /** Montant arrondi à l'euro. Le format d'affichage courant. */
-export const eur = (montant: number): string => EUROS.format(montant);
+export const eur = (montant: number): string => EUROS(montant);
 
 /** Montant au centime, pour les écrans où le détail compte (déclarations, exports). */
-export const eurExact = (montant: number): string => EUROS_CENTIMES.format(montant);
+export const eurExact = (montant: number): string => EUROS_CENTIMES(montant);
 
 export const pct = (ratio: number): string => POURCENT.format(ratio);
 

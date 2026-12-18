@@ -7,7 +7,7 @@ import { dateISO, euros } from '../../domain/types';
 import type { Echeance } from '../../domain/calculs/provisions';
 import { type Faits, type Recette, faitsVides } from '../../state/schema';
 import { useFaits } from '../../state/store';
-import { etatPilote } from '../../state/selecteurs';
+import { etatPilote } from '../../state/selecteurs.pilote';
 import { FournisseurToasts } from '../components/Toasts';
 import { Obligations } from './Obligations';
 import { Tresorerie } from './Tresorerie';

@@ -4,7 +4,7 @@ import { FOYER_SANS_ALLEGEMENT } from '../test/foyer';
 import { dateISO, euros, mois } from '../domain/types';
 import { type Faits, type Mission, completerFaitsCourants, faitsVides } from './schema';
 import { entiteVide } from './schema.entite';
-import { etatPilote, provisionIrDe } from './selecteurs';
+import { etatPilote, provisionIrDe } from './selecteurs.pilote';
 import { TAUX_TVA_NORMAL } from '../domain/bareme/tva';
 import { valeurPubliee } from '../test/resolution';
 import { etatProjection } from './selecteurs.argent';
@@ -149,10 +149,13 @@ describe('les douze mois à venir', () => {
     expect(t.mois.map((m) => m.nature)).toEqual([...Array(3).fill('constate'), ...Array(12).fill('prevu')]);
   });
 
-  /* Les nombres de la maquette sont ceux de la démonstration. */
-  it('démonstration : 1 921 € par mois jusqu’en mai 2027, le point bas en mai', () => {
+  /* Les nombres de la maquette sont ceux de la démonstration. 1 921 € jusqu'au
+     lot 70 : la projection retirait à juin la moyenne entière des dépenses
+     (75 €) que le solde avait déjà payée ; rendus sur douze mois, 6 € de plus
+     par mois (voir `selecteurs.tresorerie.flux.test.ts`). */
+  it('démonstration : 1 927 € par mois jusqu’en mai 2027, le point bas en mai', () => {
     const t = tresorerieDouzeMois(DEMO, MAINTENANT);
-    expect(t.versementTenable).toBe(1_921);
+    expect(t.versementTenable).toBe(1_927);
     expect(t.moisContraignant).toBe('2027-05');
     expect(t.pointBas?.mois).toBe('2027-05');
     expect(Math.round(t.disponible)).toBe(9_997);
@@ -626,5 +629,41 @@ describe('l’impôt à mettre de côté, sous « Ce qui est dû »', () => {
       const etat = etatPilote(f, f.echeances, MAINTENANT);
       expect(t.impotAMettreDeCote).toBe(fluxDuMois(f, moisCourant(MAINTENANT), etat).remuneration.impotAMettreDeCote);
     }
+  });
+});
+
+/**
+ * Le 10 juin, 1 000 € déjà versés à soi le 5. Le départ de la projection les a
+ * déjà payés : le tenable ne baisse pas d'avoir été pris, et juin n'attend plus
+ * que son reste. Avant, le tenable tombait à 1 843 € et juin écrivait 2 843 €
+ * « pour toi » — se verser son tenable le faisait baisser.
+ */
+describe('le versement à soi déjà fait ce mois', () => {
+  const verse = (montant: number): Faits => ({
+    ...DEMO,
+    mouvementsDuCompte: [{ id: 'versement-essai', date: dateISO('2026-06-05'), montant: euros(-montant), nature: 'versementASoi', libelle: 'Essai' }]
+  } as Faits);
+
+  it('ne baisse pas le tenable, et juin n’attend plus que le reste', () => {
+    const sans = tresorerieDouzeMois(DEMO, MAINTENANT);
+    const avec = tresorerieDouzeMois(verse(1000), MAINTENANT);
+    expect(sans.versementTenable).toBe(1927);
+    expect(avec.versementTenable).toBe(1927);
+    const juin = avec.mois.find((m) => m.mois === mois('2026-06'));
+    expect(juin?.arrive?.pourToi).toBe(1000);
+    expect(juin?.attendu?.pourToi).toBe(927);
+    expect(juin?.pourToi).toBe(1927);
+    expect(avec.pointBas?.montant).toBe(sans.pointBas?.montant);
+  });
+
+  it('versé au-delà du tenable, juin n’attend plus rien et les mois suivants se partagent le reste', () => {
+    const avec = tresorerieDouzeMois(verse(2400), MAINTENANT);
+    expect(avec.versementTenable).toBe(1884);
+    const juin = avec.mois.find((m) => m.mois === mois('2026-06'));
+    expect(juin?.attendu?.pourToi).toBe(0);
+    expect(juin?.pourToi).toBe(2400);
+    // Serré : le point bas retombe sur la réserve, à l'arrondi près.
+    expect(Number(avec.pointBas?.montant) - Number(avec.reserve)).toBeGreaterThanOrEqual(0);
+    expect(Number(avec.pointBas?.montant) - Number(avec.reserve)).toBeLessThan(12);
   });
 });

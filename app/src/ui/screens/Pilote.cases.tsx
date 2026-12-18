@@ -3,7 +3,6 @@ import { useTelephone } from '../useTelephone';
 import { enK, graduationsDe } from '../graduations';
 import type { SujetATraiter } from '../../domain/calculs/aTraiter';
 import type { Faits } from '../../state/schema';
-import { activiteDeLAnnee } from '../../state/selecteurs.activite.annee';
 import { type TresorerieDouzeMois, tresorerieDouzeMois } from '../../state/selecteurs.tresorerie';
 import { obligationsEntre } from '../../state/selecteurs.obligations';
 import { useFaits } from '../../state/store';
@@ -15,18 +14,22 @@ import { cheminMonotone } from '../components/courbe';
 import { Montant } from '../components/Montant';
 import { VerserSurMonCompte } from '../components/VerserSurMonCompte';
 import { FoyerAIncompleter } from '../components/FoyerAIncompleter';
-import { eur, formaterJours } from '../format';
-import { MOIS_COURTS, jourEtMoisLong, rangDuMois, titreDuCarnet } from './Activite.missions.titre';
+import { eur } from '../format';
+import { MOIS_COURTS, jourEtMoisLong, rangDuMois } from './Activite.missions.titre';
 import { aDeclarerAPayer, dateDe, etapeQuiAttend, montantLisible, pastilleDe } from './Obligations.lecture';
 import { signeAffiche } from './Obligations.signe';
 import { moisEtAnnee, moisSeul } from './Tresorerie.lecture';
 import styles from './Pilote.cases.module.css';
+import an from './Pilote.annee.module.css';
 import { CaseSemaine } from './Pilote.semaine';
 
 /** L'horizon de la liste d'Obligations : la case en montre le début, pas une autre liste. */
 const HORIZON_JOURS = 366;
 
 const ATraiter = lazy(() => import('./Pilote.decisions').then((m) => ({ default: m.ATraiter })));
+/* « Ton année » tire le résultat net — la provision d'impôt, l'attendu de
+   l'année : les autres cases ne l'attendent pas, et sa hauteur est réservée. */
+const CaseTonAnnee = lazy(() => import('./Pilote.annee').then((m) => ({ default: m.CaseTonAnnee })));
 
 /*
  * Un seul calcul des douze mois pour le héros ET pour la case : ils lisent le
@@ -86,15 +89,23 @@ export function DroiteDuHeros() {
   );
 }
 
-/** Les quatre réponses : douze mois, activité, échéances, à faire. */
-export function Cases({ sujets }: { readonly sujets: readonly SujetATraiter[] | null }) {
+/** Les quatre réponses : douze mois, ton année, échéances, à faire. */
+export function Cases({ sujets, onLignesAFaire }: {
+  readonly sujets: readonly SujetATraiter[] | null;
+  readonly onLignesAFaire?: (nombre: number | null) => void;
+}) {
   const faits = useFaits((e) => e.faits);
   const t = useMemo(() => douzeMois(faits), [faits]);
   const telephone = useTelephone();
+  const annee = (
+    <Suspense fallback={<section className={`${styles.case} ${an.attente}`} aria-busy="true" aria-label="Ton année" />}>
+      <CaseTonAnnee />
+    </Suspense>
+  );
   const aFaire = (
     <div className={styles.cellule}>
       <Suspense fallback={<section className={styles.case} aria-busy="true" />}>
-        <ATraiter sujets={sujets} />
+        <ATraiter sujets={sujets} passageTvaPrevu={t.passageTvaPrevu} onNombre={onLignesAFaire} />
       </Suspense>
     </div>
   );
@@ -106,28 +117,38 @@ export function Cases({ sujets }: { readonly sujets: readonly SujetATraiter[] | 
     return (
       <div className={styles.grille}>
         <CaseDouzeMois t={t} />
-        <CaseActivite />
+        {annee}
         <CaseEcheances />
         {aFaire}
         <CaseSemaine />
       </div>
     );
   }
+  /* Au bureau, trois rangées nommées (`grilleBureau`) : « Ton année », la plus
+     haute, couvre les deux premières à droite, en face de « douze mois » puis
+     d'« À déclarer, à payer ». Posée seule sur la première rangée, elle
+     laissait ≈ 250 px de vide sous « douze mois » à 1 440 px depuis qu'elle a
+     grandi (lot 70). « Cette semaine » reste à gauche sous les échéances (planche
+     `pilote-semaine` : « où la colonne s'arrête plus tôt que celle
+     d'“À faire” »), « À faire » à droite sous « Ton année ».
+     Les cases restent dans l'ordre de lecture des rangées — douze mois, ton
+     année, échéances, semaine, à faire — et c'est cet ordre que suit le Tab :
+     deux piles en colonnes auraient fait passer « Ton année » après « Cette
+     semaine ». */
   return (
-    <div className={styles.grille}>
-      <CaseDouzeMois t={t} />
-      <CaseActivite />
-      {/* « Cette semaine » sous « À déclarer, à payer », dans la même colonne :
-          posée comme cinquième case, elle tomberait sous la plus haute des deux
-          (« À faire ») et laisserait un trou à gauche (planche du lot 44). */}
-      <div className={styles.pile}>
-        <CaseEcheances />
-        <CaseSemaine />
-      </div>
+    <div className={`${styles.grille} ${styles.grilleBureau}`}>
+      <div className={styles.zDouze}><CaseDouzeMois t={t} /></div>
+      <div className={`${styles.cellule} ${styles.zAnnee}`}>{annee}</div>
+      <div className={styles.zEcheances}><CaseEcheances /></div>
+      <div className={styles.zSemaine}><CaseSemaine /></div>
       {/* Une cellule à part : la carte des décisions porte une règle de page
           (`grid-column: 1 / -1`, d'avant le lot 52) qui la sortirait de la
           grille et laisserait un trou à côté des échéances. */}
-      {aFaire}
+      <div className={`${styles.cellule} ${styles.zAFaire}`}>
+        <Suspense fallback={<section className={styles.case} aria-busy="true" />}>
+          <ATraiter sujets={sujets} passageTvaPrevu={t.passageTvaPrevu} onNombre={onLignesAFaire} />
+        </Suspense>
+      </div>
     </div>
   );
 }
@@ -163,6 +184,11 @@ function CaseDouzeMois({ t }: { readonly t: TresorerieDouzeMois }) {
   const joursDuMois = new Date(Number(t.moisCourant.slice(0, 4)), Number(t.moisCourant.slice(5, 7)), 0).getDate();
   const xAuj = iAuj < 0 ? 0 : x(iAuj - 1 + jourDuMois / joursDuMois);
   const posAuj = iAuj < 0 ? null : (xAuj / LARGEUR) * 100;
+  // Le repère s'arrête à la réserve, ou plus bas si la courbe y descend autour
+  // d'aujourd'hui : prolongé jusqu'au pied du graphe, il barrait l'étiquette
+  // « réserve 2 470 € » au téléphone (contrôle du lot 70), sans rien montrer
+  // sous la réserve qu'une courbe au-dessus n'atteint pas.
+  const yAujBas = y(Math.min(reserve, dernierConstate?.v ?? reserve, prevus[0]?.v ?? reserve));
   const graduations = graduationsDe(bas, haut);
   return (
     <section className={styles.case} aria-labelledby="case-douze">
@@ -187,7 +213,7 @@ function CaseDouzeMois({ t }: { readonly t: TresorerieDouzeMois }) {
           ))}
           <path className={styles.aplat} d={aplat} />
           <line className={styles.reserve} x1="0" x2={LARGEUR} y1={y(reserve)} y2={y(reserve)} />
-          {posAuj !== null && <line className={styles.auj} x1={xAuj} x2={xAuj} y1="0" y2={HAUT} />}
+          {posAuj !== null && <line className={styles.auj} x1={xAuj} x2={xAuj} y1="0" y2={yAujBas} />}
           {constates.length > 1 && <path className={styles.constate} d={trace(constates)} />}
           {prevuDepuis.length > 1 && <path className={styles.prevu} d={trace(prevuDepuis)} />}
         </svg>
@@ -205,66 +231,6 @@ function CaseDouzeMois({ t }: { readonly t: TresorerieDouzeMois }) {
               {i % 3 === (iAuj < 0 ? 0 : iAuj % 3) ? MOIS_COURTS[rangDuMois(`${m.mois}-01`)] : ''}
             </span>
           ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/*
- * La case Activité (lot 52 quater, planche validée le 6/12) : deux mesures sur
- * deux bases, jamais deux pourcentages côte à côte — le taux d'occupation à ce
- * jour (le fait sur l'ouvré), puis l'objectif de l'année en jours (fait + signé
- * sur ce qu'on vise), puis le chiffre d'affaires encaissé et projeté. Elle
- * mène à l'Analyse, où l'année se lit en détail.
- */
-function CaseActivite() {
-  const faits = useFaits((e) => e.faits);
-  const a = useMemo(() => activiteDeLAnnee(faits), [faits]);
-  const { occupation: occ, objectif: o } = a;
-  const date = jourEtMoisLong(a.aujourdhui, a.aujourdhui);
-  // La barre déborde au-delà de l'objectif : le « à trouver » disparaît, le reste se dit.
-  const total = Math.max(o.vises, o.faits + o.signes, 1);
-  return (
-    <section className={styles.case} aria-labelledby="case-activite">
-      <div className={styles.entete}>
-        <h2 id="case-activite" className={styles.titre}>Activité</h2>
-        <a className={styles.lien} href="#/activite/analyse">Analyse</a>
-      </div>
-      <p className={styles.lab}>Taux d’occupation, au {date}</p>
-      <div className={styles.occ}>
-        <p className={styles.grand}>{occ.taux === null ? '—' : `${Math.round(occ.taux * 100)} %`}</p>
-        <span className={styles.texte}>
-          {occ.taux === null ? 'Aucun jour ouvré encore.' : `${formaterJours(occ.travailles)} j sur ${formaterJours(occ.ouvrables)} j ouvrés`}
-        </span>
-      </div>
-      <div className={styles.sep} />
-      <p className={styles.lab}>Objectif {a.annee} · {formaterJours(Math.round(o.vises))} jours</p>
-      <div className={styles.barre} aria-hidden="true">
-        {o.faits > 0 && <i className={styles.fait} style={{ flex: o.faits / total }} />}
-        {o.signes > 0 && <i className={styles.hach} style={{ flex: o.signes / total }} />}
-        {o.aTrouver > 0 && <i className={styles.vide} style={{ flex: o.aTrouver / total }} />}
-      </div>
-      <div className={styles.ligne}>
-        <span>Faits <b>{formaterJours(o.faits)} j</b></span>
-        <span>Signés <b>{formaterJours(o.signes)} j</b></span>
-        <span>À trouver <b>{formaterJours(Math.round(o.aTrouver * 2) / 2)} j</b></span>
-      </div>
-      <p className={styles.texte}>
-        {titreDuCarnet(a.visibilite, a.aujourdhui).replace(/\.$/, '')}
-        {o.part !== null && ` · ${Math.round(o.part * 100)} % de l’objectif atteint ou signé`}
-        {o.depuis !== null && ` · depuis ${moisEtAnnee(o.depuis)}, repos au prorata`}
-      </p>
-      <div className={styles.duo}>
-        <div>
-          <p className={styles.lab}>CA encaissé</p>
-          <p className={styles.v}><Montant>{eur(a.encaisse)}</Montant></p>
-          <p className={styles.texte}>du 1ᵉʳ janvier à ce jour</p>
-        </div>
-        <div>
-          <p className={styles.lab}>CA projeté 31/12</p>
-          <p className={styles.v}>≈&nbsp;<Montant>{eur(a.projete)}</Montant></p>
-          <p className={styles.texte}>factures émises et planning signé</p>
         </div>
       </div>
     </section>

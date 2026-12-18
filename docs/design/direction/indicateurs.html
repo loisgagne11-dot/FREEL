@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction visuelle — Les indicateurs (proposition du lot 70)</title>
+<!-- Maquette, pas l'application : polices d'un CDN pour que le fichier s'ouvre seul.
+     PROPOSITION soumise au propriétaire avant d'être codée (lot 70). Ses cinq
+     indicateurs au Pilote, un nom et une base par notion, les signaux qui manquent.
+     Données de la démonstration, fictives. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="./calme.css">
+<style>
+body{margin:0}
+.in-ensemble { flex: 0 0 100%; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; padding: 32px; }
+.in-col { display: flex; flex-direction: column; gap: 12px; width: 470px; }
+.in-col.etroite { width: 390px; }
+.in-etape { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.in-quatre { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 14px; margin-top: 14px; }
+.in-quatre .v { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 19px; font-weight: 600; letter-spacing: -0.02em; margin-top: 4px; white-space: nowrap; }
+.in-quatre .v.vert { color: var(--green); }
+.in-quatre p { font-size: 12.5px; color: var(--muted); margin: 2px 0 0; line-height: 1.45; }
+.in-base { font-family: "Hanken Grotesk", system-ui, sans-serif; font-size: 12px; font-weight: 600; color: var(--muted); margin-left: 4px; }
+.in-estime { color: var(--chip-warn); font-weight: 600; }
+.in-n1 { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13.5px; }
+.in-n1 b { white-space: nowrap; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 16px; color: var(--green); }
+.in-ligne { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; padding: 11px 0; border-top: 1px solid var(--line); }
+.in-ligne:first-of-type { border-top: 0; }
+.in-ligne b { font-size: 14px; font-weight: 600; }
+.in-ligne small { grid-column: 1; color: var(--muted); font-size: 12.5px; line-height: 1.45; }
+.in-ligne .m { font-family: "JetBrains Mono", ui-monospace, monospace; font-weight: 600; }
+.in-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.in-table th, .in-table td { text-align: left; vertical-align: top; padding: 8px 8px; border-top: 1px solid var(--line); line-height: 1.4; }
+.in-table th { font-size: 11.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); border-top: 0; }
+.in-table s { color: var(--muted); }
+.in-note { font-size: 12.5px; color: var(--muted); line-height: 1.5; margin: 0; }
+.in-q { flex: 0 0 auto; box-sizing: border-box; width: calc(100% - 64px); margin: 0 32px 40px; padding: 18px 22px; border-radius: 16px; background: var(--amber-soft); max-width: 1500px; }
+.in-q h3 { font-size: 16px; margin: 0 0 8px; }
+.in-q ol { margin: 0; padding-left: 20px; line-height: 1.6; font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="ec m-calme" style="width: 1600px">
+<div class="in-ensemble">
+
+  <div class="in-col">
+    <div class="in-etape">1 · Pilote — la case « Ton année » (P1, P3)</div>
+    <section class="e-card">
+      <div class="e-h"><h3>Ton année</h3><a class="e-mini" href="#analyse">Analyse</a></div>
+      <div class="in-quatre">
+        <div><div class="e-lab">CA encaissé</div><div class="v">22&nbsp;720&nbsp;€<span class="in-base">HT</span></div><p>du 1ᵉʳ janvier au 10 juin</p></div>
+        <div><div class="e-lab">CA projeté au 31/12</div><div class="v">≈&nbsp;42&nbsp;090&nbsp;€<span class="in-base">HT</span></div><p>+ factures envoyées et planning signé</p></div>
+        <div><div class="e-lab">Résultat net après impôt</div><div class="v vert">18&nbsp;077&nbsp;€</div><p>à ce jour, tout payé</p></div>
+        <div><div class="e-lab">Projeté au 31/12</div><div class="v vert">≈&nbsp;34&nbsp;000&nbsp;€</div><p><span class="in-estime">◇ Estimé</span> · sans la CFE 2026</p></div>
+      </div>
+      <div class="in-n1"><span>Sur l’an passé</span><b>—</b></div>
+      <p class="e-hint" style="margin-top:10px">Il faut douze mois d’activité pour te comparer à l’an passé&nbsp;: la comparaison viendra en octobre 2026. <!-- Lot 70 : l’exemple « + 12 % » est retiré — la démonstration n’a pas douze mois, et un pourcentage d’exemple se lisait comme un chiffre de l’application. Avec douze mois : « Sur l’an passé, au 10 juin · + x % », puis les deux montants, même période, encaissé HT. --></p>
+    </section>
+    <p class="in-note">Le chiffre héros du Pilote ne bouge pas : ces quatre nombres et la progression vivent dans la case Activité, qui devient « Ton année ». Le taux d’occupation et le carnet signé passent sur la ligne du dessous (P7). Chargée à la demande, comme les autres cases.</p>
+    <section class="e-card">
+      <div class="e-lab">Variantes de la ligne « sur l’an passé »</div>
+      <div class="in-ligne"><b>Moins de douze mois d’activité</b><span class="m">—</span><small>« Sur l’an passé : à partir d’octobre 2026, avec douze mois d’activité. »</small></div>
+      <div class="in-ligne"><b>Année de création</b><span class="m">25 340 / 7 440 €</span><small>Deux montants, sans pourcentage : « l’an passé commence le 1ᵉʳ avril ».</small></div>
+    </section>
+  </div>
+
+  <div class="in-col etroite">
+    <div class="in-etape">2 · Pilote — « À faire » (P4, P5)</div>
+    <section class="e-card">
+      <div class="e-h"><h3>À faire</h3></div>
+      <div class="in-ligne"><b>6&nbsp;010&nbsp;€ à encaisser</b><span class="e-chip late">1 200 € en retard</span><small>Trois factures envoyées · la plus ancienne due le 12 mai</small></div>
+      <div class="in-ligne"><b>Seuil de TVA majoré en août</b><span class="e-chip warn">prévu</span><small>Si le planning se réalise, la TVA sera due dès le jour du dépassement. Rien n’est encore dû.</small></div>
+      <div class="in-ligne"><b>Déclaration URSSAF du 2ᵉ trimestre</b><span class="m">≈ 1 970 €</span><small>avant le 31 juillet</small></div>
+    </section>
+    <p class="in-note">Le passage prévu vient de la même règle que la Trésorerie. Il ne s’affiche pas quand elle s’abstient (moins d’un trimestre de données). Seuil de base : « due au 1ᵉʳ janvier prochain » ; seuil majoré : « due dès le jour du dépassement ».</p>
+    <div class="in-etape">P7 · l’occupation dit sa période</div>
+    <section class="e-card">
+      <div class="in-ligne"><b>Occupation sur l’année</b><span class="m">42 %</span><small>Pilote — du 1ᵉʳ janvier au 10 juin</small></div>
+      <div class="in-ligne"><b>Occupation en juin</b><span class="m">93 %</span><small>Planning — le mois affiché</small></div>
+    </section>
+  </div>
+
+  <div class="in-col">
+    <div class="in-etape">3 · Un nom, une base, partout (P2, P3)</div>
+    <section class="e-card">
+      <table class="in-table">
+        <thead><tr><th>Notion</th><th>Le nom, partout</th><th>Aujourd’hui</th></tr></thead>
+        <tbody>
+          <tr><td>Ce qu’on peut se verser chaque mois, un an durant</td><td><b>Tenable chaque mois</b></td><td><s>Tu peux te verser 1 921 € par mois</s> (Trésorerie)</td></tr>
+          <tr><td>Ce qui reste aujourd’hui, dû et réserve retirés</td><td><b>Disponible aujourd’hui</b></td><td><s>Tu peux te verser 7 527 €</s> (Pilote), <s>À te verser</s> (Trésorerie)</td></tr>
+          <tr><td>Ce qui reste de l’encaissé, tout payé</td><td><b>Résultat net après impôt</b>, jamais « bénéfice »</td><td>quatre noms ; « bénéfice » est celui de la déclaration (CA − 34 %)</td></tr>
+          <tr><td>Factures envoyées, pas encore payées</td><td><b>À encaisser</b></td><td><s>Reste à rentrer</s>, <s>Créances clients</s>, <s>en attente</s></td></tr>
+          <tr><td>Ce que le planning d’un mois rapporte</td><td><b>CA du mois</b></td><td><s>généré</s>, <s>réalisé</s>, <s>devrait rapporter</s>, <s>a produit</s></td></tr>
+          <tr><td>Tout montant de chiffre d’affaires</td><td>suivi de <b>HT</b></td><td>rien ne le disait</td></tr>
+          <tr><td>Les seuils du régime</td><td>« <b>sur l’encaissé</b> » — la base légale ; le projeté se dit « prévision »</td><td><s>Il reste 60 880 €</s> et <s>41 510 € de marge</s>, sans base</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <div class="in-etape">4 · Analyse et Obligations (P6, P8)</div>
+    <section class="e-card">
+      <div class="in-ligne"><b>TJM plancher — couvre ton besoin</b><span class="m">165 €</span><small>ce qu’il faut pour vivre et tout payer</small></div>
+      <div class="in-ligne"><b>TJM pour ton objectif</b><span class="m">≈ 400 €</span><small>(exemple) ce qu’il faut pour atteindre 4 435 € nets par mois · absent sans objectif saisi</small></div>
+      <div class="in-ligne"><b>CA12 · déclaration annuelle de TVA</b><span class="m">≈ 14 €</span><small>au régime simplifié ; « CA3 · déclaration de TVA » au réel normal · « DES · déclaration des services à l’étranger »</small></div>
+    </section>
+  </div>
+
+</div>
+<div class="in-q">
+  <h3>À trancher avant de coder</h3>
+  <ol>
+    <li>La case « Ton année » au Pilote, avec les quatre nombres et la ligne « sur l’an passé » : oui, ou une case à part pour le résultat net ?</li>
+    <li>Les noms du tableau 3 : à adopter tels quels, ou à changer (lesquels) ?</li>
+    <li>« À faire » : l’encours et le seuil de TVA prévu y entrent-ils ?</li>
+  </ol>
+  <p class="in-note" style="margin-top:10px">Hors planche : la retraite (trimestres validés) attend le tableau URSSAF du chiffre d’affaires minimal en micro-entreprise. Rien ne s’invente.</p>
+</div>
+</div>
+</body>
+</html>

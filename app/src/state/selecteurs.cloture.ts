@@ -7,7 +7,7 @@ import { moisDeclares } from '../domain/calculs/declarations.declarees';
 import { moisDe } from '../domain/types';
 import type { BrouillonDeFacture } from '../domain/calculs/brouillon';
 import { journeesDuMois } from './selecteurs.cra';
-import { brouillonsDeFacture } from './selecteurs.brouillon';
+import { brouillonEnregistrePour, brouillonsDeFacture } from './selecteurs.brouillon';
 import { moisEnChiffres } from './selecteurs.activite';
 import { recettesEncaissees } from './selecteurs';
 import type { Faits } from './schema';
@@ -109,9 +109,11 @@ export function clotureDuMois(faits: Faits, m: Mois, aujourdhui: string): Clotur
     enEcart,
     total: brouillons.length,
     montantAEmettre: euros(aEmettre.reduce((s, b) => s + b.total, 0)),
+    // La règle du facturier (`brouillonEnregistrePour`), et non une seconde :
+    // la clôture comparait le nom exact, le facturier la clé du nom et le mois.
     brouillonsEnregistres: aEmettre
       .map((b) => b.clientNom)
-      .filter((nom) => faits.recettes.some((r) => r.emiseLe === null && r.clientNom === nom && typeof r.annuleEcriture !== 'string'))
+      .filter((nom) => brouillonEnregistrePour(faits, m, nom) !== null)
   };
 
   const periodicite = faits.entreprise.urssafPeriodicite;

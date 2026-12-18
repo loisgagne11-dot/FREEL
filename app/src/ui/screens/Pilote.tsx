@@ -1,13 +1,13 @@
-import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { useFaits } from '../../state/store';
-import { etatPilote } from '../../state/selecteurs';
 import { Greet } from '../components/Greet';
 import { useATraiter } from '../useATraiter';
+import { useEtatPilote } from '../useEtatPilote';
 import { useRoute } from '../useRoute';
 import { useTelephone } from '../useTelephone';
 import type { CleComposition } from '../../domain/calculs/composition';
-import { DEBUT_MOTIF_FOYER_INCOMPLET } from '../../domain/calculs/provisionImpotRevenu';
 import { Heros } from './Pilote.heros';
+import lien from './Pilote.lien.module.css';
 
 /*
  * Tout ce qui n'est pas le héros arrive à la demande : le Pilote est le seul
@@ -62,23 +62,29 @@ export function Pilote() {
     window.location.replace('#/pilote');
   }, [routeEncaissements]);
 
-  // Recalculé à chaque changement de faits, jamais stocké.
-  const etat = useMemo(() => etatPilote(faits), [faits]);
+  // `null` tant que la provision d'impôt n'est pas chargée : le héros se tait.
+  const pilote = useEtatPilote(faits);
+  const etat = pilote?.etat ?? null;
   // `null` tant que le calcul n'est pas chargé : inconnu, pas « aucun sujet ».
   const sujets = useATraiter(faits);
+  /* Le nombre de lignes de « À faire », remonté par la carte elle-même
+     (`lignesDuAFaire`) : la salutation disait « cinq décisions » au-dessus de
+     « 6 à traiter ». Le calculer ici aurait tiré l'encours et la projection
+     dans le paquet d'entrée ; `null` tant que la carte n'est pas là. */
+  const [lignesAFaire, setLignesAFaire] = useState<number | null>(null);
 
-  /* Le foyer incomplet se dit dans l'alerte du disponible, avec son lien :
-     le bandeau ne le redit pas (propriétaire, 6/12). */
-  const autresMotifs = etat.tresorerie.incomplet
-    ? etat.tresorerie.motifsIncomplets.filter((m) => etat.foyerIncomplet === null || !m.startsWith(DEBUT_MOTIF_FOYER_INCOMPLET))
-    : [];
-  const motifsDuBandeau = autresMotifs.length > 0 ? autresMotifs : null;
+  const motifsDuBandeau = pilote?.motifsDuBandeau ?? null;
+  const motifTauxImpot = etat !== null && etat.tauxImpotIndisponible ? etat.motifTauxImpot : null;
 
   return (
     <>
       <Greet
-        titre={salutation(faits.entreprise.prenom, sujets === null ? null : sujets.length)}
+        titre={salutation(faits.entreprise.prenom, sujets === null ? null : lignesAFaire)}
         sousTitre={sousTitre(sujets)}
+        /* La Synthèse (lot 70) : la page qu'on tend à un banquier. Un lien, en
+           tête et à l'écart du héros — on y vient pour un rendez-vous. */
+        actions={<a className={lien.lien} href="#/synthese">Synthèse de l’année</a>}
+        titreVariable
       />
 
       {/* « Tes saisies ne sont pas conservées » vit dans `App`, au-dessus de
@@ -87,12 +93,12 @@ export function Pilote() {
           RARES. */}
       {((chargement.phase === 'pret' && chargement.migrationEffectuee)
         || motifsDuBandeau !== null
-        || (etat.tauxImpotIndisponible && etat.motifTauxImpot !== null)) && (
+        || motifTauxImpot !== null) && (
         <Suspense fallback={null}>
           <BandeauxDuPilote
             migration={chargement.phase === 'pret' && chargement.migrationEffectuee}
             motifsIncomplets={motifsDuBandeau}
-            motifTauxImpot={etat.tauxImpotIndisponible ? etat.motifTauxImpot : null}
+            motifTauxImpot={motifTauxImpot}
           />
         </Suspense>
       )}
@@ -107,7 +113,7 @@ export function Pilote() {
       {telephone && <Suspense fallback={null}><GestesDuTelephone /></Suspense>}
 
       <Suspense fallback={null}>
-        <Cases sujets={sujets} />
+        <Cases sujets={sujets} onLignesAFaire={setLignesAFaire} />
       </Suspense>
 
       {compose !== null && (
@@ -163,7 +169,7 @@ export function sousTitre(sujets: readonly { readonly gravite: string }[] | null
 const EN_LETTRES = ['zéro', 'une', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix'];
 
 /**
- * « Bonjour Camille — deux décisions t'attendent. »
+ * « Bonjour Camille — deux choses à faire. »
  *
  * La phrase du handoff, en une ligne : qui, et combien de choses attendent —
  * un état qu'on lit en une seconde, là où quatre tuiles demandent d'être
@@ -180,6 +186,8 @@ export function salutation(prenom: string, nbSujets: number | null): string {
   // attention » dit à tort que tout va bien.
   if (nbSujets === null) return `${qui}.`;
   if (nbSujets === 0) return `${qui} — rien ne réclame ton attention.`;
-  if (nbSujets === 1) return `${qui} — une décision t’attend.`;
-  return `${qui} — ${EN_LETTRES[nbSujets] ?? String(nbSujets)} décisions t’attendent.`;
+  // « choses à faire », comme la planche `indicateurs` : le nombre compte aussi
+  // des lignes d'information (TVA prévue, encours), qui ne sont pas des décisions.
+  if (nbSujets === 1) return `${qui} — une chose à faire.`;
+  return `${qui} — ${EN_LETTRES[nbSujets] ?? String(nbSujets)} choses à faire.`;
 }

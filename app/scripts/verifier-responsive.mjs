@@ -76,7 +76,9 @@ const ECRANS = [
   // cartes côte à côte au bureau, deux par deux au téléphone.
   { hash: '#/reglages/affichage', nom: 'reglages-affichage', attendre: 'text=Le thème choisi reste mémorisé' },
   // La rédaction reste sous `#/facture/…`, et c'est l'un des écrans les plus denses.
-  { hash: '#/facture/nouvelle', nom: 'facture-nouvelle' }
+  { hash: '#/facture/nouvelle', nom: 'facture-nouvelle' },
+  // La Synthèse (lot 70) : sa table à cinq colonnes est ce qui menace les 390 px.
+  { hash: '#/synthese', nom: 'synthese', attendre: 'h2:has-text("Sur deux ans")' }
 ];
 
 /**

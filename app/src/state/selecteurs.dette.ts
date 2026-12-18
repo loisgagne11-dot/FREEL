@@ -34,10 +34,8 @@ import type { NatureDette, VentilationProvisions } from '../domain/calculs/provi
 import { type Euros, type Resolution, euros } from '../domain/types';
 import { type DetailDette, detailDette } from '../domain/calculs/detailDette';
 import type { Faits } from './schema';
-import {
-  echeancesDuComptePro, etatPilote, impotRevenuAProvisionner, moisCourant, tvaAReverserDe, tvaDesDepensesPayees,
-  periodesUrssafEffectives, recettesEncaissees, sousAcreLe, tauxImpotAu
-} from './selecteurs';
+import { echeancesDuComptePro, moisCourant, tvaAReverserDe, tvaDesDepensesPayees, periodesUrssafEffectives, recettesEncaissees, sousAcreLe, tauxImpotAu } from './selecteurs';
+import { etatPilote, impotRevenuAProvisionner } from './selecteurs.pilote';
 import { AUTOLIQUIDATION_TVA } from '../domain/bareme/tva.reconnus';
 
 /* La part autoliquidée de la provision de TVA vivait dans `selecteurs.ts`,

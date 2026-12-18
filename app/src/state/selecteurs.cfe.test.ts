@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { dateISO, euros } from '../domain/types';
 import type { Echeance } from '../domain/calculs/provisions';
 import { type Faits, faitsVides } from './schema';
-import { etatPilote } from './selecteurs';
+import { etatPilote } from './selecteurs.pilote';
 import { cfeAuDouzieme } from './selecteurs.cfe';
 
 const avis = (id: string, le: string, montant: number): Echeance => ({

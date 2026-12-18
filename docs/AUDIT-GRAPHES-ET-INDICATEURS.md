@@ -557,7 +557,7 @@ un test nommé, prouvé par mutation.
 | Impôt de l'activité | Provision et comparateur VL | Prorata au taux moyen dans la provision, surcroît dans le comparateur | Surcroît (taux marginal) partout, une seule fonction — décision du propriétaire |
 | Enveloppe URSSAF / impôt | Argent → enveloppes, donut | CFP (0,2 %) rangée en impôt | CFP dans sa propre enveloppe ; URSSAF + CFP = ce que demande la déclaration |
 | « N périodes à déclarer » | Pilote, Santé, échéancier | Pilote : périodes à zéro comprises ; échéancier : seulement avec encaissement | Une seule règle ; l'échéancier dit « à déclarer à zéro » |
-| « N à traiter » | Barre du haut | Somme des quantités (« 5 ») | Nombre de sujets (« 2 »), comme la salutation et les badges |
+| « N à traiter » | Barre du haut | Somme des quantités (« 5 ») | Nombre de sujets (« 2 »), comme les badges. *Lot 70 : la carte « À faire » du Pilote et la salutation comptent désormais les lignes affichées (`lignesDuAFaire`)* |
 | TJM net, capacité de versement | Activité, Argent → performance | « net de cotisations et impôt » | « avant impôt sur le revenu » au barème |
 
 **Non fait, reporté au lot 7** : le même montant s'affiche encore en k€ avec
@@ -1614,3 +1614,83 @@ Une source : `casesDeDeclaration` (`domain/calculs/casesDeDeclaration.ts`), lue 
 | Nombre | Où il se lit | Avant | Après |
 |---|---|---|---|
 | Solde prévu, TVA encaissée à venir, sorties de TVA | Trésorerie, graphe des douze mois et « Voir en tableau » | Un franchissement que seul le planning annonçait ne faisait porter aucune TVA aux factures qui le suivent | Depuis le mois du passage prévu (règle des seuils réels sur reçu + attendu), le planning porte 20 %. La TVA entre au solde et repart à la déclaration que le calendrier en tire. Le disponible et « Tu peux te verser » ne bougent pas. La phrase « Si le planning se réalise, tu passes à la TVA en … » s'ajoute aux hypothèses. La démonstration ne franchit pas |
+
+## 14/12 — Lot 70 : utilité, justesse, lisibilité
+
+### Liste A — les décisions, et l'indicateur qui y répond
+
+La première version, envoyée le 13/12, n'a pas été conservée. Celle-ci est refaite d'après la demande du propriétaire : « quelles infos j'ai besoin d'avoir, et est-ce que je les comprends facilement ». **À corriger par lui au passage.**
+
+| | Décision | Fréquence | Ce qui y répond aujourd'hui | Où | Ce qui manque |
+|---|---|---|---|---|---|
+| D1 | Combien me verser ce mois sans me mettre en danger | mensuelle | « Tenable chaque mois » ; disponible | Pilote (0) | Une seule réponse nommée : « disponible », « à te verser » (un stock) et « tu peux te verser » (un flux) se concurrencent |
+| D2 | Mon activité tient-elle l'année | hebdomadaire | CA encaissé, CA projeté au 31/12, objectif en jours | Pilote (0) | La progression sur N−1 n'est pas sur le Pilote, et aucune capture ne l'a jamais montrée remplie |
+| D3 | Combien je gagne vraiment | mensuelle | « Résultat net après impôt » et son projeté | Analyse (1) | Absent du Pilote ; le projeté n'a pas de nom ; le bénéfice porte quatre noms selon l'endroit |
+| D4 | Que dois-je payer et quand | hebdomadaire | « À déclarer, à payer », Obligations | Pilote (0), Obligations (1) | Le total des trois prochains mois |
+| D5 | Qui me doit de l'argent | hebdomadaire | « À faire » (retards), créances par ancienneté | Pilote (0), Analyse (1) | L'encours total sur le Pilote ; 6 010 € porte quatre libellés |
+| D6 | Suis-je dans les clous du régime | trimestrielle | Seuils de l'année | Trésorerie (1), Analyse (1) | « Il reste 60 880 € » (sur l'encaissé) et « 41 510 € de marge » (sur le projeté) ne disent pas leur base ; aucun signal au Pilote avant un franchissement prévu |
+| D7 | Mon prix est-il bon | à chaque devis | TJM plancher, du brut au net | Analyse (1) | Le plancher couvre le besoin, pas l'objectif, et ne le dit qu'en petit |
+| D8 | Que dois-je facturer, rendre ce mois | mensuelle | « La facture de juin », clôture | Factures (1), Activité (1) | — |
+| D9 | Préparer l'avenir (retraite, VL ou barème, micro ou réel) | annuelle | Simulateurs | (1) | Aucun nombre sur la retraite (trimestres validés) |
+
+Les cinq indicateurs demandés : CA actuel et CA prévu sont sur le Pilote. Le bénéfice après impôt actuel, le bénéfice prévu et la progression sur N−1 sont à un clic, dans l'Analyse. Aucun ne donne un pourcentage d'évolution.
+
+### Justesse — recalcul indépendant (démo au 10/06/2026, jeu d'essai au 30/06 et au 31/12)
+
+Justes, recalculés à la main :
+- CA encaissé (22 720 €, partout, hors taxes) ;
+- CA projeté (42 090 € = 22 720 + 6 010 factures émises + 13 360 de planning signé) ;
+- cotisations trimestrielles ;
+- résultat net après impôt (18 077 €) ;
+- impôt au versement libératoire et au barème ;
+- créances (6 010 €) et CA par client.
+
+Faux, à corriger dans ce lot :
+
+| | Constat | Cause |
+|---|---|---|
+| J1 — tranché | Le solde retire une dépense payée depuis le compte **perso** (démo : 89 €) | **Décision du propriétaire (14/12)** : « Non, et on ne verra jamais de dépense depuis mon compte perso mais que du pro de toute façon. » Le calcul ne change pas. L'écart de 89 € n'existe que dans la démonstration, qui porte une dépense sur un compte perso. Si un jour une dépense perso devait être saisie, la règle est écrite : elle ne baisse pas le solde pro |
+| J2 ✅ | « moyenne des six derniers mois » à la Trésorerie, faux depuis le lot 71 | Devenu « moyenne d'un mois ordinaire » |
+| J3 ✅ | Comparaison N−1 : l'écran ne disait pas que l'an passé est une année de création (« 41 760 contre 7 440 » sur trois mois d'activité) | `PeriodeComparee.debutActivite` ; la carte le dit. Test et mutation |
+| J4 ✅ | Simulateurs : « Barème progressif 0 € » et « Impôt estimé 373 € » pour le même revenu | La carte applique la décote par `impotDuFoyer`, ligne « Décote » affichée. Test et mutation |
+| J5 ✅ | Le résultat net de l'exercice s'affichait exact alors que son statut est `hypothese` | « ◇ Estimé : un taux de 2026 n'est pas encore publié… ». Test et mutation |
+| J6 ✅ | « soit 3 013 € par mois, de janvier à juin » divisait par six un juin entamé | « …, le mois en cours compté entier » |
+| J7 ✅ | Retour du propriétaire : les barres de sorties des deux graphes (Trésorerie, Analyse › Année) comptaient « pour toi » comme une charge, et ne distinguaient pas l'arrivé de l'attendu | T1 : nouveau nombre `chargesActivite` (charges + dépenses + impôt mis de côté + autres débits, **jamais** le versé), seul dessiné ; mois clos en plein, mois futurs hachurés, mois courant les deux. « Versé à toi » se lit dans le détail du mois, sous « Net de l'activité ». Les barres des deux graphes ne montrent donc plus le même nombre que la colonne « sorties » du tableau et du rapport, qui garde le versé. Tests et six mutations |
+| J8 ✅ | Mois courant : la projection retire la moyenne des dépenses entière alors que le solde a déjà payé une partie ; `sorties` et `entrees` du mois courant ignoraient l'arrivé | T1 bis : `depensesRestantesDuMois` = max(0, moyenne − déjà payé), seule source, lue par la courbe, les barres et le bénéfice projeté de l'Analyse ; entrées et sorties du mois courant = arrivé + attendu. Démonstration au 10/06 : tenable 1 921 → 1 927 €, point bas 2 471 → 2 474 €. Six mutations |
+| T2 ✅ | Retour du propriétaire : impossible d'indiquer par mois ce qu'il s'est versé, ni de rattacher un débit du relevé ; pas de moyenne | Détail du mois sur la carte « Rémunération : capacité et versé » ; deux nombres nouveaux : **capacité moyenne** (mois terminés, ni refusés ni projetés) et **versé moyen** (mois connus seulement), chacun « sur N mois », tiret et motif sans mois. La somme des versements listés égale `remunerationDuMois` (test) |
+| T3 ✅ | Retour du propriétaire : les informations de base (CA HT cumulé, CA prévu, ce qui reste, la déclaration à faire, la vision sur deux ans pour un banquier) ne se trouvent pas facilement | Écran **Synthèse**, nouveau. Il porte : CA à date, CA prévu, ce qui reste tout payé et son équivalent par mois entier, prochaine déclaration, cumul et N−1 (sans pourcentage après une année de création), poids des clients, carnet signé, couverture, délai médian, encours et retard, disponible, tenable, autonomie, jauges plafond et TVA, table sur deux ans, barres mensuelles avec leur moyenne, mois le plus bas, **repère HCSF** (avant impôt, toujours ◇). Aucun calcul concurrent : chaque ligne lit un sélecteur existant |
+| T4 ✅ | Les cinq indicateurs demandés au Pilote (P1), l'encours et la TVA prévue (P4, P5), les périodes et les noms (P2, P3, P7), le jargon (P8) | Pilote : nouvelle case « Ton année » (CA HT encaissé et projeté, résultat net après impôt à date et projeté ◇, N−1 par `progressionSurLAnPasse`, source unique avec la Synthèse) ; dans « À faire », encours HT avec le retard et TVA due dès <mois> ◇. Libellés : « Tenable chaque mois », « À encaisser (HT) », « CA du mois », « TJM plancher — couvre ton besoin ». P6 (TJM pour l'objectif) n'est pas fait : il n'a pas de sélecteur |
+| T5 ✅ | Le tenable comptait deux fois un versement à soi déjà fait dans le mois ; P6 absent ; retard dit deux fois dans « À faire » | `versementSoutenable(dispos, reserve, dejaVerse)` : V×(i+1) − min(V, d) ≤ D_i − R, avec d lu par `remunerationDuMois` (au 10/06 avec 1 000 € déjà versés : 1 843 → 1 927 €). Nouveau nombre **TJM pour ton objectif** (mêmes jours que le plancher, refus sans objectif). Compteur de « À faire » = lignes affichées. Neuf mutations |
+| Salutation ✅ | « cinq décisions t'attendent » au-dessus de « 6 à traiter » | Salutation : « N choses à faire », N = lignes de « À faire » (`lignesDuAFaire`, remontée de la carte différée ; « Bonjour Camille. » tant qu'elle n'est pas chargée). Mutation tenue |
+| T6 ✅ | Contrôle visuel du lot 70 : « Disponible aujourd'hui » sur le disponible du héros (Synthèse) ; filtre « À encaisser 0 » sous une tuile « À encaisser 6 010 € » ; prochaine déclaration = une TVA de 14 € sans date ; Trésorerie « · 30 juin », un jour inventé ; « Émettre » offert alors qu'un brouillon existe pour le payeur | Synthèse : « Disponible », le nom du héros. Filtre et tuile lisent `estAEncaisser` (émise, envoyée, en retard). `prochainesDeclarations` : la prochaine parmi les étapes datées, les autres en « Date à préciser ». `jourInconnu` : « en juin » au lieu d'un jour. `brouillonEnregistrePour` garde l'émission (Facturier, Rédaction, Clôture). Rentabilité par mission : « Au planning » au lieu de « Réalisé » (base dite). Hachures en `--muted-2`, attendu ≥ 8 px |
+| T7 ✅ | « Date à préciser : … et 2 autres » comptait une étape de 2027 | `prochainesDeclarations` borne les étapes sans date à l'année affichée (« et 1 autre »). Trésorerie au téléphone : quand réserve et point bas se chevauchent, « réserve 2 470 € » garde son montant et le point bas devient « point bas en mai » (maquette téléphone) |
+
+### Lisibilité — ce que la planche doit trancher
+
+- **« Tu peux te verser »** désigne deux nombres : une somme aujourd'hui (7 527 €, Pilote) et un montant par mois (1 921 €, Trésorerie). La capacité de l'Analyse en est un troisième.
+- **Une notion, plusieurs noms** :
+  - le bénéfice (quatre noms) ;
+  - les créances (quatre libellés) ;
+  - le CA du mois (« généré », « réalisé », « devrait rapporter », « a produit ») ;
+  - l'occupation (42 % sur l'année au Pilote, 93 % sur le mois au Planning).
+- **Base non dite** : HT ou TTC aux Factures et au flux ; encaissé ou projeté aux seuils. « Encaissé sur la période 28 440 € » (filtre « Tout ») côtoie 22 720 € partout ailleurs.
+- **Jargon** : CA3, DES, autoliquidée, sans explication au premier niveau.
+- **Au Pilote**, ce qui manque des cinq demandés : bénéfice après impôt (actuel et projeté), progression sur N−1.
+
+### Propositions — à dessiner sur une planche, soumise avant tout code
+
+| | Proposition | Décision | Écran |
+|---|---|---|---|
+| P1 | **Au Pilote, les cinq demandés** : à côté de « CA encaissé » et « CA projeté 31/12 », le **résultat net après impôt** (à ce jour, et projeté au 31/12), et la **progression sur N−1** de l'encaissé, date à date (« +12 % sur l'an passé au 10 juin »), avec la mention « année de création » quand elle s'applique. Chargé à la demande (budget d'entrée) | D2, D3 | Pilote |
+| P2 | **Un nom par notion** : « Tenable chaque mois » (flux, partout), ~~« Disponible aujourd'hui »~~ (écarté le 18/12 : « Disponible » et « Tu peux te verser » gardent leur nom) ; « Résultat net après impôt » partout pour le bénéfice ; « À encaisser » pour les créances ; « CA du mois » pour généré, réalisé, produit | D1, D3, D5 | Pilote, Trésorerie, Analyse, Factures, Planning |
+| P3 | **La base dite près du chiffre** : « HT » sur tout CA ; « sur l'encaissé » / « sur le projeté » aux seuils ; la période près de « Encaissé sur la période » | D2, D6 | Pilote, Trésorerie, Analyse, Factures |
+| P4 | **Un franchissement prévu se signale au Pilote** (« À faire » : « Le seuil de TVA sera franchi en août si le planning se réalise ») | D6 | Pilote |
+| P5 | **L'encours total** au Pilote, dans « À faire » (« 6 010 € à encaisser, dont 1 200 € en retard ») | D5 | Pilote |
+| P6 | **TJM plancher, deux lectures** : celui qui couvre le besoin, celui qui tient l'objectif | D7 | Analyse |
+| P7 | **L'occupation dit sa période** : « sur l'année » au Pilote, « en juin » au Planning | D2 | Pilote, Planning |
+| P8 | **Le jargon expliqué au premier niveau** : « CA3 (déclaration de TVA) », « DES », « autoliquidée » | D4 | Obligations, Pilote |
+| P9 | **Retraite** : les trimestres validés par le CA de l'année. Seulement sur un barème sourcé (seuil en SMIC horaire, publication officielle) ; rien ne s'invente | D9 | Analyse ou Simulateurs |
+| P10 | **Faux nommé** : à 390 px, les montants de « Rémunération : capacité et versé » | D1 | Analyse |
+| P11 | **Restes du lot 30** : noms de la vue semaine à 390, séparateurs de milliers dans les champs, titre d'Obligations, en-tête du flux, cartes de l'Analyse hors maquette, fond du champ d'impôt | — | divers |
+
+Sortis du plan le 12/11, non repris : les conseils automatiques (lignes 360, 1121, 1190).

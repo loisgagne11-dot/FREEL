@@ -6,7 +6,7 @@ import type { Depense } from '../domain/calculs/depenses';
 import type { Echeance } from '../domain/calculs/provisions';
 import { encoursDe } from '../domain/calculs/facturier';
 import { type Faits, completerFaitsCourants, faitsVides } from './schema';
-import { provisionIrDe } from './selecteurs';
+import { provisionIrDe } from './selecteurs.pilote';
 import { moisEnChiffres, tauxCotisationsAu } from './selecteurs.activite';
 import { facturesSuivies } from './selecteurs.pipeline';
 import { plafondDeLAnnee } from './selecteurs.tresorerie';
@@ -275,7 +275,8 @@ describe('le bénéfice projeté au 31 décembre', () => {
   /*
    * Les dépenses à venir sont celles d'un mois ordinaire (77 € sur la
    * démonstration : les 614 € de ses huit mois entiers, au coût réel), pour
-   * les mois ENTIERS qui restent : juin a déjà les siennes. Ligne 302 : elles
+   * les mois ENTIERS qui restent ; juin a déjà payé plus que la moyenne, il
+   * n'attend plus rien (voir le test suivant). Ligne 302 : elles
    * prenaient la moyenne de la Trésorerie — six mois, au TTC —, et le même
    * mois coûtait 100 € ici, 77 € dans « ce qu'il te faut ».
    */
@@ -285,6 +286,20 @@ describe('le bénéfice projeté au 31 décembre', () => {
     expect(p.depensesAVenir).toBe(Math.round(l.periode.composition.depenses / l.periode.mois) * 6);
     expect(p.depensesAVenir).toBe(462);
     expect(Math.round(p.composition.depenses)).toBe(1_190 + 462);
+  });
+
+  /*
+   * Le mois en cours compte ses dépenses payées ET ce qu'il attend encore, la
+   * règle de la Trésorerie (`depensesRestantesDuMois`). Il ne comptait que le
+   * payé : le 14 décembre, rien n'étant encore sorti, décembre coûtait zéro et
+   * le bénéfice projeté de l'année montait d'un mois de dépenses (99 €, au
+   * coût réel) — 22 404 € au lieu de 22 305 €.
+   */
+  it('au mois en cours, ajoute ce que la moyenne n’a pas encore payé', () => {
+    const decembre = new Date(2026, 11, 14, 12);
+    const p = valeurPubliee(beneficeNetProjete(DEMO, decembre));
+    expect(p.depensesAVenir).toBe(99);
+    expect(Math.round(p.composition.benefice)).toBe(22_305);
   });
 });
 
@@ -418,6 +433,9 @@ describe('l’an passé à la même date', () => {
       .toEqual(['2026-01-01', '2026-12-15', '2025-01-01', '2025-12-15']);
     expect([c.cetteAnnee.encaisse, c.cetteAnnee.jours]).toEqual([72_480, 197]);
     expect([c.anPasse.encaisse, c.anPasse.jours]).toEqual([23_760, 134]);
+    // Lot 70 (J3) : 2025 est l'année de création — commencée le 1ᵉʳ avril —,
+    // et la comparaison le dit ; 2026 a commencé avant sa fenêtre.
+    expect([c.anPasse.debutActivite, c.cetteAnnee.debutActivite]).toEqual(['2025-04-01', null]);
   });
 
   /* Lot 52 quater : la période choisie face à la même un an plus tôt —

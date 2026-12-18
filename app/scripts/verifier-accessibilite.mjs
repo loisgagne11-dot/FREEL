@@ -45,7 +45,7 @@ const TYPES = {
 const ECRANS = [
   '#/pilote', '#/activite', '#/activite/analyse', '#/factures', '#/factures/clients',
   '#/facture/nouvelle', '#/tresorerie', '#/obligations', '#/achats', '#/simulateurs',
-  '#/reglages', '#/reglages/fiscal', '#/reglages/facturation', '#/reglages/donnees'
+  '#/reglages', '#/reglages/fiscal', '#/reglages/facturation', '#/reglages/donnees', '#/synthese'
 ];
 const LARGEURS = [1440, 390];
 /* Au-delà, le parcours a fait le tour d'un écran chargé ; un écran qui en

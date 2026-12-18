@@ -157,7 +157,7 @@ describe('avec un autre logiciel, la liste est celle des lignes', () => {
     expect(within(juillet).getByRole('button', { name: 'Corriger' })).toBeTruthy();
     // Elle entre au reste à rentrer comme une facture de FREEL : c'est tout
     // l'intérêt de l'enregistrer.
-    const tuile = screen.getByText('Reste à rentrer').closest('div') as HTMLElement;
+    const tuile = screen.getByText('À encaisser (HT)').closest('div') as HTMLElement;
     expect((tuile.textContent ?? '').replace(/[  ]/gu, ' ')).toContain('11 000 €');
     expect(screen.getAllByRole('button', { name: /^Émise : / })).toHaveLength(6);
   });
@@ -411,6 +411,27 @@ describe('l’écart entre la facture et le planning', () => {
     await userEvent.click(pastille);
     expect(screen.getAllByText('Écart avec le planning')).toHaveLength(1);
     expect(screen.queryByText('Mission A — juin 2026', { selector: 'span' })).toBeNull();
+    expect(await ligne('Mission A — juillet 2026')).toBeTruthy();
+  });
+});
+
+/*
+ * Le filtre « À encaisser » des lignes compte le même ensemble que la tuile
+ * « À encaisser (HT) » au-dessus : retards compris. Il les excluait, et une
+ * ligne en retard — la plus urgente à encaisser — sortait du filtre qui la
+ * nomme.
+ */
+describe('le filtre « À encaisser » des lignes', () => {
+  it('garde la ligne en retard avec les lignes envoyées', async () => {
+    semer([
+      facture({ id: 'r-mai', numero: 'F-2026-0020', emisePar: 'externe', moisFacture: mois('2026-05'),
+        emiseLe: dateISO('2026-06-01'), envoyeeLe: dateISO('2026-06-01'), echeanceLe: dateISO('2026-07-01'), montant: euros(10_500) }),
+      facture({ id: 'r-juil', numero: 'F-2026-0042', emisePar: 'externe', moisFacture: mois('2026-07'),
+        emiseLe: dateISO('2026-08-03'), envoyeeLe: dateISO('2026-08-03'), echeanceLe: dateISO('2026-09-02'), montant: euros(11_000) })
+    ]);
+    rendre();
+    await userEvent.click(await screen.findByRole('button', { name: /^À encaisser/ }));
+    expect(await ligne('Mission A — mai 2026')).toBeTruthy();
     expect(await ligne('Mission A — juillet 2026')).toBeTruthy();
   });
 });

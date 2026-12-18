@@ -95,10 +95,12 @@ describe('la démonstration, au 10 juin 2026', () => {
     expect(ordre).toEqual(['Impôt', 'URSSAF', 'TVA', 'CFE']);
   });
 
-  it('met le versement tenable en titre : 1 921 € par mois jusqu’en mai 2027', async () => {
+  /* 1 921 € avant le lot 70 : juin perdait deux fois ses 75 € de dépenses déjà
+     payées (voir `selecteurs.tresorerie.flux.test.ts`). */
+  it('met le versement tenable en titre : 1 927 € par mois jusqu’en mai 2027', async () => {
     render(<Tresorerie />);
-    expect((await screen.findByRole('heading', { name: /^Tu peux te verser/ })).textContent)
-      .toBe(`Tu peux te verser ${eur(1_921)} par mois jusqu’en mai 2027`);
+    expect((await screen.findByRole('heading', { name: /^Tenable chaque mois/ })).textContent)
+      .toBe(`Tenable chaque mois\u00a0: ${eur(1_927)} jusqu’en mai 2027`);
     expect(screen.getByText(/C’est mai qui limite/)).toBeTruthy();
   });
 
@@ -119,7 +121,11 @@ describe('la démonstration, au 10 juin 2026', () => {
     render(<Tresorerie />);
     const carte = (await screen.findByRole('heading', { name: /Ce qui entre et ce qui sort/ })).closest('section') as HTMLElement;
     const phrase = () => within(carte).getByText(/^Juillet|^Août/).parentElement?.textContent ?? '';
-    expect(phrase()).toMatch(/^Juillet — .*de factures à échéance.*du planning signé\. Il sort .* pour toi, .* d’URSSAF le 31 \(dont .* sur ce qui reste à encaisser\) et .* de dépenses/u);
+    /* « Pour toi » n'y est plus (lot 70) : le versement tenable comptait comme
+       une charge, et chaque mois portait « d'énormes dépenses » qui n'étaient
+       que le salaire qu'on se verse. Le détail le dit, sous le net. */
+    expect(phrase()).toMatch(/^Juillet — .*de factures à échéance.*du planning signé\. Il doit sortir .* d’URSSAF le 31 \(dont .* sur ce qui reste à encaisser\) et .* de dépenses/u);
+    expect(phrase()).not.toMatch(/pour toi/u);
     fireEvent.keyDown(within(carte).getByRole('img'), { key: 'ArrowRight' });
     expect(phrase()).toMatch(/^Août/u);
   });
@@ -333,7 +339,7 @@ describe('les « et si »', () => {
     expect(bouton.getAttribute('aria-pressed')).toBe('false');
     await userEvent.click(bouton);
     expect(bouton.getAttribute('aria-pressed')).toBe('true');
-    expect(screen.getByRole('heading', { name: /^Si le prospect est signé, tu pourrais te verser/ })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /^Si le prospect est signé, tenable chaque mois/ })).toBeTruthy();
     expect(screen.getByText(/Sans «\s?et si\s?»/u)).toBeTruthy();
     expect(JSON.stringify(useFaits.getState().faits)).toBe(avant);
   });

@@ -32,3 +32,14 @@ describe('l’Analyse sur deux années', () => {
     expect(await screen.findByRole('heading', { name: 'Ton disponible en 2025' })).toBeTruthy();
   });
 });
+
+/*
+ * Lot 70 (J5) : le barème de l'impôt 2026 est repris de 2025 (`hypothese`).
+ * Le résultat net de l'exercice s'affichait pourtant exact, sans un signe.
+ */
+describe('le résultat net d’un exercice estimé', () => {
+  it('se dit estimé à côté du grand nombre', async () => {
+    render(<OngletAnalyse mois={mois('2026-12')} />);
+    expect(await screen.findByText('◇ Estimé :', { exact: false })).toBeTruthy();
+  });
+});

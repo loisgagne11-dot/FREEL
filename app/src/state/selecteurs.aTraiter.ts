@@ -36,10 +36,8 @@ export { compteursParEcran };
 // Déplacés dans `selecteurs.obligations`, qui ne peut pas importer ce module ;
 // leurs lecteurs les trouvent toujours ici.
 export { montantDeclaration, preneursDeServices };
-import {
-  foyerIncompletAuBareme, periodesUrssafEffectives, provisionIrDe, soldeImpotPrecedentDe, debutTvaDuDe,
-  tvaDueNonPortee
-} from './selecteurs';
+import { periodesUrssafEffectives, debutTvaDuDe, tvaDueNonPortee } from './selecteurs';
+import { foyerIncompletAuBareme, provisionIrDe, soldeImpotPrecedentDe } from './selecteurs.pilote';
 
 /**
  * L'échéance d'une facture, pour le sujet « en retard » : une seule règle.

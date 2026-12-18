@@ -20,6 +20,7 @@ import { type NatureDette, type VentilationProvisions, estPayee } from '../domai
 import type { ResultatTresorerie } from '../domain/calculs/tresorerie';
 import type { SortieDeCharge } from '../domain/calculs/sortiesDeCharges';
 import { decalerMois } from '../domain/calculs/periode';
+import { versementRestantDuMois } from '../domain/calculs/projectionSolde';
 import { type Franchissement, franchissementPrevu } from '../domain/calculs/allure';
 import {
   type FranchissementPipeline, franchissementParLePipeline, joursAPoserSousLeSeuil, joursFacturablesAvantSeuil,
@@ -27,14 +28,13 @@ import {
 } from '../domain/calculs/seuilsPipeline';
 import { plafondMicro } from '../domain/bareme/plafonds';
 import type { Faits, Mission } from './schema';
-import {
-  caEncaisseAnnee, dateDuJour, echeancesDuComptePro, etatPilote, moisCourant, recettesEncaissees,
-  solde, tvaDesDepensesPayees, vlAu
-} from './selecteurs';
+import { caEncaisseAnnee, dateDuJour, echeancesDuComptePro, moisCourant, recettesEncaissees, solde, tvaDesDepensesPayees, vlAu } from './selecteurs';
+import { etatPilote } from './selecteurs.pilote';
 import { impotAMettreDeCote, remunerationDuMois } from './selecteurs.flux';
 import { moisDeclares } from '../domain/calculs/declarations.declarees';
-import { type EtatProjection, type EtatSeuils, etatArgent, etatProjection } from './selecteurs.argent';
+import { type EtatProjection, type EtatSeuils, depensesPayeesDuMois, etatArgent, etatProjection } from './selecteurs.argent';
 import { encaissementsAttendusDetailles, finDuMoisISO } from './selecteurs.pipeline';
+import { facturesSuivies } from './selecteurs.suivi';
 
 /* ─────────────────────────────────────────────────────────────────────────
    Les « et si » : des faits changés en mémoire, jamais enregistrés
@@ -162,6 +162,38 @@ function finDeMoisConstatee(faits: Faits, m: Mois): { readonly disponible: Euros
    Un mois de trésorerie, constaté ou prévu
    ───────────────────────────────────────────────────────────────────────── */
 
+/**
+ * Une part d'un mois : ce qui est ARRIVÉ (écrit au relevé, aux factures, aux
+ * échéances payées) ou ce qui est ATTENDU (la projection).
+ *
+ * ─────────────────────────────────────────────────────────────────────────
+ * LES CHARGES DE L'ACTIVITÉ NE COMPTENT JAMAIS « POUR TOI »
+ * ─────────────────────────────────────────────────────────────────────────
+ *
+ * Les barres de sorties additionnaient le versé (ou le versement tenable)
+ * aux cotisations et aux dépenses : chaque mois portait « d'énormes
+ * dépenses » qui n'étaient que le salaire qu'on se verse — une décision, pas
+ * un coût de l'activité. `chargesActivite` n'en porte que les coûts :
+ * URSSAF, impôt (payé ou mis de côté), TVA, CFE, dépenses, autres débits.
+ * `pourToi` reste à part : la courbe du disponible le retire, le détail le dit.
+ */
+export interface PartDuMois {
+  /** Ce qui entre sur le compte, TVA comprise chez un redevable. */
+  readonly entrees: Euros;
+  /** Dont les factures échues et impayées, ramenées au mois courant : en retard, pas attendues. */
+  readonly enRetard: Euros;
+  /** Le dû qui quitte le compte, ligne par ligne. */
+  readonly charges: readonly SortieDeCharge[];
+  readonly depenses: Euros;
+  /** Les virements du relevé de motif « impôt » : de l'impôt, mis de côté. */
+  readonly impotMisDeCote: Euros;
+  /** Les débits du relevé de motif « autre ». */
+  readonly autresSorties: Euros;
+  /** Charges + dépenses + impôt mis de côté + autres débits — jamais `pourToi`. */
+  readonly chargesActivite: Euros;
+  readonly pourToi: Euros;
+}
+
 export interface MoisDeTresorerie {
   readonly mois: Mois;
   /** `constate` : un mois clos, lu dans les faits ; `prevu` : la projection. */
@@ -173,19 +205,37 @@ export interface MoisDeTresorerie {
    * baissait d'une TVA qu'aucune entrée n'avait apportée.
    */
   readonly entrees: Euros;
-  /** Prévu : la part des factures émises, à leur échéance, TVA comprise. */
+  /** Prévu : la part des factures émises, à leur échéance, TVA comprise — de l'attendu seul, même au mois courant. */
   readonly entreesFactures: Euros;
   /** Prévu : la part du planning signé, au délai de paiement du client, TVA comprise. */
   readonly entreesPlanning: Euros;
   /** Le dû qui quitte le compte ce mois-ci, ligne par ligne. */
   readonly charges: readonly SortieDeCharge[];
-  /** Ce qui sort pour toi : versé (constaté), versement tenable (prévu). */
+  /** Ce qui sort pour toi : versé (constaté), versement tenable (prévu), les deux au mois courant. */
   readonly pourToi: Euros;
-  /** Dépenses payées (constaté), moyenne des six derniers mois (prévu). */
+  /**
+   * Dépenses payées (constaté), moyenne d’un mois ordinaire, douze mois entiers
+   * au plus (prévu, voir `moisDUnMoisOrdinaire`) ; au mois courant, le payé
+   * plus ce qui reste de la moyenne (`depensesRestantesDuMois`).
+   */
   readonly depenses: Euros;
   /** Constaté : les autres débits du relevé (mis de côté pour l'impôt, autre). */
   readonly autres: Euros;
+  /**
+   * Tout ce qui quitte le compte, versement à soi compris : la balance du
+   * rapport, le tableau et « Net du mois » la lisent. Le graphe des flux, non
+   * (voir `chargesActivite`).
+   */
   readonly sorties: Euros;
+  /** Ce qui est arrivé : le mois clos en entier, le mois courant jusqu'à ce jour ; `null` pour un mois à venir. */
+  readonly arrive: PartDuMois | null;
+  /** Ce qui est attendu : la projection ; `null` pour un mois clos. */
+  readonly attendu: PartDuMois | null;
+  /**
+   * Les sorties que le graphe dessine : arrivé et attendu, sans « pour toi ».
+   * Chaque mois, mois courant compris : `sorties − pourToi`.
+   */
+  readonly chargesActivite: Euros;
   /** Le disponible à la fin du mois — versement tenable pris, pour un mois prévu. `null` : inconnu. */
   readonly disponible: Euros | null;
   /** Prévu : le disponible sans rien te verser. */
@@ -196,8 +246,12 @@ export interface MoisDeTresorerie {
 
 const somme = (xs: readonly number[]): Euros => euros(xs.reduce((t, x) => t + x, 0));
 
-/** Un mois clos, tel que les faits le disent. */
-export function moisConstate(faits: Faits, m: Mois): MoisDeTresorerie {
+/**
+ * Ce que les faits ont écrit d'un mois, sans son disponible de fin de mois :
+ * le mois courant le lit aussi, et reconstituer un disponible (`faitsAu`,
+ * `etatPilote`) pour un mois pas fini ne servirait à rien.
+ */
+function arriveDuMois(faits: Faits, m: Mois): PartDuMois {
   const dans = (d: DateISO | null | undefined): boolean => d != null && d.startsWith(m);
   // La TVA encaissée avec : le solde la compte (`soldeDerive`), l'entrée aussi.
   const entrees = somme(recettesEncaissees(faits).filter((r) => dans(r.encaisseeLe)).map((r) => r.montant + (r.tva ?? 0)));
@@ -206,46 +260,117 @@ export function moisConstate(faits: Faits, m: Mois): MoisDeTresorerie {
     .map((e) => ({
       nature: e.nature, le: e.payeeLe as DateISO, montant: e.montantPaye ?? e.montant, origine: 'du'
     }));
-  const pourToi = remunerationDuMois(faits, m);
-  const depenses = somme(faits.depenses.filter((x) => dans(x.payeeLe)).map((x) => x.montantTtc));
-  const autres = somme(faits.mouvementsBancaires
-    .filter((mv) => !mv.ignoree && dans(mv.date) && mv.montant < 0
-      && (mv.sansContrepartie === 'impot' || mv.sansContrepartie === 'autre'))
+  const depenses = depensesPayeesDuMois(faits, m);
+  const debits = (motif: 'impot' | 'autre'): Euros => somme(faits.mouvementsBancaires
+    .filter((mv) => !mv.ignoree && dans(mv.date) && mv.montant < 0 && mv.sansContrepartie === motif)
     .map((mv) => -mv.montant));
+  const impotMisDeCote = debits('impot');
+  const autresSorties = debits('autre');
+  return {
+    entrees,
+    enRetard: euros(0),
+    charges,
+    depenses,
+    impotMisDeCote,
+    autresSorties,
+    chargesActivite: somme([...charges.map((c) => c.montant), depenses, impotMisDeCote, autresSorties]),
+    pourToi: remunerationDuMois(faits, m)
+  };
+}
+
+/** Un mois clos, tel que les faits le disent. */
+export function moisConstate(faits: Faits, m: Mois): MoisDeTresorerie {
+  const a = arriveDuMois(faits, m);
+  const autres = euros(a.impotMisDeCote + a.autresSorties);
   const fin = finDeMoisConstatee(faits, m);
   return {
     mois: m,
     nature: 'constate',
-    entrees,
+    entrees: a.entrees,
     entreesFactures: euros(0),
     entreesPlanning: euros(0),
-    charges,
-    pourToi,
-    depenses,
+    charges: a.charges,
+    pourToi: a.pourToi,
+    depenses: a.depenses,
     autres,
-    sorties: somme([...charges.map((c) => c.montant), pourToi, depenses, autres]),
+    sorties: somme([...a.charges.map((c) => c.montant), a.pourToi, a.depenses, autres]),
+    arrive: a,
+    attendu: null,
+    chargesActivite: a.chargesActivite,
     disponible: fin?.disponible ?? null,
     disponibleSansVersement: null,
     solde: fin?.solde ?? null
   };
 }
 
-/** Les douze mois de la projection, lus mois par mois. */
-function moisPrevus(p: EtatProjection): readonly MoisDeTresorerie[] {
+/**
+ * Les douze mois de la projection, lus mois par mois. Le premier est le mois
+ * courant : il porte aussi ce qui est déjà arrivé.
+ *
+ * ─────────────────────────────────────────────────────────────────────────
+ * LE MOIS COURANT : ARRIVÉ + ATTENDU, SANS RIEN COMPTER DEUX FOIS
+ * ─────────────────────────────────────────────────────────────────────────
+ *
+ * La projection part du disponible d'aujourd'hui : ses entrées et ses
+ * échéances du mois courant ne sont que ce qui reste à venir — l'encaissé et
+ * le payé sont déjà au solde. Le 14 décembre, le graphe ne montrait donc de
+ * décembre que la fin, et le lisait comme un mois entier.
+ *
+ * Les dépenses suivent la même règle, prise à la projection elle-même : un
+ * mois ordinaire à 300 € dont 250 € sont déjà sortis en attend 50, pas 300
+ * (`depensesRestantesDuMois`). L'attendu dessiné et ce que retire la courbe
+ * du disponible sont donc le même nombre, `m.depenses` — aucun `max` ici.
+ *
+ * Les totaux du mois courant (`entrees`, `sorties`, `depenses`, `autres`,
+ * `pourToi`, `charges`) additionnent l'arrivé et l'attendu : le tableau écrivait en
+ * sorties de décembre l'attendu seul, plus la moyenne entière des dépenses —
+ * le payé du mois manquait d'un côté et comptait deux fois de l'autre.
+ */
+function moisPrevus(faits: Faits, p: EtatProjection, maintenant: Date): readonly MoisDeTresorerie[] {
   const v = p.projection.versementMensuel;
+  const m0 = moisCourant(maintenant);
+  const dejaArrive = arriveDuMois(faits, m0);
+  // Une seule règle du retard, celle du facturier : une facture `en_retard`
+  // est échue, et la projection la ramène au mois courant.
+  const enRetard = somme(facturesSuivies(faits, maintenant)
+    .filter((f) => f.statut === 'en_retard')
+    .map((f) => f.recette.montant + (f.recette.tvaCollectee ?? 0)));
   return p.projection.mois.map((m, i) => {
     const charges = p.sorties[i] ?? [];
+    const courant = m.mois === m0;
+    const attendu: PartDuMois = {
+      entrees: euros(m.encaissements + m.tva),
+      enRetard: courant ? enRetard : euros(0),
+      charges,
+      depenses: m.depenses,
+      impotMisDeCote: euros(0),
+      autresSorties: euros(0),
+      chargesActivite: somme([m.chargesPayees, m.depenses]),
+      // Le mois courant n'attend que le reste du tenable : le versé est
+      // « arrivé », et la projection l'a déjà retiré du départ.
+      pourToi: courant ? versementRestantDuMois(v, dejaArrive.pourToi) : v
+    };
+    const arrive = courant ? dejaArrive : null;
+    const autres = arrive === null ? euros(0) : euros(arrive.impotMisDeCote + arrive.autresSorties);
+    const pourToi = euros(attendu.pourToi + (arrive?.pourToi ?? 0));
+    const chargesActivite = euros(attendu.chargesActivite + (arrive?.chargesActivite ?? 0));
     return {
       mois: m.mois,
       nature: 'prevu',
-      entrees: euros(m.encaissements + m.tva),
+      // Même base que `sorties` : le tableau les écrit côte à côte. L'attendu
+      // seul laissait juin à 1 200 € d'entrées quand 4 160 étaient déjà
+      // arrivés, en face de sorties qui, elles, les comptaient.
+      entrees: euros(attendu.entrees + (arrive?.entrees ?? 0)),
       entreesFactures: p.attendus[i]?.factures ?? euros(0),
       entreesPlanning: p.attendus[i]?.planning ?? euros(0),
-      charges,
-      pourToi: v,
-      depenses: m.depenses,
-      autres: euros(0),
-      sorties: somme([m.chargesPayees, v, m.depenses]),
+      charges: arrive === null ? charges : [...arrive.charges, ...charges],
+      pourToi,
+      depenses: euros(m.depenses + (arrive?.depenses ?? 0)),
+      autres,
+      sorties: euros(chargesActivite + pourToi),
+      arrive,
+      attendu,
+      chargesActivite,
       disponible: m.avecVersement,
       disponibleSansVersement: m.sansVersement,
       solde: m.solde
@@ -278,6 +403,8 @@ export interface LigneDuDu {
   readonly montant: Euros;
   /** Le prochain jour où une part en sort ; `null` quand rien n'est daté. */
   readonly prochaine: DateISO | null;
+  /** Le jour de `prochaine` est inconnu : seul son mois se dit. */
+  readonly jourInconnu: boolean;
   /** URSSAF : le premier mois encaissé et pas encore déclaré. */
   readonly depuis: Mois | null;
   /** Impôt : payé avec l'URSSAF (versement libératoire au mois courant). */
@@ -346,7 +473,7 @@ export function tresorerieDouzeMois(faits: Faits, maintenant: Date = new Date())
     tresorerie: pilote.tresorerie,
     foyerIncomplet: pilote.foyerIncomplet,
     verseCeMois: remunerationDuMois(faits, m0),
-    mois: [...constates, ...moisPrevus(p)],
+    mois: [...constates, ...moisPrevus(faits, p, maintenant)],
     depensesMensuelles: p.depensesMensuelles,
     tauxDeCharges: p.tauxDeCharges,
     impotAVenir: somme(p.projection.mois.map((m) => m.impot)),
@@ -386,7 +513,8 @@ function lignesDuDu(
     .filter((m) => !declares.has(m))
     .sort();
   const ligne = (cle: LigneDuDu['cle'], natures: readonly NatureDette[]): LigneDuDu => {
-    const dates = p.duDate.filter((s) => natures.includes(s.nature)).map((s) => s.le).sort();
+    const datees = p.duDate.filter((s) => natures.includes(s.nature)).sort((a, b) => (a.le < b.le ? -1 : a.le > b.le ? 1 : 0));
+    const dates = datees.map((s) => s.le);
     return {
       cle,
       natures,
@@ -396,6 +524,7 @@ function lignesDuDu(
          troisième trimestre, non déclaré au 15 décembre, se cachait derrière
          « à payer le 1ᵉʳ février ». */
       prochaine: dates[0] ?? null,
+      jourInconnu: datees[0]?.jourInconnu === true,
       depuis: cle === 'urssaf' ? nonDeclares[0] ?? null : null,
       avecUrssaf: cle === 'impot' && vlAu(faits, moisCourant(maintenant)),
       autoliquidee: cle === 'tva' && tvaDesDepensesPayees(faits).autoliquidee > 0,
@@ -423,13 +552,14 @@ export function tresorerieDeLAnnee(
 ): readonly MoisDeTresorerie[] {
   const m0 = moisCourant(maintenant);
   const moisAnnee = Array.from({ length: 12 }, (_, i) => `${annee}-${String(i + 1).padStart(2, '0')}` as Mois);
-  const prevus = moisAnnee.some((m) => m >= m0) ? moisPrevus(etatProjection(faits, maintenant)) : [];
+  const prevus = moisAnnee.some((m) => m >= m0) ? moisPrevus(faits, etatProjection(faits, maintenant), maintenant) : [];
   const parMois = new Map(prevus.map((x) => [x.mois, x]));
   return moisAnnee.map((m) => {
     if (m < m0) return moisConstate(faits, m);
     return parMois.get(m) ?? {
       mois: m, nature: 'prevu', entrees: euros(0), entreesFactures: euros(0), entreesPlanning: euros(0),
       charges: [], pourToi: euros(0), depenses: euros(0), autres: euros(0), sorties: euros(0),
+      arrive: null, attendu: null, chargesActivite: euros(0),
       disponible: null, disponibleSansVersement: null, solde: null
     };
   });

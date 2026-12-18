@@ -89,7 +89,7 @@ function Seuil(
         <p>
           {franchi
             ? <span className={tr.alerte}>▲ Seuil franchi</span>
-            : <>Il reste <Montant>{eur(l.seuil - l.encaisse)}</Montant> avant le seuil.</>}
+            : <>Il reste <Montant>{eur(l.seuil - l.encaisse)}</Montant> avant le seuil, sur l’encaissé.</>}
         </p>
         {!franchi && (
           <>

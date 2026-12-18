@@ -105,7 +105,7 @@ describe('les registres', () => {
   it.each([
     ['Déclaration de TVA', 'Déclaration de TVA'],
     ['livre des recettes', 'Livre des recettes'],
-    ['Déclaration européenne de services (DES)', 'Déclaration européenne de services']
+    ['déclaration européenne de services (DES)', 'Déclaration européenne de services']
   ])('ouvre « %s » en panneau', async (bouton, titre) => {
     vi.setSystemTime(new Date('2026-06-10T09:00:00Z'));
     render(<Obligations annee={2026} />);
@@ -147,7 +147,7 @@ describe('la liste « À faire et à venir »', () => {
     expect(textes[0]).toMatch(/Facturation électronique/u);
     const t3 = textes.find((t) => /URSSAF, T3 2026/u.test(t));
     expect(t3).toMatch(/En retard/u);
-    expect(t3).toMatch(/4\u202f598\s€|4 598/u);
+    expect(t3).toMatch(/4\u00a0598\u00a0€/u);
   });
 
   // « ≈ » : un montant estimé ne se lit pas comme un fait.
@@ -408,7 +408,7 @@ describe('les dossiers des autres natures', () => {
     vi.setSystemTime(new Date('2027-04-02T09:00:00Z'));
     const faits = essai();
     poser({ ...faits, entreprise: { ...faits.entreprise, nomExploitant: '' } }, 2027);
-    const d = await ouvrirLigne(/TVA, T1 2027 \(CA3\)/u);
+    const d = await ouvrirLigne(/Déclaration de TVA, T1 2027 \(CA3\)/u);
     expect(within(d).queryByLabelText('Ton nom de famille')).toBeNull();
     expect(within(d).getByRole('link', { name: 'Le renseigner dans ton profil' }).getAttribute('href')).toBe('#/reglages');
   });

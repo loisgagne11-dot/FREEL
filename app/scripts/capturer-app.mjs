@@ -111,7 +111,9 @@ const AUJOURDHUI = JEU_ESSAI ? '2026-12-15T09:00:00Z' : '2026-06-10T09:00:00Z';
  * pendant que le fragment arrive encore, et rend une image qui a l'air normale.
  */
 const VUES = [
-  { hash: '#/pilote', nom: 'pilote', handoff: 'pilote' },
+  /* « Ton année » arrive à la demande, après le héros (lot 70) : sans l'attendre,
+     la capture photographiait sa place réservée et « Calcul en cours… ». */
+  { hash: '#/pilote', nom: 'pilote', handoff: 'pilote', attendre: '#case-annee' },
   /* Rien à ouvrir : l'écran s'ouvre sur la vue SEMAINE, comme le handoff.
      Il a porté `ouvrir: ['Semaine']` le temps que le mois reste la vue par
      défaut — et ce clic est devenu nuisible le jour où il ne l'a plus été :
@@ -168,7 +170,10 @@ const VUES = [
     avantDOuvrir: 'h2:has-text("Rentabilité par mission")', ouvrir: ['Mois', 'Période précédente'],
     attendre: 'h2:has-text("Flux de trésorerie")' },
   { hash: '#/activite/analyse', nom: 'activite-analyse-creation', recharger: true,
-    avantDOuvrir: 'h2:has-text("Rentabilité par mission")', ouvrir: ['Depuis la création'],
+    /* Au téléphone, le segment dit « Création » (le nom court de `PAS`) : le
+       libellé se cherche sous ses deux formes, sans quoi la vue à 390 se
+       disait manquée. */
+    avantDOuvrir: 'h2:has-text("Rentabilité par mission")', ouvrir: ['(Depuis la c|C)réation'],
     attendre: 'text=Sans objet depuis la création' },
   /* Le rapport de synthèse (lot 66, planche `rapport-synthese.html`) : sa
      fenêtre de période, qui ne s'ouvre qu'au clic sur « Rapport PDF ». */
@@ -196,7 +201,13 @@ const VUES = [
      montrerait les lignes, ni les volets « Émise » et « Corriger », qui ne
      s'ouvrent qu'au clic. */
   { hash: '#/factures', nom: 'factures-externe', externe: true, attendre: 'h2:has-text("Sans mission")' },
+  /* Le volet « Émise » ne s'ouvre que sur une ligne À ÉMETTRE. Depuis le lot 70,
+     2026-008 couvre mai (`moisFacture`) : plus aucune ligne de la démonstration
+     n'attend sa facture, et la vue se disait manquée. Elle retire 2026-008 de
+     SES faits, pour retrouver la Refonte de mai à émettre — les autres vues
+     « autre logiciel » gardent l'écart qu'elles photographient. */
   { hash: '#/factures', nom: 'factures-externe-enregistrer', externe: true,
+    faits: () => { const f = faitsExternes(); return { ...f, recettes: f.recettes.filter((r) => r.id !== 'rec-026') }; },
     avantDOuvrir: 'h2:has-text("Sans mission")', ouvrir: ['Émise : Refonte du site — mai 2026, Studio Lumen'],
     attendre: '[role="dialog"] label:has-text("Numéro de la facture")', cadre: true, hauteur: 1500 },
   /* « Corriger la facture » depuis l'écart avec le planning (29/11) : le volet
@@ -245,6 +256,10 @@ const VUES = [
   /* La vue Année, par son adresse : sans elle, aucune capture ne montrerait la
      capacité de versement, qui n'y vit plus que là. */
   { hash: '#/activite/analyse', nom: 'analyse-remuneration', attendre: 'h2:has-text("Rémunération")' },
+  /* Le détail d'un mois (lot 70, T2) : mai, que le relevé de la démonstration
+     couvre — ses versements, sans saisie offerte, et ses débits à trancher. */
+  { hash: '#/activite/analyse', nom: 'analyse-remuneration-mois', recharger: true, attendre: 'h2:has-text("Rémunération")',
+    clic: 'button[aria-haspopup="dialog"]:has-text("Mai :")', apres: '[role="dialog"]' },
   /* Le relevé n'avait pas de capture : un écran que rien ne photographie ne
      se compare à rien, et c'est sur lui que le lot 28 a posé « ignorée ». Il
      vit sous la Trésorerie depuis le lot 51, en plan de travail. */
@@ -257,6 +272,9 @@ const VUES = [
     attendre: 'button:has-text("Retirer le compte")', hauteurAuTelephone: 2000 },
   /* Obligations n'a pas d'homonyme au handoff : sa référence est la maquette
      `docs/design/direction/obligations.html`. */
+  /* La Synthèse (lot 70) se compare à `direction/synthese.html`, dessinée sur la
+     démonstration au 10 juin. Sa dernière carte arrive avec le reste. */
+  { hash: '#/synthese', nom: 'synthese', attendre: 'h2:has-text("Sur deux ans")' },
   { hash: '#/obligations', nom: 'obligations', attendre: 'text=À faire et à venir' },
   /* Un dossier ouvert par son adresse, comme le flux du Pilote l'ouvre : au
      bureau, à droite de la liste ; au téléphone (`--largeur=390`), en volet
@@ -742,7 +760,7 @@ for (const theme of THEMES) {
       await page.evaluate((faits) => {
         sessionStorage.setItem('capture.faits', '1');
         localStorage.setItem('freel.faits.v1', JSON.stringify(faits));
-      }, faitsExternes());
+      }, vue.faits?.() ?? faitsExternes());
       await page.goto(base + vue.hash, { waitUntil: jusqua });
       await page.reload({ waitUntil: jusqua });
     }

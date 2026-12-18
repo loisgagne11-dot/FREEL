@@ -96,7 +96,7 @@ describe('factures en retard', () => {
     });
     const s = sujetsATraiter(e).find((x) => x.id === 'factures-en-retard');
     expect(s?.nombre).toBe(2);
-    expect(s === undefined ? '' : formuler(s).contexte).toMatch(/3\s000 €/u);
+    expect(s === undefined ? '' : formuler(s).contexte).toMatch(/3\u00a0000\u00a0€/u);
   });
 });
 
@@ -158,7 +158,7 @@ describe('périodes à déclarer', () => {
     const sans = sujetsATraiter(entree({ periodesADeclarer: [periode()] }))
       .find((x) => x.id === 'periodes-a-declarer');
     if (avec === undefined || sans === undefined) throw new Error('sujets attendus');
-    expect(formuler(avec).contexte).toMatch(/à payer 412 €/);
+    expect(formuler(avec).contexte).toMatch(/à payer 412\u00a0€/u);
     expect(formuler(sans).contexte).toMatch(/à payer à vérifier/);
   });
 
@@ -183,7 +183,7 @@ describe('seuil majoré de TVA', () => {
     expect(s).toBeDefined();
     expect(s?.gravite).toBe('a_faire');
     expect(s === undefined ? '' : formuler(s).intitule).toMatch(/proche/i);
-    expect(s === undefined ? '' : formuler(s).contexte).toMatch(/6\s250 €/u);
+    expect(s === undefined ? '' : formuler(s).contexte).toMatch(/6\u00a0250\u00a0€/u);
   });
 
   it('passe en retard une fois le seuil franchi, et explique le coût', () => {

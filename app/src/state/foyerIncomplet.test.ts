@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { chargerJeu, faitsAu, le } from '../test/jeu-d-essai';
-import { etatPilote } from './selecteurs';
+import { etatPilote } from './selecteurs.pilote';
 import { tresorerieDouzeMois } from './selecteurs.tresorerie';
 import { aTraiter } from './selecteurs.aTraiter';
 

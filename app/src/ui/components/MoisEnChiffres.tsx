@@ -29,7 +29,9 @@ import styles from './MoisEnChiffres.module.css';
  * tracé est masqué aux technologies d'assistance ; chaque client porte ses
  * journées et sa part en clair, juste dessous.
  */
-export function MoisEnChiffres({ chiffres }: { readonly chiffres: Chiffres }) {
+export function MoisEnChiffres(
+  { chiffres, mois = null }: { readonly chiffres: Chiffres; readonly mois?: string | null }
+) {
   const { occupation, teletravail } = chiffres;
 
   return (
@@ -40,17 +42,23 @@ export function MoisEnChiffres({ chiffres }: { readonly chiffres: Chiffres }) {
           <dd className={styles.valeur}>{jours(chiffres.joursTravailles)}&nbsp;j</dd>
         </div>
         <div className={styles.ligne}>
-          {/* « généré », et non « encaissé » : les deux diffèrent de tout le
+          {/* « du mois », et non « encaissé » : les deux diffèrent de tout le
               délai de paiement, et les confondre ferait lire un mois creux
-              comme un mois faible. */}
-          <dt>CA généré</dt>
-          <dd className={styles.valeur}><Montant>{eur(chiffres.caGenere)}</Montant></dd>
+              comme un mois faible. « CA du mois » est le nom de cette notion
+              partout (lot 70, P2) : « généré », « réalisé », « devrait
+              rapporter » en faisaient trois. HT : le planning ne porte pas
+              de TVA. */}
+          <dt>CA du mois</dt>
+          <dd className={styles.valeur}><Montant>{eur(chiffres.caGenere)}</Montant> HT</dd>
         </div>
       </dl>
 
       <div className={styles.occupation}>
         <p className={styles.enteteOccupation}>
-          <span>Occupation</span>
+          {/* La période près du taux (lot 70, P7) : le Pilote en montre un
+              autre, sur l'année — 42 % et 93 % sans leur période se lisaient
+              comme deux mesures contradictoires du même fait. */}
+          <span>{mois === null ? 'Occupation' : `Occupation en ${mois}`}</span>
           {/*
             * L'ABSTENTION PLUTÔT QUE ZÉRO.
             *

@@ -37,9 +37,8 @@ import {
 import { provisions as calculerProvisions } from '../domain/calculs/provisions';
 import { soldeDerive } from '../domain/calculs/solde';
 import type { Faits } from './schema';
-import {
-  etatPilote, impotRevenuAProvisionner, tvaAReverserDe, periodesUrssafEffectives, recettesEncaissees,
-  sousAcreLe, echeancesDuComptePro, tauxImpotAu } from './selecteurs';
+import { tvaAReverserDe, periodesUrssafEffectives, recettesEncaissees, sousAcreLe, echeancesDuComptePro, tauxImpotAu } from './selecteurs';
+import { etatPilote, impotRevenuAProvisionner } from './selecteurs.pilote';
 
 export function compositionDe(
   faits: Faits,

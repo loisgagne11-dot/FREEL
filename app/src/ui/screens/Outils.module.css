@@ -59,7 +59,9 @@
   padding: 0 12px;
   border-radius: var(--r-sm);
   border: 1px solid var(--line-2);
-  background: var(--panel-3);
+  /* Le fond des autres champs de l'écran (comparateurs, CFE) : en --panel-3,
+     plus sombre, celui-ci paraissait désactivé (contrôle du lot 30 bis). */
+  background: var(--panel-2);
   color: var(--text);
   font-size: 15px;
   font-variant-numeric: tabular-nums;

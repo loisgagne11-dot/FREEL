@@ -37,8 +37,12 @@ import type { ActionRaccourci } from './raccourcis.evenement';
  * faits — c'est un réglage de l'appareil, pas une donnée de l'activité.
  */
 
-/** Les écrans où l'on « va » : ceux du rail. La rédaction d'une facture n'en est pas un. */
-type EcranDuRail = Exclude<IdEcran, 'facture'>;
+/**
+ * Les écrans où l'on « va » : ceux du rail. La rédaction d'une facture n'en
+ * est pas un ; la Synthèse non plus — elle s'ouvre du Pilote, et « s » est
+ * déjà aux Simulateurs.
+ */
+type EcranDuRail = Exclude<IdEcran, 'facture' | 'synthese'>;
 
 /**
  * La lettre de chaque écran, après `g`. Un `Record` sur les écrans du rail :
@@ -92,7 +96,7 @@ export function lignesDAide(surMac: boolean): readonly GroupeDAide[] {
     {
       titre: 'Aller à',
       lignes: ECRANS.flatMap((e) =>
-        e.id === 'facture' ? [] : [{ libelle: e.libelle, touches: [['g', LETTRE_DE_L_ECRAN[e.id]]] }]
+        e.id === 'facture' || e.id === 'synthese' ? [] : [{ libelle: e.libelle, touches: [['g', LETTRE_DE_L_ECRAN[e.id]]] }]
       )
     }
   ];

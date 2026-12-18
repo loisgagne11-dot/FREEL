@@ -28,6 +28,7 @@ import { verifierIntegritePlafonds } from './plafonds';
 import { verifierIntegriteTva } from './tva';
 import { PERIODES_CIPAV, verifierIntegrite as verifierIntegriteUrssaf } from './urssaf';
 import { verifierIntegriteRecettes } from './recettes';
+import { verifierIntegriteHcsf } from './hcsf';
 import { verifierIntegriteDes } from '../calculs/des';
 import { verifierIntegriteFacture } from '../calculs/facture';
 
@@ -45,6 +46,7 @@ export function verifierIntegriteBareme(): readonly string[] {
     ...verifierIntegriteTva().map((a) => `[tva] ${a}`),
     ...verifierIntegriteImpot().map((a) => `[impôt] ${a}`),
     ...verifierIntegriteRecettes().map((a) => `[recettes] ${a}`),
+    ...verifierIntegriteHcsf().map((a) => `[hcsf] ${a}`),
     ...verifierIntegriteDes().map((a) => `[des] ${a}`),
     ...verifierIntegriteFacture().map((a) => `[facture] ${a}`)
   ];

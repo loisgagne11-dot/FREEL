@@ -3,14 +3,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { completerFaits } from '../../state/schema.migrations';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { type Faits, entrepriseVide, faitsVides } from '../../state/schema';
 import { useFaits } from '../../state/store';
-import { etatPilote } from '../../state/selecteurs';
+import { etatPilote } from '../../state/selecteurs.pilote';
 import { Pilote, salutation, sousTitre } from './Pilote';
 import { ATraiter, adresseDuSujet } from './Pilote.decisions';
 import { resoudreRoute } from '../navigation';
 import { dateISO, euros } from '../../domain/types';
+import { beneficeNetDeLAnnee, encoursParAnciennete } from '../../state/selecteurs.analyse';
+import type { Mois } from '../../domain/types';
+import { eur } from '../format';
 
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
@@ -33,8 +36,8 @@ function semer(modif: Partial<Faits> = {}): void {
  */
 describe('la salutation', () => {
   it('nomme la personne et dit combien de décisions l’attendent, en lettres', () => {
-    expect(salutation('Camille', 2)).toBe('Bonjour Camille — deux décisions t’attendent.');
-    expect(salutation('Camille', 1)).toBe('Bonjour Camille — une décision t’attend.');
+    expect(salutation('Camille', 2)).toBe('Bonjour Camille — deux choses à faire.');
+    expect(salutation('Camille', 1)).toBe('Bonjour Camille — une chose à faire.');
   });
 
   it('salue sans nommer tant que le prénom manque, plutôt que de saluer l’entreprise', () => {
@@ -42,7 +45,7 @@ describe('la salutation', () => {
   });
 
   it('passe aux chiffres au-delà de dix', () => {
-    expect(salutation('Camille', 12)).toBe('Bonjour Camille — 12 décisions t’attendent.');
+    expect(salutation('Camille', 12)).toBe('Bonjour Camille — 12 choses à faire.');
   });
 
   it('lit le prénom saisi en Réglages', async () => {
@@ -107,28 +110,58 @@ describe('la composition du Pilote', () => {
     semer();
     render(<Pilote />);
     await screen.findByRole('heading', { name: /À faire/ });
+    await screen.findByRole('heading', { name: 'Ton année' });
     const ordre = (await screen.findAllByRole('heading', { level: 2 })).map((h) => h.textContent ?? '');
     expect(ordre.map((x) => x.replace(/\d+ à traiter/u, '').trim())).toEqual([
       'Disponible',
       'Ton disponible, douze mois devant',
-      'Activité',
+      'Ton année',
       'À déclarer, à payer',
       'Cette semaine',
       'À faire'
     ]);
   });
 
-  /* Lot 52 quater : la case Activité porte le taux d'occupation À CE JOUR et
-     l'objectif de l'année en jours, et mène à l'Analyse (elle menait au carnet). */
-  it('la case Activité : occupation au jour, objectif en jours, CA, lien vers l’Analyse', async () => {
+  /* La salutation et le compteur de « À faire » disent le même nombre : les
+     lignes affichées (`lignesDuAFaire`). Elle comptait les sujets et lisait
+     « cinq décisions t'attendent » au-dessus de « 6 à traiter ». */
+  it('salue avec le nombre de lignes que compte « À faire »', async () => {
+    // La démonstration : un encours en retard et un passage de TVA prévu, là
+    // où les lignes et les sujets ne tombent pas sur le même nombre.
+    useFaits.setState({ faits: completerFaits(JSON.parse(readFileSync(`${process.cwd()}/public/jeu-de-demonstration.json`, 'utf8')) as unknown) });
+    render(<Pilote />);
+    const titre = await screen.findByRole('heading', { name: /À faire.*\d+ à traiter/u });
+    const n = Number(/(\d+) à traiter/u.exec(titre.textContent ?? '')?.[1]);
+    expect(n).toBe(titre.closest('section')?.querySelectorAll('li').length);
+    const mots = ['zéro', 'une', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix'];
+    await screen.findByRole('heading', { level: 1, name: new RegExp(`${mots[n] ?? String(n)} choses? à faire`, 'u') });
+  });
+
+  it('aucun sujet mais un encours : une ligne, et la salutation ne dit pas « rien ne réclame »', () => {
+    useFaits.setState({ faits: completerFaits(JSON.parse(readFileSync(`${process.cwd()}/public/jeu-de-demonstration.json`, 'utf8')) as unknown) });
+    const nombre = vi.fn();
+    render(<ATraiter sujets={[]} onNombre={nombre} />);
+    expect(nombre).toHaveBeenLastCalledWith(1);
+    expect(screen.getByText(/1 à traiter/u)).toBeTruthy();
+    expect(screen.queryByText(/Rien ne réclame/u)).toBeNull();
+    expect(salutation('Camille', 1)).toBe('Bonjour Camille — une chose à faire.');
+  });
+
+  /* Lot 70 (P1, P7) : la case Activité devient « Ton année ». L'occupation dit
+     sa période — sans elle, 42 % au Pilote et 93 % au Planning se lisaient
+     comme deux mesures du même fait —, le CA dit sa base, et l'objectif en
+     jours reste. Elle mène toujours à l'Analyse. */
+  it('« Ton année » : CA hors taxes, résultat net, occupation sur l’année avec sa période, objectif en jours', async () => {
     semer();
     render(<Pilote />);
-    const titre = await screen.findByRole('heading', { name: 'Activité' });
+    const titre = await screen.findByRole('heading', { name: 'Ton année' });
     const c = titre.closest('section') as HTMLElement;
-    expect(c.textContent).toMatch(/Taux d’occupation, au 10 juin/u);
+    expect(c.textContent).toMatch(/CA encaissé.*HT.*CA projeté au 31\/12.*HT/u);
+    expect(c.textContent).toMatch(/Résultat net (après|avant) impôt/u);
+    expect(c.textContent).toMatch(/Occupation sur l’année/u);
+    expect(c.textContent).toMatch(/du 1ᵉʳ janvier au 10 juin/u);
     expect(c.textContent).toMatch(/Objectif 2026 · \d+ jours/u);
     expect(c.textContent).toMatch(/Faits .*Signés .*À trouver/u);
-    expect(c.textContent).toMatch(/CA encaissé.*CA projeté 31\/12/u);
     expect(c.querySelector('a')?.getAttribute('href')).toBe('#/activite/analyse');
   });
 
@@ -282,6 +315,102 @@ describe('le sous-titre', () => {
  * La case lit les obligations, pas le dû par nature : rebranchée sur
  * `tresorerieDouzeMois().du`, elle perdait le « ≈ » et l'état de déclaration.
  */
+/*
+ * « Ton année » ne calcule rien : elle lit le résultat net de l'Analyse, la
+ * comparaison de la Synthèse. Un Pilote qui dirait un autre résultat que
+ * l'Analyse ouverte juste après ferait douter des deux (invariant 4) ; et la
+ * démonstration, qui n'a pas douze mois, ne peut pas afficher de progression
+ * — la planche en montrait une, « + 12 % », d'exemple.
+ */
+describe('« Ton année » sur la démonstration, au 10 juin 2026', () => {
+  it('dit le résultat net de l’Analyse, et pourquoi l’an passé ne se compare pas encore', async () => {
+    const brut: unknown = JSON.parse(readFileSync(`${process.cwd()}/public/jeu-de-demonstration.json`, 'utf8'));
+    const faits = completerFaits(brut);
+    useFaits.setState({ faits });
+    render(<Pilote />);
+    const titre = await screen.findByRole('heading', { name: 'Ton année' });
+    const texte = titre.closest('section')?.textContent ?? '';
+    const net = beneficeNetDeLAnnee(faits, 2026);
+    expect(net.statut).not.toBe('refuse');
+    if (net.statut === 'refuse') return;
+    expect(texte).toContain(eur(net.valeur.composition.benefice));
+    expect(texte).toMatch(/Il faut douze mois d’activité pour te comparer à l’an passé/u);
+    expect(texte).toMatch(/Sur l’an passé—Il faut douze mois/u);
+  });
+});
+
+/*
+ * « À faire » dit ce que le Pilote taisait (P4, P5) : la somme qu'on attend
+ * de ses clients, et un passage à la TVA que seul le planning annonce. Sans
+ * eux, on apprenait la TVA en émettant la première facture qui devait la
+ * porter.
+ */
+/*
+ * En décembre, la démonstration a un an passé — celui de sa création, commencé
+ * en cours d'année. Le Pilote formate la ligne lui-même : un « + 240 % » y
+ * comparerait des mois de 2026 à quelques mois de 2025, et se lirait comme une
+ * activité triplée.
+ */
+it('« Ton année » au 14 décembre : l’an passé de création se dit en deux montants, sans pourcentage', async () => {
+  vi.setSystemTime(new Date('2026-12-14T09:00:00Z'));
+  const brut: unknown = JSON.parse(readFileSync(`${process.cwd()}/public/jeu-de-demonstration.json`, 'utf8'));
+  // Non recalé : écrite au 10 juin 2026, la démonstration a encaissé en 2025, son année de création.
+  useFaits.setState({ faits: completerFaits(brut) });
+  render(<Pilote />);
+  await screen.findByRole('heading', { name: 'Ton année' });
+  const ligne = screen.getByText(/^Sur l’an passé, au 14 décembre/u).parentElement?.textContent ?? '';
+  expect(ligne).toMatch(/contre/u);
+  expect(ligne).not.toMatch(/%/u);
+  expect(screen.getByText(/L’an passé commence le/u)).toBeTruthy();
+});
+
+describe('« À faire » : l’encours et la TVA prévue', () => {
+  it('dit l’encours hors taxes de la démonstration, à la source des créances de l’Analyse', () => {
+    const faits = completerFaits(JSON.parse(readFileSync(`${process.cwd()}/public/jeu-de-demonstration.json`, 'utf8')) as unknown);
+    useFaits.setState({ faits });
+    render(<ATraiter sujets={[]} />);
+    const total = encoursParAnciennete(faits).reduce((t, x) => t + x.montant, 0);
+    expect(total).toBeGreaterThan(0);
+    expect(screen.getByText(/HT à encaisser/u).textContent).toContain(eur(total));
+  });
+
+  /*
+   * Le retard se dit une fois, et le compteur compte ce qu'on voit. L'encours
+   * disait « dont 1 200 € en retard » et le sujet « 1 facture en retard » juste
+   * dessous ; « 1 à traiter » surmontait trois lignes. Si la règle sautait,
+   * on lirait deux fois le même retard et un nombre qui ne tombe sur rien.
+   */
+  it('dit le retard une seule fois, Relancer sur l’encours, et compte les lignes affichées', () => {
+    const faits = completerFaits(JSON.parse(readFileSync(`${process.cwd()}/public/jeu-de-demonstration.json`, 'utf8')) as unknown);
+    useFaits.setState({ faits });
+    expect(encoursParAnciennete(faits).some((x) => x.anciennete !== 'non_echue' && x.nombre > 0)).toBe(true);
+    render(<ATraiter
+      sujets={[
+        { id: 'factures-en-retard', ecran: 'factures', gravite: 'retard', nombre: 1, donnees: { total: 1200, plusAncienne: 20, client: 'Client d’essai' } },
+        { id: 'plafond-micro', ecran: 'argent', gravite: 'a_faire', nombre: 1, donnees: { ca: 70000, plafond: 77700, depasse: false } }
+      ] as never}
+      passageTvaPrevu={'2026-08' as Mois}
+    />);
+    const carteAFaire = screen.getByRole('heading', { name: /À faire/ }).closest('section') as HTMLElement;
+    const lignes = carteAFaire.querySelectorAll('li');
+    expect(lignes).toHaveLength(3);
+    expect(carteAFaire.textContent).toMatch(/3 à traiter/u);
+    expect(carteAFaire.textContent?.match(/en retard/gu)).toHaveLength(2);
+    expect(screen.queryByText(/facture en retard/u)).toBeNull();
+    const encours = screen.getByText(/HT à encaisser/u).closest('li') as HTMLElement;
+    expect(encours.textContent).toMatch(/la plus ancienne en retard de 20 jours/u);
+    expect(within(encours).getByRole('link', { name: 'Relancer' }).getAttribute('href')).toBe('#/factures');
+  });
+
+  it('annonce le mois où la TVA deviendrait due, au conditionnel du planning', () => {
+    render(<ATraiter sujets={[]} passageTvaPrevu={'2026-08' as Mois} />);
+    expect(screen.getByText(/TVA due dès août 2026, si le planning se réalise/u)).toBeTruthy();
+    cleanup();
+    render(<ATraiter sujets={[]} />);
+    expect(screen.queryByText(/TVA due dès/u)).toBeNull();
+  });
+});
+
 describe('« À déclarer, à payer » sur la démonstration, au 10 juin 2026', () => {
   it('dit le montant estimé et que l’URSSAF est déclarable le 1ᵉʳ juillet', async () => {
     const brut: unknown = JSON.parse(

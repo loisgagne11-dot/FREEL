@@ -33,7 +33,7 @@ import type { Faits } from './schema';
 import { moisCourant } from './selecteurs';
 import { remunerationDuMois } from './selecteurs.flux';
 import { tauxDeChargesAu } from './selecteurs.activite';
-import { type EtatProjection, etatProjection } from './selecteurs.argent';
+import { type EtatProjection, depensesPayeesDuMois, etatProjection } from './selecteurs.argent';
 
 /* ─────────────────────────────────────────────────────────────────────────
    Capacité de versement, mois par mois
@@ -49,13 +49,6 @@ function encaisseDuMois(faits: Faits, m: Mois): Euros {
     .filter((r) => r.encaisseeLe !== null && r.encaisseeLe.startsWith(m))
     // Hors taxes, TVA à ta charge déduite (lot 69 bis) : le chiffre d'affaires.
     .reduce<number>((s, r) => s + partsDe(r).ht, 0));
-}
-
-/** Dépenses payées sur un mois : un fait, pas une hypothèse. */
-function depensesDuMois(faits: Faits, m: Mois): Euros {
-  return euros(faits.depenses
-    .filter((d) => d.payeeLe !== null && d.payeeLe.startsWith(m))
-    .reduce<number>((s, d) => s + d.montantTtc, 0));
 }
 
 /**
@@ -100,7 +93,7 @@ export function capaciteParMois(
       // Faute d'historique, zéro dépense projetée : `depensesMensuelles` à
       // `null` oblige déjà l'écran à dire que la projection est optimiste, et
       // inventer un montant serait pire que de le taire.
-      depenses: futur ? (projection.depensesMensuelles ?? euros(0)) : depensesDuMois(faits, m),
+      depenses: futur ? (projection.depensesMensuelles ?? euros(0)) : depensesPayeesDuMois(faits, m),
       tauxDeCharges: tauxDeChargesAu(faits, m),
       verse: remunerationDuMois(faits, m)
     }, m0);

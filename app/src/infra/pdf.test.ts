@@ -3,6 +3,7 @@ import {
   DocumentPdf, FilPdf, couperEnLignes, couperParagraphe, encoderWinAnsi, largeurTexte
 } from './pdf';
 import { relirePdf, titreDuPdf } from '../test/lirePdf';
+import { eur } from '../ui/format';
 
 const CREATION = new Date(Date.UTC(2026, 10, 27, 9, 30, 0));
 const nouveau = (titre = 'Essai'): DocumentPdf => new DocumentPdf({ titre, creation: CREATION });
@@ -31,6 +32,14 @@ describe('l’encodage des caractères', () => {
     const mille = new Intl.NumberFormat('fr-FR').format(1234);
     expect(mille).toContain(' ');
     expect(encoderWinAnsi(mille)).toEqual([0x31, 0x20, 0x32, 0x33, 0x34]);
+  });
+
+  // Depuis le 18/12, les montants de l'application séparent leurs milliers par
+  // l'espace insécable : WinAnsi l'a (0xA0, la chasse d'une espace). Rendue en
+  // « ? », chaque montant d'un compte rendu se lirait « 1?927?€ ».
+  it('garde l’espace insécable des montants affichés', () => {
+    expect(encoderWinAnsi(eur(1927))).toEqual([0x31, 0xA0, 0x39, 0x32, 0x37, 0xA0, 0x80]);
+    expect(largeurTexte(eur(1927), 'gras', 10)).toBe(largeurTexte('1 927 €', 'gras', 10));
   });
 
   /* Un octet hors table, et chaque lecteur l'affiche à sa façon — ou refuse
@@ -114,6 +123,14 @@ describe('la découpe des lignes', () => {
   it('ne coupe jamais à une espace insécable', () => {
     const lignes = couperEnLignes('aa bb cc', 'normal', 10, largeurTexte('aa bb', 'normal', 10) + 1);
     expect(lignes).toEqual(['aa', 'bb cc']);
+  });
+
+  // Un montant coupé en fin de ligne laisserait « 1 » d'un côté et « 927 € »
+  // de l'autre : deux nombres faux au lieu d'un juste.
+  it('ne coupe jamais un montant à son séparateur de milliers', () => {
+    const texte = `Total ${eur(1927)}`;
+    const lignes = couperEnLignes(texte, 'normal', 10, largeurTexte(eur(1927), 'normal', 10) + 1);
+    expect(lignes).toEqual(['Total', eur(1927)]);
   });
 
   it('coupe à la lettre un mot plus long que la ligne', () => {

@@ -1,4 +1,5 @@
 import type { DateISO, Mois, Resolution } from '../types';
+import { nombreFr } from '../nombres';
 import type { DossierTva, PartTaux } from './dossierTva';
 import { FIN_REGIME_SIMPLIFIE, declarationTvaDe } from './obligations.tva';
 
@@ -116,7 +117,7 @@ const TAUX_NORMAL = 0.2;
 
 const pourcent = (taux: number): string => `${String(Math.round(taux * 1000) / 10).replace('.', ',')} %`;
 const pluriel = (n: number, mot: string): string => `${n} ${mot}${n > 1 ? 's' : ''}`;
-const eurosEntiers = (n: number): string => new Intl.NumberFormat('fr-FR').format(n).replace(/ /gu, ' ');
+const eurosEntiers = nombreFr();
 
 /**
  * Les cases d'une déclaration, à partir de son dossier.

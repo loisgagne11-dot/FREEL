@@ -5,8 +5,11 @@ import {
 } from './navigation';
 
 describe('navigation — définition des écrans', () => {
-  it('définit les huit écrans du rail et la rédaction d’une facture', () => {
-    expect(ECRANS).toHaveLength(9);
+  /* Dix depuis le lot 70 : la Synthèse a son adresse, sans entrée au rail
+     (elle allume le Pilote, d'où on l'ouvre) — le rail garde ses huit. */
+  it('définit les huit écrans du rail, la rédaction d’une facture et la Synthèse', () => {
+    expect(ECRANS).toHaveLength(10);
+    expect(ECRANS.filter((e) => e.rattacheA !== undefined).map((e) => e.id)).toEqual(['facture', 'synthese']);
   });
 
   it('donne à chaque écran un identifiant unique', () => {

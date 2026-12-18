@@ -270,16 +270,25 @@ export interface Encours {
  * facture : celles qui sont émises et que rien n'a réglées. C'est ce que fait
  * cette fonction, et c'est désormais la seule à le faire.
  */
+/**
+ * Une facture « à encaisser » : émise, envoyée ou en retard.
+ *
+ * Une facture non encore envoyée est due autant qu'une envoyée : le client
+ * n'a simplement pas encore été mis au courant. L'exclure ferait disparaître
+ * du « reste à rentrer » les factures de fin de mois, c'est-à-dire les plus
+ * récentes.
+ *
+ * Exportée pour le filtre « À encaisser » du facturier : il comptait le seul
+ * statut `emise` (« À envoyer ») et affichait 0 sous une tuile « À encaisser »
+ * de 6 010 € — deux ensembles sous un même mot.
+ */
+export const estAEncaisser = (f: { readonly statut: StatutFacture }): boolean =>
+  f.statut === 'emise' || f.statut === 'envoyee' || f.statut === 'en_retard';
+
 export function encoursDe(factures: readonly FactureSuivie[]): Encours {
   const somme = (garde: (f: FactureSuivie) => boolean): Euros =>
     euros(factures.filter(garde).reduce((t, f) => t + f.recette.montant, 0));
-
-  // Une facture non encore envoyée est due autant qu'une envoyée : le client
-  // n'a simplement pas encore été mis au courant. L'exclure ferait disparaître
-  // du « reste à rentrer » les factures de fin de mois, c'est-à-dire les plus
-  // récentes.
-  const dues = (f: FactureSuivie): boolean =>
-    f.statut === 'emise' || f.statut === 'envoyee' || f.statut === 'en_retard';
+  const dues = estAEncaisser;
 
   return {
     resteARentrer: somme(dues),

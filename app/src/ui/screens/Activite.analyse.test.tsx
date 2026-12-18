@@ -123,7 +123,7 @@ describe('la période de l’Analyse', () => {
     expect(texte(h)).toMatch(/● Calcul exact au versement libératoire/u);
     expect(texte(await carte('Chiffre d’affaires réalisé et encaissé'))).toMatch(/Période : juin 2026/u);
     expect(texte(await carte('Seuil de CA du régime micro'))).toMatch(/Exercice 2026/u);
-    expect(texte(await carte('Créances clients'))).toMatch(/Situation au 10 juin/u);
+    expect(texte(await carte('À encaisser'))).toMatch(/Situation au 10 juin/u);
     expect(texte(await carte('TJM\u00a0: du brut au net'))).toMatch(/Prévisionnel 12 mois/u);
     const ligne = within(h).getAllByRole('button').find((b) => texte(b).startsWith('Cotisations sociales')) as HTMLElement;
     const montant = texte(ligne).match(/(\d[\d  ]*) €/u)?.[1];
@@ -179,8 +179,19 @@ describe('les cartes de l’Analyse', () => {
     const c = await carte('CA cible et TJM plancher');
     expect(texte(c)).toMatch(/5,6 jours/u);
     expect(texte(c)).toMatch(/puis 6,6 jours dès octobre, quand l’ACRE s’arrête/u);
-    expect(texte(c)).toMatch(/Tarif plancher.*165 €/u);
+    expect(texte(c)).toMatch(/TJM plancher — couvre ton besoin.*165 €/u);
     expect(texte(c)).toMatch(/≈ 4 435 €/u);
+  });
+
+  /* P6 : le TJM qui tient l'objectif, à côté du plancher — et rien sans objectif. */
+  it('dit le TJM pour ton objectif, et le tait sans objectif saisi', async () => {
+    ouvrir();
+    const c = await carte('CA cible et TJM plancher');
+    expect(texte(c)).toMatch(/TJM pour ton objectifce qu’il faut pour atteindre 4 435 € nets par mois.*314 €/u);
+    cleanup();
+    useFaits.setState({ faits: { ...DEMO, objectifCaAnnuel: null } });
+    ouvrir();
+    expect(texte(await carte('CA cible et TJM plancher'))).not.toMatch(/TJM pour ton objectif/u);
   });
 
   it('dessine le réalisé et l’encaissé, février repris de ses factures', async () => {
@@ -197,7 +208,7 @@ describe('les cartes de l’Analyse', () => {
 
   it('range ce qu’on te doit par retard', async () => {
     ouvrir();
-    const c = await carte('Créances clients');
+    const c = await carte('À encaisser');
     expect(texte(c)).toMatch(/▲ Une relance à faire/u);
     expect(texte(c)).toMatch(/Pas encore dues4 810 €2 factures/u);
   });

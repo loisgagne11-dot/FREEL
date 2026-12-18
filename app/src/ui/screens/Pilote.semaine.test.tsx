@@ -5,7 +5,7 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import { dateISO, euros } from '../../domain/types';
 import { type Faits, type Mission, type Recette, faitsVides } from '../../state/schema';
 import { useFaits } from '../../state/store';
-import { CaseSemaine, abrege } from './Pilote.semaine';
+import { CaseSemaine } from './Pilote.semaine';
 
 /* Valeurs et noms fictifs. Mercredi 10 juin 2026. */
 afterEach(() => { cleanup(); vi.useRealTimers(); });
@@ -66,11 +66,22 @@ describe('la case « Cette semaine »', () => {
   });
 });
 
-describe('abrege', () => {
-  it('garde le dernier mot, élision comprise', () => {
-    expect(abrege('Studio Lumen')).toBe('Lumen');
-    // Contre-exemple : couper aux seuls espaces donnait « d'Orme ».
-    expect(abrege('Brasserie d’Orme')).toBe('Orme');
-    expect(abrege("Brasserie d'Orme")).toBe('Orme');
+describe('au téléphone', () => {
+  afterEach(() => { vi.unstubAllGlobals(); });
+
+  /*
+   * Le téléphone gardait le DERNIER mot du nom : « Brasserie Vent d’Ouest »
+   * devenait « Ouest », qui ne désigne personne. Le nom entier passe, et
+   * l'ellipse de la feuille de style en laisse lire le début.
+   */
+  it('le jour porte le nom entier du client, pas son dernier mot', () => {
+    vi.stubGlobal('matchMedia', (q: string) => ({
+      matches: q.includes('max-width'), media: q,
+      addEventListener: () => undefined, removeEventListener: () => undefined
+    }));
+    semer({ missions: [mission('Brasserie Vent d’Ouest', { mer: 1 })] });
+    render(<CaseSemaine />);
+    const mercredi = screen.getAllByRole('listitem')[2] as HTMLElement;
+    expect(mercredi.textContent).toBe('mer.Brasserie Vent d’Ouest');
   });
 });

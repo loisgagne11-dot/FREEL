@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { NATURES_DETTE } from '../domain/calculs/provisions';
 import { completerFaits } from '../state/schema.migrations';
 import { detailDeLaDette, resteASortir } from '../state/selecteurs.dette';
-import { etatPilote } from '../state/selecteurs';
+import { etatPilote } from '../state/selecteurs.pilote';
 import { chargerJeu, le } from '../test/jeu-d-essai';
 
 /**

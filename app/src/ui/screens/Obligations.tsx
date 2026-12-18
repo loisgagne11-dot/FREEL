@@ -364,13 +364,9 @@ export function Obligations({ annee, onAnnee }: ProprietesObligations = {}) {
           TVA
         </button>
         <span aria-hidden="true"> · </span>
-        <button
-          type="button"
-          className={ob.registre}
-          aria-label="Déclaration européenne de services (DES)"
-          onClick={() => setRegistre('des')}
-        >
-          DES
+        {/* Le sigle expliqué à l'écran, pas seulement à la voix (lot 70, P8). */}
+        <button type="button" className={ob.registre} onClick={() => setRegistre('des')}>
+          déclaration européenne de services (DES)
         </button>
       </p>
 

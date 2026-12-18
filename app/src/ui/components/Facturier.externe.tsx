@@ -49,7 +49,8 @@ const retenue = (filtre: FiltreLigne, l: LigneDuFacturier): boolean => {
   switch (filtre) {
     case 'tout': return true;
     case 'ecarts': return aUnEcart(l);
-    case 'a_encaisser': return l.statut === 'emise' || l.statut === 'envoyee';
+    // Retards compris, comme la tuile « À encaisser (HT) » au-dessus (`estAEncaisser`).
+    case 'a_encaisser': return l.statut === 'emise' || l.statut === 'envoyee' || l.statut === 'en_retard';
     default: return l.statut === filtre;
   }
 };

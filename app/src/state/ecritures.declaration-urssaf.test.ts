@@ -4,7 +4,7 @@ import type { Echeance } from '../domain/calculs/provisions';
 import { idAppelDeDeclaration, periodeDuMois } from '../domain/calculs/declarations';
 import { type Faits, type Recette, faitsVides } from './schema';
 import { useFaits } from './store';
-import { etatPilote } from './selecteurs';
+import { etatPilote } from './selecteurs.pilote';
 import { montantDeclaration } from './selecteurs.aTraiter';
 import { ajouterEcheances, annulerDeclarationUrssaf, declarerUrssaf } from './ecritures.echeances';
 

@@ -3,7 +3,7 @@ import { FOYER_SANS_ALLEGEMENT } from '../test/foyer';
 import { dateISO, euros } from '../domain/types';
 import type { Echeance } from '../domain/calculs/provisions';
 import { type Faits, faitsVides } from './schema';
-import { etatPilote, provisionIrDe, soldeImpotPrecedentDe } from './selecteurs';
+import { etatPilote, provisionIrDe, soldeImpotPrecedentDe } from './selecteurs.pilote';
 import { prelevementsDuSolde } from '../domain/bareme/soldeImpot';
 
 /*

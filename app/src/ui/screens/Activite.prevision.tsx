@@ -50,7 +50,7 @@ export function CartePrevision(
     <CartePliable
       id="prevision"
       ecran="activite"
-      titre="Ce que le mois devrait rapporter"
+      titre="CA du mois, prévu"
       aide={<Info libelle="D’où vient cette prévision">
         Du <strong>rythme</strong> de chaque mission et de son tarif
         journalier, congés et jours fériés déduits. Chaque journée est

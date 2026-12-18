@@ -33,6 +33,9 @@ const Achats = composantALaDemande(() => import('./screens/Achats').then((m) => 
 const Simulateurs = composantALaDemande(() => import('./screens/Outils').then((m) => m.Outils), true);
 const Reglages = composantALaDemande(() => import('./screens/Config').then((m) => m.Config), true);
 const Facture = composantALaDemande(() => import('./screens/Facture').then((m) => m.Facture), true);
+/* Pas au repos : on ouvre la Synthèse pour un rendez-vous, pas tous les matins,
+   et elle tire la projection et l'impôt — rien à télécharger d'avance. */
+const Synthese = composantALaDemande(() => import('./screens/Synthese').then((m) => m.Synthese));
 
 export interface ProprietesEcranDiffere {
   readonly id: Exclude<IdEcran, 'pilote'>;
@@ -70,6 +73,7 @@ export function EcranDiffere({ id, mois, onMois }: ProprietesEcranDiffere) {
     case 'achats': return <Achats mois={mois} onMois={onMois} />;
     case 'simulateurs': return <Simulateurs annee={annee} onAnnee={changerAnnee} />;
     case 'reglages': return <Reglages />;
+    case 'synthese': return <Synthese />;
     default: {
       const jamais: never = id;
       return jamais;

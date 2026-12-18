@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction visuelle — La page Synthèse (proposition du lot 70)</title>
+<!-- Maquette, pas l'application : polices d'un CDN pour que le fichier s'ouvre seul.
+     PROPOSITION soumise au propriétaire avant d'être codée (lot 70, validée dans son
+     principe le 14/12). La page qu'on montre à un banquier, et celle des questions
+     de tous les jours d'un micro-entrepreneur. Données de la démonstration, fictives. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="./calme.css">
+<style>
+body{margin:0}
+.sy { box-sizing: border-box; width: 1200px; padding: 32px; display: flex; flex-direction: column; gap: 18px; }
+.sy-tete { display: flex; justify-content: space-between; align-items: flex-end; }
+.sy-tete h1 { font-size: 30px; margin: 0; letter-spacing: -0.02em; }
+.sy-tete p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+.sy-actions { display: flex; gap: 10px; }
+.sy-bouton { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--card-a); font-weight: 600; font-size: 14px; }
+.sy-bouton.plein { background: var(--green); color: var(--on-accent); border-color: var(--green); }
+.sy-q { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.sy-g4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.sy-g2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; }
+.sy-g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.sy-v { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 28px; font-weight: 600; letter-spacing: -0.03em; white-space: nowrap; margin: 4px 0 2px; }
+.sy-v.vert { color: var(--green); }
+.sy-v small { font-family: "Hanken Grotesk", system-ui, sans-serif; font-size: 13px; font-weight: 600; color: var(--muted); margin-left: 4px; letter-spacing: 0; }
+.sy-p { font-size: 12.5px; color: var(--muted); line-height: 1.45; margin: 0; }
+.sy-est { color: var(--chip-warn); font-weight: 600; }
+.sy-barres { display: flex; align-items: flex-end; gap: 8px; height: 130px; margin-top: 12px; }
+.sy-barres div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+.sy-barres i { display: block; width: 100%; max-width: 26px; border-radius: 7px 7px 3px 3px; background: var(--green); }
+.sy-barres i.prevu { background: repeating-linear-gradient(135deg, var(--green-lite) 0 4px, transparent 4px 8px); border: 1px solid var(--green-line); }
+.sy-barres span { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 11px; color: var(--muted); }
+.sy-courbe { width: 100%; height: 130px; margin-top: 10px; }
+.sy-li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.sy-li:first-of-type { border-top: 0; }
+.sy-li b { font-family: "JetBrains Mono", ui-monospace, monospace; font-weight: 600; white-space: nowrap; }
+.sy-rep { display: flex; height: 12px; gap: 3px; margin: 12px 0 8px; }
+.sy-rep i { display: block; height: 100%; border-radius: 6px; }
+.sy-jauge { height: 8px; border-radius: 4px; background: var(--tint-2); position: relative; margin: 6px 0 2px; }
+.sy-jauge i { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: var(--green); }
+.sy-note { font-size: 12.5px; color: var(--muted); line-height: 1.5; margin: 0; }
+.sy-ask { padding: 16px 20px; border-radius: 16px; background: var(--amber-soft); font-size: 14px; line-height: 1.6; }
+.sy-ask h3 { margin: 0 0 6px; font-size: 16px; }
+.sy-ask ol { margin: 0; padding-left: 20px; }
+</style>
+</head>
+<body>
+<div class="ec m-calme" style="width: 1200px">
+<div class="sy">
+
+  <div class="sy-tete">
+    <div><h1>Synthèse 2026</h1><p>Au 10 juin · chiffre d’affaires hors taxes, encaissé — la base que tu déclares</p></div>
+    <div class="sy-actions"><span class="sy-bouton">Exporter en PDF</span><span class="sy-bouton plein">Imprimer</span></div>
+  </div>
+
+  <div>
+    <div class="sy-q">Les quatre réponses</div>
+    <div class="sy-g4">
+      <section class="e-card"><div class="e-lab">CA fait à ce jour</div><div class="sy-v">22&nbsp;720&nbsp;€<small>HT</small></div><p class="sy-p">du 1ᵉʳ janvier au 10 juin</p></section>
+      <section class="e-card"><div class="e-lab">CA prévu sur l’année</div><div class="sy-v">≈&nbsp;42&nbsp;090&nbsp;€<small>HT</small></div><p class="sy-p">encaissé + factures envoyées + planning signé</p></section>
+      <section class="e-card"><div class="e-lab">Il te reste, tout payé</div><div class="sy-v vert">18&nbsp;077&nbsp;€</div><p class="sy-p">soit 3 013 € par mois · ≈ 34 000 € projetés au 31/12 <span class="sy-est">◇ Estimé</span></p></section>
+      <section class="e-card"><div class="e-lab">Prochaine déclaration</div><div class="sy-v">≈&nbsp;1&nbsp;970&nbsp;€</div><p class="sy-p">URSSAF, 2ᵉ trimestre · sur 12 960 € encaissés · avant le 31 juillet</p></section>
+    </div>
+  </div>
+
+  <div class="sy-g2">
+    <section class="e-card">
+      <div class="e-h"><h3>Ton chiffre d’affaires, mois par mois</h3></div>
+      <p class="sy-note">Encaissé HT ; à partir de juillet, attendu (hachuré) : factures envoyées et planning signé.</p>
+      <div class="sy-barres">
+        <div><i style="height:20%"></i><span>J</span></div><div><i style="height:38%"></i><span>F</span></div><div><i style="height:45%"></i><span>M</span></div>
+        <div><i style="height:28%"></i><span>A</span></div><div><i style="height:69%"></i><span>M</span></div><div><i style="height:55%"></i><span>J</span></div>
+        <div><i class="prevu" style="height:90%"></i><span>J</span></div><div><i class="prevu" style="height:86%"></i><span>A</span></div><div><i class="prevu" style="height:8%"></i><span>S</span></div>
+        <div><i class="prevu" style="height:4%"></i><span>O</span></div><div><i class="prevu" style="height:4%"></i><span>N</span></div><div><i class="prevu" style="height:4%"></i><span>D</span></div>
+      </div>
+    </section>
+    <section class="e-card">
+      <div class="e-h"><h3>Cumulé, cette année et l’an passé</h3></div>
+      <p class="sy-note">À la même date. Douze mois d’activité au moins ; sinon : « à partir d’octobre 2026 ».</p>
+      <svg class="sy-courbe" viewBox="0 0 300 120" aria-hidden="true">
+        <polyline points="0,118 50,108 100,92 150,80 200,58 250,40" fill="none" stroke="var(--green)" stroke-width="3" stroke-linecap="round"/>
+        <polyline points="0,118 50,112 100,100 150,90 200,76 250,62 300,48" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="4 4"/>
+        <text x="252" y="34" font-size="11" fill="var(--green)" font-family="JetBrains Mono">2026</text>
+        <text x="262" y="72" font-size="11" fill="var(--muted)" font-family="JetBrains Mono">2025</text>
+      </svg>
+      <div class="sy-li"><span>Sur l’an passé, au 10 juin <small class="sy-p">(exemple)</small></span><b>+ 12 %</b></div>
+    </section>
+  </div>
+
+  <div class="sy-g3">
+    <section class="e-card">
+      <div class="e-h"><h3>Tes clients</h3></div>
+      <div class="sy-rep"><i style="flex:50;background:var(--green)"></i><i style="flex:27;background:#7d8f62"></i><i style="flex:23;background:#b3a774"></i></div>
+      <div class="sy-li"><span>Premier client</span><b>50 %</b></div>
+      <div class="sy-li"><span>Trois premiers</span><b>100 %</b></div>
+      <p class="sy-note">Au-delà de 50 % pour un client, un banquier pose la question de la dépendance.</p>
+    </section>
+    <section class="e-card">
+      <div class="e-h"><h3>Le futur signé</h3></div>
+      <div class="sy-li"><span>Carnet signé</span><b>23,5 j · 11 890 €</b></div>
+      <div class="sy-li"><span>Couvert jusqu’au</span><b>31 juillet</b></div>
+      <div class="sy-li"><span>Clients qui paient</span><b>31 j médiane</b></div>
+      <div class="sy-li"><span>À encaisser</span><b>6 010 €</b></div>
+      <div class="sy-li"><span>dont en retard</span><b>1 200 €</b></div>
+    </section>
+    <section class="e-card">
+      <div class="e-h"><h3>Ta solidité</h3></div>
+      <div class="sy-li"><span>Disponible aujourd’hui</span><b>7 527 €</b></div>
+      <div class="sy-li"><span>Tenable chaque mois</span><b>1 921 €</b></div>
+      <div class="sy-li"><span>Réserve</span><b>3,3 mois</b></div>
+      <div class="e-lab" style="margin-top:12px">Plafond micro · 27 %</div><div class="sy-jauge"><i style="width:27%"></i></div>
+      <div class="e-lab" style="margin-top:8px">Seuil de TVA · 61 % · sur l’encaissé</div><div class="sy-jauge"><i style="width:61%"></i></div>
+      <div class="sy-li"><span>Déclarations</span><b>à jour ✓</b></div>
+    </section>
+  </div>
+
+  <section class="e-card">
+    <div class="e-h"><h3>Sur deux ans — ce que ton activité te dégage</h3><span class="sy-p">chiffres d’illustration</span></div>
+    <p class="sy-note">La lecture d’un banquier : chaque période, son chiffre d’affaires, ce qui reste tout payé, et ce que cela fait par mois. Le réel d’abord, le prévu ensuite, toujours dit comme tel.</p>
+    <table class="in-table" style="width:100%;border-collapse:collapse;font-size:14px;margin-top:10px">
+      <thead><tr style="text-align:left;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em"><th style="padding:8px 6px">Période</th><th style="padding:8px 6px">Mois</th><th style="padding:8px 6px">CA HT</th><th style="padding:8px 6px">Reste, tout payé</th><th style="padding:8px 6px">Par mois</th></tr></thead>
+      <tbody style="font-family:'JetBrains Mono',monospace">
+        <tr style="border-top:1px solid var(--line)"><td style="padding:9px 6px;font-family:'Hanken Grotesk'">2025 — création, réel</td><td style="padding:9px 6px">3</td><td style="padding:9px 6px">5 720 €</td><td style="padding:9px 6px">4 410 €</td><td style="padding:9px 6px">1 470 €</td></tr>
+        <tr style="border-top:1px solid var(--line)"><td style="padding:9px 6px;font-family:'Hanken Grotesk'">2026 — réel, au 10 juin</td><td style="padding:9px 6px">5,3</td><td style="padding:9px 6px">22 720 €</td><td style="padding:9px 6px">18 077 €</td><td style="padding:9px 6px">3 400 €</td></tr>
+        <tr style="border-top:1px solid var(--line)"><td style="padding:9px 6px;font-family:'Hanken Grotesk'">2026 — projeté au 31/12 <span class="sy-est">◇</span></td><td style="padding:9px 6px">12</td><td style="padding:9px 6px">≈ 42 090 €</td><td style="padding:9px 6px">≈ 34 000 €</td><td style="padding:9px 6px">≈ 2 830 €</td></tr>
+        <tr style="border-top:1px solid var(--line);font-weight:600"><td style="padding:9px 6px;font-family:'Hanken Grotesk'">Depuis la création, réel</td><td style="padding:9px 6px">8,3</td><td style="padding:9px 6px">28 440 €</td><td style="padding:9px 6px">22 487 €</td><td style="padding:9px 6px">2 710 €</td></tr>
+      </tbody>
+    </table>
+    <div class="sy-g2" style="margin-top:16px">
+      <div>
+        <div class="e-lab">Ce qui reste chaque mois, tout payé — 24 mois</div>
+        <div class="sy-barres" style="height:110px">
+          <div><i style="height:0%"></i><span>J</span></div><div><i style="height:0%"></i><span>A</span></div><div><i style="height:0%"></i><span>S</span></div><div><i style="height:30%"></i><span>O</span></div><div><i style="height:42%"></i><span>N</span></div><div><i style="height:48%"></i><span>D</span></div>
+          <div><i style="height:30%"></i><span>J</span></div><div><i style="height:58%"></i><span>F</span></div><div><i style="height:66%"></i><span>M</span></div><div><i style="height:41%"></i><span>A</span></div><div><i style="height:96%"></i><span>M</span></div><div><i style="height:78%"></i><span>J</span></div>
+          <div><i class="prevu" style="height:90%"></i><span>J</span></div><div><i class="prevu" style="height:86%"></i><span>A</span></div><div><i class="prevu" style="height:6%"></i><span>S</span></div><div><i class="prevu" style="height:4%"></i><span>O</span></div><div><i class="prevu" style="height:4%"></i><span>N</span></div><div><i class="prevu" style="height:4%"></i><span>D</span></div>
+        </div>
+        <p class="sy-note">Pointillé : la moyenne des mois réels, 2 710 €. Les mois à venir, hachurés, ne comptent que le signé : un carnet qui s’arrête en août se voit.</p>
+      </div>
+      <div>
+        <div class="e-lab">Ce qu’un banquier en tire</div>
+        <div class="sy-li"><span>Revenu mensuel moyen, réel</span><b>2 710 €</b></div>
+        <div class="sy-li"><span>Le mois le plus bas, réel</span><b>820 €</b></div>
+        <div class="sy-li"><span>Mensualité au plus, règle des 35 %</span><b>≈ 950 €</b></div>
+        <p class="sy-note">Repère : le Haut conseil de stabilité financière plafonne l’effort des crédits immobiliers à 35 % des revenus, assurance comprise. Un repère pour préparer le rendez-vous, pas une réponse de la banque : elle compte aussi tes autres revenus et tes autres crédits.</p>
+      </div>
+    </div>
+    <p class="sy-note" style="margin-top:8px">Les chiffres d’affaires sont ceux déclarés à l’URSSAF : tes attestations les confirment. Moins de deux ans d’activité : la page le dit en tête, sans le cacher.</p>
+  </section>
+
+  <div class="sy-ask">
+    <h3>À trancher avant de coder</h3>
+    <ol>
+      <li>Cet ordre (les quatre réponses, puis le CA, puis clients, futur, solidité, années) te va-t-il ?</li>
+      <li>Accès : un lien « Synthèse » en tête du Pilote, et l’entrée dans le menu à la place de « Rapport » ?</li>
+      <li>Quelque chose qu’un banquier t’a déjà demandé et qui manque ?</li>
+    </ol>
+  </div>
+
+</div>
+</div>
+</body>
+</html>

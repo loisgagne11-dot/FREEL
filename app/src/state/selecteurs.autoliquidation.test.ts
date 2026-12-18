@@ -5,9 +5,8 @@ import type { Depense } from '../domain/calculs/depenses';
 import { type Echeance, LIBELLE_NATURE } from '../domain/calculs/provisions';
 import { enveloppesDeProvision } from '../domain/calculs/enveloppes';
 import { type Faits, faitsVides } from './schema';
-import {
-  etatPilote, impotRevenuAProvisionner, tvaAReverserDe
-} from './selecteurs';
+import { tvaAReverserDe } from './selecteurs';
+import { etatPilote, impotRevenuAProvisionner } from './selecteurs.pilote';
 import { compositionDe } from './selecteurs.composition';
 import { detailDeLaDette, tvaAutoliqueeProvisionnee } from './selecteurs.dette';
 

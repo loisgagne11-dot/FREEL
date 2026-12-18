@@ -262,6 +262,21 @@ export function tarifPlancher(faits: Faits, maintenant: Date = new Date()): Reso
   if (!(besoin > 0)) {
     return { statut: 'refuse', motif: 'Indique ton besoin mensuel dans Réglages › Réserve : le plancher en part.' };
   }
+  const t = tarifQuiLaisse(faits, maintenant, besoin);
+  if (t.statut === 'refuse') return t;
+  return comme(t, { ...t.valeur, besoinAnnuel: euros(besoin * 12) });
+}
+
+/**
+ * Le tarif journalier qui laisse `netMensuel` chaque mois des douze à venir,
+ * charges fixes payées et prélèvements de chaque mois retirés — le cœur du
+ * plancher, partagé avec le TJM de l'objectif pour qu'ils comptent les mêmes
+ * jours au même taux : deux calculs voisins finiraient par dire, pour un
+ * objectif égal au besoin, deux tarifs différents.
+ */
+function tarifQuiLaisse(
+  faits: Faits, maintenant: Date, netMensuel: number
+): Resolution<Omit<TarifPlancher, 'besoinAnnuel'>> {
   const premier = premierMoisConnu(faits);
   const m0 = moisCourant(maintenant);
   const historique = premier === null ? 0 : moisEntre(premier, decalerMois(m0, -1)).length;
@@ -284,14 +299,44 @@ export function tarifPlancher(faits: Faits, maintenant: Date = new Date()): Reso
     utile += (vises.ouvres > 0 ? jours * ouvres / vises.ouvres : 0) * (1 - t.total);
   }
   if (utile <= 0) return { statut: 'refuse', motif: 'Aucun jour facturable sur les douze mois à venir.' };
-  const besoinAnnuel = euros(besoin * 12);
   const fixesAnnuels = euros((depenses + cfe) * 12);
   const mois = taux.valeur.map((t) => t.mois);
   return comme(pire(lisse, taux), {
-    tarif: euros((besoinAnnuel + fixesAnnuels) / utile),
-    besoinAnnuel, fixesAnnuels, joursFacturables: jours,
+    tarif: euros((netMensuel * 12 + fixesAnnuels) / utile),
+    fixesAnnuels, joursFacturables: jours,
     du: mois[0] as Mois, au: mois[mois.length - 1] as Mois
   });
+}
+
+/** Le tarif qui tient l'objectif, et ce que l'objectif laisse par mois. */
+export interface TarifPourObjectif {
+  readonly tarif: Euros;
+  readonly netParMois: Euros;
+  readonly joursFacturables: number;
+}
+
+/**
+ * Le TJM pour ton objectif (P6) : le plancher, avec le net que laisse
+ * l'objectif (`objectifEnNet`) à la place du besoin. Mêmes jours visés, même
+ * taux de chaque mois, même charges fixes — seul le net change.
+ *
+ * Le net passe par `objectifEnNet` et non par l'objectif divisé par les jours :
+ * c'est lui que l'écran écrit (« pour atteindre 4 435 € nets par mois »), et
+ * un tarif tiré d'ailleurs ne le laisserait pas.
+ *
+ * Absent sans objectif ; refusé quand l'objectif ne paie même pas les charges
+ * fixes — un tarif pour « −200 € nets par mois » ne se lit pas comme un prix.
+ */
+export function tarifPourObjectif(faits: Faits, maintenant: Date = new Date()): Resolution<TarifPourObjectif> {
+  const objectif = objectifEnNet(faits, maintenant);
+  if (objectif.statut === 'refuse') return objectif;
+  const net = objectif.valeur.netParMois;
+  if (net <= 0) {
+    return { statut: 'refuse', motif: 'Ton objectif ne laisse rien une fois tes dépenses et tes charges payées.' };
+  }
+  const t = tarifQuiLaisse(faits, maintenant, net);
+  if (t.statut === 'refuse') return t;
+  return comme(pire(objectif, t), { tarif: t.valeur.tarif, netParMois: net, joursFacturables: t.valeur.joursFacturables });
 }
 
 /** L'objectif de chiffre d'affaires, lu en net — sans toucher au fait, qui reste en CA. */

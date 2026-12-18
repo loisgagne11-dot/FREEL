@@ -215,6 +215,8 @@ describe('rapprochement', () => {
     render(<Releve />);
     await importer();
     expect(screen.getAllByText(/Aucune écriture de même montant/).length).toBe(2);
+    // Une sortie inexpliquée peut devenir un achat, pièce et TVA comprises (14/12).
+    expect(screen.getAllByRole('link', { name: /C’est un achat/ })[0]?.getAttribute('href')).toMatch(/^#\/achats\/depense:/);
   });
 
   it('compte séparément ce qui est tranché et ce qui reste', async () => {

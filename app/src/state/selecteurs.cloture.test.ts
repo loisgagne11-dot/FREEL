@@ -72,6 +72,22 @@ describe('les factures du mois', () => {
     expect(c.factures.montantAEmettre).toBe(11_000);
   });
 
+  /*
+   * La clôture et le facturier disent la même chose d'un brouillon enregistré
+   * (`brouillonEnregistrePour`) : la clôture comparait le nom exact, et
+   * ignorait le mois qu'un brouillon repris de la facture du mois porte.
+   */
+  it('signale un brouillon enregistré du payeur, sans majuscule près, sauf s’il porte un autre mois', () => {
+    const brouillon = (moisFacture: string | null) => ({
+      id: 'b1', clientNom: 'client france', libelle: 'À finir', montant: euros(900), emiseLe: null,
+      encaisseeLe: null, modeReglement: null, numero: '', moisFacture
+    }) as unknown as Faits['recettes'][number];
+    expect(clotureDuMois(faits(true, { recettes: [brouillon(null)] }), JUILLET, AUJOURDHUI).factures.brouillonsEnregistres)
+      .toEqual(['Client France']);
+    expect(clotureDuMois(faits(true, { recettes: [brouillon('2026-06')] }), JUILLET, AUJOURDHUI).factures.brouillonsEnregistres)
+      .toEqual([]);
+  });
+
   it('sans mission, il n’y a rien à facturer : l’étape est faite, pas bloquante', () => {
     const c = clotureDuMois(faitsVides(), JUILLET, AUJOURDHUI);
     expect(c.factures.total).toBe(0);

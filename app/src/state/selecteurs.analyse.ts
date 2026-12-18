@@ -44,12 +44,10 @@ import { decalerMois } from '../domain/calculs/periode';
 import type { Faits } from './schema';
 import { moisDUnMoisOrdinaire, premierMoisConnu } from './selecteurs.debut';
 import { type Periode, bornesDeLaPeriode } from './selecteurs.periode';
-import {
-  dateDuJour, moisCourant, periodesUrssafEffectives, provisionIrDe, recettesEncaissees, regimeTvaLe,
-  soldeEstSuivi, sousAcreLe, tauxImpotAu, vlAu
-} from './selecteurs';
+import { dateDuJour, moisCourant, periodesUrssafEffectives, recettesEncaissees, regimeTvaLe, soldeEstSuivi, sousAcreLe, tauxImpotAu, vlAu } from './selecteurs';
+import { provisionIrDe } from './selecteurs.pilote';
 import { moisEnChiffres, planningDuMois, tauxCotisationsAu } from './selecteurs.activite';
-import { depensesMoyennesRecentes } from './selecteurs.argent';
+import { depensesMoyennesRecentes, depensesRestantesDuMoisCourant } from './selecteurs.argent';
 import { encaissementsAttendusDetailles, facturesSuivies } from './selecteurs.pipeline';
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -325,7 +323,7 @@ export interface BeneficeProjete {
   readonly composition: CompositionDuBenefice;
   /** Les mois de l'année comptés, de janvier (ou du début) à décembre. */
   readonly mois: number;
-  /** Les dépenses des mois entiers qui restent, à la moyenne de la Trésorerie ; `null` sans historique. */
+  /** Les dépenses qui restent à l’année : le reste du mois en cours, puis ses mois entiers à la moyenne de la Trésorerie ; `null` sans historique. */
   readonly depensesAVenir: Euros | null;
   /** Aucun avis de CFE pour l'année : la CFE n'est pas comptée, et l'écran le dit. */
   readonly cfeSansAvis: boolean;
@@ -346,7 +344,8 @@ export interface BeneficeProjete {
  * au taux légal de SON mois d'encaissement : un encaissement de novembre, ACRE
  * finie en septembre, en paie le double d'un encaissement de juillet. L'impôt
  * au taux de l'année ; les dépenses payées, plus celles des mois entiers qui
- * restent à la moyenne de la Trésorerie (le mois en cours a déjà les siennes).
+ * restent à la moyenne de la Trésorerie, et pour le mois en cours ce que la
+ * moyenne n'a pas encore payé (`depensesRestantesDuMois`).
  *
  * La CFE n'est comptée que si un avis existe pour l'année : la deviner, c'est
  * inventer un montant qui dépend de la commune. Sans avis, `cfeSansAvis` le
@@ -368,9 +367,13 @@ export function beneficeNetProjete(faits: Faits, maintenant: Date = new Date()):
 
   // Au coût réel, comme les dépenses déjà payées qu'elle prolonge : au TTC,
   // un assujetti aurait compté deux fois la TVA qu'il récupère.
-  const moyenne = depensesMoyennesRecentes(faits, m0, (d) => coutReelDeDepense(faits, d).cout);
+  const cout = (d: Faits['depenses'][number]): number => coutReelDeDepense(faits, d).cout;
+  const moyenne = depensesMoyennesRecentes(faits, m0, cout);
   const moisRestants = 12 - Number(m0.slice(5, 7));
-  const depensesAVenir = moyenne === null ? null : euros(moyenne * moisRestants);
+  // Le mois en cours garde ses dépenses payées ET ce qu'il attend encore : la
+  // règle de la Trésorerie. Le 3 du mois, rien payé, le mois comptait zéro.
+  const resteDuMois = depensesRestantesDuMoisCourant(faits, m0, moyenne, cout);
+  const depensesAVenir = moyenne === null ? null : euros(moyenne * moisRestants + (resteDuMois ?? 0));
   const fin = `${annee}-12` as Mois;
   const cfe = cfeEntre(faits, b.du, fin);
   const cfeSansAvis = !faits.echeances.some((e) => e.nature === 'cfe' && e.echeanceLe.startsWith(String(annee)));
@@ -573,6 +576,13 @@ export interface PeriodeComparee {
   readonly encaisse: Euros;
   /** Journées retenues au planning, la source du compte rendu et de la facture du mois. */
   readonly jours: number;
+  /**
+   * Le premier jour d'activité quand il tombe DANS la période, `null` sinon.
+   * L'an passé d'un créateur ne commence pas au 1ᵉʳ janvier : « 41 760 contre
+   * 7 440 » comparait six mois à trois sans le dire, et se lisait comme une
+   * activité multipliée par cinq.
+   */
+  readonly debutActivite: DateISO | null;
 }
 
 export interface ComparaisonAnPasse {
@@ -629,6 +639,8 @@ export function comparaisonAnPasse(
   })();
   const anneeDeLaPeriode = periode === null ? annee : Number(periode.debut.slice(0, 4));
   const finAnPasse = finMj === '02-29' ? '02-28' : finMj;
+  const debut = [faits.entreprise.debutActivite, ...recettesEncaissees(faits).map((r) => r.encaisseeLe)]
+    .filter((d): d is DateISO => d !== null).sort()[0] ?? null;
   const tranche = (a: number, fin: string): PeriodeComparee => {
     const du = `${a}-${debutMj}` as DateISO;
     const jusqua = `${a}-${fin}` as DateISO;
@@ -639,7 +651,7 @@ export function comparaisonAnPasse(
       .flatMap((m) => planningDuMois(faits, m).jours)
       .filter((j) => j.date <= jusqua)
       .reduce((t, j) => t + j.retenu, 0);
-    return { du, au: jusqua, encaisse: euros(encaisse), jours };
+    return { du, au: jusqua, encaisse: euros(encaisse), jours, debutActivite: debut !== null && debut > du && debut <= jusqua ? debut : null };
   };
   return {
     statut: 'publie',
@@ -649,4 +661,21 @@ export function comparaisonAnPasse(
     source: 'encaissements et planning saisis',
     verifieLe: au
   };
+}
+
+/**
+ * La progression sur l'an passé, en part ; `null` quand elle ne se dit pas.
+ *
+ * Pas de pourcentage quand l'an passé est une année de création : « + 300 % »
+ * de qui a commencé en octobre compare neuf mois à trois et se lirait comme
+ * une activité quadruplée. Les deux montants restent, côte à côte. Pas non
+ * plus de pourcentage sur un an passé à zéro : il n'y a rien à diviser.
+ *
+ * Ici, à côté de la comparaison, et non dans la Synthèse qui l'a vue naître :
+ * le Pilote la lit aussi (« Ton année »), et l'importer de la Synthèse lui
+ * aurait fait charger la projection et le repère du HCSF pour une division.
+ */
+export function progressionSurLAnPasse(c: ComparaisonAnPasse): number | null {
+  if (c.anPasse.debutActivite !== null || c.anPasse.encaisse <= 0) return null;
+  return (c.cetteAnnee.encaisse - c.anPasse.encaisse) / c.anPasse.encaisse;
 }

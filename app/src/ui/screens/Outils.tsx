@@ -3,6 +3,7 @@ import { euros, mois as moisDe } from '../../domain/types';
 import {
   irParTranches, revenuApresAbattement, tauxAbattement, tranchesIR
 } from '../../domain/bareme';
+import { baremeIR, impotDuFoyer } from '../../domain/bareme/impot';
 import { useFaits } from '../../state/store';
 import { caEncaisseAnnee, moisCourant } from '../../state/selecteurs';
 import { ancreDeLAnnee } from '../../domain/calculs/periode';
@@ -94,12 +95,15 @@ export function Outils({ annee, onAnnee }: ProprietesOutils = {}) {
     if (revenu.statut === 'refuse') return { refus: revenu.motif };
     if (tranches.statut === 'refuse') return { refus: tranches.motif };
 
-    return {
-      abattement,
-      revenu: revenu.valeur,
-      tranches,
-      impot: irParTranches(revenu.valeur, tranches.valeur)
-    };
+    // Lot 70 (J4) : la décote, comme le comparateur (`impotDuFoyer`). Le barème
+    // nu disait « 373 € » là où le comparateur, pour le même revenu, disait
+    // « 0 € » : deux calculs d'un même impôt sur un même écran.
+    const brut = irParTranches(revenu.valeur, tranches.valeur);
+    const b = baremeIR(moisDe(m));
+    const impot = b.statut === 'refuse'
+      ? brut
+      : impotDuFoyer(revenu.valeur, 1, b.valeur.tranches, { parametres: b.valeur.decote, situation: 'seul' });
+    return { abattement, revenu: revenu.valeur, tranches, brut, decote: euros(brut - impot), impot };
   }, [ca, caValide, m, type]);
 
   return (
@@ -179,6 +183,12 @@ export function Outils({ annee, onAnnee }: ProprietesOutils = {}) {
                 <dt>Revenu imposable</dt>
                 <dd><Montant>{eur(simulation.revenu)}</Montant></dd>
               </div>
+              {simulation.decote > 0 && (
+                <div className={styles.ligne}>
+                  <dt>Décote, pour une personne seule</dt>
+                  <dd><Montant>{`− ${eur(simulation.decote)}`}</Montant></dd>
+                </div>
+              )}
               <div className={`${styles.ligne} ${styles.total}`}>
                 <dt>Impôt estimé</dt>
                 <dd><Montant>{eur(simulation.impot)}</Montant></dd>

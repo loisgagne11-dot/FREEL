@@ -594,7 +594,9 @@ function tva(faits: Faits, depuis: Mois, jusquA: Mois, aujourdhui: DateISO): rea
         const aVenir = (tous[tous.length - 1] as string) >= aujourdhui.slice(0, 7);
         ca3(
           periode, tous,
-          trimestriel ? `TVA, ${periode.slice(5)} ${annee} (CA3)` : `TVA, ${nomDuMois(periode)} ${annee} (CA3)`,
+          // « Déclaration de TVA » d'abord, le sigle ensuite (lot 70, P8) : « CA3 »
+          // seul ne dit rien à qui n'a jamais déposé de TVA.
+          trimestriel ? `Déclaration de TVA, ${periode.slice(5)} ${annee} (CA3)` : `Déclaration de TVA, ${nomDuMois(periode)} ${annee} (CA3)`,
           trimestriel ? 'Réel normal trimestriel.' : 'Réel normal mensuel.',
           aVenir && d.aPayer === 0 && d.encaissementsSansTva.length === 0 ? null
             : montantDeLaCase32(faits, d, `${tous[0]}-01` as DateISO, finDuMois(tous[tous.length - 1] as Mois), aujourdhui,
@@ -627,8 +629,11 @@ function tva(faits: Faits, depuis: Mois, jusquA: Mois, aujourdhui: DateISO): rea
       ca3(
         m, [m],
         'TVA sur un achat hors de France',
-        `CA3 ${deMois(m)} ${m.slice(0, 4)}, au titre de ce seul mois · mois du paiement retenu pour celui `
-          + 'de la prestation',
+        /* La ligne tient en deux lignes au téléphone, comme la maquette (« CA3 de
+           juin, ligne A3 ») : l'explication d'« autoliquidée » répétée sur chaque
+           ligne en faisait huit. Elle se lit une fois, dans le dossier de la CA3
+           (`Obligations.dossier`, « TVA autoliquidée »). */
+        `CA3 (déclaration de TVA) ${deMois(m)} ${m.slice(0, 4)} · mois du paiement retenu pour la prestation`,
         montantDeLaCase32(faits, d, `${m}-01` as DateISO, finDuMois(m), aujourdhui,
           'case 32 de la CA3 : TVA due par l’acheteur d’un service venu d’un autre État (autoliquidation)'),
         true

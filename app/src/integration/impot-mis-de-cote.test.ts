@@ -3,9 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { dateISO, euros, mois } from '../domain/types';
 import type { MouvementBancaire } from '../domain/calculs/banque';
 import type { Faits } from '../state/schema';
-import {
-  etatPilote, impotRevenuAProvisionner, solde, virementsImpotDe
-} from '../state/selecteurs';
+import { solde, virementsImpotDe } from '../state/selecteurs';
+import { etatPilote, impotRevenuAProvisionner } from '../state/selecteurs.pilote';
 import { remunerationDuMois } from '../state/selecteurs.flux';
 import { chargerJeu, le } from '../test/jeu-d-essai';
 

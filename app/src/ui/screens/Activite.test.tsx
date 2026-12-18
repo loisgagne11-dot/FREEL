@@ -168,7 +168,7 @@ describe('plan de charge', () => {
     semer({ missions: [mission()], recettes: [recette()] });
     render(<Activite />);
     // 10 / 22 ≈ 45 %.
-    expect(screen.getByText('Occupation').parentElement?.textContent).toMatch(/45\s?%/u);
+    expect(screen.getByText(/^Occupation en /u).parentElement?.textContent).toMatch(/45\s?%/u);
     expect(screen.getByText(/10 \/ 22\s?j ouvrés/u)).toBeTruthy();
   });
 
@@ -187,7 +187,7 @@ describe('plan de charge', () => {
     );
     semer({ conges: toutJuillet });
     render(<Activite />);
-    const ligne = screen.getByText('Occupation').parentElement;
+    const ligne = screen.getByText(/^Occupation en /u).parentElement;
     expect(ligne?.textContent).toContain('—');
     expect(ligne?.textContent).not.toMatch(/0\s?%/u);
   });
@@ -263,7 +263,7 @@ describe('congé posé depuis le plan de charge', () => {
     // moins de jours disponibles fait monter l'occupation, ce qui est le sens
     // de la mesure.
     expect(screen.getByText(/\/ 21\s?j ouvrés/u)).toBeTruthy();
-    expect(screen.getByText('Occupation').parentElement?.textContent).toMatch(/48\s?%/u);
+    expect(screen.getByText(/^Occupation en /u).parentElement?.textContent).toMatch(/48\s?%/u);
   });
 
   /**
@@ -1073,7 +1073,7 @@ describe('prévision de revenu du mois', () => {
   it('chiffre ce que le mois devrait rapporter', async () => {
     semer({ missions: [avecRythme()] });
     render(<Activite />, analyse());
-    const bouton = await screen.findByRole('button', { name: /devrait rapporter/ }, { timeout: 3000 });
+    const bouton = await screen.findByRole('button', { name: /CA du mois, prévu/ }, { timeout: 3000 });
     // Juillet 2026 : 22 jours ouvrables à 400 € = 8 800 €. Le montant paraît
     // deux fois — prévu et retenu — puisqu'aucun ajustement n'a été posé.
     const c = bouton.closest('section') ?? document.body;
@@ -1102,7 +1102,7 @@ describe('prévision de revenu du mois', () => {
     semer({ missions: [avecRythme()] });
     render(<Activite />, analyse());
     await userEvent.setup().click(
-      await screen.findByRole('button', { name: /devrait rapporter/ }, { timeout: 3000 })
+      await screen.findByRole('button', { name: /CA du mois, prévu/ }, { timeout: 3000 })
     );
 
     const resume = screen.getByText(/prévus\s.*retenus/u);
@@ -1115,7 +1115,7 @@ describe('prévision de revenu du mois', () => {
     semer({ missions: [mission()] });
     render(<Activite />, analyse());
     await carte('Rentabilité par mission');
-    expect(screen.queryByText(/devrait rapporter/)).toBeNull();
+    expect(screen.queryByText(/CA du mois, prévu/)).toBeNull();
   });
 });
 
@@ -1181,6 +1181,20 @@ describe('rapport et charge par mission', () => {
     expect(within(table).getByRole('columnheader', { name: 'Par jour' })).toBeTruthy();
     expect(within(table).getByRole('columnheader', { name: 'Part du temps' })).toBeTruthy();
     expect(within(table).getByText('800 €')).toBeTruthy();
+  });
+
+  /*
+   * Le tableau compte le planning de l'exercice, mois à venir compris :
+   * « Réalisé » sur ces jours-là contredisait les jours faits de l'onglet
+   * Missions, le même jour, pour la même mission. Le libellé dit sa base.
+   */
+  it('dit que la rentabilité se lit au planning de la période, mois à venir compris', async () => {
+    semer({ missions: [missionA, missionB] });
+    render(<Activite />, analyse());
+    const c = await carte('Rentabilité par mission');
+    expect(within(c).getByRole('columnheader', { name: 'Au planning' })).toBeTruthy();
+    expect(within(c).queryByRole('columnheader', { name: 'Réalisé' })).toBeNull();
+    expect(c.textContent).toMatch(/au planning, 2026, mois à venir compris/u);
   });
 
   /** Sans mission planifiée, la carte ne s'invente pas un tableau vide. */

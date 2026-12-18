@@ -30,7 +30,8 @@ import { obligationsATraiter, type Obligation } from '../domain/calculs/obligati
 import type { DateISO, Euros, Mois, Resolution } from '../domain/types';
 import { euros } from '../domain/types';
 import type { Faits } from './schema';
-import { dateDuJour, etatPilote } from './selecteurs';
+import { dateDuJour } from './selecteurs';
+import { etatPilote } from './selecteurs.pilote';
 import { type ActiviteDeLAnnee, activiteDeLAnnee } from './selecteurs.activite.annee';
 import { poidsParClientEntre } from './selecteurs.activite';
 import {

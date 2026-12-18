@@ -2,10 +2,16 @@
 
 .periode { margin: -4px 0 10px; font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted-2); }
 
-.jours { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 0 0 12px; padding: 0; list-style: none; }
+.jours {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 0 0 12px; padding: 0; list-style: none;
+  /* La largeur des jours dépend de la case, pas de la fenêtre : de 950 à
+     1 150 px, la case est étroite (colonnes de 35 à 55 px) bien que l'écran
+     ne soit pas un téléphone. */
+  container: jours / inline-size;
+}
 
 .jour {
-  min-width: 0; min-height: 64px; padding: 8px;
+  min-width: 0; min-height: 64px; padding: 8px 6px;
   border: 1px solid var(--line); border-radius: 12px;
   display: flex; flex-direction: column; gap: 4px;
 }
@@ -22,11 +28,10 @@
   display: block;
   font-size: 12.5px; font-weight: 600; color: var(--text);
   /* Le nom passe à la ligne, comme sur la planche : « Studio Lu… » dans une
-     colonne de 100 px ne dit plus à qui va la journée. Coupé entre les
-     mots, et à défaut en syllabes avec un tiret : `anywhere` donnait
-     « Brasseri / e » à 1 150 px (contrôle du lot 30). */
-  overflow-wrap: break-word;
-  hyphens: auto;
+     colonne de 100 px ne dit plus à qui va la journée. Coupé aux espaces
+     seulement : `anywhere` donnait « Brasseri / e » (lot 30), la césure
+     « Bras- / serie » (contrôle du lot 70) — un nom propre ne se coupe pas. */
+  hyphens: none;
 }
 
 .c i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 5px; vertical-align: 0; }
@@ -59,3 +64,12 @@
   font: inherit; text-align: left; cursor: pointer;
 }
 .bascule:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+/* Une colonne trop étroite pour le plus long mot d'un nom (« Brasserie »,
+   57 px en demi-gras) : la pastille passe au-dessus, et le nom tient sur une
+   ligne, coupé d'une ellipse — on en lit le début. Au téléphone, et sur un
+   bureau dont la case est étroite. */
+@container jours (max-width: 378px) {
+  .c { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .c i { display: block; margin: 0 0 3px; }
+}

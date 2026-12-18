@@ -141,7 +141,7 @@ du compte avant tout nouveau changement de schéma, le reste avant l'ouverture.
 | 32 | 62 | **Sécurité** — revue avant ouverture ; le propriétaire dit « on publie » | ⏸ ne peut passer tant que les lots 60 et 61 ne sont pas faits |
 | hors plan | 63 à 65 | Comptes hébergés — seulement si la décision 21 retient le modèle B | ⬜ non engagé |
 | 31 ter | 71 | **Les restes** (décidé par le propriétaire le 13/12 : « Fais le lot 71 », avant le lot 70) : tri des lignes ouvertes de toute la liste — périmé / attend le propriétaire / attend un texte / actionnable — puis l'actionnable, irréversible → faux → laid ; d'abord la revérification datée de la mention de franchise (avant le 01/01/2027) | ✅ 14/12 — #419 (tri des restes ; 243, 251, 242, 237, 250, 302, 212, 240, 283 ; « laid » 225, 226, 258, 303, 1293 ; schéma 37) |
-| après les lots | 70 | **Revue d'ergonomie et d'utilité** (demande du propriétaire, 12/12 ; **lancée le 13/12** : « en prenant une vision de gestion d'entreprise et des indicateurs pertinents à avoir, puis de leur ergonomie. Quelles infos j'ai besoin d'avoir, et est-ce que je les comprends facilement ») : chaque écran, chaque graphique, chaque indicateur — sert-il, se trouve-t-il ? Point de départ noté : au Pilote, le bénéfice après impôt (actuel et projeté au 31/12) et la progression du CA sur N−1, aujourd'hui seulement dans Activité › Analyse (le Pilote porte CA encaissé et CA projeté). Planche avant tout code ; budget d'entrée à ≈ 0,2 Ko près. **Faux nommé, à y traiter** : à 390, la capacité par mois de « Rémunération : capacité et versé » n'a pas ses montants (`etroit ? ''`, voulu par un lot antérieur ; le corriger redessine le graphique) | ⬜ après la fin des lots |
+| après les lots | 70 | **Revue d'ergonomie et d'utilité** (demande du propriétaire, 12/12 ; **lancée le 13/12** : « en prenant une vision de gestion d'entreprise et des indicateurs pertinents à avoir, puis de leur ergonomie. Quelles infos j'ai besoin d'avoir, et est-ce que je les comprends facilement ») : chaque écran, chaque graphique, chaque indicateur — sert-il, se trouve-t-il ? Point de départ noté : au Pilote, le bénéfice après impôt (actuel et projeté au 31/12) et la progression du CA sur N−1, aujourd'hui seulement dans Activité › Analyse (le Pilote porte CA encaissé et CA projeté). Planche avant tout code ; budget d'entrée à ≈ 0,2 Ko près. **Faux nommé, à y traiter** : à 390, la capacité par mois de « Rémunération : capacité et versé » n'a pas ses montants (`etroit ? ''`, voulu par un lot antérieur ; le corriger redessine le graphique) | ◐ engagé le 14/12 (« passe à l'analyse des indicateurs et ergonomie et utilité et justesse des infos ») — branche `-lot70` ; la liste A, perdue, est refaite en tête de l'analyse |
 
 **Sortis du plan le 12/11** : le lot 36 (ses lignes sont reprises par les lots
 48, 50 et 52) ; le lot 38 (actions rapides personnalisables — remplacé par
@@ -151,7 +151,214 @@ lot 43 (la banque passe sous Trésorerie au lot 51).
 
 ### Lot 71 — Les restes (tri du 13/12)
 
-#### État de reprise (14/12) — à lire en premier par la session qui reprend
+#### Lot 70 — plan d'implémentation (14/12, « OK implémente tout ce qu'on s'est dit »)
+
+Le propriétaire a validé le 14/12 les deux planches (`indicateurs.html`, `synthese.html`) et les corrections des graphiques : « OK implémente tout ce qu'on s'est dit ». Cela vaut **oui à toutes les questions** des deux planches et de la carte « Rémunération », telles que dessinées. Ne pas les reposer.
+
+**Suite immédiate** : avis critique de l'expert métier sur T1 à T4, demandé par le propriétaire ; puis **T0**, qui libère de la place dans le paquet d'entrée (79,84 / 80 Ko) en rendant un module chargé à la demande, sans jamais relever le budget. Quatre tranches, dans l'ordre ; une tranche est commitée et poussée avant la suivante :
+
+**Avis critique de l'expert métier (14/12) : GO avec réserves.** À intégrer, dans cet ordre de valeur :
+
+1. **Faux d'avant le lot, à prouver par un test puis à corriger AVANT T1 (conseiller d'abord).** Le planning du mois compte deux fois une facture déjà émise ce mois-là. `encaissementsAttendusDetailles` (`selecteurs.pipeline.ts:146-172`) additionne la facture et le `montantRetenu` du même mois. Cela gonfle la projection, la provision d'impôt et le tenable.
+2. **T1 : ne pas modifier `sorties` en place.** Le rapport (`selecteurs.rapport.ts:53-61`), le tableau et « Net du mois » en ont besoin. Ajouter un champ « charges de l'activité », que `GrapheFlux` lit seul.
+   - Les mois PASSÉS sortent aussi le versé des barres (`moisConstate`, `selecteurs.tresorerie.ts:226`).
+   - Les sorties `autre` restent des charges ; les sorties `impot` vont dans « impôt ».
+   - Une phrase et le détail montrent « versé à toi », pour que la courbe du disponible se réconcilie avec les barres.
+   - La légende est à réécrire.
+3. **Dépenses du mois en cours : double compte.** La moyenne entière s'ajoute à ce qui est déjà payé ce mois-ci. Dans le graphe, l'attendu vaut max(0, moyenne − déjà payé). Corriger aussi `projeterDisponible` change le tenable : conseiller d'abord.
+   - **T1 ✅ FAIT (b1e4b61).** `chargesActivite` (sans `pourToi`), `arrive` et `attendu` sur `MoisDeTresorerie` ; plein / hachuré ; détail Arrivé / Attendu, « Versé à toi », « en retard ». `sorties`, disponible et tenable inchangés, figés par `selecteurs.tresorerie.flux.test.ts`.
+   - **T1 bis ✅.** Le conseiller a validé la correction : une source unique pour le reste attendu des dépenses du mois courant, lue par `projeterDisponible` ET `moisPrevus` ; `sorties` du mois courant = arrivé + reste attendu. **Le tenable de la démonstration baisse moins** (l'écart vaut le déjà payé du mois, plafonné à la moyenne) : les gels se réécrivent délibérément. Démonstration au 10/06 : tenable 1 921 → **1 927 €**, point bas 2 471 → 2 474 €, disponible sans versement +75 € chaque mois ; au 14/12, rien ne bouge (décembre n'a rien payé). Analyse au 14/12 : dépenses à venir 0 → 99 €. Une seule règle, `depensesRestantesDuMois` (`projectionSolde.ts`). `entrees` et `sorties` du mois courant = arrivé + attendu.
+   - ~~Reste, même famille : « pour toi » compté deux fois au mois 0~~ → corrigé par T5 (option B).
+   - Non bloquant, « laid », d'avant le lot : `--c-impot` et `--c-cfe` se confondent dans le thème calme (ΔE 14,8 < 15). À voir au contrôle visuel : la pastille hachurée de 4 px des mois futurs (75 € de dépenses moyennes) et la vue Année de l'Analyse.
+4. **T2 : ne rien deviner du libellé** (règle de sécurité 2).
+   - **T2 ✅ (code ; dessin à soumettre au propriétaire, pas de maquette pour le détail).** Toucher un mois vécu ouvre « Versements de <mois> » (module à la demande) : versements comptés avec leur origine, « Ajouter un versement » si aucun relevé ne couvre le mois, débits non tranchés avec deux gestes jamais précochés, garde de doublon ±5 jours (`remplacerSaisieParLeReleve`, une écriture). Moyennes sous le graphe (démonstration au 10/06 : capacité 3 028 € sur 5 mois terminés, versé 2 300 € sur 3 mois connus). Neuf mutations. Restent : « pour toi » compté deux fois au mois 0 ; ◇ sur la moyenne quand un taux est `hypothese` ; « 0 € versés » au lieu d'« inconnu » pour un mois sans relevé ni saisie (d'avant le lot).
+   - Lister tous les débits non rapprochés du mois, un geste par ligne, jamais précoché. Ceux qui ont le montant d'une échéance ou d'une dépense ouverte passent en dernier.
+   - Proposer aussi « Mis de côté pour l'impôt ».
+   - **Garde contre le double comptage** d'une saisie manuelle et d'une ligne du relevé (`remunerationDuMois` et `soldeDerive` additionnent les deux) : « Ajouter un versement » ne s'offre que si aucun relevé ne couvre le mois. Un débit marqué alors qu'une saisie de même montant existe à ±5 jours propose de la remplacer.
+   - Les moyennes excluent les mois refusés, projetés et le mois en cours. Le versé moyen se divise par les seuls mois connus.
+   - **T3 ✅ (code).** Page `#/synthese`, chargée à la demande, imprimable (`window.print()`), lien « Synthèse de l'année » au Pilote. Sélecteur `selecteurs.synthese.ts`, qui n'assemble que des sélecteurs existants, plus six règles testées : mois entiers, ◇, N−1, HCSF avant impôt, déclarations, prochaine déclaration. Barème `hcsf.ts` en `hypothese` (`verifieLe: null`, décision D-HCSF-2021-7 non relue : page anti-robot). Démonstration au 10/06 : 22 720 € HT faits, ≈ 42 090 € prévus, 18 077 € restants (3 025 €/mois sur 5 mois entiers), repère HCSF ≈ 899 € (la planche disait 950 €, calculés après impôt). Sept mutations. Facturier à 39,02 / 40 Ko : plus de marge.
+   - **Écarts à la planche** : pas d'entrée au menu (le rail garde ses huit entrées, décision 1) ; pas de barres pour les mois à venir (aucun sélecteur de bénéfice mensuel projeté) ; un seul bouton d'impression ; « De quoi tenir » au lieu de « Réserve » ; « Déclarations à jour » se tait aussi pour des étapes futures sans date — à restreindre aux étapes échues (T4) ; captures nuit, clair et sombre du Pilote à refaire.
+5. **T3 : il n'y a pas d'entrée « Rapport » dans le menu.** Le rapport est un bouton « Rapport PDF » de l'Analyse, qui choisit n'importe quelle période passée.
+   - **Le garder.** La Synthèse est une page de plus, à date.
+   - Les sélecteurs existent pour chaque ligne : `rapportDeSynthese`, `poidsParClientEntre`, `delaiMedian`, `etatDuCarnet`, `comparaisonAnPasse`, `beneficeNetEntre` et `beneficeNetProjete`, `seuilsDeLAnnee`, `obligationsEntre`, `encoursParAnciennete`, `etatPilote` et `etatProjection`.
+   - Le CA HT ne se lit pas aux flux, qui sont TTC.
+   - Diviser par des mois entiers.
+   - Le résultat d'un mois au barème porte ◇.
+   - Retirer « tes attestations les confirment ».
+   - « Déclarations à jour » se tait si un dossier s'abstient.
+6. **HCSF 35 %.** La règle vise le crédit **immobilier des ménages**, sur les revenus AVANT impôt du foyer, toutes mensualités comprises. Elle ne vaut pas pour un prêt professionnel, et l'appliquer à un résultat après impôt est faux.
+   - Formulation : « Repère pour un crédit immobilier personnel : 35 % des revenus nets avant impôt du foyer, toutes mensualités et assurance comprises (HCSF). La banque retient tes avis d'imposition. »
+   - Le taux vit dans un barème daté et sourcé, sinon `hypothese`. Sinon, ne rien afficher.
+7. **T4 : renommer au cas par cas, jamais au `sed`.**
+   - **T4 ✅ (en partie).** Case « Ton année » au Pilote, chargée à la demande. « À faire » porte l'encours HT et la TVA prévue. L'occupation dit sa période. Jargon expliqué : CA3, DES, autoliquidée. Dix renommages, chacun décidé au cas par cas. « Déclarations à jour » ne se tait plus que pour une étape échue. Restent :
+     - ~~le point 8~~ → T5 ✅ ;
+     - P6, le TJM de l'objectif, qui n'a pas de sélecteur ;
+     - « Disponible aujourd'hui », écarté parce qu'il collerait le même nom au héros du Pilote ;
+     - ~~le retard compté deux fois dans « À faire »~~ → T5 ✅ ;
+     - un vide d'environ 250 px sous la case douze mois à 1440 ;
+     - ~~« TVA autoliquidée » sans explication dans `DetailDette.tsx`~~ → T5 ✅. « Bénéfice » reste là où il désigne l'imposable, et « en attente » est aussi un statut de facture.
+   - La planche se contredit : « héros inchangé » d'un côté, « Disponible aujourd'hui » de l'autre. Garder le héros tel quel et renommer ailleurs.
+   - Pour la progression N−1 : pas de pourcentage si `anPasse.debutActivite` n'est pas nul, et un refus sous douze mois d'activité.
+   - Retirer l'exemple « + 12 % » des captures.
+
+**Point 1 — ✅ FAIT le 14/12 (soir).**
+- **T0.** La provision d'impôt et `etatPilote` sont chargés à la demande. Ils vivent dans `selecteurs.pilote.ts`, lu par `useEtatPilote`, et ne sont jamais réexportés depuis `selecteurs.ts`. Entrée 79,84 → **66,68 Ko**. Pendant le calcul, le héros dit « Calcul en cours… », sans montant (test et mutation).
+- **Cycle cassé.** `facturesSuivies` et `suivreAu` vivent dans `selecteurs.suivi.ts`.
+- **Double compte corrigé.** Par `couvertParLesFactures`, qui suit la même règle de couverture que le brouillon. Test `selecteurs.pipeline.couverture.test.ts`, 4 cas, 3 mutations tuées.
+- **Démonstration.** 2026-008 est rattachée à mai, et aucun chiffre figé ne bouge.
+- **À surveiller.**
+  - L'écran différé le plus lourd est à 38,98 / 40 Ko.
+  - La capture du Pilote doit attendre la fin du calcul.
+
+Historique de ce point, avant la correction : Le double compte est **prouvé** : une facture de 9 500 € qui couvre un mois planifié à 11 000 € donnait 20 500 € attendus. Le test (3 cas) et le correctif sont mis de côté, **hors dépôt**, dans le dossier temporaire de la session. Ils sont perdus si la session s'arrête : les refaire d'après cette description.
+- **Pourquoi rien n'est livré.** `selecteurs.pipeline` est dans le paquet d'entrée (provision d'impôt de `etatPilote`), et la règle de couverture (`brouillonsDeFacture`) pèse environ 8 Ko. L'entrée passerait à 87,86 Ko. **T0 doit donc libérer environ 8 Ko d'abord**, sans relever le budget : rendre la provision d'impôt du Pilote chargée à la demande, ou une autre extraction.
+- **La dépendance circulaire.** `brouillon` importe `facturesSuivies` du pipeline. Sortir `facturesSuivies` et `suivreAu` dans un petit module partagé.
+- **Le correctif.** Par mois, retirer du `montantRetenu` du planning ce que couvrent les brouillons déjà émis, par mission et client opérationnel, jamais sous zéro. La TVA du planning suit le même reste.
+- **Effets sur la démonstration** : tenable 1 921 → 1 535 €/mois ; juillet 11 650 → 6 190 € ; jours sous le plafond 83 → 94 ; la franchise de TVA n'est plus atteinte en août. Cela tient à un seul fait : la facture 2026-008 (Studio Lumen, émise le 4/6, sans `moisFacture`) couvre juin. *(Périmé : la facture a été rattachée à mai par 4c0ec95 ; le tenable est resté 1 921, puis 1 927 avec T1 bis.)*
+- **Tranché par le propriétaire (14/12) :**
+  - (a) **La facture remplace le planning du mois, en entier.** Mot pour mot : « Elle remplace car on avait une prévision initiale sur le mois et la facture ancre la facturation qui sera effective quelques mois plus tard, donc devient la réalité attendue. » La règle actuelle de couverture reste telle quelle.
+  - (b) **Rattacher à mai la facture 2026-008 de la démonstration** (« si c'est la facture qui est encaissée en mai, oui, faut la rattacher à mai »). Précision : elle n'est pas encaissée, elle est émise le 4 juin. Mais elle porte le travail de mai, dont le brouillon (5 720 €) n'est couvert par rien. Poser `moisFacture: '2026-05'` dans `public/jeu-de-demonstration.json`, puis recalculer à la main et commenter chaque chiffre figé qui bouge.
+- **Ordre de reprise :**
+  1. T0 : libérer environ 8 Ko d'entrée (provision d'impôt du Pilote chargée à la demande, ou autre extraction mesurée) ;
+  2. sortir `facturesSuivies` et `suivreAu` du pipeline ;
+  3. refaire le test (3 cas) et le correctif décrits ci-dessus ;
+  4. corriger la démonstration (b) ;
+  5. ensuite T1 à T4.
+
+- **T1, graphiques des flux.** `moisPrevus` et `GrapheFlux`, communs à l'Analyse et à la Trésorerie :
+  - les sorties sans « pour toi » ;
+  - le réel en plein, le prévu en hachuré, le mois en cours en deux parts ;
+  - le détail du mois sépare « arrivé » et « attendu ».
+- **T2, carte « Rémunération ».**
+  - Toucher un mois ouvre son détail : les versements comptés, « Ajouter un versement » (mouvement du compte `versementASoi`), et les débits non rapprochés du relevé de ce mois, chacun avec « C'est un versement à moi » (`sansContrepartie = remuneration`).
+  - Une ligne de moyenne de la capacité des mois réels, et le versé moyen.
+- **T3, page Synthèse.**
+  - Route `#/synthese`, une page imprimable.
+  - Elle remplace le rapport dans le menu, et un lien en tête du Pilote y mène.
+  - Ses chiffres viennent des sélecteurs existants, sans aucun second calcul. Les nouveaux sont la part des clients, les périodes sur deux ans, la moyenne, le mois le plus bas et le repère des 35 % (HCSF, cité).
+- **T4, Pilote et noms.**
+  - Case « Ton année » au Pilote (P1), chargée à la demande.
+  - « À faire » : l'encours et le seuil de TVA prévu (P4, P5).
+  - L'occupation dit sa période (P7) ; un nom par notion et « HT » (P2, P3) ; le TJM pour l'objectif (P6) ; les sigles expliqués (P8).
+
+#### Lot 70 — demandes et décisions du propriétaire, 14/12 après-midi
+
+- **« Ce qui est entré et sorti » (Analyse) et « Ce qui entre et ce qui sort » (Trésorerie)** passent par le même calcul (`tresorerieDeLAnnee` / `moisPrevus`, `GrapheFlux`). Constat du propriétaire, mot pour mot : « décembre aucun sens », « il ne note pas ce qui est attendu et ce qui est réellement arrivé », « le "pour toi" n'a aucun sens comme valeur à soustraire », « des énormes dépenses tous les mois ». Correction proposée, **validée par son « OK go »** :
+  - les sorties ne portent que les charges de l'activité (URSSAF, impôt, TVA, CFE, dépenses), jamais « pour toi » ni le versement tenable ;
+  - le réel en plein, le prévu en hachuré ; le mois en cours porte les deux ;
+  - le détail du mois sépare « arrivé » et « attendu ».
+- **« Rémunération : capacité et versé »**, demandé : toucher un mois ouvre son détail, avec les versements comptés, « Ajouter un versement », et les virements du relevé de ce mois qui ressemblent à un versement, chacun avec « C'est un versement à moi ». Ajouter aussi une ligne de **moyenne** de la capacité, et le versé moyen. Aujourd'hui, un versement se dit par le relevé (« Rémunération que je me suis versée ») ou par Trésorerie › « Mouvements du compte » (« Versement à moi »).
+- **Page « Synthèse »**, validée (« OK go, il faut réorganiser un peu tout et rendre l'info facilement accessible et compréhensible »). C'est la page qu'on montre à un banquier, et celle des questions de tous les jours : CA HT fait à ce jour, CA HT prévu sur l'année, ce qui reste tout payé, quelle déclaration et de quel montant. Elle tient en une page imprimable et exportable, à un clic du Pilote, et remplace le rapport de synthèse en gardant sa partie déclaration. Ses lignes :
+  - CA HT des années complètes N−1 et N−2 ;
+  - CA HT cumulé à date et projeté au 31/12, avec les cumuls N et N−1 superposés ;
+  - CA mensuel sur 12 à 24 mois ;
+  - part du premier client et des trois premiers ;
+  - carnet signé et mois de visibilité ;
+  - résultat net après impôt, à date, projeté et par mois ;
+  - revenu net mensuel et trésorerie en mois de charges ;
+  - encours, retards et délai de paiement ;
+  - seuils et déclarations à jour, dont la prochaine déclaration et son montant.
+  **Planche d'abord**, avant tout code.
+
+**Décisions du propriétaire (18/12, « Ok » à toutes les recommandations)** :
+- le détail du mois de la carte Rémunération et la ligne des moyennes sont validés tels que dessinés ;
+- la Synthèse n'a pas d'entrée au menu, le lien du Pilote suffit ;
+- pas de « Disponible aujourd'hui » : « Disponible » (avant réserve) et « Tu peux te verser » (versable) gardent leur nom ;
+- le repère HCSF reste `hypothese` tant que le texte n'est pas relu ;
+- le séparateur des milliers devient l'espace insécable U+00A0, visible en gras ; ✅ fait, avec une source unique, `domain/nombres.ts` (`nombreFr`). Ils produisent encore U+202F, sans gravité : les lettres de `relance.ts`, les graduations des axes, `enMilliers`, `DocumentFacture` et `formaterJours`. À aligner au prochain passage « laid » ;
+- « Au planning » remplace « Réalisé » dans la rentabilité par mission ;
+- un brouillon sans mois bloque l'émission en un clic pour son payeur.
+
+#### État de reprise du lot 70 (15/12)
+
+PR #420, en brouillon, branche `-lot70`. La session est la dernière de la lignée (8/8). Si elle s'arrête, le propriétaire relance à la main avec `docs/PROMPT-REPRISE.md`.
+
+- **Poussé, CI vert** :
+  - T0 : `selecteurs.pilote` extrait, et le planning ne compte plus deux fois une facture du mois ;
+  - T1 : graphes de flux ;
+  - T1 bis : dépenses du mois courant ;
+  - T2 : détail du mois de la carte Rémunération ;
+  - T3 : Synthèse ;
+  - T4 : « Ton année », noms.
+- **T5 ✅** :
+  - le tenable tient compte du versement déjà fait dans le mois (option B), sans effet sur la démonstration ;
+  - P6 : le TJM de l'objectif (314 € sur la démonstration) ;
+  - « À faire » ne dit le retard qu'une fois, et son compteur égale les lignes affichées ;
+  - la grille du Pilote est en trois rangées au-dessus de 900 px ;
+  - `DetailDette` explique l'autoliquidation, par un libellé unique ;
+  - le fond du champ d'impôt.
+- **Salutation du Pilote ✅ (af0a038)** : « Bonjour Camille — N choses à faire », N = les lignes de « À faire » (`lignesDuAFaire`, une source), comme la planche `indicateurs`.
+- **T6 ✅ (écarts du contrôle visuel)** : sept faux traités (F1 à F7 ; F4 n'était pas un double compte, mais un jour inventé). Côté laid : hachures lisibles dans les quatre thèmes, Synthèse à 390 et à l'impression, noms coupés, Obligations plus court, dépassement du versé marqué, détail du mois. Le Facturier tombe à 35,75 Ko grâce à l'extraction de `Facturier.relance`.
+  - **À arbitrer** :
+    - l'espace fine des milliers, peu visible en gras ;
+    - « Au planning » au lieu de « Réalisé » ;
+    - un brouillon sans mois qui bloque l'émission en un clic pour ce payeur.
+  - **Reste** : la ligne du dû date toute la provision de TVA à la limite la plus proche ; 2026-005 et 2026-006 sont émises avant le début de leur mission.
+- **T7 ✅ (contre-visite)** :
+  - plus aucun saut au chargement : le Pilote, la Synthèse, la Trésorerie et les Factures mesurent tous 0,000 ;
+  - la cause venait d'avant le lot : le bandeau « Démonstration » s'affichait après le premier rendu, et la barre du haut n'avait pas de hauteur réservée ;
+  - à 390, le tableau « Sur deux ans » de la Synthèse est empilé ;
+  - plus de césure dans « Cette semaine » ;
+  - « Date à préciser » se borne à l'année affichée ;
+  - à la Trésorerie au téléphone, la réserve garde son montant, comme sur la maquette.
+  - **Reste** :
+    - à 950–1 100 px et au téléphone, les noms de « Cette semaine » se tronquent par le début (« Stud… »), question P11 ouverte ;
+    - le titre de salutation passe sur deux lignes pour les formules longues à 390, comme avant le lot ;
+    - le montant du brouillon 2026-009 de la démonstration (2 880 €) dépasse sa mission (1 380 €).
+- **Restes de T2, non bloquants** : ◇ sur la capacité moyenne quand un taux est `hypothese` ; « 0 € versés » au lieu d'« inconnu » pour un mois sans relevé ni saisie (d'avant le lot).
+- **P11, à soumettre au propriétaire** :
+  - les noms de la vue semaine à 390 ;
+  - les séparateurs de milliers dans les champs ;
+  - ce que compte le titre d'Obligations ;
+  - l'en-tête de « Le flux du mois » ;
+  - les cartes de l'Analyse hors maquette.
+- **Était en cours, T5** :
+  - le tenable au mois 0, option B : V×(i+1) − min(V, d) ≤ D_i − R ;
+  - P6, le TJM de l'objectif ;
+  - le retard compté deux fois dans « À faire » ;
+  - le vide de la grille du Pilote à 1440 ;
+  - `DetailDette` ;
+  - P11.
+- ~~Reste pour livrer~~ (fait au 18/12 : inventaires, verifier, contrôles d'adhérence et visuel, T6) :
+  - le volet « lot 70 » de `AUDIT-ANCIENNE-VS-NOUVELLE` et de `AUDIT-REDESIGN-V1.11` (Synthèse, détail du mois, lien Relevé → achat, case « Ton année ») ;
+  - `verifier` complet ;
+  - les captures des écrans touchés, dans les quatre thèmes, relues ;
+  - le contrôleur d'adhérence, puis le contrôleur visuel ;
+  - le conseiller.
+- ~~Questions au propriétaire~~ (tranchées le 18/12, voir les décisions ci-dessus) :
+  - le dessin du détail du mois et de la ligne des moyennes (sans maquette) ;
+  - une entrée de menu pour la Synthèse ?
+  - un nom pour « Disponible aujourd'hui » : il heurterait le « Disponible » du héros ;
+  - le HCSF reste `hypothese` si la décision D-HCSF-2021-7 ne peut pas être relue.
+- **Pièges** :
+  - le Facturier est à 39,03 / 40 Ko ;
+  - P9 (retraite) attend le tableau URSSAF ;
+  - les chiffres d'illustration des planches ne se corrigent pas.
+
+#### État de reprise du lot 70 (14/12, midi)
+
+Le lot 71 est fusionné (#419). Le lot 70 est en cours : PR #420, en brouillon, branche `-lot70`. Le bloc suivant (lot 71) reste valable pour le reste.
+
+- **Fait** :
+  - l'analyse, dans `AUDIT-GRAPHES-ET-INDICATEURS.md`, section « Lot 70 » : liste A refaite (décisions D1 à D9), inventaire, justesse J1 à J6 (J2 à J6 corrigés avec test et mutation, J1 tranché par le propriétaire), propositions P1 à P11 ;
+  - un lien « C'est un achat : créer la dépense » sur une sortie du relevé qu'aucune écriture n'explique (demande du propriétaire, 14/12).
+- **Décisions du propriétaire (14/12)** :
+  - « Jours fériés » et « Corrigée le … » : validés ;
+  - inscriptions Supabase : restent ouvertes, voulu (« ça permet à d'autres personnes d'utiliser l'appli ») ;
+  - dépense depuis le compte perso : ne baisse pas le solde pro, et n'arrivera pas chez lui.
+- **Ensuite** :
+  - P10 en code, sans planche (les montants de « Rémunération » à 390 px) ;
+  - puis une seule planche dans `docs/design/direction/`, dans l'ordre de l'avis de l'expert métier : Pilote (P1 en tuiles sous le héros, P5 et P4 dans « À faire », P7), puis le bandeau lexique (P2, P3), l'Analyse (P6) et les Obligations (P8) ;
+  - P9 (retraite) attend le tableau URSSAF du CA minimal par trimestre en micro, par activité et par caisse : rien ne s'invente ;
+  - P11 se traite en retouches.
+- **Règles de l'expert pour la planche** :
+  - écrire « Résultat net après impôt », jamais « bénéfice » (qui désigne le bénéfice imposable) ;
+  - les seuils se jugent sur l'encaissé HT ;
+  - la progression sur N−1 se refuse si l'an passé manque, et reste en deux montants sans pourcentage pour une année de création ;
+  - le résultat net projeté porte « ◇ Estimé » ;
+  - au Pilote, en tuiles, chargées à la demande (budget d'entrée à 79,84 Ko).
+
+#### État de reprise (14/12) — lot 71
 
 La lignée de sessions est à sa limite (8/8) : le propriétaire relance à la main avec `docs/PROMPT-REPRISE.md`. Le bloc « 13/12, matin », plus bas, reste valable pour tout ce qu'il dit.
 
@@ -197,7 +404,7 @@ Chaque ligne ouverte de la liste est classée ici. Les numéros renvoient au fic
 | 1293 | Anti-rebond de `persister`, modules de plus de 800 lignes, CSS morte | ✅ 14/12, en partie | La CSS morte `.jauges` est retirée. **Pas d'anti-rebond, décidé** : l'écriture immédiate est la garde entre onglets (`persister` relit le disque avant d'écrire). Retarder l'écriture rouvrirait la fenêtre où un autre onglet écrase la saisie. Les modules longs restent : les couper sans changer ce qu'ils font ne corrige rien de visible |
 | 362 | Héros local au Pilote, tuile non reprise | Lot 70 (14/12) | Le héros n'a qu'un lecteur, le Pilote : en faire un composant commun avant un second lecteur créerait une abstraction pour un seul usage. La tuile à tendance existe (lots 48-49) mais le Pilote ne la reprend pas. Quels indicateurs le Pilote porte, et sous quelle forme, c'est la question du lot 70 : la tuile s'y décide |
 | 257 | « Déposée le » et « Déclarée le » pour un même état de la TVA | Périmé (14/12) | Le dossier de TVA ne dit plus « Déposée le » : seule la DES le dit, et c'est son mot (une DES se dépose) |
-| 210, 223, 517, 529 | Synchronisation de chaque appareil ; Redirect URLs et inscriptions Supabase ; réglages du dépôt ; `docs/supabase.sql` | Propriétaire | Actions sur ses appareils, son projet, son dépôt : **une seule question en fin de lot** |
+| 210, 223, 517, 529 | Synchronisation de chaque appareil ; Redirect URLs et inscriptions Supabase ; réglages du dépôt ; `docs/supabase.sql` | Propriétaire | Point fait le 14/12, sonde en lecture seule avec l'accord du propriétaire :<br>— **529 ✅** : `docs/supabase.sql` déjà exécuté en entier (règles d'accès des trois tables, effacement de l'historique du lot 25, borne de taille, deux déclencheurs).<br>— **223, inscriptions : laissées ouvertes, décision du propriétaire** (14/12), mot pour mot : « ça permet à d'autres personnes d'utiliser l'appli en se créant un compte ». Conséquence, sans débat : des tiers rangent leurs données sur son projet, ce qui est le modèle hébergé (décision 21, lots 63 à 65). « Santé du projet » continuera de signaler les inscriptions ouvertes ; c'est une question de fin de lot 70.<br>— **223, Redirect URLs** : au propriétaire, illisibles d'ici.<br>— **517** : au propriétaire, l'intégration n'a pas le droit d'administration (GitHub répond 403).<br>— **210** : sur chacun de ses appareils |
 | 211 | Synchronisation arrêtée en « sans persistance » | Propriétaire | À trancher |
 | 231, 245, 248 | Avoir émis ailleurs, retrait du miroir, facture encaissée au mauvais montant | Propriétaire | Une seule décision (248) |
 | 233 | Visionneuse PDF en `blob:` sous `object-src 'none'` | Propriétaire | À essayer dans de vrais navigateurs |

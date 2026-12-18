@@ -172,13 +172,20 @@ export function CarteVersementTenable(
   );
 }
 
-/** Le titre : le versement tenable, le mois qui limite — ou rien de tenable. */
+/**
+ * Le titre : le versement tenable, le mois qui limite — ou rien de tenable.
+ *
+ * « Tenable chaque mois », le nom de ce flux partout (lot 70, P2) : « Tu peux
+ * te verser 1 927 € par mois » côtoyait « Tu peux te verser 7 527 € » au
+ * Pilote — le même verbe pour un flux et pour un stock, deux montants que
+ * rien ne distinguait.
+ */
 function TitreTenable({ r, conditionnel }: { readonly r: ResumeDeProjection; readonly conditionnel: boolean }) {
-  const verbe = conditionnel ? 'tu pourrais te verser' : 'Tu peux te verser';
-  if (r.versementTenable <= 0) return <>{conditionnel ? 'rien' : 'Rien'} à te verser chaque mois pour l’instant</>;
+  const nom = conditionnel ? 'tenable chaque mois' : 'Tenable chaque mois';
+  if (r.versementTenable <= 0) return <>{conditionnel ? 'rien' : 'Rien'} de tenable chaque mois pour l’instant</>;
   return (
     <>
-      {verbe} <Montant>{eur(r.versementTenable)}</Montant> par mois{' '}
+      {nom}&nbsp;: <Montant>{eur(r.versementTenable)}</Montant>{' '}
       {r.moisContraignant === null ? 'pendant douze mois' : <>jusqu’en {moisEtAnnee(r.moisContraignant)}</>}
     </>
   );
@@ -316,6 +323,23 @@ export function CourbeDuDisponible(
   const pic = prevusPoints.reduce<Point | undefined>((m, p) => (m === undefined || p.valeur > m.valeur ? p : m), undefined);
   const montrerPic = pic !== undefined && aujourdhui !== null && pic.valeur > aujourdhui.disponible && pic !== bas_;
 
+  /* Le point bas touche la réserve par construction (le versement tenable l'y
+     amène) : les deux étiquettes partagent la même ligne. Au téléphone, elles
+     se touchaient — à 360 px, « réserve 2 470 € » finissait où commençait
+     « point bas · 2 474 € en mai ». Le point bas perd alors son montant,
+     comme sur la maquette téléphone (`pilote-telephone.html`, « point bas en
+     mai ») : il vaut la réserve à quelques euros près, et la réserve garde le
+     sien. Largeur estimée à 6,5 px par signe (12,5 px demi-gras) : le SVG ne
+     mesure pas son texte avant de le dessiner. */
+  const SIGNE = 6.5;
+  const texteDeLaReserve = `réserve ${eur(reserve)}`;
+  const yEtiquetteBas = bas_ === undefined ? null : Math.min(y(bas_.valeur) + 20, hauteur - BAS - 2);
+  const basLong = pointBas === null ? '' : `point bas · ${eur(pointBas.montant)} en ${moisSeul(pointBas.mois)}`;
+  const basCourt = bas_ !== undefined && pointBas !== null && yEtiquetteBas !== null
+    && bas_.x > largeur / 2 && Math.abs(yEtiquetteBas - (y(reserve) + 18)) < 16
+    && bas_.x - 6 - basLong.length * SIGNE < gauche + 4 + texteDeLaReserve.length * SIGNE + 24;
+  const texteDuPointBas = pointBas === null ? '' : basCourt ? `point bas en ${moisSeul(pointBas.mois)}` : basLong;
+
   const indexCourant = k;
   const etiquette = (i: number, m: Mois): string => (etroit ? MOIS_LETTRES : MOIS_COURTS)[rangDuMois(m)] ?? String(i);
   const tousLesMois = mois.map((m) => m.mois);
@@ -369,7 +393,7 @@ export function CourbeDuDisponible(
           <>
             <line className={tr.reserve} x1={gauche} x2={largeur - droite} y1={y(reserve)} y2={y(reserve)} />
             <text className={tr.texteReserve} x={gauche + 4} y={y(reserve) + 18} data-montant="">
-              réserve {eur(reserve)}
+              {texteDeLaReserve}
             </text>
           </>
         )}
@@ -382,7 +406,13 @@ export function CourbeDuDisponible(
 
         {aujourdhui !== null && xAujourdhui !== null && (
           <>
-            <line className={tr.filetAujourdhui} x1={xAujourdhui} x2={xAujourdhui} y1={HAUT - 2} y2={yBase} />
+            {/* Jusqu'à l'axe, comme la maquette — sauf s'il traverse
+                l'étiquette de la réserve, ce qu'il faisait au téléphone : il
+                s'arrête alors à la réserve (ou à la courbe, si elle passe
+                dessous). */}
+            <line className={tr.filetAujourdhui} x1={xAujourdhui} x2={xAujourdhui} y1={HAUT - 2}
+              y2={reserve > 0 && xAujourdhui < gauche + 4 + texteDeLaReserve.length * SIGNE + 6
+                ? y(Math.min(aujourdhui.disponible, reserve)) : yBase} />
             {/* La pastille reste dans le cadre : au téléphone, « aujourd'hui »
                 tombe près du bord gauche, et une pastille coupée ne se lit plus. */}
             <rect className={tr.pastilleAujourdhui} x={Math.min(Math.max(xAujourdhui - 41.5, 0), largeur - 83)}
@@ -405,11 +435,11 @@ export function CourbeDuDisponible(
             <text
               className={tr.texteBas}
               x={bas_.x > largeur / 2 ? bas_.x - 6 : bas_.x + 6}
-              y={Math.min(y(bas_.valeur) + 20, hauteur - BAS - 2)}
+              y={yEtiquetteBas ?? 0}
               textAnchor={bas_.x > largeur / 2 ? 'end' : 'start'}
               data-montant=""
             >
-              point bas · {eur(pointBas.montant)} en {moisSeul(pointBas.mois)}
+              {texteDuPointBas}
             </text>
           </>
         )}

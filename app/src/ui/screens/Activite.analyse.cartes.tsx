@@ -1,10 +1,10 @@
 import { useId, useMemo } from 'react';
 import { useFaits } from '../../state/store';
-import { dateDuJour } from '../../state/selecteurs';
+import { dateDuJour, moisCourant } from '../../state/selecteurs';
 import {
   type Anciennete, beneficeNetDeLAnnee, comparaisonAnPasse, encoursParAnciennete
 } from '../../state/selecteurs.analyse';
-import { joursNecessaires, journeeFacturee, objectifEnNet, tarifPlancher } from '../../state/selecteurs.analyse.besoin';
+import { joursNecessaires, journeeFacturee, objectifEnNet, tarifPlancher, tarifPourObjectif } from '../../state/selecteurs.analyse.besoin';
 import { poidsParClientEntre, previsionDuMoisParMission, rapportParMissionEntre } from '../../state/selecteurs.activite';
 import {
   type Bornes, type Periode, bornesDeLaPeriode, exerciceDeLaPeriode, moisDessines
@@ -140,7 +140,7 @@ export function CartePlafond({ telephone, periode }: { readonly telephone: boole
           : telephone
             ? <>payés avant le 31 décembre{p.tarifMoyen !== null && <>, à <Montant>{eur(p.tarifMoyen)}</Montant> la journée en moyenne</>}.</>
             : <>payés avant le 31 décembre{p.tarifMoyen !== null && <>, au tarif moyen de tes missions
-              (<Montant>{eur(p.tarifMoyen)}</Montant>)</>}&nbsp;: il reste <Montant>{eur(p.plafond - p.projete)}</Montant> sous
+              (<Montant>{eur(p.tarifMoyen)}</Montant>)</>}&nbsp;: en prévision, il reste <Montant>{eur(p.plafond - p.projete)}</Montant> sous
               les <Montant>{eur(p.plafond)}</Montant> de {p.annee}.</>}
       </p>
 
@@ -209,7 +209,7 @@ function JaugeDuPlafond({ p, telephone }: { readonly p: PlafondDeLAnnee; readonl
   const marge = p.plafond - p.projete;
   const phrase = `Plafond ${p.annee} : ${eur(p.plafond)}. ${eur(p.encaisse)} encaissés, `
     + `${eur(p.attenduFactures + p.attenduPlanning)} à encaisser d’ici décembre, soit ${eur(p.projete)} ; `
-    + (marge >= 0 ? `${eur(marge)} de marge` : `${eur(-marge)} au-dessus`);
+    + (marge >= 0 ? `${eur(marge)} de marge prévue` : `${eur(-marge)} au-dessus, en prévision`);
   return (
     <svg className={st.graphe} viewBox={`0 0 ${l} 64`} role="img" aria-label={phrase} style={{ margin: '14px 0 6px' }}>
       {/* Calé à droite, au-dessus de la marge : centré sur un segment étroit
@@ -217,7 +217,7 @@ function JaugeDuPlafond({ p, telephone }: { readonly p: PlafondDeLAnnee; readonl
           carte au jeu d'essai (contrôle du lot 30). */}
       <text className={st.texteMuet} x={marge >= 0 ? l : x(p.plafond) - 4} y={18}
         textAnchor="end" data-montant="">
-        {marge >= 0 ? `${eur(marge)} de marge` : `${eur(-marge)} au-dessus`}
+        {marge >= 0 ? `${eur(marge)} de marge prévue` : `${eur(-marge)} au-dessus`}
       </text>
       <rect className={st.piste} x={0} y={26} width={l} height={12} rx={6} />
       {encaisse > 0 && <rect className={`${st.pisteVerte} ${st.trace}`} x={0} y={26} width={Math.max(12, encaisse)} height={12} rx={6} />}
@@ -345,6 +345,7 @@ function CarteBesoin({ telephone }: { readonly telephone: boolean }) {
   const j = useMemo(() => joursNecessaires(faits), [faits]);
   const plancher = useMemo(() => tarifPlancher(faits), [faits]);
   const objectif = useMemo(() => objectifEnNet(faits), [faits]);
+  const pourObjectif = useMemo(() => tarifPourObjectif(faits), [faits]);
   const annee = Number(dateDuJour().slice(0, 4));
   const benefice = useMemo(() => beneficeNetDeLAnnee(faits, annee), [faits, annee]);
   const parMois = benefice.statut === 'refuse' ? null : benefice.valeur.composition.benefice / benefice.valeur.mois;
@@ -384,13 +385,26 @@ function CarteBesoin({ telephone }: { readonly telephone: boolean }) {
       })()}
       <ul className={st.lignes}>
         <li className={st.li}>
-          <span className={st.liNom}>Tarif plancher
+          <span className={st.liNom}>TJM plancher — couvre ton besoin
             <small>{plancher.statut === 'refuse' ? plancher.motif
               : telephone ? 'le plus bas qui couvre tes douze mois à venir'
                 : `Le plus bas qui couvre tes douze mois à venir : besoin, dépenses et charges au taux légal de chaque mois, sur ${formaterJours(plancher.valeur.joursFacturables)} jours facturables, tes jours de repos retirés.`}</small>
           </span>
           {plancher.statut !== 'refuse' && <span className={st.liValeur}><Montant>{eur(plancher.valeur.tarif)}</Montant></span>}
         </li>
+        {/* Absente sans objectif (planche P6) : la ligne suivante dit déjà où
+            le fixer, et un tarif pour un objectif qui n'existe pas n'en est pas un. */}
+        {pourObjectif.statut !== 'refuse' && (
+          <li className={st.li}>
+            <span className={st.liNom}>TJM pour ton objectif
+              <small>ce qu’il faut pour atteindre <Montant>{eur(pourObjectif.valeur.netParMois)}</Montant> nets par mois
+                {!telephone && <>, sur les mêmes {formaterJours(pourObjectif.valeur.joursFacturables)} jours facturables</>}</small>
+            </span>
+            <span className={st.liValeur}>
+              <Montant>{pourObjectif.statut === 'hypothese' ? <>≈&nbsp;</> : null}{eur(pourObjectif.valeur.tarif)}</Montant>
+            </span>
+          </li>
+        )}
         <li className={st.li}>
           <span className={st.liNom}>Ton objectif, en net
             <small>{objectif.statut === 'refuse' ? objectif.motif
@@ -463,14 +477,17 @@ function CarteDoit({ telephone }: { readonly telephone: boolean }) {
   return (
     <section className={st.carte} aria-labelledby={`${id}-titre`}>
       <div className={st.entete}>
-        <h2 id={`${id}-titre`} className={st.titreCarte}>Créances clients</h2>
+        {/* « À encaisser », le nom de cette notion partout (lot 70, P2) : le
+            Facturier disait « Reste à rentrer », l'Analyse « Créances
+            clients », pour les mêmes factures. */}
+        <h2 id={`${id}-titre`} className={st.titreCarte}>À encaisser</h2>
         {enRetard > 0
           ? <Pastille ton="retard">{telephone ? `▲ ${enRetard > 1 ? `${enRetard} relances` : 'Une relance'}`
             : `▲ ${enRetard > 1 ? `${enRetard} relances` : 'Une relance'} à faire`}</Pastille>
           : total > 0 && <Pastille ton="ok">● Rien en retard</Pastille>}
       </div>
       <p className={st.portee}>Situation au {jourEtMoisLong(dateDuJour(), dateDuJour())}</p>
-      <p className={st.num} style={{ marginTop: 0 }}><Montant>{eur(total)}</Montant></p>
+      <p className={st.num} style={{ marginTop: 0 }}><Montant>{eur(total)}</Montant> <small>HT</small></p>
       {total <= 0
         ? <p className={st.indication}>Rien ne t’est dû&nbsp;: toutes tes factures envoyées sont payées.</p>
         : (
@@ -554,6 +571,13 @@ function CarteAnPasse({ telephone, periode }: { readonly telephone: boolean; rea
           </li>
         </ul>
       )}
+      {c.statut !== 'refuse' && c.valeur.anPasse.debutActivite !== null && (
+        <p className={st.indication}>
+          L’an passé est ton année de création&nbsp;: l’activité y commence le{' '}
+          {jourEtMoisLong(c.valeur.anPasse.debutActivite, aujourdhui)}. La comparaison porte donc sur moins de jours
+          d’activité l’an passé que cette année.
+        </p>
+      )}
     </section>
   );
 }
@@ -600,6 +624,7 @@ function CarteMissions(
 ) {
   const id = useId();
   const rapports = useMemo(() => (bornes === null ? [] : rapportParMissionEntre(faits, bornes.du, bornes.au)), [faits, bornes]);
+  const aVenir = bornes !== null && bornes.au >= moisCourant();
   const missions = new Map(faits.missions.map((m) => [m.id, m]));
   let rang = 0;
   const avatar = (missionId: string): string => {
@@ -612,7 +637,13 @@ function CarteMissions(
     <section className={st.carte} aria-labelledby={`${id}-titre`}>
       <div className={st.entete}>
         <h2 id={`${id}-titre`} className={st.titreCarte}>Rentabilité par mission</h2>
-        {!telephone && <p className={st.indication}>au planning, de la mieux payée à la moins bien</p>}
+        {/* La base se dit, téléphone compris : sur l'exercice en cours, les jours
+            comptent le planning jusqu'à décembre. « Réalisé » sur 28,5 j de la
+            Refonte contredisait les 15,5 j faits que l'onglet Missions affiche
+            le même jour — deux nombres justes, dont un mal nommé. */}
+        <p className={st.indication}>
+          au planning, {libelle}{aVenir ? ', mois à venir compris' : ''}{!telephone && ' — de la mieux payée à la moins bien'}
+        </p>
       </div>
       {rapports.length === 0
         ? <p className={st.indication}>Aucune journée au planning sur la période ({libelle}).</p>
@@ -639,7 +670,7 @@ function CarteMissions(
                 <caption className={st.horsEcran}>Missions, {libelle}, de la mieux à la moins bien rémunérée par journée</caption>
                 <thead>
                   <tr><th scope="col">Mission</th><th scope="col" className={st.d}>Jours</th>
-                    <th scope="col" className={st.d}>Réalisé</th><th scope="col" className={st.d}>Par jour</th>
+                    <th scope="col" className={st.d}>Au planning</th><th scope="col" className={st.d}>Par jour</th>
                     <th scope="col" style={{ paddingLeft: 16 }}>Part du temps</th></tr>
                 </thead>
                 <tbody>

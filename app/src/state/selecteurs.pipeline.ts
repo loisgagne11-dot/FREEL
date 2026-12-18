@@ -16,33 +16,18 @@
 
 import type { DateISO, Euros, Mois } from '../domain/types';
 import { euros } from '../domain/types';
-import { type FactureSuivie, suivre } from '../domain/calculs/facturier';
 import {
   FORMULE_PAR_DEFAUT, echeanceDe, formuleOuNull
 } from '../domain/calculs/delaiPaiement';
-import type { Faits, Recette } from './schema';
-import { dateDuJour, moisCourant } from './selecteurs';
+import type { Faits } from './schema';
+import { moisCourant } from './selecteurs';
+import { facturesSuivies } from './selecteurs.suivi';
+import { brouillonsDeFacture } from './selecteurs.brouillon';
 import { previsionDuMoisParMission } from './selecteurs.prevision';
 
-/**
- * Toutes les factures, avec leur statut dérivé à la date du jour.
- *
- * Le délai de paiement vient du carnet ; à défaut de client rattaché, le délai
- * légal supplétif. Retenir zéro afficherait « en retard » dès l'émission.
- */
-export function facturesSuivies(faits: Faits, maintenant: Date = new Date()) {
-  return suivreAu(faits, dateDuJour(maintenant));
-}
-
-export function suivreAu(faits: Faits, aujourdhui: DateISO): readonly FactureSuivie<Recette>[] {
-  /* Secours : l'échéance manque sur la recette (bloc écrit à la main, jeu
-     d'essai). On la reconstruit depuis les conditions actuelles du client —
-     faute de mieux, et sans l'écrire nulle part. */
-  const formules = new Map(faits.clients.map((c) => [c.nom, c.delaiPaiement]));
-  const secours = (nom: string, emiseLe: DateISO) =>
-    echeanceDe(emiseLe, formules.get(nom) ?? FORMULE_PAR_DEFAUT);
-  return suivre(faits.recettes, secours, aujourdhui);
-}
+/* Réexportés pour leurs lecteurs d'avant le lot 70 : ils vivent désormais dans
+   `selecteurs.suivi`, que le brouillon lit sans passer par ici. */
+export { facturesSuivies, suivreAu } from './selecteurs.suivi';
 
 /** Le dernier jour d'un mois, au format ISO. */
 export function finDuMoisISO(m: Mois): DateISO {
@@ -160,6 +145,7 @@ export function encaissementsAttendusDetailles(
         d'écart sur chaque mission, sur toute la prévision. */
   const parMission = new Map(faits.missions.map((mi) => [mi.id, mi]));
   for (const m of horizon) {
+    const couvert = couvertParLesFactures(faits, m);
     for (const p of previsionDuMoisParMission(faits, m)) {
       const mission = parMission.get(p.missionId);
       const nom = mission?.clientNom ?? '';
@@ -167,12 +153,49 @@ export function encaissementsAttendusDetailles(
       const formule = formuleOuNull(mission?.delaiPaiement)
         ?? formulesClient.get(nom) ?? FORMULE_PAR_DEFAUT;
       const m2 = echeanceDe(emiseLe, formule).slice(0, 7) as Mois;
-      ajouter(planning, m2, p.prevision.montantRetenu);
-      if (tauxTva !== undefined) ajouter(tvaPlanning, m2, p.prevision.montantRetenu * tauxTva(nom, emiseLe));
+      /* Ce que la facture émise couvre déjà est compté au point 1 : le planning
+         n'en garde que le reste, jamais sous zéro. La TVA suit le même reste. */
+      const reste = Math.max(0, p.prevision.montantRetenu - (couvert.get(`${p.missionId}|${p.entiteId}`) ?? 0));
+      ajouter(planning, m2, reste);
+      if (tauxTva !== undefined) ajouter(tvaPlanning, m2, reste * tauxTva(nom, emiseLe));
     }
   }
 
   return { factures, planning, tvaFactures, tvaPlanning };
+}
+
+/**
+ * Ce que les factures déjà émises couvrent du planning d'un mois, par mission
+ * et client opérationnel (`missionId|entiteId`).
+ *
+ * ─────────────────────────────────────────────────────────────────────────
+ * LA FACTURE REMPLACE LE PLANNING DE SON MOIS
+ * ─────────────────────────────────────────────────────────────────────────
+ *
+ * Une facture de 9 500 € émise pour un mois planifié à 11 000 € faisait
+ * attendre 20 500 € : la facture au point 1, le planning entier au point 2.
+ * La projection, la provision d'impôt et le versement tenable en étaient
+ * gonflés d'autant. Le propriétaire a tranché (14/12) : la facture ancre la
+ * réalité attendue, elle remplace la prévision du mois — on ne garde pas
+ * l'écart entre les deux comme un « reste à facturer ».
+ *
+ * « Ce mois est-il facturé ? » n'a qu'une règle, celle du brouillon
+ * (`brouillonsDeFacture`, `dejaEmise`) : le mois que la facture couvre — et
+ * non celui de son émission —, son payeur ou l'un de ses alias. Une seconde
+ * règle ici finirait par dire « facturé » là où le facturier dit « à émettre ».
+ * Seules les lignes du brouillon couvert sont retirées : facturée client par
+ * client, la part d'un autre payeur reste au planning.
+ */
+function couvertParLesFactures(faits: Faits, m: Mois): ReadonlyMap<string, number> {
+  const couvert = new Map<string, number>();
+  for (const b of brouillonsDeFacture(faits, m)) {
+    if (b.dejaEmise === null) continue;
+    for (const l of b.lignes) {
+      const cle = `${l.missionId}|${l.entiteId}`;
+      couvert.set(cle, (couvert.get(cle) ?? 0) + l.montant);
+    }
+  }
+  return couvert;
 }
 
 /**

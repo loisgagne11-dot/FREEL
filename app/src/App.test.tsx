@@ -5,6 +5,8 @@ import { dateISO, euros } from './domain/types';
 import { CLE_STOCKAGE, type Faits, faitsVides } from './state/schema';
 import { useFaits } from './state/store';
 import { App } from './App';
+import { readFileSync } from 'node:fs';
+import { renderToString } from 'react-dom/server';
 
 beforeEach(() => {
   localStorage.clear();
@@ -35,6 +37,28 @@ describe('alerte de conservation', () => {
     act(() => { useFaits.setState({ saisiesEcartees: 1 }); });
     expect((await screen.findByText(/autre fenêtre/)).textContent).toMatch(/refais-la/);
   });
+});
+
+/**
+ * LE PREMIER RENDU PORTE DÉJÀ LES FAITS.
+ *
+ * Chargés dans un effet, ils arrivaient après la première peinture : l'écran
+ * se dessinait sur un dossier vide (« Bonjour. »), puis le bandeau de la
+ * démonstration surgissait au-dessus et poussait toute la page de 78 px.
+ * Le test lit le premier rendu tel quel, avant tout effet.
+ */
+it('le dossier est chargé dès le premier rendu, pas dans un effet après lui', () => {
+  localStorage.setItem(CLE_STOCKAGE, readFileSync('public/jeu-de-demonstration.json', 'utf8'));
+  window.location.hash = '#/pilote';
+  // Un rendu serveur n'exécute aucun effet : ce qu'il a chargé, la première
+  // peinture l'a. (`render` de la bibliothèque de test exécute les effets
+  // avant de rendre la main, et ne verrait pas l'écart.) Le magasin n'a pas
+  // d'instantané serveur : l'erreur qu'il en dit est tue, elle n'est pas
+  // l'objet du test.
+  vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  renderToString(<App />);
+  expect(useFaits.getState().chargement.phase).toBe('pret');
+  expect(useFaits.getState().faits.entreprise.prenom).toBe('Camille');
 });
 
 /** Une facture par année, dont une impayée depuis longtemps : de quoi faire

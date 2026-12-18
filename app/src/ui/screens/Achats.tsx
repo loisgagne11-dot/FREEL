@@ -129,14 +129,24 @@ export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois 
    */
   const { sousRoute } = useRoute();
   const [photoInitiale, setPhotoInitiale] = useState<{ readonly id: string; readonly fichier: File } | null>(null);
+  /* « C'est un achat » depuis le relevé (`#/achats/depense:<opération>`) : la
+     saisie s'ouvre préremplie et reliée à l'opération, comme « Créer la
+     dépense » du rapprochement ci-dessous. Sans cette porte, une sortie
+     inconnue du relevé — un restaurant — ne pouvait devenir qu'« ignorée » ou
+     « sans contrepartie », sans pièce ni TVA récupérable. */
+  const depuisLeReleve = sousRoute.startsWith('depense:')
+    ? faits.mouvementsBancaires.find((m) => m.id === decodeURIComponent(sousRoute.slice('depense:'.length)))
+    : undefined;
   const [panneau, setPanneau] = useState<Panneau>(
-    sousRoute === 'depense' ? { type: 'ajout' } : sousRoute === 'photo' ? { type: 'ajout', photoDabord: true } : { type: 'ferme' }
+    depuisLeReleve !== undefined ? { type: 'ajout', depuis: depuisLeReleve }
+      : sousRoute === 'depense' ? { type: 'ajout' } : sousRoute === 'photo' ? { type: 'ajout', photoDabord: true } : { type: 'ferme' }
   );
   useEffect(() => {
+    if (depuisLeReleve !== undefined) setPanneau({ type: 'ajout', depuis: depuisLeReleve });
     if (sousRoute === 'depense') setPanneau({ type: 'ajout' });
     // « Achat en photo » du Pilote : l'ajout s'ouvre sur la photo.
     if (sousRoute === 'photo') setPanneau({ type: 'ajout', photoDabord: true });
-  }, [sousRoute]);
+  }, [sousRoute, depuisLeReleve]);
   /* Une photo qui n'a pas pu être conservée à l'enregistrement : la dépense existe,
      la pièce non — on le dit, plutôt que de laisser croire qu'elle est jointe. */
   const [alertePiece, setAlertePiece] = useState<string | null>(null);

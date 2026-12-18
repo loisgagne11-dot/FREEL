@@ -114,6 +114,16 @@ describe('états affichés', () => {
     expect(screen.getByRole('button', { name: /^Supprimer le brouillon/ })).toBeTruthy();
   });
 
+  /* Au téléphone, la carte d'un brouillon portait « — · — » : deux dates
+     absentes, écrites comme si elles existaient. Les cellules vides le disent,
+     et la feuille de style les tait. */
+  it('marque vides les dates d’un brouillon, pour que la carte du téléphone les taise', () => {
+    semer([recette({ id: 'r1', emiseLe: null, numero: '' })]);
+    rendre();
+    const rangee = screen.getByText('Brouillon').closest('tr') as HTMLElement;
+    expect(rangee.querySelectorAll('td[data-vide]')).toHaveLength(2);
+  });
+
   /** Un brouillon gardé se finit (lot 29) : sans ce chemin, on ne pouvait que le supprimer. */
   it('propose de reprendre un brouillon, et seulement un brouillon', async () => {
     semer([recette({ id: 'r1', emiseLe: null, numero: '' }), recette({ id: 'r2' })]);
@@ -329,9 +339,33 @@ it('totalise ce qui reste à rentrer, hors factures réglées', () => {
     })
   ]);
   rendre();
-  const tuile = screen.getByText('Reste à rentrer').closest('div') as HTMLElement;
+  const tuile = screen.getByText('À encaisser (HT)').closest('div') as HTMLElement;
   expect(tuile.textContent).toContain('1');
   expect(tuile.textContent).not.toContain('6');
+});
+
+/*
+ * Le même mot, le même ensemble. Le filtre « À encaisser » comptait le seul
+ * statut « À envoyer » : sous une tuile « À encaisser (HT) » de 6 010 €, il
+ * affichait 0 alors que deux factures étaient envoyées et une en retard.
+ */
+it('compte sous le filtre « À encaisser » les factures de la tuile du même nom, retards compris', async () => {
+  semer([
+    recette({ id: 'a', numero: '2026-001', montant: euros(1000), emiseLe: dateISO('2026-08-10') }),
+    recette({ id: 'b', numero: '2026-002', montant: euros(2000), emiseLe: dateISO('2026-08-02'), envoyeeLe: dateISO('2026-08-02') }),
+    recette({ id: 'c', numero: '2026-003', montant: euros(400), emiseLe: dateISO('2026-05-02'), envoyeeLe: dateISO('2026-05-02'), echeanceLe: dateISO('2026-06-01') }),
+    recette({ id: 'd', numero: '2026-004', montant: euros(5000), emiseLe: dateISO('2026-07-02'), encaisseeLe: dateISO('2026-07-20'), modeReglement: 'virement' })
+  ]);
+  rendre();
+  const groupe = screen.getByRole('group', { name: 'Filtrer par état' });
+  const filtre = within(groupe).getByRole('button', { name: /^À encaisser/ });
+  expect(filtre.textContent).toBe('À encaisser3');
+  await userEvent.setup().click(filtre);
+  const rangees = within(screen.getByRole('table', { name: 'Factures' })).getAllByRole('row')
+    .filter((r) => r.querySelectorAll('td').length > 1);
+  expect(rangees).toHaveLength(3);
+  const tuile = screen.getByText('À encaisser (HT)').closest('div') as HTMLElement;
+  expect(tuile.textContent).toMatch(/3\s*400/u);
 });
 
 /**
@@ -367,7 +401,7 @@ describe('grand nombre de factures', () => {
   it('totalise sur TOUTES les factures, pas sur celles affichées', () => {
     semer(beaucoup);
     rendre();
-    const tuile = screen.getByText('Reste à rentrer').closest('div') as HTMLElement;
+    const tuile = screen.getByText('À encaisser (HT)').closest('div') as HTMLElement;
     // 120 × 100 € = 12 000 €, quel que soit le nombre de lignes rendues.
     expect(tuile.textContent).toMatch(/12\s*000/u);
   });
@@ -425,6 +459,8 @@ describe('relancer une facture en retard', () => {
     rendre();
     const utilisateur = userEvent.setup();
     await utilisateur.click(screen.getByRole('button', { name: 'Relancer' }));
+    // Le panneau se charge à l'ouverture (`Facturier.relance`).
+    await screen.findByRole('button', { name: 'J’ai envoyé cette relance' });
     return utilisateur;
   }
 
@@ -491,7 +527,7 @@ describe('relancer une facture en retard', () => {
     rendre();
     await userEvent.setup().click(screen.getByRole('button', { name: 'Relancer' }));
 
-    expect(screen.getByText(/^Relance —/)).toBeTruthy();
+    expect(await screen.findByText(/^Relance —/)).toBeTruthy();
   });
 
   it('met en demeure à partir de la troisième', async () => {
@@ -502,7 +538,7 @@ describe('relancer une facture en retard', () => {
     rendre();
     await userEvent.setup().click(screen.getByRole('button', { name: 'Relancer' }));
 
-    expect(screen.getByText(/^Mise en demeure/)).toBeTruthy();
+    expect(await screen.findByText(/^Mise en demeure/)).toBeTruthy();
   });
 });
 
@@ -787,6 +823,36 @@ describe('la facture du mois, avant qu’elle existe', () => {
     expect(screen.queryByRole('button', { name: 'Émettre cette facture' })).toBeNull();
   });
 
+  /*
+   * Un brouillon ENREGISTRÉ pour le même client et une émission en un clic à
+   * côté : la démonstration montrait les deux pour la Brasserie, et le second
+   * clic facturait le mois une deuxième fois — une facture numérotée ne
+   * s'efface pas du livre.
+   */
+  it('n’offre pas d’émettre le mois quand un brouillon enregistré existe pour ce client, et propose de le reprendre', () => {
+    semer(
+      [recette({ id: 'b1', emiseLe: null, numero: '', libelle: 'Carte & menus', montant: euros(2880) })],
+      { missions: [missionPlanifiee] }
+    );
+    rendre();
+
+    expect(screen.queryByRole('button', { name: 'Émettre cette facture' })).toBeNull();
+    expect(screen.getByText(/Un brouillon enregistré existe déjà pour Client France/)).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Reprendre le brouillon' }).getAttribute('href'))
+      .toBe('#/facture/reprendre:b1');
+  });
+
+  /* Un brouillon repris d'un autre mois porte ce mois : il ne bloque pas août. */
+  it('laisse émettre le mois quand le brouillon enregistré porte un autre mois', () => {
+    semer(
+      [recette({ id: 'b1', emiseLe: null, numero: '', moisFacture: mois('2026-07') })],
+      { missions: [missionPlanifiee] }
+    );
+    rendre();
+
+    expect(screen.getByRole('button', { name: 'Émettre cette facture' })).toBeTruthy();
+  });
+
   /** Sans planning, il n'y a rien à facturer : la carte ne s'invente pas. */
   it('ne montre rien sans mission planifiée', () => {
     semer([]);
@@ -933,7 +999,7 @@ describe('cycle de vie : envoyée, avec sa date', () => {
        recouvrement écrit son assiette, « 3 000 € » apparaît deux fois — et
        `getByText` échouait alors sur une ambiguïté qui n'apprend rien du reste
        à rentrer. */
-    expect(valeurDeLaTuile('Reste à rentrer')).toBe('3 000 €');
+    expect(valeurDeLaTuile('À encaisser (HT)')).toBe('3 000 €');
   });
 });
 
