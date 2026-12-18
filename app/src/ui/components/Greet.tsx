@@ -26,7 +26,7 @@ import styles from './Greet.module.css';
  * n'en prennent pas le rôle.
  */
 export function Greet(
-  { titre, sousTitre, repere, actions }: {
+  { titre, sousTitre, repere, actions, titreVariable = false }: {
     readonly titre: ReactNode;
     /** La phrase qui situe : ce qui attend, ce qui vient de changer. */
     readonly sousTitre?: ReactNode;
@@ -40,11 +40,22 @@ export function Greet(
      * clavier et annoncées comme des commandes.
      */
     readonly actions?: ReactNode;
+    /**
+     * Le titre change de longueur après le premier rendu (la salutation du
+     * Pilote gagne « — six choses à faire » quand « À faire » arrive).
+     *
+     * Le côté se range alors selon la LARGEUR seule, jamais selon le texte : à
+     * 800 px, la salutation allongée poussait « Synthèse de l'année » à la
+     * ligne et la page descendait de 52 px sous les yeux (CLS 0,24). Le texte
+     * réserve une base assez large pour la salutation entière ; si elle ne
+     * tient pas à côté du côté, le côté prend sa ligne dès le premier rendu.
+     */
+    readonly titreVariable?: boolean;
   }
 ) {
   return (
     <header className={styles.greet}>
-      <div className={styles.texte}>
+      <div className={titreVariable ? `${styles.texte} ${styles.texteVariable}` : styles.texte}>
         <h1 className={styles.titre}>{titre}</h1>
         {sousTitre !== undefined && <p className={styles.sousTitre}>{sousTitre}</p>}
       </div>

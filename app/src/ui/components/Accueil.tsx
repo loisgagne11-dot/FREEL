@@ -2,7 +2,6 @@ import { useEffect, useId, useState } from 'react';
 import { useFaits } from '../../state/store';
 import type { Faits } from '../../state/schema';
 import { type Mois, type TypeActivite, dateISO, mois as versMois } from '../../domain/types';
-import { estLeJeuDeDemonstration } from '../../domain/calculs/demonstration';
 import { dateDuJour } from '../../state/selecteurs';
 import { Sheet } from './Sheet';
 import { useToast } from './Toasts';
@@ -298,38 +297,5 @@ function ProfilMinimal({ onFini, onRetour }: { readonly onFini: () => void; read
         <button type="button" className={styles.secondaire} onClick={onRetour}>Retour</button>
       </span>
     </form>
-  );
-}
-
-/**
- * « Démonstration », tant qu'elle est là.
- *
- * Sans ce rappel, un dossier fictif passe pour le sien au bout de dix
- * minutes — et c'est par là qu'on finit par envoyer des factures fictives
- * sur son compte. La reconnaissance est celle du garde-fou de l'envoi
- * (`estLeJeuDeDemonstration`) : une seule règle, pas deux.
- */
-export function BandeauDemonstration() {
-  const demo = useFaits((e) => estLeJeuDeDemonstration(e.faits.entreprise));
-  if (!demo) return null;
-  return (
-    // `data-bandeau-demonstration` : la Synthèse le tait à l'impression.
-    <p className={styles.bandeau} role="note" data-bandeau-demonstration="">
-      <span>Démonstration&nbsp;: ces données sont fictives.</span>
-      <a className={styles.bandeauLien} href="#/reglages/donnees">Commencer avec mes données</a>
-    </p>
-  );
-}
-
-/**
- * Les deux, sous un seul chargement différé : chaque `lazy` de plus coûte au
- * paquet d'entrée sa table de dépendances, et ces deux-là arrivent ensemble.
- */
-export function AccueilEtDemonstration() {
-  return (
-    <>
-      <BandeauDemonstration />
-      <Accueil />
-    </>
   );
 }

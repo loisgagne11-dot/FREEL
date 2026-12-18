@@ -170,18 +170,29 @@
 .total th, .total td { font-weight: 600; }
 .total th { font-weight: 600 !important; }
 
-/* Au téléphone, la table garde ses cinq colonnes, resserrées : un banquier
-   la lit d'un tenant, et un défilement local vaut mieux qu'un débordement. */
+/* Au téléphone, la période prend sa ligne et les quatre nombres s'alignent
+   dessous, sous les en-têtes : un banquier lit toujours la table d'un tenant.
+   Cinq colonnes ne tenaient pas — la période écrasée sur quatre lignes, puis,
+   resserrée, la ligne du projeté (« ≈ 42 090 € ≈ 34 041 € ≈ 2 837 € »)
+   débordait la carte de 4 px, ses montants à 6 px l'un de l'autre ; la place
+   donnée par la table allait à la période, jamais entre les nombres. Chaque
+   rangée suit la même grille fixe, d'où l'alignement d'une rangée à l'autre. */
 @media (max-width: 480px) {
-  .table { font-size: 12px; }
-  .table thead th { font-size: 11px; letter-spacing: 0.02em; padding: 6px 6px 6px 0; }
-  .table tbody th, .table td { padding: 8px 6px 8px 0; }
-  .table td { letter-spacing: -0.02em; }
-  /* Les cinq colonnes tiennent dans la carte, la période sur deux lignes au
-     plus : écrasée par les montants insécables, « Depuis la création, réel »
-     tenait sur quatre lignes, et les montants du projeté se touchaient. */
-  .table tbody th { min-width: 7em; }
-  .table td:last-child, .table thead th:last-child { padding-right: 0; }
+  .table thead tr, .table tbody tr {
+    display: grid;
+    grid-template-columns: 2.5em repeat(3, minmax(0, 1fr));
+    column-gap: 10px;
+  }
+  .table thead tr { align-items: end; }
+  .table thead th { font-size: 11px; letter-spacing: 0.02em; padding: 6px 0; }
+  /* « Période » se tait à l'œil, pas au lecteur d'écran : la colonne n'existe
+     plus, chaque période est l'intitulé de sa rangée. */
+  .table thead th:first-child {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  .table tbody th { grid-column: 1 / -1; padding: 10px 0 2px; }
+  .table td { border-top: none; padding: 2px 0 10px; font-size: 12.5px; }
+  .table td.motifCellule { grid-column: 1 / -1; }
 }
 
 /* ---------- impression ----------

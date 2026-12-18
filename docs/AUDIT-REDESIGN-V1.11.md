@@ -2127,3 +2127,4 @@ Notes pour le prochain contrôleur : la scène `tvaFixee` (et `declarerRefus`) t
 | Obligations | La ligne de la TVA d'un achat hors de France ne répète plus l'explication de l'autoliquidation (elle reste dans le dossier CA3) | `obligations` |
 | Tous les montants | Séparateur des milliers en espace insécable, visible en gras (**décision du 18/12**) | — |
 | Graphes de flux, Rémunération | Hachures en `--muted-2`, lisibles dans les quatre thèmes ; attendu ≥ 8 px | `indicateurs`, `synthese` |
+| Pilote, Synthèse, Trésorerie, Factures | Aucun saut au chargement : bandeau de démonstration au premier rendu, barre du haut et salutation à hauteur réservée ; Synthèse « Sur deux ans » empilée à 390 ; brouillon sans « — · — » au téléphone | `pilote-semaine`, `synthese`, `factures-liste` |

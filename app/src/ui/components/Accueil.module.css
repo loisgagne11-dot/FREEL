@@ -1,4 +1,4 @@
-/* L'accueil à la première ouverture, et le bandeau de la démonstration.
+/* L'accueil à la première ouverture.
    Aucune couleur en dur : les quatre palettes s'appliquent. */
 
 .accueil { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
@@ -113,27 +113,3 @@
 .groupe { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; border: none; }
 
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
-
-/* Le bandeau de la démonstration : discret, mais sur tous les écrans. */
-.bandeau {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 12px;
-  margin: 0 0 14px;
-  padding: 8px 14px;
-  border: 1px dashed var(--line-2);
-  border-radius: var(--r-sm);
-  font-size: 12.5px;
-  color: var(--muted);
-}
-
-.bandeauLien {
-  min-height: 32px;
-  display: inline-flex;
-  align-items: center;
-  color: var(--text);
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}

@@ -819,10 +819,13 @@ function Ligne(
             </span>
           </td>
           <td role="cell" className={styles.colClient}>{r.clientNom || 'Client non renseigné'}</td>
-          <td role="cell" className={styles.colDate}>
+          {/* `data-vide` : au téléphone, une date absente ne s'écrit pas — la
+              carte d'un brouillon portait une ligne « — · — » orpheline. */}
+          <td role="cell" className={styles.colDate} {...(r.emiseLe === null ? { 'data-vide': '' } : {})}>
             {r.emiseLe === null ? '—' : <><span className={styles.horsEcranEtroit}>émise le </span>{dateCourte(r.emiseLe)}</>}
           </td>
-          <td role="cell" className={styles.colDate}>
+          <td role="cell" className={styles.colDate}
+            {...(echeanceLe === null || statut === 'brouillon' ? { 'data-vide': '' } : {})}>
             {echeanceLe === null || statut === 'brouillon'
               ? '—'
               : <><span className={styles.horsEcranEtroit}>échéance </span>{dateCourte(echeanceLe)}</>}

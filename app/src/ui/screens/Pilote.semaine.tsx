@@ -36,12 +36,6 @@ function periode(lundi: DateISO, vendredi: DateISO): string {
   return `Du lundi ${quantieme(lundi)}${memeMois ? '' : ` ${moisDe(lundi)}`} au vendredi ${quantieme(vendredi)} ${moisDe(vendredi)}`;
 }
 
-/**
- * Au téléphone, le dernier mot du nom : « Studio Lumen » → « Lumen ». L'élision
- * coupe aussi : « Brasserie d'Orme » donnait « d'Orme », dont on ne lit que « d'… ».
- */
-export const abrege = (nom: string): string => nom.trim().split(/[\s'’]+/).filter(Boolean).pop() ?? nom;
-
 export function CaseSemaine() {
   const faits = useFaits((e) => e.faits);
   const aujourdhui = dateDuJour();
@@ -120,8 +114,12 @@ function Jour({ jour, teintes, telephone }: {
       <span className={styles.d}>{etiquette}</span>
       {jour.travail.map((t) => (
         <span key={t.client} className={styles.place}>
+          {/* Au téléphone, le nom entier, que la feuille de style coupe d'une
+              ellipse : on en lit le DÉBUT. Le dernier mot seul (lot 44)
+              réduisait « Brasserie Vent d'Ouest » à « Ouest », qui ne désigne
+              personne. */}
           <span className={styles.c} title={t.client}>
-            <i className={teintes.get(t.client)} aria-hidden="true" />{telephone ? abrege(t.client) : t.client}
+            <i className={teintes.get(t.client)} aria-hidden="true" />{t.client}
           </span>
           {(t.quotite < 1 || (!telephone && t.lieu !== null)) && (
             <span className={styles.r}>

@@ -19,7 +19,7 @@
  * provision d'impôt et la projection, que l'entrée n'a pas à porter.
  */
 import { decalerMois } from '../domain/calculs/periode';
-import type { Etape, Obligation } from '../domain/calculs/obligations';
+import { type Etape, type Obligation, dateDeLEtape } from '../domain/calculs/obligations';
 import { recouvrementDe } from '../domain/calculs/recouvrement';
 import { autonomieMois } from '../domain/calculs/tresorerie';
 import { tauxEffortHcsf } from '../domain/bareme/hcsf';
@@ -194,6 +194,14 @@ function estEchue(e: Etape, aujourdhui: DateISO): boolean {
  * se signale à côté, elle ne prend pas la place d'une autre ; si aucune n'est
  * datée, la première sans date reste « la prochaine » plutôt que « rien à
  * déclarer ».
+ *
+ * Les étapes sans date s'arrêtent à `finAnnee`, la prochaine non. La phrase
+ * renvoie aux Obligations, qui s'ouvrent sur l'année : au 10 juin 2026, la
+ * démonstration disait « et 2 autres » quand la page n'en montrait qu'une de
+ * plus — la troisième était la déclaration des revenus de mai 2027, dont le
+ * jour n'est pas encore publié, et que rien sur la page de 2026 ne permettait
+ * de « préciser ». La prochaine, elle, doit pouvoir franchir le 31 décembre :
+ * en décembre, l'URSSAF du trimestre tombe en janvier.
  */
 export interface ProchainesDeclarations {
   readonly prochaine: Obligation | null;
@@ -201,7 +209,7 @@ export interface ProchainesDeclarations {
   readonly sansDate: readonly Obligation[];
 }
 
-export function prochainesDeclarations(obligations: readonly Obligation[]): ProchainesDeclarations {
+export function prochainesDeclarations(obligations: readonly Obligation[], finAnnee: DateISO): ProchainesDeclarations {
   const aFaire = obligations
     .filter((o) => DOSSIERS_DECLARES.has(o.dossier) && o.declaration !== undefined
       && (o.declaration.etat === 'a_venir' || o.declaration.etat === 'a_faire' || o.declaration.etat === 'en_retard'));
@@ -222,7 +230,10 @@ export function prochainesDeclarations(obligations: readonly Obligation[]): Proc
       return ma < mb ? -1 : ma > mb ? 1 : 0;
     });
   const prochaine = datees[0] ?? sansDate[0] ?? null;
-  return { prochaine, sansDate: sansDate.filter((o) => o !== prochaine) };
+  return {
+    prochaine,
+    sansDate: sansDate.filter((o) => o !== prochaine && dateDeLEtape(o.declaration as Etape) <= finAnnee)
+  };
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -365,7 +376,7 @@ export function synthese(faits: Faits, maintenant: Date = new Date()): Synthese 
     : beneficeNetEntre(faits, duAnnee, m0, maintenant);
 
   const obligations = obligationsEntre(faits, '1970-01-01' as DateISO, `${annee + 1}-12-31` as DateISO, aujourdhui);
-  const prochaines = prochainesDeclarations(obligations);
+  const prochaines = prochainesDeclarations(obligations, `${annee}-12-31` as DateISO);
 
   return {
     aujourdhui,

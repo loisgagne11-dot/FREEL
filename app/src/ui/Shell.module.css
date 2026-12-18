@@ -71,9 +71,12 @@
   gap: 10px;
   flex: 0 1 auto;
   min-width: 0;
+  /* La hauteur des commandes, réservée avant qu'elles n'arrivent : différées
+     (`BarreActions`), elles faisaient grandir la barre de 19 px une fois
+     l'écran peint, et toute la page descendait d'autant (CLS 0,01 à 0,02 à
+     chaque ouverture, contrôle du lot 70). */
+  min-height: 46px;
 }
-
-.actions:empty { display: none; }
 
 /* ---------- zone de contenu ---------- */
 
@@ -192,5 +195,5 @@
   }
 
   .grow { display: none; }
-  .actions { gap: 8px; }
+  .actions { gap: 8px; min-height: 44px; }
 }

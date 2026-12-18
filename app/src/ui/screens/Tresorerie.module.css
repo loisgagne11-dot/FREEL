@@ -455,7 +455,16 @@
    aplat de fond disparaissait en traits fins — gris foncé sur foncé en nuit et
    en sombre, gris pâle sur blanc en clair. `--muted-2` tient au moins 4,5:1 sur
    les panneaux des quatre thèmes (`verifier:contraste`). */
-.barreCapaciteFuture { background: repeating-linear-gradient(135deg, var(--muted-2) 0 1.5px, transparent 1.5px 5px); border: 1px solid var(--muted-2); }
+/* En tuile de 7 px (le même pas de 5 px en diagonale), pas en dégradé répété
+   sur toute la barre : un trait de 1,5 px tous les 5 px, tracé d'un bout à
+   l'autre d'une barre haute, tombait entre les pixels à des endroits
+   différents — juillet, dans la Rémunération, montrait des traits épais et
+   maigres en alternance, comme un raccord. Une tuile entière se pixellise une
+   fois, et se répète à l'identique. */
+.barreCapaciteFuture {
+  background: linear-gradient(135deg, var(--muted-2) 0 15%, transparent 15% 50%, var(--muted-2) 50% 65%, transparent 65%) 0 0 / 7px 7px;
+  border: 1px solid var(--muted-2);
+}
 .barreVerse { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 7px; background: var(--green); }
 .moisCapacite { font-family: var(--mono); font-size: 12px; color: var(--muted-2); }
 .moisCapaciteCourant { color: var(--text); font-weight: 600; }

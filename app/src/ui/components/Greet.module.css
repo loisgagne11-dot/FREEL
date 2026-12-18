@@ -11,6 +11,10 @@
 }
 
 .texte { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+/* Voir `titreVariable` : une base fixe, pas la longueur du titre, décide si le
+   côté tient à droite. 26 rem : « Bonjour Camille — six choses à faire. » à
+   24 px, avec de quoi loger un prénom plus long. */
+.texteVariable { flex: 1 1 26rem; }
 
 .titre {
   font-size: 21px;

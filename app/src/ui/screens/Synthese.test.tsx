@@ -59,17 +59,29 @@ describe('la Synthèse, sur la démonstration au 10 juin', () => {
    * (≈ 14 €, juin) passait devant l'URSSAF du trimestre (≈ 1 970 €, 31 juillet) :
    * la carte annonçait la petite somme et taisait celle qui pèse.
    */
+  /*
+   * « Date à préciser : …, et 2 autres » renvoyait aux Obligations de 2026,
+   * qui n'en montraient que deux : la troisième était la déclaration des
+   * revenus de 2027, dont le jour n'est pas publié. Compter ce que la page
+   * liée ne montre pas, c'est envoyer chercher une ligne qui n'y est pas.
+   */
+  it('ne compte parmi les dates à préciser que celles de l’année que montrent les Obligations', () => {
+    const s = synthese(DEMO, new Date('2026-06-10T09:00:00Z'));
+    expect(s.declarationsSansDate.every((o) => (o.declaration?.mois ?? '') <= '2026-12')).toBe(true);
+    expect(s.declarationsSansDate.map((o) => o.id)).not.toContain('revenus-2027');
+  });
+
   it('choisit la prochaine déclaration parmi les étapes datées, et signale à part celle dont le jour manque', () => {
     const s = synthese(DEMO, new Date('2026-06-10T09:00:00Z'));
     const p = s.prochaineDeclaration;
     expect(p?.dossier).toBe('urssaf');
     expect(p?.declaration?.limite).toMatchObject({ statut: 'publie', valeur: '2026-07-31' });
-    expect(s.declarationsSansDate.map((o) => o.id)).toEqual(['ca3-2026-05', 'ca3-2026-06', 'revenus-2027']);
+    expect(s.declarationsSansDate.map((o) => o.id)).toEqual(['ca3-2026-05', 'ca3-2026-06']);
     render(<Synthese />);
     const carte = screen.getByRole('heading', { name: 'Prochaine déclaration' }).closest('section') as HTMLElement;
     const t = (carte.textContent ?? '').replace(/\s+/gu, ' ');
     expect(t).toMatch(/≈ 1 9\d\d €/u);
-    expect(t).toMatch(/Date à préciser : TVA sur un achat hors de France \(≈ 14 €\), et 2 autres · Obligations/u);
+    expect(t).toMatch(/Date à préciser : TVA sur un achat hors de France \(≈ 14 €\), et 1 autre · Obligations/u);
   });
 
   /*

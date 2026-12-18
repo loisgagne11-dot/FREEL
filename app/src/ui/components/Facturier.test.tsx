@@ -114,6 +114,16 @@ describe('états affichés', () => {
     expect(screen.getByRole('button', { name: /^Supprimer le brouillon/ })).toBeTruthy();
   });
 
+  /* Au téléphone, la carte d'un brouillon portait « — · — » : deux dates
+     absentes, écrites comme si elles existaient. Les cellules vides le disent,
+     et la feuille de style les tait. */
+  it('marque vides les dates d’un brouillon, pour que la carte du téléphone les taise', () => {
+    semer([recette({ id: 'r1', emiseLe: null, numero: '' })]);
+    rendre();
+    const rangee = screen.getByText('Brouillon').closest('tr') as HTMLElement;
+    expect(rangee.querySelectorAll('td[data-vide]')).toHaveLength(2);
+  });
+
   /** Un brouillon gardé se finit (lot 29) : sans ce chemin, on ne pouvait que le supprimer. */
   it('propose de reprendre un brouillon, et seulement un brouillon', async () => {
     semer([recette({ id: 'r1', emiseLe: null, numero: '' }), recette({ id: 'r2' })]);

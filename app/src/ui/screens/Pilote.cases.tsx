@@ -184,6 +184,11 @@ function CaseDouzeMois({ t }: { readonly t: TresorerieDouzeMois }) {
   const joursDuMois = new Date(Number(t.moisCourant.slice(0, 4)), Number(t.moisCourant.slice(5, 7)), 0).getDate();
   const xAuj = iAuj < 0 ? 0 : x(iAuj - 1 + jourDuMois / joursDuMois);
   const posAuj = iAuj < 0 ? null : (xAuj / LARGEUR) * 100;
+  // Le repère s'arrête à la réserve, ou plus bas si la courbe y descend autour
+  // d'aujourd'hui : prolongé jusqu'au pied du graphe, il barrait l'étiquette
+  // « réserve 2 470 € » au téléphone (contrôle du lot 70), sans rien montrer
+  // sous la réserve qu'une courbe au-dessus n'atteint pas.
+  const yAujBas = y(Math.min(reserve, dernierConstate?.v ?? reserve, prevus[0]?.v ?? reserve));
   const graduations = graduationsDe(bas, haut);
   return (
     <section className={styles.case} aria-labelledby="case-douze">
@@ -208,7 +213,7 @@ function CaseDouzeMois({ t }: { readonly t: TresorerieDouzeMois }) {
           ))}
           <path className={styles.aplat} d={aplat} />
           <line className={styles.reserve} x1="0" x2={LARGEUR} y1={y(reserve)} y2={y(reserve)} />
-          {posAuj !== null && <line className={styles.auj} x1={xAuj} x2={xAuj} y1="0" y2={HAUT} />}
+          {posAuj !== null && <line className={styles.auj} x1={xAuj} x2={xAuj} y1="0" y2={yAujBas} />}
           {constates.length > 1 && <path className={styles.constate} d={trace(constates)} />}
           {prevuDepuis.length > 1 && <path className={styles.prevu} d={trace(prevuDepuis)} />}
         </svg>

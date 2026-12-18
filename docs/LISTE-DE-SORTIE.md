@@ -294,6 +294,17 @@ PR #420, en brouillon, branche `-lot70`. La session est la dernière de la lign�
     - « Au planning » au lieu de « Réalisé » ;
     - un brouillon sans mois qui bloque l'émission en un clic pour ce payeur.
   - **Reste** : la ligne du dû date toute la provision de TVA à la limite la plus proche ; 2026-005 et 2026-006 sont émises avant le début de leur mission.
+- **T7 ✅ (contre-visite)** :
+  - plus aucun saut au chargement : le Pilote, la Synthèse, la Trésorerie et les Factures mesurent tous 0,000 ;
+  - la cause venait d'avant le lot : le bandeau « Démonstration » s'affichait après le premier rendu, et la barre du haut n'avait pas de hauteur réservée ;
+  - à 390, le tableau « Sur deux ans » de la Synthèse est empilé ;
+  - plus de césure dans « Cette semaine » ;
+  - « Date à préciser » se borne à l'année affichée ;
+  - à la Trésorerie au téléphone, la réserve garde son montant, comme sur la maquette.
+  - **Reste** :
+    - à 950–1 100 px et au téléphone, les noms de « Cette semaine » se tronquent par le début (« Stud… »), question P11 ouverte ;
+    - le titre de salutation passe sur deux lignes pour les formules longues à 390, comme avant le lot ;
+    - le montant du brouillon 2026-009 de la démonstration (2 880 €) dépasse sa mission (1 380 €).
 - **Restes de T2, non bloquants** : ◇ sur la capacité moyenne quand un taux est `hypothese` ; « 0 € versés » au lieu d'« inconnu » pour un mois sans relevé ni saisie (d'avant le lot).
 - **P11, à soumettre au propriétaire** :
   - les noms de la vue semaine à 390 ;

@@ -8,7 +8,8 @@ import { type Faits, faitsVides } from '../../state/schema';
 import { useFaits } from '../../state/store';
 import { FournisseurToasts } from './Toasts';
 import { estLeJeuDeDemonstration } from '../../domain/calculs/demonstration';
-import { Accueil, BandeauDemonstration, dossierVide } from './Accueil';
+import { Accueil, dossierVide } from './Accueil';
+import { BandeauDemonstration } from './BandeauDemonstration';
 
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 

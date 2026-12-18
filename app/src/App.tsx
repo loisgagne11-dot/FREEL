@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import { Shell } from './ui/Shell';
 import { FournisseurToasts } from './ui/components/Toasts';
 import { useRoute } from './ui/useRoute';
@@ -32,6 +32,7 @@ import type { Mois } from './domain/types';
 /** Le mois partagé par les écrans, tel que `useState` le rend. */
 type EtatMois = readonly [Mois, (m: Mois) => void];
 import { FiletErreur } from './ui/components/FiletErreur';
+import { BandeauDemonstration } from './ui/components/BandeauDemonstration';
 
 /** La barre du haut : différée, voir l'en-tête de `BarreActions`. */
 const BarreActions = lazy(() => import('./ui/components/BarreActions')
@@ -87,15 +88,27 @@ const AlerteConservation = lazy(() => import('./ui/components/AlerteConservation
   .then((m) => ({ default: m.AlerteConservation })));
 
 /**
- * L'accueil de la première ouverture et le bandeau de la démonstration,
- * différés comme l'alerte : ils ne servent qu'à un dossier vide ou fictif, et
- * n'ont rien à faire dans le paquet que télécharge un dossier en cours.
+ * L'accueil de la première ouverture, différé comme l'alerte : il ne sert
+ * qu'à un dossier vide, et n'a rien à faire dans le paquet que télécharge un
+ * dossier en cours. Le bandeau de la démonstration, lui, ne l'est plus : voir
+ * son en-tête.
  */
 const Accueil = lazy(() => import('./ui/components/Accueil')
-  .then((m) => ({ default: m.AccueilEtDemonstration })));
+  .then((m) => ({ default: m.Accueil })));
 
 export function App() {
   const initialiser = useFaits((e) => e.initialiser);
+  // Chargement et migration au démarrage, une seule fois, AVANT que quoi que
+  // ce soit ne lise les faits. `initialiser` est idempotent côté migration :
+  // le second appel du mode strict ne réécrit rien.
+  //
+  // Pourquoi pas un effet : la lecture est synchrone, mais un effet tourne
+  // après la première peinture — et même un `useLayoutEffect` ne suffit pas,
+  // les abonnements au magasin ne se posant qu'après lui. L'écran se peignait
+  // donc d'abord sur un dossier VIDE (« Bonjour. »), puis les faits
+  // arrivaient, et le bandeau de la démonstration poussait toute la page de
+  // 78 px sous les yeux (CLS 0,03 à 1 440 px, 0,07 à 390 ; contrôle du lot 70).
+  useState(() => { initialiser(); return null; });
   const faits = useFaits((e) => e.faits);
 
   // Les badges viennent de la même requête que la liste de l'écran Pilote :
@@ -126,9 +139,6 @@ export function App() {
    */
   const etatMois: EtatMois = useState<Mois>(() => moisCourant());
 
-  // Chargement et migration au démarrage, une seule fois. `initialiser` est
-  // idempotent côté migration : un second appel ne réécrit rien.
-  useEffect(() => { initialiser(); }, [initialiser]);
 
   return (
     <FournisseurToasts>
@@ -145,6 +155,7 @@ export function App() {
         )}
       >
         <Suspense fallback={null}><AlerteConservation /></Suspense>
+        <BandeauDemonstration />
         <Suspense fallback={null}><Accueil /></Suspense>
         <Suspense fallback={<EnChargement />}>
           {Ecran(etatMois)}
