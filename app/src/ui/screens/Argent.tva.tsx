@@ -8,6 +8,7 @@ import {
 import { casesDeTva } from '../../state/selecteurs.obligations';
 import { limiteCa12 } from '../../domain/calculs/obligations.tva';
 import type { DateISO, Mois } from '../../domain/types';
+import { nombreFr } from '../../domain/nombres';
 import { Statut } from '../components/Statut';
 import { Info } from '../components/Info';
 import { Montant } from '../components/Montant';
@@ -224,9 +225,7 @@ function Pieces({ sorte, dossier }: { readonly sorte: 'encaissements' | 'achats'
 }
 
 /** « 38 400 » : l'euro entier, comme le formulaire le reçoit. */
-function entier(n: number): string {
-  return new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 }).format(n);
-}
+const entier = nombreFr({ maximumFractionDigits: 0 });
 
 /** « 4 mai 2027 » : la date de dépôt dans la phrase, avec son année. */
 function dateLongue(d: DateISO): string {

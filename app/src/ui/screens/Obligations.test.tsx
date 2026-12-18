@@ -147,7 +147,7 @@ describe('la liste « À faire et à venir »', () => {
     expect(textes[0]).toMatch(/Facturation électronique/u);
     const t3 = textes.find((t) => /URSSAF, T3 2026/u.test(t));
     expect(t3).toMatch(/En retard/u);
-    expect(t3).toMatch(/4\u202f598\s€|4 598/u);
+    expect(t3).toMatch(/4\u00a0598\u00a0€/u);
   });
 
   // « ≈ » : un montant estimé ne se lit pas comme un fait.

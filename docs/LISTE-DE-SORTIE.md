@@ -265,7 +265,7 @@ Historique de ce point, avant la correction : Le double compte est **prouvé** :
 - la Synthèse n'a pas d'entrée au menu, le lien du Pilote suffit ;
 - pas de « Disponible aujourd'hui » : « Disponible » (avant réserve) et « Tu peux te verser » (versable) gardent leur nom ;
 - le repère HCSF reste `hypothese` tant que le texte n'est pas relu ;
-- le séparateur des milliers devient l'espace insécable U+00A0, visible en gras ;
+- le séparateur des milliers devient l'espace insécable U+00A0, visible en gras ; ✅ fait, avec une source unique, `domain/nombres.ts` (`nombreFr`). Ils produisent encore U+202F, sans gravité : les lettres de `relance.ts`, les graduations des axes, `enMilliers`, `DocumentFacture` et `formaterJours`. À aligner au prochain passage « laid » ;
 - « Au planning » remplace « Réalisé » dans la rentabilité par mission ;
 - un brouillon sans mois bloque l'émission en un clic pour son payeur.
 

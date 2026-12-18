@@ -1,4 +1,5 @@
 import type { SujetATraiter } from './aTraiter';
+import { nombreFr } from '../nombres';
 
 /**
  * Comment un sujet « à traiter » se DIT.
@@ -57,8 +58,8 @@ const jourDeSemaineLisible = (d: string): string =>
   new Date(`${d}T00:00:00Z`).toLocaleDateString('fr-FR', { weekday: 'long', timeZone: 'UTC' });
 const capitale = (t: string): string => t.charAt(0).toUpperCase() + t.slice(1);
 
-const euro = (n: number): string =>
-  `${new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 }).format(n)} €`;
+const euroEntier = nombreFr({ maximumFractionDigits: 0 });
+const euro = (n: number): string => `${euroEntier(n)}\u00a0€`;
 
 function moisLisible(m: string): string {
   return new Date(`${m}-01T00:00:00Z`).toLocaleDateString('fr-FR', {

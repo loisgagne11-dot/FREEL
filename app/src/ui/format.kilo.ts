@@ -4,7 +4,10 @@
  * franchi son budget au lot 7 en l'accueillant ; l'invariant n°7 dit
  * d'extraire.
  */
+import { nombreFr } from '../domain/nombres';
 import { eur } from './format';
+
+const UNE_DECIMALE = nombreFr({ maximumFractionDigits: 1 });
 
 /**
  * Les montants abrégés des étiquettes de graphe. Source unique : l'écran
@@ -22,5 +25,5 @@ import { eur } from './format';
 export function enKiloEuros(valeur: number): string {
   if (Math.abs(valeur) < 1000) return eur(Math.round(valeur));
   const dixiemes = Math.sign(valeur) * Math.round(Math.abs(valeur) / 100);
-  return `${new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(dixiemes / 10)} k€`;
+  return `${UNE_DECIMALE(dixiemes / 10)} k€`;
 }

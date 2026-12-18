@@ -1,4 +1,5 @@
 import type { DateISO, Mois } from '../../domain/types';
+import { nombreFr } from '../../domain/nombres';
 import type { DecompositionDeJournee, TauxLegal } from '../../state/selecteurs.analyse.besoin';
 import type { Periode } from '../../state/selecteurs.periode';
 import { eur } from '../format';
@@ -13,21 +14,21 @@ import { MOIS_LONGS, jourEtMoisLong, rangDuMois } from './Activite.missions.titr
 
 export { jourEtMoisLong };
 
-const ENTIER = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });
-const UNE_DECIMALE = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const ENTIER = nombreFr({ maximumFractionDigits: 0 });
+const UNE_DECIMALE = nombreFr({ minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 /** « 18 077 » — le chiffre héros, son « € » posé à part, plus petit. */
-export const entier = (v: number): string => ENTIER.format(v);
+export const entier = (v: number): string => ENTIER(v);
 
 /** « 5,6 » — des jours au dixième : 5,58 jours se lisent 5,6, jamais 6. */
-export const dixieme = (v: number): string => UNE_DECIMALE.format(Math.round(v * 10) / 10);
+export const dixieme = (v: number): string => UNE_DECIMALE(Math.round(v * 10) / 10);
 
 /**
  * « 15,2 % » — une décimale, comme la maquette. `pct` du format commun en
  * donne deux (« 5,24 % ») : sur une répartition qui se lit d'un coup d'œil, la
  * seconde ne sert qu'à faire hésiter.
  */
-export const pourcent = (r: number): string => `${UNE_DECIMALE.format(Math.round(r * 1000) / 10)} %`;
+export const pourcent = (r: number): string => `${UNE_DECIMALE(Math.round(r * 1000) / 10)} %`;
 
 /** « juin » */
 export const moisSeul = (m: Mois | DateISO): string => MOIS_LONGS[rangDuMois(m)] ?? '';

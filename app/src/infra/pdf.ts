@@ -134,7 +134,10 @@ const POINT_D_INTERROGATION = 0x3F;
  * L'espace fine insécable (U+202F) est le séparateur de milliers d'`Intl` en
  * français : WinAnsi ne l'a pas, et la rendre « ? » ferait lire « 1?234 j ».
  * Elle devient une espace ordinaire — la découpe des lignes, qui travaille
- * AVANT l'encodage, la tient toujours pour insécable.
+ * AVANT l'encodage, la tient toujours pour insécable. Les montants, eux, n'en
+ * portent plus depuis le 18/12 (`domain/nombres.ts`) : leur U+00A0 passe tel
+ * quel, WinAnsi l'a. La branche reste pour les nombres et les « ≈ » qui
+ * gardent l'espace fine.
  */
 export function octetWinAnsi(point: number): number | null {
   if (point >= 0x20 && point <= 0x7E) return point;
