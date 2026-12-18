@@ -46,15 +46,17 @@
 .liste li:first-child { border-top: none; }
 .liste small { display: block; font-size: 12.5px; color: var(--muted); }
 .montant { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* À la hauteur de son contenu, et non de celle du héros : étirée, la case
+   gardait ≈ 190 px vides entre sa phrase et le bouton poussé en bas à 1 440 px. */
 .tenable {
-  height: 100%; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px;
+  padding: 18px 20px; display: flex; flex-direction: column; gap: 10px;
   background: var(--green-glow); border: 1px solid var(--green-line); border-radius: var(--r-sm);
 }
 .petit { font-family: "Hanken Grotesk", system-ui, sans-serif; font-size: 14px; font-weight: 500; color: var(--muted); }
 .phrase { display: none; text-align: center; }
 .tenable .etiquette { font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted-2); }
 .verser {
-  margin-top: auto; min-height: 46px; padding: 0 22px; border-radius: 999px;
+  margin-top: 6px; min-height: 46px; padding: 0 22px; border-radius: 999px;
   border: 1px solid var(--green); background: var(--green); color: var(--on-accent);
   font: inherit; font-weight: 600; cursor: pointer;
 }

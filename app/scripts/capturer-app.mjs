@@ -170,7 +170,10 @@ const VUES = [
     avantDOuvrir: 'h2:has-text("Rentabilité par mission")', ouvrir: ['Mois', 'Période précédente'],
     attendre: 'h2:has-text("Flux de trésorerie")' },
   { hash: '#/activite/analyse', nom: 'activite-analyse-creation', recharger: true,
-    avantDOuvrir: 'h2:has-text("Rentabilité par mission")', ouvrir: ['Depuis la création'],
+    /* Au téléphone, le segment dit « Création » (le nom court de `PAS`) : le
+       libellé se cherche sous ses deux formes, sans quoi la vue à 390 se
+       disait manquée. */
+    avantDOuvrir: 'h2:has-text("Rentabilité par mission")', ouvrir: ['(Depuis la c|C)réation'],
     attendre: 'text=Sans objet depuis la création' },
   /* Le rapport de synthèse (lot 66, planche `rapport-synthese.html`) : sa
      fenêtre de période, qui ne s'ouvre qu'au clic sur « Rapport PDF ». */
@@ -198,7 +201,13 @@ const VUES = [
      montrerait les lignes, ni les volets « Émise » et « Corriger », qui ne
      s'ouvrent qu'au clic. */
   { hash: '#/factures', nom: 'factures-externe', externe: true, attendre: 'h2:has-text("Sans mission")' },
+  /* Le volet « Émise » ne s'ouvre que sur une ligne À ÉMETTRE. Depuis le lot 70,
+     2026-008 couvre mai (`moisFacture`) : plus aucune ligne de la démonstration
+     n'attend sa facture, et la vue se disait manquée. Elle retire 2026-008 de
+     SES faits, pour retrouver la Refonte de mai à émettre — les autres vues
+     « autre logiciel » gardent l'écart qu'elles photographient. */
   { hash: '#/factures', nom: 'factures-externe-enregistrer', externe: true,
+    faits: () => { const f = faitsExternes(); return { ...f, recettes: f.recettes.filter((r) => r.id !== 'rec-026') }; },
     avantDOuvrir: 'h2:has-text("Sans mission")', ouvrir: ['Émise : Refonte du site — mai 2026, Studio Lumen'],
     attendre: '[role="dialog"] label:has-text("Numéro de la facture")', cadre: true, hauteur: 1500 },
   /* « Corriger la facture » depuis l'écart avec le planning (29/11) : le volet
@@ -751,7 +760,7 @@ for (const theme of THEMES) {
       await page.evaluate((faits) => {
         sessionStorage.setItem('capture.faits', '1');
         localStorage.setItem('freel.faits.v1', JSON.stringify(faits));
-      }, faitsExternes());
+      }, vue.faits?.() ?? faitsExternes());
       await page.goto(base + vue.hash, { waitUntil: jusqua });
       await page.reload({ waitUntil: jusqua });
     }

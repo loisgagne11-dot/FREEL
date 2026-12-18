@@ -403,6 +403,8 @@ export interface LigneDuDu {
   readonly montant: Euros;
   /** Le prochain jour où une part en sort ; `null` quand rien n'est daté. */
   readonly prochaine: DateISO | null;
+  /** Le jour de `prochaine` est inconnu : seul son mois se dit. */
+  readonly jourInconnu: boolean;
   /** URSSAF : le premier mois encaissé et pas encore déclaré. */
   readonly depuis: Mois | null;
   /** Impôt : payé avec l'URSSAF (versement libératoire au mois courant). */
@@ -511,7 +513,8 @@ function lignesDuDu(
     .filter((m) => !declares.has(m))
     .sort();
   const ligne = (cle: LigneDuDu['cle'], natures: readonly NatureDette[]): LigneDuDu => {
-    const dates = p.duDate.filter((s) => natures.includes(s.nature)).map((s) => s.le).sort();
+    const datees = p.duDate.filter((s) => natures.includes(s.nature)).sort((a, b) => (a.le < b.le ? -1 : a.le > b.le ? 1 : 0));
+    const dates = datees.map((s) => s.le);
     return {
       cle,
       natures,
@@ -521,6 +524,7 @@ function lignesDuDu(
          troisième trimestre, non déclaré au 15 décembre, se cachait derrière
          « à payer le 1ᵉʳ février ». */
       prochaine: dates[0] ?? null,
+      jourInconnu: datees[0]?.jourInconnu === true,
       depuis: cle === 'urssaf' ? nonDeclares[0] ?? null : null,
       avecUrssaf: cle === 'impot' && vlAu(faits, moisCourant(maintenant)),
       autoliquidee: cle === 'tva' && tvaDesDepensesPayees(faits).autoliquidee > 0,

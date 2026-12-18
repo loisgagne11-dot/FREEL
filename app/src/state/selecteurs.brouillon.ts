@@ -77,6 +77,29 @@ export function numeroQuiCouvre(faits: Faits, m: Mois, cle: string): string | nu
   return brouillonsDeFacture(faits, m).find((b) => b.cle === cle)?.dejaEmise ?? null;
 }
 
+/**
+ * Le brouillon ENREGISTRÉ (une recette sans date d'émission) qui pourrait déjà
+ * porter la facture de ce payeur pour ce mois — `null` s'il n'y en a pas.
+ *
+ * La démonstration avait les deux à l'écran : « Carte & menus », brouillon
+ * enregistré à 2 880 €, et « La facture de juin » qui proposait d'émettre la
+ * même Brasserie à 1 380 € en un clic — le même travail facturé deux fois.
+ * `couverturesDuMois` ne lit que les factures émises ; ceci lit l'autre moitié.
+ *
+ * Un brouillon qui porte son mois (`moisFacture`, repris de la facture du
+ * mois) ne vaut que pour ce mois. Un brouillon sans mois (rédigé depuis
+ * « Nouveau ») vaut pour tous : on ne sait pas ce qu'il couvre, et le dire
+ * coûte moins cher qu'une facture en double, qui ne s'efface pas du livre.
+ */
+export function brouillonEnregistrePour(
+  faits: Pick<Faits, 'recettes'>, m: Mois, clientNom: string
+): { readonly id: string; readonly montant: Euros; readonly libelle: string } | null {
+  const cle = cleDuNom(clientNom);
+  const r = faits.recettes.find((x) => x.emiseLe === null && (x.annuleEcriture ?? null) === null
+    && cleDuNom(x.clientNom) === cle && (x.moisFacture == null || x.moisFacture === m));
+  return r === undefined ? null : { id: r.id, montant: r.montant, libelle: r.libelle };
+}
+
 /** Une ligne du planning valorisée, et les tarifs qui l'ont valorisée. */
 export type LigneValorisee = LigneDeBrouillon & {
   /** Voir `tarifsDesJoursRetenus` : ce qui dit un écart en journées sans l'inventer. */

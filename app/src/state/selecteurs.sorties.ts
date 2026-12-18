@@ -57,12 +57,12 @@ export function sortiesDuDu(
   faits: Faits,
   pilote: EtatPilote,
   maintenant: Date,
-  limiteTva: () => DateISO | null
+  limiteTva: () => { readonly le: DateISO; readonly jourInconnu: boolean } | null
 ): readonly SortieDeCharge[] {
   const aujourdhui = dateDuJour(maintenant);
   const sorties: SortieDeCharge[] = [];
-  const ajouter = (nature: SortieDeCharge['nature'], le: DateISO, montant: number): void => {
-    if (montant > 0.004) sorties.push({ nature, le, montant: euros(montant), origine: 'du' });
+  const ajouter = (nature: SortieDeCharge['nature'], le: DateISO, montant: number, jourInconnu = false): void => {
+    if (montant > 0.004) sorties.push({ nature, le, montant: euros(montant), origine: 'du', ...(jourInconnu ? { jourInconnu: true } : {}) });
   };
 
   for (const e of echeancesDuComptePro(faits)) {
@@ -109,7 +109,10 @@ export function sortiesDuDu(
   if (cfe !== null) ajouter('cfe', cfe.le, cfe.montant);
 
   const tva = pilote.provisionsParNature.tva - voletConstateTva(echeancesDuComptePro(faits));
-  if (tva > 0.004) ajouter('tva', limiteTva() ?? SANS_DATE, tva);
+  if (tva > 0.004) {
+    const l = limiteTva();
+    ajouter('tva', l?.le ?? SANS_DATE, tva, l?.jourInconnu ?? false);
+  }
 
   return sorties;
 }

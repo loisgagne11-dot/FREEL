@@ -52,7 +52,7 @@ export function CaseTonAnnee() {
     <section className={styles.case} aria-labelledby="case-annee">
       <div className={styles.entete}>
         <h2 id="case-annee" className={styles.titre}>Ton année</h2>
-        <a className={styles.lien} href="#/activite/analyse">Analyse</a>
+        <a className={an.pilule} href="#/activite/analyse">Analyse</a>
       </div>
       <div className={an.quatre}>
         <div>

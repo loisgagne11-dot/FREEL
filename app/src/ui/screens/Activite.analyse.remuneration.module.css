@@ -17,11 +17,19 @@
 .gestes { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
 .geste { min-height: 44px; padding: 0 12px; border-radius: var(--r-sm); border: 1px solid var(--line-2); background: transparent; color: var(--text); font: inherit; font-size: 12.5px; cursor: pointer; }
 .geste:hover { border-color: var(--green); }
-.discret { min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 12.5px; text-decoration: underline; cursor: pointer; }
+.discret { min-height: 44px; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 12.5px; text-decoration: underline; cursor: pointer; }
 .doublon { grid-column: 1 / -1; margin: 0; padding: 10px 12px; border-radius: var(--r-sm); border: 1px solid var(--line-2); font-size: 13px; line-height: 1.45; }
 .total { margin: 0; display: flex; justify-content: space-between; gap: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13.5px; font-weight: 600; }
+/* Le total dans la police des montants de la liste : deux polices pour deux
+   « 2 400 € » l'un sous l'autre se lisaient comme deux nombres différents. */
+.total > :last-child { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .formulaire { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .champ { display: flex; flex-direction: column; gap: 4px; margin: 0; font-size: 13px; color: var(--muted); }
 .champ input { min-height: 44px; padding: 0 10px; border-radius: var(--r-sm); border: 1px solid var(--line-2); background: transparent; color: var(--text); font: inherit; }
 .formulaire .geste { justify-self: start; }
 @media (min-width: 640px) { .formulaire { grid-template-columns: repeat(2, minmax(0, 1fr)); } .formulaire .geste, .formulaire .large { grid-column: 1 / -1; } }
+
+/* Le niveau de la capacité, tracé par-dessus un versé qui la dépasse : un trait
+   de la couleur du texte, qui coupe la barre verte et déborde d'un cheveu pour
+   se lire aussi sur le fond. */
+.depasse { position: absolute; left: -3px; right: -3px; bottom: 100%; height: 2px; margin-bottom: -1px; background: var(--text); border-radius: 1px; pointer-events: none; }

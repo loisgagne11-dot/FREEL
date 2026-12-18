@@ -45,8 +45,12 @@ export function DetailDuMois({ m, onFermer }: { readonly m: Mois; readonly onFer
   };
 
   return (
-    <Sheet ouvert titre={`Versements de ${nom}`} sousTitre="ce que tu t’es versé, et ton relevé à trancher" onFermer={onFermer}>
+    <Sheet ouvert titre={`Versements de ${nom}`} onFermer={onFermer}
+      pied={<button type="button" className={st.geste} onClick={onFermer}>Fermer</button>}>
       <div className={st.plan}>
+        {/* Une phrase, pas un repère : en sous-titre du volet, elle prenait la
+            chasse fixe des repères courts (« 2026 · … ») et passait sur trois lignes. */}
+        <p className={st.note}>Ce que tu t’es versé ce mois-là, et ton relevé à trancher.</p>
         <section>
           <h3 className={st.titreBloc}>Comptés ce mois-ci</h3>
           {versements.length === 0 ? (
@@ -87,7 +91,7 @@ export function DetailDuMois({ m, onFermer }: { readonly m: Mois; readonly onFer
         {couvert ? (
           <p className={st.note}>
             Ton relevé couvre ce mois : un versement s’y lit, il ne se saisit pas — saisi en plus, il compterait
-            deux fois. Tranche-le parmi les débits ci-dessous.
+            deux fois.{debits.length > 0 && ' Tranche-le parmi les débits ci-dessous.'}
           </p>
         ) : (
           <AjouterUnVersement m={m} />

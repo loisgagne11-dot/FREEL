@@ -28,6 +28,12 @@ export interface SortieDeCharge {
   readonly montant: Euros;
   /** `du` : déjà dans le dû d'aujourd'hui ; `a_venir` : née d'un encaissement attendu. */
   readonly origine: 'du' | 'a_venir';
+  /**
+   * Le jour de la limite est inconnu (refusé : la CA3 sans initiale du nom) ;
+   * `le` est alors la fin de son mois, une place dans le calendrier, pas une
+   * date à annoncer. Absent : le jour est connu.
+   */
+  readonly jourInconnu?: true;
 }
 
 /**

@@ -59,3 +59,11 @@
   font: inherit; text-align: left; cursor: pointer;
 }
 .bascule:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+/* Au téléphone, un mot seul (« Lumen », abrégé) dans une colonne de 46 px :
+   la pastille à côté le poussait à la césure, « Lu-men ». La pastille passe
+   au-dessus et le mot ne se coupe plus — au pire, une ellipse. */
+@media (max-width: 760px) {
+  .c { hyphens: manual; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .c i { display: block; margin: 0 0 3px; }
+}

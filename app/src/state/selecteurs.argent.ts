@@ -561,10 +561,14 @@ function obligationsDeTva(faits: Faits, maintenant: Date): readonly Obligation[]
  * Le jour où la TVA à reverser quitte le compte : la prochaine déclaration de
  * TVA à payer. `null` quand aucune n'est prévue sur l'année qui vient.
  */
-function prochaineLimiteDeTva(tvas: readonly Obligation[]): DateISO | null {
+/* Le jour inconnu suit la date : la fin du mois place la sortie dans le
+   calendrier, mais la Trésorerie l'affichait « 30 juin » — une date que les
+   Obligations disent ne pas connaître. */
+function prochaineLimiteDeTva(tvas: readonly Obligation[]): { readonly le: DateISO; readonly jourInconnu: boolean } | null {
   return tvas
-    .flatMap((o) => (o.paiement !== undefined && o.paiement.etat !== 'fait' ? [dateDeLEtape(o.paiement)] : []))
-    .sort()[0] ?? null;
+    .flatMap((o) => (o.paiement !== undefined && o.paiement.etat !== 'fait'
+      ? [{ le: dateDeLEtape(o.paiement), jourInconnu: o.paiement.limite.statut === 'refuse' }] : []))
+    .sort((a, b) => (a.le < b.le ? -1 : a.le > b.le ? 1 : Number(b.jourInconnu) - Number(a.jourInconnu)))[0] ?? null;
 }
 
 /**

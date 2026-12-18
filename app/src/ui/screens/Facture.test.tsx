@@ -578,6 +578,29 @@ describe('la rédaction reprise d’un brouillon', () => {
     expect(screen.getByText(/déjà facturé \(2026-007\)/)).toBeTruthy();
   });
 
+  /*
+   * Le second chemin d'émission tient la règle du facturier : un brouillon
+   * enregistré pour ce payeur porte peut-être déjà le mois. L'adresse
+   * `brouillon:` (un favori, la clôture) émettait sinon une seconde facture.
+   */
+  it('refuse d’émettre le mois quand un brouillon enregistré existe pour ce payeur', async () => {
+    const enregistre = {
+      id: 'b-enregistre', clientNom: 'Client France', libelle: 'Juillet, à finir', montant: euros(900),
+      emiseLe: null, encaisseeLe: null, modeReglement: null, numero: ''
+    } as unknown as Faits['recettes'][number];
+    semer({ clients: [client()], missions: [missionDeJuillet], recettes: [enregistre], entreprise: { ...ENTREPRISE, tvaDepuis: mois('2026-01') } });
+    window.location.hash = '#/facture/brouillon:2026-07:Client%20France';
+    render(<Facture />);
+    await screen.findByLabelText<HTMLInputElement>('Client');
+    const u = userEvent.setup();
+    await u.selectOptions(screen.getByLabelText('TVA'), screen.getAllByRole('option', { name: /20/ })[0] as HTMLOptionElement);
+
+    await u.click(screen.getByRole('button', { name: 'Émettre la facture' }));
+
+    expect(useFaits.getState().faits.recettes).toHaveLength(1);
+    expect(screen.getByText(/Un brouillon enregistré existe déjà pour Client France/)).toBeTruthy();
+  });
+
   it('dit que le brouillon n’existe plus, et part d’une page vierge', async () => {
     semer({ clients: [client()] });
     window.location.hash = '#/facture/brouillon:2026-07:Client%20France';

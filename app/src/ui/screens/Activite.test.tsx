@@ -1183,6 +1183,20 @@ describe('rapport et charge par mission', () => {
     expect(within(table).getByText('800 €')).toBeTruthy();
   });
 
+  /*
+   * Le tableau compte le planning de l'exercice, mois à venir compris :
+   * « Réalisé » sur ces jours-là contredisait les jours faits de l'onglet
+   * Missions, le même jour, pour la même mission. Le libellé dit sa base.
+   */
+  it('dit que la rentabilité se lit au planning de la période, mois à venir compris', async () => {
+    semer({ missions: [missionA, missionB] });
+    render(<Activite />, analyse());
+    const c = await carte('Rentabilité par mission');
+    expect(within(c).getByRole('columnheader', { name: 'Au planning' })).toBeTruthy();
+    expect(within(c).queryByRole('columnheader', { name: 'Réalisé' })).toBeNull();
+    expect(c.textContent).toMatch(/au planning, 2026, mois à venir compris/u);
+  });
+
   /** Sans mission planifiée, la carte ne s'invente pas un tableau vide. */
   it('ne montre rien sans mission planifiée', async () => {
     semer({ missions: [] });

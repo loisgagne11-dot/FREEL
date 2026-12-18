@@ -313,7 +313,8 @@ export function BandeauDemonstration() {
   const demo = useFaits((e) => estLeJeuDeDemonstration(e.faits.entreprise));
   if (!demo) return null;
   return (
-    <p className={styles.bandeau} role="note">
+    // `data-bandeau-demonstration` : la Synthèse le tait à l'impression.
+    <p className={styles.bandeau} role="note" data-bandeau-demonstration="">
       <span>Démonstration&nbsp;: ces données sont fictives.</span>
       <a className={styles.bandeauLien} href="#/reglages/donnees">Commencer avec mes données</a>
     </p>

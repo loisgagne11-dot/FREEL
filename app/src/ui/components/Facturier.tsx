@@ -5,13 +5,13 @@ import type { ReactNode } from 'react';
 import { useFaits } from '../../state/store';
 import { ajouterRecette, annulerRecette, attacherJustificatifRecette, consignerRelance, definirLienRecette, encaisserRecette, marquerEnvoyee, supprimerBrouillon } from '../../state/ecritures.recettes';
 import { brouillonsDeFacture, emetteurDe, etatFacturier, numeroSuivant } from '../../state/selecteurs.facture';
-import { numeroQuiCouvre } from '../../state/selecteurs.brouillon';
+import { brouillonEnregistrePour, numeroQuiCouvre } from '../../state/selecteurs.brouillon';
 import { dernierModeDeReglement } from '../../state/selecteurs.encaissement';
 import type { EcartDeFacturation } from '../../domain/calculs/brouillon';
 import { euros, ratio } from '../../domain/types';
 import type { Euros } from '../../domain/types';
 import {
-  LIBELLE_STATUT, montantsDeLaFacture,
+  LIBELLE_STATUT, estAEncaisser, montantsDeLaFacture,
   type FactureSuivie, type RecetteSuivie, type StatutFacture
 } from '../../domain/calculs/facturier';
 import type { ModeReglement } from '../../domain/calculs/livreRecettes';
@@ -41,13 +41,12 @@ import { decalerMois } from '../../domain/calculs/periode';
 import { dateDuJour, moisCourant, tvaDueNonPortee } from '../../state/selecteurs';
 import { defaireTvaACharge } from '../../state/ecritures.tvaACharge';
 import { partsDe } from '../../domain/calculs/tvaEnDedans';
-import { detteDeRetard, redigerRelance } from '../../domain/calculs/relance';
 import {
   type BrouillonDeFacture, libelleDeLaFacture, lignesDuBrouillon
 } from '../../domain/calculs/brouillon';
 import styles from './Facturier.module.css';
 import { TableDesFactures } from './Facturier.table';
-import { sousRouteDuBrouillon } from '../adresseBrouillon';
+import { sousRouteDuBrouillon, sousRouteDuBrouillonEnregistre } from '../adresseBrouillon';
 import { emiseParFreel, seCorrigeIci } from '../../domain/calculs/emission';
 import type { LigneDuFacturier } from '../../state/selecteurs.lignes';
 import type { ContexteDeFacture } from './Facturier.externe';
@@ -66,6 +65,10 @@ const FormulaireEmission = lazy(() => import('./Facturier.enregistrement')
   .then((m) => ({ default: m.FormulaireEmission })));
 const FormulaireCorrection = lazy(() => import('./Facturier.enregistrement')
   .then((m) => ({ default: m.FormulaireCorrection })));
+/* La relance emporte ses lettres et le calcul des pénalités : elle ne s'ouvre
+   que sur une facture en retard, et le facturier frôlait son budget (39,8 Ko
+   sur 40) — elle se charge à l'ouverture. */
+const PanneauRelance = lazy(() => import('./Facturier.relance').then((m) => ({ default: m.PanneauRelance })));
 const PanneauTvaACharge = lazy(() => import('./Facturier.tvaACharge')
   .then((m) => ({ default: m.PanneauTvaACharge })));
 
@@ -149,10 +152,13 @@ const recetteATaxer = (faits: { readonly recettes: readonly Recette[] }, id: str
   faits.recettes.find((r) => r.id === id && r.encaisseeLe !== null && r.tvaEnDedans == null) ?? null;
 
 /** Les filtres proposés. « Tout » d'abord : c'est la vue par défaut. */
-const FILTRES: readonly { readonly id: StatutFacture | 'tout'; readonly libelle: string }[] = [
+type Filtre = StatutFacture | 'tout' | 'a_encaisser';
+/* « À encaisser » est l'ensemble de la tuile du même nom (`estAEncaisser`),
+   retards compris — pas le seul statut « À envoyer ». */
+const FILTRES: readonly { readonly id: Filtre; readonly libelle: string }[] = [
   { id: 'tout', libelle: 'Tout' },
   { id: 'en_retard', libelle: 'En retard' },
-  { id: 'emise', libelle: 'À encaisser' },
+  { id: 'a_encaisser', libelle: 'À encaisser' },
   { id: 'encaissee', libelle: 'Encaissées' },
   { id: 'brouillon', libelle: 'Brouillons' }
 ];
@@ -207,7 +213,7 @@ export function Facturier(
 
   const [granularite, setGranularite] = useState<Granularite>('tout');
   const [decalage, setDecalage] = useState(0);
-  const [filtre, setFiltre] = useState<StatutFacture | 'tout'>('tout');
+  const [filtre, setFiltre] = useState<Filtre>('tout');
   const [aEncaisser, setAEncaisser] = useState<FactureSuivie<Recette> | null>(null);
   const [aRelancer, setARelancer] = useState<FactureSuivie<Recette> | null>(null);
   const [aJustifier, setAJustifier] = useState<FactureSuivie<Recette> | null>(null);
@@ -252,7 +258,7 @@ export function Facturier(
 
   const retenues = filtre === 'tout'
     ? etat.factures
-    : etat.factures.filter((f) => f.statut === filtre);
+    : etat.factures.filter((f) => (filtre === 'a_encaisser' ? estAEncaisser(f) : f.statut === filtre));
   const visibles = retenues.slice(0, limite);
   const restantes = retenues.length - visibles.length;
 
@@ -431,7 +437,7 @@ export function Facturier(
 
             <div className={styles.filtres} role="group" aria-label="Filtrer par état">
               {FILTRES.map((f) => {
-                const n = f.id === 'tout' ? etat.factures.length : etat.parStatut[f.id];
+                const n = f.id === 'tout' ? etat.factures.length : f.id === 'a_encaisser' ? etat.nombre : etat.parStatut[f.id];
                 return (
                   <button
                     key={f.id}
@@ -555,14 +561,16 @@ export function Facturier(
         onFermer={() => setARelancer(null)}
       >
         {aRelancer !== null && (
-          <PanneauRelance
-            facture={aRelancer}
-            onConsigner={() => {
-              consignerRelance(aRelancer.recette.id, dateISO(dateDuJour()));
-              signaler('Relance consignée.');
-              setARelancer(null);
-            }}
-          />
+          <Suspense fallback={<p role="status" className={styles.aide}>Chargement…</p>}>
+            <PanneauRelance
+              facture={aRelancer}
+              onConsigner={() => {
+                consignerRelance(aRelancer.recette.id, dateISO(dateDuJour()));
+                signaler('Relance consignée.');
+                setARelancer(null);
+              }}
+            />
+          </Suspense>
         )}
       </Sheet>
 
@@ -1257,141 +1265,6 @@ function NoteRecouvrement({ r }: { readonly r: Recouvrement }) {
   );
 }
 
-/**
- * Le panneau de relance.
- *
- * ─────────────────────────────────────────────────────────────────────────
- * L'APPLICATION RÉDIGE, ELLE N'ENVOIE PAS
- * ─────────────────────────────────────────────────────────────────────────
- *
- * Elle n'a aucun service d'expédition, et un envoi qu'elle ne saurait ni tracer
- * ni prouver ne vaudrait rien le jour où il faudrait démontrer qu'on a relancé.
- * Le texte se copie, part de la messagerie de l'utilisateur, et c'est LUI qui
- * consigne l'avoir envoyé.
- *
- * ─────────────────────────────────────────────────────────────────────────
- * LE TAUX SE SAISIT, IL NE SE DEVINE PAS
- * ─────────────────────────────────────────────────────────────────────────
- *
- * Le taux de pénalité est celui des conditions de vente. À défaut, le code
- * retient le taux BCE majoré de dix points, avec un plancher à trois fois
- * l'intérêt légal — deux valeurs semestrielles qu'aucune source automatisable
- * ne fournit. Sans lui, la relance RÉSERVE les pénalités au lieu de les
- * chiffrer : réclamer un montant calculé sur un taux supposé fragiliserait
- * précisément le document qu'on cherche à rendre solide.
- *
- * L'indemnité forfaitaire de 40 €, elle, est certaine, datée et sourcée : elle
- * s'affiche toujours.
- */
-function PanneauRelance(
-  { facture, onConsigner }: {
-    readonly facture: FactureSuivie<Recette>;
-    readonly onConsigner: () => void;
-  }
-) {
-  const [tauxSaisi, setTauxSaisi] = useState('');
-  const [copie, setCopie] = useState(false);
-  const id = useId();
-
-  const taux = tauxSaisi.trim() === '' ? null : Number(tauxSaisi.replace(',', '.'));
-  const tauxValide = taux !== null && Number.isFinite(taux) && taux >= 0 ? taux / 100 : null;
-
-  const relancesFaites = facture.recette.relancesLe?.length ?? 0;
-  const echeance = facture.echeanceLe;
-
-  // Sans échéance, il n'y a pas de retard à calculer — et le bouton « Relancer »
-  // n'apparaît que sur une facture en retard, qui en a donc une.
-  if (echeance === null) return <p>Cette facture n’a pas d’échéance.</p>;
-
-  const dette = detteDeRetard(
-    facture.recette.montant, echeance, dateISO(dateDuJour()), tauxValide
-  );
-  const brouillon = redigerRelance({
-    numero: facture.recette.numero,
-    montant: facture.recette.montant,
-    echeanceLe: echeance,
-    dette,
-    relancesFaites
-  });
-
-  return (
-    <div className={styles.relance}>
-      <p className={styles.relanceEtat}>
-        {relancesFaites === 0
-          ? 'Jamais relancée.'
-          : `${relancesFaites} relance${relancesFaites > 1 ? 's' : ''} — la dernière le `
-            + `${dateCourte(facture.recette.relancesLe?.[relancesFaites - 1] ?? null)}.`}
-        {' '}{dette.joursDeRetard} jour{dette.joursDeRetard > 1 ? 's' : ''} de retard.
-      </p>
-
-      <dl className={styles.relanceDus}>
-        <div className={styles.ligne}>
-          <dt>
-            Indemnité forfaitaire
-            <Info libelle="Ce qu’est l’indemnité forfaitaire">
-              Due de plein droit entre professionnels, par facture en retard, quels
-              que soient la durée du retard et le montant (article L441-10 du code
-              de commerce). Elle n’a pas à être réclamée en justice, mais elle
-              n’est exigible que si la facture l’annonce&nbsp;— ce que fait le
-              document émis ici.
-            </Info>
-          </dt>
-          <dd><Montant>{eur(dette.indemniteForfaitaire)}</Montant></dd>
-        </div>
-        <div className={styles.ligne}>
-          <dt>Pénalités de retard</dt>
-          <dd>
-            {dette.penalites === null
-              ? <span className={styles.relanceInconnu}>taux non renseigné</span>
-              : <Montant>{eur(dette.penalites)}</Montant>}
-          </dd>
-        </div>
-      </dl>
-
-      <label className={styles.champ} htmlFor={`${id}-taux`}>
-        <span className={styles.libelle}>Taux de pénalité de tes conditions de vente (%)</span>
-        <input
-          id={`${id}-taux`}
-          type="text"
-          inputMode="decimal"
-          className={styles.saisie}
-          value={tauxSaisi}
-          onChange={(e) => setTauxSaisi(e.target.value)}
-          placeholder="Laisser vide si tu ne le connais pas"
-        />
-      </label>
-
-      <p className={styles.libelle}>Objet</p>
-      <p className={styles.relanceObjet}>{brouillon.objet}</p>
-
-      <p className={styles.libelle}>Message</p>
-      <textarea className={styles.relanceCorps} readOnly value={brouillon.corps} rows={12} />
-
-      <div className={styles.relanceActions}>
-        <button
-          type="button"
-          className={styles.actionSecondaire}
-          onClick={() => {
-            // `clipboard` peut être absent ou refusé : la sélection manuelle
-            // reste toujours possible, le texte est à l'écran.
-            void navigator.clipboard?.writeText(brouillon.corps)
-              .then(() => setCopie(true))
-              .catch(() => setCopie(false));
-          }}
-        >
-          {copie ? 'Copié' : 'Copier le message'}
-        </button>
-        {/* Consigner est un geste SÉPARÉ de la copie : on copie souvent pour
-            relire, on ne relance qu'une fois. Les confondre ferait passer au
-            ton suivant sans qu'un message soit parti. */}
-        <button type="button" className={styles.actionLigne} onClick={onConsigner}>
-          J’ai envoyé cette relance
-        </button>
-      </div>
-    </div>
-  );
-}
-
 /* ─────────────────────────────────────────────────────────────────────────
    La facture du mois, avant qu'elle existe
    ───────────────────────────────────────────────────────────────────────── */
@@ -1434,6 +1307,7 @@ function BrouillonDuMois(
   const enFranchise = emetteurDe(faits, new Date(), mois).enFranchise;
 
   if (brouillons.length === 0) return null;
+  const enCours = (b: BrouillonDeFacture) => brouillonEnregistrePour(faits, b.mois, b.clientNom);
 
   function emettre(b: BrouillonDeFacture): void {
     // Appelée en franchise seulement (voir le bouton) : la TVA de la facture y
@@ -1444,6 +1318,10 @@ function BrouillonDuMois(
     // même mois — et le livre ne s'efface pas.
     const couvert = numeroQuiCouvre(useFaits.getState().faits, b.mois, b.cle);
     if (couvert !== null) { signaler(`Ce mois est déjà facturé (${couvert}).`); return; }
+    if (brouillonEnregistrePour(useFaits.getState().faits, b.mois, b.clientNom) !== null) {
+      signaler('Un brouillon enregistré existe déjà pour ce client : reprends-le plutôt que d’en émettre une seconde.');
+      return;
+    }
     const suite = numeroSuivant(faits, { emiseLe: dateDuJour(), moisFacture: b.mois });
     if (suite.statut === 'refuse') { signaler(suite.motif); return; }
     ajouterRecette({
@@ -1526,7 +1404,22 @@ function BrouillonDuMois(
               * lignes — impossible ensuite à revoir ou à télécharger. Le
               * brouillon ouvre alors l'éditeur prérempli, où le taux se choisit.
               */}
-            {b.dejaEmise === null && enFranchise && (
+            {b.dejaEmise === null && enCours(b) !== null && (
+              <>
+                <p className={styles.dejaEmise}>
+                  Un brouillon enregistré existe déjà pour {b.clientNom}&nbsp;: « {enCours(b)?.libelle} »,{' '}
+                  <Montant>{eur(enCours(b)?.montant ?? euros(0))}</Montant>. Reprends-le plutôt que d’en émettre
+                  une seconde&nbsp;: ce mois serait facturé deux fois.
+                </p>
+                <span className={styles.actionsBrouillon}>
+                  <a className={styles.actionPrincipale}
+                    href={`#/facture/${sousRouteDuBrouillonEnregistre(enCours(b)?.id ?? '')}`}>
+                    Reprendre le brouillon
+                  </a>
+                </span>
+              </>
+            )}
+            {b.dejaEmise === null && enCours(b) === null && enFranchise && (
               <span className={styles.actionsBrouillon}>
                 <button type="button" className={styles.actionPrincipale}
                   onClick={() => emettre(b)}>
@@ -1538,7 +1431,7 @@ function BrouillonDuMois(
                 </a>
               </span>
             )}
-            {b.dejaEmise === null && !enFranchise && (
+            {b.dejaEmise === null && enCours(b) === null && !enFranchise && (
               <a className={styles.actionPrincipale} href={`#/facture/${sousRouteDuBrouillon(b)}`}>
                 Rédiger cette facture
               </a>

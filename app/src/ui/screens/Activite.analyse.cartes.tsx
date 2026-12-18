@@ -1,6 +1,6 @@
 import { useId, useMemo } from 'react';
 import { useFaits } from '../../state/store';
-import { dateDuJour } from '../../state/selecteurs';
+import { dateDuJour, moisCourant } from '../../state/selecteurs';
 import {
   type Anciennete, beneficeNetDeLAnnee, comparaisonAnPasse, encoursParAnciennete
 } from '../../state/selecteurs.analyse';
@@ -624,6 +624,7 @@ function CarteMissions(
 ) {
   const id = useId();
   const rapports = useMemo(() => (bornes === null ? [] : rapportParMissionEntre(faits, bornes.du, bornes.au)), [faits, bornes]);
+  const aVenir = bornes !== null && bornes.au >= moisCourant();
   const missions = new Map(faits.missions.map((m) => [m.id, m]));
   let rang = 0;
   const avatar = (missionId: string): string => {
@@ -636,7 +637,13 @@ function CarteMissions(
     <section className={st.carte} aria-labelledby={`${id}-titre`}>
       <div className={st.entete}>
         <h2 id={`${id}-titre`} className={st.titreCarte}>Rentabilité par mission</h2>
-        {!telephone && <p className={st.indication}>au planning, de la mieux payée à la moins bien</p>}
+        {/* La base se dit, téléphone compris : sur l'exercice en cours, les jours
+            comptent le planning jusqu'à décembre. « Réalisé » sur 28,5 j de la
+            Refonte contredisait les 15,5 j faits que l'onglet Missions affiche
+            le même jour — deux nombres justes, dont un mal nommé. */}
+        <p className={st.indication}>
+          au planning, {libelle}{aVenir ? ', mois à venir compris' : ''}{!telephone && ' — de la mieux payée à la moins bien'}
+        </p>
       </div>
       {rapports.length === 0
         ? <p className={st.indication}>Aucune journée au planning sur la période ({libelle}).</p>
@@ -663,7 +670,7 @@ function CarteMissions(
                 <caption className={st.horsEcran}>Missions, {libelle}, de la mieux à la moins bien rémunérée par journée</caption>
                 <thead>
                   <tr><th scope="col">Mission</th><th scope="col" className={st.d}>Jours</th>
-                    <th scope="col" className={st.d}>Réalisé</th><th scope="col" className={st.d}>Par jour</th>
+                    <th scope="col" className={st.d}>Au planning</th><th scope="col" className={st.d}>Par jour</th>
                     <th scope="col" style={{ paddingLeft: 16 }}>Part du temps</th></tr>
                 </thead>
                 <tbody>

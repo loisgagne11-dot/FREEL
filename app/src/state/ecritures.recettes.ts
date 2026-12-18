@@ -96,7 +96,10 @@ export function rattacherAuMois(id: string, mois: Mois): string | null {
 }
 
 /** Ce qu'un brouillon garde de la rédaction : tout, sauf la date et le numéro. */
-export type SaisieBrouillon = Pick<Recette, 'clientNom' | 'libelle' | 'montant' | 'tvaCollectee' | 'lignes' | 'referenceCommande'>;
+/* `moisFacture` depuis le lot 70 : un brouillon repris de « La facture du mois »
+   garde son mois, et le facturier sait alors que ce mois a déjà sa facture en
+   cours — sans lui, il proposait d'en émettre une seconde à côté. */
+export type SaisieBrouillon = Pick<Recette, 'clientNom' | 'libelle' | 'montant' | 'tvaCollectee' | 'lignes' | 'referenceCommande' | 'moisFacture'>;
 
 /**
  * Enregistre la rédaction en BROUILLON — crée-le (`id` nul) ou remplace-le.

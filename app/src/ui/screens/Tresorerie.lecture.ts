@@ -66,10 +66,12 @@ export const NOM_LIGNE_DU: Readonly<Record<LigneDuDu['cle'], string>> = {
  * novembre.
  */
 export function detailDeLaLigne(l: LigneDuDu, aujourdhui: DateISO): string {
+  // Un jour inconnu se dit par son mois : « le 30 juin » serait une date inventée.
+  const jourOuMois = (d: DateISO): string => (l.jourInconnu ? `en ${moisSeul(d)}` : `le ${jourEtMoisLong(d, aujourdhui)}`);
   const quand = l.prochaine === null || l.prochaine.startsWith('9999') ? null
     // Un retard se dit par un signe ET un mot, jamais par la couleur seule.
-    : l.prochaine < aujourdhui ? `▲ était à payer le ${jourEtMoisLong(l.prochaine, aujourdhui)}`
-      : `à payer le ${jourEtMoisLong(l.prochaine, aujourdhui)}`;
+    : l.prochaine < aujourdhui ? `▲ était à payer ${jourOuMois(l.prochaine)}`
+      : `à payer ${jourOuMois(l.prochaine)}`;
   const avec = (base: string): string => (quand === null ? base : `${base} · ${quand}`);
   switch (l.cle) {
     case 'urssaf':
@@ -83,7 +85,7 @@ export function detailDeLaLigne(l: LigneDuDu, aujourdhui: DateISO): string {
       if (l.montant <= 0) return 'Rien à reverser';
       return quand === null
         ? (l.autoliquidee ? 'Sur un achat hors de France' : 'Collectée sur tes factures')
-        : `${l.autoliquidee ? 'Sur un achat hors de France' : 'Collectée sur tes factures'} · ${quand.replace(/^à payer le /u, '')}`;
+        : `${l.autoliquidee ? 'Sur un achat hors de France' : 'Collectée sur tes factures'} · ${quand.replace(/^à payer (le )?/u, '')}`;
     case 'cfe':
       if (l.douziemesCfe !== null) return avec(`◇ ${l.douziemesCfe}/12 de l’avis de l’an passé`);
       if (l.cfeDueSansReference && l.montant <= 0) return '◇ Due cette année · rien de côté avant l’avis de novembre';

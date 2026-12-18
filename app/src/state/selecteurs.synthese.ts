@@ -182,19 +182,47 @@ function estEchue(e: Etape, aujourdhui: DateISO): boolean {
   return e.limite.statut === 'refuse' ? `${e.mois}-01` <= aujourdhui : e.limite.valeur <= aujourdhui;
 }
 
-/** La prochaine déclaration à faire : la première dont la déclaration n'est ni faite ni déposée. */
-export function prochaineDeclaration(obligations: readonly Obligation[]): Obligation | null {
+/**
+ * La prochaine déclaration à faire, et à part celles dont le jour manque.
+ *
+ * « La prochaine » se choisit parmi les étapes DATÉES : une limite refusée
+ * (le jour de dépôt d'une CA3 dépend de l'initiale du nom, non saisi) n'a pas
+ * de place dans un ordre de dates. Elle se rangeait à la fin de son mois, et la
+ * démonstration au 10 juin annonçait « ≈ 14 € de TVA sur un achat hors de
+ * France » comme la prochaine déclaration, au lieu de l'URSSAF du trimestre
+ * (≈ 1 970 €, le 31 juillet) — le seul montant qui pèse. Une étape sans date
+ * se signale à côté, elle ne prend pas la place d'une autre ; si aucune n'est
+ * datée, la première sans date reste « la prochaine » plutôt que « rien à
+ * déclarer ».
+ */
+export interface ProchainesDeclarations {
+  readonly prochaine: Obligation | null;
+  /** Les déclarations à faire dont la date limite est inconnue, hors `prochaine`. */
+  readonly sansDate: readonly Obligation[];
+}
+
+export function prochainesDeclarations(obligations: readonly Obligation[]): ProchainesDeclarations {
   const aFaire = obligations
     .filter((o) => DOSSIERS_DECLARES.has(o.dossier) && o.declaration !== undefined
-      && (o.declaration.etat === 'a_venir' || o.declaration.etat === 'a_faire' || o.declaration.etat === 'en_retard'))
+      && (o.declaration.etat === 'a_venir' || o.declaration.etat === 'a_faire' || o.declaration.etat === 'en_retard'));
+  const limite = (o: Obligation) => (o.declaration as NonNullable<Obligation['declaration']>).limite;
+  const datees = aFaire
+    .filter((o) => limite(o).statut !== 'refuse')
     .sort((a, b) => {
-      const da = a.declaration as NonNullable<Obligation['declaration']>;
-      const db = b.declaration as NonNullable<Obligation['declaration']>;
-      const la = da.limite.statut === 'refuse' ? `${da.mois}-99` : da.limite.valeur;
-      const lb = db.limite.statut === 'refuse' ? `${db.mois}-99` : db.limite.valeur;
-      return la < lb ? -1 : la > lb ? 1 : 0;
+      const la = limite(a), lb = limite(b);
+      const da = la.statut === 'refuse' ? '' : la.valeur;
+      const db = lb.statut === 'refuse' ? '' : lb.valeur;
+      return da < db ? -1 : da > db ? 1 : 0;
     });
-  return aFaire[0] ?? null;
+  const sansDate = aFaire
+    .filter((o) => limite(o).statut === 'refuse')
+    .sort((a, b) => {
+      const ma = (a.declaration as NonNullable<Obligation['declaration']>).mois;
+      const mb = (b.declaration as NonNullable<Obligation['declaration']>).mois;
+      return ma < mb ? -1 : ma > mb ? 1 : 0;
+    });
+  const prochaine = datees[0] ?? sansDate[0] ?? null;
+  return { prochaine, sansDate: sansDate.filter((o) => o !== prochaine) };
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -235,6 +263,7 @@ export interface Synthese {
   /** Le même, ramené au mois sur les seuls mois entiers. */
   readonly parMoisAnnee: Resolution<ParMois>;
   readonly prochaineDeclaration: Obligation | null;
+  readonly declarationsSansDate: readonly Obligation[];
   readonly declarations: EtatDesDeclarations | null;
   readonly caParMois: readonly MoisRealiseEncaisse[];
   readonly comparaison: Resolution<ComparaisonAnPasse>;
@@ -336,6 +365,7 @@ export function synthese(faits: Faits, maintenant: Date = new Date()): Synthese 
     : beneficeNetEntre(faits, duAnnee, m0, maintenant);
 
   const obligations = obligationsEntre(faits, '1970-01-01' as DateISO, `${annee + 1}-12-31` as DateISO, aujourdhui);
+  const prochaines = prochainesDeclarations(obligations);
 
   return {
     aujourdhui,
@@ -347,7 +377,8 @@ export function synthese(faits: Faits, maintenant: Date = new Date()): Synthese 
     projete,
     resteADate,
     parMoisAnnee,
-    prochaineDeclaration: prochaineDeclaration(obligations),
+    prochaineDeclaration: prochaines.prochaine,
+    declarationsSansDate: prochaines.sansDate,
     declarations: etatDesDeclarations(obligations, aujourdhui),
     caParMois: re.mois,
     comparaison,

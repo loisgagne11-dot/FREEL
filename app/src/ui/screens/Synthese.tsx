@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from 'react';
+import { useEffect, useMemo, type ReactNode } from 'react';
 import type { Mois } from '../../domain/types';
 import { useFaits } from '../../state/store';
 import {
@@ -27,6 +27,7 @@ import st from './Synthese.module.css';
 export function Synthese() {
   const faits = useFaits((e) => e.faits);
   const s = useMemo(() => synthese(faits), [faits]);
+  useEffect(imprimerEnCalme, []);
   return (
     <div className={st.page} data-page="synthese">
       <Greet
@@ -63,6 +64,35 @@ export function Synthese() {
       <CarteDeuxAns s={s} />
     </div>
   );
+}
+
+/**
+ * Le papier en thème Calme, quel que soit celui de l'écran : la page tendue à
+ * un banquier imprimait les verts pâles de Nuit, les pistes de jauge
+ * transparentes de Sombre — clairs sur fond sombre à l'écran, ils
+ * disparaissaient sur le blanc du papier. Le thème se change le temps de
+ * l'impression et se rend après ; les jetons restent ceux du thème, rien n'est
+ * recopié en dur dans la feuille d'impression.
+ */
+function imprimerEnCalme(): () => void {
+  const racine = document.documentElement;
+  let avant: string | null = null;
+  const debut = (): void => {
+    avant = racine.getAttribute('data-theme');
+    racine.setAttribute('data-theme', 'calme');
+  };
+  const fin = (): void => {
+    if (avant === null) return;
+    racine.setAttribute('data-theme', avant);
+    avant = null;
+  };
+  window.addEventListener('beforeprint', debut);
+  window.addEventListener('afterprint', fin);
+  return () => {
+    window.removeEventListener('beforeprint', debut);
+    window.removeEventListener('afterprint', fin);
+    fin();
+  };
 }
 
 /* ---------- mise en mots ---------- */
@@ -188,7 +218,27 @@ function CarteDeclaration({ s }: { readonly s: ModeleSynthese }) {
       </p>
       {m !== null && m.statut === 'refuse' && <Motif>{m.motif}</Motif>}
       {limite !== undefined && limite.statut === 'refuse' && <Motif>Date à préciser&nbsp;: {limite.motif}</Motif>}
+      <SansDate liste={s.declarationsSansDate} />
     </Reponse>
+  );
+}
+
+/**
+ * Les déclarations dont le jour manque, en une ligne : elles ne sont pas « la
+ * prochaine », mais les taire laisserait croire qu'il n'y a rien d'autre.
+ * Leur motif complet vit aux Obligations, où il se corrige.
+ */
+function SansDate({ liste }: { readonly liste: ModeleSynthese['declarationsSansDate'] }) {
+  const [premiere] = liste;
+  if (premiere === undefined) return null;
+  const m = premiere.montant;
+  const autres = liste.length - 1;
+  return (
+    <p className={st.p}>
+      Date à préciser&nbsp;: {premiere.libelle}
+      {m !== null && m.statut !== 'refuse' && <> ({m.statut === 'hypothese' && <>≈&nbsp;</>}<Montant>{eur(m.valeur)}</Montant>)</>}
+      {autres > 0 && <>, et {autres} autre{autres > 1 ? 's' : ''}</>} · <a href="#/obligations">Obligations</a>
+    </p>
   );
 }
 
@@ -330,7 +380,11 @@ function CarteSolidite({ s }: { readonly s: ModeleSynthese }) {
   const franchise = s.seuils.find((l) => l.nom === 'franchise');
   return (
     <Carte titre="Ta solidité">
-      <div className={st.li}><span>Disponible aujourd’hui</span><b><Montant>{eur(s.disponible)}</Montant></b></div>
+      {/* Le nom du héros du Pilote, pour le même nombre (même source,
+          `etatPilote().tresorerie.dispo`) : « Disponible aujourd'hui » collait un
+          second nom sur un stock que le Pilote appelle autrement, et le nom
+          définitif attend l'arbitrage du propriétaire. */}
+      <div className={st.li}><span>Disponible</span><b><Montant>{eur(s.disponible)}</Montant></b></div>
       <div className={st.li}>
         <span>Tenable chaque mois</span>
         <b>{s.tenable.statut === 'refuse' ? '—' : <Montant>{eur(s.tenable.valeur)}</Montant>}</b>
@@ -375,7 +429,9 @@ function libelleDeLaLigne(l: LigneDesAnnees): ReactNode {
 
 function LigneAnnee({ l }: { readonly l: LigneDesAnnees }) {
   const r = l.resultat;
-  const environ = l.nature === 'projete' ? '≈ ' : '';
+  // Espace fine insécable : le « ≈ » colle à son montant, et la colonne garde
+  // les quelques pixels qui manquaient au téléphone.
+  const environ = l.nature === 'projete' ? '≈\u202f' : '';
   return (
     <tr className={l.nature === 'vision' ? st.total : undefined}>
       <th scope="row">{libelleDeLaLigne(l)}</th>

@@ -279,6 +279,12 @@ PR #420, en brouillon, branche `-lot70`. La session est la dernière de la lign�
   - `DetailDette` explique l'autoliquidation, par un libellé unique ;
   - le fond du champ d'impôt.
 - **Salutation du Pilote ✅ (af0a038)** : « Bonjour Camille — N choses à faire », N = les lignes de « À faire » (`lignesDuAFaire`, une source), comme la planche `indicateurs`.
+- **T6 ✅ (écarts du contrôle visuel)** : sept faux traités (F1 à F7 ; F4 n'était pas un double compte, mais un jour inventé). Côté laid : hachures lisibles dans les quatre thèmes, Synthèse à 390 et à l'impression, noms coupés, Obligations plus court, dépassement du versé marqué, détail du mois. Le Facturier tombe à 35,75 Ko grâce à l'extraction de `Facturier.relance`.
+  - **À arbitrer** :
+    - l'espace fine des milliers, peu visible en gras ;
+    - « Au planning » au lieu de « Réalisé » ;
+    - un brouillon sans mois qui bloque l'émission en un clic pour ce payeur.
+  - **Reste** : la ligne du dû date toute la provision de TVA à la limite la plus proche ; 2026-005 et 2026-006 sont émises avant le début de leur mission.
 - **Restes de T2, non bloquants** : ◇ sur la capacité moyenne quand un taux est `hypothese` ; « 0 € versés » au lieu d'« inconnu » pour un mois sans relevé ni saisie (d'avant le lot).
 - **P11, à soumettre au propriétaire** :
   - les noms de la vue semaine à 390 ;

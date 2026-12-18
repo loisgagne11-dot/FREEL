@@ -190,6 +190,8 @@ export interface EtatFacturier {
   readonly resteARentrer: Euros;
   /** La part de ce reste dont l'échéance est passée. */
   readonly enRetard: Euros;
+  /** Combien de factures font ce reste : le compteur du filtre « À encaisser ». */
+  readonly nombre: number;
   /** Encaissé sur la période — le seul chiffre qui compte pour l'URSSAF. */
   readonly encaisse: Euros;
   /**

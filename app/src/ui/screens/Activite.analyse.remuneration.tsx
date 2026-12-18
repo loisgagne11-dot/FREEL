@@ -268,6 +268,10 @@ function CarteCapacite(
                     <span className={tr.barreVerse}
                       style={{ height: `${Math.min(200, (v.verse / Math.max(1, v.capacite)) * 100)}%` }} />
                   )}
+                  {/* Le versé qui dépasse la capacité sortait de sa barre sans que
+                      rien ne marque où elle s'arrêtait : mars se lisait « versé
+                      dans la capacité ». Le trait la redessine par-dessus. */}
+                  {v.verse !== null && v.verse > v.capacite && v.capacite > 0 && <span className={rm.depasse} />}
                 </span>
               </span>
               <span className={i === indexCourant ? `${tr.moisCapacite} ${tr.moisCapaciteCourant}` : tr.moisCapacite}>
@@ -276,7 +280,7 @@ function CarteCapacite(
                     discret comme le reste de l'écran. */}
                 <span className={tr.horsEcran}>
                   {capitale(moisSeul(v.mois))} : <Montant>{eur(v.capacite)}</Montant> de capacité
-                  {v.verse === null ? ', mois à venir' : <>, <Montant>{eur(v.verse)}</Montant> versés — voir ses versements</>}
+                  {v.verse === null ? ', mois à venir' : <>, <Montant>{eur(v.verse)}</Montant> versés{v.verse > v.capacite ? ', au-delà de la capacité' : ''} — voir ses versements</>}
                 </span>
               </span>
             </>

@@ -120,10 +120,13 @@ export function GrapheFlux(
       : `. ${capitale(moisSeul(choisi.mois))} : ${enDeuxParts(partsChoisi.entrees, 's')} d’entrées, ${enDeuxParts(partsChoisi.charges, 'es')} de charges de l’activité`)
     + '. Les flèches choisissent le mois.';
 
-  // Quatre pixels au moins par morceau : un petit montant reste visible.
+  /* Quatre pixels au moins pour un morceau plein : un petit montant reste
+     visible. Huit pour un attendu : à quatre, la pastille hachurée des mois à
+     venir n'était qu'un trait — on n'y lisait plus le hachuré qui la dit
+     « attendue » (planche `synthese.html` : pastilles sous le CA à venir). */
   const hauteurs = (p: { readonly arrive: number; readonly attendu: number }) => ({
     arrive: p.arrive > 0 ? Math.max(p.arrive * echelle, 4) : 0,
-    attendu: p.attendu > 0 ? Math.max(p.attendu * echelle, 4) : 0
+    attendu: p.attendu > 0 ? Math.max(p.attendu * echelle, 8) : 0
   });
   /** Une barre en deux morceaux : l'arrivé contre l'axe, l'attendu au-delà. */
   const barre = (x: number, haut: boolean, p: { readonly arrive: number; readonly attendu: number }, fort: boolean): ReactNode => {
@@ -203,7 +206,10 @@ export function GrapheFlux(
               <g key={m.mois} data-mois={m.mois}>
                 {barre(x, true, p.entrees, fort)}
                 {barre(x, false, p.charges, fort)}
-                {fort && (
+                {/* Au téléphone, une colonne fait 25 px et « +3,6 k€ » en prend
+                    45 : l'étiquette débordait sur les mois voisins. La phrase
+                    sous le graphe dit déjà les deux montants du mois choisi. */}
+                {fort && !etroit && (
                   <>
                     <text className={tr.valeurBarre} x={x + 7} y={zero - 10 - Math.max(he.arrive + he.attendu, 4)} textAnchor="middle" data-montant="">
                       +{enKiloEuros(te)}

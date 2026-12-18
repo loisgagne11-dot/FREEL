@@ -34,7 +34,7 @@ import { useId, useMemo, useState } from 'react';
 import { useFaits } from '../../state/store';
 import { dateDuJour } from '../../state/selecteurs';
 import { ajouterRecette, emettreBrouillon, enregistrerBrouillon } from '../../state/ecritures.recettes';
-import { numeroQuiCouvre } from '../../state/selecteurs.brouillon';
+import { brouillonEnregistrePour, numeroQuiCouvre } from '../../state/selecteurs.brouillon';
 import {
   brouillonsDeFacture, destinataireDe, emetteurDe, etatFacture, numeroSuivant
 } from '../../state/selecteurs.facture';
@@ -227,7 +227,8 @@ export function NouvelleFacture(
     montant: etat.totaux.totalHt,
     tvaCollectee: etat.totaux.totalTva,
     lignes: lignesAConserver(facture),
-    referenceCommande: referenceCommande.trim() === '' ? null : referenceCommande.trim()
+    referenceCommande: referenceCommande.trim() === '' ? null : referenceCommande.trim(),
+    ...(moisFacture === null ? {} : { moisFacture })
   });
 
   /*
@@ -251,6 +252,15 @@ export function NouvelleFacture(
       if (couvert !== null) {
         setGarde(`Ce mois est déjà facturé (${couvert}) : une seconde facture le compterait deux fois. `
           + 'Si elle existe vraiment, rédige-la depuis « Nouveau › Facture ».');
+        return;
+      }
+      /* Le second chemin d'émission tient la même règle que le facturier : un
+         brouillon ENREGISTRÉ pour ce payeur porte peut-être déjà ce mois. Sans
+         elle, l'adresse `brouillon:` (un favori, la clôture) émettait à côté. */
+      const enCours = brouillonEnregistrePour(useFaits.getState().faits, depuisBrouillon.mois, repris.clientNom);
+      if (enCours !== null && enCours.id !== idBrouillon) {
+        setGarde(`Un brouillon enregistré existe déjà pour ${repris.clientNom} (« ${enCours.libelle} ») : `
+          + 'reprends-le depuis tes factures, filtre « Brouillons », plutôt que d’en émettre une seconde.');
         return;
       }
     }
