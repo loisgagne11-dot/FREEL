@@ -39,7 +39,7 @@ describe('le carnet signé', () => {
 
   /* Une mission sans fin compte pour rien, mais se NOMME : la taire ferait lire
      un carnet complet ; la compter pour zéro, une mission soldée. */
-  it('nomme la mission sans fin fixée au lieu de la compter pour zéro', () => {
+  it('nomme la mission sans date de fin au lieu de la compter pour zéro', () => {
     const carnet = carnetSigne([
       { statut: 'active', nom: 'Bornée', tjm: euros(500), reste: publie(4) },
       { statut: 'active', nom: 'Ouverte', tjm: euros(500), reste: { statut: 'refuse', motif: SANS_FIN_FIXEE } }
@@ -75,7 +75,7 @@ describe('le reste à produire d’une mission signée', () => {
       .toMatchObject({ statut: 'publie', valeur: 8 });
   });
 
-  it('se dit « sans fin fixée », sans aucun nombre, sans volume ni fin', () => {
+  it('se dit « sans date de fin », sans aucun nombre, sans volume ni fin', () => {
     expect(resteAProduire(mission({ fin: null }), 40, 200, AUJOURDHUI))
       .toEqual({ statut: 'refuse', motif: SANS_FIN_FIXEE });
   });
@@ -155,7 +155,7 @@ describe('l’échéance d’un contrat reconduit', () => {
   });
 });
 
-/** « Couvert jusqu'au 31 juillet », « Couvert, sans fin fixée », « Rien de signé ». */
+/** « Couvert jusqu'au 31 juillet », « Couvert, sans date de fin », « Rien de signé ». */
 describe('la fin de visibilité', () => {
   it('est la plus tardive des échéances signées, prospects ignorés', () => {
     const v = finDeVisibilite([
@@ -166,7 +166,7 @@ describe('la fin de visibilité', () => {
     expect(v).toMatchObject({ type: 'date', date: '2026-07-31', jours: 51, missionId: 'b', aPreparer: true });
   });
 
-  it('dit « sans fin fixée » dès qu’une mission signée n’a pas de fin', () => {
+  it('dit « sans date de fin » dès qu’une mission signée n’a pas de fin', () => {
     const v = finDeVisibilite([mission({ id: 'a' }), mission({ id: 'b', fin: null, joursCommandes: 40 })], AUJOURDHUI);
     expect(v).toEqual({ type: 'sans_fin', missions: ['b'] });
   });

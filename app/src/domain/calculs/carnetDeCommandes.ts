@@ -41,7 +41,7 @@ export {
 };
 
 /** Le motif d'une mission signée dont le reste ne se dit pas en jours. */
-export const SANS_FIN_FIXEE = 'sans fin fixée';
+export const SANS_FIN_FIXEE = 'sans date de fin';
 
 /**
  * Ce qu'il reste à produire d'une mission signée, en jours.
@@ -49,7 +49,7 @@ export const SANS_FIN_FIXEE = 'sans fin fixée';
  * Le volume commandé l'emporte quand il est connu : c'est ce que le client a
  * signé, et le planning ne dit que ce qu'on a prévu d'en faire. Sans volume,
  * ce sont les jours planifiés d'aujourd'hui à l'échéance. Sans volume ni fin,
- * rien ne borne la mission : elle se dit « sans fin fixée », et aucun nombre
+ * rien ne borne la mission : elle se dit « sans date de fin », et aucun nombre
  * n'est inventé — compter zéro la ferait passer pour soldée, compter le
  * planning jusqu'à l'horizon donnerait un carnet qui dépend de la largeur de
  * l'écran.
