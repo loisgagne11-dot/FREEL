@@ -1357,6 +1357,25 @@ describe('Activité — les onglets suivent l’adresse', () => {
     await vi.waitFor(() => expect(onMois).toHaveBeenCalledWith('2026-03'));
   });
 
+  /*
+   * Lot 74 : la carte de clôture du Pilote, du 1ᵉʳ au 5, vise le mois qui
+   * vient de finir. L'onglet ouvrait sur le mois en cours : on aurait clôturé
+   * décembre en croyant finir novembre.
+   */
+  it('ouvre la clôture du mois visé, puis rend l’adresse de l’onglet', async () => {
+    window.location.hash = '#/activite/cloture-2026-11';
+    render(<Activite />);
+    expect(screen.getByRole('heading', { level: 1, name: /Clôturer novembre 2026/u })).toBeTruthy();
+    await vi.waitFor(() => expect(window.location.hash).toBe('#/activite/cloture'));
+    cleanup();
+
+    // Le mois visé est celui de l'application.
+    window.location.hash = '#/activite/cloture-2026-11';
+    const onMois = vi.fn();
+    render(<Activite mois={mois('2026-12')} onMois={onMois} />);
+    await vi.waitFor(() => expect(onMois).toHaveBeenCalledWith('2026-11'));
+  });
+
   it('ignore une adresse de planning qui ne vise aucun mois', async () => {
     window.location.hash = '#/activite/planning-2026-13';
     render(<Activite />);

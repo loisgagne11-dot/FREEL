@@ -57,63 +57,68 @@ export function CaseTonAnnee() {
         <h2 id="case-annee" className={styles.titre}>Ton année</h2>
         <a className={an.pilule} href="#/activite/analyse">Analyse</a>
       </div>
-      <div className={an.quatre}>
+      <div className={an.colonnes}>
         <div>
-          <p className={styles.lab}>CA encaissé</p>
-          <p className={an.v}><Montant>{eur(a.encaisse)}</Montant><span className={an.base}>HT</span></p>
-          <p className={an.note}>{periode}</p>
+          <div className={an.quatre}>
+            <div>
+              <p className={styles.lab}>CA encaissé</p>
+              <p className={an.v}><Montant>{eur(a.encaisse)}</Montant><span className={an.base}>HT</span></p>
+              <p className={an.note}>{periode}</p>
+            </div>
+            <div>
+              <p className={styles.lab}>CA projeté au 31/12</p>
+              <p className={an.v}>≈&nbsp;<Montant>{eur(a.projete)}</Montant><span className={an.base}>HT</span></p>
+              <p className={an.note}>+ factures envoyées et planning signé</p>
+            </div>
+            <div>
+              <p className={styles.lab}>{avantImpot ? 'Résultat net avant impôt' : 'Résultat net après impôt'}</p>
+              {net.statut === 'refuse'
+                ? <p className={an.note}>{net.motif}</p>
+                : (
+                  <>
+                    <p className={`${an.v} ${an.vert}`}><Montant>{eur(net.valeur.composition.benefice)}</Montant></p>
+                    <p className={an.note}>
+                      à ce jour, tout payé
+                      {net.statut === 'hypothese' && <> · <span className={an.estime}>◇ Estimé</span></>}
+                    </p>
+                  </>
+                )}
+            </div>
+            <div>
+              <p className={styles.lab}>Projeté au 31/12</p>
+              {projete.statut === 'refuse'
+                ? <p className={an.note}>{projete.motif}</p>
+                : (
+                  <>
+                    <p className={`${an.v} ${an.vert}`}>≈&nbsp;<Montant>{eur(centaine(projete.valeur.composition.benefice))}</Montant></p>
+                    <p className={an.note}>
+                      <span className={an.estime}>◇ Estimé</span>
+                      {projete.valeur.cfeSansAvis && cfeDue && <> · sans la CFE {a.annee}</>}
+                      {projete.valeur.avantImpot !== null && ' · avant impôt'}
+                    </p>
+                  </>
+                )}
+            </div>
+          </div>
+          <AnPasse comparaison={comparaison} date={date} />
         </div>
-        <div>
-          <p className={styles.lab}>CA projeté au 31/12</p>
-          <p className={an.v}>≈&nbsp;<Montant>{eur(a.projete)}</Montant><span className={an.base}>HT</span></p>
-          <p className={an.note}>+ factures envoyées et planning signé</p>
-        </div>
-        <div>
-          <p className={styles.lab}>{avantImpot ? 'Résultat net avant impôt' : 'Résultat net après impôt'}</p>
-          {net.statut === 'refuse'
-            ? <p className={an.note}>{net.motif}</p>
-            : (
-              <>
-                <p className={`${an.v} ${an.vert}`}><Montant>{eur(net.valeur.composition.benefice)}</Montant></p>
-                <p className={an.note}>
-                  à ce jour, tout payé
-                  {net.statut === 'hypothese' && <> · <span className={an.estime}>◇ Estimé</span></>}
-                </p>
-              </>
-            )}
-        </div>
-        <div>
-          <p className={styles.lab}>Projeté au 31/12</p>
-          {projete.statut === 'refuse'
-            ? <p className={an.note}>{projete.motif}</p>
-            : (
-              <>
-                <p className={`${an.v} ${an.vert}`}>≈&nbsp;<Montant>{eur(centaine(projete.valeur.composition.benefice))}</Montant></p>
-                <p className={an.note}>
-                  <span className={an.estime}>◇ Estimé</span>
-                  {projete.valeur.cfeSansAvis && cfeDue && <> · sans la CFE {a.annee}</>}
-                  {projete.valeur.avantImpot !== null && ' · avant impôt'}
-                </p>
-              </>
-            )}
-        </div>
-      </div>
-      <AnPasse comparaison={comparaison} date={date} />
 
-      <div className={styles.sep} />
-      <div className={styles.occ}>
-        <p className={styles.lab}>Occupation sur l’année</p>
-        <p className={an.taux}>{occ.taux === null ? '—' : `${Math.round(occ.taux * 100)} %`}</p>
+        <div className={an.activite}>
+          <div className={styles.occ}>
+            <p className={styles.lab}>Occupation sur l’année</p>
+            <p className={an.taux}>{occ.taux === null ? '—' : `${Math.round(occ.taux * 100)} %`}</p>
+          </div>
+          <p className={an.note}>
+            {occ.taux === null ? 'Aucun jour ouvré encore.' : `${periode} · ${formaterJours(occ.travailles)} j sur ${formaterJours(occ.ouvrables)} j ouvrés`}
+          </p>
+          <Capacite o={o} avenir={suivante !== null} />
+          <p className={styles.texte}>
+            {titreDuCarnet(a.visibilite, a.aujourdhui).replace(/\.$/, '')}
+            {o.part !== null && ` · ${Math.round(o.part * 100)} % de la capacité ${suivante === null ? 'faite ou signée' : 'signée'}`}
+            {o.depuis !== null && ` · depuis ${moisEtAnnee(o.depuis)}, repos au prorata`}
+          </p>
+        </div>
       </div>
-      <p className={an.note}>
-        {occ.taux === null ? 'Aucun jour ouvré encore.' : `${periode} · ${formaterJours(occ.travailles)} j sur ${formaterJours(occ.ouvrables)} j ouvrés`}
-      </p>
-      <Capacite o={o} avenir={suivante !== null} />
-      <p className={styles.texte}>
-        {titreDuCarnet(a.visibilite, a.aujourdhui).replace(/\.$/, '')}
-        {o.part !== null && ` · ${Math.round(o.part * 100)} % de la capacité ${suivante === null ? 'faite ou signée' : 'signée'}`}
-        {o.depuis !== null && ` · depuis ${moisEtAnnee(o.depuis)}, repos au prorata`}
-      </p>
     </section>
   );
 }

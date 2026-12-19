@@ -95,31 +95,77 @@ describe('la salutation', () => {
     render(<ATraiter sujets={[]} />);
     expect(screen.getByText(/Rien ne réclame ton attention/)).toBeTruthy();
   });
+
+  /*
+   * La plus urgente d'abord (audit du 19/12) : trois lignes en vue, le reste
+   * replié. Si le tri sautait, un retard donné en dernier par les sujets
+   * finirait dans le repli, sous une information — la décision qui coûte se
+   * cacherait derrière celle qui peut attendre. À gravité égale, l'ordre des
+   * sujets est gardé.
+   */
+  it('met la plus urgente en tête, et garde l’ordre des sujets à gravité égale', () => {
+    render(<ATraiter sujets={[
+      { id: 'bareme-a-verifier', ecran: 'reglages', gravite: 'information', nombre: 1, donnees: { verifieLe: '2026-01' } },
+      { id: 'livre-recettes-incomplet', ecran: 'factures', gravite: 'a_faire', nombre: 2, donnees: {} },
+      { id: 'plafond-micro', ecran: 'argent', gravite: 'a_faire', nombre: 1, donnees: { ca: 70000, plafond: 77700, depasse: false } },
+      { id: 'aucune-echeance', ecran: 'obligations', gravite: 'retard', nombre: 1, donnees: {} }
+    ] as never} />);
+    const carte = screen.getByRole('heading', { name: /À faire/ }).closest('section') as HTMLElement;
+    const enVue = Array.from(carte.querySelectorAll(':scope > ul > li')).map((li) => li.textContent ?? '');
+    expect(enVue).toHaveLength(3);
+    expect(enVue[0]).toMatch(/^Aucune échéance enregistrée/u);
+    expect(enVue[1]).toMatch(/^2 recettes sans mode de règlement/u);
+    expect(enVue[2]).toMatch(/^Plafond du régime micro proche/u);
+    const repli = carte.querySelector('details') as HTMLDetailsElement;
+    expect(repli.querySelector('summary')?.textContent).toBe('Une autre décision');
+    expect(repli.textContent).toMatch(/Barème à revérifier/u);
+  });
 });
 
 /**
- * LE PILOTE EN QUATRE RÉPONSES (lot 52).
+ * LE PILOTE PAR QUESTIONS (lot 74, audit du 19/12).
  *
- * Le chiffre qui décide, seul en tête ; puis douze mois, activité, échéances,
- * à faire. Le flux du mois, la santé et les actions rapides n'y sont plus : ils
- * ont une place ailleurs (`AUDIT-GRAPHES-ET-INDICATEURS`, lot 52), et un test
- * dit qu'ils ne reviennent pas par la fenêtre.
+ * Que dois-je faire, combien puis-je me verser, vais-je tenir, où en est le
+ * mois — puis ton année. « À faire » était la dernière case, à 1 253 px du
+ * haut ; « À déclarer, à payer », qui en redisait les lignes, est parti. Le
+ * flux du mois, la santé et les actions rapides n'y reviennent pas (lot 52).
  */
 describe('la composition du Pilote', () => {
-  it('met le chiffre en tête, puis les cinq cases, dans cet ordre', async () => {
+  it('pose « À faire » en tête, puis ce mois-ci, douze mois, la semaine et ton année', async () => {
     semer();
     render(<Pilote />);
     await screen.findByRole('heading', { name: /À faire/ });
     await screen.findByRole('heading', { name: 'Ton année' });
     const ordre = (await screen.findAllByRole('heading', { level: 2 })).map((h) => h.textContent ?? '');
     expect(ordre.map((x) => x.replace(/\d+ à traiter/u, '').trim())).toEqual([
-      'Disponible',
+      'À faire',
+      'Te verser, ce mois-ci',
       'Ton disponible, douze mois devant',
-      'Ton année',
-      'À déclarer, à payer',
       'Cette semaine',
-      'À faire'
+      'Ton année'
     ]);
+    expect(screen.queryByRole('heading', { name: 'À déclarer, à payer' })).toBeNull();
+    // Ce qui vient est à un lien : Obligations.
+    expect(screen.getByRole('link', { name: 'Échéances' }).getAttribute('href')).toBe('#/obligations');
+  });
+
+  /* La clôture du mois, du 25 au 5 (action 8 de l'audit) : du 1ᵉʳ au 5, c'est
+     le mois PRÉCÉDENT qui se clôture, et le lien y mène. */
+  it('montre la clôture du 25 au 5, sur le bon mois, et pas le reste du temps', async () => {
+    vi.setSystemTime(new Date('2026-12-03T09:00:00Z'));
+    semer();
+    render(<Pilote />);
+    const titre = await screen.findByRole('heading', { name: 'Clôturer novembre 2026' });
+    const carte = titre.closest('section') as HTMLElement;
+    expect(within(carte).getByRole('link', { name: 'Ouvrir' }).getAttribute('href')).toBe('#/activite/cloture-2026-11');
+    expect(carte.textContent).toMatch(/Journées.*Comptes rendus.*Factures.*Déclaration/u);
+    cleanup();
+
+    vi.setSystemTime(new Date('2026-12-15T09:00:00Z'));
+    semer();
+    render(<Pilote />);
+    await screen.findByRole('heading', { name: 'Ton année' });
+    expect(screen.queryByRole('heading', { name: /^Clôturer/u })).toBeNull();
   });
 
   /* La salutation et le compteur de « À faire » disent le même nombre : les
@@ -217,22 +263,23 @@ describe('la composition du Pilote', () => {
     } finally { vi.unstubAllGlobals(); }
   });
 
-  it('ouvre la composition du versable depuis le lien sous le découpage', async () => {
+  it('ouvre la composition du versable depuis le détail replié', async () => {
     semer();
     render(<Pilote />);
-    fireEvent.click(screen.getByRole('button', { name: /D’où vient ce que tu peux te verser/ }));
+    const repli = screen.getByText('Ce que contient ton solde').closest('details') as HTMLDetailsElement;
+    // Replié : l'équation est un clic plus loin, pas retirée (décision 7).
+    expect(repli.open).toBe(false);
+    repli.open = true;
+    fireEvent.click(within(repli).getByRole('button', { name: 'Le détail, ligne à ligne' }));
     expect(await screen.findByRole('dialog')).toBeTruthy();
   });
 
-  /**
-   * LE BÉNÉFICE NET EST LE SOLDE MOINS CE QUI EST DÛ — et il mène à la Trésorerie.
-   *
-   * Le propriétaire lisait un solde qui ne bougeait pas ; le chiffre en tête
-   * est maintenant ce qui reste après les provisions, et il dit lesquelles : une
-   * ligne par provision, même à zéro. Une provision à zéro omise ne se
-   * distinguerait pas d'une provision oubliée.
+  /*
+   * Lot 74 : le chiffre héros est le versement tenable — ce qu'on peut se
+   * verser chaque mois —, et il mène à la Trésorerie. Le disponible (solde
+   * moins les provisions) reste écrit, dans le détail replié.
    */
-  it('met en tête le solde moins les provisions, et mène à la Trésorerie', () => {
+  it('met en tête le tenable, mène à la Trésorerie, et garde le disponible dans le détail', async () => {
     semer({
       soldeInitial: euros(10_000), soldeInitialAu: dateISO('2026-01-01'), reserve: euros(1000),
       echeances: [{
@@ -240,9 +287,49 @@ describe('la composition du Pilote', () => {
       }] as unknown as Faits['echeances']
     });
     render(<Pilote />);
-    const lien = screen.getByRole('link', { name: /ouvrir la Trésorerie/ });
+    const lien = await screen.findByRole('link', { name: /par mois : ouvrir la Trésorerie/ });
     expect(lien.getAttribute('href')).toBe('#/tresorerie');
-    expect(lien.textContent?.replace(/\s/gu, '')).toMatch(/^8[  .,]?500/u);
+    const disponible = screen.getByText('Disponible, à toi').closest('li');
+    expect(disponible?.textContent?.replace(/\s/gu, '')).toMatch(/8[  .,]?500/u);
+    // Le plafond de ce mois-ci : le versable, réserve gardée — écrit hors du repli.
+    expect(screen.getByText(/ce mois-ci, en gardant ta réserve de/u).textContent?.replace(/\s/gu, '')).toMatch(/7[  .,]?500/u);
+  });
+
+  /*
+   * Deux montants, deux noms (lot 70, P2). « Tu peux te verser » est le nom du
+   * versable — la Trésorerie descend « du solde à ce que tu peux te verser ».
+   * Le tenable s'appelle « tenable chaque mois ». Un titre « Ce mois-ci, tu
+   * peux te verser » posé sur le tenable donnait le même verbe aux deux.
+   */
+  it('nomme le tenable « tenable chaque mois », et réserve « tu peux te verser » au plafond', async () => {
+    semer({ soldeInitial: euros(10_000), soldeInitialAu: dateISO('2026-01-01'), reserve: euros(1000) });
+    render(<Pilote />);
+    const heros = screen.getByRole('region', { name: 'Te verser, ce mois-ci' });
+    const lien = await within(heros).findByRole('link', { name: /par mois : ouvrir la Trésorerie/ });
+    const tenable = (lien.textContent ?? '').replace(/\s/gu, '');
+    expect(within(heros).getByText(/^tenable chaque mois/u)).toBeTruthy();
+    const plafond = within(heros).getByText(/^Tu peux te verser jusqu’à/u);
+    expect(plafond.textContent?.replace(/\s/gu, '')).toMatch(/9[  .,]?000/u);
+    expect(plafond.textContent?.replace(/\s/gu, '')).not.toContain(tenable);
+    // Hors du repli, le verbe ne s'attache à aucun autre montant de la carte.
+    expect(within(heros).queryAllByText(/tu peux te verser/iu).filter((n) => n.closest('details') === null)).toHaveLength(1);
+  });
+
+  /* Le solde se date : il venait d'un relevé vieux de dix-huit jours, et rien
+     ne le disait (audit du 19/12). */
+  it('date le solde du dernier relevé, et dit quand il est à mettre à jour', async () => {
+    const mouvement = (date: string) => ({ id: date, date, libelle: 'Virement', montant: 100 }) as unknown as Faits['mouvementsBancaires'][number];
+    // Huit jours : à mettre à jour. Sept : encore à jour — la borne même.
+    semer({ soldeInitial: euros(10_000), soldeInitialAu: dateISO('2026-01-01'), mouvementsBancaires: [mouvement('2026-06-02')] });
+    render(<Pilote />);
+    const ligne = screen.getByText(/Solde du compte/u, { selector: 'p' });
+    // Le relevé, et ce qui a été noté depuis : le solde n'est pas celui du relevé.
+    expect(ligne.textContent).toMatch(/d’après ton relevé du 2 juin 2026 et ce que tu as noté depuis/u);
+    expect(within(ligne).getByRole('link', { name: 'à mettre à jour' }).getAttribute('href')).toBe('#/tresorerie/releve');
+    cleanup();
+    semer({ soldeInitial: euros(10_000), soldeInitialAu: dateISO('2026-01-01'), mouvementsBancaires: [mouvement('2026-06-03')] });
+    render(<Pilote />);
+    expect(within(screen.getByText(/Solde du compte/u, { selector: 'p' })).queryByRole('link')).toBeNull();
   });
 
   it('liste chaque provision, même à zéro', () => {
@@ -427,21 +514,26 @@ describe('« À faire » : l’encours et la TVA prévue', () => {
   });
 });
 
-describe('« À déclarer, à payer » sur la démonstration, au 10 juin 2026', () => {
-  it('dit le montant estimé et que l’URSSAF est déclarable le 1ᵉʳ juillet', async () => {
+/*
+ * « À faire », la plus urgente d'abord, trois en vue (lot 74). Les autres sont
+ * repliées, pas coupées : dans la page, comptées par le compteur.
+ */
+describe('« À faire » sur la démonstration, au 10 juin 2026', () => {
+  it('montre trois décisions, replie les autres, et les compte toutes', async () => {
     const brut: unknown = JSON.parse(
       readFileSync(`${process.cwd()}/public/jeu-de-demonstration.json`, 'utf8')
     );
     useFaits.setState({ faits: completerFaits(brut) });
     render(<Pilote />);
-    const titre = await screen.findByRole('heading', { name: 'À déclarer, à payer' });
-    const cas = titre.closest('section');
-    expect(cas).not.toBeNull();
-    const texte = cas?.textContent ?? '';
-    expect(texte).toMatch(/URSSAF, T2 2026/u);
-    expect(texte).toMatch(/≈/u);
-    expect(texte).toMatch(/déclarable le 1ᵉʳ juillet/u);
-    expect(texte).toMatch(/jour à confirmer/u);
+    const titre = await screen.findByRole('heading', { name: /À faire.*\d+ à traiter/u });
+    const carte = titre.closest('section') as HTMLElement;
+    const n = Number(/(\d+) à traiter/u.exec(titre.textContent ?? '')?.[1]);
+    expect(n).toBeGreaterThan(3);
+    const repli = carte.querySelector('details') as HTMLDetailsElement;
+    expect(repli.open).toBe(false);
+    expect(within(repli).getByText(`${n - 3} autres décisions`)).toBeTruthy();
+    expect(carte.querySelectorAll('li').length).toBe(n);
+    expect(repli.querySelectorAll('li').length).toBe(n - 3);
   });
 });
 

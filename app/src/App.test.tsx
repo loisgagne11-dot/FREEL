@@ -143,7 +143,8 @@ describe('la navigation du lot 51', () => {
      dans l'Analyse (propriétaire, 6/12) : le flux n'a plus de commande de mois. */
   it('ni le Pilote ni le flux de la Trésorerie ne portent de commande de mois', async () => {
     await ouvrir('#/pilote');
-    await screen.findByRole('region', { name: /Disponible/ });
+    // Lot 74 : la carte du héros s'appelle par sa question, « Te verser, ce mois-ci ».
+    await screen.findByRole('region', { name: 'Te verser, ce mois-ci' });
     expect(screen.queryByRole('button', { name: 'Mois précédent' })).toBeNull();
     expect(screen.queryByRole('combobox', { name: 'Année' })).toBeNull();
 

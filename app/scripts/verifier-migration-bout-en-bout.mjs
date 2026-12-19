@@ -159,6 +159,10 @@ if (apres.faits) {
 
 console.log('\n💰 Affichage : les montants viennent des données, pas de constantes');
 const affichage = await page.evaluate(() => {
+  // Lot 74 : l'équation du solde est repliée sous « Ce que contient ton solde »,
+  // pas retirée. La déplier avant de lire : le contrôle porte sur les montants
+  // que l'écran tient, pas sur ce qu'il montre sans un clic.
+  document.querySelectorAll('details').forEach((d) => { d.open = true; });
   const texte = document.body.innerText;
   const nombres = [...texte.matchAll(/([\d  \s]+)\s*€/g)]
     .map((m) => Number(m[1].replace(/[  \s]/g, '')))

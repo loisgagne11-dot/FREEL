@@ -245,11 +245,20 @@ const VUES = [
      le premier passage a produit un chevron collé au montant comme une
      virgule, que rien d'autre qu'un œil ne pouvait voir. Le libellé est un
      motif — le nom du bouton commence par le montant. */
-  { hash: '#/pilote', nom: 'pilote-composition', handoff: 'pilote-composition', ouvrir: ['D’où vient ce que tu peux te verser'] },
+  // Lot 74 : « Te verser, ce mois-ci », son détail déplié — avant la composition, dont le
+  // volet resterait ouvert sur la vue suivante à la même adresse.
+  { hash: '#/pilote', nom: 'pilote-detail', deplier: true, attendre: 'text=Disponible, à toi' },
+  // Lot 74 : la composition s'ouvre depuis le détail replié de « Te verser, ce mois-ci ».
+  { hash: '#/pilote', nom: 'pilote-composition', handoff: 'pilote-composition', deplier: true, ouvrir: ['Le détail, ligne à ligne'] },
+  // Lot 74 : la clôture du mois sur le Pilote, du 25 au 5.
+  { hash: '#/pilote', nom: 'pilote-cloture', scene: 'clotureDuMois', attendre: '#case-cloture' },
   /* Le panneau s'ouvre par son adresse, comme l'action rapide et « + Nouveau »
      l'ouvrent : c'est le chemin que prend l'utilisateur, et il ne dépend pas de
-     la présence d'une facture en retard dans la démo. */
-  { hash: '#/pilote/encaissements', nom: 'pilote-encaissements', handoff: 'pilote-encaissements', recharger: true, attendre: 'text=Reste à encaisser' },
+     la présence d'une facture en retard dans la démo. Sans rechargement : le
+     panneau ouvert, l'adresse redevient `#/pilote`, et recharger CELLE-LÀ le
+     refermait — à 390 px, la vue n'était jamais prise (vu au lot 74, déjà vrai
+     au lot 73). */
+  { hash: '#/pilote/encaissements', nom: 'pilote-encaissements', handoff: 'pilote-encaissements', attendre: 'text=Reste à encaisser' },
   /* La Trésorerie se compare à `direction/tresorerie.html` (lot 49). Ses
      cartes arrivent à la demande : on attend la dernière, les seuils. */
   { hash: '#/tresorerie', nom: 'tresorerie', handoff: 'argent-tresorerie', attendre: 'h2:has-text("Tes seuils de l’année")' },
@@ -552,6 +561,8 @@ const faitsPlateforme = () => ({
 const SCENES = {
   avoir: () => ({ faits: faitsAvoir(), maintenant: '2026-06-10T09:00:00Z' }),
   plateforme: () => ({ faits: faitsPlateforme(), maintenant: '2026-06-10T09:00:00Z' }),
+  // Le 26 juin : la carte de clôture du Pilote s'affiche, sur juin.
+  clotureDuMois: () => ({ faits: JEU, maintenant: '2026-06-26T09:00:00Z' }),
   comparateurChiffre: () => ({ faits: faitsComparateur(), maintenant: '2026-06-10T09:00:00Z' }),
   enCours: () => ({ faits: faitsEnCours(), maintenant: MAINTENANT_EN_COURS }),
   declarer: () => ({ faits: faitsDeclarer(), maintenant: '2026-12-11T09:00:00Z' }),
@@ -853,6 +864,14 @@ for (const theme of THEMES) {
     }
 
     let ouverte = true;
+    /* `deplier` (lot 74) : ouvre les replis (`<details>`) avant de chercher un
+       bouton ou de photographier — l'équation de « Te verser, ce mois-ci » est repliée. */
+    if (vue.deplier === true) {
+      // Le repli naît avec le héros, qui attend la provision d'impôt.
+      await page.waitForSelector('details', { state: 'attached', timeout: 8000 }).catch(() => undefined);
+      await page.evaluate(() => document.querySelectorAll('details').forEach((d) => { d.open = true; }));
+      await page.waitForTimeout(200);
+    }
     for (const libelle of vue.ouvrir ?? []) {
       /*
        * LES ONGLETS PAR PRÉFIXE, LES BOUTONS PAR NOM EXACT D'ABORD.

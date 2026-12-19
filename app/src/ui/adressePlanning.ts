@@ -31,3 +31,23 @@ export function moisDuPlanningVise(sousRoute: string): Mois | null {
   const m = sousRoute.slice(PREFIXE.length);
   return /^\d{4}-(0[1-9]|1[0-2])$/u.test(m) ? m as Mois : null;
 }
+
+/*
+ * LA CLÔTURE D'UN MOIS (lot 74) : `#/activite/cloture-2026-11`. La carte du
+ * Pilote l'annonce du 25 au 5 ; du 1ᵉʳ au 5, le mois à clôturer est le
+ * précédent, et l'onglet ouvrait sur le mois en cours — on aurait clôturé
+ * décembre en croyant finir novembre. Même geste que le planning : l'écran
+ * pose le mois, puis l'adresse redevient celle de l'onglet.
+ */
+const PREFIXE_CLOTURE = 'cloture-';
+
+/** La sous-route d'Activité qui ouvre la clôture de ce mois. */
+export const sousRouteDeLaCloture = (m: Mois): string => `${PREFIXE_CLOTURE}${m}`;
+
+/** Le mois dont la clôture est visée, ou `null`. */
+export function moisDeLaClotureVisee(sousRoute: string): Mois | null {
+  if (!sousRoute.startsWith(PREFIXE_CLOTURE)) return null;
+  const m = sousRoute.slice(PREFIXE_CLOTURE.length);
+  return /^\d{4}-(0[1-9]|1[0-2])$/u.test(m) ? m as Mois : null;
+}
+

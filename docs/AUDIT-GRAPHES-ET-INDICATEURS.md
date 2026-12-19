@@ -1728,3 +1728,13 @@ ne pose que les règles de la lecture bancaire.
 | TVA due depuis le … | `seuilsDeLAnnee().seuils.assujettissementTva` (`depuisLe`) | La règle de la phrase de la Trésorerie, lue aussi par la Synthèse ; remplace les anneaux et la jauge au-delà de 100 % |
 | Impôt de ton activité (Simulateurs) | `impotDeLActiviteAuBareme` (surcroît d'impôt du foyer, décote, plafond du quotient, allègements), extrait du comparateur | Une seule règle pour le comparateur et le simulateur ; foyer lu par `foyerDe`, celui de la provision |
 
+
+## Lot 74 — Le Pilote par questions (19/12)
+
+| Nombre lu | Source | Remarque |
+|---|---|---|
+| Chiffre héros du Pilote : tenable chaque mois | `douzeMois(faits).versementTenable` et `moisContraignant` (la projection de la case « douze mois ») | Un seul tenable pour le héros et la courbe. Il remplace le disponible en tête : un montant qu'on ne peut pas prendre, la réserve en fait partie |
+| Plafond du mois : « Tu peux te verser jusqu'à … » | `etatPilote().tresorerie.versable` (disponible − réserve, jamais négatif) | Le nom du versable à la Trésorerie ; absent si le foyer est incomplet ou le disponible négatif |
+| Date du solde | dernier `mouvementsBancaires[].date` ; « à mettre à jour » au-delà de 7 jours | Le solde (`solde` → `soldeDerive`) est le relevé PLUS les faits notés depuis : la phrase le dit, « d'après ton relevé du … et ce que tu as noté depuis ». Sans relevé, le solde reste sans date plutôt qu'avec une date inventée |
+| Ordre d'« À faire » | gravité (retard 0, à faire 1, information 2) ; l'encours en retard au rang 0, le passage à la TVA prévu au rang 1 ; tri stable | Trois lignes en vue ; le compteur et la salutation comptent toutes les lignes |
+| Clôture du mois : étapes faites | `clotureDuMois(faits, mois, aujourdhui)` — la règle de l'onglet Clôture —, mois de `moisACloturer` (du 25 : le mois en cours ; jusqu'au 5 : le précédent) | « N étapes sur 4 » compte les étapes faites ; ✓ fait, ◇ à faire, ○ à venir, ▲ en retard, chaque signe doublé d'un mot pour le lecteur d'écran |

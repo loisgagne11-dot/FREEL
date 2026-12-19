@@ -30,7 +30,7 @@ import { decalerMois } from '../../domain/calculs/periode';
 import styles from './Activite.module.css';
 import { CongesATrancher } from './Activite.aTrancher';
 import { useRoute } from '../useRoute';
-import { moisDuPlanningVise, viseUnPlanning } from '../adressePlanning';
+import { moisDeLaClotureVisee, moisDuPlanningVise, viseUnPlanning } from '../adressePlanning';
 import { finDeVisibilite } from '../../domain/calculs/carnetDeCommandes.echeance';
 import { titreDuCarnet } from './Activite.missions.titre';
 
@@ -159,6 +159,7 @@ type Section = 'charge' | 'missions' | 'compte-rendu' | 'cloture' | 'analyse';
  */
 export function sectionDeLaRoute(sousRoute: string): Section {
   if (sousRoute.startsWith(PREFIXE_MISSION)) return 'missions';
+  if (moisDeLaClotureVisee(sousRoute) !== null) return 'cloture';
   switch (sousRoute) {
     case 'missions':
     case 'nouvelle-mission': return 'missions';
@@ -355,6 +356,15 @@ export function Activite({ mois: moisChoisi, onMois }: ProprietesActivite = {}) 
       document.scrollingElement?.scrollTo?.({ top: 0 });
     }
     window.location.replace('#/activite');
+  }, [routeIci, setMois]);
+  /* `#/activite/cloture-<AAAA-MM>` (lot 74) : la carte du Pilote, du 1ᵉʳ au 5,
+     vise la clôture du mois PRÉCÉDENT. Le mois se pose, puis l'adresse redevient
+     celle de l'onglet — le même geste que le planning. */
+  useEffect(() => {
+    const vise = moisDeLaClotureVisee(routeIci);
+    if (vise === null) return;
+    setMois(vise);
+    window.location.replace('#/activite/cloture');
   }, [routeIci, setMois]);
   /** La demi-journée qu'on est en train d'éditer, telle qu'on l'a cliquée. */
   const [aEditer, setAEditer] = useState<{

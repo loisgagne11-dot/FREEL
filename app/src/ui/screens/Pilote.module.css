@@ -86,6 +86,24 @@
   .carte { grid-column: 1 / -1; }
 }
 
+/* ---------- tête : « À faire » et « Ce mois-ci » (lot 74) ---------- */
+
+/* Les deux premières questions côte à côte au bureau : que dois-je faire, à
+   gauche et plus large ; combien puis-je me verser, à droite. Une colonne
+   sous 900 px, dans l'ordre du DOM — « À faire » d'abord. */
+.tete { display: grid; gap: 14px; align-items: start; min-width: 0; }
+@media (min-width: 901px) {
+  .tete { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 20px; }
+}
+.teteAFaire { min-width: 0; display: flex; }
+.teteAFaire > * { flex: 1 1 auto; min-width: 0; }
+/* La place d'« À faire » pendant que ses libellés arrivent. */
+.attenteAFaire {
+  min-height: 220px;
+  background: linear-gradient(160deg, var(--card-a), var(--card-b));
+  border: 1px solid var(--line); border-radius: var(--r);
+}
+
 /* ---------- à traiter ---------- */
 
 .compteur {
@@ -113,6 +131,23 @@
   margin: 12px 0 0;
   padding: 0;
 }
+
+/* L'en-tête d'« À faire » : le titre et son compteur, le lien vers ce qui vient. */
+.enteteAFaire { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.enteteAFaire .titreCarte { margin-bottom: 0; }
+.lienAFaire { flex: 0 0 auto; font-size: 13px; color: var(--green); text-decoration: none; }
+.lienAFaire:hover { text-decoration: underline; }
+.lienAFaire:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+/* Le repli des décisions au-delà de trois : un filet, puis la phrase qui ouvre. */
+.repliAFaire { border-top: 1px solid var(--line); }
+.repliAFaire > .sujets { margin-top: 0; }
+.repliAFaire > .sujets > .sujet:first-child { border-top: 1px solid var(--line); }
+/* Le chevron « › » est celui de tous les replis (`base.css`). */
+.repliAFaireTitre {
+  display: inline-flex; align-items: center; min-height: 44px;
+  font-size: 13px; font-weight: 600; color: var(--muted);
+}
+.repliAFaireTitre:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 4px; }
 
 /* Le titre de « À faire » a la grammaire des trois autres cases de la grille
    (lot 52) : le surtitre en petites capitales faisait de la quatrième case
