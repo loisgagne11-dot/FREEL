@@ -300,7 +300,12 @@ export function Facturier(
 
   function annuler(f: FactureSuivie<Recette>): void {
     const motif = annulerRecette(f.recette.id);
-    signaler(motif ?? `Avoir émis pour la facture ${f.recette.numero || 'sans numéro'}.`);
+    if (motif !== null) { signaler(motif); return; }
+    /* L'avoir a son numéro (lot 73) : le message le donne, c'est celui que le
+       client recevra. Celui d'une facture d'un autre logiciel n'en a pas ici. */
+    const avoir = useFaits.getState().faits.recettes.find((r) => r.annuleEcriture === f.recette.id);
+    const sien = avoir !== undefined && avoir.numero !== '' && avoir.numero !== f.recette.numero;
+    signaler(`Avoir${sien ? ` ${avoir.numero}` : ''} émis pour la facture ${f.recette.numero || 'sans numéro'}.`);
   }
 
   function jeter(f: FactureSuivie<Recette>): void {
@@ -329,6 +334,15 @@ export function Facturier(
     return corrigeable ? () => setACorriger({ facture: f, ligne }) : undefined;
   }
 
+  /* Un avoir d'avant le lot 73 recopiait le numéro de sa facture : « revoir »
+     sous ce numéro rouvrait la facture, pas l'avoir. Il n'a pas de document
+     à lui ; la ligne de la facture garde le sien. */
+  function recopieSonNumero(r: Recette): boolean {
+    if (typeof r.annuleEcriture !== 'string') return false;
+    const origine = faits.recettes.find((x) => x.id === r.annuleEcriture);
+    return origine !== undefined && origine.numero.trim().toLowerCase() === r.numero.trim().toLowerCase();
+  }
+
   function rendreFacture(f: FactureSuivie<Recette>, contexte: ContexteDeFacture | null = null, enTable = false) {
     return (
       <Ligne
@@ -343,7 +357,7 @@ export function Facturier(
         onJeter={() => jeter(f)}
         onRelancer={() => setARelancer(f)}
         onEnvoyer={() => { setRefusEnvoi(null); setAEnvoyer(f); }}
-        onRevoir={onRevoir === undefined || f.recette.numero === '' || !emiseParFreel(f.recette)
+        onRevoir={onRevoir === undefined || f.recette.numero === '' || !emiseParFreel(f.recette) || recopieSonNumero(f.recette)
           ? undefined
           : () => onRevoir(f.recette.numero)}
         onReprendre={onReprendre === undefined ? undefined : () => onReprendre(f.recette.id)}
@@ -718,7 +732,7 @@ function Ligne(
               relance. Un brouillon n'a pas encore de document. */}
           {onRevoir !== undefined && statut !== 'brouillon' && (
             <button type="button" className={styles.actionLigne} onClick={onRevoir}>
-              Revoir la facture
+              {statut === 'annulation' ? 'Revoir l’avoir' : 'Revoir la facture'}
             </button>
           )}
           {/* « Émise » : marquer envoyée est l'action principale, déjà visible.

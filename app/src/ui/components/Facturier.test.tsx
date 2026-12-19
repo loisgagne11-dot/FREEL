@@ -176,6 +176,9 @@ describe('les gestes qui ne se défont pas', () => {
     const recettes = useFaits.getState().faits.recettes;
     expect(recettes).toHaveLength(2);
     expect(recettes[1]?.annuleEcriture).toBe('r1');
+    // Lot 73 : l'avoir a son numéro, et le message le donne — c'est celui que le client recevra.
+    expect(recettes[1]?.numero).toBe('2026-002');
+    expect(await screen.findByText('Avoir 2026-002 émis pour la facture 2026-001.')).toBeTruthy();
   });
 
   // Une facture qui attend son règlement n'a rien au livre : l'avoir n'y
@@ -573,6 +576,36 @@ describe('rouvrir une facture émise', () => {
     semer([recette({ id: 'r1', numero: '2026-014', emiseLe: dateISO('2026-08-01') })]);
     rendre();
     expect(screen.queryByRole('button', { name: 'Revoir la facture' })).toBeNull();
+  });
+
+  /*
+   * Lot 73 : l'avoir a son numéro, donc son document — « Revoir l'avoir ».
+   * Celui d'avant recopiait le numéro de la facture : sous ce numéro, « revoir »
+   * rouvrait la facture ; il n'a pas de document à lui.
+   */
+  it('propose « Revoir l’avoir » sous son numéro, et rien pour un avoir qui recopiait celui de la facture', async () => {
+    const revus: string[] = [];
+    const facture = recette({ id: 'r1', numero: '2026-014', emiseLe: dateISO('2026-08-01') });
+    const avoir = (numero: string) => recette({
+      id: 'r1-annulation', numero, emiseLe: dateISO('2026-08-20'), montant: euros(-4000), annuleEcriture: 'r1'
+    });
+    const monter = () => render(
+      <FournisseurToasts>
+        <Facturier onNouvelle={() => { /* testé ailleurs */ }} onRevoir={(n) => revus.push(n)} />
+      </FournisseurToasts>
+    );
+    semer([facture, avoir('2026-015')]);
+    monter();
+    ouvrirLesDetails();
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Revoir l’avoir' }));
+    expect(revus).toEqual(['2026-015']);
+    cleanup();
+
+    semer([facture, avoir('2026-014')]);
+    monter();
+    ouvrirLesDetails();
+    expect(screen.queryByRole('button', { name: 'Revoir l’avoir' })).toBeNull();
+    expect(screen.getAllByRole('button', { name: 'Revoir la facture' })).toHaveLength(1);
   });
 });
 
