@@ -50,6 +50,17 @@ export function dateCourte(d: string | null): string {
   }).format(t);
 }
 
+const JOUR_MOIS_ANNEE = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+
+/**
+ * Une date ISO en toutes lettres : « 26 juin 2026 », « 1ᵉʳ janvier 2027 ».
+ * L'ordinal du premier du mois, que `Intl` ne met pas : « 1 janvier » se lit
+ * comme une coquille dans une phrase.
+ */
+export function dateLongue(d: string): string {
+  return JOUR_MOIS_ANNEE.format(new Date(`${d}T12:00:00`)).replace(/^1 /u, '1ᵉʳ ');
+}
+
 /**
  * Nombre de mois en texte. `null` quand la valeur n'a pas de sens — l'ancienne
  * application affichait dans ce cas une autonomie fantaisiste.
