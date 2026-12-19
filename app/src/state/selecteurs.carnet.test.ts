@@ -75,9 +75,9 @@ describe('le carnet signé, sur les faits', () => {
     expect(etatDuCarnet(f, LE_10_JUIN).carnet).toMatchObject({ jours: 26, euros: 13000 });
   });
 
-  it('dit « sans fin fixée » d’une mission sans volume ni fin, et ne l’invente pas', () => {
+  it('dit « sans date de fin » d’une mission sans volume ni fin, et ne l’invente pas', () => {
     const f = faits([mission({ id: 'o', fin: null })]);
-    expect(ligne(f, 'o')?.reste).toEqual({ statut: 'refuse', motif: 'sans fin fixée' });
+    expect(ligne(f, 'o')?.reste).toEqual({ statut: 'refuse', motif: 'sans date de fin' });
     expect(etatDuCarnet(f, LE_10_JUIN).carnet).toMatchObject({ jours: 0, sansFinFixee: ['Mission o'] });
     expect(etatDuCarnet(f, LE_10_JUIN).visibilite).toMatchObject({ type: 'sans_fin' });
   });
