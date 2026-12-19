@@ -34,7 +34,8 @@ const ECRANS = [
   ['#/tresorerie', 'tresorerie', 'h2:has-text("Tes seuils de l’année")'],
   ['#/activite/analyse', 'analyse-remuneration', 'h2:has-text("Rémunération")'],
   ['#/obligations', 'obligations', null],
-  ['#/synthese', 'synthese', 'h2:has-text("Sur deux ans")']
+  ['#/synthese', 'synthese', 'h2:has-text("Sur deux ans")'],
+  ['#/synthese/banque', 'synthese-banque', 'h3:has-text("Années fiscales")']
 ];
 /** Les conteneurs de graphe dont le HTML est lu : leurs classes disent ce qu'ils sont. */
 const GRAPHE = '[class*=graph],[class*=legende],[class*=frise],[class*=courbe],[class*=Repart],[class*=barre]';
