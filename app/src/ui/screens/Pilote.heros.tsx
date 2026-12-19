@@ -1,10 +1,11 @@
 import { Suspense, lazy, type ReactNode } from 'react';
 import type { EtatPilote } from '../../state/selecteurs.pilote';
-import type { Euros } from '../../domain/types';
+import type { DateISO, Euros } from '../../domain/types';
+import { joursEntre } from '../../domain/dates';
 import { autonomieMois } from '../../domain/calculs/tresorerie';
 import { BarreRepartition, type PartRepartition } from '../components/BarreRepartition';
 import { Montant } from '../components/Montant';
-import { eur, moisTexte } from '../format';
+import { dateLongue, eur, moisTexte } from '../format';
 import styles from './Pilote.heros.module.css';
 
 /* À la demande : ces deux-là ne s'affichent que si le foyer fiscal est
@@ -30,53 +31,81 @@ export function Chiffre({ texte }: { readonly texte: string }) {
 }
 
 /**
- * Le héros : ce que tu peux te verser, seul en tête, et l'équation du solde en
- * une barre — à te verser, réserve gardée, dû (par charge), dont la somme est
- * le solde du compte (`AUDIT-PRODUIT-ET-INTERFACE` §8.2).
+ * « TE VERSER, CE MOIS-CI » (lot 74, audit du 19/12) : le tenable, le plafond
+ * du mois, et ce que contient le solde, replié.
+ *
+ * ─────────────────────────────────────────────────────────────────────────
+ * LE CHIFFRE HÉROS EST CELUI SUR LEQUEL ON AGIT
+ * ─────────────────────────────────────────────────────────────────────────
+ *
+ * Le héros affichait le disponible — 13 750 € au jeu d'essai —, un montant
+ * qu'on ne peut pas prendre : la réserve en fait partie. « Tu peux te verser »
+ * venait en petit, le tenable à droite, et le bouton « Verser » ouvrait un
+ * texte qui disait encore un autre montant. Trois chiffres pour une décision.
+ * En tête désormais : le versement tenable chaque mois, puis le plafond de ce
+ * mois-ci — le versable —, et le solde daté. L'équation entière (barre,
+ * légende, composition) reste à un clic, repliée : rien n'est retiré.
+ *
+ * Chaque montant garde son nom (lot 70, P2) : « tenable chaque mois » pour le
+ * flux, « tu peux te verser » pour le versable — celui de la Trésorerie, « Du
+ * solde à ce que tu peux te verser ». Un titre « Ce mois-ci, tu peux te
+ * verser » posé sur le tenable redonnait le même verbe à 1 927 € et à 7 527 €.
  *
  * ─────────────────────────────────────────────────────────────────────────
  * UN DÛ QUI DÉPASSE LE SOLDE NE SE DESSINE PAS
  * ─────────────────────────────────────────────────────────────────────────
  *
  * Le disponible négatif est le signal le plus fort de l'écran, et il se DIT :
- * le chiffre passe au rouge et la phrase donne le manque. Une barre qui
- * déborderait de son solde serait une image fausse ; l'équation ne se
- * dessine que si le solde couvre le dû, la barre n'ayant alors plus de sens.
- * Le versable, lui, reste borné à zéro : on ne se verse pas une dette.
+ * la phrase donne le manque, hors du repli. Une barre qui déborderait de son
+ * solde serait une image fausse ; l'équation ne se dessine que si le solde
+ * couvre le dû. Le versable, lui, reste borné à zéro : on ne se verse pas une
+ * dette.
  *
- * Le chiffre ouvre sa composition (d'où il vient, ligne à ligne) : un nombre
- * qui engage ne se prend pas sur parole (décision 27).
- *
- * `droite` arrive à la demande — versement tenable et bouton « Verser » lisent
+ * `chiffre` et `verser` arrivent à la demande : le tenable et le bouton lisent
  * la projection sur douze mois, que l'entrée n'a pas à porter.
  */
-export function Heros({ etat, besoinMensuel, onComposition, droite }: {
+export function Heros({ etat, besoinMensuel, onComposition, chiffre, verser, releveDu, aujourdhui }: {
   /** `null` tant que la provision d'impôt est en route (voir `useEtatPilote`). */
   readonly etat: EtatPilote | null;
   readonly besoinMensuel: Euros;
   readonly onComposition: () => void;
-  readonly droite: ReactNode;
+  /** Le versement tenable et sa phrase. */
+  readonly chiffre: ReactNode;
+  /** Le geste de verser. */
+  readonly verser: ReactNode;
+  /** Le jour du dernier relevé importé ; `null` sans relevé. */
+  readonly releveDu: DateISO | null;
+  readonly aujourdhui: DateISO;
 }) {
-  /* La colonne de droite reste à sa place pendant l'attente : changer de
-     composant à l'arrivée du calcul la démonterait, et elle se rechargerait. */
   return (
     <section className={styles.heros} aria-labelledby="titre-heros" aria-busy={etat === null}>
+      <h2 id="titre-heros" className={styles.etiquette}>Te verser, ce mois-ci</h2>
+      {chiffre}
       {etat === null
-        ? <div className={`${styles.gauche} ${styles.attente}`}>
-          <h2 id="titre-heros" className={styles.etiquette}>Disponible</h2>
-          {/* Aucun montant, pas même zéro : « 0 € » se lirait comme un fait. */}
-          <p className={styles.note}>Calcul en cours…</p>
-        </div>
-        : <Gauche etat={etat} besoinMensuel={besoinMensuel} onComposition={onComposition} />}
-      <div className={styles.droite}>{droite}</div>
+        // Aucun montant, pas même zéro : « 0 € » se lirait comme un fait.
+        ? <p className={styles.note}>Calcul en cours…</p>
+        : <Detail etat={etat} besoinMensuel={besoinMensuel} onComposition={onComposition}
+          releveDu={releveDu} aujourdhui={aujourdhui} />}
+      {verser}
     </section>
   );
 }
 
-function Gauche({ etat, besoinMensuel, onComposition }: {
+/** La place du chiffre pendant que la projection arrive : la carte ne saute pas. Muette —
+    « Calcul en cours… » se dit déjà, une fois, sous elle. */
+export function AttenteDuChiffre() {
+  return <div className={styles.attenteChiffre} aria-hidden="true" />;
+}
+
+/** Au-delà, un relevé ne dit plus le solde d'aujourd'hui : l'audit l'a vu à 18 jours. */
+const RELEVE_A_JOUR_JOURS = 7;
+
+function Detail({ etat, besoinMensuel, onComposition, releveDu, aujourdhui }: {
   readonly etat: EtatPilote;
   readonly besoinMensuel: Euros;
   readonly onComposition: () => void;
+  readonly releveDu: DateISO | null;
+  readonly aujourdhui: DateISO;
 }) {
   const { solde, dispo, reserve, versable } = etat.tresorerie;
   const gardee = Math.min(reserve, Math.max(0, dispo));
@@ -91,18 +120,26 @@ function Gauche({ etat, besoinMensuel, onComposition }: {
     { cle: 'cfe', montant: n.cfe, teinte: 'cfe', court: 'CFE' }
   ];
   const autonomie = autonomieMois(versable, besoinMensuel);
+  const ancien = releveDu !== null && joursEntre(releveDu, aujourdhui) > RELEVE_A_JOUR_JOURS;
   return (
-    <div className={styles.gauche}>
-      <h2 id="titre-heros" className={styles.etiquette}>Disponible</h2>
-      <a href="#/tresorerie" className={`${styles.chiffre} ${dispo < 0 ? styles.negatif : ''}`}
-        aria-label={`${eur(dispo)} : ouvrir la Trésorerie`}>
-        <Montant><Chiffre texte={eur(dispo)} /></Montant>
-      </a>
-      <BarreRepartition
-        libelle="Ton solde : ce que tu peux te verser, ta réserve gardée, puis ce qui est dû"
-        parts={parts}
-        nommee
-      />
+    <>
+      {/* Le plafond de ce mois-ci : le versable, réserve gardée. Le tenable dit
+          ce qu'on peut se verser CHAQUE mois ; ceci, ce qu'on peut prendre
+          maintenant sans toucher à la réserve. */}
+      {etat.foyerIncomplet === null && dispo >= 0 && (
+        <p className={styles.plafond}>
+          Tu peux te verser jusqu’à <Montant>{eur(versable)}</Montant> ce mois-ci, en gardant ta réserve de <Montant>{eur(gardee)}</Montant>.
+        </p>
+      )}
+      {/* Le solde se date (audit du 19/12) : il venait d'un relevé vieux de
+          dix-huit jours, et rien ne le disait. Il n'est pas le solde de ce
+          relevé : `solde` y ajoute ce qui a été noté depuis (`soldeDerive`) —
+          « relevé du 4 juin » seul l'aurait fait croire figé au 4 juin. */}
+      <p className={styles.solde}>
+        Solde du compte <Montant>{eur(solde)}</Montant>
+        {releveDu !== null && <>, d’après ton relevé du {dateLongue(releveDu)} et ce que tu as noté depuis</>}
+        {ancien && <> · <a className={styles.lien} href="#/tresorerie/releve">à mettre à jour</a></>}
+      </p>
       {/* Le disponible ne compte pas l'impôt qu'on ne sait pas calculer :
           le dire en alerte, avec le geste qui le corrige (invariant 3 ;
           propriétaire, 6/12). */}
@@ -113,34 +150,47 @@ function Gauche({ etat, besoinMensuel, onComposition }: {
           <Montant>{eur(-dispo)}</Montant>. Il n’y a rien à te verser, et la réserve n’est pas constituée.
         </p>
       )}
-      {/* Le découpage ENTIER, une ligne par provision même à zéro : un
-          « Disponible » qui ne dirait pas ce qu'on lui a retranché serait
-          un chiffre pris sur parole (décision 27). Une provision à zéro
-          reste visible — c'est un « rien à mettre de côté », pas un oubli. */}
-      <ul className={styles.legende}>
-        <li><span>Solde du compte</span><b><Montant>{eur(solde)}</Montant></b></li>
-        <li><span><i className={styles.pastille} style={{ ['--c' as string]: 'var(--c-impot)' }} />Impôt sur le revenu à mettre de côté</span>
-          <b>{etat.foyerIncomplet === null ? <Montant>{eur(moins(n.impot))}</Montant> : '◇ à compléter'}</b></li>
-        <li><span><i className={styles.pastille} style={{ ['--c' as string]: 'var(--c-urssaf)' }} />Cotisations URSSAF</span>
-          <b><Montant>{eur(moins(n.urssaf + n.cfp))}</Montant></b></li>
-        <li><span><i className={styles.pastille} style={{ ['--c' as string]: 'var(--c-tva)' }} />TVA à reverser</span>
-          <b><Montant>{eur(moins(n.tva))}</Montant></b></li>
-        <li><span><i className={styles.pastille} style={{ ['--c' as string]: 'var(--c-cfe)' }} />CFE</span>
-          <b><Montant>{eur(moins(n.cfe))}</Montant></b></li>
-        <li className={styles.total}><span>Disponible, à toi</span><b><Montant>{eur(dispo)}</Montant></b></li>
-        <li><span><i className={styles.pastille} style={{ ['--c' as string]: 'var(--bar-soft)' }} />Dont réserve gardée</span>
-          <b><Montant>{eur(gardee)}</Montant></b></li>
-        <li><span><i className={styles.pastille} style={{ ['--c' as string]: 'var(--green)' }} />Tu peux te verser</span>
-          <b>{etat.foyerIncomplet === null ? <Montant>{eur(versable)}</Montant> : <Suspense fallback={null}><FoyerAIncompleter manquants={etat.foyerIncomplet} /></Suspense>}</b></li>
-      </ul>
-      <button type="button" className={styles.composition} onClick={onComposition}>
-        D’où vient ce que tu peux te verser
-      </button>
-      {dispo >= 0 && besoinMensuel > 0 && autonomie !== null && (
-        <p className={`${styles.note} ${styles.besoin}`}>
-          Ton besoin est de <Montant>{eur(besoinMensuel)}</Montant> par mois — de quoi tenir {moisTexte(autonomie)}.
-        </p>
-      )}
-    </div>
+      {/* L'équation, repliée et non retirée (décision 7 : aucune coupe). Son
+          titre dit ce qu'elle montre — le solde découpé —, et non « d'où vient
+          ce chiffre » : sous le tenable, « ce chiffre » se lisait 1 927 €,
+          quand le repli explique les 7 527 € du plafond. Le
+          découpage ENTIER, une ligne par provision même à zéro : un
+          « disponible » qui ne dirait pas ce qu'on lui a retranché serait un
+          chiffre pris sur parole (décision 27). */}
+      <details className={styles.repli}>
+        <summary className={styles.repliTitre}>Ce que contient ton solde</summary>
+        <div className={styles.repliCorps}>
+          <BarreRepartition
+            libelle="Ton solde : ce que tu peux te verser, ta réserve gardée, puis ce qui est dû"
+            parts={parts}
+            nommee
+          />
+          <ul className={styles.legende}>
+            <li><span>Solde du compte</span><b><Montant>{eur(solde)}</Montant></b></li>
+            <li><span><i className={styles.pastille} style={{ ['--c' as string]: 'var(--c-impot)' }} />Impôt sur le revenu à mettre de côté</span>
+              <b>{etat.foyerIncomplet === null ? <Montant>{eur(moins(n.impot))}</Montant> : '◇ à compléter'}</b></li>
+            <li><span><i className={styles.pastille} style={{ ['--c' as string]: 'var(--c-urssaf)' }} />Cotisations URSSAF</span>
+              <b><Montant>{eur(moins(n.urssaf + n.cfp))}</Montant></b></li>
+            <li><span><i className={styles.pastille} style={{ ['--c' as string]: 'var(--c-tva)' }} />TVA à reverser</span>
+              <b><Montant>{eur(moins(n.tva))}</Montant></b></li>
+            <li><span><i className={styles.pastille} style={{ ['--c' as string]: 'var(--c-cfe)' }} />CFE</span>
+              <b><Montant>{eur(moins(n.cfe))}</Montant></b></li>
+            <li className={styles.total}><span>Disponible, à toi</span><b><Montant>{eur(dispo)}</Montant></b></li>
+            <li><span><i className={styles.pastille} style={{ ['--c' as string]: 'var(--bar-soft)' }} />Dont réserve gardée</span>
+              <b><Montant>{eur(gardee)}</Montant></b></li>
+            <li><span><i className={styles.pastille} style={{ ['--c' as string]: 'var(--green)' }} />Tu peux te verser</span>
+              <b>{etat.foyerIncomplet === null ? <Montant>{eur(versable)}</Montant> : <Suspense fallback={null}><FoyerAIncompleter manquants={etat.foyerIncomplet} /></Suspense>}</b></li>
+          </ul>
+          <button type="button" className={styles.composition} onClick={onComposition}>
+            Le détail, ligne à ligne
+          </button>
+          {dispo >= 0 && besoinMensuel > 0 && autonomie !== null && (
+            <p className={styles.note}>
+              Ton besoin est de <Montant>{eur(besoinMensuel)}</Montant> par mois — de quoi tenir {moisTexte(autonomie)}.
+            </p>
+          )}
+        </div>
+      </details>
+    </>
   );
 }

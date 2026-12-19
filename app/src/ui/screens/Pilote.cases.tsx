@@ -4,27 +4,24 @@ import { enK, graduationsDe } from '../graduations';
 import type { SujetATraiter } from '../../domain/calculs/aTraiter';
 import type { Faits } from '../../state/schema';
 import { type TresorerieDouzeMois, tresorerieDouzeMois } from '../../state/selecteurs.tresorerie';
-import { obligationsEntre } from '../../state/selecteurs.obligations';
+import { type EtatEtape, clotureDuMois } from '../../state/selecteurs.cloture';
 import { useFaits } from '../../state/store';
-import { decaler } from '../../domain/calculs/calendrier';
-import type { DateISO } from '../../domain/types';
+import { decalerMois } from '../../domain/calculs/periode';
+import type { DateISO, Euros, Mois } from '../../domain/types';
 import { dateDuJour } from '../../state/selecteurs';
-import { SIGNES } from '../components/Statut';
 import { cheminMonotone } from '../components/courbe';
 import { Montant } from '../components/Montant';
 import { VerserSurMonCompte } from '../components/VerserSurMonCompte';
-import { FoyerAIncompleter } from '../components/FoyerAIncompleter';
-import { eur } from '../format';
-import { MOIS_COURTS, jourEtMoisLong, rangDuMois } from './Activite.missions.titre';
-import { aDeclarerAPayer, dateDe, etapeQuiAttend, montantLisible, pastilleDe } from './Obligations.lecture';
-import { signeAffiche } from './Obligations.signe';
+import { sousRouteDeLaCloture } from '../adressePlanning';
+import { eur, moisLong } from '../format';
+import { MOIS_COURTS, rangDuMois } from './Activite.missions.titre';
 import { moisEtAnnee, moisSeul } from './Tresorerie.lecture';
+import { Chiffre } from './Pilote.heros';
+import { FoyerAIncompleter } from '../components/FoyerAIncompleter';
 import styles from './Pilote.cases.module.css';
+import hs from './Pilote.heros.module.css';
 import an from './Pilote.annee.module.css';
 import { CaseSemaine } from './Pilote.semaine';
-
-/** L'horizon de la liste d'Obligations : la case en montre le début, pas une autre liste. */
-const HORIZON_JOURS = 366;
 
 const ATraiter = lazy(() => import('./Pilote.decisions').then((m) => ({ default: m.ATraiter })));
 /* « Ton année » tire le résultat net — la provision d'impôt, l'attendu de
@@ -46,54 +43,96 @@ function douzeMois(faits: Faits): TresorerieDouzeMois {
   return t;
 }
 
-/** Le versement tenable et le geste de verser, à droite du héros. */
-export function DroiteDuHeros() {
-  const faits = useFaits((e) => e.faits);
-  const t = useMemo(() => douzeMois(faits), [faits]);
-  const { versementTenable: v, moisContraignant: m } = t;
-  if (t.foyerIncomplet !== null) {
+/**
+ * Le versement tenable en grand, et ce qui le borne. Ici, dans le morceau à la
+ * demande, et non dans l'entrée : seul `ChiffreDuMois` le montre, une fois la
+ * projection sur douze mois calculée.
+ */
+export function ChiffreTenable({ tenable, jusquA, foyerIncomplet }: {
+  readonly tenable: Euros;
+  /** Le mois qui limite, déjà mis en mots ; `null` : les douze mois tiennent. */
+  readonly jusquA: string | null;
+  readonly foyerIncomplet: readonly string[] | null;
+}) {
+  if (foyerIncomplet !== null) {
     return (
-      <div className={styles.tenable}>
-        <span className={styles.etiquette}>Tenable chaque mois</span>
-        <p className={styles.texte}>
-          L’impôt de ton foyer n’est pas encore calculable&nbsp;: rien ne s’affiche plutôt qu’un montant
-          qui le compterait pour zéro. <FoyerAIncompleter manquants={t.foyerIncomplet} />
-        </p>
-      </div>
+      <p className={hs.phrase}>
+        L’impôt de ton foyer n’est pas encore calculable&nbsp;: rien ne s’affiche plutôt qu’un montant
+        qui le compterait pour zéro. <FoyerAIncompleter manquants={foyerIncomplet} />
+      </p>
     );
   }
   return (
-    <div className={styles.tenable}>
-      <span className={styles.etiquette}>Tenable chaque mois</span>
-      {v > 0
-        ? (
-          <>
-            <p className={styles.grand}><Montant>{eur(v)}</Montant> <span className={styles.petit}>par mois</span></p>
-            <p className={styles.texte}>
-              {m === null ? 'sur les douze mois à venir' : <>jusqu’en {moisEtAnnee(m)} — c’est ce mois-là qui limite</>}
-            </p>
-          </>
-        )
-        : <p className={styles.texte}>Rien n’est tenable chaque mois sur les douze à venir.</p>}
-      {/* Au téléphone, la phrase de la maquette sous le bouton : l'encadré du
-          bureau y repousserait le reste de l'écran de 250 px. */}
-      {v > 0 && (
-        <p className={`${styles.texte} ${styles.phrase}`}>
-          Tenable : <Montant>{eur(v)}</Montant> par mois{m === null ? '' : <> jusqu’en {moisEtAnnee(m)}</>}.
-        </p>
-      )}
-      <VerserSurMonCompte versable={t.tresorerie.versable} bouton={(ouvrir) => (
-        <button type="button" className={styles.verser} onClick={ouvrir}>Verser sur mon compte</button>
-      )} />
-    </div>
+    <>
+      <a href="#/tresorerie" className={hs.chiffre} aria-label={`${eur(tenable)} par mois : ouvrir la Trésorerie`}>
+        <Montant><Chiffre texte={eur(tenable)} /></Montant>
+      </a>
+      <p className={hs.phrase}>
+        {tenable > 0
+          ? <>tenable chaque mois{jusquA === null ? ', sur les douze à venir' : <>, jusqu’en {jusquA} — c’est ce mois-là qui limite</>}.</>
+          : 'Rien n’est tenable chaque mois sur les douze à venir.'}
+      </p>
+    </>
   );
 }
 
-/** Les quatre réponses : douze mois, ton année, échéances, à faire. */
-export function Cases({ sujets, onLignesAFaire }: {
+/**
+ * Le versement tenable, en tête du héros (lot 74) : le chiffre sur lequel on
+ * agit. Le même calcul que la case « douze mois » — un seul tenable.
+ */
+export function ChiffreDuMois() {
+  const faits = useFaits((e) => e.faits);
+  const t = useMemo(() => douzeMois(faits), [faits]);
+  return (
+    <ChiffreTenable tenable={t.versementTenable}
+      jusquA={t.moisContraignant === null ? null : moisEtAnnee(t.moisContraignant)}
+      foyerIncomplet={t.foyerIncomplet} />
+  );
+}
+
+/**
+ * « Verser sur mon compte », sous le héros. En second rang, cerné et non plein
+ * (audit du 19/12) : bouton principal, il ouvrait un texte qui disait un autre
+ * montant que la carte. Le plafond qu'il annonce est celui que le héros écrit.
+ */
+export function VerserDuMois() {
+  const faits = useFaits((e) => e.faits);
+  const t = useMemo(() => douzeMois(faits), [faits]);
+  if (t.foyerIncomplet !== null) return null;
+  return (
+    <VerserSurMonCompte versable={t.tresorerie.versable} bouton={(ouvrir) => (
+      <button type="button" className={hs.verser} onClick={ouvrir}>Verser sur mon compte</button>
+    )} />
+  );
+}
+
+/**
+ * « À faire », en tête du Pilote (lot 74) : la liste unique des décisions.
+ * Elle lit le passage à la TVA prévu sur la même projection que le héros.
+ */
+export function AFaireDuPilote({ sujets, onLignesAFaire }: {
   readonly sujets: readonly SujetATraiter[] | null;
   readonly onLignesAFaire?: (nombre: number | null) => void;
 }) {
+  const faits = useFaits((e) => e.faits);
+  const t = useMemo(() => douzeMois(faits), [faits]);
+  return (
+    <Suspense fallback={<section className={styles.case} aria-busy="true" aria-label="À faire" />}>
+      <ATraiter sujets={sujets} passageTvaPrevu={t.passageTvaPrevu} onNombre={onLignesAFaire} />
+    </Suspense>
+  );
+}
+
+/**
+ * Sous « À faire » et le héros : vais-je tenir — douze mois devant —, où en est
+ * le mois — la semaine, et la clôture du 25 au 5 —, puis ton année.
+ *
+ * « À déclarer, à payer » est parti (lot 74, audit du 19/12) : ses lignes
+ * redisaient celles d'« À faire » — l'URSSAF en retard et la CFE y figuraient
+ * deux fois. Ce qui est à faire est dans « À faire » ; ce qui vient, dans
+ * Obligations, à un lien de l'en-tête.
+ */
+export function Cases() {
   const faits = useFaits((e) => e.faits);
   const t = useMemo(() => douzeMois(faits), [faits]);
   const telephone = useTelephone();
@@ -102,53 +141,19 @@ export function Cases({ sujets, onLignesAFaire }: {
       <CaseTonAnnee />
     </Suspense>
   );
-  const aFaire = (
-    <div className={styles.cellule}>
-      <Suspense fallback={<section className={styles.case} aria-busy="true" />}>
-        <ATraiter sujets={sujets} passageTvaPrevu={t.passageTvaPrevu} onNombre={onLignesAFaire} />
-      </Suspense>
-    </div>
-  );
-  /* Au téléphone, « À faire » suit « À déclarer, à payer » (maquette
-     `pilote-telephone`). Rendu dans CET ordre, et non replacé en CSS : un
-     `order` déplace la case pour l'œil seulement — le Tab et le lecteur
-     d'écran la lisaient encore après « Cette semaine » (avis du lot 30). */
-  if (telephone) {
-    return (
-      <div className={styles.grille}>
-        <CaseDouzeMois t={t} />
-        {annee}
-        <CaseEcheances />
-        {aFaire}
-        <CaseSemaine />
-      </div>
-    );
-  }
-  /* Au bureau, trois rangées nommées (`grilleBureau`) : « Ton année », la plus
-     haute, couvre les deux premières à droite, en face de « douze mois » puis
-     d'« À déclarer, à payer ». Posée seule sur la première rangée, elle
-     laissait ≈ 250 px de vide sous « douze mois » à 1 440 px depuis qu'elle a
-     grandi (lot 70). « Cette semaine » reste à gauche sous les échéances (planche
-     `pilote-semaine` : « où la colonne s'arrête plus tôt que celle
-     d'“À faire” »), « À faire » à droite sous « Ton année ».
-     Les cases restent dans l'ordre de lecture des rangées — douze mois, ton
-     année, échéances, semaine, à faire — et c'est cet ordre que suit le Tab :
-     deux piles en colonnes auraient fait passer « Ton année » après « Cette
-     semaine ». */
+  /* Rendu dans l'ordre de lecture — douze mois, la clôture du 25 au 5, la
+     semaine, ton année —, et c'est cet ordre que suivent le Tab et le lecteur
+     d'écran. Au bureau, deux colonnes : douze mois et la clôture à gauche, la
+     semaine à droite — sous la courbe, la clôture comble la colonne la plus
+     courte —, ton année en dessous, sur toute la largeur. */
   return (
-    <div className={`${styles.grille} ${styles.grilleBureau}`}>
-      <div className={styles.zDouze}><CaseDouzeMois t={t} /></div>
-      <div className={`${styles.cellule} ${styles.zAnnee}`}>{annee}</div>
-      <div className={styles.zEcheances}><CaseEcheances /></div>
-      <div className={styles.zSemaine}><CaseSemaine /></div>
-      {/* Une cellule à part : la carte des décisions porte une règle de page
-          (`grid-column: 1 / -1`, d'avant le lot 52) qui la sortirait de la
-          grille et laisserait un trou à côté des échéances. */}
-      <div className={`${styles.cellule} ${styles.zAFaire}`}>
-        <Suspense fallback={<section className={styles.case} aria-busy="true" />}>
-          <ATraiter sujets={sujets} passageTvaPrevu={t.passageTvaPrevu} onNombre={onLignesAFaire} />
-        </Suspense>
+    <div className={`${styles.grille} ${telephone ? '' : styles.grilleBureau}`}>
+      <div className={`${styles.zDouze} ${styles.pile}`}>
+        <CaseDouzeMois t={t} />
+        <CaseCloture />
       </div>
+      <div className={styles.zMois}><CaseSemaine /></div>
+      <div className={`${styles.cellule} ${styles.zAnnee}`}>{annee}</div>
     </div>
   );
 }
@@ -237,65 +242,71 @@ function CaseDouzeMois({ t }: { readonly t: TresorerieDouzeMois }) {
   );
 }
 
-function CaseEcheances() {
+/**
+ * Le mois à clôturer, du 25 au 5 ; `null` le reste du temps.
+ *
+ * Du 25 à la fin du mois, le mois en cours : ses journées sont presque toutes
+ * faites, ses factures se préparent. Du 1ᵉʳ au 5, le mois qui vient de finir :
+ * c'est lui qui se facture et se déclare. Hors de cette fenêtre, la clôture
+ * n'a rien à demander — une carte de plus sur le Pilote serait du bruit.
+ */
+export function moisACloturer(aujourdhui: DateISO): Mois | null {
+  const jour = Number(aujourdhui.slice(8, 10));
+  const courant = aujourdhui.slice(0, 7) as Mois;
+  if (jour >= 25) return courant;
+  if (jour <= 5) return decalerMois(courant, -1);
+  return null;
+}
+
+const ETAPES_DE_CLOTURE = [
+  ['journees', 'Journées'], ['comptesRendus', 'Comptes rendus'], ['factures', 'Factures'], ['declaration', 'Déclaration']
+] as const;
+/** Un signe et un mot, la couleur jamais seule (règle des états). */
+const ETAT_DE_CLOTURE: Readonly<Record<EtatEtape, readonly [string, string]>> = {
+  fait: ['✓', 'fait'], a_faire: ['◇', 'à faire'], a_venir: ['○', 'à venir'], en_retard: ['▲', 'en retard']
+};
+
+/**
+ * LA CLÔTURE DU MOIS, SUR LE PILOTE, DU 25 AU 5 (lot 74, action 8 de l'audit).
+ *
+ * Le bon rituel était invisible : quatre étapes rangées dans un onglet
+ * d'Activité, que rien ne rappelait au moment de les faire. La carte dit où
+ * en est la clôture, étape par étape, et mène à l'onglet — sur le bon mois,
+ * même du 1ᵉʳ au 5 (`sousRouteDeLaCloture`). Rien n'est stocké : les étapes se
+ * lisent comme dans l'onglet (`clotureDuMois`), une seule règle.
+ */
+export function CaseCloture() {
   const faits = useFaits((e) => e.faits);
   const aujourdhui = dateDuJour();
-  const lignes = useMemo(
-    () => aDeclarerAPayer(obligationsEntre(faits, '1970-01-01' as DateISO, decaler(aujourdhui, HORIZON_JOURS), aujourdhui)),
-    [faits, aujourdhui]
-  );
+  const m = moisACloturer(aujourdhui);
+  const c = useMemo(() => (m === null ? null : clotureDuMois(faits, m, aujourdhui)), [faits, m, aujourdhui]);
+  if (m === null || c === null) return null;
+  const etats = ETAPES_DE_CLOTURE.map(([cle, nom]) => ({ cle, nom, etat: c[cle].etat }));
   return (
-    <section className={styles.case} aria-labelledby="case-echeances">
+    <section className={`${styles.case} ${styles.caseCourte}`} aria-labelledby="case-cloture">
       <div className={styles.entete}>
-        <h2 id="case-echeances" className={styles.titre}>À déclarer, à payer</h2>
-        <a className={styles.lien} href="#/obligations">Tout</a>
+        <h2 id="case-cloture" className={styles.titre}>Clôturer {moisLong(m)}</h2>
+        <a className={styles.lien} href={`#/activite/${sousRouteDeLaCloture(m)}`}>Ouvrir</a>
       </div>
-      {lignes.length === 0
-        ? <p className={styles.texte}>Rien à déclarer ni à payer d’ici un an.</p>
-        : (
-          <ul className={styles.liste}>
-            {lignes.map((o) => {
-              const date = dateDe(o);
-              const pastille = pastilleDe(o, aujourdhui);
-              const montant = montantLisible(o, eur);
-              // Le jour d'une limite inconnue (une CA3 sans nom) ne s'invente pas.
-              const jourInconnu = etapeQuiAttend(o)?.limite.statut === 'refuse';
-              /* Le signe seulement quand l'état appelle quelque chose : la
-                 maquette écrit « ◇ à déclarer » mais « déclarable le 1ᵉʳ
-                 juillet » sans rond — un ○ devant chaque ligne à venir ne
-                 distinguerait plus rien. */
-              const signe = pastille.signe !== undefined ? signeAffiche(pastille)
-                : pastille.ton === 'neutre' ? null : SIGNES[pastille.ton];
-              return (
-                <li key={o.id}>
-                  <span className={styles.date} aria-hidden="true">
-                    <b>{jourInconnu ? '—' : Number(date.slice(8, 10))}</b>
-                    {MOIS_COURTS[rangDuMois(date)]}
-                  </span>
-                  <span className={styles.quoi}>
-                    {/* Un jour inconnu ne se lit pas plus qu'il ne s'affiche : la tuile
-                        dit « — », la voix dit « jour à confirmer » (règle d'Obligations). */}
-                    <span className={styles.horsEcran}>
-                      {jourInconnu ? `${MOIS_COURTS[rangDuMois(date)]} ${date.slice(0, 4)}, jour à confirmer` : jourEtMoisLong(date, aujourdhui)} —{' '}
-                    </span>
-                    {o.libelle}
-                    <small>
-                      {signe === null ? null : <span className={styles.signe} aria-hidden="true">{signe}</span>}
-                      {minusculeInitiale(pastille.libelle)}
-                    </small>
-                  </span>
-                  <span className={styles.montant}>{montant === '—' ? '—' : <Montant>{montant}</Montant>}</span>
-                </li>
-              );
-            })}
-          </ul>
-        )}
+      <p className={styles.texte}>
+        {c.faites === 4 ? 'Les quatre étapes sont faites.' : `${c.faites} étape${c.faites > 1 ? 's' : ''} sur 4.`}
+      </p>
+      <div className={styles.barre} aria-hidden="true">
+        {etats.map((e) => <i key={e.cle} className={e.etat === 'fait' ? styles.fait : styles.vide} style={{ flex: 1 }} />)}
+      </div>
+      <ul className={styles.etapesCloture}>
+        {etats.map((e) => {
+          const [signe, mot] = ETAT_DE_CLOTURE[e.etat];
+          return (
+            <li key={e.cle} className={e.etat === 'en_retard' ? styles.etapeRetard : undefined}>
+              <span aria-hidden="true">{signe} </span>{e.nom}<span className={styles.horsEcran}> : {mot}</span>
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 }
-
-/** « Déclarable le 1ᵉʳ juillet » se lit en sous-ligne : « déclarable le 1ᵉʳ juillet ». */
-const minusculeInitiale = (s: string): string => s.charAt(0).toLocaleLowerCase('fr') + s.slice(1);
 
 /**
  * Les gestes fréquents, sous le chiffre — au téléphone seulement

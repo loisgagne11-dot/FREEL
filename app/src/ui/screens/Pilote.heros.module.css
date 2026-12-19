@@ -1,46 +1,62 @@
-/* `.e-hero` de la planche : le chiffre qui décide, seul en tête, 76 px. */
+/* « Te verser, ce mois-ci » (lot 74) : le chiffre sur lequel on agit, en
+   tête d'une carte ; l'équation du solde repliée dessous. À droite d'« À
+   faire » au bureau, sous elle au téléphone. */
 .heros {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 320px);
-  gap: 28px;
-  padding: 26px 28px;
+  display: flex; flex-direction: column; gap: 12px; min-width: 0;
+  padding: 24px 26px;
   background: linear-gradient(160deg, var(--card-a), var(--card-b));
   border: 1px solid var(--line);
   border-radius: var(--r);
   box-shadow: var(--sh-2);
 }
-.gauche { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
-.etiquette { font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted-2); }
+.etiquette { margin: 0; font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted-2); }
 .chiffre {
-  display: inline-flex; align-items: baseline; padding: 0; border: none; background: none;
-  font: inherit; font-size: 76px; line-height: 1; font-weight: 700; letter-spacing: -0.045em;
+  display: inline-flex; align-items: baseline; align-self: flex-start; padding: 0; border: none; background: none;
+  font: inherit; font-size: 64px; line-height: 1; font-weight: 700; letter-spacing: -0.045em;
   color: var(--green); white-space: nowrap; cursor: pointer; text-align: left; text-decoration: none;
 }
+.chiffre:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; border-radius: 6px; }
+.devise { font-size: 30px; font-weight: 600; letter-spacing: -0.02em; margin-left: 8px; }
+/* La place du chiffre pendant que la projection arrive : la carte ne saute pas. */
+.attenteChiffre { min-height: 64px; margin: 0; display: flex; align-items: center; font-size: 13.5px; color: var(--muted); }
+.phrase { margin: 0; font-size: 14px; line-height: 1.45; color: var(--text); }
+.plafond, .solde { margin: 0; font-size: 13.5px; line-height: 1.45; color: var(--muted); }
+.plafond { color: var(--text); }
+.lien { color: var(--green); }
+.lien:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.repli { border-top: 1px solid var(--line); padding-top: 10px; }
+/* Le chevron « › » est celui de tous les replis (`base.css`). */
+.repliTitre {
+  display: inline-flex; align-items: center; min-height: 32px;
+  font-size: 13.5px; font-weight: 600; color: var(--text);
+}
+.repliTitre:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 4px; }
+.repliCorps { display: flex; flex-direction: column; gap: 12px; padding-top: 10px; }
 .composition { align-self: flex-start; padding: 0; border: none; background: none; font: inherit; font-size: 13px; color: var(--muted); text-decoration: underline; cursor: pointer; min-height: 24px; }
 .total { padding-top: 6px; border-top: 1px solid var(--line); }
 .total span, .total b { color: var(--text); }
-.chiffre:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; border-radius: 6px; }
 .negatif { color: var(--red); }
-.devise { font-size: 36px; font-weight: 600; letter-spacing: -0.02em; margin-left: 8px; }
-.legende { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px 16px; margin: 0; padding: 0; list-style: none; }
-/* Le montant au pied de chaque case, pour qu'une rangée aligne ses chiffres :
-   « Impôt sur le revenu à mettre de côté » sur deux lignes faisait tomber
-   « −285 € » une ligne plus bas que ses voisins (contrôle du lot 30). */
-.legende li { display: flex; flex-direction: column; justify-content: space-between; gap: 2px; font-size: 13px; color: var(--muted); }
+/* Une ligne par montant, le montant à droite — la descente du solde, lue de
+   haut en bas comme la cascade de la Trésorerie (audit du 19/12, ⑤). En
+   grille de trois, la légende recoupait ses libellés (« Impôt sur le revenu à
+   mettre de côté » sur deux lignes) et se lisait en zigzag. */
+.legende { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.legende li { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--muted); }
 .legende b { font-family: var(--mono); font-size: 15px; font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; }
 .pastille { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--c); }
 .note { margin: 0; font-size: 13.5px; line-height: 1.45; color: var(--muted); }
-.droite { min-height: 150px; }
+.verser {
+  align-self: flex-start; min-height: 44px; padding: 0 20px; border-radius: 999px;
+  border: 1px solid var(--green); background: transparent; color: var(--green);
+  font: inherit; font-weight: 600; cursor: pointer;
+}
+.verser:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 @media (max-width: 900px) {
-  .heros { grid-template-columns: minmax(0, 1fr); padding: 20px; gap: 16px; }
+  .heros { padding: 20px; gap: 12px; }
   .chiffre { font-size: 52px; }
   .devise { font-size: 26px; margin-left: 6px; }
-  /* `.tel-lignes` de la maquette : une ligne par montant, le montant à droite. */
-  .legende { grid-template-columns: minmax(0, 1fr); gap: 9px; font-size: 14px; }
-  .legende li { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; }
-  /* Le besoin mensuel est dit au bureau ; sous le chiffre, il repousserait le bouton. */
-  .besoin { display: none; }
-  .droite { min-height: 0; }
+  .attenteChiffre { min-height: 52px; }
+  .legende { gap: 9px; }
+  .legende li { font-size: 14px; }
+  .verser { align-self: stretch; min-height: 50px; }
 }
-/* Une hauteur minimale réservée pendant le calcul, pour que la page saute moins à son arrivée — pas celle, mesurée, du héros rempli, qui dépend de la largeur. */
-.attente { min-height: 330px; }

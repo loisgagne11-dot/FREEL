@@ -6,7 +6,10 @@ import { useEtatPilote } from '../useEtatPilote';
 import { useRoute } from '../useRoute';
 import { useTelephone } from '../useTelephone';
 import type { CleComposition } from '../../domain/calculs/composition';
-import { Heros } from './Pilote.heros';
+import { AttenteDuChiffre, Heros } from './Pilote.heros';
+import type { DateISO } from '../../domain/types';
+import { dateDuJour } from '../../state/selecteurs';
+import pl from './Pilote.module.css';
 import lien from './Pilote.lien.module.css';
 
 /*
@@ -19,7 +22,9 @@ import lien from './Pilote.lien.module.css';
  */
 const Cases = lazy(() => import('./Pilote.cases').then((m) => ({ default: m.Cases })));
 const GestesDuTelephone = lazy(() => import('./Pilote.cases').then((m) => ({ default: m.GestesDuTelephone })));
-const DroiteDuHeros = lazy(() => import('./Pilote.cases').then((m) => ({ default: m.DroiteDuHeros })));
+const AFaireDuPilote = lazy(() => import('./Pilote.cases').then((m) => ({ default: m.AFaireDuPilote })));
+const ChiffreDuMois = lazy(() => import('./Pilote.cases').then((m) => ({ default: m.ChiffreDuMois })));
+const VerserDuMois = lazy(() => import('./Pilote.cases').then((m) => ({ default: m.VerserDuMois })));
 const BandeauxDuPilote = lazy(() => import('./Pilote.bandeaux')
   .then((m) => ({ default: m.BandeauxDuPilote })));
 /** La composition du chiffre, au clic : un panneau qu'on n'ouvre qu'en venant vérifier. */
@@ -103,17 +108,31 @@ export function Pilote() {
         </Suspense>
       )}
 
-      <Heros
-        etat={etat}
-        besoinMensuel={faits.besoinMensuel}
-        onComposition={() => setCompose('versable')}
-        droite={<Suspense fallback={null}><DroiteDuHeros /></Suspense>}
-      />
-
-      {telephone && <Suspense fallback={null}><GestesDuTelephone /></Suspense>}
+      {/* LES DÉCISIONS D'ABORD (lot 74, audit du 19/12). « À faire » était à
+          1 253 px du haut au bureau, au troisième écran du téléphone ; la page
+          répond désormais dans l'ordre à : que dois-je faire, combien puis-je
+          me verser, vais-je tenir, où en est le mois. Au téléphone, les gestes
+          fréquents suivent « À faire » ; au bureau, le héros est à côté. */}
+      <div className={pl.tete}>
+        <div className={pl.teteAFaire}>
+          <Suspense fallback={<section className={pl.attenteAFaire} aria-busy="true" aria-label="À faire" />}>
+            <AFaireDuPilote sujets={sujets} onLignesAFaire={setLignesAFaire} />
+          </Suspense>
+        </div>
+        {telephone && <Suspense fallback={null}><GestesDuTelephone /></Suspense>}
+        <Heros
+          etat={etat}
+          besoinMensuel={faits.besoinMensuel}
+          onComposition={() => setCompose('versable')}
+          chiffre={<Suspense fallback={<AttenteDuChiffre />}><ChiffreDuMois /></Suspense>}
+          verser={<Suspense fallback={null}><VerserDuMois /></Suspense>}
+          releveDu={dernierReleve(faits.mouvementsBancaires)}
+          aujourdhui={dateDuJour()}
+        />
+      </div>
 
       <Suspense fallback={null}>
-        <Cases sujets={sujets} onLignesAFaire={setLignesAFaire} />
+        <Cases />
       </Suspense>
 
       {compose !== null && (
@@ -144,6 +163,11 @@ export function Pilote() {
  */
 
 /* ---------- éléments locaux ---------- */
+
+/** Le jour du dernier mouvement importé du relevé ; `null` sans relevé. */
+function dernierReleve(mouvements: readonly { readonly date: DateISO }[]): DateISO | null {
+  return mouvements.reduce<DateISO | null>((d, m) => (d === null || m.date > d ? m.date : d), null);
+}
 
 
 /**

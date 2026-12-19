@@ -27,6 +27,15 @@
 /* La capacité passée sans être travaillée : un contour, pas un aplat — elle
    ne se remplira plus. */
 .perdu { background: transparent; border: 1px dashed var(--line-2); }
+/* Sur toute la largeur au bureau (lot 74) : les chiffres à gauche, l'activité
+   à droite, un filet entre les deux. En colonne ailleurs, le filet passe
+   dessus. */
+.colonnes { display: grid; }
+.activite { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+@media (min-width: 901px) {
+  .colonnes { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; }
+  .activite { margin-top: 14px; padding-top: 0; padding-left: 32px; border-top: none; border-left: 1px solid var(--line); }
+}
 /* La place réservée tant que la case se charge : sa hauteur rendue, à la
    planche près — plus basse, les cases de dessous sautaient à son arrivée.
    Remesurées au lot 70 (lien en pilule, intitulés alignés) : 551 à 556 px au

@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { type ReactNode, useEffect, useMemo } from 'react';
 import type { SujetATraiter } from '../../domain/calculs/aTraiter';
 import { formuler } from '../../domain/calculs/aTraiter.libelles';
 import type { Mois } from '../../domain/types';
@@ -59,25 +59,65 @@ export function ATraiter(
     );
   }
   const l = lignesDuAFaire(sujets, encours, passageTvaPrevu);
+  const lignes = lignesParUrgence(l);
+  const visibles = lignes.slice(0, LIGNES_VISIBLES);
+  const repliees = lignes.slice(LIGNES_VISIBLES);
 
   return (
     <section className={`${styles.carte} ${styles.decisions}`} aria-labelledby="titre-a-traiter">
-      <h2 id="titre-a-traiter" className={styles.titreCarte}>
-        À faire
-        {l.nombre > 0 && <span className={styles.compteur}>{l.nombre} à traiter</span>}
-      </h2>
+      <div className={styles.enteteAFaire}>
+        <h2 id="titre-a-traiter" className={styles.titreCarte}>
+          À faire
+          {l.nombre > 0 && <span className={styles.compteur}>{l.nombre} à traiter</span>}
+        </h2>
+        {/* Ce qui VIENT — les échéances qui ne demandent rien encore — est dans
+            Obligations : la case « À déclarer, à payer », qui le montrait,
+            redisait aussi ce qui est ici (lot 74). */}
+        <a className={styles.lienAFaire} href="#/obligations">Échéances</a>
+      </div>
 
       {l.nombre === 0 && <p className={styles.aideCarte}>Rien ne réclame ton attention aujourd’hui.</p>}
-      {l.nombre > 0 && (
-        <ul className={styles.sujets}>
-          {l.encours !== null && <LigneEncours encours={l.encours} retard={l.retard} />}
-          {l.passageTvaPrevu !== null && <LignePassageTva mois={l.passageTvaPrevu} />}
-          {l.sujets.map((s) => <Sujet key={s.id} sujet={s} />)}
-        </ul>
+      {visibles.length > 0 && <ul className={styles.sujets}>{visibles.map((x) => x.element)}</ul>}
+      {/* La plus urgente d'abord, trois en vue, le reste replié (audit du
+          19/12) : six décisions de deux lignes chacune repoussaient tout le
+          Pilote sous le pli. Repliées, pas coupées : toutes sont dans la page,
+          comptées par le compteur et la salutation. */}
+      {repliees.length > 0 && (
+        <details className={styles.repliAFaire}>
+          <summary className={styles.repliAFaireTitre}>
+            {repliees.length === 1 ? 'Une autre décision' : `${repliees.length} autres décisions`}
+          </summary>
+          <ul className={styles.sujets}>{repliees.map((x) => x.element)}</ul>
+        </details>
       )}
     </section>
   );
 }
+
+/** Ce que « À faire » montre sans dépliage : les trois plus urgentes. */
+const LIGNES_VISIBLES = 3;
+
+const RANG: Readonly<Record<SujetATraiter['gravite'], number>> = { retard: 0, a_faire: 1, information: 2 };
+
+/**
+ * Les lignes d'« À faire », la plus urgente d'abord : l'encours en retard avec
+ * les retards, le passage à la TVA prévu avec ce qui est à faire, un encours
+ * sans retard avec l'information. Le tri est stable : à gravité égale, l'ordre
+ * des sujets (`aTraiter`) est gardé.
+ */
+function lignesParUrgence(l: ReturnType<typeof lignesDuAFaire>): readonly { readonly rang: number; readonly element: ReactNode }[] {
+  const lignes: { readonly rang: number; readonly element: ReactNode }[] = [];
+  if (l.encours !== null) {
+    const enRetard = l.encours.some((x) => x.anciennete !== 'non_echue' && x.nombre > 0);
+    lignes.push({ rang: enRetard ? 0 : 2, element: <LigneEncours key="encours" encours={l.encours} retard={l.retard} /> });
+  }
+  if (l.passageTvaPrevu !== null) {
+    lignes.push({ rang: 1, element: <LignePassageTva key="passage-tva" mois={l.passageTvaPrevu} /> });
+  }
+  for (const s of l.sujets) lignes.push({ rang: RANG[s.gravite], element: <Sujet key={s.id} sujet={s} /> });
+  return lignes.map((x, i) => ({ ...x, i })).sort((a, b) => a.rang - b.rang || a.i - b.i);
+}
+
 
 type Encours = ReturnType<typeof encoursParAnciennete>;
 

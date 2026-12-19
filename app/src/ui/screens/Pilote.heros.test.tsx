@@ -18,12 +18,14 @@ describe('le héros tant que la provision d’impôt est en route (lot 70)', () 
      l'entrée. Si le héros affichait un montant pendant ce temps — zéro, ou un
      versable calculé sans l'impôt —, l'écran inviterait à se verser l'impôt de
      l'année le temps d'un aller-retour réseau. */
-  it('ne montre aucun montant, et garde sa colonne de droite', () => {
+  it('ne montre aucun montant, et garde la place du chiffre et du geste', () => {
     const { container } = render(
-      <Heros etat={null} besoinMensuel={euros(2000)} onComposition={() => undefined} droite={<p>droite</p>} />
+      <Heros etat={null} besoinMensuel={euros(2000)} onComposition={() => undefined}
+        chiffre={<p>chiffre</p>} verser={<p>verser</p>} releveDu={null} aujourdhui={'2026-12-15' as never} />
     );
     expect(container.textContent).not.toMatch(/€/u);
-    expect(container.textContent).toContain('droite');
+    expect(container.textContent).toContain('chiffre');
+    expect(container.textContent).toContain('verser');
     expect(container.querySelector('section')?.getAttribute('aria-busy')).toBe('true');
     // Sans la phrase, une case vide se lit comme « rien à te verser ».
     expect(container.textContent).toContain('Calcul en cours…');
