@@ -109,7 +109,7 @@ function finDesJours(r: RapportDeSynthese): string {
   const v = r.activite.visibilite;
   switch (v.type) {
     case 'rien': return 'Rien de signé';
-    case 'sans_fin': return 'Sans fin fixée';
+    case 'sans_fin': return 'Sans date de fin';
     case 'date': return `jusqu’au ${jjmmaaaa(v.date)}`;
   }
 }
