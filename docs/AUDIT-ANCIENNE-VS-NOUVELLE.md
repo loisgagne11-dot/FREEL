@@ -1063,3 +1063,15 @@ Fonction nouvelle : l'ancienne application ne disait pas à un micro-BNC ce que 
 | Dossier pour une banque, imprimable en une page (identité, revenu imposable par année et revenu retenu, CA mois par mois, mission et planning, clients, comptes, capacité d'emprunt, pièces à joindre) | 🆕 | `#/synthese/banque`, bouton « Version banque » de la Synthèse ; impression par le navigateur, rien d'externe. L'ancienne version n'en avait pas |
 | Estimer une capacité d'emprunt (crédits en cours, taux, durée, apport) | 🆕 | Panneau de la version banque. Les saisies ne sont pas des faits : rien n'est enregistré. Sans taux saisi, pas de montant ; la durée est bornée par le barème du HCSF (25 ans, hypothèse) |
 | Ce qui reste, tout payé, de l'année (Synthèse) | 🔄 | « sur les mois entiers, … » au lieu de « dont … » |
+
+## 19/12 — Lot 73 : l'irréversible et le faux de l'audit
+
+| Fonction | État | Note |
+|---|---|---|
+| Annuler une facture par un avoir | 🔄 | L'avoir prend le numéro suivant de la suite et la date du jour, au lieu de recopier ceux de la facture. L'ancienne version ne produisait pas d'avoir numéroté |
+| Rééditer un avoir | 🆕 | « Facture d'avoir » qui renvoie à la facture annulée ; refusée si la facture n'est plus au livre |
+| Rappel de l'émission électronique (01/09/2027) | 🆕 | Obligations et À faire, six mois avant ; éteint par le jour noté dans Réglages › Facturation (schéma 38) |
+| Objectif en jours (Pilote) | 🔄 | Renommé « Capacité » ; « à trouver » borné ; l'année suivante en décembre |
+| Seuils de TVA franchis | 🔄 | Une phrase datée au lieu d'un anneau ou d'une jauge au-delà de 100 % |
+| Simulateur d'impôt sur le revenu | 🔄 | Calculé dans le foyer saisi, comme le comparateur et la provision ; l'ancienne version comptait une part |
+
