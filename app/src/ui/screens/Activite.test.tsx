@@ -203,13 +203,28 @@ describe('plan de charge', () => {
   /*
    * Le sous-titre ORIENTE (lot 75, audit du 19/12) : à quoi sert la page. La
    * règle de l'occupation qu'il énonçait n'est pas perdue — elle est dans la
-   * bulle des Congés, là où on la cherche.
+   * bulle du « Mois en chiffres » (lot 76 : la carte des Congés est retirée).
    */
-  it('oriente par son sous-titre, et garde la règle de l’occupation dans la bulle des Congés', () => {
+  it('oriente par son sous-titre, et garde la règle de l’occupation dans la bulle du mois en chiffres', () => {
     render(<Activite />);
     const titre = screen.getByRole('heading', { level: 1 });
     expect(titre.nextElementSibling?.textContent).toBe('Où tu travailles, jour par jour : tes comptes rendus et tes factures en partent.');
-    expect(document.body.textContent).toMatch(/Un jour posé sort du dénominateur/u);
+    const bulle = screen.getByRole('heading', { name: /^Le mois en chiffres/u }).closest('section') as HTMLElement;
+    expect(bulle.textContent).toMatch(/Un jour posé en congé sort du dénominateur/u);
+  });
+
+  /*
+   * Une bulle pour lire ET remplir la grille (lot 76, audit du 19/12 : six
+   * « i » sur la seule vue semaine). Celle du pinceau y est entrée mot pour
+   * mot — rien n'est retiré du mode d'emploi.
+   */
+  it('n’a qu’une bulle pour la grille et son pinceau, et le mode d’emploi y est entier', async () => {
+    render(<Activite />);
+    expect(screen.getByRole('button', { name: 'Comment lire et remplir la grille' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Comment poser au pinceau' })).toBeNull();
+    const carte = document.getElementById('carte-planning') as HTMLElement;
+    expect(carte.textContent).toMatch(/Glisse pour une plage/u);
+    expect(carte.textContent).toMatch(/un congé se retire avec/u);
   });
 
   // Les compter à un tarif supposé fabriquerait de l'occupation.
@@ -984,114 +999,6 @@ describe('revenir au rythme sur une semaine', () => {
 });
 
 /**
- * POSER UNE PLAGE DE CONGÉS — L'ACTION QUI EXISTAIT SANS PORTE D'ENTRÉE.
- *
- * `poserPlageDeConges` vivait dans le magasin depuis le début, testée, et aucun
- * écran ne l'appelait : le calendrier ne posait qu'un jour à la fois. Trois
- * semaines de vacances coûtaient vingt et un clics, et la demi-journée — que le
- * schéma porte depuis la v2 et que le solde compte correctement — était
- * inatteignable.
- *
- * Même famille de défaut que les quatre actions non câblées du 13/08 : une
- * action du magasin est une promesse d'interface.
- */
-describe('poser une plage de congés', () => {
-  async function saisirPlage(du: string, au: string) {
-    const utilisateur = userEvent.setup();
-    await utilisateur.type(screen.getByLabelText('Du'), du);
-    await utilisateur.type(screen.getByLabelText('Au'), au);
-    return utilisateur;
-  }
-
-  it('pose une semaine entière d’un seul geste', async () => {
-    render(<Activite />);
-    // Lundi 6 au vendredi 10 juillet 2026.
-    const utilisateur = await saisirPlage('2026-07-06', '2026-07-10');
-    await utilisateur.click(screen.getByRole('button', { name: 'Poser ces congés' }));
-
-    expect(useFaits.getState().faits.conges).toHaveLength(5);
-  });
-
-  /**
-   * LE POINT QUI COMPTE. Un congé posé un dimanche gonflerait le solde et le
-   * dénominateur d'occupation sans correspondre à rien.
-   */
-  it('n’enregistre ni les week-ends ni les fériés', async () => {
-    render(<Activite />);
-    // Du lundi 13 au vendredi 17 juillet : le 14 est férié, les 18-19 hors plage.
-    const utilisateur = await saisirPlage('2026-07-13', '2026-07-17');
-    await utilisateur.click(screen.getByRole('button', { name: 'Poser ces congés' }));
-
-    const dates = useFaits.getState().faits.conges.map((c) => c.date);
-    expect(dates).not.toContain('2026-07-14');
-    expect(dates).toHaveLength(4);
-  });
-
-  /**
-   * Le compte est annoncé AVANT le geste : découvrir après coup qu'on a posé
-   * six jours de plus que voulu oblige à défaire à la main ce qu'on croyait
-   * avoir fait d'un coup.
-   */
-  it('annonce le nombre de jours retenus avant de les poser', async () => {
-    render(<Activite />);
-    await saisirPlage('2026-07-06', '2026-07-19');
-    // Deux semaines calendaires : dix jours de semaine, moins le 14 juillet
-    // qui tombe un mardi. Neuf, pas dix — c'est exactement la soustraction
-    // qu'on ne fait pas de tête en posant ses vacances.
-    expect(screen.getByText(/9 jours ouvrés/)).toBeTruthy();
-  });
-
-  // La demi-journée existe au schéma et dans le solde ; elle n'avait aucune
-  // commande.
-  it('sait poser des demi-journées', async () => {
-    render(<Activite />);
-    const utilisateur = await saisirPlage('2026-07-06', '2026-07-07');
-    await utilisateur.click(screen.getByLabelText('Demi-journées'));
-    await utilisateur.click(screen.getByRole('button', { name: 'Poser ces congés' }));
-
-    expect(useFaits.getState().faits.conges.every((c) => c.quotite === 0.5)).toBe(true);
-  });
-
-  // Décision 35, panneau 4 : un congé posé sur une journée travaillée ne
-  // s'enregistre pas en silence — la plage demande, puis retire le travail.
-  it('demande avant de poser un congé sur un jour travaillé, puis retire la journée', async () => {
-    semer({ missions: [mission({ entites: [entite({ ajustements: poses({ '2026-07-07': 1 }) })] })] });
-    render(<Activite />);
-    const utilisateur = await saisirPlage('2026-07-06', '2026-07-07');
-    await utilisateur.click(screen.getByRole('button', { name: 'Poser ces congés' }));
-    expect(useFaits.getState().faits.conges).toHaveLength(0);
-    expect(screen.getByText(/1 jour porte du travail saisi/)).toBeTruthy();
-
-    await utilisateur.click(screen.getByRole('button', { name: 'Retirer le travail et poser' }));
-    const f = useFaits.getState().faits;
-    expect(f.conges).toHaveLength(2);
-    expect(f.missions[0]?.entites[0]?.ajustements).toEqual({});
-  });
-
-  // Corriger une erreur de saisie doit coûter le même geste que la faire.
-  it('retire une plage aussi facilement qu’elle la pose', async () => {
-    semer({ conges: [
-      { date: dateISO('2026-07-06'), quotite: 1 },
-      { date: dateISO('2026-07-07'), quotite: 1 }
-    ] });
-    render(<Activite />);
-    const utilisateur = await saisirPlage('2026-07-06', '2026-07-07');
-    await utilisateur.click(screen.getByRole('button', { name: 'Les retirer' }));
-
-    expect(useFaits.getState().faits.conges).toHaveLength(0);
-  });
-
-  // Un bouton actif sur une plage vide invite à un geste sans effet.
-  it('n’offre rien à poser sur un week-end seul', async () => {
-    render(<Activite />);
-    await saisirPlage('2026-07-11', '2026-07-12');
-    expect(screen.getByText(/Aucun jour ouvré/)).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Poser ces congés' }))
-      .toHaveProperty('disabled', true);
-  });
-});
-
-/**
  * LA PRÉVISION DE REVENU — LE PREMIER MAILLON DE LA CHAÎNE.
  *
  * Une mission doit se décliner en prévision de revenu, planning, facture du
@@ -1423,12 +1330,20 @@ describe('Activité — les onglets suivent l’adresse', () => {
     await vi.waitFor(() => expect(window.location.hash).toBe('#/activite'));
   });
 
-  it('descend à la carte des congés sur « conges »', async () => {
+  /*
+   * La carte « Congés » est retirée (décision 37, propriétaire, 19/12) :
+   * « + Nouveau › Congés » met le pinceau « Congé » en main et descend au plan
+   * de charge — un clic pose un jour, un glissé une plage.
+   */
+  it('met le pinceau « Congé » en main sur « conges », et descend au plan de charge', async () => {
     window.location.hash = '#/activite/conges';
     render(<Activite />);
-    const carte = document.getElementById('carte-conges');
+    expect(screen.queryByRole('heading', { name: /^Congés/u })).toBeNull();
+    const carte = document.getElementById('carte-planning');
     expect(carte).not.toBeNull();
     await vi.waitFor(() => expect(document.activeElement).toBe(carte));
     expect(window.location.hash).toBe('#/activite');
+    const conge = await screen.findByRole('button', { name: /Pinceau Congé/u });
+    expect(conge.getAttribute('aria-pressed')).toBe('true');
   });
 });

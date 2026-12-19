@@ -85,8 +85,6 @@ const GenerateurCra = composantALaDemande(() => import('./Outils.cra')
 const EditeurDemiJournee = lazy(() => import('../components/EditeurDemiJournee')
   .then((m) => ({ default: m.EditeurDemiJournee })));
 
-const PlageDeConges = composantALaDemande(() => import('./Activite.conges')
-  .then((m) => m.PlageDeConges), true);
 
 /**
  * La barre de pinceaux arrive avec l'écran, au repos : le fragment d'Activité
@@ -154,7 +152,7 @@ type Section = 'charge' | 'missions' | 'compte-rendu' | 'cloture' | 'analyse';
  * « Télécharger le CRA » et la carte « Ce que le mois a produit » ne
  * pouvaient pas désigner l'onglet où elles mènent. `nouvelle-mission` et
  * `conges` sont des GESTES, pas des
- * onglets : ils ouvrent le panneau ou descendent à la carte, puis l'adresse
+ * onglets : ils ouvrent le panneau ou mettent le pinceau « Congé » en main, puis l'adresse
  * redevient celle de l'onglet — un rechargement ne doit pas rouvrir un
  * formulaire qu'on a fermé.
  */
@@ -171,8 +169,8 @@ export function sectionDeLaRoute(sousRoute: string): Section {
   }
 }
 
-/** L'ancre stable de la carte des congés, que vise `#/activite/conges`. */
-export const ID_CARTE_CONGES = 'carte-conges';
+/** L'ancre du plan de charge, que vise `#/activite/conges`. */
+export const ID_CARTE_PLANNING = 'carte-planning';
 
 /**
  * `#/activite/mission-<id>` : un GESTE, comme `nouvelle-mission` — il ouvre la
@@ -305,18 +303,6 @@ export function Activite({ mois: moisChoisi, onMois }: ProprietesActivite = {}) 
     }
   }, [routeIci]);
 
-  /* La descente attend que le plan de charge soit À L'ÉCRAN : venu de
-     l'onglet Factures, la carte des congés n'existe pas encore au moment où
-     l'adresse change, et la chercher tout de suite ne trouverait rien. */
-  useEffect(() => {
-    if (!versConges || section !== 'charge') return;
-    const carte = document.getElementById(ID_CARTE_CONGES);
-    carte?.scrollIntoView?.({ block: 'start' });
-    // Le focus suit le regard : au clavier, la page descendrait sans que la
-    // tabulation reparte de là.
-    carte?.focus({ preventScroll: true });
-    setVersConges(false);
-  }, [versConges, section]);
   const [moisLocal, setMoisLocal] = useState<Mois>(() => moisDuPlanningVise(routeIci) ?? moisCourant());
   const mois = moisChoisi ?? moisLocal;
   const setMois = onMois ?? setMoisLocal;
@@ -487,6 +473,20 @@ export function Activite({ mois: moisChoisi, onMois }: ProprietesActivite = {}) 
    * un fait, c'est l'outil qu'on a en main — un rechargement le repose.
    */
   const [pinceau, setPinceau] = useState<Pinceau | null>(null);
+  /* `#/activite/conges` (« + Nouveau › Congés ») met le pinceau « Congé » en
+     main et descend au plan de charge (décision 37) : un clic pose un jour,
+     un glissé une plage. Le geste attend que la grille soit À L'ÉCRAN : venu
+     d'un autre onglet, elle n'existe pas encore quand l'adresse change. */
+  useEffect(() => {
+    if (!versConges || section !== 'charge') return;
+    setPinceau({ type: 'conge' });
+    const carte = document.getElementById(ID_CARTE_PLANNING);
+    carte?.scrollIntoView?.({ block: 'start' });
+    // Le focus suit le regard : au clavier, la page descendrait sans que la
+    // tabulation reparte de là.
+    carte?.focus({ preventScroll: true });
+    setVersConges(false);
+  }, [versConges, section]);
   const [portee, setPortee] = useState<Portee>('journee');
   /** Les gestes qu'on peut défaire, du plus ancien au plus récent. */
   const [annulables, setAnnulables] = useState<readonly Annulable[]>([]);
@@ -652,7 +652,7 @@ export function Activite({ mois: moisChoisi, onMois }: ProprietesActivite = {}) 
             * La colonne latérale vient APRÈS la principale dans le document, et
             * la grille ne s'en sert pas pour les réordonner. Un lecteur d'écran
             * et un parcours au clavier suivent donc l'ordre du texte —
-            * plan de charge, congés, analyse, puis chiffres et compte rendu.
+            * plan de charge, puis chiffres et compte rendu.
             * Repositionner en CSS ce que le document ordonne autrement fabrique
             * une page qui se lit dans un sens et se tabule dans un autre.
             *
@@ -695,7 +695,8 @@ export function Activite({ mois: moisChoisi, onMois }: ProprietesActivite = {}) 
                 </p>
               )}
 
-              <section className={styles.carte} aria-labelledby={`${idGroupe}-calendrier`}>
+              <section id={ID_CARTE_PLANNING} tabIndex={-1} className={styles.carte}
+                aria-labelledby={`${idGroupe}-calendrier`}>
                 {/*
                   * L'en-tête dit CE QU'ON REGARDE, et la bascule est à sa droite.
                   *
@@ -708,16 +709,30 @@ export function Activite({ mois: moisChoisi, onMois }: ProprietesActivite = {}) 
                 <div className={styles.enteteCarte}>
                   <h2 id={`${idGroupe}-calendrier`} className={styles.titreCarte}>
                     {vue === 'mois' ? 'Vue mois' : 'Vue semaine'}
-                    <Info libelle="Ce que la grille montre">
+                    {/* Une seule bulle pour lire ET saisir la grille (lot 76,
+                        audit du 19/12 : six « i » sur la seule vue semaine) :
+                        celle du pinceau, à côté de ses puces, y est entrée
+                        mot pour mot. */}
+                    <Info libelle="Comment lire et remplir la grille">
                       Chaque journée porte deux créneaux. Ceux dont la position a été
                       saisie disent le matin ou l’après-midi&nbsp;; les autres — toute
                       journée d’avant cette version — sont RÉPARTIS pour pouvoir être
                       dessinés, et n’affichent donc pas de lieu. Sans pinceau, un
-                      clic ouvre le détail de la moitié visée&nbsp;; avec un
-                      pinceau, il la pose. Ramener une journée à ce que le rythme
-                      prévoit efface la correction au lieu d’en poser une. Les
-                      jours fériés sont teintés et nommés&nbsp;: le rythme ne les
-                      remplit pas, mais tu peux y poser une astreinte.
+                      clic ouvre le détail de la moitié visée. Avec un pinceau,
+                      choisis ce que tu poses, puis touche un jour&nbsp;: il le
+                      reçoit, même un samedi ou un férié. Glisse pour une plage — au
+                      téléphone, appuie un instant avant de glisser, pour ne pas
+                      confondre avec le défilement&nbsp;; Maj + clic pose du dernier
+                      jour touché à celui-ci. Une plage saute les week-ends, les
+                      fériés et les congés déjà posés. Au clavier&nbsp;: flèches,
+                      Maj + flèches pour étendre, Entrée pour poser. Le double-clic
+                      (au téléphone, l’appui long sans glisser) ouvre le détail
+                      d’une demi-journée. «&nbsp;Effacer&nbsp;» rend les journées au
+                      rythme — ramener une journée à ce que le rythme prévoit efface
+                      la correction au lieu d’en poser une&nbsp;; un congé se retire
+                      avec «&nbsp;Libre&nbsp;». Les jours fériés sont teintés et
+                      nommés&nbsp;: le rythme ne les remplit pas, mais tu peux y
+                      poser une astreinte.
                     </Info>
                   </h2>
 
@@ -854,43 +869,14 @@ export function Activite({ mois: moisChoisi, onMois }: ProprietesActivite = {}) 
 
 
               {/*
-                * LA SECONDE GRILLE A DISPARU, ET C'EST L'ÉDITEUR QUI L'A PERMIS.
-                *
-                * Une carte « Congés du mois » vivait ici, avec son propre
-                * calendrier du même mois. Deux trames de trente cases l'une
-                * au-dessus de l'autre, la première pour « qu'ai-je travaillé »,
-                * la seconde pour « quand suis-je absent » — et il fallait
-                * quitter l'une pour agir sur l'autre.
-                *
-                * Elle existait pour UNE raison : le clic sur le plan de charge
-                * ne savait que basculer du travail, donc poser un congé d'un
-                * clic demandait une grille à part. Le commentaire qui les
-                * séparait le disait lui-même. Depuis que le clic ouvre un
-                * éditeur qui offre les trois réponses — travail, congé, libre —
-                * la seconde grille ne répond plus à aucune question que la
-                * première ne traite déjà. L'utilisateur l'a dit avant nous.
-                *
-                * Ce qu'elle portait et qui ne se déduit pas de la grille a été
-                * REPLACÉ, pas perdu : la pose d'une PLAGE ci-dessous — trois
-                * semaines de vacances ne se posent pas en trente clics, même
-                * bons — et les deux comptes du mois dans « Le mois en chiffres ».
+                * LA CARTE « CONGÉS » EST RETIRÉE (décision 37, propriétaire,
+                * 19/12 : « ça sert à rien, je peux les mettre en un clic
+                * au-dessus »). Le pinceau « Congé » pose un jour d'un clic, une
+                * plage d'un glissé — week-ends, fériés et congés déjà posés
+                * sautés —, et « + Nouveau › Congés » le met en main. La règle
+                * de l'occupation qu'elle portait est dans « Le mois en
+                * chiffres ».
                 */}
-              <section id={ID_CARTE_CONGES} tabIndex={-1} className={styles.carte}
-                aria-labelledby={`${idGroupe}-plage`}>
-                <h2 id={`${idGroupe}-plage`} className={styles.titreCarte}>
-                  Congés
-                  <Info libelle="Effet des congés sur l’occupation">
-                    Un jour posé sort du dénominateur&nbsp;: le même travail sur
-                    moins de jours disponibles fait monter l’occupation, ce qui est
-                    le sens de la mesure. Un congé posé un jour férié ou un week-end
-                    n’est pas consommé, et n’est donc pas compté.
-                    {' '}Pour une journée isolée, clique-la directement sur le plan
-                    de charge&nbsp;: l’éditeur y propose «&nbsp;Congé&nbsp;».
-                  </Info>
-                </h2>
-
-                <Suspense fallback={null}><PlageDeConges /></Suspense>
-              </section>
 
             </div>
 
@@ -914,6 +900,11 @@ export function Activite({ mois: moisChoisi, onMois }: ProprietesActivite = {}) 
                     télétravail ne porte que sur les demi-journées dont le lieu a été
                     renseigné, et le panneau dit combien elles sont — une part
                     calculée sur deux demi-journées ne mesure pas le mois.
+                    {' '}Un jour posé en congé sort du dénominateur&nbsp;: le même
+                    travail sur moins de jours disponibles fait monter
+                    l’occupation, ce qui est le sens de la mesure. Un congé posé
+                    un jour férié ou un week-end n’est pas consommé, et n’est donc
+                    pas compté.
                   </Info>
                 </h2>
 

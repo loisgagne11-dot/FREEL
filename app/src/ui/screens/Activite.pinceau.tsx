@@ -4,7 +4,6 @@ import { useFaits } from '../../state/store';
 import type { Mission } from '../../state/schema';
 import { type Application, type Pinceau, aucunChangement } from '../../state/pinceau';
 import type { Affectation } from '../components/EditeurDemiJournee';
-import { Info } from '../components/Info';
 import styles from './Activite.pinceau.module.css';
 
 /**
@@ -152,22 +151,11 @@ export function BarrePinceaux({
 
   return (
     <div className={styles.barre} data-hors-graphe="">
-      {/* L'étiquette et son « i » sur leur ligne : à côté des puces, le « i »
-          passait seul à la ligne dès qu'elles en remplissaient une. */}
+      {/* Le mode d'emploi du pinceau est dans la bulle de la grille, au-dessus
+          (lot 76) : deux « i » à quelques pixels l'un de l'autre disaient la
+          même chose en deux moitiés. */}
       <div className={styles.tete}>
         <span className={styles.etiquette} aria-hidden="true">Pinceau</span>
-        <Info libelle="Comment poser au pinceau">
-          Choisis ce que tu poses, puis touche un jour&nbsp;: il le reçoit, même
-          un samedi ou un férié. Glisse pour une plage — au téléphone, appuie
-          un instant avant de glisser, pour ne pas confondre avec le
-          défilement&nbsp;; Maj + clic pose du dernier jour touché à
-          celui-ci. Une plage saute les week-ends, les fériés et les congés
-          déjà posés. Au clavier&nbsp;: flèches, Maj + flèches pour étendre,
-          Entrée pour poser. Le double-clic (au téléphone, l’appui long sans
-          glisser) ouvre le détail d’une demi-journée. «&nbsp;Effacer&nbsp;»
-          rend les journées au rythme&nbsp;; un congé se retire avec
-          «&nbsp;Libre&nbsp;».
-        </Info>
       </div>
       <div className={styles.puces} role="group" aria-label="Pinceau">
         {puces.map((p) => {

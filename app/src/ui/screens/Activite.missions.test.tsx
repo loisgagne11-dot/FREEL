@@ -61,6 +61,16 @@ describe('le titre de l’onglet', () => {
     expect(tuile('Carnet signé')).toMatch(/Mission b \(sans date de fin\)/);
   });
 
+  /* « Sans date de fin » une seule fois (lot 76) : le carnet compte ses
+     missions, la fin de visibilité dit qu'il n'y en a pas. */
+  it('ne dit « Sans date de fin » qu’en fin de visibilité quand aucune mission n’a de fin', async () => {
+    semer({ ...faitsVides(), missions: [mission({ id: 'a', fin: null }), mission({ id: 'b', fin: null })] });
+    await ouvrirLOnglet();
+    expect(tuile('Carnet signé')).toMatch(/^Carnet signé2 missions/u);
+    expect(tuile('Carnet signé')).not.toMatch(/Sans date de fin/u);
+    expect(tuile('Fin de visibilité')).toMatch(/Sans date de fin/u);
+  });
+
   it('dit « Rien de signé. » quand seul un prospect court', async () => {
     semer({ ...faitsVides(), missions: [mission({ id: 'p', statut: 'prospect', joursCommandes: 25, probabilite: 90 })] });
     await ouvrirLOnglet();

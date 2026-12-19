@@ -196,15 +196,20 @@ function Tuiles({ etat }: { readonly etat: EtatDuCarnet }) {
   const c = occupation.chiffres;
   const libelleJours = c.source === 'planning' ? 'jours' : 'équivalent-jours';
   const toutSansFin = carnet.signees > 0 && carnet.jours === 0 && carnet.sansFinFixee.length === carnet.signees;
+  /* « Sans date de fin » ne s'écrit qu'une fois, en « Fin de visibilité »
+     (lot 76, audit du 19/12) : il occupait en grand deux tuiles sur trois. Le
+     carnet compte alors ses missions — un nombre, ce qu'une tuile montre. */
   return (
     <div className={styles.tuiles}>
       <Tuile
         etiquette="Carnet signé"
-        valeur={carnet.signees === 0 ? '—' : toutSansFin ? 'Sans date de fin' : `${formaterJours(carnet.jours)} ${carnet.jours > 1 ? 'jours' : 'jour'}`}
+        valeur={carnet.signees === 0 ? '—'
+          : toutSansFin ? `${carnet.signees} mission${carnet.signees > 1 ? 's' : ''}`
+            : `${formaterJours(carnet.jours)} ${carnet.jours > 1 ? 'jours' : 'jour'}`}
         explication={carnet.signees === 0
           ? 'Aucune mission signée.'
           : toutSansFin
-            ? 'Aucune mission signée n’a de fin ni de volume : rien ne se compte.'
+            ? `Ni date de fin ni volume : ${carnet.signees > 1 ? 'leurs' : 'ses'} jours ne se comptent pas.`
             : (
               <>
                 <Montant>{eur(carnet.euros)}</Montant> qu’il te reste à produire
@@ -222,7 +227,7 @@ function Tuiles({ etat }: { readonly etat: EtatDuCarnet }) {
         explication={visibilite.type === 'date'
           ? `${majuscule(dansNJours(visibilite.jours))}, ${visibilite.reconduite ? 'sauf reconduction' : 'plus rien n’est signé'}`
           : visibilite.type === 'sans_fin'
-            ? 'Une mission signée n’a pas de fin fixée.'
+            ? 'Une mission signée n’a pas de date de fin.'
             : 'Aucune mission signée ne court encore.'}
         {...(visibilite.type === 'date' && visibilite.aPreparer
           ? { pastille: <span className={`${styles.pastille} ${styles.attention}`}>◇ À préparer</span> }
