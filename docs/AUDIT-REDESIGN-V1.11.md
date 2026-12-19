@@ -2128,3 +2128,10 @@ Notes pour le prochain contrôleur : la scène `tvaFixee` (et `declarerRefus`) t
 | Tous les montants | Séparateur des milliers en espace insécable, visible en gras (**décision du 18/12**) | — |
 | Graphes de flux, Rémunération | Hachures en `--muted-2`, lisibles dans les quatre thèmes ; attendu ≥ 8 px | `indicateurs`, `synthese` |
 | Pilote, Synthèse, Trésorerie, Factures | Aucun saut au chargement : bandeau de démonstration au premier rendu, barre du haut et salutation à hauteur réservée ; Synthèse « Sur deux ans » empilée à 390 ; brouillon sans « — · — » au téléphone | `pilote-semaine`, `synthese`, `factures-liste` |
+
+## 19/12 — Lot 72, la version banque de la Synthèse
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Synthèse › Version banque (nouvel écran, `#/synthese/banque`) | Une feuille A4 à l'impersonnel : en-tête d'identité (nom, SIREN, code APE, adresse, régime, TVA au jour du franchissement, impôt), une phrase de conclusion, quatre repères dont le seul en accent est le revenu retenu, le CA HT par mois sur un axe chiffré avec les années séparées, les années fiscales (revenu imposable, projection au 31/12), la mission en cours (tarif du jour, hausse déjà posée, planning), les clients, les comptes, la capacité d'emprunt, les pièces à joindre, la mention « non certifié ». À gauche, le panneau « Avant de l'envoyer », jamais imprimé : points à régler, calendrier, lecture du revenu, saisies du projet. L'impression ne garde que la feuille, sur une page A4 nommée : elle tient sur une page | Maquette de l'audit du 19/12 (« une page A4 qui parle comme un banquier »), **demande du propriétaire du 19/12** ; le panneau reprend la liste « à traiter avant d'envoyer » d'un outil de budget prévisionnel. Pas de planche dans `design/direction/` : **à valider par le propriétaire sur les captures** (bureau, 390 px, Nuit, PDF) |
+| Synthèse | Bouton « Version banque » à côté de l'impression. « sur les mois entiers, janvier à novembre : … » au lieu de « dont … » : le mois en cours peut être négatif, et la partie dépassait le tout | `synthese` |

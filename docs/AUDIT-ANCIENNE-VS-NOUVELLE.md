@@ -1055,3 +1055,11 @@ Fonction nouvelle : l'ancienne application ne disait pas à un micro-BNC ce que 
 | Émettre la facture du mois quand un brouillon existe pour ce payeur | 🔄 | T6 : l'émission en un clic se refuse (Facturier, Rédaction, Clôture) et propose « Reprendre le brouillon » ; un brouillon sans mois bloque tous les mois du payeur (décision du 18/12) |
 | Filtre « À encaisser » des factures | 🔄 | Compte émises, envoyées et en retard, comme la tuile du même nom (il ne comptait que les « à envoyer ») |
 | Prochaine déclaration (Synthèse) | 🔄 | Choisie parmi les étapes datées ; celles dont le jour manque sont signalées à part (« Date à préciser ») |
+
+## 19/12 — Lot 72 : la version banque de la Synthèse
+
+| Fonction | État | Note |
+|---|---|---|
+| Dossier pour une banque, imprimable en une page (identité, revenu imposable par année et revenu retenu, CA mois par mois, mission et planning, clients, comptes, capacité d'emprunt, pièces à joindre) | 🆕 | `#/synthese/banque`, bouton « Version banque » de la Synthèse ; impression par le navigateur, rien d'externe. L'ancienne version n'en avait pas |
+| Estimer une capacité d'emprunt (crédits en cours, taux, durée, apport) | 🆕 | Panneau de la version banque. Les saisies ne sont pas des faits : rien n'est enregistré. Sans taux saisi, pas de montant ; la durée est bornée par le barème du HCSF (25 ans, hypothèse) |
+| Ce qui reste, tout payé, de l'année (Synthèse) | 🔄 | « sur les mois entiers, … » au lieu de « dont … » |
