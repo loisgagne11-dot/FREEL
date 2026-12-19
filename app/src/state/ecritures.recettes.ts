@@ -2,6 +2,7 @@ import type { DateISO, Mois } from '../domain/types';
 import type { ModeReglement } from '../domain/calculs/livreRecettes';
 import { ecritureDAnnulation } from '../domain/calculs/ecritureRecette';
 import { prochainNumero } from '../domain/calculs/numerotation';
+import { emiseParFreel } from '../domain/calculs/emission';
 import type { Faits, Recette } from './schema';
 import { ecrireFaits, useFaits } from './store';
 import { dateDuJour } from './selecteurs';
@@ -259,10 +260,21 @@ export function annulerRecette(id: string, aujourdhui?: DateISO): string | null 
       + 'à annuler.';
   }
   const jour = aujourdhui ?? dateDuJour();
-  const inverse = ecritureDAnnulation(origine, jour, `${origine.id}-annulation`);
-  if (actuel.recettes.some((r) => r.id === inverse.id)) {
+  if (actuel.recettes.some((r) => r.id === `${origine.id}-annulation`)) {
     return 'Cette recette a déjà été annulée.';
   }
+  /* L'avoir d'une facture de FREEL prend le numéro suivant de la suite, daté
+     du jour (lot 73) — les MÊMES entrées que la facture suivante : `numeroSuivant`.
+     Quand FREEL ne sait pas continuer la suite, il n'émet pas : un avoir sans
+     numéro de la suite serait la seconde numérotation qu'il refuse déjà pour
+     les factures. L'avoir d'une facture d'un autre logiciel se fait là-bas. */
+  let numero: string | undefined;
+  if (emiseParFreel(origine)) {
+    const suite = prochainNumero(actuel.recettes, { emiseLe: jour });
+    if (suite.statut === 'refuse') return `L’avoir n’a pas pu être numéroté. ${suite.motif}`;
+    numero = suite.valeur;
+  }
+  const inverse = ecritureDAnnulation(origine, jour, `${origine.id}-annulation`, numero);
 
   // Une facture jamais encaissée n'a pas d'écriture au livre : l'avoir n'en
   // crée donc pas non plus. Il neutralise le reste à rentrer, sans inscrire au

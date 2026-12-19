@@ -1069,4 +1069,26 @@ describe('obligations réglementaires datées', () => {
   it('s’éteint dès que la plateforme est renseignée', () => {
     expect(fe('2026-11-14', avecPlateforme())).toBeUndefined();
   });
+
+  /* Lot 73 : l'émission, six mois avant le 01/09/2027, en information ; rien avant. */
+  describe('l’émission du 1ᵉʳ septembre 2027', () => {
+    const emission = (quand: string, f = faitsVides()) => aTraiter(f, new Date(`${quand}T09:00:00Z`))
+      .find((s) => s.id === 'echeance-facturation-electronique-emission');
+
+    it('ne dit rien en décembre 2026, s’annonce six mois avant, puis reste à faire', () => {
+      expect(emission('2026-12-15')).toBeUndefined();
+      const annonce = emission('2027-03-15');
+      expect(annonce).toMatchObject({ ecran: 'obligations', gravite: 'information' });
+      expect(annonce === undefined ? '' : formuler(annonce).action).toBe('Noter ma première facture');
+      expect(emission('2027-09-20')).toMatchObject({ gravite: 'a_faire' });
+    });
+
+    it('s’éteint au jour de la première facture émise par la plateforme', () => {
+      const prete = {
+        ...faitsVides(),
+        entreprise: { ...faitsVides().entreprise, plateformeAgreee: { nom: 'Plateforme démo', depuis: null, emetDepuis: '2027-08-20' as never } }
+      };
+      expect(emission('2027-09-20', prete)).toBeUndefined();
+    });
+  });
 });

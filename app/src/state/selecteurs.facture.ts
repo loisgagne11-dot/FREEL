@@ -20,7 +20,7 @@
 import {
   type Destinataire, type Emetteur, type Facture, type Manque,
   type ReeditionFacture, type RegimeFacture, type TotauxFacture,
-  amendeMentions, factureDepuisRecette, mentionsAPorter, mentionsManquantes,
+  amendeMentions, avoirDepuisRecettes, factureDepuisRecette, mentionsAPorter, mentionsManquantes,
   regimeDeLaFacture, totaux
 } from '../domain/calculs/facture';
 import { prochainNumero } from '../domain/calculs/numerotation';
@@ -131,6 +131,21 @@ export function reediterFacture(faits: Faits, numero: string): ReeditionFacture 
     };
   }
 
+  /* Un avoir qui a son numéro (lot 73) se réédite comme un avoir : les lignes
+     de la facture annulée, au signe opposé, et le renvoi à celle-ci. Un avoir
+     d'avant recopiait le numéro de la facture : il ne se trouve pas ici, la
+     facture passe la première, et `factureDepuisRecette` refuse le négatif. */
+  if (typeof recette.annuleEcriture === 'string') {
+    const origine = faits.recettes.find((r) => r.id === recette.annuleEcriture);
+    if (origine === undefined) {
+      return { cas: 'impossible', motif: 'La facture que cet avoir annule n’est plus dans ton livre.' };
+    }
+    /* Le régime de TVA de l'avoir est celui de la facture qu'il corrige. Pris
+       au mois de l'avoir, une franchise perdue entre les deux ajouterait une
+       TVA que la facture n'a jamais portée — et que l'avoir ne peut pas rendre. */
+    const emetteurDeLaFacture = emetteurDe(faits, new Date(), moisFactureDe(origine));
+    return avoirDepuisRecettes(recette, origine, emetteurDeLaFacture, destinataireDe(client));
+  }
   return factureDepuisRecette(recette, emetteurDe(faits, new Date(), moisFactureDe(recette)), destinataireDe(client));
 }
 

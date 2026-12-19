@@ -158,6 +158,25 @@ export const ECHEANCES_REGLEMENTAIRES: readonly {
     remplie: (faits) => (faits.entreprise.plateformeAgreee === null
       ? false
       : faits.entreprise.plateformeAgreee.depuis)
+  },
+  /*
+   * L'ÉMISSION, UN AN APRÈS LA RÉCEPTION (lot 73, audit du 19/12). Absente
+   * des obligations, elle n'apparaissait nulle part en 2027 — alors qu'à
+   * cette date, une facture produite par FREEL et envoyée en PDF à une
+   * entreprise établie en France ne vaut plus facture. Les PME et les
+   * micro-entreprises émettent au 01/09/2027, et transmettent à la même date
+   * leurs autres ventes (particuliers, étranger) : entreprendre.service-
+   * public.gouv.fr, actualité A18953 du 02/09/2026, relue le 19/12/2026.
+   * Six mois de préavis : changer d'outil d'émission ne se fait pas en un mois.
+   */
+  {
+    id: 'facturation-electronique-emission',
+    intitule: 'Facturation électronique : émission obligatoire',
+    detail: 'Tes factures aux entreprises françaises partent par ta plateforme agréée, qui transmet aussi tes autres ventes : '
+      + 'un PDF ne suffit plus. Note le jour de la première dans Réglages › Facturation.',
+    date: dateISO('2027-09-01'),
+    preavisJours: 180,
+    remplie: (faits) => faits.entreprise.plateformeAgreee?.emetDepuis ?? false
   }
 ];
 
@@ -785,6 +804,13 @@ function cfe(faits: Faits, depuis: Mois, jusquA: Mois, aujourdhui: DateISO): rea
    Formalités et pièces
    ───────────────────────────────────────────────────────────────────────── */
 
+/** D'où vient chaque date : la réception, retenue au lot 46 ; l'émission, relue au lot 73. */
+const SOURCE_FACTURATION_ELECTRONIQUE: Readonly<Record<string, string>> = {
+  'facturation-electronique-reception': 'réforme de la facturation électronique — date retenue au lot 46',
+  'facturation-electronique-emission':
+    'réforme de la facturation électronique — PME et micro-entreprises, service-public.gouv.fr (A18953), relu le 19/12/2026'
+};
+
 function formalites(faits: Faits, aujourdhui: DateISO): readonly Prevue[] {
   return ECHEANCES_REGLEMENTAIRES.map((r) => {
     const remplie = r.remplie(faits);
@@ -797,7 +823,7 @@ function formalites(faits: Faits, aujourdhui: DateISO): readonly Prevue[] {
         // sanction n'est datée, et le rappel dure tant que le fait manque.
         // La date est celle que l'application retient depuis le lot 46 ; le
         // texte qui la fixe n'a pas été relu dans ce lot — la source le dit.
-        formalite: etapeDatee(publie(r.date, 'réforme de la facturation électronique — date retenue au lot 46'),
+        formalite: etapeDatee(publie(r.date, SOURCE_FACTURATION_ELECTRONIQUE[r.id] ?? 'réforme de la facturation électronique'),
           r.date.slice(0, 7) as Mois, aujourdhui, {
             suivi: false, retardPossible: false, faite: remplie !== false,
             faiteLe: remplie === false ? null : remplie

@@ -36,7 +36,7 @@ import {
 } from './selecteurs.analyse';
 import { type EtatDuCarnet, etatDuCarnet } from './selecteurs.carnet';
 import { obligationsEntre } from './selecteurs.obligations';
-import { type SeuilDeLAnnee, seuilsDeLAnnee, tresorerieDouzeMois } from './selecteurs.tresorerie';
+import { type SeuilDeLAnnee, type SeuilsDeLAnnee, seuilsDeLAnnee, tresorerieDouzeMois } from './selecteurs.tresorerie';
 import { facturesSuivies } from './selecteurs.suivi';
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -291,6 +291,12 @@ export interface Synthese {
   readonly tenable: Resolution<Euros>;
   readonly autonomie: number | null;
   readonly seuils: readonly SeuilDeLAnnee[];
+  /**
+   * Depuis quand la TVA est due — la même règle que la phrase de la
+   * Trésorerie. Passé la franchise, la jauge à « 193 % » ne mesurait plus
+   * rien : la Synthèse dit la date à la place (audit du 19/12).
+   */
+  readonly tva: SeuilsDeLAnnee['seuils']['assujettissementTva'];
   readonly annees: readonly LigneDesAnnees[];
   readonly moisReels: readonly MoisDuResultat[];
   readonly moyenneReelle: Resolution<ParMois>;
@@ -319,6 +325,7 @@ export function synthese(faits: Faits, maintenant: Date = new Date()): Synthese 
 
   const douze = tresorerieDouzeMois(faits, maintenant);
   const carnet = etatDuCarnet(faits, maintenant);
+  const seuils = seuilsDeLAnnee(faits, maintenant);
 
   /* La vision : les vingt-quatre derniers mois ENTIERS, bornés au début. */
   const dernierEntier = decalerMois(m0, -1);
@@ -408,7 +415,8 @@ export function synthese(faits: Faits, maintenant: Date = new Date()): Synthese 
       ? { statut: 'refuse', motif: 'À compléter : ton foyer fiscal' }
       : { statut: 'publie', valeur: douze.versementTenable, source: 'Trésorerie', verifieLe: aujourdhui },
     autonomie: douze.foyerIncomplet !== null ? null : autonomieMois(douze.tresorerie.versable, faits.besoinMensuel),
-    seuils: seuilsDeLAnnee(faits, maintenant).lignes,
+    seuils: seuils.lignes,
+    tva: seuils.seuils.assujettissementTva,
     annees,
     moisReels,
     moyenneReelle,

@@ -70,6 +70,7 @@ export function dossierTvaDuTrimestre(
   au: DateISO,
   maintenant: Date = new Date()
 ): DossierTva {
+  const numeroDe = new Map(faits.recettes.map((r) => [r.id, r.numero]));
   const encaissements: PieceCollectee[] = faits.recettes
     .filter((r): r is typeof r & { encaisseeLe: DateISO } => r.encaisseeLe !== null)
     .map((r) => {
@@ -87,6 +88,8 @@ export function dossierTvaDuTrimestre(
         // conservée — et le dossier les compte à part plutôt que pour zéro.
         tva: p.tva,
         avoir: typeof r.annuleEcriture === 'string',
+        // Le numéro de la facture annulée : l'avoir a le sien depuis le lot 73.
+        annule: typeof r.annuleEcriture === 'string' ? numeroDe.get(r.annuleEcriture) ?? null : null,
         ventilation: ventilationParTaux(p.ht, p.tva, r.tvaEnDedans == null ? r.lignes ?? null : null)
       };
     });
