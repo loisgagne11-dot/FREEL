@@ -78,9 +78,13 @@ export function CaseSemaine() {
         <a className={cases.lien} href="#/activite">Planning</a>
       </div>
       {!telephone && <p className={styles.periode}>{periode(semaine.lundi, semaine.vendredi)}</p>}
-      <ol className={styles.jours}>
+      {/* Au téléphone, une ligne par jour (lot 75, audit du 19/12, ⑧) : cinq
+          colonnes de 60 px y coupaient chaque nom — « Studi… », « Atelie… ».
+          Le contenu est celui du bureau, date et lieu compris ; seule la
+          grille change. */}
+      <ol className={`${styles.jours} ${telephone ? styles.liste : ''}`}>
         {semaine.jours.map((j) => (
-          <Jour key={j.date} jour={j} teintes={teintes} telephone={telephone} />
+          <Jour key={j.date} jour={j} teintes={teintes} />
         ))}
       </ol>
       {telephone ? (
@@ -102,26 +106,24 @@ export function CaseSemaine() {
   );
 }
 
-function Jour({ jour, teintes, telephone }: {
+function Jour({ jour, teintes }: {
   readonly jour: JourDeLaSemaine;
   readonly teintes: ReadonlyMap<string, string | undefined>;
-  readonly telephone: boolean;
 }) {
   const classe = `${styles.jour} ${jour.aujourdhui ? styles.aujourdhui : ''} ${jour.passe ? styles.passe : ''}`;
-  const etiquette = telephone ? jourSemaine(jour.date) : `${jourSemaine(jour.date)} ${quantieme(jour.date)}`;
   return (
     <li className={classe} {...(jour.aujourdhui ? { 'aria-current': 'date' as const } : {})}>
-      <span className={styles.d}>{etiquette}</span>
+      <span className={styles.d}>{`${jourSemaine(jour.date)} ${quantieme(jour.date)}`}</span>
       {jour.travail.map((t) => (
         <span key={t.client} className={styles.place}>
-          {/* Au téléphone, le nom entier, que la feuille de style coupe d'une
-              ellipse : on en lit le DÉBUT. Le dernier mot seul (lot 44)
-              réduisait « Brasserie Vent d'Ouest » à « Ouest », qui ne désigne
-              personne. */}
+          {/* Le nom entier, toujours : dans une colonne étroite du bureau, la
+              feuille de style le coupe d'une ellipse et on en lit le DÉBUT. Le
+              dernier mot seul (lot 44) réduisait « Brasserie Vent d'Ouest » à
+              « Ouest », qui ne désigne personne. */}
           <span className={styles.c} title={t.client}>
             <i className={teintes.get(t.client)} aria-hidden="true" />{t.client}
           </span>
-          {(t.quotite < 1 || (!telephone && t.lieu !== null)) && (
+          {(t.quotite < 1 || t.lieu !== null) && (
             <span className={styles.r}>
               {t.quotite < 1 ? '½ j' : LIEU[t.lieu ?? ''] ?? ''}
             </span>

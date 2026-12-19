@@ -172,6 +172,46 @@ describe('plan de charge', () => {
     expect(screen.getByText(/10 \/ 22\s?j ouvrés/u)).toBeTruthy();
   });
 
+  /*
+   * LE MOIS EN COURS SE DIT EN DEUX TEMPS (lot 75, audit du 19/12).
+   *
+   * « 15,5 j travaillés » le 15 décembre comptait comme faites les journées à
+   * venir du planning. Le mois en cours dit ce que porte le planning ET ce qui
+   * en est fait, jusqu'à aujourd'hui compris — la règle des « faits » de
+   * « Ton année » ; un mois passé est travaillé, un mois à venir n'est qu'au
+   * planning.
+   */
+  it('dit « au planning, dont … faits » pour le mois en cours, « travaillés » pour un mois passé', () => {
+    semer({ missions: [mission({ entites: [entite({ ajustements: poses({
+      '2026-06-10': 1, '2026-07-06': 1, '2026-07-15': 0.5, '2026-07-20': 1, '2026-08-03': 1
+    }) })] })] });
+    // Le repère de l'en-tête : le paragraphe qui suit le titre de la page.
+    const repere = () => (screen.getByRole('heading', { level: 1 }).parentElement?.parentElement
+      ?.querySelector('p:has(strong)')?.textContent ?? '').replace(/\s+/gu, ' ');
+    render(<Activite />);
+    expect(repere()).toMatch(/^2,5 j au planning, dont 1,5 faits/u);
+    cleanup();
+
+    render(<Activite mois={mois('2026-06')} onMois={() => {}} />);
+    expect(repere()).toMatch(/^1 j travaillés/u);
+    cleanup();
+
+    render(<Activite mois={mois('2026-08')} onMois={() => {}} />);
+    expect(repere()).toMatch(/^1 j au planning(?!, dont)/u);
+  });
+
+  /*
+   * Le sous-titre ORIENTE (lot 75, audit du 19/12) : à quoi sert la page. La
+   * règle de l'occupation qu'il énonçait n'est pas perdue — elle est dans la
+   * bulle des Congés, là où on la cherche.
+   */
+  it('oriente par son sous-titre, et garde la règle de l’occupation dans la bulle des Congés', () => {
+    render(<Activite />);
+    const titre = screen.getByRole('heading', { level: 1 });
+    expect(titre.nextElementSibling?.textContent).toBe('Où tu travailles, jour par jour : tes comptes rendus et tes factures en partent.');
+    expect(document.body.textContent).toMatch(/Un jour posé sort du dénominateur/u);
+  });
+
   // Les compter à un tarif supposé fabriquerait de l'occupation.
   it('signale les recettes dont le tarif journalier est inconnu', () => {
     semer({ recettes: [recette()] });

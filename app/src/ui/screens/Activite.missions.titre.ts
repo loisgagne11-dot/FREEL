@@ -41,11 +41,16 @@ export const jourEtMoisLong = (d: DateISO, aujourdhui: DateISO): string =>
  * Il répond à la question qu'on vient poser — « jusqu'à quand suis-je
  * tranquille ? » — avant les tuiles qui l'expliquent (« un chiffre par
  * écran »). Une mission signée sans fin ne se transforme pas en date.
+ *
+ * « Sans date de fin » et non plus « sans fin fixée » (lot 75, audit du
+ * 19/12) : les mots de tous les jours. L'audit proposait « Mission en
+ * cours, sans date de fin » : faux pour une mission signée qui n'a pas
+ * encore commencé.
  */
 export function titreDuCarnet(v: FinDeVisibilite, aujourdhui: DateISO): string {
   switch (v.type) {
     case 'rien': return 'Rien de signé.';
-    case 'sans_fin': return 'Couvert, sans fin fixée.';
+    case 'sans_fin': return 'Couvert, sans date de fin.';
     case 'date': return `Couvert jusqu’au ${jourEtMoisLong(v.date, aujourdhui)}.`;
   }
 }

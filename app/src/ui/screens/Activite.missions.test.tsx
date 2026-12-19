@@ -54,11 +54,11 @@ describe('le titre de l’onglet', () => {
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Couvert jusqu’au 31 juillet.');
   });
 
-  it('dit « Couvert, sans fin fixée. » dès qu’une mission signée n’a pas de fin', async () => {
+  it('dit « Couvert, sans date de fin. » dès qu’une mission signée n’a pas de fin', async () => {
     semer({ ...faitsVides(), missions: [mission({ id: 'a' }), mission({ id: 'b', fin: null })] });
     await ouvrirLOnglet();
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Couvert, sans fin fixée.');
-    expect(tuile('Carnet signé')).toMatch(/Mission b \(sans fin fixée\)/);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Couvert, sans date de fin.');
+    expect(tuile('Carnet signé')).toMatch(/Mission b \(sans date de fin\)/);
   });
 
   it('dit « Rien de signé. » quand seul un prospect court', async () => {

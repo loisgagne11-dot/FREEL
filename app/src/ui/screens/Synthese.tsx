@@ -170,11 +170,17 @@ function CarteCaPrevu({ s }: { readonly s: ModeleSynthese }) {
   );
 }
 
+/*
+ * « Résultat net après impôt », et non plus « Il te reste, tout payé » (lot
+ * 75, audit du 19/12) : le nom de ce nombre au Pilote, dans « Ton année », et
+ * partout (lot 70, P2). Deux noms pour les mêmes 18 077 € se lisaient comme
+ * deux mesures.
+ */
 function CarteReste({ s }: { readonly s: ModeleSynthese }) {
   const r = s.resteADate;
   const avantImpot = r.statut !== 'refuse' && r.valeur.avantImpot !== null;
   return (
-    <Reponse titre={avantImpot ? 'Il te reste, avant impôt' : 'Il te reste, tout payé'}>
+    <Reponse titre={avantImpot ? 'Résultat net avant impôt' : 'Résultat net après impôt'}>
       {r.statut === 'refuse' ? <Motif>{r.motif}</Motif> : (
         <>
           <p className={`${st.v} ${st.vert}`}><Montant>{eur(r.valeur.composition.benefice)}</Montant></p>
@@ -350,13 +356,13 @@ function CarteFutur({ s }: { readonly s: ModeleSynthese }) {
       </div>
       {(s.carnet.sansTarif.length > 0 || s.carnet.sansFinFixee.length > 0) && (
         <p className={st.note}>
-          {s.carnet.sansFinFixee.length > 0 && <>Sans fin fixée, non comptées&nbsp;: {s.carnet.sansFinFixee.join(', ')}. </>}
+          {s.carnet.sansFinFixee.length > 0 && <>Sans date de fin, non comptées&nbsp;: {s.carnet.sansFinFixee.join(', ')}. </>}
           {s.carnet.sansTarif.length > 0 && <>Sans tarif, leurs jours comptent mais pas leurs euros&nbsp;: {s.carnet.sansTarif.join(', ')}.</>}
         </p>
       )}
       <div className={st.li}>
         <span>Couvert jusqu’au</span>
-        <b>{v.type === 'date' ? jourEtMois(v.date) : v.type === 'sans_fin' ? 'sans fin fixée' : 'rien de signé'}</b>
+        <b>{v.type === 'date' ? jourEtMois(v.date) : v.type === 'sans_fin' ? 'sans date de fin' : 'rien de signé'}</b>
       </div>
       <div className={st.li}>
         <span>Clients qui paient</span>
@@ -404,8 +410,12 @@ function CarteSolidite({ s }: { readonly s: ModeleSynthese }) {
         <b>{s.tenable.statut === 'refuse' ? '—' : <Montant>{eur(s.tenable.valeur)}</Montant>}</b>
       </div>
       {s.tenable.statut === 'refuse' && <Motif>{s.tenable.motif}</Motif>}
+      {/* Ce que tu peux te verser, compté en mois de ton besoin (lot 75). « De
+          quoi tenir, à ton besoin » taisait sa base ; l'audit proposait
+          « Réserve : 1,9 mois de besoin », faux : la réserve est un autre
+          montant, gardé à part — le compte part de ce que tu peux te verser. */}
       {s.autonomie !== null && (
-        <div className={st.li}><span>De quoi tenir, à ton besoin</span><b>{moisTexte(s.autonomie)}</b></div>
+        <div className={st.li}><span>Tu peux te verser</span><b>{moisTexte(s.autonomie)} de ton besoin</b></div>
       )}
       {plafond !== undefined && <Jauge libelle={`Plafond micro · ${pct(plafond.encaisse / plafond.seuil)}`} part={plafond.encaisse / plafond.seuil} />}
       {/* Passé la franchise, une jauge pleine à « 193 % » ne mesure plus rien
@@ -475,13 +485,13 @@ function CarteDeuxAns({ s }: { readonly s: ModeleSynthese }) {
   return (
     <Carte titre="Sur deux ans — ce que ton activité te dégage" classe={st.large}>
       <p className={st.note}>
-        Chaque période, son chiffre d’affaires, ce qui reste tout payé, et ce que cela fait par mois — sur des mois
+        Chaque période, son chiffre d’affaires, son résultat net après impôt, et ce que cela fait par mois — sur des mois
         entiers. Le réel d’abord, le prévu ensuite, toujours dit comme tel.
       </p>
       <div className={st.defile}>
         <table className={st.table}>
           <thead>
-            <tr><th scope="col">Période</th><th scope="col">Mois</th><th scope="col">CA HT</th><th scope="col">Reste, tout payé</th><th scope="col">Par mois</th></tr>
+            <tr><th scope="col">Période</th><th scope="col">Mois</th><th scope="col">CA HT</th><th scope="col">Résultat net après impôt</th><th scope="col">Par mois</th></tr>
           </thead>
           <tbody>{s.annees.map((l) => <LigneAnnee key={`${l.nature}-${l.annee}`} l={l} />)}</tbody>
         </table>
