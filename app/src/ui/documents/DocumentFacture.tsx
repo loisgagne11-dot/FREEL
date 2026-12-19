@@ -51,10 +51,13 @@ export function DocumentFacture({ etat, brouillon }: ProprietesDocumentFacture) 
   const { facture: f, totaux: t } = etat;
   const { emetteur: em, destinataire: de } = f;
   const lignes = f.lignes.filter((l) => l.designation.trim() !== '');
-  const avecTva = t.totalTva > 0;
+  /* Un avoir porte une TVA négative : « > 0 » faisait disparaître sa colonne. */
+  const avecTva = t.totalTva !== 0;
+  // Un avoir (lot 73) : même papier, autre titre, aucun paiement attendu.
+  const avoir = f.annule;
 
   return (
-    <article className="doc" aria-label={`Facture ${f.numero}`}>
+    <article className="doc" aria-label={`${avoir === undefined ? 'Facture' : 'Avoir'} ${f.numero}`}>
       {brouillon && (
         <p className="doc-brouillon">
           Brouillon — non émise · le numéro {f.numero} n’est pas encore attribué
@@ -73,11 +76,15 @@ export function DocumentFacture({ etat, brouillon }: ProprietesDocumentFacture) 
           </p>
         </div>
         <div className="doc-titre">
-          <h1 className="doc-grosTitre">Facture</h1>
+          <h1 className="doc-grosTitre">{avoir === undefined ? 'Facture' : 'Facture d’avoir'}</h1>
           <p className="doc-numero">{f.numero}</p>
           <p className="doc-destinataire">
             Émise le {dateCourte(f.emiseLe)}<br />
-            Échéance {dateCourte(t.echeanceLe)}
+            {/* L'avoir ne s'échoit pas : il renvoie à la facture qu'il annule,
+                mention qui le rattache chez le client comme au contrôle. */}
+            {avoir === undefined
+              ? <>Échéance {dateCourte(t.echeanceLe)}</>
+              : <>Annule la facture {avoir.numero} du {dateCourte(avoir.emiseLe)}</>}
             {/* Le service comptable d'un grand compte rapproche par elle :
                 sans elle, la facture attend dans une file de rejet. */}
             {(f.referenceCommande ?? '').trim() !== '' && <><br />Référence de commande {f.referenceCommande}</>}
@@ -162,7 +169,7 @@ export function DocumentFacture({ etat, brouillon }: ProprietesDocumentFacture) 
             </dd>
           </div>
           <div className="doc-net">
-            <dt>Net à payer</dt>
+            <dt>{avoir === undefined ? 'Net à payer' : 'Montant de l’avoir'}</dt>
             <dd><Montant>{eurExact(t.totalTtc)}</Montant></dd>
           </div>
         </dl>
@@ -175,7 +182,8 @@ export function DocumentFacture({ etat, brouillon }: ProprietesDocumentFacture) 
           envoyer l'argent. Ce n'est pas une mention obligatoire ; c'est
           seulement ce qui fait la différence entre une facture et une facture
           payable. */}
-      {em.iban !== '' && (
+      {/* Rien à virer sur un avoir : l'IBAN y inviterait le client à payer. */}
+      {em.iban !== '' && avoir === undefined && (
         <section className="doc-bloc">
           <p className="doc-label">Règlement</p>
           {/* L'IBAN dans son propre élément, en chasse fixe : c'est un
