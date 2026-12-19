@@ -49,7 +49,7 @@ describe('la Synthèse, sur la démonstration au 10 juin', () => {
   /* Le « par mois » de la carte et du tableau est celui des mois entiers : janvier à mai. */
   it('dit le résultat par mois sur cinq mois entiers, et nomme ces mois', () => {
     render(<Synthese />);
-    expect(texte()).toMatch(/dont janvier à mai : 15 125 €, soit 3 025 € par mois sur 5 mois entiers/u);
+    expect(texte()).toMatch(/sur les mois entiers, janvier à mai : 15 125 €, soit 3 025 € par mois sur 5 mois/u);
     expect(screen.getByRole('rowheader', { name: '2026 — réel, janvier à mai' })).toBeTruthy();
   });
 
@@ -128,7 +128,23 @@ describe('la Synthèse au barème', () => {
     expect(s.parMoisAnnee.statut !== 'refuse' && s.parMoisAnnee.valeur.auBareme).toBe(true);
     useFaits.setState({ faits: bareme });
     render(<Synthese />);
-    expect(texte()).toMatch(/par mois sur 5 mois entiers ◇ Estimé/u);
+    expect(texte()).toMatch(/par mois sur 5 mois ◇ Estimé/u);
+  });
+});
+
+describe('la Synthèse du jeu d’essai au 15 décembre', () => {
+  /*
+   * Le mois en cours peut être négatif : ses charges courent avant ses
+   * encaissements. La carte affichait 44 324 € « dont janvier à novembre :
+   * 44 538 € » — une partie plus grande que son tout (lot 72).
+   */
+  it('ne présente pas les mois entiers comme une partie du total', async () => {
+    const { chargerJeu } = await import('../../test/jeu-d-essai');
+    vi.setSystemTime(new Date(2026, 11, 15, 9, 0, 0));
+    useFaits.setState({ faits: chargerJeu() });
+    render(<Synthese />);
+    expect(texte()).not.toMatch(/dont janvier/u);
+    expect(texte()).toMatch(/44 324 €\s*sur les mois entiers, janvier à novembre : 44 538 €, soit 4 049 € par mois sur 11 mois/u);
   });
 });
 

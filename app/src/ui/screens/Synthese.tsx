@@ -1,14 +1,24 @@
-import { useEffect, useMemo, type ReactNode } from 'react';
+import { Suspense, useEffect, useMemo, type ReactNode } from 'react';
 import type { Mois } from '../../domain/types';
 import { useFaits } from '../../state/store';
 import {
   type LigneDesAnnees, type Synthese as ModeleSynthese, porteLeLosange, synthese
 } from '../../state/selecteurs.synthese';
+import { adresseCourante, composantALaDemande, sousRouteSiEcran } from '../composantALaDemande';
 import { Greet } from '../components/Greet';
 import { Montant } from '../components/Montant';
 import { BarreRepartition, type PartRepartition } from '../components/BarreRepartition';
 import { eur, formaterJours, moisTexte } from '../format';
+import { useRoute } from '../useRoute';
+import { imprimerEnCalme } from './Synthese.impression';
 import st from './Synthese.module.css';
+
+/* La version banque (lot 72) : un morceau à part, chargé à l'adresse
+   `#/synthese/banque`. Dans le morceau de la Synthèse, ses règles et son
+   carnet le portaient au-delà du budget d'un écran différé ; et la Synthèse
+   qu'on ouvre tous les jours n'a pas à les télécharger. */
+const SyntheseBanque = composantALaDemande(() => import('./Synthese.banque').then((m) => m.SyntheseBanque));
+if (sousRouteSiEcran('synthese', adresseCourante()) === 'banque') SyntheseBanque.lancer();
 
 /**
  * La Synthèse (lot 70, planche `synthese.html`) : la situation de l'entreprise
@@ -25,6 +35,18 @@ import st from './Synthese.module.css';
  * en PDF : aucune bibliothèque, rien d'externe.
  */
 export function Synthese() {
+  const { ecran, sousRoute } = useRoute();
+  if (ecran.id === 'synthese' && sousRoute === 'banque') {
+    return (
+      <Suspense fallback={<p role="status" className={st.motif}>Chargement…</p>}>
+        <SyntheseBanque />
+      </Suspense>
+    );
+  }
+  return <SynthesePourToi />;
+}
+
+function SynthesePourToi() {
   const faits = useFaits((e) => e.faits);
   const s = useMemo(() => synthese(faits), [faits]);
   useEffect(imprimerEnCalme, []);
@@ -34,9 +56,14 @@ export function Synthese() {
         titre={`Synthèse ${s.annee}`}
         sousTitre={<SousTitre s={s} />}
         actions={(
-          <button type="button" className={st.bouton} onClick={() => window.print()}>
-            Imprimer ou enregistrer en PDF
-          </button>
+          <div className={st.actions}>
+            {/* La page que l'on tend au banquier, à côté de celle-ci : mêmes
+                faits, autre lecteur (lot 72). Celle-ci reste au tutoiement. */}
+            <a className={st.boutonSecondaire} href="#/synthese/banque">Version banque</a>
+            <button type="button" className={st.bouton} onClick={() => window.print()}>
+              Imprimer ou enregistrer en PDF
+            </button>
+          </div>
         )}
       />
 
@@ -64,35 +91,6 @@ export function Synthese() {
       <CarteDeuxAns s={s} />
     </div>
   );
-}
-
-/**
- * Le papier en thème Calme, quel que soit celui de l'écran : la page tendue à
- * un banquier imprimait les verts pâles de Nuit, les pistes de jauge
- * transparentes de Sombre — clairs sur fond sombre à l'écran, ils
- * disparaissaient sur le blanc du papier. Le thème se change le temps de
- * l'impression et se rend après ; les jetons restent ceux du thème, rien n'est
- * recopié en dur dans la feuille d'impression.
- */
-function imprimerEnCalme(): () => void {
-  const racine = document.documentElement;
-  let avant: string | null = null;
-  const debut = (): void => {
-    avant = racine.getAttribute('data-theme');
-    racine.setAttribute('data-theme', 'calme');
-  };
-  const fin = (): void => {
-    if (avant === null) return;
-    racine.setAttribute('data-theme', avant);
-    avant = null;
-  };
-  window.addEventListener('beforeprint', debut);
-  window.addEventListener('afterprint', fin);
-  return () => {
-    window.removeEventListener('beforeprint', debut);
-    window.removeEventListener('afterprint', fin);
-    fin();
-  };
 }
 
 /* ---------- mise en mots ---------- */
@@ -186,7 +184,11 @@ function CarteReste({ s }: { readonly s: ModeleSynthese }) {
               /* Le « par mois » dit sa base : 18 077 € courent jusqu'à aujourd'hui, le
                  par mois sur les seuls mois entiers — sans elle, 3 025 × 5 ou × 6 ne
                  retombait sur rien de ce que la carte affiche. */
-              : <>dont {nomDuMois(s.parMoisAnnee.valeur.benefice.du)} à {nomDuMois(s.parMoisAnnee.valeur.benefice.au)}&nbsp;: <Montant>{eur(s.parMoisAnnee.valeur.benefice.composition.benefice)}</Montant>, soit <Montant>{eur(s.parMoisAnnee.valeur.parMois)}</Montant> par mois sur {s.parMoisAnnee.valeur.benefice.mois} mois entiers{porteLeLosange(s.parMoisAnnee) && <> <Estime /></>}</>}
+              /* Pas « dont » : le mois en cours peut être négatif — ses charges
+                 courent avant ses encaissements. Au 15 décembre du jeu d'essai,
+                 la carte affichait 44 324 € « dont janvier à novembre :
+                 44 538 € », une partie plus grande que son tout (lot 72). */
+              : <>sur les mois entiers, {nomDuMois(s.parMoisAnnee.valeur.benefice.du)} à {nomDuMois(s.parMoisAnnee.valeur.benefice.au)}&nbsp;: <Montant>{eur(s.parMoisAnnee.valeur.benefice.composition.benefice)}</Montant>, soit <Montant>{eur(s.parMoisAnnee.valeur.parMois)}</Montant> par mois sur {s.parMoisAnnee.valeur.benefice.mois} mois{porteLeLosange(s.parMoisAnnee) && <> <Estime /></>}</>}
             {s.projete.statut !== 'refuse' && (
               <> · ≈&nbsp;<Montant>{eur(s.projete.valeur.composition.benefice)}</Montant> projetés au 31/12 <Estime /></>
             )}
