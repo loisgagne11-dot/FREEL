@@ -112,6 +112,14 @@ const rendre = (
  * actions du magasin injoignables.
  */
 describe('compte des jours ouvrés de la semaine', () => {
+  /* « Au planning » (lot 75) : le mercredi, « Travaillé cette semaine »
+     comptait jeudi et vendredi comme faits. */
+  it('dit le total de la semaine « au planning », pas « travaillé »', () => {
+    rendre(semaine());
+    expect(screen.getByText('Au planning cette semaine')).toBeTruthy();
+    expect(screen.queryByText(/Travaillé cette semaine/u)).toBeNull();
+  });
+
   it('affiche les jours ouvrés de la semaine visible', () => {
     rendre(semaine());
     // « j ouvrés », comme le dessin — voir la correction d'ergonomie sur

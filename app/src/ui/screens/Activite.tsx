@@ -6,6 +6,7 @@ import { type Application, type Changements, type Pinceau, aucunChangement } fro
 import { type CaseVisee, useGestePinceau } from './Activite.geste';
 import type { RetourDuGeste } from './Activite.pinceau';
 import { dateDuJour, moisCourant } from '../../state/selecteurs';
+import { joursDuMoisJusquA } from '../../state/selecteurs.activite.annee';
 import {
   type MoisEnChiffres as ChiffresDuMois,
   congesTravailles, craDuMoisParMission, etatActivite, moisEnChiffres, planningDeLaSemaine, planningDuMois
@@ -202,9 +203,15 @@ const sections = (nbMissions: number) => [
 ];
 
 /** Le titre de l'écran suit l'onglet : il dit ce qu'on regarde, pas où l'on est. */
+/*
+ * Le sous-titre ORIENTE (lot 75, audit du 19/12) : il dit à quoi sert la page,
+ * pas une règle de calcul. « Les congés posés sortent du dénominateur… »
+ * expliquait l'occupation à qui venait poser sa journée ; la règle reste là où
+ * on la cherche — la bulle des Congés et le dénominateur sous la jauge.
+ */
 const PLANNING = {
   titre: 'Ton plan de charge',
-  sousTitre: 'Les congés posés sortent du dénominateur : le même travail sur moins de jours fait monter l’occupation.'
+  sousTitre: 'Où tu travailles, jour par jour : tes comptes rendus et tes factures en partent.'
 };
 const TITRES: Readonly<Record<Section, { readonly titre: string; readonly sousTitre: string }>> = {
   charge: PLANNING,
@@ -382,6 +389,15 @@ export function Activite({ mois: moisChoisi, onMois }: ProprietesActivite = {}) 
   const conflits = useMemo(() => congesTravailles(faits), [faits]);
   const aTrancher = useMemo(() => new Set<string>(conflits.map((c) => c.date)), [conflits]);
   const chiffres = useMemo(() => moisEnChiffres(faits, mois), [faits, mois]);
+  /* Le mois en cours se dit en deux temps : ce que porte le planning, et ce
+     qui en est déjà fait (lot 75, audit du 19/12). La règle des « faits » est
+     celle de « Ton année » — jusqu'à aujourd'hui compris. */
+  const jourDuMois = dateDuJour();
+  const quandLeMois: QuandLeMois = mois < jourDuMois.slice(0, 7) ? 'passe' : mois > jourDuMois.slice(0, 7) ? 'avenir' : 'en_cours';
+  const faitsDuMois = useMemo(
+    () => (quandLeMois === 'en_cours' ? joursDuMoisJusquA(faits, mois, jourDuMois).travailles : null),
+    [faits, mois, quandLeMois, jourDuMois]
+  );
   const cras = useMemo(() => craDuMoisParMission(faits, mois), [faits, mois]);
 
   /*
@@ -566,7 +582,7 @@ export function Activite({ mois: moisChoisi, onMois }: ProprietesActivite = {}) 
           ? { titre: titreDuCarnet(finDeVisibilite(faits.missions, dateDuJour()), dateDuJour()) }
           : {})}
         {...(section === 'cloture' ? { titre: `Clôturer ${moisLong(mois)}` } : {})}
-        {...(section === 'charge' ? { repere: <ResumeDuMois chiffres={chiffres} /> } : {})}
+        {...(section === 'charge' ? { repere: <ResumeDuMois chiffres={chiffres} quand={quandLeMois} faitsALaDate={faitsDuMois} /> } : {})}
         actions={(
           <>
             {/* Contour et non vert plein : « + Nouveau », dans la barre du
@@ -1035,12 +1051,28 @@ type Panneau =
  * travaillés, un fait ; les mêmes déduites d'un montant divisé par un tarif
  * sont des équivalent-jours, une estimation. Le même mot pour les deux ferait
  * passer l'une pour l'autre.
+ *
+ * Et il suit le TEMPS (lot 75, audit du 19/12) : le planning d'un mois en
+ * cours porte aussi ses journées à venir. « 15,5 j travaillés » le 15 décembre
+ * en annonçait 6,5 qui n'avaient pas eu lieu ; le mois en cours dit « au
+ * planning, dont … faits », un mois à venir « au planning », un mois passé
+ * « travaillés ».
  */
-function ResumeDuMois({ chiffres }: { readonly chiffres: ChiffresDuMois }) {
-  const nom = chiffres.source === 'planning' ? 'travaillés' : 'équivalent-jours';
+type QuandLeMois = 'passe' | 'en_cours' | 'avenir';
+
+function ResumeDuMois({ chiffres, quand, faitsALaDate }: {
+  readonly chiffres: ChiffresDuMois;
+  readonly quand: QuandLeMois;
+  /** Les journées du planning jusqu'à aujourd'hui compris ; `null` hors du mois en cours. */
+  readonly faitsALaDate: number | null;
+}) {
+  const jours = <strong>{formaterJours(chiffres.joursTravailles)} j</strong>;
   return (
     <>
-      <strong>{formaterJours(chiffres.joursTravailles)} j</strong> {nom}
+      {chiffres.source !== 'planning' ? <>{jours} équivalent-jours</>
+        : quand === 'passe' ? <>{jours} travaillés</>
+          : quand === 'avenir' || faitsALaDate === null ? <>{jours} au planning</>
+            : <>{jours} au planning, dont <strong>{formaterJours(faitsALaDate)}</strong> faits</>}
       {/* L'occupation s'abstient quand aucun jour n'est ouvrable : un mois
           entièrement pris en congé n'a pas une occupation de 0 %, il n'en a
           pas. Afficher zéro ferait lire un mois catastrophique. */}

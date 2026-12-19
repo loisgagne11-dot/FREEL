@@ -232,7 +232,7 @@ export function formuler(sujet: SujetATraiter): SujetFormule {
         // sur ce qui est encaissé — il prend la TVA en dedans du reçu. Une
         // facture qui attend encore son argent se refait avant d'être payée.
         contexte: `La TVA est due depuis ${moisLisible(texte(d['depuis']))} : ces factures `
-          + 'sont réputées TTC. Déjà réglée, « TVA à ta charge » la prend en dedans de ce que tu '
+          + 'sont réputées TTC. Déjà réglée, « Payer la TVA moi-même » la prend en dedans de ce que tu '
           + 'as encaissé, sans réécrire le document envoyé. Pas encore réglée, annule-la par un '
           + 'avoir et réémets-la avec la TVA avant que le client paie. Les nouvelles factures '
           + 'la portent déjà.',

@@ -46,6 +46,18 @@ describe('la Synthèse, sur la démonstration au 10 juin', () => {
     expect(texte()).toMatch(/la comparaison viendra en octobre 2026/u);
   });
 
+  /*
+   * Un nom par notion (lot 70, P2 ; lot 75) : le résultat de la carte est
+   * celui que « Ton année » appelle « Résultat net après impôt » ; et ce que
+   * tu peux te verser se compte en mois de ton besoin, sa base dite.
+   */
+  it('nomme le résultat comme le Pilote, et dit la base des mois de besoin', () => {
+    render(<Synthese />);
+    expect(screen.getByRole('heading', { name: 'Résultat net après impôt' })).toBeTruthy();
+    expect(texte()).not.toMatch(/Il te reste|De quoi tenir/u);
+    expect(texte()).toMatch(/Tu peux te verser\s*\d+(,\d+)? mois de ton besoin/u);
+  });
+
   /* Le « par mois » de la carte et du tableau est celui des mois entiers : janvier à mai. */
   it('dit le résultat par mois sur cinq mois entiers, et nomme ces mois', () => {
     render(<Synthese />);

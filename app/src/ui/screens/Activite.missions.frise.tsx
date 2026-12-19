@@ -110,7 +110,7 @@ export function resumeDeLaFrise(
     : `${enLettres(signees)} mission${signees > 1 ? 's signées' : ' signée'}`
       + (visibilite.type === 'date'
         ? `, la dernière s’arrête le ${jourEtMoisLong(visibilite.date, aujourdhui)}`
-        : visibilite.type === 'sans_fin' ? ', dont une sans fin fixée' : '')];
+        : visibilite.type === 'sans_fin' ? ', dont une sans date de fin' : '')];
   for (const p of prospects) {
     const m = p.ligne.mission;
     parties.push(m.debut !== null && m.fin !== null

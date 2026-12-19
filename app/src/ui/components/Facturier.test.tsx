@@ -1352,7 +1352,7 @@ describe('TVA à ta charge', () => {
     semer([sansTva], option);
     rendre();
     expect(screen.getAllByText('Encaissée sans TVA').length).toBeGreaterThan(0);
-    await userEvent.click(screen.getAllByRole('button', { name: 'TVA à ta charge' })[0] as HTMLElement);
+    await userEvent.click(screen.getAllByRole('button', { name: 'Payer la TVA moi-même' })[0] as HTMLElement);
     await userEvent.click(await screen.findByRole('button', { name: /^Fixer/u }));
     await waitFor(() => expect(useFaits.getState().faits.recettes[0]?.tvaEnDedans?.taux).toBe(0.2));
     expect(screen.queryAllByText('Encaissée sans TVA')).toHaveLength(0);
@@ -1377,7 +1377,7 @@ describe('TVA à ta charge', () => {
       periodesDeclarees: periode === null ? [] : [{ nature: 'urssaf', periode, declareeLe: dateISO('2026-08-10') }]
     });
     rendre();
-    await userEvent.click(screen.getAllByRole('button', { name: 'TVA à ta charge' })[0] as HTMLElement);
+    await userEvent.click(screen.getAllByRole('button', { name: 'Payer la TVA moi-même' })[0] as HTMLElement);
     await screen.findByRole('button', { name: /^Fixer/u });
     expect(screen.queryByText(/est déjà déclaré à l’URSSAF/u) !== null).toBe(attendu);
   });
@@ -1398,6 +1398,6 @@ describe('TVA à ta charge', () => {
   it('ne s’offre pas sur une facture qui porte sa TVA', () => {
     semer([{ ...sansTva, tvaCollectee: euros(240), montant: euros(1200) }], option);
     rendre();
-    expect(screen.queryAllByRole('button', { name: 'TVA à ta charge' })).toHaveLength(0);
+    expect(screen.queryAllByRole('button', { name: 'Payer la TVA moi-même' })).toHaveLength(0);
   });
 });

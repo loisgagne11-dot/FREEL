@@ -554,9 +554,12 @@ export function Facturier(
         )}
       </Sheet>
 
+      {/* Le geste se dit par ce qu'il fait (lot 75, audit du 19/12) : « TVA à
+          ta charge » nommait un montant, pas une action. Le montant garde son
+          nom — « dont TVA à ta charge » — dans le panneau et sur la ligne. */}
       <Sheet
         ouvert={aTaxer !== null}
-        titre="TVA à ta charge"
+        titre="Payer la TVA moi-même"
         onFermer={() => setATaxer(null)}
       >
         {aTaxer !== null && (
@@ -697,7 +700,7 @@ function Ligne(
           : due && onTvaACharge !== undefined
             ? (
               <button type="button" className={styles.actionPrincipaleLigne} onClick={onTvaACharge}>
-                TVA à ta charge
+                Payer la TVA moi-même
               </button>
             )
             : null;

@@ -71,17 +71,22 @@ describe('au téléphone', () => {
 
   /*
    * Le téléphone gardait le DERNIER mot du nom : « Brasserie Vent d’Ouest »
-   * devenait « Ouest », qui ne désigne personne. Le nom entier passe, et
-   * l'ellipse de la feuille de style en laisse lire le début.
+   * devenait « Ouest », qui ne désigne personne. Le nom entier passe.
+   *
+   * Et la semaine y est une LISTE (lot 75, audit du 19/12) : cinq colonnes de
+   * 60 px coupaient chaque nom. Une ligne par jour porte la date, que le
+   * téléphone taisait, et le lieu, comme au bureau.
    */
-  it('le jour porte le nom entier du client, pas son dernier mot', () => {
+  it('passe en liste : une ligne par jour, date, nom entier et lieu', () => {
     vi.stubGlobal('matchMedia', (q: string) => ({
       matches: q.includes('max-width'), media: q,
       addEventListener: () => undefined, removeEventListener: () => undefined
     }));
     semer({ missions: [mission('Brasserie Vent d’Ouest', { mer: 1 })] });
     render(<CaseSemaine />);
-    const mercredi = screen.getAllByRole('listitem')[2] as HTMLElement;
-    expect(mercredi.textContent).toBe('mer.Brasserie Vent d’Ouest');
+    const liste = screen.getAllByRole('list')[0] as HTMLElement;
+    expect(liste.className).toMatch(/liste/u);
+    const mercredi = within(liste).getAllByRole('listitem')[2] as HTMLElement;
+    expect(mercredi.textContent).toMatch(/^mer\. 10Brasserie Vent d’Ouest/u);
   });
 });

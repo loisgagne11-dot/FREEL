@@ -2162,3 +2162,15 @@ Notes pour le prochain contrôleur : la scène `tvaFixee` (et `declarerRefus`) t
 | Pilote › Clôturer <mois> | Carte nouvelle, du 25 au 5 : quatre étapes, leurs signes, « Ouvrir » vers l'étape Clôture d'Activité sur ce mois | Audit, action 8 |
 | Pilote › Ton année | Deux moitiés : montants et an passé à gauche, occupation et capacité à droite | `indicateurs` — **écart à l'audit** (⑪ la réduisait à une ligne) : gardée entière, demande du 13/12 |
 | Activité | `#/activite/cloture-AAAA-MM` ouvre l'étape Clôture sur ce mois | — |
+
+## 19/12 — Lot 75, le texte qui oriente
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Activité › Plan de charge | Repère « 19,5 j au planning, dont 6,5 faits · 93 % occupé » (mois en cours ; « travaillés » pour un mois passé, « au planning » pour un mois à venir) ; sous-titre « Où tu travailles, jour par jour : tes comptes rendus et tes factures en partent. » ; totaux « Au planning cette semaine », « Au planning ce mois » ; le mois en chiffres « Jours au planning » | — |
+| Activité › Vue semaine, au téléphone | Une ligne par jour : la date, puis le matin et l'après-midi côte à côte, le nom entier | Audit, ⑧ — **à soumettre sur captures** (la grille de sept colonnes reste au bureau) |
+| Pilote › Cette semaine, au téléphone | Une ligne par jour, date et lieu compris, aujourd'hui marqué d'un trait | `pilote-semaine` — **écart au téléphone** : la planche dessinait cinq colonnes, que le bureau garde ; audit, ⑧ |
+| Activité › Missions, Pilote › Ton année, Synthèse | « sans date de fin » au lieu de « sans fin fixée » ; « Couvert, sans date de fin. » | — |
+| Trésorerie › Le flux du mois | « À payer plus tard, sur tes encaissements · pas encore appelé » | — |
+| Synthèse | « Résultat net après impôt » (carte et tableau sur deux ans) ; « Tu peux te verser · 3,3 mois de ton besoin » dans « Ta solidité » | `synthese` |
+| Factures, Obligations, À faire | Le geste « Payer la TVA moi-même » (bouton, panneau, lien des pièces) ; le montant reste « TVA à ta charge » | `tva-a-ta-charge` — **le mot du geste change** |

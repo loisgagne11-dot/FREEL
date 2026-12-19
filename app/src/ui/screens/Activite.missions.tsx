@@ -200,7 +200,7 @@ function Tuiles({ etat }: { readonly etat: EtatDuCarnet }) {
     <div className={styles.tuiles}>
       <Tuile
         etiquette="Carnet signé"
-        valeur={carnet.signees === 0 ? '—' : toutSansFin ? 'Sans fin' : `${formaterJours(carnet.jours)} ${carnet.jours > 1 ? 'jours' : 'jour'}`}
+        valeur={carnet.signees === 0 ? '—' : toutSansFin ? 'Sans date de fin' : `${formaterJours(carnet.jours)} ${carnet.jours > 1 ? 'jours' : 'jour'}`}
         explication={carnet.signees === 0
           ? 'Aucune mission signée.'
           : toutSansFin
@@ -208,7 +208,7 @@ function Tuiles({ etat }: { readonly etat: EtatDuCarnet }) {
             : (
               <>
                 <Montant>{eur(carnet.euros)}</Montant> qu’il te reste à produire
-                {carnet.sansFinFixee.length > 0 && <>, hors {enumeration(carnet.sansFinFixee)} (sans fin fixée)</>}
+                {carnet.sansFinFixee.length > 0 && <>, hors {enumeration(carnet.sansFinFixee)} (sans date de fin)</>}
                 {carnet.sansTarif.length > 0 && <>, {enumeration(carnet.sansTarif)} sans tarif</>}
               </>
             )}
@@ -218,7 +218,7 @@ function Tuiles({ etat }: { readonly etat: EtatDuCarnet }) {
         etiquette="Fin de visibilité"
         valeur={visibilite.type === 'date'
           ? jourEtMoisLong(visibilite.date, etat.aujourdhui)
-          : visibilite.type === 'sans_fin' ? 'Sans fin' : '—'}
+          : visibilite.type === 'sans_fin' ? 'Sans date de fin' : '—'}
         explication={visibilite.type === 'date'
           ? `${majuscule(dansNJours(visibilite.jours))}, ${visibilite.reconduite ? 'sauf reconduction' : 'plus rien n’est signé'}`
           : visibilite.type === 'sans_fin'
@@ -344,7 +344,7 @@ function Fin({ ligne: l, aujourdhui }: { readonly ligne: LigneDuCarnet; readonly
     return <>{m.fin === null ? '—' : jourEtMoisCourt(m.fin, aujourdhui)}</>;
   }
   if (m.statut === 'active') {
-    if (l.echeance === null) return <span className={styles.discret}>sans fin fixée</span>;
+    if (l.echeance === null) return <span className={styles.discret}>sans date de fin</span>;
     return (
       <>
         {jourEtMoisCourt(l.echeance, aujourdhui)}

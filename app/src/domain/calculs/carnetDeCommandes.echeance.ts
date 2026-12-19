@@ -141,7 +141,7 @@ export type FinDeVisibilite =
  * La plus tardive des échéances des missions signées.
  *
  * Une mission signée sans fin couvre tout l'horizon : la visibilité est
- * « sans fin fixée », quelle que soit la date des autres. Une mission signée
+ * « sans date de fin », quelle que soit la date des autres. Une mission signée
  * dont l'échéance est déjà passée ne couvre plus rien — elle est restée « en
  * cours » par oubli, et la compter dirait « couvert jusqu'au 3 mai » en juin.
  */

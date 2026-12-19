@@ -1738,3 +1738,13 @@ ne pose que les règles de la lecture bancaire.
 | Date du solde | dernier `mouvementsBancaires[].date` ; « à mettre à jour » au-delà de 7 jours | Le solde (`solde` → `soldeDerive`) est le relevé PLUS les faits notés depuis : la phrase le dit, « d'après ton relevé du … et ce que tu as noté depuis ». Sans relevé, le solde reste sans date plutôt qu'avec une date inventée |
 | Ordre d'« À faire » | gravité (retard 0, à faire 1, information 2) ; l'encours en retard au rang 0, le passage à la TVA prévu au rang 1 ; tri stable | Trois lignes en vue ; le compteur et la salutation comptent toutes les lignes |
 | Clôture du mois : étapes faites | `clotureDuMois(faits, mois, aujourdhui)` — la règle de l'onglet Clôture —, mois de `moisACloturer` (du 25 : le mois en cours ; jusqu'au 5 : le précédent) | « N étapes sur 4 » compte les étapes faites ; ✓ fait, ◇ à faire, ○ à venir, ▲ en retard, chaque signe doublé d'un mot pour le lecteur d'écran |
+
+## Lot 75 — Le texte qui oriente (19/12)
+
+| Nombre lu | Source | Remarque |
+|---|---|---|
+| Jours au planning du mois | `moisEnChiffres().joursTravailles` | Le nom suit le temps : « travaillés » pour un mois passé, « au planning » sinon ; « équivalent-jours » quand ils viennent des factures |
+| Jours faits du mois en cours | `joursDuMoisJusquA(faits, mois, aujourd'hui).travailles` | La règle des « Faits » de « Ton année », jusqu'à aujourd'hui compris. Contre-exemple : « 15,5 j travaillés » le 15 décembre pour 9 faits |
+| Total de la semaine, du mois (grille) | `planning.totalRetenu` | « Au planning cette semaine », « Au planning ce mois » |
+| Mois de besoin (Synthèse) | `autonomieMois(versable, besoinMensuel)` | Sa base est dite : « Tu peux te verser · N mois de ton besoin » — pas la réserve |
+| À payer plus tard (flux du mois) | `flux.sorties.aProvisionner` (volet à provisionner : URSSAF, CFP, impôt, CFE au douzième, TVA à reverser, selon le cas) | Aucune liste de natures en dur : elle varie d'un compte à l'autre |

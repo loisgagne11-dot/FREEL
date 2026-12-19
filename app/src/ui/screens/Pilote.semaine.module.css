@@ -67,9 +67,33 @@
 
 /* Une colonne trop étroite pour le plus long mot d'un nom (« Brasserie »,
    57 px en demi-gras) : la pastille passe au-dessus, et le nom tient sur une
-   ligne, coupé d'une ellipse — on en lit le début. Au téléphone, et sur un
-   bureau dont la case est étroite. */
+   ligne, coupé d'une ellipse — on en lit le début. Sur un bureau dont la case
+   est étroite ; le téléphone, lui, passe en liste (ci-dessous). */
 @container jours (max-width: 378px) {
   .c { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .c i { display: block; margin: 0 0 3px; }
 }
+
+/* LA SEMAINE EN LISTE, AU TÉLÉPHONE (lot 75, audit du 19/12, ⑧). Cinq colonnes
+   de 60 px coupaient chaque nom (« Studi… », « Atelie… ») : la semaine ne se
+   lisait plus. Une ligne par jour, la date à gauche, où tu travailles en
+   entier. Hors du conteneur `jours` : sa règle d'ellipse ne s'y applique plus. */
+.liste { grid-template-columns: minmax(0, 1fr); gap: 0; container-type: normal; }
+.liste .jour {
+  position: relative; min-height: 0; gap: 4px;
+  padding: 9px 0 9px 72px;
+  border: none; border-top: 1px solid var(--line); border-radius: 0;
+}
+.liste .jour:first-child { border-top: none; }
+.liste .d { position: absolute; left: 0; top: 11px; }
+.liste .place { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.liste .c { font-size: 13.5px; }
+.liste .r { font-size: 12.5px; }
+/* Aujourd'hui, au trait — un filet dans la marge de la case : la couleur
+   reste celle du client. */
+.liste .aujourdhui { border-color: var(--line); }
+.liste .aujourdhui::before {
+  content: ""; position: absolute; left: -12px; top: 9px; bottom: 9px;
+  width: 3px; border-radius: 2px; background: var(--text);
+}
+.liste .aujourdhui .d { color: var(--text); font-weight: 700; }

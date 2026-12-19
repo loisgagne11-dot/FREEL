@@ -231,7 +231,7 @@ const VUES = [
     avantDOuvrir: 'button:has-text("Nouvelle facture")', ouvrir: ['Voir les autres gestes de la facture 2026-003'],
     attendre: 'button:has-text("Défaire la TVA à ta charge")' },
   { hash: '#/factures', nom: 'factures-tva-a-charge', scene: 'declarerRefus',
-    avantDOuvrir: 'button:has-text("Nouvelle facture")', ouvrir: ['TVA à ta charge'],
+    avantDOuvrir: 'button:has-text("Nouvelle facture")', ouvrir: ['Payer la TVA moi-même'],
     attendre: '[role="dialog"] button:has-text("Fixer")', cadre: true, hauteur: 1300 },
   { hash: '#/factures/clients', nom: 'factures-clients', handoff: 'activite-clients', attendre: 'h2:has-text("Carnet")' },
   /* La rédaction, avec son aperçu vivant : elle s'apparie à

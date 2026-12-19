@@ -1,4 +1,5 @@
-/* Vue semaine du planning. Mobile-first, aucune largeur calculée en JS. */
+/* Vue semaine du planning. Aucune largeur calculée en JS ; au téléphone, la
+   semaine passe en liste (plus bas). */
 /* Plancher : 10 px, la plus petite taille des maquettes de `direction/`
    (les libellés de la frise d’Obligations). Le lot 30 a relevé ici des
    textes à 8 et 9 px — un nom de férié, le lieu d’une case — qui ne se
@@ -272,6 +273,23 @@
 }
 
 .total strong { color: var(--green); font-size: 16px; font-variant-numeric: tabular-nums; }
+
+/* LA SEMAINE EN LISTE, AU TÉLÉPHONE (lot 75, audit du 19/12, ⑧). Sept
+   colonnes de 42 px coupaient chaque nom (« Stu… Lu… », « Ate… No… ») : on ne
+   savait plus pour qui était la journée. Une ligne par jour — la date, puis le
+   matin et l'après-midi côte à côte, chacun de la largeur d'un nom. L'ordre
+   du DOM ne change pas, ni le clavier : seule la grille tourne d'un quart. */
+@media (max-width: 760px) {
+  .semaine { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .colonne { grid-template-columns: 64px minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: none; }
+  .enteteJour {
+    display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+    text-align: left; padding: 6px 8px; font-size: 11px;
+  }
+  .creneau { min-height: 46px; font-size: 11px; }
+  .creneau:first-of-type { border-bottom: none; border-right: 1px solid var(--line); }
+  .nomClient { font-size: 12px; }
+}
 
 /* La description de mission n'apparaît qu'à partir de la tablette : sur 50 px
    de large, « Design system » n'est qu'une bouillie, et c'est le NOM du client

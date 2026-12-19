@@ -1083,3 +1083,11 @@ Fonction nouvelle : l'ancienne application ne disait pas à un micro-BNC ce que 
 | Décisions du jour (Pilote) | 🔄 | En tête, la plus urgente d'abord, trois en vue et le reste replié ; plus de seconde liste des échéances au Pilote (elles sont dans Obligations) |
 | Ce qu'on peut se verser (Pilote) | 🔄 | Le tenable en chiffre héros, le plafond du mois dessous, le solde daté de son relevé ; la répartition du solde repliée, entière |
 | Clôture du mois depuis le Pilote | 🆕 | Du 25 au 5, l'avancement des quatre étapes et le lien vers l'étape, sur le bon mois |
+
+## 19/12 — Lot 75 : le texte qui oriente
+
+| Fonction | État | Note |
+|---|---|---|
+| Jours du mois (plan de charge) | 🔄 | Le mois en cours sépare ce que porte le planning de ce qui est fait ; « travaillés » seulement pour un mois passé |
+| Planning de la semaine au téléphone | 🔄 | Une ligne par jour, les noms entiers, au Pilote et dans Activité |
+| Geste « TVA à ta charge » | 🔄 | Renommé « Payer la TVA moi-même » ; même calcul, même écriture |
