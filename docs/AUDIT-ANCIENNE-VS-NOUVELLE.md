@@ -1075,3 +1075,11 @@ Fonction nouvelle : l'ancienne application ne disait pas à un micro-BNC ce que 
 | Seuils de TVA franchis | 🔄 | Une phrase datée au lieu d'un anneau ou d'une jauge au-delà de 100 % |
 | Simulateur d'impôt sur le revenu | 🔄 | Calculé dans le foyer saisi, comme le comparateur et la provision ; l'ancienne version comptait une part |
 
+
+## 19/12 — Lot 74 : le Pilote par questions
+
+| Fonction | État | Note |
+|---|---|---|
+| Décisions du jour (Pilote) | 🔄 | En tête, la plus urgente d'abord, trois en vue et le reste replié ; plus de seconde liste des échéances au Pilote (elles sont dans Obligations) |
+| Ce qu'on peut se verser (Pilote) | 🔄 | Le tenable en chiffre héros, le plafond du mois dessous, le solde daté de son relevé ; la répartition du solde repliée, entière |
+| Clôture du mois depuis le Pilote | 🆕 | Du 25 au 5, l'avancement des quatre étapes et le lien vers l'étape, sur le bon mois |

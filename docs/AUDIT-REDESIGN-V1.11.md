@@ -2150,3 +2150,15 @@ Notes pour le prochain contrôleur : la scène `tvaFixee` (et `declarerRefus`) t
 | Synthèse › Ta solidité | « TVA · due depuis le … » au lieu de « Seuil de TVA · 193 % » | `synthese` |
 | Simulateurs › Impôt sur le revenu | Ligne « Ton foyer » (parts, autres revenus) et « Impôt de ton activité », égal au comparateur ; sans foyer, la carte le dit et mène aux Réglages ; le détail par tranche seulement pour une personne seule | — |
 
+
+## 19/12 — Lot 74, le Pilote par questions
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Pilote | Ordre de lecture : « À faire » et « Te verser, ce mois-ci » côte à côte en tête (7/12 et 5/12 au bureau ; l'un sous l'autre au téléphone, les gestes entre les deux) ; puis la courbe à douze mois et, du 25 au 5, la clôture dessous ; « Cette semaine » à droite ; « Ton année » sur toute la largeur | « Maquette du Pilote » de l'audit du 19/12 — **à soumettre sur captures** |
+| Pilote › À faire | La plus urgente d'abord ; trois lignes en vue, « N autres décisions » replié ; lien « Échéances » vers les Obligations | Audit, ⑧ |
+| Pilote › À déclarer, à payer | Case retirée : elle redisait l'URSSAF et la CFE d'« À faire » | Audit, ⑨ |
+| Pilote › Te verser, ce mois-ci | Le tenable en chiffre héros (lien vers la Trésorerie), « tenable chaque mois, jusqu'en … » ; « Tu peux te verser jusqu'à … ce mois-ci, en gardant ta réserve de … » ; « Solde du compte …, d'après ton relevé du … et ce que tu as noté depuis » et « à mettre à jour » au-delà de sept jours ; « Ce que contient ton solde » replié (barre, descente ligne à ligne, « Le détail, ligne à ligne ») ; « Verser sur mon compte » cerné | Audit, ①–⑥ — **écart** : le titre de la maquette, « Ce mois-ci, tu peux te verser 3 667 € », redonnait au tenable le nom du versable (lot 70, P2) |
+| Pilote › Clôturer <mois> | Carte nouvelle, du 25 au 5 : quatre étapes, leurs signes, « Ouvrir » vers l'étape Clôture d'Activité sur ce mois | Audit, action 8 |
+| Pilote › Ton année | Deux moitiés : montants et an passé à gauche, occupation et capacité à droite | `indicateurs` — **écart à l'audit** (⑪ la réduisait à une ligne) : gardée entière, demande du 13/12 |
+| Activité | `#/activite/cloture-AAAA-MM` ouvre l'étape Clôture sur ce mois | — |
