@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { dateISO, euros, mois } from '../domain/types';
 import { type Faits, type Mission, faitsVides } from './schema';
 import { moisEnChiffres } from './selecteurs.activite';
-import { activiteDeLAnnee, joursDuMoisJusquA, joursVises } from './selecteurs.activite.annee';
+import { activiteDeLAnnee, capaciteDeLAnneeSuivante, joursDuMoisJusquA, joursVises } from './selecteurs.activite.annee';
 
 /** Midi, heure locale : `dateDuJour` lit l'horloge du poste. */
 const LE_10_JUIN = new Date('2026-06-10T12:00:00');
@@ -85,7 +85,7 @@ describe('l’activité de l’année', () => {
     }), LE_10_JUIN);
     // Du 11 au 30 juin : 14 jours ouvrés.
     expect(a.objectif.signes).toBe(14);
-    expect(a.objectif.aTrouver).toBe(a.objectif.vises - a.objectif.faits - 14);
+    expect(a.objectif.aTrouver + a.objectif.horsDAtteinte).toBe(a.objectif.vises - a.objectif.faits - 14);
   });
 
   /* Un contrat reconduit au mois dont le rythme court jusqu'en décembre :
@@ -102,5 +102,48 @@ describe('l’activité de l’année', () => {
     const a = activiteDeLAnnee(f, LE_10_JUIN);
     expect(a.objectif.depuis).toBe('2026-03');
     expect(a.objectif.repos).toBeCloseTo(25 * 10 / 12);
+  });
+});
+
+/*
+ * « À TROUVER » NE DÉPASSE PAS CE QUI RESTE À TRAVAILLER (audit du 19/12).
+ * Le jeu d'essai affichait « À trouver 23,5 j » le 15 décembre, quand il
+ * restait onze jours ouvrés dans l'année.
+ */
+describe('la capacité de l’année', () => {
+  const LE_15_DECEMBRE = new Date('2026-12-15T12:00:00');
+  // Du 16 au 31 décembre 2026 : 16, 17, 18, 21, 22, 23, 24, 28, 29, 30, 31 — le 25 est férié.
+  const OUVRES_RESTANTS = 11;
+
+  it('ne laisse pas « à trouver » plus de jours qu’il n’en reste à travailler', () => {
+    const a = activiteDeLAnnee(faits({ missions: [mission('a', '2026-01-01', '2026-10-31')] }), LE_15_DECEMBRE);
+    const o = a.objectif;
+    expect(o.aTrouver).toBeLessThanOrEqual(OUVRES_RESTANTS);
+    expect(o.horsDAtteinte).toBeGreaterThan(0);
+    // Rien ne se perd dans le partage : fait + signé + à trouver + hors d'atteinte = capacité.
+    expect(o.faits + o.signes + o.aTrouver + o.horsDAtteinte).toBeCloseTo(o.vises);
+  });
+
+  /* Le double compte : des congés pris sans être posés comptent comme le repos
+     du réglage, pas une seconde fois comme jours perdus. */
+  it('compte le passé non travaillé d’abord comme le repos du réglage', () => {
+    // Travaillé jusqu'au 10 juillet, puis trois semaines sans rien poser ; vu le 31 juillet.
+    const a = activiteDeLAnnee(faits({ missions: [mission('a', '2026-01-01', '2026-07-10')] }), new Date('2026-07-31T12:00:00'));
+    const o = a.objectif;
+    // Quinze jours ouvrés non travaillés, moins que les vingt-cinq de repos : rien n'est perdu.
+    expect(o.horsDAtteinte).toBe(0);
+    expect(o.aTrouver).toBeCloseTo(o.vises - o.faits);
+  });
+
+  it('en regardant l’année suivante, ne compte que le signé de cette année-là', () => {
+    const c = capaciteDeLAnneeSuivante(faits({
+      missions: [mission('a', '2026-12-01', '2027-01-31'), mission('p', '2027-01-01', '2027-12-31', 'prospect')]
+    }), LE_15_DECEMBRE);
+    expect(c.annee).toBe(2027);
+    expect(c.faits).toBe(0);
+    // Janvier 2027 : 21 jours ouvrés, le 1ᵉʳ férié. Le prospect ne signe rien.
+    expect(c.signes).toBe(20);
+    expect(c.horsDAtteinte).toBe(0);
+    expect(c.aTrouver).toBeCloseTo(c.vises - 20);
   });
 });

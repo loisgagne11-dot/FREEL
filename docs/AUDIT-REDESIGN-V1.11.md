@@ -2135,3 +2135,18 @@ Notes pour le prochain contrôleur : la scène `tvaFixee` (et `declarerRefus`) t
 |---|---|---|
 | Synthèse › Version banque (nouvel écran, `#/synthese/banque`) | Une feuille A4 à l'impersonnel : en-tête d'identité (nom, SIREN, code APE, adresse, régime, TVA au jour du franchissement, impôt), une phrase de conclusion, quatre repères dont le seul en accent est le revenu retenu, le CA HT par mois sur un axe chiffré avec les années séparées, les années fiscales (revenu imposable, projection au 31/12), la mission en cours (tarif du jour, hausse déjà posée, planning), les clients, les comptes, la capacité d'emprunt, les pièces à joindre, la mention « non certifié ». À gauche, le panneau « Avant de l'envoyer », jamais imprimé : points à régler, calendrier, lecture du revenu, saisies du projet. L'impression ne garde que la feuille, sur une page A4 nommée : elle tient sur une page | Maquette de l'audit du 19/12 (« une page A4 qui parle comme un banquier »), **demande du propriétaire du 19/12** ; le panneau reprend la liste « à traiter avant d'envoyer » d'un outil de budget prévisionnel. Pas de planche dans `design/direction/` : **à valider par le propriétaire sur les captures** (bureau, 390 px, Nuit, PDF) |
 | Synthèse | Bouton « Version banque » à côté de l'impression. « sur les mois entiers, janvier à novembre : … » au lieu de « dont … » : le mois en cours peut être négatif, et la partie dépassait le tout | `synthese` |
+
+## 19/12 — Lot 73, l'irréversible et le faux de l'audit
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Facture (réédition d'un avoir, `#/facture/<numéro>`) | « Facture d'avoir » sous son propre numéro, « Annule la facture X du … » à la place de l'échéance, « Montant de l'avoir », ni IBAN ni pénalités ; le titre et le fichier disent « Avoir » | Document de facture existant ; pas de planche nouvelle |
+| Factures | Le message d'annulation dit le numéro de l'avoir créé ; « Revoir l'avoir » sur sa ligne, rien sur un avoir d'avant qui recopiait le numéro de la facture | — |
+| Obligations | L'émission électronique du 1ᵉʳ septembre 2027 dans l'année 2027 ; la carte de la plateforme dit les deux dates (recevoir, émettre) | `obligations` |
+| Réglages › Facturation | Champ « Tes factures en partent depuis le », sous la plateforme agréée | — |
+| Pilote › Ton année | « Capacité 2026 · 227 jours » au lieu d'« Objectif » ; « À trouver » borné aux jours qui restent ; « Hors d'atteinte » en pointillé quand des jours passés ne se rattrapent plus ; en décembre, la capacité de l'année suivante (sans « Faits ») | `indicateurs` — **le mot « Capacité » est à valider** |
+| Pilote › À faire | « Aujourd'hui. » et « Demain. » au lieu de « Dans 0 jour. » et « Dans 1 jour. » | — |
+| Trésorerie › Tes seuils de l'année | Un seuil de TVA franchi quitte les anneaux ; la phrase de redevabilité, datée, le remplace | `tresorerie` |
+| Synthèse › Ta solidité | « TVA · due depuis le … » au lieu de « Seuil de TVA · 193 % » | `synthese` |
+| Simulateurs › Impôt sur le revenu | Ligne « Ton foyer » (parts, autres revenus) et « Impôt de ton activité », égal au comparateur ; sans foyer, la carte le dit et mène aux Réglages ; le détail par tranche seulement pour une personne seule | — |
+

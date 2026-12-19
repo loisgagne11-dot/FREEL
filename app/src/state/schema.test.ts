@@ -1101,6 +1101,17 @@ describe('schéma 21 → 22 : plateforme agréée, option débits', () => {
     expect(avec({ nom: 'Plateforme démo', depuis: 'hier' })).toMatch(/plateformeAgreee/);
     expect(avec(null, 'oui')).toMatch(/optionTvaDebits/);
   });
+
+  /* Schéma 38 (lot 73) : l'émission électronique. Une date illisible ferait
+     dire « faite » à une obligation que rien ne date. */
+  it('accepte le jour de l’émission électronique, ou son absence ; refuse une date illisible', () => {
+    const avec = (emetDepuis: unknown) =>
+      motifRefusFaits({ ...faitsVides(), entreprise: { ...entrepriseVide(), plateformeAgreee: { nom: 'Plateforme démo', depuis: null, emetDepuis } } });
+    expect(avec('2027-08-20')).toBeNull();
+    expect(avec(null)).toBeNull();
+    expect(avec(undefined)).toBeNull();
+    expect(avec('en septembre')).toMatch(/plateformeAgreee/);
+  });
 });
 
 /** Schéma 23 : le motif « impot ». Une version antérieure le lirait comme un « autre » et provisionnerait l'impôt deux fois. */
@@ -1112,9 +1123,9 @@ describe('schéma 22 → 23 : le motif « mis de côté pour l’impôt »', () 
 
   it('un dossier d’un schéma postérieur est refusé', () => {
     expect(motifRefusFaits({ ...faitsVides(), version: VERSION_SCHEMA + 1 })).not.toBeNull();
-    // 37 depuis la trace des corrections d’une facture (lot 71) ; 36 depuis la TVA à ta charge et le lien des paiements de TVA (lot 69 bis) ; 35 depuis pensions, réductions et crédits d'impôt (lot fiscal) ; 34 depuis les jours de repos de l'année (lot 52 quater) ; 33 depuis le lien vers une facture rangée ailleurs (lot 40 ter) ; 32, les comptes bancaires (lot 39) ; 31, le lieu par défaut du client et le suivi des CRA (lot 37). L'attente
+    // 38 depuis l’émission électronique (lot 73) ; 37 depuis la trace des corrections d’une facture (lot 71) ; 36 depuis la TVA à ta charge et le lien des paiements de TVA (lot 69 bis) ; 35 depuis pensions, réductions et crédits d'impôt (lot fiscal) ; 34 depuis les jours de repos de l'année (lot 52 quater) ; 33 depuis le lien vers une facture rangée ailleurs (lot 40 ter) ; 32, les comptes bancaires (lot 39) ; 31, le lieu par défaut du client et le suivi des CRA (lot 37). L'attente
     // suit le numéro, elle ne le fige pas — ce test dit qu'un saut se voit.
-    expect(VERSION_SCHEMA).toBe(37);
+    expect(VERSION_SCHEMA).toBe(38);
   });
 
   /* Un dossier 34 n'a ni pensions, ni réductions, ni crédits : « pas renseigné », jamais zéro. */

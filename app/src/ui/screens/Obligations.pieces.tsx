@@ -133,14 +133,19 @@ export function PiecesAFournir({ faits, aujourdhui }: { readonly faits: Faits; r
           <a
             className={styles.pieceBouton}
             href="#/reglages/facturation"
-            aria-label={`Plateforme de facturation électronique — ${plateforme === null ? 'à inscrire' : `inscrite : ${plateforme.nom}`}. Modifier dans Réglages`}
+            aria-label={`Plateforme de facturation électronique — ${plateforme === null
+              ? 'à inscrire'
+              : `inscrite : ${plateforme.nom}, ${plateforme.emetDepuis !== undefined && plateforme.emetDepuis !== null ? 'tes factures en partent' : `émission obligatoire au ${longue(EMISSION)}`}`}. Modifier dans Réglages`}
           >
             <span className={styles.pieceNom}>
               Plateforme de facturation électronique
               <small>
                 {plateforme === null
-                  ? `Obligatoire au ${longue(RECEPTION)} pour recevoir`
-                  : `${plateforme.nom}${plateforme.depuis === null ? '' : `, depuis le ${jourMois(plateforme.depuis)}`}`}
+                  ? `Obligatoire au ${longue(RECEPTION)} pour recevoir, au ${longue(EMISSION)} pour émettre`
+                  : `${plateforme.nom}${plateforme.depuis === null ? '' : `, depuis le ${jourMois(plateforme.depuis)}`}`
+                    + (plateforme.emetDepuis !== undefined && plateforme.emetDepuis !== null
+                      ? ` · tes factures en partent depuis le ${jourMois(plateforme.emetDepuis)}`
+                      : ` · émission obligatoire au ${longue(EMISSION)}`)}
               </small>
             </span>
             {plateforme === null
@@ -155,8 +160,9 @@ export function PiecesAFournir({ faits, aujourdhui }: { readonly faits: Faits; r
 
 const longue = (d: string): string => `${jourMois(d)} ${d.slice(0, 4)}`;
 
-/** La date de la réception obligatoire : celle des échéances réglementaires, pas une copie. */
+/** Les dates de la réception et de l'émission obligatoires : celles des échéances réglementaires, pas une copie. */
 const RECEPTION = ECHEANCES_REGLEMENTAIRES.find((r) => r.id === 'facturation-electronique-reception')?.date ?? '';
+const EMISSION = ECHEANCES_REGLEMENTAIRES.find((r) => r.id === 'facturation-electronique-emission')?.date ?? '';
 
 /**
  * Ce qu'une carte dit d'une pièce : une précision datée, et un état — signe

@@ -77,10 +77,11 @@ describe('ce qui se corrige ici', () => {
 
 describe('un numéro de facture déjà pris', () => {
   const livre = [
-    { numero: 'F-2026-0012' },
-    { numero: '2026-001' },
-    // L'avoir recopie le numéro de la facture qu'il annule : c'est son rôle.
-    { numero: 'F-2026-0013', annuleEcriture: 'r-13' }
+    { id: 'r-12', numero: 'F-2026-0012' },
+    { id: 'r-1', numero: '2026-001' },
+    { id: 'r-13', numero: 'F-2026-0013' },
+    // Un avoir d'avant le lot 73 : il recopie le numéro de la facture annulée.
+    { id: 'r-13-annulation', numero: 'F-2026-0013', annuleEcriture: 'r-13' }
   ];
 
   /* Deux écritures pour une même pièce : un chiffre d'affaires compté deux fois. */
@@ -90,8 +91,23 @@ describe('un numéro de facture déjà pris', () => {
     expect(numeroDejaPris('F-2026-0014', livre)).toBe(false);
   });
 
-  it('ignore le numéro recopié par un avoir, et un numéro vide', () => {
-    expect(numeroDejaPris('F-2026-0013', livre)).toBe(false);
+  it('ne compte pas pour un second porteur le numéro recopié par un avoir d’avant, ni un numéro vide', () => {
+    // Pris par la facture elle-même, pas par l'avoir qui la cite.
+    expect(numeroDejaPris('F-2026-0013', livre)).toBe(true);
     expect(numeroDejaPris('   ', [{ numero: '' }])).toBe(false);
+  });
+
+  /* Dans le doute — la facture annulée n'est plus au livre —, le numéro se réserve. */
+  it('réserve le numéro d’un avoir dont la facture a disparu', () => {
+    expect(numeroDejaPris('F-2026-0013', livre.filter((r) => r.id !== 'r-13'))).toBe(true);
+  });
+
+  /*
+   * Lot 73 : l'avoir a son numéro dans la suite, et il le PREND. L'écarter
+   * laissait une facture reprendre le numéro de l'avoir.
+   */
+  it('compte le numéro propre d’un avoir', () => {
+    const avecAvoir = [...livre.slice(0, 3), { id: 'r-13-annulation', numero: 'F-2026-0014', annuleEcriture: 'r-13' }];
+    expect(numeroDejaPris('F-2026-0014', avecAvoir)).toBe(true);
   });
 });

@@ -137,8 +137,15 @@ export type { PieceAFournir };
  * Une version antérieure compterait le Vendredi saint et le 26 décembre comme
  * facturables en Alsace-Moselle — puis, au premier renvoi, effacerait le
  * réglage.
+ *
+ * 38 (lot 73) : l'émission électronique (`plateformeAgreee.emetDepuis`), le
+ * fait qui éteint le rappel du 01/09/2027. Une version antérieure le lirait
+ * sans le voir, puis, au premier nom de plateforme retouché dans ses Réglages,
+ * réécrirait la plateforme sans lui : le rappel reviendrait, sans rien dire.
+ * Elle doit refuser le dossier. Aucune migration : le champ est facultatif, et
+ * absent avant.
  */
-export const VERSION_SCHEMA = 37 as const;
+export const VERSION_SCHEMA = 38 as const;
 /** Cinq semaines de cinq jours ouvrés : ce que le propriétaire prend (6/12). */
 export const JOURS_DE_REPOS_PAR_DEFAUT = 25;
 export const CLE_STOCKAGE = 'freel.faits.v1' as const;
@@ -208,7 +215,18 @@ export interface Entreprise {
    * Le nom est saisi par l'utilisateur, jamais proposé par le code : aucune
    * plateforme n'a à figurer dans un dépôt public.
    */
-  readonly plateformeAgreee: { readonly nom: string; readonly depuis: DateISO | null } | null;
+  readonly plateformeAgreee: {
+    readonly nom: string;
+    readonly depuis: DateISO | null;
+    /**
+     * Le jour où les factures sont parties par elle, au format électronique
+     * (schéma 38). Obligatoire pour une micro-entreprise au 01/09/2027 : un
+     * PDF envoyé par courriel ne vaut plus facture envers une entreprise
+     * établie en France. Absent ou `null` : pas encore. Un fait, comme la
+     * réception — le rappel s'éteint quand il est saisi.
+     */
+    readonly emetDepuis?: DateISO | null;
+  } | null;
   /**
    * Option pour le paiement de la TVA d'après les débits (schéma 22).
    *
@@ -1130,10 +1148,11 @@ export function motifRefusFaits(brut: unknown): string | null {
      inutilisable. Absente ou nulle : non renseignée. */
   if (estEnregistrement(entreprise)) {
     const plateforme = entreprise['plateformeAgreee'];
+    const dateOuRien = (v: unknown): boolean =>
+      v === null || v === undefined || (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v));
     if (plateforme !== undefined && plateforme !== null && (!estEnregistrement(plateforme)
       || typeof plateforme['nom'] !== 'string'
-      || (plateforme['depuis'] !== null && plateforme['depuis'] !== undefined
-        && (typeof plateforme['depuis'] !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(plateforme['depuis']))))) {
+      || !dateOuRien(plateforme['depuis']) || !dateOuRien(plateforme['emetDepuis']))) {
       return 'Le champ « entreprise.plateformeAgreee » devrait porter un nom et une date, ou être nul.';
     }
     const debits = entreprise['optionTvaDebits'];

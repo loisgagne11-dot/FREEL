@@ -603,4 +603,16 @@ describe('pièces à fournir', () => {
     expect(o?.formalite?.avance).toBe(12);
     expect(parId(faits(), '2026-11-20', 'facturation-electronique-reception')?.formalite?.etat).toBe('a_faire');
   });
+
+  /* Lot 73 (audit du 19/12) : l'émission du 01/09/2027 manquait aux obligations. */
+  it('porte l’émission électronique au 1ᵉʳ septembre 2027, faite au jour noté', () => {
+    const o = parId(faits(), '2027-03-10', 'facturation-electronique-emission');
+    expect(valeurDe(o, 'formalite')).toBe('2027-09-01');
+    expect(o?.formalite?.etat).not.toBe('fait');
+    const prete = faits({}, { plateformeAgreee: { nom: 'Plateforme démo', depuis: null, emetDepuis: dateISO('2027-08-20') } });
+    expect(parId(prete, '2027-09-10', 'facturation-electronique-emission')?.formalite?.etat).toBe('fait');
+    // Inscrite pour recevoir ne veut pas dire prête à émettre.
+    const inscrite = faits({}, { plateformeAgreee: { nom: 'Plateforme démo', depuis: dateISO('2026-08-20') } });
+    expect(parId(inscrite, '2027-09-10', 'facturation-electronique-emission')?.formalite?.etat).not.toBe('fait');
+  });
 });

@@ -31,11 +31,19 @@ import type { EcritureRecette } from './livreRecettes';
  * d'encaissement est celle de la correction — pas celle de l'écriture annulée.
  * Antidater l'annulation ferait disparaître la recette de la période où elle
  * avait été déclarée.
+ *
+ * `numero` : le numéro de l'AVOIR, pris dans la suite (lot 73). Avec lui,
+ * l'avoir est un document à part entière — son numéro, émis aujourd'hui. Il
+ * recopiait celui de la facture et sa date : deux pièces sous un numéro, et
+ * un avoir daté d'avant sa propre décision. Sans lui (`undefined`), c'est
+ * l'avoir d'une facture émise dans un autre logiciel : ce logiciel numérote
+ * le document, FREEL n'inscrit qu'un renvoi à la facture annulée.
  */
 export function ecritureDAnnulation(
   origine: EcritureRecette,
   aujourdhui: DateISO,
-  identifiant: string
+  identifiant: string,
+  numero?: string
 ): EcritureRecette {
   return {
     id: identifiant,
@@ -52,10 +60,10 @@ export function ecritureDAnnulation(
     // La TVA à ta charge suit l'avoir : sans elle, il annulait le reçu en
     // hors taxes face à une facture dont le hors-taxes était réduit (lot 69 bis).
     ...(origine.tvaEnDedans == null ? {} : { tvaEnDedans: origine.tvaEnDedans }),
-    emiseLe: origine.emiseLe,
+    emiseLe: numero === undefined ? origine.emiseLe : aujourdhui,
     encaisseeLe: aujourdhui,
     modeReglement: origine.modeReglement,
-    numero: origine.numero,
+    numero: numero ?? origine.numero,
     annuleEcriture: origine.id,
     // L'avoir d'une facture de Tiime vient de Tiime : FREEL n'en inscrit que
     // l'écriture, et ne proposera pas plus de le rééditer que la facture.

@@ -512,6 +512,37 @@ describe('la réédition d’une facture émise', () => {
   it('avoue le détail perdu d’une facture émise avant le schéma 20', async () => {
     expect(await revoir(emise({ lignes: null }))).toMatch(/tient en une désignation/);
   });
+
+  /*
+   * Lot 73 : l'avoir a son numéro, donc son document. Il se nomme « Facture
+   * d'avoir », renvoie à la facture qu'il annule, et ne porte ni échéance ni
+   * coordonnées de règlement : il ne se paie pas, et un IBAN y inviterait le
+   * client à virer.
+   */
+  it('réédite un avoir comme une facture d’avoir qui renvoie à la facture annulée', async () => {
+    const avoir = emise({
+      id: 'r1-annulation', numero: '2026-002', emiseLe: '2026-09-30' as never,
+      montant: euros(-4000), annuleEcriture: 'r1'
+    });
+    semer({
+      entreprise: { ...ENTREPRISE, iban: 'FR0000000000000000000000000', bic: '' },
+      clients: [client()], recettes: [emise(), avoir]
+    });
+    window.location.hash = '#/facture/2026-002';
+    render(<Facture />);
+
+    const papier = await screen.findByRole('article', { name: 'Avoir 2026-002' });
+    // Le bandeau ne dit pas « celui que ton client a reçu » d'un document produit ici.
+    expect(screen.getByRole('status').textContent).toMatch(/sur les lignes de la\s+facture 2026-001 qu’il annule/u);
+    expect(screen.getByRole('status').textContent).not.toMatch(/a reçu/u);
+    expect(within(papier).getByText('Facture d’avoir')).toBeTruthy();
+    expect(within(papier).getByText(/Annule la facture 2026-001 du/)).toBeTruthy();
+    expect(within(papier).getByText('Montant de l’avoir')).toBeTruthy();
+    expect(within(papier).queryByText(/Échéance/)).toBeNull();
+    expect(within(papier).queryByText(/Règlement/)).toBeNull();
+    expect(within(papier).queryByText(/retard de paiement/)).toBeNull();
+    expect(screen.getByRole('heading', { level: 1, name: 'Avoir 2026-002' })).toBeTruthy();
+  });
 });
 
 /**

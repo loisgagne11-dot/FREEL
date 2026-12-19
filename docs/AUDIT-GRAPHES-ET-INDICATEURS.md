@@ -1716,3 +1716,15 @@ ne pose que les règles de la lecture bancaire.
 | Délai médian, encours, retard | `recouvrementDe(facturesSuivies)`, `encoursParAnciennete` | Mêmes règles que la Synthèse |
 | Trésorerie, provisions, disponible | `tresorerieDouzeMois().tresorerie` | Ceux du Pilote, testé |
 | Jalons : deux ans, avis d'une année entière, trois ans | `jalonsDe(entreprise.debutActivite)` | Panneau seulement ; un 29 février se reporte au 28 |
+
+## Lot 73 — L'irréversible et le faux de l'audit (19/12)
+
+| Nombre lu | Source | Remarque |
+|---|---|---|
+| Capacité de l'année, en jours | `activiteDeLAnnee().objectif.vises` (`joursVises` : ouvrés moins le repos, congés posés décomptés du repos) | Renommée « Capacité » : un plafond calculé, pas un but choisi |
+| À trouver | `capacite()` : min(capacité − fait − signé, jours ouvrés libres qui restent − repos restant) | Le passé non travaillé compte d'abord comme le repos du réglage. Contre-exemple : « 23,5 j » le 15/12 pour 11 jours ouvrés restants |
+| Hors d'atteinte | capacité − fait − signé − à trouver | En pointillé dans la barre, seulement à partir d'une demi-journée |
+| Capacité de l'année suivante (décembre) | `capaciteDeLAnneeSuivante` : la même règle sur les douze mois qui viennent, rien de fait | Signé lu sur les plannings des missions signées, coupés à l'échéance |
+| TVA due depuis le … | `seuilsDeLAnnee().seuils.assujettissementTva` (`depuisLe`) | La règle de la phrase de la Trésorerie, lue aussi par la Synthèse ; remplace les anneaux et la jauge au-delà de 100 % |
+| Impôt de ton activité (Simulateurs) | `impotDeLActiviteAuBareme` (surcroît d'impôt du foyer, décote, plafond du quotient, allègements), extrait du comparateur | Une seule règle pour le comparateur et le simulateur ; foyer lu par `foyerDe`, celui de la provision |
+

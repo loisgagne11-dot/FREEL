@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { type Mois, dateISO, euros } from '../domain/types';
-import { totaux } from '../domain/calculs/facture';
+import { mentionsAPorter, totaux } from '../domain/calculs/facture';
 import { type Faits, faitsVides } from './schema';
 import { brouillonsDeFacture, reediterFacture } from './selecteurs.facture';
 
@@ -70,6 +70,58 @@ describe('rééditer une facture émise', () => {
       expect(r.motif).toMatch(/carnet/);
       expect(r.motif).toMatch(/Ajoute-le/);
     }
+  });
+
+  /*
+   * Lot 73 : l'avoir a son numéro, il a donc son document. Les lignes de la
+   * facture annulée au signe opposé, le renvoi à celle-ci, et des totaux qui
+   * retombent sur l'écriture négative du livre.
+   */
+  describe('un avoir', () => {
+    const origine = faits().recettes[0]!;
+    const avoir = {
+      ...origine, id: 'r1-annulation', numero: '2026-002', emiseLe: dateISO('2026-09-30'),
+      montant: euros(-1000), tvaCollectee: euros(-200), annuleEcriture: 'r1'
+    };
+
+    it('se réédite sous son numéro, en renvoyant à la facture annulée', () => {
+      const r = reediterFacture(faits({ recettes: [origine, avoir] }), '2026-002');
+      if (r.cas !== 'reeditee') throw new Error(`réédition attendue : ${JSON.stringify(r)}`);
+      expect(r.facture).toMatchObject({
+        numero: '2026-002', emiseLe: '2026-09-30', annule: { numero: '2026-001', emiseLe: '2026-06-30' }
+      });
+      expect(totaux(r.facture)).toMatchObject({ totalHt: -1000, totalTva: -200, totalTtc: -1200 });
+    });
+
+    it('garde le régime de TVA de la facture annulée, même franchise perdue depuis', () => {
+      const enFranchise = { ...origine, tvaCollectee: euros(0) };
+      const sonAvoir = { ...avoir, tvaCollectee: euros(0) };
+      const r = reediterFacture(faits({
+        recettes: [enFranchise, sonAvoir],
+        // Assujettie à partir de septembre : l'avoir de septembre corrige une facture de juin.
+        entreprise: { ...faits().entreprise, tvaDepuis: '2026-09' as Faits['entreprise']['tvaDepuis'] }
+      }), '2026-002');
+      if (r.cas !== 'reeditee') throw new Error(`réédition attendue : ${JSON.stringify(r)}`);
+      // Sous le régime du mois de l'avoir, le document perdait la mention de
+      // franchise et portait une TVA à 0 % : une facture que le client n'a pas reçue.
+      expect(r.facture.emetteur.enFranchise).toBe(true);
+      expect(mentionsAPorter(r.facture).some((m) => m.includes('293 B'))).toBe(true);
+    });
+
+    /* Un avoir d'avant recopiait le numéro : ce numéro reste celui de la facture. */
+    it('laisse au numéro recopié par un avoir d’avant le document de la facture', () => {
+      const ancien = { ...avoir, numero: '2026-001', emiseLe: origine.emiseLe };
+      const r = reediterFacture(faits({ recettes: [origine, ancien] }), '2026-001');
+      if (r.cas !== 'reeditee') throw new Error(`réédition attendue : ${JSON.stringify(r)}`);
+      expect(r.facture.annule).toBeUndefined();
+      expect(totaux(r.facture).totalHt).toBe(1000);
+    });
+
+    it('refuse quand la facture annulée a quitté le livre', () => {
+      expect(reediterFacture(faits({ recettes: [avoir] }), '2026-002')).toMatchObject({
+        cas: 'impossible', motif: expect.stringMatching(/plus dans ton livre/)
+      });
+    });
   });
 });
 

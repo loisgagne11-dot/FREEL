@@ -180,6 +180,37 @@ describe('ajout seul', () => {
   });
 });
 
+/*
+ * Lot 73 : l'avoir est une facture rectificative. Il recopiait le numéro et
+ * la date de la facture annulée — au jeu d'essai, deux documents 2026-013 du
+ * 5 août. Il prend désormais le numéro suivant de la suite, à la date du jour,
+ * et la facture d'après continue après lui.
+ */
+describe('l’avoir a son numéro', () => {
+  it('prend le numéro suivant de la suite, daté du jour de l’avoir', () => {
+    const id = ajouter();
+    ajouter();
+    expect(annulerRecette(id, dateISO('2026-09-30'))).toBeNull();
+    const avoir = recettes().find((r) => r.annuleEcriture === id);
+    expect(avoir).toMatchObject({ numero: '2026-003', emiseLe: '2026-09-30', annuleEcriture: id });
+  });
+
+  it('occupe son numéro : la facture suivante ne le reprend pas', () => {
+    const id = ajouter();
+    annulerRecette(id, dateISO('2026-09-30'));
+    ajouter({ emiseLe: dateISO('2026-10-31') });
+    expect(recettes().map((r) => r.numero)).toEqual(['2026-001', '2026-002', '2026-003']);
+  });
+
+  /* Une facture émise dans un autre logiciel s'annule là-bas : ce logiciel
+     numérote l'avoir, FREEL n'inscrit qu'un renvoi à la facture annulée. */
+  it('recopie le renvoi pour l’avoir d’une facture d’un autre logiciel', () => {
+    const id = ajouter({ numero: 'TI-2026-12', emisePar: 'externe' });
+    expect(annulerRecette(id, dateISO('2026-09-30'))).toBeNull();
+    expect(recettes().find((r) => r.annuleEcriture === id)).toMatchObject({ numero: 'TI-2026-12', emiseLe: '2026-06-30' });
+  });
+});
+
 describe('barème saisi', () => {
   const periode = (du: string, bnc: number) => ({
     du: du as never,

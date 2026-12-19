@@ -332,6 +332,11 @@ const VUES = [
   { hash: '#/reglages/activite', nom: 'reglages-activite', attendre: 'text=Jours de repos sur l’année' },
   { hash: '#/reglages/impot', nom: 'reglages-impot', attendre: 'text=Ce qui réduit l’impôt' },
   { hash: '#/reglages/facturation', nom: 'reglages-facturation', handoff: 'config-facturation', attendre: 'label:has-text("IBAN")' },
+  // Lot 73 : le jour de l'émission électronique, sous la plateforme agréée.
+  { hash: '#/reglages/facturation', nom: 'reglages-facturation-plateforme', scene: 'plateforme',
+    attendre: 'label:has-text("Tes factures en partent depuis le")' },
+  // Lot 73 : l'avoir sous son propre numéro, réédité en facture d'avoir.
+  { hash: '#/facture/2026-010', nom: 'facture-avoir', scene: 'avoir', attendre: 'text=Facture d’avoir' },
   { hash: '#/reglages/donnees', nom: 'reglages-donnees', handoff: 'config-donnees', attendre: 'text=Archive complète (ZIP)' },
   /* Compte & synchronisation (22/11) : la maquette `direction/compte.html` en
      est la référence, état par état. Rien n'est relié ; le fil des étapes ;
@@ -521,7 +526,32 @@ const faitsComparateur = () => ({
   versementPerDeductible: 0, pensionsAlimentaires: 0, reductionsImpot: 0, creditsImpot: 0
 });
 
+/**
+ * L'avoir du lot 73 : la facture 2026-006, annulée le 9 juin. Il porte le
+ * numéro que `annulerRecette` lui donnerait — le suivant de la suite, après
+ * le brouillon que la démonstration numérote 2026-009 — et la date du jour.
+ */
+function faitsAvoir() {
+  const origine = JEU.recettes.find((r) => r.id === 'rec-024');
+  return {
+    ...JEU,
+    recettes: [...JEU.recettes, {
+      id: 'rec-024-annulation', clientNom: origine.clientNom, libelle: `Annulation — ${origine.libelle}`,
+      montant: -origine.montant, tvaCollectee: 0, emiseLe: '2026-06-09', encaisseeLe: '2026-06-09',
+      modeReglement: origine.modeReglement, numero: '2026-010', annuleEcriture: 'rec-024'
+    }]
+  };
+}
+
+/** Une plateforme agréée inscrite : le champ de l'émission électronique s'affiche sous elle. */
+const faitsPlateforme = () => ({
+  ...JEU,
+  entreprise: { ...JEU.entreprise, plateformeAgreee: { nom: 'Plateforme démo', depuis: '2026-05-20' } }
+});
+
 const SCENES = {
+  avoir: () => ({ faits: faitsAvoir(), maintenant: '2026-06-10T09:00:00Z' }),
+  plateforme: () => ({ faits: faitsPlateforme(), maintenant: '2026-06-10T09:00:00Z' }),
   comparateurChiffre: () => ({ faits: faitsComparateur(), maintenant: '2026-06-10T09:00:00Z' }),
   enCours: () => ({ faits: faitsEnCours(), maintenant: MAINTENANT_EN_COURS }),
   declarer: () => ({ faits: faitsDeclarer(), maintenant: '2026-12-11T09:00:00Z' }),

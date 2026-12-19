@@ -433,12 +433,30 @@ describe('les seuils', () => {
     expect((await carte()).textContent).toMatch(/pas de projection, moins d’un trimestre/u);
   });
 
-  it('ne projette rien sur un seuil déjà franchi', async () => {
+  /*
+   * Audit du 19/12 : une TVA franchie s'affichait en anneau à « 193 % ». Passé
+   * 100 %, l'anneau ne mesure plus rien ; la phrase le remplace, avec sa date,
+   * et le seuil qui reste à franchir garde le sien.
+   */
+  it('remplace l’anneau d’une franchise dépassée par la phrase qui la date', async () => {
     poser({ recettes: [encaisse(40_000, '2026-03-10')] });
     render(<Tresorerie />);
-    const franchise = within(await carte()).getByText('Franchise de TVA').parentElement?.textContent ?? '';
-    expect(franchise).toMatch(/▲ Seuil franchi/u);
-    expect(franchise).not.toMatch(/Par ce qui est émis/u);
+    const c = await carte();
+    expect(within(c).queryByText('Franchise de TVA')).toBeNull();
+    expect(c.textContent).toMatch(/Franchise perdue à compter du 1ᵉʳ janvier 2027/u);
+    expect(within(c).getByText('Seuil majoré de TVA')).toBeTruthy();
+    expect(within(c).queryAllByRole('img').map((i) => i.getAttribute('aria-label')))
+      .not.toContainEqual(expect.stringMatching(/^1\d\d pour cent/u));
+  });
+
+  it('ne garde de la TVA franchie que la phrase, et l’anneau du plafond', async () => {
+    poser({ recettes: [encaisse(45_000, '2026-03-10')] });
+    render(<Tresorerie />);
+    const c = await carte();
+    expect(within(c).queryByText('Franchise de TVA')).toBeNull();
+    expect(within(c).queryByText('Seuil majoré de TVA')).toBeNull();
+    expect(c.textContent).toMatch(/Redevable de la TVA depuis le 10 mars 2026/u);
+    expect(within(c).getByText('Plafond micro-BNC')).toBeTruthy();
   });
 
   /* Un encaissement de l'an dernier au-delà de la franchise : les anneaux ne regardent que cette année, seule la phrase le dit. */

@@ -160,9 +160,22 @@ describe('la composition du Pilote', () => {
     expect(c.textContent).toMatch(/Résultat net (après|avant) impôt/u);
     expect(c.textContent).toMatch(/Occupation sur l’année/u);
     expect(c.textContent).toMatch(/du 1ᵉʳ janvier au 10 juin/u);
-    expect(c.textContent).toMatch(/Objectif 2026 · \d+ jours/u);
+    // « Capacité », plus « objectif » : les ouvrés moins le repos sont un plafond, pas un but (audit du 19/12).
+    expect(c.textContent).toMatch(/Capacité 2026 · \d+ jours/u);
+    expect(c.textContent).not.toMatch(/Objectif/u);
     expect(c.textContent).toMatch(/Faits .*Signés .*À trouver/u);
     expect(c.querySelector('a')?.getAttribute('href')).toBe('#/activite/analyse');
+  });
+
+  /* En décembre, l'année n'a plus rien à trouver : la capacité regarde la suivante. */
+  it('« Ton année » : en décembre, la capacité est celle de l’année qui vient', async () => {
+    vi.setSystemTime(new Date('2026-12-15T09:00:00'));
+    semer();
+    render(<Pilote />);
+    const c = (await screen.findByRole('heading', { name: 'Ton année' })).closest('section') as HTMLElement;
+    expect(c.textContent).toMatch(/Capacité 2027 · \d+ jours/u);
+    expect(c.textContent).not.toMatch(/Faits \d/u);
+    expect(c.textContent).toMatch(/Signés .*À trouver/u);
   });
 
   it('n’affiche plus le flux du mois, la santé ni les actions rapides', async () => {
@@ -267,6 +280,9 @@ describe('la composition du Pilote', () => {
 describe('où mène l’action d’un sujet', () => {
   it('mène la plateforme agréée à Réglages › Facturation, bien que comptée sous Obligations', () => {
     expect(adresseDuSujet('echeance-facturation-electronique-reception', 'obligations'))
+      .toBe('#/reglages/facturation');
+    // L'émission de 2027 se note au même endroit (lot 73).
+    expect(adresseDuSujet('echeance-facturation-electronique-emission', 'obligations'))
       .toBe('#/reglages/facturation');
   });
 

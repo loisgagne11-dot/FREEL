@@ -24,6 +24,9 @@
 .n1Ligne b.montants { white-space: normal; text-align: right; font-size: 14px; }
 .taux { margin: 0; font-family: var(--mono); font-size: 19px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); }
 .objectif { margin-top: 14px; }
+/* La capacité passée sans être travaillée : un contour, pas un aplat — elle
+   ne se remplira plus. */
+.perdu { background: transparent; border: 1px dashed var(--line-2); }
 /* La place réservée tant que la case se charge : sa hauteur rendue, à la
    planche près — plus basse, les cases de dessous sautaient à son arrivée.
    Remesurées au lot 70 (lien en pilule, intitulés alignés) : 551 à 556 px au

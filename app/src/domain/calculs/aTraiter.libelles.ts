@@ -76,6 +76,18 @@ export function deMois(lisible: string): string {
   return /^[aeiouyéèêh]/iu.test(lisible) ? `d’${lisible}` : `de ${lisible}`;
 }
 
+/**
+ * Le délai d'une échéance qui n'est pas passée. Le jour même se lisait
+ * « Dans 0 jour » sur le Pilote (audit du 19/12) : le compte est juste, la
+ * phrase ne se dit pas — et c'est le jour où elle est lue avec le plus
+ * d'attention.
+ */
+function delaiAVenir(jours: number, enVigueur: boolean): string {
+  if (jours === 0) return enVigueur ? 'En vigueur aujourd’hui.' : 'Aujourd’hui.';
+  if (jours === 1) return 'Demain.';
+  return `Dans ${pluriel(jours, 'jour', 'jours')}.`;
+}
+
 const texte = (v: unknown): string => (typeof v === 'string' ? v : '');
 const nombre = (v: unknown): number => (typeof v === 'number' ? v : 0);
 
@@ -94,7 +106,7 @@ export function formuler(sujet: SujetATraiter): SujetFormule {
     // Un jour inconnu (« indique ton nom », « fin mai ») ne se compte pas :
     // « dans 0 jour » serait une date inventée.
     const delai = d['jours'] === null ? '' : jours >= 0
-      ? `Dans ${pluriel(jours, 'jour', 'jours')}.`
+      ? delaiAVenir(jours, d['enVigueur'] === true)
       : d['enVigueur'] === true
         ? `En vigueur depuis ${pluriel(-jours, 'jour', 'jours')}.`
         : `Échéance dépassée depuis ${pluriel(-jours, 'jour', 'jours')}.`;

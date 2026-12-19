@@ -211,6 +211,7 @@ function sujetsDesObligations(
 /** Le geste qu'une obligation attend, selon l'étape en cours. */
 function actionDe(o: Obligation): string {
   if (o.id === 'facturation-electronique-reception') return 'Renseigner ma plateforme';
+  if (o.id === 'facturation-electronique-emission') return 'Noter ma première facture';
   if (o.dossier === 'piece') return 'Renouveler';
   if (demandeUnGeste(o.declaration)) return o.dossier === 'des' ? 'Déposer' : 'Déclarer';
   // Une CFE sans avis saisi se règle en saisissant l'échéance : c'est elle

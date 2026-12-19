@@ -1306,6 +1306,25 @@ describe('navigation entre les sections', () => {
     expect(screen.getByText(/La numérotation et la conformité .* relèvent alors de ce logiciel/)).toBeTruthy();
   });
 
+  /*
+   * Lot 73 : l'émission électronique du 01/09/2027 est un fait, comme la
+   * réception. Retoucher le nom de la plateforme réécrivait l'objet sans lui :
+   * le rappel revenait.
+   */
+  it('Facturation : note le jour de l’émission par la plateforme, et le garde quand le nom change', async () => {
+    useFaits.setState({
+      faits: { ...faitsVides(), entreprise: { ...faitsVides().entreprise, plateformeAgreee: { nom: 'Plateforme démo', depuis: null } } }
+    });
+    await afficher('facturation');
+    fireEvent.change(screen.getByLabelText('Tes factures en partent depuis le'), { target: { value: '2027-01-10' } });
+    expect(useFaits.getState().faits.entreprise.plateformeAgreee?.emetDepuis).toBe('2027-01-10');
+
+    fireEvent.change(screen.getByLabelText('Ma plateforme agréée'), { target: { value: 'Plateforme démo bis' } });
+    expect(useFaits.getState().faits.entreprise.plateformeAgreee).toMatchObject({ nom: 'Plateforme démo bis', emetDepuis: '2027-01-10' });
+    fireEvent.change(screen.getByLabelText('Inscrit depuis le'), { target: { value: '2026-08-20' } });
+    expect(useFaits.getState().faits.entreprise.plateformeAgreee).toMatchObject({ depuis: '2026-08-20', emetDepuis: '2027-01-10' });
+  });
+
   /* Avec un autre logiciel, les mentions de FREEL ne sont plus celles des
      factures : les afficher laisserait croire que FREEL les garantit. */
   it('Facturation : avec un autre logiciel, ni les mentions ni la numérotation de FREEL', async () => {

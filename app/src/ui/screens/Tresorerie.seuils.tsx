@@ -13,9 +13,10 @@ import tr from './Tresorerie.module.css';
 
 /**
  * « Tes seuils de l'année » — une carte que la maquette ne dessine pas, faite
- * dans le style de la planche (la jauge de seuil, l. 168) : trois anneaux, le
- * reste avant chaque seuil, ses deux dates de franchissement et les jours
- * facturables qui restent.
+ * dans le style de la planche (la jauge de seuil, l. 168) : jusqu'à trois
+ * anneaux, le reste avant chaque seuil, ses deux dates de franchissement et
+ * les jours facturables qui restent. Une TVA franchie quitte les anneaux pour
+ * la phrase qui dit depuis quand elle est due.
  *
  * ─────────────────────────────────────────────────────────────────────────
  * DEUX DATES, PARCE QU'ELLES NE RÉPONDENT PAS À LA MÊME QUESTION
@@ -43,6 +44,15 @@ export function CarteSeuils() {
   const ecoulee = Math.round(partDeLAnneeEcoulee(aujourdhui) * 100);
   const type = faits.entreprise.typeActivite;
   const { plafondMicro, franchiseTva, assujettissementTva } = s.seuils;
+  /*
+   * UNE TVA FRANCHIE NE SE MESURE PLUS (audit du 19/12). L'anneau à « 193 % »
+   * redisait chaque jour un fait acquis en juin : passé 100 %, il ne mesure
+   * plus rien. La phrase de redevabilité, sous les anneaux, le dit une fois,
+   * avec sa date. L'anneau franchi ne reste que si aucune phrase ne le
+   * remplace — un seuil franchi ne disparaît jamais sans être dit.
+   */
+  const tvaDite = assujettissementTva.statut !== 'refuse' && assujettissementTva.valeur.cas !== 'sous_franchise';
+  const lignes = s.lignes.filter((l) => l.nom === 'plafond' || !tvaDite || l.encaisse < l.seuil);
   const nom: Readonly<Record<SeuilDeLAnnee['nom'], string>> = {
     // Le nom du régime réellement configuré : « micro-BNC » à un artisan
     // nommerait un plafond qui n'est pas le sien.
@@ -62,7 +72,7 @@ export function CarteSeuils() {
       <div className={tr.seuils}>
         {plafondMicro.statut === 'refuse' && <p className={tr.vide}>Plafond micro&nbsp;: {plafondMicro.motif}</p>}
         {franchiseTva.statut === 'refuse' && <p className={tr.vide}>Franchise de TVA&nbsp;: {franchiseTva.motif}</p>}
-        {s.lignes.map((l) => (
+        {lignes.map((l) => (
           <Seuil key={l.nom} l={l} nom={nom[l.nom]} aujourdhui={aujourdhui} />
         ))}
       </div>

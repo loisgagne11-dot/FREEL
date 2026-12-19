@@ -107,6 +107,12 @@ export interface PieceCollectee {
    * en négatif. Sans la mention, la ligne se lit comme un doublon de saisie.
    */
   readonly avoir?: boolean;
+  /**
+   * Pour un avoir, le numéro de la facture qu'il annule (lot 73). L'avoir a
+   * désormais son propre numéro : « Avoir sur 2026-014 » nommerait l'avoir
+   * comme s'il était la facture annulée.
+   */
+  readonly annule?: string | null;
   /** Sa base et sa TVA par taux — voir `ventilationParTaux` ; `null` si elles ne se lisent pas. */
   readonly ventilation: readonly PartTaux[] | null;
 }

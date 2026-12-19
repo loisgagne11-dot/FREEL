@@ -255,6 +255,18 @@ describe('échéances réglementaires', () => {
     expect(s?.gravite).toBe('a_faire');
   });
 
+  /* « Dans 0 jour » sur le Pilote, le jour même de l'échéance (audit du 19/12). */
+  it('dit « Aujourd’hui » le jour même et « Demain » la veille, plus « Dans 0 jour »', () => {
+    const contexte = (date: string): string => {
+      const s = sujetsATraiter(avecEcheance(date)).find((x) => x.id === 'echeance-fe');
+      return s === undefined ? '' : formuler(s).contexte;
+    };
+    expect(contexte('2026-07-28')).toMatch(/^Aujourd’hui\./u);
+    expect(contexte('2026-07-29')).toMatch(/^Demain\./u);
+    expect(contexte('2026-08-02')).toMatch(/^Dans 5 jours\./u);
+    expect(contexte('2026-07-28')).not.toMatch(/0 jour/u);
+  });
+
   it('reste informatif au-delà de 30 jours', () => {
     const s = sujetsATraiter(avecEcheance('2026-12-01')).find((x) => x.id === 'echeance-fe');
     expect(s?.gravite).toBe('information');
