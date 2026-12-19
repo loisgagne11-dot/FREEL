@@ -54,6 +54,7 @@ Légende : ✅ fait · ◐ partiel · ⬜ pas fait.
 | 32 | TVA de l'année de création | ✅ tranché le 11/12, mot pour mot : « Appliqué la vision légale ». Historique : reçu le 8/12 (session parente) : « On part du principe que je ne me suis pas trompé en 2025 sur la TVA » — seuils pleins de franchise appliqués, sans prorata, TVA comptée à partir du franchissement du seuil majoré plein ; « TVA depuis » à régler par lui dans ses Réglages. **Contredit par la source primaire**, lue le 8/12 : BOFiP BOI-TVA-DECLA-40-10-10 (version du 01/07/2026) §285 et §290 (CGI 293 D, III) — l'année de création, les seuils de l'année en cours sont « ajustés à proportion de la durée de l'année restant à courir », jours d'activité sur 365, et la TVA est due « dès la date du dépassement ». FREEL applique déjà cette règle : il ne change pas de calcul ; l'écran doit dire la règle et sa source. Signalé au propriétaire | Lot 69 |
 | 33 | Planche du lot 68 (`design/direction/declarer.html`) | ✅ répondu le 11/12, mot pour mot : « ok » — une ligne par case du formulaire, d'où vient chaque montant, pièces dépliables, acompte en trois lignes, CFE sans case | Lot 68 |
 | 34 | Facture encaissée sans TVA (lot 69) | ✅ répondu le 11/12, mot pour mot : « j'ai collecté la TVA à partir de décembre et je crois que c'est juste par rapport au seuil max de TVA donc rien à faire de mon côté normalement ». Aucune facture rectificative envoyée. À rapprocher de la décision 32 : avec les seuils proratisés, le franchissement que FREEL calcule tombe avant décembre — signalé | Lot 69 |
+| 35 | Version banque de la Synthèse | ✅ demandée le 19/12 dans la conversation de l'audit de la Synthèse (dossier pour une banque) : « tu peux le faire toi-même ? », « mettre à jour mon appli directement ? ». Lu comme : coder la version banque d'après la maquette de l'audit, en PR à fusionner par le propriétaire (règle 6). Il demande aussi de s'inspirer d'une autre application de budget qu'il utilise : le panneau « Avant de l'envoyer » en reprend la liste « à traiter avant d'envoyer » ; le reste des idées est rangé dans l'audit, à dessiner avant tout code | Lot 72 |
 
 ## Dates officielles relevées (11/11/2026)
 
@@ -142,12 +143,30 @@ du compte avant tout nouveau changement de schéma, le reste avant l'ouverture.
 | hors plan | 63 à 65 | Comptes hébergés — seulement si la décision 21 retient le modèle B | ⬜ non engagé |
 | 31 ter | 71 | **Les restes** (décidé par le propriétaire le 13/12 : « Fais le lot 71 », avant le lot 70) : tri des lignes ouvertes de toute la liste — périmé / attend le propriétaire / attend un texte / actionnable — puis l'actionnable, irréversible → faux → laid ; d'abord la revérification datée de la mention de franchise (avant le 01/01/2027) | ✅ 14/12 — #419 (tri des restes ; 243, 251, 242, 237, 250, 302, 212, 240, 283 ; « laid » 225, 226, 258, 303, 1293 ; schéma 37) |
 | après les lots | 70 | **Revue d'ergonomie et d'utilité** (demande du propriétaire, 12/12 ; **lancée le 13/12** : « en prenant une vision de gestion d'entreprise et des indicateurs pertinents à avoir, puis de leur ergonomie. Quelles infos j'ai besoin d'avoir, et est-ce que je les comprends facilement ») : chaque écran, chaque graphique, chaque indicateur — sert-il, se trouve-t-il ? Point de départ noté : au Pilote, le bénéfice après impôt (actuel et projeté au 31/12) et la progression du CA sur N−1, aujourd'hui seulement dans Activité › Analyse (le Pilote porte CA encaissé et CA projeté). Planche avant tout code ; budget d'entrée à ≈ 0,2 Ko près. **Faux nommé, à y traiter** : à 390, la capacité par mois de « Rémunération : capacité et versé » n'a pas ses montants (`etroit ? ''`, voulu par un lot antérieur ; le corriger redessine le graphique) | ◐ engagé le 14/12 (« passe à l'analyse des indicateurs et ergonomie et utilité et justesse des infos ») — branche `-lot70` ; la liste A, perdue, est refaite en tête de l'analyse |
+| après le lot 70 | 72 | **Version banque de la Synthèse** (décision 35) : une page A4 qui parle comme un banquier, à côté de la Synthèse ; correction du « dont » de la carte « Il te reste » | ✅ 19/12 — branche `-lot72` : `selecteurs.synthese.banque` (revenu retenu en deux lectures, capacité d'emprunt, planning lu sur la rangée de l'onglet Missions), `dureeMaxHcsf` (25 ans, hypothèse), écran `#/synthese/banque` chargé à la demande (31,3 / 40 Ko). **Écran sans planche : à valider par le propriétaire sur les captures** |
 
 **Sortis du plan le 12/11** : le lot 36 (ses lignes sont reprises par les lots
 48, 50 et 52) ; le lot 38 (actions rapides personnalisables — remplacé par
 « À faire » du lot 52) ; le harnais différentiel du lot 45 ; la
 synchronisation en temps réel du lot 42 ; l'onglet « Compte pro & banque » du
 lot 43 (la banque passe sous Trésorerie au lot 51).
+
+### Lot 72 — La version banque de la Synthèse (19/12)
+
+Demande du propriétaire (décision 35), d'après l'audit du 19/12 : imprimée,
+la Synthèse était anonyme, montrait « 1 en retard » et un carnet signé à 0 €,
+et son repère de mensualité (≈ 1 382 € au jeu d'essai) dépassait d'un tiers ce
+qu'une banque calcule sur les revenus imposables (≈ 1 033 €).
+
+| Ligne | État |
+|---|---|
+| Sélecteur `selecteurs.synthese.banque` : identité (SIREN tiré d'un SIRET complet, rien d'autre), années (CA HT, revenu imposable au barème, projection), revenu retenu (moyenne des revenus imposables annuels — « années closes » publié, « avec l'année en cours » hypothèse), capacité d'emprunt (annuité constante, sans taux : pas de montant), missions au tarif du jour, planning des douze mois, clients, comptes, jalons | ✅ testé ; trois mutations tombent (moyenne par mois au lieu de par année ; planning lu sur le carnet signé ; « dont » rétabli) |
+| `dureeMaxHcsf` : la durée de 25 ans, même décision, même statut (hypothèse) | ✅ testé |
+| Écran `#/synthese/banque` : feuille impersonnelle (aucun tutoiement, aucun mot de l'outil, aucune déclaration montrée, aucun losange sur un chiffre réel), panneau « Avant de l'envoyer » jamais imprimé, impression sur une page A4 nommée | ✅ bureau, 390 px, Nuit, PDF d'une page relus |
+| Synthèse : bouton « Version banque » ; « sur les mois entiers, … » au lieu de « dont … » | ✅ testé |
+| Contrôles : version banque ajoutée à `verifier-responsive`, `verifier-graphes`, `verifier-accessibilite`, `verifier-confidentialite`, `verifier-vitesse` et `capturer-app` | ✅ |
+| **À soumettre au propriétaire** : l'écran, sans planche dans `design/direction/` | ⬜ |
+| Plus tard, si le propriétaire le veut : noter la banque destinataire et la date d'édition (un fait, donc un cran de schéma) ; cocher les pièces jointes réunies | ⬜ |
 
 ### Lot 71 — Les restes (tri du 13/12)
 

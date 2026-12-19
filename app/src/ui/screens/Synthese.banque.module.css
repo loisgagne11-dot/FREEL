@@ -1,0 +1,332 @@
+/* La version banque de la Synthèse (lot 72). Le panneau parle à
+   l'entrepreneur et reste à l'écran ; la feuille parle au banquier et
+   s'imprime seule, sur une page A4. Aucune couleur en dur : les jetons du
+   thème, et le noir et blanc du papier à l'impression. */
+
+.page { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+.bouton {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid var(--green);
+  background: var(--green);
+  color: var(--on-accent);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.bouton:hover { filter: brightness(1.05); }
+.bouton:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+.boutonSecondaire {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.boutonSecondaire:hover { border-color: var(--green-line); }
+.boutonSecondaire:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+/* Le panneau à gauche au bureau, au-dessus au téléphone : ce qu'il faut régler
+   se lit avant le document qu'on enverra. */
+.mise { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (min-width: 1100px) { .mise { grid-template-columns: 300px minmax(0, 1fr); } }
+
+.note { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+.p { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+
+/* ---------- le panneau ---------- */
+
+.panneau {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  background: linear-gradient(180deg, var(--card-a), var(--card-b));
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: var(--sh-2);
+}
+.titrePanneau { margin: 0; font-size: 16.5px; font-weight: 650; letter-spacing: -0.01em; color: var(--text); }
+.sousTitrePanneau {
+  margin: 0 0 4px;
+  padding: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.blocPanneau {
+  min-width: 0;
+  margin: 0;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.groupe { min-width: 0; margin: 0; padding: 0; border: none; display: flex; flex-direction: column; gap: 8px; }
+.groupe legend { float: left; width: 100%; }
+.groupe legend + * { clear: both; }
+
+.controles { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.controles li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 6px; font-size: 13.5px; line-height: 1.45; color: var(--text); }
+.controles a { color: var(--green); font-weight: 600; }
+.puce { font-weight: 700; text-align: center; }
+.ok .puce { color: var(--green); }
+.aRegler .puce { color: var(--amber); }
+
+.jalons { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; line-height: 1.4; color: var(--text); }
+.jalons b { display: block; font-weight: 650; }
+
+.choix { display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; line-height: 1.45; color: var(--text); cursor: pointer; }
+.choix input { flex: none; width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--green); }
+.choix b { font-family: var(--mono); font-weight: 600; white-space: nowrap; }
+
+.champ { display: flex; flex-direction: column; gap: 4px; }
+.champ label { font-size: 13px; color: var(--muted); }
+.champ input {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-family: var(--mono);
+  font-size: 15px;
+}
+.champ input:focus-visible { outline: 2px solid var(--green); outline-offset: 1px; }
+
+/* ---------- la feuille ---------- */
+
+.feuille {
+  min-width: 0;
+  max-width: 900px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--sh-2);
+  color: var(--text);
+}
+@media (max-width: 600px) { .feuille { padding: 18px 16px; } }
+
+.entete {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding-bottom: 14px;
+  border-bottom: 2px solid var(--text);
+}
+.identite { flex: 1 1 340px; min-width: 0; }
+.nom { margin: 0 0 6px; font-size: 22px; font-weight: 700; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.ligneIdentite { margin: 0; font-size: 13px; line-height: 1.5; color: var(--muted); overflow-wrap: anywhere; }
+.situation { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); text-align: right; }
+.situation b { font-size: 14px; font-weight: 600; color: var(--text); }
+
+.resume { margin: 0; font-size: 15px; line-height: 1.55; }
+
+.reperes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 900px) { .reperes { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.tuile { min-width: 0; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; border: 1px solid var(--line-2); border-radius: 12px; }
+/* Le revenu retenu, seul en accent : c'est le chiffre sur lequel la banque calcule. */
+.accent { border: 2px solid var(--green); background: color-mix(in srgb, var(--green) 9%, transparent); }
+.lab { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.v {
+  margin: 2px 0;
+  font-family: var(--mono);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.v small { margin-left: 4px; font-family: inherit; font-size: 12.5px; font-weight: 600; letter-spacing: 0; color: var(--muted); }
+
+.bloc { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.titreBloc {
+  margin: 0 0 2px;
+  padding-bottom: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text);
+  border-bottom: 1px solid var(--line-2);
+}
+.deux { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+@media (min-width: 760px) { .deux { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; } }
+
+.li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+.li span { color: var(--muted); }
+.li b { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.mission + .mission { margin-top: 4px; padding-top: 4px; border-top: 1px dashed var(--line-2); }
+
+/* ---------- le graphe ----------
+   Une grille : l'axe à gauche, les barres à droite, puis les mois et les
+   années sous les barres. L'axe et les barres partagent la même hauteur : une
+   graduation tombe sur sa ligne de grille, au pixel près. */
+.graphe { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.cadre {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: 130px auto auto;
+  column-gap: 8px;
+  row-gap: 3px;
+}
+.axe { grid-column: 1; grid-row: 1; position: relative; min-width: 46px; }
+.axe span {
+  position: absolute;
+  right: 0;
+  transform: translateY(50%);
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.barres {
+  grid-column: 2;
+  grid-row: 1;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  border-bottom: 1px solid var(--muted-2);
+}
+.grille { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid var(--line); }
+.colonne { position: relative; flex: 1; min-width: 0; height: 100%; display: flex; align-items: flex-end; justify-content: center; }
+.colonne i { display: block; width: 100%; max-width: 22px; border-radius: 4px 4px 1px 1px; }
+/* Le 1ᵉʳ janvier : un trait, pour que les années se lisent sans compter les barres. */
+.nouvelleAnnee::before { content: ''; position: absolute; left: -2px; top: 0; bottom: 0; border-left: 1px dashed var(--muted-2); }
+.barre { background: var(--green); }
+.enCours {
+  background: repeating-linear-gradient(135deg, var(--green-lite) 0 4px, transparent 4px 8px);
+  border: 1px solid var(--green-line);
+}
+.mois { grid-column: 2; grid-row: 2; display: flex; gap: 3px; }
+.mois span { flex: 1; min-width: 0; text-align: center; font-family: var(--mono); font-size: 11px; line-height: 12px; color: var(--muted); }
+.annees { grid-column: 2; grid-row: 3; display: flex; gap: 3px; }
+.annees span {
+  flex-basis: 0;
+  min-width: 0;
+  padding-top: 2px;
+  border-top: 1px solid var(--line-2);
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.legende { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+
+/* ---------- les années ---------- */
+
+.table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.table thead th {
+  padding: 6px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-align: right;
+  color: var(--muted);
+}
+.table thead th:first-child { text-align: left; }
+.table tbody th, .table td { padding: 7px 8px; border-top: 1px solid var(--line); vertical-align: baseline; }
+.table tbody th { text-align: left; font-weight: 600; }
+.table td { text-align: right; font-family: var(--mono); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.precision { font-weight: 400; color: var(--muted); }
+.projete th, .projete td { color: var(--muted); font-style: italic; }
+
+/* Au téléphone, l'année prend sa ligne et ses trois nombres s'alignent
+   dessous, comme la table de la Synthèse : quatre colonnes ne tenaient pas. */
+@media (max-width: 520px) {
+  .table thead tr, .table tbody tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 8px; }
+  .table thead th { padding: 4px 0; font-size: 11px; letter-spacing: 0.02em; text-align: left; }
+  .table thead th:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .table tbody th { grid-column: 1 / -1; padding: 8px 0 2px; }
+  .table td { border-top: none; padding: 2px 0 8px; text-align: left; font-size: 12.5px; }
+}
+
+.pieces { margin: 0; padding-left: 18px; columns: 2; column-gap: 28px; font-size: 13px; line-height: 1.6; }
+.pieces li { break-inside: avoid; }
+@media (max-width: 600px) { .pieces { columns: 1; } }
+
+.pied { margin: 0; padding-top: 10px; border-top: 1px solid var(--line-2); font-size: 12px; line-height: 1.5; color: var(--muted); }
+
+/* ---------- impression ----------
+   La feuille seule, sur une page A4 nommée : ses marges ne touchent pas
+   l'impression des autres écrans. Le texte passe au noir — les thèmes sombres
+   écrivent clair, et le papier n'imprime pas le fond — ; les barres et la
+   tuile du revenu retenu gardent leur teinte. Les corps descendent pour que
+   tout tienne sur une page : la Synthèse en prenait trois, la deuxième vide
+   aux deux tiers. */
+@page banque { size: A4; margin: 11mm 12mm; }
+
+@media print {
+  :global(body:has([data-page='synthese-banque']) nav),
+  :global(body:has([data-page='synthese-banque']) header[aria-label='Barre du haut']),
+  :global(body:has([data-page='synthese-banque']) [data-bandeau-demonstration]),
+  .ecranSeul, .panneau { display: none !important; }
+  :global(html:has([data-page='synthese-banque'])),
+  :global(body:has([data-page='synthese-banque'])) { background: white !important; }
+  :global(body:has([data-page='synthese-banque']) *) { color: black !important; }
+
+  .page { gap: 0; }
+  .mise { display: block; }
+  .feuille {
+    page: banque;
+    max-width: none;
+    padding: 0;
+    gap: 8px;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    background: none;
+  }
+  .entete { padding-bottom: 6px; border-bottom-color: black; }
+  .nom { margin-bottom: 2px; font-size: 17px; }
+  .ligneIdentite, .situation { font-size: 9.5px; line-height: 1.4; }
+  .situation b { font-size: 10px; }
+  .resume { font-size: 11px; line-height: 1.45; }
+  .reperes { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .tuile { padding: 5px 8px; border-color: gray; }
+  .accent, .barre, .enCours { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .accent { border-color: black; }
+  .lab { font-size: 8.5px; }
+  .v { font-size: 15px; }
+  .v small { font-size: 9px; }
+  .p, .note, .legende { font-size: 9px; line-height: 1.35; }
+  .bloc { gap: 3px; }
+  .titreBloc { font-size: 9.5px; padding-bottom: 2px; border-bottom-color: gray; }
+  .cadre { grid-template-rows: 100px auto auto; }
+  .axe { min-width: 38px; }
+  .axe span, .mois span, .annees span { font-size: 8px; }
+  .deux { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .li { padding: 2.5px 0; font-size: 10px; border-color: gray; }
+  .table { font-size: 10px; }
+  .table thead th { font-size: 8.5px; padding: 2px 6px; }
+  .table tbody th, .table td { padding: 2px 6px; border-color: gray; }
+  .pieces { font-size: 9.5px; line-height: 1.45; }
+  .pied { padding-top: 4px; font-size: 8.5px; border-color: gray; }
+  .bloc, .tuile, .graphe, .table { break-inside: avoid; }
+}

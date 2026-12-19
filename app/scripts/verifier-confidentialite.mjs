@@ -49,7 +49,7 @@ const TYPES = {
 // que l'écran n'ouvre pas d'emblée, donc une adresse à part.
 const ECRANS = [
   'pilote', 'activite', 'activite/analyse', 'factures', 'tresorerie', 'obligations', 'achats',
-  'simulateurs', 'reglages', 'synthese'
+  'simulateurs', 'reglages', 'synthese', 'synthese/banque'
 ];
 
 /**

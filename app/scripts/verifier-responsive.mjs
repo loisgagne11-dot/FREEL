@@ -78,7 +78,9 @@ const ECRANS = [
   // La rédaction reste sous `#/facture/…`, et c'est l'un des écrans les plus denses.
   { hash: '#/facture/nouvelle', nom: 'facture-nouvelle' },
   // La Synthèse (lot 70) : sa table à cinq colonnes est ce qui menace les 390 px.
-  { hash: '#/synthese', nom: 'synthese', attendre: 'h2:has-text("Sur deux ans")' }
+  { hash: '#/synthese', nom: 'synthese', attendre: 'h2:has-text("Sur deux ans")' },
+  // Sa version banque (lot 72) : la table des années à quatre colonnes, le graphe à axe chiffré.
+  { hash: '#/synthese/banque', nom: 'synthese-banque', attendre: 'h3:has-text("Années fiscales")' }
 ];
 
 /**

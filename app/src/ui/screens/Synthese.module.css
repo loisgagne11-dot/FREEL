@@ -18,6 +18,25 @@
 .bouton:hover { filter: brightness(1.05); }
 .bouton:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 
+.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+/* Le chemin vers la version banque (lot 72) : un lien, puisqu'il change
+   d'adresse, dessiné en bouton secondaire à côté de l'impression. */
+.boutonSecondaire {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.boutonSecondaire:hover { border-color: var(--green-line); }
+.boutonSecondaire:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
 .q {
   margin: 0 0 6px;
   font-size: 12px;
@@ -203,7 +222,7 @@
   :global(body:has([data-page='synthese']) nav),
   :global(body:has([data-page='synthese']) header[aria-label='Barre du haut']),
   :global(body:has([data-page='synthese']) [data-bandeau-demonstration]),
-  .bouton { display: none !important; }
+  .bouton, .boutonSecondaire { display: none !important; }
   .page { gap: 10px; }
   /* Toute la page, bandeau de démonstration compris : un fond sombre que
      l'imprimante tait laisserait un texte clair sur du papier blanc. */

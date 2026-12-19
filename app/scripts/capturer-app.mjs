@@ -275,6 +275,9 @@ const VUES = [
   /* La Synthèse (lot 70) se compare à `direction/synthese.html`, dessinée sur la
      démonstration au 10 juin. Sa dernière carte arrive avec le reste. */
   { hash: '#/synthese', nom: 'synthese', attendre: 'h2:has-text("Sur deux ans")' },
+  /* Sa version banque (lot 72) : la feuille A4 et le panneau « Avant de
+     l'envoyer », d'après la maquette de l'audit du 19/12. */
+  { hash: '#/synthese/banque', nom: 'synthese-banque', attendre: 'h3:has-text("Années fiscales")' },
   { hash: '#/obligations', nom: 'obligations', attendre: 'text=À faire et à venir' },
   /* Un dossier ouvert par son adresse, comme le flux du Pilote l'ouvre : au
      bureau, à droite de la liste ; au téléphone (`--largeur=390`), en volet

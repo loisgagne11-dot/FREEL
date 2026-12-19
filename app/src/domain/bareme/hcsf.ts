@@ -31,6 +31,12 @@ export interface PeriodeHcsf {
   readonly au: Mois | null;
   /** Le taux d'effort maximal, entre 0 et 1, toutes mensualités et assurance comprises. */
   readonly tauxEffortMax: number;
+  /**
+   * La durée de crédit au plus, en années (lot 72). La même décision la fixe :
+   * la version banque calculait un montant empruntable sur une durée choisie à
+   * la main, et 30 ans donnaient un montant qu'aucune banque n'accorderait.
+   */
+  readonly dureeMaxAnnees: number;
   readonly source: string;
   /** `null` tant que la décision n'a pas été relue sur sa source : la valeur reste une hypothèse. */
   readonly verifieLe: DateISO | null;
@@ -44,7 +50,8 @@ export const PERIODES_HCSF: readonly PeriodeHcsf[] = [
     du: mois('2022-01'),
     au: null,
     tauxEffortMax: 0.35,
-    source: 'décision du HCSF n° D-HCSF-2021-7 du 29/09/2021 (taux d’effort 35 %, assurance comprise)',
+    dureeMaxAnnees: 25,
+    source: 'décision du HCSF n° D-HCSF-2021-7 du 29/09/2021 (taux d’effort 35 %, assurance comprise ; durée 25 ans au plus)',
     verifieLe: null,
     saisieLe: dateISO('2026-12-14')
   }
@@ -74,11 +81,34 @@ export function tauxEffortHcsf(m: Mois): Resolution<number> {
   };
 }
 
+/**
+ * La durée de crédit au plus, en années, au mois `m` : la même période que le
+ * taux, donc la même source et le même statut. Une hypothèse tant que la
+ * décision n'est pas relue — le montant qu'elle borne l'est aussi.
+ */
+export function dureeMaxHcsf(m: Mois): Resolution<number> {
+  const couvrante = PERIODES_HCSF.find((p) => m >= p.du && (p.au === null || m <= p.au));
+  if (couvrante === undefined) {
+    return { statut: 'refuse', motif: `Aucune durée maximale du HCSF connue pour ${m}.` };
+  }
+  if (couvrante.verifieLe !== null) {
+    return { statut: 'publie', valeur: couvrante.dureeMaxAnnees, source: couvrante.source, verifieLe: couvrante.verifieLe };
+  }
+  return {
+    statut: 'hypothese',
+    valeur: couvrante.dureeMaxAnnees,
+    source: `${couvrante.source} — non relue sur la source`,
+    verifieLe: couvrante.saisieLe,
+    depuis: couvrante.du
+  };
+}
+
 /** Les anomalies de la table : trou, chevauchement, taux hors de ]0, 1[, source absente. */
 export function verifierIntegriteHcsf(periodes: readonly PeriodeHcsf[] = PERIODES_HCSF): readonly string[] {
   const anomalies: string[] = [];
   periodes.forEach((p, i) => {
     if (!(p.tauxEffortMax > 0 && p.tauxEffortMax < 1)) anomalies.push(`${p.du} : taux ${p.tauxEffortMax} hors de ]0, 1[`);
+    if (!(Number.isInteger(p.dureeMaxAnnees) && p.dureeMaxAnnees > 0)) anomalies.push(`${p.du} : durée ${p.dureeMaxAnnees} ans invalide`);
     if (p.source.trim() === '') anomalies.push(`${p.du} : source absente`);
     const suivante = periodes[i + 1];
     if (suivante !== undefined && p.au === null) anomalies.push(`${p.du} : période ouverte suivie d’une autre`);

@@ -1694,3 +1694,25 @@ Faux, à corriger dans ce lot :
 | P11 | **Restes du lot 30** : noms de la vue semaine à 390, séparateurs de milliers dans les champs, titre d'Obligations, en-tête du flux, cartes de l'Analyse hors maquette, fond du champ d'impôt | — | divers |
 
 Sortis du plan le 12/11, non repris : les conseils automatiques (lignes 360, 1121, 1190).
+
+## Lot 72 — La version banque de la Synthèse (19/12)
+
+Demandée par le propriétaire après l'audit du 19/12 : la Synthèse imprimée
+desservait un dossier de prêt (anonyme, « 1 en retard », carnet signé à 0 €,
+repère de mensualité un quart au-dessus de ce qu'une banque calcule). Chaque
+nombre de la feuille vient d'un sélecteur existant ; `selecteurs.synthese.banque`
+ne pose que les règles de la lecture bancaire.
+
+| Nombre lu | Source | Remarque |
+|---|---|---|
+| Revenu imposable de chaque année | `revenuApresAbattement` sur l'encaissé HT de l'année (`recettesEncaissees`), barème de décembre | Même encaissé que l'Analyse, testé (invariant 4) |
+| Revenu retenu, deux lectures | `revenuRetenu` : moyenne des revenus imposables ANNUELS, divisée par 12 ; « années closes » (publié) ou « avec l'année en cours projetée » (hypothèse, ≈) | Jeu d'essai : 1 518 € ou ≈ 2 950 € par mois. Ce n'est pas le revenu de la Synthèse (3 948 € avant impôt, mois entiers) : une autre notion, nommée et définie sur la feuille |
+| Mensualité au plus ; reste pour un nouveau crédit | `capaciteDEmprunt` : taux d'effort du HCSF × revenu retenu, moins les crédits en cours | Le repère de la Synthèse (≈ 1 382 €) reste, sur son revenu à elle ; la feuille donne ≈ 1 033 € |
+| Montant empruntable, budget avec apport | `capitalEmpruntable` (annuité constante ; M × n à taux nul) | Seulement avec un taux saisi ; durée bornée par `dureeMaxHcsf` |
+| CA HT par mois (graphe) | `recettesEncaissees`, mois par mois, 36 au plus | Axe chiffré, années séparées, premier mois et mois en cours nommés en légende |
+| Planning : jours et montant | `etatDuCarnet().joursSignes` et `realiseEtEncaisse(…).realise`, sur les mêmes mois | Lit la mission sans date de fin que le carnet signé écarte (115 j, 57 190 € HT au jeu d'essai, contre « 0 j · 0 € ») |
+| Tarif du jour, hausse déjà posée | `tarifALaDate` sur les rythmes du premier client de la mission | 480 € puis 500 € au 1ᵉʳ janvier 2027 au jeu d'essai |
+| Premier client sur douze mois, client depuis | `poidsParClientEntre`, premier jour connu de la relation (mission, émission, encaissement) | |
+| Délai médian, encours, retard | `recouvrementDe(facturesSuivies)`, `encoursParAnciennete` | Mêmes règles que la Synthèse |
+| Trésorerie, provisions, disponible | `tresorerieDouzeMois().tresorerie` | Ceux du Pilote, testé |
+| Jalons : deux ans, avis d'une année entière, trois ans | `jalonsDe(entreprise.debutActivite)` | Panneau seulement ; un 29 février se reporte au 28 |
