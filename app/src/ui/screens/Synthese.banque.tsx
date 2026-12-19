@@ -7,7 +7,7 @@ import {
 } from '../../state/selecteurs.synthese.banque';
 import { Greet } from '../components/Greet';
 import { Montant } from '../components/Montant';
-import { eur, formaterJours } from '../format';
+import { dateLongue, eur, formaterJours } from '../format';
 import { imprimerEnCalme } from './Synthese.impression';
 import st from './Synthese.banque.module.css';
 
@@ -81,7 +81,6 @@ export function SyntheseBanque() {
 
 /* ---------- mise en mots ---------- */
 
-const JOUR_MOIS_ANNEE = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 const MOIS_ANNEE = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' });
 const JOUR_ET_MOIS = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' });
 const NOM_DU_MOIS = new Intl.DateTimeFormat('fr-FR', { month: 'long' });
@@ -89,7 +88,6 @@ const POURCENT_ENTIER = new Intl.NumberFormat('fr-FR', { style: 'percent', maxim
 const DEUX_DECIMALES = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 const premierDuMois = (texte: string): string => texte.replace(/^1 /u, '1ᵉʳ ');
-const dateLongue = (d: DateISO): string => premierDuMois(JOUR_MOIS_ANNEE.format(new Date(`${d}T12:00:00`)));
 const jourEtMois = (d: DateISO): string => premierDuMois(JOUR_ET_MOIS.format(new Date(`${d}T12:00:00`)));
 const dateDuMois = (m: Mois): Date => new Date(Number(m.slice(0, 4)), Number(m.slice(5, 7)) - 1, 1);
 const moisEtAnnee = (m: Mois): string => MOIS_ANNEE.format(dateDuMois(m));

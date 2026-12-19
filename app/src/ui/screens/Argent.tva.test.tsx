@@ -101,6 +101,18 @@ describe('les lignes de la déclaration de TVA', () => {
     expect(within(panneau).getByText(/2026-014 · Client/u)).toBeTruthy();
   });
 
+  /* Lot 73 : l'avoir a son numéro. La pièce dit lequel, et quelle facture il
+     annule ; celui d'avant, qui recopiait le numéro, reste « Avoir sur … ». */
+  it('nomme l’avoir par son numéro et la facture qu’il annule', async () => {
+    const facture = recette('2026-013', '2026-08-10', 5000, 1000);
+    const avoir = { ...recette('2026-014', '2026-09-30', -5000, -1000), annuleEcriture: '2026-013' };
+    const ancien = { ...recette('2026-013', '2026-09-30', -5000, -1000), id: 'ancien', annuleEcriture: '2026-013' };
+    semer({ recettes: [facture, avoir, ancien] });
+    const panneau = await ouvrirDossier();
+    expect(within(panneau).getByText(/Avoir 2026-014 sur 2026-013 · Client/u)).toBeTruthy();
+    expect(within(panneau).getByText(/^Avoir sur 2026-013 · Client/u)).toBeTruthy();
+  });
+
   /* CE QU'ON NE SAIT PAS NE VAUT PAS ZÉRO (lot 67) : tout ce qui découle de
      la TVA brute se tait. */
   it('se tait sur 16 à 56 quand un encaissement n’a pas de TVA connue', async () => {

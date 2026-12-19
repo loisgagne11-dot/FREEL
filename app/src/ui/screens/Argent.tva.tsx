@@ -200,7 +200,7 @@ function Pieces({ sorte, dossier }: { readonly sorte: 'encaissements' | 'achats'
   const lignes = sorte === 'encaissements'
     ? dossier.encaissements.map((e) => ({
       id: e.id,
-      nom: `${e.avoir === true ? 'Avoir sur ' : ''}${e.numero || 'Sans numéro'} · ${e.clientNom || 'Client non renseigné'} · encaissée le ${dateCourte(e.encaisseeLe)}${e.tva === null ? ' · TVA inconnue' : ''}`,
+      nom: `${libelleDePiece(e)} · ${e.clientNom || 'Client non renseigné'} · encaissée le ${dateCourte(e.encaisseeLe)}${e.tva === null ? ' · TVA inconnue' : ''}`,
       montant: e.montantHt
     }))
     : sorte === 'achats'
@@ -230,4 +230,16 @@ const entier = nombreFr({ maximumFractionDigits: 0 });
 /** « 4 mai 2027 » : la date de dépôt dans la phrase, avec son année. */
 function dateLongue(d: DateISO): string {
   return new Date(`${d}T00:00:00Z`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+}
+
+/**
+ * Le nom d'une pièce encaissée. Un avoir qui a son numéro (lot 73) se nomme
+ * « Avoir 2026-014 sur 2026-013 » ; celui d'avant recopiait le numéro de la
+ * facture annulée, et reste « Avoir sur 2026-013 ».
+ */
+function libelleDePiece(e: { readonly numero: string; readonly avoir?: boolean; readonly annule?: string | null }): string {
+  const numero = e.numero || 'Sans numéro';
+  if (e.avoir !== true) return numero;
+  const annule = e.annule ?? null;
+  return annule !== null && annule !== '' && annule !== e.numero ? `Avoir ${numero} sur ${annule}` : `Avoir sur ${numero}`;
 }

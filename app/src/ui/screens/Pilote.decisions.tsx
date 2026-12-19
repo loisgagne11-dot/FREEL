@@ -225,7 +225,9 @@ function Sujet({ sujet: s }: { readonly sujet: SujetATraiter }) {
  * porte, pas sur le profil, et une obligation sur son dossier.
  */
 export function adresseDuSujet(id: string, ecran: string, donnees: SujetATraiter['donnees'] = {}): string {
-  if (id === 'echeance-facturation-electronique-reception') return '#/reglages/facturation';
+  if (id === 'echeance-facturation-electronique-reception' || id === 'echeance-facturation-electronique-emission') {
+    return '#/reglages/facturation';
+  }
   if (id === 'bareme-a-verifier') return '#/reglages/fiscal';
   if (id === 'foyer-fiscal-incomplet') return '#/reglages/impot';
   // « Préparer la suite » ouvre la mission elle-même (lot 48), pas la liste.

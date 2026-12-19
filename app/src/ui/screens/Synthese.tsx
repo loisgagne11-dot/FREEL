@@ -8,7 +8,7 @@ import { adresseCourante, composantALaDemande, sousRouteSiEcran } from '../compo
 import { Greet } from '../components/Greet';
 import { Montant } from '../components/Montant';
 import { BarreRepartition, type PartRepartition } from '../components/BarreRepartition';
-import { eur, formaterJours, moisTexte } from '../format';
+import { dateLongue, eur, formaterJours, moisTexte } from '../format';
 import { useRoute } from '../useRoute';
 import { imprimerEnCalme } from './Synthese.impression';
 import st from './Synthese.module.css';
@@ -377,9 +377,21 @@ function Jauge({ libelle, part }: { readonly libelle: string; readonly part: num
   );
 }
 
+/**
+ * La TVA une fois la franchise dépassée : depuis quand elle est due, ou à
+ * compter de quand. `null` sous la franchise — la jauge dit alors la marge.
+ */
+function phraseDeTva(tva: ModeleSynthese['tva']): string | null {
+  if (tva.statut === 'refuse' || tva.valeur.cas === 'sous_franchise') return null;
+  return tva.valeur.cas === 'perte_franchise'
+    ? `due à compter du ${dateLongue(tva.valeur.depuisLe)}`
+    : `due depuis le ${dateLongue(tva.valeur.depuisLe)}`;
+}
+
 function CarteSolidite({ s }: { readonly s: ModeleSynthese }) {
   const plafond = s.seuils.find((l) => l.nom === 'plafond');
   const franchise = s.seuils.find((l) => l.nom === 'franchise');
+  const tvaDue = phraseDeTva(s.tva);
   return (
     <Carte titre="Ta solidité">
       {/* Le nom du héros du Pilote, pour le même nombre (même source,
@@ -396,9 +408,13 @@ function CarteSolidite({ s }: { readonly s: ModeleSynthese }) {
         <div className={st.li}><span>De quoi tenir, à ton besoin</span><b>{moisTexte(s.autonomie)}</b></div>
       )}
       {plafond !== undefined && <Jauge libelle={`Plafond micro · ${pct(plafond.encaisse / plafond.seuil)}`} part={plafond.encaisse / plafond.seuil} />}
-      {franchise !== undefined && (
-        <Jauge libelle={`Seuil de TVA · ${pct(franchise.encaisse / franchise.seuil)} · sur l’encaissé`} part={franchise.encaisse / franchise.seuil} />
-      )}
+      {/* Passé la franchise, une jauge pleine à « 193 % » ne mesure plus rien
+          (audit du 19/12) : la date à laquelle la TVA est due la remplace. */}
+      {tvaDue !== null
+        ? <div className={st.li}><span>TVA</span><b>{tvaDue}</b></div>
+        : franchise !== undefined && (
+          <Jauge libelle={`Seuil de TVA · ${pct(franchise.encaisse / franchise.seuil)} · sur l’encaissé`} part={franchise.encaisse / franchise.seuil} />
+        )}
       {/* « À jour » se tait quand un dossier s'abstient : `null`, aucune ligne. */}
       {s.declarations !== null && (
         <div className={st.li}>

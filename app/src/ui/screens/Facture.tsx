@@ -195,20 +195,22 @@ function FactureEmise(
   }
 
   const etat = etatFacture(reedition.facture);
+  // Un avoir (lot 73) se nomme comme tel, à l'écran et dans le nom du fichier.
+  const nature = reedition.facture.annule === undefined ? 'Facture' : 'Avoir';
 
   return (
     <>
       <header className={styles.entete}>
-        <h1 className={styles.titre}>Facture {numero}</h1>
+        <h1 className={styles.titre}>{nature} {numero}</h1>
         <div className={styles.actions}>
           <button type="button" className={styles.actionPrincipale}
-            onClick={() => sortie('telecharger', `Facture ${numero}`,
-              ['Facture', numero, reedition.facture.destinataire.nom])}>
+            onClick={() => sortie('telecharger', `${nature} ${numero}`,
+              [nature, numero, reedition.facture.destinataire.nom])}>
             Télécharger
           </button>
           <button type="button" className={styles.action}
-            onClick={() => sortie('imprimer', `Facture ${numero}`,
-              ['Facture', numero, reedition.facture.destinataire.nom])}>
+            onClick={() => sortie('imprimer', `${nature} ${numero}`,
+              [nature, numero, reedition.facture.destinataire.nom])}>
             Imprimer
           </button>
           <button type="button" className={styles.action} onClick={onListe}>
@@ -224,12 +226,19 @@ function FactureEmise(
           partie. Le dire aussi d'une facture dont les lignes sont gardées
           serait faux — et apprendrait à ne plus lire ce bandeau. */}
       <p className={styles.bandeau} role="status">
-        {reedition.lignesConservees
-          ? <>Document rétabli depuis ton livre des recettes, avec les lignes
-            conservées à l’émission&nbsp;: c’est celui que ton client a reçu.</>
-          : <>Document rétabli depuis ton livre des recettes. Les montants sont
-            ceux qui ont été enregistrés à l’émission&nbsp;; le détail des
-            lignes, lui, n’a pas été conservé et tient en une désignation.</>}
+        {/* Un avoir (lot 73) reprend les lignes de la facture qu'il annule :
+            « celui que ton client a reçu » serait faux pour un document que
+            FREEL produit ici pour la première fois. */}
+        {reedition.facture.annule !== undefined
+          ? <>Avoir établi depuis ton livre des recettes, sur les lignes de la
+            facture {reedition.facture.annule.numero} qu’il annule, au signe
+            opposé.</>
+          : reedition.lignesConservees
+            ? <>Document rétabli depuis ton livre des recettes, avec les lignes
+              conservées à l’émission&nbsp;: c’est celui que ton client a reçu.</>
+            : <>Document rétabli depuis ton livre des recettes. Les montants sont
+              ceux qui ont été enregistrés à l’émission&nbsp;; le détail des
+              lignes, lui, n’a pas été conservé et tient en une désignation.</>}
       </p>
 
       <Suspense fallback={<EnAttente />}>

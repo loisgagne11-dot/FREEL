@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useFaits } from '../../state/store';
-import { activiteDeLAnnee } from '../../state/selecteurs.activite.annee';
+import { type CapaciteDeLAnnee, activiteDeLAnnee, capaciteDeLAnneeSuivante } from '../../state/selecteurs.activite.annee';
 import {
   beneficeNetDeLAnnee, beneficeNetProjete, comparaisonAnPasse, progressionSurLAnPasse
 } from '../../state/selecteurs.analyse';
@@ -39,13 +39,16 @@ export function CaseTonAnnee() {
   const projete = useMemo(() => beneficeNetProjete(faits), [faits]);
   const comparaison = useMemo(() => comparaisonAnPasse(faits), [faits]);
   const cfeDue = useMemo(() => cfeDeLAnnee(faits, a.annee).due, [faits, a.annee]);
-  const { occupation: occ, objectif: o } = a;
+  /* En décembre, l'année en cours n'a plus rien à trouver : la capacité
+     regarde l'année qui vient, et ce qu'elle a déjà de signé (audit du 19/12). */
+  const decembre = a.aujourdhui.slice(5, 7) === '12';
+  const suivante = useMemo(() => (decembre ? capaciteDeLAnneeSuivante(faits) : null), [faits, decembre]);
+  const { occupation: occ } = a;
+  const o = suivante ?? a.objectif;
   const date = jourEtMoisLong(a.aujourdhui, a.aujourdhui);
   // La période dite près du chiffre (P7) : un taux d'occupation sans elle se
   // confondait avec celui du Planning, qui porte sur le mois affiché.
-  const periode = o.depuis === null ? `du 1ᵉʳ janvier au ${date}` : `de ${moisEtAnnee(o.depuis)} au ${date}`;
-  // La barre déborde au-delà de l'objectif : le « à trouver » disparaît, le reste se dit.
-  const total = Math.max(o.vises, o.faits + o.signes, 1);
+  const periode = a.objectif.depuis === null ? `du 1ᵉʳ janvier au ${date}` : `de ${moisEtAnnee(a.objectif.depuis)} au ${date}`;
   // Sans parts fiscales, l'Analyse dit « avant impôt » : le Pilote ne prête pas un impôt qu'elle ne compte pas.
   const avantImpot = net.statut !== 'refuse' && net.valeur.composition.impot === null;
   return (
@@ -105,23 +108,50 @@ export function CaseTonAnnee() {
       <p className={an.note}>
         {occ.taux === null ? 'Aucun jour ouvré encore.' : `${periode} · ${formaterJours(occ.travailles)} j sur ${formaterJours(occ.ouvrables)} j ouvrés`}
       </p>
-      <p className={`${styles.lab} ${an.objectif}`}>Objectif {a.annee} · {formaterJours(Math.round(o.vises))} jours</p>
+      <Capacite o={o} avenir={suivante !== null} />
+      <p className={styles.texte}>
+        {titreDuCarnet(a.visibilite, a.aujourdhui).replace(/\.$/, '')}
+        {o.part !== null && ` · ${Math.round(o.part * 100)} % de la capacité ${suivante === null ? 'faite ou signée' : 'signée'}`}
+        {o.depuis !== null && ` · depuis ${moisEtAnnee(o.depuis)}, repos au prorata`}
+      </p>
+    </section>
+  );
+}
+
+/** Une demi-journée près : le planning pose des demi-journées, pas des dixièmes. */
+const demi = (j: number): string => formaterJours(Math.round(j * 2) / 2);
+
+/**
+ * La capacité de l'année en jours, et ce qui la remplit.
+ *
+ * « Capacité », plus « objectif » (audit du 19/12) : les jours ouvrés moins le
+ * repos du réglage, c'est ce que l'année PERMET de travailler — un plafond,
+ * pas un but. Un objectif se choisit ; celui-ci se calculait.
+ *
+ * La part passée sans être travaillée ne se trouve plus : elle a sa case, en
+ * pointillé, et ne gonfle plus « à trouver ».
+ */
+function Capacite({ o, avenir }: { readonly o: CapaciteDeLAnnee; readonly avenir: boolean }) {
+  // La barre déborde au-delà de la capacité : le « à trouver » disparaît, le reste se dit.
+  const total = Math.max(o.vises, o.faits + o.signes, 1);
+  const perdus = o.horsDAtteinte >= 0.5;
+  return (
+    <>
+      <p className={`${styles.lab} ${an.objectif}`}>Capacité {o.annee} · {formaterJours(Math.round(o.vises))} jours</p>
       <div className={styles.barre} aria-hidden="true">
         {o.faits > 0 && <i className={styles.fait} style={{ flex: o.faits / total }} />}
         {o.signes > 0 && <i className={styles.hach} style={{ flex: o.signes / total }} />}
         {o.aTrouver > 0 && <i className={styles.vide} style={{ flex: o.aTrouver / total }} />}
+        {perdus && <i className={an.perdu} style={{ flex: o.horsDAtteinte / total }} />}
       </div>
       <div className={styles.ligne}>
-        <span>Faits <b>{formaterJours(o.faits)} j</b></span>
+        {/* Une année qui n'a pas commencé n'a rien de fait : la case se tait. */}
+        {!avenir && <span>Faits <b>{formaterJours(o.faits)} j</b></span>}
         <span>Signés <b>{formaterJours(o.signes)} j</b></span>
-        <span>À trouver <b>{formaterJours(Math.round(o.aTrouver * 2) / 2)} j</b></span>
+        <span>À trouver <b>{demi(o.aTrouver)} j</b></span>
+        {perdus && <span>Hors d’atteinte <b>{demi(o.horsDAtteinte)} j</b></span>}
       </div>
-      <p className={styles.texte}>
-        {titreDuCarnet(a.visibilite, a.aujourdhui).replace(/\.$/, '')}
-        {o.part !== null && ` · ${Math.round(o.part * 100)} % de l’objectif atteint ou signé`}
-        {o.depuis !== null && ` · depuis ${moisEtAnnee(o.depuis)}, repos au prorata`}
-      </p>
-    </section>
+    </>
   );
 }
 

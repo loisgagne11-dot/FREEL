@@ -146,6 +146,19 @@ describe('la Synthèse du jeu d’essai au 15 décembre', () => {
     expect(texte()).not.toMatch(/dont janvier/u);
     expect(texte()).toMatch(/44 324 €\s*sur les mois entiers, janvier à novembre : 44 538 €, soit 4 049 € par mois sur 11 mois/u);
   });
+
+  /* Audit du 19/12 : « Seuil de TVA · 193 % ». Passé la franchise, la jauge
+     pleine ne mesure plus rien ; la carte dit depuis quand la TVA est due. */
+  it('dit depuis quand la TVA est due au lieu d’une jauge au-delà de 100 %', async () => {
+    const { chargerJeu } = await import('../../test/jeu-d-essai');
+    vi.setSystemTime(new Date(2026, 11, 15, 9, 0, 0));
+    useFaits.setState({ faits: chargerJeu() });
+    render(<Synthese />);
+    const carte = screen.getByRole('heading', { name: 'Ta solidité' }).closest('section') as HTMLElement;
+    expect(carte.textContent).toMatch(/TVAdue depuis le 26 juin 2026/u);
+    expect(carte.textContent).not.toMatch(/Seuil de TVA/u);
+    expect(carte.textContent).toMatch(/Plafond micro · \d+\s%/u);
+  });
 });
 
 describe('la Synthèse d’un compte vide', () => {

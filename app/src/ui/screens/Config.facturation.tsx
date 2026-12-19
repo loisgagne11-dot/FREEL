@@ -108,9 +108,12 @@ export function Facturation() {
           <input id={`${idChamp}-plateforme`} autoComplete="off"
             value={entreprise.plateformeAgreee?.nom ?? ''}
             onChange={(e) => modifier({
+              /* Le reste de la plateforme suit son nom : réécrire l'objet sans
+                 lui perdait le jour de l'émission (schéma 38), et le rappel
+                 de septembre 2027 revenait. */
               plateformeAgreee: e.target.value.trim() === ''
                 ? null
-                : { nom: e.target.value, depuis: entreprise.plateformeAgreee?.depuis ?? null }
+                : { ...entreprise.plateformeAgreee, nom: e.target.value, depuis: entreprise.plateformeAgreee?.depuis ?? null }
             })} />
         </Champ>
         {entreprise.plateformeAgreee !== null && (
@@ -119,8 +122,28 @@ export function Facturation() {
               value={entreprise.plateformeAgreee.depuis ?? ''}
               onChange={(e) => modifier({
                 plateformeAgreee: {
+                  ...entreprise.plateformeAgreee,
                   nom: entreprise.plateformeAgreee?.nom ?? '',
                   depuis: e.target.value === '' ? null : e.target.value as DateISO
+                }
+              })} />
+          </Champ>
+        )}
+        {/* L'ÉMISSION, UN FAIT AUSSI (lot 73). Au 01/09/2027, une facture à
+            une entreprise établie en France part par la plateforme : le jour
+            de la première éteint le rappel, comme l'inscription éteint celui
+            de la réception. */}
+        {entreprise.plateformeAgreee !== null && (
+          <Champ id={`${idChamp}-plateforme-emission`} libelle="Tes factures en partent depuis le"
+            aide="Obligatoire au 1ᵉʳ septembre 2027 pour tes factures aux entreprises françaises. Laisse vide tant que ce n’est pas le cas.">
+            <input id={`${idChamp}-plateforme-emission`} type="date" max={dateDuJour()}
+              value={entreprise.plateformeAgreee.emetDepuis ?? ''}
+              onChange={(e) => modifier({
+                plateformeAgreee: {
+                  ...entreprise.plateformeAgreee,
+                  nom: entreprise.plateformeAgreee?.nom ?? '',
+                  depuis: entreprise.plateformeAgreee?.depuis ?? null,
+                  emetDepuis: e.target.value === '' ? null : e.target.value as DateISO
                 }
               })} />
           </Champ>

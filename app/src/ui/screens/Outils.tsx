@@ -4,8 +4,10 @@ import {
   irParTranches, revenuApresAbattement, tauxAbattement, tranchesIR
 } from '../../domain/bareme';
 import { baremeIR, impotDuFoyer } from '../../domain/bareme/impot';
+import { impotDeLActiviteAuBareme } from '../../domain/calculs/comparateurVl';
 import { useFaits } from '../../state/store';
 import { caEncaisseAnnee, moisCourant } from '../../state/selecteurs';
+import { foyerDe } from '../../state/selecteurs.pilote';
 import { ancreDeLAnnee } from '../../domain/calculs/periode';
 import { Greet } from '../components/Greet';
 import { ChoixAnnee } from '../components/ChoixAnnee';
@@ -55,6 +57,11 @@ export interface ProprietesOutils {
   readonly onAnnee?: (annee: number) => void;
 }
 
+/** « 1 part », « 2,5 parts ». */
+function formaterParts(parts: number): string {
+  return `${String(parts).replace('.', ',')} part${parts > 1 ? 's' : ''}`;
+}
+
 export function Outils({ annee, onAnnee }: ProprietesOutils = {}) {
   const faits = useFaits((e) => e.faits);
   /* Prérempli avec l'encaissé de l'année, la même source que le comparateur
@@ -84,6 +91,14 @@ export function Outils({ annee, onAnnee }: ProprietesOutils = {}) {
   const ca = caSaisi.trim() === '' ? null : Number(caSaisi.replace(',', '.'));
   const caValide = ca !== null && Number.isFinite(ca) && ca >= 0;
 
+  /* LE FOYER DE RÉGLAGES › IMPÔT (lot 73, audit du 19/12). La carte comptait
+     une personne seule sans autre revenu : 7 455 € sous les 9 859 € du
+     comparateur juste au-dessus, pour le même chiffre d'affaires. Elle lit
+     désormais le foyer saisi, par la règle du comparateur. Un foyer sans parts
+     retombe sur le calcul d'une personne seule — et la carte le dit. */
+  const foyer = foyerDe(faits);
+  const parts = foyer.partsFiscales !== null && foyer.partsFiscales > 0 ? foyer.partsFiscales : null;
+
   const simulation = useMemo(() => {
     if (!caValide) return null;
     const montant = euros(ca);
@@ -95,16 +110,33 @@ export function Outils({ annee, onAnnee }: ProprietesOutils = {}) {
     if (revenu.statut === 'refuse') return { refus: revenu.motif };
     if (tranches.statut === 'refuse') return { refus: tranches.motif };
 
+    const brut = irParTranches(revenu.valeur, tranches.valeur);
+    const b = baremeIR(moisDe(m));
+    if (b.statut !== 'refuse' && parts !== null) {
+      const dansLeFoyer = impotDeLActiviteAuBareme(revenu.valeur, b.valeur, {
+        parts,
+        autresRevenus: euros(foyer.autresRevenusFoyer ?? 0),
+        impositionCommune: foyer.impositionCommune,
+        // Les mêmes entrées que la provision et le comparateur : un seul « impôt de l'activité ».
+        deductions: (foyer.versementPerDeductible ?? 0) + (foyer.pensionsAlimentaires ?? 0),
+        reductions: foyer.reductionsImpot ?? 0,
+        credits: foyer.creditsImpot ?? 0
+      });
+      return {
+        abattement, revenu: revenu.valeur, tranches, brut, decote: null, impot: dansLeFoyer.impot,
+        foyer: { parts, autres: foyer.autresRevenusFoyer ?? 0, situationDecisive: dansLeFoyer.situationDecisive }
+      };
+    }
     // Lot 70 (J4) : la décote, comme le comparateur (`impotDuFoyer`). Le barème
     // nu disait « 373 € » là où le comparateur, pour le même revenu, disait
     // « 0 € » : deux calculs d'un même impôt sur un même écran.
-    const brut = irParTranches(revenu.valeur, tranches.valeur);
-    const b = baremeIR(moisDe(m));
     const impot = b.statut === 'refuse'
       ? brut
       : impotDuFoyer(revenu.valeur, 1, b.valeur.tranches, { parametres: b.valeur.decote, situation: 'seul' });
-    return { abattement, revenu: revenu.valeur, tranches, brut, decote: euros(brut - impot), impot };
-  }, [ca, caValide, m, type]);
+    return { abattement, revenu: revenu.valeur, tranches, brut, decote: euros(brut - impot), impot, foyer: null };
+  }, [ca, caValide, m, type, parts, foyer.autresRevenusFoyer, foyer.impositionCommune, foyer.versementPerDeductible,
+    foyer.pensionsAlimentaires, foyer.reductionsImpot, foyer.creditsImpot]);
+  const libelleImpot = parts === null ? 'Impôt estimé' : 'Impôt de ton activité';
 
   return (
     <>
@@ -132,14 +164,22 @@ export function Outils({ annee, onAnnee }: ProprietesOutils = {}) {
         idTitre="titre-ir"
         bandeau={simulation === null || 'refus' in simulation
           ? null
-          : { libelle: 'Impôt estimé', valeur: eur(simulation.impot) }}
+          : { libelle: libelleImpot, valeur: eur(simulation.impot) }}
         titre={<>
           Impôt sur le revenu
           <Info libelle="Explication du calcul de l’impôt">
-            Le calcul part du chiffre d’affaires encaissé, applique l’abattement
-            forfaitaire du régime micro, puis le barème progressif tranche par
-            tranche. Il ne tient pas compte de tes autres revenus ni de ton
-            nombre de parts : c’est un ordre de grandeur, pas une déclaration.
+            {parts === null
+              ? <>Le calcul part du chiffre d’affaires encaissé, applique
+                l’abattement forfaitaire du régime micro, puis le barème
+                progressif tranche par tranche, pour une personne seule sans
+                autre revenu&nbsp;: ton foyer n’est pas renseigné dans Réglages ›
+                Impôt. C’est un ordre de grandeur, pas une déclaration.</>
+              : <>Le calcul part du chiffre d’affaires encaissé, applique
+                l’abattement forfaitaire du régime micro, puis compte ce que ce
+                revenu ajoute à l’impôt de ton foyer&nbsp;: tes parts, tes autres
+                revenus, tes déductions, réductions et crédits, saisis dans
+                Réglages › Impôt. Le calcul du comparateur, et de ce que tu
+                mets de côté.</>}
           </Info>
         </>}
         saisie={
@@ -183,17 +223,39 @@ export function Outils({ annee, onAnnee }: ProprietesOutils = {}) {
                 <dt>Revenu imposable</dt>
                 <dd><Montant>{eur(simulation.revenu)}</Montant></dd>
               </div>
-              {simulation.decote > 0 && (
+              {simulation.foyer !== null && (
+                <div className={styles.ligne}>
+                  <dt>Ton foyer</dt>
+                  <dd>
+                    {formaterParts(simulation.foyer.parts)} ·{' '}
+                    <Montant>{eur(simulation.foyer.autres)}</Montant> d’autres revenus
+                  </dd>
+                </div>
+              )}
+              {simulation.decote !== null && simulation.decote > 0 && (
                 <div className={styles.ligne}>
                   <dt>Décote, pour une personne seule</dt>
                   <dd><Montant>{`− ${eur(simulation.decote)}`}</Montant></dd>
                 </div>
               )}
               <div className={`${styles.ligne} ${styles.total}`}>
-                <dt>Impôt estimé</dt>
+                <dt>{libelleImpot}</dt>
                 <dd><Montant>{eur(simulation.impot)}</Montant></dd>
               </div>
             </dl>
+
+            {simulation.foyer === null && (
+              <p className={styles.hypothese} role="status">
+                Pour une personne seule, sans autre revenu&nbsp;: ton foyer n’est
+                pas renseigné. <a href="#/reglages/impot">Le renseigner</a>
+              </p>
+            )}
+            {simulation.foyer?.situationDecisive === true && (
+              <p className={styles.hypothese} role="status">
+                Ta situation, seul ou en couple, n’est pas renseignée et change
+                le montant&nbsp;: le cas le plus coûteux est retenu.
+              </p>
+            )}
 
             {/* Une hypothèse n'est jamais tacite : si les tranches de cette
                 période ne sont pas publiées, on le dit ici, à côté du chiffre. */}
@@ -204,13 +266,19 @@ export function Outils({ annee, onAnnee }: ProprietesOutils = {}) {
               </p>
             )}
 
-            <button
-              type="button"
-              className={styles.actionDetail}
-              onClick={() => setDetailOuvert(true)}
-            >
-              Voir le détail par tranche
-            </button>
+            {/* Le détail par tranche ne décrit que le calcul d'une personne
+                seule : dans un foyer, le revenu se divise par les parts et
+                s'empile sur les autres revenus — les tranches de l'activité
+                seule ne disent plus l'impôt. */}
+            {simulation.foyer === null && (
+              <button
+                type="button"
+                className={styles.actionDetail}
+                onClick={() => setDetailOuvert(true)}
+              >
+                Voir le détail par tranche
+              </button>
+            )}
           </>
         )}
         </>}
