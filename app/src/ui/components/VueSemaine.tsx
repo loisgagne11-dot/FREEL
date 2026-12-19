@@ -201,8 +201,11 @@ export function VueSemaine(
         </li>
       </ul>
 
+      {/* « Au planning », comme le repère du mois (lot 75) : la semaine en
+          cours porte aussi ses jours à venir — « travaillé » le mercredi
+          comptait jeudi et vendredi. */}
       <p className={styles.total}>
-        <span>Travaillé cette semaine</span>
+        <span>Au planning cette semaine</span>
         <strong>{formater(planning.totalRetenu)} j</strong>
       </p>
 

@@ -54,8 +54,9 @@ describe('le flux du mois', () => {
    */
   it('chiffre les sorties même sans aucune échéance listée', () => {
     render(<FluxCard flux={FLUX} periode="août 2026" {...RIEN} />);
-    expect(screen.getAllByText(/non appelé/).length).toBeGreaterThan(0);
-    expect(screen.getAllByText('Charges sur encaissements').length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/pas encore appelé/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText('À payer plus tard, sur tes encaissements').length).toBeGreaterThan(0);
+    expect(screen.queryByText('Charges sur encaissements')).toBeNull();
   });
 
   /* La carte est sous celle du solde, qui dit déjà « À te verser » et porte
@@ -157,7 +158,7 @@ describe('les lignes et leurs pastilles', () => {
     const entrees = screen.getByText('Entrées').parentElement as HTMLElement;
     const sorties = screen.getByText('Dû').parentElement as HTMLElement;
     expect(within(entrees).getByText('Autre client').closest('a')?.getAttribute('href')).toBe('#/factures');
-    expect(within(sorties).getByText('Charges sur encaissements').closest('a')?.getAttribute('href')).toBe('#/obligations');
+    expect(within(sorties).getByText('À payer plus tard, sur tes encaissements').closest('a')?.getAttribute('href')).toBe('#/obligations');
   });
 
   /**
@@ -180,7 +181,7 @@ describe('les lignes et leurs pastilles', () => {
 
   /**
    * Côté Sorties, le même geste : la pastille d'une échéance à payer ouvre son
-   * pointage. « Charges sur encaissements » n'est pas une échéance mais une
+   * pointage. « À payer plus tard » n'est pas une échéance mais une
    * estimation — rien à payer — et garde son lien.
    */
   it('ouvre le paiement d’une échéance à payer, pas celui d’une estimation ni d’une payée', async () => {
@@ -201,7 +202,7 @@ describe('les lignes et leurs pastilles', () => {
     await userEvent.click(within(sorties).getByRole('button', { name: /Cotisations URSSAF.*pointer le paiement/ }));
     expect(onPayer).toHaveBeenCalledWith('e-retard');
     expect(within(sorties).getByText('TVA').closest('a')?.getAttribute('href')).toBe('#/obligations');
-    expect(within(sorties).getByText('Charges sur encaissements').closest('a')?.getAttribute('href')).toBe('#/obligations');
+    expect(within(sorties).getByText('À payer plus tard, sur tes encaissements').closest('a')?.getAttribute('href')).toBe('#/obligations');
   });
 
   it('fait de même dans le détail déplié, la seule vue des lignes sur téléphone', async () => {

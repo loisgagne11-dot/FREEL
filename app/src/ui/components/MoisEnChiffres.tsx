@@ -38,7 +38,12 @@ export function MoisEnChiffres(
     <>
       <dl className={styles.tuiles}>
         <div className={styles.ligne}>
-          <dt>Jours travaillés</dt>
+          {/* « Au planning », et non « travaillés » (lot 75, audit du 19/12) :
+              le planning d'un mois en cours porte aussi ses journées à venir.
+              Sans planning, le nombre est déduit des factures — des
+              équivalent-jours, une estimation, et son nom le dit, comme le
+              repère de l'en-tête. */}
+          <dt>{chiffres.source === 'planning' ? 'Jours au planning' : 'Équivalent-jours'}</dt>
           <dd className={styles.valeur}>{jours(chiffres.joursTravailles)}&nbsp;j</dd>
         </div>
         <div className={styles.ligne}>

@@ -62,8 +62,10 @@ describe('les chiffres du mois', () => {
   it('compte le CA que le travail du mois produit', () => {
     rendre({ missions: [missionDe({ nom: 'Studio Démo', parJour: { lun: 1 }, tjm: 400 })] });
 
-    // Juin 2026 compte cinq lundis : 5 j à 400 €.
-    expect(screen.getByText('Jours travaillés').parentElement?.textContent).toContain('5');
+    // Juin 2026 compte cinq lundis : 5 j à 400 €. « Au planning » : le mois
+    // en cours porte aussi ses journées à venir (lot 75).
+    expect(screen.getByText('Jours au planning').parentElement?.textContent).toContain('5');
+    expect(screen.queryByText('Jours travaillés')).toBeNull();
     expect(screen.getByText('CA du mois').parentElement?.textContent).toContain(eur(2000));
   });
 

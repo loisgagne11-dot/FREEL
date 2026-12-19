@@ -72,9 +72,13 @@ export function FluxCard(
     ...flux.sorties.lignes,
     // La dette des encaissements non déclarés n'a pas encore d'échéance : elle
     // a quand même sa ligne, c'est la plus grosse sortie à venir du mois.
+    // « À payer plus tard », et non plus « Charges sur encaissements · non
+    // appelé » (lot 75, audit du 19/12) : ce qu'elle est, dans les mots de
+    // tous les jours. Ni « URSSAF, TVA, impôt » en dur : la part varie — pas de
+    // TVA en franchise, la CFE au douzième —, et une liste fixe mentirait.
     ...(flux.sorties.aProvisionner > 0
       ? [{
-        id: 'a-provisionner', libelle: 'Charges sur encaissements', montant: flux.sorties.aProvisionner,
+        id: 'a-provisionner', libelle: 'À payer plus tard, sur tes encaissements', montant: flux.sorties.aProvisionner,
         date: null, regle: false
       }]
       : [])
@@ -169,14 +173,14 @@ export function Pastille({ ligne, vers }: { ligne: LigneFlux; vers: string }) {
     : ligne.enRetard === true
       ? [styles.retard, 'en retard']
       : ligne.id === 'a-provisionner'
-        ? [styles.attente, 'non appelé']
+        ? [styles.attente, 'pas encore appelé']
         : [styles.attente, vers === VERS_FACTURES ? 'en attente' : 'à venir'];
   return <span className={`${styles.pastille} ${classe}`}>{texte}</span>;
 }
 
 /**
  * Une ligne se pointe d'ici quand quelque chose reste à régler ET qu'il y a un
- * fait à régler. « Charges sur encaissements » n'en a pas : c'est une
+ * fait à régler. « À payer plus tard » n'en a pas : c'est une
  * estimation, qui devient une échéance quand la période est déclarée — elle
  * garde son lien vers l'écran qui l'explique.
  */

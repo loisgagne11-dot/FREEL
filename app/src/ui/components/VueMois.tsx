@@ -178,8 +178,10 @@ export function VueMois(
         </li>
       </ul>
 
+      {/* « Au planning », comme le repère de l'en-tête (lot 75) : le mois en
+          cours porte aussi ses jours à venir. */}
       <p className={styles.total}>
-        <span>Travaillé ce mois</span>
+        <span>Au planning ce mois</span>
         <strong>{formater(planning.totalRetenu)} j</strong>
       </p>
     </>

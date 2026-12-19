@@ -62,6 +62,13 @@ const rendre = (
    ───────────────────────────────────────────────────────────────────────── */
 
 describe('la grille du mois', () => {
+  /* « Au planning » (lot 75) : le mois en cours porte aussi ses jours à venir. */
+  it('dit le total du mois « au planning », pas « travaillé »', () => {
+    rendre();
+    expect(screen.getByText('Au planning ce mois')).toBeTruthy();
+    expect(screen.queryByText(/Travaillé ce mois/u)).toBeNull();
+  });
+
   /**
    * Juin 2026 compte 30 jours, et chacun porte DEUX moitiés : 60 cases. Un mois
    * dessiné avec une case par jour ne saurait pas montrer une demi-journée —
