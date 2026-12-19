@@ -111,14 +111,61 @@ export function modeleDe(f: FormeNumero): string {
 
 /** Ce que la suite doit savoir d'une recette. */
 export interface RecetteNumerotee {
+  /** L'identifiant, pour retrouver la facture qu'un avoir annule (lot 73). */
+  readonly id?: string;
   readonly numero: string;
   readonly emiseLe: DateISO | null;
   readonly annuleEcriture?: string | null;
 }
 
+/** Ce que la règle du numéro propre lit d'une écriture : ni date ni montant. */
+export type PieceNumerotee = Pick<RecetteNumerotee, 'id' | 'numero' | 'annuleEcriture'>;
+
+/** Deux numéros qui désignent la même pièce : sans la casse ni les blancs. */
+const memePiece = (a: string, b: string): boolean =>
+  a.trim().toLocaleLowerCase('fr-FR') === b.trim().toLocaleLowerCase('fr-FR');
+
 /**
- * Les recettes qui portent la suite : numérotées, et pas des annulations —
- * celles-ci recopient le numéro qu'elles annulent.
+ * L'écriture porte-t-elle un numéro à elle ?
+ *
+ * ─────────────────────────────────────────────────────────────────────────
+ * L'AVOIR A SON NUMÉRO (lot 73)
+ * ─────────────────────────────────────────────────────────────────────────
+ *
+ * Jusqu'au lot 73, l'avoir recopiait le numéro et la date de la facture qu'il
+ * annule : au jeu d'essai, l'avoir et la facture s'appelaient tous deux
+ * 2026-013, datés du 5 août. Or un avoir est une facture rectificative : il
+ * prend son propre numéro dans la suite chronologique (CGI, annexe II,
+ * art. 242 nonies A) et la date du jour où il est établi. Deux documents sous
+ * un même numéro ne se distinguent plus chez le client, ni au contrôle.
+ *
+ * Un avoir émis depuis porte donc un numéro de la suite, et il OCCUPE ce
+ * numéro : la facture suivante ne doit pas le reprendre. Les avoirs d'avant
+ * gardent leur numéro recopié — on ne renumérote pas un document parti —, et
+ * restent hors de la suite : un numéro égal à celui de la facture annulée,
+ * c'est un renvoi, pas un rang. Le critère se lit dans le livre lui-même, sans
+ * champ de plus : rien à migrer.
+ *
+ * Un avoir dont la facture n'est plus au livre (une anomalie que le contrôle
+ * de conformité signale déjà) est réputé porter son numéro : dans le doute, on
+ * le réserve plutôt que de laisser une facture le reprendre.
+ */
+export function porteSonNumero(r: PieceNumerotee, numeroDe: ReadonlyMap<string, string>): boolean {
+  if (r.numero.trim() === '') return false;
+  if (typeof r.annuleEcriture !== 'string') return true;
+  return !memePiece(r.numero, numeroDe.get(r.annuleEcriture) ?? '');
+}
+
+/** Le numéro de chaque écriture, par identifiant : ce que `porteSonNumero` consulte. */
+export function numerosParIdentifiant(recettes: readonly PieceNumerotee[]): ReadonlyMap<string, string> {
+  const m = new Map<string, string>();
+  for (const r of recettes) if (r.id !== undefined) m.set(r.id, r.numero);
+  return m;
+}
+
+/**
+ * Les recettes qui portent la suite : numérotées, et pas les avoirs qui
+ * recopiaient le numéro qu'ils annulent (`porteSonNumero`).
  *
  * Les factures d'un autre logiciel EN SONT. Le propriétaire émet dans Tiime
  * et veut, le jour où FREEL produit une facture, que celle-ci suive sa
@@ -128,7 +175,8 @@ export interface RecetteNumerotee {
  * bientôt un même numéro sur deux factures.
  */
 export function numerosDeLaSuite<R extends RecetteNumerotee>(recettes: readonly R[]): readonly R[] {
-  return recettes.filter((r) => typeof r.annuleEcriture !== 'string' && r.numero.trim() !== '');
+  const numeroDe = numerosParIdentifiant(recettes);
+  return recettes.filter((r) => porteSonNumero(r, numeroDe));
 }
 
 /**

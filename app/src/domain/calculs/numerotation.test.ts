@@ -86,6 +86,18 @@ describe('la forme, déduite du livre', () => {
     ];
     expect(valeur(prochainNumero(livre, { emiseLe: dateISO('2026-10-01'), moisFacture: mois('2026-09') }))).toBe('F-2026-0013');
   });
+
+  /*
+   * Lot 73 : l'avoir émis par FREEL a son rang. L'écarter de la suite rendait
+   * son numéro à la facture suivante — deux pièces sous un même numéro.
+   */
+  it('compte le rang d’un avoir qui porte son numéro, pas celui d’un avoir qui recopie', () => {
+    const facture = r('2026-001', '2026-07-01', { id: 'a' });
+    const avoir = r('2026-002', '2026-09-30', { id: 'a-annulation', annuleEcriture: 'a' });
+    const ancien = r('2026-001', '2026-07-01', { id: 'a-annulation', annuleEcriture: 'a' });
+    expect(valeur(prochainNumero([facture, avoir], { emiseLe: dateISO('2026-10-01') }))).toBe('2026-003');
+    expect(valeur(prochainNumero([facture, ancien], { emiseLe: dateISO('2026-10-01') }))).toBe('2026-002');
+  });
 });
 
 describe('une facture produite par FREEL ne se corrige pas, même dans la forme reprise', () => {

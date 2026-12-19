@@ -1,7 +1,7 @@
 import type { Euros, Mois, Ratio, Resolution, TypeActivite } from '../types';
 import { euros } from '../types';
 import {
-  baremeIR, situationDecote, situationDecoteDecisive, surcroitDImpot, tauxVersementLiberatoire
+  type BaremeIR, baremeIR, situationDecote, situationDecoteDecisive, surcroitDImpot, tauxVersementLiberatoire
 } from '../bareme/impot';
 import { revenuApresAbattement } from '../bareme/abattement';
 
@@ -109,6 +109,31 @@ export interface Comparaison {
 }
 
 /**
+ * L'impôt de l'activité au barème, dans son foyer : ce que le revenu après
+ * abattement AJOUTE à l'impôt du foyer — l'impôt avec l'activité, moins celui
+ * sans elle —, décote, plafond du quotient et allègements compris.
+ *
+ * Une seule règle pour le comparateur et le simulateur d'impôt (lot 73,
+ * audit du 19/12) : le simulateur comptait une personne seule sans autre
+ * revenu, et disait 7 455 € sous les 9 859 € du comparateur, pour le même
+ * chiffre d'affaires sur le même écran.
+ */
+export function impotDeLActiviteAuBareme(
+  revenu: Euros, bareme: BaremeIR, foyer: FoyerFiscal
+): { readonly impot: Euros; readonly situationDecisive: boolean } {
+  const parts = Math.max(1, foyer.parts);
+  const decoteFoyer = { parametres: bareme.decote, situation: situationDecote(parts, foyer.impositionCommune ?? null) };
+  const deduction = foyer.deductions ?? 0;
+  const allegements = {
+    plafondDemiPart: bareme.plafondDemiPart, reductions: foyer.reductions ?? 0, credits: foyer.credits ?? 0
+  };
+  return {
+    impot: surcroitDImpot(revenu, foyer.autresRevenus, deduction, parts, bareme.tranches, decoteFoyer, allegements),
+    situationDecisive: situationDecoteDecisive(revenu, foyer.autresRevenus, deduction, parts, bareme.tranches, decoteFoyer, allegements)
+  };
+}
+
+/**
  * Compare les deux régimes sur un chiffre d'affaires annuel.
  *
  * Rend un `Resolution` : si le barème ou le taux ne couvrent pas la période,
@@ -131,19 +156,7 @@ export function comparerRegimes(
   if (tranchesR.statut === 'refuse') return tranchesR;
 
   const vl = euros(caAnnuel * tauxR.valeur);
-  const { tranches } = tranchesR.valeur;
-  const parts = Math.max(1, foyer.parts);
-  const decoteFoyer = {
-    parametres: tranchesR.valeur.decote,
-    situation: situationDecote(parts, foyer.impositionCommune ?? null)
-  };
-
-  // Le surcroît : l'impôt du foyer AVEC l'activité, moins celui SANS elle.
-  const deduction = foyer.deductions ?? 0;
-  const allegements = {
-    plafondDemiPart: tranchesR.valeur.plafondDemiPart, reductions: foyer.reductions ?? 0, credits: foyer.credits ?? 0
-  };
-  const bareme = surcroitDImpot(revenuR.valeur, foyer.autresRevenus, deduction, parts, tranches, decoteFoyer, allegements);
+  const { impot: bareme, situationDecisive } = impotDeLActiviteAuBareme(revenuR.valeur, tranchesR.valeur, foyer);
 
   const ecart = euros(vl - bareme);
   const valeur: Comparaison = {
@@ -153,9 +166,7 @@ export function comparerRegimes(
     revenuApresAbattement: revenuR.valeur,
     ecart,
     avantage: ecart === 0 ? null : (ecart > 0 ? 'bareme' : 'versement_liberatoire'),
-    situationDecisive: situationDecoteDecisive(
-      revenuR.valeur, foyer.autresRevenus, deduction, parts, tranches, decoteFoyer, allegements
-    )
+    situationDecisive
   };
 
   // L'hypothèse se propage : si l'un des trois éléments est extrapolé, le

@@ -33,7 +33,7 @@ import type { TvaEnDedans } from './tvaEnDedans';
 import { type DateISO, type Euros, euros } from '../types';
 import { SEUIL_GLOBALISATION_DETAIL } from '../bareme/recettes';
 import type { ModeEmission } from './emission';
-import { seriesDeLaSuite } from './numerotation';
+import { numerosParIdentifiant, porteSonNumero, seriesDeLaSuite } from './numerotation';
 
 export type ModeReglement = 'virement' | 'cheque' | 'especes' | 'carte' | 'autre';
 
@@ -194,10 +194,13 @@ function ecartsDeNumerotation(
 ): readonly EcartConformite[] {
   const ecarts: EcartConformite[] = [];
   const vus = new Map<string, string>();
+  const numeroDe = numerosParIdentifiant(recettes);
 
   for (const e of recettes) {
     const numero = e.numero.trim();
-    if (numero === '' || estAnnulation(e)) continue;
+    // Un avoir qui a son numéro se contrôle comme une facture (lot 73) ; celui
+    // d'avant, qui recopiait le numéro annulé, n'est pas un doublon : un renvoi.
+    if (!porteSonNumero(e, numeroDe)) continue;
 
     const premier = vus.get(numero);
     if (premier !== undefined) {

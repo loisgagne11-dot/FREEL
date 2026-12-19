@@ -188,10 +188,29 @@ describe('annulation par écriture inverse', () => {
     expect(natures([orpheline])).toContain('annulation_orpheline');
   });
 
-  it('ne compte pas le numéro d’une annulation comme un doublon', () => {
+  it('ne compte pas le numéro recopié par un avoir d’avant comme un doublon', () => {
     const origine = ecriture();
     const inverse = ecritureDAnnulation(origine, dateISO('2026-09-30'), 'r1-annul');
     expect(natures([origine, inverse])).not.toContain('numero_duplique');
+  });
+
+  /*
+   * Lot 73 : l'avoir a son numéro, daté du jour. Il entre dans la suite — un
+   * trou ne se crée pas sous lui, et un doublon avec lui se signale comme
+   * avec n'importe quelle facture.
+   */
+  it('date l’avoir du jour et lui donne le numéro passé, dans la suite sans trou', () => {
+    const origine = ecriture();
+    const avoir = ecritureDAnnulation(origine, dateISO('2026-09-30'), 'r1-annul', '2026-002');
+    expect(avoir).toMatchObject({ numero: '2026-002', emiseLe: '2026-09-30' });
+    expect(natures([origine, avoir])).toEqual([]);
+  });
+
+  it('signale un avoir qui reprendrait le numéro d’une autre facture', () => {
+    const origine = ecriture();
+    const autre = ecriture({ id: 'r2', numero: '2026-002' });
+    const avoir = ecritureDAnnulation(origine, dateISO('2026-09-30'), 'r1-annul', '2026-002');
+    expect(natures([origine, autre, avoir])).toContain('numero_duplique');
   });
 });
 

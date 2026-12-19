@@ -128,6 +128,12 @@ export interface Facture {
   readonly lignes: readonly LigneFacture[];
   /** La référence de commande du client, quand il en a émis une (lot 46). */
   readonly referenceCommande?: string;
+  /**
+   * Un AVOIR : la facture qu'il annule, nommée sur le document (lot 73). Une
+   * facture rectificative renvoie à la facture initiale ; sans ce renvoi, le
+   * client recevait un document négatif qu'il ne pouvait rattacher à rien.
+   */
+  readonly annule?: { readonly numero: string; readonly emiseLe: DateISO };
 }
 
 /* ── Mentions de la réforme 2026-2027 (lot 46) ─────────────────────────── */
@@ -322,7 +328,7 @@ export function factureDepuisRecette(
    * Le régime historique n'est pas conservé, et il ne se devine pas. On
    * refuse plutôt que de choisir entre deux documents dont l'un est faux.
    */
-  if (tva > 0 && emetteur.enFranchise) {
+  if (tva !== 0 && emetteur.enFranchise) {
     return {
       cas: 'impossible',
       motif: 'Cette facture porte de la TVA alors que ton entreprise est '
@@ -472,6 +478,54 @@ export function regimeDeLaFacture(
  * d'un ou deux centimes avec le total attendu par le client, et ces écarts
  * font perdre plus de temps en réclamations qu'ils n'en font gagner.
  */
+/**
+ * Le document d'un AVOIR qui a son numéro (lot 73) : les lignes de la facture
+ * annulée, au signe opposé, sous le numéro et la date de l'avoir, avec le
+ * renvoi à la facture annulée.
+ *
+ * Les lignes viennent de la facture d'origine, rééditée par la même fonction
+ * que son propre document : l'avoir ne peut pas dire autre chose qu'elle. Puis
+ * le livre fait foi, comme pour une facture — si les lignes opposées ne
+ * retombent pas sur le montant et la TVA de l'avoir, on refuse plutôt que
+ * d'imprimer un avoir qui contredit le registre.
+ */
+export function avoirDepuisRecettes(
+  avoir: {
+    readonly numero: string;
+    readonly montant: Euros;
+    readonly emiseLe: DateISO | null;
+    readonly tvaCollectee?: Euros | null;
+  },
+  origine: Parameters<typeof factureDepuisRecette>[0],
+  emetteur: Emetteur,
+  destinataire: Destinataire
+): ReeditionFacture {
+  if (avoir.emiseLe === null || origine.emiseLe === null) {
+    return { cas: 'impossible', motif: 'Cet avoir ou la facture qu’il annule ne porte pas de date d’émission.' };
+  }
+  const base = factureDepuisRecette(origine, emetteur, destinataire);
+  if (base.cas === 'impossible') {
+    return { cas: 'impossible', motif: `L’avoir reprend les lignes de la facture ${origine.numero}, qui ne se réédite pas. ${base.motif}` };
+  }
+  const facture: Facture = {
+    ...base.facture,
+    numero: avoir.numero,
+    emiseLe: avoir.emiseLe,
+    lignes: base.facture.lignes.map((l) => ({ ...l, quantite: -l.quantite })),
+    annule: { numero: origine.numero, emiseLe: origine.emiseLe }
+  };
+  const t = totaux(facture);
+  const tva = avoir.tvaCollectee ?? 0;
+  if (Math.abs(t.totalHt - avoir.montant) >= 0.005 || Math.abs(t.totalTva - tva) >= 0.005) {
+    return {
+      cas: 'impossible',
+      motif: 'Les lignes de la facture annulée ne retombent pas sur le montant et la TVA de l’avoir '
+        + 'portés au livre des recettes. Le rééditer imprimerait un total qui contredit le registre.'
+    };
+  }
+  return { cas: 'reeditee', facture, lignesConservees: base.lignesConservees };
+}
+
 export function totaux(facture: Facture): TotauxFacture {
   const regime = regimeDeLaFacture(facture.emetteur, facture.destinataire);
   const sansTva = regime !== 'tva_francaise';
@@ -616,12 +670,20 @@ export function amendeMentions(
  * de gabarit pourrait en faire disparaître une.
  */
 export function mentionsAPorter(facture: Facture): readonly string[] {
-  return mentionsDuRegime(
+  const mentions = mentionsDuRegime(
     regimeDeLaFacture(facture.emetteur, facture.destinataire),
     facture.emiseLe,
     facture.emetteur.optionTvaDebits === true
   );
+  /* Un avoir ne se paie pas : il rend. Les pénalités de retard et l'escompte
+     portent sur un paiement que le client DOIT ; sur un avoir, elles
+     annonceraient des pénalités dues à soi-même (lot 73). Le régime de TVA et
+     la nature des opérations restent : ils qualifient l'opération annulée. */
+  return facture.annule === undefined ? mentions : mentions.filter((m) => !MENTIONS_DU_PAIEMENT.some((d) => m.startsWith(d)));
 }
+
+/** Le début des mentions qui portent sur le paiement d'une somme due. */
+const MENTIONS_DU_PAIEMENT = ['En cas de retard de paiement', 'Escompte pour paiement anticipé'] as const;
 
 /**
  * Le jour où la mention des pénalités a cessé de dire « taux d'intérêt légal

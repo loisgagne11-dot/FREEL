@@ -218,10 +218,20 @@ describe('mentions à porter', () => {
   });
 
   // Dues de plein droit, mais réclamables seulement si la facture les annonce.
-  it('annonce toujours les pénalités et l’indemnité de 40 €', () => {
+  it('annonce toujours les pénalités et l’indemnité de 40 € sur une facture', () => {
     const m = mentionsAPorter(facture()).join(' ');
     expect(m).toMatch(new RegExp(`${INDEMNITE_RECOUVREMENT.valeur} €`));
     expect(m).toMatch(/L441-10/);
+  });
+
+  /* Lot 73 : un avoir rend, il ne se paie pas. Annoncer des pénalités de
+     retard sur un avoir, c'est s'en annoncer à soi-même ; le régime de TVA,
+     lui, reste — il qualifie l'opération que l'avoir annule. */
+  it('ne porte sur un avoir ni pénalités ni escompte, mais garde le régime de TVA', () => {
+    const m = mentionsAPorter(facture({ annule: { numero: '2026-001', emiseLe: dateISO('2026-06-30') } })).join(' ');
+    expect(m).not.toMatch(/retard de paiement/);
+    expect(m).not.toMatch(/Escompte/);
+    expect(m).toMatch(/293 B/);
   });
 });
 

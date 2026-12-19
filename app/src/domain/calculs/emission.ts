@@ -1,4 +1,5 @@
 import type { DateISO, Mois } from '../types';
+import { type PieceNumerotee, numerosParIdentifiant, porteSonNumero } from './numerotation';
 
 /**
  * Qui émet les factures : FREEL, ou un autre logiciel que FREEL suit.
@@ -126,15 +127,15 @@ const cleDuNumero = (n: string): string => n.trim().toLocaleLowerCase('fr-FR');
  *
  * Sans la casse ni les blancs : « F-2026-08 » et « f-2026-08 » désignent la
  * même pièce pour qui contrôle, et en accepter deux ferait renvoyer deux
- * écritures à un seul document. Les écritures d'annulation sont écartées :
- * elles recopient le numéro de la facture qu'elles annulent, c'est leur rôle.
+ * écritures à un seul document. Un avoir qui a SON numéro le prend (lot 73) :
+ * l'écarter laissait la facture suivante reprendre 2026-014 sous l'avoir
+ * 2026-014. Seuls les avoirs d'avant, qui recopiaient le numéro de la facture
+ * annulée, restent écartés — `porteSonNumero`.
  */
-export function numeroDejaPris(
-  numero: string,
-  recettes: readonly { readonly numero: string; readonly annuleEcriture?: string | null }[]
-): boolean {
+export function numeroDejaPris(numero: string, recettes: readonly PieceNumerotee[]): boolean {
   const cle = cleDuNumero(numero);
-  return cle !== '' && recettes.some((r) => typeof r.annuleEcriture !== 'string' && cleDuNumero(r.numero) === cle);
+  const numeroDe = numerosParIdentifiant(recettes);
+  return cle !== '' && recettes.some((r) => porteSonNumero(r, numeroDe) && cleDuNumero(r.numero) === cle);
 }
 
 /**
