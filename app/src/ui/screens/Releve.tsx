@@ -12,7 +12,7 @@ import { importerReleve } from '../../state/ecritures.carnet';
 import { etatAchats } from '../../state/selecteurs.achats';
 import { ecartAvecLaBanque } from '../../state/selecteurs.reglages';
 import type { MouvementBancaire } from '../../domain/calculs/banque';
-import { classeeSeule, estATraiter } from '../../domain/calculs/banque.etat';
+import { classeeSeule, estATraiter, lignesQuiAttendent } from '../../domain/calculs/banque.etat';
 import { motifReleveTropVolumineux } from '../../infra/releveCsv';
 import type { RapportLecture } from '../../infra/releveCsv';
 import { Info } from '../components/Info';
@@ -265,7 +265,7 @@ export function Releve() {
             ecran="achats"
             titre="Ton relevé"
             {...(enAttente === 0 ? {} : {
-              actions: <span className={styles.pastilleAttend}>{enAttente} ligne{enAttente > 1 ? 's' : ''} t’attend{enAttente > 1 ? 'ent' : ''}</span>
+              actions: <span className={styles.pastilleAttend}>{lignesQuiAttendent(enAttente)}</span>
             })}
             aide={<Info libelle="Ce qui se classe seul, et ce que FREEL demande">
                   À l’import, FREEL compare chaque ligne à ce qu’il attend&nbsp;: tes
@@ -383,6 +383,6 @@ function syntheseRapprochement(mouvements: readonly MouvementBancaire[]): string
   if (enAttente === 0) {
     return `${mouvements.length} opération${mouvements.length > 1 ? 's' : ''}, toutes traitées.${suite}`;
   }
-  return `${enAttente} opération${enAttente > 1 ? 's' : ''} à classer `
+  return `${lignesQuiAttendent(enAttente)}, `
     + `sur ${mouvements.length}.${suite}`;
 }

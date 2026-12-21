@@ -237,6 +237,7 @@ describe('rapprochement', () => {
     const utilisateur = await importer();
 
     expect(screen.getByText('À toi de dire').nextSibling?.textContent).toBe('2');
+    expect(screen.getByText('2 lignes t’attendent')).toBeTruthy();
     await utilisateur.click(within(ligneDe('PRLV ABONNEMENT')).getByRole('button', { name: 'C’est ça' }));
     expect(screen.getByText('Rapprochées').nextSibling?.textContent).toBe('1');
     expect(screen.getByText('À toi de dire').nextSibling?.textContent).toBe('1');
