@@ -124,7 +124,10 @@ export function VueSemaine(
         </strong>
       </p>
 
-      <div className={styles.semaine}>
+      {/* Un week-end sans travail se resserre (lot 76, audit du 19/12) : deux
+          colonnes sur sept pour dire « libre » prenaient au lundi-vendredi la
+          place des noms. Une astreinte le rouvre à pleine largeur. */}
+      <div className={`${styles.semaine} ${weekEndLibre(planning.jours) ? styles.weekEndResserre : ''}`}>
         {planning.jours.map((jour, index) => {
           const numero = Number(jour.date.slice(8, 10));
           const estAujourdhui = jour.date === aujourdhui;
@@ -392,3 +395,7 @@ function etatDuCreneau(jour: JourDeLaSemaine, creneau: CreneauDuJour): string {
 const formater = (n: number): string =>
   new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(n);
 
+/** Le week-end ne porte aucun travail : ses colonnes peuvent se resserrer. */
+function weekEndLibre(jours: readonly JourDeLaSemaine[]): boolean {
+  return jours.every((j) => !j.weekEnd || j.retenu === 0);
+}

@@ -291,6 +291,13 @@
   .nomClient { font-size: 12px; }
 }
 
+/* Le week-end sans travail, resserré au bureau (lot 76) : la moitié d'une
+   colonne de semaine suffit à « libre ». Au téléphone, la liste garde une
+   ligne par jour. */
+@media (min-width: 761px) {
+  .weekEndResserre { grid-template-columns: repeat(5, minmax(0, 1fr)) repeat(2, minmax(0, 0.5fr)); }
+}
+
 /* La description de mission n'apparaît qu'à partir de la tablette : sur 50 px
    de large, « Design system » n'est qu'une bouillie, et c'est le NOM du client
    qui répond à la question qu'on se pose. */
