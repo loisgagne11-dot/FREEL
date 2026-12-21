@@ -112,12 +112,12 @@ describe('le panneau dit ce que le chiffre tait', () => {
       recettes: [recette(4_000, '2026-01-15')]
     }, 'solde');
 
-    expect(panneau().getByText(/Réglages › Réserve & versements/)).toBeTruthy();
+    expect(panneau().getByText(/Réglages › Trésorerie & versements/)).toBeTruthy();
   });
 
   it('explique un « à te verser » ramené à zéro par la réserve', () => {
     poser({ soldeInitial: euros(800), soldeInitialAu: dateISO('2025-12-31'), reserve: euros(2_000) }, 'versable');
-    expect(panneau().getByText(/inférieur à ta réserve/)).toBeTruthy();
+    expect(panneau().getByText(/inférieur à ta trésorerie de sécurité/)).toBeTruthy();
   });
 });
 
