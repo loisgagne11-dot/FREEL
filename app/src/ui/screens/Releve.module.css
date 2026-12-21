@@ -174,7 +174,7 @@
 
 @media (min-width: 900px) {
   .mouvement {
-    grid-template-columns: 92px minmax(0, 1fr) auto minmax(0, 330px);
+    grid-template-columns: 92px minmax(0, 1fr) auto minmax(0, 372px);
     grid-template-areas: 'jour quoi montant gestes' '. suite suite suite';
   }
   .gestes { justify-content: flex-end; }

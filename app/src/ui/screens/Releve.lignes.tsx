@@ -42,6 +42,10 @@ export function LignesDuReleve({ faits, etat }: { readonly faits: Faits; readonl
     setRepondues((s) => new Set([...s, id]));
     setRetenu(suite);
   };
+  const ecritureDe = (m: MouvementBancaire) => ({
+    ecriture: m.rapprocheAvec === null ? null : ecritures.get(m.rapprocheAvec) ?? null,
+    numero: faits.recettes.find((r) => r.id === m.rapprocheAvec)?.numero ?? ''
+  });
   const compteDe = (m: MouvementBancaire): string | null =>
     (faits.comptes.length === 0 ? null : libelleDuCompte(faits.comptes, m.compteId) ?? 'Non précisé');
 
@@ -54,12 +58,11 @@ export function LignesDuReleve({ faits, etat }: { readonly faits: Faits; readonl
   const deja = etat.mouvements.filter((m) => !places.has(m.id));
 
   const tranchee = (m: MouvementBancaire) => (
-    <LigneClassee key={m.id} mouvement={m} echeance={etat.echeancesEnFace.get(m.id) ?? null} compte={compteDe(m)}
+    <LigneClassee key={m.id} mouvement={m} {...ecritureDe(m)} echeance={etat.echeancesEnFace.get(m.id) ?? null} compte={compteDe(m)}
       prendreLeFocus={repondues.has(m.id)} onRepondu={() => repondre(m.id)} />
   );
   const seule = (m: MouvementBancaire) => (
-    <LigneSeule key={m.id} mouvement={m} ecriture={m.rapprocheAvec === null ? null : ecritures.get(m.rapprocheAvec) ?? null}
-      numero={faits.recettes.find((r) => r.id === m.rapprocheAvec)?.numero ?? ''}
+    <LigneSeule key={m.id} mouvement={m} {...ecritureDe(m)}
       compte={compteDe(m)} onAnnule={() => { annulerClassement(m.id); repondre(m.id); }} />
   );
 
@@ -137,6 +140,11 @@ function Ligne({ mouvement: m, titre, details, compte, gestes, suite }: {
   );
 }
 
+/** Ce qu'une ligne rapprochée règle, dans les mots de la planche : « Facture 2026-010, encaissée ». */
+const ecritureDite = (m: MouvementBancaire, e: EcritureRapprochable, numero: string): string =>
+  (e.nature === 'echeance' ? `${e.libelle}, échéance payée`
+    : e.nature === 'recette' && m.montant > 0 ? `${numero ? `Facture ${numero}` : e.libelle}, encaissée` : e.libelle || 'Rapprochée');
+
 function LigneSeule({ mouvement: m, ecriture, numero, compte, onAnnule }: {
   readonly mouvement: MouvementBancaire;
   readonly ecriture: EcritureRapprochable | null;
@@ -147,8 +155,7 @@ function LigneSeule({ mouvement: m, ecriture, numero, compte, onAnnule }: {
 }) {
   const titre = ecriture === null
     ? m.ignoree ? 'Ignorée — ne compte pas dans ton solde' : 'Sans contrepartie'
-    : ecriture.nature === 'echeance' ? `${ecriture.libelle}, échéance payée`
-      : ecriture.nature === 'recette' && m.montant > 0 ? `${numero ? `Facture ${numero}` : ecriture.libelle}, encaissée` : ecriture.libelle;
+    : ecritureDite(m, ecriture, numero);
   const signes = ecriture?.nature === 'echeance' ? 'montant et date de l’échéance'
     : ecriture?.nature === 'recette' ? 'montant TTC et date exacts' : 'montant et règle que tu as posée';
   return (
@@ -162,8 +169,10 @@ function LigneSeule({ mouvement: m, ecriture, numero, compte, onAnnule }: {
 }
 
 /** Une ligne que tu as tranchée : ce que tu en as dit, et de quoi le reprendre. */
-function LigneClassee({ mouvement: m, echeance, compte, prendreLeFocus, onRepondu }: {
+function LigneClassee({ mouvement: m, ecriture, numero, echeance, compte, prendreLeFocus, onRepondu }: {
   readonly mouvement: MouvementBancaire;
+  readonly ecriture: EcritureRapprochable | null;
+  readonly numero: string;
   /** L'échéance que ce débit règle probablement : voir `echeanceDuDebit`. */
   readonly echeance: EcritureRapprochable | null;
   readonly compte: string | null;
@@ -173,7 +182,7 @@ function LigneClassee({ mouvement: m, echeance, compte, prendreLeFocus, onRepond
 }) {
   const [avecImpot, setAvecImpot] = useState(false);
   const versement = m.sansContrepartie === 'remuneration';
-  const titre = m.rapprocheAvec !== null ? 'Rapprochée'
+  const titre = m.rapprocheAvec !== null ? (ecriture === null ? 'Rapprochée' : ecritureDite(m, ecriture, numero))
     : versement
       ? m.impot == null ? 'Rémunération versée'
         : <>Pour toi <Montant>{eur(partsDuVirement(m).pourToi)}</Montant>, et <PartImpotDite part={m.impot} /></>
