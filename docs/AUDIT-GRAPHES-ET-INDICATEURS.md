@@ -1836,3 +1836,13 @@ Exemple : 3 000 € virés le 27/11 au jeu d'essai, dont 600 € pour l'impôt 2
 | Impôt mis de côté (flux du mois) | 0 € ou 3 000 € | **600 €** | `partsDuVirement` |
 | Impôt déjà mis de côté pour une année | Rangé par la date du virement | Rangé par **l'année choisie** | `virementsImpotDe` |
 | « Ton dû baisse de » (à la saisie) | Absent | Le dû sans la part, moins le dû avec elle | `baisseDuDu`, sur `etatPilote` |
+
+## Lot 84 — Les règles de classement et les repas (21/12)
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| Relevé : « À trancher » et « Sans candidat » | Deux tuiles pour une même attente | **« À toi de dire »** : toutes les lignes en attente ; la pastille de « Ton relevé » dit le même nombre | `estATraiter` |
+| Relevé : « Classées seules » | Absent | Les lignes rangées par FREEL et toujours rangées | `classeeSeule` |
+| « N classée(s) seule(s) » (compte rendu d'import) | Absent | Parmi les lignes ajoutées par CET import | `classerLesSures` |
+| « même bénéficiaire que N virements déjà classés » | Absent | Même libellé réduit, classés en versement | `demandePour` |
+| Dû URSSAF après le prélèvement d'une période non déclarée | L'estimation restait au dû, le débit classé sortait du solde : compté deux fois | L'estimation s'éteint quand la ligne est confirmée | `payerCotisation` |

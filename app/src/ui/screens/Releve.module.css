@@ -145,7 +145,8 @@
 
 /* ── Opérations ────────────────────────────────────────────────────────── */
 
-.liste { list-style: none; display: flex; flex-direction: column; }
+.liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.releve { margin: 12px 0; }
 
 /* Planche `mouvements.html`, 1 : date, ce que c'est, montant, gestes. Au
    téléphone, la date et le montant tiennent la première ligne, les gestes la
@@ -173,7 +174,7 @@
 
 @media (min-width: 900px) {
   .mouvement {
-    grid-template-columns: 92px minmax(0, 1fr) auto minmax(0, 330px);
+    grid-template-columns: 92px minmax(0, 1fr) auto minmax(0, 372px);
     grid-template-areas: 'jour quoi montant gestes' '. suite suite suite';
   }
   .gestes { justify-content: flex-end; }
@@ -211,7 +212,11 @@ a.action, a.oui { display: inline-flex; align-items: center; text-decoration: no
   background: var(--green); color: var(--on-accent); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
   text-align: center;
 }
-.oui:focus-visible, .lien:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.aussi {
+  min-height: 44px; padding: 8px 15px; border: 1px solid var(--line-2); border-radius: 999px;
+  background: none; color: var(--text); font: inherit; font-size: 13px; cursor: pointer;
+}
+.aussi:focus-visible, .oui:focus-visible, .lien:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 .lien {
   min-height: 44px; padding: 0 6px; border: none; background: none; color: var(--green);
   font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
@@ -246,6 +251,7 @@ a.action, a.oui { display: inline-flex; align-items: center; text-decoration: no
    pas l'attention aux gestes de rapprochement — mais une cible de 44 px. */
 .actionDiscrete {
   align-self: flex-start;
+  justify-self: start;
   min-height: 44px;
   padding: 0;
   border: none;

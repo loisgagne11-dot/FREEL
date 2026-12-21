@@ -1,7 +1,7 @@
 /** @vitest-environment jsdom */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { dateISO, euros, mois, ratio } from '../../domain/types';
 import { type Depense, type Faits, faitsVides } from '../../state/schema';
@@ -750,7 +750,7 @@ describe('un achat né d’une ligne du relevé', () => {
     expect(screen.queryByText(/ton nom et ton adresse/)).toBeNull();
     cleanup();
     ouvrir('#/achats/repas:mv-1', ligne('CB BISTROT DEMO', -46.8));
-    act(() => useFaits.setState({ faits: { ...useFaits.getState().faits, entreprise: { ...useFaits.getState().faits.entreprise, ...REDEVABLE } } }));
+    act(() => useFaits.setState({ faits: { ...useFaits.getState().faits, entreprise: { ...useFaits.getState().faits.entreprise, tvaDepuis: mois('2026-01') } } }));
     expect(screen.getByText(/ton nom et ton adresse/)).toBeTruthy();
   });
 });

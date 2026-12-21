@@ -46,6 +46,6 @@ export function demandePour(
   if (dejaRepas || REPAS.test(mots)) {
     return { question: 'repas', raison: memes.length === 0 ? 'première fois chez ce commerçant' : dejaRepas ? 'tu y as déjà mangé' : null };
   }
-  if (ASSURANCE.test(mots)) return { question: 'assurance', raison: dejaVu };
+  if (ASSURANCE.test(mots)) return { question: 'assurance', raison: dejaVu ?? 'première fois que ce libellé apparaît' };
   return { question: 'inconnu', raison: dejaVu ?? 'première fois que ce libellé apparaît' };
 }
