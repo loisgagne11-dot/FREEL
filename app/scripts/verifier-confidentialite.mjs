@@ -461,6 +461,25 @@ for (const section of ['fiscal', 'reserve', 'facturation', 'compte', 'donnees', 
   );
 }
 
+/* ── Ce qui ne paraît qu'en décembre ─────────────────────────────────── */
+
+/* « Avant le 31 décembre » (lot 80) : lancé en mars, ce contrôle passerait au
+   vert sans l'avoir vue, montants compris. L'horloge est donc figée, et la
+   carte exigée — comme les témoins plus haut. */
+console.log('\n🗓 le Pilote au 15 décembre — la liste de fin d’année');
+{
+  await page.clock.setFixedTime(new Date('2026-12-15T10:00:00'));
+  await page.goto(`${base}#/pilote`, { waitUntil: 'networkidle' });
+  await page.reload({ waitUntil: 'networkidle' });
+  const rendue = await page.waitForSelector('#fin-d-annee', { timeout: 10000 }).then(() => true, () => false);
+  constate(rendue, '#/pilote en décembre — la liste de fin d’année est rendue');
+  const passe = await parcourirEtMesurer(page, montantsLisibles);
+  constate(passe.mots.length === 0, '#/pilote en décembre — lexique de l’argent : aucun mot retiré'
+    + (passe.mots.length > 0 ? ` (${passe.mots.join(' ; ')})` : ''));
+  constate(passe.exposes.length === 0, '#/pilote en décembre — aucun montant lisible'
+    + (passe.exposes.length > 0 ? ` (${passe.exposes.slice(0, 4).map((e) => `« ${e.texte} »`).join(', ')})` : ''));
+}
+
 /* ── Le mode inactif ne doit rien flouter ──────────────────────────────── */
 
 console.log('\n👁 mode inactif — les montants doivent redevenir lisibles');

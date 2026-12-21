@@ -29,13 +29,23 @@ function semer(modifications: Partial<Faits> = {}): void {
 }
 
 /**
- * L'option s'exerce avant le 30 septembre pour s'appliquer à l'année suivante.
+ * L'option s'exerce au plus tard le 30 septembre pour s'appliquer à l'année suivante.
  * Passée cette date, le choix vaut douze mois — c'est la seule décision du
  * projet qui périme, et l'écran doit le dire sans qu'on ait à chercher.
  */
 it('annonce la date limite sans qu’on ait à la chercher', () => {
   render(<ComparateurVl />);
-  expect(screen.getByText(/avant le 30 septembre/)).toBeTruthy();
+  expect(screen.getByText(/au plus tard/).textContent).toBe('au plus tard le 30 septembre 2026');
+  expect(screen.getByText(/au plus tard/).closest('p')?.textContent).toMatch(/^Tu peux demander l’option pour 2027/u);
+});
+
+/* « Avant le 30 septembre de cette année », lu en décembre, désignait une date
+   passée et une année que Réglages dit déjà fermée (lot 80). */
+it('passé le 30 septembre, dit l’année suivante fermée et donne la prochaine date', () => {
+  vi.setSystemTime(new Date('2026-12-15T09:00:00Z'));
+  render(<ComparateurVl />);
+  const note = (screen.getByText(/au plus tard/).closest('p')?.textContent ?? '').replace(/\u00a0/gu, ' ');
+  expect(note).toMatch(/^Pour 2027, c’est fermé depuis le 30 septembre\. Tu peux demander l’option pour 2028, au plus tard le 30 septembre 2027/u);
 });
 
 describe('point de départ', () => {

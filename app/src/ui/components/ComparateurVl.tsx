@@ -2,12 +2,12 @@ import { useId, useMemo, useState } from 'react';
 import { useFaits } from '../../state/store';
 import { caEncaisseAnnee, dateDuJour, moisCourant } from '../../state/selecteurs';
 import { comparerRegimes } from '../../domain/calculs/comparateurVl';
-import { anneeDOptionVl, plafondRfrVersementLiberatoire } from '../../domain/bareme/plafondVl';
+import { optionVlOuverte, plafondRfrVersementLiberatoire } from '../../domain/bareme/plafondVl';
 import { euros, mois as moisDe } from '../../domain/types';
 import { Info } from './Info';
 import { Montant } from './Montant';
 import { Simulateur } from './Simulateur';
-import { eur, pct } from '../format';
+import { dateLongue, eur, pct } from '../format';
 import styles from './ComparateurVl.module.css';
 
 /**
@@ -17,8 +17,8 @@ import styles from './ComparateurVl.module.css';
  * LE SEUL ÉCRAN DU PROJET QUI A UNE DATE LIMITE
  * ─────────────────────────────────────────────────────────────────────────
  *
- * L'option s'exerce avant le **30 septembre** de l'année N pour s'appliquer à
- * l'année N+1. Passée cette date, le choix est fait pour douze mois, quoi
+ * L'option s'exerce au plus tard le **30 septembre** de l'année N pour
+ * s'appliquer à l'année N+1 (`optionVlOuverte`). Passée cette date, le choix est fait pour douze mois, quoi
  * qu'on découvre ensuite. C'est la raison d'être de cet écran : mettre les
  * deux montants côte à côte pendant qu'il est encore temps.
  *
@@ -81,7 +81,7 @@ export function ComparateurVl() {
   // Illisibles, ce sont celles d'une part, et la phrase le dit.
   const partsLues = Number(parts.replace(',', '.'));
   const partsConnues = parts.trim() !== '' && Number.isFinite(partsLues) && partsLues > 0 ? partsLues : null;
-  const anneeOption = anneeDOptionVl(dateDuJour(), faits.entreprise.debutActivite);
+  const { annee: anneeOption, limite } = optionVlOuverte(dateDuJour(), faits.entreprise.debutActivite);
   const plafond = plafondRfrVersementLiberatoire(anneeOption, partsConnues);
 
   const resultat = useMemo(() => {
@@ -128,8 +128,11 @@ export function ComparateurVl() {
       </>}
       intro={
         <p className={styles.echeance} role="note">
-          L’option s’exerce <strong>avant le 30 septembre</strong> de cette année
-          pour s’appliquer à l’année prochaine. Passée cette date, le choix vaut
+          {/* La date en toutes lettres : « cette année », lu en décembre,
+              désignait un 30 septembre passé et une année déjà fermée. */}
+          {anneeOption > annee + 1 && <>Pour {annee + 1}, c’est fermé depuis le 30&nbsp;septembre. </>}
+          Tu peux demander l’option pour {anneeOption}, <strong>au plus tard
+          le {dateLongue(limite)}</strong>. Passée cette date, le choix vaut
           douze mois.
         </p>
       }

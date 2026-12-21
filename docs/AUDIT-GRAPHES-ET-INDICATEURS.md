@@ -1793,3 +1793,14 @@ Relevé sur le jeu d'essai au 15/12.
 |---|---|---|---|
 | Tête de la colonne du flux du mois (Trésorerie) | « Dû · 20 945 € » en décembre : le dû entier, dont 20 731 € qui ne tombent qu'en 2027 (URSSAF, TVA, impôt jusqu'en septembre) ; note « X payé · 20 945 € à venir » | **« À payer ce mois-ci · 214 € »** (la CFE du 15/12) : les lignes du mois, retards compris ; la note « déjà payé » (si quelque chose l'est) et « 20 731 € à payer plus tard » — la somme de ses lignes : « Échéances des mois suivants » (nouvelle, saisies non payées) et « À payer plus tard, sur tes encaissements » | `fluxDuMois` : `aPayerCeMois`, `payeCeMois`, `echeancesPlusTard`, `aPayerPlusTard` (sur `echeancesAPayer`) |
 | Légende des graphes de trésorerie | Le flux mois par mois et la courbe du solde ne disaient pas ce qu'ils comptaient | « montants TTC, TVA comprise » sous les deux (règle des graphes du glossaire) ; le flux de l'année de l'Analyse › rémunération, même composant, le dit aussi | — (légende) |
+
+## Lot 80 — La liste de fin d'année (21/12)
+
+Relevé sur le jeu d'essai au 15/12.
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| Factures en attente, par année d'encaissement (Pilote, décembre) | 9 000 € HT en un total | **7 200 € HT** à échéance d'ici le 31 décembre, **1 800 € HT** après | `finDAnnee.factures`, sur `facturesAEncaisser` |
+| Marge sous le plafond, selon la date d'encaissement (Pilote, décembre) | La marge prévue (3 920 €) et celle sur l'encaissé (11 120 €), à la Trésorerie, sans dire ce qui fait passer de l'une à l'autre | « Payée en décembre, il te reste **3 920 €** […] ; payée en janvier, **11 120 €** » | `seuilsDeLAnnee.projete` — les nombres de la Trésorerie, un test les compare |
+| Versement PER noté (Pilote, décembre) | Dans Réglages › Impôt seulement | Le montant noté, ou « Aucun versement noté dans tes réglages » | `versementPerDeductible` |
+| Année d'option du versement libératoire (Simulateurs) | 2027 en décembre 2026, avec le plafond de revenu de 2027 | **2028**, et 2027 dite fermée | `optionVlOuverte` |
