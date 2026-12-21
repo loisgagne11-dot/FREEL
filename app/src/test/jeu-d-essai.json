@@ -661,7 +661,7 @@
       "tauxTva": 0.2,
       "payeeLe": "2026-02-10",
       "justificatifId": "just-demo-logiciel",
-      "rapprochement": "sans_banque",
+      "rapprochement": "rapproche",
       "compteId": null,
       "categorie": "Logiciels"
     },
@@ -674,7 +674,7 @@
       "tauxTva": 0.2,
       "payeeLe": "2026-07-08",
       "justificatifId": "just-demo-ecran",
-      "rapprochement": "sans_banque",
+      "rapprochement": "rapproche",
       "compteId": null,
       "categorie": "Matériel"
     },
@@ -687,7 +687,7 @@
       "tauxTva": 0.2,
       "payeeLe": "2026-09-12",
       "justificatifId": "just-demo-licence",
-      "rapprochement": "sans_banque",
+      "rapprochement": "rapproche",
       "compteId": null,
       "categorie": "Logiciels"
     },
@@ -700,7 +700,7 @@
       "tauxTva": 0.1,
       "payeeLe": "2026-10-02",
       "justificatifId": null,
-      "rapprochement": "sans_banque",
+      "rapprochement": "rapproche",
       "compteId": null,
       "categorie": "Déplacement"
     }
@@ -756,12 +756,52 @@
   ],
   "mouvementsBancaires": [
     {
+      "id": "mv-rec-2025-009",
+      "date": "2026-01-26",
+      "libelle": "VIR RECU AGENCE DEMO CONSEIL",
+      "montant": 4320,
+      "rapprocheAvec": "rec-2025-009",
+      "sansContrepartie": null,
+      "ignoree": false,
+      "compteId": "cpt-pro-demo"
+    },
+    {
       "id": "mv-remuneration-2026-01",
       "date": "2026-01-27",
       "libelle": "VIR VERS COMPTE PERSONNEL DEMO",
       "montant": -3000,
       "rapprocheAvec": null,
       "sansContrepartie": "remuneration",
+      "ignoree": false,
+      "compteId": "cpt-pro-demo"
+    },
+    {
+      "id": "mv-ech-urssaf-2025-t4",
+      "date": "2026-01-30",
+      "libelle": "PRLV URSSAF DEMO",
+      "montant": -1417,
+      "rapprocheAvec": "ech-urssaf-2025-t4",
+      "sansContrepartie": null,
+      "ignoree": false,
+      "compteId": "cpt-pro-demo"
+    },
+    {
+      "id": "mv-dep-logiciel",
+      "date": "2026-02-10",
+      "libelle": "PRLV EDITEUR DEMO",
+      "montant": -42,
+      "rapprocheAvec": "dep-logiciel",
+      "sansContrepartie": null,
+      "ignoree": false,
+      "compteId": "cpt-pro-demo"
+    },
+    {
+      "id": "mv-rec-2026-001",
+      "date": "2026-02-26",
+      "libelle": "VIR RECU AGENCE DEMO CONSEIL",
+      "montant": 6720,
+      "rapprocheAvec": "rec-2026-001",
+      "sansContrepartie": null,
       "ignoree": false,
       "compteId": "cpt-pro-demo"
     },
@@ -776,12 +816,32 @@
       "compteId": "cpt-pro-demo"
     },
     {
+      "id": "mv-rec-2026-002",
+      "date": "2026-03-26",
+      "libelle": "VIR RECU AGENCE DEMO CONSEIL",
+      "montant": 7200,
+      "rapprocheAvec": "rec-2026-002",
+      "sansContrepartie": null,
+      "ignoree": false,
+      "compteId": "cpt-pro-demo"
+    },
+    {
       "id": "mv-remuneration-2026-03",
       "date": "2026-03-27",
       "libelle": "VIR VERS COMPTE PERSONNEL DEMO",
       "montant": -3000,
       "rapprocheAvec": null,
       "sansContrepartie": "remuneration",
+      "ignoree": false,
+      "compteId": "cpt-pro-demo"
+    },
+    {
+      "id": "mv-rec-2026-003",
+      "date": "2026-04-26",
+      "libelle": "VIR RECU AGENCE DEMO CONSEIL",
+      "montant": 6720,
+      "rapprocheAvec": "rec-2026-003",
+      "sansContrepartie": null,
       "ignoree": false,
       "compteId": "cpt-pro-demo"
     },
@@ -796,12 +856,52 @@
       "compteId": "cpt-pro-demo"
     },
     {
+      "id": "mv-ech-urssaf-2026-t1",
+      "date": "2026-04-30",
+      "libelle": "PRLV URSSAF DEMO",
+      "montant": -2335,
+      "rapprocheAvec": "ech-urssaf-2026-t1",
+      "sansContrepartie": null,
+      "ignoree": false,
+      "compteId": "cpt-pro-demo"
+    },
+    {
+      "id": "mv-rec-2026-004",
+      "date": "2026-05-26",
+      "libelle": "VIR RECU AGENCE DEMO CONSEIL",
+      "montant": 7200,
+      "rapprocheAvec": "rec-2026-004",
+      "sansContrepartie": null,
+      "ignoree": false,
+      "compteId": "cpt-pro-demo"
+    },
+    {
       "id": "mv-remuneration-2026-05",
       "date": "2026-05-27",
       "libelle": "VIR VERS COMPTE PERSONNEL DEMO",
       "montant": -3000,
       "rapprocheAvec": null,
       "sansContrepartie": "remuneration",
+      "ignoree": false,
+      "compteId": "cpt-pro-demo"
+    },
+    {
+      "id": "mv-rec-2026-012",
+      "date": "2026-06-12",
+      "libelle": "VIR RECU SOCIETE DEMO DIRECT",
+      "montant": 2400,
+      "rapprocheAvec": "rec-2026-012",
+      "sansContrepartie": null,
+      "ignoree": false,
+      "compteId": "cpt-pro-demo"
+    },
+    {
+      "id": "mv-rec-2026-005",
+      "date": "2026-06-26",
+      "libelle": "VIR RECU AGENCE DEMO CONSEIL",
+      "montant": 7200,
+      "rapprocheAvec": "rec-2026-005",
+      "sansContrepartie": null,
       "ignoree": false,
       "compteId": "cpt-pro-demo"
     },
@@ -816,12 +916,52 @@
       "compteId": "cpt-pro-demo"
     },
     {
+      "id": "mv-dep-materiel",
+      "date": "2026-07-08",
+      "libelle": "CB BOUTIQUE DEMO",
+      "montant": -960,
+      "rapprocheAvec": "dep-materiel",
+      "sansContrepartie": null,
+      "ignoree": false,
+      "compteId": "cpt-pro-demo"
+    },
+    {
+      "id": "mv-rec-2026-006",
+      "date": "2026-07-26",
+      "libelle": "VIR RECU AGENCE DEMO CONSEIL",
+      "montant": 8640,
+      "rapprocheAvec": "rec-2026-006",
+      "sansContrepartie": null,
+      "ignoree": false,
+      "compteId": "cpt-pro-demo"
+    },
+    {
       "id": "mv-remuneration-2026-07",
       "date": "2026-07-27",
       "libelle": "VIR VERS COMPTE PERSONNEL DEMO",
       "montant": -3000,
       "rapprocheAvec": null,
       "sansContrepartie": "remuneration",
+      "ignoree": false,
+      "compteId": "cpt-pro-demo"
+    },
+    {
+      "id": "mv-ech-urssaf-2026-t2",
+      "date": "2026-07-31",
+      "libelle": "PRLV URSSAF DEMO",
+      "montant": -6021,
+      "rapprocheAvec": "ech-urssaf-2026-t2",
+      "sansContrepartie": null,
+      "ignoree": false,
+      "compteId": "cpt-pro-demo"
+    },
+    {
+      "id": "mv-rec-2026-007",
+      "date": "2026-08-26",
+      "libelle": "VIR RECU AGENCE DEMO CONSEIL",
+      "montant": 4800,
+      "rapprocheAvec": "rec-2026-007",
+      "sansContrepartie": null,
       "ignoree": false,
       "compteId": "cpt-pro-demo"
     },
@@ -836,12 +976,102 @@
       "compteId": "cpt-pro-demo"
     },
     {
+      "id": "mv-rec-formation",
+      "date": "2026-08-28",
+      "libelle": "VIR RECU SOCIETE DEMO DIRECT",
+      "montant": 1800,
+      "rapprocheAvec": "rec-formation",
+      "sansContrepartie": null,
+      "ignoree": false,
+      "compteId": "cpt-pro-demo"
+    },
+    {
+      "id": "mv-dep-licence-ue",
+      "date": "2026-09-12",
+      "libelle": "CB EDITEUR EUROPEEN DEMO",
+      "montant": -71.98,
+      "rapprocheAvec": "dep-licence-ue",
+      "sansContrepartie": null,
+      "ignoree": false,
+      "compteId": "cpt-pro-demo"
+    },
+    {
+      "id": "mv-ech-impot-acompte-09",
+      "date": "2026-09-15",
+      "libelle": "PRLV DGFIP IMPOT DEMO",
+      "montant": -150,
+      "rapprocheAvec": "ech-impot-acompte-09",
+      "sansContrepartie": null,
+      "ignoree": false,
+      "compteId": "cpt-pro-demo"
+    },
+    {
+      "id": "mv-ech-impot-solde-2025",
+      "date": "2026-09-25",
+      "libelle": "PRLV DGFIP IMPOT DEMO",
+      "montant": -640,
+      "rapprocheAvec": "ech-impot-solde-2025",
+      "sansContrepartie": null,
+      "ignoree": false,
+      "compteId": "cpt-pro-demo"
+    },
+    {
+      "id": "mv-rec-2026-008",
+      "date": "2026-09-26",
+      "libelle": "VIR RECU AGENCE DEMO CONSEIL",
+      "montant": 5184,
+      "rapprocheAvec": "rec-2026-008",
+      "sansContrepartie": null,
+      "ignoree": false,
+      "compteId": "cpt-pro-demo"
+    },
+    {
       "id": "mv-remuneration-2026-09",
       "date": "2026-09-27",
       "libelle": "VIR VERS COMPTE PERSONNEL DEMO",
       "montant": -3000,
       "rapprocheAvec": null,
       "sansContrepartie": "remuneration",
+      "ignoree": false,
+      "compteId": "cpt-pro-demo"
+    },
+    {
+      "id": "mv-dep-train",
+      "date": "2026-10-02",
+      "libelle": "CB TRANSPORTEUR DEMO",
+      "montant": -88,
+      "rapprocheAvec": "dep-train",
+      "sansContrepartie": null,
+      "ignoree": false,
+      "compteId": "cpt-pro-demo"
+    },
+    {
+      "id": "mv-ech-impot-acompte-10",
+      "date": "2026-10-15",
+      "libelle": "PRLV DGFIP IMPOT DEMO",
+      "montant": -150,
+      "rapprocheAvec": "ech-impot-acompte-10",
+      "sansContrepartie": null,
+      "ignoree": false,
+      "compteId": "cpt-pro-demo"
+    },
+    {
+      "id": "mv-ech-tva-2026-t3",
+      "date": "2026-10-24",
+      "libelle": "PRLV DGFIP TVA DEMO",
+      "montant": -2444,
+      "rapprocheAvec": "ech-tva-2026-t3",
+      "sansContrepartie": null,
+      "ignoree": false,
+      "compteId": "cpt-pro-demo"
+    },
+    {
+      "id": "mv-rec-2026-009",
+      "date": "2026-10-26",
+      "libelle": "VIR RECU AGENCE DEMO CONSEIL",
+      "montant": 7200,
+      "rapprocheAvec": "rec-2026-009",
+      "sansContrepartie": null,
       "ignoree": false,
       "compteId": "cpt-pro-demo"
     },
@@ -856,12 +1086,92 @@
       "compteId": "cpt-pro-demo"
     },
     {
+      "id": "mv-assurance-11",
+      "date": "2026-11-03",
+      "libelle": "PRLV ASSURANCE DEMO",
+      "montant": -42,
+      "rapprocheAvec": null,
+      "sansContrepartie": null,
+      "ignoree": false,
+      "compteId": "cpt-pro-demo"
+    },
+    {
+      "id": "mv-rec-avoir-formation",
+      "date": "2026-11-12",
+      "libelle": "VIR REMBOURSEMENT SOCIETE DEMO DIRECT",
+      "montant": -1800,
+      "rapprocheAvec": "rec-avoir-formation",
+      "sansContrepartie": null,
+      "ignoree": false,
+      "compteId": "cpt-pro-demo"
+    },
+    {
+      "id": "mv-ech-impot-acompte-11",
+      "date": "2026-11-16",
+      "libelle": "PRLV DGFIP IMPOT DEMO",
+      "montant": -150,
+      "rapprocheAvec": "ech-impot-acompte-11",
+      "sansContrepartie": null,
+      "ignoree": false,
+      "compteId": "cpt-pro-demo"
+    },
+    {
+      "id": "mv-repas-11",
+      "date": "2026-11-19",
+      "libelle": "CB BISTROT DEMO",
+      "montant": -46.8,
+      "rapprocheAvec": null,
+      "sansContrepartie": null,
+      "ignoree": false,
+      "compteId": "cpt-pro-demo"
+    },
+    {
+      "id": "mv-rec-2026-010",
+      "date": "2026-11-26",
+      "libelle": "VIR RECU AGENCE DEMO CONSEIL",
+      "montant": 8640,
+      "rapprocheAvec": "rec-2026-010",
+      "sansContrepartie": null,
+      "ignoree": false,
+      "compteId": "cpt-pro-demo"
+    },
+    {
       "id": "mv-remuneration-2026-11",
       "date": "2026-11-27",
       "libelle": "VIR VERS COMPTE PERSONNEL DEMO",
       "montant": -3000,
       "rapprocheAvec": null,
       "sansContrepartie": "remuneration",
+      "ignoree": false,
+      "compteId": "cpt-pro-demo"
+    },
+    {
+      "id": "mv-assurance-12",
+      "date": "2026-12-03",
+      "libelle": "PRLV ASSURANCE DEMO",
+      "montant": -42,
+      "rapprocheAvec": null,
+      "sansContrepartie": null,
+      "ignoree": false,
+      "compteId": "cpt-pro-demo"
+    },
+    {
+      "id": "mv-ech-impot-acompte-12",
+      "date": "2026-12-15",
+      "libelle": "PRLV DGFIP IMPOT DEMO",
+      "montant": -150,
+      "rapprocheAvec": null,
+      "sansContrepartie": null,
+      "ignoree": false,
+      "compteId": "cpt-pro-demo"
+    },
+    {
+      "id": "mv-cfe-2026",
+      "date": "2026-12-15",
+      "libelle": "PRLV DGFIP CFE DEMO",
+      "montant": -214,
+      "rapprocheAvec": null,
+      "sansContrepartie": null,
       "ignoree": false,
       "compteId": "cpt-pro-demo"
     }
