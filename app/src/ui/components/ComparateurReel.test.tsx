@@ -72,10 +72,12 @@ describe('micro-BNC ou réel', () => {
     const note = () => (screen.getAllByText(/L’option pour/u)[0]?.textContent ?? '').replace(/\u00a0/gu, ' ');
     render(<ComparateurReel />);
     expect(note()).toMatch(/L’option pour 2026 se prend jusqu’au 20 mai 2027 \(le dépôt de ta déclaration, la 2035\)/u);
+    expect(screen.getByText(/se choisiront ici/u).textContent).toMatch(/Du 1ᵉʳ janvier au 20 mai 2027, 2026 et 2027 se choisiront ici/u);
     cleanup();
     vi.setSystemTime(new Date('2027-12-06T09:00:00Z'));
     render(<ComparateurReel />);
     expect(note()).toMatch(/L’option pour 2027 se prend jusqu’au dépôt de ta déclaration de mai 2028 \(la 2035\)/u);
+    expect(screen.getByText(/se choisiront ici/u).textContent).toMatch(/De janvier à mai 2028, 2027 et 2028 se choisiront ici/u);
   });
 
   it('de janvier à mai, propose les deux exercices ouverts, celui qui périme d’abord', () => {

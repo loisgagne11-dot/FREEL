@@ -119,8 +119,9 @@ function Carte({ annee, ouvertes, onAnnee, prerempli }: {
           </div>
         ) : (
           <p className={styles.note}>
-            Exercice {annee} — le seul dont l’option est encore ouverte. De janvier
-            à mai {annee + 1}, {annee} et {annee + 1} se choisiront ici.
+            Exercice {annee} — le seul dont l’option est encore ouverte.{' '}
+            {limite.statut === 'refuse' ? `De janvier à mai ${annee + 1}` : `Du 1ᵉʳ janvier au ${dateLongue(limite.valeur)}`},
+            {' '}{annee} et {annee + 1} se choisiront ici.
           </p>
         )}
       </>}

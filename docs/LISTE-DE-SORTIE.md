@@ -171,6 +171,11 @@ branche `claude/orchestration-redesign-screens-0ee3sz-lot80`, tirée de la
 pointe de #428). **À fusionner dans l'ordre : #428, puis #429 — avant le
 31/12** : la liste de fin d'année ne paraît qu'en décembre.
 
+**Où travailler.** Le lot 81 part sur
+`claude/orchestration-redesign-screens-0ee3sz-lot81`, tirée de la pointe de
+`-lot80`, avec une PR vers `main` « à fusionner après #429 ». Plus rien ne se
+pousse sur `-lot79` ni sur `-lot80`.
+
 **Décisions reçues le 21/12** : 39 (« Après impôt en tête »), 40 (la liste de
 fin d'année ; la planche acceptée par « Coder la carte »).
 
@@ -186,6 +191,9 @@ fin d'année ; la planche acceptée par « Coder la carte »).
 3. Avant décembre 2027 : la CFE du 1ᵉʳ au 7 décembre (voir le lot 80), et la
    date de l'option pour le réel, à ajouter chaque printemps dans
    `bareme/optionReel.ts`.
+4. Réglages écrit encore sa propre règle du 30 septembre (`Config.tsx`,
+   `tardif`) : elle doit lire `optionVlOuverte` (invariant 4). Les deux
+   s'accordent aujourd'hui.
 
 **Pièges.** `npm run verifier` tient en quatre minutes quand ses étapes
 tournent par groupes (les contrôles prennent chacun leur port ; `verifier:vitesse`
