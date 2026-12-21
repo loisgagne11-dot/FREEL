@@ -202,7 +202,7 @@ function Tuiles({ etat }: { readonly etat: EtatDuCarnet }) {
   return (
     <div className={styles.tuiles}>
       <Tuile
-        etiquette="Carnet signé"
+        etiquette="Carnet de commandes"
         valeur={carnet.signees === 0 ? '—'
           : toutSansFin ? `${carnet.signees} mission${carnet.signees > 1 ? 's' : ''}`
             : `${formaterJours(carnet.jours)} ${carnet.jours > 1 ? 'jours' : 'jour'}`}

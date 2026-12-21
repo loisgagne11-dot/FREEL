@@ -16,19 +16,20 @@ import an from './Pilote.annee.module.css';
 /**
  * « Ton année » (lot 70, P1, planche `indicateurs.html` validée le 14/12) :
  * les cinq nombres qu'on demandait au Pilote — CA encaissé, CA projeté,
- * résultat net à ce jour et projeté, l'an passé à la même date —, puis
- * l'occupation et l'objectif en jours qui faisaient la case Activité.
+ * bénéfice à ce jour et projeté (avant impôt, l'après-impôt dessous :
+ * décision 38), l'an passé à la même date —, puis l'occupation et l'objectif
+ * en jours qui faisaient la case Activité.
  *
  * ─────────────────────────────────────────────────────────────────────────
  * AUCUN NOMBRE À ELLE
  * ─────────────────────────────────────────────────────────────────────────
  *
- * Le résultat net est celui du héros de l'Analyse (`beneficeNetDeLAnnee`), le
+ * Le bénéfice est celui du héros de l'Analyse (`beneficeNetDeLAnnee`), le
  * projeté celui de son encadré, la progression la règle de la Synthèse
  * (`progressionSurLAnPasse`). Un Pilote qui dirait 18 077 € quand l'Analyse
  * ouverte juste après dit 18 120 € perdrait les deux (invariant 4).
  *
- * Elle voyage à part de `Pilote.cases` : le résultat net tire la provision
+ * Elle voyage à part de `Pilote.cases` : le bénéfice tire la provision
  * d'impôt et l'attendu de l'année. Les autres cases n'ont pas à l'attendre ;
  * sa place est réservée (`.attente`), rien ne bouge à son arrivée.
  */
@@ -49,7 +50,7 @@ export function CaseTonAnnee() {
   // La période dite près du chiffre (P7) : un taux d'occupation sans elle se
   // confondait avec celui du Planning, qui porte sur le mois affiché.
   const periode = a.objectif.depuis === null ? `du 1ᵉʳ janvier au ${date}` : `de ${moisEtAnnee(a.objectif.depuis)} au ${date}`;
-  // Sans parts fiscales, l'Analyse dit « avant impôt » : le Pilote ne prête pas un impôt qu'elle ne compte pas.
+  // Sans parts fiscales, l'impôt ne se calcule pas : le Pilote ne prête pas un après-impôt que l'Analyse ne compte pas.
   const avantImpot = net.statut !== 'refuse' && net.valeur.composition.impot === null;
   return (
     <section className={styles.case} aria-labelledby="case-annee">
@@ -70,16 +71,23 @@ export function CaseTonAnnee() {
               <p className={an.v}>≈&nbsp;<Montant>{eur(a.projete)}</Montant><span className={an.base}>HT</span></p>
               <p className={an.note}>+ factures envoyées et planning signé</p>
             </div>
+            {/* Décision 38 (21/12) : le bénéfice avant impôt en chiffre, l'après-impôt
+                dans la note, en vert — celui de la part « à toi » de l'Analyse.
+                L'intitulé ne change plus selon que l'impôt se calcule : deux
+                mesures sous un seul nom se lisaient comme une. */}
             <div>
-              <p className={styles.lab}>{avantImpot ? 'Résultat net avant impôt' : 'Résultat net après impôt'}</p>
+              <p className={styles.lab}>Bénéfice avant impôt</p>
               {net.statut === 'refuse'
                 ? <p className={an.note}>{net.motif}</p>
                 : (
                   <>
-                    <p className={`${an.v} ${an.vert}`}><Montant>{eur(net.valeur.composition.benefice)}</Montant></p>
+                    <p className={an.v}><Montant>{eur(net.valeur.composition.beneficeAvantImpot)}</Montant></p>
                     <p className={an.note}>
-                      à ce jour, tout payé
-                      {net.statut === 'hypothese' && <> · <span className={an.estime}>◇ Estimé</span></>}
+                      à ce jour
+                      {avantImpot
+                        ? ' · impôt sur le revenu non calculé'
+                        : <> · après impôt <b className={an.apres}><Montant>{eur(net.valeur.composition.benefice)}</Montant></b></>}
+                      {net.valeur.tauxEstime && <> · <span className={an.estime}>◇ Estimé</span></>}
                     </p>
                   </>
                 )}
@@ -90,11 +98,13 @@ export function CaseTonAnnee() {
                 ? <p className={an.note}>{projete.motif}</p>
                 : (
                   <>
-                    <p className={`${an.v} ${an.vert}`}>≈&nbsp;<Montant>{eur(centaine(projete.valeur.composition.benefice))}</Montant></p>
+                    <p className={an.v}>≈&nbsp;<Montant>{eur(centaine(projete.valeur.composition.beneficeAvantImpot))}</Montant></p>
                     <p className={an.note}>
                       <span className={an.estime}>◇ Estimé</span>
+                      {projete.valeur.avantImpot === null && (
+                        <> · après impôt <b className={an.apres}>≈&nbsp;<Montant>{eur(centaine(projete.valeur.composition.benefice))}</Montant></b></>
+                      )}
                       {projete.valeur.cfeSansAvis && cfeDue && <> · sans la CFE {a.annee}</>}
-                      {projete.valeur.avantImpot !== null && ' · avant impôt'}
                     </p>
                   </>
                 )}

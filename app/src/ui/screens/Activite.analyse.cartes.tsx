@@ -249,7 +249,10 @@ function CarteJournee({ telephone, onDetail }: { readonly telephone: boolean; re
   const r = useMemo(() => journeeFacturee(faits), [faits]);
   const id = useId();
   const aujourdhui = dateDuJour();
-  const indication = 'ce qu’il te reste à te verser, toutes charges payées';
+  /* « Après impôt », plus « Il te reste » (décision 38) : le nom du même
+     reste dans l'équation du bénéfice, une journée à la fois. « À te verser »
+     disait autre chose — ce que le compte permet de sortir aujourd'hui. */
+  const indication = 'ce qui reste d’une journée, charges et impôt sur le revenu payés';
   return (
     <section className={`${st.carte} ${st.colonne}`} aria-labelledby={`${id}-titre`}>
       <div className={st.entete}>
@@ -283,7 +286,7 @@ function CarteJournee({ telephone, onDetail }: { readonly telephone: boolean; re
                   <table className={st.tableau}>
                     <thead>
                       <tr><th scope="col">Mission</th><th scope="col" className={st.d}>Ta journée</th>
-                        <th scope="col" className={st.d}>Il te reste</th>
+                        <th scope="col" className={st.d}>Après impôt</th>
                         {des !== null && <th scope="col" className={st.d}>{des.replace(/^d/u, 'D')}</th>}</tr>
                     </thead>
                     <tbody>

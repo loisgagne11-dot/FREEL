@@ -153,11 +153,11 @@ function PartGardeeRetiree() {
         ◇ Tu gardais {part}&nbsp;% de chaque versement.{' '}
         <span>
           Ce réglage disparaît&nbsp;: un seul «&nbsp;à te verser&nbsp;» désormais. Si tu
-          veux garder plus, relève ta réserve.
+          veux garder plus, relève ta trésorerie de sécurité.
         </span>
       </p>
       <div className={tr.bandeauGestes}>
-        <a className={tr.lien} href="#/reglages/reserve">Relever ma réserve</a>
+        <a className={tr.lien} href="#/reglages/reserve">Relever ma trésorerie de sécurité</a>
         <button
           type="button"
           className={tr.compris}

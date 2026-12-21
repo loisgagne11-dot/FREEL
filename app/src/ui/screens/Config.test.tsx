@@ -1009,7 +1009,7 @@ describe('jeu de démonstration', () => {
  */
 describe('la réserve', () => {
   const champSeuil = () =>
-    screen.getByRole('spinbutton', { name: /^Réserve/ }) as HTMLInputElement;
+    screen.getByRole('spinbutton', { name: /^Trésorerie de sécurité/ }) as HTMLInputElement;
 
   it('écrit la réserve dans les faits', async () => {
     await afficher('reserve');
@@ -1174,9 +1174,10 @@ describe('navigation entre les sections', () => {
 
   it('suit l’adresse : #/reglages/reserve ouvre la réserve', async () => {
     await afficher('reserve');
-    expect(screen.getByRole('heading', { level: 2, name: 'Réserve & versements' })).toBeTruthy();
-    expect(screen.getByLabelText('Réserve')).toBeTruthy();
-    expect(within(nav()).getByRole('button', { name: /Réserve & versements/ })
+    // Décision 38 : la réserve s'appelle « trésorerie de sécurité » ; l'adresse ne change pas.
+    expect(screen.getByRole('heading', { level: 2, name: 'Trésorerie & versements' })).toBeTruthy();
+    expect(screen.getByLabelText('Trésorerie de sécurité')).toBeTruthy();
+    expect(within(nav()).getByRole('button', { name: /Trésorerie & versements/ })
       .getAttribute('aria-current')).toBe('page');
   });
 
@@ -1247,11 +1248,11 @@ describe('navigation entre les sections', () => {
     expect(screen.getByRole('table')).toBeTruthy();
   });
 
-  it('Réserve : solde, besoin, réserve et objectif', async () => {
+  it('Trésorerie : solde, besoin, trésorerie de sécurité et objectif', async () => {
     await afficher('reserve');
     expect(screen.getByLabelText('Solde de ton compte')).toBeTruthy();
     expect(screen.getByLabelText('Besoin mensuel')).toBeTruthy();
-    expect(screen.getByRole('spinbutton', { name: /^Réserve/ })).toBeTruthy();
+    expect(screen.getByRole('spinbutton', { name: /^Trésorerie de sécurité/ })).toBeTruthy();
     expect(screen.getByLabelText(/Objectif de chiffre d’affaires/)).toBeTruthy();
   });
 

@@ -63,21 +63,21 @@ describe('la démonstration, au 10 juin 2026', () => {
     expect(ligneCascade(/Solde du compte/)).toBe(eur(11_996));
     expect(ligneCascade(/Dû, à garder de côté/)).toBe(eur(1_999));
     expect(ligneCascade(/Disponible/)).toBe(eur(9_997));
-    expect(ligneCascade(/Réserve de sécurité/)).toBe(eur(2_470));
+    expect(ligneCascade(/Trésorerie de sécurité/)).toBe(eur(2_470));
     expect(ligneCascade(/À te verser/)).toBe(eur(7_527));
   });
 
-  it('dit le dû par charge : URSSAF et formation 1 685, impôt 285, TVA 29, CFE 0', async () => {
+  it('dit le dû par charge : URSSAF et CFP 1 685, impôt 285, TVA 29, CFE 0', async () => {
     render(<Tresorerie />);
     await attendreLaVue();
     const du = screen.getByRole('region', { name: 'Ce qui est dû' });
     expect(within(du).getByText('● Tout est couvert')).toBeTruthy();
     const ligne = (nom: RegExp) => within(du).getByRole('button', { name: nom }).textContent ?? '';
-    expect(ligne(/^URSSAF et formation/)).toContain(eur(1_685));
-    expect(ligne(/^URSSAF et formation/)).toMatch(/Sur tes encaissements depuis avril · à payer le 31 juillet/);
+    expect(ligne(/^URSSAF et CFP/)).toContain(eur(1_685));
+    expect(ligne(/^URSSAF et CFP/)).toMatch(/Sur tes encaissements depuis avril · à payer le 31 juillet/);
     expect(ligne(/^Impôt sur le revenu/)).toContain(eur(285));
     expect(ligne(/^Impôt sur le revenu/)).toMatch(/Versement libératoire, payé avec l’URSSAF/);
-    expect(ligne(/^TVA à reverser/)).toContain(eur(29));
+    expect(ligne(/^TVA due/)).toContain(eur(29));
     expect(ligne(/^CFE/)).toMatch(/◇ Due cette année · rien de côté avant l’avis de novembre/);
   });
 
@@ -172,7 +172,7 @@ describe('la cascade', () => {
     poser({ soldeInitial: euros(1_000), reserve: euros(4_000) });
     render(<Tresorerie />);
     await attendreLaVue();
-    expect(ligneCascade(/Réserve de sécurité/)).toBe(eur(1_000));
+    expect(ligneCascade(/Trésorerie de sécurité/)).toBe(eur(1_000));
     expect(screen.getByText(/constituée sur/).textContent).toContain(eur(4_000));
   });
 
@@ -296,8 +296,8 @@ describe('ce qui est dû', () => {
       emiseLe: dateISO('2026-04-01'), encaisseeLe: dateISO('2026-04-10'), modeReglement: 'virement', numero: 'F1' }] });
     render(<Tresorerie />);
     await attendreLaVue();
-    await userEvent.click(screen.getByRole('button', { name: /^URSSAF et formation/ }));
-    const dialogue = screen.getByRole('dialog', { name: 'URSSAF et formation — le détail' });
+    await userEvent.click(screen.getByRole('button', { name: /^URSSAF et CFP/ }));
+    const dialogue = screen.getByRole('dialog', { name: 'URSSAF et CFP — le détail' });
     expect(await within(dialogue).findByText('Charges sur recettes encaissées non déclarées')).toBeTruthy();
     expect(within(dialogue).getByText(/Couvert par le solde/)).toBeTruthy();
   });
@@ -492,7 +492,7 @@ describe('une charge en retard', () => {
     });
     render(<Tresorerie />);
     await attendreLaVue();
-    expect(screen.getByRole('button', { name: /^URSSAF et formation/ }).textContent)
+    expect(screen.getByRole('button', { name: /^URSSAF et CFP/ }).textContent)
       .toMatch(/Sur tes encaissements depuis août · ▲ était à payer le 31 octobre/u);
   });
 });

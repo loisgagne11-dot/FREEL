@@ -183,6 +183,21 @@ describe('la composition du Pilote', () => {
     await screen.findByRole('heading', { level: 1, name: new RegExp(`${mots[n] ?? String(n)} choses? à faire`, 'u') });
   });
 
+  /*
+   * Décision 38 (21/12), sur la démonstration au 10 juin : le bénéfice avant
+   * impôt en chiffre (18 577 €), l'après-impôt dans la note (18 077 €), en
+   * vert — et le projeté dans le même ordre. Les nombres de l'Analyse, au
+   * même euro (invariant 4). L'après-impôt en tête fait tomber ce test.
+   */
+  it('« Ton année » : le bénéfice avant impôt en chiffre, l’après-impôt dans la note, à ce jour et projeté', async () => {
+    useFaits.setState({ faits: completerFaits(JSON.parse(readFileSync(`${process.cwd()}/public/jeu-de-demonstration.json`, 'utf8')) as unknown) });
+    render(<Pilote />);
+    const c = (await screen.findByRole('heading', { name: 'Ton année' })).closest('section') as HTMLElement;
+    const t = (c.textContent ?? '').replace(/[\s  ]+/gu, ' ');
+    expect(t).toMatch(/Bénéfice avant impôt ?18 577 € ?à ce jour · après impôt 18 077 €/u);
+    expect(t).toMatch(/Projeté au 31\/12 ?≈ 35 000 € ?◇ Estimé · après impôt ≈ 34 000 €/u);
+  });
+
   it('aucun sujet mais un encours : une ligne, et la salutation ne dit pas « rien ne réclame »', () => {
     useFaits.setState({ faits: completerFaits(JSON.parse(readFileSync(`${process.cwd()}/public/jeu-de-demonstration.json`, 'utf8')) as unknown) });
     const nombre = vi.fn();
@@ -197,13 +212,14 @@ describe('la composition du Pilote', () => {
      sa période — sans elle, 42 % au Pilote et 93 % au Planning se lisaient
      comme deux mesures du même fait —, le CA dit sa base, et l'objectif en
      jours reste. Elle mène toujours à l'Analyse. */
-  it('« Ton année » : CA hors taxes, résultat net, occupation sur l’année avec sa période, objectif en jours', async () => {
+  it('« Ton année » : CA hors taxes, bénéfice avant et après impôt, occupation sur l’année avec sa période, objectif en jours', async () => {
     semer();
     render(<Pilote />);
     const titre = await screen.findByRole('heading', { name: 'Ton année' });
     const c = titre.closest('section') as HTMLElement;
     expect(c.textContent).toMatch(/CA encaissé.*HT.*CA projeté au 31\/12.*HT/u);
-    expect(c.textContent).toMatch(/Résultat net (après|avant) impôt/u);
+    expect(c.textContent).toMatch(/Bénéfice avant impôt.*à ce jour · après impôt/u);
+    expect(c.textContent).not.toMatch(/Résultat net/u);
     expect(c.textContent).toMatch(/Occupation sur l’année/u);
     expect(c.textContent).toMatch(/du 1ᵉʳ janvier au 10 juin/u);
     // « Capacité », plus « objectif » : les ouvrés moins le repos sont un plafond, pas un but (audit du 19/12).
@@ -292,7 +308,7 @@ describe('la composition du Pilote', () => {
     const disponible = screen.getByText('Disponible, à toi').closest('li');
     expect(disponible?.textContent?.replace(/\s/gu, '')).toMatch(/8[  .,]?500/u);
     // Le plafond de ce mois-ci : le versable, réserve gardée — écrit hors du repli.
-    expect(screen.getByText(/ce mois-ci, en gardant ta réserve de/u).textContent?.replace(/\s/gu, '')).toMatch(/7[  .,]?500/u);
+    expect(screen.getByText(/ce mois-ci, en gardant ta trésorerie de sécurité de/u).textContent?.replace(/\s/gu, '')).toMatch(/7[  .,]?500/u);
   });
 
   /*
@@ -335,7 +351,7 @@ describe('la composition du Pilote', () => {
   it('liste chaque provision, même à zéro', () => {
     semer({ soldeInitial: euros(10_000), soldeInitialAu: dateISO('2026-01-01') });
     render(<Pilote />);
-    for (const ligne of ['Impôt sur le revenu à mettre de côté', 'Cotisations URSSAF', 'TVA à reverser', 'CFE']) {
+    for (const ligne of ['Impôt sur le revenu à mettre de côté', 'Cotisations URSSAF', 'TVA due', 'CFE']) {
       expect(screen.getByText(ligne)).toBeTruthy();
     }
   });

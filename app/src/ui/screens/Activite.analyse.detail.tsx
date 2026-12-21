@@ -85,27 +85,36 @@ function Part({ montant, b }: { readonly montant: number; readonly b: BeneficeNe
   );
 }
 
-/** Le bénéfice se vérifie à la main : l'encaissé, moins chaque part. */
+/**
+ * Le bénéfice se vérifie à la main, dans l'ordre comptable (décision 38) :
+ * l'encaissé moins les charges de l'entreprise donne le bénéfice avant
+ * impôt ; moins l'impôt sur le revenu, ce qui reste. L'impôt glissé entre la
+ * CFP et la CFE, comme avant, en faisait une charge de l'entreprise — et le
+ * total n'avait qu'un nom pour deux mesures.
+ */
 function DetailBenefice({ b }: { readonly b: BeneficeNet }) {
   const c = b.composition;
-  const lignes: readonly (readonly [string, number | null])[] = [
-    ['Cotisations sociales', c.cotisations], ['Formation professionnelle', c.formation], ['Impôt', c.impot],
-    ['CFE', c.cfe], ['Dépenses', c.depenses]
+  const charges: readonly (readonly [string, number])[] = [
+    ['Cotisations sociales', c.cotisations], ['CFP', c.formation], ['CFE', c.cfe], ['Dépenses', c.depenses]
   ];
   return (
     <div className={st.detail}>
       <Part montant={c.benefice} b={b} />
       <dl className={st.equation}>
         <div><dt>Encaissé hors taxes</dt><dd><Montant>{eur(c.encaisse)}</Montant></dd></div>
-        {lignes.map(([nom, v]) => (
-          <div key={nom}><dt>− {nom}</dt><dd>{v === null ? 'avant impôt' : <Montant>{eur(v)}</Montant>}</dd></div>
+        {charges.map(([nom, v]) => (
+          <div key={nom}><dt>− {nom}</dt><dd><Montant>{eur(v)}</Montant></dd></div>
         ))}
-        <div className={st.totalEquation}><dt>= Résultat net</dt><dd><Montant>{eur(c.benefice)}</Montant></dd></div>
+        <div className={st.sousTotal}><dt>= Bénéfice avant impôt</dt><dd><Montant>{eur(c.beneficeAvantImpot)}</Montant></dd></div>
+        <div><dt>− Impôt sur le revenu</dt><dd>{c.impot === null ? 'non calculé' : <Montant>{eur(c.impot)}</Montant>}</dd></div>
+        {c.impot !== null && (
+          <div className={st.totalEquation}><dt>= Bénéfice après impôt</dt><dd><Montant>{eur(c.benefice)}</Montant></dd></div>
+        )}
       </dl>
       <p className={st.indication}>
-        Soit <Montant>{eur(c.benefice / b.mois)}</Montant> par mois sur {b.mois} mois. C’est de l’argent compté en
-        trésorerie, pas le bénéfice de ta déclaration&nbsp;: celui-là retire un abattement forfaitaire, pas tes vraies
-        charges.
+        Soit <Montant>{eur(c.benefice / b.mois)}</Montant> par mois {c.impot === null ? 'avant' : 'après'} impôt, sur{' '}
+        {b.mois} mois. Compté à l’encaissement. Pas ton revenu imposable&nbsp;: celui-là retire un abattement forfaitaire
+        au lieu de tes vraies charges.
       </p>
     </div>
   );
@@ -176,7 +185,7 @@ function DetailCotisations(
         </p>
       )}
       <div className={st.pied}>
-        <p className={st.indication}>Déclarées {periodicite}, à l’URSSAF, avec la formation.</p>
+        <p className={st.indication}>Déclarées {periodicite}, à l’URSSAF, avec la CFP.</p>
         <a className={st.plus} href="#/obligations">Voir dans Obligations</a>
       </div>
     </div>
@@ -204,7 +213,7 @@ function DetailFormation({ b }: { readonly b: BeneficeNet }) {
     <div className={st.detail}>
       <Part montant={b.composition.formation} b={b} />
       <p className={st.indication}>
-        La contribution à la formation professionnelle{t.statut === 'refuse' ? '' : <> — {taux(t.valeur.formation)} de
+        La CFP, contribution à la formation professionnelle{t.statut === 'refuse' ? '' : <> — {taux(t.valeur.formation)} de
         ce que tu encaisses</>} —, déclarée et payée à l’URSSAF avec tes cotisations. Elle te donne droit à des
         formations financées, à demander à ton fonds d’assurance formation.
       </p>
@@ -304,7 +313,11 @@ function DetailDepenses({ b }: { readonly b: BeneficeNet }) {
       <p className={st.indication}>
         {b.composition.encaisse > 0 && <>{pourcent(b.composition.depenses / b.composition.encaisse)} de tes{' '}
           <Montant>{eur(b.composition.encaisse)}</Montant> encaissés. </>}
-        Ce qu’elles t’ont coûté vraiment, {deMoisAMois(b.du, b.au)}, regroupées par poste.
+        {/* La règle des dépenses du glossaire (décision 38) : Achats compte le TTC
+            payé, le bénéfice le coût réel — chacun le dit, sinon deux totaux
+            différents pour les mêmes achats se lisent comme une erreur. */}
+        À leur coût réel, {deMoisAMois(b.du, b.au)}&nbsp;: le TTC payé, moins la TVA que tu récupères. Regroupées par
+        poste.
       </p>
       {postes.length === 0
         ? <p className={st.indication}>Aucune dépense payée sur la période.</p>
@@ -344,10 +357,16 @@ function DetailJournee() {
   const aujourdhui = dateDuJour();
   if (r.statut === 'refuse') return <p className={st.indication}>{r.motif}</p>;
   const j = r.valeur;
+  /* L'ordre de l'équation du bénéfice (décision 38) : les charges, le bénéfice
+     avant impôt, puis l'impôt sur le revenu et ce qui reste. */
   const colonne = (d: DecompositionDeJournee) => [
-    d.tjm, -d.cotisations, -d.formation, d.impot === null ? null : -d.impot, -d.cfe, -d.depenses, d.reste
+    d.tjm, -d.cotisations, -d.formation, -d.cfe, -d.depenses, d.avantImpot, d.impot === null ? null : -d.impot, d.reste
   ];
-  const noms = ['Ta journée, hors taxes', '− Cotisations', '− Formation', '− Impôt', '− CFE', '− Dépenses', '= Il te reste'];
+  const noms = [
+    'Ta journée, hors taxes', '− Cotisations', '− CFP', '− CFE', '− Dépenses', '= Bénéfice avant impôt',
+    '− Impôt sur le revenu', '= Bénéfice après impôt'
+  ];
+  const AVANT = 5;
   return (
     <div className={st.detail}>
       {j.missions.map((m) => (
@@ -362,13 +381,15 @@ function DetailJournee() {
                 {noms.map((nom, i) => {
                   const a = colonne(m.maintenant)[i];
                   const e = m.ensuite === null ? undefined : colonne(m.ensuite)[i];
-                  const cellule = (v: number | null | undefined) => (v === null ? 'avant impôt' : v === undefined ? null
+                  const cellule = (v: number | null | undefined) => (v === null ? 'non calculé' : v === undefined ? null
                     : <Montant>{eur(Math.abs(v))}</Montant>);
+                  // Le vert pour ce qui reste ; le bénéfice avant impôt en gras, sans lui.
+                  const classe = i === noms.length - 1 ? st.reste : i === AVANT ? st.sousTotal : '';
                   return (
                     <tr key={nom}>
-                      <th scope="row" className={i === noms.length - 1 ? st.reste : undefined}>{nom}</th>
-                      <td className={`${st.d} ${st.m} ${i === noms.length - 1 ? st.reste : ''}`}>{cellule(a)}</td>
-                      {m.ensuite !== null && <td className={`${st.d} ${st.m} ${i === noms.length - 1 ? st.reste : ''}`}>{cellule(e)}</td>}
+                      <th scope="row" className={classe || undefined}>{nom}</th>
+                      <td className={`${st.d} ${st.m} ${classe}`}>{cellule(a)}</td>
+                      {m.ensuite !== null && <td className={`${st.d} ${st.m} ${classe}`}>{cellule(e)}</td>}
                     </tr>
                   );
                 })}

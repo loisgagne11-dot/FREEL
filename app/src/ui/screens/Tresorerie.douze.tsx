@@ -176,7 +176,7 @@ function CarteCascade({ t }: { readonly t: TresorerieDouzeMois }) {
         </div>
         <div>
           <dt>
-            − Réserve de sécurité
+            − Trésorerie de sécurité
             {constituee < reserve && (
               <> <span className={tr.indication}>(constituée sur <Montant>{eur(reserve)}</Montant>)</span></>
             )}
@@ -205,7 +205,7 @@ function CarteCascade({ t }: { readonly t: TresorerieDouzeMois }) {
           {dispo < 0 ? (
             <>
               Ton disponible est <strong>négatif</strong>&nbsp;: le dû dépasse le solde de{' '}
-              <Montant>{eur(-dispo)}</Montant>. Il n’y a rien à te verser, et la réserve n’est pas constituée.
+              <Montant>{eur(-dispo)}</Montant>. Il n’y a rien à te verser, et ta trésorerie de sécurité n’est pas constituée.
             </>
           ) : (
             <>

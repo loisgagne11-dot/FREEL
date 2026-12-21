@@ -179,7 +179,7 @@ function ReservesEtVersements() {
           se fixer un plancher à 5 000 €. */}
       <Champ
         id={`${idChamp}-seuil`}
-        libelle="Réserve"
+        libelle="Trésorerie de sécurité"
         aide="Le montant que tu gardes sur le compte quoi qu’il arrive. Il est
               retiré du disponible pour obtenir ce que tu peux te verser, et
               c’est le plancher tracé sur tes courbes. Pour garder plus à chaque

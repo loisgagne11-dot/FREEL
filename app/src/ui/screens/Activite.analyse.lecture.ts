@@ -75,23 +75,25 @@ export function taux(r: number): string {
 /** « ≈ 33 900 € » : une projection se lit à la centaine, sinon elle passe pour un relevé. */
 export const centaine = (v: number): number => Math.round(v / 100) * 100;
 
-/** « cotisations 12,8 % avec l'ACRE, formation 0,2 %, impôt 2,2 % (versement libératoire) » */
+/** « cotisations 12,8 % avec l'ACRE, CFP 0,2 %, impôt sur le revenu 2,2 % (versement libératoire) » */
 export function lireLeTaux(t: TauxLegal): string {
-  const impot = t.impot === null ? 'avant impôt'
-    : `impôt ${taux(t.impot)} (${t.versementLiberatoire ? 'versement libératoire' : 'au barème, taux moyen de l’année'})`;
-  return `cotisations ${taux(t.cotisations)}${t.acre ? ' avec l’ACRE' : ''}, formation ${taux(t.formation)}, ${impot}`;
+  const impot = t.impot === null ? 'impôt sur le revenu non calculé'
+    : `impôt sur le revenu ${taux(t.impot)} (${t.versementLiberatoire ? 'versement libératoire' : 'au barème, taux moyen de l’année'})`;
+  return `cotisations ${taux(t.cotisations)}${t.acre ? ' avec l’ACRE' : ''}, CFP ${taux(t.formation)}, ${impot}`;
 }
 
 /**
- * « Sur 520 € : 67 € de cotisations, 1 € de formation, 11 € d'impôt, 11 € de
- * dépenses. » — la carte et le volet l'écrivent pareil.
+ * « Sur 520 € : 67 € de cotisations, 1 € de CFP, 11 € de dépenses, 11 €
+ * d'impôt sur le revenu. » — la carte et le volet l'écrivent pareil. Les
+ * charges d'abord, l'impôt sur le revenu à la fin : l'ordre du bénéfice
+ * (décision 38).
  */
 export function surUneJournee(d: DecompositionDeJournee): string {
   const morceaux = [
-    `${eur(d.cotisations)} de cotisations`, `${eur(d.formation)} de formation`,
-    ...(d.impot === null ? [] : [`${eur(d.impot)} d’impôt`]),
+    `${eur(d.cotisations)} de cotisations`, `${eur(d.formation)} de CFP`,
     ...(d.cfe > 0 ? [`${eur(d.cfe)} de CFE`] : []),
-    `${eur(d.depenses)} de dépenses`
+    `${eur(d.depenses)} de dépenses`,
+    ...(d.impot === null ? [] : [`${eur(d.impot)} d’impôt sur le revenu`])
   ];
   return `Sur ${eur(d.tjm)} : ${morceaux.join(', ')}.`;
 }

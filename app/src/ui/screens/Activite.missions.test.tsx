@@ -58,7 +58,7 @@ describe('le titre de l’onglet', () => {
     semer({ ...faitsVides(), missions: [mission({ id: 'a' }), mission({ id: 'b', fin: null })] });
     await ouvrirLOnglet();
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Couvert, sans date de fin.');
-    expect(tuile('Carnet signé')).toMatch(/Mission b \(sans date de fin\)/);
+    expect(tuile('Carnet de commandes')).toMatch(/Mission b \(sans date de fin\)/);
   });
 
   /* « Sans date de fin » une seule fois (lot 76) : le carnet compte ses
@@ -66,8 +66,8 @@ describe('le titre de l’onglet', () => {
   it('ne dit « Sans date de fin » qu’en fin de visibilité quand aucune mission n’a de fin', async () => {
     semer({ ...faitsVides(), missions: [mission({ id: 'a', fin: null }), mission({ id: 'b', fin: null })] });
     await ouvrirLOnglet();
-    expect(tuile('Carnet signé')).toMatch(/^Carnet signé2 missions/u);
-    expect(tuile('Carnet signé')).not.toMatch(/Sans date de fin/u);
+    expect(tuile('Carnet de commandes')).toMatch(/^Carnet de commandes2 missions/u);
+    expect(tuile('Carnet de commandes')).not.toMatch(/Sans date de fin/u);
     expect(tuile('Fin de visibilité')).toMatch(/Sans date de fin/u);
   });
 
@@ -75,7 +75,7 @@ describe('le titre de l’onglet', () => {
     semer({ ...faitsVides(), missions: [mission({ id: 'p', statut: 'prospect', joursCommandes: 25, probabilite: 90 })] });
     await ouvrirLOnglet();
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Rien de signé.');
-    expect(tuile('Carnet signé')).toMatch(/Aucune mission signée/);
+    expect(tuile('Carnet de commandes')).toMatch(/Aucune mission signée/);
   });
 });
 
@@ -86,8 +86,8 @@ describe('les trois tuiles, sur la démonstration', () => {
   it('comptent le carnet signé en jours et en euros, sans le prospect', async () => {
     semer(demonstration());
     await ouvrirLOnglet();
-    expect(tuile('Carnet signé')).toMatch(/23,5 jours/);
-    expect(tuile('Carnet signé')).toMatch(/11\s890\s€ qu’il te reste à produire/u);
+    expect(tuile('Carnet de commandes')).toMatch(/23,5 jours/);
+    expect(tuile('Carnet de commandes')).toMatch(/11\s890\s€ qu’il te reste à produire/u);
   });
 
   it('disent la fin de visibilité, à préparer dans son préavis', async () => {

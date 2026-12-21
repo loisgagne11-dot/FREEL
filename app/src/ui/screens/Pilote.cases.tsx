@@ -226,7 +226,7 @@ function CaseDouzeMois({ t }: { readonly t: TresorerieDouzeMois }) {
           <span key={v} className={styles.graduation} style={{ top: `${(y(v) / HAUT) * 120}px` }}>{enK(v)}</span>
         ))}
         {posAuj !== null && <span className={styles.pastilleAuj} style={{ left: `${posAuj}%` }}>auj.</span>}
-        <span className={styles.etiqReserve}>réserve <Montant>{eur(t.reserve)}</Montant></span>
+        <span className={styles.etiqReserve}>sécurité <Montant>{eur(t.reserve)}</Montant></span>
         {t.pointBas !== null && (
           <span className={styles.etiqBas}>point bas · <Montant>{eur(t.pointBas.montant)}</Montant> en {moisSeul(t.pointBas.mois)}</span>
         )}

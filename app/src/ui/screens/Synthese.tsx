@@ -10,6 +10,7 @@ import { Montant } from '../components/Montant';
 import { BarreRepartition, type PartRepartition } from '../components/BarreRepartition';
 import { dateLongue, eur, formaterJours, moisTexte } from '../format';
 import { useRoute } from '../useRoute';
+import { centaine } from './Activite.analyse.lecture';
 import { imprimerEnCalme } from './Synthese.impression';
 import st from './Synthese.module.css';
 
@@ -171,19 +172,27 @@ function CarteCaPrevu({ s }: { readonly s: ModeleSynthese }) {
 }
 
 /*
- * « Résultat net après impôt », et non plus « Il te reste, tout payé » (lot
- * 75, audit du 19/12) : le nom de ce nombre au Pilote, dans « Ton année », et
- * partout (lot 70, P2). Deux noms pour les mêmes 18 077 € se lisaient comme
- * deux mesures.
+ * « Bénéfice avant impôt », l'après-impôt dessous (décision 38, 21/12) : les
+ * deux nombres de « Ton année » et du héros de l'Analyse, dans le même ordre.
+ * Le « par mois » des mois entiers se dit après impôt — ce qu'on compare à
+ * son besoin ; le projeté au 31/12, avant impôt, comme le chiffre de tête, et
+ * à la centaine comme au Pilote. Avant : « Résultat net après impôt » (lot
+ * 75), qui devenait « avant impôt » sans parts fiscales — deux mesures sous
+ * un nom.
  */
 function CarteReste({ s }: { readonly s: ModeleSynthese }) {
   const r = s.resteADate;
   const avantImpot = r.statut !== 'refuse' && r.valeur.avantImpot !== null;
   return (
-    <Reponse titre={avantImpot ? 'Résultat net avant impôt' : 'Résultat net après impôt'}>
+    <Reponse titre="Bénéfice avant impôt">
       {r.statut === 'refuse' ? <Motif>{r.motif}</Motif> : (
         <>
-          <p className={`${st.v} ${st.vert}`}><Montant>{eur(r.valeur.composition.benefice)}</Montant></p>
+          <p className={st.v}><Montant>{eur(r.valeur.composition.beneficeAvantImpot)}</Montant></p>
+          {!avantImpot && (
+            <p className={st.p}>
+              Après impôt sur le revenu&nbsp;: <b className={st.apres}><Montant>{eur(r.valeur.composition.benefice)}</Montant></b>
+            </p>
+          )}
           <p className={st.p}>
             {s.parMoisAnnee.statut === 'refuse'
               ? s.parMoisAnnee.motif
@@ -194,9 +203,9 @@ function CarteReste({ s }: { readonly s: ModeleSynthese }) {
                  courent avant ses encaissements. Au 15 décembre du jeu d'essai,
                  la carte affichait 44 324 € « dont janvier à novembre :
                  44 538 € », une partie plus grande que son tout (lot 72). */
-              : <>sur les mois entiers, {nomDuMois(s.parMoisAnnee.valeur.benefice.du)} à {nomDuMois(s.parMoisAnnee.valeur.benefice.au)}&nbsp;: <Montant>{eur(s.parMoisAnnee.valeur.benefice.composition.benefice)}</Montant>, soit <Montant>{eur(s.parMoisAnnee.valeur.parMois)}</Montant> par mois sur {s.parMoisAnnee.valeur.benefice.mois} mois{porteLeLosange(s.parMoisAnnee) && <> <Estime /></>}</>}
+              : <>sur les mois entiers, {nomDuMois(s.parMoisAnnee.valeur.benefice.du)} à {nomDuMois(s.parMoisAnnee.valeur.benefice.au)}&nbsp;: <Montant>{eur(s.parMoisAnnee.valeur.benefice.composition.benefice)}</Montant> {avantImpot ? 'avant' : 'après'} impôt, soit <Montant>{eur(s.parMoisAnnee.valeur.parMois)}</Montant> par mois sur {s.parMoisAnnee.valeur.benefice.mois} mois{porteLeLosange(s.parMoisAnnee) && <> <Estime /></>}</>}
             {s.projete.statut !== 'refuse' && (
-              <> · ≈&nbsp;<Montant>{eur(s.projete.valeur.composition.benefice)}</Montant> projetés au 31/12 <Estime /></>
+              <> · ≈&nbsp;<Montant>{eur(centaine(s.projete.valeur.composition.beneficeAvantImpot))}</Montant> avant impôt projetés au 31/12 <Estime /></>
             )}
           </p>
           {r.valeur.avantImpot !== null && <Motif>{r.valeur.avantImpot}</Motif>}
@@ -351,7 +360,7 @@ function CarteFutur({ s }: { readonly s: ModeleSynthese }) {
   return (
     <Carte titre="Le futur signé">
       <div className={st.li}>
-        <span>Carnet signé</span>
+        <span>Carnet de commandes</span>
         <b>{formaterJours(s.carnet.jours)}&nbsp;j · <Montant>{eur(s.carnet.euros)}</Montant></b>
       </div>
       {(s.carnet.sansTarif.length > 0 || s.carnet.sansFinFixee.length > 0) && (
@@ -463,12 +472,21 @@ function LigneAnnee({ l }: { readonly l: LigneDesAnnees }) {
   return (
     <tr className={l.nature === 'vision' ? st.total : undefined}>
       <th scope="row">{libelleDeLaLigne(l)}</th>
-      {r.statut === 'refuse' ? <td colSpan={4} className={st.motifCellule}>{r.motif}</td> : (
+      {r.statut === 'refuse' ? <td colSpan={5} className={st.motifCellule}>{r.motif}</td> : (
         <>
           <td>{r.valeur.benefice.mois}</td>
           <td>{environ}<Montant>{eur(r.valeur.benefice.composition.encaisse)}</Montant></td>
-          <td>{environ}<Montant>{eur(r.valeur.benefice.composition.benefice)}</Montant></td>
-          <td>{environ}<Montant>{eur(r.valeur.parMois)}</Montant>{l.nature !== 'projete' && porteLeLosange(r) && <> <span className={st.estime}>◇</span></>}</td>
+          <td>{environ}<Montant>{eur(r.valeur.benefice.composition.beneficeAvantImpot)}</Montant></td>
+          {/* Sans impôt calculable, l'après-impôt et son « par mois » se taisent :
+              le même nombre sous la colonne « Après impôt » aurait menti. */}
+          {r.valeur.benefice.composition.impot === null
+            ? <td colSpan={2} className={st.motifCellule}>impôt sur le revenu non calculé</td>
+            : (
+              <>
+                <td>{environ}<Montant>{eur(r.valeur.benefice.composition.benefice)}</Montant></td>
+                <td>{environ}<Montant>{eur(r.valeur.parMois)}</Montant>{l.nature !== 'projete' && porteLeLosange(r) && <> <span className={st.estime}>◇</span></>}</td>
+              </>
+            )}
         </>
       )}
     </tr>
@@ -477,7 +495,16 @@ function LigneAnnee({ l }: { readonly l: LigneDesAnnees }) {
 
 function CarteDeuxAns({ s }: { readonly s: ModeleSynthese }) {
   const lus = s.moisReels.filter((m) => m.resultat.statut !== 'refuse')
-    .map((m) => ({ mois: m.mois, montant: m.resultat.statut === 'refuse' ? 0 : m.resultat.valeur.composition.benefice, estime: m.auBareme || m.resultat.statut === 'hypothese' }));
+    .map((m) => ({
+      mois: m.mois,
+      montant: m.resultat.statut === 'refuse' ? 0 : m.resultat.valeur.composition.benefice,
+      sansImpot: m.resultat.statut !== 'refuse' && m.resultat.valeur.composition.impot === null,
+      estime: m.auBareme || m.resultat.statut === 'hypothese'
+    }));
+  /* Le nom des barres dit ce qu'elles comptent : sans impôt calculable, le
+     reste d'un mois est son bénéfice AVANT impôt (décision 38). */
+  const nomDesBarres = lus.every((m) => !m.sansImpot) ? 'Bénéfice après impôt'
+    : lus.every((m) => m.sansImpot) ? 'Bénéfice avant impôt' : 'Bénéfice, après impôt quand il se calcule';
   const plus = Math.max(1, ...lus.map((m) => m.montant));
   const bas = lus.reduce<(typeof lus)[number] | null>((b, m) => (b === null || m.montant < b.montant ? m : b), null);
   const moyenne = s.moyenneReelle;
@@ -485,13 +512,15 @@ function CarteDeuxAns({ s }: { readonly s: ModeleSynthese }) {
   return (
     <Carte titre="Sur deux ans — ce que ton activité te dégage" classe={st.large}>
       <p className={st.note}>
-        Chaque période, son chiffre d’affaires, son résultat net après impôt, et ce que cela fait par mois — sur des mois
-        entiers. Le réel d’abord, le prévu ensuite, toujours dit comme tel.
+        Chaque période, son chiffre d’affaires, son bénéfice avant puis après impôt sur le revenu, et ce que
+        l’après-impôt fait par mois — sur des mois entiers. Le réel d’abord, le prévu ensuite, toujours dit comme tel.
       </p>
       <div className={st.defile}>
         <table className={st.table}>
+          {/* Décision 38 : les deux bénéfices côte à côte, l'avant-impôt d'abord —
+              une seule colonne « résultat net » laissait la banque deviner lequel. */}
           <thead>
-            <tr><th scope="col">Période</th><th scope="col">Mois</th><th scope="col">CA HT</th><th scope="col">Résultat net après impôt</th><th scope="col">Par mois</th></tr>
+            <tr><th scope="col">Période</th><th scope="col">Mois</th><th scope="col">CA HT</th><th scope="col">Bénéfice avant impôt</th><th scope="col">Après impôt</th><th scope="col">Par mois</th></tr>
           </thead>
           <tbody>{s.annees.map((l) => <LigneAnnee key={`${l.nature}-${l.annee}`} l={l} />)}</tbody>
         </table>
@@ -499,9 +528,9 @@ function CarteDeuxAns({ s }: { readonly s: ModeleSynthese }) {
 
       <div className={st.g2bas}>
         <div>
-          <p className={st.lab}>Ce qui reste chaque mois, tout payé — {lus.length} mois{unEstime && <> <span className={st.estime}>◇</span></>}</p>
+          <p className={st.lab}>{nomDesBarres}, mois par mois — {lus.length} mois{unEstime && <> <span className={st.estime}>◇</span></>}</p>
           {lus.length === 0 ? <Motif>Pas encore un mois entier d’activité.</Motif> : (
-            <div className={`${st.barres} ${st.barresBas}`} role="img" aria-label="Ce qui reste chaque mois, tout payé, sur les mois entiers">
+            <div className={`${st.barres} ${st.barresBas}`} role="img" aria-label={`${nomDesBarres}, chaque mois entier`}>
               {moyenne.statut !== 'refuse' && moyenne.valeur.parMois > 0 && (
                 <div className={st.zoneMoyenne} aria-hidden="true">
                   <span className={st.moyenne} style={{ bottom: `${(moyenne.valeur.parMois / plus) * 100}%` }} />

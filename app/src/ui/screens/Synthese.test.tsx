@@ -47,21 +47,39 @@ describe('la Synthèse, sur la démonstration au 10 juin', () => {
   });
 
   /*
-   * Un nom par notion (lot 70, P2 ; lot 75) : le résultat de la carte est
-   * celui que « Ton année » appelle « Résultat net après impôt » ; et ce que
-   * tu peux te verser se compte en mois de ton besoin, sa base dite.
+   * Un nom par notion (lot 70, P2 ; décision 38) : la carte dit le bénéfice
+   * avant impôt, puis après impôt sur le revenu, comme « Ton année » ; et ce
+   * que tu peux te verser se compte en mois de ton besoin, sa base dite.
    */
-  it('nomme le résultat comme le Pilote, et dit la base des mois de besoin', () => {
+  it('nomme le bénéfice comme le Pilote, avant puis après impôt, et dit la base des mois de besoin', () => {
     render(<Synthese />);
-    expect(screen.getByRole('heading', { name: 'Résultat net après impôt' })).toBeTruthy();
-    expect(texte()).not.toMatch(/Il te reste|De quoi tenir/u);
+    const carte = screen.getByRole('heading', { name: 'Bénéfice avant impôt' }).closest('section') as HTMLElement;
+    expect((carte.textContent ?? '').replace(/\s+/gu, ' ')).toMatch(/Bénéfice avant impôt ?18 577 € ?Après impôt sur le revenu : 18 077 €/u);
+    expect(texte()).not.toMatch(/Il te reste|De quoi tenir|Résultat net/u);
     expect(texte()).toMatch(/Tu peux te verser\s*\d+(,\d+)? mois de ton besoin/u);
+  });
+
+  /*
+   * Décision 38 : le tableau des années porte les deux bénéfices, l'avant-impôt
+   * d'abord ; le « par mois » est celui de l'après-impôt. Une seule colonne
+   * « résultat net » laissait deviner lequel ; les permuter fait tomber ce test.
+   */
+  it('tabule le bénéfice avant impôt, puis après impôt et son par mois', () => {
+    render(<Synthese />);
+    const ligne = screen.getByRole('rowheader', { name: '2026 — réel, janvier à mai' }).closest('tr') as HTMLElement;
+    const table = ligne.closest('table') as HTMLElement;
+    expect([...table.querySelectorAll('thead th')].map((th) => th.textContent))
+      .toEqual(['Période', 'Mois', 'CA HT', 'Bénéfice avant impôt', 'Après impôt', 'Par mois']);
+    const cellules = [...ligne.children].map((td) => (td.textContent ?? '').replace(/\s+/gu, ' ').trim());
+    expect(cellules[4]).toBe('15 125 €');
+    expect(cellules[5]).toBe('3 025 €');
+    expect(Number(cellules[3]?.replace(/\D/gu, ''))).toBeGreaterThan(15_125);
   });
 
   /* Le « par mois » de la carte et du tableau est celui des mois entiers : janvier à mai. */
   it('dit le résultat par mois sur cinq mois entiers, et nomme ces mois', () => {
     render(<Synthese />);
-    expect(texte()).toMatch(/sur les mois entiers, janvier à mai : 15 125 €, soit 3 025 € par mois sur 5 mois/u);
+    expect(texte()).toMatch(/sur les mois entiers, janvier à mai : 15 125 € après impôt, soit 3 025 € par mois sur 5 mois/u);
     expect(screen.getByRole('rowheader', { name: '2026 — réel, janvier à mai' })).toBeTruthy();
   });
 
@@ -156,7 +174,8 @@ describe('la Synthèse du jeu d’essai au 15 décembre', () => {
     useFaits.setState({ faits: chargerJeu() });
     render(<Synthese />);
     expect(texte()).not.toMatch(/dont janvier/u);
-    expect(texte()).toMatch(/44 324 €\s*sur les mois entiers, janvier à novembre : 44 538 €, soit 4 049 € par mois sur 11 mois/u);
+    // Décision 38 : le bénéfice avant impôt en tête, l'après-impôt dessous, puis les mois entiers après impôt.
+    expect(texte()).toMatch(/54 589 €\s*Après impôt sur le revenu : 44 324 €\s*sur les mois entiers, janvier à novembre : 44 538 € après impôt, soit 4 049 € par mois sur 11 mois/u);
   });
 
   /* Audit du 19/12 : « Seuil de TVA · 193 % ». Passé la franchise, la jauge
