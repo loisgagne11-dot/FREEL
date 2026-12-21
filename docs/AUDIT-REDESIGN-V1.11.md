@@ -2242,3 +2242,9 @@ Notes pour le prochain contrôleur : la scène `tvaFixee` (et `declarerRefus`) t
 | Écran | Ce qui change à l'écran | Maquette |
 |---|---|---|
 | Pilote › À toi sur la facture reçue (nouvelle carte) | Sous « À faire » et « Te verser » : le chiffre, la facture, si le compte le couvre ; à droite la barre et l'équation. Plusieurs factures : le total, une ligne par facture qui s'ouvre. Aucune ce mois-ci : une phrase | `mouvements.html`, 3 ; écart voulu : toute la largeur en deux colonnes, la colonne du héros creusait 500 px de vide sous « À faire » |
+
+## 21/12 — Lot 83, un virement perso qui comprend de l'impôt
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Trésorerie › Relevé, une ligne ; Analyse › Rémunération, détail d'un mois | « Versement à moi, impôt compris » et « Il comprend de l'impôt » ouvrent la part et l'année ; la ligne se lit « Pour toi 2 400 €, et 600 € d'impôt (revenus de 2026) » et se corrige. « Mis de côté pour l'impôt » est parti : c'est une part, qui peut être tout le virement | `mouvements.html`, 2 ; écarts voulus : « Ton dû baisse de » porte le montant calculé et non la part, la planche avait tort dès qu'un acompte est payé ; pas de case à cocher, le bouton qui ouvre dit la même chose |

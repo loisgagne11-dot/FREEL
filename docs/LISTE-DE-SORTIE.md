@@ -194,17 +194,15 @@ fin d'année ; la planche acceptée par « Coder la carte »).
 | Le compte ne suit pas : dit à côté, sans changer le chiffre, dès que le disponible est sous la part (et pas seulement sous zéro : un disponible de 1 000 € ne couvre pas 3 957 €) | ✅ testé |
 | **Question au propriétaire** : le héros écrit « Tu peux te verser jusqu'à 5 750 € ce mois-ci » juste au-dessus. Deux montants pour « ce mois-ci » : garder cette phrase, ou la reformuler ? | ◻ attend sa réponse |
 
-**Demandé, à trancher sur planche** (`docs/design/direction/mouvements.html`) —
-des définitions à changer, pas des défauts :
+**Fait au lot 83 (#434).**
 
-- « Tu peux te verser … ce mois-ci » : le versable est celui de tout le compte
-  (glossaire). Le propriétaire veut **sa part sur la facture reçue**, pas la
-  balance du mois. Ce qu'une facture oblige à mettre de côté = le dû avec
-  elle, moins le dû sans elle. Le compte qui ne le couvre pas se dit à côté,
-  sans changer le chiffre ;
-- un virement vers le compte perso **qui comprend de l'impôt**, et de quel
-  exercice (`virementsImpotDe` le range par la date : limite écrite) ;
-- les règles de classement, les repas et leur photo, la courbe du prévu.
+| Ligne | État |
+|---|---|
+| **Un virement perso dit sa part d'impôt et l'année qu'elle règle** (schéma 39) ; le motif « impôt » se convertit sans changer un total | ✅ testé |
+| « Ton dû baisse de » : calculé. La planche disait « d'autant », faux quand les acomptes de l'année sont payés | ✅ testé |
+| Un acompte prélevé sur le compte pro garde son candidat au relevé, même l'année où un virement comprend de l'impôt (limite laissée au lot 81, levée) | ✅ testé |
+| Douze mutations, toutes tuées | ✅ |
+| Vu et laissé : un versement **saisi à la main**, sans relevé, ne porte pas de part d'impôt | ◻ |
 
 **Reste, dans l'ordre :**
 
@@ -272,8 +270,7 @@ Les défauts prouvés pour la décision 41, sans attendre la planche (#430).
 - une vieille échéance impayée avertit sur tout débit de même montant : elle
   avertit, elle n'interdit pas ;
 - l'année où un virement « pour l'impôt » existe, un acompte prélevé sur le
-  compte pro n'a pas de candidat (l'impôt y est réputé payé du compte perso) :
-  « Mis de côté pour l'impôt » est alors le geste qui donne le bon chiffre ;
+  compte pro n'avait pas de candidat : levé au lot 83 ;
 - au téléphone, le détail d'un mois du flux cache la colonne des montants
   derrière un défilement (d'avant ce lot).
 

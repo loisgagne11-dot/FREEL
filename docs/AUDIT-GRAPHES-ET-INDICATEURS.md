@@ -1825,3 +1825,14 @@ Relevé sur le jeu d'essai au 30/11.
 |---|---|---|---|
 | À toi sur la facture reçue (Pilote) | Absent : seul le compte entier se lisait | **3 957 €** sur 8 640 € reçus : − 1 440 € de TVA, − 1 858 € d'URSSAF et CFP, − 1 385 € d'impôt | `facturesRecuesDuMois` : `etatPilote` avec la facture, moins `etatPilote` sans elle |
 | Impôt qu'une facture ajoute | Absent | **1 385 €**, à ne pas confondre avec l'impôt du mois dans l'Analyse (taux moyen de l'année) : deux noms au glossaire | la même |
+
+## Lot 83 — Un virement perso qui comprend de l'impôt (21/12)
+
+Exemple : 3 000 € virés le 27/11 au jeu d'essai, dont 600 € pour l'impôt 2026.
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| Versé (Trésorerie, Analyse, flux) | 3 000 €, ou 0 € si tout était classé impôt | **2 400 €** | `partsDuVirement`, lu par `remunerationDuMois` |
+| Impôt mis de côté (flux du mois) | 0 € ou 3 000 € | **600 €** | `partsDuVirement` |
+| Impôt déjà mis de côté pour une année | Rangé par la date du virement | Rangé par **l'année choisie** | `virementsImpotDe` |
+| « Ton dû baisse de » (à la saisie) | Absent | Le dû sans la part, moins le dû avec elle | `baisseDuDu`, sur `etatPilote` |
