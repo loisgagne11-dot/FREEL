@@ -116,6 +116,24 @@ quatre thèmes (`verifier:contraste`). À soumettre au propriétaire sur capture
 légende détachée quand un libellé direct tient, plus de quatre séries par
 graphique.
 
+## Le texte derrière un « i »
+
+Demande du propriétaire (21/12/2026), pour **tous les écrans** : ce qu'on relit
+chaque matin sans l'apprendre fatigue l'œil et cache les chiffres.
+
+| Reste visible | Passe derrière le « i » |
+|---|---|
+| Le chiffre, son nom, sa date ou son unité | Une définition, une règle de calcul |
+| Un état ou une alerte, en quelques mots : « Estimé », « rien en retard », « 47 € à classer » | Pourquoi cet état, ce qu'il change |
+| Ce qu'il faut faire, et le bouton qui le fait | Toute explication de plus de 70 caractères |
+
+- Un seul « i » par carte, à droite de son titre : rond de 20 px, cible de 44 px.
+- Il s'ouvre au clic et au clavier, dans le flux sous le titre, jamais au survol
+  seul : c'est `Info.tsx`, qui existe déjà.
+- Une alerte ne se cache jamais derrière un « i », et un total retombe juste sans
+  avoir à l'ouvrir.
+- Les autres écrans y passent dans un lot à part, une fois la planche validée.
+
 ## Téléphone (décision 19)
 
 Tout écran se livre à 390 px. La maquette `pilote-telephone.html` fixe la règle :
