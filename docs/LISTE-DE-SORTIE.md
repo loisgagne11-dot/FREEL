@@ -248,7 +248,7 @@ Les défauts prouvés pour la décision 41, sans attendre la planche (#430).
 | **Le flux du mois dit les débits à classer**, nombre et montant, hors des totaux ; le solde ne change pas | ✅ testé |
 | **Un acompte d'impôt que le relevé pro porte** reste compté quand un virement « pour l'impôt » existe la même année : lié, il serait sinon sorti du solde des deux côtés | ✅ testé |
 | **Le jeu d'essai porte un vrai relevé** : 42 lignes, solde inchangé ; cinq débits à trancher. Deux tests changent, expliqués dans le commit | ✅ |
-| Dix-sept mutations, toutes tuées | ✅ |
+| Captures relues (jeu d'essai et démonstration, bureau et 390 px) : Relevé, Achats, Trésorerie, Pilote au 15 décembre — la CFE y reste troisième. Corrigés à la vue : un lien qui creusait sa phrase, un bouton coupé au téléphone, un titre faux. `npm run verifier` vert (291 fichiers, 4 527 tests) ; dix-sept mutations, toutes tuées ; entrée 74,3 / 80 Ko, écran différé le plus lourd 39,3 / 40 Ko | ✅ |
 
 **Vu et laissé** :
 
