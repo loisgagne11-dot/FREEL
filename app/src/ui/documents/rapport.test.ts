@@ -48,6 +48,9 @@ describe('le rapport de synthèse en PDF (lot 66)', () => {
    * charges de l'entreprise —, puis après impôt sur le revenu, la ligne que
    * la décision 30 demandait. Une ligne unique changeait de sens selon que
    * l'impôt se calcule ; inverser les deux valeurs fait tomber ce test.
+   * Décision 39 : le tableau garde l'ordre du calcul, mais le gras — le
+   * chiffre de tête — est l'après-impôt ; le rendre à l'avant-impôt le fait
+   * tomber.
    */
   it('donne le bénéfice avant impôt, puis après impôt sur le revenu', () => {
     const r = rapportDeSynthese(ESSAI, p, JUIN);
@@ -56,8 +59,9 @@ describe('le rapport de synthèse en PDF (lot 66)', () => {
     const lignes = modele.blocs[0]?.lignes ?? [];
     const i = lignes.findIndex((l) => l.libelle.startsWith('Bénéfice avant impôt'));
     expect(i).toBeGreaterThan(0);
-    expect(lignes[i]).toMatchObject({ valeur: eurDuModele(c.beneficeAvantImpot), gras: true });
-    expect(lignes[i + 1]).toMatchObject({ libelle: 'Bénéfice après impôt sur le revenu', valeur: eurDuModele(c.benefice) });
+    expect(lignes[i]).toMatchObject({ valeur: eurDuModele(c.beneficeAvantImpot) });
+    expect(lignes[i]?.gras).toBeFalsy();
+    expect(lignes[i + 1]).toMatchObject({ libelle: 'Bénéfice après impôt sur le revenu', valeur: eurDuModele(c.benefice), gras: true });
     expect(c.beneficeAvantImpot - c.benefice).toBeCloseTo(c.impot ?? Number.NaN, 2);
     expect(lignes.some((l) => /Bénéfice net|Résultat net/u.test(l.libelle))).toBe(false);
   });

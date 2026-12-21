@@ -13,8 +13,9 @@
 .pilule:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 @media (max-width: 760px) { .pilule { min-height: 44px; } }
 .v { margin: 4px 0 0; font-family: var(--mono); font-size: 19px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--text); }
-/* L'après-impôt dans la note : le vert de la part « à toi », en chasse fixe (décision 38). */
-.apres { font-family: var(--mono); font-weight: 600; color: var(--green); white-space: nowrap; }
+/* L'avant-impôt dans la note, en chasse fixe et sans le vert : le vert est la
+   part « à toi », l'après-impôt, et l'avant-impôt doit encore payer l'impôt (décision 39). */
+.montant { font-family: var(--mono); font-weight: 600; color: var(--text); white-space: nowrap; }
 .base { margin-left: 4px; font-family: "Hanken Grotesk", system-ui, sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0; color: var(--muted); }
 .note { margin: 2px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
 .estime { color: var(--chip-warn); font-weight: 600; white-space: nowrap; }

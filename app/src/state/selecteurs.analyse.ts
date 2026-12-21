@@ -336,6 +336,52 @@ export function anneesDuBenefice(faits: Faits, maintenant: Date = new Date()): r
   return Array.from({ length: courante - depuis + 1 }, (_, i) => depuis + i);
 }
 
+export interface ParMois {
+  readonly benefice: BeneficeNet;
+  readonly parMois: Euros;
+  /**
+   * L'impôt au barème y est la part d'un impôt annuel (le taux de l'année ×
+   * l'encaissé) : le résultat d'un mois au barème est une répartition, et
+   * porte ◇ même quand le statut est `publie`.
+   */
+  readonly auBareme: boolean;
+}
+
+/**
+ * Le résultat de `du` à `au` ramené au mois, sur des mois ENTIERS.
+ *
+ * Le mois en cours n'en est jamais : au 10 juin, il n'a ni ses encaissements
+ * ni ses dépenses. La maquette divisait 18 077 € par six mois (3 013 €) dans
+ * une carte et par 5,3 dans son tableau — deux « par mois » pour la même
+ * année, et aucun juste. Le numérateur et le diviseur viennent du même objet
+ * (`beneficeNetEntre(...).mois`) : ils ne peuvent pas désigner deux périodes.
+ *
+ * Lot 78 : l'Analyse divisait l'année par douze, décembre entamé compté
+ * entier (3 694 € au 15/12 sur le jeu d'essai), la Synthèse par onze mois
+ * entiers (4 049 €) — deux « par mois » pour la même année. Une règle, ici.
+ *
+ * Le mois de création compte comme les autres : c'est la règle du mois
+ * ordinaire (`moisDUnMoisOrdinaire`), que la page ne redéfinit pas.
+ */
+export function resultatParMoisEntier(
+  faits: Faits, du: Mois, maintenant: Date
+): Resolution<ParMois> {
+  const au = decalerMois(moisCourant(maintenant), -1);
+  if (au < du) {
+    return { statut: 'refuse', motif: 'Pas encore un mois entier sur cette période : le résultat par mois se lira le mois prochain.' };
+  }
+  return resultatParMois(faits, du, au, maintenant);
+}
+
+/** Le résultat de `du` à `au`, mois que l'appelant garantit entiers, ramené au mois. */
+export function resultatParMois(faits: Faits, du: Mois, au: Mois, maintenant: Date): Resolution<ParMois> {
+  const r = beneficeNetEntre(faits, du, au, maintenant);
+  if (r.statut === 'refuse') return r;
+  const auBareme = recettesEncaissees(faits)
+    .some((x) => x.encaisseeLe.slice(0, 7) >= du && x.encaisseeLe.slice(0, 7) <= au && !vlAu(faits, x.encaisseeLe.slice(0, 7) as Mois));
+  return { ...r, valeur: { benefice: r.valeur, parMois: euros(r.valeur.composition.benefice / r.valeur.mois), auBareme } };
+}
+
 /* ─────────────────────────────────────────────────────────────────────────
    Le bénéfice projeté au 31 décembre
    ───────────────────────────────────────────────────────────────────────── */

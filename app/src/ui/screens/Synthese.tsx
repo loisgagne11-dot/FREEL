@@ -172,27 +172,22 @@ function CarteCaPrevu({ s }: { readonly s: ModeleSynthese }) {
 }
 
 /*
- * « Bénéfice avant impôt », l'après-impôt dessous (décision 38, 21/12) : les
- * deux nombres de « Ton année » et du héros de l'Analyse, dans le même ordre.
- * Le « par mois » des mois entiers se dit après impôt — ce qu'on compare à
- * son besoin ; le projeté au 31/12, avant impôt, comme le chiffre de tête, et
- * à la centaine comme au Pilote. Avant : « Résultat net après impôt » (lot
- * 75), qui devenait « avant impôt » sans parts fiscales — deux mesures sous
- * un nom.
+ * « Bénéfice après impôt », l'avant-impôt dessous (décision 39, 21/12 — le
+ * propriétaire : « Après impôt en tête ») : les deux nombres de « Ton année »
+ * et du héros de l'Analyse, dans le même ordre. Le « par mois » des mois
+ * entiers se dit après impôt — ce qu'on compare à son besoin —, et le projeté
+ * au 31/12 aussi, à la centaine comme au Pilote. Sans impôt calculable, le
+ * titre dit « avant impôt » : il nomme le nombre affiché (décision 38 : deux
+ * mesures sous un seul nom se lisaient comme une).
  */
 function CarteReste({ s }: { readonly s: ModeleSynthese }) {
   const r = s.resteADate;
   const avantImpot = r.statut !== 'refuse' && r.valeur.avantImpot !== null;
   return (
-    <Reponse titre="Bénéfice avant impôt">
+    <Reponse titre={avantImpot ? 'Bénéfice avant impôt' : 'Bénéfice après impôt'}>
       {r.statut === 'refuse' ? <Motif>{r.motif}</Motif> : (
         <>
-          <p className={st.v}><Montant>{eur(r.valeur.composition.beneficeAvantImpot)}</Montant></p>
-          {!avantImpot && (
-            <p className={st.p}>
-              Après impôt sur le revenu&nbsp;: <b className={st.apres}><Montant>{eur(r.valeur.composition.benefice)}</Montant></b>
-            </p>
-          )}
+          <p className={st.v}><Montant>{eur(r.valeur.composition.benefice)}</Montant></p>
           <p className={st.p}>
             {s.parMoisAnnee.statut === 'refuse'
               ? s.parMoisAnnee.motif
@@ -205,9 +200,16 @@ function CarteReste({ s }: { readonly s: ModeleSynthese }) {
                  44 538 € », une partie plus grande que son tout (lot 72). */
               : <>sur les mois entiers, {nomDuMois(s.parMoisAnnee.valeur.benefice.du)} à {nomDuMois(s.parMoisAnnee.valeur.benefice.au)}&nbsp;: <Montant>{eur(s.parMoisAnnee.valeur.benefice.composition.benefice)}</Montant> {avantImpot ? 'avant' : 'après'} impôt, soit <Montant>{eur(s.parMoisAnnee.valeur.parMois)}</Montant> par mois sur {s.parMoisAnnee.valeur.benefice.mois} mois{porteLeLosange(s.parMoisAnnee) && <> <Estime /></>}</>}
             {s.projete.statut !== 'refuse' && (
-              <> · ≈&nbsp;<Montant>{eur(centaine(s.projete.valeur.composition.beneficeAvantImpot))}</Montant> avant impôt projetés au 31/12 <Estime /></>
+              <> · ≈&nbsp;<Montant>{eur(centaine(s.projete.valeur.composition.benefice))}</Montant> {s.projete.valeur.composition.impot === null ? 'avant' : 'après'} impôt projetés au 31/12 <Estime /></>
             )}
           </p>
+          {/* Après le « par mois », qui suit le chiffre dont il est tiré : au-dessus,
+              « Avant impôt : 54 589 € » s'intercalait entre 44 324 € et son par mois. */}
+          {!avantImpot && (
+            <p className={st.p}>
+              Avant impôt sur le revenu&nbsp;: <b className={st.montant}><Montant>{eur(r.valeur.composition.beneficeAvantImpot)}</Montant></b>
+            </p>
+          )}
           {r.valeur.avantImpot !== null && <Motif>{r.valeur.avantImpot}</Motif>}
           {r.statut === 'hypothese' && r.valeur.avantImpot === null && <p className={st.p}><Estime /> {r.source}</p>}
         </>
@@ -469,6 +471,10 @@ function LigneAnnee({ l }: { readonly l: LigneDesAnnees }) {
   // Espace fine insécable : le « ≈ » colle à son montant, et la colonne garde
   // les quelques pixels qui manquaient au téléphone.
   const environ = l.nature === 'projete' ? '≈\u202f' : '';
+  /* Un bénéfice projeté s'arrondit à la centaine, comme au Pilote et dans
+     l'Analyse (lot 78) : « ≈ 48 538 € » ici, « ≈ 48 500 € » là, pour le
+     même calcul, laissaient croire à deux projections. */
+  const benef = (v: number): number => (l.nature === 'projete' ? centaine(v) : v);
   return (
     <tr className={l.nature === 'vision' ? st.total : undefined}>
       <th scope="row">{libelleDeLaLigne(l)}</th>
@@ -476,14 +482,14 @@ function LigneAnnee({ l }: { readonly l: LigneDesAnnees }) {
         <>
           <td>{r.valeur.benefice.mois}</td>
           <td>{environ}<Montant>{eur(r.valeur.benefice.composition.encaisse)}</Montant></td>
-          <td>{environ}<Montant>{eur(r.valeur.benefice.composition.beneficeAvantImpot)}</Montant></td>
+          <td>{environ}<Montant>{eur(benef(r.valeur.benefice.composition.beneficeAvantImpot))}</Montant></td>
           {/* Sans impôt calculable, l'après-impôt et son « par mois » se taisent :
               le même nombre sous la colonne « Après impôt » aurait menti. */}
           {r.valeur.benefice.composition.impot === null
             ? <td colSpan={2} className={st.motifCellule}>impôt sur le revenu non calculé</td>
             : (
               <>
-                <td>{environ}<Montant>{eur(r.valeur.benefice.composition.benefice)}</Montant></td>
+                <td>{environ}<Montant>{eur(benef(r.valeur.benefice.composition.benefice))}</Montant></td>
                 <td>{environ}<Montant>{eur(r.valeur.parMois)}</Montant>{l.nature !== 'projete' && porteLeLosange(r) && <> <span className={st.estime}>◇</span></>}</td>
               </>
             )}

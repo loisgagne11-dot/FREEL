@@ -56,7 +56,8 @@ Légende : ✅ fait · ◐ partiel · ⬜ pas fait.
 | 34 | Facture encaissée sans TVA (lot 69) | ✅ répondu le 11/12, mot pour mot : « j'ai collecté la TVA à partir de décembre et je crois que c'est juste par rapport au seuil max de TVA donc rien à faire de mon côté normalement ». Aucune facture rectificative envoyée. À rapprocher de la décision 32 : avec les seuils proratisés, le franchissement que FREEL calcule tombe avant décembre — signalé | Lot 69 |
 | 36 | Appliquer les propositions de l'audit du 19/12 | ✅ demandé le 19/12, mot pour mot : « tu peux aller plus loin en appliquant tes propositions d'améliorations que t'as indiqué ? ». Lu comme : le plan d'action de l'audit, dans son ordre — l'irréversible et le faux d'abord —, un lot par PR, chacune à fusionner par le propriétaire (règle 6). Ce qui demande un dessin (le Pilote par questions) se code d'après la maquette de l'audit et se soumet sur captures | Lots 73 et suivants |
 | 37 | Retirer « Congés » d'Activité | ✅ demandé le 19/12, mot pour mot : « dans activité tu peux retirer "congés" ça sert a rien je peux les mettre en un clic au dessus. je te laisse remanier le reste ». Lu comme : la carte « Congés » du plan de charge part — avec la pose d'une plage, que le pinceau « Congé » fait d'un glissé ; « + Nouveau › Congés » met ce pinceau en main ; ce qu'elle disait seule (la règle de l'occupation) va dans « Le mois en chiffres » ; et le reste de l'onglet est remanié d'après l'audit du 19/12. La demande du propriétaire prévaut sur D7 pour cette carte | Lot 76 |
-| 38 | Les termes comptables, et le bénéfice avant ou après impôt | ✅ répondu le 21/12 au point d'étape sur l'audit, mot pour mot : « ok pour les termes sauf prelevement qui conotte de l'argent pour letat. est ce qu'on serait sur du bénéfice avant impot ? ou le benefice apres impot ? pour moi sur les graphs faut faire attention a ce qui est pris ou non en compte dans les depenses pour etre juste. je suis daccord sur le fait de ne pas avoir des onglets super long. peut etre utiliser du clic pour detailler, des graphs camembert ». Lu comme : les termes proposés le même jour sont adoptés — « trésorerie de sécurité » pour la réserve, « carnet de commandes » pour le carnet signé, « CFP » pour la formation professionnelle, « TVA due » pour la TVA à reverser —, sauf « prélèvement possible » : « Tu peux te verser » reste. À la question, la réponse donnée le 21/12 : le bénéfice se compte **avant impôt** (l'impôt sur le revenu est celui du foyer, pas une charge de l'entreprise) ; il vient en tête partout, l'après-impôt juste dessous, sur la même carte — réversible en échangeant les deux lignes si le propriétaire préfère. Chaque graphe dit ce que ses dépenses comptent (`docs/GLOSSAIRE.md`). Des onglets courts, le détail au clic, des anneaux pour les parts d'un tout : les lots suivants, après planche (l'Analyse en trois sections) | Lot 77 ; 78 et suivants |
+| 38 | Les termes comptables, et le bénéfice avant ou après impôt | ✅ répondu le 21/12 au point d'étape sur l'audit, mot pour mot : « ok pour les termes sauf prelevement qui conotte de l'argent pour letat. est ce qu'on serait sur du bénéfice avant impot ? ou le benefice apres impot ? pour moi sur les graphs faut faire attention a ce qui est pris ou non en compte dans les depenses pour etre juste. je suis daccord sur le fait de ne pas avoir des onglets super long. peut etre utiliser du clic pour detailler, des graphs camembert ». Lu comme : les termes proposés le même jour sont adoptés — « trésorerie de sécurité » pour la réserve, « carnet de commandes » pour le carnet signé, « CFP » pour la formation professionnelle, « TVA due » pour la TVA à reverser —, sauf « prélèvement possible » : « Tu peux te verser » reste. À la question, la réponse donnée le 21/12 : le bénéfice se compte **avant impôt** (l'impôt sur le revenu est celui du foyer, pas une charge de l'entreprise) ; il vient en tête partout, l'après-impôt juste dessous, sur la même carte — réversible en échangeant les deux lignes si le propriétaire préfère (**inversé par la décision 39**). Chaque graphe dit ce que ses dépenses comptent (`docs/GLOSSAIRE.md`). Des onglets courts, le détail au clic, des anneaux pour les parts d'un tout : les lots suivants, après planche (l'Analyse en trois sections) | Lot 77 ; 78 et suivants |
+| 39 | Le bénéfice après impôt en tête | ✅ répondu le 21/12, mot pour mot : « Après impôt en tête », à la question « le bénéfice avant impôt reste-t-il en tête, ou on inverse ? ». Lu comme : le chiffre de tête — le grand nombre, le titre, le gras du rapport — est le bénéfice après impôt, celui de la maquette `analyse.html` ; l'avant-impôt suit, juste dessous ; le « par mois » suit l'après-impôt dont il est tiré. Sans impôt calculable, l'avant-impôt est le seul chiffre, et l'intitulé le nomme. Les tableaux (années de la Synthèse, lignes du rapport) et les équations (volet du bénéfice) gardent l'ordre du calcul, l'avant-impôt d'abord. Inverse sur ce point la lecture de la décision 38 | Lot 78 (#427) |
 | 35 | Version banque de la Synthèse | ✅ demandée le 19/12 dans la conversation de l'audit de la Synthèse (dossier pour une banque) : « tu peux le faire toi-même ? », « mettre à jour mon appli directement ? ». Lu comme : coder la version banque d'après la maquette de l'audit, en PR à fusionner par le propriétaire (règle 6). Il demande aussi de s'inspirer d'une autre application de budget qu'il utilise : le panneau « Avant de l'envoyer » en reprend la liste « à traiter avant d'envoyer » ; le reste des idées est rangé dans l'audit, à dessiner avant tout code | Lot 72 |
 
 ## Dates officielles relevées (11/11/2026)
@@ -151,6 +152,7 @@ du compte avant tout nouveau changement de schéma, le reste avant l'ouverture.
 | après le lot 74 | 75 | **Le texte qui oriente** (décision 36 ; action 10 et fin de l'action 13 de l'audit du 19/12) : « au planning, dont … faits » au lieu de « travaillés » pour le mois et la semaine en cours ; la semaine en liste au téléphone, au Pilote et dans Activité ; le vocabulaire de la table de l'audit (sans date de fin, à payer plus tard, résultat net après impôt, payer la TVA moi-même, mois de ton besoin) ; un sous-titre qui oriente au plan de charge | ✅ 19/12 — #424, fusionnée par le propriétaire ; branche `-lot75`, après #423. **Soumise au propriétaire sur captures** : deux propositions de l'audit corrigées, dites plus bas |
 | après le lot 75 | 76 | **Activité, ce qui sert** (décision 37) : la carte « Congés » retirée, « + Nouveau › Congés » met le pinceau « Congé » en main ; une bulle pour la grille et son pinceau ; « Le mois en chiffres » sans les jours que l'en-tête dit déjà ; le week-end sans travail resserré ; « Sans date de fin » une seule fois dans les tuiles de Missions | ✅ 19/12 — #425, fusionnée par le propriétaire le 21/12 ; branche `-lot76`, après #424. **Soumise au propriétaire sur captures** |
 | après le lot 76 | 77 | **Les mots justes** (décision 38) : `docs/GLOSSAIRE.md` ; le bénéfice avant impôt en tête, l'après-impôt dessous (Pilote, Analyse, Synthèse, rapport) ; trésorerie de sécurité, carnet de commandes, CFP, TVA due ; l'impôt sur le revenu à part des charges, dans la barre et les équations ; la règle des dépenses dite ; les mots retirés gardés par le vérificateur | ✅ 21/12 — branche `-lot77`, après #425 |
+| après le lot 77 | 78 | **Un chiffre, une règle** (décision 38, action 3 de l'audit du 19/12) : le revenu par mois sur les mois entiers partout ; le TJM moyen pondéré par les jours ; l'impôt du dû relié à celui de l'Analyse ; le projeté à la centaine ; la marge sous le plafond au 31/12 d'abord ; « attendu », « avant impôt », « après impôt » là où un libellé ne disait pas sa règle ; après impôt en tête (décision 39) | ✅ 21/12 — #427, après #426 |
 | après le lot 70 | 72 | **Version banque de la Synthèse** (décision 35) : une page A4 qui parle comme un banquier, à côté de la Synthèse ; correction du « dont » de la carte « Il te reste » | ✅ 19/12 — #421, fusionnée le 19/12 : `selecteurs.synthese.banque` (revenu retenu en deux lectures, capacité d'emprunt, planning lu sur la rangée de l'onglet Missions), `dureeMaxHcsf` (25 ans, hypothèse), écran `#/synthese/banque` chargé à la demande (31,3 / 40 Ko). **Écran sans planche : à valider par le propriétaire sur les captures** |
 
 **Sortis du plan le 12/11** : le lot 36 (ses lignes sont reprises par les lots
@@ -158,6 +160,64 @@ du compte avant tout nouveau changement de schéma, le reste avant l'ouverture.
 « À faire » du lot 52) ; le harnais différentiel du lot 45 ; la
 synchronisation en temps réel du lot 42 ; l'onglet « Compte pro & banque » du
 lot 43 (la banque passe sous Trésorerie au lot 51).
+
+### Lot 79 — Le flux du mois (à faire)
+
+#### État de reprise (21/12, soir) — à lire en premier par la session qui reprend
+
+**Fait.** Lot 77 fini (#426 : une fuite de « résultat net » trouvée en relisant
+le texte des écrans sur le jeu d'essai, corrigée en 9/9) ; lot 78 fini (#427,
+branche de travail `claude/inspiring-darwin-g9lsy8`). **À fusionner dans
+l'ordre : #426, puis #427.**
+
+**Tranché le 21/12 (décision 39)** : « Après impôt en tête ». Fait sur
+#427 (Pilote, Analyse, Synthèse, gras du rapport) ; les tableaux et les
+équations gardent l'ordre du calcul. Le volet du bénéfice compte aussi ses
+mois entiers (3 025 €, plus 3 013 €).
+
+**Où travailler.** Le lot 79 part sur sa propre branche
+`claude/orchestration-redesign-screens-0ee3sz-lot79`, tirée de la pointe
+finale de #427, avec une PR vers `main` « à fusionner après #427 ». Rien ne
+se pousse plus sur `claude/inspiring-darwin-g9lsy8` : ce serait dans #427.
+
+**Proposé, sans réponse** : une liste de fin d'année visible en décembre
+(versement PER avant le 31/12 ; une facture de décembre encaissée en janvier
+compte pour l'année suivante — elle touche la marge sous le plafond ; CFE
+réglée ; options de l'année suivante et leurs dates).
+
+**Lot suivant (faux avant laid)** : la carte « Le flux du mois » de la
+Trésorerie additionne sous « Dû · 20 945 € » de décembre les 20 731 € « à
+payer plus tard » (URSSAF, TVA, impôt jusqu'en septembre 2027) : la somme de
+tête ne doit compter que ce qui sort ce mois-ci. Puis la légende TTC des
+graphes de trésorerie ; l'Analyse en trois sections (planche au propriétaire
+d'abord) ; l'alerte de suite de numérotation.
+
+**Pièges.** `verifier-confidentialite` ne balaie que ce que son jeu monte : sans
+planning, la carte CA cible s'abstient et sa fuite lui a échappé — relire aussi
+le texte rendu sur `app/src/test/jeu-d-essai.json` (script Playwright qui vide
+`main.innerText` de chaque écran, `<details>` ouverts). Les captures de
+`docs/design/captures-app/` ne sont pas suivies par git : les regénérer et les
+relire en local.
+
+### Lot 78 — Un chiffre, une règle (21/12)
+
+Décision 38 et action 3 de l'audit du 19/12 : aligner les chiffres qui
+divergent. Relevé d'abord sur le **texte des écrans rendus** (jeu d'essai au
+15/12), pas sur le code : une divergence est soit une notion calculée deux
+fois (on garde un calcul), soit deux notions sous un nom (on renomme, période
+et HT/TTC écrits). `docs/GLOSSAIRE.md` porte les nouvelles notions.
+
+| Ligne | État |
+|---|---|
+| **Par mois, sur les mois entiers** : l'Analyse divisait l'année par douze, décembre entamé compté entier (3 694 €), la Synthèse par onze mois entiers (4 049 €). `resultatParMoisEntier` passe dans `selecteurs.analyse` ; le héros et la jauge du CA cible le lisent : « soit 4 049 € par mois sur les 11 mois entiers (de janvier à novembre) ». Démonstration au 10/06 : 3 013 → 3 025 € (celui de la Synthèse) | ✅ testé ; la mutation (÷ mois de la période) tombe |
+| **TJM moyen pondéré** : 540 € (moyenne simple des tarifs signés : jours sous les seuils, Trésorerie et Analyse) contre 484 € (pondéré par les jours au planning : CA cible). `tarifDuCompte` prend le pondéré (`tarifDesContrats`), la moyenne simple seulement sans planning, et la source le dit. Jeu d'essai : 7 → 8 jours ; démonstration : 83 → 82 jours | ✅ testé ; la mutation (pondéré ignoré) fait tomber trois tests |
+| **L'impôt relié** : 9 665 € au dû, 10 265 € dans l'Analyse. Le détail du dû fait la soustraction : « 10 265 € sur ce qui est déjà entré […], moins 600 € d'acomptes déjà appelés » | ✅ testé sur le jeu d'essai |
+| **Le projeté à la centaine** dans le tableau de la Synthèse (≈ 59 800 €, ≈ 48 500 €), comme au Pilote et dans l'Analyse | ✅ testé ; une mutation tombe |
+| **La marge au 31/12 d'abord** à la Trésorerie : « Marge prévue au 31 décembre : 3 920 €, avec ce qui est émis et signé ; 11 120 € sur l'encaissé à ce jour » — le chiffre de l'Analyse | ✅ testé |
+| **Les libellés qui disent leur règle** : « Attendu d'ici le 31 décembre » (7 200 €) à côté de « À encaisser » (9 000 € HT) ; « Capacité moyenne avant impôt » ; « Ton objectif, après impôt », « par mois après impôt » au lieu de « en net » | ✅ testé |
+| **Après impôt en tête** (décision 39, réponse du propriétaire le 21/12) : le grand chiffre, le titre et le gras du rapport sont l'après-impôt (Pilote, Analyse — héros, encadré, duo —, Synthèse) ; le « par mois » le suit ; l'avant-impôt dessous, sans le vert ; la définition du héros nomme l'impôt. Tableaux et équations gardent l'ordre du calcul | ✅ testé ; la mutation (avant-impôt en tête) tombe |
+| **Le volet du bénéfice sur les mois entiers** : il disait « 3 013 € par mois après impôt, sur 6 mois » (juin entamé compté) à côté des 3 025 € du héros ; il lit `resultatParMoisEntier` comme lui. Les autres divisions par mois de `src/ui` relues : des projetés (÷ 12, permis par le glossaire) ou des périodes closes | ✅ testé ; la mutation tombe |
+| Reste : **le flux du mois** de la Trésorerie range sous « Dû · 20 945 € » de décembre les 20 731 € « à payer plus tard » (URSSAF, TVA, impôt jusqu'en septembre 2027) — le mot est juste depuis le lot 75, la somme de tête non ; la légende TTC des graphes de trésorerie ; l'Analyse en trois sections (planche d'abord) ; l'alerte de suite de numérotation ; le jeu de `verifier-confidentialite` sans planning (lot 77) | ◻ |
 
 ### Lot 77 — Les mots justes (21/12)
 

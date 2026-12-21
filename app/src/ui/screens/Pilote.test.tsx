@@ -184,18 +184,32 @@ describe('la composition du Pilote', () => {
   });
 
   /*
-   * Décision 38 (21/12), sur la démonstration au 10 juin : le bénéfice avant
-   * impôt en chiffre (18 577 €), l'après-impôt dans la note (18 077 €), en
-   * vert — et le projeté dans le même ordre. Les nombres de l'Analyse, au
-   * même euro (invariant 4). L'après-impôt en tête fait tomber ce test.
+   * Décision 39 (21/12, « Après impôt en tête »), sur la démonstration au
+   * 10 juin : le bénéfice après impôt en chiffre (18 077 €), l'avant-impôt
+   * dans la note (18 577 €) — et le projeté dans le même ordre. Les nombres de
+   * l'Analyse, au même euro (invariant 4). L'avant-impôt en tête fait tomber
+   * ce test.
    */
-  it('« Ton année » : le bénéfice avant impôt en chiffre, l’après-impôt dans la note, à ce jour et projeté', async () => {
+  it('« Ton année » : le bénéfice après impôt en chiffre, l’avant-impôt dans la note, à ce jour et projeté', async () => {
     useFaits.setState({ faits: completerFaits(JSON.parse(readFileSync(`${process.cwd()}/public/jeu-de-demonstration.json`, 'utf8')) as unknown) });
     render(<Pilote />);
     const c = (await screen.findByRole('heading', { name: 'Ton année' })).closest('section') as HTMLElement;
     const t = (c.textContent ?? '').replace(/[\s  ]+/gu, ' ');
-    expect(t).toMatch(/Bénéfice avant impôt ?18 577 € ?à ce jour · après impôt 18 077 €/u);
-    expect(t).toMatch(/Projeté au 31\/12 ?≈ 35 000 € ?◇ Estimé · après impôt ≈ 34 000 €/u);
+    expect(t).toMatch(/Bénéfice après impôt ?18 077 € ?à ce jour · avant impôt 18 577 €/u);
+    expect(t).toMatch(/Projeté au 31\/12 ?≈ 34 000 € ?◇ Estimé · avant impôt ≈ 35 000 €/u);
+  });
+
+  /* Sans parts fiscales, le seul chiffre est l'avant-impôt : l'intitulé le nomme.
+     Un intitulé « après impôt » sur un avant-impôt, c'est deux mesures sous un
+     nom — le défaut de la décision 38. */
+  it('« Ton année » sans impôt calculable : l’intitulé dit avant impôt', async () => {
+    const demo = completerFaits(JSON.parse(readFileSync(`${process.cwd()}/public/jeu-de-demonstration.json`, 'utf8')) as unknown);
+    useFaits.setState({ faits: { ...demo, entreprise: { ...demo.entreprise, versementLiberatoire: false }, partsFiscales: null } });
+    render(<Pilote />);
+    const c = (await screen.findByRole('heading', { name: 'Ton année' })).closest('section') as HTMLElement;
+    const t = (c.textContent ?? '').replace(/[\s  ]+/gu, ' ');
+    expect(t).toMatch(/Bénéfice avant impôt ?18 577 € ?à ce jour · impôt sur le revenu non calculé/u);
+    expect(t).not.toMatch(/Bénéfice après impôt/u);
   });
 
   it('aucun sujet mais un encours : une ligne, et la salutation ne dit pas « rien ne réclame »', () => {
@@ -218,7 +232,7 @@ describe('la composition du Pilote', () => {
     const titre = await screen.findByRole('heading', { name: 'Ton année' });
     const c = titre.closest('section') as HTMLElement;
     expect(c.textContent).toMatch(/CA encaissé.*HT.*CA projeté au 31\/12.*HT/u);
-    expect(c.textContent).toMatch(/Bénéfice avant impôt.*à ce jour · après impôt/u);
+    expect(c.textContent).toMatch(/Bénéfice après impôt.*à ce jour · avant impôt/u);
     expect(c.textContent).not.toMatch(/Résultat net/u);
     expect(c.textContent).toMatch(/Occupation sur l’année/u);
     expect(c.textContent).toMatch(/du 1ᵉʳ janvier au 10 juin/u);

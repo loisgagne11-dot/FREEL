@@ -3,7 +3,8 @@ import { composantALaDemande } from '../composantALaDemande';
 import { useFaits } from '../../state/store';
 import { dateDuJour, moisCourant } from '../../state/selecteurs';
 import {
-  type BeneficeNet, type BeneficeProjete, beneficeNetDeLaPeriode, beneficeNetProjete, tauxDePrelevement
+  type BeneficeNet, type BeneficeProjete, beneficeNetDeLaPeriode, beneficeNetProjete, resultatParMoisEntier,
+  tauxDePrelevement
 } from '../../state/selecteurs.analyse';
 import {
   type Pas, type Periode, bornesDeLaPeriode, decalerPeriode, periodeCourante, periodeDuMois, periodeLisible
@@ -243,26 +244,43 @@ function CarteBenefice(
         : periode.pas === 'exercice' ? `${annee}, ${deMoisAMois(b.valeur.du, b.valeur.au)}` : libellePeriode(periode);
 
   /* « Par mois » se dit de ce qui reste après impôt — ce qu'on compare à son
-     besoin. Sans impôt calculable, il se dit de l'avant-impôt, et le dit. */
-  const parMois = b.statut === 'refuse' || b.valeur.mois <= 1 ? null : (
-    <>
-      soit <b><Montant>{eur(b.valeur.composition.benefice / b.valeur.mois)}</Montant></b> par mois,{' '}
-      {deMoisAMois(b.valeur.du, b.valeur.au)}
-      {/* Lot 70 (J6) : le mois en cours compte pour un mois entier. */}
-      {enCours && ', le mois en cours compté entier'}
-    </>
+     besoin. Sans impôt calculable, il se dit de l'avant-impôt, et le dit.
+     Sur des mois ENTIERS, comme la Synthèse (lot 78) : le 15 décembre, le
+     jeu d'essai divisait 44 324 € par douze (3 694 €), décembre entamé compté
+     entier, quand la Synthèse disait 4 049 € sur onze mois — et décembre n'a
+     encore porté que la CFE. Le total des mois entiers ne s'écrit pas ici :
+     44 538 € sous 44 324 € faisait une partie plus grande que son tout, le
+     défaut que le lot 72 a retiré de la Synthèse. */
+  const entiers = useMemo(
+    () => (b.statut === 'refuse' || !enCours ? null : resultatParMoisEntier(faits, b.valeur.du, new Date())),
+    [faits, b, enCours]
   );
+  const parMois = b.statut === 'refuse' ? null
+    : enCours
+      ? (entiers === null || entiers.statut === 'refuse' ? null : (
+        <>
+          soit <b><Montant>{eur(entiers.valeur.parMois)}</Montant></b> par mois sur{' '}
+          {entiers.valeur.benefice.mois === 1 ? 'le mois entier' : `les ${entiers.valeur.benefice.mois} mois entiers`}
+          {' '}({deMoisAMois(entiers.valeur.benefice.du, entiers.valeur.benefice.au)})
+        </>
+      ))
+      : b.valeur.mois <= 1 ? null : (
+        <>
+          soit <b><Montant>{eur(b.valeur.composition.benefice / b.valeur.mois)}</Montant></b> par mois,{' '}
+          {deMoisAMois(b.valeur.du, b.valeur.au)}
+        </>
+      );
 
   return (
     <section className={`${st.carte} ${st.heros}`} aria-labelledby={`${id}-titre`}>
       <div className={st.enteteHeros}>
         <p className={st.titreHeros}>
-          {/* Décision 38 (21/12) : le bénéfice se compte avant impôt — l'impôt
-              sur le revenu est celui du foyer, pas une charge de l'entreprise.
-              L'après-impôt suit, sur la même carte. Un titre qui changeait
-              selon que l'impôt se calcule ou non (« avant » / « après »)
-              faisait de deux mesures un seul nom. */}
-          <span className={st.lab} id={`${id}-titre`}>Bénéfice avant impôt</span>
+          {/* Décision 39 (21/12, le propriétaire : « Après impôt en tête ») :
+              le chiffre de tête est ce qui te reste, celui de la maquette ; l'avant-
+              impôt le suit. Le titre nomme le nombre affiché : sans impôt
+              calculable, c'est l'avant-impôt, et il le dit — un seul nom pour
+              deux mesures se lisait comme une (décision 38). */}
+          <span className={st.lab} id={`${id}-titre`}>{avantImpot ? 'Bénéfice avant impôt' : 'Bénéfice après impôt'}</span>
           <span className={st.indication}>{quand}</span>
         </p>
       </div>
@@ -275,25 +293,39 @@ function CarteBenefice(
               <div className={st.herosGauche}>
                 <div>
                   {/* Le vert est celui de la part « à toi » de la barre : l'après-impôt.
-                      L'avant-impôt, dont l'impôt reste à payer, ne le porte pas. */}
-                  <p className={`${st.grand} ${st.grandAvant}`}>
-                    <Montant>{entier(b.valeur.composition.beneficeAvantImpot)}<small>€</small></Montant>
-                  </p>
+                      L'avant-impôt, dont l'impôt reste à payer, ne le porte pas.
+                      Le « par mois » suit le nombre dont il est tiré, l'après-impôt :
+                      « avant impôt : 54 589 €, soit 4 049 € par mois » prêtait un
+                      rythme après impôt à un total avant impôt. */}
                   {avantImpot
-                    ? parMois !== null && <p className={st.soit}>{parMois}, avant impôt</p>
+                    ? (
+                      <>
+                        <p className={`${st.grand} ${st.grandAvant}`}>
+                          <Montant>{entier(b.valeur.composition.beneficeAvantImpot)}<small>€</small></Montant>
+                        </p>
+                        {parMois !== null && <p className={st.soit}>{parMois}, avant impôt</p>}
+                      </>
+                    )
                     : (
-                      <p className={st.soit}>
-                        Après impôt sur le revenu&nbsp;: <b className={st.apres}><Montant>{eur(b.valeur.composition.benefice)}</Montant></b>
-                        {parMois !== null && <>, {parMois}</>}
-                      </p>
+                      <>
+                        <p className={st.grand}>
+                          <Montant>{entier(b.valeur.composition.benefice)}<small>€</small></Montant>
+                        </p>
+                        {parMois !== null && <p className={st.soit}>{parMois}</p>}
+                        <p className={st.soit}>
+                          Avant impôt sur le revenu&nbsp;: <b><Montant>{eur(b.valeur.composition.beneficeAvantImpot)}</Montant></b>
+                        </p>
+                      </>
                     )}
                 </div>
                 <p className={`${st.indication} ${st.definition}`}>
                   {telephone
-                    ? <>Encaissé hors taxes, moins tes charges. Pas ton revenu imposable
+                    ? <>Encaissé hors taxes, moins tes charges{avantImpot ? '' : ' et ton impôt'}. Pas ton revenu imposable
                       {abattement.statut === 'refuse' ? '' : <>, qui retire un abattement de {pourcentEntier(abattement.valeur)}</>}.</>
-                    : <>Ton encaissé hors taxes, moins tes cotisations, ta CFP, ta CFE et tes dépenses à leur coût
-                      réel. Pas ton
+                    /* Le chiffre de tête est l'après-impôt (décision 39) : la définition
+                       nomme l'impôt, sinon elle décrivait le nombre d'en dessous. */
+                    : <>Ton encaissé hors taxes, moins tes cotisations, ta CFP, ta CFE{avantImpot ? ' et' : ','} tes dépenses à leur coût
+                      réel{avantImpot ? '' : ' et ton impôt sur le revenu'}. Pas ton
                       revenu imposable&nbsp;: celui-là retire un abattement forfaitaire
                       {abattement.statut === 'refuse' ? '' : <> de {pourcentEntier(abattement.valeur)}</>} au lieu de
                       tes vraies charges.</>}
@@ -342,8 +374,8 @@ const pourcentEntier = (r: number): string => `${Math.round(r * 100)} %`;
 
 /**
  * Le projeté au 31 décembre, au bureau : l'encadré vert de la maquette
- * (`e-aside`). Les deux nombres du héros, dans le même ordre (décision 38) :
- * l'avant-impôt en grand, l'après-impôt et son « par mois » dessous.
+ * (`e-aside`). Les deux nombres du héros, dans le même ordre (décision 39) :
+ * l'après-impôt en grand, son « par mois », puis l'avant-impôt.
  */
 function Encadre(
   { p, annee, cfeDue }: { readonly p: Resolution<BeneficeProjete>; readonly annee: number; readonly cfeDue: boolean }
@@ -356,12 +388,12 @@ function Encadre(
           ? <p className={st.indication} style={{ marginTop: 6 }}>{p.motif}</p>
           : (
             <>
-              <p className={st.encadreValeur}><Montant>≈&nbsp;{eur(centaine(p.valeur.composition.beneficeAvantImpot))}</Montant></p>
+              <p className={st.encadreValeur}><Montant>≈&nbsp;{eur(centaine(p.valeur.composition.benefice))}</Montant></p>
               <p className={st.indication} style={{ marginTop: 6 }}>
                 {p.valeur.composition.impot === null
                   ? <>avant impôt, soit <Montant>{eur(p.valeur.composition.benefice / p.valeur.mois)}</Montant> par mois.</>
-                  : <>après impôt sur le revenu ≈&nbsp;<Montant>{eur(centaine(p.valeur.composition.benefice))}</Montant>, soit{' '}
-                    <Montant>{eur(p.valeur.composition.benefice / p.valeur.mois)}</Montant> par mois.</>}
+                  : <>après impôt, soit <Montant>{eur(p.valeur.composition.benefice / p.valeur.mois)}</Montant> par mois&nbsp;;
+                    {' '}avant impôt sur le revenu ≈&nbsp;<Montant>{eur(centaine(p.valeur.composition.beneficeAvantImpot))}</Montant>.</>}
                 {' '}La même règle, sur les <Montant>{eur(p.valeur.composition.encaisse)}</Montant> encaissés d’ici
                 là&nbsp;: tes factures envoyées et ton planning signé en plus
                 {p.valeur.depensesAVenir === null && ', sans les dépenses à venir faute d’historique'}.
@@ -378,7 +410,11 @@ function Encadre(
   );
 }
 
-/** Le même projeté au téléphone, en deux valeurs côte à côte (`an-duo`) : l'avant-impôt, puis l'après-impôt par mois. */
+/**
+ * Le même projeté au téléphone, en deux valeurs côte à côte (`an-duo`) :
+ * l'après-impôt, puis son par mois (décision 39). L'avant-impôt passe dans la
+ * note de la première : sans elle, il disparaissait du téléphone.
+ */
 function Duo({ p }: { readonly p: Resolution<BeneficeProjete> }) {
   if (p.statut === 'refuse') return null;
   const v = p.valeur;
@@ -386,11 +422,16 @@ function Duo({ p }: { readonly p: Resolution<BeneficeProjete> }) {
     <div className={st.duo}>
       <div>
         <p className={st.lab}>Projeté, 31 déc.</p>
-        <p className={st.duoValeur}><Montant>≈&nbsp;{eur(centaine(v.composition.beneficeAvantImpot))}</Montant></p>
-        <p className={st.duoNote}>avant impôt{v.cfeSansAvis ? ', sans la CFE' : ''}</p>
+        <p className={st.duoValeur}><Montant>≈&nbsp;{eur(centaine(v.composition.benefice))}</Montant></p>
+        <p className={st.duoNote}>
+          {v.composition.impot === null
+            ? 'avant impôt'
+            : <>après impôt · avant impôt ≈&nbsp;<Montant>{eur(centaine(v.composition.beneficeAvantImpot))}</Montant></>}
+          {v.cfeSansAvis ? ', sans la CFE' : ''}
+        </p>
       </div>
       <div>
-        <p className={st.lab}>{v.composition.impot === null ? 'Par mois, avant impôt' : 'Après impôt, par mois'}</p>
+        <p className={st.lab}>{v.composition.impot === null ? 'Par mois, avant impôt' : 'Par mois, après impôt'}</p>
         <p className={st.duoValeur}><Montant>{eur(v.composition.benefice / v.mois)}</Montant></p>
         <p className={st.duoNote}>tes factures et ton planning signé</p>
       </div>

@@ -18,9 +18,11 @@ celui des sommes reçues, une dépense celle qui est payée.
 | **CFP** | La contribution à la formation professionnelle : un pourcentage de l'encaissé, payé à l'URSSAF avec les cotisations. | Une dépense de formation : celle-là est une dépense. |
 | **CFE** | La cotisation foncière des entreprises, d'après son avis. | Un montant deviné : sans avis, elle n'est pas comptée, et l'écran le dit. |
 | **Dépenses** | Les achats professionnels payés, à leur **coût réel** : le TTC, moins la TVA récupérée (plus la TVA qu'un franchisé doit sur un achat hors de France). | La TVA récupérée ; ce que tu te verses. |
-| **Bénéfice avant impôt** | CA encaissé HT − cotisations − CFP − CFE − dépenses. Le chiffre de tête partout. | L'impôt sur le revenu : c'est celui du foyer, pas une charge de l'entreprise. |
-| **Impôt sur le revenu** | Au versement libératoire, un pourcentage de l'encaissé ; au barème, le taux moyen de l'année appliqué à l'encaissé. | Rien d'inventé : sans parts fiscales, il est « non calculé », jamais compté pour zéro. |
-| **Bénéfice après impôt** | Bénéfice avant impôt − impôt sur le revenu, au centime. C'est lui qui se dit « par mois » : ce qu'on compare à son besoin. | — |
+| **Bénéfice avant impôt** | CA encaissé HT − cotisations − CFP − CFE − dépenses. Il suit l'après-impôt, juste dessous ; il ne passe en tête que si l'impôt ne se calcule pas, et l'intitulé le dit alors (décision 39). | L'impôt sur le revenu : c'est celui du foyer, pas une charge de l'entreprise. |
+| **Impôt sur le revenu** | Au versement libératoire, un pourcentage de l'encaissé ; au barème, le taux moyen de l'année projetée appliqué à l'encaissé (ce que retire l'Analyse). « À mettre de côté » en retire les acomptes déjà appelés (ce que dit le dû). | Rien d'inventé : sans parts fiscales, il est « non calculé », jamais compté pour zéro. |
+| **Bénéfice après impôt** | Bénéfice avant impôt − impôt sur le revenu, au centime. **Le chiffre de tête partout** (décision 39 : Pilote, Analyse, Synthèse, gras du rapport) ; un tableau ou une équation garde l'ordre du calcul, l'avant-impôt d'abord. C'est lui qui se dit « par mois » : ce qu'on compare à son besoin. | — |
+| **Par mois** | Le bénéfice après impôt des **mois entiers** ÷ leur nombre ; le mois en cours n'en est jamais (au 15/12 : 44 538 € de janvier à novembre ÷ 11 = 4 049 €). L'écran écrit les mois et leur total. Un projeté au 31/12 se dit sur douze mois, ≈. | Le mois entamé : ses charges courent avant ses encaissements. |
+| **Projeté (bénéfice)** | Arrondi à la centaine, précédé de ≈, sur tous les écrans. | — |
 | **Revenu imposable** | Le CA encaissé moins l'abattement forfaitaire de 34 % (305 € au moins) : ce que retient l'administration en micro-BNC. | Les vraies charges : ce n'est pas un bénéfice. |
 
 Exemple — jeu d'essai, 2026 au 15 décembre : 72 480 € encaissés − 16 220 €
@@ -51,7 +53,11 @@ porte pas.
 | Terme | Ce qu'il compte |
 |---|---|
 | **Carnet de commandes** | Les missions signées : leurs jours restant à produire et ce qu'ils facturent. Une mission sans date de fin ni volume ne se compte pas, et l'écran le dit. |
-| **TJM** | Le tarif journalier, hors taxes. |
+| **TJM** | Le tarif journalier d'une mission, hors taxes. |
+| **TJM moyen** | Le CA au planning de l'année ÷ ses jours au planning : une moyenne **pondérée par les jours**. Sans planning, la moyenne simple des tarifs signés, et la source le dit. |
+| **Marge sous le plafond** | Le plafond − le CA projeté au 31/12 (« marge prévue ») ; l'écart avec l'encaissé à ce jour se dit dessous, nommé. |
+| **À encaisser / attendu** | « À encaisser » : toutes les factures envoyées non payées, HT. « Attendu d'ici le 31 décembre » : la part qui arrive avant la fin de l'année, à l'échéance de chaque client. |
+| **Capacité d'un mois** | Son encaissé − ses cotisations − ses dépenses, **avant impôt** (au barème, l'impôt se met de côté à part). |
 
 ## La règle des graphes
 

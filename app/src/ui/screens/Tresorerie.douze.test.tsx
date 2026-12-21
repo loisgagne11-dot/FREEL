@@ -151,7 +151,10 @@ describe('la démonstration, au 10 juin 2026', () => {
        (42 090 € projetés, 37 500 € de franchise, 495 € la journée). */
     expect(franchise).toMatch(/▲ le signé le franchit de 10 jours/u);
     const plafond = within(carte).getByText('Plafond micro-BNC').parentElement?.textContent ?? '';
-    expect(plafond).toMatch(/◇ encore 83 jours facturables après le signé/u);
+    expect(plafond).toMatch(/◇ encore 82 jours facturables après le signé/u);
+    /* Lot 78 : la marge se dit au 31 décembre d'abord, comme dans l'Analyse
+       (83 600 − 42 090 € projetés), l'encaissé à ce jour dessous. */
+    expect(plafond).toMatch(/Marge prévue au 31 décembre\s?: 41\s510\s€, avec ce qui est émis et signé\s?; 60\s880\s€ sur l’encaissé à ce jour/u);
   });
 });
 
@@ -528,5 +531,23 @@ describe('le foyer fiscal incomplet', () => {
     render(<Tresorerie />);
     expect(await screen.findByText('◇ Ton disponible est surévalué')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Compléter ton foyer fiscal' }).getAttribute('href')).toBe('#/reglages/impot');
+  });
+});
+
+describe('l’impôt du jeu d’essai au 15 décembre', () => {
+  /*
+   * Lot 78 : le dû disait 9 665 € d'impôt, l'Analyse 10 265 €, sans que rien
+   * relie les deux. Le détail fait la soustraction : 10 265 € sur ce qui est
+   * entré — le montant de l'Analyse —, moins les quatre acomptes de 150 €.
+   */
+  it('relie l’impôt de l’Analyse à ce qu’il reste à mettre de côté', async () => {
+    const { chargerJeu } = await import('../../test/jeu-d-essai');
+    vi.setSystemTime(new Date(2026, 11, 15, 9, 0, 0));
+    useFaits.setState({ faits: chargerJeu() });
+    render(<Tresorerie />);
+    const du = await screen.findByRole('region', { name: 'Ce qui est dû' });
+    fireEvent.click(within(du).getByRole('button', { name: /^Impôt/u }));
+    const phrase = (await screen.findByText(/à mettre de\s+côté aujourd’hui/u)).closest('li')?.textContent ?? '';
+    expect(phrase.replace(/\s+/gu, ' ')).toMatch(/9 665 € à mettre de côté aujourd’hui pour 2026 : 10 265 € sur ce qui est déjà entré.*moins 600 € d’acomptes déjà appelés/u);
   });
 });

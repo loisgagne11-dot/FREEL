@@ -47,16 +47,27 @@ describe('la Synthèse, sur la démonstration au 10 juin', () => {
   });
 
   /*
-   * Un nom par notion (lot 70, P2 ; décision 38) : la carte dit le bénéfice
-   * avant impôt, puis après impôt sur le revenu, comme « Ton année » ; et ce
-   * que tu peux te verser se compte en mois de ton besoin, sa base dite.
+   * Un nom par notion (lot 70, P2 ; décisions 38 et 39) : la carte dit le
+   * bénéfice après impôt, puis avant impôt sur le revenu, comme « Ton année » ;
+   * et ce que tu peux te verser se compte en mois de ton besoin, sa base dite.
    */
-  it('nomme le bénéfice comme le Pilote, avant puis après impôt, et dit la base des mois de besoin', () => {
+  it('nomme le bénéfice comme le Pilote, après puis avant impôt, et dit la base des mois de besoin', () => {
     render(<Synthese />);
-    const carte = screen.getByRole('heading', { name: 'Bénéfice avant impôt' }).closest('section') as HTMLElement;
-    expect((carte.textContent ?? '').replace(/\s+/gu, ' ')).toMatch(/Bénéfice avant impôt ?18 577 € ?Après impôt sur le revenu : 18 077 €/u);
+    const carte = screen.getByRole('heading', { name: 'Bénéfice après impôt' }).closest('section') as HTMLElement;
+    expect((carte.textContent ?? '').replace(/\s+/gu, ' ')).toMatch(/Bénéfice après impôt ?18 077 € ?sur les mois entiers.*Avant impôt sur le revenu : 18 577 €/u);
+    expect((carte.textContent ?? '').replace(/\s+/gu, ' ')).toMatch(/≈ 34 000 € après impôt projetés au 31\/12/u);
     expect(texte()).not.toMatch(/Il te reste|De quoi tenir|Résultat net/u);
     expect(texte()).toMatch(/Tu peux te verser\s*\d+(,\d+)? mois de ton besoin/u);
+  });
+
+  /* Sans parts fiscales, le titre nomme l'avant-impôt, le seul chiffre affiché. */
+  it('sans impôt calculable, la carte s’intitule « Bénéfice avant impôt »', () => {
+    useFaits.setState({ faits: { ...DEMO, entreprise: { ...DEMO.entreprise, versementLiberatoire: false }, partsFiscales: null } as Faits });
+    render(<Synthese />);
+    const carte = screen.getByRole('heading', { name: 'Bénéfice avant impôt' }).closest('section') as HTMLElement;
+    expect((carte.textContent ?? '').replace(/\s+/gu, ' ')).toMatch(/Bénéfice avant impôt ?18 577 €/u);
+    expect(screen.queryByRole('heading', { name: 'Bénéfice après impôt' })).toBeNull();
+    expect(carte.textContent ?? '').not.toMatch(/Avant impôt sur le revenu/u);
   });
 
   /*
@@ -174,8 +185,19 @@ describe('la Synthèse du jeu d’essai au 15 décembre', () => {
     useFaits.setState({ faits: chargerJeu() });
     render(<Synthese />);
     expect(texte()).not.toMatch(/dont janvier/u);
-    // Décision 38 : le bénéfice avant impôt en tête, l'après-impôt dessous, puis les mois entiers après impôt.
-    expect(texte()).toMatch(/54 589 €\s*Après impôt sur le revenu : 44 324 €\s*sur les mois entiers, janvier à novembre : 44 538 € après impôt, soit 4 049 € par mois sur 11 mois/u);
+    // Décision 39 : le bénéfice après impôt en tête, l'avant-impôt dessous, puis les mois entiers après impôt.
+    expect(texte()).toMatch(/44 324 €\s*sur les mois entiers, janvier à novembre : 44 538 € après impôt, soit 4 049 € par mois sur 11 mois.*Avant impôt sur le revenu : 54 589 €/u);
+  });
+
+  /* Lot 78 : le projeté du tableau s'arrondit comme au Pilote et dans
+     l'Analyse — « ≈ 48 538 € » ici, « ≈ 48 500 € » là, pour le même calcul. */
+  it('arrondit le bénéfice projeté à la centaine, comme le Pilote', async () => {
+    const { chargerJeu } = await import('../../test/jeu-d-essai');
+    vi.setSystemTime(new Date(2026, 11, 15, 9, 0, 0));
+    useFaits.setState({ faits: chargerJeu() });
+    render(<Synthese />);
+    const ligne = screen.getByRole('row', { name: /projeté au 31\/12/u });
+    expect(ligne.textContent?.replace(/\s/gu, ' ')).toMatch(/≈ 59 800 €.*≈ 48 500 €/u);
   });
 
   /* Audit du 19/12 : « Seuil de TVA · 193 % ». Passé la franchise, la jauge

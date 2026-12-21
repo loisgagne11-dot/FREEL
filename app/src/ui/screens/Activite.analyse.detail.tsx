@@ -1,7 +1,7 @@
 import { Fragment, useMemo } from 'react';
 import { useFaits } from '../../state/store';
 import { dateDuJour } from '../../state/selecteurs';
-import { type BeneficeNet, beneficeNetDeLaPeriode } from '../../state/selecteurs.analyse';
+import { type BeneficeNet, beneficeNetDeLaPeriode, resultatParMoisEntier } from '../../state/selecteurs.analyse';
 import type { Periode } from '../../state/selecteurs.periode';
 import { type DecompositionDeJournee, journeeFacturee, tauxLegalDuMois } from '../../state/selecteurs.analyse.besoin';
 import {
@@ -94,6 +94,15 @@ function Part({ montant, b }: { readonly montant: number; readonly b: BeneficeNe
  */
 function DetailBenefice({ b }: { readonly b: BeneficeNet }) {
   const c = b.composition;
+  const faits = useFaits((e) => e.faits);
+  const aujourdhui = dateDuJour();
+  /* Le « par mois » du héros, sur les mois entiers (lot 78) : au 10 juin, le
+     volet disait « 3 013 € par mois, sur 6 mois » — juin entamé compté — à
+     côté des 3 025 € du héros sur cinq mois. Une période close garde ses mois. */
+  const entiers = useMemo(
+    () => (b.au === aujourdhui.slice(0, 7) ? resultatParMoisEntier(faits, b.du, new Date()) : null),
+    [faits, b.du, b.au, aujourdhui]
+  );
   const charges: readonly (readonly [string, number])[] = [
     ['Cotisations sociales', c.cotisations], ['CFP', c.formation], ['CFE', c.cfe], ['Dépenses', c.depenses]
   ];
@@ -112,8 +121,14 @@ function DetailBenefice({ b }: { readonly b: BeneficeNet }) {
         )}
       </dl>
       <p className={st.indication}>
-        Soit <Montant>{eur(c.benefice / b.mois)}</Montant> par mois {c.impot === null ? 'avant' : 'après'} impôt, sur{' '}
-        {b.mois} mois. Compté à l’encaissement. Pas ton revenu imposable&nbsp;: celui-là retire un abattement forfaitaire
+        {entiers === null
+          ? <>Soit <Montant>{eur(c.benefice / b.mois)}</Montant> par mois {c.impot === null ? 'avant' : 'après'} impôt, sur {b.mois} mois.</>
+          : entiers.statut === 'refuse'
+            ? null
+            : <>Soit <Montant>{eur(entiers.valeur.parMois)}</Montant> par mois {c.impot === null ? 'avant' : 'après'} impôt, sur{' '}
+              {entiers.valeur.benefice.mois === 1 ? 'le mois entier' : `les ${entiers.valeur.benefice.mois} mois entiers`}
+              {' '}({deMoisAMois(entiers.valeur.benefice.du, entiers.valeur.benefice.au)}).</>}
+        {' '}Compté à l’encaissement. Pas ton revenu imposable&nbsp;: celui-là retire un abattement forfaitaire
         au lieu de tes vraies charges.
       </p>
     </div>

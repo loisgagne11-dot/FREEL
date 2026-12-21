@@ -71,22 +71,23 @@ export function CaseTonAnnee() {
               <p className={an.v}>≈&nbsp;<Montant>{eur(a.projete)}</Montant><span className={an.base}>HT</span></p>
               <p className={an.note}>+ factures envoyées et planning signé</p>
             </div>
-            {/* Décision 38 (21/12) : le bénéfice avant impôt en chiffre, l'après-impôt
-                dans la note, en vert — celui de la part « à toi » de l'Analyse.
-                L'intitulé ne change plus selon que l'impôt se calcule : deux
-                mesures sous un seul nom se lisaient comme une. */}
+            {/* Décision 39 (21/12, le propriétaire : « Après impôt en tête ») :
+                ce qui te reste en chiffre, l'avant-impôt dans la note. L'intitulé
+                nomme le chiffre affiché : sans impôt calculable, c'est l'avant-
+                impôt, et il le dit — deux mesures sous un seul nom se lisaient
+                comme une (décision 38). */}
             <div>
-              <p className={styles.lab}>Bénéfice avant impôt</p>
+              <p className={styles.lab}>{avantImpot ? 'Bénéfice avant impôt' : 'Bénéfice après impôt'}</p>
               {net.statut === 'refuse'
                 ? <p className={an.note}>{net.motif}</p>
                 : (
                   <>
-                    <p className={an.v}><Montant>{eur(net.valeur.composition.beneficeAvantImpot)}</Montant></p>
+                    <p className={an.v}><Montant>{eur(net.valeur.composition.benefice)}</Montant></p>
                     <p className={an.note}>
                       à ce jour
                       {avantImpot
                         ? ' · impôt sur le revenu non calculé'
-                        : <> · après impôt <b className={an.apres}><Montant>{eur(net.valeur.composition.benefice)}</Montant></b></>}
+                        : <> · avant impôt <b className={an.montant}><Montant>{eur(net.valeur.composition.beneficeAvantImpot)}</Montant></b></>}
                       {net.valeur.tauxEstime && <> · <span className={an.estime}>◇ Estimé</span></>}
                     </p>
                   </>
@@ -98,12 +99,12 @@ export function CaseTonAnnee() {
                 ? <p className={an.note}>{projete.motif}</p>
                 : (
                   <>
-                    <p className={an.v}>≈&nbsp;<Montant>{eur(centaine(projete.valeur.composition.beneficeAvantImpot))}</Montant></p>
+                    <p className={an.v}>≈&nbsp;<Montant>{eur(centaine(projete.valeur.composition.benefice))}</Montant></p>
                     <p className={an.note}>
                       <span className={an.estime}>◇ Estimé</span>
-                      {projete.valeur.avantImpot === null && (
-                        <> · après impôt <b className={an.apres}>≈&nbsp;<Montant>{eur(centaine(projete.valeur.composition.benefice))}</Montant></b></>
-                      )}
+                      {projete.valeur.avantImpot === null
+                        ? <> · avant impôt <b className={an.montant}>≈&nbsp;<Montant>{eur(centaine(projete.valeur.composition.beneficeAvantImpot))}</Montant></b></>
+                        : ' · avant impôt'}
                       {projete.valeur.cfeSansAvis && cfeDue && <> · sans la CFE {a.annee}</>}
                     </p>
                   </>

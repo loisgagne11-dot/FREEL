@@ -2196,3 +2196,16 @@ Notes pour le prochain contrôleur : la scène `tvaFixee` (et `declarerRefus`) t
 | Activité › Missions | « Carnet signé » → « Carnet de commandes » | — |
 | Rapport PDF | Deux lignes : « Bénéfice avant impôt — après cotisations, CFP, CFE et dépenses », puis « Bénéfice après impôt sur le revenu » | — |
 
+
+## 21/12 — Lot 78, un chiffre, une règle
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Analyse › héros | « soit 4 049 € par mois sur les 11 mois entiers (de janvier à novembre) » au lieu de « 3 694 € par mois, de janvier à décembre, le mois en cours compté entier » | — (règle) |
+| Analyse › seuil du régime | « au TJM moyen de l'année (484 €) », 8 jours ; « Attendu d'ici le 31 décembre » | — |
+| Analyse › CA cible | La jauge sur les mois entiers ; « Ton objectif, après impôt », « par mois après impôt » | — |
+| Analyse › rémunération | « Capacité moyenne avant impôt » | — |
+| Trésorerie › seuils | « Marge prévue au 31 décembre » en tête, l'encaissé à ce jour dessous ; « Par ce qui est émis et signé » ne s'écrit plus que quand la marge prévue est nulle ; 8 jours | — |
+| Trésorerie › dû › impôt | La phrase relie 10 265 € (sur l'encaissé), 600 € d'acomptes et 9 665 € à mettre de côté | — |
+| Synthèse › sur deux ans | Le projeté à la centaine (≈ 59 800 €, ≈ 48 500 €) | — |
+| Analyse › héros, encadré, duo ; Pilote › Ton année ; Synthèse › carte du bénéfice | Décision 39 : le bénéfice **après impôt** en tête, en vert à l'Analyse (44 324 €), son par mois dessous, puis « Avant impôt sur le revenu : 54 589 € » sans le vert ; la définition nomme l'impôt ; sans impôt calculable, le titre dit « avant impôt ». Retour à la maquette, qui titrait déjà l'après-impôt | `analyse.html` (« Bénéfice net après impôt ») |
