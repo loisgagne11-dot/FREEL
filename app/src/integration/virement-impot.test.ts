@@ -11,7 +11,7 @@ import { remunerationDuMois } from '../state/selecteurs.flux';
 import { ecrituresRapprochables } from '../state/selecteurs.rapprochement';
 import { versementsDuMois } from '../state/selecteurs.remuneration';
 import { moisConstate } from '../state/selecteurs.tresorerie';
-import { baisseDuDu } from '../state/selecteurs.virement';
+import { acomptesARattacher, baisseDuDu } from '../state/selecteurs.virement';
 import { chargerJeu, le } from '../test/jeu-d-essai';
 
 /**
@@ -58,6 +58,21 @@ describe('la part d’impôt d’un virement', () => {
     const part = (montant: number) => ({ montant: euros(montant), exercice: 2026 });
     expect(baisseDuDu(perso, 'mv-remuneration-2026-11', part(600), LE_15)).toBe(0);
     expect(baisseDuDu(perso, 'mv-remuneration-2026-11', part(1_000), LE_15)).toBe(400);
+  });
+
+  // Au 15 décembre, 600 € viré ne baissent le dû que de 450 : l'acompte de
+  // décembre attend au relevé. Accuser « tes acomptes déjà payés » était faux.
+  it('nomme le prélèvement qui attend, et plus rien une fois rattaché', () => {
+    const f = avecPart(600);
+    expect(solde(f) - solde(jeu)).toBeCloseTo(150, 2);
+    expect(baisseDuDu(jeu, 'mv-remuneration-2026-11', { montant: euros(600), exercice: 2026 }, LE_15)).toBe(450);
+    expect(acomptesARattacher(jeu, 2026)).toBe(150);
+    expect(acomptesARattacher(jeu, 2025)).toBe(0);
+    const rattache: Faits = {
+      ...jeu, mouvementsBancaires: jeu.mouvementsBancaires.map((m) => (m.id === 'mv-ech-impot-acompte-12' ? { ...m, rapprocheAvec: 'ech-impot-acompte-12' } : m))
+    };
+    expect(acomptesARattacher(rattache, 2026)).toBe(0);
+    expect(baisseDuDu(rattache, 'mv-remuneration-2026-11', { montant: euros(600), exercice: 2026 }, LE_15)).toBe(600);
   });
 
   /* L'acompte de décembre est payé, et sa ligne attend au relevé pro. Une part

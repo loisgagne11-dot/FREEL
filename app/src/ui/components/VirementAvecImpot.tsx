@@ -3,7 +3,7 @@ import type { MouvementBancaire, PartImpot } from '../../domain/calculs/banque';
 import { exercicesPossibles, partImpotTient } from '../../domain/calculs/banque.virement';
 import { euros } from '../../domain/types';
 import { classerVirementAvecImpot } from '../../state/ecritures.achats';
-import { baisseDuDu } from '../../state/selecteurs.virement';
+import { acomptesARattacher, baisseDuDu } from '../../state/selecteurs.virement';
 import { useFaits } from '../../state/store';
 import { eur } from '../format';
 import { Montant } from './Montant';
@@ -42,6 +42,8 @@ export function VirementAvecImpot({ mouvement, onFini }: {
     [faits, mouvement.id, valide, part?.montant, exercice]
   );
 
+  const aRattacher = useMemo(() => acomptesARattacher(faits, exercice), [faits, exercice]);
+
   return (
     <form className={styles.cadre} aria-label="Ce virement comprend de l’impôt"
       onSubmit={(e) => {
@@ -77,7 +79,10 @@ export function VirementAvecImpot({ mouvement, onFini }: {
         )}
         {valide && part !== null && baisse !== null && baisse < part.montant - 0.005 && (
           <p className={styles.note}>
-            Le reste était déjà retiré de ton dû&nbsp;: tes acomptes de {exercice} déjà payés, ou un impôt estimé plus bas.
+            {aRattacher > 0
+              ? <>Un prélèvement d’impôt de <Montant>{eur(aRattacher)}</Montant> attend dans ton relevé. Rattache-le à son
+                échéance&nbsp;: d’ici là, ton solde le compte comme pas encore parti.</>
+              : <>Le reste était déjà retiré de ton dû&nbsp;: tes acomptes de {exercice} déjà payés, ou un impôt estimé plus bas.</>}
           </p>
         )}
       </div>
