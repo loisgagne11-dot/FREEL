@@ -604,7 +604,7 @@ describe('le flux du mois à la date de référence', () => {
   // 2027 (lot 79) : la tête ne porte que la CFE du mois.
   it('ne met en tête de décembre que ce qui tombe en décembre', () => {
     const e = etatPilote(jeu, jeu.echeances, le(2026, 12, 15));
-    const flux = fluxDuMois(jeu, mois('2026-12'), e, jeu.echeances, le(2026, 12, 15));
+    const flux = fluxDuMois(jeu, mois('2026-12'), e, jeu.echeances, dateISO('2026-12-15'));
     expect(flux.sorties.aPayerCeMois).toBe(214);
     expect(flux.sorties.aPayerPlusTard).toBe(flux.sorties.total - 214);
   });
