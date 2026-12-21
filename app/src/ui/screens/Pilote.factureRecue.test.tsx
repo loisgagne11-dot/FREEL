@@ -38,6 +38,11 @@ describe('la carte « À toi sur la facture reçue »', () => {
     expect(t).toMatch(/Ton compte n’en couvre que 2 964 € aujourd’hui/u);
   });
 
+  it('le couvrir en entamant la trésorerie de sécurité se dit', () => {
+    const t = texte({ mouvementsDuCompte: [{ id: 'v', date: dateISO('2026-11-29'), montant: euros(-5_000), nature: 'versementASoi', libelle: '' }] });
+    expect(t).toMatch(/Ton compte le couvre, mais en entamant ta trésorerie de sécurité\./u);
+  });
+
   it('foyer incomplet : elle mène à le compléter, sans montant à toi', () => {
     const t = texte({ partsFiscales: null });
     expect(t).toMatch(/À compléter : ton foyer fiscal/u);

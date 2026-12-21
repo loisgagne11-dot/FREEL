@@ -38,7 +38,7 @@ export function CarteFactureRecue() {
                   : f.foyerIncomplet !== null && <FoyerAIncompleter manquants={f.foyerIncomplet} />}
               </p>
               {seule !== undefined && <p className={st.note}>{nomDe(seule)}</p>}
-              {f.aToi !== null && <p className={st.note}><Couverture aToi={f.aToi} disponible={f.disponible} /></p>}
+              {f.aToi !== null && <p className={st.note}><Couverture aToi={f.aToi} disponible={f.disponible} versable={f.versable} /></p>}
             </div>
             <div>
               {seule !== undefined
@@ -108,8 +108,12 @@ function Ligne({ nom, montant, teinte, total = false }: {
  * Le compte suit-il ? Le disponible, pas le solde : 8 640 € sur le compte ne
  * couvrent rien si 9 000 € y sont dus.
  */
-function Couverture({ aToi, disponible }: { readonly aToi: number; readonly disponible: number }) {
-  if (disponible >= aToi) return <>Ton compte le couvre.</>;
+function Couverture({ aToi, disponible, versable }: {
+  readonly aToi: number; readonly disponible: number; readonly versable: number;
+}) {
+  if (versable >= aToi) return <>Ton compte le couvre.</>;
+  // Dire « il le couvre » tout court inviterait à entamer le plancher sans le savoir.
+  if (disponible >= aToi) return <>Ton compte le couvre, mais en entamant ta trésorerie de sécurité.</>;
   return (
     <>
       Ton compte n’en couvre que <Montant>{eur(Math.max(0, disponible))}</Montant> aujourd’hui&nbsp;: le reste est

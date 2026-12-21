@@ -53,6 +53,8 @@ export interface FacturesRecues {
   readonly foyerIncomplet: readonly string[] | null;
   /** Le disponible du compte aujourd'hui : solde moins dû. */
   readonly disponible: Euros;
+  /** Le même, trésorerie de sécurité gardée : « tu peux te verser ». */
+  readonly versable: Euros;
 }
 
 const auCentime = (n: number): Euros => euros(Math.round(n * 100) / 100);
@@ -104,6 +106,7 @@ export function facturesRecuesDuMois(faits: Faits, maintenant: Date = new Date()
     factures,
     aToi: factures.some((f) => f.aToi === null) ? null : auCentime(factures.reduce((t, f) => t + (f.aToi ?? 0), 0)),
     foyerIncomplet: aujourdhui.foyerIncomplet,
-    disponible: aujourdhui.tresorerie.dispo
+    disponible: aujourdhui.tresorerie.dispo,
+    versable: aujourdhui.tresorerie.versable
   };
 }
