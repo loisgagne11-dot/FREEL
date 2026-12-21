@@ -199,6 +199,19 @@ describe('la composition du Pilote', () => {
     expect(t).toMatch(/Projeté au 31\/12 ?≈ 34 000 € ?◇ Estimé · avant impôt ≈ 35 000 €/u);
   });
 
+  /* Sans parts fiscales, le seul chiffre est l'avant-impôt : l'intitulé le nomme.
+     Un intitulé « après impôt » sur un avant-impôt, c'est deux mesures sous un
+     nom — le défaut de la décision 38. */
+  it('« Ton année » sans impôt calculable : l’intitulé dit avant impôt', async () => {
+    const demo = completerFaits(JSON.parse(readFileSync(`${process.cwd()}/public/jeu-de-demonstration.json`, 'utf8')) as unknown);
+    useFaits.setState({ faits: { ...demo, entreprise: { ...demo.entreprise, versementLiberatoire: false }, partsFiscales: null } });
+    render(<Pilote />);
+    const c = (await screen.findByRole('heading', { name: 'Ton année' })).closest('section') as HTMLElement;
+    const t = (c.textContent ?? '').replace(/[\s  ]+/gu, ' ');
+    expect(t).toMatch(/Bénéfice avant impôt ?18 577 € ?à ce jour · impôt sur le revenu non calculé/u);
+    expect(t).not.toMatch(/Bénéfice après impôt/u);
+  });
+
   it('aucun sujet mais un encours : une ligne, et la salutation ne dit pas « rien ne réclame »', () => {
     useFaits.setState({ faits: completerFaits(JSON.parse(readFileSync(`${process.cwd()}/public/jeu-de-demonstration.json`, 'utf8')) as unknown) });
     const nombre = vi.fn();

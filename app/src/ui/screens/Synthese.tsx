@@ -188,11 +188,6 @@ function CarteReste({ s }: { readonly s: ModeleSynthese }) {
       {r.statut === 'refuse' ? <Motif>{r.motif}</Motif> : (
         <>
           <p className={st.v}><Montant>{eur(r.valeur.composition.benefice)}</Montant></p>
-          {!avantImpot && (
-            <p className={st.p}>
-              Avant impôt sur le revenu&nbsp;: <b className={st.montant}><Montant>{eur(r.valeur.composition.beneficeAvantImpot)}</Montant></b>
-            </p>
-          )}
           <p className={st.p}>
             {s.parMoisAnnee.statut === 'refuse'
               ? s.parMoisAnnee.motif
@@ -208,6 +203,13 @@ function CarteReste({ s }: { readonly s: ModeleSynthese }) {
               <> · ≈&nbsp;<Montant>{eur(centaine(s.projete.valeur.composition.benefice))}</Montant> {s.projete.valeur.composition.impot === null ? 'avant' : 'après'} impôt projetés au 31/12 <Estime /></>
             )}
           </p>
+          {/* Après le « par mois », qui suit le chiffre dont il est tiré : au-dessus,
+              « Avant impôt : 54 589 € » s'intercalait entre 44 324 € et son par mois. */}
+          {!avantImpot && (
+            <p className={st.p}>
+              Avant impôt sur le revenu&nbsp;: <b className={st.montant}><Montant>{eur(r.valeur.composition.beneficeAvantImpot)}</Montant></b>
+            </p>
+          )}
           {r.valeur.avantImpot !== null && <Motif>{r.valeur.avantImpot}</Motif>}
           {r.statut === 'hypothese' && r.valeur.avantImpot === null && <p className={st.p}><Estime /> {r.source}</p>}
         </>

@@ -54,10 +54,20 @@ describe('la Synthèse, sur la démonstration au 10 juin', () => {
   it('nomme le bénéfice comme le Pilote, après puis avant impôt, et dit la base des mois de besoin', () => {
     render(<Synthese />);
     const carte = screen.getByRole('heading', { name: 'Bénéfice après impôt' }).closest('section') as HTMLElement;
-    expect((carte.textContent ?? '').replace(/\s+/gu, ' ')).toMatch(/Bénéfice après impôt ?18 077 € ?Avant impôt sur le revenu : 18 577 €/u);
+    expect((carte.textContent ?? '').replace(/\s+/gu, ' ')).toMatch(/Bénéfice après impôt ?18 077 € ?sur les mois entiers.*Avant impôt sur le revenu : 18 577 €/u);
     expect((carte.textContent ?? '').replace(/\s+/gu, ' ')).toMatch(/≈ 34 000 € après impôt projetés au 31\/12/u);
     expect(texte()).not.toMatch(/Il te reste|De quoi tenir|Résultat net/u);
     expect(texte()).toMatch(/Tu peux te verser\s*\d+(,\d+)? mois de ton besoin/u);
+  });
+
+  /* Sans parts fiscales, le titre nomme l'avant-impôt, le seul chiffre affiché. */
+  it('sans impôt calculable, la carte s’intitule « Bénéfice avant impôt »', () => {
+    useFaits.setState({ faits: { ...DEMO, entreprise: { ...DEMO.entreprise, versementLiberatoire: false }, partsFiscales: null } as Faits });
+    render(<Synthese />);
+    const carte = screen.getByRole('heading', { name: 'Bénéfice avant impôt' }).closest('section') as HTMLElement;
+    expect((carte.textContent ?? '').replace(/\s+/gu, ' ')).toMatch(/Bénéfice avant impôt ?18 577 €/u);
+    expect(screen.queryByRole('heading', { name: 'Bénéfice après impôt' })).toBeNull();
+    expect(carte.textContent ?? '').not.toMatch(/Avant impôt sur le revenu/u);
   });
 
   /*
@@ -176,7 +186,7 @@ describe('la Synthèse du jeu d’essai au 15 décembre', () => {
     render(<Synthese />);
     expect(texte()).not.toMatch(/dont janvier/u);
     // Décision 39 : le bénéfice après impôt en tête, l'avant-impôt dessous, puis les mois entiers après impôt.
-    expect(texte()).toMatch(/44 324 €\s*Avant impôt sur le revenu : 54 589 €\s*sur les mois entiers, janvier à novembre : 44 538 € après impôt, soit 4 049 € par mois sur 11 mois/u);
+    expect(texte()).toMatch(/44 324 €\s*sur les mois entiers, janvier à novembre : 44 538 € après impôt, soit 4 049 € par mois sur 11 mois.*Avant impôt sur le revenu : 54 589 €/u);
   });
 
   /* Lot 78 : le projeté du tableau s'arrondit comme au Pilote et dans

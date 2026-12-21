@@ -426,7 +426,7 @@ function Duo({ p }: { readonly p: Resolution<BeneficeProjete> }) {
         <p className={st.duoNote}>
           {v.composition.impot === null
             ? 'avant impôt'
-            : <>après impôt · avant ≈&nbsp;<Montant>{eur(centaine(v.composition.beneficeAvantImpot))}</Montant></>}
+            : <>après impôt · avant impôt ≈&nbsp;<Montant>{eur(centaine(v.composition.beneficeAvantImpot))}</Montant></>}
           {v.cfeSansAvis ? ', sans la CFE' : ''}
         </p>
       </div>
