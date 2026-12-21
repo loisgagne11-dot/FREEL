@@ -193,7 +193,7 @@ export interface BesoinEnJours {
 export function joursNecessaires(faits: Faits, maintenant: Date = new Date()): Resolution<BesoinEnJours> {
   const besoin = faits.besoinMensuel;
   if (!(besoin > 0)) {
-    return { statut: 'refuse', motif: 'Indique ton besoin mensuel dans Réglages › Réserve : c’est lui qui se compte en jours.' };
+    return { statut: 'refuse', motif: 'Indique ton besoin mensuel dans Réglages › Trésorerie : c’est lui qui se compte en jours.' };
   }
   const lisse = moisLisse(faits, maintenant);
   if (lisse.statut === 'refuse') return lisse;
@@ -260,7 +260,7 @@ export const MOIS_MINIMUM_PLANCHER = 3;
 export function tarifPlancher(faits: Faits, maintenant: Date = new Date()): Resolution<TarifPlancher> {
   const besoin = faits.besoinMensuel;
   if (!(besoin > 0)) {
-    return { statut: 'refuse', motif: 'Indique ton besoin mensuel dans Réglages › Réserve : le plancher en part.' };
+    return { statut: 'refuse', motif: 'Indique ton besoin mensuel dans Réglages › Trésorerie : le plancher en part.' };
   }
   const t = tarifQuiLaisse(faits, maintenant, besoin);
   if (t.statut === 'refuse') return t;
@@ -359,7 +359,7 @@ export interface ObjectifEnNet {
 export function objectifEnNet(faits: Faits, maintenant: Date = new Date()): Resolution<ObjectifEnNet> {
   const objectif = faits.objectifCaAnnuel;
   if (objectif === null || objectif <= 0) {
-    return { statut: 'refuse', motif: 'Aucun objectif de chiffre d’affaires : fixe-le dans Réglages › Réserve.' };
+    return { statut: 'refuse', motif: 'Aucun objectif de chiffre d’affaires : fixe-le dans Réglages › Trésorerie.' };
   }
   const lisse = moisLisse(faits, maintenant);
   if (lisse.statut === 'refuse') return lisse;
@@ -386,6 +386,9 @@ export interface DecompositionDeJournee {
   readonly impot: Euros | null;
   readonly cfe: Euros;
   readonly depenses: Euros;
+  /** La journée moins ses charges, impôt sur le revenu à part : le bénéfice avant impôt d'une journée (décision 38). */
+  readonly avantImpot: Euros;
+  /** `avantImpot − impot`, au centime : ce qui reste d'une journée, impôt sur le revenu payé. */
   readonly reste: Euros;
 }
 
@@ -461,9 +464,10 @@ export function journeeFacturee(faits: Faits, maintenant: Date = new Date()): Re
     const impot = t.impot === null ? null : euros(tjm * t.impot);
     const cotisations = euros(tjm * t.cotisations);
     const formation = euros(tjm * t.formation);
+    const avantImpot = euros(tjm - cotisations - formation - cfeParJour - depensesParJour);
     return {
       mois: t.mois, tjm, cotisations, formation, impot, cfe: cfeParJour, depenses: depensesParJour,
-      reste: euros(tjm - cotisations - formation - (impot ?? 0) - cfeParJour - depensesParJour)
+      avantImpot, reste: euros(avantImpot - (impot ?? 0))
     };
   };
 
