@@ -48,3 +48,28 @@ describe('la colonne Sorties du flux', () => {
       .toEqual([['juin-payee', true, false], ['mai', false, true]]);
   });
 });
+
+/**
+ * La tête de la colonne disait « Dû · 20 945 € » en décembre, dont 20 731 € qui
+ * ne tombent qu'en 2027 : elle ne compte que ce qui est à payer d'ici la fin du
+ * mois (lot 79). Une échéance de juillet DÉJÀ SAISIE est le cas qui tue le
+ * raccourci « dû − à provisionner » : le constaté n'a pas de borne de date.
+ */
+describe('la tête de la colonne du flux', () => {
+  it('ne compte que le mois, retards compris, et met le reste du dû plus tard', () => {
+    const echeances = [
+      ech('mai', '2026-05-05', 800),
+      ech('juin', '2026-06-20', 200),
+      ech('juin-payee', '2026-06-05', 300, '2026-06-04'),
+      ech('juillet', '2026-07-05', 1000)
+    ];
+    const f = { ...faitsVides(), echeances };
+    const etat = etatPilote(f);
+    const flux = fluxDuMois(f, mois('2026-06'), etat, echeances, AUJOURDHUI);
+
+    expect(flux.sorties.aPayerCeMois).toBe(1000);
+    expect(flux.sorties.payeCeMois).toBe(300);
+    expect(flux.sorties.aPayerPlusTard).toBe(etat.tresorerie.provisions - 1000);
+    expect(flux.sorties.aPayerPlusTard).toBeGreaterThanOrEqual(1000);
+  });
+});

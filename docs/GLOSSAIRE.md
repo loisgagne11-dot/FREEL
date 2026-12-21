@@ -43,6 +43,8 @@ porte pas.
 |---|---|
 | **Solde** | Ce que la banque affiche : le dernier relevé, plus ce que tu as noté depuis. |
 | **Dû** | Ce qui est dû et pas encore payé : URSSAF et CFP, impôt sur le revenu à mettre de côté, TVA due, CFE. |
+| **À payer ce mois-ci** | La part du dû qui tombe d'ici la fin du mois, retards compris : la tête de la colonne du flux du mois (lot 79). Ce qui est déjà payé dans le mois se dit à côté, « déjà payé ». |
+| **À payer plus tard** | Le reste du dû : les échéances des mois suivants et les charges des encaissements pas encore déclarés. |
 | **Disponible** | Solde − dû. |
 | **Trésorerie de sécurité** | Le montant gardé sur le compte quoi qu'il arrive, fixé dans Réglages › Trésorerie & versements ; le plancher tracé sur les courbes (« sécurité »). |
 | **Tu peux te verser** | Disponible − trésorerie de sécurité, jamais négatif. En micro, se verser de l'argent n'est pas une charge : la personne et l'entreprise sont la même. |
