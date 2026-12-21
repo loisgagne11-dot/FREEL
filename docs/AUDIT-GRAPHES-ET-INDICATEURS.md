@@ -1768,3 +1768,18 @@ ne pose que les règles de la lecture bancaire.
 | Une journée facturée | `DecompositionDeJournee.avantImpot` ajouté | Volet : charges, « = Bénéfice avant impôt », impôt sur le revenu, « = Bénéfice après impôt » ; carte : colonne « Après impôt » |
 | Dépenses | coût réel (`coutReelDeDepense`) | Le volet le dit ; Achats dit déjà « TTC » — la règle des graphes est dans `docs/GLOSSAIRE.md` |
 
+
+## Lot 78 — Un chiffre, une règle (21/12)
+
+Relevé sur le jeu d'essai au 15/12, sur le texte des écrans rendus — pas sur le code.
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| Bénéfice après impôt, par mois | Analyse 3 694 € (÷ 12, décembre entamé compté entier) ; Synthèse 4 049 € (÷ 11 mois entiers) ; jauge du CA cible comme l'Analyse | **4 049 €** partout, « sur les 11 mois entiers (de janvier à novembre : 44 538 €) » — le numérateur écrit, puisqu'il n'est pas le total du dessus (décembre n'a encore porté que la CFE, 214 €) | `resultatParMoisEntier` (déplacé dans `selecteurs.analyse`) |
+| TJM moyen | 540 € (moyenne simple des tarifs signés : plafond de l'Analyse, jours facturables de la Trésorerie) ; 484 € (pondéré par les jours au planning : CA cible) | **484 €**, « TJM moyen de l'année » ; la moyenne simple seulement sans planning, et dite telle. « Encore 7 jours » → **8 jours** (Analyse et Trésorerie) ; démonstration 83 → 82 jours | `tarifDesContrats`, via `tarifDuCompte` |
+| Impôt sur le revenu | 9 665 € (dû, Pilote, Trésorerie) ; 10 265 € (Analyse) ; rien ne les reliait | Inchangés, reliés : le détail du dû dit « 9 665 € à mettre de côté : 10 265 € sur ce qui est déjà entré […], moins 600 € d'acomptes déjà appelés » | `provisionImpotRevenu` |
+| Bénéfice projeté au 31/12 | ≈ 59 822 € / ≈ 48 538 € (tableau de la Synthèse) ; ≈ 59 800 € / ≈ 48 500 € (Pilote, Analyse) | À la centaine partout | `beneficeNetProjete` + `centaine` |
+| Marge sous le plafond | Trésorerie « Il reste 11 120 € avant le seuil, sur l'encaissé » ; Analyse « 3 920 € de marge prévue » | Trésorerie : « Marge prévue au 31 décembre : 3 920 €, avec ce qui est émis et signé ; 11 120 € sur l'encaissé à ce jour » | `seuilsDeLAnnee.projete` |
+| À encaisser | Analyse « À encaisser d'ici décembre 7 200 € » à côté de « À encaisser 9 000 € HT » | « Attendu d'ici décembre / le 31 décembre » pour la part qui arrive avant la fin de l'année | — (libellé) |
+| Capacité moyenne (rémunération) | « Capacité moyenne 4 968 € » | « Capacité moyenne avant impôt » | — (libellé) |
+| Objectif | « Ton objectif, en net », « nets par mois » | « après impôt » (ou « avant » sans parts fiscales) | — (libellé) |
