@@ -268,21 +268,38 @@ function constateeAnnuelle(lus: readonly NumeroLu[]): boolean {
  * nomme la série dans le message d'un trou.
  */
 export function seriesDeLaSuite(recettes: readonly RecetteNumerotee[]): ReadonlyMap<string, readonly number[]> {
-  const parSuite = new Map<string, NumeroLu[]>();
-  for (const r of numerosDeLaSuite(recettes)) {
-    const lu = lireNumero(r.numero);
+  return new Map([...piecesParSerie(recettes)].map(([cle, pieces]) => [cle, pieces.map((p) => p.lu.rang)]));
+}
+
+/** Une pièce de la suite, avec son numéro lu. */
+export interface PieceLue<R> {
+  readonly recette: R;
+  readonly lu: NumeroLu;
+}
+
+/**
+ * Les mêmes séries, avec leurs pièces : le contrôle des dates a besoin de la
+ * facture derrière le rang. Un second découpage, à côté, finirait par ranger
+ * une facture dans une autre série que celle où ses trous se comptent.
+ */
+export function piecesParSerie<R extends RecetteNumerotee>(
+  recettes: readonly R[]
+): ReadonlyMap<string, readonly PieceLue<R>[]> {
+  const parSuite = new Map<string, PieceLue<R>[]>();
+  for (const recette of numerosDeLaSuite(recettes)) {
+    const lu = lireNumero(recette.numero);
     if (lu === null) continue;
     const cle = cleDeSuite(lu.forme);
-    const lus = parSuite.get(cle);
-    if (lus) lus.push(lu); else parSuite.set(cle, [lu]);
+    const pieces = parSuite.get(cle);
+    if (pieces) pieces.push({ recette, lu }); else parSuite.set(cle, [{ recette, lu }]);
   }
-  const series = new Map<string, number[]>();
-  for (const [cle, lus] of parSuite) {
-    const annuelle = constateeAnnuelle(lus);
-    for (const lu of lus) {
-      const serie = annuelle ? `${cle} de ${lu.annee}` : cle;
-      const rangs = series.get(serie);
-      if (rangs) rangs.push(lu.rang); else series.set(serie, [lu.rang]);
+  const series = new Map<string, PieceLue<R>[]>();
+  for (const [cle, pieces] of parSuite) {
+    const annuelle = constateeAnnuelle(pieces.map((p) => p.lu));
+    for (const piece of pieces) {
+      const serie = annuelle ? `${cle} de ${piece.lu.annee}` : cle;
+      const rangees = series.get(serie);
+      if (rangees) rangees.push(piece); else series.set(serie, [piece]);
     }
   }
   return series;

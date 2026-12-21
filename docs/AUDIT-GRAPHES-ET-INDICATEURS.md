@@ -197,7 +197,7 @@ Ne sont listés que les verdicts qui appellent une décision.
 | **Objectif de CA + allure** | ✅ **livré** (V17) — la ligne disait ❌ alors que §6 le comptait parmi les livrés&nbsp;: deux verdicts opposés dans le même document, corrigé ici |
 | **Comparaison N−1 / tendance** | 🟢 **à l'écran au lot 50** (« Par rapport à l'an passé ») — même période, encaissé et jours ; « ○ À venir » et la date où elle parlera sous douze mois d'activité (démonstration : octobre 2026). *Avant :* ❌, utile la troisième année |
 | **TVA perdue faute de pièce** | 🟢 **n'existe nulle part ailleurs** — chiffre le coût de la négligence |
-| **Écarts de conformité du livre** | 🟢 **n'existe nulle part ailleurs** |
+| **Écarts de conformité du livre** | 🟢 **n'existe nulle part ailleurs** — depuis le 21/12, compte aussi une suite dont les dates reculent, et dit sous les tuiles combien de numéros il n'a pas su contrôler (« 2 numéros non contrôlés : forme non reconnue ») |
 | **Prévision de revenu du mois** | 🟢 **n'existe nulle part ailleurs** — le maillon que la vision nomme « le plus important » |
 | **Jours travaillés du mois** | 🟢 **ajouté** (lot C4) — le libellé suit la SOURCE&nbsp;: « jours travaillés » quand ils sont lus sur le planning, « équivalent-jours facturés » quand ils sont déduits d'un montant. Le même titre pour les deux ferait passer une estimation pour un fait |
 | **CA généré par le mois** | 🟢 **ajouté** (lot C4) — ce que le TRAVAIL du mois produit, et non ce qui est rentré sur le compte. Les deux diffèrent de tout le délai de paiement, et l'infobulle le dit |

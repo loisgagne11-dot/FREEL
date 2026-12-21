@@ -184,10 +184,17 @@ fin d'année ; la planche acceptée par « Coder la carte »).
 1. **L'Analyse en trois sections**, détail au clic, et le passage des parts
    d'un tout en anneau (règle E12 à revoir) — **planche au propriétaire avant
    tout code**.
-2. **L'alerte de suite de numérotation** pour les factures émises ailleurs :
-   établir d'abord ce qui manque. Le livre signale déjà trous et doublons
-   (`livreRecettes.ecartsDeNumerotation`) ; si rien ne manque, le dire ici et
-   fermer la ligne.
+2. ~~L'alerte de suite de numérotation~~ — **fait le 21/12** (accord du
+   propriétaire), sur une branche à part, à fusionner après le lot 80. Deux
+   manques prouvés : la suite n'était contrôlée que sur ses trous, pas sur
+   l'ordre des dates (« 2026-001 » du 1er septembre, « 2026-002 » du
+   1er juillet : rien ; BOI-TVA-DECLA-30-20-20-10, § 90) ; et « 0 écart »
+   s'affichait au-dessus de numéros que FREEL ne sait pas lire. Le livre nomme
+   désormais les deux factures inversées, un écart par série, et dit combien de
+   numéros il n'a pas contrôlés. Testé ; cinq mutations tombent. Limites
+   gardées : un compteur qui repart chaque mois n'a pas ses trous contrôlés ;
+   un livre repris en cours d'année après une année numérotée peut annoncer
+   des numéros manquants entre les deux.
 3. Avant décembre 2027 : la CFE du 1ᵉʳ au 7 décembre (voir le lot 80), et la
    date de l'option pour le réel, à ajouter chaque printemps dans
    `bareme/optionReel.ts`.

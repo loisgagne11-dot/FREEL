@@ -2227,3 +2227,10 @@ Notes pour le prochain contrôleur : la scène `tvaFixee` (et `declarerRefus`) t
 | Pilote › Avant le 31 décembre (nouvelle carte, en décembre) | Quatre lignes : CFE, factures à encaisser, PER, options et dates. Au bureau, toute la largeur, deux colonnes ; au téléphone, sous « À faire », la phrase courte et le détail au toucher | `fin-d-annee.html` ; écart voulu : la largeur, pour ne pas creuser un vide sous « Te verser » |
 | Simulateurs › Versement libératoire ou barème | La date en toutes lettres et l'année ouverte (« pour 2028, au plus tard le 30 septembre 2027 »), l'année fermée dite | — (règle) |
 | Simulateurs › Micro-BNC ou déclaration contrôlée | « jusqu'au 20 mai 2027 » au lieu de « de mai 2027 » | — (règle) |
+
+
+## 21/12 — L'alerte de suite de numérotation
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Obligations › Livre des recettes | Un écart de plus sous « À corriger » : deux factures dont les dates d'émission contredisent l'ordre des numéros. Sous les tuiles, une ligne quand des numéros ne se lisent pas : « 2 numéros non contrôlés : forme non reconnue ». Rien de neuf quand tout se lit | — (accord du propriétaire le 21/12) |

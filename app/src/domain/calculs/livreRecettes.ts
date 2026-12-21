@@ -33,7 +33,9 @@ import type { TvaEnDedans } from './tvaEnDedans';
 import { type DateISO, type Euros, euros } from '../types';
 import { SEUIL_GLOBALISATION_DETAIL } from '../bareme/recettes';
 import type { ModeEmission } from './emission';
-import { numerosParIdentifiant, porteSonNumero, seriesDeLaSuite } from './numerotation';
+import {
+  lireNumero, numerosDeLaSuite, numerosParIdentifiant, piecesParSerie, porteSonNumero, seriesDeLaSuite, type PieceLue
+} from './numerotation';
 
 export type ModeReglement = 'virement' | 'cheque' | 'especes' | 'carte' | 'autre';
 
@@ -79,6 +81,7 @@ export type NatureEcart =
   | 'numero_manquant'
   | 'numero_duplique'
   | 'numero_manquant_dans_la_suite'
+  | 'suite_non_chronologique'
   | 'ordre_non_chronologique'
   | 'annulation_orpheline';
 
@@ -168,6 +171,7 @@ export function verifierConformite(
   }
 
   ecarts.push(...ecartsDeNumerotation(recettes));
+  ecarts.push(...ecartsDeSuite(recettes));
   ecarts.push(...ecartsDeChronologie(encaissees));
   return ecarts;
 }
@@ -241,6 +245,89 @@ function ecartsDeNumerotation(
   }
 
   return ecarts;
+}
+
+/**
+ * Numéros qui avancent pendant que les dates d'émission reculent.
+ *
+ * La suite doit être chronologique, pas seulement continue : la numérotation
+ * se fait « chronologiquement au fur et à mesure de l'émission des factures »
+ * (BOI-TVA-DECLA-30-20-20-10, § 90). « 2026-001 » du 1er septembre et
+ * « 2026-002 » du 1er juillet n'ont ni trou ni doublon, et rien ne le disait.
+ * Pour une facture d'un autre logiciel, dont la date et le numéro se recopient
+ * à la main, c'est d'abord une faute de saisie.
+ *
+ * Un écart par série, qui nomme la première inversion : une seule date fausse,
+ * en tête, ferait sinon une alerte par facture qui la suit.
+ */
+function ecartsDeSuite(recettes: readonly EcritureRecette[]): readonly EcartConformite[] {
+  const ecarts: EcartConformite[] = [];
+  for (const pieces of piecesParSerie(recettes).values()) {
+    const inversion = premiereInversion(pieces);
+    if (inversion === null) continue;
+    const { avant, apres } = inversion;
+    ecarts.push({
+      nature: 'suite_non_chronologique',
+      ecritureId: null,
+      message: `La facture ${apres.numero.trim()} est émise le ${enJour(apres.emiseLe)}, avant `
+        + `${avant.numero.trim()} (${enJour(avant.emiseLe)}). Les numéros doivent suivre l’ordre `
+        + 'd’émission\u00a0: vérifie les deux dates.'
+    });
+  }
+  return ecarts;
+}
+
+/** « 01/07/2026 » : le message s'affiche tel quel, et le format de l'écran vit hors du domaine. */
+const enJour = (d: DateISO | null): string => (d ?? '').split('-').reverse().join('/');
+
+/** Ce qui précède le rang : l'année, le mois ou le jour que porte le numéro, préfixe compris. */
+const periodeDuNumero = (numero: string): string => numero.trim().replace(/-\d+$/u, '');
+
+/**
+ * La première facture émise avant une facture de rang plus petit.
+ *
+ * Un compteur qui repart (chaque mois, chaque année) n'est pas une inversion :
+ * « F-202607-003 » précède « F-202608-001 » à bon droit. Un même rang sous
+ * deux périodes trahit cette remise à 1, et l'on ne compare alors que dans une
+ * période. Et quand le plus petit rang porte l'année la plus RÉCENTE — livre
+ * repris en cours d'année, « 2025-040 » puis « 2026-007 » —, on ne sait pas si
+ * le compteur est reparti : on s'abstient plutôt que d'accuser.
+ */
+function premiereInversion(
+  pieces: readonly PieceLue<EcritureRecette>[]
+): { readonly avant: EcritureRecette; readonly apres: EcritureRecette } | null {
+  const datees = pieces
+    .filter((p) => p.recette.emiseLe !== null)
+    .sort((a, b) => a.lu.rang - b.lu.rang);
+  const periodeDuRang = new Map<number, string>();
+  let repart = false;
+  for (const { recette, lu } of datees) {
+    const periode = periodeDuNumero(recette.numero);
+    if ((periodeDuRang.get(lu.rang) ?? periode) !== periode) repart = true;
+    periodeDuRang.set(lu.rang, periode);
+  }
+  for (const [i, apres] of datees.entries()) {
+    const avant = datees.slice(0, i).find((p) =>
+      p.lu.rang < apres.lu.rang
+      && (p.recette.emiseLe as DateISO) > (apres.recette.emiseLe as DateISO)
+      && p.lu.annee <= apres.lu.annee
+      && (!repart || periodeDuNumero(p.recette.numero) === periodeDuNumero(apres.recette.numero)));
+    if (avant) return { avant: avant.recette, apres: apres.recette };
+  }
+  return null;
+}
+
+/**
+ * Les numéros dont la forme ne se lit pas : ni leurs trous ni leur ordre ne se
+ * contrôlent.
+ *
+ * Ce n'est pas un écart — la forme d'un autre logiciel n'est pas une faute.
+ * Mais « 0 écart » au-dessus de « FA-2026/11 » et « FA-2026/13 » se lisait
+ * comme une suite vérifiée, quand le 12 manquait : l'écran dit donc combien de
+ * numéros il n'a pas contrôlés.
+ */
+export function numerosNonControles(recettes: readonly EcritureRecette[]): readonly string[] {
+  return numerosDeLaSuite(recettes).map((r) => r.numero.trim()).filter((n) => lireNumero(n) === null);
 }
 
 /**
