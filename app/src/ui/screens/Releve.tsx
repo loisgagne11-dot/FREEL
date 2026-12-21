@@ -1,29 +1,28 @@
 import { useId, useMemo, useState } from 'react';
 import { useFaits } from '../../state/store';
 import {
-  ajouterCompte, ignorerMouvement, marquerSansContrepartie, rapprocherMouvement, retirerMouvement, viderReleve
+  ajouterCompte, viderReleve
 } from '../../state/ecritures.achats';
 import {
   type FiltreCompte, TOUS_LES_COMPTES, aDesLignesSansCompte, filtreEffectif
 } from '../../state/selecteurs.achats.compte';
 import { libelleDuCompte } from '../../domain/calculs/comptes';
+import { classerLesSures } from '../../state/ecritures.classement';
 import { importerReleve } from '../../state/ecritures.carnet';
 import { etatAchats } from '../../state/selecteurs.achats';
 import { ecartAvecLaBanque } from '../../state/selecteurs.reglages';
-import type { EcritureRapprochable, MouvementBancaire } from '../../domain/calculs/banque';
-import { estATraiter } from '../../domain/calculs/banque.etat';
+import type { MouvementBancaire } from '../../domain/calculs/banque';
+import { classeeSeule, estATraiter } from '../../domain/calculs/banque.etat';
 import { motifReleveTropVolumineux } from '../../infra/releveCsv';
 import type { RapportLecture } from '../../infra/releveCsv';
 import { Info } from '../components/Info';
 import { CartePliable } from '../components/CartePliable';
 import { SegmentCompte } from '../components/SegmentCompte';
 import { ConfirmationSurPlace } from '../components/ConfirmationSurPlace';
-import { PartImpotDite, VirementAvecImpot } from '../components/VirementAvecImpot';
-import { partsDuVirement } from '../../domain/calculs/banque.virement';
-import { AvertirEcheance, echeanceDite } from '../components/AvertirEcheance';
 import { dateCourte, eur } from '../format';
 import styles from './Releve.module.css';
 import { Montant } from '../components/Montant';
+import { LignesDuReleve } from './Releve.lignes';
 import { ComptesDuReleve } from './Releve.comptes';
 import { LIBELLE_COMPTE_MAX, libelleCompteValide } from '../../domain/calculs/comptes';
 
@@ -34,7 +33,7 @@ const NOUVEAU = '__nouveau__';
  * Relevé bancaire — import et rapprochement.
  *
  * ─────────────────────────────────────────────────────────────────────────
- * L'ÉCRAN PROPOSE, L'UTILISATEUR TRANCHE
+ * CE QUI EST SÛR SE CLASSE SEUL, LE RESTE SE DEMANDE
  * ─────────────────────────────────────────────────────────────────────────
  *
  * L'ancienne application appariait automatiquement les opérations et écrivait
@@ -42,9 +41,10 @@ const NOUVEAU = '__nouveau__';
  * invisible, et « chaque opération est rapprochée » ne renvoyait à aucun fait
  * vérifiable.
  *
- * Ici, chaque mouvement affiche ses candidats et attend une décision. Un
- * candidat unique reste un candidat : le valider d'office ferait exactement ce
- * qu'on reproche à l'ancienne version, en plus discret.
+ * Ici, une ligne ne se classe seule que sur deux signes à la fois : le montant
+ * au centime, et la date de l'échéance ou une règle posée (décision 41, voir
+ * `banque.sure`). Elle s'affiche à part, dit ses signes, et s'annule d'un
+ * geste. Un seul signe, même s'il n'y a qu'un candidat : l'écran demande.
  *
  * L'import dit aussi ce qu'il a COMPRIS du fichier — colonnes reconnues,
  * format de date, lignes écartées et pourquoi. Il n'existe pas de format
@@ -76,6 +76,7 @@ export function Releve() {
   const filtreCompte = filtreEffectif(filtreChoisi, faits.comptes);
   const etat = useMemo(() => etatAchats(faits, new Date(), undefined, filtreCompte), [faits, filtreCompte]);
   const resume = etat.resumeBanque;
+  const enAttente = etat.mouvements.filter(estATraiter).length;
   const ecart = useMemo(() => ecartAvecLaBanque(faits), [faits]);
 
   async function importer(fichier: File): Promise<void> {
@@ -106,7 +107,8 @@ export function Releve() {
         setCompteChoisi(cree.id);
         setNomNouveau('');
       }
-      const { ajoutes, deja, rattaches } = importerReleve(lecture.rapport.lignes, compteId);
+      const { ajoutes, deja, rattaches, nouvelles } = importerReleve(lecture.rapport.lignes, compteId);
+      const seules = classerLesSures(nouvelles);
       const nomCompte = libelleDuCompte(useFaits.getState().faits.comptes, compteId);
       setRetour({
         ton: 'succes',
@@ -115,6 +117,7 @@ export function Releve() {
         texte: `${ajoutes} opération(s) ajoutée(s)`
           + (deja > 0 ? `, ${deja} déjà présente(s) et non dupliquée(s)` : '')
           + (rattaches > 0 && nomCompte !== null ? `, dont ${rattaches} rattachée(s) au compte « ${nomCompte} »` : '')
+          + (seules > 0 ? `, ${seules} classée(s) seule(s)` : '')
           + '.',
         rapport: lecture.rapport
       });
@@ -130,12 +133,8 @@ export function Releve() {
       <div className={styles.grille}>
         <Chiffre libelle="Opérations" valeur={String(resume.total)} />
         <Chiffre libelle="Rapprochées" valeur={String(resume.rapproches)} ton="accent" />
-        <Chiffre
-          libelle="À trancher"
-          valeur={String(resume.propositionsEvidentes + resume.ambigus)}
-          ton={resume.propositionsEvidentes + resume.ambigus > 0 ? 'attention' : 'neutre'}
-        />
-        <Chiffre libelle="Sans candidat" valeur={String(resume.sansCandidat)} />
+        <Chiffre libelle="Classées seules" valeur={String(etat.mouvements.filter(classeeSeule).length)} />
+        <Chiffre libelle="À toi de dire" valeur={String(enAttente)} ton={enAttente > 0 ? 'attention' : 'neutre'} />
       </div>
 
       {ecart !== null && (
@@ -265,12 +264,15 @@ export function Releve() {
           <CartePliable
             id="rapprochement"
             ecran="achats"
-            titre="Opérations"
-            aide={<Info libelle="Pourquoi rien n’est rapproché automatiquement">
-                  Une seule correspondance ne fait pas une certitude. L’ancienne
-                  application appariait seule et n’en laissait aucune
-                  trace&nbsp;: un appariement faux devenait invisible, et
-                  « tout est rapproché » ne renvoyait à aucun fait vérifiable.
+            titre="Ton relevé"
+            {...(enAttente === 0 ? {} : {
+              actions: <span className={styles.pastilleAttend}>{enAttente} ligne{enAttente > 1 ? 's' : ''} t’attend{enAttente > 1 ? 'ent' : ''}</span>
+            })}
+            aide={<Info libelle="Ce qui se classe seul, et ce que FREEL demande">
+                  À l’import, FREEL compare chaque ligne à ce qu’il attend&nbsp;: tes
+                  échéances, tes encaissements, tes règles. Elle se classe seule
+                  avec deux signes à la fois, et s’annule d’un geste. Une seule
+                  correspondance ne fait pas une certitude&nbsp;: FREEL te demande.
                   {' '}Une opération qu’aucune écriture ne porte se classe de
                   deux façons. « Sans contrepartie »&nbsp;: l’argent a bien
                   bougé — des frais bancaires, un remboursement — et elle
@@ -289,17 +291,7 @@ export function Releve() {
                 onChoisir={setFiltreCompte}
               />
             </div>
-            <ul className={styles.liste}>
-              {etat.mouvements.map((m) => (
-                <LigneMouvement
-                  key={m.id}
-                  mouvement={m}
-                  candidats={etat.candidats.get(m.id) ?? []}
-                  echeance={etat.echeancesEnFace.get(m.id) ?? null}
-                  compte={faits.comptes.length === 0 ? null : (libelleDuCompte(faits.comptes, m.compteId) ?? 'Non précisé')}
-                />
-              ))}
-            </ul>
+            <LignesDuReleve faits={faits} etat={etat} />
           </CartePliable>
         )}
     </>
@@ -346,228 +338,8 @@ function Interpretation({ rapport }: { rapport: RapportLecture }) {
 
 /** Les opérations sur lesquelles on a déjà tranché : rapprochées, pointées sans contrepartie, ou ignorées. */
 function pointees(mouvements: readonly MouvementBancaire[]): number {
-  return mouvements.filter((m) => !estATraiter(m)).length;
-}
-
-function LigneMouvement(
-  { mouvement, candidats, echeance, compte }: {
-    mouvement: MouvementBancaire;
-    candidats: readonly EcritureRapprochable[];
-    /** L'échéance que ce débit règle probablement : voir `echeanceDuDebit`. */
-    echeance: EcritureRapprochable | null;
-    /** Le libellé du compte — `null` tant qu'aucun compte n'est déclaré. */
-    compte: string | null;
-  }
-) {
-  const [refus, setRefus] = useState<string | null>(null);
-  /* Le formulaire de la part d'impôt, ouvert sur cette ligne. */
-  const [avecImpot, setAvecImpot] = useState(false);
-  /* Le classement demandé, tenu en attente tant qu'on n'a pas répondu de
-     l'échéance de même montant. */
-  const [enSuspens, setEnSuspens] = useState<(() => void) | null>(null);
-  const rapprocher = (id: string, ecritureId: string | null): void => {
-    setEnSuspens(null);
-    setRefus(rapprocherMouvement(id, ecritureId));
-  };
-  const saufEcheance = (classer: () => void): void => {
-    if (echeance === null) classer(); else setEnSuspens(() => classer);
-  };
-  const marquerSans = marquerSansContrepartie;
-  const ignorer = ignorerMouvement;
-  const debit = mouvement.montant < 0;
-
-  return (
-    <li className={styles.mouvement}>
-      <span className={styles.ligneTitre}>
-        <span className={styles.ligneLibelle}>{mouvement.libelle || 'Sans libellé'}</span>
-        <span className={`${styles.ligneMontant} ${debit ? styles.debit : styles.credit}`}>
-          <Montant>{eur(mouvement.montant)}</Montant>
-        </span>
-      </span>
-      <span className={styles.ligneMeta}>
-        <span>{dateCourte(mouvement.date)}</span>
-        <span aria-hidden="true">·</span>
-        <span>{debit ? 'Débit' : 'Crédit'}</span>
-        {compte !== null && <><span aria-hidden="true">·</span><span>{compte}</span></>}
-      </span>
-
-      {refus !== null && <p role="alert" className={styles.echec}>{refus}</p>}
-
-      {avecImpot
-        ? <VirementAvecImpot mouvement={mouvement} onFini={() => setAvecImpot(false)} />
-        : mouvement.rapprocheAvec !== null
-        ? (
-          <span className={styles.actions}>
-            <span className={styles.etatAccent}>Rapprochée</span>
-            <button
-              type="button"
-              className={styles.action}
-              onClick={() => rapprocher(mouvement.id, null)}
-            >
-              Défaire
-            </button>
-          </span>
-        )
-        : mouvement.sansContrepartie !== null
-          ? (
-            <span className={styles.actions}>
-              <span className={styles.etat}>
-                {mouvement.sansContrepartie === 'remuneration'
-                  ? mouvement.impot == null
-                    ? 'Rémunération versée'
-                    : <>Pour toi <Montant>{eur(partsDuVirement(mouvement).pourToi)}</Montant>, et <PartImpotDite part={mouvement.impot} /></>
-                  : 'Sans contrepartie'}
-                {/* Les lignes classées avant que les échéances soient
-                    proposées : rien d'autre ne dit qu'elles comptent en double. */}
-                {echeance !== null && (
-                  <> — même montant qu’une échéance ({echeanceDite(echeance)}). Si c’est elle, elle compte deux
-                    fois&nbsp;: reprends la ligne pour l’y rattacher.</>
-                )}
-              </span>
-              <button
-                type="button"
-                className={styles.action}
-                onClick={() => marquerSans(mouvement.id, null)}
-              >
-                Reprendre
-              </button>
-              {mouvement.sansContrepartie === 'remuneration' && debit && (
-                <button type="button" className={styles.action} onClick={() => setAvecImpot(true)}>
-                  {mouvement.impot == null ? 'Il comprend de l’impôt' : 'Changer la part d’impôt'}
-                </button>
-              )}
-            </span>
-          )
-          : mouvement.ignoree
-            ? (
-              <span className={styles.actions}>
-                {/* Dit ce que l'état fait au solde : c'est toute la différence
-                    avec « sans contrepartie », et elle ne se devine pas. */}
-                <span className={styles.etat}>Ignorée — ne compte pas dans ton solde</span>
-                <button
-                  type="button"
-                  className={styles.action}
-                  onClick={() => ignorer(mouvement.id, false)}
-                >
-                  Reprendre
-                </button>
-              </span>
-            )
-          : enSuspens !== null && echeance !== null
-            ? (
-              <AvertirEcheance
-                echeance={echeance}
-                classes={{ cadre: styles.avertir, gestes: styles.actions, geste: styles.action }}
-                onPointer={() => rapprocher(mouvement.id, echeance.id)}
-                onQuandMeme={() => { enSuspens(); setEnSuspens(null); }}
-                onAnnuler={() => setEnSuspens(null)}
-              />
-            )
-          : (
-            <>
-              {candidats.length === 0
-                ? (
-                  <span className={styles.etat}>
-                    Aucune écriture de même montant à {debit ? 'cette dépense' : 'cette recette'}
-                    {' '}dans les jours voisins.
-                  </span>
-                )
-                : (
-                  <span className={styles.etat}>
-                    {candidats.length === 1
-                      ? 'Une écriture correspond :'
-                      : `${candidats.length} écritures correspondent :`}
-                  </span>
-                )}
-              <span className={styles.actions}>
-                {/* Une sortie qu'aucune écriture n'explique est d'abord, le plus
-                    souvent, un achat — un repas, un abonnement : la saisie de
-                    l'achat s'ouvre préremplie et reliée à l'opération, pour sa
-                    pièce et sa TVA. */}
-                {debit && candidats.length === 0 && (
-                  <a className={styles.action} href={`#/achats/depense:${encodeURIComponent(mouvement.id)}`}>
-                    C’est un achat&nbsp;: créer la dépense
-                  </a>
-                )}
-                {candidats.map((c) => (
-                  <button
-                    key={c.id}
-                    type="button"
-                    className={styles.action}
-                    onClick={() => rapprocher(mouvement.id, c.id)}
-                  >
-                    {/* Une échéance impayée est payée par ce geste : il le dit. */}
-                    {c.nature === 'echeance'
-                      ? `${echeanceDite(c)}${c.aPayer === true ? ' — la marquer payée' : ''}`
-                      : `${c.libelle || 'Sans libellé'} — ${dateCourte(c.date)}`}
-                  </button>
-                ))}
-                {/* La rémunération est proposée sur les DÉBITS seulement :
-                    un crédit ne peut pas être un virement qu'on s'est versé,
-                    et l'offrir inviterait à mal classer une recette. */}
-                {debit && (
-                  <button
-                    type="button"
-                    className={styles.action}
-                    onClick={() => saufEcheance(() => marquerSans(mouvement.id, 'remuneration'))}
-                  >
-                    Rémunération que je me suis versée
-                  </button>
-                )}
-                {/* Décision 17 : on vire aussi de quoi payer l'impôt, qui se
-                    règle depuis le compte personnel. Ce n'est pas une
-                    rémunération. Les deux partent souvent ensemble : la part se dit
-                    (décision 41). */}
-                {debit && (
-                  <button
-                    type="button"
-                    className={styles.action}
-                    onClick={() => saufEcheance(() => setAvecImpot(true))}
-                  >
-                    Versement à moi, impôt compris
-                  </button>
-                )}
-                <button
-                  type="button"
-                  className={styles.action}
-                  onClick={() => saufEcheance(() => marquerSans(mouvement.id, 'autre'))}
-                >
-                  Sans contrepartie
-                </button>
-                {/* Ce que le geste fait au solde est dit dans l'aide de la
-                    carte, puis sur la ligne une fois ignorée : des frais
-                    bancaires ignorés laisseraient le solde calculé trop haut
-                    de leur montant, et rien d'autre ne le signalerait. */}
-                <button
-                  type="button"
-                  className={styles.action}
-                  onClick={() => ignorer(mouvement.id, true)}
-                >
-                  Ignorer
-                </button>
-              </span>
-            </>
-          )}
-
-      {/* Retirer UNE ligne — celle d'un autre compte, un doublon — sans
-          effacer tout le relevé. Confirmée sur place, comme tout ce qui ne se
-          défait pas. */}
-      <ConfirmationSurPlace
-        libelle="Retirer du relevé"
-        precision={`${mouvement.libelle || 'sans libellé'}, ${dateCourte(mouvement.date)}`}
-        classeDeclencheur={styles.actionDiscrete}
-        consequence={(
-          <>
-            Cette ligne quittera le relevé
-            {mouvement.rapprocheAvec !== null && ', avec son rapprochement — la pièce rapprochée reste au registre'}.
-            {' '}Un nouvel import du même relevé la ramènerait.
-          </>
-        )}
-        libelleConfirmer="Retirer la ligne"
-        onConfirmer={() => retirerMouvement(mouvement.id)}
-      />
-    </li>
-  );
+  // Pas celles que FREEL a classées : un nouvel import les classerait de même.
+  return mouvements.filter((m) => !estATraiter(m) && !classeeSeule(m)).length;
 }
 
 function Chiffre(
@@ -608,6 +380,6 @@ function syntheseRapprochement(mouvements: readonly MouvementBancaire[]): string
   if (enAttente === 0) {
     return `${mouvements.length} opération${mouvements.length > 1 ? 's' : ''}, toutes traitées.${suite}`;
   }
-  return `${enAttente} opération${enAttente > 1 ? 's' : ''} à rapprocher `
+  return `${enAttente} opération${enAttente > 1 ? 's' : ''} à classer `
     + `sur ${mouvements.length}.${suite}`;
 }

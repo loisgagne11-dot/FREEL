@@ -2,7 +2,7 @@
  * Mouvements bancaires et rapprochement.
  *
  * ─────────────────────────────────────────────────────────────────────────
- * PROPOSER, PAS DÉCIDER
+ * CLASSER CE QUI EST SÛR, DEMANDER LE RESTE
  * ─────────────────────────────────────────────────────────────────────────
  *
  * L'ancienne application rapprochait automatiquement : `reconcileTransactions`
@@ -13,10 +13,12 @@
  * qu'« chaque opération est rapprochée » n'était donc pas vérifiable : la
  * phrase ne renvoyait à aucun fait.
  *
- * Ici, le domaine PROPOSE des candidats et dit combien il y en a. C'est
- * l'utilisateur qui tranche, et le résultat est un fait stocké. Un candidat
- * unique reste un candidat : l'accepter d'office ferait exactement ce qu'on
- * reproche à l'ancienne version, en plus discret.
+ * Ce module PROPOSE des candidats et dit combien il y en a. Un candidat unique
+ * n'est pas une certitude : il n'a qu'un signe, le montant. Depuis la décision
+ * 41, une ligne qui en a DEUX — le montant au centime, et la date de
+ * l'échéance ou une règle posée — se classe seule (`banque.sure`). Ce qu'on
+ * reprochait à l'ancienne version reste interdit : la ligne porte la trace de
+ * ce classement (`classement`), l'écran la montre à part, et un geste l'annule.
  *
  * ─────────────────────────────────────────────────────────────────────────
  * POURQUOI UNE EMPREINTE SUR CHAQUE MOUVEMENT
@@ -126,6 +128,21 @@ export interface MouvementBancaire {
    * le dire ; la migration le pose à `null` dans chaque élément.
    */
   readonly compteId?: string | null;
+  /**
+   * Qui a classé cette ligne (schéma 40). Un FAIT : rien d'autre au dossier ne
+   * distingue ce que FREEL a rangé de ce que l'utilisateur a tranché.
+   *
+   *  · `seule` : classée par FREEL, sur deux signes ;
+   *  · `seule_payee` : de même, et l'échéance a été marquée payée par ce geste.
+   *    Annuler reprend alors le paiement — et seulement alors : effacer celui
+   *    que l'utilisateur avait saisi lui-même serait perdre son travail ;
+   *  · `annulee` : l'utilisateur a repris ce classement. Une règle posée plus
+   *    tard ne repasse pas sur sa décision.
+   *
+   * Absent ou `null` : personne, ou l'utilisateur. Ne compte que sur une ligne
+   * classée : se lit par `classeeSeule`.
+   */
+  readonly classement?: 'seule' | 'seule_payee' | 'annulee' | null;
 }
 
 /**
@@ -417,9 +434,8 @@ export interface ResumeRapprochement {
  * L'état du rapprochement.
  *
  * `propositionsEvidentes` compte les mouvements à un seul candidat. Le mot
- * « évidente » n'autorise pas à les valider d'office : il dit seulement que
- * l'utilisateur n'aura pas à choisir. La distinction compte, parce que c'est
- * exactement là que l'ancienne version se permettait de trancher seule.
+ * « évidente » n'autorise pas à les valider d'office : il manque à ceux-là le
+ * second signe, sinon `banque.sure` les aurait classés à l'import.
  */
 export function resumerRapprochement(
   mouvements: readonly MouvementBancaire[],

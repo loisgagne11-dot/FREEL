@@ -758,3 +758,13 @@
 }
 .boutonPlein:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 .boutonPlein:disabled { opacity: .6; cursor: default; }
+
+/* ---------- « Tes règles de classement » (lot 84) ---------- */
+.regles { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.regles ul { list-style: none; margin: 8px 0 0; padding: 0; }
+.regles li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+.regles li span { min-width: 0; overflow-wrap: anywhere; }
+.regles b { display: block; font-size: 13.5px; font-weight: 600; color: var(--text); }
+.regles small { font-size: 12.5px; color: var(--muted); }
+.regles button { min-height: 44px; padding: 0 6px; border: none; background: none; color: var(--green); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.regles button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
