@@ -72,30 +72,40 @@ function blocChiffre(r: RapportDeSynthese): BlocRapport {
     return { titre, portee: 'période choisie', lignes: [{ libelle: 'Cette période', valeur: '◇ Aucune activité', abstention: true }] };
   }
   const b = r.benefice;
-  const benefice: LigneRapport = b.statut === 'refuse'
-    ? { libelle: 'Bénéfice net', valeur: '◇ Non calculé', abstention: true, notes: [b.motif] }
-    : b.valeur.composition.impot === null
-      ? {
-        libelle: 'Bénéfice net, après cotisations et frais — avant impôt', valeur: eur(b.valeur.composition.benefice), gras: true,
-        notes: [`◇ Impôt non calculé${b.valeur.avantImpot === null ? '' : ` : ${b.valeur.avantImpot}`}`]
-      }
-      : {
-        libelle: 'Bénéfice net, après cotisations, frais et impôt',
-        // La règle du héros de l'Analyse, à l'identique : le montant reste nu,
-        // et seul un trimestre ou un mois en hypothèse dit sa répartition.
-        valeur: eur(b.valeur.composition.benefice),
-        gras: true,
-        ...((r.periode.pas === 'trimestre' || r.periode.pas === 'mois') && b.statut === 'hypothese'
-          ? { notes: [`◇ Réparti : l’impôt au barème et la CFE sont annuels ; sur un ${r.periode.pas === 'mois' ? 'mois' : 'trimestre'}, ils sont répartis au prorata de l’encaissé.`] }
-          : {})
-      };
+  /* Décision 38 (21/12) : le bénéfice avant impôt — l'encaissé moins les
+     charges de l'entreprise —, puis après impôt sur le revenu, la ligne que
+     la décision 30 demandait (« Bénéfice net après impôt »). Une seule ligne
+     changeait de sens selon que l'impôt se calcule ou non. */
+  const benefices: readonly LigneRapport[] = b.statut === 'refuse'
+    ? [{ libelle: 'Bénéfice avant impôt', valeur: '◇ Non calculé', abstention: true, notes: [b.motif] }]
+    : [
+      {
+        libelle: 'Bénéfice avant impôt — après cotisations, CFP, CFE et dépenses',
+        valeur: eur(b.valeur.composition.beneficeAvantImpot),
+        gras: true
+      },
+      b.valeur.composition.impot === null
+        ? {
+          libelle: 'Bénéfice après impôt sur le revenu', valeur: '◇ Non calculé', abstention: true,
+          notes: [`◇ Impôt sur le revenu non calculé${b.valeur.avantImpot === null ? '' : ` : ${b.valeur.avantImpot}`}`]
+        }
+        : {
+          libelle: 'Bénéfice après impôt sur le revenu',
+          // La règle du héros de l'Analyse, à l'identique : le montant reste nu,
+          // et seul un trimestre ou un mois en hypothèse dit sa répartition.
+          valeur: eur(b.valeur.composition.benefice),
+          ...((r.periode.pas === 'trimestre' || r.periode.pas === 'mois') && b.statut === 'hypothese'
+            ? { notes: [`◇ Réparti : l’impôt au barème et la CFE sont annuels ; sur un ${r.periode.pas === 'mois' ? 'mois' : 'trimestre'}, ils sont répartis au prorata de l’encaissé.`] }
+            : {})
+        }
+    ];
   return {
     titre,
     portee: 'période choisie',
     lignes: [
       { libelle: 'Chiffre d’affaires réalisé', valeur: eur(r.realise) },
       { libelle: 'Chiffre d’affaires encaissé, hors taxes', valeur: eur(r.encaisse) },
-      benefice,
+      ...benefices,
       {
         libelle: 'Balance — entrées moins sorties du compte, TVA comprise',
         valeur: signe(r.balance.balance),
