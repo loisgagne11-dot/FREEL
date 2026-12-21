@@ -126,8 +126,9 @@ export function FluxCard(
               tombent qu'en 2027 — on lisait qu'il fallait les sortir avant le
               31. Le reste du dû ne quitte pas l'écran : sans échéance saisie,
               toute la dette est « plus tard », et la taire afficherait 0 € à
-              qui doit des milliers d'euros. */}
-          <span className={`${styles.libelle} ${styles.sortie}`}>À payer ce mois-ci</span>
+              qui doit des milliers d'euros. Le trait d'union insécable : à
+              390 px, la colonne coupait « MOIS- / CI ». */}
+          <span className={`${styles.libelle} ${styles.sortie}`}>À payer ce mois{'\u2011'}ci</span>
           <span className={`${styles.montant} ${styles.sortie}`}>
             <Montant>{eur(flux.sorties.aPayerCeMois)}</Montant>
           </span>

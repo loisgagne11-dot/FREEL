@@ -38,7 +38,7 @@ describe('le flux du mois', () => {
     render(<FluxCard flux={FLUX} periode="août 2026" {...RIEN} />);
     expect(screen.getByText('Entrées')).toBeTruthy();
     // La colonne porte le dû du jour : « Dû », pas « Sorties » (E3).
-    expect(screen.getByText('À payer ce mois-ci')).toBeTruthy();
+    expect(screen.getByText('À payer ce mois\u2011ci')).toBeTruthy();
   });
 
   /**
@@ -51,9 +51,9 @@ describe('le flux du mois', () => {
       sorties: { ...FLUX.sorties, total: euros(20945), payeCeMois: euros(120), aPayerCeMois: euros(214), aPayerPlusTard: euros(20731) }
     };
     render(<FluxCard flux={decembre} periode="décembre 2026" {...RIEN} />);
-    const colonne = screen.getByText('À payer ce mois-ci').parentElement as HTMLElement;
+    const colonne = screen.getByText('À payer ce mois\u2011ci').parentElement as HTMLElement;
     const texte = (colonne.textContent ?? '').replace(/\s/gu, '');
-    expect(texte).toMatch(/^Àpayercemois-ci214€/u);
+    expect(texte).toMatch(/^Àpayercemois\u2011ci214€/u);
     expect(texte).not.toContain('20945');
     expect(texte).toContain('120€déjàpayé·20731€àpayerplustard');
   });
@@ -174,7 +174,7 @@ describe('les lignes et leurs pastilles', () => {
   it('mène une facture à la liste des factures, une sortie à l’échéancier', () => {
     render(<FluxCard flux={avecRetard} periode="août 2026" {...RIEN} />);
     const entrees = screen.getByText('Entrées').parentElement as HTMLElement;
-    const sorties = screen.getByText('À payer ce mois-ci').parentElement as HTMLElement;
+    const sorties = screen.getByText('À payer ce mois\u2011ci').parentElement as HTMLElement;
     expect(within(entrees).getByText('Autre client').closest('a')?.getAttribute('href')).toBe('#/factures');
     expect(within(sorties).getByText('À payer plus tard, sur tes encaissements').closest('a')?.getAttribute('href')).toBe('#/obligations');
   });
@@ -193,7 +193,7 @@ describe('les lignes et leurs pastilles', () => {
     expect(onPointer).toHaveBeenCalledWith('r3');
 
     expect(within(entrees).getByText('Client de démo').closest('a')?.getAttribute('href')).toBe('#/factures');
-    const sorties = screen.getByText('À payer ce mois-ci').parentElement as HTMLElement;
+    const sorties = screen.getByText('À payer ce mois\u2011ci').parentElement as HTMLElement;
     expect(within(sorties).queryByRole('button')).toBeNull();
   });
 
@@ -215,7 +215,7 @@ describe('les lignes et leurs pastilles', () => {
       }
     };
     render(<FluxCard flux={avecEcheances} periode="août 2026" {...RIEN} onPayer={onPayer} />);
-    const sorties = screen.getByText('À payer ce mois-ci').parentElement as HTMLElement;
+    const sorties = screen.getByText('À payer ce mois\u2011ci').parentElement as HTMLElement;
 
     await userEvent.click(within(sorties).getByRole('button', { name: /Cotisations URSSAF.*pointer le paiement/ }));
     expect(onPayer).toHaveBeenCalledWith('e-retard');
