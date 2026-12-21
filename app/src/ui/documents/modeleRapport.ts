@@ -75,14 +75,18 @@ function blocChiffre(r: RapportDeSynthese): BlocRapport {
   /* Décision 38 (21/12) : le bénéfice avant impôt — l'encaissé moins les
      charges de l'entreprise —, puis après impôt sur le revenu, la ligne que
      la décision 30 demandait (« Bénéfice net après impôt »). Une seule ligne
-     changeait de sens selon que l'impôt se calcule ou non. */
+     changeait de sens selon que l'impôt se calcule ou non.
+     Décision 39 (« Après impôt en tête ») : un tableau garde l'ordre du
+     calcul, l'avant-impôt d'abord ; c'est l'après-impôt qui porte le gras,
+     comme il porte le grand chiffre des écrans. */
   const benefices: readonly LigneRapport[] = b.statut === 'refuse'
     ? [{ libelle: 'Bénéfice avant impôt', valeur: '◇ Non calculé', abstention: true, notes: [b.motif] }]
     : [
       {
         libelle: 'Bénéfice avant impôt — après cotisations, CFP, CFE et dépenses',
         valeur: eur(b.valeur.composition.beneficeAvantImpot),
-        gras: true
+        // Sans impôt calculable, l'avant-impôt est le dernier chiffre sûr : il garde le gras.
+        ...(b.valeur.composition.impot === null ? { gras: true } : {})
       },
       b.valeur.composition.impot === null
         ? {
@@ -91,6 +95,7 @@ function blocChiffre(r: RapportDeSynthese): BlocRapport {
         }
         : {
           libelle: 'Bénéfice après impôt sur le revenu',
+          gras: true,
           // La règle du héros de l'Analyse, à l'identique : le montant reste nu,
           // et seul un trimestre ou un mois en hypothèse dit sa répartition.
           valeur: eur(b.valeur.composition.benefice),

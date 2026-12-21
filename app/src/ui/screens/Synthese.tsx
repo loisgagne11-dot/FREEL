@@ -172,25 +172,25 @@ function CarteCaPrevu({ s }: { readonly s: ModeleSynthese }) {
 }
 
 /*
- * « Bénéfice avant impôt », l'après-impôt dessous (décision 38, 21/12) : les
- * deux nombres de « Ton année » et du héros de l'Analyse, dans le même ordre.
- * Le « par mois » des mois entiers se dit après impôt — ce qu'on compare à
- * son besoin ; le projeté au 31/12, avant impôt, comme le chiffre de tête, et
- * à la centaine comme au Pilote. Avant : « Résultat net après impôt » (lot
- * 75), qui devenait « avant impôt » sans parts fiscales — deux mesures sous
- * un nom.
+ * « Bénéfice après impôt », l'avant-impôt dessous (décision 39, 21/12 — le
+ * propriétaire : « Après impôt en tête ») : les deux nombres de « Ton année »
+ * et du héros de l'Analyse, dans le même ordre. Le « par mois » des mois
+ * entiers se dit après impôt — ce qu'on compare à son besoin —, et le projeté
+ * au 31/12 aussi, à la centaine comme au Pilote. Sans impôt calculable, le
+ * titre dit « avant impôt » : il nomme le nombre affiché (décision 38 : deux
+ * mesures sous un seul nom se lisaient comme une).
  */
 function CarteReste({ s }: { readonly s: ModeleSynthese }) {
   const r = s.resteADate;
   const avantImpot = r.statut !== 'refuse' && r.valeur.avantImpot !== null;
   return (
-    <Reponse titre="Bénéfice avant impôt">
+    <Reponse titre={avantImpot ? 'Bénéfice avant impôt' : 'Bénéfice après impôt'}>
       {r.statut === 'refuse' ? <Motif>{r.motif}</Motif> : (
         <>
-          <p className={st.v}><Montant>{eur(r.valeur.composition.beneficeAvantImpot)}</Montant></p>
+          <p className={st.v}><Montant>{eur(r.valeur.composition.benefice)}</Montant></p>
           {!avantImpot && (
             <p className={st.p}>
-              Après impôt sur le revenu&nbsp;: <b className={st.apres}><Montant>{eur(r.valeur.composition.benefice)}</Montant></b>
+              Avant impôt sur le revenu&nbsp;: <b className={st.montant}><Montant>{eur(r.valeur.composition.beneficeAvantImpot)}</Montant></b>
             </p>
           )}
           <p className={st.p}>
@@ -205,7 +205,7 @@ function CarteReste({ s }: { readonly s: ModeleSynthese }) {
                  44 538 € », une partie plus grande que son tout (lot 72). */
               : <>sur les mois entiers, {nomDuMois(s.parMoisAnnee.valeur.benefice.du)} à {nomDuMois(s.parMoisAnnee.valeur.benefice.au)}&nbsp;: <Montant>{eur(s.parMoisAnnee.valeur.benefice.composition.benefice)}</Montant> {avantImpot ? 'avant' : 'après'} impôt, soit <Montant>{eur(s.parMoisAnnee.valeur.parMois)}</Montant> par mois sur {s.parMoisAnnee.valeur.benefice.mois} mois{porteLeLosange(s.parMoisAnnee) && <> <Estime /></>}</>}
             {s.projete.statut !== 'refuse' && (
-              <> · ≈&nbsp;<Montant>{eur(centaine(s.projete.valeur.composition.beneficeAvantImpot))}</Montant> avant impôt projetés au 31/12 <Estime /></>
+              <> · ≈&nbsp;<Montant>{eur(centaine(s.projete.valeur.composition.benefice))}</Montant> {s.projete.valeur.composition.impot === null ? 'avant' : 'après'} impôt projetés au 31/12 <Estime /></>
             )}
           </p>
           {r.valeur.avantImpot !== null && <Motif>{r.valeur.avantImpot}</Motif>}

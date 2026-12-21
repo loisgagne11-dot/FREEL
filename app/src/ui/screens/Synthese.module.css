@@ -107,8 +107,9 @@
   letter-spacing: 0;
   color: var(--muted);
 }
-/* L'après-impôt, dans la phrase sous le bénéfice : le vert de la part « à toi » (décision 38). */
-.apres { font-family: var(--mono); font-weight: 600; color: var(--green); white-space: nowrap; }
+/* L'avant-impôt, dans la phrase sous le bénéfice : en chasse fixe, sans le vert
+   de la part « à toi » — il doit encore payer l'impôt (décision 39). */
+.montant { font-family: var(--mono); font-weight: 600; color: var(--text); white-space: nowrap; }
 
 .p, .note { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
 .motif { margin: 0; font-size: 13px; line-height: 1.5; color: var(--muted); }

@@ -2208,3 +2208,4 @@ Notes pour le prochain contrôleur : la scène `tvaFixee` (et `declarerRefus`) t
 | Trésorerie › seuils | « Marge prévue au 31 décembre » en tête, l'encaissé à ce jour dessous ; « Par ce qui est émis et signé » ne s'écrit plus que quand la marge prévue est nulle ; 8 jours | — |
 | Trésorerie › dû › impôt | La phrase relie 10 265 € (sur l'encaissé), 600 € d'acomptes et 9 665 € à mettre de côté | — |
 | Synthèse › sur deux ans | Le projeté à la centaine (≈ 59 800 €, ≈ 48 500 €) | — |
+| Analyse › héros, encadré, duo ; Pilote › Ton année ; Synthèse › carte du bénéfice | Décision 39 : le bénéfice **après impôt** en tête, en vert à l'Analyse (44 324 €), son par mois dessous, puis « Avant impôt sur le revenu : 54 589 € » sans le vert ; la définition nomme l'impôt ; sans impôt calculable, le titre dit « avant impôt ». Retour à la maquette, qui titrait déjà l'après-impôt | `analyse.html` (« Bénéfice net après impôt ») |

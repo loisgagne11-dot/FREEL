@@ -41,26 +41,30 @@ const texte = (e: HTMLElement): string => espaces(e.textContent ?? '');
 const lignes = (t: HTMLElement): string =>
   [...t.querySelectorAll('tr')].map((r) => [...r.children].map((c) => texte(c as HTMLElement)).join(' ')).join(' | ');
 
-/** Le héros de l'Analyse, par son intitulé : un seul, quel que soit l'impôt (décision 38). */
-const heros = (): HTMLElement => screen.getByRole('region', { name: 'Bénéfice avant impôt' });
+/** Le héros de l'Analyse, par son intitulé : il nomme le chiffre affiché, après ou avant impôt (décision 39). */
+const heros = (): HTMLElement => screen.getByRole('region', { name: /^Bénéfice (après|avant) impôt$/u });
 
 describe('le bénéfice, avant et après impôt', () => {
   /*
-   * Décision 38 (21/12) : le bénéfice se compte avant impôt — 22 720 € moins
-   * 2 908 € de cotisations, 45 € de CFP, 1 190 € de dépenses : 18 577 €.
-   * L'impôt sur le revenu (500 €) vient après : 18 077 €, et c'est lui qui se
-   * dit par mois — ce qu'on compare à son besoin. Le projeté suit le même
-   * ordre. Afficher l'après-impôt en tête fait tomber ce test.
+   * Décision 39 (21/12, le propriétaire : « Après impôt en tête ») : 22 720 €
+   * moins 2 908 € de cotisations, 45 € de CFP, 1 190 € de dépenses font
+   * 18 577 € avant impôt ; moins 500 € d'impôt sur le revenu, 18 077 € — ce
+   * qui te reste, en tête, et son « par mois » juste dessous. L'avant-impôt
+   * suit. Remettre l'avant-impôt en tête, ou accrocher le « par mois » à
+   * l'avant-impôt, fait tomber ce test.
    */
-  it('met le bénéfice avant impôt en tête, l’après-impôt et son par mois dessous, et projette les deux', () => {
+  it('met le bénéfice après impôt en tête, son par mois dessous, puis l’avant-impôt, et projette les deux', () => {
     ouvrir();
     const c = heros();
-    expect(texte(c)).toMatch(/Bénéfice avant impôt.*18 577 ?€ ?Après impôt sur le revenu : 18 077 €, soit 3 025 € par mois sur les 5 mois entiers \(de janvier à mai\)/u);
+    expect(texte(c)).toMatch(/Bénéfice après impôt.*18 077 ?€ ?soit 3 025 € par mois sur les 5 mois entiers \(de janvier à mai\) ?Avant impôt sur le revenu : 18 577 €/u);
+    expect(texte(c)).not.toMatch(/Avant impôt sur le revenu : 18 577 €,? ?soit/u);
+    // La définition décrit le chiffre de tête : elle nomme l'impôt.
+    expect(texte(c)).toMatch(/tes dépenses à leur coût réel et ton impôt sur le revenu/u);
     // Le total des mois entiers ne s'écrit pas sous le total à ce jour : une partie plus grande que son tout.
     expect(texte(c)).not.toMatch(/15 125/u);
     // Lot 78 : la Synthèse dit 3 025 € sur les mêmes mois ; juin entamé compté entier disait 3 013 €.
     expect(texte(c)).not.toMatch(/compté entier/u);
-    expect(texte(c)).toMatch(/Projeté au 31 décembre ?≈ 35 000 € ?après impôt sur le revenu ≈ 34 000 €, soit 2 837 € par mois/u);
+    expect(texte(c)).toMatch(/Projeté au 31 décembre ?≈ 34 000 € ?après impôt, soit 2 837 € par mois ; avant impôt sur le revenu ≈ 35 000 €/u);
     expect(texte(c)).toMatch(/◇ Sans la CFE 2026/u);
     // L'abattement est lu au barème, pas écrit en dur ; il fait le revenu imposable, pas le bénéfice.
     expect(texte(c)).toMatch(/Pas ton revenu imposable : celui-là retire un abattement forfaitaire de 34 %/u);
@@ -68,16 +72,18 @@ describe('le bénéfice, avant et après impôt', () => {
   });
 
   /*
-   * Sans parts fiscales, l'impôt ne se calcule pas : l'intitulé ne change pas
-   * (il changeait, et deux mesures portaient un seul nom), le « par mois » se
-   * dit avant impôt, et l'après-impôt ne s'invente pas.
+   * Sans parts fiscales, l'impôt ne se calcule pas : l'intitulé nomme
+   * l'avant-impôt, le seul chiffre affiché (un intitulé fixe portait deux
+   * mesures sous un nom), le « par mois » se dit avant impôt, et l'après-impôt
+   * ne s'invente pas.
    */
-  it('sans impôt calculable : le même intitulé, le par mois avant impôt, et pas d’après-impôt', () => {
+  it('sans impôt calculable : l’intitulé dit avant impôt, le par mois aussi, et pas d’après-impôt', () => {
     useFaits.setState({ faits: { ...DEMO, entreprise: { ...DEMO.entreprise, versementLiberatoire: false }, partsFiscales: null } });
     ouvrir();
     const c = heros();
-    expect(texte(c)).toMatch(/18 577 ?€ ?soit 3 107 € par mois sur les 5 mois entiers \(de janvier à mai\), avant impôt/u);
-    expect(texte(c)).not.toMatch(/Après impôt sur le revenu/u);
+    expect(texte(c)).toMatch(/^Bénéfice avant impôt.*18 577 ?€ ?soit 3 107 € par mois sur les 5 mois entiers \(de janvier à mai\), avant impôt/u);
+    expect(texte(c)).not.toMatch(/Avant impôt sur le revenu|Bénéfice après impôt/u);
+    expect(texte(c)).toMatch(/tes dépenses à leur coût réel\. Pas ton/u);
     expect(texte(c)).toMatch(/◇ Impôt sur le revenu non calculé :/u);
     // Aucun barème ne manque : « un taux n'est pas encore publié » serait faux.
     expect(texte(c)).not.toMatch(/◇ Estimé/u);

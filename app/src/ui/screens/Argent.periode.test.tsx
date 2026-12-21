@@ -47,7 +47,7 @@ function semer(m: Partial<Faits> = {}): void {
 
 /** La carte du bénéfice de l'Analyse, une fois arrivée. */
 async function benefice(): Promise<HTMLElement> {
-  return screen.findByRole('region', { name: 'Bénéfice avant impôt' }, { timeout: 3000 });
+  return screen.findByRole('region', { name: /^Bénéfice (après|avant) impôt$/u }, { timeout: 3000 });
 }
 
 describe('bascule d’année, vue depuis les écrans', () => {

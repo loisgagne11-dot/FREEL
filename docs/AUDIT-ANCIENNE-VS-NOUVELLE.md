@@ -1114,3 +1114,4 @@ Fonction nouvelle : l'ancienne application ne disait pas à un micro-BNC ce que 
 | Revenu par mois | ✅ | Une règle — les mois entiers — pour l'Analyse, la Synthèse et la jauge du besoin |
 | TJM moyen | ✅ | Pondéré par les jours au planning, pour les jours sous les seuils comme pour le CA cible |
 | Rien de retiré | ✅ | Aucune fonction ne part : des règles alignées, des libellés qui nomment leur période |
+| Bénéfice en tête (décision 39) | ✅ | L'après-impôt en tête, comme la maquette `analyse.html`, l'avant-impôt dessous ; le rapport PDF garde l'ordre du calcul, le gras passe à l'après-impôt |
