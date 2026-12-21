@@ -107,7 +107,8 @@
   letter-spacing: 0;
   color: var(--muted);
 }
-.vert { color: var(--green); }
+/* L'après-impôt, dans la phrase sous le bénéfice : le vert de la part « à toi » (décision 38). */
+.apres { font-family: var(--mono); font-weight: 600; color: var(--green); white-space: nowrap; }
 
 .p, .note { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
 .motif { margin: 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
@@ -195,22 +196,26 @@
    resserrée, la ligne du projeté (« ≈ 42 090 € ≈ 34 041 € ≈ 2 837 € »)
    débordait la carte de 4 px, ses montants à 6 px l'un de l'autre ; la place
    donnée par la table allait à la période, jamais entre les nombres. Chaque
-   rangée suit la même grille fixe, d'où l'alignement d'une rangée à l'autre. */
+   rangée suit la même grille fixe, d'où l'alignement d'une rangée à l'autre.
+   Quatre nombres depuis la décision 38 (le bénéfice avant impôt, puis après) :
+   la colonne des mois tient juste « MOIS », les nombres passent à 11,5 px, et le ◇
+   d'un mois estimé peut passer à la ligne — à 12,5 px, la rangée de 2025
+   débordait sa grille et renvoyait son « par mois » sous la période. */
 @media (max-width: 480px) {
   .table thead tr, .table tbody tr {
     display: grid;
-    grid-template-columns: 2.5em repeat(3, minmax(0, 1fr));
-    column-gap: 10px;
+    grid-template-columns: 2.1em repeat(4, minmax(0, 1fr));
+    column-gap: 5px;
   }
   .table thead tr { align-items: end; }
-  .table thead th { font-size: 11px; letter-spacing: 0.02em; padding: 6px 0; }
+  .table thead th { font-size: 10.5px; letter-spacing: 0.02em; padding: 6px 0; }
   /* « Période » se tait à l'œil, pas au lecteur d'écran : la colonne n'existe
      plus, chaque période est l'intitulé de sa rangée. */
   .table thead th:first-child {
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
   }
   .table tbody th { grid-column: 1 / -1; padding: 10px 0 2px; }
-  .table td { border-top: none; padding: 2px 0 10px; font-size: 12.5px; }
+  .table td { border-top: none; padding: 2px 0 10px; font-size: 11.5px; white-space: normal; }
   .table td.motifCellule { grid-column: 1 / -1; }
 }
 

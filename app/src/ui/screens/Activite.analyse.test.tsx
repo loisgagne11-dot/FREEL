@@ -41,16 +41,45 @@ const texte = (e: HTMLElement): string => espaces(e.textContent ?? '');
 const lignes = (t: HTMLElement): string =>
   [...t.querySelectorAll('tr')].map((r) => [...r.children].map((c) => texte(c as HTMLElement)).join(' ')).join(' | ');
 
-describe('le bénéfice net après impôt', () => {
-  it('dit le bénéfice de l’année, par mois, et le projeté au 31 décembre', () => {
+/** Le héros de l'Analyse, par son intitulé : un seul, quel que soit l'impôt (décision 38). */
+const heros = (): HTMLElement => screen.getByRole('region', { name: 'Bénéfice avant impôt' });
+
+describe('le bénéfice, avant et après impôt', () => {
+  /*
+   * Décision 38 (21/12) : le bénéfice se compte avant impôt — 22 720 € moins
+   * 2 908 € de cotisations, 45 € de CFP, 1 190 € de dépenses : 18 577 €.
+   * L'impôt sur le revenu (500 €) vient après : 18 077 €, et c'est lui qui se
+   * dit par mois — ce qu'on compare à son besoin. Le projeté suit le même
+   * ordre. Afficher l'après-impôt en tête fait tomber ce test.
+   */
+  it('met le bénéfice avant impôt en tête, l’après-impôt et son par mois dessous, et projette les deux', () => {
     ouvrir();
-    const c = screen.getByText('Résultat net après impôt').closest('section') as HTMLElement;
-    expect(texte(c)).toMatch(/18 077 ?€/u);
-    expect(texte(c)).toMatch(/soit 3 013 € par mois, de janvier à juin/u);
-    expect(texte(c)).toMatch(/≈ 34 000 €/u);
+    const c = heros();
+    expect(texte(c)).toMatch(/Bénéfice avant impôt.*18 577 ?€ ?Après impôt sur le revenu : 18 077 €, soit 3 013 € par mois, de janvier à juin/u);
+    expect(texte(c)).toMatch(/Projeté au 31 décembre ?≈ 35 000 € ?après impôt sur le revenu ≈ 34 000 €, soit 2 837 € par mois/u);
     expect(texte(c)).toMatch(/◇ Sans la CFE 2026/u);
-    // L'abattement est lu au barème, pas écrit en dur.
-    expect(texte(c)).toMatch(/abattement forfaitaire de 34 %/u);
+    // L'abattement est lu au barème, pas écrit en dur ; il fait le revenu imposable, pas le bénéfice.
+    expect(texte(c)).toMatch(/Pas ton revenu imposable : celui-là retire un abattement forfaitaire de 34 %/u);
+    expect(texte(c)).toMatch(/tes dépenses à leur coût réel/u);
+  });
+
+  /*
+   * Sans parts fiscales, l'impôt ne se calcule pas : l'intitulé ne change pas
+   * (il changeait, et deux mesures portaient un seul nom), le « par mois » se
+   * dit avant impôt, et l'après-impôt ne s'invente pas.
+   */
+  it('sans impôt calculable : le même intitulé, le par mois avant impôt, et pas d’après-impôt', () => {
+    useFaits.setState({ faits: { ...DEMO, entreprise: { ...DEMO.entreprise, versementLiberatoire: false }, partsFiscales: null } });
+    ouvrir();
+    const c = heros();
+    expect(texte(c)).toMatch(/18 577 ?€ ?soit 3 096 € par mois, de janvier à juin, le mois en cours compté entier, avant impôt/u);
+    expect(texte(c)).not.toMatch(/Après impôt sur le revenu/u);
+    expect(texte(c)).toMatch(/◇ Impôt sur le revenu non calculé :/u);
+    // Aucun barème ne manque : « un taux n'est pas encore publié » serait faux.
+    expect(texte(c)).not.toMatch(/◇ Estimé/u);
+    const parts = [...c.querySelectorAll('ul button')].map((b) => texte(b as HTMLElement));
+    expect(parts[0]).toMatch(/^Bénéfice avant impôt/u);
+    expect(parts[1]).toMatch(/^Impôt sur le revenu.*non calculé/u);
   });
 
   /*
@@ -60,11 +89,49 @@ describe('le bénéfice net après impôt', () => {
    */
   it('répartit l’encaissé, part par part', () => {
     ouvrir();
-    const c = screen.getByText('Résultat net après impôt').closest('section') as HTMLElement;
+    const c = heros();
     expect(texte(c)).toMatch(/Tes 22 720 € encaissés hors taxes : 15,2 % prélevés, 5,2 % dépensés, 79,6 % à toi/u);
     const parts = within(c).getAllByRole('button', { expanded: false }).map(texte);
     expect(parts.find((p) => p.startsWith('Cotisations sociales'))).toMatch(/2 908 € ?12,8 %/u);
     expect(parts.find((p) => p.startsWith('CFE'))).toMatch(/pas d’avis/u);
+  });
+
+  /*
+   * Les noms du glossaire, dans l'ordre du bénéfice : ce qui reste, puis
+   * l'impôt sur le revenu — côte à côte, ils font le bénéfice avant impôt —,
+   * puis les charges. « CFP », plus « Formation professionnelle », qu'on
+   * prenait pour une dépense de formation.
+   */
+  it('nomme les parts comme le glossaire, l’impôt sur le revenu juste après ce qui reste', () => {
+    ouvrir();
+    // La légende sous la barre : le nom de chaque part, sans son montant.
+    const noms = [...heros().querySelectorAll('ul button')].map((b) => espaces(b.querySelector('span')?.textContent ?? ''));
+    expect(noms).toEqual(['Bénéfice après impôt', 'Impôt sur le revenu', 'Cotisations sociales', 'CFP', 'CFE', 'Dépenses']);
+  });
+
+  /*
+   * L'équation dans l'ordre comptable : les charges de l'entreprise, le
+   * bénéfice avant impôt, puis l'impôt sur le revenu et ce qui reste. L'impôt
+   * rangé parmi les charges en faisait une charge de l'entreprise.
+   */
+  it('ouvre le bénéfice en équation : avant impôt, puis l’impôt sur le revenu, puis ce qui reste', async () => {
+    ouvrir();
+    const c = heros();
+    await userEvent.click(within(c).getAllByRole('button').find((b) => texte(b).startsWith('Bénéfice après impôt')) as HTMLElement);
+    const volet = await screen.findByRole('dialog', { name: /^Ton bénéfice, avant et après impôt/u });
+    await within(volet).findAllByRole('definition', undefined, { timeout: 3000 });
+    const termes = [...(volet.querySelector('dl') as HTMLElement).children].map((d) => texte(d as HTMLElement));
+    expect(termes).toEqual([
+      expect.stringMatching(/^Encaissé hors taxes ?22 720 €$/u),
+      expect.stringMatching(/^− Cotisations sociales ?2 908 €$/u),
+      expect.stringMatching(/^− CFP ?45 €$/u),
+      expect.stringMatching(/^− CFE ?0 €$/u),
+      expect.stringMatching(/^− Dépenses ?1 190 €$/u),
+      expect.stringMatching(/^= Bénéfice avant impôt ?18 577 €$/u),
+      expect.stringMatching(/^− Impôt sur le revenu ?500 €$/u),
+      expect.stringMatching(/^= Bénéfice après impôt ?18 077 €$/u)
+    ]);
+    expect(texte(volet)).toMatch(/Soit 3 013 € par mois après impôt, sur 6 mois/u);
   });
 
   /*
@@ -74,7 +141,7 @@ describe('le bénéfice net après impôt', () => {
    */
   it('ouvre le détail d’une part : les cotisations au taux de chaque mois', async () => {
     ouvrir();
-    const c = screen.getByText('Résultat net après impôt').closest('section') as HTMLElement;
+    const c = heros();
     const ligne = within(c).getAllByRole('button').find((b) => texte(b).startsWith('Cotisations sociales')) as HTMLElement;
     await userEvent.click(ligne);
     const volet = await screen.findByRole('dialog', { name: /Cotisations sociales/ });
@@ -87,7 +154,7 @@ describe('le bénéfice net après impôt', () => {
 
   it('ouvre les dépenses regroupées par poste', async () => {
     ouvrir();
-    const c = screen.getByText('Résultat net après impôt').closest('section') as HTMLElement;
+    const c = heros();
     await userEvent.click(within(c).getAllByRole('button').find((b) => texte(b).startsWith('Dépenses')) as HTMLElement);
     const volet = await screen.findByRole('dialog', { name: /Dépenses/ });
     expect(texte(await within(volet).findByText('Coworking', { exact: false }))).toMatch(/chaque mois depuis avril, 3 × 264 €/u);
@@ -96,7 +163,7 @@ describe('le bénéfice net après impôt', () => {
   /* Une seule commande : l'année. 2025 relit le bénéfice de 2025, sans projeté. */
   it('relit une année close sans la projeter', async () => {
     ouvrir();
-    const c = screen.getByText('Résultat net après impôt').closest('section') as HTMLElement;
+    const c = heros();
     // La commande de période est en tête de l'écran (lot 52 quater) : l'exercice précédent.
     await userEvent.click(screen.getByRole('button', { name: 'Période précédente' }));
     expect(texte(c)).toMatch(/2025, d’octobre à décembre/u);
@@ -115,7 +182,7 @@ describe('la période de l’Analyse', () => {
   it('au pas Mois : juin partout, et le volet retombe sur la part touchée', async () => {
     ouvrir();
     await userEvent.click(screen.getByRole('button', { name: 'Mois' }));
-    const h = screen.getByText('Résultat net après impôt').closest('section') as HTMLElement;
+    const h = heros();
     expect(texte(h)).toMatch(/juin 2026, au 10 juin/u);
     expect(texte(h)).not.toMatch(/par mois/u);
     // Lot 30 (maquette `analyse-periodes`) : au versement libératoire, le net
@@ -140,7 +207,7 @@ describe('la période de l’Analyse', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Mois' }));
     expect((screen.getByRole('button', { name: 'Période suivante' }) as HTMLButtonElement).disabled).toBe(true);
     await userEvent.click(screen.getByRole('button', { name: 'Période précédente' }));
-    expect(texte(screen.getByText('Résultat net après impôt').closest('section') as HTMLElement)).toMatch(/mai 2026/u);
+    expect(texte(heros())).toMatch(/mai 2026/u);
   });
 
   it('depuis la création : un exercice par barre, et le seuil sans objet', async () => {
@@ -174,6 +241,28 @@ describe('les cartes de l’Analyse', () => {
     expect(texte(await within(volet).findByText('Refonte du site'))).toBe('Refonte du site');
   });
 
+  /*
+   * Une journée se décompose dans l'ordre du bénéfice (décision 38) : ses
+   * charges, son bénéfice avant impôt, puis l'impôt sur le revenu et ce qui
+   * reste — la colonne de la carte s'appelle « Après impôt », comme la
+   * dernière ligne du volet.
+   */
+  it('décompose une journée dans l’ordre du bénéfice, l’impôt sur le revenu à la fin', async () => {
+    ouvrir();
+    const c = await carte('TJM\u00a0: du brut au net');
+    expect(within(c).getAllByRole('columnheader', { name: 'Après impôt' }).length).toBeGreaterThan(0);
+    await userEvent.click(within(c).getByRole('button', { name: 'Le détail d’une journée' }));
+    const volet = await screen.findByRole('dialog', { name: /Une journée facturée/ });
+    await within(volet).findAllByRole('rowheader', undefined, { timeout: 3000 });
+    const premier = within(volet).getAllByRole('table')[0] as HTMLElement;
+    expect(within(premier).getAllByRole('rowheader').map(texte)).toEqual([
+      'Ta journée, hors taxes', '− Cotisations', '− CFP', '− CFE', '− Dépenses', '= Bénéfice avant impôt',
+      '− Impôt sur le revenu', '= Bénéfice après impôt'
+    ]);
+    expect(texte(volet)).toMatch(/de CFP/u);
+    expect(texte(volet)).not.toMatch(/de formation/u);
+  });
+
   it('dit ce qu’il te faut au taux de chaque mois : 5,6 jours, puis 6,6', async () => {
     ouvrir();
     const c = await carte('CA cible et TJM plancher');
@@ -192,6 +281,18 @@ describe('les cartes de l’Analyse', () => {
     useFaits.setState({ faits: { ...DEMO, objectifCaAnnuel: null } });
     ouvrir();
     expect(texte(await carte('CA cible et TJM plancher'))).not.toMatch(/TJM pour ton objectif/u);
+  });
+
+  /* Décision 38 : la jauge du besoin écrivait encore « ton résultat net par
+     mois » après le lot 77 — le vérificateur, sur un jeu sans planning, ne
+     montait pas la carte. Elle nomme le bénéfice, et dit s'il est après impôt. */
+  it('nomme le bénéfice après impôt sur la jauge du besoin, jamais le résultat net', async () => {
+    ouvrir();
+    const c = await carte('CA cible et TJM plancher');
+    const jauge = within(c).getByRole('img', { name: /^Par mois/u });
+    expect(jauge.getAttribute('aria-label')).toMatch(/ton bénéfice après impôt de \d{4}/u);
+    expect(texte(c)).toMatch(/bénéfice après impôt, par mois, \d{4}/u);
+    expect(`${texte(c)} ${jauge.getAttribute('aria-label') ?? ''}`).not.toMatch(/résultat net/iu);
   });
 
   it('dessine le réalisé et l’encaissé, février repris de ses factures', async () => {

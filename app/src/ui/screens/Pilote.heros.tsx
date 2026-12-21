@@ -128,7 +128,7 @@ function Detail({ etat, besoinMensuel, onComposition, releveDu, aujourdhui }: {
           maintenant sans toucher à la réserve. */}
       {etat.foyerIncomplet === null && dispo >= 0 && (
         <p className={styles.plafond}>
-          Tu peux te verser jusqu’à <Montant>{eur(versable)}</Montant> ce mois-ci, en gardant ta réserve de <Montant>{eur(gardee)}</Montant>.
+          Tu peux te verser jusqu’à <Montant>{eur(versable)}</Montant> ce mois-ci, en gardant ta trésorerie de sécurité de <Montant>{eur(gardee)}</Montant>.
         </p>
       )}
       {/* Le solde se date (audit du 19/12) : il venait d'un relevé vieux de
@@ -147,7 +147,7 @@ function Detail({ etat, besoinMensuel, onComposition, releveDu, aujourdhui }: {
       {dispo < 0 && (
         <p className={styles.note}>
           Ton disponible est <strong>négatif</strong>&nbsp;: le dû dépasse le solde de{' '}
-          <Montant>{eur(-dispo)}</Montant>. Il n’y a rien à te verser, et la réserve n’est pas constituée.
+          <Montant>{eur(-dispo)}</Montant>. Il n’y a rien à te verser, et ta trésorerie de sécurité n’est pas constituée.
         </p>
       )}
       {/* L'équation, repliée et non retirée (décision 7 : aucune coupe). Son
@@ -161,7 +161,7 @@ function Detail({ etat, besoinMensuel, onComposition, releveDu, aujourdhui }: {
         <summary className={styles.repliTitre}>Ce que contient ton solde</summary>
         <div className={styles.repliCorps}>
           <BarreRepartition
-            libelle="Ton solde : ce que tu peux te verser, ta réserve gardée, puis ce qui est dû"
+            libelle="Ton solde : ce que tu peux te verser, ta trésorerie de sécurité, puis ce qui est dû"
             parts={parts}
             nommee
           />
@@ -171,12 +171,12 @@ function Detail({ etat, besoinMensuel, onComposition, releveDu, aujourdhui }: {
               <b>{etat.foyerIncomplet === null ? <Montant>{eur(moins(n.impot))}</Montant> : '◇ à compléter'}</b></li>
             <li><span><i className={styles.pastille} style={{ ['--c' as string]: 'var(--c-urssaf)' }} />Cotisations URSSAF</span>
               <b><Montant>{eur(moins(n.urssaf + n.cfp))}</Montant></b></li>
-            <li><span><i className={styles.pastille} style={{ ['--c' as string]: 'var(--c-tva)' }} />TVA à reverser</span>
+            <li><span><i className={styles.pastille} style={{ ['--c' as string]: 'var(--c-tva)' }} />TVA due</span>
               <b><Montant>{eur(moins(n.tva))}</Montant></b></li>
             <li><span><i className={styles.pastille} style={{ ['--c' as string]: 'var(--c-cfe)' }} />CFE</span>
               <b><Montant>{eur(moins(n.cfe))}</Montant></b></li>
             <li className={styles.total}><span>Disponible, à toi</span><b><Montant>{eur(dispo)}</Montant></b></li>
-            <li><span><i className={styles.pastille} style={{ ['--c' as string]: 'var(--bar-soft)' }} />Dont réserve gardée</span>
+            <li><span><i className={styles.pastille} style={{ ['--c' as string]: 'var(--bar-soft)' }} />Dont trésorerie de sécurité</span>
               <b><Montant>{eur(gardee)}</Montant></b></li>
             <li><span><i className={styles.pastille} style={{ ['--c' as string]: 'var(--green)' }} />Tu peux te verser</span>
               <b>{etat.foyerIncomplet === null ? <Montant>{eur(versable)}</Montant> : <Suspense fallback={null}><FoyerAIncompleter manquants={etat.foyerIncomplet} /></Suspense>}</b></li>

@@ -70,6 +70,20 @@ export interface CompositionDuBenefice {
   /** Les avis de CFE saisis sur la période ; zéro sans avis. */
   readonly cfe: Euros;
   readonly depenses: Euros;
+  /**
+   * Le bénéfice au sens comptable (décision 38, 21/12) : l'encaissé hors
+   * taxes moins les cotisations, la CFP, la CFE et les dépenses. L'impôt sur
+   * le revenu n'y entre pas — c'est celui du foyer, pas une charge de
+   * l'entreprise. Calculé ici une fois : la Synthèse le refaisait à la main
+   * (`benefice + impot`), et deux additions du même nombre finissent par
+   * diverger d'un centime.
+   */
+  readonly beneficeAvantImpot: Euros;
+  /**
+   * Le bénéfice après impôt sur le revenu : `beneficeAvantImpot − impot`,
+   * au centime. Égal à `beneficeAvantImpot` quand l'impôt ne se calcule pas
+   * (`impot` nul) — le motif est alors dans `BeneficeNet.avantImpot`.
+   */
   readonly benefice: Euros;
 }
 
@@ -81,6 +95,15 @@ export interface BeneficeNet {
   readonly composition: CompositionDuBenefice;
   /** Pourquoi l'impôt n'y est pas ; `null` quand il y est. */
   readonly avantImpot: string | null;
+  /**
+   * Un barème de la période — cotisations, impôt — n'est pas encore publié :
+   * le calcul reprend le dernier connu. Le résultat est alors une hypothèse,
+   * comme quand l'impôt ne se calcule pas (`avantImpot`) ; mais seul ce cas-ci
+   * se dit « un taux n'est pas encore publié ». Lire le statut seul faisait
+   * écrire cette phrase sous un bénéfice sans parts fiscales, où aucun taux
+   * ne manque.
+   */
+  readonly tauxEstime: boolean;
 }
 
 /* Le premier mois connu vit à part (`selecteurs.debut`) : la case Activité du
@@ -143,7 +166,7 @@ interface Assiette {
  */
 function composer(
   faits: Faits, a: Assiette, maintenant: Date
-): Resolution<{ readonly composition: CompositionDuBenefice; readonly avantImpot: string | null }> {
+): Resolution<{ readonly composition: CompositionDuBenefice; readonly avantImpot: string | null; readonly tauxEstime: boolean }> {
   const v = voletAProvisionner(a.recettes, { mois: [] }, {
     typeActivite: faits.entreprise.typeActivite,
     sousAcreLe: sousAcreLe(faits),
@@ -172,21 +195,27 @@ function composer(
   }
 
   const encaisse = a.recettes.reduce((t, r) => t + r.montant, 0);
-  const impot = avantImpot === null ? v.parNature.impot + impotBareme : null;
+  const impot = avantImpot === null ? euros(v.parNature.impot + impotBareme) : null;
+  /* L'après-impôt se déduit de l'avant-impôt et de l'impôt AFFICHÉ, au
+     centime : « 54 589 − 10 265 = 44 324 » doit tomber juste à l'écran.
+     Soustraire l'impôt non arrondi pouvait laisser un centime d'écart entre
+     les trois nombres d'une même carte. */
+  const beneficeAvantImpot = euros(encaisse - v.parNature.urssaf - v.parNature.cfp - a.cfe - a.depenses);
   const composition: CompositionDuBenefice = {
     encaisse: euros(encaisse),
     cotisations: v.parNature.urssaf,
     formation: v.parNature.cfp,
-    impot: impot === null ? null : euros(impot),
+    impot,
     cfe: euros(a.cfe),
     depenses: euros(a.depenses),
-    benefice: euros(encaisse - v.parNature.urssaf - v.parNature.cfp - (impot ?? 0) - a.cfe - a.depenses)
+    beneficeAvantImpot,
+    benefice: euros(beneficeAvantImpot - (impot ?? 0))
   };
 
   const taux = a.mois.map((m) => tauxCotisationsAu(faits, m));
   if (taux.some((t) => t.statut === 'hypothese')) hypothese = true;
   const reference = taux.find((t): t is Exclude<typeof t, { statut: 'refuse' }> => t.statut !== 'refuse');
-  const valeur = { composition, avantImpot };
+  const valeur = { composition, avantImpot, tauxEstime: hypothese };
   const source = 'encaissements, dépenses et avis saisis ; cotisations et impôt au barème de chaque mois'
     + (avantImpot === null ? '' : ' ; avant impôt sur le revenu');
   const verifieLe = reference?.verifieLe ?? dateDuJour(maintenant);
@@ -328,6 +357,8 @@ export interface BeneficeProjete {
   /** Aucun avis de CFE pour l'année : la CFE n'est pas comptée, et l'écran le dit. */
   readonly cfeSansAvis: boolean;
   readonly avantImpot: string | null;
+  /** Comme `BeneficeNet.tauxEstime` : un barème de l'année n'est pas encore publié. */
+  readonly tauxEstime: boolean;
 }
 
 /**
@@ -397,7 +428,8 @@ export function beneficeNetProjete(faits: Faits, maintenant: Date = new Date()):
       mois: moisEntre(b.du, fin).length,
       depensesAVenir,
       cfeSansAvis,
-      avantImpot: r.valeur.avantImpot
+      avantImpot: r.valeur.avantImpot,
+      tauxEstime: r.valeur.tauxEstime
     }
   };
 }

@@ -411,11 +411,11 @@ function DossierUrssaf({ obligation: o, aujourdhui, onSaisir }: ProprietesDossie
             <Chiffre libelle="Cotisations" precision={`${pct(ventilation.valeur.cotisations / assiette)}${acre ? ' avec l’ACRE' : ''}`}
               montant={ventilation.valeur.cotisations} />
             {ventilation.valeur.impot > 0 && (
-              <Chiffre libelle="Impôt" precision={`versement libératoire, ${pct(ventilation.valeur.impot / assiette)}`}
+              <Chiffre libelle="Impôt sur le revenu" precision={`versement libératoire, ${pct(ventilation.valeur.impot / assiette)}`}
                 montant={ventilation.valeur.impot} />
             )}
             {ventilation.valeur.cfp > 0 && (
-              <Chiffre libelle="Formation professionnelle" precision={pct(ventilation.valeur.cfp / assiette)}
+              <Chiffre libelle="CFP" precision={`formation professionnelle, ${pct(ventilation.valeur.cfp / assiette)}`}
                 montant={ventilation.valeur.cfp} />
             )}
           </div>

@@ -237,7 +237,7 @@ describe('ce que la composition avoue', () => {
     const c = compositionVersable(euros(800), euros(2_000), euros(0));
     expect(c.ecart).toBe(0);
     expect(c.reserves).toHaveLength(1);
-    expect(c.reserves[0]).toMatch(/inférieur à ta réserve/);
+    expect(c.reserves[0]).toMatch(/inférieur à ta trésorerie de sécurité/);
   });
 
   it('ne l’explique pas quand la borne ne mord pas', () => {

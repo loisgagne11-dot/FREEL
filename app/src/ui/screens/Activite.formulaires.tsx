@@ -532,7 +532,7 @@ function CarnetDeLaMission(
 
       {saisie.statut === 'prospect' && (
         <Champ id={`${id}-probabilite`} libelle="Probabilité (%)"
-          aide="Ton estimation, pour toi seul : un prospect n’entre jamais dans le carnet signé.">
+          aide="Ton estimation, pour toi seul : un prospect n’entre jamais dans le carnet de commandes.">
           <input id={`${id}-probabilite`} type="number" inputMode="numeric" min={0} max={100}
             value={saisie.probabilite ?? ''}
             onChange={(e) => onChange({ probabilite: entierSaisi(e.target.value, 0, 100) })} />

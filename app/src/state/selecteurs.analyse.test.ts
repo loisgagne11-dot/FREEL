@@ -164,6 +164,29 @@ describe('le bénéfice net après impôt', () => {
     const n = valeurPubliee(r);
     expect(n.composition.impot).toBeNull();
     expect(n.avantImpot).toMatch(/parts fiscales/);
+    // Les deux bénéfices se confondent, et aucun barème ne manque : l'écran ne dira pas « un taux n'est pas publié ».
+    expect(n.composition.benefice).toBe(n.composition.beneficeAvantImpot);
+    expect(n.tauxEstime).toBe(false);
+  });
+
+  /*
+   * Décision 38 (21/12) : le bénéfice avant impôt — l'encaissé moins les
+   * cotisations, la CFP, la CFE et les dépenses — se calcule une fois ;
+   * l'après-impôt en retire l'impôt AFFICHÉ, au centime, pour que les trois
+   * nombres d'une carte tombent juste. Sur l'essai au 15 décembre :
+   * 54 588,90 € et 44 323,97 €. Compter la CFE dans l'impôt, ou l'impôt dans
+   * les charges, fait tomber ce test.
+   */
+  it('compte le bénéfice avant impôt sans l’impôt sur le revenu, et l’après-impôt au centime', () => {
+    const n = valeurPubliee(beneficeNetDeLAnnee(ESSAI, 2026, DECEMBRE));
+    const c = n.composition;
+    expect(c.beneficeAvantImpot).toBe(euros(c.encaisse - c.cotisations - c.formation - c.cfe - c.depenses));
+    expect(c.beneficeAvantImpot).toBeCloseTo(54_588.9, 2);
+    expect(c.impot).not.toBeNull();
+    expect(c.benefice).toBe(euros(c.beneficeAvantImpot - (c.impot ?? 0)));
+    expect(c.benefice).toBeCloseTo(44_323.97, 2);
+    // Le barème de l'impôt 2026 n'est pas publié au 15 décembre : là, l'estimation se dit.
+    expect(n.tauxEstime).toBe(true);
   });
 
   /* Une cotisation sans barème : un bénéfice d'un quart trop haut ne se rend pas. */

@@ -110,7 +110,7 @@ describe('la part gardée retirée', () => {
     const bandeau = screen.getByRole('status', { name: 'Part gardée retirée' });
     expect(bandeau.textContent).toMatch(/Tu gardais 10\s%\sde chaque versement/u);
     expect(bandeau.textContent).toMatch(/un seul «\s?à te verser\s?» désormais/u);
-    expect(within(bandeau).getByRole('link', { name: 'Relever ma réserve' }).getAttribute('href'))
+    expect(within(bandeau).getByRole('link', { name: 'Relever ma trésorerie de sécurité' }).getAttribute('href'))
       .toBe('#/reglages/reserve');
   });
 

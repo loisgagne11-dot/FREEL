@@ -110,12 +110,11 @@ export interface RepereHcsf {
  * AVANT IMPÔT, JAMAIS APRÈS
  * ─────────────────────────────────────────────────────────────────────────
  *
- * La règle porte sur les revenus nets AVANT impôt du foyer. Le bénéfice de
- * l'Analyse est, lui, net de l'impôt — versement libératoire ou barème. Lui
- * appliquer 35 % donnait 950 € sur la maquette, là où la règle en autorise
- * davantage : l'impôt est donc rajouté (`composition.impot`) avant le taux.
- * Quand l'impôt ne se calcule pas, le bénéfice est déjà « avant impôt »
- * (`avantImpot`) et se prend tel quel.
+ * La règle porte sur les revenus nets AVANT impôt du foyer : le bénéfice
+ * avant impôt (`composition.beneficeAvantImpot`, décision 38), celui que
+ * l'Analyse met en tête. Appliquer 35 % à l'après-impôt donnait 950 € sur la
+ * maquette, là où la règle en autorise davantage. Quand l'impôt ne se calcule
+ * pas, les deux nombres sont égaux.
  *
  * Toujours une hypothèse : la banque retient les avis d'imposition et le
  * revenu du foyer entier, que l'application ne connaît pas.
@@ -123,9 +122,8 @@ export interface RepereHcsf {
 export function repereHcsf(base: Resolution<ParMois>, taux: Resolution<number>): Resolution<RepereHcsf> {
   if (base.statut === 'refuse') return base;
   if (taux.statut === 'refuse') return taux;
-  const c = base.valeur.benefice.composition;
   const mois = base.valeur.benefice.mois;
-  const revenuAvantImpot = (c.benefice + (c.impot ?? 0)) / mois;
+  const revenuAvantImpot = base.valeur.benefice.composition.beneficeAvantImpot / mois;
   if (revenuAvantImpot <= 0) {
     return { statut: 'refuse', motif: 'Ton activité ne dégage pas de revenu sur ces mois : aucun repère à en tirer.' };
   }
@@ -363,7 +361,8 @@ export function synthese(faits: Faits, maintenant: Date = new Date()): Synthese 
       valeur: {
         benefice: {
           du: duAnnee, au: `${annee}-12` as Mois, mois: projete.valeur.mois,
-          composition: projete.valeur.composition, avantImpot: projete.valeur.avantImpot
+          composition: projete.valeur.composition, avantImpot: projete.valeur.avantImpot,
+          tauxEstime: projete.valeur.tauxEstime
         },
         parMois: euros(projete.valeur.composition.benefice / projete.valeur.mois),
         auBareme: false

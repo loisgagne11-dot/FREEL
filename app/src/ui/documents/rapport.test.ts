@@ -6,6 +6,7 @@ import { mois } from '../../domain/types';
 import { rapportDeSynthese } from '../../state/selecteurs.rapport';
 import { modeleDuRapport } from './modeleRapport';
 import { fichierDuRapport } from './rapport';
+import { eur as eurDuModele } from '../format';
 
 const JUIN = le(2026, 6, 10);
 const ESSAI = faitsAu(chargerJeu(), JUIN);
@@ -42,11 +43,30 @@ describe('le rapport de synthèse en PDF (lot 66)', () => {
     expect(modele.blocs[0]?.lignes.at(-1)?.libelle).toMatch(/^Balance/u);
   });
 
+  /*
+   * Décision 38 (21/12) : le bénéfice avant impôt — l'encaissé moins les
+   * charges de l'entreprise —, puis après impôt sur le revenu, la ligne que
+   * la décision 30 demandait. Une ligne unique changeait de sens selon que
+   * l'impôt se calcule ; inverser les deux valeurs fait tomber ce test.
+   */
+  it('donne le bénéfice avant impôt, puis après impôt sur le revenu', () => {
+    const r = rapportDeSynthese(ESSAI, p, JUIN);
+    if (r.benefice.statut === 'refuse') throw new Error(r.benefice.motif);
+    const c = r.benefice.valeur.composition;
+    const lignes = modele.blocs[0]?.lignes ?? [];
+    const i = lignes.findIndex((l) => l.libelle.startsWith('Bénéfice avant impôt'));
+    expect(i).toBeGreaterThan(0);
+    expect(lignes[i]).toMatchObject({ valeur: eurDuModele(c.beneficeAvantImpot), gras: true });
+    expect(lignes[i + 1]).toMatchObject({ libelle: 'Bénéfice après impôt sur le revenu', valeur: eurDuModele(c.benefice) });
+    expect(c.beneficeAvantImpot - c.benefice).toBeCloseTo(c.impot ?? Number.NaN, 2);
+    expect(lignes.some((l) => /Bénéfice net|Résultat net/u.test(l.libelle))).toBe(false);
+  });
+
   // La règle du héros de l'Analyse : le bénéfice reste nu, et seul un
   // trimestre ou un mois en hypothèse dit que l'impôt et la CFE y sont répartis.
   it('marque le bénéfice comme l’écran, ni plus ni moins', () => {
     const benefice = (pas: 'exercice' | 'trimestre') => modeleDuRapport(ESSAI, rapportDeSynthese(ESSAI, periodeCourante(pas, JUIN), JUIN))
-      .blocs[0]?.lignes.find((l) => l.libelle.startsWith('Bénéfice net'));
+      .blocs[0]?.lignes.find((l) => l.libelle.startsWith('Bénéfice après impôt'));
     expect(benefice('exercice')?.valeur).not.toMatch(/≈/u);
     expect(benefice('exercice')?.notes ?? []).toEqual([]);
     expect(benefice('trimestre')?.notes?.[0]).toMatch(/^◇ Réparti/u);

@@ -53,9 +53,9 @@ export function provenanceDuSolde(
 
 /** Les quatre lignes de « Ce qui est dû », dans les mots de la maquette. */
 export const NOM_LIGNE_DU: Readonly<Record<LigneDuDu['cle'], string>> = {
-  urssaf: 'URSSAF et formation',
+  urssaf: 'URSSAF et CFP',
   impot: 'Impôt sur le revenu',
-  tva: 'TVA à reverser',
+  tva: 'TVA due',
   cfe: 'CFE'
 };
 

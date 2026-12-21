@@ -27,9 +27,9 @@ import st from './Activite.analyse.module.css';
  * UN CHIFFRE, PUIS CE QUI L'EXPLIQUE
  * ─────────────────────────────────────────────────────────────────────────
  *
- * Le bénéfice net après impôt de l'année, et sa répartition : de quoi se
- * compose l'encaissé, part par part, chaque part ouvrant ce qui la compose
- * (décision 27). Puis le réalisé et l'encaissé mois par mois, le plafond, une
+ * Le bénéfice de l'année, avant impôt puis après (décision 38), et sa
+ * répartition : de quoi se compose l'encaissé, part par part, chaque part
+ * ouvrant ce qui la compose (décision 27). Puis le réalisé et l'encaissé mois par mois, le plafond, une
  * journée facturée, ce qu'il te faut, ce qu'on te doit, l'an passé, les
  * clients et les missions. Aucun chiffre n'est calculé ici : tout vient des
  * sélecteurs (`selecteurs.analyse*`, `plafondDeLAnnee`).
@@ -63,15 +63,28 @@ const DetailDeLaPart = composantALaDemande(() => import('./Activite.analyse.deta
 /** Les parts de l'encaissé, et le détail d'une journée facturée : ce qui s'ouvre dans le volet. */
 export type PartOuverte = 'benefice' | 'cotisations' | 'formation' | 'impot' | 'cfe' | 'depenses' | 'journee';
 
+/*
+ * Les noms du glossaire (`docs/GLOSSAIRE.md`, décision 38) : « CFP » et non
+ * « Formation professionnelle », qu'on lisait comme une dépense de formation ;
+ * « Impôt sur le revenu », le seul impôt sur le bénéfice d'une
+ * micro-entreprise. La part qui reste est le bénéfice APRÈS impôt : celle de
+ * la barre, en vert. Sans impôt calculable, elle se nomme à part
+ * (`nomDuReste`).
+ */
 const NOMS: Readonly<Record<PartOuverte, string>> = {
-  benefice: 'Résultat net',
+  benefice: 'Bénéfice après impôt',
   cotisations: 'Cotisations sociales',
-  formation: 'Formation professionnelle',
-  impot: 'Impôt',
+  formation: 'CFP',
+  impot: 'Impôt sur le revenu',
   cfe: 'CFE',
   depenses: 'Dépenses',
   journee: 'Une journée facturée'
 };
+
+/** Le volet de la part « bénéfice » montre les deux, l'avant-impôt puis l'après : un nom qui ne tranche pas. */
+const TITRE_DU_VOLET: Readonly<Record<PartOuverte, string>> = { ...NOMS, benefice: 'Ton bénéfice, avant et après impôt' };
+
+const nomDuReste = (impotCalcule: boolean): string => (impotCalcule ? NOMS.benefice : 'Bénéfice avant impôt');
 
 /**
  * Les cartes de l'onglet. `mois` est celui de l'application : seule la
@@ -85,6 +98,7 @@ export function OngletAnalyse({ mois }: { readonly mois: Mois }) {
   const [ouverte, setOuverte] = useState<PartOuverte | null>(null);
   const telephone = useTelephone();
   const sousTitre = ouverte === 'journee' ? 'au taux légal des mois qui viennent' : `${libellePeriode(periode)} · une part de ton encaissé`;
+  const titre = ouverte === null ? '' : TITRE_DU_VOLET[ouverte];
 
   return (
     <div className={st.onglet}>
@@ -107,7 +121,7 @@ export function OngletAnalyse({ mois }: { readonly mois: Mois }) {
 
       <Sheet
         ouvert={ouverte !== null}
-        titre={ouverte === null ? '' : NOMS[ouverte]}
+        titre={titre}
         sousTitre={sousTitre}
         variante={telephone ? 'volet' : 'panneau'}
         onFermer={() => setOuverte(null)}
@@ -116,7 +130,7 @@ export function OngletAnalyse({ mois }: { readonly mois: Mois }) {
           <Suspense fallback={<p role="status" className={st.indication}>Chargement…</p>}>
             <DetailDeLaPart
               part={ouverte} periode={periode}
-              titre={telephone ? { nom: NOMS[ouverte], lab: sousTitre } : null}
+              titre={telephone ? { nom: titre, lab: sousTitre } : null}
             />
           </Suspense>
         )}
@@ -180,22 +194,23 @@ function CommandeDePeriode(
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
-   Le bénéfice net après impôt, et sa répartition
+   Le bénéfice, avant et après impôt, et sa répartition
    ───────────────────────────────────────────────────────────────────────── */
 
 interface Part {
   readonly cle: Exclude<PartOuverte, 'journee'>;
   readonly montant: number | null;
   readonly teinte: TeintePart;
-  /** Ce qui s'écrit à la place du pourcentage quand il n'y en a pas : « pas d'avis », « avant impôt ». */
+  /** Ce qui s'écrit à la place du pourcentage quand il n'y en a pas : « pas d'avis », « non calculé ». */
   readonly sans: string | null;
 }
 
 /**
- * Le chiffre qui décide, et ce qu'il laisse : « Ce qui te reste de ce que tu
- * as encaissé hors taxes, une fois tout payé ». Le projeté au 31 décembre à
- * côté, par la même règle — l'année en cours seulement : une année close n'a
- * plus rien à projeter.
+ * Le chiffre qui décide : le bénéfice avant impôt — l'encaissé hors taxes
+ * moins les charges de l'entreprise —, puis ce qu'il laisse une fois l'impôt
+ * sur le revenu payé (décision 38). Le projeté au 31 décembre à côté, par la
+ * même règle — l'année en cours seulement : une année close n'a plus rien à
+ * projeter.
  */
 function CarteBenefice(
   { periode, ouverte, onOuvrir, telephone }: {
@@ -227,13 +242,27 @@ function CarteBenefice(
       : enCours ? `${libellePeriode(periode)}, au ${jourEtMoisLong(aujourdhui, aujourdhui)}`
         : periode.pas === 'exercice' ? `${annee}, ${deMoisAMois(b.valeur.du, b.valeur.au)}` : libellePeriode(periode);
 
+  /* « Par mois » se dit de ce qui reste après impôt — ce qu'on compare à son
+     besoin. Sans impôt calculable, il se dit de l'avant-impôt, et le dit. */
+  const parMois = b.statut === 'refuse' || b.valeur.mois <= 1 ? null : (
+    <>
+      soit <b><Montant>{eur(b.valeur.composition.benefice / b.valeur.mois)}</Montant></b> par mois,{' '}
+      {deMoisAMois(b.valeur.du, b.valeur.au)}
+      {/* Lot 70 (J6) : le mois en cours compte pour un mois entier. */}
+      {enCours && ', le mois en cours compté entier'}
+    </>
+  );
+
   return (
     <section className={`${st.carte} ${st.heros}`} aria-labelledby={`${id}-titre`}>
       <div className={st.enteteHeros}>
         <p className={st.titreHeros}>
-          <span className={st.lab} id={`${id}-titre`}>
-            {avantImpot ? 'Résultat net avant impôt' : 'Résultat net après impôt'}
-          </span>
+          {/* Décision 38 (21/12) : le bénéfice se compte avant impôt — l'impôt
+              sur le revenu est celui du foyer, pas une charge de l'entreprise.
+              L'après-impôt suit, sur la même carte. Un titre qui changeait
+              selon que l'impôt se calcule ou non (« avant » / « après »)
+              faisait de deux mesures un seul nom. */}
+          <span className={st.lab} id={`${id}-titre`}>Bénéfice avant impôt</span>
           <span className={st.indication}>{quand}</span>
         </p>
       </div>
@@ -245,29 +274,31 @@ function CarteBenefice(
             <div className={st.herosCorps}>
               <div className={st.herosGauche}>
                 <div>
-                  <p className={`${st.grand} ${avantImpot ? st.grandAvant : ''}`}>
-                    <Montant>{entier(b.valeur.composition.benefice)}<small>€</small></Montant>
+                  {/* Le vert est celui de la part « à toi » de la barre : l'après-impôt.
+                      L'avant-impôt, dont l'impôt reste à payer, ne le porte pas. */}
+                  <p className={`${st.grand} ${st.grandAvant}`}>
+                    <Montant>{entier(b.valeur.composition.beneficeAvantImpot)}<small>€</small></Montant>
                   </p>
-                  {b.valeur.mois > 1 && (
-                    <p className={st.soit}>
-                      soit <b><Montant>{eur(b.valeur.composition.benefice / b.valeur.mois)}</Montant></b> par mois,{' '}
-                      {deMoisAMois(b.valeur.du, b.valeur.au)}
-                      {/* Lot 70 (J6) : le mois en cours compte pour un mois entier. */}
-                      {enCours && ', le mois en cours compté entier'}
-                    </p>
-                  )}
+                  {avantImpot
+                    ? parMois !== null && <p className={st.soit}>{parMois}, avant impôt</p>
+                    : (
+                      <p className={st.soit}>
+                        Après impôt sur le revenu&nbsp;: <b className={st.apres}><Montant>{eur(b.valeur.composition.benefice)}</Montant></b>
+                        {parMois !== null && <>, {parMois}</>}
+                      </p>
+                    )}
                 </div>
                 <p className={`${st.indication} ${st.definition}`}>
                   {telephone
-                    ? <>Ce qui te reste de ce que tu as encaissé hors taxes, tout payé. Pas le bénéfice de ta
-                      déclaration{abattement.statut === 'refuse' ? '' : <>, qui retire un abattement de {pourcentEntier(abattement.valeur)}</>}.</>
-                    : <>Ce qui te reste de ce que tu as encaissé hors taxes, une fois payés tes cotisations, ta
-                      formation, ton impôt, ta CFE et tes dépenses. Pas le bénéfice de ta déclaration de
-                      revenus&nbsp;: celui-là retire un abattement forfaitaire
-                      {abattement.statut === 'refuse' ? '' : <> de {pourcentEntier(abattement.valeur)}</>}, pas tes
-                      vraies charges.</>}
+                    ? <>Encaissé hors taxes, moins tes charges. Pas ton revenu imposable
+                      {abattement.statut === 'refuse' ? '' : <>, qui retire un abattement de {pourcentEntier(abattement.valeur)}</>}.</>
+                    : <>Ton encaissé hors taxes, moins tes cotisations, ta CFP, ta CFE et tes dépenses à leur coût
+                      réel. Pas ton
+                      revenu imposable&nbsp;: celui-là retire un abattement forfaitaire
+                      {abattement.statut === 'refuse' ? '' : <> de {pourcentEntier(abattement.valeur)}</>} au lieu de
+                      tes vraies charges.</>}
                   {avantImpot && b.valeur.avantImpot !== null && (
-                    <> <strong>◇ Avant impôt&nbsp;:</strong> {b.valeur.avantImpot}</>
+                    <> <strong>◇ Impôt sur le revenu non calculé&nbsp;:</strong> {b.valeur.avantImpot}</>
                   )}
                   {/* L'autre face de « Réparti » (maquette `analyse-periodes`) :
                       sur un mois ou un trimestre au versement libératoire, rien
@@ -279,7 +310,7 @@ function CarteBenefice(
                   {/* Lot 70 (J5) : hors répartition, une hypothèse se lisait comme un
                       chiffre exact — le barème de l'année repris du précédent, sans
                       un signe à côté du grand nombre. */}
-                  {b.statut === 'hypothese' && !repartie && (
+                  {b.valeur.tauxEstime && !repartie && (
                     <> <strong>◇ Estimé&nbsp;:</strong> un taux de {annee} n’est pas encore publié&nbsp;; le calcul
                       reprend le dernier connu.</>
                   )}
@@ -309,7 +340,11 @@ function CarteBenefice(
 /** « 34 % » : l'abattement du barème, sans décimale inutile. */
 const pourcentEntier = (r: number): string => `${Math.round(r * 100)} %`;
 
-/** Le projeté au 31 décembre, au bureau : l'encadré vert de la maquette (`e-aside`). */
+/**
+ * Le projeté au 31 décembre, au bureau : l'encadré vert de la maquette
+ * (`e-aside`). Les deux nombres du héros, dans le même ordre (décision 38) :
+ * l'avant-impôt en grand, l'après-impôt et son « par mois » dessous.
+ */
 function Encadre(
   { p, annee, cfeDue }: { readonly p: Resolution<BeneficeProjete>; readonly annee: number; readonly cfeDue: boolean }
 ) {
@@ -321,12 +356,14 @@ function Encadre(
           ? <p className={st.indication} style={{ marginTop: 6 }}>{p.motif}</p>
           : (
             <>
-              <p className={st.encadreValeur}><Montant>≈&nbsp;{eur(centaine(p.valeur.composition.benefice))}</Montant></p>
+              <p className={st.encadreValeur}><Montant>≈&nbsp;{eur(centaine(p.valeur.composition.beneficeAvantImpot))}</Montant></p>
               <p className={st.indication} style={{ marginTop: 6 }}>
-                soit <Montant>{eur(p.valeur.composition.benefice / p.valeur.mois)}</Montant> par mois. La même
-                règle, sur les <Montant>{eur(p.valeur.composition.encaisse)}</Montant> encaissés d’ici là&nbsp;:
-                tes factures envoyées et ton planning signé en plus
-                {p.valeur.avantImpot !== null && ', avant impôt'}
+                {p.valeur.composition.impot === null
+                  ? <>avant impôt, soit <Montant>{eur(p.valeur.composition.benefice / p.valeur.mois)}</Montant> par mois.</>
+                  : <>après impôt sur le revenu ≈&nbsp;<Montant>{eur(centaine(p.valeur.composition.benefice))}</Montant>, soit{' '}
+                    <Montant>{eur(p.valeur.composition.benefice / p.valeur.mois)}</Montant> par mois.</>}
+                {' '}La même règle, sur les <Montant>{eur(p.valeur.composition.encaisse)}</Montant> encaissés d’ici
+                là&nbsp;: tes factures envoyées et ton planning signé en plus
                 {p.valeur.depensesAVenir === null && ', sans les dépenses à venir faute d’historique'}.
               </p>
             </>
@@ -341,7 +378,7 @@ function Encadre(
   );
 }
 
-/** Le même projeté au téléphone, en deux valeurs côte à côte (`an-duo`). */
+/** Le même projeté au téléphone, en deux valeurs côte à côte (`an-duo`) : l'avant-impôt, puis l'après-impôt par mois. */
 function Duo({ p }: { readonly p: Resolution<BeneficeProjete> }) {
   if (p.statut === 'refuse') return null;
   const v = p.valeur;
@@ -349,11 +386,11 @@ function Duo({ p }: { readonly p: Resolution<BeneficeProjete> }) {
     <div className={st.duo}>
       <div>
         <p className={st.lab}>Projeté, 31 déc.</p>
-        <p className={st.duoValeur}><Montant>≈&nbsp;{eur(centaine(v.composition.benefice))}</Montant></p>
-        <p className={st.duoNote}>même règle{v.cfeSansAvis ? ', sans la CFE' : ''}</p>
+        <p className={st.duoValeur}><Montant>≈&nbsp;{eur(centaine(v.composition.beneficeAvantImpot))}</Montant></p>
+        <p className={st.duoNote}>avant impôt{v.cfeSansAvis ? ', sans la CFE' : ''}</p>
       </div>
       <div>
-        <p className={st.lab}>Par mois</p>
+        <p className={st.lab}>{v.composition.impot === null ? 'Par mois, avant impôt' : 'Après impôt, par mois'}</p>
         <p className={st.duoValeur}><Montant>{eur(v.composition.benefice / v.mois)}</Montant></p>
         <p className={st.duoNote}>tes factures et ton planning signé</p>
       </div>
@@ -383,16 +420,22 @@ function Repartition(
   if (c.encaisse <= 0) {
     return <p className={`${st.indication} ${st.repart}`}>Rien d’encaissé en {annee}&nbsp;: aucune part à répartir.</p>;
   }
+  /* L'impôt sur le revenu juste après ce qui reste (décision 38) : les deux
+     premiers segments, côte à côte, font le bénéfice avant impôt ; les
+     suivants sont les charges de l'entreprise. Rangé entre la CFP et la CFE,
+     l'impôt se lisait comme une charge parmi les autres. */
   const parts: readonly Part[] = [
     { cle: 'benefice', montant: c.benefice, teinte: 'vert', sans: null },
+    { cle: 'impot', montant: c.impot, teinte: 'impot', sans: c.impot === null ? 'non calculé' : null },
     { cle: 'cotisations', montant: c.cotisations, teinte: 'urssaf', sans: null },
     { cle: 'formation', montant: c.formation, teinte: 'urssaf', sans: null },
-    { cle: 'impot', montant: c.impot, teinte: 'impot', sans: c.impot === null ? 'avant impôt' : null },
     { cle: 'cfe', montant: c.cfe, teinte: 'cfe', sans: c.cfe > 0 ? null : cfeDue ? 'pas d’avis' : 'exonérée' },
     { cle: 'depenses', montant: c.depenses, teinte: 'retrait', sans: null }
   ];
+  const nom = (cle: Part['cle']): string => (cle === 'benefice' ? nomDuReste(c.impot !== null) : NOMS[cle]);
+  // Sans minuscules : « cfp » se serait épelé de travers au lecteur d'écran.
   const resume = `Répartition des ${eur(c.encaisse)} encaissés : `
-    + parts.map((p) => `${NOMS[p.cle].toLowerCase()} ${p.montant === null ? 'non calculé' : eur(p.montant)}`).join(', ');
+    + parts.map((p) => `${nom(p.cle)} ${p.montant === null ? 'non calculé' : eur(p.montant)}`).join(', ');
 
   return (
     <div className={st.repart}>
@@ -409,7 +452,7 @@ function Repartition(
       <BarreRepartition
         parts={parts.map((p) => ({
           cle: p.cle, montant: p.montant ?? 0, teinte: p.teinte,
-          libelle: `${NOMS[p.cle]}, ${eur(p.montant ?? 0)}`
+          libelle: `${nom(p.cle)}, ${eur(p.montant ?? 0)}`
         }))}
         libelle={resume}
         ouverte={ouverte}
@@ -426,7 +469,7 @@ function Repartition(
               onClick={() => onOuvrir(p.cle)}
             >
               <span className={st.partLibelle}>
-                <i className={`${st.point} ${st[p.teinte]}`} aria-hidden="true" />{NOMS[p.cle]}
+                <i className={`${st.point} ${st[p.teinte]}`} aria-hidden="true" />{nom(p.cle)}
               </span>
               <span className={st.partMontant}>
                 {telephone && <em>{p.sans ?? pourcent((p.montant ?? 0) / c.encaisse)}</em>}

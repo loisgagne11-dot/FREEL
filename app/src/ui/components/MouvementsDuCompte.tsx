@@ -43,7 +43,7 @@ export function MouvementsDuCompte({ ouvert, onFermer }: { readonly ouvert: bool
       <div className={styles.plan}>
         {ancre === null && (
           <p className={styles.alerte} role="status">
-            Pose d’abord la date de ton solde (Réglages › Réserve) : sans elle, ces mouvements sont
+            Pose d’abord la date de ton solde (Réglages › Trésorerie) : sans elle, ces mouvements sont
             gardés mais pas comptés dans ton solde.
           </p>
         )}

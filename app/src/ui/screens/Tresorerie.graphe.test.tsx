@@ -34,13 +34,13 @@ describe('les étiquettes de la réserve et du point bas', () => {
    */
   it('au téléphone, la réserve garde son montant et le point bas perd le sien', () => {
     const t = etiquettes(320);
-    expect(t).toContain('réserve 2 470 €');
+    expect(t).toContain('sécurité 2 470 €');
     expect(t).toContain('point bas en mai');
   });
 
   it('au bureau, les deux gardent leur montant', () => {
     const t = etiquettes(1076);
-    expect(t).toContain('réserve 2 470 €');
+    expect(t).toContain('sécurité 2 470 €');
     expect(t).toContain('point bas · 2 474 € en mai');
   });
 });

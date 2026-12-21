@@ -83,8 +83,8 @@ export function CarteVersementTenable(
                 calculable tant que ton foyer fiscal est incomplet. <FoyerAIncompleter manquants={t.foyerIncomplet} /></>
               : principal.versementTenable > 0
               ? <>Ton disponible, mois par mois, si tu te verses cette somme.{principal.moisContraignant !== null
-                && <> C’est {moisSeul(principal.moisContraignant)} qui limite&nbsp;: au-delà, tu passerais sous ta réserve.</>}</>
-              : <>Ton disponible ne dépasse pas ta réserve sur les douze mois&nbsp;: rien n’est tenable chaque mois pour l’instant.</>}
+                && <> C’est {moisSeul(principal.moisContraignant)} qui limite&nbsp;: au-delà, tu passerais sous ta trésorerie de sécurité.</>}</>
+              : <>Ton disponible ne dépasse pas ta trésorerie de sécurité sur les douze mois&nbsp;: rien n’est tenable chaque mois pour l’instant.</>}
             {projectionSi !== null && (
               <> Sans «&nbsp;et si&nbsp;»&nbsp;: <Montant>{eur(t.versementTenable)}</Montant> par mois.</>
             )}
@@ -332,7 +332,9 @@ export function CourbeDuDisponible(
      sien. Largeur estimée à 6,5 px par signe (12,5 px demi-gras) : le SVG ne
      mesure pas son texte avant de le dessiner. */
   const SIGNE = 6.5;
-  const texteDeLaReserve = `réserve ${eur(reserve)}`;
+  /* « sécurité », pour « trésorerie de sécurité » (décision 38) : le nom
+     entier ne tient pas sur la ligne au téléphone, le sous-titre le dit. */
+  const texteDeLaReserve = `sécurité ${eur(reserve)}`;
   const yEtiquetteBas = bas_ === undefined ? null : Math.min(y(bas_.valeur) + 20, hauteur - BAS - 2);
   const basLong = pointBas === null ? '' : `point bas · ${eur(pointBas.montant)} en ${moisSeul(pointBas.mois)}`;
   const basCourt = bas_ !== undefined && pointBas !== null && yEtiquetteBas !== null

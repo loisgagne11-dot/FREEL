@@ -274,13 +274,24 @@ async function parcourirEtMesurer(page, mesurer) {
  * RÉSERVE. Les motifs sont des mots entiers : « provisionné » dans un nom de
  * classe ne compte pas, et le texte lu est celui du document — infobulles
  * repliées comprises —, plus les noms accessibles et les titres.
+ *
+ * Décision 38 (21/12, les termes comptables) : la réserve devient la
+ * TRÉSORERIE DE SÉCURITÉ, le carnet signé le CARNET DE COMMANDES, la TVA à
+ * reverser la TVA DUE, et le « résultat net » — qui désignait tantôt
+ * l'avant-impôt, tantôt l'après — le BÉNÉFICE AVANT IMPÔT, l'après-impôt
+ * dessous. « réserve » seul est un mot entier : « réservé », « réserver »,
+ * « préserve » ne comptent pas ; « sous réserve » non plus.
  */
 const MOTS_RETIRES = [
   ['versable', /\bversables?\b/iu],
   ['provision(s)', /\bprovisions?\b/iu],
   ['matelas', /\bmatelas\b/iu],
   ['reste à sortir', /reste à sortir/iu],
-  ['hors provisions', /hors provisions/iu]
+  ['hors provisions', /hors provisions/iu],
+  ['réserve', /(?<!sous )\bréserves?\b/iu],
+  ['carnet signé', /carnet signé/iu],
+  ['TVA à reverser', /TVA à reverser/iu],
+  ['résultat net', /résultat net/iu]
 ];
 
 async function motsRetires(page) {

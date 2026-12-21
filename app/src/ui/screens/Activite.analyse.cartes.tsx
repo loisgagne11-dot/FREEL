@@ -249,7 +249,10 @@ function CarteJournee({ telephone, onDetail }: { readonly telephone: boolean; re
   const r = useMemo(() => journeeFacturee(faits), [faits]);
   const id = useId();
   const aujourdhui = dateDuJour();
-  const indication = 'ce qu’il te reste à te verser, toutes charges payées';
+  /* « Après impôt », plus « Il te reste » (décision 38) : le nom du même
+     reste dans l'équation du bénéfice, une journée à la fois. « À te verser »
+     disait autre chose — ce que le compte permet de sortir aujourd'hui. */
+  const indication = 'ce qui reste d’une journée, charges et impôt sur le revenu payés';
   return (
     <section className={`${st.carte} ${st.colonne}`} aria-labelledby={`${id}-titre`}>
       <div className={st.entete}>
@@ -283,7 +286,7 @@ function CarteJournee({ telephone, onDetail }: { readonly telephone: boolean; re
                   <table className={st.tableau}>
                     <thead>
                       <tr><th scope="col">Mission</th><th scope="col" className={st.d}>Ta journée</th>
-                        <th scope="col" className={st.d}>Il te reste</th>
+                        <th scope="col" className={st.d}>Après impôt</th>
                         {des !== null && <th scope="col" className={st.d}>{des.replace(/^d/u, 'D')}</th>}</tr>
                     </thead>
                     <tbody>
@@ -349,6 +352,8 @@ function CarteBesoin({ telephone }: { readonly telephone: boolean }) {
   const annee = Number(dateDuJour().slice(0, 4));
   const benefice = useMemo(() => beneficeNetDeLAnnee(faits, annee), [faits, annee]);
   const parMois = benefice.statut === 'refuse' ? null : benefice.valeur.composition.benefice / benefice.valeur.mois;
+  // Sans parts fiscales, l'impôt n'est pas calculé et ce bénéfice est celui d'avant impôt : la jauge le dit.
+  const apresImpot = benefice.statut !== 'refuse' && benefice.valeur.composition.impot !== null;
   const lien = <a className={st.plus} href="#/reglages/reserve">Changer mon besoin</a>;
 
   return (
@@ -377,7 +382,7 @@ function CarteBesoin({ telephone }: { readonly telephone: boolean }) {
               {j.valeur.avantImpot && ' Avant impôt : il ne se calcule pas sans tes parts fiscales.'}
             </p>
             <JaugeDuBesoin
-              besoin={j.valeur.besoin} parMois={parMois} annee={annee} telephone={telephone}
+              besoin={j.valeur.besoin} parMois={parMois} apresImpot={apresImpot} annee={annee} telephone={telephone}
               objectif={objectif.statut === 'refuse' ? null : objectif.valeur.netParMois}
             />
           </>
@@ -421,15 +426,19 @@ function CarteBesoin({ telephone }: { readonly telephone: boolean }) {
 
 /** Ton bénéfice par mois, sur la piste du besoin et de l'objectif — deux repères libellés sur le trait. */
 function JaugeDuBesoin(
-  { besoin, parMois, objectif, annee, telephone }: {
-    readonly besoin: number; readonly parMois: number | null; readonly objectif: number | null;
+  { besoin, parMois, apresImpot, objectif, annee, telephone }: {
+    readonly besoin: number; readonly parMois: number | null; readonly apresImpot: boolean; readonly objectif: number | null;
     readonly annee: number; readonly telephone: boolean;
   }
 ) {
   const l = telephone ? 322 : 412;
   const max = Math.ceil((Math.max(besoin, parMois ?? 0, objectif ?? 0) * 1.3) / 1000) * 1000;
   const x = (v: number): number => Math.max(0, Math.min(l, (v / max) * l));
-  const phrase = `Par mois : ${parMois === null ? 'pas encore de résultat net' : `ton résultat net de ${annee}, ${eur(parMois)},`} `
+  /* Décision 38 : « résultat net » désignait tantôt l'avant-impôt, tantôt
+     l'après ; la jauge l'écrivait encore après le lot 77, que le vérificateur
+     ne voyait pas — son jeu n'a pas de planning, et la carte s'y abstient. */
+  const nom = apresImpot ? 'bénéfice après impôt' : 'bénéfice avant impôt';
+  const phrase = `Par mois : ${parMois === null ? 'pas encore de bénéfice' : `ton ${nom} de ${annee}, ${eur(parMois)},`} `
     + `${parMois !== null && parMois >= besoin ? 'dépasse' : 'face à'} ton besoin de ${eur(besoin)}`
     + (objectif === null ? '' : ` ; ton objectif en laisserait ${eur(objectif)}`);
   return (
@@ -445,8 +454,8 @@ function JaugeDuBesoin(
         </>
       )}
       {parMois !== null && parMois > 0 && (
-        <text className={st.texteVert} x={Math.max(x(parMois), telephone ? 130 : 180)} y={64} textAnchor="end">
-          {telephone ? 'ton résultat net par mois' : `ton résultat net par mois, ${annee}`}
+        <text className={st.texteVert} x={Math.max(x(parMois), telephone ? 130 : 220)} y={64} textAnchor="end">
+          {telephone ? `${apresImpot ? 'après' : 'avant'} impôt, par mois` : `${nom}, par mois, ${annee}`}
         </text>
       )}
     </svg>

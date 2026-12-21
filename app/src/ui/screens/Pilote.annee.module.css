@@ -1,7 +1,7 @@
 /* « Ton année » (planche `indicateurs.html`, colonne 1) : mesures de la planche. */
 .quatre { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 14px; margin-top: 14px; }
 /* Chaque case sur trois rangées partagées (intitulé, chiffre, note) : à 390 px,
-   « Résultat net après impôt » tient sur deux lignes et « Projeté au 31/12 »
+   « Bénéfice avant impôt » tient sur deux lignes et « Projeté au 31/12 »
    sur une — les deux chiffres d'une même rangée ne tombaient plus à la même
    hauteur. */
 .quatre > * { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; align-content: start; }
@@ -13,7 +13,8 @@
 .pilule:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 @media (max-width: 760px) { .pilule { min-height: 44px; } }
 .v { margin: 4px 0 0; font-family: var(--mono); font-size: 19px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--text); }
-.vert { color: var(--green); }
+/* L'après-impôt dans la note : le vert de la part « à toi », en chasse fixe (décision 38). */
+.apres { font-family: var(--mono); font-weight: 600; color: var(--green); white-space: nowrap; }
 .base { margin-left: 4px; font-family: "Hanken Grotesk", system-ui, sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0; color: var(--muted); }
 .note { margin: 2px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
 .estime { color: var(--chip-warn); font-weight: 600; white-space: nowrap; }

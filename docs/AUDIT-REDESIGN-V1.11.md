@@ -2182,3 +2182,17 @@ Notes pour le prochain contrôleur : la scène `tvaFixee` (et `declarerRefus`) t
 | Activité › Plan de charge | La carte « Congés » (pose d'une plage) est retirée — décision 37 ; « + Nouveau › Congés » met le pinceau « Congé » en main ; la bulle « Comment lire et remplir la grille » remplace celle de la grille et celle du pinceau ; le week-end sans travail resserré à une demi-colonne | `activite` — **à soumettre sur captures** |
 | Activité › Le mois en chiffres | Plus de tuile « Jours au planning » (l'en-tête la porte) ; la bulle dit la règle de l'occupation | — |
 | Activité › Missions | Quand aucune mission signée n'a de fin : « 2 missions » au carnet, « Sans date de fin » en fin de visibilité seulement | — |
+
+## 21/12 — Lot 77, les mots justes (décision 38)
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Pilote › Ton année | « Bénéfice avant impôt » en chiffre, « à ce jour · après impôt X » en vert dans la note ; le projeté au 31/12 dans le même ordre. L'intitulé ne bascule plus entre « avant » et « après » | — (mots) |
+| Pilote › héros, Trésorerie, Réglages | « Réserve » → « Trésorerie de sécurité » (« sécurité » sur la ligne des courbes) ; « TVA à reverser » → « TVA due » ; la section des réglages s'appelle « Trésorerie & versements » (adresse inchangée) | — |
+| Analyse › héros | « Bénéfice avant impôt » en grand, sans le vert ; « Après impôt sur le revenu : X, soit Y par mois » dessous ; « Pas ton revenu imposable » remplace « Pas le bénéfice de ta déclaration » ; l'encadré et le duo projetés dans le même ordre | — |
+| Analyse › barre de l'encaissé | L'impôt sur le revenu juste après ce qui reste (les deux premiers segments font le bénéfice avant impôt) ; « CFP », « Impôt sur le revenu », « Bénéfice après impôt » | — |
+| Analyse › volets | Le bénéfice en équation dans l'ordre comptable (charges, avant impôt, impôt, après impôt) ; une journée pareil ; les dépenses « à leur coût réel : le TTC payé, moins la TVA que tu récupères » | — |
+| Synthèse | Carte « Bénéfice avant impôt » + après impôt ; tableau des années : colonnes « Bénéfice avant impôt » et « Après impôt » ; barres « Bénéfice après impôt, mois par mois » ; « Carnet de commandes » | — |
+| Activité › Missions | « Carnet signé » → « Carnet de commandes » | — |
+| Rapport PDF | Deux lignes : « Bénéfice avant impôt — après cotisations, CFP, CFE et dépenses », puis « Bénéfice après impôt sur le revenu » | — |
+

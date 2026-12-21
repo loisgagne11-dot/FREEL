@@ -159,6 +159,8 @@
 
 .soit { margin: 8px 0 0; font-size: 15px; color: var(--muted); }
 .soit b { font-family: var(--mono); font-weight: 600; color: var(--text); }
+/* L'après-impôt porte le vert de la part « à toi » de la barre (décision 38). */
+.soit .apres { color: var(--green); }
 .definition { max-width: 600px; }
 
 .encadre {
@@ -500,6 +502,13 @@
 .equation dt { color: var(--muted); }
 .equation dd { margin: 0; font-family: var(--mono); font-weight: 600; font-variant-numeric: tabular-nums; }
 .equation .totalEquation dt, .equation .totalEquation dd { color: var(--green); font-weight: 650; }
+/* Le bénéfice avant impôt, au milieu de l'équation : un total, sans le vert de
+   ce qui reste — l'impôt sur le revenu est encore à payer (décision 38). */
+.equation .sousTotal dt, .equation .sousTotal dd { color: var(--text); font-weight: 650; }
+.tableau th.sousTotal, .tableau td.sousTotal { color: var(--text); font-weight: 650; }
+/* Ce qui reste d'une journée, en vert comme au bas de l'équation du bénéfice :
+   `.reste` seul perdait contre la couleur des cellules du tableau. */
+.tableau th.reste, .tableau td.reste { color: var(--green); font-weight: 650; }
 
 /* ── Au bureau ──────────────────────────────────────────────────────────── */
 

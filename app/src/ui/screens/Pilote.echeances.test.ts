@@ -18,7 +18,7 @@ const sansEspaces = (s: string) => s.replace(/\s/gu, ' ');
 /*
  * « À DÉCLARER, À PAYER » : LA LISTE D'OBLIGATIONS, PAS LE DÛ PAR NATURE.
  *
- * La case lisait « URSSAF et formation 1 684,80 € » le 10 juin : ni « ≈ »
+ * La case lisait « URSSAF et CFP 1 684,80 € » le 10 juin : ni « ≈ »
  * alors que le deuxième trimestre courait encore, ni « déclarable le 1ᵉʳ
  * juillet ». La maquette (`pilote-telephone.html`) dit les deux.
  */

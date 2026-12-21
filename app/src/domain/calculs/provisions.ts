@@ -312,7 +312,7 @@ export const NATURES_DETTE: readonly NatureDette[] = ['urssaf', 'tva', 'impot', 
  */
 export const LIBELLE_NATURE: Readonly<Record<NatureDette, string>> = {
   urssaf: 'URSSAF — cotisations sociales',
-  tva: 'TVA à reverser',
+  tva: 'TVA due',
   impot: 'Impôt sur le revenu',
   cfe: 'CFE — cotisation foncière',
   cfp: 'CFP — formation professionnelle'
