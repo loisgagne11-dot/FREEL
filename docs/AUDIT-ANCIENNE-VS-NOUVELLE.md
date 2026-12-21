@@ -1115,3 +1115,46 @@ Fonction nouvelle : l'ancienne application ne disait pas à un micro-BNC ce que 
 | TJM moyen | ✅ | Pondéré par les jours au planning, pour les jours sous les seuils comme pour le CA cible |
 | Rien de retiré | ✅ | Aucune fonction ne part : des règles alignées, des libellés qui nomment leur période |
 | Bénéfice en tête (décision 39) | ✅ | L'après-impôt en tête, comme la maquette `analyse.html`, l'avant-impôt dessous ; le rapport PDF garde l'ordre du calcul, le gras passe à l'après-impôt |
+
+
+## 21/12 — Lot 79 : le flux du mois
+
+| Fonction | État | Note |
+|---|---|---|
+| Ce qui est à payer ce mois-ci | ✅ | La tête de la colonne ne compte plus le dû entier ; le reste se lit « à payer plus tard », le geste de pointage d'une échéance est inchangé |
+| Rien de retiré | ✅ | Aucune fonction ne part : un total borné au mois, une note, une légende |
+
+
+## 21/12 — Lot 80 : la liste de fin d'année
+
+| Fonction | État | Note |
+|---|---|---|
+| Liste de fin d'année | ✅ | Nouvelle, demandée par le propriétaire (décision 40) ; l'ancienne version n'en avait pas |
+| Décisions du jour (Pilote) | ✅ | Une échéance de la semaine passe devant ce qui n'a pas de date |
+| Comparateur du versement libératoire | ✅ | Ne propose plus une année déjà fermée |
+| Rien de retiré | ✅ | Une carte, un ordre, des dates |
+
+## 21/12 — Lot 81 : un mouvement du compte ne compte qu'une fois
+
+| Fonction | État | Note |
+|---|---|---|
+| Rapprocher un prélèvement de son échéance | 🟢 nouveau | Un geste écrit la date et le montant payés, et le lien ; « Défaire » le reprend. L'ancienne appariait seule, sans trace |
+| Repasser une échéance à payer, la supprimer | 🟢 | La ligne du relevé qui la portait revient à traiter ; elle serait restée rapprochée à rien, et l'argent hors du solde |
+| Rapprocher un encaissement avec TVA | 🟢 corrigé | Le montant cherché était le hors-taxes : aucune facture avec TVA ne se retrouvait |
+| Rapprocher le remboursement d'un avoir | 🟢 nouveau | Il n'avait aucun candidat |
+| Rien de retiré | ✅ | Les cinq gestes du relevé restent |
+
+## 21/12 — Lot 82 : à toi sur la facture reçue
+
+| Fonction | État | Note |
+|---|---|---|
+| Ma part sur la facture reçue | 🟢 nouveau | Demandée par le propriétaire (décision 41) ; l'ancienne version ne la calculait pas |
+| Option du versement libératoire (Réglages) | ✅ | Même règle du 30 septembre que le comparateur ; rien ne change à l'écran |
+| Rien de retiré | ✅ | « Te verser, ce mois-ci » reste tel quel |
+
+## 21/12 — Lot 83 : un virement perso qui comprend de l'impôt
+
+| Fonction | État | Note |
+|---|---|---|
+| Dire ce qu'un versement comprend d'impôt, et de quelle année | 🟢 nouveau | L'ancienne ne connaissait que le salaire simulé |
+| « Mis de côté pour l'impôt » | 🟢 remplacé | Une part égale au virement dit la même chose ; les lignes déjà classées sont converties, sans changer un total (schéma 39) |

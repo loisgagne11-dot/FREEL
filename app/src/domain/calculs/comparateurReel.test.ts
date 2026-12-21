@@ -95,8 +95,12 @@ describe('les exercices dont l’option est ouverte', () => {
   it('deux de janvier à mai, un seul ensuite', () => {
     // L'année passée d'abord : c'est elle qui périme au dépôt de mai.
     expect(anneesOuvertesAuReel(dateISO('2027-02-10'))).toEqual([2026, 2027]);
-    expect(anneesOuvertesAuReel(dateISO('2027-05-31'))).toEqual([2026, 2027]);
-    expect(anneesOuvertesAuReel(dateISO('2027-06-01'))).toEqual([2027]);
+    // Publié : 2026 se ferme le 20 mai 2027, au jour près.
+    expect(anneesOuvertesAuReel(dateISO('2027-05-20'))).toEqual([2026, 2027]);
+    expect(anneesOuvertesAuReel(dateISO('2027-05-21'))).toEqual([2027]);
+    // Pas encore publié pour 2027 : mai 2028 entier est compté ouvert.
+    expect(anneesOuvertesAuReel(dateISO('2028-05-31'))).toEqual([2027, 2028]);
+    expect(anneesOuvertesAuReel(dateISO('2028-06-01'))).toEqual([2028]);
     expect(anneesOuvertesAuReel(dateISO('2026-12-06'))).toEqual([2026]);
   });
 });

@@ -48,3 +48,45 @@ describe('la colonne Sorties du flux', () => {
       .toEqual([['juin-payee', true, false], ['mai', false, true]]);
   });
 });
+
+/**
+ * La tête de la colonne disait « Dû · 20 945 € » en décembre, dont 20 731 € qui
+ * ne tombent qu'en 2027 : elle ne compte que ce qui est à payer d'ici la fin du
+ * mois (lot 79). Une échéance de juillet DÉJÀ SAISIE est le cas qui tue le
+ * raccourci « dû − à provisionner » : le constaté n'a pas de borne de date.
+ */
+describe('la tête de la colonne du flux', () => {
+  it('ne compte que le mois, retards compris, et met le reste du dû plus tard', () => {
+    const echeances = [
+      ech('mai', '2026-05-05', 800),
+      ech('juin', '2026-06-20', 200),
+      ech('juin-payee', '2026-06-05', 300, '2026-06-04'),
+      ech('juillet', '2026-07-05', 1000)
+    ];
+    const f = { ...faitsVides(), echeances };
+    const etat = etatPilote(f);
+    const flux = fluxDuMois(f, mois('2026-06'), etat, echeances, AUJOURDHUI);
+
+    expect(flux.sorties.aPayerCeMois).toBe(1000);
+    expect(flux.sorties.payeCeMois).toBe(300);
+    expect(flux.sorties.echeancesPlusTard).toBe(1000);
+  });
+
+  // « À payer plus tard » est la somme de ses lignes : l'échéance de juillet
+  // déjà saisie ET les charges des encaissements non déclarés.
+  it('fait du « plus tard » la somme des échéances suivantes et de ce qui n’est pas appelé', () => {
+    const echeances = [ech('juin', '2026-06-20', 200), ech('juillet', '2026-07-05', 1000)];
+    const f = {
+      ...faitsVides(), echeances,
+      recettes: [{
+        id: 'r', clientNom: 'Client démo', libelle: 'Prestation', montant: euros(9000),
+        emiseLe: dateISO('2026-06-01'), encaisseeLe: dateISO('2026-06-03'),
+        modeReglement: 'virement' as const, numero: '2026-001', echeanceLe: dateISO('2026-07-01')
+      }]
+    };
+    const flux = fluxDuMois(f, mois('2026-06'), etatPilote(f), echeances, AUJOURDHUI);
+
+    expect(flux.sorties.aProvisionner).toBeGreaterThan(0);
+    expect(flux.sorties.aPayerPlusTard).toBe(1000 + flux.sorties.aProvisionner);
+  });
+});

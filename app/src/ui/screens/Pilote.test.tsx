@@ -122,6 +122,25 @@ describe('la salutation', () => {
   });
 });
 
+/*
+ * « CFE 2026 · Aujourd'hui » se cachait dans le repli (lot 80). La règle est
+ * dans `aTraiter.urgence` ; ici, que la carte la lise — le passage à la TVA,
+ * qu'elle ajoute elle-même, passait devant l'échéance du jour.
+ */
+it('garde en vue l’échéance du jour, devant le passage à la TVA et ce qui n’a pas de date', () => {
+  const ligne = (id: string, gravite: string, donnees: object = {}) => ({ id, ecran: 'obligations', gravite, nombre: 1, donnees });
+  render(<ATraiter passageTvaPrevu={'2027-02' as never} sujets={[
+    ligne('aucune-echeance', 'retard'),
+    ligne('periodes-a-declarer', 'retard'),
+    ligne('echeance-cfe-2026', 'a_faire', { jours: 0, enVigueur: false, intitule: 'CFE 2026', contexte: null, action: 'Payer' }),
+    ligne('plafond-micro', 'a_faire', { ca: 70000, plafond: 77700, depasse: false })
+  ] as never} />);
+  const carte = screen.getByRole('heading', { name: /À faire/ }).closest('section') as HTMLElement;
+  const enVue = Array.from(carte.querySelectorAll(':scope > ul > li')).map((li) => li.textContent ?? '');
+  expect(enVue).toHaveLength(3);
+  expect(enVue[2]).toMatch(/^CFE 2026/u);
+});
+
 /**
  * LE PILOTE PAR QUESTIONS (lot 74, audit du 19/12).
  *
@@ -140,6 +159,7 @@ describe('la composition du Pilote', () => {
     expect(ordre.map((x) => x.replace(/\d+ à traiter/u, '').trim())).toEqual([
       'À faire',
       'Te verser, ce mois-ci',
+      'À toi sur la facture reçue',
       'Ton disponible, douze mois devant',
       'Cette semaine',
       'Ton année'

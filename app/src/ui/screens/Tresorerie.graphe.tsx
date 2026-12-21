@@ -151,6 +151,8 @@ export function CarteVersementTenable(
             <svg width="26" height="8" viewBox="0 0 26 8" aria-hidden="true"><line x1="2" y1="4" x2="24" y2="4" className={tr.prevu} /></svg>
             prévu&nbsp;: les factures émises à leur échéance et le planning signé — rien de deviné
           </span>
+          {/* Même règle que le flux : le solde est celui du compte, TVA comprise. */}
+          <span>montants TTC, TVA comprise</span>
           {conditions.length > 0 && (
             <span>
               <svg width="26" height="8" viewBox="0 0 26 8" aria-hidden="true"><line x1="2" y1="4" x2="24" y2="4" className={tr.scenario} /></svg>

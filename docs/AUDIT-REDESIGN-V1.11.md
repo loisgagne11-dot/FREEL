@@ -2209,3 +2209,42 @@ Notes pour le prochain contrôleur : la scène `tvaFixee` (et `declarerRefus`) t
 | Trésorerie › dû › impôt | La phrase relie 10 265 € (sur l'encaissé), 600 € d'acomptes et 9 665 € à mettre de côté | — |
 | Synthèse › sur deux ans | Le projeté à la centaine (≈ 59 800 €, ≈ 48 500 €) | — |
 | Analyse › héros, encadré, duo ; Pilote › Ton année ; Synthèse › carte du bénéfice | Décision 39 : le bénéfice **après impôt** en tête, en vert à l'Analyse (44 324 €), son par mois dessous, puis « Avant impôt sur le revenu : 54 589 € » sans le vert ; la définition nomme l'impôt ; sans impôt calculable, le titre dit « avant impôt ». Retour à la maquette, qui titrait déjà l'après-impôt | `analyse.html` (« Bénéfice net après impôt ») |
+
+
+## 21/12 — Lot 79, le flux du mois
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Trésorerie › Le flux du mois | La colonne de droite titre « À payer ce mois-ci » (214 € au jeu d'essai) au lieu de « Dû » (20 945 €) ; la note dit « déjà payé » et « à payer plus tard », somme de ses lignes ; une ligne « Échéances des mois suivants » (pastille « à venir », vers l'échéancier) quand une échéance est saisie après le mois ; la bulle borne au mois | — (aucune maquette ne dessine la carte ; mots du glossaire) |
+| Trésorerie › flux mois par mois, courbe du solde ; Analyse › rémunération | Un dernier élément de légende : « montants TTC, TVA comprise » | — (règle des graphes) |
+
+
+## 21/12 — Lot 80, la liste de fin d'année
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Pilote › À faire | Une échéance des sept prochains jours passe juste après les retards : au jeu d'essai du 15/12, la CFE est troisième, en vue, au lieu de cinquième et repliée | — (règle de l'audit du 19/12, « la plus urgente d'abord ») |
+| Pilote › Avant le 31 décembre (nouvelle carte, en décembre) | Quatre lignes : CFE, factures à encaisser, PER, options et dates. Au bureau, toute la largeur, deux colonnes ; au téléphone, sous « À faire », la phrase courte et le détail au toucher | `fin-d-annee.html` ; écart voulu : la largeur, pour ne pas creuser un vide sous « Te verser » |
+| Simulateurs › Versement libératoire ou barème | La date en toutes lettres et l'année ouverte (« pour 2028, au plus tard le 30 septembre 2027 »), l'année fermée dite | — (règle) |
+| Simulateurs › Micro-BNC ou déclaration contrôlée | « jusqu'au 20 mai 2027 » au lieu de « de mai 2027 » | — (règle) |
+
+## 21/12 — Lot 81, un mouvement du compte ne compte qu'une fois
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Trésorerie › Relevé, une ligne à traiter | Un débit propose l'échéance de même montant (« CFE, échéance du 15 déc. 2026 — la marquer payée ») ; un autre classement demande d'abord si c'est elle. Une ligne déjà classée du montant d'une échéance le dit. Les boutons longs passent à la ligne au téléphone au lieu de se couper | — (interface existante ; la file classée seule de `mouvements.html` attend l'accord du propriétaire) |
+| Achats › Rapprochement bancaire | Un prélèvement URSSAF, TVA, CFE ou impôt propose « Marquer payée » ou « Associer », plus « Créer la dépense » | — |
+| Analyse › Rémunération, détail d'un mois | « C'est un versement à moi » et « Mis de côté pour l'impôt » avertissent sur un débit du montant d'une échéance | — |
+| Trésorerie et Analyse › flux mois par mois | La phrase du mois dit « N débits à classer, X € » (lien vers le relevé) ; le détail les porte à part, hors des totaux. Aucune barre ajoutée | — (le segment « à classer » de la planche attend l'accord) |
+
+## 21/12 — Lot 82, à toi sur la facture reçue
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Pilote › À toi sur la facture reçue (nouvelle carte) | Sous « À faire » et « Te verser » : le chiffre, la facture, si le compte le couvre ; à droite la barre et l'équation. Plusieurs factures : le total, une ligne par facture qui s'ouvre. Aucune ce mois-ci : une phrase | `mouvements.html`, 3 ; écart voulu : toute la largeur en deux colonnes, la colonne du héros creusait 500 px de vide sous « À faire » |
+
+## 21/12 — Lot 83, un virement perso qui comprend de l'impôt
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Trésorerie › Relevé, une ligne ; Analyse › Rémunération, détail d'un mois | « Versement à moi, impôt compris » et « Il comprend de l'impôt » ouvrent la part et l'année ; la ligne se lit « Pour toi 2 400 €, et 600 € d'impôt (revenus de 2026) » et se corrige. « Mis de côté pour l'impôt » est parti : c'est une part, qui peut être tout le virement | `mouvements.html`, 2 ; écarts voulus : « Ton dû baisse de » porte le montant calculé et non la part, la planche avait tort dès qu'un acompte est payé ; pas de case à cocher, le bouton qui ouvre dit la même chose |

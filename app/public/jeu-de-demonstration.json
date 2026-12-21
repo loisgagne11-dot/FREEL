@@ -19,7 +19,7 @@
     "invalide) — invariant n°6 : le dépôt est public, aucune donnée personnelle",
     "n'y entre."
   ],
-  "version": 38,
+  "version": 40,
   "entreprise": {
     "nom": "Atelier de démonstration",
     "prenom": "Camille",
@@ -1001,6 +1001,7 @@
       "libelle": "Compte perso démo"
     }
   ],
+  "reglesClassement": [],
   "mouvementsBancaires": [
     {
       "id": "mv-lumen-023",
@@ -1010,7 +1011,8 @@
       "rapprocheAvec": "rec-023",
       "sansContrepartie": null,
       "ignoree": false,
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "impot": null
     },
     {
       "id": "mv-remu-mai",
@@ -1020,7 +1022,8 @@
       "rapprocheAvec": null,
       "sansContrepartie": "remuneration",
       "ignoree": false,
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "impot": null
     },
     {
       "id": "mv-remu-avr",
@@ -1030,7 +1033,8 @@
       "rapprocheAvec": null,
       "sansContrepartie": "remuneration",
       "ignoree": false,
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "impot": null
     },
     {
       "id": "mv-remu-mar",
@@ -1040,7 +1044,8 @@
       "rapprocheAvec": null,
       "sansContrepartie": "remuneration",
       "ignoree": false,
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "impot": null
     }
   ],
   "periodesUrssafAjoutees": [],

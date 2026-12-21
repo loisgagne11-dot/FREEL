@@ -12,3 +12,7 @@ import type { MouvementBancaire } from './banque';
 export function estATraiter(m: MouvementBancaire): boolean {
   return m.rapprocheAvec === null && m.sansContrepartie === null && !m.ignoree;
 }
+
+/** Rangée par FREEL, et toujours rangée : une échéance supprimée depuis remet la ligne à traiter. */
+export const classeeSeule = (m: MouvementBancaire): boolean =>
+  (m.classement === 'seule' || m.classement === 'seule_payee') && !estATraiter(m);

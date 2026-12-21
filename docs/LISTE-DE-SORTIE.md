@@ -58,6 +58,8 @@ Légende : ✅ fait · ◐ partiel · ⬜ pas fait.
 | 37 | Retirer « Congés » d'Activité | ✅ demandé le 19/12, mot pour mot : « dans activité tu peux retirer "congés" ça sert a rien je peux les mettre en un clic au dessus. je te laisse remanier le reste ». Lu comme : la carte « Congés » du plan de charge part — avec la pose d'une plage, que le pinceau « Congé » fait d'un glissé ; « + Nouveau › Congés » met ce pinceau en main ; ce qu'elle disait seule (la règle de l'occupation) va dans « Le mois en chiffres » ; et le reste de l'onglet est remanié d'après l'audit du 19/12. La demande du propriétaire prévaut sur D7 pour cette carte | Lot 76 |
 | 38 | Les termes comptables, et le bénéfice avant ou après impôt | ✅ répondu le 21/12 au point d'étape sur l'audit, mot pour mot : « ok pour les termes sauf prelevement qui conotte de l'argent pour letat. est ce qu'on serait sur du bénéfice avant impot ? ou le benefice apres impot ? pour moi sur les graphs faut faire attention a ce qui est pris ou non en compte dans les depenses pour etre juste. je suis daccord sur le fait de ne pas avoir des onglets super long. peut etre utiliser du clic pour detailler, des graphs camembert ». Lu comme : les termes proposés le même jour sont adoptés — « trésorerie de sécurité » pour la réserve, « carnet de commandes » pour le carnet signé, « CFP » pour la formation professionnelle, « TVA due » pour la TVA à reverser —, sauf « prélèvement possible » : « Tu peux te verser » reste. À la question, la réponse donnée le 21/12 : le bénéfice se compte **avant impôt** (l'impôt sur le revenu est celui du foyer, pas une charge de l'entreprise) ; il vient en tête partout, l'après-impôt juste dessous, sur la même carte — réversible en échangeant les deux lignes si le propriétaire préfère (**inversé par la décision 39**). Chaque graphe dit ce que ses dépenses comptent (`docs/GLOSSAIRE.md`). Des onglets courts, le détail au clic, des anneaux pour les parts d'un tout : les lots suivants, après planche (l'Analyse en trois sections) | Lot 77 ; 78 et suivants |
 | 39 | Le bénéfice après impôt en tête | ✅ répondu le 21/12, mot pour mot : « Après impôt en tête », à la question « le bénéfice avant impôt reste-t-il en tête, ou on inverse ? ». Lu comme : le chiffre de tête — le grand nombre, le titre, le gras du rapport — est le bénéfice après impôt, celui de la maquette `analyse.html` ; l'avant-impôt suit, juste dessous ; le « par mois » suit l'après-impôt dont il est tiré. Sans impôt calculable, l'avant-impôt est le seul chiffre, et l'intitulé le nomme. Les tableaux (années de la Synthèse, lignes du rapport) et les équations (volet du bénéfice) gardent l'ordre du calcul, l'avant-impôt d'abord. Inverse sur ce point la lecture de la décision 38 | Lot 78 (#427) |
+| 40 | La liste de fin d'année | ✅ répondu le 21/12, mot pour mot : « Yes add the checklist » (transmis par la session précédente), à la proposition de l'état de reprise : une liste visible en décembre — versement PER avant le 31/12 ; une facture de décembre encaissée en janvier compte pour l'année suivante et touche la marge sous le plafond ; CFE réglée ; options de l'année suivante et leurs dates. Lu comme : chaque ligne s'appuie sur une règle sourcée et s'abstient quand un fait manque ; aucune maquette ne la dessine, donc planche au propriétaire avant le code — **acceptée par lui le 21/12, « Coder la carte »** | Lot 80 |
+| 41 | Classer chaque mouvement du compte, et dire vrai sur la trésorerie | ◐ défauts corrigés au lot 81 (#430) ; planche `mouvements.html` acceptée le 21/12, mot pour mot : « Construire la planche » ; demandé le 21/12, mot pour mot : « commentaire sur le graph remuneratino de l'analyse,j'ai le choix d'associer "mis de coté pour l'impot ou c'est un versement à moi (sous entendu, une forme de salaire que je me verse donc de l'argent pour moi). c'est pas bon, deja faudrait une allocation et rapprochement automatique de tout ça par rapport à mes provisions comme urssaf par exemple, identifier ou de demander de la faire une fois ce qui correspond a la RCpro, identifier ce qui ressemble a des depenses de restaurant où il faudra associer des photos, puis sur les versements que je me suis fait, je dois pouvoir dire que c'est un versement vers mon compte perso et une option qui dit que ce montant comprend le paiement d'impot (vu que je suis a l'iR je le paye via mon compte perso) et j'ai aussi des sorties à associer à des paiement de TVA. propose quelque chose d'intelligent pour gerer tout ça et afficher les bonnes valeurs sur l'etat de ma tresorerie. aussi, pour ce que je peux me verser ce mois-ci, ça doit repprésenter pour le mois en cours par rapport à une facture recue en retirant tout ce qu'il y a a mettre de coté par rapport à elle et sans prendre en compte les mois precedents. essaie de voir s'il y a d'autres coquilles ou inprecisions du genre et recolle tout ça augraph des depenses et rentrées mensuels. et je ne crois pas avoir un graph s curve qui me montre ce que j'ai prévu d'encaisser vs ce que j'ai vraiment encaissé ». Précisé dans la foulée, mot pour mot : « attention, combien je peux me verser ne correspond pas a la balance du mois mais à combien il y a d'argent à moi sur la facture que j'ai reçu ». Lu comme : **ta part sur chaque facture reçue** — le reçu, moins la TVA, les cotisations et l'impôt qu'elle ajoute au dû ; ni les dépenses du mois ni les versements déjà faits n'en sont retirés. **Passe avant l'Analyse en trois sections.** Une proposition est demandée : planche d'abord | Lots 81, 82 et suivants |
 | 35 | Version banque de la Synthèse | ✅ demandée le 19/12 dans la conversation de l'audit de la Synthèse (dossier pour une banque) : « tu peux le faire toi-même ? », « mettre à jour mon appli directement ? ». Lu comme : coder la version banque d'après la maquette de l'audit, en PR à fusionner par le propriétaire (règle 6). Il demande aussi de s'inspirer d'une autre application de budget qu'il utilise : le panneau « Avant de l'envoyer » en reprend la liste « à traiter avant d'envoyer » ; le reste des idées est rangé dans l'audit, à dessiner avant tout code | Lot 72 |
 
 ## Dates officielles relevées (11/11/2026)
@@ -161,43 +163,149 @@ du compte avant tout nouveau changement de schéma, le reste avant l'ouverture.
 synchronisation en temps réel du lot 42 ; l'onglet « Compte pro & banque » du
 lot 43 (la banque passe sous Trésorerie au lot 51).
 
-### Lot 79 — Le flux du mois (à faire)
+### Lot 84 — Les règles de classement et les repas (décision 41, à faire)
 
-#### État de reprise (21/12, soir) — à lire en premier par la session qui reprend
+#### État de reprise (21/12, nuit) — à lire en premier par la session qui reprend
 
-**Fait.** Lot 77 fini (#426 : une fuite de « résultat net » trouvée en relisant
-le texte des écrans sur le jeu d'essai, corrigée en 9/9) ; lot 78 fini (#427,
-branche de travail `claude/inspiring-darwin-g9lsy8`). **À fusionner dans
-l'ordre : #426, puis #427.**
+**La pile, à fusionner dans l'ordre** : #428, #429, #430 (prêtes) ; #433
+(lot 82, brouillon : **attend la réponse du propriétaire** ci-dessous) ; #434
+(lot 83, contenu validé par le conseiller, brouillon : empilée sur #433, elle
+emporterait ses commits ; les deux sortent ensemble, CI vert, après la réponse
+et une relecture du conseiller). La liste de fin d'année (#429) ne sert qu'en décembre.
+Plus rien ne se pousse sur `-lot79`, `-lot80` ni `-lot81`.
 
-**Tranché le 21/12 (décision 39)** : « Après impôt en tête ». Fait sur
-#427 (Pilote, Analyse, Synthèse, gras du rapport) ; les tableaux et les
-équations gardent l'ordre du calcul. Le volet du bénéfice compte aussi ses
-mois entiers (3 025 €, plus 3 013 €).
+**Question posée au propriétaire, sans réponse** : le Pilote écrit « Tu peux te
+verser jusqu'à 5 750 € ce mois-ci » juste au-dessus de « À toi sur la facture
+reçue » — deux montants pour le même mois. Proposé : « Tout ton compte permet
+jusqu'à 5 750 €, en gardant ta trésorerie de sécurité de 8 000 € »
+(`Pilote.heros.tsx`). Sa réponse se code sur `-lot82`, se reporte sur les
+branches au-dessus, et libère #433.
 
-**Où travailler.** Le lot 79 part sur sa propre branche
-`claude/orchestration-redesign-screens-0ee3sz-lot79`, tirée de la pointe
-finale de #427, avec une PR vers `main` « à fusionner après #427 ». Rien ne
-se pousse plus sur `claude/inspiring-darwin-g9lsy8` : ce serait dans #427.
+**Reçu du propriétaire le 21/12** : « Construire la planche »
+(`mouvements.html`, telle que dessinée). La courbe du prévu se fait comme
+dessinée. La règle de TVA sur les repas se source au BOFiP, ou elle ne s'affiche
+pas. La planche ne montre que le bureau : lui montrer les captures à 390 px.
 
-**Proposé, sans réponse** : une liste de fin d'année visible en décembre
-(versement PER avant le 31/12 ; une facture de décembre encaissée en janvier
-compte pour l'année suivante — elle touche la marge sous le plafond ; CFE
-réglée ; options de l'année suivante et leurs dates).
+**Où travailler** : `claude/orchestration-redesign-screens-0ee3sz-lot84`, tirée
+de la pointe de `-lot83` ; PR vers `main`, « à fusionner après #434 ».
 
-**Lot suivant (faux avant laid)** : la carte « Le flux du mois » de la
-Trésorerie additionne sous « Dû · 20 945 € » de décembre les 20 731 € « à
-payer plus tard » (URSSAF, TVA, impôt jusqu'en septembre 2027) : la somme de
-tête ne doit compter que ce qui sort ce mois-ci. Puis la légende TTC des
-graphes de trésorerie ; l'Analyse en trois sections (planche au propriétaire
-d'abord) ; l'alerte de suite de numérotation.
+**Reste, dans l'ordre :**
 
-**Pièges.** `verifier-confidentialite` ne balaie que ce que son jeu monte : sans
-planning, la carte CA cible s'abstient et sa fuite lui a échappé — relire aussi
-le texte rendu sur `app/src/test/jeu-d-essai.json` (script Playwright qui vide
-`main.innerText` de chaque écran, `<details>` ouverts). Les captures de
-`docs/design/captures-app/` ne sont pas suivies par git : les regénérer et les
-relire en local.
+0. **Lot 84 — les règles et les repas** (planche, 1). « Sûre » : deux signes, le
+   montant au centime ET la date de l'échéance ou une règle posée ; elle se
+   classe seule et s'annule d'un geste. Un seul signe : FREEL demande. Une règle
+   vient d'une réponse, jamais d'un libellé deviné ; elle se relit et s'efface
+   dans Réglages (cran de schéma). Les en-têtes de `banque.ts` et de
+   `Releve.tsx` disent encore « un candidat unique reste un candidat » : les
+   réécrire avec la nouvelle règle. Catégorie « Repas » et photo du ticket. Un
+   prélèvement URSSAF d'une période pas encore déclarée se traite ici.
+   **Lot 85 — le graphe des flux par nature**, avec « à classer » (planche, 4),
+   **et la courbe prévu / encaissé** en cumul, hors taxes (planche, 5).
+1. **L'Analyse en trois sections**, détail au clic, et le passage des parts
+   d'un tout en anneau (règle E12 à revoir) — **planche au propriétaire avant
+   tout code**.
+2. ✅ **L'alerte de suite de numérotation** pour les factures émises ailleurs :
+   rien ne manque, ligne fermée. Le livre compte la facture d'un autre logiciel
+   dans la suite, signale les numéros absents et les doublons
+   (`livreRecettes.ecartsDeNumerotation`, affiché en tête du livre), et la
+   saisie refuse un numéro déjà pris (`numeroDejaPris`). La dernière facture
+   manquante, elle, ne se voit pas : aucun numéro ne la suit encore.
+3. Avant décembre 2027 : la CFE du 1ᵉʳ au 7 décembre (voir le lot 80), et la
+   date de l'option pour le réel, à ajouter chaque printemps dans
+   `bareme/optionReel.ts`.
+4. ✅ Réglages lit l'année ouverte au versement libératoire dans
+   `optionVlOuverte`, comme le comparateur et la liste de fin d'année ; sa
+   propre règle du 30 septembre est partie. Une mutation tombe.
+
+**Pièges.** `npm run verifier` tient en quatre minutes quand ses étapes
+tournent par groupes (les contrôles prennent chacun leur port ; `verifier:vitesse`
+se mesure seul). Relire le texte rendu sur `app/src/test/jeu-d-essai.json`, au
+15 décembre : la démonstration, figée en juin, ne montre rien de la fin
+d'année. Une planche se vérifie sur la page entière : la carte, juste
+seule, creusait un vide au milieu du Pilote. Les captures de
+`docs/design/captures-app/` ne sont pas suivies par git.
+Playwright demande `executablePath: '/opt/pw-browsers/chromium'` hors du dépôt.
+Vitest écrit ses `FAIL` sur stderr : un script de mutations qui ne lit que
+stdout les fait toutes survivre — toujours un témoin sans mutation. Au 15
+décembre, la carte de la facture reçue est vide au jeu d'essai : les scènes de
+`capturer-app.mjs` (`essaiAu`) remontent au 30 novembre. Une part d'impôt sur un
+virement fait passer l'année au compte perso : le solde monte des acomptes que
+le relevé pro ne porte pas (`acomptesARattacher`).
+
+### Lot 83 — Un virement perso qui comprend de l'impôt (21/12)
+
+| Ligne | État |
+|---|---|
+| **Un virement perso dit sa part d'impôt et l'année qu'elle règle** (schéma 39) ; le motif « impôt » se convertit sans changer un total | ✅ testé |
+| « Ton dû baisse de » : calculé. La planche disait « d'autant », faux quand les acomptes de l'année sont payés | ✅ testé |
+| Un acompte prélevé sur le compte pro garde son candidat au relevé, même l'année où un virement comprend de l'impôt (limite laissée au lot 81, levée) | ✅ testé |
+| La saisie nomme le prélèvement d'impôt qui attend au relevé (150 € au jeu d'essai le 15/12), au lieu d'accuser les acomptes déjà payés | ✅ testé |
+| Quatorze mutations, toutes tuées | ✅ |
+| Vue `tresorerie-releve-impot` relue au bureau et à 390 px (30/11 : 600 € de baisse, aucune note) ; `npm run verifier` vert (295 fichiers, 4 560 tests) | ✅ |
+| Vu et laissé : un versement **saisi à la main**, sans relevé, ne porte pas de part d'impôt | ◻ |
+
+### Lot 82 — À toi sur la facture reçue (21/12)
+
+| Ligne | État |
+|---|---|
+| **« À toi sur la facture reçue »** au Pilote : le reçu TTC, moins le dû avec la facture, plus le dû sans elle. Le mois en cours seulement ; ni les dépenses ni les versements n'y entrent. Deux factures se comptent dans l'ordre de réception. Foyer incomplet : elle s'abstient | ✅ testé ; les nombres de la planche au centime |
+| Le compte ne suit pas : dit à côté, sans changer le chiffre, dès que le disponible est sous la part (et pas seulement sous zéro : un disponible de 1 000 € ne couvre pas 3 957 €) | ✅ testé |
+| **Question au propriétaire** : le héros écrit « Tu peux te verser jusqu'à 5 750 € ce mois-ci » juste au-dessus. Deux montants pour « ce mois-ci » : garder cette phrase, ou la reformuler ? | ◻ attend sa réponse |
+
+### Lot 81 — Un mouvement du compte ne compte qu'une fois (21/12)
+
+Les défauts prouvés pour la décision 41, sans attendre la planche (#430).
+
+| Ligne | État |
+|---|---|
+| **Un débit URSSAF, TVA, CFE ou impôt retrouve son échéance**, payée ou non. Impayée, le même geste écrit `payeeLe` et `montantPaye` ; « Défaire » les reprend s'ils sont à la date et au montant de la ligne. Repasser l'échéance à payer ou la supprimer délie la ligne. Impayée, elle se cherche sans limite après sa date, un mois avant ; payée, à sept jours | ✅ testé |
+| **Avertir avant de classer autrement** : Relevé et Analyse demandent si le débit est l'échéance de même montant ; Achats la propose au lieu de créer une dépense ; une ligne classée avant ce lot se signale. **Le propriétaire a peut-être de telles lignes : elles s'affichent d'elles-mêmes dans son relevé** | ✅ testé |
+| **Un encaissement TTC retrouve sa facture**, encaissée ou non, TVA prise en dedans comprise ; un avoir remboursé retrouve son débit | ✅ testé |
+| **Le flux du mois dit les débits à classer**, nombre et montant, hors des totaux ; le solde ne change pas | ✅ testé |
+| **Un acompte d'impôt que le relevé pro porte** reste compté quand un virement « pour l'impôt » existe la même année : lié, il serait sinon sorti du solde des deux côtés | ✅ testé |
+| **Le jeu d'essai porte un vrai relevé** : 42 lignes, solde inchangé ; cinq débits à trancher. Deux tests changent, expliqués dans le commit | ✅ |
+| Captures relues (jeu d'essai et démonstration, bureau et 390 px) : Relevé, Achats, Trésorerie, Pilote au 15 décembre — la CFE y reste troisième. Corrigés à la vue : un lien qui creusait sa phrase, un bouton coupé au téléphone, un titre faux. `npm run verifier` vert (291 fichiers, 4 527 tests) ; dix-sept mutations, toutes tuées ; entrée 74,3 / 80 Ko, écran différé le plus lourd 39,3 / 40 Ko | ✅ |
+
+**Vu et laissé** :
+
+- un prélèvement URSSAF dont la période n'a **pas encore été déclarée** dans
+  FREEL n'a aucune échéance en face : classé « sans contrepartie », il compte
+  en plus de l'estimation. Le montant estimé n'est pas celui du site : rien ne
+  permet de le reconnaître au centime. À traiter avec les règles (lot 84) ;
+- un débit d'un autre montant que l'appel se pointe d'abord sur l'échéance
+  (« Enregistrer le paiement »), puis se rapproche ;
+- « Défaire » efface aussi un paiement saisi au formulaire à la date et au
+  montant exacts de la ligne ; elle est aussitôt reproposée, un clic le remet ;
+- une vieille échéance impayée avertit sur tout débit de même montant : elle
+  avertit, elle n'interdit pas ;
+- l'année où un virement « pour l'impôt » existe, un acompte prélevé sur le
+  compte pro n'avait pas de candidat : levé au lot 83 ;
+- au téléphone, le détail d'un mois du flux cache la colonne des montants
+  derrière un défilement (d'avant ce lot).
+
+### Lot 80 — La liste de fin d'année (21/12)
+
+| Ligne | État |
+|---|---|
+| **La planche de la liste de fin d'année** : `docs/design/direction/fin-d-annee.html`, chaque règle lue dans un texte officiel. Écarté : la périodicité URSSAF, l'Urssaf et service-public donnent deux dates | ✅ soumise et acceptée par le propriétaire le 21/12 (« Coder la carte ») |
+| **La carte « Avant le 31 décembre »** au Pilote, du 1ᵉʳ au 31 décembre : l'état de la CFE (son paiement reste dans « À faire »), les factures en attente (2026 ou 2027, avec la marge sous le plafond dans les deux cas), le PER, les options et leurs dates. Aucun calcul à elle : `selecteurs.finDAnnee.ts` lit Obligations, la Trésorerie, le comparateur et Simulateurs. Une option de création qui se ferme le 31 décembre passe la pastille en alerte ; une date pas encore publiée se dit telle. Chargée en décembre seulement (9 Ko à part) | ✅ testé ; huit mutations tombent. Écarts avec la planche, vus aux captures : au bureau, toute la largeur en deux colonnes (dans la colonne d'« À faire », elle creusait 550 px de vide sous « Te verser ») ; les mots du glossaire — « à encaisser », « marge prévue », « HT » ; « jusqu'à tes 70 ans » pour le PER (service-public, F36526) |
+| **Faux corrigé en passant : l'option pour le versement libératoire après le 30 septembre**. Le comparateur annonçait encore 2027 en décembre 2026, « avant le 30 septembre de cette année », quand Réglages la savait fermée. `optionVlOuverte` rend l'année et son dernier jour : « Pour 2027, c'est fermé depuis le 30 septembre. Tu peux demander l'option pour 2028, au plus tard le 30 septembre 2027 » ; le plafond de revenu suit la bonne année | ✅ testé ; deux mutations tombent |
+| **La date de l'option pour le réel** : `bareme/optionReel.ts`, le 20 mai 2027 pour 2026 (dépliant 2026 d'impots.gouv.fr), lue par la carte, par le comparateur du réel (« de mai 2027 » auparavant) et par `anneesOuvertesAuReel`, qui comptait mai entier. Non publiée pour les années suivantes : elle s'abstient. **À ajouter chaque printemps** | ✅ testé ; une mutation tombe |
+| **Trois vérificateurs au 15 décembre** (confidentialité, accessibilité, responsive) : lancés en mars, ils n'auraient jamais vu la carte ; l'horloge est figée et la carte exigée | ✅ |
+| À reprendre avant décembre 2027 : du 1ᵉʳ au 7, la CFE est à plus de sept jours, donc encore dans « N autres décisions », quand la carte renvoie à « À faire, plus haut » | ◻ sans effet cette année |
+| **« À faire », la plus urgente d'abord, pour de vrai** : le 15 décembre, « CFE 2026 · Aujourd'hui · Payer » était cinquième et repliée au Pilote, derrière « Plafond du régime micro proche », qui n'a pas de date — à gravité égale, le tri gardait l'ordre du code. Une échéance de la semaine (sept jours, aujourd'hui compris) passe après les retards et devant le reste, la plus proche d'abord. Une seule règle, `aTraiter.urgence.ts`, pour la liste et pour la carte du Pilote, qui en avait chacune une | ✅ testé ; cinq mutations tombent |
+| Captures relues (`capturer-app --jeu=essai`, bureau et 390 px) : le Pilote au 15 décembre, Simulateurs — où « La décision porte sur l'année prochaine » contredisait encore le bandeau. `npm run verifier` vert (290 fichiers, 4 488 tests) ; seize mutations, toutes tuées ; entrée 74,2 / 80 Ko, écran différé le plus lourd 39,3 / 40 Ko | ✅ |
+
+### Lot 79 — Le flux du mois (21/12)
+
+| Ligne | État |
+|---|---|
+| **La tête du flux du mois** : la colonne de droite de la Trésorerie titrait « Dû · 20 945 € » en décembre, dont 20 731 € qui ne tombent qu'en 2027. Elle dit « À payer ce mois-ci · 214 € » — les lignes qu'elle montre, retards compris —, puis « déjà payé » et « 20 731 € à payer plus tard » : le reste du dû reste à l'écran (le garde-fou du « 0 € de sorties » sans échéance saisie tient). Le mois se lit sur les lignes, pas sur « dû − à provisionner » : le constaté n'a pas de borne, une échéance de janvier saisie serait restée dans décembre. « À payer plus tard » est **la somme de ses lignes** : une ligne « Échéances des mois suivants » (vers l'échéancier) rejoint « À payer plus tard, sur tes encaissements » — sans elle, une échéance de janvier saisie aurait gonflé la note sans ligne pour l'expliquer, et deux montants auraient porté le même nom. `docs/GLOSSAIRE.md` : « À payer ce mois-ci », « À payer plus tard » | ✅ testé (sélecteur, carte, jeu d'essai) ; quatre mutations tombent (le dû entier remis en tête ; « dû − à provisionner » ; la ligne des mois suivants retirée ; le « plus tard » sans elle) |
+| **La légende TTC** : le flux mois par mois et la courbe du solde de la Trésorerie (et le flux de l'année d'Analyse › rémunération, même composant) disent « montants TTC, TVA comprise » — la règle des graphes du glossaire | ✅ testé |
+| **Le jeu de `verifier-confidentialite` a un planning** (trou du lot 77) : sans lui, la carte du CA cible s'abstenait et sa jauge échappait au lexique. Un témoin par écran (`TEMOINS`) exige qu'elle se rende : « Pour te verser » sur `#/activite/analyse` | ✅ la mutation (planning hors de l'année) fait tomber le témoin |
+| Vu aux captures (jeu d'essai, bureau et 390 px) : la carte du flux, « 214 € », « 150 € déjà payé · 20 731 € à payer plus tard » ; à 390 px, « MOIS- / CI » se coupait au trait d'union — insécable désormais ; la légende TTC sous le flux mois par mois | ✅ |
+| `npm run verifier` vert (288 fichiers, 4 460 tests) ; cinq mutations, toutes tuées ; budgets inchangés (entrée 73,5 / 80 Ko, écran différé le plus lourd 39,3 / 40 Ko) | ✅ |
+| Passe au lot 80 : l'Analyse en trois sections (planche au propriétaire d'abord) ; l'alerte de suite de numérotation pour les factures émises ailleurs (à préciser : le livre signale déjà trous et doublons) | → 80 |
 
 ### Lot 78 — Un chiffre, une règle (21/12)
 

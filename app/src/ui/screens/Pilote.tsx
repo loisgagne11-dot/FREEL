@@ -23,6 +23,10 @@ import lien from './Pilote.lien.module.css';
 const Cases = lazy(() => import('./Pilote.cases').then((m) => ({ default: m.Cases })));
 const GestesDuTelephone = lazy(() => import('./Pilote.cases').then((m) => ({ default: m.GestesDuTelephone })));
 const AFaireDuPilote = lazy(() => import('./Pilote.cases').then((m) => ({ default: m.AFaireDuPilote })));
+/* En décembre seulement : onze mois sur douze, son code ne se télécharge pas. */
+const FinDAnnee = lazy(() => import('./Pilote.finDAnnee').then((m) => ({ default: m.CarteFinDAnnee })));
+/* « À toi sur la facture reçue » (décision 41) : elle relit le dû une fois de plus par facture. */
+const FactureRecue = lazy(() => import('./Pilote.factureRecue').then((m) => ({ default: m.CarteFactureRecue })));
 const ChiffreDuMois = lazy(() => import('./Pilote.cases').then((m) => ({ default: m.ChiffreDuMois })));
 const VerserDuMois = lazy(() => import('./Pilote.cases').then((m) => ({ default: m.VerserDuMois })));
 const BandeauxDuPilote = lazy(() => import('./Pilote.bandeaux')
@@ -81,6 +85,17 @@ export function Pilote() {
   const motifsDuBandeau = pilote?.motifsDuBandeau ?? null;
   const motifTauxImpot = etat !== null && etat.tauxImpotIndisponible ? etat.motifTauxImpot : null;
 
+  /* « Avant le 31 décembre » (décision 40). Sous « À faire » au téléphone ; au
+     bureau, sur toute la largeur : dans la colonne d'« À faire », elle
+     creusait 550 px de vide sous « Te verser » (vu aux captures). */
+  const finDAnnee = dateDuJour().slice(5, 7) === '12' && (
+    <div className={pl.pleineLargeur}>
+      <Suspense fallback={<section className={pl.attenteAFaire} aria-busy="true" aria-label="Avant le 31 décembre" />}>
+        <FinDAnnee />
+      </Suspense>
+    </div>
+  );
+
   return (
     <>
       <Greet
@@ -118,6 +133,7 @@ export function Pilote() {
           <Suspense fallback={<section className={pl.attenteAFaire} aria-busy="true" aria-label="À faire" />}>
             <AFaireDuPilote sujets={sujets} onLignesAFaire={setLignesAFaire} />
           </Suspense>
+          {telephone && finDAnnee}
         </div>
         {telephone && <Suspense fallback={null}><GestesDuTelephone /></Suspense>}
         <Heros
@@ -129,6 +145,9 @@ export function Pilote() {
           releveDu={dernierReleve(faits.mouvementsBancaires)}
           aujourdhui={dateDuJour()}
         />
+        {/* Toute la largeur : sous le héros, elle creusait 500 px de vide à côté d'« À faire ». */}
+        <div className={pl.pleineLargeur}><Suspense fallback={null}><FactureRecue /></Suspense></div>
+        {!telephone && finDAnnee}
       </div>
 
       <Suspense fallback={null}>

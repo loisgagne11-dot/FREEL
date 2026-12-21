@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction visuelle — Avant le 31 décembre (proposition)</title>
+<!-- Maquette, pas l'application : ici les polices viennent d'un CDN pour que
+     le fichier s'ouvre seul. L'application n'en charge aucune de l'extérieur.
+     PROPOSITION soumise au propriétaire avant d'être codée (21/12), lot 80,
+     décision 40 : la liste de fin d'année. Jeu d'essai au 15 décembre 2026,
+     valeurs factices. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="./calme.css">
+<style>
+body { margin: 0; }
+.pl-bande { padding: 40px 32px 0; }
+.pl-bande h2 { margin: 0; font-size: 21px; line-height: 1.2; font-weight: 700; letter-spacing: -0.015em; }
+.pl-bande p { margin-top: 6px; max-width: 820px; }
+.pl-ensemble { display: flex; gap: 32px; align-items: flex-start; flex-wrap: wrap; padding: 24px 32px 32px; }
+.pl-col { width: 520px; }
+.pl-tel { width: 358px; }
+.pl-col > .e-lab, .pl-tel > .e-lab { display: block; margin-bottom: 10px; }
+.pl-legende { margin-top: 10px; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+.fa-liste { list-style: none; margin: 8px 0 0; padding: 0; }
+.fa-liste > li { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 14px 0; border-top: 1px solid var(--line); }
+.fa-liste > li:first-child { border-top: 0; }
+.fa-liste b { font-size: 15px; }
+.fa-liste p { grid-column: 1 / -1; margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+.fa-liste p strong { color: var(--text); }
+.fa-liste a { grid-column: 1 / -1; justify-self: start; color: var(--green); font-weight: 600; font-size: 13.5px; }
+.fa-tete { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.fa-regles { margin: 8px 0 0; padding-left: 18px; max-width: 900px; line-height: 1.55; }
+.fa-regles li { margin-top: 6px; }
+</style>
+</head>
+<body>
+<div class="ec m-calme" style="width: 1240px; display: block">
+
+<div class="pl-bande">
+<h2>Pilote › « Avant le 31 décembre » : la liste de fin d’année</h2>
+<p class="e-hint">Décision 40. Une carte au Pilote, du 1ᵉʳ au 31 décembre, sous « À faire ». Quatre lignes, chacune sur une règle lue dans un texte officiel. Jeu d’essai au 15 décembre 2026, valeurs factices.</p>
+</div>
+
+<div class="pl-ensemble">
+
+<div class="pl-col">
+<span class="e-lab">Bureau · Pilote, en décembre</span>
+<section class="e-card" aria-labelledby="fa-titre">
+<div class="e-h"><h3 id="fa-titre">Avant le 31 décembre</h3></div>
+<ul class="fa-liste">
+<li>
+<b>CFE 2026</b><span class="e-chip warn">pas encore payée</span>
+<p>Le paiement est dans « À faire », juste au-dessus.</p>
+</li>
+<li>
+<b>Tes factures en attente : 2026 ou 2027&nbsp;?</b><span class="e-chip">à savoir</span>
+<p>Une facture compte l’année où elle est <strong>encaissée</strong>, pas celle où tu l’envoies.</p>
+<p>Agence Démo Conseil, <strong>7&nbsp;200&nbsp;€</strong>, échéance le 31 décembre. Payée à temps, il te reste 3&nbsp;920&nbsp;€ sous le plafond de 2026&nbsp;; payée en janvier, 11&nbsp;120&nbsp;€, et elle compte pour 2027.</p>
+<p>Société Démo Direct, <strong>1&nbsp;800&nbsp;€</strong>, échéance le 9 janvier&nbsp;: payée à cette date, elle comptera pour 2027.</p>
+<a href="#factures">Voir les factures</a>
+</li>
+<li>
+<b>Verser sur un PER, si tu en as un</b><span class="e-chip">avant le 31/12</span>
+<p>Un versement fait en 2026 se déduit de tes revenus de 2026, dans la limite du plafond écrit sur ton avis d’impôt. Aucun versement noté dans tes réglages.</p>
+<a href="#reglages">Noter un versement</a>
+</li>
+<li>
+<b>Tes options et leurs dates</b><span class="e-chip ok">✓ rien ne ferme en décembre</span>
+<p>Versement libératoire&nbsp;: fermé pour 2027 depuis le 30 septembre. Pour 2028, demande-le au plus tard le <strong>30 septembre 2027</strong>.</p>
+<p>Régime réel pour 2026&nbsp;: ouvert jusqu’au <strong>20 mai 2027</strong>.</p>
+<a href="#simulateurs">Comparer les régimes</a>
+</li>
+</ul>
+</section>
+<p class="pl-legende">La CFE est déjà dans « À faire », avec son montant et son bouton « Payer » : la carte n’en dit que l’état, puis « ✓ payée ». Aujourd’hui, « À faire » la range cinquième et repliée le jour où elle est due ; le lot la remonte parmi les trois en vue.</p>
+</div>
+
+<div class="pl-tel">
+<span class="e-lab">Téléphone · 390 px</span>
+<section class="e-card" aria-labelledby="fa-titre-t">
+<div class="fa-tete"><h3 id="fa-titre-t" style="margin:0">Avant le 31 décembre</h3></div>
+<ul class="fa-liste">
+<li><b>CFE 2026</b><span class="e-chip warn">pas encore payée</span></li>
+<li><b>Factures en attente</b><span class="e-chip">à savoir</span><p><strong>7&nbsp;200&nbsp;€</strong> comptent pour 2026 si l’argent arrive d’ici le 31. <strong>1&nbsp;800&nbsp;€</strong>, attendus le 9 janvier, pour 2027.</p></li>
+<li><b>Verser sur un PER</b><span class="e-chip">avant le 31/12</span><p>Aucun versement noté.</p></li>
+<li><b>Options et dates</b><span class="e-chip ok">✓ rien ne ferme</span><p>Prochaine date&nbsp;: 20 mai 2027, le régime réel.</p></li>
+</ul>
+</section>
+<p class="pl-legende">La phrase courte ; toucher la ligne ouvre le détail du bureau.</p>
+</div>
+
+</div>
+
+<div class="pl-bande" style="padding-bottom: 40px">
+<h2>Les règles, et ce que la carte ne dit pas</h2>
+<ul class="e-hint fa-regles">
+<li><b>CFE</b> : solde au 15 décembre, reporté au premier jour ouvré (règle et source déjà dans <code>bareme/cfe.ts</code>). Sans avis saisi ni échéance, la ligne dit que l’état n’est pas connu.</li>
+<li><b>Encaissement</b> : « le CA à déclarer est celui qui a été encaissé » (service-public, F23257), comme les cases de la déclaration 2042-C-PRO de 2026.</li>
+<li><b>PER</b> : déduction l’année du versement, plafond sur l’avis d’impôt (service-public.gouv.fr, F36526, vérifiée le 12/10/2026). Le versement noté n’a pas d’année dans l’application : la carte dit « noté », pas « pour 2026 ».</li>
+<li><b>Versement libératoire</b> : « au plus tard le 30 septembre » pour l’année suivante, entrée comme sortie (impots.gouv.fr, le versement libératoire).</li>
+<li><b>Régime réel</b> : pour 2026, jusqu’au 20 mai 2027 (impots.gouv.fr, dépliant 2026 des petites entreprises).</li>
+<li><b>TVA</b> : absente ici, ce dossier la facture déjà. En franchise, la ligne dirait : l’option prend effet au 1ᵉʳ du mois où tu la déclares, pour deux ans (BOI-TVA-DECLA-40-10-20, § 230).</li>
+<li><b>Écarté</b> : changer la périodicité URSSAF. L’Urssaf dit avant le 31 janvier, service-public avant le 31 octobre : tant que les deux se contredisent, la carte n’écrit aucune date.</li>
+</ul>
+</div>
+
+</div>
+</body>
+</html>

@@ -28,6 +28,8 @@ import {
 } from '../domain/calculs/seuilsPipeline';
 import { plafondMicro } from '../domain/bareme/plafonds';
 import type { Faits, Mission } from './schema';
+import { estATraiter } from '../domain/calculs/banque.etat';
+import { partsDuVirement } from '../domain/calculs/banque.virement';
 import { caEncaisseAnnee, dateDuJour, echeancesDuComptePro, moisCourant, recettesEncaissees, solde, tvaDesDepensesPayees, vlAu } from './selecteurs';
 import { etatPilote } from './selecteurs.pilote';
 import { impotAMettreDeCote, remunerationDuMois } from './selecteurs.flux';
@@ -186,13 +188,20 @@ export interface PartDuMois {
   /** Le dû qui quitte le compte, ligne par ligne. */
   readonly charges: readonly SortieDeCharge[];
   readonly depenses: Euros;
-  /** Les virements du relevé de motif « impôt » : de l'impôt, mis de côté. */
+  /** La part d'impôt des virements vers le compte personnel : mise de côté. */
   readonly impotMisDeCote: Euros;
   /** Les débits du relevé de motif « autre ». */
   readonly autresSorties: Euros;
   /** Charges + dépenses + impôt mis de côté + autres débits — jamais `pourToi`. */
   readonly chargesActivite: Euros;
   readonly pourToi: Euros;
+  /**
+   * Les débits du relevé que personne n'a classés, à côté des totaux et jamais
+   * dedans : on ignore encore s'ils doublent une échéance ou une dépense déjà
+   * comptée (en-tête de `solde.ts`). Les taire faisait lire « Rien n'est
+   * sorti » sur un mois dont le relevé portait trois prélèvements.
+   */
+  readonly aClasser: { readonly nombre: number; readonly montant: Euros };
 }
 
 export interface MoisDeTresorerie {
@@ -262,11 +271,10 @@ function arriveDuMois(faits: Faits, m: Mois): PartDuMois {
       nature: e.nature, le: e.payeeLe as DateISO, montant: e.montantPaye ?? e.montant, origine: 'du'
     }));
   const depenses = depensesPayeesDuMois(faits, m);
-  const debits = (motif: 'impot' | 'autre'): Euros => somme(faits.mouvementsBancaires
-    .filter((mv) => !mv.ignoree && dans(mv.date) && mv.montant < 0 && mv.sansContrepartie === motif)
-    .map((mv) => -mv.montant));
-  const impotMisDeCote = debits('impot');
-  const autresSorties = debits('autre');
+  const enAttente = faits.mouvementsBancaires.filter((mv) => estATraiter(mv) && dans(mv.date) && mv.montant < 0);
+  const duMois = faits.mouvementsBancaires.filter((mv) => !mv.ignoree && dans(mv.date) && mv.montant < 0);
+  const impotMisDeCote = somme(duMois.map((mv) => partsDuVirement(mv).impot));
+  const autresSorties = somme(duMois.filter((mv) => mv.sansContrepartie === 'autre').map((mv) => -mv.montant));
   return {
     entrees,
     enRetard: euros(0),
@@ -275,7 +283,8 @@ function arriveDuMois(faits: Faits, m: Mois): PartDuMois {
     impotMisDeCote,
     autresSorties,
     chargesActivite: somme([...charges.map((c) => c.montant), depenses, impotMisDeCote, autresSorties]),
-    pourToi: remunerationDuMois(faits, m)
+    pourToi: remunerationDuMois(faits, m),
+    aClasser: { nombre: enAttente.length, montant: somme(enAttente.map((mv) => -mv.montant)) }
   };
 }
 
@@ -349,7 +358,8 @@ function moisPrevus(faits: Faits, p: EtatProjection, maintenant: Date): readonly
       chargesActivite: somme([m.chargesPayees, m.depenses]),
       // Le mois courant n'attend que le reste du tenable : le versé est
       // « arrivé », et la projection l'a déjà retiré du départ.
-      pourToi: courant ? versementRestantDuMois(v, dejaArrive.pourToi) : v
+      pourToi: courant ? versementRestantDuMois(v, dejaArrive.pourToi) : v,
+      aClasser: { nombre: 0, montant: euros(0) }
     };
     const arrive = courant ? dejaArrive : null;
     const autres = arrive === null ? euros(0) : euros(arrive.impotMisDeCote + arrive.autresSorties);

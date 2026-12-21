@@ -153,6 +153,11 @@ export function GrapheFlux(
           <span><i className={tr.point} style={{ background: 'var(--green-lite)' }} aria-hidden="true" />{entrees}</span>
           <span><i className={tr.point} style={{ background: 'var(--bar-soft)' }} aria-hidden="true" />charges de l’activité, le jour où elles sortent</span>
           <span><i className={`${tr.point} ${tr.barreCapaciteFuture}`} aria-hidden="true" />attendu, hachuré</span>
+          {/* La règle des graphes (glossaire) : un graphe de trésorerie compte
+              l'argent qui passe sur le compte, TVA comprise. Sans le dire, on
+              le lisait à côté du CA hors taxes de l'Analyse, et une facture de
+              1 000 € HT entrée pour 1 200 € semblait une erreur. */}
+          <span>montants TTC, TVA comprise</span>
         </p>
       </div>
 
@@ -293,6 +298,9 @@ function chargesDites(m: MoisDeTresorerie, p: PartDuMois, attendue: boolean): re
   ];
 }
 
+/** « 1 débit à classer », « 3 débits à classer ». */
+const debitsAClasser = (n: number): string => `${n} débit${n > 1 ? 's' : ''} à classer`;
+
 /**
  * La phrase du mois choisi : ce qui est arrivé, puis ce qui est attendu —
  * entrées et charges de l'activité. Le versement à soi n'y est pas : c'est
@@ -315,7 +323,15 @@ function PhraseDuMois({ m }: { readonly m: MoisDeTresorerie }) {
         <>
           {t !== null && 'Arrivé : '}
           {a.entrees > 0 ? <><Montant>{eur(a.entrees)}</Montant> encaissés</> : 'rien n’est entré'}.{' '}
-          {sortiesArrivees.length === 0 ? 'Rien n’est sorti.' : <>Il est sorti {liste(sortiesArrivees)}.</>}{' '}
+          {sortiesArrivees.length > 0 ? <>Il est sorti {liste(sortiesArrivees)}.</>
+            // « Rien n'est sorti » à côté de débits en attente serait faux.
+            : a.aClasser.nombre === 0 && 'Rien n’est sorti.'}{' '}
+          {a.aClasser.nombre > 0 && (
+            <>
+              <a className={tr.lienTexte} href="#/tresorerie/releve">{debitsAClasser(a.aClasser.nombre)}</a>,{' '}
+              <Montant>{eur(a.aClasser.montant)}</Montant>.{' '}
+            </>
+          )}
         </>
       )}
       {t !== null && (
@@ -368,6 +384,11 @@ function DetailDuMois({ m, aujourdhui }: { readonly m: MoisDeTresorerie; readonl
         <caption className={tr.horsEcran}>Le détail {deMois(m.mois)} {m.mois.slice(0, 4)}</caption>
         <tbody>
           {a !== null && lignes('Arrivé', arrivees)}
+          {/* Un groupe à part, sous l'arrivé : ces débits ne sont dans aucun
+              des totaux du tableau, et les y ranger ferait un net qui ne tombe pas. */}
+          {a !== null && a.aClasser.nombre > 0 && lignes('À classer', [
+            [`${a.aClasser.nombre} débit${a.aClasser.nombre > 1 ? 's' : ''} du relevé, hors des totaux`, -a.aClasser.montant]
+          ])}
           {t !== null && lignes('Attendu', attendues)}
           <tr><td><strong>Net de l’activité</strong></td><td><Montant>{eur(netActivite)}</Montant></td></tr>
           {verse > 0 && <tr><td>Versé à toi</td><td><Montant>{eur(-verse)}</Montant></td></tr>}

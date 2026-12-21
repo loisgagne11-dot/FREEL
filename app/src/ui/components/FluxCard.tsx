@@ -1,5 +1,4 @@
 import { Suspense, lazy, useId, useState } from 'react';
-import type { Euros } from '../../domain/types';
 import type { FluxDuMois, LigneFlux } from '../../state/selecteurs';
 import { Info } from './Info';
 import { eur } from '../format';
@@ -43,6 +42,9 @@ import { Montant } from './Montant';
  */
 const DetailDuFlux = lazy(() => import('./FluxCard.detail').then((m) => ({ default: m.DetailDuFlux })));
 
+/** La ligne qui regroupe les échéances des mois suivants : un total, rien à pointer. */
+export const PLUS_TARD = 'echeances-plus-tard';
+
 /** Combien de lignes tiennent dans une colonne avant « Voir le détail ». */
 const LIGNES_PAR_COLONNE = 4;
 
@@ -76,6 +78,15 @@ export function FluxCard(
     // appelé » (lot 75, audit du 19/12) : ce qu'elle est, dans les mots de
     // tous les jours. Ni « URSSAF, TVA, impôt » en dur : la part varie — pas de
     // TVA en franchise, la CFE au douzième —, et une liste fixe mentirait.
+    // Les échéances saisies des mois suivants, en une ligne : la note « à
+    // payer plus tard » les compte, et un montant sans la ligne qui le fait
+    // ne s'explique pas (lot 79).
+    ...(flux.sorties.echeancesPlusTard > 0
+      ? [{
+        id: PLUS_TARD, libelle: 'Échéances des mois suivants', montant: flux.sorties.echeancesPlusTard,
+        date: null, regle: false
+      }]
+      : []),
     ...(flux.sorties.aProvisionner > 0
       ? [{
         id: 'a-provisionner', libelle: 'À payer plus tard, sur tes encaissements', montant: flux.sorties.aProvisionner,
@@ -83,11 +94,10 @@ export function FluxCard(
       }]
       : [])
   ];
-  const payees = sorties.filter((l) => l.regle).reduce((s, l) => s + l.montant, 0);
 
   const detaillables = [
     { cle: 'entrees', titre: 'Encaissements', lignes: flux.entrees.lignes, vers: VERS_FACTURES, onPointer },
-    { cle: 'sorties', titre: 'Dû', lignes: sorties, vers: VERS_ECHEANCIER, onPointer: onPayer }
+    { cle: 'sorties', titre: 'À payer', lignes: sorties, vers: VERS_ECHEANCIER, onPointer: onPayer }
   ].filter((d) => d.lignes.length > 0);
 
   return (
@@ -96,8 +106,9 @@ export function FluxCard(
         <h2 id="titre-flux" className={styles.titreCarte}>
           Le flux du mois · {periode}
           <Info libelle="Ce que montrent les deux colonnes">
-            Ce qui est <strong>entré</strong> sur le mois, et ce qui doit en
-            <strong> sortir</strong>. L’argent en
+            Ce qui est <strong>entré</strong> sur le mois, et ce qui est
+            <strong> à payer</strong> d’ici sa fin, retards compris&nbsp;; le
+            reste du dû se lit «&nbsp;à payer plus tard&nbsp;». L’argent en
             attente n’est pas borné au mois&nbsp;: une facture impayée
             n’appartient à aucun mois, et la masquer ferait disparaître de
             l’écran celle qu’il faut relancer.
@@ -121,18 +132,23 @@ export function FluxCard(
         </div>
 
         <div className={styles.colonne}>
-          {/* « Dû » et non « Sorties » : le total est le dû du jour, charges
-              des encaissements non déclarés comprises — de l'argent qui n'a
-              pas encore quitté le compte. L'appeler « sorties » faisait lire
-              une dépense là où il y a une dette (règle des cinq mots, E3). */}
-          <span className={`${styles.libelle} ${styles.sortie}`}>Dû</span>
+          {/* « À payer » et non « Sorties » : une dette, pas une dépense
+              (règle des cinq mots, E3). Et « ce mois-ci » (lot 79) : la tête
+              disait « Dû · 20 945 € » en décembre, dont 20 731 € qui ne
+              tombent qu'en 2027 — on lisait qu'il fallait les sortir avant le
+              31. Le reste du dû ne quitte pas l'écran : sans échéance saisie,
+              toute la dette est « plus tard », et la taire afficherait 0 € à
+              qui doit des milliers d'euros. Le trait d'union insécable : à
+              390 px, la colonne coupait « MOIS- / CI ». */}
+          <span className={`${styles.libelle} ${styles.sortie}`}>À payer ce mois{'\u2011'}ci</span>
           <span className={`${styles.montant} ${styles.sortie}`}>
-            <Montant>{eur(flux.sorties.total)}</Montant>
+            <Montant>{eur(flux.sorties.aPayerCeMois)}</Montant>
           </span>
           <p className={styles.note}>
-            {sorties.length > 0
-              ? <><Montant>{eur(payees as Euros)}</Montant> payé · <Montant>{eur(flux.sorties.total)}</Montant> à venir</>
-              : 'Rien n’est dû'}
+            {flux.sorties.payeCeMois > 0 && <><Montant>{eur(flux.sorties.payeCeMois)}</Montant> déjà payé · </>}
+            {flux.sorties.aPayerPlusTard > 0
+              ? <><Montant>{eur(flux.sorties.aPayerPlusTard)}</Montant> à payer plus tard</>
+              : 'rien à payer plus tard'}
           </p>
           <Lignes lignes={sorties} vers={VERS_ECHEANCIER} onPointer={onPayer} />
         </div>
@@ -185,7 +201,7 @@ export function Pastille({ ligne, vers }: { ligne: LigneFlux; vers: string }) {
  * garde son lien vers l'écran qui l'explique.
  */
 export function pointable(l: LigneFlux): boolean {
-  return !l.regle && l.id !== 'a-provisionner';
+  return !l.regle && l.id !== 'a-provisionner' && l.id !== PLUS_TARD;
 }
 
 /** Ce que fait le bouton, pour qui ne voit pas la colonne. */

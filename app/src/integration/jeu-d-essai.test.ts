@@ -9,7 +9,9 @@ import { VERSION_SCHEMA, type Faits, motifRefusFaits } from '../state/schema';
 import { debutTvaEffectif, dateDuJour, moisCourant, recettesEncaissees, sousAcreLe, solde, caEncaisseAnnee, debutTvaDuDe } from '../state/selecteurs';
 import { etatPilote, provisionIrDe, soldeImpotPrecedentDe } from '../state/selecteurs.pilote';
 import { aTraiter } from '../state/selecteurs.aTraiter';
-import { finAcreDe } from '../state/selecteurs.reglages';
+import { ecartAvecLaBanque, finAcreDe } from '../state/selecteurs.reglages';
+import { ecrituresRapprochables } from '../state/selecteurs.rapprochement';
+import { estATraiter } from '../domain/calculs/banque.etat';
 import { etatActivite, craDuMoisParMission, lignesDeMission, tauxCotisationsAu } from '../state/selecteurs.activite';
 import { rattacherFactures } from '../domain/calculs/rattachementFactures';
 import { dossierTvaDuTrimestre, etatArgent } from '../state/selecteurs.argent';
@@ -174,6 +176,54 @@ describe('le jeu lui-même', () => {
       ...jeu.mouvementsBancaires.map((m) => m.date)
     ].filter((d): d is DateISO => d !== null);
     expect(dates.filter((d) => d > '2026-12-15')).toEqual([]);
+  });
+});
+
+/*
+ * Le relevé du jeu ne portait que des virements vers le compte perso : aucun
+ * contrôle ne pouvait voir un prélèvement compté deux fois (décision 41).
+ */
+describe('le relevé du jeu est un vrai relevé', () => {
+  const ligne = (id: string) => jeu.mouvementsBancaires.find((m) => m.id === id)!;
+  const aTrancher = jeu.mouvementsBancaires.filter(estATraiter);
+
+  it('porte un encaissement, un prélèvement de chaque nature, un achat et un versement', () => {
+    for (const id of ['mv-rec-2026-010', 'mv-rec-avoir-formation', 'mv-ech-urssaf-2026-t2', 'mv-ech-tva-2026-t3',
+      'mv-ech-impot-acompte-11', 'mv-cfe-2026', 'mv-dep-train', 'mv-remuneration-2026-11']) {
+      expect(ligne(id), id).toBeDefined();
+    }
+  });
+
+  // Une ligne datée autrement que son fait perdrait de l'argent dans `faitsAu` :
+  // à une date entre les deux, l'une existe et l'autre pas.
+  it('chaque ligne rapprochée a la date et le montant de son fait', () => {
+    const faitsNus = { ...jeu, mouvementsBancaires: jeu.mouvementsBancaires.map((m) => ({ ...m, rapprocheAvec: null })) };
+    const ecritures = ecrituresRapprochables(faitsNus);
+    for (const m of jeu.mouvementsBancaires.filter((x) => x.rapprocheAvec !== null)) {
+      const e = ecritures.find((x) => x.id === m.rapprocheAvec);
+      expect([e?.date, Math.abs(e?.montant ?? 0)], m.id).toEqual([m.date, Math.abs(m.montant)]);
+    }
+  });
+
+  it('la banque et les faits s’accordent, aux quatre débits près qu’aucun fait ne porte encore', () => {
+    const sansFait = ['mv-assurance-11', 'mv-assurance-12', 'mv-repas-11', 'mv-cfe-2026'];
+    expect(aTrancher.map((m) => m.id).sort()).toEqual([...sansFait, 'mv-ech-impot-acompte-12'].sort());
+    expect(ecartAvecLaBanque(jeu)?.ecart).toBeCloseTo(-(42 + 42 + 46.8 + 214), 2);
+  });
+
+  // 214 € de CFE payés ce jour : le solde et le dû baissent ensemble, le disponible ne bouge pas.
+  it('pointer la CFE sur sa ligne sort 214 € du solde et du dû, une fois', () => {
+    const jour = le(2026, 12, 15);
+    const avant = etatPilote(jeu, jeu.echeances, jour).tresorerie;
+    const cfe = jeu.echeances.find((e) => e.id === 'ech-cfe-2026')!;
+    const pointe: Faits = {
+      ...jeu,
+      echeances: jeu.echeances.map((e) => (e === cfe ? { ...e, payeeLe: ligne('mv-cfe-2026').date } : e)),
+      mouvementsBancaires: jeu.mouvementsBancaires.map((m) => (m.id === 'mv-cfe-2026' ? { ...m, rapprocheAvec: cfe.id } : m))
+    };
+    const apres = etatPilote(pointe, pointe.echeances, jour).tresorerie;
+    expect(apres.solde).toBeCloseTo(avant.solde - 214, 2);
+    expect(apres.dispo).toBeCloseTo(avant.dispo, 2);
   });
 });
 
@@ -583,6 +633,15 @@ describe('le facturé de l’audit ponctuel', () => {
   });
 });
 
+// La CFE du 15 décembre était cinquième, donc repliée au Pilote, le jour où
+// elle est due (lot 80). Le Pilote montre trois lignes.
+it('met la CFE parmi les trois premières choses à faire le jour où elle est due', () => {
+  const ids = aTraiter(jeu, le(2026, 12, 15)).map((s) => s.id);
+  const cfe = ids.findIndex((id) => id.startsWith('echeance-') && id.includes('cfe'));
+  expect(cfe).toBeGreaterThanOrEqual(0);
+  expect(cfe).toBeLessThan(3);
+});
+
 describe('le flux du mois à la date de référence', () => {
   it('range l’avoir en moins dans l’encaissé de novembre', () => {
     const faits = faitsAu(jeu, le(2026, 11, 30));
@@ -598,5 +657,14 @@ describe('le flux du mois à la date de référence', () => {
     const flux = fluxDuMois(jeu, mois('2026-12'), e);
     const cfe = flux.sorties.lignes.find((l) => l.libelle === 'CFE');
     expect(cfe).toMatchObject({ montant: 214, regle: false });
+  });
+
+  // « Dû · 20 945 € » en tête de décembre, dont 20 731 € qui ne tombent qu'en
+  // 2027 (lot 79) : la tête ne porte que la CFE du mois.
+  it('ne met en tête de décembre que ce qui tombe en décembre', () => {
+    const e = etatPilote(jeu, jeu.echeances, le(2026, 12, 15));
+    const flux = fluxDuMois(jeu, mois('2026-12'), e, jeu.echeances, dateISO('2026-12-15'));
+    expect(flux.sorties.aPayerCeMois).toBe(214);
+    expect(flux.sorties.aPayerPlusTard).toBe(flux.sorties.total - 214);
   });
 });

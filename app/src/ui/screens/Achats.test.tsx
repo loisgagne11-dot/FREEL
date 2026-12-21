@@ -701,3 +701,56 @@ describe('registre en tableau', () => {
     expect(await screen.findByLabelText(/Déposer une pièce/i)).toBeTruthy();
   });
 });
+
+/** Lot 84 : « Repas pro, photo du ticket » et la case qui pose une règle, depuis le relevé. */
+describe('un achat né d’une ligne du relevé', () => {
+  const ligne = (libelle: string, montant: number): Faits['mouvementsBancaires'][number] => ({
+    id: 'mv-1', date: dateISO('2026-07-19'), libelle, montant: euros(montant), rapprocheAvec: null, sansContrepartie: null, ignoree: false
+  });
+  const ouvrir = (hash: string, m: Faits['mouvementsBancaires'][number]): ReturnType<typeof userEvent.setup> => {
+    useFaits.setState({ faits: { ...faitsVides(), mouvementsBancaires: [m] } });
+    window.location.hash = hash;
+    render(<Achats />);
+    return userEvent.setup();
+  };
+  afterEach(() => { window.location.hash = ''; });
+
+  it('le repas s’ouvre en « Repas », sans taux supposé, et ne propose pas de règle', async () => {
+    const u = ouvrir('#/achats/repas:mv-1', ligne('CB BISTROT DEMO', -46.8));
+    expect((screen.getByLabelText('Catégorie') as HTMLSelectElement).value).toBe('Repas');
+    const taux = screen.getByLabelText('Taux de TVA (%)') as HTMLInputElement;
+    expect(taux.value).toBe('');
+    expect(screen.queryByLabelText(/la prochaine fois, le classer seul/)).toBeNull();
+    await u.click(screen.getByRole('button', { name: 'Créer et relier à l’opération' }));
+    expect(screen.getByRole('alert').textContent).toMatch(/lu sur la pièce/);
+    expect(useFaits.getState().faits.depenses).toHaveLength(0);
+    await u.type(taux, '10');
+    await u.click(screen.getByRole('button', { name: 'Créer et relier à l’opération' }));
+    const { depenses, mouvementsBancaires } = useFaits.getState().faits;
+    expect(depenses[0]).toMatchObject({ categorie: 'Repas', montantTtc: 46.8, tauxTva: 0.1, justificatifId: null });
+    expect(mouvementsBancaires[0]?.rapprocheAvec).toBe(depenses[0]?.id);
+  });
+
+  it('la case cochée retient l’achat qui revient, décochée elle ne retient rien', async () => {
+    const u = ouvrir('#/achats/depense:mv-1', ligne('PRLV EDITEUR DEMO', -42));
+    const cases = screen.getByLabelText(/la prochaine fois, le classer seul/) as HTMLInputElement;
+    expect(cases.checked).toBe(false);
+    await u.click(cases);
+    await u.selectOptions(screen.getByLabelText('Catégorie'), 'Logiciels');
+    await u.click(screen.getByRole('button', { name: 'Créer et relier à l’opération' }));
+    expect(useFaits.getState().faits.reglesClassement).toMatchObject([
+      { cle: 'prlv editeur demo', montant: -42, suite: { type: 'depense', categorie: 'Logiciels', tauxTva: 0.2 } }
+    ]);
+  });
+
+  it('dit le nom et l’adresse à écrire sur le ticket, à qui déduit la TVA seulement', async () => {
+    const u = ouvrir('#/achats/depense', ligne('X', -1));
+    await u.selectOptions(screen.getByLabelText('Catégorie'), 'Repas');
+    expect((screen.getByLabelText('Taux de TVA (%)') as HTMLInputElement).value).toBe('');
+    expect(screen.queryByText(/ton nom et ton adresse/)).toBeNull();
+    cleanup();
+    ouvrir('#/achats/repas:mv-1', ligne('CB BISTROT DEMO', -46.8));
+    act(() => useFaits.setState({ faits: { ...useFaits.getState().faits, entreprise: { ...useFaits.getState().faits.entreprise, ...REDEVABLE } } }));
+    expect(screen.getByText(/ton nom et ton adresse/)).toBeTruthy();
+  });
+});

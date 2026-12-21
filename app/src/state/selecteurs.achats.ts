@@ -27,13 +27,13 @@ import {
   rapprochementEffectif, resumerDepenses, tvaDeDepense
 } from '../domain/calculs/depenses';
 import {
-  type EcritureRapprochable, candidatsPour, resumerRapprochement
+  type EcritureRapprochable, candidatsPour, echeanceDuDebit, resumerRapprochement
 } from '../domain/calculs/banque';
 import type { MouvementBancaire, ResumeRapprochement } from '../domain/calculs/banque';
 import { compteDeDepense, comptesDesRapprochements } from '../domain/calculs/comptes';
-import { LIBELLE_NATURE_MOUVEMENT } from '../domain/calculs/mouvementsCompte';
 import { type Periode, dansLaPeriode, periodeCourante } from '../domain/calculs/periode';
 import { soldeEstSuivi } from './selecteurs';
+import { ecrituresRapprochables } from './selecteurs.rapprochement';
 import { type FiltreCompte, TOUS_LES_COMPTES, retientCompte } from './selecteurs.achats.compte';
 import type { Depense, Faits } from './schema';
 
@@ -64,6 +64,8 @@ export interface EtatAchats {
   readonly mouvements: readonly MouvementBancaire[];
   /** Candidats par mouvement, calculés une fois pour l'écran. */
   readonly candidats: ReadonlyMap<string, readonly EcritureRapprochable[]>;
+  /** L'échéance de même montant, par débit non rapproché — classé ou non : voir `echeanceDuDebit`. */
+  readonly echeancesEnFace: ReadonlyMap<string, EcritureRapprochable>;
   /** Dépenses dont la date de paiement manque : ni exercice, ni régime. */
   readonly sansDate: number;
   /**
@@ -142,57 +144,12 @@ export function etatAchats(
     candidats: new Map(
       faits.mouvementsBancaires.map((m) => [m.id, candidatsPour(m, ecritures)])
     ),
+    echeancesEnFace: new Map(faits.mouvementsBancaires.flatMap((m) => {
+      const e = echeanceDuDebit(m, ecritures);
+      return e === null ? [] : [[m.id, e] as const];
+    })),
     sansDate: faits.depenses.filter((d) => d.payeeLe === null && dansLeCompte(d)).length
   };
-}
-
-/**
- * Les écritures qu'un mouvement bancaire peut venir confirmer.
- *
- * Dépenses et recettes ensemble, avec leur sens : c'est le domaine qui
- * décidera qu'un débit ne peut correspondre qu'à une dépense. Les rassembler
- * ici évite que l'écran ait à connaître cette règle.
- */
-export function ecrituresRapprochables(faits: Faits): readonly EcritureRapprochable[] {
-  const rattachees = new Set(
-    faits.mouvementsBancaires
-      .map((m) => m.rapprocheAvec)
-      .filter((id): id is string => id !== null)
-  );
-
-  const depenses = faits.depenses.map((d) => ({
-    id: d.id,
-    libelle: d.libelle || d.fournisseur,
-    montant: d.montantTtc,
-    date: d.payeeLe,
-    nature: 'depense' as const,
-    dejaRapprochee: rattachees.has(d.id)
-  }));
-
-  // Une annulation n'est pas encaissée deux fois : elle ne se rapproche pas.
-  const recettes = faits.recettes
-    .filter((r) => r.encaisseeLe !== null && r.annuleEcriture == null)
-    .map((r) => ({
-      id: r.id,
-      libelle: r.libelle || r.clientNom,
-      montant: r.montant,
-      date: r.encaisseeLe,
-      nature: 'recette' as const,
-      dejaRapprochee: rattachees.has(r.id)
-    }));
-
-  // Les saisies du compte : une ligne de relevé qui les retrouve s'y rattache au
-  // lieu d'être classée « sans contrepartie » et comptée une seconde fois.
-  const compte = faits.mouvementsDuCompte.map((m) => ({
-    id: m.id,
-    libelle: m.libelle || LIBELLE_NATURE_MOUVEMENT[m.nature],
-    montant: m.montant,
-    date: m.date,
-    nature: 'compte' as const,
-    dejaRapprochee: rattachees.has(m.id)
-  }));
-
-  return [...depenses, ...recettes, ...compte];
 }
 
 function comparerParDate(a: Depense, b: Depense): number {

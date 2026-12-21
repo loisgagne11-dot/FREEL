@@ -8,7 +8,8 @@ import { exonerationAcre, tauxVersementLiberatoire } from '../../domain/bareme';
 import {
   type DepuisQuand, changerOptionVl, prochainChangementVl
 } from '../../domain/calculs/optionVl.changement';
-import { moisCourant } from '../../state/selecteurs';
+import { optionVlOuverte } from '../../domain/bareme/plafondVl';
+import { dateDuJour, moisCourant } from '../../state/selecteurs';
 import { moisLong, pct } from '../format';
 import { BlocConfirmation } from '../components/ConfirmationSurPlace';
 import { Greet } from '../components/Greet';
@@ -423,8 +424,10 @@ function OptionVl({ id }: { readonly id: string }) {
   // 1ᵉʳ janvier de l'année d'après : proposer « 1ᵉʳ janvier prochain » en
   // novembre faisait noter une option que l'administration n'appliquera pas.
   // Celui qui enregistre une option demandée à temps garde ce choix-là.
-  const tardif = courant >= `${annee}-10`;
-  const anneeDeFin = tardif ? annee + 1 : annee;
+  // L'année ouverte se lit à la même règle que le comparateur et la liste de
+  // fin d'année ; la création a son propre choix, plus haut.
+  const anneeDeFin = optionVlOuverte(dateDuJour(), null).annee - 1;
+  const tardif = anneeDeFin > annee;
 
   /** `fin` : la dernière année qui garde l'ancienne option. */
   function choisir(depuis: DepuisQuand, fin: number = annee): void {
