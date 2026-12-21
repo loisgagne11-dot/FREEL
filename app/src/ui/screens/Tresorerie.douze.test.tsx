@@ -117,6 +117,13 @@ describe('la démonstration, au 10 juin 2026', () => {
    * ce qui sort (pour toi, l'URSSAF à sa date, les dépenses). Sans elle, les
    * barres disent qu'un mois est lourd sans dire pourquoi.
    */
+  // La règle des graphes (glossaire) : la courbe du solde dit qu'elle compte TTC.
+  it('dit TTC sous la courbe du solde', async () => {
+    render(<Tresorerie />);
+    const carte = (await screen.findByRole('heading', { name: /^Tenable chaque mois/ })).closest('section') as HTMLElement;
+    expect(within(carte).getByText('montants TTC, TVA comprise')).toBeTruthy();
+  });
+
   it('écrit la phrase du mois choisi sous les barres, et les flèches changent de mois', async () => {
     render(<Tresorerie />);
     const carte = (await screen.findByRole('heading', { name: /Ce qui entre et ce qui sort/ })).closest('section') as HTMLElement;
