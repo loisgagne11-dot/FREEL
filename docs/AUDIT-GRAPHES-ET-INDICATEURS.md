@@ -1816,3 +1816,12 @@ Relevé sur le jeu d'essai au 15/12.
 | À trancher, sans candidat (relevé) ; à rapprocher (Achats) | Un prélèvement était « sans candidat » | Il est « à trancher » | `candidatsPour` |
 
 Le solde du jeu d'essai ne bouge pas (34 695,02 €) ; son relevé passe de 11 à 42 lignes, et l'écart avec la banque vaut exactement les quatre débits qu'aucun fait ne porte (344,80 €).
+
+## Lot 82 — À toi sur la facture reçue (21/12)
+
+Relevé sur le jeu d'essai au 30/11.
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| À toi sur la facture reçue (Pilote) | Absent : seul le compte entier se lisait | **3 957 €** sur 8 640 € reçus : − 1 440 € de TVA, − 1 858 € d'URSSAF et CFP, − 1 385 € d'impôt | `facturesRecuesDuMois` : `etatPilote` avec la facture, moins `etatPilote` sans elle |
+| Impôt qu'une facture ajoute | Absent | **1 385 €**, à ne pas confondre avec l'impôt du mois dans l'Analyse (taux moyen de l'année) : deux noms au glossaire | la même |

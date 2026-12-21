@@ -98,7 +98,7 @@
 /* En colonne : au téléphone, en décembre, la liste de fin d'année suit « À faire ». */
 .teteAFaire { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
 .teteAFaire > * { min-width: 0; }
-.finDAnnee { grid-column: 1 / -1; min-width: 0; }
+.pleineLargeur { grid-column: 1 / -1; min-width: 0; }
 /* La place d'« À faire » pendant que ses libellés arrivent. */
 .attenteAFaire {
   min-height: 220px;
