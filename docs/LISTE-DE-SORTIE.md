@@ -232,6 +232,18 @@ décembre, la carte de la facture reçue est vide au jeu d'essai : les scènes d
 virement fait passer l'année au compte perso : le solde monte des acomptes que
 le relevé pro ne porte pas (`acomptesARattacher`).
 
+### Lot 84, ce qui est fait (#435)
+
+| Ligne | État |
+|---|---|
+| **À l'import, une ligne sûre se classe seule** : montant au centime, et date de l'échéance à sept jours ou règle posée ; une seule écriture possible, une seule ligne qui y prétend. Les nouvelles lignes seulement. « Annuler » reprend le paiement que FREEL a écrit, jamais celui saisi à la main | ✅ testé |
+| **Le reste se demande** : compte perso, repas, assurance, cotisation. Achats pose la même question que le Relevé (`selecteurs.classement`) | ✅ testé |
+| **Une réponse devient une règle** (schéma 40), relue et effacée dans Réglages. Les achats la posent par une case, décochée ; un repas et un virement perso, jamais | ✅ testé |
+| **Le prélèvement URSSAF d'une période pas encore déclarée** : reconnu à sa date limite, déclaré et payé d'une réponse ; l'argent compte une fois | ✅ testé |
+| **« Repas » et la photo du ticket**. L'identification à écrire sur le ticket : BOI-TVA-DECLA-30-20-20-20, § 130 à 150 (19/01/2022). Aucun texte officiel trouvé sur le repas pris seul : rien ne s'affiche | ✅ testé |
+| Vu et laissé : une facture pas encore encaissée se demande, elle ne s'encaisse pas seule (la planche ne tranchait pas) ; une dépense déjà saisie se propose aussi | ◻ |
+| Vu et laissé : une ligne déjà en attente avant ce lot ne se classe pas d'elle-même ; elle garde sa réponse d'un clic | ◻ |
+
 ### Lot 83 — Un virement perso qui comprend de l'impôt (21/12)
 
 | Ligne | État |

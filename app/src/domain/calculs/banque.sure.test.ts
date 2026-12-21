@@ -60,6 +60,8 @@ describe('une règle posée est un second signe', () => {
   it('s’efface devant une écriture de même montant : la dépense compterait deux fois', () => {
     const saisie = ech('d', '2026-12-02', 42, { nature: 'depense', aPayer: false });
     expect(surs([assurance('a', -42)], [saisie], [regle('prlv assurance demo', -42)])).toEqual([]);
+    // Même lointaine : une échéance de septembre encore impayée explique peut-être ce débit.
+    expect(surs([assurance('a', -42)], [ech('e', '2026-09-15', 42)], [regle('prlv assurance demo', -42)])).toEqual([]);
   });
 });
 

@@ -1158,3 +1158,12 @@ Fonction nouvelle : l'ancienne application ne disait pas à un micro-BNC ce que 
 |---|---|---|
 | Dire ce qu'un versement comprend d'impôt, et de quelle année | 🟢 nouveau | L'ancienne ne connaissait que le salaire simulé |
 | « Mis de côté pour l'impôt » | 🟢 remplacé | Une part égale au virement dit la même chose ; les lignes déjà classées sont converties, sans changer un total (schéma 39) |
+
+## 21/12 — Lot 84 : le relevé classe ce qui est sûr
+
+| Fonction | État | Note |
+|---|---|---|
+| Rapprochement automatique (`reconcileTransactions`) | 🟢 repris, autrement | L'ancienne appariait par ressemblance, sans trace. Ici, deux signes à la fois, une trace sur la ligne (`classement`), et « Annuler » défait tout ce qui a été écrit |
+| Règles de classement | 🟢 nouveau | Nées d'une réponse, relues et effacées dans Réglages › Trésorerie & versements (schéma 40) |
+| Repas, avec la photo du ticket | 🟢 nouveau | Catégorie « Repas » ; le taux se lit sur le ticket, il n'est pas supposé |
+| Cotisation d'une période pas encore déclarée | 🟢 nouveau | Déclarée et payée d'une réponse, au montant débité ; la date de la déclaration reste à compléter |

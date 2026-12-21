@@ -241,8 +241,6 @@ export function Releve() {
         )}
       </section>
 
-      <ComptesDuReleve faits={faits} compteChoisi={compteChoisi} onRetire={() => setCompteChoisi('')} />
-
       {resume.total === 0
         ? (
           <section className={styles.carte}>
@@ -261,6 +259,7 @@ export function Releve() {
            * décision, et une carte repliée qui annoncerait « 42 opérations »
            * ne dirait pas s'il faut l'ouvrir.
            */
+          <div className={styles.releve}>
           <CartePliable
             id="rapprochement"
             ecran="achats"
@@ -293,7 +292,11 @@ export function Releve() {
             </div>
             <LignesDuReleve faits={faits} etat={etat} />
           </CartePliable>
+          </div>
         )}
+
+      {/* Après les lignes : au téléphone, elles attendaient sous l'import ET les comptes. */}
+      <ComptesDuReleve faits={faits} compteChoisi={compteChoisi} onRetire={() => setCompteChoisi('')} />
     </>
   );
 }

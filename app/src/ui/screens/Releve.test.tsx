@@ -424,7 +424,7 @@ describe('les questions, les réponses, et ce qui se classe seul', () => {
     const u = await importer(csv('15/07/2026;PRLV DGFIP CFE;-214,00'));
     await screen.findByText(/1 classée\(s\) seule\(s\)/);
     const groupe = screen.getByRole('region', { name: 'Classées seules' });
-    expect(groupe.textContent).toMatch(/CFE, payée.*montant et date de l’échéance/);
+    expect(groupe.textContent).toMatch(/CFE.*échéance payée.*montant et date de l’échéance/);
     expect(useFaits.getState().faits.echeances[0]?.payeeLe).toBe('2026-07-15');
     await u.click(within(groupe).getByRole('button', { name: /Annuler/ }));
     expect(useFaits.getState().faits.echeances[0]?.payeeLe).toBeNull();

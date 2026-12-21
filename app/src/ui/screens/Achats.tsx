@@ -11,7 +11,7 @@ import { fournisseurDepuisLibelle, suiviRapprochement, tuilesAchats } from '../.
 import {
   type FiltreCompte, TOUS_LES_COMPTES, aDesLignesSansCompte, filtreEffectif
 } from '../../state/selecteurs.achats.compte';
-import { moisCourant, regimeTvaAu } from '../../state/selecteurs';
+import { dateDuJour, moisCourant, regimeTvaAu, regimeTvaLe } from '../../state/selecteurs';
 import { CATEGORIES_DEPENSE, estCategorieDepense } from '../../domain/calculs/depenses.categories';
 import { depensesRecurrentes } from '../../domain/calculs/depenses.recurrence';
 import type { MouvementBancaire } from '../../domain/calculs/banque';
@@ -25,7 +25,7 @@ import {
   type EtatRapprochement, type ProvenanceFournisseur,
   libelleMotif
 } from '../../domain/calculs/depenses';
-import { type Mois, dateISO, euros, moisDe, ratio } from '../../domain/types';
+import { type DateISO, type Mois, dateISO, euros, ratio } from '../../domain/types';
 import {
   type MetaJustificatif, type StockageJustificatifs,
   deposerJustificatif, motifRefusFichier, stockageIndexedDB, verifierIntegrite
@@ -821,9 +821,9 @@ type ChampsDepense = Pick<
   Depense, 'libelle' | 'fournisseur' | 'provenance' | 'montantTtc' | 'tauxTva' | 'payeeLe' | 'compteId' | 'categorie'
 >;
 
-/** Le régime de TVA se lit au mois du paiement ; sans date encore, au mois courant. */
-const moisDuPaiement = (date: string): Mois =>
-  (/^\d{4}-\d{2}-\d{2}$/.test(date) ? moisDe(dateISO(date)) : moisCourant());
+/** Le régime de TVA se lit au jour du paiement ; sans date encore, aujourd'hui. */
+const jourDuPaiement = (date: string): DateISO =>
+  (/^\d{4}-\d{2}-\d{2}$/.test(date) ? dateISO(date) : dateDuJour());
 
 /** Ce qu'une opération du relevé donne au formulaire : à relire, pas à croire. */
 function prefillDepuis(m: MouvementBancaire, repas: boolean): Prefill {
@@ -880,7 +880,7 @@ function FormulaireDepense(
   const [compteId, setCompteId] = useState<string>(initiale?.compteId ?? prefill?.compteId ?? '');
   const [categorie, setCategorie] = useState<string>(initiale?.categorie ?? (prefill?.repas === true ? 'Repas' : ''));
   const [retenir, setRetenir] = useState(false);
-  const redevable = useFaits((e) => regimeTvaAu(e.faits, moisDuPaiement(date))) !== 'franchise';
+  const redevable = useFaits((e) => regimeTvaLe(e.faits, jourDuPaiement(date))) === 'assujetti';
   const [erreur, setErreur] = useState<string | null>(null);
   /* La photo reste un fichier EN MÉMOIRE jusqu'à « Enregistrer » : rien n'est déposé
      tant que la dépense n'existe pas. */
@@ -940,7 +940,7 @@ function FormulaireDepense(
           {refusPhoto !== null && <span role="alert" className={styles.verdictDanger}>{refusPhoto}</span>}
           <span className={styles.aide}>
             {photo === null
-              ? 'Facultative. Elle n’est enregistrée qu’avec l’achat : si tu abandonnes, rien n’est gardé.'
+              ? categorie === 'Repas' ? 'Le ticket. Tu peux l’ajouter plus tard : d’ici là, l’achat reste « sans pièce ».' : 'Facultative. Elle n’est enregistrée qu’avec l’achat : si tu abandonnes, rien n’est gardé.'
               : `${photo.name} — enregistrée avec l’achat.`}
           </span>
         </Champ>

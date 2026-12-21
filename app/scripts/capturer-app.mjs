@@ -296,8 +296,15 @@ const VUES = [
      jeu d'essai (`--jeu=essai`), elle se dit manquée sinon. */
   /* Un virement perso qui comprend de l'impôt (lot 83, planche `mouvements.html`,
      2) : la part de 600 € est inventée pour la planche, elle ne vit qu'ici. */
-  { hash: '#/tresorerie/releve', nom: 'tresorerie-releve-impot', scene: 'virementImpot',
+  { hash: '#/tresorerie/releve', nom: 'tresorerie-releve-impot', scene: 'virementImpot', deplier: true,
     avantDOuvrir: 'button:has-text("Changer la part d’impôt")', ouvrir: ['Changer la part d’impôt'], attendre: 'text=Ton dû baisse de' },
+  /* Ce qui attend, ce qui s'est classé seul (lot 84) ; puis « Autre chose » ouvert,
+     le ticket d'un repas, et les règles dans Réglages. */
+  { hash: '#/tresorerie/releve', nom: 'tresorerie-releve-classement', scene: 'classement', attendre: 'text=classées seules', hauteurAuTelephone: 2600 },
+  { hash: '#/tresorerie/releve', nom: 'tresorerie-releve-autre-chose', scene: 'classement', recharger: true,
+    avantDOuvrir: 'button:has-text("Autre chose")', ouvrir: ['Autre chose'], attendre: 'button:has-text("Ignorer")', hauteurAuTelephone: 2600 },
+  { hash: '#/achats/repas:mv-repas-11', nom: 'achats-repas', scene: 'classement', recharger: true, attendre: 'text=ton nom et ton adresse', hauteurAuTelephone: 1500 },
+  { hash: '#/reglages/reserve', nom: 'reglages-regles', scene: 'classement', recharger: true, attendre: 'text=Tes règles de classement', hauteurAuTelephone: 2000 },
   { hash: '#/tresorerie/releve', nom: 'tresorerie-releve-retirer', avantDOuvrir: '[role="dialog"] h2:has-text("Tes comptes")',
     choisir: ['Compte du relevé', 'Compte perso démo'], ouvrir: ['Retirer « Compte perso démo »'],
     attendre: 'button:has-text("Retirer le compte")', hauteurAuTelephone: 2000 },
@@ -604,6 +611,21 @@ const SCENES = {
     const recue = faits.recettes.find((r) => r.id === 'rec-2026-010');
     const seconde = { ...recue, id: 'rec-seconde', numero: '2026-012', clientNom: 'Société Démo Direct', montant: 3000, tvaCollectee: 600, encaisseeLe: '2026-11-28' };
     return { faits: { ...faits, recettes: [...faits.recettes, seconde] }, maintenant: '2026-11-30T09:00:00Z' };
+  },
+  /* Le relevé tel que l'import le laisse (planche `mouvements.html`, 1) : trois
+     lignes attendent, trois se sont classées seules, sur leurs deux signes. */
+  classement: () => {
+    const faits = essaiAu('2026-11-30');
+    const seules = new Set(['mv-rec-2026-010', 'mv-ech-impot-acompte-11', 'mv-ech-tva-2026-t3']);
+    return {
+      faits: {
+        ...faits,
+        mouvementsBancaires: faits.mouvementsBancaires.map((m) => (seules.has(m.id) ? { ...m, classement: 'seule' }
+          : m.id === 'mv-remuneration-2026-11' ? { ...m, sansContrepartie: null } : m)),
+        reglesClassement: [{ id: 'reg-1', cle: 'frais tenue compte demo', montant: -4.5, poseeLe: '2026-11-03', suite: { type: 'autre' } }]
+      },
+      maintenant: '2026-11-30T09:00:00Z'
+    };
   },
   virementImpot: () => {
     const faits = essaiAu('2026-11-30');

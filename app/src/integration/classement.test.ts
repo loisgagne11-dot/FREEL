@@ -145,6 +145,15 @@ describe('le prélèvement URSSAF d’une période pas encore déclarée', () =>
     expect(faits().reglesClassement).toHaveLength(0);
   });
 
+  it('déjà déclarée, la période ne se redéclare pas : sa date se perdrait', () => {
+    const id = debit();
+    const declaree = (['2026-07', '2026-08', '2026-09'] as const)
+      .map((periode) => ({ nature: 'urssaf' as const, periode, declareeLe: dateISO('2026-10-20') }));
+    useFaits.setState({ faits: { ...faits(), periodesDeclarees: [...faits().periodesDeclarees, ...declaree] } });
+    expect(lecteurDeLignes(faits(), LE_15)(ligne(id)).periodeUrssaf).toBeNull();
+    expect(payerCotisation(id)).toMatch(/Aucune période/);
+  });
+
   it('ne devine pas la date de la déclaration', () => {
     payerCotisation(debit());
     expect(faits().periodesDeclarees.filter((p) => p.periode === '2026-08').map((p) => p.declareeLe)).toEqual([null]);

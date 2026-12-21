@@ -59,6 +59,7 @@ export function LignesDuReleve({ faits, etat }: { readonly faits: Faits; readonl
   );
   const seule = (m: MouvementBancaire) => (
     <LigneSeule key={m.id} mouvement={m} ecriture={m.rapprocheAvec === null ? null : ecritures.get(m.rapprocheAvec) ?? null}
+      numero={faits.recettes.find((r) => r.id === m.rapprocheAvec)?.numero ?? ''}
       compte={compteDe(m)} onAnnule={() => { annulerClassement(m.id); repondre(m.id); }} />
   );
 
@@ -136,16 +137,18 @@ function Ligne({ mouvement: m, titre, details, compte, gestes, suite }: {
   );
 }
 
-function LigneSeule({ mouvement: m, ecriture, compte, onAnnule }: {
+function LigneSeule({ mouvement: m, ecriture, numero, compte, onAnnule }: {
   readonly mouvement: MouvementBancaire;
   readonly ecriture: EcritureRapprochable | null;
+  /** Le numéro de la facture encaissée, vide sinon. */
+  readonly numero: string;
   readonly compte: string | null;
   readonly onAnnule: () => void;
 }) {
   const titre = ecriture === null
     ? m.ignoree ? 'Ignorée — ne compte pas dans ton solde' : 'Sans contrepartie'
-    : ecriture.nature === 'echeance' ? `${ecriture.libelle}, payée`
-      : ecriture.nature === 'recette' && m.montant > 0 ? `${ecriture.libelle}, encaissée` : ecriture.libelle;
+    : ecriture.nature === 'echeance' ? `${ecriture.libelle}, échéance payée`
+      : ecriture.nature === 'recette' && m.montant > 0 ? `${numero ? `Facture ${numero}` : ecriture.libelle}, encaissée` : ecriture.libelle;
   const signes = ecriture?.nature === 'echeance' ? 'montant et date de l’échéance'
     : ecriture?.nature === 'recette' ? 'montant TTC et date exacts' : 'montant et règle que tu as posée';
   return (
@@ -186,7 +189,7 @@ function LigneClassee({ mouvement: m, echeance, compte, prendreLeFocus, onRepond
       gestes={(
         <>
           {versement && m.montant < 0 && !avecImpot && (
-            <button type="button" className={styles.action} onClick={() => setAvecImpot(true)}>
+            <button type="button" className={styles.aussi} onClick={() => setAvecImpot(true)}>
               {m.impot == null ? 'Il comprend de l’impôt' : 'Changer la part d’impôt'}
             </button>
           )}
@@ -292,7 +295,7 @@ function LigneQuiAttend({ ligne, echeance, compte, onRepondu }: {
     oui = (
       <>
         <button type="button" className={styles.oui} onClick={versement}>C’est ça</button>
-        <button type="button" className={styles.action} onClick={impotCompris}>Il comprend de l’impôt</button>
+        <button type="button" className={styles.aussi} onClick={impotCompris}>Il comprend de l’impôt</button>
       </>
     );
   } else if (demande.question === 'repas') {
