@@ -107,7 +107,7 @@ function Seuil(
           {franchi
             ? <span className={tr.alerte}>▲ Seuil franchi</span>
             : margePrevue > 0
-              ? <>Marge prévue au 31 décembre&nbsp;: <b><Montant>{eur(margePrevue)}</Montant></b>, avec ce qui est
+              ? <>Marge prévue au 31 décembre&nbsp;: <strong className={tr.marge}><Montant>{eur(margePrevue)}</Montant></strong>, avec ce qui est
                 émis et signé&nbsp;; <Montant>{eur(l.seuil - l.encaisse)}</Montant> sur l’encaissé à ce jour.</>
               : <>Il reste <Montant>{eur(l.seuil - l.encaisse)}</Montant> avant le seuil, sur l’encaissé.</>}
         </p>

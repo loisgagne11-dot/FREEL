@@ -422,6 +422,7 @@
 .seuil { display: flex; gap: 16px; align-items: flex-start; min-width: 0; }
 .seuilTexte { min-width: 0; flex: 1 1 auto; font-size: 13.5px; color: var(--muted); line-height: 1.5; }
 .seuilTexte b { display: block; color: var(--text); font-size: 14.5px; font-weight: 600; }
+.seuilTexte .marge { color: var(--text); font-weight: 600; }
 .seuilTexte p { margin: 4px 0 0; }
 .seuilTexte .pastille { margin-top: 8px; }
 .mono { font-family: var(--mono); color: var(--text); }
