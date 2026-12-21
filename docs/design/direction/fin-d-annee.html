@@ -46,18 +46,17 @@ body { margin: 0; }
 <div class="pl-col">
 <span class="e-lab">Bureau · Pilote, en décembre</span>
 <section class="e-card" aria-labelledby="fa-titre">
-<div class="e-h"><h3 id="fa-titre">Avant le 31 décembre</h3><span class="e-chip warn">● 1 à faire</span></div>
+<div class="e-h"><h3 id="fa-titre">Avant le 31 décembre</h3></div>
 <ul class="fa-liste">
 <li>
-<b>Payer la CFE 2026</b><span class="e-chip warn">aujourd’hui</span>
-<p><strong>214&nbsp;€</strong>, à payer au plus tard le 15 décembre.</p>
-<a href="#obligations">Pointer le paiement</a>
+<b>CFE 2026</b><span class="e-chip warn">pas encore payée</span>
+<p>Le paiement est dans « À faire », juste au-dessus.</p>
 </li>
 <li>
 <b>Tes factures en attente : 2026 ou 2027&nbsp;?</b><span class="e-chip">à savoir</span>
 <p>Une facture compte l’année où elle est <strong>encaissée</strong>, pas celle où tu l’envoies.</p>
 <p>Agence Démo Conseil, <strong>7&nbsp;200&nbsp;€</strong>, échéance le 31 décembre. Payée à temps, il te reste 3&nbsp;920&nbsp;€ sous le plafond de 2026&nbsp;; payée en janvier, 11&nbsp;120&nbsp;€, et elle compte pour 2027.</p>
-<p>Société Démo Direct, <strong>1&nbsp;800&nbsp;€</strong>, échéance le 9 janvier&nbsp;: elle comptera pour 2027.</p>
+<p>Société Démo Direct, <strong>1&nbsp;800&nbsp;€</strong>, échéance le 9 janvier&nbsp;: payée à cette date, elle comptera pour 2027.</p>
 <a href="#factures">Voir les factures</a>
 </li>
 <li>
@@ -73,16 +72,16 @@ body { margin: 0; }
 </li>
 </ul>
 </section>
-<p class="pl-legende">L’ordre : ce qui se paie, ce qui change un chiffre de l’année, ce qui est possible. La puce de tête ne compte que ce qui demande un geste. Une fois la CFE pointée, sa ligne dit « ✓ payée » et descend.</p>
+<p class="pl-legende">La CFE est déjà dans « À faire », avec son montant et son bouton « Payer » : la carte n’en dit que l’état, puis « ✓ payée ». Aujourd’hui, « À faire » la range cinquième et repliée le jour où elle est due ; le lot la remonte parmi les trois en vue.</p>
 </div>
 
 <div class="pl-tel">
 <span class="e-lab">Téléphone · 390 px</span>
 <section class="e-card" aria-labelledby="fa-titre-t">
-<div class="fa-tete"><h3 id="fa-titre-t" style="margin:0">Avant le 31 décembre</h3><span class="e-chip warn">● 1 à faire</span></div>
+<div class="fa-tete"><h3 id="fa-titre-t" style="margin:0">Avant le 31 décembre</h3></div>
 <ul class="fa-liste">
-<li><b>Payer la CFE 2026</b><span class="e-chip warn">aujourd’hui</span><p><strong>214&nbsp;€</strong></p></li>
-<li><b>Factures en attente</b><span class="e-chip">à savoir</span><p><strong>7&nbsp;200&nbsp;€</strong> comptent pour 2026 si l’argent arrive avant le 31, <strong>1&nbsp;800&nbsp;€</strong> pour 2027.</p></li>
+<li><b>CFE 2026</b><span class="e-chip warn">pas encore payée</span></li>
+<li><b>Factures en attente</b><span class="e-chip">à savoir</span><p><strong>7&nbsp;200&nbsp;€</strong> comptent pour 2026 si l’argent arrive d’ici le 31. <strong>1&nbsp;800&nbsp;€</strong>, attendus le 9 janvier, pour 2027.</p></li>
 <li><b>Verser sur un PER</b><span class="e-chip">avant le 31/12</span><p>Aucun versement noté.</p></li>
 <li><b>Options et dates</b><span class="e-chip ok">✓ rien ne ferme</span><p>Prochaine date&nbsp;: 20 mai 2027, le régime réel.</p></li>
 </ul>
@@ -95,8 +94,8 @@ body { margin: 0; }
 <div class="pl-bande" style="padding-bottom: 40px">
 <h2>Les règles, et ce que la carte ne dit pas</h2>
 <ul class="e-hint fa-regles">
-<li><b>CFE</b> : solde au 15 décembre, reporté au premier jour ouvré (règle et source déjà dans <code>bareme/cfe.ts</code>). Sans avis saisi ni échéance, la ligne ne donne pas de montant.</li>
-<li><b>Encaissement</b> : le bénéfice non commercial se compte sur les « recettes totales encaissées au cours de l’année » (BOI-BNC-BASE-20-10-20, § 1).</li>
+<li><b>CFE</b> : solde au 15 décembre, reporté au premier jour ouvré (règle et source déjà dans <code>bareme/cfe.ts</code>). Sans avis saisi ni échéance, la ligne dit que l’état n’est pas connu.</li>
+<li><b>Encaissement</b> : « le CA à déclarer est celui qui a été encaissé » (service-public, F23257), comme les cases de la déclaration 2042-C-PRO de 2026.</li>
 <li><b>PER</b> : déduction l’année du versement, plafond sur l’avis d’impôt (service-public.gouv.fr, F36526, vérifiée le 12/10/2026). Le versement noté n’a pas d’année dans l’application : la carte dit « noté », pas « pour 2026 ».</li>
 <li><b>Versement libératoire</b> : « au plus tard le 30 septembre » pour l’année suivante, entrée comme sortie (impots.gouv.fr, le versement libératoire).</li>
 <li><b>Régime réel</b> : pour 2026, jusqu’au 20 mai 2027 (impots.gouv.fr, dépliant 2026 des petites entreprises).</li>
