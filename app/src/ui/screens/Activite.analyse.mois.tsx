@@ -92,7 +92,7 @@ export function CarteMois({ telephone, periode }: { readonly telephone: boolean;
         </div>
         {!close && (
           <div>
-            <dt>À encaisser d’ici décembre</dt>
+            <dt>Attendu d’ici décembre</dt>
             <dd><Montant>{eur(r.aEncaisser)}</Montant></dd>
           </div>
         )}

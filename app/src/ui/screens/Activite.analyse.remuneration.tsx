@@ -288,7 +288,7 @@ function CarteCapacite(
         })}
       </div>
       <p className={rm.moyennes}>
-        <span>Capacité moyenne <LigneMoyenne moyenne={moyennes.capacite} unite="mois terminé" /></span>
+        <span>Capacité moyenne avant impôt <LigneMoyenne moyenne={moyennes.capacite} unite="mois terminé" /></span>
         <span>Versé moyen <LigneMoyenne moyenne={moyennes.verse} unite="mois connu" /></span>
       </p>
       {ouvert !== null && (

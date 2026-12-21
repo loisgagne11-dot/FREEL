@@ -2,7 +2,7 @@ import { useId, useMemo } from 'react';
 import { useFaits } from '../../state/store';
 import { dateDuJour, moisCourant } from '../../state/selecteurs';
 import {
-  type Anciennete, beneficeNetDeLAnnee, comparaisonAnPasse, encoursParAnciennete
+  type Anciennete, beneficeNetDeLAnnee, comparaisonAnPasse, encoursParAnciennete, resultatParMoisEntier
 } from '../../state/selecteurs.analyse';
 import { joursNecessaires, journeeFacturee, objectifEnNet, tarifPlancher, tarifPourObjectif } from '../../state/selecteurs.analyse.besoin';
 import { poidsParClientEntre, previsionDuMoisParMission, rapportParMissionEntre } from '../../state/selecteurs.activite';
@@ -139,7 +139,7 @@ export function CartePlafond({ telephone, periode }: { readonly telephone: boole
             <Montant>{eur(p.plafond)}</Montant> de son plafond.</>
           : telephone
             ? <>payés avant le 31 décembre{p.tarifMoyen !== null && <>, à <Montant>{eur(p.tarifMoyen)}</Montant> la journée en moyenne</>}.</>
-            : <>payés avant le 31 décembre{p.tarifMoyen !== null && <>, au tarif moyen de tes missions
+            : <>payés avant le 31 décembre{p.tarifMoyen !== null && <>, au TJM moyen de l’année
               (<Montant>{eur(p.tarifMoyen)}</Montant>)</>}&nbsp;: en prévision, il reste <Montant>{eur(p.plafond - p.projete)}</Montant> sous
               les <Montant>{eur(p.plafond)}</Montant> de {p.annee}.</>}
       </p>
@@ -150,7 +150,10 @@ export function CartePlafond({ telephone, periode }: { readonly telephone: boole
         <li className={st.li}><span className={st.liNom}>Encaissé au {jourEtMoisLong(aujourdhui, aujourdhui)}</span>
           <span className={st.liValeur}><Montant>{eur(p.encaisse)}</Montant></span></li>
         <li className={st.li}>
-          <span className={st.liNom}>À encaisser d’ici le 31 décembre
+          {/* « Attendu », pas « À encaisser » : la carte du même écran nomme ainsi
+              toutes les factures envoyées (9 000 € HT au jeu d'essai), et celle-ci
+              ce qui en arrive avant le 31/12 (7 200 €) — lot 78. */}
+          <span className={st.liNom}>Attendu d’ici le 31 décembre
             {!telephone && <small><Montant>{eur(p.attenduFactures)}</Montant> de factures envoyées,{' '}
               <Montant>{eur(p.attenduPlanning)}</Montant> de planning signé</small>}</span>
           <span className={st.liValeur}><Montant>{eur(p.attenduFactures + p.attenduPlanning)}</Montant></span>
@@ -351,7 +354,12 @@ function CarteBesoin({ telephone }: { readonly telephone: boolean }) {
   const pourObjectif = useMemo(() => tarifPourObjectif(faits), [faits]);
   const annee = Number(dateDuJour().slice(0, 4));
   const benefice = useMemo(() => beneficeNetDeLAnnee(faits, annee), [faits, annee]);
-  const parMois = benefice.statut === 'refuse' ? null : benefice.valeur.composition.benefice / benefice.valeur.mois;
+  // Sur les mois entiers, comme le héros et la Synthèse (lot 78) : la même règle, le même nombre.
+  const entiers = useMemo(
+    () => (benefice.statut === 'refuse' ? null : resultatParMoisEntier(faits, benefice.valeur.du, new Date())),
+    [faits, benefice]
+  );
+  const parMois = entiers === null || entiers.statut === 'refuse' ? null : entiers.valeur.parMois;
   // Sans parts fiscales, l'impôt n'est pas calculé et ce bénéfice est celui d'avant impôt : la jauge le dit.
   const apresImpot = benefice.statut !== 'refuse' && benefice.valeur.composition.impot !== null;
   const lien = <a className={st.plus} href="#/reglages/reserve">Changer mon besoin</a>;
@@ -402,7 +410,7 @@ function CarteBesoin({ telephone }: { readonly telephone: boolean }) {
         {pourObjectif.statut !== 'refuse' && (
           <li className={st.li}>
             <span className={st.liNom}>TJM pour ton objectif
-              <small>ce qu’il faut pour atteindre <Montant>{eur(pourObjectif.valeur.netParMois)}</Montant> nets par mois
+              <small>ce qu’il faut pour atteindre <Montant>{eur(pourObjectif.valeur.netParMois)}</Montant> par mois {apresImpot ? 'après' : 'avant'} impôt
                 {!telephone && <>, sur les mêmes {formaterJours(pourObjectif.valeur.joursFacturables)} jours facturables</>}</small>
             </span>
             <span className={st.liValeur}>
@@ -411,7 +419,8 @@ function CarteBesoin({ telephone }: { readonly telephone: boolean }) {
           </li>
         )}
         <li className={st.li}>
-          <span className={st.liNom}>Ton objectif, en net
+          {/* « En net » ne disait pas quoi : l'impôt y est retiré quand il se calcule (lot 78). */}
+          <span className={st.liNom}>Ton objectif, {apresImpot ? 'après' : 'avant'} impôt
             <small>{objectif.statut === 'refuse' ? objectif.motif
               : <><Montant>{eur(objectif.valeur.objectif)}</Montant>
                 {telephone ? ' sur douze mois te laissent, par mois' : ' de chiffre d’affaires sur les douze mois à venir, une fois tout payé : par mois'}</>}</small>

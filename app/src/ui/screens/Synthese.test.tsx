@@ -178,6 +178,17 @@ describe('la Synthèse du jeu d’essai au 15 décembre', () => {
     expect(texte()).toMatch(/54 589 €\s*Après impôt sur le revenu : 44 324 €\s*sur les mois entiers, janvier à novembre : 44 538 € après impôt, soit 4 049 € par mois sur 11 mois/u);
   });
 
+  /* Lot 78 : le projeté du tableau s'arrondit comme au Pilote et dans
+     l'Analyse — « ≈ 48 538 € » ici, « ≈ 48 500 € » là, pour le même calcul. */
+  it('arrondit le bénéfice projeté à la centaine, comme le Pilote', async () => {
+    const { chargerJeu } = await import('../../test/jeu-d-essai');
+    vi.setSystemTime(new Date(2026, 11, 15, 9, 0, 0));
+    useFaits.setState({ faits: chargerJeu() });
+    render(<Synthese />);
+    const ligne = screen.getByRole('row', { name: /projeté au 31\/12/u });
+    expect(ligne.textContent?.replace(/\s/gu, ' ')).toMatch(/≈ 59 800 €.*≈ 48 500 €/u);
+  });
+
   /* Audit du 19/12 : « Seuil de TVA · 193 % ». Passé la franchise, la jauge
      pleine ne mesure plus rien ; la carte dit depuis quand la TVA est due. */
   it('dit depuis quand la TVA est due au lieu d’une jauge au-delà de 100 %', async () => {

@@ -55,7 +55,9 @@ describe('le bénéfice, avant et après impôt', () => {
   it('met le bénéfice avant impôt en tête, l’après-impôt et son par mois dessous, et projette les deux', () => {
     ouvrir();
     const c = heros();
-    expect(texte(c)).toMatch(/Bénéfice avant impôt.*18 577 ?€ ?Après impôt sur le revenu : 18 077 €, soit 3 013 € par mois, de janvier à juin/u);
+    expect(texte(c)).toMatch(/Bénéfice avant impôt.*18 577 ?€ ?Après impôt sur le revenu : 18 077 €, soit 3 025 € par mois sur les 5 mois entiers \(de janvier à mai : 15 125 €\)/u);
+    // Lot 78 : la Synthèse dit 3 025 € sur les mêmes mois ; juin entamé compté entier disait 3 013 €.
+    expect(texte(c)).not.toMatch(/compté entier/u);
     expect(texte(c)).toMatch(/Projeté au 31 décembre ?≈ 35 000 € ?après impôt sur le revenu ≈ 34 000 €, soit 2 837 € par mois/u);
     expect(texte(c)).toMatch(/◇ Sans la CFE 2026/u);
     // L'abattement est lu au barème, pas écrit en dur ; il fait le revenu imposable, pas le bénéfice.
@@ -72,7 +74,7 @@ describe('le bénéfice, avant et après impôt', () => {
     useFaits.setState({ faits: { ...DEMO, entreprise: { ...DEMO.entreprise, versementLiberatoire: false }, partsFiscales: null } });
     ouvrir();
     const c = heros();
-    expect(texte(c)).toMatch(/18 577 ?€ ?soit 3 096 € par mois, de janvier à juin, le mois en cours compté entier, avant impôt/u);
+    expect(texte(c)).toMatch(/18 577 ?€ ?soit 3 107 € par mois sur les 5 mois entiers \(de janvier à mai : 15 533 €\), avant impôt/u);
     expect(texte(c)).not.toMatch(/Après impôt sur le revenu/u);
     expect(texte(c)).toMatch(/◇ Impôt sur le revenu non calculé :/u);
     // Aucun barème ne manque : « un taux n'est pas encore publié » serait faux.
@@ -221,11 +223,11 @@ describe('la période de l’Analyse', () => {
 });
 
 describe('les cartes de l’Analyse', () => {
-  it('lit le plafond sur l’année projetée : 83 jours, comme la Trésorerie', async () => {
+  it('lit le plafond sur l’année projetée : 82 jours, comme la Trésorerie', async () => {
     ouvrir();
     const c = await carte('Seuil de CA du régime micro');
     expect(texte(c)).toMatch(/● Sous le plafond/u);
-    expect(texte(c)).toMatch(/Tu peux encore travailler83 jours/u);
+    expect(texte(c)).toMatch(/Tu peux encore travailler82 jours/u);
     expect(texte(c)).toMatch(/2025 : 5 720 €, sous son plafond réduit de 19 585 €/u);
   });
 
@@ -276,7 +278,7 @@ describe('les cartes de l’Analyse', () => {
   it('dit le TJM pour ton objectif, et le tait sans objectif saisi', async () => {
     ouvrir();
     const c = await carte('CA cible et TJM plancher');
-    expect(texte(c)).toMatch(/TJM pour ton objectifce qu’il faut pour atteindre 4 435 € nets par mois.*314 €/u);
+    expect(texte(c)).toMatch(/TJM pour ton objectifce qu’il faut pour atteindre 4 435 € par mois après impôt.*314 €/u);
     cleanup();
     useFaits.setState({ faits: { ...DEMO, objectifCaAnnuel: null } });
     ouvrir();
@@ -302,7 +304,7 @@ describe('les cartes de l’Analyse', () => {
     expect(espaces(graphe.getAttribute('aria-label') ?? '')).toMatch(/février 2 080 €/u);
     // « Signé » se lit sur le réalisé : août n'encaisse que le travail de juin.
     expect(graphe.getAttribute('aria-label')).toMatch(/rien de signé après juillet/u);
-    expect(texte(c)).toMatch(/À encaisser d’ici décembre19 370 €/u);
+    expect(texte(c)).toMatch(/Attendu d’ici décembre19 370 €/u);
     await userEvent.click(within(c).getByRole('button', { name: 'Voir en tableau' }));
     expect(within(c).getByRole('table')).toBeTruthy();
   });

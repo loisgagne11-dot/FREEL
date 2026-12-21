@@ -4,7 +4,7 @@ import { dateDuJour } from '../../state/selecteurs';
 import { type SeuilDeLAnnee, seuilsDeLAnnee } from '../../state/selecteurs.tresorerie';
 import { partDeLAnneeEcoulee, projectionAnnuelle } from '../../domain/calculs/allure';
 import { euros } from '../../domain/types';
-import type { DateISO, Mois } from '../../domain/types';
+import type { DateISO, Euros, Mois } from '../../domain/types';
 import { AnneauSeuil } from '../components/AnneauSeuil';
 import { Montant } from '../components/Montant';
 import { eur } from '../format';
@@ -73,7 +73,7 @@ export function CarteSeuils() {
         {plafondMicro.statut === 'refuse' && <p className={tr.vide}>Plafond micro&nbsp;: {plafondMicro.motif}</p>}
         {franchiseTva.statut === 'refuse' && <p className={tr.vide}>Franchise de TVA&nbsp;: {franchiseTva.motif}</p>}
         {lignes.map((l) => (
-          <Seuil key={l.nom} l={l} nom={nom[l.nom]} aujourdhui={aujourdhui} />
+          <Seuil key={l.nom} l={l} nom={nom[l.nom]} aujourdhui={aujourdhui} projete={s.projete} />
         ))}
       </div>
       <Redevabilite a={assujettissementTva} />
@@ -82,8 +82,15 @@ export function CarteSeuils() {
 }
 
 function Seuil(
-  { l, nom, aujourdhui }: { readonly l: SeuilDeLAnnee; readonly nom: string; readonly aujourdhui: DateISO }
+  { l, nom, aujourdhui, projete }: {
+    readonly l: SeuilDeLAnnee; readonly nom: string; readonly aujourdhui: DateISO; readonly projete: Euros;
+  }
 ) {
+  /* Lot 78 : la marge se dit d'abord au 31 décembre, comme dans l'Analyse.
+     « Il reste 11 120 € » ici et « 3 920 € de marge prévue » là, pour le même
+     plafond le même jour : le premier ne comptait que l'encaissé. Il reste
+     dessous, nommé. */
+  const margePrevue = l.seuil - projete;
   const part = l.seuil > 0 ? l.encaisse / l.seuil : 0;
   const franchi = l.encaisse >= l.seuil;
   const teinte = franchi ? 'rouge' : l.parLePipeline.statut === 'prevu' ? 'ambre' : l.nom === 'plafond' ? 'vert' : 'tva';
@@ -99,16 +106,21 @@ function Seuil(
         <p>
           {franchi
             ? <span className={tr.alerte}>▲ Seuil franchi</span>
-            : <>Il reste <Montant>{eur(l.seuil - l.encaisse)}</Montant> avant le seuil, sur l’encaissé.</>}
+            : margePrevue > 0
+              ? <>Marge prévue au 31 décembre&nbsp;: <b><Montant>{eur(margePrevue)}</Montant></b>, avec ce qui est
+                émis et signé&nbsp;; <Montant>{eur(l.seuil - l.encaisse)}</Montant> sur l’encaissé à ce jour.</>
+              : <>Il reste <Montant>{eur(l.seuil - l.encaisse)}</Montant> avant le seuil, sur l’encaissé.</>}
         </p>
         {!franchi && (
           <>
-            <p>
-              Par ce qui est émis et signé&nbsp;:{' '}
-              {l.parLePipeline.statut === 'prevu'
-                ? <strong className={tr.attention}>franchi en {moisEtAnnee(l.parLePipeline.mois)}</strong>
-                : 'pas franchi d’ici le 31 décembre'}.
-            </p>
+            {margePrevue <= 0 && (
+              <p>
+                Par ce qui est émis et signé&nbsp;:{' '}
+                {l.parLePipeline.statut === 'prevu'
+                  ? <strong className={tr.attention}>franchi en {moisEtAnnee(l.parLePipeline.mois)}</strong>
+                  : 'pas franchi d’ici le 31 décembre'}.
+              </p>
+            )}
             <p>
               Au rythme de l’encaissé depuis janvier&nbsp;:{' '}
               {l.auRythme.statut === 'prevu' ? <>vers {moisEtAnnee(l.auRythme.mois as Mois)}</>

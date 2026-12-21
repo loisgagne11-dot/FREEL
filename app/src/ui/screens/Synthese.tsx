@@ -469,6 +469,10 @@ function LigneAnnee({ l }: { readonly l: LigneDesAnnees }) {
   // Espace fine insécable : le « ≈ » colle à son montant, et la colonne garde
   // les quelques pixels qui manquaient au téléphone.
   const environ = l.nature === 'projete' ? '≈\u202f' : '';
+  /* Un bénéfice projeté s'arrondit à la centaine, comme au Pilote et dans
+     l'Analyse (lot 78) : « ≈ 48 538 € » ici, « ≈ 48 500 € » là, pour le
+     même calcul, laissaient croire à deux projections. */
+  const benef = (v: number): number => (l.nature === 'projete' ? centaine(v) : v);
   return (
     <tr className={l.nature === 'vision' ? st.total : undefined}>
       <th scope="row">{libelleDeLaLigne(l)}</th>
@@ -476,14 +480,14 @@ function LigneAnnee({ l }: { readonly l: LigneDesAnnees }) {
         <>
           <td>{r.valeur.benefice.mois}</td>
           <td>{environ}<Montant>{eur(r.valeur.benefice.composition.encaisse)}</Montant></td>
-          <td>{environ}<Montant>{eur(r.valeur.benefice.composition.beneficeAvantImpot)}</Montant></td>
+          <td>{environ}<Montant>{eur(benef(r.valeur.benefice.composition.beneficeAvantImpot))}</Montant></td>
           {/* Sans impôt calculable, l'après-impôt et son « par mois » se taisent :
               le même nombre sous la colonne « Après impôt » aurait menti. */}
           {r.valeur.benefice.composition.impot === null
             ? <td colSpan={2} className={st.motifCellule}>impôt sur le revenu non calculé</td>
             : (
               <>
-                <td>{environ}<Montant>{eur(r.valeur.benefice.composition.benefice)}</Montant></td>
+                <td>{environ}<Montant>{eur(benef(r.valeur.benefice.composition.benefice))}</Montant></td>
                 <td>{environ}<Montant>{eur(r.valeur.parMois)}</Montant>{l.nature !== 'projete' && porteLeLosange(r) && <> <span className={st.estime}>◇</span></>}</td>
               </>
             )}

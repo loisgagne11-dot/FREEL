@@ -108,12 +108,17 @@ function NoteImpotRevenu({ etat }: { readonly etat: EtatArgent }) {
     <>
       <ul className={tr.hypotheses}>
         <li>
+          {/* Lot 78 : 9 665 € ici, 10 265 € dans l'Analyse, sans que rien relie
+              les deux — le second est l'impôt de ce qui est entré, le premier
+              ce qu'il en reste une fois les acomptes appelés. La phrase fait
+              la soustraction devant le lecteur. */}
           <strong>Impôt sur le revenu&nbsp;: <Montant>{eur(p.resteAProvisionner)}</Montant></strong> à mettre de
-          côté aujourd’hui pour {p.annee} — le taux moyen de l’année projetée
-          ({pct(p.impotAnneeProjetee / Math.max(1, p.caProjete))} du chiffre d’affaires) appliqué à ce qui est
-          déjà entré. L’année est estimée à <Montant>{eur(p.impotAnneeProjetee)}</Montant> d’impôt sur{' '}
-          <Montant>{eur(p.caProjete)}</Montant> de chiffre d’affaires projeté, moins{' '}
-          <Montant>{eur(p.acomptesPasSaisis)}</Montant> d’acomptes déjà appelés.
+          côté aujourd’hui pour {p.annee}&nbsp;: <Montant>{eur(p.impotAnneeProjetee * p.partEncaissee)}</Montant> sur
+          ce qui est déjà entré — le taux moyen de l’année projetée
+          ({pct(p.impotAnneeProjetee / Math.max(1, p.caProjete))} du chiffre d’affaires), celui que l’Analyse
+          retire de ton bénéfice —, moins <Montant>{eur(p.acomptesPasSaisis)}</Montant> d’acomptes déjà
+          appelés. L’année entière est estimée à <Montant>{eur(p.impotAnneeProjetee)}</Montant> d’impôt sur{' '}
+          <Montant>{eur(p.caProjete)}</Montant> de chiffre d’affaires projeté.
           {p.resteSurEncaissementsAVenir > 0 && (
             <> Il restera <Montant>{eur(p.resteSurEncaissementsAVenir)}</Montant> à mettre de côté sur les
               encaissements à venir.</>

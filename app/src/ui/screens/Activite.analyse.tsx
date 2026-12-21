@@ -3,7 +3,8 @@ import { composantALaDemande } from '../composantALaDemande';
 import { useFaits } from '../../state/store';
 import { dateDuJour, moisCourant } from '../../state/selecteurs';
 import {
-  type BeneficeNet, type BeneficeProjete, beneficeNetDeLaPeriode, beneficeNetProjete, tauxDePrelevement
+  type BeneficeNet, type BeneficeProjete, beneficeNetDeLaPeriode, beneficeNetProjete, resultatParMoisEntier,
+  tauxDePrelevement
 } from '../../state/selecteurs.analyse';
 import {
   type Pas, type Periode, bornesDeLaPeriode, decalerPeriode, periodeCourante, periodeDuMois, periodeLisible
@@ -243,15 +244,32 @@ function CarteBenefice(
         : periode.pas === 'exercice' ? `${annee}, ${deMoisAMois(b.valeur.du, b.valeur.au)}` : libellePeriode(periode);
 
   /* « Par mois » se dit de ce qui reste après impôt — ce qu'on compare à son
-     besoin. Sans impôt calculable, il se dit de l'avant-impôt, et le dit. */
-  const parMois = b.statut === 'refuse' || b.valeur.mois <= 1 ? null : (
-    <>
-      soit <b><Montant>{eur(b.valeur.composition.benefice / b.valeur.mois)}</Montant></b> par mois,{' '}
-      {deMoisAMois(b.valeur.du, b.valeur.au)}
-      {/* Lot 70 (J6) : le mois en cours compte pour un mois entier. */}
-      {enCours && ', le mois en cours compté entier'}
-    </>
+     besoin. Sans impôt calculable, il se dit de l'avant-impôt, et le dit.
+     Sur des mois ENTIERS, comme la Synthèse (lot 78) : le 15 décembre, le
+     jeu d'essai divisait 44 324 € par douze (3 694 €), décembre entamé compté
+     entier, quand la Synthèse disait 4 049 € sur onze mois — et décembre n'a
+     encore porté que la CFE. Le numérateur s'écrit : il n'est pas le total
+     du dessus, qui court jusqu'à aujourd'hui. */
+  const entiers = useMemo(
+    () => (b.statut === 'refuse' || !enCours ? null : resultatParMoisEntier(faits, b.valeur.du, new Date())),
+    [faits, b, enCours]
   );
+  const parMois = b.statut === 'refuse' ? null
+    : enCours
+      ? (entiers === null || entiers.statut === 'refuse' ? null : (
+        <>
+          soit <b><Montant>{eur(entiers.valeur.parMois)}</Montant></b> par mois sur{' '}
+          {entiers.valeur.benefice.mois === 1 ? 'le mois entier' : `les ${entiers.valeur.benefice.mois} mois entiers`}
+          {' '}({deMoisAMois(entiers.valeur.benefice.du, entiers.valeur.benefice.au)}&nbsp;:{' '}
+          <Montant>{eur(entiers.valeur.benefice.composition.benefice)}</Montant>)
+        </>
+      ))
+      : b.valeur.mois <= 1 ? null : (
+        <>
+          soit <b><Montant>{eur(b.valeur.composition.benefice / b.valeur.mois)}</Montant></b> par mois,{' '}
+          {deMoisAMois(b.valeur.du, b.valeur.au)}
+        </>
+      );
 
   return (
     <section className={`${st.carte} ${st.heros}`} aria-labelledby={`${id}-titre`}>
