@@ -163,7 +163,7 @@ du compte avant tout nouveau changement de schéma, le reste avant l'ouverture.
 synchronisation en temps réel du lot 42 ; l'onglet « Compte pro & banque » du
 lot 43 (la banque passe sous Trésorerie au lot 51).
 
-### Lot 85 — Les flux par nature, et prévu / encaissé (décision 41, à faire)
+### Lot 85 — Les flux par nature (décision 41, repris par #431)
 
 #### État de reprise (22/12, minuit) — à lire en premier par la session qui reprend
 
@@ -182,28 +182,21 @@ branches au-dessus, et libère #433. Elle lui est déjà posée : ne pas la repo
 
 **Reçu du propriétaire le 21/12** : « Construire la planche »
 (`mouvements.html`, telle que dessinée). Les captures du lot 84 lui ont été
-montrées, 390 px compris ; celles du lot 85 aussi doivent l'être.
+montrées, 390 px compris.
 
-**Où travailler** : `claude/orchestration-redesign-screens-0ee3sz-lot85`, tirée
-de la pointe de `-lot84` ; PR vers `main`, « à fusionner après #435 ».
+**Où travailler** : le prochain lot de cette pile part de la pointe de `-lot84`.
+Le schéma 41 est laissé à #431.
 
 **Reste, dans l'ordre :**
 
-0. **Lot 85.** (a) **Les flux par nature**, avec « à classer » hachuré ambre
-   (planche, 4). `GrapheFlux` (`Tresorerie.flux.tsx`) dessine déjà entrées et
-   charges d'un bloc, pour la Trésorerie (douze mois à venir) et l'Analyse
-   (l'année, `tresorerieDeLAnnee`). Tout est déjà dans `PartDuMois` : `charges`
-   par nature, `depenses`, `pourToi`, `aClasser`. Rien à recalculer : découper
-   la barre. La planche met « pour toi » dans la barre, le graphe actuel l'en
-   exclut exprès (en-tête de `PartDuMois`) : le dire à l'écran et réécrire cet
-   en-tête. Elle ne dessine que des mois clos : garder l'attendu hachuré.
-   (b) **Prévu et encaissé, en cumul, hors taxes** (planche, 5). Prévu : chaque
-   facture à son échéance, puis le planning signé. Il doit finir à **79 680 €**
-   au jeu d'essai, le `projete.chiffreDAffaires` de la Synthèse (déjà testé) ;
-   le bout de la courbe se lit là, pas dans une seconde somme.
-1. **L'Analyse en trois sections**, détail au clic, et le passage des parts
-   d'un tout en anneau (règle E12 à revoir) — **planche au propriétaire avant
-   tout code**.
+0. **Lot 85 : ne pas le coder ici.** Une autre session code l'Analyse en trois
+   onglets (#431, `claude/project-thread-1ckqj7`, posée sur `-lot84`), planche
+   validée par le propriétaire le 22/12 dans son fil. Elle porte le graphe des
+   entrées et sorties par nature, avec « à classer » et la balance du mois. Le
+   propriétaire y a retiré « Prévu et encaissé, en cumul » : le graphe du chiffre
+   d'affaires a son choix « Cumulé ». La courbe de `mouvements.html`, 5, ne se
+   construit donc pas, sauf s'il la redemande.
+1. **L'Analyse en trois sections** : c'est #431, voir ci-dessus.
 2. ✅ **L'alerte de suite de numérotation** pour les factures émises ailleurs :
    rien ne manque, ligne fermée. Le livre compte la facture d'un autre logiciel
    dans la suite, signale les numéros absents et les doublons
@@ -245,7 +238,7 @@ composant quand on y répond : un test la reprend par son libellé.
 | **Le prélèvement URSSAF d'une période pas encore déclarée** : reconnu à sa date limite, déclaré et payé d'une réponse ; l'argent compte une fois | ✅ testé |
 | **« Repas » et la photo du ticket**. L'identification à écrire sur le ticket : BOI-TVA-DECLA-30-20-20-20, § 130 à 150 (19/01/2022). Aucun texte officiel trouvé sur le repas pris seul : rien ne s'affiche | ✅ testé |
 | Vingt et une mutations, toutes tuées ; captures relues, bureau et 390 px ; budgets : entrée 75,3 / 80 Ko, écran différé le plus lourd 39,3 / 40 Ko | ✅ |
-| Contrôles verts un par un ; suite complète, vitesse et capture en nuit sur la dernière version | ◐ en cours |
+| `npm run verifier` vert, étape par étape (298 fichiers, 4 597 tests) | ✅ |
 | Vu et laissé : une facture pas encore encaissée se demande, elle ne s'encaisse pas seule (la planche ne tranchait pas) ; une dépense déjà saisie se propose aussi | ◻ |
 | Vu et laissé : une ligne déjà en attente avant ce lot ne se classe pas d'elle-même ; elle garde sa réponse d'un clic | ◻ |
 
