@@ -172,7 +172,13 @@ l'ordre : #426, puis #427.**
 
 **Tranché le 21/12 (décision 39)** : « Après impôt en tête ». Fait sur
 #427 (Pilote, Analyse, Synthèse, gras du rapport) ; les tableaux et les
-équations gardent l'ordre du calcul.
+équations gardent l'ordre du calcul. Le volet du bénéfice compte aussi ses
+mois entiers (3 025 €, plus 3 013 €).
+
+**Où travailler.** Le lot 79 part sur sa propre branche
+`claude/orchestration-redesign-screens-0ee3sz-lot79`, tirée de la pointe
+finale de #427, avec une PR vers `main` « à fusionner après #427 ». Rien ne
+se pousse plus sur `claude/inspiring-darwin-g9lsy8` : ce serait dans #427.
 
 **Proposé, sans réponse** : une liste de fin d'année visible en décembre
 (versement PER avant le 31/12 ; une facture de décembre encaissée en janvier
@@ -210,7 +216,8 @@ et HT/TTC écrits). `docs/GLOSSAIRE.md` porte les nouvelles notions.
 | **La marge au 31/12 d'abord** à la Trésorerie : « Marge prévue au 31 décembre : 3 920 €, avec ce qui est émis et signé ; 11 120 € sur l'encaissé à ce jour » — le chiffre de l'Analyse | ✅ testé |
 | **Les libellés qui disent leur règle** : « Attendu d'ici le 31 décembre » (7 200 €) à côté de « À encaisser » (9 000 € HT) ; « Capacité moyenne avant impôt » ; « Ton objectif, après impôt », « par mois après impôt » au lieu de « en net » | ✅ testé |
 | **Après impôt en tête** (décision 39, réponse du propriétaire le 21/12) : le grand chiffre, le titre et le gras du rapport sont l'après-impôt (Pilote, Analyse — héros, encadré, duo —, Synthèse) ; le « par mois » le suit ; l'avant-impôt dessous, sans le vert ; la définition du héros nomme l'impôt. Tableaux et équations gardent l'ordre du calcul | ✅ testé ; la mutation (avant-impôt en tête) tombe |
-| Reste : le volet du bénéfice de l'Analyse dit encore « Soit 3 013 € par mois après impôt, sur 6 mois » (juin entamé compté) quand le héros dit 3 025 € sur les 5 mois entiers — sa base est écrite, mais la règle des mois entiers ne l'a pas encore rejoint ; **le flux du mois** de la Trésorerie range sous « Dû · 20 945 € » de décembre les 20 731 € « à payer plus tard » (URSSAF, TVA, impôt jusqu'en septembre 2027) — le mot est juste depuis le lot 75, la somme de tête non ; la légende TTC des graphes de trésorerie ; l'Analyse en trois sections (planche d'abord) ; l'alerte de suite de numérotation ; le jeu de `verifier-confidentialite` sans planning (lot 77) | ◻ |
+| **Le volet du bénéfice sur les mois entiers** : il disait « 3 013 € par mois après impôt, sur 6 mois » (juin entamé compté) à côté des 3 025 € du héros ; il lit `resultatParMoisEntier` comme lui. Les autres divisions par mois de `src/ui` relues : des projetés (÷ 12, permis par le glossaire) ou des périodes closes | ✅ testé ; la mutation tombe |
+| Reste : **le flux du mois** de la Trésorerie range sous « Dû · 20 945 € » de décembre les 20 731 € « à payer plus tard » (URSSAF, TVA, impôt jusqu'en septembre 2027) — le mot est juste depuis le lot 75, la somme de tête non ; la légende TTC des graphes de trésorerie ; l'Analyse en trois sections (planche d'abord) ; l'alerte de suite de numérotation ; le jeu de `verifier-confidentialite` sans planning (lot 77) | ◻ |
 
 ### Lot 77 — Les mots justes (21/12)
 

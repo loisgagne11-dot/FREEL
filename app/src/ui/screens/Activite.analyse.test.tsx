@@ -141,7 +141,8 @@ describe('le bénéfice, avant et après impôt', () => {
       expect.stringMatching(/^− Impôt sur le revenu ?500 €$/u),
       expect.stringMatching(/^= Bénéfice après impôt ?18 077 €$/u)
     ]);
-    expect(texte(volet)).toMatch(/Soit 3 013 € par mois après impôt, sur 6 mois/u);
+    // Les mois entiers du héros (lot 78) : juin entamé compté disait 3 013 € sur 6 mois.
+    expect(texte(volet)).toMatch(/Soit 3 025 € par mois après impôt, sur les 5 mois entiers \(de janvier à mai\)/u);
   });
 
   /*
