@@ -3,12 +3,13 @@ import { useFaits } from '../../state/store';
 import { dateDuJour } from '../../state/selecteurs';
 import { prerempliDuComparateurReel, type PrerempliComparateurReel } from '../../state/selecteurs.comparateurReel';
 import { anneesOuvertesAuReel, comparerMicroEtReel, type ComparaisonReel } from '../../domain/calculs/comparateurReel';
+import { limiteOptionReel } from '../../domain/bareme/optionReel';
 import { euros } from '../../domain/types';
 import { Info } from './Info';
 import { JaugeFrais } from './JaugeFrais';
 import { Montant } from './Montant';
 import { Simulateur } from './Simulateur';
-import { eur } from '../format';
+import { dateLongue, eur } from '../format';
 
 /** Un pourcentage entier : « 4,08 % » de frais affiche une précision que la question n'a pas. */
 const pctRond = (r: number): string => `${Math.round(r * 100)}\u00a0%`;
@@ -60,6 +61,7 @@ function Carte({ annee, ouvertes, onAnnee, prerempli }: {
   readonly prerempli: PrerempliComparateurReel;
 }) {
   const id = useId();
+  const limite = limiteOptionReel(annee);
   const [recettesSaisies, setRecettes] = useState(texte(prerempli.recettes));
   const [fraisSaisis, setFrais] = useState(texte(prerempli.frais));
   const [cfeSaisie, setCfe] = useState(texte(prerempli.cfe));
@@ -101,8 +103,10 @@ function Carte({ annee, ouvertes, onAnnee, prerempli }: {
       </>}
       intro={<>
         <p className={vl.echeance} role="note">
-          L’option pour {annee} se prend <strong>jusqu’au dépôt de ta déclaration
-          de mai {annee + 1}</strong> (la 2035)&nbsp;; elle vaut un an et se reconduit
+          L’option pour {annee} se prend <strong>{limite.statut === 'refuse'
+            ? <>jusqu’au dépôt de ta déclaration de mai {annee + 1}</>
+            : <>jusqu’au {dateLongue(limite.valeur)}</>}</strong>{' '}
+          {limite.statut === 'refuse' ? '(la 2035)' : '(le dépôt de ta déclaration, la 2035)'}&nbsp;; elle vaut un an et se reconduit
           seule. Elle fait perdre le versement libératoire et le micro-social.
         </p>
         {ouvertes.length > 1 ? (

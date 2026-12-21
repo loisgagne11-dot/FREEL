@@ -153,7 +153,7 @@ export function ComparateurVl() {
           <span id={`${id}-ca-aide`} className={styles.aide}>
             {caReel > 0
               ? <>Prérempli avec tes <Montant>{eur(caReel)}</Montant> encaissés
-                  en {annee}. La décision porte sur l’année prochaine&nbsp;:
+                  en {annee}. La décision porte sur {anneeOption}&nbsp;:
                   ajuste si tu l’attends différente.</>
               : <>Le montant encaissé, pas facturé.</>}
           </span>

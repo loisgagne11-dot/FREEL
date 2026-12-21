@@ -32,8 +32,8 @@ describe('la carte « Avant le 31 décembre »', () => {
   it('dit les quatre lignes de la planche', () => {
     const [cfe, factures, per, options] = lignes();
     expect(cfe).toMatch(/^CFE 2026.*pas encore payéeLe paiement est dans « À faire »/u);
-    expect(factures).toMatch(/Tes factures en attente : 2026 ou 2027 \?/u);
-    expect(factures).toMatch(/Agence Démo Conseil, 7 200 € HT, échéance le 31 décembre\. Payée en décembre, il te reste 3 920 € sous le plafond de 2026 ; payée en janvier, il te reste 11 120 € sous le plafond, et elle compte pour 2027\./u);
+    expect(factures).toMatch(/Tes factures à encaisser : 2026 ou 2027 \?/u);
+    expect(factures).toMatch(/Agence Démo Conseil, 7 200 € HT, échéance le 31 décembre\. Payée en décembre, 3 920 € de marge prévue sous le plafond de 2026 ; payée en janvier, 11 120 € de marge prévue sous le plafond, et elle compte pour 2027\./u);
     expect(factures).toMatch(/Société Démo Direct, 1 800 € HT, échéance le 9 janvier : payée à cette date, elle comptera pour 2027\./u);
     expect(per).toMatch(/Aucun versement noté dans tes réglages\./u);
     expect(options).toMatch(/✓rien ne ferme/u);
@@ -61,7 +61,7 @@ describe('la carte « Avant le 31 décembre »', () => {
     const [, factures] = lignes({
       recettes: [...jeu.recettes, { ...premiere as never as Faits['recettes'][number], id: 'x', numero: '2026-900', montant: euros(5000) }]
     });
-    expect(factures).toMatch(/2 factures, 12 200 € HT, échues ou à échéance d’ici le 31 décembre\. Payées en décembre, tu dépasses de 1 080 € le plafond de 2026 ;/u);
+    expect(factures).toMatch(/2 factures, 12 200 € HT, échues ou à échéance d’ici le 31 décembre\. Payées en décembre, 1 080 € au-dessus du plafond de 2026 ;/u);
     expect(factures).toMatch(/et elles comptent pour 2027/u);
   });
 
@@ -83,7 +83,7 @@ describe('la carte « Avant le 31 décembre »', () => {
   it('parle de la TVA en franchise, et avoue une date pas encore publiée', () => {
     vi.setSystemTime(new Date('2027-12-15T09:00:00'));
     const [, , , options] = lignes({ recettes: [] });
-    expect(options).toMatch(/TVA : tu es en franchise/u);
+    expect(options).toMatch(/TVA : tu es en franchise\..*Prise ce mois-ci, elle couvre 2027 et 2028, puis se reconduit de deux ans en deux ans\./u);
     expect(options).toMatch(/Régime réel pour 2027 : ouvert jusqu’au dépôt de ta déclaration, au printemps 2028\. La date n’est pas encore publiée\./u);
   });
 

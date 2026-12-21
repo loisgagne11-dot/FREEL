@@ -2224,5 +2224,6 @@ Notes pour le prochain contrôleur : la scène `tvaFixee` (et `declarerRefus`) t
 | Écran | Ce qui change à l'écran | Maquette |
 |---|---|---|
 | Pilote › À faire | Une échéance des sept prochains jours passe juste après les retards : au jeu d'essai du 15/12, la CFE est troisième, en vue, au lieu de cinquième et repliée | — (règle de l'audit du 19/12, « la plus urgente d'abord ») |
-| Pilote › Avant le 31 décembre (nouvelle carte, en décembre) | Quatre lignes : CFE, factures en attente, PER, options et dates. Au bureau, toute la largeur, deux colonnes ; au téléphone, sous « À faire », la phrase courte et le détail au toucher | `fin-d-annee.html` ; écart voulu : la largeur, pour ne pas creuser un vide sous « Te verser » |
+| Pilote › Avant le 31 décembre (nouvelle carte, en décembre) | Quatre lignes : CFE, factures à encaisser, PER, options et dates. Au bureau, toute la largeur, deux colonnes ; au téléphone, sous « À faire », la phrase courte et le détail au toucher | `fin-d-annee.html` ; écart voulu : la largeur, pour ne pas creuser un vide sous « Te verser » |
 | Simulateurs › Versement libératoire ou barème | La date en toutes lettres et l'année ouverte (« pour 2028, au plus tard le 30 septembre 2027 »), l'année fermée dite | — (règle) |
+| Simulateurs › Micro-BNC ou déclaration contrôlée | « jusqu'au 20 mai 2027 » au lieu de « de mai 2027 » | — (règle) |

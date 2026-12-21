@@ -100,10 +100,14 @@ function ligneCfe(f: FinDAnnee): Ligne {
 
 const Ht = ({ m }: { readonly m: Euros }) => <strong><Montant>{eur(m)}</Montant>&nbsp;HT</strong>;
 
-/** « 3 920 € sous le plafond » — ou au-dessus : un reste négatif ne se lit pas. */
-const reste = (m: Euros): ReactNode => m >= 0
-  ? <>il te reste <Montant>{eur(m)}</Montant> sous le plafond</>
-  : <>tu dépasses de <Montant>{eur(-m)}</Montant> le plafond</>;
+/**
+ * « 3 920 € de marge prévue sous le plafond » : le mot et le nombre de la
+ * Trésorerie (glossaire). Au-dessus, un dépassement : une marge négative ne se
+ * lit pas.
+ */
+const margePrevue = (m: Euros): ReactNode => m >= 0
+  ? <><Montant>{eur(m)}</Montant> de marge prévue sous le plafond</>
+  : <><Montant>{eur(-m)}</Montant> au-dessus du plafond</>;
 
 /** « 31 décembre » : l'année est celle de la phrase. */
 const jourEtMois = (d: string): string => dateLongue(d).replace(/ \d{4}$/u, '');
@@ -114,9 +118,9 @@ function ligneFactures(f: FinDAnnee): Ligne {
   const aucune = cetteAnnee === null && anneeSuivante === null;
   return {
     cle: 'factures',
-    titre: `Tes factures en attente : ${f.annee} ou ${suivante} ?`,
-    titreCourt: 'Factures en attente',
-    statut: aucune ? { ton: 'ok', libelle: 'aucune en attente' } : { ton: 'neutre', libelle: 'à savoir' },
+    titre: `Tes factures à encaisser : ${f.annee} ou ${suivante} ?`,
+    titreCourt: 'Factures à encaisser',
+    statut: aucune ? { ton: 'ok', libelle: 'aucune à encaisser' } : { ton: 'neutre', libelle: 'à savoir' },
     court: aucune ? null : (
       <>
         {cetteAnnee !== null && <><Ht m={cetteAnnee.montant} /> comptent pour {f.annee} si l’argent arrive d’ici le 31. </>}
@@ -132,8 +136,8 @@ function ligneFactures(f: FinDAnnee): Ligne {
             <Sujet g={cetteAnnee} pluriel="échues ou à échéance d’ici le 31 décembre" />.{' '}
             {marge === null
               ? <>{accord(cetteAnnee, 'Payée')} en décembre, {accord(cetteAnnee, 'elle compte', 'elles comptent')} pour {f.annee}&nbsp;; en janvier, pour {suivante}.</>
-              : <>{accord(cetteAnnee, 'Payée')} en décembre, {reste(marge.enDecembre)} de {f.annee}&nbsp;;{' '}
-                {accord(cetteAnnee, 'payée')} en janvier, {reste(marge.enJanvier)}, et {accord(cetteAnnee, 'elle compte', 'elles comptent')} pour {suivante}.</>}
+              : <>{accord(cetteAnnee, 'Payée')} en décembre, {margePrevue(marge.enDecembre)} de {f.annee}&nbsp;;{' '}
+                {accord(cetteAnnee, 'payée')} en janvier, {margePrevue(marge.enJanvier)}, et {accord(cetteAnnee, 'elle compte', 'elles comptent')} pour {suivante}.</>}
           </p>
         )}
         {anneeSuivante !== null && (
@@ -223,7 +227,16 @@ function ligneOptions(f: FinDAnnee): Ligne {
             ? <>ouvert jusqu’au dépôt de ta déclaration, au printemps {f.annee + 1}. La date n’est pas encore publiée.</>
             : <>ouvert jusqu’au <strong>{dateLongue(reel.valeur)}</strong>.</>}
         </p>
-        {franchise && <p>TVA&nbsp;: tu es en franchise. L’option pour la facturer prend effet au 1ᵉʳ du mois où tu la déclares, et vaut deux ans.</p>}
+        {/* « Deux années incluant celle au cours de laquelle elle est exercée »
+            (BOI-TVA-DECLA-40-10-20 § 230) : prise en décembre, elle ne couvre
+            guère plus d'un an. « Vaut deux ans » l'aurait promise deux fois
+            plus longue. */}
+        {franchise && (
+          <p>
+            TVA&nbsp;: tu es en franchise. L’option pour la facturer prend effet au 1ᵉʳ du mois où tu la déclares.
+            Prise ce mois-ci, elle couvre {f.annee} et {f.annee + 1}, puis se reconduit de deux ans en deux ans.
+          </p>
+        )}
       </>
     ),
     lien: <a className={st.lien} href="#/simulateurs">Comparer les régimes</a>

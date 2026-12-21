@@ -80,7 +80,10 @@ const ECRANS = [
   // La Synthèse (lot 70) : sa table à cinq colonnes est ce qui menace les 390 px.
   { hash: '#/synthese', nom: 'synthese', attendre: 'h2:has-text("Sur deux ans")' },
   // Sa version banque (lot 72) : la table des années à quatre colonnes, le graphe à axe chiffré.
-  { hash: '#/synthese/banque', nom: 'synthese-banque', attendre: 'h3:has-text("Années fiscales")' }
+  { hash: '#/synthese/banque', nom: 'synthese-banque', attendre: 'h3:has-text("Années fiscales")' },
+  // « Avant le 31 décembre » (lot 80) ne paraît qu'en décembre : lancé en mars,
+  // ce contrôle ne l'aurait jamais mesurée. En dernier : il fige l'horloge.
+  { hash: '#/pilote', nom: 'pilote-fin-d-annee', attendre: '#fin-d-annee', jour: '2026-12-15T10:00:00' }
 ];
 
 /**
@@ -196,6 +199,10 @@ for (const taille of TAILLES) {
 
     for (const ecran of ECRANS) {
     await page.goto(base + ecran.hash, { waitUntil: 'networkidle' });
+    if (ecran.jour) {
+      await page.clock.setFixedTime(new Date(ecran.jour));
+      await page.reload({ waitUntil: 'networkidle' });
+    }
     // Les écrans autres que l'accueil sont chargés à la demande : on attend que
     // leur titre soit rendu, sinon on mesurerait l'écran d'attente.
     //

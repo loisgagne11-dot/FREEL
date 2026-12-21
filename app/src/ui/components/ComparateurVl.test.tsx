@@ -46,6 +46,11 @@ it('passé le 30 septembre, dit l’année suivante fermée et donne la prochain
   render(<ComparateurVl />);
   const note = (screen.getByText(/au plus tard/).closest('p')?.textContent ?? '').replace(/\u00a0/gu, ' ');
   expect(note).toMatch(/^Pour 2027, c’est fermé depuis le 30 septembre\. Tu peux demander l’option pour 2028, au plus tard le 30 septembre 2027/u);
+  // Sous le champ du CA : « l'année prochaine » y contredisait le bandeau.
+  useFaits.setState({ faits: { ...faitsVides(), recettes: [encaissee(38000)] } });
+  cleanup();
+  render(<ComparateurVl />);
+  expect(document.body.textContent?.replace(/\u00a0/gu, ' ')).toMatch(/La décision porte sur 2028 :/u);
 });
 
 describe('point de départ', () => {

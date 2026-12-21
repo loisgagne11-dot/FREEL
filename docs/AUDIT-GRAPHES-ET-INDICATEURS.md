@@ -1800,7 +1800,7 @@ Relevé sur le jeu d'essai au 15/12.
 
 | Nombre lu | Avant | Après | Source unique |
 |---|---|---|---|
-| Factures en attente, par année d'encaissement (Pilote, décembre) | 9 000 € HT en un total | **7 200 € HT** à échéance d'ici le 31 décembre, **1 800 € HT** après | `finDAnnee.factures`, sur `facturesAEncaisser` |
-| Marge sous le plafond, selon la date d'encaissement (Pilote, décembre) | La marge prévue (3 920 €) et celle sur l'encaissé (11 120 €), à la Trésorerie, sans dire ce qui fait passer de l'une à l'autre | « Payée en décembre, il te reste **3 920 €** […] ; payée en janvier, **11 120 €** » | `seuilsDeLAnnee.projete` — les nombres de la Trésorerie, un test les compare |
+| Factures à encaisser, par année d'encaissement (Pilote, décembre) | 9 000 € HT en un total | **7 200 € HT** à échéance d'ici le 31 décembre, **1 800 € HT** après | `finDAnnee.factures`, sur `facturesAEncaisser` |
+| Marge sous le plafond, selon la date d'encaissement (Pilote, décembre) | La marge prévue (3 920 €) et celle sur l'encaissé (11 120 €), à la Trésorerie, sans dire ce qui fait passer de l'une à l'autre | « Payée en décembre, **3 920 €** de marge prévue […] ; payée en janvier, **11 120 €** » | `seuilsDeLAnnee.projete` — les nombres de la Trésorerie, un test les compare |
 | Versement PER noté (Pilote, décembre) | Dans Réglages › Impôt seulement | Le montant noté, ou « Aucun versement noté dans tes réglages » | `versementPerDeductible` |
 | Année d'option du versement libératoire (Simulateurs) | 2027 en décembre 2026, avec le plafond de revenu de 2027 | **2028**, et 2027 dite fermée | `optionVlOuverte` |
