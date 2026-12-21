@@ -169,7 +169,9 @@ lot 43 (la banque passe sous Trésorerie au lot 51).
 
 **La pile, à fusionner dans l'ordre** : #428, #429, #430 (prêtes) ; #433
 (lot 82, brouillon : **attend la réponse du propriétaire** ci-dessous) ; #434
-(lot 83, brouillon). La liste de fin d'année (#429) ne sert qu'en décembre.
+(lot 83, contenu validé par le conseiller, brouillon : empilée sur #433, elle
+emporterait ses commits ; les deux sortent ensemble, CI vert, après la réponse
+et une relecture du conseiller). La liste de fin d'année (#429) ne sert qu'en décembre.
 Plus rien ne se pousse sur `-lot79`, `-lot80` ni `-lot81`.
 
 **Question posée au propriétaire, sans réponse** : le Pilote écrit « Tu peux te
@@ -239,6 +241,7 @@ le relevé pro ne porte pas (`acomptesARattacher`).
 | Un acompte prélevé sur le compte pro garde son candidat au relevé, même l'année où un virement comprend de l'impôt (limite laissée au lot 81, levée) | ✅ testé |
 | La saisie nomme le prélèvement d'impôt qui attend au relevé (150 € au jeu d'essai le 15/12), au lieu d'accuser les acomptes déjà payés | ✅ testé |
 | Quatorze mutations, toutes tuées | ✅ |
+| Vue `tresorerie-releve-impot` relue au bureau et à 390 px (30/11 : 600 € de baisse, aucune note) ; `npm run verifier` vert (295 fichiers, 4 560 tests) | ✅ |
 | Vu et laissé : un versement **saisi à la main**, sans relevé, ne porte pas de part d'impôt | ◻ |
 
 ### Lot 82 — À toi sur la facture reçue (21/12)
