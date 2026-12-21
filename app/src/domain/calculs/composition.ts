@@ -260,7 +260,7 @@ export function compositionSolde(
       ? [
         'Ton solde de départ n’a pas de date : l’application ne sait pas si tes '
         + 'encaissements et tes dépenses y sont déjà compris, et s’abstient donc '
-        + 'de les ajouter. Renseigne la date dans Réglages › Réserve & versements pour '
+        + 'de les ajouter. Renseigne la date dans Réglages › Trésorerie & versements pour '
         + 'que le solde suive tes saisies.'
       ]
       : []
@@ -376,15 +376,15 @@ export function compositionVersable(
 
   return composer({
     titre: 'À te verser',
-    formule: 'disponible − réserve, jamais négatif',
+    formule: 'disponible − trésorerie de sécurité, jamais négatif',
     lecture:
       'Ce que tu peux te virer aujourd’hui sans entamer ni ce qui est dû ni ta '
-      + 'réserve. Se verser de l’argent n’est pas une opération comptable en '
+      + 'trésorerie de sécurité. Se verser de l’argent n’est pas une opération comptable en '
       + 'micro : la personne et l’entreprise sont la même.',
     termes: [
       { libelle: 'Disponible', montant: dispo, signe: 'depart', precision: null, date: null },
       {
-        libelle: 'Réserve',
+        libelle: 'Trésorerie de sécurité',
         montant: reserve,
         signe: 'moins',
         precision: 'réglé dans Réglages',
@@ -395,9 +395,9 @@ export function compositionVersable(
     borne: 'plancher_zero',
     reserves: bornee
       ? [
-        'Ton disponible est inférieur à ta réserve : la différence '
+        'Ton disponible est inférieur à ta trésorerie de sécurité : la différence '
         + 'est ramenée à zéro plutôt que d’afficher un versement négatif. Il n’y '
-        + 'a rien à te verser sans entamer ta réserve.'
+        + 'a rien à te verser sans entamer ta trésorerie de sécurité.'
       ]
       : []
   });
