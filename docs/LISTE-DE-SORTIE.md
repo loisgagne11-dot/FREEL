@@ -177,8 +177,8 @@ paraît qu'en décembre.
 après #430 ». Plus rien ne se pousse sur `-lot79`, `-lot80` ni `-lot81`.
 
 **Attend le propriétaire** : son accord sur `mouvements.html`, soumise le 21/12.
-Aucun de ses écrans ne se code avant. Ce qui n'en dépend pas : les lignes 2 et 4
-du « Reste ».
+Aucun de ses écrans ne se code avant. Ce qui n'en dépendait pas (lignes 2 et 4
+du « Reste ») est fait.
 
 **Décisions reçues le 21/12** : 39 (« Après impôt en tête »), 40 (la liste de
 fin d'année ; la planche acceptée par « Coder la carte »).
@@ -217,16 +217,18 @@ des définitions à changer, pas des défauts :
 1. **L'Analyse en trois sections**, détail au clic, et le passage des parts
    d'un tout en anneau (règle E12 à revoir) — **planche au propriétaire avant
    tout code**.
-2. **L'alerte de suite de numérotation** pour les factures émises ailleurs :
-   établir d'abord ce qui manque. Le livre signale déjà trous et doublons
-   (`livreRecettes.ecartsDeNumerotation`) ; si rien ne manque, le dire ici et
-   fermer la ligne.
+2. ✅ **L'alerte de suite de numérotation** pour les factures émises ailleurs :
+   rien ne manque, ligne fermée. Le livre compte la facture d'un autre logiciel
+   dans la suite, signale les numéros absents et les doublons
+   (`livreRecettes.ecartsDeNumerotation`, affiché en tête du livre), et la
+   saisie refuse un numéro déjà pris (`numeroDejaPris`). La dernière facture
+   manquante, elle, ne se voit pas : aucun numéro ne la suit encore.
 3. Avant décembre 2027 : la CFE du 1ᵉʳ au 7 décembre (voir le lot 80), et la
    date de l'option pour le réel, à ajouter chaque printemps dans
    `bareme/optionReel.ts`.
-4. Réglages écrit encore sa propre règle du 30 septembre (`Config.tsx`,
-   `tardif`) : elle doit lire `optionVlOuverte` (invariant 4). Les deux
-   s'accordent aujourd'hui.
+4. ✅ Réglages lit l'année ouverte au versement libératoire dans
+   `optionVlOuverte`, comme le comparateur et la liste de fin d'année ; sa
+   propre règle du 30 septembre est partie. Une mutation tombe.
 
 **Pièges.** `npm run verifier` tient en quatre minutes quand ses étapes
 tournent par groupes (les contrôles prennent chacun leur port ; `verifier:vitesse`
