@@ -49,6 +49,25 @@ describe('les jours facturables avant le seuil', () => {
     expect(cinqCents.statut !== 'refuse' && cinqCents.valeur).toBe(29);
   });
 
+  /*
+   * Lot 78 : le TJM moyen pondéré par les jours au planning l'emporte sur la
+   * moyenne simple des tarifs signés. 480 € et 600 € font 540 € en moyenne
+   * simple ; si la mission à 600 € ne porte que quelques jours, le planning dit
+   * 484 €, et 14 780 € de reste font 30 jours, pas 27.
+   */
+  it('compte au TJM pondéré par le planning quand il existe, et le dit', () => {
+    const base = {
+      seuil: euros(37_500), dejaCompte: euros(22_720), tjms: [euros(480), euros(600)],
+      mois: mois('2026-06'), aujourdhui: dateISO('2026-06-10')
+    };
+    const pondere = joursFacturablesAvantSeuil({ ...base, tarifPondere: 484 });
+    expect(pondere.statut !== 'refuse' && pondere.valeur).toBe(30);
+    expect(pondere.statut !== 'refuse' && pondere.source).toMatch(/pondéré par tes jours au planning, 484 €/u);
+    const sansPlanning = joursFacturablesAvantSeuil({ ...base, tarifPondere: null });
+    expect(sansPlanning.statut !== 'refuse' && sansPlanning.valeur).toBe(27);
+    expect(sansPlanning.statut !== 'refuse' && sansPlanning.source).toMatch(/missions signées/u);
+  });
+
   /* Un tarif nul n'est pas un tarif : diviser par lui annoncerait l'infini. */
   it('s’abstient, avec son motif, sans mission signée qui porte un tarif', () => {
     const j = calcul([0]);

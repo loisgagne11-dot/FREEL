@@ -55,6 +55,15 @@ interface CompteDeJours {
   readonly dejaCompte: Euros;
   /** Le tarif de chaque mission signée de l'année ; un tarif nul n'est pas un tarif. */
   readonly tjms: readonly Euros[];
+  /**
+   * Le TJM moyen de l'année, pondéré par les jours au planning (`tarifDesContrats`) :
+   * quand il existe, c'est lui qui compte les jours. La moyenne simple des
+   * tarifs signés ne sert qu'à défaut de planning. Contre-exemple (audit du
+   * 19/12) : deux missions à 480 € et 600 €, la seconde pour quelques jours —
+   * la moyenne simple disait 540 €, le planning 484 €, et l'Analyse affichait
+   * les deux sur la même page, l'un sous le plafond, l'autre sous le CA cible.
+   */
+  readonly tarifPondere?: number | null;
   readonly mois: Mois;
   readonly aujourdhui: DateISO;
   /**
@@ -74,7 +83,18 @@ export function tarifMoyen(tjms: readonly Euros[]): number | null {
 const SANS_TARIF = 'aucune mission signée de l’année ne porte de tarif journalier';
 /** Le motif que l'écran reconnaît pour dire « poser des jours n'y suffit pas ». */
 export const HORS_DE_PORTEE = 'le dépassement vient de factures déjà envoyées : aucun jour posé ne le retire';
-const auTarif = (moyen: number): string => `au tarif moyen des missions signées de l’année, ${Math.round(moyen)} € par jour`;
+const auTarif = (moyen: number, pondere: boolean): string => pondere
+  ? `au TJM moyen de l’année, pondéré par tes jours au planning, ${Math.round(moyen)} € par jour`
+  : `au tarif moyen des missions signées de l’année, ${Math.round(moyen)} € par jour`;
+
+/** Le tarif par lequel les jours se comptent : le pondéré s'il existe, la moyenne simple sinon. */
+export function tarifDuCompte(c: Pick<CompteDeJours, 'tjms' | 'tarifPondere'>): { readonly valeur: number; readonly pondere: boolean } | null {
+  if (c.tarifPondere !== undefined && c.tarifPondere !== null && c.tarifPondere > 0) {
+    return { valeur: c.tarifPondere, pondere: true };
+  }
+  const moyen = tarifMoyen(c.tjms);
+  return moyen === null ? null : { valeur: moyen, pondere: false };
+}
 
 /**
  * Combien de jours on peut encore facturer avant le seuil, au tarif moyen des
@@ -97,12 +117,12 @@ const auTarif = (moyen: number): string => `au tarif moyen des missions signées
  * même plafond.
  */
 export function joursFacturablesAvantSeuil(c: CompteDeJours): Resolution<number> {
-  const moyen = tarifMoyen(c.tjms);
-  if (moyen === null) return { statut: 'refuse', motif: SANS_TARIF };
+  const t = tarifDuCompte(c);
+  if (t === null) return { statut: 'refuse', motif: SANS_TARIF };
   return {
     statut: 'hypothese',
-    valeur: Math.max(0, Math.floor((c.seuil - c.dejaCompte) / moyen)),
-    source: auTarif(moyen),
+    valeur: Math.max(0, Math.floor((c.seuil - c.dejaCompte) / t.valeur)),
+    source: auTarif(t.valeur, t.pondere),
     verifieLe: c.aujourdhui,
     depuis: c.mois
   };
@@ -121,16 +141,16 @@ export function joursFacturablesAvantSeuil(c: CompteDeJours): Resolution<number>
  * leur paiement serait tombé en janvier de toute façon.
  */
 export function joursAPoserSousLeSeuil(c: CompteDeJours): Resolution<number> {
-  const moyen = tarifMoyen(c.tjms);
-  if (moyen === null) return { statut: 'refuse', motif: SANS_TARIF };
+  const t = tarifDuCompte(c);
+  if (t === null) return { statut: 'refuse', motif: SANS_TARIF };
   const exces = c.dejaCompte - c.seuil;
   if (c.amovible !== undefined && exces > c.amovible) {
     return { statut: 'refuse', motif: HORS_DE_PORTEE };
   }
   return {
     statut: 'hypothese',
-    valeur: Math.max(0, Math.ceil((c.dejaCompte - c.seuil) / moyen)),
-    source: auTarif(moyen),
+    valeur: Math.max(0, Math.ceil((c.dejaCompte - c.seuil) / t.valeur)),
+    source: auTarif(t.valeur, t.pondere),
     verifieLe: c.aujourdhui,
     depuis: c.mois
   };

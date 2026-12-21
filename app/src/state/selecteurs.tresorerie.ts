@@ -24,7 +24,7 @@ import { versementRestantDuMois } from '../domain/calculs/projectionSolde';
 import { type Franchissement, franchissementPrevu } from '../domain/calculs/allure';
 import {
   type FranchissementPipeline, franchissementParLePipeline, joursAPoserSousLeSeuil, joursFacturablesAvantSeuil,
-  tarifMoyen
+  tarifDuCompte
 } from '../domain/calculs/seuilsPipeline';
 import { plafondMicro } from '../domain/bareme/plafonds';
 import type { Faits, Mission } from './schema';
@@ -34,6 +34,7 @@ import { impotAMettreDeCote, remunerationDuMois } from './selecteurs.flux';
 import { moisDeclares } from '../domain/calculs/declarations.declarees';
 import { type EtatProjection, type EtatSeuils, depensesPayeesDuMois, etatArgent, etatProjection } from './selecteurs.argent';
 import { encaissementsAttendusDetailles, finDuMoisISO } from './selecteurs.pipeline';
+import { tarifDesContrats } from './selecteurs.activite';
 import { facturesSuivies } from './selecteurs.suivi';
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -599,6 +600,8 @@ export interface SeuilsDeLAnnee {
   readonly projete: Euros;
   /** Le tarif moyen des missions signées de l'année, par lequel les jours se comptent. */
   readonly tjms: readonly Euros[];
+  /** Le TJM moyen de l'année, pondéré par les jours au planning ; `null` sans planning. */
+  readonly tarifPondere: Euros | null;
   readonly lignes: readonly SeuilDeLAnnee[];
 }
 
@@ -627,14 +630,15 @@ export function seuilsDeLAnnee(faits: Faits, maintenant: Date = new Date()): Seu
     .filter((m) => (m.statut === 'active' || m.statut === 'terminee')
       && (m.debut === null || m.debut <= finAnnee) && (m.fin === null || m.fin >= debut))
     .map((m) => m.tjm);
+  const tarifPondere = tarifDesContrats(faits, annee);
   const encaisse = etat.seuils.caEncaisse;
   const projete = euros(encaisse + attendus.reduce((t, a) => t + a.montant, 0));
   const ligne = (nom: SeuilDeLAnnee['nom'], seuil: Euros): SeuilDeLAnnee => ({
     nom, seuil, encaisse,
     parLePipeline: franchissementParLePipeline(encaisse, seuil, attendus),
     auRythme: franchissementPrevu(encaisse, seuil, aujourdhui),
-    joursFacturables: joursFacturablesAvantSeuil({ seuil, dejaCompte: projete, tjms, mois: m0, aujourdhui }),
-    joursAPoser: joursAPoserSousLeSeuil({ seuil, dejaCompte: projete, tjms, mois: m0, aujourdhui, amovible: somme(planning) })
+    joursFacturables: joursFacturablesAvantSeuil({ seuil, dejaCompte: projete, tjms, tarifPondere, mois: m0, aujourdhui }),
+    joursAPoser: joursAPoserSousLeSeuil({ seuil, dejaCompte: projete, tjms, tarifPondere, mois: m0, aujourdhui, amovible: somme(planning) })
   });
   const { plafondMicro, franchiseTva } = etat.seuils;
   return {
@@ -644,6 +648,7 @@ export function seuilsDeLAnnee(faits: Faits, maintenant: Date = new Date()): Seu
     attenduPlanning: somme(planning),
     projete,
     tjms,
+    tarifPondere,
     lignes: [
       ...(plafondMicro.statut === 'refuse' ? [] : [ligne('plafond', plafondMicro.valeur)]),
       ...(franchiseTva.statut === 'refuse' ? [] : [
@@ -736,7 +741,7 @@ export function plafondDeLAnnee(
       projete: s.projete,
       joursFacturables: ligne.joursFacturables,
       joursAPoser: ligne.joursAPoser,
-      tarifMoyen: (() => { const t = tarifMoyen(s.tjms); return t === null ? null : euros(Math.round(t)); })(),
+      tarifMoyen: (() => { const t = tarifDuCompte(s); return t === null ? null : euros(Math.round(t.valeur)); })(),
       anneePrecedente,
       alerte
     }

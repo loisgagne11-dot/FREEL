@@ -273,7 +273,7 @@ describe('les seuils de l’année', () => {
    * plafond se lit dans la Trésorerie et dans l'Analyse. Deux calculs
    * finissent par ne pas tomber d'accord — ils l'ont fait : 122 et 83.
    */
-  it('donnent à l’Analyse le même plafond, les mêmes jours — démonstration : 83 jours', () => {
+  it('donnent à l’Analyse le même plafond, les mêmes jours — démonstration : 82 jours au TJM pondéré (lot 78)', () => {
     for (const [faits, quand] of [[DEMO, MAINTENANT], [ESSAI, new Date(2026, 11, 15, 12)]] as const) {
       const tresorerie = seuilsDeLAnnee(faits, quand).lignes.find((l) => l.nom === 'plafond');
       const analyse = valeurPubliee(plafondDeLAnnee(faits, quand));
@@ -281,7 +281,7 @@ describe('les seuils de l’année', () => {
       expect(analyse.plafond).toBe(tresorerie?.seuil);
     }
     const demo = valeurPubliee(plafondDeLAnnee(DEMO, MAINTENANT));
-    expect(demo.joursFacturables.statut !== 'refuse' && demo.joursFacturables.valeur).toBe(83);
+    expect(demo.joursFacturables.statut !== 'refuse' && demo.joursFacturables.valeur).toBe(82);
     expect([demo.encaisse, demo.attenduFactures, demo.attenduPlanning, demo.projete]).toEqual([22_720, 6_010, 13_360, 42_090]);
   });
 
