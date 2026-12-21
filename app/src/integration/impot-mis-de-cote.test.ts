@@ -20,7 +20,8 @@ import { chargerJeu, le } from '../test/jeu-d-essai';
 const MAINTENANT = le(2026, 12, 15);
 const virementImpot = (id: string, date: string, montant: number): MouvementBancaire => ({
   id, date: dateISO(date), libelle: 'VIR VERS COMPTE PERSONNEL DEMO', montant: euros(-montant),
-  rapprocheAvec: null, sansContrepartie: 'impot', ignoree: false
+  rapprocheAvec: null, sansContrepartie: 'remuneration', ignoree: false,
+  impot: { montant: euros(montant), exercice: Number(date.slice(0, 4)) }
 });
 const avec = (faits: Faits, ...mv: MouvementBancaire[]): Faits =>
   ({ ...faits, mouvementsBancaires: [...faits.mouvementsBancaires, ...mv] });

@@ -11,6 +11,7 @@ import {
 } from '../../state/ecritures.compte';
 import { Montant } from '../components/Montant';
 import { Sheet } from '../components/Sheet';
+import { PartImpotDite, VirementAvecImpot } from '../components/VirementAvecImpot';
 import { AvertirEcheance } from '../components/AvertirEcheance';
 import { dateCourte, eur } from '../format';
 import { moisEtAnnee } from './Tresorerie.lecture';
@@ -41,6 +42,12 @@ export function DetailDuMois({ m, onFermer }: { readonly m: Mois; readonly onFer
   // Le débit dont on demande s'il n'est pas l'échéance de même montant.
   const [enSuspens, setEnSuspens] = useState<{ readonly id: string; readonly classer: () => void } | null>(null);
   const [refus, setRefus] = useState<string | null>(null);
+  // La ligne dont on saisit la part d'impôt, comptée ou à trancher.
+  const [avecImpot, setAvecImpot] = useState<string | null>(null);
+  const formulaire = (id: string) => {
+    const mouvement = faits.mouvementsBancaires.find((mv) => mv.id === id);
+    return mouvement === undefined ? null : <VirementAvecImpot mouvement={mouvement} onFini={() => setAvecImpot(null)} />;
+  };
   const nom = moisEtAnnee(m);
 
   const versementAMoi = (id: string): void => {
@@ -66,16 +73,26 @@ export function DetailDuMois({ m, onFermer }: { readonly m: Mois; readonly onFer
                   <li key={v.id} className={st.ligne}>
                     <span className={st.libelle}>
                       {v.libelle === '' ? 'Versement à moi' : v.libelle}
-                      <small>{v.origine === 'releve' ? 'Ton relevé' : 'Saisi à la main'} · {dateCourte(v.date)}</small>
+                      <small>
+                        {v.origine === 'releve' ? 'Ton relevé' : 'Saisi à la main'} · {dateCourte(v.date)}
+                        {v.impot !== null && <> · en plus, <PartImpotDite part={v.impot} /></>}
+                      </small>
                     </span>
                     <b><Montant>{eur(v.montant)}</Montant></b>
-                    <span className={st.gestes}>
+                    {avecImpot === v.id ? formulaire(v.id) : <span className={st.gestes}>
                       {v.origine === 'releve' ? (
-                        <button type="button" className={st.discret}
-                          aria-label={`Ce n’est pas un versement — ligne du ${dateCourte(v.date)}`}
-                          onClick={() => marquerSansContrepartie(v.id, null)}>
-                          Ce n’est pas un versement
-                        </button>
+                        <>
+                          <button type="button" className={st.discret}
+                            aria-label={`${v.impot === null ? 'Il comprend de l’impôt' : 'Changer la part d’impôt'} — ligne du ${dateCourte(v.date)}`}
+                            onClick={() => setAvecImpot(v.id)}>
+                            {v.impot === null ? 'Il comprend de l’impôt' : 'Changer la part d’impôt'}
+                          </button>
+                          <button type="button" className={st.discret}
+                            aria-label={`Ce n’est pas un versement — ligne du ${dateCourte(v.date)}`}
+                            onClick={() => marquerSansContrepartie(v.id, null)}>
+                            Ce n’est pas un versement
+                          </button>
+                        </>
                       ) : (
                         <button type="button" className={st.discret}
                           aria-label={`Retirer la saisie du ${dateCourte(v.date)}`}
@@ -83,7 +100,7 @@ export function DetailDuMois({ m, onFermer }: { readonly m: Mois; readonly onFer
                           Retirer
                         </button>
                       )}
-                    </span>
+                    </span>}
                   </li>
                 ))}
               </ul>
@@ -155,7 +172,7 @@ export function DetailDuMois({ m, onFermer }: { readonly m: Mois; readonly onFer
                           onQuandMeme={() => { enSuspens.classer(); setEnSuspens(null); }}
                           onAnnuler={() => setEnSuspens(null)}
                         />
-                      ) : (
+                      ) : avecImpot === d.id ? formulaire(d.id) : (
                         <span className={st.gestes}>
                           <button type="button" className={st.geste}
                             aria-label={`C’est un versement à moi — ${precision}`}
@@ -163,9 +180,9 @@ export function DetailDuMois({ m, onFermer }: { readonly m: Mois; readonly onFer
                             C’est un versement à moi
                           </button>
                           <button type="button" className={st.geste}
-                            aria-label={`Mis de côté pour l’impôt — ${precision}`}
-                            onClick={() => saufEcheance(() => marquerSansContrepartie(d.id, 'impot'))}>
-                            Mis de côté pour l’impôt
+                            aria-label={`Versement à moi, impôt compris — ${precision}`}
+                            onClick={() => saufEcheance(() => setAvecImpot(d.id))}>
+                            Versement à moi, impôt compris
                           </button>
                         </span>
                       )}

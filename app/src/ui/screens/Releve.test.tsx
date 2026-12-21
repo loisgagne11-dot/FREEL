@@ -1,7 +1,7 @@
 /** @vitest-environment jsdom */
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { dateISO, euros, ratio } from '../../domain/types';
 import { type Depense, type Faits, faitsVides } from '../../state/schema';
@@ -298,24 +298,48 @@ describe('rémunération versée', () => {
 });
 
 /**
- * MIS DE CÔTÉ POUR L'IMPÔT (lot 35, décision 17) : un virement vers le compte
- * personnel pour payer l'impôt sur le revenu, qui s'y règle. Ni rémunération,
- * ni « sans contrepartie » quelconque : il solde la provision d'impôt.
+ * UN VIREMENT QUI COMPREND DE L'IMPÔT (décision 41) : une part pour soi, une
+ * part pour le fisc, sur la même ligne.
  */
-describe('mis de côté pour l’impôt', () => {
-  it('se nomme sur un débit, et se lit sur la ligne', async () => {
+describe('un virement qui comprend de l’impôt', () => {
+  const ligne = () => useFaits.getState().faits.mouvementsBancaires.find((m) => m.montant === -120);
+  const ouvrir = async () => {
     render(<Releve />);
-    const utilisateur = await importer();
-    await utilisateur.click(screen.getAllByRole('button', { name: 'Mis de côté pour l’impôt' })[0]!);
-    expect(useFaits.getState().faits.mouvementsBancaires
-      .some((m) => m.sansContrepartie === 'impot')).toBe(true);
-    expect(screen.getAllByText('Mis de côté pour l’impôt').length).toBeGreaterThan(0);
+    const u = await importer();
+    const li = screen.getByText('PRLV ABONNEMENT').closest('li') as HTMLElement;
+    await u.click(within(li).getByRole('button', { name: 'Versement à moi, impôt compris' }));
+    return { u, li };
+  };
+
+  it('se saisit en part et en année, et se lit sur la ligne', async () => {
+    const { u, li } = await ouvrir();
+    await u.type(within(li).getByLabelText('Part pour l’impôt'), '20');
+    await u.selectOptions(within(li).getByLabelText('Impôt sur les revenus de'), '2025');
+    await u.click(within(li).getByRole('button', { name: 'Enregistrer' }));
+    expect(ligne()).toMatchObject({ sansContrepartie: 'remuneration', impot: { montant: 20, exercice: 2025 } });
+    expect(li.textContent?.replace(/[\u00a0\u202f]/gu, ' ')).toMatch(/Pour toi 100 €, et 20 € d’impôt \(revenus de 2025\)/u);
+    expect(within(li).getByRole('button', { name: 'Changer la part d’impôt' })).toBeTruthy();
+  });
+
+  it.each(['0', '121', 'abc'])('refuse une part de « %s » sur 120 €', async (saisie) => {
+    const { u, li } = await ouvrir();
+    await u.type(within(li).getByLabelText('Part pour l’impôt'), saisie);
+    expect((within(li).getByRole('button', { name: 'Enregistrer' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(ligne()?.sansContrepartie).toBeNull();
+  });
+
+  it('reprise, la ligne perd sa part', async () => {
+    const { u, li } = await ouvrir();
+    await u.type(within(li).getByLabelText('Part pour l’impôt'), '20');
+    await u.click(within(li).getByRole('button', { name: 'Enregistrer' }));
+    await u.click(within(li).getByRole('button', { name: 'Reprendre' }));
+    expect(ligne()).toMatchObject({ sansContrepartie: null, impot: null });
   });
 
   it('n’est pas proposé sur un crédit', async () => {
     render(<Releve />);
     await importer(['Date;Libellé;Montant', '15/07/2026;VIR RECU CLIENT;+4200,00'].join('\n'));
-    expect(screen.queryByRole('button', { name: 'Mis de côté pour l’impôt' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Versement à moi, impôt compris' })).toBeNull();
   });
 });
 
@@ -342,7 +366,7 @@ describe('un débit du montant d’une échéance', () => {
     expect(mv()?.rapprocheAvec).toBe('ech-1');
   });
 
-  it.each(['Sans contrepartie', 'Rémunération que je me suis versée', 'Mis de côté pour l’impôt'])(
+  it.each(['Sans contrepartie', 'Rémunération que je me suis versée', 'Versement à moi, impôt compris'])(
     '« %s » avertit avant d’écrire', async (nom) => {
       semer({ echeances: [urssaf()], mouvementsBancaires: [ligne()] });
       render(<Releve />);

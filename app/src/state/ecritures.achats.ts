@@ -1,4 +1,5 @@
-import type { MotifSansContrepartie } from '../domain/calculs/banque';
+import type { MotifSansContrepartie, PartImpot } from '../domain/calculs/banque';
+import { partImpotTient } from '../domain/calculs/banque.virement';
 import { compteDeDepense, comptesDesRapprochements, libelleCompteValide } from '../domain/calculs/comptes';
 import type { EtatRapprochement } from '../domain/calculs/depenses';
 import { validerPaiement } from '../domain/calculs/paiement';
@@ -208,7 +209,7 @@ export function rapprocherMouvement(mouvementId: string, ecritureId: string | nu
     echeances,
     mouvementsBancaires: actuel.mouvementsBancaires.map((m) =>
       (m.id === mouvementId
-        ? { ...m, rapprocheAvec: ecritureId, sansContrepartie: null, ignoree: false } : m))
+        ? { ...m, rapprocheAvec: ecritureId, sansContrepartie: null, impot: null, ignoree: false } : m))
   });
   return null;
 }
@@ -221,12 +222,30 @@ export function rapprocherMouvement(mouvementId: string, ecritureId: string | nu
  * mois-ci ».
  */
 export function marquerSansContrepartie(mouvementId: string, motif: MotifSansContrepartie | null): void {
+  classer(mouvementId, motif, null);
+}
+
+/**
+ * Un virement vers le compte personnel qui comprend de l'impôt : la part et
+ * l'année de revenus qu'elle règle. Rend `false`, sans rien écrire, si la part
+ * dépasse le virement ou si l'année n'est ni la sienne ni la précédente.
+ */
+export function classerVirementAvecImpot(mouvementId: string, part: PartImpot): boolean {
+  const ligne = faitsCourants().mouvementsBancaires.find((m) => m.id === mouvementId);
+  if (ligne === undefined || !partImpotTient(ligne, part)) return false;
+  classer(mouvementId, 'remuneration', part);
+  return true;
+}
+
+/* La part suit le classement : gardée sur une ligne reprise, elle reviendrait
+   toute seule le jour où la ligne redevient un versement. */
+function classer(mouvementId: string, motif: MotifSansContrepartie | null, impot: PartImpot | null): void {
   const actuel = faitsCourants();
   ecrireFaits({
     ...actuel,
     mouvementsBancaires: actuel.mouvementsBancaires.map((m) =>
       (m.id === mouvementId
-        ? { ...m, sansContrepartie: motif, rapprocheAvec: null, ignoree: false } : m))
+        ? { ...m, sansContrepartie: motif, impot, rapprocheAvec: null, ignoree: false } : m))
   });
 }
 
@@ -245,7 +264,7 @@ export function ignorerMouvement(mouvementId: string, ignoree: boolean): void {
     ...actuel,
     mouvementsBancaires: actuel.mouvementsBancaires.map((m) =>
       (m.id === mouvementId
-        ? { ...m, ignoree, rapprocheAvec: null, sansContrepartie: null } : m))
+        ? { ...m, ignoree, rapprocheAvec: null, sansContrepartie: null, impot: null } : m))
   });
 }
 

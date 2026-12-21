@@ -164,8 +164,12 @@ describe('le détail d’un mois de rémunération', () => {
     const detail = await ouvrirMars();
     // Le libellé d'un tiers se lit en texte, jamais en balises.
     expect(within(detail).getByText('VIR <b>PERSO</b>')).toBeTruthy();
-    fireEvent.click(within(detail).getByRole('button', { name: /^Mis de côté pour l’impôt/ }));
-    expect(useFaits.getState().faits.mouvementsBancaires[0]?.sansContrepartie).toBe('impot');
+    fireEvent.click(within(detail).getByRole('button', { name: /^Versement à moi, impôt compris/ }));
+    expect(useFaits.getState().faits.mouvementsBancaires[0]?.sansContrepartie).toBeNull();
+    fireEvent.change(within(detail).getByLabelText('Part pour l’impôt'), { target: { value: '200' } });
+    fireEvent.click(within(detail).getByRole('button', { name: 'Enregistrer' }));
+    expect(useFaits.getState().faits.mouvementsBancaires[0]).toMatchObject({ sansContrepartie: 'remuneration', impot: { montant: 200, exercice: 2026 } });
+    expect(within(detail).getByText(/en plus,.*d’impôt \(revenus de 2026\)/u)).toBeTruthy();
   });
 
   /*
