@@ -161,7 +161,7 @@ du compte avant tout nouveau changement de schéma, le reste avant l'ouverture.
 synchronisation en temps réel du lot 42 ; l'onglet « Compte pro & banque » du
 lot 43 (la banque passe sous Trésorerie au lot 51).
 
-### Lot 79 — Le flux du mois (à faire)
+### Lot 79 — Le flux du mois (21/12)
 
 #### État de reprise (21/12, soir) — à lire en premier par la session qui reprend
 
@@ -206,7 +206,9 @@ relire en local.
 | **La tête du flux du mois** : la colonne de droite de la Trésorerie titrait « Dû · 20 945 € » en décembre, dont 20 731 € qui ne tombent qu'en 2027. Elle dit « À payer ce mois-ci · 214 € » — les lignes qu'elle montre, retards compris —, puis « déjà payé » et « 20 731 € à payer plus tard » : le dû entier reste à l'écran (le garde-fou du « 0 € de sorties » sans échéance saisie tient). Le mois se lit sur les lignes, pas sur « dû − à provisionner » : le constaté n'a pas de borne, une échéance de janvier saisie serait restée dans décembre. `docs/GLOSSAIRE.md` : « À payer ce mois-ci », « À payer plus tard » | ✅ testé (sélecteur, carte, jeu d'essai) ; deux mutations tombent (le dû entier remis en tête ; « dû − à provisionner ») |
 | **La légende TTC** : le flux mois par mois et la courbe du solde de la Trésorerie (et le flux de l'année d'Analyse › rémunération, même composant) disent « montants TTC, TVA comprise » — la règle des graphes du glossaire | ✅ testé |
 | **Le jeu de `verifier-confidentialite` a un planning** (trou du lot 77) : sans lui, la carte du CA cible s'abstenait et sa jauge échappait au lexique. Un témoin par écran (`TEMOINS`) exige qu'elle se rende : « Pour te verser » sur `#/activite/analyse` | ✅ la mutation (planning hors de l'année) fait tomber le témoin |
-| Reste : l'Analyse en trois sections (planche au propriétaire d'abord) ; l'alerte de suite de numérotation pour les factures émises ailleurs (à préciser : le livre signale déjà trous et doublons) | ◻ |
+| Vu aux captures (jeu d'essai, bureau et 390 px) : la carte du flux, « 214 € », « 150 € déjà payé · 20 731 € à payer plus tard » ; à 390 px, « MOIS- / CI » se coupait au trait d'union — insécable désormais ; la légende TTC sous le flux mois par mois | ✅ |
+| `npm run verifier` vert (288 fichiers, 4 458 tests) ; trois mutations, toutes tuées ; budgets inchangés (entrée 73,5 / 80 Ko, écran différé le plus lourd 39,3 / 40 Ko) | ✅ |
+| Passe au lot 80 : l'Analyse en trois sections (planche au propriétaire d'abord) ; l'alerte de suite de numérotation pour les factures émises ailleurs (à préciser : le livre signale déjà trous et doublons) | → 80 |
 
 ### Lot 78 — Un chiffre, une règle (21/12)
 
