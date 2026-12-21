@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useMemo } from 'react';
 import type { SujetATraiter } from '../../domain/calculs/aTraiter';
 import { formuler } from '../../domain/calculs/aTraiter.libelles';
+import { rangDUrgence } from '../../domain/calculs/aTraiter.urgence';
 import type { Mois } from '../../domain/types';
 import { encoursParAnciennete } from '../../state/selecteurs.analyse';
 import { useFaits } from '../../state/store';
@@ -97,24 +98,23 @@ export function ATraiter(
 /** Ce que « À faire » montre sans dépliage : les trois plus urgentes. */
 const LIGNES_VISIBLES = 3;
 
-const RANG: Readonly<Record<SujetATraiter['gravite'], number>> = { retard: 0, a_faire: 1, information: 2 };
-
 /**
- * Les lignes d'« À faire », la plus urgente d'abord : l'encours en retard avec
- * les retards, le passage à la TVA prévu avec ce qui est à faire, un encours
- * sans retard avec l'information. Le tri est stable : à gravité égale, l'ordre
- * des sujets (`aTraiter`) est gardé.
+ * Les lignes d'« À faire », la plus urgente d'abord (`rangDUrgence`) : l'encours
+ * en retard avec les retards, le passage à la TVA prévu avec ce qui est à faire
+ * — après une échéance de la semaine —, un encours sans retard avec
+ * l'information. Le tri est stable : à rang égal, l'ordre des sujets
+ * (`aTraiter`) est gardé.
  */
 function lignesParUrgence(l: ReturnType<typeof lignesDuAFaire>): readonly { readonly rang: number; readonly element: ReactNode }[] {
   const lignes: { readonly rang: number; readonly element: ReactNode }[] = [];
   if (l.encours !== null) {
     const enRetard = l.encours.some((x) => x.anciennete !== 'non_echue' && x.nombre > 0);
-    lignes.push({ rang: enRetard ? 0 : 2, element: <LigneEncours key="encours" encours={l.encours} retard={l.retard} /> });
+    lignes.push({ rang: enRetard ? 0 : 3, element: <LigneEncours key="encours" encours={l.encours} retard={l.retard} /> });
   }
   if (l.passageTvaPrevu !== null) {
-    lignes.push({ rang: 1, element: <LignePassageTva key="passage-tva" mois={l.passageTvaPrevu} /> });
+    lignes.push({ rang: 2, element: <LignePassageTva key="passage-tva" mois={l.passageTvaPrevu} /> });
   }
-  for (const s of l.sujets) lignes.push({ rang: RANG[s.gravite], element: <Sujet key={s.id} sujet={s} /> });
+  for (const s of l.sujets) lignes.push({ rang: rangDUrgence(s), element: <Sujet key={s.id} sujet={s} /> });
   return lignes.map((x, i) => ({ ...x, i })).sort((a, b) => a.rang - b.rang || a.i - b.i);
 }
 

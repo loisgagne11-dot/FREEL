@@ -583,6 +583,15 @@ describe('le facturé de l’audit ponctuel', () => {
   });
 });
 
+// La CFE du 15 décembre était cinquième, donc repliée au Pilote, le jour où
+// elle est due (lot 80). Le Pilote montre trois lignes.
+it('met la CFE parmi les trois premières choses à faire le jour où elle est due', () => {
+  const ids = aTraiter(jeu, le(2026, 12, 15)).map((s) => s.id);
+  const cfe = ids.findIndex((id) => id.startsWith('echeance-') && id.includes('cfe'));
+  expect(cfe).toBeGreaterThanOrEqual(0);
+  expect(cfe).toBeLessThan(3);
+});
+
 describe('le flux du mois à la date de référence', () => {
   it('range l’avoir en moins dans l’encaissé de novembre', () => {
     const faits = faitsAu(jeu, le(2026, 11, 30));

@@ -2217,3 +2217,10 @@ Notes pour le prochain contrôleur : la scène `tvaFixee` (et `declarerRefus`) t
 |---|---|---|
 | Trésorerie › Le flux du mois | La colonne de droite titre « À payer ce mois-ci » (214 € au jeu d'essai) au lieu de « Dû » (20 945 €) ; la note dit « déjà payé » et « à payer plus tard », somme de ses lignes ; une ligne « Échéances des mois suivants » (pastille « à venir », vers l'échéancier) quand une échéance est saisie après le mois ; la bulle borne au mois | — (aucune maquette ne dessine la carte ; mots du glossaire) |
 | Trésorerie › flux mois par mois, courbe du solde ; Analyse › rémunération | Un dernier élément de légende : « montants TTC, TVA comprise » | — (règle des graphes) |
+
+
+## 21/12 — Lot 80, la liste de fin d'année (en cours)
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Pilote › À faire | Une échéance des sept prochains jours passe juste après les retards : au jeu d'essai du 15/12, la CFE est troisième, en vue, au lieu de cinquième et repliée | — (règle de l'audit du 19/12, « la plus urgente d'abord ») |

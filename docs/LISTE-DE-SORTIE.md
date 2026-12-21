@@ -189,6 +189,13 @@ seulement les vérificateurs ; `verifier-confidentialite` a désormais un
 planning et un témoin par écran (`TEMOINS`). Les captures de
 `docs/design/captures-app/` ne sont pas suivies par git.
 
+#### Le lot
+
+| Ligne | État |
+|---|---|
+| **La planche de la liste de fin d'année** : `docs/design/direction/fin-d-annee.html` — CFE (son état), factures en attente (2026 ou 2027, à l'encaissement), PER, options et leurs dates ; chaque règle citée. Écarté : la périodicité URSSAF, l'Urssaf et service-public donnent deux dates | ◻ soumise au propriétaire le 21/12 ; **rien ne se code à l'écran sans son accord** |
+| **« À faire », la plus urgente d'abord, pour de vrai** : le 15 décembre, « CFE 2026 · Aujourd'hui · Payer » était cinquième et repliée au Pilote, derrière « Plafond du régime micro proche », qui n'a pas de date — à gravité égale, le tri gardait l'ordre du code. Une échéance de la semaine (sept jours, aujourd'hui compris) passe après les retards et devant le reste, la plus proche d'abord. Une seule règle, `aTraiter.urgence.ts`, pour la liste et pour la carte du Pilote, qui en avait chacune une | ✅ testé ; cinq mutations tombent |
+
 ### Lot 79 — Le flux du mois (21/12)
 
 | Ligne | État |
