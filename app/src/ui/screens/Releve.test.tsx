@@ -367,6 +367,6 @@ describe('un débit du montant d’une échéance', () => {
   it('signale la ligne déjà classée qui compte en double', () => {
     semer({ echeances: [urssaf({ payeeLe: dateISO('2026-07-31') })], mouvementsBancaires: [ligne({ sansContrepartie: 'autre' })] });
     render(<Releve />);
-    expect(screen.getByText(/si c’est elle, elle compte deux/)).toBeTruthy();
+    expect(screen.getByText(/Si c’est elle, elle compte deux/)).toBeTruthy();
   });
 });

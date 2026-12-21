@@ -328,7 +328,7 @@ function PhraseDuMois({ m }: { readonly m: MoisDeTresorerie }) {
             : a.aClasser.nombre === 0 && 'Rien n’est sorti.'}{' '}
           {a.aClasser.nombre > 0 && (
             <>
-              <a className={tr.lien} href="#/tresorerie/releve">{debitsAClasser(a.aClasser.nombre)}</a>,{' '}
+              <a className={tr.lienTexte} href="#/tresorerie/releve">{debitsAClasser(a.aClasser.nombre)}</a>,{' '}
               <Montant>{eur(a.aClasser.montant)}</Montant>.{' '}
             </>
           )}
@@ -386,8 +386,8 @@ function DetailDuMois({ m, aujourdhui }: { readonly m: MoisDeTresorerie; readonl
           {a !== null && lignes('Arrivé', arrivees)}
           {/* Un groupe à part, sous l'arrivé : ces débits ne sont dans aucun
               des totaux du tableau, et les y ranger ferait un net qui ne tombe pas. */}
-          {a !== null && a.aClasser.nombre > 0 && lignes('Pas encore compté', [
-            [debitsAClasser(a.aClasser.nombre), -a.aClasser.montant]
+          {a !== null && a.aClasser.nombre > 0 && lignes('À classer', [
+            [`${a.aClasser.nombre} débit${a.aClasser.nombre > 1 ? 's' : ''} du relevé, hors des totaux`, -a.aClasser.montant]
           ])}
           {t !== null && lignes('Attendu', attendues)}
           <tr><td><strong>Net de l’activité</strong></td><td><Montant>{eur(netActivite)}</Montant></td></tr>

@@ -414,8 +414,8 @@ function LigneMouvement(
                 {/* Les lignes classées avant que les échéances soient
                     proposées : rien d'autre ne dit qu'elles comptent en double. */}
                 {echeance !== null && (
-                  <> — même montant que {echeanceDite(echeance)}&nbsp;: si c’est elle, elle compte deux
-                    fois. Reprends la ligne pour l’y rattacher.</>
+                  <> — même montant qu’une échéance ({echeanceDite(echeance)}). Si c’est elle, elle compte deux
+                    fois&nbsp;: reprends la ligne pour l’y rattacher.</>
                 )}
               </span>
               <button
@@ -446,7 +446,7 @@ function LigneMouvement(
             ? (
               <AvertirEcheance
                 echeance={echeance}
-                classes={{ cadre: styles.etat, gestes: styles.actions, geste: styles.action }}
+                classes={{ cadre: styles.avertir, gestes: styles.actions, geste: styles.action }}
                 onPointer={() => rapprocher(mouvement.id, echeance.id)}
                 onQuandMeme={() => { enSuspens(); setEnSuspens(null); }}
                 onAnnuler={() => setEnSuspens(null)}

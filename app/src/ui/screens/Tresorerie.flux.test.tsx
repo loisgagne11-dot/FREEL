@@ -63,7 +63,7 @@ describe('les débits à classer', () => {
   it('le net du mois ne les compte pas', async () => {
     dessinerUn(enAttente(1, 88, 700));
     await userEvent.setup().click(screen.getByRole('button', { name: /Le détail/ }));
-    const ligne = screen.getByRole('cell', { name: '1 débit à classer' }).closest('tr') as HTMLElement;
+    const ligne = screen.getByRole('cell', { name: '1 débit du relevé, hors des totaux' }).closest('tr') as HTMLElement;
     expect(ligne.textContent).toContain(eur(-88));
     expect(screen.getByText('Net du mois').closest('tr')?.textContent).toContain(eur(3_300));
   });

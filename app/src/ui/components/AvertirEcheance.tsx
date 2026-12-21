@@ -1,9 +1,9 @@
 import type { EcritureRapprochable } from '../../domain/calculs/banque';
 import { dateCourte } from '../format';
 
-/** « URSSAF, échéance du 31 juil. » ou « URSSAF, payée le 31 juil. » : ce qui dit si le geste paie aussi. */
+/** « CFE, échéance du 15 déc. » ou « CFE, échéance payée le 15 déc. » : ce qui dit si le geste paie aussi. */
 export const echeanceDite = (e: EcritureRapprochable): string =>
-  `${e.libelle}, ${e.aPayer === true ? 'échéance du' : 'payée le'} ${dateCourte(e.date)}`;
+  `${e.libelle}, échéance ${e.aPayer === true ? 'du' : 'payée le'} ${dateCourte(e.date)}`;
 
 /**
  * Avant de classer autrement un débit qui a le montant d'une échéance.
@@ -26,7 +26,7 @@ export function AvertirEcheance(
 ) {
   return (
     <div className={classes.cadre} role="group" aria-label="Ce débit a le montant d’une échéance">
-      Même montant que {echeanceDite(echeance)}. Classé autrement, il compterait en plus d’elle&nbsp;: deux fois.
+      Même montant qu’une échéance&nbsp;: {echeanceDite(echeance)}. Classé autrement, ce débit compterait deux fois.
       <span className={classes.gestes}>
         <button type="button" className={classes.geste} onClick={onPointer}>C’est cette échéance</button>
         <button type="button" className={classes.geste} onClick={onQuandMeme}>Non, autre chose</button>

@@ -1133,3 +1133,13 @@ Fonction nouvelle : l'ancienne application ne disait pas à un micro-BNC ce que 
 | Décisions du jour (Pilote) | ✅ | Une échéance de la semaine passe devant ce qui n'a pas de date |
 | Comparateur du versement libératoire | ✅ | Ne propose plus une année déjà fermée |
 | Rien de retiré | ✅ | Une carte, un ordre, des dates |
+
+## 21/12 — Lot 81 : un mouvement du compte ne compte qu'une fois
+
+| Fonction | État | Note |
+|---|---|---|
+| Rapprocher un prélèvement de son échéance | 🟢 nouveau | Un geste écrit la date et le montant payés, et le lien ; « Défaire » le reprend. L'ancienne appariait seule, sans trace |
+| Repasser une échéance à payer, la supprimer | 🟢 | La ligne du relevé qui la portait revient à traiter ; elle serait restée rapprochée à rien, et l'argent hors du solde |
+| Rapprocher un encaissement avec TVA | 🟢 corrigé | Le montant cherché était le hors-taxes : aucune facture avec TVA ne se retrouvait |
+| Rapprocher le remboursement d'un avoir | 🟢 nouveau | Il n'avait aucun candidat |
+| Rien de retiré | ✅ | Les cinq gestes du relevé restent |
