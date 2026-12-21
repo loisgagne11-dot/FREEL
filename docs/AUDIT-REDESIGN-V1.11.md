@@ -2201,7 +2201,7 @@ Notes pour le prochain contrôleur : la scène `tvaFixee` (et `declarerRefus`) t
 
 | Écran | Ce qui change à l'écran | Maquette |
 |---|---|---|
-| Analyse › héros | « soit 4 049 € par mois sur les 11 mois entiers (de janvier à novembre : 44 538 €) » au lieu de « 3 694 € par mois, de janvier à décembre, le mois en cours compté entier » | — (règle) |
+| Analyse › héros | « soit 4 049 € par mois sur les 11 mois entiers (de janvier à novembre) » au lieu de « 3 694 € par mois, de janvier à décembre, le mois en cours compté entier » | — (règle) |
 | Analyse › seuil du régime | « au TJM moyen de l'année (484 €) », 8 jours ; « Attendu d'ici le 31 décembre » | — |
 | Analyse › CA cible | La jauge sur les mois entiers ; « Ton objectif, après impôt », « par mois après impôt » | — |
 | Analyse › rémunération | « Capacité moyenne avant impôt » | — |

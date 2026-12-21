@@ -55,7 +55,9 @@ describe('le bénéfice, avant et après impôt', () => {
   it('met le bénéfice avant impôt en tête, l’après-impôt et son par mois dessous, et projette les deux', () => {
     ouvrir();
     const c = heros();
-    expect(texte(c)).toMatch(/Bénéfice avant impôt.*18 577 ?€ ?Après impôt sur le revenu : 18 077 €, soit 3 025 € par mois sur les 5 mois entiers \(de janvier à mai : 15 125 €\)/u);
+    expect(texte(c)).toMatch(/Bénéfice avant impôt.*18 577 ?€ ?Après impôt sur le revenu : 18 077 €, soit 3 025 € par mois sur les 5 mois entiers \(de janvier à mai\)/u);
+    // Le total des mois entiers ne s'écrit pas sous le total à ce jour : une partie plus grande que son tout.
+    expect(texte(c)).not.toMatch(/15 125/u);
     // Lot 78 : la Synthèse dit 3 025 € sur les mêmes mois ; juin entamé compté entier disait 3 013 €.
     expect(texte(c)).not.toMatch(/compté entier/u);
     expect(texte(c)).toMatch(/Projeté au 31 décembre ?≈ 35 000 € ?après impôt sur le revenu ≈ 34 000 €, soit 2 837 € par mois/u);
@@ -74,7 +76,7 @@ describe('le bénéfice, avant et après impôt', () => {
     useFaits.setState({ faits: { ...DEMO, entreprise: { ...DEMO.entreprise, versementLiberatoire: false }, partsFiscales: null } });
     ouvrir();
     const c = heros();
-    expect(texte(c)).toMatch(/18 577 ?€ ?soit 3 107 € par mois sur les 5 mois entiers \(de janvier à mai : 15 533 €\), avant impôt/u);
+    expect(texte(c)).toMatch(/18 577 ?€ ?soit 3 107 € par mois sur les 5 mois entiers \(de janvier à mai\), avant impôt/u);
     expect(texte(c)).not.toMatch(/Après impôt sur le revenu/u);
     expect(texte(c)).toMatch(/◇ Impôt sur le revenu non calculé :/u);
     // Aucun barème ne manque : « un taux n'est pas encore publié » serait faux.

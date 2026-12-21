@@ -248,8 +248,9 @@ function CarteBenefice(
      Sur des mois ENTIERS, comme la Synthèse (lot 78) : le 15 décembre, le
      jeu d'essai divisait 44 324 € par douze (3 694 €), décembre entamé compté
      entier, quand la Synthèse disait 4 049 € sur onze mois — et décembre n'a
-     encore porté que la CFE. Le numérateur s'écrit : il n'est pas le total
-     du dessus, qui court jusqu'à aujourd'hui. */
+     encore porté que la CFE. Le total des mois entiers ne s'écrit pas ici :
+     44 538 € sous 44 324 € faisait une partie plus grande que son tout, le
+     défaut que le lot 72 a retiré de la Synthèse. */
   const entiers = useMemo(
     () => (b.statut === 'refuse' || !enCours ? null : resultatParMoisEntier(faits, b.valeur.du, new Date())),
     [faits, b, enCours]
@@ -260,8 +261,7 @@ function CarteBenefice(
         <>
           soit <b><Montant>{eur(entiers.valeur.parMois)}</Montant></b> par mois sur{' '}
           {entiers.valeur.benefice.mois === 1 ? 'le mois entier' : `les ${entiers.valeur.benefice.mois} mois entiers`}
-          {' '}({deMoisAMois(entiers.valeur.benefice.du, entiers.valeur.benefice.au)}&nbsp;:{' '}
-          <Montant>{eur(entiers.valeur.benefice.composition.benefice)}</Montant>)
+          {' '}({deMoisAMois(entiers.valeur.benefice.du, entiers.valeur.benefice.au)})
         </>
       ))
       : b.valeur.mois <= 1 ? null : (

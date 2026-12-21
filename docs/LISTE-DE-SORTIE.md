@@ -151,7 +151,7 @@ du compte avant tout nouveau changement de schéma, le reste avant l'ouverture.
 | après le lot 74 | 75 | **Le texte qui oriente** (décision 36 ; action 10 et fin de l'action 13 de l'audit du 19/12) : « au planning, dont … faits » au lieu de « travaillés » pour le mois et la semaine en cours ; la semaine en liste au téléphone, au Pilote et dans Activité ; le vocabulaire de la table de l'audit (sans date de fin, à payer plus tard, résultat net après impôt, payer la TVA moi-même, mois de ton besoin) ; un sous-titre qui oriente au plan de charge | ✅ 19/12 — #424, fusionnée par le propriétaire ; branche `-lot75`, après #423. **Soumise au propriétaire sur captures** : deux propositions de l'audit corrigées, dites plus bas |
 | après le lot 75 | 76 | **Activité, ce qui sert** (décision 37) : la carte « Congés » retirée, « + Nouveau › Congés » met le pinceau « Congé » en main ; une bulle pour la grille et son pinceau ; « Le mois en chiffres » sans les jours que l'en-tête dit déjà ; le week-end sans travail resserré ; « Sans date de fin » une seule fois dans les tuiles de Missions | ✅ 19/12 — #425, fusionnée par le propriétaire le 21/12 ; branche `-lot76`, après #424. **Soumise au propriétaire sur captures** |
 | après le lot 76 | 77 | **Les mots justes** (décision 38) : `docs/GLOSSAIRE.md` ; le bénéfice avant impôt en tête, l'après-impôt dessous (Pilote, Analyse, Synthèse, rapport) ; trésorerie de sécurité, carnet de commandes, CFP, TVA due ; l'impôt sur le revenu à part des charges, dans la barre et les équations ; la règle des dépenses dite ; les mots retirés gardés par le vérificateur | ✅ 21/12 — branche `-lot77`, après #425 |
-| après le lot 77 | 78 | **Un chiffre, une règle** (décision 38, action 3 de l'audit du 19/12) : le revenu par mois sur les mois entiers partout ; le TJM moyen pondéré par les jours ; l'impôt du dû relié à celui de l'Analyse ; le projeté à la centaine ; la marge sous le plafond au 31/12 d'abord ; « attendu », « avant impôt », « après impôt » là où un libellé ne disait pas sa règle | ◐ 21/12 — branche de travail, après #426 |
+| après le lot 77 | 78 | **Un chiffre, une règle** (décision 38, action 3 de l'audit du 19/12) : le revenu par mois sur les mois entiers partout ; le TJM moyen pondéré par les jours ; l'impôt du dû relié à celui de l'Analyse ; le projeté à la centaine ; la marge sous le plafond au 31/12 d'abord ; « attendu », « avant impôt », « après impôt » là où un libellé ne disait pas sa règle | ✅ 21/12 — #427, après #426 |
 | après le lot 70 | 72 | **Version banque de la Synthèse** (décision 35) : une page A4 qui parle comme un banquier, à côté de la Synthèse ; correction du « dont » de la carte « Il te reste » | ✅ 19/12 — #421, fusionnée le 19/12 : `selecteurs.synthese.banque` (revenu retenu en deux lectures, capacité d'emprunt, planning lu sur la rangée de l'onglet Missions), `dureeMaxHcsf` (25 ans, hypothèse), écran `#/synthese/banque` chargé à la demande (31,3 / 40 Ko). **Écran sans planche : à valider par le propriétaire sur les captures** |
 
 **Sortis du plan le 12/11** : le lot 36 (ses lignes sont reprises par les lots
@@ -159,6 +159,38 @@ du compte avant tout nouveau changement de schéma, le reste avant l'ouverture.
 « À faire » du lot 52) ; le harnais différentiel du lot 45 ; la
 synchronisation en temps réel du lot 42 ; l'onglet « Compte pro & banque » du
 lot 43 (la banque passe sous Trésorerie au lot 51).
+
+### Lot 79 — Le flux du mois (à faire)
+
+#### État de reprise (21/12, soir) — à lire en premier par la session qui reprend
+
+**Fait.** Lot 77 fini (#426 : une fuite de « résultat net » trouvée en relisant
+le texte des écrans sur le jeu d'essai, corrigée en 9/9) ; lot 78 fini (#427,
+branche de travail `claude/inspiring-darwin-g9lsy8`). **À fusionner dans
+l'ordre : #426, puis #427.**
+
+**Question ouverte au propriétaire** : le bénéfice avant impôt en tête,
+l'après-impôt dessous (réponse donnée le 21/12 à sa question, pas encore
+confirmée par lui) — ou l'inverse ; l'échange tient en un changement.
+
+**Proposé, sans réponse** : une liste de fin d'année visible en décembre
+(versement PER avant le 31/12 ; une facture de décembre encaissée en janvier
+compte pour l'année suivante — elle touche la marge sous le plafond ; CFE
+réglée ; options de l'année suivante et leurs dates).
+
+**Lot suivant (faux avant laid)** : la carte « Le flux du mois » de la
+Trésorerie additionne sous « Dû · 20 945 € » de décembre les 20 731 € « à
+payer plus tard » (URSSAF, TVA, impôt jusqu'en septembre 2027) : la somme de
+tête ne doit compter que ce qui sort ce mois-ci. Puis la légende TTC des
+graphes de trésorerie ; l'Analyse en trois sections (planche au propriétaire
+d'abord) ; l'alerte de suite de numérotation.
+
+**Pièges.** `verifier-confidentialite` ne balaie que ce que son jeu monte : sans
+planning, la carte CA cible s'abstient et sa fuite lui a échappé — relire aussi
+le texte rendu sur `app/src/test/jeu-d-essai.json` (script Playwright qui vide
+`main.innerText` de chaque écran, `<details>` ouverts). Les captures de
+`docs/design/captures-app/` ne sont pas suivies par git : les regénérer et les
+relire en local.
 
 ### Lot 78 — Un chiffre, une règle (21/12)
 
@@ -170,7 +202,7 @@ et HT/TTC écrits). `docs/GLOSSAIRE.md` porte les nouvelles notions.
 
 | Ligne | État |
 |---|---|
-| **Par mois, sur les mois entiers** : l'Analyse divisait l'année par douze, décembre entamé compté entier (3 694 €), la Synthèse par onze mois entiers (4 049 €). `resultatParMoisEntier` passe dans `selecteurs.analyse` ; le héros et la jauge du CA cible le lisent : « soit 4 049 € par mois sur les 11 mois entiers (de janvier à novembre : 44 538 €) ». Démonstration au 10/06 : 3 013 → 3 025 € (celui de la Synthèse) | ✅ testé ; la mutation (÷ mois de la période) tombe |
+| **Par mois, sur les mois entiers** : l'Analyse divisait l'année par douze, décembre entamé compté entier (3 694 €), la Synthèse par onze mois entiers (4 049 €). `resultatParMoisEntier` passe dans `selecteurs.analyse` ; le héros et la jauge du CA cible le lisent : « soit 4 049 € par mois sur les 11 mois entiers (de janvier à novembre) ». Démonstration au 10/06 : 3 013 → 3 025 € (celui de la Synthèse) | ✅ testé ; la mutation (÷ mois de la période) tombe |
 | **TJM moyen pondéré** : 540 € (moyenne simple des tarifs signés : jours sous les seuils, Trésorerie et Analyse) contre 484 € (pondéré par les jours au planning : CA cible). `tarifDuCompte` prend le pondéré (`tarifDesContrats`), la moyenne simple seulement sans planning, et la source le dit. Jeu d'essai : 7 → 8 jours ; démonstration : 83 → 82 jours | ✅ testé ; la mutation (pondéré ignoré) fait tomber trois tests |
 | **L'impôt relié** : 9 665 € au dû, 10 265 € dans l'Analyse. Le détail du dû fait la soustraction : « 10 265 € sur ce qui est déjà entré […], moins 600 € d'acomptes déjà appelés » | ✅ testé sur le jeu d'essai |
 | **Le projeté à la centaine** dans le tableau de la Synthèse (≈ 59 800 €, ≈ 48 500 €), comme au Pilote et dans l'Analyse | ✅ testé ; une mutation tombe |

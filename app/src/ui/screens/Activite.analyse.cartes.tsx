@@ -410,7 +410,7 @@ function CarteBesoin({ telephone }: { readonly telephone: boolean }) {
         {pourObjectif.statut !== 'refuse' && (
           <li className={st.li}>
             <span className={st.liNom}>TJM pour ton objectif
-              <small>ce qu’il faut pour atteindre <Montant>{eur(pourObjectif.valeur.netParMois)}</Montant> par mois {apresImpot ? 'après' : 'avant'} impôt
+              <small>ce qu’il faut pour atteindre <Montant>{eur(pourObjectif.valeur.netParMois)}</Montant> par mois {j.statut !== 'refuse' && j.valeur.avantImpot ? 'avant' : 'après'} impôt
                 {!telephone && <>, sur les mêmes {formaterJours(pourObjectif.valeur.joursFacturables)} jours facturables</>}</small>
             </span>
             <span className={st.liValeur}>
@@ -419,8 +419,10 @@ function CarteBesoin({ telephone }: { readonly telephone: boolean }) {
           </li>
         )}
         <li className={st.li}>
-          {/* « En net » ne disait pas quoi : l'impôt y est retiré quand il se calcule (lot 78). */}
-          <span className={st.liNom}>Ton objectif, {apresImpot ? 'après' : 'avant'} impôt
+          {/* « En net » ne disait pas quoi : l'impôt y est retiré quand il se calcule (lot 78).
+              Le drapeau est celui des douze mois à venir (`joursNecessaires`),
+              l'horizon de ces deux lignes — pas celui de l'année écoulée. */}
+          <span className={st.liNom}>Ton objectif, {j.statut !== 'refuse' && j.valeur.avantImpot ? 'avant' : 'après'} impôt
             <small>{objectif.statut === 'refuse' ? objectif.motif
               : <><Montant>{eur(objectif.valeur.objectif)}</Montant>
                 {telephone ? ' sur douze mois te laissent, par mois' : ' de chiffre d’affaires sur les douze mois à venir, une fois tout payé : par mois'}</>}</small>
