@@ -2174,3 +2174,11 @@ Notes pour le prochain contrôleur : la scène `tvaFixee` (et `declarerRefus`) t
 | Trésorerie › Le flux du mois | « À payer plus tard, sur tes encaissements · pas encore appelé » | — |
 | Synthèse | « Résultat net après impôt » (carte et tableau sur deux ans) ; « Tu peux te verser · 3,3 mois de ton besoin » dans « Ta solidité » | `synthese` |
 | Factures, Obligations, À faire | Le geste « Payer la TVA moi-même » (bouton, panneau, lien des pièces) ; le montant reste « TVA à ta charge » | `tva-a-ta-charge` — **le mot du geste change** |
+
+## 19/12 — Lot 76, Activité : ce qui sert
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Activité › Plan de charge | La carte « Congés » (pose d'une plage) est retirée — décision 37 ; « + Nouveau › Congés » met le pinceau « Congé » en main ; la bulle « Comment lire et remplir la grille » remplace celle de la grille et celle du pinceau ; le week-end sans travail resserré à une demi-colonne | `activite` — **à soumettre sur captures** |
+| Activité › Le mois en chiffres | Plus de tuile « Jours au planning » (l'en-tête la porte) ; la bulle dit la règle de l'occupation | — |
+| Activité › Missions | Quand aucune mission signée n'a de fin : « 2 missions » au carnet, « Sans date de fin » en fin de visibilité seulement | — |

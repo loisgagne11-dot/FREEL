@@ -1748,3 +1748,10 @@ ne pose que les règles de la lecture bancaire.
 | Total de la semaine, du mois (grille) | `planning.totalRetenu` | « Au planning cette semaine », « Au planning ce mois » |
 | Mois de besoin (Synthèse) | `autonomieMois(versable, besoinMensuel)` | Sa base est dite : « Tu peux te verser · N mois de ton besoin » — pas la réserve |
 | À payer plus tard (flux du mois) | `flux.sorties.aProvisionner` (volet à provisionner : URSSAF, CFP, impôt, CFE au douzième, TVA à reverser, selon le cas) | Aucune liste de natures en dur : elle varie d'un compte à l'autre |
+
+## Lot 76 — Activité, ce qui sert (19/12)
+
+| Nombre lu | Source | Remarque |
+|---|---|---|
+| Jours du mois | `moisEnChiffres().joursTravailles`, au repère de l'en-tête seulement | Le panneau « Le mois en chiffres » ne le redit plus ; il reste écrit sur le dénominateur de l'occupation (« 19,5 / 21 j ouvrés ») |
+| Carnet signé, missions sans fin ni volume | `etatDuCarnet().carnet.signees` | Un nombre de missions plutôt que « Sans date de fin » répété ; la fin de visibilité le dit une fois |
