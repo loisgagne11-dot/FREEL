@@ -270,17 +270,23 @@ export function importerMouvements(
 /* `soldeBancaire` vit dans `banque.solde` : voir l'en-tête de ce module. */
 export { soldeBancaire } from './banque.solde';
 
-/** Une écriture candidate au rapprochement — dépense ou recette. */
+/** Une écriture candidate au rapprochement : dépense, recette, échéance ou saisie du compte. */
 export interface EcritureRapprochable {
   readonly id: string;
   readonly libelle: string;
   /**
-   * Positif pour une dépense ou une recette (le sens est donné par `nature`) ;
-   * SIGNÉ pour un mouvement du compte saisi à la main, qui porte son propre sens.
+   * Ce qui passe sur le compte, TVA comprise. Positif pour une dépense ou une
+   * échéance, qui ne peuvent que sortir ; SIGNÉ pour une recette (un avoir
+   * remboursé sort) et pour un mouvement du compte saisi à la main.
    */
   readonly montant: Euros;
   readonly date: DateISO | null;
-  readonly nature: 'depense' | 'recette' | 'compte';
+  readonly nature: 'depense' | 'recette' | 'echeance' | 'compte';
+  /**
+   * Une échéance pas encore payée : la rapprocher écrit aussi son paiement, et
+   * sa date est celle où elle est DUE, pas celle d'un débit déjà constaté.
+   */
+  readonly aPayer?: boolean;
   /** `true` si elle est déjà rattachée à un mouvement. */
   readonly dejaRapprochee: boolean;
 }
@@ -295,6 +301,16 @@ export interface EcritureRapprochable {
  */
 export const FENETRE_JOURS = 7;
 
+/**
+ * Combien de jours AVANT sa date une échéance impayée peut avoir été débitée.
+ *
+ * Après, aucune limite : un appel d'avril réglé en juin est toujours impayé
+ * dans les faits, et la fenêtre de sept jours le taisait — la ligne finissait
+ * « sans contrepartie » et l'argent comptait deux fois. Avant, un mois : on
+ * paie en avance, mais l'appel de l'an prochain n'a rien à faire là.
+ */
+export const AVANCE_ECHEANCE_JOURS = 31;
+
 export interface Candidats {
   readonly mouvementId: string;
   readonly ecritures: readonly EcritureRapprochable[];
@@ -308,29 +324,42 @@ export interface Candidats {
  * paiement de 1 199,50 € — c'est-à-dire masquerait un écart de règlement, qui
  * est précisément ce qu'un rapprochement doit faire apparaître.
  *
- * Le sens, lui, n'est pas négociable : un débit ne peut correspondre qu'à une
- * dépense, un crédit qu'à une recette. Seul le mouvement du compte saisi à la
- * main échappe à cette règle : il est signé, et c'est son signe qui doit
- * correspondre. Sans lui, des frais saisis puis retrouvés sur le relevé se
- * comptaient deux fois dès que la ligne était classée « sans contrepartie » —
- * seul recours qu'on lui offrait.
+ * Le sens, lui, n'est pas négociable : une dépense ou une échéance ne règle
+ * qu'un débit. Une recette et une saisie du compte sont signées, et c'est leur
+ * signe qui doit correspondre : un avoir de −1 800 € se retrouve sur le
+ * remboursement de 1 800 €, jamais sur un encaissement.
+ *
+ * Ce qui manque à cette liste se compte deux fois, parce que le seul recours
+ * offert est alors « sans contrepartie ». Les échéances y manquaient : 2 000 €
+ * d'URSSAF pointés payés, et leur prélèvement classé faute de mieux, faisaient
+ * tomber un solde de 10 000 € à 6 000 € au lieu de 8 000 €.
  */
 export function candidatsPour(
   mouvement: MouvementBancaire,
   ecritures: readonly EcritureRapprochable[],
   fenetreJours: number = FENETRE_JOURS
 ): readonly EcritureRapprochable[] {
-  if (!estATraiter(mouvement)) return [];
+  return estATraiter(mouvement) ? correspondances(mouvement, ecritures, fenetreJours) : [];
+}
 
-  const natureAttendue = mouvement.montant < 0 ? 'depense' : 'recette';
-  const cible = Math.abs(mouvement.montant);
+/** Ce que l'écriture fait au compte, signé comme une ligne de relevé. */
+const surLeCompte = (e: EcritureRapprochable): number =>
+  (e.nature === 'depense' || e.nature === 'echeance' ? -e.montant : e.montant);
 
+function dansLaFenetre(e: EcritureRapprochable, date: DateISO, fenetreJours: number): boolean {
+  if (e.date === null) return true;
+  if (e.aPayer === true) return joursEntre(date, e.date) <= AVANCE_ECHEANCE_JOURS;
+  return Math.abs(joursEntre(e.date, date)) <= fenetreJours;
+}
+
+/** Même montant, même sens, dates voisines — que la ligne soit déjà classée ou non. */
+function correspondances(
+  mouvement: MouvementBancaire, ecritures: readonly EcritureRapprochable[], fenetreJours: number
+): readonly EcritureRapprochable[] {
   return ecritures
     .filter((e) => !e.dejaRapprochee)
-    .filter((e) => (e.nature === 'compte'
-      ? Math.abs(e.montant - mouvement.montant) < 0.005
-      : e.nature === natureAttendue && Math.abs(e.montant - cible) < 0.005))
-    .filter((e) => e.date === null || Math.abs(joursEntre(e.date, mouvement.date)) <= fenetreJours)
+    .filter((e) => Math.abs(surLeCompte(e) - mouvement.montant) < 0.005)
+    .filter((e) => dansLaFenetre(e, mouvement.date, fenetreJours))
     // La plus proche en date d'abord : c'est le candidat le plus probable, et
     // celui que l'utilisateur voudra voir en tête.
     .sort((a, b) => {
@@ -338,6 +367,22 @@ export function candidatsPour(
       if (b.date === null) return -1;
       return Math.abs(joursEntre(a.date, mouvement.date)) - Math.abs(joursEntre(b.date, mouvement.date));
     });
+}
+
+/**
+ * L'échéance qu'un débit règle probablement, ou `null`.
+ *
+ * Toutes les portes qui classent un débit la demandent avant d'écrire : classé
+ * « versement » ou « sans contrepartie », le prélèvement s'ajouterait à une
+ * échéance qui compte déjà. Elle répond aussi pour une ligne DÉJÀ classée :
+ * celles qui l'ont été avant que les échéances soient proposées restent en
+ * double, et rien d'autre ne les signale.
+ */
+export function echeanceDuDebit(
+  mouvement: MouvementBancaire, ecritures: readonly EcritureRapprochable[]
+): EcritureRapprochable | null {
+  if (mouvement.rapprocheAvec !== null || mouvement.ignoree) return null;
+  return correspondances(mouvement, ecritures.filter((e) => e.nature === 'echeance'), FENETRE_JOURS)[0] ?? null;
 }
 
 export interface ResumeRapprochement {

@@ -10,7 +10,7 @@ import { useFaits } from './store';
 import { dateISO, euros, mois } from '../domain/types';
 import { montantSigne, type MouvementDuCompte } from '../domain/calculs/mouvementsCompte';
 import { candidatsPour } from '../domain/calculs/banque';
-import { ecrituresRapprochables } from './selecteurs.achats';
+import { ecrituresRapprochables } from './selecteurs.rapprochement';
 import { suiviRapprochement } from './selecteurs.achats.suivi';
 import { periodeCourante } from '../domain/calculs/periode';
 

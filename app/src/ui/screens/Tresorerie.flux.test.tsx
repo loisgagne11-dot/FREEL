@@ -14,7 +14,8 @@ const part = (entrees: number, charges: number, pourToi: number, depenses = 0): 
   entrees: euros(entrees), enRetard: euros(0),
   charges: charges > 0 ? [{ nature: 'urssaf', le: dateISO('2026-12-05'), montant: euros(charges), origine: 'du' }] : [],
   depenses: euros(depenses), impotMisDeCote: euros(0), autresSorties: euros(0),
-  chargesActivite: euros(charges + depenses), pourToi: euros(pourToi)
+  chargesActivite: euros(charges + depenses), pourToi: euros(pourToi),
+  aClasser: { nombre: 0, montant: euros(0) }
 });
 
 /** Un mois tel que le sélecteur le rend : `sorties` y compte « pour toi », comme au rapport. */
@@ -39,6 +40,40 @@ const dessiner = (initial: number) => render(
   <GrapheFlux mois={[NOVEMBRE, DECEMBRE, JANVIER]} titre="Ce qui entre et ce qui sort" entrees="entrées"
     initial={initial} aujourdhui={dateISO('2026-12-14')} />
 );
+
+/*
+ * « Rien n'est sorti » s'écrivait sur un mois dont le relevé portait trois
+ * prélèvements que personne n'avait classés.
+ */
+describe('les débits à classer', () => {
+  const enAttente = (nombre: number, montant: number, charges = 0): MoisDeTresorerie =>
+    mois('2026-11', 'constate', { ...part(4_000, charges, 0), aClasser: { nombre, montant: euros(montant) } }, null);
+  const dessinerUn = (m: MoisDeTresorerie) => render(
+    <GrapheFlux mois={[m]} titre="Flux" entrees="entrées" initial={0} aujourdhui={dateISO('2026-12-14')} />
+  );
+
+  it('le mois dit combien, pour quel montant, et mène au relevé', () => {
+    dessinerUn(enAttente(2, 88));
+    const lien = screen.getByRole('link', { name: '2 débits à classer' });
+    expect(lien.getAttribute('href')).toBe('#/tresorerie/releve');
+    expect(lien.closest('p')?.textContent).toContain(eur(88));
+    expect(lien.closest('p')?.textContent).not.toContain('Rien n’est sorti');
+  });
+
+  it('le net du mois ne les compte pas', async () => {
+    dessinerUn(enAttente(1, 88, 700));
+    await userEvent.setup().click(screen.getByRole('button', { name: /Le détail/ }));
+    const ligne = screen.getByRole('cell', { name: '1 débit à classer' }).closest('tr') as HTMLElement;
+    expect(ligne.textContent).toContain(eur(-88));
+    expect(screen.getByText('Net du mois').closest('tr')?.textContent).toContain(eur(3_300));
+  });
+
+  it('un mois tout classé n’en dit rien', () => {
+    dessinerUn(enAttente(0, 0));
+    expect(screen.queryByText(/à classer/)).toBeNull();
+    expect(screen.getByText(/Rien n’est sorti/)).toBeTruthy();
+  });
+});
 
 describe('le graphe des flux', () => {
   /*

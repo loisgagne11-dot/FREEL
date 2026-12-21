@@ -175,17 +175,36 @@ export function ajouterEcheances(saisies: readonly Omit<Echeance, 'id'>[]): numb
   return nouvelles.length;
 }
 
+/**
+ * Les lignes du relevé, déliées des échéances qui ne sont plus payées ou plus là.
+ *
+ * Une ligne rapprochée ne compte pas dans le solde : c'est l'échéance qui la
+ * porte. « Repasser à payer » en laissant le lien sortait l'argent des deux
+ * côtés — 2 000 € prélevés, et un solde qui ne les voyait plus. Même règle que
+ * `supprimerDepense` : la ligne revient dans la file à traiter.
+ */
+function sansLiensMorts(actuel: Faits, echeances: readonly Echeance[]): Faits {
+  const impayees = new Set(actuel.echeances
+    .filter((avant) => echeances.find((e) => e.id === avant.id)?.payeeLe == null)
+    .map((e) => e.id));
+  return {
+    ...actuel,
+    echeances,
+    mouvementsBancaires: actuel.mouvementsBancaires.map((m) =>
+      (m.rapprocheAvec !== null && impayees.has(m.rapprocheAvec) ? { ...m, rapprocheAvec: null } : m))
+  };
+}
+
 export function modifierEcheance(id: string, modification: Partial<Omit<Echeance, 'id'>>): void {
   const actuel = faitsCourants();
-  ecrireFaits({
-    ...actuel,
-    echeances: actuel.echeances.map((e) => (e.id === id ? avecPeriodeDite({ ...e, ...modification }) : e))
-  });
+  ecrireFaits(sansLiensMorts(
+    actuel, actuel.echeances.map((e) => (e.id === id ? avecPeriodeDite({ ...e, ...modification }) : e))
+  ));
 }
 
 export function supprimerEcheance(id: string): void {
   const actuel = faitsCourants();
-  ecrireFaits({ ...actuel, echeances: actuel.echeances.filter((e) => e.id !== id) });
+  ecrireFaits(sansLiensMorts(actuel, actuel.echeances.filter((e) => e.id !== id)));
 }
 
 /**
