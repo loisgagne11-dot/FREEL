@@ -289,9 +289,11 @@ const periodeDuNumero = (numero: string): string => numero.trim().replace(/-\d+$
  * Un compteur qui repart (chaque mois, chaque année) n'est pas une inversion :
  * « F-202607-003 » précède « F-202608-001 » à bon droit. Un même rang sous
  * deux périodes trahit cette remise à 1, et l'on ne compare alors que dans une
- * période. Et quand le plus petit rang porte l'année la plus RÉCENTE — livre
- * repris en cours d'année, « 2025-040 » puis « 2026-007 » —, on ne sait pas si
- * le compteur est reparti : on s'abstient plutôt que d'accuser.
+ * période. Et quand le plus petit rang porte la période la plus RÉCENTE —
+ * livre repris en cours de route, « 2025-040 » puis « 2026-007 », ou
+ * « F-202607-003 » puis « F-202608-001 » sans les deux premières de juillet —,
+ * on ne sait pas si le compteur est reparti : on s'abstient plutôt que
+ * d'accuser.
  */
 function premiereInversion(
   pieces: readonly PieceLue<EcritureRecette>[]
@@ -310,7 +312,7 @@ function premiereInversion(
     const avant = datees.slice(0, i).find((p) =>
       p.lu.rang < apres.lu.rang
       && (p.recette.emiseLe as DateISO) > (apres.recette.emiseLe as DateISO)
-      && p.lu.annee <= apres.lu.annee
+      && periodeDuNumero(p.recette.numero) <= periodeDuNumero(apres.recette.numero)
       && (!repart || periodeDuNumero(p.recette.numero) === periodeDuNumero(apres.recette.numero)));
     if (avant) return { avant: avant.recette, apres: apres.recette };
   }

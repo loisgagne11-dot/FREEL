@@ -173,6 +173,13 @@ describe('la suite avance avec les dates', () => {
     expect(inversions(emise('2025-040', '2025-12-01'), emise('2026-007', '2026-07-01'))).toEqual([]);
   });
 
+  it('s’abstient quand le livre reprend au milieu d’un mois, compteur mensuel ou journalier', () => {
+    expect(inversions(
+      emise('F-202607-003', '2026-07-20'), emise('F-202608-001', '2026-08-01'), emise('F-202608-002', '2026-08-20')
+    )).toEqual([]);
+    expect(inversions(emise('2026-07-20-002', '2026-07-20'), emise('2026-08-01-001', '2026-08-01'))).toEqual([]);
+  });
+
   it('ignore un brouillon numéroté, sans date d’émission', () => {
     expect(inversions(emise('2026-001', '2026-07-01'), { ...emise('2026-002', '2026-06-01'), emiseLe: null })).toEqual([]);
   });

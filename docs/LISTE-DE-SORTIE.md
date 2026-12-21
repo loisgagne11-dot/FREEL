@@ -192,7 +192,9 @@ fin d'année ; la planche acceptée par « Coder la carte »).
    s'affichait au-dessus de numéros que FREEL ne sait pas lire. Le livre nomme
    désormais les deux factures inversées, un écart par série, et dit combien de
    numéros il n'a pas contrôlés. Testé ; cinq mutations tombent. Limites
-   gardées : un compteur qui repart chaque mois n'a pas ses trous contrôlés ;
+   gardées : un compteur qui repart chaque mois met ses rangs en commun, donc un trou
+   comblé par un autre mois ne se voit pas ; une inversion s'ignore quand le
+   plus petit rang porte la période la plus récente (le compteur a pu repartir) ;
    un livre repris en cours d'année après une année numérotée peut annoncer
    des numéros manquants entre les deux.
 3. Avant décembre 2027 : la CFE du 1ᵉʳ au 7 décembre (voir le lot 80), et la
