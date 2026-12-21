@@ -152,7 +152,7 @@
 .totaux { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 34px; margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--line); }
 .totaux dt { font-size: 13px; color: var(--muted); }
 .totaux dd { margin: 0; font-family: var(--mono); font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); }
-.totaux small { font-family: Inter, system-ui, sans-serif; font-size: 12.5px; font-weight: 400; color: var(--muted); }
+.totaux small { font-family: "Hanken Grotesk", system-ui, sans-serif; font-size: 12.5px; font-weight: 400; color: var(--muted); }
 .totaux > button { margin-left: auto; }
 .balance { margin: 10px 0 0; font-size: 13.5px; color: var(--muted); }
 .balance b { font-family: var(--mono); font-weight: 600; }

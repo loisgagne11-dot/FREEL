@@ -60,6 +60,7 @@ Légende : ✅ fait · ◐ partiel · ⬜ pas fait.
 | 39 | Le bénéfice après impôt en tête | ✅ répondu le 21/12, mot pour mot : « Après impôt en tête », à la question « le bénéfice avant impôt reste-t-il en tête, ou on inverse ? ». Lu comme : le chiffre de tête — le grand nombre, le titre, le gras du rapport — est le bénéfice après impôt, celui de la maquette `analyse.html` ; l'avant-impôt suit, juste dessous ; le « par mois » suit l'après-impôt dont il est tiré. Sans impôt calculable, l'avant-impôt est le seul chiffre, et l'intitulé le nomme. Les tableaux (années de la Synthèse, lignes du rapport) et les équations (volet du bénéfice) gardent l'ordre du calcul, l'avant-impôt d'abord. Inverse sur ce point la lecture de la décision 38 | Lot 78 (#427) |
 | 40 | La liste de fin d'année | ✅ répondu le 21/12, mot pour mot : « Yes add the checklist » (transmis par la session précédente), à la proposition de l'état de reprise : une liste visible en décembre — versement PER avant le 31/12 ; une facture de décembre encaissée en janvier compte pour l'année suivante et touche la marge sous le plafond ; CFE réglée ; options de l'année suivante et leurs dates. Lu comme : chaque ligne s'appuie sur une règle sourcée et s'abstient quand un fait manque ; aucune maquette ne la dessine, donc planche au propriétaire avant le code — **acceptée par lui le 21/12, « Coder la carte »** | Lot 80 |
 | 41 | Classer chaque mouvement du compte, et dire vrai sur la trésorerie | ◐ défauts corrigés au lot 81 (#430) ; planche `mouvements.html` acceptée le 21/12, mot pour mot : « Construire la planche » ; demandé le 21/12, mot pour mot : « commentaire sur le graph remuneratino de l'analyse,j'ai le choix d'associer "mis de coté pour l'impot ou c'est un versement à moi (sous entendu, une forme de salaire que je me verse donc de l'argent pour moi). c'est pas bon, deja faudrait une allocation et rapprochement automatique de tout ça par rapport à mes provisions comme urssaf par exemple, identifier ou de demander de la faire une fois ce qui correspond a la RCpro, identifier ce qui ressemble a des depenses de restaurant où il faudra associer des photos, puis sur les versements que je me suis fait, je dois pouvoir dire que c'est un versement vers mon compte perso et une option qui dit que ce montant comprend le paiement d'impot (vu que je suis a l'iR je le paye via mon compte perso) et j'ai aussi des sorties à associer à des paiement de TVA. propose quelque chose d'intelligent pour gerer tout ça et afficher les bonnes valeurs sur l'etat de ma tresorerie. aussi, pour ce que je peux me verser ce mois-ci, ça doit repprésenter pour le mois en cours par rapport à une facture recue en retirant tout ce qu'il y a a mettre de coté par rapport à elle et sans prendre en compte les mois precedents. essaie de voir s'il y a d'autres coquilles ou inprecisions du genre et recolle tout ça augraph des depenses et rentrées mensuels. et je ne crois pas avoir un graph s curve qui me montre ce que j'ai prévu d'encaisser vs ce que j'ai vraiment encaissé ». Précisé dans la foulée, mot pour mot : « attention, combien je peux me verser ne correspond pas a la balance du mois mais à combien il y a d'argent à moi sur la facture que j'ai reçu ». Lu comme : **ta part sur chaque facture reçue** — le reçu, moins la TVA, les cotisations et l'impôt qu'elle ajoute au dû ; ni les dépenses du mois ni les versements déjà faits n'en sont retirés. **Passe avant l'Analyse en trois sections.** Une proposition est demandée : planche d'abord | Lots 81, 82 et suivants |
+| 42 | L'Analyse en trois onglets | ✅ validée le 22/12, mot pour mot : « sinon je valide le design tu peux coder ». Réponses des 21 et 22/12 : « anneau » ; « 3 onglets » ; « moyenne versable par mois » et « moyenne versée par mois » ; valeurs en k€ sur les graphes ; balance toujours chiffrée, cumul possible ; encaissé constant, réalisé en option ; des jours entiers ; les explications derrière un « i ». La ligne « Prévu et encaissé, en cumul » est retirée (« OUI »). **L'impôt du versable** : celui de l'année projetée au simulateur, les acomptes déjà payés pour cette année venant en moins du dû | Lot 85 |
 | 35 | Version banque de la Synthèse | ✅ demandée le 19/12 dans la conversation de l'audit de la Synthèse (dossier pour une banque) : « tu peux le faire toi-même ? », « mettre à jour mon appli directement ? ». Lu comme : coder la version banque d'après la maquette de l'audit, en PR à fusionner par le propriétaire (règle 6). Il demande aussi de s'inspirer d'une autre application de budget qu'il utilise : le panneau « Avant de l'envoyer » en reprend la liste « à traiter avant d'envoyer » ; le reste des idées est rangé dans l'audit, à dessiner avant tout code | Lot 72 |
 
 ## Dates officielles relevées (11/11/2026)
@@ -199,11 +200,12 @@ de la pointe de `-lot83` ; PR vers `main`, « à fusionner après #434 ».
    `Releve.tsx` disent encore « un candidat unique reste un candidat » : les
    réécrire avec la nouvelle règle. Catégorie « Repas » et photo du ticket. Un
    prélèvement URSSAF d'une période pas encore déclarée se traite ici.
-   **Lot 85 — le graphe des flux par nature**, avec « à classer » (planche, 4),
-   **et la courbe prévu / encaissé** en cumul, hors taxes (planche, 5).
-1. **L'Analyse en trois sections**, détail au clic, et le passage des parts
-   d'un tout en anneau (règle E12 à revoir) — **planche au propriétaire avant
-   tout code**.
+   ✅ **Lot 85 — le graphe des flux par nature**, avec « à classer » (planche, 4).
+   La courbe prévu / encaissé (planche, 5) est retirée par le propriétaire ; le
+   cumul du chiffre d'affaires, attendu compris, la remplace.
+1. ✅ **L'Analyse en trois onglets** (lot 85, décision 42).
+   **Reste** : la règle du « i » (une explication par carte, au clic) sur les
+   autres écrans de l'application, dans un lot à part.
 2. ✅ **L'alerte de suite de numérotation** pour les factures émises ailleurs :
    rien ne manque, ligne fermée. Le livre compte la facture d'un autre logiciel
    dans la suite, signale les numéros absents et les doublons
@@ -231,6 +233,18 @@ décembre, la carte de la facture reçue est vide au jeu d'essai : les scènes d
 `capturer-app.mjs` (`essaiAu`) remontent au 30 novembre. Une part d'impôt sur un
 virement fait passer l'année au compte perso : le solde monte des acomptes que
 le relevé pro ne porte pas (`acomptesARattacher`).
+
+### Lot 85 — L'Analyse en trois onglets (décision 42, #431)
+
+| Ligne | État |
+|---|---|
+| **Trois onglets, le détail au clic** : aucune carte perdue, chacune derrière sa ligne | ✅ testé |
+| **Le versable après impôt** : sa moyenne est le bénéfice après impôt par mois ; retirer l'impôt fait tomber le test | ✅ testé |
+| **Entrées et sorties par nature, et la balance**, par mois ou cumulée | ✅ testé |
+| **Le CA** : encaissé constant, réalisé en option, cumul, k€ sur les barres | ✅ testé |
+| **Les jours à travailler, entiers** | ✅ testé |
+| Vu et laissé : « À toi sur la facture reçue » (lot 82) compte l'impôt que la facture AJOUTE, le versable l'impôt moyen de l'année. Deux questions, deux nombres : à rapprocher sur la planche du Pilote | ◻ |
+| Vu et laissé : un mois à venir sans facture attendue s'abstient ; il ne se projette pas | ◻ |
 
 ### Lot 84, ce qui est fait (#435)
 

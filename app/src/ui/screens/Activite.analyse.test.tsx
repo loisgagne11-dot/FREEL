@@ -2,7 +2,7 @@
 
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { completerFaitsCourants } from '../../state/schema';
 import { useFaits } from '../../state/store';
@@ -43,7 +43,9 @@ const ligne = (nom: RegExp): Promise<HTMLElement> => screen.findByRole('button',
 /** La ligne touchée, et le volet qu'elle ouvre. */
 async function volet(nom: RegExp, titre: string | RegExp): Promise<HTMLElement> {
   await userEvent.click(await ligne(nom));
-  return screen.findByRole('dialog', { name: titre }, { timeout: 3000 });
+  const v = await screen.findByRole('dialog', { name: titre }, { timeout: 3000 });
+  await waitFor(() => { expect(within(v).queryByText('Chargement…')).toBeNull(); }, { timeout: 3000 });
+  return v;
 }
 const periode = (nom: string): Promise<void> => userEvent.selectOptions(screen.getByRole('combobox', { name: 'Changer de période' }), nom);
 

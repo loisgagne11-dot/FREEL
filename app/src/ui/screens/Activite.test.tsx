@@ -46,7 +46,7 @@ function analyse() {
 async function carteDuVolet(ligne: RegExp, titre: string): Promise<HTMLElement> {
   await userEvent.click(await screen.findByRole('button', { name: ligne }, { timeout: 3000 }));
   const v = await screen.findByRole('dialog', undefined, { timeout: 3000 });
-  return (within(v).getByRole('heading', { name: titre, level: 2 })).closest('section') as HTMLElement;
+  return (await within(v).findByRole('heading', { name: titre, level: 2 }, { timeout: 3000 })).closest('section') as HTMLElement;
 }
 const CLIENTS = /^Part du premier client/u;
 

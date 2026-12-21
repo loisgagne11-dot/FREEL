@@ -204,7 +204,7 @@ function CarteVersable({ periode, telephone, maintenant, onOuvrir }: {
         id="an-versable" libelleInfo="Comprendre le versable"
         info={<>
           <Phrase><b>Versable</b>&nbsp;: ce que tu encaisses dans le mois hors taxes, moins les cotisations, la CFP{sansImpot ? '' : ', l’impôt'}, tes dépenses et la CFE.</Phrase>
-          {!sansImpot && <Phrase><b>Impôt</b>&nbsp;: celui de ton année projetée au simulateur, réparti sur ce que tu encaisses. Ce que tu as déjà payé pour l’année s’en déduit dans ta provision.</Phrase>}
+          {!sansImpot && <Phrase><b>Impôt</b>&nbsp;: celui de ton année projetée au simulateur, réparti sur ce que tu encaisses. Ce que tu as déjà payé pour l’année se retire de ton dû.</Phrase>}
           <Phrase><b>Moyennes</b>&nbsp;: les mois finis seulement&nbsp;; le versé, sur les mois que ton relevé ou tes saisies couvrent.</Phrase>
           {!parAn && <Phrase>Touche un mois pour voir son calcul, ses versements, en ajouter un ou classer ton relevé.</Phrase>}
         </>}

@@ -11,8 +11,6 @@ import type { Mois } from '../../domain/types';
 import { Montant } from '../components/Montant';
 import { Sheet } from '../components/Sheet';
 import { eur } from '../format';
-import { CarteAnPasse, CarteBesoin, CarteDoit, CarteJournee, CartePlafond, SectionClients } from './Activite.analyse.cartes';
-import { DetailDeLaPart } from './Activite.analyse.detail';
 import { GrapheDesNatures, LEGENDE_DES_NATURES, NATURES } from './Activite.analyse.flux';
 import { centaine, libellePeriode, moisSeul } from './Activite.analyse.lecture';
 import { type CleVolet, ChoixDuCumul, Legende, type Ouvrir, type VoletOuvert } from './Activite.analyse.pieces';
@@ -25,6 +23,17 @@ import o from './Activite.analyse.onglets.module.css';
 const DetailDuMois = composantALaDemande(() => import('./Activite.analyse.remuneration.mois').then((m) => m.DetailDuMois));
 const DisponibleDeLAnnee = composantALaDemande(() => import('./Activite.analyse.remuneration').then((m) => m.DisponibleDeLAnnee));
 const CarteFluxDuMois = composantALaDemande(() => import('./Activite.analyse.remuneration').then((m) => m.CarteFluxDuMois));
+
+/* Les cartes et les parts, chacune dans son morceau : réunies ici, elles
+   faisaient un écran de 52 Ko pour un seul volet ouvert à la fois. */
+const cartes = () => import('./Activite.analyse.cartes');
+const CarteAnPasse = composantALaDemande(() => cartes().then((m) => m.CarteAnPasse));
+const CarteBesoin = composantALaDemande(() => cartes().then((m) => m.CarteBesoin));
+const CarteDoit = composantALaDemande(() => cartes().then((m) => m.CarteDoit));
+const CarteJournee = composantALaDemande(() => cartes().then((m) => m.CarteJournee));
+const CartePlafond = composantALaDemande(() => cartes().then((m) => m.CartePlafond));
+const SectionClients = composantALaDemande(() => cartes().then((m) => m.SectionClients));
+const DetailDeLaPart = composantALaDemande(() => import('./Activite.analyse.detail').then((m) => m.DetailDeLaPart));
 
 /**
  * Ce que les lignes de l'Analyse ouvrent : à droite au bureau, du bas de

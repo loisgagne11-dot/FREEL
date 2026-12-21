@@ -43,7 +43,8 @@ const TYPES = {
 };
 
 const ECRANS = [
-  '#/pilote', '#/activite', '#/activite/analyse', '#/factures', '#/factures/clients',
+  '#/pilote', '#/activite', '#/activite/analyse', '#/activite/analyse/versements',
+  '#/activite/analyse/journees', '#/factures', '#/factures/clients',
   '#/facture/nouvelle', '#/tresorerie', '#/obligations', '#/achats', '#/simulateurs',
   '#/reglages', '#/reglages/fiscal', '#/reglages/facturation', '#/reglages/donnees', '#/synthese',
   '#/synthese/banque'
