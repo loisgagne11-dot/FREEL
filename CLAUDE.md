@@ -84,7 +84,9 @@ l'est.
 
 `docs/VISION-PRODUIT.md` dit à quoi sert le produit ; s'y référer avant
 d'arbitrer entre deux conceptions. Ce qui reste à faire vit dans
-`docs/LISTE-DE-SORTIE.md`, et nulle part ailleurs.
+`docs/LISTE-DE-SORTIE.md`, et nulle part ailleurs. `docs/GLOSSAIRE.md` donne
+le nom de chaque notion d'argent et ce qu'elle compte : un écran n'en emploie
+pas d'autre (décision 38).
 
 ## Invariants
 
