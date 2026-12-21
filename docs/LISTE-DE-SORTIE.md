@@ -199,6 +199,15 @@ le texte rendu sur `app/src/test/jeu-d-essai.json` (script Playwright qui vide
 `docs/design/captures-app/` ne sont pas suivies par git : les regénérer et les
 relire en local.
 
+#### Le lot (21/12)
+
+| Ligne | État |
+|---|---|
+| **La tête du flux du mois** : la colonne de droite de la Trésorerie titrait « Dû · 20 945 € » en décembre, dont 20 731 € qui ne tombent qu'en 2027. Elle dit « À payer ce mois-ci · 214 € » — les lignes qu'elle montre, retards compris —, puis « déjà payé » et « 20 731 € à payer plus tard » : le dû entier reste à l'écran (le garde-fou du « 0 € de sorties » sans échéance saisie tient). Le mois se lit sur les lignes, pas sur « dû − à provisionner » : le constaté n'a pas de borne, une échéance de janvier saisie serait restée dans décembre. `docs/GLOSSAIRE.md` : « À payer ce mois-ci », « À payer plus tard » | ✅ testé (sélecteur, carte, jeu d'essai) ; deux mutations tombent (le dû entier remis en tête ; « dû − à provisionner ») |
+| **La légende TTC** : le flux mois par mois et la courbe du solde de la Trésorerie (et le flux de l'année d'Analyse › rémunération, même composant) disent « montants TTC, TVA comprise » — la règle des graphes du glossaire | ✅ testé |
+| **Le jeu de `verifier-confidentialite` a un planning** (trou du lot 77) : sans lui, la carte du CA cible s'abstenait et sa jauge échappait au lexique. Un témoin par écran (`TEMOINS`) exige qu'elle se rende : « Pour te verser » sur `#/activite/analyse` | ✅ la mutation (planning hors de l'année) fait tomber le témoin |
+| Reste : l'Analyse en trois sections (planche au propriétaire d'abord) ; l'alerte de suite de numérotation pour les factures émises ailleurs (à préciser : le livre signale déjà trous et doublons) | ◻ |
+
 ### Lot 78 — Un chiffre, une règle (21/12)
 
 Décision 38 et action 3 de l'audit du 19/12 : aligner les chiffres qui
