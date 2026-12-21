@@ -1,5 +1,6 @@
 import { useId, useMemo, useState } from 'react';
-import { type Mois, dateISO } from '../../domain/types';
+import { type Mois, type Resolution, dateISO } from '../../domain/types';
+import type { CapaciteDuMois } from '../../domain/calculs/capaciteVersement';
 import { useFaits } from '../../state/store';
 import { dateDuJour } from '../../state/selecteurs';
 import {
@@ -31,7 +32,11 @@ import st from './Activite.analyse.remuneration.module.css';
  * Les libellés du relevé sont choisis par un tiers : ils ne s'affichent qu'en
  * texte, et aucun geste ne se déduit d'eux.
  */
-export function DetailDuMois({ m, onFermer }: { readonly m: Mois; readonly onFermer: () => void }) {
+export function DetailDuMois({ m, onFermer, capacite = null }: {
+  readonly m: Mois; readonly onFermer: () => void;
+  /** Ce que le mois permettait de te verser ; `null` quand l'appelant ne le connaît pas. */
+  readonly capacite?: Resolution<CapaciteDuMois> | null;
+}) {
   const faits = useFaits((e) => e.faits);
   const versements = useMemo(() => versementsDuMois(faits, m), [faits, m]);
   const debits = useMemo(() => debitsATrancherDuMois(faits, m), [faits, m]);
@@ -56,14 +61,15 @@ export function DetailDuMois({ m, onFermer }: { readonly m: Mois; readonly onFer
   };
 
   return (
-    <Sheet ouvert titre={`Versements de ${nom}`} onFermer={onFermer}
+    <Sheet ouvert titre={`Versable et versé, ${nom}`} onFermer={onFermer}
       pied={<button type="button" className={st.geste} onClick={onFermer}>Fermer</button>}>
       <div className={st.plan}>
         {/* Une phrase, pas un repère : en sous-titre du volet, elle prenait la
             chasse fixe des repères courts (« 2026 · … ») et passait sur trois lignes. */}
         <p className={st.note}>Ce que tu t’es versé ce mois-là, et ton relevé à trancher.</p>
+        {capacite !== null && <CalculDuVersable c={capacite} />}
         <section>
-          <h3 className={st.titreBloc}>Comptés ce mois-ci</h3>
+          <h3 className={st.titreBloc}>Versements comptés</h3>
           {versements.length === 0 ? (
             <p className={st.note}>Aucun versement compté ce mois-ci.</p>
           ) : (
@@ -255,6 +261,32 @@ function AjouterUnVersement({ m }: { readonly m: Mois }) {
         <button type="submit" className={st.geste} disabled={!valide}>Ajouter ce versement</button>
       </form>
       <p className={st.note}>Aucun relevé ne couvre ce mois : ce que tu saisis ici est compté dans ton versé et ton solde.</p>
+    </section>
+  );
+}
+
+/**
+ * Le versable du mois, en équation : la barre dit combien, ces lignes disent
+ * pourquoi. L'impôt y est la part du mois dans celui de l'année projetée.
+ */
+function CalculDuVersable({ c }: { readonly c: Resolution<CapaciteDuMois> }) {
+  if (c.statut === 'refuse') return <p className={st.note}>Versable non calculé&nbsp;: {c.motif}</p>;
+  const v = c.valeur;
+  const lignes: readonly (readonly [string, number])[] = [
+    ['Encaissé, hors taxes', v.encaisse], ['− Cotisations et CFP', v.charges],
+    ...(v.impot === null || v.impot === 0 ? [] : [['− Impôt sur le revenu, sa part de l’année', v.impot] as const]),
+    ['− Dépenses et CFE', v.depenses]
+  ];
+  const ecart = (v.verse ?? 0) - Math.max(0, v.capacite);
+  return (
+    <section>
+      <h3 className={st.titreBloc}>Ce que le mois te laissait</h3>
+      <ul className={st.liste}>
+        {lignes.map(([nom, montant]) => <li key={nom} className={st.ligne}><span>{nom}</span><b><Montant>{eur(montant)}</Montant></b></li>)}
+      </ul>
+      <p className={st.total}><span>= Versable{v.impot === null ? ', avant impôt' : ''}</span><Montant>{eur(v.capacite)}</Montant></p>
+      {ecart > 0 && <p className={st.note}>Tu t’es versé <Montant>{eur(ecart)}</Montant> de plus que ce versable.</p>}
+      {v.impot === null && <p className={st.note}>◇ L’impôt sur le revenu ne se calcule pas tant que ton foyer fiscal est incomplet.</p>}
     </section>
   );
 }
