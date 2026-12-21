@@ -1,0 +1,85 @@
+# Glossaire — un nom par notion
+
+Décision 38 du propriétaire (21/12/2026) : des termes justes et comptables, et
+pour chaque chiffre ce qu'il compte et ce qu'il laisse de côté. Un écran qui
+emploie un de ces mots le prend dans ce sens, et dans aucun autre. Un mot
+retiré ne revient pas (`scripts/verifier-confidentialite.mjs`, `MOTS_RETIRES`).
+
+La micro-entreprise compte **à l'encaissement** : un chiffre d'affaires est
+celui des sommes reçues, une dépense celle qui est payée.
+
+## Le bénéfice, de haut en bas
+
+| Terme | Ce qu'il compte | Ce qu'il ne compte pas |
+|---|---|---|
+| **Chiffre d'affaires encaissé (CA HT)** | Les sommes reçues des clients sur la période, hors TVA. | La TVA collectée (elle se reverse) ; ce qui est facturé mais pas encore payé. |
+| **CA projeté au 31/12** | L'encaissé, plus les factures envoyées à leur échéance et le planning signé au délai de paiement du client. | Les prospects ; toute tendance prolongée. |
+| **Cotisations sociales** | Ce que l'URSSAF prend sur l'encaissé, au taux de chaque mois (ACRE comprise). | — |
+| **CFP** | La contribution à la formation professionnelle : un pourcentage de l'encaissé, payé à l'URSSAF avec les cotisations. | Une dépense de formation : celle-là est une dépense. |
+| **CFE** | La cotisation foncière des entreprises, d'après son avis. | Un montant deviné : sans avis, elle n'est pas comptée, et l'écran le dit. |
+| **Dépenses** | Les achats professionnels payés, à leur **coût réel** : le TTC, moins la TVA récupérée (plus la TVA qu'un franchisé doit sur un achat hors de France). | La TVA récupérée ; ce que tu te verses. |
+| **Bénéfice avant impôt** | CA encaissé HT − cotisations − CFP − CFE − dépenses. Le chiffre de tête partout. | L'impôt sur le revenu : c'est celui du foyer, pas une charge de l'entreprise. |
+| **Impôt sur le revenu** | Au versement libératoire, un pourcentage de l'encaissé ; au barème, le taux moyen de l'année appliqué à l'encaissé. | Rien d'inventé : sans parts fiscales, il est « non calculé », jamais compté pour zéro. |
+| **Bénéfice après impôt** | Bénéfice avant impôt − impôt sur le revenu, au centime. C'est lui qui se dit « par mois » : ce qu'on compare à son besoin. | — |
+| **Revenu imposable** | Le CA encaissé moins l'abattement forfaitaire de 34 % (305 € au moins) : ce que retient l'administration en micro-BNC. | Les vraies charges : ce n'est pas un bénéfice. |
+
+Exemple — jeu d'essai, 2026 au 15 décembre : 72 480 € encaissés − 16 220 €
+de cotisations − 145 € de CFP − 214 € de CFE − 1 312 € de dépenses
+= **54 589 € de bénéfice avant impôt** ; − 10 265 € d'impôt sur le revenu
+= **44 324 € après impôt**.
+
+Où on les lit : « Ton année » au Pilote (le bénéfice avant impôt en chiffre,
+l'après-impôt dans la note), le héros de l'Analyse et son équation, la carte
+et le tableau des années de la Synthèse, le rapport PDF. Toujours dans cet
+ordre : l'avant-impôt d'abord, l'après-impôt dessous. L'après-impôt porte le
+vert de la part « à toi » ; l'avant-impôt, dont l'impôt reste à payer, ne le
+porte pas.
+
+## Le compte, aujourd'hui
+
+| Terme | Ce qu'il compte |
+|---|---|
+| **Solde** | Ce que la banque affiche : le dernier relevé, plus ce que tu as noté depuis. |
+| **Dû** | Ce qui est dû et pas encore payé : URSSAF et CFP, impôt sur le revenu à mettre de côté, TVA due, CFE. |
+| **Disponible** | Solde − dû. |
+| **Trésorerie de sécurité** | Le montant gardé sur le compte quoi qu'il arrive, fixé dans Réglages › Trésorerie & versements ; le plancher tracé sur les courbes (« sécurité »). |
+| **Tu peux te verser** | Disponible − trésorerie de sécurité, jamais négatif. En micro, se verser de l'argent n'est pas une charge : la personne et l'entreprise sont la même. |
+| **TVA due** | La TVA collectée moins la TVA déductible, à payer à sa déclaration. |
+
+## L'activité
+
+| Terme | Ce qu'il compte |
+|---|---|
+| **Carnet de commandes** | Les missions signées : leurs jours restant à produire et ce qu'ils facturent. Une mission sans date de fin ni volume ne se compte pas, et l'écran le dit. |
+| **TJM** | Le tarif journalier, hors taxes. |
+
+## La règle des graphes
+
+Chaque graphe dit dans sa légende ce qu'il compte.
+
+- **Performance** (bénéfice, répartition de l'encaissé, rentabilité) : le CA
+  hors taxes, les dépenses à leur coût réel. La TVA n'y entre jamais, ni en
+  recette ni en dépense : elle ne fait que passer.
+- **Trésorerie** (solde, flux, ce qui sort du compte) : l'argent qui bouge
+  vraiment, TTC.
+- Ce que tu te verses n'est jamais une dépense. L'impôt sur le revenu se
+  montre à part des charges de l'entreprise.
+
+Achats compte le **TTC payé** et le dit ; le bénéfice compte le **coût réel** et
+le dit : les deux totaux diffèrent de la TVA récupérée.
+
+## Mots retirés
+
+| Retiré | Remplacé par | Quand |
+|---|---|---|
+| réserve | trésorerie de sécurité | décision 38 (21/12) |
+| carnet signé | carnet de commandes | décision 38 |
+| TVA à reverser | TVA due | décision 38 |
+| résultat net (avant ou après impôt) | bénéfice avant impôt, puis bénéfice après impôt | décision 38 |
+| Formation, formation professionnelle (la part du CA) | CFP | décision 38 |
+| versable | tu peux te verser | règle des cinq mots |
+| provisions, reste à sortir, hors provisions | dû | règle des cinq mots (le rapport PDF garde « Reste à sortir » dans ses obligations, décision 31) |
+| matelas | trésorerie de sécurité | règle des cinq mots |
+
+Gardé : « **Tu peux te verser** ». « Prélèvement possible » a été proposé et
+refusé le 21/12 : le mot évoque l'argent que prend l'État.

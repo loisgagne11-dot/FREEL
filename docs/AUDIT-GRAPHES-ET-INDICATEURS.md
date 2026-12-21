@@ -1755,3 +1755,16 @@ ne pose que les règles de la lecture bancaire.
 |---|---|---|
 | Jours du mois | `moisEnChiffres().joursTravailles`, au repère de l'en-tête seulement | Le panneau « Le mois en chiffres » ne le redit plus ; il reste écrit sur le dénominateur de l'occupation (« 19,5 / 21 j ouvrés ») |
 | Carnet signé, missions sans fin ni volume | `etatDuCarnet().carnet.signees` | Un nombre de missions plutôt que « Sans date de fin » répété ; la fin de visibilité le dit une fois |
+
+## Lot 77 — Les mots justes, décision 38 (21/12)
+
+| Nombre lu | Source | Remarque |
+|---|---|---|
+| Bénéfice avant impôt | `CompositionDuBenefice.beneficeAvantImpot` = encaissé − cotisations − CFP − CFE − dépenses, calculé une fois dans `composer` | Pilote, Analyse, Synthèse (carte et tableau), PDF. Le repère HCSF de la Synthèse le lisait en refaisant `benefice + impot` à la main |
+| Bénéfice après impôt | `composition.benefice` = avant-impôt − impôt AFFICHÉ, au centime | Égal à l'avant-impôt sans impôt calculable ; alors l'écran ne l'affiche pas comme un après-impôt (« non calculé ») |
+| Par mois | après impôt — ce qu'on compare à son besoin | Avant impôt seulement quand l'impôt ne se calcule pas, et dit tel |
+| ◇ Estimé du bénéfice | `BeneficeNet.tauxEstime` (un barème non publié) | Le statut « hypothèse » seul l'écrivait aussi sous un bénéfice sans parts fiscales, où aucun taux ne manque |
+| Barre de l'encaissé | ordre : après impôt, impôt sur le revenu, cotisations, CFP, CFE, dépenses | Part-de-tout en barre segmentée (règle E12) ; le passage en anneau, évoqué par le propriétaire le 21/12, reste à trancher avec l'Analyse en trois sections |
+| Une journée facturée | `DecompositionDeJournee.avantImpot` ajouté | Volet : charges, « = Bénéfice avant impôt », impôt sur le revenu, « = Bénéfice après impôt » ; carte : colonne « Après impôt » |
+| Dépenses | coût réel (`coutReelDeDepense`) | Le volet le dit ; Achats dit déjà « TTC » — la règle des graphes est dans `docs/GLOSSAIRE.md` |
+

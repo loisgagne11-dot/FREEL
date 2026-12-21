@@ -1097,3 +1097,12 @@ Fonction nouvelle : l'ancienne application ne disait pas à un micro-BNC ce que 
 | Fonction | État | Note |
 |---|---|---|
 | Poser une plage de congés (formulaire du / au) | ❌ | Retirée sur décision du propriétaire (37) : le pinceau « Congé » pose une plage d'un glissé, la semaine d'un raccourci ; « + Nouveau › Congés » le met en main |
+
+## 21/12 — Lot 77 : les mots justes (décision 38)
+
+| Fonction | État | Note |
+|---|---|---|
+| Bénéfice de l'année | ✅ | Deux nombres au lieu d'un « résultat net » qui changeait de sens : avant impôt (comptable), puis après impôt sur le revenu, partout dans cet ordre |
+| Vocabulaire | ✅ | Trésorerie de sécurité, carnet de commandes, TVA due, CFP ; « Tu peux te verser » gardé (« prélèvement » refusé) — `docs/GLOSSAIRE.md` |
+| Rien de retiré | ✅ | Aucune fonction ne part : des mots, un ordre, un nombre de plus (l'avant-impôt) |
+
