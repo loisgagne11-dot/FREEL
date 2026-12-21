@@ -192,10 +192,11 @@ Le schéma 41 est laissé à #431.
 0. **Lot 85 : ne pas le coder ici.** Une autre session code l'Analyse en trois
    onglets (#431, `claude/project-thread-1ckqj7`, posée sur `-lot84`), planche
    validée par le propriétaire le 22/12 dans son fil. Elle porte le graphe des
-   entrées et sorties par nature, avec « à classer » et la balance du mois. Le
-   propriétaire y a retiré « Prévu et encaissé, en cumul » : le graphe du chiffre
-   d'affaires a son choix « Cumulé ». La courbe de `mouvements.html`, 5, ne se
-   construit donc pas, sauf s'il la redemande.
+   entrées et sorties par nature, avec « à classer » et la balance du mois. « Prévu et
+   encaissé, en cumul » y a été retiré de l'Analyse, selon le fil de #431. Son
+   choix « Cumulé » montre l'encaissé et le réalisé, pas le prévu : il ne remplace
+   pas la courbe demandée à la décision 41. La mettre ailleurs, ou l'abandonner :
+   **question posée au propriétaire le 22/12**.
 1. **L'Analyse en trois sections** : c'est #431, voir ci-dessus.
 2. ✅ **L'alerte de suite de numérotation** pour les factures émises ailleurs :
    rien ne manque, ligne fermée. Le livre compte la facture d'un autre logiciel
