@@ -162,32 +162,40 @@ du compte avant tout nouveau changement de schéma, le reste avant l'ouverture.
 synchronisation en temps réel du lot 42 ; l'onglet « Compte pro & banque » du
 lot 43 (la banque passe sous Trésorerie au lot 51).
 
-### Lot 80 — La liste de fin d'année (21/12)
+### Lot 81 — L'Analyse en trois sections (à faire)
 
-#### État de reprise (21/12, nuit) — à lire en premier par la session qui reprend
+#### État de reprise (21/12, fin de soirée) — à lire en premier par la session qui reprend
 
-**Fait.** Lot 79 fini (#428, branche `claude/orchestration-redesign-screens-0ee3sz-lot79`,
-tirée de #427). #426 et #427 fusionnées le 21/12 ; **à fusionner : #428, puis #429.**
+**Fait.** #426 et #427 fusionnées. Lot 79 fini (#428). Lot 80 fini (#429,
+branche `claude/orchestration-redesign-screens-0ee3sz-lot80`, tirée de la
+pointe de #428). **À fusionner dans l'ordre : #428, puis #429 — avant le
+31/12** : la liste de fin d'année ne paraît qu'en décembre.
 
-**Tranché le 21/12 (décision 39)** : « Après impôt en tête » (fait sur #427).
+**Décisions reçues le 21/12** : 39 (« Après impôt en tête »), 40 (la liste de
+fin d'année ; la planche acceptée par « Coder la carte »).
 
-**Accordé le 21/12 (décision 40)** : la liste de fin d'année (« Yes add the
-checklist »). Planche au propriétaire avant le code ; chaque ligne sourcée.
+**Reste, dans l'ordre :**
 
-**Fait (80, #429)** : la liste de fin d'année et l'ordre d'« À faire ».
-Elle ne sert que jusqu'au 31/12 : à fusionner avant, sinon décembre 2027.
+1. **L'Analyse en trois sections**, détail au clic, et le passage des parts
+   d'un tout en anneau (règle E12 à revoir) — **planche au propriétaire avant
+   tout code**.
+2. **L'alerte de suite de numérotation** pour les factures émises ailleurs :
+   établir d'abord ce qui manque. Le livre signale déjà trous et doublons
+   (`livreRecettes.ecartsDeNumerotation`) ; si rien ne manque, le dire ici et
+   fermer la ligne.
+3. Avant décembre 2027 : la CFE du 1ᵉʳ au 7 décembre (voir le lot 80), et la
+   date de l'option pour le réel, à ajouter chaque printemps dans
+   `bareme/optionReel.ts`.
 
-**Ensuite (81)** : l'Analyse en trois sections — **planche au propriétaire
-avant tout code** ; l'alerte de suite de numérotation pour les factures
-émises ailleurs — établir d'abord ce qui manque : le livre signale déjà
-trous et doublons (`livreRecettes.ecartsDeNumerotation`).
-
-**Pièges.** Relire le texte rendu sur `app/src/test/jeu-d-essai.json`, pas
-seulement les vérificateurs ; `verifier-confidentialite` a désormais un
-planning et un témoin par écran (`TEMOINS`). Les captures de
+**Pièges.** `npm run verifier` tient en quatre minutes quand ses étapes
+tournent par groupes (les contrôles prennent chacun leur port ; `verifier:vitesse`
+se mesure seul). Relire le texte rendu sur `app/src/test/jeu-d-essai.json`, au
+15 décembre : la démonstration, figée en juin, ne montre rien de la fin
+d'année. Une planche se vérifie sur la page entière : la carte, juste
+seule, creusait un vide au milieu du Pilote. Les captures de
 `docs/design/captures-app/` ne sont pas suivies par git.
 
-#### Le lot
+### Lot 80 — La liste de fin d'année (21/12)
 
 | Ligne | État |
 |---|---|
@@ -198,6 +206,7 @@ planning et un témoin par écran (`TEMOINS`). Les captures de
 | **Trois vérificateurs au 15 décembre** (confidentialité, accessibilité, responsive) : lancés en mars, ils n'auraient jamais vu la carte ; l'horloge est figée et la carte exigée | ✅ |
 | À reprendre avant décembre 2027 : du 1ᵉʳ au 7, la CFE est à plus de sept jours, donc encore dans « N autres décisions », quand la carte renvoie à « À faire, plus haut » | ◻ sans effet cette année |
 | **« À faire », la plus urgente d'abord, pour de vrai** : le 15 décembre, « CFE 2026 · Aujourd'hui · Payer » était cinquième et repliée au Pilote, derrière « Plafond du régime micro proche », qui n'a pas de date — à gravité égale, le tri gardait l'ordre du code. Une échéance de la semaine (sept jours, aujourd'hui compris) passe après les retards et devant le reste, la plus proche d'abord. Une seule règle, `aTraiter.urgence.ts`, pour la liste et pour la carte du Pilote, qui en avait chacune une | ✅ testé ; cinq mutations tombent |
+| Captures relues (`capturer-app --jeu=essai`, bureau et 390 px) : le Pilote au 15 décembre, Simulateurs — où « La décision porte sur l'année prochaine » contredisait encore le bandeau. `npm run verifier` vert (290 fichiers, 4 488 tests) ; seize mutations, toutes tuées ; entrée 74,2 / 80 Ko, écran différé le plus lourd 39,3 / 40 Ko | ✅ |
 
 ### Lot 79 — Le flux du mois (21/12)
 
