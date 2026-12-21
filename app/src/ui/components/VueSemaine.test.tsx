@@ -111,6 +111,24 @@ const rendre = (
  * absent — c'est la leçon que ce projet a déjà payée quatre fois avec les
  * actions du magasin injoignables.
  */
+/*
+ * Le week-end sans travail se resserre au bureau (lot 76, audit du 19/12) :
+ * deux colonnes sur sept pour « libre ». Une astreinte le rouvre.
+ */
+describe('le week-end', () => {
+  const grille = () => document.querySelector('[class*="semaine"]:has(> [class*="colonne"])') as HTMLElement;
+  it('se resserre quand il ne porte aucun travail', () => {
+    rendre(semaine());
+    expect(grille().className).toMatch(/weekEndResserre/u);
+  });
+  it('reprend sa largeur quand on y travaille', () => {
+    rendre(semaine({
+      '2026-07-11': jour('2026-07-11', { weekEnd: true, lignes: [ligne({ nom: 'Astreinte', retenu: 1 })] })
+    }));
+    expect(grille().className).not.toMatch(/weekEndResserre/u);
+  });
+});
+
 describe('compte des jours ouvrés de la semaine', () => {
   /* « Au planning » (lot 75) : le mercredi, « Travaillé cette semaine »
      comptait jeudi et vendredi comme faits. */

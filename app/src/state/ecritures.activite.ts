@@ -113,42 +113,7 @@ export function retirerAjustements(dates: readonly DateISO[]): number {
   return retires;
 }
 
-/* ── Congés et notes de CRA ───────────────────────────────────────────── */
-
-/**
- * Pose ou retire une plage de congés, sans jamais dupliquer une date déjà
- * posée. `quotite` vaut 1 par défaut ; la demi-journée existe parce qu'un
- * solde de congés qui compte 0,5 pour 1 est faux.
- */
-export function poserPlageDeConges(
-  jours: readonly DateISO[], pose: boolean, quotite = 1, sansTravail: readonly DateISO[] = []
-): void {
-  /* `sansTravail` (décision 35, panneau 4) : les jours dont la correction est
-     retirée pour laisser place au congé — DANS la même écriture. Retirer puis
-     poser en deux temps faisait deux versions, et un appareil synchronisé
-     entre les deux voyait la journée vide, ni travaillée ni en congé. */
-  const cibles = new Set<string>(sansTravail);
-  const avant = faitsCourants();
-  const actuel = cibles.size === 0 ? avant : {
-    ...avant,
-    missions: avant.missions.map((m) => ({
-      ...m,
-      entites: m.entites.map((e) => ({
-        ...e,
-        ajustements: Object.fromEntries(Object.entries(e.ajustements).filter(([d]) => !cibles.has(d)))
-      }))
-    }))
-  };
-  const parDate = new Map(actuel.conges.map((c) => [c.date, c]));
-  for (const j of jours) {
-    if (pose) parDate.set(j, { date: j, quotite });
-    else parDate.delete(j);
-  }
-  ecrireFaits({
-    ...actuel,
-    conges: [...parDate.values()].sort((a, b) => a.date.localeCompare(b.date))
-  });
-}
+/* ── Notes de CRA ──────────────────────────────────────────────────────── */
 
 /**
  * Écrit la phrase de tâches accomplies d'une semaine, sur un CRA. Une phrase

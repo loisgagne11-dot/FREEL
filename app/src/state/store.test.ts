@@ -5,7 +5,7 @@ import { CLE_STOCKAGE, VERSION_SCHEMA, faitsVides, type Recette } from './schema
 import { stockageMemoire } from '../infra/migration';
 import { useFaits } from './store';
 import { ajouterRecette, annulerRecette, encaisserRecette, supprimerBrouillon } from './ecritures.recettes';
-import { ajouterMission, ajouterPeriodeUrssaf, modifierMission, poserPlageDeConges } from './ecritures.activite';
+import { ajouterMission, ajouterPeriodeUrssaf, modifierMission } from './ecritures.activite';
 /* Les écritures du carnet et du relevé ont quitté le magasin pour ne plus
    peser sur le premier rendu : elles s'importent, mais restent les mêmes
    écritures, avec les mêmes gardes et le même état. */
@@ -233,52 +233,6 @@ describe('barème saisi', () => {
     const refus = ajouterPeriodeUrssaf(periode('2024-03', 0.3));
     expect(refus).not.toBeNull();
     expect(useFaits.getState().faits.periodesUrssafAjoutees).toHaveLength(0);
-  });
-});
-
-describe('congés', () => {
-  /**
-   * Poser puis retirer, d'un même geste dans les deux sens : corriger une
-   * erreur de saisie doit coûter le même clic que la faire.
-   *
-   * Le test passait par `basculerConge`, retirée avec la carte qui était son
-   * seul appelant. Ce qu'il tient n'a pas changé — seul le chemin a changé,
-   * et il n'en reste qu'un.
-   */
-  it('pose et retire une date d’un même geste', () => {
-    poserPlageDeConges([dateISO('2026-07-27')], true);
-    expect(useFaits.getState().faits.conges).toEqual([
-      { date: '2026-07-27', quotite: 1 }
-    ]);
-    poserPlageDeConges([dateISO('2026-07-27')], false);
-    expect(useFaits.getState().faits.conges).toEqual([]);
-  });
-
-  it('ne duplique pas une date déjà posée, et garde l’ordre', () => {
-    poserPlageDeConges([dateISO('2026-07-28'), dateISO('2026-07-27')], true);
-    poserPlageDeConges([dateISO('2026-07-27')], true);
-    expect(useFaits.getState().faits.conges.map((c) => c.date))
-      .toEqual(['2026-07-27', '2026-07-28']);
-  });
-
-  /**
-   * La demi-journée existe parce que l'ancienne application la gère depuis
-   * longtemps, et qu'un solde de congés qui compte 0,5 pour 1 est faux.
-   */
-  it('pose une demi-journée quand on le demande', () => {
-    poserPlageDeConges([dateISO('2026-07-27')], true, 0.5);
-    expect(useFaits.getState().faits.conges).toEqual([
-      { date: '2026-07-27', quotite: 0.5 }
-    ]);
-  });
-
-  // Reposer la même date avec une autre quotité corrige, sans dupliquer.
-  it('remplace la quotité d’une date déjà posée', () => {
-    poserPlageDeConges([dateISO('2026-07-27')], true, 1);
-    poserPlageDeConges([dateISO('2026-07-27')], true, 0.5);
-    expect(useFaits.getState().faits.conges).toEqual([
-      { date: '2026-07-27', quotite: 0.5 }
-    ]);
   });
 });
 

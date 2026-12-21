@@ -1091,3 +1091,9 @@ Fonction nouvelle : l'ancienne application ne disait pas à un micro-BNC ce que 
 | Jours du mois (plan de charge) | 🔄 | Le mois en cours sépare ce que porte le planning de ce qui est fait ; « travaillés » seulement pour un mois passé |
 | Planning de la semaine au téléphone | 🔄 | Une ligne par jour, les noms entiers, au Pilote et dans Activité |
 | Geste « TVA à ta charge » | 🔄 | Renommé « Payer la TVA moi-même » ; même calcul, même écriture |
+
+## 19/12 — Lot 76 : Activité, ce qui sert
+
+| Fonction | État | Note |
+|---|---|---|
+| Poser une plage de congés (formulaire du / au) | ❌ | Retirée sur décision du propriétaire (37) : le pinceau « Congé » pose une plage d'un glissé, la semaine d'un raccourci ; « + Nouveau › Congés » le met en main |
