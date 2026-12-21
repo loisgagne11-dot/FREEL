@@ -42,6 +42,9 @@ import { Montant } from './Montant';
  */
 const DetailDuFlux = lazy(() => import('./FluxCard.detail').then((m) => ({ default: m.DetailDuFlux })));
 
+/** La ligne qui regroupe les échéances des mois suivants : un total, rien à pointer. */
+export const PLUS_TARD = 'echeances-plus-tard';
+
 /** Combien de lignes tiennent dans une colonne avant « Voir le détail ». */
 const LIGNES_PAR_COLONNE = 4;
 
@@ -75,6 +78,15 @@ export function FluxCard(
     // appelé » (lot 75, audit du 19/12) : ce qu'elle est, dans les mots de
     // tous les jours. Ni « URSSAF, TVA, impôt » en dur : la part varie — pas de
     // TVA en franchise, la CFE au douzième —, et une liste fixe mentirait.
+    // Les échéances saisies des mois suivants, en une ligne : la note « à
+    // payer plus tard » les compte, et un montant sans la ligne qui le fait
+    // ne s'explique pas (lot 79).
+    ...(flux.sorties.echeancesPlusTard > 0
+      ? [{
+        id: PLUS_TARD, libelle: 'Échéances des mois suivants', montant: flux.sorties.echeancesPlusTard,
+        date: null, regle: false
+      }]
+      : []),
     ...(flux.sorties.aProvisionner > 0
       ? [{
         id: 'a-provisionner', libelle: 'À payer plus tard, sur tes encaissements', montant: flux.sorties.aProvisionner,
@@ -189,7 +201,7 @@ export function Pastille({ ligne, vers }: { ligne: LigneFlux; vers: string }) {
  * garde son lien vers l'écran qui l'explique.
  */
 export function pointable(l: LigneFlux): boolean {
-  return !l.regle && l.id !== 'a-provisionner';
+  return !l.regle && l.id !== 'a-provisionner' && l.id !== PLUS_TARD;
 }
 
 /** Ce que fait le bouton, pour qui ne voit pas la colonne. */

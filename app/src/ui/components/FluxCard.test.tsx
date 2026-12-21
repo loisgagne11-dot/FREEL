@@ -28,7 +28,7 @@ const FLUX: FluxDuMois = {
   },
   sorties: {
     total: euros(980), constate: euros(200), aProvisionner: euros(780),
-    payeCeMois: euros(0), aPayerCeMois: euros(0), aPayerPlusTard: euros(980), lignes: []
+    payeCeMois: euros(0), aPayerCeMois: euros(0), echeancesPlusTard: euros(0), aPayerPlusTard: euros(780), lignes: []
   },
   remuneration: { versable: euros(2500), provisions: euros(980), impotAMettreDeCote: null }
 };
@@ -56,6 +56,21 @@ describe('le flux du mois', () => {
     expect(texte).toMatch(/^Àpayercemois\u2011ci214€/u);
     expect(texte).not.toContain('20945');
     expect(texte).toContain('120€déjàpayé·20731€àpayerplustard');
+  });
+
+  // Le montant de la note a ses lignes : les échéances saisies des mois
+  // suivants, puis ce qui n'est pas encore appelé.
+  it('montre les lignes qui font « à payer plus tard »', () => {
+    const plusTard: FluxDuMois = {
+      ...FLUX,
+      sorties: { ...FLUX.sorties, echeancesPlusTard: euros(1000), aProvisionner: euros(780), aPayerPlusTard: euros(1780) }
+    };
+    render(<FluxCard flux={plusTard} periode="août 2026" {...RIEN} onPayer={vi.fn()} />);
+    const colonne = screen.getByText('À payer ce mois\u2011ci').parentElement as HTMLElement;
+    const ligne = within(colonne).getByText('Échéances des mois suivants').closest('a');
+    expect(ligne?.getAttribute('href')).toBe('#/obligations');
+    expect((ligne?.textContent ?? '').replace(/\s/gu, '')).toContain('1000€');
+    expect((colonne.textContent ?? '').replace(/\s/gu, '')).toContain('1780€àpayerplustard');
   });
 
   it('chiffre ce qui reste en attente de règlement', () => {

@@ -503,7 +503,9 @@ export interface FluxDuMois {
     readonly payeCeMois: Euros;
     /** Ce qui tombe d'ici la fin du mois et n'est pas payé, retards compris. */
     readonly aPayerCeMois: Euros;
-    /** Le reste du dû : `total` moins ce qui est à payer ce mois-ci. */
+    /** Les échéances déjà saisies des mois suivants, non payées. */
+    readonly echeancesPlusTard: Euros;
+    /** Ce qui se paie après le mois : `echeancesPlusTard` + `aProvisionner`. */
     readonly aPayerPlusTard: Euros;
     readonly lignes: readonly LigneFlux[];
   };

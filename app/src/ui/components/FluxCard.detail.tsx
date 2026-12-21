@@ -1,7 +1,7 @@
 import type { LigneFlux } from '../../state/selecteurs';
 import { dateCourte, eur } from '../format';
 import { Montant } from './Montant';
-import { Pastille, gesteDe, pointable } from './FluxCard';
+import { PLUS_TARD, Pastille, gesteDe, pointable } from './FluxCard';
 import styles from './FluxCard.module.css';
 
 /**
@@ -14,7 +14,7 @@ import styles from './FluxCard.module.css';
  * premier rendu, dont le budget est plein.
  */
 const versLaLigne = (vers: string, l: LigneFlux): string =>
-  (vers === '#/obligations' && l.id !== 'a-provisionner' ? `${vers}/saisie-${encodeURIComponent(l.id)}` : vers);
+  (vers === '#/obligations' && l.id !== 'a-provisionner' && l.id !== PLUS_TARD ? `${vers}/saisie-${encodeURIComponent(l.id)}` : vers);
 
 
 /** Le détail déplié du flux : toutes les lignes, sur la largeur. Différé — voir `FluxCard`. */

@@ -191,7 +191,7 @@ export function fluxDuMois(
 
   const echeancesDuMois = echeances.filter((e) => e.echeanceLe.startsWith(m));
   const payeesDuMois = echeancesDuMois.filter(estPayee);
-  const aPayer = echeancesAPayer(echeances, aujourdhui, m).maintenant;
+  const { maintenant: aPayer, plusTard } = echeancesAPayer(echeances, aujourdhui, m);
 
   const total = (liste: readonly { readonly montant: Euros }[]): Euros =>
     euros(liste.reduce((s, x) => s + x.montant, 0));
@@ -239,9 +239,13 @@ export function fluxDuMois(
       // de janvier déjà saisie serait restée dans la tête de décembre.
       payeCeMois: total(payeesDuMois),
       aPayerCeMois: total(aPayer),
-      // Le dû entier reste à l'écran — c'est ce qui garde le « 0 € de
-      // sorties » d'une dette sans échéance saisie.
-      aPayerPlusTard: euros(Math.max(0, etat.tresorerie.provisions - total(aPayer))),
+      // Le reste reste à l'écran — c'est ce qui garde le « 0 € de sorties »
+      // d'une dette sans échéance saisie. Et il est la somme de SES lignes :
+      // « dû − ce mois-ci » mettait sous « à payer plus tard » une échéance de
+      // janvier déjà saisie, que seule la ligne des encaissements non
+      // déclarés portait par son nom — deux montants sous un mot.
+      echeancesPlusTard: total(plusTard),
+      aPayerPlusTard: euros(total(plusTard) + etat.voletAProvisionner),
       // Les payées du mois, puis tout ce qui reste à payer d'ici la fin du
       // mois, retards des mois passés compris : voir `echeancesAPayer`.
       lignes: [

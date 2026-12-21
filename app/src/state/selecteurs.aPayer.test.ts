@@ -69,7 +69,24 @@ describe('la tête de la colonne du flux', () => {
 
     expect(flux.sorties.aPayerCeMois).toBe(1000);
     expect(flux.sorties.payeCeMois).toBe(300);
-    expect(flux.sorties.aPayerPlusTard).toBe(etat.tresorerie.provisions - 1000);
-    expect(flux.sorties.aPayerPlusTard).toBeGreaterThanOrEqual(1000);
+    expect(flux.sorties.echeancesPlusTard).toBe(1000);
+  });
+
+  // « À payer plus tard » est la somme de ses lignes : l'échéance de juillet
+  // déjà saisie ET les charges des encaissements non déclarés.
+  it('fait du « plus tard » la somme des échéances suivantes et de ce qui n’est pas appelé', () => {
+    const echeances = [ech('juin', '2026-06-20', 200), ech('juillet', '2026-07-05', 1000)];
+    const f = {
+      ...faitsVides(), echeances,
+      recettes: [{
+        id: 'r', clientNom: 'Client démo', libelle: 'Prestation', montant: euros(9000),
+        emiseLe: dateISO('2026-06-01'), encaisseeLe: dateISO('2026-06-03'),
+        modeReglement: 'virement' as const, numero: '2026-001', echeanceLe: dateISO('2026-07-01')
+      }]
+    };
+    const flux = fluxDuMois(f, mois('2026-06'), etatPilote(f), echeances, AUJOURDHUI);
+
+    expect(flux.sorties.aProvisionner).toBeGreaterThan(0);
+    expect(flux.sorties.aPayerPlusTard).toBe(1000 + flux.sorties.aProvisionner);
   });
 });

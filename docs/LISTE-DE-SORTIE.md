@@ -161,53 +161,39 @@ du compte avant tout nouveau changement de schéma, le reste avant l'ouverture.
 synchronisation en temps réel du lot 42 ; l'onglet « Compte pro & banque » du
 lot 43 (la banque passe sous Trésorerie au lot 51).
 
-### Lot 79 — Le flux du mois (21/12)
+### Lot 80 — L'Analyse en trois sections (à faire)
 
-#### État de reprise (21/12, soir) — à lire en premier par la session qui reprend
+#### État de reprise (21/12, nuit) — à lire en premier par la session qui reprend
 
-**Fait.** Lot 77 fini (#426 : une fuite de « résultat net » trouvée en relisant
-le texte des écrans sur le jeu d'essai, corrigée en 9/9) ; lot 78 fini (#427,
-branche de travail `claude/inspiring-darwin-g9lsy8`). **À fusionner dans
-l'ordre : #426, puis #427.**
+**Fait.** Lot 79 fini (#428, branche `claude/orchestration-redesign-screens-0ee3sz-lot79`,
+tirée de #427). **À fusionner dans l'ordre : #426, #427, #428.**
 
-**Tranché le 21/12 (décision 39)** : « Après impôt en tête ». Fait sur
-#427 (Pilote, Analyse, Synthèse, gras du rapport) ; les tableaux et les
-équations gardent l'ordre du calcul. Le volet du bénéfice compte aussi ses
-mois entiers (3 025 €, plus 3 013 €).
-
-**Où travailler.** Le lot 79 part sur sa propre branche
-`claude/orchestration-redesign-screens-0ee3sz-lot79`, tirée de la pointe
-finale de #427, avec une PR vers `main` « à fusionner après #427 ». Rien ne
-se pousse plus sur `claude/inspiring-darwin-g9lsy8` : ce serait dans #427.
+**Tranché le 21/12 (décision 39)** : « Après impôt en tête » (fait sur #427).
 
 **Proposé, sans réponse** : une liste de fin d'année visible en décembre
 (versement PER avant le 31/12 ; une facture de décembre encaissée en janvier
-compte pour l'année suivante — elle touche la marge sous le plafond ; CFE
-réglée ; options de l'année suivante et leurs dates).
+compte pour l'année suivante ; CFE réglée ; options de l'année suivante et
+leurs dates). Ne pas la coder sans accord.
 
-**Lot suivant (faux avant laid)** : la carte « Le flux du mois » de la
-Trésorerie additionne sous « Dû · 20 945 € » de décembre les 20 731 € « à
-payer plus tard » (URSSAF, TVA, impôt jusqu'en septembre 2027) : la somme de
-tête ne doit compter que ce qui sort ce mois-ci. Puis la légende TTC des
-graphes de trésorerie ; l'Analyse en trois sections (planche au propriétaire
-d'abord) ; l'alerte de suite de numérotation.
+**Lot suivant (80)** : l'Analyse en trois sections — **planche au
+propriétaire avant tout code** ; l'alerte de suite de numérotation pour les
+factures émises ailleurs — établir d'abord ce qui manque : le livre signale
+déjà trous et doublons (`livreRecettes.ecartsDeNumerotation`).
 
-**Pièges.** `verifier-confidentialite` ne balaie que ce que son jeu monte : sans
-planning, la carte CA cible s'abstient et sa fuite lui a échappé — relire aussi
-le texte rendu sur `app/src/test/jeu-d-essai.json` (script Playwright qui vide
-`main.innerText` de chaque écran, `<details>` ouverts). Les captures de
-`docs/design/captures-app/` ne sont pas suivies par git : les regénérer et les
-relire en local.
+**Pièges.** Relire le texte rendu sur `app/src/test/jeu-d-essai.json`, pas
+seulement les vérificateurs ; `verifier-confidentialite` a désormais un
+planning et un témoin par écran (`TEMOINS`). Les captures de
+`docs/design/captures-app/` ne sont pas suivies par git.
 
-#### Le lot (21/12)
+### Lot 79 — Le flux du mois (21/12)
 
 | Ligne | État |
 |---|---|
-| **La tête du flux du mois** : la colonne de droite de la Trésorerie titrait « Dû · 20 945 € » en décembre, dont 20 731 € qui ne tombent qu'en 2027. Elle dit « À payer ce mois-ci · 214 € » — les lignes qu'elle montre, retards compris —, puis « déjà payé » et « 20 731 € à payer plus tard » : le dû entier reste à l'écran (le garde-fou du « 0 € de sorties » sans échéance saisie tient). Le mois se lit sur les lignes, pas sur « dû − à provisionner » : le constaté n'a pas de borne, une échéance de janvier saisie serait restée dans décembre. `docs/GLOSSAIRE.md` : « À payer ce mois-ci », « À payer plus tard » | ✅ testé (sélecteur, carte, jeu d'essai) ; deux mutations tombent (le dû entier remis en tête ; « dû − à provisionner ») |
+| **La tête du flux du mois** : la colonne de droite de la Trésorerie titrait « Dû · 20 945 € » en décembre, dont 20 731 € qui ne tombent qu'en 2027. Elle dit « À payer ce mois-ci · 214 € » — les lignes qu'elle montre, retards compris —, puis « déjà payé » et « 20 731 € à payer plus tard » : le reste du dû reste à l'écran (le garde-fou du « 0 € de sorties » sans échéance saisie tient). Le mois se lit sur les lignes, pas sur « dû − à provisionner » : le constaté n'a pas de borne, une échéance de janvier saisie serait restée dans décembre. « À payer plus tard » est **la somme de ses lignes** : une ligne « Échéances des mois suivants » (vers l'échéancier) rejoint « À payer plus tard, sur tes encaissements » — sans elle, une échéance de janvier saisie aurait gonflé la note sans ligne pour l'expliquer, et deux montants auraient porté le même nom. `docs/GLOSSAIRE.md` : « À payer ce mois-ci », « À payer plus tard » | ✅ testé (sélecteur, carte, jeu d'essai) ; quatre mutations tombent (le dû entier remis en tête ; « dû − à provisionner » ; la ligne des mois suivants retirée ; le « plus tard » sans elle) |
 | **La légende TTC** : le flux mois par mois et la courbe du solde de la Trésorerie (et le flux de l'année d'Analyse › rémunération, même composant) disent « montants TTC, TVA comprise » — la règle des graphes du glossaire | ✅ testé |
 | **Le jeu de `verifier-confidentialite` a un planning** (trou du lot 77) : sans lui, la carte du CA cible s'abstenait et sa jauge échappait au lexique. Un témoin par écran (`TEMOINS`) exige qu'elle se rende : « Pour te verser » sur `#/activite/analyse` | ✅ la mutation (planning hors de l'année) fait tomber le témoin |
 | Vu aux captures (jeu d'essai, bureau et 390 px) : la carte du flux, « 214 € », « 150 € déjà payé · 20 731 € à payer plus tard » ; à 390 px, « MOIS- / CI » se coupait au trait d'union — insécable désormais ; la légende TTC sous le flux mois par mois | ✅ |
-| `npm run verifier` vert (288 fichiers, 4 458 tests) ; trois mutations, toutes tuées ; budgets inchangés (entrée 73,5 / 80 Ko, écran différé le plus lourd 39,3 / 40 Ko) | ✅ |
+| `npm run verifier` vert (288 fichiers, 4 460 tests) ; cinq mutations, toutes tuées ; budgets inchangés (entrée 73,5 / 80 Ko, écran différé le plus lourd 39,3 / 40 Ko) | ✅ |
 | Passe au lot 80 : l'Analyse en trois sections (planche au propriétaire d'abord) ; l'alerte de suite de numérotation pour les factures émises ailleurs (à préciser : le livre signale déjà trous et doublons) | → 80 |
 
 ### Lot 78 — Un chiffre, une règle (21/12)
