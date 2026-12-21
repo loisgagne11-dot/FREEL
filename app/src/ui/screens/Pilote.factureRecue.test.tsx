@@ -32,6 +32,12 @@ describe('la carte « À toi sur la facture reçue »', () => {
     expect(t).toMatch(/Ton compte n’en couvre que 0 € aujourd’hui/u);
   });
 
+  // Un disponible de 2 964 € est positif, et ne couvre pas 3 957 €.
+  it('un disponible positif mais trop court ne couvre pas la part', () => {
+    const t = texte({ mouvementsDuCompte: [{ id: 'v', date: dateISO('2026-11-29'), montant: euros(-11_000), nature: 'versementASoi', libelle: '' }] });
+    expect(t).toMatch(/Ton compte n’en couvre que 2 964 € aujourd’hui/u);
+  });
+
   it('foyer incomplet : elle mène à le compléter, sans montant à toi', () => {
     const t = texte({ partsFiscales: null });
     expect(t).toMatch(/À compléter : ton foyer fiscal/u);
