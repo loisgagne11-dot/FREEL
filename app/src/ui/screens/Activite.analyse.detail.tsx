@@ -243,7 +243,7 @@ function DetailImpot({ b }: { readonly b: BeneficeNet }) {
       {d.bareme !== null && (d.bareme.taux.statut === 'refuse'
         ? (
           <p className={st.alerte}>
-            ◇ <span><b>Avant impôt</b>&nbsp;: {d.bareme.taux.motif} Le résultat net ne compte pas un impôt deviné — renseigne
+            ◇ <span><b>Avant impôt</b>&nbsp;: {d.bareme.taux.motif} Le bénéfice après impôt ne compte pas un impôt deviné — renseigne
               ton foyer dans Réglages › Impôt.</span>
           </p>
         )

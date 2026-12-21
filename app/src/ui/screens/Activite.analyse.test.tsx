@@ -283,6 +283,18 @@ describe('les cartes de l’Analyse', () => {
     expect(texte(await carte('CA cible et TJM plancher'))).not.toMatch(/TJM pour ton objectif/u);
   });
 
+  /* Décision 38 : la jauge du besoin écrivait encore « ton résultat net par
+     mois » après le lot 77 — le vérificateur, sur un jeu sans planning, ne
+     montait pas la carte. Elle nomme le bénéfice, et dit s'il est après impôt. */
+  it('nomme le bénéfice après impôt sur la jauge du besoin, jamais le résultat net', async () => {
+    ouvrir();
+    const c = await carte('CA cible et TJM plancher');
+    const jauge = within(c).getByRole('img', { name: /^Par mois/u });
+    expect(jauge.getAttribute('aria-label')).toMatch(/ton bénéfice après impôt de \d{4}/u);
+    expect(texte(c)).toMatch(/bénéfice après impôt, par mois, \d{4}/u);
+    expect(`${texte(c)} ${jauge.getAttribute('aria-label') ?? ''}`).not.toMatch(/résultat net/iu);
+  });
+
   it('dessine le réalisé et l’encaissé, février repris de ses factures', async () => {
     ouvrir();
     const c = await carte('Chiffre d’affaires réalisé et encaissé');
