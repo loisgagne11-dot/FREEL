@@ -163,6 +163,15 @@ const VUES = [
   { hash: '#/activite/analyse', nom: 'activite-analyse-depenses', recharger: true,
     avantDOuvrir: 'h2:has-text("Rentabilité par mission")', ouvrir: ['Dépenses'],
     attendre: '[role="dialog"] li', cadre: true },
+  /* Lot 77 (décision 38) : le bénéfice en équation — les charges, le bénéfice
+     avant impôt, l'impôt sur le revenu, ce qui reste —, et une journée
+     facturée dans le même ordre. */
+  { hash: '#/activite/analyse', nom: 'activite-analyse-benefice', recharger: true,
+    avantDOuvrir: 'h2:has-text("Rentabilité par mission")', ouvrir: ['Bénéfice après impôt'],
+    attendre: '[role="dialog"] dl', cadre: true },
+  { hash: '#/activite/analyse', nom: 'activite-analyse-journee', recharger: true,
+    avantDOuvrir: 'h2:has-text("Rentabilité par mission")', ouvrir: ['Le détail d’une journée'],
+    attendre: '[role="dialog"] table', cadre: true },
   /* Les périodes de l'Analyse (lot 52 quater) : le pas « Mois » sur le mois
      d'avant (sa carte du flux n'existe qu'hors du mois courant), et « Depuis la
      création » (une barre par exercice, le seuil sans objet). */
