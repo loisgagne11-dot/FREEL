@@ -492,7 +492,7 @@ describe('écran Achats', () => {
       new Date('2026-09-15T12:00:00Z')
     );
     expect(etat.lignes[0]?.regimeTva).toBe('assujetti');
-    expect(etat.sansDate).toBe(1);
+    expect(etat.sansDateDePaiement).toHaveLength(1);
   });
 
   // Une dépense non datée est le premier problème à traiter, pas une ligne à

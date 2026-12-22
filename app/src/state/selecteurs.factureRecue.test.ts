@@ -84,7 +84,7 @@ describe('encore versable', () => {
     const f: Faits = {
       ...novembre,
       depenses: [...novembre.depenses, {
-        ...novembre.depenses.find((d) => d.id === 'dep-train')!, id: 'd', montantTtc: euros(110), payeeLe: dateISO('2026-11-20'), justificatifId: 'j'
+        ...novembre.depenses.find((d) => d.id === 'dep-train')!, id: 'd', categorie: 'Péage et parking' as const, montantTtc: euros(110), payeeLe: dateISO('2026-11-20'), justificatifId: 'j'
       }]
     };
     expect(facturesRecuesDuMois(f, LE_30).reste).toMatchObject({ depenses: 100, encoreVersable: 321 });

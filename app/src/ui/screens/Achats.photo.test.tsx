@@ -18,7 +18,7 @@ beforeEach(() => {
 
 describe('l’achat en photo', () => {
   async function remplir(u: ReturnType<typeof userEvent.setup>) {
-    await u.click(screen.getByRole('button', { name: 'Ajouter une dépense' }));
+    await u.click(screen.getByRole('button', { name: 'Ajouter un achat' }));
     await u.type(await screen.findByLabelText('Libellé'), 'Matériel');
     await u.type(screen.getByLabelText('Montant TTC (€)'), '50');
   }
