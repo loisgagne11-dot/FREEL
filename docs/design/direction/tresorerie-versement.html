@@ -250,37 +250,44 @@ body { margin: 0; }
 .tr-g svg { touch-action: pan-y; outline-offset: 4px; }
 .tr-g [data-c] { cursor: pointer; }
 .tr-sel { fill: none; stroke: var(--text); stroke-width: 1.8; pointer-events: none; }
-.tr-det { position: relative; margin-top: 12px; padding: 14px 16px; border: 1px solid var(--line-2); border-radius: 14px; min-height: 178px; box-sizing: border-box; }
-.tr-dt { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 14.5px; color: var(--muted); }
-.tr-dt i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 8px; }
-.tr-dt b { color: var(--text); font-weight: 650; }
-.tr-dt b.v { color: var(--text) !important; font-size: 20px; letter-spacing: -.015em; white-space: nowrap; }
-.tr-det ul { list-style: none; margin: 8px 0 0; padding: 0; }
-.tr-det li { display: grid; grid-template-columns: 230px 1fr 92px; align-items: center; gap: 14px; min-height: 30px; font-size: 14px; }
-.tr-det li small { display: inline; margin-left: 8px; font-size: 12.5px; color: var(--muted); }
-.tr-det li .b i { display: block; height: 10px; border-radius: 4px; }
-.tr-det li .v { text-align: right; font: 600 13.5px "JetBrains Mono", monospace; white-space: nowrap; }
-.tr-tout { display: inline-flex; align-items: center; min-height: 36px; font-size: 14px; font-weight: 600; color: var(--green) !important; }
-.tr-v[data-tel="0"] .tr-det li { grid-template-columns: 380px 1fr 92px; }
-.tr-v[data-tel="1"] .tr-det { padding: 12px 14px; min-height: 226px; }
-.tr-v[data-tel="1"] .tr-det li { grid-template-columns: 150px 1fr 74px; gap: 8px; min-height: 34px; font-size: 13.5px; }
+.tr-det { margin-top: 14px; padding: 18px 20px 14px; border-radius: 18px; background: var(--tint-2); min-height: 214px; box-sizing: border-box; }
+.tr-dt { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 15.5px; font-weight: 650; }
+.tr-dt small { display: block; margin-top: 1px; font-size: 13px; font-weight: 400; color: var(--muted); }
+.tr-dt b { font-size: 27px; font-weight: 700; letter-spacing: -.03em; white-space: nowrap; }
+.tr-bd { position: relative; display: flex; gap: 3px; height: 14px; margin: 14px 0 10px; }
+.tr-bd i { min-width: 3px; border-radius: 4px; }
+.tr-bd i:first-child { border-radius: 8px 4px 4px 8px; }
+.tr-bd i:last-of-type { border-radius: 4px 8px 8px 4px; }
+.tr-bd i:only-of-type { border-radius: 8px; }
+.tr-bd u { position: absolute; right: 0; top: 0; height: 100%; background: var(--card-a); opacity: .72; border-left: 2px solid var(--text); }
+.tr-det ul { list-style: none; margin: 0; padding: 0; }
+.tr-det li { display: flex; align-items: center; gap: 10px; min-height: 34px; font-size: 14.5px; }
+.tr-det li + li { border-top: 1px solid var(--line); }
+.tr-det li > i { flex: 0 0 auto; width: 10px; height: 10px; border-radius: 3px; }
+.tr-det li > i.parti { opacity: .45; }
+.tr-det li .n { flex: 1 1 auto; }
+.tr-det li small { margin-left: 8px; font-size: 12.5px; color: var(--muted); }
+.tr-det li .p { color: var(--muted); font-size: 13.5px; }
+.tr-det li .v { min-width: 84px; text-align: right; font: 600 14px "JetBrains Mono", monospace; white-space: nowrap; }
+.tr-tout { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--green) !important; text-decoration: none; }
+.tr-v[data-tel="1"] .tr-det { padding: 16px 16px 10px; min-height: 262px; }
 .tr-v[data-tel="1"] .tr-det li small { display: block; margin: 0; }
-.tr-v[data-tel="1"] .tr-dt { font-size: 13.5px; }
 .tr-pm { display: block; padding: 11px 0; color: inherit; text-decoration: none; }
 .tr-pm .t { display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; }
 .tr-pm .t b { font-weight: 600; }
 .tr-pm .l { font-size: 12.5px; color: var(--muted); }
 .tr-mini svg { display: block; width: 100%; margin: 10px 0 0; }
-.tr-min { margin-top: 12px; border-top: 0 !important; font-size: 14.5px; }
+.tr-min { margin-top: 0; font-weight: 500; border-top: 0 !important; font-size: 14.5px; }
 .tr-min .tr-pas button { width: 40px; height: 40px; }
 .tr-v[data-tel="1"] .tr-m.tr-min { flex-wrap: nowrap; }
 .tr-v[data-tel="1"] .tr-m.tr-min > .tr-pas { width: auto; flex: 0 0 auto; }
 .tr-v[data-tel="1"] .tr-min output { min-width: 74px; font-size: 15.5px; }
 .tr-tend:empty { display: none; }
 .tr-tend span { color: var(--muted); }
-.tr-relais { display: flex; flex-wrap: wrap; gap: 2px 10px; margin: 14px 0 0 !important; padding: 12px 16px; border-radius: 14px; background: var(--tint-2); font-size: 14.5px; }
-.tr-relais b { font-weight: 650; }
-.tr-relais span { color: var(--muted); }
+.tr-relais { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 60px; margin: 10px 0 0 !important; font-size: 14.5px; font-weight: 500; border-bottom: 1px solid var(--line); }
+.tr-relais small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--muted); }
+.tr-relais b { font-size: 18px; font-weight: 650; white-space: nowrap; }
+.tr-relais b.late { font-size: 14.5px; white-space: normal; }
 .tr-mi { margin-top: 0; border-top: 1px solid var(--line); padding-top: 6px; }
 .tr-mt { font-size: 14px; font-weight: 650; }
 .tr-m { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 60px; padding: 6px 0; border-top: 1px solid var(--line); }
@@ -430,10 +437,15 @@ body { margin: 0; }
       l = [['Déjà là le mois d’avant', av, '--green', ''], [r && !r.e ? 'Dépenses du mois' : 'Bénéfice net du mois', gagne, r && !r.e ? '--muted' : '--green-lite', ''], ['Versé à toi', -verse, '--muted', j === 1 && X.v > DEJA ? 'dont ' + eur(X.v - DEJA) + ' restant de novembre' : i === 5 ? 'hors 600 € d’impôt' : '']];
       if (Math.abs(ecart) > 30) l.push(['Écarts de provisions', ecart, '--bar-soft', '']);
     }
-    var mx = Math.max.apply(null, l.map(function (x) { return Math.abs(x[1]); })) || 1;
-    el.querySelector('.tr-det').innerHTML = '<div class="tr-dt"><span><i style="background:var(' + (prov ? '--bar-soft' : '--green') + ')"></i><b>' + (prov ? 'Provisions' : 'À toi') + '</b> · fin ' + m.nom + (r ? ', prévu' : '') + '</span><b class="v">' + eur(tot) + '</b></div><ul>'
-      + l.map(function (x) { return '<li><span class="n">' + x[0] + (x[3] ? '<small>' + x[3] + '</small>' : '') + '</span><span class="b"><i style="width:' + Math.max(1, Math.abs(x[1]) / mx * 100) + '%;background:var(' + x[2] + ')"></i></span><span class="v">' + (!prov && x[2] !== '--green' && x[1] > 0 ? '+' : '') + eur(x[1]) + '</span></li>'; }).join('') + '</ul>'
-      + (r ? '<a class="pi-lien tr-tout" href="#" data-v="m' + j + '" data-mv="' + X.v + '" data-ma="' + X.a + '">Tout le mois ›</a>' : '');
+    /* Du plus grand au plus petit, comme toute liste de parts. */
+    l.sort(function (x, y) { return Math.abs(y[1]) - Math.abs(x[1]); });
+    /* La bande : pour les provisions, leurs parts ; pour « à toi », ce qu'il y avait
+       plus ce qui est entré, le bout pâle étant ce qui est reparti. */
+    var plus = l.filter(function (x) { return x[1] > 0; }), som = plus.reduce(function (t, x) { return t + x[1]; }, 0) || 1, moins = l.reduce(function (t, x) { return x[1] < 0 ? t - x[1] : t; }, 0);
+    el.querySelector('.tr-det').innerHTML = '<div class="tr-dt"><span>' + (prov ? 'Provisions' : 'À toi') + '<small>fin ' + m.nom + (r ? ' · prévu' : '') + '</small></span><b>' + eur(tot) + '</b></div>'
+      + '<div class="tr-bd" aria-hidden="true">' + plus.map(function (x) { return '<i style="flex:' + x[1] / som + ' 1 0;background:var(' + x[2] + ')"></i>'; }).join('') + (moins ? '<u style="width:' + Math.min(100, moins / som * 100) + '%"></u>' : '') + '</div><ul>'
+      + l.map(function (x) { return '<li><i style="background:var(' + x[2] + ')"' + (x[1] < 0 ? ' class="parti"' : '') + '></i><span class="n">' + x[0] + (x[3] ? '<small>' + x[3] + '</small>' : '') + '</span>' + (prov ? '<span class="p">' + Math.round(x[1] / som * 100) + ' %</span>' : '') + '<span class="v">' + (!prov && x[2] !== '--green' && x[1] > 0 ? '+' : '') + eur(x[1]) + '</span></li>'; }).join('') + '</ul>'
+      + (r ? '<a class="tr-tout" href="#" data-v="m' + j + '" data-mv="' + X.v + '" data-ma="' + X.a + '">Tout le mois ›</a>' : '');
     var q = X.geo[i][prov ? 1 : 0], c = el.querySelector('.tr-sel');
     c.setAttribute('x', X.geo[i][2] - 3); c.setAttribute('width', X.b + 6); c.setAttribute('y', q[0] - 3); c.setAttribute('height', Math.max(6, q[1] + 6));
   }
@@ -507,7 +519,7 @@ body { margin: 0; }
     var q = nomMois(R.der), eq = R.loin ? '≈ ' : '';
     el.querySelector('.tr-relais').innerHTML = R.der < finM
       ? '<b class="late">▲ Ce montant dépasse ce que tes missions rapportent.</b>'
-      : '<b>' + (R.mois < 1 ? 'Une nouvelle mission doit suivre aussitôt' : eq + R.mois + ' mois pour retrouver une mission') + '</b><span>argent jusqu’en ' + eq + q + '</span>';
+      : '<span>Pour retrouver une mission<small>argent jusqu’en ' + eq + q + '</small></span><b>' + (R.mois < 1 ? 'tout de suite' : eq + R.mois + ' mois') + '</b>';
   }
   document.querySelectorAll('.tr-v').forEach(dessiner);
   window.trDessiner = dessiner;
@@ -516,7 +528,7 @@ body { margin: 0; }
     var jour = function (d) { var t = d.split('-'), mo = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'][t[1] - 1]; return 'le ' + (t[2] === '01' ? '1ᵉʳ' : +t[2]) + ' ' + mo; };
     var h = '<div class="e-lab">' + (i ? 'Prévu' : 'Ce qui reste à venir') + '</div><h2 style="text-transform:capitalize">' + L[i] + '</h2><div class="e-num" style="color:var(' + (m.bal < 0 ? '--red' : '--green') + ')">' + (m.bal > 0 ? '+' : '') + eur(m.bal) + '</div><ul class="pi-eq">';
     h += r.e ? (r.e - px(a, i) ? li('Agence Démo Conseil', i === 1 ? 'facture envoyée, le 31 décembre' : 'journées de ta mission, TVA comprise', eur(r.e - px(a, i)), i === 1 ? 'Pointer' : '') : '') + (px(a, i) ? li('Société Exemple', '<b class="warn">◇ pas encore signée</b>', eur(px(a, i))) : '') : li('Rien n’entre', '', '0 €');
-    N.forEach(function (n) { if (r[n[0]]) h += li(n[1], n[0] === 'd' ? 'la moyenne de tes mois' : (i === 0 ? '<b class="late">▲ en retard</b> · limite ' : '') + jour(r.le[n[0]]), eur(-r[n[0]]), i < 2 && n[0] !== 'd' ? (i ? 'Payer' : 'Déclarer') : ''); });
+    N.slice().sort(function (x, y) { return r[y[0]] - r[x[0]]; }).forEach(function (n) { if (r[n[0]]) h += li(n[1], n[0] === 'd' ? 'la moyenne de tes mois' : (i === 0 ? '<b class="late">▲ en retard</b> · limite ' : '') + jour(r.le[n[0]]), eur(-r[n[0]]), i < 2 && n[0] !== 'd' ? (i ? 'Payer' : 'Déclarer') : ''); });
     h += li('Versé à toi', i ? 'ton minimum souhaité' : 'le reste des ' + eur(v) + ' de novembre', eur(-m.p)) + '<li class="t"><span>Balance du mois</span><span>' + eur(m.bal) + '</span></li></ul><ul class="pi-eq">' + li('Solde en fin de mois', '', eur(m.solde)) + li('Provisions', '', eur(m.dispo - m.solde)) + '<li class="t"><span>À toi</span><span>' + eur(m.dispo) + '</span></li></ul>';
     return h;
   };

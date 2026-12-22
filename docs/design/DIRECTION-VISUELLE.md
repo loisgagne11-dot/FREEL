@@ -117,6 +117,15 @@ quatre thèmes (`verifier:contraste`). À soumettre au propriétaire sur capture
 légende détachée quand un libellé direct tient, plus de quatre séries par
 graphique.
 
+## L'ordre d'une liste de montants
+
+**Toujours du plus grand au plus petit, partout** (propriétaire, 22/12/2026) : les
+parts d'un anneau, d'une bande ou d'une barre, et les lignes qui les détaillent.
+Un montant retiré se range à sa taille, sans son signe : −3 000 € passe avant
++123 €. L'ordre se recalcule avec les montants : figé, « Impôt, URSSAF, TVA »
+affichait 5 983 € au-dessus de 9 218 €. Une liste datée (relevé, échéances)
+reste dans l'ordre des dates, un total reste en dernier.
+
 ## Le texte derrière un « i »
 
 Demande du propriétaire (21/12/2026), pour **tous les écrans** : ce qu'on relit
