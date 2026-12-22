@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { dateISO, euros } from '../types';
 import {
   type EcritureRecette, type NatureEcart,
-  ecrituresDuLivre, estAnnulation,
+  ecrituresDuLivre, estAnnulation, numerosNonControles,
   totaliser, verifierConformite
 } from './livreRecettes';
 import { ecritureDAnnulation } from './ecritureRecette';
@@ -120,6 +120,79 @@ describe('numérotation', () => {
       ecriture({ id: 'a', numero: 'FA-2026/17' }),
       ecriture({ id: 'b', numero: 'FA-2026/42' })
     ])).toEqual([]);
+  });
+});
+
+/*
+ * LE CONTRE-EXEMPLE. « 2026-001 » du 1er septembre, « 2026-002 » du 1er
+ * juillet : ni trou ni doublon, donc aucun écart — alors que la suite doit
+ * suivre l'ordre d'émission (BOI-TVA-DECLA-30-20-20-10, § 90).
+ */
+describe('la suite avance avec les dates', () => {
+  const emise = (numero: string, le: string, m: Partial<EcritureRecette> = {}) =>
+    ecriture({ id: `${numero}/${le}`, numero, emiseLe: dateISO(le), encaisseeLe: null, ...m });
+  const inversions = (...l: EcritureRecette[]) =>
+    verifierConformite(l).filter((e) => e.nature === 'suite_non_chronologique');
+
+  it('nomme les deux factures d’un numéro émis avant le précédent', () => {
+    const [ecart, ...reste] = inversions(
+      emise('2026-001', '2026-09-01', { emisePar: 'externe' }), emise('2026-002', '2026-07-01', { emisePar: 'externe' })
+    );
+    expect(reste).toEqual([]);
+    expect(ecart?.message).toMatch(/2026-002 est émise le 01\/07\/2026, avant 2026-001 \(01\/09\/2026\)/u);
+  });
+
+  it('une seule date fausse en tête ne fait qu’une alerte', () => {
+    expect(inversions(
+      emise('2026-001', '2026-09-01'), emise('2026-002', '2026-07-01'), emise('2026-003', '2026-08-01')
+    )).toHaveLength(1);
+  });
+
+  it('deux factures du même jour se suivent', () => {
+    expect(inversions(emise('2026-001', '2026-07-01'), emise('2026-002', '2026-07-01'))).toEqual([]);
+  });
+
+  it('ne compare pas deux séries entre elles', () => {
+    expect(inversions(emise('2026-001', '2026-09-01'), emise('F-2026-0011', '2026-07-01'))).toEqual([]);
+  });
+
+  it('un mois facturé en retard n’est pas une inversion : c’est l’émission qui compte', () => {
+    expect(inversions(
+      emise('2026-08-31-000043', '2026-09-02'), emise('2026-07-31-000044', '2026-09-05')
+    )).toEqual([]);
+  });
+
+  it('un compteur qui repart chaque mois n’accuse personne, sauf dans le mois', () => {
+    const juillet = [emise('F-202607-001', '2026-07-01'), emise('F-202607-002', '2026-07-20')];
+    expect(inversions(...juillet, emise('F-202608-001', '2026-08-01'))).toEqual([]);
+    expect(inversions(...juillet, emise('F-202608-001', '2026-08-20'), emise('F-202608-002', '2026-08-01')))
+      .toHaveLength(1);
+  });
+
+  it('s’abstient quand le livre reprend en cours d’année après une autre', () => {
+    expect(inversions(emise('2025-040', '2025-12-01'), emise('2026-007', '2026-07-01'))).toEqual([]);
+  });
+
+  it('s’abstient quand le livre reprend au milieu d’un mois, compteur mensuel ou journalier', () => {
+    expect(inversions(
+      emise('F-202607-003', '2026-07-20'), emise('F-202608-001', '2026-08-01'), emise('F-202608-002', '2026-08-20')
+    )).toEqual([]);
+    expect(inversions(emise('2026-07-20-002', '2026-07-20'), emise('2026-08-01-001', '2026-08-01'))).toEqual([]);
+  });
+
+  it('ignore un brouillon numéroté, sans date d’émission', () => {
+    expect(inversions(emise('2026-001', '2026-07-01'), { ...emise('2026-002', '2026-06-01'), emiseLe: null })).toEqual([]);
+  });
+});
+
+describe('les numéros que le contrôle ne lit pas', () => {
+  it('se comptent, sans devenir des écarts', () => {
+    const livre = [
+      ecriture({ id: 'a', numero: 'FA-2026/11' }), ecriture({ id: 'b', numero: 'FA-2026/13' }),
+      ecriture({ id: 'c', numero: '2026-001' }), ecriture({ id: 'd', numero: '' })
+    ];
+    expect(numerosNonControles(livre)).toEqual(['FA-2026/11', 'FA-2026/13']);
+    expect(natures(livre)).toEqual(['numero_manquant']);
   });
 });
 

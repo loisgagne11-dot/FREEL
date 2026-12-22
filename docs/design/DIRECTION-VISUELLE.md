@@ -23,7 +23,8 @@ Donc : **les couleurs ne changent pas, le dessin change.**
 | Fichier | Écran | Captures versionnées |
 |---|---|---|
 | `direction/planche.html` | Pilote — planche de référence : tous les types de composants y figurent | `planche-calme.png`, `planche-nuit.png` |
-| `direction/tresorerie.html` | Trésorerie | `tresorerie-calme.png` |
+| `direction/tresorerie.html` | Trésorerie, remplacée par la suivante (lot 90) | `tresorerie-calme.png` |
+| `direction/tresorerie-versement.html` | Trésorerie, bureau et 390 px, **validée par le propriétaire le 22/12, codée au lot 90** : le solde de la banque et son anneau (à toi, impôt, URSSAF, TVA, CFE) dont chaque ligne ouvre sa composition, le déjà payé en ✓, les questions du rapprochement auxquelles on répond sur place et les lignes déjà rapprochées (« Tu peux te verser », le disponible et le dû sont au Pilote ; les échéances, dans Obligations). Le graphe montre ce qu’il y a sur le compte à la fin de chaque mois, depuis zéro : ce qui est « à toi » (le bénéfice net accumulé, même nom que dans l’anneau) en bas, les provisions au-dessus, le réel en plein et le prévu en hachuré. Le versement n’est qu’un « minimum souhaité » qu’on change sous le graphe ; le net du mois et le net moyen restent à l’Analyse. Au survol, au toucher ou aux flèches, chaque partie de barre donne sous le graphe sa valeur et sa composition en barres (à toi : déjà là, bénéfice net, versé ; provisions : impôt, URSSAF, TVA, CFE). Au téléphone, une seule carte porte le graphe en petit et l’ouvre. La trésorerie de sécurité est un trait pointillé, réglable sous le graphe (le même fait que Réglages › Réserve) ; un mois à venir où « à toi » passe dessous est en ambre. Un rond marque le point le plus bas d’ici un an, jour par jour au clic. « ▲ en retard » s’écrit sur la part de l’anneau concernée. Le solde et l’anneau sont à l’instant t ; tout le reste s’inscrit dans une année qu’on choisit, ‹ 2026 › (propriétaire, 22/12). Demandé par lui le 22/12 : le graphe part des missions renseignées, dites en une ligne sous le graphe et repliées derrière « Et si ? » (à décocher, à raccourcir, un prospect à compter ou non) ; le dernier mois positif est encadré et donne le temps qui reste pour retrouver une mission. Remplace la courbe du disponible, le graphe des flux et le flux du mois (au clic sur un mois) ; le seuil de CA reste au Pilote et à l’Analyse | `tresorerie-versement-calme.png` |
 | `direction/obligations.html` | Obligations | `obligations-calme.png` |
 | `direction/obligations-telephone.html` | Obligations à 390 px, un dossier en volet, une pièce modifiée (validée le 17/11, ses écarts appliqués au bureau) | `obligations-telephone-calme.png` |
 | `direction/obligations-a-faire.html` | Obligations, refaite le 22/12 : ce qui est à faire par urgence et son dossier en trois pas, le calendrier d’une année (un mois par colonne, le prévu en tirets), les pièces et les registres au clic ; au bureau et à 390 px, où un bouton « À faire / Calendrier » ne montre qu’une vue à la fois. **Validée par le propriétaire le 22/12**, à cette condition. Un paiement URSSAF y demande toujours son trimestre | `obligations-a-faire-calme.png` |
@@ -118,6 +119,15 @@ quatre thèmes (`verifier:contraste`). À soumettre au propriétaire sur capture
 À ne pas faire : double axe, 3D, aplat plein écran, dégradé arc-en-ciel,
 légende détachée quand un libellé direct tient, plus de quatre séries par
 graphique.
+
+## L'ordre d'une liste de montants
+
+**Toujours du plus grand au plus petit, partout** (propriétaire, 22/12/2026) : les
+parts d'un anneau, d'une bande ou d'une barre, et les lignes qui les détaillent.
+Un montant retiré se range à sa taille, sans son signe : −3 000 € passe avant
++123 €. L'ordre se recalcule avec les montants : figé, « Impôt, URSSAF, TVA »
+affichait 5 983 € au-dessus de 9 218 €. Une liste datée (relevé, échéances)
+reste dans l'ordre des dates, un total reste en dernier.
 
 ## Le texte derrière un « i »
 

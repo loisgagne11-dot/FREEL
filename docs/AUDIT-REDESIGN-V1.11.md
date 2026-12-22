@@ -2237,6 +2237,12 @@ Notes pour le prochain contrôleur : la scène `tvaFixee` (et `declarerRefus`) t
 | Analyse › Rémunération, détail d'un mois | « C'est un versement à moi » et « Mis de côté pour l'impôt » avertissent sur un débit du montant d'une échéance | — |
 | Trésorerie et Analyse › flux mois par mois | La phrase du mois dit « N débits à classer, X € » (lien vers le relevé) ; le détail les porte à part, hors des totaux. Aucune barre ajoutée | — (le segment « à classer » de la planche attend l'accord) |
 
+## 21/12 — L'alerte de suite de numérotation
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Obligations › Livre des recettes | Un écart de plus sous « À corriger » : deux factures dont les dates d'émission contredisent l'ordre des numéros. Sous les tuiles, une ligne quand des numéros ne se lisent pas : « 2 numéros non contrôlés : forme non reconnue ». Rien de neuf quand tout se lit | — (accord du propriétaire le 21/12) |
+
 ## 21/12 — Lot 82, à toi sur la facture reçue
 
 | Écran | Ce qui change à l'écran | Maquette |
@@ -2307,3 +2313,14 @@ Captures Calme et Nuit, 1 440 et 390 px, relues ; scènes : compte trop bas, dé
 | Relevé | Les autres périodes proposées à côté de la probable | — |
 
 Captures Calme et Nuit, 1 440 et 390 px, relues ; scènes : trimestre déclaré, CA12, acompte, CFE.
+
+## 22/12 — Lot 90, la Trésorerie
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Trésorerie, bureau | Deux cartes : « Sur ton compte » (solde, anneau, questions et lignes rapprochées) et « Mois par mois » (douze barres par année, détail, réglages, « Et si ? ») | `tresorerie-versement.html` (validée le 22/12) ; écarts : « Importer un relevé » est à droite du titre, sous la barre du haut commune ; les libellés du relevé sont ceux de la banque |
+| Trésorerie, 390 px | Un écran : le compte, puis le graphe en petit qui ouvre la vue entière | idem |
+| Trésorerie › volets | Le solde, chaque part, les questions, tous les mouvements par année, un mois à venir avec sa courbe au jour | idem ; écart : les prélèvements d'impôt sont un par ligne, avec leur date |
+| Obligations › dossier de TVA | Une phrase de plus : depuis quand la TVA est due, et pourquoi | — |
+
+Captures Calme et Nuit, 1 440 et 390 px, relues.

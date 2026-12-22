@@ -197,7 +197,7 @@ Ne sont listés que les verdicts qui appellent une décision.
 | **Objectif de CA + allure** | ✅ **livré** (V17) — la ligne disait ❌ alors que §6 le comptait parmi les livrés&nbsp;: deux verdicts opposés dans le même document, corrigé ici |
 | **Comparaison N−1 / tendance** | 🟢 **à l'écran au lot 50** (« Par rapport à l'an passé ») — même période, encaissé et jours ; « ○ À venir » et la date où elle parlera sous douze mois d'activité (démonstration : octobre 2026). *Avant :* ❌, utile la troisième année |
 | **TVA perdue faute de pièce** | 🟢 **n'existe nulle part ailleurs** — chiffre le coût de la négligence |
-| **Écarts de conformité du livre** | 🟢 **n'existe nulle part ailleurs** |
+| **Écarts de conformité du livre** | 🟢 **n'existe nulle part ailleurs** — depuis le 21/12, compte aussi une suite dont les dates reculent, et dit sous les tuiles combien de numéros il n'a pas su contrôler (« 2 numéros non contrôlés : forme non reconnue ») |
 | **Prévision de revenu du mois** | 🟢 **n'existe nulle part ailleurs** — le maillon que la vision nomme « le plus important » |
 | **Jours travaillés du mois** | 🟢 **ajouté** (lot C4) — le libellé suit la SOURCE&nbsp;: « jours travaillés » quand ils sont lus sur le planning, « équivalent-jours facturés » quand ils sont déduits d'un montant. Le même titre pour les deux ferait passer une estimation pour un fait |
 | **CA généré par le mois** | 🟢 **ajouté** (lot C4) — ce que le TRAVAIL du mois produit, et non ce qui est rentré sur le compte. Les deux diffèrent de tout le délai de paiement, et l'infobulle le dit |
@@ -1908,3 +1908,22 @@ Relevé sur le jeu d'essai au 15/12.
 | Solde d'impôt de l'année en cours | Absent de l'année suivante | Au calendrier, « ≈ » | `obligationsEntre` |
 | Frise de l'échéancier (V6) | Un graphe SVG, cinq lignes | Douze cases, le nom et le montant dans chacune | `obligationsEntre` |
 | Reste à payer, prochaine limite (liste repliée) | Dans le résumé | Partis avec le pli | le dû, au Pilote et à la Trésorerie |
+
+## Lot 90 — La Trésorerie, ton compte et la suite (22/12)
+
+Relevé sur le jeu d'essai au 30/11, 600 € d'impôt compris dans le virement de novembre.
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| Solde, et les parts de l'anneau | Cascade solde, dû, disponible, versable | **34 845 €** : à toi 14 350 €, impôt 9 215 €, URSSAF 7 926 €, TVA 3 140 €, CFE 214 € | `etatPilote` |
+| Composition de chaque part, payé compris | « Ce qui est dû », sans le payé de l'impôt | Les lignes retombent sur la part, l'écart se nomme | `compositionDeLaProvision`, `compositionAToi` |
+| « À toi » au 30/11 | **13 964 € ou 14 350 €**, selon le graphe | 14 350 € partout | `moisConnus` lit `etatPilote` pour le mois en cours |
+| Solde, à toi, provisions en fin de mois | La courbe du disponible, douze mois glissants | Douze barres par année choisie, réel plein et prévu hachuré, jusqu'au 31 décembre de l'an prochain | `moisConnus`, `moisPrevus` |
+| Détail d'un mois | Le flux du mois en cours | N'importe quel mois : déjà là, bénéfice net, versé, écarts ; ou les provisions et ce qui est réglé | les mêmes |
+| Point le plus bas | Au mois | **Au jour** : 10 504 € le 27 décembre | `pointLePlusBas` |
+| Temps pour retrouver une mission | Absent | **≈ 8 mois**, au délai du dernier client | `relais` |
+| Versement tenable et sa courbe | Trésorerie | Le tenable reste au Pilote (« Ton compte ») ; la courbe, à l'Analyse | `tresorerieDouzeMois` |
+| Flux du mois, trois mois passés | Trésorerie | Le mois au clic ; le passé, à l'Analyse | — |
+| Seuils de CA | Trésorerie | Pilote et Analyse, qui les disaient déjà | `plafondDeLAnnee` |
+| Redevable de la TVA depuis le… | Trésorerie › seuils | Obligations › dossier de TVA | `seuilsDeLAnnee` |
+| À provisionner l'impôt, mois par mois | Tableau dans le détail du dû | La ligne « Impôt » des provisions, mois par mois | `moisConnus` |

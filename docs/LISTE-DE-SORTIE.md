@@ -64,6 +64,7 @@ Légende : ✅ fait · ◐ partiel · ⬜ pas fait.
 | 43 | Le Pilote, un seul montant à te verser | ✅ validée le 22/12, mot pour mot : « ok je valide en l'etat. tu peux coder et implementer ». Ses remarques, toutes dessinées : la page du téléphone tient sur un écran ; « à provisionner » ; la courbe à douze mois quitte le Pilote ; pas de redite de la Trésorerie ; un virement vers l'impôt compte comme prélevé ; la prévision dit si le seuil sera dépassé, et nomme la facture à décaler ; les pourcentages sous les barres ; « Générer le CRA » depuis la semaine. **Ferme la question du lot 82** : « Tu peux te verser jusqu'à » n'est plus au Pilote | Lot 87 |
 | 44 | Les lignes du relevé à trancher, dans « À faire » | ✅ demandé le 22/12, mot pour mot : « il faudrait que dans pilote dans les trucs a faire il y ait un groupe d'activité qui s'affiche en lien avec la mise à jour des lignes pas sur sur les rapprochements avec les depenses et tout qu'il faut que je tranche » ; planche `pilote-releve-a-trancher.html` validée le même jour (« ok »). Et, pour tous les écrans : « toujours classés du plus grand au plus petit, partout a garder en logique » | Lot 88 |
 | 45 | Obligations, ce qu'il y a à faire et quand | ✅ validée le 22/12, mot pour mot : « ok mais version telephone faut un toggle ca va etre trop long sinon ». Lu comme : la planche `obligations-a-faire.html` telle quelle, et au téléphone un bouton « À faire / Calendrier » qui montre une vue à la fois. Choix faits en codant, à lui signaler : la TVA 2026 s'écrit « ◇ » tant que des factures n'ont pas de TVA connue, là où la planche dessinait un montant ; un appel URSSAF payé vaut déclaration de sa période | Lot 89 |
+| 46 | La Trésorerie, ton compte et la suite | ✅ validée le 22/12, mot pour mot : « je valide ». Ses remarques, toutes dessinées : le graphe part des missions renseignées ; des barres depuis zéro, « à toi » en bas et les provisions au-dessus ; « provisionné », pas « à provisionner » ; le prévu se distingue à l'œil ; un anneau pour le solde du jour, chaque part ouvrant sa composition, payé compris ; les questions du relevé se tranchent ici ; le détail au survol et au toucher ; la sécurité réglable ; le compte à l'instant, « mais tout le reste doit etre inscrit dans une periode comme l'année » ; aucune redite du Pilote, d'Obligations ni de l'Analyse | Lot 90 |
 | 35 | Version banque de la Synthèse | ✅ demandée le 19/12 dans la conversation de l'audit de la Synthèse (dossier pour une banque) : « tu peux le faire toi-même ? », « mettre à jour mon appli directement ? ». Lu comme : coder la version banque d'après la maquette de l'audit, en PR à fusionner par le propriétaire (règle 6). Il demande aussi de s'inspirer d'une autre application de budget qu'il utilise : le panneau « Avant de l'envoyer » en reprend la liste « à traiter avant d'envoyer » ; le reste des idées est rangé dans l'audit, à dessiner avant tout code | Lot 72 |
 
 ## Dates officielles relevées (11/11/2026)
@@ -197,12 +198,22 @@ Le schéma 41 est laissé à #431.
 1. ✅ **L'Analyse en trois onglets** (lot 85, décision 42).
    La règle du « i » (une explication par carte, au clic) sur les autres écrans
    est le lot 86 (#438).
-2. ✅ **L'alerte de suite de numérotation** pour les factures émises ailleurs :
-   rien ne manque, ligne fermée. Le livre compte la facture d'un autre logiciel
-   dans la suite, signale les numéros absents et les doublons
-   (`livreRecettes.ecartsDeNumerotation`, affiché en tête du livre), et la
-   saisie refuse un numéro déjà pris (`numeroDejaPris`). La dernière facture
-   manquante, elle, ne se voit pas : aucun numéro ne la suit encore.
+2. ✅ **L'alerte de suite de numérotation** pour les factures émises ailleurs
+   (#432, accord du propriétaire le 21/12). Le livre signalait déjà les numéros
+   absents et les doublons, d'où qu'ils viennent, et la saisie refuse un numéro
+   déjà pris (`numeroDejaPris`). La ligne avait été fermée sur ce constat ;
+   deux manques ont été prouvés depuis : l'ordre des dates n'était pas contrôlé
+   (« 2026-001 » du 1er septembre, « 2026-002 » du 1er juillet : rien ;
+   BOI-TVA-DECLA-30-20-20-10, § 90), et « 0 écart » s'affichait au-dessus de
+   numéros que FREEL ne sait pas lire. Le livre nomme désormais les deux
+   factures inversées, un écart par série, et dit combien de numéros il n'a pas
+   contrôlés. Testé ; cinq mutations tombent. Limites gardées : la dernière
+   facture manquante ne se voit pas, aucun numéro ne la suit encore ; un
+   compteur qui repart chaque mois met ses rangs en commun, donc un trou comblé
+   par un autre mois ne se voit pas ; une inversion s'ignore quand le plus petit
+   rang porte la période la plus récente (le compteur a pu repartir) ; un livre
+   repris en cours d'année après une année numérotée peut annoncer des numéros
+   manquants entre les deux.
 3. Avant décembre 2027 : la CFE du 1ᵉʳ au 7 décembre (voir le lot 80), et la
    date de l'option pour le réel, à ajouter chaque printemps dans
    `bareme/optionReel.ts`.
@@ -243,6 +254,22 @@ composant quand on y répond : un test la reprend par son libellé.
 | Schéma 41 : la régularisation URSSAF se dit, au lieu de se confondre avec un oubli de période | ✅ testé |
 | Pièces et registres derrière deux portes ; la plateforme agréée se note dans son dossier | ✅ testé |
 | Partis : le pli de la liste, les faites repliées (le calendrier les ouvre), « + Saisir » (par « + Nouveau ») | décidé |
+
+### Lot 90 — La Trésorerie, ton compte et la suite (décision 46, #437)
+
+| Ligne | État |
+|---|---|
+| **Le compte à l'instant** : solde, anneau (« à toi » et provisions), questions du relevé à trancher sur place | ✅ testé, muté |
+| **Composition de chaque part** au clic, payé compris ; déclarer, payer et te verser sans changer d'écran (`ui/partsDuCompte.ts`) | ✅ testé, muté |
+| **« Mois par mois »** par année, réel puis prévu ; détail au survol, au toucher et au clavier (`state/selecteurs.moisParMois.ts`) | ✅ testé, muté |
+| **Point le plus bas**, au jour ; **temps pour retrouver une mission**, au délai de paiement du client | ✅ testé |
+| **Minimum souhaité et sécurité** réglables sur place, les mêmes que Réglages › Réserve ; « Et si ? » sans rien enregistrer | ✅ testé |
+| « Redevable de la TVA depuis le… » passe dans le dossier de TVA d'Obligations (`Obligations.redevabilite.tsx`) | ✅ |
+| Retirés : cascade, « Ce qui est dû », versement tenable et sa courbe, flux du mois, trois mois passés, seuils, carte Banque | ✅ validé le 22/12 |
+| **À trancher** : le délai pour retrouver une mission compte la trésorerie de sécurité comme dépensable (choix proposé, pas confirmé) | ⬜ |
+| Un paiement URSSAF rattaché à sa période sort aussi de la composition de l'URSSAF, avec Obligations (#439) | ✅ testé |
+| **Reste** : des fonctions de calcul que plus aucun écran ne lit (`projectionAnnuelle`, `compositionDe`, `enveloppesDeProvision`, `enKiloEuros`), encore testées ; à retirer avec leurs tests | ⬜ |
+| **Reste** : la CFE de l'an prochain n'est pas dans la projection, son avis n'existe pas encore ; le « i » du graphe le dit | ⬜ |
 
 ### Lot 88 — Le relevé dans « À faire » (décision 44)
 

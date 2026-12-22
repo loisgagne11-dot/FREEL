@@ -79,7 +79,7 @@ un trou qui ne fait échouer aucun test.
 |---|---|---|
 | Créer une facture, aperçu, numérotation | 🟢 | Les mentions obligatoires sont constatées **à chaque frappe**, avec l'amende encourue, et l'émission est bloquée tant qu'il en manque une. L'ancienne laissait émettre |
 | `getNextInvoiceNumber`, `formatInvoiceNumber` | ✅ | `numeroSuivant`, continuité vérifiée |
-| `validateInvoiceNumbering`, `repairInvoiceNumbers`, `swapInvoiceNumbers` | ⚠️ | Les trous et doublons sont **signalés** (`verifierConformite`), mais il n'existe pas d'outil pour les réparer ou permuter deux numéros. C'est probablement volontaire : réécrire un numéro émis est ce qu'un contrôle cherche |
+| `validateInvoiceNumbering`, `repairInvoiceNumbers`, `swapInvoiceNumbers` | ⚠️ | Les trous, les doublons et, depuis le 21/12, les numéros qui avancent quand les dates reculent sont **signalés** (`verifierConformite`), mais il n'existe pas d'outil pour les réparer ou permuter deux numéros. C'est probablement volontaire : réécrire un numéro émis est ce qu'un contrôle cherche |
 | `setFactureStatus`, `togglePaid`, `markAllPaid`, `bulkSetFactureStatus` | 🟢 | Remplacés par `encaisserRecette` **avec date et mode de règlement obligatoires** (mentions du livre). Pas de passage en masse : chaque encaissement porte sa propre date |
 | `logInvoiceAudit`, `getInvoiceRegistry` | 🟢 | Le registre est le livre lui-même, en ajout seul |
 | `downloadInvoiceAsHTML`, `generateAndDownloadPDF` | 🟢 | Impression navigateur → PDF. 419 Ko de jsPDF en moins |
@@ -1212,3 +1212,16 @@ Fonction nouvelle : l'ancienne application ne disait pas à un micro-BNC ce que 
 | Fichier de calendrier | 🟢 gardé | « Mettre dans mon agenda » |
 | Dire de quelle période est un paiement URSSAF | 🆕 | À la saisie, sur le relevé, et pour les anciens paiements |
 | Livre des recettes, TVA, DES ; pièces pour les clients | 🟢 gardé | Derrière « Registres » et « Pièces pour tes clients » |
+
+## 22/12 — Lot 90 : la Trésorerie
+
+| Fonction | État | Note |
+|---|---|---|
+| Solde du compte et ce qui est à payer dessus | 🟢 gardé | L'anneau, puis la composition de chaque part au clic |
+| Savoir ce qui est déjà payé, et retiré | 🆕 | Dans la composition de l'impôt et de la TVA ; rappelé pour l'URSSAF et la CFE |
+| Prévision du compte | 🔄 | Par année et par mois, « à toi » et provisions séparés ; la courbe du disponible reste à l'Analyse |
+| Essayer une fin de mission plus tôt, un prospect signé | 🟢 gardé | « Et si ? », rien n'est enregistré |
+| Jour le plus bas, temps pour retrouver une mission | 🆕 | — |
+| Pointer un paiement, payer, déclarer | 🟢 gardé | Dans le volet du mois et de la part ; mêmes formulaires qu'aux Obligations |
+| Seuils de CA de l'année | 🔄 déplacé | Au Pilote et à l'Analyse, qui les portaient déjà |
+| Mouvements du compte, notés à la main | 🟢 gardé | Au bas de « Tous les mouvements » |

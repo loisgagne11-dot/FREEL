@@ -136,19 +136,19 @@ describe('la navigation du lot 51', () => {
   /*
    * Lot 52 : le Pilote répond à « combien je peux me verser », qui n'a pas de
    * mois passé — il ne porte AUCUNE commande de période. Le navigateur de mois
-   * vit dans l'en-tête de la carte du flux, à la Trésorerie, sur ce qu'il
-   * commande (lot 51) ; la bascule « 12 mois | Année » commande la vue.
+   * a disparu avec la carte du flux de la Trésorerie, dont le graphe se lit
+   * désormais par année (lot 90) : « ‹ 2026 › », dans l'en-tête de sa carte.
    */
   /* Le Pilote et la Trésorerie disent l'instant t ; les périodes se règlent
-     dans l'Analyse (propriétaire, 6/12) : le flux n'a plus de commande de mois. */
-  it('ni le Pilote ni le flux de la Trésorerie ne portent de commande de mois', async () => {
+     dans l'Analyse (propriétaire, 6/12), l'année du graphe exceptée (22/12). */
+  it('ni le Pilote ni la Trésorerie ne portent de commande de mois', async () => {
     await ouvrir('#/pilote');
     await screen.findByRole('region', { name: /^À toi sur/u });
     expect(screen.queryByRole('button', { name: 'Mois précédent' })).toBeNull();
     expect(screen.queryByRole('combobox', { name: 'Année' })).toBeNull();
 
     await allerA('#/tresorerie');
-    await screen.findByRole('region', { name: /Le flux du mois/ });
+    await screen.findByRole('region', { name: 'Mois par mois' }, { timeout: 5000 });
     expect(screen.queryByRole('button', { name: 'Mois précédent' })).toBeNull();
   });
 
@@ -158,11 +158,11 @@ describe('la navigation du lot 51', () => {
     expect(screen.queryByRole('button', { name: 'Mois précédent' })).toBeNull();
   });
 
-  /* Lot 52 quater : la Trésorerie ne dit plus que l'instant t — sa vue Année
-     a déménagé dans l'Analyse, avec la commande de période. */
-  it('#/tresorerie n’a plus de commande de période', async () => {
+  /* Le compte se dit à l'instant t, « mais tout le reste doit être inscrit dans
+     une période comme l'année » (propriétaire, 22/12) : une seule commande. */
+  it('#/tresorerie porte l’année de son graphe, et rien d’autre', async () => {
     await ouvrir('#/tresorerie');
-    await screen.findByRole('heading', { name: 'Ce qui est dû' }, { timeout: 3000 });
+    expect(await screen.findAllByRole('group', { name: 'Année' }, { timeout: 5000 })).toHaveLength(1);
     expect(screen.queryByRole('navigation', { name: 'Période' })).toBeNull();
     expect(screen.queryByRole('combobox', { name: 'Année' })).toBeNull();
   });
@@ -208,7 +208,7 @@ describe('les anciennes adresses', () => {
     render(<App />);
     await waitFor(() => expect(window.location.hash).toBe('#/tresorerie'));
     expect(window.history.length).toBe(avant);
-    expect(await screen.findByRole('heading', { level: 1, name: /Ton solde n’est pas tout à toi/ })).toBeTruthy();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Ton compte, et la suite.' })).toBeTruthy();
   });
 
   /* La paire passe avant l'écran : Activité existe toujours, et la résoudre

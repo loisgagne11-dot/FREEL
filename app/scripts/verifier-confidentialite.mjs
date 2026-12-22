@@ -335,6 +335,9 @@ async function motsRetires(page) {
     for (const [nom, source] of motifs) {
       // L'exception du 22/12, et elle seule : la moyenne versable, à l'Analyse.
       if (nom === 'versable' && window.location.hash.startsWith('#/activite/analyse/versements')) continue;
+      // Et « provisions », à la Trésorerie : « cest pas "à provisionner" c'est
+      // "provisionné" » (propriétaire, 22/12), un mot qu'il lit part par part.
+      if (nom === 'provision(s)' && window.location.hash.startsWith('#/tresorerie')) continue;
       // Et au Pilote, la seule locution « encore versable », sur la facture
       // reçue (planche validée le 22/12) : « versable » nu y reste refusé.
       const lu = nom === 'versable' && window.location.hash.startsWith('#/pilote')

@@ -39,6 +39,7 @@ import styles from './Argent.module.css';
 export function LivreDesRecettes({ idGroupe }: { idGroupe: string }) {
   const faits = useFaits((e) => e.faits);
   const etat = useMemo(() => etatLivre(faits), [faits]);
+  const nonControles = etat.numerosNonControles;
   const signaler = useToast();
   // Une écriture déjà annulée gardait son bouton, et le second clic était
   // refusé en silence (« déjà annulée ») : le bouton ne promet plus ce que
@@ -59,6 +60,15 @@ export function LivreDesRecettes({ idGroupe }: { idGroupe: string }) {
           ton={etat.ecarts.length > 0 ? 'danger' : 'neutre'}
         />
       </div>
+
+      {/* Sous la grille et non dans la tuile : une note de tuile tient sur une
+          ligne, et la capture y coupait la raison (« 2 numéros non contrôlés : … »). */}
+      {nonControles > 0 && (
+        <p className={styles.aide}>
+          {nonControles === 1 ? '1 numéro non contrôlé' : `${nonControles} numéros non contrôlés`}
+          {'\u00a0: forme non reconnue. Leurs trous et leur ordre restent à vérifier.'}
+        </p>
+      )}
 
       {etat.ecarts.length > 0 && (
         <section className={styles.carte} aria-labelledby={`${idGroupe}-ecarts`}>
