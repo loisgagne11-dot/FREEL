@@ -14,7 +14,7 @@ import styles from './Activite.compteRendu.module.css';
 
 /**
  * L'onglet Compte rendu : les mois rangés par ce qu'ils demandent, le document
- * à côté (décision 49, maquette `direction/planning.html`).
+ * à côté (décision 57, maquette `direction/planning.html`).
  *
  * ─────────────────────────────────────────────────────────────────────────
  * PLUS DE PORTE D'ENTRÉE

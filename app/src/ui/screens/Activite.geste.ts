@@ -80,7 +80,7 @@ function lireCase(cible: EventTarget | Element | null): CaseVisee | null {
  * Choisir des jours sur la grille : toucher, glisser, Maj + clic, clavier.
  *
  * ─────────────────────────────────────────────────────────────────────────
- * LES JOURS D'ABORD, LE GESTE ENSUITE (décision 49)
+ * LES JOURS D'ABORD, LE GESTE ENSUITE (décision 57)
  * ─────────────────────────────────────────────────────────────────────────
  *
  * Le pinceau demandait de choisir ce qu'on pose AVANT de savoir où : une barre

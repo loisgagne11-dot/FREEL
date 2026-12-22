@@ -115,7 +115,7 @@ const VUES = [
   /* La page arrive d'un morceau, à la demande : sans attendre sa première carte,
      la capture photographierait sa place réservée. */
   { hash: '#/pilote', nom: 'pilote', handoff: 'pilote', attendre: '#facture-recue' },
-  /* L'écran s'ouvre sur le MOIS (décision 49). La semaine se demande par sa
+  /* L'écran s'ouvre sur le MOIS (décision 57). La semaine se demande par sa
      bascule, et les fériés se voient en mai : le 1ᵉʳ, le 8, l'Ascension et
      Pentecôte — juin, le mois de l'horloge, n'en a aucun. `recharger` : le mois
      affiché survit à un changement d'adresse. */

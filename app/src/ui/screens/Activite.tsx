@@ -251,7 +251,7 @@ export function Activite({ mois: moisChoisi, onMois }: ProprietesActivite = {}) 
   const idGroupe = useId();
 
   /*
-   * L'écran s'ouvre sur le MOIS (décision 49).
+   * L'écran s'ouvre sur le MOIS (décision 57).
    *
    * Il ouvrait sur la semaine parce que c'est là qu'on corrigeait. Depuis que
    * les jours se choisissent d'abord, le mois corrige aussi bien, et il répond

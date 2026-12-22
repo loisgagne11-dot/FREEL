@@ -77,7 +77,7 @@ const MOIS_COURT = format({ month: 'short', year: 'numeric' });
 
 /**
  * L'onglet Planning : le mois en cinq nombres, le calendrier, et ce qu'il reste
- * à faire pour le boucler (décision 49, maquette `direction/planning.html`).
+ * à faire pour le boucler (décision 57, maquette `direction/planning.html`).
  *
  * L'ordre du document est celui de la lecture. Au téléphone, l'empilement le
  * reprend tel quel ; en vue semaine, le calendrier y passe devant les nombres
