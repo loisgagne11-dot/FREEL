@@ -4,7 +4,6 @@ import {
   type Bilan, type ClientAuFiltre, type FiltreFactures, type Groupe, type Partie,
   AUCUN_FILTRE, SANS_MISSION
 } from '../../domain/calculs/partiesDesFactures';
-import type { Euros } from '../../domain/types';
 import { euros } from '../../domain/types';
 import type { Recette } from '../../state/schema';
 import type { FactureDeLEcran } from '../../state/selecteurs.factures';
@@ -182,18 +181,18 @@ function PartieDesFactures(
   );
 }
 
-interface ProprietesFiltre {
+export interface ProprietesFiltre {
   readonly choix: readonly ClientAuFiltre[];
   readonly missions: ReadonlyMap<string, string>;
   readonly filtre: FiltreFactures;
   readonly onFiltre: (f: FiltreFactures) => void;
 }
 
-const nomMission = (id: string, missions: ReadonlyMap<string, string>): string =>
+export const nomMission = (id: string, missions: ReadonlyMap<string, string>): string =>
   id === SANS_MISSION ? 'Sans mission' : missions.get(id) ?? 'Mission supprimée';
 
 /** Une seule réponse possible, « Sans mission » : elle ne distingue rien. */
-const missionsUtiles = (c: ClientAuFiltre): ClientAuFiltre['missions'] =>
+export const missionsUtiles = (c: ClientAuFiltre): ClientAuFiltre['missions'] =>
   (c.missions.length === 1 && c.missions[0]?.id === SANS_MISSION ? [] : c.missions);
 
 /** Le filtre au bureau : deux listes, la seconde suivant la première. */
@@ -233,30 +232,6 @@ export function BoutonFiltre({ ouvert, onBascule }: { readonly ouvert: boolean; 
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
         strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4" /></svg>
     </button>
-  );
-}
-
-/** Les choix au téléphone : chaque client et ses missions, avec leur montant. */
-export function PanneauFiltre({ choix, missions, filtre, onFiltre, total }: ProprietesFiltre & { readonly total: Euros }) {
-  const ligne = (nom: string, montant: number, f: FiltreFactures, sous = false): ReactNode => {
-    const actif = f.client === filtre.client && f.mission === filtre.mission;
-    return (
-      <li key={`${f.client ?? ''}·${f.mission ?? ''}`}>
-        <button type="button" className={sous ? styles.sousChoix : undefined} aria-pressed={actif} onClick={() => onFiltre(f)}>
-          <span>{nom}{actif && <span aria-hidden="true"> ✓</span>}</span>
-          <Montant>{eur(montant)}</Montant>
-        </button>
-      </li>
-    );
-  };
-  return (
-    <ul className={styles.panneauFiltre} aria-label="Clients et missions">
-      {ligne('Tous les clients', total, AUCUN_FILTRE)}
-      {choix.flatMap((c) => [
-        ligne(c.nom, c.montant, { client: c.cle, mission: null }),
-        ...missionsUtiles(c).map((m) => ligne(nomMission(m.id, missions), m.montant, { client: c.cle, mission: m.id }, true))
-      ])}
-    </ul>
   );
 }
 

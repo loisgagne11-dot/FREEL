@@ -1,12 +1,11 @@
 import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import type { ReactNode } from 'react';
 import { useFaits } from '../../state/store';
-import { annulerRecette, attacherJustificatifRecette, consignerRelance, definirLienRecette, encaisserRecette, marquerEnvoyee, supprimerBrouillon } from '../../state/ecritures.recettes';
+import { annulerRecette, attacherJustificatifRecette, consignerRelance, definirLienRecette, supprimerBrouillon } from '../../state/ecritures.recettes';
 import { type FactureDeLEcran, etatDesFactures } from '../../state/selecteurs.factures';
-import { dernierModeDeReglement } from '../../state/selecteurs.encaissement';
 import type { FactureSuivie } from '../../domain/calculs/facturier';
 import { emiseParFreel, seCorrigeIci } from '../../domain/calculs/emission';
 import { cleDuNom } from '../../domain/calculs/lignesFacturation';
-import type { ModeReglement } from '../../domain/calculs/livreRecettes';
 import {
   type FiltreFactures, AUCUN_FILTRE, bilanDe, choixDuFiltre, dansLaListe, impayeesAilleurs, retenue
 } from '../../domain/calculs/partiesDesFactures';
@@ -19,12 +18,12 @@ import type { LigneDuFacturier } from '../../state/selecteurs.lignes';
 import { defaireTvaACharge } from '../../state/ecritures.tvaACharge';
 import { type StockageJustificatifs, stockageIndexedDB } from '../../infra/justificatifs';
 import { type NavigateurPieces, navigateurReel, ouvrirPiece } from '../../infra/justificatifs.ouverture';
-import { dateCourte, eur } from '../format';
+import { eur } from '../format';
 import { nombreDe } from '../pluriel';
 import { NavigationPeriode } from './BarrePeriode';
 import { AFacturer } from './Facturier.aFacturer';
 import {
-  BoutonFiltre, FiltreBureau, FiltreEnCours, Indicateurs, ListeDesParties, PanneauFiltre
+  BoutonFiltre, FiltreBureau, FiltreEnCours, Indicateurs, ListeDesParties
 } from './Facturier.parties';
 import { type GestesDeFacture, RangeeFacture } from './Facturier.rangee';
 import { Info } from './Info';
@@ -51,6 +50,7 @@ const FormulaireCorrection = lazy(() => import('./Facturier.enregistrement')
    sur 40) — elle se charge à l'ouverture. */
 const PanneauRelance = lazy(() => import('./Facturier.relance').then((m) => ({ default: m.PanneauRelance })));
 const PanneauEncaissement = lazy(() => import('./Facturier.encaissement').then((m) => ({ default: m.PanneauEncaissement })));
+const PanneauFiltre = lazy(() => import('./Facturier.filtre').then((m) => ({ default: m.PanneauFiltre })));
 const PanneauEnvoi = lazy(() => import('./Facturier.envoi').then((m) => ({ default: m.PanneauEnvoi })));
 /* La pièce emporte le dépôt, l'empreinte et le lien : un geste facultatif. */
 const PanneauJustificatif = lazy(() => import('./Facturier.piece').then((m) => ({ default: m.PanneauJustificatif })));
@@ -176,8 +176,6 @@ export function Facturier(
   const [aRelancer, setARelancer] = useState<FactureSuivie<Recette> | null>(null);
   const [aJustifier, setAJustifier] = useState<FactureSuivie<Recette> | null>(null);
   const [aEnvoyer, setAEnvoyer] = useState<FactureSuivie<Recette> | null>(null);
-  const [refusEnvoi, setRefusEnvoi] = useState<string | null>(null);
-  const [refus, setRefus] = useState<string | null>(null);
   /** Le volet « Émise » d'une ligne d'un autre logiciel — ou d'une facture complémentaire, dite. */
   const [aEmettre, setAEmettre] = useState<{ readonly ligne: LigneDuFacturier; readonly complementaire: boolean } | null>(null);
   /** Le volet « Corriger » d'une facture recopiée, depuis sa ligne ou depuis « Sans mission ». */
@@ -227,34 +225,6 @@ export function Facturier(
     () => impayeesAilleurs(etat.factures.filter((x) => retenue(x, filtre)), periode), [etat, periode, filtre]);
   const filtree = filtre.client !== null || filtre.mission !== null;
   const vide = Object.values(bilan.groupes).every((g) => g.factures.length === 0);
-
-  function encaisser(id: string, date: string, mode: ModeReglement): void {
-    const motif = encaisserRecette(id, dateISO(date), mode);
-    if (motif !== null) { setRefus(motif); return; }
-    setAEncaisser(null);
-    setRefus(null);
-    // L'effet est invisible : la ligne quitte « à encaisser » pour rejoindre
-    // le livre, dans un écran qu'on ne regarde pas.
-    signaler('Règlement enregistré au livre des recettes.');
-  }
-
-  /**
-   * Consigne la date d'envoi choisie — la première, ou sa correction.
-   *
-   * La date se propose (aujourd'hui) au lieu de s'imposer : voir
-   * `PanneauEnvoi`. Le refus reste dans le panneau, à côté du champ à
-   * corriger, plutôt que dans un message qui disparaît.
-   */
-  function envoyer(f: FactureSuivie<Recette>, date: string): void {
-    const correction = f.recette.envoyeeLe != null;
-    const motif = /^\d{4}-\d{2}-\d{2}$/.test(date)
-      ? marquerEnvoyee(f.recette.id, dateISO(date))
-      : 'Indique le jour où la facture est partie.';
-    if (motif !== null) { setRefusEnvoi(motif); return; }
-    setAEnvoyer(null);
-    setRefusEnvoi(null);
-    signaler(`Facture ${f.recette.numero || 'sans numéro'} ${correction ? ': date d’envoi corrigée' : 'marquée envoyée'} au ${dateCourte(date)}.`);
-  }
 
   /*
    * Ouvre la pièce, depuis le clic même : l'onglet s'ouvre avant toute attente,
@@ -317,11 +287,11 @@ export function Facturier(
     const r = f.recette;
     const ligne = x.lignes[0] ?? null;
     return {
-      encaisser: () => { setRefus(null); setAEncaisser(f); },
+      encaisser: () => setAEncaisser(f),
       annuler: () => annuler(f),
       jeter: () => jeter(f),
       relancer: () => setARelancer(f),
-      envoyer: () => { setRefusEnvoi(null); setAEnvoyer(f); },
+      envoyer: () => setAEnvoyer(f),
       justifier: () => setAJustifier(f),
       payerLaTva: () => setATaxer(r),
       defaireLaTva: () => {
@@ -341,9 +311,9 @@ export function Facturier(
     <>
       {externe
         ? (
-          <Suspense fallback={<p role="status" className={styles.aide}>Chargement…</p>}>
+          <Attente>
             <LignesAFacturer etat={etat.lignes} onEmettre={(ligne) => setAEmettre({ ligne, complementaire: false })} />
-          </Suspense>
+          </Attente>
         )
         : <AFacturer mois={moisPartage} onMois={changerMois} />}
 
@@ -364,9 +334,11 @@ export function Facturier(
         </header>
 
         {filtreOuvert && (
-          <PanneauFiltre choix={choix} missions={etat.missions} filtre={filtre}
-            total={bilanDe(dePeriode).facture}
-            onFiltre={(f) => { setFiltre(f); setFiltreOuvert(false); }} />
+          <Attente>
+            <PanneauFiltre choix={choix} missions={etat.missions} filtre={filtre}
+              total={bilanDe(dePeriode).facture}
+              onFiltre={(f) => { setFiltre(f); setFiltreOuvert(false); }} />
+          </Attente>
         )}
         {filtree && !filtreOuvert && (
           <FiltreEnCours choix={choix} missions={etat.missions} filtre={filtre} onFiltre={setFiltre} />
@@ -413,129 +385,120 @@ export function Facturier(
         )}
       </section>
 
-      <Sheet
+      <Volet
         ouvert={aEncaisser !== null}
         titre="Noter le paiement"
-        onFermer={() => { setAEncaisser(null); setRefus(null); }}
+        onFermer={() => setAEncaisser(null)}
       >
         {aEncaisser !== null && (
-          <Suspense fallback={<p role="status" className={styles.aide}>Chargement…</p>}>
-            <PanneauEncaissement
-              facture={aEncaisser}
-              refus={refus}
-              modeParDefaut={dernierModeDeReglement(faits, aEncaisser.recette.clientNom)}
-              onValider={(date, mode) => encaisser(aEncaisser.recette.id, date, mode)}
-            />
-          </Suspense>
+          <PanneauEncaissement facture={aEncaisser} onFini={(message) => { setAEncaisser(null); signaler(message); }} />
         )}
-      </Sheet>
+      </Volet>
 
-      <Sheet
+      <Volet
         ouvert={aEnvoyer !== null}
         titre={aEnvoyer?.recette.envoyeeLe != null ? 'Corriger la date d’envoi' : 'Marquer envoyée'}
-        onFermer={() => { setAEnvoyer(null); setRefusEnvoi(null); }}
+        onFermer={() => setAEnvoyer(null)}
       >
         {aEnvoyer !== null && (
-          <Suspense fallback={<p role="status" className={styles.aide}>Chargement…</p>}>
-            <PanneauEnvoi facture={aEnvoyer} refus={refusEnvoi} onValider={(date) => envoyer(aEnvoyer, date)} />
-          </Suspense>
+          <PanneauEnvoi facture={aEnvoyer} onFini={(message) => { setAEnvoyer(null); signaler(message); }} />
         )}
-      </Sheet>
+      </Volet>
 
-      <Sheet
+      <Volet
         ouvert={aEmettre !== null}
         titre={aEmettre?.complementaire === true ? 'Facture complémentaire' : 'Facture émise'}
         onFermer={() => setAEmettre(null)}
       >
         {aEmettre !== null && (
-          <Suspense fallback={<p role="status" className={styles.aide}>Chargement…</p>}>
-            <FormulaireEmission
-              ligne={aEmettre.ligne}
-              complementaire={aEmettre.complementaire}
-              stockage={stockage}
-              onFini={(message) => { setAEmettre(null); signaler(message); }}
-            />
-          </Suspense>
+          <FormulaireEmission
+            ligne={aEmettre.ligne}
+            complementaire={aEmettre.complementaire}
+            stockage={stockage}
+            onFini={(message) => { setAEmettre(null); signaler(message); }}
+          />
         )}
-      </Sheet>
+      </Volet>
 
-      <Sheet
+      <Volet
         ouvert={aCorriger !== null}
         titre="Corriger la facture"
         onFermer={() => setACorriger(null)}
       >
         {aCorriger !== null && (
-          <Suspense fallback={<p role="status" className={styles.aide}>Chargement…</p>}>
-            <FormulaireCorrection
-              facture={aCorriger.facture}
-              ligne={aCorriger.ligne}
-              onFini={(message) => { setACorriger(null); signaler(message); }}
-            />
-          </Suspense>
+          <FormulaireCorrection
+            facture={aCorriger.facture}
+            ligne={aCorriger.ligne}
+            onFini={(message) => { setACorriger(null); signaler(message); }}
+          />
         )}
-      </Sheet>
+      </Volet>
 
       {/* Le geste se dit par ce qu'il fait (lot 75, audit du 19/12) : « TVA à
           ta charge » nommait un montant, pas une action. Le montant garde son
           nom — « dont TVA à ta charge » — dans le panneau et sur la ligne. */}
-      <Sheet
+      <Volet
         ouvert={aTaxer !== null}
         titre="Payer la TVA moi-même"
         onFermer={() => setATaxer(null)}
       >
         {aTaxer !== null && (
-          <Suspense fallback={<p role="status" className={styles.aide}>Chargement…</p>}>
-            <PanneauTvaACharge
-              recette={aTaxer}
-              onFini={(message) => { setATaxer(null); if (message !== null) signaler(message); }}
-            />
-          </Suspense>
+          <PanneauTvaACharge
+            recette={aTaxer}
+            onFini={(message) => { setATaxer(null); if (message !== null) signaler(message); }}
+          />
         )}
-      </Sheet>
+      </Volet>
 
-      <Sheet
+      <Volet
         ouvert={aRelancer !== null}
         titre="Relancer"
         onFermer={() => setARelancer(null)}
       >
         {aRelancer !== null && (
-          <Suspense fallback={<p role="status" className={styles.aide}>Chargement…</p>}>
-            <PanneauRelance
-              facture={aRelancer}
-              onConsigner={() => {
-                consignerRelance(aRelancer.recette.id, dateISO(dateDuJour()));
-                signaler('Relance consignée.');
-                setARelancer(null);
-              }}
-            />
-          </Suspense>
+          <PanneauRelance
+            facture={aRelancer}
+            onConsigner={() => {
+              consignerRelance(aRelancer.recette.id, dateISO(dateDuJour()));
+              signaler('Relance consignée.');
+              setARelancer(null);
+            }}
+          />
         )}
-      </Sheet>
+      </Volet>
 
-      <Sheet
+      <Volet
         ouvert={aJustifier !== null}
         titre="Pièce jointe"
         onFermer={() => setAJustifier(null)}
       >
         {aJustifier !== null && (
-          <Suspense fallback={<p role="status" className={styles.aide}>Chargement…</p>}>
-            <PanneauJustificatif
-              /* La recette telle qu'elle est MAINTENANT, et non celle du clic :
-                 la pièce déposée dans ce panneau s'y rattache, et « Ouvrir la
-                 pièce » n'apparaissait qu'après l'avoir refermé puis rouvert. */
-              facture={{
-                ...aJustifier,
-                recette: faits.recettes.find((r) => r.id === aJustifier.recette.id) ?? aJustifier.recette
-              }}
-              stockage={stockage}
-              onAttacher={(idJustificatif) =>
-                attacherJustificatifRecette(aJustifier.recette.id, idJustificatif)}
-              onLien={(lien) => definirLienRecette(aJustifier.recette.id, lien)}
-              onOuvrir={ouvrir}
-            />
-          </Suspense>
+          <PanneauJustificatif
+            /* La recette telle qu'elle est MAINTENANT, et non celle du clic :
+               la pièce déposée dans ce panneau s'y rattache, et « Ouvrir la
+               pièce » n'apparaissait qu'après l'avoir refermé puis rouvert. */
+            facture={{
+              ...aJustifier,
+              recette: faits.recettes.find((r) => r.id === aJustifier.recette.id) ?? aJustifier.recette
+            }}
+            stockage={stockage}
+            onAttacher={(idJustificatif) =>
+              attacherJustificatifRecette(aJustifier.recette.id, idJustificatif)}
+            onLien={(lien) => definirLienRecette(aJustifier.recette.id, lien)}
+            onOuvrir={ouvrir}
+          />
         )}
-      </Sheet>
+      </Volet>
     </>
   );
 }
+
+/** Ce qui se charge à la demande se dit, le temps d'arriver. */
+const Attente = ({ children }: { readonly children: ReactNode }) => (
+  <Suspense fallback={<p role="status" className={styles.aide}>Chargement…</p>}>{children}</Suspense>
+);
+
+/** Un volet dont le contenu a son paquet : téléchargé à la première ouverture. */
+const Volet = ({ children, ...volet }: {
+  readonly ouvert: boolean; readonly titre: string; readonly onFermer: () => void; readonly children: ReactNode;
+}) => <Sheet {...volet}><Attente>{children}</Attente></Sheet>;

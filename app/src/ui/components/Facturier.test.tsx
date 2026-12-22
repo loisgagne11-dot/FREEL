@@ -421,7 +421,7 @@ describe('filtrer par client et par mission', () => {
     rendre();
     const utilisateur = userEvent.setup();
     await utilisateur.click(screen.getByRole('button', { name: 'Choisir un client ou une mission' }));
-    const choix = within(screen.getByRole('list', { name: 'Clients et missions' })).getAllByRole('button')
+    const choix = within(await screen.findByRole('list', { name: 'Clients et missions' })).getAllByRole('button')
       .map((b) => lisible(b.textContent));
     // Du plus grand montant au plus petit : règle du propriétaire (22/12).
     expect(choix).toEqual([
@@ -1313,7 +1313,7 @@ describe('TVA à ta charge', () => {
     semer([sansTva], option);
     rendre();
     expect(partie('Un souci')).toMatch(/1 facture payée sans TVA200 € à ta charge/);
-    await userEvent.click(screen.getAllByRole('button', { name: 'Payer la TVA' })[0] as HTMLElement);
+    await userEvent.click(screen.getAllByRole('button', { name: 'Payer la TVA moi-même' })[0] as HTMLElement);
     await userEvent.click(await screen.findByRole('button', { name: /^Fixer/u }));
     await waitFor(() => expect(useFaits.getState().faits.recettes[0]?.tvaEnDedans?.taux).toBe(0.2));
     // Fixée, la facture change de partie, et la ligne dit le hors-taxes.
@@ -1338,7 +1338,7 @@ describe('TVA à ta charge', () => {
       periodesDeclarees: periode === null ? [] : [{ nature: 'urssaf', periode, declareeLe: dateISO('2026-08-10') }]
     });
     rendre();
-    await userEvent.click(screen.getAllByRole('button', { name: 'Payer la TVA' })[0] as HTMLElement);
+    await userEvent.click(screen.getAllByRole('button', { name: 'Payer la TVA moi-même' })[0] as HTMLElement);
     await screen.findByRole('button', { name: /^Fixer/u });
     expect(screen.queryByText(/est déjà déclaré à l’URSSAF/u) !== null).toBe(attendu);
   });
@@ -1359,6 +1359,6 @@ describe('TVA à ta charge', () => {
   it('ne s’offre pas sur une facture qui porte sa TVA', () => {
     semer([{ ...sansTva, tvaCollectee: euros(240), montant: euros(1200) }], option);
     rendre();
-    expect(screen.queryAllByRole('button', { name: 'Payer la TVA' })).toHaveLength(0);
+    expect(screen.queryAllByRole('button', { name: 'Payer la TVA moi-même' })).toHaveLength(0);
   });
 });

@@ -255,7 +255,7 @@ function GestePrincipal(
     : statut === 'emise' ? ['Marquer envoyée', g.envoyer] as const
       : statut === 'envoyee' ? ['Noter le paiement', g.encaisser] as const
         : statut === 'en_retard' ? ['Relancer', g.relancer] as const
-          : x.tvaDue !== null ? ['Payer la TVA', g.payerLaTva] as const
+          : x.tvaDue !== null ? ['Payer la TVA moi-même', g.payerLaTva] as const
             : x.partie === 'souci' ? ['Corriger la facture', g.corriger] as const
               : ['', undefined] as const;
   if (faire === undefined) return null;

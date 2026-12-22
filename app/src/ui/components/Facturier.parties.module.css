@@ -444,7 +444,7 @@
 
   .colonnes,
   .rangee {
-    grid-template-columns: 58px minmax(0, 1fr) 88px 100px 92px 104px 150px 28px;
+    grid-template-columns: 58px minmax(0, 1fr) 84px 98px 88px 100px 172px 28px;
     gap: 0 12px;
   }
 

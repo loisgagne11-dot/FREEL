@@ -1,6 +1,6 @@
 # Liste de sortie — ce qui reste avant de dire « l'application est finie »
 
-**Date : 15 novembre 2026.** Schéma des faits : v22 en ligne, v23 livré par le lot 35 (PR #338) ; v26 par le lot 34-bis (21/11) ; v27 par le lot 48 (21/11) ; v28 par le lot 49 (21/11) ; v29 par les factures émises dans un autre logiciel (27/11) ; … ; v37 par le lot 71 (14/12 : trace des corrections d'une facture, zone des jours fériés) ; v38 par le lot 73 (19/12 : jour de l'émission électronique).
+**Date : 15 novembre 2026.** Schéma des faits : v22 en ligne, v23 livré par le lot 35 (PR #338) ; v26 par le lot 34-bis (21/11) ; v27 par le lot 48 (21/11) ; v28 par le lot 49 (21/11) ; v29 par les factures émises dans un autre logiciel (27/11) ; … ; v37 par le lot 71 (14/12 : trace des corrections d'une facture, zone des jours fériés) ; v38 par le lot 73 (19/12 : jour de l'émission électronique) ; … ; v42 par le lot 95 (22/12 : missions d'une facture).
 
 Cette liste est **la seule** : elle remplace `AVANCEMENT.md` comme état
 d'avancement et les quatre plans (archivés dans `docs/archives/`). Elle existe
@@ -66,6 +66,7 @@ Légende : ✅ fait · ◐ partiel · ⬜ pas fait.
 | 45 | Obligations, ce qu'il y a à faire et quand | ✅ validée le 22/12, mot pour mot : « ok mais version telephone faut un toggle ca va etre trop long sinon ». Lu comme : la planche `obligations-a-faire.html` telle quelle, et au téléphone un bouton « À faire / Calendrier » qui montre une vue à la fois. Choix faits en codant, à lui signaler : la TVA 2026 s'écrit « ◇ » tant que des factures n'ont pas de TVA connue, là où la planche dessinait un montant ; un appel URSSAF payé vaut déclaration de sa période | Lot 89 |
 | 46 | La Trésorerie, ton compte et la suite | ✅ validée le 22/12, mot pour mot : « je valide ». Ses remarques, toutes dessinées : le graphe part des missions renseignées ; des barres depuis zéro, « à toi » en bas et les provisions au-dessus ; « provisionné », pas « à provisionner » ; le prévu se distingue à l'œil ; un anneau pour le solde du jour, chaque part ouvrant sa composition, payé compris ; les questions du relevé se tranchent ici ; le détail au survol et au toucher ; la sécurité réglable ; le compte à l'instant, « mais tout le reste doit etre inscrit dans une periode comme l'année » ; aucune redite du Pilote, d'Obligations ni de l'Analyse | Lot 90 |
 | 47 | Impôts et cotisations de l'année : prévu, payé, anomalies | ✅ demandé le 22/12, mot pour mot : « montrer la somme totale prevue à payer pour chaque provisions ou impot, tva et tout au total sur la période, et combien j'ai deja payé sur tout ça et voir si tout est normal aussi par rapport aux echeances ou si ya une anormalité ». Planche `analyse-prevu-paye.html` validée le même jour (« tres bien »). **Tout est rattaché à l'année des encaissements, pas à la date du paiement** : le T4 2025 payé en 2026 reste en 2025. Règle donnée avec elle, pour tous les écrans : « toujours classés du plus grand au plus petit » ; les périodes restent dans l'ordre du temps | Lot 91 |
+| 52 | La page Factures en trois parties | ✅ validée le 22/12, mot pour mot : « ok pour tout, tu peux tout coder mais jujste avant, fais une vérification qu'il n'y ait pas de perte de fonction ». Ses remarques, toutes dessinées (huitième dessin de la planche) : la période et les indicateurs gardés ; « l'info de l'etat de la facture et de quel mois elles sont, si j'ai un souci, ce que j'attends, ce qui est ok » ; « les trois parties soit pliant et depliant avec indicateur du montant » ; « filtrer par mission, par client » ; les dates d'émission, d'échéance et de paiement ; la période à côté du titre, l'année à côté de « Factures émises » ; lisible au téléphone. **La vérification demandée** a remis cinq choses que la planche ne montrait pas : le mode « autre logiciel » et ses écarts, les gestes des factures annulées, les impayées d'une autre année, la ligne « déjà émise » du mois, l'avertissement d'un dossier qui traîne | Lot 95 |
 | 35 | Version banque de la Synthèse | ✅ demandée le 19/12 dans la conversation de l'audit de la Synthèse (dossier pour une banque) : « tu peux le faire toi-même ? », « mettre à jour mon appli directement ? ». Lu comme : coder la version banque d'après la maquette de l'audit, en PR à fusionner par le propriétaire (règle 6). Il demande aussi de s'inspirer d'une autre application de budget qu'il utilise : le panneau « Avant de l'envoyer » en reprend la liste « à traiter avant d'envoyer » ; le reste des idées est rangé dans l'audit, à dessiner avant tout code | Lot 72 |
 
 ## Dates officielles relevées (11/11/2026)
@@ -302,6 +303,18 @@ composant quand on y répond : un test la reprend par son libellé.
 | **Une aide de champ trop longue se replie seule** (`Champ`) : la suivante n'aura pas à y penser | ✅ testé |
 | Laissés visibles : alertes, consignes à suivre, phrases faites de chiffres, CA12 case par case, documents imprimés | décidé |
 | Le Pilote | ✅ au lot 87, avec sa refonte (#436) |
+
+### Lot 95 — La page Factures en trois parties (décision 52)
+
+| Ligne | État |
+|---|---|
+| **Une seule liste, avec FREEL comme avec un autre logiciel**, en parties pliables qui se réadditionnent : « Un souci », « Tu attends le paiement », « C'est réglé » font le facturé ; « Brouillon » et « Annulées » sont hors du total | ✅ testé, par mutation |
+| **L'état en mots**, plus de pastille : « 15 jours de retard », « 1 200 € de TVA à ta charge », « attendue le 31 déc., dans 16 jours » | ✅ testé |
+| **Facturé, payé, payé en N jours**, sur la période et sur le filtre | ✅ testé |
+| **Le filtre par client et par mission** : deux listes au bureau, un panneau avec les montants au téléphone ; `#/factures/client-<nom>` ouvre les factures d'un client | ✅ testé |
+| **Schéma 42** : une facture dit ses missions (`missionIds`), écrites à l'émission ; une facture d'avant les laisse déduire de son client et de son mois. Facultatif, donc sans migration | ✅ testé |
+| **L'écran s'ouvre sur l'année** ; une ligne dit les factures impayées des autres périodes, et mène à elles | ✅ testé |
+| Écarts avec la planche, à dire au propriétaire : « Annulées » est une partie pliable et non une ligne de texte ; l'écart avec le planning est un souci avec un autre logiciel seulement | décidé |
 
 ### Lot 91 — Analyse : impôts et cotisations, prévu, payé, anomalies (décision 47)
 

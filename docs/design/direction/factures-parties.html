@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction visuelle — Factures en trois parties (lot 95)</title>
+<!-- Maquette, pas l'application : polices d'un CDN pour que le fichier s'ouvre seul.
+     VALIDÉE par le propriétaire le 22/12 (décision 52), au huitième dessin. Il ne
+     lisait ni l'état d'une facture, ni son mois, ni ce qui posait souci : chaque
+     facture est dans UNE partie, les trois premières font le facturé, et chacune se
+     plie sur son montant. Au téléphone, trois lignes par facture, le reste au
+     toucher. Pas de pastille ni de cadre à liseré : l'état se dit en mots.
+     Données fictives. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="./calme.css">
+<style>
+body{margin:0}
+.fp{display:flex;gap:40px;align-items:flex-start;padding:32px;font-size:14px;color:var(--text)}
+.fp-tel,.fp-bureau{box-sizing:border-box;border:1px solid var(--line);border-radius:24px;background:var(--bg);display:flex;flex-direction:column;gap:12px}
+.fp-tel{width:390px;padding:16px 14px 24px} .fp-bureau{width:1080px;padding:24px}
+.fp-titre{display:flex;align-items:center;gap:16px;justify-content:space-between} .fp-bureau .fp-titre{justify-content:flex-start}
+.fp-titre>b{font-size:20px;white-space:nowrap} .fp-bureau .fp-titre>b{font-size:24px}
+.fp-seg{display:flex;border:1px solid var(--line);border-radius:999px;background:var(--card-a);padding:4px;font-size:12.5px} .fp-seg span{padding:9px;border-radius:999px;color:var(--muted)} .fp-seg .on{color:var(--text);font-weight:600;background:var(--bg)}
+.fp-ong{display:flex;gap:24px;border-bottom:1px solid var(--line);color:var(--muted)} .fp-ong>*{padding:10px 14px} .fp-ong b{color:var(--text);border-bottom:2px solid var(--green)}
+.fp-carte{background:var(--card-a);border:1px solid var(--line);border-radius:22px;padding:16px}
+.fp-h{display:flex;align-items:center;gap:12px;justify-content:space-between} .fp-h em{font-style:normal;font-weight:600;margin-right:auto} .fp-tel .fp-h em{margin:0 0 0 auto}
+.fp-aj{display:flex;align-items:center;gap:14px;justify-content:space-between;margin-top:10px} .fp-aj b{font-size:21px} .fp small{display:block;color:var(--muted);font-size:12.5px;line-height:1.45;font-weight:400}
+.fp-btn{border:1px solid var(--line-2);border-radius:14px;padding:12px 14px;font-size:13px;font-weight:600;white-space:nowrap}
+.fp-barre{display:flex;gap:3px;margin:14px 0 12px} .fp-barre i{height:8px;border-radius:9px}
+.fp-ind{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding-bottom:16px;color:var(--muted);font-size:13px} .fp-ind b{display:block;color:var(--text);font-size:18px;margin:3px 0;white-space:nowrap} .fp-bureau .fp-ind b{font-size:22px}
+.fp-tete{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding:14px 0} .fp-tete span{flex:1} .fp-tete b{font-size:17px} .fp-tete strong{font-size:20px;white-space:nowrap} .fp i{font-style:normal;color:var(--muted)}
+.fp-tl{border-top:1px solid var(--line);padding:13px 0} .fp-tl p{display:flex;justify-content:space-between;margin:3px 0;font-size:16px} .fp-tl p.g{font-size:14px;color:var(--muted)} .fp-tl p.rg{font-size:13.5px;font-weight:600}
+.fp-l{display:grid;grid-template-columns:52px 1fr 80px 80px 80px 100px 180px 14px;gap:14px;align-items:center;border-top:1px solid var(--line);padding:12px 0} .fp-c{border:0;color:var(--muted);font-size:12.5px;padding:0 0 8px} .fp-l .d{text-align:right} .fp-l .fp-btn{justify-self:end}
+.fp .rg,.fp .rg b,.fp .rg strong,.fp small.rg{color:var(--red)} .fp .rg small{color:var(--muted)} .fp small.rg{font-weight:600} .fp .am b,.fp .am strong{color:var(--amber)} .fp .ve b,.fp .ve strong{color:var(--green)}
+</style>
+</head>
+<body>
+<div class="fp">
+<div class="fp-tel"><div class="fp-titre"><b>Tes factures</b><div class="fp-seg"><span>Mois</span><span>Trim.</span><span class="on">Année</span><span>Tout</span></div></div><div class="fp-ong"><b>Factures</b><span>Clients 2</span></div>
+<div class="fp-carte"><div class="fp-h"><b>À facturer</b><em>‹ Décembre 2026 ›</em></div><div class="fp-aj"><span><b>7 440 €</b> HT<small>Agence Démo Conseil, 15,5 j</small></span><span class="fp-btn">Rédiger</span></div></div>
+<div class="fp-carte"><div class="fp-h"><b>Factures émises</b><em>‹ 2026 ›</em><span class="fp-btn">≡</span></div><div class="fp-barre"><i style="flex:120;background:var(--red)"></i><i style="flex:90;background:var(--amber)"></i><i style="flex:561;background:var(--green)"></i></div><div class="fp-ind"><div>Facturé<b>77 160 €</b><small>HT, 13 factures</small></div><div>Payé<b>68 160 €</b><small>88 %</small></div><div>Payé en<b>26 jours</b><small>délai habituel</small></div></div><div class="fp-tete rg"><span><b>Un souci</b><small>2 factures payées sans TVA<br>2 000 € à ta charge</small></span><strong>12 000 €</strong><i>⌃</i></div><div class="fp-tl"><p><b>Septembre</b><b>7 200 €</b></p><p class="g">Mission conseil, Agence Démo Conseil</p><p class="rg">1 200 € de TVA à ta charge <i>⌄</i></p></div><div class="fp-tl"><p><b>Juillet</b><b>4 800 €</b></p><p class="g">Mission conseil, Agence Démo Conseil</p><p class="rg">800 € de TVA à ta charge <i>⌄</i></p></div><div class="fp-tete am"><span><b>Tu attends le paiement</b><small>2 factures, rien en retard</small></span><strong>9 000 €</strong><i>⌄</i></div><div class="fp-tete ve"><span><b>C’est réglé</b><small>9 factures</small></span><strong>56 160 €</strong><i>⌄</i></div><div class="fp-tete "><span><b>Annulées</b><small>1 facture et son avoir, hors du total facturé</small></span><strong>1 500 €</strong><i>⌄</i></div></div></div>
+<div class="fp-bureau"><div class="fp-titre"><b>Tes factures</b><div class="fp-seg"><span>Mois</span><span>Trimestre</span><span class="on">Année</span><span>Tout</span></div></div><div class="fp-ong"><b>Factures</b><span>Clients 2</span></div>
+<div class="fp-carte"><div class="fp-h"><b>À facturer</b><em>‹ Décembre 2026 ›</em><span><b style="font-size:19px">7 440 €</b> HT</span><span class="fp-btn">Rédiger</span></div><small>Agence Démo Conseil, 15,5 j</small></div>
+<div class="fp-carte"><div class="fp-h"><b>Factures émises</b><em>‹ 2026 ›</em><span class="fp-btn">Tous les clients ⌄</span><span class="fp-btn">Toutes les missions ⌄</span><span class="fp-btn">Nouvelle facture</span></div><div class="fp-barre"><i style="flex:120;background:var(--red)"></i><i style="flex:90;background:var(--amber)"></i><i style="flex:561;background:var(--green)"></i></div><div class="fp-ind"><div>Facturé<b>77 160 €</b><small>HT, 13 factures</small></div><div>Payé<b>68 160 €</b><small>88 %</small></div><div>Payé en<b>26 jours</b><small>délai habituel</small></div></div><div class="fp-tete rg"><span><b>Un souci</b><small>2 factures payées sans TVA<br>2 000 € à ta charge</small></span><strong>12 000 €</strong><i>⌃</i></div><div class="fp-l fp-c"><span></span><span>Facture</span><span>Émise</span><span>Attendue</span><span>Payée</span><span class="d">Montant HT</span><span></span><span></span></div><div class="fp-l"><span><b>sept.</b><small>2026</small></span><span><b>Mission conseil</b><small>Agence Démo Conseil</small><small>n° 2026-009</small><small class="rg">1 200 € de TVA à ta charge</small></span><span>30 sept.</span><span>31 oct.</span><span>26 oct.</span><span class="d"><b>7 200 €</b><small>sans TVA</small></span><span class="fp-btn">Payer la TVA moi-même</span><i>⌄</i></div><div class="fp-l"><span><b>juil.</b><small>2026</small></span><span><b>Mission conseil</b><small>Agence Démo Conseil</small><small>n° 2026-007</small><small class="rg">800 € de TVA à ta charge</small></span><span>31 juil.</span><span>31 août</span><span>26 août</span><span class="d"><b>4 800 €</b><small>sans TVA</small></span><span class="fp-btn">Payer la TVA moi-même</span><i>⌄</i></div><div class="fp-tete am"><span><b>Tu attends le paiement</b><small>2 factures, rien en retard</small></span><strong>9 000 €</strong><i>⌄</i></div><div class="fp-tete ve"><span><b>C’est réglé</b><small>9 factures</small></span><strong>56 160 €</strong><i>⌄</i></div><div class="fp-tete "><span><b>Annulées</b><small>1 facture et son avoir, hors du total facturé</small></span><strong>1 500 €</strong><i>⌄</i></div></div></div>
+</div>
+</body>
+</html>

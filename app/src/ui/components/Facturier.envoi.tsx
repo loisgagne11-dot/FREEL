@@ -1,5 +1,7 @@
 import { useId, useState } from 'react';
 import type { FactureSuivie } from '../../domain/calculs/facturier';
+import { dateISO } from '../../domain/types';
+import { marquerEnvoyee } from '../../state/ecritures.recettes';
 import type { Recette } from '../../state/schema';
 import { dateDuJour } from '../../state/selecteurs';
 import { dateCourte } from '../format';
@@ -25,17 +27,26 @@ import styles from './Facturier.module.css';
  * d'envoi un fait de suivi, qu'une erreur de saisie ne doit pas graver.
  */
 export function PanneauEnvoi(
-  { facture, refus, onValider }: {
+  { facture, onFini }: {
     readonly facture: FactureSuivie<Recette>;
-    readonly refus: string | null;
-    readonly onValider: (date: string) => void;
+    readonly onFini: (message: string) => void;
   }
 ) {
   const r = facture.recette;
   const aujourdhui = dateDuJour();
   const correction = r.envoyeeLe != null;
   const [date, setDate] = useState<string>(r.envoyeeLe ?? aujourdhui);
+  const [refus, setRefus] = useState<string | null>(null);
   const id = useId();
+
+  /** Le refus reste ici, à côté du champ à corriger, et non dans un message qui disparaît. */
+  function envoyer(): void {
+    const motif = /^\d{4}-\d{2}-\d{2}$/.test(date)
+      ? marquerEnvoyee(r.id, dateISO(date))
+      : 'Indique le jour où la facture est partie.';
+    if (motif !== null) { setRefus(motif); return; }
+    onFini(`Facture ${r.numero || 'sans numéro'} ${correction ? ': date d’envoi corrigée' : 'marquée envoyée'} au ${dateCourte(date)}.`);
+  }
 
   return (
     <div className={`${styles.panneau} ${styles.saisieFacture}`}>
@@ -56,7 +67,7 @@ export function PanneauEnvoi(
       </p>
       {refus !== null && <p className={styles.refus} role="alert">{refus}</p>}
       <div className={styles.ligneActions}>
-        <button type="button" className={styles.actionPrincipale} onClick={() => onValider(date)}>
+        <button type="button" className={styles.actionPrincipale} onClick={envoyer}>
           {correction ? 'Corriger la date d’envoi' : 'Confirmer l’envoi'}
         </button>
       </div>

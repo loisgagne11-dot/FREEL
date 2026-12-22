@@ -589,7 +589,7 @@ describe('la rédaction reprise d’un brouillon', () => {
     const utilisateur = userEvent.setup();
     await utilisateur.click(await screen.findByRole('button', { name: 'Enregistrer en brouillon' }));
     expect(useFaits.getState().faits.recettes[0]?.missionIds).toEqual(['m1']);
-    await utilisateur.click(screen.getByRole('button', { name: 'Émettre' }));
+    await utilisateur.click(screen.getByRole('button', { name: 'Émettre la facture' }));
     expect(useFaits.getState().faits.recettes).toHaveLength(1);
     expect(useFaits.getState().faits.recettes[0]).toMatchObject({ emiseLe: expect.any(String), missionIds: ['m1'] });
   });
