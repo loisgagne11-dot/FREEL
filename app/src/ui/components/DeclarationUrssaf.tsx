@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { dateISO, euros } from '../../domain/types';
 import {
   type PeriodeUrssaf, appelsDeLaPeriode, idAppelDeDeclaration
@@ -57,14 +57,16 @@ export function DeclarationUrssaf(
 }
 
 /**
- * Le formulaire seul. `enPlace` : la troisième étape du dossier d'Obligations,
+ * Le formulaire seul. `enPlace` : la seconde étape du dossier d'Obligations,
  * déjà ouverte à la lecture. Il ne prend alors pas le focus — l'écran le volait
  * à qui arrivait par une autre commande — et n'a rien à fermer.
  */
-export function FormulaireDeclarationUrssaf({ periode, onFermer, enPlace = false }: {
+export function FormulaireDeclarationUrssaf({ periode, onFermer, enPlace = false, children }: {
   readonly periode: PeriodeUrssaf;
   readonly onFermer?: () => void;
   readonly enPlace?: boolean;
+  /** Entre les champs et le bouton : d'où vient le montant prérempli. */
+  readonly children?: ReactNode;
 }) {
   const faits = useFaits((e) => e.faits);
   const signaler = useToast();
@@ -114,22 +116,26 @@ export function FormulaireDeclarationUrssaf({ periode, onFermer, enPlace = false
     onFermer?.();
   }
 
+  /* Dans le dossier, le montant d'abord : c'est ce qu'on vient recopier. */
+  const laDate = (
+    <p className={styles.champ}>
+      <label className={styles.libelle} htmlFor={`${id}-date`}>Déclarée le</label>
+      <input
+        ref={champDate}
+        id={`${id}-date`}
+        type="date"
+        className={styles.saisie}
+        value={date}
+        max={aujourdhui}
+        required
+        onChange={(e) => setDate(e.target.value)}
+      />
+    </p>
+  );
+
   return (
     <div className={`${styles.formulaire} ${enPlace ? styles.enPlace : styles.enLigne}`}>
-      <p className={styles.champ}>
-        <label className={styles.libelle} htmlFor={`${id}-date`}>Déclarée le</label>
-        <input
-          ref={champDate}
-          id={`${id}-date`}
-          type="date"
-          className={styles.saisie}
-          value={date}
-          max={aujourdhui}
-          required
-          onChange={(e) => setDate(e.target.value)}
-        />
-      </p>
-
+      {!enPlace && laDate}
       {dejaSaisi.length > 0
         ? (
           <p className={styles.aide}>
@@ -157,6 +163,8 @@ export function FormulaireDeclarationUrssaf({ periode, onFermer, enPlace = false
           </p>
         )}
 
+      {enPlace && laDate}
+      {children}
       {erreur !== null && <p role="alert" className={styles.refus}>{erreur}</p>}
 
       <div className={styles.actions}>

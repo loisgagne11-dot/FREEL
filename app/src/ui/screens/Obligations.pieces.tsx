@@ -3,9 +3,8 @@ import type { DateISO } from '../../domain/types';
 import { type EtatDePiece, NOM_DE_PIECE, type PieceAFournir } from '../../domain/calculs/pieces';
 import { etatDesPieces } from '../../state/selecteurs.obligations';
 import type { Faits } from '../../state/schema';
-import { Statut, type TonStatut } from '../components/Statut';
 import { EditeurPiece } from './Obligations.piece';
-import { jourMois } from './Obligations.lecture';
+import { jourSitue } from './Obligations.lecture';
 import styles from './Obligations.module.css';
 
 /**
@@ -18,7 +17,7 @@ import styles from './Obligations.module.css';
  *
  * La maquette disait l'avis SIRENE « ● À jour » : aucune durée de validité
  * officielle n'existe — c'est une photographie du répertoire. Il dit donc
- * « téléchargé le … » et « ○ Pas de validité » (décision 25). L'attestation
+ * « téléchargé le … », et le « i » dit pourquoi (décision 25). L'attestation
  * de vigilance ne porte aucune date de fin : le client la veut de moins de
  * six mois ; elle dit « obtenue le … », jamais « valable jusqu'au ». La
  * plateforme agréée n'est pas ici : c'est une démarche, elle a sa ligne dans
@@ -38,11 +37,10 @@ export function PiecesAFournir({ faits, aujourdhui }: { readonly faits: Faits; r
 
   return (
     <>
-      <p className={styles.indice}>Ce qu’un client ou un intermédiaire te demande avant de signer.</p>
       <ul className={styles.pieces}>
         {(['vigilance', 'rc_pro', 'sirene'] as const).map((sorte) => {
           const x = derniere(sorte);
-          const lecture = lirePiece(sorte, x?.piece ?? null, x?.etat ?? null);
+          const lecture = lirePiece(sorte, x?.piece ?? null, x?.etat ?? null, aujourdhui);
           return (
             <li key={sorte} className={styles.piece}>
               {enCours === sorte
@@ -56,21 +54,22 @@ export function PiecesAFournir({ faits, aujourdhui }: { readonly faits: Faits; r
                   <button
                     type="button"
                     className={styles.pieceBouton}
-                    aria-label={`${NOM_DE_PIECE[sorte]} — ${lecture.precision}, ${lecture.libelle}. Modifier`}
+                    aria-label={`${NOM_DE_PIECE[sorte]}, ${phrase(lecture)}`}
                     onClick={() => setEnCours(sorte)}
                   >
                     <span className={styles.pieceNom}>
                       {NOM_DE_PIECE[sorte]}
-                      <small>{lecture.precision}</small>
+                      {lecture.etat !== null && <small><b className={styles[`ton_${lecture.ton}`]}>{lecture.etat}</b>{lecture.suite !== null && `, ${lecture.suite}`}</small>}
                     </span>
-                    <Statut libelle={lecture.libelle} ton={lecture.ton} />
+                    <span className={styles.pieceDate}>{lecture.date}</span>
+                    <span className={styles.fleche} aria-hidden="true">›</span>
                   </button>
                 )}
             </li>
           );
         })}
         {autres.map((x) => {
-          const lecture = lirePiece('autre', x.piece, x.etat);
+          const lecture = lirePiece('autre', x.piece, x.etat, aujourdhui);
           return (
             <li key={x.piece.id} className={styles.piece}>
               {autreEnCours === x.piece.id
@@ -84,14 +83,15 @@ export function PiecesAFournir({ faits, aujourdhui }: { readonly faits: Faits; r
                   <button
                     type="button"
                     className={styles.pieceBouton}
-                    aria-label={`${x.piece.libelle} — ${lecture.precision}, ${lecture.libelle}. Modifier`}
+                    aria-label={`${x.piece.libelle}, ${phrase(lecture)}`}
                     onClick={() => setAutreEnCours(x.piece.id)}
                   >
                     <span className={styles.pieceNom}>
                       {x.piece.libelle}
-                      <small>{lecture.precision}</small>
+                      {lecture.etat !== null && <small><b className={styles[`ton_${lecture.ton}`]}>{lecture.etat}</b>{lecture.suite !== null && `, ${lecture.suite}`}</small>}
                     </span>
-                    <Statut libelle={lecture.libelle} ton={lecture.ton} />
+                    <span className={styles.pieceDate}>{lecture.date}</span>
+                    <span className={styles.fleche} aria-hidden="true">›</span>
                   </button>
                 )}
             </li>
@@ -106,11 +106,8 @@ export function PiecesAFournir({ faits, aujourdhui }: { readonly faits: Faits; r
               </>
             )
             : (
-              <button type="button" className={styles.pieceBouton} onClick={() => setAutreEnCours('nouvelle')}>
-                <span className={styles.pieceNom}>
-                  Ajouter une pièce
-                  <small>Celle qu’un client te demande et qui n’est pas dans la liste</small>
-                </span>
+              <button type="button" className={styles.lienVert} onClick={() => setAutreEnCours('nouvelle')}>
+                + Une autre pièce
               </button>
             )}
         </li>
@@ -119,48 +116,39 @@ export function PiecesAFournir({ faits, aujourdhui }: { readonly faits: Faits; r
   );
 }
 
-const longue = (d: string): string => `${jourMois(d)} ${d.slice(0, 4)}`;
+/** Ce qu'une ligne dit d'une pièce : son état en mots sous le nom, sa date à droite. */
+export interface LectureDePiece {
+  readonly etat: string | null;
+  readonly ton: 'retard' | 'attente' | 'fait' | 'neutre';
+  readonly suite: string | null;
+  /** La date qui compte, ou le geste quand la pièce manque. */
+  readonly date: string;
+}
+
+const phrase = (l: LectureDePiece): string =>
+  `${l.date}${l.etat === null ? '' : `, ${l.etat}`}${l.suite === null ? '' : `, ${l.suite}`}`;
 
 /**
- * Ce qu'une carte dit d'une pièce : une précision datée, et un état — signe
- * et mot. Une pièce qu'on n'a pas n'est pas « en retard » : rien n'oblige à
- * l'avoir avant qu'un client la demande.
+ * Une pièce qu'on n'a pas n'est pas « en retard » : rien n'oblige à l'avoir
+ * avant qu'un client la demande.
  */
 export function lirePiece(
-  sorte: PieceAFournir['sorte'], piece: PieceAFournir | null, etat: EtatDePiece | null
-): { readonly precision: string; readonly libelle: string; readonly ton: TonStatut } {
+  sorte: PieceAFournir['sorte'], piece: PieceAFournir | null, etat: EtatDePiece | null, aujourdhui: DateISO
+): LectureDePiece {
   if (piece === null || etat === null || piece.obtenueLe === null) {
-    return {
-      precision: sorte === 'sirene' ? 'Pas encore téléchargé' : 'Pas encore enregistrée',
-      libelle: sorte === 'sirene' ? 'À télécharger' : 'À obtenir',
-      ton: 'neutre'
-    };
+    return { etat: null, ton: 'neutre', suite: null, date: sorte === 'sirene' ? 'Télécharger' : 'Ajouter' };
   }
-  if (sorte === 'sirene') {
-    return { precision: `Téléchargé le ${longue(piece.obtenueLe)}`, libelle: 'Pas de validité', ton: 'neutre' };
-  }
-  if (sorte === 'autre') {
-    const precision = etat.finValidite === null
-      ? `Obtenue le ${longue(piece.obtenueLe)}`
-      : `Obtenue le ${longue(piece.obtenueLe)} · valable jusqu’au ${longue(etat.finValidite)}`;
-    switch (etat.etat) {
-      case 'a_renouveler': return { precision, libelle: 'À renouveler', ton: 'attente' };
-      case 'expiree': return { precision, libelle: 'Expirée', ton: 'retard' };
-      case 'a_jour': return { precision, libelle: 'À jour', ton: 'ok' };
-      default: return { precision, libelle: 'Sans date de fin', ton: 'neutre' };
-    }
-  }
-  const precision = sorte === 'vigilance'
-    ? (piece.provisoire
-      ? `Provisoire, obtenue le ${longue(piece.obtenueLe)} · vaut jusqu’à ta première échéance`
-      : `Obtenue le ${longue(piece.obtenueLe)} · à refaire tous les six mois`)
-    : etat.finValidite === null
-      ? `Obtenue le ${longue(piece.obtenueLe)} · fin de garantie non saisie`
-      : `Valable jusqu’au ${longue(etat.finValidite)}`;
+  if (sorte === 'sirene') return { etat: null, ton: 'neutre', suite: null, date: `téléchargé le ${jourSitue(piece.obtenueLe, aujourdhui)}` };
+  const suite = sorte === 'vigilance'
+    ? (piece.provisoire ? 'provisoire jusqu’à ta première échéance' : 'à refaire tous les six mois')
+    : etat.finValidite === null ? null : `obtenue le ${jourSitue(piece.obtenueLe, aujourdhui)}`;
+  // La vigilance ne porte aucune date de fin : on dit quand elle a été obtenue.
+  const date = etat.finValidite === null || sorte === 'vigilance'
+    ? `obtenue le ${jourSitue(piece.obtenueLe, aujourdhui)}` : `valable jusqu’au ${jourSitue(etat.finValidite, aujourdhui)}`;
   switch (etat.etat) {
-    case 'a_jour': return { precision, libelle: 'À jour', ton: 'ok' };
-    case 'a_renouveler': return { precision, libelle: 'À renouveler', ton: 'attente' };
-    case 'expiree': return { precision, libelle: 'Expirée', ton: 'retard' };
-    default: return { precision, libelle: 'Sans date de fin', ton: 'neutre' };
+    case 'a_jour': return { etat: 'À jour', ton: 'fait', suite, date };
+    case 'a_renouveler': return { etat: 'À renouveler', ton: 'attente', suite, date };
+    case 'expiree': return { etat: 'Expirée', ton: 'retard', suite, date };
+    default: return { etat: 'Sans date de fin', ton: 'neutre', suite, date };
   }
 }

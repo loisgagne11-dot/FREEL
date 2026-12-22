@@ -6,21 +6,21 @@ import type { Obligation } from '../../domain/calculs/obligations';
 import type { Echeance } from '../../domain/calculs/provisions';
 import { useFaits } from '../../state/store';
 import { dateDuJour } from '../../state/selecteurs';
-import { etatDesPieces, obligationsEntre, paiementsSansPeriode } from '../../state/selecteurs.obligations';
+import { obligationsEntre, paiementsSansPeriode } from '../../state/selecteurs.obligations';
 import { type PeriodeTva, periodeTvaParDefaut } from '../../domain/calculs/casesDeDeclaration';
 import { aTraiter, compteursParEcran } from '../../state/selecteurs.aTraiter';
 import { Greet } from '../components/Greet';
 import { Montant } from '../components/Montant';
-import { AvecInfo } from '../components/Intitule';
+import { Onglets, PanneauOnglet } from '../components/Onglets';
 import { Sheet } from '../components/Sheet';
 import { useToast } from '../components/Toasts';
 import { useRoute } from '../useRoute';
-import { eur } from '../format';
+import { auCentime } from '../format';
 import {
-  anneesDuSegment, dateAuCalendrier, jourSitue, listeAFaire, nomCourt, obligationDeLaCle, resumeDesPieces,
+  type MotsDEtat, anneesDuSegment, dateAuCalendrier, jourSitue, listeAFaire, nomCourt, obligationDeLaCle, titreCourt,
   titreObligations
 } from './Obligations.lecture';
-import { CalendrierObligations } from './Obligations.calendrier';
+import type { Registre } from './Obligations.documents';
 import { Ligne, LigneObligation } from './Obligations.liste';
 import type { ChampsEcheance } from './Obligations.saisie';
 import styles from './Argent.module.css';
@@ -54,9 +54,11 @@ const PanneauSaisie = lazy(() => import('./Obligations.saisie')
 const Dossier = lazy(() => import('./Obligations.dossier')
   .then((m) => ({ default: m.Dossier })));
 
-/** Les pièces, au clic sur leur porte : on ne les ouvre que quand un client les demande. */
-const PiecesAFournir = lazy(() => import('./Obligations.pieces')
-  .then((m) => ({ default: m.PiecesAFournir })));
+/** Les deux autres vues, au clic sur leur bouton : l'écran s'ouvre sur « À faire ». */
+const RoadmapObligations = lazy(() => import('./Obligations.roadmap')
+  .then((m) => ({ default: m.RoadmapObligations })));
+const DocumentsObligations = lazy(() => import('./Obligations.documents')
+  .then((m) => ({ default: m.DocumentsObligations })));
 
 /** Une clé d'adresse lisible : `#/obligations/urssaf-2026-T2`, encodée à l'aller. */
 function decoder(cle: string): string {
@@ -66,21 +68,20 @@ function decoder(cle: string): string {
 /** Ce que le panneau de saisie reçoit : l'échéance à corriger, ou ce qu'un dossier sait déjà. */
 type Saisie = { readonly initiale: Echeance | null; readonly prerempli?: Partial<ChampsEcheance> };
 
-/** Le registre ouvert par-dessus l'écran, ou aucun. */
-type Registre = 'livre' | 'des' | 'tva';
-
 const TITRES: Readonly<Record<Registre, string>> = {
   tva: 'Déclaration de TVA',
   livre: 'Livre des recettes',
   des: 'Déclaration européenne de services'
 };
 
-/** À quoi chacun sert, sous son nom : le sigle « DES » ne disait rien. */
-const USAGES: Readonly<Record<Registre, string>> = {
-  livre: 'chaque encaissement, à présenter en cas de contrôle',
-  tva: 'les lignes à recopier dans ta déclaration',
-  des: 'services vendus à des entreprises de l’Union'
-};
+type Vue = 'faire' | 'roadmap' | 'documents';
+const VUES: readonly { readonly id: Vue; readonly libelle: string }[] = [
+  { id: 'faire', libelle: 'À faire' }, { id: 'roadmap', libelle: 'Roadmap' }, { id: 'documents', libelle: 'Documents' }
+];
+/** Une vue a son adresse : « retour » et un rechargement y ramènent. */
+const adresseDe = (v: Vue): string => (v === 'faire' ? '#/obligations' : `#/obligations/${v}`);
+const vueDe = (route: string): Vue | null =>
+  (route === '' ? 'faire' : route === 'roadmap' || route === 'documents' ? route : null);
 
 const estRegistre = (r: string): r is Registre => r === 'livre' || r === 'des' || r === 'tva';
 
@@ -105,7 +106,7 @@ export interface ProprietesObligations {
 
 /**
  * Écran Obligations — ce qu'il y a à faire, et quand (planche
- * `obligations-a-faire.html`, décision 45).
+ * `obligations-trois-vues.html`, décision 49).
  *
  * ─────────────────────────────────────────────────────────────────────────
  * DES DATES ET DES GESTES, PAS DES COMPTES
@@ -113,16 +114,17 @@ export interface ProprietesObligations {
  *
  * Le prévu et le payé de l'année sont à l'Analyse, les provisions à la
  * Trésorerie. Ici : la liste de ce qui attend un geste, le dossier qui le fait
- * faire, et le calendrier d'une année.
+ * faire, la roadmap, et les documents qu'un client ou un contrôle demande.
  *
- * Le titre, la liste, les dossiers et le calendrier lisent la même liste,
+ * Une vue à la fois, au bureau comme au téléphone (demande du propriétaire,
+ * 22/12) : empilées, elles faisaient deux écrans de haut et le regard passait
+ * de l'une à l'autre.
+ *
+ * Le titre, la liste, les dossiers et la roadmap lisent la même liste,
  * `obligationsEntre`. Le NOMBRE du titre, lui, vient des sujets « à traiter » :
  * ceux de la pastille du rail. Chaque sujet compté a donc sa ligne ici — un
  * paiement sans période, un livre incomplet —, sans quoi le titre dirait
  * « trois choses » au-dessus de deux lignes.
- *
- * Au téléphone, une vue à la fois : la liste et le calendrier empilés
- * faisaient deux écrans de haut (remarque du propriétaire, 22/12).
  */
 export function Obligations({ annee, onAnnee }: ProprietesObligations = {}) {
   const faits = useFaits((e) => e.faits);
@@ -141,15 +143,29 @@ export function Obligations({ annee, onAnnee }: ProprietesObligations = {}) {
   /* Les adresses d'ici sont des GESTES, comme `#/activite/conges` : elles
      ouvrent un registre (`livre`, `tva`, `des`), la saisie (`saisir`, de
      « + Nouveau ») ou un dossier (`urssaf-2026-T2`, `saisie-<échéance>`), puis
-     l'adresse redevient celle de l'écran — fermer le panneau puis recharger ne
-     doit pas le rouvrir. */
+     l'adresse redevient celle de la vue — fermer le panneau puis recharger ne
+     doit pas le rouvrir. `roadmap` et `documents`, elles, sont des LIEUX :
+     elles restent. */
+  const [vue, setVue] = useState<Vue>(() => vueDe(routeIci) ?? 'faire');
+  const vueCourante = useRef(vue);
+  useEffect(() => { vueCourante.current = vue; }, [vue]);
   useEffect(() => {
-    if (routeIci === '') return;
+    if (ecran.id !== 'obligations') return;
+    const lieu = vueDe(routeIci);
+    if (lieu !== null) { setVue(lieu); return; }
     if (estRegistre(routeIci)) setRegistre(routeIci);
     else if (routeIci === 'saisir') setSaisie({ initiale: null });
-    else setDemandee(decoder(routeIci));
-    window.location.replace('#/obligations');
-  }, [routeIci]);
+    else {
+      setDemandee(decoder(routeIci));
+      window.location.replace(adresseDe('faire'));
+      return;
+    }
+    window.location.replace(adresseDe(vueCourante.current));
+  }, [routeIci, ecran.id]);
+  const allerA = (v: Vue): void => {
+    setVue(v);
+    window.location.hash = adresseDe(v);
+  };
   const idGroupe = useId();
 
   const aujourdhui = dateDuJour();
@@ -167,10 +183,9 @@ export function Obligations({ annee, onAnnee }: ProprietesObligations = {}) {
   const liste = useMemo(() => listeAFaire(toutes, aujourdhui), [toutes, aujourdhui]);
   const [choisie, setChoisie] = useState<string | null>(null);
   const telephone = useTelephone();
-  const [vue, setVue] = useState<'faire' | 'calendrier'>('faire');
-  const [porte, setPorte] = useState<'pieces' | 'registres' | null>(null);
+  /* La roadmap s'ouvre autour d'aujourd'hui ; une année se choisit. */
+  const [autour, setAutour] = useState(true);
   const [panneauDossier, setPanneauDossier] = useState(false);
-  const colonne = useRef<HTMLElement>(null);
 
   // Ce qu'une adresse demande : un dossier — en panneau au téléphone —, ou la
   // période qui manque à un paiement.
@@ -184,41 +199,35 @@ export function Obligations({ annee, onAnnee }: ProprietesObligations = {}) {
     setChoisie(o.id);
     if (telephone) setPanneauDossier(true);
     const a = Number(dateAuCalendrier(o).slice(0, 4));
-    if (onAnnee !== undefined && a !== anneeVue) onAnnee(a);
+    if (onAnnee !== undefined && a !== anneeVue) { onAnnee(a); setAutour(false); }
   }, [demandee, aPreciser, toutes, telephone, onAnnee, anneeVue]);
 
   const ouverte = (choisie === null ? undefined : toutes.find((o) => o.id === choisie))
     ?? liste.aFaire[0] ?? liste.aSuivre[0] ?? liste.ensuite;
+  const dansLaListe = ouverte !== null && [...liste.aFaire, ...liste.aSuivre, liste.ensuite].includes(ouverte);
   const ouvrir = (o: Obligation): void => {
     setChoisie(o.id);
-    if (telephone) setPanneauDossier(true);
-  };
-  /* Du calendrier, le dossier est au-dessus : sans défiler jusqu'à lui, le clic
-     paraissait sans effet sur un écran de portable. */
-  const ouvrirDuCalendrier = (o: Obligation): void => {
-    ouvrir(o);
-    if (!telephone) colonne.current?.scrollIntoView?.({ block: 'nearest' });
+    // La roadmap prend toute la largeur : son dossier s'ouvre par-dessus.
+    if (telephone || vue === 'roadmap') setPanneauDossier(true);
   };
   const fermerDossier = useCallback(() => setPanneauDossier(false), []);
   const fermerSaisie = useCallback(() => setSaisie(null), []);
-  const fermerPorte = useCallback(() => setPorte(null), []);
   const fermerRegistre = useCallback(() => setRegistre(null), []);
   const ouvrirRegistre = (r: Registre, p?: PeriodeTva): void => {
     /* Un panneau ne s'ouvre pas sur un autre : deux pièges de focus se
        disputeraient la tabulation. Celui d'où l'on vient se ferme d'abord. */
     setPanneauDossier(false);
-    setPorte(null);
     setPeriodeTva(p ?? null);
     setRegistre(r);
   };
 
-  const dossier = (enPanneau: boolean) => ouverte !== null && (
+  const dossier = (cadre: 'liste' | 'volet' | 'panneau' | 'seul') => ouverte !== null && (
     <Suspense fallback={<p role="status" className={styles.vide}>Chargement…</p>}>
       <Dossier
         key={ouverte.id}
         obligation={ouverte}
         aujourdhui={aujourdhui}
-        enPanneau={enPanneau}
+        cadre={cadre}
         onSaisir={(s) => { setPanneauDossier(false); setSaisie(s); }}
         onRegistre={ouvrirRegistre}
       />
@@ -240,145 +249,116 @@ export function Obligations({ annee, onAnnee }: ProprietesObligations = {}) {
     signaler('Fichier prêt : importe-le dans ton agenda. Sans serveur, il ne se met pas à jour seul.');
   }
 
-  const montrer = (v: typeof vue): boolean => !telephone || vue === v;
   const rienAFaire = liste.aFaire.length === 0 && aPreciser.length === 0 && livre === undefined;
+
+  const chargement = <p role="status" className={styles.vide}>Chargement…</p>;
+  const onglets = (
+    <Onglets onglets={VUES} actif={vue} onChange={allerA} libelle="Vue" idGroupe={idGroupe} segmente />
+  );
+  const ligne = (o: Obligation) => (
+    <li key={o.id}>
+      <LigneObligation obligation={o} aujourdhui={aujourdhui} ouverte={!telephone && o.id === ouverte?.id} onOuvrir={ouvrir} />
+    </li>
+  );
 
   return (
     <>
-      <Greet titre={titreObligations(nombre, toutes, aujourdhui)} sousTitre={jourEnToutesLettres(aujourdhui)} />
+      <Greet
+        titre={telephone ? titreCourt(nombre, toutes, aujourdhui) : titreObligations(nombre, toutes, aujourdhui)}
+        {...(telephone ? {} : { sousTitre: jourEnToutesLettres(aujourdhui), actions: <div className={ob.vues}>{onglets}</div> })}
+      />
+      {telephone && <div className={ob.vues}>{onglets}</div>}
 
-      <div className={ob.page}>
-        {telephone && (
-          <div className={`${ob.segment} ${ob.bascule}`} role="group" aria-label="Vue">
-            {(['faire', 'calendrier'] as const).map((v) => (
-              <button key={v} type="button" className={v === vue ? `${ob.option} ${ob.choisie}` : ob.option}
-                aria-pressed={v === vue} onClick={() => setVue(v)}>
-                {v === 'calendrier' ? 'Calendrier' : <>À faire{nombre > 0 && <span className={ob.compte}> {nombre}</span>}</>}
-              </button>
-            ))}
-          </div>
-        )}
-
-        {montrer('faire') && (
-          <div className={ob.rangee}>
-            <section className={ob.carte} aria-labelledby={`${idGroupe}-faire`}>
-              <AvecInfo
-                libelle="L’ordre de la liste, et ce que coûte un retard"
-                info={(
-                  <>
-                    Dans l’ordre d’urgence&nbsp;: un retard d’abord, puis la limite la plus proche. L’Urssaf compte
-                    <Montant>60,10&nbsp;€</Montant> par déclaration manquante, et des majorations&nbsp;; une déclaration à zéro est due aussi
-                    (<a href="https://entreprendre.service-public.gouv.fr/vosdroits/F23257" target="_blank" rel="noopener noreferrer">service-public</a>,
-                    vérifié en décembre 2026).
-                  </>
-                )}
-              >
-                <h2 id={`${idGroupe}-faire`} className={ob.titreCarte}>{rienAFaire ? 'À suivre' : 'À faire'}</h2>
-              </AvecInfo>
-              <ul className={ob.liste} aria-label={rienAFaire ? 'À suivre' : 'À faire'}>
+      <PanneauOnglet idGroupe={idGroupe} id="faire" actif={vue === 'faire'}>
+        <div className={ob.panneauAFaire}>
+          <section className={ob.aFaire} aria-label={rienAFaire ? 'À suivre' : 'À faire'}>
+            {!rienAFaire && (
+              <ul className={ob.liste} aria-label="À faire">
                 {/* En tête : tant que la réponse manque, la somme reste
                     provisionnée alors qu'elle est partie. */}
                 {aPreciser.map((e) => (
                   <li key={e.id}>
-                    <Ligne nom="Un paiement URSSAF sans période" signe="a_faire" etat="à préciser"
-                      quand={jourSitue(e.payeeLe as DateISO, aujourdhui)} montant={eur(e.montantPaye ?? e.montant)}
-                      onOuvrir={() => setSaisie({ initiale: e })} />
+                    <Ligne nom="Un paiement URSSAF sans période"
+                      mots={attente('À préciser', `parti le ${jourSitue(e.payeeLe as DateISO, aujourdhui)}`)}
+                      montant={auCentime(e.montantPaye ?? e.montant)} onOuvrir={() => setSaisie({ initiale: e })} />
                   </li>
                 ))}
-                {liste.aFaire.map((o) => (
-                  <li key={o.id}>
-                    <LigneObligation obligation={o} aujourdhui={aujourdhui} ouverte={!telephone && o.id === ouverte?.id} onOuvrir={ouvrir} />
-                  </li>
-                ))}
+                {liste.aFaire.map(ligne)}
                 {livre !== undefined && (
                   <li>
-                    <Ligne nom="Livre des recettes" signe="a_faire" etat="à compléter"
-                      quand={`${livre.nombre} mode${livre.nombre > 1 ? 's' : ''} de règlement`} onOuvrir={() => ouvrirRegistre('livre')} />
+                    <Ligne nom="Livre des recettes"
+                      mots={attente('À compléter', `${livre.nombre} mode${livre.nombre > 1 ? 's' : ''} de règlement`)}
+                      onOuvrir={() => ouvrirRegistre('livre')} />
                   </li>
                 )}
               </ul>
-              {(liste.aSuivre.length > 0 || liste.ensuite !== null) && (
-                <ul className={rienAFaire ? ob.liste : `${ob.liste} ${ob.suite}`} aria-label="Ensuite">
-                  {liste.aSuivre.map((o) => (
-                    <li key={o.id}>
-                      <LigneObligation obligation={o} aujourdhui={aujourdhui} ouverte={!telephone && o.id === ouverte?.id} onOuvrir={ouvrir} />
-                    </li>
-                  ))}
-                  {liste.ensuite !== null && (
-                    <li>
-                      <LigneObligation obligation={liste.ensuite} aujourdhui={aujourdhui} avant="Ensuite, "
-                        ouverte={!telephone && liste.ensuite.id === ouverte?.id} onOuvrir={ouvrir} />
-                    </li>
-                  )}
-                </ul>
-              )}
-              {/* Une liste sans échéance saisie n'est pas une bonne nouvelle : le
-                  dû ne connaît alors que des estimations. */}
-              {faits.echeances.length === 0 && (
-                <p className={ob.alerte}>
-                  Aucune échéance saisie&nbsp;: ton disponible est <strong>surestimé</strong> tant qu’il n’y en a pas.{' '}
-                  <button type="button" className={ob.lienVert} onClick={() => setSaisie({ initiale: null })}>Saisir une échéance</button>
-                </p>
-              )}
-            </section>
-
-            {!telephone && (
-              <section ref={colonne} className={ob.carte} aria-label="Dossier">
-                {ouverte === null ? <p className={ob.vide}>Rien à ouvrir.</p> : dossier(false)}
-              </section>
             )}
-          </div>
-        )}
+            {liste.aSuivre.length > 0 && (
+              <>
+                <p className={ob.sousTitre}>À suivre</p>
+                <ul className={ob.liste} aria-label="À suivre">{liste.aSuivre.map(ligne)}</ul>
+              </>
+            )}
+            {liste.ensuite !== null && (
+              <>
+                <p className={ob.sousTitre}>Ensuite</p>
+                <ul className={ob.liste} aria-label="Ensuite">{ligne(liste.ensuite)}</ul>
+              </>
+            )}
+            {/* Une liste sans échéance saisie n'est pas une bonne nouvelle : le
+                dû ne connaît alors que des estimations. */}
+            {faits.echeances.length === 0 && (
+              <p className={ob.alerte}>
+                Aucune échéance saisie&nbsp;: ton disponible est <strong>surestimé</strong> tant qu’il n’y en a pas.{' '}
+                <button type="button" className={ob.lienVert} onClick={() => setSaisie({ initiale: null })}>Saisir une échéance</button>
+              </p>
+            )}
+            <details className={ob.risque}>
+              <summary>Que risques-tu en cas de retard&nbsp;?</summary>
+              <p>
+                L’Urssaf compte <Montant>60,10&nbsp;€</Montant> par déclaration manquante, et des majorations. Une déclaration
+                à zéro est due aussi (<a href="https://entreprendre.service-public.gouv.fr/vosdroits/F23257" target="_blank" rel="noopener noreferrer">service-public</a>,
+                vérifié en décembre 2026). La liste est dans l’ordre d’urgence&nbsp;: un retard d’abord, puis la limite la plus proche.
+              </p>
+            </details>
+          </section>
 
-        {montrer('calendrier') && (
-          <CalendrierObligations
+          {!telephone && (
+            <section className={ob.aCote} aria-label="Dossier">
+              {ouverte === null ? <p className={ob.vide}>Rien à ouvrir.</p> : dossier(dansLaListe ? 'liste' : 'seul')}
+            </section>
+          )}
+        </div>
+      </PanneauOnglet>
+
+      <PanneauOnglet idGroupe={idGroupe} id="roadmap" actif={vue === 'roadmap'}>
+        <Suspense fallback={chargement}>
+          <RoadmapObligations
             obligations={toutes}
-            annee={anneeVue}
+            annee={autour ? null : anneeVue}
             annees={annees}
             aujourdhui={aujourdhui}
-            choisie={choisie}
-            onAnnee={onAnnee}
-            onOuvrir={ouvrirDuCalendrier}
+            jusquau={fin}
+            onAnnee={onAnnee === undefined ? undefined : (a) => { setAutour(a === null); if (a !== null) onAnnee(a); }}
+            onOuvrir={ouvrir}
             onAgenda={() => { void mettreDansLAgenda(); }}
           />
-        )}
+        </Suspense>
+      </PanneauOnglet>
 
-        {montrer('faire') && (
-          <section className={`${ob.carte} ${ob.portes}`} aria-label="Pièces et registres">
-            <Ligne nom="Pièces pour tes clients" signe={null} etat={null}
-              quand={resumeDesPieces(etatDesPieces(faits, aujourdhui))} onOuvrir={() => setPorte('pieces')} />
-            <Ligne nom="Registres, en cas de contrôle" signe={null} etat={null}
-              quand="recettes · TVA · services en Europe" onOuvrir={() => setPorte('registres')} />
-          </section>
-        )}
-      </div>
+      <PanneauOnglet idGroupe={idGroupe} id="documents" actif={vue === 'documents'}>
+        <Suspense fallback={chargement}>
+          <DocumentsObligations faits={faits} aujourdhui={aujourdhui} onRegistre={ouvrirRegistre} />
+        </Suspense>
+      </PanneauOnglet>
 
       <Sheet
-        ouvert={telephone && panneauDossier && ouverte !== null}
+        ouvert={panneauDossier && ouverte !== null}
         titre={ouverte === null ? '' : nomCourt(ouverte, aujourdhui)}
-        variante="volet"
+        variante={telephone ? 'volet' : 'panneau'}
         onFermer={fermerDossier}
       >
-        {telephone && panneauDossier && dossier(true)}
-      </Sheet>
-
-      <Sheet
-        ouvert={porte !== null}
-        titre={porte === 'registres' ? 'Registres, en cas de contrôle' : 'Pièces pour tes clients'}
-        onFermer={fermerPorte}
-      >
-        {porte === 'pieces' && (
-          <Suspense fallback={<p role="status" className={styles.vide}>Chargement…</p>}>
-            <PiecesAFournir faits={faits} aujourdhui={aujourdhui} />
-          </Suspense>
-        )}
-        {porte === 'registres' && (
-          <ul className={ob.liste}>
-            {(['livre', 'tva', 'des'] as const).map((r) => (
-              <li key={r}><Ligne nom={TITRES[r]} signe={null} etat={null} quand={USAGES[r]} onOuvrir={() => ouvrirRegistre(r)} /></li>
-            ))}
-          </ul>
-        )}
+        {panneauDossier && dossier(telephone ? 'volet' : 'panneau')}
       </Sheet>
 
       <Sheet
@@ -416,6 +396,9 @@ export function Obligations({ annee, onAnnee }: ProprietesObligations = {}) {
     </>
   );
 }
+
+/** Les mots d'une ligne qui n'est pas une obligation datée. */
+const attente = (fort: string, suite: string): MotsDEtat => ({ fort, ton: 'attente', suite });
 
 /** « Mardi 15 décembre 2026 ». */
 function jourEnToutesLettres(d: DateISO): string {

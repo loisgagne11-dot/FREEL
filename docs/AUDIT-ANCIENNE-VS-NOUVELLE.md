@@ -1233,6 +1233,23 @@ Fonction nouvelle : l'ancienne application ne disait pas à un micro-BNC ce que 
 | Prévu et payé par charge, sur l'année | 🟢 nouveau | Rattaché à l'année des encaissements ; ce qui a été payé pour l'année d'avant est dit derrière le « i » |
 | Contrôle des paiements | 🟢 nouveau | Retard, écart avec le calcul, débit à confirmer, avis manquant ; chacun mène à Obligations ou au relevé |
 
+## 22/12 — Lot 93 : Obligations en trois vues
+
+Vérifié fonction par fonction avant de coder, à la demande du propriétaire.
+
+| Fonction | État | Note |
+|---|---|---|
+| Déclarer, payer, corriger, supprimer, repasser à payer, annuler, dire non concerné, régler l'ancien | 🟢 gardé | Tous dans le dossier, repris un à un par `Obligations.gestes.test.tsx` |
+| Calendrier d'une année | 🔄 | La roadmap ; les années restent au choix |
+| Dossier d'une démarche faite, et chaque acompte d'impôt | 🟢 remis | La planche réunissait les acomptes sans les ouvrir ; chaque forme ouvre le sien, l'adresse directe marche |
+| Paiement URSSAF sans période ; livre des recettes à compléter | 🟢 remis | En lignes d'« À faire » |
+| Paiement attendu, à pointer | 🟢 remis | « À suivre », sous ce qui est à faire |
+| « Aucune échéance saisie » et « Saisir une échéance » | 🟢 remis | — |
+| Montant au centime | 🟢 remis | Liste et dossier ; la roadmap arrondit à l'euro |
+| État et date de chaque pièce ; « Une autre pièce » | 🟢 remis | À jour, à renouveler, expirée, provisoire, valable jusqu'au |
+| Fichier de calendrier | 🟢 gardé | « Mettre dans mon agenda », sur la roadmap |
+| Livre des recettes, TVA, DES | 🟢 gardé | « Documents », mêmes adresses |
+
 ## 22/12 — Lot 95 : la page Factures en trois parties
 
 Vérifié fonction par fonction avant de coder, à la demande du propriétaire : rien

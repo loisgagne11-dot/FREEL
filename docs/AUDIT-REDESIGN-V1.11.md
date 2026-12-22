@@ -2333,6 +2333,17 @@ Captures Calme et Nuit, 1 440 et 390 px, relues.
 | Volet « D'ici le 31 décembre » | Ce que les encaissements attendus ajouteront à provisionner, part par part | idem |
 | L'anneau du bénéfice | Les parts suivent la règle du plus grand au plus petit | Demande du 22/12 |
 
+## 22/12 — Lot 93, Obligations en trois vues
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Obligations › À faire | Un panneau : la liste à gauche, le dossier à droite. L'état s'écrit en mots, sans pastille ni liseré ; le dossier URSSAF en deux pas | `obligations-trois-vues.html` ; écarts voulus : le montant au centime (celui à recopier), « À suivre » pour un paiement attendu |
+| Obligations › Roadmap | Remplace les douze cases : une ligne par organisme, barres et formes à la date vraie, le passé au fond, un trait pour aujourd'hui. Un clic ouvre le dossier en panneau, en volet au téléphone | idem ; écart : la TVA 2026 sans montant, des factures n'ont pas de TVA connue |
+| Obligations › Documents | Pièces et registres visibles, plus derrière deux portes | idem ; écart : états et dates des pièces gardés |
+| Obligations, 390 px | Le même choix de trois vues ; cinq mois à l'écran, le mois en cours au centre | idem ; « Documents » dépasse d'une centaine de pixels quand une pièce est demandée par un client |
+
+Captures Calme et Nuit, 1 440 et 390 px, plus 820 px, relues.
+
 ## 22/12 — Lot 95, la page Factures
 
 | Écran | Ce qui change à l'écran | Maquette |

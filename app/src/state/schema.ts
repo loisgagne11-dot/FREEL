@@ -165,7 +165,8 @@ export type { PieceAFournir };
  * cette valeur dans un fichier, en la disant illisible : elle doit refuser le
  * dossier pour sa version. Aucune migration : absente, la question se pose.
  *
- * 43 (lot 95 ; le 42 est à la page Achats, lot 102) : une facture dit les missions qu'elle couvre (`Recette.missionIds`).
+ * 43 (lot 95 ; le 42 est à la page Achats, lot 102) : une facture dit les
+ * missions qu'elle couvre (`Recette.missionIds`).
  * Une version antérieure rééditerait un brouillon sans ce champ, et le filtre
  * par mission perdrait la facture. Aucune migration : le champ est facultatif,
  * absent il se retrouve d'après le client et le mois — voir `missionsParFacture`.

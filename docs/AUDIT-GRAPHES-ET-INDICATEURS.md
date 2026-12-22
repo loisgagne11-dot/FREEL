@@ -1942,6 +1942,20 @@ Relevé sur le jeu d'essai au 15/12, année 2026.
 | D'ici le 31 décembre | Absent | ≈ +4 300 € sur 7 200 € attendus | `chargesDeLAnnee(…).suite` |
 | Parts de l'anneau | L'impôt avant les cotisations, dans l'ordre du calcul | Du plus grand au plus petit, après le bénéfice | `partsDe` |
 
+## Lot 93 — Obligations en trois vues (22/12)
+
+Relevé sur le jeu d'essai au 15/12.
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| Titre | « Trois choses à faire, dont une en retard » | Le même ; « 1 en retard, 2 à faire » au téléphone | `sujetsATraiter`, `titreCourt` |
+| Retard | « En retard de 45 jours », en pastille | « 45 jours de retard », en mots ; sa longueur sur la roadmap | `motsDEtat`, `roadmap` |
+| Douze cases de l'année | Nom, jour et montant répétés par mois | Une ligne par organisme (V6) | `obligationsEntre`, `roadmap` |
+| Acomptes d'impôt | Un montant par mois | « 150 € par mois », une fois ; jusqu'en août en tirets | `chainesDImpot` |
+| Solde d'impôt | Un montant par mois | Une ligne : « 4 fois 160 € » s'il y en a quatre | idem |
+| Troisième prélèvement du solde 2026 | 26 novembre | **25 novembre** | `soldeImpot.ts` |
+| Nombre de pièces à jour, à ajouter | Sur la porte fermée | Parti : les pièces se voient, chacune avec son état | `lirePiece` |
+
 ## Lot 95 — La page Factures en trois parties (22/12)
 
 Relevé sur le jeu d'essai au 15/12, année 2026.

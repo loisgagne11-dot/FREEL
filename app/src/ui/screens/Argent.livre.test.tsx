@@ -39,8 +39,8 @@ function semer(modifications: Partial<Faits> = {}): void {
  */
 async function ouvrirLivre() {
   render(<Obligations />);
-  await userEvent.setup().click(screen.getByRole('button', { name: /^Registres, en cas de contrôle/u }));
-  await userEvent.setup().click(within(screen.getByRole('dialog')).getByRole('button', { name: /^Livre des recettes/u }));
+  await userEvent.setup().click(screen.getByRole('tab', { name: 'Documents' }));
+  await userEvent.setup().click(await screen.findByRole('button', { name: /^Livre des recettes/u }));
   await screen.findByRole('heading', { name: /^Écritures/ });
 }
 

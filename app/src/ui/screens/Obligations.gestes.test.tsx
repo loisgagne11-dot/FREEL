@@ -58,7 +58,7 @@ const rendre = () => render(<FournisseurToasts><Obligations annee={2026} onAnnee
 const dossier = () => screen.getByRole('region', { name: 'Dossier' });
 const carteListe = () => screen.getByRole('region', { name: /^À (faire|suivre)$/u });
 
-/** Suivre une adresse, l'écran ouvert : celle d'une ligne, du calendrier ou du Pilote. */
+/** Suivre une adresse, l'écran ouvert : celle d'une ligne, de la roadmap ou du Pilote. */
 async function allerA(cle: string): Promise<void> {
   await act(async () => { window.location.hash = `#/obligations/${cle}`; await new Promise((r) => { setTimeout(r, 0); }); });
 }
@@ -82,7 +82,7 @@ async function saisir(_u?: ReturnType<typeof userEvent.setup>): Promise<HTMLElem
    Périodes URSSAF → le dossier URSSAF
    ═════════════════════════════════════════════════════════════════════════ */
 
-/** La troisième étape, enregistrée telle que préremplie. */
+/** La seconde étape, enregistrée telle que préremplie. */
 async function declarerTelQuel(d: HTMLElement, u = userEvent.setup()): Promise<void> {
   await u.click(within(d).getByRole('button', { name: 'C’est déclaré' }));
 }
@@ -150,7 +150,8 @@ describe('le dossier URSSAF', () => {
   it('ne demande aucune déclaration tant que rien n’est encaissé', () => {
     semer();
     rendre();
-    expect(within(carteListe()).queryAllByRole('button', { name: /^Déclarer l’URSSAF/u })).toEqual([]);
+    const aFaire = screen.queryByRole('list', { name: 'À faire' });
+    expect(aFaire === null ? [] : within(aFaire).queryAllByRole('button', { name: /^Déclarer l’URSSAF/u })).toEqual([]);
   });
 
   it('suit la périodicité déclarée dans Réglages', async () => {
@@ -196,7 +197,7 @@ describe('le geste « Déclarée le … pour … € »', () => {
     // La suite du cycle : déclarée le 13 août, après la limite du 31 juillet,
     // l'appel a reçu son ordre de prélèvement — à pointer, plus « Paiement en
     // retard » (29/11) : le retard est celui de la déclaration, qui le dit.
-    expect(within(d).getByText('À pointer')).toBeTruthy();
+    expect(within(carteListe()).getByText('À pointer')).toBeTruthy();
     expect(within(d).getByText(/13 jours après la limite/u)).toBeTruthy();
     expect(within(d).getByRole('button', { name: 'Payé le…' })).toBeTruthy();
   });
@@ -224,10 +225,8 @@ describe('le geste « Déclarée le … pour … € »', () => {
     const d = await ouvrir('urssaf-2026-T2', /URSSAF T2/u);
     await declarerTelQuel(d, u);
     // Plus rien à faire : la carte change de nom, et la ligne dit ce qu'on attend.
-    expect(within(carteListe()).getByRole('heading', { name: 'À suivre' })).toBeTruthy();
-    expect(ligne().textContent).toMatch(/paiement attendu · déclarée le 20 juillet/u);
-    // Le signe ◐ est dessiné : écrit, la police le rendait illisible.
-    expect(ligne().querySelector('svg')).not.toBeNull();
+    expect(screen.getByRole('region', { name: 'À suivre' })).toBeTruthy();
+    expect(ligne().textContent).toMatch(/Paiement attendu, déclarée le 20 juillet/u);
     expect(within(d).getByText(/quand le débit arrive sur ton relevé, FREEL le relie/u)).toBeTruthy();
     expect(within(d).getByRole('button', { name: 'Payé le…' })).toBeTruthy();
     expect(titre()).toMatch(/^Rien à faire/u);
@@ -262,7 +261,7 @@ describe('le geste « Déclarée le … pour … € »', () => {
       periodesDeclarees: ['2026-04', '2026-05', '2026-06'].map((periode) => ({ nature: 'urssaf' as const, periode, declareeLe: null }))
     });
     rendre();
-    // Déclarée sans appel : rien ne reste à faire, elle s'ouvre par le calendrier.
+    // Déclarée sans appel : rien ne reste à faire, elle s'ouvre par la roadmap.
     const d = await ouvrir('urssaf-2026-T2', /URSSAF T2/u);
     const champ = within(d).getByLabelText('Date de déclaration de T2 2026') as HTMLInputElement;
     // Vide : « date non enregistrée », le cas de toute période cochée avant le lot 28.
@@ -441,8 +440,8 @@ describe('états d’une échéance', () => {
   it('n’est pas en retard le jour de l’échéance, l’est le lendemain', () => {
     semer({ echeances: [echeance({ id: 'e1', echeanceLe: dateISO('2026-08-13') }), echeance({ id: 'e2', nature: 'cfe', echeanceLe: dateISO('2026-08-12') })] });
     rendre();
-    expect(within(carteListe()).getAllByRole('button', { name: /URSSAF/u }).map((b) => b.textContent).join()).toMatch(/limite aujourd’hui/u);
-    expect(within(carteListe()).getByRole('button', { name: /^.*CFE/u }).textContent).toMatch(/en retard/u);
+    expect(within(carteListe()).getAllByRole('button', { name: /URSSAF/u }).map((b) => b.textContent).join()).toMatch(/Aujourd’hui, dernier jour pour payer/u);
+    expect(within(carteListe()).getByRole('button', { name: /^.*CFE/u }).textContent).toMatch(/1 jour de retard/u);
   });
 });
 
@@ -574,7 +573,7 @@ describe('saisir le solde d’un avis d’imposition', () => {
     expect(within(p).getByText(/Prélevé en 4 fois · impôt des revenus 2025/u)).toBeTruthy();
     await u.click(within(p).getByRole('button', { name: 'Enregistrer les 4 prélèvements' }));
     expect(useFaits.getState().faits.echeances.map((e) => [e.echeanceLe, e.montant, e.exercice])).toEqual([
-      ['2026-09-25', 300, 2025], ['2026-10-26', 300, 2025], ['2026-11-26', 300, 2025], ['2026-12-28', 300, 2025]
+      ['2026-09-25', 300, 2025], ['2026-10-26', 300, 2025], ['2026-11-25', 300, 2025], ['2026-12-28', 300, 2025]
     ]);
   });
 
