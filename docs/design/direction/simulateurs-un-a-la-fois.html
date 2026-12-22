@@ -91,6 +91,7 @@ body { margin: 0; }
 .si-sh em { margin-left: 10px; font: 400 13px "Hanken Grotesk", sans-serif; } .si-leg { display: flex; gap: 18px; margin-top: 16px !important; font-size: 13.5px; color: var(--muted); } .si-leg span { display: flex; align-items: center; gap: 7px; } .si-leg i { width: 12px; height: 12px; border-radius: 4px; background: var(--c-cfe); } .si-leg i.cl { background: color-mix(in srgb, var(--c-cfe) 28%, transparent); }
 
 .si-non { color: var(--red); } .si-carte .si-ls .mo, .si-frais .mo { white-space: nowrap; } .si-frais .si-l, .si-ans2 .si-l { padding: 0; } .si-frais .si-l .mo, .si-ans2 .si-l .mo { padding-right: 0; } .si-frais .mo { font-size: 18px !important; } .si-frais { margin-bottom: 4px; } .si-ans2 { margin-top: 14px; } .si-ans2 .si-l:first-child { border-top: 1px solid var(--line) !important; } .si-rien { margin-top: 12px !important; }
+.si-fin .si-moy, .si-moy b { color: var(--text); } .si-moy b { font-weight: 700; }
 
 </style>
 </head>
@@ -220,8 +221,8 @@ ${ligne('Versements PER', '', champ('per', v, '€', 'Versements PER'))}
 ${ligne('Parts', v.seul ? 'seul' : 'en couple', `<span class="si-pm"><button type="button" data-p="-.5" aria-label="Une demi-part de moins">−</button>${mo(String(P(v)).replace('.', ','))}<button type="button" data-p=".5" aria-label="Une demi-part de plus">+</button></span>`)}
 ${ligne('Imposable', '', mo(e(r.rev)), 'tot')}</div>
 ${mod ? '<button class="si-lien" type="button" data-raz>Revenir à tes données</button>' : `<button class="si-lien" type="button" data-plus>${v.ouv ? 'Moins de lignes' : 'Pensions, réductions, crédits'}</button>`}</div>
-<div>${titre('Dans les tranches', `L’escalier est posé sur ton revenu : plus une part est à droite, plus elle est taxée. Dans chaque marche, l’impôt, et le revenu qu’il frappe. Avant la tranche du dessus, il reste un chiffre d’affaires, abattement compris : seuls 66 % de ce que tu encaisses comptent. Les seuils d’une part sont multipliés par ${String(P(v)).replace('.', ',')}. Le barème des revenus 2026 n’est pas encore publié : le calcul prend celui de 2025.`)}
-<div class="si-pose">${vueAvant(v, r, large)}${escalier(v, r, large)}</div>${adj}<div class="si-fin"><span>Impôt du foyer ${v.an}${sous}${bareme}</span><strong class="si-gros">${fr(r.i.total)}<i>€</i></strong></div></div></section>`;
+<div>${titre('Dans les tranches', `L’escalier est posé sur ton revenu : plus une part est à droite, plus elle est taxée. Dans chaque marche, l’impôt, et le revenu qu’il frappe. Le taux moyen est l’impôt divisé par le revenu imposable. Avant la tranche du dessus, il reste un chiffre d’affaires, abattement compris : seuls 66 % de ce que tu encaisses comptent. Les seuils d’une part sont multipliés par ${String(P(v)).replace('.', ',')}. Le barème des revenus 2026 n’est pas encore publié : le calcul prend celui de 2025.`)}
+<div class="si-pose">${vueAvant(v, r, large)}${escalier(v, r, large)}</div>${adj}<div class="si-fin"><span>Impôt du foyer ${v.an}${r.rev > 0 && r.i.total > 0 ? `<small class="si-moy">taux moyen <b>${(r.i.total / r.rev * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} %</b></small>` : ''}${sous}${bareme}</span><strong class="si-gros">${fr(r.i.total)}<i>€</i></strong></div></div></section>`;
 }
 const P = (v) => v.parts;
 /* La même image pour « y as-tu droit » et « tes frais suffisent-ils » : une valeur, un seuil. */
