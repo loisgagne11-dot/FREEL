@@ -198,7 +198,7 @@ export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois 
     <>
       <Greet
         titre="Achats & justificatifs"
-        sousTitre={enFranchise
+        aide={enFranchise
           ? 'Au micro, tes frais ne se déduisent pas : l’abattement de 34 % en tient lieu. Garde tes pièces : elles comptent si tu passes au réel.'
           : 'Une dépense sans pièce ne récupère pas sa TVA : c’est la règle, et elle n’est pas contournable.'}
         repere={n === 0 ? 'Tout est justifié' : `${n} justificatif${n > 1 ? 's' : ''} manquant${n > 1 ? 's' : ''}`}
@@ -297,8 +297,7 @@ export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois 
 
       {!etat.banqueReliee && etat.lignes.length > 0 && (
         <p className={styles.bandeau}>
-          Aucun relevé bancaire n’est disponible : le rapprochement est hors
-          service, et aucune dépense n’est présentée comme rapprochée.
+          Aucun relevé bancaire : aucune dépense n’est dite rapprochée.
           <Info libelle="Pourquoi le rapprochement est indisponible">
             Afficher « rapprochée » sans relevé affirmerait un contrôle qui n’a
             pas lieu. L’ancienne application appariait des opérations sans
@@ -940,7 +939,7 @@ function FormulaireDepense(
           {refusPhoto !== null && <span role="alert" className={styles.verdictDanger}>{refusPhoto}</span>}
           <span className={styles.aide}>
             {photo === null
-              ? categorie === 'Repas' ? 'Le ticket. Tu peux l’ajouter plus tard : d’ici là, l’achat reste « sans pièce ».' : 'Facultative. Elle n’est enregistrée qu’avec l’achat : si tu abandonnes, rien n’est gardé.'
+              ? categorie === 'Repas' ? 'Le ticket. Sans lui, l’achat reste « sans pièce ».' : 'Facultative. Elle ne s’enregistre qu’avec l’achat.'
               : `${photo.name} — enregistrée avec l’achat.`}
           </span>
         </Champ>
@@ -966,7 +965,7 @@ function FormulaireDepense(
           onChange={(e) => setTaux(e.target.value)} />
         {categorie === 'Repas' && (
           <span className={styles.aide}>
-            Lis-le sur le ticket. S’il en porte plusieurs, divise la TVA totale par le total hors taxe.
+            Plusieurs taux ? Divise la TVA totale par le total hors taxe.
           </span>
         )}
       </Champ>
@@ -999,8 +998,11 @@ function FormulaireDepense(
             Rien sur le repas pris seul : aucun texte officiel trouvé, donc rien d'affiché. */}
         {categorie === 'Repas' && redevable && (
           <span className={styles.aide}>
-            Jusqu’à 150 € hors taxe, le restaurant peut te laisser écrire toi-même ton nom et ton adresse sur
-            le ticket&nbsp;: sans eux, sa TVA ne se déduit pas. Au-delà, il te faut une facture complète.
+            Sans ton nom et ton adresse, la TVA du restaurant ne se déduit pas.
+            <Info libelle="Ce que le ticket de restaurant doit porter">
+              Jusqu’à 150 € hors taxe, le restaurant peut te laisser les écrire toi-même sur
+              le ticket. Au-delà, il te faut une facture complète.
+            </Info>
           </span>
         )}
       </Champ>

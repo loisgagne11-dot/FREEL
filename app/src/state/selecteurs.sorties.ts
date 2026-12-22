@@ -23,14 +23,13 @@ import { type DateISO, type Euros, type Mois, euros } from '../domain/types';
 import { type Echeance, voletAProvisionner } from '../domain/calculs/provisions';
 import { periodeDuMois } from '../domain/calculs/declarations';
 import { moisDeclares } from '../domain/calculs/declarations.declarees';
-import { prelevementsDuSolde } from '../domain/bareme/soldeImpot';
 import type { SortieDeCharge } from '../domain/calculs/sortiesDeCharges';
 import type { EntreeMois } from '../domain/calculs/projectionSolde';
 import type { ProvisionImpotRevenu } from '../domain/calculs/provisionImpotRevenu';
 import type { Faits } from './schema';
 import { dateDuJour, echeancesDuComptePro, periodesUrssafEffectives, recettesEncaissees, sousAcreLe, tauxImpotAu, vlAu } from './selecteurs';
 import { type EtatPilote } from './selecteurs.pilote';
-import { soldeImpotPrevuDe } from './selecteurs.impotCalendrier';
+import { prelevementsDeLAnnee, soldeImpotPrevuDe } from './selecteurs.impotCalendrier';
 
 /**
  * Une charge sans date connue tombe ici : au-delà de tout horizon. Elle reste
@@ -72,7 +71,7 @@ export function sortiesDuDu(
   /* Le volet 2, période par période, par la règle même du volet : seul le
      découpage change. L'impôt sur le revenu et la TVA s'ajoutent à part — ils
      ne suivent pas les déclarations URSSAF. */
-  const declares = { mois: moisDeclares(faits.periodesDeclarees) };
+  const declares = { mois: moisDeclares(faits.periodesDeclarees, faits.echeances) };
   const periodicite = faits.entreprise.urssafPeriodicite;
   const parPeriode = new Map<string, { limite: DateISO; recettes: ReturnType<typeof recettesEncaissees>[number][] }>();
   for (const r of recettesEncaissees(faits)) {
@@ -147,7 +146,7 @@ function provisionComptee(pilote: EtatPilote): ProvisionImpotRevenu | null {
 function calendrierDuSolde(ir: ProvisionImpotRevenu): readonly { readonly le: DateISO; readonly part: number }[] {
   const total = ir.resteAProvisionner + ir.resteSurEncaissementsAVenir;
   if (total <= 0) return [];
-  const p = prelevementsDuSolde(euros(total), ir.annee + 1);
+  const p = prelevementsDeLAnnee(ir);
   return p.statut === 'refuse'
     ? [{ le: SANS_DATE, part: 1 }]
     : p.valeur.map((x) => ({ le: x.date, part: x.montant / total }));

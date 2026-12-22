@@ -11,11 +11,11 @@
  */
 
 import { type DateISO, type Euros, type Mois, type Resolution, dateISO, euros, moisDe } from '../domain/types';
-import { type Echeance, exerciceDe } from '../domain/calculs/provisions';
+import { type Echeance, REGULARISATION_URSSAF, exerciceDe } from '../domain/calculs/provisions';
 import { voletAProvisionner } from '../domain/calculs/provisions';
 import { decaler } from '../domain/calculs/calendrier';
 import {
-  type Periodicite, type PeriodeUrssaf, dateDeDeclaration, limiteOfficielleToleree,
+  type Periodicite, type PeriodeUrssaf, appelsDeLaPeriode, dateDeDeclaration, limiteOfficielleToleree,
   moisDeLaPeriode, periodeDuMois, periodesADeclarer
 } from '../domain/calculs/declarations';
 import { moisDeclares } from '../domain/calculs/declarations.declarees';
@@ -43,7 +43,7 @@ import type { DossierTva } from '../domain/calculs/dossierTva';
 import {
   type AcompteVerse, type CasesDeDeclaration, type SorteDeDeclaration, PART_ACOMPTE, casesDeDeclaration
 } from '../domain/calculs/casesDeDeclaration';
-import { soldeImpotPrevuDe } from './selecteurs.impotCalendrier';
+import { soldeDeLAnneeEnCoursDe, soldeImpotPrevuDe } from './selecteurs.impotCalendrier';
 
 /**
  * Le jour où l'application a su noter ces déclarations : le schéma 25, livré
@@ -78,6 +78,26 @@ export function montantDeclaration(faits: Faits, mois: readonly Mois[]): Resolut
   const v = ventilationDeclaration(faits, mois);
   if (v.statut === 'refuse') return v;
   return { statut: 'publie', valeur: v.valeur.total, source: v.source, verifieLe: v.verifieLe };
+}
+
+/** Les périodes closes à cette date, ni déclarées ni appelées : ce qu'un paiement URSSAF peut régler. */
+export function periodesARegler(faits: Faits, date: DateISO): readonly PeriodeUrssaf[] {
+  const debut = faits.entreprise.debutActivite;
+  return periodesADeclarer(
+    recettesEncaissees(faits), faits.entreprise.urssafPeriodicite, moisDeclares(faits.periodesDeclarees, faits.echeances), date,
+    debut === null ? null : moisDe(debut)
+  ).filter((p) => p.close && !p.declaree && appelsDeLaPeriode(p.id, faits.echeances).length === 0);
+}
+
+/**
+ * Les paiements URSSAF que personne n'a rattachés, tant qu'une période attend
+ * d'être réglée. Leur argent est parti, et sa provision reste : le disponible
+ * est trop bas d'autant. Aucune période en attente, aucune question — il ne peut
+ * s'agir que d'une régularisation.
+ */
+export function paiementsSansPeriode(faits: Faits): readonly Echeance[] {
+  return faits.echeances.filter((e) => e.nature === 'urssaf' && e.payeeLe !== null && e.periode == null
+    && e.obligation !== REGULARISATION_URSSAF && periodesARegler(faits, e.payeeLe).length > 0);
 }
 
 /** Ce qu'une déclaration URSSAF réunit : les cotisations, le versement libératoire, la CFP. */
@@ -242,7 +262,7 @@ function urssaf(faits: Faits, jusquA: Mois, aujourdhui: DateISO): readonly Prevu
   const periodicite: Periodicite = faits.entreprise.urssafPeriodicite;
   const debut = faits.entreprise.debutActivite;
   const declares = periodesADeclarer(
-    recettesEncaissees(faits), periodicite, moisDeclares(faits.periodesDeclarees), aujourdhui,
+    recettesEncaissees(faits), periodicite, moisDeclares(faits.periodesDeclarees, faits.echeances), aujourdhui,
     debut === null ? null : moisDe(debut)
   );
   const parId = new Map<string, PeriodeUrssaf & { encaisse?: Euros; declaree?: boolean }>(
@@ -699,7 +719,8 @@ function revenus(faits: Faits, depuis: Mois, jusquA: Mois, aujourdhui: DateISO):
 }
 
 function impotPrevu(faits: Faits, aujourdhui: DateISO): readonly Prevue[] {
-  return soldeImpotPrevuDe(faits, new Date(`${aujourdhui}T12:00:00`)).map((p) => {
+  const midi = new Date(`${aujourdhui}T12:00:00`);
+  return [...soldeImpotPrevuDe(faits, midi), ...soldeDeLAnneeEnCoursDe(faits, midi)].map((p) => {
     const exercice = Number(p.date.slice(0, 4)) - 1;
     const limite: Resolution<DateISO> = {
       statut: 'hypothese', valeur: p.date, verifieLe: VERIFIE_LE, depuis: p.date.slice(0, 7) as Mois,

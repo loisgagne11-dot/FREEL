@@ -447,7 +447,7 @@ export function tresorerieDouzeMois(faits: Faits, maintenant: Date = new Date())
 function lignesDuDu(
   faits: Faits, p: EtatProjection, parNature: VentilationProvisions, maintenant: Date
 ): readonly LigneDuDu[] {
-  const declares = new Set(moisDeclares(faits.periodesDeclarees));
+  const declares = new Set(moisDeclares(faits.periodesDeclarees, faits.echeances));
   const nonDeclares = recettesEncaissees(faits)
     .map((r) => r.encaisseeLe.slice(0, 7) as Mois)
     .filter((m) => !declares.has(m))

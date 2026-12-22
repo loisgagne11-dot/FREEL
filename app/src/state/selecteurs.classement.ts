@@ -3,14 +3,12 @@ import {
   type EcritureRapprochable, FENETRE_JOURS, type MouvementBancaire, candidatsPour
 } from '../domain/calculs/banque';
 import { type Demande, demandePour } from '../domain/calculs/banque.question';
-import {
-  type PeriodeUrssaf, appelsDeLaPeriode, periodesADeclarer
-} from '../domain/calculs/declarations';
-import { moisDeclares } from '../domain/calculs/declarations.declarees';
-import { type DateISO, moisDe } from '../domain/types';
+import type { PeriodeUrssaf } from '../domain/calculs/declarations';
+import type { DateISO } from '../domain/types';
 import type { Faits } from './schema';
-import { dateDuJour, recettesEncaissees } from './selecteurs';
+import { dateDuJour } from './selecteurs';
 import { facturesAEncaisser } from './selecteurs.aEncaisser';
+import { montantDeclaration, periodesARegler } from './selecteurs.obligations';
 import { ecrituresRapprochables, recuDe } from './selecteurs.rapprochement';
 
 /**
@@ -60,14 +58,22 @@ function attendues(faits: Faits, maintenant: Date): readonly EcritureRapprochabl
  * l'estimation de la période restait au dû : les mêmes cotisations, comptées
  * deux fois, et un versable trop bas de tout le prélèvement.
  */
-export function periodeUrssafDuDebit(faits: Faits, date: DateISO): PeriodeUrssaf | null {
-  const debut = faits.entreprise.debutActivite;
-  return periodesADeclarer(
-    recettesEncaissees(faits), faits.entreprise.urssafPeriodicite, moisDeclares(faits.periodesDeclarees), date,
-    debut === null ? null : moisDe(debut)
-  ).filter((p) => p.close && !p.declaree && appelsDeLaPeriode(p.id, faits.echeances).length === 0)
-    .find((p) => Math.abs(joursEntre(p.limite, date)) <= FENETRE_JOURS) ?? null;
+export function periodeUrssafDuDebit(faits: Faits, date: DateISO, montant: number | null = null): PeriodeUrssaf | null {
+  // Au montant d'abord (lot 89) : payé avec quarante-cinq jours de retard, le T3
+  // sortait de la fenêtre et la ligne ne proposait plus rien.
+  return (montant === null ? null : periodeAuMontant(faits, date, montant)) ?? periodesARegler(faits, date).find((p) => Math.abs(joursEntre(p.limite, date)) <= FENETRE_JOURS) ?? null;
 }
+
+/** La période à régler dont les cotisations calculées valent ce montant ; `null` s'il n'y en a pas. */
+export function periodeAuMontant(faits: Faits, date: DateISO, montant: number): PeriodeUrssaf | null {
+  return periodesARegler(faits, date).find((p) => {
+    const du = montantDeclaration(faits, p.mois);
+    return du.statut !== 'refuse' && Math.abs(du.valeur - montant) < ECART_DE_CALCUL;
+  }) ?? null;
+}
+
+/** L'arrondi de l'Urssaf, cotisation par cotisation, ne tombe pas toujours au centime du nôtre. */
+const ECART_DE_CALCUL = 2;
 
 /** Prépare les lectures communes une fois : un relevé compte des centaines de lignes. */
 export function lecteurDeLignes(faits: Faits, maintenant: Date = new Date()): (m: MouvementBancaire) => LigneATrancher {
@@ -82,7 +88,7 @@ export function lecteurDeLignes(faits: Faits, maintenant: Date = new Date()): (m
       facture: mouvement.montant > 0 && candidats.every((c) => c.nature === 'compte')
         ? candidatsPour(mouvement, factures, Number.POSITIVE_INFINITY)[0] ?? null : null,
       periodeUrssaf: demande.question === 'urssaf' && candidats.length === 0
-        ? periodeUrssafDuDebit(faits, mouvement.date) : null
+        ? periodeUrssafDuDebit(faits, mouvement.date, -mouvement.montant) : null
     };
   };
 }

@@ -19,14 +19,16 @@ import menu from './Nouveau.menu.module.css';
  * celui de mission, la carte des congés.
  *
  * Il vit dans `BarreActions`, déjà différé : il n'a pas besoin d'un second
- * chargement à la demande pour un menu de cinq liens.
+ * chargement à la demande pour un menu de six liens.
  */
 const ENTREES: readonly { readonly libelle: string; readonly href: string }[] = [
   { libelle: 'Facture', href: '#/facture/nouvelle' },
   { libelle: 'Encaissement', href: '#/pilote/encaissements' },
   { libelle: 'Dépense', href: '#/achats/depense' },
   { libelle: 'Mission', href: '#/activite/nouvelle-mission' },
-  { libelle: 'Congés', href: '#/activite/conges' }
+  { libelle: 'Congés', href: '#/activite/conges' },
+  // Un avis reçu, un paiement déjà parti : le « + Saisir » d'Obligations vit ici.
+  { libelle: 'Échéance', href: '#/obligations/saisir' }
 ];
 
 /* Au téléphone, les gestes fréquents en tête (décision 43) : ils avaient leur

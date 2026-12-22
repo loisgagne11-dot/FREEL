@@ -71,9 +71,10 @@ export function Reserve() {
           libelle={suivi ? 'Solde avant le premier mouvement importé' : 'Solde de ton compte'}
           aide={suivi
             ? 'Un relevé est importé : ce montant est le point de départ auquel '
-              + 'ses mouvements s’ajoutent. Le modifier décale tout le solde.'
+              + 'ses mouvements s’ajoutent.'
             : 'Le montant que tu relèves sur ton compte, à la date que tu '
               + 'indiques juste en dessous.'}
+          {...(suivi ? { etat: 'Le modifier décale tout le solde.' } : {})}
         >
           <input
             id={`${idChamp}-solde`}

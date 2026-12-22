@@ -94,7 +94,7 @@ describe.each(COMPTES)('accord avec « Périodes URSSAF » : $nom', ({ faits, jo
   const obligations = obligationsDe(faits, jour);
   const debut = faits.entreprise.debutActivite;
   const periodes = periodesADeclarer(
-    recettesEncaissees(faits), faits.entreprise.urssafPeriodicite, moisDeclares(faits.periodesDeclarees),
+    recettesEncaissees(faits), faits.entreprise.urssafPeriodicite, moisDeclares(faits.periodesDeclarees, faits.echeances),
     jour, debut === null ? null : debut.slice(0, 7) as Mois
   );
 

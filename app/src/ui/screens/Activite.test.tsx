@@ -184,7 +184,7 @@ describe('plan de charge', () => {
       '2026-06-10': 1, '2026-07-06': 1, '2026-07-15': 0.5, '2026-07-20': 1, '2026-08-03': 1
     }) })] })] });
     // Le repère de l'en-tête : le paragraphe qui suit le titre de la page.
-    const repere = () => (screen.getByRole('heading', { level: 1 }).parentElement?.parentElement
+    const repere = () => (screen.getByRole('heading', { level: 1 }).closest('header')
       ?.querySelector('p:has(strong)')?.textContent ?? '').replace(/\s+/gu, ' ');
     render(<Activite />);
     expect(repere()).toMatch(/^2,5 j au planning, dont 1,5 faits/u);
@@ -199,14 +199,14 @@ describe('plan de charge', () => {
   });
 
   /*
-   * Le sous-titre ORIENTE (lot 75, audit du 19/12) : à quoi sert la page. La
+   * Le « i » du titre ORIENTE (lot 75, replié au lot 86) : à quoi sert la page. La
    * règle de l'occupation qu'il énonçait n'est pas perdue — elle est dans la
    * bulle du « Mois en chiffres » (lot 76 : la carte des Congés est retirée).
    */
-  it('oriente par son sous-titre, et garde la règle de l’occupation dans la bulle du mois en chiffres', () => {
+  it('dit à quoi sert la page derrière le « i » du titre, et garde la règle de l’occupation dans la bulle du mois en chiffres', () => {
     render(<Activite />);
     const titre = screen.getByRole('heading', { level: 1 });
-    expect(titre.nextElementSibling?.textContent).toBe('Où tu travailles, jour par jour : tes comptes rendus et tes factures en partent.');
+    expect(titre.parentElement?.querySelector('[role="note"]')?.textContent).toBe('Où tu travailles, jour par jour : tes comptes rendus et tes factures en partent.');
     const bulle = screen.getByRole('heading', { name: /^Le mois en chiffres/u }).closest('section') as HTMLElement;
     expect(bulle.textContent).toMatch(/Un jour posé en congé sort du dénominateur/u);
   });

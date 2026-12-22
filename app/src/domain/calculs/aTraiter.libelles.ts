@@ -200,6 +200,14 @@ export function formuler(sujet: SujetATraiter): SujetFormule {
       };
     }
 
+    case 'paiement-urssaf-sans-periode':
+      return {
+        intitule: pluriel(sujet.nombre, 'paiement URSSAF sans période', 'paiements URSSAF sans période'),
+        contexte: `${euro(nombre(d['montant']))} payés le ${jourLisible(texte(d['payeeLe']))} : tant que tu n’as pas dit `
+          + 'quelle période ils règlent, la même somme reste provisionnée.',
+        action: 'Préciser'
+      };
+
     /* Une omission ne se voit pas : elle produit un chiffre plausible, juste
        trop élevé. D'où l'insistance sur le SENS de l'erreur. */
     case 'aucune-echeance':

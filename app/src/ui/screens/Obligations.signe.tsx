@@ -1,17 +1,10 @@
 import type { ReactNode } from 'react';
-import { type Pastille, SIGNE_EN_COURS } from './Obligations.lecture';
+import { type Pastille, SIGNE_EN_COURS, type Signe } from './Obligations.lecture';
 import styles from './Obligations.module.css';
 
 /**
- * Le signe d'« en cours », DESSINÉ — le même rond à moitié plein que sur la
- * frise, dans la pastille et dans la légende.
- *
- * Écrit, le caractère ◐ dépendait de la police : la pile système (décision 6)
- * ne le porte pas partout, et la capture du 29/11 le montrait réduit à un
- * « ‹ » de quatre pixels, dans la pastille comme dans la légende — un signe
- * qu'on ne lit pas ne distingue rien (règle 4). ●, ○, ◇ et ▲ se lisent dans
- * toutes les polices ; celui-ci se dessine, à la couleur du texte qu'il
- * accompagne.
+ * ◐ dessiné, et non écrit : le caractère sortait de la pile de polices système
+ * comme un « ‹ » de quatre pixels.
  */
 export function SigneEnCours() {
   return (
@@ -22,17 +15,13 @@ export function SigneEnCours() {
   );
 }
 
-/**
- * Le signe de « non suivi », dessiné lui aussi (ligne 258) : le ◌ écrit
- * tombait dans la même pile système que ◐, réduit à un point. Un rond en
- * pointillé, à la couleur du texte — celui de la frise (`.inconnu`).
- */
-export function SigneNonSuivi() {
-  return (
-    <svg className={styles.signeDessine} viewBox="0 0 12 12" aria-hidden="true" focusable="false">
-      <circle cx="6" cy="6" r="4.75" fill="none" stroke="currentColor" strokeWidth="1.5" strokeDasharray="2 1.75" />
-    </svg>
-  );
+const SIGNES: Readonly<Record<Exclude<Signe, 'en_cours'>, string>> = {
+  fait: '●', a_faire: '◇', en_retard: '▲', a_venir: '○', non_suivi: '?'
+};
+
+/** Le signe d'un état : une forme par état, la couleur ne le dit jamais seule. */
+export function SigneDEtat({ signe }: { readonly signe: Signe }) {
+  return signe === 'en_cours' ? <SigneEnCours /> : <span aria-hidden="true">{SIGNES[signe]}</span>;
 }
 
 /** Le signe d'une pastille tel qu'il s'affiche : dessiné pour « en cours », écrit sinon. */

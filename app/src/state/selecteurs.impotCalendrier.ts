@@ -1,6 +1,7 @@
 import { type DateISO, type Euros, euros } from '../domain/types';
 import { type Echeance, exerciceDe } from '../domain/calculs/provisions';
 import { prelevementsDuSolde } from '../domain/bareme/soldeImpot';
+import type { ProvisionImpotRevenu } from '../domain/calculs/provisionImpotRevenu';
 import { type MoisDImpot, repartitionMensuelleImpot } from '../domain/calculs/repartitionImpot';
 import type { Faits } from './schema';
 import { partsDuVirement } from '../domain/calculs/banque.virement';
@@ -138,4 +139,22 @@ export function soldeImpotPrevuDe(faits: Faits, maintenant: Date = new Date()): 
   const p = prelevementsDuSolde(s.valeur.resteAProvisionner, s.valeur.annee + 1);
   if (p.statut === 'refuse') return [];
   return p.valeur.map((x) => ({ id: `solde-prevu-${x.date}`, montant: x.montant, date: x.date }));
+}
+
+/**
+ * Les prélèvements, à l'automne suivant, de l'impôt de l'année en cours : ce que
+ * la provision garde, et ce que feront naître les encaissements attendus. Une
+ * source pour le solde prévu (`selecteurs.sorties`) et pour le calendrier
+ * d'Obligations, qui taisait la plus grosse échéance de l'année suivante.
+ */
+export const prelevementsDeLAnnee = (ir: ProvisionImpotRevenu): ReturnType<typeof prelevementsDuSolde> =>
+  prelevementsDuSolde(euros(ir.resteAProvisionner + ir.resteSurEncaissementsAVenir), ir.annee + 1);
+
+export function soldeDeLAnneeEnCoursDe(faits: Faits, maintenant: Date = new Date()): readonly PrelevementPrevu[] {
+  const ir = provisionIrDe(faits, maintenant);
+  if (ir === null || ir.statut === 'refuse'
+    || ir.valeur.resteAProvisionner + ir.valeur.resteSurEncaissementsAVenir <= 0) return [];
+  const p = prelevementsDeLAnnee(ir.valeur);
+  return p.statut === 'refuse' ? []
+    : p.valeur.map((x) => ({ id: `solde-prevu-${x.date}`, montant: x.montant, date: x.date }));
 }

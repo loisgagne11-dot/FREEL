@@ -114,7 +114,7 @@ export function compositionDeLaProvision(faits: Faits, cle: ClePart, maintenant:
       nom: capitale(p.libelle), montant, retard: p.close && p.limite < aujourdhui,
       note: p.close && p.limite < aujourdhui ? `limite ${jourDit(p.limite, aujourdhui)}` : `à déclarer pour le ${jourDit(p.limite, aujourdhui)}`
     })));
-    const declares = new Set(moisDeclares(faits.periodesDeclarees));
+    const declares = new Set(moisDeclares(faits.periodesDeclarees, faits.echeances));
     aDeclarer = periodes.map((x) => x.p).filter((p) => p.close && p.mois.some((m) => !declares.has(m)))
       .sort((a, b) => a.limite.localeCompare(b.limite))[0] ?? null;
   }

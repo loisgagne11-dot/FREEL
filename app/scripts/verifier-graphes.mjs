@@ -43,7 +43,7 @@ const GRAPHE = '[class*=graph],[class*=legende],[class*=frise],[class*=courbe],[
 /** Le calendrier du planning (légende, pinceau) n'est pas un graphique : lot 30. */
 const PLANNING = '[class*=legendeEntree],[data-hors-graphe],[class*=rond]';
 /** Les écrans dont un graphe en SVG doit être rendu : sinon la mesure est vide. */
-const MESURE_ATTENDUE = new Set(['analyse', 'missions', 'tresorerie', 'analyse-versements', 'analyse-journees', 'obligations']);
+const MESURE_ATTENDUE = new Set(['analyse', 'missions', 'tresorerie', 'analyse-versements', 'analyse-journees']);
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json' };
 
 const serveur = createServer(async (q, r) => {

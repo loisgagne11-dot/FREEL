@@ -5,6 +5,7 @@ import type { MetaJustificatif, StockageJustificatifs } from '../../infra/justif
 import { anneesDesFaits, compteDeLAnnee } from '../../infra/justificatifs.annee';
 import { telecharger } from '../../infra/telechargement';
 import { motifEchecArchive } from './Config.donnees.archive';
+import { Info } from '../components/Info';
 import styles from './Config.module.css';
 
 /**
@@ -58,10 +59,13 @@ export function RangeeArchiveAnnee(
        lisaient comme une aide et non comme ce que l'archive va contenir. */
     <li className={`${styles.rangee} ${styles.rangeeEmpilee}`}>
       <div className={styles.rangeeTexte}>
-        <span className={styles.rangeeTitre}>Archive d’une année</span>
-        <span className={styles.rangeeAide}>
-          Pour ton comptable&nbsp;: les faits et les pièces d’<strong>une seule année</strong>,
-          rangés et nommés lisiblement.
+        <span className={styles.rangeeTitre}>
+          Archive d’une année
+          <Info libelle="À quoi sert l’archive d’une année">
+            Pour ton comptable&nbsp;: les faits et les pièces d’<strong>une seule année</strong>,
+            rangés et nommés lisiblement. FREEL la refusera si tu essaies de la restaurer&nbsp;:
+            pour une sauvegarde complète, utilise l’archive complète.
+          </Info>
         </span>
       </div>
       <div role="group" aria-label="Année de l’archive" className={styles.segmentsAnnee}>
@@ -85,9 +89,7 @@ export function RangeeArchiveAnnee(
         <div><dt>Pièces</dt><dd>{compte.pieces}</dd></div>
       </dl>
       <p className={styles.encadreAmbre} role="note">
-        <strong>Non restaurable.</strong> Cette archive se lit, elle ne remplace pas ta
-        sauvegarde&nbsp;: FREEL la refusera si tu essaies de la restaurer. Pour une
-        sauvegarde complète, utilise l’archive complète.
+        <strong>Non restaurable.</strong> Elle ne remplace pas ta sauvegarde.
       </p>
       {echec !== null && <span className={styles.echec} role="alert">{echec}</span>}
       <div>

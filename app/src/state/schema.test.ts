@@ -1129,9 +1129,9 @@ describe('schéma 22 → 23 : le motif « mis de côté pour l’impôt »', () 
 
   it('un dossier d’un schéma postérieur est refusé', () => {
     expect(motifRefusFaits({ ...faitsVides(), version: VERSION_SCHEMA + 1 })).not.toBeNull();
-    // 40 depuis les règles de classement (lot 84) ; 39 depuis la part d’impôt d’un virement (lot 83) ; 38 depuis l’émission électronique (lot 73) ; 37 depuis la trace des corrections d’une facture (lot 71) ; 36 depuis la TVA à ta charge et le lien des paiements de TVA (lot 69 bis) ; 35 depuis pensions, réductions et crédits d'impôt (lot fiscal) ; 34 depuis les jours de repos de l'année (lot 52 quater) ; 33 depuis le lien vers une facture rangée ailleurs (lot 40 ter) ; 32, les comptes bancaires (lot 39) ; 31, le lieu par défaut du client et le suivi des CRA (lot 37). L'attente
+    // 41 depuis la régularisation dite d’un paiement URSSAF (lot 89) ; 40 depuis les règles de classement (lot 84) ; 39 depuis la part d’impôt d’un virement (lot 83) ; 38 depuis l’émission électronique (lot 73) ; 37 depuis la trace des corrections d’une facture (lot 71) ; 36 depuis la TVA à ta charge et le lien des paiements de TVA (lot 69 bis) ; 35 depuis pensions, réductions et crédits d'impôt (lot fiscal) ; 34 depuis les jours de repos de l'année (lot 52 quater) ; 33 depuis le lien vers une facture rangée ailleurs (lot 40 ter) ; 32, les comptes bancaires (lot 39) ; 31, le lieu par défaut du client et le suivi des CRA (lot 37). L'attente
     // suit le numéro, elle ne le fige pas — ce test dit qu'un saut se voit.
-    expect(VERSION_SCHEMA).toBe(40);
+    expect(VERSION_SCHEMA).toBe(41);
   });
 
   /* Un dossier 34 n'a ni pensions, ni réductions, ni crédits : « pas renseigné », jamais zéro. */

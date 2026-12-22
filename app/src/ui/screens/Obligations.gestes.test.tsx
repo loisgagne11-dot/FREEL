@@ -1,7 +1,7 @@
 /** @vitest-environment jsdom */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { dateISO, euros } from '../../domain/types';
 import type { Echeance } from '../../domain/calculs/provisions';
@@ -11,19 +11,16 @@ import { etatPilote } from '../../state/selecteurs.pilote';
 import { FournisseurToasts } from '../components/Toasts';
 import { Obligations } from './Obligations';
 import { Tresorerie } from './Tresorerie';
-import ob from './Obligations.module.css';
 
 /**
  * LES GESTES DES DEUX ANCIENNES CARTES, À LEUR NOUVELLE PLACE (lot 53, 3d).
  *
  * « Échéances reçues » et « Périodes URSSAF » portaient chacune leurs
  * boutons ; leurs tests sont repris ici, geste pour geste, à travers l'écran
- * — la liste, le dossier à droite, la saisie au clic. Un geste que ces tests
+ * — la liste, le dossier, la saisie, chacun à son adresse (lot 89). Un geste que ces tests
  * ne trouvent plus serait une fonction perdue, pas un test à retirer.
  */
 
-// Le pli de la liste se garde d'un rendu à l'autre : un test qui la replie
-// ne doit pas la laisser repliée au suivant.
 afterEach(() => { cleanup(); vi.useRealTimers(); window.location.hash = ''; window.localStorage.clear(); });
 
 beforeEach(() => {
@@ -59,18 +56,23 @@ function semer(modifications: Partial<Faits> = {}): void {
 const rendre = () => render(<FournisseurToasts><Obligations annee={2026} onAnnee={() => {}} /></FournisseurToasts>);
 
 const dossier = () => screen.getByRole('region', { name: 'Dossier' });
-const carteListe = () => screen.getByRole('button', { name: /^À faire et à venir/u }).closest('section') as HTMLElement;
+const carteListe = () => screen.getByRole('region', { name: /^À (faire|suivre)$/u });
 
-/** Ouvre le dossier d'une ligne, et attend qu'il soit arrivé. */
-async function ouvrir(nom: RegExp, u = userEvent.setup()): Promise<HTMLElement> {
-  await u.click(within(carteListe()).getByRole('button', { name: nom }));
-  const titre = await within(dossier()).findByRole('heading', { name: nom });
-  return titre.closest('section') as HTMLElement;
+/** Suivre une adresse, l'écran ouvert : celle d'une ligne, du calendrier ou du Pilote. */
+async function allerA(cle: string): Promise<void> {
+  await act(async () => { window.location.hash = `#/obligations/${cle}`; await new Promise((r) => { setTimeout(r, 0); }); });
 }
 
-/** « + Saisir », et le formulaire chargé. */
-async function saisir(u = userEvent.setup()): Promise<HTMLElement> {
-  await u.click(within(carteListe()).getByRole('button', { name: '+ Saisir' }));
+/** Ouvre un dossier à son adresse, et attend qu'il soit arrivé. */
+async function ouvrir(cle: string, nom: RegExp): Promise<HTMLElement> {
+  await allerA(cle);
+  await within(dossier()).findByRole('heading', { level: 2, name: nom });
+  return dossier();
+}
+
+/** « + Nouveau › Échéance » mène ici, et le formulaire se charge. */
+async function saisir(_u?: ReturnType<typeof userEvent.setup>): Promise<HTMLElement> {
+  await allerA('saisir');
   const panneau = await screen.findByRole('dialog', { name: 'Saisir une échéance' });
   await within(panneau).findByLabelText('Nature');
   return panneau;
@@ -80,17 +82,16 @@ async function saisir(u = userEvent.setup()): Promise<HTMLElement> {
    Périodes URSSAF → le dossier URSSAF
    ═════════════════════════════════════════════════════════════════════════ */
 
-/** Ouvre le geste « Déclarée le … pour … € » et l'enregistre tel que prérempli. */
+/** La troisième étape, enregistrée telle que préremplie. */
 async function declarerTelQuel(d: HTMLElement, u = userEvent.setup()): Promise<void> {
-  await u.click(within(d).getByRole('button', { name: 'Je l’ai déclarée le…' }));
-  await u.click(within(d).getByRole('button', { name: 'Enregistrer la déclaration' }));
+  await u.click(within(d).getByRole('button', { name: 'C’est déclaré' }));
 }
 
 describe('le dossier URSSAF', () => {
   it('marque les trois mois d’un trimestre d’un seul geste', async () => {
     semer({ recettes: [encaissee('r1', '2026-04-10')] });
     rendre();
-    await declarerTelQuel(await ouvrir(/URSSAF, T2 2026/u));
+    await declarerTelQuel(await ouvrir('urssaf-2026-T2', /URSSAF T2/u));
     // Les trois mois, et la date du jour sur chacun : on la remplit en
     // sortant du site de l'URSSAF.
     expect(useFaits.getState().faits.periodesDeclarees).toEqual([
@@ -113,7 +114,7 @@ describe('le dossier URSSAF', () => {
     const avant = part();
     expect(avant).toMatch(/\d\s€/u);
     rendre();
-    const d = await ouvrir(/URSSAF, T2 2026/u);
+    const d = await ouvrir('urssaf-2026-T2', /URSSAF T2/u);
     await declarerTelQuel(d);
     expect(useFaits.getState().faits.echeances.some((e) => e.nature === 'urssaf')).toBe(true);
     expect(part()).toBe(avant);
@@ -125,7 +126,7 @@ describe('le dossier URSSAF', () => {
     semer({ recettes: [encaissee('r1', '2026-04-10')] });
     rendre();
     const u = userEvent.setup();
-    const d = await ouvrir(/URSSAF, T2 2026/u, u);
+    const d = await ouvrir('urssaf-2026-T2', /URSSAF T2/u);
     await declarerTelQuel(d, u);
     await u.click(within(d).getByRole('button', { name: /Annuler la déclaration/u }));
     expect(within(d).getByText(/quitte le dû/u)).toBeTruthy();
@@ -139,9 +140,9 @@ describe('le dossier URSSAF', () => {
   it('ne propose pas de déclarer une période en cours', async () => {
     semer({ recettes: [encaissee('r1', '2026-08-05')] });
     rendre();
-    const d = await ouvrir(/URSSAF, T3 2026/u);
-    expect(within(d).queryByRole('button', { name: 'Je l’ai déclarée le…' })).toBeNull();
-    expect(within(d).getByText(/Période en cours, pas encore déclarable/u)).toBeTruthy();
+    const d = await ouvrir('urssaf-2026-T3', /URSSAF T3/u);
+    expect(within(d).queryByRole('button', { name: 'C’est déclaré' })).toBeNull();
+    expect(within(d).getByText(/encaissés à ce jour/u)).toBeTruthy();
   });
 
   // Sans recette ni début d'activité, rien n'est à déclarer : aucune période
@@ -149,11 +150,7 @@ describe('le dossier URSSAF', () => {
   it('ne demande aucune déclaration tant que rien n’est encaissé', () => {
     semer();
     rendre();
-    const urssaf = within(carteListe()).getAllByRole('button', { name: /URSSAF/u });
-    expect(urssaf.length).toBeGreaterThan(0);
-    // Lot 30 (maquette `obligations`) : la carte dit combien, et jusqu'où.
-    expect(within(carteListe()).getByText(/^\d+ échéances? d’ici \p{L}+$/u)).toBeTruthy();
-    expect(urssaf.every((b) => !/À déclarer|En retard/u.test(b.textContent ?? ''))).toBe(true);
+    expect(within(carteListe()).queryAllByRole('button', { name: /^Déclarer l’URSSAF/u })).toEqual([]);
   });
 
   it('suit la périodicité déclarée dans Réglages', async () => {
@@ -162,7 +159,7 @@ describe('le dossier URSSAF', () => {
       recettes: [encaissee('r1', '2026-04-10')]
     });
     rendre();
-    expect(await ouvrir(/URSSAF, avril 2026/u)).toBeTruthy();
+    expect(await ouvrir('urssaf-2026-04', /URSSAF, avril|URSSAF avril/u)).toBeTruthy();
   });
 
   // Les chiffres que le site demande, ligne par ligne : la maquette.
@@ -170,11 +167,11 @@ describe('le dossier URSSAF', () => {
     semer({ recettes: [encaissee('r1', '2026-04-10'), encaissee('r2', '2026-05-12')] });
     rendre();
     const u = userEvent.setup();
-    const d = await ouvrir(/URSSAF, T2 2026/u, u);
-    expect(within(d).getByText('Recettes à déclarer')).toBeTruthy();
-    expect(within(d).getByText(/2 factures encaissées d’avril à juin/u)).toBeTruthy();
+    const d = await ouvrir('urssaf-2026-T2', /URSSAF T2/u);
+    expect(within(d).getByText(/déclare tes recettes d’avril à juin/u)).toBeTruthy();
+    expect(within(d).getByRole('button', { name: 'Copier le montant à déclarer' })).toBeTruthy();
     expect(within(d).getByText('Cotisations')).toBeTruthy();
-    await u.click(within(d).getByRole('button', { name: 'Voir les 2 factures' }));
+    await u.click(within(d).getByText('2 factures encaissées'));
     expect(within(within(d).getByRole('list', { name: 'Factures encaissées sur la période' })).getAllByRole('listitem'))
       .toHaveLength(2);
   });
@@ -191,7 +188,7 @@ describe('le geste « Déclarée le … pour … € »', () => {
   it('crée l’appel lié à la période, au montant prérempli, à payer à la limite', async () => {
     semer({ recettes: [encaissee('r1', '2026-04-10')] });
     rendre();
-    const d = await ouvrir(/URSSAF, T2 2026/u);
+    const d = await ouvrir('urssaf-2026-T2', /URSSAF T2/u);
     await declarerTelQuel(d);
     const [appel] = useFaits.getState().faits.echeances;
     expect(appel).toMatchObject({ nature: 'urssaf', periode: '2026-T2', echeanceLe: '2026-07-31', payeeLe: null });
@@ -201,14 +198,14 @@ describe('le geste « Déclarée le … pour … € »', () => {
     // retard » (29/11) : le retard est celui de la déclaration, qui le dit.
     expect(within(d).getByText('À pointer')).toBeTruthy();
     expect(within(d).getByText(/13 jours après la limite/u)).toBeTruthy();
-    expect(within(d).getByRole('button', { name: 'Enregistrer le paiement' })).toBeTruthy();
+    expect(within(d).getByRole('button', { name: 'Payé le…' })).toBeTruthy();
   });
 
   /*
    * LA DEMANDE DU 29/11, À TRAVERS L'ÉCRAN : « quand j'ai un prélèvement que
    * j'ai déclaré et qui n'est pas encore payé, j'aimerais qu'il bascule dans
    * une catégorie "en cours" ». Déclarée avant sa limite, la période dit
-   * « ◐ En cours » et quand l'argent part ; le titre et le rail ne la
+   * « ◐ paiement attendu » ; le titre et le rail ne la
    * comptent plus ; la Trésorerie garde l'appel dans le dû ; le paiement se
    * note toujours depuis le dossier.
    */
@@ -222,46 +219,35 @@ describe('le geste « Déclarée le … pour … € »', () => {
     const titre = () => screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent ?? '')
       .find((t) => /à faire/u.test(t));
     expect(titre()).toMatch(/^Une chose à faire/u);
-    const ligne = () => within(carteListe()).getByRole('button', { name: /URSSAF, T2 2026/u });
-    // À faire, sa limite ce mois-ci : le bloc date s'éclaire en ambre.
-    expect(ligne().querySelector(`.${ob.dateCeMois}`)).not.toBeNull();
+    const ligne = () => within(carteListe()).getByRole('button', { name: /URSSAF T2/u });
     const u = userEvent.setup();
-    const d = await ouvrir(/URSSAF, T2 2026/u, u);
+    const d = await ouvrir('urssaf-2026-T2', /URSSAF T2/u);
     await declarerTelQuel(d, u);
-    expect(ligne().textContent).toMatch(/En cours/u);
-    // Le signe ◐ est dessiné dans la pastille : écrit, la police le rendait illisible.
-    expect(ligne().querySelector(`svg.${ob.signeDessine}`)).not.toBeNull();
-    expect(ligne().textContent).toMatch(/Prélèvement attendu le 31 juillet · déclarée le 20 juillet/u);
-    // En cours, plus d'ambre : il n'y a plus rien à surveiller de ce côté-ci.
-    expect(ligne().querySelector(`.${ob.dateCeMois}`)).toBeNull();
-    expect(within(d).getByText(/prélèvement attendu le 31 juillet\. Les chiffres/u)).toBeTruthy();
-    expect(within(d).getByText('Prélèvement attendu le 31 juillet')).toBeTruthy();
-    expect(within(d).getByRole('button', { name: 'Enregistrer le paiement' })).toBeTruthy();
+    // Plus rien à faire : la carte change de nom, et la ligne dit ce qu'on attend.
+    expect(within(carteListe()).getByRole('heading', { name: 'À suivre' })).toBeTruthy();
+    expect(ligne().textContent).toMatch(/paiement attendu · déclarée le 20 juillet/u);
+    // Le signe ◐ est dessiné : écrit, la police le rendait illisible.
+    expect(ligne().querySelector('svg')).not.toBeNull();
+    expect(within(d).getByText(/quand le débit arrive sur ton relevé, FREEL le relie/u)).toBeTruthy();
+    expect(within(d).getByRole('button', { name: 'Payé le…' })).toBeTruthy();
     expect(titre()).toMatch(/^Rien à faire/u);
     // L'argent est encore sur le compte : la Trésorerie le garde provisionné.
     expect(within(screen.getByRole('list', { name: 'À qui est l’argent du compte' })).getByRole('button', { name: /^URSSAF/u })).toBeTruthy();
-    // Repliée, la liste garde l'appel dans ce qui reste à payer, mais sa date
-    // n'est pas une limite : la prochaine est celle d'une chose à faire.
-    await u.click(screen.getByRole('button', { name: /^À faire et à venir/u }));
-    const resume = carteListe().textContent ?? '';
-    expect(resume).toMatch(/€ à payer · prochaine limite le /u);
-    expect(resume).not.toMatch(/prochaine limite le 31 juillet/u);
   });
 
   it('garde le montant corrigé, et la date saisie — jamais une date future', async () => {
     semer({ recettes: [encaissee('r1', '2026-04-10')] });
     rendre();
     const u = userEvent.setup();
-    const d = await ouvrir(/URSSAF, T2 2026/u, u);
-    await u.click(within(d).getByRole('button', { name: 'Je l’ai déclarée le…' }));
+    const d = await ouvrir('urssaf-2026-T2', /URSSAF T2/u);
     fireEvent.change(within(d).getByLabelText('Déclarée le'), { target: { value: '2026-08-20' } });
-    await u.click(within(d).getByRole('button', { name: 'Enregistrer la déclaration' }));
+    await u.click(within(d).getByRole('button', { name: 'C’est déclaré' }));
     expect(within(d).getByRole('alert').textContent).toMatch(/pas encore arrivée/u);
     expect(useFaits.getState().faits.periodesDeclarees).toEqual([]);
 
     fireEvent.change(within(d).getByLabelText('Déclarée le'), { target: { value: '2026-07-29' } });
-    fireEvent.change(within(d).getByLabelText('Pour (€)'), { target: { value: '812,40' } });
-    await u.click(within(d).getByRole('button', { name: 'Enregistrer la déclaration' }));
+    fireEvent.change(within(d).getByLabelText('À payer (€)'), { target: { value: '812,40' } });
+    await u.click(within(d).getByRole('button', { name: 'C’est déclaré' }));
     expect(useFaits.getState().faits.periodesDeclarees.map((p) => p.declareeLe))
       .toEqual(['2026-07-29', '2026-07-29', '2026-07-29']);
     expect(useFaits.getState().faits.echeances[0]?.montant).toBe(812.4);
@@ -276,10 +262,8 @@ describe('le geste « Déclarée le … pour … € »', () => {
       periodesDeclarees: ['2026-04', '2026-05', '2026-06'].map((periode) => ({ nature: 'urssaf' as const, periode, declareeLe: null }))
     });
     rendre();
-    // Déclarée sans appel : rien ne reste à faire, elle est repliée avec les faites.
-    const u = userEvent.setup();
-    await u.click(within(carteListe()).getByRole('button', { name: /^Voir (la|les \d+) faites?/u }));
-    const d = await ouvrir(/URSSAF, T2 2026/u, u);
+    // Déclarée sans appel : rien ne reste à faire, elle s'ouvre par le calendrier.
+    const d = await ouvrir('urssaf-2026-T2', /URSSAF T2/u);
     const champ = within(d).getByLabelText('Date de déclaration de T2 2026') as HTMLInputElement;
     // Vide : « date non enregistrée », le cas de toute période cochée avant le lot 28.
     expect(champ.value).toBe('');
@@ -294,11 +278,10 @@ describe('le geste « Déclarée le … pour … € »', () => {
     semer({ entreprise: { ...faitsVides().entreprise, urssafPeriodicite: 'trimestriel', debutActivite: dateISO('2026-01-01') } });
     rendre();
     const u = userEvent.setup();
-    const d = await ouvrir(/URSSAF, T1 2026/u, u);
-    expect(within(d).getByText(/à déclarer à zéro, c’est obligatoire/u)).toBeTruthy();
-    await u.click(within(d).getByRole('button', { name: 'Je l’ai déclarée le…' }));
-    expect((within(d).getByLabelText('Pour (€)') as HTMLInputElement).value).toBe('0');
-    await u.click(within(d).getByRole('button', { name: 'Enregistrer la déclaration' }));
+    const d = await ouvrir('urssaf-2026-T1', /URSSAF T1/u);
+    expect(within(d).getByText(/la déclaration à zéro est obligatoire/u)).toBeTruthy();
+    expect((within(d).getByLabelText('À payer (€)') as HTMLInputElement).value).toBe('0');
+    await u.click(within(d).getByRole('button', { name: 'C’est déclaré' }));
     expect(useFaits.getState().faits.periodesDeclarees).toHaveLength(3);
     expect(useFaits.getState().faits.echeances).toEqual([]);
   });
@@ -308,26 +291,25 @@ describe('le geste « Déclarée le … pour … € »', () => {
   it('ne crée pas de second appel quand la période en porte déjà un', async () => {
     const saisi = {
       id: 'ech-saisi', nature: 'urssaf' as const, montant: euros(900), echeanceLe: dateISO('2026-07-31'),
-      payeeLe: dateISO('2026-07-31'), montantPaye: null, periode: '2026-T2'
+      payeeLe: null, montantPaye: null, periode: '2026-T2'
     };
     semer({ recettes: [encaissee('r1', '2026-04-10')], echeances: [saisi] });
     rendre();
     const u = userEvent.setup();
-    const d = await ouvrir(/URSSAF, T2 2026/u, u);
-    await u.click(within(d).getByRole('button', { name: 'Je l’ai déclarée le…' }));
+    const d = await ouvrir('urssaf-2026-T2', /URSSAF T2/u);
     expect(within(d).getByText(/déjà saisi pour T2 2026/u)).toBeTruthy();
-    await u.click(within(d).getByRole('button', { name: 'Enregistrer la déclaration' }));
+    await u.click(within(d).getByRole('button', { name: 'C’est déclaré' }));
     expect(useFaits.getState().faits.echeances).toEqual([saisi]);
-    expect(within(d).getByText(/Payée le 31 juil\./u)).toBeTruthy();
+    expect(within(d).getByText(/est-il passé/u)).toBeTruthy();
   });
 
   // Un montant calculé à taux zéro se lirait comme un fait : il se refuse.
   // Ici, un encaissement d'avant le premier barème saisi (janvier 2024).
-  it('dit « taux manquant » plutôt qu’un montant faux', async () => {
+  it('dit qu’un taux manque plutôt qu’un montant faux', async () => {
     semer({ recettes: [{ ...encaissee('r1', '2023-11-10'), emiseLe: dateISO('2023-11-01') }] });
     rendre();
-    const d = await ouvrir(/URSSAF, T4 2023/u);
-    expect(within(d).getByText(/taux manquant/u)).toBeTruthy();
+    const d = await ouvrir('urssaf-2023-T4', /URSSAF T4/u);
+    expect(within(d).getByText(/un taux manque/u)).toBeTruthy();
   });
 });
 
@@ -348,6 +330,7 @@ describe('saisir une échéance', () => {
     const p = await saisir(u);
     await u.type(within(p).getByLabelText('Montant appelé (€)'), '2400');
     await u.type(within(p).getByLabelText('Date d’échéance'), '2026-09-05');
+    await u.selectOptions(within(p).getByLabelText('Période réglée'), 'aucune');
     await u.click(within(p).getByRole('button', { name: 'Enregistrer l’échéance' }));
     expect(etatPilote(useFaits.getState().faits).voletConstate).toBe(2400);
   });
@@ -369,6 +352,7 @@ describe('saisir une échéance', () => {
     const p = await saisir(u);
     await u.type(within(p).getByLabelText('Montant appelé (€)'), '0');
     await u.type(within(p).getByLabelText('Date d’échéance'), '2026-09-05');
+    await u.selectOptions(within(p).getByLabelText('Période réglée'), 'aucune');
     await u.click(within(p).getByRole('button', { name: 'Enregistrer l’échéance' }));
     expect(useFaits.getState().faits.echeances).toEqual([]);
   });
@@ -380,8 +364,8 @@ describe('saisir une échéance', () => {
  */
 describe('enregistrer un paiement', () => {
   async function payer(u: ReturnType<typeof userEvent.setup>, date: string | null, montant?: string): Promise<HTMLElement> {
-    const d = await ouvrir(/URSSAF, appel/u, u);
-    await u.click(within(d).getByRole('button', { name: 'Enregistrer le paiement' }));
+    const d = await ouvrir('saisie-e1', /URSSAF/u);
+    await u.click(within(d).getByRole('button', { name: 'Payé le…' }));
     await u.clear(within(d).getByLabelText('Date du débit'));
     if (date !== null) await u.type(within(d).getByLabelText('Date du débit'), date);
     if (montant !== undefined) {
@@ -400,7 +384,7 @@ describe('enregistrer un paiement', () => {
     const d = await payer(userEvent.setup(), '2026-08-08');
     expect(etatPilote(useFaits.getState().faits).voletConstate).toBe(0);
     expect(useFaits.getState().faits.echeances[0]?.payeeLe).toBe('2026-08-08');
-    expect(within(d).getAllByText('Payée le 8 août').length).toBeGreaterThan(0);
+    expect(within(d).getAllByText(/ayée le 8 août/u).length).toBeGreaterThan(0);
   });
 
   // L'écart n'est pas une erreur : il explique un solde qui ne tombe pas juste.
@@ -440,8 +424,7 @@ describe('enregistrer un paiement', () => {
     semer({ echeances: [echeance({ id: 'e1', payeeLe: dateISO('2026-08-05'), montantPaye: euros(2450) })] });
     rendre();
     const u = userEvent.setup();
-    await u.click(within(carteListe()).getByRole('button', { name: /^Voir la faite/u }));
-    const d = await ouvrir(/URSSAF, appel/u, u);
+    const d = await ouvrir('saisie-e1', /URSSAF/u);
     await u.click(within(d).getByRole('button', { name: /^Repasser à payer/u }));
     const confirmation = within(d).getByRole('group', { name: /sera oublié/u });
     expect(confirmation.textContent).toMatch(/5 août 2026.*2\s450.*revient dans le dû/su);
@@ -458,23 +441,8 @@ describe('états d’une échéance', () => {
   it('n’est pas en retard le jour de l’échéance, l’est le lendemain', () => {
     semer({ echeances: [echeance({ id: 'e1', echeanceLe: dateISO('2026-08-13') }), echeance({ id: 'e2', nature: 'cfe', echeanceLe: dateISO('2026-08-12') })] });
     rendre();
-    expect(within(carteListe()).getByRole('button', { name: /URSSAF, appel/u }).textContent).toMatch(/À payer/u);
-    expect(within(carteListe()).getByRole('button', { name: /^.*CFE/u }).textContent).toMatch(/En retard/u);
-  });
-
-  // Replié, l'écran dit ce qui reste à payer — pas ce qui a été appelé.
-  it('replié, ne totalise que ce qui reste à payer', async () => {
-    semer({
-      echeances: [
-        echeance({ id: 'e1', montant: euros(2400) }),
-        echeance({ id: 'e2', montant: euros(900), payeeLe: dateISO('2026-08-05'), montantPaye: null })
-      ]
-    });
-    rendre();
-    await userEvent.setup().click(screen.getByRole('button', { name: /^À faire et à venir/u }));
-    const resume = carteListe().textContent ?? '';
-    expect(resume).toMatch(/2\s400\s€ à payer/u);
-    expect(resume).not.toMatch(/3\s300/u);
+    expect(within(carteListe()).getAllByRole('button', { name: /URSSAF/u }).map((b) => b.textContent).join()).toMatch(/limite aujourd’hui/u);
+    expect(within(carteListe()).getByRole('button', { name: /^.*CFE/u }).textContent).toMatch(/en retard/u);
   });
 });
 
@@ -483,7 +451,7 @@ describe('corriger', () => {
     semer({ echeances: [echeance({ id: 'e1', nature: 'cfe', montant: euros(510), echeanceLe: dateISO('2026-12-15') })] });
     rendre();
     const u = userEvent.setup();
-    const d = await ouvrir(/CFE 2026/u, u);
+    const d = await ouvrir('saisie-e1', /CFE 2026/u);
     await u.click(within(d).getByRole('button', { name: 'Corriger' }));
     const p = await screen.findByRole('dialog', { name: 'Corriger l’échéance' });
     expect((await within(p).findByLabelText<HTMLInputElement>('Montant appelé (€)')).value).toBe('510');
@@ -496,8 +464,7 @@ describe('corriger', () => {
     semer({ echeances: [e] });
     rendre();
     const u = userEvent.setup();
-    if (e.payeeLe !== null) await u.click(within(carteListe()).getByRole('button', { name: /^Voir la faite/u }));
-    const d = await ouvrir(nom, u);
+    const d = await ouvrir('saisie-e1', nom);
     await u.click(within(d).getByRole('button', { name: 'Corriger' }));
     const p = await screen.findByRole('dialog', { name: 'Corriger l’échéance' });
     await u.click(await within(p).findByRole('button', { name: 'Supprimer cette échéance' }));
@@ -505,7 +472,7 @@ describe('corriger', () => {
   }
 
   it('supprime une échéance saisie par erreur, après confirmation', async () => {
-    const p = await supprimer(echeance({ id: 'e1' }), /URSSAF, appel/u);
+    const p = await supprimer(echeance({ id: 'e1' }), /URSSAF/u);
     expect(useFaits.getState().faits.echeances).toHaveLength(1);
     await userEvent.setup().click(within(p).getByRole('button', { name: 'Supprimer l’échéance' }));
     expect(useFaits.getState().faits.echeances).toEqual([]);
@@ -514,7 +481,7 @@ describe('corriger', () => {
   // Non payée, l'échéance est l'appel que le dû retient : la supprimer fait
   // monter l'« à te verser ». Payée, elle emporte son paiement.
   it('dit d’un appel non payé qu’il quitte le dû', async () => {
-    const p = await supprimer(echeance({ id: 'e1', nature: 'tva', montant: euros(300) }), /TVA, paiement/u);
+    const p = await supprimer(echeance({ id: 'e1', nature: 'tva', montant: euros(300) }), /TVA/u);
     const confirmation = within(p).getByRole('group', { name: /quitte l’échéancier et le dû/u });
     expect(confirmation.textContent).toMatch(/L’appel de TVA de 300/u);
     expect(confirmation.textContent).toMatch(/te verser monte/u);
@@ -523,7 +490,7 @@ describe('corriger', () => {
   it('dit d’une échéance payée qu’elle emporte son paiement', async () => {
     const p = await supprimer(
       echeance({ id: 'e1', nature: 'impot', payeeLe: dateISO('2026-08-05'), echeanceLe: dateISO('2026-08-05'), montantPaye: null }),
-      /Impôt sur le revenu/u
+      /Impôt/u
     );
     const confirmation = within(p).getByRole('group', { name: /avec son paiement du 5 août 2026/u });
     expect(confirmation.textContent).toMatch(/L’échéance d’impôt/u);
@@ -540,6 +507,7 @@ describe('répéter une échéance', () => {
     const p = await saisir(u);
     await u.type(within(p).getByLabelText('Montant appelé (€)'), '2400');
     await u.type(within(p).getByLabelText('Date d’échéance'), '2026-09-05');
+    await u.selectOptions(within(p).getByLabelText('Période réglée'), 'aucune');
     if (cadence !== 'aucune') await u.selectOptions(within(p).getByLabelText('Répéter'), cadence);
     if (combien !== undefined) {
       const champ = within(p).getByLabelText('Combien d’échéances');
@@ -654,7 +622,7 @@ describe('saisir le solde d’un avis d’imposition', () => {
     semer({ echeances: [echeance({ id: 'e1', nature: 'impot', montant: euros(300), echeanceLe: dateISO('2026-09-25'), exercice: 2025 })] });
     rendre();
     const u = userEvent.setup();
-    const d = await ouvrir(/solde 2025/u, u);
+    const d = await ouvrir('saisie-e1', /solde|Impôt 2025/u);
     await u.click(within(d).getByRole('button', { name: 'Corriger' }));
     const p = await screen.findByRole('dialog', { name: 'Corriger l’échéance' });
     expect(await within(p).findByLabelText('Date d’échéance')).toBeTruthy();

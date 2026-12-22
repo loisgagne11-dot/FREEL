@@ -193,15 +193,11 @@ export function LignesDuFacturier(
                 Une facture qu’aucune ligne ne reconnaît&nbsp;: son client n’est le
                 payeur ni un client opérationnel d’aucune mission, sa mission a été
                 supprimée, ou son mois n’a aucune journée au planning. S’y ajoutent
-                les brouillons. «&nbsp;Corriger&nbsp;» son payeur ou son mois la range
-                sur sa ligne.
+                les brouillons. Elles comptent au chiffre d’affaires comme les autres.
+                «&nbsp;Corriger&nbsp;» son payeur ou son mois la range sur sa ligne.
               </Info>
             </h2>
           </header>
-          <p className={styles.aide}>
-            Elles comptent au chiffre d’affaires comme les autres&nbsp;: c’est pour
-            cela qu’elles restent sous tes yeux.
-          </p>
           <TableDesFactures libelle="Factures sans mission">
             {sansLigne.map((f) => rendreFacture(f, { ligne: null, auNomDe: null }, true))}
           </TableDesFactures>

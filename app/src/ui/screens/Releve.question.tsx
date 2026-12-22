@@ -6,6 +6,8 @@ import {
 } from '../../state/ecritures.classement';
 import { fournisseurDepuisLibelle } from '../../state/selecteurs.achats.suivi';
 import type { LigneATrancher } from '../../state/selecteurs.classement';
+import { periodesARegler } from '../../state/selecteurs.obligations';
+import { useFaits } from '../../state/store';
 import type { EcritureRapprochable, MouvementBancaire } from '../../domain/calculs/banque';
 import { cleDeLibelle } from '../../domain/calculs/banque.regles';
 import { AvertirEcheance } from '../components/AvertirEcheance';
@@ -69,6 +71,12 @@ export function LigneQuiAttend({ ligne, echeance, compte, onRepondu, compacte = 
   const [refus, setRefus] = useState<string | null>(null);
   const [avecImpot, setAvecImpot] = useState(false);
   const [autreChose, setAutreChose] = useState(false);
+  const faits = useFaits((e) => e.faits);
+  /* Les autres périodes que ce débit peut régler. Seule la plus probable était
+     proposée : un trimestre payé en retard, d'un autre montant que le calcul,
+     n'avait aucune réponse juste. */
+  const autresPeriodes = demande.question === 'urssaf' && candidats.length === 0
+    ? periodesARegler(faits, m.date).filter((p) => p.id !== periodeUrssaf?.id) : [];
   /* Le classement demandé, tenu en attente tant qu'on n'a pas répondu de
      l'échéance de même montant. */
   const [enSuspens, setEnSuspens] = useState<(() => void) | null>(null);
@@ -125,9 +133,22 @@ export function LigneQuiAttend({ ligne, echeance, compte, onRepondu, compacte = 
     raison = periodeUrssaf === null
       ? 'aucune échéance de ce montant : note ce qui a été débité sur l’échéance, puis reviens ici'
       : 'période pas encore déclarée ici : son estimation compte encore dans ton dû';
-    oui = periodeUrssaf === null
-      ? <a className={styles.oui} href="#/obligations">Ouvrir Obligations</a>
-      : <button type="button" className={styles.oui} onClick={() => tenter(payerCotisation(m.id))}>Oui, déclarée et payée</button>;
+    if (periodeUrssaf === null && autresPeriodes.length > 0) {
+      raison = 'dis pour quelle période : elle sera notée déclarée et payée';
+    }
+    oui = (
+      <>
+        {periodeUrssaf !== null && (
+          <button type="button" className={styles.oui} onClick={() => tenter(payerCotisation(m.id))}>Oui, déclarée et payée</button>
+        )}
+        {autresPeriodes.map((p) => (
+          <button key={p.id} type="button" className={styles.action} onClick={() => tenter(payerCotisation(m.id, p.id))}>
+            {periodeUrssaf === null ? p.libelle : `Non, ${p.libelle}`}
+          </button>
+        ))}
+        {periodeUrssaf === null && autresPeriodes.length === 0 && <a className={styles.oui} href="#/obligations/saisir">Noter ce paiement</a>}
+      </>
+    );
   } else if (demande.question === 'perso') {
     oui = (
       <>

@@ -71,19 +71,15 @@ export function Bareme() {
             2024, en cours d’année. Une table par année civile appliquerait un
             taux unique à des mois relevant de deux barèmes&nbsp;: c’est le
             défaut qui faisait calculer le second semestre 2024 à 21,1 % au lieu
-            de 23,1 %.
+            de 23,1 %. Cette table est celle que les calculs appliquent réellement&nbsp;:
+            une période close ne se réécrit pas.
           </Info>
         </h2>
 
-        <p className={styles.explication}>
-          Cette table est celle que les calculs appliquent réellement. Un taux
-          d’un mois écoulé est un fait&nbsp;: il ne s’extrapole pas, et une
-          période close ne se réécrit pas.
-          {/* Sans ce mot, un affilié Cipav lirait ses 23,2 % comme une
-              table fausse : la SSI en demande 25,6 %. */}
-          {baremeDeLaCaisse(faits.entreprise.caisseRetraite, faits.entreprise.typeActivite) === PERIODES_CIPAV
-            && ' Ta caisse de retraite est la Cipav : la colonne BNC porte son barème.'}
-        </p>
+        {/* Sans ce mot, un affilié Cipav lirait ses 23,2 % comme une
+            table fausse : la SSI en demande 25,6 %. */}
+        {baremeDeLaCaisse(faits.entreprise.caisseRetraite, faits.entreprise.typeActivite) === PERIODES_CIPAV
+          && <p className={styles.explication}>Ta caisse de retraite est la Cipav&nbsp;: la colonne BNC porte son barème.</p>}
 
         <div className={styles.tableDefilante}>
           <table className={styles.table}>
@@ -245,14 +241,14 @@ function FormulairePeriode(
           ferme la précédente&nbsp;; rien avant ce mois n’est modifié, pour que
           le recalcul d’un trimestre passé redonne le montant réellement déclaré
           à l’époque.
+          {derniere !== undefined && <> Dernière source&nbsp;: {derniere.source}, vérifiée le {dateCourte(derniere.verifieLe)}.</>}
         </Info>
       </h2>
 
       {derniere !== undefined && (
         <p className={styles.explication}>
           Dernière période connue&nbsp;: à partir de {derniere.du},{' '}
-          {pourcent(derniere.taux.BNC)} en BNC, d’après {derniere.source},
-          vérifié le {dateCourte(derniere.verifieLe)}.
+          {pourcent(derniere.taux.BNC)} en BNC.
         </p>
       )}
 

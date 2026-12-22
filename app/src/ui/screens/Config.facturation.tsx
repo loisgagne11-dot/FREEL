@@ -9,6 +9,8 @@ import { dateDuJour } from '../../state/selecteurs';
 import type { DateISO } from '../../domain/types';
 import type { ModeEmission } from '../../domain/calculs/emission';
 import { Champ } from '../components/Champ';
+import { Info } from '../components/Info';
+import { AvecInfo } from '../components/Intitule';
 import styles from './Config.module.css';
 import fiscal from './Config.fiscal.module.css';
 
@@ -48,15 +50,20 @@ export function Facturation() {
             périodicité des cotisations : deux positions, une seule tabulation. */}
         <div className={fiscal.periodicite}>
           <div>
-            <p id={`${idChamp}-emission`} className={fiscal.periodiciteTitre}>
-              Tu émets tes factures avec
+            <p className={fiscal.periodiciteTitre}>
+              <span id={`${idChamp}-emission`}>Tu émets tes factures avec</span>
+              <Info libelle="Ce que ce choix change">
+                {externe
+                  ? <>Tu émets dans ton logiciel, et chaque facture s’enregistre dans Factures,
+                    avec son numéro, ses dates, son PDF et son encaissement&nbsp;: FREEL ne lui
+                    attribue aucun numéro. La numérotation et la conformité (mentions,
+                    facturation électronique) relèvent alors de ce logiciel.</>
+                  : <>Les mentions suivent ton régime de TVA&nbsp;: le taux des pénalités est
+                    celui que la loi applique à défaut (L441-10 II), rien n’est à régler.</>}
+              </Info>
             </p>
             <p className={fiscal.aide}>
-              {externe
-                ? <>Tiime ou un autre&nbsp;: tu y émets, FREEL suit — numéro, dates, pièce
-                  jointe, encaissement. La numérotation et la conformité (mentions,
-                  facturation électronique) relèvent alors de ce logiciel.</>
-                : 'FREEL rédige, numérote et produit le document.'}
+              {externe ? 'Tu y émets, FREEL suit.' : 'FREEL rédige, numérote et produit le document.'}
             </p>
           </div>
           <div role="radiogroup" aria-labelledby={`${idChamp}-emission`} className={fiscal.interrupteur}>
@@ -135,7 +142,8 @@ export function Facturation() {
             de la réception. */}
         {entreprise.plateformeAgreee !== null && (
           <Champ id={`${idChamp}-plateforme-emission`} libelle="Tes factures en partent depuis le"
-            aide="Obligatoire au 1ᵉʳ septembre 2027 pour tes factures aux entreprises françaises. Laisse vide tant que ce n’est pas le cas.">
+            etat="Obligatoire au 1ᵉʳ septembre 2027."
+            aide="Pour tes factures aux entreprises françaises. Laisse vide tant que ce n’est pas le cas.">
             <input id={`${idChamp}-plateforme-emission`} type="date" max={dateDuJour()}
               value={entreprise.plateformeAgreee.emetDepuis ?? ''}
               onChange={(e) => modifier({
@@ -189,14 +197,6 @@ export function Facturation() {
       {/* Le handoff montre aussi un préfixe, un délai et un logo. Rien de cela
           n'existe dans les faits : afficher des champs qui n'écrivent nulle
           part laisserait croire à un réglage. */}
-      <p className={styles.explication}>
-        {externe
-          ? <>Chaque facture émise dans ton logiciel s’enregistre dans Factures,
-            avec son numéro, ses dates et son PDF&nbsp;: FREEL ne lui attribue
-            aucun numéro.</>
-          : <>Ces mentions suivent ton régime de TVA&nbsp;: le taux des pénalités est
-            celui que la loi applique à défaut (L441-10 II), rien n’est à régler.</>}
-      </p>
     </div>
     </>
   );
@@ -220,7 +220,13 @@ function Numerotation() {
   const datee = suite.statut !== 'refuse' && lireNumero(suite.valeur)?.forme.gabarit !== 'annee';
   return (
     <div className={styles.carte}>
-      <h3 className={styles.titreCarte}>Numérotation</h3>
+      <AvecInfo libelle="Comment la suite se déduit" info={<>
+          Même forme, compteur suivant&nbsp;: FREEL continue la suite que porte ton livre, il
+          n’en ouvre pas une autre.
+          {datee && <> Daté ici d’aujourd’hui&nbsp;: une facture du planning porte le dernier jour du mois qu’elle facture.</>}
+        </>}>
+        <h3 className={styles.titreCarte}>Numérotation</h3>
+      </AvecInfo>
       {suite.statut === 'refuse'
         ? <p className={fiscal.aide} role="alert">{suite.motif}</p>
         : <>
@@ -230,12 +236,7 @@ function Numerotation() {
             ? <p className={fiscal.aide}>Ta première facture&nbsp;: la suite commence ici.</p>
             : <p className={fiscal.aide}>après {derniere.numero}, ta dernière
               {derniere.emiseLe === null ? '' : <>, émise le {dateCourte(derniere.emiseLe)}</>}.</p>}
-          <p className={fiscal.aide}>
-            Même forme, compteur suivant&nbsp;: FREEL continue la suite que porte ton livre, il
-            n’en ouvre pas une autre.
-            {datee && <> Daté ici d’aujourd’hui&nbsp;: une facture du planning porte le dernier jour du mois qu’elle facture.</>}
-            {suite.statut === 'hypothese' && <> Forme lue sur un seul numéro&nbsp;: vérifie-la.</>}
-          </p>
+          {suite.statut === 'hypothese' && <p className={fiscal.aide}>Forme lue sur un seul numéro&nbsp;: vérifie-la.</p>}
         </>}
     </div>
   );

@@ -9,6 +9,7 @@ import type { MoteurSynchro } from '../../infra/synchro.moteur';
 import type { EtapeGuide } from './Compte.guide';
 import { composantALaDemande } from '../composantALaDemande';
 import { SanteDuProjet } from './Compte.sante';
+import { AvecInfo } from '../components/Intitule';
 import styles from './Compte.module.css';
 
 /**
@@ -250,12 +251,15 @@ function Accueil({ onGuider, onDejaProjet }: { onGuider: () => void; onDejaProje
   return (
     <div className={styles.pile}>
       <section className={styles.carte} aria-labelledby={`${id}-relier`}>
+        <AvecInfo libelle="Ce que change un compte" info={<>
+            Pour les <strong>sauvegarder</strong> et les retrouver <strong>sur ton
+            téléphone</strong>, relie FREEL à ton propre espace Supabase&nbsp;:
+            gratuit, à ton nom. FREEL n’y a pas accès, et personne d’autre.
+          </>}>
         <h3 id={`${id}-relier`} className={styles.titreCarte}>Tes données sont sur cet appareil</h3>
+      </AvecInfo>
         <p className={styles.explication}>
-          Si ce navigateur est effacé, elles partent avec lui. Pour les
-          {' '}<strong>sauvegarder</strong> et les retrouver <strong>sur ton
-          téléphone</strong>, relie FREEL à ton propre espace Supabase&nbsp;:
-          gratuit, à ton nom. FREEL n’y a pas accès, et personne d’autre.
+          Si ce navigateur est effacé, elles partent avec lui.
         </p>
         <div className={styles.choix}>
           <button type="button" className={`${styles.actionPrincipale} ${styles.actionVerte} ${styles.pleineLargeur}`}

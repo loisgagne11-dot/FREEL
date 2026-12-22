@@ -68,3 +68,27 @@
      pas, et il pousse les boutons hors de la vue. */
   .enLigne .refus { flex-basis: 100%; }
 }
+
+/* La troisième étape du dossier URSSAF : deux champs côte à côte, un geste en
+   contour sur toute la largeur (planche `obligations-a-faire`). Les refus et
+   l'appel déjà saisi prennent la ligne. */
+.enPlace { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.enPlace > :not(p.champ) { grid-column: 1 / -1; }
+
+.contour {
+  flex: 1 1 auto;
+  min-height: 48px;
+  border: 1.5px solid var(--green);
+  border-radius: 999px;
+  background: none;
+  color: var(--green);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.contour:hover { background: var(--green-deep); }
+.contour:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+.horsEcran { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

@@ -310,28 +310,27 @@ const VUES = [
     choisir: ['Compte du relevé', 'Compte perso démo'], ouvrir: ['Retirer « Compte perso démo »'],
     attendre: 'button:has-text("Retirer le compte")', hauteurAuTelephone: 2000 },
   /* Obligations n'a pas d'homonyme au handoff : sa référence est la maquette
-     `docs/design/direction/obligations.html`. */
+     `docs/design/direction/obligations-a-faire.html`. */
   /* La Synthèse (lot 70) se compare à `direction/synthese.html`, dessinée sur la
      démonstration au 10 juin. Sa dernière carte arrive avec le reste. */
   { hash: '#/synthese', nom: 'synthese', attendre: 'h2:has-text("Sur deux ans")' },
   /* Sa version banque (lot 72) : la feuille A4 et le panneau « Avant de
      l'envoyer », d'après la maquette de l'audit du 19/12. */
   { hash: '#/synthese/banque', nom: 'synthese-banque', attendre: 'h3:has-text("Années fiscales")' },
-  { hash: '#/obligations', nom: 'obligations', attendre: 'text=À faire et à venir' },
+  { hash: '#/obligations', nom: 'obligations', attendre: 'h2:has-text("Le calendrier de"), h2:has-text("À suivre"), h2:has-text("À faire")' },
   /* Un dossier ouvert par son adresse, comme le flux du Pilote l'ouvre : au
      bureau, à droite de la liste ; au téléphone (`--largeur=390`), en volet
      — un panneau que la capture de l'écran ne montre jamais. */
-  { hash: '#/obligations/urssaf-2026-T2', nom: 'obligations-dossier', attendre: 'text=Recettes à déclarer', cadreAuTelephone: true },
+  { hash: '#/obligations/urssaf-2026-T2', nom: 'obligations-dossier', attendre: 'text=/FREEL le relie|encaissés à ce jour|Payée le/', cadreAuTelephone: true },
   /* « En cours » (29/11) : une déclaration faite dont le prélèvement est
      attendu. La démonstration, figée au 10 juin, n'en porte aucune — son
      deuxième trimestre se déclare en juillet. Ces deux vues la mettent en
      scène (`faitsEnCours`, horloge au 20 juillet) sans toucher au jeu
-     partagé : la liste, la frise et sa légende, puis le dossier — au
+     partagé : la liste, le calendrier et sa légende, puis le dossier — au
      téléphone, le volet. */
-  { hash: '#/obligations', nom: 'obligations-en-cours', enCours: true, attendre: 'text=prélèvement attendu le 31 juillet',
-    hauteurAuTelephone: 2300 },
+  { hash: '#/obligations', nom: 'obligations-en-cours', enCours: true, attendre: 'text=paiement attendu' },
   { hash: '#/obligations/urssaf-2026-T2', nom: 'obligations-en-cours-dossier', enCours: true,
-    attendre: 'text=Prélèvement attendu le 31 juillet', cadreAuTelephone: true },
+    attendre: 'text=FREEL le relie', cadreAuTelephone: true },
   /* La valeur à déclarer, case par case (lot 68, `design/direction/declarer.html`) :
      les lignes de la CA12 estimée, puis refusée ; l'acompte en trois lignes ;
      la CFE au douzième. Au téléphone, le dossier en volet. */

@@ -50,7 +50,7 @@ it('passé le 30 septembre, dit l’année suivante fermée et donne la prochain
   useFaits.setState({ faits: { ...faitsVides(), recettes: [encaissee(38000)] } });
   cleanup();
   render(<ComparateurVl />);
-  expect(document.body.textContent?.replace(/\u00a0/gu, ' ')).toMatch(/La décision porte sur 2028 :/u);
+  expect(document.body.textContent?.replace(/\u00a0/gu, ' ')).toMatch(/ajuste pour 2028/u);
 });
 
 describe('point de départ', () => {
@@ -93,7 +93,7 @@ describe('foyer', () => {
     });
     render(<ComparateurVl />);
     expect(screen.getByLabelText<HTMLInputElement>(/Parts du foyer/).value).toBe('2,5');
-    expect(screen.getByLabelText<HTMLInputElement>(/Autres revenus imposables/).value).toBe('24000');
+    expect(screen.getByLabelText<HTMLInputElement>(/^Autres revenus imposables/).value).toBe('24000');
     expect(screen.getByLabelText<HTMLSelectElement>(/Situation du foyer/).value).toBe('commune');
   });
 
@@ -136,7 +136,7 @@ describe('comparaison', () => {
     render(<ComparateurVl />);
     expect(screen.getByText(/Le barème te coûterait/)).toBeTruthy();
 
-    const autres = screen.getByLabelText(/Autres revenus imposables/);
+    const autres = screen.getByLabelText(/^Autres revenus imposables/);
     const utilisateur = userEvent.setup();
     await utilisateur.clear(autres);
     await utilisateur.type(autres, '60000');

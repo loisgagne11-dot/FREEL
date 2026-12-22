@@ -351,7 +351,7 @@ const SORTES_PIECE: Readonly<Record<PieceAFournir['sorte'], true>> = {
 const FORME_DATE = /^\d{4}-\d{2}-\d{2}$/u;
 const FORME_PERIODE_URSSAF = /^\d{4}-(\d{2}|T[1-4])$/u;
 /** Le lien d'un paiement de TVA à son obligation : une grammaire fermée, le fichier est hostile. */
-const FORME_OBLIGATION_TVA = /^(ca12-\d{4}|tva-acompte-\d{4}-(07|12)|ca3-\d{4}-(\d{2}|T[1-4]))$/u;
+const FORME_OBLIGATION = /^(urssaf-regularisation|ca12-\d{4}|tva-acompte-\d{4}-(07|12)|ca3-\d{4}-(\d{2}|T[1-4]))$/u;
 const FORME_MOIS = /^\d{4}-(0[1-9]|1[0-2])$/u;
 
 const estObjet = (v: unknown): v is Record<string, unknown> =>
@@ -399,7 +399,7 @@ function motifRefusChampsDuSchema25(brut: unknown): string | null {
       return `L’échéance n° ${i + 1} est rattachée à une période illisible : rien n’a été chargé.`;
     }
     const obligation = estObjet(e) ? e['obligation'] : undefined;
-    if (obligation !== undefined && (typeof obligation !== 'string' || !FORME_OBLIGATION_TVA.test(obligation))) {
+    if (obligation !== undefined && (typeof obligation !== 'string' || !FORME_OBLIGATION.test(obligation))) {
       return `L’échéance n° ${i + 1} est rattachée à une obligation illisible : rien n’a été chargé.`;
     }
   }

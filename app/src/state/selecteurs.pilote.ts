@@ -311,7 +311,7 @@ export function etatPilote(
   const detail = calculerProvisions(
     echeances,
     recettesEncaissees(faits),
-    { mois: moisDeclares(faits.periodesDeclarees) },
+    { mois: moisDeclares(faits.periodesDeclarees, faits.echeances) },
     {
       typeActivite: type,
       sousAcreLe: sousAcreLe(faits),

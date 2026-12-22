@@ -158,8 +158,14 @@ export type { PieceAFournir };
  * effacerait les règles au premier renvoi. Elle doit refuser le dossier.
  * Aucune migration : la liste est de premier niveau, comblée vide, et
  * `classement` est facultatif — absent avant, personne n'avait classé seul.
+ *
+ * 41 (lot 89) : un paiement URSSAF peut dire qu'il ne règle AUCUNE période
+ * (`Echeance.obligation` à `urssaf-regularisation`), ce que `periode: null` ne
+ * distinguait pas de « personne ne l'a dit ». Une version antérieure refuserait
+ * cette valeur dans un fichier, en la disant illisible : elle doit refuser le
+ * dossier pour sa version. Aucune migration : absente, la question se pose.
  */
-export const VERSION_SCHEMA = 40 as const;
+export const VERSION_SCHEMA = 41 as const;
 /** Cinq semaines de cinq jours ouvrés : ce que le propriétaire prend (6/12). */
 export const JOURS_DE_REPOS_PAR_DEFAUT = 25;
 export const CLE_STOCKAGE = 'freel.faits.v1' as const;

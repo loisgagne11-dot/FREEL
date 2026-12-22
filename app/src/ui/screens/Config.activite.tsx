@@ -27,8 +27,8 @@ export function Activite() {
         <Champ
           id={`${id}-repos`}
           libelle="Jours de repos sur l’année"
-          aide={`${formaterJours(joursDeRepos)} jours ouvrés, soit ${formaterJours(joursDeRepos / 5)} semaines. `
-            + 'Tes congés posés s’en décomptent, ils ne s’y ajoutent pas. Ils fixent l’objectif en jours du '
+          etat={`${formaterJours(joursDeRepos)} jours ouvrés, soit ${formaterJours(joursDeRepos / 5)} semaines.`}
+          aide={'Tes congés posés s’en décomptent, ils ne s’y ajoutent pas. Ils fixent l’objectif en jours du '
             + 'Pilote et ton TJM plancher.'}
         >
           <input

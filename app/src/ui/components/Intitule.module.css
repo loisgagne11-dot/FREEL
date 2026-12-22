@@ -1,0 +1,14 @@
+/* L'intitulé et son « i » ; déplié, le texte prend sa ligne au-dessus du champ. */
+.intitule { display: flex; align-items: center; flex-wrap: wrap; gap: 0 6px; min-width: 0; }
+/* Un intitulé long se coupe lui-même et garde son « i » à sa droite : sans cette
+   borne, le « i » tombait seul sur la ligne suivante au téléphone. 36 px : le
+   rond, son espace et sa marge. */
+/* Sans hauteur ajoutée : le rond, plus haut que l'étiquette, décalait le champ
+   voisin qui n'a pas de « i ». */
+.intitule button { margin-block: -15px; }
+.intitule > :first-child { max-width: calc(100% - 36px); }
+
+/* La marge du titre passe à la rangée : laissée au titre, elle le remontait
+   de quelques pixels au-dessus du « i ». */
+.titre { display: flex; align-items: center; flex-wrap: wrap; gap: 0 8px; min-width: 0; margin-bottom: 8px; }
+.titre > :first-child { margin: 0; min-width: 0; max-width: calc(100% - 36px); }

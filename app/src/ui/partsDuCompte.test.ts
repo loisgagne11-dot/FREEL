@@ -49,6 +49,24 @@ describe('de quoi chaque provision est faite', () => {
     expect(c.paye.lignes.map((l) => Math.round(l.montant))).toEqual([6021, 2335, 1417]);
   });
 
+  /* Le T3 payé sans passer par « C'est déclaré » restait provisionné, et la
+     carte invitait encore à le déclarer (lot 89). */
+  it('l’URSSAF : un trimestre payé sans être déclaré sort du calcul et passe en payé', () => {
+    const f = au30();
+    const avant = compositionDeLaProvision(f, 'urssaf', LE_30);
+    const modele = f.echeances.find((e) => e.nature === 'urssaf' && e.payeeLe !== null);
+    if (modele === undefined) throw new Error('le jeu d’essai n’a plus d’appel URSSAF payé');
+    const paye: Faits = { ...f, echeances: [...f.echeances, {
+      ...modele, id: 'urssaf-t3', periode: '2026-T3', montant: euros(1000), montantPaye: null, payeeLe: '2026-11-05' as DateISO
+    }] };
+    const c = compositionDeLaProvision(paye, 'urssaf', LE_30);
+    expect(c.aDeclarer).toBeNull();
+    expect(c.calcul.some((l) => l.retard)).toBe(false);
+    expect(avant.total - c.total).toBeCloseTo(avant.calcul[0]?.montant ?? 0, 2);
+    expect(retombe(c)).toBeCloseTo(c.total, 2);
+    expect(c.paye.lignes.some((l) => l.montant === 1000)).toBe(true);
+  });
+
   it('la TVA dit celle qui est à ta charge, à vérifier', () => {
     const c = compositionDeLaProvision(au30(), 'tva', LE_30);
     expect(c.calcul.find((l) => l.aVerifier)).toMatchObject({ nom: 'TVA de 2 factures payées sans TVA', montant: 2000 });

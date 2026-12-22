@@ -18,6 +18,8 @@ import {
 } from '../../infra/justificatifs';
 import { Montant } from './Montant';
 import { dateCourte, eur, eurExact, formaterJours } from '../format';
+import { Info } from './Info';
+import { Intitule } from './Intitule';
 import styles from './Facturier.module.css';
 
 const TAUX = [
@@ -237,10 +239,11 @@ export function FormulaireEmission(
         )
         : (
           <p className={styles.aide}>
-            Recopie ce que porte la facture de ton logiciel. FREEL ne lui donne pas
-            de numéro et n’en produit pas le document&nbsp;: elle entre au suivi —
-            envoi, échéance, règlement, relances —, au nom de {ligne.payeur}, pour
-            {' '}{formaterJours(ligne.jours)} j de planning.
+            Recopie la facture de ton logiciel&nbsp;: {ligne.payeur}, {formaterJours(ligne.jours)} j de planning.
+            <Info libelle="Ce que fait cet enregistrement">
+              FREEL ne lui donne pas de numéro et n’en produit pas le document&nbsp;: elle entre
+              au suivi — envoi, échéance, règlement, relances.
+            </Info>
           </p>
         )}
 
@@ -294,15 +297,14 @@ export function FormulaireEmission(
         onChange={setEcheanceSaisie} />
 
       <p className={styles.champ}>
-        <label className={styles.libelle} htmlFor={`${id}-pdf`}>La facture en PDF</label>
-        <input id={`${id}-pdf`} type="file" accept="application/pdf,image/jpeg,image/png,image/heic,image/webp"
-          disabled={enCours} onChange={(e) => choisirFichier(e.target.files?.[0])}
-          aria-describedby={`${id}-pdf-aide`} />
-        <span id={`${id}-pdf-aide`} className={styles.aide}>
+        <Intitule pour={`${id}-pdf`} libelle="La facture en PDF" idAide={`${id}-pdf-aide`} classe={styles.libelle}>
           Facultatif, et précieux en contrôle. Elle reste sur cet appareil&nbsp;: les
           pièces ne suivent pas encore ton compte — l’archive complète, dans
           Réglages › Données, les emporte.
-        </span>
+        </Intitule>
+        <input id={`${id}-pdf`} type="file" accept="application/pdf,image/jpeg,image/png,image/heic,image/webp"
+          disabled={enCours} onChange={(e) => choisirFichier(e.target.files?.[0])}
+          aria-describedby={`${id}-pdf-aide`} />
       </p>
       {refusFichier !== null && <p className={styles.refus} role="alert">{refusFichier}</p>}
 
@@ -432,10 +434,12 @@ export function FormulaireCorrection(
   return (
     <form className={`${styles.panneau} ${styles.saisieFacture}`} noValidate onSubmit={(e) => { e.preventDefault(); corriger(); }}>
       <p className={styles.aide}>
-        Avec un autre logiciel, FREEL est le miroir de celui qui fait foi&nbsp;:
-        une faute de saisie se corrige ici, une facture réellement fausse se
-        corrige dans ton logiciel, par un avoir. FREEL garde ce que la facture
-        disait avant chaque correction.
+        Une faute de saisie se corrige ici.
+        <Info libelle="Quand corriger ici, quand faire un avoir">
+          FREEL est le miroir de ton logiciel, qui fait foi&nbsp;: une facture réellement
+          fausse se corrige là-bas, par un avoir. FREEL garde ce que la facture disait
+          avant chaque correction.
+        </Info>
       </p>
       {traceDe(r) !== null && <p className={styles.aide}>{traceDe(r)}</p>}
 

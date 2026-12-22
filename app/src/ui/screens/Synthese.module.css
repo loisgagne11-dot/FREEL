@@ -247,6 +247,14 @@
      vert qui la nomme. */
   .reel, .prevu, .jauge, .jauge i, .traitPlein, .traitPointille { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .jauge { background: var(--bar-soft); }
+  /* Le papier ne se clique pas : le « i » s'efface et son texte s'imprime,
+     sinon le banquier lirait « repère 35 % » sans savoir de quoi. */
+  .page :global(button[aria-expanded]:has(+ [role='note'])) { display: none; }
+  .page :global([role='note']) {
+    display: block; position: static; width: auto; height: auto; margin: 4px 0 0; padding: 0;
+    overflow: visible; clip: auto; white-space: normal; border: 0; background: none;
+    font-size: 11px; font-weight: 400; line-height: 1.4; letter-spacing: normal;
+  }
   /* Rien ne touche le bord d'une page A4 (794 px) : la marge d'impression du
      navigateur s'ajoute à celle-ci. */
   .page { padding: 0 8px; }

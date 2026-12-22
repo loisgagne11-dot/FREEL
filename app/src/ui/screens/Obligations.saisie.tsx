@@ -1,21 +1,25 @@
-import { useId, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import type { Echeance, NatureDette } from '../../domain/calculs/provisions';
-import { LIBELLE_NATURE, NATURES_DETTE } from '../../domain/calculs/provisions';
+import { LIBELLE_NATURE, NATURES_DETTE, REGULARISATION_URSSAF } from '../../domain/calculs/provisions';
 import { type DateISO, type Mois, dateISO, euros } from '../../domain/types';
 import { type Cadence, REPETITIONS_MAX, datesRepetees } from '../../domain/calculs/echeancier';
 import { type PeriodeUrssaf, periodeDuMois } from '../../domain/calculs/declarations';
 import { prelevementsDuSolde } from '../../domain/bareme/soldeImpot';
+import { validerPaiement } from '../../domain/calculs/paiement';
+import { periodeAuMontant } from '../../state/selecteurs.classement';
 import { useFaits } from '../../state/store';
 import { ajouterEcheances, modifierEcheance, supprimerEcheance } from '../../state/ecritures.echeances';
 import { ConfirmationSurPlace } from '../components/ConfirmationSurPlace';
 import { useToast } from '../components/Toasts';
 import { Montant } from '../components/Montant';
 import { dateCourte, eur, eurExact } from '../format';
+
+import { Intitule } from '../components/Intitule';
 import styles from './Obligations.gestes.module.css';
 
 /**
  * La saisie d'une échéance reçue — appel de cotisations, avis d'impôt, CFE —,
- * chargée au clic sur « + Saisir » ou « Corriger » : un formulaire de huit
+ * chargée par « + Nouveau › Échéance » ou « Corriger » : un formulaire de huit
  * champs n'a rien à faire dans le paquet d'un écran qu'on ouvre pour lire.
  *
  * Reprise telle quelle de la carte « Échéances reçues » (lot 53, 3c), avec
@@ -35,6 +39,9 @@ const NATURES: readonly { readonly id: NatureDette; readonly libelle: string }[]
 const DE_NATURE: Readonly<Record<NatureDette, string>> = {
   urssaf: 'de cotisations URSSAF', tva: 'de TVA', impot: 'd’impôt', cfe: 'de CFE', cfp: 'de CFP'
 };
+
+/** La valeur « aucune période » de la liste : distincte du vide, qui est « pas encore dit ». */
+const AUCUNE = 'aucune';
 
 export type ChampsEcheance = Omit<Echeance, 'id'>;
 
@@ -60,7 +67,7 @@ export function periodesProposees(periodicite: 'mensuel' | 'trimestriel', aujour
 /**
  * La période qu'un appel daté du `date` règle selon l'ancienne règle —
  * celle dont la limite tombe le même mois. Une SUGGESTION, que le champ
- * montre et que l'utilisateur change : le report au jour ouvré a rendu cette
+ * montre et que l'utilisateur change, après celle du montant : le report au jour ouvré a rendu cette
  * règle ambiguë (avril et mai 2026 revendiquaient les mêmes appels de juin).
  */
 export function periodeSuggeree(date: string, periodicite: 'mensuel' | 'trimestriel'): string | null {
@@ -71,7 +78,7 @@ export function periodeSuggeree(date: string, periodicite: 'mensuel' | 'trimestr
 
 /**
  * Le panneau de saisie : le formulaire, et ce qu'il écrit. Le même pour
- * « + Saisir » en tête de liste, « Corriger » et « Saisis l'avis » d'un
+ * « + Nouveau › Échéance », « Corriger » et « Saisis l'avis » d'un
  * dossier — trois portes, une écriture.
  */
 export function PanneauSaisie(
@@ -94,7 +101,7 @@ export function PanneauSaisie(
           signaler('Échéance corrigée.');
         } else {
           const n = ajouterEcheances(serie);
-          signaler(n === 1
+          signaler(serie[0]?.payeeLe != null ? 'Paiement enregistré.' : n === 1
             ? 'Échéance enregistrée. Elle entre dans le dû.'
             : `${n} échéances enregistrées. Chacune se corrige séparément.`);
         }
@@ -167,23 +174,37 @@ export function SaisieEcheance(
   }
 ) {
   const id = useId();
-  const periodicite = useFaits((e) => e.faits.entreprise.urssafPeriodicite);
+  const faits = useFaits((e) => e.faits);
+  const periodicite = faits.entreprise.urssafPeriodicite;
   const [nature, setNature] = useState<NatureDette>(initiale?.nature ?? prerempli?.nature ?? 'urssaf');
   // Un prélèvement d'impôt d'automne peut régler l'année en cours (acompte) ou
   // la précédente (solde de l'avis) : seule la personne qui tient l'avis le
   // sait, et c'est ce qui fait sortir le solde estimé des provisions.
   const [solde, setSolde] = useState(initiale?.exercice !== undefined);
   const [montant, setMontant] = useState(
-    initiale !== null ? String(initiale.montant) : prerempli?.montant === undefined ? '' : String(prerempli.montant)
+    initiale !== null ? String(initiale.montant).replace('.', ',') : prerempli?.montant === undefined ? '' : String(prerempli.montant).replace('.', ',')
   );
   const [date, setDate] = useState<string>(initiale?.echeanceLe ?? prerempli?.echeanceLe ?? '');
   const periodes = periodesProposees(periodicite, aujourdhui);
-  // `undefined` : pas encore choisie — la suggestion suit la date. Un choix,
-  // même « aucune », ne bouge plus.
+  const [payee, setPayee] = useState('');
+  /* `undefined` : pas encore choisie. `null` : aucune, une régularisation — dit,
+     et non déduit d'un champ laissé vide : un paiement sans période reste
+     compté dans la provision du trimestre qu'il a réglé (lot 89). */
   const [periodeChoisie, setPeriodeChoisie] = useState<string | null | undefined>(
-    initiale !== null && initiale.periode !== undefined ? initiale.periode : prerempli?.periode
+    initiale?.obligation === REGULARISATION_URSSAF ? null : initiale?.periode ?? prerempli?.periode ?? undefined
   );
-  const periode = periodeChoisie === undefined ? periodeSuggeree(date, periodicite) : periodeChoisie;
+  /* La suggestion : au montant d'abord, puis à la date. Montrée et retenue à la
+     création ; à la correction, l'utilisateur vient justement dire laquelle, et
+     la sienne ne se devine pas à sa place. */
+  const montantLu = Number.parseFloat(montant.replace(',', '.'));
+  const jourLu = /^\d{4}-\d{2}-\d{2}$/.test(payee) ? payee : /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : aujourdhui;
+  const auMontant = useMemo(
+    () => (nature !== 'urssaf' || !Number.isFinite(montantLu) ? null
+      : periodeAuMontant(faits, dateISO(jourLu > aujourdhui ? aujourdhui : jourLu), montantLu)?.id ?? null),
+    [faits, nature, montantLu, jourLu, aujourdhui]
+  );
+  const periode = periodeChoisie !== undefined ? periodeChoisie
+    : initiale !== null ? undefined : auMontant ?? periodeSuggeree(date, periodicite) ?? undefined;
   // La répétition n'a de sens qu'à la création : corriger une échéance d'une
   // série ne doit pas en recréer une autre.
   const [cadence, setCadence] = useState<Cadence | 'aucune'>('aucune');
@@ -230,23 +251,34 @@ export function SaisieEcheance(
       setErreur('La date d’échéance est obligatoire : sans elle, la somme pèse sur le dû sans apparaître dans aucun mois.');
       return;
     }
+    const urssaf = nature === 'urssaf';
+    if (urssaf && periode === undefined) {
+      setErreur(`Dis ${periodicite === 'mensuel' ? 'quel mois' : 'quel trimestre'} elle règle : sans lui, la somme reste provisionnée une fois payée.`);
+      return;
+    }
+    // Déjà payée : seulement avec sa date, jamais un simple « payée ». Le
+    // montant est celui qu'on vient d'écrire, il n'y a pas d'écart à noter.
+    const seule = initiale === null && cadence === 'aucune';
+    const paiement = seule && payee !== '' ? validerPaiement(payee, montant, euros(valeur), aujourdhui) : null;
+    if (paiement !== null && !paiement.ok) { setErreur(paiement.erreur); return; }
     setErreur(null);
-    // Ni date de paiement ni montant débité à la création : une échéance naît
-    // à payer. L'enregistrer déjà payée sans preuve serait le « statut sans
-    // écriture » qu'on refuse par ailleurs — le paiement se saisit à part,
-    // avec sa date et ce qui est réellement parti.
     const modele = {
-      nature, montant: euros(valeur), payeeLe: null, montantPaye: null,
+      nature, montant: euros(valeur),
+      // Corriger garde le paiement : dire de quel trimestre était un appel payé
+      // l'effaçait, et l'échéance redevenait due alors que l'argent est parti.
+      payeeLe: initiale === null ? paiement?.payeeLe ?? null : initiale.payeeLe,
+      montantPaye: initiale?.montantPaye ?? null,
       exercice: nature === 'impot' && solde ? Number(date.slice(0, 4)) - 1 : undefined,
       // Le lien à l'obligation de TVA (lot 69 bis) : posé par le dossier, gardé
       // à la correction. Changer de nature le défait.
       ...(nature === 'tva' && (initiale?.obligation ?? prerempli?.obligation) !== undefined
-        ? { obligation: initiale?.obligation ?? prerempli?.obligation } : {})
+        ? { obligation: initiale?.obligation ?? prerempli?.obligation } : {}),
+      // Posé aussi quand il n'y en a pas : à la correction, l'ancien resterait.
+      ...(urssaf ? { obligation: periode === null ? REGULARISATION_URSSAF : undefined } : {})
     };
-    const urssaf = nature === 'urssaf';
 
     if (initiale !== null || cadence === 'aucune') {
-      onValider([{ ...modele, echeanceLe: dateISO(date), ...(urssaf ? { periode } : {}) }]);
+      onValider([{ ...modele, echeanceLe: dateISO(date), ...(urssaf ? { periode: periode ?? null } : {}) }]);
       return;
     }
 
@@ -257,7 +289,7 @@ export function SaisieEcheance(
       datesRepetees(dateISO(date), cadence, Number.isFinite(n) ? n : 1)
         .map((echeanceLe, i) => ({
           ...modele, echeanceLe,
-          ...(urssaf ? { periode: i === 0 ? periode : periodeSuggeree(echeanceLe, periodicite) } : {})
+          ...(urssaf ? { periode: i === 0 || periode === null ? periode ?? null : periodeSuggeree(echeanceLe, periodicite) } : {})
         }))
     );
   }
@@ -282,7 +314,16 @@ export function SaisieEcheance(
 
       {nature === 'impot' && (
         <p className={styles.champ}>
-          <label className={styles.libelle} htmlFor={`${id}-regle`}>Ce qu’elle règle</label>
+          <Intitule pour={`${id}-regle`} libelle="Ce qu’elle règle" classe={styles.libelle}>
+            {solde
+              ? <>À l’automne, le solde et les acomptes de l’année se prélèvent ensemble.
+                Saisir le solde comme tel remplace, dans le dû, l’estimation
+                gardée depuis le 1er janvier.</>
+              : <>L’acompte des indépendants tombe le 15 de chaque mois — ou le 15
+                février, mai, août et novembre au trimestre. La première année
+                d’activité, il n’y en a pas&nbsp;: ils démarrent en septembre de
+                l’année suivante, avec l’avis.</>}
+          </Intitule>
           <select
             id={`${id}-regle`}
             className={styles.saisie}
@@ -296,16 +337,6 @@ export function SaisieEcheance(
                 : `Le solde de l’impôt ${/^\d{4}/.test(date) ? Number(date.slice(0, 4)) - 1 : 'de l’année précédente'} (avis d’imposition)`}
             </option>
           </select>
-          <span className={styles.aide}>
-            {solde
-              ? <>À l’automne, le solde et les acomptes de l’année se prélèvent ensemble.
-                Saisir le solde comme tel remplace, dans le dû, l’estimation
-                gardée depuis le 1er janvier.</>
-              : <>L’acompte des indépendants tombe le 15 de chaque mois — ou le 15
-                février, mai, août et novembre au trimestre. La première année
-                d’activité, il n’y en a pas&nbsp;: ils démarrent en septembre de
-                l’année suivante, avec l’avis.</>}
-          </span>
         </p>
       )}
 
@@ -339,8 +370,7 @@ export function SaisieEcheance(
         />
         {depuisLAvis && (
           <span className={styles.aide}>
-            Le montant total, une fois déduits les acomptes déjà prélevés&nbsp;: Freel
-            le découpe selon la règle de l’administration.
+            Le total, acomptes déjà prélevés déduits&nbsp;: Freel le découpe.
           </span>
         )}
       </p>
@@ -374,29 +404,42 @@ export function SaisieEcheance(
 
       {nature === 'urssaf' && (
         <p className={styles.champ}>
-          <label className={styles.libelle} htmlFor={`${id}-periode`}>Période réglée</label>
+          <Intitule pour={`${id}-periode`} libelle="Période réglée" classe={styles.libelle}>
+            Une fois payée, elle sort de tes provisions&nbsp;: sans la période, la même somme y resterait.
+            Proposée d’après le montant, puis la date&nbsp;; change-la si elle en règle une autre.
+          </Intitule>
           <select
             id={`${id}-periode`}
             className={styles.saisie}
-            value={periode ?? ''}
-            onChange={(e) => setPeriodeChoisie(e.target.value === '' ? null : e.target.value)}
+            required
+            value={periode === null ? AUCUNE : periode ?? ''}
+            onChange={(e) => setPeriodeChoisie(e.target.value === '' ? undefined : e.target.value === AUCUNE ? null : e.target.value)}
           >
-            <option value="">Aucune — une régularisation</option>
-            {periode !== null && !periodes.some((p) => p.id === periode) && <option value={periode}>{periode}</option>}
-            {periodes.map((p) => <option key={p.id} value={p.id}>{p.libelle}</option>)}
+            {periode === undefined && <option value="">Choisis…</option>}
+            {typeof periode === 'string' && !periodes.some((p) => p.id === periode) && <option value={periode}>{periode}</option>}
+            {periodes.map((p) => <option key={p.id} value={p.id}>{p.libelle}{p.id === auMontant ? ', même montant' : ''}</option>)}
+            <option value={AUCUNE}>Aucune, une régularisation</option>
           </select>
-          <span className={styles.aide}>
-            La période que cet appel règle&nbsp;: elle passe à «&nbsp;payée&nbsp;» quand il l’est, et sa
-            déclaration n’en crée pas un second. Proposée d’après la date&nbsp;; change-la si l’appel en
-            règle une autre.
-          </span>
+        </p>
+      )}
+
+      {initiale === null && !depuisLAvis && cadence === 'aucune' && (
+        <p className={styles.champ}>
+          <label className={styles.libelle} htmlFor={`${id}-payee`}>Déjà payée le (facultatif)</label>
+          <input id={`${id}-payee`} type="date" className={styles.saisie} value={payee} max={aujourdhui}
+            onChange={(e) => setPayee(e.target.value)} />
         </p>
       )}
 
       {initiale === null && !depuisLAvis && (
         <>
           <p className={styles.champ}>
-            <label className={styles.libelle} htmlFor={`${id}-cadence`}>Répéter</label>
+            <Intitule pour={`${id}-cadence`} libelle="Répéter" classe={styles.libelle}>
+              Un échéancier URSSAF est connu d’avance&nbsp;: autant le saisir en
+              une fois. Chaque échéance créée reste ensuite <strong>modifiable
+              indépendamment</strong> — un trimestre se régularise, un taux
+              change, un mois se reporte.
+            </Intitule>
             <select
               id={`${id}-cadence`}
               className={styles.saisie}
@@ -407,19 +450,15 @@ export function SaisieEcheance(
               <option value="mensuelle">Tous les mois</option>
               <option value="trimestrielle">Tous les trimestres</option>
             </select>
-            <span className={styles.aide}>
-              Un échéancier URSSAF est connu d’avance&nbsp;: autant le saisir en
-              une fois. Chaque échéance créée reste ensuite <strong>modifiable
-              indépendamment</strong> — un trimestre se régularise, un taux
-              change, un mois se reporte.
-            </span>
           </p>
 
           {cadence !== 'aucune' && (
             <p className={styles.champ}>
-              <label className={styles.libelle} htmlFor={`${id}-repetitions`}>
-                Combien d’échéances
-              </label>
+              <Intitule pour={`${id}-repetitions`} libelle="Combien d’échéances" classe={styles.libelle}>
+                La première à la date ci-dessus, les suivantes espacées d’autant.
+                Un quantième qui n’existe pas dans le mois visé — un 31 en
+                février — est ramené au dernier jour.
+              </Intitule>
               <input
                 id={`${id}-repetitions`}
                 type="number"
@@ -429,11 +468,6 @@ export function SaisieEcheance(
                 value={repetitions}
                 onChange={(e) => setRepetitions(e.target.value)}
               />
-              <span className={styles.aide}>
-                La première à la date ci-dessus, les suivantes espacées d’autant.
-                Un quantième qui n’existe pas dans le mois visé — un 31 en
-                février — est ramené au dernier jour.
-              </span>
             </p>
           )}
         </>
