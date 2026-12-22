@@ -26,6 +26,7 @@
  */
 
 import { partsDe } from '../domain/calculs/tvaEnDedans';
+import { tauxVersementLiberatoire } from '../domain/bareme';
 import type { Euros, Mois, Resolution } from '../domain/types';
 import { euros } from '../domain/types';
 import { type CapaciteDuMois, capaciteDuMois } from '../domain/calculs/capaciteVersement';
@@ -33,7 +34,9 @@ import type { Faits } from './schema';
 import { moisCourant } from './selecteurs';
 import { remunerationDuMois } from './selecteurs.flux';
 import { tauxDeChargesAu } from './selecteurs.activite';
-import { type EtatProjection, depensesPayeesDuMois, etatProjection } from './selecteurs.argent';
+import { type EtatProjection, depensesMoyennesRecentes, depensesPayeesDuMois, etatProjection } from './selecteurs.argent';
+import { coutReelDeDepense, tauxImpotBareme } from './selecteurs.analyse';
+import { vlAu } from './selecteurs';
 
 /* ─────────────────────────────────────────────────────────────────────────
    Capacité de versement, mois par mois
@@ -52,7 +55,25 @@ function encaisseDuMois(faits: Faits, m: Mois): Euros {
 }
 
 /**
+ * Les dépenses d'un mois au coût du bénéfice : hors TVA récupérable, et la CFE
+ * au mois de son échéance. Au TTC et sans la CFE, la moyenne des mois ne
+ * retombait pas sur le bénéfice par mois écrit dans l'onglet d'à côté.
+ */
+function coutDuMois(faits: Faits, m: Mois): number {
+  return depensesPayeesDuMois(faits, m, (d) => coutReelDeDepense(faits, d).cout) + cfeDuMois(faits, m);
+}
+
+const cfeDuMois = (faits: Faits, m: Mois): number => faits.echeances
+  .filter((e) => e.nature === 'cfe' && e.echeanceLe.startsWith(m))
+  .reduce<number>((t, e) => t + (e.montantPaye ?? e.montant), 0);
+
+/**
  * La capacité de versement de chaque mois de l'année civile.
+ *
+ * L'impôt est celui du simulateur (propriétaire, 22/12) : l'année projetée sur
+ * sa prévision de chiffre d'affaires, les autres revenus et le PER, au taux
+ * moyen — le même que « Bénéfice après impôt ». La moyenne des mois finis est
+ * donc le bénéfice par mois, au centime : un seul impôt sur un même écran.
  *
  * ─────────────────────────────────────────────────────────────────────────
  * LES MOIS PASSÉS SONT DES FAITS, LES MOIS À VENIR SONT LE PIPELINE
@@ -83,6 +104,17 @@ export function capaciteParMois(
 ): readonly Resolution<CapaciteDuMois>[] {
   const m0 = moisCourant(maintenant);
   const attendu = new Map(projection.projection.mois.map((p) => [p.mois, p.encaissements]));
+  const impot = tauxImpotBareme(faits, annee, maintenant);
+  /* Au coût réel, comme les mois passés : la moyenne de la projection est au
+     TTC, parce qu'elle suit le compte. La prendre ici chargeait les mois à
+     venir d'une TVA qui se récupère. */
+  const courantes = depensesMoyennesRecentes(faits, m0, (d) => coutReelDeDepense(faits, d).cout) ?? 0;
+  /** `null` au barème. Un taux refusé l'est aussi dans `tauxDeChargesAu`, et la capacité avec lui. */
+  const liberatoire = (m: Mois): number | null => {
+    if (!vlAu(faits, m)) return null;
+    const t = tauxVersementLiberatoire(m, faits.entreprise.typeActivite);
+    return t.statut === 'refuse' ? null : t.valeur;
+  };
 
   return Array.from({ length: 12 }, (_, i) => {
     const m = moisDeLAnnee(annee, i + 1);
@@ -90,11 +122,12 @@ export function capaciteParMois(
     return capaciteDuMois({
       mois: m,
       encaisse: futur ? euros(attendu.get(m) ?? 0) : encaisseDuMois(faits, m),
-      // Faute d'historique, zéro dépense projetée : `depensesMensuelles` à
-      // `null` oblige déjà l'écran à dire que la projection est optimiste, et
-      // inventer un montant serait pire que de le taire.
-      depenses: futur ? (projection.depensesMensuelles ?? euros(0)) : depensesPayeesDuMois(faits, m),
+      // Faute d'historique, zéro dépense projetée : inventer un montant
+      // serait pire que de le taire.
+      depenses: euros(futur ? courantes + cfeDuMois(faits, m) : coutDuMois(faits, m)),
       tauxDeCharges: tauxDeChargesAu(faits, m),
+      tauxDImpot: vlAu(faits, m) ? null : impot,
+      tauxLiberatoire: liberatoire(m),
       verse: remunerationDuMois(faits, m)
     }, m0);
   });

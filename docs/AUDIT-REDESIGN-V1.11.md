@@ -2257,3 +2257,13 @@ Notes pour le prochain contrôleur : la scène `tvaFixee` (et `declarerRefus`) t
 | Achats, saisie d'un achat | « Repas » : le ticket d'abord, le taux à lire, l'identification à écrire dessus. Une case retient l'achat qui revient | Sans maquette : champs existants |
 | Achats › Rapprochement | Un virement à soi ou une cotisation renvoie au relevé, au lieu de « Créer la dépense » | Sans maquette |
 | Réglages › Trésorerie & versements | « Tes règles de classement », à relire et effacer | Annoncé par `mouvements.html`, 1 |
+
+## 22/12 — Lot 85, l'Analyse en trois onglets
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Activité › Analyse | Treize cartes empilées deviennent trois onglets : « Ce qu'il te reste », « Ce que tu te verses », « Tes journées ». Un onglet tient sur un écran de bureau ; chaque ligne ouvre un volet qui porte la carte entière. La période se choisit dans un menu. L'onglet vit dans l'adresse | `analyse-trois-sections.html` ; écarts voulus : la balance laisse les lignes « à classer » dehors (la planche les retirait), et la CFP rejoint les cotisations sur la même ligne, séparées dans le volet |
+| Ce qu'il te reste | Le bénéfice après impôt, et un **anneau** à la place de la barre : trois à cinq parts connues et positives ; sinon la barre revient | idem |
+| Ce que tu te verses | Versable et versé en k€, le dépassement hachuré et chiffré ; entrées et sorties par nature, la balance en courbe et en chiffres | idem, et `mouvements.html`, 4 |
+| Tes journées | L'encaissé toujours, le réalisé d'un bouton, le cumul d'un autre ; cinq lignes à droite | idem |
+| Volet « CA du mois, prévu » | La carte repliable « gardée hors maquette » (lot 50) trouve sa place : le prévu en tête, le retenu en face | idem |

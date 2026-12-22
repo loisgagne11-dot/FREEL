@@ -65,7 +65,8 @@ porte pas.
 | **TJM moyen** | Le CA au planning de l'année ÷ ses jours au planning : une moyenne **pondérée par les jours**. Sans planning, la moyenne simple des tarifs signés, et la source le dit. |
 | **Marge sous le plafond** | Le plafond − le CA projeté au 31/12 (« marge prévue ») ; l'écart avec l'encaissé à ce jour se dit dessous, nommé. |
 | **À encaisser / attendu** | « À encaisser » : toutes les factures envoyées non payées, HT. « Attendu d'ici le 31 décembre » : la part qui arrive avant la fin de l'année, à l'échéance de chaque client. |
-| **Capacité d'un mois** | Son encaissé − ses cotisations − ses dépenses, **avant impôt** (au barème, l'impôt se met de côté à part). |
+| **Versable d'un mois** | Son encaissé HT − ses cotisations et la CFP − sa part de l'impôt de l'année projetée au simulateur − ses dépenses au coût réel − la CFE, au mois où elle est due. Sur l'année, la moyenne des mois finis est le bénéfice après impôt par mois ; sur un trimestre ou un mois, un écart reste, dit à l'écran : le bénéfice y répartit la CFE et l'impôt sur l'année, le versable compte la CFE quand elle est due. **À l'Analyse seulement** : « tu peux te verser », ailleurs, lit le compte et la trésorerie de sécurité. Sans impôt calculable, le libellé dit « avant impôt ». |
+| **Balance d'un mois** | Tout ce qui entre sur le compte − tout ce qui en sort, versements et TVA compris. « Cumulé » additionne les mois de la période ; le solde y ajoute ce qu'il y avait avant. Les lignes « à classer » restent dehors, et l'écran le dit : elles peuvent doubler une échéance déjà comptée. |
 
 ## La règle des graphes
 
@@ -91,7 +92,7 @@ le dit : les deux totaux diffèrent de la TVA récupérée.
 | TVA à reverser | TVA due | décision 38 |
 | résultat net (avant ou après impôt) | bénéfice avant impôt, puis bénéfice après impôt | décision 38 |
 | Formation, formation professionnelle (la part du CA) | CFP | décision 38 |
-| versable | tu peux te verser | règle des cinq mots |
+| versable, hors de l'Analyse | tu peux te verser | règle des cinq mots ; revenu à l'Analyse le 22/12, « moyenne versable par mois » (décision 42) |
 | provisions, reste à sortir, hors provisions | dû | règle des cinq mots (le rapport PDF garde « Reste à sortir » dans ses obligations, décision 31) |
 | matelas | trésorerie de sécurité | règle des cinq mots |
 

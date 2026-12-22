@@ -1167,3 +1167,12 @@ Fonction nouvelle : l'ancienne application ne disait pas à un micro-BNC ce que 
 | Règles de classement | 🟢 nouveau | Nées d'une réponse, relues et effacées dans Réglages › Trésorerie & versements (schéma 40) |
 | Repas, avec la photo du ticket | 🟢 nouveau | Catégorie « Repas » ; le taux se lit sur le ticket, il n'est pas supposé |
 | Cotisation d'une période pas encore déclarée | 🟢 nouveau | Déclarée et payée d'une réponse, au montant débité ; la date de la déclaration reste à compléter |
+
+## 22/12 — Lot 85 : l'Analyse en trois onglets
+
+| Fonction | État | Note |
+|---|---|---|
+| Tout ce que portait l'Analyse | 🟢 gardé | Chaque carte est derrière sa ligne : parts, projeté, N−1, disponible, à encaisser, seuil, CA prévu, TJM, jours à travailler, clients et missions, détail d'un mois. Le taux de prélèvement est dans le volet du bénéfice |
+| Entrées et sorties par nature, balance par mois ou cumulée | 🟢 nouveau | L'ancienne montrait un solde, sans dire de quoi le mois était fait |
+| Le versable d'un mois, impôt compris | 🟢 corrigé | L'ancienne capacité s'arrêtait avant l'impôt |
+| Encaissé et réalisé en cumul | 🟢 nouveau | Avec l'attendu en pointillé : remplace la courbe « prévu et encaissé » de `mouvements.html`, 5, dont la ligne est retirée (propriétaire, 22/12) |

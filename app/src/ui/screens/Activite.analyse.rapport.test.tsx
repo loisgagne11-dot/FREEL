@@ -2,7 +2,7 @@
 
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { completerFaitsCourants } from '../../state/schema';
 import { useFaits } from '../../state/store';
@@ -34,11 +34,10 @@ describe('« Rapport PDF » en tête de l’Analyse (lot 66)', () => {
   it('ouvre la fenêtre sur la période affichée, puis télécharge le PDF de la période choisie', async () => {
     const u = userEvent.setup({ advanceTimers: vi.advanceTimersByTime.bind(vi) });
     render(<OngletAnalyse mois={mois('2026-06')} />);
-    const groupe = screen.getByRole('group', { name: 'Période de l’analyse' });
-    await u.click(groupe.querySelectorAll('button')[1] as HTMLElement);
+    await u.selectOptions(screen.getByRole('combobox', { name: 'Changer de période' }), 'Trimestre');
     await u.click(await screen.findByRole('button', { name: 'Rapport PDF' }, { timeout: 3000 }));
 
-    const choix = await screen.findByRole('combobox');
+    const choix = await within(await screen.findByRole('dialog')).findByRole('combobox');
     expect((choix as HTMLSelectElement).selectedOptions[0]?.textContent).toBe('T2 2026');
     await u.selectOptions(choix, '2026-01');
     await u.click(screen.getByRole('button', { name: 'Télécharger le PDF' }));

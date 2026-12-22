@@ -15,13 +15,15 @@ const hypothese = (valeur: number): Resolution<number> => ({
 const refuse: Resolution<number> = { statut: 'refuse', motif: 'barème absent' };
 
 const entree = (m: string, o: Partial<{
-  encaisse: number; depenses: number; verse: number; taux: Resolution<number>;
+  encaisse: number; depenses: number; verse: number; taux: Resolution<number>; impot: Resolution<number> | null; liberatoire: number;
 }> = {}) => ({
   mois: m as Mois,
   encaisse: euros(o.encaisse ?? 10_000),
   depenses: euros(o.depenses ?? 0),
   verse: euros(o.verse ?? 0),
-  tauxDeCharges: o.taux ?? publie(0.246)
+  tauxDeCharges: o.taux ?? publie(0.246),
+  tauxDImpot: o.impot ?? null,
+  tauxLiberatoire: o.liberatoire ?? null
 });
 
 /**
@@ -162,5 +164,38 @@ describe('un mois à venir s’abstient tant que rien n’y est attendu', () => 
     const r = capaciteDuMois(entree('2026-06', { encaisse: 0, depenses: 120 }), mois('2026-06'));
     expect(r.statut).not.toBe('refuse');
     expect(valeurPubliee(r).capacite).toBe(-120);
+  });
+});
+
+/**
+ * L'IMPÔT DU SIMULATEUR EST DANS LE VERSABLE (propriétaire, 22/12).
+ *
+ * « Bénéfice après impôt » et « moyenne versable par mois » se lisent sur le
+ * même écran : un versable qui ne retire pas l'impôt invite à se verser la
+ * provision.
+ */
+describe('l’impôt au barème', () => {
+  it('se retire de la capacité, à la part du mois', () => {
+    const v = valeurPubliee(capaciteDuMois(entree('2026-05', { impot: publie(0.1) }), mois('2026-08')));
+    expect(v.impot).toBe(1000);
+    expect(v.capacite).toBe(6540);
+  });
+
+  it('incalculable, il laisse une capacité avant impôt qui se dit telle — jamais un impôt nul', () => {
+    const r = capaciteDuMois(entree('2026-05', { impot: refuse }), mois('2026-08'));
+    expect(r.statut).toBe('hypothese');
+    if (r.statut === 'refuse') throw new Error(r.motif);
+    expect(r.valeur.impot).toBeNull();
+    expect(r.valeur.capacite).toBe(7540);
+  });
+
+  it('au versement libératoire, il est déjà dans les charges : zéro, pas « non calculé »', () => {
+    expect(valeurPubliee(capaciteDuMois(entree('2026-05'), mois('2026-08'))).impot).toBe(0);
+  });
+
+  it('au versement libératoire, sa part se lit à part sans se retirer deux fois', () => {
+    const v = valeurPubliee(capaciteDuMois(entree('2026-05', { liberatoire: 0.022 }), mois('2026-08')));
+    expect(v.impotLiberatoire).toBe(220);
+    expect(v.capacite).toBe(7540);
   });
 });

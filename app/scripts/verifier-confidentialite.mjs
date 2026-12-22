@@ -48,7 +48,8 @@ const TYPES = {
 // L'Analyse d'Activité porte le chiffre d'affaires venu d'Argent : un onglet
 // que l'écran n'ouvre pas d'emblée, donc une adresse à part.
 const ECRANS = [
-  'pilote', 'activite', 'activite/analyse', 'factures', 'tresorerie', 'obligations', 'achats',
+  'pilote', 'activite', 'activite/analyse', 'activite/analyse/versements', 'activite/analyse/journees',
+  'factures', 'tresorerie', 'obligations', 'achats',
   'simulateurs', 'reglages', 'synthese', 'synthese/banque'
 ];
 
@@ -287,7 +288,10 @@ async function parcourirEtMesurer(page, mesurer) {
  *
  * Chacun avec ce qu'il remplaçait : « provisions » et « reste à sortir »
  * disaient le DÛ, « versable » ce qui est À TE VERSER, « matelas » la
- * RÉSERVE. Les motifs sont des mots entiers : « provisionné » dans un nom de
+ * RÉSERVE. « Versable » est revenu le 22/12, au seul onglet « Ce que tu te
+ * verses » : le propriétaire y a choisi « moyenne versable par mois », ce qu'un
+ * mois laisse une fois tout payé. Ailleurs, il se confondrait avec « tu peux te
+ * verser », qui lit le compte et la trésorerie de sécurité. Les motifs sont des mots entiers : « provisionné » dans un nom de
  * classe ne compte pas, et le texte lu est celui du document — infobulles
  * repliées comprises —, plus les noms accessibles et les titres.
  *
@@ -328,6 +332,8 @@ async function motsRetires(page) {
     const texte = morceaux.join(' ').replace(/\s+/gu, ' ');
     const trouves = [];
     for (const [nom, source] of motifs) {
+      // L'exception du 22/12, et elle seule : la moyenne versable, à l'Analyse.
+      if (nom === 'versable' && window.location.hash.startsWith('#/activite/analyse/versements')) continue;
       const m = new RegExp(source, 'iu').exec(texte);
       if (m) trouves.push(`${nom} : « …${texte.slice(Math.max(0, m.index - 40), m.index + m[0].length + 30).trim()}… »`);
     }
@@ -336,7 +342,9 @@ async function motsRetires(page) {
 }
 
 /** Le texte qu'un écran doit montrer pour que le contrôle prouve quelque chose. */
-const TEMOINS = { 'activite/analyse': 'Pour te verser' };
+const TEMOINS = {
+  'activite/analyse': 'Cotisations et CFP', 'activite/analyse/versements': 'Moyenne versable', 'activite/analyse/journees': 'Jours à travailler'
+};
 
 const page = await contexte.newPage();
 
