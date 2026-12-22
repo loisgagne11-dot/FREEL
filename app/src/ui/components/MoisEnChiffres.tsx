@@ -140,9 +140,8 @@ export function MoisEnChiffres(
               {chiffres.joursSurengages}&nbsp;jour{chiffres.joursSurengages > 1 ? 's' : ''}
             </strong>
             {chiffres.joursSurengages > 1 ? ' portent ' : ' porte '}
-            plus d’une journée de travail&nbsp;: deux rythmes s’y superposent.
-            Corrige-les au planning, sans quoi le compte rendu facturera du temps
-            qui n’a pas existé.
+            plus d’une journée de travail. Corrige-les au planning&nbsp;: le compte
+            rendu facturerait trop.
           </p>
         )}
 

@@ -9,6 +9,7 @@ import { noterArchive, noterPiecesArchivees, piecesNonArchivees } from '../../in
 import { telecharger } from '../../infra/telechargement';
 import { ErreurArchive } from '../../infra/archive.zip';
 import { dateCourte } from '../format';
+import { Info } from '../components/Info';
 import styles from './Config.module.css';
 
 /**
@@ -97,16 +98,19 @@ export function RangeeArchive(
   return (
     <li className={styles.rangee}>
       <div className={styles.rangeeTexte}>
-        <span className={styles.rangeeTitre}>Archive complète (ZIP)</span>
-        <span className={styles.rangeeAide}>
-          Tes données et
-          {metas === null || metas.length === 0
-            ? ' tes justificatifs'
-            : <> tes {compte(metas.length, 'justificatif')} ({taille(octets)})</>}
-          {' '}dans un seul fichier, rangés par année&nbsp;: lisible sans l’application,
-          à garder hors de ce navigateur. Les pièces se conservent au moins
-          {' '}{ANNEES_CONSERVATION.valeur}&nbsp;ans.
+        <span className={styles.rangeeTitre}>
+          Archive complète (ZIP)
+          <Info libelle="Ce que contient l’archive complète">
+            Tes données et tes justificatifs dans un seul fichier, rangés par année&nbsp;:
+            lisible sans l’application, à garder hors de ce navigateur. Les pièces se
+            conservent au moins {ANNEES_CONSERVATION.valeur}&nbsp;ans.
+          </Info>
         </span>
+        {metas !== null && metas.length > 0 && (
+          <span className={styles.rangeeAide}>
+            Tes données et tes {compte(metas.length, 'justificatif')} ({taille(octets)}).
+          </span>
+        )}
         <EtatDeLArchive metas={metas} derniere={derniere} nonArchivees={nonArchivees} />
         {bilan !== null && bilan.alterees + bilan.illisibles + bilan.orphelines > 0 && (
           <span className={styles.rangeeAide} role="alert">
@@ -150,7 +154,7 @@ function EtatDeLArchive(
   if (metas.length === 0) {
     return (
       <span className={styles.rangeeAide}>
-        Aucun justificatif déposé pour l’instant&nbsp;: l’archive contiendra tes données seules.
+        Tes données seules&nbsp;: aucun justificatif déposé.
       </span>
     );
   }

@@ -79,6 +79,8 @@ export function enBref(s: SujetATraiter, aujourdhui: DateISO): SujetEnBref {
     }
     case 'tva-a-regulariser':
       return garde(`${s.nombre} facture${s.nombre > 1 ? 's' : ''} sans TVA`, [`redevable depuis ${mois(texte(d['depuis']), aujourdhui)}`], 'Corriger');
+    case 'paiement-urssaf-sans-periode':
+      return garde(f.intitule, [euro(Number(d['montant'] ?? 0)), `payé le ${jour(texte(d['payeeLe']), aujourdhui)}`]);
     case 'factures-en-retard':
       return garde(f.intitule, [`${euro(Number(d['total'] ?? 0))} à relancer`]);
     case 'des-en-retard':

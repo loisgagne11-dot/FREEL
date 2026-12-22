@@ -726,8 +726,9 @@ describe('effacer mes données du compte', () => {
     reponses(SESSION_OK, COMPTE_VIDE);
     render(<Compte stockage={CONFIGURE()} />);
     await seConnecter();
-    expect((await screen.findByText(/identifiant de connexion/)).closest('p')?.textContent)
-      .toMatch(/tableau de bord du\s+projet Supabase \(Authentication, puis Users\)/);
+    expect(await screen.findByText('Ton identifiant de connexion n’est pas supprimé.')).toBeTruthy();
+    const notes = screen.getAllByRole('note').map((n) => n.textContent).join(' ');
+    expect(notes).toMatch(/tableau de bord du\s+projet Supabase \(Authentication, puis Users\)/);
   });
 });
 

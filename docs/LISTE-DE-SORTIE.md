@@ -63,6 +63,7 @@ Légende : ✅ fait · ◐ partiel · ⬜ pas fait.
 | 42 | L'Analyse en trois onglets | ✅ validée le 22/12, mot pour mot : « sinon je valide le design tu peux coder ». Réponses des 21 et 22/12 : « anneau » ; « 3 onglets » ; « moyenne versable par mois » et « moyenne versée par mois » ; valeurs en k€ sur les graphes ; balance toujours chiffrée, cumul possible ; encaissé constant, réalisé en option ; des jours entiers ; les explications derrière un « i ». La ligne « Prévu et encaissé, en cumul » est retirée (« OUI »). **L'impôt du versable** : celui de l'année projetée au simulateur, les acomptes déjà payés pour cette année venant en moins du dû | Lot 85 |
 | 43 | Le Pilote, un seul montant à te verser | ✅ validée le 22/12, mot pour mot : « ok je valide en l'etat. tu peux coder et implementer ». Ses remarques, toutes dessinées : la page du téléphone tient sur un écran ; « à provisionner » ; la courbe à douze mois quitte le Pilote ; pas de redite de la Trésorerie ; un virement vers l'impôt compte comme prélevé ; la prévision dit si le seuil sera dépassé, et nomme la facture à décaler ; les pourcentages sous les barres ; « Générer le CRA » depuis la semaine. **Ferme la question du lot 82** : « Tu peux te verser jusqu'à » n'est plus au Pilote | Lot 87 |
 | 44 | Les lignes du relevé à trancher, dans « À faire » | ✅ demandé le 22/12, mot pour mot : « il faudrait que dans pilote dans les trucs a faire il y ait un groupe d'activité qui s'affiche en lien avec la mise à jour des lignes pas sur sur les rapprochements avec les depenses et tout qu'il faut que je tranche » ; planche `pilote-releve-a-trancher.html` validée le même jour (« ok »). Et, pour tous les écrans : « toujours classés du plus grand au plus petit, partout a garder en logique » | Lot 88 |
+| 45 | Obligations, ce qu'il y a à faire et quand | ✅ validée le 22/12, mot pour mot : « ok mais version telephone faut un toggle ca va etre trop long sinon ». Lu comme : la planche `obligations-a-faire.html` telle quelle, et au téléphone un bouton « À faire / Calendrier » qui montre une vue à la fois. Choix faits en codant, à lui signaler : la TVA 2026 s'écrit « ◇ » tant que des factures n'ont pas de TVA connue, là où la planche dessinait un montant ; un appel URSSAF payé vaut déclaration de sa période | Lot 89 |
 | 35 | Version banque de la Synthèse | ✅ demandée le 19/12 dans la conversation de l'audit de la Synthèse (dossier pour une banque) : « tu peux le faire toi-même ? », « mettre à jour mon appli directement ? ». Lu comme : coder la version banque d'après la maquette de l'audit, en PR à fusionner par le propriétaire (règle 6). Il demande aussi de s'inspirer d'une autre application de budget qu'il utilise : le panneau « Avant de l'envoyer » en reprend la liste « à traiter avant d'envoyer » ; le reste des idées est rangé dans l'audit, à dessiner avant tout code | Lot 72 |
 
 ## Dates officielles relevées (11/11/2026)
@@ -237,12 +238,28 @@ parallèle s'écrasent (`dist` est commun) : `capturer-app.mjs` se lance un à l
 fois. Une vue à `scene` se demande sans `--jeu`. Une ligne du relevé change de
 composant quand on y répond : un test la reprend par son libellé.
 
+### Lot 89 — Obligations, ce qu'il y a à faire et quand (décision 45, #439)
+
+| Ligne | État |
+|---|---|
+| **« À faire » par urgence, toutes années confondues**, avec les noms et le compte du Pilote ; la prochaine échéance en dernière ligne | ✅ testé |
+| **Le calendrier d'une année**, chaque démarche au mois où elle est faite ou à sa limite ; il remplace la frise à cinq lignes | ✅ testé |
+| **Au téléphone, une vue à la fois** : « À faire » ou « Calendrier » | ✅ testé |
+| **Le dossier URSSAF en trois pas** : recopier, vérifier, noter | ✅ testé |
+| **Un paiement URSSAF rattaché à sa période sort de la provision** : elle comptait deux fois la même somme. La période se demande à la saisie et sur le relevé ; un ancien paiement sans période passe en tête d'« À faire » | ✅ testé, muté |
+| **Corriger une échéance payée ne défait plus son paiement** : la correction écrivait « non payée », et le dû remontait d'une somme déjà partie | ✅ testé, muté |
+| **Le débit du relevé qui ressemble au paiement attendu** est proposé dans le dossier | ✅ testé |
+| **Le solde d'impôt de l'année en cours** au calendrier de l'année suivante | ✅ testé |
+| Schéma 41 : la régularisation URSSAF se dit, au lieu de se confondre avec un oubli de période | ✅ testé |
+| Pièces et registres derrière deux portes ; la plateforme agréée se note dans son dossier | ✅ testé |
+| Partis : le pli de la liste, les faites repliées (le calendrier les ouvre), « + Saisir » (par « + Nouveau ») | décidé |
+
 ### Lot 88 — Le relevé dans « À faire » (décision 44)
 
 | Ligne | État |
 |---|---|
 | **« Ton relevé »** : les questions du relevé, citées au Pilote, tranchées au relevé | ✅ testé, muté |
-| **Une seule liste** (`ui/questionsDuReleve.ts`) pour le Pilote, le relevé et la Trésorerie du lot 89 | ✅ testé |
+| **Une seule liste** (`ui/questionsDuReleve.ts`) pour le Pilote, le relevé et la Trésorerie | ✅ testé |
 | **Du plus grand au plus petit** : barres et soustractions du Pilote | ✅ testé, muté |
 
 ### Lot 87 — Le Pilote, un seul montant à te verser (décision 43, #436)
@@ -257,6 +274,15 @@ composant quand on y répond : un test la reprend par son libellé.
 | **Au téléphone, une page d'environ un écran** (964 px pour 844, contre 2 240) ; le reste au clic | ✅ capture |
 | Vu et laissé : à l'euro près, la page écrit 901 € d'avoir et 1 021 € encore versables quand la planche écrivait 900 € et 1 022 € (arrondis de la planche) | décidé |
 | Le montant s'abstient quand le foyer fiscal manque : il ne compte pas l'impôt pour zéro | ✅ testé |
+
+### Lot 86 — Le texte derrière un « i » (demande du propriétaire, 21/12)
+
+| Ligne | État |
+|---|---|
+| **Les explications de plus de 70 caractères passent derrière un « i »**, sur tous les écrans sauf le Pilote et l'Analyse (faite au lot 85) | ✅ testé |
+| **Une aide de champ trop longue se replie seule** (`Champ`) : la suivante n'aura pas à y penser | ✅ testé |
+| Laissés visibles : alertes, consignes à suivre, phrases faites de chiffres, CA12 case par case, documents imprimés | décidé |
+| Le Pilote | ◻ après sa planche (#436) |
 
 ### Lot 85 — L'Analyse en trois onglets (décision 42, #431)
 

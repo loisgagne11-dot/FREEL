@@ -1,20 +1,9 @@
-/* Écran Obligations — maquettes `docs/design/direction/obligations.html`
-   (bureau) et `obligations-telephone.html` (téléphone) ; `calme.css` fait foi
+/* Écran Obligations — planche `docs/design/direction/obligations-a-faire.html`
+   (décision 45) ; `calme.css` fait foi
    pour les mesures. Aucune couleur en dur : les quatre palettes s'y
    appliquent. Mobile d'abord, le bureau à partir de 761 px. */
 
-/* ── En-tête : le segment des années, le calendrier ─────────────────────── */
-
-/* Au téléphone, segment et bouton sur une ligne, aux deux bords (maquette
-   `.ob-outils`) ; au bureau, côte à côte à droite du titre. */
-.outils {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px;
-  width: 100%;
-}
+/* ── Les segments : les années, et la vue au téléphone ──────────────────── */
 
 /* `.e-seg` : 3 px de marge, l'année choisie en relief. 44 px et non 40 :
    c'est une cible au doigt. Il défile plutôt que de déborder si les années
@@ -34,7 +23,7 @@
 .option {
   flex: none;
   min-height: 44px;
-  padding: 0 16px;
+  padding: 0 11px;
   border: none;
   border-radius: 999px;
   background: none;
@@ -50,27 +39,6 @@
 .option:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
 .choisie { background: var(--card-a); box-shadow: var(--sh-1); color: var(--text); }
 
-/* `.e-btn` : pilule de 46 px au bureau, 44 au téléphone. */
-.bouton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0 20px;
-  border-radius: 999px;
-  border: 1px solid var(--line-2);
-  background: var(--card-a);
-  color: var(--text);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.bouton:hover { border-color: var(--green); }
-.bouton:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
-
 .horsEcran {
   position: absolute;
   width: 1px;
@@ -80,20 +48,14 @@
   white-space: nowrap;
 }
 
-/* Au téléphone, le segment défile plutôt que d'élargir la page : sept ans
-   d'activité font huit années, 572 px pour 390 (mesuré par le contrôle
-   responsive). Sa largeur ne peut pas se lire sur l'en-tête commun, dont la
-   colonne d'actions prend la taille de son contenu : on la borne à l'écran. */
-@media (max-width: 760px) {
-  .outils, .segment { max-width: calc(100vw - 32px); }
-}
+/* La vue, au téléphone : deux moitiés, sur toute la largeur. */
+.bascule { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: 999px; }
+.compte { font-family: var(--mono); }
 
 @media (min-width: 761px) {
-  .outils { width: auto; justify-content: flex-end; }
-  /* Au bureau étroit, huit années passent à la ligne plutôt que de pousser
-     la page : l'en-tête n'a pas la largeur d'un écran entier à côté du rail. */
+  .option { padding: 0 16px; }
+  /* Au bureau étroit, huit années passent à la ligne plutôt que de pousser la page. */
   .segment { flex-wrap: wrap; border-radius: 24px; overflow-x: visible; }
-  .bouton { min-height: 46px; padding: 0 22px; font-size: 14.5px; }
 }
 
 /* ── Cartes ─────────────────────────────────────────────────────────────── */
@@ -119,6 +81,9 @@
   margin-bottom: 6px;
 }
 
+/* Le titre et son « i » s'alignent sur le segment des années. */
+.entete > div:first-child { margin-bottom: 0; }
+
 .titreCarte {
   margin: 0;
   font-size: 16.5px;
@@ -137,124 +102,48 @@
   min-width: 0;
 }
 
-/* ── La frise ───────────────────────────────────────────────────────────── */
+/* ── Les signes et les couleurs d'une démarche ──────────────────────────── */
 
-.frise { display: block; max-width: 100%; height: auto; }
-
-.bande { fill: var(--tint-2); }
-
-.mois {
-  font-family: var(--mono);
-  fill: var(--muted-2);
-  text-anchor: middle;
-}
-
-.moisCourant { fill: var(--text); font-weight: 600; }
-
-/* La couleur d'une ligne : un jeton de charge, posé une fois sur le groupe. */
+/* La couleur d'une nature : un jeton de charge. */
 .urssaf { --teinte: var(--c-urssaf); }
-.tva { --teinte: var(--c-tva); }
+.tva, .des { --teinte: var(--c-tva); }
 .impot { --teinte: var(--c-impot); }
 .cfe { --teinte: var(--c-cfe); }
-.formalite { --teinte: var(--muted); }
+.formalite { --teinte: var(--muted-2); }
 
-.teinte { fill: var(--teinte); }
-.nomLigne { font-weight: 500; fill: var(--text); }
-.axe { stroke: var(--line-2); stroke-width: 1; }
-.tenu { stroke: var(--teinte); stroke-width: 2.5; stroke-linecap: round; }
-
-/* ● fait : plein, cerné de la carte pour se détacher du trait. */
-.plein { fill: var(--teinte); stroke: var(--card-a); stroke-width: 2; }
-/* ○ à venir : creux, de la couleur de la ligne. */
-.creux { fill: var(--card-a); stroke: var(--teinte); stroke-width: 2.5; }
-/* ◐ en cours : le rond creux, sa moitié gauche pleine de la couleur de la
-   ligne — la déclaration faite, le prélèvement attendu. Pas d'ambre : il n'y
-   a plus rien à surveiller, et la forme suffit à le distinguer de ○ et ●. */
-.moitie { fill: var(--teinte); }
-
-/* Le même ◐, dessiné dans une pastille ou la légende (`SigneEnCours`) : à la
-   taille du caractère qu'il remplace, posé sur sa ligne. */
+/* ◐ « paiement attendu », dessiné (`SigneEnCours`) : à la taille du caractère
+   qu'il remplace, posé sur sa ligne. */
 .signeDessine { display: inline-block; width: 0.9em; height: 0.9em; vertical-align: -0.1em; }
-/* ◇ à faire : losange ambre, quelle que soit la ligne — c'est l'état qui parle. */
-.losange { fill: var(--amber-soft); stroke: var(--amber); stroke-width: 2.5; }
-/* ▲ en retard : rouge, et une forme qu'aucun autre état ne prend. */
-.triangle { fill: var(--red-soft); stroke: var(--red); stroke-width: 2.5; stroke-linejoin: round; }
-/* Non suivi : un rond gris en pointillé — ni fait, ni en retard ; on ne sait
-   pas. Plein, il ne se distinguait d'« à venir » que par la couleur, ce qui
-   ne suffit pas (une forme par état, comme le triangle du retard). */
-.inconnu { fill: var(--card-a); stroke: var(--muted); stroke-width: 2; stroke-dasharray: 2.5 2.5; }
 
-.legende {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 16px;
-  margin: 8px 0 0;
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.legendeHaut { display: none; }
+.etat { font-weight: 600; white-space: nowrap; }
+.en_retard { color: var(--red); }
+.a_faire { color: var(--chip-warn); }
+.fait { color: var(--green); }
 
 @media (min-width: 761px) {
   .carte { padding: 22px 24px; }
   .entete { margin-bottom: 12px; }
   .page { gap: 20px; }
-  .legendeHaut { display: flex; margin: 0; }
-  .legendeBas { display: none; }
 }
 
-/* ── « À faire et à venir » ─────────────────────────────────────────────── */
+/* ── La liste ───────────────────────────────────────────────────────────── */
 
-/* La carte pliable prend les mesures de `.e-card` ; le pliage, le résumé et
-   leur clé restent ceux du composant commun. */
-.pliable { display: flex; flex-direction: column; min-width: 0; }
+.liste { list-style: none; margin: 4px -10px 0; padding: 0; }
 
-.pliable > section {
-  flex: 1 1 auto;
-  background: linear-gradient(180deg, var(--card-a), var(--card-b));
-  box-shadow: var(--sh-2);
-  padding: 18px;
-  margin-bottom: 0;
-}
+/* Ce qui se suit sans geste, puis ce qui vient : séparé de ce qui en attend un. */
+.suite { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
+.suite .intitule { font-weight: 500; }
 
-.pliable > section > header > button[aria-expanded] {
-  font-size: 16.5px;
-  font-weight: 650;
-  letter-spacing: -0.01em;
-  margin: -8px;
-}
-
-/* `.e-more` : un lien vert, mais une cible de 44 px. */
-.saisir {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 4px;
-  border: none;
-  background: none;
-  color: var(--green);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.saisir:focus-visible, .replie:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
-
-.liste { list-style: none; margin: 8px 0 0; padding: 0; }
-
-.liste li + li .ligne { border-top: 1px solid var(--line); }
-
-/* `.e-li` : une ligne entière est la porte de son dossier. */
+/* Une ligne entière est la porte de son dossier. */
 .ligne {
   display: flex;
   align-items: center;
   gap: 12px;
   width: 100%;
-  min-height: 58px;
-  padding: 10px 0;
+  min-height: 60px;
+  padding: 7px 10px;
   border: none;
-  border-radius: 0;
+  border-radius: 14px;
   background: none;
   color: var(--text);
   font: inherit;
@@ -262,55 +151,21 @@
   cursor: pointer;
 }
 
-.ligne:hover .intitule { color: var(--green); }
-.ligne:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 10px; }
+.ligne:hover { background: var(--tint-2); }
+.ligne:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
+.fleche { flex: 0 0 auto; color: var(--muted-2); font-size: 18px; }
 
 /* Le dossier ouvert à droite, au bureau : sa ligne le dit. */
-.ligneOuverte .intitule { color: var(--green); }
-
-/* `.e-date` : 62 × 50, le jour en Mono, le mois en capitales. */
-.date {
-  flex: 0 0 62px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  height: 50px;
-  border-radius: 14px;
-  background: var(--tint-2);
-  font-family: var(--mono);
-  font-size: 17px;
-  font-weight: 600;
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-}
-
-.date sup { font-size: 10px; }
-
-.date small {
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted-2);
-}
-
-.dateCeMois { background: var(--amber-soft); color: var(--chip-warn); }
-.dateCeMois small { color: var(--chip-warn); }
+.ligneOuverte { background: var(--tint-2); box-shadow: inset 3px 0 0 var(--green); }
 
 .intitule {
   flex: 1 1 auto;
   min-width: 0;
-  font-weight: 500;
+  font-weight: 600;
   font-size: 15px;
   line-height: 1.35;
 }
 
-/* Le détail n'est jamais tronqué. Il tenait en deux lignes, « le reste dans
-   le dossier » : à 390 px, le contrôle visuel du lot 30 a lu « Le client la
-   demande datée d… » et « CA3 de mai 2026, au titre de ce seul mois… » — une
-   phrase coupée au milieu ne dit plus rien, et c'est la règle déjà tenue par
-   « À faire » du Pilote (contexte jamais tronqué). */
 .intitule small {
   display: block;
   margin-top: 2px;
@@ -319,35 +174,7 @@
   color: var(--muted);
 }
 
-.droite {
-  flex: 0 0 auto;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 5px;
-}
-
 .montant { font-family: var(--mono); font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
-
-/* Au téléphone, une ligne sans montant ne montre que sa pastille (maquette). */
-.sansMontant { display: none; }
-.pastilleLongue { display: none; }
-
-/* `.ob-replie` : « Voir les 4 faites cette année ». */
-.replie {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  margin-top: 4px;
-  padding: 0;
-  border: none;
-  background: none;
-  color: var(--green);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-}
 
 .alerte {
   margin: 12px 0 0;
@@ -361,39 +188,28 @@
 .alerte strong { color: var(--chip-warn); }
 
 @media (min-width: 761px) {
-  .pliable > section { padding: 22px 24px; }
-  .sansMontant { display: inline; }
-  .pastilleLongue { display: inline-flex; }
-  .pastilleCourte { display: none; }
+  .ligne { min-height: 68px; }
 }
 
 /* ── La rangée : la liste, et le dossier à droite au bureau ─────────────── */
 
 .rangee { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 
-.colonneDossier { display: flex; flex-direction: column; }
-
 /* ── Le dossier ─────────────────────────────────────────────────────────── */
 
 .dossier { display: flex; flex-direction: column; gap: 12px; min-width: 0; flex: 1 1 auto; }
+
+/* Dans le volet, le titre passait sous le filet de la poignée. */
+.enVolet { padding-top: 12px; }
 
 .dossier .entete { margin-bottom: 0; align-items: flex-start; }
 
 /* Le titre visible du volet (`.ob-panneau h2`) : le dialogue a le sien. */
 .titrePanneau { margin: 0; font-size: 18px; font-weight: 650; letter-spacing: -0.01em; color: var(--text); }
 
-/* `.e-lab` : étiquette en capitales Mono. */
-.etiquette {
-  margin-top: 6px;
-  font-family: var(--mono);
-  font-size: 12px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--muted-2);
-}
-
 /* `.e-num` : la valeur à reporter, en Mono 30 px. */
 .grandChiffre {
+  margin: 0;
   font-family: var(--mono);
   font-size: 30px;
   line-height: 1.15;
@@ -430,24 +246,47 @@
   font-size: 13px;
 }
 
-/* `.e-foot` : ce qui part, et quand — poussé au bas de la colonne. */
-.pied {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px 16px;
-  /* Juste sous ce qu'il résume, pas en bas de la colonne : étirée à la
-     hauteur de la liste voisine, la carte du dossier CFE laissait ≈ 900 px de
-     vide avant « Montant de l'avis » (contrôle du lot 30). */
-  margin-top: 4px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
+/* Les trois pas d'une déclaration : recopier, vérifier, noter. */
+.etapes { list-style: none; margin: 4px 0 0; padding: 0; counter-reset: pas; }
+.etapes > li { position: relative; padding: 0 0 16px 40px; counter-increment: pas; }
+.etapes > li:last-child { padding-bottom: 0; }
+.etapes > li::before {
+  content: counter(pas);
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--line-2);
+  background: var(--tint-2);
+  font: 600 13px/1 var(--mono);
 }
+.etapes > li:not(:last-child)::after { content: ''; position: absolute; left: 13px; top: 30px; bottom: 4px; border-left: 1px solid var(--line-2); }
+.aRecopier { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 10px; }
+.etapes > li > p + div { margin-top: 4px; }
+.valeur { font-family: var(--mono); font-size: 24px; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
-.piedMontant { font-family: var(--mono); font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.detail summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  list-style: none;
+  color: var(--green);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.detail summary:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 6px; }
+
+/* Ce que FREEL demande : un débit du relevé qui ressemble à ce paiement. */
+.question { padding: 14px 16px; border-radius: 14px; background: var(--amber-soft); font-size: 14.5px; line-height: 1.45; }
+.question p { margin: 0 0 10px; }
 
 .lienVert {
+  align-self: flex-start;
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -482,18 +321,13 @@
 
 .appel { display: flex; flex-direction: column; gap: 8px; padding-bottom: 8px; }
 
-.formulairePlein { flex: 1 1 100%; min-width: 0; }
-
 @media (min-width: 761px) {
   .rangee { flex-direction: row; align-items: stretch; gap: 20px; }
-  .rangee > :first-child { flex: 8 1 0; min-width: 0; }
-  .colonneDossier { flex: 5 1 0; min-width: 0; }
+  .rangee > * { flex: 1 1 0; min-width: 0; }
 }
 
-/* ── Pièces à fournir ───────────────────────────────────────────────────── */
+/* ── Pièces pour tes clients ────────────────────────────────────────────── */
 
-/* Une liste au téléphone (`.ob-pieces`), une grille de quatre au bureau
-   (`.e-grid4`). */
 .pieces { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 
 .piece { min-width: 0; border-top: 1px solid var(--line); }
@@ -524,60 +358,84 @@
 
 .pieceNom small { display: block; margin-top: 3px; font-weight: 400; font-size: 12.5px; color: var(--muted); }
 
-@media (min-width: 761px) {
-  .pieces { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-  .piece {
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    background: var(--tint-2);
-  }
-  .piece:first-child { border-top: 1px solid var(--line); }
-  .piece:has(> span) { padding: 16px; }
-  /* `.e-piece` : le nom, puis la pastille dessous, calée à gauche. */
-  .pieceBouton {
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: flex-start;
-    height: 100%;
-    padding: 16px;
-  }
-  .pieceNom small { font-size: 13px; }
+/* ── Le calendrier ──────────────────────────────────────────────────────── */
+
+.grille, .grilleTelephone { list-style: none; margin: 8px 0 0; padding: 0; display: grid; }
+.grille { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3px; }
+.mois { min-width: 0; min-height: 170px; padding: 8px 2px; border-radius: 14px; }
+.mois.moisCourant { background: var(--tint-2); }
+
+.nomMois {
+  display: block;
+  margin-bottom: 8px;
+  text-align: center;
+  font: 500 12px var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted-2);
 }
+.moisCourant .nomMois { color: var(--text); font-weight: 700; }
 
-/* ── Les registres, en pied d'écran ─────────────────────────────────────── */
-
-/* « Registres : livre des recettes · TVA · DES », centré, discret : ce sont
-   des registres qu'on tient, pas des choses à faire. */
-.registres {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0 4px;
-  margin: 14px 0 0;
-  font-size: 13.5px;
-  color: var(--muted);
-}
-
-.registre {
-  display: inline-flex;
-  align-items: center;
+/* Plein : fait. Tirets : prévu. L'écart se voit sans la couleur. */
+.case {
+  display: block;
+  width: 100%;
   min-height: 44px;
-  padding: 0 2px;
-  border: none;
-  background: none;
-  color: var(--green);
+  margin-bottom: 6px;
+  padding: 5px 4px;
+  border: 1.5px solid transparent;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--teinte) 17%, var(--card-a));
+  color: var(--text);
   font: inherit;
-  font-weight: 600;
+  font-size: 12px;
+  line-height: 1.3;
+  text-align: left;
+  overflow-wrap: anywhere;
   cursor: pointer;
 }
+.nomCase { display: block; margin-right: -3px; font-weight: 600; font-size: 11.8px; letter-spacing: -0.03em; }
+.montantCase { font-family: var(--mono); font-weight: 500; font-variant-numeric: tabular-nums; }
+.case_a_venir, .case_en_cours { border: 1.5px dashed color-mix(in srgb, var(--teinte) 70%, var(--card-a)); background: none; }
+.case_a_faire { border-color: var(--amber); background: var(--amber-soft); }
+.case_en_retard { border-color: var(--red); background: var(--red-soft); }
+.case_non_suivi { border: 1.5px dotted var(--muted-2); background: none; color: var(--muted); }
+.case:hover, .caseChoisie { box-shadow: 0 0 0 2px var(--text); }
+.case:focus-visible, .touche:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 
-.registre:hover { text-decoration: underline; }
-.registre:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 6px; }
+/* Au téléphone : deux rangs de six mois, un signe par démarche. */
+.grilleTelephone { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+.touche {
+  display: flex;
+  flex-flow: row wrap;
+  justify-content: center;
+  align-content: flex-start;
+  width: 100%;
+  min-height: 58px;
+  height: 100%;
+  padding: 5px 0;
+  border: none;
+  border-radius: 9px;
+  background: none;
+  cursor: pointer;
+}
+.touche .nomMois { flex: 1 0 100%; margin-bottom: 4px; letter-spacing: 0; }
+.touche.moisCourant .nomMois { text-decoration: underline; text-underline-offset: 4px; }
+.toucheOuverte { background: var(--tint-3); }
+.jeton { flex: 0 0 auto; width: 12px; height: 12px; margin: 3px 2px; border-radius: 4px; background: var(--teinte); }
+.jeton_a_venir, .jeton_en_cours { background: none; border: 1.5px dashed var(--teinte); box-sizing: border-box; }
+.jeton_a_faire { background: var(--amber); transform: rotate(45deg) scale(0.8); border-radius: 1px; }
+.jeton_en_retard { background: var(--red); clip-path: polygon(50% 0, 100% 100%, 0 100%); border-radius: 0; }
+.jeton_non_suivi { background: none; border: 1.5px dotted var(--muted-2); box-sizing: border-box; }
+.duMois { margin: 6px -10px 0; }
+.duMois .vide { padding: 14px 10px; }
 
-/* « 6 échéances d’ici décembre », à côté de « + Saisir » (maquette
-   `obligations`, `.e-hint`). */
-.compte { font-size: 13px; color: var(--muted); white-space: nowrap; }
-/* Au téléphone, le compte coupait le titre de la carte en « À fai… » (second
-   contrôle du lot 30) : le titre passe avant, le compte se tait. */
-@media (max-width: 760px) { .compte { display: none; } }
+.pied { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; }
+.pied > div { margin-bottom: 0; }
+.legende { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; font-size: 13px; color: var(--muted); }
+
+/* ── En pied : deux portes ──────────────────────────────────────────────── */
+
+.portes { display: grid; padding: 4px 8px; }
+.portes .intitule { font-weight: 500; }
+@media (min-width: 761px) { .portes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; padding: 4px 14px; } }

@@ -161,7 +161,7 @@ describe('la démonstration, au 10 juin 2026', () => {
     expect(plafond).toMatch(/◇ encore 82 jours facturables après le signé/u);
     /* Lot 78 : la marge se dit au 31 décembre d'abord, comme dans l'Analyse
        (83 600 − 42 090 € projetés), l'encaissé à ce jour dessous. */
-    expect(plafond).toMatch(/Marge prévue au 31 décembre\s?: 41\s510\s€, avec ce qui est émis et signé\s?; 60\s880\s€ sur l’encaissé à ce jour/u);
+    expect(plafond).toMatch(/Marge prévue au 31 décembre\s?: 41\s510\s€\s?; 60\s880\s€ sur l’encaissé à ce jour/u);
   });
 });
 

@@ -185,7 +185,9 @@ export function adresseDuSujet(id: string, ecran: string, donnees: SujetATraiter
     const cle = id.startsWith('echeance-') ? id.slice('echeance-'.length)
       : id === 'periodes-a-declarer' && typeof donnees['periode'] === 'string' ? `urssaf-${donnees['periode']}`
         : id === 'des-en-retard' && typeof donnees['depuis'] === 'string' ? `des-${donnees['depuis']}`
-          : id === 'livre-recettes-incomplet' ? 'livre' : null;
+          : id === 'aucune-echeance' ? 'saisir'
+          : id === 'paiement-urssaf-sans-periode' ? `saisie-${String(donnees['echeance'])}`
+            : id === 'livre-recettes-incomplet' ? 'livre' : null;
     if (cle !== null) return `#/obligations/${encodeURIComponent(cle)}`;
   }
   return `#/${ecran}`;

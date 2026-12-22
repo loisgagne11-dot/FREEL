@@ -25,7 +25,7 @@ import {
   type Obligation, dateDeLEtape, demandeUnGeste, estPrevue, etapePrincipale, obligationsATraiter
 } from '../domain/calculs/obligations';
 import type { Faits, Recette } from './schema';
-import { montantDeclaration, obligationsEntre, preneursDeServices } from './selecteurs.obligations';
+import { montantDeclaration, obligationsEntre, paiementsSansPeriode, preneursDeServices } from './selecteurs.obligations';
 import { FORMULE_PAR_DEFAUT, echeanceDe } from '../domain/calculs/delaiPaiement';
 import { finAnnoncee } from '../domain/calculs/carnetDeCommandes.echeance';
 import { lignesDeFacturation } from './selecteurs.lignes';
@@ -94,6 +94,9 @@ export function entreeATraiter(
       echeanceLe: echeance(r)
     })),
     echeancesSaisies: faits.echeances.length,
+    paiementsSansPeriode: paiementsSansPeriode(faits).map((e) => ({
+      id: e.id, montant: e.montantPaye ?? e.montant, payeeLe: e.payeeLe as DateISO
+    })),
     periodesUrssaf: periodesUrssafEffectives(faits),
     foyerIncomplet: foyerIncompletAuBareme(faits, maintenant, provisionIrDe(faits, maintenant), soldeImpotPrecedentDe(faits, maintenant)),
     debutActiviteLe: faits.entreprise.debutActivite,

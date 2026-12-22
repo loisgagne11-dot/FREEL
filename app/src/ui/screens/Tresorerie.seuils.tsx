@@ -9,6 +9,7 @@ import { AnneauSeuil } from '../components/AnneauSeuil';
 import { Montant } from '../components/Montant';
 import { eur } from '../format';
 import { jourMoisAnnee, moisEtAnnee } from './Tresorerie.lecture';
+import { AvecInfo } from '../components/Intitule';
 import tr from './Tresorerie.module.css';
 
 /**
@@ -64,7 +65,12 @@ export function CarteSeuils() {
   return (
     <section className={tr.carte} aria-labelledby="t-seuils">
       <div className={tr.entete}>
+        <AvecInfo libelle="Ce que comptent ces marges" info={<>
+            La marge prévue compte ce qui est émis et signé, en plus de l’encaissé.
+            {pourquoiLaTva(assujettissementTva)}
+          </>}>
         <h2 id="t-seuils" className={tr.titreCarte}>Tes seuils de l’année</h2>
+      </AvecInfo>
         {/* Ils courent sur l'année civile, sur l'encaissé : ce ne sont pas des
             échéances qui reviennent chaque mois. */}
         <p className={tr.indication}>{s.annee}, sur l’encaissé · {ecoulee}&nbsp;% de l’année écoulée</p>
@@ -107,8 +113,7 @@ function Seuil(
           {franchi
             ? <span className={tr.alerte}>▲ Seuil franchi</span>
             : margePrevue > 0
-              ? <>Marge prévue au 31 décembre&nbsp;: <strong className={tr.marge}><Montant>{eur(margePrevue)}</Montant></strong>, avec ce qui est
-                émis et signé&nbsp;; <Montant>{eur(l.seuil - l.encaisse)}</Montant> sur l’encaissé à ce jour.</>
+              ? <>Marge prévue au 31 décembre&nbsp;: <strong className={tr.marge}><Montant>{eur(margePrevue)}</Montant></strong>&nbsp;; <Montant>{eur(l.seuil - l.encaisse)}</Montant> sur l’encaissé à ce jour.</>
               : <>Il reste <Montant>{eur(l.seuil - l.encaisse)}</Montant> avant le seuil, sur l’encaissé.</>}
         </p>
         {!franchi && (
@@ -147,6 +152,19 @@ function Seuil(
   );
 }
 
+/** Pourquoi la TVA est due, ou le sera : la raison derrière le « i », l'état sous les anneaux. */
+function pourquoiLaTva(a: Parameters<typeof Redevabilite>[0]['a']): string {
+  if (a.statut === 'refuse' || a.valeur.cas === 'sous_franchise') return '';
+  if (a.valeur.cas === 'perte_franchise') {
+    return ' Franchise perdue : l’encaissé de l’année a dépassé la franchise simple, sans atteindre le seuil majoré.';
+  }
+  return a.valeur.motif === 'annee_precedente'
+    ? ' TVA due : l’encaissé de l’an dernier avait déjà dépassé la franchise, cette année n’en a jamais eu.'
+    : ' TVA due : un encaissement a fait franchir le seuil majoré. Depuis 2025, la franchise cesse à la date '
+      + 'du dépassement, plus au premier du mois (CGI 293 B, III) ; tes prestations de ce mois-là la portent, '
+      + 'celles d’avant non.';
+}
+
 /**
  * Depuis quand collecter : le CA de l'an passé compris. Les anneaux ne
  * regardent que l'année en cours — un encaissement de décembre dernier qui a
@@ -159,19 +177,13 @@ function Redevabilite({ a }: { readonly a: ReturnType<typeof seuilsDeLAnnee>['se
   if (etat.cas === 'perte_franchise') {
     return (
       <p className={tr.sousTitre}>
-        <span className={tr.attention}>◇ Franchise perdue à compter du 1ᵉʳ {mois}</span> — l’encaissé de
-        l’année a dépassé la franchise simple, sans atteindre le seuil majoré.
+        <span className={tr.attention}>◇ Franchise perdue à compter du 1ᵉʳ {mois}</span>
       </p>
     );
   }
   return (
     <p className={tr.sousTitre}>
-      <span className={tr.alerte}>▲ Redevable de la TVA depuis le {jourMoisAnnee(etat.depuisLe)}</span> —{' '}
-      {etat.motif === 'annee_precedente'
-        ? 'l’encaissé de l’an dernier avait déjà dépassé la franchise : cette année n’en a jamais eu.'
-        : 'l’encaissement de ce jour a fait franchir le seuil majoré. Depuis 2025, la franchise cesse '
-          + 'à la date du dépassement, plus au premier du mois (CGI 293 B, III) ; tes prestations '
-          + 'de ce mois-là la portent, celles d’avant non.'}
+      <span className={tr.alerte}>▲ Redevable de la TVA depuis le {jourMoisAnnee(etat.depuisLe)}</span>
     </p>
   );
 }

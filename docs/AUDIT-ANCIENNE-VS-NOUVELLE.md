@@ -1177,6 +1177,12 @@ Fonction nouvelle : l'ancienne application ne disait pas à un micro-BNC ce que 
 | Le versable d'un mois, impôt compris | 🟢 corrigé | L'ancienne capacité s'arrêtait avant l'impôt |
 | Encaissé et réalisé en cumul | 🟢 nouveau | Avec l'attendu en pointillé : remplace la courbe « prévu et encaissé » de `mouvements.html`, 5, dont la ligne est retirée (propriétaire, 22/12) |
 
+## 22/12 — Lot 86 : le texte derrière un « i »
+
+| Fonction | État | Note |
+|---|---|---|
+| Explications des écrans | 🟢 gardé | Aucune retirée : au clic, au clavier, et lues par un lecteur d'écran. À l'impression de la Synthèse, elles s'écrivent en clair |
+
 ## 22/12 — Lot 87 : le Pilote, un seul montant à te verser
 
 | Fonction | État | Note |
@@ -1193,3 +1199,16 @@ Fonction nouvelle : l'ancienne application ne disait pas à un micro-BNC ce que 
 | Fonction | État | Note |
 |---|---|---|
 | Savoir, dès l'ouverture, que des lignes du relevé attendent une réponse | 🆕 | Un groupe du Pilote, qui mène au relevé ; il ne se comptait qu'à la Trésorerie |
+
+## 22/12 — Lot 89 : Obligations, ce qu'il y a à faire et quand
+
+| Fonction | État | Note |
+|---|---|---|
+| Échéancier de l'année | 🔄 | Un calendrier à un mois par case, au lieu d'une frise par organisme |
+| Déclarer, payer, corriger, supprimer, repasser à payer, annuler une déclaration | 🟢 gardé | Dans le dossier, repris un à un par `Obligations.gestes.test.tsx` |
+| Obligations faites | 🟢 gardé | S'ouvrent depuis le calendrier ; la liste ne garde que ce qui reste |
+| Saisir une échéance, une série, le solde d'un avis | 🟢 gardé | Par « + Nouveau › Échéance » |
+| Reste à payer en tête de la liste repliée | ⚠️ retiré | Le dû se lit au Pilote et à la Trésorerie : pas de redite |
+| Fichier de calendrier | 🟢 gardé | « Mettre dans mon agenda » |
+| Dire de quelle période est un paiement URSSAF | 🆕 | À la saisie, sur le relevé, et pour les anciens paiements |
+| Livre des recettes, TVA, DES ; pièces pour les clients | 🟢 gardé | Derrière « Registres » et « Pièces pour tes clients » |

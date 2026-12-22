@@ -62,7 +62,38 @@ export interface PeriodeDeclaree {
  * Le filtre sur la nature n'est pas une précaution : une DES de mai déposée
  * ferait sinon basculer les cotisations de mai hors du volet « à
  * provisionner », sans qu'aucune déclaration URSSAF n'ait été faite.
+ *
+ * UN APPEL PAYÉ VAUT DÉCLARATION (lot 89). L'Urssaf ne prélève un
+ * micro-entrepreneur que sur ce qu'il a déclaré. Un paiement du T3 noté sans
+ * passer par « C'est déclaré » laissait pourtant le T3 « à provisionner » :
+ * 4 598 € partis du compte, et 4 598 € encore retenus — le disponible trop bas
+ * de tout le trimestre. Lu ici plutôt qu'écrit au moment de payer : le paiement
+ * se note par cinq chemins (dossier, saisie, relevé, classement seul, série), et
+ * défaire l'un d'eux aurait dû défaire la marque. Un paiement d'avance, avant
+ * la fin de la période, ne la déclare pas : des recettes peuvent encore y entrer.
  */
-export function moisDeclares(declarees: readonly PeriodeDeclaree[]): readonly Mois[] {
-  return declarees.filter((p) => p.nature === 'urssaf').map((p) => p.periode as Mois);
+export function moisDeclares(
+  declarees: readonly PeriodeDeclaree[], echeances: readonly AppelPaye[]
+): readonly Mois[] {
+  const mois = new Set(declarees.filter((p) => p.nature === 'urssaf').map((p) => p.periode as Mois));
+  for (const e of echeances) {
+    if (e.nature !== 'urssaf' || e.payeeLe === null || e.periode == null) continue;
+    const couverts = moisDUnePeriode(e.periode);
+    if ((couverts.at(-1) as string) < e.payeeLe.slice(0, 7)) couverts.forEach((m) => mois.add(m));
+  }
+  return [...mois];
+}
+
+/** Ce que la règle ci-dessus lit d'une échéance. */
+export interface AppelPaye {
+  readonly nature: string;
+  readonly payeeLe: DateISO | null;
+  readonly periode?: string | null;
+}
+
+/** Les mois d'un identifiant de période, `AAAA-MM` ou `AAAA-Tn`. */
+function moisDUnePeriode(id: string): readonly Mois[] {
+  if (!/-T[1-4]$/u.test(id)) return [id as Mois];
+  const premier = (Number(id.slice(6)) - 1) * 3 + 1;
+  return [0, 1, 2].map((k) => `${id.slice(0, 4)}-${String(premier + k).padStart(2, '0')}` as Mois);
 }

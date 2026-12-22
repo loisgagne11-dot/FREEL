@@ -141,9 +141,11 @@ export function Releve() {
         <p role="status">
           {ecart.ecart === 0
             ? <>Du {dateCourte(ecart.du)} au {dateCourte(ecart.au)}, ta banque et tes faits tombent d’accord : <Montant>{eur(ecart.banque)}</Montant> de mouvement.</>
-            : <>Du {dateCourte(ecart.du)} au {dateCourte(ecart.au)}, ta banque a bougé de <Montant>{eur(ecart.banque)}</Montant> et tes
-              faits de <Montant>{eur(ecart.faits)}</Montant> : écart de <Montant>{eur(ecart.ecart)}</Montant>. Une opération
-              à traiter ou une saisie absente du relevé l’explique souvent.</>}
+            : <>Du {dateCourte(ecart.du)} au {dateCourte(ecart.au)}&nbsp;: écart de <Montant>{eur(ecart.ecart)}</Montant> entre ta banque
+              (<Montant>{eur(ecart.banque)}</Montant>) et tes faits (<Montant>{eur(ecart.faits)}</Montant>).
+              <Info libelle="D’où vient souvent cet écart">
+                Une opération à traiter, ou une saisie absente du relevé.
+              </Info></>}
         </p>
       )}
 
@@ -270,8 +272,12 @@ export function Releve() {
             aide={<Info libelle="Ce qui se classe seul, et ce que FREEL demande">
                   À l’import, FREEL compare chaque ligne à ce qu’il attend&nbsp;: tes
                   échéances, tes encaissements, tes règles. Elle se classe seule
-                  avec deux signes à la fois, et s’annule d’un geste. Une seule
-                  correspondance ne fait pas une certitude&nbsp;: FREEL te demande.
+                  avec deux signes à la fois — le montant au centime, et la date de
+                  l’échéance ou une règle que tu as posée —, et s’annule d’un geste.
+                  Un seul signe ne fait pas une certitude&nbsp;: FREEL te demande. Ta
+                  réponse devient une règle quand le même libellé revient au même
+                  montant&nbsp;; tes règles se relisent et s’effacent dans Réglages,
+                  Trésorerie & versements.
                   {' '}Une opération qu’aucune écriture ne porte se classe de
                   deux façons. « Sans contrepartie »&nbsp;: l’argent a bien
                   bougé — des frais bancaires, un remboursement — et elle

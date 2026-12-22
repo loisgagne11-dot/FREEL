@@ -26,6 +26,7 @@ Donc : **les couleurs ne changent pas, le dessin change.**
 | `direction/tresorerie.html` | Trésorerie | `tresorerie-calme.png` |
 | `direction/obligations.html` | Obligations | `obligations-calme.png` |
 | `direction/obligations-telephone.html` | Obligations à 390 px, un dossier en volet, une pièce modifiée (validée le 17/11, ses écarts appliqués au bureau) | `obligations-telephone-calme.png` |
+| `direction/obligations-a-faire.html` | Obligations, refaite le 22/12 : ce qui est à faire par urgence et son dossier en trois pas, le calendrier d’une année (un mois par colonne, le prévu en tirets), les pièces et les registres au clic ; au bureau et à 390 px, où un bouton « À faire / Calendrier » ne montre qu’une vue à la fois. **Validée par le propriétaire le 22/12**, à cette condition. Un paiement URSSAF y demande toujours son trimestre | `obligations-a-faire-calme.png` |
 | `direction/activite.html` | Activité — missions et carnet | `activite-calme.png` |
 | `direction/pilote-telephone.html` | Pilote à 390 px | `pilote-telephone-calme.png` |
 | `direction/pilote-un-montant.html` | Pilote, bureau et 390 px, un seul montant à te verser : ta part sur la facture reçue (décision 41), l’impôt pris au simulateur comme dans l’Analyse, le détail au clic. **Validée par le propriétaire le 22/12** (« ok je valide en l'etat »), codée le même jour (décision 43). Remplace `pilote-telephone.html` et la page du lot 74. Au téléphone, la Synthèse passe dans « Ton année » | `pilote-un-montant-calme.png` |
@@ -134,7 +135,16 @@ chaque matin sans l'apprendre fatigue l'œil et cache les chiffres.
   seul : c'est `Info.tsx`, qui existe déjà.
 - Une alerte ne se cache jamais derrière un « i », et un total retombe juste sans
   avoir à l'ouvrir.
-- Les autres écrans y passent dans un lot à part, une fois la planche validée.
+- **Dans un formulaire ou une ligne de réglage, l'unité est le champ** : son
+  explication longue va derrière un « i » à droite de l'étiquette (`Champ`,
+  `Intitule`). Une aide de 70 caractères ou moins reste sous le champ.
+- Le « i » est à côté du titre, jamais dedans (`AvecInfo`) : dedans, il en change
+  le nom pour un lecteur d'écran ; dans une étiquette, son clic activerait le champ.
+- Le sous-titre qui explique un écran passe derrière le « i » de son titre
+  (`Greet`, `aide`).
+- Un document imprimé n'a rien à ouvrir : ses « i » s'effacent, leurs textes
+  s'impriment.
+- Appliqué partout au lot 86, sauf au Pilote, qui attend sa planche.
 
 ## Téléphone (décision 19)
 

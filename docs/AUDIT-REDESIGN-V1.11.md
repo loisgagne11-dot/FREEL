@@ -2274,6 +2274,13 @@ Notes pour le prochain contrôleur : la scène `tvaFixee` (et `declarerRefus`) t
 | Tes journées | L'encaissé toujours, le réalisé d'un bouton, le cumul d'un autre ; cinq lignes à droite | idem |
 | Volet « CA du mois, prévu » | La carte repliable « gardée hors maquette » (lot 50) trouve sa place : le prévu en tête, le retenu en face | idem |
 
+## 22/12 — Lot 86, le texte derrière un « i »
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Factures, Trésorerie, Obligations, Achats, Simulateurs, Réglages, Synthèse, et Activité hors Analyse | L'explication de l'écran, de la carte ou du champ passe derrière un « i » ; chiffres, états, alertes et gestes restent | Règle « Le texte derrière un « i » » de `DIRECTION-VISUELLE.md`, demandée pour tous les écrans ; écart : un « i » par champ dans un formulaire |
+| Pilote | Rien : il attend sa planche (#436) | — |
+
 ## 22/12 — Lot 87, le Pilote, un seul montant à te verser
 
 | Écran | Ce qui change à l'écran | Maquette |
@@ -2293,3 +2300,16 @@ Captures Calme et Nuit, 1 440 et 390 px, relues ; scènes : compte trop bas, dé
 |---|---|---|
 | Pilote › À faire | Un groupe « Ton relevé » : le nombre de questions, trois lignes au plus avec leur montant, « Répondre » vers le relevé. Au téléphone, une ligne sous les deux urgences. Rien quand tout est rapproché | `pilote-releve-a-trancher.html` (validée le 22/12) ; écart : les centimes sont toujours écrits, comme au relevé |
 | Pilote, barres et soustractions | Du plus grand montant au plus petit, demandé pour tous les écrans | — |
+
+## 22/12 — Lot 89, Obligations, ce qu'il y a à faire et quand
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Obligations, bureau | La liste « À faire » et le dossier côte à côte, le calendrier de l'année dessous, deux portes en pied. La frise à cinq lignes, « À faire et à venir » et les cartes de pièces partent | `obligations-a-faire.html` ; écart voulu : la TVA 2026 en « ◇ », la planche écrivait un montant que les factures sans TVA connue ne permettent pas |
+| Obligations, 390 px | Un bouton « À faire / Calendrier », une vue à la fois ; le calendrier tient en deux rangées de six mois, celui qu'on touche s'écrit dessous | idem, avec la demande du 22/12 |
+| Dossier URSSAF | Trois pas : le montant à recopier et le lien du site, ce qu'il demande de payer, la date | idem |
+| Autres dossiers | Le nom et l'état, le montant, une phrase, un geste ; les sources derrière un « i » | idem |
+| Saisir une échéance | Période obligatoire pour l'URSSAF, « Déjà payée le » ; par « + Nouveau » | idem |
+| Relevé | Les autres périodes proposées à côté de la probable | — |
+
+Captures Calme et Nuit, 1 440 et 390 px, relues ; scènes : trimestre déclaré, CA12, acompte, CFE.

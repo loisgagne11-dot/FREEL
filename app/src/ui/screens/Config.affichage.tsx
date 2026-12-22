@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import { raccourcisActifs, reglerRaccourcis } from '../raccourcis';
+import { AvecInfo } from '../components/Intitule';
 import { type Theme, appliquerTheme, lireTheme, themesDisponibles } from '../theme';
 import { useTelephone } from '../useTelephone';
 import { useConfidentialite } from '../useConfidentialite';
@@ -79,8 +80,16 @@ export function Affichage() {
       </section>
 
       <section className={styles.carte} aria-label="Montants">
+        {/* Ce que le mode fait vraiment : un flou, que le survol lève le temps
+            de lire. Promettre « des points » ou « illisible » ferait croire à
+            une protection qu'un passage de souris défait. */}
         <div className={styles.interrupteur}>
-          <label htmlFor={`${id}-montants`}>Masquer les montants</label>
+          <AvecInfo libelle="Ce que fait « Masquer les montants »" info={<span id={`${id}-montants-aide`}>
+            Pour ouvrir l’application dans un lieu public ou partager ton écran&nbsp;: les
+            montants se floutent, et le survol de l’un d’eux le rend lisible le temps de le lire.
+          </span>}>
+            <label htmlFor={`${id}-montants`}>Masquer les montants</label>
+          </AvecInfo>
           <input
             id={`${id}-montants`}
             type="checkbox"
@@ -90,13 +99,6 @@ export function Affichage() {
             aria-describedby={`${id}-montants-aide`}
           />
         </div>
-        {/* Ce que le mode fait vraiment : un flou, que le survol lève le temps
-            de lire. Promettre « des points » ou « illisible » ferait croire à
-            une protection qu'un passage de souris défait. */}
-        <p id={`${id}-montants-aide`} className={styles.aide}>
-          Pour ouvrir l’application dans un lieu public ou partager ton écran&nbsp;: les
-          montants se floutent, et le survol de l’un d’eux le rend lisible le temps de le lire.
-        </p>
       </section>
 
       {/* Au téléphone, pas d'interrupteur : les raccourcis y sont coupés
@@ -104,7 +106,14 @@ export function Affichage() {
       {!telephone && (
         <section className={styles.carte} aria-label="Raccourcis clavier">
           <div className={styles.interrupteur}>
-            <label htmlFor={`${id}-raccourcis`}>Raccourcis clavier</label>
+            {/* Pourquoi on les couperait, dit à qui en a besoin : un raccourci
+                d'une lettre se déclenche tout seul chez qui dicte (WCAG 2.1.4). */}
+            <AvecInfo libelle="Ce que font les raccourcis clavier" info={<span id={`${id}-raccourcis-aide`}>
+              Une lettre suffit&nbsp;: <kbd className={affichage.touche}>g</kbd> puis <kbd className={affichage.touche}>f</kbd> ouvre Factures, <kbd className={affichage.touche}>?</kbd> les montre
+              tous. Coupe-les si tu dictes ou si une touche t’échappe.
+            </span>}>
+              <label htmlFor={`${id}-raccourcis`}>Raccourcis clavier</label>
+            </AvecInfo>
             <input
               id={`${id}-raccourcis`}
               type="checkbox"
@@ -114,12 +123,6 @@ export function Affichage() {
               aria-describedby={`${id}-raccourcis-aide`}
             />
           </div>
-          {/* Pourquoi on les couperait, dit à qui en a besoin : un raccourci
-              d'une lettre se déclenche tout seul chez qui dicte (WCAG 2.1.4). */}
-          <p id={`${id}-raccourcis-aide`} className={styles.aide}>
-            Une lettre suffit&nbsp;: <kbd className={affichage.touche}>g</kbd> puis <kbd className={affichage.touche}>f</kbd> ouvre Factures, <kbd className={affichage.touche}>?</kbd> les montre
-            tous. Coupe-les si tu dictes ou si une touche t’échappe.
-          </p>
         </section>
       )}
     </>

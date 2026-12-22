@@ -51,12 +51,21 @@ export function DeclarationUrssaf(
   }
   return (
     <div className={classeConteneur}>
-      <Formulaire periode={periode} onFermer={() => setOuvert(false)} />
+      <FormulaireDeclarationUrssaf periode={periode} onFermer={() => setOuvert(false)} />
     </div>
   );
 }
 
-function Formulaire({ periode, onFermer }: { readonly periode: PeriodeUrssaf; readonly onFermer: () => void }) {
+/**
+ * Le formulaire seul. `enPlace` : la troisième étape du dossier d'Obligations,
+ * déjà ouverte à la lecture. Il ne prend alors pas le focus — l'écran le volait
+ * à qui arrivait par une autre commande — et n'a rien à fermer.
+ */
+export function FormulaireDeclarationUrssaf({ periode, onFermer, enPlace = false }: {
+  readonly periode: PeriodeUrssaf;
+  readonly onFermer?: () => void;
+  readonly enPlace?: boolean;
+}) {
   const faits = useFaits((e) => e.faits);
   const signaler = useToast();
   const aujourdhui = dateDuJour();
@@ -70,13 +79,14 @@ function Formulaire({ periode, onFermer }: { readonly periode: PeriodeUrssaf; re
     .filter((e) => e.id !== idAppelDeDeclaration(periode.id));
 
   const [date, setDate] = useState<string>(aujourdhui);
-  const [montant, setMontant] = useState(calcul.statut === 'refuse' ? '' : String(calcul.valeur));
+  const [montant, setMontant] = useState(calcul.statut === 'refuse' ? '' : String(calcul.valeur).replace('.', ','));
   const [erreur, setErreur] = useState<string | null>(null);
 
   useEffect(() => {
+    if (enPlace) return undefined;
     const image = requestAnimationFrame(() => champDate.current?.focus());
     return () => cancelAnimationFrame(image);
-  }, []);
+  }, [enPlace]);
 
   function valider(): void {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
@@ -101,11 +111,11 @@ function Formulaire({ periode, onFermer }: { readonly periode: PeriodeUrssaf; re
         ? `${periode.libelle} déclarée le ${dateCourte(date)} : l’appel de ${eur(euros(valeur))} `
           + `entre dans le dû, à payer le ${dateCourte(periode.limite)}.`
         : `${periode.libelle} déclarée à zéro le ${dateCourte(date)}.`);
-    onFermer();
+    onFermer?.();
   }
 
   return (
-    <div className={`${styles.formulaire} ${styles.enLigne}`}>
+    <div className={`${styles.formulaire} ${enPlace ? styles.enPlace : styles.enLigne}`}>
       <p className={styles.champ}>
         <label className={styles.libelle} htmlFor={`${id}-date`}>Déclarée le</label>
         <input
@@ -129,7 +139,7 @@ function Formulaire({ periode, onFermer }: { readonly periode: PeriodeUrssaf; re
         )
         : (
           <p className={styles.champ}>
-            <label className={styles.libelle} htmlFor={`${id}-montant`}>Pour (€)</label>
+            <label className={styles.libelle} htmlFor={`${id}-montant`}>{enPlace ? 'À payer (€)' : 'Pour (€)'}</label>
             <input
               id={`${id}-montant`}
               inputMode="decimal"
@@ -138,7 +148,7 @@ function Formulaire({ periode, onFermer }: { readonly periode: PeriodeUrssaf; re
               aria-describedby={`${id}-montant-aide`}
               onChange={(e) => setMontant(e.target.value)}
             />
-            <span id={`${id}-montant-aide`} className={styles.aide}>
+            <span id={`${id}-montant-aide`} className={enPlace && calcul.statut !== 'refuse' ? styles.horsEcran : styles.aide}>
               {calcul.statut === 'refuse'
                 ? 'Un taux manque sur la période : recopie le montant que le site de l’URSSAF affiche.'
                 : 'Celui que le site de l’URSSAF a calculé ; corrige-le s’il diffère.'}
@@ -150,13 +160,13 @@ function Formulaire({ periode, onFermer }: { readonly periode: PeriodeUrssaf; re
       {erreur !== null && <p role="alert" className={styles.refus}>{erreur}</p>}
 
       <div className={styles.actions}>
-        <button type="button" className={styles.valider} onClick={valider}>
-          Enregistrer la déclaration
+        <button type="button" className={enPlace ? styles.contour : styles.valider} onClick={valider}>
+          {enPlace ? 'C’est déclaré' : 'Enregistrer la déclaration'}
         </button>
         {/* « Fermer », comme la maquette validée (décision 25) : « Annuler »,
             à côté d'une période déjà déclarée, se lisait « annuler la
             déclaration ». */}
-        <button type="button" className={styles.annuler} onClick={onFermer}>Fermer</button>
+        {onFermer !== undefined && <button type="button" className={styles.annuler} onClick={onFermer}>Fermer</button>}
       </div>
     </div>
   );

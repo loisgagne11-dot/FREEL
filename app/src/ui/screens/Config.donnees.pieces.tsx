@@ -5,6 +5,7 @@ import { ANNEES_CONSERVATION } from '../../domain/bareme/recettes';
 import { ConfirmationSurPlace } from '../components/ConfirmationSurPlace';
 import { useToast } from '../components/Toasts';
 import { dateCourte } from '../format';
+import { Info } from '../components/Info';
 import styles from './Config.module.css';
 
 /**
@@ -35,13 +36,16 @@ export function RangeePiecesSansFait(
   return (
     <li className={styles.rangee}>
       <div className={styles.rangeeTexte}>
-        <span className={styles.rangeeTitre}>Pièces que plus rien ne désigne</span>
-        <span className={styles.rangeeAide}>
-          Ces fichiers ne sont joints à aucune dépense ni recette. Les supprimer est
-          {' '}<strong>définitif</strong>, et ils se conservent {ANNEES_CONSERVATION.valeur}&nbsp;ans au moins&nbsp;:
-          une pièce ne se supprime qu’une fois une archive complète faite ici la
-          contenant — la dernière copie ne disparaît jamais.
+        <span className={styles.rangeeTitre}>
+          Pièces que plus rien ne désigne
+          <Info libelle="Pourquoi archiver avant de supprimer">
+            Ces fichiers ne sont joints à aucune dépense ni recette. Ils se conservent
+            {' '}{ANNEES_CONSERVATION.valeur}&nbsp;ans au moins&nbsp;: une pièce ne se supprime
+            qu’une fois une archive complète faite ici la contenant — la dernière copie ne
+            disparaît jamais.
+          </Info>
         </span>
+        <span className={styles.rangeeAide}>Les supprimer est <strong>définitif</strong>.</span>
         <ul className={styles.pieces}>
           {sansFait.map((m) => {
             const archivee = archivees.get(m.id) === m.empreinte;
