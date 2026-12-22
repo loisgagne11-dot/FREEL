@@ -80,9 +80,7 @@ export function LignesDuReleve({ faits, etat }: { readonly faits: Faits; readonl
         </section>
       )}
       <p role="status" className={styles.note}>
-        {retenu ?? (enHaut.some(estATraiter)
-          ? 'Ta réponse devient une règle quand le même libellé revient au même montant. Tes règles se relisent et s’effacent dans Réglages, Trésorerie & versements.'
-          : '')}
+        {retenu ?? ''}
       </p>
 
       {seules.length > 0 && (
@@ -95,10 +93,6 @@ export function LignesDuReleve({ faits, etat }: { readonly faits: Faits; readonl
               <ul className={styles.liste}>{seules.slice(RECENTES).map(seule)}</ul>
             </details>
           )}
-          <p className={styles.note}>
-            « Sûre » veut dire deux signes à la fois&nbsp;: le montant au centime, et la date de
-            l’échéance ou une règle que tu as posée. Un seul signe&nbsp;: FREEL te demande.
-          </p>
         </section>
       )}
 

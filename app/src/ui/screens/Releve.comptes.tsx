@@ -3,6 +3,7 @@ import { renommerCompte, retirerCompte } from '../../state/ecritures.achats';
 import { LIBELLE_COMPTE_MAX, usageDuCompte, type Compte } from '../../domain/calculs/comptes';
 import type { Faits } from '../../state/schema';
 import { ConfirmationSurPlace } from '../components/ConfirmationSurPlace';
+import { AvecInfo } from '../components/Intitule';
 import styles from './Releve.module.css';
 
 /**
@@ -31,11 +32,12 @@ export function ComptesDuReleve(
   const aRetirer = faits.comptes.find((c) => c.id === compteChoisi) ?? null;
   return (
     <section className={styles.carte} aria-labelledby={`${idCarte}-titre`}>
-      <h2 id={`${idCarte}-titre`} className={styles.titreCarte}>Tes comptes</h2>
-      <p className={styles.vide}>
-        Un nom pour t’y retrouver. Les opérations suivent le compte, pas son nom&nbsp;:
-        renommer ne déplace rien.
-      </p>
+      <AvecInfo libelle="Ce que change le nom d’un compte" info={<>
+          Un nom pour t’y retrouver. Les opérations suivent le compte, pas son nom&nbsp;:
+          renommer ne déplace rien.
+        </>}>
+        <h2 id={`${idCarte}-titre`} className={styles.titreCarte}>Tes comptes</h2>
+      </AvecInfo>
       <ul className={styles.comptes}>
         {faits.comptes.map((c) => <LigneCompte key={c.id} compte={c} faits={faits} />)}
       </ul>

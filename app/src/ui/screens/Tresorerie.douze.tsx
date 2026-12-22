@@ -323,8 +323,7 @@ function CarteDu({ t }: { readonly t: TresorerieDouzeMois }) {
           dû, pas à côté du versement. */}
       {t.impotAMettreDeCote !== null && (
         <p className={tr.indication}>
-          Dont <Montant>{eur(t.impotAMettreDeCote)}</Montant> d’impôt à mettre de côté sur ton compte
-          personnel, d’où il se paie.
+          Dont <Montant>{eur(t.impotAMettreDeCote)}</Montant> d’impôt à mettre de côté sur ton compte personnel.
         </p>
       )}
 

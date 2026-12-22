@@ -72,7 +72,7 @@ export function Tresorerie() {
     <>
       <Greet
         titre="Ton solde n’est pas tout à toi."
-        sousTitre="Ce que tu as, ce que tu dois, ce que tu peux te verser — aujourd’hui et sur douze mois."
+        aide="Ce que tu as, ce que tu dois, ce que tu peux te verser — aujourd’hui et sur douze mois."
       />
 
       <div className={tr.page}>
