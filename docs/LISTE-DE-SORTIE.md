@@ -236,6 +236,8 @@ composant quand on y répond : un test la reprend par son libellé.
 | **Entrées et sorties par nature, et la balance**, par mois ou cumulée | ✅ testé |
 | **Le CA** : encaissé constant, réalisé en option, cumul, k€ sur les barres | ✅ testé |
 | **Les jours à travailler, entiers** | ✅ testé |
+| **Relu par le contrôleur du projet le 22/12**, corrigé : le versement libératoire nommé à part dans le détail d'un mois ; « dont versé » dit sur combien de mois il le sait ; le repère d'un mois sans entrée ; les dépenses des mois à venir au coût réel ; le taux de prélèvement remis dans le volet du bénéfice ; l'anneau muet en mode discret | ✅ testé |
+| Vu et laissé : « X € à classer » compte toute la période et ouvre le dernier mois concerné ; classer ce mois fait passer au précédent | ◻ |
 | Vu et laissé : « À toi sur la facture reçue » (lot 82) compte l'impôt que la facture AJOUTE, le versable l'impôt moyen de l'année. Deux questions, deux nombres : à rapprocher sur la planche du Pilote | ◻ |
 | Vu et laissé : un mois à venir sans facture attendue s'abstient ; il ne se projette pas | ◻ |
 

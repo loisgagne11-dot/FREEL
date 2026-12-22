@@ -65,6 +65,13 @@ export interface CapaciteDuMois {
    * impôt » d'un côté, et de l'autre un versable qui ne retirait pas cet impôt.
    */
   readonly impot: Euros | null;
+  /**
+   * Ce que `charges` contient d'impôt sur le revenu, sous le versement
+   * libératoire. Sans lui, le détail du mois écrivait « Cotisations et CFP
+   * 547 € » quand l'onglet d'à côté disait 468 € sous le même nom, et 79 €
+   * d'impôt à part. `null` au barème.
+   */
+  readonly impotLiberatoire: Euros | null;
   readonly depenses: Euros;
   /**
    * Ce que le mois a dégagé : encaissé − charges − impôt − dépenses.
@@ -94,6 +101,8 @@ export interface EntreeCapacite {
   readonly tauxDeCharges: Resolution<number>;
   /** Le taux moyen de l'impôt au barème sur l'année ; `null` au versement libératoire. */
   readonly tauxDImpot: Resolution<number> | null;
+  /** Le taux du versement libératoire, déjà compris dans `tauxDeCharges` ; `null` au barème. */
+  readonly tauxLiberatoire: number | null;
   /** Ce qu'on s'est versé ce mois-là. Ignoré si le mois est à venir. */
   readonly verse: Euros;
 }
@@ -167,6 +176,7 @@ export function capaciteDuMois(
     encaisse: entree.encaisse,
     charges,
     impot,
+    impotLiberatoire: entree.tauxLiberatoire === null ? null : euros(entree.encaisse * entree.tauxLiberatoire),
     depenses: entree.depenses,
     capacite: euros(entree.encaisse - charges - (impot ?? 0) - entree.depenses),
     verse: nature === 'projete' ? null : entree.verse

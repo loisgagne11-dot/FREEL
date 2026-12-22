@@ -15,14 +15,15 @@ const hypothese = (valeur: number): Resolution<number> => ({
 const refuse: Resolution<number> = { statut: 'refuse', motif: 'barème absent' };
 
 const entree = (m: string, o: Partial<{
-  encaisse: number; depenses: number; verse: number; taux: Resolution<number>; impot: Resolution<number> | null;
+  encaisse: number; depenses: number; verse: number; taux: Resolution<number>; impot: Resolution<number> | null; liberatoire: number;
 }> = {}) => ({
   mois: m as Mois,
   encaisse: euros(o.encaisse ?? 10_000),
   depenses: euros(o.depenses ?? 0),
   verse: euros(o.verse ?? 0),
   tauxDeCharges: o.taux ?? publie(0.246),
-  tauxDImpot: o.impot ?? null
+  tauxDImpot: o.impot ?? null,
+  tauxLiberatoire: o.liberatoire ?? null
 });
 
 /**
@@ -190,5 +191,11 @@ describe('l’impôt au barème', () => {
 
   it('au versement libératoire, il est déjà dans les charges : zéro, pas « non calculé »', () => {
     expect(valeurPubliee(capaciteDuMois(entree('2026-05'), mois('2026-08'))).impot).toBe(0);
+  });
+
+  it('au versement libératoire, sa part se lit à part sans se retirer deux fois', () => {
+    const v = valeurPubliee(capaciteDuMois(entree('2026-05', { liberatoire: 0.022 }), mois('2026-08')));
+    expect(v.impotLiberatoire).toBe(220);
+    expect(v.capacite).toBe(7540);
   });
 });

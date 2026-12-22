@@ -1,13 +1,13 @@
 import { Fragment, useMemo } from 'react';
 import { useFaits } from '../../state/store';
 import { dateDuJour } from '../../state/selecteurs';
-import { type BeneficeNet, beneficeNetDeLaPeriode, resultatParMoisEntier } from '../../state/selecteurs.analyse';
+import { type BeneficeNet, beneficeNetDeLaPeriode, resultatParMoisEntier, tauxDePrelevement } from '../../state/selecteurs.analyse';
 import type { Periode } from '../../state/selecteurs.periode';
 import { type DecompositionDeJournee, journeeFacturee, tauxLegalDuMois } from '../../state/selecteurs.analyse.besoin';
 import {
   type LigneDeCotisations, cfeDeLAnnee, cotisationsMoisParMois, depensesParPoste, detailImpotEntre
 } from '../../state/selecteurs.analyse.detail';
-import type { Mois } from '../../domain/types';
+import type { Mois, Resolution } from '../../domain/types';
 import { Montant } from '../components/Montant';
 import { dateCourte, eur } from '../format';
 import {
@@ -65,7 +65,7 @@ function Contenu({ part, periode }: { readonly part: PartOuverte; readonly perio
   const annee = Number(b.valeur.au.slice(0, 4));
   const exercice = periode.pas === 'exercice';
   switch (part) {
-    case 'benefice': return <DetailBenefice b={b.valeur} />;
+    case 'benefice': return <DetailBenefice b={b.valeur} prelevement={tauxDePrelevement(b)} />;
     case 'cotisations': return <DetailCotisations b={b.valeur} annee={annee} exercice={exercice} />;
     case 'formation': return <DetailFormation b={b.valeur} />;
     case 'impot': return <DetailImpot b={b.valeur} />;
@@ -94,7 +94,7 @@ function Part({ montant, b }: { readonly montant: number; readonly b: BeneficeNe
  * CFP et la CFE, comme avant, en faisait une charge de l'entreprise — et le
  * total n'avait qu'un nom pour deux mesures.
  */
-function DetailBenefice({ b }: { readonly b: BeneficeNet }) {
+function DetailBenefice({ b, prelevement }: { readonly b: BeneficeNet; readonly prelevement: Resolution<number> }) {
   const c = b.composition;
   const faits = useFaits((e) => e.faits);
   const aujourdhui = dateDuJour();
@@ -130,6 +130,7 @@ function DetailBenefice({ b }: { readonly b: BeneficeNet }) {
             : <>Soit <Montant>{eur(entiers.valeur.parMois)}</Montant> par mois {c.impot === null ? 'avant' : 'après'} impôt, sur{' '}
               {entiers.valeur.benefice.mois === 1 ? 'le mois entier' : `les ${entiers.valeur.benefice.mois} mois entiers`}
               {' '}({deMoisAMois(entiers.valeur.benefice.du, entiers.valeur.benefice.au)}).</>}
+        {prelevement.statut !== 'refuse' && <>{' '}{pourcent(prelevement.valeur)} de l’encaissé part en cotisations, CFP, CFE{c.impot === null ? '' : ' et impôt'}.</>}
         {' '}Compté à l’encaissement. Pas ton revenu imposable&nbsp;: celui-là retire un abattement forfaitaire
         au lieu de tes vraies charges.
       </p>

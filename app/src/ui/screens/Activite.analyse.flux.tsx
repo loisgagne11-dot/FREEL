@@ -69,7 +69,8 @@ export function GrapheDesNatures({ flux, cumule, parAn, moisCourant, telephone, 
   const x = (i: number): number => gauche + pas * (i + 0.5);
   // Un seul repère de chaque côté de zéro : les valeurs sont écrites sur les barres.
   const rond = (v: number): number => { const p = 10 ** Math.floor(Math.log10(v)); return Math.floor(v / p) * p; };
-  const reperes = [max, -min].filter((v) => v > 100).map((v, i) => (i === 0 ? rond(v) : -rond(v)));
+  // Le signe se pose avant le tri : après, un mois sans entrée donnait son repère de sortie au-dessus du graphe.
+  const reperes = [...(max > 100 ? [rond(max)] : []), ...(-min > 100 ? [-rond(-min)] : [])];
   const court = (m: Mois): string => (parAn ? m.slice(0, 4) : (n > 6 ? MOIS_LETTRES : MOIS_COURTS)[rangDuMois(m)] ?? '');
   const nom = (m: Mois): string => (parAn ? m.slice(0, 4) : moisSeul(m));
   const points = courbe.flatMap((v, i) => (v === null ? [] : [{ i, v, x: x(i), y: y(v) }]));

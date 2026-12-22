@@ -1,15 +1,17 @@
 import { useId, useMemo } from 'react';
 import { useFaits } from '../../state/store';
-import { dateDuJour } from '../../state/selecteurs';
+import { dateDuJour, vlAu } from '../../state/selecteurs';
 import {
   type BeneficeNet, beneficeNetDeLaPeriode, beneficeNetProjete, comparaisonAnPasse, moisEntre, resultatParMoisEntier
 } from '../../state/selecteurs.analyse';
 import type { Periode } from '../../state/selecteurs.periode';
-import { remunerationDuMois, versementsConnus } from '../../state/selecteurs.flux';
+import { remunerationDuMois } from '../../state/selecteurs.flux';
+import { verseConnuAuMois } from '../../state/selecteurs.remuneration';
 import { euros } from '../../domain/types';
 import { BarreRepartition } from '../components/BarreRepartition';
 import { Montant } from '../components/Montant';
 import { eur } from '../format';
+import { useConfidentialite } from '../useConfidentialite';
 import { centaine, deMoisAMois, entier, jourEtMoisLong, libellePeriode } from './Activite.analyse.lecture';
 import { type CleVolet, type Ouvrir, Phrase, Porte } from './Activite.analyse.pieces';
 import { Info } from '../components/Info';
@@ -50,6 +52,9 @@ function partsDe(b: BeneficeNet): readonly Part[] {
   ];
 }
 
+/** Ce qui est versé, et sur combien de mois on le sait : `null` quand on les connaît tous. */
+interface Verse { readonly montant: number; readonly surMois: number | null }
+
 const partEntiere = (v: number, total: number): string => `${Math.round((v / total) * 100)} %`;
 
 export function OngletReste(
@@ -78,8 +83,18 @@ export function OngletReste(
     const e = resultatParMoisEntier(faits, r.valeur.du, new Date());
     return e.statut === 'refuse' ? null : { montant: e.valeur.parMois, du: e.valeur.benefice.du, au: e.valeur.benefice.au, mois: e.valeur.benefice.mois };
   }, [faits, r, enCours]);
-  const verse = useMemo(() => (r.statut === 'refuse' || !versementsConnus(faits) ? null
-    : moisEntre(r.valeur.du, r.valeur.au).reduce((t, m) => t + remunerationDuMois(faits, m), 0)), [faits, r]);
+  /* Le versé des mois que le relevé ou les saisies couvrent, et combien il en
+     manque : avec un relevé d'octobre à décembre, « 6 000 €, 8 % » se lisait
+     comme le versé de toute l'année. Le mois en cours ne manque jamais : il
+     n'est pas fini. */
+  const verse = useMemo((): Verse | null => {
+    if (r.statut === 'refuse') return null;
+    const mois = moisEntre(r.valeur.du, r.valeur.au);
+    const connus = mois.filter((m) => verseConnuAuMois(faits, m));
+    if (connus.length === 0) return null;
+    const complet = mois.every((m) => connus.includes(m) || m === aujourdhui.slice(0, 7));
+    return { montant: connus.reduce((t, m) => t + remunerationDuMois(faits, m), 0), surMois: complet ? null : connus.length };
+  }, [faits, r, aujourdhui]);
 
   if (r.statut === 'refuse') {
     return (
@@ -92,6 +107,7 @@ export function OngletReste(
   const b = r.valeur;
   const c = b.composition;
   const avantImpot = c.impot === null;
+  const liberatoire = moisEntre(b.du, b.au).every((m) => vlAu(faits, m));
   const annuelReparti = (periode.pas === 'trimestre' || periode.pas === 'mois') && r.statut === 'hypothese';
   const titre = avantImpot ? 'Bénéfice avant impôt' : 'Bénéfice après impôt';
   const quand = periode.pas === 'creation' ? deMoisAMois(b.du, b.au)
@@ -106,7 +122,7 @@ export function OngletReste(
           <Info libelle={`Comprendre le ${titre.toLowerCase()}`}>
             <Phrase>
               Ton chiffre d’affaires encaissé, une fois retirés tes cotisations, tes dépenses, la CFE
-              {avantImpot ? '.' : ' et ton impôt, celui de ton année projetée au simulateur.'}
+              {avantImpot ? '.' : liberatoire ? ' et ton impôt, au versement libératoire.' : ' et ton impôt, celui de ton année projetée au simulateur.'}
             </Phrase>
             {parMois !== null && (
               <Phrase><b>Par mois</b>&nbsp;: la moyenne {parMois.mois === 1 ? 'du mois entier' : `des ${parMois.mois} mois entiers`}, {deMoisAMois(parMois.du, parMois.au)}.</Phrase>
@@ -170,25 +186,29 @@ const signe = (v: number): string => `${v > 0 ? '+' : ''}${eur(v)}`;
 
 function Repartition(
   { b, verse, telephone, volet, onOuvrir, onVersements }: {
-    readonly b: BeneficeNet; readonly verse: number | null; readonly telephone: boolean;
+    readonly b: BeneficeNet; readonly verse: Verse | null; readonly telephone: boolean;
     readonly volet: CleVolet | null; readonly onOuvrir: Ouvrir; readonly onVersements: () => void;
   }
 ) {
+  const [confidentiel] = useConfidentialite();
   const total = b.composition.encaisse;
   const parts = partsDe(b);
   const positives = parts.filter((p) => p.montant !== null && p.montant > 0);
   const anneau = positives.length >= 3 && parts.every((p) => p.montant !== null && p.montant >= 0);
   const nomme = (v: number | null): string => (v === null ? 'non calculé' : eur(v));
-  const phrase = `${eur(total)} encaissés hors taxes : ${parts.map((p) => `${p.nom} ${nomme(p.montant)}`
-    + (p.cle === 'benefice' && verse !== null && verse > 0 ? `, dont ${eur(verse)} versés en rémunération` : '')).join(', ')}`;
+  const sur = verse === null || verse.surMois === null ? '' : `, sur ${verse.surMois} mois connu${verse.surMois > 1 ? 's' : ''}`;
+  // En mode discret, le nom du graphe se lit aussi : il ne dit que les parts, comme les autres graphes.
+  const phrase = confidentiel ? `Répartition de l’encaissé : ${parts.map((p) => p.nom).join(', ')}`
+    : `${eur(total)} encaissés hors taxes : ${parts.map((p) => `${p.nom} ${nomme(p.montant)}`
+    + (p.cle === 'benefice' && verse !== null && verse.montant > 0 ? `, dont ${eur(verse.montant)} versés en rémunération${sur}` : '')).join(', ')}`;
   return (
     <div className={o.duo}>
       {anneau
-        ? <Anneau parts={positives} total={total} verse={verse} telephone={telephone} phrase={phrase} onOuvrir={onOuvrir} onVersements={onVersements} />
+        ? <Anneau parts={positives} total={total} verse={verse?.montant ?? null} telephone={telephone} phrase={phrase} onOuvrir={onOuvrir} onVersements={onVersements} />
         : (
           <div style={{ width: telephone ? '100%' : 216, flex: 'none' }}>
             <BarreRepartition
-              parts={positives.map((p) => ({ cle: p.cle, montant: p.montant ?? 0, teinte: p.teinte, libelle: `${p.nom}, ${nomme(p.montant)}` }))}
+              parts={positives.map((p) => ({ cle: p.cle, montant: p.montant ?? 0, teinte: p.teinte, libelle: confidentiel ? p.nom : `${p.nom}, ${nomme(p.montant)}` }))}
               libelle={phrase} onOuvrir={(cle) => onOuvrir(cle as ClePart)}
             />
           </div>
@@ -203,11 +223,11 @@ function Repartition(
               <em>{p.montant === null ? '' : partEntiere(p.montant, total)}</em>
               <span className={o.chevron} aria-hidden="true">›</span>
             </button>
-            {p.cle === 'benefice' && verse !== null && verse > 0 && (
+            {p.cle === 'benefice' && verse !== null && verse.montant > 0 && (
               <button type="button" className={`${o.porte} ${o.part} ${o.dont}`} onClick={onVersements}>
-                <span className={o.porteNom}>dont versé en rémunération</span>{' '}
-                <b><Montant>{eur(verse)}</Montant></b>{' '}
-                <em>{partEntiere(verse, total)}</em>
+                <span className={o.porteNom}>dont versé en rémunération{sur}</span>{' '}
+                <b><Montant>{eur(verse.montant)}</Montant></b>{' '}
+                <em>{partEntiere(verse.montant, total)}</em>
                 <span className={o.chevron} aria-hidden="true">›</span>
               </button>
             )}
