@@ -92,6 +92,7 @@ function usePreleveesAuReleve(lignes: readonly LigneAFaire[] | null, aTrancher: 
 const AU_BUREAU = 5;
 const RETARDS_AU_TELEPHONE = 3;
 const SANS_RETARD_AU_TELEPHONE = 2;
+const TITRES_CITES = 3;
 
 /**
  * Trois groupes, du plus pressé au moins pressé : en retard, à faire, à trancher
@@ -141,7 +142,7 @@ export function AFaire({ sujets, aujourdhui, onOuvrir, onNombre, entiere = false
       {court && repliees.length > 0 && (
         <Porte onOuvrir={() => onOuvrir('aFaire')} valeur={repliees.length}
           nom={repliees.some((l) => l.gravite === 'retard') ? <Etat ton="mauvais">Le reste</Etat> : <Etat ton="attention">À faire</Etat>}
-          note={repliees.map((l) => l.titre).join(', ')} />
+          note={titresCites(repliees.map((l) => l.titre))} />
       )}
       {!court && repliees.length > 0 && (
         <details className={st.repli}>
@@ -157,6 +158,10 @@ export function AFaire({ sujets, aujourdhui, onOuvrir, onNombre, entiere = false
     </section>
   );
 }
+
+/** Cinq titres faisaient quatre lignes : trois, puis leur nombre. */
+const titresCites = (titres: readonly string[]): string => (titres.length <= TITRES_CITES ? titres.join(', ')
+  : `${titres.slice(0, TITRES_CITES - 1).join(', ')} et ${titres.length - TITRES_CITES + 1} autres`);
 
 /** Ce qui n'est ni en retard ni à faire garde son mot : le titre du groupe dirait trop. */
 function Faits({ l, faits }: { readonly l: LigneAFaire; readonly faits: readonly string[] }) {

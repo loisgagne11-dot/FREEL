@@ -43,7 +43,8 @@
 .accolade { display: flex; gap: 3px; margin-bottom: 6px; font-size: 12.5px; color: var(--muted); }
 .accolade > span { min-width: 0; padding-bottom: 4px; white-space: nowrap; }
 .accolade > span:first-child { border-bottom: 1.5px solid var(--green); color: var(--text); }
-.accolade > span:last-child { text-align: right; }
+/* Une part de 15 % est plus étroite que ses mots : ils débordent vers la gauche, pas hors de la page. */
+.accolade > span:last-child { display: flex; justify-content: flex-end; }
 .accolade b { font-weight: 600; }
 .trop { background: var(--red); }
 .noms { display: flex; gap: 3px; margin-top: 6px; font-size: 12px; line-height: 1.35; color: var(--muted); }
@@ -90,9 +91,8 @@
   .carte { padding: 22px 24px; border-radius: var(--r); }
 }
 
-/* « 50 % provisionné · 4 318 € » ne tient pas dans une demi-carte de téléphone : la part « à toi » garde son montant. */
 @media (max-width: 760px) {
   .porteNom small { font-size: 12.5px; }
   .porteValeur { word-spacing: -0.3em; }
-  .accolade { font-size: 12px; } .accolade > span:last-child > span { display: none; }
+  .accolade { font-size: 12px; }
 }

@@ -143,7 +143,7 @@ describe('la navigation du lot 51', () => {
      dans l'Analyse (propriétaire, 6/12), l'année du graphe exceptée (22/12). */
   it('ni le Pilote ni la Trésorerie ne portent de commande de mois', async () => {
     await ouvrir('#/pilote');
-    await screen.findByRole('region', { name: /^À toi sur/u });
+    await screen.findByRole('region', { name: /^(Encore à te verser|À toi au prochain)/u });
     expect(screen.queryByRole('button', { name: 'Mois précédent' })).toBeNull();
     expect(screen.queryByRole('combobox', { name: 'Année' })).toBeNull();
 

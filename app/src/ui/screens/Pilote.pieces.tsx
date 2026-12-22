@@ -134,7 +134,7 @@ function BarreDetaillee({ tout, parts, pc, detail }: {
     <>
       <div className={p.accolade} aria-hidden="true">
         <span style={{ flex: `${aToi} 1 0` }}><b>{pc[toi]} % à toi · <Eur m={aToi} /></b></span>
-        <span style={{ flex: `${total - aToi} 1 0` }}>{100 - (pc[toi] ?? 0)} % provisionné{' '}<span>· <Eur m={total - aToi} /></span></span>
+        <span style={{ flex: `${total - aToi} 1 0` }}><span>{100 - (pc[toi] ?? 0)} % provisionné{!telephone && <> · <Eur m={total - aToi} /></>}</span></span>
       </div>
       <div className={p.barre} role="img" aria-label={`${tout} : ${pc[toi]} % à toi, dont ${morceaux.map((x) => `${eur(x.montant)} ${x.nom}`).join(', ')} ; ${autres.map((x) => `${x.pc} % ${x.nom}`).join(', ')}`}>
         {morceaux.map((x) => <i key={x.nom} className={p[x.aspect]} style={{ flex: `${x.montant} 1 0` }} />)}
