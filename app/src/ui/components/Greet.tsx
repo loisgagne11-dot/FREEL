@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Info } from './Info';
 import styles from './Greet.module.css';
 
 /**
@@ -26,10 +27,18 @@ import styles from './Greet.module.css';
  * n'en prennent pas le rôle.
  */
 export function Greet(
-  { titre, sousTitre, repere, actions, titreVariable = false }: {
+  { titre, sousTitre, aide, repere, actions, titreVariable = false }: {
     readonly titre: ReactNode;
     /** La phrase qui situe : ce qui attend, ce qui vient de changer. */
     readonly sousTitre?: ReactNode;
+    /**
+     * Ce que l'écran fait, replié derrière un « i » à droite du titre.
+     *
+     * Une phrase qui se relit chaque matin sans rien apprendre fatigue l'œil
+     * et repousse le premier chiffre : au téléphone, elle prenait deux lignes.
+     * Le `sousTitre` reste à ce qui change — une date, un compte.
+     */
+    readonly aide?: ReactNode;
     /** Le repère chiffré de droite — solde, période, total. Se lit, ne se clique pas. */
     readonly repere?: ReactNode;
     /**
@@ -56,7 +65,12 @@ export function Greet(
   return (
     <header className={styles.greet}>
       <div className={titreVariable ? `${styles.texte} ${styles.texteVariable}` : styles.texte}>
-        <h1 className={styles.titre}>{titre}</h1>
+        {aide === undefined ? <h1 className={styles.titre}>{titre}</h1> : (
+          <div className={styles.ligneTitre}>
+            <h1 className={styles.titre}>{titre}</h1>
+            <Info libelle="À quoi sert cet écran">{aide}</Info>
+          </div>
+        )}
         {sousTitre !== undefined && <p className={styles.sousTitre}>{sousTitre}</p>}
       </div>
       {(repere !== undefined || actions !== undefined) && (

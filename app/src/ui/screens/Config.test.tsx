@@ -191,7 +191,7 @@ describe('profil', () => {
 
   it('laisse l’option pour la TVA vide en franchise en base', async () => {
     await afficher('fiscal');
-    expect(screen.getByLabelText(/Option pour la TVA depuis/)).toHaveProperty('value', '');
+    expect(screen.getByLabelText(/^Option pour la TVA depuis/)).toHaveProperty('value', '');
     expect(useFaits.getState().faits.entreprise.tvaDepuis).toBeNull();
   });
 
@@ -211,7 +211,8 @@ describe('profil', () => {
     });
     await afficher('fiscal');
     // Le jour, puis le mois des prestations qui la portent (lot 69).
-    expect(screen.getByText(/la TVA est due depuis le 10 septembre 2026, jour du dépassement : tes factures la portent depuis les prestations de septembre 2026/)).toBeTruthy();
+    expect(screen.getByText('TVA due depuis le 10 septembre 2026.')).toBeTruthy();
+    expect(screen.getByText(/tes factures portent la TVA depuis les prestations de septembre 2026/)).toBeTruthy();
   });
 });
 
@@ -449,7 +450,7 @@ describe('données', () => {
   // Laisser croire à une sauvegarde complète serait pire que de ne rien dire.
   it('annonce que les justificatifs ne sont pas dans l’export', async () => {
     await ouvrirDonnees();
-    expect(screen.getByText(/justificatifs n’y sont pas/)).toBeTruthy();
+    expect(screen.getByText(/, sans les justificatifs\./)).toBeTruthy();
   });
 
   it('avertit quand rien n’est conservé', async () => {
@@ -1055,7 +1056,7 @@ describe('Réglages › Impôt, le foyer fiscal', () => {
    */
   it('n’affiche aucune valeur tant que rien n’est renseigné, et compte ce qui manque', async () => {
     await afficher('impot');
-    for (const l of [/Parts fiscales/, /Autres revenus imposables/, /Versements sur un PER/, /Pensions alimentaires/, /Réductions d’impôt/, /Crédits d’impôt/]) {
+    for (const l of [/^Parts fiscales/, /^Autres revenus imposables/, /^Versements sur un PER/, /^Pensions alimentaires/, /^Réductions d’impôt/, /^Crédits d’impôt/]) {
       expect((screen.getByLabelText(l) as HTMLInputElement).value).toBe('');
     }
     expect(document.body.textContent).toMatch(/◇ 7 à compléter/u);
@@ -1063,13 +1064,13 @@ describe('Réglages › Impôt, le foyer fiscal', () => {
 
   it('enregistre les sept faits du foyer à la frappe', async () => {
     await afficher('impot');
-    fireEvent.change(screen.getByLabelText(/Parts fiscales/), { target: { value: '2.5' } });
+    fireEvent.change(screen.getByLabelText(/^Parts fiscales/), { target: { value: '2.5' } });
     fireEvent.change(screen.getByLabelText(/^Situation/), { target: { value: 'commune' } });
-    fireEvent.change(screen.getByLabelText(/Autres revenus imposables/), { target: { value: '12000' } });
-    fireEvent.change(screen.getByLabelText(/Versements sur un PER/), { target: { value: '3000' } });
-    fireEvent.change(screen.getByLabelText(/Pensions alimentaires/), { target: { value: '0' } });
-    fireEvent.change(screen.getByLabelText(/Réductions d’impôt/), { target: { value: '500' } });
-    fireEvent.change(screen.getByLabelText(/Crédits d’impôt/), { target: { value: '800' } });
+    fireEvent.change(screen.getByLabelText(/^Autres revenus imposables/), { target: { value: '12000' } });
+    fireEvent.change(screen.getByLabelText(/^Versements sur un PER/), { target: { value: '3000' } });
+    fireEvent.change(screen.getByLabelText(/^Pensions alimentaires/), { target: { value: '0' } });
+    fireEvent.change(screen.getByLabelText(/^Réductions d’impôt/), { target: { value: '500' } });
+    fireEvent.change(screen.getByLabelText(/^Crédits d’impôt/), { target: { value: '800' } });
 
     const f = useFaits.getState().faits;
     expect([f.partsFiscales, f.impositionCommune, f.autresRevenusFoyer, f.versementPerDeductible,
@@ -1081,8 +1082,8 @@ describe('Réglages › Impôt, le foyer fiscal', () => {
   it('un champ vidé redevient « non renseigné », pas zéro', async () => {
     useFaits.setState({ faits: { ...faitsVides(), partsFiscales: 2, creditsImpot: euros(300) } });
     await afficher('impot');
-    fireEvent.change(screen.getByLabelText(/Parts fiscales/), { target: { value: '' } });
-    fireEvent.change(screen.getByLabelText(/Crédits d’impôt/), { target: { value: '' } });
+    fireEvent.change(screen.getByLabelText(/^Parts fiscales/), { target: { value: '' } });
+    fireEvent.change(screen.getByLabelText(/^Crédits d’impôt/), { target: { value: '' } });
     expect(useFaits.getState().faits.partsFiscales).toBeNull();
     expect(useFaits.getState().faits.creditsImpot).toBeNull();
   });
@@ -1243,8 +1244,8 @@ describe('navigation entre les sections', () => {
   it('Paramètres fiscaux : périodicité, option TVA et barème — le foyer a sa section', async () => {
     await afficher('fiscal');
     expect(screen.getByRole('radiogroup', { name: 'Périodicité des cotisations' })).toBeTruthy();
-    expect(screen.getByLabelText(/Option pour la TVA depuis/)).toBeTruthy();
-    expect(screen.queryByLabelText(/Parts fiscales/)).toBeNull();
+    expect(screen.getByLabelText(/^Option pour la TVA depuis/)).toBeTruthy();
+    expect(screen.queryByLabelText(/^Parts fiscales/)).toBeNull();
     expect(screen.getByRole('table')).toBeTruthy();
   });
 
@@ -1253,7 +1254,7 @@ describe('navigation entre les sections', () => {
     expect(screen.getByLabelText('Solde de ton compte')).toBeTruthy();
     expect(screen.getByLabelText('Besoin mensuel')).toBeTruthy();
     expect(screen.getByRole('spinbutton', { name: /^Trésorerie de sécurité/ })).toBeTruthy();
-    expect(screen.getByLabelText(/Objectif de chiffre d’affaires/)).toBeTruthy();
+    expect(screen.getByLabelText(/^Objectif de chiffre d’affaires/)).toBeTruthy();
   });
 
   // Dire qu'aucun réglage n'existe vaut mieux que dessiner des champs qui

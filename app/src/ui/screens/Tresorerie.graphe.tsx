@@ -15,6 +15,7 @@ import { useLargeur } from '../useLargeur';
 import { MOIS_COURTS, MOIS_LETTRES, rangDuMois } from './Activite.missions.titre';
 import { jourEtMoisLong, moisEtAnnee, moisSeul } from './Tresorerie.lecture';
 import { enMilliers, graduations, useMoisLu } from './Tresorerie.survol';
+import { AvecInfo } from '../components/Intitule';
 import tr from './Tresorerie.module.css';
 
 /** Le tableau des mêmes nombres, chargé quand on le demande. */
@@ -71,20 +72,22 @@ export function CarteVersementTenable(
     <section className={tr.carte} aria-labelledby={`${id}-titre`}>
       <div className={`${tr.entete} ${tr.enteteHaut}`}>
         <div>
-          <h2 id={`${id}-titre`} className={tr.titreCarte}>
-            {conditions.length > 0 && <>Si {conditions.join(' et ')}, </>}
+          <AvecInfo libelle="Ce que montre cette courbe" info={<>
+              Ton disponible, mois par mois, {t.foyerIncomplet !== null ? 'sans versement et sans ton impôt sur le revenu' : 'si tu te verses cette somme'}&nbsp;:
+              au-delà, tu passerais sous ta trésorerie de sécurité. Le prévu compte les
+              factures émises à leur échéance et le planning signé — rien de deviné.
+            </>}>
+        <h2 id={`${id}-titre`} className={tr.titreCarte}>{conditions.length > 0 && <>Si {conditions.join(' et ')}, </>}
             {t.foyerIncomplet === null
               ? <TitreTenable r={principal} conditionnel={conditions.length > 0} />
-              : <>Ton versement tenable attend ton foyer fiscal</>}
-          </h2>
+              : <>Ton versement tenable attend ton foyer fiscal</>}</h2>
+      </AvecInfo>
           <p className={tr.sousTitre}>
             {t.foyerIncomplet !== null
-              ? <>◇ Ton disponible, mois par mois, sans versement et sans ton impôt sur le revenu&nbsp;: il n’est pas
-                calculable tant que ton foyer fiscal est incomplet. <FoyerAIncompleter manquants={t.foyerIncomplet} /></>
+              ? <>◇ Sans ton impôt sur le revenu&nbsp;: ton foyer fiscal est incomplet. <FoyerAIncompleter manquants={t.foyerIncomplet} /></>
               : principal.versementTenable > 0
-              ? <>Ton disponible, mois par mois, si tu te verses cette somme.{principal.moisContraignant !== null
-                && <> C’est {moisSeul(principal.moisContraignant)} qui limite&nbsp;: au-delà, tu passerais sous ta trésorerie de sécurité.</>}</>
-              : <>Ton disponible ne dépasse pas ta trésorerie de sécurité sur les douze mois&nbsp;: rien n’est tenable chaque mois pour l’instant.</>}
+              ? principal.moisContraignant !== null && <>C’est {moisSeul(principal.moisContraignant)} qui limite.</>
+              : <>Ton disponible ne dépasse pas ta trésorerie de sécurité sur les douze mois.</>}
             {projectionSi !== null && (
               <> Sans «&nbsp;et si&nbsp;»&nbsp;: <Montant>{eur(t.versementTenable)}</Montant> par mois.</>
             )}
@@ -149,7 +152,7 @@ export function CarteVersementTenable(
           </span>
           <span>
             <svg width="26" height="8" viewBox="0 0 26 8" aria-hidden="true"><line x1="2" y1="4" x2="24" y2="4" className={tr.prevu} /></svg>
-            prévu&nbsp;: les factures émises à leur échéance et le planning signé — rien de deviné
+            prévu
           </span>
           {/* Même règle que le flux : le solde est celui du compte, TVA comprise. */}
           <span>montants TTC, TVA comprise</span>

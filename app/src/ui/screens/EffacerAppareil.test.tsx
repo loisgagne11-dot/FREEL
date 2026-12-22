@@ -62,6 +62,9 @@ describe('Données › Effacer cet appareil', () => {
 
   it('dit ce qui protège, sans promettre un chiffrement qui n’existe pas', () => {
     render(<FournisseurToasts><Donnees stockage={stockageMemoireJustificatifs()} /></FournisseurToasts>);
-    expect(screen.getByText(/sans chiffrement/).textContent).toMatch(/verrouillage de l’appareil/);
+    // L'avertissement se lit sans rien ouvrir ; ce qui protège est derrière le « i ».
+    const rangee = screen.getByText(/sans chiffrement/).closest('li');
+    expect(screen.getByText(/sans chiffrement/).closest('[role="note"]')).toBeNull();
+    expect(rangee?.textContent).toMatch(/verrouillage de l’appareil/);
   });
 });

@@ -13,6 +13,8 @@ import { jourMoisAnnee } from './Tresorerie.lecture';
 import { Champ } from '../components/Champ';
 import { emetteurDe } from '../../state/selecteurs.facture';
 import { Bareme } from './Config.bareme';
+import { Info } from '../components/Info';
+import { AvecInfo } from '../components/Intitule';
 import styles from './Config.module.css';
 import fiscal from './Config.fiscal.module.css';
 
@@ -47,12 +49,12 @@ function Declaration() {
       <div className={styles.formulaire}>
         <div className={fiscal.periodicite}>
           <div>
-            <p id={`${idChamp}-periodicite`} className={fiscal.periodiciteTitre}>
-              Périodicité des cotisations
-            </p>
-            <p className={fiscal.aide}>
-              Rythme de déclaration URSSAF — elle règle l’échéancier et ce que le
-              Pilote te demande de déclarer.
+            <p className={fiscal.periodiciteTitre}>
+              <span id={`${idChamp}-periodicite`}>Périodicité des cotisations</span>
+              <Info libelle="Ce que règle la périodicité">
+                Rythme de déclaration URSSAF — elle règle l’échéancier et ce que le
+                Pilote te demande de déclarer.
+              </Info>
             </p>
           </div>
           <div role="radiogroup" aria-labelledby={`${idChamp}-periodicite`}
@@ -92,7 +94,8 @@ function Declaration() {
           libelle="Option pour la TVA depuis (facultatif)"
           aide={tvaDue === null
             ? 'Le franchissement des seuils est détecté d’après tes encaissements. Ne renseigne ce mois que si tu as choisi la TVA avant d’y être tenu.'
-            : `D’après tes encaissements, la TVA est due depuis le ${jourMoisAnnee(debutTvaDuDe(faits)?.le ?? `${tvaDue}-01`)}, jour du dépassement : tes factures la portent depuis les prestations de ${moisLong(tvaDue).toLowerCase()}. Ne renseigne ce mois que pour une option antérieure.`}
+            : `C’est le jour du dépassement, d’après tes encaissements : tes factures portent la TVA depuis les prestations de ${moisLong(tvaDue).toLowerCase()}. Ne renseigne ce mois que pour une option antérieure.`}
+          {...(tvaDue === null ? {} : { etat: `TVA due depuis le ${jourMoisAnnee(debutTvaDuDe(faits)?.le ?? `${tvaDue}-01`)}.` })}
         >
           <input id={`${idChamp}-tva`} type="month" value={entreprise.tvaDepuis ?? ''}
             onChange={(e) => modifier({
@@ -126,7 +129,12 @@ function TaTva() {
   if (emetteurDe(faits).enFranchise) return null;
   return (
     <div className={styles.carte}>
-      <h3 className={styles.titreCarte}>Ta TVA</h3>
+      <AvecInfo libelle="Ce que règlent ces choix" info={<>
+          Ces choix fixent les dates de ta frise d’obligations. Ils se font auprès de ton
+          service des impôts&nbsp;: ici, tu dis ce que tu as choisi.
+        </>}>
+        <h3 className={styles.titreCarte}>Ta TVA</h3>
+      </AvecInfo>
       <div className={styles.formulaire}>
         {/* Une liste, pas un interrupteur : chaque régime dit ce qu'il fait
             déclarer (planche `reglages-facturation`, 3). « En 2026 » : le
@@ -166,10 +174,6 @@ function TaTva() {
             <span className={styles.etatInterrupteur} aria-hidden="true">{entreprise.ca3Mensuelle ? 'Oui' : 'Non'}</span>
           </span>
         </div>
-        <p className={`${fiscal.aide} ${styles.pleineLargeur}`}>
-          Ces choix fixent les dates de ta frise d’obligations. Ils se font auprès de ton
-          service des impôts&nbsp;: ici, tu dis ce que tu as choisi.
-        </p>
       </div>
     </div>
   );
@@ -237,19 +241,18 @@ function BaremesEnVigueur() {
   return (
     <section className={fiscal.baremes} aria-labelledby="baremes-vigueur">
       <header className={fiscal.bandeau}>
-        <h3 id="baremes-vigueur" className={fiscal.bandeauTitre}>
-          Barèmes {courant.slice(0, 4)} en vigueur
-        </h3>
-        <p className={fiscal.aide}>
-          Abattement, cotisations, plafonds, seuil TVA — tirés des textes publiés,
-          sources dans la table des cotisations ci-dessous.
-          {verifieLe !== null && ` Vérifiés le ${dateCourte(verifieLe)}.`}
-        </p>
+        <AvecInfo libelle="D’où viennent ces barèmes" info={<>
+            Abattement, cotisations, plafonds, seuil TVA — tirés des textes publiés,
+            sources dans la table des cotisations ci-dessous.
+          </>}>
+        <h3 id="baremes-vigueur" className={fiscal.bandeauTitre}>Barèmes {courant.slice(0, 4)} en vigueur</h3>
+      </AvecInfo>
+        {verifieLe !== null && <p className={fiscal.aide}>Vérifiés le {dateCourte(verifieLe)}.</p>}
       </header>
       <dl className={fiscal.grille}>
         <ValeurBareme libelle="Abattement forfaitaire" resolution={abattement}
           formater={pct}
-          aide={`${estUtilisable(abattement) ? pct(abattement.valeur) : ''} du chiffre d’affaires, minimum ${eur(MINIMUM_ABATTEMENT)}. Le reste est ta base imposable.`} />
+          aide={`Minimum ${eur(MINIMUM_ABATTEMENT)}. Le reste est ta base imposable.`} />
         <ValeurBareme libelle="Taux de cotisations" resolution={tauxEffectif}
           formater={pct}
           aide={sousAcre && estUtilisable(tauxPlein) && estUtilisable(tauxEffectif)

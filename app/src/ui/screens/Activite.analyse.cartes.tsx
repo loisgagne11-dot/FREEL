@@ -5,7 +5,7 @@ import {
   type Anciennete, beneficeNetDeLAnnee, comparaisonAnPasse, encoursParAnciennete, resultatParMoisEntier
 } from '../../state/selecteurs.analyse';
 import { joursNecessaires, journeeFacturee, objectifEnNet, tarifPlancher, tarifPourObjectif } from '../../state/selecteurs.analyse.besoin';
-import { poidsParClientEntre, previsionDuMoisParMission, rapportParMissionEntre } from '../../state/selecteurs.activite';
+import { poidsParClientEntre, rapportParMissionEntre } from '../../state/selecteurs.activite';
 import {
   type Bornes, type Periode, bornesDeLaPeriode, exerciceDeLaPeriode, moisDessines
 } from '../../state/selecteurs.periode';
@@ -17,44 +17,21 @@ import { BarreRepartition, type TeintePart } from '../components/BarreRepartitio
 import { Montant } from '../components/Montant';
 import { eur, formaterJours, initiales } from '../format';
 import {
-  dixieme, etiquettePeriode, finDuMois, jourEtMoisLong, libellePeriode, lireLeTaux, moisSeul, surUneJournee, taux
+  dixieme, etiquettePeriode, finDuMois, jourEtMoisLong, joursEntiers, libellePeriode, lireLeTaux, moisSeul, surUneJournee, taux
 } from './Activite.analyse.lecture';
-import { CartePrevision } from './Activite.prevision';
 import st from './Activite.analyse.module.css';
+import o from './Activite.analyse.onglets.module.css';
 
 /**
- * Les cartes de l'Analyse sous le bénéfice : le plafond, une journée
- * facturée, ce qu'il te faut, ce qu'on te doit, l'an passé, les clients et les
- * missions. Aucun chiffre n'est calculé ici.
+ * Les cartes que les lignes de l'Analyse ouvrent en volet
+ * (`Activite.analyse.volets`) : le plafond, une journée facturée, ce qu'il te
+ * faut, ce qu'on te doit, l'an passé, les clients et les missions. Aucun
+ * chiffre n'est calculé ici.
  *
- * Elles lisent l'année EN COURS, ou aujourd'hui : la commande d'année ne
- * gouverne que le bénéfice et sa répartition (maquette, « Ce qui part, ce qui
- * reste »). Un plafond de 2025 lu en juin 2026 ne dirait plus combien de jours
- * on peut encore travailler.
+ * Elles étaient à plat sur l'écran jusqu'au 22/12. Leur contenu n'a pas
+ * bougé : la ligne qui les ouvre en dit le nombre qui compte, elles gardent
+ * tout le reste.
  */
-export function CartesDeLAnalyse(
-  { telephone, mois, periode, onDetailJournee }: {
-    readonly telephone: boolean;
-    /** Le mois de l'application : seule la prévision du mois le lit. */
-    readonly mois: Mois;
-    readonly periode: Periode;
-    readonly onDetailJournee: () => void;
-  }
-) {
-  return (
-    <>
-      <div className={st.rangee}>
-        <CarteJournee telephone={telephone} onDetail={onDetailJournee} />
-        <CarteBesoin telephone={telephone} />
-      </div>
-      <div className={st.rangee}>
-        <CarteDoit telephone={telephone} />
-        <CarteAnPasse telephone={telephone} periode={periode} />
-      </div>
-      <SectionClients periode={periode} telephone={telephone} mois={mois} />
-    </>
-  );
-}
 
 /** Un signe et un mot : l'état ne se lit jamais par la couleur seule. */
 function Pastille({ ton, children }: { readonly ton: 'ok' | 'attention' | 'retard' | 'neutre'; readonly children: string }) {
@@ -247,7 +224,7 @@ const AVATARS = [st.k1, st.k2, st.k3] as const;
  * ce qui reste en vert. La colonne « dès octobre » n'existe que si le taux
  * légal change dans l'année qui vient.
  */
-function CarteJournee({ telephone, onDetail }: { readonly telephone: boolean; readonly onDetail: () => void }) {
+export function CarteJournee({ telephone, onDetail }: { readonly telephone: boolean; readonly onDetail: () => void }) {
   const faits = useFaits((e) => e.faits);
   const r = useMemo(() => journeeFacturee(faits), [faits]);
   const id = useId();
@@ -343,9 +320,9 @@ function decaler(m: Mois): Mois {
 
 /**
  * Combien de jours il faut facturer pour vivre, au taux légal des mois qui
- * viennent : la fin de l'ACRE se lit AVANT d'arriver — 5,6 jours, puis 6,6.
+ * viennent : la fin de l'ACRE se lit AVANT d'arriver — 6 jours, puis 7.
  */
-function CarteBesoin({ telephone }: { readonly telephone: boolean }) {
+export function CarteBesoin({ telephone }: { readonly telephone: boolean }) {
   const faits = useFaits((e) => e.faits);
   const id = useId();
   const j = useMemo(() => joursNecessaires(faits), [faits]);
@@ -367,7 +344,7 @@ function CarteBesoin({ telephone }: { readonly telephone: boolean }) {
   return (
     <section className={st.carte} aria-labelledby={`${id}-titre`}>
       <div className={st.entete}>
-        <h2 id={`${id}-titre`} className={st.titreCarte}>CA cible et TJM plancher</h2>
+        <h2 id={`${id}-titre`} className={st.titreCarte}>Jours à travailler par mois</h2>
         {!telephone && lien}
       </div>
       <p className={st.portee}>Prévisionnel 12 mois</p>
@@ -378,9 +355,11 @@ function CarteBesoin({ telephone }: { readonly telephone: boolean }) {
         return (
           <>
             <p className={st.lab}>Jours à facturer par mois</p>
-            <p className={st.num}>{dixieme(p0.jours)}&nbsp;jours</p>
+            {/* En jours entiers, arrondis au-dessus (propriétaire, 21/12) : « un
+                jour à virgule n'est pas vraiment possible ». */}
+            <p className={st.num}>{joursEntiers(p0.jours)}&nbsp;jour{joursEntiers(p0.jours) > 1 ? 's' : ''}</p>
             <p className={st.indication}>
-              {p1 !== undefined && <>puis {dixieme(p1.jours)}{telephone ? '' : ' jours'} dès {moisSeul(p1.du)}
+              {p1 !== undefined && <>puis {joursEntiers(p1.jours)}{telephone ? '' : ' jours'} dès {moisSeul(p1.du)}
                 {p0.acre && !p1.acre ? (telephone ? ', sans l’ACRE' : ', quand l’ACRE s’arrête') : ''}. </>}
               Pour te verser{telephone ? '' : ' tes'} <Montant>{eur(j.valeur.besoin)}</Montant> et payer
               {telephone ? '' : ' tes'} <Montant>{eur(fixes)}</Montant> de dépenses
@@ -487,7 +466,7 @@ const TRANCHES: Readonly<Record<Anciennete, { readonly nom: string; readonly sig
 const factures = (n: number): string => (n === 0 ? 'aucune' : `${n} facture${n > 1 ? 's' : ''}`);
 
 /** Le reste à encaisser rangé par retard : en route, ou à relancer. */
-function CarteDoit({ telephone }: { readonly telephone: boolean }) {
+export function CarteDoit({ telephone }: { readonly telephone: boolean }) {
   const faits = useFaits((e) => e.faits);
   const id = useId();
   const tranches = useMemo(() => encoursParAnciennete(faits), [faits]);
@@ -550,7 +529,7 @@ function CarteDoit({ telephone }: { readonly telephone: boolean }) {
 }
 
 /** Même période, pas l'année entière ; refusé sous douze mois, et dit quand. */
-function CarteAnPasse({ telephone, periode }: { readonly telephone: boolean; readonly periode: Periode }) {
+export function CarteAnPasse({ telephone, periode }: { readonly telephone: boolean; readonly periode: Periode }) {
   const faits = useFaits((e) => e.faits);
   const id = useId();
   const c = useMemo(() => comparaisonAnPasse(faits, new Date(), periode), [faits, periode]);
@@ -606,28 +585,24 @@ function CarteAnPasse({ telephone, periode }: { readonly telephone: boolean; rea
    Tes clients et tes missions
    ───────────────────────────────────────────────────────────────────────── */
 
-function SectionClients(
-  { periode, telephone, mois }: { readonly periode: Periode; readonly telephone: boolean; readonly mois: Mois }
-) {
+export function SectionClients({ periode, telephone }: { readonly periode: Periode; readonly telephone: boolean }) {
   const faits = useFaits((e) => e.faits);
   /* Les missions se lisent sur les mois DESSINÉS (planning à venir compris,
      comme avant le lot 52 quater sur l'année) ; l'encaissé, sur les mois
      écoulés de la période. */
   const dessines = useMemo(() => moisDessines(faits, periode), [faits, periode]);
   const bornes = useMemo(() => bornesDeLaPeriode(faits, periode), [faits, periode]);
-  const previsions = useMemo(() => previsionDuMoisParMission(faits, mois), [faits, mois]);
-  const id = useId();
+  const libelle = libellePeriode(periode);
   return (
     <>
-      <div className={st.section}>
-        <h2 id={`${id}-section`}>Tes clients et tes missions</h2>
-        <p className={st.indication}>{etiquettePeriode(periode)} · d’où vient ce que tu encaisses, et ce que chaque mission produit au planning.</p>
+      <div>
+        <h3 className={o.groupe}>Encaissé par client</h3>
+        <CarteEncaisse faits={faits} bornes={bornes} libelle={libelle} />
       </div>
-      <div className={st.rangee}>
-        <CarteMissions faits={faits} bornes={dessines} libelle={libellePeriode(periode)} telephone={telephone} />
-        <CarteEncaisse faits={faits} bornes={bornes} libelle={libellePeriode(periode)} />
+      <div>
+        <h3 className={o.groupe}>Rentabilité par mission</h3>
+        <CarteMissions faits={faits} bornes={dessines} libelle={libelle} telephone={telephone} />
       </div>
-      <CartePrevision previsions={previsions} mois={mois} />
     </>
   );
 }

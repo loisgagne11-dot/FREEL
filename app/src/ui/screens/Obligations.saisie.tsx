@@ -11,6 +11,8 @@ import { ConfirmationSurPlace } from '../components/ConfirmationSurPlace';
 import { useToast } from '../components/Toasts';
 import { Montant } from '../components/Montant';
 import { dateCourte, eur, eurExact } from '../format';
+
+import { Intitule } from '../components/Intitule';
 import styles from './Obligations.gestes.module.css';
 
 /**
@@ -282,7 +284,16 @@ export function SaisieEcheance(
 
       {nature === 'impot' && (
         <p className={styles.champ}>
-          <label className={styles.libelle} htmlFor={`${id}-regle`}>Ce qu’elle règle</label>
+          <Intitule pour={`${id}-regle`} libelle="Ce qu’elle règle" classe={styles.libelle}>
+            {solde
+              ? <>À l’automne, le solde et les acomptes de l’année se prélèvent ensemble.
+                Saisir le solde comme tel remplace, dans le dû, l’estimation
+                gardée depuis le 1er janvier.</>
+              : <>L’acompte des indépendants tombe le 15 de chaque mois — ou le 15
+                février, mai, août et novembre au trimestre. La première année
+                d’activité, il n’y en a pas&nbsp;: ils démarrent en septembre de
+                l’année suivante, avec l’avis.</>}
+          </Intitule>
           <select
             id={`${id}-regle`}
             className={styles.saisie}
@@ -296,16 +307,6 @@ export function SaisieEcheance(
                 : `Le solde de l’impôt ${/^\d{4}/.test(date) ? Number(date.slice(0, 4)) - 1 : 'de l’année précédente'} (avis d’imposition)`}
             </option>
           </select>
-          <span className={styles.aide}>
-            {solde
-              ? <>À l’automne, le solde et les acomptes de l’année se prélèvent ensemble.
-                Saisir le solde comme tel remplace, dans le dû, l’estimation
-                gardée depuis le 1er janvier.</>
-              : <>L’acompte des indépendants tombe le 15 de chaque mois — ou le 15
-                février, mai, août et novembre au trimestre. La première année
-                d’activité, il n’y en a pas&nbsp;: ils démarrent en septembre de
-                l’année suivante, avec l’avis.</>}
-          </span>
         </p>
       )}
 
@@ -339,8 +340,7 @@ export function SaisieEcheance(
         />
         {depuisLAvis && (
           <span className={styles.aide}>
-            Le montant total, une fois déduits les acomptes déjà prélevés&nbsp;: Freel
-            le découpe selon la règle de l’administration.
+            Le total, acomptes déjà prélevés déduits&nbsp;: Freel le découpe.
           </span>
         )}
       </p>
@@ -374,7 +374,11 @@ export function SaisieEcheance(
 
       {nature === 'urssaf' && (
         <p className={styles.champ}>
-          <label className={styles.libelle} htmlFor={`${id}-periode`}>Période réglée</label>
+          <Intitule pour={`${id}-periode`} libelle="Période réglée" classe={styles.libelle}>
+            La période que cet appel règle&nbsp;: elle passe à «&nbsp;payée&nbsp;» quand il l’est, et sa
+            déclaration n’en crée pas un second. Proposée d’après la date&nbsp;; change-la si l’appel en
+            règle une autre.
+          </Intitule>
           <select
             id={`${id}-periode`}
             className={styles.saisie}
@@ -385,18 +389,18 @@ export function SaisieEcheance(
             {periode !== null && !periodes.some((p) => p.id === periode) && <option value={periode}>{periode}</option>}
             {periodes.map((p) => <option key={p.id} value={p.id}>{p.libelle}</option>)}
           </select>
-          <span className={styles.aide}>
-            La période que cet appel règle&nbsp;: elle passe à «&nbsp;payée&nbsp;» quand il l’est, et sa
-            déclaration n’en crée pas un second. Proposée d’après la date&nbsp;; change-la si l’appel en
-            règle une autre.
-          </span>
         </p>
       )}
 
       {initiale === null && !depuisLAvis && (
         <>
           <p className={styles.champ}>
-            <label className={styles.libelle} htmlFor={`${id}-cadence`}>Répéter</label>
+            <Intitule pour={`${id}-cadence`} libelle="Répéter" classe={styles.libelle}>
+              Un échéancier URSSAF est connu d’avance&nbsp;: autant le saisir en
+              une fois. Chaque échéance créée reste ensuite <strong>modifiable
+              indépendamment</strong> — un trimestre se régularise, un taux
+              change, un mois se reporte.
+            </Intitule>
             <select
               id={`${id}-cadence`}
               className={styles.saisie}
@@ -407,19 +411,15 @@ export function SaisieEcheance(
               <option value="mensuelle">Tous les mois</option>
               <option value="trimestrielle">Tous les trimestres</option>
             </select>
-            <span className={styles.aide}>
-              Un échéancier URSSAF est connu d’avance&nbsp;: autant le saisir en
-              une fois. Chaque échéance créée reste ensuite <strong>modifiable
-              indépendamment</strong> — un trimestre se régularise, un taux
-              change, un mois se reporte.
-            </span>
           </p>
 
           {cadence !== 'aucune' && (
             <p className={styles.champ}>
-              <label className={styles.libelle} htmlFor={`${id}-repetitions`}>
-                Combien d’échéances
-              </label>
+              <Intitule pour={`${id}-repetitions`} libelle="Combien d’échéances" classe={styles.libelle}>
+                La première à la date ci-dessus, les suivantes espacées d’autant.
+                Un quantième qui n’existe pas dans le mois visé — un 31 en
+                février — est ramené au dernier jour.
+              </Intitule>
               <input
                 id={`${id}-repetitions`}
                 type="number"
@@ -429,11 +429,6 @@ export function SaisieEcheance(
                 value={repetitions}
                 onChange={(e) => setRepetitions(e.target.value)}
               />
-              <span className={styles.aide}>
-                La première à la date ci-dessus, les suivantes espacées d’autant.
-                Un quantième qui n’existe pas dans le mois visé — un 31 en
-                février — est ramené au dernier jour.
-              </span>
             </p>
           )}
         </>

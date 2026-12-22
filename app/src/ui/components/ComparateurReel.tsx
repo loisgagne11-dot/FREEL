@@ -98,7 +98,12 @@ function Carte({ annee, ouvertes, onAnnee, prerempli }: {
           cotisations se calculent sur les recettes. Au réel, tu déduis tes
           vrais frais, et les cotisations se calculent sur le revenu qui
           reste. On compare ce qui te reste sur l’année dans les deux cas, à
-          recettes et frais égaux.
+          recettes et frais égaux. L’option vaut un an et se reconduit seule. La CFE
+          se paie dans les deux régimes, et ne se déduit qu’au réel.
+          {ouvertes.length === 1 && <>
+            {' '}{limite.statut === 'refuse' ? `De janvier à mai ${annee + 1}` : `Du 1ᵉʳ janvier au ${dateLongue(limite.valeur)}`},
+            {' '}{annee} et {annee + 1} se choisiront ici.
+          </>}
         </Info>
       </>}
       intro={<>
@@ -106,8 +111,7 @@ function Carte({ annee, ouvertes, onAnnee, prerempli }: {
           L’option pour {annee} se prend <strong>{limite.statut === 'refuse'
             ? <>jusqu’au dépôt de ta déclaration de mai {annee + 1}</>
             : <>jusqu’au {dateLongue(limite.valeur)}</>}</strong>{' '}
-          {limite.statut === 'refuse' ? '(la 2035)' : '(le dépôt de ta déclaration, la 2035)'}&nbsp;; elle vaut un an et se reconduit
-          seule. Elle fait perdre le versement libératoire et le micro-social.
+          {limite.statut === 'refuse' ? '(la 2035)' : '(le dépôt de ta déclaration, la 2035)'}. Elle fait perdre le versement libératoire et le micro-social.
         </p>
         {ouvertes.length > 1 ? (
           <div className={styles.annees} role="group" aria-label="Exercice comparé">
@@ -119,9 +123,7 @@ function Carte({ annee, ouvertes, onAnnee, prerempli }: {
           </div>
         ) : (
           <p className={styles.note}>
-            Exercice {annee} — le seul dont l’option est encore ouverte.{' '}
-            {limite.statut === 'refuse' ? `De janvier à mai ${annee + 1}` : `Du 1ᵉʳ janvier au ${dateLongue(limite.valeur)}`},
-            {' '}{annee} et {annee + 1} se choisiront ici.
+            Exercice {annee} — le seul dont l’option est encore ouverte.
           </p>
         )}
       </>}
@@ -146,7 +148,7 @@ function Carte({ annee, ouvertes, onAnnee, prerempli }: {
                 : prerempli.nombreDAchats === 1
                   ? <>Ton achat payé en {annee}, TVA récupérée déduite.</>
                   : <>Tes {prerempli.nombreDAchats} achats payés en {annee}, TVA récupérée déduite.</>}
-              {' '}Ajoute ce que coûterait un comptable&nbsp;: il n’est pas compté.
+              {' '}Ajoute le coût d’un comptable.
               {prerempli.achatsAuDelaDe500 > 0 && (
                 <> {prerempli.achatsAuDelaDe500} achat{prerempli.achatsAuDelaDe500 > 1 ? 's' : ''} de
                   plus de <Montant>500&nbsp;€</Montant> HT&nbsp;: un bien durable s’amortit au réel, il ne se
@@ -159,8 +161,7 @@ function Carte({ annee, ouvertes, onAnnee, prerempli }: {
             <input id={`${id}-cfe`} inputMode="decimal" className={vl.saisie} value={cfeSaisie}
               onChange={(e) => setCfe(e.target.value)} aria-describedby={`${id}-cfe-aide`} />
             <span id={`${id}-cfe-aide`} className={vl.aide}>
-              {prerempli.cfe === null ? 'Ton avis de l’année n’est pas saisi : reporte son montant. ' : ''}
-              Payée dans les deux régimes&nbsp;; elle ne se déduit qu’au réel.
+              {prerempli.cfe === null ? 'Avis de l’année non saisi : reporte son montant.' : 'Reprise de ton avis de l’année.'}
             </span>
           </p>
           {/* Le foyer ne se modifie pas ici et il change l'impôt : sans cette

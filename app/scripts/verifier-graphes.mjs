@@ -29,10 +29,11 @@ const ECRANS = [
   // Le dernier champ : ce que l'écran doit avoir rendu avant qu'on le mesure (ses cartes
   // arrivent à la demande). Sans l'attendre, l'Analyse se mesurait vide et « passait ».
   ['#/pilote', 'pilote', null], ['#/activite', 'activite', null],
-  ['#/activite/analyse', 'analyse', 'h2:has-text("Rentabilité par mission")'],
+  ['#/activite/analyse', 'analyse', 'h2:has-text("Bénéfice")'],
+  ['#/activite/analyse/versements', 'analyse-versements', 'h2:has-text("Ce qui entre et ce qui sort")'],
+  ['#/activite/analyse/journees', 'analyse-journees', 'h2:has-text("Chiffre d’affaires")'],
   ['#/activite/missions', 'missions', 'h2:has-text("Toutes les missions")'],
   ['#/tresorerie', 'tresorerie', 'h2:has-text("Tes seuils de l’année")'],
-  ['#/activite/analyse', 'analyse-remuneration', 'h2:has-text("Rémunération")'],
   ['#/obligations', 'obligations', null],
   ['#/synthese', 'synthese', 'h2:has-text("Sur deux ans")'],
   ['#/synthese/banque', 'synthese-banque', 'h3:has-text("Années fiscales")']
@@ -42,7 +43,7 @@ const GRAPHE = '[class*=graph],[class*=legende],[class*=frise],[class*=courbe],[
 /** Le calendrier du planning (légende, pinceau) n'est pas un graphique : lot 30. */
 const PLANNING = '[class*=legendeEntree],[data-hors-graphe],[class*=rond]';
 /** Les écrans dont un graphe en SVG doit être rendu : sinon la mesure est vide. */
-const MESURE_ATTENDUE = new Set(['analyse', 'missions', 'tresorerie', 'analyse-remuneration', 'obligations']);
+const MESURE_ATTENDUE = new Set(['analyse', 'missions', 'tresorerie', 'analyse-versements', 'analyse-journees', 'obligations']);
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json' };
 
 const serveur = createServer(async (q, r) => {

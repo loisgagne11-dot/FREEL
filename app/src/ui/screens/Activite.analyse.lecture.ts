@@ -23,6 +23,9 @@ export const entier = (v: number): string => ENTIER(v);
 /** « 5,6 » — des jours au dixième : 5,58 jours se lisent 5,6, jamais 6. */
 export const dixieme = (v: number): string => UNE_DECIMALE(Math.round(v * 10) / 10);
 
+/** Des jours à travailler : entiers, et toujours arrondis au-dessus — 10,1 jours ne se facturent pas en dix. */
+export const joursEntiers = (j: number): number => Math.ceil(j - 1e-9);
+
 /**
  * « 15,2 % » — une décimale, comme la maquette. `pct` du format commun en
  * donne deux (« 5,24 % ») : sur une répartition qui se lit d'un coup d'œil, la

@@ -3,6 +3,7 @@ import { retirerRegle } from '../../state/ecritures.classement';
 import { useFaits } from '../../state/store';
 import { Montant } from '../components/Montant';
 import { dateCourte, eurExact } from '../format';
+import { AvecInfo } from '../components/Intitule';
 import styles from './Config.module.css';
 
 const suiteDite = (r: RegleClassement): string => (r.suite.type === 'ignorer' ? 'ignorée'
@@ -18,12 +19,14 @@ export function ReglesDuReleve() {
   const regles = useFaits((e) => e.faits.reglesClassement);
   return (
     <section aria-label="Tes règles de classement" className={styles.regles}>
-      <h4 className={styles.titreCarte}>Tes règles de classement</h4>
-      <p className={styles.aide}>
-        {regles.length === 0
-          ? 'Aucune pour l’instant. Elles viennent de tes réponses dans le relevé, jamais d’un libellé deviné.'
-          : 'À l’import, une ligne qui porte ce libellé et ce montant se classe seule. Effacer une règle ne change pas les lignes déjà classées.'}
-      </p>
+      <AvecInfo libelle="D’où viennent ces règles, et ce qu’elles font" info={<>
+          Elles viennent de tes réponses dans le relevé, jamais d’un libellé deviné.
+          À l’import, une ligne qui porte ce libellé et ce montant se classe seule.
+          Effacer une règle ne change pas les lignes déjà classées.
+        </>}>
+        <h4 className={styles.titreCarte}>Tes règles de classement</h4>
+      </AvecInfo>
+      {regles.length === 0 && <p className={styles.aide}>Aucune pour l’instant.</p>}
       {regles.length > 0 && (
         <ul>
           {regles.map((r) => (

@@ -7,6 +7,7 @@ import { partsDe } from '../../domain/calculs/tvaEnDedans';
 import type { Recette } from '../../state/schema';
 import { Montant } from './Montant';
 import { dateCourte, eurExact, moisLong } from '../format';
+import { Info } from './Info';
 import styles from './Facturier.module.css';
 
 /**
@@ -61,8 +62,13 @@ export function PanneauTvaACharge(
         <div><dt>Le document envoyé</dt><dd>inchangé</dd></div>
       </dl>
       <p className={styles.aide}>
-        La facture sort des pièces en attente du dossier de TVA. L’URSSAF compte le chiffre d’affaires hors taxes.
-        FREEL ne réécrit pas la facture : le client a payé ce qu’elle dit.
+        Le geste se défait depuis la facture.
+        <Info libelle="Pourquoi, et ce que ça change">
+          La franchise cesse au jour du dépassement (CGI 293 B, III ; rescrit BOI-RES-TVA-000198 du
+          28/05/2025). Sans facture rectificative, le prix reçu s’entend TVA comprise. La facture sort des
+          pièces en attente du dossier de TVA, et l’URSSAF compte le chiffre d’affaires hors taxes. FREEL ne
+          réécrit pas la facture : le client a payé ce qu’elle dit.
+        </Info>
       </p>
       {declare && (
         <p className={styles.bandeauTva} role="note">
@@ -77,10 +83,6 @@ export function PanneauTvaACharge(
           Fixer <Montant>{eurExact(p.tva ?? 0)}</Montant> de TVA
         </button>
         <button type="button" className={styles.actionSecondaire} onClick={() => onFini(null)}>Pas maintenant</button>
-      </p>
-      <p className={styles.aide}>
-        Pourquoi : la franchise cesse au jour du dépassement (CGI 293 B, III ; rescrit BOI-RES-TVA-000198 du
-        28/05/2025). Sans facture rectificative, le prix reçu s’entend TVA comprise. Le geste se défait depuis la facture.
       </p>
     </div>
   );

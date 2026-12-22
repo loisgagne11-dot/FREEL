@@ -250,7 +250,7 @@ export function Obligations({ annee, onAnnee }: ProprietesObligations = {}) {
     <>
       <Greet
         titre={titreObligations(nombre, toutes, aujourdhui)}
-        sousTitre="Ce que tu dois déclarer, payer ou fournir — avec les chiffres pour le faire."
+        aide="Ce que tu dois déclarer, payer ou fournir — avec les chiffres pour le faire."
         actions={(
           <div className={ob.outils}>
             {onAnnee !== undefined && (

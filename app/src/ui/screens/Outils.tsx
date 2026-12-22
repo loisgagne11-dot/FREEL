@@ -142,7 +142,7 @@ export function Outils({ annee, onAnnee }: ProprietesOutils = {}) {
     <>
       <Greet
         titre="Simulateurs"
-        sousTitre="Des simulations, jamais des déclarations : rien de ce qui est calculé ici n’est enregistré."
+        aide="Des simulations, jamais des déclarations : rien de ce qui est calculé ici n’est enregistré."
         repere={`Barème de ${moisLong(m)}`}
         {...(onAnnee === undefined ? {} : {
           actions: <ChoixAnnee annee={annee ?? new Date().getFullYear()} onAnnee={onAnnee} />

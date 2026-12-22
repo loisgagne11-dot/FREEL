@@ -30,6 +30,7 @@ import {
 import type { ChampsEcheance } from './Obligations.saisie';
 import { signeAffiche } from './Obligations.signe';
 import { EditeurPiece } from './Obligations.piece';
+import { Info } from '../components/Info';
 import styles from './Obligations.module.css';
 import g from './Obligations.gestes.module.css';
 import t from './Argent.tva.module.css';
@@ -662,8 +663,11 @@ function CalculAcompte({ o, aujourdhui, onRegistre }: {
         </dl>
       )}
       <p className={g.aide}>
-        Case 57 = TVA due (16) − déductible (22), hors cessions et livraisons à soi-même.
-        Sous 1&nbsp;000&nbsp;€, aucun acompte. Estimé&nbsp;: le montant qui fait foi est celui de ton espace professionnel.
+        Estimé&nbsp;: ton espace professionnel fait foi.
+        <Info libelle="Comment se calcule la case 57">
+          Case 57 = TVA due (16) − déductible (22), hors cessions et livraisons à soi-même.
+          Sous 1&nbsp;000&nbsp;€, aucun acompte.
+        </Info>
       </p>
       <div className={g.actions}>
         <button type="button" className={styles.lienVert}
@@ -799,8 +803,11 @@ function EstimationCfe({ o, aujourdhui }: { readonly o: Obligation; readonly auj
       )}
       {o.declaration !== undefined && (
         <p className={g.aide}>
-          La 1447-C ne porte aucun montant&nbsp;: ta date de début et ton adresse sont dans FREEL, le reste du
-          formulaire porte sur tes locaux. Le taux de ta commune n’est connu qu’à l’avis&nbsp;: FREEL ne l’invente pas.
+          La 1447-C ne porte aucun montant.
+          <Info libelle="Ce que demande la 1447-C">
+            Ta date de début et ton adresse sont dans FREEL, le reste du formulaire porte sur tes
+            locaux. Le taux de ta commune n’est connu qu’à l’avis&nbsp;: FREEL ne l’invente pas.
+          </Info>
         </p>
       )}
     </>

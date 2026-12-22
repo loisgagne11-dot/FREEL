@@ -1847,3 +1847,25 @@ Exemple : 3 000 € virés le 27/11 au jeu d'essai, dont 600 € pour l'impôt 2
 | « N classée(s) seule(s) » (compte rendu d'import) | Absent | Parmi les lignes ajoutées par CET import | `classerLesSures` |
 | « même bénéficiaire que N virements déjà classés » | Absent | Même libellé réduit, classés en versement | `demandePour` |
 | Dû URSSAF après le prélèvement d'une période non déclarée | L'estimation restait au dû, le débit classé sortait du solde : compté deux fois | L'estimation s'éteint quand la ligne est confirmée | `payerCotisation` |
+
+## Lot 85 — L'Analyse en trois onglets (22/12)
+
+Relevé sur le jeu d'essai au 15/12.
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| Moyenne versable par mois | « Capacité moyenne avant impôt 4 968 € » ; dépenses TTC, CFE absente | **4 049 €**, le bénéfice après impôt par mois | `capaciteParMois` : impôt au taux moyen de l'année projetée (`tauxImpotBareme`), dépenses au coût réel, CFE au mois où elle est due |
+| Moyenne versée par mois | « Versé moyen 3 000 € » | **3 000 €**, « sur N mois connus » quand sa base diffère | `moyennesDeRemuneration` |
+| Versé au-delà du versable | Le vert couvrait la barre, sans chiffre | Hachuré et chiffré : +0,2 k€ en janvier, +0,5 k€ en septembre | la même |
+| Entrées et sorties par nature | Entrées et sorties, sans nature | URSSAF, TVA, impôt, achats et CFE, versé à toi, à classer | `fluxParNature`, dont la somme est celle de la Trésorerie (test) |
+| Balance d'un mois, et cumulée | Absente | **+3 690 €** en novembre ; −0,4 k€ en janvier, −1,3 k€ en juillet | `fluxParNature`, `balanceCumulee` |
+| Dont versé en rémunération | Absent | 33 000 €, 46 % de l'encaissé, dans l'arc du bénéfice | `remunerationDuMois` |
+| Cotisations et CFP ; dépenses et CFE | Quatre parts | Deux lignes, chacune la somme de ce que son volet écrit | `composer` |
+| Jours à travailler par mois | « 10,7 jours », sous « CA cible et TJM plancher » | **11 jours** : entiers, arrondis au-dessus | `joursNecessaires` |
+| TJM net, tout payé | Dans une table | 282 €, ou les bornes quand les missions diffèrent | `journeeFacturee` |
+| Encaissé cumulé, attendu compris | Absent | En courbe, le pointillé pour l'attendu | `realiseEtEncaisse` |
+
+## Lot 86 — Le texte derrière un « i » (22/12)
+
+Aucun nombre ne change, aucun ne passe derrière un « i » sans rester lisible
+ailleurs sur sa carte. Aucun calcul n'est touché.

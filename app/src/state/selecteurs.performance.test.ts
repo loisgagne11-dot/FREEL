@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { valeurPubliee } from '../test/resolution';
-import { dateISO, euros } from '../domain/types';
+import { type Mois, type Resolution, dateISO, euros } from '../domain/types';
 import { type Faits, type Recette, faitsVides } from './schema';
 import { capaciteParMois } from './selecteurs.performance';
+import { coutReelDeDepense, resultatParMoisEntier } from './selecteurs.analyse';
+import { depensesMoyennesRecentes } from './selecteurs.argent';
+import { moyennesDeRemuneration } from '../domain/calculs/capaciteVersement.moyennes';
+import { chargerJeu } from '../test/jeu-d-essai';
 
 /*
  * Le résultat projeté, le reste à encaisser et la composition d'un mois sont
@@ -12,6 +15,11 @@ import { capaciteParMois } from './selecteurs.performance';
  * la capacité de versement de la vue Année.
  */
 
+/** La valeur, hypothèse comprise : sans foyer fiscal, la capacité est avant impôt et le dit. */
+function lue<T>(r: Resolution<T> | undefined): T {
+  if (r === undefined || r.statut === 'refuse') throw new Error(r?.motif ?? 'mois absent');
+  return r.valeur;
+}
 
 function faits(modifications: Partial<Faits> = {}): Faits {
   return { ...faitsVides(), ...modifications };
@@ -81,15 +89,13 @@ describe('capacité de versement par mois', () => {
   it('applique à chaque mois le taux de ce mois-là', () => {
     const mars = capacite(3);
     const octobre = capacite(10);
-    expect(mars?.statut).toBe('publie');
-    expect(octobre?.statut).toBe('publie');
     // CFP comprise : 12,8 % + 0,2 % contre 25,6 % + 0,2 %.
-    expect(valeurPubliee(mars).charges).toBe(1300);
-    expect(valeurPubliee(octobre).charges).toBe(2580);
+    expect(lue(mars).charges).toBe(1300);
+    expect(lue(octobre).charges).toBe(2580);
   });
 
   it('porte le versé constaté d’un mois passé', () => {
-    const mars = valeurPubliee(capacite(3));
+    const mars = lue(capacite(3));
     expect(mars.nature).toBe('constate');
     expect(mars.verse).toBe(2500);
   });
@@ -112,7 +118,7 @@ describe('capacité de versement par mois', () => {
       })]
     });
     const parMoisEnJuin = capaciteParMois(avecAttendu, new Date('2026-06-15T10:00:00Z'));
-    const octobre = valeurPubliee(parMoisEnJuin[9]);
+    const octobre = lue(parMoisEnJuin[9]);
     expect(octobre.nature).toBe('projete');
     expect(octobre.verse).toBeNull();
   });
@@ -126,9 +132,55 @@ describe('capacité de versement par mois', () => {
   });
 
   it('rend une capacité nulle sur un mois sans encaissement ni dépense', () => {
-    const fevrier = valeurPubliee(capacite(2));
+    const fevrier = lue(capacite(2));
     expect(fevrier.encaisse).toBe(0);
     expect(fevrier.capacite).toBe(0);
   });
 });
 
+
+/**
+ * UN SEUL IMPÔT SUR UN MÊME ÉCRAN (propriétaire, 22/12).
+ *
+ * « on écrit “bénéfice après impôt”, et en dessous c'est 4 049 € par mois. Tu
+ * me dis que cette valeur n'est pas après impôt ? » Elle l'était ; c'est le
+ * versable du mois qui portait un autre impôt. La moyenne des mois finis doit
+ * retomber sur le bénéfice par mois : oublier l'impôt, compter les dépenses au
+ * TTC ou perdre la CFE fait tomber ce test.
+ */
+describe('le versable et le bénéfice après impôt', () => {
+  it('la moyenne versable des mois finis est le bénéfice après impôt par mois', () => {
+    const f = chargerJeu();
+    const colonnes = capaciteParMois(f, LE_15_DECEMBRE)
+      .map((c, i) => ({ mois: `2026-${String(i + 1).padStart(2, '0')}` as Mois, c }));
+    const { capacite } = moyennesDeRemuneration(colonnes, '2026-12' as Mois, () => true);
+    const parMois = lue(resultatParMoisEntier(f, '2026-01' as Mois, LE_15_DECEMBRE)).parMois;
+    expect(capacite.valeur).not.toBeNull();
+    expect(Math.abs((capacite.valeur ?? 0) - parMois)).toBeLessThan(0.02);
+  });
+
+  it('un mois à venir compte ses dépenses au coût réel, comme les mois passés', () => {
+    const jeu = chargerJeu();
+    // Une facture à échoir en décembre : sans rien d'attendu, le mois s'abstient.
+    const f: Faits = { ...jeu, recettes: [...jeu.recettes, recette({ emiseLe: dateISO('2026-10-10'), echeanceLe: dateISO('2026-12-10') })] };
+    const octobre = new Date('2026-10-15T10:00:00Z');
+    const m = '2026-10' as Mois;
+    const reel = depensesMoyennesRecentes(f, m, (d) => coutReelDeDepense(f, d).cout) ?? 0;
+    expect(reel).toBeLessThan(depensesMoyennesRecentes(f, m) ?? 0);
+    const futurs = capaciteParMois(f, octobre).slice(11).filter((c) => c.statut !== 'refuse');
+    expect(futurs.length).toBeGreaterThan(0);
+    const cfe = f.echeances.filter((e) => e.nature === 'cfe' && e.echeanceLe.startsWith('2026-12'))
+      .reduce((s, e) => s + (e.montantPaye ?? e.montant), 0);
+    for (const c of futurs) expect(lue(c).depenses).toBeCloseTo(reel + cfe, 2);
+  });
+
+  it('la CFE est retirée au mois de son échéance', () => {
+    const f = chargerJeu();
+    const sans = { ...f, echeances: f.echeances.filter((e) => e.nature !== 'cfe') };
+    const de = (x: Faits) => lue(capaciteParMois(x, LE_15_DECEMBRE)[11]).depenses;
+    const cfe = f.echeances.filter((e) => e.nature === 'cfe' && e.echeanceLe.startsWith('2026-12'))
+      .reduce((t, e) => t + (e.montantPaye ?? e.montant), 0);
+    expect(cfe).toBeGreaterThan(0);
+    expect(de(f) - de(sans)).toBeCloseTo(cfe, 2);
+  });
+});

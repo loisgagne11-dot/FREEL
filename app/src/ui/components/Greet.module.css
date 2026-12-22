@@ -10,6 +10,9 @@
   min-width: 0;
 }
 
+.ligneTitre { display: flex; align-items: center; flex-wrap: wrap; gap: 0 8px; min-width: 0; }
+.ligneTitre > :first-child { max-width: calc(100% - 36px); }
+
 .texte { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 /* Voir `titreVariable` : une base fixe, pas la longueur du titre, décide si le
    côté tient à droite. 26 rem : « Bonjour Camille — six choses à faire. » à

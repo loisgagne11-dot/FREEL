@@ -209,24 +209,24 @@ const sections = (nbMissions: number) => [
  */
 const PLANNING = {
   titre: 'Ton plan de charge',
-  sousTitre: 'Où tu travailles, jour par jour : tes comptes rendus et tes factures en partent.'
+  aide: 'Où tu travailles, jour par jour : tes comptes rendus et tes factures en partent.'
 };
-const TITRES: Readonly<Record<Section, { readonly titre: string; readonly sousTitre: string }>> = {
+const TITRES: Readonly<Record<Section, { readonly titre: string; readonly sousTitre?: string; readonly aide?: string }>> = {
   charge: PLANNING,
   /* Le titre de l'onglet Missions est calculé (`titreDuCarnet`) : « Couvert
      jusqu'au 31 juillet. » Celui-ci ne sert que de sous-titre. */
   missions: {
     titre: '',
-    sousTitre: 'Tes missions : ce qui est signé, ce qui reste à produire, ce qui s’arrête.'
+    aide: 'Tes missions : ce qui est signé, ce qui reste à produire, ce qui s’arrête.'
   },
   'compte-rendu': {
     titre: 'Tes comptes rendus',
-    sousTitre: 'Le document que tu remets à ton client, tiré du planning : rien à ressaisir.'
+    aide: 'Le document que tu remets à ton client, tiré du planning : rien à ressaisir.'
   },
   /* Le titre porte le mois : il se complète au rendu (`Clôturer juin 2026`). */
   cloture: {
     titre: 'Clôturer le mois',
-    sousTitre: 'Quatre étapes, dans l’ordre. Rien à cocher : chacune se lit à ce que tu as déjà fait.'
+    aide: 'Quatre étapes, dans l’ordre. Rien à cocher : chacune se lit à ce que tu as déjà fait.'
   },
   analyse: {
     titre: 'Résultat et rentabilité.',

@@ -147,47 +147,39 @@ const VUES = [
      l'atelier : un panneau qui ne s'ouvre qu'au clic n'apparaît sur aucune
      capture d'écran, et c'est justement là que les défauts se logent. */
   { hash: '#/activite', nom: 'activite-compte-rendu', handoff: 'outils-cra', ouvrir: ['Compte rendu'] },
-  /* L'Analyse (lot 50) : sa référence est la maquette `direction/analyse.html`,
-     version 2. Ses cartes arrivent à la demande ; on attend celle du bas. Puis
-     une part ouverte — les cotisations, en volet au bureau, en panneau au
-     téléphone (`cadreAuTelephone`) : un détail qui ne s'ouvre qu'au clic
-     n'apparaît sur aucune autre capture. Les dépenses, comme la maquette les
-     ouvre au téléphone. */
-  { hash: '#/activite/analyse', nom: 'activite-analyse', handoff: 'argent-performance',
-    attendre: 'h2:has-text("Rentabilité par mission")' },
-  /* `recharger` : la même adresse ne recharge rien, et le volet de la vue
-     d'avant, resté ouvert, recouvrait la part à toucher. */
-  { hash: '#/activite/analyse', nom: 'activite-analyse-cotisations', recharger: true,
-    avantDOuvrir: 'h2:has-text("Rentabilité par mission")', ouvrir: ['Cotisations sociales'],
-    attendre: '[role="dialog"] table', cadre: true },
-  { hash: '#/activite/analyse', nom: 'activite-analyse-depenses', recharger: true,
-    avantDOuvrir: 'h2:has-text("Rentabilité par mission")', ouvrir: ['Dépenses'],
-    attendre: '[role="dialog"] li', cadre: true },
-  /* Lot 77 (décision 38) : le bénéfice en équation — les charges, le bénéfice
-     avant impôt, l'impôt sur le revenu, ce qui reste —, et une journée
-     facturée dans le même ordre. */
-  { hash: '#/activite/analyse', nom: 'activite-analyse-benefice', recharger: true,
-    avantDOuvrir: 'h2:has-text("Rentabilité par mission")', ouvrir: ['Bénéfice après impôt'],
-    attendre: '[role="dialog"] dl', cadre: true },
-  { hash: '#/activite/analyse', nom: 'activite-analyse-journee', recharger: true,
-    avantDOuvrir: 'h2:has-text("Rentabilité par mission")', ouvrir: ['Le détail d’une journée'],
-    attendre: '[role="dialog"] table', cadre: true },
-  /* Les périodes de l'Analyse (lot 52 quater) : le pas « Mois » sur le mois
-     d'avant (sa carte du flux n'existe qu'hors du mois courant), et « Depuis la
-     création » (une barre par exercice, le seuil sans objet). */
-  { hash: '#/activite/analyse', nom: 'activite-analyse-mois', recharger: true,
-    avantDOuvrir: 'h2:has-text("Rentabilité par mission")', ouvrir: ['Mois', 'Période précédente'],
-    attendre: 'h2:has-text("Flux de trésorerie")' },
-  { hash: '#/activite/analyse', nom: 'activite-analyse-creation', recharger: true,
-    /* Au téléphone, le segment dit « Création » (le nom court de `PAS`) : le
-       libellé se cherche sous ses deux formes, sans quoi la vue à 390 se
-       disait manquée. */
-    avantDOuvrir: 'h2:has-text("Rentabilité par mission")', ouvrir: ['(Depuis la c|C)réation'],
-    attendre: 'text=Sans objet depuis la création' },
+  /* L'Analyse en trois onglets (lot 85) : sa référence est la planche
+     `direction/analyse-trois-sections.html`. Chaque onglet a son adresse, et
+     chaque ligne ouvre un volet : un détail qui ne s'ouvre qu'au clic
+     n'apparaît sur aucune autre capture. `recharger` : la même adresse ne
+     recharge rien, et le volet de la vue d'avant, resté ouvert, recouvrait la
+     ligne à toucher. */
+  { hash: '#/activite/analyse', nom: 'activite-analyse', handoff: 'argent-performance', attendre: 'h2:has-text("Bénéfice")' },
+  { hash: '#/activite/analyse/versements', nom: 'activite-analyse-versements', recharger: true, attendre: 'h2:has-text("Ce qui entre et ce qui sort")' },
+  { hash: '#/activite/analyse/versements', nom: 'activite-analyse-balance-cumulee', recharger: true,
+    avantDOuvrir: 'h2:has-text("Ce qui entre et ce qui sort")', ouvrir: ['Cumulé'], attendre: 'text=Balance depuis' },
+  { hash: '#/activite/analyse/journees', nom: 'activite-analyse-journees', recharger: true, attendre: 'h2:has-text("Chiffre d’affaires")' },
+  { hash: '#/activite/analyse/journees', nom: 'activite-analyse-journees-realise', recharger: true,
+    avantDOuvrir: 'h2:has-text("Chiffre d’affaires")', ouvrir: ['Réalisé'], attendre: 'dt:has-text("Réalisé")' },
+  ...[
+    ['cotisations', '', 'Cotisations et CFP', 'table'], ['depenses', '', 'Dépenses et CFE', 'li'],
+    /* Lot 77 (décision 38) : le bénéfice en équation — les charges, le bénéfice
+       avant impôt, l'impôt sur le revenu, ce qui reste. */
+    ['benefice', '', 'Bénéfice après impôt', 'dl'], ['projete', '', 'Projeté au 31 décembre', 'dl'],
+    ['flux', '/versements', 'Ce qui entre et ce qui sort', 'dl'], ['disponible', '/versements', 'Disponible', 'svg'],
+    ['seuil', '/journees', 'Marge sous le seuil', 'dl, ul'], ['tjm', '/journees', 'TJM net', 'table, li'],
+    ['besoin', '/journees', 'Jours à travailler', 'svg'], ['clients', '/journees', 'Part du premier client', 'li']
+  ].map(([nom, onglet, ligne, attendu]) => ({
+    hash: `#/activite/analyse${onglet}`, nom: `activite-analyse-${nom}`, recharger: true,
+    avantDOuvrir: `button:has-text("${ligne}")`, ouvrir: [ligne], attendre: `[role="dialog"] :is(${attendu})`, cadre: true
+  })),
+  /* Le détail d'un mois (lot 70, T2) : mai, que le relevé de la démonstration
+     couvre — son versable en équation, ses versements, ses débits à trancher. */
+  { hash: '#/activite/analyse/versements', nom: 'activite-analyse-un-mois', recharger: true, attendre: 'h2:has-text("Versable et versé")',
+    clic: 'button[aria-haspopup="dialog"]:has-text("mai :")', apres: '[role="dialog"]' },
   /* Le rapport de synthèse (lot 66, planche `rapport-synthese.html`) : sa
      fenêtre de période, qui ne s'ouvre qu'au clic sur « Rapport PDF ». */
   { hash: '#/activite/analyse', nom: 'activite-analyse-rapport', recharger: true,
-    avantDOuvrir: 'h2:has-text("Rentabilité par mission")', ouvrir: ['Rapport PDF'],
+    avantDOuvrir: 'h2:has-text("Bénéfice")', ouvrir: ['Rapport PDF'],
     attendre: '[role="dialog"] select', cadre: true },
   /* APRÈS l'Analyse, et pas juste après l'onglet Compte rendu : cliquer
      l'onglet écrit déjà `#/activite/compte-rendu`, et une adresse identique
@@ -280,13 +272,6 @@ const VUES = [
   /* La Trésorerie se compare à `direction/tresorerie.html` (lot 49). Ses
      cartes arrivent à la demande : on attend la dernière, les seuils. */
   { hash: '#/tresorerie', nom: 'tresorerie', handoff: 'argent-tresorerie', attendre: 'h2:has-text("Tes seuils de l’année")' },
-  /* La vue Année, par son adresse : sans elle, aucune capture ne montrerait la
-     capacité de versement, qui n'y vit plus que là. */
-  { hash: '#/activite/analyse', nom: 'analyse-remuneration', attendre: 'h2:has-text("Rémunération")' },
-  /* Le détail d'un mois (lot 70, T2) : mai, que le relevé de la démonstration
-     couvre — ses versements, sans saisie offerte, et ses débits à trancher. */
-  { hash: '#/activite/analyse', nom: 'analyse-remuneration-mois', recharger: true, attendre: 'h2:has-text("Rémunération")',
-    clic: 'button[aria-haspopup="dialog"]:has-text("Mai :")', apres: '[role="dialog"]' },
   /* Le relevé n'avait pas de capture : un écran que rien ne photographie ne
      se compare à rien, et c'est sur lui que le lot 28 a posé « ignorée ». Il
      vit sous la Trésorerie depuis le lot 51, en plan de travail. */

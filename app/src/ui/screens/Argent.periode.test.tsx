@@ -70,8 +70,8 @@ describe('bascule d’année, vue depuis les écrans', () => {
     const carte = await benefice();
     // Lot 52 quater : la période se choisit en tête de l'onglet, pas dans la carte.
     await userEvent.click(screen.getByRole('button', { name: 'Période précédente' }));
-    expect(screen.getByRole('button', { name: 'Exercice' }).getAttribute('aria-pressed')).toBe('true');
-    expect(carte.textContent).toMatch(/Tes 12\s000\s€ encaissés/u);
+    expect((screen.getByRole('combobox', { name: 'Changer de période' }) as HTMLSelectElement).value).toBe('exercice');
+    expect(carte.textContent).toMatch(/12\s000\s€\s*HT, 2025/u);
     expect(carte.textContent).not.toMatch(/40\s000/u);
     expect(onMois).not.toHaveBeenCalled();
   });
@@ -87,8 +87,8 @@ describe('bascule d’année, vue depuis les écrans', () => {
     window.location.hash = '#/activite/analyse';
     render(<Activite />);
     const carte = await benefice();
-    expect(carte.textContent).toMatch(/2026, au 15 juillet/u);
-    expect(carte.textContent).toMatch(/Tes 5\s000\s€ encaissés/u);
+    expect(carte.textContent).toMatch(/au 15 juillet 2026/u);
+    expect(carte.textContent).toMatch(/5\s000\s€\s*HT/u);
     // Une seule année d'activité : la flèche vers l'exercice d'avant se tait.
     expect((screen.getByRole('button', { name: 'Période précédente' }) as HTMLButtonElement).disabled).toBe(true);
   });

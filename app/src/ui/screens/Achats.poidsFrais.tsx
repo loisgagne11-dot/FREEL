@@ -7,6 +7,7 @@ import { euros } from '../../domain/types';
 import { JaugeFrais } from '../components/JaugeFrais';
 import { Montant } from '../components/Montant';
 import { eur } from '../format';
+import { Info } from '../components/Info';
 import styles from './Achats.poidsFrais.module.css';
 
 const pctRond = (r: number): string => `${Math.round(r * 100)} %`;
@@ -69,12 +70,14 @@ export function PoidsDesFrais() {
           {comparaison === null
             // Le motif du comparateur, tel quel : promettre que « le comparateur
             // le calcule » envoyait vers un écran qui s'abstient pour la même raison.
-            ? <>L’équilibre avec le réel ne se calcule pas&nbsp;: {refus.charAt(0).toLowerCase() + refus.slice(1)}</>
+            ? <>Équilibre avec le réel&nbsp;: pas de calcul.
+              <Info libelle="Pourquoi l’équilibre ne se calcule pas">{refus}</Info></>
             : equilibre === null
               ? <>Le réel ne l’emporterait pas, même avec des frais égaux aux recettes.</>
               : frais > equilibre
                 ? <>Au-delà de <strong><Montant>{eur(equilibre)}</Montant></strong>, le réel l’emporte&nbsp;: compare les deux régimes.</>
-                : <>Le réel ne l’emporterait qu’<strong>au-delà de <Montant>{eur(equilibre)}</Montant></strong> — pas à 34&nbsp;%&nbsp;: il change aussi tes cotisations.</>}
+                : <>Le réel ne l’emporterait qu’<strong>au-delà de <Montant>{eur(equilibre)}</Montant></strong>.
+                  <Info libelle="Pourquoi l’équilibre n’est pas à 34 %">Le réel change aussi tes cotisations&nbsp;: l’équilibre n’est donc pas à l’abattement de 34&nbsp;%.</Info></>}
         </p>
         <a className={styles.lien} href="#/simulateurs">Comparer micro et réel →</a>
       </div>

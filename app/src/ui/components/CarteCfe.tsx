@@ -86,7 +86,9 @@ export function CarteCfe({ maintenant = new Date() }: { readonly maintenant?: Da
           nationale ne permet de la calculer&nbsp;: les deux valeurs se lisent
           sur ton avis, disponible en novembre sur ton espace professionnel.
           Une estimation tirée d’une grille moyenne serait un chiffre qui
-          engage sans rien mesurer.
+          engage sans rien mesurer. L’avis se paie au 15&nbsp;décembre, avec un
+          acompte de 50&nbsp;% au 15&nbsp;juin si la CFE de l’an passé atteignait{' '}
+          <Montant>3&nbsp;000&nbsp;€</Montant>.
         </Info>
       </>}
       intro={
@@ -150,8 +152,7 @@ export function CarteCfe({ maintenant = new Date() }: { readonly maintenant?: Da
           {montant === null
             ? (
               <p className={styles.attente}>
-                Recopie les deux valeurs de ton avis pour obtenir le montant.
-                Tant qu’il n’est pas connu, il ne compte pas dans le dû.
+                Recopie les deux valeurs de ton avis&nbsp;: d’ici là, rien ne compte dans le dû.
               </p>
             )
             : (
@@ -169,11 +170,10 @@ export function CarteCfe({ maintenant = new Date() }: { readonly maintenant?: Da
               CFE ne pèse sur le disponible que portée en échéance. */}
           <p className={styles.suite}>
             {dejaSaisie
-              ? 'Une échéance de CFE est enregistrée pour cette année : elle est déjà comptée dans le dû.'
+              ? 'L’échéance de CFE de cette année est déjà comptée dans le dû.'
               : (
                 <>
-                  Rien n’est enregistré tant que tu ne portes pas ce montant en
-                  échéance. <a className={styles.lien} href={`#/obligations/cfe-paiement-${annee}`}>Saisir l’échéance</a>
+                  Rien n’est encore enregistré. <a className={styles.lien} href={`#/obligations/cfe-paiement-${annee}`}>Saisir l’échéance</a>
                 </>
               )}
           </p>
@@ -187,9 +187,7 @@ export function CarteCfe({ maintenant = new Date() }: { readonly maintenant?: Da
           exception serait plus difficile à refuser. Le survol le révèle, comme
           tous les autres. */}
       <p className={styles.calendrier}>
-        Avis en novembre sur l’espace professionnel · paiement au 15&nbsp;décembre ·
-        acompte de 50&nbsp;% au 15&nbsp;juin si la CFE de l’an passé atteignait{' '}
-        <Montant>3&nbsp;000&nbsp;€</Montant>.
+        Avis en novembre · paiement au 15&nbsp;décembre.
       </p>
       </>}
     />
@@ -204,8 +202,7 @@ function phrase(regime: RegimeCfe, annee: number): string {
         + 'à déposer la déclaration initiale 1447-C avant le 31 décembre — c’est elle qui '
         + 'établit ta base (CGI 1477).';
     case 'base-reduite-moitie':
-      return 'Première année d’imposition : ta base est réduite de moitié. La CFE est '
-        + 'due, pour un montant deux fois moindre.';
+      return 'Première année d’imposition : ta base est réduite de moitié.';
     case 'sous-le-seuil-de-cotisation-minimum':
       return `Tes recettes de ${annee - 2} ne dépassent pas ${eur(CA_SANS_COTISATION_MINIMUM)} : `
         + 'la cotisation minimum n’est pas due. C’est un seuil, pas un abattement — un euro '

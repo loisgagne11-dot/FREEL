@@ -37,20 +37,18 @@ function semer(modifications: Partial<Faits> = {}): void {
  * l'onglet qu'on ouvre.
  */
 function analyse() {
-  window.location.hash = '#/activite/analyse';
+  window.location.hash = '#/activite/analyse/journees';
   return {};
 }
 
-/**
- * Une carte de l'Analyse, une fois arrivée : l'onglet et ses cartes viennent
- * chacun dans leur morceau (lot 50), on attend leur titre avant de lire. Les
- * requêtes portent sur la carte, pas sur l'écran — le bénéfice, la journée
- * facturée et les missions ont chacun leurs montants et leur tableau.
- */
-async function carte(titre: string | RegExp): Promise<HTMLElement> {
-  const h = await screen.findByRole('heading', { name: titre }, { timeout: 3000 });
-  return h.closest('section') as HTMLElement;
+/** Une carte de l'Analyse, derrière sa ligne de « Tes journées » : on ouvre la
+ *  ligne, la carte est dans le volet. Les requêtes portent sur elle, pas sur l'écran. */
+async function carteDuVolet(ligne: RegExp, titre: string): Promise<HTMLElement> {
+  await userEvent.click(await screen.findByRole('button', { name: ligne }, { timeout: 3000 }));
+  const v = await screen.findByRole('dialog', undefined, { timeout: 3000 });
+  return (await within(v).findByRole('heading', { name: titre, level: 2 }, { timeout: 3000 })).closest('section') as HTMLElement;
 }
+const CLIENTS = /^Part du premier client/u;
 
 beforeEach(() => {
   figerHorloge(); semer();
@@ -186,7 +184,7 @@ describe('plan de charge', () => {
       '2026-06-10': 1, '2026-07-06': 1, '2026-07-15': 0.5, '2026-07-20': 1, '2026-08-03': 1
     }) })] })] });
     // Le repère de l'en-tête : le paragraphe qui suit le titre de la page.
-    const repere = () => (screen.getByRole('heading', { level: 1 }).parentElement?.parentElement
+    const repere = () => (screen.getByRole('heading', { level: 1 }).closest('header')
       ?.querySelector('p:has(strong)')?.textContent ?? '').replace(/\s+/gu, ' ');
     render(<Activite />);
     expect(repere()).toMatch(/^2,5 j au planning, dont 1,5 faits/u);
@@ -201,14 +199,14 @@ describe('plan de charge', () => {
   });
 
   /*
-   * Le sous-titre ORIENTE (lot 75, audit du 19/12) : à quoi sert la page. La
+   * Le « i » du titre ORIENTE (lot 75, replié au lot 86) : à quoi sert la page. La
    * règle de l'occupation qu'il énonçait n'est pas perdue — elle est dans la
    * bulle du « Mois en chiffres » (lot 76 : la carte des Congés est retirée).
    */
-  it('oriente par son sous-titre, et garde la règle de l’occupation dans la bulle du mois en chiffres', () => {
+  it('dit à quoi sert la page derrière le « i » du titre, et garde la règle de l’occupation dans la bulle du mois en chiffres', () => {
     render(<Activite />);
     const titre = screen.getByRole('heading', { level: 1 });
-    expect(titre.nextElementSibling?.textContent).toBe('Où tu travailles, jour par jour : tes comptes rendus et tes factures en partent.');
+    expect(titre.parentElement?.querySelector('[role="note"]')?.textContent).toBe('Où tu travailles, jour par jour : tes comptes rendus et tes factures en partent.');
     const bulle = screen.getByRole('heading', { name: /^Le mois en chiffres/u }).closest('section') as HTMLElement;
     expect(bulle.textContent).toMatch(/Un jour posé en congé sort du dénominateur/u);
   });
@@ -474,7 +472,7 @@ describe('la dépendance client, dans l’Analyse', () => {
     });
     render(<Activite />, analyse());
 
-    const c = await carte('CA encaissé par client');
+    const c = await carteDuVolet(CLIENTS, 'CA encaissé par client');
     expect(within(c).getByText('Client A')).toBeTruthy();
     expect(within(c).getByText('75 %')).toBeTruthy();
     expect(within(c).getByText('25 %')).toBeTruthy();
@@ -492,7 +490,7 @@ describe('la dépendance client, dans l’Analyse', () => {
       ]
     });
     render(<Activite />, analyse());
-    const c = await carte('CA encaissé par client');
+    const c = await carteDuVolet(CLIENTS, 'CA encaissé par client');
     expect(within(c).getByText('Client A')).toBeTruthy();
     expect(within(c).getByText('100 %')).toBeTruthy();
   });
@@ -502,7 +500,7 @@ describe('la dépendance client, dans l’Analyse', () => {
   it('dit que la dépendance ne se mesure pas encore', async () => {
     semer({ recettes: [] });
     render(<Activite />, analyse());
-    expect(within(await carte('CA encaissé par client')).getByText(/ne se mesure pas/)).toBeTruthy();
+    expect(within(await carteDuVolet(CLIENTS, 'CA encaissé par client')).getByText(/ne se mesure pas/)).toBeTruthy();
   });
 });
 
@@ -1020,49 +1018,32 @@ describe('prévision de revenu du mois', () => {
   it('chiffre ce que le mois devrait rapporter', async () => {
     semer({ missions: [avecRythme()] });
     render(<Activite />, analyse());
-    const bouton = await screen.findByRole('button', { name: /CA du mois, prévu/ }, { timeout: 3000 });
-    // Juillet 2026 : 22 jours ouvrables à 400 € = 8 800 €. Le montant paraît
-    // deux fois — prévu et retenu — puisqu'aucun ajustement n'a été posé.
-    const c = bouton.closest('section') ?? document.body;
-    expect(within(c as HTMLElement).getAllByText(/8\s*800/u).length).toBeGreaterThan(0);
+    // Juillet 2026 : 22 jours ouvrables à 400 € = 8 800 €.
+    const ligne = await screen.findByRole('button', { name: /^CA prévu en juillet/ }, { timeout: 3000 });
+    expect(ligne.textContent).toMatch(/8\s*800/u);
   });
 
   /**
    * LE POINT QUI COMPTE. Prévu et retenu côte à côte : sans les deux, la
    * question « est-ce que je tiens ce que j'avais prévu ? » disparaît.
-   *
-   * On lit la ligne de mission, pas la synthèse : celle-ci ne s'affiche que
-   * carte repliée, et les cartes s'ouvrent dépliées.
    */
   it('montre le retenu en face du prévu, mission par mission', async () => {
     semer({ missions: [avecRythme()] });
     render(<Activite />, analyse());
+    await userEvent.click(await screen.findByRole('button', { name: /^CA prévu en juillet/ }, { timeout: 3000 }));
+    const v = await screen.findByRole('dialog', { name: 'CA du mois, prévu' }, { timeout: 3000 });
     // 22 jours retenus sur 22 prévus : aucun ajustement n'a été posé.
-    expect(await screen.findByText('22 / 22 j', undefined, { timeout: 3000 })).toBeTruthy();
+    expect(within(v).getByText('22 / 22 j')).toBeTruthy();
+    expect(v.textContent).toMatch(/prévus\s·\s8\s800\s€ retenus/u);
   });
 
-  /**
-   * Repliée, la carte dit encore l'essentiel — c'est la règle du pli. Les deux
-   * totaux y sont, et l'écart n'apparaît que s'il y en a un.
-   */
-  it('résume les deux totaux une fois repliée', async () => {
-    semer({ missions: [avecRythme()] });
-    render(<Activite />, analyse());
-    await userEvent.setup().click(
-      await screen.findByRole('button', { name: /CA du mois, prévu/ }, { timeout: 3000 })
-    );
-
-    const resume = screen.getByText(/prévus\s.*retenus/u);
-    expect(resume.textContent).toMatch(/retenus/);
-  });
-
-  // Sans rythme, aucune journée n'est prévue : la carte n'a rien à dire et ne
-  // s'affiche pas plutôt que d'annoncer zéro.
-  it('ne s’affiche pas sans rythme saisi', async () => {
+  // Sans rythme, aucune journée n'est prévue : le volet le dit, sans tableau vide.
+  it('le dit, sans rythme saisi', async () => {
     semer({ missions: [mission()] });
     render(<Activite />, analyse());
-    await carte('Rentabilité par mission');
-    expect(screen.queryByText(/CA du mois, prévu/)).toBeNull();
+    await userEvent.click(await screen.findByRole('button', { name: /^CA prévu en juillet/ }, { timeout: 3000 }));
+    const v = await screen.findByRole('dialog', { name: 'CA du mois, prévu' }, { timeout: 3000 });
+    expect(v.textContent).toMatch(/Aucune mission au planning en juillet/u);
   });
 });
 
@@ -1108,7 +1089,7 @@ describe('rapport et charge par mission', () => {
     semer({ missions: [missionB, missionA] });
     render(<Activite />, analyse());
 
-    const lignes = within(await carte('Rentabilité par mission')).getAllByRole('row').filter(
+    const lignes = within(await carteDuVolet(CLIENTS, 'Rentabilité par mission')).getAllByRole('row').filter(
       (l) => l.textContent?.includes('Studio Lumen') || l.textContent?.includes('Atelier Novak')
     );
     expect(lignes[0]?.textContent).toContain('Studio Lumen');
@@ -1124,7 +1105,7 @@ describe('rapport et charge par mission', () => {
     semer({ missions: [missionA, missionB] });
     render(<Activite />, analyse());
 
-    const table = within(await carte('Rentabilité par mission')).getByRole('table');
+    const table = within(await carteDuVolet(CLIENTS, 'Rentabilité par mission')).getByRole('table');
     expect(within(table).getByRole('columnheader', { name: 'Par jour' })).toBeTruthy();
     expect(within(table).getByRole('columnheader', { name: 'Part du temps' })).toBeTruthy();
     expect(within(table).getByText('800 €')).toBeTruthy();
@@ -1138,7 +1119,7 @@ describe('rapport et charge par mission', () => {
   it('dit que la rentabilité se lit au planning de la période, mois à venir compris', async () => {
     semer({ missions: [missionA, missionB] });
     render(<Activite />, analyse());
-    const c = await carte('Rentabilité par mission');
+    const c = await carteDuVolet(CLIENTS, 'Rentabilité par mission');
     expect(within(c).getByRole('columnheader', { name: 'Au planning' })).toBeTruthy();
     expect(within(c).queryByRole('columnheader', { name: 'Réalisé' })).toBeNull();
     expect(c.textContent).toMatch(/au planning, 2026, mois à venir compris/u);
@@ -1148,7 +1129,7 @@ describe('rapport et charge par mission', () => {
   it('ne montre rien sans mission planifiée', async () => {
     semer({ missions: [] });
     render(<Activite />, analyse());
-    const c = await carte('Rentabilité par mission');
+    const c = await carteDuVolet(CLIENTS, 'Rentabilité par mission');
     expect(within(c).queryByRole('table')).toBeNull();
     expect(within(c).getByText(/Aucune journée au planning/)).toBeTruthy();
   });
@@ -1161,7 +1142,7 @@ describe('rapport et charge par mission', () => {
     semer({ missions: [missionA] });
     render(<Activite />, analyse());
 
-    const table = within(await carte('Rentabilité par mission')).getByRole('table');
+    const table = within(await carteDuVolet(CLIENTS, 'Rentabilité par mission')).getByRole('table');
     expect(within(table).getByText('800 €').closest('[data-montant]')).toBeTruthy();
   });
 });

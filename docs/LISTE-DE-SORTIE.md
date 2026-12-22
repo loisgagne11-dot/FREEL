@@ -60,6 +60,7 @@ Légende : ✅ fait · ◐ partiel · ⬜ pas fait.
 | 39 | Le bénéfice après impôt en tête | ✅ répondu le 21/12, mot pour mot : « Après impôt en tête », à la question « le bénéfice avant impôt reste-t-il en tête, ou on inverse ? ». Lu comme : le chiffre de tête — le grand nombre, le titre, le gras du rapport — est le bénéfice après impôt, celui de la maquette `analyse.html` ; l'avant-impôt suit, juste dessous ; le « par mois » suit l'après-impôt dont il est tiré. Sans impôt calculable, l'avant-impôt est le seul chiffre, et l'intitulé le nomme. Les tableaux (années de la Synthèse, lignes du rapport) et les équations (volet du bénéfice) gardent l'ordre du calcul, l'avant-impôt d'abord. Inverse sur ce point la lecture de la décision 38 | Lot 78 (#427) |
 | 40 | La liste de fin d'année | ✅ répondu le 21/12, mot pour mot : « Yes add the checklist » (transmis par la session précédente), à la proposition de l'état de reprise : une liste visible en décembre — versement PER avant le 31/12 ; une facture de décembre encaissée en janvier compte pour l'année suivante et touche la marge sous le plafond ; CFE réglée ; options de l'année suivante et leurs dates. Lu comme : chaque ligne s'appuie sur une règle sourcée et s'abstient quand un fait manque ; aucune maquette ne la dessine, donc planche au propriétaire avant le code — **acceptée par lui le 21/12, « Coder la carte »** | Lot 80 |
 | 41 | Classer chaque mouvement du compte, et dire vrai sur la trésorerie | ◐ défauts corrigés au lot 81 (#430), versement et impôt aux lots 82 et 83 (#433, #434), règles et repas au lot 84 (#435) ; planche `mouvements.html` acceptée le 21/12, mot pour mot : « Construire la planche » ; demandé le 21/12, mot pour mot : « commentaire sur le graph remuneratino de l'analyse,j'ai le choix d'associer "mis de coté pour l'impot ou c'est un versement à moi (sous entendu, une forme de salaire que je me verse donc de l'argent pour moi). c'est pas bon, deja faudrait une allocation et rapprochement automatique de tout ça par rapport à mes provisions comme urssaf par exemple, identifier ou de demander de la faire une fois ce qui correspond a la RCpro, identifier ce qui ressemble a des depenses de restaurant où il faudra associer des photos, puis sur les versements que je me suis fait, je dois pouvoir dire que c'est un versement vers mon compte perso et une option qui dit que ce montant comprend le paiement d'impot (vu que je suis a l'iR je le paye via mon compte perso) et j'ai aussi des sorties à associer à des paiement de TVA. propose quelque chose d'intelligent pour gerer tout ça et afficher les bonnes valeurs sur l'etat de ma tresorerie. aussi, pour ce que je peux me verser ce mois-ci, ça doit repprésenter pour le mois en cours par rapport à une facture recue en retirant tout ce qu'il y a a mettre de coté par rapport à elle et sans prendre en compte les mois precedents. essaie de voir s'il y a d'autres coquilles ou inprecisions du genre et recolle tout ça augraph des depenses et rentrées mensuels. et je ne crois pas avoir un graph s curve qui me montre ce que j'ai prévu d'encaisser vs ce que j'ai vraiment encaissé ». Précisé dans la foulée, mot pour mot : « attention, combien je peux me verser ne correspond pas a la balance du mois mais à combien il y a d'argent à moi sur la facture que j'ai reçu ». Lu comme : **ta part sur chaque facture reçue** — le reçu, moins la TVA, les cotisations et l'impôt qu'elle ajoute au dû ; ni les dépenses du mois ni les versements déjà faits n'en sont retirés. **Passe avant l'Analyse en trois sections.** Une proposition est demandée : planche d'abord | Lots 81, 82 et suivants |
+| 42 | L'Analyse en trois onglets | ✅ validée le 22/12, mot pour mot : « sinon je valide le design tu peux coder ». Réponses des 21 et 22/12 : « anneau » ; « 3 onglets » ; « moyenne versable par mois » et « moyenne versée par mois » ; valeurs en k€ sur les graphes ; balance toujours chiffrée, cumul possible ; encaissé constant, réalisé en option ; des jours entiers ; les explications derrière un « i ». La ligne « Prévu et encaissé, en cumul » est retirée (« OUI »). **L'impôt du versable** : celui de l'année projetée au simulateur, les acomptes déjà payés pour cette année venant en moins du dû | Lot 85 |
 | 35 | Version banque de la Synthèse | ✅ demandée le 19/12 dans la conversation de l'audit de la Synthèse (dossier pour une banque) : « tu peux le faire toi-même ? », « mettre à jour mon appli directement ? ». Lu comme : coder la version banque d'après la maquette de l'audit, en PR à fusionner par le propriétaire (règle 6). Il demande aussi de s'inspirer d'une autre application de budget qu'il utilise : le panneau « Avant de l'envoyer » en reprend la liste « à traiter avant d'envoyer » ; le reste des idées est rangé dans l'audit, à dessiner avant tout code | Lot 72 |
 
 ## Dates officielles relevées (11/11/2026)
@@ -187,15 +188,12 @@ Le schéma 41 est laissé à #431.
 
 **Reste, dans l'ordre :**
 
-0. **Lot 85 : ne pas le coder ici.** Une autre session code l'Analyse en trois
-   onglets (#431, `claude/project-thread-1ckqj7`, posée sur `-lot84`), planche
-   validée par le propriétaire le 22/12 dans son fil. Elle porte le graphe des
-   entrées et sorties par nature, avec « à classer » et la balance du mois. « Prévu et
-   encaissé, en cumul » y a été retiré avec l'accord du propriétaire (« 1. OUI »,
-   le 22/12, selon le fil de #431) : le graphe du chiffre d'affaires a son choix
-   « Cumulé », l'attendu en pointillé après le mois en cours. La courbe de
-   `mouvements.html`, 5, est couverte par là : rien à construire.
-1. **L'Analyse en trois sections** : c'est #431, voir ci-dessus.
+0. ✅ **Lot 85 — le graphe des flux par nature**, avec « à classer » (planche, 4).
+   La courbe prévu / encaissé (planche, 5) est retirée par le propriétaire ; le
+   cumul du chiffre d'affaires, attendu compris, la remplace.
+1. ✅ **L'Analyse en trois onglets** (lot 85, décision 42).
+   La règle du « i » (une explication par carte, au clic) sur les autres écrans
+   est le lot 86 (#438).
 2. ✅ **L'alerte de suite de numérotation** pour les factures émises ailleurs :
    rien ne manque, ligne fermée. Le livre compte la facture d'un autre logiciel
    dans la suite, signale les numéros absents et les doublons
@@ -226,6 +224,29 @@ le relevé pro ne porte pas (`acomptesARattacher`). Deux builds en
 parallèle s'écrasent (`dist` est commun) : `capturer-app.mjs` se lance un à la
 fois. Une vue à `scene` se demande sans `--jeu`. Une ligne du relevé change de
 composant quand on y répond : un test la reprend par son libellé.
+
+### Lot 86 — Le texte derrière un « i » (demande du propriétaire, 21/12)
+
+| Ligne | État |
+|---|---|
+| **Les explications de plus de 70 caractères passent derrière un « i »**, sur tous les écrans sauf le Pilote et l'Analyse (faite au lot 85) | ✅ testé |
+| **Une aide de champ trop longue se replie seule** (`Champ`) : la suivante n'aura pas à y penser | ✅ testé |
+| Laissés visibles : alertes, consignes à suivre, phrases faites de chiffres, CA12 case par case, documents imprimés | décidé |
+| Le Pilote | ◻ après sa planche (#436) |
+
+### Lot 85 — L'Analyse en trois onglets (décision 42, #431)
+
+| Ligne | État |
+|---|---|
+| **Trois onglets, le détail au clic** : aucune carte perdue, chacune derrière sa ligne | ✅ testé |
+| **Le versable après impôt** : sa moyenne est le bénéfice après impôt par mois ; retirer l'impôt fait tomber le test | ✅ testé |
+| **Entrées et sorties par nature, et la balance**, par mois ou cumulée | ✅ testé |
+| **Le CA** : encaissé constant, réalisé en option, cumul, k€ sur les barres | ✅ testé |
+| **Les jours à travailler, entiers** | ✅ testé |
+| **Relu par le contrôleur du projet le 22/12**, corrigé : le versement libératoire nommé à part dans le détail d'un mois ; « dont versé » dit sur combien de mois il le sait ; le repère d'un mois sans entrée ; les dépenses des mois à venir au coût réel ; le taux de prélèvement remis dans le volet du bénéfice ; l'anneau muet en mode discret | ✅ testé |
+| Vu et laissé : « X € à classer » compte toute la période et ouvre le dernier mois concerné ; classer ce mois fait passer au précédent | ◻ |
+| Vu et laissé : « À toi sur la facture reçue » (lot 82) compte l'impôt que la facture AJOUTE, le versable l'impôt moyen de l'année. Deux questions, deux nombres : à rapprocher sur la planche du Pilote | ◻ |
+| Vu et laissé : un mois à venir sans facture attendue s'abstient ; il ne se projette pas | ◻ |
 
 ### Lot 84, ce qui est fait (#435)
 

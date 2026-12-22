@@ -1095,25 +1095,23 @@ function PanneauJustificatif(
           même titre. */}
       <p className={styles.aide}>
         {emiseParFreel(recette)
-          ? <>Une facture émise dans l’application n’a besoin d’aucune pièce
-            jointe&nbsp;: elle se reconstruit depuis les faits. Cette pièce sert
-            aux factures établies AILLEURS, ou reprises de l’ancienne version — la
-            joindre est ce qui leur donne une valeur probante en contrôle.</>
-          : <>Cette facture a été émise dans ton logiciel&nbsp;: FREEL n’en a pas le
-            document, et sa pièce est la seule copie qu’il en garde. La joindre est
-            ce qui lui donne une valeur probante en contrôle.</>}
+          ? 'Facultatif : cette facture se reconstruit depuis tes faits.'
+          : 'À joindre : FREEL n’a pas le document de cette facture.'}
+        <Info libelle="À quoi sert la pièce, et où elle vit">
+          {emiseParFreel(recette)
+            ? <>Une facture émise dans l’application n’a besoin d’aucune pièce jointe. Cette
+              pièce sert aux factures établies AILLEURS, ou reprises de l’ancienne version — la
+              joindre est ce qui leur donne une valeur probante en contrôle.</>
+            : <>Émise dans ton logiciel, sa pièce est la seule copie que FREEL en garde. La
+              joindre est ce qui lui donne une valeur probante en contrôle.</>}
+          {' '}Elle vit sur cet appareil&nbsp;: les pièces ne suivent pas encore ton
+          compte — l’archive complète, dans Réglages › Données, les emporte.
+        </Info>
       </p>
 
       {justificatifId === null
         ? <p className={styles.verdict}>Aucune pièce conservée.</p>
         : <p className={styles.verdictAccent}>Une pièce est conservée.</p>}
-      {/* Une phrase, pas un mur : la pièce n'existe que dans ce navigateur
-          tant que les justificatifs ne suivent pas le compte (lot 40). Un
-          autre appareil relié verra la facture, pas son PDF. */}
-      <p className={styles.aide}>
-        Elle vit sur cet appareil&nbsp;: les pièces ne suivent pas encore ton
-        compte — l’archive complète, dans Réglages › Données, les emporte.
-      </p>
 
       <label className={styles.champFichier} htmlFor={`${idChamp}-fichier`}>
         {justificatifId === null ? 'Déposer une pièce' : 'Remplacer la pièce'}

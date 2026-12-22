@@ -150,10 +150,9 @@ describe('le lien avec le dû', () => {
 it('donne le calendrier, qui est la moitié de l’information', () => {
   semer('2020-01-01', { recettes: [recette(40000, '2024-05-01')] });
   rendre();
-  // Un seul nœud porte les trois dates : l'avis, le paiement et l'acompte.
-  const calendrier = screen.getByText(/Avis en novembre/);
-  expect(calendrier.textContent).toMatch(/15.décembre/);
-  expect(calendrier.textContent).toMatch(/15.juin/);
+  // L'avis et le paiement restent visibles ; l'acompte est derrière le « i ».
+  expect(screen.getByText(/Avis en novembre/).textContent).toMatch(/15.décembre/);
+  expect(screen.getByRole('note').textContent).toMatch(/acompte de 50.% au 15.juin/);
 });
 
 /**
@@ -192,7 +191,7 @@ describe('confidentialité', () => {
   it('marque même un seuil statutaire', () => {
     semer('2020-01-01', { recettes: [recette(40000, '2024-05-01')] });
     rendre();
-    const calendrier = screen.getByText(/Avis en novembre/);
-    expect(calendrier.querySelector('[data-montant]')).toBeTruthy();
+    const seuil = screen.getByRole('note').querySelector('[data-montant]');
+    expect(seuil?.textContent).toMatch(/3.000/);
   });
 });
