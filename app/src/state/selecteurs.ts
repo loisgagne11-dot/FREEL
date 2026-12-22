@@ -265,13 +265,22 @@ export function regimeTvaAu(faits: Faits, m: Mois): RegimeTva {
  * côté, pas d'en laisser se verser.
  */
 export function tvaAReverserDe(faits: Faits): Euros {
+  return euros(Math.max(0, soldeDeTvaDe(faits)));
+}
+
+/**
+ * Le même compte, sans la borne : négatif, c'est un crédit de TVA. La part d'UNE
+ * facture se lit ici (`facturesRecuesDuMois`) — entre deux dus bornés à zéro, elle
+ * avalait la TVA des achats : 1 340 € au lieu des 1 440 € portés par la facture.
+ */
+export function soldeDeTvaDe(faits: Faits): number {
   const collectee = recettesEncaissees(faits)
     .reduce<number>((t, r) => t + (r.tva ?? 0), 0) + tvaSupposeeDesEncaissementsSansTva(faits);
   const { deductible, autoliquidee } = tvaDesDepensesPayees(faits);
   const appelee = faits.echeances
     .filter((e) => e.nature === 'tva')
     .reduce<number>((t, e) => t + (e.montantPaye ?? e.montant), 0);
-  return euros(Math.max(0, collectee + autoliquidee - deductible - appelee));
+  return collectee + autoliquidee - deductible - appelee;
 }
 
 /**

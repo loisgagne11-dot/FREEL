@@ -31,6 +31,7 @@ import { readFile } from 'node:fs/promises';
 import { existsSync, readFileSync } from 'node:fs';
 import { extname, join, normalize, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ouvrirFinDAnnee } from './ouvrir-fin-d-annee.mjs';
 
 const ICI = dirname(fileURLToPath(import.meta.url));
 const DIST = join(ICI, '..', 'dist');
@@ -210,7 +211,7 @@ try {
       if (ecran === EN_DECEMBRE) {
         await page.evaluate(() => window.sessionStorage.setItem('horloge', '2026-12-15T09:00:00Z'));
         await page.reload({ waitUntil: 'networkidle' });
-        constate(await page.waitForSelector('#fin-d-annee', { timeout: 5000 }).then(() => true, () => false),
+        constate(await ouvrirFinDAnnee(page),
           `${ou} : la liste de fin d’année est rendue`, 'absente');
       }
       await page.waitForSelector('main h1', { timeout: 5000 }).catch(() => {});

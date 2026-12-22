@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { EVENEMENT_RACCOURCI, type ActionRaccourci } from '../raccourcis.evenement';
+import { useTelephone } from '../useTelephone';
 import styles from './Nouveau.module.css';
 import menu from './Nouveau.menu.module.css';
 
@@ -28,10 +29,21 @@ const ENTREES: readonly { readonly libelle: string; readonly href: string }[] = 
   { libelle: 'Congés', href: '#/activite/conges' }
 ];
 
+/* Au téléphone, les gestes fréquents en tête (décision 43) : ils avaient leur
+   bandeau sous le chiffre du Pilote, qui poussait tout le reste sous le pli.
+   Au bureau, « À faire » et les écrans les portent déjà. */
+const AU_TELEPHONE: typeof ENTREES = [
+  { libelle: 'Achat en photo', href: '#/achats/photo' },
+  { libelle: 'Ma journée', href: '#/activite' },
+  { libelle: 'Compte rendu', href: '#/activite/compte-rendu' },
+  ...ENTREES
+];
+
 const sansAccent = (t: string): string => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
 
 export function Nouveau() {
   const [ouvert, setOuvert] = useState(false);
+  const entrees = useTelephone() ? AU_TELEPHONE : ENTREES;
   const enveloppe = useRef<HTMLDivElement>(null);
   const bouton = useRef<HTMLButtonElement>(null);
   const liste = useRef<HTMLDivElement>(null);
@@ -106,7 +118,7 @@ export function Nouveau() {
       </button>
       {ouvert && (
         <div className={menu.menu} role="menu" aria-label="Créer" ref={liste} onKeyDown={surTouche}>
-          {ENTREES.map((e) => (
+          {entrees.map((e) => (
             <a key={e.href} role="menuitem" tabIndex={-1} className={menu.entree}
               href={e.href} onClick={() => fermer(false)}>
               {e.libelle}

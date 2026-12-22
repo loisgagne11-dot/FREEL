@@ -18,7 +18,7 @@ export function ImpotMoisParMois() {
   const r = useMemo(() => repartitionImpotDe(faits), [faits]);
   if (r === null) return null;
 
-  // La colonne des acomptes n'apparaît que s'il y en a : la première année,
+  // La colonne du prélevé — acomptes et virements vers l'impôt — n'apparaît que s'il y en a : la première année,
   // il n'y en a aucun, et une colonne de tirets ne dit rien.
   const avecPreleves = r.lignes.some((l) => l.preleve > 0);
   const dernier = r.lignes.at(-1);
@@ -32,7 +32,7 @@ export function ImpotMoisParMois() {
               <th scope="col">Mois</th>
               <th scope="col">Encaissé</th>
               <th scope="col">Impôt du mois</th>
-              {avecPreleves && <th scope="col">Acomptes prélevés</th>}
+              {avecPreleves && <th scope="col">Déjà prélevé</th>}
               <th scope="col">À garder fin de mois</th>
             </tr>
           </thead>
@@ -50,8 +50,8 @@ export function ImpotMoisParMois() {
         </table>
       </div>
       <p className={styles.aide}>
-        Chaque euro encaissé porte la part d’impôt de l’année projetée&nbsp;; un
-        acompte prélevé sort de ce qu’il faut garder.
+        Chaque euro encaissé porte la part d’impôt de l’année projetée&nbsp;; ce
+        qui est déjà prélevé sort de ce qu’il faut garder.
         {dernier !== undefined && r.appelesNonPreleves > 0 && (
           <> Fin {nomDuMois(dernier.mois)}, les {eur(dernier.aGarder)} comprennent{' '}
             {eur(r.appelesNonPreleves)} d’acomptes appelés et pas encore prélevés, comptés

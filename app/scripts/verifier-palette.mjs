@@ -20,9 +20,8 @@
  *    (ΔE 1,9 en sombre, 3,8 en calme) — la promesse de DIRECTION-VISUELLE ne
  *    portait que sur l'ordre d'empilement. C'est ce que le script GARDE (dur) ;
  *    ce n'est PAS ce que l'écran montre : une barre empilée dont l'URSSAF est à
- *    zéro pose impôt contre TVA, et la barre du héros du Pilote dessine des
- *    segments violet et bleu que sa légende (« Dû à l'URSSAF et au fisc », un
- *    seul point ambre) ne nomme pas. Écart OUVERT, à trancher avec le
+ *    zéro pose impôt contre TVA. (La barre du héros du Pilote faisait de même
+ *    sans les nommer ; elle est partie avec la planche du 22/12.) Écart OUVERT, à trancher avec le
  *    propriétaire (re-nuancer une teinte change un jeton de chaque écran) ;
  *  · voisines : ≥ 15 en vision normale, plancher dur ;
  *  · chaque teinte contre la carte de SON thème : le contraste reste dans

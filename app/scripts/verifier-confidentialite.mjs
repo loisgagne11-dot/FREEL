@@ -36,6 +36,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
+import { ouvrirFinDAnnee } from './ouvrir-fin-d-annee.mjs';
 
 const RACINE = new URL('../dist/', import.meta.url).pathname;
 const TYPES = {
@@ -334,8 +335,12 @@ async function motsRetires(page) {
     for (const [nom, source] of motifs) {
       // L'exception du 22/12, et elle seule : la moyenne versable, à l'Analyse.
       if (nom === 'versable' && window.location.hash.startsWith('#/activite/analyse/versements')) continue;
-      const m = new RegExp(source, 'iu').exec(texte);
-      if (m) trouves.push(`${nom} : « …${texte.slice(Math.max(0, m.index - 40), m.index + m[0].length + 30).trim()}… »`);
+      // Et au Pilote, la seule locution « encore versable », sur la facture
+      // reçue (planche validée le 22/12) : « versable » nu y reste refusé.
+      const lu = nom === 'versable' && window.location.hash.startsWith('#/pilote')
+        ? texte.replace(/encore versables?/giu, '') : texte;
+      const m = new RegExp(source, 'iu').exec(lu);
+      if (m) trouves.push(`${nom} : « …${lu.slice(Math.max(0, m.index - 40), m.index + m[0].length + 30).trim()}… »`);
     }
     return trouves;
   }, MOTS_RETIRES.map(([nom, motif]) => [nom, motif.source]));
@@ -479,7 +484,7 @@ console.log('\n🗓 le Pilote au 15 décembre — la liste de fin d’année');
   await page.clock.setFixedTime(new Date('2026-12-15T10:00:00'));
   await page.goto(`${base}#/pilote`, { waitUntil: 'networkidle' });
   await page.reload({ waitUntil: 'networkidle' });
-  const rendue = await page.waitForSelector('#fin-d-annee', { timeout: 10000 }).then(() => true, () => false);
+  const rendue = await ouvrirFinDAnnee(page);
   constate(rendue, '#/pilote en décembre — la liste de fin d’année est rendue');
   const passe = await parcourirEtMesurer(page, montantsLisibles);
   constate(passe.mots.length === 0, '#/pilote en décembre — lexique de l’argent : aucun mot retiré'
