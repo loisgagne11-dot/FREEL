@@ -303,6 +303,18 @@ composant quand on y répond : un test la reprend par son libellé.
 | Laissés visibles : alertes, consignes à suivre, phrases faites de chiffres, CA12 case par case, documents imprimés | décidé |
 | Le Pilote | ✅ au lot 87, avec sa refonte (#436) |
 
+### Pilote, deuxième dessin (validé le 22/12, « ok pour tout, tu peux tout coder »)
+
+| Ligne | État |
+|---|---|
+| **Ce qui reste à te verser en tête**, la part entière en morceaux sur la barre | ✅ testé |
+| **Rien reçu dans le mois** : ta part du prochain paiement, et le reste du mois d'avant avec son bouton | ✅ testé |
+| **« À faire » en trois groupes comptés**, sans cadre gris | ✅ testé |
+| **Une échéance dont le débit attend au relevé** se vérifie, elle ne se paie pas | ✅ testé |
+| **Le même verdict du seuil** au bureau et au téléphone | ✅ testé |
+| **Rien de perdu** : page précédente et dessin comparés fonction par fonction avant de coder | ✅ |
+| Le conseiller du projet n'est pas accessible depuis ce fil : relecture faite par l'auteur, captures et mutations à l'appui | ◻ |
+
 ### Lot 91 — Analyse : impôts et cotisations, prévu, payé, anomalies (décision 47)
 
 | Ligne | État |

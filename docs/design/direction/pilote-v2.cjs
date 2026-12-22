@@ -1,7 +1,7 @@
 // Dessin (pas de code applicatif) : la page réelle, dont seul le contenu est remplacé.
 // node pilote-v2.cjs [dossier de sortie] ; jeu d'essai, données factices.
 const {chromium}=require('playwright');const fs=require('fs');const {spawn}=require('child_process');
-const app=require('path').resolve(__dirname,'../../../app'),out=process.argv[2]||require('path').join(__dirname,'captures');
+const app=require('path').resolve(__dirname,'../../../app'),out=process.argv[2]||require('os').tmpdir();
 const N='\u202f',e=s=>s.replace(/(\d) (?=\d{3})/g,'$1'+N)+N+'€';
 const css=`
 .v{--g2:#a9bd9d}.v *{box-sizing:border-box}.v a{color:inherit;text-decoration:none}.v p,.v h1,.v h2,.v h3{margin:0}

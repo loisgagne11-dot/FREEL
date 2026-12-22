@@ -1941,3 +1941,17 @@ Relevé sur le jeu d'essai au 15/12, année 2026.
 | CFE | Dans les dépenses | 0 € sur 214 €, à confirmer : un débit du relevé lui ressemble | `cfeDeLAnnee` |
 | D'ici le 31 décembre | Absent | ≈ +4 300 € sur 7 200 € attendus | `chargesDeLAnnee(…).suite` |
 | Parts de l'anneau | L'impôt avant les cotisations, dans l'ordre du calcul | Du plus grand au plus petit, après le bénéfice | `partsDe` |
+
+## Pilote, deuxième dessin (22/12)
+
+Relevé sur le jeu d'essai au 30/11, puis au 15/12.
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| Chiffre de tête | À toi sur la facture reçue, 4 322 € | **Ce qui reste à te verser, 421 €** ; les 4 322 € au-dessus de la barre | `facturesRecuesDuMois` (`reste`) |
+| Barre de la facture reçue | Quatre parts | La part « à toi » en morceaux : 3 000 € versés, 901 € d'avoir, le reste | la même |
+| Reste du mois d'avant | Absent | **421 €** au 15/12 | `facturesRecuesDuMois` (`precedent`) |
+| Disponible, dû | 13 750 € et 21 095 € | Les mêmes nombres, « à toi » et « provisionnés » | `etatPilote` |
+| Argent jusqu'en | Absent | **≈ mars 2028**, le mois que dit la Trésorerie | `selecteurs.moisParMois` (`relais`) |
+| Verdict du seuil au téléphone | « seuil de CA proche », à 85 % de l'encaissé | Celui du bureau : la prévision | `plafondDeLAnnee` |
+| Échéance déjà au relevé | « Payer », 214 € | « Vérifier », 214 € | `echeancesAuReleve` |

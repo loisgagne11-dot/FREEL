@@ -2332,3 +2332,16 @@ Captures Calme et Nuit, 1 440 et 390 px, relues.
 | Activité › Analyse › Ce qu'il te reste | Une seconde carte, « Impôts et cotisations » : le total payé sur prévu, puis une barre par charge à la même échelle (payé, en retard, reste) et son état en toutes lettres. Chaque ligne ouvre un volet, paiement par paiement, avec le geste qui règle le point | `analyse-prevu-paye.html` ; écart voulu : la planche montrait un second virement d'impôt de 600 €, inventé, que le jeu d'essai n'a pas |
 | Volet « D'ici le 31 décembre » | Ce que les encaissements attendus ajouteront à provisionner, part par part | idem |
 | L'anneau du bénéfice | Les parts suivent la règle du plus grand au plus petit | Demande du 22/12 |
+
+## 22/12 — Pilote, deuxième dessin
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Pilote, bureau | Deux colonnes qui descendent chacune à son rythme : à gauche ce qui reste à te verser puis Ton compte, à droite À faire puis Cette semaine ; Ton année dessous | `pilote-v2-bureau-facture-recue.png` |
+| Pilote › Encore à te verser | Le chiffre de tête est celui du bouton ; la part entière est sur la barre, en morceaux (déjà versé, avoir, dépenses, à laisser, ce qui reste) | idem ; écart voulu : « provisionné », le dessin écrivait « à garder », deuxième nom pour la même notion |
+| Pilote, rien reçu dans le mois | La part du prochain paiement, « ≈ », et le reste du mois d'avant | `pilote-v2-bureau-facture-attendue.png` |
+| Pilote › À faire | Trois groupes comptés, en retard, à faire, à trancher ; l'état en titre, le montant dans sa colonne, le verbe en texte ; plus de cadre gris | idem ; écart voulu : cinq questions au 15/12, le dessin en montrait quatre, pour compter comme la Trésorerie |
+| Pilote, 390 px | Les retards dépliés, le reste en une ligne qui s'ouvre, puis Répondre | `pilote-v2-telephone.png` ; écarts voulus : « rien reçu en décembre » et la première question restent écrits |
+
+Comparé fonction par fonction avec la page précédente avant de coder : rien ne part. Remis dans le dessin, qui les oubliait : relevé à mettre à jour, dépenses du mois et « à laisser », demi-journées, congés, fériés et lieu, montant prévu face au seuil, alertes d'année précédente, paiements en retard.
+Captures relues, 1 440 et 390 px : facture reçue, facture attendue, compte trop bas, dépenses, rien du tout.
