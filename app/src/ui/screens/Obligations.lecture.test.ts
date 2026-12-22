@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { type Mois, dateISO, euros, mois } from '../../domain/types';
 import { type Etape, type EtatEtape, type Obligation } from '../../domain/calculs/obligations';
 import {
-  SIGNE_EN_COURS, anneesDuSegment, avanceLisible, dossierParDefaut, listeDeLAnnee, montantLisible, obligationDeLaCle, pastilleDe,
-  phraseDuPrelevement, precisionDuPrelevement, signeDe, titreObligations
+  SIGNE_EN_COURS, anneesDuSegment, avanceLisible, etatDeLigne, listeAFaire, moisDuCalendrier, montantLisible, nomCourt,
+  obligationDeLaCle, pastilleDe, phraseDuPrelevement, resumeDesPieces, signeDe, titreObligations
 } from './Obligations.lecture';
 
 const AUJ = dateISO('2026-06-10');
@@ -118,39 +118,34 @@ describe('le signe d’une obligation', () => {
 });
 
 describe('la pastille d’une ligne', () => {
-  // La maquette : « ○ Déclarable le 1ᵉʳ juillet » pour le trimestre qui se
-  // clôt dans trois semaines, « ○ À venir » pour celui d'octobre.
+  // « ○ Dès le 1ᵉʳ juillet » pour le trimestre qui se clôt dans trois semaines,
+  // sa limite pour celui d'octobre.
   it('annonce le jour où une déclaration s’ouvre, dans le mois qui vient seulement', () => {
     const t2 = obligation('t2', { declaration: etape('a_venir', '2026-07-31') });
     const t3 = obligation('t3', { declaration: etape('a_venir', '2026-10-31') });
-    expect(pastilleDe(t2, AUJ)).toEqual({ libelle: 'Déclarable le 1ᵉʳ juillet', court: 'Le 1ᵉʳ juil.', ton: 'neutre' });
-    expect(pastilleDe(t3, AUJ).libelle).toBe('À venir');
+    expect(pastilleDe(t2, AUJ)).toEqual({ libelle: 'Dès le 1ᵉʳ juillet', ton: 'neutre' });
+    expect(pastilleDe(t3, AUJ).libelle).toBe('Limite le 31 octobre');
   });
 
-  it('dit le paiement fait, avec son jour', () => {
-    const t1 = obligation('t1', {
-      declaration: etape('fait', '2026-04-30', { faiteLe: dateISO('2026-04-28') }),
-      paiement: etape('fait', '2026-04-30', { faiteLe: dateISO('2026-04-28') })
-    });
-    expect(pastilleDe(t1, AUJ)).toMatchObject({ libelle: 'Payée le 28 avr.', ton: 'ok' });
-  });
-
-  it('nomme le geste de la DES : déposer', () => {
-    const des = obligation('d', { nature: 'des', dossier: 'des', declaration: etape('a_faire', '2026-06-12') });
-    expect(pastilleDe(des, AUJ).libelle).toBe('À déposer');
+  // « En retard » seul laissait compter les jours de tête.
+  it('dit de combien de jours une limite est passée, et le jour même', () => {
+    const retard = obligation('t1', { declaration: etape('en_retard', '2026-04-30') });
+    expect(pastilleDe(retard, AUJ)).toEqual({ libelle: 'En retard de 41 jours', ton: 'retard' });
+    const ceJour = obligation('cfe', { paiement: etape('a_faire', '2026-06-10') });
+    expect(pastilleDe(ceJour, AUJ)).toEqual({ libelle: 'Limite aujourd’hui', ton: 'attente' });
   });
 
   /*
    * Règle 4 de la direction visuelle : un signe et un mot, jamais la couleur
    * seule. Ton neutre — l'ambre dirait « à surveiller », et il n'y a plus rien
-   * à surveiller ; le signe ◐ est celui de la frise et de sa légende.
+   * à surveiller ; le signe ◐ est celui du calendrier et de sa légende.
    */
-  it('dit « ◐ En cours », d’un ton neutre, un prélèvement déclaré et attendu', () => {
+  it('dit « ◐ Paiement attendu », d’un ton neutre, un prélèvement déclaré et attendu', () => {
     const t2 = obligation('t2', {
       declaration: etape('fait', '2026-07-31', { faiteLe: dateISO('2026-07-15') }),
       paiement: etape('en_cours', '2026-07-31')
     });
-    expect(pastilleDe(t2, AUJ)).toEqual({ libelle: 'En cours', court: 'En cours', ton: 'neutre', signe: SIGNE_EN_COURS });
+    expect(pastilleDe(t2, AUJ)).toEqual({ libelle: 'Paiement attendu', ton: 'neutre', signe: SIGNE_EN_COURS });
     expect(SIGNE_EN_COURS).toBe('◐');
   });
 
@@ -162,9 +157,6 @@ describe('la pastille d’une ligne', () => {
     const passe = obligation('t2', { declaration, paiement: etape('a_pointer', '2026-07-31') });
     expect(phraseDuPrelevement(passe)).toBe('Déclarée le 15 juillet, prélèvement prévu le 31 juillet');
     expect(phraseDuPrelevement(obligation('t3', { declaration: etape('a_venir', '2026-10-31') }))).toBeNull();
-    // Sous l'intitulé, le prélèvement d'abord : tronquée à deux lignes au
-    // téléphone, la ligne coupait sa date dans l'ordre du dossier.
-    expect(precisionDuPrelevement(attendu)).toBe('Prélèvement attendu le 31 juillet · déclarée le 15 juillet');
   });
 });
 
@@ -178,7 +170,7 @@ describe('l’avance d’une déclaration', () => {
   });
 });
 
-describe('les années, la liste et le dossier par défaut', () => {
+describe('les années et la liste « À faire »', () => {
   const faite = obligation('t1', {
     declaration: etape('fait', '2026-04-30', { faiteLe: dateISO('2026-04-28') }),
     paiement: etape('fait', '2026-04-30', { faiteLe: dateISO('2026-04-28') })
@@ -188,40 +180,44 @@ describe('les années, la liste et le dossier par défaut', () => {
   const retard2025 = obligation('des-2025', { dossier: 'des', periode: '2025-11', declaration: etape('en_retard', '2025-12-11') });
   const futur = obligation('t4', { declaration: etape('a_venir', '2027-02-01') });
 
-  // Une DES de novembre 2025 oubliée ne se voyait que sous 2025 : le titre
-  // la comptait, la liste de l'année ne la montrait pas.
-  it('l’année courante reprend ce qui est à traiter d’une autre année', () => {
-    const liste = listeDeLAnnee([retard2025, faite, aVenir, aFaire, futur], 2026, AUJ);
-    expect(liste.aFaire.map((o) => o.id)).toEqual(['des-2025', 't2', 't3']);
-    expect(liste.faites.map((o) => o.id)).toEqual(['t1']);
+  // Une DES de novembre 2025 oubliée ne se voyait que sous 2025 : le titre la
+  // comptait, la liste ne la montrait pas. La liste n'a plus d'année.
+  it('réunit ce qui est à faire de toutes les années, et la prochaine seulement', () => {
+    const liste = listeAFaire([retard2025, faite, aVenir, aFaire, futur], AUJ);
+    expect(liste.aFaire.map((o) => o.id)).toEqual(['des-2025', 't2']);
+    expect(liste.aSuivre).toEqual([]);
+    expect(liste.ensuite?.id).toBe('t3');
   });
 
   /*
-   * Rangée à sa seule date, une période dont on attend le prélèvement
-   * s'intercalait entre deux choses à faire (demande du 29/11) : ce qui
-   * demande un geste d'abord, puis ce qui est en cours, puis ce qui vient —
-   * par date dans chaque palier.
+   * L'ORDRE EST CELUI DE L'URGENCE. Rangée à sa date, « Plateforme agréée », due
+   * depuis septembre et sans sanction, passait devant l'URSSAF en retard.
    */
-  it('range ce qui demande un geste, puis ce qui est en cours, puis ce qui vient', () => {
-    const vientTot = obligation('vient', { declaration: etape('a_venir', '2026-06-20') });
+  it('range le retard, puis ce qui a une date à tenir, puis la formalité', () => {
+    const plateforme = obligation('pa', { dossier: 'formalite', nature: 'formalite', formalite: etape('a_faire', '2026-01-01') });
+    const tard = obligation('tard', { declaration: etape('a_faire', '2026-07-31') });
+    const retard = obligation('retard', { declaration: etape('en_retard', '2026-04-30') });
+    expect(listeAFaire([plateforme, tard, retard], AUJ).aFaire.map((o) => o.id)).toEqual(['retard', 'tard', 'pa']);
+  });
+
+  // Déclarée, elle n'attend plus de geste : la laisser parmi les choses à faire
+  // redemanderait ce qui est fait (demande du 29/11).
+  it('suit à part un paiement attendu ou à pointer', () => {
     const enCours = obligation('en-cours', {
       declaration: etape('fait', '2026-06-30', { faiteLe: dateISO('2026-06-05') }), paiement: etape('en_cours', '2026-06-30')
     });
-    const pointer = obligation('pointer', { paiement: etape('a_pointer', '2026-06-05') });
-    const tard = obligation('tard', { declaration: etape('a_faire', '2026-07-31') });
-    const liste = listeDeLAnnee([vientTot, tard, enCours, pointer], 2026, AUJ);
-    expect(liste.aFaire.map((o) => o.id)).toEqual(['pointer', 'tard', 'en-cours', 'vient']);
-    // Rien à faire : le dossier ouvert est celui qui est en cours, pas ce qui vient.
-    expect(dossierParDefaut(listeDeLAnnee([vientTot, enCours], 2026, AUJ))?.id).toBe('en-cours');
+    const liste = listeAFaire([enCours, aFaire], AUJ);
+    expect(liste.aFaire.map((o) => o.id)).toEqual(['t2']);
+    expect(liste.aSuivre.map((o) => o.id)).toEqual(['en-cours']);
+    expect(etatDeLigne(enCours, AUJ)).toEqual({ etat: 'paiement attendu', quand: 'déclarée le 5 juin' });
   });
 
-  // Ouvrir l'écran sur la dernière chose faite, à côté d'une liste qui en
-  // attend deux, faisait lire le passé d'abord.
-  it('ouvre le dossier de la prochaine chose à faire, sinon de ce qui vient, sinon de la dernière faite', () => {
-    expect(dossierParDefaut(listeDeLAnnee([faite, aVenir, aFaire], 2026, AUJ))?.id).toBe('t2');
-    expect(dossierParDefaut(listeDeLAnnee([faite, aVenir], 2026, AUJ))?.id).toBe('t3');
-    expect(dossierParDefaut(listeDeLAnnee([faite], 2026, AUJ))?.id).toBe('t1');
-    expect(dossierParDefaut(listeDeLAnnee([], 2026, AUJ))).toBeNull();
+  // Le titre et la dernière ligne parlent de la même : deux calculs auraient dit
+  // « rien avant le 1ᵉʳ octobre » au-dessus d'un « ensuite » de décembre.
+  it('la prochaine de la liste est celle du titre', () => {
+    const cfe = obligation('cfe', { nature: 'cfe', dossier: 'cfe', paiement: etape('a_venir', '2026-12-15') });
+    expect(listeAFaire([cfe, aVenir], AUJ).ensuite?.id).toBe('t3');
+    expect(titreObligations(0, [cfe, aVenir], AUJ)).toBe('Rien à faire avant le 1ᵉʳ octobre.');
   });
 
   // En décembre, le quatrième trimestre se déclare en janvier : sans son
@@ -230,6 +226,47 @@ describe('les années, la liste et le dossier par défaut', () => {
     expect(anneesDuSegment([retard2025, faite, futur], AUJ, 2026)).toEqual([2025, 2026, 2027]);
     expect(anneesDuSegment([faite, aVenir, futur], AUJ, 2026)).toEqual([2026]);
     expect(anneesDuSegment([faite], AUJ, 2024)).toEqual([2024, 2026]);
+  });
+});
+
+describe('le calendrier d’une année', () => {
+  /*
+   * UNE DÉMARCHE FAITE EST AU MOIS OÙ ELLE L'A ÉTÉ. Un T3 déclaré et payé en
+   * décembre, laissé en octobre, montrait une année tenue à l'heure.
+   */
+  it('range le fait à sa date, le reste à sa limite', () => {
+    const tard = obligation('t3', {
+      declaration: etape('fait', '2026-10-31', { faiteLe: dateISO('2026-12-15') }),
+      paiement: etape('fait', '2026-10-31', { faiteLe: dateISO('2026-12-16') })
+    });
+    const prevu = obligation('cfe', { paiement: etape('a_venir', '2026-12-15') });
+    const mois2026 = moisDuCalendrier([tard, prevu], 2026);
+    expect(mois2026).toHaveLength(12);
+    expect(mois2026[9]).toEqual([]);
+    expect(mois2026[11]?.map((o) => o.id)).toEqual(['cfe', 't3']);
+    expect(moisDuCalendrier([tard, prevu], 2027).flat()).toEqual([]);
+  });
+});
+
+describe('le nom d’une obligation', () => {
+  // Celui du Pilote : deux noms pour une même chose à faire la font chercher.
+  it('commence par le verbe tant qu’elle attend, et tait l’année en cours', () => {
+    const t3 = (etat: EtatEtape) => obligation('urssaf-2026-T3', { libelle: 'URSSAF, T3 2026', declaration: etape(etat, '2026-10-31') });
+    expect(nomCourt(t3('en_retard'), dateISO('2026-12-15'))).toBe('Déclarer l’URSSAF T3');
+    expect(nomCourt(t3('en_retard'), dateISO('2027-01-15'))).toBe('Déclarer l’URSSAF T3 2026');
+    expect(nomCourt(t3('fait'), dateISO('2026-12-15'))).toBe('URSSAF T3 2026');
+  });
+});
+
+describe('le résumé des pièces', () => {
+  it('compte ce qui est à jour et ce qui manque, la pièce demandée par un client comprise', () => {
+    const piece = (sorte: 'vigilance' | 'autre', obtenueLe: string | null) => ({
+      id: sorte, sorte, libelle: sorte, obtenueLe: obtenueLe === null ? null : dateISO(obtenueLe), valableJusquau: null, provisoire: false
+    });
+    expect(resumeDesPieces([
+      { piece: piece('vigilance', '2026-05-04'), etat: { etat: 'a_jour', finValidite: null, rappelLe: null } },
+      { piece: piece('autre', null), etat: { etat: 'a_obtenir', finValidite: null, rappelLe: null } }
+    ])).toBe('1 à jour, 3 à ajouter');
   });
 });
 

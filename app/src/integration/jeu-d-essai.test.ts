@@ -436,7 +436,7 @@ describe('les périodes à déclarer', () => {
     const debut = faits.entreprise.debutActivite;
     const echeancier = periodesADeclarer(
       recettesEncaissees(faits), faits.entreprise.urssafPeriodicite,
-      moisDeclares(faits.periodesDeclarees),
+      moisDeclares(faits.periodesDeclarees, faits.echeances),
       dateDuJour(date), debut === null ? null : debut.slice(0, 7) as Mois
     ).filter((p) => p.close && !p.declaree);
     expect(sujet?.nombre ?? 0).toBe(echeancier.length);

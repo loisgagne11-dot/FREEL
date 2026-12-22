@@ -97,7 +97,7 @@ export function detailDeLaDette(
     // personnel n'y est pas, il n'a rien à faire dans le détail non plus.
     echeancesDuComptePro(faits),
     recettesEncaissees(faits),
-    { mois: moisDeclares(faits.periodesDeclarees) },
+    { mois: moisDeclares(faits.periodesDeclarees, faits.echeances) },
     {
       typeActivite: type,
       sousAcreLe: sousAcreLe(faits),

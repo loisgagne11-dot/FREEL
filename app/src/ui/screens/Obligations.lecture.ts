@@ -1,9 +1,11 @@
 import type { DateISO, Mois } from '../../domain/types';
 import { decaler } from '../../domain/calculs/calendrier';
 import {
-  type Etape, type EtatEtape, type NatureObligation, type Obligation, NOM_NATURE, dateDeLEtape, etapePrincipale,
+  type Etape, type EtatEtape, type Obligation, dateDeLEtape, etapePrincipale,
   finDuMois, obligationsATraiter
 } from '../../domain/calculs/obligations';
+import { joursEntre } from '../../domain/dates';
+import type { EtatDePiece, PieceAFournir } from '../../domain/calculs/pieces';
 import type { TonStatut } from '../components/Statut';
 
 /**
@@ -15,27 +17,6 @@ import type { TonStatut } from '../components/Statut';
  * Elles ne CALCULENT aucun état : l'état d'une étape vient de `etatEtape`, la
  * seule règle du cycle. Ici, on le met en mots et en signes.
  */
-
-/* ─────────────────────────────────────────────────────────────────────────
-   Les lignes de la frise
-   ───────────────────────────────────────────────────────────────────────── */
-
-/** Cinq lignes, dans l'ordre de la maquette. */
-export type LigneFrise = 'urssaf' | 'tva' | 'impot' | 'cfe' | 'formalite';
-export const LIGNES_FRISE: readonly LigneFrise[] = ['urssaf', 'tva', 'impot', 'cfe', 'formalite'];
-
-/**
- * La DES se déclare aux douanes, mais elle vit sur la ligne TVA : c'est une
- * déclaration de TVA intracommunautaire, et une sixième ligne pour un
- * franchisé qui n'en a qu'une par an aurait fait une frise à moitié vide.
- * La CFP est déjà rangée sous l'URSSAF par la source ; la 1447-C sous la CFE.
- */
-export const LIGNE_DE_NATURE: Readonly<Record<NatureObligation, LigneFrise>> = {
-  urssaf: 'urssaf', tva: 'tva', des: 'tva', impot: 'impot', cfe: 'cfe', formalite: 'formalite'
-};
-
-/** Le nom d'une ligne : celui de la nature, dit une fois au domaine. */
-export const nomDeLigne = (l: LigneFrise): string => NOM_NATURE[l];
 
 /* ─────────────────────────────────────────────────────────────────────────
    Le signe d'une obligation
@@ -86,12 +67,6 @@ export function signeDe(o: Obligation): Signe {
     .map((e) => SIGNE_D_ETAPE[e.etat])
     .reduce<Signe>((plus, s) => (RANG_SIGNE[s] < RANG_SIGNE[plus] ? s : plus), 'fait');
 }
-
-/** Une ligne qui n'attend plus rien : elle se replie sous « Voir les N faites ». */
-export const estTerminee = (o: Obligation): boolean => {
-  const s = signeDe(o);
-  return s === 'fait' || s === 'non_suivi';
-};
 
 /** La date où placer une obligation : celle de son étape principale. */
 export const dateDe = (o: Obligation): DateISO => dateDeLEtape(etapePrincipale(o));
@@ -151,8 +126,6 @@ const enLettres = (n: number): string => (n === 1 ? 'une' : n <= 10 ? (NOMBRES[n
 
 export interface Pastille {
   readonly libelle: string;
-  /** La forme courte, au téléphone (« Le 1ᵉʳ juil. » pour « Déclarable le 1ᵉʳ juillet »). */
-  readonly court: string;
   readonly ton: TonStatut;
   /** Le signe, quand l'état en a un plus juste que celui de son ton (voir `SIGNE_EN_COURS`). */
   readonly signe?: string;
@@ -173,7 +146,7 @@ export interface Pastille {
  */
 export const SIGNE_EN_COURS = '◐';
 
-/** Au-delà d'un mois, « Déclarable le … » cède à « À venir » : la date n'appelle encore rien. */
+/** Au-delà d'un mois, « Dès le … » cède à la limite : l'ouverture n'appelle encore rien. */
 const ANNONCE_OUVERTURE_JOURS = 31;
 
 /**
@@ -182,40 +155,34 @@ const ANNONCE_OUVERTURE_JOURS = 31;
  * domaine ne compile pas tant que sa pastille n'est pas dite.
  */
 export function pastilleDe(o: Obligation, aujourdhui: DateISO): Pastille {
-  const p = (libelle: string, ton: TonStatut, court = libelle): Pastille => ({ libelle, court, ton });
+  const p = (libelle: string, ton: TonStatut): Pastille => ({ libelle, ton });
   const e = etapeQuiAttend(o);
-  if (e === null) {
-    const derniere = o.paiement ?? o.declaration ?? o.formalite;
-    const le = derniere?.faiteLe ?? null;
-    const verbe = o.paiement !== undefined ? 'Payée' : o.declaration !== undefined
-      ? (o.dossier === 'des' ? 'Déposée' : 'Déclarée') : 'Faite';
-    return le === null ? p(verbe, 'ok') : p(`${verbe} le ${jourMoisCourt(le)}`, 'ok');
-  }
-  const piece = o.dossier === 'piece';
-  const declaration = e === o.declaration;
+  if (e === null) return p('Fait', 'ok');
+  const limite = e.limite.statut === 'refuse' ? null : e.limite.valeur;
   switch (e.etat) {
-    case 'en_retard':
-      return p(declaration || o.declaration === undefined ? 'En retard' : 'Paiement en retard', 'retard');
+    case 'en_retard': {
+      const n = limite === null ? 0 : joursEntre(limite, aujourdhui);
+      return p(n > 0 ? `En retard de ${n} jour${n > 1 ? 's' : ''}` : 'En retard', 'retard');
+    }
     case 'a_pointer':
       return p('À pointer', 'attente');
     case 'non_suivi':
-      return p('Non suivie', 'neutre');
+      return { ...p('Pas noté', 'neutre'), signe: '?' };
     case 'a_faire':
-      return declaration ? p(o.dossier === 'des' ? 'À déposer' : 'À déclarer', 'attente')
-        : e === o.paiement ? p('À payer', 'attente')
-          : p(piece ? 'À renouveler' : 'À faire', 'attente');
+      return p(limite === aujourdhui ? 'Limite aujourd’hui' : 'À faire', 'attente');
     case 'en_cours':
-      return { ...p('En cours', 'neutre'), signe: SIGNE_EN_COURS };
+      return { ...p('Paiement attendu', 'neutre'), signe: SIGNE_EN_COURS };
     case 'a_venir':
-      if (piece) return p('À renouveler', 'neutre');
-      if (declaration && e.ouverture > aujourdhui && e.ouverture <= decaler(aujourdhui, ANNONCE_OUVERTURE_JOURS)) {
-        return p(`Déclarable le ${jourMois(e.ouverture)}`, 'neutre', `Le ${jourMoisCourt(e.ouverture)}`);
+      // Le premier jour où l'on peut agir, quand il est proche ; sinon la limite.
+      if (e === o.declaration && e.ouverture > aujourdhui && e.ouverture <= decaler(aujourdhui, ANNONCE_OUVERTURE_JOURS)) {
+        return p(`Dès le ${jourSitue(e.ouverture, aujourdhui)}`, 'neutre');
       }
-      return p('À venir', 'neutre');
+      return p(limite === null || o.dossier === 'piece' || o.nature === 'impot' ? 'À venir'
+        : `Limite le ${jourSitue(limite, aujourdhui)}`, 'neutre');
     case 'fait':
       // `etapeQuiAttend` ne rend jamais une étape faite ; le cas est là pour
       // que le compilateur tienne la liste complète.
-      return p('Faite', 'ok');
+      return p('Fait', 'ok');
     default: {
       const jamais: never = e.etat;
       return jamais;
@@ -235,21 +202,6 @@ export function phraseDuPrelevement(o: Obligation): string | null {
   const d = o.declaration;
   if (prelevement === null || d === undefined) return null;
   return `${o.dossier === 'des' ? 'Déposée' : 'Déclarée'}${d.faiteLe === null ? '' : ` le ${jourMois(d.faiteLe)}`}, ${prelevement}`;
-}
-
-/**
- * La même chose, sous l'intitulé d'une ligne de liste — le prélèvement
- * D'ABORD : « Prélèvement attendu le 31 juillet · déclarée le 15 juillet ».
- * Le dossier suit l'ordre des faits ; la ligne, elle, se coupe à deux lignes,
- * et au téléphone l'ordre du dossier tronquait « prélèvement attendu l… » —
- * la date qu'on venait chercher.
- */
-export function precisionDuPrelevement(o: Obligation): string | null {
-  const prelevement = prelevementDe(o);
-  const d = o.declaration;
-  if (prelevement === null || d === undefined) return null;
-  const enTete = `P${prelevement.slice(1)}`;
-  return d.faiteLe === null ? enTete : `${enTete} · déclarée le ${jourMois(d.faiteLe)}`;
 }
 
 /**
@@ -299,18 +251,11 @@ export function titreObligations(
     // faire d'ici fin juillet » le 1ᵉʳ : le titre se contredisait d'un jour à
     // l'autre, quand le dossier d'à côté disait « Déclarable le 1ᵉʳ juillet ».
     // Une ouverture déjà passée sans que rien soit à faire se date à la limite.
-    const prochaine = obligations
-      .filter((o) => signeDe(o) === 'a_venir')
-      .map((o) => etapeQuiAttend(o))
-      .filter((e): e is Etape => e !== null && e.limite.statut !== 'refuse')
-      .map((e) => (e.ouverture > aujourdhui ? e.ouverture : dateDeLEtape(e)))
-      .filter((d) => d >= aujourdhui)
-      .sort()[0];
+    const prochaine = prochaineAVenir(obligations, aujourdhui)?.le;
     // « avant le 1ᵉʳ juillet », jamais « avant début juillet » : c'est un
     // jour, et c'est ce jour-là que quelque chose s'ouvre.
     if (prochaine === undefined) return 'Rien à faire, et rien de prévu.';
-    const an = prochaine.slice(0, 4) === annee ? '' : ` ${prochaine.slice(0, 4)}`;
-    return `Rien à faire avant le ${jourMois(prochaine)}${an}.`;
+    return `Rien à faire avant le ${jourSitue(prochaine, aujourdhui)}.`;
   }
 
   const aFaire = obligationsATraiter(obligations, aujourdhui);
@@ -330,7 +275,7 @@ export function titreObligations(
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
-   Les années, la liste, le dossier par défaut
+   Les années, et ce qui est à faire
    ───────────────────────────────────────────────────────────────────────── */
 
 /**
@@ -363,59 +308,169 @@ const parDate = (a: Obligation, b: Obligation): number =>
   dateDe(a).localeCompare(dateDe(b)) || a.id.localeCompare(b.id);
 
 /**
- * Les trois paliers de « À faire et à venir » : ce qui demande un geste
- * (en retard, à faire, à pointer), puis ce qui est en cours, puis ce qui
- * vient. Rangée à sa seule date, une période déclarée dont on attend le
- * prélèvement s'intercalait entre deux choses à faire : la liste se lisait
- * « fais, attends, fais », et ce qui demande un geste ne se lisait plus d'un
- * bloc (demande du 29/11). Dans un palier, l'ordre reste celui des dates.
+ * L'ordre d'urgence, celui du Pilote : un retard, puis ce qui a une date à
+ * tenir, puis ce que rien ne sanctionne à date (une formalité, une pièce). Rangé
+ * par date seule, « Plateforme agréée », due depuis septembre et sans sanction en
+ * 2026, passait devant l'URSSAF du trimestre en retard.
  */
-const PALIER: Readonly<Record<Signe, number>> = {
-  en_retard: 0, a_faire: 0, en_cours: 1, a_venir: 2, non_suivi: 2, fait: 2
-};
+const urgence = (o: Obligation): number =>
+  (signeDe(o) === 'en_retard' ? 0 : o.formalite === undefined ? 1 : 2);
 
-const parPalierPuisDate = (a: Obligation, b: Obligation): number =>
-  PALIER[signeDe(a)] - PALIER[signeDe(b)] || parDate(a, b);
+/** La prochaine obligation qui VIENT, et le jour où elle devient faisable. */
+export function prochaineAVenir(
+  obligations: readonly Obligation[], aujourdhui: DateISO
+): { readonly obligation: Obligation; readonly le: DateISO } | null {
+  return obligations
+    .filter((o) => signeDe(o) === 'a_venir')
+    .flatMap((obligation) => {
+      const e = etapeQuiAttend(obligation);
+      if (e === null || e.limite.statut === 'refuse') return [];
+      const le = e.ouverture > aujourdhui ? e.ouverture : dateDeLEtape(e);
+      return le >= aujourdhui ? [{ obligation, le }] : [];
+    })
+    .sort((a, b) => a.le.localeCompare(b.le) || parDate(a.obligation, b.obligation))[0] ?? null;
+}
 
 /**
- * La liste d'une année : ce qui reste, par palier, et ce qui est fait.
- *
- * L'année courante reprend aussi ce qui est à traiter d'AILLEURS : une
- * déclaration de 2025 en retard, une attestation qui expire en janvier et
- * se renouvelle en décembre. Sans elles, le titre en comptait une de plus
- * que la liste n'en montrait.
+ * « À faire », toutes années confondues : ce qui demande un geste — la liste que
+ * le titre compte —, puis ce qui se suit sans rien faire (un paiement attendu ou
+ * à pointer), et la prochaine qui vient. Le reste est au calendrier.
  */
-export function listeDeLAnnee(
-  obligations: readonly Obligation[],
-  annee: number,
-  aujourdhui: DateISO
-): { readonly aFaire: readonly Obligation[]; readonly faites: readonly Obligation[] } {
-  const dans = obligations.filter((o) => dateDe(o).startsWith(String(annee)));
-  const aFaire = new Set(dans.filter((o) => !estTerminee(o)));
-  if (annee === Number(aujourdhui.slice(0, 4))) {
-    for (const o of obligationsATraiter(obligations, aujourdhui)) aFaire.add(o);
-  }
+export function listeAFaire(obligations: readonly Obligation[], aujourdhui: DateISO): {
+  readonly aFaire: readonly Obligation[];
+  readonly aSuivre: readonly Obligation[];
+  readonly ensuite: Obligation | null;
+} {
+  const aFaire = [...obligationsATraiter(obligations, aujourdhui)]
+    .sort((a, b) => urgence(a) - urgence(b) || parDate(a, b));
+  const deja = new Set(aFaire);
   return {
-    aFaire: [...aFaire].sort(parPalierPuisDate),
-    faites: dans.filter(estTerminee).sort(parDate)
+    aFaire,
+    aSuivre: obligations.filter((o) => {
+      const e = etapeQuiAttend(o);
+      return !deja.has(o) && e !== null && (e.etat === 'en_cours' || e.etat === 'a_pointer');
+    }).sort(parDate),
+    ensuite: prochaineAVenir(obligations, aujourdhui)?.obligation ?? null
   };
 }
 
+/* ─────────────────────────────────────────────────────────────────────────
+   Le calendrier : un mois par colonne
+   ───────────────────────────────────────────────────────────────────────── */
+
 /**
- * Le dossier ouvert quand rien n'est choisi : la prochaine chose à faire de
- * la liste, sinon ce qui est en cours (le palier suivant), sinon la prochaine
- * qui vient, sinon la dernière faite — une colonne vide à droite de la liste
- * ne dirait rien.
+ * Le jour où ranger une démarche au calendrier : celui où elle a été faite, sinon
+ * sa limite. Un T3 déclaré le 15 décembre est arrivé en décembre ; laissé en
+ * octobre, le calendrier aurait dit une année tenue à l'heure.
  */
-export function dossierParDefaut(
-  liste: { readonly aFaire: readonly Obligation[]; readonly faites: readonly Obligation[] }
-): Obligation | null {
-  const urgentes = liste.aFaire.filter((o) => {
-    const s = signeDe(o);
-    return s === 'en_retard' || s === 'a_faire';
-  });
-  return urgentes[0] ?? liste.aFaire[0] ?? liste.faites.at(-1) ?? null;
+export function dateAuCalendrier(o: Obligation): DateISO {
+  if (signeDe(o) !== 'fait') return dateDe(o);
+  return o.paiement?.faiteLe ?? o.declaration?.faiteLe ?? o.formalite?.faiteLe ?? dateDe(o);
 }
+
+/** Les démarches d'une année, mois par mois, dans l'ordre du temps. */
+export function moisDuCalendrier(obligations: readonly Obligation[], annee: number): readonly (readonly Obligation[])[] {
+  const parMois: Obligation[][] = Array.from({ length: 12 }, () => []);
+  for (const o of obligations) {
+    const d = dateAuCalendrier(o);
+    if (d.startsWith(String(annee))) parMois[Number(d.slice(5, 7)) - 1]?.push(o);
+  }
+  return parMois.map((m) => m.sort((a, b) => dateAuCalendrier(a).localeCompare(dateAuCalendrier(b)) || a.id.localeCompare(b.id)));
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Les noms courts : ceux du Pilote (`aTraiter.enBref`)
+   ───────────────────────────────────────────────────────────────────────── */
+
+/** « T3 » cette année, « T4 2025 » une autre. */
+const sansAnnee = (texte: string, aujourdhui: DateISO): string => texte.replace(` ${aujourdhui.slice(0, 4)}`, '');
+
+/**
+ * Le nom d'une obligation, le même dans la liste, le dossier et au Pilote. Tant
+ * qu'elle attend un geste, il commence par le verbe : « Déclarer l'URSSAF T3 ».
+ */
+export function nomCourt(o: Obligation, aujourdhui: DateISO): string {
+  const aDeclarer = o.declaration !== undefined && o.declaration.etat !== 'fait' && o.declaration.etat !== 'non_suivi';
+  if (/^urssaf-/u.test(o.id)) {
+    const periode = o.libelle.replace(/^URSSAF, /u, '');
+    return aDeclarer ? `Déclarer l’URSSAF ${sansAnnee(periode, aujourdhui)}` : `URSSAF ${periode}`;
+  }
+  if (o.id.startsWith('ca12-')) return aDeclarer ? `Déclarer la TVA ${o.periode}` : `TVA ${o.periode}`;
+  if (o.id.startsWith('ca3-') && o.libelle.startsWith('Déclaration de TVA, ')) {
+    const periode = o.libelle.replace(/^Déclaration de TVA, /u, '').replace(/ \(CA3\)$/u, '');
+    return aDeclarer ? `Déclarer la TVA, ${sansAnnee(periode, aujourdhui)}` : `TVA, ${periode}`;
+  }
+  if (o.dossier === 'revenus') return aDeclarer ? `Déclarer tes revenus ${Number(o.periode) - 1}` : `Revenus ${Number(o.periode) - 1}`;
+  if (o.id === 'facturation-electronique-reception') return 'Plateforme agréée';
+  if (o.id === 'facturation-electronique-emission') return 'Émettre tes factures par ta plateforme';
+  // Saisi sans dire « solde », un prélèvement d'impôt est un acompte (`Echeance.exercice`).
+  return o.libelle === 'Impôt sur le revenu' ? 'Impôt, acompte' : o.libelle.replace(/^Impôt sur le revenu, /u, 'Impôt, ');
+}
+
+/** Le nom d'une case du calendrier : un mot ou deux, une colonne fait 80 px. */
+export function nomDeCase(o: Obligation): string {
+  if (o.dossier === 'urssaf') return 'URSSAF';
+  if (o.dossier === 'des') return 'Europe';
+  if (o.dossier === 'revenus') return 'Revenus';
+  if (o.dossier === 'cfe') return 'CFE';
+  if (o.id === 'facturation-electronique-reception') return 'Plateforme';
+  if (o.id === 'facturation-electronique-emission') return 'Factures';
+  if (o.dossier === 'piece') return /vigilance/iu.test(o.libelle) ? 'Vigilance' : 'Pièce';
+  if (o.id.startsWith('ca12-')) return `TVA ${o.periode}`;
+  const trimestre = /-(T\d)$/u.exec(o.periode)?.[1];
+  if (o.dossier === 'tva') return trimestre === undefined ? 'TVA' : `TVA ${trimestre}`;
+  const solde = /solde (\d{4})/u.exec(o.libelle)?.[1];
+  return solde === undefined ? 'Impôt' : `Impôt ${solde}`;
+}
+
+/** Une date, avec son année quand elle ne va pas de soi : passée d'une autre année, ou à plus de six mois. */
+export function jourSitue(d: DateISO, aujourdhui: DateISO): string {
+  const evidente = d.slice(0, 4) === aujourdhui.slice(0, 4) || (d > aujourdhui && d <= decaler(aujourdhui, 183));
+  return evidente ? jourMois(d) : `${jourMois(d)} ${d.slice(0, 4)}`;
+}
+
+/** L'état d'une ligne, en deux ou trois mots, et la date qui va avec. */
+export function etatDeLigne(o: Obligation, aujourdhui: DateISO): { readonly etat: string | null; readonly quand: string } {
+  const e = etapeQuiAttend(o);
+  if (e === null) {
+    const derniere = o.paiement ?? o.declaration ?? o.formalite;
+    const le = derniere?.faiteLe ?? null;
+    const verbe = o.nature === 'impot' && o.paiement !== undefined ? 'prélevé'
+      : o.paiement !== undefined ? 'payée' : o.declaration !== undefined ? 'déclarée' : 'faite';
+    return { etat: 'fait', quand: le === null ? `${verbe}, date non notée` : `${verbe} le ${jourSitue(le, aujourdhui)}` };
+  }
+  const limite = e.limite.statut === 'refuse' ? null : e.limite.valeur;
+  const jour = limite === null ? `${enMois(e.mois)}, jour à confirmer`
+    : limite === aujourdhui ? 'limite aujourd’hui' : `limite le ${jourSitue(limite, aujourdhui)}`;
+  switch (e.etat) {
+    case 'en_retard': return { etat: 'en retard', quand: jour };
+    case 'non_suivi': return { etat: 'pas noté', quand: jour };
+    case 'en_cours': return {
+      etat: 'paiement attendu',
+      quand: o.declaration?.faiteLe == null ? 'déclarée' : `déclarée le ${jourSitue(o.declaration.faiteLe, aujourdhui)}`
+    };
+    case 'a_pointer': return { etat: 'à pointer', quand: limite === null ? enMois(e.mois) : `prévu le ${jourSitue(limite, aujourdhui)}` };
+    case 'a_faire':
+      if (o.formalite !== undefined && limite !== null) {
+        return { etat: 'à faire', quand: o.dossier === 'piece' ? `à renouveler avant le ${jourSitue(limite, aujourdhui)}`
+          : limite <= aujourdhui ? `obligatoire depuis le ${jourSitue(limite, aujourdhui)}` : `obligatoire le ${jourSitue(limite, aujourdhui)}` };
+      }
+      return { etat: 'à faire', quand: jour };
+    default:
+      if (o.nature === 'impot' && o.declaration === undefined && limite !== null) return { etat: null, quand: `prélevé le ${jourSitue(limite, aujourdhui)}` };
+      if (o.dossier === 'piece' && limite !== null) return { etat: null, quand: `à renouveler avant le ${jourSitue(limite, aujourdhui)}` };
+      if (o.formalite !== undefined && limite !== null) return { etat: null, quand: `obligatoire le ${jourSitue(limite, aujourdhui)}` };
+      // La fenêtre se dit quand elle est courte : un mois pour l'URSSAF. Celle
+      // d'une CA12, de janvier à mai, noierait la date qui compte.
+      if (e === o.declaration && limite !== null && e.ouverture > aujourdhui && limite <= decaler(e.ouverture, 45)) {
+        return { etat: null, quand: `du ${jourMois(e.ouverture)} au ${jourSitue(limite, aujourdhui)}` };
+      }
+      return { etat: null, quand: jour };
+  }
+}
+
+/** « en avril 2027 ». */
+const enMois = (m: string): string => `en ${moisLongDe(`${m}-01`)} ${m.slice(0, 4)}`;
 
 /* ─────────────────────────────────────────────────────────────────────────
    L'adresse d'un dossier
@@ -444,31 +499,18 @@ export function montantLisible(o: Obligation, formater: (n: number) => string): 
 }
 
 /**
- * « À déclarer, à payer », la case du Pilote (`pilote-telephone.html`) : les
- * prochaines obligations qui attendent quelque chose, LES MÊMES que la liste
- * d'Obligations — une ligne par période, avec sa pastille et son montant.
- *
- * Elle lisait la ventilation du dû par nature (`LigneDuDu`) : « URSSAF et
- * formation 1 684,80 € » le 10 juin, sans « ≈ » alors que le trimestre
- * n'était pas fini, et sans dire qu'il restait à déclarer. Le dû par nature
- * n'a pas d'état de déclaration ; l'obligation, si — et son montant est le
- * même calcul (1 684,80 + 285,12 d'impôt prélevé avec = 1 969,92, test nommé).
- *
- * Écartées : les pièces et les formalités, qui ne se déclarent ni ne se
- * paient (le titre de la case les démentirait), et ce que l'application ne
- * suit pas — une ligne « Non suivie » ne demande rien qu'elle sache dire.
- * Un montant inconnu reste : une obligation sans taux est due quand même, et
- * la masquer parce qu'on ne sait pas la chiffrer serait taire une échéance.
+ * Ce que la porte des pièces dit sans l'ouvrir : « 1 à jour, 2 à ajouter ».
+ * L'avis SIRENE n'a pas de validité : téléchargé, il ne manque plus, sans être
+ * dit « à jour » pour autant.
  */
-export function aDeclarerAPayer(obligations: readonly Obligation[], nombre = 3): readonly Obligation[] {
-  return obligations
-    .filter((o) => o.declaration !== undefined || o.paiement !== undefined)
-    .filter((o) => o.dossier !== 'piece' && o.dossier !== 'formalite')
-    .filter((o) => {
-      const e = etapeQuiAttend(o);
-      return e !== null && e.etat !== 'non_suivi';
-    })
-    .slice()
-    .sort((a, b) => dateDe(a).localeCompare(dateDe(b)))
-    .slice(0, nombre);
+export function resumeDesPieces(
+  etats: readonly { readonly piece: PieceAFournir; readonly etat: EtatDePiece }[]
+): string {
+  const recues = etats.filter((x) => x.piece.obtenueLe !== null);
+  const n = (etat: EtatDePiece['etat']): number => recues.filter((x) => x.etat.etat === etat).length;
+  const manquent = (['vigilance', 'rc_pro', 'sirene'] as const).filter((s) => !recues.some((x) => x.piece.sorte === s)).length
+    // Une pièce qu'un client a demandée et qu'on n'a pas encore : la liste la montre, le compte aussi.
+    + etats.filter((x) => x.piece.sorte === 'autre' && x.piece.obtenueLe === null).length;
+  return ([[n('a_jour'), 'à jour'], [n('expiree'), n('expiree') > 1 ? 'expirées' : 'expirée'], [n('a_renouveler'), 'à renouveler'], [manquent, 'à ajouter']] as const)
+    .filter(([k]) => k > 0).map(([k, mot]) => `${k} ${mot}`).join(', ') || 'toutes enregistrées';
 }

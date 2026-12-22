@@ -9,6 +9,7 @@ import { identifiantDepense, rapprocherMouvement } from './ecritures.achats';
 import { declarerUrssaf } from './ecritures.echeances';
 import { dateDuJour } from './selecteurs';
 import { periodeUrssafDuDebit } from './selecteurs.classement';
+import { periodesARegler } from './selecteurs.obligations';
 import { ecrituresRapprochables } from './selecteurs.rapprochement';
 import { ecrireFaits, useFaits } from './store';
 
@@ -174,13 +175,15 @@ export function classerSansEcriture(mouvementId: string, type: 'autre' | 'ignore
  * « C'est ma cotisation du 3ᵉ trimestre » : la période est déclarée et payée,
  * d'une réponse. Le montant débité est celui que l'Urssaf a calculé ; la date
  * de la déclaration, elle, n'est pas au relevé : elle reste à compléter dans
- * Obligations, jamais devinée. Rend le motif du refus, ou `null`.
+ * Obligations, jamais devinée. `choisie` : l'utilisateur a dit une autre période
+ * que celle proposée. Rend le motif du refus, ou `null`.
  */
-export function payerCotisation(mouvementId: string): string | null {
+export function payerCotisation(mouvementId: string, choisie?: string): string | null {
   const actuel = faitsCourants();
   const m = actuel.mouvementsBancaires.find((x) => x.id === mouvementId);
   if (m === undefined) return 'Cette ligne n’est plus au relevé.';
-  const periode = periodeUrssafDuDebit(actuel, m.date);
+  const periode = choisie === undefined ? periodeUrssafDuDebit(actuel, m.date, -m.montant)
+    : periodesARegler(actuel, m.date).find((p) => p.id === choisie) ?? null;
   if (periode === null) return 'Aucune période à déclarer ne correspond à cette date.';
   const appel = declarerUrssaf(periode, null, euros(-m.montant));
   return appel === null ? 'Cette période porte déjà un appel.' : rapprocherMouvement(mouvementId, appel);

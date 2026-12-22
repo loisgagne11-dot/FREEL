@@ -1,24 +1,19 @@
-import { Suspense, lazy, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { DateISO } from '../../domain/types';
 import { type EtatDePiece, NOM_DE_PIECE, type PieceAFournir } from '../../domain/calculs/pieces';
-import { ECHEANCES_REGLEMENTAIRES, etatDesPieces } from '../../state/selecteurs.obligations';
+import { etatDesPieces } from '../../state/selecteurs.obligations';
 import type { Faits } from '../../state/schema';
 import { Statut, type TonStatut } from '../components/Statut';
+import { EditeurPiece } from './Obligations.piece';
 import { jourMois } from './Obligations.lecture';
 import styles from './Obligations.module.css';
-
-/**
- * La saisie d'une pièce, au clic sur sa carte : une date, et ce qu'il en
- * dérive. Le formulaire n'a rien à faire dans le paquet de l'écran.
- */
-const EditeurPiece = lazy(() => import('./Obligations.piece').then((m) => ({ default: m.EditeurPiece })));
 
 /**
  * « Pièces à fournir à tes clients » : ce qu'un client ou un intermédiaire
  * demande avant de signer, et où chacune en est.
  *
  * ─────────────────────────────────────────────────────────────────────────
- * CE QUE LA GRILLE NE PRÉTEND PAS
+ * CE QUE LA LISTE NE PRÉTEND PAS
  * ─────────────────────────────────────────────────────────────────────────
  *
  * La maquette disait l'avis SIRENE « ● À jour » : aucune durée de validité
@@ -26,8 +21,8 @@ const EditeurPiece = lazy(() => import('./Obligations.piece').then((m) => ({ def
  * « téléchargé le … » et « ○ Pas de validité » (décision 25). L'attestation
  * de vigilance ne porte aucune date de fin : le client la veut de moins de
  * six mois ; elle dit « obtenue le … », jamais « valable jusqu'au ». La
- * plateforme de facturation électronique est lue sur l'entreprise, là où
- * Réglages › Facturation l'enregistre : une copie ici divergerait.
+ * plateforme agréée n'est pas ici : c'est une démarche, elle a sa ligne dans
+ * « À faire » — la même apparaissait deux fois sur l'écran.
  */
 export function PiecesAFournir({ faits, aujourdhui }: { readonly faits: Faits; readonly aujourdhui: DateISO }) {
   const etats = useMemo(() => etatDesPieces(faits, aujourdhui), [faits, aujourdhui]);
@@ -36,18 +31,14 @@ export function PiecesAFournir({ faits, aujourdhui }: { readonly faits: Faits; r
     .filter((x) => x.piece.sorte === sorte)
     .sort((a, b) => (a.piece.obtenueLe ?? '').localeCompare(b.piece.obtenueLe ?? ''))
     .at(-1) ?? null;
-  const plateforme = faits.entreprise.plateformeAgreee;
   /* Les pièces « autres » : ce qu'un client demande en plus des trois qu'on
      connaît. Chacune porte son nom ; « nouvelle » ouvre l'éditeur vide. */
   const [autreEnCours, setAutreEnCours] = useState<string | null>(null);
   const autres = etats.filter((x) => x.piece.sorte === 'autre');
 
   return (
-    <section className={styles.carte} aria-labelledby="titre-pieces">
-      <div className={styles.entete}>
-        <h2 id="titre-pieces" className={styles.titreCarte}>Pièces à fournir à tes clients</h2>
-        <span className={styles.indice}>Ce qu’un client ou un intermédiaire te demande avant de signer</span>
-      </div>
+    <>
+      <p className={styles.indice}>Ce qu’un client ou un intermédiaire te demande avant de signer.</p>
       <ul className={styles.pieces}>
         {(['vigilance', 'rc_pro', 'sirene'] as const).map((sorte) => {
           const x = derniere(sorte);
@@ -58,9 +49,7 @@ export function PiecesAFournir({ faits, aujourdhui }: { readonly faits: Faits; r
                 ? (
                   <>
                     <span className={styles.pieceNom}>{NOM_DE_PIECE[sorte]}</span>
-                    <Suspense fallback={<p role="status" className={styles.vide}>Chargement…</p>}>
-                      <EditeurPiece id={x?.piece.id} sorte={sorte} aujourdhui={aujourdhui} onFini={() => setEnCours(null)} />
-                    </Suspense>
+                    <EditeurPiece id={x?.piece.id} sorte={sorte} aujourdhui={aujourdhui} onFini={() => setEnCours(null)} />
                   </>
                 )
                 : (
@@ -88,9 +77,7 @@ export function PiecesAFournir({ faits, aujourdhui }: { readonly faits: Faits; r
                 ? (
                   <>
                     <span className={styles.pieceNom}>{x.piece.libelle}</span>
-                    <Suspense fallback={<p role="status" className={styles.vide}>Chargement…</p>}>
-                      <EditeurPiece id={x.piece.id} sorte="autre" aujourdhui={aujourdhui} onFini={() => setAutreEnCours(null)} />
-                    </Suspense>
+                    <EditeurPiece id={x.piece.id} sorte="autre" aujourdhui={aujourdhui} onFini={() => setAutreEnCours(null)} />
                   </>
                 )
                 : (
@@ -115,9 +102,7 @@ export function PiecesAFournir({ faits, aujourdhui }: { readonly faits: Faits; r
             ? (
               <>
                 <span className={styles.pieceNom}>Nouvelle pièce</span>
-                <Suspense fallback={<p role="status" className={styles.vide}>Chargement…</p>}>
-                  <EditeurPiece sorte="autre" aujourdhui={aujourdhui} onFini={() => setAutreEnCours(null)} />
-                </Suspense>
+                    <EditeurPiece sorte="autre" aujourdhui={aujourdhui} onFini={() => setAutreEnCours(null)} />
               </>
             )
             : (
@@ -129,40 +114,12 @@ export function PiecesAFournir({ faits, aujourdhui }: { readonly faits: Faits; r
               </button>
             )}
         </li>
-        <li className={styles.piece}>
-          <a
-            className={styles.pieceBouton}
-            href="#/reglages/facturation"
-            aria-label={`Plateforme de facturation électronique — ${plateforme === null
-              ? 'à inscrire'
-              : `inscrite : ${plateforme.nom}, ${plateforme.emetDepuis !== undefined && plateforme.emetDepuis !== null ? 'tes factures en partent' : `émission obligatoire au ${longue(EMISSION)}`}`}. Modifier dans Réglages`}
-          >
-            <span className={styles.pieceNom}>
-              Plateforme de facturation électronique
-              <small>
-                {plateforme === null
-                  ? `Obligatoire au ${longue(RECEPTION)} pour recevoir, au ${longue(EMISSION)} pour émettre`
-                  : `${plateforme.nom}${plateforme.depuis === null ? '' : `, depuis le ${jourMois(plateforme.depuis)}`}`
-                    + (plateforme.emetDepuis !== undefined && plateforme.emetDepuis !== null
-                      ? ` · tes factures en partent depuis le ${jourMois(plateforme.emetDepuis)}`
-                      : ` · émission obligatoire au ${longue(EMISSION)}`)}
-              </small>
-            </span>
-            {plateforme === null
-              ? <Statut libelle="À inscrire" ton="attente" />
-              : <Statut libelle="Inscrite" ton="ok" />}
-          </a>
-        </li>
       </ul>
-    </section>
+    </>
   );
 }
 
 const longue = (d: string): string => `${jourMois(d)} ${d.slice(0, 4)}`;
-
-/** Les dates de la réception et de l'émission obligatoires : celles des échéances réglementaires, pas une copie. */
-const RECEPTION = ECHEANCES_REGLEMENTAIRES.find((r) => r.id === 'facturation-electronique-reception')?.date ?? '';
-const EMISSION = ECHEANCES_REGLEMENTAIRES.find((r) => r.id === 'facturation-electronique-emission')?.date ?? '';
 
 /**
  * Ce qu'une carte dit d'une pièce : une précision datée, et un état — signe

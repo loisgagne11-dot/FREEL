@@ -1,6 +1,6 @@
 import { type ReactNode, useId, useMemo, useState } from 'react';
 import { AUTOLIQUIDEE_EXPLIQUEE } from '../../domain/calculs/autoliquidation.libelle';
-import { type DateISO, type Euros, type Mois, dateISO, euros } from '../../domain/types';
+import { type DateISO, type Euros, type Mois, type Resolution, dateISO, euros } from '../../domain/types';
 import { type Obligation, dateDeLEtape } from '../../domain/calculs/obligations';
 import type { NatureDeclaration } from '../../domain/calculs/declarations.declarees';
 import { type Echeance, LIBELLE_NATURE, estPayee } from '../../domain/calculs/provisions';
@@ -17,15 +17,20 @@ import { dossierTvaDuTrimestre } from '../../state/selecteurs.dossierTva';
 import {
   annulerDeclaration, annulerDeclarationUrssaf, declarerPeriode, enregistrerPaiement
 } from '../../state/ecritures.echeances';
+import { estATraiter } from '../../domain/calculs/banque.etat';
+import { rapprocherMouvement } from '../../state/ecritures.achats';
+import { payerCotisation } from '../../state/ecritures.classement';
+import { lecteurDeLignes } from '../../state/selecteurs.classement';
 import { ConfirmationSurPlace } from '../components/ConfirmationSurPlace';
-import { DeclarationUrssaf } from '../components/DeclarationUrssaf';
+import { FormulaireDeclarationUrssaf } from '../components/DeclarationUrssaf';
 import { FormulairePaiement } from '../components/FormulairePaiement';
 import { Montant } from '../components/Montant';
 import { Statut } from '../components/Statut';
 import { useToast } from '../components/Toasts';
-import { dateCourte, eur, pct } from '../format';
+import { dateCourte, eur, eurExact, pct } from '../format';
 import {
-  avanceLisible, etapeQuiAttend, jourMois, jourMoisCourt, moisLongDe, pastilleDe, phraseDuPrelevement, prelevementDe
+  avanceLisible, etapeQuiAttend, etatDeLigne, jourMois, jourMoisCourt, jourSitue, moisLongDe, nomCourt, pastilleDe,
+  phraseDuPrelevement
 } from './Obligations.lecture';
 import type { ChampsEcheance } from './Obligations.saisie';
 import { signeAffiche } from './Obligations.signe';
@@ -36,17 +41,17 @@ import g from './Obligations.gestes.module.css';
 import t from './Argent.tva.module.css';
 
 /**
- * Le dossier d'une obligation : ce qu'il faut déclarer ou payer, les chiffres
- * à reporter, un geste daté. Chargé au clic — ou, au bureau, avec la
+ * Le dossier d'une obligation : le montant, une phrase, un geste. Chargé au clic — ou, au bureau, avec la
  * première ligne qu'il montre par défaut.
  *
  * ─────────────────────────────────────────────────────────────────────────
- * TOUS SUR LE MODÈLE URSSAF
+ * UN SEUL MODÈLE
  * ─────────────────────────────────────────────────────────────────────────
  *
- * Seuls deux dossiers sont dessinés (URSSAF, déclaration de revenus) ; les
- * autres suivent leur modèle (décision 25) : un titre et sa pastille, une
- * phrase qui dit la limite et ce qui fait foi, les chiffres, puis le geste.
+ * Le nom et l'état, le montant en grand, ce qu'il faut en savoir, le geste
+ * (planche `obligations-a-faire`). L'URSSAF à déclarer a trois pas, parce que
+ * le geste en a trois : recopier, vérifier, noter. L'ancien dossier disait les
+ * mêmes chiffres sans dire dans quel ordre s'en servir.
  *
  * ─────────────────────────────────────────────────────────────────────────
  * LES GESTES DES DEUX ANCIENNES CARTES VIVENT ICI
@@ -76,15 +81,19 @@ export function Dossier(p: ProprietesDossier) {
   const o = p.obligation;
   const pastille = pastilleDe(o, p.aujourdhui);
   return (
-    <div className={styles.dossier}>
+    <div className={p.enPanneau === true ? `${styles.dossier} ${styles.enVolet}` : styles.dossier}>
       <div className={styles.entete}>
         {/* Dans le volet du téléphone, le titre du dialogue le nomme déjà
             pour qui l'écoute ; on l'écrit pour qui le lit, sans le répéter. */}
         {p.enPanneau === true
-          ? <p className={styles.titrePanneau} aria-hidden="true">{o.libelle}</p>
-          : <h2 className={styles.titreCarte}>{o.libelle}</h2>}
+          ? <p className={styles.titrePanneau} aria-hidden="true">{nomCourt(o, p.aujourdhui)}</p>
+          : <h2 className={styles.titreCarte}>{nomCourt(o, p.aujourdhui)}</h2>}
         <Statut libelle={pastille.libelle} ton={pastille.ton} signe={signeAffiche(pastille)} />
       </div>
+      <DebitQuiRessemble {...p} />
+      {etapeQuiAttend(o)?.etat === 'non_suivi' && o.declaration?.etat === 'non_suivi' && (
+        <p className={g.aide}>FREEL ne suivait pas encore cette démarche à cette date. L’as-tu faite&nbsp;?</p>
+      )}
       <Corps {...p} />
     </div>
   );
@@ -110,25 +119,95 @@ function Corps(p: ProprietesDossier) {
    Les morceaux communs
    ───────────────────────────────────────────────────────────────────────── */
 
-/** « Limite le 16 juillet — date calculée … » ; le motif quand le jour manque. */
-function Limite({ o }: { readonly o: Obligation }) {
-  const e = etapeQuiAttend(o) ?? o.declaration ?? o.paiement ?? o.formalite;
-  if (e === undefined) return null;
+/**
+ * « Limite le 16 juillet », et derrière le « i » d'où vient une date calculée ; le
+ * motif quand le jour manque. Fait, il n'y a plus de limite à tenir.
+ */
+function Limite({ o, aujourdhui }: { readonly o: Obligation; readonly aujourdhui: DateISO }) {
+  const e = etapeQuiAttend(o);
+  if (e === null) return <p className={g.aide}>{enPhrase(etatDeLigne(o, aujourdhui).quand)}.</p>;
   if (e.limite.statut === 'refuse') return <p className={g.aide}>{e.limite.motif}</p>;
+  // « Limite aujourd'hui » : la pastille l'a déjà dit.
+  if (e.limite.valeur === aujourdhui) return null;
   return (
     <p className={g.aide}>
-      Limite le {jourMois(e.limite.valeur)} {e.limite.valeur.slice(0, 4)}
-      {e.limite.statut === 'hypothese' && <> — date calculée&nbsp;: {e.limite.source}.</>}
+      {enPhrase(etatDeLigne(o, aujourdhui).quand)}.
+      {e.limite.statut === 'hypothese' && <Info libelle="D’où vient cette date">Date calculée&nbsp;: {e.limite.source}.</Info>}
     </p>
   );
 }
 
+const enPhrase = (t: string): string => t.charAt(0).toUpperCase() + t.slice(1);
+
+/** Au centime quand il y en a : « 214,00 € » n'apprend rien de plus que « 214 € ». */
+const auCentime = (n: number): string => (Number.isInteger(n) ? eur(n) : eurExact(n));
+
+/** Le montant du dossier, en grand et au centime : celui qu'on recopie ou qu'on compare au relevé. */
+function Gros({ montant }: { readonly montant: Resolution<Euros> | null }) {
+  if (montant === null || montant.statut === 'refuse') return null;
+  return (
+    <p className={styles.grandChiffre}>
+      <Montant>{montant.statut === 'hypothese' ? `≈ ${eur(montant.valeur)}` : auCentime(montant.valeur)}</Montant>
+    </p>
+  );
+}
+
+/**
+ * « Un débit de 214 € est passé le 15 décembre. C'est elle ? » : le relevé a
+ * déjà la réponse, la poser ici évite d'aller l'y chercher. La même lecture que
+ * le Relevé (`lecteurDeLignes`), et les mêmes écritures.
+ */
+function DebitQuiRessemble({ obligation: o }: ProprietesDossier) {
+  const faits = useFaits((e) => e.faits);
+  const signaler = useToast();
+  const [ecarte, setEcarte] = useState<string | null>(null);
+  const [refus, setRefus] = useState<string | null>(null);
+  const trouve = useMemo(() => {
+    const impayees = new Set(o.saisies.filter((e) => !estPayee(e)).map((e) => e.id));
+    const aDeclarer = /^urssaf-/u.test(o.id) && o.declaration?.etat !== 'fait';
+    if (impayees.size === 0 && !aDeclarer) return null;
+    const lire = lecteurDeLignes(faits);
+    for (const m of faits.mouvementsBancaires) {
+      if (m.montant >= 0 || !estATraiter(m)) continue;
+      const l = lire(m);
+      const echeance = l.candidats.find((c) => impayees.has(c.id));
+      if (echeance !== undefined) return { m, echeance: echeance.id };
+      if (aDeclarer && l.periodeUrssaf?.id === o.periode) return { m, echeance: null };
+    }
+    return null;
+  }, [faits, o]);
+  if (trouve === null || trouve.m.id === ecarte) return null;
+  const { m, echeance } = trouve;
+  const oui = (): void => {
+    const motif = echeance === null ? payerCotisation(m.id, o.periode) : rapprocherMouvement(m.id, echeance);
+    setRefus(motif);
+    if (motif === null) signaler(echeance === null ? 'Notée déclarée et payée, d’après ton relevé.' : 'Paiement noté, d’après ton relevé.');
+  };
+  return (
+    <div className={styles.question} role="group" aria-label="Un débit de ton relevé">
+      <p>
+        <strong>Un débit de <Montant>{auCentime(-m.montant)}</Montant> est passé le {jourMois(m.date)} sur ton relevé.</strong>{' '}
+        C’est ce paiement&nbsp;?
+      </p>
+      {refus !== null && <p role="alert" className={g.refus}>{refus}</p>}
+      <div className={g.actions}>
+        <button type="button" className={g.bouton} onClick={oui}>{echeance === null ? 'Oui, déclaré et payé' : 'Oui, c’est payé'}</button>
+        <button type="button" className={g.bouton} onClick={() => setEcarte(m.id)}>Non</button>
+      </div>
+    </div>
+  );
+}
+
 /** Une ligne de chiffres : `.e-li`, le libellé et sa précision à gauche, le montant à droite. */
-function Chiffre({ libelle, precision, montant }: { readonly libelle: string; readonly precision?: ReactNode; readonly montant: Euros }) {
+function Chiffre({ libelle, precision, montant, exact = false }: {
+  readonly libelle: string; readonly precision?: ReactNode; readonly montant: Euros;
+  /** Au centime : les lignes d'un total écrit au centime. */
+  readonly exact?: boolean;
+}) {
   return (
     <div className={styles.chiffre}>
       <span className={styles.intitule}>{libelle}{precision !== undefined && <small>{precision}</small>}</span>
-      <span className={styles.montant}><Montant>{eur(montant)}</Montant></span>
+      <span className={styles.montant}><Montant>{exact ? auCentime(montant) : eur(montant)}</Montant></span>
     </div>
   );
 }
@@ -190,7 +269,7 @@ function DeclarerLe(
   if (!ouvert) {
     return (
       <div className={g.actions}>
-        <button type="button" className={g.actionPrincipale} onClick={() => setOuvert(true)}>{libelle}</button>
+        <button type="button" className={g.contour} onClick={() => setOuvert(true)}>{libelle}</button>
       </div>
     );
   }
@@ -210,7 +289,7 @@ function DeclarerLe(
       </p>
       {erreur !== null && <p role="alert" className={g.refus}>{erreur}</p>}
       <div className={g.actions}>
-        <button type="button" className={g.actionPrincipale} onClick={enregistrer}>Enregistrer</button>
+        <button type="button" className={g.contour} onClick={enregistrer}>Enregistrer</button>
         <button type="button" className={g.bouton} onClick={() => setOuvert(false)}>Fermer</button>
       </div>
     </div>
@@ -232,17 +311,20 @@ function Appels({ saisies, onSaisir, prelevement = false }: {
   readonly prelevement?: boolean;
 }) {
   if (saisies.length === 0) return null;
+  // Seul et sans écart, l'appel redirait le montant et la date du dossier.
+  const seul = saisies.length === 1;
   return (
     <div className={styles.appels}>
-      {saisies.map((e) => <Appel key={e.id} echeance={e} onSaisir={onSaisir} prelevement={prelevement} />)}
+      {saisies.map((e) => <Appel key={e.id} echeance={e} onSaisir={onSaisir} prelevement={prelevement} seul={seul} />)}
     </div>
   );
 }
 
-function Appel({ echeance: e, onSaisir, prelevement }: {
+function Appel({ echeance: e, onSaisir, prelevement, seul }: {
   readonly echeance: Echeance;
   readonly onSaisir: ProprietesDossier['onSaisir'];
   readonly prelevement: boolean;
+  readonly seul: boolean;
 }) {
   const signaler = useToast();
   const [payer, setPayer] = useState(false);
@@ -251,7 +333,7 @@ function Appel({ echeance: e, onSaisir, prelevement }: {
   const nom = LIBELLE_NATURE[e.nature];
   return (
     <div className={styles.appel}>
-      <div className={styles.chiffre}>
+      {(!seul || ecart !== 0) && <div className={styles.chiffre}>
         <span className={styles.intitule}>
           {payee ? `Payée le ${jourMois(e.payeeLe as string)}` : `Échéance du ${jourMois(e.echeanceLe)}`}
           <small>
@@ -266,7 +348,7 @@ function Appel({ echeance: e, onSaisir, prelevement }: {
           </small>
         </span>
         <span className={styles.montant}><Montant>{eur(e.montantPaye ?? e.montant)}</Montant></span>
-      </div>
+      </div>}
       {payer
         ? (
           <FormulairePaiement
@@ -307,33 +389,13 @@ function Appel({ echeance: e, onSaisir, prelevement }: {
                 />
               )
               : (
-                <button type="button" className={g.actionPrincipale} onClick={() => setPayer(true)}>
-                  {prelevement ? 'Pointer le prélèvement' : 'Enregistrer le paiement'}
+                <button type="button" className={g.contour} onClick={() => setPayer(true)}>
+                  {prelevement ? 'Pointer le prélèvement' : 'Payé le…'}
                 </button>
               )}
             <button type="button" className={g.bouton} onClick={() => onSaisir({ initiale: e })}>Corriger</button>
           </div>
         )}
-    </div>
-  );
-}
-
-/** Le pied d'un dossier : ce qui part, et quand. */
-function Pied({ libelle, montant, approx = false, lien }: {
-  readonly libelle: string;
-  readonly montant: Euros | null;
-  readonly approx?: boolean;
-  readonly lien?: ReactNode;
-}) {
-  return (
-    <div className={styles.pied}>
-      <div>
-        <span className={g.aide}>{libelle}</span>
-        <div className={styles.piedMontant}>
-          {montant === null ? '—' : <Montant>{`${approx ? '≈ ' : ''}${eur(montant)}`}</Montant>}
-        </div>
-      </div>
-      {lien}
     </div>
   );
 }
@@ -360,111 +422,135 @@ function DossierUrssaf({ obligation: o, aujourdhui, onSaisir }: ProprietesDossie
   const ventilation = useMemo(() => ventilationDeclaration(faits, mois), [faits, mois]);
   // Les recettes de la période, telles que la déclaration les compte : celles
   // que `recettesEncaissees` retient, avec leur numéro et leur client.
-  const factures = useMemo(() => {
+  const comptees = useMemo(() => {
     const dans = new Set<string>(mois);
-    const comptees = new Set(recettesEncaissees(faits).filter((r) => dans.has(r.encaisseeLe.slice(0, 7))).map((r) => r.id));
-    return faits.recettes.filter((r) => comptees.has(r.id))
-      .sort((a, b) => (a.encaisseeLe ?? '').localeCompare(b.encaisseeLe ?? ''));
+    return recettesEncaissees(faits).filter((r) => dans.has(r.encaisseeLe.slice(0, 7)));
   }, [faits, mois]);
-  const [voirFactures, setVoirFactures] = useState(false);
+  const factures = useMemo(() => {
+    const ids = new Set(comptees.map((r) => r.id));
+    return faits.recettes.filter((r) => ids.has(r.id)).sort((a, b) => b.montant - a.montant);
+  }, [faits, comptees]);
+  const signaler = useToast();
   const acre = mois.some(sousAcreLe(faits));
-  const declaration = o.declaration;
-  const declaree = declaration?.etat === 'fait';
+  const declaree = o.declaration?.etat === 'fait';
   const assiette = o.assiette ?? euros(0);
-  const premier = mois[0] as string;
-  const dernier = mois[mois.length - 1] as string;
-  const lePremier = periode.close ? null : premierJour(periode.limite);
-  const avance = declaration === undefined ? null : avanceLisible(declaration.avance);
-  // Déclarée, l'appel pas encore passé : le dossier dit quand l'argent part,
-  // à la suite de la déclaration — c'est tout ce qui reste à savoir.
-  const prelevement = prelevementDe(o);
-  const jourDuPrelevement = o.paiement === undefined ? null : jourMois(dateDeLEtape(o.paiement));
+  const quand = mois.length > 1
+    ? `${deMois(mois[0] as string)} à ${moisLongDe(`${mois[mois.length - 1] as string}-01`)}`
+    : deMois(mois[0] as string);
+  /* La limite reportée après la panne d'octobre ne se devine pas : elle suit la période dans `detail`. */
+  const tolerance = o.detail.split(' · ').find((x) => x.startsWith('Limite officielle'));
 
-  return (
-    <>
-      <p className={g.aide}>
-        {declaree
-          ? <>Déclarée {declaration?.faiteLe === null || declaration === undefined ? '(date non enregistrée)' : `le ${jourMois(declaration.faiteLe as string)}`}{avance === null ? '' : `, ${avance}`}{prelevement === null ? '' : <>&nbsp;; {prelevement}</>}. Les chiffres tels que tu les as saisis sur le site.</>
-          : <>
-            {o.detail === '' ? '' : `${o.detail} · `}
-            {lePremier === null
-              ? <>à déclarer avant le {jourMois(periode.limite)}.</>
-              : <>déclarable du {lePremier.slice(0, 7) === periode.limite.slice(0, 7)
-                ? jourMois(lePremier).split(' ')[0] : jourMois(lePremier)} au {jourMois(periode.limite)}.</>}
-            {' '}Les chiffres à saisir sur le site de l’Urssaf.
-          </>}
-      </p>
+  if (declaree) {
+    const avance = avanceLisible(o.declaration?.avance ?? null);
+    return (
+      <>
+        <Gros montant={o.montant} />
+        <p className={g.aide}>
+          {assiette === 0 ? 'Déclarée à zéro' : 'Déclarée'}
+          {o.declaration?.faiteLe == null ? ', date non notée' : ` le ${jourSitue(o.declaration.faiteLe, aujourdhui)}`}
+          {avance === null ? '' : `, ${avance}`}.
+          {o.paiement?.etat === 'fait' && o.paiement.faiteLe !== null && <> Payée le {jourSitue(o.paiement.faiteLe, aujourdhui)}.</>}
+          {o.paiement?.etat === 'en_cours' && <> Prélevée le {jourMois(dateDeLEtape(o.paiement))}&nbsp;; quand le débit arrive sur ton relevé, FREEL le relie.</>}
+          {o.paiement?.etat === 'a_pointer' && <> Prélèvement prévu le {jourMois(dateDeLEtape(o.paiement))}&nbsp;: est-il passé&nbsp;?</>}
+        </p>
+        <Appels saisies={o.saisies} onSaisir={onSaisir} />
+        <DeclareeUrssaf o={o} periode={periode} aujourdhui={aujourdhui} />
+      </>
+    );
+  }
 
-      <div className={styles.etiquette}>Recettes à déclarer</div>
-      <div className={styles.grandChiffre}><Montant>{eur(assiette)}</Montant></div>
-      <p className={g.aide}>
-        {factures.length === 0
-          ? <>Rien encaissé {periodicite === 'mensuel' ? 'ce mois' : 'ce trimestre'}{!declaree && periode.close
-            ? <>&nbsp;: à déclarer à zéro, c’est obligatoire.</> : '.'}</>
-          : <>{factures.length} facture{factures.length > 1 ? 's' : ''} encaissée{factures.length > 1 ? 's' : ''}
-            {mois.length > 1 ? ` ${deMois(premier)} à ${moisLongDe(`${dernier}-01`)}` : ` en ${moisLongDe(`${premier}-01`)}`}</>}
-      </p>
-
-      {ventilation.statut === 'refuse'
-        ? <p className={g.refus}>À payer&nbsp;: à vérifier (taux manquant). {ventilation.motif}</p>
-        : assiette > 0 && (
+  if (!periode.close) {
+    /* Une période en cours ne se déclare pas : l'URSSAF ouvre la déclaration
+       après sa clôture, et la cocher d'avance sortirait du volet « à
+       provisionner » ce qu'on va encore encaisser. */
+    const parMois = mois.map((m) => ({
+      m, total: euros(comptees.filter((r) => r.encaisseeLe.slice(0, 7) === m).reduce((t, r) => t + r.montant, 0))
+    })).filter((x) => x.total !== 0).sort((a, b) => b.total - a.total);
+    return (
+      <>
+        <Gros montant={o.montant} />
+        <p className={g.aide}>
+          {assiette === 0
+            ? <>Rien d’encaissé {mois.length > 1 ? 'ce trimestre' : 'ce mois'} pour l’instant.</>
+            : <>Sur <Montant>{eur(assiette)}</Montant> encaissés à ce jour. Le montant montera à chaque encaissement jusqu’à la fin {mois.length > 1 ? 'du trimestre' : 'du mois'}.</>}
+        </p>
+        {parMois.length > 1 && (
           <div className={styles.chiffres}>
-            <Chiffre libelle="Cotisations" precision={`${pct(ventilation.valeur.cotisations / assiette)}${acre ? ' avec l’ACRE' : ''}`}
-              montant={ventilation.valeur.cotisations} />
-            {ventilation.valeur.impot > 0 && (
-              <Chiffre libelle="Impôt sur le revenu" precision={`versement libératoire, ${pct(ventilation.valeur.impot / assiette)}`}
-                montant={ventilation.valeur.impot} />
-            )}
-            {ventilation.valeur.cfp > 0 && (
-              <Chiffre libelle="CFP" precision={`formation professionnelle, ${pct(ventilation.valeur.cfp / assiette)}`}
-                montant={ventilation.valeur.cfp} />
-            )}
+            {parMois.map((x) => <Chiffre key={x.m} libelle={enPhrase(moisLongDe(`${x.m}-01`))} montant={x.total} />)}
           </div>
         )}
+        <p className={g.aide}>À déclarer {etatDeLigne(o, aujourdhui).quand}.</p>
+        <Appels saisies={o.saisies} onSaisir={onSaisir} />
+      </>
+    );
+  }
 
-      <Pied
-        libelle={o.paiement?.etat === 'fait' && o.paiement.faiteLe !== null
-          ? `Prélevé le ${jourMois(o.paiement.faiteLe)}`
-          : o.paiement?.etat === 'en_cours' ? `Prélèvement attendu le ${jourDuPrelevement ?? ''}`
-            : o.paiement?.etat === 'a_pointer' ? `Prévu le ${jourDuPrelevement ?? ''}, à pointer`
-              : declaree ? `À payer le ${jourMois(periode.limite)}` : 'À payer avec la déclaration'}
-        montant={o.montant === null || o.montant.statut === 'refuse' ? null : o.montant.valeur}
-        approx={o.montant?.statut === 'hypothese'}
-        lien={factures.length > 0 && (
-          <button type="button" className={styles.lienVert} aria-expanded={voirFactures} onClick={() => setVoirFactures((v) => !v)}>
-            {voirFactures ? 'Masquer les factures' : `Voir ${factures.length === 1 ? 'la facture' : `les ${factures.length} factures`}`}
-          </button>
-        )}
-      />
-      {voirFactures && (
-        <ul className={styles.factures} aria-label="Factures encaissées sur la période">
-          {factures.map((r) => (
-            <li key={r.id}>
-              <span>{r.numero ?? r.libelle}<small>{r.clientNom} · encaissée le {jourMoisCourt(r.encaisseeLe ?? '')}</small></span>
-              <span className={styles.montant}><Montant>{eur(r.montant)}</Montant></span>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {declaree
-        ? <DeclareeUrssaf o={o} periode={periode} aujourdhui={aujourdhui} />
-        : periode.close
-          ? (
-            <div className={g.actions}>
-              {/* Le geste unique : la déclaration ET l'appel qu'elle crée, au
-                  montant prérempli, corrigeable. */}
-              <DeclarationUrssaf periode={periode} libelle="Je l’ai déclarée le…" classeDeclencheur={g.actionPrincipale}
-                classeConteneur={styles.formulairePlein} />
-            </div>
-          )
-          : (
-            /* Une période en cours ne se déclare pas : l'URSSAF ouvre la
-               déclaration après sa clôture, et la cocher d'avance sortirait du
-               volet « à provisionner » ce qu'on va encore encaisser. */
-            <p className={g.aide}>Période en cours, pas encore déclarable.</p>
-          )}
-
+  const copier = (): void => {
+    // `clipboard` peut manquer ou refuser : le montant reste sélectionnable.
+    void navigator.clipboard?.writeText(String(assiette))
+      .then(() => signaler(`${eur(assiette)} : copié.`), () => signaler('Copie impossible ici : sélectionne le montant.'));
+  };
+  return (
+    <>
+      {tolerance !== undefined && <p className={g.aide}>{tolerance}.</p>}
+      <ol className={styles.etapes}>
+        <li>
+          <p className={g.aide}>Sur le site de l’Urssaf, déclare tes recettes {quand}</p>
+          <div className={styles.aRecopier}>
+            <span className={styles.valeur}><Montant>{eur(assiette)}</Montant></span>
+            <span className={g.actions}>
+              <button type="button" className={g.bouton} aria-label="Copier le montant à déclarer" onClick={copier}>Copier</button>
+              <a className={g.bouton} href="https://www.autoentrepreneur.urssaf.fr" target="_blank" rel="noopener noreferrer"
+                aria-label="Ouvrir le site de l’Urssaf, dans un nouvel onglet">Ouvrir ↗</a>
+            </span>
+          </div>
+          {factures.length === 0
+            ? <p className={g.aide}>Rien encaissé&nbsp;: la déclaration à zéro est obligatoire.</p>
+            : (
+              <details className={styles.detail}>
+                <summary>{factures.length} facture{factures.length > 1 ? 's' : ''} encaissée{factures.length > 1 ? 's' : ''}</summary>
+                <ul className={styles.factures} aria-label="Factures encaissées sur la période">
+                  {factures.map((r) => (
+                    <li key={r.id}>
+                      <span>{r.clientNom || r.libelle}<small>{r.numero ?? r.libelle} · {jourMoisCourt(r.encaisseeLe ?? '')}</small></span>
+                      <span className={styles.montant}><Montant>{eur(r.montant)}</Montant></span>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+        </li>
+        <li>
+          <p className={g.aide}>Vérifie ce qu’il te demande de payer</p>
+          {ventilation.statut === 'refuse'
+            ? <p className={g.refus}>À vérifier sur le site&nbsp;: un taux manque. {ventilation.motif}</p>
+            : (
+              <>
+                <span className={styles.valeur}><Montant>{auCentime(ventilation.valeur.total)}</Montant></span>
+                {assiette > 0 && (
+                  <details className={styles.detail}>
+                    <summary>Le calcul</summary>
+                    <div className={styles.chiffres}>
+                      {([
+                        ['Cotisations', `${pct(ventilation.valeur.cotisations / assiette)}${acre ? ' avec l’ACRE' : ''}`, ventilation.valeur.cotisations],
+                        ['Impôt sur le revenu', `versement libératoire, ${pct(ventilation.valeur.impot / assiette)}`, ventilation.valeur.impot],
+                        ['CFP', `formation professionnelle, ${pct(ventilation.valeur.cfp / assiette)}`, ventilation.valeur.cfp]
+                      ] as const).filter(([, , montant]) => montant > 0).sort((a, b) => b[2] - a[2])
+                        .map(([libelle, precision, montant]) => (
+                          <Chiffre key={libelle} libelle={libelle} precision={precision} montant={montant} exact />
+                        ))}
+                    </div>
+                  </details>
+                )}
+              </>
+            )}
+        </li>
+        <li>
+          <p className={g.aide}>Note-le ici, en une fois</p>
+          {/* Le geste unique : la déclaration ET l'appel qu'elle crée. */}
+          <FormulaireDeclarationUrssaf periode={periode} enPlace />
+        </li>
+      </ol>
       <Appels saisies={o.saisies} onSaisir={onSaisir} />
     </>
   );
@@ -475,6 +561,10 @@ function DeclareeUrssaf({ o, periode, aujourdhui }: { readonly o: Obligation; re
   const signaler = useToast();
   const echeances = useFaits((e) => e.faits.echeances);
   const appel = echeances.find((e) => e.id === idAppelDeDeclaration(periode.id) && !estPayee(e));
+  /* Déduite d'un paiement rattaché, la déclaration n'est écrite nulle part :
+     « Annuler » n'aurait rien à défaire, et le bouton serait resté sans effet. */
+  const ecrite = useFaits((e) => e.faits.periodesDeclarees)
+    .some((p) => p.nature === 'urssaf' && (periode.mois as readonly string[]).includes(p.periode));
   const annuler = (): void => {
     annulerDeclarationUrssaf(periode);
     signaler(appel === undefined
@@ -500,7 +590,7 @@ function DeclareeUrssaf({ o, periode, aujourdhui }: { readonly o: Obligation; re
       </label>
       {/* « Annuler » seul, posé près d'un paiement, se lisait « annuler le
           paiement » : il défait la déclaration, et un paiement reste. */}
-      {appel === undefined
+      {!ecrite ? null : appel === undefined
         ? <button type="button" className={g.supprimer} onClick={annuler}>Annuler la déclaration</button>
         : (
           <ConfirmationSurPlace
@@ -524,10 +614,11 @@ function DeclareeUrssaf({ o, periode, aujourdhui }: { readonly o: Obligation; re
 }
 
 /** Une échéance saisie que rien de prévu ne porte : un appel de régularisation, la CFP. */
-function DossierSaisi({ obligation: o, onSaisir }: ProprietesDossier) {
+function DossierSaisi({ obligation: o, aujourdhui, onSaisir }: ProprietesDossier) {
   return (
     <>
-      <p className={g.aide}>{o.detail}</p>
+      <Gros montant={o.montant} />
+      <Limite o={o} aujourdhui={aujourdhui} />
       <Appels saisies={o.saisies} onSaisir={onSaisir} prelevement={o.nature === 'impot'} />
     </>
   );
@@ -570,10 +661,11 @@ function DossierTva({ obligation: o, aujourdhui, onSaisir, onRegistre }: Proprie
   const prelevement = phraseDuPrelevement(o);
   return (
     <>
+      <Gros montant={o.montant} />
       <p className={g.aide}>{o.detail}</p>
       {/* Déposée, la CA3 a donné l'ordre de télérèglement : la limite à
           respecter n'est plus la question, le jour du débit l'est. */}
-      {prelevement === null ? <Limite o={o} /> : <p className={g.aide}>{prelevement}.</p>}
+      {prelevement === null ? <Limite o={o} aujourdhui={aujourdhui} /> : <p className={g.aide}>{prelevement}.</p>}
       {/* Le nom qui manque, demandé là où il manque : une date tirée de
           l'enseigne (« Atelier … ») serait fausse une fois sur deux. */}
       {o.declaration?.limite.statut === 'refuse' && faits.entreprise.nomExploitant.trim() === '' && <NomExploitant />}
@@ -587,19 +679,19 @@ function DossierTva({ obligation: o, aujourdhui, onSaisir, onRegistre }: Proprie
           )}
         </div>
       )}
-      <Pied
-        libelle={o.paiement?.etat === 'fait' ? 'Payée'
-          : o.paiement?.etat === 'en_cours' ? 'Prélèvement attendu'
-            : o.paiement?.etat === 'a_pointer' ? 'Prélèvement à pointer' : 'À payer'}
-        montant={o.montant === null || o.montant.statut === 'refuse' ? null : o.montant.valeur}
-        approx={o.montant?.statut === 'hypothese'}
-        lien={bornes?.nature === 'ca3' || bornes?.nature === 'ca12'
-          ? <button type="button" className={styles.lienVert} onClick={() => onRegistre('tva', periodeDe(bornes, o))}>Les lignes de la déclaration</button>
-          : undefined}
-      />
+      {bornes !== null && (
+        <button type="button" className={styles.lienVert} onClick={() => onRegistre('tva', periodeDe(bornes, o))}>Les lignes de la déclaration</button>
+      )}
       {/* Le montant qui ne se calcule pas dit pourquoi, pièces nommées (lot 67) :
           « — » seul laissait croire à une déclaration néant. */}
-      {o.montant?.statut === 'refuse' && <p className={g.refus}>◇ {o.montant.motif}</p>}
+      {o.montant?.statut === 'refuse' && (dossier === null
+        ? <p className={g.refus}>◇ {o.montant.motif}</p>
+        : (
+          <div className={styles.question}>
+            <strong>◇ Montant pas encore calculable.</strong>
+            <Info libelle="Pourquoi le montant ne se calcule pas">{o.montant.motif}</Info>
+          </div>
+        ))}
       {/* Chaque pièce nommée mène au geste qui la règle (lot 69 bis, planche
           tva-a-ta-charge, C) : le motif seul disait quoi, pas où le faire. */}
       {o.montant?.statut === 'refuse' && <PiecesSansTva dossier={dossier} />}
@@ -703,18 +795,13 @@ function DossierDes({ obligation: o, aujourdhui, onRegistre }: ProprietesDossier
   const d = o.declaration;
   return (
     <>
+      <p className={styles.grandChiffre}><Montant>{eur(o.assiette ?? euros(0))}</Montant></p>
       <p className={g.aide}>
         Prestations de {moisLongDe(`${o.periode}-01`)} {o.periode.slice(0, 4)} à des clients de l’Union, à
         déclarer aux douanes. {o.detail}
       </p>
-      <Limite o={o} />
-      <div className={styles.etiquette}>Prestations à déclarer</div>
-      <div className={styles.grandChiffre}><Montant>{eur(o.assiette ?? euros(0))}</Montant></div>
-      <Pied
-        libelle="Aucun paiement : une déclaration"
-        montant={null}
-        lien={<button type="button" className={styles.lienVert} onClick={() => onRegistre('des')}>Les lignes à reporter</button>}
-      />
+      <Limite o={o} aujourdhui={aujourdhui} />
+      <button type="button" className={styles.lienVert} onClick={() => onRegistre('des')}>Les lignes à reporter</button>
       {d !== undefined && (
         <DeclarerLe
           nature="des"
@@ -735,8 +822,9 @@ function DossierCfe({ obligation: o, aujourdhui, onSaisir }: ProprietesDossier) 
   const limite = o.paiement?.limite;
   return (
     <>
-      <p className={g.aide}>{o.detail}</p>
-      <Limite o={o} />
+      <Gros montant={o.montant} />
+      {o.saisies.length > 0 ? <p className={g.aide}>Montant de ton avis.</p> : <p className={g.aide}>{o.detail}</p>}
+      <Limite o={o} aujourdhui={aujourdhui} />
       <EstimationCfe o={o} aujourdhui={aujourdhui} />
       {o.declaration !== undefined && (
         <DeclarerLe
@@ -749,13 +837,6 @@ function DossierCfe({ obligation: o, aujourdhui, onSaisir }: ProprietesDossier) 
           aujourdhui={aujourdhui}
         />
       )}
-      {o.paiement !== undefined && (
-        <Pied
-          libelle={o.saisies.length === 0 ? 'Montant de l’avis' : 'Avis saisi'}
-          montant={o.montant === null || o.montant.statut === 'refuse' ? null : o.montant.valeur}
-          lien={<a className={styles.lienVert} href="#/simulateurs">Estimer avec le simulateur</a>}
-        />
-      )}
       <Appels saisies={o.saisies} onSaisir={onSaisir} />
       {o.paiement !== undefined && o.saisies.length === 0 && (
         <div className={g.actions}>
@@ -763,7 +844,7 @@ function DossierCfe({ obligation: o, aujourdhui, onSaisir }: ProprietesDossier) 
               disponible est surestimé d'autant. */}
           <button
             type="button"
-            className={g.actionPrincipale}
+            className={g.contour}
             onClick={() => onSaisir({
               initiale: null,
               prerempli: { nature: 'cfe', ...(limite === undefined || limite.statut === 'refuse' ? {} : { echeanceLe: limite.valeur }) }
@@ -771,6 +852,7 @@ function DossierCfe({ obligation: o, aujourdhui, onSaisir }: ProprietesDossier) 
           >
             Saisir l’avis
           </button>
+          <a className={styles.lienVert} href="#/simulateurs">L’estimer</a>
         </div>
       )}
     </>
@@ -814,24 +896,21 @@ function EstimationCfe({ o, aujourdhui }: { readonly o: Obligation; readonly auj
   );
 }
 
-function DossierImpot({ obligation: o, onSaisir }: ProprietesDossier) {
+function DossierImpot({ obligation: o, aujourdhui, onSaisir }: ProprietesDossier) {
   return (
     <>
+      <Gros montant={o.montant} />
       <p className={g.aide}>
-        {o.detail} Prélevé par l’administration&nbsp;: rien à faire que le pointer quand il passe au relevé.
+        {o.saisies.length === 0 && `${o.detail} `}
+        {o.paiement?.etat !== 'fait' && 'Prélevé tout seul : rien à faire, sinon le pointer quand il passe au relevé.'}
       </p>
-      <Limite o={o} />
-      <Pied
-        libelle={o.saisies.length === 0 ? 'Estimé' : o.paiement?.etat === 'fait' ? 'Prélevé' : 'Prélèvement prévu'}
-        montant={o.montant === null || o.montant.statut === 'refuse' ? null : o.montant.valeur}
-        approx={o.montant?.statut === 'hypothese'}
-      />
+      <Limite o={o} aujourdhui={aujourdhui} />
       <Appels saisies={o.saisies} onSaisir={onSaisir} prelevement />
       {o.saisies.length === 0 && (
         <div className={g.actions}>
           <button
             type="button"
-            className={g.actionPrincipale}
+            className={g.contour}
             onClick={() => onSaisir({ initiale: null, prerempli: { nature: 'impot', exercice: Number(o.periode) } })}
           >
             Saisir l’avis
@@ -850,24 +929,24 @@ function DossierRevenus({ obligation: o, aujourdhui, onRegistre }: ProprietesDos
   const lignes = cases === undefined ? [] : (['5TE', '5HQ'] as const).filter((c) => cases[c] > 0 || (c === '5HQ' && cases['5TE'] === 0));
   return (
     <>
-      <p className={g.aide}>
-        {d?.limite.statut === 'refuse'
-          ? d.limite.motif
-          : d === undefined ? '' : `En ligne avant le ${jourMois(d.limite.valeur)} ${d.limite.valeur.slice(0, 4)} pour ton département.`}
-        {' '}Formulaire complémentaire 2042-C-PRO. C’est le département de ton domicile au 1ᵉʳ janvier qui fait foi.
-      </p>
       {lignes.map((c) => (
         <div key={c}>
-          <div className={styles.chiffre}>
-            <span className={styles.intitule}>
-              Recettes encaissées en {annee}
-              <small>{c === '5TE' ? 'versement libératoire déjà payé avec l’Urssaf' : 'activité professionnelle, sans versement libératoire'}</small>
-            </span>
-            <span className={styles.caseFiscale}>{c}</span>
+          <div className={styles.aRecopier}>
+            <p className={styles.grandChiffre}><Montant>{eur(cases?.[c] ?? 0)}</Montant></p>
+            <span className={styles.caseFiscale}>case {c}</span>
           </div>
-          <div className={styles.grandChiffre}><Montant>{eur(cases?.[c] ?? 0)}</Montant></div>
+          <p className={g.aide}>
+            Recettes encaissées en {annee}{c === '5TE' ? ', impôt déjà payé avec l’Urssaf (versement libératoire)' : ''}.
+          </p>
         </div>
       ))}
+      <p className={g.aide}>
+        {d?.limite.statut === 'refuse' ? d.limite.motif
+          : d === undefined ? '' : `En ligne avant le ${jourSitue(d.limite.valeur, aujourdhui)} pour ton département.`}
+        <Info libelle="Quel formulaire, quel département">
+          Formulaire complémentaire 2042-C-PRO. C’est le département de ton domicile au 1ᵉʳ janvier qui fait foi.
+        </Info>
+      </p>
       <p className={g.aide}>
         Le montant brut{tva ? ', hors taxes' : ''}&nbsp;: l’administration retire elle-même l’abattement de 34&nbsp;%.
         Ne déduis rien.
@@ -890,22 +969,56 @@ function DossierRevenus({ obligation: o, aujourdhui, onRegistre }: ProprietesDos
   );
 }
 
-function DossierFormalite({ obligation: o }: ProprietesDossier) {
-  const plateforme = useFaits((e) => e.faits.entreprise.plateformeAgreee);
+/** Où la liste vit : impots.gouv.fr, relu le 22/12/2026. L'application n'en recommande aucune. */
+const LISTE_DES_PLATEFORMES = 'https://www.impots.gouv.fr/je-consulte-la-liste-des-plateformes-agreees';
+
+/**
+ * La plateforme agréée, choisie ici. Le dossier renvoyait à Réglages pour un
+ * seul champ : la même écriture se fait sur place, le reste (la date
+ * d'inscription, la première facture émise) se complète là-bas.
+ */
+function DossierFormalite({ obligation: o, aujourdhui }: ProprietesDossier) {
+  const entreprise = useFaits((e) => e.faits.entreprise);
+  const signaler = useToast();
+  const id = useId();
+  const modifierEntreprise = useFaits((e) => e.modifierEntreprise);
+  const [nom, setNom] = useState('');
+  const [erreur, setErreur] = useState<string | null>(null);
+  const plateforme = entreprise.plateformeAgreee;
+  const reception = o.id === 'facturation-electronique-reception';
+  if (plateforme !== null) {
+    return (
+      <>
+        {!reception && <p className={g.aide}>{o.detail}</p>}
+        <p className={g.aide}>
+          Inscrite&nbsp;: {plateforme.nom}{plateforme.depuis === null ? '' : `, depuis le ${jourSitue(plateforme.depuis, aujourdhui)}`}.
+        </p>
+        <div className={g.actions}><a className={styles.lienVert} href="#/reglages/facturation">Modifier dans Réglages</a></div>
+      </>
+    );
+  }
+  const enregistrer = (): void => {
+    if (nom.trim() === '') { setErreur('Écris le nom de la plateforme que tu as choisie.'); return; }
+    modifierEntreprise({ plateformeAgreee: { nom: nom.trim(), depuis: null } });
+    signaler(`Plateforme agréée : ${nom.trim()}.`);
+  };
   return (
     <>
-      <p className={g.aide}>{o.detail}</p>
-      <Limite o={o} />
-      {plateforme !== null && (
-        <p className={g.aide}>
-          Inscrite&nbsp;: {plateforme.nom}{plateforme.depuis === null ? '' : `, depuis le ${jourMois(plateforme.depuis)}`}.
-        </p>
-      )}
+      <p className={g.aide}>
+        {reception
+          ? 'Pour recevoir les factures électroniques de tes fournisseurs. Aucune sanction n’est prévue en 2026.'
+          : o.detail}
+      </p>
+      <Limite o={o} aujourdhui={aujourdhui} />
+      <p className={g.champ}>
+        <label className={g.libelle} htmlFor={`${id}-plateforme`}>Ma plateforme</label>
+        <input id={`${id}-plateforme`} className={g.saisie} autoComplete="off" value={nom} onChange={(e) => setNom(e.target.value)} />
+      </p>
+      {erreur !== null && <p role="alert" className={g.refus}>{erreur}</p>}
       <div className={g.actions}>
-        <a className={g.actionPrincipale} href="#/reglages/facturation">
-          {plateforme === null ? 'Renseigner ma plateforme' : 'Modifier ma plateforme'}
-        </a>
+        <button type="button" className={g.contour} onClick={enregistrer}>Enregistrer</button>
       </div>
+      <a className={styles.lienVert} href={LISTE_DES_PLATEFORMES} target="_blank" rel="noopener noreferrer">La liste officielle ↗</a>
     </>
   );
 }

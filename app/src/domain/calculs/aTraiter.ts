@@ -119,6 +119,8 @@ export interface EntreeATraiter {
   readonly recettes: readonly RecetteVue[];
   /** Les périodes URSSAF closes et non déclarées, la plus ancienne d'abord. */
   readonly periodesADeclarer?: readonly PeriodeATraiter[];
+  /** Les paiements URSSAF dont personne n'a dit la période (lot 89), le plus ancien d'abord. */
+  readonly paiementsSansPeriode?: readonly { readonly id: string; readonly montant: number; readonly payeeLe: DateISO }[];
   /** Date exacte du début : le plafond du micro est proratisé au jour près l'année de création. */
   readonly debutActiviteLe?: DateISO | null;
   /** Mois depuis lequel la TVA est due d'après les seuils (`null` : jamais, ou inconnu). */
@@ -375,6 +377,21 @@ export function sujetsATraiter(
         base: premiere.encaisse,
         montant: premiere.montant
       }
+    });
+  }
+
+  /* ---------- paiements URSSAF sans période ---------- */
+  // L'argent est parti et sa provision reste : le disponible est trop bas
+  // d'autant, tant que la période n'est pas dite.
+  const sansPeriode = e.paiementsSansPeriode ?? [];
+  if (sansPeriode[0] !== undefined) {
+    sujets.push({
+      id: 'paiement-urssaf-sans-periode',
+      ecran: 'obligations',
+      gravite: 'a_faire',
+      nombre: sansPeriode.length,
+      compte: sansPeriode.length,
+      donnees: { echeance: sansPeriode[0].id, montant: sansPeriode[0].montant, payeeLe: sansPeriode[0].payeeLe }
     });
   }
 

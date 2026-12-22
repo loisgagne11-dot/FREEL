@@ -123,6 +123,10 @@ export interface Echeance {
    * Absent, le mois de la date décide, vers UNE obligation (la limite la plus
    * proche). Schéma 36 : une version antérieure rangerait encore le paiement
    * au mois de sa date ; elle refuse le dossier (voir `VERSION_SCHEMA`).
+   *
+   * Pour l'URSSAF, une seule valeur : `REGULARISATION_URSSAF` (schéma 41), « ce
+   * paiement ne règle aucune période ». Sans elle, `periode: null` se lisait
+   * « pas encore dit », et la question serait revenue chaque jour.
    */
   readonly obligation?: string | undefined;
   /**
@@ -147,6 +151,9 @@ export interface Echeance {
    */
   readonly periode?: string | null;
 }
+
+/** La réponse « aucune période, une régularisation » (voir `Echeance.obligation`). */
+export const REGULARISATION_URSSAF = 'urssaf-regularisation';
 
 /** L'année de revenus qu'une échéance règle : son exercice, sinon l'année de sa date. */
 export const exerciceDe = (e: Echeance): number =>

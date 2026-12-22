@@ -118,7 +118,7 @@ export function clotureDuMois(faits: Faits, m: Mois, aujourdhui: string): Clotur
 
   const periodicite = faits.entreprise.urssafPeriodicite;
   const debut = faits.entreprise.debutActivite;
-  const declarees = moisDeclares(faits.periodesDeclarees);
+  const declarees = moisDeclares(faits.periodesDeclarees, faits.echeances);
   const toutes = periodesADeclarer(
     recettesEncaissees(faits), periodicite, declarees, aujourdhui,
     debut === null ? null : moisDe(debut)

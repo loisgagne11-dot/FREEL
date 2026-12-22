@@ -40,7 +40,7 @@ describe('accord du Pilote et de l’échéancier', () => {
   it('compte autant de périodes à déclarer que l’échéancier en propose', () => {
     const sujet = aTraiter(faits, maintenant).find((s) => s.id === 'periodes-a-declarer');
     const declarables = periodesADeclarer(
-      recettesEncaissees(faits), 'trimestriel', moisDeclares(faits.periodesDeclarees), '2026-08-15', mois('2025-10')
+      recettesEncaissees(faits), 'trimestriel', moisDeclares(faits.periodesDeclarees, faits.echeances), '2026-08-15', mois('2025-10')
     ).filter((p) => p.close && !p.declaree);
 
     // T4 2025 et T1 2026 à zéro, T2 2026 avec la recette : trois périodes.
