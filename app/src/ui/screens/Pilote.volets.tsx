@@ -24,7 +24,7 @@ import { CarteAnnee, ecartAuSeuil, nomDuSeuil } from './Pilote.annee';
 import { CarteCompte } from './Pilote.compte';
 import { AFaire } from './Pilote.decisions';
 import { ListeFinDAnnee } from './Pilote.finDAnnee';
-import { type CleVolet, Equation, Etat, Eur, Ligne, type Ouvrir, Phrase, deMois, leJour } from './Pilote.pieces';
+import { type CleVolet, Equation, Etat, Eur, Ligne, type Ouvrir, Phrase, Retraits, deMois, leJour } from './Pilote.pieces';
 import { CarteSemaine, moisACloturer } from './Pilote.semaine';
 import { moisSeul } from './Tresorerie.lecture';
 import st from './Pilote.corps.module.css';
@@ -145,10 +145,12 @@ function detailFacture(faits: Faits, aujourdhui: DateISO): Detail {
             {seule === undefined && <p className={p.bloc}>Ce qu’il t’en reste</p>}
             <Equation>
               {seule === undefined && f.aToi !== null && <Ligne nom={`À toi sur ces ${f.factures.length} factures`}><Eur m={f.aToi} /></Ligne>}
-              {r.avoirs !== 0 && <Ligne nom={r.avoirLe === null ? '− Avoirs remboursés, leur part' : `− Avoir remboursé le ${leJour(r.avoirLe, aujourdhui)}, sa part`}><Eur m={r.avoirs} /></Ligne>}
-              <Ligne nom={`− Dépenses ${deMois(mois)}`}><Eur m={r.depenses} /></Ligne>
-              <Ligne nom={versement === undefined ? `− Versé pour toi en ${mois}` : `− Versé pour toi le ${leJour(versement.date, aujourdhui)}`}><Eur m={r.verse} /></Ligne>
-              {r.aLaisser > 0 && <Ligne nom="− À laisser sur ton compte"><Eur m={r.aLaisser} /></Ligne>}
+              <Retraits lignes={[
+                ...(r.avoirs === 0 ? [] : [{ nom: r.avoirLe === null ? 'Avoirs remboursés, leur part' : `Avoir remboursé le ${leJour(r.avoirLe, aujourdhui)}, sa part`, montant: r.avoirs }]),
+                { nom: `Dépenses ${deMois(mois)}`, montant: r.depenses },
+                { nom: versement === undefined ? `Versé pour toi en ${mois}` : `Versé pour toi le ${leJour(versement.date, aujourdhui)}`, montant: r.verse },
+                ...(r.aLaisser > 0 ? [{ nom: 'À laisser sur ton compte', montant: r.aLaisser }] : [])
+              ]} />
               <Ligne nom={`= Encore versable en ${mois}`} total><Eur m={r.encoreVersable} /></Ligne>
             </Equation>
             {/* Versé plus que ta part : le zéro s'explique, il ne se déduit pas. */}
@@ -168,9 +170,11 @@ function SoustractionDeFacture({ f, aujourdhui, tauxImpot, nommee }: {
       {nommee && <p className={p.bloc}>{f.clientNom} · {f.numero}</p>}
       <Equation>
         <Ligne nom={`Reçu le ${leJour(f.recueLe, aujourdhui)}`}><Eur m={f.recu} /></Ligne>
-        <Ligne nom="− TVA due"><Eur m={f.tva} /></Ligne>
-        <Ligne nom={`− URSSAF et CFP${f.horsTaxes > 0 ? `, ${tauxCourt(f.urssaf / f.horsTaxes)}` : ''}`}><Eur m={f.urssaf} /></Ligne>
-        {f.impot !== null && <Ligne nom={tauxImpot === null ? '− Impôt' : `− Impôt, ${taux(tauxImpot)} du hors taxes`}><Eur m={f.impot} /></Ligne>}
+        <Retraits lignes={[
+          { nom: 'TVA due', montant: f.tva },
+          { nom: `URSSAF et CFP${f.horsTaxes > 0 ? `, ${tauxCourt(f.urssaf / f.horsTaxes)}` : ''}`, montant: f.urssaf },
+          ...(f.impot === null ? [] : [{ nom: tauxImpot === null ? 'Impôt' : `Impôt, ${taux(tauxImpot)} du hors taxes`, montant: f.impot }])
+        ]} />
         {f.aToi !== null && <Ligne nom="= À toi sur cette facture" total><Eur m={f.aToi} /></Ligne>}
       </Equation>
     </>
@@ -317,9 +321,11 @@ function detailBenefice(faits: Faits, aujourdhui: DateISO): Detail {
       <>
         <Equation>
           <Ligne nom="Encaissé hors taxes"><Eur m={c.encaisse} /></Ligne>
-          <Ligne nom="− Cotisations et CFP"><Eur m={c.cotisations + c.formation} /></Ligne>
-          {c.cfe > 0 && <Ligne nom="− CFE"><Eur m={c.cfe} /></Ligne>}
-          <Ligne nom="− Dépenses"><Eur m={c.depenses} /></Ligne>
+          <Retraits lignes={[
+            { nom: 'Cotisations et CFP', montant: c.cotisations + c.formation },
+            ...(c.cfe > 0 ? [{ nom: 'CFE', montant: c.cfe }] : []),
+            { nom: 'Dépenses', montant: c.depenses }
+          ]} />
           <Ligne nom="= Avant impôt" total={c.impot === null}><Eur m={c.beneficeAvantImpot} /></Ligne>
           {c.impot !== null && <Ligne nom="− Impôt sur le revenu"><Eur m={c.impot} /></Ligne>}
           {c.impot !== null && <Ligne nom="= Après impôt" total><Eur m={c.benefice} /></Ligne>}

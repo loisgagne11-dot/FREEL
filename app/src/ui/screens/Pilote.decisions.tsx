@@ -1,4 +1,5 @@
-import { useEffect, useMemo } from 'react';
+import { Suspense, lazy, useEffect, useMemo } from 'react';
+import { estATraiter } from '../../domain/calculs/banque.etat';
 import type { SujetATraiter } from '../../domain/calculs/aTraiter';
 import { enBref } from '../../domain/calculs/aTraiter.enBref';
 import { rangDUrgence } from '../../domain/calculs/aTraiter.urgence';
@@ -12,6 +13,9 @@ import { moisEtAnnee } from './Tresorerie.lecture';
 import { Etat, Lien, type Ouvrir, Titre } from './Pilote.pieces';
 import st from './Pilote.corps.module.css';
 import p from './Pilote.pieces.module.css';
+
+/** Téléchargé seulement quand le relevé pose une question : il apporte le rapprochement, 1 Ko de trop pour la page. */
+const GroupeDuReleve = lazy(() => import('./Pilote.releve').then((m) => ({ default: m.GroupeDuReleve })));
 
 /**
  * « À faire » : une ligne par décision, la plus urgente d'abord.
@@ -80,7 +84,9 @@ export function AFaire({ sujets, aujourdhui, onOuvrir, onNombre, entiere = false
   const lignes = useMemo(
     () => (sujets === null ? null : lignesAFaire(sujets, passage, aujourdhui)), [sujets, passage, aujourdhui]
   );
-  const nombre = lignes?.length ?? null;
+  /* Le relevé compte pour UNE chose à faire, quel que soit le nombre de ses questions. */
+  const aTrancher = useMemo(() => faits.mouvementsBancaires.filter(estATraiter).length, [faits]);
+  const nombre = lignes === null ? null : lignes.length + (aTrancher > 0 ? 1 : 0);
   useEffect(() => { onNombre?.(nombre); }, [onNombre, nombre]);
   const court = useTelephone() && !entiere;
   const echeances = <Lien href="#/obligations">Échéances</Lien>;
@@ -89,9 +95,9 @@ export function AFaire({ sujets, aujourdhui, onOuvrir, onNombre, entiere = false
   return (
     <section className={entiere ? p.nue : `${p.carte} ${court ? p.serree : ''}`} aria-labelledby="titre-a-traiter" aria-busy={lignes === null}>
       <Titre id="titre-a-traiter" lien={court && autres.length > 0
-        ? <button type="button" className={p.lienBouton} aria-haspopup="dialog" onClick={() => onOuvrir('aFaire')}>Les {lignes?.length} <span aria-hidden="true">&nbsp;›</span></button>
+        ? <button type="button" className={p.lienBouton} aria-haspopup="dialog" onClick={() => onOuvrir('aFaire')}>Les {nombre} <span aria-hidden="true">&nbsp;›</span></button>
         : echeances}>À faire</Titre>
-      {lignes?.length === 0 && <p className={st.rien}>Rien ne réclame ton attention aujourd’hui.</p>}
+      {nombre === 0 && <p className={st.rien}>Rien ne réclame ton attention aujourd’hui.</p>}
       {visibles.length > 0 && (
         <ul className={st.aFaire}>
           {visibles.map((l) => (court ? <LigneCourte key={l.cle} l={l} onOuvrir={onOuvrir} /> : <LigneEntiere key={l.cle} l={l} onOuvrir={onOuvrir} />))}
@@ -102,6 +108,11 @@ export function AFaire({ sujets, aujourdhui, onOuvrir, onNombre, entiere = false
           <summary>{autres.length === 1 ? 'Une autre décision' : `${autres.length} autres décisions`}</summary>
           <ul className={st.aFaire}>{autres.map((l) => <LigneEntiere key={l.cle} l={l} onOuvrir={onOuvrir} />)}</ul>
         </details>
+      )}
+      {lignes !== null && aTrancher > 0 && (
+        <Suspense fallback={<div style={{ minHeight: court ? 52 : 90 + 30 * Math.min(aTrancher, 4) }} />}>
+          <GroupeDuReleve court={court} />
+        </Suspense>
       )}
     </section>
   );
