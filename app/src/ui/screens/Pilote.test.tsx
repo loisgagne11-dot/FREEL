@@ -7,7 +7,7 @@ import { useFaits } from '../../state/store';
 import { chargerJeu, faitsAu, le } from '../../test/jeu-d-essai';
 import { Pilote, salutation, sousTitre } from './Pilote';
 import { AFaire, adresseDuSujet, lignesAFaire } from './Pilote.decisions';
-import { pourcentages } from './Pilote.pieces';
+import { pourcentages, pourcentagesDes } from './Pilote.pieces';
 import { resoudreRoute } from '../navigation';
 import { type DateISO, type Mois, dateISO, euros } from '../../domain/types';
 
@@ -263,6 +263,17 @@ it('les pourcentages d’une barre font cent', () => {
   expect(pourcentages([4322, 1020, 1858, 1440])).toEqual([50, 12, 21, 17]);
   expect(pourcentages([1, 1, 1]).reduce((t, x) => t + x, 0)).toBe(100);
   expect(pourcentages([0, 0])).toEqual([0, 0]);
+});
+
+// Au 15/12, le même compte disait 39 % à toi ici et 40 % à la Trésorerie, qui ne réunit pas la CFE à la TVA.
+it('réunir deux parts ne change pas le pourcentage des autres', () => {
+  const separees = pourcentages([13750, 9665, 7926, 3140, 214]);
+  const reunies = pourcentagesDes([
+    { nom: 'à toi', teinte: 'toi', montant: 13750 }, { nom: 'impôt', teinte: 'impot', montant: 9665 },
+    { nom: 'URSSAF', teinte: 'urssaf', montant: 7926 }, { nom: 'TVA, CFE', teinte: 'tva', montant: 3354, reunit: [3140, 214] }
+  ]);
+  expect(reunies).toEqual([...separees.slice(0, 3), (separees[3] ?? 0) + (separees[4] ?? 0)]);
+  expect(reunies[0]).toBe(40);
 });
 
 it('« + Nouveau » ouvre l’encaissement par son adresse, qui redevient celle du Pilote', async () => {

@@ -56,6 +56,8 @@ export interface Part {
   readonly nom: string;
   readonly montant: number;
   readonly teinte: 'toi' | 'impot' | 'urssaf' | 'tva' | 'cfe';
+  /** Les parts réunies sous ce nom : arrondies une à une, comme là où elles se lisent séparées. */
+  readonly reunit?: readonly number[];
 }
 
 /**
@@ -73,6 +75,16 @@ export function pourcentages(montants: readonly number[]): readonly number[] {
   return bas.map((x, i) => x + (servis.has(i) ? 1 : 0));
 }
 
+/**
+ * La TVA et la CFE réunies avant l'arrondi donnaient « 39 % à toi » au Pilote,
+ * et « 40 % » à la Trésorerie pour le même compte (15/12, jeu d'essai).
+ */
+export function pourcentagesDes(parts: readonly Part[]): readonly number[] {
+  const groupes = parts.map((x) => x.reunit ?? [x.montant]);
+  const pc = [...pourcentages(groupes.flat())];
+  return groupes.map((g) => pc.splice(0, g.length).reduce((t, x) => t + x, 0));
+}
+
 /** Sous cette part, l'étiquette déborderait sur la voisine ; la phrase du lecteur d'écran la dit. */
 const PART_NOMMEE = 7;
 
@@ -88,7 +100,7 @@ export function BarreDesParts({ tout, parts, detail = [] }: {
 }) {
   const visibles = duPlusGrand(parts.filter((x) => x.montant > 0));
   if (visibles.length === 0) return null;
-  const pc = pourcentages(visibles.map((x) => x.montant));
+  const pc = pourcentagesDes(visibles);
   if (detail.length > 0) return <BarreDetaillee tout={tout} parts={visibles} pc={pc} detail={detail} />;
   return (
     <>

@@ -51,7 +51,7 @@ function partsProvisionnees(t: TresorerieDouzeMois): readonly Part[] {
   const de = (cle: LigneDuDu['cle']): number => t.du.find((l) => l.cle === cle)?.montant ?? 0;
   const reunies = de('tva') > 0 && de('cfe') > 0 && !seNomme(de('cfe'), t.tresorerie.solde);
   return ORDRE.filter((cle) => !(reunies && cle === 'cfe')).map((cle) => (reunies && cle === 'tva'
-    ? { nom: 'TVA, CFE', teinte: 'tva', montant: de('tva') + de('cfe') } : { ...PARTS_DU_DU[cle], montant: de(cle) }));
+    ? { nom: 'TVA, CFE', teinte: 'tva', montant: de('tva') + de('cfe'), reunit: [de('tva'), de('cfe')] } : { ...PARTS_DU_DU[cle], montant: de(cle) }));
 }
 
 /**

@@ -48,6 +48,8 @@ describe('la carte « Cette semaine »', () => {
       'lun. 8 Studio Alpha', 'mar. 9 Studio Alpha', 'mer. 10 Studio Alpha', 'jeu. 11 Atelier Beta½ j', 'ven. 12 libre'
     ]);
     expect(jours[2]?.getAttribute('aria-current')).toBe('date');
+    // À deux clients, chaque jour écrit le sien ; à un seul, son nom est sous la semaine.
+    expect(screen.getAllByText('Studio Alpha', { selector: 'b' })).toHaveLength(3);
   });
 
   // TVA comprise : ce qui arrivera sur le compte. Un retard n'a plus de date à annoncer.
