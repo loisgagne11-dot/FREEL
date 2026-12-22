@@ -168,7 +168,9 @@ export function Config() {
     ? (
       <>
         <button type="button" className={styles.retour} onClick={() => ouvrir('liste')}>‹ Réglages</button>
-        <Greet titre={titre} />
+        {/* Le titre se lit dans la carte, avec son « i » ; l'écrire deux fois
+            de suite coûtait 44 px. Le `h1` reste pour le lecteur d'écran. */}
+        <div className={styles.invisible}><Greet titre={titre} /></div>
         {panneau}
       </>
     )
@@ -239,7 +241,7 @@ function ResteARegler(
 ) {
   return (
     <section className={styles.carte}>
-      <h2 className={styles.titrePanneau}>À régler</h2>
+      <TitreSection titre="À régler" />
       {reste.length === 0 && <p className={styles.aide}>Tout est réglé.</p>}
       {NOMS_GROUPES.map(([groupe, nom]) => {
         const lignes = reste.filter((r) => r.groupe === groupe);

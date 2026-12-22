@@ -2332,3 +2332,13 @@ Captures Calme et Nuit, 1 440 et 390 px, relues.
 | Activité › Analyse › Ce qu'il te reste | Une seconde carte, « Impôts et cotisations » : le total payé sur prévu, puis une barre par charge à la même échelle (payé, en retard, reste) et son état en toutes lettres. Chaque ligne ouvre un volet, paiement par paiement, avec le geste qui règle le point | `analyse-prevu-paye.html` ; écart voulu : la planche montrait un second virement d'impôt de 600 €, inventé, que le jeu d'essai n'a pas |
 | Volet « D'ici le 31 décembre » | Ce que les encaissements attendus ajouteront à provisionner, part par part | idem |
 | L'anneau du bénéfice | Les parts suivent la règle du plus grand au plus petit | Demande du 22/12 |
+
+## 22/12 — Lot 97, la page Réglages
+
+| Écran | Ce qui change | Référence et écarts |
+|---|---|---|
+| Réglages, bureau | Liste de dix sections en trois groupes, chacune avec ce qui y est réglé ; la section à droite, une ligne par réglage | `reglages.html` (validée le 22/12) |
+| Réglages, 390 px | La liste seule, puis la section seule avec « ‹ Réglages » | Écart : le titre ne se lit qu'une fois, dans la carte, avec son « i » |
+| À régler | Nouvelle entrée, en tête tant qu'il reste quelque chose | `reglages.html` |
+| Compte et synchronisation | État, projet, compte, contenu, deux boutons ; quatre replis | Écart : tant que l'appareil n'a jamais synchronisé et diffère du compte, les deux sens restent ouverts, car la phrase demande de choisir |
+| Données et export | Trois groupes : exporter, restaurer, démonstration et effacement | `reglages.html` ; en plus : état de la dernière archive et pièces que plus rien ne désigne, absents de la planche |

@@ -80,13 +80,6 @@
   min-width: 0;
 }
 
-.titrePanneau {
-  font-size: 18px;
-  font-weight: 650;
-  letter-spacing: -0.03em;
-  color: var(--text);
-}
-
 /* Un geste en ligne, dans une phrase : l'allure de `.lien`, sans le cadre
    d'un bouton — un quatrième bouton plein aurait noyé le choix principal. */
 .lienBouton {
@@ -637,7 +630,7 @@
 
 /* ── La section en lignes (planche `reglages.html`) ──────────────────── */
 .grilleBareme { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; margin: 0; }
-.valeurBareme { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--line); min-width: 0; }
+.valeurBareme { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: baseline; align-content: start; padding: 9px 0; border-top: 1px solid var(--line); min-width: 0; }
 .valeurBareme:nth-child(-n + 2) { border-top: 0; }
 .valeurBareme dt { font-size: 14.5px; font-weight: 500; color: var(--text); }
 .valeurBareme dd { margin: 0; }

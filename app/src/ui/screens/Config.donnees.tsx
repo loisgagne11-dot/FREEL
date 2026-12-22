@@ -315,29 +315,6 @@ export function Donnees(
           </div>
         </li>
 
-        {/* Lot 59 (S7) : une phrase VRAIE sur ce qui protège. Rien ne le
-            disait, et « Repartir de zéro » pouvait passer pour un effacement. */}
-        <li className={styles.rangee}>
-          <div className={styles.rangeeTexte}>
-            <span className={styles.rangeeTitre}>
-              Ce qui protège tes données
-              <Info libelle="Où vivent tes données, et qui peut les lire">
-                Tes données et tes pièces sont enregistrées dans ce navigateur, sous
-                la clé <span className={styles.source}>{CLE_STOCKAGE}</span>. Ce qui les
-                protège, c’est le verrouillage de l’appareil (code, empreinte).
-                Relié à un compte, une copie de tes données — pas de tes pièces —
-                est aussi sur le serveur du projet&nbsp;: elle n’y est lisible que
-                par ton compte, mais elle n’est pas chiffrée de bout en bout.
-                Les données de l’ancienne version restent en place&nbsp;: seul
-                «&nbsp;Effacer cet appareil&nbsp;» les retire, avec tout le reste.
-              </Info>
-            </span>
-            <span className={styles.rangeeAide}>
-              Enregistrées sans chiffrement&nbsp;: qui ouvre cet appareil les lit.
-            </span>
-          </div>
-        </li>
-
         {/* Le handoff porte « Effacer toutes les données — suppression
             définitive (RGPD) ». Rien ici n'efface le compte distant, et une
             suppression sans retour juste après avoir chargé la démonstration
@@ -386,6 +363,29 @@ export function Donnees(
             >
               Effacer…
             </button>
+          </div>
+        </li>
+
+        {/* Lot 59 (S7) : une phrase VRAIE sur ce qui protège. Rien ne le
+            disait, et « Repartir de zéro » pouvait passer pour un effacement. */}
+        <li className={styles.rangee}>
+          <div className={styles.rangeeTexte}>
+            <span className={styles.rangeeTitre}>
+              Ce qui protège tes données
+              <Info libelle="Où vivent tes données, et qui peut les lire">
+                Tes données et tes pièces sont enregistrées dans ce navigateur, sous
+                la clé <span className={styles.source}>{CLE_STOCKAGE}</span>. Ce qui les
+                protège, c’est le verrouillage de l’appareil (code, empreinte).
+                Relié à un compte, une copie de tes données — pas de tes pièces —
+                est aussi sur le serveur du projet&nbsp;: elle n’y est lisible que
+                par ton compte, mais elle n’est pas chiffrée de bout en bout.
+                Les données de l’ancienne version restent en place&nbsp;: seul
+                «&nbsp;Effacer cet appareil&nbsp;» les retire, avec tout le reste.
+              </Info>
+            </span>
+            <span className={styles.rangeeAide}>
+              Enregistrées sans chiffrement&nbsp;: qui ouvre cet appareil les lit.
+            </span>
           </div>
         </li>
       </ul>

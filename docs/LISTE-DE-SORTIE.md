@@ -66,6 +66,7 @@ Légende : ✅ fait · ◐ partiel · ⬜ pas fait.
 | 45 | Obligations, ce qu'il y a à faire et quand | ✅ validée le 22/12, mot pour mot : « ok mais version telephone faut un toggle ca va etre trop long sinon ». Lu comme : la planche `obligations-a-faire.html` telle quelle, et au téléphone un bouton « À faire / Calendrier » qui montre une vue à la fois. Choix faits en codant, à lui signaler : la TVA 2026 s'écrit « ◇ » tant que des factures n'ont pas de TVA connue, là où la planche dessinait un montant ; un appel URSSAF payé vaut déclaration de sa période | Lot 89 |
 | 46 | La Trésorerie, ton compte et la suite | ✅ validée le 22/12, mot pour mot : « je valide ». Ses remarques, toutes dessinées : le graphe part des missions renseignées ; des barres depuis zéro, « à toi » en bas et les provisions au-dessus ; « provisionné », pas « à provisionner » ; le prévu se distingue à l'œil ; un anneau pour le solde du jour, chaque part ouvrant sa composition, payé compris ; les questions du relevé se tranchent ici ; le détail au survol et au toucher ; la sécurité réglable ; le compte à l'instant, « mais tout le reste doit etre inscrit dans une periode comme l'année » ; aucune redite du Pilote, d'Obligations ni de l'Analyse | Lot 90 |
 | 47 | Impôts et cotisations de l'année : prévu, payé, anomalies | ✅ demandé le 22/12, mot pour mot : « montrer la somme totale prevue à payer pour chaque provisions ou impot, tva et tout au total sur la période, et combien j'ai deja payé sur tout ça et voir si tout est normal aussi par rapport aux echeances ou si ya une anormalité ». Planche `analyse-prevu-paye.html` validée le même jour (« tres bien »). **Tout est rattaché à l'année des encaissements, pas à la date du paiement** : le T4 2025 payé en 2026 reste en 2025. Règle donnée avec elle, pour tous les écrans : « toujours classés du plus grand au plus petit » ; les périodes restent dans l'ordre du temps | Lot 91 |
+| 48 | La page Réglages | ✅ validée le 22/12, mot pour mot : « ok pour tout, tu peux tout coder mais jujste avant, fais une vérification qu'il n'y ait pas de perte de fonction ». Ses remarques, toutes suivies : « tres compliqué, réorganise pour simplifier la comprehension » ; « mon appli avait deja bien affiné le sujet pour pas d'ecrasement des données et une synchronisation. regarde la regle » : la règle, les deux sections et leurs noms sont ceux du code, seul l'affichage est regroupé. |
 | 35 | Version banque de la Synthèse | ✅ demandée le 19/12 dans la conversation de l'audit de la Synthèse (dossier pour une banque) : « tu peux le faire toi-même ? », « mettre à jour mon appli directement ? ». Lu comme : coder la version banque d'après la maquette de l'audit, en PR à fusionner par le propriétaire (règle 6). Il demande aussi de s'inspirer d'une autre application de budget qu'il utilise : le panneau « Avant de l'envoyer » en reprend la liste « à traiter avant d'envoyer » ; le reste des idées est rangé dans l'audit, à dessiner avant tout code | Lot 72 |
 
 ## Dates officielles relevées (11/11/2026)
@@ -255,6 +256,21 @@ composant quand on y répond : un test la reprend par son libellé.
 | Schéma 41 : la régularisation URSSAF se dit, au lieu de se confondre avec un oubli de période | ✅ testé |
 | Pièces et registres derrière deux portes ; la plateforme agréée se note dans son dossier | ✅ testé |
 | Partis : le pli de la liste, les faites repliées (le calendrier les ouvre), « + Saisir » (par « + Nouveau ») | décidé |
+
+### Lot 97 — La page Réglages (décision 48, #448)
+
+| Ligne | État |
+|---|---|
+| **Comparée à l'application avant d'être codée** : chaque réglage a sa ligne, un test les énumère section par section | ✅ testé |
+| **Dix sections** : la TVA, éparpillée sur trois, en a une ; la cause (type, caisse, ACRE) et l'effet (les taux) sont sur le même écran | ✅ testé |
+| **« À régler »** : un souci, à compléter, conseillé ; chaque ligne ouvre son champ (`#/reglages/identite/siret`) ; absent quand tout est réglé (`state/selecteurs.aRegler.ts`) | ✅ testé |
+| **Au téléphone** : la liste, puis la section seule | ✅ testé, capture |
+| **Synchronisation** : la règle et le moteur ne changent pas ; cinq états à l'écran au lieu de onze, les gestes rares repliés, l'alerte d'une base lisible toujours visible | ✅ testé |
+| **Le compte effacé, illisible ou revenu en arrière** se tranche comme un conflit ; rien ne part sans réponse | ✅ testé |
+| **Ton numéro de TVA** réclamé sur une facture française avec TVA de plus de 150 € HT (annexe II du CGI, art. 242 nonies A ; service-public F31808) | ✅ testé, muté |
+| **Une ACRE terminée se dit** ; la liste des sections l'annonçait encore après sa fin | ✅ testé, muté |
+| Les anciennes adresses mènent à la section qui porte le réglage aujourd'hui | ✅ testé |
+| Le guide de connexion pas à pas (`compte.html`) n'est pas redessiné | décidé |
 
 ### Lot 90 — La Trésorerie, ton compte et la suite (décision 46, #437)
 

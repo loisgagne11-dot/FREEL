@@ -641,6 +641,8 @@ export function Relie(
       </li>
     </ul>
   );
+  // Un seul bouton vert par vue : quand il y a un choix à faire, c'est lui qui compte.
+  const aChoisir = auto && familleSynchro(etatAuto.phase) === 'a-choisir';
   const gestePhase = !auto ? null
     : etatAuto.phase === 'reconnecter'
       ? <button type="button" className={`${styles.actionPrincipale} ${styles.actionVerte}`} onClick={() => void deconnecter()}>Me reconnecter</button>
@@ -716,7 +718,7 @@ export function Relie(
         {libre && (
             <div className={styles.actions}>
               {gestePhase}
-              <button type="button" className={`${styles.actionPrincipale} ${gestePhase === null ? styles.actionVerte : ''}`}
+              <button type="button" className={`${styles.actionPrincipale} ${gestePhase === null && !aChoisir ? styles.actionVerte : ''}`}
                 disabled={enCours} onClick={() => void synchroniser()}>
                 {enCours ? 'Synchronisation…' : 'Synchroniser maintenant'}
               </button>

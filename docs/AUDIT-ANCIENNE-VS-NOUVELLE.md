@@ -1232,3 +1232,19 @@ Fonction nouvelle : l'ancienne application ne disait pas à un micro-BNC ce que 
 |---|---|---|
 | Prévu et payé par charge, sur l'année | 🟢 nouveau | Rattaché à l'année des encaissements ; ce qui a été payé pour l'année d'avant est dit derrière le « i » |
 | Contrôle des paiements | 🟢 nouveau | Retard, écart avec le calcul, débit à confirmer, avis manquant ; chacun mène à Obligations ou au relevé |
+
+## 22/12 — Lot 97 : la page Réglages
+
+Aucune fonction retirée. Chaque réglage des neuf anciennes sections a été pointé un par un avant de coder.
+
+| Fonction | État | Où |
+|---|---|---|
+| Nom, SIRET, adresse, nom de famille, prénom | 🟢 déplacé | Profil → Identité |
+| Type, début, caisse, ACRE, versement libératoire, périodicité, barème et ajout d'une période | 🟢 déplacé | Profil et Paramètres fiscaux → Régime et cotisations |
+| Numéro de TVA, régime, rythme, débits, option | 🟢 déplacé | Trois sections → TVA |
+| Objectif de CA, besoin, repos, jours fériés | 🟢 déplacé | Trésorerie & versements et Activité → Objectifs de l'année |
+| Foyer fiscal, sept faits | 🟢 déplacé | Impôt → Foyer fiscal ; la situation s'efface toujours |
+| Envoyer, charger, états précédents, reprise de l'ancienne application, effacements, changer de projet | 🟢 déplacé | Même écran, repliés sous leur nom |
+| Se reconnecter, recharger la page | 🆕 | Un bouton là où une phrase le demandait |
+| Compte effacé, illisible, revenu en arrière | 🆕 | Une carte « À choisir » ; rien ne part tout seul, comme avant |
+| Ce qui reste à régler | 🆕 | « À régler » |
