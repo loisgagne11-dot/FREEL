@@ -1,4 +1,4 @@
-import { type CSSProperties, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { type CSSProperties, useLayoutEffect, useMemo, useRef } from 'react';
 import type { DateISO } from '../../domain/types';
 import type { Obligation } from '../../domain/calculs/obligations';
 import { Info } from '../components/Info';
@@ -66,8 +66,13 @@ export function RoadmapObligations({ obligations, annee, annees, aujourdhui, jus
   const versAujourdhui = (el: HTMLDivElement): number => (courant - 2 - debut) * (el.clientWidth / MOIS_AU_TELEPHONE);
   useLayoutEffect(() => {
     const el = bande.current;
-    if (el !== null && telephone) el.scrollLeft = (courant - 2 - debut) * (el.clientWidth / MOIS_AU_TELEPHONE);
-  }, [telephone, courant, debut]);
+    if (el === null) return;
+    /* Sur une petite fenêtre, douze mois débordent : sans ce calage, la bande
+       s'ouvrait sur l'été et aujourd'hui touchait le bord droit. */
+    el.scrollLeft = telephone
+      ? (courant - 2 - debut) * (el.clientWidth / MOIS_AU_TELEPHONE)
+      : annee === null ? (auj - debut) * (el.scrollWidth / nombre) - el.clientWidth / 2 : 0;
+  }, [telephone, courant, debut, auj, annee, nombre]);
   const defiler = (pas: number): void => {
     const el = bande.current;
     if (el === null) return;
@@ -128,9 +133,9 @@ export function RoadmapObligations({ obligations, annee, annees, aujourdhui, jus
         <div ref={bande} className={styles.bande}
           {...(telephone ? { tabIndex: 0, role: 'region', 'aria-label': 'Les mois, à faire défiler' } : {})}>
           <div className={styles.piste} style={{ '--n': nombre } as CSSProperties}>
-            {passe > 0 && <div className={styles.passe} style={{ width: mesure(passe) }} />}
+            {passe > 0 && <div className={styles.passe} style={place(0, passe)} />}
             {dansLaVue && (
-              <div className={styles.aujourdhui} style={{ left: mesure(auj - debut) }}><span>aujourd’hui</span></div>
+              <div className={styles.aujourdhui} style={place(auj - debut)}><span>aujourd’hui</span></div>
             )}
             <div className={styles.mois} aria-hidden="true">
               {mois.map((m, i) => (
@@ -165,22 +170,26 @@ const LEGENDE: readonly (readonly [Signe, string])[] = [
 ];
 
 const majuscule = (t: string): string => t.charAt(0).toUpperCase() + t.slice(1);
-/** Une longueur en mois, dite en largeur de colonne : `--m` vit dans la feuille de style. */
-const mesure = (n: number): string => `calc(var(--m) * ${Math.round(n * 1000) / 1000})`;
+/**
+ * Une position et une longueur, en mois : la feuille de style les multiplie par
+ * la largeur d'une colonne. Les nombres seuls passent ici, pas des calculs.
+ */
+const place = (x: number, l = 0): CSSProperties => ({ '--x': arrondi(x), '--l': arrondi(l) }) as CSSProperties;
+const arrondi = (n: number): number => Math.round(n * 1000) / 1000;
 const hauteurDe = (rangs: number): CSSProperties => ({ '--rangs': rangs }) as CSSProperties;
 
 function Barre({ e, debut, aujourdhui, onOuvrir }: {
   readonly e: Pose; readonly debut: number; readonly aujourdhui: DateISO; readonly onOuvrir: (o: Obligation) => void;
 }) {
   const gauche = Math.min(e.de, e.etiquette);
-  const place = { '--rang': e.rang, left: mesure(gauche - debut), width: mesure(e.a - gauche) } as CSSProperties;
+  const ici = { ...place(gauche - debut, e.a - gauche), '--rang': e.rang } as CSSProperties;
   const principal = e.jalons.at(-1)?.signe ?? 'fait';
   const traits = e.traces.map((t) => (
     <span key={`${t.sorte}-${t.de}`} className={`${styles.trace} ${styles[t.sorte] ?? ''}`}
-      style={{ left: mesure(t.de - gauche), width: mesure(t.a - t.de) }} />
+      style={place(t.de - gauche, t.a - t.de)} />
   ));
   const etiquette = (
-    <span className={`${styles.etiquette} ${styles[`e_${principal}`] ?? ''}`} style={{ marginLeft: mesure(e.etiquette - gauche) }}>
+    <span className={`${styles.etiquette} ${styles[`e_${principal}`] ?? ''} ${e.a - e.de < 1 ? styles.courte ?? '' : ''}`} style={place(e.etiquette - gauche)}>
       <span className={e.estMontant ? `${styles.titre} ${styles.chiffre}` : styles.titre}>
         {e.estMontant ? <Montant>{e.titre}</Montant> : e.titre}
       </span>
@@ -190,7 +199,7 @@ function Barre({ e, debut, aujourdhui, onOuvrir }: {
   const seule = e.seule;
   if (seule !== null) {
     return (
-      <button type="button" className={styles.element} style={place}
+      <button type="button" className={styles.element} style={ici}
         aria-label={phraseDe(seule, nomCourt(seule, aujourdhui), aujourdhui)} onClick={() => onOuvrir(seule)}>
         {traits}
         {e.jalons.map((j) => <Forme key={j.cle} j={j} gauche={gauche} />)}
@@ -200,7 +209,7 @@ function Barre({ e, debut, aujourdhui, onOuvrir }: {
   }
   // Une série : chaque forme ouvre SON prélèvement, celui qu'on pointe.
   return (
-    <div className={`${styles.element} ${styles.serie}`} style={place}>
+    <div className={`${styles.element} ${styles.serie}`} style={ici}>
       {traits}
       {etiquette}
       {e.jalons.map((j) => {
@@ -208,7 +217,7 @@ function Barre({ e, debut, aujourdhui, onOuvrir }: {
         return o === null
           ? <span key={j.cle} title={`Prévu le ${jourSitue(j.le, aujourdhui)}`}><Forme j={j} gauche={gauche} /></span>
           : (
-            <button key={j.cle} type="button" className={styles.cible} style={{ left: mesure(j.pos - gauche) }}
+            <button key={j.cle} type="button" className={styles.cible} style={place(j.pos - gauche)}
               aria-label={phraseDe(o, `${nomCourt(o, aujourdhui)}, ${moisLongDe(j.le)}`, aujourdhui)} onClick={() => onOuvrir(o)}>
               <span className={`${styles.jalon} ${styles[`j_${j.signe}`] ?? ''}`}><SigneDEtat signe={j.signe} /></span>
             </button>
@@ -220,7 +229,7 @@ function Barre({ e, debut, aujourdhui, onOuvrir }: {
 
 function Forme({ j, gauche }: { readonly j: Jalon; readonly gauche: number }) {
   return (
-    <span className={`${styles.jalon} ${styles[`j_${j.signe}`] ?? ''}`} style={{ left: mesure(j.pos - gauche) }}>
+    <span className={`${styles.jalon} ${styles[`j_${j.signe}`] ?? ''}`} style={place(j.pos - gauche)}>
       <SigneDEtat signe={j.signe} />
     </span>
   );

@@ -1,9 +1,9 @@
-/* Écran Obligations — planche `docs/design/direction/obligations-a-faire.html`
-   (décision 45) ; `calme.css` fait foi
+/* Écran Obligations — planche `docs/design/direction/obligations-trois-vues.html`
+   (décision 49) ; `calme.css` fait foi
    pour les mesures. Aucune couleur en dur : les quatre palettes s'y
    appliquent. Mobile d'abord, le bureau à partir de 761 px. */
 
-/* ── Les segments : les années, et la vue au téléphone ──────────────────── */
+/* ── Les segments : la vue, les années ──────────────────── */
 
 /* `.e-seg` : 3 px de marge, l'année choisie en relief. 44 px et non 40 :
    c'est une cible au doigt. Il défile plutôt que de déborder si les années
@@ -48,12 +48,16 @@
   white-space: nowrap;
 }
 
-/* La vue, au téléphone : deux moitiés, sur toute la largeur. */
-.bascule { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: 999px; }
-.compte { font-family: var(--mono); }
+/* La vue : trois tiers sur toute la largeur au téléphone, sur la ligne du
+   titre au bureau (« on perd trop de place », 22/12). */
+.vues { display: grid; }
+.vues > [role='tablist'] { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.vues [role='tab'] { min-height: 44px; padding: 0 4px; font-size: 14.5px; }
 
 @media (min-width: 761px) {
   .option { padding: 0 16px; }
+  .vues > [role='tablist'] { display: inline-flex; }
+  .vues [role='tab'] { padding: 0 20px; }
   /* Au bureau étroit, huit années passent à la ligne plutôt que de pousser la page. */
   .segment { flex-wrap: wrap; border-radius: 24px; overflow-x: visible; }
 }
@@ -70,20 +74,6 @@
   min-width: 0;
 }
 
-/* `.e-h` : titre à gauche, ce qui le précise à droite. */
-.entete {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  min-height: 40px;
-  margin-bottom: 6px;
-}
-
-/* Le titre et son « i » s'alignent sur le segment des années. */
-.entete > div:first-child { margin-bottom: 0; }
-
 .titreCarte {
   margin: 0;
   font-size: 16.5px;
@@ -92,108 +82,95 @@
   color: var(--text);
 }
 
-.indice { font-size: 13.5px; color: var(--muted); }
 .vide { margin: 0; font-size: 13.5px; color: var(--muted); }
 
-.page {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+/* ◐ « paiement attendu », dessiné (`Obligations.signe`) : à la taille du
+   caractère qu'il remplace, posé sur sa ligne. */
+.signeDessine { display: inline-block; width: 0.9em; height: 0.9em; vertical-align: -0.1em; }
+
+/* L'état s'écrit en mots ; la couleur les appuie, elle ne les remplace pas. */
+.ton_retard, .ton_attente, .ton_fait, .ton_neutre { font-weight: 600; }
+.ton_retard { color: var(--red); }
+.ton_attente { color: var(--chip-warn); }
+.ton_fait { color: var(--green); }
+.ton_neutre { color: var(--text); }
+
+@media (min-width: 761px) {
+  .carte { padding: 18px 24px; }
+}
+
+/* ── À faire : la liste et le dossier, un seul panneau ──────────────────── */
+
+/* La ligne choisie prend le fond du dossier et s'y raccorde : elle lui sert
+   d'en-tête. Ni cadre teinté, ni liseré de couleur (« ca fait très IA », 22/12). */
+.panneauAFaire {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--card-a);
+  box-shadow: var(--sh-2);
   min-width: 0;
 }
 
-/* ── Les signes et les couleurs d'une démarche ──────────────────────────── */
+.aFaire { display: flex; flex-direction: column; min-width: 0; }
+.liste { list-style: none; margin: 0; padding: 0; }
+.liste > li { border-bottom: 1px solid var(--line); }
+.sousTitre { margin: 0; padding: 18px 16px 6px; font-size: 13px; color: var(--muted); border-bottom: 1px solid var(--line); }
 
-/* La couleur d'une nature : un jeton de charge. */
-.urssaf { --teinte: var(--c-urssaf); }
-.tva, .des { --teinte: var(--c-tva); }
-.impot { --teinte: var(--c-impot); }
-.cfe { --teinte: var(--c-cfe); }
-.formalite { --teinte: var(--muted-2); }
-
-/* ◐ « paiement attendu », dessiné (`SigneEnCours`) : à la taille du caractère
-   qu'il remplace, posé sur sa ligne. */
-.signeDessine { display: inline-block; width: 0.9em; height: 0.9em; vertical-align: -0.1em; }
-
-.etat { font-weight: 600; white-space: nowrap; }
-.en_retard { color: var(--red); }
-.a_faire { color: var(--chip-warn); }
-.fait { color: var(--green); }
-
-@media (min-width: 761px) {
-  .carte { padding: 22px 24px; }
-  .entete { margin-bottom: 12px; }
-  .page { gap: 20px; }
-}
-
-/* ── La liste ───────────────────────────────────────────────────────────── */
-
-.liste { list-style: none; margin: 4px -10px 0; padding: 0; }
-
-/* Ce qui se suit sans geste, puis ce qui vient : séparé de ce qui en attend un. */
-.suite { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
-.suite .intitule { font-weight: 500; }
-
-/* Une ligne entière est la porte de son dossier. */
 .ligne {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+  display: block;
   width: 100%;
-  min-height: 60px;
-  padding: 7px 10px;
+  min-height: 62px;
+  padding: 13px 16px;
   border: none;
-  border-radius: 14px;
   background: none;
   color: var(--text);
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
+.ligne:hover { background: color-mix(in srgb, var(--card-a) 45%, transparent); }
+.ligne:focus-visible { outline: 2px solid var(--green); outline-offset: -3px; }
+.tete { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; font-size: 15.5px; font-weight: 550; line-height: 1.35; }
+.mots { display: block; margin-top: 3px; font-size: 13.5px; line-height: 1.4; color: var(--muted); }
+.ligneOuverte, .ligneOuverte:hover { background: var(--card-a); }
+.ligneOuverte .tete { font-weight: 700; }
 
-.ligne:hover { background: var(--tint-2); }
-.ligne:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
+.risque { padding: 4px 16px 6px; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+.risque summary { display: inline-flex; align-items: center; min-height: 44px; list-style: none; font-size: 14px; cursor: pointer; }
+.risque summary::-webkit-details-marker { display: none; }
+.risque summary:hover { color: var(--text); }
+.risque summary:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 6px; }
+.risque p { margin: 0 0 12px; }
+
+.intitule { flex: 1 1 auto; min-width: 0; font-weight: 600; font-size: 15px; line-height: 1.35; }
+.intitule small { display: block; margin-top: 2px; font-weight: 400; font-size: 13px; color: var(--muted); }
+.montant { font-family: var(--mono); font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .fleche { flex: 0 0 auto; color: var(--muted-2); font-size: 18px; }
 
-/* Le dossier ouvert à droite, au bureau : sa ligne le dit. */
-.ligneOuverte { background: var(--tint-2); box-shadow: inset 3px 0 0 var(--green); }
-
-.intitule {
-  flex: 1 1 auto;
-  min-width: 0;
-  font-weight: 600;
-  font-size: 15px;
-  line-height: 1.35;
+@media (min-width: 761px) {
+  .panneauAFaire { display: grid; grid-template-columns: minmax(230px, min(400px, 42%)) minmax(0, 1fr); }
+  .aFaire { background: var(--tint-2); }
+  /* Le filet vertical s'ouvre là où la ligne choisie rejoint son dossier. */
+  .ligne { padding: 16px 24px; box-shadow: inset -1px 0 0 var(--line-2); }
+  .ligneOuverte { box-shadow: none; }
+  .liste > li, .sousTitre { border-bottom-color: var(--line-2); }
+  .sousTitre { padding: 22px 24px 8px; box-shadow: inset -1px 0 0 var(--line-2); }
+  .risque { margin-top: auto; padding: 10px 24px; }
+  .aFaire > .risque, .aFaire > .alerte { border-right: 1px solid var(--line-2); }
+  .aCote { padding: 24px 36px 28px; }
+  .aCote > * { max-width: 620px; }
 }
-
-.intitule small {
-  display: block;
-  margin-top: 2px;
-  font-weight: 400;
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.montant { font-family: var(--mono); font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 .alerte {
-  margin: 12px 0 0;
+  margin: 0;
   padding: 12px 16px;
-  border-radius: 14px;
   background: var(--amber-soft);
   color: var(--text);
   font-size: 13.5px;
 }
 
 .alerte strong { color: var(--chip-warn); }
-
-@media (min-width: 761px) {
-  .ligne { min-height: 68px; }
-}
-
-/* ── La rangée : la liste, et le dossier à droite au bureau ─────────────── */
-
-.rangee { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 
 /* ── Le dossier ─────────────────────────────────────────────────────────── */
 
@@ -202,10 +179,11 @@
 /* Dans le volet, le titre passait sous le filet de la poignée. */
 .enVolet { padding-top: 12px; }
 
-.dossier .entete { margin-bottom: 0; align-items: flex-start; }
-
 /* Le titre visible du volet (`.ob-panneau h2`) : le dialogue a le sien. */
 .titrePanneau { margin: 0; font-size: 18px; font-weight: 650; letter-spacing: -0.01em; color: var(--text); }
+
+/* L'état, sous le titre : jamais une pastille de plus. */
+.motsDeTete { margin: -8px 0 0; font-size: 14px; color: var(--muted); }
 
 /* `.e-num` : la valeur à reporter, en Mono 30 px. */
 .grandChiffre {
@@ -246,25 +224,13 @@
   font-size: 13px;
 }
 
-/* Les trois pas d'une déclaration : recopier, vérifier, noter. */
-.etapes { list-style: none; margin: 4px 0 0; padding: 0; counter-reset: pas; }
-.etapes > li { position: relative; padding: 0 0 16px 40px; counter-increment: pas; }
+/* Les deux pas d'une déclaration : recopier, noter. Le chiffre seul, sans rond
+   ni trait (« ca fait très IA », 22/12). */
+.etapes { list-style: none; margin: 0; padding: 0; counter-reset: pas; }
+.etapes > li { position: relative; padding: 0 0 18px 26px; counter-increment: pas; }
 .etapes > li:last-child { padding-bottom: 0; }
-.etapes > li::before {
-  content: counter(pas);
-  position: absolute;
-  left: 0;
-  top: 0;
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  border: 1px solid var(--line-2);
-  background: var(--tint-2);
-  font: 600 13px/1 var(--mono);
-}
-.etapes > li:not(:last-child)::after { content: ''; position: absolute; left: 13px; top: 30px; bottom: 4px; border-left: 1px solid var(--line-2); }
+.etapes > li::before { content: counter(pas); position: absolute; left: 0; top: 0; font: 600 14px/1.45 var(--mono); color: var(--muted); }
+.etapes > li > p { font-size: 14px; }
 .aRecopier { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 10px; }
 .etapes > li > p + div { margin-top: 4px; }
 .valeur { font-family: var(--mono); font-size: 24px; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -321,12 +287,10 @@
 
 .appel { display: flex; flex-direction: column; gap: 8px; padding-bottom: 8px; }
 
-@media (min-width: 761px) {
-  .rangee { flex-direction: row; align-items: stretch; gap: 20px; }
-  .rangee > * { flex: 1 1 0; min-width: 0; }
-}
+/* ── Documents ──────────────────────────────────────────────────────────── */
 
-/* ── Pièces pour tes clients ────────────────────────────────────────────── */
+.documents { display: grid; gap: 14px; align-items: start; }
+@media (min-width: 761px) { .documents { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; } }
 
 .pieces { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 
@@ -354,88 +318,11 @@
 .pieceBouton:hover .pieceNom { color: var(--green); }
 .pieceBouton:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 10px; }
 
-.pieceNom { font-weight: 600; font-size: 14.5px; line-height: 1.3; min-width: 0; }
+.pieceNom { flex: 1 1 auto; font-weight: 550; font-size: 15px; line-height: 1.3; min-width: 0; }
 
 .pieceNom small { display: block; margin-top: 3px; font-weight: 400; font-size: 12.5px; color: var(--muted); }
 
-/* ── Le calendrier ──────────────────────────────────────────────────────── */
+.pieceDate { flex: 0 1 auto; font-size: 14px; color: var(--muted); text-align: right; }
 
-.grille, .grilleTelephone { list-style: none; margin: 8px 0 0; padding: 0; display: grid; }
-.grille { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3px; }
-.mois { min-width: 0; min-height: 170px; padding: 8px 2px; border-radius: 14px; }
-.mois.moisCourant { background: var(--tint-2); }
-
-.nomMois {
-  display: block;
-  margin-bottom: 8px;
-  text-align: center;
-  font: 500 12px var(--mono);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--muted-2);
-}
-.moisCourant .nomMois { color: var(--text); font-weight: 700; }
-
-/* Plein : fait. Tirets : prévu. L'écart se voit sans la couleur. */
-.case {
-  display: block;
-  width: 100%;
-  min-height: 44px;
-  margin-bottom: 6px;
-  padding: 5px 4px;
-  border: 1.5px solid transparent;
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--teinte) 17%, var(--card-a));
-  color: var(--text);
-  font: inherit;
-  font-size: 12px;
-  line-height: 1.3;
-  text-align: left;
-  overflow-wrap: anywhere;
-  cursor: pointer;
-}
-.nomCase { display: block; margin-right: -3px; font-weight: 600; font-size: 11.8px; letter-spacing: -0.03em; }
-.montantCase { font-family: var(--mono); font-weight: 500; font-variant-numeric: tabular-nums; }
-.case_a_venir, .case_en_cours { border: 1.5px dashed color-mix(in srgb, var(--teinte) 70%, var(--card-a)); background: none; }
-.case_a_faire { border-color: var(--amber); background: var(--amber-soft); }
-.case_en_retard { border-color: var(--red); background: var(--red-soft); }
-.case_non_suivi { border: 1.5px dotted var(--muted-2); background: none; color: var(--muted); }
-.case:hover, .caseChoisie { box-shadow: 0 0 0 2px var(--text); }
-.case:focus-visible, .touche:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
-
-/* Au téléphone : deux rangs de six mois, un signe par démarche. */
-.grilleTelephone { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
-.touche {
-  display: flex;
-  flex-flow: row wrap;
-  justify-content: center;
-  align-content: flex-start;
-  width: 100%;
-  min-height: 58px;
-  height: 100%;
-  padding: 5px 0;
-  border: none;
-  border-radius: 9px;
-  background: none;
-  cursor: pointer;
-}
-.touche .nomMois { flex: 1 0 100%; margin-bottom: 4px; letter-spacing: 0; }
-.touche.moisCourant .nomMois { text-decoration: underline; text-underline-offset: 4px; }
-.toucheOuverte { background: var(--tint-3); }
-.jeton { flex: 0 0 auto; width: 12px; height: 12px; margin: 3px 2px; border-radius: 4px; background: var(--teinte); }
-.jeton_a_venir, .jeton_en_cours { background: none; border: 1.5px dashed var(--teinte); box-sizing: border-box; }
-.jeton_a_faire { background: var(--amber); transform: rotate(45deg) scale(0.8); border-radius: 1px; }
-.jeton_en_retard { background: var(--red); clip-path: polygon(50% 0, 100% 100%, 0 100%); border-radius: 0; }
-.jeton_non_suivi { background: none; border: 1.5px dotted var(--muted-2); box-sizing: border-box; }
-.duMois { margin: 6px -10px 0; }
-.duMois .vide { padding: 14px 10px; }
-
-.pied { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; }
-.pied > div { margin-bottom: 0; }
-.legende { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; font-size: 13px; color: var(--muted); }
-
-/* ── En pied : deux portes ──────────────────────────────────────────────── */
-
-.portes { display: grid; padding: 4px 8px; }
-.portes .intitule { font-weight: 500; }
-@media (min-width: 761px) { .portes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; padding: 4px 14px; } }
+/* La légende de la roadmap : les seuls signes présents. */
+.legende { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; font-size: 13.5px; color: var(--muted); }

@@ -258,7 +258,7 @@ function prolonges(dernier: DateISO, aujourdhui: DateISO): readonly Jalon[] {
 }
 
 /** La largeur d'une étiquette, estimée en pixels : deux tailles, celles de la feuille de style. */
-const largeur = (e: Element): number => Math.max(e.titre.length * (e.estMontant ? 7.4 : 7), e.sous.length * 6.3) + 12;
+const largeur = (e: Element): number => Math.max(e.titre.length * (e.estMontant ? 7.4 : 7), e.sous.length * 5.9) + 8;
 
 /**
  * Les lignes d'une vue : `debut` et `nombre` en mois, `pixelsParMois` pour ne
@@ -290,7 +290,7 @@ export function roadmap(obligations: readonly Obligation[], aujourdhui: DateISO,
       const debut = Math.min(e.de, etiquette);
       let rang = libres.findIndex((x) => x <= debut);
       if (rang === -1) rang = libres.length;
-      libres[rang] = Math.max(e.a + 0.15, etiquette + l);
+      libres[rang] = Math.max(e.a + 0.05, etiquette + l);
       return { ...e, rang, etiquette };
     });
     return poses.length === 0 ? [] : [{ organisme, rangs: libres.length, elements: poses }];
