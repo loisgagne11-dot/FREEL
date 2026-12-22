@@ -5,7 +5,7 @@ import { completerFaits } from '../../state/schema.migrations';
 import { obligationsEntre } from '../../state/selecteurs.obligations';
 import { tresorerieDouzeMois } from '../../state/selecteurs.tresorerie';
 import { eur } from '../format';
-import { montantLisible, pastilleDe } from './Obligations.lecture';
+import { montantLisible, motsDEtat } from './Obligations.lecture';
 
 /** Le jeu réel, tel qu'il est servi — ancré au 10 juin 2026. */
 const demo = completerFaits(JSON.parse(
@@ -28,9 +28,9 @@ describe('les obligations de la démonstration', () => {
     expect(urssaf).toBeDefined();
     if (urssaf === undefined) return;
     expect(sansEspaces(montantLisible(urssaf, eur))).toBe(sansEspaces(`≈ ${eur(1969.92)}`));
-    expect(pastilleDe(urssaf, '2026-06-10' as DateISO).libelle).toBe('Dès le 1ᵉʳ juillet');
+    expect(motsDEtat(urssaf, '2026-06-10' as DateISO).suite).toMatch(/^Du 1ᵉʳ juillet/u);
     // La TVA de l'achat de mai, elle, est à déclarer en juin.
-    expect(l.map((o) => pastilleDe(o, '2026-06-10' as DateISO).libelle)).toContain('À faire');
+    expect(l.map((o) => motsDEtat(o, '2026-06-10' as DateISO).ton)).toContain('attente');
   });
 
   it('le trimestre clos, le montant n’est plus estimé : il reste à déclarer', () => {
@@ -38,7 +38,7 @@ describe('les obligations de la démonstration', () => {
     expect(urssaf?.montant?.statut).toBe('publie');
     if (urssaf === undefined) return;
     expect(montantLisible(urssaf, eur)).not.toMatch(/≈/u);
-    expect(pastilleDe(urssaf, '2026-07-05' as DateISO).libelle).toBe('À faire');
+    expect(motsDEtat(urssaf, '2026-07-05' as DateISO).ton).toBe('attente');
   });
 
   /*

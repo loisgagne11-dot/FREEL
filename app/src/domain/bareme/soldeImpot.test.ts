@@ -20,7 +20,7 @@ describe('le solde de l’impôt sur le revenu', () => {
     expect(valeur(prelevementsDuSolde(euros(1200), 2026))).toEqual([
       { date: '2026-09-25', montant: 300 },
       { date: '2026-10-26', montant: 300 },
-      { date: '2026-11-26', montant: 300 },
+      { date: '2026-11-25', montant: 300 },
       { date: '2026-12-28', montant: 300 }
     ]);
     expect(valeur(prelevementsDuSolde(euros(300.01), 2026))).toHaveLength(4);

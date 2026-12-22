@@ -43,8 +43,8 @@ const recette = (
  */
 async function ouvrirDossier(): Promise<HTMLElement> {
   render(<Obligations />);
-  await userEvent.setup().click(screen.getByRole('button', { name: /^Registres, en cas de contrôle/u }));
-  await userEvent.setup().click(screen.getByRole('button', { name: /^Déclaration de TVA/u }));
+  await userEvent.setup().click(screen.getByRole('tab', { name: 'Documents' }));
+  await userEvent.setup().click(await screen.findByRole('button', { name: /^Déclaration de TVA/u }));
   const periode = await screen.findByLabelText('Période déclarée');
   return periode.closest('div[class]')?.parentElement as HTMLElement;
 }
