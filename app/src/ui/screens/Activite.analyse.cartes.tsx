@@ -339,7 +339,7 @@ export function CarteBesoin({ telephone }: { readonly telephone: boolean }) {
   const parMois = entiers === null || entiers.statut === 'refuse' ? null : entiers.valeur.parMois;
   // Sans parts fiscales, l'impôt n'est pas calculé et ce bénéfice est celui d'avant impôt : la jauge le dit.
   const apresImpot = benefice.statut !== 'refuse' && benefice.valeur.composition.impot !== null;
-  const lien = <a className={st.plus} href="#/reglages/reserve">Changer mon besoin</a>;
+  const lien = <a className={st.plus} href="#/reglages/objectifs/besoin">Changer mon besoin</a>;
 
   return (
     <section className={st.carte} aria-labelledby={`${id}-titre`}>

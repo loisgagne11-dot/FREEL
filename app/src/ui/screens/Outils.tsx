@@ -173,12 +173,12 @@ export function Outils({ annee, onAnnee }: ProprietesOutils = {}) {
                 l’abattement forfaitaire du régime micro, puis le barème
                 progressif tranche par tranche, pour une personne seule sans
                 autre revenu&nbsp;: ton foyer n’est pas renseigné dans Réglages ›
-                Impôt. C’est un ordre de grandeur, pas une déclaration.</>
+                Foyer fiscal. C’est un ordre de grandeur, pas une déclaration.</>
               : <>Le calcul part du chiffre d’affaires encaissé, applique
                 l’abattement forfaitaire du régime micro, puis compte ce que ce
                 revenu ajoute à l’impôt de ton foyer&nbsp;: tes parts, tes autres
                 revenus, tes déductions, réductions et crédits, saisis dans
-                Réglages › Impôt. Le calcul du comparateur, et de ce que tu
+                Réglages › Foyer fiscal. Le calcul du comparateur, et de ce que tu
                 mets de côté.</>}
           </Info>
         </>}

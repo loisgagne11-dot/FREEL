@@ -64,7 +64,7 @@ describe('micro-BNC ou réel', () => {
     semer({ partsFiscales: null });
     render(<ComparateurReel />);
     expect(screen.getByRole('status').textContent).toMatch(/À compléter/);
-    expect(screen.getByRole('link', { name: /Réglages › Impôt/ }).getAttribute('href')).toBe('#/reglages/impot');
+    expect(screen.getByRole('link', { name: /Réglages › Foyer fiscal/ }).getAttribute('href')).toBe('#/reglages/impot');
   });
 
   // La même date que « Avant le 31 décembre » au Pilote (`bareme/optionReel`).

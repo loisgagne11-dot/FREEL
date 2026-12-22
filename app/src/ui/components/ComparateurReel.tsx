@@ -173,7 +173,7 @@ function Carte({ annee, ouvertes, onAnnee, prerempli }: {
               {prerempli.contexte.foyer.autresRevenus === 0
                 ? 'sans autres revenus'
                 : <>autres revenus <Montant>{eur(prerempli.contexte.foyer.autresRevenus)}</Montant></>}
-              {' '}— repris de <a href="#/reglages/impot">Réglages › Impôt</a>.
+              {' '}— repris de <a href="#/reglages/impot">Réglages › Foyer fiscal</a>.
             </p>
           )}
         </div>
@@ -187,7 +187,7 @@ function Carte({ annee, ouvertes, onAnnee, prerempli }: {
             Le refus dit ce qui manque ; sans le chemin, il faudrait chercher où
             le foyer se saisit. */}
         {resultat !== null && resultat.statut === 'refuse' && prerempli.contexte.foyerManquant.length > 0 && (
-          <p className={vl.plafond}><a href="#/reglages/impot">Renseigner ton foyer dans Réglages › Impôt</a></p>
+          <p className={vl.plafond}><a href="#/reglages/impot">Renseigner ton foyer dans Réglages › Foyer fiscal</a></p>
         )}
         {valeur !== null && <Resultat annee={annee} valeur={valeur} jauge={jauge(styles.jaugeBureau)} />}
         <details className={vl.limites}>

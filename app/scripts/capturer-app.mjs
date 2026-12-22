@@ -230,7 +230,7 @@ const VUES = [
   { hash: '#/factures', nom: 'factures-externe-corriger', externe: true,
     avantDOuvrir: 'h2:has-text("Sans mission")', ouvrir: ['Corriger la facture'],
     attendre: '[role="dialog"] label:has-text("Montant HT")', cadre: true, hauteur: 1300 },
-  { hash: '#/reglages/facturation', nom: 'reglages-facturation-externe', externe: true,
+  { hash: '#/reglages/factures/emission', nom: 'reglages-factures-externe', externe: true,
     attendre: 'text=relèvent alors de ce logiciel' },
   /* La TVA à ta charge (lot 69 bis) : la scène du dossier refusé porte une
      prestation d'après le passage encaissée sans TVA ; le panneau ne s'ouvre
@@ -312,7 +312,7 @@ const VUES = [
     // Dans le volet : la page derrière pose les mêmes questions, et son bouton est masqué.
     clics: ['[role="dialog"] button:has-text("Autre chose")'], apres: '[role="dialog"] button:has-text("Ignorer")', hauteurAuTelephone: 2600 },
   { hash: '#/achats/repas:mv-repas-11', nom: 'achats-repas', scene: 'classement', recharger: true, attendre: 'text=ton nom et ton adresse', hauteurAuTelephone: 1500 },
-  { hash: '#/reglages/reserve', nom: 'reglages-regles', scene: 'classement', recharger: true, attendre: 'text=Tes règles de classement', hauteurAuTelephone: 2000 },
+  { hash: '#/reglages/tresorerie/regles', nom: 'reglages-regles', scene: 'classement', recharger: true, attendre: '[data-ligne="regles"] li', hauteurAuTelephone: 2000 },
   { hash: '#/tresorerie/releve', nom: 'tresorerie-releve-retirer', avantDOuvrir: '[role="dialog"] h2:has-text("Tes comptes")',
     choisir: ['Compte du relevé', 'Compte perso démo'], ouvrir: ['Retirer « Compte perso démo »'],
     attendre: 'button:has-text("Retirer le compte")', hauteurAuTelephone: 2000 },
@@ -368,22 +368,27 @@ const VUES = [
      et son foyer est vide — le comparateur ne montre que son abstention. La
      scène retire l'ACRE et remplit le foyer de valeurs neutres. */
   { hash: '#/simulateurs', nom: 'simulateurs-comparateur-chiffre', scene: 'comparateurChiffre' },
-  { hash: '#/reglages', nom: 'reglages-profil', handoff: 'config-profil' },
+  // Sans section : « À régler » au bureau, la liste seule au téléphone.
+  { hash: '#/reglages', nom: 'reglages', handoff: 'config-profil', attendre: 'nav[aria-label="Sections des réglages"]' },
   /* Les autres sections des Réglages (lot 9), chacune appariée à sa capture
      du handoff. Chacune arrive à la demande : sans `attendre`, la photo
      montrait « Chargement… » et le contrôle visuel ne pouvait rien juger. */
-  { hash: '#/reglages/fiscal', nom: 'reglages-fiscal', handoff: 'config-fiscal', attendre: 'text=Périodicité des cotisations' },
-  { hash: '#/reglages/reserve', nom: 'reglages-reserve', handoff: 'config-reserve', attendre: 'text=Besoin mensuel' },
-  { hash: '#/reglages/activite', nom: 'reglages-activite', attendre: 'text=Jours de repos sur l’année' },
-  { hash: '#/reglages/impot', nom: 'reglages-impot', attendre: 'text=Ce qui réduit l’impôt' },
-  { hash: '#/reglages/facturation', nom: 'reglages-facturation', handoff: 'config-facturation', attendre: 'label:has-text("IBAN")' },
+  { hash: '#/reglages/identite', nom: 'reglages-identite', attendre: '[data-ligne="siret"]' },
+  { hash: '#/reglages/identite/siret', nom: 'reglages-identite-ligne-ouverte', attendre: '[data-ligne="siret"] input' },
+  { hash: '#/reglages/regime', nom: 'reglages-regime', handoff: 'config-fiscal', attendre: '[data-ligne="acre"]' },
+  { hash: '#/reglages/regime/periodes', nom: 'reglages-regime-periodes', attendre: 'text=Ajouter une période' },
+  { hash: '#/reglages/tva', nom: 'reglages-tva', attendre: '[data-ligne="numero"]' },
+  { hash: '#/reglages/factures', nom: 'reglages-factures', handoff: 'config-facturation', attendre: '[data-ligne="iban"]' },
+  { hash: '#/reglages/foyer', nom: 'reglages-foyer', attendre: 'text=Ce qui réduit l’impôt' },
+  { hash: '#/reglages/objectifs', nom: 'reglages-objectifs', attendre: '[data-ligne="repos"]' },
+  { hash: '#/reglages/tresorerie/solde', nom: 'reglages-tresorerie', handoff: 'config-reserve', attendre: '[data-ligne="solde"] input' },
   // Lot 73 : le jour de l'émission électronique, sous la plateforme agréée.
-  { hash: '#/reglages/facturation', nom: 'reglages-facturation-plateforme', scene: 'plateforme',
+  { hash: '#/reglages/factures/plateforme', nom: 'reglages-factures-plateforme', scene: 'plateforme',
     attendre: 'label:has-text("Tes factures en partent depuis le")' },
   // Lot 73 : l'avoir sous son propre numéro, réédité en facture d'avoir.
   { hash: '#/facture/2026-010', nom: 'facture-avoir', scene: 'avoir', attendre: 'text=Facture d’avoir' },
   { hash: '#/reglages/donnees', nom: 'reglages-donnees', handoff: 'config-donnees', attendre: 'text=Archive complète (ZIP)' },
-  /* Compte & synchronisation (22/11) : la maquette `direction/compte.html` en
+  /* Compte et synchronisation (22/11) : la maquette `direction/compte.html` en
      est la référence, état par état. Rien n'est relié ; le fil des étapes ;
      « Vérifier » qui dit où ça coince ; ton compte ; fermer les inscriptions ;
      relié. Chaque état part d'un appareil préparé (`compte`, voir
@@ -395,10 +400,12 @@ const VUES = [
     remplir: [['Adresse du projet', 'https://projet-demo.supabase.co/rest/v1/'], ['Clé publique (anon)', 'eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiYW5vbiJ9.factice']],
     ouvrir: ['Vérifier'], attendre: 'text=Base pas encore préparée' },
   { hash: '#/reglages/compte', nom: 'reglages-compte-ton-compte', compte: { guide: 4, relie: true }, attendre: 'text=4. Ton compte' },
-  { hash: '#/reglages/compte', nom: 'reglages-compte-deconnecte', compte: { relie: true }, attendre: 'text=Un inconnu ne lit rien' },
+  { hash: '#/reglages/compte', nom: 'reglages-compte-deconnecte', compte: { relie: true }, attendre: 'text=tout va bien, vérifié' },
   { hash: '#/reglages/compte', nom: 'reglages-compte-inscriptions', compte: { guide: 5, relie: true, connecte: true, projet: 'inscriptions-ouvertes' },
     attendre: 'text=Inscriptions encore ouvertes' },
-  { hash: '#/reglages/compte', nom: 'reglages-compte-relie', compte: { relie: true, connecte: true, aJour: true }, attendre: 'text=Un inconnu ne lit rien' },
+  { hash: '#/reglages/compte', nom: 'reglages-compte-relie', compte: { relie: true, connecte: true, aJour: true }, attendre: 'text=tout va bien, vérifié' },
+  { hash: '#/reglages/compte/sante', nom: 'reglages-compte-sante', compte: { relie: true, connecte: true, aJour: true }, attendre: 'text=Un inconnu ne lit rien' },
+  { hash: '#/reglages/compte/rare', nom: 'reglages-compte-rare', compte: { relie: true, connecte: true, aJour: true }, attendre: 'text=Effacer mes données du compte' },
   /* La synchronisation automatique (lot 42) : la pastille du haut dans ses
      états, et « À choisir ». Rien n'est simulé dans la page : c'est le VRAI
      moteur, face au faux projet, qui produit chaque état — l'appareil a déjà

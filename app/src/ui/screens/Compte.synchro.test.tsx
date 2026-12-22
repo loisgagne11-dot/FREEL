@@ -1,7 +1,7 @@
 /** @vitest-environment jsdom */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { VERSION_SCHEMA, faitsVides, type Faits } from '../../state/schema';
 import { useFaits } from '../../state/store';
@@ -80,6 +80,12 @@ function fauxMoteur(apres: EtatSynchroAppareil = { phase: 'a-jour', le: new Date
 const ecritures = (appel: ReturnType<typeof vi.fn>) =>
   (appel.mock.calls as [string, RequestInit | undefined][])
     .filter(([url, o]) => String(o?.method ?? 'GET') !== 'GET' && !String(url).includes('/auth/v1/'));
+
+/** Les gestes rares sont repliés sous leur nom : on ouvre, puis on touche. */
+async function ouvrirRepli(titre: RegExp): Promise<void> {
+  const bouton = await screen.findByRole('button', { name: titre });
+  if (bouton.getAttribute('aria-expanded') !== 'true') fireEvent.click(bouton);
+}
 
 beforeEach(() => {
   window.sessionStorage.clear();
@@ -170,7 +176,8 @@ describe('synchronisé', () => {
     // moteur, s'il arrive après la publication, la recouvre de « à jour » (échec observé en CI).
     await waitFor(() => expect(moteur.synchroniser).toHaveBeenCalledTimes(1));
     act(() => { publierEtatSynchro({ phase: 'hors-ligne', aEnvoyer: true }); });
-    expect(screen.getByText('hors ligne')).toBeTruthy();
+    // Une seule pastille pour tout ce qui se règle seul ; la phrase dit la cause.
+    expect(screen.getByText('en attente')).toBeTruthy();
     expect(screen.getByText(/partiront au retour du réseau/)).toBeTruthy();
   });
 
@@ -195,9 +202,9 @@ describe('synchronisé', () => {
      */
     it('dit quand chaque côté a changé, et ce que chacun porte', async () => {
       const { carte } = await monterEnConflit();
-      expect(carte.textContent).toMatch(/Cet appareil a été modifié à 9\u00a0h\u00a030, le compte à 9\u00a0h\u00a041 depuis un autre appareil/);
-      expect(within(carte).getByRole('button', { name: 'Garder ce que j’ai ici' })).toBeTruthy();
-      expect(within(carte).getByRole('button', { name: 'Prendre celui du compte' })).toBeTruthy();
+      const cote = (nom: RegExp) => within(carte).getByRole('button', { name: nom }).textContent;
+      expect(cote(/^Garder ce que j’ai ici/)).toMatch(/modifié à 9\u00a0h\u00a030.*1\sclient/u);
+      expect(cote(/^Prendre celui du compte/)).toMatch(/modifié à 9\u00a0h\u00a041, depuis un autre appareil.*1\sclient/u);
       expect(screen.getByText('à choisir')).toBeTruthy();
     });
 
@@ -214,7 +221,7 @@ describe('synchronisé', () => {
       }));
       const { carte, moteur } = await monterEnConflit();
       const utilisateur = userEvent.setup();
-      await utilisateur.click(within(carte).getByRole('button', { name: 'Garder ce que j’ai ici' }));
+      await utilisateur.click(within(carte).getByRole('button', { name: /^Garder ce que j’ai ici/ }));
       const groupe = within(carte).getByRole('group', { name: 'Garder ce que j’ai ici' });
       expect(groupe.textContent).toMatch(/états précédents/);
       expect(moteur.trancher).not.toHaveBeenCalled();
@@ -234,7 +241,7 @@ describe('synchronisé', () => {
       }));
       const { carte, moteur } = await monterEnConflit();
       const utilisateur = userEvent.setup();
-      await utilisateur.click(within(carte).getByRole('button', { name: 'Prendre celui du compte' }));
+      await utilisateur.click(within(carte).getByRole('button', { name: /^Prendre celui du compte/ }));
       const groupe = within(carte).getByRole('group', { name: 'Prendre celui du compte' });
       expect(groupe.textContent).toMatch(/Revenir à l’état d’avant/);
       await utilisateur.click(within(groupe).getByRole('button', { name: 'Télécharger la version que tu écartes' }));
@@ -250,11 +257,53 @@ describe('synchronisé', () => {
     it('« Revenir » referme la question sans rien trancher', async () => {
       const { carte, moteur } = await monterEnConflit();
       const utilisateur = userEvent.setup();
-      await utilisateur.click(within(carte).getByRole('button', { name: 'Garder ce que j’ai ici' }));
+      await utilisateur.click(within(carte).getByRole('button', { name: /^Garder ce que j’ai ici/ }));
       await utilisateur.click(within(carte).getByRole('button', { name: 'Revenir' }));
       expect(within(carte).queryByRole('group')).toBeNull();
       expect(moteur.trancher).not.toHaveBeenCalled();
     });
+  });
+
+  /*
+   * CINQ PASTILLES POUR ONZE ÉTATS (22/12) : rien, attendre, un geste, une
+   * décision, la démonstration. Celles qui demandent un geste portent son
+   * bouton : « session expirée » renvoyait à une phrase.
+   */
+  it.each<[EtatSynchroAppareil, string, string | null]>([
+    [{ phase: 'reconnecter' } as EtatSynchroAppareil, 'à faire', 'Me reconnecter'],
+    [{ phase: 'mettre-a-jour' } as EtatSynchroAppareil, 'à faire', 'Recharger la page'],
+    [{ phase: 'demonstration' } as EtatSynchroAppareil, 'démonstration', 'Charger le compte sur cet appareil'],
+    [{ phase: 'attente-saisie' } as EtatSynchroAppareil, 'en attente', null]
+  ])('%o se lit « %s »', async (etat, pastille, geste) => {
+    reponses(ligne(AVEC_DONNEES));
+    const moteur = fauxMoteur(etat);
+    render(<Compte stockage={synchronise()} verifier={async () => SANTE} moteur={moteur} />);
+    await waitFor(() => expect(moteur.synchroniser).toHaveBeenCalledTimes(1));
+    act(() => { publierEtatSynchro(etat); });
+    expect(screen.getByText(pastille)).toBeTruthy();
+    if (geste !== null) expect(screen.getByRole('button', { name: geste })).toBeTruthy();
+  });
+
+  /*
+   * LE COMPTE N'EST PLUS CELUI QU'ON CROIT : une décision, pas une panne. D'un
+   * compte effacé ou illisible, il n'y a rien à prendre — le proposer viderait
+   * l'appareil. Rien ne part avant la confirmation.
+   */
+  it.each([
+    ['compte-efface', /Le compte ne contient plus rien/, false],
+    ['compte-illisible', /ne se lit pas ici/, false],
+    ['version-anterieure', /revenu à un état plus ancien/, true]
+  ] as const)('« %s » fait choisir, sans rien écrire tout seul', async (pourquoi, phrase, prendre) => {
+    const appel = reponses(ligne(AVEC_DONNEES));
+    const moteur = fauxMoteur({ phase: 'anomalie', pourquoi });
+    render(<Compte stockage={synchronise()} verifier={async () => SANTE} moteur={moteur} />);
+    await waitFor(() => expect(moteur.synchroniser).toHaveBeenCalledTimes(1));
+    act(() => { publierEtatSynchro({ phase: 'anomalie', pourquoi }); });
+    const carte = screen.getByRole('heading', { name: 'À choisir' }).closest('section') as HTMLElement;
+    expect(carte.textContent).toMatch(phrase);
+    expect(within(carte).getByRole('button', { name: /^Garder ce que j’ai ici/ })).toBeTruthy();
+    expect(within(carte).queryByRole('button', { name: /^Prendre celui du compte/ }) !== null).toBe(prendre);
+    expect(ecritures(appel)).toEqual([]);
   });
 
   /**
@@ -268,6 +317,7 @@ describe('synchronisé', () => {
     render(<Compte stockage={local} verifier={async () => SANTE} moteur={fauxMoteur()} />);
     await screen.findByText('à jour');
     const utilisateur = userEvent.setup();
+    await ouvrirRepli(/^Plus rarement/);
     await utilisateur.click(screen.getByRole('button', { name: 'Effacer la copie de cette version' }));
     await utilisateur.click(screen.getByRole('button', { name: 'Effacer du compte' }));
     await screen.findByText(/Relu après coup/);

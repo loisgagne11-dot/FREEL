@@ -193,7 +193,7 @@ export interface BesoinEnJours {
 export function joursNecessaires(faits: Faits, maintenant: Date = new Date()): Resolution<BesoinEnJours> {
   const besoin = faits.besoinMensuel;
   if (!(besoin > 0)) {
-    return { statut: 'refuse', motif: 'Indique ton besoin mensuel dans Réglages › Trésorerie : c’est lui qui se compte en jours.' };
+    return { statut: 'refuse', motif: 'Indique ton besoin mensuel dans Réglages › Objectifs de l’année : c’est lui qui se compte en jours.' };
   }
   const lisse = moisLisse(faits, maintenant);
   if (lisse.statut === 'refuse') return lisse;
@@ -260,7 +260,7 @@ export const MOIS_MINIMUM_PLANCHER = 3;
 export function tarifPlancher(faits: Faits, maintenant: Date = new Date()): Resolution<TarifPlancher> {
   const besoin = faits.besoinMensuel;
   if (!(besoin > 0)) {
-    return { statut: 'refuse', motif: 'Indique ton besoin mensuel dans Réglages › Trésorerie : le plancher en part.' };
+    return { statut: 'refuse', motif: 'Indique ton besoin mensuel dans Réglages › Objectifs de l’année : le plancher en part.' };
   }
   const t = tarifQuiLaisse(faits, maintenant, besoin);
   if (t.statut === 'refuse') return t;
@@ -359,7 +359,7 @@ export interface ObjectifEnNet {
 export function objectifEnNet(faits: Faits, maintenant: Date = new Date()): Resolution<ObjectifEnNet> {
   const objectif = faits.objectifCaAnnuel;
   if (objectif === null || objectif <= 0) {
-    return { statut: 'refuse', motif: 'Aucun objectif de chiffre d’affaires : fixe-le dans Réglages › Trésorerie.' };
+    return { statut: 'refuse', motif: 'Aucun objectif de chiffre d’affaires : fixe-le dans Réglages › Objectifs de l’année.' };
   }
   const lisse = moisLisse(faits, maintenant);
   if (lisse.statut === 'refuse') return lisse;

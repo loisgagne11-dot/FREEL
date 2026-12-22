@@ -47,7 +47,7 @@ const ECRANS = [
   '#/pilote', '#/activite', '#/activite/analyse', '#/activite/analyse/versements',
   '#/activite/analyse/journees', '#/factures', '#/factures/clients',
   '#/facture/nouvelle', '#/tresorerie', '#/obligations', '#/achats', '#/simulateurs',
-  '#/reglages', '#/reglages/fiscal', '#/reglages/facturation', '#/reglages/donnees', '#/synthese',
+  '#/reglages', '#/reglages/regime/periodes', '#/reglages/factures/plateforme', '#/reglages/foyer', '#/reglages/donnees', '#/synthese',
   '#/synthese/banque'
 ];
 /* « Avant le 31 décembre » (lot 80) ne paraît qu'en décembre, et l'horloge de

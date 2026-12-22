@@ -261,7 +261,7 @@ export function motifRefusSuppression(
   if (archivees.get(meta.id) !== meta.empreinte) {
     return 'Cette pièce n’est dans aucune archive complète faite sur cet appareil : la '
       + 'supprimer ferait disparaître sa dernière copie. Crée d’abord l’archive complète '
-      + '(Données & export). Les pièces se conservent 6 ans au moins.';
+      + '(Données et export). Les pièces se conservent 6 ans au moins.';
   }
   return null;
 }

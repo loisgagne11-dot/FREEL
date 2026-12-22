@@ -20,6 +20,7 @@ import { RangeeArchiveAnnee } from './Config.donnees.archive.annee';
 import { RangeePiecesSansFait } from './Config.donnees.pieces';
 import { PanneauEffacerAppareil } from './EffacerAppareil';
 import { Info } from '../components/Info';
+import { SousTitre, TitreSection } from './Config.ligne';
 import styles from './Config.module.css';
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -131,12 +132,14 @@ export function Donnees(
   }
 
   return (
-    <div className={styles.carte}>
+    <section className={styles.carte}>
+      <TitreSection titre="Données et export" />
 
       {chargement.phase === 'sans-persistance' && (
         <p className={styles.echec} role="alert">{chargement.motif}</p>
       )}
 
+      <SousTitre>Exporter</SousTitre>
       <ul className={styles.rangees}>
         <li className={styles.rangee}>
           <div className={styles.rangeeTexte}>
@@ -211,6 +214,10 @@ export function Donnees(
           </div>
         </li>
 
+      </ul>
+
+      <SousTitre>Restaurer</SousTitre>
+      <ul className={styles.rangees}>
         <li className={styles.rangee}>
           <div className={styles.rangeeTexte}>
             <span className={styles.rangeeTitre}>
@@ -247,6 +254,38 @@ export function Donnees(
             </label>
           </div>
         </li>
+        {avant !== null && (
+          <li className={styles.rangee}>
+            <div className={styles.rangeeTexte}>
+              <span className={styles.rangeeTitre}>
+                Revenir à l’état d’avant
+                <Info libelle="Ce que fait ce retour">
+                  Y revenir met à son tour de côté ce que tu as maintenant&nbsp;: rien ne se perd.
+                </Info>
+              </span>
+              <span className={styles.rangeeAide}>
+                Ce que tu avais avant le dernier remplacement ({dateCourte(avant.le.slice(0, 10))}), mis de côté.
+              </span>
+            </div>
+            <div className={styles.rangeeAction}>
+              <button type="button" className={styles.action} aria-label="Revenir à l’état d’avant"
+                onClick={() => {
+                  let bloc: unknown = null;
+                  try { bloc = JSON.parse(avant.brut); } catch { /* refusé plus bas */ }
+                  void adopter(bloc).then((refus) => {
+                    signaler(refus ?? 'Données d’avant le remplacement rétablies.');
+                  });
+                }}
+              >
+                Revenir
+              </button>
+            </div>
+          </li>
+        )}
+      </ul>
+
+      <SousTitre>Démonstration et effacement</SousTitre>
+      <ul className={styles.rangees}>
 
         {/* Une application vide ne montre rien de ce qu'elle sait faire : les
             graphes sont plats, les indicateurs à zéro, et on ne peut pas juger.
@@ -466,32 +505,7 @@ export function Donnees(
         </div>
       )}
 
-      {avant !== null && (
-        <div className={styles.confirmation}>
-          <p className={styles.explication}>
-            Tes données d’avant le dernier remplacement ({dateCourte(avant.le.slice(0, 10))})
-            ont été mises de côté. Y revenir met à son tour de côté ce que tu as
-            maintenant&nbsp;: rien ne se perd.
-          </p>
-          <div className={styles.actions}>
-            <button
-              type="button"
-              className={styles.action}
-              onClick={() => {
-                let bloc: unknown = null;
-                try { bloc = JSON.parse(avant.brut); } catch { /* refusé plus bas */ }
-                void adopter(bloc).then((refus) => {
-                  signaler(refus ?? 'Données d’avant le remplacement rétablies.');
-                });
-              }}
-            >
-              Revenir à l’état d’avant
-            </button>
-          </div>
-        </div>
-      )}
-
-    </div>
+    </section>
   );
 }
 

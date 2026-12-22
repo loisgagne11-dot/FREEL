@@ -109,7 +109,7 @@ function EmiseAilleurs(
       </header>
       <p className={styles.bandeau} role="status">
         Tes factures s’émettent dans ton logiciel de facturation (Réglages ›
-        Facturation). Émets-la là-bas, puis enregistre-la dans Factures avec son
+        Factures). Émets-la là-bas, puis enregistre-la dans Factures avec son
         numéro et son PDF&nbsp;: FREEL ne lui donne pas de second numéro.
       </p>
       <div className={styles.actions}>

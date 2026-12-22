@@ -170,9 +170,22 @@ describe('mentions obligatoires', () => {
     expect(m.map((x) => x.mention)).toContain('tva_intracom_emetteur');
   });
 
-  it('ne réclame aucun numéro de TVA pour un client français', () => {
+  it('ne réclame aucun numéro de TVA en franchise pour un client français', () => {
     const m = mentionsManquantes(facture());
     expect(m.map((x) => x.mention)).not.toContain('tva_intracom_emetteur');
+  });
+
+  // La facture d'un assujetti partait sans son numéro de TVA, sans un mot :
+  // seule l'autoliquidation le réclamait.
+  it('exige ton numéro de TVA sur une facture française avec TVA', () => {
+    const manques = (tvaIntracom: string, prix: number) => mentionsManquantes(facture({
+      emetteur: { ...EMETTEUR, enFranchise: false, tvaIntracom },
+      lignes: [{ designation: 'Prestation', quantite: 1, prixUnitaireHt: euros(prix), tauxTva: ratio(0.20) }]
+    })).map((x) => x.mention);
+    expect(manques('', 151)).toEqual(['tva_intracom_emetteur']);
+    expect(manques('FR00000000000', 151)).toEqual([]);
+    // Facultatif jusqu'à 150 € hors taxes, borne comprise.
+    expect(manques('', 150)).toEqual([]);
   });
 });
 
