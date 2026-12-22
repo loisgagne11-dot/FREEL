@@ -5,7 +5,8 @@
 
 /* ── La commande : l'onglet, la période, le rapport ─────────────────────── */
 
-.commande { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+/* Le panneau garde déjà 14 px de marge : l'écart de la colonne s'y ajoutait. */
+.commande { margin-bottom: -14px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .commande [role='tablist'] { width: 100%; }
 .commande [role='tab'] { flex: 1 1 auto; min-height: 44px; }
 .periode { flex: 1 1 auto; display: flex; align-items: center; gap: 8px; }
@@ -68,7 +69,7 @@
 .porte:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 10px; }
 .porteNom { flex: 1 1 auto; min-width: 0; font-weight: 500; line-height: 1.3; }
 .porteNom small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--muted); }
-.porteValeur { font-family: var(--mono); font-size: 17px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.porteValeur { font-size: 17px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .chevron { color: var(--muted-2); font-size: 18px; }
 .jauge { display: flex; gap: 3px; height: 8px; margin-top: 8px; }
 .jauge i { min-width: 6px; box-sizing: border-box; border-radius: 4px; background: var(--tint-3); }
@@ -79,29 +80,17 @@
 
 /* ── 1 · Ce qu'il te reste ──────────────────────────────────────────────── */
 
-.reste { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px 36px; padding-bottom: 6px; }
-.encaisse { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin: 18px 0 0; padding-top: 16px; border-top: 1px solid var(--line); }
-.encaisse > :first-child { flex-basis: 100%; }
-.encaisse b { font-family: var(--mono); font-size: 26px; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; color: var(--text); }
-.duo { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 12px; }
-.duo > ul { width: 100%; }
+.reste { padding-bottom: 14px; }
 .anneau { flex: none; display: block; }
 .anneau circle[data-part] { cursor: pointer; }
-.arcPale { stroke: color-mix(in srgb, var(--green) 55%, var(--card-a)); }
 .arcVert { stroke: var(--green); }
 .arcImpot { stroke: var(--c-impot); }
 .arcUrssaf { stroke: var(--c-urssaf); }
-.arcAchats { stroke: var(--bar-soft); }
-.centre { font-family: var(--mono); font-size: 34px; font-weight: 600; letter-spacing: -0.03em; fill: var(--green); }
+.arcAchats { stroke: var(--muted-2); }
+.arcCfe { stroke: var(--c-cfe); }
+.centre { font-size: 36px; font-weight: 600; letter-spacing: -0.03em; fill: var(--green); }
 .sousCentre { font-size: 13.5px; fill: var(--muted); }
-.part { min-height: 48px; }
-.part b { font-family: var(--mono); font-size: 16px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.part em { flex: none; width: 44px; white-space: nowrap; text-align: right; font-style: normal; font-family: var(--mono); font-size: 13px; color: var(--muted); }
-.dont { min-height: 44px; margin-top: -6px; border-top: 0; color: var(--green); font-size: 14px; }
-.dont .porteNom { padding-left: 21px; font-weight: 600; }
-.dont .porteNom::before { content: ''; display: inline-block; width: 16px; height: 7px; margin-right: 8px; border-radius: 4px; background: var(--green); vertical-align: 1px; }
-.dont b { font-size: 14px; }
-.pied { margin-top: 12px; border-top: 1px solid var(--line); }
+.pied { margin-top: 16px; padding-block: 4px; }
 .marque { margin: 12px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
 
 /* ── 2 et 3 · les graphes ───────────────────────────────────────────────── */
@@ -117,7 +106,7 @@
 .halo { paint-order: stroke; stroke: var(--card-a); stroke-width: 4px; stroke-linejoin: round; }
 .grille { stroke: var(--line-2); stroke-dasharray: 1 5; stroke-linecap: round; }
 .axe { stroke: var(--line-2); }
-.texteAxe { font-family: var(--mono); font-size: 12px; fill: var(--muted-2); }
+.texteAxe { font-size: 12px; fill: var(--muted-2); }
 .texteCourant { fill: var(--text); font-weight: 600; }
 .bande { fill: var(--tint-2); }
 .pale { fill: var(--bar-soft); }
@@ -130,9 +119,9 @@
 .realise { fill: color-mix(in srgb, var(--muted-2) 55%, var(--card-a)); }
 .attendu { fill: var(--green-deep); stroke: var(--green); stroke-width: 1.5; stroke-dasharray: 2 3; }
 .sortieAttendue { fill: none; stroke: var(--muted-2); stroke-width: 1.2; stroke-dasharray: 2 2; }
-.audela { stroke: var(--amber); stroke-width: 1; }
-.hachureFond { fill: var(--amber-soft); }
-.hachureTrait { stroke: var(--amber); stroke-width: 2.5; }
+.audela { stroke: var(--red); stroke-width: 1; }
+.hachureFond { fill: var(--red-soft); }
+.hachureTrait { stroke: var(--red); stroke-width: 2.5; }
 .courbeFond { fill: none; stroke: var(--card-a); stroke-width: 6; stroke-linecap: round; }
 .courbe { fill: none; stroke: var(--text); stroke-width: 2.5; stroke-linecap: round; }
 .point { stroke: var(--card-a); stroke-width: 1.5; }
@@ -149,20 +138,104 @@
 .colonnes button:hover { background: color-mix(in srgb, var(--text) 6%, transparent); }
 .colonnes button:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
 
-.totaux { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 34px; margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--line); }
-.totaux dt { font-size: 13px; color: var(--muted); }
-.totaux dd { margin: 0; font-family: var(--mono); font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); }
-.totaux small { font-family: "Hanken Grotesk", system-ui, sans-serif; font-size: 12.5px; font-weight: 400; color: var(--muted); }
-.totaux > button { margin-left: auto; }
-.balance { margin: 10px 0 0; font-size: 13.5px; color: var(--muted); }
-.balance b { font-family: var(--mono); font-weight: 600; }
-.aClasser {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 8px; padding: 0 14px; border: 0;
-  border-radius: 999px; background: var(--amber-soft); color: var(--chip-warn); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer;
-}
-.aClasser:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 .flux { display: flex; flex-direction: column; }
-.flux .portes { margin-top: auto; padding-top: 10px; }
+
+/* ── Propositions du 22/12 : un chiffre d'abord, sa mesure ensuite ──────── */
+
+.heros { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; }
+.heros > svg { grid-column: 2; grid-row: 1; margin-right: -4px; }
+.titreHeros { display: flex; flex-wrap: wrap; align-items: center; gap: 0 2px; }
+.titreHeros h2 { margin: 0; font-size: 15px; font-weight: 500; letter-spacing: 0; color: var(--muted); }
+.repere { margin-left: 6px; font-size: 13.5px; font-weight: 500; color: var(--chip-warn); white-space: nowrap; }
+.chiffres { grid-column: 1 / -1; display: grid; grid-template-columns: auto auto; justify-content: space-between; gap: 6px 16px; margin: 6px 0 0; }
+.chiffres dt { font-size: 13.5px; color: var(--muted); }
+.chiffres dd { display: flex; align-items: center; min-height: 28px; margin: 0; font-size: 17px; font-weight: 680; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chiffreLien { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+/* La cible du doigt : 44 px, étiquette comprise, sans écarter les lignes. */
+.chiffreLien::after { content: ''; position: absolute; inset: -20px -6px -4px; }
+.chiffreLien:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 6px; }
+
+.trio { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 4px 12px; margin: 0 0 10px; }
+.trio dt { font-size: 13px; color: var(--muted); }
+.trio dd { margin: 0; font-size: 19px; font-weight: 680; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--text); }
+.trio dd.bon { color: var(--green); }
+.trio dd.mauvais { color: var(--red); }
+.trio small { display: block; font-size: 12.5px; font-weight: 400; letter-spacing: 0; color: var(--muted); }
+
+.entre { fill: color-mix(in srgb, var(--green-lite) 55%, var(--card-a)); }
+.charges { fill: color-mix(in srgb, var(--c-urssaf) 80%, var(--card-a)); }
+.choisi { fill: none; stroke: var(--text); stroke-width: 1.6; }
+.colonnes button[aria-pressed='true']:hover { background: none; }
+.detail { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+.detail dl { margin: 0; }
+.detail dl + dl { margin-top: 10px; }
+.detail dl > div { display: flex; justify-content: space-between; align-items: center; min-height: 28px; font-size: 15px; color: var(--text); }
+.detail dt { display: flex; align-items: center; gap: 10px; }
+.detail dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.detail .detailTitre { font-weight: 650; }
+.detail .detailTitre dd { font-weight: 680; }
+
+.teteFlux { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 2px 12px; margin-bottom: 8px; }
+.teteFlux > :first-child { margin: 0; }
+.teteFlux h2 { max-width: none; white-space: nowrap; }
+.teteCa h2 { max-width: none; white-space: nowrap; }
+.teteCa { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; margin-bottom: 8px; }
+.teteCa .option { padding: 0 9px; font-size: 13px; }
+.valeurs { margin: 6px 0 0; }
+.valeurs > div { display: flex; justify-content: flex-end; align-items: baseline; gap: 6px; }
+.valeurs dt { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.valeurs dd { min-width: 72px; margin: 0; text-align: right; font-size: 14.5px; font-weight: 680; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--text); }
+.valeurs .valeurTete dd { font-size: 21px; letter-spacing: -0.03em; color: var(--green); }
+.valeurs i { width: 14px; height: 0; border-top: 3px solid var(--green); }
+.valeurs .traitProjete { border-top-style: dotted; }
+.valeurs .traitPrevu { width: 18px; border-top: 2.5px dashed var(--amber); }
+.valeurs .traitRealise { border-top-color: color-mix(in srgb, var(--muted-2) 55%, var(--card-a)); }
+.lignePrevue { fill: none; stroke: var(--amber); stroke-width: 2.4; stroke-dasharray: 6 5; }
+.ecartAire { fill: var(--amber); opacity: 0.12; }
+.triangle { fill: var(--amber); stroke: var(--card-a); stroke-width: 2.5; paint-order: stroke; }
+.sousPrevu { color: var(--amber); }
+
+.ecart { border-top: 1px solid var(--line); }
+.ecart dl { margin: 0; padding: 10px 0 8px; border-top: 1px solid var(--line); }
+.ecart dl > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 16px; font-weight: 650; color: var(--text); }
+.ecart dd { margin: 0; font-size: 21px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ecart dl > .ecartADate, .ecart .ecartADate dd { font-size: 14.5px; font-weight: 400; color: var(--muted); }
+.ecart ul { list-style: none; margin: 0; padding: 0; }
+.ecart a { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 7px 0; border-top: 1px solid var(--line); color: var(--text); text-decoration: none; }
+.ecart a:hover { background: var(--tint-2); }
+.ecart a:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 10px; }
+.ecart a i { font-style: normal; font-size: 13px; }
+.ecart a b { font-size: 16px; font-weight: 680; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.conges { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 2px 12px; min-height: 52px; padding: 6px 0; font-size: 15px; color: var(--text); }
+.conges > span { display: inline-flex; align-items: center; gap: 6px; }
+.conges input {
+  width: 58px; min-height: 44px; box-sizing: border-box; padding: 0 4px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--card-a);
+  color: var(--text); font: inherit; font-size: 16px; font-weight: 650; text-align: center; appearance: textfield;
+}
+.conges input::-webkit-inner-spin-button { appearance: none; }
+.conges input:focus-visible { outline: 2px solid var(--green); outline-offset: 1px; }
+.conges small { font-size: 13.5px; color: var(--muted); }
+
+.reperes { display: flex; flex-direction: column; padding-block: 6px; }
+.repereCarte {
+  flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; gap: 5px; width: 100%; padding: 12px 0; border: 0;
+  border-top: 1px solid var(--line); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer;
+}
+.repereCarte:first-child { border-top: 0; }
+.repereCarte:hover, .repereSuite:hover { background: var(--tint-2); }
+.repereCarte:focus-visible, .repereSuite:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 10px; }
+.repereNom { font-size: 14.5px; font-weight: 500; color: var(--muted); }
+.repereValeur { display: flex; align-items: baseline; gap: 9px; font-size: 14px; color: var(--muted); }
+.repereValeur b { font-size: 21px; font-weight: 700; letter-spacing: -0.02em; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.repereValeur .chevron { margin-left: auto; }
+.repereBarre { display: flex; gap: 2px; height: 10px; }
+.repereBarre i { flex: 1 1 0; min-width: 4px; border-radius: 4px; }
+.repereNote { font-size: 13.5px; color: var(--muted); }
+.repereNote .legende { margin: 0; }
+.repereSuite {
+  display: flex; justify-content: space-between; align-items: center; min-height: 44px; margin-top: -8px; padding: 0; border: 0; background: none;
+  color: var(--muted); font: inherit; font-size: 13.5px; text-align: left; cursor: pointer;
+}
 
 /* ── Le volet ───────────────────────────────────────────────────────────── */
 
@@ -176,8 +249,9 @@
 .teteVolet { margin-bottom: 10px; }
 .teteVolet p { margin: 0; font-size: 18px; font-weight: 650; letter-spacing: -0.01em; color: var(--text); }
 .groupe { margin: 0 0 8px; font-size: 14px; font-weight: 650; color: var(--text); }
-.pasDuMois { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 14px 0 4px; }
-.pasDuMois b { color: var(--text); font-weight: 650; }
+
+/* Rien à classer : la porte restante prend toute la rangée. */
+.pied .portes > :only-child { grid-column: 1 / -1; }
 
 @media (min-width: 761px) {
   .commande { flex-wrap: nowrap; gap: 14px; }
@@ -185,21 +259,33 @@
   .commande [role='tab'] { flex: none; }
   .periode { flex: 0 0 auto; gap: 10px; margin-left: auto; }
   .periode b { min-width: 74px; }
-  .colonnePortes { padding-block: 12px; }
-  .colonnePortes .portes { flex: 1 1 auto; display: flex; flex-direction: column; }
-  .colonnePortes li { flex: 1 1 auto; display: flex; }
-  .reste { grid-template-columns: 372px minmax(0, 1fr); padding: 24px 28px 10px; }
-  .encaisse { margin: 0; padding: 0; border: 0; }
-  .duo { flex-direction: row; gap: 28px; }
-  .duo > ul { flex: 1 1 auto; width: auto; min-width: 0; }
-  .pied { grid-column: 1 / -1; }
+  .heros { padding-right: 30px; gap: 0 24px; }
+  .heros > svg { grid-column: 2; grid-row: 1 / 3; }
+  .chiffres { grid-column: 1; grid-template-columns: repeat(4, auto); justify-content: start; gap: 4px 38px; }
+  .chiffres dd { font-size: 19px; }
+  .moities.moities > :first-child, .moities.moities > :last-child { flex: 1 1 0; }
+  .trio dd { font-size: 24px; }
   .pied .portes { display: grid; grid-template-columns: 1fr 1fr; gap: 0 56px; }
   .pied .porte { border-top: 0; }
+  .teteCa .option { padding: 0 16px; font-size: 13.5px; }
+  .valeurs > div { gap: 14px; }
+  .valeurs dt { font-size: 14px; }
+  .valeurs dd { min-width: 104px; font-size: 16px; }
+  .valeurs .valeurTete dd { font-size: 27px; }
+  .repereValeur b { font-size: 25px; }
+  .repereBarre { height: 12px; }
 }
-/* Entre le téléphone et le grand écran, la colonne du chiffre et l'anneau ne
-   tiennent pas côte à côte : la tablette garde l'empilement. */
-@media (min-width: 761px) and (max-width: 1240px) {
+/* Entre le téléphone et le grand écran, les onglets, la période et le rapport
+   ne tiennent pas sur une rangée. */
+@media (min-width: 761px) and (max-width: 1100px) {
   .commande { flex-wrap: wrap; }
-  .reste { grid-template-columns: minmax(0, 1fr); }
-  .encaisse { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+}
+@media (max-width: 760px) {
+  .commande { gap: 8px; }
+  .commande [role='tab'] { padding-inline: 4px; font-size: 14px; }
+  /* Sa plus longue option, « Depuis la création », poussait le PDF à la ligne. */
+  .choix { width: 104px; text-overflow: ellipsis; padding: 0 28px 0 14px; background-position: right 16px center, right 11px center; }
+  .periode { flex: 1 1 0; gap: 4px; }
+  .periode b { white-space: normal; }
+  .teteCa .valeurTete i { display: none; }
 }

@@ -66,6 +66,7 @@ Légende : ✅ fait · ◐ partiel · ⬜ pas fait.
 | 45 | Obligations, ce qu'il y a à faire et quand | ✅ validée le 22/12, mot pour mot : « ok mais version telephone faut un toggle ca va etre trop long sinon ». Lu comme : la planche `obligations-a-faire.html` telle quelle, et au téléphone un bouton « À faire / Calendrier » qui montre une vue à la fois. Choix faits en codant, à lui signaler : la TVA 2026 s'écrit « ◇ » tant que des factures n'ont pas de TVA connue, là où la planche dessinait un montant ; un appel URSSAF payé vaut déclaration de sa période | Lot 89 |
 | 46 | La Trésorerie, ton compte et la suite | ✅ validée le 22/12, mot pour mot : « je valide ». Ses remarques, toutes dessinées : le graphe part des missions renseignées ; des barres depuis zéro, « à toi » en bas et les provisions au-dessus ; « provisionné », pas « à provisionner » ; le prévu se distingue à l'œil ; un anneau pour le solde du jour, chaque part ouvrant sa composition, payé compris ; les questions du relevé se tranchent ici ; le détail au survol et au toucher ; la sécurité réglable ; le compte à l'instant, « mais tout le reste doit etre inscrit dans une periode comme l'année » ; aucune redite du Pilote, d'Obligations ni de l'Analyse | Lot 90 |
 | 47 | Impôts et cotisations de l'année : prévu, payé, anomalies | ✅ demandé le 22/12, mot pour mot : « montrer la somme totale prevue à payer pour chaque provisions ou impot, tva et tout au total sur la période, et combien j'ai deja payé sur tout ça et voir si tout est normal aussi par rapport aux echeances ou si ya une anormalité ». Planche `analyse-prevu-paye.html` validée le même jour (« tres bien »). **Tout est rattaché à l'année des encaissements, pas à la date du paiement** : le T4 2025 payé en 2026 reste en 2025. Règle donnée avec elle, pour tous les écrans : « toujours classés du plus grand au plus petit » ; les périodes restent dans l'ordre du temps | Lot 91 |
+| 48 | L'Analyse refaite : une liste par onglet, et le prévu en face de l'encaissé | ✅ validée le 22/12, mot pour mot : « il faut la capacité de mettre une somme de jours de congés theorique sur une année qui sera soustraite dans la prevision. sinon c'est ok ». Lu comme : la planche `analyse-propositions.html` telle quelle, plus un nombre de jours de congés par an, retiré du prévu. Choix faits en codant, à lui signaler : ce nombre est celui de Réglages › Activité, déjà lu par l'objectif du Pilote et le TJM plancher, et vaut pour toutes les années ; la projection reste celle du planning, qui ne retire que les congés posés | Lot 92 |
 | 35 | Version banque de la Synthèse | ✅ demandée le 19/12 dans la conversation de l'audit de la Synthèse (dossier pour une banque) : « tu peux le faire toi-même ? », « mettre à jour mon appli directement ? ». Lu comme : coder la version banque d'après la maquette de l'audit, en PR à fusionner par le propriétaire (règle 6). Il demande aussi de s'inspirer d'une autre application de budget qu'il utilise : le panneau « Avant de l'envoyer » en reprend la liste « à traiter avant d'envoyer » ; le reste des idées est rangé dans l'audit, à dessiner avant tout code | Lot 72 |
 
 ## Dates officielles relevées (11/11/2026)
@@ -303,6 +304,17 @@ composant quand on y répond : un test la reprend par son libellé.
 | Laissés visibles : alertes, consignes à suivre, phrases faites de chiffres, CA12 case par case, documents imprimés | décidé |
 | Le Pilote | ✅ au lot 87, avec sa refonte (#436) |
 
+### Lot 92 — L'Analyse refaite, et le prévu moins tes congés (décision 48)
+
+| Ligne | État |
+|---|---|
+| **« Ce qu'il te reste »** : l'anneau et la carte du lot 91 ne font plus qu'une liste, « Où vont tes X € encaissés », de la plus grande part à la plus petite ; la TVA à part, elle n'est pas dans le chiffre d'affaires | ✅ testé |
+| **« Ce que tu te verses »** : versable, versé, laissé par mois ; les entrées et sorties, et le mois touché ligne par ligne sous le graphe | ✅ testé |
+| **« Tes journées »** : le prévu, l'encaissé et la projection en cumul, et les causes de l'écart, dont la somme est l'écart | ✅ testé, chaque règle par mutation |
+| **Le nombre de congés par an**, réglable sous le graphe : un douzième par mois, en part des jours ouvrés. Un congé posé consomme ce nombre ; le reste couvre d'abord les jours non travaillés. Au jeu d'essai, prévu 101 160 € sans congés, 91 107 € avec 25 | ✅ testé |
+| Le retard d'une facture ne se dit plus sur l'onglet : Factures et le Pilote le disent. La pastille ne compte que les lignes à classer | ✅ |
+| Choix à confirmer par le propriétaire : un seul nombre de congés pour toutes les années ; la projection reste celle du planning | ◻ |
+
 ### Lot 91 — Analyse : impôts et cotisations, prévu, payé, anomalies (décision 47)
 
 | Ligne | État |
@@ -312,7 +324,7 @@ composant quand on y répond : un test la reprend par son libellé.
 | **Les parts de l'anneau triées** du plus grand au plus petit, après le bénéfice | ✅ testé |
 | **Une charge qui ne se calcule pas est dite**, jamais comptée pour zéro ; une TVA supposée aussi | ✅ testé |
 | Choix à confirmer par le propriétaire : au trimestre et au mois, la carte reste sur l'année, car l'impôt et la CFE sont annuels ; « Depuis la création », elle disparaît | ◻ |
-| Reste : « Prévu et encaissé, avec les causes de l'écart », sur le graphe du CA. Planche `analyse-prevu-encaisse.html` soumise le 22/12, pas encore validée : aucun code avant sa réponse | ⬜ |
+| « Prévu et encaissé, avec les causes de l'écart », sur le graphe du CA | ✅ au lot 92 |
 
 ### Lot 85 — L'Analyse en trois onglets (décision 42, #431)
 

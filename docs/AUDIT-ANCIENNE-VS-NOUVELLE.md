@@ -1232,3 +1232,12 @@ Fonction nouvelle : l'ancienne application ne disait pas à un micro-BNC ce que 
 |---|---|---|
 | Prévu et payé par charge, sur l'année | 🟢 nouveau | Rattaché à l'année des encaissements ; ce qui a été payé pour l'année d'avant est dit derrière le « i » |
 | Contrôle des paiements | 🟢 nouveau | Retard, écart avec le calcul, débit à confirmer, avis manquant ; chacun mène à Obligations ou au relevé |
+
+## 22/12 — Lot 92 : l'Analyse refaite
+
+| Fonction | État | Note |
+|---|---|---|
+| Prévu en face de l'encaissé, et d'où vient l'écart | 🟢 nouveau | Le rythme des missions moins les congés de l'année, payé au délai de chaque client ; chaque cause mène au planning ou aux factures |
+| Régler ses jours de congés par an | 🔄 | Toujours dans Réglages › Activité, et maintenant sous le graphe : un seul nombre pour les deux |
+| Factures à encaisser, par ancienneté | 🔄 déplacé | Quitte l'Analyse ; Factures, la Synthèse et le rapport PDF la portent |
+| Flux d'un mois passé | 🔄 | Sous le graphe des entrées et sorties, au toucher d'un mois |

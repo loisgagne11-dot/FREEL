@@ -17,9 +17,9 @@
 import type { DateISO, Euros, Mois } from '../domain/types';
 import { euros } from '../domain/types';
 import {
-  FORMULE_PAR_DEFAUT, echeanceDe, formuleOuNull
+  type FormuleDelai, FORMULE_PAR_DEFAUT, echeanceDe, formuleOuNull
 } from '../domain/calculs/delaiPaiement';
-import type { Faits } from './schema';
+import type { Faits, Mission } from './schema';
 import { moisCourant } from './selecteurs';
 import { facturesSuivies } from './selecteurs.suivi';
 import { brouillonsDeFacture } from './selecteurs.brouillon';
@@ -123,6 +123,19 @@ export function attendusParMois(attendus: readonly EncaissementAttendu[], horizo
   return r;
 }
 
+/**
+ * Quand le travail d'une mission doit être payé : la formule de la mission,
+ * sinon celle du client, sinon celle par défaut. Exporté pour le prévu de
+ * l'Analyse : deux règles d'échéance auraient placé le même mois de travail
+ * à deux dates.
+ */
+export function echeanceDuTravail(
+  emiseLe: DateISO, mission: Mission | undefined, formulesClient: ReadonlyMap<string, FormuleDelai>
+): DateISO {
+  return echeanceDe(emiseLe, formuleOuNull(mission?.delaiPaiement)
+    ?? formulesClient.get(mission?.clientNom ?? '') ?? FORMULE_PAR_DEFAUT);
+}
+
 /** Un encaissement attendu, au jour où le client doit payer. */
 export interface EncaissementAttendu {
   readonly le: DateISO;
@@ -191,13 +204,11 @@ export function encaissementsAttendusDates(
       const mission = parMission.get(p.missionId);
       const nom = mission?.clientNom ?? '';
       const emiseLe = finDuMoisISO(m);
-      const formule = formuleOuNull(mission?.delaiPaiement)
-        ?? formulesClient.get(nom) ?? FORMULE_PAR_DEFAUT;
       /* Ce que la facture émise couvre déjà est compté au point 1 : le planning
          n'en garde que le reste, jamais sous zéro. La TVA suit le même reste. */
       const reste = Math.max(0, p.prevision.montantRetenu - (couvert.get(`${p.missionId}|${p.entiteId}`) ?? 0));
       ajouter({
-        le: echeanceDe(emiseLe, formule), montant: reste,
+        le: echeanceDuTravail(emiseLe, mission, formulesClient), montant: reste,
         tva: tauxTva === undefined ? 0 : reste * tauxTva(nom, emiseLe),
         source: 'planning', clientNom: nom, recetteId: null, missionId: p.missionId
       });

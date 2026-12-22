@@ -2332,3 +2332,14 @@ Captures Calme et Nuit, 1 440 et 390 px, relues.
 | Activité › Analyse › Ce qu'il te reste | Une seconde carte, « Impôts et cotisations » : le total payé sur prévu, puis une barre par charge à la même échelle (payé, en retard, reste) et son état en toutes lettres. Chaque ligne ouvre un volet, paiement par paiement, avec le geste qui règle le point | `analyse-prevu-paye.html` ; écart voulu : la planche montrait un second virement d'impôt de 600 €, inventé, que le jeu d'essai n'a pas |
 | Volet « D'ici le 31 décembre » | Ce que les encaissements attendus ajouteront à provisionner, part par part | idem |
 | L'anneau du bénéfice | Les parts suivent la règle du plus grand au plus petit | Demande du 22/12 |
+
+## 22/12 — Lot 92, l'Analyse refaite
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Ce qu'il te reste | Une carte au lieu de deux : le montant, quatre chiffres, l'anneau, puis une ligne par part avec sa barre, son payé et son état | `analyse-propositions.html` (validée le 22/12) ; écart : au téléphone, le payé et l'état passent sous la barre |
+| Ce que tu te verses | Versable, versé, laissé en tête ; le mois touché se lit ligne par ligne sous le graphe ; un pied avec « À toi sur ton compte » et les lignes à classer | idem |
+| Tes journées | Le chiffre d'affaires en cumul : encaissé, projection, prévu, ▼ sur les mois en dessous ; à droite, quatre repères avec leur barre | idem ; ajout demandé : « Congés retirés du prévu », au-dessus de l'écart |
+| Tête de l'Analyse | Le titre de l'écran n'est plus écrit deux fois : l'onglet « Analyse » le dit, un titre reste pour les lecteurs d'écran | idem |
+
+Captures Calme et Nuit, 1 440 et 390 px, relues.

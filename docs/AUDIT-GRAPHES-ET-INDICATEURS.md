@@ -1941,3 +1941,18 @@ Relevé sur le jeu d'essai au 15/12, année 2026.
 | CFE | Dans les dépenses | 0 € sur 214 €, à confirmer : un débit du relevé lui ressemble | `cfeDeLAnnee` |
 | D'ici le 31 décembre | Absent | ≈ +4 300 € sur 7 200 € attendus | `chargesDeLAnnee(…).suite` |
 | Parts de l'anneau | L'impôt avant les cotisations, dans l'ordre du calcul | Du plus grand au plus petit, après le bénéfice | `partsDe` |
+
+## Lot 92 — L'Analyse refaite (22/12)
+
+Relevé sur le jeu d'essai au 15/12, année 2026, 25 jours de congés par an.
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| Prévu de l'année | Absent | **91 107 €** (101 160 € sans congés) | `prevuEtEncaisse` |
+| Projection | Au bout du trait pointillé | 79 680 €, écrite en tête | `realiseEtEncaisse`, comme avant |
+| Écart projeté, et à fin novembre | Absent | −11 427 €, −11 747 € | `prevuEtEncaisse` |
+| Causes de l'écart | Absentes | 24,5 jours travaillés en moins (−11 907 €), 1 en plus (+480 €) ; leur somme est l'écart (test) | idem |
+| Parts de l'encaissé, et leur payé | Deux listes, les mêmes 16 365 € et 10 265 € deux fois | Une liste | `partsDe`, `chargesDeLAnnee` |
+| Laissé, par mois | Absent | +1 049 € : le versable moins le versé, sur les mêmes mois seulement | `capaciteParMois` |
+| À toi sur ton compte | « Disponible » | 13 750 €, sous le nom de la Trésorerie | `etatPilote` |
+| Factures à encaisser | Ligne de l'onglet « Ce que tu te verses » | Dans Factures, la Synthèse et le rapport PDF | `encoursParAnciennete` |
