@@ -92,6 +92,9 @@ for (const theme of ['calme', 'nuit']) {
       const visible = (cs) => cs.display !== 'none' && cs.visibility !== 'hidden';
       for (const t of document.querySelectorAll('svg text')) {
         if (t.closest('[data-axe]') || !visible(getComputedStyle(t))) continue;
+        // Le dossier imprimé d'« Emprunter » vit caché dans la page : `display: none` posé sur un
+        // parent ne se lit pas sur le texte, et ses corps en points de papier passaient pour des pixels.
+        if (t.getClientRects().length === 0) continue;
         mesures++;
         const m = t.getScreenCTM();
         const corps = parseFloat(getComputedStyle(t).fontSize) * (m ? Math.hypot(m.a, m.b) : 1);

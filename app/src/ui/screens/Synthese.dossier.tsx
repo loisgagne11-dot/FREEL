@@ -362,7 +362,7 @@ export function ClientsEtRegime({ s }: { readonly s: SyntheseBanque }) {
       <Ligne libelle="Délai de règlement médian">{c.delaiMedian === null ? 'pas encore mesuré' : `${c.delaiMedian} jours`}</Ligne>
       {c.enRetard > 0 && <Ligne libelle="Factures en retard"><E v={c.enRetard} /></Ligne>}
       {ca !== null && prevu !== undefined && <Ligne libelle={`Chiffre d’affaires prévu en ${prevu.annee}`}><E v={ca} /></Ligne>}
-      {s.regime.plafond.statut !== 'refuse' && <Ligne libelle="Plafond du régime micro">{eur(s.regime.plafond.valeur)}</Ligne>}
+      {s.regime.plafond.statut !== 'refuse' && <Ligne libelle="Plafond du régime micro"><Montant>{eur(s.regime.plafond.valeur)}</Montant></Ligne>}
       {(s.regime.perduEn !== null || ca !== null) && (
         <Ligne libelle={`Régime micro en ${s.regime.perduEn ?? annee + 2}`}>{s.regime.perduEn === null ? 'conservé' : 'perdu au 1ᵉʳ janvier'}</Ligne>
       )}
@@ -405,4 +405,4 @@ export function Identite({ s }: { readonly s: SyntheseBanque }) {
   );
 }
 
-export const nomDe = (s: SyntheseBanque): string => s.identite.nom ?? 'Entreprise individuelle';
+

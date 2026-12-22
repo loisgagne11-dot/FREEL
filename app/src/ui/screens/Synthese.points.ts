@@ -110,3 +110,5 @@ export function phraseDuRevenu(d: Dossier): string | null {
   const du = moisEtAnnee(r.du);
   return `Activité : revenu imposable, pas le bénéfice. ${/^[ao]/u.test(du) ? 'D’' : 'De '}${du} à ${moisEtAnnee(r.au)}, ÷ ${r.mois} mois.`;
 }
+
+export const nomDe = (s: SyntheseBanque): string => s.identite.nom ?? 'Entreprise individuelle';

@@ -3,11 +3,11 @@ import type { SyntheseBanque } from '../../state/selecteurs.synthese.banque';
 import { dateLongue } from '../format';
 import {
   BarresParExercice, Capacite, Chiffres, ClientsEtRegime, CompteDeResultat, Contrats, Foyer, Hypotheses, Identite,
-  Pieces, PlanDeFinancement, Points, Reperes, RevenusEtEndettement, Tresorerie, nomDe
+  Pieces, PlanDeFinancement, Points, Reperes, RevenusEtEndettement, Tresorerie
 } from './Synthese.dossier';
 import { GrapheDesMois } from './Synthese.mois';
 import { jourEtMois } from './Synthese.mots';
-import { phraseDuRevenu } from './Synthese.points';
+import { phraseDuRevenu, nomDe } from './Synthese.points';
 import type { Dossier } from './Synthese.projet';
 import st from './Synthese.banque.module.css';
 

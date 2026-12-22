@@ -441,12 +441,12 @@ function PartiePlafond({ s, ouverte }: { readonly s: ModeleSynthese; readonly ou
       sous={`≈ ${pct(projete)} au 31 décembre, ${projete > 1 ? 'dépassement prévu' : 'sans dépassement'}`}
     >
       <Jauge part={plafond.encaisse / plafond.seuil} projetee={projete} />
-      <Ligne libelle={<>Encaissé, sur {eur(plafond.seuil)}</>}><Montant>{eur(plafond.encaisse)}</Montant></Ligne>
+      <Ligne libelle={<>Encaissé, sur <Montant>{eur(plafond.seuil)}</Montant></>}><Montant>{eur(plafond.encaisse)}</Montant></Ligne>
       {/* Passé la franchise, une jauge pleine à « 193 % » ne mesure plus rien
           (audit du 19/12) : la date à laquelle la TVA est due la remplace. */}
       {tvaDue !== null ? <Ligne libelle="TVA">{tvaDue}</Ligne> : franchise !== undefined && (
         <>
-          <Ligne libelle={<>Franchise de TVA, sur {eur(franchise.seuil)}</>}>{pct(franchise.encaisse / franchise.seuil)}</Ligne>
+          <Ligne libelle={<>Franchise de TVA, sur <Montant>{eur(franchise.seuil)}</Montant></>}>{pct(franchise.encaisse / franchise.seuil)}</Ligne>
           <Jauge part={franchise.encaisse / franchise.seuil} projetee={s.projeteSeuils / franchise.seuil} />
         </>
       )}
