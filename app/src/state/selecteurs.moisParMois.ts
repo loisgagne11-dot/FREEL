@@ -24,7 +24,7 @@ import { partsDuVirement } from '../domain/calculs/banque.virement';
 import { decalerMois } from '../domain/calculs/periode';
 import type { NatureDette, VentilationProvisions } from '../domain/calculs/provisions';
 import type { SortieDeCharge } from '../domain/calculs/sortiesDeCharges';
-import type { DateISO, Euros, Mois } from '../domain/types';
+import { type DateISO, type Euros, type Mois, euros } from '../domain/types';
 import type { Faits, Mission } from './schema';
 import { dateDuJour, moisCourant } from './selecteurs';
 import { tauxCotisationsAu } from './selecteurs.activite';
@@ -329,6 +329,52 @@ export function compteDuMois(b: BaseDeLaSuite, minimum: number, mois: Mois): Com
   const balance = entre - sorties.reduce((s, x) => s + x.montant, 0) - m.depenses - verse + reporte;
   const cumul = verseA(b, minimum, i);
   return { sorties, depenses: m.depenses, verse, reporte, balance, solde: (m.solde ?? 0) + m.verseCumule - cumul, aToi: m.sansVersement - cumul };
+}
+
+/** La formation professionnelle se déclare et se paie avec l'URSSAF : une ligne, comme sa provision (`partDe`). */
+function avecCfp(l: readonly SortieDeCharge[]): readonly SortieDeCharge[] {
+  const seuls = l.filter((s) => s.nature === 'cfp' && !l.some((u) => u.nature === 'urssaf' && u.le === s.le));
+  return [
+    ...l.filter((s) => s.nature !== 'cfp').map((s) => (s.nature !== 'urssaf' ? s
+      : { ...s, montant: euros(s.montant + l.filter((c) => c.nature === 'cfp' && c.le === s.le).reduce((t, c) => t + c.montant, 0)) })),
+    ...seuls
+  ];
+}
+
+/** Ce qui entre et ce qui sort d'un mois, ligne à ligne. */
+export interface FluxDuMois {
+  readonly entrees: readonly EncaissementAttendu[];
+  readonly sorties: readonly SortieDeCharge[];
+  readonly depenses: number;
+  readonly verse: number;
+  /** Dans `verse`, ce qui revient encore au mois en cours. */
+  readonly verseAvant: number;
+  readonly totalEntre: number;
+  /** Positif : ce qui quitte le compte. */
+  readonly totalSort: number;
+}
+
+/**
+ * Le premier mois à venir porte aussi ce qui reste du mois en cours : la barre
+ * d'aujourd'hui est ton compte de ce soir, pas celui du 30 au soir. Réduit à
+ * une ligne « Reste de novembre −5 321 € », il cachait une cotisation en
+ * retard, un versement et des dépenses. `entre − sort` est la balance du mois.
+ */
+export function fluxDuMois(b: BaseDeLaSuite, minimum: number, mois: Mois): FluxDuMois | null {
+  const ici = compteDuMois(b, minimum, mois);
+  if (ici === null) return null;
+  const avant = b.horizon.indexOf(mois) === 1 ? b.horizon[0] as Mois : null;
+  const reste = avant === null ? null : compteDuMois(b, minimum, avant);
+  const entrees = [...(avant === null ? [] : attendusDuMois(b, avant)), ...attendusDuMois(b, mois)];
+  const sorties = avecCfp([...(reste?.sorties ?? []), ...ici.sorties]);
+  const depenses = ici.depenses + (reste?.depenses ?? 0);
+  const verseAvant = reste?.verse ?? 0;
+  const verse = ici.verse + verseAvant;
+  return {
+    entrees, sorties, depenses, verse, verseAvant,
+    totalEntre: entrees.reduce((s, a) => s + a.montant + a.tva, 0),
+    totalSort: sorties.reduce((s, x) => s + x.montant, 0) + depenses + verse
+  };
 }
 
 /* ─────────────────────────────────────────────────────────────────────────

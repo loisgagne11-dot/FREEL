@@ -2390,4 +2390,12 @@ Captures relues, 1 440 et 390 px : facture reçue, facture attendue, compte trop
 | Achats, rappel d'archive | Une ligne au pied de la carte, sans cadre ambre | idem |
 | Achats, saisie d'un repas | « TVA du ticket (€) » à la place du taux ; la catégorie passe avant le montant | Sans maquette : un champ remplacé, à la demande du 22/12 |
 
+## 22/12 — Lot 101, la Trésorerie, « Ton compte »
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Trésorerie, bureau | Le mois choisi se lit à droite du graphe, en groupes repliables ; repères et réglages sur une rangée ; « À toi de dire » et « C'est rapproché » à côté de l'anneau | `tresorerie-ton-compte.html` (validée le 22/12) ; ajouts : « Ce qui sort » pour le mois en cours, la balance du mois, la part de chaque provision en % |
+| Trésorerie, 390 px | « Aujourd'hui / Par mois » à côté du titre, une vue à la fois | idem |
+| Trésorerie › Ton relevé | Une fenêtre au lieu de trois | idem ; ajout : « Noter un mouvement à la main » |
+
 Captures Calme et Nuit, 1 440 et 390 px, relues.

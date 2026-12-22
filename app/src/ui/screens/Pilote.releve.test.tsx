@@ -78,7 +78,7 @@ describe('« À trancher sur ton relevé », dans « À faire »', () => {
   // Une seule liste : le Pilote annoncerait deux questions, et la page de réponse en poserait trois.
   it('pose les mêmes questions que le relevé', () => {
     useFaits.setState({ faits: novembre });
-    render(<LignesDuReleve faits={novembre} etat={etatAchats(novembre)} />);
+    render(<LignesDuReleve faits={novembre} etat={etatAchats(novembre)} an={2026} toutes ouvertes />);
     const releve = within(screen.getByRole('region', { name: 'À toi de dire' }));
     for (const { question } of questionsDuReleve(novembre)) expect(releve.getByText(question)).toBeTruthy();
     expect(releve.getAllByRole('listitem')).toHaveLength(questionsDuReleve(novembre).length);

@@ -9,7 +9,6 @@ import type { EtatPilote } from '../../state/selecteurs.pilote';
 import { ecrituresRapprochables } from '../../state/selecteurs.rapprochement';
 import { etatAchats } from '../../state/selecteurs.achats';
 import { provenanceSoldeDe } from '../../state/selecteurs.reglages';
-import { useFaits } from '../../state/store';
 import { AlerteFoyerIncomplet } from '../components/FoyerAIncompleter';
 import { Montant } from '../components/Montant';
 import { eur, eurExact } from '../format';
@@ -19,56 +18,54 @@ import { useTelephone } from '../useTelephone';
 import { BarreDesParts, Phrase, Titre, leJour, pourcentages } from './Pilote.pieces';
 import { LigneQuiAttend, ecritureDite } from './Releve.question';
 import { provenanceDuSolde } from './Tresorerie.lecture';
-import { type Cle, Euro, TEINTE } from './Tresorerie.pieces';
+import { type Cle, Euro, Groupe, TEINTE } from './Tresorerie.pieces';
 import t from './Tresorerie.page.module.css';
 
-export type VoletDuCompte = 'solde' | Cle | 'questions' | 'mouvements';
+export type VoletDuCompte = 'solde' | Cle;
+/** Par où l'on entre dans la fenêtre du relevé : un fichier, les questions, ou tout. */
+export type Entree = 'import' | 'questions' | 'tout';
 
-/** Cinq lignes : les questions d'abord, le reste en rapproché. Au-delà, la carte dépassait l'anneau. */
-const LIGNES = 5;
-const QUESTIONS = 3;
+/** Trois de chaque : au-delà, la carte dépassait l'anneau. */
+const LIGNES = 3;
 
 /**
  * « Sur ton compte », à l'instant : combien, à qui, et ce que le relevé demande.
  */
-export function CarteCompte({ faits, etat, base, aujourdhui, onOuvrir, onImporter }: {
+export function CarteCompte({ faits, etat, base, aujourdhui, onOuvrir, onReleve }: {
   readonly faits: Faits; readonly etat: EtatPilote; readonly base: BaseDeLaSuite; readonly aujourdhui: DateISO;
-  readonly onOuvrir: (v: VoletDuCompte) => void; readonly onImporter: () => void;
+  readonly onOuvrir: (v: VoletDuCompte) => void; readonly onReleve: (e: Entree) => void;
 }) {
   const telephone = useTelephone();
   const { solde } = etat.tresorerie;
   const releve = faits.mouvementsBancaires.reduce<DateISO | null>((d, m) => (d === null || m.date > d ? m.date : d), null);
-  const questions = nombreDeQuestions(faits);
-  return (
-    <section className={`${t.carte} ${telephone ? '' : t.deux}`} aria-labelledby="sur-ton-compte">
-      <div>
-        <Titre id="sur-ton-compte" mono info={<InfoDuCompte releve={releve !== null} />}>Sur ton compte</Titre>
-        <button type="button" className={t.solde} aria-haspopup="dialog" onClick={() => onOuvrir('solde')}>
-          <span className={solde < 0 ? `${t.chiffre} ${t.negatif}` : t.chiffre}><Euro m={solde} /></span>{' '}
-          <span className={t.provenance}>{releve === null ? provenanceDuSolde(provenanceSoldeDe(faits), faits.soldeInitialAu, releve, aujourdhui) : `relevé du ${leJour(releve, aujourdhui)}`}</span>
-          <span className={t.horsEcran}>, à qui est cet argent</span>
-        </button>
-        <Parts etat={etat} base={base} aujourdhui={aujourdhui} onOuvrir={onOuvrir} />
-        {etat.foyerIncomplet !== null && <AlerteFoyerIncomplet manquants={etat.foyerIncomplet} />}
-        {telephone && (
-          <div className={t.boutons}>
-            {releve === null
-              ? <button type="button" className={`${t.bouton} ${t.vert}`} onClick={onImporter}>Importer un relevé</button>
-              : questions > 0 && (
-                <button type="button" className={`${t.bouton} ${t.vert}`} aria-haspopup="dialog" onClick={() => onOuvrir('questions')}>
-                  {combien(questions)}
-                </button>
-              )}
-            <button type="button" className={t.bouton} aria-haspopup="dialog" onClick={() => onOuvrir('mouvements')}>Mouvements</button>
-          </div>
-        )}
-      </div>
-      {!telephone && <Releve releve={releve !== null} onOuvrir={onOuvrir} onImporter={onImporter} />}
-    </section>
+  const compte = (
+    <>
+      <Titre id="sur-ton-compte" info={<InfoDuCompte releve={releve !== null} />}>Sur ton compte</Titre>
+      <button type="button" className={t.solde} aria-haspopup="dialog" onClick={() => onOuvrir('solde')}>
+        <span className={solde < 0 ? `${t.chiffre} ${t.negatif}` : t.chiffre}><Euro m={solde} /></span>{' '}
+        {/* La date du jour vit ici, à côté du montant qu'elle date : elle était en sous-titre de la page. */}
+        <span className={t.provenance}>le {leJour(aujourdhui, aujourdhui)}, {releve === null ? provenanceDuSolde(provenanceSoldeDe(faits), faits.soldeInitialAu, releve, aujourdhui) : `relevé du ${leJour(releve, aujourdhui)}`}</span>
+        <span className={t.horsEcran}>, à qui est cet argent</span>
+      </button>
+      <Parts etat={etat} base={base} aujourdhui={aujourdhui} onOuvrir={onOuvrir} />
+      {etat.foyerIncomplet !== null && <AlerteFoyerIncomplet manquants={etat.foyerIncomplet} />}
+    </>
   );
+  const ceQuIlDemande = <Releve faits={faits} aujourdhui={aujourdhui} telephone={telephone} onReleve={onReleve} />;
+  return telephone
+    ? (
+      <>
+        <section className={t.carte} aria-labelledby="sur-ton-compte">{compte}</section>
+        <section className={t.carte} aria-label="Ton relevé">{ceQuIlDemande}</section>
+      </>
+    )
+    : <section className={`${t.carte} ${t.deux}`} aria-labelledby="sur-ton-compte"><div>{compte}</div>{ceQuIlDemande}</section>;
 }
 
-export const combien = (n: number): string => `${n} question${n > 1 ? 's' : ''}`;
+const combien = (n: number): string => `${n} question${n > 1 ? 's' : ''}`;
+const mouvements = (n: number): string => `${n} mouvement${n > 1 ? 's' : ''}`;
+/** Ce que les questions pèsent, sans signe : un crédit et un débit inconnus ne s'annulent pas. */
+const aExpliquer = (l: readonly MouvementBancaire[]): number => l.filter(estATraiter).reduce((s, m) => s + Math.abs(m.montant), 0);
 
 function InfoDuCompte({ releve }: { readonly releve: boolean }) {
   return (
@@ -162,63 +159,63 @@ function Anneau({ parts, pourcent, onOuvrir }: {
    Le relevé : ce qu'il demande, puis ce qui est rapproché
    ───────────────────────────────────────────────────────────────────────── */
 
-function Releve({ releve, onOuvrir, onImporter }: {
-  readonly releve: boolean; readonly onOuvrir: (v: VoletDuCompte) => void; readonly onImporter: () => void;
+/**
+ * Les questions du relevé — les mêmes, dans le même ordre et du même nombre que
+ * le Pilote annonce (`questionsDuReleve`) —, puis les dernières lignes
+ * rapprochées : voir ce qui est relié, c'est savoir ce que la réponse deviendra.
+ */
+function Releve({ faits, aujourdhui, telephone, onReleve }: {
+  readonly faits: Faits; readonly aujourdhui: DateISO; readonly telephone: boolean; readonly onReleve: (e: Entree) => void;
 }) {
-  if (!releve) {
+  const [retenu, setRetenu] = useState<string | null>(null);
+  const [questionsOuvertes, setQuestionsOuvertes] = useState(true);
+  const [lignesOuvertes, setLignesOuvertes] = useState(!telephone);
+  const questions = nombreDeQuestions(faits);
+  const montrees = useMemo(() => questionsDuReleve(faits, new Date(), LIGNES), [faits]);
+  const enFace = useMemo(() => etatAchats(faits).echeancesEnFace, [faits]);
+  const ecritures = useMemo(() => new Map(ecrituresRapprochables(faits).map((e) => [e.id, e])), [faits]);
+  if (faits.mouvementsBancaires.length === 0) {
     return (
       <div>
         <p className={t.rien}>Aucun relevé importé&nbsp;: ton solde suit ce que tu notes. Avec ton relevé, FREEL relie chaque ligne à tes factures, à tes achats et à tes échéances.</p>
-        <button type="button" className={`${t.bouton} ${t.vert} ${t.pleineLargeur}`} onClick={onImporter}>Importer un relevé</button>
-        <button type="button" className={`${t.bouton} ${t.pleineLargeur}`} aria-haspopup="dialog" onClick={() => onOuvrir('mouvements')}>Mouvements du compte</button>
+        <button type="button" className={`${t.bouton} ${t.vert} ${t.pleineLargeur}`} aria-haspopup="dialog" onClick={() => onReleve('import')}>Importer un relevé</button>
+        <button type="button" className={`${t.bouton} ${t.pleineLargeur}`} aria-haspopup="dialog" onClick={() => onReleve('tout')}>Mouvements du compte</button>
       </div>
     );
   }
+  const an = aujourdhui.slice(0, 4);
+  const rapproches = faits.mouvementsBancaires.filter((m) => !estATraiter(m));
+  const cetteAnnee = rapproches.filter((m) => m.date.startsWith(an)).length;
+  const reste = questions - montrees.length;
   return (
     <div>
-      <Questions max={QUESTIONS} lignes={LIGNES} />
-      <button type="button" className={`${t.bouton} ${t.pleineLargeur}`} aria-haspopup="dialog" onClick={() => onOuvrir('mouvements')}>Tous les mouvements</button>
+      {questions > 0 && (
+        <Groupe titre="À toi de dire" ton="attention" note={combien(questions)} valeur={<Montant>{eurExact(aExpliquer(faits.mouvementsBancaires))}</Montant>}
+          ouvert={questionsOuvertes} onBasculer={() => setQuestionsOuvertes(!questionsOuvertes)}>
+          <ul className={t.lignes}>
+            {montrees.map(({ ligne }) => (
+              <LigneQuiAttend key={ligne.mouvement.id} ligne={ligne} echeance={enFace.get(ligne.mouvement.id) ?? null} compte={null} breve
+                onRepondu={(suite) => setRetenu(suite ?? 'Réponse enregistrée. Elle se reprend dans ton relevé.')} />
+            ))}
+          </ul>
+          {reste > 0 && <button type="button" className={t.lienVert} aria-haspopup="dialog" onClick={() => onReleve('questions')}>{reste === 1 ? 'Une autre question' : `${reste} autres questions`}&nbsp;›</button>}
+        </Groupe>
+      )}
+      <p className={t.retenu} role="status">{retenu}</p>
+      <Groupe titre="C’est rapproché" ton="sur" note={`${questions === 0 ? 'tout ton relevé, ' : ''}${mouvements(cetteAnnee)} en ${an}`}
+        ouvert={lignesOuvertes} onBasculer={() => setLignesOuvertes(!lignesOuvertes)}>
+        <ul className={t.lignes}>
+          {[...rapproches].sort((a, b) => b.date.localeCompare(a.date)).slice(0, LIGNES)
+            .map((m) => <LigneRapprochee key={m.id} m={m} faits={faits} ecriture={m.rapprocheAvec === null ? null : ecritures.get(m.rapprocheAvec) ?? null} />)}
+        </ul>
+        <button type="button" className={t.lienVert} aria-haspopup="dialog" onClick={() => onReleve('tout')}>Tout le relevé&nbsp;›</button>
+      </Groupe>
     </div>
   );
 }
 
-/**
- * Les questions du relevé — les mêmes, dans le même ordre et du même nombre que
- * le Pilote annonce (`questionsDuReleve`) —, puis des lignes rapprochées : voir
- * ce qui est relié, c'est savoir ce que la réponse deviendra.
- */
-export function Questions({ max, lignes }: { readonly max?: number; readonly lignes: number }) {
-  const faits = useFaits((e) => e.faits);
-  const [retenu, setRetenu] = useState<string | null>(null);
-  const questions = nombreDeQuestions(faits);
-  const montrees = useMemo(() => questionsDuReleve(faits, new Date(), max), [faits, max]);
-  const enFace = useMemo(() => etatAchats(faits).echeancesEnFace, [faits]);
-  const ecritures = useMemo(() => new Map(ecrituresRapprochables(faits).map((e) => [e.id, e])), [faits]);
-  const rapproches = faits.mouvementsBancaires.filter((m) => !estATraiter(m))
-    .sort((a, b) => b.date.localeCompare(a.date)).slice(0, Math.max(2, lignes - montrees.length));
-  const reste = questions - montrees.length;
-  return (
-    <>
-      <p className={t.tete} role="status">
-        {questions === 0
-          ? <span className={t.sur}><span aria-hidden="true">✓ </span>Tout ton relevé est rapproché</span>
-          : <><span><b className={t.attention}><span aria-hidden="true">◇ </span>{combien(questions)}</b> sur ton relevé</span> <small>le reste est rapproché</small></>}
-      </p>
-      <ul className={t.lignes}>
-        {montrees.map(({ ligne }) => (
-          <LigneQuiAttend key={ligne.mouvement.id} ligne={ligne} echeance={enFace.get(ligne.mouvement.id) ?? null} compte={null} compacte
-            onRepondu={(suite) => setRetenu(suite ?? 'Réponse enregistrée. Elle se reprend dans « Tous les mouvements ».')} />
-        ))}
-        {rapproches.map((m) => <LigneRapprochee key={m.id} m={m} faits={faits} ecriture={m.rapprocheAvec === null ? null : ecritures.get(m.rapprocheAvec) ?? null} />)}
-      </ul>
-      {reste > 0 && <a className={t.lienVert} href="#/tresorerie/releve">{reste === 1 ? 'Une autre question' : `${reste} autres questions`}&nbsp;›</a>}
-      <p className={t.retenu} role="status">{retenu}</p>
-    </>
-  );
-}
-
 /** Une ligne reliée : ce qu'elle a réglé, en ✓. */
-export function LigneRapprochee({ m, faits, ecriture }: {
+function LigneRapprochee({ m, faits, ecriture }: {
   readonly m: MouvementBancaire; readonly faits: Faits; readonly ecriture: EcritureRapprochable | null;
 }) {
   const dit = m.rapprocheAvec !== null

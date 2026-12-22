@@ -33,7 +33,9 @@ const ECRANS = [
   ['#/activite/analyse/versements', 'analyse-versements', 'h2:has-text("Ce qui entre et ce qui sort")'],
   ['#/activite/analyse/journees', 'analyse-journees', 'h2:has-text("en k€")'],
   ['#/activite/missions', 'missions', 'h2:has-text("Toutes les missions")'],
-  ['#/tresorerie', 'tresorerie', 'text=Mois par mois'],
+  // Le téléphone n'en montre qu'une vue à la fois (lot 101) : l'anneau, puis les barres.
+  ['#/tresorerie', 'tresorerie', 'h2:has-text("Sur ton compte")'],
+  ['#/tresorerie', 'tresorerie-par-mois', 'h2:has-text("Mois par mois")', 'Par mois'],
   ['#/obligations', 'obligations', null],
   ['#/synthese', 'synthese', 'h2:has-text("Sur deux ans")'],
   ['#/synthese/banque', 'synthese-banque', 'h3:has-text("Années fiscales")']
@@ -43,7 +45,7 @@ const GRAPHE = '[class*=graph],[class*=legende],[class*=frise],[class*=courbe],[
 /** Le calendrier du planning (légende, pinceau) n'est pas un graphique : lot 30. */
 const PLANNING = '[class*=legendeEntree],[data-hors-graphe],[class*=rond]';
 /** Les écrans dont un graphe en SVG doit être rendu : sinon la mesure est vide. */
-const MESURE_ATTENDUE = new Set(['analyse', 'missions', 'tresorerie', 'analyse-versements', 'analyse-journees']);
+const MESURE_ATTENDUE = new Set(['analyse', 'missions', 'tresorerie', 'tresorerie-par-mois', 'analyse-versements', 'analyse-journees']);
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json' };
 
 const serveur = createServer(async (q, r) => {
@@ -76,9 +78,10 @@ for (const theme of ['calme', 'nuit']) {
     };
   }, { t: theme, faits: JEU });
   const page = await contexte.newPage();
-  for (const [hash, nom, attendre] of ECRANS) {
+  for (const [hash, nom, attendre, bouton] of ECRANS) {
     await page.goto(base + hash, { waitUntil: 'networkidle' });
     await page.waitForSelector('h1:visible', { timeout: 10000 });
+    if (bouton) await page.getByRole('button', { name: bouton }).click();
     if (attendre) await page.waitForSelector(attendre, { timeout: 10000 });
     await page.waitForTimeout(800);
     const largeurs = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
