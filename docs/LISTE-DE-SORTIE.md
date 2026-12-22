@@ -168,18 +168,16 @@ lot 43 (la banque passe sous Trésorerie au lot 51).
 
 #### État de reprise (22/12, minuit) — à lire en premier par la session qui reprend
 
-**La pile, à fusionner dans l'ordre** : #428, #429, #430 (prêtes, le
-propriétaire le sait) ; #433 (lot 82, brouillon : **attend la réponse du
-propriétaire** ci-dessous) ; #434 (lot 83) et #435 (lot 84), brouillons empilés
-sur elle : ils sortent ensemble, CI vert, après la réponse et une relecture du
-conseiller. Plus rien ne se pousse sur `-lot79`, `-lot80` ni `-lot81`.
+**La pile, à fusionner dans l'ordre** : #428, #429 et #430 sont fusionnées
+(22/12) ; #433 (lot 82), #434 (lot 83), #435 (lot 84) sont prêtes, relues par
+le conseiller ; puis #431 (l'Analyse) et #436 (le Pilote), chacune dans sa
+session. Plus rien ne se pousse sur `-lot79` à `-lot83`.
 
-**Question posée au propriétaire, sans réponse** : le Pilote écrit « Tu peux te
-verser jusqu'à 5 750 € ce mois-ci » juste au-dessus de « À toi sur la facture
-reçue » — deux montants pour le même mois. Proposé : « Tout ton compte permet
-jusqu'à 5 750 €, en gardant ta trésorerie de sécurité de 8 000 € »
-(`Pilote.heros.tsx`). Sa réponse se code sur `-lot82`, se reporte sur les
-branches au-dessus, et libère #433. Elle lui est déjà posée : ne pas la reposer.
+**Question close le 22/12** : « Tu peux te verser jusqu'à… » au-dessus de « À toi
+sur la facture reçue ». Le propriétaire a validé, dans un autre fil, une planche
+du Pilote à un seul montant, mot pour mot : « ok je valide en l'etat. tu peux
+coder et implementer » (décision 43). #436 retire la phrase : rien à coder sur
+`-lot82`.
 
 **Reçu du propriétaire le 21/12** : « Construire la planche »
 (`mouvements.html`, telle que dessinée). Les captures du lot 84 lui ont été
@@ -194,8 +192,8 @@ Le schéma 41 est laissé à #431.
    La courbe prévu / encaissé (planche, 5) est retirée par le propriétaire ; le
    cumul du chiffre d'affaires, attendu compris, la remplace.
 1. ✅ **L'Analyse en trois onglets** (lot 85, décision 42).
-   **Reste** : la règle du « i » (une explication par carte, au clic) sur les
-   autres écrans de l'application, dans un lot à part.
+   La règle du « i » (une explication par carte, au clic) sur les autres écrans
+   est le lot 86 (#438).
 2. ✅ **L'alerte de suite de numérotation** pour les factures émises ailleurs :
    rien ne manque, ligne fermée. Le livre compte la facture d'un autre logiciel
    dans la suite, signale les numéros absents et les doublons
@@ -273,7 +271,7 @@ composant quand on y répond : un test la reprend par son libellé.
 |---|---|
 | **« À toi sur la facture reçue »** au Pilote : le reçu TTC, moins le dû avec la facture, plus le dû sans elle. Le mois en cours seulement ; ni les dépenses ni les versements n'y entrent. Deux factures se comptent dans l'ordre de réception. Foyer incomplet : elle s'abstient | ✅ testé ; les nombres de la planche au centime |
 | Le compte ne suit pas : dit à côté, sans changer le chiffre, dès que le disponible est sous la part (et pas seulement sous zéro : un disponible de 1 000 € ne couvre pas 3 957 €) | ✅ testé |
-| **Question au propriétaire** : le héros écrit « Tu peux te verser jusqu'à 5 750 € ce mois-ci » juste au-dessus. Deux montants pour « ce mois-ci » : garder cette phrase, ou la reformuler ? | ◻ attend sa réponse |
+| **Question au propriétaire** : le héros écrit « Tu peux te verser jusqu'à 5 750 € ce mois-ci » juste au-dessus. Deux montants pour « ce mois-ci » : garder cette phrase, ou la reformuler ? | ✅ close le 22/12 : la planche validée (décision 43, #436) ne garde qu'un montant |
 
 ### Lot 81 — Un mouvement du compte ne compte qu'une fois (21/12)
 
