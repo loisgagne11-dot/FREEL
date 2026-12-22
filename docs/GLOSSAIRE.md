@@ -47,7 +47,7 @@ porte pas.
 | **À payer ce mois-ci** | La part du dû qui tombe d'ici la fin du mois, retards compris : la tête de la colonne du flux du mois (lot 79). Ce qui est déjà payé dans le mois se dit à côté, « déjà payé ». |
 | **À payer plus tard** | Ce qui se paie après le mois : la somme de deux lignes du flux, « Échéances des mois suivants » (déjà saisies) et « À payer plus tard, sur tes encaissements » (les charges des encaissements pas encore déclarés, pas encore appelées). |
 | **Disponible** | Solde − dû. |
-| **À toi** | Au Pilote et à la Trésorerie, le disponible : ton bénéfice net accumulé et pas encore versé, trésorerie de sécurité comprise. Un seul nom dans l'anneau, le graphe et leurs détails. |
+| **À toi** | Au Pilote, à la Trésorerie et dans Synthèse › Ton activité, le disponible : ton bénéfice net accumulé et pas encore versé, trésorerie de sécurité comprise. Un seul nom dans l'anneau, le graphe et leurs détails. |
 | **Provisionné, provisions** | Au Pilote (« provisionné » seulement) et à la Trésorerie, le dû, part par part : impôt, URSSAF (formation comprise), TVA, CFE. Ce qui est déjà sur le compte et n'est pas à toi. |
 | **Écart de provisions** | Ce que les provisions ont pris ou rendu dans un mois sans nouvel encaissement : un montant payé différent du montant prévu, un taux d'impôt qui bouge. |
 | **Point le plus bas** | Le jour où « à toi » est au plus bas dans ce qui reste de l'année choisie. |
@@ -72,9 +72,10 @@ porte pas.
 
 | Terme | Ce qu'il compte |
 |---|---|
-| **Carnet de commandes** | Les missions signées : leurs jours restant à produire et ce qu'ils facturent. Une mission sans date de fin ni volume ne se compte pas, et l'écran le dit. |
+| **Carnet de commandes** | Les missions signées : leurs jours restant à produire et ce qu'ils facturent. Une mission sans date de fin ni volume compte ses jours à venir au planning, douze mois au plus ; sans planning non plus, elle ne se compte pas, et l'écran le dit. Un seul calcul, `etatDuCarnet`, pour Activité › Missions et la Synthèse. |
 | **TJM** | Le tarif journalier d'une mission, hors taxes. |
 | **TJM moyen** | Le CA au planning de l'année ÷ ses jours au planning : une moyenne **pondérée par les jours**. Sans planning, la moyenne simple des tarifs signés, et la source le dit. |
+| **Seuil de CA** | Le plafond de recettes du régime micro, prorata compris l'année de création. « Plafond micro » dans le dossier de financement, le rapport PDF et les Réglages, sous son nom réglementaire. |
 | **Marge sous le plafond** | Le plafond − le CA projeté au 31/12 (« marge prévue ») ; l'écart avec l'encaissé à ce jour se dit dessous, nommé. |
 | **Facturé, payé (Factures)** | Hors taxes, les factures émises dans la période choisie, brouillons et annulées exclus ; payé, la part de ces factures dont l'argent est arrivé, même si elles demandent encore un geste. |
 | **À encaisser / attendu** | « À encaisser » : toutes les factures envoyées non payées, HT. « Attendu d'ici le 31 décembre » : la part qui arrive avant la fin de l'année, à l'échéance de chaque client. |
@@ -123,7 +124,7 @@ le dit : les deux totaux diffèrent de la TVA récupérée.
 | résultat net (avant ou après impôt) | bénéfice avant impôt, puis bénéfice après impôt | décision 38 |
 | Formation, formation professionnelle (la part du CA) | CFP | décision 38 |
 | versable, hors de l'Analyse | tu peux te verser | règle des cinq mots ; revenu à l'Analyse le 22/12, « moyenne versable par mois » (décision 42) ; au Pilote, « encore à te verser » |
-| « disponible » et « dû » (Pilote, Trésorerie) | à toi, provisionné | un seul nom par notion, dessin du 22/12 |
+| « disponible » et « dû » (Pilote, Trésorerie, Synthèse › Ton activité) | à toi, provisionné | un seul nom par notion, dessin du 22/12 |
 | provisions (hors de la Trésorerie), reste à sortir, hors provisions | dû | règle des cinq mots (le rapport PDF garde « Reste à sortir » dans ses obligations, décision 31) |
 | matelas | trésorerie de sécurité | règle des cinq mots |
 

@@ -1,6 +1,7 @@
 import { type ReactNode, useMemo } from 'react';
 import type { Faits } from '../../state/schema';
 import { dateDuJour } from '../../state/selecteurs';
+import { beneficeNetDeLAnnee } from '../../state/selecteurs.analyse';
 import { type MoisDuCompte, CLES_PARTS, NOM_PART } from '../../state/selecteurs.moisParMois';
 import { etatPilote } from '../../state/selecteurs.pilote';
 import { facturesRecuesDuMois } from '../../state/selecteurs.factureRecue';
@@ -102,10 +103,11 @@ function Solde({ faits }: { readonly faits: Faits }) {
 function AToi({ faits, connus }: { readonly faits: Faits; readonly connus: readonly (MoisDuCompte | null)[] }) {
   const { tresorerie } = useMemo(() => etatPilote(faits), [faits]);
   const annee = Number(dateDuJour().slice(0, 4));
+  const benefice = useMemo(() => { const b = beneficeNetDeLAnnee(faits, annee); return b.statut === 'refuse' ? null : b.valeur.composition.benefice; }, [faits, annee]);
   return (
     <>
       <Nombre><Euro m={tresorerie.dispo} /></Nombre>
-      <ul className={t.compte}>{compositionAToi(connus, annee).map((l) => <L key={l.nom} nom={l.nom} montant={l.montant} {...noteDe(l)} />)}</ul>
+      <ul className={t.compte}>{compositionAToi(connus, annee, benefice).map((l) => <L key={l.nom} nom={l.nom} montant={l.montant} {...noteDe(l)} />)}</ul>
       <Versable aToi={tresorerie.dispo} reserve={faits.reserve} versable={tresorerie.versable} />
     </>
   );

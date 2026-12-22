@@ -209,10 +209,10 @@ function Tuiles({ etat }: { readonly etat: EtatDuCarnet }) {
         explication={carnet.signees === 0
           ? 'Aucune mission signée.'
           : toutSansFin
-            ? `Ni date de fin ni volume : ${carnet.signees > 1 ? 'leurs' : 'ses'} jours ne se comptent pas.`
+            ? 'Ni date de fin, ni volume, ni jour au planning.'
             : (
               <>
-                <Montant>{eur(carnet.euros)}</Montant> qu’il te reste à produire
+                <Montant>{eur(carnet.euros)}</Montant> qu’il te reste à produire{visibilite.type === 'sans_fin' && <>, d’après ton planning</>}
                 {carnet.sansFinFixee.length > 0 && <>, hors {enumeration(carnet.sansFinFixee)} (sans date de fin)</>}
                 {carnet.sansTarif.length > 0 && <>, {enumeration(carnet.sansTarif)} sans tarif</>}
               </>

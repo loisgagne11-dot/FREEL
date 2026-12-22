@@ -2,16 +2,13 @@
  * Les missions en cours et leur planning, pour les deux vues de la Synthèse.
  *
  * « Ton activité » disait « Carnet de commandes : 0 j · 0 € » pendant que la
- * version banque en comptait 115 : la première lisait le carnet signé, qui
- * écarte une mission sans date de fin, la seconde le planning. Une source pour
- * les deux, ici ; à part, parce que l'une n'a pas à charger l'autre.
+ * version banque en comptait 115. Une source pour les deux, le carnet de
+ * l'onglet Missions, lue ici ; à part, parce que l'une n'a pas à charger l'autre.
  */
 import { echeanceEnCours } from '../domain/calculs/carnetDeCommandes';
-import { decalerMois } from '../domain/calculs/periode';
 import { tarifALaDate } from '../domain/calculs/planification';
-import { type DateISO, type Euros, type Mois, euros } from '../domain/types';
+import { type DateISO, type Euros, type Mois } from '../domain/types';
 import type { Faits } from './schema';
-import { realiseEtEncaisse } from './selecteurs.analyse';
 import { type EtatDuCarnet, etatDuCarnet } from './selecteurs.carnet';
 
 /** Les mois RÉVOLUS depuis `debut` : au 15 décembre 2026, une activité née le 1ᵉʳ avril 2025 a vingt mois, pas vingt et un. */
@@ -32,12 +29,11 @@ export interface MissionBanque {
 }
 
 export interface PlanningBanque {
-  /** Du mois courant au dernier mois qui a des jours au planning. */
-  readonly du: Mois;
+  /** Le dernier mois qui a des jours au planning ; `null` sans aucun. */
   readonly jusquA: Mois | null;
-  /** Les jours au planning des missions signées : la rangée de l'onglet Missions. */
+  /** Ce qui reste à produire : le carnet de l'onglet Missions. */
   readonly jours: number;
-  /** Leur valeur hors taxes : le réalisé prévu de l'Analyse, mois par mois. */
+  /** Sa valeur hors taxes, au tarif de chaque jour. */
   readonly montant: Euros;
 }
 
@@ -72,26 +68,14 @@ export function missionsEnCours(faits: Faits, aujourdhui: DateISO): readonly Mis
 }
 
 /**
- * Les jours au planning des douze prochains mois, et ce qu'ils valent.
+ * Le carnet de l'onglet Missions, et le dernier mois que le planning remplit.
  *
- * Le carnet signé de la Synthèse écarte une mission sans date de fin : son
- * reste ne se compte pas, et la carte disait « 0 j · 0 € » pendant que le
- * planning portait ≈ 115 jours de décembre à juin. Ici, on lit le planning
- * lui-même — la rangée « jours signés » de l'onglet Missions, et le réalisé
- * prévu de l'Analyse pour les mêmes mois : deux lecteurs d'un même planning,
- * aucun compte à part.
+ * Cette page refaisait son propre compte, du 1ᵉʳ du mois : 115 jours dont neuf
+ * déjà faits, quand Missions ne compte que ce qui reste à produire ; et zéro
+ * pour un volume commandé pas encore posé. Un nom, un calcul (invariant n°4).
  */
-export function planningDe(faits: Faits, m0: Mois, maintenant: Date, carnet: EtatDuCarnet = etatDuCarnet(faits, maintenant)): PlanningBanque {
-  const fin = decalerMois(m0, 11);
-  const realise = realiseEtEncaisse(faits, maintenant, { du: m0, au: fin }).mois;
-  let jours = 0;
-  let jusquA: Mois | null = null;
-  for (let i = 0; i < carnet.mois.length; i += 1) {
-    const m = carnet.mois[i];
-    const j = carnet.joursSignes[i] ?? null;
-    if (m !== undefined && j !== null && j > 0) { jours += j; jusquA = m; }
-  }
-  const borne = jusquA;
-  const montant = borne === null ? 0 : realise.filter((m) => m.mois <= borne).reduce((t, m) => t + m.realise, 0);
-  return { du: m0, jusquA: borne, jours, montant: euros(montant) };
+export function planningDe(faits: Faits, maintenant: Date, carnet: EtatDuCarnet = etatDuCarnet(faits, maintenant)): PlanningBanque {
+  const { jours, euros: montant } = carnet.carnet;
+  const jusquA = jours <= 0 ? null : carnet.mois.filter((_, i) => (carnet.joursSignes[i] ?? 0) > 0).at(-1) ?? null;
+  return { jusquA, jours, montant };
 }

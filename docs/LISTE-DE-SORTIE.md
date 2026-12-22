@@ -330,7 +330,7 @@ composant quand on y répond : un test la reprend par son libellé.
 | « Répondre » du Pilote ouvre les questions seules (`#/tresorerie/questions`), au lieu du relevé entier où l'import passe avant elles | ✅ testé |
 | « Redevable de la TVA depuis le… » passe dans le dossier de TVA d'Obligations (`Obligations.redevabilite.tsx`) | ✅ |
 | Retirés : cascade, « Ce qui est dû », versement tenable et sa courbe, flux du mois, trois mois passés, seuils, carte Banque | ✅ validé le 22/12 |
-| **À trancher** : le délai pour retrouver une mission compte la trésorerie de sécurité comme dépensable (choix proposé, pas confirmé) | ⬜ |
+| Le délai pour retrouver une mission compte la trésorerie de sécurité comme dépensable | ✅ tranché par le propriétaire le 23/12 : « on garde » |
 | Un paiement URSSAF rattaché à sa période sort aussi de la composition de l'URSSAF, avec Obligations (#439) | ✅ testé |
 | **Reste** : des fonctions de calcul que plus aucun écran ne lit (`projectionAnnuelle`, `compositionDe`, `enveloppesDeProvision`, `enKiloEuros`), encore testées ; à retirer avec leurs tests | ⬜ |
 | **Reste** : la CFE de l'an prochain n'est pas dans la projection, son avis n'existe pas encore ; le « i » du graphe le dit | ⬜ |
@@ -372,13 +372,24 @@ composant quand on y répond : un test la reprend par son libellé.
 | **Deux vues, une adresse chacune** : « Ton activité » (`#/synthese`) et « Emprunter » (`#/synthese/emprunter`, quatre onglets). L'ancienne `#/synthese/banque` y mène | ✅ testé |
 | **Le revenu retenu divisait par douze une année de neuf mois** : 1 518 € par mois, que personne n'avait gagné. Il divise par les mois d'activité : 3 303 € depuis le début, ou 2 024 € sur le seul avis reçu | ✅ testé |
 | **L'ancienneté comptait le mois entamé** : 21 mois au 15 décembre pour un début au 1ᵉʳ avril 2025, 20 révolus | ✅ testé |
-| **Le carnet disait « 0 j · 0 € » pour une mission sans date de fin** : il lit le planning, 115 jours et 57 190 €, le même nombre sur les deux vues | ✅ testé |
+| **Le carnet disait « 0 j · 0 € » pour une mission sans date de fin** : il lit le planning, le même nombre sur les deux vues (106 jours et 52 870 € depuis le lot 103 : les jours déjà faits n'y sont plus) | ✅ testé |
 | **« Avant le 31 octobre » en décembre** : une déclaration dont la date est passée se dit en retard | ✅ testé |
 | **Le prévisionnel de l'année suivante** : rythme des missions, moins les congés de Réglages, encaissé au délai du client, puis charges et impôt par les calculs de l'année en cours. Une mission s'arrête à sa date de fin | ✅ testé ; appliqué à l'année en cours, il retombe sur la projection du Pilote |
 | **Le projet** : du prix au prêt, à la mensualité et au taux d'endettement, sur la règle du HCSF | ✅ testé |
 | **Le PDF** : trois pages A4, à l'impersonnel, quel que soit l'onglet ouvert | ✅ testé, relu imprimé |
 | **Aucune fonction perdue** : chaque nombre de l'ancienne page et de la version banque comparé avant de coder (`AUDIT-ANCIENNE-VS-NOUVELLE.md`) | ✅ |
 | **Le projet et le foyer s'enregistrent** (`projetImmobilier`, schéma 44), demandé le 22/12 : « synthese : enregistrer ». Seul ce qui a été changé est écrit : un taux de départ jamais touché suit le barème | ✅ testé, rouverture et fichier fabriqué compris |
+
+### Lot 103 — Le contrôle final, les onze pages réunies (23/12)
+
+| Constat | État |
+|---|---|
+| **« Carnet de commandes » disait deux choses** : « ses jours ne se comptent pas » à Activité › Missions, 115 jours et 57 190 € à la Synthèse, dont neuf jours déjà faits. Un seul calcul : 106 jours, 52 870 €, ce qui reste à produire | ✅ testé |
+| **« Bénéfice net depuis janvier, le même que dans l'Analyse »** en différait de la CFE (214 € au jeu d'essai), de l'avis à son paiement | ✅ testé, à sept dates |
+| Synthèse › Ton activité : « Trésorerie disponible » et « Charges dues » deviennent « À toi sur ton compte » et « Provisionné », « Plafond micro » devient « Seuil de CA », comme au Pilote, à la Trésorerie et à l'Analyse | ✅ |
+| Fonctions clés rejouées dans un navigateur, les onze pages réunies ; aucune écriture du magasin perdue depuis le matin du 22/12 | ✅ |
+| Sauvegarde du schéma 41 ouverte au 44 : aucun fait changé. Un appareil resté au 41 devant un compte au 44 n'envoie rien, garde sa saisie et demande de recharger | ✅ constaté en navigateur |
+| « Pas encore versé de novembre » : 421 € au Pilote, 422 € à soustraire à l'Analyse. Arrondi voulu (lot 82) : chaque part du Pilote est à l'euro pour que la soustraction tombe juste | gardé |
 
 ### Lot 100 — Les fonctions clés et l'accord des montants (demande du propriétaire, 22/12)
 

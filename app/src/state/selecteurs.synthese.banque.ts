@@ -347,7 +347,7 @@ export function syntheseBanque(faits: Faits, maintenant: Date = new Date()): Syn
     tauxEffort: tauxEffortHcsf(m0),
     dureeMax: dureeMaxHcsf(m0),
     missions: missionsEnCours(faits, aujourdhui),
-    planning: planningDe(faits, m0, maintenant),
+    planning: planningDe(faits, maintenant),
     clients: actif ? clientsDe(faits, premier, m0, maintenant) : { premier: null, nombre: 0, delaiMedian: null, aEncaisser: euros(0), enRetard: euros(0) },
     comptes: comptesDe(faits, maintenant),
     regime: regimeDe(faits, projete.statut === 'refuse' ? 0 : projete.valeur.composition.encaisse, prevu, annee),

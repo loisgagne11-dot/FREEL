@@ -2047,6 +2047,17 @@ revenu retenu et la mensualité.
 | CA et bénéfice net de chaque mois | Bénéfice seul, sur deux ans | Les deux, du réalisé au prévisionnel, avec une moyenne par année et l'unité dans le cadre | `moisDesExercices` |
 | Prêt, mensualité, endettement, capacité d'emprunt | Capital et budget | Du prix à l'endettement | `calculs/financement` |
 
+## Lot 103 — Le contrôle final (23/12)
+
+| Nombre lu | Avant | Après | Source |
+|---|---|---|---|
+| Carnet de commandes, Missions | « 1 mission », jours non comptés | 106 jours, 52 870 € | `etatDuCarnet` |
+| Carnet de commandes, Synthèse (deux vues, PDF) | 115 jours, 57 190 € | 106 jours, 52 870 € | `etatDuCarnet`, par `planningDe` |
+| Bénéfice net depuis janvier, détail d'« à toi » | la somme des mois, CFE répartie dès l'avis | celui de l'Analyse, l'écart dit en écart de provisions | `beneficeNetDeLAnnee` |
+
+`src/integration/accord-des-ecrans.test.ts` compare ces montants, et « à toi »,
+provisionné, encaissé, projeté, à encaisser, d'une page à l'autre à sept dates.
+
 ## Lot 100 — L'accord des montants entre écrans (22/12)
 
 | Nombre lu | Avant | Après | Source unique |

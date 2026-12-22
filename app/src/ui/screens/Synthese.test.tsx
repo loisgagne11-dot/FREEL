@@ -101,12 +101,12 @@ describe('« Ton activité », sur la démonstration au 10 juin', () => {
   });
 
   /* Le même stock que le héros du Pilote : deux nombres auraient fait chercher lequel croire. */
-  it('porte en trésorerie disponible le disponible du Pilote', async () => {
+  it('porte sous « à toi » le même montant que le Pilote', async () => {
     const { etatPilote } = await import('../../state/selecteurs.pilote');
     const dispo = etatPilote(DEMO, DEMO.echeances, new Date('2026-06-10T09:00:00Z')).tresorerie.dispo;
     render(<Synthese />);
-    expect(partie('Trésorerie disponible').replace(/\s/gu, '')).toContain(`${Math.round(dispo)}€`);
-    expect(partie('Trésorerie disponible')).toMatch(/Tu peux te verser \d+(,\d+)? mois de ton besoin/u);
+    expect(partie('À toi sur ton compte').replace(/\s/gu, '')).toContain(`${Math.round(dispo)}€`);
+    expect(partie('À toi sur ton compte')).toMatch(/Tu peux te verser \d+(,\d+)? mois de ton besoin/u);
   });
 
   it('imprime par le navigateur, parties repliées ouvertes le temps du papier', () => {
@@ -154,9 +154,9 @@ describe('« Ton activité » du jeu d’essai au 15 décembre', () => {
 
   /* Audit du 19/12 : « Seuil de TVA · 193 % ». Passé la franchise, la jauge pleine ne mesure plus rien. */
   it('dit depuis quand la TVA est due au lieu d’une jauge au-delà de 100 %', () => {
-    expect(partie('Plafond micro')).toMatch(/87 %≈ 95 % au 31 décembre, sans dépassement/u);
-    expect(partie('Plafond micro')).toMatch(/TVAdue depuis le 26 juin 2026/u);
-    expect(partie('Plafond micro')).not.toMatch(/Franchise/u);
+    expect(partie('Seuil de CA')).toMatch(/87 %≈ 95 % au 31 décembre, sans dépassement/u);
+    expect(partie('Seuil de CA')).toMatch(/TVAdue depuis le 26 juin 2026/u);
+    expect(partie('Seuil de CA')).not.toMatch(/Franchise/u);
   });
 
   /* La carte d'avant disait « avant le 31 octobre » en décembre, comme si l'échéance était devant. */
@@ -166,7 +166,7 @@ describe('« Ton activité » du jeu d’essai au 15 décembre', () => {
   });
 
   it('compte au carnet les jours du planning d’une mission sans fin', () => {
-    expect(partie('Carnet de commandes')).toMatch(/57 190 €115 jours au planning, jusqu’en juin 2027/u);
+    expect(partie('Carnet de commandes')).toMatch(/52 870 €106 jours à produire, jusqu’en juin 2027/u);
   });
 });
 

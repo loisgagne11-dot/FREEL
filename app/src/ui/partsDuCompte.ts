@@ -57,18 +57,28 @@ const sommeDe = (l: readonly LigneDePart[]): number => l.reduce((t, x) => t + x.
 export const enRetard = (duDate: readonly { readonly nature: string; readonly le: DateISO; readonly montant: number }[], cle: ClePart, aujourdhui: DateISO): boolean =>
   duDate.some((s) => (s.nature === 'cfp' ? 'urssaf' : s.nature) === cle && s.le < aujourdhui && s.montant >= 0.5);
 
-/** « À toi » : ce qui était gardé avant l'année, ce qu'elle a rapporté, ce que tu t'es versé. */
-export function compositionAToi(connus: readonly (MoisDuCompte | null)[], annee: number): readonly LigneDePart[] {
+/**
+ * « À toi » : ce qui était gardé avant l'année, ce qu'elle a rapporté, ce que tu t'es versé.
+ *
+ * Le bénéfice de l'année est `benefice`, celui de l'Analyse : la somme des mois
+ * répartit la CFE dès son avis saisi, l'Analyse la compte au mois où elle est
+ * due. De l'avis au paiement, la ligne « le même que dans l'Analyse » en
+ * différait de 214 €. L'écart se dit donc en écart de provisions. Une année
+ * connue en partie garde la somme de ses mois, sans se réclamer de l'Analyse.
+ */
+export function compositionAToi(connus: readonly (MoisDuCompte | null)[], annee: number, benefice: number | null): readonly LigneDePart[] {
   const mois = connus.filter((m): m is MoisDuCompte => m !== null);
   const premier = mois[0];
   if (premier === undefined) return [];
   const total = (lire: (m: MoisDuCompte) => number): number => mois.reduce((t, m) => t + lire(m), 0);
+  const desMois = total((m) => m.gagne);
+  const deLAnalyse = premier.mois.endsWith('-01') ? benefice : null;
   const depuis = moisLong(premier.mois).toLowerCase().replace(/ \d{4}$/u, '');
   return grand([
     { nom: premier.mois.endsWith('-01') ? `Gardé avant ${annee}` : `Gardé avant ${depuis}`, montant: premier.avant },
-    { nom: `Bénéfice net depuis ${depuis}`, note: 'le même que dans l’Analyse', montant: total((m) => m.gagne) },
+    { nom: `Bénéfice net depuis ${depuis}`, montant: deLAnalyse ?? desMois, ...(deLAnalyse === null ? {} : { note: 'le même que dans l’Analyse' }) },
     { nom: 'Versé à toi', note: 'hors virements pour l’impôt', montant: -total((m) => m.verse) },
-    { nom: 'Écarts de provisions', note: 'ce que les montants payés et les taux ont changé', montant: total((m) => m.ecart) }
+    { nom: 'Écarts de provisions', note: 'ce que les montants payés et les taux ont changé', montant: total((m) => m.ecart) + desMois - (deLAnalyse ?? desMois) }
   ]);
 }
 
