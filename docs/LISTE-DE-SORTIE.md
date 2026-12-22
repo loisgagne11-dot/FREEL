@@ -70,7 +70,7 @@ Légende : ✅ fait · ◐ partiel · ⬜ pas fait.
 | 49 | Obligations en trois vues, une à la fois | ✅ validée le 22/12, mot pour mot : « ok pour tout, tu peux tout coder mais jujste avant, fais une vérification qu'il n'y ait pas de perte de fonction ». Ses remarques, toutes dessinées : une vue à la fois ; « trouve un autre visuel, ca fait tres IA ca » (ni cadre à liseré, ni pastille, ni ronds reliés, l'état en mots) ; « sans redondance » ; « au lieu dun agenda, essai de faire une roadmap », cinq mois au téléphone, le mois en cours au centre. Planche `obligations-trois-vues.html`, qui remplace celle de la décision 45 | Lot 93 |
 | 50 | Simulateurs, un simulateur à la fois | ✅ validée le 22/12, mot pour mot : « ok pour tout, tu peux tout coder mais jujste avant, fais une vérification qu'il n'y ait pas de perte de fonction ». Ses remarques, toutes dessinées : « des toggles avec chaque simulateur » ; l'impôt « comme avant », rempli d'après la prévision, « dans les tranches et la somme finale » ; « combien de CA à générer il me reste avant d'arriver à la tranche d'impot du dessus » ; « indique le taux moyen aussi » ; le versement libératoire : « si t'es eligible tu le prends, sinon non ». Et pour la CFE : « applique juste les regles en vigueur en prenant en compte les informations de la société », siège et année de création | Lot 94 |
 | 51 | La page Clients : une liste et une fiche | ✅ planche validée le 22/12, mot pour mot : « ok pour tout, tu peux tout coder mais jujste avant, fais une vérification qu'il n'y ait pas de perte de fonction ». Avec elle : l'année à côté du titre, les clients sans facture de l'année repliés, le retard jugé à l'échéance de la facture et non plus au délai habituel du client | Lot 96 |
-| 57 | Le Planning et le Compte rendu | ✅ planche `planning.html` validée le 22/12, mot pour mot : « ok pour tout, tu peux tout coder mais jujste avant, fais une vérification qu'il n'y ait pas de perte de fonction ». Ses remarques, toutes dessinées : deux missions la même semaine ou la même journée ; « remet les indicateurs utiles » ; le compte rendu généré depuis le Planning. **On choisit les jours, puis ce qu'on en fait** : remplace le pinceau de la décision 37 | Lot 98 |
+| 58 | Le Planning et le Compte rendu | ✅ planche `planning.html` validée le 22/12, mot pour mot : « ok pour tout, tu peux tout coder mais jujste avant, fais une vérification qu'il n'y ait pas de perte de fonction ». Ses remarques, toutes dessinées : deux missions la même semaine ou la même journée ; « remet les indicateurs utiles » ; le compte rendu généré depuis le Planning. **On choisit les jours, puis ce qu'on en fait** : remplace le pinceau de la décision 37 | Lot 98 |
 | 35 | Version banque de la Synthèse | ✅ demandée le 19/12 dans la conversation de l'audit de la Synthèse (dossier pour une banque) : « tu peux le faire toi-même ? », « mettre à jour mon appli directement ? ». Lu comme : coder la version banque d'après la maquette de l'audit, en PR à fusionner par le propriétaire (règle 6). Il demande aussi de s'inspirer d'une autre application de budget qu'il utilise : le panneau « Avant de l'envoyer » en reprend la liste « à traiter avant d'envoyer » ; le reste des idées est rangé dans l'audit, à dessiner avant tout code | Lot 72 |
 
 ## Dates officielles relevées (11/11/2026)
@@ -343,7 +343,7 @@ Mot pour mot : « je tiens a ce que les fonctions les plus important [...] n'aie
 | La pastille de l'onglet ne compte plus que les lignes à classer ; le retard d'une facture se dit sur sa ligne | ✅ |
 | Choix à confirmer par le propriétaire : un seul nombre de congés pour toutes les années ; la projection reste celle du planning | ◻ |
 
-### Lot 98 — Le Planning et le Compte rendu (décision 57, #449)
+### Lot 98 — Le Planning et le Compte rendu (décision 58, #449)
 
 | Ligne | État |
 |---|---|
@@ -381,6 +381,19 @@ Mot pour mot : « je tiens a ce que les fonctions les plus important [...] n'aie
 | À refaire chaque année : `node scripts/generer-cfe.mjs <dossier>`, à la parution des taux et des délibérations | ◻ |
 | Reste : le barème des revenus de 2026, à entrer dans `bareme/impot.ts` quand la loi de finances pour 2027 sera au Journal officiel. D'ici là l'écran dit « barème 2025, le dernier publié » | ⬜ |
 | Vu et laissé : la bascule « ‹ 2026 › » existe deux fois, ici (`PasAnnee`) et à la Trésorerie (`Tresorerie.pieces`), que son fil reprend en ce moment : à réunir après lui | ◻ |
+
+### Pilote, deuxième dessin (validé le 22/12, « ok pour tout, tu peux tout coder »)
+
+| Ligne | État |
+|---|---|
+| **Ce qui reste à te verser en tête**, la part entière en morceaux sur la barre | ✅ testé |
+| **Rien reçu dans le mois** : ta part du prochain paiement, et le reste du mois d'avant avec son bouton | ✅ testé |
+| **« À faire » en trois groupes comptés**, sans cadre gris | ✅ testé |
+| **Une échéance dont le débit attend au relevé** se vérifie, elle ne se paie pas | ✅ testé |
+| **Le même verdict du seuil** au bureau et au téléphone | ✅ testé |
+| **Rien de perdu** : page précédente et dessin comparés fonction par fonction avant de coder | ✅ |
+| Le conseiller du projet n'est pas accessible depuis ce fil : relecture faite par l'auteur, captures et mutations à l'appui | ◻ |
+
 
 ### Lot 91 — Analyse : impôts et cotisations, prévu, payé, anomalies (décision 47)
 

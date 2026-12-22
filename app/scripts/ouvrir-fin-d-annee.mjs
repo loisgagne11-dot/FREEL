@@ -12,7 +12,7 @@ export async function ouvrirFinDAnnee(page) {
   const cadre = telephone ? '[role="dialog"] ' : '';
   try {
     if (telephone) {
-      await page.locator('button[aria-haspopup="dialog"]:has-text("Les ")').first().click({ timeout: 10000 });
+      await page.locator('button[aria-haspopup="dialog"]:has-text("À faire")').first().click({ timeout: 10000 });
     }
     const bouton = page.locator(`${cadre}li:has-text("Avant le 31 décembre") button`).first();
     await bouton.waitFor({ state: 'attached', timeout: 10000 });

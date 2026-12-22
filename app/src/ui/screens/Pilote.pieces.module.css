@@ -27,28 +27,41 @@
 .phrase + .phrase { margin-top: 8px; }
 .phrase b { color: var(--text); }
 
-.barre { display: flex; gap: 3px; height: 12px; }
-.barre i { display: block; height: 100%; min-width: 4px; border-radius: 6px; }
+.barre { display: flex; gap: 3px; height: var(--barre, 12px); }
+.barre i { display: block; height: 100%; min-width: 4px; border-radius: 5px; }
 .toi { background: var(--green); }
 .impot { background: var(--c-impot); }
 .urssaf { background: var(--c-urssaf); }
 .tva { background: var(--c-tva); }
 .cfe { background: var(--c-cfe); }
 .attendu { background: var(--bar-soft); }
-.marge { background: var(--amber); }
+.marge { border: 1.5px dashed var(--muted-2); }
+/* Ce qui n'est plus à prendre sur ta part : versé, retiré, ou à laisser. Le vert plein est ce qui te reste. */
+.pris { background: var(--green-lite); opacity: 0.6; }
+.retire { background: repeating-linear-gradient(135deg, var(--bar-soft) 0 4px, var(--tint-2) 4px 8px); }
+.laisse { background: var(--bar-soft); }
+.accolade { display: flex; gap: 3px; margin-bottom: 6px; font-size: 12.5px; color: var(--muted); }
+.accolade > span { min-width: 0; padding-bottom: 4px; white-space: nowrap; }
+.accolade > span:first-child { border-bottom: 1.5px solid var(--green); color: var(--text); }
+/* Une part de 15 % est plus étroite que ses mots : ils débordent vers la gauche, pas hors de la page. */
+.accolade > span:last-child { display: flex; justify-content: flex-end; }
+.accolade b { font-weight: 600; }
 .trop { background: var(--red); }
 .noms { display: flex; gap: 3px; margin-top: 6px; font-size: 12px; line-height: 1.35; color: var(--muted); }
 .noms span { min-width: 4px; white-space: nowrap; }
 .noms b { display: block; font-size: 12.5px; font-weight: 600; color: var(--text); }
 
 .porte {
-  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 0; border: 0;
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: var(--porte, 60px); padding: 7px 0; border: 0;
   border-top: 1px solid var(--line); background: none; color: var(--text); font: inherit; text-align: left; text-decoration: none; cursor: pointer;
 }
 .porte:hover { background: var(--tint-2); }
 .porteNom { flex: 1 1 auto; min-width: 0; font-weight: 500; line-height: 1.3; }
 .porteNom small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--muted); }
 .porteValeur { font-family: var(--mono); font-size: 16px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.porteGeste { font-size: 14px; font-weight: 600; white-space: nowrap; color: var(--green); }
+.porteGeste + .chevron { margin-left: -6px; font-size: 14px; color: var(--green); }
+.porteNom small .etat { font-weight: 400; }
 .chevron { color: var(--muted-2); font-size: 18px; }
 .serree > .porte:first-child { border-top: 0; }
 
@@ -64,6 +77,8 @@
 .mauvais { color: var(--red); }
 .neutre { color: var(--blue); }
 
+/* « TVA, CFE » sortait du volet du téléphone : la dernière étiquette passe à la ligne. */
+@media (max-width: 760px) { .noms span:last-child { white-space: normal; } }
 /* Le volet : un surtitre, le chiffre, la soustraction. */
 .tete { margin: 0 0 6px; font-size: 18px; font-weight: 650; letter-spacing: -0.01em; color: var(--text); }
 .surtitre { display: flex; flex-wrap: wrap; align-items: center; gap: 0 2px; font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; color: var(--muted-2); }
@@ -76,4 +91,10 @@
 
 @media (min-width: 761px) {
   .carte { padding: 22px 24px; border-radius: var(--r); }
+}
+
+@media (max-width: 760px) {
+  .porteNom small { font-size: 12.5px; }
+  .porteValeur { word-spacing: -0.3em; }
+  .accolade { font-size: 12px; }
 }

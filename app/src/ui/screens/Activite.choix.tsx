@@ -14,7 +14,7 @@ import type { Plage } from './Activite.geste';
 import styles from './Activite.choix.module.css';
 
 /**
- * Ce qu'on fait des jours choisis : où, quoi, quand (décision 57).
+ * Ce qu'on fait des jours choisis : où, quoi, quand (décision 58).
  *
  * ─────────────────────────────────────────────────────────────────────────
  * UN BOUTON POSE, « ANNULER » DÉFAIT

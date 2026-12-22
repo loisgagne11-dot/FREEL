@@ -10,7 +10,7 @@ import styles from './Activite.boucler.module.css';
 
 /**
  * Ce que le mois rapporte par client, et ce qu'il reste à faire pour le
- * boucler — à côté du calendrier (décision 57).
+ * boucler — à côté du calendrier (décision 58).
  *
  * ─────────────────────────────────────────────────────────────────────────
  * TROIS ENDROITS DISAIENT LE MOIS, IL N'EN RESTE QU'UN
