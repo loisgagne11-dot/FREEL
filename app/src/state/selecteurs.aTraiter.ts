@@ -30,6 +30,7 @@ import { FORMULE_PAR_DEFAUT, echeanceDe } from '../domain/calculs/delaiPaiement'
 import { finAnnoncee } from '../domain/calculs/carnetDeCommandes.echeance';
 import { lignesDeFacturation } from './selecteurs.lignes';
 import { congesTravailles } from './selecteurs.activite';
+import { recuDe } from './selecteurs.rapprochement';
 
 // Servi ici pour que le rail le calcule avec les sujets, dans le même paquet différé.
 export { compteursParEcran };
@@ -77,6 +78,7 @@ export function entreeATraiter(
   const echeance = echeanceDesFactures(faits);
   const tvaDue = debutTvaDuDe(faits)?.mois ?? null;
   const aujourdhui = dateISOde(maintenant);
+  const annulees = new Set(faits.recettes.map((r) => r.annuleEcriture));
   return {
     aujourdhui,
     typeActivite: faits.entreprise.typeActivite,
@@ -87,6 +89,8 @@ export function entreeATraiter(
       encaisseeLe: r.encaisseeLe,
       modeReglement: r.modeReglement,
       clientNom: r.clientNom,
+      aRecevoir: recuDe(r),
+      annulee: r.annuleEcriture != null || annulees.has(r.id),
       echeanceLe: echeance(r)
     })),
     echeancesSaisies: faits.echeances.length,
@@ -231,6 +235,7 @@ function sujetDeLObligation(o: Obligation, aujourdhui: DateISO): EntreeATraiter[
     date,
     gravite,
     ecran: 'obligations',
+    ...(o.montant === null || o.montant.statut === 'refuse' ? {} : { montant: o.montant.valeur }),
     action: actionDe(o),
     // Le jour qui manque se dit : « indique ton nom », « fin mai ».
     contexte: etape.limite.statut === 'refuse' ? `${etape.limite.motif} ${o.detail}`.trim() : o.detail,

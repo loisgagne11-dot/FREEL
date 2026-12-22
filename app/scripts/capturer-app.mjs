@@ -77,6 +77,7 @@ if (jeuDemande !== undefined && jeuDemande !== '' && jeuDemande !== 'essai') {
   process.exit(1);
 }
 const JEU_ESSAI = jeuDemande === 'essai';
+const LARGEUR = Number(argument('largeur') ?? 1440) || 1440;
 
 const SORTIE = join(RACINE, 'docs/design/captures-app', JEU_ESSAI ? 'essai' : '');
 /* Le jeu de démonstration vient de `app/public/`, d'où l'application elle-même
@@ -111,9 +112,9 @@ const AUJOURDHUI = JEU_ESSAI ? '2026-12-15T09:00:00Z' : '2026-06-10T09:00:00Z';
  * pendant que le fragment arrive encore, et rend une image qui a l'air normale.
  */
 const VUES = [
-  /* « Ton année » arrive à la demande, après le héros (lot 70) : sans l'attendre,
-     la capture photographiait sa place réservée et « Calcul en cours… ». */
-  { hash: '#/pilote', nom: 'pilote', handoff: 'pilote', attendre: '#case-annee' },
+  /* La page arrive d'un morceau, à la demande : sans attendre sa première carte,
+     la capture photographierait sa place réservée. */
+  { hash: '#/pilote', nom: 'pilote', handoff: 'pilote', attendre: '#facture-recue' },
   /* Rien à ouvrir : l'écran s'ouvre sur la vue SEMAINE, comme le handoff.
      Il a porté `ouvrir: ['Semaine']` le temps que le mois reste la vue par
      défaut — et ce clic est devenu nuisible le jour où il ne l'a plus été :
@@ -239,29 +240,33 @@ const VUES = [
      `pilote-nouvelle-facture` du handoff. L'écran n'est pas une modale chez
      nous, mais c'est le même atelier : saisie à gauche, document à droite. */
   { hash: '#/facture/nouvelle', nom: 'facture-nouvelle', handoff: 'pilote-nouvelle-facture' },
-  /* La composition d'un chiffre, panneau ouvert.
-     Une vue à part, et non un détail de l'écran Pilote : le panneau ne s'ouvre
-     qu'au clic, donc la capture de l'écran ne le montre jamais. C'est
-     exactement le cas où « les tests sont verts et personne n'a regardé » — et
-     le premier passage a produit un chevron collé au montant comme une
-     virgule, que rien d'autre qu'un œil ne pouvait voir. Le libellé est un
-     motif — le nom du bouton commence par le montant. */
-  // Lot 74 : « Te verser, ce mois-ci », son détail déplié — avant la composition, dont le
-  // volet resterait ouvert sur la vue suivante à la même adresse.
-  { hash: '#/pilote', nom: 'pilote-detail', deplier: true, attendre: 'text=Disponible, à toi' },
-  // Lot 74 : la composition s'ouvre depuis le détail replié de « Te verser, ce mois-ci ».
-  { hash: '#/pilote', nom: 'pilote-composition', handoff: 'pilote-composition', deplier: true, ouvrir: ['Le détail, ligne à ligne'] },
-  // Lot 74 : la clôture du mois sur le Pilote, du 25 au 5.
-  { hash: '#/pilote', nom: 'pilote-cloture', scene: 'clotureDuMois', attendre: '#case-cloture' },
-  /* Lot 80 : « Avant le 31 décembre ». La démonstration est figée au 10 juin :
-     la vue n'existe qu'au jeu d'essai (`--jeu=essai`, 15 décembre), elle se
-     dit manquée sinon. */
-  { hash: '#/pilote', nom: 'pilote-fin-d-annee', attendre: '#fin-d-annee' },
-  /* « À toi sur la facture reçue » (lot 82) : au 15 décembre du jeu d'essai,
-     aucune facture n'est encore reçue dans le mois et la carte est vide. La
-     scène remonte au 30 novembre de la planche `mouvements.html`. */
-  { hash: '#/pilote', nom: 'pilote-facture-recue', scene: 'factureRecue', attendre: '#facture-recue', hauteurAuTelephone: 2600 },
-  { hash: '#/pilote', nom: 'pilote-factures-recues', scene: 'facturesRecues', attendre: '#facture-recue', hauteurAuTelephone: 2600 },
+  /* Le Pilote se compare à `direction/pilote-un-montant.html` (décision 43),
+     dessinée sur le jeu d'essai au 30 novembre, 600 € d'impôt compris dans le
+     virement du 27 : la scène `pilote` les remet. Puis ce qui ne s'ouvre qu'au
+     clic — un détail que rien ne photographie n'est regardé par personne. */
+  { hash: '#/pilote', nom: 'pilote-planche', scene: 'pilote', attendre: '#facture-recue' },
+  { hash: '#/pilote', nom: 'pilote-factures-recues', scene: 'facturesRecues', attendre: '#facture-recue' },
+  { hash: '#/pilote', nom: 'pilote-compte-trop-bas', scene: 'compteTropBas', attendre: '#facture-recue' },
+  { hash: '#/pilote', nom: 'pilote-depassement', scene: 'depassement', attendre: '#facture-recue' },
+  ...[
+    ['facture', 'reçus le', null], ['impot', 'à provisionner', 'Ton compte'], ['paiements', 'Prochain paiement', 'Cette semaine'],
+    ['cloture', 'Clôturer', 'Cette semaine'], ['benefice', 'Bénéfice', 'Ton année'], ['ca', 'affaires encaissé', 'Ton année'],
+    ['seuil', 'seuil de CA', 'Ton année'], ['depassement-detail', 'fait dépasser', 'Ton année']
+  ].map(([nom, ligne, carte]) => ({
+    hash: '#/pilote', nom: `pilote-${nom}`, scene: nom === 'depassement-detail' ? 'depassement' : 'pilote', recharger: true, cadre: true,
+    // Au téléphone, la carte s'ouvre d'abord : le détail est dans son volet.
+    clics: [...(LARGEUR < 761 && carte !== null ? [`button[aria-haspopup="dialog"]:has-text("${carte}")`] : []),
+      `${LARGEUR < 761 && carte !== null ? '[role="dialog"] ' : ''}button[aria-haspopup="dialog"]:has-text("${ligne}")`],
+    apres: '[role="dialog"] dl'
+  })),
+  ...(LARGEUR < 761 ? [['a-faire', 'Les '], ['compte', 'Ton compte'], ['semaine', 'Cette semaine'], ['annee', 'Ton année']] : []).map(([nom, ligne]) => ({
+    hash: '#/pilote', nom: `pilote-${nom}`, scene: 'pilote', recharger: true, cadre: true,
+    clics: [`button[aria-haspopup="dialog"]:has-text("${ligne}")`], apres: '[role="dialog"] section'
+  })),
+  /* « Avant le 31 décembre » (lot 80) : au jeu d'essai seulement, daté du 15 décembre. */
+  { hash: '#/pilote', nom: 'pilote-fin-d-annee', recharger: true, cadre: true, deplier: true,
+    clics: [...(LARGEUR < 761 ? ['button[aria-haspopup="dialog"]:has-text("Les ")'] : []),
+      `${LARGEUR < 761 ? '[role="dialog"] ' : ''}li:has-text("Avant le 31 décembre") button`], apres: '#fin-d-annee' },
   /* Le panneau s'ouvre par son adresse, comme l'action rapide et « + Nouveau »
      l'ouvrent : c'est le chemin que prend l'utilisateur, et il ne dépend pas de
      la présence d'une facture en retard dans la démo. Sans rechargement : le
@@ -586,11 +591,28 @@ function essaiAu(jour) {
   };
 }
 
+/** Le 30 novembre, un virement de 3 000 € qui comprend 600 € d'impôt : inventés pour les planches. */
+const essaiDuPilote = () => {
+  const faits = essaiAu('2026-11-30');
+  return { ...faits, mouvementsBancaires: faits.mouvementsBancaires.map((m) => (
+    m.id === 'mv-remuneration-2026-11' ? { ...m, impot: { montant: 600, exercice: 2026 } } : m)) };
+};
+
 const SCENES = {
   avoir: () => ({ faits: faitsAvoir(), maintenant: '2026-06-10T09:00:00Z' }),
   plateforme: () => ({ faits: faitsPlateforme(), maintenant: '2026-06-10T09:00:00Z' }),
-  // Le 26 juin : la carte de clôture du Pilote s'affiche, sur juin.
-  factureRecue: () => ({ faits: essaiAu('2026-11-30'), maintenant: '2026-11-30T09:00:00Z' }),
+  pilote: () => ({ faits: essaiDuPilote(), maintenant: '2026-11-30T09:00:00Z' }),
+  // Tout versé, tout dû : le compte ne couvre plus ce qui te revient.
+  compteTropBas: () => ({
+    faits: { ...essaiDuPilote(), reserve: 13950 }, maintenant: '2026-11-30T09:00:00Z'
+  }),
+  // La facture 2026-012 de la planche : elle fait passer le seuil de chiffre d'affaires.
+  depassement: () => {
+    const faits = essaiDuPilote();
+    const attendue = faits.recettes.find((r) => r.id === 'rec-2026-011');
+    const deTrop = { ...attendue, id: 'rec-de-trop', numero: '2026-012', clientNom: 'Studio Démo', montant: 6320, tvaCollectee: 1264 };
+    return { faits: { ...faits, recettes: [...faits.recettes, deTrop] }, maintenant: '2026-11-30T09:00:00Z' };
+  },
   facturesRecues: () => {
     const faits = essaiAu('2026-11-30');
     const recue = faits.recettes.find((r) => r.id === 'rec-2026-010');
@@ -612,14 +634,7 @@ const SCENES = {
       maintenant: '2026-11-30T09:00:00Z'
     };
   },
-  virementImpot: () => {
-    const faits = essaiAu('2026-11-30');
-    return {
-      faits: { ...faits, mouvementsBancaires: faits.mouvementsBancaires.map((m) => (m.id === 'mv-remuneration-2026-11' ? { ...m, impot: { montant: 600, exercice: 2026 } } : m)) },
-      maintenant: '2026-11-30T09:00:00Z'
-    };
-  },
-  clotureDuMois: () => ({ faits: JEU, maintenant: '2026-06-26T09:00:00Z' }),
+  virementImpot: () => ({ faits: essaiDuPilote(), maintenant: '2026-11-30T09:00:00Z' }),
   comparateurChiffre: () => ({ faits: faitsComparateur(), maintenant: '2026-06-10T09:00:00Z' }),
   enCours: () => ({ faits: faitsEnCours(), maintenant: MAINTENANT_EN_COURS }),
   declarer: () => ({ faits: faitsDeclarer(), maintenant: '2026-12-11T09:00:00Z' }),
@@ -751,8 +766,9 @@ if (vues.length === 0) {
 /* La capture porte sur le BUILD, pas sur le serveur de développement : c'est
    la version que verra l'utilisateur, chargement différé des écrans compris.
    Un écran qui ne s'affiche qu'en développement est un écran cassé. */
-console.log('Construction…');
-await new Promise((resoudre, rejeter) => {
+/* `--sans-build` : le build vient d'être fait. Bureau et téléphone se
+   photographient alors en même temps, sans que l'un réécrive `dist/` sous l'autre. */
+if (!process.argv.includes('--sans-build')) await new Promise((resoudre, rejeter) => {
   const build = spawn('npm', ['run', 'build'], { cwd: join(RACINE, 'app'), stdio: 'inherit' });
   build.on('exit', (code) => (code === 0 ? resoudre() : rejeter(new Error(`build : ${code}`))));
 });
@@ -797,7 +813,6 @@ const manquees = [];
 let capturees = 0;
 
 for (const theme of THEMES) {
-  const LARGEUR = Number(argument('largeur') ?? 1440) || 1440;
   /* En français : le navigateur du bac à sable est en anglais, et les champs
      de date s'y photographiaient « mm/dd/yyyy » — ce que l'utilisateur ne
      voit jamais. Une capture qui ne montre pas l'écran réel ne prouve rien.
@@ -1003,6 +1018,15 @@ for (const theme of THEMES) {
       await page.waitForTimeout(400);
     }
 
+    if (vue.clics) {
+      let rate = null;
+      for (const c of vue.clics) {
+        const clique = await page.locator(c).first().click({ timeout: 5000 }).then(() => true).catch(() => false);
+        if (!clique) { rate = c; break; }
+      }
+      if (rate === null) await page.waitForSelector(vue.apres, { timeout: 8000 }).catch(() => { rate = vue.apres; });
+      if (rate !== null) { manquees.push(`${theme}-${vue.nom} (« ${rate} » introuvable)`); continue; }
+    }
     if (vue.clic) {
       const clique = await page.locator(vue.clic).first().click({ timeout: 5000 }).then(() => true).catch(() => false);
       if (!clique) { manquees.push(`${theme}-${vue.nom} (« ${vue.clic} » introuvable)`); continue; }

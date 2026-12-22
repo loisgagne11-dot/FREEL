@@ -53,7 +53,9 @@ porte pas.
 | **Règle de classement** | Ce qu'une de tes réponses dit des lignes suivantes : même libellé, même montant au centime. Jamais déduite d'un libellé. |
 | **À toi de dire** | Au relevé, les lignes en attente, débits et crédits, sur toute la période importée : « 3 lignes t’attendent », au Relevé comme sur la carte Banque. « À classer » compte les seuls débits, d'un mois. |
 | **À classer** | Les débits de ton relevé, sur le mois, dont tu n'as encore rien dit : leur nombre et leur montant TTC. Hors des charges et du net du mois, et hors du solde calculé : on ignore encore s'ils sont une échéance ou une dépense déjà comptée. |
-| **À toi sur la facture reçue** | Une facture reçue ce mois-ci : ce qui est arrivé TTC, moins ce qu'elle ajoute au dû (TVA, URSSAF et CFP, impôt sur le revenu). Ni les dépenses, ni ce que tu t'es versé, ni les mois précédents. Son impôt est celui que la facture **ajoute** (le dû avec elle moins le dû sans elle) ; l'Analyse, elle, répartit l'impôt de l'année au taux moyen. |
+| **À toi sur la facture reçue** | Une facture reçue ce mois-ci : ce qui est arrivé TTC, moins ce qu'elle ajoute au dû (TVA, URSSAF et CFP, impôt sur le revenu). Ni les dépenses, ni ce que tu t'es versé, ni les mois précédents. Son impôt est celui de l'année projetée au simulateur, **au taux moyen**, comme dans l'Analyse (décision 43 ; le lot 82 comptait l'impôt que la facture ajoute). |
+| **Encore versable** | Au Pilote seulement : à toi sur les factures reçues ce mois-ci − la part des avoirs − les dépenses payées − ce que tu t'es déjà versé, sans dépasser ce que le compte permet en gardant de quoi payer le dû et la trésorerie de sécurité. Quand le compte retient quelque chose, la ligne « À laisser sur ton compte » le chiffre. |
+| **À provisionner** | L'impôt de l'année projetée au simulateur, pour la part déjà encaissée, − ce qui est déjà prélevé pour la même année. Un virement du compte pro qui finance un prélèvement compte comme prélevé, une seule fois. Jamais « à ajouter », ni « à garder de côté ». |
 | **TVA due** | La TVA collectée moins la TVA déductible, à payer à sa déclaration. |
 
 ## L'activité
@@ -92,7 +94,7 @@ le dit : les deux totaux diffèrent de la TVA récupérée.
 | TVA à reverser | TVA due | décision 38 |
 | résultat net (avant ou après impôt) | bénéfice avant impôt, puis bénéfice après impôt | décision 38 |
 | Formation, formation professionnelle (la part du CA) | CFP | décision 38 |
-| versable, hors de l'Analyse | tu peux te verser | règle des cinq mots ; revenu à l'Analyse le 22/12, « moyenne versable par mois » (décision 42) |
+| versable, hors de l'Analyse | tu peux te verser | règle des cinq mots ; revenu à l'Analyse le 22/12, « moyenne versable par mois » (décision 42), et au Pilote dans « encore versable » seulement (décision 43) |
 | provisions, reste à sortir, hors provisions | dû | règle des cinq mots (le rapport PDF garde « Reste à sortir » dans ses obligations, décision 31) |
 | matelas | trésorerie de sécurité | règle des cinq mots |
 

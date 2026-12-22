@@ -1,0 +1,230 @@
+<!DOCTYPE html><html lang="fr"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction visuelle — Pilote, les lignes du relevé à trancher</title>
+<!-- Maquette, pas l'application : les polices viennent d'un CDN pour que le
+     fichier s'ouvre seul. Validée par le propriétaire le 22/12, codée au lot 88.
+     Demande du 22/12 : un groupe dans « À faire » pour les lignes du relevé à
+     trancher. Mêmes questions que le Relevé (selecteurs.classement.ts) et que la
+     planche de la Trésorerie, où l'on répond. Noms et montants fictifs. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="./calme.css">
+<style>
+body { margin: 0; }
+.pi-planche { display: block; width: 1464px; padding: 32px; }
+.an3-bl { margin-bottom: 48px; }
+.an3-num { margin: 0 0 4px; font-size: 21px; font-weight: 700; letter-spacing: -0.015em; }
+.an3-bl > .e-hint { margin-bottom: 16px; }
+.pi-planche figure { margin: 0; }
+.pi-planche figcaption { margin-top: 10px; font-size: 13.5px; color: var(--muted); }
+.pi-bureau, .pi-tel { border: 1px solid var(--line); border-radius: 26px; overflow: hidden; }
+.pi-bureau { width: 1400px; }
+.pi-tel { width: 390px; }
+.pi-tel h1 { font-size: 22px; letter-spacing: -0.015em; }
+.pi-planche h2 { margin: 0; }
+.e-card h2:not(.e-lab) { font-size: 16.5px; font-weight: 650; letter-spacing: -0.01em; }
+.e-card h2.e-lab { font-weight: 500; }
+.pi-r { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+.pi-r > .e-card { display: flex; flex-direction: column; }
+.e-card .e-h { min-height: 32px; margin-bottom: 8px; }
+.pi-planche .fl { color: var(--muted-2); font-size: 18px; }
+.pi-planche em { font-style: normal; font-weight: 600; }
+.pi-planche .ok { color: var(--green); font-weight: 600; }
+.pi-planche .warn:not(.e-chip) { color: var(--amber); }
+.pi-planche .late:not(.e-chip) { color: var(--red); }
+
+/* Le « i », comme sur la planche de l'Analyse */
+.pi-ti { display: flex; flex-wrap: wrap; align-items: center; margin-bottom: 4px; }
+.pi-i { display: grid; place-items: center; width: 44px; height: 44px; margin: -10px 0 -10px -4px; padding: 0; border: 0; background: none; cursor: pointer; }
+.pi-i span { display: grid; place-items: center; width: 20px; height: 20px; border: 1.5px solid var(--muted-2); border-radius: 50%; font: 600 12px/1 "Hanken Grotesk", sans-serif; color: var(--muted); }
+.pi-ti.ouvert > .pi-i span { background: var(--text); border-color: var(--text); color: var(--card-a); }
+.pi-note { display: none; flex: 1 0 100%; margin: 10px 0 8px; padding: 12px 14px; border-radius: 12px; background: var(--tint-2); font-size: 14px; line-height: 1.5; color: var(--muted); }
+.pi-ti.ouvert > .pi-note { display: block; }
+.pi-note p + p { margin-top: 8px !important; }
+.pi-note b { color: var(--text); }
+
+/* La facture reçue */
+.pi-lien { display: block; border-radius: 12px; }
+.pi-lien:hover, .pi-porte:hover, .pi-trois a:hover { background: var(--tint-2); }
+.pi-sur { margin: 8px 0 14px !important; color: var(--muted); }
+.pi-prevu { color: var(--muted) !important; }
+.pi-prevu em { margin-right: 8px; font-size: .6em; font-weight: 500 !important; }
+.pi-leg { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 10px 0 8px; font-size: 13px; color: var(--muted); }
+.pi-leg span { display: inline-flex; align-items: center; gap: 7px; }
+.pi-go { width: 100%; margin-top: auto; border: 1.5px solid var(--green) !important; color: var(--green) !important; }
+.pi-etat { margin: 8px 0 12px !important; }
+.pi-eq { list-style: none; margin: 0 0 14px; padding: 0; font-size: 14.5px; }
+.pi-eq li { display: flex; justify-content: space-between; gap: 14px; padding: 9px 0; border-top: 1px solid var(--line); }
+.pi-eq li span:last-child { font-family: "JetBrains Mono", ui-monospace, monospace; white-space: nowrap; }
+.pi-eq li.t { font-weight: 700; border-top-color: var(--line-2); }
+
+/* À faire */
+.pi-af ul { list-style: none; margin: 0; padding: 0; flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-between; }
+.pi-af li { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; padding: 14px 0; border-top: 1px solid var(--line); }
+.pi-af .pi-ti { position: relative; margin: 0; padding-right: 104px; }
+.pi-af .n { font-weight: 600; }
+.pi-af .e-mini { position: absolute; right: 0; top: 0; min-height: 44px; }
+.pi-af .pi-et { flex: 1 0 100%; margin-top: 2px; font-size: 13.5px; color: var(--muted); }
+.pi-af .pi-note { margin-right: -104px; }
+
+/* Lignes à ouvrir */
+.pi-porte { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 0; border-top: 1px solid var(--line); }
+.pi-porte .n { flex: 1 1 auto; min-width: 0; font-weight: 500; line-height: 1.3; }
+.pi-porte small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--muted); }
+.pi-porte b { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 16px; font-weight: 600; white-space: nowrap; }
+.pi-pts { display: flex; gap: 4px; }
+.pi-pts i { width: 9px; height: 9px; border: 1.5px solid var(--muted-2); border-radius: 50%; }
+.pi-duo { display: flex; justify-content: space-between; margin: 6px 0 12px; }
+.pi-duo div:last-child { text-align: right; }
+.pi-duo span, .pi-trois a > span { display: block; font-size: 13.5px; color: var(--muted); }
+.pi-duo b, .pi-trois b { display: block; margin-top: 2px; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 26px; line-height: 1.2; font-weight: 600; letter-spacing: -.03em; white-space: nowrap; }
+.pi-planche b.v { color: var(--green); }
+.pi-sous { display: flex; justify-content: space-between; margin: 10px 0 14px !important; font-size: 13.5px; color: var(--muted); }
+
+.pi-sem { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 4px 0 18px; }
+.pi-sem .j { display: block; margin-bottom: 6px; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; color: var(--muted-2); }
+.pi-sem .now .j { color: var(--text); font-weight: 600; }
+.pi-sem i { display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 6px; border-radius: 12px; font-size: 13px; font-weight: 600; font-style: normal; line-height: 1.2; text-align: center; }
+.pi-sem .now i { outline: 2px solid var(--green); }
+.pi-sem + .pi-porte { margin-top: auto; }
+
+.pi-trois { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+.pi-trois a + a { padding-left: 32px; border-left: 1px solid var(--line); }
+.pi-trois small { display: block; margin-top: 6px; font-size: 13px; color: var(--muted); }
+.pi-trois .e-split { height: 8px; margin-top: 8px; }
+
+/* Téléphone */
+.pi-tel .pi-trois { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.pi-tel .pi-trois a { padding: 12px 0; border-top: 1px solid var(--line); }
+.pi-tel .pi-trois a + a { padding-left: 0; border-left: 0; }
+.pi-tel .pi-duo b, .pi-tel .pi-trois b { font-size: 23px; }
+
+/* Volets */
+.pi-vs { display: grid; grid-template-columns: repeat(2, 453px); gap: 20px; align-items: start; }
+.pi-volet { box-sizing: border-box; padding: 22px 26px; border: 1px solid var(--line-2); border-radius: 20px; background: var(--card-a); box-shadow: var(--sh-2); }
+.pi-volet.fixe { position: fixed; z-index: 2; top: 0; right: 0; bottom: 0; width: min(480px, 100vw); overflow: auto; border-radius: 0; box-shadow: -18px 0 40px rgba(0, 0, 0, .18); }
+.pi-volet h2 { font-size: 20px; line-height: 1.25; letter-spacing: -0.015em; }
+.pi-vh { display: flex; justify-content: space-between; gap: 12px; }
+.pi-vh > div { flex: 1 1 auto; }
+.pi-vh .pi-ti { margin-top: 6px; }
+.pi-x { flex: 0 0 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--line-2); border-radius: 50%; }
+.pi-volet .e-num { margin-bottom: 14px; }
+.e-num small { margin-left: 10px; font-family: "Hanken Grotesk", system-ui, sans-serif; font-size: 14px; font-weight: 500; letter-spacing: 0; color: var(--muted); }
+.pi-etats { display: grid; grid-template-columns: repeat(3, 420px); gap: 28px; align-items: start; }
+.pi-etats .e-big { font-size: 56px; }
+.pi-bg { width: 960px; }
+.pi-bg td { white-space: normal; }
+
+/* Téléphone : une ligne par sujet, le reste au clic */
+.pi-tels { display: flex; gap: 24px; align-items: flex-start; }
+.pi-tels .pi-tel { min-height: 844px; }
+.pi-tel .pi-heros { padding-bottom: 14px; }
+.pi-tel .pi-heros .e-big { margin-top: 2px; }
+.pi-tel .pi-sur { margin: 4px 0 12px !important; }
+.pi-reste { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
+.pi-reste span { font-size: 13.5px; color: var(--muted); }
+.pi-reste span b { display: block; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 20px; line-height: 1.2; color: var(--text); }
+.pi-reste .pi-go { width: auto; margin: 0; min-height: 44px; }
+.pi-tel .pi-serre, .pi-dans .pi-serre, .pi-col .pi-serre { padding: 10px 18px; }
+.pi-serre .e-h { margin-bottom: 0; }
+.pi-serre > .pi-porte:first-child { border-top: 0; }
+.pi-court { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 0; border-top: 1px solid var(--line); }
+.pi-court .n { flex: 1 1 auto; font-weight: 600; line-height: 1.3; }
+.pi-court small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
+.pi-court .go { font-size: 13.5px; font-weight: 600; }
+.pi-col { flex-direction: column; gap: 22px; width: 320px; background: none; }
+.pi-col figcaption { margin-top: 8px; }
+.pi-col .pi-trois, .pi-dans .pi-trois { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.pi-col .pi-trois a, .pi-dans .pi-trois a { padding: 12px 0; border-left: 0; border-top: 1px solid var(--line); }
+.pi-dans { background: none; }
+.pi-dans .e-card { padding: 0; border: 0; box-shadow: none; background: none; }
+.pi-ferme { display: flex; justify-content: flex-end; }
+.pi-col .pi-sem .j { font-size: 11px; white-space: nowrap; letter-spacing: -.03em; }
+.pi-bloc { margin: 14px 0 6px !important; font-size: 14px; font-weight: 650; }
+.pi-ti > .e-more { margin-left: auto; }
+.pi-laisse { margin: 10px 0 14px !important; font-size: 14px; }
+.pi-un { grid-template-columns: 1fr !important; }
+.pi-pc { display: flex; gap: 3px; margin-top: 6px; }
+.pi-pc > span { min-width: 0; font-size: 12px; line-height: 1.35; color: var(--muted); white-space: nowrap; }
+.pi-pc > span:last-child:not(:first-child) { text-align: left; }
+.pi-pc b { display: block !important; margin: 0 !important; font: 600 12.5px/1.35 "Hanken Grotesk", sans-serif !important; letter-spacing: 0 !important; color: var(--ink); }
+.pi-trois a .pi-pc > span { display: block; font-size: 12px; }
+.pi-pc:has(.pi-l) { justify-content: space-between; }
+.pi-l b { display: inline !important; }
+.pi-heros .pi-pc { margin-bottom: 12px; }
+.pi-tel .pi-heros .pi-pc { margin-bottom: 0; }
+.pi-cra { display: flex; justify-content: center; margin: 14px 0; min-height: 44px; }
+.pi-un + .pi-porte { margin-top: 12px; }
+
+/* Le relevé, dans « À faire » : un groupe à part, sous les échéances */
+.pr-g { margin-top: 6px; padding: 14px 16px 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--tint-2); }
+.pi-af .pr-g ul { display: block; margin: 8px 0 0; padding: 5px 0; border-top: 1px solid var(--line); }
+.pi-af .pr-g li { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; padding: 5px 0; border-top: 0; font-size: 14px; }
+.pr-g li small { margin-left: 8px; font-size: 13.5px; color: var(--muted); }
+.pr-g li b { font: 500 14px "JetBrains Mono", ui-monospace, monospace; white-space: nowrap; }
+.pr-g li.s { color: var(--muted); font-size: 13.5px; }
+.pr-cas { display: grid; grid-template-columns: repeat(2, 560px); gap: 28px; align-items: start; }
+</style>
+</head>
+<body>
+<div class="ec m-calme pi-planche">
+<section class="an3-bl" id="s1"><h2 class="an3-num">1 · Au bureau</h2><p class="e-hint">Jeu d’essai au 30 novembre 2026. Le reste de la page ne change pas.</p><div class="ec m-calme pi-bureau"><nav class="e-rail" aria-label="Navigation principale">
+<div class="e-logo">fre<b>e</b>l</div>
+<a class="e-nav on" href="#pilote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 4 16 3-8h6"></path></svg>Pilote</a>
+<a class="e-nav" href="#activite"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Activité</a>
+<a class="e-nav" href="#factures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"></path></svg>Factures</a>
+<a class="e-nav" href="#tresorerie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h2M3 9.5h14"></path></svg>Trésorerie</a>
+<a class="e-nav" href="#obligations"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12.5l2.5 2.5L16 9.5"></path></svg>Obligations<span class="e-count">2</span></a>
+<a class="e-nav" href="#achats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2zM9 8V6a3 3 0 0 1 6 0v2"></path></svg>Achats</a>
+<div class="e-id"><span class="e-av k1">ED</span><div>Entreprise Démo<small>Micro-BNC · données fictives</small></div></div>
+</nav><main class="e-main"><header class="e-top"><div><h1>Bonjour, cinq choses à faire.</h1><p>Lundi 30 novembre 2026</p></div><div class="e-tools"><a class="e-btn" href="#">Synthèse de l’année</a><a class="e-btn go" href="#">+ Nouveau</a></div></header><div class="pi-r a"><section class="e-card pi-heros"><div class="pi-ti"><h2 class="e-lab">À toi sur la facture reçue</h2><button type="button" class="pi-i" data-i="" aria-label="Comprendre : À toi sur la facture reçue" aria-expanded="false"><span aria-hidden="true">i</span></button><div class="pi-note" role="note"><p>Ce qui est à toi sur la facture arrivée ce mois-ci : le montant reçu, moins la TVA, l’URSSAF et ta part d’impôt.</p><p><b>L’impôt</b> vient de ton simulateur : l’impôt prévu pour l’année, réparti sur ce que tu encaisses.</p><p><b>Encore versable</b> retire l’avoir, les dépenses du mois et ce que tu t’es déjà versé.</p></div></div>
+<a class="pi-lien" href="#" data-v="facture"><div class="e-big">4&nbsp;322<small>€</small></div>
+<p class="pi-sur">sur 8&nbsp;640&nbsp;€ reçus le 26 novembre · Agence Démo Conseil <span class="fl">›</span></p><div class="e-split" role="img" aria-label="Sur 8 640 euros reçus : 4 322 à toi, 1 020 d’impôt, 1 858 d’URSSAF, 1 440 de TVA"><i style="flex:4322 1 0;background:var(--green)"></i><i style="flex:1020 1 0;background:var(--c-impot)"></i><i style="flex:1858 1 0;background:var(--c-urssaf)"></i><i style="flex:1440 1 0;background:var(--c-tva)"></i></div><div class="pi-pc" aria-hidden="true"><span style="flex:4322 1 0"><b>50&nbsp;%</b>à toi</span><span style="flex:1020 1 0"><b>12&nbsp;%</b>impôt</span><span style="flex:1858 1 0"><b>21&nbsp;%</b>URSSAF</span><span style="flex:1440 1 0"><b>17&nbsp;%</b>TVA</span></div></a>
+<ul class="pi-eq"><li class=""><span>Avoir remboursé</span><span>−900&nbsp;€</span></li><li class=""><span>Déjà versé pour toi</span><span>−2&nbsp;400&nbsp;€</span></li><li class="t"><span>Encore versable</span><span>1&nbsp;022&nbsp;€</span></li></ul><a class="e-btn pi-go" href="#">Me verser 1&nbsp;022&nbsp;€</a></section><section class="e-card pi-af"><div class="e-h"><h2>À faire</h2><a class="e-more" href="#">Échéances</a></div><ul><li><div class="pi-ti"><span class="n">Déclarer l’URSSAF T3</span><a class="e-mini" href="#">Déclarer</a><small class="pi-et"><b class="late">▲ en retard</b> · 4&nbsp;598&nbsp;€ · limite le 31 octobre</small></div></li><li><div class="pi-ti"><span class="n">2 factures sans TVA</span><button type="button" class="pi-i" data-i="" aria-label="Comprendre : 2 factures sans TVA" aria-expanded="false"><span aria-hidden="true">i</span></button><a class="e-mini" href="#">Corriger</a><small class="pi-et"><b class="late">▲ en retard</b> · redevable depuis juin</small><div class="pi-note" role="note"><p>La TVA est due depuis juin 2026 : ces factures sont réputées TTC. Déjà réglée, tu peux payer la TVA toi-même, prise dans ce que tu as reçu. Pas encore réglée : un avoir, puis une facture avec TVA.</p></div></div></li><li><div class="pi-ti"><span class="n">CFE 2026</span><a class="e-mini" href="#">Payer</a><small class="pi-et"><b class="warn">◇ à faire</b> · 214&nbsp;€ · le 15 décembre</small></div></li><li><div class="pi-ti"><span class="n">Plateforme agréée</span><button type="button" class="pi-i" data-i="" aria-label="Comprendre : Plateforme agréée" aria-expanded="false"><span aria-hidden="true">i</span></button><a class="e-mini" href="#">Choisir</a><small class="pi-et"><b class="warn">◇ à faire</b> · obligatoire depuis le 1ᵉʳ septembre</small><div class="pi-note" role="note"><p>Depuis le 1ᵉʳ septembre 2026, tu dois pouvoir recevoir tes factures par une plateforme agréée. Elle s’inscrit dans Réglages › Facturation.</p></div></div></li></ul><div class="pr-g"><div class="pi-ti"><span class="n">Ton relevé</span><button type="button" class="pi-i" data-i="" aria-label="Comprendre : Ton relevé" aria-expanded="false"><span aria-hidden="true">i</span></button><a class="e-mini" href="#">Répondre</a><small class="pi-et"><b class="warn">◇ 2 questions</b> · le reste est rapproché</small><div class="pi-note" role="note"><p>Ces lignes de ton relevé ressemblent à plusieurs choses à la fois. FREEL ne les range pas à ta place : tu réponds dans Trésorerie, et elles quittent cette liste.</p></div></div><ul><li><span>Bistrot Démo<small>Un repas ?</small></span><b>−46,80 €</b></li><li><span>Assurance Démo<small>C’est quoi ?</small></span><b>−42 €</b></li></ul></div></section></div></main></div></section>
+<section class="an3-bl" id="s2"><h2 class="an3-num">2 · Au téléphone, 390 px</h2><p class="e-hint">Une ligne de plus sous les deux urgences. « Les 5 » ouvre la liste entière.</p><div class="pi-tels"><figure><div class="ec tel m-calme pi-tel"><header class="tel-top"><div class="e-logo">fre<b>e</b>l</div><a class="e-btn go" href="#" data-v="nouveau">+ Nouveau</a></header><main class="e-main"><div><h1>Bonjour, cinq choses à faire.</h1><p class="e-hint">Lundi 30 novembre 2026</p></div><section class="e-card pi-heros"><div class="pi-ti"><h2 class="e-lab">À toi sur la facture reçue</h2><button type="button" class="pi-i" data-i="" aria-label="Comprendre : À toi sur la facture reçue" aria-expanded="false"><span aria-hidden="true">i</span></button><div class="pi-note" role="note"><p>Ce qui est à toi sur la facture arrivée ce mois-ci : le montant reçu, moins la TVA, l’URSSAF et ta part d’impôt.</p><p><b>L’impôt</b> vient de ton simulateur : l’impôt prévu pour l’année, réparti sur ce que tu encaisses.</p><p><b>Encore versable</b> retire l’avoir, les dépenses du mois et ce que tu t’es déjà versé.</p></div></div>
+<a class="pi-lien" href="#" data-v="facture"><div class="e-big">4&nbsp;322<small>€</small></div>
+<p class="pi-sur">sur 8&nbsp;640&nbsp;€ reçus le 26 novembre <span class="fl">›</span></p><div class="e-split" role="img" aria-label="Sur 8 640 euros reçus : 4 322 à toi, 1 020 d’impôt, 1 858 d’URSSAF, 1 440 de TVA"><i style="flex:4322 1 0;background:var(--green)"></i><i style="flex:1020 1 0;background:var(--c-impot)"></i><i style="flex:1858 1 0;background:var(--c-urssaf)"></i><i style="flex:1440 1 0;background:var(--c-tva)"></i></div><div class="pi-pc" aria-hidden="true"><span style="flex:4322 1 0"><b>50&nbsp;%</b>à toi</span><span style="flex:1020 1 0"><b>12&nbsp;%</b>impôt</span><span style="flex:1858 1 0"><b>21&nbsp;%</b>URSSAF</span><span style="flex:1440 1 0"><b>17&nbsp;%</b>TVA</span></div></a>
+<div class="pi-reste"><span>Encore versable<b>1&nbsp;022&nbsp;€</b></span><a class="e-btn pi-go" href="#">Me verser</a></div></section><section class="e-card pi-serre"><div class="e-h"><h2>À faire</h2><a class="e-more" href="#" data-v="tafaire">Les 5 ›</a></div><a class="pi-court" href="#"><span class="n">Déclarer l’URSSAF T3<small><b class="late">▲ en retard</b> · 4&nbsp;598&nbsp;€</small></span><b class="go">Déclarer</b><span class="fl">›</span></a><a class="pi-court" href="#"><span class="n">2 factures sans TVA<small><b class="late">▲ en retard</b> · depuis juin</small></span><b class="go">Corriger</b><span class="fl">›</span></a><a class="pi-court" href="#"><span class="n">Ton relevé<small><b class="warn">◇ 2 questions</b> · un repas ? et 1 autre</small></span><b class="go">Répondre</b><span class="fl">›</span></a></section><section class="e-card pi-serre"><a class="pi-porte" href="#" data-v="tcompte"><span class="n">Ton compte<small><em class="ok">● sécurité tenue</em></small></span><b>14&nbsp;350&nbsp;€</b><span class="fl">›</span></a><a class="pi-porte" href="#" data-v="tsemaine"><span class="n">Cette semaine<small>Client Final · vendredi libre</small></span><b>4 jours</b><span class="fl">›</span></a><a class="pi-porte" href="#" data-v="tannee"><span class="n">Ton année<small>après impôt · <em class="warn">◇ seuil de CA proche</em></small></span><b>44&nbsp;538&nbsp;€</b><span class="fl">›</span></a></section></main><nav class="tel-bar" aria-label="Navigation">
+<a class="on" href="#pilote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 4 16 3-8h6"></path></svg>Pilote</a>
+<a href="#activite"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Activité</a>
+<a href="#factures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"></path></svg>Factures</a>
+<a href="#tresorerie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h2M3 9.5h14"></path></svg>Trésorerie</a>
+<a href="#plus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"></circle><circle cx="12" cy="12" r="1.4"></circle><circle cx="19" cy="12" r="1.4"></circle></svg>Plus</a>
+</nav></div></figure><div class="ec tel m-calme pi-col"><figure><section class="e-card pi-af"><div class="e-h"><h2>À faire</h2><a class="e-more" href="#">Échéances</a></div><ul><li><div class="pi-ti"><span class="n">Déclarer l’URSSAF T3</span><a class="e-mini" href="#">Déclarer</a><small class="pi-et"><b class="late">▲ en retard</b> · 4&nbsp;598&nbsp;€ · limite le 31 octobre</small></div></li><li><div class="pi-ti"><span class="n">2 factures sans TVA</span><button type="button" class="pi-i" data-i="" aria-label="Comprendre : 2 factures sans TVA" aria-expanded="false"><span aria-hidden="true">i</span></button><a class="e-mini" href="#">Corriger</a><small class="pi-et"><b class="late">▲ en retard</b> · redevable depuis juin</small><div class="pi-note" role="note"><p>La TVA est due depuis juin 2026 : ces factures sont réputées TTC. Déjà réglée, tu peux payer la TVA toi-même, prise dans ce que tu as reçu. Pas encore réglée : un avoir, puis une facture avec TVA.</p></div></div></li><li><div class="pi-ti"><span class="n">CFE 2026</span><a class="e-mini" href="#">Payer</a><small class="pi-et"><b class="warn">◇ à faire</b> · 214&nbsp;€ · le 15 décembre</small></div></li><li><div class="pi-ti"><span class="n">Plateforme agréée</span><button type="button" class="pi-i" data-i="" aria-label="Comprendre : Plateforme agréée" aria-expanded="false"><span aria-hidden="true">i</span></button><a class="e-mini" href="#">Choisir</a><small class="pi-et"><b class="warn">◇ à faire</b> · obligatoire depuis le 1ᵉʳ septembre</small><div class="pi-note" role="note"><p>Depuis le 1ᵉʳ septembre 2026, tu dois pouvoir recevoir tes factures par une plateforme agréée. Elle s’inscrit dans Réglages › Facturation.</p></div></div></li></ul><div class="pr-g"><div class="pi-ti"><span class="n">Ton relevé</span><button type="button" class="pi-i" data-i="" aria-label="Comprendre : Ton relevé" aria-expanded="false"><span aria-hidden="true">i</span></button><a class="e-mini" href="#">Répondre</a><small class="pi-et"><b class="warn">◇ 2 questions</b> · le reste est rapproché</small><div class="pi-note" role="note"><p>Ces lignes de ton relevé ressemblent à plusieurs choses à la fois. FREEL ne les range pas à ta place : tu réponds dans Trésorerie, et elles quittent cette liste.</p></div></div><ul><li><span>Bistrot Démo<small>Un repas ?</small></span><b>−46,80 €</b></li><li><span>Assurance Démo<small>C’est quoi ?</small></span><b>−42 €</b></li></ul></div></section><figcaption>« Les 5 » ouvre la liste entière. « Répondre » mène aux questions, dans Trésorerie.</figcaption></figure></div></div></section><section class="an3-bl" id="s3"><h2 class="an3-num">3 · Selon le nombre de questions</h2><p class="e-hint">Du plus grand montant au plus petit, trois lignes au plus ; le groupe disparaît quand tout est rapproché.</p><div class="pr-cas"><figure><section class="e-card pi-af"><div class="e-h"><h2>À faire</h2><a class="e-more" href="#">Échéances</a></div><ul><li><div class="pi-ti"><span class="n">Déclarer l’URSSAF T3</span><a class="e-mini" href="#">Déclarer</a><small class="pi-et"><b class="late">▲ en retard</b> · 4&nbsp;598&nbsp;€ · limite le 31 octobre</small></div></li><li><div class="pi-ti"><span class="n">2 factures sans TVA</span><button type="button" class="pi-i" data-i="" aria-label="Comprendre : 2 factures sans TVA" aria-expanded="false"><span aria-hidden="true">i</span></button><a class="e-mini" href="#">Corriger</a><small class="pi-et"><b class="late">▲ en retard</b> · redevable depuis juin</small><div class="pi-note" role="note"><p>La TVA est due depuis juin 2026 : ces factures sont réputées TTC. Déjà réglée, tu peux payer la TVA toi-même, prise dans ce que tu as reçu. Pas encore réglée : un avoir, puis une facture avec TVA.</p></div></div></li><li><div class="pi-ti"><span class="n">CFE 2026</span><a class="e-mini" href="#">Payer</a><small class="pi-et"><b class="warn">◇ à faire</b> · 214&nbsp;€ · le 15 décembre</small></div></li><li><div class="pi-ti"><span class="n">Plateforme agréée</span><button type="button" class="pi-i" data-i="" aria-label="Comprendre : Plateforme agréée" aria-expanded="false"><span aria-hidden="true">i</span></button><a class="e-mini" href="#">Choisir</a><small class="pi-et"><b class="warn">◇ à faire</b> · obligatoire depuis le 1ᵉʳ septembre</small><div class="pi-note" role="note"><p>Depuis le 1ᵉʳ septembre 2026, tu dois pouvoir recevoir tes factures par une plateforme agréée. Elle s’inscrit dans Réglages › Facturation.</p></div></div></li></ul><div class="pr-g"><div class="pi-ti"><span class="n">Ton relevé</span><button type="button" class="pi-i" data-i="" aria-label="Comprendre : Ton relevé" aria-expanded="false"><span aria-hidden="true">i</span></button><a class="e-mini" href="#">Répondre</a><small class="pi-et"><b class="warn">◇ 5 questions</b> · le reste est rapproché</small><div class="pi-note" role="note"><p>Ces lignes de ton relevé ressemblent à plusieurs choses à la fois. FREEL ne les range pas à ta place : tu réponds dans Trésorerie, et elles quittent cette liste.</p></div></div><ul><li><span>Compte perso Démo<small>Versé à toi ?</small></span><b>−1 000 €</b></li><li><span>Bistrot Démo<small>Un repas ?</small></span><b>−46,80 €</b></li><li><span>Assurance Démo<small>C’est quoi ?</small></span><b>−42 €</b></li><li class="s">et 2 autres</li></ul></div></section><figcaption>Cinq questions : trois en vue, les autres comptées.</figcaption></figure><figure><section class="e-card pi-af"><div class="e-h"><h2>À faire</h2><a class="e-more" href="#">Échéances</a></div><ul><li><div class="pi-ti"><span class="n">Déclarer l’URSSAF T3</span><a class="e-mini" href="#">Déclarer</a><small class="pi-et"><b class="late">▲ en retard</b> · 4&nbsp;598&nbsp;€ · limite le 31 octobre</small></div></li><li><div class="pi-ti"><span class="n">2 factures sans TVA</span><button type="button" class="pi-i" data-i="" aria-label="Comprendre : 2 factures sans TVA" aria-expanded="false"><span aria-hidden="true">i</span></button><a class="e-mini" href="#">Corriger</a><small class="pi-et"><b class="late">▲ en retard</b> · redevable depuis juin</small><div class="pi-note" role="note"><p>La TVA est due depuis juin 2026 : ces factures sont réputées TTC. Déjà réglée, tu peux payer la TVA toi-même, prise dans ce que tu as reçu. Pas encore réglée : un avoir, puis une facture avec TVA.</p></div></div></li><li><div class="pi-ti"><span class="n">CFE 2026</span><a class="e-mini" href="#">Payer</a><small class="pi-et"><b class="warn">◇ à faire</b> · 214&nbsp;€ · le 15 décembre</small></div></li><li><div class="pi-ti"><span class="n">Plateforme agréée</span><button type="button" class="pi-i" data-i="" aria-label="Comprendre : Plateforme agréée" aria-expanded="false"><span aria-hidden="true">i</span></button><a class="e-mini" href="#">Choisir</a><small class="pi-et"><b class="warn">◇ à faire</b> · obligatoire depuis le 1ᵉʳ septembre</small><div class="pi-note" role="note"><p>Depuis le 1ᵉʳ septembre 2026, tu dois pouvoir recevoir tes factures par une plateforme agréée. Elle s’inscrit dans Réglages › Facturation.</p></div></div></li></ul></section><figcaption>Tout est rapproché : rien ne s’ajoute.</figcaption></figure></div></section>
+
+
+
+
+
+</div>
+<script>
+/* ?mode=calme|nuit|sombre|clair : les quatre thèmes de l'application. */
+(function () {
+  var mode = new URLSearchParams(location.search).get('mode');
+  if (['calme', 'nuit', 'sombre', 'clair'].indexOf(mode) === -1) return;
+  document.querySelectorAll('.ec').forEach(function (e) { e.className = e.className.replace(/m-\w+/, 'm-' + mode); });
+})();
+/* Le détail au clic, l'explication derrière le « i ». */
+(function () {
+  var hote = document.querySelector('.pi-planche'), ouvert = null;
+  function fermer() { if (ouvert) { ouvert.remove(); ouvert = null; } }
+  document.addEventListener('click', function (ev) {
+    if (ev.target.closest('a')) ev.preventDefault();
+    var i = ev.target.closest('[data-i]');
+    if (i) return i.setAttribute('aria-expanded', i.parentNode.classList.toggle('ouvert'));
+    if (ev.target.closest('[data-ferme]')) return fermer();
+    var cible = ev.target.closest('[data-v]');
+    if (!cible) return;
+    fermer();
+    ouvert = document.createElement('aside');
+    ouvert.className = 'pi-volet fixe';
+    ouvert.setAttribute('role', 'dialog');
+    ouvert.appendChild(document.getElementById('v-' + cible.dataset.v).content.cloneNode(true));
+    hote.appendChild(ouvert);
+  });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') fermer(); });
+})();
+</script>
+
+
+</body></html>

@@ -31,7 +31,7 @@ import { decalerMois } from '../../domain/calculs/periode';
 import styles from './Activite.module.css';
 import { CongesATrancher } from './Activite.aTrancher';
 import { useRoute } from '../useRoute';
-import { moisDeLaClotureVisee, moisDuPlanningVise, viseUnPlanning } from '../adressePlanning';
+import { moisDeLaClotureVisee, moisDuCompteRenduVise, moisDuPlanningVise, viseUnPlanning } from '../adressePlanning';
 import { finDeVisibilite } from '../../domain/calculs/carnetDeCommandes.echeance';
 import { titreDuCarnet } from './Activite.missions.titre';
 
@@ -159,6 +159,7 @@ type Section = 'charge' | 'missions' | 'compte-rendu' | 'cloture' | 'analyse';
 export function sectionDeLaRoute(sousRoute: string): Section {
   if (sousRoute.startsWith(PREFIXE_MISSION)) return 'missions';
   if (moisDeLaClotureVisee(sousRoute) !== null) return 'cloture';
+  if (moisDuCompteRenduVise(sousRoute) !== null) return 'compte-rendu';
   switch (sousRoute) {
     case 'missions':
     case 'nouvelle-mission': return 'missions';
@@ -267,6 +268,8 @@ export function Activite({ mois: moisChoisi, onMois }: ProprietesActivite = {}) 
    * arrive, et c'est à cela qu'on le reconnaît.
    */
   const [craOuvert, setCraOuvert] = useState(() => sectionDeLaRoute(routeIci) === 'compte-rendu');
+  /** Le mois que l'adresse demande à l'atelier ; `null` : il choisit le sien. */
+  const [moisDuCra, setMoisDuCra] = useState(() => moisDuCompteRenduVise(routeIci));
   useEffect(() => {
     const cible = sectionDeLaRoute(routeIci);
     if (cible === 'compte-rendu' && section !== 'compte-rendu') setCraOuvert(true);
@@ -358,6 +361,15 @@ export function Activite({ mois: moisChoisi, onMois }: ProprietesActivite = {}) 
     if (vise === null) return;
     setMois(vise);
     window.location.replace('#/activite/cloture');
+  }, [routeIci, setMois]);
+  /* `#/activite/compte-rendu-<AAAA-MM>` : le Pilote nomme le mois sur son
+     bouton, l'atelier s'ouvre sur celui-là. Même geste que la clôture. */
+  useEffect(() => {
+    const vise = moisDuCompteRenduVise(routeIci);
+    if (vise === null) return;
+    setMoisDuCra(vise);
+    setMois(vise);
+    window.location.replace('#/activite/compte-rendu');
   }, [routeIci, setMois]);
   /** La demi-journée qu'on est en train d'éditer, telle qu'on l'a cliquée. */
   const [aEditer, setAEditer] = useState<{
@@ -954,7 +966,8 @@ export function Activite({ mois: moisChoisi, onMois }: ProprietesActivite = {}) 
             parcours n'a pas à se faire tant que personne ne le demande. */}
         {craOuvert && (
           <Suspense fallback={<EnAttenteDeFormulaire />}>
-            <GenerateurCra ouvert annee={annee} onFermer={() => setCraOuvert(false)} />
+            <GenerateurCra key={moisDuCra ?? ''} ouvert annee={moisDuCra === null ? annee : Number(moisDuCra.slice(0, 4))} moisVise={moisDuCra}
+              onFermer={() => { setCraOuvert(false); setMoisDuCra(null); }} />
           </Suspense>
         )}
 

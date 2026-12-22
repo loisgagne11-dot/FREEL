@@ -1182,3 +1182,20 @@ Fonction nouvelle : l'ancienne application ne disait pas à un micro-BNC ce que 
 | Fonction | État | Note |
 |---|---|---|
 | Explications des écrans | 🟢 gardé | Aucune retirée : au clic, au clavier, et lues par un lecteur d'écran. À l'impression de la Synthèse, elles s'écrivent en clair |
+
+## 22/12 — Lot 87 : le Pilote, un seul montant à te verser
+
+| Fonction | État | Note |
+|---|---|---|
+| Ce qu'on peut se verser (Pilote) | 🔄 | Ta part sur la facture reçue, puis l'encore versable. Le tenable se lit dans « Ton compte » ; le plafond du mois et la courbe à douze mois, à la Trésorerie |
+| Répartition du solde (Pilote) | 🟢 gardé | La barre et ses pourcentages dans « Ton compte » ; le détail à la Trésorerie, au lieu d'une redite |
+| Occupation, capacité de l'année, de l'année suivante en décembre | 🟢 gardé | Derrière « Chiffre d'affaires encaissé » |
+| Clôture du mois, paiements attendus | 🟢 gardé | Deux lignes de « Cette semaine », qui s'ouvrent |
+| Générer un compte rendu d'activité depuis le Pilote | 🟢 nouveau | Le bon mois, déjà choisi |
+| Nommer la facture à décaler pour rester sous le seuil | 🆕 | L'ancienne alertait sur le seuil, sans dire ce qui le faisait passer |
+
+## 22/12 — Lot 88 : le relevé dans « À faire »
+
+| Fonction | État | Note |
+|---|---|---|
+| Savoir, dès l'ouverture, que des lignes du relevé attendent une réponse | 🆕 | Un groupe du Pilote, qui mène au relevé ; il ne se comptait qu'à la Trésorerie |
