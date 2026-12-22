@@ -20,7 +20,7 @@ import { chargerJeuBrut, le } from '../test/jeu-d-essai';
 // écran ne montre pas d'emblée : l'Analyse et le Compte rendu d'Activité, les
 // Clients sous Factures.
 const ECRANS = [
-  '#/pilote', '#/activite', '#/activite/analyse', '#/activite/compte-rendu', '#/factures',
+  '#/pilote', '#/activite', '#/activite/analyse', '#/activite/analyse/versements', '#/activite/analyse/journees', '#/activite/compte-rendu', '#/factures',
   '#/factures/clients', '#/tresorerie', '#/obligations', '#/achats', '#/simulateurs', '#/reglages'
 ] as const;
 const NOMS_ECRANS = ECRANS.map((h) => h.slice(2));

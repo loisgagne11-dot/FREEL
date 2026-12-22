@@ -32,6 +32,21 @@ export function moisDuPlanningVise(sousRoute: string): Mois | null {
   return /^\d{4}-(0[1-9]|1[0-2])$/u.test(m) ? m as Mois : null;
 }
 
+const PREFIXE_CRA = 'compte-rendu-';
+
+/**
+ * La sous-route d'Activité qui ouvre l'atelier du compte rendu sur ce mois.
+ * « Générer le CRA de novembre », cliqué le 2 décembre, ouvrait décembre.
+ */
+export const sousRouteDuCompteRendu = (m: Mois): string => `${PREFIXE_CRA}${m}`;
+
+/** Le mois dont le compte rendu est visé, ou `null`. */
+export function moisDuCompteRenduVise(sousRoute: string): Mois | null {
+  if (!sousRoute.startsWith(PREFIXE_CRA)) return null;
+  const m = sousRoute.slice(PREFIXE_CRA.length);
+  return /^\d{4}-(0[1-9]|1[0-2])$/u.test(m) ? m as Mois : null;
+}
+
 /*
  * LA CLÔTURE D'UN MOIS (lot 74) : `#/activite/cloture-2026-11`. La carte du
  * Pilote l'annonce du 25 au 5 ; du 1ᵉʳ au 5, le mois à clôturer est le

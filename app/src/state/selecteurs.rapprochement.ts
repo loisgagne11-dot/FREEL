@@ -4,7 +4,7 @@ import { LIBELLE_NATURE_MOUVEMENT } from '../domain/calculs/mouvementsCompte';
 import { estPayee } from '../domain/calculs/provisions';
 import { partsDe } from '../domain/calculs/tvaEnDedans';
 import type { Faits, Recette } from './schema';
-import { LIBELLE_NATURE, echeancesDuComptePro } from './selecteurs';
+import { LIBELLE_NATURE } from './selecteurs';
 
 /**
  * Ce qu'une ligne de relevé peut venir confirmer.
@@ -58,9 +58,12 @@ export function ecrituresRapprochables(faits: Faits): readonly EcritureRapprocha
       dejaRapprochee: rattachees.has(r.id)
     }));
 
-  // Celles du compte professionnel seulement : un acompte d'impôt prélevé sur
-  // le compte personnel ne se retrouve pas sur ce relevé-ci.
-  const echeances = echeancesDuComptePro(faits).map((e) => ({
+  /* Toutes, acomptes d'impôt compris même quand l'année se règle depuis le
+     compte personnel : filtrées, le prélèvement de décembre sur ce compte-ci
+     perdait son échéance dès qu'un virement de novembre comprenait 600 €
+     d'impôt, et 150 € partis revenaient au solde. Rattachée, la ligne prouve
+     d'où l'argent est sorti (`echeancesDuComptePro`). */
+  const echeances = faits.echeances.map((e) => ({
     id: e.id,
     libelle: LIBELLE_NATURE[e.nature],
     montant: e.montantPaye ?? e.montant,

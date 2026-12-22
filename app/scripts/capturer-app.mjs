@@ -77,6 +77,7 @@ if (jeuDemande !== undefined && jeuDemande !== '' && jeuDemande !== 'essai') {
   process.exit(1);
 }
 const JEU_ESSAI = jeuDemande === 'essai';
+const LARGEUR = Number(argument('largeur') ?? 1440) || 1440;
 
 const SORTIE = join(RACINE, 'docs/design/captures-app', JEU_ESSAI ? 'essai' : '');
 /* Le jeu de démonstration vient de `app/public/`, d'où l'application elle-même
@@ -111,9 +112,9 @@ const AUJOURDHUI = JEU_ESSAI ? '2026-12-15T09:00:00Z' : '2026-06-10T09:00:00Z';
  * pendant que le fragment arrive encore, et rend une image qui a l'air normale.
  */
 const VUES = [
-  /* « Ton année » arrive à la demande, après le héros (lot 70) : sans l'attendre,
-     la capture photographiait sa place réservée et « Calcul en cours… ». */
-  { hash: '#/pilote', nom: 'pilote', handoff: 'pilote', attendre: '#case-annee' },
+  /* La page arrive d'un morceau, à la demande : sans attendre sa première carte,
+     la capture photographierait sa place réservée. */
+  { hash: '#/pilote', nom: 'pilote', handoff: 'pilote', attendre: '#facture-recue' },
   /* Rien à ouvrir : l'écran s'ouvre sur la vue SEMAINE, comme le handoff.
      Il a porté `ouvrir: ['Semaine']` le temps que le mois reste la vue par
      défaut — et ce clic est devenu nuisible le jour où il ne l'a plus été :
@@ -147,47 +148,39 @@ const VUES = [
      l'atelier : un panneau qui ne s'ouvre qu'au clic n'apparaît sur aucune
      capture d'écran, et c'est justement là que les défauts se logent. */
   { hash: '#/activite', nom: 'activite-compte-rendu', handoff: 'outils-cra', ouvrir: ['Compte rendu'] },
-  /* L'Analyse (lot 50) : sa référence est la maquette `direction/analyse.html`,
-     version 2. Ses cartes arrivent à la demande ; on attend celle du bas. Puis
-     une part ouverte — les cotisations, en volet au bureau, en panneau au
-     téléphone (`cadreAuTelephone`) : un détail qui ne s'ouvre qu'au clic
-     n'apparaît sur aucune autre capture. Les dépenses, comme la maquette les
-     ouvre au téléphone. */
-  { hash: '#/activite/analyse', nom: 'activite-analyse', handoff: 'argent-performance',
-    attendre: 'h2:has-text("Rentabilité par mission")' },
-  /* `recharger` : la même adresse ne recharge rien, et le volet de la vue
-     d'avant, resté ouvert, recouvrait la part à toucher. */
-  { hash: '#/activite/analyse', nom: 'activite-analyse-cotisations', recharger: true,
-    avantDOuvrir: 'h2:has-text("Rentabilité par mission")', ouvrir: ['Cotisations sociales'],
-    attendre: '[role="dialog"] table', cadre: true },
-  { hash: '#/activite/analyse', nom: 'activite-analyse-depenses', recharger: true,
-    avantDOuvrir: 'h2:has-text("Rentabilité par mission")', ouvrir: ['Dépenses'],
-    attendre: '[role="dialog"] li', cadre: true },
-  /* Lot 77 (décision 38) : le bénéfice en équation — les charges, le bénéfice
-     avant impôt, l'impôt sur le revenu, ce qui reste —, et une journée
-     facturée dans le même ordre. */
-  { hash: '#/activite/analyse', nom: 'activite-analyse-benefice', recharger: true,
-    avantDOuvrir: 'h2:has-text("Rentabilité par mission")', ouvrir: ['Bénéfice après impôt'],
-    attendre: '[role="dialog"] dl', cadre: true },
-  { hash: '#/activite/analyse', nom: 'activite-analyse-journee', recharger: true,
-    avantDOuvrir: 'h2:has-text("Rentabilité par mission")', ouvrir: ['Le détail d’une journée'],
-    attendre: '[role="dialog"] table', cadre: true },
-  /* Les périodes de l'Analyse (lot 52 quater) : le pas « Mois » sur le mois
-     d'avant (sa carte du flux n'existe qu'hors du mois courant), et « Depuis la
-     création » (une barre par exercice, le seuil sans objet). */
-  { hash: '#/activite/analyse', nom: 'activite-analyse-mois', recharger: true,
-    avantDOuvrir: 'h2:has-text("Rentabilité par mission")', ouvrir: ['Mois', 'Période précédente'],
-    attendre: 'h2:has-text("Flux de trésorerie")' },
-  { hash: '#/activite/analyse', nom: 'activite-analyse-creation', recharger: true,
-    /* Au téléphone, le segment dit « Création » (le nom court de `PAS`) : le
-       libellé se cherche sous ses deux formes, sans quoi la vue à 390 se
-       disait manquée. */
-    avantDOuvrir: 'h2:has-text("Rentabilité par mission")', ouvrir: ['(Depuis la c|C)réation'],
-    attendre: 'text=Sans objet depuis la création' },
+  /* L'Analyse en trois onglets (lot 85) : sa référence est la planche
+     `direction/analyse-trois-sections.html`. Chaque onglet a son adresse, et
+     chaque ligne ouvre un volet : un détail qui ne s'ouvre qu'au clic
+     n'apparaît sur aucune autre capture. `recharger` : la même adresse ne
+     recharge rien, et le volet de la vue d'avant, resté ouvert, recouvrait la
+     ligne à toucher. */
+  { hash: '#/activite/analyse', nom: 'activite-analyse', handoff: 'argent-performance', attendre: 'h2:has-text("Bénéfice")' },
+  { hash: '#/activite/analyse/versements', nom: 'activite-analyse-versements', recharger: true, attendre: 'h2:has-text("Ce qui entre et ce qui sort")' },
+  { hash: '#/activite/analyse/versements', nom: 'activite-analyse-balance-cumulee', recharger: true,
+    avantDOuvrir: 'h2:has-text("Ce qui entre et ce qui sort")', ouvrir: ['Cumulé'], attendre: 'text=Balance depuis' },
+  { hash: '#/activite/analyse/journees', nom: 'activite-analyse-journees', recharger: true, attendre: 'h2:has-text("Chiffre d’affaires")' },
+  { hash: '#/activite/analyse/journees', nom: 'activite-analyse-journees-realise', recharger: true,
+    avantDOuvrir: 'h2:has-text("Chiffre d’affaires")', ouvrir: ['Réalisé'], attendre: 'dt:has-text("Réalisé")' },
+  ...[
+    ['cotisations', '', 'Cotisations et CFP', 'table'], ['depenses', '', 'Dépenses et CFE', 'li'],
+    /* Lot 77 (décision 38) : le bénéfice en équation — les charges, le bénéfice
+       avant impôt, l'impôt sur le revenu, ce qui reste. */
+    ['benefice', '', 'Bénéfice après impôt', 'dl'], ['projete', '', 'Projeté au 31 décembre', 'dl'],
+    ['flux', '/versements', 'Ce qui entre et ce qui sort', 'dl'], ['disponible', '/versements', 'Disponible', 'svg'],
+    ['seuil', '/journees', 'Marge sous le seuil', 'dl, ul'], ['tjm', '/journees', 'TJM net', 'table, li'],
+    ['besoin', '/journees', 'Jours à travailler', 'svg'], ['clients', '/journees', 'Part du premier client', 'li']
+  ].map(([nom, onglet, ligne, attendu]) => ({
+    hash: `#/activite/analyse${onglet}`, nom: `activite-analyse-${nom}`, recharger: true,
+    avantDOuvrir: `button:has-text("${ligne}")`, ouvrir: [ligne], attendre: `[role="dialog"] :is(${attendu})`, cadre: true
+  })),
+  /* Le détail d'un mois (lot 70, T2) : mai, que le relevé de la démonstration
+     couvre — son versable en équation, ses versements, ses débits à trancher. */
+  { hash: '#/activite/analyse/versements', nom: 'activite-analyse-un-mois', recharger: true, attendre: 'h2:has-text("Versable et versé")',
+    clic: 'button[aria-haspopup="dialog"]:has-text("mai :")', apres: '[role="dialog"]' },
   /* Le rapport de synthèse (lot 66, planche `rapport-synthese.html`) : sa
      fenêtre de période, qui ne s'ouvre qu'au clic sur « Rapport PDF ». */
   { hash: '#/activite/analyse', nom: 'activite-analyse-rapport', recharger: true,
-    avantDOuvrir: 'h2:has-text("Rentabilité par mission")', ouvrir: ['Rapport PDF'],
+    avantDOuvrir: 'h2:has-text("Bénéfice")', ouvrir: ['Rapport PDF'],
     attendre: '[role="dialog"] select', cadre: true },
   /* APRÈS l'Analyse, et pas juste après l'onglet Compte rendu : cliquer
      l'onglet écrit déjà `#/activite/compte-rendu`, et une adresse identique
@@ -247,24 +240,33 @@ const VUES = [
      `pilote-nouvelle-facture` du handoff. L'écran n'est pas une modale chez
      nous, mais c'est le même atelier : saisie à gauche, document à droite. */
   { hash: '#/facture/nouvelle', nom: 'facture-nouvelle', handoff: 'pilote-nouvelle-facture' },
-  /* La composition d'un chiffre, panneau ouvert.
-     Une vue à part, et non un détail de l'écran Pilote : le panneau ne s'ouvre
-     qu'au clic, donc la capture de l'écran ne le montre jamais. C'est
-     exactement le cas où « les tests sont verts et personne n'a regardé » — et
-     le premier passage a produit un chevron collé au montant comme une
-     virgule, que rien d'autre qu'un œil ne pouvait voir. Le libellé est un
-     motif — le nom du bouton commence par le montant. */
-  // Lot 74 : « Te verser, ce mois-ci », son détail déplié — avant la composition, dont le
-  // volet resterait ouvert sur la vue suivante à la même adresse.
-  { hash: '#/pilote', nom: 'pilote-detail', deplier: true, attendre: 'text=Disponible, à toi' },
-  // Lot 74 : la composition s'ouvre depuis le détail replié de « Te verser, ce mois-ci ».
-  { hash: '#/pilote', nom: 'pilote-composition', handoff: 'pilote-composition', deplier: true, ouvrir: ['Le détail, ligne à ligne'] },
-  // Lot 74 : la clôture du mois sur le Pilote, du 25 au 5.
-  { hash: '#/pilote', nom: 'pilote-cloture', scene: 'clotureDuMois', attendre: '#case-cloture' },
-  /* Lot 80 : « Avant le 31 décembre ». La démonstration est figée au 10 juin :
-     la vue n'existe qu'au jeu d'essai (`--jeu=essai`, 15 décembre), elle se
-     dit manquée sinon. */
-  { hash: '#/pilote', nom: 'pilote-fin-d-annee', attendre: '#fin-d-annee' },
+  /* Le Pilote se compare à `direction/pilote-un-montant.html` (décision 43),
+     dessinée sur le jeu d'essai au 30 novembre, 600 € d'impôt compris dans le
+     virement du 27 : la scène `pilote` les remet. Puis ce qui ne s'ouvre qu'au
+     clic — un détail que rien ne photographie n'est regardé par personne. */
+  { hash: '#/pilote', nom: 'pilote-planche', scene: 'pilote', attendre: '#facture-recue' },
+  { hash: '#/pilote', nom: 'pilote-factures-recues', scene: 'facturesRecues', attendre: '#facture-recue' },
+  { hash: '#/pilote', nom: 'pilote-compte-trop-bas', scene: 'compteTropBas', attendre: '#facture-recue' },
+  { hash: '#/pilote', nom: 'pilote-depassement', scene: 'depassement', attendre: '#facture-recue' },
+  ...[
+    ['facture', 'reçus le', null], ['impot', 'à provisionner', 'Ton compte'], ['paiements', 'Prochain paiement', 'Cette semaine'],
+    ['cloture', 'Clôturer', 'Cette semaine'], ['benefice', 'Bénéfice', 'Ton année'], ['ca', 'affaires encaissé', 'Ton année'],
+    ['seuil', 'seuil de CA', 'Ton année'], ['depassement-detail', 'fait dépasser', 'Ton année']
+  ].map(([nom, ligne, carte]) => ({
+    hash: '#/pilote', nom: `pilote-${nom}`, scene: nom === 'depassement-detail' ? 'depassement' : 'pilote', recharger: true, cadre: true,
+    // Au téléphone, la carte s'ouvre d'abord : le détail est dans son volet.
+    clics: [...(LARGEUR < 761 && carte !== null ? [`button[aria-haspopup="dialog"]:has-text("${carte}")`] : []),
+      `${LARGEUR < 761 && carte !== null ? '[role="dialog"] ' : ''}button[aria-haspopup="dialog"]:has-text("${ligne}")`],
+    apres: '[role="dialog"] dl'
+  })),
+  ...(LARGEUR < 761 ? [['a-faire', 'Les '], ['compte', 'Ton compte'], ['semaine', 'Cette semaine'], ['annee', 'Ton année']] : []).map(([nom, ligne]) => ({
+    hash: '#/pilote', nom: `pilote-${nom}`, scene: 'pilote', recharger: true, cadre: true,
+    clics: [`button[aria-haspopup="dialog"]:has-text("${ligne}")`], apres: '[role="dialog"] section'
+  })),
+  /* « Avant le 31 décembre » (lot 80) : au jeu d'essai seulement, daté du 15 décembre. */
+  { hash: '#/pilote', nom: 'pilote-fin-d-annee', recharger: true, cadre: true, deplier: true,
+    clics: [...(LARGEUR < 761 ? ['button[aria-haspopup="dialog"]:has-text("Les ")'] : []),
+      `${LARGEUR < 761 ? '[role="dialog"] ' : ''}li:has-text("Avant le 31 décembre") button`], apres: '#fin-d-annee' },
   /* Le panneau s'ouvre par son adresse, comme l'action rapide et « + Nouveau »
      l'ouvrent : c'est le chemin que prend l'utilisateur, et il ne dépend pas de
      la présence d'une facture en retard dans la démo. Sans rechargement : le
@@ -275,13 +277,6 @@ const VUES = [
   /* La Trésorerie se compare à `direction/tresorerie.html` (lot 49). Ses
      cartes arrivent à la demande : on attend la dernière, les seuils. */
   { hash: '#/tresorerie', nom: 'tresorerie', handoff: 'argent-tresorerie', attendre: 'h2:has-text("Tes seuils de l’année")' },
-  /* La vue Année, par son adresse : sans elle, aucune capture ne montrerait la
-     capacité de versement, qui n'y vit plus que là. */
-  { hash: '#/activite/analyse', nom: 'analyse-remuneration', attendre: 'h2:has-text("Rémunération")' },
-  /* Le détail d'un mois (lot 70, T2) : mai, que le relevé de la démonstration
-     couvre — ses versements, sans saisie offerte, et ses débits à trancher. */
-  { hash: '#/activite/analyse', nom: 'analyse-remuneration-mois', recharger: true, attendre: 'h2:has-text("Rémunération")',
-    clic: 'button[aria-haspopup="dialog"]:has-text("Mai :")', apres: '[role="dialog"]' },
   /* Le relevé n'avait pas de capture : un écran que rien ne photographie ne
      se compare à rien, et c'est sur lui que le lot 28 a posé « ignorée ». Il
      vit sous la Trésorerie depuis le lot 51, en plan de travail. */
@@ -289,6 +284,17 @@ const VUES = [
   /* « Retirer » et sa confirmation, pour le compte choisi à l'import (lot 40
      quinquies). La démonstration n'a pas de compte : la vue n'existe qu'au
      jeu d'essai (`--jeu=essai`), elle se dit manquée sinon. */
+  /* Un virement perso qui comprend de l'impôt (lot 83, planche `mouvements.html`,
+     2) : la part de 600 € est inventée pour la planche, elle ne vit qu'ici. */
+  { hash: '#/tresorerie/releve', nom: 'tresorerie-releve-impot', scene: 'virementImpot', deplier: true,
+    avantDOuvrir: 'button:has-text("Changer la part d’impôt")', ouvrir: ['Changer la part d’impôt'], attendre: 'text=Ton dû baisse de' },
+  /* Ce qui attend, ce qui s'est classé seul (lot 84) ; puis « Autre chose » ouvert,
+     le ticket d'un repas, et les règles dans Réglages. */
+  { hash: '#/tresorerie/releve', nom: 'tresorerie-releve-classement', scene: 'classement', attendre: 'text=classées seules', hauteurAuTelephone: 2600 },
+  { hash: '#/tresorerie/releve', nom: 'tresorerie-releve-autre-chose', scene: 'classement', recharger: true,
+    avantDOuvrir: 'button:has-text("Autre chose")', ouvrir: ['Autre chose'], attendre: 'button:has-text("Ignorer")', hauteurAuTelephone: 2600 },
+  { hash: '#/achats/repas:mv-repas-11', nom: 'achats-repas', scene: 'classement', recharger: true, attendre: 'text=ton nom et ton adresse', hauteurAuTelephone: 1500 },
+  { hash: '#/reglages/reserve', nom: 'reglages-regles', scene: 'classement', recharger: true, attendre: 'text=Tes règles de classement', hauteurAuTelephone: 2000 },
   { hash: '#/tresorerie/releve', nom: 'tresorerie-releve-retirer', avantDOuvrir: '[role="dialog"] h2:has-text("Tes comptes")',
     choisir: ['Compte du relevé', 'Compte perso démo'], ouvrir: ['Retirer « Compte perso démo »'],
     attendre: 'button:has-text("Retirer le compte")', hauteurAuTelephone: 2000 },
@@ -571,11 +577,64 @@ const faitsPlateforme = () => ({
   entreprise: { ...JEU.entreprise, plateformeAgreee: { nom: 'Plateforme démo', depuis: '2026-05-20' } }
 });
 
+/** Le jeu d'essai tel qu'il était ce jour-là : rien d'émis, d'encaissé ni de débité après. */
+function essaiAu(jour) {
+  const jeu = JSON.parse(readFileSync(join(RACINE, 'app/src/test/jeu-d-essai.json'), 'utf8'));
+  const apres = (d) => typeof d === 'string' && d > jour;
+  return {
+    ...jeu,
+    recettes: jeu.recettes.filter((r) => !apres(r.emiseLe))
+      .map((r) => (apres(r.encaisseeLe) ? { ...r, encaisseeLe: null, modeReglement: null } : r)),
+    depenses: jeu.depenses.map((d) => (apres(d.payeeLe) ? { ...d, payeeLe: null } : d)),
+    echeances: jeu.echeances.map((e) => (apres(e.payeeLe) ? { ...e, payeeLe: null } : e)),
+    mouvementsBancaires: jeu.mouvementsBancaires.filter((m) => !apres(m.date))
+  };
+}
+
+/** Le 30 novembre, un virement de 3 000 € qui comprend 600 € d'impôt : inventés pour les planches. */
+const essaiDuPilote = () => {
+  const faits = essaiAu('2026-11-30');
+  return { ...faits, mouvementsBancaires: faits.mouvementsBancaires.map((m) => (
+    m.id === 'mv-remuneration-2026-11' ? { ...m, impot: { montant: 600, exercice: 2026 } } : m)) };
+};
+
 const SCENES = {
   avoir: () => ({ faits: faitsAvoir(), maintenant: '2026-06-10T09:00:00Z' }),
   plateforme: () => ({ faits: faitsPlateforme(), maintenant: '2026-06-10T09:00:00Z' }),
-  // Le 26 juin : la carte de clôture du Pilote s'affiche, sur juin.
-  clotureDuMois: () => ({ faits: JEU, maintenant: '2026-06-26T09:00:00Z' }),
+  pilote: () => ({ faits: essaiDuPilote(), maintenant: '2026-11-30T09:00:00Z' }),
+  // Tout versé, tout dû : le compte ne couvre plus ce qui te revient.
+  compteTropBas: () => ({
+    faits: { ...essaiDuPilote(), reserve: 13950 }, maintenant: '2026-11-30T09:00:00Z'
+  }),
+  // La facture 2026-012 de la planche : elle fait passer le seuil de chiffre d'affaires.
+  depassement: () => {
+    const faits = essaiDuPilote();
+    const attendue = faits.recettes.find((r) => r.id === 'rec-2026-011');
+    const deTrop = { ...attendue, id: 'rec-de-trop', numero: '2026-012', clientNom: 'Studio Démo', montant: 6320, tvaCollectee: 1264 };
+    return { faits: { ...faits, recettes: [...faits.recettes, deTrop] }, maintenant: '2026-11-30T09:00:00Z' };
+  },
+  facturesRecues: () => {
+    const faits = essaiAu('2026-11-30');
+    const recue = faits.recettes.find((r) => r.id === 'rec-2026-010');
+    const seconde = { ...recue, id: 'rec-seconde', numero: '2026-012', clientNom: 'Société Démo Direct', montant: 3000, tvaCollectee: 600, encaisseeLe: '2026-11-28' };
+    return { faits: { ...faits, recettes: [...faits.recettes, seconde] }, maintenant: '2026-11-30T09:00:00Z' };
+  },
+  /* Le relevé tel que l'import le laisse (planche `mouvements.html`, 1) : trois
+     lignes attendent, trois se sont classées seules, sur leurs deux signes. */
+  classement: () => {
+    const faits = essaiAu('2026-11-30');
+    const seules = new Set(['mv-rec-2026-010', 'mv-ech-impot-acompte-11', 'mv-ech-tva-2026-t3']);
+    return {
+      faits: {
+        ...faits,
+        mouvementsBancaires: faits.mouvementsBancaires.map((m) => (seules.has(m.id) ? { ...m, classement: 'seule' }
+          : m.id === 'mv-remuneration-2026-11' ? { ...m, sansContrepartie: null } : m)),
+        reglesClassement: [{ id: 'reg-1', cle: 'frais tenue compte demo', montant: -4.5, poseeLe: '2026-11-03', suite: { type: 'autre' } }]
+      },
+      maintenant: '2026-11-30T09:00:00Z'
+    };
+  },
+  virementImpot: () => ({ faits: essaiDuPilote(), maintenant: '2026-11-30T09:00:00Z' }),
   comparateurChiffre: () => ({ faits: faitsComparateur(), maintenant: '2026-06-10T09:00:00Z' }),
   enCours: () => ({ faits: faitsEnCours(), maintenant: MAINTENANT_EN_COURS }),
   declarer: () => ({ faits: faitsDeclarer(), maintenant: '2026-12-11T09:00:00Z' }),
@@ -707,8 +766,9 @@ if (vues.length === 0) {
 /* La capture porte sur le BUILD, pas sur le serveur de développement : c'est
    la version que verra l'utilisateur, chargement différé des écrans compris.
    Un écran qui ne s'affiche qu'en développement est un écran cassé. */
-console.log('Construction…');
-await new Promise((resoudre, rejeter) => {
+/* `--sans-build` : le build vient d'être fait. Bureau et téléphone se
+   photographient alors en même temps, sans que l'un réécrive `dist/` sous l'autre. */
+if (!process.argv.includes('--sans-build')) await new Promise((resoudre, rejeter) => {
   const build = spawn('npm', ['run', 'build'], { cwd: join(RACINE, 'app'), stdio: 'inherit' });
   build.on('exit', (code) => (code === 0 ? resoudre() : rejeter(new Error(`build : ${code}`))));
 });
@@ -753,7 +813,6 @@ const manquees = [];
 let capturees = 0;
 
 for (const theme of THEMES) {
-  const LARGEUR = Number(argument('largeur') ?? 1440) || 1440;
   /* En français : le navigateur du bac à sable est en anglais, et les champs
      de date s'y photographiaient « mm/dd/yyyy » — ce que l'utilisateur ne
      voit jamais. Une capture qui ne montre pas l'écran réel ne prouve rien.
@@ -959,6 +1018,15 @@ for (const theme of THEMES) {
       await page.waitForTimeout(400);
     }
 
+    if (vue.clics) {
+      let rate = null;
+      for (const c of vue.clics) {
+        const clique = await page.locator(c).first().click({ timeout: 5000 }).then(() => true).catch(() => false);
+        if (!clique) { rate = c; break; }
+      }
+      if (rate === null) await page.waitForSelector(vue.apres, { timeout: 8000 }).catch(() => { rate = vue.apres; });
+      if (rate !== null) { manquees.push(`${theme}-${vue.nom} (« ${rate} » introuvable)`); continue; }
+    }
     if (vue.clic) {
       const clique = await page.locator(vue.clic).first().click({ timeout: 5000 }).then(() => true).catch(() => false);
       if (!clique) { manquees.push(`${theme}-${vue.nom} (« ${vue.clic} » introuvable)`); continue; }

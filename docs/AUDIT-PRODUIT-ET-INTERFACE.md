@@ -630,7 +630,7 @@ reste dans le détail de la ligne. L'avoir n'est plus à un clic de distraction.
 | Cinq mots pour l'argent, partout : **solde**, **dû**, **disponible**, **trésorerie de sécurité** (« réserve » jusqu'à la décision 38 du 21/12/2026), **à te verser** — définis dans `docs/GLOSSAIRE.md` | E3 |
 | Une palette de charges validée au script, et des symboles pour les états | E11 |
 | Les couleurs d'état (ambre, rouge) ne servent jamais de série | E11 |
-| Un part-de-tout se dit en barre segmentée ; un ratio contre une limite en jauge | E12, E13 |
+| Un part-de-tout se dit en barre segmentée, ou en anneau s’il a trois à cinq parts connues et positives qui font le tout (révisé le 21/12/2026, voir `design/DIRECTION-VISUELLE.md`) ; un ratio contre une limite en jauge | E12, E13 |
 | Pas de chiffre sur chaque point : l'extrême, le mois choisi, le reste au survol | E10 |
 | Un formulaire de calcul : saisie à gauche, résultat à droite, qui suit la frappe | E14 |
 | Aucun texte sous 12 px, hors étiquettes d'axe | E16 |

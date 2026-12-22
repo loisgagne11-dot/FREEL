@@ -87,8 +87,10 @@ function avecDeclarees(
  * main, ou rattaché par la migration — n'en reçoit pas un second ; l'appel
  * qu'une déclaration précédente avait créé est corrigé s'il n'est pas payé.
  * Une déclaration à zéro n'appelle rien.
+ *
+ * Rend l'identifiant de l'appel de cette déclaration, ou `null` s'il n'y en a pas.
  */
-export function declarerUrssaf(periode: PeriodeUrssaf, declareeLe: DateISO, montant: Euros): void {
+export function declarerUrssaf(periode: PeriodeUrssaf, declareeLe: DateISO | null, montant: Euros): string | null {
   const actuel = faitsCourants();
   const id = idAppelDeDeclaration(periode.id);
   const cree = actuel.echeances.find((e) => e.id === id);
@@ -114,6 +116,7 @@ export function declarerUrssaf(periode: PeriodeUrssaf, declareeLe: DateISO, mont
     echeances,
     periodesDeclarees: avecDeclarees(actuel.periodesDeclarees, 'urssaf', periode.mois, declareeLe)
   });
+  return echeances.some((e) => e.id === id) ? id : null;
 }
 
 /**

@@ -33,8 +33,8 @@
    coûtait au paquet d'entrée ce qui le faisait dépasser (lot 59). */
 export { motifRefusExterieur } from './schema.exterieur';
 import { estCategorieDepense } from '../domain/calculs/depenses.categories';
-import type { DateISO, Euros } from '../domain/types';
-import type { MotifSansContrepartie, MouvementBancaire } from '../domain/calculs/banque';
+import { type DateISO, type Euros, euros } from '../domain/types';
+import type { MotifSansContrepartie, MouvementBancaire, PartImpot } from '../domain/calculs/banque';
 import type { Compte } from '../domain/calculs/comptes';
 import type { Depense } from '../domain/calculs/depenses';
 import type { NatureDeclaration, PeriodeDeclaree } from '../domain/calculs/declarations.declarees';
@@ -287,7 +287,11 @@ function mouvementsDuSchema4(brut: unknown): readonly MouvementBancaire[] {
     const o = mv as Record<string, unknown>;
     const ancien = o['sansContrepartie'];
     const motif: MotifSansContrepartie | null =
-      ancien === 'remuneration' || ancien === 'impot' || ancien === 'autre' ? ancien
+      ancien === 'remuneration' || ancien === 'autre' ? ancien
+        // Schéma 39 : « mis de côté pour l'impôt » devient un virement dont la
+        // part d'impôt est tout le montant, pour l'année de sa date — ce que
+        // l'ancienne règle lisait. Aucun total ne bouge.
+        : ancien === 'impot' ? (Number(o['montant']) < 0 ? 'remuneration' : 'autre')
         // Un `true` d'hier ne disait pas pourquoi : il devient « autre ».
         // Le requalifier en rémunération inventerait une information.
         : ancien === true ? 'autre'
@@ -299,6 +303,10 @@ function mouvementsDuSchema4(brut: unknown): readonly MouvementBancaire[] {
     return [{
       ...(o as unknown as MouvementBancaire),
       sansContrepartie: motif,
+      impot: motif !== 'remuneration' ? null
+        : ancien === 'impot'
+          ? { montant: euros(-Number(o['montant'])), exercice: Number(String(o['date']).slice(0, 4)) }
+          : (o['impot'] as PartImpot | null | undefined) ?? null,
       ignoree: o['ignoree'] === true,
       // Schéma 32 : le compte d'une opération. Comblé à `null` — « non
       // précisé » — et jamais à un compte deviné : avant ce schéma, personne

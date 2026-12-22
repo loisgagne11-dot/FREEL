@@ -102,6 +102,7 @@ export function BlocRapprochement(
                       Créer la dépense
                     </button>
                   )}
+                  {p.action.type === 'releve' && <a className={styles.action} href="#/tresorerie/releve">Classer au relevé</a>}
                   {p.action.type === 'qualifier' && (
                     <button
                       type="button"
@@ -151,6 +152,7 @@ function enonce(p: PropositionOperation): string {
         ? `Proposé : ${p.action.libelle} — marque l’échéance payée à la date de l’opération`
         : `Proposé : ${p.action.libelle} — échéance déjà payée`;
     case 'creer': return 'Aucune dépense saisie — à créer et à joindre';
+    case 'releve': return p.action.question === 'perso' ? 'Un virement vers ton compte perso ?' : 'Une cotisation URSSAF ?';
     case 'qualifier': return 'Aucune facture en attente de ce montant';
   }
 }

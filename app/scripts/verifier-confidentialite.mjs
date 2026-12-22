@@ -36,6 +36,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
+import { ouvrirFinDAnnee } from './ouvrir-fin-d-annee.mjs';
 
 const RACINE = new URL('../dist/', import.meta.url).pathname;
 const TYPES = {
@@ -48,7 +49,8 @@ const TYPES = {
 // L'Analyse d'Activité porte le chiffre d'affaires venu d'Argent : un onglet
 // que l'écran n'ouvre pas d'emblée, donc une adresse à part.
 const ECRANS = [
-  'pilote', 'activite', 'activite/analyse', 'factures', 'tresorerie', 'obligations', 'achats',
+  'pilote', 'activite', 'activite/analyse', 'activite/analyse/versements', 'activite/analyse/journees',
+  'factures', 'tresorerie', 'obligations', 'achats',
   'simulateurs', 'reglages', 'synthese', 'synthese/banque'
 ];
 
@@ -287,7 +289,10 @@ async function parcourirEtMesurer(page, mesurer) {
  *
  * Chacun avec ce qu'il remplaçait : « provisions » et « reste à sortir »
  * disaient le DÛ, « versable » ce qui est À TE VERSER, « matelas » la
- * RÉSERVE. Les motifs sont des mots entiers : « provisionné » dans un nom de
+ * RÉSERVE. « Versable » est revenu le 22/12, au seul onglet « Ce que tu te
+ * verses » : le propriétaire y a choisi « moyenne versable par mois », ce qu'un
+ * mois laisse une fois tout payé. Ailleurs, il se confondrait avec « tu peux te
+ * verser », qui lit le compte et la trésorerie de sécurité. Les motifs sont des mots entiers : « provisionné » dans un nom de
  * classe ne compte pas, et le texte lu est celui du document — infobulles
  * repliées comprises —, plus les noms accessibles et les titres.
  *
@@ -328,15 +333,23 @@ async function motsRetires(page) {
     const texte = morceaux.join(' ').replace(/\s+/gu, ' ');
     const trouves = [];
     for (const [nom, source] of motifs) {
-      const m = new RegExp(source, 'iu').exec(texte);
-      if (m) trouves.push(`${nom} : « …${texte.slice(Math.max(0, m.index - 40), m.index + m[0].length + 30).trim()}… »`);
+      // L'exception du 22/12, et elle seule : la moyenne versable, à l'Analyse.
+      if (nom === 'versable' && window.location.hash.startsWith('#/activite/analyse/versements')) continue;
+      // Et au Pilote, la seule locution « encore versable », sur la facture
+      // reçue (planche validée le 22/12) : « versable » nu y reste refusé.
+      const lu = nom === 'versable' && window.location.hash.startsWith('#/pilote')
+        ? texte.replace(/encore versables?/giu, '') : texte;
+      const m = new RegExp(source, 'iu').exec(lu);
+      if (m) trouves.push(`${nom} : « …${lu.slice(Math.max(0, m.index - 40), m.index + m[0].length + 30).trim()}… »`);
     }
     return trouves;
   }, MOTS_RETIRES.map(([nom, motif]) => [nom, motif.source]));
 }
 
 /** Le texte qu'un écran doit montrer pour que le contrôle prouve quelque chose. */
-const TEMOINS = { 'activite/analyse': 'Pour te verser' };
+const TEMOINS = {
+  'activite/analyse': 'Cotisations et CFP', 'activite/analyse/versements': 'Moyenne versable', 'activite/analyse/journees': 'Jours à travailler'
+};
 
 const page = await contexte.newPage();
 
@@ -471,7 +484,7 @@ console.log('\n🗓 le Pilote au 15 décembre — la liste de fin d’année');
   await page.clock.setFixedTime(new Date('2026-12-15T10:00:00'));
   await page.goto(`${base}#/pilote`, { waitUntil: 'networkidle' });
   await page.reload({ waitUntil: 'networkidle' });
-  const rendue = await page.waitForSelector('#fin-d-annee', { timeout: 10000 }).then(() => true, () => false);
+  const rendue = await ouvrirFinDAnnee(page);
   constate(rendue, '#/pilote en décembre — la liste de fin d’année est rendue');
   const passe = await parcourirEtMesurer(page, montantsLisibles);
   constate(passe.mots.length === 0, '#/pilote en décembre — lexique de l’argent : aucun mot retiré'

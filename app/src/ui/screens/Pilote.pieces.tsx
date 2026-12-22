@@ -1,0 +1,150 @@
+import type { ReactNode } from 'react';
+import type { DateISO } from '../../domain/types';
+import { Info } from '../components/Info';
+import { Montant } from '../components/Montant';
+import { dateLongue, eur } from '../format';
+import p from './Pilote.pieces.module.css';
+
+/**
+ * Les pièces du Pilote (décision 43, planche `pilote-un-montant.html`) : le titre
+ * et son « i », la barre et ses pourcentages, la ligne qui s'ouvre, la
+ * soustraction qui se relit.
+ */
+
+/** Ce que le Pilote ouvre au clic. Au téléphone, les cartes entières s'y ajoutent. */
+export type CleVolet =
+  | 'facture' | 'impot' | 'paiements' | 'cloture' | 'benefice' | 'ca' | 'seuil' | 'depassement' | 'finDAnnee'
+  | 'aFaire' | 'compte' | 'semaine' | 'annee';
+export type Ouvrir = (cle: CleVolet) => void;
+
+/** « 26 novembre », « 5 janvier 2027 » : l'année ne s'écrit que quand elle change. */
+export const leJour = (d: string, aujourdhui: string): string =>
+  (d.slice(0, 4) === aujourdhui.slice(0, 4) ? dateLongue(d).replace(/ \d{4}$/u, '') : dateLongue(d));
+
+/** « de novembre », « d’avril ». */
+export const deMois = (nom: string): string => (/^[aeiouy]/u.test(nom) ? `d’${nom}` : `de ${nom}`);
+
+/** « −900 € » : le moins typographique, et un zéro reste un zéro. */
+export const Eur = ({ m, signe = false }: { readonly m: number; readonly signe?: boolean }) =>
+  <Montant>{signe && Math.round(m) > 0 ? '+' : ''}{eur(Math.round(m) === 0 ? 0 : m)}</Montant>;
+
+/** Une phrase du « i » : un `span`, pas un `p` — `Info` est déjà un `span`. */
+export const Phrase = ({ children }: { readonly children: ReactNode }) => <span className={p.phrase}>{children}</span>;
+
+export function Titre({ id, children, info, lien, mono = false }: {
+  readonly id: string;
+  readonly children: string;
+  readonly info?: ReactNode;
+  readonly lien?: ReactNode;
+  /** Le surtitre du chiffre : petites capitales à chasse fixe. */
+  readonly mono?: boolean;
+}) {
+  return (
+    <div className={p.titre}>
+      <h2 id={id} className={mono ? p.etiquette : undefined}>{children}</h2>
+      {info !== undefined && <Info libelle={`Comprendre : ${children}`}>{info}</Info>}
+      {lien}
+    </div>
+  );
+}
+
+export const Lien = ({ href, children }: { readonly href: string; readonly children: ReactNode }) =>
+  <a className={p.lien} href={href}>{children}</a>;
+
+export interface Part {
+  readonly nom: string;
+  readonly montant: number;
+  readonly teinte: 'toi' | 'impot' | 'urssaf' | 'tva' | 'cfe';
+}
+
+/**
+ * Les pourcentages entiers d'un tout, au plus fort reste : arrondis chacun de
+ * leur côté, 50,02 + 11,80 + 21,50 + 16,67 faisaient 101.
+ */
+export function pourcentages(montants: readonly number[]): readonly number[] {
+  const total = montants.reduce((t, m) => t + m, 0);
+  if (total <= 0) return montants.map(() => 0);
+  const exacts = montants.map((m) => (m / total) * 100);
+  const bas = exacts.map(Math.floor);
+  const manque = 100 - bas.reduce((t, x) => t + x, 0);
+  const servis = new Set(exacts.map((x, i) => ({ i, reste: x - Math.floor(x) }))
+    .sort((a, b) => b.reste - a.reste).slice(0, manque).map((x) => x.i));
+  return bas.map((x, i) => x + (servis.has(i) ? 1 : 0));
+}
+
+/** Sous cette part, l'étiquette déborderait sur la voisine ; la phrase du lecteur d'écran la dit. */
+const PART_NOMMEE = 7;
+
+/**
+ * Un tout en segments, le pourcentage et le nom sous chacun (« indique les
+ * pourcentages sur les barres »). Le violet et le bleu se confondent pour un œil
+ * protanope : le nom, pas la couleur, dit quelle part c'est.
+ */
+export function BarreDesParts({ tout, parts }: { readonly tout: string; readonly parts: readonly Part[] }) {
+  const visibles = duPlusGrand(parts.filter((x) => x.montant > 0));
+  if (visibles.length === 0) return null;
+  const pc = pourcentages(visibles.map((x) => x.montant));
+  return (
+    <>
+      <div className={p.barre} role="img"
+        aria-label={`${tout} : ${visibles.map((x, i) => `${pc[i] === 0 ? 'moins de 1' : pc[i]} % ${x.nom}`).join(', ')}`}>
+        {visibles.map((x) => <i key={x.nom} className={p[x.teinte]} style={{ flex: `${x.montant} 1 0` }} />)}
+      </div>
+      <div className={p.noms} aria-hidden="true" data-testid="pourcentages">
+        {visibles.map((x, i) => (
+          <span key={x.nom} style={{ flex: `${x.montant} 1 0` }}>
+            {(pc[i] ?? 0) >= PART_NOMMEE && <><b>{pc[i]} %</b>{x.nom}</>}
+          </span>
+        ))}
+      </div>
+    </>
+  );
+}
+
+/** Une ligne : un nom, une valeur, et la suite au clic — un volet, ou l'écran qui l'explique. */
+export function Porte({ nom, note, valeur, onOuvrir, href }: {
+  readonly nom: ReactNode;
+  readonly note?: ReactNode;
+  readonly valeur: ReactNode;
+  readonly onOuvrir?: () => void;
+  readonly href?: string;
+}) {
+  const contenu = (
+    <>
+      <span className={p.porteNom}>{nom}{note !== undefined && <small>{note}</small>}</span>{' '}
+      <span className={p.porteValeur}>{valeur}</span>
+      <span className={p.chevron} aria-hidden="true">›</span>
+    </>
+  );
+  return href === undefined
+    ? <button type="button" className={p.porte} aria-haspopup="dialog" onClick={onOuvrir}>{contenu}</button>
+    : <a className={p.porte} href={href}>{contenu}</a>;
+}
+
+/** Une soustraction, ligne à ligne. */
+export const Equation = ({ children }: { readonly children: ReactNode }) => <dl className={p.equation}>{children}</dl>;
+
+/** « Toujours classés du plus grand au plus petit, partout » (propriétaire, 22/12). */
+const duPlusGrand = <T extends { readonly montant: number }>(liste: readonly T[]): readonly T[] =>
+  [...liste].sort((a, b) => b.montant - a.montant);
+
+/** Ce qu'on retire, entre le point de départ et le résultat, qui gardent leur place. */
+export const Retraits = ({ lignes, signe = false }: {
+  readonly lignes: readonly { readonly nom: string; readonly montant: number }[];
+  /** `true` : le moins est au montant, pas au nom. */
+  readonly signe?: boolean;
+}) => <>{duPlusGrand(lignes).map((l) => <Ligne key={l.nom} nom={signe ? l.nom : `− ${l.nom}`}><Eur m={signe ? -l.montant : l.montant} /></Ligne>)}</>;
+
+export function Ligne({ nom, children, total = false }: {
+  readonly nom: ReactNode; readonly children: ReactNode; readonly total?: boolean;
+}) {
+  return <div className={total ? p.total : undefined}><dt>{nom}</dt><dd>{children}</dd></div>;
+}
+
+/** L'état : un signe, un mot, une couleur — jamais la couleur seule. */
+export function Etat({ ton, children }: { readonly ton: 'bon' | 'attention' | 'mauvais' | 'neutre'; readonly children: ReactNode }) {
+  const signe = { bon: '●', attention: '◇', mauvais: '▲', neutre: '○' }[ton];
+  return <span className={`${p.etat} ${p[ton]}`}><span aria-hidden="true">{signe} </span>{children}</span>;
+}
+
+export type Jour = DateISO;

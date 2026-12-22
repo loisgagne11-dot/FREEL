@@ -1,12 +1,12 @@
 /** @vitest-environment jsdom */
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Nouveau } from './Nouveau';
 import { EVENEMENT_RACCOURCI } from '../raccourcis.evenement';
 
-afterEach(() => { cleanup(); });
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 /**
  * CHAQUE ENTRÉE OUVRE LA SAISIE, PAS L'ÉCRAN.
@@ -25,6 +25,21 @@ describe('« + Nouveau »', () => {
     expect(cible('Encaissement')).toBe('#/pilote/encaissements');
     expect(cible('Mission')).toBe('#/activite/nouvelle-mission');
     expect(cible('Congés')).toBe('#/activite/conges');
+  });
+
+  // Leur bandeau sous le chiffre du Pilote poussait la page au-delà d'un écran (décision 43).
+  it('porte les gestes fréquents en tête, au téléphone seulement', async () => {
+    const noms = async (): Promise<readonly (string | null)[]> => {
+      render(<Nouveau />);
+      await userEvent.click(screen.getByRole('button', { name: /Nouveau/ }));
+      return screen.getAllByRole('menuitem').map((x) => x.textContent);
+    };
+    expect(await noms()).toHaveLength(5);
+    cleanup();
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: true, media: q, addEventListener: () => undefined, removeEventListener: () => undefined }));
+    const telephone = await noms();
+    expect(telephone).toHaveLength(8);
+    expect(telephone.slice(0, 3)).toEqual(['Achat en photo', 'Ma journée', 'Compte rendu']);
   });
 
   it('se referme sur Échap et rend le focus au bouton', async () => {

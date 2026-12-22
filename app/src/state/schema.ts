@@ -30,6 +30,7 @@ import type { ModeEmission } from '../domain/calculs/emission';
 import type { Lieu } from '../domain/calculs/planning';
 import type { SuiviCra } from '../domain/calculs/suiviCra';
 import type { Compte } from '../domain/calculs/comptes';
+import type { RegleClassement } from '../domain/calculs/banque.regles';
 
 /**
  * La dépense est définie par le domaine, pas par le schéma.
@@ -144,8 +145,21 @@ export type { PieceAFournir };
  * réécrirait la plateforme sans lui : le rappel reviendrait, sans rien dire.
  * Elle doit refuser le dossier. Aucune migration : le champ est facultatif, et
  * absent avant.
+ *
+ * 39 (lot 83) : un virement vers le compte personnel porte sa part d'impôt et
+ * l'année qu'elle règle (`MouvementBancaire.impot`) ; le motif `impot`
+ * disparaît, converti par `mouvementsDuSchema4`. Une version antérieure lirait
+ * 3 000 € versés là où 600 paient l'impôt : elle garderait ces 600 € au dû et
+ * les compterait pour toi, sans rien dire. Elle doit refuser le dossier.
+ *
+ * 40 (lot 84) : les règles de classement (`reglesClassement`), qui a classé une
+ * ligne du relevé (`MouvementBancaire.classement`), et la catégorie « Repas ».
+ * Une version antérieure refuserait déjà un repas venu d'un fichier, et
+ * effacerait les règles au premier renvoi. Elle doit refuser le dossier.
+ * Aucune migration : la liste est de premier niveau, comblée vide, et
+ * `classement` est facultatif — absent avant, personne n'avait classé seul.
  */
-export const VERSION_SCHEMA = 38 as const;
+export const VERSION_SCHEMA = 40 as const;
 /** Cinq semaines de cinq jours ouvrés : ce que le propriétaire prend (6/12). */
 export const JOURS_DE_REPOS_PAR_DEFAUT = 25;
 export const CLE_STOCKAGE = 'freel.faits.v1' as const;
@@ -821,6 +835,8 @@ export interface Faits {
    * jamais par nom. Liste vide : aucun compte déclaré, rien n'est attribué.
    */
   readonly comptes: readonly Compte[];
+  /** Ce que tes réponses au relevé disent des lignes suivantes (schéma 40) : voir `banque.regles`. */
+  readonly reglesClassement: readonly RegleClassement[];
   /**
    * Périodes de barème URSSAF saisies par l'utilisateur.
    *
@@ -1014,7 +1030,7 @@ export function faitsVides(): Faits {
     version: VERSION_SCHEMA,
     entreprise: entrepriseVide(),
     clients: [], missions: [], recettes: [], depenses: [], conges: [], notesCra: [], suiviCra: [],
-    mouvementsBancaires: [], mouvementsDuCompte: [], comptes: [], periodesUrssafAjoutees: [],
+    mouvementsBancaires: [], mouvementsDuCompte: [], comptes: [], reglesClassement: [], periodesUrssafAjoutees: [],
     soldeInitial: 0 as Euros, soldeInitialAu: null, reserve: 0 as Euros, besoinMensuel: 0 as Euros,
     joursDeReposParAn: JOURS_DE_REPOS_PAR_DEFAUT, objectifCaAnnuel: null,
     periodesDeclarees: [], echeances: [], configImpotBrute: {},
@@ -1073,7 +1089,7 @@ export function motifRefusFaits(brut: unknown): string | null {
   // faisait tomber l'échéancier au premier `filter`.
   const listes = [
     'clients', 'missions', 'recettes', 'depenses', 'conges', 'notesCra', 'suiviCra',
-    'mouvementsBancaires', 'mouvementsDuCompte', 'comptes', 'periodesUrssafAjoutees', 'periodesDeclarees', 'echeances', 'pieces'
+    'mouvementsBancaires', 'mouvementsDuCompte', 'comptes', 'reglesClassement', 'periodesUrssafAjoutees', 'periodesDeclarees', 'echeances', 'pieces'
   ] as const;
   for (const cle of listes) {
     if (cle in o && !Array.isArray(o[cle])) return `Le champ « ${cle} » devrait être une liste.`;
@@ -1205,7 +1221,7 @@ const illisible = (cle: string, i: number): string =>
 function motifRefusElements(o: Record<string, unknown>, version: number): string | null {
   const enregistrements = [
     'clients', 'missions', 'recettes', 'depenses', 'notesCra', 'suiviCra',
-    'mouvementsBancaires', 'mouvementsDuCompte', 'comptes', 'periodesUrssafAjoutees', 'echeances', 'pieces'
+    'mouvementsBancaires', 'mouvementsDuCompte', 'comptes', 'reglesClassement', 'periodesUrssafAjoutees', 'echeances', 'pieces'
   ] as const;
   for (const cle of enregistrements) {
     const liste = o[cle];

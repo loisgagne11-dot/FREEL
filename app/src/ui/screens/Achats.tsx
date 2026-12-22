@@ -5,12 +5,13 @@ import {
   ajouterDepense, attacherJustificatif, definirLienDepense, definirRapprochement, modifierDepense,
   rapprocherMouvement, supprimerDepense
 } from '../../state/ecritures.achats';
+import { peutDevenirRegle, poserRegle } from '../../state/ecritures.classement';
 import { type LigneDepense, etatAchats } from '../../state/selecteurs.achats';
 import { fournisseurDepuisLibelle, suiviRapprochement, tuilesAchats } from '../../state/selecteurs.achats.suivi';
 import {
   type FiltreCompte, TOUS_LES_COMPTES, aDesLignesSansCompte, filtreEffectif
 } from '../../state/selecteurs.achats.compte';
-import { moisCourant, regimeTvaAu } from '../../state/selecteurs';
+import { dateDuJour, moisCourant, regimeTvaAu, regimeTvaLe } from '../../state/selecteurs';
 import { CATEGORIES_DEPENSE, estCategorieDepense } from '../../domain/calculs/depenses.categories';
 import { depensesRecurrentes } from '../../domain/calculs/depenses.recurrence';
 import type { MouvementBancaire } from '../../domain/calculs/banque';
@@ -24,7 +25,7 @@ import {
   type EtatRapprochement, type ProvenanceFournisseur,
   libelleMotif
 } from '../../domain/calculs/depenses';
-import { type Mois, dateISO, euros, ratio } from '../../domain/types';
+import { type DateISO, type Mois, dateISO, euros, ratio } from '../../domain/types';
 import {
   type MetaJustificatif, type StockageJustificatifs,
   deposerJustificatif, motifRefusFichier, stockageIndexedDB, verifierIntegrite
@@ -106,7 +107,7 @@ type Panneau =
   | { readonly type: 'ferme' }
   | { readonly type: 'detail'; readonly id: string }
   /** `depuis` : l'opération du relevé dont la dépense est créée. */
-  | { readonly type: 'ajout'; readonly depuis?: MouvementBancaire; readonly photoDabord?: boolean }
+  | { readonly type: 'ajout'; readonly depuis?: MouvementBancaire; readonly photoDabord?: boolean; readonly repas?: boolean }
   | { readonly type: 'edition'; readonly id: string };
 
 const stockageParDefaut = stockageIndexedDB();
@@ -134,19 +135,21 @@ export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois 
      dépense » du rapprochement ci-dessous. Sans cette porte, une sortie
      inconnue du relevé — un restaurant — ne pouvait devenir qu'« ignorée » ou
      « sans contrepartie », sans pièce ni TVA récupérable. */
-  const depuisLeReleve = sousRoute.startsWith('depense:')
-    ? faits.mouvementsBancaires.find((m) => m.id === decodeURIComponent(sousRoute.slice('depense:'.length)))
-    : undefined;
+  // « Repas pro, photo du ticket » (`#/achats/repas:<opération>`) : la même porte, le ticket d'abord.
+  const porte = /^(depense|repas):(.*)$/.exec(sousRoute);
+  const repasDuReleve = porte?.[1] === 'repas';
+  const depuisLeReleve = porte === null
+    ? undefined : faits.mouvementsBancaires.find((m) => m.id === decodeURIComponent(porte[2] ?? ''));
   const [panneau, setPanneau] = useState<Panneau>(
-    depuisLeReleve !== undefined ? { type: 'ajout', depuis: depuisLeReleve }
+    depuisLeReleve !== undefined ? { type: 'ajout', depuis: depuisLeReleve, repas: repasDuReleve }
       : sousRoute === 'depense' ? { type: 'ajout' } : sousRoute === 'photo' ? { type: 'ajout', photoDabord: true } : { type: 'ferme' }
   );
   useEffect(() => {
-    if (depuisLeReleve !== undefined) setPanneau({ type: 'ajout', depuis: depuisLeReleve });
+    if (depuisLeReleve !== undefined) setPanneau({ type: 'ajout', depuis: depuisLeReleve, repas: repasDuReleve });
     if (sousRoute === 'depense') setPanneau({ type: 'ajout' });
     // « Achat en photo » du Pilote : l'ajout s'ouvre sur la photo.
     if (sousRoute === 'photo') setPanneau({ type: 'ajout', photoDabord: true });
-  }, [sousRoute, depuisLeReleve]);
+  }, [sousRoute, depuisLeReleve, repasDuReleve]);
   /* Une photo qui n'a pas pu être conservée à l'enregistrement : la dépense existe,
      la pièce non — on le dit, plutôt que de laisser croire qu'elle est jointe. */
   const [alertePiece, setAlertePiece] = useState<string | null>(null);
@@ -414,9 +417,9 @@ export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois 
             // Une clé par opération : passer d'une opération à l'autre doit
             // repartir d'un formulaire neuf, pas garder la saisie précédente.
             key={panneau.depuis?.id ?? 'vierge'}
-            {...(panneau.depuis === undefined ? {} : { prefill: prefillDepuis(panneau.depuis) })}
-            photoDabord={panneau.photoDabord === true}
-            onValider={(champs, photo) => {
+            {...(panneau.depuis === undefined ? {} : { prefill: prefillDepuis(panneau.depuis, panneau.repas === true) })}
+            photoDabord={panneau.photoDabord === true || panneau.repas === true}
+            onValider={(champs, photo, retenir) => {
               const depuis = panneau.depuis;
               const id = ajouterDepense({
                 ...champs,
@@ -429,6 +432,12 @@ export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois 
               // Créée DEPUIS une opération : le lien est posé dans le même
               // geste, sinon l'opération resterait « sans dépense associée ».
               if (depuis !== undefined) rapprocherMouvement(depuis.id, id);
+              if (depuis !== undefined && retenir) {
+                poserRegle(depuis.id, {
+                  type: 'depense', categorie: champs.categorie ?? null, libelle: champs.libelle,
+                  fournisseur: champs.fournisseur, tauxTva: champs.tauxTva, provenance: champs.provenance
+                });
+              }
               // Gardée aussi pour le détail : « Partager la photo… » doit s'y offrir, c'est
               // le geste du raccourci « photo d'abord ».
               setPhotoInitiale(photo === null ? null : { id, fichier: photo });
@@ -812,9 +821,15 @@ type ChampsDepense = Pick<
   Depense, 'libelle' | 'fournisseur' | 'provenance' | 'montantTtc' | 'tauxTva' | 'payeeLe' | 'compteId' | 'categorie'
 >;
 
+/** Le régime de TVA se lit au jour du paiement ; sans date encore, aujourd'hui. */
+const jourDuPaiement = (date: string): DateISO =>
+  (/^\d{4}-\d{2}-\d{2}$/.test(date) ? dateISO(date) : dateDuJour());
+
 /** Ce qu'une opération du relevé donne au formulaire : à relire, pas à croire. */
-function prefillDepuis(m: MouvementBancaire): Prefill {
+function prefillDepuis(m: MouvementBancaire, repas: boolean): Prefill {
   return {
+    repas,
+    peutRevenir: peutDevenirRegle(m.libelle),
     libelle: fournisseurDepuisLibelle(m.libelle),
     fournisseur: fournisseurDepuisLibelle(m.libelle),
     montant: String(Math.abs(m.montant)),
@@ -825,6 +840,9 @@ function prefillDepuis(m: MouvementBancaire): Prefill {
 }
 
 interface Prefill {
+  readonly repas: boolean;
+  /** Le libellé nomme quelqu'un : la réponse peut servir de règle. */
+  readonly peutRevenir: boolean;
   readonly libelle: string;
   readonly fournisseur: string;
   readonly montant: string;
@@ -834,7 +852,7 @@ interface Prefill {
 
 function FormulaireDepense(
   { onValider, initiale, prefill, photoDabord = false }: {
-    readonly onValider: (champs: ChampsDepense, photo: File | null) => void;
+    readonly onValider: (champs: ChampsDepense, photo: File | null, retenir: boolean) => void;
     /** Ouvert par « Achat en photo » : la photo est le premier champ. */
     readonly photoDabord?: boolean;
     /** Valeurs de départ d'une création, tirées d'une opération bancaire. */
@@ -851,7 +869,8 @@ function FormulaireDepense(
     initiale === undefined ? (prefill?.montant ?? '') : String(initiale.montantTtc)
   );
   const [taux, setTaux] = useState(
-    initiale === undefined ? '20' : String(Math.round(initiale.tauxTva * 1000) / 10)
+    // Un ticket de repas porte souvent deux taux : 20 % posé d'avance s'y enregistrerait sans être lu.
+    initiale === undefined ? (prefill?.repas === true ? '' : '20') : String(Math.round(initiale.tauxTva * 1000) / 10)
   );
   const [date, setDate] = useState(initiale?.payeeLe ?? prefill?.date ?? '');
   const [provenance, setProvenance] = useState<ProvenanceFournisseur>(
@@ -859,7 +878,9 @@ function FormulaireDepense(
   );
   const comptes = useFaits((e) => e.faits.comptes);
   const [compteId, setCompteId] = useState<string>(initiale?.compteId ?? prefill?.compteId ?? '');
-  const [categorie, setCategorie] = useState<string>(initiale?.categorie ?? '');
+  const [categorie, setCategorie] = useState<string>(initiale?.categorie ?? (prefill?.repas === true ? 'Repas' : ''));
+  const [retenir, setRetenir] = useState(false);
+  const redevable = useFaits((e) => regimeTvaLe(e.faits, jourDuPaiement(date))) === 'assujetti';
   const [erreur, setErreur] = useState<string | null>(null);
   /* La photo reste un fichier EN MÉMOIRE jusqu'à « Enregistrer » : rien n'est déposé
      tant que la dépense n'existe pas. */
@@ -875,7 +896,7 @@ function FormulaireDepense(
     }
     const points = Number.parseFloat(taux.replace(',', '.'));
     if (!Number.isFinite(points) || points < 0) {
-      setErreur('Le taux de TVA doit être un nombre positif ou nul.');
+      setErreur('Le taux de TVA doit être un nombre positif ou nul, lu sur la pièce.');
       return;
     }
     setErreur(null);
@@ -891,7 +912,7 @@ function FormulaireDepense(
       compteId: comptes.some((c) => c.id === compteId) ? compteId : null,
       // Vide : « non classée » — pas « Autre », qui dirait qu'on a regardé.
       categorie: estCategorieDepense(categorie) ? categorie : null
-    }, photo);
+    }, photo, retenir && categorie !== 'Repas');
   }
 
   return (
@@ -919,7 +940,7 @@ function FormulaireDepense(
           {refusPhoto !== null && <span role="alert" className={styles.verdictDanger}>{refusPhoto}</span>}
           <span className={styles.aide}>
             {photo === null
-              ? 'Facultative. Elle n’est enregistrée qu’avec l’achat : si tu abandonnes, rien n’est gardé.'
+              ? categorie === 'Repas' ? 'Le ticket. Tu peux l’ajouter plus tard : d’ici là, l’achat reste « sans pièce ».' : 'Facultative. Elle n’est enregistrée qu’avec l’achat : si tu abandonnes, rien n’est gardé.'
               : `${photo.name} — enregistrée avec l’achat.`}
           </span>
         </Champ>
@@ -943,6 +964,11 @@ function FormulaireDepense(
       <Champ id={`${idChamp}-taux`} libelle="Taux de TVA (%)">
         <input id={`${idChamp}-taux`} inputMode="decimal" value={taux}
           onChange={(e) => setTaux(e.target.value)} />
+        {categorie === 'Repas' && (
+          <span className={styles.aide}>
+            Lis-le sur le ticket. S’il en porte plusieurs, divise la TVA totale par le total hors taxe.
+          </span>
+        )}
       </Champ>
 
       <Champ id={`${idChamp}-date`} libelle="Payée le">
@@ -960,10 +986,23 @@ function FormulaireDepense(
       </Champ>
 
       <Champ id={`${idChamp}-categorie`} libelle="Catégorie">
-        <select id={`${idChamp}-categorie`} value={categorie} onChange={(e) => setCategorie(e.target.value)}>
+        <select id={`${idChamp}-categorie`} value={categorie} onChange={(e) => {
+          setCategorie(e.target.value);
+          // Le 20 % posé d'avance s'efface, un taux déjà saisi reste.
+          if (e.target.value === 'Repas' && !correction && taux === '20') setTaux('');
+        }}>
           <option value="">Non classée</option>
           {CATEGORIES_DEPENSE.map((c) => <option key={c} value={c}>{c}</option>)}
         </select>
+        {/* BOI-TVA-DECLA-30-20-20-20, § 130 à 150, version du 19/01/2022, lue le 21/12/2026 :
+            https://bofip.impots.gouv.fr/bofip/142-PGP.html
+            Rien sur le repas pris seul : aucun texte officiel trouvé, donc rien d'affiché. */}
+        {categorie === 'Repas' && redevable && (
+          <span className={styles.aide}>
+            Jusqu’à 150 € hors taxe, le restaurant peut te laisser écrire toi-même ton nom et ton adresse sur
+            le ticket&nbsp;: sans eux, sa TVA ne se déduit pas. Au-delà, il te faut une facture complète.
+          </span>
+        )}
       </Champ>
 
       {comptes.length > 0 && (
@@ -973,6 +1012,13 @@ function FormulaireDepense(
             {comptes.map((c) => <option key={c.id} value={c.id}>{c.libelle}</option>)}
           </select>
         </Champ>
+      )}
+
+      {prefill?.peutRevenir === true && categorie !== 'Repas' && (
+        <label className={styles.champFichier}>
+          <input type="checkbox" checked={retenir} onChange={(e) => setRetenir(e.target.checked)} />
+          {' '}Il revient au même montant&nbsp;: la prochaine fois, le classer seul
+        </label>
       )}
 
       {erreur !== null && <p role="alert" className={styles.verdictDanger}>{erreur}</p>}

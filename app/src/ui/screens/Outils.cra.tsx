@@ -58,12 +58,14 @@ export interface ProprietesGenerateurCra {
   readonly onFermer: () => void;
   /** L'année affichée par l'écran (celle du mois partagé) : elle borne les mois proposés. */
   readonly annee: number;
+  /** Le mois à ouvrir, quand l'adresse le dit ; sinon le dernier mois travaillé. */
+  readonly moisVise?: Mois | null;
 }
 
 /** Valeur du sélecteur de destinataire pour le document tous clients. */
 const TOUS = '\u0000tous';
 
-export function GenerateurCra({ ouvert, onFermer, annee }: ProprietesGenerateurCra) {
+export function GenerateurCra({ ouvert, onFermer, annee, moisVise = null }: ProprietesGenerateurCra) {
   const faits = useFaits((e) => e.faits);
   const noter = noterSemaineCra;
   const sortie = useSortieDocument();
@@ -89,6 +91,7 @@ export function GenerateurCra({ ouvert, onFermer, annee }: ProprietesGenerateurC
     }
     const proposes = new Set(avecJours);
     if (enCours) proposes.add(`${annee}-${String(moisCourant).padStart(2, '0')}`);
+    if (moisVise !== null) proposes.add(moisVise);
     const liste = [...proposes].sort();
 
     /*
@@ -119,9 +122,9 @@ export function GenerateurCra({ ouvert, onFermer, annee }: ProprietesGenerateurC
         ?? (enCours ? `${annee}-${String(moisCourant).padStart(2, '0')}` : null)
         ?? liste[liste.length - 1] ?? `${annee}-12`
     };
-  }, [faits, annee]);
+  }, [faits, annee, moisVise]);
 
-  const [mois, setMois] = useState<string>(defaut);
+  const [mois, setMois] = useState<string>(moisVise ?? defaut);
   useEffect(() => {
     setMois((actuel) => (moisPossibles.includes(actuel) ? actuel : defaut));
   }, [moisPossibles, defaut]);

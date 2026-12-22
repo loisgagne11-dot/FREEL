@@ -60,7 +60,7 @@ export function remplacerSaisieParLeReleve(saisieId: string, mouvementId: string
     ...actuel,
     mouvementsDuCompte: actuel.mouvementsDuCompte.filter((m) => m.id !== saisieId),
     mouvementsBancaires: actuel.mouvementsBancaires.map((m) => {
-      if (m.id === mouvementId) return { ...m, sansContrepartie: 'remuneration' as const, rapprocheAvec: null, ignoree: false };
+      if (m.id === mouvementId) return { ...m, sansContrepartie: 'remuneration' as const, impot: null, rapprocheAvec: null, ignoree: false };
       // Même règle que `supprimerMouvementDuCompte` : rien ne reste rapproché à une saisie disparue.
       return m.rapprocheAvec === saisieId ? { ...m, rapprocheAvec: null } : m;
     })

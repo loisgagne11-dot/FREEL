@@ -2242,3 +2242,54 @@ Notes pour le prochain contrôleur : la scène `tvaFixee` (et `declarerRefus`) t
 | Écran | Ce qui change à l'écran | Maquette |
 |---|---|---|
 | Obligations › Livre des recettes | Un écart de plus sous « À corriger » : deux factures dont les dates d'émission contredisent l'ordre des numéros. Sous les tuiles, une ligne quand des numéros ne se lisent pas : « 2 numéros non contrôlés : forme non reconnue ». Rien de neuf quand tout se lit | — (accord du propriétaire le 21/12) |
+
+## 21/12 — Lot 82, à toi sur la facture reçue
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Pilote › À toi sur la facture reçue (nouvelle carte) | Sous « À faire » et « Te verser » : le chiffre, la facture, si le compte le couvre ; à droite la barre et l'équation. Plusieurs factures : le total, une ligne par facture qui s'ouvre. Aucune ce mois-ci : une phrase | `mouvements.html`, 3 ; écart voulu : toute la largeur en deux colonnes, la colonne du héros creusait 500 px de vide sous « À faire » |
+
+## 21/12 — Lot 83, un virement perso qui comprend de l'impôt
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Trésorerie › Relevé, une ligne ; Analyse › Rémunération, détail d'un mois | « Versement à moi, impôt compris » et « Il comprend de l'impôt » ouvrent la part et l'année ; la ligne se lit « Pour toi 2 400 €, et 600 € d'impôt (revenus de 2026) » et se corrige. « Mis de côté pour l'impôt » est parti : c'est une part, qui peut être tout le virement | `mouvements.html`, 2 ; écarts voulus : « Ton dû baisse de » porte le montant calculé et non la part, la planche avait tort dès qu'un acompte est payé ; pas de case à cocher, le bouton qui ouvre dit la même chose |
+
+## 21/12 — Lot 84, le relevé classe ce qui est sûr
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Trésorerie › Relevé | « Ton relevé » en trois groupes : à toi de dire (une question, sa réponse d'un clic, le reste derrière « Autre chose »), classées seules (leurs signes, « Annuler »), déjà classées par toi, repliées. « Tes comptes » passe après | `mouvements.html`, 1 ; écarts voulus : une facture pas encore encaissée se demande (le livre des recettes se tient en ajout seul, « Annuler » n'y tiendrait pas) ; la règle porte le montant, un virement perso n'en pose jamais (sa part d'impôt change) |
+| Achats, saisie d'un achat | « Repas » : le ticket d'abord, le taux à lire, l'identification à écrire dessus. Une case retient l'achat qui revient | Sans maquette : champs existants |
+| Achats › Rapprochement | Un virement à soi ou une cotisation renvoie au relevé, au lieu de « Créer la dépense » | Sans maquette |
+| Réglages › Trésorerie & versements | « Tes règles de classement », à relire et effacer | Annoncé par `mouvements.html`, 1 |
+
+## 22/12 — Lot 85, l'Analyse en trois onglets
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Activité › Analyse | Treize cartes empilées deviennent trois onglets : « Ce qu'il te reste », « Ce que tu te verses », « Tes journées ». Un onglet tient sur un écran de bureau ; chaque ligne ouvre un volet qui porte la carte entière. La période se choisit dans un menu. L'onglet vit dans l'adresse | `analyse-trois-sections.html` ; écarts voulus : la balance laisse les lignes « à classer » dehors (la planche les retirait), et la CFP rejoint les cotisations sur la même ligne, séparées dans le volet |
+| Ce qu'il te reste | Le bénéfice après impôt, et un **anneau** à la place de la barre : trois à cinq parts connues et positives ; sinon la barre revient | idem |
+| Ce que tu te verses | Versable et versé en k€, le dépassement hachuré et chiffré ; entrées et sorties par nature, la balance en courbe et en chiffres | idem, et `mouvements.html`, 4 |
+| Tes journées | L'encaissé toujours, le réalisé d'un bouton, le cumul d'un autre ; cinq lignes à droite | idem |
+| Volet « CA du mois, prévu » | La carte repliable « gardée hors maquette » (lot 50) trouve sa place : le prévu en tête, le retenu en face | idem |
+
+## 22/12 — Lot 87, le Pilote, un seul montant à te verser
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Pilote, bureau | Cinq cartes : à toi sur la facture reçue et À faire en tête, puis Ton compte et Cette semaine, puis Ton année sur toute la largeur. Le tenable et « tu peux te verser jusqu'à » ne sont plus en tête ; la courbe à douze mois part (elle est à la Trésorerie) | `pilote-un-montant.html` ; écart : 1 € d'arrondi sur l'avoir et l'encore versable |
+| Pilote, 390 px | Une page d'environ un écran : le montant, les deux sujets les plus urgents, trois lignes qui s'ouvrent. La Synthèse passe de l'en-tête à « Ton année » | idem ; écart voulu, pour la longueur demandée |
+| Pilote › Avant le 31 décembre | Une ligne d'« À faire », la liste dans un volet | idem |
+| Pilote › Ton année | Trois cases qui s'ouvrent ; la barre du seuil porte ses pourcentages et dit si la prévision dépasse | idem |
+| Pilote › Cette semaine, volet du téléphone | Une ligne par jour, les noms entiers | **écart** : la planche dessinait cinq colonnes, qui coupaient les noms (déjà relevé au lot 75) |
+| Activité › compte rendu | S'ouvre sur le mois demandé par l'adresse | — |
+
+Captures Calme et Nuit, 1 440 et 390 px, relues ; scènes : compte trop bas, dépassement, plusieurs factures, fin d'année.
+
+## 22/12 — Lot 88, le relevé dans « À faire »
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Pilote › À faire | Un groupe « Ton relevé » : le nombre de questions, trois lignes au plus avec leur montant, « Répondre » vers le relevé. Au téléphone, une ligne sous les deux urgences. Rien quand tout est rapproché | `pilote-releve-a-trancher.html` (validée le 22/12) ; écart : les centimes sont toujours écrits, comme au relevé |
+| Pilote, barres et soustractions | Du plus grand montant au plus petit, demandé pour tous les écrans | — |

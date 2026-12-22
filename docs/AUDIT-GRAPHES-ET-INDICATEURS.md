@@ -863,7 +863,7 @@ Aucun calcul ne change ; des nombres déménagent, et un s'ajoute.
 | CA facturé, encaissé, à encaisser, résultat projeté ; graphe facturé / encaissé ; composition du mois ; dépendance client | Argent › Performance | Activité › Analyse, pour l'année choisie dans l'en-tête de l'onglet (tenu par un essai : l'année choisie, pas celle de l'horloge) |
 | « Tu peux te verser », part gardée, capacité de versement par mois | Argent › Performance | Trésorerie |
 | Frise de l'échéancier, reste à payer, périodes URSSAF | Argent › Échéancier | Obligations (refaite au lot 53 : frise, liste unique, dossiers) |
-| Opérations du relevé, opérations à rapprocher | Achats › Relevé | Trésorerie › Banque : « N opérations au relevé, toutes traitées » ou « · N à rapprocher », compté à l'affichage |
+| Opérations du relevé, opérations à rapprocher | Achats › Relevé | Trésorerie › Banque : « N opérations au relevé, toutes traitées » ou « · N lignes t’attendent » (« à rapprocher » avant le lot 84), compté à l'affichage |
 | Compteurs du rail | Argent, Activité | Factures (factures en retard, TVA à régulariser), Obligations (échéances, périodes à déclarer, livre incomplet), Trésorerie (seuils), Réglages (barème à vérifier) |
 
 ## Lot 51, les cinq mots (16/11) — des nombres renommés
@@ -1371,7 +1371,7 @@ l'élément va. Une ligne « ⬜ » n'est pas rangée : le lot n'est pas fini.
 | Compte d'une dépense | Achats › registre (colonne), détail | — | Le compte de l'opération qui la porte, sinon le sien (`compteDeDepense`) ; « — » quand non précisé |
 | Catégorie d'une dépense | Achats › registre (ligne grise sous le fournisseur), détail, formulaire | — | Une des neuf catégories du handoff, ou « non classée » (`null`) — **jamais « Autre »**, qui dirait qu'on a regardé. Aucun total n'en dépend ; `depensesParPoste` reste groupé par libellé et fournisseur |
 | Pièce par appareil photo | Achats › détail d'une dépense | « Déposer une pièce » seul | « Photographier la pièce » (`capture`) en plus ; le dépôt de fichier reste pour la galerie et les PDF |
-| Opérations du relevé par compte | Trésorerie › Relevé, filtre | — | Les tuiles « Opérations / Rapprochées / À trancher / Sans candidat » suivent le filtre |
+| Opérations du relevé par compte | Trésorerie › Relevé, filtre | — | Les tuiles « Opérations / Rapprochées / Classées seules / À toi de dire » suivent le filtre (les deux dernières depuis le lot 84) |
 
 ## Lot 40 — Pièces, comptes et archive d'une année (5/12)
 
@@ -1813,6 +1813,78 @@ Relevé sur le jeu d'essai au 15/12.
 | Charges du mois (flux) | 4 000 € dans le même cas | **2 000 €** | `arriveDuMois`, inchangé |
 | Débits à classer (flux mois par mois) | Tus : « Rien n'est sorti » sur un mois au relevé non classé | « 3 débits à classer, 406 € » en décembre au jeu d'essai, hors des totaux | `PartDuMois.aClasser`, sur `estATraiter` |
 | Impôt sur le revenu à mettre de côté | Un acompte prélevé sur le compte pro s'effaçait dès qu'un virement « pour l'impôt » existait la même année | Compté si le relevé pro le porte | `echeancesDuComptePro`, lu aussi par la part d'impôt |
-| À trancher, sans candidat (relevé) ; à rapprocher (Achats) | Un prélèvement était « sans candidat » | Il est « à trancher » | `candidatsPour` |
+| À trancher, sans candidat (relevé ; réunis en « À toi de dire » au lot 84) ; à rapprocher (Achats) | Un prélèvement était « sans candidat » | Il est « à trancher » | `candidatsPour` |
 
 Le solde du jeu d'essai ne bouge pas (34 695,02 €) ; son relevé passe de 11 à 42 lignes, et l'écart avec la banque vaut exactement les quatre débits qu'aucun fait ne porte (344,80 €).
+
+## Lot 82 — À toi sur la facture reçue (21/12)
+
+Relevé sur le jeu d'essai au 30/11.
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| À toi sur la facture reçue (Pilote) | Absent : seul le compte entier se lisait | **3 957 €** sur 8 640 € reçus : − 1 440 € de TVA, − 1 858 € d'URSSAF et CFP, − 1 385 € d'impôt | `facturesRecuesDuMois` : `etatPilote` avec la facture, moins `etatPilote` sans elle |
+| Impôt qu'une facture ajoute | Absent | **1 385 €**, à ne pas confondre avec l'impôt du mois dans l'Analyse (taux moyen de l'année) : deux noms au glossaire | la même |
+
+## Lot 83 — Un virement perso qui comprend de l'impôt (21/12)
+
+Exemple : 3 000 € virés le 27/11 au jeu d'essai, dont 600 € pour l'impôt 2026.
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| Versé (Trésorerie, Analyse, flux) | 3 000 €, ou 0 € si tout était classé impôt | **2 400 €** | `partsDuVirement`, lu par `remunerationDuMois` |
+| Impôt mis de côté (flux du mois) | 0 € ou 3 000 € | **600 €** | `partsDuVirement` |
+| Impôt déjà mis de côté pour une année | Rangé par la date du virement | Rangé par **l'année choisie** | `virementsImpotDe` |
+| « Ton dû baisse de » (à la saisie) | Absent | Le dû sans la part, moins le dû avec elle | `baisseDuDu`, sur `etatPilote` |
+
+## Lot 84 — Les règles de classement et les repas (21/12)
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| Relevé : « À trancher » et « Sans candidat » | Deux tuiles pour une même attente | **« À toi de dire »** : toutes les lignes en attente ; la pastille de « Ton relevé » dit le même nombre | `estATraiter` |
+| Relevé : « Classées seules » | Absent | Les lignes rangées par FREEL et toujours rangées | `classeeSeule` |
+| Trésorerie, carte Banque | « N à rapprocher » | **« N lignes t'attendent »** : le même nombre, dit comme au Relevé | `estATraiter`, `lignesQuiAttendent` |
+| « N classée(s) seule(s) » (compte rendu d'import) | Absent | Parmi les lignes ajoutées par CET import | `classerLesSures` |
+| « même bénéficiaire que N virements déjà classés » | Absent | Même libellé réduit, classés en versement | `demandePour` |
+| Dû URSSAF après le prélèvement d'une période non déclarée | L'estimation restait au dû, le débit classé sortait du solde : compté deux fois | L'estimation s'éteint quand la ligne est confirmée | `payerCotisation` |
+
+## Lot 85 — L'Analyse en trois onglets (22/12)
+
+Relevé sur le jeu d'essai au 15/12.
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| Moyenne versable par mois | « Capacité moyenne avant impôt 4 968 € » ; dépenses TTC, CFE absente | **4 049 €**, le bénéfice après impôt par mois | `capaciteParMois` : impôt au taux moyen de l'année projetée (`tauxImpotBareme`), dépenses au coût réel, CFE au mois où elle est due |
+| Moyenne versée par mois | « Versé moyen 3 000 € » | **3 000 €**, « sur N mois connus » quand sa base diffère | `moyennesDeRemuneration` |
+| Versé au-delà du versable | Le vert couvrait la barre, sans chiffre | Hachuré et chiffré : +0,2 k€ en janvier, +0,5 k€ en septembre | la même |
+| Entrées et sorties par nature | Entrées et sorties, sans nature | URSSAF, TVA, impôt, achats et CFE, versé à toi, à classer | `fluxParNature`, dont la somme est celle de la Trésorerie (test) |
+| Balance d'un mois, et cumulée | Absente | **+3 690 €** en novembre ; −0,4 k€ en janvier, −1,3 k€ en juillet | `fluxParNature`, `balanceCumulee` |
+| Dont versé en rémunération | Absent | 33 000 €, 46 % de l'encaissé, dans l'arc du bénéfice | `remunerationDuMois` |
+| Cotisations et CFP ; dépenses et CFE | Quatre parts | Deux lignes, chacune la somme de ce que son volet écrit | `composer` |
+| Jours à travailler par mois | « 10,7 jours », sous « CA cible et TJM plancher » | **11 jours** : entiers, arrondis au-dessus | `joursNecessaires` |
+| TJM net, tout payé | Dans une table | 282 €, ou les bornes quand les missions diffèrent | `journeeFacturee` |
+| Encaissé cumulé, attendu compris | Absent | En courbe, le pointillé pour l'attendu | `realiseEtEncaisse` |
+
+## Lot 87 — Le Pilote, un seul montant à te verser (22/12)
+
+Relevé sur le jeu d'essai au 30/11.
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| À toi sur la facture reçue | 3 957 €, l'impôt que la facture ajoute | **4 322 €**, l'impôt au taux moyen de l'année projetée | `facturesRecuesDuMois`, `tauxImpotBareme` |
+| Encore versable | « Il te reste » sans regarder le compte | **1 021 €**, et « À laisser sur ton compte » quand il ne suit pas | `facturesRecuesDuMois` (`reste`) |
+| Impôt 2026 à provisionner | Absent du Pilote | **9 215 €**, dont 57 € en novembre | `impotAProvisionnerDe` |
+| Seuil de CA, encaissé et prévu en % | Marge seule | **87 % et 95 %**, « pas de dépassement prévu » ou le mois | `plafondDeLAnnee` |
+| Ce qui fait dépasser | Absent | Les factures et journées à décaler, et la prévision sans elles | `depassementDuSeuil` |
+| Factures en retard, « à relancer » | Hors taxes, factures annulées comprises | TVA comprise, sans les annulées ni leurs avoirs | `sujetsATraiter` |
+| TVA d'une facture reçue | Mêlée à la TVA des achats quand le dû était à zéro | Celle de la facture | `soldeDeTvaDe` |
+| Parts en % sous les barres | Montants en légende | À toi, impôt, URSSAF, TVA ; disponible et dû | les mêmes sommes |
+| Disponible à douze mois (courbe) | Au Pilote et à la Trésorerie | À la Trésorerie seulement | `tresorerieDouzeMois` |
+| Tenable par mois | Chiffre de tête | Une ligne de « Ton compte », avec la date où il cesse de tenir | la même |
+
+## Lot 88 — Le relevé dans « À faire » (22/12)
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| Questions du relevé (Pilote) | Absent | **2** au 30/11 (46,80 € et 42 €) | `questionsDuReleve`, la liste et les mots du relevé |
+| Choses à faire (salutation, « Les N ») | Les sujets | Les sujets, plus une si le relevé attend, quel que soit le nombre de questions | `AFaire` |
