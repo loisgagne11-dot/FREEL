@@ -2340,3 +2340,12 @@ Captures Calme et Nuit, 1 440 et 390 px, relues.
 | Factures › Clients, bureau | La liste à gauche, la fiche du client choisi à droite ; elles remplacent les deux cartes « Carnet » et « Délai de paiement observé ». L'année se choisit à côté du titre | Planche validée le 22/12. Écarts voulus : une seule couleur de barre, celle du thème, au lieu d'une par client ; « Il n'a jamais dépassé la date prévue » au lieu de « toujours avant », faux pour une facture payée le jour même |
 | Factures › Clients, téléphone | La liste, puis la fiche au toucher, ses parties repliées sous le nombre qui les résume. Le retour du téléphone ramène à la liste | idem |
 | Entre 761 et 1180 px | La fiche passe sous la liste ; choisir un client y défile | Absent de la planche |
+
+## 22/12 — Lot 99, le Planning et le Compte rendu
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Activité › Planning, bureau | Cinq nombres en tête ; le calendrier à gauche, une barre continue par client, pleine quand c'est fait et hachurée quand ça vient ; à droite, les clients et ce qu'il reste pour boucler le mois. Choisir un jour remplace cette colonne par le panneau « Où, Quand, Quoi ». La page s'ouvre sur le mois | `planning.html`. Écarts voulus : « Revenir au rythme » s'écrit « Remettre comme prévu » ; la bascule Mois / Semaine reste près du titre |
+| Activité › Planning, semaine | Une journée d'un seul tenant est un bloc ; une journée partagée se coupe en deux, le matin au-dessus. Le week-end libre se resserre | idem |
+| Activité › Compte rendu | Les mois par état à gauche, le document à droite, à la place de la page à un bouton et de sa fenêtre | idem |
+| Téléphone | Une vue à la fois ; les jours choisis ouvrent une feuille en bas, au-dessus de la barre de navigation | idem |

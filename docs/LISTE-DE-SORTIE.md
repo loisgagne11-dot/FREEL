@@ -67,6 +67,7 @@ Légende : ✅ fait · ◐ partiel · ⬜ pas fait.
 | 46 | La Trésorerie, ton compte et la suite | ✅ validée le 22/12, mot pour mot : « je valide ». Ses remarques, toutes dessinées : le graphe part des missions renseignées ; des barres depuis zéro, « à toi » en bas et les provisions au-dessus ; « provisionné », pas « à provisionner » ; le prévu se distingue à l'œil ; un anneau pour le solde du jour, chaque part ouvrant sa composition, payé compris ; les questions du relevé se tranchent ici ; le détail au survol et au toucher ; la sécurité réglable ; le compte à l'instant, « mais tout le reste doit etre inscrit dans une periode comme l'année » ; aucune redite du Pilote, d'Obligations ni de l'Analyse | Lot 90 |
 | 47 | Impôts et cotisations de l'année : prévu, payé, anomalies | ✅ demandé le 22/12, mot pour mot : « montrer la somme totale prevue à payer pour chaque provisions ou impot, tva et tout au total sur la période, et combien j'ai deja payé sur tout ça et voir si tout est normal aussi par rapport aux echeances ou si ya une anormalité ». Planche `analyse-prevu-paye.html` validée le même jour (« tres bien »). **Tout est rattaché à l'année des encaissements, pas à la date du paiement** : le T4 2025 payé en 2026 reste en 2025. Règle donnée avec elle, pour tous les écrans : « toujours classés du plus grand au plus petit » ; les périodes restent dans l'ordre du temps | Lot 91 |
 | 51 | La page Clients : une liste et une fiche | ✅ planche validée le 22/12, mot pour mot : « ok pour tout, tu peux tout coder mais jujste avant, fais une vérification qu'il n'y ait pas de perte de fonction ». Avec elle : l'année à côté du titre, les clients sans facture de l'année repliés, le retard jugé à l'échéance de la facture et non plus au délai habituel du client | Lot 96 |
+| 57 | Le Planning et le Compte rendu | ✅ planche `planning.html` validée le 22/12, mot pour mot : « ok pour tout, tu peux tout coder mais jujste avant, fais une vérification qu'il n'y ait pas de perte de fonction ». Ses remarques, toutes dessinées : deux missions la même semaine ou la même journée ; « remet les indicateurs utiles » ; le compte rendu généré depuis le Planning. **On choisit les jours, puis ce qu'on en fait** : remplace le pinceau de la décision 37 | Lot 99 |
 | 35 | Version banque de la Synthèse | ✅ demandée le 19/12 dans la conversation de l'audit de la Synthèse (dossier pour une banque) : « tu peux le faire toi-même ? », « mettre à jour mon appli directement ? ». Lu comme : coder la version banque d'après la maquette de l'audit, en PR à fusionner par le propriétaire (règle 6). Il demande aussi de s'inspirer d'une autre application de budget qu'il utilise : le panneau « Avant de l'envoyer » en reprend la liste « à traiter avant d'envoyer » ; le reste des idées est rangé dans l'audit, à dessiner avant tout code | Lot 72 |
 
 ## Dates officielles relevées (11/11/2026)
@@ -303,6 +304,19 @@ composant quand on y répond : un test la reprend par son libellé.
 | **Une aide de champ trop longue se replie seule** (`Champ`) : la suivante n'aura pas à y penser | ✅ testé |
 | Laissés visibles : alertes, consignes à suivre, phrases faites de chiffres, CA12 case par case, documents imprimés | décidé |
 | Le Pilote | ✅ au lot 87, avec sa refonte (#436) |
+
+### Lot 99 — Le Planning et le Compte rendu (décision 57, #449)
+
+| Ligne | État |
+|---|---|
+| **L'occupation** retire une demi-journée pour une demi-journée de congé, et non la journée entière | ✅ par mutation |
+| **Le compte rendu est « fait » quand il est envoyé**, plus quand les lieux sont remplis ; le Pilote lit la même clôture | ✅ testé |
+| **Un seul calcul** du télétravail, des clients du mois et des jours en trop : les doublons de `moisEnChiffres` sont supprimés | ✅ |
+| **Les jours d'abord, le geste ensuite**, à la souris, au doigt et au clavier ; « Annuler » défait le tout | ✅ testé |
+| **Pour boucler le mois**, à côté du calendrier, remplace la page « Clôturer » | ✅ testé |
+| **Les comptes rendus de l'année**, rangés par ce qu'ils demandent ; un mois à venir n'est jamais réclamé | ✅ testé |
+| Le compte rendu d'un mois qui commence un week-end s'ouvre sur « Semaine 1 », plus « Semaine 2 » (novembre 2026) | ✅ testé |
+| Aucune fonction perdue : relevé dans `AUDIT-ANCIENNE-VS-NOUVELLE.md` | ✅ |
 
 ### Lot 96 — La page Clients, une liste et une fiche (décision 51)
 

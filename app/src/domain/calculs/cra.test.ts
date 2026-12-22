@@ -96,6 +96,17 @@ describe('syntheseHebdomadaire', () => {
     expect(s.semaines.map((x) => x.rang)).toEqual([1, 2]);
   });
 
+  /** Novembre 2026 commence un dimanche : le document s'ouvrait sur « Semaine 2 ». */
+  it('ne compte pas une première semaine réduite à un week-end sans travail', () => {
+    const rangs = (m: string, ...jours: string[]) =>
+      syntheseHebdomadaire(m as Mois, jours.map((d) => j(d, 'Studio Lumen', 1))).semaines.map((x) => x.rang);
+    expect(rangs('2026-11', '2026-11-02', '2026-11-09')).toEqual([1, 2]);
+    expect(rangs('2026-08', '2026-08-03')).toEqual([1]);
+    expect(rangs('2026-11', '2026-11-01', '2026-11-02')).toEqual([1, 2]);
+    // Un vendredi 1er sans travail reste une semaine, vide.
+    expect(rangs('2026-05', '2026-05-04')).toEqual([2]);
+  });
+
   it('borne la plage aux journées réellement travaillées', () => {
     const s = syntheseHebdomadaire(JUIN, [
       j('2026-06-02', 'Studio Lumen', 1),
