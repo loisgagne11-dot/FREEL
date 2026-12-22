@@ -151,14 +151,16 @@ describe('les lignes de la déclaration de TVA', () => {
   /* Notice 3310-CA3 2026, ligne A3 : tout service acheté à un prestataire
      non établi en France, « articles 259-1° et 283-2 » — Union ou non.
      L'application laissait les achats hors Union « à confirmer ». */
+  // 120 € et 240 € sont facturés hors taxe : base 360 €, taxe 72 €. Les lire
+  // comme des TTC donnait 300 € et 60 € (lot 102).
   it('met en AC les services achetés dans l’Union et hors Union, et les reprend en 20', async () => {
     semer({ depenses: [achat('ue1', 120, 'ue'), achat('us1', 240, 'hors_ue')] as Faits['depenses'] });
     const panneau = await ouvrirDossier();
-    expect(ligne(panneau, 'AC', /base/u)).toMatch(/300/u);
-    expect(ligne(panneau, 'AC', /— taxe/u)).toMatch(/60/u);
+    expect(ligne(panneau, 'AC', /base/u)).toMatch(/360/u);
+    expect(ligne(panneau, 'AC', /— taxe/u)).toMatch(/72/u);
     expect(ligne(panneau, 'AC', /base/u)).toMatch(/non établi en France/u);
     expect(panneau.textContent).not.toMatch(/à confirmer|intracommunautaires/u);
-    expect(ligne(panneau, '20')).toMatch(/60/u);
+    expect(ligne(panneau, '20')).toMatch(/72/u);
   });
 
   /* Un franchisé toute l'année ne dépose pas de CA12 : des zéros case par

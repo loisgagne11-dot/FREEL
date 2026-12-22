@@ -127,7 +127,8 @@ export function emettreSurLaLigne(
     // lignes, et ne prétendra pas le rééditer.
     lignes: null,
     emisePar: 'externe',
-    moisFacture: ligne.mois
+    moisFacture: ligne.mois,
+    missionIds: [ligne.missionId]
   };
   ecrireFaits({ ...actuel, recettes: [...actuel.recettes, recette] });
   return { id: recette.id };

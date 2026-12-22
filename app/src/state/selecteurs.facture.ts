@@ -25,19 +25,9 @@ import {
 } from '../domain/calculs/facture';
 import { prochainNumero } from '../domain/calculs/numerotation';
 import { emiseParFreel, moisFactureDe } from '../domain/calculs/emission';
-import {
- type FactureSuivie, type StatutFacture,
-  encoursDe, suivre
-} from '../domain/calculs/facturier';
-import { type Recouvrement, recouvrementDe } from '../domain/calculs/recouvrement';
-import { dansLaPeriode, type Periode } from '../domain/calculs/periode';
 import type { DateISO, Euros, Mois, Resolution } from '../domain/types';
-import { euros } from '../domain/types';
-import type { Client, Faits, Recette } from './schema';
+import type { Client, Faits } from './schema';
 import { dateDuJour, debutTvaEffectif } from './selecteurs';
-import {
-  FORMULE_PAR_DEFAUT, echeanceDe
-} from '../domain/calculs/delaiPaiement';
 
 /**
  * L'émetteur, tel qu'il doit figurer sur une facture.
@@ -190,105 +180,6 @@ export function numeroSuivant(
   facture: { readonly emiseLe: DateISO; readonly moisFacture?: Mois | null }
 ): Resolution<string> {
   return prochainNumero(faits.recettes, facture);
-}
-
-/* ─────────────────────────────────────────────────────────────────────────
-   Le facturier — toutes les factures, dans un seul endroit
-   ───────────────────────────────────────────────────────────────────────── */
-
-export interface EtatFacturier {
-  /** Toutes les factures de la période, la plus récente en tête. */
-  readonly factures: readonly FactureSuivie<Recette>[];
-  /** Combien il y en a par état, y compris les états sans aucune facture. */
-  readonly parStatut: Readonly<Record<StatutFacture, number>>;
-  /** Ce qui reste à rentrer : émis et non réglé, annulations déduites. */
-  readonly resteARentrer: Euros;
-  /** La part de ce reste dont l'échéance est passée. */
-  readonly enRetard: Euros;
-  /** Combien de factures font ce reste : le compteur du filtre « À encaisser ». */
-  readonly nombre: number;
-  /** Encaissé sur la période — le seul chiffre qui compte pour l'URSSAF. */
-  readonly encaisse: Euros;
-  /**
-   * Ce qui rentre, et en combien de temps.
-   *
-   * Sur la MÊME assiette que les trois montants ci-dessus — les factures de la
-   * période. Un taux calculé sur toute l'histoire à côté de montants filtrés
-   * répondrait à une autre question que celle que la barre de période pose, et
-   * rien à l'écran ne dirait laquelle.
-   */
-  readonly recouvrement: Recouvrement;
-}
-
-/**
- * L'état du facturier sur une période.
- *
- * ─────────────────────────────────────────────────────────────────────────
- * QUELLE DATE FILTRE ?
- * ─────────────────────────────────────────────────────────────────────────
- *
- * Celle d'ÉMISSION. C'est la date que porte le document, celle qu'on a en
- * tête en cherchant « la facture de juin ». Filtrer sur l'encaissement ferait
- * disparaître de juin une facture émise en juin et réglée en août — alors que
- * c'est précisément celle qu'on cherche quand on relance.
- *
- * Les brouillons n'ont pas de date d'émission : ils restent visibles quelle
- * que soit la période. Un brouillon caché est un brouillon oublié, et il tient
- * un numéro.
- */
-export function etatFacturier(
-  faits: Faits,
-  periode: Periode,
-  maintenant: Date = new Date()
-): EtatFacturier {
-  /* Secours : l'échéance manque sur la recette (bloc écrit à la main, jeu
-     d'essai). On la reconstruit depuis les conditions actuelles du client —
-     faute de mieux, et sans l'écrire nulle part. */
-  const formules = new Map(faits.clients.map((c) => [c.nom, c.delaiPaiement]));
-  const secours = (nom: string, emiseLe: DateISO) =>
-    echeanceDe(emiseLe, formules.get(nom) ?? FORMULE_PAR_DEFAUT);
-  const aujourdhui = dateDuJour(maintenant);
-
-  const toutes = suivre(faits.recettes, secours, aujourdhui);
-
-  const factures = toutes
-    .filter((f) => f.statut === 'brouillon' || dansLaPeriode(f.recette.emiseLe, periode))
-    .sort(parDateDecroissante);
-
-  const parStatut: Record<StatutFacture, number> = {
-    brouillon: 0, emise: 0, envoyee: 0, en_retard: 0, encaissee: 0,
-    annulee: 0, annulation: 0
-  };
-  for (const f of factures) parStatut[f.statut] += 1;
-
-  const somme = (garde: (f: FactureSuivie<Recette>) => boolean): Euros =>
-    euros(factures.filter(garde).reduce((t, f) => t + f.recette.montant, 0));
-
-  // L'encours vient du domaine, et non d'un calcul local : l'écran Argent pose
-  // la même question sur une autre assiette, et deux soustractions écrites
-  // séparément finissent par répondre différemment.
-  return {
-    factures,
-    parStatut,
-    ...encoursDe(factures),
-    encaisse: somme((f) => f.statut === 'encaissee'),
-    recouvrement: recouvrementDe(factures)
-  };
-}
-
-/**
- * La plus récente en tête, brouillons d'abord.
- *
- * Un brouillon est un travail en cours : il se termine, ou il se jette. Le
- * noyer au milieu de factures émises le fait oublier — et il tient un numéro
- * pendant ce temps.
- */
-function parDateDecroissante(
-  a: FactureSuivie<Recette>, b: FactureSuivie<Recette>
-): number {
-  if (a.statut === 'brouillon' && b.statut !== 'brouillon') return -1;
-  if (b.statut === 'brouillon' && a.statut !== 'brouillon') return 1;
-  return (b.recette.emiseLe ?? '').localeCompare(a.recette.emiseLe ?? '');
 }
 
 /* La facture du mois, avant qu'elle existe, vit dans `selecteurs.brouillon` :

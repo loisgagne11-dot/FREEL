@@ -9,9 +9,9 @@ import { etatPilote } from './selecteurs.pilote';
 import { remunerationDuMois } from './selecteurs.flux';
 import { aTraiter } from './selecteurs.aTraiter';
 import { finAcreDe, provenanceSoldeDe } from './selecteurs.reglages';
-import { periodeCourante } from '../domain/calculs/periode';
 import { anneesDisponibles, etatArgent } from './selecteurs.argent';
-import { etatFacturier } from './selecteurs.facture';
+import { etatDesFactures } from './selecteurs.factures';
+import { bilanDe } from '../domain/calculs/partiesDesFactures';
 import { etatLivre } from './selecteurs.livre';
 import { etatAchats, regimeTvaAu } from './selecteurs.achats';
 
@@ -492,7 +492,7 @@ describe('écran Achats', () => {
       new Date('2026-09-15T12:00:00Z')
     );
     expect(etat.lignes[0]?.regimeTva).toBe('assujetti');
-    expect(etat.sansDate).toBe(1);
+    expect(etat.sansDateDePaiement).toHaveLength(1);
   });
 
   // Une dépense non datée est le premier problème à traiter, pas une ligne à
@@ -901,7 +901,7 @@ describe('reste à rentrer de l’écran Argent', () => {
   });
 
   /** Une seule définition : celle du facturier, sur toutes les factures. */
-  it('donne le même chiffre que le facturier sur la même assiette', () => {
+  it('donne le même chiffre que l’écran Factures sur la même assiette', () => {
     const jeu = faits({
       recettes: [
         f('a', 3000, '2026-05-01', null),
@@ -910,8 +910,8 @@ describe('reste à rentrer de l’écran Argent', () => {
       ]
     });
     const argent = etatArgent(jeu, [], enJuillet);
-    const facturier = etatFacturier(jeu, periodeCourante('annee', enJuillet), enJuillet);
-    expect(argent.resteARentrer).toBe(facturier.resteARentrer);
+    const factures = bilanDe(etatDesFactures(jeu, enJuillet).factures);
+    expect(argent.resteARentrer).toBe(factures.facture - factures.paye);
   });
 });
 

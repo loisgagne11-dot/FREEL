@@ -46,6 +46,10 @@ async function importer(contenu = CSV) {
 
 const ligneDe = (libelle: string): HTMLElement => screen.getByText(libelle).closest('li') as HTMLElement;
 
+/** Renommer, retirer, effacer : repliés en bas de la fenêtre, on n'y vient qu'exprès. */
+const tesComptes = (u: ReturnType<typeof userEvent.setup>) => u.click(screen.getByRole('button', { name: /^(Tes comptes|Effacer le relevé)/ }));
+const texteDe = (nom: string): string => (screen.getByRole('region', { name: nom }).textContent ?? '').replace(/\s+/gu, ' ');
+
 /** Les classements moins probables sont derrière « Autre chose » : la question, elle, a sa réponse d'un clic. */
 async function autreChose(u: ReturnType<typeof userEvent.setup>, libelle: string): Promise<HTMLElement> {
   await u.click(within(ligneDe(libelle)).getByRole('button', { name: 'Autre chose' }));
@@ -89,8 +93,7 @@ describe('import', () => {
     );
     // Le motif est cherché dans la zone de retour, et non dans la page :
     // l'explication repliée du « i » parle elle aussi de dates et de montants.
-    const retour = await screen.findByRole('status');
-    expect(retour.textContent).toMatch(/Aucune ligne de titres reconnue/);
+    await waitFor(() => expect(screen.getAllByRole('status').map((e) => e.textContent).join(' ')).toMatch(/Aucune ligne de titres reconnue/));
     expect(useFaits.getState().faits.mouvementsBancaires).toHaveLength(0);
   });
 
@@ -115,6 +118,7 @@ describe('import', () => {
     const utilisateur = await importer();
     await utilisateur.click(within(ligneDe('PRLV ABONNEMENT')).getByRole('button', { name: 'C’est ça' }));
 
+    await tesComptes(utilisateur);
     await utilisateur.click(screen.getByRole('button', { name: /Effacer les opérations/ }));
     expect(useFaits.getState().faits.mouvementsBancaires).toHaveLength(2);
     const confirmation = screen.getByRole('group', { name: /quitteront le relevé/ });
@@ -129,6 +133,7 @@ describe('import', () => {
   it('« Garder le relevé » n’efface rien', async () => {
     render(<Releve />);
     const utilisateur = await importer();
+    await tesComptes(utilisateur);
     await utilisateur.click(screen.getByRole('button', { name: /Effacer les opérations/ }));
     await utilisateur.click(screen.getByRole('button', { name: 'Garder le relevé' }));
     expect(useFaits.getState().faits.mouvementsBancaires).toHaveLength(2);
@@ -141,6 +146,7 @@ describe('import', () => {
   it('pose le focus sur « Garder le relevé », et le rend au bouton quand on garde', async () => {
     render(<Releve />);
     const utilisateur = await importer();
+    await tesComptes(utilisateur);
     await utilisateur.click(screen.getByRole('button', { name: /Effacer les opérations/ }));
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Garder le relevé' }));
 
@@ -236,11 +242,72 @@ describe('rapprochement', () => {
     render(<Releve />);
     const utilisateur = await importer();
 
-    expect(screen.getByText('À toi de dire').nextSibling?.textContent).toBe('2');
-    expect(screen.getByText('2 lignes t’attendent')).toBeTruthy();
+    expect(texteDe('À toi de dire')).toMatch(/2 questions.*124,50 €/);
     await utilisateur.click(within(ligneDe('PRLV ABONNEMENT')).getByRole('button', { name: 'C’est ça' }));
-    expect(screen.getByText('Rapprochées').nextSibling?.textContent).toBe('1');
-    expect(screen.getByText('À toi de dire').nextSibling?.textContent).toBe('1');
+    expect(texteDe('À toi de dire')).toMatch(/1 question .*4,50 €/);
+  });
+});
+
+/** Une seule fenêtre : ce qui est réglé se lit d'abord, et se corrige au toucher, là où on le lit. */
+describe('ce qui est rapproché', () => {
+  const mv = (id: string, date: string, m: Partial<Faits['mouvementsBancaires'][number]> = {}): Faits['mouvementsBancaires'][number] => ({
+    id, date: dateISO(date), libelle: `OP ${id}`, montant: euros(-100), rapprocheAvec: null, sansContrepartie: 'remuneration', ignoree: false, ...m
+  });
+
+  it('se corrige au toucher de la ligne, et y revient en question', async () => {
+    semer({ mouvementsBancaires: [mv('1', '2026-07-15')] });
+    render(<Releve />);
+    const u = userEvent.setup();
+    expect(screen.queryByRole('button', { name: 'Reprendre' })).toBeNull();
+    await u.click(screen.getByRole('button', { name: 'OP 1' }));
+    expect(within(ligneDe('OP 1')).getByRole('button', { name: /Retirer du relevé/ })).toBeTruthy();
+    await u.click(within(ligneDe('OP 1')).getByRole('button', { name: 'Reprendre' }));
+    expect(texteDe('À toi de dire')).toMatch(/1 question.*OP 1/);
+  });
+
+  // Une question de l'an dernier ne se perd pas parce qu'on regarde cette année ; une ligne réglée, si.
+  it('se lit par année, les questions restant toujours là', async () => {
+    semer({ mouvementsBancaires: [mv('1', '2026-07-15'), mv('2', '2025-07-15'), mv('3', '2025-08-15', { sansContrepartie: null })] });
+    render(<Releve />);
+    expect(texteDe('C’est rapproché')).toMatch(/1 versement.*OP 1/);
+    expect(screen.queryByText('OP 2')).toBeNull();
+    expect(texteDe('À toi de dire')).toMatch(/OP 3/);
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Année précédente' }));
+    expect(screen.queryByText('OP 1')).toBeNull();
+    expect(screen.getByText('OP 2')).toBeTruthy();
+    expect(texteDe('À toi de dire')).toMatch(/OP 3/);
+  });
+
+  it('compte chaque ligne une fois, ce que tu as noté compris', () => {
+    semer({
+      mouvementsBancaires: [mv('1', '2026-07-15'), mv('2', '2026-07-16', { sansContrepartie: null, ignoree: true }), mv('3', '2026-07-17', { sansContrepartie: 'autre' })],
+      mouvementsDuCompte: [{ id: 'n', date: dateISO('2026-07-18'), montant: euros(-4), nature: 'frais', libelle: 'Frais notés' }]
+    });
+    render(<Releve />);
+    expect(texteDe('C’est rapproché')).toMatch(/0 à une pièce, 1 versement, 0 classé seul, 1 sans contrepartie, 1 ignorée, 1 noté par toi ?4/);
+    expect(ligneDe('Frais notés').textContent).toMatch(/noté par toi/);
+  });
+});
+
+/** L'écart n'est « tes questions » que lorsqu'il en est la somme : sinon, y répondre ne le ferait pas tomber. */
+describe('l’écart avec la banque', () => {
+  const base = { soldeInitial: euros(1_000), soldeInitialAu: dateISO('2026-01-01') };
+  const ligne = (id: string, montant: number, m: Partial<Faits['mouvementsBancaires'][number]> = {}): Faits['mouvementsBancaires'][number] => ({
+    id, date: dateISO('2026-07-15'), libelle: `OP ${id}`, montant: euros(montant), rapprocheAvec: null, sansContrepartie: null, ignoree: false, ...m
+  });
+
+  it('dit que ce sont tes questions quand il en est la somme', () => {
+    semer({ ...base, mouvementsBancaires: [ligne('1', -46.8), ligne('2', -42)] });
+    render(<Releve />);
+    expect(screen.getByText(/d’écart avec ta banque/).textContent).toMatch(/88,80/);
+    expect(screen.getByText('Ce sont tes 2 questions. Réponds, et les deux tombent d’accord.')).toBeTruthy();
+  });
+
+  it('ne le promet pas quand une saisie absente du relevé s’y ajoute', () => {
+    semer({ ...base, mouvementsBancaires: [ligne('1', -46.8), ligne('2', -42)], depenses: [depense({ montantTtc: euros(10) })] });
+    render(<Releve />);
+    expect(screen.queryByText(/tombent d’accord/)).toBeNull();
+    expect(screen.getByText('Un mouvement à traiter, ou une saisie absente du relevé.')).toBeTruthy();
   });
 });
 
@@ -249,7 +316,7 @@ describe('sans relevé', () => {
   // qu'il ne l'est pas.
   it('dit que le solde n’est pas suivi', () => {
     render(<Releve />);
-    expect(screen.getByText(/le solde affiché\s+reste le solde initial/)).toBeTruthy();
+    expect(screen.getByText(/ton solde part du solde initial/)).toBeTruthy();
   });
 });
 
@@ -271,7 +338,7 @@ describe('rémunération versée', () => {
 
     expect(useFaits.getState().faits.mouvementsBancaires
       .some((m) => m.sansContrepartie === 'remuneration')).toBe(true);
-    expect(screen.getAllByText('Rémunération versée').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Versé à toi').length).toBeGreaterThan(0);
   });
 
   /**
@@ -424,8 +491,8 @@ describe('les questions, les réponses, et ce qui se classe seul', () => {
     render(<Releve />);
     const u = await importer(csv('15/07/2026;PRLV DGFIP CFE;-214,00'));
     await screen.findByText(/1 classée\(s\) seule\(s\)/);
-    const groupe = screen.getByRole('region', { name: 'Classées seules' });
-    expect(groupe.textContent).toMatch(/CFE.*échéance payée.*montant et date de l’échéance/);
+    const groupe = screen.getByRole('region', { name: 'C’est rapproché' });
+    expect(groupe.textContent).toMatch(/1 classé seul.*✓ classée seule.*CFE.*échéance payée.*montant et date de l’échéance/);
     expect(useFaits.getState().faits.echeances[0]?.payeeLe).toBe('2026-07-15');
     await u.click(within(groupe).getByRole('button', { name: /Annuler/ }));
     expect(useFaits.getState().faits.echeances[0]?.payeeLe).toBeNull();

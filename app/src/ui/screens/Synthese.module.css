@@ -1,11 +1,28 @@
-/* La Synthèse (planche `synthese.html`). Mobile-first : une colonne au
-   téléphone, la grille de la planche au bureau. Aucune couleur en dur. */
+/* La Synthèse : la tête commune et « Ton activité » (planche
+   `synthese-une-page.html`, 22/12). Une colonne au téléphone, la grille de la
+   planche au bureau. Aucune couleur en dur. */
 
-.page { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.page { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 
-.bouton {
+.tete { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.nom { flex: 1 1 0; min-width: 0; }
+.nom h1 { margin: 0; font-size: 23px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
+.nom p { margin: 0; font-size: 13.5px; color: var(--muted); }
+/* Au téléphone, le sélecteur prend sa ligne, à pleine largeur. */
+.tete > [role='tablist'] { order: 3; flex: 1 1 100%; display: flex; }
+.tete > [role='tablist'] > button { flex: 1; }
+@media (min-width: 761px) {
+  .tete { gap: 22px; }
+  .nom { flex: 0 0 auto; display: block; }
+  .nom h1 { font-size: 27px; }
+  .nom p { margin-top: 3px; font-size: 14px; }
+  .tete > [role='tablist'] { order: 0; flex: 0 0 auto; }
+  .tete > button { margin-left: auto; }
+}
+
+.bouton, .boutonSecondaire {
   min-height: 44px;
-  padding: 0 18px;
+  padding: 0 20px;
   border-radius: 999px;
   border: 1px solid var(--green);
   background: var(--green);
@@ -15,46 +32,16 @@
   font-weight: 600;
   cursor: pointer;
 }
+.boutonSecondaire { border-color: var(--line-2); background: var(--panel); color: var(--text); }
 .bouton:hover { filter: brightness(1.05); }
-.bouton:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
-
-.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-/* Le chemin vers la version banque (lot 72) : un lien, puisqu'il change
-   d'adresse, dessiné en bouton secondaire à côté de l'impression. */
-.boutonSecondaire {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 18px;
-  border-radius: 999px;
-  border: 1px solid var(--line-2);
-  background: var(--panel);
-  color: var(--text);
-  font-size: 14px;
-  font-weight: 600;
-  text-decoration: none;
-}
 .boutonSecondaire:hover { border-color: var(--green-line); }
-.boutonSecondaire:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.bouton:focus-visible, .boutonSecondaire:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 
-.q {
-  margin: 0 0 6px;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.g4, .g2, .g3, .g2bas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
-@media (min-width: 700px) {
-  .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .g2bas { grid-template-columns: 1.4fr 1fr; gap: 24px; }
-}
-@media (min-width: 1000px) {
-  .g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-  .g2 { grid-template-columns: 1.4fr 1fr; gap: 16px; }
-  .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.deux { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
+.colonne1 { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+@media (min-width: 1100px) {
+  .deux { grid-template-columns: minmax(0, 1fr) 352px; gap: 20px; }
+  .colonne1 { gap: 20px; }
 }
 
 .carte {
@@ -64,200 +51,141 @@
   border: 1px solid var(--line);
   border-radius: 20px;
   box-shadow: var(--sh-2);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
 }
+@media (min-width: 761px) { .carte { padding: 22px 24px; border-radius: 22px; } }
+.parties { padding: 0; overflow: hidden; }
 
-.titreCarte {
-  margin: 0 0 6px;
-  font-size: 16.5px;
-  font-weight: 650;
-  letter-spacing: -0.01em;
-  color: var(--text);
-  overflow-wrap: anywhere;
-}
+/* ---------- le graphe ---------- */
 
-.lab {
-  margin: 0;
-  font-family: var(--mono);
-  font-size: 12px;
-  font-weight: 400;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--muted-2);
+.enTeteGraphe { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 16px; }
+.bascules { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 760px) {
+  .bascules, .bascules > [role='tablist'] { width: 100%; }
+  .bascules > [role='tablist'] > button { flex: 1; }
 }
+.segment { display: inline-flex; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--tint-2); }
+.segment button {
+  min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: none;
+  font: inherit; font-size: 13.5px; font-weight: 600; color: var(--muted); cursor: pointer;
+}
+.segment button[aria-pressed='true'] { background: var(--card-a); box-shadow: var(--sh-1); color: var(--text); }
+.segment button:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
 
-.v {
-  margin: 4px 0 2px;
-  font-family: var(--mono);
-  font-size: 26px;
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  color: var(--text);
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-@media (min-width: 1000px) { .v { font-size: 28px; } }
-.v small {
-  margin-left: 4px;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0;
-  color: var(--muted);
-}
-/* L'avant-impôt, dans la phrase sous le bénéfice : en chasse fixe, sans le vert
-   de la part « à toi » — il doit encore payer l'impôt (décision 39). */
-.montant { font-family: var(--mono); font-weight: 600; color: var(--text); white-space: nowrap; }
+.lab { margin: 0; font-size: 13.5px; font-weight: 400; line-height: 1.45; color: var(--muted); }
+.gros { margin: 0; font-family: var(--mono); font-size: 38px; font-weight: 600; line-height: 1.05; letter-spacing: -0.045em; color: var(--green); white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (min-width: 761px) { .gros { font-size: 46px; } }
+.suite { margin: 6px 0 0; font-size: 14px; color: var(--muted); }
+.suite b { color: var(--text); white-space: nowrap; }
 
-.p, .note { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
-.motif { margin: 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.barres { position: relative; display: flex; align-items: flex-end; gap: 7px; height: 196px; margin-top: 18px; border-bottom: 1px solid var(--line-2); }
+.barre {
+  flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; border-radius: 8px 8px 0 0; background: none;
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: center; cursor: pointer; font: inherit;
+}
+.barre i { display: block; width: 100%; max-width: 26px; flex: none; border-radius: 6px 6px 0 0; background: var(--green); }
+.barre i.dessous { border-radius: 0; }
+.passee i { background: var(--green-lite); }
+.barre i.attendu {
+  background: repeating-linear-gradient(135deg, var(--green-lite) 0 3px, transparent 3px 7px);
+  box-shadow: inset 0 0 0 1.5px var(--green-lite);
+}
+.barre em { position: relative; z-index: 1; margin-bottom: 5px; padding: 0 2px; border-radius: 3px; background: var(--card-a); font-family: var(--mono); font-style: normal; font-size: 12px; font-weight: 500; line-height: 1.2; letter-spacing: -0.04em; color: var(--muted); }
+.barre[aria-pressed='true'] { background: var(--tint-2); }
+.barre[aria-pressed='true'] em { background: none; color: var(--text); font-weight: 700; }
+.choix .barre:not([aria-pressed='true']) i { opacity: 0.4; }
+.barre:focus-visible { outline: 2px solid var(--green); outline-offset: 1px; }
+.nouvelleAnnee { margin-left: 10px; }
+.moyenne { position: absolute; left: 0; right: 0; border-top: 1.5px dashed var(--muted-2); pointer-events: none; }
+.axe { display: flex; gap: 7px; padding-top: 6px; font-family: var(--mono); font-size: 12px; font-weight: 500; color: var(--muted-2); }
+.axe span { flex: 1; min-width: 0; text-align: center; }
+.annees { display: flex; gap: 17px; margin-top: 3px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.annees span { flex: 1 1 0; min-width: 0; }
+/* Au téléphone, vingt et une barres et leurs valeurs ne tiennent pas : la
+   valeur se lit au toucher, dans la phrase du dessous. */
+.serre .barres { height: 104px; gap: 3px; margin-top: 12px; }
+.serre .barre em { display: none; }
+.serre .barre i { border-radius: 3px 3px 0 0; }
+.serre .axe { gap: 3px; font-size: 12px; }
+.serre .nouvelleAnnee { margin-left: 5px; }
+.serre .annees { gap: 8px; }
+
+.dit { min-height: 22px; margin: 10px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+.dit b { color: var(--text); }
+
+.courbe { display: block; width: 100%; height: 130px; margin-top: 18px; }
+@media (min-width: 761px) { .courbe { height: 212px; } }
+.courbeCourante, .courbePassee, .courbeAttendue { fill: none; stroke: var(--green); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.courbePassee { stroke: var(--green-lite); }
+.courbeAttendue { stroke-dasharray: 3 7; }
+.legende { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+.legende span { display: inline-flex; align-items: center; gap: 6px; }
+.traitPlein, .traitPasse, .traitAttendu { display: inline-block; width: 18px; border-top: 3px solid var(--green); }
+.traitPasse { border-top-color: var(--green-lite); }
+.traitAttendu { border-top-style: dotted; }
+
+/* ---------- année par année ---------- */
+
+.titreCarte { margin: 0; font-size: 16px; font-weight: 650; }
+.table { width: 100%; margin-top: 10px; border-collapse: collapse; font-size: 14px; }
+.table thead th { padding: 0 0 9px 14px; border-bottom: 1px solid var(--line-2); text-align: right; vertical-align: bottom; font-size: 13px; font-weight: 500; line-height: 1.25; color: var(--muted); }
+.table tbody th, .table td { padding: 10px 0 10px 14px; border-bottom: 1px solid var(--line); text-align: right; }
+.table th:first-child { padding-left: 0; text-align: left; }
+.table tbody tr:last-child > * { border-bottom: 0; padding-bottom: 0; }
+.table tbody th { font-weight: 600; }
+.table tbody small { font-size: 13px; font-weight: 400; color: var(--muted); }
+.table td { font-family: var(--mono); font-weight: 600; letter-spacing: -0.03em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.projete td { color: var(--muted); }
+.table td.motifCellule { font-family: inherit; font-size: 13px; font-weight: 400; letter-spacing: 0; white-space: normal; text-align: left; color: var(--muted); }
+
+/* ---------- les parties ---------- */
+
+.p, .motif { margin: 6px 0; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+.p b { color: var(--text); }
+.bloc + .bloc { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--line); }
 .estime { color: var(--chip-warn); font-weight: 600; white-space: nowrap; }
 .retard { color: var(--red); }
-
-/* ---------- barres ---------- */
-
-.barres {
-  position: relative;
-  display: flex;
-  align-items: stretch;
-  gap: 6px;
-  height: 130px;
-  margin-top: 8px;
-}
-.barresBas { height: 110px; }
-.colonne { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.pile { flex: 1; width: 100%; max-width: 26px; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; }
-.pile i { display: block; width: 100%; border-radius: 7px 7px 3px 3px; }
-.reel { background: var(--green); }
-.prevu {
-  background: repeating-linear-gradient(135deg, var(--green-lite) 0 4px, transparent 4px 8px);
-  border: 1px solid var(--green-line);
-}
-.colonne span { font-family: var(--mono); font-size: 11px; line-height: 12px; color: var(--muted); }
-
-/* La moyenne, en pointillé, sur la seule zone des barres : l'axe n'en est pas. */
-.zoneMoyenne { position: absolute; inset: 0 0 18px; pointer-events: none; }
-.moyenne { position: absolute; left: 0; right: 0; border-top: 2px dashed var(--muted-2); }
-
-.courbe { display: block; width: 100%; height: 130px; margin-top: 6px; }
-.courbeCourante { fill: none; stroke: var(--green); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.courbePassee { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
-.legende { display: flex; gap: 16px; margin: 0; font-family: var(--mono); font-size: 12px; color: var(--muted); }
-.legende span { display: inline-flex; align-items: center; gap: 6px; }
-.traitPlein, .traitPointille { display: inline-block; width: 18px; height: 0; }
-.traitPlein { border-top: 3px solid var(--green); }
-.traitPointille { border-top: 2px dashed var(--muted); }
-
-/* ---------- lignes ---------- */
-
-.li {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
-  padding: 9px 0;
-  border-top: 1px solid var(--line);
-  font-size: 14px;
-  color: var(--text);
-}
-.li b { font-family: var(--mono); font-weight: 600; white-space: nowrap; text-align: right; }
-
-.repartition { margin: 4px 0 6px; }
-
-.jaugeBloc { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
-.jauge { position: relative; height: 8px; border-radius: 4px; background: var(--tint-2); }
-.jauge i { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: var(--green); }
-
-/* ---------- sur deux ans ---------- */
-
-.large { gap: 10px; }
-.defile { overflow-x: auto; }
-.table { width: 100%; border-collapse: collapse; font-size: 14px; }
-.table thead th {
-  padding: 8px 6px;
-  text-align: left;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.table tbody th, .table td { padding: 9px 6px; border-top: 1px solid var(--line); text-align: left; vertical-align: baseline; }
-.table tbody th { font-weight: 400; color: var(--text); }
-.table td { font-family: var(--mono); white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--text); }
-.table td.motifCellule { font-family: inherit; white-space: normal; color: var(--muted); font-size: 13px; }
-.total th, .total td { font-weight: 600; }
-.total th { font-weight: 600 !important; }
-
-/* Au téléphone, la période prend sa ligne et les quatre nombres s'alignent
-   dessous, sous les en-têtes : un banquier lit toujours la table d'un tenant.
-   Cinq colonnes ne tenaient pas — la période écrasée sur quatre lignes, puis,
-   resserrée, la ligne du projeté (« ≈ 42 090 € ≈ 34 041 € ≈ 2 837 € »)
-   débordait la carte de 4 px, ses montants à 6 px l'un de l'autre ; la place
-   donnée par la table allait à la période, jamais entre les nombres. Chaque
-   rangée suit la même grille fixe, d'où l'alignement d'une rangée à l'autre.
-   Quatre nombres depuis la décision 38 (le bénéfice avant impôt, puis après) :
-   la colonne des mois tient juste « MOIS », les nombres passent à 11,5 px, et le ◇
-   d'un mois estimé peut passer à la ligne — à 12,5 px, la rangée de 2025
-   débordait sa grille et renvoyait son « par mois » sous la période. */
-@media (max-width: 480px) {
-  .table thead tr, .table tbody tr {
-    display: grid;
-    grid-template-columns: 2.1em repeat(4, minmax(0, 1fr));
-    column-gap: 5px;
-  }
-  .table thead tr { align-items: end; }
-  .table thead th { font-size: 10.5px; letter-spacing: 0.02em; padding: 6px 0; }
-  /* « Période » se tait à l'œil, pas au lecteur d'écran : la colonne n'existe
-     plus, chaque période est l'intitulé de sa rangée. */
-  .table thead th:first-child {
-    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
-  }
-  .table tbody th { grid-column: 1 / -1; padding: 10px 0 2px; }
-  .table td { border-top: none; padding: 2px 0 10px; font-size: 11.5px; white-space: normal; }
-  .table td.motifCellule { grid-column: 1 / -1; }
-}
+.lien { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: -8px; font-size: 14px; font-weight: 600; color: var(--green); }
+.parts { display: flex; gap: 3px; height: 10px; margin: 4px 0 6px; }
+.parts i { flex: 0 1 0; min-width: 4px; border-radius: 5px; background: var(--green-lite); }
+.parts i:first-child { background: var(--green); }
+.jauge { position: relative; height: 10px; margin: 4px 0 6px; border-radius: 5px; overflow: hidden; background: var(--tint-3); }
+.jauge i { position: absolute; inset: 0 auto 0 0; border-radius: 5px; background: var(--green); }
+.jauge i.jaugeProjetee { background: repeating-linear-gradient(135deg, var(--green-lite) 0 3px, transparent 3px 6px); }
 
 /* ---------- impression ----------
-   La page se tend sur papier : ni rail, ni barre du haut, ni bouton. Le texte
-   passe au noir — les thèmes nuit et sombre écrivent clair sur fond sombre,
-   et le papier n'imprime pas le fond — ; les barres gardent leur couleur. */
+   Ni rail, ni barre du haut, ni bouton. Le thème Calme est posé le temps
+   d'imprimer (`Synthese.impression.ts`) : ses couleurs vont au papier. */
 @media print {
-  :global(body:has([data-page='synthese']) nav),
-  :global(body:has([data-page='synthese']) header[aria-label='Barre du haut']),
-  :global(body:has([data-page='synthese']) [data-bandeau-demonstration]),
-  .bouton, .boutonSecondaire { display: none !important; }
-  .page { gap: 10px; }
-  /* Toute la page, bandeau de démonstration compris : un fond sombre que
-     l'imprimante tait laisserait un texte clair sur du papier blanc. */
-  :global(html:has([data-page='synthese'])),
-  :global(body:has([data-page='synthese'])) { background: white !important; }
-  :global(body:has([data-page='synthese']) *) { color: black !important; }
-  .carte { box-shadow: none; background: none; border-color: gray; break-inside: avoid; }
-  .g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .g2 { grid-template-columns: 1.4fr 1fr; }
-  .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .g2bas { grid-template-columns: 1.4fr 1fr; }
-  /* Le papier ne reçoit pas les fonds : sans `exact`, ni barres ni jauges. La
-     piste de jauge prend la teinte d'un aplat (`--bar-soft`) : la teinte
-     d'écran, à 5 % d'opacité, ne s'imprimait pas. La courbe garde sa couleur —
-     celle de sa légende ; tracée en noir, elle ne correspondait plus au trait
-     vert qui la nomme. */
-  .reel, .prevu, .jauge, .jauge i, .traitPlein, .traitPointille { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-  .jauge { background: var(--bar-soft); }
-  /* Le papier ne se clique pas : le « i » s'efface et son texte s'imprime,
-     sinon le banquier lirait « repère 35 % » sans savoir de quoi. */
+  :global(body:has([data-page^='synthese']) nav),
+  :global(body:has([data-page^='synthese']) header[aria-label='Barre du haut']),
+  :global(body:has([data-page^='synthese']) [data-bandeau-demonstration]),
+  .page[data-page='synthese-banque'] .tete,
+  .tete > [role='tablist'], .bascules, .bouton, .boutonSecondaire, .lien { display: none !important; }
+  :global(html:has([data-page^='synthese'])),
+  :global(body:has([data-page^='synthese'])) { background: white !important; }
+  /* Le dossier porte ses propres marges, au millimètre : celles de l'écran
+     autour de lui décalaient la première page de huit millimètres. */
+  .page[data-page='synthese-banque'], .page[data-page='synthese-banque'] > [role='tabpanel'],
+  :global(main:has([data-page='synthese-banque'])) { display: block; margin: 0 !important; padding: 0 !important; }
+  .page, .colonne1 { gap: 10px; }
+  .page[data-page='synthese'] { padding: 0 8px; }
+  .carte { padding: 12px; box-shadow: none; background: none; }
+  .parties { padding: 0; }
+  .deux { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 10px; }
+  .barres { height: 130px; }
+  .barre em, .axe { font-size: 9px; }
+  .barres, .axe { gap: 3px; }
+  .gros { font-size: 30px; }
+  .table { font-size: 10.5px; }
+  .table thead th, .table tbody small { font-size: 10px; }
+  .table thead th, .table tbody th, .table td { padding-left: 7px; }
+  /* Sans `exact`, le papier ne reçoit pas les fonds : ni barres ni jauges. */
+  .page * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  /* Le papier ne se clique pas : le « i » s'efface et son texte s'imprime. */
   .page :global(button[aria-expanded]:has(+ [role='note'])) { display: none; }
   .page :global([role='note']) {
     display: block; position: static; width: auto; height: auto; margin: 4px 0 0; padding: 0;
-    overflow: visible; clip: auto; white-space: normal; border: 0; background: none;
-    font-size: 11px; font-weight: 400; line-height: 1.4; letter-spacing: normal;
+    overflow: visible; clip: auto; clip-path: none; white-space: normal; border: 0; background: none;
+    font-size: 10px; font-weight: 400; line-height: 1.4; letter-spacing: normal;
   }
-  /* Rien ne touche le bord d'une page A4 (794 px) : la marge d'impression du
-     navigateur s'ajoute à celle-ci. */
-  .page { padding: 0 8px; }
-  .v { font-size: 22px; }
-  .li, .table tbody th, .table td { border-color: gray; }
 }

@@ -34,7 +34,7 @@ describe('« À trancher sur ton relevé », dans « À faire »', () => {
     poser(novembre, onNombre);
     const g = await screen.findByRole('group', { name: 'À trancher sur ton relevé' });
     expect(texte(g)).toMatch(/^◇ À trancher sur ton relevé 2/u);
-    expect(within(g).getAllByRole('listitem').map(texte)).toEqual(['Bistrot Demo Un repas ? -46,80 €', 'Assurance Demo C’est quoi ? -42,00 €']);
+    expect(within(g).getAllByRole('listitem').map(texte)).toEqual(['Bistrot Demo Un repas ? -46,80 €', 'Assurance Demo Ton assurance RC Pro ? -42,00 €']);
     expect(within(g).getByRole('link', { name: /^Répondre/u }).getAttribute('href')).toBe('#/tresorerie/questions');
     // Une chose à faire, pas deux ; et « rien ne réclame ton attention » se tait.
     expect(onNombre).toHaveBeenLastCalledWith(1);
@@ -78,7 +78,7 @@ describe('« À trancher sur ton relevé », dans « À faire »', () => {
   // Une seule liste : le Pilote annoncerait deux questions, et la page de réponse en poserait trois.
   it('pose les mêmes questions que le relevé', () => {
     useFaits.setState({ faits: novembre });
-    render(<LignesDuReleve faits={novembre} etat={etatAchats(novembre)} />);
+    render(<LignesDuReleve faits={novembre} etat={etatAchats(novembre)} an={2026} toutes ouvertes />);
     const releve = within(screen.getByRole('region', { name: 'À toi de dire' }));
     for (const { question } of questionsDuReleve(novembre)) expect(releve.getByText(question)).toBeTruthy();
     expect(releve.getAllByRole('listitem')).toHaveLength(questionsDuReleve(novembre).length);

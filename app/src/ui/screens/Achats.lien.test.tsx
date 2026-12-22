@@ -25,7 +25,7 @@ describe('Achats — lien vers la facture', () => {
   it('s’enregistre depuis le détail et s’affiche aussitôt, panneau ouvert', async () => {
     render(<Achats stockage={stockageMemoireJustificatifs()} mois={mois('2026-09')} />);
     const u = userEvent.setup();
-    await u.click(screen.getByRole('button', { name: 'Ajouter une dépense' }));
+    await u.click(screen.getByRole('button', { name: 'Ajouter un achat' }));
     await u.type(await screen.findByLabelText('Libellé'), 'Matériel');
     await u.type(screen.getByLabelText('Montant TTC (€)'), '50');
     await u.click(screen.getByRole('button', { name: /Ajouter l’achat|Ajouter, puis déposer la pièce/ }));
@@ -50,7 +50,7 @@ describe('Achats — photo envoyée vers OneDrive', () => {
   const photo = () => new File(['x'], 'ticket.jpg', { type: 'image/jpeg' });
 
   async function ouvrirDetail(u: ReturnType<typeof userEvent.setup>) {
-    await u.click(screen.getByRole('button', { name: 'Ajouter une dépense' }));
+    await u.click(screen.getByRole('button', { name: 'Ajouter un achat' }));
     await u.type(await screen.findByLabelText('Libellé'), 'Matériel');
     await u.type(screen.getByLabelText('Montant TTC (€)'), '50');
     await u.click(screen.getByRole('button', { name: /Ajouter l’achat|Ajouter, puis déposer la pièce/ }));
@@ -122,7 +122,7 @@ describe('Achats — photo envoyée vers OneDrive', () => {
     vi.stubGlobal('navigator', { ...navigator, canShare: () => true, share });
     render(<Achats stockage={stockageMemoireJustificatifs()} mois={mois('2026-09')} />);
     const u = userEvent.setup();
-    await u.click(screen.getByRole('button', { name: 'Ajouter une dépense' }));
+    await u.click(screen.getByRole('button', { name: 'Ajouter un achat' }));
     await u.type(await screen.findByLabelText('Libellé'), 'Matériel');
     await u.type(screen.getByLabelText('Montant TTC (€)'), '50');
     await u.upload(screen.getByLabelText('Photo de la pièce'), photo());

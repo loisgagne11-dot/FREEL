@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useId } from 'react';
 import type { ClePart } from '../../state/selecteurs.moisParMois';
 import { Montant } from '../components/Montant';
 import { Sheet } from '../components/Sheet';
@@ -27,11 +27,37 @@ export function ChoixAnnee({ an, de, a, onAn }: {
   readonly an: number; readonly de: number; readonly a: number; readonly onAn: (an: number) => void;
 }) {
   return (
-    <div className={t.pas} role="group" aria-label="Année">
+    <div className={t.annee} role="group" aria-label="Année">
       <button type="button" aria-label="Année précédente" disabled={an <= de} onClick={() => onAn(an - 1)}>‹</button>
-      <output className={t.an}>{an}</output>
+      <output>{an}</output>
       <button type="button" aria-label="Année suivante" disabled={an >= a} onClick={() => onAn(an + 1)}>›</button>
     </div>
+  );
+}
+
+/**
+ * Un sujet pliable, qui dit son montant plié comme déplié : replier range, et ne
+ * fait rien perdre. Sans état ici — sur le graphe, c'est la partie touchée qui
+ * ouvre son groupe.
+ */
+export function Groupe({ titre, note, valeur, ton, barre, ouvert, onBasculer, children }: {
+  readonly titre: string; readonly note?: ReactNode; readonly valeur?: ReactNode; readonly ton?: 'sur' | 'attention' | 'negatif';
+  /** Reste visible plié : la composition d'un montant, d'un coup d'œil. */
+  readonly barre?: ReactNode;
+  readonly ouvert: boolean; readonly onBasculer: () => void; readonly children: ReactNode;
+}) {
+  const id = useId();
+  const teinte = ton === undefined ? '' : t[ton] ?? '';
+  return (
+    <section className={t.groupe} aria-label={titre}>
+      <button type="button" className={t.groupeTete} aria-expanded={ouvert} aria-controls={id} onClick={onBasculer}>
+        <span><span className={teinte}>{titre}</span>{note !== undefined && <>{' '}<small>{note}</small></>}</span>{' '}
+        {valeur !== undefined && <b className={teinte}>{valeur}</b>}
+        <svg className={t.chevron} viewBox="0 0 12 12" aria-hidden="true"><path d={ouvert ? 'M2 8l4-4 4 4' : 'M2 4l4 4 4-4'} /></svg>
+      </button>
+      {barre}
+      <div id={id} hidden={!ouvert}>{ouvert && children}</div>
+    </section>
   );
 }
 

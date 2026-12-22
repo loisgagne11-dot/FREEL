@@ -577,6 +577,23 @@ describe('la rédaction reprise d’un brouillon', () => {
     expect(screen.getByText(/Vérifie le taux de TVA/)).toBeTruthy();
   });
 
+  /**
+   * La facture dit les missions qu'elle couvre (schéma 43) : sans elles, le
+   * filtre de l'écran Factures les devinait du client et du mois, et deux
+   * missions du même client se confondaient.
+   */
+  it('garde la mission avec le brouillon enregistré, puis avec la facture émise', async () => {
+    semer({ clients: [client()], missions: [missionDeJuillet] });
+    window.location.hash = '#/facture/brouillon:2026-07:Client%20France';
+    render(<Facture />);
+    const utilisateur = userEvent.setup();
+    await utilisateur.click(await screen.findByRole('button', { name: 'Enregistrer en brouillon' }));
+    expect(useFaits.getState().faits.recettes[0]?.missionIds).toEqual(['m1']);
+    await utilisateur.click(screen.getByRole('button', { name: 'Émettre la facture' }));
+    expect(useFaits.getState().faits.recettes).toHaveLength(1);
+    expect(useFaits.getState().faits.recettes[0]).toMatchObject({ emiseLe: expect.any(String), missionIds: ['m1'] });
+  });
+
   /** Le bon de commande couvre la mission : le ressaisir chaque mois finit par l'oublier (lot 46). */
   it('reprend la référence de commande de la mission', async () => {
     semer({ clients: [client()], missions: [{ ...missionDeJuillet, referenceCommande: 'BC-DEMO-7' }] });

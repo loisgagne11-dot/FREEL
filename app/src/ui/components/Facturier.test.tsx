@@ -10,7 +10,7 @@ import { reediterFacture } from '../../state/selecteurs.facture';
 import { stockageMemoireJustificatifs } from '../../infra/justificatifs';
 import { FournisseurToasts } from './Toasts';
 import { Facturier } from './Facturier';
-import { ouvrirLesDetails } from '../../test/ouvrirDetails';
+import { deplierLesParties, ouvrirLesDetails } from '../../test/ouvrirDetails';
 
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
@@ -55,6 +55,21 @@ function rendre(stockage = stockageMemoireJustificatifs(), ouvrir = true) {
 }
 
 /**
+ * Les espaces d'`Intl`, ramenées à des espaces ordinaires : le formateur sépare
+ * les milliers par une fine insécable, et « 3 000 € » attendu échouait contre
+ * « 3 000 € » reçu, deux chaînes identiques à l'œil.
+ */
+const lisible = (t: string | null): string => (t ?? '').replace(/[\u202f\u00a0]/g, ' ');
+
+/** L'en-tête d'une partie : son nom, ce qu'elle recouvre, son montant. */
+const partie = (nom: string): string =>
+  lisible(within(screen.getByRole('region', { name: nom })).getAllByRole('button')[0]?.textContent ?? '');
+
+/** Un indicateur du haut : « Facturé », « Payé » ou « Payé en », avec ses notes. */
+const indicateur = (nom: RegExp): string =>
+  lisible(screen.getAllByRole('term').find((t) => nom.test((t.textContent ?? '').trim()))?.closest('div')?.textContent ?? '');
+
+/**
  * LE TROU QUE CET ÉCRAN BOUCHE.
  *
  * `encaisserRecette` existait dans le magasin depuis le début et AUCUN écran
@@ -68,8 +83,8 @@ describe('enregistrer un règlement', () => {
     rendre();
     const utilisateur = userEvent.setup();
 
-    await utilisateur.click(screen.getByRole('button', { name: 'Enregistrer le règlement' }));
-    await utilisateur.clear(screen.getByLabelText('Date d’encaissement'));
+    await utilisateur.click(screen.getByRole('button', { name: 'Noter le paiement' }));
+    await utilisateur.clear(await screen.findByLabelText('Date d’encaissement'));
     await utilisateur.type(screen.getByLabelText('Date d’encaissement'), '2026-08-12');
     await utilisateur.selectOptions(screen.getByLabelText('Mode de règlement'), 'virement');
     await utilisateur.click(screen.getByRole('button', { name: 'Porter au livre des recettes' }));
@@ -85,17 +100,17 @@ describe('enregistrer un règlement', () => {
     semer([recette({ id: 'r1' })]);
     rendre();
     await userEvent.setup().click(
-      screen.getByRole('button', { name: 'Enregistrer le règlement' })
+      screen.getByRole('button', { name: 'Noter le paiement' })
     );
 
-    expect(screen.getByLabelText('Date d’encaissement')).toBeTruthy();
+    expect(await screen.findByLabelText('Date d’encaissement')).toBeTruthy();
     expect(screen.getByLabelText('Mode de règlement')).toBeTruthy();
   });
 
   it('ne propose pas d’encaisser une facture déjà réglée', () => {
     semer([recette({ id: 'r1', encaisseeLe: dateISO('2026-08-05'), modeReglement: 'virement' })]);
     rendre();
-    expect(screen.queryByRole('button', { name: 'Enregistrer le règlement' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Noter le paiement' })).toBeNull();
   });
 });
 
@@ -110,7 +125,7 @@ describe('états affichés', () => {
   it('range un brouillon à part, sans échéance', () => {
     semer([recette({ id: 'r1', emiseLe: null, numero: '' })]);
     rendre();
-    expect(screen.getByText('Brouillon')).toBeTruthy();
+    expect(partie('Brouillon')).toMatch(/1 facture, hors du total facturé/);
     expect(screen.getByRole('button', { name: /^Supprimer le brouillon/ })).toBeTruthy();
   });
 
@@ -120,8 +135,9 @@ describe('états affichés', () => {
   it('marque vides les dates d’un brouillon, pour que la carte du téléphone les taise', () => {
     semer([recette({ id: 'r1', emiseLe: null, numero: '' })]);
     rendre();
-    const rangee = screen.getByText('Brouillon').closest('tr') as HTMLElement;
-    expect(rangee.querySelectorAll('td[data-vide]')).toHaveLength(2);
+    const rangee = screen.getByText('Prestation').closest('li') as HTMLElement;
+    // Émise, attendue, payée : aucune des trois n'existe encore.
+    expect(rangee.querySelectorAll('[data-vide]')).toHaveLength(3);
   });
 
   /** Un brouillon gardé se finit (lot 29) : sans ce chemin, on ne pouvait que le supprimer. */
@@ -134,6 +150,7 @@ describe('états affichés', () => {
           stockage={stockageMemoireJustificatifs()} />
       </FournisseurToasts>
     );
+    deplierLesParties();
     const boutons = screen.getAllByRole('button', { name: 'Reprendre le brouillon' });
     expect(boutons).toHaveLength(1);
     await userEvent.setup().click(boutons[0] as HTMLElement);
@@ -224,7 +241,6 @@ describe('les gestes qui ne se défont pas', () => {
   it('offre l’avoir sur une facture envoyée', () => {
     semer([recette({ id: 'r1', envoyeeLe: dateISO('2026-08-02') })]);
     rendre();
-    expect(screen.getByText('Envoyée')).toBeTruthy();
     expect(screen.getByRole('button', { name: /^Annuler par un avoir/ })).toBeTruthy();
   });
 
@@ -238,12 +254,12 @@ describe('les gestes qui ne se défont pas', () => {
    * relancer, encaissée → aucune. Le reste attend le clic sur le détail.
    */
   describe('une action visible par ligne', () => {
-    const ACTIONS = /^(Reprendre le brouillon|Marquer envoyée|Enregistrer le règlement|Relancer|Revoir la facture|Corriger la date d’envoi|Annuler par un avoir|Supprimer le brouillon|Joindre une pièce|Pièce jointe)/;
+    const ACTIONS = /^(Reprendre le brouillon|Marquer envoyée|Noter le paiement|Relancer|Revoir la facture|Corriger la date d’envoi|Annuler par un avoir|Supprimer le brouillon|Joindre une pièce|Pièce jointe)/;
     const visibles = () => screen.queryAllByRole('button', { name: ACTIONS }).map((b) => b.textContent);
     const cas: ReadonlyArray<readonly [string, Partial<Recette>, string | null]> = [
       ['brouillon', { emiseLe: null, numero: '' }, 'Reprendre le brouillon'],
       ['émise', { emiseLe: dateISO('2026-08-01') }, 'Marquer envoyée'],
-      ['envoyée', { envoyeeLe: dateISO('2026-08-02') }, 'Enregistrer le règlement'],
+      ['envoyée', { envoyeeLe: dateISO('2026-08-02') }, 'Noter le paiement'],
       ['en retard', { emiseLe: dateISO('2026-06-01') }, 'Relancer'],
       ['encaissée', { encaisseeLe: dateISO('2026-08-05'), modeReglement: 'virement' }, null]
     ];
@@ -257,7 +273,7 @@ describe('les gestes qui ne se défont pas', () => {
       );
       expect(visibles()).toEqual(attendue === null ? [] : [attendue]);
 
-      await userEvent.setup().click(screen.getByRole('button', { name: /^Voir les autres gestes/ }));
+      await userEvent.setup().click(screen.getByRole('button', { name: /^Voir le détail/ }));
       const apres = visibles();
       // Le détail ajoute des gestes, sans doubler l'action déjà visible.
       expect(apres.length).toBeGreaterThan(attendue === null ? 0 : 1);
@@ -267,7 +283,7 @@ describe('les gestes qui ne se défont pas', () => {
     it('la cible du détail est d’au moins 44 px : un bouton nommé, pas une icône muette', () => {
       semer([recette({ id: 'r1' })]);
       rendre(undefined, false);
-      const bouton = screen.getByRole('button', { name: /^Voir les autres gestes de la facture 2026-001/ });
+      const bouton = screen.getByRole('button', { name: /^Voir le détail de la facture 2026-001/ });
       expect(bouton.getAttribute('aria-expanded')).toBe('false');
     });
   });
@@ -292,33 +308,136 @@ describe('les gestes qui ne se défont pas', () => {
   });
 });
 
-describe('filtres', () => {
+/**
+ * TROIS PARTIES, ET CE QU'ELLES FONT ENSEMBLE (lot 95).
+ *
+ * « Je comprends mal l'info de l'état de la facture, si j'ai un souci, ce que
+ * j'attends, ce qui est ok » : cinq filtres d'état et quatre tuiles se
+ * recouvraient, et rien ne le disait sans additionner de tête.
+ */
+describe('les parties de la liste', () => {
   const jeu = [
-    recette({ id: 'r1', numero: '2026-001' }),
-    recette({ id: 'r2', numero: '2026-002', emiseLe: dateISO('2026-06-01') }),
+    recette({ id: 'r1', numero: '2026-001', envoyeeLe: dateISO('2026-08-01') }),
+    recette({ id: 'r2', numero: '2026-002', montant: euros(2000), emiseLe: dateISO('2026-06-01') }),
     recette({
-      id: 'r3', numero: '2026-003',
+      id: 'r3', numero: '2026-003', montant: euros(5000),
       encaisseeLe: dateISO('2026-08-05'), modeReglement: 'virement'
     }),
-    recette({ id: 'r4', numero: '', emiseLe: null })
+    recette({ id: 'r4', numero: '', emiseLe: null, montant: euros(700) })
   ];
 
-  it('compte chaque état sur la pastille du filtre', () => {
+  it('donne à chacune son nombre et son montant, et leur somme au facturé', () => {
     semer(jeu);
     rendre();
-    const groupe = screen.getByRole('group', { name: 'Filtrer par état' });
-    expect(within(groupe).getByRole('button', { name: /^En retard/ }).textContent).toContain('1');
-    expect(within(groupe).getByRole('button', { name: /^Encaissées/ }).textContent).toContain('1');
-    expect(within(groupe).getByRole('button', { name: /^Brouillons/ }).textContent).toContain('1');
+    expect(partie('Un souci')).toMatch(/1 facture en retard.*2 000 €/);
+    expect(partie('Tu attends le paiement')).toMatch(/1 facture, à venir.*1 000 €/);
+    expect(partie('C’est réglé')).toMatch(/1 facture.*5 000 €/);
+    expect(partie('Brouillon')).toMatch(/hors du total facturé.*700 €/);
+    expect(indicateur(/^Facturé/)).toMatch(/8 000 €HT, 3 factures/);
+    // Le reste à rentrer ne se redit que s'il y a un retard : sinon il est,
+    // mot pour mot, le montant de « Tu attends le paiement ».
+    expect(indicateur(/^Payé$/)).toMatch(/5 000 €63 %, reste 3 000 €/);
   });
 
-  it('ne laisse que l’état demandé', async () => {
+  it('s’ouvre sur la première partie, et sur elle seule ; les autres au toucher', async () => {
     semer(jeu);
-    rendre();
-    await userEvent.setup().click(screen.getByRole('button', { name: /^Brouillons/ }));
+    rendre(undefined, false);
+    const ouvertes = () => ['Un souci', 'Tu attends le paiement', 'C’est réglé', 'Brouillon']
+      .filter((n) => within(screen.getByRole('region', { name: n })).queryByRole('list') !== null);
+    expect(ouvertes()).toEqual(['Un souci']);
 
-    expect(screen.getByText('Brouillon')).toBeTruthy();
-    expect(screen.queryByText('Encaissée')).toBeNull();
+    const utilisateur = userEvent.setup();
+    await utilisateur.click(screen.getByRole('button', { name: /^C’est réglé/ }));
+    await utilisateur.click(screen.getByRole('button', { name: /^Un souci/ }));
+    expect(ouvertes()).toEqual(['C’est réglé']);
+  });
+
+  /* Une facture annulée garde ses gestes : on la revoit, on revoit son avoir. */
+  it('range la facture annulée et son avoir à part, hors du total, avec leurs gestes', () => {
+    semer([
+      recette({ id: 'r1', montant: euros(1500) }),
+      recette({ id: 'r1-annulation', numero: '2026-002', montant: euros(-1500), annuleEcriture: 'r1' })
+    ]);
+    render(<FournisseurToasts><Facturier onNouvelle={() => {}} onRevoir={() => {}} /></FournisseurToasts>);
+    ouvrirLesDetails();
+    expect(partie('Annulées')).toMatch(/1 facture et son avoir, hors du total facturé.*1 500 €/);
+    // Rien d'autre n'est facturé : pas d'indicateurs plutôt que des zéros.
+    expect(screen.queryAllByRole('term')).toHaveLength(0);
+    expect(screen.getByText('annulée par l’avoir 2026-002')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Revoir l’avoir' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Revoir la facture' })).toBeTruthy();
+  });
+
+  /**
+   * L'écran s'ouvre sur l'année : le 2 janvier, la facture de décembre en
+   * retard disparaissait avec l'année d'avant, le jour où il faut la relancer.
+   */
+  it('dit les factures impayées d’une autre période, et mène à elles', async () => {
+    semer([recette({ id: 'v', numero: '2025-009', emiseLe: dateISO('2025-11-30'), envoyeeLe: dateISO('2025-11-30') })]);
+    const onGranularite = vi.fn();
+    render(
+      <FournisseurToasts>
+        <Facturier onNouvelle={() => {}} granularite="annee" onGranularite={onGranularite} />
+      </FournisseurToasts>
+    );
+    expect(screen.queryByText(/2025-009/)).toBeNull();
+    expect(lisible(document.body.textContent)).toMatch(/1 facture pas encore payée hors de cette période, 1 000 €/);
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Tout voir' }));
+    expect(onGranularite).toHaveBeenCalledWith('tout');
+  });
+});
+
+/** « Faut pouvoir filtrer par mission, par client par exemple. » */
+describe('filtrer par client et par mission', () => {
+  const missions = [{
+    id: 'm1', clientId: null, clientNom: 'Client France', description: 'Mission A', tjm: euros(500),
+    debut: dateISO('2026-01-01'), fin: dateISO('2026-12-31'), statut: 'active' as const, entites: []
+  }];
+  const jeu = [
+    recette({ id: 'r1', numero: '2026-001', libelle: 'De la mission', missionIds: ['m1'], montant: euros(3000) }),
+    recette({ id: 'r2', numero: '2026-002', libelle: 'Hors mission' }),
+    recette({ id: 'r3', numero: '2026-003', libelle: 'D’un autre', clientNom: 'Autre client', montant: euros(9000) })
+  ];
+  const noms = () => ['De la mission', 'Hors mission', 'D’un autre'].filter((n) => screen.queryByText(n) !== null);
+
+  it('ne garde que le client choisi, et les totaux suivent', async () => {
+    semer(jeu, { missions });
+    rendre();
+    const utilisateur = userEvent.setup();
+    await utilisateur.selectOptions(screen.getByLabelText('Filtrer par client'), 'Client France');
+    expect(noms()).toEqual(['De la mission', 'Hors mission']);
+    expect(indicateur(/^Facturé/)).toMatch(/4 000 €/);
+    await utilisateur.selectOptions(screen.getByLabelText('Filtrer par mission'), 'Mission A');
+    expect(noms()).toEqual(['De la mission']);
+    await utilisateur.selectOptions(screen.getByLabelText('Filtrer par mission'), 'Sans mission');
+    expect(noms()).toEqual(['Hors mission']);
+    // Un autre client n'a pas cette mission : le choix de la mission repart.
+    await utilisateur.selectOptions(screen.getByLabelText('Filtrer par client'), 'Autre client');
+    expect(noms()).toEqual(['D’un autre']);
+  });
+
+  it('au téléphone, liste chaque client et ses missions avec leur montant, et se retire d’un geste', async () => {
+    semer(jeu, { missions });
+    rendre();
+    const utilisateur = userEvent.setup();
+    await utilisateur.click(screen.getByRole('button', { name: 'Choisir un client ou une mission' }));
+    const choix = within(await screen.findByRole('list', { name: 'Clients et missions' })).getAllByRole('button')
+      .map((b) => lisible(b.textContent));
+    // Du plus grand montant au plus petit : règle du propriétaire (22/12).
+    expect(choix).toEqual([
+      'Tous les clients ✓13 000 €', 'Autre client9 000 €', 'Client France4 000 €', 'Mission A3 000 €', 'Sans mission1 000 €'
+    ]);
+    await utilisateur.click(screen.getByRole('button', { name: /^Mission A/ }));
+    expect(noms()).toEqual(['De la mission']);
+    await utilisateur.click(screen.getByRole('button', { name: /Retirer le filtre/ }));
+    expect(noms()).toHaveLength(3);
+  });
+
+  /* L'adresse que la fiche d'un client ouvre : toutes ses factures, d'un clic. */
+  it('s’ouvre filtré sur le client que l’adresse désigne', () => {
+    semer(jeu, { missions });
+    render(<FournisseurToasts><Facturier onNouvelle={() => {}} clientAOuvrir="Autre client" /></FournisseurToasts>);
+    expect(noms()).toEqual(['D’un autre']);
   });
 });
 
@@ -330,45 +449,7 @@ describe('filtres', () => {
 it('garde les brouillons visibles quelle que soit la période', () => {
   semer([recette({ id: 'r1', emiseLe: null, numero: '' })]);
   rendre();
-  expect(screen.getByText('Brouillon')).toBeTruthy();
-});
-
-it('totalise ce qui reste à rentrer, hors factures réglées', () => {
-  semer([
-    recette({ id: 'r1', montant: euros(1000) }),
-    recette({
-      id: 'r2', montant: euros(5000),
-      encaisseeLe: dateISO('2026-08-05'), modeReglement: 'virement'
-    })
-  ]);
-  rendre();
-  const tuile = screen.getByText('À encaisser (HT)').closest('div') as HTMLElement;
-  expect(tuile.textContent).toContain('1');
-  expect(tuile.textContent).not.toContain('6');
-});
-
-/*
- * Le même mot, le même ensemble. Le filtre « À encaisser » comptait le seul
- * statut « À envoyer » : sous une tuile « À encaisser (HT) » de 6 010 €, il
- * affichait 0 alors que deux factures étaient envoyées et une en retard.
- */
-it('compte sous le filtre « À encaisser » les factures de la tuile du même nom, retards compris', async () => {
-  semer([
-    recette({ id: 'a', numero: '2026-001', montant: euros(1000), emiseLe: dateISO('2026-08-10') }),
-    recette({ id: 'b', numero: '2026-002', montant: euros(2000), emiseLe: dateISO('2026-08-02'), envoyeeLe: dateISO('2026-08-02') }),
-    recette({ id: 'c', numero: '2026-003', montant: euros(400), emiseLe: dateISO('2026-05-02'), envoyeeLe: dateISO('2026-05-02'), echeanceLe: dateISO('2026-06-01') }),
-    recette({ id: 'd', numero: '2026-004', montant: euros(5000), emiseLe: dateISO('2026-07-02'), encaisseeLe: dateISO('2026-07-20'), modeReglement: 'virement' })
-  ]);
-  rendre();
-  const groupe = screen.getByRole('group', { name: 'Filtrer par état' });
-  const filtre = within(groupe).getByRole('button', { name: /^À encaisser/ });
-  expect(filtre.textContent).toBe('À encaisser3');
-  await userEvent.setup().click(filtre);
-  const rangees = within(screen.getByRole('table', { name: 'Factures' })).getAllByRole('row')
-    .filter((r) => r.querySelectorAll('td').length > 1);
-  expect(rangees).toHaveLength(3);
-  const tuile = screen.getByText('À encaisser (HT)').closest('div') as HTMLElement;
-  expect(tuile.textContent).toMatch(/3\s*400/u);
+  expect(partie('Brouillon')).toMatch(/1 facture/);
 });
 
 /**
@@ -389,10 +470,7 @@ describe('grand nombre de factures', () => {
     montant: euros(100)
   }));
 
-  /* Les rangées de factures, et elles seules : la table compte aussi sa tête
-     et, dépliée, la rangée du détail — les compter ferait mentir les bornes. */
-  const rangeesDeFacture = (): HTMLElement[] => within(screen.getByRole('table', { name: 'Factures' }))
-    .getAllByRole('row').filter((r) => r.querySelectorAll('td').length > 1);
+  const rangeesDeFacture = (): HTMLElement[] => screen.getAllByText('Prestation');
 
   it('n’affiche pas les quatre cents lignes d’un coup', () => {
     semer(beaucoup);
@@ -404,16 +482,9 @@ describe('grand nombre de factures', () => {
   it('totalise sur TOUTES les factures, pas sur celles affichées', () => {
     semer(beaucoup);
     rendre();
-    const tuile = screen.getByText('À encaisser (HT)').closest('div') as HTMLElement;
     // 120 × 100 € = 12 000 €, quel que soit le nombre de lignes rendues.
-    expect(tuile.textContent).toMatch(/12\s*000/u);
-  });
-
-  it('compte l’ensemble sur les pastilles de filtre', () => {
-    semer(beaucoup);
-    rendre();
-    const groupe = screen.getByRole('group', { name: 'Filtrer par état' });
-    expect(within(groupe).getByRole('button', { name: /^Tout/ }).textContent).toContain('120');
+    expect(partie('Tu attends le paiement')).toMatch(/120 factures.*12 000 €/);
+    expect(indicateur(/^Facturé/)).toMatch(/12 000 €HT, 120 factures/);
   });
 
   // Rien n'est perdu : le reste est à un clic.
@@ -427,19 +498,14 @@ describe('grand nombre de factures', () => {
     expect(rangeesDeFacture().length).toBeGreaterThan(avant);
   });
 
-  // Garder 200 lignes révélées en passant à « brouillons » n'aurait aucun sens.
+  // Garder 100 lignes révélées en changeant de client n'aurait aucun sens.
   it('repart du début quand on change de filtre', async () => {
-    semer(beaucoup);
+    semer([...beaucoup, recette({ id: 'x', numero: 'X-1', clientNom: 'Autre client', libelle: 'Une seule' })]);
     rendre();
     const utilisateur = userEvent.setup();
-
-    // La barre de période porte elle aussi un « Tout » : on vise le groupe
-    // de filtres, pas l'écran entier.
-    const filtres = screen.getByRole('group', { name: 'Filtrer par état' });
     await utilisateur.click(screen.getByRole('button', { name: /Voir .* de plus/ }));
-    await utilisateur.click(within(filtres).getByRole('button', { name: /^Encaissées/ }));
-    await utilisateur.click(within(filtres).getByRole('button', { name: /^Tout/ }));
-
+    await utilisateur.selectOptions(screen.getByLabelText('Filtrer par client'), 'Autre client');
+    await utilisateur.selectOptions(screen.getByLabelText('Filtrer par client'), 'Tous les clients');
     expect(rangeesDeFacture().length).toBeLessThanOrEqual(50);
   });
 });
@@ -625,9 +691,9 @@ describe('les montants d’une facture', () => {
     })]);
     rendre();
 
-    const ligne = screen.getByText('Prestation').closest('tr') as HTMLElement;
-    expect(ligne.textContent).toMatch(/1\s?200\s?€\s?TTC/u);
-    expect(ligne.textContent).toMatch(/1\s?000\s?€\s?HT/u);
+    const ligne = screen.getByText('Prestation').closest('li') as HTMLElement;
+    expect(ligne.textContent).toMatch(/Montant TTC 1\s?200\s?€/u);
+    expect(ligne.textContent).toMatch(/1\s?000\s?€ hors taxes/u);
   });
 
   /**
@@ -640,9 +706,9 @@ describe('les montants d’une facture', () => {
     semer([recette({ id: 'r1', montant: euros(1000), tvaCollectee: euros(0) })]);
     rendre();
 
-    const ligne = screen.getByText('Prestation').closest('tr') as HTMLElement;
+    const ligne = screen.getByText('Prestation').closest('li') as HTMLElement;
     expect(ligne.textContent).toMatch(/sans TVA/);
-    expect(ligne.textContent).not.toMatch(/TTC/);
+    expect(ligne.textContent).not.toMatch(/TTC \d/);
   });
 
   /**
@@ -654,7 +720,7 @@ describe('les montants d’une facture', () => {
     semer([recette({ id: 'r1', montant: euros(1000) })]);
     rendre();
 
-    const ligne = screen.getByText('Prestation').closest('tr') as HTMLElement;
+    const ligne = screen.getByText('Prestation').closest('li') as HTMLElement;
     expect(ligne.textContent).toMatch(/TTC inconnu/);
   });
 });
@@ -700,7 +766,7 @@ describe('la facture du mois, avant qu’elle existe', () => {
           mois={mois('2026-05')} onMois={onMois} />
       </FournisseurToasts>
     );
-    expect(screen.getByRole('heading', { name: /La facture de mai 2026/ })).toBeTruthy();
+    expect(screen.getByLabelText('Mois facturé').textContent).toMatch(/mai 2026/i);
     await userEvent.click(within(screen.getByLabelText('Mois facturé').closest('section') as HTMLElement)
       .getByRole('button', { name: 'Mois suivant' }));
     expect(onMois).toHaveBeenCalledWith('2026-06');
@@ -710,8 +776,9 @@ describe('la facture du mois, avant qu’elle existe', () => {
     semer([], { missions: [missionPlanifiee] });
     rendre();
 
-    expect(screen.getByRole('heading', { name: /La facture de août 2026/ })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Émettre cette facture' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /^À facturer/ })).toBeTruthy();
+    expect(screen.getByLabelText('Mois facturé').textContent).toMatch(/août 2026/i);
+    expect(screen.getByRole('button', { name: 'Émettre' })).toBeTruthy();
   });
 
   /**
@@ -733,7 +800,7 @@ describe('la facture du mois, avant qu’elle existe', () => {
     rendre();
 
     expect(screen.getByText(/n’ont pas été facturés/)).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Émettre cette facture' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Émettre' })).toBeNull();
   });
 
   /** Le SIGNE porte le conseil : les deux sens n'appellent pas le même geste,
@@ -784,13 +851,15 @@ describe('la facture du mois, avant qu’elle existe', () => {
     rendre();
     const utilisateur = userEvent.setup();
 
-    await utilisateur.click(screen.getByRole('button', { name: 'Émettre cette facture' }));
+    await utilisateur.click(screen.getByRole('button', { name: 'Émettre' }));
 
     const recettes = useFaits.getState().faits.recettes;
     expect(recettes).toHaveLength(1);
     expect(recettes[0]?.numero).not.toBe('');
     expect(recettes[0]?.emiseLe).not.toBeNull();
     expect(recettes[0]?.clientNom).toBe('Client France');
+    // La mission qu'elle couvre est dite, pas devinée du client et du mois.
+    expect(recettes[0]?.missionIds).toEqual(['m1']);
   });
 
   /**
@@ -803,7 +872,7 @@ describe('la facture du mois, avant qu’elle existe', () => {
     rendre();
     const utilisateur = userEvent.setup();
 
-    await utilisateur.click(screen.getByRole('button', { name: 'Émettre cette facture' }));
+    await utilisateur.click(screen.getByRole('button', { name: 'Émettre' }));
 
     const r = useFaits.getState().faits.recettes[0];
     expect(r?.tvaCollectee).toBe(0);
@@ -826,8 +895,8 @@ describe('la facture du mois, avant qu’elle existe', () => {
     });
     rendre();
 
-    expect(screen.queryByRole('button', { name: 'Émettre cette facture' })).toBeNull();
-    expect(screen.getByRole('link', { name: 'Rédiger cette facture' }).getAttribute('href'))
+    expect(screen.queryByRole('button', { name: 'Émettre' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Rédiger' }).getAttribute('href'))
       .toBe('#/facture/brouillon:2026-08:Client%20France');
   });
 
@@ -835,7 +904,7 @@ describe('la facture du mois, avant qu’elle existe', () => {
     semer([], { missions: [missionPlanifiee] });
     rendre();
 
-    expect(screen.getByRole('button', { name: 'Émettre cette facture' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Émettre' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Ajuster avant d’émettre' }).getAttribute('href'))
       .toBe('#/facture/brouillon:2026-08:Client%20France');
   });
@@ -853,7 +922,7 @@ describe('la facture du mois, avant qu’elle existe', () => {
     rendre();
 
     expect(screen.getByText(/Facture 2026-014 déjà émise/)).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Émettre cette facture' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Émettre' })).toBeNull();
   });
 
   /*
@@ -869,7 +938,7 @@ describe('la facture du mois, avant qu’elle existe', () => {
     );
     rendre();
 
-    expect(screen.queryByRole('button', { name: 'Émettre cette facture' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Émettre' })).toBeNull();
     expect(screen.getByText(/Un brouillon enregistré existe déjà pour Client France/)).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Reprendre le brouillon' }).getAttribute('href'))
       .toBe('#/facture/reprendre:b1');
@@ -883,14 +952,14 @@ describe('la facture du mois, avant qu’elle existe', () => {
     );
     rendre();
 
-    expect(screen.getByRole('button', { name: 'Émettre cette facture' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Émettre' })).toBeTruthy();
   });
 
   /** Sans planning, il n'y a rien à facturer : la carte ne s'invente pas. */
   it('ne montre rien sans mission planifiée', () => {
     semer([]);
     rendre();
-    expect(screen.queryByRole('heading', { name: /La facture de/ })).toBeNull();
+    expect(screen.queryByRole('heading', { name: /^À facturer/ })).toBeNull();
   });
 });
 
@@ -908,7 +977,8 @@ describe('cycle de vie : envoyée, avec sa date', () => {
     semer([recette({ id: 'r1' })]);
     rendre();
 
-    expect(screen.getByText('À envoyer')).toBeTruthy();
+    expect(screen.getByText('pas encore envoyée')).toBeTruthy();
+    expect(partie('Tu attends le paiement')).toMatch(/1 pas encore envoyée/);
     expect(screen.getByRole('button', { name: 'Marquer envoyée' })).toBeTruthy();
   });
 
@@ -925,12 +995,13 @@ describe('cycle de vie : envoyée, avec sa date', () => {
 
     await utilisateur.click(screen.getByRole('button', { name: 'Marquer envoyée' }));
     const volet = screen.getByRole('dialog', { name: 'Marquer envoyée' });
-    expect((within(volet).getByLabelText('Date d’envoi') as HTMLInputElement).value).toBe('2026-08-13');
+    expect((await within(volet).findByLabelText('Date d’envoi') as HTMLInputElement).value).toBe('2026-08-13');
     await utilisateur.click(within(volet).getByRole('button', { name: 'Confirmer l’envoi' }));
 
     expect(useFaits.getState().faits.recettes[0]?.envoyeeLe).toBe('2026-08-13');
-    expect(screen.getByText('Envoyée')).toBeTruthy();
-    expect(screen.getByText(/envoyée le/)).toBeTruthy();
+    expect(screen.queryByText('pas encore envoyée')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Noter le paiement' })).toBeTruthy();
+    expect(screen.getByText('Envoyée le').parentElement?.textContent).toMatch(/13 août/);
   });
 
   it('consigne une autre date, quand la facture est partie avant', async () => {
@@ -939,7 +1010,7 @@ describe('cycle de vie : envoyée, avec sa date', () => {
     const utilisateur = userEvent.setup();
 
     await utilisateur.click(screen.getByRole('button', { name: 'Marquer envoyée' }));
-    const champ = within(screen.getByRole('dialog')).getByLabelText('Date d’envoi');
+    const champ = await within(screen.getByRole('dialog')).findByLabelText('Date d’envoi');
     await utilisateur.clear(champ);
     await utilisateur.type(champ, '2026-08-07');
     await utilisateur.click(screen.getByRole('button', { name: 'Confirmer l’envoi' }));
@@ -959,7 +1030,7 @@ describe('cycle de vie : envoyée, avec sa date', () => {
 
     await utilisateur.click(screen.getByRole('button', { name: 'Corriger la date d’envoi' }));
     const volet = screen.getByRole('dialog', { name: 'Corriger la date d’envoi' });
-    const champ = within(volet).getByLabelText('Date d’envoi') as HTMLInputElement;
+    const champ = await within(volet).findByLabelText('Date d’envoi') as HTMLInputElement;
     expect(champ.value).toBe('2026-08-12');
     await utilisateur.clear(champ);
     await utilisateur.type(champ, '2026-08-03');
@@ -976,7 +1047,7 @@ describe('cycle de vie : envoyée, avec sa date', () => {
     const utilisateur = userEvent.setup();
 
     await utilisateur.click(screen.getByRole('button', { name: 'Marquer envoyée' }));
-    const champ = within(screen.getByRole('dialog')).getByLabelText('Date d’envoi');
+    const champ = await within(screen.getByRole('dialog')).findByLabelText('Date d’envoi');
     await utilisateur.clear(champ);
     await utilisateur.type(champ, '2026-08-20');
     await utilisateur.click(screen.getByRole('button', { name: 'Confirmer l’envoi' }));
@@ -1005,7 +1076,7 @@ describe('cycle de vie : envoyée, avec sa date', () => {
     semer([recette({ id: 'r1', emiseLe: dateISO('2026-05-01') })]);
     rendre();
 
-    expect(screen.getAllByText('En retard').length).toBeGreaterThan(0);
+    expect(partie('Un souci')).toMatch(/1 facture en retard/);
     expect(screen.getByRole('button', { name: 'Marquer envoyée' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Relancer' })).toBeTruthy();
   });
@@ -1028,11 +1099,7 @@ describe('cycle de vie : envoyée, avec sa date', () => {
       recette({ id: 'r2', montant: euros(2000), numero: '2026-002', envoyeeLe: dateISO('2026-08-05') })
     ]);
     rendre();
-    /* Pris SUR SA TUILE, et non sur l'écran. Depuis que la tuile de
-       recouvrement écrit son assiette, « 3 000 € » apparaît deux fois — et
-       `getByText` échouait alors sur une ambiguïté qui n'apprend rien du reste
-       à rentrer. */
-    expect(valeurDeLaTuile('À encaisser (HT)')).toBe('3 000 €');
+    expect(partie('Tu attends le paiement')).toMatch(/2 factures.*3 000 €/);
   });
 });
 
@@ -1160,17 +1227,17 @@ describe('pièce jointe d’une recette', () => {
  * LE MODE DE RÈGLEMENT MANQUANT (reprise de l'ancienne version). La facture
  * est ENCAISSÉE — le statut se lit sur la date d'encaissement, et rien d'autre.
  * La déclarer « en retard » ferait relancer un client qui a payé ; lui
- * reproposer « Enregistrer le règlement » ferait encaisser deux fois. Le
+ * reproposer « Noter le paiement » ferait encaisser deux fois. Le
  * manque est une mention du livre à compléter, pas un impayé.
  */
 it('une facture encaissée sans mode de règlement reste encaissée', () => {
   semer([recette({ id: 'r1', emiseLe: dateISO('2026-05-01'), encaisseeLe: dateISO('2026-06-10'), modeReglement: null })]);
   rendre();
-  // La ligne, et non l'écran : le filtre « En retard » est toujours là.
-  const ligne = screen.getByText('Prestation').closest('tr') as HTMLElement;
-  expect(within(ligne).getByText('Encaissée')).toBeTruthy();
-  expect(within(ligne).queryByText('En retard')).toBeNull();
-  expect(within(ligne).queryByRole('button', { name: 'Enregistrer le règlement' })).toBeNull();
+  const ligne = screen.getByText('Prestation').closest('li') as HTMLElement;
+  expect(ligne.closest('section')?.getAttribute('aria-label')).toBe('C’est réglé');
+  expect(ligne.textContent).toMatch(/payée le 10 juin/);
+  expect(ligne.textContent).not.toMatch(/de retard/);
+  expect(within(ligne).queryByRole('button', { name: 'Noter le paiement' })).toBeNull();
 });
 
 /**
@@ -1185,160 +1252,54 @@ it('en retard, la rangée dit si la facture est partie, même envoyée le jour d
     recette({ id: 'r2', libelle: 'Partie le jour même', emiseLe: dateISO('2026-06-01'), envoyeeLe: dateISO('2026-06-01') })
   ]);
   rendre();
-  const jamais = screen.getByText('Jamais partie').closest('tr') as HTMLElement;
-  const partie = screen.getByText('Partie le jour même').closest('tr') as HTMLElement;
-  expect(within(jamais).getByText('En retard')).toBeTruthy();
+  const jamais = screen.getByText('Jamais partie').closest('li') as HTMLElement;
+  const partieLeJour = screen.getByText('Partie le jour même').closest('li') as HTMLElement;
+  expect(jamais.textContent).toMatch(/43 jours de retard/);
   expect(jamais.textContent).toMatch(/jamais marquée envoyée/);
-  expect(partie.textContent).toMatch(/envoyée le 1 juin 2026/);
+  expect(partieLeJour.textContent).not.toMatch(/jamais marquée/);
+  expect(partieLeJour.textContent).toMatch(/Envoyée le 1 juin/);
 });
 
-/* ─────────────────────────────────────────────────────────────────────────
-   N1 — le taux de recouvrement
-   ───────────────────────────────────────────────────────────────────────── */
-
-/**
- * LE TAUX RÉPOND À LA QUESTION QUE LES TROIS AUTRES TUILES POSENT.
- *
- * « 6 010 € en attente » ne dit pas si c'est beaucoup. Sur un trimestre à
- * 8 000 € facturés c'est une alerte ; sur un trimestre à 60 000 € c'est la
- * respiration normale d'un délai de paiement.
- */
-/**
- * Les espaces d'`Intl`, ramenées à des espaces ordinaires.
- *
- * Le formateur sépare les milliers par une espace fine insécable (U+202F) et
- * pose une insécable ordinaire (U+00A0) devant l'euro. Une attente écrite avec
- * des espaces normales échoue alors sur « 3 000 € » attendu contre « 3 000 € »
- * reçu — deux chaînes visuellement identiques, et un échec qui ne ressemble en
- * rien à sa cause. Ce que ces tests vérifient est la PHRASE, pas le choix
- * d'espace du formateur.
- */
-const lisible = (t: string | null): string => (t ?? '').replace(/[\u202f\u00a0]/g, ' ');
-
-/** Le montant d'une tuile, pris sur SA tuile et non sur l'écran entier. */
-function valeurDeLaTuile(libelle: string): string {
-  const tuile = screen.getByText(libelle).closest('div') as HTMLElement;
-  return lisible(within(tuile).getAllByText(/€/)[0]?.textContent ?? '');
-}
-
-/**
- * La note d'une tuile, reconstituée.
- *
- * Les montants passent par `Montant`, qui les isole dans leur propre élément :
- * le texte de la note est coupé en morceaux, et `getByText` sur une expression
- * régulière n'en retrouve aucun d'un seul tenant. C'est la tuile entière qu'on
- * veut lire.
- */
-function noteDeLaTuile(libelle: string): string {
-  const tuile = screen.getByText(libelle).closest('div') as HTMLElement;
-  return lisible(tuile.textContent);
-}
-
-describe('la tuile de recouvrement', () => {
-  it('donne le taux et l’assiette qui le fonde', () => {
+/** « 68 160 € payés, 88 %, en 26 jours » : la part et le délai (N1). */
+describe('les indicateurs', () => {
+  it('donne le payé, sa part et le délai habituel', () => {
     semer([
       recette({ id: 'r1', numero: '2026-001', montant: euros(3_000),
         envoyeeLe: dateISO('2026-08-01'), encaisseeLe: dateISO('2026-08-11') }),
       recette({ id: 'r2', numero: '2026-002', montant: euros(1_000) })
     ]);
     rendre();
-
-    expect(screen.getByText('Recouvrement')).toBeTruthy();
-    // En pourcentage ENTIER : « 68,32 % » se lit moins vite que « 68 % » et ne
-    // dit rien de plus. Voir `partEntiere`.
-    expect(screen.getByText('75 %')).toBeTruthy();
-    // L'assiette sous le pourcentage : « 75 % » seul peut porter sur deux
-    // factures comme sur quarante, et ce n'est pas la même nouvelle.
-    //
-    // Prise sur la tuile entière : les montants passent par `Montant`, qui les
-    // pose dans leur propre élément, et le texte de la note est donc coupé en
-    // morceaux qu'aucune expression régulière ne retrouve d'un seul tenant.
-    expect(noteDeLaTuile('Recouvrement')).toMatch(/3 000 € rentrés sur 4 000 €/);
-    expect(noteDeLaTuile('Recouvrement')).toMatch(/règlement à 10 j en médiane/);
+    expect(indicateur(/^Facturé/)).toMatch(/4 000 €HT, 2 factures/);
+    expect(indicateur(/^Payé$/)).toBe('Payé3 000 €75 %');
+    expect(indicateur(/^Payé en/)).toMatch(/10 jours.*délai habituel/);
   });
 
-  /**
-   * ZÉRO FACTURÉ N'EST PAS ZÉRO POUR CENT — la tuile disparaît plutôt que
-   * d'annoncer un échec là où il n'y a eu aucune tentative.
-   */
-  it('ne s’affiche pas quand rien n’a été facturé sur la période', () => {
-    semer([]);
+  /** Zéro facturé n'est pas zéro pour cent : il n'y a eu aucune tentative. */
+  it('se taisent quand rien n’a été facturé sur la période', () => {
+    semer([recette({ id: 'v', emiseLe: null, numero: '' })]);
     rendre();
-    expect(screen.queryByText('Recouvrement')).toBeNull();
+    expect(screen.queryAllByRole('term')).toHaveLength(0);
+    expect(document.body.textContent).not.toMatch(/%/);
   });
 
-  /**
-   * LA MOYENNE N'APPARAÎT QUE LORSQU'ELLE APPREND QUELQUE CHOSE — et ce qu'elle
-   * apprend alors n'est pas un délai, c'est qu'UN dossier traîne.
-   */
-  it('signale un dossier qui traîne quand la moyenne s’écarte de la médiane', () => {
-    semer([
-      recette({ id: 'r1', numero: '2026-001', montant: euros(1_000),
-        emiseLe: dateISO('2026-08-01'), envoyeeLe: dateISO('2026-08-01'),
-        encaisseeLe: dateISO('2026-08-11') }),
-      recette({ id: 'r2', numero: '2026-002', montant: euros(1_000),
-        emiseLe: dateISO('2026-08-01'), envoyeeLe: dateISO('2026-08-01'),
-        encaisseeLe: dateISO('2026-08-11') }),
-      recette({ id: 'r3', numero: '2026-003', montant: euros(1_000),
-        emiseLe: dateISO('2026-08-01'), envoyeeLe: dateISO('2026-01-05'),
-        encaisseeLe: dateISO('2026-08-12') })
-    ]);
+  /** La moyenne n'apprend qu'une chose : qu'UN dossier traîne. */
+  it('signale un dossier qui traîne quand la moyenne s’écarte de la médiane, et se tait sinon', () => {
+    const payee = (id: string, envoyee: string, le: string) => recette({
+      id, numero: id, envoyeeLe: dateISO(envoyee), encaisseeLe: dateISO(le)
+    });
+    semer([payee('a', '2026-08-01', '2026-08-11'), payee('b', '2026-08-01', '2026-08-11'), payee('c', '2026-01-05', '2026-08-12')]);
     rendre();
-
-    expect(noteDeLaTuile('Recouvrement')).toMatch(/un dossier traîne/);
-  });
-
-  /**
-   * DEUX TUILES CÔTE À CÔTE NE DOIVENT PAS SE CONTREDIRE.
-   *
-   * Le rouge appartient à ce qui est RÉELLEMENT en retard. Un taux bas sans
-   * retard ne dit pas que l'argent ne rentre pas — il dit qu'on vient de
-   * facturer, et c'est l'état normal d'un trimestre qui se termine sur une
-   * grosse facture.
-   */
-  it('ne s’alarme pas d’un taux bas quand rien n’est en retard', () => {
-    semer([
-      recette({ id: 'r1', numero: '2026-001', montant: euros(1_000),
-        envoyeeLe: dateISO('2026-08-01'), encaisseeLe: dateISO('2026-08-11') }),
-      // Émise le 12, échéance à 30 jours : rien n'est encore dû le 13.
-      recette({ id: 'r2', numero: '2026-002', montant: euros(9_000),
-        emiseLe: dateISO('2026-08-12') })
-    ]);
+    expect(indicateur(/^Payé en/)).toMatch(/un dossier traîne/);
+    cleanup();
+    semer([payee('a', '2026-08-01', '2026-08-11'), payee('b', '2026-08-01', '2026-08-12')]);
     rendre();
-
-    const tuile = screen.getByText('Recouvrement').closest('div') as HTMLElement;
-    expect(tuile.className).not.toMatch(/alerte/);
-  });
-
-  it('s’alarme dès qu’une facture est réellement en retard', () => {
-    semer([
-      recette({ id: 'r1', numero: '2026-001', montant: euros(1_000),
-        envoyeeLe: dateISO('2026-08-01'), encaisseeLe: dateISO('2026-08-11') }),
-      recette({ id: 'r2', numero: '2026-002', montant: euros(9_000),
-        emiseLe: dateISO('2026-05-01') })
-    ]);
-    rendre();
-
-    const tuile = screen.getByText('Recouvrement').closest('div') as HTMLElement;
-    expect(tuile.className).toMatch(/alerte/);
-  });
-
-  it('se tait sur la moyenne quand elle raconte la même histoire', () => {
-    semer([
-      recette({ id: 'r1', numero: '2026-001', montant: euros(1_000),
-        envoyeeLe: dateISO('2026-08-01'), encaisseeLe: dateISO('2026-08-11') }),
-      recette({ id: 'r2', numero: '2026-002', montant: euros(1_000),
-        envoyeeLe: dateISO('2026-08-01'), encaisseeLe: dateISO('2026-08-12') })
-    ]);
-    rendre();
-
-    expect(noteDeLaTuile('Recouvrement')).not.toMatch(/un dossier traîne/);
+    expect(indicateur(/^Payé en/)).not.toMatch(/un dossier traîne/);
   });
 });
 
 /**
  * LA TVA À TA CHARGE (lot 69 bis), planche validée le 11/12 : l'état
- * « Encaissée sans TVA » appelle le geste ; fixé, la ligne dit le hors-taxes,
+ * « 200 € de TVA à ta charge » appelle le geste ; fixé, la ligne dit le hors-taxes,
  * et le geste se défait depuis le détail.
  */
 describe('TVA à ta charge', () => {
@@ -1351,14 +1312,14 @@ describe('TVA à ta charge', () => {
   it('se fixe depuis la facture, puis se défait', async () => {
     semer([sansTva], option);
     rendre();
-    expect(screen.getAllByText('Encaissée sans TVA').length).toBeGreaterThan(0);
+    expect(partie('Un souci')).toMatch(/1 facture payée sans TVA200 € à ta charge/);
     await userEvent.click(screen.getAllByRole('button', { name: 'Payer la TVA moi-même' })[0] as HTMLElement);
     await userEvent.click(await screen.findByRole('button', { name: /^Fixer/u }));
     await waitFor(() => expect(useFaits.getState().faits.recettes[0]?.tvaEnDedans?.taux).toBe(0.2));
-    expect(screen.queryAllByText('Encaissée sans TVA')).toHaveLength(0);
+    // Fixée, la facture change de partie, et la ligne dit le hors-taxes.
+    expect(screen.queryByRole('region', { name: 'Un souci' })).toBeNull();
+    expect(partie('C’est réglé')).toMatch(/1 000 €/);
     ouvrirLesDetails();
-    const voir = screen.queryAllByRole('button', { name: /Voir les autres gestes/u });
-    for (const b of voir) await userEvent.click(b);
     await userEvent.click(screen.getAllByRole('button', { name: 'Défaire la TVA à ta charge' })[0] as HTMLElement);
     await waitFor(() => expect(useFaits.getState().faits.recettes[0]?.tvaEnDedans).toBeUndefined());
   });

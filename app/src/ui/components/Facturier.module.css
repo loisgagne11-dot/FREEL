@@ -1,84 +1,3 @@
-/* Le facturier. Mobile-first, aucune couleur en dur, aucune largeur en JS —
-   l'invariant n°7 veut que la mise en page reste entièrement CSS. */
-
-.grille {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 10px;
-  margin-bottom: 12px;
-}
-
-.tuile {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  background: var(--panel-2);
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  padding: 11px 12px;
-  min-width: 0;
-}
-
-.accent { border-color: var(--green-line); }
-.alerte { border-color: var(--red-line); }
-
-.tuileLibelle {
-  font-size: 10.5px;
-  font-weight: 620;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted-2);
-}
-
-.tuileValeur {
-  font-size: 19px;
-  font-weight: 650;
-  letter-spacing: -0.03em;
-  color: var(--text);
-  font-variant-numeric: tabular-nums;
-}
-
-.alerte .tuileValeur { color: var(--red); }
-.accent .tuileValeur { color: var(--green); }
-
-/* La note passe sur deux lignes plutôt que de s'élargir : quatre tuiles côte à
-   côte doivent garder la même largeur, sinon la comparaison des chiffres — leur
-   seule raison d'être alignés — se perd. */
-.tuileNote {
-  font-size: 10.5px;
-  line-height: 1.4;
-  color: var(--muted-2);
-}
-
-.carte {
-  background: linear-gradient(160deg, var(--card-a), var(--card-b));
-  border: 1px solid var(--line);
-  border-radius: var(--r);
-  padding: 15px 16px;
-  box-shadow: var(--sh-1);
-  margin-bottom: 12px;
-  min-width: 0;
-}
-
-.entete {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 6px 12px;
-  margin-bottom: 10px;
-}
-
-.titreCarte {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 14px;
-  font-weight: 620;
-  letter-spacing: -0.02em;
-  color: var(--text);
-}
-
 .actionPrincipale {
   /* 44 px : la cible minimale au doigt. */
   min-height: 44px;
@@ -95,50 +14,6 @@
 
 .actionPrincipale:hover { border-color: var(--green); }
 
-/* Les filtres défilent plutôt que de s'écraser : six pastilles dans 340 px
-   deviendraient illisibles, et un libellé tronqué ne se clique pas. */
-.filtres {
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  padding-bottom: 4px;
-  margin-bottom: 10px;
-  scrollbar-width: thin;
-}
-
-.filtre {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex: 0 0 auto;
-  min-height: 44px;
-  padding: 0 13px;
-  border-radius: 100px;
-  border: 1px solid var(--line);
-  background: var(--panel-2);
-  color: var(--muted);
-  font-size: 12.5px;
-  font-weight: 560;
-  font-family: inherit;
-  cursor: pointer;
-}
-
-.filtre:hover { border-color: var(--line-2); color: var(--text); }
-
-.filtreActif {
-  background: var(--text);
-  color: var(--bg);
-  border-color: var(--text);
-}
-
-.compteur {
-  font-variant-numeric: tabular-nums;
-  font-size: 11px;
-  opacity: 0.7;
-}
-
-.liste { list-style: none; margin: 0; padding: 0; }
-
 .ligne {
   display: flex;
   flex-direction: column;
@@ -149,41 +24,6 @@
 }
 
 .ligne:last-child { border-bottom: none; }
-
-.ligneTitre {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-  min-width: 0;
-}
-
-.ligneLibelle {
-  font-size: 13.5px;
-  font-weight: 560;
-  color: var(--text);
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.ligneMontant {
-  font-size: 13.5px;
-  font-weight: 620;
-  color: var(--text);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.ligneMeta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 5px;
-  font-size: 11.5px;
-  color: var(--muted-2);
-}
-
-.retard { color: var(--red); font-weight: 560; }
 
 .ligneActions { display: flex; flex-wrap: wrap; gap: 6px; }
 
@@ -208,11 +48,6 @@
    règlement » inviterait à les confondre d'un doigt distrait. */
 .actionSecondaire { color: var(--muted); border-color: var(--line); }
 .actionSecondaire:hover { border-color: var(--red-line); color: var(--text); }
-
-/* Les gestes du brouillon du mois. Deux sont des LIENS — ils mènent à
-   l'éditeur prérempli, une adresse qu'on peut rouvrir —, habillés comme les
-   boutons voisins pour ne pas avoir l'air d'une note de bas de page. */
-.actionsBrouillon { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
 a.actionPrincipale,
 a.actionLigne {
@@ -286,7 +121,7 @@ a.actionLigne:focus-visible {
 
 /* Un facturier n'a rien à faire sur une facture imprimée. */
 @media print {
-  .grille, .carte, .filtres, .panneau { display: none !important; }
+  .panneau { display: none !important; }
 }
 
 /* ── Panneau de relance ──────────────────────────────────────────────────
@@ -339,127 +174,6 @@ a.actionLigne:focus-visible {
 
 .relanceActions { display: flex; flex-wrap: wrap; gap: 8px; }
 
-/* ── La facture du mois, avant qu'elle existe ─────────────────────────── */
-
-.navigationMois { display: flex; align-items: center; gap: 4px; }
-
-.pas {
-  min-width: 40px;
-  min-height: 40px;
-  border-radius: var(--r-sm);
-  border: 1px solid var(--line-2);
-  background: var(--panel-2);
-  color: var(--muted);
-  font-size: 16px;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.pas:hover { color: var(--text); border-color: var(--green); }
-
-.moisCourant {
-  min-width: 10ch;
-  text-align: center;
-  font-size: 12.5px;
-  font-weight: 560;
-  color: var(--text);
-  /* L'API d'internationalisation rend le mois en minuscule. */
-  text-transform: capitalize;
-}
-
-.ligneBrouillon {
-  padding: 12px 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.ligneBrouillon:last-child { border-bottom: none; }
-
-.brouillonTitre {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 6px;
-}
-
-.brouillonClient { font-size: 14px; font-weight: 580; color: var(--text); }
-
-.brouillonTotal {
-  font-size: 17px;
-  font-weight: 620;
-  color: var(--green);
-  font-variant-numeric: tabular-nums;
-}
-
-.brouillonLignes {
-  list-style: none;
-  margin: 0 0 10px;
-  padding: 0;
-  font-size: 12.5px;
-  color: var(--muted);
-}
-
-.brouillonLignes li {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 3px 0;
-  min-width: 0;
-}
-
-.brouillonDetail {
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
-/* Un constat, pas une alerte : la facture est partie, c'est normal. */
-.dejaEmise {
-  font-size: 12.5px;
-  color: var(--muted);
-  line-height: 1.5;
-}
-
-/* L'ÉCART EST LA LIGNE QU'ON DOIT VOIR EN PREMIER sur un brouillon déjà
-   facturé : c'est la seule qui appelle un geste. Elle est donc cadrée et
-   teintée, là où la ligne « facture déjà émise » au-dessus n'est qu'un
-   constat. Ambre et non rouge : un écart n'est pas une faute, c'est un
-   rattrapage à faire tant qu'il est temps. */
-.ecartFacture {
-  margin: 8px 0 0;
-  padding: 9px 11px;
-  border: 1px solid var(--amber);
-  border-radius: var(--r-sm);
-  background: color-mix(in srgb, var(--amber) 10%, transparent);
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--muted);
-}
-
-.ecartFacture strong {
-  color: var(--text);
-  font-variant-numeric: tabular-nums;
-}
-
-/* « Rien à signaler » se DIT, plutôt que de laisser un blanc : l'absence de
-   message ne se distingue pas d'un calcul qui n'a pas tourné. */
-.ecartNul {
-  margin: 8px 0 0;
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--green);
-}
-
-/* L'UNITÉ EST COLLÉE AU CHIFFRE, et discrète : « 12 000 € TTC » se lit d'un
-   trait. Sans elle, la liste affichait un nombre dont rien ne disait s'il
-   était HT ou TTC — et refaire le calcul de tête pour rapprocher un virement
-   est exactement ce qu'on veut éviter. */
-.montantNote {
-  font-size: 10.5px;
-  font-weight: 500;
-  color: var(--muted-2);
-  letter-spacing: 0.03em;
-}
-
 /* Le second montant passe à la ligne, en retrait de poids : deux chiffres du
    même poids se disputeraient la lecture, et c'est celui qu'on cherche —
    le TTC, sur cette liste — qui perdrait. */
@@ -471,10 +185,6 @@ a.actionLigne:focus-visible {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-
-/* La ligne cesse d'être une seule ligne : elle porte maintenant deux niveaux,
-   et `white-space: nowrap` sur le conteneur les collerait l'un à l'autre. */
-.ligneMontant { text-align: right; }
 
 /* ── Panneau de pièce jointe ─────────────────────────────────────────────
    Mêmes classes que le bloc justificatif d'Achats (Achats.module.css) : même
@@ -528,117 +238,6 @@ a.actionLigne:focus-visible {
    qu'on lit comme une suite de blocs sans rapport. */
 .saisieFacture p { margin: 0; }
 
-/* ── Les lignes d'un autre logiciel (28/11) ──────────────────────────────
-   Une ligne par mois, mission et payeur ; ses factures dessous. */
-
-.ligneMois {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--line);
-  min-width: 0;
-}
-
-.ligneMois:last-child { border-bottom: none; }
-
-/* « À émettre » se met en avant d'un TRAIT, pas d'un aplat (direction visuelle,
-   règle 3) — et en ambre, « à surveiller » : ce n'est pas un retard. Un fond
-   teinté sur douze lignes aurait fait de la liste un damier qu'on cesse de lire. */
-.ligneAEmettre {
-  box-shadow: inset 2px 0 0 var(--amber);
-  padding-left: 12px;
-}
-
-/* L'écart avec le planning (29/11) : le même trait ambre, « à surveiller »,
-   et la phrase sous la ligne. Pas de cadre teinté comme celui du brouillon de
-   FREEL : sur une liste de douze lignes, des encarts colorés en feraient un
-   damier (direction visuelle, règle 3) — la pastille suffit à arrêter l'œil. */
-.ligneEcart {
-  box-shadow: inset 2px 0 0 var(--amber);
-  padding-left: 12px;
-}
-
-.ecartLigne {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-}
-
-.ecartPhrase {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 8px;
-  margin: 0;
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.ecartMontant { color: var(--text); font-weight: 620; }
-
-/* Les factures d'une ligne lui appartiennent : un filet à gauche le dit, sans
-   second cadre dans la carte. */
-.facturesDeLaLigne {
-  list-style: none;
-  margin: 2px 0 0;
-  padding: 0 0 0 12px;
-  border-left: 1px solid var(--line-2);
-  min-width: 0;
-}
-
-.factureDeLaLigne {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  padding: 8px 0;
-  min-width: 0;
-}
-
-.factureDeLaLigne + .factureDeLaLigne { border-top: 1px dashed var(--line); }
-
-/* Le geste rare, en retrait. Bordé comme les autres, « facture
-   complémentaire » se répétait sur chaque ligne couverte avec le poids d'un
-   geste courant — la capture en montrait neuf à la suite —, et invitait à la
-   seconde facture que la ligne existe pour éviter. 44 px de cible malgré tout. */
-.actionDiscrete {
-  align-self: flex-start;
-  min-height: 44px;
-  padding: 0 2px;
-  border: 0;
-  background: none;
-  color: var(--muted-2);
-  font-size: 12px;
-  font-family: inherit;
-  text-decoration: underline;
-  text-decoration-color: var(--line-2);
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-
-.actionDiscrete:hover { color: var(--text); text-decoration-color: currentColor; }
-.actionDiscrete:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
-
-/* Au téléphone, une ligne est une carte (décision 19) : séparées d'un simple
-   filet, ses factures et leurs boutons se confondaient avec la ligne suivante. */
-@media (max-width: 760px) {
-  .ligneMois {
-    border: 1px solid var(--line);
-    border-radius: var(--r-sm);
-    background: var(--panel-2);
-    padding: 12px;
-    margin-bottom: 8px;
-  }
-
-  .ligneMois:last-child { border-bottom: 1px solid var(--line); }
-
-  .ligneAEmettre,
-  .ligneEcart { box-shadow: inset 3px 0 0 var(--amber); }
-}
-
 /* ── Une action visible par ligne, le reste au clic (lot 55) ─────────────── */
 
 .actionPrincipaleLigne {
@@ -673,15 +272,6 @@ a.actionLigne:focus-visible {
 
 .ligneActions { align-items: center; }
 
-.detailLigne {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 8px 10px;
-  border-radius: var(--r-sm);
-  background: var(--tint-2);
-}
-
 /* Au bureau, la ligne devient une rangée de table dense : titre et montant,
    état et dates, puis l'action. Le détail déplié prend toute la largeur. */
 @media (min-width: 761px) {
@@ -691,67 +281,9 @@ a.actionLigne:focus-visible {
     align-items: center;
     column-gap: 18px;
   }
-  .ligne .detailLigne { grid-column: 1 / -1; margin-top: 6px; }
 }
 
-/* ── La table des factures (lot 55, maquette factures-liste) ─────────────────
-   Au bureau, une vraie table : les dates et les montants s'alignent en
-   colonnes, ce que la ligne en phrase ne permettait pas. Au téléphone, chaque
-   rangée redevient une carte — 390 px ne tiennent pas sept colonnes. */
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
-  color: var(--text);
-}
-
-.table th {
-  text-align: left;
-  font-size: 11.5px;
-  font-weight: 560;
-  color: var(--muted-2);
-  padding: 8px 10px 10px;
-  border-bottom: 1px solid var(--line);
-  white-space: nowrap;
-}
-
-.table td {
-  padding: 12px 10px;
-  border-bottom: 1px solid var(--line);
-  vertical-align: middle;
-}
-
-.table th:first-child,
-.table td:first-child { padding-left: 0; }
-
-.rangee:last-child td,
-.rangeeDetail:last-child td { border-bottom: none; }
-
-.colFacture { min-width: 0; }
-.colFacture .ligneLibelle { display: block; }
-.colClient { overflow-wrap: anywhere; }
-.colDate { white-space: nowrap; font-variant-numeric: tabular-nums; }
-.colNombre { text-align: right; }
-.table th.colNombre { text-align: right; }
-.colMontant .ligneMontant { white-space: nowrap; }
-.colEtat { white-space: nowrap; }
-.colAction { text-align: right; }
-.colAction .ligneActions { justify-content: flex-end; flex-wrap: nowrap; }
-
-.sousLigne {
-  display: block;
-  margin-top: 3px;
-  font-size: 11.5px;
-  color: var(--muted-2);
-}
-
-.colEtat .sousLigne.retard { color: var(--red); }
-
-/* Plus spécifique que `.table td:first-child` : la rangée du détail n'a qu'une
-   cellule, et sans retrait ses boutons collaient au bord du fond teinté. */
-.table .rangeeDetail td { background: var(--tint-2); padding: 10px 12px; }
-.rangeeDetail .detailLigne { padding: 0; background: transparent; }
+.rangee:last-child td { border-bottom: none; }
 
 .horsEcran {
   position: absolute;
@@ -762,24 +294,7 @@ a.actionLigne:focus-visible {
   white-space: nowrap;
 }
 
-/* Au bureau, la colonne dit « Émise » : le mot devant la date serait redit. */
-.horsEcranEtroit { display: none; }
-
 @media (max-width: 760px) {
-  .table,
-  .table tbody,
-  .table tr,
-  .table td { display: block; }
-
-  /* Cachée à l'œil seulement : `display: none` la retirerait aussi de
-     l'arbre d'accessibilité, et les cellules perdraient leur en-tête. */
-  .tableTete {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-  }
 
   .rangee {
     display: flex !important;
@@ -793,21 +308,6 @@ a.actionLigne:focus-visible {
     padding: 12px;
     margin-bottom: 8px;
   }
-
-  .table td { padding: 0; border-bottom: none; }
-  .table td:first-child { padding-left: 0; }
-  .colFacture { flex: 1 1 60%; }
-  .colMontant { order: 1; flex: 0 0 auto; }
-  .colClient { order: 2; flex: 1 1 100%; font-size: 12px; color: var(--muted-2); }
-  .colDate { order: 3; font-size: 11.5px; color: var(--muted-2); }
-  .colDate[data-vide] { display: none; }
-  .colDate:not([data-vide]) + .colDate::before { content: '· '; }
-  .colEtat { order: 4; flex: 1 1 auto; margin-top: 6px; white-space: normal; }
-  .colAction { order: 5; margin-top: 6px; }
-  .horsEcranEtroit { display: inline; }
-
-  .rangeeDetail { margin: -6px 0 8px; }
-  .table .rangeeDetail td { padding: 10px 12px; border-radius: var(--r-sm); }
 }
 
 /* Le panneau « TVA à ta charge » (lot 69 bis) : planche tva-a-ta-charge. */

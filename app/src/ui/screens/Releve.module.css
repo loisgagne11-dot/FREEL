@@ -1,51 +1,28 @@
 /* Relevé bancaire. Mobile-first, aucune couleur en dur, aucune largeur en JS. */
 
-.grille {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 10px;
-  margin-bottom: 12px;
-}
+/* ── La fenêtre ─────────────────────────────────────────────────────────── */
 
-.chiffre {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  background: var(--panel-2);
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  padding: 11px 12px;
-  min-width: 0;
+.fenetre { max-width: 860px; margin: 0 auto; }
+.importer {
+  flex: none; min-height: 44px; padding: 0 18px; border: 1.5px solid var(--green); border-radius: 999px; background: none;
+  color: var(--green); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
 }
+.importer:hover { background: var(--tint-2); }
+.importer:focus-visible, .deplier:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.import { margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.import input[type='file'] { display: block; width: 100%; margin-bottom: 10px; font-size: 12px; color: var(--muted); }
 
-.libelle {
-  font-size: 10.5px;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
-  color: var(--muted-2);
-}
-
-.montant {
-  font-size: 19px;
-  letter-spacing: -0.03em;
-  font-weight: 600;
-  color: var(--text);
-  font-variant-numeric: tabular-nums;
-}
+.filtre { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 14px; }
+.filtre p { margin: 0; font-size: 14px; color: var(--muted); }
+.filtre > div { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.filtre select { min-width: 0; max-width: 190px; min-height: 44px; border: 0; background: none; color: var(--text); font: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer; }
+.ecart { padding: 6px 0 12px; }
+.ecart p { margin: 0; font-size: 13.5px; line-height: 1.45; color: var(--muted); }
+.ecart b { font-size: 15.5px; font-weight: 650; color: var(--text); }
+.moisTitre { margin: 12px 0 0; font-size: 13.5px; font-weight: 600; color: var(--muted); }
 
 .accent { color: var(--green); }
 .attention { color: var(--amber); }
-
-.carte {
-  background: linear-gradient(160deg, var(--card-a), var(--card-b));
-  border: 1px solid var(--line);
-  border-radius: var(--r);
-  padding: 15px 16px;
-  box-shadow: var(--sh-1);
-  min-width: 0;
-}
-
-.carte + .carte { margin-top: 12px; }
 
 .titreCarte {
   display: flex;
@@ -84,12 +61,6 @@
 }
 .champCompte select:focus-visible,
 .champCompte input:focus-visible { border-color: var(--green); outline: none; }
-
-.filtre { margin-bottom: 12px; }
-
-/* Sur sa ligne : collé au bouton « Effacer », le champ se serrait et le
-   navigateur tronquait son texte en « Aucun f…er choisi ». */
-.carte input[type='file'] { display: block; width: 100%; margin-bottom: 10px; font-size: 12px; color: var(--muted); }
 
 .retour { margin-top: 12px; }
 .succes { font-size: 13px; line-height: 1.55; color: var(--green); }
@@ -145,48 +116,14 @@
 
 /* ── Opérations ────────────────────────────────────────────────────────── */
 
-.liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.releve { margin: 12px 0; }
-
-/* Planche `mouvements.html`, 1 : date, ce que c'est, montant, gestes. Au
-   téléphone, la date et le montant tiennent la première ligne, les gestes la
-   dernière — quatre colonnes y donneraient des mots coupés. */
-.mouvement {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: 'jour montant' 'quoi quoi' 'gestes gestes' 'suite suite';
-  gap: 6px 14px;
-  align-items: center;
-  padding: 12px 0;
-  border-top: 1px solid var(--line);
-  min-width: 0;
-}
-
-.jour { grid-area: jour; font-family: var(--mono); font-size: 12px; color: var(--muted); }
-.quoi { grid-area: quoi; min-width: 0; }
-.quoi b { display: block; font-size: 14px; font-weight: 600; color: var(--text); }
-.quoi small { display: block; margin-top: 2px; font-size: 12.5px; line-height: 1.45; color: var(--muted); overflow-wrap: anywhere; }
-.mouvement .ligneMontant { grid-area: montant; text-align: right; }
+.liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; container-type: inline-size; }
+.liste > li:first-child { border-top: 0; }
 .gestes { grid-area: gestes; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .gestes:empty { display: none; }
 .suite { grid-area: suite; display: grid; gap: 8px; min-width: 0; }
 .suite:empty { display: none; }
 
-@media (min-width: 900px) {
-  .mouvement {
-    grid-template-columns: 92px minmax(0, 1fr) auto minmax(0, 372px);
-    grid-template-areas: 'jour quoi montant gestes' '. suite suite suite';
-  }
-  .gestes { justify-content: flex-end; }
-}
 
-.groupe { margin: 18px 0 8px; }
-.pastilleAttend, .pastilleSure {
-  display: inline-flex; align-items: center; padding: 4px 11px; border-radius: 999px;
-  font-size: 12px; font-weight: 600; white-space: nowrap;
-}
-.pastilleAttend { background: var(--amber-soft); color: var(--amber); }
-.pastilleSure { background: var(--green-glow); color: var(--green); }
 .note { margin: 10px 0 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
 .note:empty { display: none; }
 
@@ -309,7 +246,8 @@ a.action, a.oui { display: inline-flex; align-items: center; text-decoration: no
 
 .ligneCompte .vide { margin: 6px 0 0; }
 
-.retraitCompte { margin-top: 14px; }
+.lourds { display: grid; justify-items: start; gap: 10px; margin: 12px 0; }
+.noter { margin-top: 8px; }
 
 /* Lu par le lecteur d'écran, caché à l'œil : le champ porte le nom lui-même. */
 .pourLecteur {
@@ -334,17 +272,30 @@ a.action, a.oui { display: inline-flex; align-items: center; text-decoration: no
   background-repeat: no-repeat;
 }
 
-/* La même ligne sur la carte du compte (lot 90, `tresorerie-versement.html`) :
-   la date courte, le libellé, les réponses, et le montant au bout. */
-.compacte { grid-template-columns: 46px minmax(0, 1fr) auto; grid-template-areas: 'jour quoi montant' 'gestes gestes gestes' 'suite suite suite'; gap: 4px 12px; padding: 7px 0; min-height: 56px; }
-.compacte .jour { font-size: 12.5px; }
-.compacte .quoi b { font-size: 14.5px; font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }
-.compacte .quoi small { font-size: 13px; line-height: 1.35; }
-.compacte .ligneMontant { font-family: var(--mono); font-size: 14.5px; }
-.compacte .oui { background: none; color: var(--green); border-width: 1.5px; }
-.compacte .lien { min-height: 44px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: 999px; color: var(--text); }
-/* Dans un volet, la largeur est celle du volet, pas de la fenêtre : les réponses
-   restent dessous, sinon le libellé s'écrit en colonne d'un mot. */
-@media (min-width: 1100px) {
-  .compacte:not([role='dialog'] *) { grid-template-columns: 46px minmax(0, 1fr) auto minmax(84px, auto); grid-template-areas: 'jour quoi gestes montant' '. suite suite suite'; }
+/* La ligne du relevé (`tresorerie-ton-compte.html`), la même sur la carte du
+   compte et dans la fenêtre : la date courte, le libellé, les réponses, et le
+   montant au bout. Elle suit la largeur de sa liste. */
+.mouvement {
+  position: relative; display: grid; align-items: center; min-width: 0; border-top: 1px solid var(--line);
+  grid-template-columns: 46px minmax(0, 1fr) auto; grid-template-areas: 'jour quoi montant' 'gestes gestes gestes' 'suite suite suite'; gap: 4px 12px; padding: 7px 0; min-height: 56px;
+}
+.jour { grid-area: jour; font-family: var(--mono); font-size: 12.5px; color: var(--muted); }
+.quoi { grid-area: quoi; min-width: 0; }
+.quoi b { display: block; color: var(--text); }
+.quoi small { display: block; margin-top: 2px; color: var(--muted); overflow-wrap: anywhere; }
+.mouvement .ligneMontant { grid-area: montant; text-align: right; }
+.mouvement .quoi b { font-size: 14.5px; font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }
+.mouvement .quoi small { font-size: 13px; line-height: 1.35; }
+.mouvement .ligneMontant { font-size: 14.5px; }
+.mouvement .oui { background: none; color: var(--green); border-width: 1.5px; }
+.mouvement .lien { min-height: 44px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: 999px; color: var(--text); }
+.deplier { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+/* Dans la marge : les montants restent alignés sur ceux des questions. */
+.chevron { position: absolute; top: 50%; right: -14px; width: 10px; margin-top: -5px; fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linecap: round; }
+/* Toute la ligne se touche ; ses gestes, une fois dépliés, passent au-dessus. */
+.deplier::after { content: ''; position: absolute; inset: 0; }
+.mouvement:hover:has(.deplier) { background: var(--tint-2); }
+.mouvement:has(.deplier) > .gestes, .mouvement:has(.deplier) > .suite { position: relative; z-index: 1; }
+@container (min-width: 600px) {
+  .mouvement { grid-template-columns: 46px minmax(0, 1fr) auto minmax(92px, auto); grid-template-areas: 'jour quoi gestes montant' '. suite suite suite'; }
 }

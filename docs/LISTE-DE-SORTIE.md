@@ -1,6 +1,6 @@
 # Liste de sortie — ce qui reste avant de dire « l'application est finie »
 
-**Date : 15 novembre 2026.** Schéma des faits : v22 en ligne, v23 livré par le lot 35 (PR #338) ; v26 par le lot 34-bis (21/11) ; v27 par le lot 48 (21/11) ; v28 par le lot 49 (21/11) ; v29 par les factures émises dans un autre logiciel (27/11) ; … ; v37 par le lot 71 (14/12 : trace des corrections d'une facture, zone des jours fériés) ; v38 par le lot 73 (19/12 : jour de l'émission électronique).
+**Date : 15 novembre 2026.** Schéma des faits : v22 en ligne, v23 livré par le lot 35 (PR #338) ; v26 par le lot 34-bis (21/11) ; v27 par le lot 48 (21/11) ; v28 par le lot 49 (21/11) ; v29 par les factures émises dans un autre logiciel (27/11) ; … ; v37 par le lot 71 (14/12 : trace des corrections d'une facture, zone des jours fériés) ; v38 par le lot 73 (19/12 : jour de l'émission électronique) ; … ; v42 par le lot 102 (22/12 : billet de transport et péage distingués) ; v43 par le lot 95 (22/12 : missions d'une facture).
 
 Cette liste est **la seule** : elle remplace `AVANCEMENT.md` comme état
 d'avancement et les quatre plans (archivés dans `docs/archives/`). Elle existe
@@ -71,6 +71,10 @@ Légende : ✅ fait · ◐ partiel · ⬜ pas fait.
 | 49 | Obligations en trois vues, une à la fois | ✅ validée le 22/12, mot pour mot : « ok pour tout, tu peux tout coder mais jujste avant, fais une vérification qu'il n'y ait pas de perte de fonction ». Ses remarques, toutes dessinées : une vue à la fois ; « trouve un autre visuel, ca fait tres IA ca » (ni cadre à liseré, ni pastille, ni ronds reliés, l'état en mots) ; « sans redondance » ; « au lieu dun agenda, essai de faire une roadmap », cinq mois au téléphone, le mois en cours au centre. Planche `obligations-trois-vues.html`, qui remplace celle de la décision 45 | Lot 93 |
 | 50 | Simulateurs, un simulateur à la fois | ✅ validée le 22/12, mot pour mot : « ok pour tout, tu peux tout coder mais jujste avant, fais une vérification qu'il n'y ait pas de perte de fonction ». Ses remarques, toutes dessinées : « des toggles avec chaque simulateur » ; l'impôt « comme avant », rempli d'après la prévision, « dans les tranches et la somme finale » ; « combien de CA à générer il me reste avant d'arriver à la tranche d'impot du dessus » ; « indique le taux moyen aussi » ; le versement libératoire : « si t'es eligible tu le prends, sinon non ». Et pour la CFE : « applique juste les regles en vigueur en prenant en compte les informations de la société », siège et année de création | Lot 94 |
 | 51 | La page Clients : une liste et une fiche | ✅ planche validée le 22/12, mot pour mot : « ok pour tout, tu peux tout coder mais jujste avant, fais une vérification qu'il n'y ait pas de perte de fonction ». Avec elle : l'année à côté du titre, les clients sans facture de l'année repliés, le retard jugé à l'échéance de la facture et non plus au délai habituel du client | Lot 96 |
+| 52 | La page Factures en trois parties | ✅ validée le 22/12, mot pour mot : « ok pour tout, tu peux tout coder mais jujste avant, fais une vérification qu'il n'y ait pas de perte de fonction ». Ses remarques, toutes dessinées (huitième dessin de la planche) : la période et les indicateurs gardés ; « l'info de l'etat de la facture et de quel mois elles sont, si j'ai un souci, ce que j'attends, ce qui est ok » ; « les trois parties soit pliant et depliant avec indicateur du montant » ; « filtrer par mission, par client » ; les dates d'émission, d'échéance et de paiement ; la période à côté du titre, l'année à côté de « Factures émises » ; lisible au téléphone. **La vérification demandée** a remis cinq choses que la planche ne montrait pas : le mode « autre logiciel » et ses écarts, les gestes des factures annulées, les impayées d'une autre année, la ligne « déjà émise » du mois, l'avertissement d'un dossier qui traîne | Lot 95 |
+| 55 | Achats, ce qui manque et ce qui est en ordre | ✅ validée le 22/12, mot pour mot : « ok pour tout, tu peux tout coder mais jujste avant, fais une vérification qu'il n'y ait pas de perte de fonction ». Lu comme : la planche `achats.html` telle quelle, avec ses choix (ouvrir sur l'année ; le détail sous la ligne ; l'impôt et la CFE du relevé à la Trésorerie), et tout ce que l'ancien écran faisait remis où la planche l'oubliait | Lot 102 |
+| 56 | La Trésorerie redessinée, « Ton compte » | ✅ validée le 22/12, mot pour mot : « ok pour tout, tu peux tout coder mais jujste avant, fais une vérification qu'il n'y ait pas de perte de fonction ». Même fond que la décision 46, autre dessin : le détail du mois à droite du graphe, une vue à la fois au téléphone (« Aujourd'hui / Par mois »), le relevé dans une seule fenêtre au lieu de trois, des groupes qui se replient avec leur montant, plus de cadre gris | Lot 101 |
+| 57 | La Synthèse en une page : « Ton activité » et « Emprunter » | ✅ planche `synthese-une-page.html` validée le 22/12, mot pour mot : « ok pour tout, tu peux tout coder mais jujste avant, fais une vérification qu'il n'y ait pas de perte de fonction ». Ses demandes, toutes codées : des termes de banque et de comptabilité (réalisé, prévisionnel) ; trois exercices passés au plus et l'année suivante ; la synthèse globale en premier ; la capacité de rémunération mensuelle après impôt en avant ; le chiffre d'affaires et le bénéfice net de chaque mois, avec leurs moyennes ; l'unité écrite sur le graphe ; peu de texte ; des onglets pour relire avant l'export ; « je ne comprends pas le 1518 » : c'était une erreur. Remplace la décision 35 | Lot 99 |
 | 35 | Version banque de la Synthèse | ✅ demandée le 19/12 dans la conversation de l'audit de la Synthèse (dossier pour une banque) : « tu peux le faire toi-même ? », « mettre à jour mon appli directement ? ». Lu comme : coder la version banque d'après la maquette de l'audit, en PR à fusionner par le propriétaire (règle 6). Il demande aussi de s'inspirer d'une autre application de budget qu'il utilise : le panneau « Avant de l'envoyer » en reprend la liste « à traiter avant d'envoyer » ; le reste des idées est rangé dans l'audit, à dessiner avant tout code | Lot 72 |
 
 ## Dates officielles relevées (11/11/2026)
@@ -286,6 +290,32 @@ composant quand on y répond : un test la reprend par son libellé.
 | **Une ACRE terminée se dit** ; la liste des sections l'annonçait encore après sa fin | ✅ testé, muté |
 | Les anciennes adresses mènent à la section qui porte le réglage aujourd'hui | ✅ testé |
 | Le guide de connexion pas à pas (`compte.html`) n'est pas redessiné | décidé |
+### Lot 101 — La Trésorerie redessinée, « Ton compte » (décision 56)
+
+| Ligne | État |
+|---|---|
+| **Comparée champ par champ à la page en ligne avant de coder** : tout ce que la planche ne montrait pas est remis — provenance du solde, foyer incomplet, payer, déclarer, pointer, en retard, courbe au jour, « Et si ? », effacer, défaire, renommer et retirer un compte, mouvements notés à la main | ✅ testé |
+| **Le mois choisi s'ouvre à droite du graphe** : à toi, provisions, ce qui entre, ce qui sort ; un seul groupe ouvert | ✅ testé |
+| **Ce qui sort, ligne à ligne** (`fluxDuMois`) : la somme est la balance du mois. Le premier mois à venir détaille ce qui reste du mois en cours, au lieu d'une ligne « reste de novembre » qui cachait une cotisation en retard | ✅ testé, muté |
+| **Une seule fenêtre « Ton relevé »** : importer, répondre, relire et défaire, gérer ses comptes | ✅ testé |
+| **L'écart avec la banque** ne s'explique par les questions que s'il en est la somme, au centime | ✅ testé, muté |
+| **Au téléphone, une vue à la fois**, le choix à côté du titre | ✅ testé |
+
+### Lot 102 — Achats, ce qui manque et ce qui est en ordre (décision 55)
+
+| Ligne | État |
+|---|---|
+| **Une carte** : dépensé, TVA récupérée, sans pièce, la répartition par poste ; période, compte et poste au choix | ✅ testé |
+| **Chaque achat dans un groupe, et un seul**, avec son montant : « Sans date de paiement », « Il manque la pièce », « Pas encore notés », « À vérifier », « C'est en ordre » | ✅ testé, muté |
+| **Joindre la pièce depuis la ligne** ; le détail s'ouvre dessous, la fiche entière au clic | ✅ testé |
+| **Remis, que la planche oubliait** : achats sans date ; achats absents du relevé (« Oui, le relier », « Hors compte ») ; TVA à autoliquider ; TVA perdue faute de pièce ; dépenses récurrentes ; « Non précisé » au filtre de compte ; franchise ; rappel d'archive | ✅ testé |
+| **Corrigé : la TVA d'un billet de transport** était comptée récupérable. Elle ne l'est jamais (CGI, annexe II, art. 206, IV-2-5° ; BOI-TVA-DED-30-30-30, § 10). Deux catégories, « Billet de transport » et « Péage et parking » (schéma 42) ; un ancien « Déplacement » pose la question et ne compte pas tant qu'on n'a pas répondu | ✅ testé, muté |
+| **Corrigé : l'achat hors de France d'un redevable** : 20 % du montant facturé (14,40 € pour 71,98 €), et non la part contenue (12,00 €). Due et déduite sur la même déclaration, le solde ne bouge pas | ✅ testé, muté |
+| **Un restaurant se saisit avec la TVA imprimée** (demande du 22/12 : « je vais surtout lutiliser pour des resto ») : le ticket mêle 10 % et 20 %, le taux moyen s'en déduit ; une TVA impossible est refusée. Sa TVA se déduit, repas du dirigeant compris, s'il est nécessaire à l'activité (BOI 3 D-3-02, 15/07/2002) | ✅ testé, muté |
+| **Corrigé : un repas à l'étranger** était autoliquidé à 20 %. Il se taxe là où il est servi (CGI, art. 259 A, 5°-b) ; rien à déclarer ni à déduire en France | ✅ testé, muté |
+| **Corrigé** : une saisie fermée sans enregistrer ne se rouvrait plus depuis la même ligne du relevé | ✅ testé |
+| Choix à confirmer par le propriétaire : les groupes « Sans date de paiement » et « À vérifier », absents de la planche, visibles seulement quand il y en a | ◻ |
+| Vu et laissé : la TVA d'une nuit d'hôtel du dirigeant est exclue elle aussi dans certains cas ; règle pas vérifiée jusqu'au bout, donc rien d'automatique | ⬜ |
 
 ### Lot 90 — La Trésorerie, ton compte et la suite (décision 46, #437)
 
@@ -334,6 +364,21 @@ composant quand on y répond : un test la reprend par son libellé.
 | Laissés visibles : alertes, consignes à suivre, phrases faites de chiffres, CA12 case par case, documents imprimés | décidé |
 | Le Pilote | ✅ au lot 87, avec sa refonte (#436) |
 
+### Lot 99 — La Synthèse en une page, et le dossier de financement (décision 57)
+
+| Ligne | État |
+|---|---|
+| **Deux vues, une adresse chacune** : « Ton activité » (`#/synthese`) et « Emprunter » (`#/synthese/emprunter`, quatre onglets). L'ancienne `#/synthese/banque` y mène | ✅ testé |
+| **Le revenu retenu divisait par douze une année de neuf mois** : 1 518 € par mois, que personne n'avait gagné. Il divise par les mois d'activité : 3 303 € depuis le début, ou 2 024 € sur le seul avis reçu | ✅ testé |
+| **L'ancienneté comptait le mois entamé** : 21 mois au 15 décembre pour un début au 1ᵉʳ avril 2025, 20 révolus | ✅ testé |
+| **Le carnet disait « 0 j · 0 € » pour une mission sans date de fin** : il lit le planning, 115 jours et 57 190 €, le même nombre sur les deux vues | ✅ testé |
+| **« Avant le 31 octobre » en décembre** : une déclaration dont la date est passée se dit en retard | ✅ testé |
+| **Le prévisionnel de l'année suivante** : rythme des missions, moins les congés de Réglages, encaissé au délai du client, puis charges et impôt par les calculs de l'année en cours. Une mission s'arrête à sa date de fin | ✅ testé ; appliqué à l'année en cours, il retombe sur la projection du Pilote |
+| **Le projet** : du prix au prêt, à la mensualité et au taux d'endettement, sur la règle du HCSF | ✅ testé |
+| **Le PDF** : trois pages A4, à l'impersonnel, quel que soit l'onglet ouvert | ✅ testé, relu imprimé |
+| **Aucune fonction perdue** : chaque nombre de l'ancienne page et de la version banque comparé avant de coder (`AUDIT-ANCIENNE-VS-NOUVELLE.md`) | ✅ |
+| **Le projet et le foyer s'enregistrent** (`projetImmobilier`, schéma 44), demandé le 22/12 : « synthese : enregistrer ». Seul ce qui a été changé est écrit : un taux de départ jamais touché suit le barème | ✅ testé, rouverture et fichier fabriqué compris |
+
 ### Lot 100 — Les fonctions clés et l'accord des montants (demande du propriétaire, 22/12)
 
 Mot pour mot : « je tiens a ce que les fonctions les plus important [...] n'aies pas été perdues », puis « qu'il n'y ait pas deux calculs differents qui font la meme chose avec le meme phrasé ».
@@ -357,6 +402,18 @@ Mot pour mot : « je tiens a ce que les fonctions les plus important [...] n'aie
 | **Aucune fonction perdue** (demande du propriétaire, 22/12) : comparé ligne à ligne avec l'Analyse d'avant ; « À encaisser » par ancienneté, et le payé de l'année au trimestre et au mois, remis | ✅ testé |
 | La pastille de l'onglet ne compte plus que les lignes à classer ; le retard d'une facture se dit sur sa ligne | ✅ |
 | Choix à confirmer par le propriétaire : un seul nombre de congés pour toutes les années ; la projection reste celle du planning | ◻ |
+
+### Lot 95 — La page Factures en trois parties (décision 52)
+
+| Ligne | État |
+|---|---|
+| **Une seule liste, avec FREEL comme avec un autre logiciel**, en parties pliables qui se réadditionnent : « Un souci », « Tu attends le paiement », « C'est réglé » font le facturé ; « Brouillon » et « Annulées » sont hors du total | ✅ testé, par mutation |
+| **L'état en mots**, plus de pastille : « 15 jours de retard », « 1 200 € de TVA à ta charge », « attendue le 31 déc., dans 16 jours » | ✅ testé |
+| **Facturé, payé, payé en N jours**, sur la période et sur le filtre | ✅ testé |
+| **Le filtre par client et par mission** : deux listes au bureau, un panneau avec les montants au téléphone ; `#/factures/client-<nom>` ouvre les factures d'un client | ✅ testé |
+| **Schéma 43** : une facture dit ses missions (`missionIds`), écrites à l'émission ; une facture d'avant les laisse déduire de son client et de son mois. Facultatif, donc sans migration | ✅ testé |
+| **L'écran s'ouvre sur l'année** ; une ligne dit les factures impayées des autres périodes, et mène à elles | ✅ testé |
+| Écarts avec la planche, à dire au propriétaire : « Annulées » est une partie pliable et non une ligne de texte ; l'écart avec le planning est un souci avec un autre logiciel seulement | décidé |
 
 ### Lot 96 — La page Clients, une liste et une fiche (décision 51)
 

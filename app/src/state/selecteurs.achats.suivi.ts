@@ -22,7 +22,7 @@ import { rapprochementEffectif } from '../domain/calculs/depenses';
 import { compteDeDepense, comptesDesRapprochements } from '../domain/calculs/comptes';
 import { type FiltreCompte, TOUS_LES_COMPTES, retientCompte } from './selecteurs.achats.compte';
 import { contexteDepense, type EtatAchats } from './selecteurs.achats';
-import { lecteurDeLignes } from './selecteurs.classement';
+import { type LigneATrancher, lecteurDeLignes } from './selecteurs.classement';
 import { ecrituresRapprochables } from './selecteurs.rapprochement';
 import type { Depense, Faits } from './schema';
 
@@ -50,6 +50,8 @@ export type ActionOperation =
 
 export interface PropositionOperation {
   readonly mouvement: MouvementBancaire;
+  /** Ce que la recherche a lu de la ligne : la page pose la question sans la refaire. */
+  readonly ligne: LigneATrancher;
   readonly action: ActionOperation;
 }
 
@@ -118,14 +120,15 @@ export function suiviRapprochement(
   const operations: PropositionOperation[] = faits.mouvementsBancaires
     .filter((m) => estEnAttente(m) && dansLaPeriode(m.date, periode) && retientCompte(filtreCompte, m.compteId))
     .map((mouvement) => {
-      const { candidats, facture, demande } = lire(mouvement);
+      const ligne = lire(mouvement);
+      const { candidats, facture, demande } = ligne;
       const candidate = candidats.find((e) => e.nature !== 'compte'); // déjà saisie ou déjà encaissée
       if (mouvement.montant >= 0) {
         if (candidate !== undefined) {
-          return { mouvement, action: { type: 'associer', recetteId: candidate.id, libelle: candidate.libelle, encaisser: false } };
+          return { mouvement, ligne, action: { type: 'associer', recetteId: candidate.id, libelle: candidate.libelle, encaisser: false } };
         }
         return {
-          mouvement,
+          mouvement, ligne,
           action: facture === null
             ? { type: 'qualifier' }
             : { type: 'associer', recetteId: facture.id, libelle: facture.libelle, encaisser: true }
@@ -133,7 +136,7 @@ export function suiviRapprochement(
       }
       if (candidate !== undefined && candidate.nature !== 'depense') {
         return {
-          mouvement,
+          mouvement, ligne,
           action: {
             type: 'pointer', ecritureId: candidate.id, libelle: candidate.libelle,
             nature: candidate.nature === 'echeance' ? 'echeance' : 'avoir', aPayer: candidate.aPayer === true
@@ -141,7 +144,7 @@ export function suiviRapprochement(
         };
       }
       return {
-        mouvement,
+        mouvement, ligne,
         action: candidate === undefined
           ? demande.question === 'perso' || demande.question === 'urssaf'
             ? { type: 'releve', question: demande.question }

@@ -6,8 +6,9 @@ import { tauxEffortHcsf, verifierIntegriteHcsf } from '../domain/bareme/hcsf';
 import { completerFaitsCourants } from './schema';
 import { beneficeNetEntre, progressionSurLAnPasse } from './selecteurs.analyse';
 import {
-  etatDesDeclarations, porteLeLosange, repereHcsf, resultatParMoisEntier, synthese
+  etatDesDeclarations, porteLeLosange, resultatParMoisEntier, synthese
 } from './selecteurs.synthese';
+import { chargerJeu, le } from '../test/jeu-d-essai';
 import { valeurPubliee, valeurRefusee } from '../test/resolution';
 
 /*
@@ -54,7 +55,7 @@ describe('le chiffre d’affaires de la page', () => {
   /* Une page qu'on montre à un banquier dit le même CA partout, hors taxes : les cartes, les barres, le résultat. */
   it('lit une seule assiette, hors taxes : la carte, les barres et le résultat de l’année tombent d’accord', () => {
     const s = synthese(DEMO, JUIN);
-    const barres = s.caParMois.reduce((t, m) => t + m.encaisse, 0);
+    const barres = s.caParMois.filter((m) => m.mois.startsWith('2026')).reduce((t, m) => t + m.encaisse, 0);
     expect(s.caADate).toBe(22720);
     expect(barres).toBe(s.caADate);
     expect(valeurPubliee(s.resteADate).composition.encaisse).toBe(s.caADate);
@@ -107,38 +108,34 @@ describe('la comparaison avec l’an passé', () => {
   });
 });
 
-describe('le repère du HCSF', () => {
-  /*
-   * La règle porte sur les revenus AVANT impôt. Le bénéfice de l'Analyse est
-   * après impôt : lui appliquer 35 % est l'erreur de la maquette (≈ 950 € pour
-   * 2 710 € nets d'impôt). Sous versement libératoire, l'impôt est payé avec
-   * l'URSSAF : la démonstration le rend visible.
-   */
-  it('s’applique au revenu avant impôt, jamais au résultat après impôt', () => {
-    const s = synthese(DEMO, JUIN);
-    const moyenne = valeurPubliee(s.moyenneReelle);
-    const impot = moyenne.benefice.composition.impot ?? 0;
-    expect(impot).toBeGreaterThan(0);
-    const h = valeurPubliee(s.hcsf);
-    expect(h.revenuAvantImpot).toBeCloseTo((moyenne.benefice.composition.benefice + impot) / moyenne.benefice.mois, 1);
-    expect(h.mensualite).toBeCloseTo(h.revenuAvantImpot * 0.35, 1);
-    expect(h.mensualite).toBeGreaterThan(moyenne.parMois * 0.35);
-  });
-
-  /* La banque retient les avis d'imposition et le revenu du foyer : le repère n'est jamais un fait. */
-  it('reste une hypothèse, même sur un taux publié', () => {
-    const s = synthese(DEMO, JUIN);
-    const base = s.moyenneReelle;
-    const publie = { statut: 'publie' as const, valeur: 0.35, source: 'test', verifieLe: dateISO('2026-01-01') };
-    expect(repereHcsf(base, publie).statut).toBe('hypothese');
-  });
-
+describe('le taux d’effort du HCSF', () => {
   /* Le taux vit au barème, daté : avant 2022 la règle n'était pas contraignante, et le passé ne s'extrapole pas. */
   it('lit son taux au barème daté, et s’abstient avant la décision', () => {
     expect(valeurPubliee(tauxEffortHcsf(mois('2026-06')))).toBe(0.35);
     expect(tauxEffortHcsf(mois('2026-06')).statut).toBe('hypothese');
     expect(valeurRefusee(tauxEffortHcsf(mois('2021-06')))).toMatch(/HCSF/u);
     expect(verifierIntegriteHcsf()).toEqual([]);
+  });
+});
+
+describe('les années en regard', () => {
+  /* Les trois lignes du haut s'ajoutent à l'œil : un total qui ne serait pas leur somme se verrait. */
+  it('fait de « depuis la création » la somme des années, revenu imposable compris', () => {
+    const s = synthese(chargerJeu(), le(2026, 12, 15));
+    expect(s.annees.map((l) => l.nature)).toEqual(['projete', 'en_cours', 'close', 'vision']);
+    const [, enCours, close, vision] = s.annees.map((l) => valeurPubliee(l.imposable));
+    expect(enCours).toBeCloseTo(47836.8, 2);
+    expect(vision).toBeCloseTo((enCours ?? 0) + (close ?? 0), 2);
+  });
+
+  /* Un mois entamé comptait pour un mois : la page disait vingt et un mois au 15 décembre. */
+  it('compte l’ancienneté en mois révolus', () => {
+    expect(synthese(chargerJeu(), le(2026, 12, 15)).moisDActivite).toBe(20);
+  });
+
+  /* « 0 j · 0 € » pour une mission sans date de fin, quand la version banque en comptait 115. */
+  it('lit le carnet au planning, comme « Emprunter »', () => {
+    expect(synthese(chargerJeu(), le(2026, 12, 15)).planning).toMatchObject({ jours: 115, montant: 57190 });
   });
 });
 

@@ -39,7 +39,12 @@ export function Greet(
      * Le `sousTitre` reste à ce qui change — une date, un compte.
      */
     readonly aide?: ReactNode;
-    /** Ce qui choisit la période, à côté du titre et avant le « i » (propriétaire, 22/12). */
+    /**
+     * Ce qui choisit la période, sur la rangée du titre (propriétaire, 22/12) :
+     * la maille de temps de Factures, l'année de Clients. Dans `actions`, elle
+     * partait à l'autre bout de l'écran au bureau et prenait une ligne à elle au
+     * téléphone.
+     */
     readonly aCote?: ReactNode;
     /** Le repère chiffré de droite — solde, période, total. Se lit, ne se clique pas. */
     readonly repere?: ReactNode;
@@ -67,11 +72,11 @@ export function Greet(
   return (
     <header className={styles.greet}>
       <div className={titreVariable ? `${styles.texte} ${styles.texteVariable}` : styles.texte}>
-        {aide === undefined ? <h1 className={styles.titre}>{titre}</h1> : (
-          <div className={styles.ligneTitre}>
+        {aide === undefined && aCote === undefined ? <h1 className={styles.titre}>{titre}</h1> : (
+          <div className={aCote === undefined ? styles.ligneTitre : `${styles.ligneTitre} ${styles.avecCommande}`}>
             <h1 className={styles.titre}>{titre}</h1>
             {aCote}
-            <Info libelle="À quoi sert cet écran">{aide}</Info>
+            {aide !== undefined && <Info libelle="À quoi sert cet écran">{aide}</Info>}
           </div>
         )}
         {sousTitre !== undefined && <p className={styles.sousTitre}>{sousTitre}</p>}

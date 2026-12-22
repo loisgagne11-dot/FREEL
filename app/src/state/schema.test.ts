@@ -1129,9 +1129,9 @@ describe('schéma 22 → 23 : le motif « mis de côté pour l’impôt »', () 
 
   it('un dossier d’un schéma postérieur est refusé', () => {
     expect(motifRefusFaits({ ...faitsVides(), version: VERSION_SCHEMA + 1 })).not.toBeNull();
-    // 41 depuis la régularisation dite d’un paiement URSSAF (lot 89) ; 40 depuis les règles de classement (lot 84) ; 39 depuis la part d’impôt d’un virement (lot 83) ; 38 depuis l’émission électronique (lot 73) ; 37 depuis la trace des corrections d’une facture (lot 71) ; 36 depuis la TVA à ta charge et le lien des paiements de TVA (lot 69 bis) ; 35 depuis pensions, réductions et crédits d'impôt (lot fiscal) ; 34 depuis les jours de repos de l'année (lot 52 quater) ; 33 depuis le lien vers une facture rangée ailleurs (lot 40 ter) ; 32, les comptes bancaires (lot 39) ; 31, le lieu par défaut du client et le suivi des CRA (lot 37). L'attente
+    // 44 depuis le projet immobilier enregistré (lot 99) ; 43 depuis les missions d’une facture (lot 95) ; 42 depuis le billet de transport (lot 102) ; 41 depuis la régularisation dite d’un paiement URSSAF (lot 89) ; 40 depuis les règles de classement (lot 84) ; 39 depuis la part d’impôt d’un virement (lot 83) ; 38 depuis l’émission électronique (lot 73) ; 37 depuis la trace des corrections d’une facture (lot 71) ; 36 depuis la TVA à ta charge et le lien des paiements de TVA (lot 69 bis) ; 35 depuis pensions, réductions et crédits d'impôt (lot fiscal) ; 34 depuis les jours de repos de l'année (lot 52 quater) ; 33 depuis le lien vers une facture rangée ailleurs (lot 40 ter) ; 32, les comptes bancaires (lot 39) ; 31, le lieu par défaut du client et le suivi des CRA (lot 37). L'attente
     // suit le numéro, elle ne le fige pas — ce test dit qu'un saut se voit.
-    expect(VERSION_SCHEMA).toBe(41);
+    expect(VERSION_SCHEMA).toBe(44);
   });
 
   /* Un dossier 34 n'a ni pensions, ni réductions, ni crédits : « pas renseigné », jamais zéro. */
@@ -1511,5 +1511,31 @@ describe('schéma 31 → 32 : les comptes bancaires', () => {
 
   it('refuse, au schéma courant, un dossier postérieur', () => {
     expect(motifRefusFaits({ ...faitsVides(), version: VERSION_SCHEMA + 1 })).not.toBeNull();
+  });
+});
+
+/**
+ * SCHÉMA 43 : LES MISSIONS D'UNE FACTURE (lot 95). Facultatif : une facture
+ * d'avant ne les dit pas, et l'écran les déduit. Une valeur qui n'est pas une
+ * liste de textes ferait tomber l'écran Factures à l'ouverture.
+ */
+describe('schéma 43 : les missions que la facture couvre', () => {
+  const avec = (missionIds?: unknown) => ({
+    ...faitsVides(),
+    recettes: [{
+      id: 'r1', clientNom: 'Client Démo', libelle: 'l', montant: 1000, emiseLe: '2026-07-31',
+      encaisseeLe: null, modeReglement: null, numero: '1', ...(missionIds === undefined ? {} : { missionIds })
+    }]
+  });
+
+  it('accepte une facture qui ne les dit pas, et une liste d’identifiants', () => {
+    expect(motifRefusExterieur(avec())).toBeNull();
+    expect(motifRefusExterieur(avec(null))).toBeNull();
+    expect(motifRefusExterieur(avec(['m1', 'm2']))).toBeNull();
+  });
+
+  it('refuse ce qui n’est pas une liste de textes', () => {
+    expect(motifRefusExterieur(avec('m1'))).toMatch(/missions de la recette n° 1/);
+    expect(motifRefusExterieur(avec([{ id: 'm1' }]))).toMatch(/missions de la recette n° 1/);
   });
 });
