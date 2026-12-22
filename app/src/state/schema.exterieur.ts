@@ -255,7 +255,7 @@ function motifRefusChampsDuSchema31(brut: unknown): string | null {
  * document de FREEL. Un mois illisible ne serait retrouvé par aucun mois du
  * planning : la facture ne couvrirait rien, et le mois resterait « à
  * enregistrer » pour toujours. Absents, ils sont légitimes : la migration les
- * comble. Les missions d'une facture (schéma 42) se lisent dans le même
+ * comble. Les missions d'une facture (schéma 43) se lisent dans le même
  * passage : une liste qui n'en est pas une ferait tomber l'écran Factures.
  */
 function motifRefusChampsDuSchema29(brut: unknown): string | null {

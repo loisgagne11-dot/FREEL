@@ -313,7 +313,7 @@ composant quand on y répond : un test la reprend par son libellé.
 | **L'état en mots**, plus de pastille : « 15 jours de retard », « 1 200 € de TVA à ta charge », « attendue le 31 déc., dans 16 jours » | ✅ testé |
 | **Facturé, payé, payé en N jours**, sur la période et sur le filtre | ✅ testé |
 | **Le filtre par client et par mission** : deux listes au bureau, un panneau avec les montants au téléphone ; `#/factures/client-<nom>` ouvre les factures d'un client | ✅ testé |
-| **Schéma 42** : une facture dit ses missions (`missionIds`), écrites à l'émission ; une facture d'avant les laisse déduire de son client et de son mois. Facultatif, donc sans migration | ✅ testé |
+| **Schéma 43** : une facture dit ses missions (`missionIds`), écrites à l'émission ; une facture d'avant les laisse déduire de son client et de son mois. Facultatif, donc sans migration | ✅ testé |
 | **L'écran s'ouvre sur l'année** ; une ligne dit les factures impayées des autres périodes, et mène à elles | ✅ testé |
 | Écarts avec la planche, à dire au propriétaire : « Annulées » est une partie pliable et non une ligne de texte ; l'écart avec le planning est un souci avec un autre logiciel seulement | décidé |
 

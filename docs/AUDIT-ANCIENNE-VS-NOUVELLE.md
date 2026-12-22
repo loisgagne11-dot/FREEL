@@ -1247,7 +1247,7 @@ ne disparaît.
 | Pièce jointe, TVA à ta charge (fixer, défaire) | 🟢 gardé | Au détail ; « Payer la TVA moi-même » sur la ligne |
 | Corriger une facture d'un autre logiciel, voir le planning du mois, facture complémentaire, rattacher à son mois | 🟢 gardé | Au détail, et sous la ligne à facturer |
 | Facture du mois : émettre, ajuster, rédiger, reprendre le brouillon, travaillé non facturé | 🟢 gardé | Carte « À facturer », le mois à côté du titre |
-| Dire les missions d'une facture | 🆕 | Écrites à l'émission (schéma 42), déduites pour les anciennes |
+| Dire les missions d'une facture | 🆕 | Écrites à l'émission (schéma 43), déduites pour les anciennes |
 
 ## 22/12 — Lot 96 : la page Clients
 

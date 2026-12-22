@@ -578,7 +578,7 @@ describe('la rédaction reprise d’un brouillon', () => {
   });
 
   /**
-   * La facture dit les missions qu'elle couvre (schéma 42) : sans elles, le
+   * La facture dit les missions qu'elle couvre (schéma 43) : sans elles, le
    * filtre de l'écran Factures les devinait du client et du mois, et deux
    * missions du même client se confondaient.
    */
