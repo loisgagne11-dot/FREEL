@@ -1307,3 +1307,13 @@ Comparées nombre par nombre aux deux pages d'avant, avant d'être codées.
 | Les alertes suivent | ✅ | Le retard URSSAF disparaît du Pilote et d'Obligations ; les factures sans TVA restent signalées |
 | Encaisser une facture, télécharger le compte rendu | ✅ | Fait dans le navigateur |
 | Synchroniser deux appareils | ✅ | Le téléphone retrouve les mêmes faits, champ par champ, sur un serveur factice |
+
+## 22/12 — Pilote, deuxième dessin
+
+| Fonction | État | Note |
+|---|---|---|
+| Se verser ce qui restait d'un mois fini | 🆕 | « Pas encore versé de novembre » ; ce reste disparaissait le 1ᵉʳ du mois suivant |
+| Ne pas payer deux fois une échéance déjà prélevée | 🆕 | « Vérifier », quand son débit attend au relevé, à la place de « Payer » |
+| Toutes les décisions sans les déplier | 🟢 gardé | Au bureau, cinq en vue et le reste sous un pli ; au téléphone, les retards et une ligne pour le reste |
+| Jusqu'à quand tenir le versement souhaité | 🔄 | « argent jusqu'en ≈ mars 2028 », la date de la Trésorerie |
+| Tout le reste du Pilote | 🟢 gardé | Volets, CRA, clôture, synthèse, alertes : comparés un à un |

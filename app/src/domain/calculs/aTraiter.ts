@@ -199,6 +199,8 @@ export interface EntreeATraiter {
     readonly contexte?: string;
     /** Ce qui est à payer, quand c'est connu : jamais zéro à sa place. */
     readonly montant?: Euros;
+    /** L'échéance saisie à payer, s'il n'y en a qu'une : son débit attend peut-être au relevé. */
+    readonly echeance?: string;
     /**
      * Aucun fait ne dit l'obligation remplie (facturation électronique) : sa
      * date passée, elle est « en vigueur », pas « en retard » — l'application
@@ -535,7 +537,8 @@ export function sujetsATraiter(
         intitule: ech.intitule,
         contexte: ech.contexte ?? null,
         action: ech.action ?? null,
-        ...(ech.montant === undefined ? {} : { montant: ech.montant })
+        ...(ech.montant === undefined ? {} : { montant: ech.montant }),
+        ...(ech.echeance === undefined ? {} : { echeance: ech.echeance })
       }
     });
   }
