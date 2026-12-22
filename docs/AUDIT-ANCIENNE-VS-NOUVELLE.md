@@ -1194,6 +1194,12 @@ Fonction nouvelle : l'ancienne application ne disait pas à un micro-BNC ce que 
 | Générer un compte rendu d'activité depuis le Pilote | 🟢 nouveau | Le bon mois, déjà choisi |
 | Nommer la facture à décaler pour rester sous le seuil | 🆕 | L'ancienne alertait sur le seuil, sans dire ce qui le faisait passer |
 
+## 22/12 — Lot 88 : le relevé dans « À faire »
+
+| Fonction | État | Note |
+|---|---|---|
+| Savoir, dès l'ouverture, que des lignes du relevé attendent une réponse | 🆕 | Un groupe du Pilote, qui mène au relevé ; il ne se comptait qu'à la Trésorerie |
+
 ## 22/12 — Lot 89 : Obligations, ce qu'il y a à faire et quand
 
 | Fonction | État | Note |

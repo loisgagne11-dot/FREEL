@@ -81,7 +81,7 @@ const PART_NOMMEE = 7;
  * protanope : le nom, pas la couleur, dit quelle part c'est.
  */
 export function BarreDesParts({ tout, parts }: { readonly tout: string; readonly parts: readonly Part[] }) {
-  const visibles = parts.filter((x) => x.montant > 0);
+  const visibles = duPlusGrand(parts.filter((x) => x.montant > 0));
   if (visibles.length === 0) return null;
   const pc = pourcentages(visibles.map((x) => x.montant));
   return (
@@ -123,6 +123,17 @@ export function Porte({ nom, note, valeur, onOuvrir, href }: {
 
 /** Une soustraction, ligne à ligne. */
 export const Equation = ({ children }: { readonly children: ReactNode }) => <dl className={p.equation}>{children}</dl>;
+
+/** « Toujours classés du plus grand au plus petit, partout » (propriétaire, 22/12). */
+const duPlusGrand = <T extends { readonly montant: number }>(liste: readonly T[]): readonly T[] =>
+  [...liste].sort((a, b) => b.montant - a.montant);
+
+/** Ce qu'on retire, entre le point de départ et le résultat, qui gardent leur place. */
+export const Retraits = ({ lignes, signe = false }: {
+  readonly lignes: readonly { readonly nom: string; readonly montant: number }[];
+  /** `true` : le moins est au montant, pas au nom. */
+  readonly signe?: boolean;
+}) => <>{duPlusGrand(lignes).map((l) => <Ligne key={l.nom} nom={signe ? l.nom : `− ${l.nom}`}><Eur m={signe ? -l.montant : l.montant} /></Ligne>)}</>;
 
 export function Ligne({ nom, children, total = false }: {
   readonly nom: ReactNode; readonly children: ReactNode; readonly total?: boolean;

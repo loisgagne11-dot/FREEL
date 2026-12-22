@@ -21,6 +21,7 @@ import { ConfirmationSurPlace } from '../components/ConfirmationSurPlace';
 import { Montant } from '../components/Montant';
 import { PartImpotDite, VirementAvecImpot } from '../components/VirementAvecImpot';
 import { dateCourte, eur, eurExact } from '../format';
+import { nomDuCandidat, questionDe } from '../questionsDuReleve';
 import styles from './Releve.module.css';
 
 /** Au-delà, les lignes classées seules plus anciennes se replient. */
@@ -269,23 +270,18 @@ function LigneQuiAttend({ ligne, echeance, compte, onRepondu }: {
     <a className={principal ? styles.oui : styles.action} href={`#/achats/${genre}:${encodeURIComponent(m.id)}`}>{texte}</a>
   );
 
-  let titre = debit ? 'C’est quoi ?' : 'D’où vient cet argent ?';
   let raison = demande.raison;
   let oui: ReactNode = debit ? saisir('depense', 'Un achat, avec sa pièce') : null;
   if (premier !== undefined) {
-    const nom = (c: EcritureRapprochable): string =>
-      (c.nature === 'echeance' ? echeanceDite(c) : `${c.libelle || 'Sans libellé'} — ${dateCourte(c.date)}`);
-    titre = candidats.length === 1 ? `${nom(premier)} ?` : 'Laquelle ?';
     raison = candidats.length === 1 ? 'même montant : à toi de confirmer' : `${candidats.length} écritures du même montant`;
     oui = candidats.map((c) => (
       <button key={c.id} type="button" className={candidats.length === 1 ? styles.oui : styles.action} onClick={() => rattacher(c)}>
         {/* Une échéance impayée est payée par ce geste : il le dit. */}
         {candidats.length === 1 ? (c.aPayer === true ? 'C’est elle, marquer payée' : 'C’est ça')
-          : `${nom(c)}${c.aPayer === true ? ' — la marquer payée' : ''}`}
+          : `${nomDuCandidat(c)}${c.aPayer === true ? ' — la marquer payée' : ''}`}
       </button>
     ));
   } else if (facture !== null) {
-    titre = `${facture.libelle}, encaissée ?`;
     raison = 'montant TTC exact ; le livre des recettes ne s’efface pas, FREEL te demande';
     oui = (
       <button type="button" className={styles.oui}
@@ -294,13 +290,11 @@ function LigneQuiAttend({ ligne, echeance, compte, onRepondu }: {
       </button>
     );
   } else if (demande.question === 'urssaf') {
-    titre = periodeUrssaf === null ? 'Une cotisation URSSAF ?' : `Ta cotisation URSSAF, ${periodeUrssaf.libelle} ?`;
     raison = periodeUrssaf === null
       ? 'aucune échéance de ce montant : note ce qui a été débité sur l’échéance, puis reviens ici'
       : 'période pas encore déclarée ici : son estimation compte encore dans ton dû';
     if (periodeUrssaf === null && autresPeriodes.length > 0) {
-      titre = 'Une cotisation URSSAF : pour quelle période ?';
-      raison = 'elle sera notée déclarée et payée';
+      raison = 'dis pour quelle période : elle sera notée déclarée et payée';
     }
     oui = (
       <>
@@ -316,7 +310,6 @@ function LigneQuiAttend({ ligne, echeance, compte, onRepondu }: {
       </>
     );
   } else if (demande.question === 'perso') {
-    titre = 'Vers ton compte perso ?';
     oui = (
       <>
         <button type="button" className={styles.oui} onClick={versement}>C’est ça</button>
@@ -324,7 +317,6 @@ function LigneQuiAttend({ ligne, echeance, compte, onRepondu }: {
       </>
     );
   } else if (demande.question === 'repas') {
-    titre = 'Un repas ?';
     oui = saisir('repas', 'Repas pro, photo du ticket');
   } else if (demande.question === 'assurance') {
     oui = (
@@ -336,7 +328,7 @@ function LigneQuiAttend({ ligne, echeance, compte, onRepondu }: {
   }
 
   return (
-    <Ligne mouvement={m} titre={titre} details={[raison]} compte={compte}
+    <Ligne mouvement={m} titre={questionDe(ligne)} details={[raison]} compte={compte}
       gestes={avecImpot || enSuspens !== null ? null : <>{oui}{ouvrirAutre}</>}
       suite={(
         <>
