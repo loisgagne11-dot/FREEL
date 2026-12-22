@@ -1,11 +1,24 @@
 /* La page du Pilote — mesures de `docs/design/direction/pilote-un-montant.html`. */
 
-.corps { display: grid; gap: 16px; min-width: 0; }
+/* La Trésorerie se sert des mêmes barres et des mêmes lignes : la page règle les siennes sans toucher aux autres. */
+.corps { --barre: 16px; --porte: 52px; display: grid; gap: 14px; min-width: 0; }
 .corps > * { min-width: 0; }
 @media (min-width: 761px) { .corps { grid-column: 1 / -1; gap: 20px; } }
 @media (min-width: 901px) {
   .corps { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .annee, .placeAnnee { grid-column: 1 / -1; }
+  .colonne { display: flex; flex-direction: column; gap: 20px; }
+  .colonne > * { flex: 0 0 auto; }
+  .colonne > :last-child { flex: 1 0 auto; }
+  /* La colonne la plus courte étire ses lignes, pas un vide sous elles. */
+  .colonne > :last-child > button:not([class*='verser']), .colonne > :last-child > a[class*='porte'] { flex: 1 0 auto; }
+}
+/* Une seule colonne : ce qui presse passe avant le compte. */
+@media (max-width: 900px) {
+  .colonne { display: contents; }
+  .colonne:first-child > :last-child { order: 1; }
+  .colonne:nth-child(2) > :last-child { order: 2; }
+  .annee, .placeAnnee { order: 3; }
 }
 
 /* La place de « Ton année » pendant qu'elle arrive : la page ne s'allonge pas sous le regard. */
@@ -19,19 +32,19 @@
   color: var(--green); white-space: nowrap; font-variant-numeric: tabular-nums;
 }
 .devise { font-size: 0.48em; font-weight: 600; letter-spacing: -0.02em; }
-.prevu { color: var(--muted); }
+.prevu { color: var(--text); }
 .prevu em { margin-right: 8px; font-size: 0.6em; font-style: normal; font-weight: 500; }
 .sur { display: block; margin: 6px 0 12px; font-size: 15px; line-height: 1.5; color: var(--muted); }
 .sur i { font-style: normal; font-size: 18px; color: var(--muted-2); }
+/* Le chiffre et son geste sur une ligne : le bouton en bas d'une carte haute se cherchait. */
+.tete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; font-size: 14px; }
+.sur b { font-weight: 600; color: var(--text); }
+.corps [data-testid='pourcentages'] { margin-bottom: 10px; }
+.retraits { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
 .pastille { margin: 14px 0 0; font-size: 14px; }
-.soustraction { margin-top: 14px; }
-.aLaisser { margin: 0 0 14px; font-size: 14px; line-height: 1.5; color: var(--muted); }
-.reste { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
-.reste + .aLaisser { margin: 10px 0 0; }
-.reste > span { font-size: 13.5px; color: var(--muted); }
-.reste > span > b { display: block; font-family: var(--mono); font-size: 20px; font-weight: 600; letter-spacing: -0.02em; color: var(--text); }
+.aLaisser { margin: 10px 0 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
 .verser, .secondaire {
-  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; padding: 0 22px; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 18px; border-radius: 999px;
   border: 1.5px solid var(--green); background: none; color: var(--green); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer;
 }
 .secondaire { border: 1px solid var(--line-2); color: var(--text); margin-bottom: 16px; }
@@ -41,40 +54,34 @@
 .horsEcran { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ---------- à faire ---------- */
-.aFaire { flex: 1 1 auto; display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.aFaire { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.groupe { display: flex; align-items: center; gap: 8px; min-height: 32px; margin: 12px 0 0; font-size: 13.5px; font-weight: 600; color: var(--muted); }
+.groupe:nth-child(2) { margin-top: 0; }
+.titreGroupe { margin: 0; font: inherit; }
 .sujet {
-  flex: 1 1 auto; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px;
-  padding: 10px 0; border-top: 1px solid var(--line);
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: 12px;
+  min-height: 52px; padding: 4px 0; border-top: 1px solid var(--line);
 }
 .sujetTexte { min-width: 0; }
-.sujetTitre { display: flex; flex-wrap: wrap; align-items: center; min-height: 28px; font-weight: 600; color: var(--text); }
+.sujetTitre { display: flex; flex-wrap: wrap; align-items: center; min-height: 24px; font-weight: 500; color: var(--text); }
 .sujetTitre [role='note'] { font-weight: 400; font-size: 14px; }
-.sujetEtat { display: block; font-size: 13.5px; line-height: 1.45; color: var(--muted); }
+.sujetEtat { display: block; font-size: 13px; line-height: 1.4; color: var(--muted); }
+.sujetMontant { font-family: var(--mono); font-size: 15px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--text); }
 .geste {
-  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border-radius: 999px;
-  border: 1px solid var(--line-2); background: none; color: var(--text); font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; text-decoration: none; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: flex-end; min-width: 84px; min-height: 44px; margin-left: auto; padding: 0; border: 0; background: none;
+  color: var(--green); font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; text-decoration: none; cursor: pointer;
 }
-.geste:hover { background: var(--tint-2); }
+.geste:hover { text-decoration: underline; }
 .rien { margin: 4px 0 0; font-size: 14.5px; color: var(--muted); }
 .repli { border-top: 1px solid var(--line); }
 .repli > summary { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 600; color: var(--muted); }
-.court {
-  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 7px 0; border: 0; border-top: 1px solid var(--line);
-  background: none; color: var(--text); font: inherit; text-align: left; text-decoration: none; cursor: pointer;
-}
-.court > span:first-child { flex: 1 1 auto; min-width: 0; font-weight: 600; line-height: 1.3; }
-.court small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--muted); }
-.court > b { font-size: 14px; font-weight: 600; color: var(--green); }
-.court > i { font-style: normal; font-size: 18px; color: var(--muted-2); }
 
 /* ---------- ton compte ---------- */
-.duo { display: flex; justify-content: space-between; gap: 12px; margin: 2px 0 12px; border-radius: 12px; color: var(--muted); font-size: 13.5px; text-decoration: none; }
-.duo:hover { background: var(--tint-2); }
-.duo > span:last-child { text-align: right; }
-.duo b, .case > b {
-  display: block; margin-top: 2px; font-family: var(--mono); font-size: 23px; line-height: 1.2; font-weight: 600; letter-spacing: -0.03em; white-space: nowrap; font-variant-numeric: tabular-nums;
-}
-.duo > span:last-child b, .case > b:not([class]) { color: var(--text); }
+.solde { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin: 2px 0 14px; border-radius: 12px; color: var(--muted); font-size: 13.5px; text-decoration: none; }
+.solde:hover { background: var(--tint-2); }
+.solde b { font-size: 32px; line-height: 1.15; font-weight: 700; letter-spacing: -0.035em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.case > b { display: block; margin-top: 2px; font-size: 24px; line-height: 1.25; font-weight: 700; letter-spacing: -0.03em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.case > b:not([class]) { color: var(--text); }
 .sous { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; margin: 10px 0 14px; font-size: 13.5px; color: var(--muted); }
 
 /* En ligne dans la phrase : la cible s'étend au-delà du texte sans l'écarter. */
@@ -82,13 +89,16 @@
 .aJour:hover { text-decoration: underline; }
 
 /* ---------- cette semaine ---------- */
-.semaine { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 4px 0 18px; padding: 0; list-style: none; }
+.semaine { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 4px 0 8px; padding: 0; list-style: none; }
+.bref { margin: 0 0 12px; font-size: 13.5px; color: var(--muted); }
+.bref b { font-weight: 600; color: var(--text); }
 .semaine li { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .jour { margin-bottom: 2px; font-family: var(--mono); font-size: 12px; white-space: nowrap; color: var(--muted-2); }
+.place .jour { margin: 0; font-family: inherit; font-size: 13px; color: inherit; }
 .aujourdhui .jour { color: var(--text); font-weight: 600; }
 .passe { opacity: 0.55; }
 .place {
-  flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 52px; min-width: 0; padding: 6px 4px;
+  flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 34px; min-width: 0; padding: 6px 4px;
   border-radius: 12px; font-size: 12.5px; font-weight: 600; line-height: 1.2; text-align: center;
 }
 /* Trois lignes, puis l'ellipse : le nom entier est au survol et dans le planning. */
@@ -119,27 +129,26 @@
 .nomCase { display: block; font-size: 13.5px; color: var(--muted); }
 .case small { display: block; margin-top: 6px; font-size: 13px; line-height: 1.5; color: var(--muted); }
 .barreSeuil { height: 8px; margin: 8px 0 6px; }
-.partsSeuil { display: flex; gap: 14px; margin-bottom: 4px; }
+.teteSeuil, .partsSeuil { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; font-size: 13px; color: var(--muted); }
 .partsSeuil b { font-weight: 600; color: var(--text); }
 .depasse { margin-top: 14px; }
 
 @media (min-width: 761px) {
-  .grand { font-size: 76px; }
-  .duo b, .case > b { font-size: 26px; }
+  .grand { font-size: 64px; }
+  .case > b { font-size: 26px; }
   .semaine { gap: 8px; }
   .place { font-size: 13px; padding: 6px; }
-  .verser { width: 100%; margin-top: auto; }
-  .trois { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .trois { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr); }
   .case { padding: 0 24px; border-top: 0; }
   .case + .case { border-left: 1px solid var(--line); }
   .case:first-child { padding-left: 0; }
   .case:last-child { padding-right: 0; }
 }
-/* 76 px demandent 420 px de carte : deux colonnes serrées n'en ont pas autant. */
-@media (min-width: 901px) and (max-width: 1180px) { .grand { font-size: 60px; } }
+/* 64 px et le bouton demandent 420 px de carte : deux colonnes serrées n'en ont pas autant. */
+@media (min-width: 901px) and (max-width: 1180px) { .grand { font-size: 52px; } }
 
-.ouvre:focus-visible, .verser:focus-visible, .secondaire:focus-visible, .geste:focus-visible, .court:focus-visible,
-.duo:focus-visible, .case:focus-visible, .repli > summary:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.ouvre:focus-visible, .verser:focus-visible, .secondaire:focus-visible, .geste:focus-visible,
+.solde:focus-visible, .case:focus-visible, .repli > summary:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 
 @media print { .verser, .secondaire, .geste { display: none; } }
 

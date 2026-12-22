@@ -232,6 +232,7 @@ function sujetDeLObligation(o: Obligation, aujourdhui: DateISO): EntreeATraiter[
   const etape = [o.declaration, o.paiement, o.formalite].find(demandeUnGeste) ?? etapePrincipale(o);
   const gravite: Gravite = etape.etat === 'en_retard' ? 'retard' : 'a_faire';
   const date = etape.limite.statut === 'refuse' ? null : etape.limite.valeur;
+  const dues = o.saisies.filter((e) => e.payeeLe === null);
   return {
     id: o.id,
     intitule: o.libelle,
@@ -239,6 +240,7 @@ function sujetDeLObligation(o: Obligation, aujourdhui: DateISO): EntreeATraiter[
     gravite,
     ecran: 'obligations',
     ...(o.montant === null || o.montant.statut === 'refuse' ? {} : { montant: o.montant.valeur }),
+    ...(dues.length === 1 && dues[0] !== undefined ? { echeance: dues[0].id } : {}),
     action: actionDe(o),
     // Le jour qui manque se dit : « indique ton nom », « fin mai ».
     contexte: etape.limite.statut === 'refuse' ? `${etape.limite.motif} ${o.detail}`.trim() : o.detail,

@@ -2376,3 +2376,16 @@ Captures Calme, 1 440 et 390 px, relues, détails ouverts ; scènes : 30 novembr
 | Écran | Ce qui change à l'écran | Maquette |
 |---|---|---|
 | Analyse, pied de « Où vont tes X € encaissés » | L'écart d'un paiement déjà soldé se dit après le reste, au lieu d'y être compté | Écart avec `analyse-propositions.html`, qui dessinait un seul nombre |
+
+## 22/12 — Pilote, deuxième dessin
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Pilote, bureau | Deux colonnes qui descendent chacune à son rythme : à gauche ce qui reste à te verser puis Ton compte, à droite À faire puis Cette semaine ; Ton année dessous | `pilote-v2-bureau-facture-recue.png` |
+| Pilote › Encore à te verser | Le chiffre de tête est celui du bouton ; la part entière est sur la barre, en morceaux (déjà versé, avoir, dépenses, à laisser, ce qui reste) | idem ; écart voulu : « provisionné », le dessin écrivait « à garder », deuxième nom pour la même notion |
+| Pilote, rien reçu dans le mois | La part du prochain paiement, « ≈ », et le reste du mois d'avant | `pilote-v2-bureau-facture-attendue.png` |
+| Pilote › À faire | Trois groupes comptés, en retard, à faire, à trancher ; l'état en titre, le montant dans sa colonne, le verbe en texte ; plus de cadre gris | idem ; écart voulu : cinq questions au 15/12, le dessin en montrait quatre, pour compter comme la Trésorerie |
+| Pilote, 390 px | Les retards dépliés, le reste en une ligne qui s'ouvre, puis Répondre | `pilote-v2-telephone.png` ; écarts voulus : « rien reçu en décembre » et la première question restent écrits |
+
+Comparé fonction par fonction avec la page précédente avant de coder : rien ne part. Remis dans le dessin, qui les oubliait : relevé à mettre à jour, dépenses du mois et « à laisser », demi-journées, congés, fériés et lieu, montant prévu face au seuil, alertes d'année précédente, paiements en retard.
+Captures relues, 1 440 et 390 px : facture reçue, facture attendue, compte trop bas, dépenses, rien du tout.
