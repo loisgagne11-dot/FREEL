@@ -149,45 +149,48 @@ const VUES = [
      capture d'écran, et c'est justement là que les défauts se logent. */
   { hash: '#/activite', nom: 'activite-compte-rendu', handoff: 'outils-cra', ouvrir: ['Compte rendu'] },
   /* L'Analyse en trois onglets (lot 85) : sa référence est la planche
-     `direction/analyse-trois-sections.html`. Chaque onglet a son adresse, et
+     `direction/analyse-propositions.html` (22/12). Chaque onglet a son adresse, et
      chaque ligne ouvre un volet : un détail qui ne s'ouvre qu'au clic
      n'apparaît sur aucune autre capture. `recharger` : la même adresse ne
      recharge rien, et le volet de la vue d'avant, resté ouvert, recouvrait la
      ligne à toucher. */
-  { hash: '#/activite/analyse', nom: 'activite-analyse', handoff: 'argent-performance', attendre: 'h2:has-text("Bénéfice")' },
+  { hash: '#/activite/analyse', nom: 'activite-analyse', handoff: 'argent-performance', attendre: 'h3:has-text("Où vont tes")' },
   { hash: '#/activite/analyse/versements', nom: 'activite-analyse-versements', recharger: true, attendre: 'h2:has-text("Ce qui entre et ce qui sort")' },
   { hash: '#/activite/analyse/versements', nom: 'activite-analyse-balance-cumulee', recharger: true,
-    avantDOuvrir: 'h2:has-text("Ce qui entre et ce qui sort")', ouvrir: ['Cumulé'], attendre: 'text=Balance depuis' },
-  { hash: '#/activite/analyse/journees', nom: 'activite-analyse-journees', recharger: true, attendre: 'h2:has-text("Chiffre d’affaires")' },
+    avantDOuvrir: 'h2:has-text("Ce qui entre et ce qui sort")', ouvrir: ['Cumulé'], attendre: 'dt:has-text("Depuis ")' },
+  { hash: '#/activite/analyse/journees', nom: 'activite-analyse-journees', recharger: true, attendre: 'h2:has-text("en k€")' },
   { hash: '#/activite/analyse/journees', nom: 'activite-analyse-journees-realise', recharger: true,
-    avantDOuvrir: 'h2:has-text("Chiffre d’affaires")', ouvrir: ['Réalisé'], attendre: 'dt:has-text("Réalisé")' },
+    avantDOuvrir: 'h2:has-text("en k€")', ouvrir: ['Réalisé'], attendre: 'button[aria-pressed="true"]:has-text("Réalisé")' },
   ...[
-    ['cotisations', '', 'Cotisations et CFP', 'table'], ['depenses', '', 'Dépenses et CFE', 'li'],
+    ['depenses', '', 'Dépenses', 'li'],
     /* Lot 77 (décision 38) : le bénéfice en équation — les charges, le bénéfice
        avant impôt, l'impôt sur le revenu, ce qui reste. */
-    ['benefice', '', 'Bénéfice après impôt', 'dl'], ['projete', '', 'Projeté au 31 décembre', 'dl'],
-    ['flux', '/versements', 'Ce qui entre et ce qui sort', 'dl'], ['disponible', '/versements', 'Disponible', 'svg'],
-    ['seuil', '/journees', 'Marge sous le seuil', 'dl, ul'], ['tjm', '/journees', 'TJM net', 'table, li'],
-    ['besoin', '/journees', 'Jours à travailler', 'svg'], ['clients', '/journees', 'Part du premier client', 'li']
+    ['benefice', '', 'À toi, après impôt', 'dl'],
+    ['disponible', '/versements', 'À toi sur ton compte', 'svg'], ['encaisser', '/versements', 'À encaisser', 'dl'],
+    ['seuil', '/journees', 'Avant le seuil de CA', 'dl, ul'], ['tjm', '/journees', 'Sur une journée', 'table, li'],
+    ['clients', '/journees', 'Ton premier client', 'li']
   ].map(([nom, onglet, ligne, attendu]) => ({
     hash: `#/activite/analyse${onglet}`, nom: `activite-analyse-${nom}`, recharger: true,
     avantDOuvrir: `button:has-text("${ligne}")`, ouvrir: [ligne], attendre: `[role="dialog"] :is(${attendu})`, cadre: true
   })),
-  /* Impôts et cotisations (lot 91) : « Cotisations et CFP » est aussi une ligne
-     de l'anneau, au-dessus : on vise la carte par « sur », qu'elle seule porte. La
-     démonstration est au versement libératoire, et son nom y est plus long. */
-  { hash: '#/activite/analyse', nom: 'activite-analyse-charges-cotisations', recharger: true, attendre: 'h2:has-text("Impôts et cotisations")',
-    clic: 'button[aria-haspopup="dialog"]:has-text("Cotisations"):has-text("sur ")', apres: '[role="dialog"] table', cadre: true },
-  { hash: '#/activite/analyse', nom: 'activite-analyse-charges-suite', recharger: true, attendre: 'h2:has-text("Impôts et cotisations")',
-    clic: 'button[aria-haspopup="dialog"]:has-text("ici le 31 décembre")', apres: '[role="dialog"] table', cadre: true },
+  /* Leur nom commence par un nombre ou un article : on les vise par leur texte. */
+  { hash: '#/activite/analyse', nom: 'activite-analyse-projete', recharger: true, attendre: 'h3:has-text("Où vont tes")',
+    clic: 'button[aria-label*="projeté au 31 décembre"]', apres: '[role="dialog"] dl', cadre: true },
+  { hash: '#/activite/analyse/journees', nom: 'activite-analyse-besoin', recharger: true, attendre: 'button:has-text("par mois suffi")',
+    clic: 'button:has-text("par mois suffi")', apres: '[role="dialog"] svg', cadre: true },
+  /* Une part ouvre d'abord ce qui en est payé, puis « comment c'est calculé ». */
+  { hash: '#/activite/analyse', nom: 'activite-analyse-charges-cotisations', recharger: true, attendre: 'h3:has-text("Où vont tes")',
+    clic: 'button[aria-haspopup="dialog"]:has-text("Cotisations")', apres: '[role="dialog"] table', cadre: true },
+  { hash: '#/activite/analyse', nom: 'activite-analyse-charges-suite', recharger: true, attendre: 'h3:has-text("Où vont tes")',
+    clic: 'button[aria-haspopup="dialog"]:has-text("ici le 31 déc")', apres: '[role="dialog"] table', cadre: true },
   /* Le détail d'un mois (lot 70, T2) : mai, que le relevé de la démonstration
      couvre — son versable en équation, ses versements, ses débits à trancher. */
-  { hash: '#/activite/analyse/versements', nom: 'activite-analyse-un-mois', recharger: true, attendre: 'h2:has-text("Versable et versé")',
+  { hash: '#/activite/analyse/versements', nom: 'activite-analyse-un-mois', recharger: true, attendre: 'h2:has-text("Ce que tu pouvais te verser")',
     clic: 'button[aria-haspopup="dialog"]:has-text("mai :")', apres: '[role="dialog"]' },
   /* Le rapport de synthèse (lot 66, planche `rapport-synthese.html`) : sa
      fenêtre de période, qui ne s'ouvre qu'au clic sur « Rapport PDF ». */
   { hash: '#/activite/analyse', nom: 'activite-analyse-rapport', recharger: true,
-    avantDOuvrir: 'h2:has-text("Bénéfice")', ouvrir: ['Rapport PDF'],
+    avantDOuvrir: 'h2:has-text("Il te reste")', ouvrir: ['Rapport PDF'],
     attendre: '[role="dialog"] select', cadre: true },
   /* APRÈS l'Analyse, et pas juste après l'onglet Compte rendu : cliquer
      l'onglet écrit déjà `#/activite/compte-rendu`, et une adresse identique

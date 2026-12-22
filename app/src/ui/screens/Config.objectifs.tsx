@@ -44,7 +44,7 @@ export function Objectifs() {
           c'est cinq semaines, « 5 semaines » seul ne dit pas ce qu'on retire. */}
       <Ligne id="repos" libelle="Jours de repos" chiffre valeur={`${formaterJours(joursDeReposParAn)} jours ouvrés`}
         detail={`soit ${formaterJours(joursDeReposParAn / 5)} semaines`}
-        aide="Tes congés posés s’en décomptent, ils ne s’y ajoutent pas. Ils fixent l’objectif en jours du Pilote et ton TJM plancher.">
+        aide="Tes congés posés s’en décomptent, ils ne s’y ajoutent pas. Ils fixent l’objectif en jours du Pilote, ton TJM plancher et le CA prévu de l’Analyse.">
         <input aria-label="Jours de repos sur l’année" type="number" inputMode="numeric" step="1" min="0" max="261"
           value={joursDeReposParAn}
           onChange={(e) => definirRepos(e.target.value === '' ? Number.NaN : Number(e.target.value))} />

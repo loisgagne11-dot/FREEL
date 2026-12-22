@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import type { Mois } from '../../domain/types';
+import { type Mois, euros } from '../../domain/types';
+import type { BeneficeNet } from '../../state/selecteurs.analyse';
 import { Info } from '../components/Info';
 import o from './Activite.analyse.onglets.module.css';
 
@@ -9,10 +10,10 @@ import o from './Activite.analyse.onglets.module.css';
  * qui s'ouvre, le choix « Par mois / Cumulé ».
  */
 
-/** Ce que le volet peut montrer. Un mois ouvre ses versements ; `flux` peut viser un mois. */
+/** Ce que le volet peut montrer. Un mois ouvre ses versements. */
 export type CleVolet =
-  | 'benefice' | 'impot' | 'urssaf' | 'achats' | 'journee' | 'projete' | 'n1'
-  | 'flux' | 'dispo' | 'encaisser' | 'seuil' | 'prevu' | 'tjm' | 'besoin' | 'clients' | 'versements';
+  | 'benefice' | 'impot' | 'urssaf' | 'depenses' | 'cfe' | 'journee' | 'projete' | 'n1'
+  | 'dispo' | 'encaisser' | 'seuil' | 'prevu' | 'tjm' | 'besoin' | 'clients' | 'versements';
 export interface VoletOuvert { readonly cle: CleVolet; readonly mois?: Mois }
 export type Ouvrir = (cle: CleVolet, mois?: Mois) => void;
 
@@ -56,8 +57,8 @@ export function Legende({ series }: { readonly series: readonly { readonly nom: 
   );
 }
 
-/** Le hachuré ambre des légendes, celui du motif SVG (`Hachures`). */
-export const HACHURE = 'repeating-linear-gradient(45deg, var(--amber) 0 2px, var(--amber-soft) 2px 5px)';
+/** Le hachuré rouge des légendes, celui du motif SVG (`Hachures`). */
+export const HACHURE = 'repeating-linear-gradient(45deg, var(--red) 0 2px, var(--red-soft) 2px 5px)';
 
 export function Hachures({ id }: { readonly id: string }) {
   return (
@@ -107,4 +108,43 @@ export function enK(v: number, etroit = false): string {
   const signe = v < 0 && dixiemes > 0 ? '−' : '';
   if (etroit && dixiemes >= 100) return `${signe}${Math.round(dixiemes / 10)}`;
   return `${signe}${(dixiemes / 10).toFixed(1).replace('.', ',')}`;
+}
+
+/* ── Les parts de l'encaissé : l'anneau et la liste lisent les mêmes ────── */
+
+export type ClePart = 'benefice' | 'impot' | 'urssaf' | 'depenses' | 'cfe';
+export interface Part {
+  readonly cle: ClePart;
+  readonly nom: string;
+  readonly montant: number | null;
+  readonly fond: string;
+  readonly arc: string | undefined;
+}
+/** Ce qui est versé, et sur combien de mois on le sait : `null` quand on les connaît tous. */
+export interface Verse { readonly montant: number; readonly surMois: number | null }
+
+/**
+ * Les parts de l'encaissé. Ce qui te reste d'abord, c'est le sujet de la carte ;
+ * puis de la plus grande à la plus petite (règle du propriétaire, 22/12). Une
+ * part non calculée ferme la marche ; une CFE sans avis ne vaut pas « 0 € ».
+ */
+export function partsDe(b: BeneficeNet): readonly Part[] {
+  const c = b.composition;
+  const retraits: readonly Part[] = [
+    { cle: 'impot', nom: 'Impôt sur le revenu', montant: c.impot, fond: 'var(--c-impot)', arc: o.arcImpot },
+    // À l'euro où le volet les écrit : 2 908 et 45 € y font 2 953 €, pas 2 954.
+    { cle: 'urssaf', nom: 'Cotisations et CFP', montant: euros(Math.round(c.cotisations) + Math.round(c.formation)), fond: 'var(--c-urssaf)', arc: o.arcUrssaf },
+    { cle: 'depenses', nom: 'Dépenses', montant: c.depenses, fond: 'var(--muted-2)', arc: o.arcAchats },
+    { cle: 'cfe', nom: 'CFE', montant: c.cfe, fond: 'var(--c-cfe)', arc: o.arcCfe }
+  ];
+  return [
+    { cle: 'benefice', nom: c.impot === null ? 'À toi, avant impôt' : 'À toi, après impôt', montant: c.benefice, fond: 'var(--green)', arc: o.arcVert },
+    ...[...retraits].sort((x, y) => (y.montant ?? -1) - (x.montant ?? -1))
+  ];
+}
+
+/** « 23 % », « < 1 % » : une CFE à « 0 % » se lisait comme gratuite. */
+export function partEntiere(v: number, total: number): string {
+  const p = Math.round((v / total) * 100);
+  return p === 0 && v > 0 ? '< 1 %' : `${p} %`;
 }
