@@ -2279,7 +2279,7 @@ Notes pour le prochain contrôleur : la scène `tvaFixee` (et `declarerRefus`) t
 | Écran | Ce qui change à l'écran | Maquette |
 |---|---|---|
 | Factures, Trésorerie, Obligations, Achats, Simulateurs, Réglages, Synthèse, et Activité hors Analyse | L'explication de l'écran, de la carte ou du champ passe derrière un « i » ; chiffres, états, alertes et gestes restent | Règle « Le texte derrière un « i » » de `DIRECTION-VISUELLE.md`, demandée pour tous les écrans ; écart : un « i » par champ dans un formulaire |
-| Pilote | Rien : il attend sa planche (#436) | — |
+| Pilote | Rien dans ce lot : ses « i » sont arrivés au lot 87, avec sa refonte (#436) | — |
 
 ## 22/12 — Lot 87, le Pilote, un seul montant à te verser
 
@@ -2298,7 +2298,7 @@ Captures Calme et Nuit, 1 440 et 390 px, relues ; scènes : compte trop bas, dé
 
 | Écran | Ce qui change à l'écran | Maquette |
 |---|---|---|
-| Pilote › À faire | Un groupe « Ton relevé » : le nombre de questions, trois lignes au plus avec leur montant, « Répondre » vers le relevé. Au téléphone, une ligne sous les deux urgences. Rien quand tout est rapproché | `pilote-releve-a-trancher.html` (validée le 22/12) ; écart : les centimes sont toujours écrits, comme au relevé |
+| Pilote › À faire | Un groupe « Ton relevé » : le nombre de questions, trois lignes au plus avec leur montant, « Répondre » vers les questions de la Trésorerie. Au téléphone, une ligne sous les deux urgences. Rien quand tout est rapproché | `pilote-releve-a-trancher.html` (validée le 22/12) ; écart : les centimes sont toujours écrits, comme au relevé |
 | Pilote, barres et soustractions | Du plus grand montant au plus petit, demandé pour tous les écrans | — |
 
 ## 22/12 — Lot 89, Obligations, ce qu'il y a à faire et quand
@@ -2324,3 +2324,11 @@ Captures Calme et Nuit, 1 440 et 390 px, relues ; scènes : trimestre déclaré,
 | Obligations › dossier de TVA | Une phrase de plus : depuis quand la TVA est due, et pourquoi | — |
 
 Captures Calme et Nuit, 1 440 et 390 px, relues.
+
+## 22/12 — Lot 91, impôts et cotisations de l'année
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Activité › Analyse › Ce qu'il te reste | Une seconde carte, « Impôts et cotisations » : le total payé sur prévu, puis une barre par charge à la même échelle (payé, en retard, reste) et son état en toutes lettres. Chaque ligne ouvre un volet, paiement par paiement, avec le geste qui règle le point | `analyse-prevu-paye.html` ; écart voulu : la planche montrait un second virement d'impôt de 600 €, inventé, que le jeu d'essai n'a pas |
+| Volet « D'ici le 31 décembre » | Ce que les encaissements attendus ajouteront à provisionner, part par part | idem |
+| L'anneau du bénéfice | Les parts suivent la règle du plus grand au plus petit | Demande du 22/12 |

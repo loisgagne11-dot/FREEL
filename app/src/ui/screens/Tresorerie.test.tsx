@@ -98,6 +98,16 @@ describe('le compte, à l’instant', () => {
     appliquerConfidentialite(false);
   });
 
+  /* Le « Répondre » du Pilote ouvrait le relevé entier : l'import d'abord, les questions dessous. */
+  it('ouvre les questions seules sur `#/tresorerie/questions`, puis rend l’adresse de l’écran', async () => {
+    window.location.hash = '#/tresorerie/questions';
+    render(<Tresorerie />);
+    const d = await screen.findByRole('dialog', { name: 'Ton relevé' }, LONG);
+    expect(within(d).getAllByRole('button', { name: 'Autre chose' })).toHaveLength(questionsDuReleve(useFaits.getState().faits).length);
+    expect(screen.queryByRole('dialog', { name: 'Relevé bancaire' })).toBeNull();
+    await vi.waitFor(() => expect(window.location.hash).toBe('#/tresorerie'));
+  });
+
   it('les questions du relevé sont celles du Pilote, et se tranchent ici', async () => {
     render(<Tresorerie />);
     const compte = await screen.findByRole('region', { name: 'Sur ton compte' }, LONG);

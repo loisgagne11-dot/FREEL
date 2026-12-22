@@ -295,10 +295,10 @@ export function soldeDeTvaDe(faits: Faits): number {
  * exclu (TVA due par le preneur, CGI 283-2). Le geste qui la fixe sur la
  * facture vient au lot 69 bis ; il donnera une TVA connue, qui sortira d'ici.
  */
-function tvaSupposeeDesEncaissementsSansTva(faits: Faits): number {
+export function tvaSupposeeDesEncaissementsSansTva(faits: Faits, annee?: number): number {
   const due = tvaDueNonPortee(faits);
   return faits.recettes
-    .filter((r) => r.encaisseeLe !== null && due(r))
+    .filter((r) => r.encaisseeLe !== null && (annee === undefined || r.encaisseeLe.startsWith(String(annee))) && due(r))
     .reduce<number>((t, r) => t + r.montant * TAUX_TVA_NORMAL.taux / (1 + TAUX_TVA_NORMAL.taux), 0);
 }
 

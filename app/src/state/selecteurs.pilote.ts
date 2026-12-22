@@ -52,7 +52,7 @@ import { encaissementsAttendusDeLAnnee } from './selecteurs.pipeline';
  * Le montant réellement débité l'emporte quand il diffère de celui appelé :
  * c'est lui qui est sorti du compte.
  */
-function acomptesPasDeLAnnee(faits: Faits, annee: number): Euros {
+export function acomptesPasDeLAnnee(faits: Faits, annee: number): Euros {
   // Réglé depuis le compte personnel : ce qui est déjà parti pour l'impôt est
   // ce qui a été VIRÉ, pas ce qui a été prélevé — les acomptes l'ont été avec
   // cet argent-là. Retrancher les deux comptait la même somme deux fois.
