@@ -4,7 +4,8 @@ import { dateISO, euros } from '../domain/types';
 import type { Echeance } from '../domain/calculs/provisions';
 import { type Faits, faitsVides } from './schema';
 import { provisionIrDe, soldeImpotPrecedentDe } from './selecteurs.pilote';
-import { repartitionImpotDe, soldeImpotPrevuDe } from './selecteurs.impotCalendrier';
+import { chargerJeu, faitsAu, le } from '../test/jeu-d-essai';
+import { impotAProvisionnerDe, repartitionImpotDe, soldeImpotPrevuDe } from './selecteurs.impotCalendrier';
 
 /* Un foyer d'une part, sans autre revenu. Valeurs fictives. */
 const recette = (id: string, montant: number, le: string) => ({
@@ -82,5 +83,49 @@ describe('la provision de l’année, mois par mois', () => {
 
   it('se tait quand la provision ne se calcule pas', () => {
     expect(repartitionImpotDe(foyer({ partsFiscales: null }), octobre)).toBeNull();
+  });
+});
+
+/* La planche `pilote-un-montant.html` : 600 € d'impôt compris dans le virement du 27 novembre. */
+describe('« impôt à provisionner », au Pilote', () => {
+  const LE_30 = le(2026, 11, 30);
+  const jeu = faitsAu(chargerJeu(), LE_30);
+  const avecVirement: Faits = {
+    ...jeu,
+    mouvementsBancaires: jeu.mouvementsBancaires.map((m) => (m.id === 'mv-remuneration-2026-11'
+      ? { ...m, impot: { montant: euros(600), exercice: 2026 } } : m)) as Faits['mouvementsBancaires']
+  };
+
+  it('retombe sur la planche : depuis janvier, puis dont novembre', () => {
+    const i = impotAProvisionnerDe(avecVirement, LE_30);
+    expect(i).toMatchObject({ annee: 2026, encaisse: 72_480 });
+    expect([i?.impot, i?.reste].map((x) => Math.round(x ?? 0))).toEqual([10_265, 9_215]);
+    expect(Math.round(i?.mois.impot ?? 0)).toBe(807);
+  });
+
+  // La note disait « les 0 € comprennent 600 € d'acomptes pas encore prélevés ».
+  it('l’acompte qu’un virement finance n’est plus « appelé, pas encore prélevé »', () => {
+    const appele = { ...jeu.echeances.find((e) => e.id === 'ech-impot-acompte-11')!, id: 'appele', payeeLe: null, montantPaye: null, echeanceLe: dateISO('2026-12-15') };
+    const avant = repartitionImpotDe({ ...jeu, echeances: [...jeu.echeances, appele] }, LE_30)?.appelesNonPreleves ?? 0;
+    expect(avant).toBeGreaterThan(0);
+    expect(repartitionImpotDe({ ...avecVirement, echeances: [...jeu.echeances, appele] }, LE_30)?.appelesNonPreleves).toBe(0);
+  });
+
+  // Un virement et l'acompte qu'il finance : une seule sortie d'argent.
+  it('un virement pour l’impôt compte comme prélevé, et l’acompte qu’il finance ne compte pas deux fois', () => {
+    const paye = { ...jeu.echeances.find((e) => e.id === 'ech-impot-acompte-11')!, id: 'perso', payeeLe: dateISO('2026-11-28'), echeanceLe: dateISO('2026-11-28') };
+    const i = impotAProvisionnerDe({ ...avecVirement, echeances: [...avecVirement.echeances, paye] }, LE_30);
+    const sansLui = impotAProvisionnerDe(avecVirement, LE_30);
+    expect(i?.preleve).toBe(sansLui?.preleve);
+  });
+
+  it('garde le même reste que le dû du compte', () => {
+    const p = provisionIrDe(avecVirement, LE_30);
+    if (p === null || p.statut === 'refuse') throw new Error('provision attendue');
+    expect(impotAProvisionnerDe(avecVirement, LE_30)?.reste).toBeCloseTo(p.valeur.resteAProvisionner, 2);
+  });
+
+  it('rien à provisionner à part sous versement libératoire', () => {
+    expect(impotAProvisionnerDe({ ...jeu, entreprise: { ...jeu.entreprise, versementLiberatoire: true, historiqueVl: [] } }, LE_30)).toBeNull();
   });
 });

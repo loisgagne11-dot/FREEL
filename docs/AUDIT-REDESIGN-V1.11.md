@@ -2274,3 +2274,16 @@ Notes pour le prochain contrôleur : la scène `tvaFixee` (et `declarerRefus`) t
 |---|---|---|
 | Factures, Trésorerie, Obligations, Achats, Simulateurs, Réglages, Synthèse, et Activité hors Analyse | L'explication de l'écran, de la carte ou du champ passe derrière un « i » ; chiffres, états, alertes et gestes restent | Règle « Le texte derrière un « i » » de `DIRECTION-VISUELLE.md`, demandée pour tous les écrans ; écart : un « i » par champ dans un formulaire |
 | Pilote | Rien : il attend sa planche (#436) | — |
+
+## 22/12 — Lot 87, le Pilote, un seul montant à te verser
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Pilote, bureau | Cinq cartes : à toi sur la facture reçue et À faire en tête, puis Ton compte et Cette semaine, puis Ton année sur toute la largeur. Le tenable et « tu peux te verser jusqu'à » ne sont plus en tête ; la courbe à douze mois part (elle est à la Trésorerie) | `pilote-un-montant.html` ; écart : 1 € d'arrondi sur l'avoir et l'encore versable |
+| Pilote, 390 px | Une page d'environ un écran : le montant, les deux sujets les plus urgents, trois lignes qui s'ouvrent. La Synthèse passe de l'en-tête à « Ton année » | idem ; écart voulu, pour la longueur demandée |
+| Pilote › Avant le 31 décembre | Une ligne d'« À faire », la liste dans un volet | idem |
+| Pilote › Ton année | Trois cases qui s'ouvrent ; la barre du seuil porte ses pourcentages et dit si la prévision dépasse | idem |
+| Pilote › Cette semaine, volet du téléphone | Une ligne par jour, les noms entiers | **écart** : la planche dessinait cinq colonnes, qui coupaient les noms (déjà relevé au lot 75) |
+| Activité › compte rendu | S'ouvre sur le mois demandé par l'adresse | — |
+
+Captures Calme et Nuit, 1 440 et 390 px, relues ; scènes : compte trop bas, dépassement, plusieurs factures, fin d'année.

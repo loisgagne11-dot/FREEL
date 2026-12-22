@@ -1,11 +1,12 @@
 /** @vitest-environment jsdom */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { dateISO, euros } from '../../domain/types';
 import { type Faits, type Mission, type Recette, faitsVides } from '../../state/schema';
+import { dateDuJour } from '../../state/selecteurs';
 import { useFaits } from '../../state/store';
-import { CaseSemaine } from './Pilote.semaine';
+import { CarteSemaine, moisACloturer, semaineEnBref } from './Pilote.semaine';
 
 /* Valeurs et noms fictifs. Mercredi 10 juin 2026. */
 afterEach(() => { cleanup(); vi.useRealTimers(); });
@@ -36,7 +37,9 @@ function semer(m: Partial<Faits>): void {
   useFaits.setState({ faits: { ...faitsVides(), ...m } });
 }
 
-describe('la case « Cette semaine »', () => {
+const CaseSemaine = () => <CarteSemaine aujourdhui={dateDuJour()} onOuvrir={() => {}} />;
+
+describe('la carte « Cette semaine »', () => {
   it('range la semaine : un client par jour, la demi-journée, le jour libre, aujourd’hui', () => {
     semer({ missions: [mission('Studio Alpha', { lun: 1, mar: 1, mer: 1 }), mission('Atelier Beta', { jeu: 0.5 })] });
     render(<CaseSemaine />);
@@ -45,16 +48,35 @@ describe('la case « Cette semaine »', () => {
       'lun. 8Studio Alpha', 'mar. 9Studio Alpha', 'mer. 10Studio Alpha', 'jeu. 11Atelier Beta½ j', 'ven. 12libre'
     ]);
     expect(jours[2]?.getAttribute('aria-current')).toBe('date');
-    expect(screen.getByText('Du lundi 8 au vendredi 12 juin')).toBeTruthy();
   });
 
-  it('dit ce qui doit arriver sur le compte : les échéances de la semaine, pas les retards', () => {
-    semer({ recettes: [recette({}), recette({ id: 'r2', numero: 'F-2026-009', echeanceLe: dateISO('2026-05-30') })] });
+  // TVA comprise : ce qui arrivera sur le compte. Un retard n'a plus de date à annoncer.
+  it('dit le prochain paiement attendu, pas un retard', () => {
+    semer({ recettes: [recette({ tvaCollectee: euros(480) }), recette({ id: 'r2', numero: 'F-2026-009', echeanceLe: dateISO('2026-05-30') })] });
     render(<CaseSemaine />);
-    const section = screen.getByRole('region', { name: 'Cette semaine' });
-    expect(within(section).getByText(/Facture F-2026-014 · Atelier Beta/)).toBeTruthy();
-    expect(within(section).queryByText(/F-2026-009/)).toBeNull();
-    expect(within(section).getByText('Attendu sur le compte cette semaine').nextSibling?.textContent).toMatch(/2\s?400/);
+    expect(screen.getByRole('button', { name: /^Prochain paiement attendu/u }).textContent?.replace(/\s/gu, ' '))
+      .toMatch(/Atelier Beta, le 11 juin 2 880 €/u);
+  });
+
+  it('dit les retards quand il n’y a qu’eux', () => {
+    semer({ recettes: [recette({ echeanceLe: dateISO('2026-05-30') })] });
+    render(<CaseSemaine />);
+    expect(screen.getByRole('button', { name: /^Paiements en retard1 facture/u })).toBeTruthy();
+  });
+
+  /* Du 1ᵉʳ au 5, le compte rendu à remettre est celui du mois qui vient de finir :
+     le bouton ouvrait décembre le 3 décembre. */
+  it('le CRA et la clôture visent le mois à clôturer', () => {
+    expect(['2026-11-24', '2026-11-25', '2026-12-05', '2026-12-06'].map((d) => moisACloturer(dateISO(d))))
+      .toEqual([null, '2026-11', '2026-11', null]);
+    const lien = (jour: string): string | null => {
+      cleanup(); vi.setSystemTime(new Date(`${jour}T09:00:00`)); semer({}); render(<CaseSemaine />);
+      return screen.getByRole('link', { name: /^Générer le CRA/u }).getAttribute('href');
+    };
+    expect(lien('2026-12-03')).toBe('#/activite/compte-rendu-2026-11');
+    expect(screen.getByRole('button', { name: /^Clôturer novembre/u })).toBeTruthy();
+    expect(lien('2026-12-15')).toBe('#/activite/compte-rendu-2026-12');
+    expect(screen.queryByRole('button', { name: /^Clôturer/u })).toBeNull();
   });
 
   it('le week-end, montre la semaine qui vient et le dit', () => {
@@ -62,31 +84,20 @@ describe('la case « Cette semaine »', () => {
     semer({});
     render(<CaseSemaine />);
     expect(screen.getByRole('heading', { name: 'La semaine prochaine' })).toBeTruthy();
-    expect(screen.getByText('Du lundi 15 au vendredi 19 juin')).toBeTruthy();
+    expect(screen.getByText('lun. 15')).toBeTruthy();
   });
 });
 
-describe('au téléphone', () => {
-  afterEach(() => { vi.unstubAllGlobals(); });
-
-  /*
-   * Le téléphone gardait le DERNIER mot du nom : « Brasserie Vent d’Ouest »
-   * devenait « Ouest », qui ne désigne personne. Le nom entier passe.
-   *
-   * Et la semaine y est une LISTE (lot 75, audit du 19/12) : cinq colonnes de
-   * 60 px coupaient chaque nom. Une ligne par jour porte la date, que le
-   * téléphone taisait, et le lieu, comme au bureau.
-   */
-  it('passe en liste : une ligne par jour, date, nom entier et lieu', () => {
-    vi.stubGlobal('matchMedia', (q: string) => ({
-      matches: q.includes('max-width'), media: q,
-      addEventListener: () => undefined, removeEventListener: () => undefined
-    }));
-    semer({ missions: [mission('Brasserie Vent d’Ouest', { mer: 1 })] });
-    render(<CaseSemaine />);
-    const liste = screen.getAllByRole('list')[0] as HTMLElement;
-    expect(liste.className).toMatch(/liste/u);
-    const mercredi = within(liste).getAllByRole('listitem')[2] as HTMLElement;
-    expect(mercredi.textContent).toMatch(/^mer\. 10Brasserie Vent d’Ouest/u);
+describe('la semaine en une ligne, au téléphone', () => {
+  const bref = (m: Partial<Faits>) => semaineEnBref({ ...faitsVides(), ...m }, dateISO('2026-06-10'));
+  it('dit le client en entier, le seul jour libre, et les jours travaillés', () => {
+    expect(bref({ missions: [mission('Brasserie Vent d’Ouest', { lun: 1, mar: 1, mer: 1, jeu: 0.5 })] }))
+      .toEqual({ titre: 'Cette semaine', note: 'Brasserie Vent d’Ouest · vendredi libre', valeur: '3,5 jours' });
   });
+  // Une demi-journée posée laisse l'autre : « congé » tout court la disait prise.
+  it('dit une demi-journée de congé pour ce qu’elle est', () => {
+    expect(bref({ missions: [mission('Studio Alpha', { lun: 1, mar: 1, mer: 1, jeu: 1 })], conges: [{ date: dateISO('2026-06-12'), quotite: 0.5 }] }).note)
+      .toBe('Studio Alpha · vendredi congé ½ j');
+  });
+  it('dit une semaine vide', () => { expect(bref({}).note).toBe('aucune journée posée'); });
 });

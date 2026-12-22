@@ -1,0 +1,120 @@
+import { useMemo } from 'react';
+import { joursEntre } from '../../domain/dates';
+import type { DateISO } from '../../domain/types';
+import type { Faits } from '../../state/schema';
+import { impotAProvisionnerDe } from '../../state/selecteurs.impotCalendrier';
+import { type LigneDuDu, type TresorerieDouzeMois, tresorerieDouzeMois } from '../../state/selecteurs.tresorerie';
+import { useFaits } from '../../state/store';
+import { AlerteFoyerIncomplet } from '../components/FoyerAIncompleter';
+import { Montant } from '../components/Montant';
+import { eur } from '../format';
+import { moisEtAnnee, moisSeul } from './Tresorerie.lecture';
+import { BarreDesParts, Etat, Eur, Lien, type Ouvrir, type Part, Phrase, Porte, Titre, deMois, leJour } from './Pilote.pieces';
+import st from './Pilote.corps.module.css';
+import p from './Pilote.pieces.module.css';
+
+/*
+ * Un seul calcul des douze mois pour « Ton compte » et « À faire » : refait deux
+ * fois, il refaisait deux fois le planning de l'année.
+ */
+const memo = new WeakMap<Faits, TresorerieDouzeMois>();
+export function douzeMois(faits: Faits): TresorerieDouzeMois {
+  const connu = memo.get(faits);
+  if (connu !== undefined) return connu;
+  const t = tresorerieDouzeMois(faits, new Date());
+  memo.set(faits, t);
+  return t;
+}
+
+const RELEVE_A_JOUR_JOURS = 7;
+
+const PARTS_DU_DU: Readonly<Record<LigneDuDu['cle'], Pick<Part, 'nom' | 'teinte'>>> = {
+  impot: { nom: 'impôt', teinte: 'impot' }, urssaf: { nom: 'URSSAF', teinte: 'urssaf' },
+  tva: { nom: 'TVA', teinte: 'tva' }, cfe: { nom: 'CFE', teinte: 'cfe' }
+};
+const ORDRE: readonly LigneDuDu['cle'][] = ['impot', 'urssaf', 'tva', 'cfe'];
+
+/** L'état du compte en un signe et des mots — la ligne du téléphone et la carte disent le même. */
+export function EtatDuCompte({ t }: { readonly t: TresorerieDouzeMois }) {
+  const { dispo } = t.tresorerie;
+  if (dispo < 0) return <Etat ton="mauvais">le dû dépasse ton solde</Etat>;
+  if (t.foyerIncomplet !== null) return <Etat ton="attention">impôt non compté</Etat>;
+  if (t.reserve <= 0) return null;
+  return dispo >= t.reserve
+    ? <Etat ton="bon">sécurité tenue</Etat>
+    : <Etat ton="attention">sécurité entamée</Etat>;
+}
+
+/**
+ * « Ton compte » : ce qui est à toi, ce qui partira. Le découpage du solde et la
+ * projection sont dans Trésorerie : les deux chiffres et la dernière ligne y
+ * mènent, rien ne s'y redit. Seul l'impôt à provisionner s'ouvre ici.
+ */
+export function CarteCompte({ aujourdhui, onOuvrir, nue = false }: {
+  readonly aujourdhui: DateISO; readonly onOuvrir: Ouvrir; readonly nue?: boolean;
+}) {
+  const faits = useFaits((e) => e.faits);
+  const t = useMemo(() => douzeMois(faits), [faits]);
+  const impot = useMemo(() => impotAProvisionnerDe(faits), [faits]);
+  const { solde, dispo, provisions } = t.tresorerie;
+  const releve = faits.mouvementsBancaires.reduce<DateISO | null>((d, m) => (d === null || m.date > d ? m.date : d), null);
+  const ceMois = impot === null ? 0 : impot.mois.impot - impot.mois.preleve;
+  return (
+    <section className={nue ? p.nue : p.carte} aria-labelledby="ton-compte">
+      <Titre id="ton-compte" lien={<Lien href="#/tresorerie">Trésorerie</Lien>} info={(
+        <>
+          <Phrase><b>Dû</b>&nbsp;: ce qui est sur ton compte mais partira en impôt, URSSAF, TVA et CFE.</Phrase>
+          <Phrase>
+            <b>Disponible</b>&nbsp;: le solde moins le dû.
+            {t.reserve > 0 && <> Ta trésorerie de sécurité de <Montant>{eur(t.reserve)}</Montant> en fait partie.</>}
+          </Phrase>
+          {releve !== null && <Phrase><b>Solde</b>&nbsp;: d’après ton relevé du {leJour(releve, aujourdhui)} et ce que tu as noté depuis.</Phrase>}
+        </>
+      )}>Ton compte</Titre>
+      <a className={st.duo} href="#/tresorerie">
+        <span>Disponible<b className={dispo >= 0 ? p.bon : p.mauvais}><Eur m={dispo} /></b></span>{' '}
+        <span>Dû<b><Eur m={provisions} /></b></span>
+      </a>
+      {dispo >= 0 && (
+        <BarreDesParts tout="Ton solde" parts={[
+          { nom: 'disponible', teinte: 'toi', montant: dispo },
+          ...ORDRE.map((cle) => ({ ...PARTS_DU_DU[cle], montant: t.du.find((l) => l.cle === cle)?.montant ?? 0 }))
+        ]} />
+      )}
+      <p className={st.sous}>
+        <span>
+          Solde <Montant>{eur(solde)}</Montant>
+          {/* Au-delà d'une semaine, un relevé ne dit plus le solde d'aujourd'hui : l'audit l'a vu à 18 jours. */}
+          {releve !== null && joursEntre(releve, aujourdhui) > RELEVE_A_JOUR_JOURS
+            && <> · <a className={st.aJour} href="#/tresorerie/releve">relevé à mettre à jour</a></>}
+        </span><EtatDuCompte t={t} />
+      </p>
+      {t.foyerIncomplet !== null && <AlerteFoyerIncomplet manquants={t.foyerIncomplet} />}
+      {impot !== null && (
+        <Porte nom={`Impôt ${impot.annee} à provisionner`} valeur={<Eur m={impot.reste} />} onOuvrir={() => onOuvrir('impot')}
+          note={ceMois >= 0
+            ? <><Eur m={ceMois} signe /> en {moisSeul(impot.mois.mois)}</>
+            : <>part {deMois(moisSeul(impot.mois.mois))} déjà payée</>} />
+      )}
+      {t.foyerIncomplet === null && <LigneTenable t={t} besoin={faits.besoinMensuel} />}
+    </section>
+  );
+}
+
+/**
+ * « Te verser 3 000 € par mois : oui » — la réponse, pas la courbe : « je
+ * comprends rien à ce graph » (propriétaire, 22/12). La courbe est au clic.
+ */
+function LigneTenable({ t, besoin }: { readonly t: TresorerieDouzeMois; readonly besoin: number }) {
+  const limite = t.moisContraignant === null ? null : moisEtAnnee(t.moisContraignant);
+  if (besoin <= 0) {
+    return <Porte nom="Te verser chaque mois" note="avec tes missions signées" valeur={<Eur m={t.versementTenable} />} href="#/tresorerie" />;
+  }
+  const tient = t.versementTenable >= besoin;
+  return (
+    <Porte href="#/tresorerie" nom={<>Te verser <Montant>{eur(besoin)}</Montant> par mois</>}
+      note={tient ? 'avec tes missions signées'
+        : <><Montant>{eur(t.versementTenable)}</Montant> tenables avec tes missions signées{limite !== null && <>, à cause {deMois(limite)}</>}</>}
+      valeur={tient ? <Etat ton="bon">oui</Etat> : <Etat ton="attention">pas encore</Etat>} />
+  );
+}

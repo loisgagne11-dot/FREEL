@@ -24,6 +24,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { mkdir } from 'node:fs/promises';
+import { ouvrirFinDAnnee } from './ouvrir-fin-d-annee.mjs';
 
 const RACINE = new URL('../dist/', import.meta.url).pathname;
 const AVEC_CAPTURES = process.argv.includes('--captures');
@@ -84,7 +85,7 @@ const ECRANS = [
   { hash: '#/synthese/banque', nom: 'synthese-banque', attendre: 'h3:has-text("Années fiscales")' },
   // « Avant le 31 décembre » (lot 80) ne paraît qu'en décembre : lancé en mars,
   // ce contrôle ne l'aurait jamais mesurée. En dernier : il fige l'horloge.
-  { hash: '#/pilote', nom: 'pilote-fin-d-annee', attendre: '#fin-d-annee', jour: '2026-12-15T10:00:00' }
+  { hash: '#/pilote', nom: 'pilote-fin-d-annee', ouvrir: ouvrirFinDAnnee, jour: '2026-12-15T10:00:00' }
 ];
 
 /**
@@ -212,6 +213,7 @@ for (const taille of TAILLES) {
     // précédent monté en `display: none`. Un `h1` tout court se satisfait de ce
     // titre fantôme, puis expire en l'attendant visible.
     await page.waitForSelector('h1:visible', { timeout: 10000 });
+    if (ecran.ouvrir && !(await ecran.ouvrir(page))) throw new Error(`${ecran.nom} : rien ne s'est ouvert`);
     if (ecran.attendre) await page.waitForSelector(ecran.attendre, { state: 'visible', timeout: 10000 });
     // La barre du haut arrive à la demande, après l'écran : sans l'attendre, on
     // mesurerait une barre vide et le contrôle de ses boutons ne dirait rien.

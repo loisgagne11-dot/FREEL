@@ -6,8 +6,7 @@ import { dateISO, euros } from '../../domain/types';
 import { chargerJeu } from '../../test/jeu-d-essai';
 import type { Faits } from '../../state/schema';
 import { useFaits } from '../../state/store';
-import { Pilote } from './Pilote';
-import { CarteFinDAnnee } from './Pilote.finDAnnee';
+import { ListeFinDAnnee } from './Pilote.finDAnnee';
 
 /* La planche `fin-d-annee.html`, sur le jeu d'essai au 15 décembre 2026. */
 const jeu = chargerJeu();
@@ -23,12 +22,12 @@ const texteDe = (e: Element | null | undefined): string => (e?.textContent ?? ''
 /** Les quatre lignes, dans l'ordre : CFE, factures, PER, options. */
 function lignes(modif: Partial<Faits> = {}, entreprise: Partial<Faits['entreprise']> = {}): readonly string[] {
   useFaits.setState({ faits: { ...jeu, ...modif, entreprise: { ...jeu.entreprise, ...entreprise } } });
-  render(<CarteFinDAnnee />);
-  const carte = screen.getByRole('heading', { name: 'Avant le 31 décembre' }).closest('section') as HTMLElement;
+  render(<ListeFinDAnnee />);
+  const carte = screen.getByRole('list', { name: 'Avant le 31 décembre' });
   return within(carte).getAllByRole('listitem').map(texteDe);
 }
 
-describe('la carte « Avant le 31 décembre »', () => {
+describe('les points « Avant le 31 décembre »', () => {
   it('dit les quatre lignes de la planche', () => {
     const [cfe, factures, per, options] = lignes();
     expect(cfe).toMatch(/^CFE 2026.*pas encore payéeLe paiement est dans « À faire »/u);
@@ -42,7 +41,7 @@ describe('la carte « Avant le 31 décembre »', () => {
     expect(options).not.toMatch(/TVA/u);
   });
 
-  // « À faire » porte déjà son montant et « Payer », plus haut : la
+  // « À faire » porte déjà son montant et « Payer » : la
   // première planche la répétait.
   it('ne redit ni le montant ni le geste de la CFE', () => {
     const [cfe] = lignes();
@@ -96,24 +95,5 @@ describe('la carte « Avant le 31 décembre »', () => {
     expect(resumes[1]).toMatch(/7 200 € HT comptent pour 2026 si l’argent arrive d’ici le 31\. 1 800 € HT, attendus le 9 janvier, pour 2027\./u);
     expect(resumes[3]).toMatch(/Prochaine date : 20 mai 2027, le régime réel/u);
     expect(document.querySelectorAll('details[open]')).toHaveLength(0);
-  });
-});
-
-describe('au Pilote', () => {
-  const visible = async (jour: string): Promise<boolean> => {
-    vi.setSystemTime(new Date(`${jour}T09:00:00`));
-    useFaits.setState({ faits: jeu });
-    render(<Pilote />);
-    await screen.findByRole('heading', { name: 'Ton année' });
-    const oui = document.querySelector('#fin-d-annee') !== null;
-    cleanup();
-    return oui;
-  };
-
-  it('paraît du 1ᵉʳ au 31 décembre, et pas la veille ni le lendemain', async () => {
-    expect(await visible('2026-11-30')).toBe(false);
-    expect(await visible('2026-12-01')).toBe(true);
-    expect(await visible('2026-12-31')).toBe(true);
-    expect(await visible('2027-01-01')).toBe(false);
   });
 });
