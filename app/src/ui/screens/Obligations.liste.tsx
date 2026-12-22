@@ -1,68 +1,57 @@
 import type { DateISO } from '../../domain/types';
 import type { Obligation } from '../../domain/calculs/obligations';
 import { Montant } from '../components/Montant';
-import { eur } from '../format';
-import { type Signe, etatDeLigne, montantLisible, nomCourt, signeDe } from './Obligations.lecture';
-import { SigneDEtat } from './Obligations.signe';
+import { auCentime, eur } from '../format';
+import { type MotsDEtat, montantLisible, motsDEtat, nomCourt } from './Obligations.lecture';
 import styles from './Obligations.module.css';
 
 /**
- * Une ligne : le nom, l'état et sa date, le montant. Le dossier porte le reste.
- *
- * La même dans « À faire » et sous un mois du calendrier au téléphone (planche
- * `obligations-a-faire.html`) : deux rendus d'une même obligation auraient fini
- * par ne pas dire la même date.
+ * L'état d'une démarche, en mots : « 45 jours de retard, limite le 31 octobre ».
+ * Le même dans la liste et en tête d'un dossier ouvert ailleurs : deux rendus
+ * auraient fini par ne pas dire la même date.
  */
-export function LigneObligation({ obligation: o, aujourdhui, ouverte = false, avant = '', onOuvrir }: {
-  readonly obligation: Obligation;
-  readonly aujourdhui: DateISO;
-  /** Son dossier est affiché à côté : la ligne le dit. */
-  readonly ouverte?: boolean;
-  /** « Ensuite : » devant la prochaine qui vient. */
-  readonly avant?: string;
-  readonly onOuvrir: (o: Obligation) => void;
-}) {
-  const nom = nomCourt(o, aujourdhui);
-  const { etat, quand } = etatDeLigne(o, aujourdhui);
-  const montant = montantLisible(o, eur);
+export function Mots({ mots }: { readonly mots: MotsDEtat }) {
   return (
-    <Ligne
-      nom={avant === '' ? nom : `${avant}${nom.replace(/^(Déclarer|Émettre)/u, (v) => v.toLowerCase())}`}
-      signe={etat === null ? null : signeDe(o)}
-      etat={etat}
-      quand={quand}
-      montant={montant === '—' ? null : montant}
-      ouverte={ouverte}
-      onOuvrir={() => onOuvrir(o)}
-    />
+    <>
+      {mots.fort !== null && <b className={styles[`ton_${mots.ton}`]}>{mots.fort}</b>}
+      {mots.fort !== null && mots.suite !== '' && ', '}
+      {mots.suite}
+    </>
   );
 }
 
-export function Ligne({ nom, signe, etat, quand, montant = null, ouverte = false, onOuvrir }: {
+/** Une ligne : le nom et le montant, l'état dessous. Le dossier porte le reste. */
+export function LigneObligation({ obligation: o, aujourdhui, ouverte = false, onOuvrir }: {
+  readonly obligation: Obligation;
+  readonly aujourdhui: DateISO;
+  /** Son dossier est affiché à côté : la ligne lui sert d'en-tête. */
+  readonly ouverte?: boolean;
+  readonly onOuvrir: (o: Obligation) => void;
+}) {
+  // Au centime : c'est le montant qu'on compare au site et au relevé, et le
+  // dossier d'à côté ne le répète pas. Une estimation n'a pas de centimes.
+  const montant = montantLisible(o, o.montant?.statut === 'hypothese' ? eur : auCentime);
+  return (
+    <Ligne nom={nomCourt(o, aujourdhui)} mots={motsDEtat(o, aujourdhui)} montant={montant === '—' ? null : montant}
+      ouverte={ouverte} onOuvrir={() => onOuvrir(o)} />
+  );
+}
+
+export function Ligne({ nom, mots, montant = null, ouverte = false, onOuvrir }: {
   readonly nom: string;
-  readonly signe: Signe | null;
-  readonly etat: string | null;
-  readonly quand: string;
+  readonly mots: MotsDEtat;
   readonly montant?: string | null;
   readonly ouverte?: boolean;
   readonly onOuvrir: () => void;
 }) {
   return (
-    <button
-      type="button"
-      className={ouverte ? `${styles.ligne} ${styles.ligneOuverte}` : styles.ligne}
-      aria-current={ouverte ? 'true' : undefined}
-      onClick={onOuvrir}
-    >
-      <span className={styles.intitule}>
-        {nom}
-        <small>
-          {signe !== null && <><span className={`${styles.etat} ${styles[signe] ?? ''}`}><SigneDEtat signe={signe} /> {etat}</span> · </>}
-          {quand}
-        </small>
+    <button type="button" className={ouverte ? `${styles.ligne} ${styles.ligneOuverte}` : styles.ligne}
+      aria-current={ouverte ? 'true' : undefined} onClick={onOuvrir}>
+      <span className={styles.tete}>
+        <span>{nom}</span>
+        {montant !== null && <span className={styles.montant}><Montant>{montant}</Montant></span>}
       </span>
-      {montant !== null && <span className={styles.montant}><Montant>{montant}</Montant></span>}
-      <span className={styles.fleche} aria-hidden="true">›</span>
+      <span className={styles.mots}><Mots mots={mots} /></span>
     </button>
   );
 }

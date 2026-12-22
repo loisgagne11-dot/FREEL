@@ -207,6 +207,12 @@ try {
 
   console.log('\n🏦 L’export du compte bancaire');
   const avant = await compteLu(bureau, base);
+  // Vu AVANT de payer : une alerte qu'on ne saurait plus reconnaître « disparaîtrait » toujours.
+  const alerteT3 = /Déclarer l’URSSAF T3/;
+  await ouvrir(bureau, base, 'obligations');
+  const signaleAvant = alerteT3.test(await lire(bureau));
+  await ouvrir(bureau, base, 'pilote');
+  constate(signaleAvant && alerteT3.test(await lire(bureau)), 'le T3 en retard est signalé, au Pilote et à Obligations');
   await ouvrir(bureau, base, 'tresorerie/releve');
   const nAvant = (await faitsDe(bureau)).mouvementsBancaires.length;
   const volet = bureau.locator('[role="dialog"]').first();
@@ -237,10 +243,10 @@ try {
 
   console.log('\n🔔 Les alertes suivent');
   await ouvrir(bureau, base, 'obligations');
-  constate(!/URSSAF T3[^|]*\|[^|]*en retard/i.test(await lire(bureau)), 'le retard URSSAF disparaît d’Obligations une fois payé');
+  constate(!alerteT3.test(await lire(bureau)), 'le retard URSSAF disparaît d’Obligations une fois payé');
   await ouvrir(bureau, base, 'pilote');
   const pilote = await lire(bureau);
-  constate(!/Déclarer l’URSSAF T3/.test(pilote), 'et du Pilote');
+  constate(!alerteT3.test(pilote), 'et du Pilote');
   constate(/sans TVA/.test(pilote), 'ce qui n’est pas réglé reste signalé : les factures sans TVA');
 
   console.log('\n🟰 Un même montant, d’un écran à l’autre');

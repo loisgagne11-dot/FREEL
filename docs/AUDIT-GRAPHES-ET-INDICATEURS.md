@@ -1728,7 +1728,6 @@ ne pose que les règles de la lecture bancaire.
 | TVA due depuis le … | `seuilsDeLAnnee().seuils.assujettissementTva` (`depuisLe`) | La règle de la phrase de la Trésorerie, lue aussi par la Synthèse ; remplace les anneaux et la jauge au-delà de 100 % |
 | Impôt de ton activité (Simulateurs) | `impotDeLActiviteAuBareme` (surcroît d'impôt du foyer, décote, plafond du quotient, allègements), extrait du comparateur | Une seule règle pour le comparateur et le simulateur ; foyer lu par `foyerDe`, celui de la provision |
 
-
 ## Lot 74 — Le Pilote par questions (19/12)
 
 | Nombre lu | Source | Remarque |
@@ -1767,7 +1766,6 @@ ne pose que les règles de la lecture bancaire.
 | Barre de l'encaissé | ordre : après impôt, impôt sur le revenu, cotisations, CFP, CFE, dépenses | Part-de-tout en barre segmentée (règle E12) ; le passage en anneau, évoqué par le propriétaire le 21/12, reste à trancher avec l'Analyse en trois sections |
 | Une journée facturée | `DecompositionDeJournee.avantImpot` ajouté | Volet : charges, « = Bénéfice avant impôt », impôt sur le revenu, « = Bénéfice après impôt » ; carte : colonne « Après impôt » |
 | Dépenses | coût réel (`coutReelDeDepense`) | Le volet le dit ; Achats dit déjà « TTC » — la règle des graphes est dans `docs/GLOSSAIRE.md` |
-
 
 ## Lot 78 — Un chiffre, une règle (21/12)
 
@@ -1956,6 +1954,20 @@ Relevé sur le jeu d'essai au 15/12, année 2026, 25 jours de congés par an.
 | Laissé, par mois | Absent | +1 049 € : le versable moins le versé, sur les mêmes mois seulement | `capaciteParMois` |
 | À toi sur ton compte | « Disponible » | 13 750 €, sous le nom de la Trésorerie | `etatPilote` |
 | Factures à encaisser | Ligne de l'onglet « Ce que tu te verses » | Même ligne, au pied de l'onglet | `encoursParAnciennete` |
+
+## Lot 93 — Obligations en trois vues (22/12)
+
+Relevé sur le jeu d'essai au 15/12.
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| Titre | « Trois choses à faire, dont une en retard » | Le même ; « 1 en retard, 2 à faire » au téléphone | `sujetsATraiter`, `titreCourt` |
+| Retard | « En retard de 45 jours », en pastille | « 45 jours de retard », en mots ; sa longueur sur la roadmap | `motsDEtat`, `roadmap` |
+| Douze cases de l'année | Nom, jour et montant répétés par mois | Une ligne par organisme (V6) | `obligationsEntre`, `roadmap` |
+| Acomptes d'impôt | Un montant par mois | « 150 € par mois », une fois ; jusqu'en août en tirets | `chainesDImpot` |
+| Solde d'impôt | Un montant par mois | Une ligne : « 4 fois 160 € » s'il y en a quatre | idem |
+| Troisième prélèvement du solde 2026 | 26 novembre | **25 novembre** | `soldeImpot.ts` |
+| Nombre de pièces à jour, à ajouter | Sur la porte fermée | Parti : les pièces se voient, chacune avec son état | `lirePiece` |
 
 ## Lot 96 — La page Clients (22/12)
 
