@@ -102,19 +102,21 @@ describe('le dossier URSSAF', () => {
 
   /* La période se déclare sous Obligations, la dette se lit sous la
      Trésorerie : les deux écrans montés ensemble, pour voir l'une suivre l'autre. */
-  /* Lu sur la Trésorerie (lot 49) : la ligne « URSSAF et CFP » dit
-     d'où vient sa dette — des encaissements pas encore déclarés, puis l'appel
-     que la déclaration a créé. */
-  it('fait basculer la dette d’un volet à l’autre', async () => {
+  /* Lu sur la Trésorerie (lot 90) : déclarer change l'état de la dette, pas son
+     montant. Le provisionné baissait de toute la déclaration, et ce qu'on
+     croyait pouvoir se verser montait d'autant. */
+  it('fait basculer la dette d’un volet à l’autre, sans toucher à ce qui est provisionné', async () => {
     semer({ recettes: [encaissee('r1', '2026-04-10')] });
     render(<FournisseurToasts><Tresorerie /></FournisseurToasts>);
-    const ligne = () => screen.getByRole('button', { name: /^URSSAF et CFP/u });
-    await screen.findByRole('heading', { name: 'Ce qui est dû' });
+    const compte = await screen.findByRole('list', { name: 'À qui est l’argent du compte' }, { timeout: 5000 });
+    const part = () => within(compte).getByRole('button', { name: /^URSSAF/u }).textContent ?? '';
+    const avant = part();
+    expect(avant).toMatch(/\d\s€/u);
     rendre();
     const d = await ouvrir(/URSSAF, T2 2026/u);
-    expect(ligne().textContent).toMatch(/Sur tes encaissements depuis avril/u);
     await declarerTelQuel(d);
-    expect(ligne().textContent).toMatch(/Appel reçu/u);
+    expect(useFaits.getState().faits.echeances.some((e) => e.nature === 'urssaf')).toBe(true);
+    expect(part()).toBe(avant);
   });
 
   /* L'appel créé par la déclaration part avec elle — sinon il resterait dans
@@ -214,7 +216,7 @@ describe('le geste « Déclarée le … pour … € »', () => {
     vi.setSystemTime(new Date('2026-07-20T09:00:00Z'));
     semer({ recettes: [encaissee('r1', '2026-04-10')] });
     render(<FournisseurToasts><Tresorerie /></FournisseurToasts>);
-    await screen.findByRole('heading', { name: 'Ce qui est dû' });
+    await screen.findByRole('list', { name: 'À qui est l’argent du compte' }, { timeout: 5000 });
     rendre();
     // Deux écrans montés : le titre d'Obligations est celui qui parle de « faire ».
     const titre = () => screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent ?? '')
@@ -236,7 +238,8 @@ describe('le geste « Déclarée le … pour … € »', () => {
     expect(within(d).getByText('Prélèvement attendu le 31 juillet')).toBeTruthy();
     expect(within(d).getByRole('button', { name: 'Enregistrer le paiement' })).toBeTruthy();
     expect(titre()).toMatch(/^Rien à faire/u);
-    expect(screen.getByRole('button', { name: /^URSSAF et CFP/u }).textContent).toMatch(/Appel reçu/u);
+    // L'argent est encore sur le compte : la Trésorerie le garde provisionné.
+    expect(within(screen.getByRole('list', { name: 'À qui est l’argent du compte' })).getByRole('button', { name: /^URSSAF/u })).toBeTruthy();
     // Repliée, la liste garde l'appel dans ce qui reste à payer, mais sa date
     // n'est pas une limite : la prochaine est celle d'une chose à faire.
     await u.click(screen.getByRole('button', { name: /^À faire et à venir/u }));

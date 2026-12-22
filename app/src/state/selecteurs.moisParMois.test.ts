@@ -5,7 +5,7 @@ import { chargerJeu, le } from '../test/jeu-d-essai';
 import type { Faits } from './schema';
 import { etatPilote } from './selecteurs.pilote';
 import {
-  type MoisDuCompte, SANS_SCENARIO, apresUnPas, baseDeLaSuite, jourApresJour, moisConnus, moisPrevus, pointLePlusBas,
+  type MoisDuCompte, SANS_SCENARIO, apresUnPas, baseDeLaSuite, jourApresJour, moisConnus, moisPrevus, compteDuMois, pointLePlusBas,
   premiereAnnee, relais
 } from './selecteurs.moisParMois';
 
@@ -78,6 +78,20 @@ describe('la suite', () => {
     const dec = mois(suite(faits).prevus, '2026-12');
     expect(dec.regle.cfe).toBe(214);
     expect(dec.provisions.cfe).toBe(0);
+  });
+
+  /* Le premier mois porte aussi ce qui restait de novembre : sans lui, la
+     balance de décembre ne disait pas ce que le compte gagne ou perd. */
+  it('la balance de chaque mois retombe sur la différence des soldes', () => {
+    const { base, prevus } = suite(faits);
+    let solde = base.depart.solde;
+    for (const m of prevus) {
+      const c = compteDuMois(base, 3000, m.mois);
+      expect(c?.solde).toBeCloseTo(m.solde, 2);
+      expect(c?.aToi).toBeCloseTo(m.aToi, 2);
+      expect(solde + (c?.balance ?? 0)).toBeCloseTo(m.solde, -0.4);
+      solde = m.solde;
+    }
   });
 
   it('trouve le creux que la fin de mois cache : la veille du paiement', () => {
