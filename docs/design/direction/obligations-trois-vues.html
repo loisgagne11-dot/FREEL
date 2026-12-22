@@ -133,20 +133,30 @@ body { margin: 0; }
 .ob-B .dd { padding: 2px 0 22px 190px; } .ob-B .dd .ob-dt { display: none; } .ob-B .dd .ob-et { margin-top: 4px !important; }
 .ob-tel .ob-T { padding: 4px 0 0 !important; } .ob-tel .ob-T .ob-sous { padding: 18px 16px 6px; } .ob-tel .ob-T .ob-ti { padding: 8px 16px 4px; } .ob-tel .ob-T .ob-r2 { padding: 13px 16px; border-top: 1px solid var(--line); }
 
-/* Douze mois, comme un calendrier de bureau (22/12 : « des éléments sans redondance », « visuellement tres compréhensible »).
-   La grille par organisme laissait 47 cases vides sur 60 et un total qui répétait le seul montant de sa colonne.
-   Chaque échéance s'écrit une fois : jour, forme, nom, montant. Le fond ne dit qu'une chose : passé, en cours, à venir. */
-.ob-12 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line-2); border-left: 1px solid var(--line-2); margin: 14px 0 6px; }
-.ob-12 .mm { min-height: 122px; padding: 12px 6px 10px; border-right: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); background: var(--card-a); text-align: left; }
-.ob-12 .mm.pas { background: var(--tint-2); } .ob-12 .mm.now { background: var(--card-a); box-shadow: inset 0 0 0 2px var(--text); }
-.ob-12 .mm > b { display: block; padding: 0 10px 6px; font-size: 15px; font-weight: 650; } .ob-12 .mm.vide > b { color: var(--muted); font-weight: 500; }
-.ob-12 .li { display: grid; grid-template-columns: 22px 16px minmax(0, 1fr) auto; gap: 6px; align-items: baseline; width: 100%; min-height: 30px; padding: 4px 10px; border: 0; border-radius: 8px; background: none; text-align: left; font-size: 14px !important; }
-.ob-12 .li:hover { box-shadow: inset 0 0 0 1.5px var(--text); } .ob-12 .li .j { font: 500 13px "JetBrains Mono", monospace; color: var(--muted); text-align: right; } .ob-12 .li .mo { font-size: 13.5px; font-weight: 500; letter-spacing: -.03em; }
-.ob-12 .s { font-size: 13px; text-align: center; color: var(--green); } .ob-12 .venir .s, .ob-12 .flou .s { color: var(--muted); } .ob-12 .faire .s { color: var(--chip-warn); } .ob-12 .retard .s { color: var(--red); } .ob-12 .li.retard, .ob-12 .li.retard .mo { color: var(--red); font-weight: 650; } .ob-12 .li.faire, .ob-12 .li.faire .mo { font-weight: 650; }
-.ob-tel .ob-12 { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 10px; } .ob-tel .ob-12 .mm { display: flex; flex-direction: column; justify-content: flex-start; min-height: 66px; padding: 7px 2px 7px 8px; border-top: 0; border-left: 0; font-size: 13px !important; line-height: 1.5; } .ob-tel .ob-12 .mm > b { padding: 0; font-size: 13.5px; } .ob-tel .ob-12 .mm.now { box-shadow: none; } .ob-tel .ob-12 .mm.now > b { text-decoration: underline; text-underline-offset: 3px; } .ob-tel .ob-12 .mm.sel { box-shadow: inset 0 0 0 2px var(--text); }
-.ob-tel .ob-12 .mm span { display: block; white-space: nowrap; } .ob-tel .ob-12 .mm i { display: inline-block; width: 15px; font-style: normal; } .ob-tel .ob-12 .mm .retard { color: var(--red); font-weight: 600; } .ob-tel .ob-12 .mm .faire { font-weight: 600; }
+/* La roadmap (22/12 : « au lieu dun agenda, essai de faire une roadmap »). Le temps va de gauche à droite,
+   une ligne par organisme : son nom ne s'écrit qu'une fois. La longueur d'une barre est une durée vraie :
+   la période pour déclarer, ou le retard qui court jusqu'à aujourd'hui. */
 .ob-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .ob-bar .ob-leg { flex: 1; font-size: 14px; gap: 4px 18px; }
-.ob-info1 { display: flex; flex-wrap: wrap; align-items: center; } .ob-info1 .ob-i { margin: 0; }
+.rm { position: relative; margin: 14px 0 4px; } .rm-v { position: relative; margin-left: 92px; } .rm-t { position: relative; }
+.rm-m { display: flex; border-bottom: 1px solid var(--line-2); } .rm-m > span { flex: 1 1 0; min-width: 0; padding: 8px 0; text-align: center; font-size: 14px; color: var(--muted); } .rm-m .now { font-weight: 700; color: var(--text); }
+.rm-pas { position: absolute; top: 0; bottom: 0; left: 0; background: var(--tint-2); } .rm-auj { position: absolute; top: 34px; bottom: 0; width: 0; border-left: 2px solid var(--text); z-index: 1; pointer-events: none; }
+.rm-auj span { position: absolute; bottom: -24px; right: -2px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.rm-g { position: absolute; top: 38px; bottom: 0; border-left: 1px solid var(--line); opacity: .55; }
+.rm-l { position: relative; border-bottom: 1px solid var(--line-2); } .rm-l .nom { position: absolute; left: -92px; top: 0; bottom: 0; display: flex; align-items: center; width: 92px; font-size: 15px; font-weight: 600; }
+.rm-l::before { content: ""; position: absolute; left: -92px; width: 92px; bottom: -1px; border-bottom: 1px solid var(--line-2); }
+.rb { position: absolute; z-index: 2; height: 62px; min-width: 12px; padding: 0; border: 0; background: none; text-align: left; } .rb:hover .e1 { text-decoration: underline; text-underline-offset: 3px; }
+.rb .b { position: absolute; top: 14px; height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--green) 38%, var(--card-a)); } .rb.venir .b { background: none; border: 1.5px dashed var(--muted-2); box-sizing: border-box; } .rb.flou .b { background: none; border: 1.5px dotted var(--muted-2); box-sizing: border-box; }
+.rb .b.ret { background: var(--red); } .rb.faire .b { background: color-mix(in srgb, var(--amber) 55%, var(--card-a)); } .rb.retard .b.fen { background: var(--line-2); }
+.rb .m { position: absolute; top: 7px; width: 20px; margin-left: -10px; text-align: center; font-size: 17px; line-height: 22px; color: var(--green); } .rb .m::before { content: ""; position: absolute; inset: 4px 3px; border-radius: 50%; background: var(--card-a); z-index: -1; } .rb.venir .m, .rb.flou .m { color: var(--muted); } .rb.faire .m { color: var(--chip-warn); } .rb.retard .m { color: var(--red); font-size: 19px; }
+.rb .e { position: sticky; left: 4px; display: inline-block; margin-top: 28px; white-space: nowrap; font-size: 13.5px; line-height: 1.25; padding-left: 5px; } .rb.fin { text-align: right; } .rb.fin .e { position: absolute; top: 0; left: auto; right: 19px; } .ob-tel .rb.fin .e { right: 6px; left: auto; } .rb.acpt .e { margin-left: 52%; }
+.rb .e1 { display: block; font-weight: 650; } .rb .e1.mo { font-size: 13px; letter-spacing: -.05em; word-spacing: -.2em; } .rb small { display: block; font-size: 12.5px; color: var(--muted); } .rb.retard .e1 { color: var(--red); } .rb.venir .e1 { font-weight: 500; }
+.ob-bureau .rm { margin-bottom: 30px; }
+/* Au téléphone : cinq mois à l'écran, le mois en cours au centre, le reste au doigt */
+.ob-tel .rm { margin: 8px -16px 0; } .ob-tel .rm-v { margin: 0; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; scrollbar-width: none; } .ob-tel .rm-v::-webkit-scrollbar { display: none; } .ob-tel .rm-m > span { scroll-snap-align: start; font-size: 14.5px; padding: 9px 0; } .ob-tel .rm-m small { display: block; margin: -2px 0 -4px; font-size: 11.5px; }
+.ob-tel .rm-l::before { display: none; } .ob-tel .rm-l .nom { position: sticky; left: 0; display: inline-block; width: auto; padding: 5px 0 0 16px; font-size: 13.5px; } .ob-tel .rb { height: 54px; } .ob-tel .rb .b { top: 9px; } .ob-tel .rb .m { top: 2px; } .ob-tel .rb .e { margin-top: 21px; left: 11px; font-size: 13px; } .ob-tel .rb small { font-size: 12px; }
+.ob-tel .rm-auj { top: 40px; } .ob-tel .rm-auj span { display: none; } .ob-tel .rm-g { top: 44px; }
+.ob-nav { display: flex; align-items: center; gap: 6px; } .ob-nav button { min-width: 44px; min-height: 44px; border: 1px solid var(--line-2); border-radius: 999px; background: none; font-size: 14px; font-weight: 600; } .ob-nav .c { padding: 0 14px; }
+.ob-tel .ob-leg { padding-top: 10px; gap: 2px 14px; }
 
 .ob-aj { font-size: 14px; color: var(--muted); white-space: nowrap; } .ob-dc .ob-l { border-radius: 0 !important; border-top: 1px solid var(--line); } .ob-dc .ob-l .n { font-weight: 550; }
 .ob-A .g { padding-top: 0 !important; display: flex; flex-direction: column; } .ob-A .g > .ob-r2:first-child { border-top: 0; } .ob-pq { margin-top: auto; padding: 8px 24px; } .ob-A .g .ob-pq { padding: 10px 24px; } .ob-pq .ob-lien { color: var(--muted) !important; font-weight: 500 !important; } .ob-tel .ob-T .ob-pq { padding: 4px 16px 6px; }
@@ -288,7 +298,7 @@ body { margin: 0; }
     reg: ['Registres, en cas de contrôle', 'recettes · TVA · services en Europe', function () { return '<ul class="ob-eq" style="margin-top:12px">' + ['Livre des recettes', 'Lignes de la TVA', 'Déclaration européenne de services'].map(function (r) { return '<li style="align-items:center;min-height:56px"><span>' + r + '</span><button type="button" class="ob-mini">Ouvrir</button></li>'; }).join('') + '</ul>'; }]
   };
   var NOTE_F = '<p>Dans l’ordre d’urgence. Un retard d’abord, puis la limite la plus proche.</p><p>L’Urssaf compte <b>60,10 €</b> par déclaration manquante, et des majorations. Une déclaration à zéro est due aussi. <a href="https://entreprendre.service-public.gouv.fr/vosdroits/F23257">Service-public</a></p>';
-  var NOTE_C = '<p>Chaque démarche est au jour où elle a été faite, sinon à sa date limite. Sans jour : l’administration ne l’a pas encore publié.</p><p><b>≈</b> : estimé sur ce que tu as encaissé à ce jour. <b>?</b> : une date passée avant que FREEL la suive ; un clic, et tu réponds.</p><p>Fond teinté : mois passé. Cadre noir : mois en cours.</p>';
+  var NOTE_C = '<p>La forme est au jour où c’est fait, sinon à la date limite. « Jour à venir » : l’administration ne l’a pas encore publié.</p><p><b>≈</b> : estimé sur ce que tu as encaissé à ce jour. <b>?</b> : une date passée avant que FREEL la suive ; un clic, et tu réponds.</p><p>Barre pleine : la période pour déclarer. Rouge : le retard, jusqu’à aujourd’hui. Tirets : ce qui vient.</p>';
 
   function vue(root) {
     var tel = root.hasAttribute('data-tel');
@@ -302,7 +312,7 @@ body { margin: 0; }
       root.querySelector('h1').textContent = n === 0 ? 'Rien à faire avant le 1ᵉʳ janvier.' : NB[n] + ' à faire' + (reste[0] === 'u26t3' ? (n === 1 ? ', en retard.' : ', dont une en retard.') : '.');
       var ba = root.querySelector('[data-bascule]');
       if (ba) {
-        ba.innerHTML = [['faire', 'À faire'], ['cal', 'Calendrier'], ['doc', 'Documents']].map(function (v) { return '<button type="button" role="tab" data-v="' + v[0] + '" class="' + (e.vue === v[0] ? 'on' : '') + '" aria-selected="' + (e.vue === v[0]) + '">' + v[1] + '</button>'; }).join('');
+        ba.innerHTML = [['faire', 'À faire'], ['cal', 'Roadmap'], ['doc', 'Documents']].map(function (v) { return '<button type="button" role="tab" data-v="' + v[0] + '" class="' + (e.vue === v[0] ? 'on' : '') + '" aria-selected="' + (e.vue === v[0]) + '">' + v[1] + '</button>'; }).join('');
         (root.querySelector('[data-v1]') || root.querySelector('[data-faire]')).hidden = e.vue !== 'faire';
         root.querySelector('[data-cal]').hidden = e.vue !== 'cal'; root.querySelector('[data-doc]').hidden = e.vue !== 'doc';
       }
@@ -318,17 +328,40 @@ body { margin: 0; }
       /* La ligne choisie est l'en-tête du dossier : son nom, son état et son montant ne se réécrivent pas à côté. */
       F.querySelectorAll('.ob-d .ob-dt, .ob-d .ob-gros').forEach(function (x) { x.remove(); });
       var seg = '<div class="ob-seg" role="group" aria-label="Année">' + [2025, 2026, 2027].map(function (a) { return '<button type="button" data-an="' + a + '" class="' + (a === e.an ? 'on' : '') + '" aria-pressed="' + (a === e.an) + '">' + a + '</button>'; }).join('') + '</div>';
-      var auj = 2026 * 12 + 11, dans = function (m) { return L.filter(function (o) { return o[2] === e.an && o[3] === m + 1; }).map(function (o) { return [jour(o), o]; }).sort(function (a, b) { return (a[0] || 99) - (b[0] || 99); }).map(function (x) { return x[1]; }); };
-      function jour(o) { if (/aujourd/.test(o[8])) return 15; if (o[7] === 'flou') return 0; var j = o[8].match(/(\d+)(?:ᵉʳ)? (?:janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)/g); return j ? parseInt(j[j.length - 1], 10) : 0; }
-      var grille = MOIS.map(function (m, i) {
-        var os = dans(i), t = e.an * 12 + i, c = 'mm' + (t < auj ? ' pas' : t === auj ? ' now' : '') + (os.length ? '' : ' vide'), N = ML[i].charAt(0).toUpperCase() + ML[i].slice(1);
-        if (tel) return '<button type="button" class="' + c + (e.mois === i + 1 ? ' sel' : '') + '" data-m="' + (i + 1) + '" aria-pressed="' + (e.mois === i + 1) + '"><b>' + N + '</b>' + os.map(function (o) { return '<span class="' + et(o) + '"><i class="s">' + S[et(o)] + '</i>' + o[4] + '</span>'; }).join('') + '</button>';
-        return '<div class="' + c + '"><b>' + N + '</b>' + os.map(function (o) { return '<button type="button" class="li ' + et(o) + '" data-o="' + o[0] + '"><span class="j">' + (jour(o) || '') + '</span><span class="s">' + S[et(o)] + '</span><span>' + ({ pa: 'Plateforme agréée', fe: 'Facture électronique', vig: 'Attestation de vigilance', r25: 'Déclaration de revenus', r26: 'Déclaration de revenus' }[o[0]] || o[4]) + '</span><span class="mo">' + o[6].replace('≈ ', '≈') + '</span></button>'; }).join('') + '</div>';
+      var T = function (a, m, j) { return a * 12 + m - 1 + (j - 1) / 31; }, AUJ = T(2026, 12, 15);
+      /* id : ligne, rang, début, fin, position de la forme (début ou fin), deux mots sous la barre */
+      var R = [
+        ['u25t2', 0, 0, T(2025, 7, 1), T(2025, 7, 31), 'T2, le 31'], ['u25t3', 0, 0, T(2025, 10, 1), T(2025, 10, 31), 'T3, le 31'], ['u25t4', 0, 0, T(2026, 1, 1), T(2026, 1, 30), 'T4, le 30'],
+        ['u26t1', 0, 0, T(2026, 4, 1), T(2026, 4, 30), 'T1, le 30'], ['u26t2', 0, 0, T(2026, 7, 1), T(2026, 7, 31), 'T2, le 31'], ['u26t3', 0, 0, T(2026, 10, 1), T(2026, 10, 31), 'T3, le 31'], ['u26t4', 0, 0, T(2027, 1, 1), T(2027, 2, 1), 'T4, le 1ᵉʳ févr.'],
+        ['u27t1', 0, 0, T(2027, 4, 1), T(2027, 4, 30), 'le 30', 'T1'], ['u27t2', 0, 0, T(2027, 7, 1), T(2027, 8, 2), 'le 2 août', 'T2'], ['u27t3', 0, 0, T(2027, 10, 1), T(2027, 11, 2), 'le 2 nov.', 'T3'],
+        ['r25', 1, 0, T(2026, 5, 1), T(2026, 5, 31), 'pas noté', 'Revenus 2025', [T(2026, 5, 16)]], ['i12', 1, 0, T(2026, 9, 15), T(2026, 12, 15), 'acomptes', '150 € par mois', [T(2026, 9, 15), T(2026, 10, 15), T(2026, 11, 16), T(2026, 12, 15)]], ['is25', 1, 0, T(2026, 9, 25), T(2026, 9, 25), 'solde 2025'],
+        ['r26', 1, 0, T(2027, 5, 1), T(2027, 5, 31), 'dates à venir', 'Revenus 2026', [T(2027, 5, 16)]], ['is26', 1, 0, T(2027, 9, 27), T(2027, 12, 28), 'solde 2026, en 4 fois', '', [T(2027, 9, 27)]],
+        ['t26', 2, 0, T(2026, 10, 24), T(2026, 10, 24), 'le 24'], ['t27a', 2, 0, T(2027, 4, 1), T(2027, 4, 30), 'jour à venir', 'T1', [T(2027, 4, 16)]], ['ca12', 2, 0, T(2027, 5, 4), T(2027, 5, 4), '2026, le 4'], ['t27b', 2, 0, T(2027, 7, 1), T(2027, 7, 31), 'jour à venir', 'T2', [T(2027, 7, 16)]], ['t27c', 2, 0, T(2027, 10, 1), T(2027, 10, 31), 'jour à venir', 'T3', [T(2027, 10, 16)]],
+        ['c1447', 3, 0, T(2025, 12, 31), T(2025, 12, 31), 'pas noté', '1ʳᵉ déclaration'], ['cfe', 3, 0, T(2026, 12, 15), T(2026, 12, 15), 'le 15'], ['cfe27', 3, 0, T(2027, 12, 15), T(2027, 12, 15), '', 'le 15'],
+        ['pa', 4, 0, T(2026, 9, 1), AUJ, 'depuis le 1ᵉʳ sept.', 'Plateforme agréée', [T(2026, 9, 1)]], ['vig', 4, 0, T(2027, 2, 3), T(2027, 2, 3), 'le 3', 'Vigilance'], ['fe', 4, 0, T(2027, 9, 1), T(2027, 12, 31), 'dès le 1ᵉʳ sept.', 'Facture électronique', [T(2027, 9, 1)]]
+      ];
+      var d0 = tel ? T(2025, 7, 1) : T(e.an, 1, 1), nb = tel ? 30 : 12, hr = tel ? 53 : 68, pc = function (t) { return (t - d0) / nb * 100; };
+      var vus = R.filter(function (x) { return x[4] >= d0 && x[3] < d0 + nb; });
+      var lignes = [['URSSAF', 0], ['Impôt', 1], ['TVA', 2], ['CFE', 3], ['Autres', 4]].filter(function (l) { return vus.some(function (x) { return x[1] === l[1]; }); }).map(function (l) {
+        var xs = vus.filter(function (x) { return x[1] === l[1]; }), rg = 1 + Math.max.apply(null, xs.map(function (x) { return x[2]; }));
+        return '<div class="rm-l" style="height:' + (rg * hr + (tel ? 20 : 0)) + 'px"><span class="nom">' + l[0] + '</span>' + xs.map(function (x) {
+          var o = de(x[0]), st = et(o), a = x[3], b = st === 'retard' ? AUJ : x[4], w = pc(b) - pc(a), rel = function (t) { return w ? (t - a) / (b - a) * 100 : 0; };
+          var ms = (x[7] || [x[4]]).map(function (t) { return '<span class="m" style="left:' + rel(t) + '%">' + S[st] + '</span>'; }).join('');
+          var barre = !w ? '' : st === 'retard' ? '<span class="b fen" style="left:0;width:' + rel(x[4]) + '%"></span><span class="b ret" style="left:' + rel(x[4]) + '%;right:0"></span>' : '<span class="b" style="left:0;right:0"></span>';
+          var t1 = x[6] || o[6].replace('≈ ', '≈'), fin = (pc(b) > (tel ? 98 : 93) || (tel && x[0] === 'is25')) && w < 5;
+          return '<button type="button" class="rb ' + st + (x[0] === 'i12' ? ' acpt' : '') + (fin ? ' fin' : '') + '" data-o="' + x[0] + '" aria-label="' + o[5] + ', ' + o[8] + '" style="left:' + pc(a) + '%;width:' + w + '%;top:' + (x[2] * hr + (tel ? 20 : 2)) + 'px">' + barre + ms + '<span class="e"><span class="e1' + (x[6] ? '' : ' mo') + '">' + t1 + '</span><small>' + (st === 'retard' && !tel ? x[5] + ', 45 jours de retard' : x[5]) + '</small></span></button>';
+        }).join('') + '</div>';
       }).join('');
-      var MOT = [['retard', '▲ en retard'], ['faire', '◇ à faire'], ['venir', '○ prévu'], ['fait', '● fait'], ['flou', '? pas noté']].filter(function (x) { return L.some(function (o) { return o[2] === e.an && et(o) === x[0]; }); });
-      var bas = tel && !e.mois ? '<div class="ob-tm"><p>Touche un mois pour voir ses démarches.</p></div>' : '';
-      if (tel && e.mois) { var om = dans(e.mois - 1); bas = '<div class="ob-tm">' + (om.length ? om.map(function (o) { return ligne(o); }).join('') : '<p>Rien en ' + ML[e.mois - 1] + '.</p>') + '</div>'; }
-      root.querySelector('[data-cal]').innerHTML = '<div class="ob-ti ob-bar">' + seg + (tel ? '' : '<div class="ob-leg">' + MOT.map(function (x) { return '<span>' + x[1] + '</span>'; }).join('') + '</div>') + '<button type="button" class="ob-lien">' + (tel ? 'Agenda' : 'Mettre dans mon agenda') + '</button><button type="button" class="ob-i" data-i aria-label="Comprendre le calendrier" aria-expanded="false"><span aria-hidden="true">i</span></button><div class="ob-note" role="note">' + NOTE_C + '</div></div><div class="ob-12">' + grille + '</div>' + bas;
+      var mois = ''; for (var k = 0; k < nb; k++) { var ab = d0 + k, mm = ab % 12; mois += '<span class="' + (ab === Math.floor(AUJ) ? 'now' : '') + '">' + MOIS[mm].charAt(0).toUpperCase() + MOIS[mm].slice(1) + (tel ? '<small>' + (mm === 0 || ab === Math.floor(AUJ) ? Math.floor(ab / 12) : '&nbsp;') + '</small>' : '') + '</span>'; }
+      var traits = ''; for (k = 1; k < nb; k++) traits += '<i class="rm-g" style="left:' + k / nb * 100 + '%"></i>';
+      var pa = Math.max(0, Math.min(100, pc(AUJ)));
+      var grille = '<div class="rm"><div class="rm-v"' + (tel ? ' tabindex="0" role="region" aria-label="Roadmap, à faire défiler"' : '') + '><div class="rm-t"' + (tel ? ' style="width:' + nb * 20 + '%"' : '') + '>' + (pa ? '<div class="rm-pas" style="width:' + pa + '%"></div>' : '') + traits + (pa > 0 && pa < 100 ? '<div class="rm-auj" style="left:' + pa + '%"><span>aujourd’hui</span></div>' : '') + '<div class="rm-m">' + mois + '</div>' + lignes + '</div></div></div>';
+      var MOT = [['retard', '▲ en retard'], ['faire', '◇ à faire'], ['venir', '○ prévu'], ['fait', '● fait'], ['flou', '? pas noté']].filter(function (x) { return L.some(function (o) { return (tel || o[2] === e.an) && et(o) === x[0]; }); });
+      var v0 = root.querySelector('.rm-v'), garde = v0 && v0.scrollLeft;
+      var leg = '<div class="ob-leg">' + MOT.map(function (x) { return '<span>' + x[1] + '</span>'; }).join('') + '</div>';
+      root.querySelector('[data-cal]').innerHTML = '<div class="ob-ti ob-bar">' + (tel ? '<div class="ob-nav"><button type="button" data-pas="-1" aria-label="Mois précédents">‹</button><button type="button" class="c" data-pas="0">Aujourd’hui</button><button type="button" data-pas="1" aria-label="Mois suivants">›</button></div>' : seg + leg) + '<button type="button" class="ob-lien">' + (tel ? 'Agenda' : 'Mettre dans mon agenda') + '</button><button type="button" class="ob-i" data-i aria-label="Comprendre la roadmap" aria-expanded="false"><span aria-hidden="true">i</span></button><div class="ob-note" role="note">' + NOTE_C + '</div></div>' + grille + (tel ? leg : '');
+      /* Cinq mois à l'écran, le mois en cours au milieu : deux avant, deux après. */
+      if (tel) { var v1 = root.querySelector('.rm-v'), centre = function () { return (Math.floor(AUJ) - 2 - d0) * v1.clientWidth / 5; }; v1.scrollLeft = garde || centre(); root.querySelectorAll('[data-pas]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); var q = +b.dataset.pas; v1.scrollTo({ left: q ? v1.scrollLeft + q * 3 * v1.clientWidth / 5 : centre(), behavior: 'smooth' }); }; }); }
       var dl = function (x) { return '<button type="button" class="ob-l"><span class="n">' + x[0] + (x[1] ? '<small>' + x[1] + '</small>' : '') + '</span>' + (x[2] ? '<span class="ob-aj">' + x[2] + '</span>' : '') + '<span class="fl">›</span></button>'; };
       root.querySelector('[data-doc]').innerHTML = '<section class="e-card">' + info('Pièces pour tes clients', '<p>Ce qu’un client ou un intermédiaire te demande avant de signer.</p>') + '<div class="ob-ls">' +
         [['Attestation de vigilance', '', 'expire le 3 février'], ['Assurance responsabilité civile', '', 'Ajouter'], ['Avis de situation SIRENE', '', 'Ajouter'], ['Extrait d’immatriculation', '', 'Ajouter']].map(dl).join('') +
