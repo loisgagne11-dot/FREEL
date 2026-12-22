@@ -1198,7 +1198,7 @@ Fonction nouvelle : l'ancienne application ne disait pas à un micro-BNC ce que 
 
 | Fonction | État | Note |
 |---|---|---|
-| Savoir, dès l'ouverture, que des lignes du relevé attendent une réponse | 🆕 | Un groupe du Pilote, qui mène au relevé ; il ne se comptait qu'à la Trésorerie |
+| Savoir, dès l'ouverture, que des lignes du relevé attendent une réponse | 🆕 | Un groupe du Pilote, qui mène aux questions seules, dans la Trésorerie ; il ne se comptait qu'à la Trésorerie |
 
 ## 22/12 — Lot 89 : Obligations, ce qu'il y a à faire et quand
 
@@ -1225,3 +1225,10 @@ Fonction nouvelle : l'ancienne application ne disait pas à un micro-BNC ce que 
 | Pointer un paiement, payer, déclarer | 🟢 gardé | Dans le volet du mois et de la part ; mêmes formulaires qu'aux Obligations |
 | Seuils de CA de l'année | 🔄 déplacé | Au Pilote et à l'Analyse, qui les portaient déjà |
 | Mouvements du compte, notés à la main | 🟢 gardé | Au bas de « Tous les mouvements » |
+
+## 22/12 — Lot 91 : impôts et cotisations de l'année
+
+| Fonction | État | Note |
+|---|---|---|
+| Prévu et payé par charge, sur l'année | 🟢 nouveau | Rattaché à l'année des encaissements ; ce qui a été payé pour l'année d'avant est dit derrière le « i » |
+| Contrôle des paiements | 🟢 nouveau | Retard, écart avec le calcul, débit à confirmer, avis manquant ; chacun mène à Obligations ou au relevé |

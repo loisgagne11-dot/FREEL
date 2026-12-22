@@ -41,6 +41,8 @@ import o from './Activite.analyse.onglets.module.css';
 
 const OngletVersements = composantALaDemande(() => import('./Activite.analyse.versements').then((m) => m.OngletVersements), true);
 const OngletJournees = composantALaDemande(() => import('./Activite.analyse.journees').then((m) => m.OngletJournees), true);
+/** Sous le premier onglet, chargée après lui : le bénéfice s'affiche sans l'attendre. */
+const CarteCharges = composantALaDemande(() => import('./Activite.analyse.charges').then((m) => m.CarteCharges), true);
 const BoutonRapport = composantALaDemande(() => import('./Activite.analyse.rapport').then((m) => m.BoutonRapport), true);
 /** Les volets : au clic, jamais avant — on n'en ouvre qu'un, parfois aucun. */
 const Volet = composantALaDemande(() => import('./Activite.analyse.volets').then((m) => m.Volet));
@@ -89,6 +91,7 @@ export function OngletAnalyse({ mois }: { readonly mois: Mois }) {
     return { versements: aClasser + enRetard, journees: p !== null && p.statut !== 'refuse' && p.valeur.alerte !== 'aucune' ? 1 : 0 };
   }, [faits, periode]);
 
+  const exercice = exerciceDeLaPeriode(periode);
   const commun = { periode, telephone, onOuvrir: ouvrir };
   const enAttente = <p role="status" className={st.indication}>Chargement…</p>;
   return (
@@ -108,6 +111,9 @@ export function OngletAnalyse({ mois }: { readonly mois: Mois }) {
 
       <PanneauOnglet idGroupe={idGroupe} id="reste" actif={section === 'reste'}>
         <OngletReste {...commun} volet={volet?.cle ?? null} onVersements={() => allerA('versements')} />
+        {/* Une échéance d'impôt est annuelle : sur un trimestre ou un mois, la
+            carte garde l'année entière et son titre la nomme. */}
+        {exercice !== null && <Suspense fallback={null}><CarteCharges key={exercice} annee={exercice} telephone={telephone} /></Suspense>}
       </PanneauOnglet>
       <PanneauOnglet idGroupe={idGroupe} id="versements" actif={section === 'versements'}>
         <Suspense fallback={enAttente}><OngletVersements {...commun} /></Suspense>

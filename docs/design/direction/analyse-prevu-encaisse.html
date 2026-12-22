@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction visuelle — Analyse, prévu et encaissé</title>
+<!-- Maquette, pas l'application. Le propriétaire, 21/12 : « je ne crois pas avoir un
+     graph s curve qui me montre ce que j'ai prévu d'encaisser vs ce que j'ai vraiment
+     encaissé » ; redemandé le 22/12. Prévu : chaque facture au mois de son échéance,
+     puis le planning signé (règle de mouvements.html, 5). Jeu d'essai au 15 décembre 2026, HT. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="./calme.css">
+<style>
+body { margin: 0; }
+.an3-planche { display: block; width: 1464px; padding: 32px; }
+.an3-bl { margin-bottom: 44px; }
+.an3-bl > .an3-num { margin: 0 0 4px; font-size: 21px; font-weight: 700; letter-spacing: -0.015em; }
+.an3-bl > .e-hint { margin-bottom: 16px; }
+.an3-bureau, .an3-tel { border: 1px solid var(--line); border-radius: 26px; overflow: hidden; }
+.an3-bureau { width: 1400px; }
+.an3-tel { width: 390px; }
+.an3-planche figure { margin: 0; }
+.an3-planche figcaption { margin-top: 10px; font-size: 13px; color: var(--muted); }
+.an-titre h1 { margin: 0; font-size: 22px; letter-spacing: -0.015em; }
+
+/* La commande de période, telle qu'elle est aujourd'hui. */
+.an3-cmd { display: flex; align-items: center; gap: 14px; }
+.an3-pas { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+.an3-pas a { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--line-2); border-radius: 50%; background: var(--card-a); }
+.an3-pas .non { opacity: .4; }
+
+.an3-sec { margin-top: 12px; }
+.an3-sec h2 { margin: 0 0 2px; font-size: 21px; line-height: 1.2; font-weight: 700; letter-spacing: -0.015em; }
+
+/* 1 · le bénéfice et l'anneau */
+.an3-heros { display: grid; grid-template-columns: 372px minmax(0, 1fr); gap: 8px 36px; padding: 24px 28px 10px; }
+.an3-heros .soit { margin-top: 10px; font-size: 16px; color: var(--muted); }
+.an3-heros .soit b, .an3-tout b { font-family: "JetBrains Mono", ui-monospace, monospace; font-weight: 600; color: var(--text); }
+.an3-duo { display: flex; align-items: center; gap: 28px; margin-top: 8px; }
+.an3-anneau { flex: 0 0 auto; display: block; }
+.an3-parts { flex: 1 1 auto; min-width: 0; }
+.ec .an3-parts a, .ec a.an3-porte { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 0; border-top: 1px solid var(--line); }
+.ec .an3-parts a:hover, .ec a.an3-porte:hover { background: var(--tint-2); }
+.an3-parts a:first-child, .an3-portes a:first-child { border-top: 0 !important; }
+.an3-parts .n, .an3-porte .n { flex: 1 1 auto; min-width: 0; font-weight: 500; line-height: 1.3; }
+.an3-parts small, .an3-porte small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--muted); }
+.an3-parts b, .an3-porte b { font-family: "JetBrains Mono", ui-monospace, monospace; font-weight: 600; white-space: nowrap; }
+.an3-parts b { font-size: 16px; }
+.an3-porte b { font-size: 17px; }
+.an3-parts em { width: 44px; text-align: right; font-style: normal; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 13px; color: var(--muted); }
+.an3-planche .fl { color: var(--muted-2); font-size: 18px; }
+.an3-porte .ok { font-style: normal; color: var(--green); }
+.an3-pied { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 0 56px; margin-top: 12px; border-top: 1px solid var(--line); }
+.an3-pied a { border-top: 0 !important; }
+
+/* 2 et 3 · un graphe, et ses lignes à ouvrir */
+.an3-rang { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 20px; }
+.an3-portes { display: flex; flex-direction: column; justify-content: space-between; padding: 12px 24px; }
+.an3-portes .an3-porte { flex: 1 1 auto; }
+.an3-g .e-h { min-height: 0; margin-bottom: 6px; }
+.an3-leg { flex-wrap: wrap; gap: 4px 16px; margin-bottom: 12px; }
+.an3-c { width: 10px; height: 10px; border-radius: 3px; }
+.an3-tot { display: flex; flex-wrap: wrap; gap: 8px 34px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.an3-tot span { display: block; font-size: 13px; color: var(--muted); }
+.an3-tot b { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 16px; font-weight: 600; }
+.an3-mot { margin-top: 10px !important; line-height: 1.5; }
+.an3-mot b { color: var(--text); }
+.an3-j { display: flex; gap: 3px; height: 8px; margin-top: 8px; }
+.an3-j i { border-radius: 4px; box-sizing: border-box; min-width: 6px; }
+
+.an3-flux { display: flex; flex-direction: column; }
+.an3-flux > .an3-porte { margin-top: 0; }
+.an3-flux > p + .an3-porte { margin-top: 10px; }
+
+/* Le volet */
+.an3-volet { width: 453px; box-sizing: border-box; padding: 22px 26px; display: flex; flex-direction: column; gap: 10px; background: var(--card-a); border: 1px solid var(--line-2); }
+.an3-volet.pose { border-radius: 20px; box-shadow: var(--sh-2); }
+.an3-volet.fixe { position: fixed; top: 0; right: 0; bottom: 0; width: min(480px, 100vw); overflow: auto; box-shadow: -18px 0 40px rgba(0, 0, 0, .18); }
+.an3-vh { display: flex; justify-content: space-between; gap: 12px; }
+.an3-vh h2 { margin: 4px 0 0; font-size: 20px; line-height: 1.25; letter-spacing: -0.015em; }
+.ec a.an3-x { flex: 0 0 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--line-2); border-radius: 50%; }
+.an3-planche .e-num { margin: 0; }
+.an3-planche .e-num small { margin-left: 10px; font-family: "Hanken Grotesk", system-ui, sans-serif; font-size: 14px; font-weight: 500; letter-spacing: 0; color: var(--muted); }
+.an3-eq { list-style: none; margin: 0; padding: 0; font-size: 14px; }
+.an3-eq li { display: flex; justify-content: space-between; gap: 14px; padding: 8px 0; border-top: 1px solid var(--line); }
+.an3-eq li span:last-child { font-family: "JetBrains Mono", ui-monospace, monospace; white-space: nowrap; }
+.an3-eq li.t { font-weight: 700; }
+.an3-t { font-size: 13.5px; }
+.an3-t td { padding: 7px 10px 7px 0; }
+.an3-t th { font-size: 11px; letter-spacing: .06em; }
+.an3-act { display: flex; align-items: center; gap: 16px; }
+.an3-trois { display: grid; grid-template-columns: repeat(3, 453px); gap: 20px; align-items: start; }
+
+/* Téléphone */
+.an3-tels { display: flex; gap: 40px; align-items: flex-start; }
+.an3-tel .an3-cmd { flex-wrap: wrap; gap: 10px; }
+.an3-tel .e-seg { width: 100%; }
+.an3-tel .e-seg a { flex: 1 1 auto; gap: 0; justify-content: center; min-height: 44px; padding: 0 8px; }
+.an3-tel .an3-pas { margin: 0; }
+.an3-tel .an3-cmd .e-btn { min-height: 44px; padding: 0 14px; }
+.an3-tel .an3-pas { flex: 1 1 auto; gap: 8px; }
+.an3-tel .an3-pas b { margin: 0 2px; }
+.an3-tel .e-tabs a { padding: 0 10px; font-size: 14px; }
+.an3-tel .an3-heros, .an3-tel .an3-rang, .an3-tel .an3-pied { grid-template-columns: minmax(0, 1fr); }
+.an3-tel .an3-heros { padding: 18px 18px 6px; }
+.an3-tel .an3-duo { flex-direction: column; gap: 12px; }
+.an3-tel .an3-parts { width: 100%; }
+.an3-tel .an3-tout { text-align: center; margin-top: 8px; }
+.an3-tel .an3-rang { gap: 14px; }
+.an3-tel .an3-portes { padding: 6px 18px; }
+.an3-tel .an3-pied a + a { border-top: 1px solid var(--line) !important; }
+.an3-fond { position: relative; display: block; width: 390px; height: 844px; border: 1px solid var(--line); border-radius: 26px; overflow: hidden; }
+.an3-voile { position: absolute; inset: 0; background: color-mix(in srgb, var(--text) 26%, transparent); }
+.an3-pan { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px 18px 22px; border-radius: 22px 22px 0 0; background: var(--card-a); }
+.an-poignee { align-self: center; width: 40px; height: 4px; border-radius: 2px; background: var(--line-2); }
+
+/* À trancher */
+.an3-choix { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+.an3-choix h3 { margin-bottom: 12px; font-size: 17px; }
+.an3-choix p { margin-top: 10px; line-height: 1.5; }
+.an3-choix > :last-child { grid-column: 1 / -1; }
+.an3-vs { display: flex; align-items: center; gap: 28px; }
+.an3-vs .b { flex: 1 1 auto; }
+.an3-ou td { white-space: normal; }
+.an3-choix > :first-child { grid-row: span 2; height: 100%; box-sizing: border-box; }
+.an3-pile { display: flex; flex-direction: column; gap: 28px; }
+.ec .an3-pas a.an3-per { display: inline-flex; width: auto; height: auto; border-radius: 999px; min-height: 44px; padding: 0 18px; gap: 6px; }
+.an3-dit { margin: -4px 0 -6px !important; }
+.an3-cmd .e-count { margin-left: 8px; }
+.an3-tel .an3-cmd .e-count { margin-left: 6px; }
+.ec .an3-parts a.dont { min-height: 44px; margin-top: -6px; padding: 4px 0; border-top: 0; }
+.an3-parts a.dont i { flex: 0 0 auto; width: 9px; height: 9px; }
+.an3-parts a.dont .n { font-size: 14px; color: var(--green); font-weight: 600; }
+.an3-parts a.dont .n::before { content: ""; display: inline-block; width: 16px; height: 7px; margin-right: 8px; border-radius: 4px; background: var(--green); vertical-align: 1px; }
+.an3-parts a.dont b { font-size: 14px; color: var(--green); }
+.an3-bal { margin-bottom: auto; }
+.an3-bal [data-v] { cursor: pointer; }
+.an3-bal .an3-mode { margin-bottom: 10px; }
+.an3-bal:not(.cu) .vc, .an3-bal.cu .vm { display: none; }
+.an3-bal:not(.cu) [data-bal=m], .an3-bal.cu [data-bal=c] { background: var(--card-a); box-shadow: var(--sh-1); color: var(--text); }
+.an3-bal + .an3-porte { margin-top: 10px; }
+.an3-opt { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+.an3-bal .an3-opt .an3-mode { margin-bottom: 0; }
+.an3-re i { width: 14px; height: 14px; margin-right: 8px; border-radius: 4px; border: 1.5px solid var(--muted-2); }
+.re .an3-re { border-color: var(--text); }
+.re .an3-re i { background: color-mix(in srgb, var(--muted-2) 55%, var(--card-a)); }
+.an3-bal:not(.re) .rn, .an3-bal.re .ro { display: none; }
+.an3-deux { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.an3-casa { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin-bottom: 16px; }
+.an3-casa .e-lab { flex-basis: 100%; }
+.an3-casa b { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 26px; font-weight: 600; letter-spacing: -.02em; white-space: nowrap; }
+.an3-tel .an3-opt { flex-wrap: nowrap; }
+.an3-tel .an3-opt .e-seg { flex: 1 1 auto; width: auto; }
+.an3-tel .an3-opt .e-seg a { padding: 0 8px; white-space: nowrap; }
+.an3-tel .an3-re { padding: 0 12px; }
+.an3-tel .an3-casa { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.an3-ti { display: flex; flex-wrap: wrap; align-items: center; margin-bottom: 4px; }
+.an3-ti h3, .an3-ti h2 { margin: 0 !important; }
+.an3-ti .lien { display: inline-flex; align-items: center; gap: 8px; }
+.an3-i { display: grid; place-items: center; width: 44px; height: 44px; margin: -10px 0 -10px -4px; padding: 0; border: 0; background: none; cursor: pointer; }
+.an3-i span { display: grid; place-items: center; width: 20px; height: 20px; border: 1.5px solid var(--muted-2); border-radius: 50%; font: 600 12px/1 "Hanken Grotesk", sans-serif; color: var(--muted); }
+.an3-ti.ouvert > .an3-i span { background: var(--text); border-color: var(--text); color: var(--card-a); }
+.an3-note { display: none; flex: 1 0 100%; box-sizing: border-box; margin: 10px 0 8px; padding: 12px 14px; border-radius: 12px; background: var(--tint-2); font-size: 14px; line-height: 1.5; color: var(--muted); }
+.an3-ti.ouvert > .an3-note { display: block; }
+.an3-note p { margin: 0; }
+.an3-note p + p { margin-top: 8px; }
+.an3-note b { color: var(--text); }
+.an3-cl { display: inline-flex; margin-top: 8px; background: var(--amber-soft); color: var(--amber); }
+.an3-seul { width: 390px; box-sizing: border-box; padding: 16px; border-radius: 26px; }
+.ec .an3-parts a { min-height: 48px; }
+.an3-ti h2 { flex: 0 1 auto; max-width: calc(100% - 44px); }
+.an3-ti + .an3-bal { margin-top: 12px; }
+.pe-c { padding: 22px 24px 18px; } .pe-g { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+.pe-o { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; } .pe-b { min-height: 44px; padding: 0 14px !important; }
+.pe-b i { width: 14px; height: 14px; margin-right: 8px; border-radius: 4px; border: 1.5px solid var(--muted-2); } .pe-b.on { border-color: var(--text); } .pe-b.on i { background: var(--text); border-color: var(--text); }
+.pe-f { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 16px; margin-top: 10px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 15px; }
+.pe-f b { font-family: "JetBrains Mono", ui-monospace, monospace; font-weight: 600; color: var(--text); white-space: nowrap; }
+.pe-l i.t { width: 16px; height: 0; border-top: 3px solid var(--amber); border-radius: 2px; } .pe-l i.d { width: 18px; height: 0; border-top: 2.5px dashed var(--amber); }
+.pe-cap { margin: 0 0 10px !important; font-weight: 600; } .pe-tel { width: 358px; } .pe-tel .pe-c { padding: 18px 16px; } .pe-tel .e-seg a { padding: 0 11px; } .pe-tel .pe-b { padding: 0 11px !important; }
+.pe-f { border: 0; border-top: 1px solid var(--line); } .pe-f span { color: var(--text); font-weight: 600; } .pe-f b.g { font-size: 18px; } .pe-f.n { border: 0; margin: 0; padding: 4px 0 2px; } .pe-f.n span { font-weight: 400; color: var(--muted); } .pe-l i.p { width: 18px; height: 0; border-top: 3px dotted var(--green); }
+.pe-x { list-style: none; margin: 10px 0 0; padding: 0; } .pe-x li { display: grid; grid-template-columns: 16px 48px 1fr auto; gap: 10px; align-items: center; min-height: 44px; border-top: 1px solid var(--line); font-size: 15px; }
+.pe-x .m { color: var(--muted); } .pe-x small { display: block; color: var(--muted); font-size: 13px; } .pe-x b { font-family: "JetBrains Mono", ui-monospace, monospace; font-weight: 600; white-space: nowrap; }
+.pe-tel .pe-x li { grid-template-columns: 16px 40px 1fr auto; gap: 8px; font-size: 14px; } .pe-d { display: grid; grid-template-columns: 676px 358px; gap: 40px; align-items: start; }
+</style>
+</head>
+<body>
+<div class="ec m-calme an3-planche">
+<section class="an3-bl"><h2 class="an3-num">Prévu et encaissé, avec les causes de l’écart</h2><p class="e-hint">Exemple inventé, au 15 décembre.</p>
+<div class="pe-d"><div><section class="e-card pe-c"><div class="an3-ti"><h3>Chiffre d’affaires, en k€</h3><button type="button" class="an3-i" data-i aria-label="Comprendre encaissé et prévu" aria-expanded="false"><span aria-hidden="true">i</span></button><div class="an3-note" role="note"><p><b>Prévu</b> : les jours de ton rythme de mission, au tarif de la mission, au mois où la facture doit être payée.</p><p><b>Encaissé</b> : au mois où le client a payé.</p><p><b>Projection</b> : l’encaissé, plus les factures à recevoir et le planning jusqu’à la fin de la période, congés posés déduits.</p></div></div>
+<div class="pe-o"><div class="e-seg"><a href="#">Par mois</a><a href="#" style="background:var(--card-a);box-shadow:var(--sh-1);color:var(--text)">Cumulé</a></div><a class="e-btn pe-b on" href="#"><i></i>Prévu</a><a class="e-btn pe-b" href="#"><i></i>Réalisé</a></div>
+<div class="e-legend an3-leg pe-l"><span><i class="an3-c" style="background:var(--green)"></i>encaissé</span><span><i class="p"></i>projection</span><span><i class="d"></i>prévu</span></div><svg viewBox="0 -26 628 272" width="100%" style="display:block" role="img" aria-label="Encaissé et prévu, en cumul, avec les causes de l’écart"><line x1="40" x2="628" y1="171.8" y2="171.8" stroke="var(--line-2)" stroke-dasharray="1 5"/><text x="33.0" y="175.8" text-anchor="end" style="font-size:12px;font-weight:400;fill:var(--muted-2);font-family:'JetBrains Mono',monospace">20k</text><line x1="40" x2="628" y1="129.6" y2="129.6" stroke="var(--line-2)" stroke-dasharray="1 5"/><text x="33.0" y="133.6" text-anchor="end" style="font-size:12px;font-weight:400;fill:var(--muted-2);font-family:'JetBrains Mono',monospace">40k</text><line x1="40" x2="628" y1="87.3" y2="87.3" stroke="var(--line-2)" stroke-dasharray="1 5"/><text x="33.0" y="91.3" text-anchor="end" style="font-size:12px;font-weight:400;fill:var(--muted-2);font-family:'JetBrains Mono',monospace">60k</text><line x1="40" x2="628" y1="45.1" y2="45.1" stroke="var(--line-2)" stroke-dasharray="1 5"/><text x="33.0" y="49.1" text-anchor="end" style="font-size:12px;font-weight:400;fill:var(--muted-2);font-family:'JetBrains Mono',monospace">80k</text><rect x="580.0" y="4" width="47.0" height="242" rx="9" fill="var(--tint-2)"/><line x1="40" x2="628" y1="214" y2="214" stroke="var(--line-2)"/><text x="64.5" y="238.0" text-anchor="middle" style="font-size:12px;font-weight:400;fill:var(--muted-2);font-family:'JetBrains Mono',monospace">janv.</text><text x="113.5" y="238.0" text-anchor="middle" style="font-size:12px;font-weight:400;fill:var(--muted-2);font-family:'JetBrains Mono',monospace">févr.</text><text x="162.5" y="238.0" text-anchor="middle" style="font-size:12px;font-weight:400;fill:var(--muted-2);font-family:'JetBrains Mono',monospace">mars</text><text x="211.5" y="238.0" text-anchor="middle" style="font-size:12px;font-weight:400;fill:var(--muted-2);font-family:'JetBrains Mono',monospace">avr.</text><text x="260.5" y="238.0" text-anchor="middle" style="font-size:12px;font-weight:400;fill:var(--muted-2);font-family:'JetBrains Mono',monospace">mai</text><text x="309.5" y="238.0" text-anchor="middle" style="font-size:12px;font-weight:400;fill:var(--muted-2);font-family:'JetBrains Mono',monospace">juin</text><text x="358.5" y="238.0" text-anchor="middle" style="font-size:12px;font-weight:400;fill:var(--muted-2);font-family:'JetBrains Mono',monospace">juil.</text><text x="407.5" y="238.0" text-anchor="middle" style="font-size:12px;font-weight:400;fill:var(--muted-2);font-family:'JetBrains Mono',monospace">août</text><text x="456.5" y="238.0" text-anchor="middle" style="font-size:12px;font-weight:400;fill:var(--muted-2);font-family:'JetBrains Mono',monospace">sept.</text><text x="505.5" y="238.0" text-anchor="middle" style="font-size:12px;font-weight:400;fill:var(--muted-2);font-family:'JetBrains Mono',monospace">oct.</text><text x="554.5" y="238.0" text-anchor="middle" style="font-size:12px;font-weight:400;fill:var(--muted-2);font-family:'JetBrains Mono',monospace">nov.</text><text x="603.5" y="238.0" text-anchor="middle" style="font-size:12px;font-weight:600;fill:var(--text);font-family:'JetBrains Mono',monospace">déc.</text><polygon points="64.5,214 64.5,200.5 113.5,185.3 162.5,171.8 211.5,156.6 260.5,142.2 309.5,130.4 358.5,115.2 407.5,106.8 456.5,96.6 505.5,81.4 554.5,81.4 554.5,214" fill="var(--green)" opacity=".09"/><polyline points="64.5,200.5 113.5,187.0 162.5,173.5 211.5,158.3 260.5,143.9 309.5,132.1 358.5,116.9 407.5,102.5 456.5,88.2 505.5,73.0 554.5,58.6 603.5,45.1" fill="none" stroke="var(--amber)" stroke-width="2.4" stroke-dasharray="6 5" stroke-linejoin="round"/><polyline points="64.5,200.5 113.5,185.3 162.5,171.8 211.5,156.6 260.5,142.2 309.5,130.4 358.5,115.2 407.5,106.8 456.5,96.6 505.5,81.4 554.5,81.4" fill="none" stroke="var(--green)" stroke-width="3.2" stroke-linejoin="round"/><line x1="554.5" y1="81.4" x2="603.5" y2="53.6" stroke="var(--green)" stroke-width="3" stroke-dasharray="1 6" stroke-linecap="round"/><circle cx="603.5" cy="53.6" r="4.5" fill="var(--card-a)" stroke="var(--green)" stroke-width="2.4"/><circle cx="554.5" cy="81.4" r="4.5" fill="var(--card-a)" stroke="var(--green)" stroke-width="2.6"/><circle cx="603.5" cy="45.1" r="4.5" fill="var(--card-a)" stroke="var(--amber)" stroke-width="2.4"/><text x="620.6" y="16.1" text-anchor="end" style="font-size:13px;font-weight:700;fill:var(--amber);font-variant-numeric:tabular-nums;paint-order:stroke;stroke:var(--card-a);stroke-width:4px;stroke-linejoin:round">prévu 80 000 €</text><text x="620.6" y="33.1" text-anchor="end" style="font-size:13px;font-weight:700;fill:var(--green);font-variant-numeric:tabular-nums;paint-order:stroke;stroke:var(--card-a);stroke-width:4px;stroke-linejoin:round">projection 76 000 €</text><text x="620.6" y="-4.9" text-anchor="end" style="font-size:16px;font-weight:700;fill:var(--green);font-variant-numeric:tabular-nums;paint-order:stroke;stroke:var(--card-a);stroke-width:4px;stroke-linejoin:round">encaissé 62 800 €</text><path d="M554.5 93.4L561.5 106.0L547.5 106.0Z" fill="var(--red)" stroke="var(--card-a)" stroke-width="2.5" paint-order="stroke" stroke-linejoin="round"/><path d="M407.5 132.8L414.5 120.2L400.5 120.2Z" fill="var(--amber)" stroke="var(--card-a)" stroke-width="2.5" paint-order="stroke" stroke-linejoin="round"/><path d="M456.5 122.6L463.5 110.0L449.5 110.0Z" fill="var(--amber)" stroke="var(--card-a)" stroke-width="2.5" paint-order="stroke" stroke-linejoin="round"/><path d="M113.5 161.3L120.5 173.9L106.5 173.9Z" fill="var(--green)" stroke="var(--card-a)" stroke-width="2.5" paint-order="stroke" stroke-linejoin="round"/></svg>
+<div class="pe-f"><span>Écart projeté fin décembre</span><b class="g">−4 000 €</b></div><div class="pe-f n"><span>Écart fin novembre</span><b>−10 800 €</b></div><ul class="pe-x"><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2L14 12.8L2 12.8Z" fill="var(--red)" stroke="var(--card-a)" stroke-width="2.5" paint-order="stroke" stroke-linejoin="round"/></svg><span class="m">nov.</span><span class="q">Facture pas encore payée<small>comptée en décembre</small></span><b>−6 800 €</b></li><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14L14 3.1999999999999993L2 3.1999999999999993Z" fill="var(--amber)" stroke="var(--card-a)" stroke-width="2.5" paint-order="stroke" stroke-linejoin="round"/></svg><span class="m">août</span><span class="q">7 jours travaillés en moins<small>juillet : 17 prévus, 10 faits</small></span><b>−2 800 €</b></li><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14L14 3.1999999999999993L2 3.1999999999999993Z" fill="var(--amber)" stroke="var(--card-a)" stroke-width="2.5" paint-order="stroke" stroke-linejoin="round"/></svg><span class="m">sept.</span><span class="q">5 jours de congé<small>août : 17 prévus, 12 faits</small></span><b>−2 000 €</b></li><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2L14 12.8L2 12.8Z" fill="var(--green)" stroke="var(--card-a)" stroke-width="2.5" paint-order="stroke" stroke-linejoin="round"/></svg><span class="m">févr.</span><span class="q">2 jours travaillés en plus<small>janvier : 16 prévus, 18 faits</small></span><b>+800 €</b></li></ul></section></div><div class="pe-tel"><section class="e-card pe-c"><div class="an3-ti"><h3>Chiffre d’affaires, en k€</h3><button type="button" class="an3-i" data-i aria-label="Comprendre encaissé et prévu" aria-expanded="false"><span aria-hidden="true">i</span></button><div class="an3-note" role="note"><p><b>Prévu</b> : les jours de ton rythme de mission, au tarif de la mission, au mois où la facture doit être payée.</p><p><b>Encaissé</b> : au mois où le client a payé.</p><p><b>Projection</b> : l’encaissé, plus les factures à recevoir et le planning jusqu’à la fin de la période, congés posés déduits.</p></div></div>
+<div class="pe-o"><div class="e-seg"><a href="#">Par mois</a><a href="#" style="background:var(--card-a);box-shadow:var(--sh-1);color:var(--text)">Cumulé</a></div><a class="e-btn pe-b on" href="#"><i></i>Prévu</a><a class="e-btn pe-b" href="#"><i></i>Réalisé</a></div>
+<div class="e-legend an3-leg pe-l"><span><i class="an3-c" style="background:var(--green)"></i>encaissé</span><span><i class="p"></i>projection</span><span><i class="d"></i>prévu</span></div><svg viewBox="0 -26 326 272" width="100%" style="display:block" role="img" aria-label="Encaissé et prévu, en cumul, avec les causes de l’écart"><line x1="30" x2="326" y1="171.8" y2="171.8" stroke="var(--line-2)" stroke-dasharray="1 5"/><text x="23.0" y="175.8" text-anchor="end" style="font-size:12px;font-weight:400;fill:var(--muted-2);font-family:'JetBrains Mono',monospace">20k</text><line x1="30" x2="326" y1="129.6" y2="129.6" stroke="var(--line-2)" stroke-dasharray="1 5"/><text x="23.0" y="133.6" text-anchor="end" style="font-size:12px;font-weight:400;fill:var(--muted-2);font-family:'JetBrains Mono',monospace">40k</text><line x1="30" x2="326" y1="87.3" y2="87.3" stroke="var(--line-2)" stroke-dasharray="1 5"/><text x="23.0" y="91.3" text-anchor="end" style="font-size:12px;font-weight:400;fill:var(--muted-2);font-family:'JetBrains Mono',monospace">60k</text><line x1="30" x2="326" y1="45.1" y2="45.1" stroke="var(--line-2)" stroke-dasharray="1 5"/><text x="23.0" y="49.1" text-anchor="end" style="font-size:12px;font-weight:400;fill:var(--muted-2);font-family:'JetBrains Mono',monospace">80k</text><rect x="302.3" y="4" width="22.7" height="242" rx="9" fill="var(--tint-2)"/><line x1="30" x2="326" y1="214" y2="214" stroke="var(--line-2)"/><text x="42.3" y="238.0" text-anchor="middle" style="font-size:12px;font-weight:400;fill:var(--muted-2);font-family:'JetBrains Mono',monospace">J</text><text x="67.0" y="238.0" text-anchor="middle" style="font-size:12px;font-weight:400;fill:var(--muted-2);font-family:'JetBrains Mono',monospace">F</text><text x="91.7" y="238.0" text-anchor="middle" style="font-size:12px;font-weight:400;fill:var(--muted-2);font-family:'JetBrains Mono',monospace">M</text><text x="116.3" y="238.0" text-anchor="middle" style="font-size:12px;font-weight:400;fill:var(--muted-2);font-family:'JetBrains Mono',monospace">A</text><text x="141.0" y="238.0" text-anchor="middle" style="font-size:12px;font-weight:400;fill:var(--muted-2);font-family:'JetBrains Mono',monospace">M</text><text x="165.7" y="238.0" text-anchor="middle" style="font-size:12px;font-weight:400;fill:var(--muted-2);font-family:'JetBrains Mono',monospace">J</text><text x="190.3" y="238.0" text-anchor="middle" style="font-size:12px;font-weight:400;fill:var(--muted-2);font-family:'JetBrains Mono',monospace">J</text><text x="215.0" y="238.0" text-anchor="middle" style="font-size:12px;font-weight:400;fill:var(--muted-2);font-family:'JetBrains Mono',monospace">A</text><text x="239.7" y="238.0" text-anchor="middle" style="font-size:12px;font-weight:400;fill:var(--muted-2);font-family:'JetBrains Mono',monospace">S</text><text x="264.3" y="238.0" text-anchor="middle" style="font-size:12px;font-weight:400;fill:var(--muted-2);font-family:'JetBrains Mono',monospace">O</text><text x="289.0" y="238.0" text-anchor="middle" style="font-size:12px;font-weight:400;fill:var(--muted-2);font-family:'JetBrains Mono',monospace">N</text><text x="313.7" y="238.0" text-anchor="middle" style="font-size:12px;font-weight:600;fill:var(--text);font-family:'JetBrains Mono',monospace">D</text><polygon points="42.3,214 42.3,200.5 67.0,185.3 91.7,171.8 116.3,156.6 141.0,142.2 165.7,130.4 190.3,115.2 215.0,106.8 239.7,96.6 264.3,81.4 289.0,81.4 289.0,214" fill="var(--green)" opacity=".09"/><polyline points="42.3,200.5 67.0,187.0 91.7,173.5 116.3,158.3 141.0,143.9 165.7,132.1 190.3,116.9 215.0,102.5 239.7,88.2 264.3,73.0 289.0,58.6 313.7,45.1" fill="none" stroke="var(--amber)" stroke-width="2.4" stroke-dasharray="6 5" stroke-linejoin="round"/><polyline points="42.3,200.5 67.0,185.3 91.7,171.8 116.3,156.6 141.0,142.2 165.7,130.4 190.3,115.2 215.0,106.8 239.7,96.6 264.3,81.4 289.0,81.4" fill="none" stroke="var(--green)" stroke-width="3.2" stroke-linejoin="round"/><line x1="289.0" y1="81.4" x2="313.7" y2="53.6" stroke="var(--green)" stroke-width="3" stroke-dasharray="1 6" stroke-linecap="round"/><circle cx="313.7" cy="53.6" r="4.5" fill="var(--card-a)" stroke="var(--green)" stroke-width="2.4"/><circle cx="289.0" cy="81.4" r="4.5" fill="var(--card-a)" stroke="var(--green)" stroke-width="2.6"/><circle cx="313.7" cy="45.1" r="4.5" fill="var(--card-a)" stroke="var(--amber)" stroke-width="2.4"/><text x="322.3" y="16.1" text-anchor="end" style="font-size:13px;font-weight:700;fill:var(--amber);font-variant-numeric:tabular-nums;paint-order:stroke;stroke:var(--card-a);stroke-width:4px;stroke-linejoin:round">prévu 80 000 €</text><text x="322.3" y="33.1" text-anchor="end" style="font-size:13px;font-weight:700;fill:var(--green);font-variant-numeric:tabular-nums;paint-order:stroke;stroke:var(--card-a);stroke-width:4px;stroke-linejoin:round">projection 76 000 €</text><text x="322.3" y="-4.9" text-anchor="end" style="font-size:16px;font-weight:700;fill:var(--green);font-variant-numeric:tabular-nums;paint-order:stroke;stroke:var(--card-a);stroke-width:4px;stroke-linejoin:round">encaissé 62 800 €</text><path d="M289.0 94.4L295.0 105.2L283.0 105.2Z" fill="var(--red)" stroke="var(--card-a)" stroke-width="2.5" paint-order="stroke" stroke-linejoin="round"/><path d="M215.0 131.8L221.0 121.0L209.0 121.0Z" fill="var(--amber)" stroke="var(--card-a)" stroke-width="2.5" paint-order="stroke" stroke-linejoin="round"/><path d="M239.7 121.6L245.7 110.8L233.7 110.8Z" fill="var(--amber)" stroke="var(--card-a)" stroke-width="2.5" paint-order="stroke" stroke-linejoin="round"/><path d="M67.0 162.3L73.0 173.10000000000002L61.0 173.10000000000002Z" fill="var(--green)" stroke="var(--card-a)" stroke-width="2.5" paint-order="stroke" stroke-linejoin="round"/></svg>
+<div class="pe-f"><span>Écart projeté fin décembre</span><b class="g">−4 000 €</b></div><div class="pe-f n"><span>Écart fin novembre</span><b>−10 800 €</b></div><ul class="pe-x"><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2L14 12.8L2 12.8Z" fill="var(--red)" stroke="var(--card-a)" stroke-width="2.5" paint-order="stroke" stroke-linejoin="round"/></svg><span class="m">nov.</span><span class="q">Facture pas encore payée<small>comptée en décembre</small></span><b>−6 800 €</b></li><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14L14 3.1999999999999993L2 3.1999999999999993Z" fill="var(--amber)" stroke="var(--card-a)" stroke-width="2.5" paint-order="stroke" stroke-linejoin="round"/></svg><span class="m">août</span><span class="q">7 jours travaillés en moins<small>juillet : 17 prévus, 10 faits</small></span><b>−2 800 €</b></li><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14L14 3.1999999999999993L2 3.1999999999999993Z" fill="var(--amber)" stroke="var(--card-a)" stroke-width="2.5" paint-order="stroke" stroke-linejoin="round"/></svg><span class="m">sept.</span><span class="q">5 jours de congé<small>août : 17 prévus, 12 faits</small></span><b>−2 000 €</b></li><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2L14 12.8L2 12.8Z" fill="var(--green)" stroke="var(--card-a)" stroke-width="2.5" paint-order="stroke" stroke-linejoin="round"/></svg><span class="m">févr.</span><span class="q">2 jours travaillés en plus<small>janvier : 16 prévus, 18 faits</small></span><b>+800 €</b></li></ul></section></div></div></section></div>
+<script>
+/* ?mode=calme|nuit|sombre|clair — les quatre thèmes de l'application. */
+(function () {
+  var mode = new URLSearchParams(location.search).get('mode');
+  if (['calme', 'nuit', 'sombre', 'clair'].indexOf(mode) === -1) return;
+  document.querySelectorAll('.ec').forEach(function (e) { e.className = e.className.replace(/m-\w+/, 'm-' + mode); });
+})();
+
+/* Le détail au clic : une part, un mois ou une ligne ouvre son volet. */
+(function () {
+  var hote = document.querySelector('.an3-planche'), ouvert = null;
+  function fermer() { if (ouvert) { ouvert.remove(); ouvert = null; } }
+  document.addEventListener('click', function (ev) {
+    var lien = ev.target.closest('a'), cible = ev.target.closest('[data-v]');
+    if (lien) ev.preventDefault();
+    var onglet = ev.target.closest('[data-o]');
+    if (onglet) return onglet.closest('.an3-grp').querySelectorAll('.an3-bureau, .an3-tel')[onglet.dataset.o].scrollIntoView();
+    var mode = ev.target.closest('[data-bal]');
+    if (mode) return mode.closest('.an3-bal').classList.toggle('cu', mode.dataset.bal === 'c');
+    var re = ev.target.closest('[data-re]');
+    if (re) return re.closest('.an3-bal').classList.toggle('re');
+    var i = ev.target.closest('[data-i]');
+    if (i) return i.setAttribute('aria-expanded', i.parentNode.classList.toggle('ouvert'));
+    if (ev.target.closest('[data-ferme]')) return fermer();
+    if (!cible) return;
+    fermer();
+    ouvert = document.createElement('aside');
+    ouvert.className = 'an3-volet fixe';
+    ouvert.setAttribute('role', 'dialog');
+    ouvert.appendChild(document.getElementById('v-' + cible.dataset.v).content.cloneNode(true));
+    hote.appendChild(ouvert);
+  });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') fermer(); });
+})();
+</script>
+</body>
+</html>

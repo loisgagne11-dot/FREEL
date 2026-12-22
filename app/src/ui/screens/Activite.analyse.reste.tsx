@@ -41,15 +41,21 @@ interface Part {
 /** Deux charges sur une ligne, à l'euro où le volet les écrit : 2 908 et 45 € y font 2 953 €, pas 2 954. */
 const ensemble = (a: number, b: number) => euros(Math.round(a) + Math.round(b));
 
-/** Les parts de l'encaissé, regroupées comme on les paie : la CFP avec l'URSSAF, la CFE avec les dépenses. */
+/**
+ * Les parts de l'encaissé, regroupées comme on les paie : la CFP avec l'URSSAF, la CFE avec les dépenses.
+ * Le bénéfice d'abord, c'est le sujet de la carte ; puis de la plus grande à la
+ * plus petite (règle du propriétaire, 22/12) : l'impôt passait devant des
+ * cotisations moitié plus lourdes. Une part non calculée ferme la marche.
+ */
 function partsDe(b: BeneficeNet): readonly Part[] {
   const c = b.composition;
-  return [
+  const [benefice, ...retraits]: readonly Part[] = [
     { cle: 'benefice', nom: c.impot === null ? 'Bénéfice avant impôt' : 'Bénéfice après impôt', montant: c.benefice, fond: 'var(--green)', arc: o.arcPale, teinte: 'vert' },
     { cle: 'impot', nom: 'Impôt sur le revenu', montant: c.impot, fond: 'var(--c-impot)', arc: o.arcImpot, teinte: 'impot' },
     { cle: 'urssaf', nom: 'Cotisations et CFP', montant: ensemble(c.cotisations, c.formation), fond: 'var(--c-urssaf)', arc: o.arcUrssaf, teinte: 'urssaf' },
     { cle: 'achats', nom: 'Dépenses et CFE', montant: ensemble(c.depenses, c.cfe), fond: 'var(--bar-soft)', arc: o.arcAchats, teinte: 'retrait' }
   ];
+  return [benefice as Part, ...retraits.sort((x, y) => (y.montant ?? -1) - (x.montant ?? -1))];
 }
 
 /** Ce qui est versé, et sur combien de mois on le sait : `null` quand on les connaît tous. */
