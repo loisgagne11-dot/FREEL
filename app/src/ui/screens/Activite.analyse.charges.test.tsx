@@ -29,7 +29,7 @@ const ouvrir = async (nom: RegExp): Promise<string> => {
 };
 
 it('dit le payé, le reste, et ce qui cloche sur chaque ligne', async () => {
-  expect(texte(await afficher())).toContain('11 400 € payés sur 32 428 €, reste 21 028 €');
+  expect(texte(await afficher())).toContain('11 400 € payés sur 32 428 €, reste 20 945 €, 83 € payés en moins que le calcul');
   expect(screen.getByText('3 points à vérifier')).toBeTruthy();
   const lignes = screen.getAllByRole('listitem').map(texte);
   // De la plus grande part à la plus petite, puis la TVA, qui n'est pas dans le chiffre d'affaires.
@@ -77,6 +77,6 @@ it('la suite de l’année se détaille au clic, de la plus grande part à la pl
 /* Passer au trimestre faisait disparaître le retard de cotisations de l'écran. */
 it('garde le payé de l’année et ce qui cloche sur un trimestre, sans le prêter aux parts du trimestre', async () => {
   const t = texte(await afficher('trimestre', '2026-07'));
-  expect(t).toMatch(/Sur l’année 2026, impôts, cotisations et TVA : 11 400 € payés sur 32 428 €, reste 21 028 €.*3 points à vérifier/u);
+  expect(t).toMatch(/Sur l’année 2026, impôts, cotisations et TVA : 11 400 € payés sur 32 428 €, reste 20 945 €, 83 € payés en moins que le calcul.*3 points à vérifier/u);
   expect(screen.getAllByRole('listitem').map(texte).join(' ')).not.toMatch(/payés|en retard/u);
 });

@@ -1255,3 +1255,14 @@ Comparée champ par champ à l'onglet d'avant, avant d'être codée.
 | En attente ; alerte au-delà du délai habituel | 🟢 | « En attente de paiement », facture par facture ; l'alerte reste, à côté du retard sur l'échéance |
 | Client présent sur des factures mais sans fiche | 🟢 | Dans la liste, avec « Créer sa fiche », son nom repris |
 | Relancer, créer une facture à son nom, voir ses missions | 🆕 | Sur la fiche |
+
+## 22/12 — Lot 100 : les fonctions clés, éprouvées de bout en bout
+
+| Fonction | État | Preuve (`scripts/verifier-fonctions-cles.mjs`) |
+|---|---|---|
+| Importer l'export du compte | ✅ | Trois lignes nouvelles entrent, celle déjà connue ne double pas |
+| Donner son avis sur une ligne incertaine | ✅ | URSSAF déclarée et payée, facture encaissée, versement à soi, CFE payée, chacune à la date de la ligne |
+| Le paiement quitte les provisions | ✅ | URSSAF 7 926 → 3 793 €, CFE 214 → 0 €, solde 34 695 → 31 043 € |
+| Les alertes suivent | ✅ | Le retard URSSAF disparaît du Pilote et d'Obligations ; les factures sans TVA restent signalées |
+| Encaisser une facture, télécharger le compte rendu | ✅ | Fait dans le navigateur |
+| Synchroniser deux appareils | ✅ | Le téléphone retrouve les mêmes faits, champ par champ, sur un serveur factice |

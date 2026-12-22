@@ -1969,3 +1969,9 @@ Relevé sur le jeu d'essai au 15/12, année 2026.
 | Date probable de paiement | Absent | 26 décembre ; 6 janvier 2027 | émission + délai habituel |
 | Jours pour payer, facture par facture | Absent | 12 barres (10 au téléphone) face à la date prévue | mêmes factures que la médiane (test) |
 | TVA à ta charge, par client | Facture par facture | 2 000 € sur 2 factures | `tvaDueNonPortee`, `partsDe` |
+
+## Lot 100 — L'accord des montants entre écrans (22/12)
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| Reste à payer de l'année, à l'Analyse | 21 028 €, contre 20 945 € provisionnés à la Trésorerie | **20 945 €**, et « 83 € payés en moins que le calcul » | `chargesDeLAnnee(…).reste` ; accord avec `resteASortir` tenu par un test |

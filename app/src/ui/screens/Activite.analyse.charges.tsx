@@ -104,8 +104,8 @@ export function OuVaLEncaisse({ parts, encaisse, annee, annuel, verse, volet, te
         <p>
           {annuel ? 'Impôts' : `Sur l’année ${annee ?? ''}, impôts`}{x.charges.some((l) => l.cle === 'tva') ? ', cotisations et TVA' : ' et cotisations'}&nbsp;: <b><Montant>{eur(x.paye)}</Montant></b> payés
           sur <b><Montant>{eur(x.prevu)}</Montant></b>, reste{' '}
-          {/* L'écart des deux nombres LUS : 1 484 € sur 3 482 € laissaient « 1 999 € ». */}
-          <b><Montant>{eur(Math.max(0, Math.round(x.prevu) - Math.round(x.paye)))}</Montant></b>
+          <b><Montant>{eur(resteLu(x))}</Montant></b>
+          <EcartDesPayes x={x} />
         </p>
         <Info libelle="Comprendre le payé et le reste"><Explication x={x} /></Info>
         {!annuel && points}
@@ -129,6 +129,21 @@ export function OuVaLEncaisse({ parts, encaisse, annee, annuel, verse, volet, te
       </Volet>
     )}
   </>);
+}
+
+/** Payé moins calculé, sur ce qui est déjà soldé ; zéro quand aucun paiement ne s'en écarte. */
+const ecartLu = (x: ChargesDeLAnnee): number =>
+  (x.charges.every((l) => l.ecart === 0) ? 0 : Math.round(x.paye) + Math.round(x.reste) - Math.round(x.prevu));
+
+/* Sans écart, la différence des deux nombres LUS : 1 484 € sur 3 482 € laissaient « 1 999 € ». */
+const resteLu = (x: ChargesDeLAnnee): number =>
+  (ecartLu(x) === 0 ? Math.max(0, Math.round(x.prevu) - Math.round(x.paye)) : Math.round(x.reste));
+
+/** L'écart n'est pas un reste à payer : il se dit à part, pour que les trois nombres fassent le prévu. */
+function EcartDesPayes({ x }: { readonly x: ChargesDeLAnnee }) {
+  const ecart = ecartLu(x);
+  if (ecart === 0) return null;
+  return <>, <Montant>{eur(Math.abs(ecart))}</Montant> payés en {ecart < 0 ? 'moins' : 'plus'} que le calcul</>;
 }
 
 const nomDe = (cle: CleCharge, avecLiberatoire: boolean): string => ({
