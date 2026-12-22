@@ -349,7 +349,8 @@
 /* Repliée, la rangée entière ouvre son détail : la cible est la facture, pas
    sa flèche. Le geste visible reste au-dessus. */
 .rangee:not([data-ouverte]) .plus::before { content: ''; position: absolute; inset: 0; }
-.geste { position: relative; }
+.geste {
+  white-space: nowrap; position: relative; }
 
 .champ,
 .rangee .geste { display: none; }
@@ -444,7 +445,7 @@
 
   .colonnes,
   .rangee {
-    grid-template-columns: 58px minmax(0, 1fr) 84px 98px 88px 100px 172px 28px;
+    grid-template-columns: 58px minmax(0, 1fr) 82px 98px 84px 98px 190px 28px;
     gap: 0 12px;
   }
 

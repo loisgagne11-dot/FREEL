@@ -231,11 +231,11 @@ const VUES = [
   /* La fiche d'une facture rangée ailleurs (lot 40 bis) : le geste « Joindre le
      PDF » est derrière « Voir le détail », d'où deux clics — la vue
      avait échoué faute du premier. */
-  { hash: '#/factures', nom: 'factures-piece', externe: true,
-    avantDOuvrir: 'h2:has-text("À facturer")', ouvrir: ['Voir le détail de la facture', 'Joindre le PDF'],
+  { hash: '#/factures', nom: 'factures-piece', externe: true, recharger: true,
+    avantDOuvrir: 'h2:has-text("À facturer")', ouvrir: ['Voir le détail de la facture F-2026-0007', 'Joindre le PDF'],
     attendre: 'text=Lien vers la facture', cadre: true, hauteur: 1300 },
-  { hash: '#/factures', nom: 'factures-externe-corriger', externe: true,
-    avantDOuvrir: 'h2:has-text("À facturer")', ouvrir: ['Corriger la facture'],
+  { hash: '#/factures', nom: 'factures-externe-corriger', externe: true, recharger: true,
+    avantDOuvrir: 'h2:has-text("À facturer")', ouvrir: ['Voir le détail de la facture F-2026-0007', 'Corriger la facture'],
     attendre: '[role="dialog"] label:has-text("Montant HT")', cadre: true, hauteur: 1300 },
   { hash: '#/reglages/facturation', nom: 'reglages-facturation-externe', externe: true,
     attendre: 'text=relèvent alors de ce logiciel' },
@@ -246,8 +246,8 @@ const VUES = [
   { hash: '#/factures', nom: 'factures-tva-fixee', scene: 'tvaFixee',
     avantDOuvrir: 'h2:has-text("Factures émises")', ouvrir: ['C’est réglé', 'Voir le détail de la facture 2026-003'],
     attendre: 'button:has-text("Défaire la TVA à ta charge")' },
-  { hash: '#/factures', nom: 'factures-tva-a-charge', scene: 'declarerRefus',
-    avantDOuvrir: 'h2:has-text("Factures émises")', ouvrir: ['Payer la TVA moi-même'],
+  { hash: '#/factures', nom: 'factures-tva-a-charge', scene: 'declarerRefus', recharger: true,
+    avantDOuvrir: 'h2:has-text("Factures émises")', ouvrir: ['Voir le détail de la facture 2026-003', 'Payer la TVA moi-même'],
     attendre: '[role="dialog"] button:has-text("Fixer")', cadre: true, hauteur: 1300 },
   { hash: '#/factures/clients', nom: 'factures-clients', handoff: 'activite-clients', attendre: 'h2:has-text("Carnet")' },
   /* La rédaction, avec son aperçu vivant : elle s'apparie à
