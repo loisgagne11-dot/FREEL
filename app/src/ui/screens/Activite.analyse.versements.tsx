@@ -1,6 +1,6 @@
 import { useId, useMemo, useRef, useState } from 'react';
 import { useFaits } from '../../state/store';
-import { moisCourant } from '../../state/selecteurs';
+import { moisCourant, vlAu } from '../../state/selecteurs';
 import { encoursParAnciennete } from '../../state/selecteurs.analyse';
 import { etatProjection } from '../../state/selecteurs.argent';
 import { versementsConnus } from '../../state/selecteurs.flux';
@@ -198,14 +198,18 @@ function CarteVersable({ periode, telephone, maintenant, onOuvrir }: {
   const moyennes = useMemo(() => moyennesDeRemuneration(colonnes, m0, (m) => verseConnuAuMois(faits, m)), [colonnes, m0, faits]);
   const connu = versementsConnus(faits);
   const sansImpot = colonnes.some(({ c }) => c.statut !== 'refuse' && c.valeur.impot === null);
+  // Au versement libératoire, aucune année projetée n'entre dans le calcul : le « i » ne doit pas la citer.
+  const liberatoire = colonnes.length > 0 && colonnes.every(({ mois }) => vlAu(faits, mois));
   return (
     <section className={st.carte} aria-labelledby="an-versable">
       <Titre
         id="an-versable" libelleInfo="Comprendre le versable"
         info={<>
           <Phrase><b>Versable</b>&nbsp;: ce que tu encaisses dans le mois hors taxes, moins les cotisations, la CFP{sansImpot ? '' : ', l’impôt'}, tes dépenses et la CFE.</Phrase>
-          {!sansImpot && <Phrase><b>Impôt</b>&nbsp;: celui de ton année projetée au simulateur, réparti sur ce que tu encaisses. Ce que tu as déjà payé pour l’année se retire de ton dû.</Phrase>}
-          <Phrase><b>Moyennes</b>&nbsp;: les mois finis seulement&nbsp;; le versé, sur les mois que ton relevé ou tes saisies couvrent.</Phrase>
+          {liberatoire && <Phrase><b>Impôt</b>&nbsp;: ton versement libératoire, un taux fixe sur ce que tu encaisses, payé avec tes cotisations.</Phrase>}
+          {!sansImpot && !liberatoire && <Phrase><b>Impôt</b>&nbsp;: celui de ton année projetée au simulateur, réparti sur ce que tu encaisses. Ce que tu as déjà payé pour l’année se retire de ton dû.</Phrase>}
+          <Phrase><b>Moyennes</b>&nbsp;: les mois finis seulement&nbsp;; le versé, sur les mois que ton relevé ou tes saisies couvrent.{(periode.pas === 'trimestre' || periode.pas === 'mois')
+            && ' La CFE compte ici au mois où elle est due ; « Ce qu’il te reste » la répartit sur l’année, d’où un petit écart entre les deux.'}</Phrase>
           {!parAn && <Phrase>Touche un mois pour voir son calcul, ses versements, en ajouter un ou classer ton relevé.</Phrase>}
         </>}
       >Versable et versé, en k€</Titre>

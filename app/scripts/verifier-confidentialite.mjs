@@ -333,7 +333,7 @@ async function motsRetires(page) {
     const trouves = [];
     for (const [nom, source] of motifs) {
       // L'exception du 22/12, et elle seule : la moyenne versable, à l'Analyse.
-      if (nom === 'versable' && window.location.hash.startsWith('#/activite/analyse')) continue;
+      if (nom === 'versable' && window.location.hash.startsWith('#/activite/analyse/versements')) continue;
       const m = new RegExp(source, 'iu').exec(texte);
       if (m) trouves.push(`${nom} : « …${texte.slice(Math.max(0, m.index - 40), m.index + m[0].length + 30).trim()}… »`);
     }
