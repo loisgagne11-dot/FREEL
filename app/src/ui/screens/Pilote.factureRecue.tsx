@@ -8,7 +8,7 @@ import { VerserSurMonCompte } from '../components/VerserSurMonCompte';
 import { eur } from '../format';
 import { useTelephone } from '../useTelephone';
 import { moisSeul } from './Tresorerie.lecture';
-import { BarreDesParts, Equation, Etat, Eur, Ligne, type Ouvrir, type Part, Phrase, Titre, leJour } from './Pilote.pieces';
+import { BarreDesParts, Equation, Etat, Eur, Ligne, type Ouvrir, type Part, Phrase, Retraits, Titre, leJour } from './Pilote.pieces';
 import st from './Pilote.corps.module.css';
 import p from './Pilote.pieces.module.css';
 
@@ -134,10 +134,10 @@ function Reste({ f, telephone }: { readonly f: FacturesRecues; readonly telephon
     <>
       <div className={st.soustraction}>
         <Equation>
-          {r.avoirs !== 0 && <Ligne nom="Avoir remboursé"><Eur m={-r.avoirs} /></Ligne>}
-          {r.depenses !== 0 && <Ligne nom="Dépenses du mois"><Eur m={-r.depenses} /></Ligne>}
-          {r.verse !== 0 && <Ligne nom="Déjà versé pour toi"><Eur m={-r.verse} /></Ligne>}
-          {r.aLaisser > 0 && <Ligne nom="À laisser sur ton compte"><Eur m={-r.aLaisser} /></Ligne>}
+          <Retraits signe lignes={[
+            { nom: 'Avoir remboursé', montant: r.avoirs }, { nom: 'Dépenses du mois', montant: r.depenses },
+            { nom: 'Déjà versé pour toi', montant: r.verse }, { nom: 'À laisser sur ton compte', montant: r.aLaisser }
+          ].filter((l) => l.montant !== 0)} />
           <Ligne nom="Encore versable" total><Eur m={r.encoreVersable} /></Ligne>
         </Equation>
       </div>
