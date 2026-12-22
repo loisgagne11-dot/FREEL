@@ -196,12 +196,22 @@ Le schéma 41 est laissé à #431.
 1. ✅ **L'Analyse en trois onglets** (lot 85, décision 42).
    La règle du « i » (une explication par carte, au clic) sur les autres écrans
    est le lot 86 (#438).
-2. ✅ **L'alerte de suite de numérotation** pour les factures émises ailleurs :
-   rien ne manque, ligne fermée. Le livre compte la facture d'un autre logiciel
-   dans la suite, signale les numéros absents et les doublons
-   (`livreRecettes.ecartsDeNumerotation`, affiché en tête du livre), et la
-   saisie refuse un numéro déjà pris (`numeroDejaPris`). La dernière facture
-   manquante, elle, ne se voit pas : aucun numéro ne la suit encore.
+2. ✅ **L'alerte de suite de numérotation** pour les factures émises ailleurs
+   (#432, accord du propriétaire le 21/12). Le livre signalait déjà les numéros
+   absents et les doublons, d'où qu'ils viennent, et la saisie refuse un numéro
+   déjà pris (`numeroDejaPris`). La ligne avait été fermée sur ce constat ;
+   deux manques ont été prouvés depuis : l'ordre des dates n'était pas contrôlé
+   (« 2026-001 » du 1er septembre, « 2026-002 » du 1er juillet : rien ;
+   BOI-TVA-DECLA-30-20-20-10, § 90), et « 0 écart » s'affichait au-dessus de
+   numéros que FREEL ne sait pas lire. Le livre nomme désormais les deux
+   factures inversées, un écart par série, et dit combien de numéros il n'a pas
+   contrôlés. Testé ; cinq mutations tombent. Limites gardées : la dernière
+   facture manquante ne se voit pas, aucun numéro ne la suit encore ; un
+   compteur qui repart chaque mois met ses rangs en commun, donc un trou comblé
+   par un autre mois ne se voit pas ; une inversion s'ignore quand le plus petit
+   rang porte la période la plus récente (le compteur a pu repartir) ; un livre
+   repris en cours d'année après une année numérotée peut annoncer des numéros
+   manquants entre les deux.
 3. Avant décembre 2027 : la CFE du 1ᵉʳ au 7 décembre (voir le lot 80), et la
    date de l'option pour le réel, à ajouter chaque printemps dans
    `bareme/optionReel.ts`.

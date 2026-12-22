@@ -23,7 +23,7 @@
 import type { DateISO, Euros, Mois } from '../domain/types';
 import {
   type EcartConformite, type TotalLivre,
-  ecrituresDuLivre, totaliser, verifierConformite
+  ecrituresDuLivre, numerosNonControles, totaliser, verifierConformite
 } from '../domain/calculs/livreRecettes';
 import {
   type DeclarationDes, type DeclarationEnRetard,
@@ -96,6 +96,8 @@ export interface EtatLivre {
   readonly ecritures: readonly Recette[];
   readonly total: TotalLivre;
   readonly ecarts: readonly EcartConformite[];
+  /** Combien de numéros le contrôle de la suite n'a pas su lire : « 0 écart » ne les couvre pas. */
+  readonly numerosNonControles: number;
   /** Écarts rattachés à une écriture, pour les afficher sur la ligne. */
   readonly ecartsParEcriture: ReadonlyMap<string, readonly EcartConformite[]>;
   /** Factures émises et non encaissées : elles n'entrent pas encore au livre. */
@@ -135,6 +137,7 @@ export function etatLivre(faits: Faits): EtatLivre {
     ecritures: ecrituresDuLivre(faits.recettes) as readonly Recette[],
     total: totaliser(faits.recettes),
     ecarts,
+    numerosNonControles: numerosNonControles(faits.recettes).length,
     ecartsParEcriture: parEcriture,
     enAttente: recettesEnAttente(faits)
   };

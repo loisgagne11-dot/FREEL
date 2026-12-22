@@ -79,7 +79,7 @@ un trou qui ne fait échouer aucun test.
 |---|---|---|
 | Créer une facture, aperçu, numérotation | 🟢 | Les mentions obligatoires sont constatées **à chaque frappe**, avec l'amende encourue, et l'émission est bloquée tant qu'il en manque une. L'ancienne laissait émettre |
 | `getNextInvoiceNumber`, `formatInvoiceNumber` | ✅ | `numeroSuivant`, continuité vérifiée |
-| `validateInvoiceNumbering`, `repairInvoiceNumbers`, `swapInvoiceNumbers` | ⚠️ | Les trous et doublons sont **signalés** (`verifierConformite`), mais il n'existe pas d'outil pour les réparer ou permuter deux numéros. C'est probablement volontaire : réécrire un numéro émis est ce qu'un contrôle cherche |
+| `validateInvoiceNumbering`, `repairInvoiceNumbers`, `swapInvoiceNumbers` | ⚠️ | Les trous, les doublons et, depuis le 21/12, les numéros qui avancent quand les dates reculent sont **signalés** (`verifierConformite`), mais il n'existe pas d'outil pour les réparer ou permuter deux numéros. C'est probablement volontaire : réécrire un numéro émis est ce qu'un contrôle cherche |
 | `setFactureStatus`, `togglePaid`, `markAllPaid`, `bulkSetFactureStatus` | 🟢 | Remplacés par `encaisserRecette` **avec date et mode de règlement obligatoires** (mentions du livre). Pas de passage en masse : chaque encaissement porte sa propre date |
 | `logInvoiceAudit`, `getInvoiceRegistry` | 🟢 | Le registre est le livre lui-même, en ajout seul |
 | `downloadInvoiceAsHTML`, `generateAndDownloadPDF` | 🟢 | Impression navigateur → PDF. 419 Ko de jsPDF en moins |

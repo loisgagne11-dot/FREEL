@@ -2237,6 +2237,12 @@ Notes pour le prochain contrôleur : la scène `tvaFixee` (et `declarerRefus`) t
 | Analyse › Rémunération, détail d'un mois | « C'est un versement à moi » et « Mis de côté pour l'impôt » avertissent sur un débit du montant d'une échéance | — |
 | Trésorerie et Analyse › flux mois par mois | La phrase du mois dit « N débits à classer, X € » (lien vers le relevé) ; le détail les porte à part, hors des totaux. Aucune barre ajoutée | — (le segment « à classer » de la planche attend l'accord) |
 
+## 21/12 — L'alerte de suite de numérotation
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Obligations › Livre des recettes | Un écart de plus sous « À corriger » : deux factures dont les dates d'émission contredisent l'ordre des numéros. Sous les tuiles, une ligne quand des numéros ne se lisent pas : « 2 numéros non contrôlés : forme non reconnue ». Rien de neuf quand tout se lit | — (accord du propriétaire le 21/12) |
+
 ## 21/12 — Lot 82, à toi sur la facture reçue
 
 | Écran | Ce qui change à l'écran | Maquette |

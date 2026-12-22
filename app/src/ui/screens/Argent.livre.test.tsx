@@ -70,6 +70,25 @@ describe('conformité du registre', () => {
     expect(screen.getByText(/numéro\(s\) manquant\(s\)/)).toBeTruthy();
   });
 
+  // « 0 » seul se lisait comme une suite vérifiée, quand le 12 manquait.
+  it('dit combien de numéros il n’a pas contrôlés, sans les compter en écarts', async () => {
+    semer({
+      recettes: [
+        recette({ id: 'a', numero: 'FA-2026/11', emisePar: 'externe' }),
+        recette({ id: 'b', numero: 'FA-2026/13', emisePar: 'externe' })
+      ]
+    });
+    await ouvrirLivre();
+    expect(screen.getByText('Écarts de conformité').nextSibling?.textContent).toBe('0');
+    expect(screen.getByText(/^2 numéros non contrôlés\s: forme non reconnue/)).toBeTruthy();
+  });
+
+  it('se tait quand tous les numéros se lisent', async () => {
+    semer({ recettes: [recette()] });
+    await ouvrirLivre();
+    expect(screen.queryByText(/non contrôlé/)).toBeNull();
+  });
+
   it('rattache l’écart à sa ligne, pas seulement au récapitulatif', async () => {
     semer({ recettes: [recette({ clientNom: '' })] });
     await ouvrirLivre();
