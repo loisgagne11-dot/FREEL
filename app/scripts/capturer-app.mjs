@@ -222,7 +222,7 @@ const VUES = [
   { hash: '#/factures', nom: 'factures-tva-a-charge', scene: 'declarerRefus',
     avantDOuvrir: 'button:has-text("Nouvelle facture")', ouvrir: ['Payer la TVA moi-même'],
     attendre: '[role="dialog"] button:has-text("Fixer")', cadre: true, hauteur: 1300 },
-  { hash: '#/factures/clients', nom: 'factures-clients', handoff: 'activite-clients', attendre: 'h2:has-text("Carnet")' },
+  { hash: '#/factures/clients', nom: 'factures-clients', handoff: 'activite-clients', attendre: 'text=Facturé en' },
   /* La rédaction, avec son aperçu vivant : elle s'apparie à
      `pilote-nouvelle-facture` du handoff. L'écran n'est pas une modale chez
      nous, mais c'est le même atelier : saisie à gauche, document à droite. */

@@ -128,11 +128,12 @@ describe('délais de paiement', () => {
     const utilisateur = userEvent.setup();
     await utilisateur.click(screen.getByRole('tab', { name: /^Clients/ }));
     // L'onglet est chargé à la demande : attendre son arrivée.
-    await screen.findByRole('heading', { name: /Carnet/ });
+    await screen.findByRole('heading', { name: /Ses paiements/ });
 
-    expect(screen.getByText('31 j en médiane')).toBeTruthy();
-    expect(screen.getByText('5 000 €')).toBeTruthy();
-    expect(screen.getByText(/au-delà de son délai habituel/)).toBeTruthy();
+    expect(screen.getByText('31 jours')).toBeTruthy();
+    expect(screen.getAllByText('5 000 €').length).toBeGreaterThan(0);
+    // Jugé à l'échéance depuis le lot 96, et non plus au délai habituel.
+    expect(screen.getAllByText(/en retard de/).length).toBeGreaterThan(0);
   });
 
   // Accuser un client sans référence serait pire que se taire.
@@ -141,10 +142,10 @@ describe('délais de paiement', () => {
     render(<Factures />);
     const utilisateur = userEvent.setup();
     await utilisateur.click(screen.getByRole('tab', { name: /^Clients/ }));
-    await screen.findByRole('heading', { name: /Carnet/ });
+    await screen.findByRole('heading', { name: /Ses paiements/ });
 
-    expect(screen.getByText('Délai non mesurable')).toBeTruthy();
-    expect(screen.queryByText(/au-delà de son délai habituel/)).toBeNull();
+    expect(screen.getByText(/pas encore mesurable$/)).toBeTruthy();
+    expect(screen.queryByText(/plus que d’habitude/)).toBeNull();
   });
 });
 
