@@ -1115,3 +1115,11 @@ Fonction nouvelle : l'ancienne application ne disait pas à un micro-BNC ce que 
 | TJM moyen | ✅ | Pondéré par les jours au planning, pour les jours sous les seuils comme pour le CA cible |
 | Rien de retiré | ✅ | Aucune fonction ne part : des règles alignées, des libellés qui nomment leur période |
 | Bénéfice en tête (décision 39) | ✅ | L'après-impôt en tête, comme la maquette `analyse.html`, l'avant-impôt dessous ; le rapport PDF garde l'ordre du calcul, le gras passe à l'après-impôt |
+
+
+## 21/12 — Lot 79 : le flux du mois
+
+| Fonction | État | Note |
+|---|---|---|
+| Ce qui est à payer ce mois-ci | ✅ | La tête de la colonne ne compte plus le dû entier ; le reste se lit « à payer plus tard », le geste de pointage d'une échéance est inchangé |
+| Rien de retiré | ✅ | Aucune fonction ne part : un total borné au mois, une note, une légende |

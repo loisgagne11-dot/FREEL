@@ -2209,3 +2209,11 @@ Notes pour le prochain contrôleur : la scène `tvaFixee` (et `declarerRefus`) t
 | Trésorerie › dû › impôt | La phrase relie 10 265 € (sur l'encaissé), 600 € d'acomptes et 9 665 € à mettre de côté | — |
 | Synthèse › sur deux ans | Le projeté à la centaine (≈ 59 800 €, ≈ 48 500 €) | — |
 | Analyse › héros, encadré, duo ; Pilote › Ton année ; Synthèse › carte du bénéfice | Décision 39 : le bénéfice **après impôt** en tête, en vert à l'Analyse (44 324 €), son par mois dessous, puis « Avant impôt sur le revenu : 54 589 € » sans le vert ; la définition nomme l'impôt ; sans impôt calculable, le titre dit « avant impôt ». Retour à la maquette, qui titrait déjà l'après-impôt | `analyse.html` (« Bénéfice net après impôt ») |
+
+
+## 21/12 — Lot 79, le flux du mois
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Trésorerie › Le flux du mois | La colonne de droite titre « À payer ce mois-ci » (214 € au jeu d'essai) au lieu de « Dû » (20 945 €) ; la note dit « déjà payé » et « à payer plus tard », somme de ses lignes ; une ligne « Échéances des mois suivants » (pastille « à venir », vers l'échéancier) quand une échéance est saisie après le mois ; la bulle borne au mois | — (aucune maquette ne dessine la carte ; mots du glossaire) |
+| Trésorerie › flux mois par mois, courbe du solde ; Analyse › rémunération | Un dernier élément de légende : « montants TTC, TVA comprise » | — (règle des graphes) |

@@ -46,6 +46,12 @@ describe('le graphe des flux', () => {
    * pour 700 € de cotisations : le salaire qu'on se verse, dessiné comme une
    * charge de l'activité.
    */
+  // La règle des graphes (glossaire) : un graphe de trésorerie dit qu'il compte TTC.
+  it('dit dans sa légende qu’il compte TTC', () => {
+    dessiner(1);
+    expect(screen.getByText('montants TTC, TVA comprise')).toBeTruthy();
+  });
+
   it('ne dessine jamais « pour toi » dans les sorties, ni au mois clos ni au mois prévu', () => {
     dessiner(0);
     const phrase = screen.getByRole('img').getAttribute('aria-label') ?? '';

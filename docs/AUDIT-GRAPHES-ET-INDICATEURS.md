@@ -1784,3 +1784,12 @@ Relevé sur le jeu d'essai au 15/12, sur le texte des écrans rendus — pas sur
 | Capacité moyenne (rémunération) | « Capacité moyenne 4 968 € » | « Capacité moyenne avant impôt » | — (libellé) |
 | Objectif | « Ton objectif, en net », « nets par mois » | « après impôt » (ou « avant » sans parts fiscales) | — (libellé) |
 | Bénéfice, chiffre de tête (décision 39) | « Bénéfice avant impôt 54 589 € », l'après-impôt 44 324 € dessous (Pilote, Analyse, Synthèse) ; le rapport en gras sur l'avant-impôt | **« Bénéfice après impôt 44 324 € »**, son par mois (4 049 €), puis « Avant impôt sur le revenu : 54 589 € » ; projeté ≈ 48 500 € en tête, ≈ 59 800 € dessous ; le gras du rapport sur l'après-impôt. Tableaux et équations : ordre du calcul | `beneficeNet`, `beneficeNetProjete` |
+
+## Lot 79 — Le flux du mois (21/12)
+
+Relevé sur le jeu d'essai au 15/12.
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| Tête de la colonne du flux du mois (Trésorerie) | « Dû · 20 945 € » en décembre : le dû entier, dont 20 731 € qui ne tombent qu'en 2027 (URSSAF, TVA, impôt jusqu'en septembre) ; note « X payé · 20 945 € à venir » | **« À payer ce mois-ci · 214 € »** (la CFE du 15/12) : les lignes du mois, retards compris ; la note « déjà payé » (si quelque chose l'est) et « 20 731 € à payer plus tard » — la somme de ses lignes : « Échéances des mois suivants » (nouvelle, saisies non payées) et « À payer plus tard, sur tes encaissements » | `fluxDuMois` : `aPayerCeMois`, `payeCeMois`, `echeancesPlusTard`, `aPayerPlusTard` (sur `echeancesAPayer`) |
+| Légende des graphes de trésorerie | Le flux mois par mois et la courbe du solde ne disaient pas ce qu'ils comptaient | « montants TTC, TVA comprise » sous les deux (règle des graphes du glossaire) ; le flux de l'année de l'Analyse › rémunération, même composant, le dit aussi | — (légende) |

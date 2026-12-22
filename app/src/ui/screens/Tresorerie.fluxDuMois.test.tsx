@@ -75,7 +75,7 @@ describe('pointer un paiement', () => {
 
     expect(useFaits.getState().faits.echeances[0]?.payeeLe).toBe('2026-06-10');
     fireEvent.click(within(panneau).getByRole('button', { name: 'Terminé' }));
-    const sorties = screen.getByText('Dû').parentElement as HTMLElement;
+    const sorties = screen.getByText('À payer ce mois\u2011ci').parentElement as HTMLElement;
     expect(within(sorties).queryByRole('button', { name: /pointer le paiement/ })).toBeNull();
   });
 });

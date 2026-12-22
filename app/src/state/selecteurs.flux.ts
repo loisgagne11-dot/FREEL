@@ -190,6 +190,8 @@ export function fluxDuMois(
   const enAttente = facturesAEncaisser(faits, aujourdhui);
 
   const echeancesDuMois = echeances.filter((e) => e.echeanceLe.startsWith(m));
+  const payeesDuMois = echeancesDuMois.filter(estPayee);
+  const { maintenant: aPayer, plusTard } = echeancesAPayer(echeances, aujourdhui, m);
 
   const total = (liste: readonly { readonly montant: Euros }[]): Euros =>
     euros(liste.reduce((s, x) => s + x.montant, 0));
@@ -227,17 +229,34 @@ export function fluxDuMois(
       total: etat.tresorerie.provisions,
       constate: etat.voletConstate,
       aProvisionner: etat.voletAProvisionner,
+      // La tête de la colonne est le MOIS, pas le dû entier (lot 79). En
+      // décembre du jeu d'essai, « Dû · 20 945 € » rangeait sous le mois les
+      // 20 731 € qui ne tombent qu'en 2027 (URSSAF, TVA, impôt jusqu'en
+      // septembre) : on lisait qu'il fallait les sortir avant le 31.
+      //
+      // Le mois se lit sur les LIGNES qu'il montre, pas sur « dû − à
+      // provisionner » : le constaté n'a pas de borne de date, et une échéance
+      // de janvier déjà saisie serait restée dans la tête de décembre.
+      payeCeMois: total(payeesDuMois),
+      aPayerCeMois: total(aPayer),
+      // Le reste reste à l'écran — c'est ce qui garde le « 0 € de sorties »
+      // d'une dette sans échéance saisie. Et il est la somme de SES lignes :
+      // « dû − ce mois-ci » mettait sous « à payer plus tard » une échéance de
+      // janvier déjà saisie, que seule la ligne des encaissements non
+      // déclarés portait par son nom — deux montants sous un mot.
+      echeancesPlusTard: total(plusTard),
+      aPayerPlusTard: euros(total(plusTard) + etat.voletAProvisionner),
       // Les payées du mois, puis tout ce qui reste à payer d'ici la fin du
       // mois, retards des mois passés compris : voir `echeancesAPayer`.
       lignes: [
-        ...echeancesDuMois.filter(estPayee).map((e) => ({
+        ...payeesDuMois.map((e) => ({
           id: e.id,
           libelle: LIBELLE_NATURE[e.nature],
           montant: e.montant,
           date: e.echeanceLe,
           regle: true
         })),
-        ...echeancesAPayer(echeances, aujourdhui, m).maintenant.map((e) => ({
+        ...aPayer.map((e) => ({
           id: e.id,
           libelle: LIBELLE_NATURE[e.nature],
           montant: e.montant,

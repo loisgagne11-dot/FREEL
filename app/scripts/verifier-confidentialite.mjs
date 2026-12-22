@@ -75,7 +75,23 @@ const FAITS = {
   missions: [{
     id: 'm1', clientId: 'c1', clientNom: 'Client de démonstration',
     description: 'Mission de démonstration', tjm: 500,
-    debut: '2026-01-01', fin: '2026-12-31', statut: 'active'
+    debut: '2026-01-01', fin: '2026-12-31', statut: 'active',
+    /*
+     * UN PLANNING, SANS QUOI LA CARTE DU CA CIBLE S'ABSTIENT (lot 79).
+     *
+     * Sa jauge écrivait encore « ton résultat net par mois » au lot 77 : le
+     * contrôle ne l'a pas vu, faute de planning elle ne se rendait pas. Le
+     * témoin plus bas exige qu'elle se rende.
+     */
+    entites: [{
+      id: 'e1', nom: 'Client de démonstration', couleur: '#22c55e', adresse: '', contact: '',
+      email: '', telephone: '',
+      rythmes: [{
+        du: '2026-01-01', au: '2027-12-31', parJour: { lun: 1, mar: 1, mer: 1, jeu: 1 },
+        tjm: null, facturerA: null
+      }],
+      ajustements: {}
+    }]
   }],
   recettes: [
     {
@@ -319,6 +335,9 @@ async function motsRetires(page) {
   }, MOTS_RETIRES.map(([nom, motif]) => [nom, motif.source]));
 }
 
+/** Le texte qu'un écran doit montrer pour que le contrôle prouve quelque chose. */
+const TEMOINS = { 'activite/analyse': 'Pour te verser' };
+
 const page = await contexte.newPage();
 
 /**
@@ -394,6 +413,14 @@ for (const ecran of ECRANS) {
     constate(false, `#/${ecran} — l’écran ne s’est pas monté`
       + (plantages.length > 0 ? ` : ${plantages[0]}` : ''));
     continue;
+  }
+
+  // Un témoin par carte qui s'abstient sans données : absente, son texte
+  // échappait au lexique sans que rien ne le dise (lot 77, la jauge du CA cible).
+  const temoin = TEMOINS[ecran];
+  if (temoin !== undefined) {
+    const texte = await page.locator('#contenu-principal').innerText();
+    constate(texte.includes(temoin), `#/${ecran} — la carte témoin est rendue (« ${temoin} »)`);
   }
 
   const passe = await parcourirEtMesurer(page, montantsLisibles);

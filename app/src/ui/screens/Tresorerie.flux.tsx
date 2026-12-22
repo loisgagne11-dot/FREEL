@@ -153,6 +153,11 @@ export function GrapheFlux(
           <span><i className={tr.point} style={{ background: 'var(--green-lite)' }} aria-hidden="true" />{entrees}</span>
           <span><i className={tr.point} style={{ background: 'var(--bar-soft)' }} aria-hidden="true" />charges de l’activité, le jour où elles sortent</span>
           <span><i className={`${tr.point} ${tr.barreCapaciteFuture}`} aria-hidden="true" />attendu, hachuré</span>
+          {/* La règle des graphes (glossaire) : un graphe de trésorerie compte
+              l'argent qui passe sur le compte, TVA comprise. Sans le dire, on
+              le lisait à côté du CA hors taxes de l'Analyse, et une facture de
+              1 000 € HT entrée pour 1 200 € semblait une erreur. */}
+          <span>montants TTC, TVA comprise</span>
         </p>
       </div>
 

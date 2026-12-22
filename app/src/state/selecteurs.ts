@@ -499,6 +499,14 @@ export interface FluxDuMois {
     readonly constate: Euros;
     /** Charges nées d'encaissements non encore déclarés : la dette existe déjà. */
     readonly aProvisionner: Euros;
+    /** Payé sur le mois observé. */
+    readonly payeCeMois: Euros;
+    /** Ce qui tombe d'ici la fin du mois et n'est pas payé, retards compris. */
+    readonly aPayerCeMois: Euros;
+    /** Les échéances déjà saisies des mois suivants, non payées. */
+    readonly echeancesPlusTard: Euros;
+    /** Ce qui se paie après le mois : `echeancesPlusTard` + `aProvisionner`. */
+    readonly aPayerPlusTard: Euros;
     readonly lignes: readonly LigneFlux[];
   };
   readonly remuneration: {
