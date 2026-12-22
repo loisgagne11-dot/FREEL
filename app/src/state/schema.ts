@@ -171,6 +171,11 @@ export type { PieceAFournir };
  * dépense, ou compterait la TVA du billet : elle doit refuser le dossier.
  * Aucune migration : « Déplacement » reste, et l'écran pose la question.
  *
+ * 43 (lot 95) : une facture dit les missions qu'elle couvre (`Recette.missionIds`).
+ * Une version antérieure rééditerait un brouillon sans ce champ, et le filtre
+ * par mission perdrait la facture. Aucune migration : le champ est facultatif,
+ * absent il se retrouve d'après le client et le mois — voir `missionsParFacture`.
+ *
  * 44 (lot 99) : le projet immobilier saisi dans « Emprunter »
  * (`projetImmobilier`). Une version antérieure le lirait sans le voir et
  * l'effacerait au premier renvoi. Elle doit refuser le dossier. Aucune
@@ -718,6 +723,16 @@ export interface Recette {
    * voir `moisFactureDe`.
    */
   readonly moisFacture?: Mois | null;
+  /**
+   * Les missions que la facture couvre (schéma 43), dites au moment où elle
+   * naît d'une ligne du planning. Absent sur toute facture d'avant, et sur une
+   * facture rédigée sans partir du planning.
+   *
+   * Le client et le mois ne suffisent pas à le retrouver : deux missions du
+   * même client le même mois se reconnaissaient toutes deux dans la facture
+   * de l'une, et le filtre « par mission » montrait la même dans les deux.
+   */
+  readonly missionIds?: readonly string[] | null;
   /**
    * Les corrections reçues, la plus ancienne d'abord (schéma 37) : la date, et
    * les SEULES valeurs qui ont changé, telles qu'elles étaient. Les nouvelles

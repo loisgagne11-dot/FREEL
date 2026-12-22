@@ -56,8 +56,11 @@ const ECRANS = [
   // l'attendre on mesurait le « Chargement… » du planning.
   { hash: '#/activite/missions', nom: 'activite-missions', attendre: 'h2:has-text("Toutes les missions")' },
   { hash: '#/factures', nom: 'factures' },
-  // La Trésorerie (lot 90) : ses deux cartes arrivent à la demande.
-  { hash: '#/tresorerie', nom: 'tresorerie', attendre: 'text=Mois par mois' },
+  // La Trésorerie (lot 101) : ses cartes arrivent à la demande, et le téléphone
+  // n'en montre qu'une vue à la fois. Les deux se mesurent.
+  { hash: '#/tresorerie', nom: 'tresorerie', attendre: 'h2:has-text("Sur ton compte")' },
+  { hash: '#/tresorerie', nom: 'tresorerie-par-mois', attendre: 'h2:has-text("Mois par mois")',
+    ouvrir: (page) => page.getByRole('button', { name: 'Par mois' }).click().then(() => true) },
   { hash: '#/obligations', nom: 'obligations' },
   { hash: '#/achats', nom: 'achats' },
   { hash: '#/simulateurs', nom: 'simulateurs' },

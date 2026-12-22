@@ -1,7 +1,7 @@
 /** @vitest-environment jsdom */
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { dateISO, euros } from '../../domain/types';
 import { type Faits, faitsVides } from '../../state/schema';
@@ -100,13 +100,15 @@ describe('le filtre par compte du relevé', () => {
     expect(screen.getByText('LIGNE PRO')).toBeTruthy();
     expect(screen.getByText('LIGNE PERSO')).toBeTruthy();
 
-    const filtre = screen.getByRole('group', { name: 'Compte' });
-    await u.click(within(filtre).getByRole('button', { name: 'Compte perso démo' }));
+    // Trois comptes au relevé : le nom distingue, il se dit.
+    expect(screen.getByText('LIGNE PRO').closest('li')?.textContent).toMatch(/Compte pro démo/);
+    const filtre = screen.getByRole('combobox', { name: 'Compte' });
+    await u.selectOptions(filtre, 'Compte perso démo');
     await waitFor(() => expect(screen.queryByText('LIGNE PRO')).toBeNull());
     expect(screen.getByText('LIGNE PERSO')).toBeTruthy();
     expect(screen.queryByText('LIGNE LIBRE')).toBeNull();
 
-    await u.click(within(filtre).getByRole('button', { name: 'Non précisé' }));
+    await u.selectOptions(filtre, 'Non précisé');
     expect(await screen.findByText('LIGNE LIBRE')).toBeTruthy();
     expect(screen.queryByText('LIGNE PERSO')).toBeNull();
   });
@@ -114,7 +116,7 @@ describe('le filtre par compte du relevé', () => {
   it('n’offre aucun filtre tant qu’aucun compte n’est déclaré', () => {
     semer({ mouvementsBancaires: [{ id: '1', date: dateISO('2026-07-15'), libelle: 'X', montant: euros(-10), rapprocheAvec: null, sansContrepartie: null, ignoree: false }] });
     render(<Releve />);
-    expect(screen.queryByRole('group', { name: 'Compte' })).toBeNull();
+    expect(screen.queryByRole('combobox', { name: 'Compte' })).toBeNull();
   });
 });
 
@@ -125,10 +127,13 @@ describe('« Tes comptes » : renommer et retirer', () => {
     rapprocheAvec: null, sansContrepartie: null, ignoree: false, compteId
   });
 
+  const ouvrir = (u: ReturnType<typeof userEvent.setup>) => u.click(screen.getByRole('button', { name: /^Tes comptes/ }));
+
   it('renomme sans toucher aux opérations', async () => {
     semer({ comptes: COMPTES, mouvementsBancaires: [mvt('m1', 'cpt-a')] });
     render(<Releve />);
     const u = userEvent.setup();
+    await ouvrir(u);
     const champ = screen.getAllByLabelText('Nom du compte')[0] as HTMLInputElement;
     await u.clear(champ);
     await u.type(champ, 'Pro');
@@ -141,6 +146,7 @@ describe('« Tes comptes » : renommer et retirer', () => {
     semer({ comptes: COMPTES });
     render(<Releve />);
     const u = userEvent.setup();
+    await ouvrir(u);
     const champ = screen.getAllByLabelText('Nom du compte')[0] as HTMLInputElement;
     await u.clear(champ);
     await u.type(champ, 'compte perso démo');
@@ -152,7 +158,7 @@ describe('« Tes comptes » : renommer et retirer', () => {
     semer({ comptes: COMPTES, mouvementsBancaires: [mvt('m1', 'cpt-b'), mvt('m2', 'cpt-b'), mvt('m3', 'cpt-a')] });
     render(<Releve />);
     const u = userEvent.setup();
-    await u.selectOptions(screen.getByLabelText('Compte du relevé'), 'cpt-b');
+    await ouvrir(u);
     await u.click(screen.getByRole('button', { name: /Retirer « Compte perso démo »/ }));
     expect(screen.getByText(/2 opérations et 0 dépense de ce compte passent à « Non précisé »/)).toBeTruthy();
     await u.click(screen.getByRole('button', { name: 'Retirer le compte' }));
@@ -161,24 +167,25 @@ describe('« Tes comptes » : renommer et retirer', () => {
     expect(f.mouvementsBancaires.map((m) => m.compteId ?? null)).toEqual([null, null, 'cpt-a']);
   });
 
-  /* Un geste rare et lourd ne se tient pas à côté du geste courant : sans
-     compte choisi à l'import, aucun « Retirer » ; choisi, le sien seul. */
-  it('« Retirer » ne s’offre que pour le compte choisi à l’import', async () => {
+  /* Un geste rare et lourd ne se tient pas à côté du geste courant : replié
+     tant qu'on n'ouvre pas « Tes comptes », puis après les noms, jamais dessous. */
+  it('« Retirer » est replié, puis se range après tous les noms', async () => {
     semer({ comptes: COMPTES });
     render(<Releve />);
     const u = userEvent.setup();
     expect(screen.queryByRole('button', { name: /^Retirer « / })).toBeNull();
-    await u.selectOptions(screen.getByLabelText('Compte du relevé'), 'cpt-a');
-    expect(screen.getAllByRole('button', { name: /^Retirer « / }).map((b) => b.textContent)).toEqual(['Retirer « Compte pro démo »']);
+    await ouvrir(u);
+    const noms = screen.getByRole('region', { name: 'Tes comptes' }).textContent ?? '';
+    expect(noms.indexOf('Retirer «')).toBeGreaterThan(noms.lastIndexOf('Renommer'));
   });
 
   it('un filtre posé sur un compte retiré retombe sur « Tous », sans liste vide silencieuse', async () => {
     semer({ comptes: COMPTES, mouvementsBancaires: [mvt('m1', 'cpt-b'), mvt('m2', 'cpt-a')] });
     render(<Releve />);
     const u = userEvent.setup();
-    await u.click(within(screen.getByRole('group', { name: 'Compte' })).getByRole('button', { name: 'Compte perso démo' }));
+    await u.selectOptions(screen.getByRole('combobox', { name: 'Compte' }), 'Compte perso démo');
     await waitFor(() => expect(screen.queryByText('OP m2')).toBeNull());
-    await u.selectOptions(screen.getByLabelText('Compte du relevé'), 'cpt-b');
+    await ouvrir(u);
     await u.click(screen.getByRole('button', { name: /Retirer « Compte perso démo »/ }));
     await u.click(screen.getByRole('button', { name: 'Retirer le compte' }));
     await waitFor(() => expect(screen.getByText('OP m2')).toBeTruthy());

@@ -5,7 +5,7 @@ import { chargerJeu, le } from '../test/jeu-d-essai';
 import type { Faits } from './schema';
 import { etatPilote } from './selecteurs.pilote';
 import {
-  type MoisDuCompte, SANS_SCENARIO, apresUnPas, baseDeLaSuite, jourApresJour, moisConnus, moisPrevus, compteDuMois, pointLePlusBas,
+  type MoisDuCompte, SANS_SCENARIO, apresUnPas, baseDeLaSuite, jourApresJour, moisConnus, moisPrevus, compteDuMois, fluxDuMois, pointLePlusBas,
   premiereAnnee, relais
 } from './selecteurs.moisParMois';
 
@@ -68,6 +68,20 @@ describe('la suite', () => {
     /* 3 000 € déjà versés en novembre : à 4 000 €, il en reste 1 000 à partir, plus 1 000 de décembre. */
     expect(mois(b, '2026-12').aToi).toBeCloseTo(12827, 0);
     expect(mois(b, '2026-12')).toMatchObject({ verse: 5000, verseReporte: 1000 });
+  });
+
+  /* « Reste de novembre −5 321 € » : une ligne qui cachait une cotisation en retard et un versement. */
+  it('ce qui entre moins ce qui sort est la balance du mois, reste du mois en cours ventilé', () => {
+    const { base } = suite(faits, 4000);
+    for (const m of ['2026-11', '2026-12', '2027-01'] as Mois[]) {
+      const f = fluxDuMois(base, 4000, m)!;
+      expect(f.totalEntre - f.totalSort).toBeCloseTo(compteDuMois(base, 4000, m)!.balance, 2);
+    }
+    const dec = fluxDuMois(base, 4000, '2026-12' as Mois)!;
+    expect(dec).toMatchObject({ verse: 5000, verseAvant: 1000 });
+    // La formation professionnelle part avec l'URSSAF : une ligne, comme sa provision.
+    expect(dec.sorties.filter((s) => s.nature === 'cfp')).toHaveLength(0);
+    expect(dec.sorties.find((s) => s.nature === 'urssaf')?.montant).toBeCloseTo(4598, 0);
   });
 
   it('s’arrête au 31 décembre de l’année suivante', () => {

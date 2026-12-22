@@ -1912,7 +1912,7 @@ Corps remonté à 12 px dans les graphes (Pilote : repères de la courbe ; Activ
 | Écran | Maquette | Conformité |
 |---|---|---|
 | Simulateurs | `direction/simulateurs-colonnes.html` | ✅ gabarit commun aux trois cartes (`Simulateur`) : saisie à gauche, résultat collant à droite au bureau ; bandeau collant au téléphone. Capture relue (bureau et 390 px) |
-| Factures | `direction/factures-liste.html` | ✅ une action visible par ligne selon l'état, détail au clic (cible de 44 px), vraie `<table>` à en-têtes au bureau (Facture, Client, Émise, Échéance, Montant, État, action), cartes au téléphone, la même table pour « Sans mission » avec un autre logiciel — ✅ 6/12 (lot 55, PR #404). Écarts assumés : l'en-tête dit « Montant » et non « HT » (une facture avec TVA s'y lit TTC) ; le chevron reste sur chaque rangée (confirmé par le propriétaire le 6/12 : « faut garder l'accès »), sans quoi les gestes secondaires d'une facture envoyée (revoir, avoir, pièce) n'auraient plus d'entrée ; « ○ Brouillon » garde le signe de `Statut` |
+| Factures | `direction/factures-liste.html` (remplacée au lot 95 par `factures-parties.html`) | ✅ une action visible par ligne selon l'état, détail au clic (cible de 44 px), vraie `<table>` à en-têtes au bureau (Facture, Client, Émise, Échéance, Montant, État, action), cartes au téléphone, la même table pour « Sans mission » avec un autre logiciel — ✅ 6/12 (lot 55, PR #404). Écarts assumés : l'en-tête dit « Montant » et non « HT » (une facture avec TVA s'y lit TTC) ; le chevron reste sur chaque rangée (confirmé par le propriétaire le 6/12 : « faut garder l'accès »), sans quoi les gestes secondaires d'une facture envoyée (revoir, avoir, pièce) n'auraient plus d'entrée ; « ○ Brouillon » garde le signe de `Statut` |
 | Clôturer le mois | `direction/cloture-du-mois.html` | ✅ quatre étapes dérivées, 2 × 2 au bureau ; entrée par « Clôturer <mois> » dans le planning (pas un cinquième onglet : les quatre sont ceux de `activite.html`). **Écart** : la maquette dit « le chiffre à déclarer se fixe quand les factures sont émises » ; la règle micro-BNC déclare l'ENCAISSÉ — l'écran le dit ainsi |
 
 ### Lot 55 bis — Pilote, Trésorerie, Réserve (4/12)
@@ -2353,6 +2353,16 @@ Captures Calme et Nuit, 1 440 et 390 px, plus 820 px, relues.
 
 Captures Calme, 1 440 et 390 px, relues, détails ouverts ; scènes : 30 novembre 2026, 10 février 2027, commune sans base publiée.
 
+## 22/12 — Lot 95, la page Factures
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Factures, bureau | Période à côté du titre ; « À facturer » sur une ligne ; « Factures émises » avec son année, ses deux filtres, une barre et trois nombres, puis les parties pliables. Les rangées sont en colonnes : mois, facture, émise, attendue, payée, montant, geste | `factures-parties.html` (validée le 22/12) ; écarts : « Annulées » est une partie pliable, la planche la disait d'une ligne ; la rangée ouverte dit en plus l'envoi, la mission et le client final |
+| Factures, 390 px | Trois lignes par facture — mois et montant, mission et client, état —, le reste au toucher ; le filtre derrière une icône | idem |
+| Factures, autre logiciel | Les mois à facturer en tête, trois d'abord ; l'écart avec le planning est un souci, dit en mots | Sans maquette : les règles de la planche |
+
+Captures Calme et Nuit, 1 440 et 390 px, relues.
+
 ## 22/12 — Lot 96, la page Clients
 
 | Écran | Ce qui change à l'écran | Maquette |
@@ -2399,5 +2409,13 @@ Captures relues, 1 440 et 390 px : facture reçue, facture attendue, compte trop
 | Achats, poids des frais | Une ligne et sa jauge, sous la carte | idem |
 | Achats, rappel d'archive | Une ligne au pied de la carte, sans cadre ambre | idem |
 | Achats, saisie d'un repas | « TVA du ticket (€) » à la place du taux ; la catégorie passe avant le montant | Sans maquette : un champ remplacé, à la demande du 22/12 |
+
+## 22/12 — Lot 101, la Trésorerie, « Ton compte »
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Trésorerie, bureau | Le mois choisi se lit à droite du graphe, en groupes repliables ; repères et réglages sur une rangée ; « À toi de dire » et « C'est rapproché » à côté de l'anneau | `tresorerie-ton-compte.html` (validée le 22/12) ; ajouts : « Ce qui sort » pour le mois en cours, la balance du mois, la part de chaque provision en % |
+| Trésorerie, 390 px | « Aujourd'hui / Par mois » à côté du titre, une vue à la fois | idem |
+| Trésorerie › Ton relevé | Une fenêtre au lieu de trois | idem ; ajout : « Noter un mouvement à la main » |
 
 Captures Calme et Nuit, 1 440 et 390 px, relues.
