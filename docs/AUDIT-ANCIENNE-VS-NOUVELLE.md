@@ -1193,3 +1193,16 @@ Fonction nouvelle : l'ancienne application ne disait pas à un micro-BNC ce que 
 | Clôture du mois, paiements attendus | 🟢 gardé | Deux lignes de « Cette semaine », qui s'ouvrent |
 | Générer un compte rendu d'activité depuis le Pilote | 🟢 nouveau | Le bon mois, déjà choisi |
 | Nommer la facture à décaler pour rester sous le seuil | 🆕 | L'ancienne alertait sur le seuil, sans dire ce qui le faisait passer |
+
+## 22/12 — Lot 89 : Obligations, ce qu'il y a à faire et quand
+
+| Fonction | État | Note |
+|---|---|---|
+| Échéancier de l'année | 🔄 | Un calendrier à un mois par case, au lieu d'une frise par organisme |
+| Déclarer, payer, corriger, supprimer, repasser à payer, annuler une déclaration | 🟢 gardé | Dans le dossier, repris un à un par `Obligations.gestes.test.tsx` |
+| Obligations faites | 🟢 gardé | S'ouvrent depuis le calendrier ; la liste ne garde que ce qui reste |
+| Saisir une échéance, une série, le solde d'un avis | 🟢 gardé | Par « + Nouveau › Échéance » |
+| Reste à payer en tête de la liste repliée | ⚠️ retiré | Le dû se lit au Pilote et à la Trésorerie : pas de redite |
+| Fichier de calendrier | 🟢 gardé | « Mettre dans mon agenda » |
+| Dire de quelle période est un paiement URSSAF | 🆕 | À la saisie, sur le relevé, et pour les anciens paiements |
+| Livre des recettes, TVA, DES ; pièces pour les clients | 🟢 gardé | Derrière « Registres » et « Pièces pour tes clients » |

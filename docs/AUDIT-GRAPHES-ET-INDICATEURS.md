@@ -1886,3 +1886,18 @@ Relevé sur le jeu d'essai au 30/11.
 | Parts en % sous les barres | Montants en légende | À toi, impôt, URSSAF, TVA ; disponible et dû | les mêmes sommes |
 | Disponible à douze mois (courbe) | Au Pilote et à la Trésorerie | À la Trésorerie seulement | `tresorerieDouzeMois` |
 | Tenable par mois | Chiffre de tête | Une ligne de « Ton compte », avec la date où il cesse de tenir | la même |
+
+## Lot 89 — Obligations, ce qu'il y a à faire et quand (22/12)
+
+Relevé sur le jeu d'essai au 15/12.
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| « N choses à faire » | Celles de l'année choisie en liste, toutes au titre | Le titre, la liste, le rail et le Pilote comptent les mêmes, une ligne chacune | `nombreAFaire`, `sujetsATraiter` |
+| Provision URSSAF après un paiement noté sans passer par « déclarée » | Retenue une seconde fois (4 598 € pour le T3) | Sort avec le paiement | `moisDeclares` |
+| Retard | « En retard » | « En retard de 45 jours », le jour de la limite dans la ligne | `pastilleDe` |
+| Montant d'une déclaration URSSAF | Cotisations, CFP et impôt en lignes ouvertes | Le montant à recopier et celui à payer ; le calcul au clic, du plus grand au plus petit | `ventilationDeclaration` |
+| Mois d'une démarche | Sa limite | Le jour où elle est faite, sinon sa limite | `moisDuCalendrier` |
+| Solde d'impôt de l'année en cours | Absent de l'année suivante | Au calendrier, « ≈ » | `obligationsEntre` |
+| Frise de l'échéancier (V6) | Un graphe SVG, cinq lignes | Douze cases, le nom et le montant dans chacune | `obligationsEntre` |
+| Reste à payer, prochaine limite (liste repliée) | Dans le résumé | Partis avec le pli | le dû, au Pilote et à la Trésorerie |

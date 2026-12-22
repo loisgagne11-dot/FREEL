@@ -2287,3 +2287,16 @@ Notes pour le prochain contrôleur : la scène `tvaFixee` (et `declarerRefus`) t
 | Activité › compte rendu | S'ouvre sur le mois demandé par l'adresse | — |
 
 Captures Calme et Nuit, 1 440 et 390 px, relues ; scènes : compte trop bas, dépassement, plusieurs factures, fin d'année.
+
+## 22/12 — Lot 89, Obligations, ce qu'il y a à faire et quand
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Obligations, bureau | La liste « À faire » et le dossier côte à côte, le calendrier de l'année dessous, deux portes en pied. La frise à cinq lignes, « À faire et à venir » et les cartes de pièces partent | `obligations-a-faire.html` ; écart voulu : la TVA 2026 en « ◇ », la planche écrivait un montant que les factures sans TVA connue ne permettent pas |
+| Obligations, 390 px | Un bouton « À faire / Calendrier », une vue à la fois ; le calendrier tient en deux rangées de six mois, celui qu'on touche s'écrit dessous | idem, avec la demande du 22/12 |
+| Dossier URSSAF | Trois pas : le montant à recopier et le lien du site, ce qu'il demande de payer, la date | idem |
+| Autres dossiers | Le nom et l'état, le montant, une phrase, un geste ; les sources derrière un « i » | idem |
+| Saisir une échéance | Période obligatoire pour l'URSSAF, « Déjà payée le » ; par « + Nouveau » | idem |
+| Relevé | Les autres périodes proposées à côté de la probable | — |
+
+Captures Calme et Nuit, 1 440 et 390 px, relues ; scènes : trimestre déclaré, CA12, acompte, CFE.
