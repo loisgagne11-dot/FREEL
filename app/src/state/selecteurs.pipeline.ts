@@ -107,12 +107,51 @@ export function encaissementsAttendusDetailles(
   readonly factures: Map<Mois, number>; readonly planning: Map<Mois, number>;
   readonly tvaFactures: Map<Mois, number>; readonly tvaPlanning: Map<Mois, number>;
 } {
-  const factures = new Map<Mois, number>(horizon.map((m) => [m, 0]));
-  const planning = new Map<Mois, number>(horizon.map((m) => [m, 0]));
-  const tvaFactures = new Map<Mois, number>(horizon.map((m) => [m, 0]));
-  const tvaPlanning = new Map<Mois, number>(horizon.map((m) => [m, 0]));
-  if (horizon.length === 0) return { factures, planning, tvaFactures, tvaPlanning };
-  const plancher = horizon[0] as Mois;
+  const vide = (): Map<Mois, number> => new Map(horizon.map((m) => [m, 0]));
+  const r = { factures: vide(), planning: vide(), tvaFactures: vide(), tvaPlanning: vide() };
+  for (const e of encaissementsAttendusDates(faits, horizon, maintenant, tauxTva)) {
+    const m = e.le.slice(0, 7) as Mois;
+    const [ht, tva] = e.source === 'facture' ? [r.factures, r.tvaFactures] : [r.planning, r.tvaPlanning];
+    ht.set(m, (ht.get(m) ?? 0) + e.montant);
+    tva.set(m, (tva.get(m) ?? 0) + e.tva);
+  }
+  return r;
+}
+
+/** Un encaissement attendu, au jour où le client doit payer. */
+export interface EncaissementAttendu {
+  readonly le: DateISO;
+  /** Hors taxes. */
+  readonly montant: number;
+  readonly tva: number;
+  readonly source: 'facture' | 'planning';
+  readonly clientNom: string;
+  /** La facture à pointer ; `null` pour des journées pas encore facturées. */
+  readonly recetteId: string | null;
+  readonly missionId: string | null;
+}
+
+/**
+ * Les mêmes encaissements, un par un et au JOUR (lot 89). Le mois suffisait à
+ * la projection ; il cachait le creux du 27 décembre, quand le versement est
+ * parti et que le client ne paie que le 31. Les mois s'additionnent d'ici :
+ * une seule règle, deux finesses de lecture.
+ */
+export function encaissementsAttendusDates(
+  faits: Faits,
+  horizon: readonly Mois[],
+  maintenant: Date,
+  tauxTva?: (clientNom: string, emiseLe: DateISO) => number
+): readonly EncaissementAttendu[] {
+  const plancher = horizon[0];
+  if (plancher === undefined) return [];
+  const dansLHorizon = new Set<string>(horizon);
+  const attendus: EncaissementAttendu[] = [];
+  // Hors fenêtre : ni avant le plancher — l'argent d'hier est déjà au
+  // solde — ni au-delà de l'horizon.
+  const ajouter = (e: EncaissementAttendu): void => {
+    if (dansLHorizon.has(e.le.slice(0, 7))) attendus.push(e);
+  };
 
   /* Le décalage de l'encaissement attendu suit la FORMULE, pas un nombre de
      jours : « 30 jours fin de mois » repousse une facture du 12 juin au
@@ -120,20 +159,17 @@ export function encaissementsAttendusDetailles(
      prévision de trésorerie, dix-neuf jours changent le mois. */
   const formulesClient = new Map(faits.clients.map((c) => [c.nom, c.delaiPaiement]));
 
-  const ajouter = (attendu: Map<Mois, number>, m: Mois, montant: number): void => {
-    // Hors fenêtre : ni avant le plancher — l'argent d'hier est déjà au
-    // solde — ni au-delà de l'horizon.
-    if (attendu.has(m)) attendu.set(m, (attendu.get(m) ?? 0) + montant);
-  };
-
   // 1. Les factures émises et non réglées, à l'échéance. Une échéance déjà
   //    passée retombe sur le plancher : la somme est toujours due.
   for (const f of facturesSuivies(faits, maintenant)) {
     if (f.statut !== 'emise' && f.statut !== 'envoyee' && f.statut !== 'en_retard') continue;
-    const echeance = (f.echeanceLe ?? plancher).slice(0, 7) as Mois;
-    const m = echeance < plancher ? plancher : echeance;
-    ajouter(factures, m, f.recette.montant);
-    ajouter(tvaFactures, m, f.recette.tvaCollectee ?? 0);
+    const premierJour = `${plancher}-01` as DateISO;
+    const echeance = f.echeanceLe ?? premierJour;
+    ajouter({
+      le: echeance < premierJour ? premierJour : echeance,
+      montant: f.recette.montant, tva: f.recette.tvaCollectee ?? 0, source: 'facture',
+      clientNom: f.recette.clientNom, recetteId: f.recette.id, missionId: null
+    });
   }
 
   /* 2. Le revenu prévu au planning, daté à son ÉCHÉANCE réelle.
@@ -152,16 +188,17 @@ export function encaissementsAttendusDetailles(
       const emiseLe = finDuMoisISO(m);
       const formule = formuleOuNull(mission?.delaiPaiement)
         ?? formulesClient.get(nom) ?? FORMULE_PAR_DEFAUT;
-      const m2 = echeanceDe(emiseLe, formule).slice(0, 7) as Mois;
       /* Ce que la facture émise couvre déjà est compté au point 1 : le planning
          n'en garde que le reste, jamais sous zéro. La TVA suit le même reste. */
       const reste = Math.max(0, p.prevision.montantRetenu - (couvert.get(`${p.missionId}|${p.entiteId}`) ?? 0));
-      ajouter(planning, m2, reste);
-      if (tauxTva !== undefined) ajouter(tvaPlanning, m2, reste * tauxTva(nom, emiseLe));
+      ajouter({
+        le: echeanceDe(emiseLe, formule), montant: reste,
+        tva: tauxTva === undefined ? 0 : reste * tauxTva(nom, emiseLe),
+        source: 'planning', clientNom: nom, recetteId: null, missionId: p.missionId
+      });
     }
   }
-
-  return { factures, planning, tvaFactures, tvaPlanning };
+  return attendus;
 }
 
 /**
