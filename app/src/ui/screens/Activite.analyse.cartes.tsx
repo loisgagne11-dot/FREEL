@@ -2,7 +2,7 @@ import { useId, useMemo } from 'react';
 import { useFaits } from '../../state/store';
 import { dateDuJour, moisCourant } from '../../state/selecteurs';
 import {
-  beneficeNetDeLAnnee, comparaisonAnPasse, resultatParMoisEntier
+  type Anciennete, beneficeNetDeLAnnee, comparaisonAnPasse, encoursParAnciennete, resultatParMoisEntier
 } from '../../state/selecteurs.analyse';
 import { joursNecessaires, journeeFacturee, objectifEnNet, tarifPlancher, tarifPourObjectif } from '../../state/selecteurs.analyse.besoin';
 import { poidsParClientEntre, rapportParMissionEntre } from '../../state/selecteurs.activite';
@@ -16,8 +16,8 @@ import { HORS_DE_PORTEE } from '../../domain/calculs/seuilsPipeline';
 import { BarreRepartition, type TeintePart } from '../components/BarreRepartition';
 import { Montant } from '../components/Montant';
 import { eur, formaterJours, initiales } from '../format';
-import { deMois,
-  dixieme, etiquettePeriode, finDuMois, jourEtMoisLong, joursEntiers, libellePeriode, lireLeTaux, moisSeul, surUneJournee, taux
+import {
+  deMois, dixieme, etiquettePeriode, finDuMois, jourEtMoisLong, joursEntiers, libellePeriode, lireLeTaux, moisSeul, surUneJournee, taux
 } from './Activite.analyse.lecture';
 import st from './Activite.analyse.module.css';
 import o from './Activite.analyse.onglets.module.css';
@@ -449,6 +449,82 @@ function JaugeDuBesoin(
         </text>
       )}
     </svg>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Ce qu'on te doit, l'an passé
+   ───────────────────────────────────────────────────────────────────────── */
+
+const TRANCHES: Readonly<Record<Anciennete, { readonly nom: string; readonly signe: string; readonly teinte: TeintePart }>> = {
+  non_echue: { nom: 'Pas encore dues', signe: '◇', teinte: 'ambre' },
+  retard_1_30: { nom: '1 à 30 jours de retard', signe: '▲', teinte: 'rouge' },
+  retard_31_60: { nom: '31 à 60 jours', signe: '▲', teinte: 'rouge' },
+  retard_au_dela: { nom: 'Au-delà de 60 jours', signe: '▲', teinte: 'rouge' }
+};
+
+const factures = (n: number): string => (n === 0 ? 'aucune' : `${n} facture${n > 1 ? 's' : ''}`);
+
+/** Le reste à encaisser rangé par retard : en route, ou à relancer. */
+export function CarteDoit({ telephone }: { readonly telephone: boolean }) {
+  const faits = useFaits((e) => e.faits);
+  const id = useId();
+  const tranches = useMemo(() => encoursParAnciennete(faits), [faits]);
+  const total = tranches.reduce((t, x) => t + x.montant, 0);
+  const nombre = tranches.reduce((t, x) => t + x.nombre, 0);
+  const enRetard = tranches.filter((x) => x.anciennete !== 'non_echue').reduce((t, x) => t + x.nombre, 0);
+  return (
+    <section className={st.carte} aria-labelledby={`${id}-titre`}>
+      <div className={st.entete}>
+        {/* « À encaisser », le nom de cette notion partout (lot 70, P2) : le
+            Facturier disait « Reste à rentrer », l'Analyse « Créances
+            clients », pour les mêmes factures. */}
+        <h2 id={`${id}-titre`} className={st.titreCarte}>À encaisser</h2>
+        {enRetard > 0
+          ? <Pastille ton="retard">{telephone ? `▲ ${enRetard > 1 ? `${enRetard} relances` : 'Une relance'}`
+            : `▲ ${enRetard > 1 ? `${enRetard} relances` : 'Une relance'} à faire`}</Pastille>
+          : total > 0 && <Pastille ton="ok">● Rien en retard</Pastille>}
+      </div>
+      <p className={st.portee}>Situation au {jourEtMoisLong(dateDuJour(), dateDuJour())}</p>
+      <p className={st.num} style={{ marginTop: 0 }}><Montant>{eur(total)}</Montant> <small>HT</small></p>
+      {total <= 0
+        ? <p className={st.indication}>Rien ne t’est dû&nbsp;: toutes tes factures envoyées sont payées.</p>
+        : (
+          <>
+            {!telephone && (
+              <p className={st.indication}>
+                {nombre > 1 ? `${nombre} factures envoyées et pas encore payées` : 'Une facture envoyée et pas encore payée'},
+                rangées par retard.
+              </p>
+            )}
+            <BarreRepartition
+              parts={tranches.map((t) => ({ cle: t.anciennete, montant: t.montant, teinte: TRANCHES[t.anciennete].teinte }))}
+              libelle={`${eur(total)} dus : ${tranches.map((t) => `${TRANCHES[t.anciennete].nom.toLowerCase()} ${eur(t.montant)}`).join(', ')}`}
+            />
+            <dl className={`${st.leg} ${st.legSansFilet}`}>
+              {tranches.map((t) => (
+                <div key={t.anciennete}>
+                  <dt>
+                    <i className={st.signe} style={{ color: t.anciennete === 'non_echue' ? 'var(--amber)' : 'var(--red)' }} aria-hidden="true">
+                      {TRANCHES[t.anciennete].signe}
+                    </i>
+                    {TRANCHES[t.anciennete].nom}
+                  </dt>
+                  <dd className={t.montant === 0 ? st.vide : undefined}>
+                    <Montant>{eur(t.montant)}</Montant><small>{factures(t.nombre)}</small>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <div className={st.pied}>
+              {!telephone && <p className={st.indication}>Les quatre font ton reste à encaisser.</p>}
+              {enRetard > 0 && (
+                <a className={st.plus} href="#/factures">{enRetard > 1 ? 'Voir les factures en retard' : 'Voir la facture en retard'}</a>
+              )}
+            </div>
+          </>
+        )}
+    </section>
   );
 }
 

@@ -166,7 +166,7 @@ const VUES = [
     /* Lot 77 (décision 38) : le bénéfice en équation — les charges, le bénéfice
        avant impôt, l'impôt sur le revenu, ce qui reste. */
     ['benefice', '', 'À toi, après impôt', 'dl'],
-    ['disponible', '/versements', 'À toi sur ton compte', 'svg'],
+    ['disponible', '/versements', 'À toi sur ton compte', 'svg'], ['encaisser', '/versements', 'À encaisser', 'dl'],
     ['seuil', '/journees', 'Avant le seuil de CA', 'dl, ul'], ['tjm', '/journees', 'Sur une journée', 'table, li'],
     ['clients', '/journees', 'Ton premier client', 'li']
   ].map(([nom, onglet, ligne, attendu]) => ({

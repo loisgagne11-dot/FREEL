@@ -1955,4 +1955,4 @@ Relevé sur le jeu d'essai au 15/12, année 2026, 25 jours de congés par an.
 | Parts de l'encaissé, et leur payé | Deux listes, les mêmes 16 365 € et 10 265 € deux fois | Une liste | `partsDe`, `chargesDeLAnnee` |
 | Laissé, par mois | Absent | +1 049 € : le versable moins le versé, sur les mêmes mois seulement | `capaciteParMois` |
 | À toi sur ton compte | « Disponible » | 13 750 €, sous le nom de la Trésorerie | `etatPilote` |
-| Factures à encaisser | Ligne de l'onglet « Ce que tu te verses » | Dans Factures, la Synthèse et le rapport PDF | `encoursParAnciennete` |
+| Factures à encaisser | Ligne de l'onglet « Ce que tu te verses » | Même ligne, au pied de l'onglet | `encoursParAnciennete` |

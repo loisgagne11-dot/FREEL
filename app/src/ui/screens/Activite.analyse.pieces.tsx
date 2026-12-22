@@ -13,7 +13,7 @@ import o from './Activite.analyse.onglets.module.css';
 /** Ce que le volet peut montrer. Un mois ouvre ses versements. */
 export type CleVolet =
   | 'benefice' | 'impot' | 'urssaf' | 'depenses' | 'cfe' | 'journee' | 'projete' | 'n1'
-  | 'dispo' | 'seuil' | 'prevu' | 'tjm' | 'besoin' | 'clients' | 'versements';
+  | 'dispo' | 'encaisser' | 'seuil' | 'prevu' | 'tjm' | 'besoin' | 'clients' | 'versements';
 export interface VoletOuvert { readonly cle: CleVolet; readonly mois?: Mois }
 export type Ouvrir = (cle: CleVolet, mois?: Mois) => void;
 

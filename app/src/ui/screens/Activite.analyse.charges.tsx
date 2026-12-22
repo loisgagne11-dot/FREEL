@@ -31,10 +31,12 @@ import c from './Activite.analyse.charges.module.css';
 const nomDuPaiement = (nom: string): string =>
   nom.replace(/^T(\d) \d{4}/u, (_, n: string) => `${n}${n === '1' ? 'ᵉʳ' : 'ᵉ'} trimestre`);
 
-export function OuVaLEncaisse({ parts, encaisse, annee, verse, volet, telephone, onOuvrir }: {
+export function OuVaLEncaisse({ parts, encaisse, annee, annuel, verse, volet, telephone, onOuvrir }: {
   readonly parts: readonly Part[]; readonly encaisse: number; readonly verse: Verse | null;
-  /** `null` hors d'une année : une échéance d'impôt ou de cotisations est annuelle. */
+  /** `null` depuis la création : un payé de toujours sur un dû de toujours ne dit rien. */
   readonly annee: number | null;
+  /** Faux sur un trimestre ou un mois : les parts sont les leurs, le payé celui de l'année. */
+  readonly annuel: boolean;
   readonly volet: CleVolet | null; readonly telephone: boolean; readonly onOuvrir: Ouvrir;
 }) {
   const faits = useFaits((e) => e.faits);
@@ -42,12 +44,16 @@ export function OuVaLEncaisse({ parts, encaisse, annee, verse, volet, telephone,
   const [confidentiel] = useConfidentialite();
   const aujourdhui = dateDuJour();
   const x = useMemo(() => (annee === null ? null : chargesDeLAnnee(faits, annee)), [faits, annee]);
-  const chargeDe = (cle: string): Charge | undefined => x?.charges.find((l) => l.cle === cle);
+  const chargeDe = (cle: string): Charge | undefined => (annuel ? x?.charges.find((l) => l.cle === cle) : undefined);
   const tva = chargeDe('tva');
   // Une part nulle sans échéance n'a rien à dire ; un impôt pas calculé, si.
   const lignes = parts.filter((p) => p.montant === null || p.montant !== 0 || chargeDe(p.cle) !== undefined);
   const plusGrand = Math.max(1, ...lignes.map((p) => p.montant ?? 0), tva?.prevu ?? 0);
   const charge = ouvert === null ? undefined : chargeDe(ouvert);
+  const points = x === null || x.charges.length === 0 ? null : (
+    <Statut {...(x.points === 0 ? { ton: 'ok', libelle: 'Rien d’anormal' }
+      : { ton: x.enRetard > 0 ? 'retard' : 'attente', libelle: `${x.points} point${x.points > 1 ? 's' : ''} à vérifier` })} />
+  );
   if (encaisse <= 0 && (x === null || x.charges.length === 0)) {
     return <p className={o.marque}>Rien d’encaissé sur la période&nbsp;: aucune part à répartir.</p>;
   }
@@ -58,11 +64,8 @@ export function OuVaLEncaisse({ parts, encaisse, annee, verse, volet, telephone,
   return (<>
     <div className={c.tete}>
       <h3>Où vont tes <Montant>{eur(encaisse)}</Montant> encaissés</h3>
-      {x !== null && x.charges.length > 0 && (
-        <Statut {...(x.points === 0 ? { ton: 'ok', libelle: 'Rien d’anormal' }
-          : { ton: x.enRetard > 0 ? 'retard' : 'attente', libelle: `${x.points} point${x.points > 1 ? 's' : ''} à vérifier` })} />
-      )}
-      {x !== null && (
+      {annuel && points}
+      {annuel && x !== null && (
         <p className={o.legende} aria-hidden="true">
           <span><i className={`${c.cle} ${c.clePayee}`} />payé ou versé</span>
           {x.enRetard > 0 && <span><i className={`${c.cle} ${c.retard}`} />en retard</span>}
@@ -77,7 +80,7 @@ export function OuVaLEncaisse({ parts, encaisse, annee, verse, volet, telephone,
           <Ligne
             key={p.cle} nom={p.nom} fond={p.fond}
             montant={p.montant} part={p.montant === null || encaisse <= 0 ? '' : partEntiere(p.montant, encaisse)} plusGrand={plusGrand}
-            {...suiviDe(p, l, verse, x?.avecLiberatoire === true, annee !== null)}
+            {...suiviDe(p, l, verse, x?.avecLiberatoire === true, annuel)}
             etat={etatDeLaPart(p, l, verse, x?.avecLiberatoire === true, annee !== null, aujourdhui, confidentiel)}
             ouvert={volet === p.cle || ouvert === p.cle} onOuvrir={() => ouvrirLaPart(p)}
           />
@@ -93,18 +96,19 @@ export function OuVaLEncaisse({ parts, encaisse, annee, verse, volet, telephone,
         />
       </ul>
     </>)}
-    {x?.nonCalculees.filter((n) => n.cle !== 'impot').map((n) => (
+    {annuel && x?.nonCalculees.filter((n) => n.cle !== 'impot').map((n) => (
       <p key={n.cle} className={o.marque}><strong>◇ {nomDe(n.cle, false)}, non calculé&nbsp;:</strong> {n.motif}</p>
     ))}
     {x !== null && x.charges.length > 0 && (
       <div className={c.bas}>
         <p>
-          Impôts{tva === undefined ? ' et cotisations' : ', cotisations et TVA'}&nbsp;: <b><Montant>{eur(x.paye)}</Montant></b> payés
+          {annuel ? 'Impôts' : `Sur l’année ${annee ?? ''}, impôts`}{x.charges.some((l) => l.cle === 'tva') ? ', cotisations et TVA' : ' et cotisations'}&nbsp;: <b><Montant>{eur(x.paye)}</Montant></b> payés
           sur <b><Montant>{eur(x.prevu)}</Montant></b>, reste{' '}
           {/* L'écart des deux nombres LUS : 1 484 € sur 3 482 € laissaient « 1 999 € ». */}
           <b><Montant>{eur(Math.max(0, Math.round(x.prevu) - Math.round(x.paye)))}</Montant></b>
         </p>
         <Info libelle="Comprendre le payé et le reste"><Explication x={x} /></Info>
+        {!annuel && points}
         {x.suite !== null && (
           <button type="button" className={c.suite} aria-haspopup="dialog" onClick={() => setOuvert('suite')}>
             <Montant>≈&nbsp;+{eur(centaine(x.suite.total))}</Montant> d’ici le 31 déc. <span className={o.chevron} aria-hidden="true">›</span>

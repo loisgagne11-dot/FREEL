@@ -19,8 +19,8 @@ beforeEach(() => {
 
 const texte = (e: HTMLElement): string => (e.textContent ?? '').replace(/\s+/gu, ' ').trim();
 /** L'onglet entier : la liste reçoit ses parts du bénéfice, elle ne se rend pas seule. */
-const afficher = async (): Promise<HTMLElement> => {
-  render(<OngletReste periode={{ pas: 'exercice', debut: '2026-01' as Mois }} telephone={false} volet={null} onOuvrir={vi.fn()} />);
+const afficher = async (pas: 'exercice' | 'trimestre' = 'exercice', debut = '2026-01'): Promise<HTMLElement> => {
+  render(<OngletReste periode={{ pas, debut: debut as Mois }} telephone={false} volet={null} onOuvrir={vi.fn()} />);
   return (await screen.findByRole('heading', { name: /^Où vont tes/u }, { timeout: 3000 })).closest('section') as HTMLElement;
 };
 const ouvrir = async (nom: RegExp): Promise<string> => {
@@ -72,4 +72,11 @@ it('un paiement sans période se lit au volet, avec le geste qui le règle', asy
 it('la suite de l’année se détaille au clic, de la plus grande part à la plus petite', async () => {
   await afficher();
   expect(await ouvrir(/d’ici le 31 déc\./u)).toMatch(/Cotisations et CFP ?1 858 €.*TVA, encaissée en plus ?1 440 €.*Impôt sur le revenu ?1 020 €.*4 317 €/u);
+});
+
+/* Passer au trimestre faisait disparaître le retard de cotisations de l'écran. */
+it('garde le payé de l’année et ce qui cloche sur un trimestre, sans le prêter aux parts du trimestre', async () => {
+  const t = texte(await afficher('trimestre', '2026-07'));
+  expect(t).toMatch(/Sur l’année 2026, impôts, cotisations et TVA : 11 400 € payés sur 32 428 €, reste 21 028 €.*3 points à vérifier/u);
+  expect(screen.getAllByRole('listitem').map(texte).join(' ')).not.toMatch(/payés|en retard/u);
 });

@@ -250,9 +250,6 @@
 .teteVolet p { margin: 0; font-size: 18px; font-weight: 650; letter-spacing: -0.01em; color: var(--text); }
 .groupe { margin: 0 0 8px; font-size: 14px; font-weight: 650; color: var(--text); }
 
-/* Rien à classer : la porte restante prend toute la rangée. */
-.pied .portes > :only-child { grid-column: 1 / -1; }
-
 @media (min-width: 761px) {
   .commande { flex-wrap: nowrap; gap: 14px; }
   .commande [role='tablist'] { width: auto; }
@@ -265,7 +262,7 @@
   .chiffres dd { font-size: 19px; }
   .moities.moities > :first-child, .moities.moities > :last-child { flex: 1 1 0; }
   .trio dd { font-size: 24px; }
-  .pied .portes { display: grid; grid-template-columns: 1fr 1fr; gap: 0 56px; }
+  .pied .portes { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0 48px; }
   .pied .porte { border-top: 0; }
   .teteCa .option { padding: 0 16px; font-size: 13.5px; }
   .valeurs > div { gap: 14px; }

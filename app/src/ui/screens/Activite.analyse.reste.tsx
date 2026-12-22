@@ -139,10 +139,10 @@ export function OngletReste(
       {avantImpot && <p className={o.marque}><strong>◇ Impôt sur le revenu non calculé&nbsp;:</strong> {b.avantImpot}</p>}
       <Suspense fallback={<p role="status" className={st.indication}>Chargement…</p>}>
         {/* Une échéance d'impôt est annuelle : sur un trimestre ou un mois, la
-            liste dit les parts, sans le payé. */}
+            liste dit les parts, et le payé de l'année reste dit au pied. */}
         <OuVaLEncaisse
           key={periode.debut} parts={parts} encaisse={c.encaisse} verse={verse} volet={volet} telephone={telephone} onOuvrir={onOuvrir}
-          annee={periode.pas === 'exercice' ? exerciceDeLaPeriode(periode) : null}
+          annee={exerciceDeLaPeriode(periode)} annuel={periode.pas === 'exercice'}
         />
       </Suspense>
     </section>

@@ -312,7 +312,8 @@ composant quand on y répond : un test la reprend par son libellé.
 | **« Ce que tu te verses »** : versable, versé, laissé par mois ; les entrées et sorties, et le mois touché ligne par ligne sous le graphe | ✅ testé |
 | **« Tes journées »** : le prévu, l'encaissé et la projection en cumul, et les causes de l'écart, dont la somme est l'écart | ✅ testé, chaque règle par mutation |
 | **Le nombre de congés par an**, réglable sous le graphe : un douzième par mois, en part des jours ouvrés. Un congé posé consomme ce nombre ; le reste couvre d'abord les jours non travaillés. Au jeu d'essai, prévu 101 160 € sans congés, 91 107 € avec 25 | ✅ testé |
-| Le retard d'une facture ne se dit plus sur l'onglet : Factures et le Pilote le disent. La pastille ne compte que les lignes à classer | ✅ |
+| **Aucune fonction perdue** (demande du propriétaire, 22/12) : comparé ligne à ligne avec l'Analyse d'avant ; « À encaisser » par ancienneté, et le payé de l'année au trimestre et au mois, remis | ✅ testé |
+| La pastille de l'onglet ne compte plus que les lignes à classer ; le retard d'une facture se dit sur sa ligne | ✅ |
 | Choix à confirmer par le propriétaire : un seul nombre de congés pour toutes les années ; la projection reste celle du planning | ◻ |
 
 ### Lot 91 — Analyse : impôts et cotisations, prévu, payé, anomalies (décision 47)

@@ -25,6 +25,7 @@ const DisponibleDeLAnnee = composantALaDemande(() => import('./Activite.analyse.
 const cartes = () => import('./Activite.analyse.cartes');
 const CarteAnPasse = composantALaDemande(() => cartes().then((m) => m.CarteAnPasse));
 const CarteBesoin = composantALaDemande(() => cartes().then((m) => m.CarteBesoin));
+const CarteDoit = composantALaDemande(() => cartes().then((m) => m.CarteDoit));
 const CarteJournee = composantALaDemande(() => cartes().then((m) => m.CarteJournee));
 const CartePlafond = composantALaDemande(() => cartes().then((m) => m.CartePlafond));
 const SectionClients = composantALaDemande(() => cartes().then((m) => m.SectionClients));
@@ -47,6 +48,7 @@ const TITRES: Readonly<Record<Exclude<CleVolet, 'versements'>, string>> = {
   projete: 'Projeté au 31 décembre',
   n1: 'Comparaison N−1',
   dispo: 'À toi sur ton compte, mois par mois',
+  encaisser: 'À encaisser',
   seuil: 'Seuil de CA du régime micro',
   prevu: 'CA du mois, prévu',
   tjm: 'TJM : du brut au net',
@@ -90,6 +92,7 @@ function Contenu({ cle, periode, mois, telephone, onOuvrir }: Props & { readonly
     case 'projete': return <Projete />;
     case 'n1': return <CarteAnPasse telephone={telephone} periode={periode} />;
     case 'dispo': return <DisponibleDeLAnnee annee={periode.pas === 'creation' ? new Date().getFullYear() : Number(periode.debut.slice(0, 4))} />;
+    case 'encaisser': return <CarteDoit telephone={telephone} />;
     case 'seuil': return <CartePlafond telephone={telephone} periode={periode} />;
     case 'prevu': return <PrevisionDuMois mois={mois} />;
     case 'tjm': return <CarteJournee telephone={telephone} onDetail={() => onOuvrir('journee')} />;

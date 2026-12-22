@@ -1239,5 +1239,6 @@ Fonction nouvelle : l'ancienne application ne disait pas à un micro-BNC ce que 
 |---|---|---|
 | Prévu en face de l'encaissé, et d'où vient l'écart | 🟢 nouveau | Le rythme des missions moins les congés de l'année, payé au délai de chaque client ; chaque cause mène au planning ou aux factures |
 | Régler ses jours de congés par an | 🔄 | Toujours dans Réglages › Activité, et maintenant sous le graphe : un seul nombre pour les deux |
-| Factures à encaisser, par ancienneté | 🔄 déplacé | Quitte l'Analyse ; Factures, la Synthèse et le rapport PDF la portent |
+| Factures à encaisser, par ancienneté | 🟢 gardé | La planche la retirait comme redite de Factures ; vérifié avant la PR, aucun autre écran ne range ce dû par ancienneté du retard |
+| Payé et points à vérifier de l'année, au trimestre et au mois | 🟢 gardé | Au pied de la liste ; le détail par part se lit sur l'année |
 | Flux d'un mois passé | 🔄 | Sous le graphe des entrées et sorties, au toucher d'un mois |

@@ -1,6 +1,7 @@
 import { useId, useMemo, useRef, useState } from 'react';
 import { useFaits } from '../../state/store';
 import { moisCourant, vlAu } from '../../state/selecteurs';
+import { encoursParAnciennete } from '../../state/selecteurs.analyse';
 import { etatProjection } from '../../state/selecteurs.argent';
 import { versementsConnus } from '../../state/selecteurs.flux';
 import { type FluxDuMois, type Natures, fluxParExercice, fluxParNature } from '../../state/selecteurs.natures';
@@ -62,6 +63,8 @@ export function OngletVersements({ periode, telephone, onOuvrir }: {
     [close, mois, faits, maintenant]
   );
 
+  const encours = useMemo(() => encoursParAnciennete(faits, maintenant), [faits, maintenant]);
+  const enRetard = encours.filter((t) => t.anciennete !== 'non_echue').reduce((t, x) => t + x.nombre, 0);
   const aClasser = flux.reduce((t, f) => ({ nombre: t.nombre + f.aClasser.nombre, montant: t.montant + f.aClasser.montant }), { nombre: 0, montant: 0 });
   const dernierAClasser = [...mois].reverse().find((m) => fluxParNature([m]).some((f) => f.aClasser.nombre > 0))?.mois;
 
@@ -75,6 +78,15 @@ export function OngletVersements({ periode, telephone, onOuvrir }: {
         <Porte
           nom="À toi sur ton compte" note={close ? `fin ${moisSeul(mois[mois.length - 1]?.mois ?? m0)}` : 'et dans les mois à venir'}
           valeur={disponible === null ? '—' : <Montant>{eur(disponible)}</Montant>} onOuvrir={() => onOuvrir('dispo')}
+        />
+        {/* Retirée d'abord comme une redite de Factures : elle est la seule, à
+            l'écran, à ranger ce qu'on te doit par ancienneté du retard. */}
+        <Porte
+          nom="À encaisser"
+          note={enRetard > 0
+            ? <span className={o.mauvais}>▲ {enRetard > 1 ? `${enRetard} factures en retard` : 'une facture en retard'}</span>
+            : 'rien en retard'}
+          valeur={<Montant>{eur(encours.reduce((t, x) => t + x.montant, 0))}</Montant>} onOuvrir={() => onOuvrir('encaisser')}
         />
         {dernierAClasser !== undefined && (
           <Porte

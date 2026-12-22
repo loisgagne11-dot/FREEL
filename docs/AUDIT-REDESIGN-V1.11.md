@@ -2338,7 +2338,7 @@ Captures Calme et Nuit, 1 440 et 390 px, relues.
 | Écran | Ce qui change à l'écran | Maquette |
 |---|---|---|
 | Ce qu'il te reste | Une carte au lieu de deux : le montant, quatre chiffres, l'anneau, puis une ligne par part avec sa barre, son payé et son état | `analyse-propositions.html` (validée le 22/12) ; écart : au téléphone, le payé et l'état passent sous la barre |
-| Ce que tu te verses | Versable, versé, laissé en tête ; le mois touché se lit ligne par ligne sous le graphe ; un pied avec « À toi sur ton compte » et les lignes à classer | idem |
+| Ce que tu te verses | Versable, versé, laissé en tête ; le mois touché se lit ligne par ligne sous le graphe ; un pied avec « À toi sur ton compte », « À encaisser » et les lignes à classer | idem ; écart : « À encaisser », que la planche retirait, revient au pied, sur la demande de ne perdre aucune fonction |
 | Tes journées | Le chiffre d'affaires en cumul : encaissé, projection, prévu, ▼ sur les mois en dessous ; à droite, quatre repères avec leur barre | idem ; ajout demandé : « Congés retirés du prévu », au-dessus de l'écart |
 | Tête de l'Analyse | Le titre de l'écran n'est plus écrit deux fois : l'onglet « Analyse » le dit, un titre reste pour les lecteurs d'écran | idem |
 

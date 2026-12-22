@@ -365,6 +365,17 @@ describe('les cartes de l’Analyse, derrière leur ligne', () => {
     await userEvent.click(within(c).getByRole('button', { name: 'Tableau' }));
     expect(within(c).getByRole('table')).toBeTruthy();
   });
+
+  /* Un temps retirée comme redite de Factures : aucun autre écran ne range
+     ce qu'on te doit par ancienneté du retard. */
+  it('range ce qu’on te doit par retard, et le dit sur la ligne', async () => {
+    ouvrir();
+    await onglet(/^Ce que tu te verses/u);
+    expect(texte(await ligne(/^À encaisser/u))).toMatch(/▲ une facture en retard/u);
+    const c = await volet(/^À encaisser/u, 'À encaisser');
+    expect(texte(c)).toMatch(/▲ Une relance à faire/u);
+    expect(texte(c)).toMatch(/Pas encore dues4 810 €2 factures/u);
+  });
 });
 
 /*
