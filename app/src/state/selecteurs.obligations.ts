@@ -173,7 +173,7 @@ export const ECHEANCES_REGLEMENTAIRES: readonly {
   {
     id: 'facturation-electronique-reception',
     intitule: 'Facturation électronique : réception obligatoire',
-    detail: 'Choisir une plateforme agréée et l’inscrire dans Réglages › Facturation.',
+    detail: 'Choisir une plateforme agréée et l’inscrire dans Réglages › Factures.',
     date: dateISO('2026-09-01'),
     preavisJours: 120,
     remplie: (faits) => (faits.entreprise.plateformeAgreee === null
@@ -194,7 +194,7 @@ export const ECHEANCES_REGLEMENTAIRES: readonly {
     id: 'facturation-electronique-emission',
     intitule: 'Facturation électronique : émission obligatoire',
     detail: 'Tes factures aux entreprises françaises partent par ta plateforme agréée, qui transmet aussi tes autres ventes : '
-      + 'un PDF ne suffit plus. Note le jour de la première dans Réglages › Facturation.',
+      + 'un PDF ne suffit plus. Note le jour de la première dans Réglages › Factures.',
     date: dateISO('2027-09-01'),
     preavisJours: 180,
     remplie: (faits) => faits.entreprise.plateformeAgreee?.emetDepuis ?? false

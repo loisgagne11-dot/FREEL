@@ -161,7 +161,7 @@ describe('régime de TVA', () => {
 
   it('propose les taux pour un assujetti français', async () => {
     semer({
-      entreprise: { ...ENTREPRISE, tvaDepuis: mois('2026-01') },
+      entreprise: { ...ENTREPRISE, tvaDepuis: mois('2026-01'), tvaIntracom: 'FR00000000000' },
       clients: [client()]
     });
     await rendreSaisie();
@@ -564,7 +564,7 @@ describe('la rédaction reprise d’un brouillon', () => {
   } as unknown as Faits['missions'][number];
 
   it('préremplit le client et une ligne par mission, en jours × prix journalier', async () => {
-    semer({ clients: [client()], missions: [missionDeJuillet], entreprise: { ...ENTREPRISE, tvaDepuis: mois('2026-01') } });
+    semer({ clients: [client()], missions: [missionDeJuillet], entreprise: { ...ENTREPRISE, tvaDepuis: mois('2026-01'), tvaIntracom: 'FR00000000000' } });
     window.location.hash = '#/facture/brouillon:2026-07:Client%20France';
     render(<Facture />);
 
@@ -608,7 +608,7 @@ describe('la rédaction reprise d’un brouillon', () => {
    * « Émettre » porter au livre une seconde facture numérotée.
    */
   it('refuse d’émettre un brouillon que le mois a couvert depuis l’ouverture', async () => {
-    semer({ clients: [client()], missions: [missionDeJuillet], entreprise: { ...ENTREPRISE, tvaDepuis: mois('2026-01') } });
+    semer({ clients: [client()], missions: [missionDeJuillet], entreprise: { ...ENTREPRISE, tvaDepuis: mois('2026-01'), tvaIntracom: 'FR00000000000' } });
     window.location.hash = '#/facture/brouillon:2026-07:Client%20France';
     render(<Facture />);
     await screen.findByLabelText<HTMLInputElement>('Client');
@@ -636,7 +636,7 @@ describe('la rédaction reprise d’un brouillon', () => {
       id: 'b-enregistre', clientNom: 'Client France', libelle: 'Juillet, à finir', montant: euros(900),
       emiseLe: null, encaisseeLe: null, modeReglement: null, numero: ''
     } as unknown as Faits['recettes'][number];
-    semer({ clients: [client()], missions: [missionDeJuillet], recettes: [enregistre], entreprise: { ...ENTREPRISE, tvaDepuis: mois('2026-01') } });
+    semer({ clients: [client()], missions: [missionDeJuillet], recettes: [enregistre], entreprise: { ...ENTREPRISE, tvaDepuis: mois('2026-01'), tvaIntracom: 'FR00000000000' } });
     window.location.hash = '#/facture/brouillon:2026-07:Client%20France';
     render(<Facture />);
     await screen.findByLabelText<HTMLInputElement>('Client');

@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { ConfigSupabase } from '../../infra/supabase';
 import {
   type Constat, type StatutConstat, type VerificationProjet, constatsDuProjet, verifierProjet
 } from '../../infra/supabase.verification';
 import { AlertesAcces, LignesAcces } from './Compte.acces';
+import { Repli } from './Config.ligne';
 import styles from './Compte.module.css';
 
 /**
@@ -79,17 +80,14 @@ export interface ProprietesSante {
   readonly config: ConfigSupabase;
   /** Les gestes posés en pied de carte : changer de projet, états précédents. */
   readonly pied: ReactNode;
-  /** Ce que ces gestes ouvrent (la liste des états précédents), sous le pied. */
-  readonly suite?: ReactNode;
   /** Injectable pour les tests. */
   readonly verifier?: typeof verifierProjet;
 }
 
-export function SanteDuProjet({ config, pied, suite, verifier = verifierProjet }: ProprietesSante) {
+export function SanteDuProjet({ config, pied, verifier = verifierProjet }: ProprietesSante) {
   const [verification, setVerification] = useState<VerificationProjet | null>(null);
   const [enCours, setEnCours] = useState(false);
   const vivant = useRef(true);
-  const id = useId();
 
   const lancer = useCallback(async () => {
     setEnCours(true);
@@ -111,11 +109,20 @@ export function SanteDuProjet({ config, pied, suite, verifier = verifierProjet }
     : constatsDuProjet(verification, ['joignable', 'cle', 'base', 'acces', 'inscriptions'])
       .filter((c) => !((c.maillon === 'joignable' || c.maillon === 'cle') && c.statut === 'ok'));
   const acces = verification?.acces ?? null;
+  // Le verdict se lit sans ouvrir : une règle retirée ou des inscriptions
+  // rouvertes, repliées sous « Santé du projet », ne se verraient plus.
+  const defauts = constats?.filter((c) => c.statut !== 'ok' && c.statut !== 'attente') ?? [];
+  const resume = verification === null || constats === null ? 'vérification en cours…'
+    : defauts.length === 0 ? `tout va bien, vérifié ${quandFr(verification.le)}`
+      : <span className={styles.defaut}>{defauts[0]!.libelle}{defauts.length > 1 ? ` (et ${defauts.length - 1} autre${defauts.length > 2 ? 's' : ''})` : ''}</span>;
   const accesEnDefaut = constats?.some((c) => c.maillon === 'acces' && c.statut !== 'ok') ?? false;
 
   return (
-    <section className={styles.carte} aria-labelledby={id}>
-      <h3 id={id} className={styles.titreCarte}>Santé du projet</h3>
+    <>
+    {/* L'alerte ne se replie pas : une base lisible par un inconnu se dit
+        avant qu'on ait eu l'idée d'ouvrir la santé du projet. */}
+    {acces !== null && <AlertesAcces verdict={acces} />}
+    <Repli id="sante" titre="Santé du projet" resume={resume}>
       {constats === null
         ? <p className={styles.consequence}>Vérification en cours…</p>
         : (
@@ -132,7 +139,6 @@ export function SanteDuProjet({ config, pied, suite, verifier = verifierProjet }
 
       {acces !== null && (
         <>
-          <AlertesAcces verdict={acces} />
           {/* Le détail table par table, ouvert d'office quand quelque chose
               cloche : c'est là qu'on lit laquelle. */}
           <details className={styles.repli} open={accesEnDefaut}>
@@ -148,7 +154,7 @@ export function SanteDuProjet({ config, pied, suite, verifier = verifierProjet }
         </button>
         {pied}
       </div>
-      {suite}
-    </section>
+    </Repli>
+    </>
   );
 }

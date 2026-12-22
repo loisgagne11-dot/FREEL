@@ -159,7 +159,7 @@ describe('le retour d’un lien', () => {
     await utilisateur.click(screen.getByRole('button', { name: 'Enregistrer ce mot de passe' }));
 
     expect((await screen.findByRole('status')).textContent).toBe('Mot de passe changé : tu es connecté.');
-    expect(await screen.findByRole('heading', { name: 'Santé du projet' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: /^Santé du projet/ })).toBeTruthy();
     expect(appels(appel).slice(0, 2)).toEqual([
       'POST https://projet-demo.supabase.co/auth/v1/token?grant_type=pkce',
       'PUT https://projet-demo.supabase.co/auth/v1/user'

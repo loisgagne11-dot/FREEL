@@ -59,7 +59,7 @@ export interface FinDAnnee {
      */
     readonly marge: { readonly enDecembre: Euros; readonly enJanvier: Euros } | null;
   };
-  /** Ce qui est noté dans Réglages › Impôt ; `null` quand rien ne l'est. Sans année : le champ n'en porte pas. */
+  /** Ce qui est noté dans Réglages › Foyer fiscal ; `null` quand rien ne l'est. Sans année : le champ n'en porte pas. */
   readonly per: Euros | null;
   readonly options: {
     /** Sous versement libératoire aujourd'hui. */

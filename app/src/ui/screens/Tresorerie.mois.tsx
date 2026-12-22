@@ -305,7 +305,7 @@ function Reperes({ bas, suite, minimum, securite, aujourdhui, onBas, faits, base
             {missions.length > 0 && <>{' · '}<button type="button" className={t.etSi} aria-expanded={si} aria-controls={idSi} onClick={() => setSi(!si)}>Et si&nbsp;?</button></>}
           </small>
         </div>
-        {/* Les mêmes que Réglages › Réserve, jamais une copie. */}
+        {/* Les mêmes que Réglages › Trésorerie, jamais une copie. */}
         <div className={t.repere}>
           <small>Minimum souhaité, par mois</small>
           <Pas valeur={minimum} nom="Minimum souhaité" onPas={(d) => definirBesoinMensuel(apresUnPas(minimum, d))} />

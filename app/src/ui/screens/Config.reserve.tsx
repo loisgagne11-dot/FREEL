@@ -1,19 +1,15 @@
-import { useId } from 'react';
 import { useFaits } from '../../state/store';
 import { soldeEstSuivi } from '../../state/selecteurs';
 import { euros } from '../../domain/types';
+import { dateLongue, eur, eurExact } from '../format';
+import { Montant } from '../components/Montant';
 import { DateDuSolde } from './Config.ancrage';
-import { Info } from '../components/Info';
-import { Champ } from '../components/Champ';
+import { Ligne, TitreSection } from './Config.ligne';
 import { ReglesDuReleve } from './Config.regles';
 import styles from './Config.module.css';
 
-/* ─────────────────────────────────────────────────────────────────────────
-   Trésorerie
-   ───────────────────────────────────────────────────────────────────────── */
-
 /**
- * Le point de départ du solde, sa date, et le besoin mensuel.
+ * Réglages › Trésorerie : ton plancher, le point de départ du solde et sa date.
  *
  * ─────────────────────────────────────────────────────────────────────────
  * DEUX FAITS QUI N'AVAIENT AUCUNE PORTE D'ENTRÉE
@@ -44,115 +40,40 @@ import styles from './Config.module.css';
  * s'ajoutent : une recette encaissée hier, saisie après coup, ne s'y rajoute
  * pas ; une recette encaissée demain, si.
  */
-export function Reserve() {
+export function Tresorerie() {
   const faits = useFaits((e) => e.faits);
   const definirSoldeInitial = useFaits((e) => e.definirSoldeInitial);
-  const definirBesoinMensuel = useFaits((e) => e.definirBesoinMensuel);
-  const idChamp = useId();
   const suivi = soldeEstSuivi(faits);
-
+  const regles = faits.reglesClassement.length;
   return (
-    <div className={styles.carte}>
-      <h3 id={`${idChamp}-titre`} className={styles.titreCarte}>
-        Trésorerie
-        <Info libelle="D’où vient le solde">
-          Le solde de cette application vient de ta <strong>banque</strong>,
-          pas d’un calcul. Tu indiques ici le point de départ&nbsp;; les
-          mouvements d’un relevé importé, et les faits enregistrés APRÈS la
-          date que tu poses, s’y ajoutent ensuite. L’ancienne version, elle,
-          simulait le solde à partir des encaissements et des charges cochées
-          payées — un chiffre qui dérive dès qu’une case est mal cochée.
-        </Info>
-      </h3>
-
-      <div className={styles.formulaire}>
-        <Champ
-          id={`${idChamp}-solde`}
-          libelle={suivi ? 'Solde avant le premier mouvement importé' : 'Solde de ton compte'}
-          aide={suivi
-            ? 'Un relevé est importé : ce montant est le point de départ auquel '
-              + 'ses mouvements s’ajoutent.'
-            : 'Le montant que tu relèves sur ton compte, à la date que tu '
-              + 'indiques juste en dessous.'}
-          {...(suivi ? { etat: 'Le modifier décale tout le solde.' } : {})}
-        >
-          <input
-            id={`${idChamp}-solde`}
-            type="number"
-            inputMode="decimal"
-            step="0.01"
-            value={faits.soldeInitial}
-            onChange={(e) => definirSoldeInitial(euros(Number(e.target.value) || 0))}
-          />
-        </Champ>
-
-        <DateDuSolde id={`${idChamp}-solde-date`} />
-
-        <Champ
-          id={`${idChamp}-besoin`}
-          libelle="Besoin mensuel"
-          aide="Ce qu’il te faut pour vivre chaque mois. Sert à calculer ton
-                autonomie ; à zéro, l’autonomie affichée reste à zéro mois."
-        >
-          <input
-            id={`${idChamp}-besoin`}
-            type="number"
-            inputMode="decimal"
-            step="1"
-            value={faits.besoinMensuel}
-            onChange={(e) => definirBesoinMensuel(euros(Number(e.target.value) || 0))}
-          />
-        </Champ>
-      </div>
-
-      <ReservesEtVersements />
-      <Objectif />
-      <ReglesDuReleve />
-    </div>
+    <section className={styles.carte}>
+      <TitreSection titre="Trésorerie" info={<>
+        Le solde de cette application vient de ta <strong>banque</strong>, pas d’un calcul. Tu indiques ici le
+        point de départ&nbsp;; les mouvements d’un relevé importé, et les faits enregistrés APRÈS la date que tu
+        poses, s’y ajoutent ensuite.
+      </>} />
+      <Securite />
+      <Ligne id="solde" libelle="Solde de départ" chiffre sansOk valeur={<Montant>{eurExact(faits.soldeInitial)}</Montant>}
+        detail={faits.soldeInitialAu === null ? 'sans date : rien ne s’y ajoute'
+          : `le ${dateLongue(faits.soldeInitialAu)}${suivi ? ', avant ton relevé' : ''}`}
+        aide={suivi
+          ? <>Un relevé est importé&nbsp;: ce montant est le point de départ auquel ses mouvements s’ajoutent. <strong>Le modifier décale tout le solde.</strong></>
+          : 'Le montant que tu relèves sur ton compte, à la date que tu indiques à côté.'}>
+        <input aria-label={suivi ? 'Solde avant le premier mouvement importé' : 'Solde de ton compte'}
+          type="number" inputMode="decimal" step="0.01" value={faits.soldeInitial}
+          onChange={(e) => definirSoldeInitial(euros(Number(e.target.value) || 0))} />
+        <DateDuSolde />
+      </Ligne>
+      <Ligne id="regles" libelle="Règles de classement" large
+        valeur={regles === 0 ? null : `${regles} règle${regles > 1 ? 's' : ''}`} vide="aucune pour l’instant">
+        <ReglesDuReleve />
+      </Ligne>
+    </section>
   );
 }
 
 /**
- * L'objectif de chiffre d'affaires, rangé avec la réserve : c'est le handoff
- * qui l'y met, et il se règle au même moment que la réserve — quand on décide
- * de ce que l'année doit rapporter et de ce qu'on en garde.
- */
-function Objectif() {
-  const definirObjectif = useFaits((e) => e.definirObjectifCaAnnuel);
-  const objectifCaAnnuel = useFaits((e) => e.faits.objectifCaAnnuel);
-  const idChamp = useId();
-  return (
-    <div className={styles.formulaire}>
-        {/* Le champ est vide quand aucun objectif n'est fixé, et non à « 0 ».
-            Un zéro affiché se lirait comme un objectif de zéro euro, alors que
-            l'état réel est « je ne m'en suis pas fixé » — et c'est cet état-là
-            qui fait que le graphe n'affiche aucune ligne d'objectif. */}
-        <Champ
-          id={`${idChamp}-objectif`}
-          libelle="Objectif de chiffre d’affaires sur l’année"
-          aide="Facultatif. Sur l’encaissé, comme les plafonds et l’impôt — un
-                objectif sur le facturé serait atteint sans que le compte l’ait
-                vu passer. Laisse vide pour ne pas en fixer."
-        >
-          <input
-            id={`${idChamp}-objectif`}
-            type="number"
-            inputMode="decimal"
-            step="1000"
-            min="0"
-            placeholder="Aucun objectif"
-            value={objectifCaAnnuel ?? ''}
-            onChange={(e) => definirObjectif(
-              e.target.value === '' ? null : euros(Number(e.target.value) || 0)
-            )}
-          />
-        </Champ>
-    </div>
-  );
-}
-
-/**
- * La réserve — le seul réglage de prudence depuis le schéma 28 (décision 24).
+ * La trésorerie de sécurité — le seul réglage de prudence depuis le schéma 28 (décision 24).
  *
  * ─────────────────────────────────────────────────────────────────────────
  * UN PLANCHER EN EUROS, ET PLUS DE PART EN POURCENTAGE
@@ -169,35 +90,18 @@ function Objectif() {
  * qui descend à mesure qu'on vide le compte laisserait le versement tenable
  * tout autoriser.
  */
-function ReservesEtVersements() {
+function Securite() {
   const reserve = useFaits((e) => e.faits.reserve);
   const definirReserve = useFaits((e) => e.definirReserve);
-  const idChamp = useId();
-
+  // Un CHAMP et non un curseur : une plage a besoin d'une borne haute, et la
+  // seule disponible ici est le solde. Qui a 8 000 € en banque mais n'a pas
+  // encore saisi son solde de départ ne pourrait pas se fixer 5 000 €.
   return (
-    <div className={styles.formulaire}>
-      {/* Un CHAMP et non un curseur : une plage a besoin d'une borne haute, et
-          la seule disponible ici est le solde — quelqu'un qui a 8 000 € en
-          banque mais n'a pas encore saisi son solde de départ ne pourrait pas
-          se fixer un plancher à 5 000 €. */}
-      <Champ
-        id={`${idChamp}-seuil`}
-        libelle="Trésorerie de sécurité"
-        aide="Le montant que tu gardes sur le compte quoi qu’il arrive. Il est
-              retiré du disponible pour obtenir ce que tu peux te verser, et
-              c’est le plancher tracé sur tes courbes. Pour garder plus à chaque
-              versement, relève-le."
-      >
-        <input
-          id={`${idChamp}-seuil`}
-          type="number"
-          inputMode="decimal"
-          step="50"
-          min="0"
-          value={reserve}
-          onChange={(e) => definirReserve(euros(Math.max(0, Number(e.target.value) || 0)))}
-        />
-      </Champ>
-    </div>
+    <Ligne id="securite" libelle="Trésorerie de sécurité" chiffre valeur={<Montant>{eur(reserve)}</Montant>}
+      detail="jamais proposée au versement"
+      aide="Le montant que tu gardes sur le compte quoi qu’il arrive. Il est retiré du disponible pour obtenir ce que tu peux te verser, et c’est le plancher tracé sur tes courbes. Pour garder plus à chaque versement, relève-le.">
+      <input aria-label="Trésorerie de sécurité" type="number" inputMode="decimal" step="50" min="0" value={reserve}
+        onChange={(e) => definirReserve(euros(Math.max(0, Number(e.target.value) || 0)))} />
+    </Ligne>
   );
 }

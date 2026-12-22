@@ -1,0 +1,107 @@
+/* La ligne de réglage — mesures de `docs/design/direction/reglages.html`. */
+.bloc + .bloc { border-top: 1px solid var(--line); }
+
+.ligne {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 50px;
+  padding: 7px 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 14.5px;
+  text-align: left;
+  cursor: pointer;
+}
+.bloc + .lue { border-top: 1px solid var(--line); }
+.lue { cursor: default; }
+.ligne:not(.lue):hover .libelle, .ligne:not(.lue):hover .titreRepli { color: var(--green); }
+.ligne:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 6px; }
+
+.libelle { flex: 0 0 236px; font-weight: 500; }
+.valeur { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.valeur small { display: block; font-weight: 400; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.chiffre { font-variant-numeric: tabular-nums; }
+.vide { font-weight: 400; color: var(--muted); }
+.souci { display: block; font-size: 13px; font-weight: 600; color: var(--chip-warn); }
+.rouge { color: var(--red); }
+
+.chevron { flex: none; color: var(--muted-2); transition: transform 0.15s; }
+.tourne { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) { .chevron { transition: none; } }
+
+.repli { min-height: 60px; }
+.titreRepli { flex: 1; min-width: 0; font-weight: 600; }
+.titreRepli small { display: block; font-weight: 400; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.contenuRepli { padding: 2px 0 16px; min-width: 0; }
+
+.zone { padding: 2px 0 16px 250px; min-width: 0; }
+.zoneLarge { padding: 2px 0 16px; min-width: 0; }
+.zoneLarge .saisie { display: block; }
+.saisie { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.saisie input:not([type='checkbox']):not([type='radio']), .saisie select {
+  box-sizing: border-box;
+  width: 300px;
+  max-width: 100%;
+  min-height: 46px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line-2);
+  background: var(--card-a);
+  color: var(--text);
+  font: inherit;
+  font-size: 14.5px;
+}
+.saisie input:focus-visible, .saisie select:focus-visible { border-color: var(--green); outline: 2px solid var(--green); outline-offset: 0; }
+.ok {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: var(--card-a);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ok:hover { border-color: var(--green); }
+.ok:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.aide { margin-top: 8px; max-width: 540px; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+.suspect { margin-top: 8px; max-width: 540px; font-size: 13.5px; line-height: 1.5; font-weight: 600; color: var(--red); }
+
+.titreSection { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.titreSection h2 { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: -0.01em; color: var(--text); }
+.sousTitre { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 20px 0 2px; }
+.sousTitre > div { display: flex; align-items: center; gap: 4px; }
+.sousTitre h3 { margin: 0; font-size: 14px; font-weight: 650; color: var(--text); }
+.sousTitre > span { font-size: 13px; color: var(--muted); }
+
+.segments { display: inline-flex; flex-wrap: wrap; max-width: 100%; padding: 3px; border-radius: 24px; background: var(--tint-2); }
+.segments button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.segments button[aria-checked='true'] { background: var(--card-a); color: var(--text); box-shadow: var(--sh-1); }
+.segments button:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
+
+@media (max-width: 760px) {
+  .ligne { gap: 10px; min-height: 48px; }
+  .libelle { flex: 0 1 auto; max-width: 56%; }
+  .valeur { text-align: right; }
+  .zone { padding-left: 0; }
+  .saisie input:not([type='checkbox']):not([type='radio']), .saisie select { flex: 1 1 60%; width: auto; min-width: 0; font-size: 16px; }
+  .titreSection h2 { font-size: 17px; }
+}

@@ -33,3 +33,34 @@ export function quandSynchro(iso: string, maintenant: Date = new Date()): { read
   const jour = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
   return { court: `le ${jour}`, long: `le ${jour} à ${heure}` };
 }
+
+/**
+ * Les états de la synchronisation, réunis par ce qu'ils DEMANDENT (planche
+ * validée le 22/12) : rien, attendre, un geste, une décision.
+ *
+ * Le moteur en publie onze, et l'écran leur donnait dix pastilles : « envoi… »,
+ * « mise à jour en attente », « en échec »… se lisaient comme autant de pannes
+ * quand quatre d'entre elles se règlent seules. La cause exacte reste écrite
+ * dans la phrase ; les règles du moteur (`state/synchro.regle`) ne changent pas.
+ */
+export type FamilleSynchro = 'a-jour' | 'en-attente' | 'a-faire' | 'a-choisir' | 'demonstration';
+
+export const FAMILLES: Readonly<Record<FamilleSynchro, {
+  readonly titre: string; readonly pastille: string; readonly ton: 'ok' | 'attente' | 'neutre';
+}>> = {
+  'a-jour': { titre: 'Sauvegardé', pastille: 'à jour', ton: 'ok' },
+  'en-attente': { titre: 'Sauvegardé', pastille: 'en attente', ton: 'attente' },
+  'a-faire': { titre: 'Compte relié', pastille: 'à faire', ton: 'attente' },
+  'a-choisir': { titre: 'Sauvegardé', pastille: 'à choisir', ton: 'attente' },
+  demonstration: { titre: 'Compte relié', pastille: 'démonstration', ton: 'neutre' }
+};
+
+export function familleSynchro(phase: EtatSynchroAppareil['phase']): FamilleSynchro {
+  switch (phase) {
+    case 'inactif': case 'a-jour': return 'a-jour';
+    case 'envoi': case 'hors-ligne': case 'erreur': case 'attente-saisie': return 'en-attente';
+    case 'reconnecter': case 'mettre-a-jour': return 'a-faire';
+    case 'a-choisir': case 'anomalie': return 'a-choisir';
+    case 'demonstration': return 'demonstration';
+  }
+}

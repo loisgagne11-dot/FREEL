@@ -1940,6 +1940,18 @@ Relevé sur le jeu d'essai au 15/12, année 2026.
 | D'ici le 31 décembre | Absent | ≈ +4 300 € sur 7 200 € attendus | `chargesDeLAnnee(…).suite` |
 | Parts de l'anneau | L'impôt avant les cotisations, dans l'ordre du calcul | Du plus grand au plus petit, après le bénéfice | `partsDe` |
 
+## Lot 97 — La page Réglages (22/12)
+
+| Indicateur | Où | Source |
+|---|---|---|
+| Ce qui reste à régler, par section et en tout | Liste des sections | `aRegler`, dérivé, jamais stocké |
+| Fin et taux de l'ACRE, « Terminée le » une fois passée | Régime et cotisations | `finAcreDe`, `exonerationAcre`, inchangés |
+| Heure de la dernière synchronisation | Liste des sections, Compte | La même que la pastille du haut |
+| Prochain numéro de facture | Liste des sections, Factures | `numeroSuivant`, la même fonction que la rédaction |
+| Objectif de CA, jours de repos, trésorerie de sécurité | Liste des sections | Les faits saisis |
+| Les six valeurs du barème, leur date de vérification | Régime et cotisations | Inchangées |
+| Mentions manquantes d'une facture | Rédaction | Compte désormais ton numéro de TVA, au-delà de 150 € HT |
+
 ## Lot 92 — L'Analyse refaite (22/12)
 
 Relevé sur le jeu d'essai au 15/12, année 2026, 25 jours de congés par an.

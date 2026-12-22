@@ -12,7 +12,7 @@
  * n'était que des vacances (propriétaire, 22/12 : « une somme de jours de
  * congés théorique sur une année qui sera soustraite dans la prévision »).
  *
- * Le nombre est celui de Réglages › Activité (`joursDeReposParAn`), déjà lu par
+ * Le nombre est celui de Réglages › Objectifs de l’année (`joursDeReposParAn`), déjà lu par
  * l'objectif du Pilote et le TJM plancher : un second champ aurait fini par
  * dire autre chose. Un douzième par mois, comme `joursVises` ; en PART des
  * jours ouvrés du mois, parce que cinq semaines d'arrêt n'enlèvent que vingt

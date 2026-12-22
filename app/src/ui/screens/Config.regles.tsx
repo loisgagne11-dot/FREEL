@@ -24,7 +24,7 @@ export function ReglesDuReleve() {
           À l’import, une ligne qui porte ce libellé et ce montant se classe seule.
           Effacer une règle ne change pas les lignes déjà classées.
         </>}>
-        <h4 className={styles.titreCarte}>Tes règles de classement</h4>
+        <h3 className={styles.titreCarte}>Tes règles de classement</h3>
       </AvecInfo>
       {regles.length === 0 && <p className={styles.aide}>Aucune pour l’instant.</p>}
       {regles.length > 0 && (

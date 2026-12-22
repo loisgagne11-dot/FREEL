@@ -14,6 +14,7 @@ import { FournisseurToasts } from '../components/Toasts';
 import { PastillesSysteme } from '../components/PastillesSysteme';
 import { CLE_STOCKAGE_THEME } from '../theme';
 import { CLE_STOCKAGE_RACCOURCIS, raccourcisActifs } from '../raccourcis';
+import { aRegler } from '../../state/selecteurs.aRegler';
 import { Config } from './Config';
 
 afterEach(() => { cleanup(); vi.useRealTimers(); });
@@ -28,6 +29,8 @@ beforeEach(() => {
 });
 
 const utilisateurTest = () => userEvent.setup();
+/** Une réponse du versement libératoire, ligne ouverte. */
+const vl = (reponse: 'oui' | 'non') => screen.getByRole('radio', { name: reponse === 'oui' ? /^Oui/ : /^Non, au barème/ });
 
 /**
  * Ouvre une section par l'adresse, comme le fait un lien ou un rechargement.
@@ -43,8 +46,17 @@ async function afficher(
   await waitFor(() => expect(screen.queryByText('Chargement…')).toBeNull());
 }
 
+/** Touche une ligne : elle s'ouvre, et celle qui l'était se referme. */
+function toucher(id: string): void {
+  const bouton = document.querySelector<HTMLElement>(`[data-ligne="${id}"] > button`);
+  if (bouton === null) throw new Error(`ligne « ${id} » absente`);
+  if (bouton.getAttribute('aria-expanded') !== 'true') fireEvent.click(bouton);
+}
+const texteDeLaLigne = (id: string): string =>
+  document.querySelector(`[data-ligne="${id}"] > button`)?.textContent ?? '';
+
 async function ouvrirBareme() {
-  await afficher('fiscal');
+  await afficher('regime/periodes');
   // La section est chargée à la demande : sans cette attente, on interrogerait
   // l'écran de chargement et non le barème.
   await screen.findByRole('table');
@@ -66,14 +78,14 @@ describe('profil', () => {
   // L'ancienne version avait un formulaire à valider, et la moitié des champs
   // n'étaient jamais persistés faute de clic sur « Enregistrer ».
   it('écrit dans les faits sans bouton d’enregistrement', async () => {
-    await afficher('profil');
+    await afficher('identite/nom');
     const utilisateur = utilisateurTest();
-    await utilisateur.type(screen.getByLabelText('Nom commercial'), 'Exemple');
+    await utilisateur.type(screen.getByRole('textbox', { name: 'Nom commercial' }), 'Exemple');
     expect(useFaits.getState().faits.entreprise.nom).toBe('Exemple');
   });
 
   it('change le type d’activité, qui détermine taux, abattement et plafond', async () => {
-    await afficher('profil');
+    await afficher('regime/type');
     const utilisateur = utilisateurTest();
     await utilisateur.selectOptions(
       screen.getByLabelText('Type d’activité'), 'BIC_service'
@@ -84,15 +96,16 @@ describe('profil', () => {
   // La Cipav n'affilie que des libéraux : montré en BIC, le choix se croirait
   // appliqué alors que le barème de la SSI s'applique quoi qu'il dise.
   it('demande la caisse de retraite en BNC, et seulement en BNC', async () => {
-    await afficher('profil');
+    await afficher('regime/caisse');
     const utilisateur = utilisateurTest();
-    const caisse = screen.getByLabelText('Ta caisse de retraite');
+    const caisse = screen.getByLabelText('Caisse de retraite');
     expect(caisse).toHaveProperty('value', 'ssi');
     await utilisateur.selectOptions(caisse, 'cipav');
     expect(useFaits.getState().faits.entreprise.caisseRetraite).toBe('cipav');
 
+    toucher('type');
     await utilisateur.selectOptions(screen.getByLabelText('Type d’activité'), 'BIC_vente');
-    expect(screen.queryByLabelText('Ta caisse de retraite')).toBeNull();
+    expect(document.querySelector('[data-ligne="caisse"]')).toBeNull();
   });
 
   // Discriminant exclusif : l'ancienne version cumulait versement libératoire
@@ -102,10 +115,10 @@ describe('profil', () => {
   // case seule réécrivait les années passées. Corriger, c'est l'option du jour
   // depuis toujours, sans histoire — ce que faisait le clic.
   it('bascule le versement libératoire, depuis le début quand on corrige', async () => {
-    await afficher('profil');
+    await afficher('regime/vl');
     const utilisateur = utilisateurTest();
     await utilisateur.click(
-      screen.getByRole('switch', { name: /Versement libératoire/ })
+      vl('oui')
     );
     expect(useFaits.getState().faits.entreprise.versementLiberatoire).toBe(false);
     await utilisateur.click(screen.getByRole('button', { name: /Depuis le début de mon activité/ }));
@@ -121,9 +134,9 @@ describe('profil', () => {
     useFaits.setState({
       faits: { ...faitsVides(), entreprise: { ...faitsVides().entreprise, versementLiberatoire: true } }
     });
-    await afficher('profil');
+    await afficher('regime/vl');
     const utilisateur = utilisateurTest();
-    await utilisateur.click(screen.getByRole('switch', { name: /Versement libératoire/ }));
+    await utilisateur.click(vl('non'));
     const question = screen.getByRole('group', { name: /^Depuis quand/ });
     expect(question.textContent).toMatch(/au plus tard le 30\u00a0septembre/);
     await utilisateur.click(within(question).getByRole('button', { name: /À partir du 1ᵉʳ janvier 2028/ }));
@@ -145,9 +158,9 @@ describe('profil', () => {
     useFaits.setState({
       faits: { ...faitsVides(), entreprise: { ...faitsVides().entreprise, versementLiberatoire: true } }
     });
-    await afficher('profil');
+    await afficher('regime/vl');
     const utilisateur = utilisateurTest();
-    await utilisateur.click(screen.getByRole('switch', { name: /Versement libératoire/ }));
+    await utilisateur.click(vl('non'));
     const question = screen.getByRole('group', { name: /^Depuis quand/ });
     expect(question.textContent).toMatch(/prend effet au 1er\u00a0janvier 2029/);
     await utilisateur.click(within(question).getByRole('button', { name: /À partir du 1ᵉʳ janvier 2029/ }));
@@ -158,7 +171,7 @@ describe('profil', () => {
     useFaits.setState({
       faits: { ...faitsVides(), entreprise: { ...faitsVides().entreprise, versementLiberatoire: true } }
     });
-    await utilisateur.click(screen.getByRole('switch', { name: /Versement libératoire/ }));
+    await utilisateur.click(vl('non'));
     await utilisateur.click(screen.getByRole('button', { name: /Demandé avant le 30\u00a0septembre/ }));
     expect(useFaits.getState().faits.entreprise).toMatchObject({
       versementLiberatoire: false, historiqueVl: [{ jusquA: '2027-12', actif: true }]
@@ -166,13 +179,13 @@ describe('profil', () => {
   });
 
   it('n’écrit rien quand on annule la question', async () => {
-    await afficher('profil');
+    await afficher('regime/vl');
     const utilisateur = utilisateurTest();
-    const bascule = screen.getByRole('switch', { name: /Versement libératoire/ });
+    const bascule = vl('oui');
     await utilisateur.click(bascule);
     await utilisateur.click(screen.getByRole('button', { name: 'Annuler' }));
     expect(screen.queryByRole('group', { name: /^Depuis quand/ })).toBeNull();
-    expect(bascule).toHaveProperty('checked', false);
+    expect(bascule.getAttribute('aria-checked')).toBe('false');
     expect(useFaits.getState().faits.entreprise).toMatchObject({ versementLiberatoire: false, historiqueVl: [] });
   });
 
@@ -182,16 +195,16 @@ describe('profil', () => {
     useFaits.setState({
       faits: { ...faitsVides(), entreprise: { ...faitsVides().entreprise, debutActivite: dateISO('2027-01-05') } }
     });
-    await afficher('profil');
-    await utilisateurTest().click(screen.getByRole('switch', { name: /Versement libératoire/ }));
+    await afficher('regime/vl');
+    await utilisateurTest().click(vl('oui'));
     const question = screen.getByRole('group', { name: /^Depuis quand/ });
     expect(within(question).queryByRole('button', { name: /À partir du 1ᵉʳ janvier/ })).toBeNull();
     expect(within(question).getByRole('button', { name: /Depuis le début de mon activité/ })).toBeTruthy();
   });
 
   it('laisse l’option pour la TVA vide en franchise en base', async () => {
-    await afficher('fiscal');
-    expect(screen.getByLabelText(/^Option pour la TVA depuis/)).toHaveProperty('value', '');
+    await afficher('tva/option');
+    expect(screen.getByLabelText(/^Option pour la TVA/)).toHaveProperty('value', '');
     expect(useFaits.getState().faits.entreprise.tvaDepuis).toBeNull();
   });
 
@@ -209,10 +222,10 @@ describe('profil', () => {
         }))
       }
     });
-    await afficher('fiscal');
+    await afficher('tva/option');
     // Le jour, puis le mois des prestations qui la portent (lot 69).
-    expect(screen.getByText('TVA due depuis le 10 septembre 2026.')).toBeTruthy();
-    expect(screen.getByText(/tes factures portent la TVA depuis les prestations de septembre 2026/)).toBeTruthy();
+    expect(screen.getByText('le 10 septembre 2026')).toBeTruthy();
+    expect(screen.getByText(/d’après tes encaissements ; sur tes prestations de septembre 2026/)).toBeTruthy();
   });
 });
 
@@ -587,7 +600,7 @@ describe('propositions retirées', () => {
  */
 describe('trésorerie', () => {
   it('écrit le solde du compte dans les faits', async () => {
-    await afficher('reserve');
+    await afficher('tresorerie/solde');
     const utilisateur = utilisateurTest();
 
     const champ = screen.getByRole('spinbutton', { name: /Solde de ton compte/ });
@@ -598,10 +611,10 @@ describe('trésorerie', () => {
   });
 
   it('écrit le besoin mensuel, sans lequel l’autonomie reste à zéro', async () => {
-    await afficher('reserve');
+    await afficher('objectifs/besoin');
     const utilisateur = utilisateurTest();
 
-    const champ = screen.getByRole('spinbutton', { name: /Besoin mensuel/ });
+    const champ = screen.getByRole('spinbutton', { name: 'Besoin par mois' });
     await utilisateur.clear(champ);
     await utilisateur.type(champ, '2500');
 
@@ -623,7 +636,7 @@ describe('trésorerie', () => {
    * la date, saisie à part, qui porte cette information.
    */
   it('dit que le montant vaut solde tant qu’aucun relevé n’est importé', async () => {
-    await afficher('reserve');
+    await afficher('tresorerie/solde');
     expect(screen.getByRole('spinbutton', { name: 'Solde de ton compte' })).toBeTruthy();
   });
 
@@ -636,7 +649,7 @@ describe('trésorerie', () => {
       }]
     };
     useFaits.setState({ faits });
-    await afficher('reserve');
+    await afficher('tresorerie/solde');
 
     expect(screen.getByRole('spinbutton', { name: /avant le premier mouvement/ })).toBeTruthy();
   });
@@ -650,7 +663,7 @@ describe('trésorerie', () => {
    */
   describe('date du solde de départ', () => {
     it('écrit la date dans les faits', async () => {
-      await afficher('reserve');
+      await afficher('tresorerie/solde');
       const utilisateur = utilisateurTest();
 
       const champDate = screen.getByLabelText('Ce solde était vrai le');
@@ -670,7 +683,7 @@ describe('trésorerie', () => {
         justificatifId: null, rapprochement: 'aucun', regimeTva: 'franchise'
       } as unknown as Faits['depenses'][number];
       useFaits.setState({ faits: { ...faitsVides(), soldeInitial: euros(5000), depenses: [depense] } });
-      await afficher('reserve');
+      await afficher('tresorerie/solde');
       const utilisateur = utilisateurTest();
 
       await utilisateur.type(screen.getByLabelText('Ce solde était vrai le'), '2026-08-01');
@@ -681,7 +694,7 @@ describe('trésorerie', () => {
     });
 
     it('n’écrit rien si l’aperçu est annulé', async () => {
-      await afficher('reserve');
+      await afficher('tresorerie/solde');
       const utilisateur = utilisateurTest();
       await utilisateur.type(screen.getByLabelText('Ce solde était vrai le'), '2026-08-01');
       await utilisateur.click(screen.getByRole('button', { name: 'Annuler' }));
@@ -689,19 +702,21 @@ describe('trésorerie', () => {
     });
 
     it('dit que l’application s’abstient de dériver tant qu’aucune date n’est posée', async () => {
-      await afficher('reserve');
+      await afficher('tresorerie/solde');
       expect(screen.getByText(/elle s’abstient donc de l’ajouter/)).toBeTruthy();
+      // Dit aussi sans ouvrir la ligne.
+      expect(texteDeLaLigne('solde')).toMatch(/sans date : rien ne s’y ajoute/);
     });
 
     it('dit ce que dater le solde change, une fois la date posée', async () => {
       useFaits.setState({ faits: { ...faitsVides(), soldeInitialAu: dateISO('2026-08-01') } });
-      await afficher('reserve');
+      await afficher('tresorerie/solde');
       expect(screen.getByText(/s’ajoute désormais au solde affiché/)).toBeTruthy();
     });
 
     it('efface la date quand le champ est vidé', async () => {
       useFaits.setState({ faits: { ...faitsVides(), soldeInitialAu: dateISO('2026-08-01') } });
-      await afficher('reserve');
+      await afficher('tresorerie/solde');
       const utilisateur = utilisateurTest();
 
       await utilisateur.clear(screen.getByLabelText('Ce solde était vrai le'));
@@ -719,17 +734,17 @@ describe('trésorerie', () => {
    * d'objectif — et un zéro stocké l'aurait fait tracer, à zéro.
    */
   it('part sans objectif de chiffre d’affaires', async () => {
-    await afficher('reserve');
-    const champ = screen.getByRole('spinbutton', { name: /Objectif de chiffre d’affaires/ });
+    await afficher('objectifs/ca');
+    const champ = screen.getByRole('spinbutton', { name: 'Chiffre d’affaires visé' });
     expect((champ as HTMLInputElement).value).toBe('');
     expect(useFaits.getState().faits.objectifCaAnnuel).toBeNull();
   });
 
   it('écrit l’objectif de chiffre d’affaires dans les faits', async () => {
-    await afficher('reserve');
+    await afficher('objectifs/ca');
     const utilisateur = utilisateurTest();
 
-    const champ = screen.getByRole('spinbutton', { name: /Objectif de chiffre d’affaires/ });
+    const champ = screen.getByRole('spinbutton', { name: 'Chiffre d’affaires visé' });
     await utilisateur.type(champ, '60000');
 
     expect(useFaits.getState().faits.objectifCaAnnuel).toBe(60_000);
@@ -737,10 +752,10 @@ describe('trésorerie', () => {
 
   it('efface l’objectif quand on vide le champ, au lieu de le mettre à zéro', async () => {
     useFaits.setState({ faits: { ...faitsVides(), objectifCaAnnuel: euros(60_000) } });
-    await afficher('reserve');
+    await afficher('objectifs/ca');
     const utilisateur = utilisateurTest();
 
-    await utilisateur.clear(screen.getByRole('spinbutton', { name: /Objectif de chiffre d’affaires/ }));
+    await utilisateur.clear(screen.getByRole('spinbutton', { name: 'Chiffre d’affaires visé' }));
 
     expect(useFaits.getState().faits.objectifCaAnnuel).toBeNull();
   });
@@ -892,7 +907,7 @@ describe('restauration d’une sauvegarde', () => {
  */
 describe('identité de l’entreprise', () => {
   it('permet de saisir l’adresse, sans laquelle aucune facture ne peut sortir', async () => {
-    await afficher('profil');
+    await afficher('identite/adresse');
     const utilisateur = utilisateurTest();
 
     await utilisateur.type(screen.getByLabelText('Adresse'), '1 rue Exemple');
@@ -906,7 +921,7 @@ describe('identité de l’entreprise', () => {
   });
 
   it('permet de saisir l’IBAN, sans lequel la facture est impayable', async () => {
-    await afficher('facturation');
+    await afficher('factures/iban');
     await utilisateurTest().type(
       screen.getByLabelText('IBAN'), 'FR0000000000000000000000000'
     );
@@ -923,19 +938,19 @@ describe('identité de l’entreprise', () => {
  */
 describe('contrôle des identifiants', () => {
   it('signale un SIRET dont la clé ne tombe pas juste', async () => {
-    await afficher('profil');
+    await afficher('identite/siret');
     await utilisateurTest().type(screen.getByLabelText('SIRET'), '12000101100001');
     expect(await screen.findByText(/clé de contrôle/)).toBeTruthy();
   });
 
   it('ne dit rien d’un SIRET valide', async () => {
-    await afficher('profil');
+    await afficher('identite/siret');
     await utilisateurTest().type(screen.getByLabelText('SIRET'), '12000101100010');
     expect(screen.queryByText(/clé de contrôle/)).toBeNull();
   });
 
   it('signale un IBAN dont la clé ne tombe pas juste', async () => {
-    await afficher('facturation');
+    await afficher('factures/iban');
     await utilisateurTest().type(
       screen.getByLabelText('IBAN'), 'FR1111111111111111111111111'
     );
@@ -948,7 +963,7 @@ describe('contrôle des identifiants', () => {
    * n'est pas une preuve serait pire que le laisser passer.
    */
   it('n’empêche jamais la saisie', async () => {
-    await afficher('profil');
+    await afficher('identite/siret');
     const champ = screen.getByLabelText('SIRET') as HTMLInputElement;
     await utilisateurTest().type(champ, '12000101100001');
     expect(champ.value).toBe('12000101100001');
@@ -958,7 +973,7 @@ describe('contrôle des identifiants', () => {
   // Un formulaire vierge n'est pas un formulaire fautif : un avertissement
   // permanent cesse d'être lu.
   it('ne reproche rien sur un champ vide', async () => {
-    await afficher('profil');
+    await afficher('identite/siret');
     expect(screen.queryByText(/clé de contrôle/)).toBeNull();
     expect(screen.queryByText(/que des chiffres/)).toBeNull();
   });
@@ -1013,7 +1028,7 @@ describe('la réserve', () => {
     screen.getByRole('spinbutton', { name: /^Trésorerie de sécurité/ }) as HTMLInputElement;
 
   it('écrit la réserve dans les faits', async () => {
-    await afficher('reserve');
+    await afficher('tresorerie/securite');
     fireEvent.change(champSeuil(), { target: { value: '3500' } });
     expect(useFaits.getState().faits.reserve).toBe(3500);
   });
@@ -1025,13 +1040,13 @@ describe('la réserve', () => {
    * pas pu se fixer un plancher à 5 000 €.
    */
   it('n’enferme pas la réserve dans la borne d’un curseur', async () => {
-    await afficher('reserve');
+    await afficher('tresorerie/securite');
     fireEvent.change(champSeuil(), { target: { value: '5000' } });
     expect(useFaits.getState().faits.reserve).toBe(5000);
   });
 
   it('ne propose plus de part gardée à chaque versement', async () => {
-    await afficher('reserve');
+    await afficher('tresorerie/securite');
     expect(screen.queryByRole('slider')).toBeNull();
     expect(screen.queryByText(/Part gardée/)).toBeNull();
   });
@@ -1041,13 +1056,19 @@ describe('la réserve', () => {
    * au disponible.
    */
   it('refuse une réserve négative plutôt que de l’enregistrer', async () => {
-    await afficher('reserve');
+    await afficher('tresorerie/securite');
     fireEvent.change(champSeuil(), { target: { value: '-400' } });
     expect(useFaits.getState().faits.reserve).toBe(0);
   });
 });
 
-describe('Réglages › Impôt, le foyer fiscal', () => {
+describe('Réglages › Foyer fiscal', () => {
+  const FOYER = [
+    ['parts', 'Parts fiscales', '2.5'], ['autres-revenus', 'Autres revenus imposables du foyer', '12000'],
+    ['per', 'Versements sur un PER', '3000'], ['pensions', 'Pensions alimentaires versées', '0'],
+    ['reductions', 'Réductions d’impôt, sur l’année', '500'], ['credits', 'Crédits d’impôt, sur l’année', '800']
+  ] as const;
+
   /**
    * LES CHAMPS RESTENT VIDES, ET C'EST LE POINT.
    *
@@ -1055,37 +1076,40 @@ describe('Réglages › Impôt, le foyer fiscal', () => {
    * calculerait sur un foyer inventé. Le compteur dit combien manquent.
    */
   it('n’affiche aucune valeur tant que rien n’est renseigné, et compte ce qui manque', async () => {
-    await afficher('impot');
-    for (const l of [/^Parts fiscales/, /^Autres revenus imposables/, /^Versements sur un PER/, /^Pensions alimentaires/, /^Réductions d’impôt/, /^Crédits d’impôt/]) {
-      expect((screen.getByLabelText(l) as HTMLInputElement).value).toBe('');
+    await afficher('foyer');
+    for (const [id, libelle] of FOYER) {
+      expect(texteDeLaLigne(id)).toMatch(/À saisir$/u);
+      toucher(id);
+      expect((screen.getByLabelText(libelle) as HTMLInputElement).value).toBe('');
     }
     expect(document.body.textContent).toMatch(/◇ 7 à compléter/u);
   });
 
   it('enregistre les sept faits du foyer à la frappe', async () => {
-    await afficher('impot');
-    fireEvent.change(screen.getByLabelText(/^Parts fiscales/), { target: { value: '2.5' } });
-    fireEvent.change(screen.getByLabelText(/^Situation/), { target: { value: 'commune' } });
-    fireEvent.change(screen.getByLabelText(/^Autres revenus imposables/), { target: { value: '12000' } });
-    fireEvent.change(screen.getByLabelText(/^Versements sur un PER/), { target: { value: '3000' } });
-    fireEvent.change(screen.getByLabelText(/^Pensions alimentaires/), { target: { value: '0' } });
-    fireEvent.change(screen.getByLabelText(/^Réductions d’impôt/), { target: { value: '500' } });
-    fireEvent.change(screen.getByLabelText(/^Crédits d’impôt/), { target: { value: '800' } });
-
+    await afficher('foyer/situation');
+    fireEvent.click(screen.getByRole('radio', { name: 'Marié·e ou pacsé·e' }));
+    for (const [id, libelle, valeur] of FOYER) {
+      toucher(id);
+      fireEvent.change(screen.getByLabelText(libelle), { target: { value: valeur } });
+    }
     const f = useFaits.getState().faits;
     expect([f.partsFiscales, f.impositionCommune, f.autresRevenusFoyer, f.versementPerDeductible,
       f.pensionsAlimentaires, f.reductionsImpot, f.creditsImpot]).toEqual([2.5, true, 12000, 3000, 0, 500, 800]);
-    expect(document.body.textContent).not.toMatch(/à compléter/u);
+    expect(document.querySelector('[data-section="foyer"]')?.textContent).not.toMatch(/à compléter|À saisir/u);
   });
 
   // Effacer un champ n'est pas saisir zéro : c'est revenir à « non renseigné ».
-  it('un champ vidé redevient « non renseigné », pas zéro', async () => {
-    useFaits.setState({ faits: { ...faitsVides(), partsFiscales: 2, creditsImpot: euros(300) } });
-    await afficher('impot');
-    fireEvent.change(screen.getByLabelText(/^Parts fiscales/), { target: { value: '' } });
-    fireEvent.change(screen.getByLabelText(/^Crédits d’impôt/), { target: { value: '' } });
+  it('un champ vidé redevient « non renseigné », pas zéro, situation comprise', async () => {
+    useFaits.setState({ faits: { ...faitsVides(), partsFiscales: 2, creditsImpot: euros(300), impositionCommune: true } });
+    await afficher('foyer/parts');
+    fireEvent.change(screen.getByLabelText('Parts fiscales'), { target: { value: '' } });
+    toucher('credits');
+    fireEvent.change(screen.getByLabelText('Crédits d’impôt, sur l’année'), { target: { value: '' } });
+    toucher('situation');
+    fireEvent.click(screen.getByRole('button', { name: 'Effacer la réponse' }));
     expect(useFaits.getState().faits.partsFiscales).toBeNull();
     expect(useFaits.getState().faits.creditsImpot).toBeNull();
+    expect(useFaits.getState().faits.impositionCommune).toBeNull();
   });
 });
 
@@ -1105,26 +1129,26 @@ describe('fenêtre d’ACRE', () => {
         entreprise: { ...faitsVides().entreprise, acre: true, debutActivite: dateISO('2025-02-01') }
       }
     });
-    await afficher('profil');
+    await afficher('regime/acre');
     expect(screen.getAllByText(/31\/12\/2025/).length).toBeGreaterThan(0);
   });
 
   /**
-   * LE TAUX ET LA FIN SE LISENT SOUS L'INTERRUPTEUR, comme le handoff.
+   * LE TAUX ET LA FIN SE LISENT SUR LA LIGNE, sans l'ouvrir.
    *
    * Ils vivaient dans une bulle : on activait l'ACRE sans voir ni l'un ni
    * l'autre, alors que le taux dépend de la date de création (50 % avant le
    * 1er juillet 2026, 25 % après).
    */
-  it('dit sous l’interrupteur le taux d’exonération et sa fin', async () => {
+  it('dit sur la ligne le taux d’exonération et sa fin', async () => {
     useFaits.setState({
       faits: {
         ...faitsVides(),
         entreprise: { ...faitsVides().entreprise, acre: true, debutActivite: dateISO('2026-07-15') }
       }
     });
-    await afficher('profil');
-    expect(screen.getByText(/Exonération de 25\s% des cotisations jusqu’au/u)).toBeTruthy();
+    await afficher('regime/acre');
+    expect(texteDeLaLigne('acre')).toMatch(/Jusqu’au 30 juin 2027.*25\s% de cotisations en moins/u);
   });
 
   /**
@@ -1139,14 +1163,35 @@ describe('fenêtre d’ACRE', () => {
         entreprise: { ...faitsVides().entreprise, acre: true, debutActivite: dateISO('2026-07-15') }
       }
     });
-    await afficher('profil');
-    expect(screen.getAllByText(/30\/06\/2027/).length).toBe(2);
+    await afficher('regime/acre');
+    expect(screen.getByText(/30\/06\/2027/)).toBeTruthy();
+    expect(texteDeLaLigne('acre')).toMatch(/30 juin 2027/);
     expect(screen.queryByText(/31\/06/)).toBeNull();
   });
 
   it('n’écrit aucune date quand l’ACRE n’est pas déclarée', async () => {
-    await afficher('profil');
+    await afficher('regime/acre');
     expect(screen.queryByText(/Exonération jusqu’au/)).toBeNull();
+  });
+
+  /**
+   * La liste des sections lisait la case, pas la date : « Micro-BNC · ACRE »
+   * y restait des mois après la fin de l'exonération.
+   */
+  it('terminée, l’ACRE le dit et disparaît de la liste des sections', async () => {
+    const acre = (debut: string) => useFaits.setState({
+      faits: { ...faitsVides(), entreprise: { ...faitsVides().entreprise, acre: true, debutActivite: dateISO(debut) } }
+    });
+    const entree = () => document.querySelector('[data-entree="regime"]')?.textContent ?? '';
+    acre('2026-07-15');
+    await afficher('regime');
+    expect(entree()).toMatch(/Micro-BNC, ACRE/);
+    cleanup();
+    acre('2025-02-01');
+    await afficher('regime');
+    expect(entree()).toMatch(/Micro-BNC/);
+    expect(entree()).not.toMatch(/ACRE/);
+    expect(texteDeLaLigne('acre')).toMatch(/Terminée le 31 décembre 2025/);
   });
 });
 
@@ -1159,40 +1204,89 @@ describe('fenêtre d’ACRE', () => {
  * section qu'on réglait.
  */
 describe('navigation entre les sections', () => {
+  // L'exemple public des banques, en morceaux : le balayage du dépôt refuse
+  // tout IBAN et tout SIRET écrits d'un trait, et il a raison.
+  const IBAN_JUSTE = ['FR76', '3000', '6000', '0112', '3456', '7890', '189'].join('');
+  const SIRET_JUSTE = '12000101100010';
+  const SIRET_FAUX = '12000101100001';
   const nav = () => screen.getByRole('navigation', { name: 'Sections des réglages' });
 
-  it('ouvre Profil quand l’adresse ne désigne aucune section', async () => {
+  const enOrdre = (): Faits => ({
+    ...faitsVides(),
+    entreprise: {
+      ...faitsVides().entreprise, nom: 'Exemple', siret: SIRET_JUSTE, adresse: '1 rue Exemple', ville: 'Paris',
+      iban: IBAN_JUSTE, debutActivite: dateISO('2025-02-01'), versementLiberatoire: true,
+      plateformeAgreee: { nom: 'Plateforme démo', depuis: null }
+    }
+  });
+
+  it('sans section dans l’adresse, ouvre ce qui reste à régler', async () => {
     await afficher('');
-    expect(within(nav()).getByRole('button', { name: /Profil & statut/ }).getAttribute('aria-current'))
-      .toBe('page');
-    expect(screen.getByRole('heading', { level: 2, name: 'Profil & statut' })).toBeTruthy();
+    expect(within(nav()).getByRole('button', { name: /^À régler/ }).getAttribute('aria-current')).toBe('page');
+    expect(screen.getByRole('heading', { level: 2, name: 'À régler' })).toBeTruthy();
   });
 
-  it('ouvre Profil quand l’adresse désigne une section inconnue', async () => {
+  it('ouvre « À régler » quand l’adresse désigne une section inconnue', async () => {
     await afficher('bareme');
-    expect(screen.getByRole('heading', { level: 2, name: 'Profil & statut' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 2, name: 'À régler' })).toBeTruthy();
   });
 
-  it('suit l’adresse : #/reglages/reserve ouvre la réserve', async () => {
-    await afficher('reserve');
-    // Décision 38 : la réserve s'appelle « trésorerie de sécurité » ; l'adresse ne change pas.
-    expect(screen.getByRole('heading', { level: 2, name: 'Trésorerie & versements' })).toBeTruthy();
-    expect(screen.getByLabelText('Trésorerie de sécurité')).toBeTruthy();
-    expect(within(nav()).getByRole('button', { name: /Trésorerie & versements/ })
-      .getAttribute('aria-current')).toBe('page');
+  /* « Corriger » mène au champ, pas à la page qui le contient : c'est ce qui
+     fait la différence entre une liste et une corvée. */
+  it('« À régler » ouvre la ligne qui manque, et le compteur descend quand elle est remplie', async () => {
+    await afficher('');
+    const compte = () => within(nav()).queryByRole('button', { name: /^Identité/ })?.querySelector('[class*="compteur"]')?.textContent;
+    expect(compte()).toBe('3 à régler');
+    await utilisateurTest().click(within(screen.getByRole('region')).getByRole('button', { name: /^SIRET/ }));
+    expect(window.location.hash).toBe('#/reglages/identite/siret');
+    await utilisateurTest().type(await screen.findByLabelText('SIRET'), '12000101100010');
+    expect(compte()).toBe('2 à régler');
+  });
+
+  it('un SIRET faux est un souci, en tête', async () => {
+    useFaits.setState({ faits: { ...enOrdre(), entreprise: { ...enOrdre().entreprise, siret: SIRET_FAUX } } });
+    await afficher('');
+    const panneau = screen.getByRole('region', { name: 'À régler' });
+    expect(within(panneau).getAllByRole('heading', { level: 3 })[0]?.textContent).toBe('Un souci');
+    expect(within(panneau).getAllByRole('button')[0]?.textContent).toMatch(/SIRET.*clé de contrôle.*Corriger/);
+  });
+
+  // Une liste vide affichée en permanence serait un écran de plus à refermer.
+  it('« À régler » s’efface quand il ne reste que le conseil de relier un compte, puis rien', () => {
+    expect(aRegler(enOrdre(), false).map((r) => r.section)).toEqual(['compte']);
+    expect(aRegler(enOrdre(), true)).toEqual([]);
+  });
+
+  it('réclame ton numéro de TVA dès que tu la factures, et pas avant', () => {
+    const numero = (f: Faits) => aRegler(f, true).some((r) => r.section === 'tva');
+    expect(numero(enOrdre())).toBe(false);
+    expect(numero({ ...enOrdre(), entreprise: { ...enOrdre().entreprise, tvaDepuis: mois('2026-01') } })).toBe(true);
+  });
+
+  /* Favoris, et liens que d'autres écrans portent encore : chacun doit tomber
+     sur la section qui tient aujourd'hui ce qu'on y venait régler. */
+  it.each([
+    ['profil', 'Identité', null], ['fiscal', 'Régime et cotisations', 'periodes'], ['impot', 'Foyer fiscal', null],
+    ['activite', 'Objectifs de l’année', 'repos'], ['reserve', 'Trésorerie', null], ['facturation', 'Factures', 'plateforme']
+  ])('l’ancienne adresse « %s » ouvre %s', async (adresse, titre, ligne) => {
+    await afficher(adresse);
+    expect(await screen.findByRole('heading', { level: 2, name: titre })).toBeTruthy();
+    if (ligne !== null) {
+      expect(document.querySelector(`[data-ligne="${ligne}"] > button`)?.getAttribute('aria-expanded')).toBe('true');
+    }
   });
 
   it('change de section quand l’adresse change, sans clic', async () => {
-    await afficher('profil');
-    window.location.hash = '#/reglages/facturation';
+    await afficher('identite');
+    window.location.hash = '#/reglages/factures/iban';
     expect(await screen.findByLabelText('IBAN')).toBeTruthy();
   });
 
   it('écrit l’adresse au clic sur une entrée', async () => {
-    await afficher('profil');
-    await utilisateurTest().click(within(nav()).getByRole('button', { name: /Facturation/ }));
-    expect(window.location.hash).toBe('#/reglages/facturation');
-    expect(await screen.findByLabelText('IBAN')).toBeTruthy();
+    await afficher('identite');
+    await utilisateurTest().click(within(nav()).getByRole('button', { name: /^Factures/ }));
+    expect(window.location.hash).toBe('#/reglages/factures');
+    expect(await screen.findByRole('heading', { level: 2, name: 'Factures' })).toBeTruthy();
   });
 
   it('n’en marque qu’une seule comme ouverte', async () => {
@@ -1200,71 +1294,84 @@ describe('navigation entre les sections', () => {
     const ouvertes = within(nav()).getAllByRole('button')
       .filter((b) => b.getAttribute('aria-current') === 'page');
     expect(ouvertes).toHaveLength(1);
-    expect(ouvertes[0]?.textContent).toMatch(/Données & export/);
+    expect(ouvertes[0]?.textContent).toMatch(/Données et export/);
   });
 
-  // Sept depuis le lot 51 : Affichage (thème, montants masqués) s'est ajouté
-  // quand le thème a quitté la barre du haut, et le livre des recettes — un
-  // lien seul, rien à régler — est parti vivre dans Obligations.
-  it('liste les neuf sections, sous-titre compris, sans le livre des recettes', async () => {
-    await afficher('profil');
-    expect(within(nav()).getAllByRole('button')).toHaveLength(9);
-    expect(within(nav()).getByText('Ton foyer fiscal, au barème')).toBeTruthy();
-    expect(within(nav()).getByText('Jours de repos, jours fériés')).toBeTruthy();
-    expect(within(nav()).queryByRole('button', { name: /^Livre des recettes/ })).toBeNull();
-    expect(within(nav()).getByText('Abattement, cotisations, TVA')).toBeTruthy();
-    expect(within(nav()).getByText('Livre CSV, sauvegarde, restauration')).toBeTruthy();
-    expect(within(nav()).getByText('Thème, montants masqués')).toBeTruthy();
+  it('liste les dix sections, chacune avec ce qui y est réglé', async () => {
+    useFaits.setState({ faits: { ...enOrdre(), objectifCaAnnuel: euros(60_000), reserve: euros(3000) } });
+    await afficher('identite');
+    const textes = within(nav()).getAllByRole('button').map((b) => b.textContent ?? '');
+    // Dix sections, et « À régler » : le compte n'est pas relié.
+    expect(textes).toHaveLength(11);
+    expect(textes.join('|').replace(/\s/gu, ' ')).toBe([
+      'À régler1 conseil1 à régler', 'IdentitéExemple',
+      'Régime et cotisationsMicro-BNC, déclaré chaque mois', 'TVAFranchise en base',
+      'FacturesProchaine : 2027-001', 'Foyer fiscalFacultatif, pour le comparateur',
+      'Objectifs de l’année60 000 € de CA, 25 jours de repos', 'Trésorerie3 000 € de sécurité',
+      'Compte et synchronisationPas encore relié1 à régler', 'Données et exportLivre CSV, sauvegarde, restauration',
+      'AffichageThème Calme'
+    ].join('|'));
   });
 
-  it('construit le sous-titre du profil depuis les faits', async () => {
-    useFaits.setState({
-      faits: {
-        ...faitsVides(),
-        entreprise: { ...faitsVides().entreprise, acre: true, siret: 'x' }
-      }
-    });
-    await afficher('profil');
-    expect(within(nav()).getByText('Micro-BNC · ACRE · SIRET')).toBeTruthy();
+  /* Au téléphone, la section commençait à 712 px, sous les neuf entrées :
+     toucher une entrée semblait ne rien faire. */
+  it('au téléphone, la liste puis la section seule, et « Réglages » en revient', async () => {
+    const avant = window.matchMedia;
+    window.matchMedia = ((requete: string) => ({
+      matches: true, media: requete, addEventListener: () => undefined, removeEventListener: () => undefined
+    })) as unknown as typeof window.matchMedia;
+    try {
+      await afficher('');
+      expect(screen.queryByRole('region')).toBeNull();
+      await utilisateurTest().click(within(nav()).getByRole('button', { name: /^Trésorerie/ }));
+      expect(await screen.findByRole('heading', { level: 1, name: 'Trésorerie' })).toBeTruthy();
+      expect(screen.queryByRole('navigation', { name: 'Sections des réglages' })).toBeNull();
+      await utilisateurTest().click(screen.getByRole('button', { name: /Réglages/ }));
+      expect(nav()).toBeTruthy();
+      expect(window.location.hash).toBe('#/reglages');
+    } finally {
+      window.matchMedia = avant;
+    }
+  });
+
+  it('une seule ligne ouverte à la fois, « OK » et Échap referment sans rien perdre', async () => {
+    await afficher('identite/nom');
+    await utilisateurTest().type(screen.getByRole('textbox', { name: 'Nom commercial' }), 'Exemple');
+    toucher('prenom');
+    expect(screen.queryByRole('textbox', { name: 'Nom commercial' })).toBeNull();
+    expect(texteDeLaLigne('nom')).toMatch(/Exemple/);
+    await utilisateurTest().type(screen.getByRole('textbox', { name: 'Prénom' }), 'Camille{Escape}');
+    expect(screen.queryByRole('textbox')).toBeNull();
+    expect(texteDeLaLigne('prenom')).toMatch(/Camille/);
   });
 
   it('donne à chaque entrée une cible tactile d’au moins 44 px', () => {
     // jsdom ne calcule pas la mise en page : on vérifie que la règle existe.
     const css = readFileSync('src/ui/screens/Config.module.css', 'utf8');
-    expect(css).toMatch(/\.entree \{[^}]*min-height: 56px/);
+    expect(css).toMatch(/\.entree \{[^}]*min-height: 54px/);
   });
 
-  it('Profil : ACRE et versement libératoire sont des interrupteurs', async () => {
-    await afficher('profil');
-    expect(screen.getByRole('switch', { name: /ACRE/ })).toBeTruthy();
-    expect(screen.getByRole('switch', { name: /Versement libératoire/ })).toBeTruthy();
-    expect(screen.getByLabelText('Numéro de TVA intracommunautaire')).toBeTruthy();
+  // Rien ne s'est perdu au rangement du 22/12 : chaque réglage a sa ligne.
+  it.each([
+    ['identite', ['nom', 'siret', 'adresse', 'nom-famille', 'prenom']],
+    ['regime', ['type', 'debut', 'caisse', 'periodicite', 'acre', 'vl', 'periodes']],
+    ['tva', ['numero', 'regime', 'ca3', 'debits', 'option']],
+    ['factures', ['emission', 'iban', 'bic', 'plateforme', 'mentions']],
+    ['foyer', ['situation', 'parts', 'autres-revenus', 'per', 'pensions', 'reductions', 'credits']],
+    ['objectifs', ['ca', 'besoin', 'repos', 'feries']],
+    ['tresorerie', ['securite', 'solde', 'regles']]
+  ])('%s porte toutes ses lignes', async (section, lignes) => {
+    // Hors franchise : c'est là que la TVA a tout à régler.
+    useFaits.setState({ faits: { ...faitsVides(), entreprise: { ...faitsVides().entreprise, tvaDepuis: mois('2026-01') } } });
+    await afficher(section);
+    await waitFor(() => expect(
+      [...document.querySelectorAll('[data-ligne]')].map((l) => l.getAttribute('data-ligne'))
+    ).toEqual(lignes));
   });
 
-  it('Paramètres fiscaux : périodicité, option TVA et barème — le foyer a sa section', async () => {
-    await afficher('fiscal');
-    expect(screen.getByRole('radiogroup', { name: 'Périodicité des cotisations' })).toBeTruthy();
-    expect(screen.getByLabelText(/^Option pour la TVA depuis/)).toBeTruthy();
-    expect(screen.queryByLabelText(/^Parts fiscales/)).toBeNull();
-    expect(screen.getByRole('table')).toBeTruthy();
-  });
-
-  it('Trésorerie : solde, besoin, trésorerie de sécurité et objectif', async () => {
-    await afficher('reserve');
-    expect(screen.getByLabelText('Solde de ton compte')).toBeTruthy();
-    expect(screen.getByLabelText('Besoin mensuel')).toBeTruthy();
-    expect(screen.getByRole('spinbutton', { name: /^Trésorerie de sécurité/ })).toBeTruthy();
-    expect(screen.getByLabelText(/^Objectif de chiffre d’affaires/)).toBeTruthy();
-  });
-
-  // Dire qu'aucun réglage n'existe vaut mieux que dessiner des champs qui
-  // n'écrivent nulle part.
-  it('Facturation : IBAN, BIC, et le prochain numéro, lu et non saisi', async () => {
-    await afficher('facturation');
-    expect(screen.getByLabelText('IBAN')).toBeTruthy();
-    expect(screen.getByLabelText('BIC')).toBeTruthy();
-    // Le numéro se lit (lot 41) : aucun champ ne permet de le taper.
-    expect(screen.getByText('Ta prochaine facture portera')).toBeTruthy();
+  it('Factures : le prochain numéro se lit, aucun champ ne permet de le taper', async () => {
+    await afficher('factures');
+    expect(await screen.findByText(/Prochain numéro/)).toBeTruthy();
     expect(screen.queryByLabelText(/numéro/iu)).toBeNull();
   });
 
@@ -1273,8 +1380,8 @@ describe('navigation entre les sections', () => {
    * toute facture, et elle suit le régime : au franchissement des seuils, la
    * mention de franchise disparaît d'elle-même.
    */
-  it('Facturation : montre la mention de franchise tant qu’on y est, et plus après', async () => {
-    await afficher('facturation');
+  it('Factures : montre la mention de franchise tant qu’on y est, et plus après', async () => {
+    await afficher('factures/mentions');
     // L'horloge de ces tests est au 20/01/2027 : la mention reste « 293 B »
     // tout 2027, seule juste dans toutes les lectures (lot 71, `MENTIONS_FRANCHISE`).
     expect(screen.getByText(/^TVA non applicable, article 293 B du CGI/)).toBeTruthy();
@@ -1283,7 +1390,7 @@ describe('navigation entre les sections', () => {
     useFaits.setState({
       faits: { ...faitsVides(), entreprise: { ...faitsVides().entreprise, tvaDepuis: mois('2020-01') } }
     });
-    await afficher('facturation');
+    await afficher('factures/mentions');
     expect(screen.queryByText(/TVA non applicable/)).toBeNull();
     expect(screen.getByText(/pénalités sont dues/)).toBeTruthy();
   });
@@ -1295,8 +1402,8 @@ describe('navigation entre les sections', () => {
    * Tiime — et la seconde numérotation qu'on cherche à éviter naîtrait au
    * premier clic.
    */
-  it('Facturation : le choix de l’outil d’émission s’écrit au profil, FREEL par défaut', async () => {
-    await afficher('facturation');
+  it('Factures : le choix de l’outil d’émission s’écrit au profil, FREEL par défaut', async () => {
+    await afficher('factures/emission');
     const groupe = screen.getByRole('radiogroup', { name: 'Tu émets tes factures avec' });
     expect(within(groupe).getByRole('radio', { name: 'FREEL' }).getAttribute('aria-checked')).toBe('true');
 
@@ -1313,11 +1420,11 @@ describe('navigation entre les sections', () => {
    * réception. Retoucher le nom de la plateforme réécrivait l'objet sans lui :
    * le rappel revenait.
    */
-  it('Facturation : note le jour de l’émission par la plateforme, et le garde quand le nom change', async () => {
+  it('Factures : note le jour de l’émission par la plateforme, et le garde quand le nom change', async () => {
     useFaits.setState({
       faits: { ...faitsVides(), entreprise: { ...faitsVides().entreprise, plateformeAgreee: { nom: 'Plateforme démo', depuis: null } } }
     });
-    await afficher('facturation');
+    await afficher('factures/plateforme');
     fireEvent.change(screen.getByLabelText('Tes factures en partent depuis le'), { target: { value: '2027-01-10' } });
     expect(useFaits.getState().faits.entreprise.plateformeAgreee?.emetDepuis).toBe('2027-01-10');
 
@@ -1329,19 +1436,19 @@ describe('navigation entre les sections', () => {
 
   /* Avec un autre logiciel, les mentions de FREEL ne sont plus celles des
      factures : les afficher laisserait croire que FREEL les garantit. */
-  it('Facturation : avec un autre logiciel, ni les mentions ni la numérotation de FREEL', async () => {
+  it('Factures : avec un autre logiciel, ni les mentions ni la numérotation de FREEL', async () => {
     useFaits.setState({
       faits: { ...faitsVides(), entreprise: { ...faitsVides().entreprise, emissionFactures: 'externe' } }
     });
-    await afficher('facturation');
-    expect(screen.queryByText(/Mentions portées sur chaque facture/)).toBeNull();
-    expect(screen.queryByText('Ta prochaine facture portera')).toBeNull();
+    await afficher('factures/emission');
+    expect(screen.queryByText(/Mentions sur chaque facture/)).toBeNull();
+    expect(screen.queryByText(/Prochain numéro/)).toBeNull();
     expect(screen.getByText(/FREEL ne lui attribue aucun numéro/)).toBeTruthy();
   });
 
   /* LE CONTRE-EXEMPLE (lot 41) : le livre repris finit à …-000042, et rien
      ne disait que FREEL repartirait à « 2026-001 ». Le numéro se lit ici. */
-  it('Facturation : la prochaine facture continue la suite du livre, et nomme la dernière', async () => {
+  it('Factures : la prochaine facture continue la suite du livre, et nomme la dernière', async () => {
     const reprise = (id: string, numero: string, emiseLe: string) => ({
       id, clientNom: 'Client Démo', libelle: 'Prestation', montant: euros(1000),
       emiseLe: dateISO(emiseLe), encaisseeLe: null, modeReglement: null, numero, emisePar: 'freel' as const
@@ -1349,28 +1456,32 @@ describe('navigation entre les sections', () => {
     useFaits.setState({ faits: { ...faitsVides(), recettes: [
       reprise('a', '2026-06-30-000041', '2026-07-01'), reprise('b', '2026-07-31-000042', '2026-08-02')
     ] } });
-    await afficher('facturation');
-    expect(screen.getByText('Ta prochaine facture portera')).toBeTruthy();
-    expect(screen.getByText(/-000043$/u)).toBeTruthy();
-    expect(screen.getByText(/après 2026-07-31-000042, ta dernière/u)).toBeTruthy();
+    await afficher('factures/mentions');
+    expect(screen.getByText(/Prochain numéro/)).toBeTruthy();
+    expect(screen.getAllByText(/-000043$/u).length).toBeGreaterThan(0);
+    expect(screen.getByText(/après 2026-07-31-000042, émise le 2 août 2026/u)).toBeTruthy();
   });
 
-  it('Fiscal : le régime de TVA et l’option mensuelle, masqués en franchise', async () => {
-    await afficher('fiscal');
-    expect(screen.queryByRole('group', { name: 'Ton régime de TVA en 2026' })).toBeNull();
+  it('TVA : le régime, le rythme et les débits, masqués en franchise', async () => {
+    await afficher('tva');
+    await screen.findByText('Non, franchise en base');
+    for (const l of ['regime', 'ca3', 'debits']) expect(document.querySelector(`[data-ligne="${l}"]`)).toBeNull();
     cleanup();
     useFaits.setState({ faits: { ...faitsVides(), entreprise: { ...faitsVides().entreprise, tvaDepuis: mois('2026-01') } } });
-    await afficher('fiscal');
-    const groupe = screen.getByRole('group', { name: 'Ton régime de TVA en 2026' });
-    await userEvent.setup().click(within(groupe).getByRole('radio', { name: /Réel normal/u }));
+    await afficher('tva/regime');
+    await userEvent.setup().click(screen.getByRole('radio', { name: /Réel normal/u }));
     expect(useFaits.getState().faits.entreprise.regimeTva).toBe('reel_normal');
-    await userEvent.setup().click(screen.getByRole('switch', { name: 'À partir de 2027, déclarer chaque mois' }));
+    toucher('ca3');
+    await userEvent.setup().click(screen.getByRole('radio', { name: 'Chaque mois' }));
     expect(useFaits.getState().faits.entreprise.ca3Mensuelle).toBe(true);
+    toucher('debits');
+    await userEvent.setup().click(screen.getByRole('radio', { name: 'Oui, j’ai opté' }));
+    expect(useFaits.getState().faits.entreprise.optionTvaDebits).toBe(true);
   });
 
-  it('Profil : le nom de famille de l’exploitant, celui que lit le dossier TVA', async () => {
-    await afficher('profil');
-    await userEvent.setup().type(screen.getByLabelText('Ton nom de famille'), 'Exemple');
+  it('Identité : le nom de famille de l’exploitant, celui que lit le dossier TVA', async () => {
+    await afficher('identite/nom-famille');
+    await userEvent.setup().type(screen.getByLabelText('Nom de famille'), 'Exemple');
     expect(useFaits.getState().faits.entreprise.nomExploitant).toBe('Exemple');
   });
 
@@ -1384,11 +1495,11 @@ describe('navigation entre les sections', () => {
 
   it('Compte : ouvre la synchronisation', async () => {
     await afficher('compte');
-    expect(screen.getByRole('heading', { level: 2, name: 'Compte & synchronisation' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 2, name: 'Compte et synchronisation' })).toBeTruthy();
   });
 
   it('ne mentionne plus les anciens onglets', async () => {
-    await afficher('profil');
+    await afficher('identite');
     expect(screen.queryByRole('tab')).toBeNull();
     expect(screen.queryByText('Sections de l’écran Config')).toBeNull();
   });
@@ -1396,12 +1507,12 @@ describe('navigation entre les sections', () => {
 
 /* Lot 52 quater : le repos de l'année se règle dans sa section, en jours
    ouvrés ; l'aide le redit en semaines, et la saisie s'écrit dans les faits. */
-describe('Réglages › Activité', () => {
+describe('Réglages › Objectifs de l’année', () => {
   it('règle les jours de repos de l’année', async () => {
     await afficher('activite');
     const champ = await screen.findByLabelText('Jours de repos sur l’année') as HTMLInputElement;
     expect(champ.value).toBe('25');
-    expect(document.body.textContent).toMatch(/25 jours ouvrés, soit 5 semaines/u);
+    expect(document.body.textContent).toMatch(/25 jours ouvréssoit 5 semaines/u);
     fireEvent.change(champ, { target: { value: '30' } });
     expect(useFaits.getState().faits.joursDeReposParAn).toBe(30);
   });

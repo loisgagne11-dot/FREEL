@@ -1,204 +1,126 @@
-import { useId } from 'react';
 import { useFaits } from '../../state/store';
 import { controlerIban } from '../../domain/calculs/identifiants';
 import { mentionsDuRegime } from '../../domain/calculs/facture';
 import { emetteurDe, numeroSuivant } from '../../state/selecteurs.facture';
 import { derniereDeLaSuite, lireNumero } from '../../domain/calculs/numerotation';
-import { dateCourte } from '../format';
+import { dateLongue } from '../format';
 import { dateDuJour } from '../../state/selecteurs';
 import type { DateISO } from '../../domain/types';
-import type { ModeEmission } from '../../domain/calculs/emission';
-import { Champ } from '../components/Champ';
+import type { Entreprise } from '../../state/schema';
 import { Info } from '../components/Info';
-import { AvecInfo } from '../components/Intitule';
+import { Ligne, LigneLue, Segments, TitreSection } from './Config.ligne';
 import styles from './Config.module.css';
-import fiscal from './Config.fiscal.module.css';
 
-const MODES: readonly (readonly [ModeEmission, string])[] = [['freel', 'FREEL'], ['externe', 'Un autre logiciel']];
+type Plateforme = NonNullable<Entreprise['plateformeAgreee']>;
+const jour = (v: string): DateISO | null => (v === '' ? null : v as DateISO);
 
 /**
- * Où te faire payer.
+ * Réglages › Factures : qui les émet, où te payer, par où elles passent.
  *
  * `iban` existait au schéma et était même repris de l'ancienne application à
  * la migration — mais aucun écran ne le montrait et le document imprimé ne le
  * portait pas. Le client recevait une facture régulière sur laquelle rien
- * n'indiquait où envoyer l'argent.
- *
- * L'IBAN porte une clé mod-97 : une inversion de caractères se voit ici, et
- * non trois semaines plus tard en relançant un virement qui n'est jamais parti.
+ * n'indiquait où envoyer l'argent. L'IBAN porte une clé mod-97 : une inversion
+ * de caractères se voit ici, et non trois semaines plus tard en relançant un
+ * virement qui n'est jamais parti.
  */
-export function Facturation() {
+export function Factures() {
   const faits = useFaits((e) => e.faits);
-  const entreprise = faits.entreprise;
-  const modifier = useFaits((e) => e.modifierEntreprise);
-  const idChamp = useId();
-  const externe = entreprise.emissionFactures === 'externe';
+  const e = faits.entreprise;
+  const modifier = useFaits((x) => x.modifierEntreprise);
+  const externe = e.emissionFactures === 'externe';
+  const iban = controlerIban(e.iban);
+  const pa = e.plateformeAgreee;
+  const mentions = mentionsDuRegime(emetteurDe(faits).enFranchise ? 'franchise' : 'tva_francaise', dateDuJour(), e.optionTvaDebits);
+  /* Le reste de la plateforme suit son nom : réécrire l'objet sans lui perdait
+     le jour de l'émission (schéma 38), et le rappel de septembre 2027 revenait. */
+  const noter = (champ: Partial<Plateforme>): void => modifier({
+    plateformeAgreee: { ...pa, nom: pa?.nom ?? '', depuis: pa?.depuis ?? null, ...champ }
+  });
 
   return (
-    <>
-    {/* La numérotation, carte à part au-dessus (planche, 1) : c'est le seul
-        chiffre de la section, et un encadré dans la grille l'étirait sur six
-        lignes. */}
-    {!externe && <Numerotation />}
-    <div className={styles.carte}>
-      <div className={styles.formulaire}>
-        {/* LE CHOIX D'ABORD (demandé le 22/11) : générer la facture, ou suivre
-            celle d'un autre logiciel. Celui qui émet dans Tiime n'avait que
-            deux mauvaises issues — émettre deux fois, sous deux numérotations
-            qui finissent par se croiser, ou ne rien saisir et perdre le livre
-            des recettes et les relances. Le même interrupteur que la
-            périodicité des cotisations : deux positions, une seule tabulation. */}
-        <div className={fiscal.periodicite}>
-          <div>
-            <p className={fiscal.periodiciteTitre}>
-              <span id={`${idChamp}-emission`}>Tu émets tes factures avec</span>
-              <Info libelle="Ce que ce choix change">
-                {externe
-                  ? <>Tu émets dans ton logiciel, et chaque facture s’enregistre dans Factures,
-                    avec son numéro, ses dates, son PDF et son encaissement&nbsp;: FREEL ne lui
-                    attribue aucun numéro. La numérotation et la conformité (mentions,
-                    facturation électronique) relèvent alors de ce logiciel.</>
-                  : <>Les mentions suivent ton régime de TVA&nbsp;: le taux des pénalités est
-                    celui que la loi applique à défaut (L441-10 II), rien n’est à régler.</>}
-              </Info>
-            </p>
-            <p className={fiscal.aide}>
-              {externe ? 'Tu y émets, FREEL suit.' : 'FREEL rédige, numérote et produit le document.'}
-            </p>
-          </div>
-          <div role="radiogroup" aria-labelledby={`${idChamp}-emission`} className={fiscal.interrupteur}>
-            {MODES.map(([valeur, libelle]) => (
-              <button key={valeur} type="button" role="radio"
-                aria-checked={entreprise.emissionFactures === valeur}
-                tabIndex={entreprise.emissionFactures === valeur ? 0 : -1}
-                className={fiscal.position}
-                onClick={() => modifier({ emissionFactures: valeur })}
-                onKeyDown={(e) => {
-                  if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
-                  e.preventDefault();
-                  modifier({ emissionFactures: valeur === 'freel' ? 'externe' : 'freel' });
-                  e.currentTarget.parentElement
-                    ?.querySelector<HTMLElement>('button:not([aria-checked="true"])')?.focus();
-                }}>
-                {libelle}
-              </button>
-            ))}
-          </div>
-        </div>
+    <section className={styles.carte}>
+      <TitreSection titre="Factures" />
+      {!externe && <Numerotation />}
 
-        <Champ
-          id={`${idChamp}-iban`}
-          libelle="IBAN"
-          aide={externe
-            ? 'Ne sert qu’aux factures que FREEL produit : celles de ton logiciel portent l’IBAN que tu y as saisi.'
-            : 'Figure sur tes factures, pour que le client sache où virer. Rien n’est envoyé nulle part.'}
-          controle={controlerIban(entreprise.iban)}
-        >
-          <input id={`${idChamp}-iban`} autoComplete="off" spellCheck={false}
-            value={entreprise.iban}
-            onChange={(e) => modifier({ iban: e.target.value })} />
-        </Champ>
+      {/* Générer la facture, ou suivre celle d'un autre logiciel. Celui qui
+          émet ailleurs n'avait que deux mauvaises issues : émettre deux fois,
+          sous deux numérotations qui finissent par se croiser, ou ne rien
+          saisir et perdre le livre des recettes et les relances. */}
+      <Ligne id="emission" libelle="Émises avec" valeur={externe ? 'Un autre logiciel' : 'FREEL'}
+        detail={externe ? 'tu y émets, FREEL suit' : 'FREEL rédige, numérote et produit le document'}
+        aide={externe
+          ? <>Tu émets dans ton logiciel, et chaque facture s’enregistre dans Factures, avec son numéro, ses
+            dates, son PDF et son encaissement&nbsp;: FREEL ne lui attribue aucun numéro. La numérotation et la
+            conformité (mentions, facturation électronique) relèvent alors de ce logiciel.</>
+          : <>Les mentions suivent ton régime de TVA&nbsp;: le taux des pénalités est celui que la loi applique à
+            défaut (L441-10 II), rien n’est à régler. Avec un autre logiciel, FREEL suit tes factures sans leur
+            donner de numéro.</>}>
+        <Segments libelle="Tu émets tes factures avec" valeur={e.emissionFactures === 'externe' ? 'externe' : 'freel'}
+          options={[['freel', 'FREEL'], ['externe', 'Un autre logiciel']]}
+          onChange={(v) => modifier({ emissionFactures: v })} />
+      </Ligne>
 
-        <Champ id={`${idChamp}-bic`} libelle="BIC" aide="Facultatif pour un virement SEPA.">
-          <input id={`${idChamp}-bic`} autoComplete="off" spellCheck={false}
-            value={entreprise.bic}
-            onChange={(e) => modifier({ bic: e.target.value })} />
-        </Champ>
+      <Ligne id="iban" libelle="IBAN" chiffre valeur={e.iban.trim() === '' ? null : e.iban} controle={iban}
+        vide="facultatif"
+        souci={iban.statut === 'suspect' ? { texte: 'La clé de contrôle ne tombe pas juste', ton: 'rouge' }
+          : e.iban.trim() === '' && !externe ? { texte: 'À saisir', ton: 'ambre' } : null}
+        aide={externe
+          ? 'Ne sert qu’aux factures que FREEL produit : celles de ton logiciel portent l’IBAN que tu y as saisi.'
+          : 'Figure sur tes factures, pour que le client sache où virer. Rien n’est envoyé nulle part.'}>
+        <input aria-label="IBAN" autoComplete="off" spellCheck={false} value={e.iban}
+          onChange={(x) => modifier({ iban: x.target.value })} />
+      </Ligne>
 
-        {/* LA PLATEFORME AGRÉÉE, UN FAIT (lot 46). Toute entreprise doit pouvoir
-            RECEVOIR des factures électroniques depuis le 01/09/2026, par une
-            plateforme agréée qu'elle choisit. Le rappel du Pilote ne savait pas
-            si c'était fait : il se règle ici, et s'éteint. Le nom est le tien,
-            saisi — l'application n'en propose aucune. */}
-        <Champ id={`${idChamp}-plateforme`} libelle="Ma plateforme agréée"
-          aide="Celle par laquelle tu reçois tes factures électroniques. Laisse vide si tu n’en as pas encore choisi.">
-          <input id={`${idChamp}-plateforme`} autoComplete="off"
-            value={entreprise.plateformeAgreee?.nom ?? ''}
-            onChange={(e) => modifier({
-              /* Le reste de la plateforme suit son nom : réécrire l'objet sans
-                 lui perdait le jour de l'émission (schéma 38), et le rappel
-                 de septembre 2027 revenait. */
-              plateformeAgreee: e.target.value.trim() === ''
-                ? null
-                : { ...entreprise.plateformeAgreee, nom: e.target.value, depuis: entreprise.plateformeAgreee?.depuis ?? null }
-            })} />
-        </Champ>
-        {entreprise.plateformeAgreee !== null && (
-          <Champ id={`${idChamp}-plateforme-depuis`} libelle="Inscrit depuis le">
-            <input id={`${idChamp}-plateforme-depuis`} type="date" max={dateDuJour()}
-              value={entreprise.plateformeAgreee.depuis ?? ''}
-              onChange={(e) => modifier({
-                plateformeAgreee: {
-                  ...entreprise.plateformeAgreee,
-                  nom: entreprise.plateformeAgreee?.nom ?? '',
-                  depuis: e.target.value === '' ? null : e.target.value as DateISO
-                }
-              })} />
-          </Champ>
-        )}
-        {/* L'ÉMISSION, UN FAIT AUSSI (lot 73). Au 01/09/2027, une facture à
-            une entreprise établie en France part par la plateforme : le jour
-            de la première éteint le rappel, comme l'inscription éteint celui
-            de la réception. */}
-        {entreprise.plateformeAgreee !== null && (
-          <Champ id={`${idChamp}-plateforme-emission`} libelle="Tes factures en partent depuis le"
-            etat="Obligatoire au 1ᵉʳ septembre 2027."
-            aide="Pour tes factures aux entreprises françaises. Laisse vide tant que ce n’est pas le cas.">
-            <input id={`${idChamp}-plateforme-emission`} type="date" max={dateDuJour()}
-              value={entreprise.plateformeAgreee.emetDepuis ?? ''}
-              onChange={(e) => modifier({
-                plateformeAgreee: {
-                  ...entreprise.plateformeAgreee,
-                  nom: entreprise.plateformeAgreee?.nom ?? '',
-                  depuis: entreprise.plateformeAgreee?.depuis ?? null,
-                  emetDepuis: e.target.value === '' ? null : e.target.value as DateISO
-                }
-              })} />
-          </Champ>
-        )}
+      <Ligne id="bic" libelle="BIC" chiffre valeur={e.bic.trim() === '' ? null : e.bic} vide="facultatif"
+        aide="Facultatif pour un virement SEPA.">
+        <input aria-label="BIC" autoComplete="off" spellCheck={false} value={e.bic}
+          onChange={(x) => modifier({ bic: x.target.value })} />
+      </Ligne>
 
-        {/* L'option pour la TVA d'après les débits se porte sur la facture
-            (réforme 2026-2027). Sans objet en franchise : sans TVA facturée,
-            elle ne règle rien, et la proposer ferait croire le contraire. */}
-        {!emetteurDe(faits).enFranchise && (
-          <p className={styles.caseACocher}>
-            <label>
-              <input type="checkbox" checked={entreprise.optionTvaDebits}
-                onChange={(e) => modifier({ optionTvaDebits: e.target.checked })} />
-              {' '}J’ai opté pour le paiement de la TVA d’après les débits
+      {/* LA PLATEFORME AGRÉÉE, UN FAIT (lot 46). Toute entreprise doit pouvoir
+          RECEVOIR des factures électroniques depuis le 01/09/2026. Le nom est
+          le tien, saisi : l'application n'en propose aucune. L'ÉMISSION EN EST
+          UN AUSSI (lot 73) : le jour de la première éteint le rappel de 2027. */}
+      <Ligne id="plateforme" libelle="Plateforme agréée" valeur={pa === null || pa.nom.trim() === '' ? null : pa.nom}
+        {...(pa === null ? {} : { detail: <>
+          {pa.depuis === null ? 'date d’inscription à noter' : `inscrit depuis le ${dateLongue(pa.depuis)}`}
+          {'\u00a0; '}
+          {pa.emetDepuis == null ? 'émission obligatoire au 1ᵉʳ septembre 2027' : `tes factures en partent depuis le ${dateLongue(pa.emetDepuis)}`}
+        </> })}
+        souci={pa === null ? { texte: 'À choisir, obligatoire depuis le 1ᵉʳ septembre 2026', ton: 'ambre' } : null}
+        aide="Celle par laquelle tu reçois tes factures électroniques. Laisse le nom vide si tu n’en as pas encore choisi. Tes factures aux entreprises françaises devront en partir au 1ᵉʳ septembre 2027.">
+        <input aria-label="Ma plateforme agréée" placeholder="Son nom" autoComplete="off" value={pa?.nom ?? ''}
+          onChange={(x) => {
+            if (x.target.value.trim() === '') modifier({ plateformeAgreee: null });
+            else noter({ nom: x.target.value });
+          }} />
+        {pa !== null && (
+          <>
+            <label className={styles.champDate}>Inscrit depuis le
+              <input type="date" max={dateDuJour()} value={pa.depuis ?? ''}
+                onChange={(x) => noter({ depuis: jour(x.target.value) })} />
             </label>
-          </p>
+            <label className={styles.champDate}>Tes factures en partent depuis le
+              <input type="date" max={dateDuJour()} value={pa.emetDepuis ?? ''}
+                onChange={(x) => noter({ emetDepuis: jour(x.target.value) })} />
+            </label>
+          </>
         )}
-      </div>
+      </Ligne>
 
-      {/* Le handoff montre ici la mention de franchise dans un champ. Elle
-          n'est pas un réglage — la loi la dicte, et le régime la choisit —
-          mais elle doit se LIRE : « posées d'office » ne disait pas lesquelles.
-          Un client assujetti dans un autre État de l'Union reçoit la mention
-          d'autoliquidation à la place ; elle se voit sur sa facture. */}
-      {/* Avec un autre logiciel, ces mentions et cette numérotation ne sont
-          plus celles de tes factures : les afficher laisserait croire que
-          FREEL les garantit sur un document qu'il ne produit pas. */}
+      {/* Pas un réglage — la loi les dicte, et le régime les choisit — mais elles
+          doivent se LIRE. Un client assujetti dans un autre État de l'Union
+          reçoit l'autoliquidation à la place ; elle se voit sur sa facture.
+          Avec un autre logiciel, elles ne sont plus celles de tes factures :
+          les afficher laisserait croire que FREEL les garantit. */}
       {!externe && (
-        <div className={styles.mentions}>
-          <p className={styles.mentionsTitre}>
-            Mentions portées sur chaque facture à un client en France
-          </p>
-          <ul>
-            {mentionsDuRegime(
-              emetteurDe(faits).enFranchise ? 'franchise' : 'tva_francaise',
-              dateDuJour(),
-              entreprise.optionTvaDebits
-            ).map((m) => <li key={m}>{m}</li>)}
-          </ul>
-        </div>
+        <Ligne id="mentions" libelle="Mentions sur chaque facture" large
+          valeur={`${mentions.length} mention${mentions.length > 1 ? 's' : ''}`} detail="client en France">
+          <ul className={styles.mentions}>{mentions.map((m) => <li key={m}>{m}</li>)}</ul>
+        </Ligne>
       )}
-
-      {/* Le handoff montre aussi un préfixe, un délai et un logo. Rien de cela
-          n'existe dans les faits : afficher des champs qui n'écrivent nulle
-          part laisserait croire à un réglage. */}
-    </div>
-    </>
+    </section>
   );
 }
 
@@ -219,25 +141,17 @@ function Numerotation() {
      que la facture portera. On le dit plutôt que d'annoncer un numéro faux. */
   const datee = suite.statut !== 'refuse' && lireNumero(suite.valeur)?.forme.gabarit !== 'annee';
   return (
-    <div className={styles.carte}>
-      <AvecInfo libelle="Comment la suite se déduit" info={<>
-          Même forme, compteur suivant&nbsp;: FREEL continue la suite que porte ton livre, il
-          n’en ouvre pas une autre.
-          {datee && <> Daté ici d’aujourd’hui&nbsp;: une facture du planning porte le dernier jour du mois qu’elle facture.</>}
-        </>}>
-        <h3 className={styles.titreCarte}>Numérotation</h3>
-      </AvecInfo>
-      {suite.statut === 'refuse'
-        ? <p className={fiscal.aide} role="alert">{suite.motif}</p>
-        : <>
-          <p className={fiscal.aide}>Ta prochaine facture portera</p>
-          <p className={styles.prochainNumero}>{suite.valeur}</p>
-          {derniere === null
-            ? <p className={fiscal.aide}>Ta première facture&nbsp;: la suite commence ici.</p>
-            : <p className={fiscal.aide}>après {derniere.numero}, ta dernière
-              {derniere.emiseLe === null ? '' : <>, émise le {dateCourte(derniere.emiseLe)}</>}.</p>}
-          {suite.statut === 'hypothese' && <p className={fiscal.aide}>Forme lue sur un seul numéro&nbsp;: vérifie-la.</p>}
-        </>}
-    </div>
+    <LigneLue chiffre
+      libelle={<>Prochain numéro <Info libelle="Comment la suite se déduit">
+        Même forme, compteur suivant&nbsp;: FREEL continue la suite que porte ton livre, il n’en ouvre pas une autre.
+        {datee && <> Daté ici d’aujourd’hui&nbsp;: une facture du planning porte le dernier jour du mois qu’elle facture.</>}
+      </Info></>}
+      valeur={suite.statut === 'refuse' ? <span role="alert">{suite.motif}</span> : suite.valeur}
+      {...(suite.statut === 'refuse' ? {} : { detail: <>
+        {derniere === null
+          ? 'ta première facture : la suite commence ici'
+          : `après ${derniere.numero}${derniere.emiseLe === null ? '' : `, émise le ${dateLongue(derniere.emiseLe)}`}`}
+        {suite.statut === 'hypothese' && '. Forme lue sur un seul numéro : vérifie-la.'}
+      </> })} />
   );
 }

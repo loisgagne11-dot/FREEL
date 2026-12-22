@@ -175,8 +175,6 @@
   font-size: 12.5px;
   line-height: 1.55;
   color: var(--muted);
-  border-left: 3px solid var(--amber);
-  padding-left: 11px;
   margin-bottom: 10px;
 }
 
@@ -362,3 +360,23 @@
 }
 
 .adresse .mono { flex: 1 1 200px; color: var(--text); }
+
+/* ── Les gestes repliés et « À choisir » (planche `reglages.html`) ─────── */
+.plis { padding-top: 4px; padding-bottom: 4px; }
+.defaut { font-weight: 600; color: var(--red); }
+.cotes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.cote {
+  display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 14px 16px; border: 1px solid var(--line-2);
+  border-radius: 16px; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer;
+}
+.cote[aria-pressed='true'] { border-color: var(--green); box-shadow: 0 0 0 1px var(--green); }
+.cote:hover:not(:disabled) { border-color: var(--green); }
+.cote:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.cote:disabled { opacity: 0.55; cursor: default; }
+.cote b { font-size: 15px; font-weight: 600; }
+.cote span { font-size: 14px; }
+.cote small { font-size: 13px; line-height: 1.45; color: var(--muted); }
+.suiteChoix { margin-top: 12px; }
+.suiteChoix:focus { outline: none; }
+.suiteChoix:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; border-radius: 6px; }
+@media (max-width: 760px) { .cotes { grid-template-columns: minmax(0, 1fr); } }

@@ -1,7 +1,7 @@
 /** @vitest-environment jsdom */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { VERSION_SCHEMA, faitsVides } from '../../state/schema';
 import { useFaits } from '../../state/store';
@@ -113,6 +113,12 @@ const BUNDLE_LEGACY = {
   }]
 };
 
+/** Les gestes rares sont repliés sous leur nom : on ouvre, puis on touche. */
+async function ouvrirRepli(titre: RegExp): Promise<void> {
+  const bouton = await screen.findByRole('button', { name: titre });
+  if (bouton.getAttribute('aria-expanded') !== 'true') fireEvent.click(bouton);
+}
+
 /** « Ton compte » arrive à la demande : on l'attend avant d'y taper. */
 async function seConnecter() {
   const utilisateur = userEvent.setup();
@@ -162,6 +168,7 @@ describe('configuration du compte', () => {
     render(<Compte stockage={local} />);
     expect(await screen.findByText('exemple.test')).toBeTruthy();
 
+    await ouvrirRepli(/^Santé du projet/);
     await userEvent.setup().click(screen.getByRole('button', { name: 'Changer de projet' }));
 
     expect(local.contenu[CLE_CONFIG]).toBeUndefined();
@@ -198,6 +205,7 @@ describe('connexion', () => {
     // La reprise va aussi lire l'état du compte : on attend que ce second
     // rendu ait eu lieu, sinon il surviendrait hors du test et le rendrait
     // instable pour celui qui suit.
+    await ouvrirRepli(/^Dans un sens précis/);
     expect(await screen.findByRole('button', { name: 'Enregistrer cet appareil sur le compte' })).toBeTruthy();
   });
 });
@@ -208,6 +216,7 @@ describe('envoi sur le compte', () => {
     render(<Compte stockage={CONFIGURE()} />);
     const utilisateur = await seConnecter();
 
+    await ouvrirRepli(/^Dans un sens précis/);
     await utilisateur.click(await screen.findByRole('button', { name: 'Enregistrer cet appareil sur le compte' }));
 
     expect((await screen.findByRole('status')).textContent).toMatch(/enregistrées sur le compte/i);
@@ -222,6 +231,7 @@ describe('envoi sur le compte', () => {
     render(<Compte stockage={CONFIGURE()} />);
     const utilisateur = await seConnecter();
 
+    await ouvrirRepli(/^Dans un sens précis/);
     await utilisateur.click(await screen.findByRole('button', { name: 'Enregistrer cet appareil sur le compte' }));
 
     const envoi = ecritures(appel).at(-1);
@@ -238,6 +248,7 @@ describe('envoi sur le compte', () => {
     render(<Compte stockage={CONFIGURE()} />);
     await seConnecter();
 
+    await ouvrirRepli(/^Dans un sens précis/);
     const bouton = await screen.findByRole('button', { name: 'Enregistrer cet appareil sur le compte' });
     expect((bouton as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByText(/L’envoi reste indisponible/)).toBeTruthy();
@@ -265,6 +276,7 @@ describe('envoi d’un appareil vide', () => {
     render(<Compte stockage={CONFIGURE()} />);
     const utilisateur = await seConnecter();
 
+    await ouvrirRepli(/^Dans un sens précis/);
     await utilisateur.click(
       await screen.findByRole('button', { name: 'Enregistrer cet appareil sur le compte' })
     );
@@ -280,6 +292,7 @@ describe('envoi d’un appareil vide', () => {
     render(<Compte stockage={CONFIGURE()} />);
     const utilisateur = await seConnecter();
 
+    await ouvrirRepli(/^Dans un sens précis/);
     await utilisateur.click(
       await screen.findByRole('button', { name: 'Enregistrer cet appareil sur le compte' })
     );
@@ -292,12 +305,14 @@ describe('envoi d’un appareil vide', () => {
     render(<Compte stockage={CONFIGURE()} />);
     const utilisateur = await seConnecter();
 
+    await ouvrirRepli(/^Dans un sens précis/);
     await utilisateur.click(
       await screen.findByRole('button', { name: 'Enregistrer cet appareil sur le compte' })
     );
     await utilisateur.click(await screen.findByRole('button', { name: 'Revenir en arrière' }));
 
     expect(ecritures(appel)).toEqual([]);
+    await ouvrirRepli(/^Dans un sens précis/);
     expect(
       await screen.findByRole('button', { name: 'Enregistrer cet appareil sur le compte' })
     ).toBeTruthy();
@@ -309,6 +324,7 @@ describe('envoi d’un appareil vide', () => {
     render(<Compte stockage={CONFIGURE()} />);
     const utilisateur = await seConnecter();
 
+    await ouvrirRepli(/^Dans un sens précis/);
     await utilisateur.click(
       await screen.findByRole('button', { name: 'Enregistrer cet appareil sur le compte' })
     );
@@ -334,6 +350,7 @@ describe('envoi d’un appareil vide', () => {
     render(<Compte stockage={CONFIGURE()} />);
     const utilisateur = await seConnecter();
 
+    // Deux côtés différents : les deux sens sont déjà ouverts, rien à déplier.
     await utilisateur.click(
       await screen.findByRole('button', { name: 'Enregistrer cet appareil sur le compte' })
     );
@@ -381,6 +398,7 @@ describe('envoi d’un appareil rempli de la démonstration', () => {
     render(<Compte stockage={CONFIGURE()} />);
     const utilisateur = await seConnecter();
 
+    await ouvrirRepli(/^Dans un sens précis/);
     await utilisateur.click(
       await screen.findByRole('button', { name: 'Enregistrer cet appareil sur le compte' })
     );
@@ -400,6 +418,7 @@ describe('envoi d’un appareil rempli de la démonstration', () => {
     render(<Compte stockage={CONFIGURE()} />);
     const utilisateur = await seConnecter();
 
+    await ouvrirRepli(/^Dans un sens précis/);
     await utilisateur.click(
       await screen.findByRole('button', { name: 'Enregistrer cet appareil sur le compte' })
     );
@@ -419,6 +438,7 @@ describe('envoi d’un appareil rempli de la démonstration', () => {
     render(<Compte stockage={CONFIGURE()} />);
     const utilisateur = await seConnecter();
 
+    await ouvrirRepli(/^Dans un sens précis/);
     await utilisateur.click(
       await screen.findByRole('button', { name: 'Enregistrer cet appareil sur le compte' })
     );
@@ -472,6 +492,7 @@ describe('conflit d’écriture', () => {
     render(<Compte stockage={CONFIGURE()} />);
     const utilisateur = await seConnecter();
 
+    await ouvrirRepli(/^Dans un sens précis/);
     await utilisateur.click(await screen.findByRole('button', { name: 'Enregistrer cet appareil sur le compte' }));
 
     expect(await screen.findByText(/Rien n’a été enregistré/)).toBeTruthy();
@@ -484,6 +505,7 @@ describe('conflit d’écriture', () => {
     render(<Compte stockage={CONFIGURE()} />);
     const utilisateur = await seConnecter();
 
+    await ouvrirRepli(/^Dans un sens précis/);
     await utilisateur.click(await screen.findByRole('button', { name: 'Enregistrer cet appareil sur le compte' }));
     const avant = ecritures(appel).length;
     await utilisateur.click(await screen.findByRole('button', { name: 'Abandonner l’envoi' }));
@@ -501,6 +523,7 @@ describe('conflit d’écriture', () => {
     render(<Compte stockage={CONFIGURE()} />);
     const utilisateur = await seConnecter();
 
+    await ouvrirRepli(/^Dans un sens précis/);
     await utilisateur.click(await screen.findByRole('button', { name: 'Enregistrer cet appareil sur le compte' }));
     await utilisateur.click(await screen.findByRole('button', { name: /Écraser le compte/ }));
 
@@ -527,6 +550,7 @@ describe('envoi vers un compte plus récent', () => {
     render(<Compte stockage={CONFIGURE()} />);
     await seConnecter();
 
+    await ouvrirRepli(/^Dans un sens précis/);
     const bouton = await screen.findByRole('button', { name: 'Enregistrer cet appareil sur le compte' });
     expect((bouton as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByText(/version plus récente/).textContent).toMatch(/mets d’abord/);
@@ -540,6 +564,7 @@ describe('envoi vers un compte plus récent', () => {
     render(<Compte stockage={CONFIGURE()} />);
     const utilisateur = await seConnecter();
 
+    await ouvrirRepli(/^Dans un sens précis/);
     await utilisateur.click(await screen.findByRole('button', { name: 'Enregistrer cet appareil sur le compte' }));
 
     const ecraser = await screen.findByRole('button', { name: /Écraser le compte/ });
@@ -558,6 +583,7 @@ describe('récupération depuis le compte', () => {
     render(<Compte stockage={CONFIGURE()} />);
     const utilisateur = await seConnecter();
 
+    await ouvrirRepli(/^Dans un sens précis/);
     await utilisateur.click(
       await screen.findByRole('button', { name: 'Charger le compte sur cet appareil' })
     );
@@ -579,6 +605,7 @@ describe('récupération depuis le compte', () => {
     render(<Compte stockage={CONFIGURE()} />);
     const utilisateur = await seConnecter();
 
+    await ouvrirRepli(/^Dans un sens précis/);
     await utilisateur.click(
       await screen.findByRole('button', { name: 'Charger le compte sur cet appareil' })
     );
@@ -604,6 +631,7 @@ describe('récupération depuis le compte', () => {
     render(<Compte stockage={CONFIGURE()} />);
     const utilisateur = await seConnecter();
 
+    await ouvrirRepli(/^Dans un sens précis/);
     await utilisateur.click(
       await screen.findByRole('button', { name: 'Charger le compte sur cet appareil' })
     );
@@ -618,6 +646,7 @@ describe('récupération depuis le compte', () => {
     render(<Compte stockage={CONFIGURE()} />);
     const utilisateur = await seConnecter();
 
+    await ouvrirRepli(/^Dans un sens précis/);
     await utilisateur.click(
       await screen.findByRole('button', { name: 'Charger le compte sur cet appareil' })
     );
@@ -632,6 +661,7 @@ describe('cohabitation avec l’ancienne application', () => {
     render(<Compte stockage={CONFIGURE()} />);
     const utilisateur = await seConnecter();
 
+    await ouvrirRepli(/^Plus rarement/);
     await utilisateur.click(
       await screen.findByRole('button', { name: /Reprendre les données de l’ancienne application/ })
     );
@@ -657,12 +687,14 @@ describe('cohabitation avec l’ancienne application', () => {
     render(<Compte stockage={CONFIGURE()} />);
     const utilisateur = await seConnecter();
 
+    await ouvrirRepli(/^Plus rarement/);
     await utilisateur.click(
       await screen.findByRole('button', { name: /Reprendre les données de l’ancienne application/ })
     );
     await utilisateur.click(
       await screen.findByRole('button', { name: /Remplacer les données de cet appareil/ })
     );
+    await ouvrirRepli(/^Dans un sens précis/);
     await utilisateur.click(await screen.findByRole('button', { name: 'Enregistrer cet appareil sur le compte' }));
 
     const versLegacy = ecritures(appel).filter((e) => e.url.includes('user_data'));
@@ -683,6 +715,7 @@ describe('effacer mes données du compte', () => {
     render(<Compte stockage={CONFIGURE()} />);
     const utilisateur = await seConnecter();
 
+    await ouvrirRepli(/^Plus rarement/);
     await utilisateur.click(await screen.findByRole('button', { name: 'Effacer la copie de cette version' }));
     expect(ecritures(appel)).toEqual([]);
     expect(screen.getByRole('group', { name: /états précédents, seront effacés, puis relus pour le prouver/ })).toBeTruthy();
@@ -702,6 +735,7 @@ describe('effacer mes données du compte', () => {
     render(<Compte stockage={CONFIGURE()} />);
     const utilisateur = await seConnecter();
 
+    await ouvrirRepli(/^Plus rarement/);
     await utilisateur.click(await screen.findByRole('button', { name: 'Effacer la copie de cette version' }));
     await utilisateur.click(screen.getByRole('button', { name: 'Effacer du compte' }));
 
@@ -714,6 +748,7 @@ describe('effacer mes données du compte', () => {
     render(<Compte stockage={CONFIGURE()} />);
     const utilisateur = await seConnecter();
 
+    await ouvrirRepli(/^Plus rarement/);
     await utilisateur.click(await screen.findByRole('button', { name: 'Effacer les données de l’ancienne application' }));
     expect(screen.getByRole('group', { name: /Fais d’abord la reprise/ })).toBeTruthy();
     await utilisateur.click(screen.getByRole('button', { name: 'Effacer du compte' }));
@@ -726,6 +761,7 @@ describe('effacer mes données du compte', () => {
     reponses(SESSION_OK, COMPTE_VIDE);
     render(<Compte stockage={CONFIGURE()} />);
     await seConnecter();
+    await ouvrirRepli(/^Plus rarement/);
     expect(await screen.findByText('Ton identifiant de connexion n’est pas supprimé.')).toBeTruthy();
     const notes = screen.getAllByRole('note').map((n) => n.textContent).join(' ');
     expect(notes).toMatch(/tableau de bord du\s+projet Supabase \(Authentication, puis Users\)/);

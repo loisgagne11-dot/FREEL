@@ -1,7 +1,7 @@
 /** @vitest-environment jsdom */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { VERSION_SCHEMA, faitsVides, type Faits } from '../../state/schema';
 import { useFaits } from '../../state/store';
@@ -69,6 +69,12 @@ const monter = (local = relie()) => {
   return local;
 };
 
+/** Les gestes rares sont repliés sous leur nom : on ouvre, puis on touche. */
+async function ouvrirRepli(titre: RegExp): Promise<void> {
+  const bouton = await screen.findByRole('button', { name: titre });
+  if (bouton.getAttribute('aria-expanded') !== 'true') fireEvent.click(bouton);
+}
+
 beforeEach(() => {
   window.sessionStorage.clear();
   useFaits.setState({ faits: faitsVides() });
@@ -100,10 +106,13 @@ describe('relié : la réponse d’abord', () => {
     expect(within(carte).getByRole('button', { name: 'Synchroniser maintenant' })).toBeTruthy();
     expect(within(carte).getByRole('button', { name: 'Me déconnecter' })).toBeTruthy();
     // La santé suit, avec ses gestes rares en pied.
-    const sante = screen.getByRole('heading', { name: 'Santé du projet' }).closest('section') as HTMLElement;
-    expect(await within(sante).findByText('Un inconnu ne lit rien')).toBeTruthy();
-    expect(within(sante).getByRole('button', { name: 'Changer de projet' })).toBeTruthy();
-    expect(within(sante).getByRole('button', { name: 'États précédents' })).toBeTruthy();
+    await ouvrirRepli(/^Santé du projet/);
+    expect(await screen.findByText('Un inconnu ne lit rien')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Changer de projet' })).toBeTruthy();
+    // Le rare reste à un geste, rangé sous son nom.
+    for (const nom of [/^Dans un sens précis/, /^États précédents/, /^Plus rarement/]) {
+      expect(screen.getByRole('button', { name: nom }).getAttribute('aria-expanded')).toBe('false');
+    }
   });
 
   it('« Synchroniser maintenant » sur un compte vide envoie cet appareil', async () => {
@@ -151,7 +160,7 @@ describe('relié : les gestes rares', () => {
     ]);
     monter();
     await screen.findByText('à jour');
-    await userEvent.setup().click(screen.getByRole('button', { name: 'États précédents' }));
+    await userEvent.setup().click(screen.getByRole('button', { name: /^États précédents/ }));
 
     expect(await screen.findByRole('list', { name: 'États précédents du compte' })).toBeTruthy();
     expect(appel.mock.calls.some(([url]) => String(url).includes('freel_faits_historique'))).toBe(true);
@@ -166,6 +175,7 @@ describe('relié : les gestes rares', () => {
     const local = monter();
     await screen.findByText('à jour');
     const utilisateur = userEvent.setup();
+    await ouvrirRepli(/^Santé du projet/);
     await utilisateur.click(screen.getByRole('button', { name: 'Changer de projet' }));
     expect(screen.getByRole('group', { name: /Tu seras déconnecté de ce projet/ })).toBeTruthy();
     expect(local.contenu[CLE_CONFIG]).toBeDefined();

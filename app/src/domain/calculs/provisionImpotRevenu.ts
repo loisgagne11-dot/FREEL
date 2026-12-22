@@ -226,7 +226,7 @@ export function provisionImpotRevenu(
   if (manquants.length > 0) {
     return {
       statut: 'refuse',
-      motif: `${DEBUT_MOTIF_FOYER_INCOMPLET} : ${manquants.join(', ')} (Réglages › Impôt). `
+      motif: `${DEBUT_MOTIF_FOYER_INCOMPLET} : ${manquants.join(', ')} (Réglages › Foyer fiscal). `
         + 'Zéro est une réponse ; vide n’en est pas une.'
     };
   }

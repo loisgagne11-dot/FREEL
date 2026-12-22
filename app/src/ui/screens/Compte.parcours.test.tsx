@@ -85,9 +85,9 @@ async function saisirLeProjet(utilisateur: ReturnType<typeof userEvent.setup>, u
 }
 
 describe('rien n’est relié : deux portes', () => {
-  it('« Sans compte » mène à la sauvegarde en fichier, dans Données & export', () => {
+  it('« Sans compte » mène à la sauvegarde en fichier, dans Données et export', () => {
     render(<Compte stockage={stockage()} />);
-    expect(screen.getByRole('link', { name: /Réglages › Données & export/ }).getAttribute('href')).toBe('#/reglages/donnees');
+    expect(screen.getByRole('link', { name: /Réglages › Données et export/ }).getAttribute('href')).toBe('#/reglages/donnees');
   });
 
   it('« J’ai déjà un projet Supabase » ouvre directement l’étape 3', async () => {
@@ -275,7 +275,7 @@ describe('le guide : ton compte, puis fermer les inscriptions', () => {
     await utilisateur.click(screen.getByRole('button', { name: 'Vérifier à nouveau' }));
     await utilisateur.click(await screen.findByRole('button', { name: 'Terminer' }));
 
-    expect(await screen.findByRole('heading', { name: 'Santé du projet' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: /^Santé du projet/ })).toBeTruthy();
     expect(screen.getByText('demo@exemple.test')).toBeTruthy();
     expect(window.sessionStorage.getItem('freel.compte.guide')).toBeNull();
   });

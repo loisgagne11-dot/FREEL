@@ -63,8 +63,8 @@ export function Bareme() {
 
   return (
     <>
-      <section className={styles.carte} aria-labelledby={`${idChamp}-table`}>
-        <h2 id={`${idChamp}-table`} className={styles.titreCarte}>
+      <section aria-labelledby={`${idChamp}-table`}>
+        <h3 id={`${idChamp}-table`} className={styles.titreCarte}>
           Cotisations sociales, par période
           <Info libelle="Pourquoi par période et non par année">
             Le taux applicable aux BNC a augmenté au 1<sup>er</sup> juillet
@@ -74,7 +74,7 @@ export function Bareme() {
             de 23,1 %. Cette table est celle que les calculs appliquent réellement&nbsp;:
             une période close ne se réécrit pas.
           </Info>
-        </h2>
+        </h3>
 
         {/* Sans ce mot, un affilié Cipav lirait ses 23,2 % comme une
             table fausse : la SSI en demande 25,6 %. */}
@@ -232,8 +232,8 @@ function FormulairePeriode(
   }
 
   return (
-    <section className={styles.carte} aria-labelledby={`${idChamp}-ajout`}>
-      <h2 id={`${idChamp}-ajout`} className={styles.titreCarte}>
+    <section className={styles.ajoutPeriode} aria-labelledby={`${idChamp}-ajout`}>
+      <h3 id={`${idChamp}-ajout`} className={styles.titreCarte}>
         Ajouter une période
         <Info libelle="Quand ajouter une période">
           Quand un nouvel avis d’appel ou une publication officielle annonce un
@@ -243,7 +243,7 @@ function FormulairePeriode(
           à l’époque.
           {derniere !== undefined && <> Dernière source&nbsp;: {derniere.source}, vérifiée le {dateCourte(derniere.verifieLe)}.</>}
         </Info>
-      </h2>
+      </h3>
 
       {derniere !== undefined && (
         <p className={styles.explication}>

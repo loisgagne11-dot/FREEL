@@ -70,14 +70,17 @@ const ECRANS = [
   { hash: '#/reglages', nom: 'reglages' },
   // Chaque section des Réglages arrive à la demande, APRÈS le titre de
   // l'écran : sans attendre son contenu, on mesurait un panneau vide. Seul
-  // Profil était visité, et l'adresse Légifrance des Paramètres
-  // fiscaux élargissait la page à 609 px sur téléphone sans que rien ne le voie.
-  { hash: '#/reglages/fiscal', nom: 'reglages-fiscal', attendre: 'text=Ajouter une période' },
-  { hash: '#/reglages/reserve', nom: 'reglages-reserve', attendre: 'text=Besoin mensuel' },
-  { hash: '#/reglages/activite', nom: 'reglages-activite', attendre: 'text=Jours de repos sur l’année' },
-  { hash: '#/reglages/impot', nom: 'reglages-impot', attendre: 'text=Ce qui réduit l’impôt' },
-  { hash: '#/reglages/facturation', nom: 'reglages-facturation', attendre: 'text=Mentions portées' },
-  { hash: '#/reglages/compte', nom: 'reglages-compte', attendre: 'h2:has-text("Compte & synchronisation")' },
+  // Profil était visité, et l'adresse Légifrance du barème
+  // élargissait la page à 609 px sur téléphone sans que rien ne le voie.
+  // Une ligne ouverte dans chaque section : c'est elle, champ et explication, qui déborde la première.
+  { hash: '#/reglages/identite/adresse', nom: 'reglages-identite', attendre: '[data-ligne="adresse"] input' },
+  { hash: '#/reglages/regime/periodes', nom: 'reglages-regime', attendre: 'text=Ajouter une période' },
+  { hash: '#/reglages/tva/option', nom: 'reglages-tva', attendre: '[data-ligne="option"] input' },
+  { hash: '#/reglages/objectifs/repos', nom: 'reglages-objectifs', attendre: '[data-ligne="repos"] input' },
+  { hash: '#/reglages/foyer/situation', nom: 'reglages-foyer', attendre: 'text=Ce qui réduit l’impôt' },
+  { hash: '#/reglages/factures/iban', nom: 'reglages-factures', attendre: '[data-ligne="iban"] input' },
+  { hash: '#/reglages/tresorerie/solde', nom: 'reglages-tresorerie', attendre: '[data-ligne="solde"] input' },
+  { hash: '#/reglages/compte', nom: 'reglages-compte', attendre: 'text=Tes données sont sur cet appareil' },
   { hash: '#/reglages/donnees', nom: 'reglages-donnees', attendre: 'text=Archive complète (ZIP)' },
   // Le thème et le masquage des montants y vivent depuis le lot 51 : quatre
   // cartes côte à côte au bureau, deux par deux au téléphone.

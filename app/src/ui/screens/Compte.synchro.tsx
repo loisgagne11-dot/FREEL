@@ -34,7 +34,7 @@ export function PhraseAutomatique({ etat, base }: { readonly etat: EtatSynchroAp
     'hors-ligne': etat.phase === 'hors-ligne' && etat.aEnvoyer
       ? 'Hors ligne : tes modifications sont enregistrées ici et partiront au retour du réseau.'
       : 'Hors ligne : FREEL regardera le compte au retour du réseau.',
-    'a-choisir': 'Cet appareil et le compte ont changé chacun de leur côté : choisis ci-dessus lequel garder.',
+    'a-choisir': 'Choisis ci-dessus lequel garder.',
     erreur: `Le serveur n’a pas accepté la synchronisation${etat.phase === 'erreur' ? ` (${etat.motif})` : ''}. `
       + 'Nouvel essai dans quelques minutes ; rien n’est perdu ici.',
     reconnecter: 'La session a été refusée par le serveur. Tes données restent sur cet appareil, rien n’est '
@@ -42,7 +42,7 @@ export function PhraseAutomatique({ etat, base }: { readonly etat: EtatSynchroAp
     'mettre-a-jour': `Le compte a été enregistré par une version plus récente de FREEL (schéma `
       + `${etat.phase === 'mettre-a-jour' ? etat.schema : '?'}, connu ici : ${VERSION_SCHEMA}). Recharge la `
       + 'page pour mettre FREEL à jour : d’ici là, rien n’est envoyé ni reçu.',
-    anomalie: etat.phase === 'anomalie' ? ANOMALIES[etat.pourquoi] : '',
+    anomalie: 'Choisis ci-dessus ce qui reste.',
     demonstration: 'Cet appareil montre la démonstration : rien n’est envoyé ni reçu. « Charger le compte sur '
       + 'cet appareil » reprend tes données.'
   };
@@ -56,13 +56,50 @@ export function PhraseAutomatique({ etat, base }: { readonly etat: EtatSynchroAp
 
 const ANOMALIES: Readonly<Record<Extract<EtatSynchroAppareil, { phase: 'anomalie' }>['pourquoi'], string>> = {
   'compte-efface': 'Le compte ne contient plus rien : il a sans doute été effacé depuis un autre appareil. '
-    + 'FREEL ne l’y remet pas tout seul : « Enregistrer cet appareil sur le compte » le fait, si c’est ce que '
-    + 'tu veux.',
+    + 'FREEL n’y remet rien tout seul.',
   'version-anterieure': 'Le compte est revenu à un état plus ancien que celui que cet appareil a vu — recréé, '
-    + 'ou restauré ailleurs. FREEL n’envoie rien tout seul : choisis le sens ci-dessous.',
-  'compte-illisible': 'Le contenu du compte ne se lit pas ici. FREEL n’y touche pas tout seul : « Enregistrer '
-    + 'cet appareil sur le compte » le remplace, si c’est ce que tu veux.'
+    + 'ou restauré ailleurs. FREEL n’envoie rien tout seul.',
+  'compte-illisible': 'Le contenu du compte ne se lit pas ici. FREEL n’y touche pas tout seul.'
 };
+
+/**
+ * Le compte n'est plus celui qu'on croit : la même question que « À choisir »,
+ * avec les seules réponses qui ont un sens. D'un compte vide ou illisible, il
+ * n'y a rien à prendre — proposer « Prendre celui du compte » viderait
+ * l'appareil. Les deux gestes passent par les parcours de « Dans un sens
+ * précis », leurs confirmations comprises : pas une seconde règle.
+ */
+export function CompteADecider(
+  { pourquoi, ici, desactive, envoiPossible, onGarder, onPrendre }: {
+    readonly pourquoi: Extract<EtatSynchroAppareil, { phase: 'anomalie' }>['pourquoi'];
+    readonly ici: Faits;
+    readonly desactive: boolean;
+    readonly envoiPossible: boolean;
+    readonly onGarder: () => void;
+    readonly onPrendre: () => void;
+  }
+) {
+  const id = useId();
+  return (
+    <section className={styles.carte} aria-labelledby={`${id}-titre`}>
+      <h3 id={`${id}-titre`} className={styles.titreCarte}>À choisir</h3>
+      <p className={styles.explication}>{ANOMALIES[pourquoi]}</p>
+      <div className={styles.cotes}>
+        <button type="button" className={styles.cote} disabled={desactive || !envoiPossible} onClick={onGarder}>
+          <b>Garder ce que j’ai ici</b>
+          <small>{resume(ici)}</small>
+          <small>Le compte prendra ce qu’il y a sur cet appareil.</small>
+        </button>
+        {pourquoi === 'version-anterieure' && (
+          <button type="button" className={styles.cote} disabled={desactive} onClick={onPrendre}>
+            <b>Prendre celui du compte</b>
+            <small>Son contenu t’est montré avant de remplacer cet appareil.</small>
+          </button>
+        )}
+      </div>
+    </section>
+  );
+}
 
 const resume = (f: Faits) => `${nombreDe(f.recettes.length, 'recette')}, ${nombreDe(f.depenses.length, 'dépense')}, ${nombreDe(f.clients.length, 'client')}`;
 
@@ -118,56 +155,51 @@ export function AChoisir(
   return (
     <section className={styles.carte} aria-labelledby={`${id}-titre`}>
       <h3 id={`${id}-titre`} className={styles.titreCarte}>À choisir</h3>
-      <p className={styles.avertissement}>
+      <p className={styles.explication}>
         {vide
-          ? <>Cet appareil a été <strong>vidé</strong> {modifieIci}, et le compte porte encore tes données.</>
-          : <>Cet appareil a été modifié <strong>{modifieIci}</strong>, le compte
-            <strong>{modifieLaBas}</strong> depuis un autre appareil.</>}
+          ? <>Cet appareil a été vidé, et le compte porte encore tes données.</>
+          : <>Cet appareil et le compte ont été modifiés chacun de leur côté.</>}
         {' '}FREEL ne mélange pas les deux&nbsp;: choisis lequel garder.
       </p>
-      <dl className={styles.detail}>
-        <div className={styles.ligne}><dt>Cet appareil</dt><dd>{vide ? 'vide' : resume(ici)}</dd></div>
-        <div className={styles.ligne}><dt>Le compte</dt><dd>{resume(compte)}</dd></div>
-      </dl>
+      <div className={styles.cotes}>
+        <button type="button" className={styles.cote} aria-pressed={choix === 'garder-ici'} disabled={desactive}
+          onClick={() => setChoix(choix === 'garder-ici' ? null : 'garder-ici')}>
+          <b>Garder ce que j’ai ici</b>
+          <span>{vide ? 'vidé' : 'modifié'} {modifieIci}</span>
+          <small>{vide ? 'vide' : resume(ici)}</small>
+        </button>
+        <button type="button" className={styles.cote} aria-pressed={choix === 'prendre-compte'} disabled={desactive}
+          onClick={() => setChoix(choix === 'prendre-compte' ? null : 'prendre-compte')}>
+          <b>Prendre celui du compte</b>
+          <span>modifié{modifieLaBas}, depuis un autre appareil</span>
+          <small>{resume(compte)}</small>
+        </button>
+      </div>
 
-      {choix === null
-        ? (
+      {choix !== null && (
+        <div ref={confirmation} tabIndex={-1} className={styles.suiteChoix} role="group"
+          aria-label={choix === 'garder-ici' ? 'Garder ce que j’ai ici' : 'Prendre celui du compte'}>
+          <p className={styles.explication}>
+            {choix === 'garder-ici'
+              ? <>Le compte prendra ce qu’il y a sur cet appareil{vide ? <>&nbsp;: <strong>il sera vidé lui aussi</strong></> : null}.
+                Sa version actuelle part dans ses états précédents, d’où elle se récupère.</>
+              : <>Cet appareil prendra ce qu’il y a sur le compte. Ce qu’il y a ici est mis de côté
+                dans Données, «&nbsp;Revenir à l’état d’avant&nbsp;».</>}
+          </p>
           <div className={styles.actions}>
-            <button type="button" className={styles.actionPrincipale} disabled={desactive}
-              onClick={() => setChoix('garder-ici')}>
-              Garder ce que j’ai ici
+            <button type="button" className={`${styles.actionPrincipale} ${styles.actionVerte}`} disabled={desactive}
+              onClick={() => { void onTrancher(choix).then(() => setChoix(null)); }}>
+              {choix === 'garder-ici' ? 'Garder ce que j’ai ici' : 'Prendre celui du compte'}
             </button>
-            <button type="button" className={styles.actionPrincipale} disabled={desactive}
-              onClick={() => setChoix('prendre-compte')}>
-              Prendre celui du compte
+            <button type="button" className={styles.actionPrincipale} onClick={telechargerEcartee}>
+              Télécharger la version que tu écartes
+            </button>
+            <button type="button" className={styles.actionPrincipale} disabled={desactive} onClick={() => setChoix(null)}>
+              Revenir
             </button>
           </div>
-        )
-        : (
-          <div ref={confirmation} tabIndex={-1} className={styles.apercu} role="group"
-            aria-label={choix === 'garder-ici' ? 'Garder ce que j’ai ici' : 'Prendre celui du compte'}>
-            <p className={styles.consequence}>
-              {choix === 'garder-ici'
-                ? <>Le compte prendra ce qu’il y a sur cet appareil{vide ? <> : <strong>il sera vidé lui aussi</strong></> : null}.
-                  Sa version actuelle part dans ses états précédents, d’où elle se récupère.</>
-                : <>Cet appareil prendra ce qu’il y a sur le compte. Ce qu’il y a ici est mis de côté
-                  dans Données, «&nbsp;Revenir à l’état d’avant&nbsp;».</>}
-              {' '}Avant, garde une copie à toi de ce que tu écartes.
-            </p>
-            <div className={styles.actions}>
-              <button type="button" className={styles.action} onClick={telechargerEcartee}>
-                Télécharger la version que tu écartes
-              </button>
-              <button type="button" className={`${styles.actionPrincipale} ${styles.actionVerte}`} disabled={desactive}
-                onClick={() => { void onTrancher(choix).then(() => setChoix(null)); }}>
-                {choix === 'garder-ici' ? 'Garder ce que j’ai ici' : 'Prendre celui du compte'}
-              </button>
-              <button type="button" className={styles.action} disabled={desactive} onClick={() => setChoix(null)}>
-                Revenir
-              </button>
-            </div>
-          </div>
-        )}
+        </div>
+      )}
     </section>
   );
 }

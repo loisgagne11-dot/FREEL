@@ -4,6 +4,7 @@ import { AvecInfo } from '../components/Intitule';
 import { type Theme, appliquerTheme, lireTheme, themesDisponibles } from '../theme';
 import { useTelephone } from '../useTelephone';
 import { useConfidentialite } from '../useConfidentialite';
+import { SousTitre, TitreSection } from './Config.ligne';
 import styles from './Config.module.css';
 import affichage from './Config.affichage.module.css';
 
@@ -52,9 +53,10 @@ export function Affichage() {
   }
 
   return (
-    <>
-      <section className={styles.carte} aria-labelledby={`${id}-theme`}>
-        <h3 id={`${id}-theme`} className={styles.titreCarte}>Thème</h3>
+    <section className={styles.carte}>
+      <TitreSection titre="Affichage" />
+      <div>
+        <SousTitre><span id={`${id}-theme`}>Thème</span></SousTitre>
         <div className={affichage.themes} role="group" aria-labelledby={`${id}-theme`}>
           {themesDisponibles.map((t) => (
             <button
@@ -77,9 +79,9 @@ export function Affichage() {
         {/* Le choix survit à la fermeture : sans le dire, on le referait à
             chaque ouverture par précaution. */}
         <p className={styles.aide}>Le thème choisi reste mémorisé sur cet appareil.</p>
-      </section>
+      </div>
 
-      <section className={styles.carte} aria-label="Montants">
+      <div className={styles.rangBascule}>
         {/* Ce que le mode fait vraiment : un flou, que le survol lève le temps
             de lire. Promettre « des points » ou « illisible » ferait croire à
             une protection qu'un passage de souris défait. */}
@@ -99,12 +101,12 @@ export function Affichage() {
             aria-describedby={`${id}-montants-aide`}
           />
         </div>
-      </section>
+      </div>
 
       {/* Au téléphone, pas d'interrupteur : les raccourcis y sont coupés
           d'office (`raccourcis.ecoute.ts`), faute de clavier en général. */}
       {!telephone && (
-        <section className={styles.carte} aria-label="Raccourcis clavier">
+        <div className={styles.rangBascule}>
           <div className={styles.interrupteur}>
             {/* Pourquoi on les couperait, dit à qui en a besoin : un raccourci
                 d'une lettre se déclenche tout seul chez qui dicte (WCAG 2.1.4). */}
@@ -123,8 +125,8 @@ export function Affichage() {
               aria-describedby={`${id}-raccourcis-aide`}
             />
           </div>
-        </section>
+        </div>
       )}
-    </>
+    </section>
   );
 }

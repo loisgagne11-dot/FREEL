@@ -20,11 +20,12 @@ beforeEach(() => {
   window.location.hash = '';
 });
 
-async function ouvrirFiscal() {
-  window.location.hash = '#/reglages/fiscal';
+async function ouvrirRegime(ligneOuverte = '') {
+  window.location.hash = `#/reglages/regime/${ligneOuverte}`;
   render(<FournisseurToasts><Config /></FournisseurToasts>);
   await waitFor(() => expect(screen.queryByText('Chargement…')).toBeNull());
-  return screen.findByRole('region', { name: /Barèmes 2026 en vigueur/ });
+  await screen.findByText('Taux et seuils en 2026');
+  return screen.getByRole('region', { name: 'Régime et cotisations' });
 }
 
 /** La valeur affichée et l'aide d'une ligne de la grille, par son libellé. */
@@ -38,7 +39,7 @@ function ligne(carte: HTMLElement, libelle: string) {
 describe('carte des barèmes en vigueur', () => {
   // Sans elle, l'utilisateur ne voit pas les taux que l'application applique.
   it('affiche les six valeurs, dont le versement libératoire tel que le barème le publie', async () => {
-    const carte = await ouvrirFiscal();
+    const carte = await ouvrirRegime();
     for (const l of [
       'Abattement forfaitaire', 'Taux de cotisations', 'Versement libératoire',
       'Formation professionnelle (CFP)', 'Plafond micro', 'Seuil de franchise de TVA'
@@ -57,7 +58,7 @@ describe('carte des barèmes en vigueur', () => {
         entreprise: { ...e.faits.entreprise, acre: true, debutActivite: dateISO('2026-03-01') }
       }
     }));
-    const carte = await ouvrirFiscal();
+    const carte = await ouvrirRegime();
     const plein = tauxCotisations(mois('2026-09'), 'BNC', false);
     const reduit = tauxCotisations(
       mois('2026-09'), 'BNC', true, undefined, dateISO('2026-03-01')
@@ -70,7 +71,7 @@ describe('carte des barèmes en vigueur', () => {
   });
 
   it('affiche le taux plein sans ACRE', async () => {
-    const carte = await ouvrirFiscal();
+    const carte = await ouvrirRegime();
     const plein = tauxCotisations(mois('2026-09'), 'BNC', false);
     if (plein.statut === 'refuse') throw new Error('barème attendu');
     const { valeur, aide } = ligne(carte, 'Taux de cotisations');
@@ -80,23 +81,19 @@ describe('carte des barèmes en vigueur', () => {
 });
 
 /*
- * La caisse se choisit dans Profil, le taux se lit ici : la carte relit le
+ * La caisse et le taux se lisent sur le même écran : la grille relit le
  * barème de la caisse. Si elle relisait celui de la SSI, un affilié Cipav
  * verrait 25,6 % affiché pour 23,2 % appliqués — ou l'inverse, selon le
  * lecteur oublié.
  */
 describe('la caisse de retraite change le taux affiché', () => {
-  it('passe de 25,6 % à 23,2 % quand on choisit la Cipav dans Profil', async () => {
-    const carte = await ouvrirFiscal();
+  it('passe de 25,6 % à 23,2 % quand on choisit la Cipav, sur le même écran', async () => {
+    const carte = await ouvrirRegime('caisse');
     expect(ligne(carte, 'Taux de cotisations').valeur).toBe(pct(0.256));
 
     const utilisateur = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-    await utilisateur.click(screen.getByRole('button', { name: /Profil & statut/ }));
-    await utilisateur.selectOptions(await screen.findByLabelText('Ta caisse de retraite'), 'cipav');
-    await utilisateur.click(screen.getByRole('button', { name: /Paramètres fiscaux/ }));
-
-    const apres = await screen.findByRole('region', { name: /Barèmes 2026 en vigueur/ });
-    expect(ligne(apres, 'Taux de cotisations').valeur).toBe(pct(0.232));
+    await utilisateur.selectOptions(screen.getByLabelText('Caisse de retraite'), 'cipav');
+    expect(ligne(carte, 'Taux de cotisations').valeur).toBe(pct(0.232));
   });
 
   it('applique l’ACRE au taux de la Cipav : 11,6 %, taux plein 23,2 %', async () => {
@@ -108,7 +105,7 @@ describe('la caisse de retraite change le taux affiché', () => {
         }
       }
     }));
-    const carte = await ouvrirFiscal();
+    const carte = await ouvrirRegime();
     const { valeur, aide } = ligne(carte, 'Taux de cotisations');
     expect(valeur).toBe(pct(0.116));
     expect(aide).toContain(`Taux plein ${pct(0.232)}`);
@@ -118,12 +115,12 @@ describe('la caisse de retraite change le taux affiché', () => {
 describe('périodicité', () => {
   // Même valeur stockée que l'ancienne liste : l'échéancier en dépend.
   it('change la périodicité stockée au clic', async () => {
-    await ouvrirFiscal();
+    await ouvrirRegime('periodicite');
     const utilisateur = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-    await utilisateur.click(screen.getByRole('radio', { name: 'Trimestrielle' }));
+    await utilisateur.click(screen.getByRole('radio', { name: 'Chaque trimestre' }));
     expect(useFaits.getState().faits.entreprise.urssafPeriodicite).toBe('trimestriel');
-    expect(screen.getByRole('radio', { name: 'Trimestrielle' }).getAttribute('aria-checked')).toBe('true');
-    await utilisateur.click(screen.getByRole('radio', { name: 'Mensuelle' }));
+    expect(screen.getByRole('radio', { name: 'Chaque trimestre' }).getAttribute('aria-checked')).toBe('true');
+    await utilisateur.click(screen.getByRole('radio', { name: 'Chaque mois' }));
     expect(useFaits.getState().faits.entreprise.urssafPeriodicite).toBe('mensuel');
   });
 });
