@@ -28,6 +28,7 @@ import type { MouvementDuCompte } from '../domain/calculs/mouvementsCompte';
 import type { PeriodeOptionVl } from '../domain/calculs/optionVl';
 import type { ModeEmission } from '../domain/calculs/emission';
 import type { Lieu } from '../domain/calculs/planning';
+import type { ProjetImmobilier } from '../domain/calculs/financement';
 import type { SuiviCra } from '../domain/calculs/suiviCra';
 import type { Compte } from '../domain/calculs/comptes';
 import type { RegleClassement } from '../domain/calculs/banque.regles';
@@ -174,8 +175,13 @@ export type { PieceAFournir };
  * Une version antérieure rééditerait un brouillon sans ce champ, et le filtre
  * par mission perdrait la facture. Aucune migration : le champ est facultatif,
  * absent il se retrouve d'après le client et le mois — voir `missionsParFacture`.
+ *
+ * 44 (lot 99) : le projet immobilier saisi dans « Emprunter »
+ * (`projetImmobilier`). Une version antérieure le lirait sans le voir et
+ * l'effacerait au premier renvoi. Elle doit refuser le dossier. Aucune
+ * migration : le champ est facultatif, et absent avant.
  */
-export const VERSION_SCHEMA = 43 as const;
+export const VERSION_SCHEMA = 44 as const;
 /** Cinq semaines de cinq jours ouvrés : ce que le propriétaire prend (6/12). */
 export const JOURS_DE_REPOS_PAR_DEFAUT = 25;
 export const CLE_STOCKAGE = 'freel.faits.v1' as const;
@@ -1037,6 +1043,15 @@ export interface Faits {
    * se dérive des dates, jamais stocké. Voir `PieceAFournir`.
    */
   readonly pieces: readonly PieceAFournir[];
+  /**
+   * Le projet immobilier saisi dans Synthèse › Emprunter (schéma 44).
+   *
+   * Seul ce que l'utilisateur a CHANGÉ est écrit : la durée, le taux ou
+   * l'autre revenu du foyer qu'il n'a pas touchés suivent la règle, le barème
+   * et ses Réglages. Écrits en entier, un taux de départ de décembre 2026
+   * resterait dans un dossier imprimé deux ans plus tard. Absent : rien saisi.
+   */
+  readonly projetImmobilier?: Partial<ProjetImmobilier>;
 }
 
 export function entrepriseVide(): Entreprise {

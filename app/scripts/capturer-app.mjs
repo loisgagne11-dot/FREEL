@@ -332,12 +332,14 @@ const VUES = [
     apres: 'button:has-text("Retirer le compte")', hauteurAuTelephone: 2000 },
   /* Obligations n'a pas d'homonyme au handoff : sa référence est la maquette
      `docs/design/direction/obligations-trois-vues.html`. */
-  /* La Synthèse (lot 70) se compare à `direction/synthese.html`, dessinée sur la
-     démonstration au 10 juin. Sa dernière carte arrive avec le reste. */
-  { hash: '#/synthese', nom: 'synthese', attendre: 'h2:has-text("Sur deux ans")' },
-  /* Sa version banque (lot 72) : la feuille A4 et le panneau « Avant de
-     l'envoyer », d'après la maquette de l'audit du 19/12. */
-  { hash: '#/synthese/banque', nom: 'synthese-banque', attendre: 'h3:has-text("Années fiscales")' },
+  /* La Synthèse en une page se compare à `direction/synthese-une-page.html` :
+     « Ton activité », puis les quatre onglets d'« Emprunter », qui arrivent à la
+     demande. */
+  { hash: '#/synthese', nom: 'synthese', attendre: 'text=Prochaine déclaration' },
+  { hash: '#/synthese/emprunter', nom: 'synthese-emprunter', attendre: 'h2:has-text("Synthèse globale")' },
+  { hash: '#/synthese/resultats', nom: 'synthese-resultats', attendre: 'h2:has-text("Compte de résultat")' },
+  { hash: '#/synthese/projet', nom: 'synthese-projet', attendre: 'h2:has-text("Projet et financement")' },
+  { hash: '#/synthese/situation', nom: 'synthese-situation', attendre: 'text=Pièces à joindre' },
   /* Les trois vues du lot 93 : une adresse chacune, une seule à l'écran. */
   { hash: '#/obligations', nom: 'obligations', attendre: 'text=Que risques-tu en cas de retard' },
   { hash: '#/obligations/roadmap', nom: 'obligations-roadmap', attendre: 'section[aria-label="Roadmap"]' },

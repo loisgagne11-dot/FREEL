@@ -81,6 +81,23 @@ porte pas.
 | **Versable d'un mois** | Son encaissé HT − ses cotisations et la CFP − sa part de l'impôt de l'année projetée au simulateur − ses dépenses au coût réel − la CFE, au mois où elle est due. Sur l'année, la moyenne des mois finis est le bénéfice après impôt par mois ; sur un trimestre ou un mois, un écart reste, dit à l'écran : le bénéfice y répartit la CFE et l'impôt sur l'année, le versable compte la CFE quand elle est due. **À l'Analyse seulement** : « tu peux te verser », ailleurs, lit le compte et la trésorerie de sécurité. Sans impôt calculable, le libellé dit « avant impôt ». |
 | **Balance d'un mois** | Tout ce qui entre sur le compte − tout ce qui en sort, versements et TVA compris. « Cumulé » additionne les mois de la période ; le solde y ajoute ce qu'il y avait avant. Les lignes « à classer » restent dehors, et l'écran le dit : elles peuvent doubler une échéance déjà comptée. |
 
+## Le dossier de financement (Synthèse › Emprunter)
+
+Le vocabulaire du banquier, sur cette vue et son PDF seulement.
+
+| Terme | Ce qu'il compte |
+|---|---|
+| **Réalisé** | L'encaissé jusqu'au jour du dossier. Jamais « projeté », « signé » ni « poursuivi » dans un document tendu à une banque. |
+| **Prévisionnel** | L'année suivante : le rythme des missions en cours × leur tarif, moins les congés de Réglages, encaissé au délai du client. Une mission s'arrête à sa date de fin. |
+| **Capacité de rémunération** | Le bénéfice après impôt, moyen par mois, sur les mois entiers : le « par mois » du tableau plus haut, sous le nom que lit une banque. |
+| **Marge avant impôt** | Bénéfice avant impôt ÷ chiffre d'affaires. Pas « marge nette » : l'impôt n'en est pas retiré. |
+| **Trésorerie nette** | Solde − dû : le disponible, sous son nom comptable. |
+| **Dettes fiscales et sociales** | Le dû. |
+| **Créances clients** | À encaisser, HT. |
+| **Revenu retenu** | Le revenu imposable ÷ les **mois d'activité** (jamais ÷ 12 une année commencée en avril), plus celui du co-emprunteur. Deux lectures : depuis le début, ou le dernier avis d'imposition seul. |
+| **Taux d'endettement** | (Mensualité du projet + crédits en cours) ÷ revenu retenu. Au plus 35 %, assurance comprise, sur 25 ans : la règle du HCSF. |
+| **Capacité d'emprunt** | Le capital que rembourse la mensualité encore possible, au taux et à la durée saisis. |
+
 ## La règle des graphes
 
 Chaque graphe dit dans sa légende ce qu'il compte.

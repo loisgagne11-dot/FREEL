@@ -85,9 +85,12 @@ const ECRANS = [
   // La rédaction reste sous `#/facture/…`, et c'est l'un des écrans les plus denses.
   { hash: '#/facture/nouvelle', nom: 'facture-nouvelle' },
   // La Synthèse (lot 70) : sa table à cinq colonnes est ce qui menace les 390 px.
-  { hash: '#/synthese', nom: 'synthese', attendre: 'h2:has-text("Sur deux ans")' },
+  { hash: '#/synthese', nom: 'synthese', attendre: 'text=Prochaine déclaration' },
   // Sa version banque (lot 72) : la table des années à quatre colonnes, le graphe à axe chiffré.
-  { hash: '#/synthese/banque', nom: 'synthese-banque', attendre: 'h3:has-text("Années fiscales")' },
+  { hash: '#/synthese/emprunter', nom: 'synthese-emprunter', attendre: 'h2:has-text("Synthèse globale")' },
+  { hash: '#/synthese/resultats', nom: 'synthese-resultats', attendre: 'text=/Compte de résultat|Aucune activité/' },
+  { hash: '#/synthese/projet', nom: 'synthese-projet', attendre: 'h2:has-text("Projet et financement")' },
+  { hash: '#/synthese/situation', nom: 'synthese-situation', attendre: 'text=Pièces à joindre' },
   // « Avant le 31 décembre » (lot 80) ne paraît qu'en décembre : lancé en mars,
   // ce contrôle ne l'aurait jamais mesurée. En dernier : il fige l'horloge.
   { hash: '#/pilote', nom: 'pilote-fin-d-annee', ouvrir: ouvrirFinDAnnee, jour: '2026-12-15T10:00:00' }

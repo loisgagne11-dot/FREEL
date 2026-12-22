@@ -2371,6 +2371,16 @@ Captures Calme et Nuit, 1 440 et 390 px, relues.
 | Factures › Clients, téléphone | La liste, puis la fiche au toucher, ses parties repliées sous le nombre qui les résume. Le retour du téléphone ramène à la liste | idem |
 | Entre 761 et 1180 px | La fiche passe sous la liste ; choisir un client y défile | Absent de la planche |
 
+## 22/12 — Lot 99, la Synthèse en une page
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Synthèse › Ton activité | Un graphe à deux réglages (chiffre d'affaires ou bénéfice, par mois ou cumulé), le tableau année par année, et cinq parties repliables dont le montant reste lisible : carnet, trésorerie, clients, plafond, prochaine déclaration | `synthese-une-page` (validée le 22/12) |
+| Synthèse › Emprunter | Quatre onglets : Synthèse, Résultats, Projet, Situation. « Pour toi, ne s'exporte pas » à côté de ce que lira la banque | idem. Écarts voulus : le bouton du PDF est dans l'en-tête, sur chaque onglet, aussi au téléphone ; « Budget possible » passe dans le plan de financement |
+| Dossier imprimé | Trois pages A4 en Calme, numérotées, « non certifié » en pied | idem |
+| Téléphone | Un écran de haut ou presque : les parties sont repliées, une année à la fois dans les résultats, douze barres couchées au lieu de trente-trois debout | idem |
+| Nombres de 2027 | 92 116 € au lieu de 92 990 € sur la planche : les congés suivent la règle décidée après elle, un douzième par mois | écart voulu |
+
 ## 22/12 — Lot 100, l'accord des montants
 
 | Écran | Ce qui change à l'écran | Maquette |

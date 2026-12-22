@@ -2018,6 +2018,23 @@ Relevé sur le jeu d'essai au 15/12, année 2026.
 | Jours pour payer, facture par facture | Absent | 12 barres (10 au téléphone) face à la date prévue | mêmes factures que la médiane (test) |
 | TVA à ta charge, par client | Facture par facture | 2 000 € sur 2 factures | `tvaDueNonPortee`, `partsDe` |
 
+## Lot 99 — La Synthèse en une page (22/12)
+
+Relevé sur le jeu d'essai au 15/12/2026. Remplace les lignes du lot 72 sur le
+revenu retenu et la mensualité.
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| Revenu retenu par mois | 1 518 € ou ≈ 2 950 € (÷ 12) | **3 303 €** (20 mois) ou **2 024 €** (avis 2025, 9 mois) | `revenuDepuisLeDebut`, `revenuDesAvis` |
+| Ancienneté | 21 mois | **20 mois** révolus | `moisRevolus` |
+| Carnet de commandes | 0 j · 0 € d'un côté, 115 j · 57 190 € de l'autre | **115 j · 57 190 €** partout | `planningDe` |
+| Mensualité au plus | ≈ 1 382 € et ≈ 1 033 € | Une seule, dans Emprunter : 35 % du revenu retenu | `financer` |
+| Capacité de rémunération par mois, par exercice | Absent | 2 386 €, 4 049 €, 4 423 € prévus | `beneficeNetEntre`, mois entiers |
+| Prévisionnel 2027 | Absent | 92 116 € de CA, 66 828 € avant impôt, 53 081 € après | `previsionnelDe` |
+| Occupation, tarif moyen, CA moyen par exercice | Absent | 76, 83 et 80 % ; 480, 484 et 500 € ; 3 067, 6 589 et 7 676 € | `exercicesDe` |
+| CA et bénéfice net de chaque mois | Bénéfice seul, sur deux ans | Les deux, du réalisé au prévisionnel, avec une moyenne par année et l'unité dans le cadre | `moisDesExercices` |
+| Prêt, mensualité, endettement, capacité d'emprunt | Capital et budget | Du prix à l'endettement | `calculs/financement` |
+
 ## Lot 100 — L'accord des montants entre écrans (22/12)
 
 | Nombre lu | Avant | Après | Source unique |

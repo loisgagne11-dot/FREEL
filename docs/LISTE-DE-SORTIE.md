@@ -73,6 +73,7 @@ Légende : ✅ fait · ◐ partiel · ⬜ pas fait.
 | 52 | La page Factures en trois parties | ✅ validée le 22/12, mot pour mot : « ok pour tout, tu peux tout coder mais jujste avant, fais une vérification qu'il n'y ait pas de perte de fonction ». Ses remarques, toutes dessinées (huitième dessin de la planche) : la période et les indicateurs gardés ; « l'info de l'etat de la facture et de quel mois elles sont, si j'ai un souci, ce que j'attends, ce qui est ok » ; « les trois parties soit pliant et depliant avec indicateur du montant » ; « filtrer par mission, par client » ; les dates d'émission, d'échéance et de paiement ; la période à côté du titre, l'année à côté de « Factures émises » ; lisible au téléphone. **La vérification demandée** a remis cinq choses que la planche ne montrait pas : le mode « autre logiciel » et ses écarts, les gestes des factures annulées, les impayées d'une autre année, la ligne « déjà émise » du mois, l'avertissement d'un dossier qui traîne | Lot 95 |
 | 55 | Achats, ce qui manque et ce qui est en ordre | ✅ validée le 22/12, mot pour mot : « ok pour tout, tu peux tout coder mais jujste avant, fais une vérification qu'il n'y ait pas de perte de fonction ». Lu comme : la planche `achats.html` telle quelle, avec ses choix (ouvrir sur l'année ; le détail sous la ligne ; l'impôt et la CFE du relevé à la Trésorerie), et tout ce que l'ancien écran faisait remis où la planche l'oubliait | Lot 102 |
 | 56 | La Trésorerie redessinée, « Ton compte » | ✅ validée le 22/12, mot pour mot : « ok pour tout, tu peux tout coder mais jujste avant, fais une vérification qu'il n'y ait pas de perte de fonction ». Même fond que la décision 46, autre dessin : le détail du mois à droite du graphe, une vue à la fois au téléphone (« Aujourd'hui / Par mois »), le relevé dans une seule fenêtre au lieu de trois, des groupes qui se replient avec leur montant, plus de cadre gris | Lot 101 |
+| 57 | La Synthèse en une page : « Ton activité » et « Emprunter » | ✅ planche `synthese-une-page.html` validée le 22/12, mot pour mot : « ok pour tout, tu peux tout coder mais jujste avant, fais une vérification qu'il n'y ait pas de perte de fonction ». Ses demandes, toutes codées : des termes de banque et de comptabilité (réalisé, prévisionnel) ; trois exercices passés au plus et l'année suivante ; la synthèse globale en premier ; la capacité de rémunération mensuelle après impôt en avant ; le chiffre d'affaires et le bénéfice net de chaque mois, avec leurs moyennes ; l'unité écrite sur le graphe ; peu de texte ; des onglets pour relire avant l'export ; « je ne comprends pas le 1518 » : c'était une erreur. Remplace la décision 35 | Lot 99 |
 | 35 | Version banque de la Synthèse | ✅ demandée le 19/12 dans la conversation de l'audit de la Synthèse (dossier pour une banque) : « tu peux le faire toi-même ? », « mettre à jour mon appli directement ? ». Lu comme : coder la version banque d'après la maquette de l'audit, en PR à fusionner par le propriétaire (règle 6). Il demande aussi de s'inspirer d'une autre application de budget qu'il utilise : le panneau « Avant de l'envoyer » en reprend la liste « à traiter avant d'envoyer » ; le reste des idées est rangé dans l'audit, à dessiner avant tout code | Lot 72 |
 
 ## Dates officielles relevées (11/11/2026)
@@ -347,6 +348,21 @@ composant quand on y répond : un test la reprend par son libellé.
 | **Une aide de champ trop longue se replie seule** (`Champ`) : la suivante n'aura pas à y penser | ✅ testé |
 | Laissés visibles : alertes, consignes à suivre, phrases faites de chiffres, CA12 case par case, documents imprimés | décidé |
 | Le Pilote | ✅ au lot 87, avec sa refonte (#436) |
+
+### Lot 99 — La Synthèse en une page, et le dossier de financement (décision 57)
+
+| Ligne | État |
+|---|---|
+| **Deux vues, une adresse chacune** : « Ton activité » (`#/synthese`) et « Emprunter » (`#/synthese/emprunter`, quatre onglets). L'ancienne `#/synthese/banque` y mène | ✅ testé |
+| **Le revenu retenu divisait par douze une année de neuf mois** : 1 518 € par mois, que personne n'avait gagné. Il divise par les mois d'activité : 3 303 € depuis le début, ou 2 024 € sur le seul avis reçu | ✅ testé |
+| **L'ancienneté comptait le mois entamé** : 21 mois au 15 décembre pour un début au 1ᵉʳ avril 2025, 20 révolus | ✅ testé |
+| **Le carnet disait « 0 j · 0 € » pour une mission sans date de fin** : il lit le planning, 115 jours et 57 190 €, le même nombre sur les deux vues | ✅ testé |
+| **« Avant le 31 octobre » en décembre** : une déclaration dont la date est passée se dit en retard | ✅ testé |
+| **Le prévisionnel de l'année suivante** : rythme des missions, moins les congés de Réglages, encaissé au délai du client, puis charges et impôt par les calculs de l'année en cours. Une mission s'arrête à sa date de fin | ✅ testé ; appliqué à l'année en cours, il retombe sur la projection du Pilote |
+| **Le projet** : du prix au prêt, à la mensualité et au taux d'endettement, sur la règle du HCSF | ✅ testé |
+| **Le PDF** : trois pages A4, à l'impersonnel, quel que soit l'onglet ouvert | ✅ testé, relu imprimé |
+| **Aucune fonction perdue** : chaque nombre de l'ancienne page et de la version banque comparé avant de coder (`AUDIT-ANCIENNE-VS-NOUVELLE.md`) | ✅ |
+| **Le projet et le foyer s'enregistrent** (`projetImmobilier`, schéma 44), demandé le 22/12 : « synthese : enregistrer ». Seul ce qui a été changé est écrit : un taux de départ jamais touché suit le barème | ✅ testé, rouverture et fichier fabriqué compris |
 
 ### Lot 100 — Les fonctions clés et l'accord des montants (demande du propriétaire, 22/12)
 

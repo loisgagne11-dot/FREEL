@@ -37,8 +37,9 @@ const ECRANS = [
   ['#/tresorerie', 'tresorerie', 'h2:has-text("Sur ton compte")'],
   ['#/tresorerie', 'tresorerie-par-mois', 'h2:has-text("Mois par mois")', 'Par mois'],
   ['#/obligations', 'obligations', null],
-  ['#/synthese', 'synthese', 'h2:has-text("Sur deux ans")'],
-  ['#/synthese/banque', 'synthese-banque', 'h3:has-text("Années fiscales")']
+  ['#/synthese', 'synthese', 'text=Prochaine déclaration'],
+  ['#/synthese/emprunter', 'synthese-emprunter', 'h2:has-text("Synthèse globale")'],
+  ['#/synthese/resultats', 'synthese-resultats', 'h2:has-text("Compte de résultat")']
 ];
 /** Les conteneurs de graphe dont le HTML est lu : leurs classes disent ce qu'ils sont. */
 const GRAPHE = '[class*=graph],[class*=legende],[class*=frise],[class*=courbe],[class*=Repart],[class*=barre]';
@@ -94,6 +95,9 @@ for (const theme of ['calme', 'nuit']) {
       const visible = (cs) => cs.display !== 'none' && cs.visibility !== 'hidden';
       for (const t of document.querySelectorAll('svg text')) {
         if (t.closest('[data-axe]') || !visible(getComputedStyle(t))) continue;
+        // Le dossier imprimé d'« Emprunter » vit caché dans la page : `display: none` posé sur un
+        // parent ne se lit pas sur le texte, et ses corps en points de papier passaient pour des pixels.
+        if (t.getClientRects().length === 0) continue;
         mesures++;
         const m = t.getScreenCTM();
         const corps = parseFloat(getComputedStyle(t).fontSize) * (m ? Math.hypot(m.a, m.b) : 1);
