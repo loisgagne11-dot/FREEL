@@ -47,8 +47,8 @@ porte pas.
 | **À payer ce mois-ci** | La part du dû qui tombe d'ici la fin du mois, retards compris : la tête de la colonne du flux du mois (lot 79). Ce qui est déjà payé dans le mois se dit à côté, « déjà payé ». |
 | **À payer plus tard** | Ce qui se paie après le mois : la somme de deux lignes du flux, « Échéances des mois suivants » (déjà saisies) et « À payer plus tard, sur tes encaissements » (les charges des encaissements pas encore déclarés, pas encore appelées). |
 | **Disponible** | Solde − dû. |
-| **À toi** | À la Trésorerie, le disponible : ton bénéfice net accumulé et pas encore versé, trésorerie de sécurité comprise. Un seul nom dans l'anneau, le graphe et leurs détails. |
-| **Provisionné, provisions** | À la Trésorerie, le dû, part par part : impôt, URSSAF (formation comprise), TVA, CFE. Ce qui est déjà sur le compte et n'est pas à toi. |
+| **À toi** | Au Pilote et à la Trésorerie, le disponible : ton bénéfice net accumulé et pas encore versé, trésorerie de sécurité comprise. Un seul nom dans l'anneau, le graphe et leurs détails. |
+| **Provisionné, provisions** | Au Pilote (« provisionné » seulement) et à la Trésorerie, le dû, part par part : impôt, URSSAF (formation comprise), TVA, CFE. Ce qui est déjà sur le compte et n'est pas à toi. |
 | **Écart de provisions** | Ce que les provisions ont pris ou rendu dans un mois sans nouvel encaissement : un montant payé différent du montant prévu, un taux d'impôt qui bouge. |
 | **Point le plus bas** | Le jour où « à toi » est au plus bas dans ce qui reste de l'année choisie. |
 | **Minimum souhaité** | Ce que tu veux te verser au moins chaque mois : le besoin mensuel des Réglages. Retiré d'« à toi » dans les mois à venir. |
@@ -61,8 +61,10 @@ porte pas.
 | **À toi de dire** | Au relevé, les lignes en attente, débits et crédits, sur toute la période importée : « 3 lignes t’attendent », au Relevé comme sur la carte Banque. « À classer » compte les seuls débits, d'un mois. |
 | **À classer** | Les débits de ton relevé, sur le mois, dont tu n'as encore rien dit : leur nombre et leur montant TTC. Hors des charges et du net du mois, et hors du solde calculé : on ignore encore s'ils sont une échéance ou une dépense déjà comptée. |
 | **À toi sur la facture reçue** | Une facture reçue ce mois-ci : ce qui est arrivé TTC, moins ce qu'elle ajoute au dû (TVA, URSSAF et CFP, impôt sur le revenu). Ni les dépenses, ni ce que tu t'es versé, ni les mois précédents. Son impôt est celui de l'année projetée au simulateur, **au taux moyen**, comme dans l'Analyse (décision 43 ; le lot 82 comptait l'impôt que la facture ajoute). |
-| **Encore versable** | Au Pilote seulement : à toi sur les factures reçues ce mois-ci − la part des avoirs − les dépenses payées − ce que tu t'es déjà versé, sans dépasser ce que le compte permet en gardant de quoi payer le dû et la trésorerie de sécurité. Quand le compte retient quelque chose, la ligne « À laisser sur ton compte » le chiffre. |
-| **À provisionner** | L'impôt de l'année projetée au simulateur, pour la part déjà encaissée, − ce qui est déjà prélevé pour la même année. Un virement du compte pro qui finance un prélèvement compte comme prélevé, une seule fois. Jamais « à ajouter », ni « à garder de côté ». |
+| **Encore à te verser** | Au Pilote, le chiffre de tête (« encore versable » jusqu'au 22/12) : à toi sur les factures reçues ce mois-ci − la part des avoirs − les dépenses payées − ce que tu t'es déjà versé, sans dépasser ce que le compte permet en gardant de quoi payer le dû et la trésorerie de sécurité. Quand le compte retient quelque chose, une phrase le chiffre, « 121 € restent sur ton compte ». |
+| **Pas encore versé de novembre** | Au Pilote, le mois suivant : ce qui restait à te verser à la fin du mois d'avant, − ce que tu t'es versé, les avoirs et les dépenses depuis, sans dépasser ce que le compte permet. |
+| **À toi au prochain paiement** | Au Pilote, quand rien n'est reçu dans le mois : ta part de la prochaine facture attendue, « ≈ » parce qu'elle est prévue. |
+| **Impôt provisionné** (« à provisionner » pour la part d'un mois) | L'impôt de l'année projetée au simulateur, pour la part déjà encaissée, − ce qui est déjà prélevé pour la même année. Un virement du compte pro qui finance un prélèvement compte comme prélevé, une seule fois. Jamais « à ajouter », ni « à garder de côté ». |
 | **TVA due** | La TVA collectée moins la TVA déductible, à payer à sa déclaration. |
 | **TVA récupérée** | La TVA des achats payés sur la période que la loi laisse déduire, pièce à l'appui. Jamais celle d'un billet de transport de personnes ; pas celle d'un « Déplacement » tant qu'on n'a pas dit si c'en était un. | La TVA autoliquidée sur un achat hors de France : due et déduite ensemble, elle se dit à part. |
 
@@ -102,7 +104,8 @@ le dit : les deux totaux diffèrent de la TVA récupérée.
 | TVA à reverser | TVA due | décision 38 |
 | résultat net (avant ou après impôt) | bénéfice avant impôt, puis bénéfice après impôt | décision 38 |
 | Formation, formation professionnelle (la part du CA) | CFP | décision 38 |
-| versable, hors de l'Analyse | tu peux te verser | règle des cinq mots ; revenu à l'Analyse le 22/12, « moyenne versable par mois » (décision 42), et au Pilote dans « encore versable » seulement (décision 43) |
+| versable, hors de l'Analyse | tu peux te verser | règle des cinq mots ; revenu à l'Analyse le 22/12, « moyenne versable par mois » (décision 42) ; au Pilote, « encore à te verser » |
+| « disponible » et « dû » (Pilote, Trésorerie) | à toi, provisionné | un seul nom par notion, dessin du 22/12 |
 | provisions (hors de la Trésorerie), reste à sortir, hors provisions | dû | règle des cinq mots (le rapport PDF garde « Reste à sortir » dans ses obligations, décision 31) |
 | matelas | trésorerie de sécurité | règle des cinq mots |
 

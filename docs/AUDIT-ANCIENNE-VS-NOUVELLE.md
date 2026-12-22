@@ -1249,6 +1249,24 @@ Vérifié fonction par fonction avant de coder, à la demande du propriétaire.
 | Fichier de calendrier | 🟢 gardé | « Mettre dans mon agenda », sur la roadmap |
 | Livre des recettes, TVA, DES | 🟢 gardé | « Documents », mêmes adresses |
 
+## 22/12 — Lot 94 : Simulateurs, un à la fois
+
+Relevé fait avant de coder, à la demande du propriétaire (« pas de perte de fonction »).
+
+| Fonction | État | Note |
+|---|---|---|
+| Estimer l'impôt d'une année, chiffre d'affaires rempli | 🟢 gardé | L'année en cours compte aussi le prévu |
+| Changer parts, situation, autres revenus, PER, pensions, réductions, crédits | 🟢 gardé | Les quatre derniers et la situation se déplient ; « Revenir à tes données » |
+| Seuils des tranches, source et date de relevé | 🟢 gardé | « Seuils et source » |
+| Comparer barème et versement libératoire | 🟢 gardé | « Le calcul », sous la réponse |
+| Plafond de revenu fiscal de référence | 🔄 | Comparé au revenu du foyer : l'écran répond au lieu de prévenir que l'éligibilité n'est pas vérifiée |
+| Comparer micro et frais réels, seuil d'équilibre, date de l'option | 🟢 gardé | — |
+| Frais réels sur une année en partie sous l'ACRE | 🆕 | Refusé jusque-là |
+| Calculer sa CFE d'après la base et le taux de l'avis | 🟢 gardé | Remplis d'après la commune du siège, modifiables |
+| 1447-C de l'année de création, « Saisir l'échéance », avis déjà compté | 🟢 gardé | — |
+| CFE réduite de moitié la première année | ⚠️ retiré | Fausse : la base minimum est due entière |
+| CFE de l'an prochain | 🆕 | — |
+
 ## 22/12 — Lot 96 : la page Clients
 
 Comparée champ par champ à l'onglet d'avant, avant d'être codée.
@@ -1272,6 +1290,16 @@ Comparée champ par champ à l'onglet d'avant, avant d'être codée.
 | Les alertes suivent | ✅ | Le retard URSSAF disparaît du Pilote et d'Obligations ; les factures sans TVA restent signalées |
 | Encaisser une facture, télécharger le compte rendu | ✅ | Fait dans le navigateur |
 | Synchroniser deux appareils | ✅ | Le téléphone retrouve les mêmes faits, champ par champ, sur un serveur factice |
+
+## 22/12 — Pilote, deuxième dessin
+
+| Fonction | État | Note |
+|---|---|---|
+| Se verser ce qui restait d'un mois fini | 🆕 | « Pas encore versé de novembre » ; ce reste disparaissait le 1ᵉʳ du mois suivant |
+| Ne pas payer deux fois une échéance déjà prélevée | 🆕 | « Vérifier », quand son débit attend au relevé, à la place de « Payer » |
+| Toutes les décisions sans les déplier | 🟢 gardé | Au bureau, cinq en vue et le reste sous un pli ; au téléphone, les retards et une ligne pour le reste |
+| Jusqu'à quand tenir le versement souhaité | 🔄 | « argent jusqu'en ≈ mars 2028 », la date de la Trésorerie |
+| Tout le reste du Pilote | 🟢 gardé | Volets, CRA, clôture, synthèse, alertes : comparés un à un |
 
 ## 22/12 — Lot 102 : Achats
 

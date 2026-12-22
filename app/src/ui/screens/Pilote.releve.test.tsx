@@ -28,14 +28,14 @@ function poser(faits: Faits, onNombre?: (n: number | null) => void): void {
   render(<AFaire sujets={[]} aujourdhui={dateISO('2026-11-30')} onOuvrir={() => {}} onNombre={onNombre} />);
 }
 
-describe('« Ton relevé », dans « À faire »', () => {
+describe('« À trancher sur ton relevé », dans « À faire »', () => {
   it('cite chaque ligne, sa question et son montant, et mène au relevé', async () => {
     const onNombre = vi.fn();
     poser(novembre, onNombre);
-    const g = await screen.findByRole('group', { name: 'Ton relevé' });
-    expect(texte(g)).toMatch(/◇ 2 questions · le reste est rapproché/u);
+    const g = await screen.findByRole('group', { name: 'À trancher sur ton relevé' });
+    expect(texte(g)).toMatch(/^◇ À trancher sur ton relevé 2/u);
     expect(within(g).getAllByRole('listitem').map(texte)).toEqual(['Bistrot Demo Un repas ? -46,80 €', 'Assurance Demo Ton assurance RC Pro ? -42,00 €']);
-    expect(within(g).getByRole('link', { name: 'Répondre' }).getAttribute('href')).toBe('#/tresorerie/questions');
+    expect(within(g).getByRole('link', { name: /^Répondre/u }).getAttribute('href')).toBe('#/tresorerie/questions');
     // Une chose à faire, pas deux ; et « rien ne réclame ton attention » se tait.
     expect(onNombre).toHaveBeenLastCalledWith(1);
     expect(screen.queryByText(/Rien ne réclame/u)).toBeNull();
@@ -43,15 +43,35 @@ describe('« Ton relevé », dans « À faire »', () => {
 
   it('du plus grand montant au plus petit, trois au plus, le reste compté', async () => {
     poser(avec(ligne('a', -7.2, 'CB CAFE DEMO'), ligne('b', 1000, 'VIR INCONNU DEMO'), ligne('c', -18.9, 'CB PAPETERIE DEMO')));
-    const g = await screen.findByRole('group', { name: 'Ton relevé' });
+    const g = await screen.findByRole('group', { name: 'À trancher sur ton relevé' });
     expect(within(g).getAllByRole('listitem').map(texte)).toEqual([
       expect.stringMatching(/D’où vient cet argent \? \+1 000,00 €$/u), expect.stringMatching(/-46,80 €$/u), expect.stringMatching(/-42,00 €$/u), 'et 2 autres'
     ]);
   });
 
+  /* « Payer » la CFE le matin de son prélèvement : le débit attendait déjà au relevé, et on la payait deux fois. */
+  it('une échéance dont le débit attend au relevé se vérifie, elle ne se paie pas', async () => {
+    const decembre = chargerJeu();
+    const cfe = decembre.echeances.find((e) => e.nature === 'cfe' && e.payeeLe === null)!;
+    const sujet = { id: 'echeance-cfe', ecran: 'obligations', gravite: 'a_faire', nombre: 1,
+      donnees: { jours: 0, enVigueur: false, intitule: 'CFE 2026', contexte: '', action: 'Payer', montant: cfe.montant, echeance: cfe.id } };
+    const rendre = (f: Faits): void => {
+      cleanup(); useFaits.setState({ faits: f });
+      render(<AFaire sujets={[sujet] as never} aujourdhui={dateISO('2026-12-15')} onOuvrir={() => {}} />);
+    };
+    rendre(decembre);
+    expect((await screen.findByRole('link', { name: /^Vérifier/u })).getAttribute('href')).toBe('#/tresorerie/questions');
+    expect(screen.getByText(/déjà prélevée \? une ligne du même montant est sur ton relevé/u)).toBeTruthy();
+    // Sans ce débit, il reste des questions au relevé, et la CFE est bien à payer.
+    rendre({ ...decembre, mouvementsBancaires: decembre.mouvementsBancaires.filter((m) => m.montant !== -cfe.montant) });
+    await screen.findByRole('group', { name: 'À trancher sur ton relevé' });
+    expect(screen.getByRole('link', { name: /^Payer/u })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: /^Vérifier/u })).toBeNull();
+  });
+
   it('disparaît quand tout est rapproché', () => {
     poser({ ...novembre, mouvementsBancaires: [] });
-    expect(screen.queryByRole('group', { name: 'Ton relevé' })).toBeNull();
+    expect(screen.queryByRole('group', { name: 'À trancher sur ton relevé' })).toBeNull();
     expect(screen.getByText(/Rien ne réclame/u)).toBeTruthy();
   });
 

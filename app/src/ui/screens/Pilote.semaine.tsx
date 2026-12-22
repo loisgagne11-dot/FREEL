@@ -2,15 +2,14 @@ import { useMemo } from 'react';
 import type { DateISO, Mois } from '../../domain/types';
 import { decalerMois } from '../../domain/calculs/periode';
 import type { Faits } from '../../state/schema';
-import { facturesAEncaisser } from '../../state/selecteurs.aEncaisser';
 import { clotureDuMois } from '../../state/selecteurs.cloture';
-import { recuDe } from '../../state/selecteurs.rapprochement';
 import { type JourDeLaSemaine, semaineDuPilote } from '../../state/selecteurs.semaine';
 import { useFaits } from '../../state/store';
 import { sousRouteDuCompteRendu } from '../adressePlanning';
 import { formaterJours } from '../format';
 import { moisSeul } from './Tresorerie.lecture';
-import { Eur, Lien, type Ouvrir, Porte, Titre, deMois, leJour } from './Pilote.pieces';
+import { ProchainPaiement } from './Pilote.factureRecue';
+import { Lien, type Ouvrir, Porte, Titre, deMois } from './Pilote.pieces';
 import st from './Pilote.corps.module.css';
 import p from './Pilote.pieces.module.css';
 
@@ -56,6 +55,7 @@ export function CarteSemaine({ aujourdhui, onOuvrir, nue = false }: {
   const faits = useFaits((e) => e.faits);
   const semaine = useMemo(() => semaineDuPilote(faits, aujourdhui), [faits, aujourdhui]);
   // Une teinte par client, dans l'ordre d'apparition de la semaine.
+  const bref = useMemo(() => semaineEnBref(faits, aujourdhui), [faits, aujourdhui]);
   const teintes = useMemo(() => new Map([...new Set(semaine.jours.flatMap((j) => j.travail.map((t) => t.client)))]
     .map((c, i) => [c, [st.k1, st.k2, st.k3][i % 3]] as const)), [semaine]);
   const cloture = moisACloturer(aujourdhui);
@@ -67,49 +67,45 @@ export function CarteSemaine({ aujourdhui, onOuvrir, nue = false }: {
         {semaine.lundi > aujourdhui ? 'La semaine prochaine' : 'Cette semaine'}
       </Titre>
       <ol className={st.semaine}>
-        {semaine.jours.map((j) => <Jour key={j.date} jour={j} teintes={teintes} />)}
+        {semaine.jours.map((j) => <Jour key={j.date} jour={j} teintes={teintes} nomme={nue || teintes.size > 1} enLigne={nue} />)}
       </ol>
-      <a className={`${st.secondaire} ${st.pleine}`} href={`#/activite/${sousRouteDuCompteRendu(mois)}`}>Générer le CRA {deMois(moisSeul(mois))}</a>
-      <ProchainPaiement faits={faits} aujourdhui={aujourdhui} onOuvrir={onOuvrir} />
+      <p className={st.bref}><b>{bref.valeur}</b> · {bref.note}</p>
+      <Porte nom={`CRA ${deMois(moisSeul(mois))}`} geste="Générer" href={`#/activite/${sousRouteDuCompteRendu(mois)}`} />
+      {nue && <ProchainPaiement faits={faits} aujourdhui={aujourdhui} onOuvrir={onOuvrir} />}
       {cloture !== null && <LigneCloture faits={faits} mois={cloture} aujourdhui={aujourdhui} onOuvrir={onOuvrir} />}
     </section>
   );
 }
 
-function Jour({ jour, teintes }: { readonly jour: JourDeLaSemaine; readonly teintes: ReadonlyMap<string, string | undefined> }) {
+/** Un seul client : son nom est sous la semaine, une fois, au lieu de quatre. À deux, chaque jour porte le sien. */
+function Jour({ jour, teintes, nomme, enLigne }: {
+  readonly jour: JourDeLaSemaine; readonly teintes: ReadonlyMap<string, string | undefined>; readonly nomme: boolean;
+  /** Au téléphone la semaine est une liste : le jour devant. Au bureau, il est dans sa case. */
+  readonly enLigne: boolean;
+}) {
+  const nom = <span className={st.jour}>{JOURS[rangDuJour(jour.date)]} {Number(jour.date.slice(8, 10))}</span>;
+  const mot = motDuJourVide(jour);
   return (
     <li className={jour.aujourdhui ? st.aujourdhui : jour.passe ? st.passe : undefined}
       {...(jour.aujourdhui ? { 'aria-current': 'date' as const } : {})}>
-      <span className={st.jour}>{JOURS[rangDuJour(jour.date)]} {Number(jour.date.slice(8, 10))}</span>
-      {jour.travail.map((t) => (
+      {enLigne && nom}
+      {jour.travail.map((t, i) => (
         <span key={t.client} className={`${st.place} ${teintes.get(t.client) ?? ''}`} title={t.client}>
-          <b>{t.client}</b>
+          {!enLigne && i === 0 && <>{nom} </>}
+          {nomme ? <b>{t.client}</b> : <span className={st.horsEcran}>{t.client}</span>}
           {(t.quotite < 1 || LIEU[t.lieu ?? ''] !== undefined) && <small>{t.quotite < 1 ? '½ j' : LIEU[t.lieu ?? '']}</small>}
         </span>
       ))}
-      {jour.travail.length === 0 && <span className={`${st.place} ${st.vide}`}>{motDuJourVide(jour)}</span>}
+      {jour.travail.length === 0 && (
+        <span className={`${st.place} ${st.vide}`}>
+          {!enLigne && <>{nom} </>}
+          {/* Le vide hachuré dit « libre » ; un férié ou un congé, non. */}
+          {enLigne || mot !== 'libre' ? mot : <span className={st.horsEcran}>{mot}</span>}
+        </span>
+      )}
       {jour.travail.length > 0 && jour.conge > 0 && <span className={`${st.place} ${st.vide}`}>congé ½ j</span>}
     </li>
   );
-}
-
-/**
- * Le prochain paiement, TVA comprise : c'est ce qui arrivera sur le compte. Une
- * facture en retard n'a plus de date à annoncer ; « À faire » la réclame.
- */
-function ProchainPaiement({ faits, aujourdhui, onOuvrir }: {
-  readonly faits: Faits; readonly aujourdhui: DateISO; readonly onOuvrir: Ouvrir;
-}) {
-  const factures = useMemo(() => facturesAEncaisser(faits, aujourdhui), [faits, aujourdhui]);
-  const prochaine = factures.find((f) => f.statut !== 'en_retard' && f.echeanceLe !== null);
-  if (prochaine !== undefined && prochaine.echeanceLe !== null) {
-    return <Porte nom="Prochain paiement attendu" note={`${prochaine.recette.clientNom}, le ${leJour(prochaine.echeanceLe, aujourdhui)}`}
-      valeur={<Eur m={recuDe(prochaine.recette)} />} onOuvrir={() => onOuvrir('paiements')} />;
-  }
-  const n = factures.length;
-  if (n === 0) return <Porte nom="Prochain paiement attendu" note="toutes tes factures sont réglées" valeur="aucun" href="#/factures" />;
-  return <Porte nom="Paiements en retard" note={`${n} facture${n > 1 ? 's' : ''}`}
-    valeur={<Eur m={factures.reduce((t, f) => t + recuDe(f.recette), 0)} />} onOuvrir={() => onOuvrir('paiements')} />;
 }
 
 function LigneCloture({ faits, mois, aujourdhui, onOuvrir }: {
@@ -117,7 +113,7 @@ function LigneCloture({ faits, mois, aujourdhui, onOuvrir }: {
 }) {
   const c = useMemo(() => clotureDuMois(faits, mois, aujourdhui), [faits, mois, aujourdhui]);
   return (
-    <Porte nom={`Clôturer ${moisSeul(mois)}`} note="du 25 au 5 du mois suivant"
+    <Porte nom={`Clôturer ${moisSeul(mois)}`} note={`jusqu’au 5 ${moisSeul(decalerMois(mois, 1))}`}
       onOuvrir={() => onOuvrir('cloture')}
       valeur={(
         <>

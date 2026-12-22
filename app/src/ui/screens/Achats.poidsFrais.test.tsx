@@ -55,7 +55,7 @@ describe('le poids des frais sur Achats', () => {
     expect(bande.textContent).toContain('année 2026');
     expect(bande.textContent).toContain(`ne l’emporterait qu’au-delà de ${eur(r.valeur.fraisDEquilibre)}`);
     expect(bande.textContent).toMatch(/l’équilibre n’est donc pas à l’abattement de 34/);
-    expect(screen.getByRole('link', { name: 'Comparer micro et réel' }).getAttribute('href')).toBe('#/simulateurs');
+    expect(screen.getByRole('link', { name: 'Comparer micro et réel' }).getAttribute('href')).toBe('#/simulateurs/frais-reels');
   });
 
   it('au-delà de l’équilibre, invite à comparer', () => {

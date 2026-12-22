@@ -250,18 +250,19 @@ const VUES = [
      `pilote-nouvelle-facture` du handoff. L'écran n'est pas une modale chez
      nous, mais c'est le même atelier : saisie à gauche, document à droite. */
   { hash: '#/facture/nouvelle', nom: 'facture-nouvelle', handoff: 'pilote-nouvelle-facture' },
-  /* Le Pilote se compare à `direction/pilote-un-montant.html` (décision 43),
-     dessinée sur le jeu d'essai au 30 novembre, 600 € d'impôt compris dans le
+  /* Le Pilote se compare aux trois images `direction/captures/pilote-v2-*.png`
+     (validées le 22/12), dessinées sur le jeu d'essai au 30 novembre, 600 € d'impôt compris dans le
      virement du 27 : la scène `pilote` les remet. Puis ce qui ne s'ouvre qu'au
      clic — un détail que rien ne photographie n'est regardé par personne. */
   { hash: '#/pilote', nom: 'pilote-planche', scene: 'pilote', attendre: '#facture-recue' },
+  { hash: '#/pilote', nom: 'pilote-facture-attendue', scene: 'factureAttendue', attendre: '#facture-recue' },
   { hash: '#/pilote', nom: 'pilote-factures-recues', scene: 'facturesRecues', attendre: '#facture-recue' },
   { hash: '#/pilote', nom: 'pilote-compte-trop-bas', scene: 'compteTropBas', attendre: '#facture-recue' },
   { hash: '#/pilote', nom: 'pilote-depassement', scene: 'depassement', attendre: '#facture-recue' },
   ...[
-    ['facture', 'reçus le', null], ['impot', 'à provisionner', 'Ton compte'], ['paiements', 'Prochain paiement', 'Cette semaine'],
+    ['facture', 'reçus le', null], ['impot', 'provisionné', 'Ton compte'], ['paiements', 'Prochain paiement', 'Cette semaine'],
     ['cloture', 'Clôturer', 'Cette semaine'], ['benefice', 'Bénéfice', 'Ton année'], ['ca', 'affaires encaissé', 'Ton année'],
-    ['seuil', 'seuil de CA', 'Ton année'], ['depassement-detail', 'fait dépasser', 'Ton année']
+    ['seuil', 'Seuil de CA', 'Ton année'], ['depassement-detail', 'fait dépasser', 'Ton année']
   ].map(([nom, ligne, carte]) => ({
     hash: '#/pilote', nom: `pilote-${nom}`, scene: nom === 'depassement-detail' ? 'depassement' : 'pilote', recharger: true, cadre: true,
     // Au téléphone, la carte s'ouvre d'abord : le détail est dans son volet.
@@ -269,13 +270,13 @@ const VUES = [
       `${LARGEUR < 761 && carte !== null ? '[role="dialog"] ' : ''}button[aria-haspopup="dialog"]:has-text("${ligne}")`],
     apres: '[role="dialog"] dl'
   })),
-  ...(LARGEUR < 761 ? [['a-faire', 'Les '], ['compte', 'Ton compte'], ['semaine', 'Cette semaine'], ['annee', 'Ton année']] : []).map(([nom, ligne]) => ({
+  ...(LARGEUR < 761 ? [['a-faire', 'À faire'], ['compte', 'Ton compte'], ['semaine', 'Cette semaine'], ['annee', 'Ton année']] : []).map(([nom, ligne]) => ({
     hash: '#/pilote', nom: `pilote-${nom}`, scene: 'pilote', recharger: true, cadre: true,
     clics: [`button[aria-haspopup="dialog"]:has-text("${ligne}")`], apres: '[role="dialog"] section'
   })),
   /* « Avant le 31 décembre » (lot 80) : au jeu d'essai seulement, daté du 15 décembre. */
   { hash: '#/pilote', nom: 'pilote-fin-d-annee', recharger: true, cadre: true, deplier: true,
-    clics: [...(LARGEUR < 761 ? ['button[aria-haspopup="dialog"]:has-text("Les ")'] : []),
+    clics: [...(LARGEUR < 761 ? ['button[aria-haspopup="dialog"]:has-text("À faire")'] : []),
       `${LARGEUR < 761 ? '[role="dialog"] ' : ''}li:has-text("Avant le 31 décembre") button`], apres: '#fin-d-annee' },
   /* Le panneau s'ouvre par son adresse, comme l'action rapide et « + Nouveau »
      l'ouvrent : c'est le chemin que prend l'utilisateur, et il ne dépend pas de
@@ -370,11 +371,14 @@ const VUES = [
     apres: 'text=Remplacer la pièce', photo: true, cadre: true, hauteur: 1500, hauteurAuTelephone: 1900 },
   { hash: '#/reglages/donnees', nom: 'reglages-donnees-pieces-sans-fait', pieces: true,
     attendre: 'text=Pièces que plus rien ne désigne' },
+  /* Lot 94 : un simulateur à la fois. La scène remplit le foyer et l'adresse de
+     valeurs factices ; sans elle, la démonstration ne montre que des
+     abstentions — c'est la première vue, et c'est voulu. */
   { hash: '#/simulateurs', nom: 'simulateurs', handoff: 'outils-impot' },
-  /* Lot 30 bis (ligne rapatriée du lot 43) : la démonstration est sous ACRE
-     et son foyer est vide — le comparateur ne montre que son abstention. La
-     scène retire l'ACRE et remplit le foyer de valeurs neutres. */
-  { hash: '#/simulateurs', nom: 'simulateurs-comparateur-chiffre', scene: 'comparateurChiffre' },
+  { hash: '#/simulateurs', nom: 'simulateurs-impot', scene: 'simulateurs' },
+  { hash: '#/simulateurs/liberatoire', nom: 'simulateurs-liberatoire', scene: 'simulateurs', ouvrir: ['Le calcul'] },
+  { hash: '#/simulateurs/frais-reels', nom: 'simulateurs-frais-reels', scene: 'simulateurs', ouvrir: ['Le calcul'] },
+  { hash: '#/simulateurs/cfe', nom: 'simulateurs-cfe', scene: 'simulateurs', attendre: 'text=Base × taux' },
   { hash: '#/reglages', nom: 'reglages-profil', handoff: 'config-profil' },
   /* Les autres sections des Réglages (lot 9), chacune appariée à sa capture
      du handoff. Chacune arrive à la demande : sans `attendre`, la photo
@@ -571,12 +575,10 @@ async function deposerPiecesFactices() {
 }
 
 /** Le comparateur chiffré : sans ACRE, un foyer d'une part, rien d'autre. */
-const faitsComparateur = () => ({
-  ...JEU,
-  entreprise: { ...JEU.entreprise, acre: false },
-  partsFiscales: 1, autresRevenusFoyer: 0, impositionCommune: false,
-  versementPerDeductible: 0, pensionsAlimentaires: 0, reductionsImpot: 0, creditsImpot: 0
-});
+function faitsSimulateurs() {
+  const essai = JSON.parse(readFileSync(join(RACINE, 'app/src/test/jeu-d-essai.json'), 'utf8'));
+  return { ...essai, entreprise: { ...essai.entreprise, codePostal: '75011', ville: 'Paris' } };
+}
 
 /**
  * L'avoir du lot 73 : la facture 2026-006, annulée le 9 juin. Il porte le
@@ -630,6 +632,8 @@ const SCENES = {
   compteTropBas: () => ({
     faits: { ...essaiDuPilote(), reserve: 13950 }, maintenant: '2026-11-30T09:00:00Z'
   }),
+  // Le 15 décembre : rien reçu encore, le reste de novembre, et la CFE déjà au relevé.
+  factureAttendue: () => ({ faits: essaiAu('2026-12-15'), maintenant: '2026-12-15T09:00:00Z' }),
   // La facture 2026-012 de la planche : elle fait passer le seuil de chiffre d'affaires.
   depassement: () => {
     const faits = essaiDuPilote();
@@ -659,7 +663,7 @@ const SCENES = {
     };
   },
   virementImpot: () => ({ faits: essaiDuPilote(), maintenant: '2026-11-30T09:00:00Z' }),
-  comparateurChiffre: () => ({ faits: faitsComparateur(), maintenant: '2026-06-10T09:00:00Z' }),
+  simulateurs: () => ({ faits: faitsSimulateurs(), maintenant: '2026-11-30T09:00:00Z' }),
   enCours: () => ({ faits: faitsEnCours(), maintenant: MAINTENANT_EN_COURS }),
   declarer: () => ({ faits: faitsDeclarer(), maintenant: '2026-12-11T09:00:00Z' }),
   declarerRefus: () => ({ faits: faitsDeclarer({ refus: true }), maintenant: '2026-12-11T09:00:00Z' }),

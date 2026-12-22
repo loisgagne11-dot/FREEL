@@ -40,7 +40,7 @@ export function CarteAnnee({ onOuvrir, nue = false }: { readonly onOuvrir: Ouvri
             : projete.statut === 'refuse' ? projete.motif
               : <>≈ <Montant>{eur(centaine(projete.valeur.composition.benefice))}</Montant> au 31 décembre</>}
         </Case>
-        <Case nom="Chiffre d’affaires encaissé" onOuvrir={() => onOuvrir('ca')} valeur={<Eur m={a.encaisse} />}>
+        <Case nom="Chiffre d’affaires encaissé, HT" onOuvrir={() => onOuvrir('ca')} valeur={<Eur m={a.encaisse} />}>
           {c.statut === 'refuse' || ecart === null
             ? <>≈ <Montant>{eur(a.projete)}</Montant> au 31 décembre</>
             : <><Eur m={ecart} signe /> par rapport au {dateLongue(c.valeur.anPasse.au)}</>}
@@ -81,21 +81,27 @@ function CaseSeuil({ s, d, onOuvrir }: { readonly s: PlafondDeLAnnee; readonly d
   const attendu = Math.max(0, Math.min(s.projete, s.plafond) - s.encaisse);
   const part = (m: number): string => `${Math.round((m / s.plafond) * 100)} %`;
   return (
-    <Case nom={nomDuSeuil(s)} onOuvrir={() => onOuvrir('seuil')} valeur={<Eur m={ecartAuSeuil(s)} />}>
+    <button type="button" className={st.case} aria-haspopup="dialog" onClick={() => onOuvrir('seuil')}>
+      <span className={st.teteSeuil}>
+        <span className={st.nomCase}>Seuil de CA, <Montant>{eur(s.plafond)}</Montant></span>{' '}
+        {franchi ? <Etat ton="mauvais">seuil déjà dépassé</Etat>
+          : dessus ? <Etat ton="mauvais">dépassement prévu{d?.en != null && ` en ${moisSeul(d.en)}`}</Etat>
+            : <Etat ton="bon">pas de dépassement prévu</Etat>}
+      </span>{' '}
       <span className={`${p.barre} ${st.barreSeuil}`} aria-hidden="true">
         <i className={p.toi} style={{ flex: `${Math.min(s.encaisse, s.plafond)} 1 0` }} />
         {attendu > 0 && <i className={p.attendu} style={{ flex: `${attendu} 1 0` }} />}
         <i className={dessus ? p.trop : p.marge} style={{ flex: `${Math.abs(s.plafond - s.projete)} 1 0` }} />
       </span>
-      <span className={st.partsSeuil}><span><b>{part(s.encaisse)}</b> encaissé</span> <span><b>{part(s.projete)}</b> prévu</span></span>
-      {franchi ? <Etat ton="mauvais">seuil déjà dépassé</Etat>
-        : dessus ? <Etat ton="mauvais">dépassement prévu{d?.en != null && ` en ${moisSeul(d.en)}`}</Etat>
-          : <Etat ton="bon">pas de dépassement prévu</Etat>}
-      <br /><Montant>{eur(s.projete)}</Montant> prévus au 31 décembre, seuil de <Montant>{eur(s.plafond)}</Montant>
+      <span className={st.partsSeuil}>
+        <span><b>{part(s.encaisse)}</b> encaissé</span>{' '}
+        <span><b>{part(s.projete)}</b> prévu, <Montant>{eur(s.projete)}</Montant></span>{' '}
+        <span>{franchi || dessus ? 'au-dessus' : 'marge'} <b><Eur m={ecartAuSeuil(s)} /></b></span>
+      </span>
       {/* Un dépassement seul ne fait sortir de rien ; le second, si. */}
-      {s.alerte === 'deux_annees' && <><br /><Etat ton="mauvais">deuxième année de suite&nbsp;: tu sortirais du régime micro le 1ᵉʳ janvier {s.annee + 1}</Etat></>}
-      {s.alerte === 'annee_precedente' && <><br /><Etat ton="attention">seuil déjà dépassé en {s.annee - 1}</Etat></>}
-    </Case>
+      {s.alerte === 'deux_annees' && <small><Etat ton="mauvais">deuxième année de suite&nbsp;: tu sortirais du régime micro le 1ᵉʳ janvier {s.annee + 1}</Etat></small>}
+      {s.alerte === 'annee_precedente' && <small><Etat ton="attention">seuil déjà dépassé en {s.annee - 1}</Etat></small>}
+    </button>
   );
 }
 

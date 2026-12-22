@@ -1969,6 +1969,24 @@ Relevé sur le jeu d'essai au 15/12.
 | Troisième prélèvement du solde 2026 | 26 novembre | **25 novembre** | `soldeImpot.ts` |
 | Nombre de pièces à jour, à ajouter | Sur la porte fermée | Parti : les pièces se voient, chacune avec son état | `lirePiece` |
 
+## Lot 94 — Simulateurs, un à la fois (22/12)
+
+Relevé sur le jeu d'essai au 30/11/2026 (siège à Paris pour la CFE).
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| Chiffre d'affaires de l'année | L'encaissé seul | 79 680 €, dont 7 200 € prévus | `revenuDeLAnnee`, la projection de la provision d'impôt |
+| Impôt du foyer | Celui de l'activité seule | 11 285 € | `detailImpotFoyer`, contrôlé contre `impotDuFoyer` |
+| Impôt de chaque tranche | Tableau, personne seule seulement | Sur sa marche : 3 955 € à 11 %, 7 329 € à 30 % | idem |
+| Taux moyen | Absent | 13,5 % | idem |
+| CA avant la tranche du dessus | Absent | 129 644 € ; le plafond du micro arrive avant, dans 3 920 € | `caAvantTrancheSuivante`, `plafondMicro` |
+| Revenu du foyer et plafond du libératoire | Le plafond seul | 83 589 € pour 59 158 € | `detailImpotFoyer`, `plafondRfrVersementLiberatoire` |
+| Impôt du foyer, avec et sans libératoire | L'activité seule, autres revenus oubliés | 5 938 € et 11 285 € | `comparerRegimes` |
+| Micro et réel : ce qui reste, seuil | Refusé sous l'ACRE | 4 794 € de plus au micro ; le réel gagne à 10 842 € de frais | `comparerMicroEtReel` |
+| CFE de l'année | Après recopie de l'avis | ≈ 77 € : 421 € × 17,83 %, plus 3 % de gestion | `estimerCfe`, `montantCfe` |
+| Chiffre d'affaires de référence de la CFE | N−2 tel quel | 36 800 € : 27 600 € en 9 mois, ramenés à 12 | `caDeReferenceCfe` |
+| CFE de l'an passé, de l'avis, de l'an prochain | L'avis | 0 €, 214 €, ≈ 79 € | `estimerCfe`, les échéances |
+
 ## Lot 96 — La page Clients (22/12)
 
 Relevé sur le jeu d'essai au 15/12, année 2026.
@@ -1987,6 +2005,20 @@ Relevé sur le jeu d'essai au 15/12, année 2026.
 | Nombre lu | Avant | Après | Source unique |
 |---|---|---|---|
 | Reste à payer de l'année, à l'Analyse | 21 028 €, contre 20 945 € provisionnés à la Trésorerie | **20 945 €**, et « 83 € payés en moins que le calcul » | `chargesDeLAnnee(…).reste` ; accord avec `resteASortir` tenu par un test |
+
+## Pilote, deuxième dessin (22/12)
+
+Relevé sur le jeu d'essai au 30/11, puis au 15/12.
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| Chiffre de tête | À toi sur la facture reçue, 4 322 € | **Ce qui reste à te verser, 421 €** ; les 4 322 € au-dessus de la barre | `facturesRecuesDuMois` (`reste`) |
+| Barre de la facture reçue | Quatre parts | La part « à toi » en morceaux : 3 000 € versés, 901 € d'avoir, le reste | la même |
+| Reste du mois d'avant | Absent | **421 €** au 15/12 | `facturesRecuesDuMois` (`precedent`) |
+| Disponible, dû | 13 750 € et 21 095 € | Les mêmes nombres, « à toi » et « provisionnés » | `etatPilote` |
+| Argent jusqu'en | Absent | **≈ mars 2028**, le mois que dit la Trésorerie | `selecteurs.moisParMois` (`relais`) |
+| Verdict du seuil au téléphone | « seuil de CA proche », à 85 % de l'encaissé | Celui du bureau : la prévision | `plafondDeLAnnee` |
+| Échéance déjà au relevé | « Payer », 214 € | « Vérifier », 214 € | `echeancesAuReleve` |
 
 ## Lot 102 — Achats (22/12)
 

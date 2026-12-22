@@ -89,7 +89,7 @@ export function PoidsDesFrais() {
         </p>
       </div>
       <JaugeFrais recettes={recettes} frais={frais} equilibre={equilibre} />
-      <a className={styles.lien} href="#/simulateurs">Comparer micro et réel <span aria-hidden="true">›</span></a>
+      <a className={styles.lien} href="#/simulateurs/frais-reels">Comparer micro et réel <span aria-hidden="true">›</span></a>
     </section>
   );
 }

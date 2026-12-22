@@ -1,9 +1,10 @@
 import type { Euros, Mois, Ratio, Resolution, TypeActivite } from '../types';
 import { euros } from '../types';
 import {
-  type BaremeIR, baremeIR, situationDecote, situationDecoteDecisive, surcroitDImpot, tauxVersementLiberatoire
+  baremeIR, impotDuFoyer, situationDecote, situationDecoteDecisive, surcroitDImpot, tauxVersementLiberatoire
 } from '../bareme/impot';
 import { revenuApresAbattement } from '../bareme/abattement';
+import { situationRetenue } from './impotDuFoyer.detail';
 
 /**
  * Versement libératoire ou barème progressif ?
@@ -28,34 +29,26 @@ import { revenuApresAbattement } from '../bareme/abattement';
  * s'applique au revenu APRÈS abattement, dans un foyer qui a ses propres
  * revenus et ses propres parts.
  *
- * On ne peut donc pas comparer « l'impôt de l'activité » d'un côté à un taux
- * de l'autre : il faut mesurer ce que l'activité AJOUTE à l'impôt du foyer —
- * l'impôt avec elle, moins l'impôt sans elle. C'est ce surcroît qui se
- * compare aux 2,2 %.
- *
- * La décote est appliquée — elle l'est des deux côtés du surcroît, voir
- * `surcroitDImpot`. Elle était écartée au motif qu'elle « surestime le barème
- * en bas de l'échelle » ; c'est faux dans la zone où elle s'éteint, où elle
- * renchérit au contraire chaque euro gagné de 45,25 %. Son plafond dépend de
- * la situation du foyer : inconnue, c'est le cas le moins favorable qui est
- * retenu, et `situationDecisive` dit quand la réponse changerait le résultat.
- *
- * Deux simplifications restent assumées, et l'écran les dit :
- *
- *   · pas de plafonnement du quotient familial, qui le renchérit pour les
- *     foyers aisés à plusieurs parts — le barème est donc SOUS-estimé en
- *     haut ;
- *   · aucune réduction ni crédit d'impôt.
+ * On compare donc l'impôt du FOYER dans les deux cas, pas un taux à un autre.
  *
  * ─────────────────────────────────────────────────────────────────────────
- * UNE CONDITION QUE CE MODULE NE VÉRIFIE PAS
+ * LE LIBÉRATOIRE NE LIBÈRE PAS LES AUTRES REVENUS
  * ─────────────────────────────────────────────────────────────────────────
  *
- * L'option n'est ouverte que si le revenu fiscal de référence du foyer, deux
- * ans plus tôt, ne dépasse pas un plafond. Ce plafond est un nombre officiel
- * daté que l'application ne porte pas — et l'invariant n°1 interdit de
- * l'écrire au jugé. Le comparateur rend donc l'arithmétique, jamais
- * l'éligibilité, et l'écran doit le dire.
+ * Le comparateur mettait 2,2 % du chiffre d'affaires en face du surcroît
+ * d'impôt dû à l'activité, comme si, l'option prise, les autres revenus du
+ * foyer restaient imposés au taux qu'ils auraient seuls. C'est faux : ils le
+ * sont au TAUX EFFECTIF, calculé avec le revenu de l'activité (CGI 197 C,
+ * BOI-BIC-DECLA-10-40-20, § 330-340). Contre-exemple : 79 680 € de chiffre
+ * d'affaires, 31 000 € de salaire, deux parts — l'ancien calcul annonçait
+ * environ 8 700 € de gain, il n'est que de 5 347 € (5 938 € contre 11 285 €).
+ *
+ * La décote est appliquée. Son plafond dépend de la situation du foyer :
+ * inconnue, c'est le cas le plus coûteux qui est retenu, et
+ * `situationDecisive` dit quand la réponse changerait le résultat.
+ *
+ * Le droit à l'option — le revenu fiscal de référence de N−2 sous un plafond —
+ * se lit dans `bareme/plafondVl.ts` ; ce module ne rend que l'arithmétique.
  */
 
 export interface FoyerFiscal {
@@ -89,10 +82,17 @@ export interface Comparaison {
   readonly tauxVl: Ratio;
   /** Surcroît d'impôt du foyer imputable à l'activité, au barème. */
   readonly bareme: Euros;
+  /** Tout l'impôt du foyer au barème. */
+  readonly foyerAuBareme: Euros;
+  /** Tout l'impôt du foyer avec l'option : le versement, plus les autres revenus au taux effectif. */
+  readonly foyerAvecVersement: Euros;
+  /** Ce que les autres revenus paient encore, l'option prise. */
+  readonly autresRevenusAvecVersement: Euros;
   /** Revenu de l'activité après abattement, l'assiette du barème. */
   readonly revenuApresAbattement: Euros;
   /**
-   * Écart, positif quand le versement libératoire coûte PLUS.
+   * Écart des deux impôts du FOYER, positif quand le versement libératoire
+   * coûte PLUS.
    *
    * Le signe est celui de la question posée — « est-ce que le VL me coûte
    * plus cher ? » — et non l'inverse : une économie affichée en négatif se
@@ -106,31 +106,6 @@ export interface Comparaison {
    * barème : le cas le moins favorable a été retenu, l'écran doit le dire.
    */
   readonly situationDecisive: boolean;
-}
-
-/**
- * L'impôt de l'activité au barème, dans son foyer : ce que le revenu après
- * abattement AJOUTE à l'impôt du foyer — l'impôt avec l'activité, moins celui
- * sans elle —, décote, plafond du quotient et allègements compris.
- *
- * Une seule règle pour le comparateur et le simulateur d'impôt (lot 73,
- * audit du 19/12) : le simulateur comptait une personne seule sans autre
- * revenu, et disait 7 455 € sous les 9 859 € du comparateur, pour le même
- * chiffre d'affaires sur le même écran.
- */
-export function impotDeLActiviteAuBareme(
-  revenu: Euros, bareme: BaremeIR, foyer: FoyerFiscal
-): { readonly impot: Euros; readonly situationDecisive: boolean } {
-  const parts = Math.max(1, foyer.parts);
-  const decoteFoyer = { parametres: bareme.decote, situation: situationDecote(parts, foyer.impositionCommune ?? null) };
-  const deduction = foyer.deductions ?? 0;
-  const allegements = {
-    plafondDemiPart: bareme.plafondDemiPart, reductions: foyer.reductions ?? 0, credits: foyer.credits ?? 0
-  };
-  return {
-    impot: surcroitDImpot(revenu, foyer.autresRevenus, deduction, parts, bareme.tranches, decoteFoyer, allegements),
-    situationDecisive: situationDecoteDecisive(revenu, foyer.autresRevenus, deduction, parts, bareme.tranches, decoteFoyer, allegements)
-  };
 }
 
 /**
@@ -155,18 +130,42 @@ export function comparerRegimes(
   const tranchesR = baremeIR(m);
   if (tranchesR.statut === 'refuse') return tranchesR;
 
+  const b = tranchesR.valeur;
   const vl = euros(caAnnuel * tauxR.valeur);
-  const { impot: bareme, situationDecisive } = impotDeLActiviteAuBareme(revenuR.valeur, tranchesR.valeur, foyer);
+  const parts = Math.max(1, foyer.parts);
+  const deductions = foyer.deductions ?? 0;
+  const reductions = foyer.reductions ?? 0;
+  const credits = foyer.credits ?? 0;
+  const allegements = { plafondDemiPart: b.plafondDemiPart, reductions, credits };
+  const commune = foyer.impositionCommune ?? null;
+  const decoteFoyer = { parametres: b.decote, situation: situationDecote(parts, commune) };
+  const bareme = surcroitDImpot(revenuR.valeur, foyer.autresRevenus, deductions, parts, b.tranches, decoteFoyer, allegements);
 
-  const ecart = euros(vl - bareme);
+  const imposable = Math.max(0, revenuR.valeur + foyer.autresRevenus - deductions);
+  const retenue = { parametres: b.decote, situation: situationRetenue(imposable, parts, commune, b).situation };
+  const foyerAuBareme = impotDuFoyer(imposable, parts, b.tranches, retenue, allegements);
+  // Le taux effectif : l'impôt de tout le revenu, réductions non déduites,
+  // rapporté à ce revenu. Les réductions s'imputent ensuite sur ce qui reste dû.
+  const theorique = impotDuFoyer(imposable, parts, b.tranches, retenue, { plafondDemiPart: b.plafondDemiPart });
+  const autresNets = Math.max(0, foyer.autresRevenus - deductions);
+  const surLesAutres = imposable > 0 ? theorique * Math.min(1, autresNets / imposable) : 0;
+  const autresRevenusAvecVersement = euros(Math.max(0, surLesAutres - reductions));
+  const foyerAvecVersement = euros(vl + autresRevenusAvecVersement - credits);
+
+  const ecart = euros(Math.round((foyerAvecVersement - foyerAuBareme) * 100) / 100);
   const valeur: Comparaison = {
     versementLiberatoire: vl,
     tauxVl: tauxR.valeur,
     bareme,
+    foyerAuBareme,
+    foyerAvecVersement,
+    autresRevenusAvecVersement,
     revenuApresAbattement: revenuR.valeur,
     ecart,
     avantage: ecart === 0 ? null : (ecart > 0 ? 'bareme' : 'versement_liberatoire'),
-    situationDecisive
+    situationDecisive: situationDecoteDecisive(
+      revenuR.valeur, foyer.autresRevenus, deductions, parts, b.tranches, decoteFoyer, allegements
+    )
   };
 
   // L'hypothèse se propage : si l'un des trois éléments est extrapolé, le

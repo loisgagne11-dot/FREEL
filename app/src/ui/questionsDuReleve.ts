@@ -39,6 +39,24 @@ export function questionDe({ mouvement, candidats, facture, periodeUrssaf, deman
 export const nombreDeQuestions = (faits: Faits): number => faits.mouvementsBancaires.filter(estATraiter).length;
 
 /**
+ * Les échéances à payer dont le débit attend déjà au relevé : « À faire » disait
+ * « Payer » la CFE le matin où elle venait d'être prélevée, et la payer de là
+ * l'aurait payée deux fois. Même recherche que la question : seulement quand
+ * l'échéance est la seule écriture possible.
+ */
+export function echeancesAuReleve(faits: Faits, maintenant: Date = new Date()): ReadonlySet<string> {
+  const dues = new Set(faits.echeances.filter((e) => e.payeeLe === null).map((e) => Math.round(e.montant * 100)));
+  const lignes = faits.mouvementsBancaires.filter((m) => m.montant < 0 && estATraiter(m) && dues.has(Math.round(-m.montant * 100)));
+  if (lignes.length === 0) return new Set();
+  const lire = lecteurDeLignes(faits, maintenant);
+  return new Set(lignes.flatMap((m) => {
+    const { candidats } = lire(m);
+    const seul = candidats.length === 1 ? candidats[0] : undefined;
+    return seul?.nature === 'echeance' && seul.aPayer === true ? [seul.id] : [];
+  }));
+}
+
+/**
  * Les lignes en attente, du plus grand montant au plus petit (règle du
  * propriétaire, 22/12). `max` : les premières seulement. Un relevé de sept
  * cents lignes jamais classé en cherchait sept cents réponses pour en montrer
