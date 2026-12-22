@@ -1927,3 +1927,17 @@ Relevé sur le jeu d'essai au 30/11, 600 € d'impôt compris dans le virement d
 | Seuils de CA | Trésorerie | Pilote et Analyse, qui les disaient déjà | `plafondDeLAnnee` |
 | Redevable de la TVA depuis le… | Trésorerie › seuils | Obligations › dossier de TVA | `seuilsDeLAnnee` |
 | À provisionner l'impôt, mois par mois | Tableau dans le détail du dû | La ligne « Impôt » des provisions, mois par mois | `moisConnus` |
+
+## Lot 91 — Impôts et cotisations, prévu et payé (22/12)
+
+Relevé sur le jeu d'essai au 15/12, année 2026.
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| Total de l'année | Absent | **11 400 € payés sur 32 428 € prévus**, reste 21 028 €, 3 points à vérifier | `chargesDeLAnnee`, somme de ses quatre lignes |
+| Cotisations et CFP | Prévu dans l'anneau, sans le payé | 8 356 € sur 16 365 € ; 4 598 € en retard (3ᵉ trimestre) ; 83 € de moins que le calcul, exactement la CFP | `ventilationDeclaration`, comme l'anneau |
+| Impôt sur le revenu | Dû net des acomptes, à la Trésorerie | 600 € sur 10 265 € | `tauxImpotBareme`, comme l'anneau |
+| TVA | Au trimestre, dans Obligations | 2 444 € sur 5 584 € ; le reste, 3 140 €, est la provision de la Trésorerie (test) | `dossierTvaDuTrimestre`, plus la TVA supposée, dite telle |
+| CFE | Dans les dépenses | 0 € sur 214 €, à confirmer : un débit du relevé lui ressemble | `cfeDeLAnnee` |
+| D'ici le 31 décembre | Absent | ≈ +4 300 € sur 7 200 € attendus | `chargesDeLAnnee(…).suite` |
+| Parts de l'anneau | L'impôt avant les cotisations, dans l'ordre du calcul | Du plus grand au plus petit, après le bénéfice | `partsDe` |
