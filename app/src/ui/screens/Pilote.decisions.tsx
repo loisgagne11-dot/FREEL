@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useMemo } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { estATraiter } from '../../domain/calculs/banque.etat';
 import type { SujetATraiter } from '../../domain/calculs/aTraiter';
 import { enBref } from '../../domain/calculs/aTraiter.enBref';
@@ -10,7 +10,7 @@ import { Montant } from '../components/Montant';
 import { useTelephone } from '../useTelephone';
 import { douzeMois } from './Pilote.compte';
 import { moisEtAnnee } from './Tresorerie.lecture';
-import { Etat, Lien, type Ouvrir, Titre } from './Pilote.pieces';
+import { Etat, Lien, type Ouvrir, Porte, Titre } from './Pilote.pieces';
 import st from './Pilote.corps.module.css';
 import p from './Pilote.pieces.module.css';
 
@@ -35,6 +35,8 @@ export interface LigneAFaire {
   readonly action: string;
   /** `null` : la ligne ouvre un volet du Pilote. */
   readonly href: string | null;
+  /** L'échéance saisie qu'elle demande de payer, s'il n'y en a qu'une. */
+  readonly echeance?: string | null;
 }
 
 /** Les lignes, comptées une fois : la salutation, la liste et le téléphone lisent celles-ci. */
@@ -44,7 +46,8 @@ export function lignesAFaire(
   // Ce qui est en vigueur sans échéance passe après ce qui a une date devant soi.
   const lignes: LigneAFaire[] = sujets.filter((s) => s.id !== 'plafond-micro').map((s) => ({
     cle: s.id, rang: rangDUrgence(s) + (s.donnees['enVigueur'] === true ? 0.5 : 0), gravite: s.gravite, ...enBref(s, aujourdhui),
-    href: adresseDuSujet(s.id, s.ecran, s.donnees)
+    href: adresseDuSujet(s.id, s.ecran, s.donnees),
+    echeance: typeof s.donnees['echeance'] === 'string' ? s.donnees['echeance'] : null
   }));
   /* Le mois est celui où la TVA devient DUE, pas celui du franchissement : au
      seuil de base, elle n'est due qu'au 1ᵉʳ janvier suivant. */
@@ -64,12 +67,37 @@ export function lignesAFaire(
   return lignes.map((l, i) => ({ l, i })).sort((a, b) => a.l.rang - b.l.rang || a.i - b.i).map((x) => x.l);
 }
 
-const ETAT = { retard: ['mauvais', 'en retard'], a_faire: ['attention', 'à faire'], information: ['neutre', 'à savoir'] } as const;
+/** Payer deux fois la CFE le matin de son prélèvement : c'est ce que « Payer » demandait. */
+const aVerifier = (l: LigneAFaire): LigneAFaire => ({
+  ...l, faits: [...l.faits.filter((f) => MONTANT.test(f)), 'déjà prélevée ? une ligne du même montant est sur ton relevé'],
+  action: 'Vérifier', href: '#/tresorerie/questions'
+});
+const MONTANT = /^[\d\s\u00a0\u202f]+€$/u;
 
-/** Au bureau, la hauteur du chiffre à côté ; au téléphone, un écran pour toute la page. */
-const AU_BUREAU = 4;
-const AU_TELEPHONE = 2;
+/** Les échéances dont le débit attend au relevé. Le rapprochement se télécharge après la page, et seulement s'il a quoi chercher. */
+function usePreleveesAuReleve(lignes: readonly LigneAFaire[] | null, aTrancher: number): ReadonlySet<string> {
+  const faits = useFaits((e) => e.faits);
+  const [ids, setIds] = useState<ReadonlySet<string>>(new Set());
+  const utile = aTrancher > 0 && lignes?.some((l) => (l.echeance ?? null) !== null) === true;
+  useEffect(() => {
+    if (!utile) { setIds((x) => (x.size === 0 ? x : new Set())); return; }
+    let vivant = true;
+    void import('../questionsDuReleve').then((m) => { if (vivant) setIds(m.echeancesAuReleve(faits)); });
+    return () => { vivant = false; };
+  }, [faits, utile]);
+  return ids;
+}
 
+/** Au bureau, la hauteur des deux cartes d'à côté ; au téléphone, un écran pour toute la page. */
+const AU_BUREAU = 5;
+const RETARDS_AU_TELEPHONE = 3;
+const SANS_RETARD_AU_TELEPHONE = 2;
+
+/**
+ * Trois groupes, du plus pressé au moins pressé : en retard, à faire, à trancher
+ * sur le relevé. L'état se dit une fois, en titre, au lieu d'être répété à
+ * chaque ligne.
+ */
 export function AFaire({ sujets, aujourdhui, onOuvrir, onNombre, entiere = false }: {
   /** `null` : pas encore calculé. On ne dit pas « rien » de ce qu'on ne sait pas. */
   readonly sujets: readonly SujetATraiter[] | null;
@@ -81,36 +109,48 @@ export function AFaire({ sujets, aujourdhui, onOuvrir, onNombre, entiere = false
 }) {
   const faits = useFaits((e) => e.faits);
   const passage = useMemo(() => douzeMois(faits).passageTvaPrevu, [faits]);
-  const lignes = useMemo(
+  const brutes = useMemo(
     () => (sujets === null ? null : lignesAFaire(sujets, passage, aujourdhui)), [sujets, passage, aujourdhui]
   );
   /* Le relevé compte pour UNE chose à faire, quel que soit le nombre de ses questions. */
   const aTrancher = useMemo(() => faits.mouvementsBancaires.filter(estATraiter).length, [faits]);
+  const prelevees = usePreleveesAuReleve(brutes, aTrancher);
+  const lignes = useMemo(() => brutes?.map((l) => (prelevees.has(l.echeance ?? '') ? aVerifier(l) : l)) ?? null, [brutes, prelevees]);
   const nombre = lignes === null ? null : lignes.length + (aTrancher > 0 ? 1 : 0);
   useEffect(() => { onNombre?.(nombre); }, [onNombre, nombre]);
   const court = useTelephone() && !entiere;
-  const echeances = <Lien href="#/obligations">Échéances</Lien>;
-  const visibles = lignes?.slice(0, court ? AU_TELEPHONE : entiere ? undefined : AU_BUREAU) ?? [];
-  const autres = lignes?.slice(visibles.length) ?? [];
+  const retards = lignes?.filter((l) => l.gravite === 'retard') ?? [];
+  const autres = lignes?.filter((l) => l.gravite !== 'retard') ?? [];
+  const enVue = court ? (retards.length > 0 ? retards.slice(0, RETARDS_AU_TELEPHONE) : autres.slice(0, SANS_RETARD_AU_TELEPHONE))
+    : [...retards, ...autres].slice(0, entiere ? undefined : AU_BUREAU);
+  const visibles = (l: LigneAFaire): boolean => enVue.includes(l);
+  const repliees = [...retards, ...autres].filter((l) => !visibles(l));
+  const Rangee = court ? LigneCourte : LigneEntiere;
+  const groupe = (ton: 'mauvais' | 'attention', nom: string, toutes: readonly LigneAFaire[]) => toutes.some(visibles) && (
+    <>
+      <h3 className={st.groupe}><Etat ton={ton}>{nom}</Etat> <span>{toutes.length}</span></h3>
+      <ul className={st.aFaire}>{toutes.filter(visibles).map((l) => <Rangee key={l.cle} l={l} onOuvrir={onOuvrir} />)}</ul>
+    </>
+  );
   return (
     <section className={entiere ? p.nue : `${p.carte} ${court ? p.serree : ''}`} aria-labelledby="titre-a-traiter" aria-busy={lignes === null}>
-      <Titre id="titre-a-traiter" lien={court && autres.length > 0
-        ? <button type="button" className={p.lienBouton} aria-haspopup="dialog" onClick={() => onOuvrir('aFaire')}>Les {nombre} <span aria-hidden="true">&nbsp;›</span></button>
-        : echeances}>À faire</Titre>
+      <Titre id="titre-a-traiter" lien={<Lien href="#/obligations">Échéances</Lien>}>À faire</Titre>
       {nombre === 0 && <p className={st.rien}>Rien ne réclame ton attention aujourd’hui.</p>}
-      {visibles.length > 0 && (
-        <ul className={st.aFaire}>
-          {visibles.map((l) => (court ? <LigneCourte key={l.cle} l={l} onOuvrir={onOuvrir} /> : <LigneEntiere key={l.cle} l={l} onOuvrir={onOuvrir} />))}
-        </ul>
+      {groupe('mauvais', 'En retard', retards)}
+      {groupe('attention', 'À faire', autres)}
+      {court && repliees.length > 0 && (
+        <Porte onOuvrir={() => onOuvrir('aFaire')} valeur={repliees.length}
+          nom={repliees.some((l) => l.gravite === 'retard') ? <Etat ton="mauvais">Le reste</Etat> : <Etat ton="attention">À faire</Etat>}
+          note={repliees.map((l) => l.titre).join(', ')} />
       )}
-      {!court && autres.length > 0 && (
+      {!court && repliees.length > 0 && (
         <details className={st.repli}>
-          <summary>{autres.length === 1 ? 'Une autre décision' : `${autres.length} autres décisions`}</summary>
-          <ul className={st.aFaire}>{autres.map((l) => <LigneEntiere key={l.cle} l={l} onOuvrir={onOuvrir} />)}</ul>
+          <summary>{repliees.length === 1 ? 'Une autre décision' : `${repliees.length} autres décisions`}</summary>
+          <ul className={st.aFaire}>{repliees.map((l) => <LigneEntiere key={l.cle} l={l} onOuvrir={onOuvrir} />)}</ul>
         </details>
       )}
       {lignes !== null && aTrancher > 0 && (
-        <Suspense fallback={<div style={{ minHeight: court ? 52 : 90 + 30 * Math.min(aTrancher, 4) }} />}>
+        <Suspense fallback={<div style={{ minHeight: court ? 52 : 60 + 32 * Math.min(aTrancher, 4) }} />}>
           <GroupeDuReleve court={court} />
         </Suspense>
       )}
@@ -118,12 +158,26 @@ export function AFaire({ sujets, aujourdhui, onOuvrir, onNombre, entiere = false
   );
 }
 
-function EtatDeLaLigne({ l, faits }: { readonly l: LigneAFaire; readonly faits: readonly string[] }) {
-  const [ton, mot] = ETAT[l.gravite];
-  return <><Etat ton={ton}>{mot}</Etat>{faits.map((f) => <span key={f}> · <Montant>{f}</Montant></span>)}</>;
+/** Ce qui n'est ni en retard ni à faire garde son mot : le titre du groupe dirait trop. */
+function Faits({ l, faits }: { readonly l: LigneAFaire; readonly faits: readonly string[] }) {
+  return (
+    <>
+      {l.gravite === 'information' && <><Etat ton="neutre">à savoir</Etat>{faits.length > 0 && ' · '}</>}
+      {faits.map((f, i) => <span key={f}>{i > 0 && ' · '}<Montant>{f}</Montant></span>)}
+    </>
+  );
+}
+
+function Geste({ l, onOuvrir }: { readonly l: LigneAFaire; readonly onOuvrir: Ouvrir }) {
+  const contenu = <>{l.action}<span aria-hidden="true">&nbsp;›</span></>;
+  return l.href === null
+    ? <button type="button" className={st.geste} aria-haspopup="dialog" onClick={() => onOuvrir('finDAnnee')}>{contenu}</button>
+    : <a className={st.geste} href={l.href}>{contenu}</a>;
 }
 
 function LigneEntiere({ l, onOuvrir }: { readonly l: LigneAFaire; readonly onOuvrir: Ouvrir }) {
+  // Le montant a sa colonne : il se compare d'une ligne à l'autre sans relire les phrases.
+  const montant = l.faits.find((f) => MONTANT.test(f));
   return (
     <li className={st.sujet}>
       <div className={st.sujetTexte}>
@@ -131,30 +185,18 @@ function LigneEntiere({ l, onOuvrir }: { readonly l: LigneAFaire; readonly onOuv
           <span>{l.titre}</span>
           {l.explication !== null && <Info libelle={`Comprendre : ${l.titre}`}><Montant>{l.explication}</Montant></Info>}
         </div>
-        <span className={st.sujetEtat}><EtatDeLaLigne l={l} faits={l.faits} /></span>
+        <span className={st.sujetEtat}><Faits l={l} faits={l.faits.filter((f) => f !== montant)} /></span>
       </div>
-      {l.href === null
-        ? <button type="button" className={st.geste} aria-haspopup="dialog" onClick={() => onOuvrir('finDAnnee')}>{l.action}</button>
-        : <a className={st.geste} href={l.href}>{l.action}</a>}
+      <span className={st.sujetMontant}>{montant !== undefined && <Montant>{montant}</Montant>}</span>
+      <Geste l={l} onOuvrir={onOuvrir} />
     </li>
   );
 }
 
-/** Au téléphone, la ligne entière est la cible : l'état, un fait, le geste. */
+/** Au téléphone, la ligne entière est la cible. */
 function LigneCourte({ l, onOuvrir }: { readonly l: LigneAFaire; readonly onOuvrir: Ouvrir }) {
-  const contenu = (
-    <>
-      <span>{l.titre}<small><EtatDeLaLigne l={l} faits={l.faits.slice(0, 1)} /></small></span>{' '}
-      <b>{l.action}</b><i aria-hidden="true">›</i>
-    </>
-  );
-  return (
-    <li>
-      {l.href === null
-        ? <button type="button" className={st.court} aria-haspopup="dialog" onClick={() => onOuvrir('finDAnnee')}>{contenu}</button>
-        : <a className={st.court} href={l.href}>{contenu}</a>}
-    </li>
-  );
+  const ligne = { nom: l.titre, note: <Faits l={l} faits={l.faits} />, geste: l.action };
+  return <li>{l.href === null ? <Porte {...ligne} onOuvrir={() => onOuvrir('finDAnnee')} /> : <Porte {...ligne} href={l.href} />}</li>;
 }
 
 /**

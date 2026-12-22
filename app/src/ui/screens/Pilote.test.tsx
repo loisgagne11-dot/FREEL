@@ -11,7 +11,7 @@ import { pourcentages } from './Pilote.pieces';
 import { resoudreRoute } from '../navigation';
 import { type DateISO, type Mois, dateISO, euros } from '../../domain/types';
 
-/* La planche `pilote-un-montant.html`, sur le jeu d'essai au 30 novembre 2026,
+/* La planche `pilote-v2.cjs`, sur le jeu d'essai au 30 novembre 2026,
    600 € d'impôt compris dans le virement du 27. */
 const base = faitsAu(chargerJeu(), le(2026, 11, 30));
 const novembre: Faits = {
@@ -66,7 +66,7 @@ describe('la salutation et la date', () => {
     render(<Pilote />);
     const liste = await carte('À faire');
     await screen.findByRole('heading', { level: 1, name: 'Bonjour, cinq choses à faire.' });
-    const groupe = await within(liste).findByRole('group', { name: 'Ton relevé' });
+    const groupe = await within(liste).findByRole('group', { name: 'À trancher sur ton relevé' });
     expect(within(liste).getAllByRole('listitem').filter((l) => !groupe.contains(l))).toHaveLength(4);
   });
 
@@ -78,27 +78,29 @@ describe('la page de la planche, au bureau', () => {
     render(<Pilote />);
     await carte('Ton année 2026');
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
-      'À toi sur la facture reçue', 'À faire', 'Ton compte', 'Cette semaine', 'Ton année 2026'
+      'Encore à te verser', 'Ton compte', 'À faire', 'Cette semaine', 'Ton année 2026'
     ]);
     const page = texteDe(document.body);
     expect(page).not.toMatch(/tenable chaque mois|douze mois devant|Plafond du régime micro/u);
   });
 
-  it('« Ton compte » : disponible, dû, impôt à provisionner, et la réponse à « me verser 3 000 € »', async () => {
+  it('« Ton compte » : ce qui est à toi, ce qui est provisionné, et la réponse à « me verser 3 000 € »', async () => {
     render(<Pilote />);
     const t = texteDe(await carte('Ton compte'));
-    expect(t).toMatch(/Disponible14 350 €.*Dû20 495 €/u);
-    expect(t).toMatch(/Solde 34 845 €.*sécurité tenue/u);
-    expect(t).toMatch(/Impôt 2026 à provisionner\+57 € en novembre 9 215 €/u);
-    expect(t).toMatch(/Te verser 3 000 € par moisavec tes missions signées ● oui/u);
+    expect(t).toMatch(/14 350 € ?à toi, sur 34 845 € en banque/u);
+    expect(t).toMatch(/20 495 € provisionnés.*● sécurité tenue/u);
+    expect(t).toMatch(/Impôt 2026 provisionné\+57 € en novembre 9 215 €/u);
+    // La réponse d'abord ; jusqu'à quand se télécharge après.
+    await waitFor(() => expect(texteDe(screen.getByRole('region', { name: 'Ton compte' })))
+      .toMatch(/Te verser 3 000 € par moisargent jusqu’en ≈ \S+ 2028 ● oui/u));
   });
 
   it('« Ton année » : le bénéfice après impôt, l’écart avec l’an passé, la marge et ce que dit la prévision', async () => {
     render(<Pilote />);
     const t = texteDe(await carte('Ton année 2026'));
     expect(t).toMatch(/Bénéfice après impôt 44 538 € ≈ 48 400 € au 31 décembre/u);
-    expect(t).toMatch(/Chiffre d’affaires encaissé 72 480 € \+48 720 € par rapport au 30 novembre 2025/u);
-    expect(t).toMatch(/Marge prévue sous le seuil de CA 3 920 € 87 % encaissé 95 % prévu● pas de dépassement prévu79 680 € prévus au 31 décembre, seuil de 83 600 €/u);
+    expect(t).toMatch(/Chiffre d’affaires encaissé, HT 72 480 € \+48 720 € par rapport au 30 novembre 2025/u);
+    expect(t).toMatch(/Seuil de CA, 83 600 € ● pas de dépassement prévu 87 % encaissé 95 % prévu, 79 680 € marge 3 920 €/u);
   });
 
   it('sans foyer fiscal, l’intitulé dit avant impôt, et aucun montant ne compte l’impôt pour zéro', async () => {
@@ -107,7 +109,7 @@ describe('la page de la planche, au bureau', () => {
     expect(texteDe(await carte('Ton année 2026'))).toMatch(/Bénéfice avant impôt/u);
     const compte = texteDe(await carte('Ton compte'));
     expect(compte).toMatch(/Ton disponible est surévalué/u);
-    expect(compte).not.toMatch(/à provisionner|Te verser/u);
+    expect(compte).not.toMatch(/Impôt 2026|Te verser/u);
   });
 
   it('un dû qui dépasse le solde se dit, et ne se dessine pas', async () => {
@@ -138,13 +140,13 @@ describe('le détail, au clic', () => {
     return volet();
   };
 
-  it('la facture : la soustraction entière, jusqu’à « encore versable »', async () => {
-    expect(await ouvrir(/reçus le 26 novembre/u)).toMatch(/Reçu le 26 novembre8 640 €− URSSAF et CFP, 25,8 %1 858 €− TVA due1 440 €− Impôt, 14,16 % du hors taxes1 020 €= À toi sur cette facture4 322 €− Versé pour toi le 27 novembre2 400 €− Avoir remboursé le 12 novembre, sa part901 €− Dépenses de novembre0 €= Encore versable en novembre1 021 €/u);
+  it('la facture : la soustraction entière, jusqu’à « encore à te verser »', async () => {
+    expect(await ouvrir(/reçus le 26 novembre/u)).toMatch(/Reçu le 26 novembre8 640 €− URSSAF et CFP, 25,8 %1 858 €− TVA due1 440 €− Impôt, 14,16 % du hors taxes1 020 €= À toi sur cette facture4 322 €− Versé pour toi le 27 novembre2 400 €− Avoir remboursé le 12 novembre, sa part901 €− Dépenses de novembre0 €= Encore à te verser en novembre1 021 €/u);
   });
 
   it('l’impôt : depuis janvier, puis le mois', async () => {
-    const t = await ouvrir(/à provisionner/u);
-    expect(t).toMatch(/Depuis janvierImpôt sur tes 72 480 € encaissés10 265 €− Déjà prélevé1 050 €= Reste à provisionner9 215 €/u);
+    const t = await ouvrir(/^Impôt 2026 provisionné/u);
+    expect(t).toMatch(/Depuis janvierImpôt sur tes 72 480 € encaissés10 265 €− Déjà prélevé1 050 €= Provisionné9 215 €/u);
     expect(t).toMatch(/Dont novembreImpôt sur tes 5 700 € encaissés807 €− Déjà prélevé750 €= À provisionner en novembre57 €/u);
   });
 
@@ -153,7 +155,7 @@ describe('le détail, au clic', () => {
     cleanup();
     expect(await ouvrir(/^Chiffre d’affaires encaissé/u)).toMatch(/Encaissé en 2025, à la même date23 760 €Jours travaillés188 sur 227 ouvrésOccupation83 %/u);
     cleanup();
-    expect(await ouvrir(/^Marge prévue/u)).toMatch(/\+ Facture 2026-011, attendue le 31 décembre7 200 €= Prévu au 31 décembre79 680 €/u);
+    expect(await ouvrir(/^Seuil de CA/u)).toMatch(/\+ Facture 2026-011, attendue le 31 décembre7 200 €= Prévu au 31 décembre79 680 €/u);
     cleanup();
     expect(await ouvrir(/^Prochain paiement attendu/u)).toMatch(/2026-011le 31 décembre8 640 €Hors taxes7 200 €TVA1 440 €En retard0 €/u);
     cleanup();
@@ -166,7 +168,7 @@ describe('le détail, au clic', () => {
     useFaits.setState({ faits: { ...novembre, recettes: [...novembre.recettes, { ...attendue, id: 'z', numero: '2026-012', clientNom: 'Studio Démo', montant: euros(6320), tvaCollectee: euros(1264) }] } });
     render(<Pilote />);
     const t = texteDe(await carte('Ton année 2026'));
-    expect(t).toMatch(/Dépassement prévu du seuil de CA 2 400 €.*▲ dépassement prévu en décembre/u);
+    expect(t).toMatch(/Seuil de CA, 83 600 € ▲ dépassement prévu en décembre.*au-dessus 2 400 €/u);
     fireEvent.click(await screen.findByRole('button', { name: /La facture 2026-012 fait dépasser/u }));
     expect(await volet()).toMatch(/Au-dessus du seuil de 83 600 €2 400 €Si 2026-012 est payée en janvierPrévu au 31 décembre79 680 €= Marge sous le seuil3 920 €/u);
   });
@@ -174,17 +176,19 @@ describe('le détail, au clic', () => {
 
 /* « Sous ce format téléphone, c'est trop long comme page » (propriétaire, 22/12). */
 describe('au téléphone', () => {
-  it('une ligne par sujet, deux décisions en vue, et la carte entière au clic', async () => {
+  it('une ligne par sujet, les retards en vue, et la carte entière au clic', async () => {
     auTelephone();
     render(<Pilote />);
     const lignes = texteDe(await carte('Compte, semaine et année'));
-    expect(lignes).toMatch(/Ton compte● sécurité tenue 14 350 €.*Cette semaine.*vendredi libre 4 jours.*Ton annéeaprès impôt · ◇ seuil de CA proche 44 538 €/u);
+    expect(lignes).toMatch(/Ton compteà toi · ● sécurité tenue 14 350 €.*Cette semaine.*vendredi libre 4 jours.*Ton annéeaprès impôt · ● sous le seuil de CA 44 538 €/u);
     expect(within(await carte('À faire')).getAllByRole('listitem')).toHaveLength(2);
     expect(screen.queryByRole('heading', { name: 'Ton compte' })).toBeNull();
-    expect(texteDe(await screen.findByRole('link', { name: /^Ton relevé/u }))).toBe('Ton relevé◇ 2 questions · Un repas ? et 1 autre Répondre›');
-    fireEvent.click(screen.getByRole('button', { name: /^Les 5/u }));
+    expect(texteDe(await screen.findByRole('link', { name: /À trancher/u }))).toMatch(/^◇ À trancher2 questions sur ton relevé · Un repas \?.*Répondre›$/u);
+    const reste = screen.getByRole('button', { name: /À faire/u });
+    expect(texteDe(reste)).toMatch(/^◇ À faireCFE 2026, Plateforme agréée 2/u);
+    fireEvent.click(reste);
     const entiere = within(await screen.findByRole('dialog'));
-    const groupe = await entiere.findByRole('group', { name: 'Ton relevé' });
+    const groupe = await entiere.findByRole('group', { name: 'À trancher sur ton relevé' });
     expect(entiere.getAllByRole('listitem').filter((l) => !groupe.contains(l))).toHaveLength(4);
   });
 
@@ -201,11 +205,11 @@ describe('au téléphone', () => {
     auTelephone();
     render(<Pilote />);
     fireEvent.click(await screen.findByRole('button', { name: /^Ton compte/u }));
-    fireEvent.click(await within(await screen.findByRole('dialog')).findByRole('button', { name: /à provisionner/u }));
+    fireEvent.click(await within(await screen.findByRole('dialog')).findByRole('button', { name: /^Impôt 2026 provisionné/u }));
     expect(await volet()).toMatch(/Depuis janvier/u);
     expect(screen.getAllByRole('dialog')).toHaveLength(1);
     fireEvent.click(screen.getByRole('button', { name: 'Ton compte' }));
-    expect(await volet()).toMatch(/Solde 34 845 €/u);
+    expect(await volet()).toMatch(/sur 34 845 € en banque/u);
   });
 });
 
@@ -225,7 +229,7 @@ describe('« À faire »', () => {
     ]);
   });
 
-  // Le seuil a sa carte, « Marge prévue sous le seuil de CA » : le garder ici le dirait deux fois.
+  // Le seuil a sa carte, « Seuil de CA » : le garder ici le dirait deux fois.
   it('ne redit pas le seuil du micro', () => {
     expect(cles([sujet('plafond-micro', 'a_faire', { ca: 70000, plafond: 77700, depasse: false })])).toEqual([]);
   });
@@ -237,13 +241,14 @@ describe('« À faire »', () => {
     expect(cles([], null, '2027-01-01')).toEqual([]);
   });
 
-  it('écrit l’état, le montant et la date ; l’explication entière est derrière le « i »', async () => {
+  it('l’état en titre de groupe, la date et le montant sur la ligne ; l’explication entière est derrière le « i »', async () => {
     render(<Pilote />);
     const lignes = within(await carte('À faire')).getAllByRole('listitem').map(texteDe);
-    expect(lignes[0]).toBe('Déclarer l’URSSAF T3▲ en retard · 4 598 € · limite le 31 octobreDéclarer');
-    expect(lignes[1]).toMatch(/^2 factures sans TVAi?La TVA est due depuis juin 2026.*▲ en retard · redevable depuis juinCorriger$/u);
-    expect(lignes[2]).toMatch(/^CFE 2026.*◇ à faire · 214 € · le 15 décembrePayer$/u);
-    expect(lignes[3]).toMatch(/^Plateforme agréée.*◇ à faire · obligatoire depuis le 1ᵉʳ septembreChoisir$/u);
+    expect(screen.getAllByRole('heading', { level: 3 }).map(texteDe).slice(0, 2)).toEqual(['▲ En retard 2', '◇ À faire 2']);
+    expect(lignes[0]).toBe('Déclarer l’URSSAF T3limite le 31 octobre4 598 €Déclarer ›');
+    expect(lignes[1]).toMatch(/^2 factures sans TVAi?La TVA est due depuis juin 2026.*redevable depuis juinCorriger ›$/u);
+    expect(lignes[2]).toMatch(/^CFE 2026.*le 15 décembre214 €Payer ›$/u);
+    expect(lignes[3]).toMatch(/^Plateforme agréée.*obligatoire depuis le 1ᵉʳ septembreChoisir ›$/u);
   });
 
   it('dit que rien ne réclame d’attention quand la liste est connue et vide', () => {

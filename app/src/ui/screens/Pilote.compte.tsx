@@ -9,7 +9,8 @@ import { AlerteFoyerIncomplet } from '../components/FoyerAIncompleter';
 import { Montant } from '../components/Montant';
 import { eur } from '../format';
 import { moisEtAnnee, moisSeul } from './Tresorerie.lecture';
-import { BarreDesParts, Etat, Eur, Lien, type Ouvrir, type Part, Phrase, Porte, Titre, deMois, leJour } from './Pilote.pieces';
+import { JusquA } from './Pilote.jusquA';
+import { BarreDesParts, Etat, Eur, Lien, type Ouvrir, type Part, Phrase, Porte, Titre, deMois, leJour, seNomme } from './Pilote.pieces';
 import st from './Pilote.corps.module.css';
 import p from './Pilote.pieces.module.css';
 
@@ -45,6 +46,14 @@ export function EtatDuCompte({ t }: { readonly t: TresorerieDouzeMois }) {
     : <Etat ton="attention">sécurité entamée</Etat>;
 }
 
+/** La CFE, 1 % du compte, faisait un trait sans nom au bout de la barre : elle se lit avec la TVA. */
+function partsProvisionnees(t: TresorerieDouzeMois): readonly Part[] {
+  const de = (cle: LigneDuDu['cle']): number => t.du.find((l) => l.cle === cle)?.montant ?? 0;
+  const reunies = de('tva') > 0 && de('cfe') > 0 && !seNomme(de('cfe'), t.tresorerie.solde);
+  return ORDRE.filter((cle) => !(reunies && cle === 'cfe')).map((cle) => (reunies && cle === 'tva'
+    ? { nom: 'TVA, CFE', teinte: 'tva', montant: de('tva') + de('cfe') } : { ...PARTS_DU_DU[cle], montant: de(cle) }));
+}
+
 /**
  * « Ton compte » : ce qui est à toi, ce qui partira. Le découpage du solde et la
  * projection sont dans Trésorerie : les deux chiffres et la dernière ligne y
@@ -63,27 +72,27 @@ export function CarteCompte({ aujourdhui, onOuvrir, nue = false }: {
     <section className={nue ? p.nue : p.carte} aria-labelledby="ton-compte">
       <Titre id="ton-compte" lien={<Lien href="#/tresorerie">Trésorerie</Lien>} info={(
         <>
-          <Phrase><b>Dû</b>&nbsp;: ce qui est sur ton compte mais partira en impôt, URSSAF, TVA et CFE.</Phrase>
+          <Phrase><b>Provisionné</b>&nbsp;: ce qui est sur ton compte mais partira en impôt, URSSAF, TVA et CFE.</Phrase>
           <Phrase>
-            <b>Disponible</b>&nbsp;: le solde moins le dû.
+            <b>À toi</b>&nbsp;: le solde moins ce qui est provisionné.
             {t.reserve > 0 && <> Ta trésorerie de sécurité de <Montant>{eur(t.reserve)}</Montant> en fait partie.</>}
           </Phrase>
-          {releve !== null && <Phrase><b>Solde</b>&nbsp;: d’après ton relevé du {leJour(releve, aujourdhui)} et ce que tu as noté depuis.</Phrase>}
+          {releve !== null && <Phrase><b>En banque</b>&nbsp;: d’après ton relevé du {leJour(releve, aujourdhui)} et ce que tu as noté depuis.</Phrase>}
         </>
       )}>Ton compte</Titre>
-      <a className={st.duo} href="#/tresorerie">
-        <span>Disponible<b className={dispo >= 0 ? p.bon : p.mauvais}><Eur m={dispo} /></b></span>{' '}
-        <span>Dû<b><Eur m={provisions} /></b></span>
+      <a className={st.solde} href="#/tresorerie">
+        <b className={dispo >= 0 ? p.bon : p.mauvais}><Eur m={dispo} /></b>{' '}
+        <span>à toi, sur <Montant>{eur(solde)}</Montant> en banque</span>
       </a>
       {dispo >= 0 && (
         <BarreDesParts tout="Ton solde" parts={[
-          { nom: 'disponible', teinte: 'toi', montant: dispo },
-          ...ORDRE.map((cle) => ({ ...PARTS_DU_DU[cle], montant: t.du.find((l) => l.cle === cle)?.montant ?? 0 }))
+          { nom: 'à toi', teinte: 'toi', montant: dispo },
+          ...partsProvisionnees(t)
         ]} />
       )}
       <p className={st.sous}>
         <span>
-          Solde <Montant>{eur(solde)}</Montant>
+          <Montant>{eur(provisions)}</Montant> provisionnés
           {/* Au-delà d'une semaine, un relevé ne dit plus le solde d'aujourd'hui : l'audit l'a vu à 18 jours. */}
           {releve !== null && joursEntre(releve, aujourdhui) > RELEVE_A_JOUR_JOURS
             && <> · <a className={st.aJour} href="#/tresorerie/releve">relevé à mettre à jour</a></>}
@@ -91,7 +100,7 @@ export function CarteCompte({ aujourdhui, onOuvrir, nue = false }: {
       </p>
       {t.foyerIncomplet !== null && <AlerteFoyerIncomplet manquants={t.foyerIncomplet} />}
       {impot !== null && (
-        <Porte nom={`Impôt ${impot.annee} à provisionner`} valeur={<Eur m={impot.reste} />} onOuvrir={() => onOuvrir('impot')}
+        <Porte nom={`Impôt ${impot.annee} provisionné`} valeur={<Eur m={impot.reste} />} onOuvrir={() => onOuvrir('impot')}
           note={ceMois >= 0
             ? <><Eur m={ceMois} signe /> en {moisSeul(impot.mois.mois)}</>
             : <>part {deMois(moisSeul(impot.mois.mois))} déjà payée</>} />
@@ -113,7 +122,7 @@ function LigneTenable({ t, besoin }: { readonly t: TresorerieDouzeMois; readonly
   const tient = t.versementTenable >= besoin;
   return (
     <Porte href="#/tresorerie" nom={<>Te verser <Montant>{eur(besoin)}</Montant> par mois</>}
-      note={tient ? 'avec tes missions signées'
+      note={tient ? <JusquA />
         : <><Montant>{eur(t.versementTenable)}</Montant> tenables avec tes missions signées{limite !== null && <>, à cause {deMois(limite)}</>}</>}
       valeur={tient ? <Etat ton="bon">oui</Etat> : <Etat ton="attention">pas encore</Etat>} />
   );
