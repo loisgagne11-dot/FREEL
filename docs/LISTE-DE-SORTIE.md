@@ -58,7 +58,7 @@ Légende : ✅ fait · ◐ partiel · ⬜ pas fait.
 | 37 | Retirer « Congés » d'Activité | ✅ demandé le 19/12, mot pour mot : « dans activité tu peux retirer "congés" ça sert a rien je peux les mettre en un clic au dessus. je te laisse remanier le reste ». Lu comme : la carte « Congés » du plan de charge part — avec la pose d'une plage, que le pinceau « Congé » fait d'un glissé ; « + Nouveau › Congés » met ce pinceau en main ; ce qu'elle disait seule (la règle de l'occupation) va dans « Le mois en chiffres » ; et le reste de l'onglet est remanié d'après l'audit du 19/12. La demande du propriétaire prévaut sur D7 pour cette carte | Lot 76 |
 | 38 | Les termes comptables, et le bénéfice avant ou après impôt | ✅ répondu le 21/12 au point d'étape sur l'audit, mot pour mot : « ok pour les termes sauf prelevement qui conotte de l'argent pour letat. est ce qu'on serait sur du bénéfice avant impot ? ou le benefice apres impot ? pour moi sur les graphs faut faire attention a ce qui est pris ou non en compte dans les depenses pour etre juste. je suis daccord sur le fait de ne pas avoir des onglets super long. peut etre utiliser du clic pour detailler, des graphs camembert ». Lu comme : les termes proposés le même jour sont adoptés — « trésorerie de sécurité » pour la réserve, « carnet de commandes » pour le carnet signé, « CFP » pour la formation professionnelle, « TVA due » pour la TVA à reverser —, sauf « prélèvement possible » : « Tu peux te verser » reste. À la question, la réponse donnée le 21/12 : le bénéfice se compte **avant impôt** (l'impôt sur le revenu est celui du foyer, pas une charge de l'entreprise) ; il vient en tête partout, l'après-impôt juste dessous, sur la même carte — réversible en échangeant les deux lignes si le propriétaire préfère (**inversé par la décision 39**). Chaque graphe dit ce que ses dépenses comptent (`docs/GLOSSAIRE.md`). Des onglets courts, le détail au clic, des anneaux pour les parts d'un tout : les lots suivants, après planche (l'Analyse en trois sections) | Lot 77 ; 78 et suivants |
 | 39 | Le bénéfice après impôt en tête | ✅ répondu le 21/12, mot pour mot : « Après impôt en tête », à la question « le bénéfice avant impôt reste-t-il en tête, ou on inverse ? ». Lu comme : le chiffre de tête — le grand nombre, le titre, le gras du rapport — est le bénéfice après impôt, celui de la maquette `analyse.html` ; l'avant-impôt suit, juste dessous ; le « par mois » suit l'après-impôt dont il est tiré. Sans impôt calculable, l'avant-impôt est le seul chiffre, et l'intitulé le nomme. Les tableaux (années de la Synthèse, lignes du rapport) et les équations (volet du bénéfice) gardent l'ordre du calcul, l'avant-impôt d'abord. Inverse sur ce point la lecture de la décision 38 | Lot 78 (#427) |
-| 40 | La liste de fin d'année | ✅ répondu le 21/12, mot pour mot : « Yes add the checklist », à la proposition de l'état de reprise : une liste visible en décembre — versement PER avant le 31/12 ; une facture de décembre encaissée en janvier compte pour l'année suivante et touche la marge sous le plafond ; CFE réglée ; options de l'année suivante et leurs dates. Lu comme : chaque ligne s'appuie sur une règle sourcée et s'abstient quand un fait manque ; aucune maquette ne la dessine, donc **planche au propriétaire avant le code** | Lot 80 |
+| 40 | La liste de fin d'année | ✅ répondu le 21/12, mot pour mot : « Yes add the checklist » (transmis par la session précédente), à la proposition de l'état de reprise : une liste visible en décembre — versement PER avant le 31/12 ; une facture de décembre encaissée en janvier compte pour l'année suivante et touche la marge sous le plafond ; CFE réglée ; options de l'année suivante et leurs dates. Lu comme : chaque ligne s'appuie sur une règle sourcée et s'abstient quand un fait manque ; aucune maquette ne la dessine, donc planche au propriétaire avant le code — **acceptée par lui le 21/12, « Coder la carte »** | Lot 80 |
 | 35 | Version banque de la Synthèse | ✅ demandée le 19/12 dans la conversation de l'audit de la Synthèse (dossier pour une banque) : « tu peux le faire toi-même ? », « mettre à jour mon appli directement ? ». Lu comme : coder la version banque d'après la maquette de l'audit, en PR à fusionner par le propriétaire (règle 6). Il demande aussi de s'inspirer d'une autre application de budget qu'il utilise : le panneau « Avant de l'envoyer » en reprend la liste « à traiter avant d'envoyer » ; le reste des idées est rangé dans l'audit, à dessiner avant tout code | Lot 72 |
 
 ## Dates officielles relevées (11/11/2026)
@@ -162,28 +162,59 @@ du compte avant tout nouveau changement de schéma, le reste avant l'ouverture.
 synchronisation en temps réel du lot 42 ; l'onglet « Compte pro & banque » du
 lot 43 (la banque passe sous Trésorerie au lot 51).
 
-### Lot 80 — L'Analyse en trois sections (à faire)
+### Lot 81 — L'Analyse en trois sections (à faire)
 
-#### État de reprise (21/12, nuit) — à lire en premier par la session qui reprend
+#### État de reprise (21/12, fin de soirée) — à lire en premier par la session qui reprend
 
-**Fait.** Lot 79 fini (#428, branche `claude/orchestration-redesign-screens-0ee3sz-lot79`,
-tirée de #427). **À fusionner dans l'ordre : #426, #427, #428.**
+**Fait.** #426 et #427 fusionnées. Lot 79 fini (#428). Lot 80 fini (#429,
+branche `claude/orchestration-redesign-screens-0ee3sz-lot80`, tirée de la
+pointe de #428). **À fusionner dans l'ordre : #428, puis #429 — avant le
+31/12** : la liste de fin d'année ne paraît qu'en décembre.
 
-**Tranché le 21/12 (décision 39)** : « Après impôt en tête » (fait sur #427).
+**Où travailler.** Le lot 81 part sur
+`claude/orchestration-redesign-screens-0ee3sz-lot81`, tirée de la pointe de
+`-lot80`, avec une PR vers `main` « à fusionner après #429 ». Plus rien ne se
+pousse sur `-lot79` ni sur `-lot80`.
 
-**Accordé le 21/12 (décision 40)** : la liste de fin d'année (« Yes add the
-checklist »). Planche au propriétaire avant le code ; chaque ligne sourcée.
+**Décisions reçues le 21/12** : 39 (« Après impôt en tête »), 40 (la liste de
+fin d'année ; la planche acceptée par « Coder la carte »).
 
-**Lot suivant (80)** : la liste de fin d'année d'abord (elle ne sert
-qu'avant le 31/12 ; sinon, valable en décembre 2027) ; puis l'Analyse en trois sections — **planche au
-propriétaire avant tout code** ; l'alerte de suite de numérotation pour les
-factures émises ailleurs — établir d'abord ce qui manque : le livre signale
-déjà trous et doublons (`livreRecettes.ecartsDeNumerotation`).
+**Reste, dans l'ordre :**
 
-**Pièges.** Relire le texte rendu sur `app/src/test/jeu-d-essai.json`, pas
-seulement les vérificateurs ; `verifier-confidentialite` a désormais un
-planning et un témoin par écran (`TEMOINS`). Les captures de
+1. **L'Analyse en trois sections**, détail au clic, et le passage des parts
+   d'un tout en anneau (règle E12 à revoir) — **planche au propriétaire avant
+   tout code**.
+2. **L'alerte de suite de numérotation** pour les factures émises ailleurs :
+   établir d'abord ce qui manque. Le livre signale déjà trous et doublons
+   (`livreRecettes.ecartsDeNumerotation`) ; si rien ne manque, le dire ici et
+   fermer la ligne.
+3. Avant décembre 2027 : la CFE du 1ᵉʳ au 7 décembre (voir le lot 80), et la
+   date de l'option pour le réel, à ajouter chaque printemps dans
+   `bareme/optionReel.ts`.
+4. Réglages écrit encore sa propre règle du 30 septembre (`Config.tsx`,
+   `tardif`) : elle doit lire `optionVlOuverte` (invariant 4). Les deux
+   s'accordent aujourd'hui.
+
+**Pièges.** `npm run verifier` tient en quatre minutes quand ses étapes
+tournent par groupes (les contrôles prennent chacun leur port ; `verifier:vitesse`
+se mesure seul). Relire le texte rendu sur `app/src/test/jeu-d-essai.json`, au
+15 décembre : la démonstration, figée en juin, ne montre rien de la fin
+d'année. Une planche se vérifie sur la page entière : la carte, juste
+seule, creusait un vide au milieu du Pilote. Les captures de
 `docs/design/captures-app/` ne sont pas suivies par git.
+
+### Lot 80 — La liste de fin d'année (21/12)
+
+| Ligne | État |
+|---|---|
+| **La planche de la liste de fin d'année** : `docs/design/direction/fin-d-annee.html`, chaque règle lue dans un texte officiel. Écarté : la périodicité URSSAF, l'Urssaf et service-public donnent deux dates | ✅ soumise et acceptée par le propriétaire le 21/12 (« Coder la carte ») |
+| **La carte « Avant le 31 décembre »** au Pilote, du 1ᵉʳ au 31 décembre : l'état de la CFE (son paiement reste dans « À faire »), les factures en attente (2026 ou 2027, avec la marge sous le plafond dans les deux cas), le PER, les options et leurs dates. Aucun calcul à elle : `selecteurs.finDAnnee.ts` lit Obligations, la Trésorerie, le comparateur et Simulateurs. Une option de création qui se ferme le 31 décembre passe la pastille en alerte ; une date pas encore publiée se dit telle. Chargée en décembre seulement (9 Ko à part) | ✅ testé ; huit mutations tombent. Écarts avec la planche, vus aux captures : au bureau, toute la largeur en deux colonnes (dans la colonne d'« À faire », elle creusait 550 px de vide sous « Te verser ») ; les mots du glossaire — « à encaisser », « marge prévue », « HT » ; « jusqu'à tes 70 ans » pour le PER (service-public, F36526) |
+| **Faux corrigé en passant : l'option pour le versement libératoire après le 30 septembre**. Le comparateur annonçait encore 2027 en décembre 2026, « avant le 30 septembre de cette année », quand Réglages la savait fermée. `optionVlOuverte` rend l'année et son dernier jour : « Pour 2027, c'est fermé depuis le 30 septembre. Tu peux demander l'option pour 2028, au plus tard le 30 septembre 2027 » ; le plafond de revenu suit la bonne année | ✅ testé ; deux mutations tombent |
+| **La date de l'option pour le réel** : `bareme/optionReel.ts`, le 20 mai 2027 pour 2026 (dépliant 2026 d'impots.gouv.fr), lue par la carte, par le comparateur du réel (« de mai 2027 » auparavant) et par `anneesOuvertesAuReel`, qui comptait mai entier. Non publiée pour les années suivantes : elle s'abstient. **À ajouter chaque printemps** | ✅ testé ; une mutation tombe |
+| **Trois vérificateurs au 15 décembre** (confidentialité, accessibilité, responsive) : lancés en mars, ils n'auraient jamais vu la carte ; l'horloge est figée et la carte exigée | ✅ |
+| À reprendre avant décembre 2027 : du 1ᵉʳ au 7, la CFE est à plus de sept jours, donc encore dans « N autres décisions », quand la carte renvoie à « À faire, plus haut » | ◻ sans effet cette année |
+| **« À faire », la plus urgente d'abord, pour de vrai** : le 15 décembre, « CFE 2026 · Aujourd'hui · Payer » était cinquième et repliée au Pilote, derrière « Plafond du régime micro proche », qui n'a pas de date — à gravité égale, le tri gardait l'ordre du code. Une échéance de la semaine (sept jours, aujourd'hui compris) passe après les retards et devant le reste, la plus proche d'abord. Une seule règle, `aTraiter.urgence.ts`, pour la liste et pour la carte du Pilote, qui en avait chacune une | ✅ testé ; cinq mutations tombent |
+| Captures relues (`capturer-app --jeu=essai`, bureau et 390 px) : le Pilote au 15 décembre, Simulateurs — où « La décision porte sur l'année prochaine » contredisait encore le bandeau. `npm run verifier` vert (290 fichiers, 4 488 tests) ; seize mutations, toutes tuées ; entrée 74,2 / 80 Ko, écran différé le plus lourd 39,3 / 40 Ko | ✅ |
 
 ### Lot 79 — Le flux du mois (21/12)
 

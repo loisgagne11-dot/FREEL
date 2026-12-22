@@ -6,6 +6,7 @@ import {
 import { revenuApresAbattement } from '../bareme/abattement';
 import { baremeDeLaCaisse, tauxCotisations, type CaisseRetraite } from '../bareme/urssaf';
 import { depasseLePlafond } from '../bareme/plafonds';
+import { limiteOptionReel } from '../bareme/optionReel';
 import { baremeTns, cotisationsTns, type CotisationsTns } from '../bareme/tns';
 import type { FoyerFiscal } from './comparateurVl';
 
@@ -281,7 +282,8 @@ export function comparerMicroEtReel(e: EntreesComparateurReel): Resolution<Compa
  * N, début mai N+1 (BOI-BNC-DECLA-10-10, § 130-140). De janvier à mai, deux
  * exercices sont donc ouverts ; de juin à décembre, un seul. Contre-exemple :
  * proposer 2025 en décembre 2026 ferait comparer une option qu'on ne peut
- * plus prendre. La date exacte de dépôt change chaque année : mai entier est
+ * plus prendre. La date exacte de dépôt change chaque année : publiée
+ * (`bareme/optionReel`), elle décide au jour près ; sinon mai entier est
  * compté ouvert, et l'écran renvoie au dépôt plutôt qu'à un jour.
  *
  * L'année passée vient EN PREMIER de janvier à mai : c'est elle qui périme
@@ -290,6 +292,9 @@ export function comparerMicroEtReel(e: EntreesComparateurReel): Resolution<Compa
  */
 export function anneesOuvertesAuReel(aujourdhui: DateISO): readonly number[] {
   const annee = Number(aujourdhui.slice(0, 4));
-  const m = Number(aujourdhui.slice(5, 7));
-  return m <= 5 ? [annee - 1, annee] : [annee];
+  const limite = limiteOptionReel(annee - 1);
+  const encoreOuverte = limite.statut === 'refuse'
+    ? Number(aujourdhui.slice(5, 7)) <= 5
+    : aujourdhui <= limite.valeur;
+  return encoreOuverte ? [annee - 1, annee] : [annee];
 }

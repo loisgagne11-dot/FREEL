@@ -261,6 +261,10 @@ const VUES = [
   { hash: '#/pilote', nom: 'pilote-composition', handoff: 'pilote-composition', deplier: true, ouvrir: ['Le détail, ligne à ligne'] },
   // Lot 74 : la clôture du mois sur le Pilote, du 25 au 5.
   { hash: '#/pilote', nom: 'pilote-cloture', scene: 'clotureDuMois', attendre: '#case-cloture' },
+  /* Lot 80 : « Avant le 31 décembre ». La démonstration est figée au 10 juin :
+     la vue n'existe qu'au jeu d'essai (`--jeu=essai`, 15 décembre), elle se
+     dit manquée sinon. */
+  { hash: '#/pilote', nom: 'pilote-fin-d-annee', attendre: '#fin-d-annee' },
   /* Le panneau s'ouvre par son adresse, comme l'action rapide et « + Nouveau »
      l'ouvrent : c'est le chemin que prend l'utilisateur, et il ne dépend pas de
      la présence d'une facture en retard dans la démo. Sans rechargement : le

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { dateISO } from '../types';
-import { anneeDOptionVl, plafondRfrVersementLiberatoire } from './plafondVl';
+import { optionVlOuverte, plafondRfrVersementLiberatoire } from './plafondVl';
 
 const montant = (annee: number, parts: number | null = 1): number | null => {
   const r = plafondRfrVersementLiberatoire(annee, parts);
@@ -57,19 +57,30 @@ describe('plafond de revenu fiscal de référence du versement libératoire', ()
  * jour du troisième mois qui suit, elle vaut dès le début. Annoncer à qui crée
  * en février le plafond de l'an prochain lui ferait vérifier le mauvais revenu.
  */
-describe('année pour laquelle l’option vaudrait', () => {
-  it('est l’année suivante pour une activité installée', () => {
-    expect(anneeDOptionVl(dateISO('2026-08-13'), dateISO('2025-03-01'))).toBe(2027);
-    expect(anneeDOptionVl(dateISO('2026-08-13'), null)).toBe(2027);
+describe('l’option encore ouverte, et son dernier jour', () => {
+  const ouverte = (jour: string, debut: string | null) =>
+    optionVlOuverte(dateISO(jour), debut === null ? null : dateISO(debut));
+
+  it('est celle de l’année suivante jusqu’au 30 septembre inclus', () => {
+    expect(ouverte('2026-08-13', '2025-03-01')).toEqual({ annee: 2027, limite: '2026-09-30' });
+    expect(ouverte('2026-09-30', null)).toEqual({ annee: 2027, limite: '2026-09-30' });
+  });
+
+  // En décembre 2026, le comparateur annonçait encore 2027 (lot 80).
+  it('saute une année passé le 30 septembre', () => {
+    expect(ouverte('2026-10-01', null)).toEqual({ annee: 2028, limite: '2027-09-30' });
+    expect(ouverte('2026-12-15', '2025-04-01')).toEqual({ annee: 2028, limite: '2027-09-30' });
   });
 
   it('est l’année du début jusqu’au dernier jour du troisième mois qui suit', () => {
-    expect(anneeDOptionVl(dateISO('2026-05-31'), dateISO('2026-02-10'))).toBe(2026);
-    expect(anneeDOptionVl(dateISO('2026-06-01'), dateISO('2026-02-10'))).toBe(2027);
+    expect(ouverte('2026-05-31', '2026-02-10')).toEqual({ annee: 2026, limite: '2026-05-31' });
+    expect(ouverte('2026-06-01', '2026-02-10')).toEqual({ annee: 2027, limite: '2026-09-30' });
+    // Un début en septembre : la fenêtre se ferme le 31 décembre.
+    expect(ouverte('2026-12-15', '2026-09-10')).toEqual({ annee: 2026, limite: '2026-12-31' });
   });
 
   it('passe d’une année à l’autre pour un début en novembre', () => {
-    expect(anneeDOptionVl(dateISO('2027-02-28'), dateISO('2026-11-15'))).toBe(2026);
-    expect(anneeDOptionVl(dateISO('2027-03-01'), dateISO('2026-11-15'))).toBe(2028);
+    expect(ouverte('2027-02-28', '2026-11-15')).toEqual({ annee: 2026, limite: '2027-02-28' });
+    expect(ouverte('2027-03-01', '2026-11-15')).toEqual({ annee: 2028, limite: '2027-09-30' });
   });
 });

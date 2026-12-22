@@ -54,24 +54,39 @@ export function plafondRfrVersementLiberatoire(annee: number, parts: number | nu
   };
 }
 
+/** Ce qu'on peut encore demander : l'année où l'option vaudrait, et le dernier jour pour la prendre. */
+export interface OptionVlOuverte {
+  readonly annee: number;
+  readonly limite: DateISO;
+}
+
 /**
- * L'année pour laquelle une option prise aujourd'hui vaudrait.
+ * L'option pour le versement libératoire encore ouverte aujourd'hui.
  *
- * L'année suivante — l'option se demande au plus tard le 30 septembre, pour le
- * 1er janvier —, sauf dans les premiers mois d'activité : à la création,
- * l'option se demande jusqu'au dernier jour du troisième mois qui suit, et
- * vaut dès le début. Annoncer le plafond de l'an prochain à qui crée en
- * février et peut encore opter pour cette année-ci lui ferait vérifier le
- * mauvais revenu.
+ * Elle se demande « au plus tard le 30 septembre N pour une application
+ * l'année suivante », et se dénonce à la même date (relevé le 21/12/2026) :
+ * https://www.impots.gouv.fr/professionnel/le-versement-liberatoire
+ * — sauf dans les premiers mois d'activité : à la création, elle se demande
+ * jusqu'au dernier jour du troisième mois qui suit, et vaut dès le début.
+ * Annoncer le plafond de l'an prochain à qui crée en février et peut encore
+ * opter pour cette année-ci lui ferait vérifier le mauvais revenu.
+ *
+ * Passé le 30 septembre, l'année qui vient est FERMÉE : c'est la suivante qui
+ * s'ouvre. Le comparateur annonçait encore 2027 en décembre 2026, « avant le
+ * 30 septembre de cette année », quand Réglages savait déjà que le changement
+ * n'aurait effet qu'en 2028 (lot 80).
  */
-export function anneeDOptionVl(aujourdhui: DateISO, debutActivite: DateISO | null): number {
+export function optionVlOuverte(aujourdhui: DateISO, debutActivite: DateISO | null): OptionVlOuverte {
   if (debutActivite !== null) {
     const a = Number(debutActivite.slice(0, 4));
     // Le premier jour du quatrième mois qui suit celui du début : la fin du
-    // troisième en est la veille. Février → 1er juin ; novembre → 1er mars.
+    // troisième en est la veille. Février → 31 mai ; novembre → 28 février.
     const m = Number(debutActivite.slice(5, 7)) + 4;
-    const lendemainLimite = dateISO(`${a + Math.floor((m - 1) / 12)}-${String(((m - 1) % 12) + 1).padStart(2, '0')}-01`);
-    if (aujourdhui < lendemainLimite) return a;
+    const lendemain = new Date(Date.UTC(a, m - 1, 1));
+    const limite = dateISO(new Date(lendemain.getTime() - 86_400_000).toISOString().slice(0, 10));
+    if (aujourdhui <= limite) return { annee: a, limite };
   }
-  return Number(aujourdhui.slice(0, 4)) + 1;
+  const courante = Number(aujourdhui.slice(0, 4));
+  const derniere = aujourdhui <= `${courante}-09-30` ? courante : courante + 1;
+  return { annee: derniere + 1, limite: dateISO(`${derniere}-09-30`) };
 }

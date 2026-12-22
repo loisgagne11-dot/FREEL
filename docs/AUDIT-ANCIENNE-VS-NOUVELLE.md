@@ -1123,3 +1123,13 @@ Fonction nouvelle : l'ancienne application ne disait pas à un micro-BNC ce que 
 |---|---|---|
 | Ce qui est à payer ce mois-ci | ✅ | La tête de la colonne ne compte plus le dû entier ; le reste se lit « à payer plus tard », le geste de pointage d'une échéance est inchangé |
 | Rien de retiré | ✅ | Aucune fonction ne part : un total borné au mois, une note, une légende |
+
+
+## 21/12 — Lot 80 : la liste de fin d'année
+
+| Fonction | État | Note |
+|---|---|---|
+| Liste de fin d'année | ✅ | Nouvelle, demandée par le propriétaire (décision 40) ; l'ancienne version n'en avait pas |
+| Décisions du jour (Pilote) | ✅ | Une échéance de la semaine passe devant ce qui n'a pas de date |
+| Comparateur du versement libératoire | ✅ | Ne propose plus une année déjà fermée |
+| Rien de retiré | ✅ | Une carte, un ordre, des dates |
