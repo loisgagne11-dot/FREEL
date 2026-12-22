@@ -67,7 +67,6 @@
    ligne. L'enveloppe du « i » est en `display: contents` : c'est son bouton
    qu'on range. */
 .avecCommande { gap: 0 12px; }
-.pres { min-width: 0; }
 
 @media (max-width: 760px) {
   .avecCommande { gap: 0 6px; justify-content: space-between; }

@@ -80,7 +80,7 @@ describe('l’écran Factures', () => {
     window.location.hash = '#/factures/clients';
     render(<Factures />);
     expect(screen.getByRole('tab', { name: /^Clients/ }).getAttribute('aria-selected')).toBe('true');
-    expect(await screen.findByRole('heading', { name: /Carnet/ })).toBeTruthy();
+    expect(await screen.findByText(/Aucun client enregistré/)).toBeTruthy();
   });
 
   it('écrit l’onglet choisi dans l’adresse', async () => {

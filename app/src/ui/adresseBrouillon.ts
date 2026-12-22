@@ -57,6 +57,25 @@ export function brouillonDeLaSousRoute(sousRoute: string): DesignationBrouillon 
 }
 
 /*
+ * Une facture vierge au nom d'un client : « Nouvelle facture » depuis sa fiche.
+ * Son nom est déjà dit par la page d'où l'on vient ; le redemander, c'est
+ * offrir de le taper autrement.
+ */
+const PREFIXE_CLIENT = 'nouvelle:';
+
+export const sousRouteNouvellePour = (clientNom: string): string =>
+  `${PREFIXE_CLIENT}${encodeURIComponent(clientNom)}`;
+
+export function clientDeLaNouvelle(sousRoute: string): string | null {
+  if (!sousRoute.startsWith(PREFIXE_CLIENT)) return null;
+  try {
+    return decodeURIComponent(sousRoute.slice(PREFIXE_CLIENT.length)).trim();
+  } catch {
+    return '';
+  }
+}
+
+/*
  * Un brouillon ENREGISTRÉ (lot 29) se désigne par son identifiant : il n'a ni
  * numéro — l'émission le lui donnera — ni mois propre. Préfixe distinct de
  * celui du brouillon du mois, qui se recalcule depuis le planning : les

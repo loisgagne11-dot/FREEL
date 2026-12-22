@@ -1,15 +1,18 @@
 import { Suspense, lazy, useEffect, useId, useMemo, useState } from 'react';
 import { composantALaDemande } from '../composantALaDemande';
 import { useFaits } from '../../state/store';
-import { dateDuJour, moisCourant } from '../../state/selecteurs';
-import { delaisParClient } from '../../domain/calculs/activite';
+import { moisCourant } from '../../state/selecteurs';
+import { anneesDisponibles } from '../../state/selecteurs.argent';
+import { vueClients } from '../../state/selecteurs.clients';
 import type { Granularite } from '../../domain/calculs/periode';
 import type { Mois } from '../../domain/types';
 import { SegmentsPeriode } from '../components/BarrePeriode';
 import { Greet } from '../components/Greet';
+import { PasDAnnee } from '../components/PasDAnnee';
 import { Onglets, PanneauOnglet } from '../components/Onglets';
 import { Sheet } from '../components/Sheet';
 import { useRoute } from '../useRoute';
+import { useTelephone } from '../useTelephone';
 import { sousRouteDuBrouillonEnregistre } from '../adresseBrouillon';
 import styles from './Activite.module.css';
 
@@ -56,20 +59,20 @@ export interface ProprietesFactures {
  * délai de paiement, l'adresse et le numéro de TVA qu'une facture imprime, et
  * leur onglet montre le délai réel de chacun — une question de facturation.
  *
- * Le contenu n'est pas redessiné ici : c'est le même facturier et le même
- * carnet qu'avant, déménagés. La mise en page fine viendra avec leur lot.
+ * Les Clients sont une liste et une fiche depuis le 22/12 ; l'année, à côté du
+ * titre, est celle de leurs montants.
  */
 export function Factures({ mois: moisChoisi, onMois }: ProprietesFactures = {}) {
   const faits = useFaits((e) => e.faits);
   const { ecran, sousRoute, naviguerVers } = useRoute();
   // Monté seul (les tests), l'écran ne lit pas l'adresse d'un autre écran.
   const routeIci = ecran.id === 'factures' ? sousRoute : '';
-  const depuisAdresse = (r: string): Section => (r === 'clients' ? 'clients' : 'factures');
+  const depuisAdresse = (r: string): Section => (r === 'clients' || r.startsWith('clients-') ? 'clients' : 'factures');
   /* L'état local suit l'adresse, et non l'inverse : `hashchange` arrive après
      le clic, et l'onglet ne doit pas attendre l'événement pour s'afficher. */
   const [section, setSection] = useState<Section>(() => depuisAdresse(routeIci));
   useEffect(() => { setSection(depuisAdresse(routeIci)); }, [routeIci]);
-  const [client, setClient] = useState<{ readonly id: string | null } | null>(null);
+  const [client, setClient] = useState<{ readonly id: string | null; readonly nom?: string } | null>(null);
   const idGroupe = useId();
 
   const [moisLocal, setMoisLocal] = useState<Mois>(() => moisCourant());
@@ -80,9 +83,11 @@ export function Factures({ mois: moisChoisi, onMois }: ProprietesFactures = {}) 
      « facturé ». La maille se choisit à côté du titre, d'où l'état ici. */
   const [granularite, setGranularite] = useState<Granularite>('annee');
 
-  // Le délai réel de chaque client : ce que ses factures ont mis à être
-  // réglées, pas ce que sa fiche promet.
-  const delais = useMemo(() => delaisParClient(faits.recettes, dateDuJour()), [faits.recettes]);
+  const telephone = useTelephone();
+  const annees = useMemo(() => anneesDisponibles(faits), [faits]);
+  const vue = useMemo(() => vueClients(faits, annee), [faits, annee]);
+  // Ceux des factures sans fiche compris : le compte et la liste disent la même chose.
+  const nombre = vue.actifs.length + vue.autres.length;
 
   function changerDeSection(cible: Section): void {
     setSection(cible);
@@ -94,10 +99,12 @@ export function Factures({ mois: moisChoisi, onMois }: ProprietesFactures = {}) 
       <Greet
         titre="Tes factures"
         aide="Ce qui est parti, ce qui reste à encaisser, et qui relancer."
-        {...(section === 'factures' ? {
-          pres: <SegmentsPeriode serre granularite={granularite} onGranularite={setGranularite} />
-        } : {})}
-        {...(section === 'clients' && faits.clients.length > 0 ? {
+        aCote={section === 'factures'
+          ? <SegmentsPeriode serre granularite={granularite} onGranularite={setGranularite} />
+          : <PasDAnnee annee={annee} annees={annees} onAnnee={(a) => setMois(`${a}-${mois.slice(5)}` as Mois)} />}
+        /* Au téléphone, un « + » dans la liste : un bouton de plus sous le titre
+           coûtait une ligne à chaque ouverture. */
+        {...(section === 'clients' && nombre > 0 && !telephone ? {
           actions: (
             <button type="button" className={styles.actionPrincipale}
               onClick={() => setClient({ id: null })}>
@@ -115,7 +122,7 @@ export function Factures({ mois: moisChoisi, onMois }: ProprietesFactures = {}) 
                encaisser, et un total de factures émises dénombrerait surtout
                le passé. */
             { id: 'factures' as Section, libelle: 'Factures' },
-            { id: 'clients' as Section, libelle: 'Clients', compte: faits.clients.length }
+            { id: 'clients' as Section, libelle: 'Clients', compte: nombre }
           ]}
           actif={section}
           onChange={changerDeSection}
@@ -145,7 +152,14 @@ export function Factures({ mois: moisChoisi, onMois }: ProprietesFactures = {}) 
 
         <PanneauOnglet idGroupe={idGroupe} id="clients" actif={section === 'clients'}>
           <Suspense fallback={<EnAttente />}>
-            <OngletClients idGroupe={idGroupe} onOuvrirClient={(id) => setClient({ id })} delais={delais} />
+            <OngletClients
+              vue={vue}
+              annee={annee}
+              /* `#/factures/clients-<clé>` : la fiche ouverte est dans l'adresse. */
+              cle={routeIci.startsWith('clients-') ? decode(routeIci.slice(8)) ?? '' : ''}
+              onChoisir={(cle) => naviguerVers('factures', cle === '' ? 'clients' : `clients-${encodeURIComponent(cle)}`)}
+              onOuvrirClient={(id, nom = '') => setClient({ id, nom })}
+            />
           </Suspense>
         </PanneauOnglet>
       </div>
@@ -157,7 +171,7 @@ export function Factures({ mois: moisChoisi, onMois }: ProprietesFactures = {}) 
       >
         {client !== null && (
           <Suspense fallback={<EnAttente />}>
-            <FormulaireClient id={client.id} onFini={() => setClient(null)} />
+            <FormulaireClient id={client.id} nomPropose={client.nom ?? ''} onFini={() => setClient(null)} />
           </Suspense>
         )}
       </Sheet>
@@ -165,7 +179,7 @@ export function Factures({ mois: moisChoisi, onMois }: ProprietesFactures = {}) 
   );
 }
 
-/** Un « % » isolé collé à la main dans l'adresse faisait tomber l'écran : rien ne s'y désigne. */
+/** Un « % » isolé collé à la main dans l'adresse faisait tomber l'écran : rien ne s'y désigne, la liste s'ouvre. */
 function decode(segment: string): string | null {
   try { return decodeURIComponent(segment); } catch { return null; }
 }

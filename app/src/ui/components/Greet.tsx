@@ -27,7 +27,7 @@ import styles from './Greet.module.css';
  * n'en prennent pas le rôle.
  */
 export function Greet(
-  { titre, sousTitre, aide, pres, repere, actions, titreVariable = false }: {
+  { titre, sousTitre, aide, aCote, repere, actions, titreVariable = false }: {
     readonly titre: ReactNode;
     /** La phrase qui situe : ce qui attend, ce qui vient de changer. */
     readonly sousTitre?: ReactNode;
@@ -40,11 +40,12 @@ export function Greet(
      */
     readonly aide?: ReactNode;
     /**
-     * Une commande posée à côté du titre, sur sa rangée : la maille de temps de
-     * Factures. Dans `actions`, elle partait à l'autre bout de l'écran au
-     * bureau et prenait une ligne à elle au téléphone.
+     * Ce qui choisit la période, sur la rangée du titre (propriétaire, 22/12) :
+     * la maille de temps de Factures, l'année de Clients. Dans `actions`, elle
+     * partait à l'autre bout de l'écran au bureau et prenait une ligne à elle au
+     * téléphone.
      */
-    readonly pres?: ReactNode;
+    readonly aCote?: ReactNode;
     /** Le repère chiffré de droite — solde, période, total. Se lit, ne se clique pas. */
     readonly repere?: ReactNode;
     /**
@@ -71,11 +72,11 @@ export function Greet(
   return (
     <header className={styles.greet}>
       <div className={titreVariable ? `${styles.texte} ${styles.texteVariable}` : styles.texte}>
-        {aide === undefined && pres === undefined ? <h1 className={styles.titre}>{titre}</h1> : (
-          <div className={pres === undefined ? styles.ligneTitre : `${styles.ligneTitre} ${styles.avecCommande}`}>
+        {aide === undefined && aCote === undefined ? <h1 className={styles.titre}>{titre}</h1> : (
+          <div className={aCote === undefined ? styles.ligneTitre : `${styles.ligneTitre} ${styles.avecCommande}`}>
             <h1 className={styles.titre}>{titre}</h1>
+            {aCote}
             {aide !== undefined && <Info libelle="À quoi sert cet écran">{aide}</Info>}
-            {pres !== undefined && <div className={styles.pres}>{pres}</div>}
           </div>
         )}
         {sousTitre !== undefined && <p className={styles.sousTitre}>{sousTitre}</p>}
