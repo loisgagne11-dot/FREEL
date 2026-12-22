@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { NATURES_DETTE } from '../domain/calculs/provisions';
 import { completerFaits } from '../state/schema.migrations';
+import { chargesDeLAnnee } from '../state/selecteurs.analyse.charges';
 import { detailDeLaDette, resteASortir } from '../state/selecteurs.dette';
 import { etatPilote } from '../state/selecteurs.pilote';
 import { chargerJeu, le } from '../test/jeu-d-essai';
@@ -36,6 +37,14 @@ describe.each(CAS)('reste à sortir — $nom', ({ faits, maintenant }) => {
       expect(d.reste).toBe(r.parNature[nature]);
       expect(Math.abs(d.ecart)).toBeLessThan(0.02);
     }
+  });
+
+  /* L'Analyse disait « reste 21 028 € » quand la Trésorerie provisionnait
+     20 945 € : elle comptait encore à payer l'écart de deux trimestres soldés. */
+  it('l’Analyse laisse le même reste que la Trésorerie, quand rien ne reste dû d’avant', () => {
+    const annee = maintenant.getFullYear();
+    const avant = chargesDeLAnnee(faits, annee - 1, maintenant).reste;
+    expect(chargesDeLAnnee(faits, annee, maintenant).reste + avant).toBeCloseTo(resteASortir(faits, maintenant).total, 0);
   });
 });
 

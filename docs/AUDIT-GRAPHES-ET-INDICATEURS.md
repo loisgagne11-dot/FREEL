@@ -1728,7 +1728,6 @@ ne pose que les règles de la lecture bancaire.
 | TVA due depuis le … | `seuilsDeLAnnee().seuils.assujettissementTva` (`depuisLe`) | La règle de la phrase de la Trésorerie, lue aussi par la Synthèse ; remplace les anneaux et la jauge au-delà de 100 % |
 | Impôt de ton activité (Simulateurs) | `impotDeLActiviteAuBareme` (surcroît d'impôt du foyer, décote, plafond du quotient, allègements), extrait du comparateur | Une seule règle pour le comparateur et le simulateur ; foyer lu par `foyerDe`, celui de la provision |
 
-
 ## Lot 74 — Le Pilote par questions (19/12)
 
 | Nombre lu | Source | Remarque |
@@ -1767,7 +1766,6 @@ ne pose que les règles de la lecture bancaire.
 | Barre de l'encaissé | ordre : après impôt, impôt sur le revenu, cotisations, CFP, CFE, dépenses | Part-de-tout en barre segmentée (règle E12) ; le passage en anneau, évoqué par le propriétaire le 21/12, reste à trancher avec l'Analyse en trois sections |
 | Une journée facturée | `DecompositionDeJournee.avantImpot` ajouté | Volet : charges, « = Bénéfice avant impôt », impôt sur le revenu, « = Bénéfice après impôt » ; carte : colonne « Après impôt » |
 | Dépenses | coût réel (`coutReelDeDepense`) | Le volet le dit ; Achats dit déjà « TTC » — la règle des graphes est dans `docs/GLOSSAIRE.md` |
-
 
 ## Lot 78 — Un chiffre, une règle (21/12)
 
@@ -1942,6 +1940,21 @@ Relevé sur le jeu d'essai au 15/12, année 2026.
 | D'ici le 31 décembre | Absent | ≈ +4 300 € sur 7 200 € attendus | `chargesDeLAnnee(…).suite` |
 | Parts de l'anneau | L'impôt avant les cotisations, dans l'ordre du calcul | Du plus grand au plus petit, après le bénéfice | `partsDe` |
 
+## Lot 92 — L'Analyse refaite (22/12)
+
+Relevé sur le jeu d'essai au 15/12, année 2026, 25 jours de congés par an.
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| Prévu de l'année | Absent | **91 107 €** (101 160 € sans congés) | `prevuEtEncaisse` |
+| Projection | Au bout du trait pointillé | 79 680 €, écrite en tête | `realiseEtEncaisse`, comme avant |
+| Écart projeté, et à fin novembre | Absent | −11 427 €, −11 747 € | `prevuEtEncaisse` |
+| Causes de l'écart | Absentes | 24,5 jours travaillés en moins (−11 907 €), 1 en plus (+480 €) ; leur somme est l'écart (test) | idem |
+| Parts de l'encaissé, et leur payé | Deux listes, les mêmes 16 365 € et 10 265 € deux fois | Une liste | `partsDe`, `chargesDeLAnnee` |
+| Laissé, par mois | Absent | +1 049 € : le versable moins le versé, sur les mêmes mois seulement | `capaciteParMois` |
+| À toi sur ton compte | « Disponible » | 13 750 €, sous le nom de la Trésorerie | `etatPilote` |
+| Factures à encaisser | Ligne de l'onglet « Ce que tu te verses » | Même ligne, au pied de l'onglet | `encoursParAnciennete` |
+
 ## Lot 93 — Obligations en trois vues (22/12)
 
 Relevé sur le jeu d'essai au 15/12.
@@ -1968,6 +1981,12 @@ Relevé sur le jeu d'essai au 15/12, année 2026.
 | Date probable de paiement | Absent | 26 décembre ; 6 janvier 2027 | émission + délai habituel |
 | Jours pour payer, facture par facture | Absent | 12 barres (10 au téléphone) face à la date prévue | mêmes factures que la médiane (test) |
 | TVA à ta charge, par client | Facture par facture | 2 000 € sur 2 factures | `tvaDueNonPortee`, `partsDe` |
+
+## Lot 100 — L'accord des montants entre écrans (22/12)
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| Reste à payer de l'année, à l'Analyse | 21 028 €, contre 20 945 € provisionnés à la Trésorerie | **20 945 €**, et « 83 € payés en moins que le calcul » | `chargesDeLAnnee(…).reste` ; accord avec `resteASortir` tenu par un test |
 
 ## Lot 101 — La Trésorerie, « Ton compte » (22/12)
 

@@ -29,9 +29,9 @@ const ECRANS = [
   // Le dernier champ : ce que l'écran doit avoir rendu avant qu'on le mesure (ses cartes
   // arrivent à la demande). Sans l'attendre, l'Analyse se mesurait vide et « passait ».
   ['#/pilote', 'pilote', null], ['#/activite', 'activite', null],
-  ['#/activite/analyse', 'analyse', 'h2:has-text("Bénéfice")'],
+  ['#/activite/analyse', 'analyse', 'h2:has-text("Il te reste")'],
   ['#/activite/analyse/versements', 'analyse-versements', 'h2:has-text("Ce qui entre et ce qui sort")'],
-  ['#/activite/analyse/journees', 'analyse-journees', 'h2:has-text("Chiffre d’affaires")'],
+  ['#/activite/analyse/journees', 'analyse-journees', 'h2:has-text("en k€")'],
   ['#/activite/missions', 'missions', 'h2:has-text("Toutes les missions")'],
   // Le téléphone n'en montre qu'une vue à la fois (lot 101) : l'anneau, puis les barres.
   ['#/tresorerie', 'tresorerie', 'h2:has-text("Sur ton compte")'],
