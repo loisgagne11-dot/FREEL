@@ -37,7 +37,7 @@ function semer(m: Partial<Faits>): void {
   useFaits.setState({ faits: { ...faitsVides(), ...m } });
 }
 
-const CaseSemaine = () => <CarteSemaine aujourdhui={dateDuJour()} onOuvrir={() => {}} />;
+const CaseSemaine = ({ nue = false }) => <CarteSemaine aujourdhui={dateDuJour()} onOuvrir={() => {}} nue={nue} />;
 
 describe('la carte « Cette semaine »', () => {
   it('range la semaine : un client par jour, la demi-journée, le jour libre, aujourd’hui', () => {
@@ -45,22 +45,25 @@ describe('la carte « Cette semaine »', () => {
     render(<CaseSemaine />);
     const jours = screen.getAllByRole('listitem').slice(0, 5);
     expect(jours.map((j) => j.textContent)).toEqual([
-      'lun. 8Studio Alpha', 'mar. 9Studio Alpha', 'mer. 10Studio Alpha', 'jeu. 11Atelier Beta½ j', 'ven. 12libre'
+      'lun. 8 Studio Alpha', 'mar. 9 Studio Alpha', 'mer. 10 Studio Alpha', 'jeu. 11 Atelier Beta½ j', 'ven. 12 libre'
     ]);
     expect(jours[2]?.getAttribute('aria-current')).toBe('date');
+    // À deux clients, chaque jour écrit le sien ; à un seul, son nom est sous la semaine.
+    expect(screen.getAllByText('Studio Alpha', { selector: 'b' })).toHaveLength(3);
   });
 
   // TVA comprise : ce qui arrivera sur le compte. Un retard n'a plus de date à annoncer.
+  // Au bureau il suit la facture reçue ; au téléphone, il est ici.
   it('dit le prochain paiement attendu, pas un retard', () => {
     semer({ recettes: [recette({ tvaCollectee: euros(480) }), recette({ id: 'r2', numero: 'F-2026-009', echeanceLe: dateISO('2026-05-30') })] });
-    render(<CaseSemaine />);
+    render(<CaseSemaine nue />);
     expect(screen.getByRole('button', { name: /^Prochain paiement attendu/u }).textContent?.replace(/\s/gu, ' '))
       .toMatch(/Atelier Beta, le 11 juin 2 880 €/u);
   });
 
   it('dit les retards quand il n’y a qu’eux', () => {
     semer({ recettes: [recette({ echeanceLe: dateISO('2026-05-30') })] });
-    render(<CaseSemaine />);
+    render(<CaseSemaine nue />);
     expect(screen.getByRole('button', { name: /^Paiements en retard1 facture/u })).toBeTruthy();
   });
 
@@ -71,7 +74,7 @@ describe('la carte « Cette semaine »', () => {
       .toEqual([null, '2026-11', '2026-11', null]);
     const lien = (jour: string): string | null => {
       cleanup(); vi.setSystemTime(new Date(`${jour}T09:00:00`)); semer({}); render(<CaseSemaine />);
-      return screen.getByRole('link', { name: /^Générer le CRA/u }).getAttribute('href');
+      return screen.getByRole('link', { name: /^CRA de (novembre|décembre) Générer/u }).getAttribute('href');
     };
     expect(lien('2026-12-03')).toBe('#/activite/compte-rendu-2026-11');
     expect(screen.getByRole('button', { name: /^Clôturer novembre/u })).toBeTruthy();

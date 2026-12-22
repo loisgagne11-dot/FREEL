@@ -30,8 +30,8 @@ function beneficeDeLAnnee(faits: Faits): { readonly montant: number; readonly ap
 /**
  * La page du Pilote (décision 43, planche `pilote-un-montant.html`).
  *
- * Au bureau : le montant à te verser à côté de ce qui est à faire, puis le
- * compte et la semaine, puis l'année. Au téléphone, un seul écran : « c'est trop
+ * Au bureau : le montant à te verser puis le compte, à côté de ce qui est à
+ * faire et de la semaine ; l'année dessous. Au téléphone, un seul écran : « c'est trop
  * long comme page » (propriétaire, 22/12, devant 2 240 px). Le montant, les deux
  * lignes les plus urgentes, puis une ligne par sujet — les mêmes cartes qu'au
  * bureau s'ouvrent au clic, rien n'est retiré.
@@ -51,12 +51,24 @@ export function CorpsDuPilote({ sujets, onNombre }: {
   return (
     <>
       <div className={st.corps}>
-        <CarteFactureRecue aujourdhui={aujourdhui} onOuvrir={ouvrir} />
-        <AFaire sujets={sujets} aujourdhui={aujourdhui} onOuvrir={ouvrir} onNombre={onNombre} />
-        {telephone ? <EnTroisLignes sujets={sujets} onOuvrir={ouvrir} /> : (
+        {telephone ? (
           <>
-            <CarteCompte aujourdhui={aujourdhui} onOuvrir={ouvrir} />
-            <CarteSemaine aujourdhui={aujourdhui} onOuvrir={ouvrir} />
+            <CarteFactureRecue aujourdhui={aujourdhui} onOuvrir={ouvrir} />
+            <AFaire sujets={sujets} aujourdhui={aujourdhui} onOuvrir={ouvrir} onNombre={onNombre} />
+            <EnTroisLignes onOuvrir={ouvrir} />
+          </>
+        ) : (
+          <>
+            {/* Deux colonnes qui descendent chacune à son rythme : rangées par lignes, une carte
+                courte laissait un trou à côté d'une longue. */}
+            <div className={st.colonne}>
+              <CarteFactureRecue aujourdhui={aujourdhui} onOuvrir={ouvrir} />
+              <CarteCompte aujourdhui={aujourdhui} onOuvrir={ouvrir} />
+            </div>
+            <div className={st.colonne}>
+              <AFaire sujets={sujets} aujourdhui={aujourdhui} onOuvrir={ouvrir} onNombre={onNombre} />
+              <CarteSemaine aujourdhui={aujourdhui} onOuvrir={ouvrir} />
+            </div>
             <Suspense fallback={<div className={st.placeAnnee} />}><CarteAnnee onOuvrir={ouvrir} /></Suspense>
           </>
         )}
@@ -71,28 +83,30 @@ export function CorpsDuPilote({ sujets, onNombre }: {
   );
 }
 
-function EnTroisLignes({ sujets, onOuvrir }: { readonly sujets: readonly SujetATraiter[] | null; readonly onOuvrir: Ouvrir }) {
+function EnTroisLignes({ onOuvrir }: { readonly onOuvrir: Ouvrir }) {
   const faits = useFaits((e) => e.faits);
   const t = useMemo(() => douzeMois(faits), [faits]);
   const semaine = useMemo(() => semaineEnBref(faits, dateDuJour()), [faits]);
   const benefice = useMemo(() => beneficeDeLAnnee(faits), [faits]);
   /* Le sujet du plafond n'est plus dans « À faire » : son alerte se lit ici. La
-     prévision d'abord, comme la carte du bureau : le sujet seul attend 85 % de
-     l'encaissé, et taisait un dépassement prévu en décembre. */
+     prévision seule, comme la carte du bureau : le sujet, lui, se lève à 85 % de
+     l'encaissé, et le téléphone disait « seuil de CA proche » quand le bureau
+     disait « pas de dépassement prévu ». */
   const plafond = useMemo(() => plafondDeLAnnee(faits), [faits]);
   const v = plafond.statut === 'refuse' ? null : plafond.valeur;
-  const alerte = v !== null && v.encaisse > v.plafond ? 'seuil de CA dépassé'
-    : v !== null && v.projete > v.plafond ? 'dépassement du seuil prévu' : null;
-  const proche = sujets?.some((s) => s.id === 'plafond-micro') === true;
+  const seuil = v === null ? null : v.encaisse > v.plafond ? <Etat ton="mauvais">seuil de CA dépassé</Etat>
+    : v.projete > v.plafond ? <Etat ton="mauvais">dépassement du seuil prévu</Etat>
+      : v.alerte === 'annee_precedente' ? <Etat ton="attention">seuil déjà dépassé en {v.annee - 1}</Etat>
+        : <Etat ton="bon">sous le seuil de CA</Etat>;
   return (
     <section className={`${p.carte} ${p.serree}`} aria-label="Compte, semaine et année">
-      <Porte nom="Ton compte" note={<EtatDuCompte t={t} />} valeur={<Eur m={t.tresorerie.dispo} />} onOuvrir={() => onOuvrir('compte')} />
+      <Porte nom="Ton compte" note={<>à toi · <EtatDuCompte t={t} /></>} valeur={<Eur m={t.tresorerie.dispo} />} onOuvrir={() => onOuvrir('compte')} />
       <Porte nom={semaine.titre} note={semaine.note} valeur={semaine.valeur} onOuvrir={() => onOuvrir('semaine')} />
       <Porte nom="Ton année" valeur={benefice === null ? '—' : <Eur m={benefice.montant} />} onOuvrir={() => onOuvrir('annee')}
         note={(
           <>
             {benefice === null ? 'aucune activité' : benefice.apresImpot ? 'après impôt' : 'avant impôt'}
-            {(alerte !== null || proche) && <> · <Etat ton={alerte !== null ? 'mauvais' : 'attention'}>{alerte ?? 'seuil de CA proche'}</Etat></>}
+            {benefice !== null && seuil !== null && <> · {seuil}</>}
           </>
         )} />
     </section>
