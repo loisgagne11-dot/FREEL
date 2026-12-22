@@ -1176,3 +1176,14 @@ Fonction nouvelle : l'ancienne application ne disait pas à un micro-BNC ce que 
 | Entrées et sorties par nature, balance par mois ou cumulée | 🟢 nouveau | L'ancienne montrait un solde, sans dire de quoi le mois était fait |
 | Le versable d'un mois, impôt compris | 🟢 corrigé | L'ancienne capacité s'arrêtait avant l'impôt |
 | Encaissé et réalisé en cumul | 🟢 nouveau | Avec l'attendu en pointillé : remplace la courbe « prévu et encaissé » de `mouvements.html`, 5, dont la ligne est retirée (propriétaire, 22/12) |
+
+## 22/12 — Lot 87 : le Pilote, un seul montant à te verser
+
+| Fonction | État | Note |
+|---|---|---|
+| Ce qu'on peut se verser (Pilote) | 🔄 | Ta part sur la facture reçue, puis l'encore versable. Le tenable se lit dans « Ton compte » ; le plafond du mois et la courbe à douze mois, à la Trésorerie |
+| Répartition du solde (Pilote) | 🟢 gardé | La barre et ses pourcentages dans « Ton compte » ; le détail à la Trésorerie, au lieu d'une redite |
+| Occupation, capacité de l'année, de l'année suivante en décembre | 🟢 gardé | Derrière « Chiffre d'affaires encaissé » |
+| Clôture du mois, paiements attendus | 🟢 gardé | Deux lignes de « Cette semaine », qui s'ouvrent |
+| Générer un compte rendu d'activité depuis le Pilote | 🟢 nouveau | Le bon mois, déjà choisi |
+| Nommer la facture à décaler pour rester sous le seuil | 🆕 | L'ancienne alertait sur le seuil, sans dire ce qui le faisait passer |

@@ -5,8 +5,11 @@
 @media (min-width: 761px) { .corps { grid-column: 1 / -1; gap: 20px; } }
 @media (min-width: 901px) {
   .corps { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .annee { grid-column: 1 / -1; }
+  .annee, .placeAnnee { grid-column: 1 / -1; }
 }
+
+/* La place de « Ton année » pendant qu'elle arrive : la page ne s'allonge pas sous le regard. */
+.placeAnnee { min-height: 260px; }
 
 /* ---------- le chiffre ---------- */
 .ouvre { display: block; width: 100%; padding: 0; border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }

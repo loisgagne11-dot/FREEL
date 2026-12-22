@@ -1,5 +1,4 @@
 import { type ReactNode, useMemo } from 'react';
-import type { Faits } from '../../state/schema';
 import { activiteDeLAnnee } from '../../state/selecteurs.activite.annee';
 import { beneficeNetDeLAnnee, beneficeNetProjete, comparaisonAnPasse } from '../../state/selecteurs.analyse';
 import { type Depassement, depassementDuSeuil } from '../../state/selecteurs.depassement';
@@ -12,13 +11,6 @@ import { moisSeul } from './Tresorerie.lecture';
 import { Etat, Eur, Lien, type Ouvrir, Porte, Titre, leJour } from './Pilote.pieces';
 import st from './Pilote.corps.module.css';
 import p from './Pilote.pieces.module.css';
-
-/** Le bénéfice de l'année à ce jour, pour la ligne du téléphone : le même que la carte. */
-export function beneficeDeLAnnee(faits: Faits): { readonly montant: number; readonly apresImpot: boolean } | null {
-  const b = beneficeNetDeLAnnee(faits, new Date().getFullYear());
-  return b.statut === 'refuse' ? null
-    : { montant: b.valeur.composition.benefice, apresImpot: b.valeur.composition.impot !== null };
-}
 
 /**
  * « Ton année » : ce que tu gagnes, ce que tu encaisses, ce qu'il reste avant le

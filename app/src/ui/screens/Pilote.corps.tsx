@@ -1,9 +1,10 @@
 import { Suspense, lazy, useCallback, useMemo, useState } from 'react';
 import type { SujetATraiter } from '../../domain/calculs/aTraiter';
 import { dateDuJour } from '../../state/selecteurs';
+import type { Faits } from '../../state/schema';
+import { beneficeNetDeLAnnee } from '../../state/selecteurs.analyse';
 import { useFaits } from '../../state/store';
 import { useTelephone } from '../useTelephone';
-import { beneficeDeLAnnee, CarteAnnee } from './Pilote.annee';
 import { CarteCompte, EtatDuCompte, douzeMois } from './Pilote.compte';
 import { AFaire } from './Pilote.decisions';
 import { CarteFactureRecue } from './Pilote.factureRecue';
@@ -14,6 +15,16 @@ import p from './Pilote.pieces.module.css';
 
 /** Ce qui s'ouvre au clic : un détail à la fois, téléchargé au premier. */
 const Volet = lazy(() => import('./Pilote.volets').then((m) => ({ default: m.VoletDuPilote })));
+
+/** La dernière carte du bureau. Le téléphone n'en montre qu'une ligne : dans le même lot, il la téléchargeait pour rien. */
+const CarteAnnee = lazy(() => import('./Pilote.annee').then((m) => ({ default: m.CarteAnnee })));
+
+/** Le bénéfice de l'année à ce jour, pour la ligne du téléphone : le même que la carte. */
+function beneficeDeLAnnee(faits: Faits): { readonly montant: number; readonly apresImpot: boolean } | null {
+  const b = beneficeNetDeLAnnee(faits, new Date().getFullYear());
+  return b.statut === 'refuse' ? null
+    : { montant: b.valeur.composition.benefice, apresImpot: b.valeur.composition.impot !== null };
+}
 
 /**
  * La page du Pilote (décision 43, planche `pilote-un-montant.html`).
@@ -45,7 +56,7 @@ export function CorpsDuPilote({ sujets, onNombre }: {
           <>
             <CarteCompte aujourdhui={aujourdhui} onOuvrir={ouvrir} />
             <CarteSemaine aujourdhui={aujourdhui} onOuvrir={ouvrir} />
-            <CarteAnnee onOuvrir={ouvrir} />
+            <Suspense fallback={<div className={st.placeAnnee} />}><CarteAnnee onOuvrir={ouvrir} /></Suspense>
           </>
         )}
       </div>

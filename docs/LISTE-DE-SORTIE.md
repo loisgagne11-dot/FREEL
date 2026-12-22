@@ -61,6 +61,7 @@ Légende : ✅ fait · ◐ partiel · ⬜ pas fait.
 | 40 | La liste de fin d'année | ✅ répondu le 21/12, mot pour mot : « Yes add the checklist » (transmis par la session précédente), à la proposition de l'état de reprise : une liste visible en décembre — versement PER avant le 31/12 ; une facture de décembre encaissée en janvier compte pour l'année suivante et touche la marge sous le plafond ; CFE réglée ; options de l'année suivante et leurs dates. Lu comme : chaque ligne s'appuie sur une règle sourcée et s'abstient quand un fait manque ; aucune maquette ne la dessine, donc planche au propriétaire avant le code — **acceptée par lui le 21/12, « Coder la carte »** | Lot 80 |
 | 41 | Classer chaque mouvement du compte, et dire vrai sur la trésorerie | ◐ défauts corrigés au lot 81 (#430), versement et impôt aux lots 82 et 83 (#433, #434), règles et repas au lot 84 (#435) ; planche `mouvements.html` acceptée le 21/12, mot pour mot : « Construire la planche » ; demandé le 21/12, mot pour mot : « commentaire sur le graph remuneratino de l'analyse,j'ai le choix d'associer "mis de coté pour l'impot ou c'est un versement à moi (sous entendu, une forme de salaire que je me verse donc de l'argent pour moi). c'est pas bon, deja faudrait une allocation et rapprochement automatique de tout ça par rapport à mes provisions comme urssaf par exemple, identifier ou de demander de la faire une fois ce qui correspond a la RCpro, identifier ce qui ressemble a des depenses de restaurant où il faudra associer des photos, puis sur les versements que je me suis fait, je dois pouvoir dire que c'est un versement vers mon compte perso et une option qui dit que ce montant comprend le paiement d'impot (vu que je suis a l'iR je le paye via mon compte perso) et j'ai aussi des sorties à associer à des paiement de TVA. propose quelque chose d'intelligent pour gerer tout ça et afficher les bonnes valeurs sur l'etat de ma tresorerie. aussi, pour ce que je peux me verser ce mois-ci, ça doit repprésenter pour le mois en cours par rapport à une facture recue en retirant tout ce qu'il y a a mettre de coté par rapport à elle et sans prendre en compte les mois precedents. essaie de voir s'il y a d'autres coquilles ou inprecisions du genre et recolle tout ça augraph des depenses et rentrées mensuels. et je ne crois pas avoir un graph s curve qui me montre ce que j'ai prévu d'encaisser vs ce que j'ai vraiment encaissé ». Précisé dans la foulée, mot pour mot : « attention, combien je peux me verser ne correspond pas a la balance du mois mais à combien il y a d'argent à moi sur la facture que j'ai reçu ». Lu comme : **ta part sur chaque facture reçue** — le reçu, moins la TVA, les cotisations et l'impôt qu'elle ajoute au dû ; ni les dépenses du mois ni les versements déjà faits n'en sont retirés. **Passe avant l'Analyse en trois sections.** Une proposition est demandée : planche d'abord | Lots 81, 82 et suivants |
 | 42 | L'Analyse en trois onglets | ✅ validée le 22/12, mot pour mot : « sinon je valide le design tu peux coder ». Réponses des 21 et 22/12 : « anneau » ; « 3 onglets » ; « moyenne versable par mois » et « moyenne versée par mois » ; valeurs en k€ sur les graphes ; balance toujours chiffrée, cumul possible ; encaissé constant, réalisé en option ; des jours entiers ; les explications derrière un « i ». La ligne « Prévu et encaissé, en cumul » est retirée (« OUI »). **L'impôt du versable** : celui de l'année projetée au simulateur, les acomptes déjà payés pour cette année venant en moins du dû | Lot 85 |
+| 43 | Le Pilote, un seul montant à te verser | ✅ validée le 22/12, mot pour mot : « ok je valide en l'etat. tu peux coder et implementer ». Ses remarques, toutes dessinées : la page du téléphone tient sur un écran ; « à provisionner » ; la courbe à douze mois quitte le Pilote ; pas de redite de la Trésorerie ; un virement vers l'impôt compte comme prélevé ; la prévision dit si le seuil sera dépassé, et nomme la facture à décaler ; les pourcentages sous les barres ; « Générer le CRA » depuis la semaine. **Ferme la question du lot 82** : « Tu peux te verser jusqu'à » n'est plus au Pilote | Lot 87 |
 | 35 | Version banque de la Synthèse | ✅ demandée le 19/12 dans la conversation de l'audit de la Synthèse (dossier pour une banque) : « tu peux le faire toi-même ? », « mettre à jour mon appli directement ? ». Lu comme : coder la version banque d'après la maquette de l'audit, en PR à fusionner par le propriétaire (règle 6). Il demande aussi de s'inspirer d'une autre application de budget qu'il utilise : le panneau « Avant de l'envoyer » en reprend la liste « à traiter avant d'envoyer » ; le reste des idées est rangé dans l'audit, à dessiner avant tout code | Lot 72 |
 
 ## Dates officielles relevées (11/11/2026)
@@ -169,17 +170,15 @@ lot 43 (la banque passe sous Trésorerie au lot 51).
 #### État de reprise (22/12, minuit) — à lire en premier par la session qui reprend
 
 **La pile, à fusionner dans l'ordre** : #428, #429, #430 (prêtes, le
-propriétaire le sait) ; #433 (lot 82, brouillon : **attend la réponse du
-propriétaire** ci-dessous) ; #434 (lot 83) et #435 (lot 84), brouillons empilés
-sur elle : ils sortent ensemble, CI vert, après la réponse et une relecture du
+propriétaire le sait) ; #433 (lot 82, brouillon : question close
+ci-dessous) ; #434 (lot 83) et #435 (lot 84), brouillons empilés
+sur elle : ils sortent ensemble, CI vert, après une relecture du
 conseiller. Plus rien ne se pousse sur `-lot79`, `-lot80` ni `-lot81`.
 
-**Question posée au propriétaire, sans réponse** : le Pilote écrit « Tu peux te
-verser jusqu'à 5 750 € ce mois-ci » juste au-dessus de « À toi sur la facture
-reçue » — deux montants pour le même mois. Proposé : « Tout ton compte permet
-jusqu'à 5 750 €, en gardant ta trésorerie de sécurité de 8 000 € »
-(`Pilote.heros.tsx`). Sa réponse se code sur `-lot82`, se reporte sur les
-branches au-dessus, et libère #433. Elle lui est déjà posée : ne pas la reposer.
+**Question close le 22/12** : les deux montants du même mois au Pilote (« Tu peux
+te verser jusqu'à… » au-dessus de « À toi sur la facture reçue »). La planche
+validée (décision 43, lot 87) n'en garde qu'un. #433 n'attend plus de réponse :
+sa carte est remplacée par #436, qui se fusionne en dernier.
 
 **Reçu du propriétaire le 21/12** : « Construire la planche »
 (`mouvements.html`, telle que dessinée). Les captures du lot 84 lui ont été
@@ -227,6 +226,19 @@ parallèle s'écrasent (`dist` est commun) : `capturer-app.mjs` se lance un à l
 fois. Une vue à `scene` se demande sans `--jeu`. Une ligne du relevé change de
 composant quand on y répond : un test la reprend par son libellé.
 
+### Lot 87 — Le Pilote, un seul montant à te verser (décision 43, #436)
+
+| Ligne | État |
+|---|---|
+| **À toi sur la facture reçue**, l'impôt au taux moyen du simulateur ; **encore versable**, plafonné par le compte | ✅ testé, muté |
+| **Impôt à provisionner** : la part de l'année moins le déjà prélevé | ✅ testé, muté |
+| **Le seuil de CA si la prévision se réalise** : dépassement, mois, factures et journées à décaler | ✅ testé, muté |
+| **À faire** : une ligne par sujet, l'explication derrière un « i », « Avant le 31 décembre » en volet | ✅ testé |
+| **Générer le CRA d'un mois** depuis « Cette semaine » | ✅ testé |
+| **Au téléphone, une page d'environ un écran** (964 px pour 844, contre 2 240) ; le reste au clic | ✅ capture |
+| Vu et laissé : à l'euro près, la page écrit 901 € d'avoir et 1 021 € encore versables quand la planche écrivait 900 € et 1 022 € (arrondis de la planche) | décidé |
+| Le montant s'abstient quand le foyer fiscal manque : il ne compte pas l'impôt pour zéro | ✅ testé |
+
 ### Lot 85 — L'Analyse en trois onglets (décision 42, #431)
 
 | Ligne | État |
@@ -236,7 +248,7 @@ composant quand on y répond : un test la reprend par son libellé.
 | **Entrées et sorties par nature, et la balance**, par mois ou cumulée | ✅ testé |
 | **Le CA** : encaissé constant, réalisé en option, cumul, k€ sur les barres | ✅ testé |
 | **Les jours à travailler, entiers** | ✅ testé |
-| Vu et laissé : « À toi sur la facture reçue » (lot 82) compte l'impôt que la facture AJOUTE, le versable l'impôt moyen de l'année. Deux questions, deux nombres : à rapprocher sur la planche du Pilote | ◻ |
+| Vu et laissé : « À toi sur la facture reçue » (lot 82) compte l'impôt que la facture AJOUTE, le versable l'impôt moyen de l'année. Deux questions, deux nombres : rapprochés au lot 87, les deux au taux moyen | ✅ |
 | Vu et laissé : un mois à venir sans facture attendue s'abstient ; il ne se projette pas | ◻ |
 
 ### Lot 84, ce qui est fait (#435)

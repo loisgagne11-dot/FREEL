@@ -2267,3 +2267,15 @@ Notes pour le prochain contrôleur : la scène `tvaFixee` (et `declarerRefus`) t
 | Ce que tu te verses | Versable et versé en k€, le dépassement hachuré et chiffré ; entrées et sorties par nature, la balance en courbe et en chiffres | idem, et `mouvements.html`, 4 |
 | Tes journées | L'encaissé toujours, le réalisé d'un bouton, le cumul d'un autre ; cinq lignes à droite | idem |
 | Volet « CA du mois, prévu » | La carte repliable « gardée hors maquette » (lot 50) trouve sa place : le prévu en tête, le retenu en face | idem |
+
+## 22/12 — Lot 87, le Pilote, un seul montant à te verser
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Pilote, bureau | Cinq cartes : à toi sur la facture reçue et À faire en tête, puis Ton compte et Cette semaine, puis Ton année sur toute la largeur. Le tenable et « tu peux te verser jusqu'à » ne sont plus en tête ; la courbe à douze mois part (elle est à la Trésorerie) | `pilote-un-montant.html` ; écart : 1 € d'arrondi sur l'avoir et l'encore versable |
+| Pilote, 390 px | Une page d'environ un écran : le montant, les deux sujets les plus urgents, trois lignes qui s'ouvrent. La Synthèse passe de l'en-tête à « Ton année » | idem ; écart voulu, pour la longueur demandée |
+| Pilote › Avant le 31 décembre | Une ligne d'« À faire », la liste dans un volet | idem |
+| Pilote › Ton année | Trois cases qui s'ouvrent ; la barre du seuil porte ses pourcentages et dit si la prévision dépasse | idem |
+| Activité › compte rendu | S'ouvre sur le mois demandé par l'adresse | — |
+
+Captures Calme et Nuit, 1 440 et 390 px, relues ; scènes : compte trop bas, dépassement, plusieurs factures, fin d'année.

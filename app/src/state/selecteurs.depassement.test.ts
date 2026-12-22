@@ -34,6 +34,15 @@ describe('ce qui fait dépasser le seuil de chiffre d’affaires', () => {
     expect(d?.projeteSans).toBeLessThanOrEqual(83_600);
   });
 
+  // Rien n'est encore parti chez le client : c'est le plus simple à décaler.
+  it('retire les journées à facturer d’abord, et ne nomme aucune facture si elles suffisent', () => {
+    const f = avec(attendue('2026-012', 3_000, '2026-12-31'));
+    const p = plafondDeLAnnee(f, LE_30);
+    if (p.statut === 'refuse') throw new Error(p.motif);
+    const d = depassementDuSeuil(f, { ...p.valeur, attenduPlanning: euros(4_000), projete: euros(p.valeur.projete + 4_000) }, LE_30);
+    expect(d).toMatchObject({ montant: 3_080, journees: 4_000, factures: [], projeteSans: 82_680 });
+  });
+
   // Attendue en janvier, elle compte pour 2027 : c'est tout l'intérêt de décaler.
   it('une facture payée en janvier ne fait pas dépasser 2026', () => {
     expect(lire(avec(attendue('2026-012', 6_320, '2027-01-05')))).toBeNull();
