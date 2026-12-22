@@ -1,0 +1,138 @@
+/* La page du Pilote — mesures de `docs/design/direction/pilote-un-montant.html`. */
+
+.corps { display: grid; gap: 16px; min-width: 0; }
+.corps > * { min-width: 0; }
+@media (min-width: 761px) { .corps { grid-column: 1 / -1; gap: 20px; } }
+@media (min-width: 901px) {
+  .corps { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .annee { grid-column: 1 / -1; }
+}
+
+/* ---------- le chiffre ---------- */
+.ouvre { display: block; width: 100%; padding: 0; border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.ouvre:hover { background: var(--tint-2); }
+.grand {
+  display: block; margin: 4px 0 0; font-size: 52px; line-height: 1; font-weight: 700; letter-spacing: -0.045em;
+  color: var(--green); white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.devise { font-size: 0.48em; font-weight: 600; letter-spacing: -0.02em; }
+.prevu { color: var(--muted); }
+.prevu em { margin-right: 8px; font-size: 0.6em; font-style: normal; font-weight: 500; }
+.sur { display: block; margin: 6px 0 12px; font-size: 15px; line-height: 1.5; color: var(--muted); }
+.sur i { font-style: normal; font-size: 18px; color: var(--muted-2); }
+.pastille { margin: 14px 0 0; font-size: 14px; }
+.soustraction { margin-top: 14px; }
+.aLaisser { margin: 0 0 14px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.reste { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.reste + .aLaisser { margin: 10px 0 0; }
+.reste > span { font-size: 13.5px; color: var(--muted); }
+.reste > span > b { display: block; font-family: var(--mono); font-size: 20px; font-weight: 600; letter-spacing: -0.02em; color: var(--text); }
+.verser, .secondaire {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; padding: 0 22px; border-radius: 999px;
+  border: 1.5px solid var(--green); background: none; color: var(--green); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer;
+}
+.secondaire { border: 1px solid var(--line-2); color: var(--text); margin-bottom: 16px; }
+.pleine { display: flex; }
+.pleine.fin { margin: 14px 0 0; }
+.verser:hover, .secondaire:hover { background: var(--tint-2); }
+.horsEcran { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- à faire ---------- */
+.aFaire { flex: 1 1 auto; display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.sujet {
+  flex: 1 1 auto; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px;
+  padding: 10px 0; border-top: 1px solid var(--line);
+}
+.sujetTexte { min-width: 0; }
+.sujetTitre { display: flex; flex-wrap: wrap; align-items: center; min-height: 28px; font-weight: 600; color: var(--text); }
+.sujetTitre [role='note'] { font-weight: 400; font-size: 14px; }
+.sujetEtat { display: block; font-size: 13.5px; line-height: 1.45; color: var(--muted); }
+.geste {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border-radius: 999px;
+  border: 1px solid var(--line-2); background: none; color: var(--text); font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; text-decoration: none; cursor: pointer;
+}
+.geste:hover { background: var(--tint-2); }
+.rien { margin: 4px 0 0; font-size: 14.5px; color: var(--muted); }
+.repli { border-top: 1px solid var(--line); }
+.repli > summary { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 600; color: var(--muted); }
+.court {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 7px 0; border: 0; border-top: 1px solid var(--line);
+  background: none; color: var(--text); font: inherit; text-align: left; text-decoration: none; cursor: pointer;
+}
+.court > span:first-child { flex: 1 1 auto; min-width: 0; font-weight: 600; line-height: 1.3; }
+.court small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--muted); }
+.court > b { font-size: 14px; font-weight: 600; color: var(--green); }
+.court > i { font-style: normal; font-size: 18px; color: var(--muted-2); }
+
+/* ---------- ton compte ---------- */
+.duo { display: flex; justify-content: space-between; gap: 12px; margin: 2px 0 12px; border-radius: 12px; color: var(--muted); font-size: 13.5px; text-decoration: none; }
+.duo:hover { background: var(--tint-2); }
+.duo > span:last-child { text-align: right; }
+.duo b, .case > b {
+  display: block; margin-top: 2px; font-family: var(--mono); font-size: 23px; line-height: 1.2; font-weight: 600; letter-spacing: -0.03em; white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.duo > span:last-child b, .case > b:not([class]) { color: var(--text); }
+.sous { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; margin: 10px 0 14px; font-size: 13.5px; color: var(--muted); }
+
+/* En ligne dans la phrase : la cible s'étend au-delà du texte sans l'écarter. */
+.aJour { display: inline-block; margin: -12px 0; padding: 12px 0; color: var(--green); font-weight: 600; text-decoration: none; }
+.aJour:hover { text-decoration: underline; }
+
+/* ---------- cette semaine ---------- */
+.semaine { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 4px 0 18px; padding: 0; list-style: none; }
+.semaine li { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.jour { margin-bottom: 2px; font-family: var(--mono); font-size: 12px; white-space: nowrap; color: var(--muted-2); }
+.aujourdhui .jour { color: var(--text); font-weight: 600; }
+.passe { opacity: 0.55; }
+.place {
+  flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 52px; min-width: 0; padding: 6px 4px;
+  border-radius: 12px; font-size: 12.5px; font-weight: 600; line-height: 1.2; text-align: center;
+}
+/* Trois lignes, puis l'ellipse : le nom entier est au survol et dans le planning. */
+.place b { max-width: 100%; font-weight: 600; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.place small { font-size: 12px; font-weight: 500; }
+.aujourdhui .place { outline: 2px solid var(--green); }
+.k1 { background: var(--k1); color: var(--k1t); }
+.k2 { background: var(--k2); color: var(--k2t); }
+.k3 { background: var(--k3); color: var(--k3t); }
+.vide { font-weight: 500; color: var(--muted); background: repeating-linear-gradient(135deg, var(--tint-2) 0 6px, transparent 6px 12px); border: 1px solid var(--line); }
+.points { display: inline-flex; gap: 4px; margin-right: 10px; vertical-align: 1px; }
+.points i { width: 9px; height: 9px; border: 1.5px solid var(--muted-2); border-radius: 50%; }
+.points .fait { background: var(--green); border-color: var(--green); }
+
+/* ---------- ton année ---------- */
+.trois { display: grid; grid-template-columns: minmax(0, 1fr); }
+/* En colonne : un bouton plus haut que son contenu le centre, et les trois chiffres ne s'alignaient plus. */
+.case { display: flex; flex-direction: column; justify-content: flex-start; min-width: 0; padding: 12px 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.case:hover { background: var(--tint-2); }
+.nomCase { display: block; font-size: 13.5px; color: var(--muted); }
+.case small { display: block; margin-top: 6px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.barreSeuil { height: 8px; margin: 8px 0 6px; }
+.partsSeuil { display: flex; gap: 14px; margin-bottom: 4px; }
+.partsSeuil b { font-weight: 600; color: var(--text); }
+.depasse { margin-top: 14px; }
+
+@media (min-width: 761px) {
+  .grand { font-size: 76px; }
+  .duo b, .case > b { font-size: 26px; }
+  .semaine { gap: 8px; }
+  .place { font-size: 13px; padding: 6px; }
+  .verser { width: 100%; margin-top: auto; }
+  .trois { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .case { padding: 0 24px; border-top: 0; }
+  .case + .case { border-left: 1px solid var(--line); }
+  .case:first-child { padding-left: 0; }
+  .case:last-child { padding-right: 0; }
+}
+/* 76 px demandent 420 px de carte : deux colonnes serrées n'en ont pas autant. */
+@media (min-width: 901px) and (max-width: 1180px) { .grand { font-size: 60px; } }
+
+.ouvre:focus-visible, .verser:focus-visible, .secondaire:focus-visible, .geste:focus-visible, .court:focus-visible,
+.duo:focus-visible, .case:focus-visible, .repli > summary:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+@media print { .verser, .secondaire, .geste { display: none; } }
+
+/* ---------- volets ---------- */
+.volet { min-width: 0; }
+.retour { display: inline-flex; align-items: center; min-height: 44px; margin: -8px 0 4px; padding: 0; border: 0; background: none; color: var(--green); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.retour:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 8px; }

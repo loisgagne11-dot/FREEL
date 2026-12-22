@@ -231,6 +231,7 @@ function sujetDeLObligation(o: Obligation, aujourdhui: DateISO): EntreeATraiter[
     date,
     gravite,
     ecran: 'obligations',
+    ...(o.montant === null || o.montant.statut === 'refuse' ? {} : { montant: o.montant.valeur }),
     action: actionDe(o),
     // Le jour qui manque se dit : « indique ton nom », « fin mai ».
     contexte: etape.limite.statut === 'refuse' ? `${etape.limite.motif} ${o.detail}`.trim() : o.detail,

@@ -191,6 +191,8 @@ export interface EntreeATraiter {
     readonly action?: string;
     /** Ce qui rend la date urgente, quand elle ne parle pas d'elle-même. */
     readonly contexte?: string;
+    /** Ce qui est à payer, quand c'est connu : jamais zéro à sa place. */
+    readonly montant?: Euros;
     /**
      * Aucun fait ne dit l'obligation remplie (facturation électronique) : sa
      * date passée, elle est « en vigueur », pas « en retard » — l'application
@@ -511,7 +513,8 @@ export function sujetsATraiter(
         enVigueur: ech.sansSuivi === true && jours !== null && jours < 0,
         intitule: ech.intitule,
         contexte: ech.contexte ?? null,
-        action: ech.action ?? null
+        action: ech.action ?? null,
+        ...(ech.montant === undefined ? {} : { montant: ech.montant })
       }
     });
   }

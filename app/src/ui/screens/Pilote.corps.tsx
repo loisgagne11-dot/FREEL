@@ -1,0 +1,82 @@
+import { Suspense, lazy, useCallback, useMemo, useState } from 'react';
+import type { SujetATraiter } from '../../domain/calculs/aTraiter';
+import { dateDuJour } from '../../state/selecteurs';
+import { useFaits } from '../../state/store';
+import { useTelephone } from '../useTelephone';
+import { beneficeDeLAnnee, CarteAnnee } from './Pilote.annee';
+import { CarteCompte, EtatDuCompte, douzeMois } from './Pilote.compte';
+import { AFaire } from './Pilote.decisions';
+import { CarteFactureRecue } from './Pilote.factureRecue';
+import { type CleVolet, Etat, Eur, type Ouvrir, Porte } from './Pilote.pieces';
+import { CarteSemaine, semaineEnBref } from './Pilote.semaine';
+import st from './Pilote.corps.module.css';
+import p from './Pilote.pieces.module.css';
+
+/** Ce qui s'ouvre au clic : un détail à la fois, téléchargé au premier. */
+const Volet = lazy(() => import('./Pilote.volets').then((m) => ({ default: m.VoletDuPilote })));
+
+/**
+ * La page du Pilote (décision 43, planche `pilote-un-montant.html`).
+ *
+ * Au bureau : le montant à te verser à côté de ce qui est à faire, puis le
+ * compte et la semaine, puis l'année. Au téléphone, un seul écran : « c'est trop
+ * long comme page » (propriétaire, 22/12, devant 2 240 px). Le montant, les deux
+ * lignes les plus urgentes, puis une ligne par sujet — les mêmes cartes qu'au
+ * bureau s'ouvrent au clic, rien n'est retiré.
+ */
+export function CorpsDuPilote({ sujets, onNombre }: {
+  readonly sujets: readonly SujetATraiter[] | null;
+  readonly onNombre: (nombre: number | null) => void;
+}) {
+  const aujourdhui = dateDuJour();
+  const telephone = useTelephone();
+  /* Une pile : au téléphone, « Ton compte » ouvre l'impôt, et l'on revient à lui. */
+  const [pile, setPile] = useState<readonly CleVolet[]>([]);
+  const ouvrir = useCallback<Ouvrir>((cle) => setPile((a) => [...a, cle]), []);
+  const fermer = useCallback(() => setPile([]), []);
+  const revenir = useCallback(() => setPile((a) => a.slice(0, -1)), []);
+  const cle = pile[pile.length - 1];
+  return (
+    <>
+      <div className={st.corps}>
+        <CarteFactureRecue aujourdhui={aujourdhui} onOuvrir={ouvrir} />
+        <AFaire sujets={sujets} aujourdhui={aujourdhui} onOuvrir={ouvrir} onNombre={onNombre} />
+        {telephone ? <EnTroisLignes sujets={sujets} onOuvrir={ouvrir} /> : (
+          <>
+            <CarteCompte aujourdhui={aujourdhui} onOuvrir={ouvrir} />
+            <CarteSemaine aujourdhui={aujourdhui} onOuvrir={ouvrir} />
+            <CarteAnnee onOuvrir={ouvrir} />
+          </>
+        )}
+      </div>
+      {cle !== undefined && (
+        <Suspense fallback={null}>
+          <Volet cle={cle} depuis={pile[pile.length - 2] ?? null} sujets={sujets}
+            onOuvrir={ouvrir} onRevenir={revenir} onFermer={fermer} />
+        </Suspense>
+      )}
+    </>
+  );
+}
+
+function EnTroisLignes({ sujets, onOuvrir }: { readonly sujets: readonly SujetATraiter[] | null; readonly onOuvrir: Ouvrir }) {
+  const faits = useFaits((e) => e.faits);
+  const t = useMemo(() => douzeMois(faits), [faits]);
+  const semaine = useMemo(() => semaineEnBref(faits, dateDuJour()), [faits]);
+  const benefice = useMemo(() => beneficeDeLAnnee(faits), [faits]);
+  // Le sujet du plafond n'est plus dans « À faire » : son alerte se lit ici.
+  const seuil = sujets?.find((s) => s.id === 'plafond-micro');
+  return (
+    <section className={`${p.carte} ${p.serree}`} aria-label="Compte, semaine et année">
+      <Porte nom="Ton compte" note={<EtatDuCompte t={t} />} valeur={<Eur m={t.tresorerie.dispo} />} onOuvrir={() => onOuvrir('compte')} />
+      <Porte nom={semaine.titre} note={semaine.note} valeur={semaine.valeur} onOuvrir={() => onOuvrir('semaine')} />
+      <Porte nom="Ton année" valeur={benefice === null ? '—' : <Eur m={benefice.montant} />} onOuvrir={() => onOuvrir('annee')}
+        note={(
+          <>
+            {benefice === null ? 'aucune activité' : benefice.apresImpot ? 'après impôt' : 'avant impôt'}
+            {seuil !== undefined && <> · <Etat ton={seuil.gravite === 'retard' ? 'mauvais' : 'attention'}>{seuil.gravite === 'retard' ? 'seuil de CA dépassé' : 'seuil de CA proche'}</Etat></>}
+          </>
+        )} />
+    </section>
+  );
+}

@@ -687,6 +687,8 @@ export interface PlafondDeLAnnee {
   readonly attenduFactures: Euros;
   readonly attenduPlanning: Euros;
   readonly projete: Euros;
+  /** Le mois où l'attendu fait passer le plafond ; `null` s'il ne passe pas, ou s'il est déjà passé. */
+  readonly depasseEn: Mois | null;
   readonly joursFacturables: Resolution<number>;
   readonly joursAPoser: Resolution<number>;
   /** Le tarif par lequel les jours se comptent : la moyenne des missions signées de l'année. */
@@ -749,6 +751,7 @@ export function plafondDeLAnnee(
       attenduFactures: s.attenduFactures,
       attenduPlanning: s.attenduPlanning,
       projete: s.projete,
+      depasseEn: auDessus && ligne.parLePipeline.statut === 'prevu' ? ligne.parLePipeline.mois : null,
       joursFacturables: ligne.joursFacturables,
       joursAPoser: ligne.joursAPoser,
       tarifMoyen: (() => { const t = tarifDuCompte(s); return t === null ? null : euros(Math.round(t.valeur)); })(),
@@ -786,7 +789,7 @@ function plafondDUnExerciceClos(faits: Faits, annee: number): Resolution<Plafond
     ...ici.plafond,
     valeur: {
       annee, plafond: ici.plafond.valeur, encaisse: ici.encaisse,
-      attenduFactures: euros(0), attenduPlanning: euros(0), projete: ici.encaisse,
+      attenduFactures: euros(0), attenduPlanning: euros(0), projete: ici.encaisse, depasseEn: null,
       joursFacturables: clos, joursAPoser: clos, tarifMoyen: null, anneePrecedente, alerte
     }
   };
