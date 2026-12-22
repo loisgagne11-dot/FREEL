@@ -152,3 +152,19 @@ describe('décote', () => {
     expect(declaree.bareme).toBe(1800);
   });
 });
+
+/*
+ * LE TAUX EFFECTIF. Les 2,2 % étaient mis en face du seul surcroît, comme si
+ * les autres revenus restaient imposés au taux qu'ils auraient seuls : le gain
+ * annoncé était de 8 676 € là où il est de 5 347 €.
+ */
+describe('avec le versement libératoire, les autres revenus sont imposés au taux effectif', () => {
+  it('5 938 € contre 11 285 €, pour 79 680 € et 31 000 € de salaire', () => {
+    const r = comparerRegimes(euros(79680), mois('2026-12'), 'BNC', { parts: 2, autresRevenus: euros(31000), impositionCommune: true });
+    if (r.statut === 'refuse') throw new Error(r.motif);
+    const v = r.valeur;
+    expect([v.versementLiberatoire, v.autresRevenusAvecVersement, v.foyerAvecVersement, v.foyerAuBareme].map(Math.round))
+      .toEqual([1753, 4185, 5938, 11285]);
+    expect(Math.round(v.ecart)).toBe(-5347);
+  });
+});

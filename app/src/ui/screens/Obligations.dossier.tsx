@@ -843,7 +843,7 @@ function DossierCfe({ obligation: o, aujourdhui, onSaisir }: ProprietesDossier) 
           >
             Saisir l’avis
           </button>
-          <a className={styles.lienVert} href="#/simulateurs">L’estimer</a>
+          <a className={styles.lienVert} href="#/simulateurs/cfe">L’estimer</a>
         </div>
       )}
     </>
