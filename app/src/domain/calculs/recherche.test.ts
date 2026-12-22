@@ -60,6 +60,11 @@ describe('recherche — le début d’un mot passe avant le milieu', () => {
     expect(rechercher(index, 'client')).toHaveLength(MAX_PAR_NATURE);
   });
 
+  it('mène un client à sa fiche, pas à la liste', () => {
+    const [c] = construireIndex(sources({ clients: [{ id: 'c 1', nom: 'Agence Démo' }] }));
+    expect(c?.href).toBe('#/factures/clients-c%201');
+  });
+
   it('range les groupes factures, clients, missions, dépenses', () => {
     const index = construireIndex(sources({
       depenses: [{ id: 'd', libelle: 'Démo matériel', fournisseur: '', montantTtc: 10 }],

@@ -38,6 +38,7 @@ Donc : **les couleurs ne changent pas, le dessin change.**
 | `direction/simulateurs-un-a-la-fois.html` | Simulateurs, bureau et 390 px : un bouton par simulateur, un seul affiché ; l’impôt prérempli d’après la prévision, puis les tranches et la somme finale ; le versement libératoire répond oui ou non. **Validée par le propriétaire le 22/12**, codée au lot 93 (écarts dans `AUDIT-REDESIGN-V1.11.md`) | `simulateurs-un-a-la-fois-calme.png` |
 | `direction/analyse-prevu-paye.html` | Activité › Analyse, « Ce qu’il te reste » : la carte « Impôts et cotisations », prévu, payé et ce qui cloche, au bureau et à 390 px. **Validée le 22/12**, codée au lot 91 | — |
 | `direction/analyse-prevu-encaisse.html` | Activité › Analyse, « Tes journées » : le prévu en face de l’encaissé, et les causes de l’écart. **Soumise le 22/12, pas encore validée** | — |
+| (images de la planche, hors dépôt) | Factures › Clients : la liste et la fiche, au bureau et à 390 px. **Validée le 22/12**, codée au lot 96 ; `node scripts/capturer-app.mjs --ecran=factures-clients` la rend | — |
 
 Chaque maquette s'ouvre seule dans un navigateur ; `?mode=nuit` (ou `sombre`,
 `clair`) change de thème. `direction/calme.css` **fait foi pour les mesures** :

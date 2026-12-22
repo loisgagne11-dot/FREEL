@@ -1959,3 +1959,16 @@ Relevé sur le jeu d'essai au 30/11/2026 (siège à Paris pour la CFE).
 | CFE de l'année | Après recopie de l'avis | ≈ 77 € : 421 € × 17,83 %, plus 3 % de gestion | `estimerCfe`, `montantCfe` |
 | Chiffre d'affaires de référence de la CFE | N−2 tel quel | 36 800 € : 27 600 € en 9 mois, ramenés à 12 | `caDeReferenceCfe` |
 | CFE de l'an passé, de l'avis, de l'an prochain | L'avis | 0 €, 214 €, ≈ 79 € | `estimerCfe`, les échéances |
+
+## Lot 96 — La page Clients (22/12)
+
+Relevé sur le jeu d'essai au 15/12, année 2026.
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| Facturé de l'année, HT | Absent | **77 160 €**, dont 72 960 € (95 %, 11 factures) et 4 200 € (5 %, 2 factures) | `vueClients` |
+| Il te doit | HT seul, avoirs et brouillons compris | 7 200 € HT, 8 640 € TTC, attendus le 31 décembre ; 1 800 € et 2 160 € | `vueClients`, statuts de `suivre` |
+| Il paie en | 31 j, 99 j au pire (un avoir compté) | **27 jours, 31 au plus long** ; 26 et 26 pour l'autre | `delaisParClient`, corrigé |
+| Date probable de paiement | Absent | 26 décembre ; 6 janvier 2027 | émission + délai habituel |
+| Jours pour payer, facture par facture | Absent | 12 barres (10 au téléphone) face à la date prévue | mêmes factures que la médiane (test) |
+| TVA à ta charge, par client | Facture par facture | 2 000 € sur 2 factures | `tvaDueNonPortee`, `partsDe` |

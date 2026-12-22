@@ -6,7 +6,10 @@
 .entete > header { min-height: 46px; align-items: center; }
 
 .vues > * { display: flex; width: 100%; }
-.vues button { flex: 1 1 auto; min-height: 44px; padding: 0 6px; white-space: nowrap; }
+/* `[role]` : sans lui, le retrait de 16 px du sélecteur l'emportait. Un libellé
+   peut passer sur deux lignes : la rangée tenait ici et débordait de 4 px à la
+   police de la machine d'intégration (voir `Onglets.module.css`). */
+.vues button[role] { flex: 1 1 auto; min-height: 44px; padding: 4px 6px; line-height: 1.2; }
 
 .carte {
   display: grid; grid-template-columns: minmax(0, 1fr); padding: 16px;

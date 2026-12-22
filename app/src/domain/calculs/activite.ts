@@ -286,6 +286,10 @@ export function planDeCharge(
    ───────────────────────────────────────────────────────────────────────── */
 
 export interface RecettePayee {
+  /** Son identifiant : c'est lui que nomme l'avoir qui l'annule. */
+  readonly id?: string;
+  /** L'écriture qu'elle annule, quand c'est un avoir. */
+  readonly annuleEcriture?: string | null;
   readonly clientNom: string;
   readonly montant: Euros;
   readonly emiseLe: DateISO | null;
@@ -305,7 +309,7 @@ export interface DelaiClient {
    */
   readonly delaiMedian: number | null;
   readonly delaiMaximum: number | null;
-  /** Montant émis mais pas encore encaissé. */
+  /** Montant émis mais pas encore encaissé, HT — ni brouillon, ni avoir, ni facture annulée. */
   readonly enAttente: Euros;
   /** Factures émises depuis plus longtemps que le délai médian observé. */
   readonly enRetard: number;
@@ -326,13 +330,23 @@ function mediane(valeurs: readonly number[]): number | null {
  * Le délai contractuel est une intention ; celui-ci est un constat. L'écart
  * entre les deux est ce qui décide s'il faut relancer, demander un acompte, ou
  * cesser de travailler avec quelqu'un.
+ *
+ * UN AVOIR N'EST PAS UN PAIEMENT. Sa date « encaissée » est celle d'un
+ * remboursement : comptée comme un règlement, elle donnait à un client du jeu
+ * d'essai « 31 j, 99 j au pire » quand il paie en 27 jours, 31 au pire. Une
+ * facture annulée n'est plus due non plus ; réglée avant de l'être, elle dit
+ * encore en combien de temps le client a payé. Un brouillon n'a rien demandé à
+ * personne.
  */
 export function delaisParClient(
   recettes: readonly RecettePayee[],
   aujourdhui: DateISO
 ): readonly DelaiClient[] {
+  const annulees = new Set(recettes.map((r) => r.annuleEcriture)
+    .filter((id): id is string => typeof id === 'string'));
   const parClient = new Map<string, RecettePayee[]>();
   for (const r of recettes) {
+    if (typeof r.annuleEcriture === 'string') continue;
     const nom = r.clientNom || 'Client non renseigné';
     const liste = parClient.get(nom);
     if (liste) liste.push(r); else parClient.set(nom, [r]);
@@ -348,7 +362,8 @@ export function delaisParClient(
       .filter((d) => d >= 0);
 
     const delaiMedian = mediane(delais);
-    const attente = liste.filter((r) => r.encaisseeLe === null);
+    const attente = liste.filter((r) => r.emiseLe !== null && r.encaisseeLe === null
+      && !(r.id !== undefined && annulees.has(r.id)));
 
     resultat.push({
       clientNom,

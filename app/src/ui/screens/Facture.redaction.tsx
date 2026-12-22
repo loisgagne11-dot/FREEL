@@ -72,7 +72,7 @@ const ligneVide = (): LigneFacture => ({
  * recettes) n'était pas trouvable.
  */
 export function NouvelleFacture(
-  { onListe, depuisBrouillon = null, brouillonEnregistre = null }: {
+  { onListe, depuisBrouillon = null, brouillonEnregistre = null, pourClient = '' }: {
     readonly onListe: () => void;
     /** L'identifiant d'un brouillon ENREGISTRÉ à reprendre (lot 29). */
     readonly brouillonEnregistre?: string | null;
@@ -82,6 +82,8 @@ export function NouvelleFacture(
      * vierge — c'est ici qu'il se choisit, avant d'émettre.
      */
     readonly depuisBrouillon?: DesignationBrouillon | null;
+    /** Le client d'une facture vierge ouverte depuis sa fiche. */
+    readonly pourClient?: string;
   }
 ) {
   const faits = useFaits((e) => e.faits);
@@ -110,7 +112,7 @@ export function NouvelleFacture(
   /** L'identifiant sous lequel « Enregistrer » et « Émettre » écrivent : nul tant que rien n'est gardé. */
   const [idBrouillon, setIdBrouillon] = useState<string | null>(() => enregistre?.id ?? null);
   const [garde, setGarde] = useState<string | null>(null);
-  const [clientNom, setClientNom] = useState(() => enregistre?.clientNom ?? repris?.clientNom ?? '');
+  const [clientNom, setClientNom] = useState(() => enregistre?.clientNom ?? repris?.clientNom ?? pourClient);
   const [emiseLe, setEmiseLe] = useState<string>(() => dateDuJour());
   /*
    * La référence de commande (lot 46) : celle du brouillon gardé, sinon celle
