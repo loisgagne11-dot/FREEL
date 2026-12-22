@@ -23,7 +23,7 @@ import { reporterAuJourOuvre } from '../calculs/calendrier.ouvres';
  *   impots.gouv.fr, « PART 25/09/2026 Impôt sur le revenu-prélèvements
  *     sociaux : date de prélèvement » ;
  *   economie.gouv.fr, « Impôt : vos échéances du mois » (avis tardifs).
- *   Relevé le 11/11/2026 (liste de sortie, dates officielles).
+ *   Relevé le 11/11/2026, relu le 22/12/2026 (liste de sortie, dates officielles).
  *
  * ─────────────────────────────────────────────────────────────────────────
  * POURQUOI LE CAS DU PROPRIÉTAIRE PASSE PAR ICI
@@ -44,18 +44,20 @@ export const SEUIL_ETALEMENT_SOLDE = euros(300);
 /**
  * Les dates PUBLIÉES par l'administration, année par année.
  *
- * Elles ne suivent pas une règle simple — le 25 novembre 2026 était un jour
- * ouvré, le prélèvement a eu lieu le 26 : on ne les calcule pas, on les lit.
+ * On ne les calcule pas, on les lit : une année peut s'écarter du 25. Novembre
+ * 2026 se lisait ici le 26 ; impots.gouv.fr (« Le montant de mon impôt est
+ * supérieur à 300 € ») et service-public.fr (A16659), relus le 22/12/2026,
+ * disent le 25.
  */
 const DATES_PUBLIEES: Readonly<Record<number, { readonly normal: readonly string[]; readonly tardif: readonly string[] }>> = {
   2026: {
-    normal: ['2026-09-25', '2026-10-26', '2026-11-26', '2026-12-28'],
+    normal: ['2026-09-25', '2026-10-26', '2026-11-25', '2026-12-28'],
     tardif: ['2026-11-25', '2026-12-28']
   }
 };
 
 const SOURCE = 'impots.gouv.fr — paiement du solde de l’impôt sur le revenu (au-delà de 300 €, quatre prélèvements de septembre à décembre)';
-const VERIFIE_LE = dateISO('2026-11-11');
+const VERIFIE_LE = dateISO('2026-12-22');
 
 /**
  * Une date approchée pour une année non relevée : le 25 du mois, ou le jour

@@ -1249,6 +1249,23 @@ Aucune fonction retirée. Chaque réglage des neuf anciennes sections a été po
 | Compte effacé, illisible, revenu en arrière | 🆕 | Une carte « À choisir » ; rien ne part tout seul, comme avant |
 | Ce qui reste à régler | 🆕 | « À régler » |
 
+## 22/12 — Lot 93 : Obligations en trois vues
+
+Vérifié fonction par fonction avant de coder, à la demande du propriétaire.
+
+| Fonction | État | Note |
+|---|---|---|
+| Déclarer, payer, corriger, supprimer, repasser à payer, annuler, dire non concerné, régler l'ancien | 🟢 gardé | Tous dans le dossier, repris un à un par `Obligations.gestes.test.tsx` |
+| Calendrier d'une année | 🔄 | La roadmap ; les années restent au choix |
+| Dossier d'une démarche faite, et chaque acompte d'impôt | 🟢 remis | La planche réunissait les acomptes sans les ouvrir ; chaque forme ouvre le sien, l'adresse directe marche |
+| Paiement URSSAF sans période ; livre des recettes à compléter | 🟢 remis | En lignes d'« À faire » |
+| Paiement attendu, à pointer | 🟢 remis | « À suivre », sous ce qui est à faire |
+| « Aucune échéance saisie » et « Saisir une échéance » | 🟢 remis | — |
+| Montant au centime | 🟢 remis | Liste et dossier ; la roadmap arrondit à l'euro |
+| État et date de chaque pièce ; « Une autre pièce » | 🟢 remis | À jour, à renouveler, expirée, provisoire, valable jusqu'au |
+| Fichier de calendrier | 🟢 gardé | « Mettre dans mon agenda », sur la roadmap |
+| Livre des recettes, TVA, DES | 🟢 gardé | « Documents », mêmes adresses |
+
 ## 22/12 — Lot 96 : la page Clients
 
 Comparée champ par champ à l'onglet d'avant, avant d'être codée.

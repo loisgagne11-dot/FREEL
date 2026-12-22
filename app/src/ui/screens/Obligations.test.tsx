@@ -49,6 +49,9 @@ function Rail() {
 /**
  * L'EN-TÊTE (lot 53, 3a) : un titre dérivé, les années, le calendrier.
  */
+/** Une vue à la fois : trois boutons près du titre. */
+const versLaVue = (nom: string): Promise<void> => userEvent.click(screen.getByRole('tab', { name: nom }));
+
 describe('l’en-tête d’Obligations', () => {
   /*
    * LE TITRE ET LA PASTILLE DU RAIL COMPTENT LA MÊME CHOSE.
@@ -73,15 +76,18 @@ describe('l’en-tête d’Obligations', () => {
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Rien à faire avant le 1ᵉʳ juillet.');
   });
 
-  // Un menu déroulant cachait l'année regardée ; le segment la montre.
-  it('offre les années qui portent une obligation, la regardée enfoncée', async () => {
+  // En décembre, une année civile ne montre plus rien de ce qui vient : la
+  // roadmap s'ouvre autour d'aujourd'hui, les années restent au choix.
+  it('ouvre la roadmap autour d’aujourd’hui, et offre les années qui portent une obligation', async () => {
     const onAnnee = vi.fn();
     useFaits.setState({ faits: essai() });
     render(<Obligations annee={2026} onAnnee={onAnnee} />);
-    const segment = screen.getByRole('group', { name: 'Année' });
-    expect(within(segment).getAllByRole('button').map((b) => b.textContent)).toEqual(['2025', '2026', '2027']);
-    expect(within(segment).getByRole('button', { name: '2026' }).getAttribute('aria-pressed')).toBe('true');
+    await versLaVue('Roadmap');
+    const segment = await screen.findByRole('group', { name: 'Période' });
+    expect(within(segment).getAllByRole('button').map((b) => b.textContent)).toEqual(['Autour d’aujourd’hui', '2025', '2026', '2027']);
+    expect(within(segment).getByRole('button', { name: 'Autour d’aujourd’hui' }).getAttribute('aria-pressed')).toBe('true');
     await userEvent.click(within(segment).getByRole('button', { name: '2025' }));
+    expect(within(segment).getByRole('button', { name: 'Autour d’aujourd’hui' }).getAttribute('aria-pressed')).toBe('false');
     expect(onAnnee).toHaveBeenCalledWith(2025);
   });
 
@@ -89,7 +95,8 @@ describe('l’en-tête d’Obligations', () => {
   it('« Mettre dans mon agenda » télécharge un .ics, et dit qu’il ne se met pas à jour seul', async () => {
     useFaits.setState({ faits: essai() });
     render(<Obligations annee={2026} onAnnee={() => {}} />);
-    const bouton = screen.getByRole('button', { name: 'Mettre dans mon agenda' });
+    await versLaVue('Roadmap');
+    const bouton = await screen.findByRole('button', { name: 'Mettre dans mon agenda' });
     expect(screen.getByText(/Sans serveur, il ne se met pas à jour seul/u)).toBeTruthy();
     await userEvent.click(bouton);
     await waitFor(() => expect(telecharger).toHaveBeenCalledTimes(1));
@@ -101,14 +108,12 @@ describe('l’en-tête d’Obligations', () => {
 });
 
 describe('les registres', () => {
-  // Derrière une porte : ils se tiennent, ils ne se font pas à une date.
   it.each(['Déclaration de TVA', 'Livre des recettes', 'Déclaration européenne de services'])('ouvre « %s » en panneau', async (titre) => {
     vi.setSystemTime(new Date('2026-06-10T09:00:00Z'));
     render(<Obligations annee={2026} />);
-    await userEvent.click(screen.getByRole('button', { name: /^Registres, en cas de contrôle/u }));
-    const porte = screen.getByRole('dialog', { name: 'Registres, en cas de contrôle' });
-    await userEvent.click(within(porte).getByRole('button', { name: new RegExp(`^${titre}`, 'u') }));
-    // Un seul panneau à la fois : la porte s'est refermée derrière lui.
+    await versLaVue('Documents');
+    const carte = await screen.findByRole('region', { name: 'Registres, en cas de contrôle' });
+    await userEvent.click(within(carte).getByRole('button', { name: new RegExp(`^${titre}`, 'u') }));
     expect(await screen.findByRole('dialog')).toBe(screen.getByRole('dialog', { name: titre }));
   });
 });
@@ -121,9 +126,10 @@ function poser(faits: Faits, annee = 2026) {
 
 const carteListe = () => screen.getByRole('region', { name: /^À (faire|suivre)$/u });
 const lignes = () => within(carteListe()).getAllByRole('button', { name: /›$|./u }).filter((b) => b.closest('li') !== null);
-/** Les cases d'un mois du calendrier, au bureau. */
-const cases = (nom: string) => within(within(screen.getByRole('region', { name: /^Le calendrier de/u })).getByRole('listitem', { name: nom }))
-  .queryAllByRole('button');
+/** Ce que la roadmap porte sur la ligne d'un organisme. */
+const surLaLigne = async (organisme: string): Promise<string[]> =>
+  within(await screen.findByRole('group', { name: organisme })).getAllByRole('button')
+    .map((b) => (b.getAttribute('aria-label') ?? '').replace(/\u00a0|\u202f/gu, ' '));
 
 /** Le téléphone : `useTelephone` lit `matchMedia`, absent de jsdom. */
 const auTelephone = (): void => {
@@ -139,16 +145,16 @@ describe('la liste « À faire »', () => {
     poser(essai());
     const cfe = lignes().filter((b) => /CFE 2026/u.test(b.textContent ?? ''));
     expect(cfe).toHaveLength(1);
-    expect(cfe[0]?.textContent).toMatch(/à faire · limite aujourd’hui.*214/u);
+    expect(cfe[0]?.textContent).toMatch(/214.*Aujourd’hui, dernier jour pour payer/u);
   });
 
   it('met le retard en tête, la formalité sans sanction après, et finit par ce qui vient', () => {
     poser(essai());
-    expect(lignes().map((b) => (b.textContent ?? '').replace(/\u00a0/gu, ' '))).toEqual([
-      expect.stringMatching(/^Déclarer l’URSSAF T3.*en retard · limite le 31 octobre4 598 €/u),
+    expect(lignes().map((b) => (b.textContent ?? '').replace(/\u00a0|\u202f/gu, ' '))).toEqual([
+      expect.stringMatching(/^Déclarer l’URSSAF T34 597,56 €45 jours de retard, limite le 31 octobre/u),
       expect.stringMatching(/^CFE 2026/u),
-      expect.stringMatching(/^Plateforme agréée.*obligatoire depuis le 1ᵉʳ septembre/u),
-      expect.stringMatching(/^Ensuite, déclarer l’URSSAF T4.*du 1ᵉʳ janvier au 1ᵉʳ février≈/u)
+      expect.stringMatching(/^Plateforme agrééeDepuis le 1ᵉʳ septembre, sans sanction en 2026/u),
+      expect.stringMatching(/^Déclarer l’URSSAF T4≈.*Du 1ᵉʳ janvier au 1ᵉʳ février/u)
     ]);
   });
 
@@ -174,7 +180,7 @@ describe('la liste « À faire »', () => {
     };
     poser({ ...essai(), echeances: [...essai().echeances, sansPeriode] });
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Quatre choses à faire, dont une en retard.');
-    expect(lignes()[0]?.textContent).toMatch(/^Un paiement URSSAF sans période.*à préciser · 2 novembre/u);
+    expect(lignes()[0]?.textContent).toMatch(/^Un paiement URSSAF sans période.*À préciser, parti le 2 novembre/u);
     await userEvent.click(lignes()[0] as HTMLElement);
     const panneau = await screen.findByRole('dialog', { name: 'Corriger l’échéance' });
     const champ = await within(panneau).findByLabelText<HTMLSelectElement>('Période réglée');
@@ -191,7 +197,7 @@ describe('la liste « À faire »', () => {
 
   // L'automne de qui n'a pas encore son avis : le solde de l'an passé, que
   // la provision garde déjà, posé aux dates où l'administration le prélève.
-  it('place le solde estimé de l’an passé à ses dates officielles', () => {
+  it('place le solde estimé de l’an passé à ses dates officielles', async () => {
     vi.setSystemTime(new Date('2026-06-10T09:00:00Z'));
     poser({
       ...faitsVides(),
@@ -202,12 +208,11 @@ describe('la liste « À faire »', () => {
       }],
       ...FOYER_SANS_ALLEGEMENT, partsFiscales: 1, autresRevenusFoyer: euros(0)
     } as Faits);
-    const soldes = ['septembre', 'octobre', 'novembre', 'décembre']
-      .flatMap((m) => cases(m).filter((b) => /Impôt 2025/u.test(b.textContent ?? '')));
-    expect(soldes).toHaveLength(4);
-    expect(soldes.every((b) => /≈/u.test(b.textContent ?? ''))).toBe(true);
-    expect(soldes[0]?.textContent).toMatch(/25 septembre/u);
-    expect(soldes[3]?.textContent).toMatch(/28 décembre/u);
+    await versLaVue('Roadmap');
+    await userEvent.click(await screen.findByRole('button', { name: '2026' }));
+    const soldes = (await surLaLigne('Impôt')).filter((x) => /solde 2025/u.test(x));
+    expect(soldes.map((x) => /(\d+ \S+), ≈/u.exec(x)?.[1])).toEqual(['25 septembre', '26 octobre', '25 novembre', '28 décembre']);
+    expect(screen.getByText(/^4 fois ≈/u)).toBeTruthy();
   });
 
   // Une liste sans échéance saisie se lirait « rien à payer » : c'est
@@ -292,61 +297,80 @@ describe('saisir une échéance', () => {
   });
 });
 
-describe('le calendrier', () => {
-  // Le nom et le montant dans la case ; l'état se lit, il n'est pas qu'une couleur.
-  it('range chaque démarche au mois où elle est faite, ou à sa limite', () => {
+describe('la roadmap', () => {
+  // L'état se lit, il n'est pas qu'une forme ni qu'une couleur.
+  it('range chaque démarche sur la ligne de son organisme, l’état écrit', async () => {
     poser(essai());
-    expect(cases('octobre').map((b) => b.textContent?.replace(/\u00a0/gu, ' '))).toEqual([
-      expect.stringMatching(/Impôt, fait, prélevé le 15 octobre150 €/u),
-      expect.stringMatching(/TVA, fait, payée le 24 octobre/u),
-      expect.stringMatching(/URSSAF, en retard, limite le 31 octobre4 598 €/u)
+    await versLaVue('Roadmap');
+    expect(await surLaLigne('URSSAF')).toEqual([
+      expect.stringMatching(/^URSSAF T2 2026, fait, payée le/u),
+      expect.stringMatching(/^Déclarer l’URSSAF T3, en retard, limite le 31 octobre, 4 598 €/u),
+      expect.stringMatching(/^Déclarer l’URSSAF T4, du 1ᵉʳ janvier au 1ᵉʳ février, ≈/u),
+      'Déclarer l’URSSAF T1 2027, du 1ᵉʳ avril au 30 avril'
     ]);
-    expect(cases('février')).toEqual([]);
+    // Plus de liste à côté : une vue à la fois.
+    expect(screen.queryByRole('region', { name: 'À faire' })).toBeNull();
   });
 
   /* Le solde de l'année en cours tombe à l'automne suivant : prévu à l'Analyse et
      à la Trésorerie, il manquait au calendrier de 2027. */
-  it('porte le solde d’impôt de l’année en cours à l’automne suivant', () => {
+  it('porte le solde d’impôt de l’année en cours à l’automne suivant', async () => {
     poser(essai(), 2027);
-    for (const m of ['septembre', 'octobre', 'novembre', 'décembre']) {
-      expect(cases(m).some((b) => /Impôt 2026.*≈/u.test(b.textContent ?? ''))).toBe(true);
-    }
+    await versLaVue('Roadmap');
+    await userEvent.click(await screen.findByRole('button', { name: '2027' }));
+    expect((await surLaLigne('Impôt')).filter((x) => /solde 2026.*≈/u.test(x))).toHaveLength(4);
   });
 
-  it('ouvre le dossier de la démarche touchée', async () => {
+  it('ouvre le dossier par-dessus, et garde la roadmap derrière', async () => {
     poser(essai());
-    await userEvent.click(cases('juillet')[0] as HTMLElement);
-    expect(await titreDuDossier()).toBe('URSSAF T2 2026');
+    await versLaVue('Roadmap');
+    await userEvent.click(await screen.findByRole('button', { name: /^URSSAF T2 2026/u }));
+    const panneau = await screen.findByRole('dialog', { name: 'URSSAF T2 2026' });
+    expect(await within(panneau).findByText(/^Fait/u)).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Roadmap' })).toBeTruthy();
+  });
+
+  // Une série d'acomptes réunie ne doit pas perdre le geste : chacun se pointe.
+  it('ouvre chaque acompte de la série', async () => {
+    poser(essai());
+    await versLaVue('Roadmap');
+    await userEvent.click(await screen.findByRole('button', { name: /^Impôt, acompte, octobre/u }));
+    expect(await screen.findByRole('dialog', { name: 'Impôt, acompte' })).toBeTruthy();
+  });
+
+  // Une vue est un lieu : recharger ou revenir y ramène.
+  it('a son adresse', async () => {
+    window.location.hash = '#/obligations/roadmap';
+    poser(essai());
+    expect(await screen.findByRole('region', { name: 'Roadmap' })).toBeTruthy();
+    expect(window.location.hash).toBe('#/obligations/roadmap');
+    await versLaVue('Documents');
+    expect(window.location.hash).toBe('#/obligations/documents');
   });
 });
 
 /**
- * AU TÉLÉPHONE, UNE VUE À LA FOIS (demande du propriétaire, 22/12) : la liste et
- * le calendrier empilés faisaient deux écrans de haut.
+ * AU TÉLÉPHONE : le titre court, la liste seule, le dossier en volet.
  */
 describe('au téléphone', () => {
-  it('montre la liste ou le calendrier, jamais les deux', async () => {
+  it('dit le compte sans phrase, et montre une vue à la fois', async () => {
     auTelephone();
     poser(essai());
-    const bascule = screen.getByRole('group', { name: 'Vue' });
-    expect(within(bascule).getAllByRole('button').map((b) => b.textContent)).toEqual(['À faire 3', 'Calendrier']);
-    expect(carteListe()).toBeTruthy();
-    expect(screen.queryByRole('region', { name: 'Calendrier' })).toBeNull();
-    await userEvent.click(within(bascule).getByRole('button', { name: 'Calendrier' }));
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('1 en retard, 2 à faire');
+    expect(screen.getAllByRole('tab').map((b) => b.textContent)).toEqual(['À faire', 'Roadmap', 'Documents']);
+    expect(screen.queryByRole('region', { name: 'Dossier' })).toBeNull();
+    await versLaVue('Roadmap');
     expect(screen.queryByRole('region', { name: 'À faire' })).toBeNull();
-    expect(screen.getByRole('region', { name: 'Calendrier' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Aujourd’hui' })).toBeTruthy();
   });
 
-  // Le mois en cours est ouvert d'office : douze boutons sans une ligne
-  // dessous ne disent pas qu'ils se touchent.
-  it('écrit les démarches du mois en cours, puis celles du mois touché', async () => {
+  it('ouvre le dossier d’une ligne en volet', async () => {
     auTelephone();
     poser(essai());
-    await userEvent.click(screen.getByRole('button', { name: 'Calendrier' }));
-    expect(screen.getByRole('region', { name: 'Démarches de décembre' }).textContent).toMatch(/CFE 2026/u);
-    await userEvent.click(screen.getByRole('button', { name: 'octobre, 3 démarches' }));
-    await userEvent.click(within(screen.getByRole('region', { name: 'Démarches de octobre' })).getByRole('button', { name: /Déclarer l’URSSAF T3/u }));
-    expect(await screen.findByRole('dialog', { name: 'Déclarer l’URSSAF T3' })).toBeTruthy();
+    await userEvent.click(within(carteListe()).getByRole('button', { name: /^Déclarer l’URSSAF T3/u }));
+    const volet = await screen.findByRole('dialog', { name: 'Déclarer l’URSSAF T3' });
+    // Le volet cache la liste : il redit l'état.
+    expect(await within(volet).findByText('45 jours de retard')).toBeTruthy();
   });
 });
 
@@ -513,7 +537,7 @@ describe('les dossiers des autres natures', () => {
   /*
    * Déposée, la CA3 a donné l'ordre de télérèglement (29/11) : la limite à
    * tenir n'est plus la question, le jour du débit l'est. « Limite le … »
-   * cède la place au prélèvement attendu, et la pastille dit « Paiement attendu ».
+   * cède la place au prélèvement attendu, et la ligne dit « Paiement attendu ».
    */
   it('TVA : déposée, dit le prélèvement attendu à la place de la limite', async () => {
     vi.setSystemTime(new Date('2026-12-10T09:00:00Z'));
@@ -525,18 +549,18 @@ describe('les dossiers des autres natures', () => {
       recettes: [{ ...recetteSansMode(), modeReglement: 'virement', emiseLe: dateISO('2026-11-10'), encaisseeLe: dateISO('2026-11-10'), tvaCollectee: euros(200) }]
     } as Faits);
     const d = await ouvrir('ca3-2026-11', /TVA, novembre/u);
-    expect(within(d).getByText(/Limite le 16 décembre/u)).toBeTruthy();
+    expect(within(carteListe()).getByText(/limite le 16 décembre/u)).toBeTruthy();
     await userEvent.click(within(d).getByRole('button', { name: 'Marquer déposée' }));
     await userEvent.click(within(d).getByRole('button', { name: 'Enregistrer' }));
     expect(within(d).getByText('Déclarée le 10 décembre, prélèvement attendu le 16 décembre.')).toBeTruthy();
-    expect(within(d).queryByText(/Limite le/u)).toBeNull();
-    expect(within(d).getByText('Paiement attendu')).toBeTruthy();
+    expect(within(carteListe()).queryByText(/limite le 16/u)).toBeNull();
+    expect(within(carteListe()).getByText('Paiement attendu')).toBeTruthy();
   });
 
   // Une attestation se renouvelle en changeant sa date, pas en en empilant une.
   it('pièce : se modifie sur place', async () => {
     poser(essai(), 2027);
-    // La fin de validité est dans l'identifiant : on prend celui du calendrier.
+    // La fin de validité est dans l'identifiant : on prend celui de la roadmap.
     const piece = obligationsEntre(essai(), dateISO('1970-01-01'), dateISO('2027-12-31'), dateISO('2026-12-15')).find((o) => o.dossier === 'piece');
     const d = await ouvrir(piece?.id ?? '', /Attestation de vigilance/u);
     const champ = within(d).getByLabelText('Obtenue le');
@@ -577,15 +601,15 @@ describe('les dossiers des autres natures', () => {
 });
 
 /**
- * « PIÈCES POUR TES CLIENTS » (lot 53, 3e ; derrière une porte depuis le lot 89).
+ * « PIÈCES POUR TES CLIENTS » (lot 53, 3e ; dans « Documents » depuis le lot 93).
  */
 describe('les pièces à fournir', () => {
-  const pieces = () => screen.getByRole('dialog', { name: 'Pièces pour tes clients' });
+  const pieces = () => screen.getByRole('region', { name: 'Pièces pour tes clients' });
   const boutons = () => within(pieces()).getAllByRole('button').filter((b) => b.closest('li') !== null);
-  const ouvrirLaPorte = async (faits: Faits): Promise<void> => {
+  const ouvrirDocuments = async (faits: Faits): Promise<void> => {
     poser(faits);
-    await userEvent.click(screen.getByRole('button', { name: /^Pièces pour tes clients/u }));
-    await within(pieces()).findByRole('button', { name: /Ajouter une pièce/u });
+    await versLaVue('Documents');
+    await screen.findByRole('button', { name: /Une autre pièce/u });
   };
   const demo = (): Faits => ({
     ...faitsVides(),
@@ -606,9 +630,9 @@ describe('les pièces à fournir', () => {
    */
   it('crée une pièce « autre » nommée, et refuse de l’enregistrer sans nom', async () => {
     vi.setSystemTime(new Date('2026-06-10T09:00:00Z'));
-    await ouvrirLaPorte(demo());
+    await ouvrirDocuments(demo());
     const u = userEvent.setup();
-    await u.click(within(pieces()).getByRole('button', { name: /Ajouter une pièce/ }));
+    await u.click(within(pieces()).getByRole('button', { name: /Une autre pièce/ }));
     await u.type(await within(pieces()).findByLabelText('Obtenue le'), '2026-06-01');
     await u.click(within(pieces()).getByRole('button', { name: 'Enregistrer' }));
     expect(within(pieces()).getByRole('alert').textContent).toMatch(/Donne un nom/);
@@ -618,7 +642,7 @@ describe('les pièces à fournir', () => {
     await u.click(within(pieces()).getByRole('button', { name: 'Enregistrer' }));
     const creee = useFaits.getState().faits.pieces.find((p) => p.sorte === 'autre');
     expect(creee?.libelle).toBe('Kbis de moins de trois mois');
-    expect(within(pieces()).getByRole('button', { name: /^Kbis de moins de trois mois — Obtenue le 1ᵉʳ juin 2026/ })).toBeTruthy();
+    expect(within(pieces()).getByRole('button', { name: /^Kbis de moins de trois mois, obtenue le 1ᵉʳ juin/ })).toBeTruthy();
   });
 
   // L'avis SIRENE n'a aucune durée officielle : « à jour » serait affirmer ce
@@ -626,10 +650,10 @@ describe('les pièces à fournir', () => {
   // d'obtention, pas à une fin qu'elle ne porte pas.
   it('dit chaque pièce telle que sa règle la lit — et jamais l’avis SIRENE « à jour »', async () => {
     vi.setSystemTime(new Date('2026-06-10T09:00:00Z'));
-    await ouvrirLaPorte(demo());
-    expect(boutons()[0]?.textContent).toMatch(/Obtenue le 4 mai 2026 · à refaire tous les six mois.*À jour/u);
-    expect(boutons()[1]?.textContent).toMatch(/Valable jusqu’au 31 décembre 2026.*À jour/u);
-    expect(boutons()[2]?.textContent).toMatch(/Téléchargé le 15 avril 2026.*Pas de validité/u);
+    await ouvrirDocuments(demo());
+    expect(boutons()[0]?.textContent).toMatch(/À jour, à refaire tous les six mois.*obtenue le 4 mai/u);
+    expect(boutons()[1]?.textContent).toMatch(/À jour, obtenue le 5 janvier.*valable jusqu’au 31 décembre/u);
+    expect(boutons()[2]?.textContent).toMatch(/téléchargé le 15 avril/u);
     expect(boutons()[2]?.textContent).not.toMatch(/À jour/u);
     // La plateforme agréée est une démarche : sa ligne est dans « À faire », pas ici aussi.
     expect(within(pieces()).queryByText(/Plateforme/u)).toBeNull();
@@ -638,14 +662,14 @@ describe('les pièces à fournir', () => {
   // Six mois et un jour : le client la redemande.
   it('passe une attestation de plus de six mois en « expirée »', async () => {
     vi.setSystemTime(new Date('2026-11-05T09:00:00Z'));
-    await ouvrirLaPorte(demo());
+    await ouvrirDocuments(demo());
     expect(boutons()[0]?.textContent).toMatch(/Expirée/u);
   });
 
   // Une pièce se modifie sur place : la carte devient son formulaire.
   it('se modifie sur place', async () => {
     vi.setSystemTime(new Date('2026-06-10T09:00:00Z'));
-    await ouvrirLaPorte(demo());
+    await ouvrirDocuments(demo());
     const u = userEvent.setup();
     await u.click(boutons()[0] as HTMLElement);
     const champ = await within(pieces()).findByLabelText('Obtenue le');
@@ -653,17 +677,17 @@ describe('les pièces à fournir', () => {
     await u.type(champ, '2026-06-01');
     await u.click(within(pieces()).getByRole('button', { name: 'Enregistrer' }));
     expect(useFaits.getState().faits.pieces.find((p) => p.id === 'v')?.obtenueLe).toBe('2026-06-01');
-    expect(boutons()[0]?.textContent).toMatch(/Obtenue le 1ᵉʳ juin 2026/u);
+    expect(boutons()[0]?.textContent).toMatch(/obtenue le 1ᵉʳ juin/u);
   });
 
   // Une pièce qu'on n'a pas n'est pas en retard : rien n'oblige à l'avoir
   // avant qu'un client la demande.
   it('crée la pièce qui manque', async () => {
     vi.setSystemTime(new Date('2026-06-10T09:00:00Z'));
-    await ouvrirLaPorte(faitsVides());
+    await ouvrirDocuments(faitsVides());
     const u = userEvent.setup();
     const sirene = boutons()[2] as HTMLElement;
-    expect(sirene.textContent).toMatch(/À télécharger/u);
+    expect(sirene.textContent).toMatch(/Télécharger/u);
     await u.click(sirene);
     await u.type(await within(pieces()).findByLabelText('Téléchargé le'), '2026-06-09');
     await u.click(within(pieces()).getByRole('button', { name: 'Enregistrer' }));
