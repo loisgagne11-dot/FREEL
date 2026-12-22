@@ -1245,3 +1245,20 @@ Comparée champ par champ à l'onglet d'avant, avant d'être codée.
 | En attente ; alerte au-delà du délai habituel | 🟢 | « En attente de paiement », facture par facture ; l'alerte reste, à côté du retard sur l'échéance |
 | Client présent sur des factures mais sans fiche | 🟢 | Dans la liste, avec « Créer sa fiche », son nom repris |
 | Relancer, créer une facture à son nom, voir ses missions | 🆕 | Sur la fiche |
+
+## 22/12 — Lot 99 : la Synthèse et la Version banque réunies
+
+Comparées nombre par nombre aux deux pages d'avant, avant d'être codées.
+
+| Fonction | État | Où |
+|---|---|---|
+| CA et bénéfice de l'année, projeté, comparaison à l'an passé | ✅ | Le graphe de « Ton activité » |
+| Années en regard, depuis la création | 🟢 | Le tableau, avec le revenu imposable et la date de début |
+| Carnet, trésorerie, clients, seuils, prochaine déclaration, dates à préciser | ✅ | Cinq parties repliables |
+| Imprimer la page | ✅ | « Imprimer » ; les parties repliées s'ouvrent le temps du papier |
+| Dossier pour une banque | 🟢 | « Emprunter », PDF de trois pages au lieu d'une |
+| Contrôles avant d'envoyer, calendrier des deux et trois ans, pièces à joindre | ✅ | Onglets Synthèse et Situation |
+| Crédits en cours, taux, durée, apport | 🟢 | Onglet Projet, avec le prix, les frais, les travaux et le foyer |
+| Prévisionnel de l'année suivante, occupation, tarif moyen par exercice | 🆕 | Onglet Résultats |
+| Repère de mensualité de la Synthèse (≈ 1 382 €) | ❌ retiré exprès | Il contredisait celui de la Version banque ; un seul reste, sur le revenu imposable |
+| Phrase de résumé en tête de la feuille | ❌ retirée exprès | « trop de texte » (22/12) : les chiffres clés la remplacent |
