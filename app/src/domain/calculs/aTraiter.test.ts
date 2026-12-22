@@ -316,6 +316,30 @@ describe('ordre, compteurs et filtrage', () => {
   });
 
   /*
+   * Le 15 décembre, « CFE 2026 · Aujourd'hui · Payer » était cinquième et
+   * repliée au Pilote, derrière « Plafond du régime micro proche » : à gravité
+   * égale, le tri gardait l'ordre du code.
+   */
+  it('met devant ce qui échoit dans la semaine, la date la plus proche d’abord', () => {
+    const ids = idsDe(entree({
+      recettes: [
+        recette({ id: 'retard', emiseLe: dateISO('2026-05-01'), echeanceLe: dateISO('2026-05-31') }),
+        recette({ id: 'ok', encaisseeLe: dateISO('2026-06-10'), modeReglement: null })
+      ],
+      echeancesReglementaires: [
+        { id: 'dans-8', intitule: 'Dans huit jours', date: dateISO('2026-08-05') },
+        { id: 'dans-7', intitule: 'Dans sept jours', date: dateISO('2026-08-04') },
+        { id: 'jour-meme', intitule: 'Aujourd’hui', date: AUJOURDHUI },
+        { id: 'en-vigueur', intitule: 'En vigueur', date: dateISO('2026-06-01'), sansSuivi: true }
+      ]
+    }));
+    expect(ids).toEqual([
+      'factures-en-retard', 'echeance-jour-meme', 'echeance-dans-7',
+      'livre-recettes-incomplet', 'echeance-dans-8', 'echeance-en-vigueur'
+    ]);
+  });
+
+  /*
    * Le badge porte le nombre de choses À FAIRE, pas la somme des quantités.
    * Il comptait aussi l'information (« la facturation électronique dans cent
    * jours ») : le titre d'Obligations, qui dit « N choses à faire », lit la

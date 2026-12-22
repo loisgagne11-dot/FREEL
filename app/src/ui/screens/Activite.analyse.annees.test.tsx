@@ -2,7 +2,7 @@
 
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { completerFaitsCourants } from '../../state/schema';
 import { useFaits } from '../../state/store';
@@ -19,17 +19,22 @@ beforeEach(() => {
 });
 
 /*
- * Lot 30, ligne (3), reportée au 30 bis : « Évolution du compte » s'appelle
- * désormais « Ton disponible en <année> », et l'année se choisit au
- * navigateur d'en-tête. Le contrôleur ne pouvait pas le voir sur une image
- * figée ; ce test le constate.
+ * Le disponible de l'année choisie en tête : 2026, puis 2025. Le contrôleur ne
+ * pouvait pas le voir sur une image figée ; ce test le constate.
  */
 describe('l’Analyse sur deux années', () => {
   it('passe de 2026 à 2025 par « Période précédente »', async () => {
+    window.location.hash = '#/activite/analyse/versements';
     render(<OngletAnalyse mois={mois('2026-12')} />);
-    expect(await screen.findByRole('heading', { name: 'Ton disponible en 2026' })).toBeTruthy();
+    const lire = async (annee: string): Promise<void> => {
+      await userEvent.click(await screen.findByRole('button', { name: /^Disponible/u }, { timeout: 3000 }));
+      const v = await screen.findByRole('dialog', { name: 'Ton disponible, mois par mois' }, { timeout: 3000 });
+      expect(await within(v).findByRole('heading', { name: `Ton disponible en ${annee}` }, { timeout: 3000 })).toBeTruthy();
+      await userEvent.keyboard('{Escape}');
+    };
+    await lire('2026');
     await userEvent.click(screen.getByRole('button', { name: 'Période précédente' }));
-    expect(await screen.findByRole('heading', { name: 'Ton disponible en 2025' })).toBeTruthy();
+    await lire('2025');
   });
 });
 
@@ -40,6 +45,6 @@ describe('l’Analyse sur deux années', () => {
 describe('le résultat net d’un exercice estimé', () => {
   it('se dit estimé à côté du grand nombre', async () => {
     render(<OngletAnalyse mois={mois('2026-12')} />);
-    expect(await screen.findByText('◇ Estimé :', { exact: false })).toBeTruthy();
+    expect(await screen.findByText('◇ Estimé')).toBeTruthy();
   });
 });

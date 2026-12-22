@@ -25,6 +25,7 @@ import {
 import { resteAvantMajore } from '../bareme/tva';
 import { plafondMicro } from '../bareme/plafonds';
 import type { PeriodeBareme } from '../bareme/urssaf';
+import { parUrgence } from './aTraiter.urgence';
 
 /** L'écran qui règle le sujet. Sert au badge de navigation et au lien. */
 export type EcranCible =
@@ -292,8 +293,8 @@ function fraicheurBaremeLaPlusAncienne(
 /**
  * Construit la liste des sujets à traiter.
  *
- * L'ordre du retour est celui de la gravité puis de l'ancienneté : ce qui est
- * en retard d'abord, ce qui informe en dernier.
+ * L'ordre du retour est celui de l'urgence (`aTraiter.urgence`) : ce qui est en
+ * retard d'abord, puis ce qui échoit dans la semaine, ce qui informe en dernier.
  */
 export function sujetsATraiter(
   e: EntreeATraiter,
@@ -549,8 +550,7 @@ export function sujetsATraiter(
     });
   }
 
-  const rang: Record<Gravite, number> = { retard: 0, a_faire: 1, information: 2 };
-  return [...sujets].sort((a, b) => rang[a.gravite] - rang[b.gravite]);
+  return [...sujets].sort(parUrgence);
 }
 
 /**

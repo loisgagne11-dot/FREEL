@@ -2,7 +2,7 @@
 
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { completerFaitsCourants } from '../../state/schema';
 import { useFaits } from '../../state/store';
@@ -10,10 +10,10 @@ import { mois } from '../../domain/types';
 import { OngletAnalyse } from './Activite.analyse';
 
 /*
- * L'écran Analyse sur la démonstration au 10 juin 2026 — les nombres de la
- * maquette `direction/analyse.html`, version 2. Les règles sont tenues par les
+ * L'écran Analyse sur la démonstration au 10 juin 2026 — trois onglets depuis
+ * la planche `direction/analyse-trois-sections.html`. Les règles sont tenues par les
  * sélecteurs (`selecteurs.analyse*.test`) ; ici, ce que l'écran en fait : le
- * bon nombre au bon endroit, la part qui s'ouvre, ce qui a disparu.
+ * bon nombre au bon endroit, la ligne qui ouvre sa carte, ce qui a disparu.
  */
 
 const DEMO = completerFaitsCourants(
@@ -25,15 +25,29 @@ afterEach(() => { cleanup(); vi.useRealTimers(); });
 beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
   vi.setSystemTime(new Date('2026-06-10T09:00:00Z'));
+  // L'onglet vit dans l'adresse : un test ne doit pas ouvrir le suivant ailleurs qu'au premier.
+  window.location.hash = '#/activite/analyse';
   useFaits.setState({ faits: DEMO });
 });
 
 const ouvrir = () => render(<OngletAnalyse mois={mois('2026-06')} />);
 
+/** Une carte de l'onglet ouvert, par son titre. */
 async function carte(titre: string | RegExp): Promise<HTMLElement> {
   const h = await screen.findByRole('heading', { name: titre }, { timeout: 3000 });
   return h.closest('section') as HTMLElement;
 }
+const onglet = (nom: RegExp): Promise<void> => userEvent.click(screen.getByRole('tab', { name: nom }));
+/** Une ligne de l'onglet ouvert, telle qu'on la lit. */
+const ligne = (nom: RegExp): Promise<HTMLElement> => screen.findByRole('button', { name: nom }, { timeout: 3000 });
+/** La ligne touchée, et le volet qu'elle ouvre. */
+async function volet(nom: RegExp, titre: string | RegExp): Promise<HTMLElement> {
+  await userEvent.click(await ligne(nom));
+  const v = await screen.findByRole('dialog', { name: titre }, { timeout: 3000 });
+  await waitFor(() => { expect(within(v).queryByText('Chargement…')).toBeNull(); }, { timeout: 3000 });
+  return v;
+}
+const periode = (nom: string): Promise<void> => userEvent.selectOptions(screen.getByRole('combobox', { name: 'Changer de période' }), nom);
 
 const espaces = (s: string): string => s.replace(/\s+/gu, ' ').trim();
 const texte = (e: HTMLElement): string => espaces(e.textContent ?? '');
@@ -53,22 +67,27 @@ describe('le bénéfice, avant et après impôt', () => {
    * suit. Remettre l'avant-impôt en tête, ou accrocher le « par mois » à
    * l'avant-impôt, fait tomber ce test.
    */
-  it('met le bénéfice après impôt en tête, son par mois dessous, puis l’avant-impôt, et projette les deux', () => {
+  it('met le bénéfice après impôt en tête, son par mois dessous, puis l’avant-impôt, et projette', async () => {
     ouvrir();
     const c = heros();
-    expect(texte(c)).toMatch(/Bénéfice après impôt.*18 077 ?€ ?soit 3 025 € par mois sur les 5 mois entiers \(de janvier à mai\) ?Avant impôt sur le revenu : 18 577 €/u);
-    expect(texte(c)).not.toMatch(/Avant impôt sur le revenu : 18 577 €,? ?soit/u);
-    // La définition décrit le chiffre de tête : elle nomme l'impôt.
-    expect(texte(c)).toMatch(/tes dépenses à leur coût réel et ton impôt sur le revenu/u);
+    expect(texte(c)).toMatch(/18 077 ?€ ?3 025 € par mois ?18 577 € avant impôt/u);
     // Le total des mois entiers ne s'écrit pas sous le total à ce jour : une partie plus grande que son tout.
     expect(texte(c)).not.toMatch(/15 125/u);
-    // Lot 78 : la Synthèse dit 3 025 € sur les mêmes mois ; juin entamé compté entier disait 3 013 €.
-    expect(texte(c)).not.toMatch(/compté entier/u);
-    expect(texte(c)).toMatch(/Projeté au 31 décembre ?≈ 34 000 € ?après impôt, soit 2 837 € par mois ; avant impôt sur le revenu ≈ 35 000 €/u);
-    expect(texte(c)).toMatch(/◇ Sans la CFE 2026/u);
-    // L'abattement est lu au barème, pas écrit en dur ; il fait le revenu imposable, pas le bénéfice.
-    expect(texte(c)).toMatch(/Pas ton revenu imposable : celui-là retire un abattement forfaitaire de 34 %/u);
-    expect(texte(c)).toMatch(/tes dépenses à leur coût réel/u);
+    expect(texte(await ligne(/^Projeté au 31 décembre/u))).toMatch(/après impôt, sans la CFE ?≈ 34 000 €/u);
+    // L'explication attend derrière le « i » : elle nomme l'impôt, et les mois du « par mois ».
+    const i = within(c).getByRole('button', { name: 'Comprendre le bénéfice après impôt' });
+    expect(i.getAttribute('aria-expanded')).toBe('false');
+    await userEvent.click(i);
+    expect(texte(c)).toMatch(/tes cotisations, tes dépenses, la CFE et ton impôt/u);
+    expect(texte(c)).toMatch(/des 5 mois entiers, de janvier à mai/u);
+  });
+
+  it('ouvre le projeté : ce qui s’ajoute à l’encaissé, son par mois, l’avant-impôt', async () => {
+    ouvrir();
+    const v = await volet(/^Projeté au 31 décembre/u, 'Projeté au 31 décembre');
+    expect(texte(v)).toMatch(/≈ 34 000 € ?Après impôt, soit 2 837 € par mois ; avant impôt sur le revenu ≈ 35 000 €/u);
+    expect(texte(v)).toMatch(/Encaissé à ce jour, hors taxes ?22 720 €/u);
+    expect(texte(v)).toMatch(/◇ Sans la CFE 2026/u);
   });
 
   /*
@@ -81,15 +100,15 @@ describe('le bénéfice, avant et après impôt', () => {
     useFaits.setState({ faits: { ...DEMO, entreprise: { ...DEMO.entreprise, versementLiberatoire: false }, partsFiscales: null } });
     ouvrir();
     const c = heros();
-    expect(texte(c)).toMatch(/^Bénéfice avant impôt.*18 577 ?€ ?soit 3 107 € par mois sur les 5 mois entiers \(de janvier à mai\), avant impôt/u);
-    expect(texte(c)).not.toMatch(/Avant impôt sur le revenu|Bénéfice après impôt/u);
-    expect(texte(c)).toMatch(/tes dépenses à leur coût réel\. Pas ton/u);
+    expect(texte(c)).toMatch(/^Bénéfice avant impôt.*18 577 ?€ ?3 107 € par mois, avant impôt/u);
+    expect(texte(c)).not.toMatch(/€ avant impôt|Bénéfice après impôt/u);
     expect(texte(c)).toMatch(/◇ Impôt sur le revenu non calculé :/u);
     // Aucun barème ne manque : « un taux n'est pas encore publié » serait faux.
     expect(texte(c)).not.toMatch(/◇ Estimé/u);
+    // Un anneau à qui il manque une part ment sur toutes les autres : la barre prend le relais.
+    expect(c.querySelector('circle')).toBeNull();
     const parts = [...c.querySelectorAll('ul button')].map((b) => texte(b as HTMLElement));
-    expect(parts[0]).toMatch(/^Bénéfice avant impôt/u);
-    expect(parts[1]).toMatch(/^Impôt sur le revenu.*non calculé/u);
+    expect(parts.find((x) => x.startsWith('Impôt sur le revenu'))).toMatch(/—/u);
   });
 
   /*
@@ -97,13 +116,23 @@ describe('le bénéfice, avant et après impôt', () => {
    * le taux de prélèvement en tuile. La CFE sans avis se dit, elle ne vaut pas
    * un « 0 € » muet.
    */
-  it('répartit l’encaissé, part par part', () => {
+  it('répartit l’encaissé en un anneau, et chaque part en € et en %', async () => {
     ouvrir();
     const c = heros();
-    expect(texte(c)).toMatch(/Tes 22 720 € encaissés hors taxes : 15,2 % prélevés, 5,2 % dépensés, 79,6 % à toi/u);
-    const parts = within(c).getAllByRole('button', { expanded: false }).map(texte);
-    expect(parts.find((p) => p.startsWith('Cotisations sociales'))).toMatch(/2 908 € ?12,8 %/u);
-    expect(parts.find((p) => p.startsWith('CFE'))).toMatch(/pas d’avis/u);
+    expect(texte(c)).toMatch(/Chiffre d’affaires encaissé ?22 720 € ?HT, au 10 juin 2026/u);
+    expect(within(c).getByRole('img').getAttribute('aria-label')).toMatch(/Bénéfice après impôt 18\s077\s€/u);
+    expect(texte(await ligne(/^Bénéfice après impôt/u))).toMatch(/18 077 € ?80 %/u);
+    expect(texte(await ligne(/^Cotisations et CFP/u))).toMatch(/2 953 € ?13 %/u);
+    expect(texte(await ligne(/^Dépenses et CFE/u))).toMatch(/1 190 € ?5 %/u);
+  });
+
+  /* « dont versé en rémunération » (propriétaire, 21/12) : pris DANS le
+     bénéfice, et il mène à l'onglet qui l'explique. */
+  it('dit la part versée en rémunération, qui mène à l’onglet des versements', async () => {
+    ouvrir();
+    await userEvent.click(await ligne(/^dont versé en rémunération/u));
+    expect(screen.getByRole('tab', { name: /^Ce que tu te verses/u }).getAttribute('aria-selected')).toBe('true');
+    expect(window.location.hash).toBe('#/activite/analyse/versements');
   });
 
   /*
@@ -114,9 +143,8 @@ describe('le bénéfice, avant et après impôt', () => {
    */
   it('nomme les parts comme le glossaire, l’impôt sur le revenu juste après ce qui reste', () => {
     ouvrir();
-    // La légende sous la barre : le nom de chaque part, sans son montant.
-    const noms = [...heros().querySelectorAll('ul button')].map((b) => espaces(b.querySelector('span')?.textContent ?? ''));
-    expect(noms).toEqual(['Bénéfice après impôt', 'Impôt sur le revenu', 'Cotisations sociales', 'CFP', 'CFE', 'Dépenses']);
+    const noms = [...heros().querySelectorAll('ul button[aria-expanded]')].map((b) => espaces(b.querySelector('span')?.textContent ?? ''));
+    expect(noms).toEqual(['Bénéfice après impôt', 'Impôt sur le revenu', 'Cotisations et CFP', 'Dépenses et CFE']);
   });
 
   /*
@@ -126,11 +154,9 @@ describe('le bénéfice, avant et après impôt', () => {
    */
   it('ouvre le bénéfice en équation : avant impôt, puis l’impôt sur le revenu, puis ce qui reste', async () => {
     ouvrir();
-    const c = heros();
-    await userEvent.click(within(c).getAllByRole('button').find((b) => texte(b).startsWith('Bénéfice après impôt')) as HTMLElement);
-    const volet = await screen.findByRole('dialog', { name: /^Ton bénéfice, avant et après impôt/u });
-    await within(volet).findAllByRole('definition', undefined, { timeout: 3000 });
-    const termes = [...(volet.querySelector('dl') as HTMLElement).children].map((d) => texte(d as HTMLElement));
+    const v = await volet(/^Bénéfice après impôt/u, /^Ton bénéfice, avant et après impôt/u);
+    await within(v).findAllByRole('definition', undefined, { timeout: 3000 });
+    const termes = [...(v.querySelector('dl') as HTMLElement).children].map((d) => texte(d as HTMLElement));
     expect(termes).toEqual([
       expect.stringMatching(/^Encaissé hors taxes ?22 720 €$/u),
       expect.stringMatching(/^− Cotisations sociales ?2 908 €$/u),
@@ -142,7 +168,7 @@ describe('le bénéfice, avant et après impôt', () => {
       expect.stringMatching(/^= Bénéfice après impôt ?18 077 €$/u)
     ]);
     // Les mois entiers du héros (lot 78) : juin entamé compté disait 3 013 € sur 6 mois.
-    expect(texte(volet)).toMatch(/Soit 3 025 € par mois après impôt, sur les 5 mois entiers \(de janvier à mai\)/u);
+    expect(texte(v)).toMatch(/Soit 3 025 € par mois après impôt, sur les 5 mois entiers \(de janvier à mai\)/u);
   });
 
   /*
@@ -152,35 +178,30 @@ describe('le bénéfice, avant et après impôt', () => {
    */
   it('ouvre le détail d’une part : les cotisations au taux de chaque mois', async () => {
     ouvrir();
-    const c = heros();
-    const ligne = within(c).getAllByRole('button').find((b) => texte(b).startsWith('Cotisations sociales')) as HTMLElement;
-    await userEvent.click(ligne);
-    const volet = await screen.findByRole('dialog', { name: /Cotisations sociales/ });
-    expect(ligne.getAttribute('aria-expanded')).toBe('true');
-    const t = await within(volet).findByRole('table', undefined, { timeout: 3000 });
+    const v = await volet(/^Cotisations et CFP/u, 'Cotisations et CFP');
+    expect(within(heros()).getAllByRole('button', { hidden: true }).find((b) => texte(b).startsWith('Cotisations et CFP'))?.getAttribute('aria-expanded')).toBe('true');
+    const t = (await within(v).findAllByRole('table', undefined, { timeout: 3000 }))[0] as HTMLElement;
     expect(lignes(t)).toMatch(/janvier 4 300 € 12,8 % 550 €/u);
     expect(lignes(t)).toMatch(/◇ 30 septembre : fin de l’ACRE/u);
     expect(lignes(t)).toMatch(/octobre à décembre — 25,6 % —/u);
+    // Regroupées sur la ligne, les deux restent distinctes dans le volet.
+    expect(within(v).getByRole('heading', { name: 'CFP' })).toBeTruthy();
   });
 
-  it('ouvre les dépenses regroupées par poste', async () => {
+  it('ouvre les dépenses regroupées par poste, la CFE à part', async () => {
     ouvrir();
-    const c = heros();
-    await userEvent.click(within(c).getAllByRole('button').find((b) => texte(b).startsWith('Dépenses')) as HTMLElement);
-    const volet = await screen.findByRole('dialog', { name: /Dépenses/ });
-    expect(texte(await within(volet).findByText('Coworking', { exact: false }))).toMatch(/chaque mois depuis avril, 3 × 264 €/u);
+    const v = await volet(/^Dépenses et CFE/u, 'Dépenses et CFE');
+    expect(texte(await within(v).findByText('Coworking', { exact: false }))).toMatch(/chaque mois depuis avril, 3 × 264 €/u);
+    expect(within(v).getByRole('heading', { name: 'CFE' })).toBeTruthy();
   });
 
   /* Une seule commande : l'année. 2025 relit le bénéfice de 2025, sans projeté. */
   it('relit une année close sans la projeter', async () => {
     ouvrir();
     const c = heros();
-    // La commande de période est en tête de l'écran (lot 52 quater) : l'exercice précédent.
     await userEvent.click(screen.getByRole('button', { name: 'Période précédente' }));
-    expect(texte(c)).toMatch(/2025, d’octobre à décembre/u);
-    expect(texte(c)).toMatch(/Tes 5 720 € encaissés/u);
-    expect(within(c).queryByLabelText('Projeté au 31 décembre')).toBeNull();
-    expect(texte(c)).toMatch(/exonérée/u);
+    expect(texte(c)).toMatch(/5 720 € ?HT, 2025, d’octobre à décembre/u);
+    expect(texte(c)).not.toMatch(/Projeté/u);
   });
 });
 
@@ -192,30 +213,22 @@ describe('le bénéfice, avant et après impôt', () => {
 describe('la période de l’Analyse', () => {
   it('au pas Mois : juin partout, et le volet retombe sur la part touchée', async () => {
     ouvrir();
-    await userEvent.click(screen.getByRole('button', { name: 'Mois' }));
+    await periode('Mois');
     const h = heros();
-    expect(texte(h)).toMatch(/juin 2026, au 10 juin/u);
+    expect(texte(h)).toMatch(/HT, au 10 juin 2026/u);
     expect(texte(h)).not.toMatch(/par mois/u);
     // Lot 30 (maquette `analyse-periodes`) : au versement libératoire, le net
     // d'un mois est exact, et le héros le dit.
-    expect(texte(h)).toMatch(/● Calcul exact au versement libératoire/u);
-    expect(texte(await carte('Chiffre d’affaires réalisé et encaissé'))).toMatch(/Période : juin 2026/u);
-    expect(texte(await carte('Seuil de CA du régime micro'))).toMatch(/Exercice 2026/u);
-    expect(texte(await carte('À encaisser'))).toMatch(/Situation au 10 juin/u);
-    expect(texte(await carte('TJM\u00a0: du brut au net'))).toMatch(/Prévisionnel 12 mois/u);
-    const ligne = within(h).getAllByRole('button').find((b) => texte(b).startsWith('Cotisations sociales')) as HTMLElement;
-    const montant = texte(ligne).match(/(\d[\d  ]*) €/u)?.[1];
-    await userEvent.click(ligne);
-    const volet = await screen.findByRole('dialog', { name: /Cotisations sociales/ });
-    expect(texte(volet)).toMatch(/juin 2026 · une part de ton encaissé/u);
-    const t = await within(volet).findByRole('table', undefined, { timeout: 3000 });
+    expect(texte(h)).toMatch(/● Calcul exact, au versement libératoire/u);
+    const v = await volet(/^Cotisations et CFP/u, 'Cotisations et CFP');
+    expect(texte(v)).toMatch(/ce mois-là|juin/u);
+    const t = (await within(v).findAllByRole('table', undefined, { timeout: 3000 }))[0] as HTMLElement;
     expect(lignes(t)).not.toMatch(/janvier/u);
-    expect(texte(volet)).toContain(`${montant} €`);
   });
 
   it('se décale d’un mois, et se tait au-delà d’aujourd’hui', async () => {
     ouvrir();
-    await userEvent.click(screen.getByRole('button', { name: 'Mois' }));
+    await periode('Mois');
     expect((screen.getByRole('button', { name: 'Période suivante' }) as HTMLButtonElement).disabled).toBe(true);
     await userEvent.click(screen.getByRole('button', { name: 'Période précédente' }));
     expect(texte(heros())).toMatch(/mai 2026/u);
@@ -223,33 +236,40 @@ describe('la période de l’Analyse', () => {
 
   it('depuis la création : un exercice par barre, et le seuil sans objet', async () => {
     ouvrir();
-    await userEvent.click(screen.getByRole('button', { name: 'Depuis la création' }));
-    expect(texte(await carte('Seuil de CA du régime micro'))).toMatch(/Sans objet depuis la création/u);
-    expect(texte(await carte('Comparaison N−1'))).toMatch(/Sans objet/u);
-    const graphe = within(await carte('Chiffre d’affaires réalisé et encaissé')).getByRole('img');
+    await periode('Depuis la création');
+    // Rien à comparer ni à projeter : les lignes se retirent.
+    expect(screen.queryByRole('button', { name: /^Comparaison N−1/u })).toBeNull();
+    await onglet(/^Tes journées/u);
+    const graphe = within(await carte('Chiffre d’affaires, en k€')).getByRole('img');
     expect(graphe.getAttribute('aria-label')).toMatch(/exercice par exercice depuis 2025/u);
+    expect(texte(await volet(/^Marge sous le seuil de CA/u, 'Seuil de CA du régime micro'))).toMatch(/Sans objet depuis la création/u);
   });
 });
 
-describe('les cartes de l’Analyse', () => {
+describe('les cartes de l’Analyse, derrière leur ligne', () => {
+  const journees = async (): Promise<void> => { ouvrir(); await onglet(/^Tes journées/u); };
+
   it('lit le plafond sur l’année projetée : 82 jours, comme la Trésorerie', async () => {
-    ouvrir();
-    const c = await carte('Seuil de CA du régime micro');
+    await journees();
+    expect(texte(await ligne(/^Marge sous le seuil de CA/u))).toMatch(/● année 2026, projetée/u);
+    const c = await volet(/^Marge sous le seuil de CA/u, 'Seuil de CA du régime micro');
     expect(texte(c)).toMatch(/● Sous le plafond/u);
     expect(texte(c)).toMatch(/Tu peux encore travailler82 jours/u);
     expect(texte(c)).toMatch(/2025 : 5 720 €, sous son plafond réduit de 19 585 €/u);
   });
 
   it('dit ce qui reste d’une journée, et dès la fin de l’ACRE', async () => {
-    ouvrir();
-    const c = await carte('TJM\u00a0: du brut au net');
+    await journees();
+    // Plusieurs missions, plusieurs nets : la ligne en dit les bornes, jamais une moyenne.
+    expect(texte(await ligne(/^TJM net, tout payé/u))).toMatch(/3 missions ?\d+ à \d+ €/u);
+    const c = await volet(/^TJM net, tout payé/u, /^TJM\s: du brut au net$/u);
     expect(within(c).getByRole('columnheader', { name: 'Dès octobre' })).toBeTruthy();
-    const ligne = within(c).getAllByRole('row').find((r) => texte(r).includes('Refonte du site')) as HTMLElement;
-    expect(lignes(ligne.closest('table') as HTMLElement)).toMatch(/Studio Lumen, jusqu’au 31 juillet 520 € HT 430 € 364 €/u);
+    const mission = within(c).getAllByRole('row').find((r) => texte(r).includes('Refonte du site')) as HTMLElement;
+    expect(lignes(mission.closest('table') as HTMLElement)).toMatch(/Studio Lumen, jusqu’au 31 juillet 520 € HT 430 € 364 €/u);
     expect(texte(c)).toMatch(/L’ACRE s’arrête le 30 septembre : dès octobre, les cotisations passent à 25,6 %/u);
     await userEvent.click(within(c).getByRole('button', { name: 'Le détail d’une journée' }));
-    const volet = await screen.findByRole('dialog', { name: /Une journée facturée/ });
-    expect(texte(await within(volet).findByText('Refonte du site'))).toBe('Refonte du site');
+    const v = await screen.findByRole('dialog', { name: /Une journée facturée/ });
+    expect(texte(await within(v).findByText('Refonte du site'))).toBe('Refonte du site');
   });
 
   /*
@@ -259,68 +279,79 @@ describe('les cartes de l’Analyse', () => {
    * dernière ligne du volet.
    */
   it('décompose une journée dans l’ordre du bénéfice, l’impôt sur le revenu à la fin', async () => {
-    ouvrir();
-    const c = await carte('TJM\u00a0: du brut au net');
+    await journees();
+    const c = await volet(/^TJM net, tout payé/u, /^TJM\s: du brut au net$/u);
     expect(within(c).getAllByRole('columnheader', { name: 'Après impôt' }).length).toBeGreaterThan(0);
     await userEvent.click(within(c).getByRole('button', { name: 'Le détail d’une journée' }));
-    const volet = await screen.findByRole('dialog', { name: /Une journée facturée/ });
-    await within(volet).findAllByRole('rowheader', undefined, { timeout: 3000 });
-    const premier = within(volet).getAllByRole('table')[0] as HTMLElement;
+    const v = await screen.findByRole('dialog', { name: /Une journée facturée/ });
+    await within(v).findAllByRole('rowheader', undefined, { timeout: 3000 });
+    const premier = within(v).getAllByRole('table')[0] as HTMLElement;
     expect(within(premier).getAllByRole('rowheader').map(texte)).toEqual([
       'Ta journée, hors taxes', '− Cotisations', '− CFP', '− CFE', '− Dépenses', '= Bénéfice avant impôt',
       '− Impôt sur le revenu', '= Bénéfice après impôt'
     ]);
-    expect(texte(volet)).toMatch(/de CFP/u);
-    expect(texte(volet)).not.toMatch(/de formation/u);
+    expect(texte(v)).toMatch(/de CFP/u);
+    expect(texte(v)).not.toMatch(/de formation/u);
   });
 
-  it('dit ce qu’il te faut au taux de chaque mois : 5,6 jours, puis 6,6', async () => {
-    ouvrir();
-    const c = await carte('CA cible et TJM plancher');
-    expect(texte(c)).toMatch(/5,6 jours/u);
-    expect(texte(c)).toMatch(/puis 6,6 jours dès octobre, quand l’ACRE s’arrête/u);
+  it('dit ce qu’il te faut au taux de chaque mois : six jours, puis sept', async () => {
+    await journees();
+    // Entiers, arrondis au-dessus : « un jour à virgule n'est pas vraiment possible ».
+    expect(texte(await ligne(/^Jours à travailler par mois/u))).toMatch(/6 jours/u);
+    const c = await volet(/^Jours à travailler par mois/u, 'Jours à travailler par mois');
+    expect(texte(c)).toMatch(/6 jours/u);
+    expect(texte(c)).toMatch(/puis 7 jours dès octobre, quand l’ACRE s’arrête/u);
     expect(texte(c)).toMatch(/TJM plancher — couvre ton besoin.*165 €/u);
     expect(texte(c)).toMatch(/≈ 4 435 €/u);
   });
 
   /* P6 : le TJM qui tient l'objectif, à côté du plancher — et rien sans objectif. */
   it('dit le TJM pour ton objectif, et le tait sans objectif saisi', async () => {
-    ouvrir();
-    const c = await carte('CA cible et TJM plancher');
+    await journees();
+    const c = await volet(/^Jours à travailler par mois/u, 'Jours à travailler par mois');
     expect(texte(c)).toMatch(/TJM pour ton objectifce qu’il faut pour atteindre 4 435 € par mois après impôt.*314 €/u);
     cleanup();
     useFaits.setState({ faits: { ...DEMO, objectifCaAnnuel: null } });
-    ouvrir();
-    expect(texte(await carte('CA cible et TJM plancher'))).not.toMatch(/TJM pour ton objectif/u);
+    await journees();
+    expect(texte(await volet(/^Jours à travailler par mois/u, 'Jours à travailler par mois'))).not.toMatch(/TJM pour ton objectif/u);
   });
 
   /* Décision 38 : la jauge du besoin écrivait encore « ton résultat net par
      mois » après le lot 77 — le vérificateur, sur un jeu sans planning, ne
      montait pas la carte. Elle nomme le bénéfice, et dit s'il est après impôt. */
   it('nomme le bénéfice après impôt sur la jauge du besoin, jamais le résultat net', async () => {
-    ouvrir();
-    const c = await carte('CA cible et TJM plancher');
+    await journees();
+    const c = await volet(/^Jours à travailler par mois/u, 'Jours à travailler par mois');
     const jauge = within(c).getByRole('img', { name: /^Par mois/u });
     expect(jauge.getAttribute('aria-label')).toMatch(/ton bénéfice après impôt de \d{4}/u);
     expect(texte(c)).toMatch(/bénéfice après impôt, par mois, \d{4}/u);
     expect(`${texte(c)} ${jauge.getAttribute('aria-label') ?? ''}`).not.toMatch(/résultat net/iu);
   });
 
-  it('dessine le réalisé et l’encaissé, février repris de ses factures', async () => {
-    ouvrir();
-    const c = await carte('Chiffre d’affaires réalisé et encaissé');
-    const graphe = within(c).getByRole('img', { name: /Réalisé et encaissé hors taxes/ });
-    expect(espaces(graphe.getAttribute('aria-label') ?? '')).toMatch(/février 2 080 €/u);
+  /* L'encaissé seul d'abord, le réalisé d'un bouton (propriétaire, 21/12). */
+  it('dessine l’encaissé, le réalisé à la demande, et les deux en cumul', async () => {
+    await journees();
+    const c = await carte('Chiffre d’affaires, en k€');
+    const phrase = (): string => espaces(within(c).getByRole('img').getAttribute('aria-label') ?? '');
+    expect(phrase()).toMatch(/^Chiffre d’affaires encaissé, hors taxes/u);
+    expect(phrase()).not.toMatch(/Réalisé/u);
+    await userEvent.click(within(c).getByRole('button', { name: 'Réalisé' }));
+    expect(phrase()).toMatch(/Réalisé : .*février 2 080 €/u);
     // « Signé » se lit sur le réalisé : août n'encaisse que le travail de juin.
-    expect(graphe.getAttribute('aria-label')).toMatch(/rien de signé après juillet/u);
-    expect(texte(c)).toMatch(/Attendu d’ici décembre19 370 €/u);
+    expect(phrase()).toMatch(/Rien de signé après juillet/u);
+    expect(texte(c)).toMatch(/Encaissé ?22 720 €Attendu ?19 370 €/u);
+    await userEvent.click(within(c).getByRole('button', { name: 'Cumulé' }));
+    expect(phrase()).toMatch(/en cumul.*juin 2\d \d{3} €, attendu compris/u);
     await userEvent.click(within(c).getByRole('button', { name: 'Voir en tableau' }));
     expect(within(c).getByRole('table')).toBeTruthy();
   });
 
-  it('range ce qu’on te doit par retard', async () => {
+  it('range ce qu’on te doit par retard, et le dit sur la ligne et sur l’onglet', async () => {
     ouvrir();
-    const c = await carte('À encaisser');
+    expect(screen.getByRole('tab', { name: /^Ce que tu te verses/u }).textContent).toMatch(/\d/u);
+    await onglet(/^Ce que tu te verses/u);
+    expect(texte(await ligne(/^À encaisser/u))).toMatch(/▲ une facture en retard/u);
+    const c = await volet(/^À encaisser/u, 'À encaisser');
     expect(texte(c)).toMatch(/▲ Une relance à faire/u);
     expect(texte(c)).toMatch(/Pas encore dues4 810 €2 factures/u);
   });
@@ -334,7 +365,8 @@ describe('les cartes de l’Analyse', () => {
 describe('ce qui part', () => {
   it('ne montre ni net de poche, ni tarif effectif, ni résultat projeté, ni CA facturé', async () => {
     ouvrir();
-    await carte('Rentabilité par mission');
+    await onglet(/^Tes journées/u);
+    await volet(/^Part du premier client/u, 'Clients et missions');
     const page = texte(document.body);
     expect(page).not.toMatch(/net de poche/iu);
     expect(page).not.toMatch(/tarif effectif/iu);

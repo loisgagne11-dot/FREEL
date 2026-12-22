@@ -145,38 +145,50 @@
 
 /* ── Opérations ────────────────────────────────────────────────────────── */
 
-.liste { list-style: none; display: flex; flex-direction: column; }
+.liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.releve { margin: 12px 0; }
 
+/* Planche `mouvements.html`, 1 : date, ce que c'est, montant, gestes. Au
+   téléphone, la date et le montant tiennent la première ligne, les gestes la
+   dernière — quatre colonnes y donneraient des mots coupés. */
 .mouvement {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 5px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'jour montant' 'quoi quoi' 'gestes gestes' 'suite suite';
+  gap: 6px 14px;
+  align-items: center;
   padding: 12px 0;
-  border-bottom: 1px solid var(--line);
+  border-top: 1px solid var(--line);
   min-width: 0;
 }
 
-.mouvement:last-child { border-bottom: none; }
+.jour { grid-area: jour; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.quoi { grid-area: quoi; min-width: 0; }
+.quoi b { display: block; font-size: 14px; font-weight: 600; color: var(--text); }
+.quoi small { display: block; margin-top: 2px; font-size: 12.5px; line-height: 1.45; color: var(--muted); overflow-wrap: anywhere; }
+.mouvement .ligneMontant { grid-area: montant; text-align: right; }
+.gestes { grid-area: gestes; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.gestes:empty { display: none; }
+.suite { grid-area: suite; display: grid; gap: 8px; min-width: 0; }
+.suite:empty { display: none; }
 
-.ligneTitre {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  width: 100%;
-  min-width: 0;
+@media (min-width: 900px) {
+  .mouvement {
+    grid-template-columns: 92px minmax(0, 1fr) auto minmax(0, 372px);
+    grid-template-areas: 'jour quoi montant gestes' '. suite suite suite';
+  }
+  .gestes { justify-content: flex-end; }
 }
 
-.ligneLibelle {
-  font-size: 13.5px;
-  font-weight: 560;
-  color: var(--text);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  min-width: 0;
+.groupe { margin: 18px 0 8px; }
+.pastilleAttend, .pastilleSure {
+  display: inline-flex; align-items: center; padding: 4px 11px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; white-space: nowrap;
 }
+.pastilleAttend { background: var(--amber-soft); color: var(--amber); }
+.pastilleSure { background: var(--green-glow); color: var(--green); }
+.note { margin: 10px 0 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.note:empty { display: none; }
 
 .ligneMontant {
   font-size: 14px;
@@ -188,20 +200,27 @@
 .debit { color: var(--text); }
 .credit { color: var(--green); }
 
-.ligneMeta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 6px;
-  font-size: 12px;
-  color: var(--muted-2);
-  min-width: 0;
-}
-
 .etat { font-size: 12px; line-height: 1.5; color: var(--muted-2); }
-.etatAccent { font-size: 12px; line-height: 1.5; color: var(--green); align-self: center; }
-
 .actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.avertir { display: grid; gap: 8px; font-size: 12px; line-height: 1.5; color: var(--text); }
+/* Le lien « C'est un achat » a l'allure d'un bouton : sans cela, son texte restait en haut. */
+a.action, a.oui { display: inline-flex; align-items: center; text-decoration: none; }
+
+/* La réponse probable, d'un clic. */
+.oui {
+  min-height: 44px; padding: 8px 15px; border: 1px solid var(--green); border-radius: 999px;
+  background: var(--green); color: var(--on-accent); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+  text-align: center;
+}
+.aussi {
+  min-height: 44px; padding: 8px 15px; border: 1px solid var(--line-2); border-radius: 999px;
+  background: none; color: var(--text); font: inherit; font-size: 13px; cursor: pointer;
+}
+.aussi:focus-visible, .oui:focus-visible, .lien:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.lien {
+  min-height: 44px; padding: 0 6px; border: none; background: none; color: var(--green);
+  font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+}
 
 .action {
   min-height: 40px;
@@ -212,12 +231,13 @@
   color: var(--muted);
   font-size: 12px;
   cursor: pointer;
-  /* Le libellé d'une écriture peut être long : il se coupe plutôt que de
-     pousser la ligne au-delà de la largeur disponible. */
+  /* Le libellé d'une écriture peut être long : il passe à la ligne. Coupé par
+     des points de suspension, « CFE, échéance du 15 déc. 2026 — la marquer
+     payée » perdait à 390 px les mots qui disent ce que fait le bouton. */
   max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  padding-block: 8px;
+  text-align: left;
+  overflow-wrap: anywhere;
 }
 
 .action:hover { color: var(--text); border-color: var(--green); }
@@ -231,6 +251,7 @@
    pas l'attention aux gestes de rapprochement — mais une cible de 44 px. */
 .actionDiscrete {
   align-self: flex-start;
+  justify-self: start;
   min-height: 44px;
   padding: 0;
   border: none;

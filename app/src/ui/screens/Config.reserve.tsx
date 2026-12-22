@@ -5,6 +5,7 @@ import { euros } from '../../domain/types';
 import { DateDuSolde } from './Config.ancrage';
 import { Info } from '../components/Info';
 import { Champ } from '../components/Champ';
+import { ReglesDuReleve } from './Config.regles';
 import styles from './Config.module.css';
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -105,6 +106,7 @@ export function Reserve() {
 
       <ReservesEtVersements />
       <Objectif />
+      <ReglesDuReleve />
     </div>
   );
 }

@@ -13,8 +13,10 @@ import { dateCourte, eur } from '../format';
 import {
   deMoisAMois, finDuMois, jourEtMoisLong, lireLeTaux, moisSeul, pourcent, surUneJournee, taux
 } from './Activite.analyse.lecture';
-import type { PartOuverte } from './Activite.analyse';
 import st from './Activite.analyse.module.css';
+
+/** Les parts de l'encaissé, et le détail d'une journée facturée. */
+export type PartOuverte = 'benefice' | 'cotisations' | 'formation' | 'impot' | 'cfe' | 'depenses' | 'journee';
 
 /**
  * Ce qui compose une part — « au clic sur un composant, je vois tous les

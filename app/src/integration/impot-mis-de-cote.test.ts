@@ -20,7 +20,8 @@ import { chargerJeu, le } from '../test/jeu-d-essai';
 const MAINTENANT = le(2026, 12, 15);
 const virementImpot = (id: string, date: string, montant: number): MouvementBancaire => ({
   id, date: dateISO(date), libelle: 'VIR VERS COMPTE PERSONNEL DEMO', montant: euros(-montant),
-  rapprocheAvec: null, sansContrepartie: 'impot', ignoree: false
+  rapprocheAvec: null, sansContrepartie: 'remuneration', ignoree: false,
+  impot: { montant: euros(montant), exercice: Number(date.slice(0, 4)) }
 });
 const avec = (faits: Faits, ...mv: MouvementBancaire[]): Faits =>
   ({ ...faits, mouvementsBancaires: [...faits.mouvementsBancaires, ...mv] });
@@ -30,7 +31,16 @@ const ir = (f: Faits): number => {
 };
 
 describe('mis de côté pour l’impôt', () => {
-  const jeu = chargerJeu();
+  /*
+   * Le cas d'ici : les acomptes se prélèvent sur le compte PERSONNEL. Le relevé
+   * pro du jeu en porte trois (lot 81) ; gardées, ces lignes prouveraient
+   * l'inverse, et les 450 € compteraient en plus du virement — à raison
+   * (`rapprochement.echeances.test`).
+   */
+  const lu = chargerJeu();
+  const jeu: Faits = {
+    ...lu, mouvementsBancaires: lu.mouvementsBancaires.filter((m) => !m.id.startsWith('mv-ech-impot-acompte-'))
+  };
 
   it('n’est pas une rémunération : « déjà versé » ne bouge pas', () => {
     const f = avec(jeu, virementImpot('mv-ir-1', '2026-12-05', 500));

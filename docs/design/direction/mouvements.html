@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction visuelle — Classer chaque mouvement du compte (proposition)</title>
+<!-- Maquette, pas l'application : ici les polices viennent d'un CDN pour que
+     le fichier s'ouvre seul. L'application n'en charge aucune de l'extérieur.
+     PROPOSITION soumise au propriétaire avant d'être codée (21/12), lot 81,
+     décision 41. Chiffres du jeu d'essai au 30 novembre 2026 ; les libellés de
+     relevé et la part d'impôt du virement sont inventés pour la planche. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="./calme.css">
+<style>
+body { margin: 0; }
+.pl { padding: 36px 32px 0; }
+.pl:last-child { padding-bottom: 40px; }
+.pl > h2 { margin: 0 0 4px; font-size: 20px; font-weight: 700; letter-spacing: -0.015em; }
+.pl > p { margin: 0 0 16px; max-width: 880px; font-size: 14px; line-height: 1.55; color: var(--muted); }
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+.mv { list-style: none; margin: 6px 0 0; padding: 0; }
+.mv li { display: grid; grid-template-columns: 52px minmax(0,1fr) auto 330px; gap: 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+.mv-d { font-family: "JetBrains Mono", monospace; font-size: 12.5px; color: var(--muted); }
+.mv-l b { display: block; font-size: 14.5px; font-weight: 600; }
+.mv-l small { display: block; margin-top: 2px; font-size: 12.5px; color: var(--muted); }
+.mv-m { font-family: "JetBrains Mono", monospace; font-size: 14px; white-space: nowrap; }
+.mv-a { display: flex; gap: 8px; justify-content: flex-end; align-items: center; flex-wrap: wrap; }
+.mv-a .e-btn { min-height: 40px; padding: 0 15px; font-size: 13px; }
+.mv-lien { color: var(--green); font-size: 13px; font-weight: 600; }
+.mv-t { margin: 20px 0 0; display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; }
+.eq { list-style: none; margin: 14px 0 0; padding: 0; font-size: 14px; }
+.eq li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); }
+.eq li span:last-child { font-family: "JetBrains Mono", monospace; }
+.eq li.t { font-weight: 700; border-top: 2px solid var(--line-2); }
+.ch { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1px solid var(--line-2); border-radius: 14px; margin-top: 12px; font-size: 14px; }
+.ch i { width: 20px; height: 20px; border-radius: 6px; background: var(--green); color: var(--on-accent); display: grid; place-items: center; font-style: normal; font-size: 13px; flex: none; }
+.champs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+.champs div { font-size: 12.5px; color: var(--muted); }
+.champs b { display: block; margin-top: 5px; padding: 11px 14px; border: 1px solid var(--line-2); border-radius: 12px; font-size: 14.5px; font-weight: 500; color: var(--text); background: var(--card-a); }
+.bar { display: flex; height: 14px; gap: 3px; margin-top: 14px; }
+.bar i { border-radius: 5px; }
+.n { margin: 12px 0 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.lg { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); margin: 6px 0 10px; }
+.lg span { display: inline-flex; align-items: center; gap: 7px; }
+.lg i { width: 10px; height: 10px; border-radius: 3px; }
+</style>
+</head>
+<body>
+<div class="ec m-calme" style="width: 1240px; display: block">
+
+<div class="pl">
+<h2>1 · Chaque ligne du relevé trouve sa place</h2>
+<p>À l’import, FREEL compare chaque ligne à ce qu’il attend : tes échéances, tes factures TVA comprise, tes règles. Ce qui est sûr se classe seul et s’annule d’un geste. Le reste est proposé, jamais deviné en silence.</p>
+<section class="e-card">
+<div class="e-h"><h3>Ton relevé, octobre et novembre 2026</h3><span class="e-chip warn">3 lignes t’attendent</span></div>
+<div class="mv-t"><span class="e-chip warn">à toi de dire</span></div>
+<ul class="mv">
+<li class=""><span class="mv-d">27/11</span><span class="mv-l"><b>Vers ton compte perso ?</b><small>VIR VERS COMPTE PERSONNEL DEMO · même bénéficiaire que les dix virements précédents</small></span><span class="mv-m">−3&nbsp;000,00&nbsp;€</span><span class="mv-a"><a class="e-btn go" href="#">C’est ça</a><a class="e-btn" href="#">Il comprend de l’impôt</a></span></li>
+<li class=""><span class="mv-d">19/11</span><span class="mv-l"><b>Un repas ?</b><small>BISTROT DEMO · première fois chez ce commerçant</small></span><span class="mv-m">−46,80&nbsp;€</span><span class="mv-a"><a class="e-btn go" href="#">Repas pro, photo du ticket</a><a class="mv-lien" href="#">Autre chose</a></span></li>
+<li class=""><span class="mv-d">03/11</span><span class="mv-l"><b>Première fois : c’est quoi ?</b><small>ASSURANCE DEMO · revient chaque mois au même montant</small></span><span class="mv-m">−42,00&nbsp;€</span><span class="mv-a"><a class="e-btn go" href="#">Assurance RC Pro</a><a class="mv-lien" href="#">Autre chose</a></span></li>
+</ul>
+<p class="n">Ta réponse devient une règle : le mois prochain, « ASSURANCE DEMO » ira seul en RC Pro. Tes règles se relisent et s’effacent dans Réglages.</p>
+<div class="mv-t"><span class="e-chip ok">✓ classées seules</span></div>
+<ul class="mv">
+<li class=""><span class="mv-d">26/11</span><span class="mv-l"><b>Facture 2026-010, encaissée</b><small>VIR RECU AGENCE DEMO CONSEIL · montant TTC exact : 7 200 € HT et 1 440 € de TVA</small></span><span class="mv-m">+8&nbsp;640,00&nbsp;€</span><span class="mv-a"><a class="mv-lien" href="#">Annuler</a></span></li>
+<li class=""><span class="mv-d">16/11</span><span class="mv-l"><b>Acompte d’impôt de novembre</b><small>PRLV DGFIP · montant et date de l’échéance</small></span><span class="mv-m">−150,00&nbsp;€</span><span class="mv-a"><a class="mv-lien" href="#">Annuler</a></span></li>
+<li class=""><span class="mv-d">24/10</span><span class="mv-l"><b>TVA du 3ᵉ trimestre, payée</b><small>PRLV DGFIP TVA · montant et date de l’échéance ; ta TVA due baisse d’autant</small></span><span class="mv-m">−2&nbsp;444,00&nbsp;€</span><span class="mv-a"><a class="mv-lien" href="#">Annuler</a></span></li>
+</ul>
+<p class="n">« Sûre » veut dire deux signes à la fois : le montant au centime, et la date de l’échéance ou une règle que tu as posée. Un seul signe : FREEL te demande.</p>
+</section>
+</div>
+
+<div class="pl">
+<div class="duo">
+<section class="e-card">
+<div class="e-lab">2 · Un virement vers ton compte perso</div>
+<div class="e-num">3&nbsp;000&nbsp;€</div>
+<p class="e-hint">27 novembre 2026</p>
+<div class="ch"><i>✓</i><span>Ce virement comprend de quoi payer mon impôt</span></div>
+<div class="champs"><div>Part pour l’impôt<b>600&nbsp;€</b></div><div>Impôt sur les revenus de<b>2026</b></div></div>
+<ul class="eq">
+<li><span>Pour toi</span><span>2&nbsp;400&nbsp;€</span></li>
+<li><span>Impôt : ton dû baisse d’autant</span><span>600&nbsp;€</span></li>
+</ul>
+<p class="n">Seuls les 2 400 € comptent dans « ce que je me suis versé ». L’année se choisit : un virement de janvier peut payer l’impôt de l’an passé.</p>
+</section>
+
+<section class="e-card">
+<div class="e-lab">3 · À toi sur la facture reçue</div>
+<div class="e-num" style="color: var(--green)">3&nbsp;957&nbsp;€</div>
+<p class="e-hint">Agence Démo Conseil, 2026-010, reçue le 26 novembre</p>
+<div class="bar" aria-hidden="true"><i style="flex:3957;background:var(--green)"></i><i style="flex:1858;background:var(--c-urssaf)"></i><i style="flex:1440;background:var(--c-tva)"></i><i style="flex:1385;background:var(--c-impot)"></i></div>
+<ul class="eq">
+<li><span>Reçu sur le compte</span><span>8&nbsp;640&nbsp;€</span></li>
+<li><span>TVA due</span><span>−1&nbsp;440&nbsp;€</span></li>
+<li><span>URSSAF et CFP</span><span>−1&nbsp;858&nbsp;€</span></li>
+<li><span>Impôt sur le revenu, ce que cette facture ajoute</span><span>−1&nbsp;385&nbsp;€</span></li>
+<li class="t"><span>À toi</span><span>3&nbsp;957&nbsp;€</span></li>
+</ul>
+<p class="n">Ton compte le couvre. S’il ne le couvrait pas — de l’argent déjà dû dépensé avant —, la carte le dirait ici, sans changer le chiffre. Deux factures dans le mois : une ligne chacune, et le total.</p>
+</section>
+</div>
+</div>
+
+<div class="pl">
+<section class="e-card">
+<div class="e-h"><h3>4 · Ce qui entre et ce qui sort, par nature</h3></div>
+<div class="lg"><span><i style="background:var(--green)"></i>entrées</span><span><i style="background:var(--c-urssaf)"></i>URSSAF</span><span><i style="background:var(--c-tva)"></i>TVA</span><span><i style="background:var(--c-impot)"></i>impôt</span><span><i style="background:var(--muted-2)"></i>achats, RC Pro</span><span><i style="background:var(--bar-soft)"></i>pour toi</span><span><i style="background:repeating-linear-gradient(45deg,var(--amber) 0 2px,var(--amber-soft) 2px 5px)"></i>à classer</span><span>montants TTC, TVA comprise</span></div>
+<svg viewBox="0 0 1130 330" width="100%" role="img" aria-label="Entrées et sorties de janvier à novembre 2026, par nature"><defs><pattern id="h" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--amber-soft)"/><line x1="0" y1="0" x2="0" y2="6" stroke="var(--amber)" stroke-width="2"/></pattern></defs><line x1="50" x2="1130" y1="85.0" y2="85.0" stroke="var(--line)" stroke-dasharray="3 5"/><text x="44" y="89.0" text-anchor="end" font-size="11.5" font-family="JetBrains Mono" fill="var(--muted)">+5k</text><line x1="50" x2="1130" y1="215.0" y2="215.0" stroke="var(--line)" stroke-dasharray="3 5"/><text x="44" y="219.0" text-anchor="end" font-size="11.5" font-family="JetBrains Mono" fill="var(--muted)">−5k</text><line x1="50" x2="1130" y1="20.0" y2="20.0" stroke="var(--line)" stroke-dasharray="3 5"/><text x="44" y="24.0" text-anchor="end" font-size="11.5" font-family="JetBrains Mono" fill="var(--muted)">+10k</text><line x1="50" x2="1130" y1="280.0" y2="280.0" stroke="var(--line)" stroke-dasharray="3 5"/><text x="44" y="284.0" text-anchor="end" font-size="11.5" font-family="JetBrains Mono" fill="var(--muted)">−10k</text><line x1="50" x2="1130" y1="150" y2="150" stroke="var(--line-2)"/><rect x="92.63636363636363" y="93.84" width="32" height="55.16" rx="5" fill="var(--green)"/><rect x="92.63636363636363" y="151" width="32" height="18.421" fill="var(--c-urssaf)"/><rect x="92.63636363636363" y="170.421" width="32" height="4.03" fill="var(--muted-2)"/><rect x="92.63636363636363" y="175.451" width="32" height="39.0" fill="var(--bar-soft)"/><text x="108.63636363636363" y="322" text-anchor="middle" font-size="12" font-family="JetBrains Mono" fill="var(--muted)" font-weight="400">janv.</text><rect x="189.90909090909088" y="62.64" width="32" height="86.36" rx="5" fill="var(--green)"/><rect x="189.90909090909088" y="151" width="32" height="4" fill="var(--muted-2)"/><rect x="189.90909090909088" y="156" width="32" height="39.0" fill="var(--bar-soft)"/><text x="205.90909090909088" y="322" text-anchor="middle" font-size="12" font-family="JetBrains Mono" fill="var(--muted)" font-weight="400">févr.</text><rect x="287.1818181818182" y="56.400000000000006" width="32" height="92.6" rx="5" fill="var(--green)"/><rect x="287.1818181818182" y="151" width="32" height="4" fill="var(--muted-2)"/><rect x="287.1818181818182" y="156" width="32" height="39.0" fill="var(--bar-soft)"/><text x="303.1818181818182" y="322" text-anchor="middle" font-size="12" font-family="JetBrains Mono" fill="var(--muted)" font-weight="400">mars</text><rect x="384.45454545454544" y="62.64" width="32" height="86.36" rx="5" fill="var(--green)"/><rect x="384.45454545454544" y="151" width="32" height="30.354999999999997" fill="var(--c-urssaf)"/><rect x="384.45454545454544" y="182.355" width="32" height="4" fill="var(--muted-2)"/><rect x="384.45454545454544" y="187.355" width="32" height="39.0" fill="var(--bar-soft)"/><text x="400.45454545454544" y="322" text-anchor="middle" font-size="12" font-family="JetBrains Mono" fill="var(--muted)" font-weight="400">avr.</text><rect x="481.7272727272727" y="56.400000000000006" width="32" height="92.6" rx="5" fill="var(--green)"/><rect x="481.7272727272727" y="151" width="32" height="4" fill="var(--muted-2)"/><rect x="481.7272727272727" y="156" width="32" height="39.0" fill="var(--bar-soft)"/><text x="497.7272727272727" y="322" text-anchor="middle" font-size="12" font-family="JetBrains Mono" fill="var(--muted)" font-weight="400">mai</text><rect x="578.9999999999999" y="25.200000000000003" width="32" height="123.8" rx="5" fill="var(--green)"/><rect x="578.9999999999999" y="151" width="32" height="4" fill="var(--muted-2)"/><rect x="578.9999999999999" y="156" width="32" height="39.0" fill="var(--bar-soft)"/><text x="594.9999999999999" y="322" text-anchor="middle" font-size="12" font-family="JetBrains Mono" fill="var(--muted)" font-weight="400">juin</text><rect x="676.2727272727273" y="37.68000000000001" width="32" height="111.32" rx="5" fill="var(--green)"/><rect x="676.2727272727273" y="151" width="32" height="78.273" fill="var(--c-urssaf)"/><rect x="676.2727272727273" y="230.273" width="32" height="12.479999999999999" fill="var(--muted-2)"/><rect x="676.2727272727273" y="243.753" width="32" height="39.0" fill="var(--bar-soft)"/><text x="692.2727272727273" y="322" text-anchor="middle" font-size="12" font-family="JetBrains Mono" fill="var(--muted)" font-weight="400">juil.</text><rect x="773.5454545454545" y="64.2" width="32" height="84.8" rx="5" fill="var(--green)"/><rect x="773.5454545454545" y="151" width="32" height="4" fill="var(--muted-2)"/><rect x="773.5454545454545" y="156" width="32" height="39.0" fill="var(--bar-soft)"/><text x="789.5454545454545" y="322" text-anchor="middle" font-size="12" font-family="JetBrains Mono" fill="var(--muted)" font-weight="400">août</text><rect x="870.8181818181818" y="82.608" width="32" height="66.392" rx="5" fill="var(--green)"/><rect x="870.8181818181818" y="151" width="32" height="10.27" fill="var(--c-impot)"/><rect x="870.8181818181818" y="162.27" width="32" height="4" fill="var(--muted-2)"/><rect x="870.8181818181818" y="167.27" width="32" height="39.0" fill="var(--bar-soft)"/><text x="886.8181818181818" y="322" text-anchor="middle" font-size="12" font-family="JetBrains Mono" fill="var(--muted)" font-weight="400">sept.</text><rect x="968.090909090909" y="56.400000000000006" width="32" height="92.6" rx="5" fill="var(--green)"/><rect x="968.090909090909" y="151" width="32" height="31.772" fill="var(--c-tva)"/><rect x="968.090909090909" y="183.772" width="32" height="4" fill="var(--c-impot)"/><rect x="968.090909090909" y="188.772" width="32" height="4" fill="var(--muted-2)"/><rect x="968.090909090909" y="193.772" width="32" height="39.0" fill="var(--bar-soft)"/><text x="984.090909090909" y="322" text-anchor="middle" font-size="12" font-family="JetBrains Mono" fill="var(--muted)" font-weight="400">oct.</text><rect x="1047.3636363636363" y="4" width="68" height="300" rx="12" fill="var(--tint-2)"/><rect x="1065.3636363636363" y="61.08" width="32" height="87.92" rx="5" fill="var(--green)"/><rect x="1065.3636363636363" y="151" width="32" height="9.75" fill="var(--c-impot)"/><rect x="1065.3636363636363" y="161.75" width="32" height="4" fill="var(--muted-2)"/><rect x="1065.3636363636363" y="166.75" width="32" height="31.2" fill="var(--bar-soft)"/><rect x="1065.3636363636363" y="198.95" width="32" height="4" fill="url(#h)"/><text x="1081.3636363636363" y="322" text-anchor="middle" font-size="12" font-family="JetBrains Mono" fill="var(--text)" font-weight="600">nov.</text></svg>
+<p class="n"><b style="color:var(--text)">Novembre</b> : 6 840 € entrés ; 750 € d’impôt, 42 € de RC Pro et 2 400 € pour toi. 47 € restent à classer : tant qu’une ligne attend, le mois le montre au lieu de l’oublier.</p>
+</section>
+</div>
+
+<div class="pl">
+<section class="e-card">
+<div class="e-h"><h3>5 · Prévu et encaissé, en cumul</h3><span class="e-chip ok">à jour au 30 novembre</span></div>
+<div class="lg"><span><i style="background:var(--green)"></i>encaissé</span><span><i style="background:var(--amber)"></i>prévu : chaque facture à son échéance, puis le planning signé</span><span>montants hors taxes</span></div>
+<svg viewBox="0 0 1130 300" width="100%" role="img" aria-label="Cumul prévu et cumul encaissé en 2026"><line x1="56" x2="1110" y1="200.0" y2="200.0" stroke="var(--line)" stroke-dasharray="3 5"/><text x="48" y="204.0" text-anchor="end" font-size="11.5" font-family="JetBrains Mono" fill="var(--muted)">20k</text><line x1="56" x2="1110" y1="150.0" y2="150.0" stroke="var(--line)" stroke-dasharray="3 5"/><text x="48" y="154.0" text-anchor="end" font-size="11.5" font-family="JetBrains Mono" fill="var(--muted)">40k</text><line x1="56" x2="1110" y1="100.0" y2="100.0" stroke="var(--line)" stroke-dasharray="3 5"/><text x="48" y="104.0" text-anchor="end" font-size="11.5" font-family="JetBrains Mono" fill="var(--muted)">60k</text><line x1="56" x2="1110" y1="50.0" y2="50.0" stroke="var(--line)" stroke-dasharray="3 5"/><text x="48" y="54.0" text-anchor="end" font-size="11.5" font-family="JetBrains Mono" fill="var(--muted)">80k</text><polygon points="60,250 60,239 155,222 249,204 344,188 438,170 533,146 627,128 722,112 816,101 911,83 1005,69 1005,250" fill="var(--green)" opacity=".09"/><polyline points="60,239 155,239 249,204 344,188 438,170 533,146 627,128 722,116 816,105 911,87 1005,69 1100,51" fill="none" stroke="var(--amber)" stroke-width="2.4" stroke-dasharray="6 5"/><polyline points="60,239 155,222 249,204 344,188 438,170 533,146 627,128 722,112 816,101 911,83 1005,69" fill="none" stroke="var(--green)" stroke-width="3.2" stroke-linejoin="round"/><circle cx="1005" cy="69" r="6" fill="var(--card-a)" stroke="var(--green)" stroke-width="3"/><text x="993" y="55" text-anchor="end" font-size="13" font-weight="600" fill="var(--text)">encaissé 72 480 €</text><circle cx="1100" cy="51" r="5" fill="var(--card-a)" stroke="var(--amber)" stroke-width="2.4"/><text x="1108" y="39" text-anchor="end" font-size="13" font-weight="600" fill="var(--amber)">prévu 79 680 €</text><line x1="155" x2="155" y1="222" y2="239" stroke="var(--text)" stroke-width="1.5"/><text x="222" y="242" font-size="12.5" fill="var(--muted)">en février, 6 720 € payés en avance</text><text x="60" y="282" text-anchor="middle" font-size="12" font-family="JetBrains Mono" fill="var(--muted)">janv.</text><text x="155" y="282" text-anchor="middle" font-size="12" font-family="JetBrains Mono" fill="var(--muted)">févr.</text><text x="249" y="282" text-anchor="middle" font-size="12" font-family="JetBrains Mono" fill="var(--muted)">mars</text><text x="344" y="282" text-anchor="middle" font-size="12" font-family="JetBrains Mono" fill="var(--muted)">avr.</text><text x="438" y="282" text-anchor="middle" font-size="12" font-family="JetBrains Mono" fill="var(--muted)">mai</text><text x="533" y="282" text-anchor="middle" font-size="12" font-family="JetBrains Mono" fill="var(--muted)">juin</text><text x="627" y="282" text-anchor="middle" font-size="12" font-family="JetBrains Mono" fill="var(--muted)">juil.</text><text x="722" y="282" text-anchor="middle" font-size="12" font-family="JetBrains Mono" fill="var(--muted)">août</text><text x="816" y="282" text-anchor="middle" font-size="12" font-family="JetBrains Mono" fill="var(--muted)">sept.</text><text x="911" y="282" text-anchor="middle" font-size="12" font-family="JetBrains Mono" fill="var(--muted)">oct.</text><text x="1005" y="282" text-anchor="middle" font-size="12" font-family="JetBrains Mono" fill="var(--muted)">nov.</text><text x="1100" y="282" text-anchor="middle" font-size="12" font-family="JetBrains Mono" fill="var(--muted)">déc.</text></svg>
+<p class="n">L’écart entre les deux courbes, c’est ce que tes clients te doivent en retard, ou ce qu’ils ont payé en avance. Il se lit au mois, en euros.</p>
+</section>
+</div>
+
+</div>
+</body>
+</html>

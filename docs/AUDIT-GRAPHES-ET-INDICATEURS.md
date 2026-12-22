@@ -1784,3 +1784,82 @@ Relevé sur le jeu d'essai au 15/12, sur le texte des écrans rendus — pas sur
 | Capacité moyenne (rémunération) | « Capacité moyenne 4 968 € » | « Capacité moyenne avant impôt » | — (libellé) |
 | Objectif | « Ton objectif, en net », « nets par mois » | « après impôt » (ou « avant » sans parts fiscales) | — (libellé) |
 | Bénéfice, chiffre de tête (décision 39) | « Bénéfice avant impôt 54 589 € », l'après-impôt 44 324 € dessous (Pilote, Analyse, Synthèse) ; le rapport en gras sur l'avant-impôt | **« Bénéfice après impôt 44 324 € »**, son par mois (4 049 €), puis « Avant impôt sur le revenu : 54 589 € » ; projeté ≈ 48 500 € en tête, ≈ 59 800 € dessous ; le gras du rapport sur l'après-impôt. Tableaux et équations : ordre du calcul | `beneficeNet`, `beneficeNetProjete` |
+
+## Lot 79 — Le flux du mois (21/12)
+
+Relevé sur le jeu d'essai au 15/12.
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| Tête de la colonne du flux du mois (Trésorerie) | « Dû · 20 945 € » en décembre : le dû entier, dont 20 731 € qui ne tombent qu'en 2027 (URSSAF, TVA, impôt jusqu'en septembre) ; note « X payé · 20 945 € à venir » | **« À payer ce mois-ci · 214 € »** (la CFE du 15/12) : les lignes du mois, retards compris ; la note « déjà payé » (si quelque chose l'est) et « 20 731 € à payer plus tard » — la somme de ses lignes : « Échéances des mois suivants » (nouvelle, saisies non payées) et « À payer plus tard, sur tes encaissements » | `fluxDuMois` : `aPayerCeMois`, `payeCeMois`, `echeancesPlusTard`, `aPayerPlusTard` (sur `echeancesAPayer`) |
+| Légende des graphes de trésorerie | Le flux mois par mois et la courbe du solde ne disaient pas ce qu'ils comptaient | « montants TTC, TVA comprise » sous les deux (règle des graphes du glossaire) ; le flux de l'année de l'Analyse › rémunération, même composant, le dit aussi | — (légende) |
+
+## Lot 80 — La liste de fin d'année (21/12)
+
+Relevé sur le jeu d'essai au 15/12.
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| Factures à encaisser, par année d'encaissement (Pilote, décembre) | 9 000 € HT en un total | **7 200 € HT** à échéance d'ici le 31 décembre, **1 800 € HT** après | `finDAnnee.factures`, sur `facturesAEncaisser` |
+| Marge sous le plafond, selon la date d'encaissement (Pilote, décembre) | La marge prévue (3 920 €) et celle sur l'encaissé (11 120 €), à la Trésorerie, sans dire ce qui fait passer de l'une à l'autre | « Payée en décembre, **3 920 €** de marge prévue […] ; payée en janvier, **11 120 €** » | `seuilsDeLAnnee.projete` — les nombres de la Trésorerie, un test les compare |
+| Versement PER noté (Pilote, décembre) | Dans Réglages › Impôt seulement | Le montant noté, ou « Aucun versement noté dans tes réglages » | `versementPerDeductible` |
+| Année d'option du versement libératoire (Simulateurs) | 2027 en décembre 2026, avec le plafond de revenu de 2027 | **2028**, et 2027 dite fermée | `optionVlOuverte` |
+
+## Lot 81 — Un mouvement du compte ne compte qu'une fois (21/12)
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| Solde du compte, après un prélèvement classé | 10 000 € − 2 000 € d'URSSAF pointés payés, leur débit classé « sans contrepartie » faute de candidat : **6 000 €** | **8 000 €** : le débit se rattache à l'échéance | `ecrituresRapprochables`, `soldeDerive` inchangé |
+| Charges du mois (flux) | 4 000 € dans le même cas | **2 000 €** | `arriveDuMois`, inchangé |
+| Débits à classer (flux mois par mois) | Tus : « Rien n'est sorti » sur un mois au relevé non classé | « 3 débits à classer, 406 € » en décembre au jeu d'essai, hors des totaux | `PartDuMois.aClasser`, sur `estATraiter` |
+| Impôt sur le revenu à mettre de côté | Un acompte prélevé sur le compte pro s'effaçait dès qu'un virement « pour l'impôt » existait la même année | Compté si le relevé pro le porte | `echeancesDuComptePro`, lu aussi par la part d'impôt |
+| À trancher, sans candidat (relevé) ; à rapprocher (Achats) | Un prélèvement était « sans candidat » | Il est « à trancher » | `candidatsPour` |
+
+Le solde du jeu d'essai ne bouge pas (34 695,02 €) ; son relevé passe de 11 à 42 lignes, et l'écart avec la banque vaut exactement les quatre débits qu'aucun fait ne porte (344,80 €).
+
+## Lot 82 — À toi sur la facture reçue (21/12)
+
+Relevé sur le jeu d'essai au 30/11.
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| À toi sur la facture reçue (Pilote) | Absent : seul le compte entier se lisait | **3 957 €** sur 8 640 € reçus : − 1 440 € de TVA, − 1 858 € d'URSSAF et CFP, − 1 385 € d'impôt | `facturesRecuesDuMois` : `etatPilote` avec la facture, moins `etatPilote` sans elle |
+| Impôt qu'une facture ajoute | Absent | **1 385 €**, à ne pas confondre avec l'impôt du mois dans l'Analyse (taux moyen de l'année) : deux noms au glossaire | la même |
+
+## Lot 83 — Un virement perso qui comprend de l'impôt (21/12)
+
+Exemple : 3 000 € virés le 27/11 au jeu d'essai, dont 600 € pour l'impôt 2026.
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| Versé (Trésorerie, Analyse, flux) | 3 000 €, ou 0 € si tout était classé impôt | **2 400 €** | `partsDuVirement`, lu par `remunerationDuMois` |
+| Impôt mis de côté (flux du mois) | 0 € ou 3 000 € | **600 €** | `partsDuVirement` |
+| Impôt déjà mis de côté pour une année | Rangé par la date du virement | Rangé par **l'année choisie** | `virementsImpotDe` |
+| « Ton dû baisse de » (à la saisie) | Absent | Le dû sans la part, moins le dû avec elle | `baisseDuDu`, sur `etatPilote` |
+
+## Lot 84 — Les règles de classement et les repas (21/12)
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| Relevé : « À trancher » et « Sans candidat » | Deux tuiles pour une même attente | **« À toi de dire »** : toutes les lignes en attente ; la pastille de « Ton relevé » dit le même nombre | `estATraiter` |
+| Relevé : « Classées seules » | Absent | Les lignes rangées par FREEL et toujours rangées | `classeeSeule` |
+| « N classée(s) seule(s) » (compte rendu d'import) | Absent | Parmi les lignes ajoutées par CET import | `classerLesSures` |
+| « même bénéficiaire que N virements déjà classés » | Absent | Même libellé réduit, classés en versement | `demandePour` |
+| Dû URSSAF après le prélèvement d'une période non déclarée | L'estimation restait au dû, le débit classé sortait du solde : compté deux fois | L'estimation s'éteint quand la ligne est confirmée | `payerCotisation` |
+
+## Lot 85 — L'Analyse en trois onglets (22/12)
+
+Relevé sur le jeu d'essai au 15/12.
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| Moyenne versable par mois | « Capacité moyenne avant impôt 4 968 € » ; dépenses TTC, CFE absente | **4 049 €**, le bénéfice après impôt par mois | `capaciteParMois` : impôt au taux moyen de l'année projetée (`tauxImpotBareme`), dépenses au coût réel, CFE au mois où elle est due |
+| Moyenne versée par mois | « Versé moyen 3 000 € » | **3 000 €**, « sur N mois connus » quand sa base diffère | `moyennesDeRemuneration` |
+| Versé au-delà du versable | Le vert couvrait la barre, sans chiffre | Hachuré et chiffré : +0,2 k€ en janvier, +0,5 k€ en septembre | la même |
+| Entrées et sorties par nature | Entrées et sorties, sans nature | URSSAF, TVA, impôt, achats et CFE, versé à toi, à classer | `fluxParNature`, dont la somme est celle de la Trésorerie (test) |
+| Balance d'un mois, et cumulée | Absente | **+3 690 €** en novembre ; −0,4 k€ en janvier, −1,3 k€ en juillet | `fluxParNature`, `balanceCumulee` |
+| Dont versé en rémunération | Absent | 33 000 €, 46 % de l'encaissé, dans l'arc du bénéfice | `remunerationDuMois` |
+| Cotisations et CFP ; dépenses et CFE | Quatre parts | Deux lignes, chacune la somme de ce que son volet écrit | `composer` |
+| Jours à travailler par mois | « 10,7 jours », sous « CA cible et TJM plancher » | **11 jours** : entiers, arrondis au-dessus | `joursNecessaires` |
+| TJM net, tout payé | Dans une table | 282 €, ou les bornes quand les missions diffèrent | `journeeFacturee` |
+| Encaissé cumulé, attendu compris | Absent | En courbe, le pointillé pour l'attendu | `realiseEtEncaisse` |

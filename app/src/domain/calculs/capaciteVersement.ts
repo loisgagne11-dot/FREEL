@@ -50,13 +50,24 @@ export interface CapaciteDuMois {
   readonly encaisse: Euros;
   /**
    * Cotisations et contributions dues sur cet encaissé, au taux de CE mois —
-   * versement libératoire compris s'il est choisi. Au barème, l'impôt sur le
-   * revenu n'y est PAS : il dépend du foyer et se provisionne à part.
+   * versement libératoire compris s'il est choisi. L'impôt au barème est à
+   * part (`impot`).
    */
   readonly charges: Euros;
+  /**
+   * La part du mois dans l'impôt sur le revenu au barème : l'impôt de l'année
+   * projetée, réparti sur ce qui s'encaisse. Zéro sous le versement
+   * libératoire, dont l'impôt est déjà dans `charges`. `null` quand il ne se
+   * calcule pas (foyer incomplet) : la capacité est alors AVANT impôt, et
+   * l'écran le dit.
+   *
+   * Il manquait jusqu'au 22/12 : l'écran disait 4 049 € par mois « après
+   * impôt » d'un côté, et de l'autre un versable qui ne retirait pas cet impôt.
+   */
+  readonly impot: Euros | null;
   readonly depenses: Euros;
   /**
-   * Ce que le mois a dégagé : encaissé − charges − dépenses.
+   * Ce que le mois a dégagé : encaissé − charges − impôt − dépenses.
    *
    * Peut être NÉGATIF, et n'est pas borné à zéro. Un mois sans encaissement et
    * avec un abonnement à payer a coûté de l'argent ; le remonter à zéro
@@ -81,6 +92,8 @@ export interface EntreeCapacite {
   readonly depenses: Euros;
   /** Le taux de charges DE CE MOIS, jamais une moyenne de l'année. */
   readonly tauxDeCharges: Resolution<number>;
+  /** Le taux moyen de l'impôt au barème sur l'année ; `null` au versement libératoire. */
+  readonly tauxDImpot: Resolution<number> | null;
   /** Ce qu'on s'est versé ce mois-là. Ignoré si le mois est à venir. */
   readonly verse: Euros;
 }
@@ -144,23 +157,27 @@ export function capaciteDuMois(
   }
 
   const charges = euros(entree.encaisse * taux.valeur);
+  const tauxImpot = entree.tauxDImpot;
+  const impot = tauxImpot === null ? euros(0)
+    : tauxImpot.statut === 'refuse' ? null : euros(entree.encaisse * tauxImpot.valeur);
 
   const valeur: CapaciteDuMois = {
     mois: entree.mois,
     nature,
     encaisse: entree.encaisse,
     charges,
+    impot,
     depenses: entree.depenses,
-    capacite: euros(entree.encaisse - charges - entree.depenses),
+    capacite: euros(entree.encaisse - charges - (impot ?? 0) - entree.depenses),
     verse: nature === 'projete' ? null : entree.verse
   };
 
   // La capacité n'est pas plus sûre que le taux qui l'a produite : une
   // hypothèse de barème reste une hypothèse une fois multipliée.
-  return taux.statut === 'publie'
-    ? { statut: 'publie', valeur, source: taux.source, verifieLe: taux.verifieLe }
-    : {
-      statut: 'hypothese', valeur,
-      source: taux.source, verifieLe: taux.verifieLe, depuis: taux.depuis
-    };
+  if (taux.statut === 'hypothese') {
+    return { statut: 'hypothese', valeur, source: taux.source, verifieLe: taux.verifieLe, depuis: taux.depuis };
+  }
+  return tauxImpot !== null && tauxImpot.statut !== 'publie'
+    ? { statut: 'hypothese', valeur, source: taux.source, verifieLe: taux.verifieLe, depuis: entree.mois }
+    : { statut: 'publie', valeur, source: taux.source, verifieLe: taux.verifieLe };
 }

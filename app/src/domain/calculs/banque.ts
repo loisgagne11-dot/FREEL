@@ -2,7 +2,7 @@
  * Mouvements bancaires et rapprochement.
  *
  * ─────────────────────────────────────────────────────────────────────────
- * PROPOSER, PAS DÉCIDER
+ * CLASSER CE QUI EST SÛR, DEMANDER LE RESTE
  * ─────────────────────────────────────────────────────────────────────────
  *
  * L'ancienne application rapprochait automatiquement : `reconcileTransactions`
@@ -13,10 +13,12 @@
  * qu'« chaque opération est rapprochée » n'était donc pas vérifiable : la
  * phrase ne renvoyait à aucun fait.
  *
- * Ici, le domaine PROPOSE des candidats et dit combien il y en a. C'est
- * l'utilisateur qui tranche, et le résultat est un fait stocké. Un candidat
- * unique reste un candidat : l'accepter d'office ferait exactement ce qu'on
- * reproche à l'ancienne version, en plus discret.
+ * Ce module PROPOSE des candidats et dit combien il y en a. Un candidat unique
+ * n'est pas une certitude : il n'a qu'un signe, le montant. Depuis la décision
+ * 41, une ligne qui en a DEUX — le montant au centime, et la date de
+ * l'échéance ou une règle posée — se classe seule (`banque.sure`). Ce qu'on
+ * reprochait à l'ancienne version reste interdit : la ligne porte la trace de
+ * ce classement (`classement`), l'écran la montre à part, et un geste l'annule.
  *
  * ─────────────────────────────────────────────────────────────────────────
  * POURQUOI UNE EMPREINTE SUR CHAQUE MOUVEMENT
@@ -40,14 +42,20 @@ import { estATraiter } from './banque.etat';
  * de mois. Les autres — frais, remboursements — n'ont besoin que d'être
  * écartés de la file « à traiter ».
  *
- * `impot` (lot 35, décision 17) : un virement vers le compte personnel POUR
- * PAYER L'IMPÔT SUR LE REVENU, qui s'y règle. Ce n'est pas une rémunération —
- * le compter dans « ce que je me suis versé » faisait croire le besoin
- * mensuel couvert par de l'argent déjà promis au fisc — et il solde la
- * provision d'impôt de son exercice : sans lui, elle restait retenue sur un
- * compte dont l'argent était déjà sorti, et le versable était sous-évalué.
+ * Il y a eu un motif `impot` (lot 35) : le virement entier payait l'impôt, ou
+ * rien. On vire rarement les deux à part : 3 000 € dont 600 pour le fisc se
+ * comptaient 3 000 pour soi, ou 3 000 d'impôt. C'est maintenant une PART du
+ * virement (`MouvementBancaire['impot']`, schéma 39).
  */
-export type MotifSansContrepartie = 'remuneration' | 'impot' | 'autre';
+export type MotifSansContrepartie = 'remuneration' | 'autre';
+
+/** La part d'impôt d'un virement : son montant, et les revenus de quelle année elle règle. */
+export interface PartImpot {
+  /** Positif, au plus le montant du virement. */
+  readonly montant: Euros;
+  /** L'année des revenus : un virement de janvier peut payer l'impôt de l'an passé. */
+  readonly exercice: number;
+}
 
 export interface MouvementBancaire {
   /** Empreinte stable : le même mouvement réimporté garde le même identifiant. */
@@ -83,6 +91,13 @@ export interface MouvementBancaire {
    */
   readonly sansContrepartie: MotifSansContrepartie | null;
   /**
+   * Ce que ce virement vers le compte personnel comprend d'impôt sur le revenu,
+   * qui s'y règle (schéma 39, décision 41). Seulement sur une `remuneration`.
+   * Se lit par `partsDuVirement`, jamais à la main. Facultatif : absent et
+   * `null` disent la même chose, rien n'y est pour l'impôt.
+   */
+  readonly impot?: PartImpot | null;
+  /**
    * L'utilisateur a écarté cette opération : elle ne regarde pas l'activité.
    *
    * ───────────────────────────────────────────────────────────────────────
@@ -113,6 +128,21 @@ export interface MouvementBancaire {
    * le dire ; la migration le pose à `null` dans chaque élément.
    */
   readonly compteId?: string | null;
+  /**
+   * Qui a classé cette ligne (schéma 40). Un FAIT : rien d'autre au dossier ne
+   * distingue ce que FREEL a rangé de ce que l'utilisateur a tranché.
+   *
+   *  · `seule` : classée par FREEL, sur deux signes ;
+   *  · `seule_payee` : de même, et l'échéance a été marquée payée par ce geste.
+   *    Annuler reprend alors le paiement — et seulement alors : effacer celui
+   *    que l'utilisateur avait saisi lui-même serait perdre son travail ;
+   *  · `annulee` : l'utilisateur a repris ce classement. Une règle posée plus
+   *    tard ne repasse pas sur sa décision.
+   *
+   * Absent ou `null` : personne, ou l'utilisateur. Ne compte que sur une ligne
+   * classée : se lit par `classeeSeule`.
+   */
+  readonly classement?: 'seule' | 'seule_payee' | 'annulee' | null;
 }
 
 /**
@@ -249,6 +279,7 @@ export function importerMouvements(
       montant: ligne.montant,
       rapprocheAvec: null,
       sansContrepartie: null,
+      impot: null,
       ignoree: false,
       compteId
     };
@@ -270,17 +301,23 @@ export function importerMouvements(
 /* `soldeBancaire` vit dans `banque.solde` : voir l'en-tête de ce module. */
 export { soldeBancaire } from './banque.solde';
 
-/** Une écriture candidate au rapprochement — dépense ou recette. */
+/** Une écriture candidate au rapprochement : dépense, recette, échéance ou saisie du compte. */
 export interface EcritureRapprochable {
   readonly id: string;
   readonly libelle: string;
   /**
-   * Positif pour une dépense ou une recette (le sens est donné par `nature`) ;
-   * SIGNÉ pour un mouvement du compte saisi à la main, qui porte son propre sens.
+   * Ce qui passe sur le compte, TVA comprise. Positif pour une dépense ou une
+   * échéance, qui ne peuvent que sortir ; SIGNÉ pour une recette (un avoir
+   * remboursé sort) et pour un mouvement du compte saisi à la main.
    */
   readonly montant: Euros;
   readonly date: DateISO | null;
-  readonly nature: 'depense' | 'recette' | 'compte';
+  readonly nature: 'depense' | 'recette' | 'echeance' | 'compte';
+  /**
+   * Une échéance pas encore payée : la rapprocher écrit aussi son paiement, et
+   * sa date est celle où elle est DUE, pas celle d'un débit déjà constaté.
+   */
+  readonly aPayer?: boolean;
   /** `true` si elle est déjà rattachée à un mouvement. */
   readonly dejaRapprochee: boolean;
 }
@@ -295,6 +332,16 @@ export interface EcritureRapprochable {
  */
 export const FENETRE_JOURS = 7;
 
+/**
+ * Combien de jours AVANT sa date une échéance impayée peut avoir été débitée.
+ *
+ * Après, aucune limite : un appel d'avril réglé en juin est toujours impayé
+ * dans les faits, et la fenêtre de sept jours le taisait — la ligne finissait
+ * « sans contrepartie » et l'argent comptait deux fois. Avant, un mois : on
+ * paie en avance, mais l'appel de l'an prochain n'a rien à faire là.
+ */
+export const AVANCE_ECHEANCE_JOURS = 31;
+
 export interface Candidats {
   readonly mouvementId: string;
   readonly ecritures: readonly EcritureRapprochable[];
@@ -308,29 +355,42 @@ export interface Candidats {
  * paiement de 1 199,50 € — c'est-à-dire masquerait un écart de règlement, qui
  * est précisément ce qu'un rapprochement doit faire apparaître.
  *
- * Le sens, lui, n'est pas négociable : un débit ne peut correspondre qu'à une
- * dépense, un crédit qu'à une recette. Seul le mouvement du compte saisi à la
- * main échappe à cette règle : il est signé, et c'est son signe qui doit
- * correspondre. Sans lui, des frais saisis puis retrouvés sur le relevé se
- * comptaient deux fois dès que la ligne était classée « sans contrepartie » —
- * seul recours qu'on lui offrait.
+ * Le sens, lui, n'est pas négociable : une dépense ou une échéance ne règle
+ * qu'un débit. Une recette et une saisie du compte sont signées, et c'est leur
+ * signe qui doit correspondre : un avoir de −1 800 € se retrouve sur le
+ * remboursement de 1 800 €, jamais sur un encaissement.
+ *
+ * Ce qui manque à cette liste se compte deux fois, parce que le seul recours
+ * offert est alors « sans contrepartie ». Les échéances y manquaient : 2 000 €
+ * d'URSSAF pointés payés, et leur prélèvement classé faute de mieux, faisaient
+ * tomber un solde de 10 000 € à 6 000 € au lieu de 8 000 €.
  */
 export function candidatsPour(
   mouvement: MouvementBancaire,
   ecritures: readonly EcritureRapprochable[],
   fenetreJours: number = FENETRE_JOURS
 ): readonly EcritureRapprochable[] {
-  if (!estATraiter(mouvement)) return [];
+  return estATraiter(mouvement) ? correspondances(mouvement, ecritures, fenetreJours) : [];
+}
 
-  const natureAttendue = mouvement.montant < 0 ? 'depense' : 'recette';
-  const cible = Math.abs(mouvement.montant);
+/** Ce que l'écriture fait au compte, signé comme une ligne de relevé. */
+const surLeCompte = (e: EcritureRapprochable): number =>
+  (e.nature === 'depense' || e.nature === 'echeance' ? -e.montant : e.montant);
 
+function dansLaFenetre(e: EcritureRapprochable, date: DateISO, fenetreJours: number): boolean {
+  if (e.date === null) return true;
+  if (e.aPayer === true) return joursEntre(date, e.date) <= AVANCE_ECHEANCE_JOURS;
+  return Math.abs(joursEntre(e.date, date)) <= fenetreJours;
+}
+
+/** Même montant, même sens, dates voisines — que la ligne soit déjà classée ou non. */
+function correspondances(
+  mouvement: MouvementBancaire, ecritures: readonly EcritureRapprochable[], fenetreJours: number
+): readonly EcritureRapprochable[] {
   return ecritures
     .filter((e) => !e.dejaRapprochee)
-    .filter((e) => (e.nature === 'compte'
-      ? Math.abs(e.montant - mouvement.montant) < 0.005
-      : e.nature === natureAttendue && Math.abs(e.montant - cible) < 0.005))
-    .filter((e) => e.date === null || Math.abs(joursEntre(e.date, mouvement.date)) <= fenetreJours)
+    .filter((e) => Math.abs(surLeCompte(e) - mouvement.montant) < 0.005)
+    .filter((e) => dansLaFenetre(e, mouvement.date, fenetreJours))
     // La plus proche en date d'abord : c'est le candidat le plus probable, et
     // celui que l'utilisateur voudra voir en tête.
     .sort((a, b) => {
@@ -338,6 +398,22 @@ export function candidatsPour(
       if (b.date === null) return -1;
       return Math.abs(joursEntre(a.date, mouvement.date)) - Math.abs(joursEntre(b.date, mouvement.date));
     });
+}
+
+/**
+ * L'échéance qu'un débit règle probablement, ou `null`.
+ *
+ * Toutes les portes qui classent un débit la demandent avant d'écrire : classé
+ * « versement » ou « sans contrepartie », le prélèvement s'ajouterait à une
+ * échéance qui compte déjà. Elle répond aussi pour une ligne DÉJÀ classée :
+ * celles qui l'ont été avant que les échéances soient proposées restent en
+ * double, et rien d'autre ne les signale.
+ */
+export function echeanceDuDebit(
+  mouvement: MouvementBancaire, ecritures: readonly EcritureRapprochable[]
+): EcritureRapprochable | null {
+  if (mouvement.rapprocheAvec !== null || mouvement.ignoree) return null;
+  return correspondances(mouvement, ecritures.filter((e) => e.nature === 'echeance'), FENETRE_JOURS)[0] ?? null;
 }
 
 export interface ResumeRapprochement {
@@ -358,9 +434,8 @@ export interface ResumeRapprochement {
  * L'état du rapprochement.
  *
  * `propositionsEvidentes` compte les mouvements à un seul candidat. Le mot
- * « évidente » n'autorise pas à les valider d'office : il dit seulement que
- * l'utilisateur n'aura pas à choisir. La distinction compte, parce que c'est
- * exactement là que l'ancienne version se permettait de trancher seule.
+ * « évidente » n'autorise pas à les valider d'office : il manque à ceux-là le
+ * second signe, sinon `banque.sure` les aurait classés à l'import.
  */
 export function resumerRapprochement(
   mouvements: readonly MouvementBancaire[],

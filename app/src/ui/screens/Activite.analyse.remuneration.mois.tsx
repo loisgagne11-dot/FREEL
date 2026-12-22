@@ -1,16 +1,19 @@
 import { useId, useMemo, useState } from 'react';
-import { type Mois, dateISO } from '../../domain/types';
+import { type Mois, type Resolution, dateISO } from '../../domain/types';
+import type { CapaciteDuMois } from '../../domain/calculs/capaciteVersement';
 import { useFaits } from '../../state/store';
 import { dateDuJour } from '../../state/selecteurs';
 import {
   debitsATrancherDuMois, releveCouvreLeMois, saisieEnDoublon, versementsDuMois
 } from '../../state/selecteurs.remuneration';
-import { marquerSansContrepartie } from '../../state/ecritures.achats';
+import { marquerSansContrepartie, rapprocherMouvement } from '../../state/ecritures.achats';
 import {
   ajouterMouvementDuCompte, remplacerSaisieParLeReleve, supprimerMouvementDuCompte
 } from '../../state/ecritures.compte';
 import { Montant } from '../components/Montant';
 import { Sheet } from '../components/Sheet';
+import { PartImpotDite, VirementAvecImpot } from '../components/VirementAvecImpot';
+import { AvertirEcheance } from '../components/AvertirEcheance';
 import { dateCourte, eur } from '../format';
 import { moisEtAnnee } from './Tresorerie.lecture';
 import st from './Activite.analyse.remuneration.module.css';
@@ -29,7 +32,11 @@ import st from './Activite.analyse.remuneration.module.css';
  * Les libellés du relevé sont choisis par un tiers : ils ne s'affichent qu'en
  * texte, et aucun geste ne se déduit d'eux.
  */
-export function DetailDuMois({ m, onFermer }: { readonly m: Mois; readonly onFermer: () => void }) {
+export function DetailDuMois({ m, onFermer, capacite = null }: {
+  readonly m: Mois; readonly onFermer: () => void;
+  /** Ce que le mois permettait de te verser ; `null` quand l'appelant ne le connaît pas. */
+  readonly capacite?: Resolution<CapaciteDuMois> | null;
+}) {
   const faits = useFaits((e) => e.faits);
   const versements = useMemo(() => versementsDuMois(faits, m), [faits, m]);
   const debits = useMemo(() => debitsATrancherDuMois(faits, m), [faits, m]);
@@ -37,6 +44,15 @@ export function DetailDuMois({ m, onFermer }: { readonly m: Mois; readonly onFer
   const total = versements.reduce((s, v) => s + v.montant, 0);
   // La ligne dont on demande que faire d'une saisie qui la doublerait.
   const [enDoublon, setEnDoublon] = useState<string | null>(null);
+  // Le débit dont on demande s'il n'est pas l'échéance de même montant.
+  const [enSuspens, setEnSuspens] = useState<{ readonly id: string; readonly classer: () => void } | null>(null);
+  const [refus, setRefus] = useState<string | null>(null);
+  // La ligne dont on saisit la part d'impôt, comptée ou à trancher.
+  const [avecImpot, setAvecImpot] = useState<string | null>(null);
+  const formulaire = (id: string) => {
+    const mouvement = faits.mouvementsBancaires.find((mv) => mv.id === id);
+    return mouvement === undefined ? null : <VirementAvecImpot mouvement={mouvement} onFini={() => setAvecImpot(null)} />;
+  };
   const nom = moisEtAnnee(m);
 
   const versementAMoi = (id: string): void => {
@@ -45,14 +61,15 @@ export function DetailDuMois({ m, onFermer }: { readonly m: Mois; readonly onFer
   };
 
   return (
-    <Sheet ouvert titre={`Versements de ${nom}`} onFermer={onFermer}
+    <Sheet ouvert titre={`Versable et versé, ${nom}`} onFermer={onFermer}
       pied={<button type="button" className={st.geste} onClick={onFermer}>Fermer</button>}>
       <div className={st.plan}>
         {/* Une phrase, pas un repère : en sous-titre du volet, elle prenait la
             chasse fixe des repères courts (« 2026 · … ») et passait sur trois lignes. */}
         <p className={st.note}>Ce que tu t’es versé ce mois-là, et ton relevé à trancher.</p>
+        {capacite !== null && <CalculDuVersable c={capacite} />}
         <section>
-          <h3 className={st.titreBloc}>Comptés ce mois-ci</h3>
+          <h3 className={st.titreBloc}>Versements comptés</h3>
           {versements.length === 0 ? (
             <p className={st.note}>Aucun versement compté ce mois-ci.</p>
           ) : (
@@ -62,16 +79,26 @@ export function DetailDuMois({ m, onFermer }: { readonly m: Mois; readonly onFer
                   <li key={v.id} className={st.ligne}>
                     <span className={st.libelle}>
                       {v.libelle === '' ? 'Versement à moi' : v.libelle}
-                      <small>{v.origine === 'releve' ? 'Ton relevé' : 'Saisi à la main'} · {dateCourte(v.date)}</small>
+                      <small>
+                        {v.origine === 'releve' ? 'Ton relevé' : 'Saisi à la main'} · {dateCourte(v.date)}
+                        {v.impot !== null && <> · en plus, <PartImpotDite part={v.impot} /></>}
+                      </small>
                     </span>
                     <b><Montant>{eur(v.montant)}</Montant></b>
-                    <span className={st.gestes}>
+                    {avecImpot === v.id ? formulaire(v.id) : <span className={st.gestes}>
                       {v.origine === 'releve' ? (
-                        <button type="button" className={st.discret}
-                          aria-label={`Ce n’est pas un versement — ligne du ${dateCourte(v.date)}`}
-                          onClick={() => marquerSansContrepartie(v.id, null)}>
-                          Ce n’est pas un versement
-                        </button>
+                        <>
+                          <button type="button" className={st.discret}
+                            aria-label={`${v.impot === null ? 'Il comprend de l’impôt' : 'Changer la part d’impôt'} — ligne du ${dateCourte(v.date)}`}
+                            onClick={() => setAvecImpot(v.id)}>
+                            {v.impot === null ? 'Il comprend de l’impôt' : 'Changer la part d’impôt'}
+                          </button>
+                          <button type="button" className={st.discret}
+                            aria-label={`Ce n’est pas un versement — ligne du ${dateCourte(v.date)}`}
+                            onClick={() => marquerSansContrepartie(v.id, null)}>
+                            Ce n’est pas un versement
+                          </button>
+                        </>
                       ) : (
                         <button type="button" className={st.discret}
                           aria-label={`Retirer la saisie du ${dateCourte(v.date)}`}
@@ -79,7 +106,7 @@ export function DetailDuMois({ m, onFermer }: { readonly m: Mois; readonly onFer
                           Retirer
                         </button>
                       )}
-                    </span>
+                    </span>}
                   </li>
                 ))}
               </ul>
@@ -100,20 +127,24 @@ export function DetailDuMois({ m, onFermer }: { readonly m: Mois; readonly onFer
         {faits.mouvementsBancaires.length > 0 && (
           <section>
             <h3 className={st.titreBloc}>Débits du relevé à trancher</h3>
+            {refus !== null && <p role="alert" className={st.note}>{refus}</p>}
             {debits.length === 0 ? (
               <p className={st.note}>Aucun débit en attente ce mois-ci.</p>
             ) : (
               <ul className={st.liste}>
-                {debits.map(({ mouvement: d, ressembleA }) => {
+                {debits.map(({ mouvement: d, ressembleA, echeance }) => {
                   const doublon = enDoublon === d.id ? saisieEnDoublon(faits, d.id) : null;
                   const precision = `${dateCourte(d.date)}, ${eur(Math.abs(d.montant))}`;
+                  const saufEcheance = (classer: () => void): void => {
+                    if (echeance === null) classer(); else setEnSuspens({ id: d.id, classer });
+                  };
                   return (
                     <li key={d.id} className={st.ligne}>
                       <span className={st.libelle}>
                         {d.libelle === '' ? 'Sans libellé' : d.libelle}
                         <small>
                           {dateCourte(d.date)}
-                          {ressembleA === 'echeance' && ' · même montant qu’une échéance à payer'}
+                          {ressembleA === 'echeance' && ' · même montant qu’une échéance'}
                           {ressembleA === 'depense' && ' · même montant qu’une dépense non rapprochée'}
                         </small>
                       </span>
@@ -139,17 +170,25 @@ export function DetailDuMois({ m, onFermer }: { readonly m: Mois; readonly onFer
                             </button>
                           </span>
                         </div>
-                      ) : (
+                      ) : enSuspens?.id === d.id && echeance !== null ? (
+                        <AvertirEcheance
+                          echeance={echeance}
+                          classes={{ cadre: st.doublon, gestes: st.gestes, geste: st.geste }}
+                          onPointer={() => { setRefus(rapprocherMouvement(d.id, echeance.id)); setEnSuspens(null); }}
+                          onQuandMeme={() => { enSuspens.classer(); setEnSuspens(null); }}
+                          onAnnuler={() => setEnSuspens(null)}
+                        />
+                      ) : avecImpot === d.id ? formulaire(d.id) : (
                         <span className={st.gestes}>
                           <button type="button" className={st.geste}
                             aria-label={`C’est un versement à moi — ${precision}`}
-                            onClick={() => versementAMoi(d.id)}>
+                            onClick={() => saufEcheance(() => versementAMoi(d.id))}>
                             C’est un versement à moi
                           </button>
                           <button type="button" className={st.geste}
-                            aria-label={`Mis de côté pour l’impôt — ${precision}`}
-                            onClick={() => marquerSansContrepartie(d.id, 'impot')}>
-                            Mis de côté pour l’impôt
+                            aria-label={`Versement à moi, impôt compris — ${precision}`}
+                            onClick={() => saufEcheance(() => setAvecImpot(d.id))}>
+                            Versement à moi, impôt compris
                           </button>
                         </span>
                       )}
@@ -222,6 +261,32 @@ function AjouterUnVersement({ m }: { readonly m: Mois }) {
         <button type="submit" className={st.geste} disabled={!valide}>Ajouter ce versement</button>
       </form>
       <p className={st.note}>Aucun relevé ne couvre ce mois : ce que tu saisis ici est compté dans ton versé et ton solde.</p>
+    </section>
+  );
+}
+
+/**
+ * Le versable du mois, en équation : la barre dit combien, ces lignes disent
+ * pourquoi. L'impôt y est la part du mois dans celui de l'année projetée.
+ */
+function CalculDuVersable({ c }: { readonly c: Resolution<CapaciteDuMois> }) {
+  if (c.statut === 'refuse') return <p className={st.note}>Versable non calculé&nbsp;: {c.motif}</p>;
+  const v = c.valeur;
+  const lignes: readonly (readonly [string, number])[] = [
+    ['Encaissé, hors taxes', v.encaisse], ['− Cotisations et CFP', v.charges],
+    ...(v.impot === null || v.impot === 0 ? [] : [['− Impôt sur le revenu, sa part de l’année', v.impot] as const]),
+    ['− Dépenses et CFE', v.depenses]
+  ];
+  const ecart = (v.verse ?? 0) - Math.max(0, v.capacite);
+  return (
+    <section>
+      <h3 className={st.titreBloc}>Ce que le mois te laissait</h3>
+      <ul className={st.liste}>
+        {lignes.map(([nom, montant]) => <li key={nom} className={st.ligne}><span>{nom}</span><b><Montant>{eur(montant)}</Montant></b></li>)}
+      </ul>
+      <p className={st.total}><span>= Versable{v.impot === null ? ', avant impôt' : ''}</span><Montant>{eur(v.capacite)}</Montant></p>
+      {ecart > 0 && <p className={st.note}>Tu t’es versé <Montant>{eur(ecart)}</Montant> de plus que ce versable.</p>}
+      {v.impot === null && <p className={st.note}>◇ L’impôt sur le revenu ne se calcule pas tant que ton foyer fiscal est incomplet.</p>}
     </section>
   );
 }

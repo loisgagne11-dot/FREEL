@@ -170,12 +170,14 @@ export function importerReleve(
     readonly date: DateISO; readonly libelle: string; readonly montant: Euros;
   }[],
   compteId: string | null = null
-): { readonly ajoutes: number; readonly deja: number; readonly rattaches: number } {
+): { readonly ajoutes: number; readonly deja: number; readonly rattaches: number; readonly nouvelles: readonly string[] } {
   const actuel = faitsCourants();
   // Un identifiant qui ne désigne aucun compte de ce dossier ne s'écrit pas :
   // le contrôle d'entrée refuserait le dossier entier au prochain chargement.
   const compte = compteId !== null && actuel.comptes.some((c) => c.id === compteId) ? compteId : null;
+  const connues = new Set(actuel.mouvementsBancaires.map((m) => m.id));
   const resultat = importerMouvements(actuel.mouvementsBancaires, lignes, compte);
   ecrireFaits({ ...actuel, mouvementsBancaires: resultat.mouvements });
-  return { ajoutes: resultat.ajoutes, deja: resultat.deja, rattaches: resultat.rattaches };
+  return { ajoutes: resultat.ajoutes, deja: resultat.deja, rattaches: resultat.rattaches,
+    nouvelles: resultat.mouvements.filter((m) => !connues.has(m.id)).map((m) => m.id) };
 }

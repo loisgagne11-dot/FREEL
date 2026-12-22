@@ -147,47 +147,39 @@ const VUES = [
      l'atelier : un panneau qui ne s'ouvre qu'au clic n'apparaît sur aucune
      capture d'écran, et c'est justement là que les défauts se logent. */
   { hash: '#/activite', nom: 'activite-compte-rendu', handoff: 'outils-cra', ouvrir: ['Compte rendu'] },
-  /* L'Analyse (lot 50) : sa référence est la maquette `direction/analyse.html`,
-     version 2. Ses cartes arrivent à la demande ; on attend celle du bas. Puis
-     une part ouverte — les cotisations, en volet au bureau, en panneau au
-     téléphone (`cadreAuTelephone`) : un détail qui ne s'ouvre qu'au clic
-     n'apparaît sur aucune autre capture. Les dépenses, comme la maquette les
-     ouvre au téléphone. */
-  { hash: '#/activite/analyse', nom: 'activite-analyse', handoff: 'argent-performance',
-    attendre: 'h2:has-text("Rentabilité par mission")' },
-  /* `recharger` : la même adresse ne recharge rien, et le volet de la vue
-     d'avant, resté ouvert, recouvrait la part à toucher. */
-  { hash: '#/activite/analyse', nom: 'activite-analyse-cotisations', recharger: true,
-    avantDOuvrir: 'h2:has-text("Rentabilité par mission")', ouvrir: ['Cotisations sociales'],
-    attendre: '[role="dialog"] table', cadre: true },
-  { hash: '#/activite/analyse', nom: 'activite-analyse-depenses', recharger: true,
-    avantDOuvrir: 'h2:has-text("Rentabilité par mission")', ouvrir: ['Dépenses'],
-    attendre: '[role="dialog"] li', cadre: true },
-  /* Lot 77 (décision 38) : le bénéfice en équation — les charges, le bénéfice
-     avant impôt, l'impôt sur le revenu, ce qui reste —, et une journée
-     facturée dans le même ordre. */
-  { hash: '#/activite/analyse', nom: 'activite-analyse-benefice', recharger: true,
-    avantDOuvrir: 'h2:has-text("Rentabilité par mission")', ouvrir: ['Bénéfice après impôt'],
-    attendre: '[role="dialog"] dl', cadre: true },
-  { hash: '#/activite/analyse', nom: 'activite-analyse-journee', recharger: true,
-    avantDOuvrir: 'h2:has-text("Rentabilité par mission")', ouvrir: ['Le détail d’une journée'],
-    attendre: '[role="dialog"] table', cadre: true },
-  /* Les périodes de l'Analyse (lot 52 quater) : le pas « Mois » sur le mois
-     d'avant (sa carte du flux n'existe qu'hors du mois courant), et « Depuis la
-     création » (une barre par exercice, le seuil sans objet). */
-  { hash: '#/activite/analyse', nom: 'activite-analyse-mois', recharger: true,
-    avantDOuvrir: 'h2:has-text("Rentabilité par mission")', ouvrir: ['Mois', 'Période précédente'],
-    attendre: 'h2:has-text("Flux de trésorerie")' },
-  { hash: '#/activite/analyse', nom: 'activite-analyse-creation', recharger: true,
-    /* Au téléphone, le segment dit « Création » (le nom court de `PAS`) : le
-       libellé se cherche sous ses deux formes, sans quoi la vue à 390 se
-       disait manquée. */
-    avantDOuvrir: 'h2:has-text("Rentabilité par mission")', ouvrir: ['(Depuis la c|C)réation'],
-    attendre: 'text=Sans objet depuis la création' },
+  /* L'Analyse en trois onglets (lot 85) : sa référence est la planche
+     `direction/analyse-trois-sections.html`. Chaque onglet a son adresse, et
+     chaque ligne ouvre un volet : un détail qui ne s'ouvre qu'au clic
+     n'apparaît sur aucune autre capture. `recharger` : la même adresse ne
+     recharge rien, et le volet de la vue d'avant, resté ouvert, recouvrait la
+     ligne à toucher. */
+  { hash: '#/activite/analyse', nom: 'activite-analyse', handoff: 'argent-performance', attendre: 'h2:has-text("Bénéfice")' },
+  { hash: '#/activite/analyse/versements', nom: 'activite-analyse-versements', recharger: true, attendre: 'h2:has-text("Ce qui entre et ce qui sort")' },
+  { hash: '#/activite/analyse/versements', nom: 'activite-analyse-balance-cumulee', recharger: true,
+    avantDOuvrir: 'h2:has-text("Ce qui entre et ce qui sort")', ouvrir: ['Cumulé'], attendre: 'text=Balance depuis' },
+  { hash: '#/activite/analyse/journees', nom: 'activite-analyse-journees', recharger: true, attendre: 'h2:has-text("Chiffre d’affaires")' },
+  { hash: '#/activite/analyse/journees', nom: 'activite-analyse-journees-realise', recharger: true,
+    avantDOuvrir: 'h2:has-text("Chiffre d’affaires")', ouvrir: ['Réalisé'], attendre: 'dt:has-text("Réalisé")' },
+  ...[
+    ['cotisations', '', 'Cotisations et CFP', 'table'], ['depenses', '', 'Dépenses et CFE', 'li'],
+    /* Lot 77 (décision 38) : le bénéfice en équation — les charges, le bénéfice
+       avant impôt, l'impôt sur le revenu, ce qui reste. */
+    ['benefice', '', 'Bénéfice après impôt', 'dl'], ['projete', '', 'Projeté au 31 décembre', 'dl'],
+    ['flux', '/versements', 'Ce qui entre et ce qui sort', 'dl'], ['disponible', '/versements', 'Disponible', 'svg'],
+    ['seuil', '/journees', 'Marge sous le seuil', 'dl, ul'], ['tjm', '/journees', 'TJM net', 'table, li'],
+    ['besoin', '/journees', 'Jours à travailler', 'svg'], ['clients', '/journees', 'Part du premier client', 'li']
+  ].map(([nom, onglet, ligne, attendu]) => ({
+    hash: `#/activite/analyse${onglet}`, nom: `activite-analyse-${nom}`, recharger: true,
+    avantDOuvrir: `button:has-text("${ligne}")`, ouvrir: [ligne], attendre: `[role="dialog"] :is(${attendu})`, cadre: true
+  })),
+  /* Le détail d'un mois (lot 70, T2) : mai, que le relevé de la démonstration
+     couvre — son versable en équation, ses versements, ses débits à trancher. */
+  { hash: '#/activite/analyse/versements', nom: 'activite-analyse-un-mois', recharger: true, attendre: 'h2:has-text("Versable et versé")',
+    clic: 'button[aria-haspopup="dialog"]:has-text("mai :")', apres: '[role="dialog"]' },
   /* Le rapport de synthèse (lot 66, planche `rapport-synthese.html`) : sa
      fenêtre de période, qui ne s'ouvre qu'au clic sur « Rapport PDF ». */
   { hash: '#/activite/analyse', nom: 'activite-analyse-rapport', recharger: true,
-    avantDOuvrir: 'h2:has-text("Rentabilité par mission")', ouvrir: ['Rapport PDF'],
+    avantDOuvrir: 'h2:has-text("Bénéfice")', ouvrir: ['Rapport PDF'],
     attendre: '[role="dialog"] select', cadre: true },
   /* APRÈS l'Analyse, et pas juste après l'onglet Compte rendu : cliquer
      l'onglet écrit déjà `#/activite/compte-rendu`, et une adresse identique
@@ -261,6 +253,15 @@ const VUES = [
   { hash: '#/pilote', nom: 'pilote-composition', handoff: 'pilote-composition', deplier: true, ouvrir: ['Le détail, ligne à ligne'] },
   // Lot 74 : la clôture du mois sur le Pilote, du 25 au 5.
   { hash: '#/pilote', nom: 'pilote-cloture', scene: 'clotureDuMois', attendre: '#case-cloture' },
+  /* Lot 80 : « Avant le 31 décembre ». La démonstration est figée au 10 juin :
+     la vue n'existe qu'au jeu d'essai (`--jeu=essai`, 15 décembre), elle se
+     dit manquée sinon. */
+  { hash: '#/pilote', nom: 'pilote-fin-d-annee', attendre: '#fin-d-annee' },
+  /* « À toi sur la facture reçue » (lot 82) : au 15 décembre du jeu d'essai,
+     aucune facture n'est encore reçue dans le mois et la carte est vide. La
+     scène remonte au 30 novembre de la planche `mouvements.html`. */
+  { hash: '#/pilote', nom: 'pilote-facture-recue', scene: 'factureRecue', attendre: '#facture-recue', hauteurAuTelephone: 2600 },
+  { hash: '#/pilote', nom: 'pilote-factures-recues', scene: 'facturesRecues', attendre: '#facture-recue', hauteurAuTelephone: 2600 },
   /* Le panneau s'ouvre par son adresse, comme l'action rapide et « + Nouveau »
      l'ouvrent : c'est le chemin que prend l'utilisateur, et il ne dépend pas de
      la présence d'une facture en retard dans la démo. Sans rechargement : le
@@ -271,13 +272,6 @@ const VUES = [
   /* La Trésorerie se compare à `direction/tresorerie.html` (lot 49). Ses
      cartes arrivent à la demande : on attend la dernière, les seuils. */
   { hash: '#/tresorerie', nom: 'tresorerie', handoff: 'argent-tresorerie', attendre: 'h2:has-text("Tes seuils de l’année")' },
-  /* La vue Année, par son adresse : sans elle, aucune capture ne montrerait la
-     capacité de versement, qui n'y vit plus que là. */
-  { hash: '#/activite/analyse', nom: 'analyse-remuneration', attendre: 'h2:has-text("Rémunération")' },
-  /* Le détail d'un mois (lot 70, T2) : mai, que le relevé de la démonstration
-     couvre — ses versements, sans saisie offerte, et ses débits à trancher. */
-  { hash: '#/activite/analyse', nom: 'analyse-remuneration-mois', recharger: true, attendre: 'h2:has-text("Rémunération")',
-    clic: 'button[aria-haspopup="dialog"]:has-text("Mai :")', apres: '[role="dialog"]' },
   /* Le relevé n'avait pas de capture : un écran que rien ne photographie ne
      se compare à rien, et c'est sur lui que le lot 28 a posé « ignorée ». Il
      vit sous la Trésorerie depuis le lot 51, en plan de travail. */
@@ -285,6 +279,17 @@ const VUES = [
   /* « Retirer » et sa confirmation, pour le compte choisi à l'import (lot 40
      quinquies). La démonstration n'a pas de compte : la vue n'existe qu'au
      jeu d'essai (`--jeu=essai`), elle se dit manquée sinon. */
+  /* Un virement perso qui comprend de l'impôt (lot 83, planche `mouvements.html`,
+     2) : la part de 600 € est inventée pour la planche, elle ne vit qu'ici. */
+  { hash: '#/tresorerie/releve', nom: 'tresorerie-releve-impot', scene: 'virementImpot', deplier: true,
+    avantDOuvrir: 'button:has-text("Changer la part d’impôt")', ouvrir: ['Changer la part d’impôt'], attendre: 'text=Ton dû baisse de' },
+  /* Ce qui attend, ce qui s'est classé seul (lot 84) ; puis « Autre chose » ouvert,
+     le ticket d'un repas, et les règles dans Réglages. */
+  { hash: '#/tresorerie/releve', nom: 'tresorerie-releve-classement', scene: 'classement', attendre: 'text=classées seules', hauteurAuTelephone: 2600 },
+  { hash: '#/tresorerie/releve', nom: 'tresorerie-releve-autre-chose', scene: 'classement', recharger: true,
+    avantDOuvrir: 'button:has-text("Autre chose")', ouvrir: ['Autre chose'], attendre: 'button:has-text("Ignorer")', hauteurAuTelephone: 2600 },
+  { hash: '#/achats/repas:mv-repas-11', nom: 'achats-repas', scene: 'classement', recharger: true, attendre: 'text=ton nom et ton adresse', hauteurAuTelephone: 1500 },
+  { hash: '#/reglages/reserve', nom: 'reglages-regles', scene: 'classement', recharger: true, attendre: 'text=Tes règles de classement', hauteurAuTelephone: 2000 },
   { hash: '#/tresorerie/releve', nom: 'tresorerie-releve-retirer', avantDOuvrir: '[role="dialog"] h2:has-text("Tes comptes")',
     choisir: ['Compte du relevé', 'Compte perso démo'], ouvrir: ['Retirer « Compte perso démo »'],
     attendre: 'button:has-text("Retirer le compte")', hauteurAuTelephone: 2000 },
@@ -567,10 +572,53 @@ const faitsPlateforme = () => ({
   entreprise: { ...JEU.entreprise, plateformeAgreee: { nom: 'Plateforme démo', depuis: '2026-05-20' } }
 });
 
+/** Le jeu d'essai tel qu'il était ce jour-là : rien d'émis, d'encaissé ni de débité après. */
+function essaiAu(jour) {
+  const jeu = JSON.parse(readFileSync(join(RACINE, 'app/src/test/jeu-d-essai.json'), 'utf8'));
+  const apres = (d) => typeof d === 'string' && d > jour;
+  return {
+    ...jeu,
+    recettes: jeu.recettes.filter((r) => !apres(r.emiseLe))
+      .map((r) => (apres(r.encaisseeLe) ? { ...r, encaisseeLe: null, modeReglement: null } : r)),
+    depenses: jeu.depenses.map((d) => (apres(d.payeeLe) ? { ...d, payeeLe: null } : d)),
+    echeances: jeu.echeances.map((e) => (apres(e.payeeLe) ? { ...e, payeeLe: null } : e)),
+    mouvementsBancaires: jeu.mouvementsBancaires.filter((m) => !apres(m.date))
+  };
+}
+
 const SCENES = {
   avoir: () => ({ faits: faitsAvoir(), maintenant: '2026-06-10T09:00:00Z' }),
   plateforme: () => ({ faits: faitsPlateforme(), maintenant: '2026-06-10T09:00:00Z' }),
   // Le 26 juin : la carte de clôture du Pilote s'affiche, sur juin.
+  factureRecue: () => ({ faits: essaiAu('2026-11-30'), maintenant: '2026-11-30T09:00:00Z' }),
+  facturesRecues: () => {
+    const faits = essaiAu('2026-11-30');
+    const recue = faits.recettes.find((r) => r.id === 'rec-2026-010');
+    const seconde = { ...recue, id: 'rec-seconde', numero: '2026-012', clientNom: 'Société Démo Direct', montant: 3000, tvaCollectee: 600, encaisseeLe: '2026-11-28' };
+    return { faits: { ...faits, recettes: [...faits.recettes, seconde] }, maintenant: '2026-11-30T09:00:00Z' };
+  },
+  /* Le relevé tel que l'import le laisse (planche `mouvements.html`, 1) : trois
+     lignes attendent, trois se sont classées seules, sur leurs deux signes. */
+  classement: () => {
+    const faits = essaiAu('2026-11-30');
+    const seules = new Set(['mv-rec-2026-010', 'mv-ech-impot-acompte-11', 'mv-ech-tva-2026-t3']);
+    return {
+      faits: {
+        ...faits,
+        mouvementsBancaires: faits.mouvementsBancaires.map((m) => (seules.has(m.id) ? { ...m, classement: 'seule' }
+          : m.id === 'mv-remuneration-2026-11' ? { ...m, sansContrepartie: null } : m)),
+        reglesClassement: [{ id: 'reg-1', cle: 'frais tenue compte demo', montant: -4.5, poseeLe: '2026-11-03', suite: { type: 'autre' } }]
+      },
+      maintenant: '2026-11-30T09:00:00Z'
+    };
+  },
+  virementImpot: () => {
+    const faits = essaiAu('2026-11-30');
+    return {
+      faits: { ...faits, mouvementsBancaires: faits.mouvementsBancaires.map((m) => (m.id === 'mv-remuneration-2026-11' ? { ...m, impot: { montant: 600, exercice: 2026 } } : m)) },
+      maintenant: '2026-11-30T09:00:00Z'
+    };
+  },
   clotureDuMois: () => ({ faits: JEU, maintenant: '2026-06-26T09:00:00Z' }),
   comparateurChiffre: () => ({ faits: faitsComparateur(), maintenant: '2026-06-10T09:00:00Z' }),
   enCours: () => ({ faits: faitsEnCours(), maintenant: MAINTENANT_EN_COURS }),

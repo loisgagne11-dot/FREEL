@@ -1,7 +1,11 @@
-import type { MotifSansContrepartie } from '../domain/calculs/banque';
+import type { MotifSansContrepartie, PartImpot } from '../domain/calculs/banque';
+import { partImpotTient } from '../domain/calculs/banque.virement';
 import { compteDeDepense, comptesDesRapprochements, libelleCompteValide } from '../domain/calculs/comptes';
 import type { EtatRapprochement } from '../domain/calculs/depenses';
+import { validerPaiement } from '../domain/calculs/paiement';
+import type { Echeance } from '../domain/calculs/provisions';
 import type { Depense, Faits } from './schema';
+import { dateDuJour } from './selecteurs';
 import { ecrireFaits, useFaits } from './store';
 
 /**
@@ -22,7 +26,7 @@ const faitsCourants = (): Faits => useFaits.getState().faits;
  * milliseconde — un import de plusieurs lignes — produiraient le même, et la
  * seconde dépense écraserait la première à la relecture.
  */
-function identifiantDepense(existantes: readonly Depense[]): string {
+export function identifiantDepense(existantes: readonly Depense[]): string {
   const connus = new Set(existantes.map((d) => d.id));
   let id = '';
   do {
@@ -159,15 +163,55 @@ export function definirRapprochement(id: string, etat: EtatRapprochement): void 
  * L'appariement est une décision de l'utilisateur, jamais une déduction :
  * l'ancienne application appariait seule et n'en laissait aucune trace.
  * Rapprocher lève l'état « sans contrepartie » : les deux se contrediraient.
+ *
+ * ─────────────────────────────────────────────────────────────────────────
+ * UNE ÉCHÉANCE IMPAYÉE EST PAYÉE PAR LE MÊME GESTE, EN UNE ÉCRITURE
+ * ─────────────────────────────────────────────────────────────────────────
+ *
+ * La ligne du relevé dit la date et le montant du débit : les redemander dans
+ * un formulaire n'apprendrait rien. Lier sans payer serait pire que ne rien
+ * faire — la ligne rapprochée ne compte plus, l'échéance pas encore payée non
+ * plus, et le solde remonterait de l'argent parti. D'où une seule écriture.
+ *
+ * Défaire reprend ce que le geste a écrit : un paiement à la date ET au montant
+ * de la ligne. Un paiement saisi à une autre date est un fait que l'utilisateur
+ * a posé, et il reste. Saisi à la même date, il s'efface aussi — la ligne est
+ * alors reproposée, et un clic le remet ; l'inverse aurait laissé payée, sans
+ * que rien ne le dise, une échéance pointée par erreur.
+ *
+ * Rend le motif du refus (`validerPaiement`), ou `null`.
  */
-export function rapprocherMouvement(mouvementId: string, ecritureId: string | null): void {
+export function rapprocherMouvement(mouvementId: string, ecritureId: string | null): string | null {
   const actuel = faitsCourants();
+  const ligne = actuel.mouvementsBancaires.find((m) => m.id === mouvementId);
+  if (ligne === undefined) return 'Cette ligne n’est plus au relevé.';
+  const debite = -ligne.montant;
+
+  let echeances = actuel.echeances;
+  const remplacer = (id: string, paiement: Pick<Echeance, 'payeeLe' | 'montantPaye'>): void => {
+    echeances = echeances.map((e) => (e.id === id ? { ...e, ...paiement } : e));
+  };
+  const quittee = ligne.rapprocheAvec === ecritureId
+    ? undefined : echeances.find((e) => e.id === ligne.rapprocheAvec);
+  if (quittee !== undefined && quittee.payeeLe === ligne.date
+    && Math.abs((quittee.montantPaye ?? quittee.montant) - debite) < 0.005) {
+    remplacer(quittee.id, { payeeLe: null, montantPaye: null });
+  }
+  const reglee = echeances.find((e) => e.id === ecritureId);
+  if (reglee !== undefined && reglee.payeeLe === null) {
+    const paiement = validerPaiement(ligne.date, String(debite), reglee.montant, dateDuJour());
+    if (!paiement.ok) return paiement.erreur;
+    remplacer(reglee.id, { payeeLe: paiement.payeeLe, montantPaye: paiement.montantPaye });
+  }
+
   ecrireFaits({
     ...actuel,
+    echeances,
     mouvementsBancaires: actuel.mouvementsBancaires.map((m) =>
       (m.id === mouvementId
-        ? { ...m, rapprocheAvec: ecritureId, sansContrepartie: null, ignoree: false } : m))
+        ? { ...m, rapprocheAvec: ecritureId, sansContrepartie: null, impot: null, ignoree: false, classement: null } : m))
   });
+  return null;
 }
 
 /**
@@ -178,12 +222,30 @@ export function rapprocherMouvement(mouvementId: string, ecritureId: string | nu
  * mois-ci ».
  */
 export function marquerSansContrepartie(mouvementId: string, motif: MotifSansContrepartie | null): void {
+  classer(mouvementId, motif, null);
+}
+
+/**
+ * Un virement vers le compte personnel qui comprend de l'impôt : la part et
+ * l'année de revenus qu'elle règle. Rend `false`, sans rien écrire, si la part
+ * dépasse le virement ou si l'année n'est ni la sienne ni la précédente.
+ */
+export function classerVirementAvecImpot(mouvementId: string, part: PartImpot): boolean {
+  const ligne = faitsCourants().mouvementsBancaires.find((m) => m.id === mouvementId);
+  if (ligne === undefined || !partImpotTient(ligne, part)) return false;
+  classer(mouvementId, 'remuneration', part);
+  return true;
+}
+
+/* La part suit le classement : gardée sur une ligne reprise, elle reviendrait
+   toute seule le jour où la ligne redevient un versement. */
+function classer(mouvementId: string, motif: MotifSansContrepartie | null, impot: PartImpot | null): void {
   const actuel = faitsCourants();
   ecrireFaits({
     ...actuel,
     mouvementsBancaires: actuel.mouvementsBancaires.map((m) =>
       (m.id === mouvementId
-        ? { ...m, sansContrepartie: motif, rapprocheAvec: null, ignoree: false } : m))
+        ? { ...m, sansContrepartie: motif, impot, rapprocheAvec: null, ignoree: false, classement: null } : m))
   });
 }
 
@@ -202,7 +264,7 @@ export function ignorerMouvement(mouvementId: string, ignoree: boolean): void {
     ...actuel,
     mouvementsBancaires: actuel.mouvementsBancaires.map((m) =>
       (m.id === mouvementId
-        ? { ...m, ignoree, rapprocheAvec: null, sansContrepartie: null } : m))
+        ? { ...m, ignoree, rapprocheAvec: null, sansContrepartie: null, impot: null, classement: null } : m))
   });
 }
 

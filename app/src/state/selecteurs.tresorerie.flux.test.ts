@@ -124,7 +124,7 @@ describe('les charges de l’activité ne contiennent jamais « pour toi »', ()
   it('mois constaté : l’impôt mis de côté est une charge de l’activité, nommée impôt', () => {
     const mars = tresorerieDeLAnnee(poser({
       mouvementsBancaires: [
-        { id: 'b1', date: dateISO('2026-03-12'), montant: euros(-400), libelle: 'VIR', sansContrepartie: 'impot', ignoree: false },
+        { id: 'b1', date: dateISO('2026-03-12'), montant: euros(-400), libelle: 'VIR', sansContrepartie: 'remuneration', impot: { montant: euros(400), exercice: 2026 }, ignoree: false },
         { id: 'b2', date: dateISO('2026-03-15'), montant: euros(-100), libelle: 'VIR', sansContrepartie: 'autre', ignoree: false }
       ] as never
     }), 2026, JUIN).find((m) => m.mois === '2026-03');

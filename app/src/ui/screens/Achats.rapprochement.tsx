@@ -39,6 +39,11 @@ export function BlocRapprochement(
     rapprocherMouvement(p.mouvement.id, p.action.recetteId);
   }
 
+  /** Une échéance ou un avoir : le lien suffit, `rapprocherMouvement` écrit le paiement s'il manque. */
+  function pointer(p: PropositionOperation): void {
+    if (p.action.type === 'pointer') setRefus(rapprocherMouvement(p.mouvement.id, p.action.ecritureId));
+  }
+
   function relier(mouvement: MouvementBancaire, depenseId: string): void {
     rapprocherMouvement(mouvement.id, depenseId);
     // L'état stocké de la dépense suit : le registre lit cet état.
@@ -87,11 +92,17 @@ export function BlocRapprochement(
                       Relier
                     </button>
                   )}
+                  {p.action.type === 'pointer' && (
+                    <button type="button" className={styles.actionPrincipale} onClick={() => pointer(p)}>
+                      {p.action.aPayer ? 'Marquer payée' : 'Associer'}
+                    </button>
+                  )}
                   {p.action.type === 'creer' && (
                     <button type="button" className={styles.actionPrincipale} onClick={() => onCreer(p.mouvement)}>
                       Créer la dépense
                     </button>
                   )}
+                  {p.action.type === 'releve' && <a className={styles.action} href="#/tresorerie/releve">Classer au relevé</a>}
                   {p.action.type === 'qualifier' && (
                     <button
                       type="button"
@@ -135,7 +146,13 @@ function enonce(p: PropositionOperation): string {
         ? `Proposé : ${p.action.libelle} — passe la facture en encaissée à la date de l’opération`
         : `Proposé : ${p.action.libelle} — recette déjà encaissée`;
     case 'relier': return `Proposé : ${p.action.libelle} — dépense déjà saisie`;
+    case 'pointer':
+      if (p.action.nature === 'avoir') return `Proposé : ${p.action.libelle} — avoir déjà au livre`;
+      return p.action.aPayer
+        ? `Proposé : ${p.action.libelle} — marque l’échéance payée à la date de l’opération`
+        : `Proposé : ${p.action.libelle} — échéance déjà payée`;
     case 'creer': return 'Aucune dépense saisie — à créer et à joindre';
+    case 'releve': return p.action.question === 'perso' ? 'Un virement vers ton compte perso ?' : 'Une cotisation URSSAF ?';
     case 'qualifier': return 'Aucune facture en attente de ce montant';
   }
 }

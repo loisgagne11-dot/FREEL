@@ -9,9 +9,10 @@
  * ─────────────────────────────────────────────────────────────────────────
  *
  * Chaque opération du relevé sans dépense reçoit l'action la plus probable.
- * Aucune n'est exécutée d'office : un candidat unique reste un candidat (voir
- * `calculs/banque`). Ce qui change ici, c'est que l'utilisateur ne choisit
- * plus parmi cinq boutons identiques, il confirme ou corrige une proposition.
+ * Aucune n'est exécutée d'office ICI : ce qui portait deux signes a été classé
+ * à l'import (`calculs/banque.sure`), il ne reste que ce qui se demande.
+ * L'utilisateur ne choisit pas parmi cinq boutons identiques : il confirme ou
+ * corrige une proposition.
  */
 
 import { type MouvementBancaire, candidatsPour } from '../domain/calculs/banque';
@@ -20,18 +21,30 @@ import { type Periode, dansLaPeriode } from '../domain/calculs/periode';
 import { rapprochementEffectif } from '../domain/calculs/depenses';
 import { compteDeDepense, comptesDesRapprochements } from '../domain/calculs/comptes';
 import { type FiltreCompte, TOUS_LES_COMPTES, retientCompte } from './selecteurs.achats.compte';
-import { contexteDepense, ecrituresRapprochables, type EtatAchats } from './selecteurs.achats';
+import { contexteDepense, type EtatAchats } from './selecteurs.achats';
+import { lecteurDeLignes } from './selecteurs.classement';
+import { ecrituresRapprochables } from './selecteurs.rapprochement';
 import type { Depense, Faits } from './schema';
-import { dateDuJour } from './selecteurs';
-import { facturesAEncaisser } from './selecteurs.aEncaisser';
 
 export type ActionOperation =
   /** Un crédit qui règle une facture : `encaisser` quand elle n'est pas encore passée en encaissée. */
   | { readonly type: 'associer'; readonly recetteId: string; readonly libelle: string; readonly encaisser: boolean }
   /** Un débit qui correspond à une dépense déjà saisie. */
   | { readonly type: 'relier'; readonly depenseId: string; readonly libelle: string }
+  /**
+   * Un débit qui règle une échéance (`aPayer` : le geste écrit aussi son
+   * paiement) ou qui rembourse un avoir. Sans elle, un prélèvement URSSAF
+   * recevait « Créer la dépense » : la même somme, comptée en dépense ET en
+   * échéance.
+   */
+  | {
+    readonly type: 'pointer'; readonly ecritureId: string; readonly libelle: string;
+    readonly nature: 'echeance' | 'avoir'; readonly aPayer: boolean;
+  }
   /** Un débit que rien n'explique : la dépense est à créer depuis l'opération. */
   | { readonly type: 'creer'; readonly fournisseur: string }
+  /** Un virement à soi, ou une cotisation : ce n'est pas un achat, et la réponse se donne au relevé. */
+  | { readonly type: 'releve'; readonly question: 'perso' | 'urssaf' }
   /** Un crédit sans facture : on ne crée pas de dépense depuis un encaissement. */
   | { readonly type: 'qualifier' };
 
@@ -51,8 +64,6 @@ export interface SuiviRapprochement {
   readonly depenses: readonly PropositionDepense[];
   readonly aTraiter: number;
 }
-
-const TOUT_LE_TEMPS = Number.POSITIVE_INFINITY;
 
 /** Les formes juridiques et préfixes bancaires qui ne disent pas qui est payé. */
 const PREFIXES = /^(?:prlv|prelevement|prélèvement|vir|virement|sepa|cb|carte|paiement|pmt|achat)\b\.?\s*/i;
@@ -102,42 +113,39 @@ export function suiviRapprochement(
   const ecritures = ecrituresRapprochables(faits).filter((e) => e.nature !== 'compte');
   const contexte = contexteDepense(faits, maintenant);
 
-  // Les factures attendues : un crédit les règle plusieurs semaines après leur
-  // émission, la fenêtre de sept jours des écritures datées ne s'y applique pas.
-  //
-  // La liste unique des factures à encaisser : le filtre local écartait
-  // l'écriture d'annulation mais gardait la facture qu'elle annule, si bien
-  // qu'un virement du même montant proposait de l'encaisser.
-  const attendues = facturesAEncaisser(faits, dateDuJour(maintenant))
-    .map(({ recette: r }) => ({
-      id: r.id,
-      libelle: r.numero ? `Facture ${r.numero} · ${r.clientNom}` : (r.libelle || r.clientNom),
-      montant: r.montant,
-      date: r.emiseLe,
-      nature: 'recette' as const,
-      dejaRapprochee: faits.mouvementsBancaires.some((m) => m.rapprocheAvec === r.id)
-    }));
+  const lire = lecteurDeLignes(faits, maintenant);
 
   const operations: PropositionOperation[] = faits.mouvementsBancaires
     .filter((m) => estEnAttente(m) && dansLaPeriode(m.date, periode) && retientCompte(filtreCompte, m.compteId))
     .map((mouvement) => {
-      const candidate = candidatsPour(mouvement, ecritures)[0]; // déjà saisie ou déjà encaissée
+      const { candidats, facture, demande } = lire(mouvement);
+      const candidate = candidats.find((e) => e.nature !== 'compte'); // déjà saisie ou déjà encaissée
       if (mouvement.montant >= 0) {
         if (candidate !== undefined) {
           return { mouvement, action: { type: 'associer', recetteId: candidate.id, libelle: candidate.libelle, encaisser: false } };
         }
-        const facture = candidatsPour(mouvement, attendues, TOUT_LE_TEMPS)[0];
         return {
           mouvement,
-          action: facture === undefined
+          action: facture === null
             ? { type: 'qualifier' }
             : { type: 'associer', recetteId: facture.id, libelle: facture.libelle, encaisser: true }
+        };
+      }
+      if (candidate !== undefined && candidate.nature !== 'depense') {
+        return {
+          mouvement,
+          action: {
+            type: 'pointer', ecritureId: candidate.id, libelle: candidate.libelle,
+            nature: candidate.nature === 'echeance' ? 'echeance' : 'avoir', aPayer: candidate.aPayer === true
+          }
         };
       }
       return {
         mouvement,
         action: candidate === undefined
-          ? { type: 'creer', fournisseur: fournisseurDepuisLibelle(mouvement.libelle) }
+          ? demande.question === 'perso' || demande.question === 'urssaf'
+            ? { type: 'releve', question: demande.question }
+            : { type: 'creer', fournisseur: fournisseurDepuisLibelle(mouvement.libelle) }
           : { type: 'relier', depenseId: candidate.id, libelle: candidate.libelle }
       };
     });

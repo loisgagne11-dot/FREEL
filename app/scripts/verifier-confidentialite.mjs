@@ -48,7 +48,8 @@ const TYPES = {
 // L'Analyse d'Activité porte le chiffre d'affaires venu d'Argent : un onglet
 // que l'écran n'ouvre pas d'emblée, donc une adresse à part.
 const ECRANS = [
-  'pilote', 'activite', 'activite/analyse', 'factures', 'tresorerie', 'obligations', 'achats',
+  'pilote', 'activite', 'activite/analyse', 'activite/analyse/versements', 'activite/analyse/journees',
+  'factures', 'tresorerie', 'obligations', 'achats',
   'simulateurs', 'reglages', 'synthese', 'synthese/banque'
 ];
 
@@ -75,7 +76,23 @@ const FAITS = {
   missions: [{
     id: 'm1', clientId: 'c1', clientNom: 'Client de démonstration',
     description: 'Mission de démonstration', tjm: 500,
-    debut: '2026-01-01', fin: '2026-12-31', statut: 'active'
+    debut: '2026-01-01', fin: '2026-12-31', statut: 'active',
+    /*
+     * UN PLANNING, SANS QUOI LA CARTE DU CA CIBLE S'ABSTIENT (lot 79).
+     *
+     * Sa jauge écrivait encore « ton résultat net par mois » au lot 77 : le
+     * contrôle ne l'a pas vu, faute de planning elle ne se rendait pas. Le
+     * témoin plus bas exige qu'elle se rende.
+     */
+    entites: [{
+      id: 'e1', nom: 'Client de démonstration', couleur: '#22c55e', adresse: '', contact: '',
+      email: '', telephone: '',
+      rythmes: [{
+        du: '2026-01-01', au: '2027-12-31', parJour: { lun: 1, mar: 1, mer: 1, jeu: 1 },
+        tjm: null, facturerA: null
+      }],
+      ajustements: {}
+    }]
   }],
   recettes: [
     {
@@ -271,7 +288,10 @@ async function parcourirEtMesurer(page, mesurer) {
  *
  * Chacun avec ce qu'il remplaçait : « provisions » et « reste à sortir »
  * disaient le DÛ, « versable » ce qui est À TE VERSER, « matelas » la
- * RÉSERVE. Les motifs sont des mots entiers : « provisionné » dans un nom de
+ * RÉSERVE. « Versable » est revenu le 22/12, au seul onglet « Ce que tu te
+ * verses » : le propriétaire y a choisi « moyenne versable par mois », ce qu'un
+ * mois laisse une fois tout payé. Ailleurs, il se confondrait avec « tu peux te
+ * verser », qui lit le compte et la trésorerie de sécurité. Les motifs sont des mots entiers : « provisionné » dans un nom de
  * classe ne compte pas, et le texte lu est celui du document — infobulles
  * repliées comprises —, plus les noms accessibles et les titres.
  *
@@ -312,12 +332,19 @@ async function motsRetires(page) {
     const texte = morceaux.join(' ').replace(/\s+/gu, ' ');
     const trouves = [];
     for (const [nom, source] of motifs) {
+      // L'exception du 22/12, et elle seule : la moyenne versable, à l'Analyse.
+      if (nom === 'versable' && window.location.hash.startsWith('#/activite/analyse')) continue;
       const m = new RegExp(source, 'iu').exec(texte);
       if (m) trouves.push(`${nom} : « …${texte.slice(Math.max(0, m.index - 40), m.index + m[0].length + 30).trim()}… »`);
     }
     return trouves;
   }, MOTS_RETIRES.map(([nom, motif]) => [nom, motif.source]));
 }
+
+/** Le texte qu'un écran doit montrer pour que le contrôle prouve quelque chose. */
+const TEMOINS = {
+  'activite/analyse': 'Cotisations et CFP', 'activite/analyse/versements': 'Moyenne versable', 'activite/analyse/journees': 'Jours à travailler'
+};
 
 const page = await contexte.newPage();
 
@@ -396,6 +423,14 @@ for (const ecran of ECRANS) {
     continue;
   }
 
+  // Un témoin par carte qui s'abstient sans données : absente, son texte
+  // échappait au lexique sans que rien ne le dise (lot 77, la jauge du CA cible).
+  const temoin = TEMOINS[ecran];
+  if (temoin !== undefined) {
+    const texte = await page.locator('#contenu-principal').innerText();
+    constate(texte.includes(temoin), `#/${ecran} — la carte témoin est rendue (« ${temoin} »)`);
+  }
+
   const passe = await parcourirEtMesurer(page, montantsLisibles);
   if (passe.echecs.length > 0) {
     constate(false, `#/${ecran} — carte impossible à replier : ${passe.echecs[0]}`);
@@ -432,6 +467,25 @@ for (const section of ['fiscal', 'reserve', 'facturation', 'compte', 'donnees', 
     `#/reglages/${section} — lexique de l’argent : aucun mot retiré`
       + (mots.length > 0 ? ` (${mots.join(' ; ')})` : '')
   );
+}
+
+/* ── Ce qui ne paraît qu'en décembre ─────────────────────────────────── */
+
+/* « Avant le 31 décembre » (lot 80) : lancé en mars, ce contrôle passerait au
+   vert sans l'avoir vue, montants compris. L'horloge est donc figée, et la
+   carte exigée — comme les témoins plus haut. */
+console.log('\n🗓 le Pilote au 15 décembre — la liste de fin d’année');
+{
+  await page.clock.setFixedTime(new Date('2026-12-15T10:00:00'));
+  await page.goto(`${base}#/pilote`, { waitUntil: 'networkidle' });
+  await page.reload({ waitUntil: 'networkidle' });
+  const rendue = await page.waitForSelector('#fin-d-annee', { timeout: 10000 }).then(() => true, () => false);
+  constate(rendue, '#/pilote en décembre — la liste de fin d’année est rendue');
+  const passe = await parcourirEtMesurer(page, montantsLisibles);
+  constate(passe.mots.length === 0, '#/pilote en décembre — lexique de l’argent : aucun mot retiré'
+    + (passe.mots.length > 0 ? ` (${passe.mots.join(' ; ')})` : ''));
+  constate(passe.exposes.length === 0, '#/pilote en décembre — aucun montant lisible'
+    + (passe.exposes.length > 0 ? ` (${passe.exposes.slice(0, 4).map((e) => `« ${e.texte} »`).join(', ')})` : ''));
 }
 
 /* ── Le mode inactif ne doit rien flouter ──────────────────────────────── */

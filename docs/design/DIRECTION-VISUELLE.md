@@ -31,6 +31,7 @@ Donc : **les couleurs ne changent pas, le dessin change.**
 | `direction/pilote-un-montant.html` | Pilote, bureau et 390 px, un seul montant à te verser : ta part sur la facture reçue (décision 41), l’impôt pris au simulateur comme dans l’Analyse, le détail au clic. **Soumise au propriétaire le 22/12, pas encore validée** : rien ne se code avant sa réponse | `pilote-un-montant-calme.png` |
 | `direction/compte.html` | Réglages › Compte & synchronisation : le parcours de première connexion en cinq étapes vérifiées, puis l'état d'un compte relié — fusionnée par le propriétaire le 22/11, codée le 22/11 (écarts dans `AUDIT-REDESIGN-V1.11.md`) | `compte-calme.png` |
 | `direction/analyse.html` | Activité › Analyse, « Ce que tu gagnes vraiment » (lot 50), **version 2, validée le 29/11 (PR #376) et codée le même jour** (écarts dans `AUDIT-REDESIGN-V1.11.md`) : refaite le 29/11 d'après les réponses du propriétaire à la première (décision 27), l'allure gardée. Le bénéfice net après impôt de l'année et son projeté au 31 décembre, la répartition de l'encaissé en % et en €, chaque part ouvrant son détail (volet au bureau, panneau à 390 px : cotisations au taux légal de chaque mois, dépenses par poste) ; réalisé et encaissé mois par mois ; plafond de la micro-entreprise, état d'alerte en pied ; une journée facturée par mission ; ce qu'il te faut au taux des mois à venir ; ce qu'on te doit, l'an passé, clients et missions. Plus de « net de poche » ni de tarif effectif. Nombres des calculs existants sur la démonstration, ceux d'une règle nouvelle composés à la main (pied) | `analyse-calme.png` |
+| `direction/analyse-trois-sections.html` | Activité › Analyse en trois onglets — « Ce qu’il te reste », « Ce que tu te verses », « Tes journées » —, au bureau et à 390 px, le détail au clic. **Validée par le propriétaire le 22/12** ; le versable y suit l’impôt du simulateur, réparti sur l’encaissé, comme le bénéfice. Répondu le 21/12 : l’encaissé en anneau (règle « Anneau » plus bas), trois onglets et non une page, la balance du mois en courbe sur les entrées et sorties, « moyenne versable » et « moyenne versée par mois » (dépenses retirées ; le glossaire et le contrôle de lexique, qui refusent « versable », sont à réviser avec le code), le versé en rémunération en surbrillance dans l’anneau, les montants de chaque mois écrits en k€ sur les graphes, la balance toujours chiffrée sous son mois (vert, ou rouge avec son signe) et cumulable depuis janvier ; le chiffre d’affaires encaissé toujours affiché, le réalisé en option, les deux cumulables ; l’anneau titré « Chiffre d’affaires encaissé », montant et dates ; « CA cible et TJM plancher » devient « Jours à travailler par mois », pour l’objectif net, arrondi au jour entier au-dessus. La période passe dans un menu, une pastille marque l’onglet où quelque chose attend. Le deuxième onglet suit la planche des mouvements (décision 41) : il se code après elle | `analyse-trois-sections-calme.png` |
 
 Chaque maquette s'ouvre seule dans un navigateur ; `?mode=nuit` (ou `sombre`,
 `clair`) change de thème. `direction/calme.css` **fait foi pour les mesures** :
@@ -107,7 +108,7 @@ quatre thèmes (`verifier:contraste`). À soumettre au propriétaire sur capture
 | Annotations | Deux points au plus sont nommés sur une courbe : le pic et le creux, par une petite carte ou un libellé. Le reste se lit au survol |
 | Axes | Trois graduations, pointillées, en Mono 12 px ; un seul axe vertical, toujours ; les mois en toutes lettres abrégées, le mois courant en gras |
 | Barres | 14 px, bouts ronds, par paires (en retrait / pleine) ; le mois courant sur un fond teinté avec sa valeur ; l'objectif en trait pointillé libellé |
-| Anneau | Une seule valeur, un seul arc, le pourcentage au centre ; jamais de camembert à plusieurs parts |
+| Anneau | Une seule valeur, un seul arc de 8 px, le pourcentage au centre. **Ou les parts d’un tout** (règle E12 révisée, propriétaire, 21/12/2026) : trois à cinq parts, toutes connues et positives, qui font exactement le tout ; arcs de 14 px séparés de 3 px, la part qui compte au centre, les montants en liste à côté ; un seul par écran. Une part, et une seule, peut porter un « dont » en surbrillance : même arc, plein et plus épais de 5 px, le reste de la part éclairci, borné à la part. Sinon la barre ou une phrase : un dû peut dépasser le solde, et un anneau ne sait pas le dessiner |
 | Frise | Trait fin, rond plein = fait, rond creux = à venir, « auj. » en pastille ; l'échéance la plus proche porte une carte |
 | Survol et clavier | Chaque point se lit au survol **et** au clavier ; chaque graphique a une phrase de résumé (`aria-label`) et ses nombres existent ailleurs en texte |
 | Mouvement | Tracé en 400 ms à l'apparition ; rien si « réduire les animations » est demandé |
@@ -115,6 +116,24 @@ quatre thèmes (`verifier:contraste`). À soumettre au propriétaire sur capture
 À ne pas faire : double axe, 3D, aplat plein écran, dégradé arc-en-ciel,
 légende détachée quand un libellé direct tient, plus de quatre séries par
 graphique.
+
+## Le texte derrière un « i »
+
+Demande du propriétaire (21/12/2026), pour **tous les écrans** : ce qu'on relit
+chaque matin sans l'apprendre fatigue l'œil et cache les chiffres.
+
+| Reste visible | Passe derrière le « i » |
+|---|---|
+| Le chiffre, son nom, sa date ou son unité | Une définition, une règle de calcul |
+| Un état ou une alerte, en quelques mots : « Estimé », « rien en retard », « 47 € à classer » | Pourquoi cet état, ce qu'il change |
+| Ce qu'il faut faire, et le bouton qui le fait | Toute explication de plus de 70 caractères |
+
+- Un seul « i » par carte, à droite de son titre : rond de 20 px, cible de 44 px.
+- Il s'ouvre au clic et au clavier, dans le flux sous le titre, jamais au survol
+  seul : c'est `Info.tsx`, qui existe déjà.
+- Une alerte ne se cache jamais derrière un « i », et un total retombe juste sans
+  avoir à l'ouvrir.
+- Les autres écrans y passent dans un lot à part, une fois la planche validée.
 
 ## Téléphone (décision 19)
 

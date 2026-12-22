@@ -43,11 +43,17 @@ const TYPES = {
 };
 
 const ECRANS = [
-  '#/pilote', '#/activite', '#/activite/analyse', '#/factures', '#/factures/clients',
+  '#/pilote', '#/activite', '#/activite/analyse', '#/activite/analyse/versements',
+  '#/activite/analyse/journees', '#/factures', '#/factures/clients',
   '#/facture/nouvelle', '#/tresorerie', '#/obligations', '#/achats', '#/simulateurs',
   '#/reglages', '#/reglages/fiscal', '#/reglages/facturation', '#/reglages/donnees', '#/synthese',
   '#/synthese/banque'
 ];
+/* « Avant le 31 décembre » (lot 80) ne paraît qu'en décembre, et l'horloge de
+   ce contrôle est figée en juin : sans ce passage, la carte et ses replis au
+   téléphone n'auraient jamais été parcourus au clavier. En dernier : il change
+   l'horloge. */
+const EN_DECEMBRE = '#/pilote en décembre';
 const LARGEURS = [1440, 390];
 /* Au-delà, le parcours a fait le tour d'un écran chargé ; un écran qui en
    demande davantage se lit déjà mal au clavier. */
@@ -188,7 +194,7 @@ try {
       window.localStorage.setItem('freel.faits.v1', JSON.stringify(faits));
       /* L'horloge de la démonstration, comme les captures : les mêmes lignes
          et les mêmes graphes que ceux que le contrôle visuel a regardés. */
-      const fixe = new Date('2026-06-10T09:00:00Z').getTime();
+      const fixe = new Date(window.sessionStorage.getItem('horloge') ?? '2026-06-10T09:00:00Z').getTime();
       const Vraie = Date;
       // eslint-disable-next-line no-global-assign
       window.Date = class extends Vraie {
@@ -198,9 +204,15 @@ try {
     }, { faits: JEU });
     const page = await contexte.newPage();
 
-    for (const ecran of ECRANS) {
+    for (const ecran of [...ECRANS, EN_DECEMBRE]) {
       const ou = `${ecran} à ${largeur}`;
-      await page.goto(`${base}${ecran}`, { waitUntil: 'networkidle' });
+      await page.goto(`${base}${ecran.split(' ')[0]}`, { waitUntil: 'networkidle' });
+      if (ecran === EN_DECEMBRE) {
+        await page.evaluate(() => window.sessionStorage.setItem('horloge', '2026-12-15T09:00:00Z'));
+        await page.reload({ waitUntil: 'networkidle' });
+        constate(await page.waitForSelector('#fin-d-annee', { timeout: 5000 }).then(() => true, () => false),
+          `${ou} : la liste de fin d’année est rendue`, 'absente');
+      }
       await page.waitForSelector('main h1', { timeout: 5000 }).catch(() => {});
       const s = await page.evaluate(constatsStatiques);
       console.log(`\n♿ ${ou}`);

@@ -43,9 +43,17 @@ porte pas.
 |---|---|
 | **Solde** | Ce que la banque affiche : le dernier relevé, plus ce que tu as noté depuis. |
 | **Dû** | Ce qui est dû et pas encore payé : URSSAF et CFP, impôt sur le revenu à mettre de côté, TVA due, CFE. |
+| **À payer ce mois-ci** | La part du dû qui tombe d'ici la fin du mois, retards compris : la tête de la colonne du flux du mois (lot 79). Ce qui est déjà payé dans le mois se dit à côté, « déjà payé ». |
+| **À payer plus tard** | Ce qui se paie après le mois : la somme de deux lignes du flux, « Échéances des mois suivants » (déjà saisies) et « À payer plus tard, sur tes encaissements » (les charges des encaissements pas encore déclarés, pas encore appelées). |
 | **Disponible** | Solde − dû. |
 | **Trésorerie de sécurité** | Le montant gardé sur le compte quoi qu'il arrive, fixé dans Réglages › Trésorerie & versements ; le plancher tracé sur les courbes (« sécurité »). |
 | **Tu peux te verser** | Disponible − trésorerie de sécurité, jamais négatif. En micro, se verser de l'argent n'est pas une charge : la personne et l'entreprise sont la même. |
+| **Versé (ce que tu t'es versé)** | Les virements vers ton compte personnel, moins ce qu'ils comprennent d'impôt : la part « pour toi ». La part d'impôt se dit à côté, avec l'année de revenus qu'elle règle. |
+| **Classée seule** | Une ligne du relevé rangée par FREEL sur deux signes à la fois : le montant au centime, et la date de l'échéance (à sept jours) ou une règle posée. Elle s'annule d'un geste. |
+| **Règle de classement** | Ce qu'une de tes réponses dit des lignes suivantes : même libellé, même montant au centime. Jamais déduite d'un libellé. |
+| **À toi de dire** | Au relevé, les lignes en attente, débits et crédits, sur toute la période importée. « À classer » compte les seuls débits, d'un mois. |
+| **À classer** | Les débits de ton relevé, sur le mois, dont tu n'as encore rien dit : leur nombre et leur montant TTC. Hors des charges et du net du mois, et hors du solde calculé : on ignore encore s'ils sont une échéance ou une dépense déjà comptée. |
+| **À toi sur la facture reçue** | Une facture reçue ce mois-ci : ce qui est arrivé TTC, moins ce qu'elle ajoute au dû (TVA, URSSAF et CFP, impôt sur le revenu). Ni les dépenses, ni ce que tu t'es versé, ni les mois précédents. Son impôt est celui que la facture **ajoute** (le dû avec elle moins le dû sans elle) ; l'Analyse, elle, répartit l'impôt de l'année au taux moyen. |
 | **TVA due** | La TVA collectée moins la TVA déductible, à payer à sa déclaration. |
 
 ## L'activité
@@ -57,7 +65,8 @@ porte pas.
 | **TJM moyen** | Le CA au planning de l'année ÷ ses jours au planning : une moyenne **pondérée par les jours**. Sans planning, la moyenne simple des tarifs signés, et la source le dit. |
 | **Marge sous le plafond** | Le plafond − le CA projeté au 31/12 (« marge prévue ») ; l'écart avec l'encaissé à ce jour se dit dessous, nommé. |
 | **À encaisser / attendu** | « À encaisser » : toutes les factures envoyées non payées, HT. « Attendu d'ici le 31 décembre » : la part qui arrive avant la fin de l'année, à l'échéance de chaque client. |
-| **Capacité d'un mois** | Son encaissé − ses cotisations − ses dépenses, **avant impôt** (au barème, l'impôt se met de côté à part). |
+| **Versable d'un mois** | Son encaissé HT − ses cotisations et la CFP − sa part de l'impôt de l'année projetée au simulateur − ses dépenses au coût réel − la CFE, au mois où elle est due. La moyenne des mois finis est le bénéfice après impôt par mois. **À l'Analyse seulement** : « tu peux te verser », ailleurs, lit le compte et la trésorerie de sécurité. Sans impôt calculable, le libellé dit « avant impôt ». |
+| **Balance d'un mois** | Tout ce qui entre sur le compte − tout ce qui en sort, versements et TVA compris. « Cumulé » additionne les mois de la période ; le solde y ajoute ce qu'il y avait avant. Les lignes « à classer » restent dehors, et l'écran le dit : elles peuvent doubler une échéance déjà comptée. |
 
 ## La règle des graphes
 
@@ -83,7 +92,7 @@ le dit : les deux totaux diffèrent de la TVA récupérée.
 | TVA à reverser | TVA due | décision 38 |
 | résultat net (avant ou après impôt) | bénéfice avant impôt, puis bénéfice après impôt | décision 38 |
 | Formation, formation professionnelle (la part du CA) | CFP | décision 38 |
-| versable | tu peux te verser | règle des cinq mots |
+| versable, hors de l'Analyse | tu peux te verser | règle des cinq mots ; revenu à l'Analyse le 22/12, « moyenne versable par mois » (décision 42) |
 | provisions, reste à sortir, hors provisions | dû | règle des cinq mots (le rapport PDF garde « Reste à sortir » dans ses obligations, décision 31) |
 | matelas | trésorerie de sécurité | règle des cinq mots |
 

@@ -10,7 +10,7 @@
  * reprise de l'ancienne version, ou saisie sans y penser, n'a pas été regardée.
  * Les ranger en « Autre » ferait croire à un classement qui n'a pas eu lieu —
  * et un jour un filtre « Autre » mélangerait les deux. `null` dit la vérité :
- * non classée. La liste ne porte donc que les neuf catégories réelles.
+ * non classée. La liste ne porte donc que les catégories réelles.
  *
  * La catégorie ne sert qu'à LIRE le registre (la ligne grise sous le
  * fournisseur) : aucun calcul fiscal n'en dépend — en micro-BNC, les dépenses
@@ -18,7 +18,7 @@
  */
 export const CATEGORIES_DEPENSE = [
   'Logiciels', 'Hébergement', 'Matériel', 'Déplacement', 'Coworking',
-  'Assurance RC Pro', 'Honoraires', 'Formation', 'Télécom'
+  'Assurance RC Pro', 'Honoraires', 'Formation', 'Télécom', 'Repas'
 ] as const;
 
 export type CategorieDepense = (typeof CATEGORIES_DEPENSE)[number];
