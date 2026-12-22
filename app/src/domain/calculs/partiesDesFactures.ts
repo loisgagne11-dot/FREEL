@@ -1,0 +1,199 @@
+/**
+ * Où en est chaque facture, en trois réponses — un souci, un paiement attendu,
+ * réglé — et ce qu'elles font ensemble (lot 95).
+ *
+ * ─────────────────────────────────────────────────────────────────────────
+ * TROIS PARTIES QUI SE RÉADDITIONNENT
+ * ─────────────────────────────────────────────────────────────────────────
+ *
+ * La liste portait cinq filtres d'état et quatre tuiles : « en retard » se
+ * comptait dans « à encaisser », « encaissée sans TVA » dans « encaissées », et
+ * rien ne disait, sans additionner de tête, ce qui allait et ce qui n'allait
+ * pas. Ici chaque facture est dans UNE partie, et les trois premières font le
+ * facturé de la période, au centime : la barre et les montants ne peuvent pas
+ * se contredire.
+ *
+ * Un brouillon n'est pas facturé, une facture annulée ne l'est plus : ils ont
+ * leur partie, hors du total, pour garder leurs gestes.
+ */
+
+import { type Euros, type Mois, type Ratio, euros, ratio } from '../types';
+import { estAEncaisser, type FactureSuivie, type RecetteSuivie } from './facturier';
+import { type EcartAvecLePlanning, cleDuNom } from './lignesFacturation';
+import { type Periode, dansLaPeriode } from './periode';
+import { recouvrementDe } from './recouvrement';
+import { partsDe } from './tvaEnDedans';
+
+export type Partie = 'souci' | 'attente' | 'regle' | 'brouillon' | 'annulee';
+
+/** Une facture, sa partie, et ce qui l'y a mise. */
+export interface FactureRangee<R extends RecetteSuivie = RecetteSuivie> {
+  readonly facture: FactureSuivie<R>;
+  readonly partie: Partie;
+  /** La TVA à ta charge qui reste à fixer (lot 69 bis), ou `null`. */
+  readonly tvaDue: Euros | null;
+  /** L'écart avec le planning, quand il se corrige ici, ou `null`. */
+  readonly ecart: EcartAvecLePlanning | null;
+  /** Les missions qu'elle couvre ; vide quand aucune ne la reconnaît. */
+  readonly missions: readonly string[];
+  /** Le mois qu'elle couvre, ou `null` pour un brouillon qui ne le dit pas. */
+  readonly mois: Mois | null;
+}
+
+/**
+ * La partie d'une facture.
+ *
+ * Payée ne veut pas dire sans souci : encaissée sans TVA après le passage, ou
+ * d'un autre montant que le planning, elle demande encore un geste. Rangée
+ * dans « réglé », personne n'y retournerait.
+ */
+export function partieDe(
+  f: FactureSuivie, souci: { readonly tvaDue: Euros | null; readonly ecart: EcartAvecLePlanning | null }
+): Partie {
+  if (f.statut === 'brouillon') return 'brouillon';
+  if (f.statut === 'annulee' || f.statut === 'annulation') return 'annulee';
+  if (f.statut === 'en_retard' || souci.tvaDue !== null || (souci.ecart !== null && souci.ecart.montant !== 0)) return 'souci';
+  return f.statut === 'encaissee' ? 'regle' : 'attente';
+}
+
+/**
+ * Le hors-taxes d'une facture : celui du chiffre d'affaires. Une TVA prise à
+ * ta charge en sort — sans quoi la ligne, qui montre le hors-taxes, ne ferait
+ * pas la somme de sa partie.
+ */
+export const horsTaxesDe = (r: RecetteSuivie): Euros => partsDe(r).ht;
+
+const somme = (l: readonly FactureRangee[]): Euros =>
+  euros(l.reduce((t, x) => t + horsTaxesDe(x.facture.recette), 0));
+
+/** Un brouillon oublié ne se retrouve plus : il se montre quelle que soit la période. */
+export const dansLaListe = (x: FactureRangee, p: Periode): boolean =>
+  x.partie === 'brouillon' || dansLaPeriode(x.facture.recette.emiseLe, p);
+
+/** Le filtre choisi : un client par la clé de son nom, une mission par son identifiant. */
+export interface FiltreFactures {
+  readonly client: string | null;
+  /** Un identifiant, ou `SANS_MISSION`. */
+  readonly mission: string | null;
+}
+
+export const SANS_MISSION = 'sans';
+export const AUCUN_FILTRE: FiltreFactures = { client: null, mission: null };
+
+export function retenue(x: FactureRangee, f: FiltreFactures): boolean {
+  if (f.client !== null && cleDuNom(x.facture.recette.clientNom) !== f.client) return false;
+  if (f.mission === null) return true;
+  return f.mission === SANS_MISSION ? x.missions.length === 0 : x.missions.includes(f.mission);
+}
+
+export interface Groupe<R extends RecetteSuivie = RecetteSuivie> {
+  readonly partie: Partie;
+  readonly total: Euros;
+  readonly factures: readonly FactureRangee<R>[];
+}
+
+export interface Bilan<R extends RecetteSuivie = RecetteSuivie> {
+  readonly groupes: Readonly<Record<Partie, Groupe<R>>>;
+  /** Hors taxes, brouillons et annulées exclus : la somme des trois premières parties. */
+  readonly facture: Euros;
+  readonly nombre: number;
+  readonly paye: Euros;
+  /** `null` quand rien n'est facturé : « 0 % payé » décrirait un échec là où il n'y a eu aucune tentative. */
+  readonly taux: Ratio | null;
+  readonly enRetard: { readonly nombre: number; readonly total: Euros };
+  readonly tvaDue: { readonly nombre: number; readonly total: Euros };
+  readonly ecarts: number;
+  /** Le délai habituel : la médiane, en jours. */
+  readonly delai: number | null;
+  /** La moyenne, seulement quand elle s'écarte d'un tiers de la médiane : un dossier traîne. */
+  readonly delaiQuiTraine: number | null;
+}
+
+const date = (x: FactureRangee): string => x.facture.recette.emiseLe ?? '';
+const recentes = (a: FactureRangee, b: FactureRangee): number => date(b).localeCompare(date(a));
+
+/*
+ * Le retard d'abord : c'est l'argent qui manque. Dans l'attente, la prochaine
+ * rentrée en tête — la plus récente facture est celle qui arrivera en dernier.
+ */
+const ORDRES: Readonly<Partial<Record<Partie, (a: FactureRangee, b: FactureRangee) => number>>> = {
+  souci: (a, b) => b.facture.joursDeRetard - a.facture.joursDeRetard || recentes(a, b),
+  attente: (a, b) => (a.facture.echeanceLe ?? '9').localeCompare(b.facture.echeanceLe ?? '9') || recentes(a, b)
+};
+
+export function bilanDe<R extends RecetteSuivie>(rangees: readonly FactureRangee<R>[]): Bilan<R> {
+  const groupe = (partie: Partie): Groupe<R> => {
+    const factures = rangees.filter((x) => x.partie === partie).sort(ORDRES[partie] ?? recentes);
+    // Une facture annulée et son avoir s'annulent : « 0 € » ne dirait pas de
+    // combien. La partie dit ce qui a été annulé.
+    return { partie, factures, total: somme(partie === 'annulee' ? factures.filter((x) => x.facture.statut === 'annulee') : factures) };
+  };
+  const groupes = {
+    souci: groupe('souci'), attente: groupe('attente'), regle: groupe('regle'),
+    brouillon: groupe('brouillon'), annulee: groupe('annulee')
+  };
+  const comptees = [...groupes.souci.factures, ...groupes.attente.factures, ...groupes.regle.factures];
+  const facture = somme(comptees);
+  const paye = somme(comptees.filter((x) => x.facture.statut === 'encaissee'));
+  const retards = comptees.filter((x) => x.facture.statut === 'en_retard');
+  const sansTva = comptees.filter((x) => x.tvaDue !== null);
+  const { delaiMedian, delaiMoyen } = recouvrementDe(comptees.map((x) => x.facture));
+  return {
+    groupes, facture, paye,
+    nombre: comptees.length,
+    taux: facture === 0 ? null : ratio(paye / facture),
+    enRetard: { nombre: retards.length, total: somme(retards) },
+    tvaDue: { nombre: sansTva.length, total: euros(sansTva.reduce((t, x) => t + (x.tvaDue ?? 0), 0)) },
+    ecarts: comptees.filter((x) => x.ecart !== null && x.ecart.montant !== 0).length,
+    delai: delaiMedian,
+    delaiQuiTraine: delaiMoyen !== null && delaiMedian !== null && delaiMedian > 0 && delaiMoyen > delaiMedian * 1.3
+      ? delaiMoyen : null
+  };
+}
+
+/**
+ * Ce qui attend encore un paiement HORS de la période affichée.
+ *
+ * L'écran s'ouvre sur l'année : le 2 janvier, la facture de décembre en retard
+ * aurait disparu avec l'année d'avant — justement le jour où il faut la relancer.
+ */
+export function impayeesAilleurs(
+  rangees: readonly FactureRangee[], p: Periode
+): { readonly nombre: number; readonly total: Euros } {
+  const l = rangees.filter((x) => estAEncaisser(x.facture) && !dansLaListe(x, p));
+  return { nombre: l.length, total: somme(l) };
+}
+
+/** Un client au filtre : ce qui lui est facturé, puis ses missions. */
+export interface ClientAuFiltre {
+  readonly cle: string;
+  readonly nom: string;
+  readonly montant: Euros;
+  readonly missions: readonly { readonly id: string; readonly montant: Euros }[];
+}
+
+/**
+ * Les choix du filtre, du plus grand montant au plus petit.
+ *
+ * Une facture qui couvre deux missions compte dans les deux : son montant ne se
+ * partage pas, la facture ne dit pas ce qui revient à chacune.
+ */
+export function choixDuFiltre(rangees: readonly FactureRangee[]): readonly ClientAuFiltre[] {
+  const clients = new Map<string, { nom: string; montant: number; missions: Map<string, number> }>();
+  for (const x of rangees) {
+    const r = x.facture.recette;
+    if (x.partie === 'annulee' || r.clientNom.trim() === '') continue;
+    const montant = x.partie === 'brouillon' ? 0 : horsTaxesDe(r);
+    const c = clients.get(cleDuNom(r.clientNom)) ?? { nom: r.clientNom.trim(), montant: 0, missions: new Map<string, number>() };
+    clients.set(cleDuNom(r.clientNom), c);
+    c.montant += montant;
+    for (const m of x.missions.length === 0 ? [SANS_MISSION] : x.missions) {
+      c.missions.set(m, (c.missions.get(m) ?? 0) + montant);
+    }
+  }
+  return [...clients].map(([cle, c]) => ({
+    cle, nom: c.nom, montant: euros(c.montant),
+    missions: [...c.missions].map(([id, montant]) => ({ id, montant: euros(montant) }))
+      .sort((a, b) => b.montant - a.montant)
+  })).sort((a, b) => b.montant - a.montant || a.nom.localeCompare(b.nom, 'fr'));
+}

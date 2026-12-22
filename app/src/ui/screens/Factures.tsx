@@ -3,7 +3,9 @@ import { composantALaDemande } from '../composantALaDemande';
 import { useFaits } from '../../state/store';
 import { dateDuJour, moisCourant } from '../../state/selecteurs';
 import { delaisParClient } from '../../domain/calculs/activite';
+import type { Granularite } from '../../domain/calculs/periode';
 import type { Mois } from '../../domain/types';
+import { SegmentsPeriode } from '../components/BarrePeriode';
 import { Greet } from '../components/Greet';
 import { Onglets, PanneauOnglet } from '../components/Onglets';
 import { Sheet } from '../components/Sheet';
@@ -74,6 +76,9 @@ export function Factures({ mois: moisChoisi, onMois }: ProprietesFactures = {}) 
   const mois = moisChoisi ?? moisLocal;
   const setMois = onMois ?? setMoisLocal;
   const annee = Number(mois.slice(0, 4));
+  /* L'année d'abord (lot 95) : « Tout » mêlait trois exercices dans un seul
+     « facturé ». La maille se choisit à côté du titre, d'où l'état ici. */
+  const [granularite, setGranularite] = useState<Granularite>('annee');
 
   // Le délai réel de chaque client : ce que ses factures ont mis à être
   // réglées, pas ce que sa fiche promet.
@@ -89,6 +94,9 @@ export function Factures({ mois: moisChoisi, onMois }: ProprietesFactures = {}) 
       <Greet
         titre="Tes factures"
         aide="Ce qui est parti, ce qui reste à encaisser, et qui relancer."
+        {...(section === 'factures' ? {
+          pres: <SegmentsPeriode serre granularite={granularite} onGranularite={setGranularite} />
+        } : {})}
         {...(section === 'clients' && faits.clients.length > 0 ? {
           actions: (
             <button type="button" className={styles.actionPrincipale}
@@ -126,7 +134,11 @@ export function Factures({ mois: moisChoisi, onMois }: ProprietesFactures = {}) 
               /* `#/factures/tva-<id>` (lot 69 bis) : le dossier de TVA mène au
                  panneau de LA facture, pas à une liste paginée où une pièce
                  d'il y a un an tombe hors de la première page. */
-              tvaAOuvrir={routeIci.startsWith('tva-') ? decodeURIComponent(routeIci.slice(4)) : null}
+              granularite={granularite}
+              onGranularite={setGranularite}
+              /* `#/factures/client-<nom>` : « Voir ses factures », sur la fiche d'un client. */
+              clientAOuvrir={routeIci.startsWith('client-') ? decode(routeIci.slice(7)) : null}
+              tvaAOuvrir={routeIci.startsWith('tva-') ? decode(routeIci.slice(4)) : null}
             />
           </Suspense>
         </PanneauOnglet>
@@ -151,6 +163,11 @@ export function Factures({ mois: moisChoisi, onMois }: ProprietesFactures = {}) 
       </Sheet>
     </>
   );
+}
+
+/** Un « % » isolé collé à la main dans l'adresse faisait tomber l'écran : rien ne s'y désigne. */
+function decode(segment: string): string | null {
+  try { return decodeURIComponent(segment); } catch { return null; }
 }
 
 /** L'attente d'un onglet ou d'un formulaire. Sobre : elle dure un instant. */

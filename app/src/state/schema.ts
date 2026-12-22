@@ -164,8 +164,13 @@ export type { PieceAFournir };
  * distinguait pas de « personne ne l'a dit ». Une version antérieure refuserait
  * cette valeur dans un fichier, en la disant illisible : elle doit refuser le
  * dossier pour sa version. Aucune migration : absente, la question se pose.
+ *
+ * 42 (lot 95) : une facture dit les missions qu'elle couvre (`Recette.missionIds`).
+ * Une version antérieure rééditerait un brouillon sans ce champ, et le filtre
+ * par mission perdrait la facture. Aucune migration : le champ est facultatif,
+ * absent il se retrouve d'après le client et le mois — voir `missionsParFacture`.
  */
-export const VERSION_SCHEMA = 41 as const;
+export const VERSION_SCHEMA = 42 as const;
 /** Cinq semaines de cinq jours ouvrés : ce que le propriétaire prend (6/12). */
 export const JOURS_DE_REPOS_PAR_DEFAUT = 25;
 export const CLE_STOCKAGE = 'freel.faits.v1' as const;
@@ -707,6 +712,16 @@ export interface Recette {
    * voir `moisFactureDe`.
    */
   readonly moisFacture?: Mois | null;
+  /**
+   * Les missions que la facture couvre (schéma 42), dites au moment où elle
+   * naît d'une ligne du planning. Absent sur toute facture d'avant, et sur une
+   * facture rédigée sans partir du planning.
+   *
+   * Le client et le mois ne suffisent pas à le retrouver : deux missions du
+   * même client le même mois se reconnaissaient toutes deux dans la facture
+   * de l'une, et le filtre « par mission » montrait la même dans les deux.
+   */
+  readonly missionIds?: readonly string[] | null;
   /**
    * Les corrections reçues, la plus ancienne d'abord (schéma 37) : la date, et
    * les SEULES valeurs qui ont changé, telles qu'elles étaient. Les nouvelles

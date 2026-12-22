@@ -1,0 +1,520 @@
+/* L'écran Factures (lot 95, maquette `factures-parties`). Mobile-first, aucune
+   couleur en dur, aucune largeur en JS : la même rangée se range en trois
+   lignes au téléphone et en colonnes au bureau, par cette feuille seule. */
+
+/* ── Ce qui se dit d'un format à l'autre ─────────────────────────────────── */
+
+.bureau { display: none; }
+
+.horsEcran {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* L'état en mots, dans sa couleur. Vers le texte d'un sixième : l'ambre et le
+   vert purs, à 13 px sur un panneau clair, passaient sous 4,5 de contraste. */
+.souci { color: color-mix(in srgb, var(--red) 84%, var(--text)); }
+.attente { color: color-mix(in srgb, var(--amber) 72%, var(--text)); }
+.regle { color: color-mix(in srgb, var(--green) 84%, var(--text)); }
+.neutre { color: var(--muted); }
+
+/* ── Les boutons ─────────────────────────────────────────────────────────── */
+
+.geste,
+.nouvelle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* 44 px : la cible minimale au doigt. */
+  min-height: 44px;
+  padding: 0 15px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line-2);
+  background: var(--panel-2);
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 600;
+  font-family: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.geste:hover,
+.nouvelle:hover { border-color: var(--green); }
+
+/* Les gestes rares, en retrait : ce sont des corrections, pas le geste que
+   l'état appelle. Bordés comme lui, ils se confondraient d'un doigt distrait. */
+.autre {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 560;
+  font-family: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--line-2);
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.autre:hover { color: var(--text); text-decoration-color: currentColor; }
+
+.geste:focus-visible,
+.nouvelle:focus-visible,
+.autre:focus-visible,
+.plus:focus-visible,
+.boutonFiltre:focus-visible,
+.enCours:focus-visible,
+.listes select:focus-visible,
+.panneauFiltre button:focus-visible,
+.moisAFacturer button:focus-visible,
+.enTetePartie button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+/* ── Les cartes ──────────────────────────────────────────────────────────── */
+
+.carte,
+.aFacturer {
+  background: linear-gradient(160deg, var(--card-a), var(--card-b));
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: 14px 16px;
+  box-shadow: var(--sh-1);
+  margin-bottom: 12px;
+  min-width: 0;
+}
+
+.carte h2,
+.aFacturer h2 {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 620;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+/* ── À facturer ──────────────────────────────────────────────────────────── */
+
+.aFacturer > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  min-height: 44px;
+  flex-wrap: wrap;
+}
+
+.moisAFacturer { display: flex; align-items: center; margin-right: -10px; }
+
+.moisAFacturer > span {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text);
+  /* L'API d'internationalisation rend le mois en minuscule. */
+  text-transform: capitalize;
+}
+
+.moisAFacturer button {
+  min-width: 40px;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.moisAFacturer button:hover { color: var(--text); }
+
+.aFacturer ul { list-style: none; margin: 0; padding: 0; }
+
+.aFacturer li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  align-items: center;
+  padding: 10px 0 4px;
+}
+
+.aFacturer li + li { border-top: 1px solid var(--line); margin-top: 8px; }
+
+.duMontant {
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.duMontant small { font-size: 12.5px; font-weight: 400; letter-spacing: 0; color: var(--muted-2); }
+.duFait { color: var(--muted); font-weight: 500; }
+
+.duQui { grid-column: 1; font-size: 13px; line-height: 1.45; color: var(--muted); min-width: 0; overflow-wrap: anywhere; }
+.duGestes { grid-column: 2; grid-row: 1 / 3; display: flex; flex-direction: column-reverse; align-items: flex-end; gap: 0 14px; }
+.duDetail { grid-column: 1 / -1; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.duDetail:empty { display: none; }
+.duDetail p { margin: 6px 0 0; }
+.duDetail strong { font-variant-numeric: tabular-nums; }
+
+.aFacturer li.duRien { display: block; font-size: 13px; color: var(--muted); }
+
+/* ── L'en-tête des factures émises, et le filtre ─────────────────────────── */
+
+.entete { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; min-height: 44px; }
+.entete h2 { white-space: nowrap; margin-right: auto; }
+.commandes { display: flex; align-items: center; gap: 8px; }
+.listes,
+.nouvelle { display: none; }
+
+.boutonFiltre {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line-2);
+  background: var(--panel-2);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.boutonFiltre[aria-expanded='true'],
+.enCours,
+.listes select[data-actif] {
+  border-color: var(--green);
+  background: var(--green-glow);
+  color: color-mix(in srgb, var(--green) 70%, var(--text));
+}
+
+.panneauFiltre {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 4px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.panneauFiltre button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-size: 14.5px;
+  font-weight: 600;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  cursor: pointer;
+}
+
+.panneauFiltre .sousChoix { padding-left: 18px; font-weight: 400; color: var(--muted); }
+.panneauFiltre button[aria-pressed='true'] { color: color-mix(in srgb, var(--green) 70%, var(--text)); }
+
+.enCours {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  margin-bottom: 14px;
+  padding: 0 14px;
+  border-width: 1px;
+  border-style: solid;
+  border-radius: var(--r-sm);
+  font-size: 13.5px;
+  font-weight: 600;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* ── La barre et les trois nombres ───────────────────────────────────────── */
+
+.barre { display: flex; gap: 3px; height: 9px; margin-bottom: 12px; }
+
+/* 6 px au moins : une petite facture en retard, sur une grosse année, faisait
+   un trait invisible — et c'est elle qu'il faut voir. */
+.barre span { flex: 1 1 0; min-width: 6px; border-radius: 9px; }
+.fondSouci { background: var(--red); }
+.fondAttente { background: var(--amber); }
+.fondRegle { background: var(--green); }
+
+.indicateurs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 16px;
+}
+
+.indicateurs dt { display: flex; align-items: center; gap: 4px; min-height: 22px; font-size: 13px; color: var(--muted); }
+.indicateurs dd { margin: 2px 0 0; font-size: 18px; font-weight: 650; letter-spacing: -0.02em; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.indicateurs .note { font-size: 12px; font-weight: 400; letter-spacing: 0; color: var(--muted-2); white-space: normal; line-height: 1.4; }
+
+/* ── Les parties ─────────────────────────────────────────────────────────── */
+
+.partie { border-top: 1px solid var(--line); }
+.enTetePartie { margin: 0; font: inherit; }
+
+.enTetePartie button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 18px;
+  gap: 2px 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 14px 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.nomPartie { grid-column: 1; font-size: 17px; font-weight: 650; letter-spacing: -0.02em; }
+.sousPartie { grid-column: 1; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+.sousPartie > span { display: block; }
+.totalPartie { grid-column: 2; grid-row: 1 / 3; font-size: 19px; font-weight: 650; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.enTetePartie .chevron { grid-column: 3; grid-row: 1 / 3; }
+
+.chevron { flex: none; color: var(--muted); transition: transform 0.15s; }
+[aria-expanded='true'] > .chevron { transform: rotate(180deg); }
+
+.colonnes { display: none; }
+.rangees { list-style: none; margin: 0; padding: 0; }
+
+/* ── Une facture, au téléphone : trois lignes, le reste au toucher ───────── */
+
+.rangee {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 3px 12px;
+  align-items: center;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  min-width: 0;
+}
+
+/* Leurs enfants se rangent un à un sur la grille de la rangée. */
+.qui,
+.montants,
+.detail { display: contents; }
+
+.mois { grid-column: 1; grid-row: 1; font-size: 16px; font-weight: 650; letter-spacing: -0.02em; color: var(--text); }
+.mois::first-letter,
+.mois > span:first-letter { text-transform: uppercase; }
+.annee { font-weight: 400; color: var(--muted); }
+.montant { grid-column: 2; grid-row: 1; font-size: 16px; font-weight: 650; letter-spacing: -0.02em; color: var(--text); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.nom { grid-column: 1 / -1; grid-row: 2; font-size: 13.5px; line-height: 1.45; color: var(--muted); overflow-wrap: anywhere; }
+.nom b { font-weight: inherit; }
+.etat { grid-column: 1; grid-row: 3; font-size: 13.5px; font-weight: 600; line-height: 1.45; }
+
+.plus {
+  grid-column: 2;
+  grid-row: 3;
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 44px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+/* Repliée, la rangée entière ouvre son détail : la cible est la facture, pas
+   sa flèche. Le geste visible reste au-dessus. */
+.rangee:not([data-ouverte]) .plus::before { content: ''; position: absolute; inset: 0; }
+.geste { position: relative; }
+
+.champ,
+.rangee .geste { display: none; }
+
+.rangee[data-ouverte] .champ {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 9px 0;
+  border-top: 1px dashed var(--line);
+  font-size: 14px;
+  min-width: 0;
+}
+
+.rangee[data-ouverte] .champ[data-vide] { display: none; }
+.libelle { color: var(--muted); flex: none; }
+.valeur { font-weight: 600; color: var(--text); text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+/* Les dates, puis le montant, puis le numéro, puis ce qui ne tient pas en
+   colonne ; le geste ensuite, et les gestes rares à la fin. */
+.rangee .ttc { order: 1; }
+.rangee .numero { order: 2; }
+.complement { order: 3; grid-column: 1 / -1; }
+.rangee[data-ouverte] .geste { order: 4; grid-column: 1 / -1; display: flex; margin-top: 6px; font-size: 14.5px; }
+.gestes { order: 5; grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; }
+
+.ailleurs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin: 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* ── Au bureau : des colonnes ────────────────────────────────────────────── */
+
+@media (min-width: 761px) {
+  .bureau { display: inline; }
+  .telephone { display: none; }
+
+  .carte,
+  .aFacturer { padding: 16px 18px; }
+
+  .aFacturer > header { justify-content: flex-start; min-height: 0; }
+  .aFacturer li { grid-template-columns: minmax(0, 1fr) auto auto; gap: 2px 18px; }
+  .duQui { grid-row: 1; font-size: 13.5px; }
+  .duMontant { grid-column: 2; grid-row: 1; }
+  .duGestes { grid-column: 3; grid-row: 1; flex-direction: row; align-items: center; }
+
+  /* Une seule facture à faire : sa ligne se pose à côté du titre. */
+  .aFacturer[data-seul] { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 0 18px; align-items: center; }
+  .aFacturer[data-seul] ul,
+  .aFacturer[data-seul] li { display: contents; }
+  .aFacturer[data-seul] .duQui { grid-column: 1; grid-row: 2; }
+  .aFacturer[data-seul] .duMontant { grid-column: 2; grid-row: 1 / 3; font-size: 24px; }
+  .aFacturer[data-seul] .duGestes { grid-column: 3; grid-row: 1 / 3; }
+
+  .entete { gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  .entete h2 { margin-right: 0; }
+  .commandes { margin-left: auto; flex-wrap: wrap; }
+  .boutonFiltre,
+  .panneauFiltre,
+  .enCours { display: none; }
+  .nouvelle { display: inline-flex; }
+  .listes { display: flex; gap: 8px; }
+
+  .listes select {
+    min-height: 44px;
+    max-width: 210px;
+    padding: 0 12px;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--line-2);
+    background: var(--panel-2);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    text-overflow: ellipsis;
+    cursor: pointer;
+  }
+
+  .indicateurs dt { font-size: 13.5px; }
+  .indicateurs dd { font-size: 23px; }
+  .indicateurs .note { font-size: 12.5px; }
+  .nomPartie { font-size: 18px; }
+  .totalPartie { font-size: 20px; }
+
+  .colonnes,
+  .rangee {
+    grid-template-columns: 58px minmax(0, 1fr) 88px 100px 92px 104px 150px 28px;
+    gap: 0 12px;
+  }
+
+  .colonnes { display: grid; padding-bottom: 9px; font-size: 12.5px; color: var(--muted-2); }
+  .colonnes > :last-child { text-align: right; }
+
+  .rangee { padding: 13px 0; }
+  .qui { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  .montants { display: flex; flex-direction: column; align-items: flex-end; min-width: 0; }
+
+  .mois,
+  .montant,
+  .nom,
+  .etat,
+  .plus { grid-column: auto; grid-row: auto; }
+
+  .mois { font-size: 16.5px; line-height: 1.2; }
+  .mois::first-letter,
+  .mois > span:first-letter { text-transform: none; }
+  .annee { display: block; font-size: 12.5px; }
+  .nom b { display: block; font-size: 14px; font-weight: 600; color: var(--text); }
+  .virgule { display: none; }
+  .client { font-size: 12.5px; }
+  .montant { font-size: 15.5px; }
+
+  .champ,
+  .rangee[data-ouverte] .champ { display: block; grid-column: auto; padding: 0; border: 0; font-size: 13.5px; }
+  .rangee[data-ouverte] .champ[data-vide] { display: block; }
+  .champ .valeur { font-weight: 400; text-align: left; }
+  .sous { display: block; font-size: 12.5px; color: var(--muted-2); }
+  .sous.bureau { display: block; }
+
+  /* Le libellé est déjà dans l'en-tête de colonne : à l'œil seulement. */
+  .rangee > .champ .libelle,
+  .qui .libelle,
+  .montants .libelle { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  .rangee .numero,
+  .rangee[data-ouverte] .numero,
+  .rangee .ttc,
+  .rangee[data-ouverte] .ttc { font-size: 12.5px; }
+  .numero .valeur,
+  .ttc .valeur { color: var(--muted); }
+
+  .rangee .ttc,
+  .rangee .numero,
+  .rangee[data-ouverte] .geste { order: 0; }
+  .rangee .geste,
+  .rangee[data-ouverte] .geste { display: inline-flex; justify-self: end; grid-column: auto; margin: 0; padding: 0 13px; font-size: 13px; white-space: normal; }
+  .plus { grid-column: 8; width: 28px; height: 44px; justify-content: center; }
+
+  .detail { display: block; grid-column: 2 / -1; padding-top: 10px; }
+  .complement { display: flex; flex-wrap: wrap; gap: 2px 22px; }
+  .detail .libelle { margin-right: 4px; }
+  .detail .champ .valeur { font-weight: 600; }
+  .gestes { margin-top: 2px; }
+}
+
+/* Entre 761 et 1100 px, le rail prend sa place : la date de paiement attendue
+   et le montant restent, le geste passe sous le nom de la facture. */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .colonnes,
+  .rangee { grid-template-columns: 50px minmax(0, 1fr) 70px 84px 76px 88px 28px; gap: 0 10px; }
+  .plus { grid-column: 7; grid-row: 1; }
+  .rangee .geste,
+  .rangee[data-ouverte] .geste { grid-column: 2; grid-row: 2; justify-self: start; margin-top: 8px; }
+  .detail { grid-row: 3; }
+}
+
+/* Un facturier n'a rien à faire sur une facture imprimée. */
+@media print {
+  .carte, .aFacturer { display: none !important; }
+}

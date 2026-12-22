@@ -255,7 +255,8 @@ function motifRefusChampsDuSchema31(brut: unknown): string | null {
  * document de FREEL. Un mois illisible ne serait retrouvé par aucun mois du
  * planning : la facture ne couvrirait rien, et le mois resterait « à
  * enregistrer » pour toujours. Absents, ils sont légitimes : la migration les
- * comble.
+ * comble. Les missions d'une facture (schéma 42) se lisent dans le même
+ * passage : une liste qui n'en est pas une ferait tomber l'écran Factures.
  */
 function motifRefusChampsDuSchema29(brut: unknown): string | null {
   if (!estObjet(brut)) return null;
@@ -266,6 +267,10 @@ function motifRefusChampsDuSchema29(brut: unknown): string | null {
   }
   for (const [i, r] of elements(brut['recettes']).entries()) {
     if (!estObjet(r)) continue;
+    const missions = r['missionIds'];
+    if (missions != null && (!Array.isArray(missions) || missions.some((m) => typeof m !== 'string'))) {
+      return `Les missions de la recette n° ${i + 1} sont illisibles : rien n’a été chargé.`;
+    }
     const par = r['emisePar'];
     const mois = r['moisFacture'];
     if ((par !== undefined && par !== 'freel' && par !== 'externe')
