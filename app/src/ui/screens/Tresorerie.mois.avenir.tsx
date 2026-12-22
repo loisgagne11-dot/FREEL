@@ -76,7 +76,7 @@ export function CeQuiSort({ flux, mois, courant, aujourdhui }: {
   return (
     <>
       <Lignes lignes={lignes} />
-      <a className={t.lienVert} href="#/obligations">Voir l’échéancier&nbsp;›</a>
+      <a className={t.lienVert} href="#/obligations/roadmap">Voir la roadmap&nbsp;›</a>
     </>
   );
 }
