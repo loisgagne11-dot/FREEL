@@ -320,14 +320,17 @@ const VUES = [
   { hash: '#/tresorerie/releve', nom: 'tresorerie-releve-retirer', clics: ['[role="dialog"] button:has-text("Tes comptes")', 'button:has-text("Retirer « Compte perso démo »")'],
     apres: 'button:has-text("Retirer le compte")', hauteurAuTelephone: 2000 },
   /* Obligations n'a pas d'homonyme au handoff : sa référence est la maquette
-     `docs/design/direction/obligations-a-faire.html`. */
+     `docs/design/direction/obligations-trois-vues.html`. */
   /* La Synthèse (lot 70) se compare à `direction/synthese.html`, dessinée sur la
      démonstration au 10 juin. Sa dernière carte arrive avec le reste. */
   { hash: '#/synthese', nom: 'synthese', attendre: 'h2:has-text("Sur deux ans")' },
   /* Sa version banque (lot 72) : la feuille A4 et le panneau « Avant de
      l'envoyer », d'après la maquette de l'audit du 19/12. */
   { hash: '#/synthese/banque', nom: 'synthese-banque', attendre: 'h3:has-text("Années fiscales")' },
-  { hash: '#/obligations', nom: 'obligations', attendre: 'h2:has-text("Le calendrier de"), h2:has-text("À suivre"), h2:has-text("À faire")' },
+  /* Les trois vues du lot 93 : une adresse chacune, une seule à l'écran. */
+  { hash: '#/obligations', nom: 'obligations', attendre: 'text=Que risques-tu en cas de retard' },
+  { hash: '#/obligations/roadmap', nom: 'obligations-roadmap', attendre: 'section[aria-label="Roadmap"]' },
+  { hash: '#/obligations/documents', nom: 'obligations-documents', attendre: 'text=Une autre pièce' },
   /* Un dossier ouvert par son adresse, comme le flux du Pilote l'ouvre : au
      bureau, à droite de la liste ; au téléphone (`--largeur=390`), en volet
      — un panneau que la capture de l'écran ne montre jamais. */
@@ -336,9 +339,9 @@ const VUES = [
      attendu. La démonstration, figée au 10 juin, n'en porte aucune — son
      deuxième trimestre se déclare en juillet. Ces deux vues la mettent en
      scène (`faitsEnCours`, horloge au 20 juillet) sans toucher au jeu
-     partagé : la liste, le calendrier et sa légende, puis le dossier — au
+     partagé : la liste, puis le dossier — au
      téléphone, le volet. */
-  { hash: '#/obligations', nom: 'obligations-en-cours', enCours: true, attendre: 'text=paiement attendu' },
+  { hash: '#/obligations', nom: 'obligations-en-cours', enCours: true, attendre: 'text=Paiement attendu' },
   { hash: '#/obligations/urssaf-2026-T2', nom: 'obligations-en-cours-dossier', enCours: true,
     attendre: 'text=FREEL le relie', cadreAuTelephone: true },
   /* La valeur à déclarer, case par case (lot 68, `design/direction/declarer.html`) :
