@@ -4,6 +4,8 @@ import {
   type ContexteDepenses, type Depense,
   libelleMotif, rapprochementEffectif, resumerDepenses, tvaDeDepense
 } from './depenses';
+import { baseHtAutoliquidee, tauxDepuisTva } from './depenses.tva';
+import { categoriesProposees } from './depenses.categories';
 
 function depense(m: Partial<Depense> = {}): Depense {
   return {
@@ -75,6 +77,14 @@ describe('autoliquidation sur les achats hors de France', () => {
     const t = tvaDeDepense(depense({ provenance: 'ue', montantTtc: euros(100), tauxTva: ratio(0) }), FRANCHISE);
     expect(t.aAutoliquider).toBe(20);
     expect(t.aAutoliquider).not.toBeCloseTo(16.67, 1);
+  });
+
+  // Le prestataire étranger ne connaît pas le régime de l'acheteur : il facture
+  // hors taxe dans les deux cas. 71,98 € donnaient 12,00 € chez un redevable.
+  it('chez un redevable aussi, la TVA due est 20 % du montant facturé', () => {
+    const d = depense({ provenance: 'ue', montantTtc: euros(71.98), tauxTva: ratio(0.2) });
+    expect(tvaDeDepense(d, ASSUJETTI).aAutoliquider).toBeCloseTo(14.4, 2);
+    expect(baseHtAutoliquidee(d)).toBe(71.98);
   });
 
   it('dit « déductible » du libellé d\'autoliquidation pour un assujetti, « non déductible » en franchise', () => {
@@ -198,9 +208,60 @@ describe('contexte résolu dépense par dépense', () => {
   });
 });
 
+describe('transport de personnes (CGI, annexe II, art. 206, IV-2-5°)', () => {
+  const frais = (categorie: Depense['categorie']): Depense =>
+    depense({ categorie: categorie ?? null, montantTtc: euros(88), tauxTva: ratio(0.1), justificatifId: 'p' });
+
+  it('la TVA d’un billet ne se récupère pas, même avec la pièce', () => {
+    const t = tvaDeDepense(frais('Billet de transport'), ASSUJETTI);
+    expect([t.recuperable, t.motifNonRecuperable]).toEqual([0, 'transport']);
+  });
+  it('sans pièce non plus : la chercher ne rapporterait rien', () => {
+    const r = resumerDepenses([{ ...frais('Billet de transport'), justificatifId: null }], ASSUJETTI);
+    expect(r.tvaPerdueFauteDePiece).toBe(0);
+  });
+  it('celle d’un péage suit la règle ordinaire', () => {
+    expect(tvaDeDepense(frais('Péage et parking'), ASSUJETTI).recuperable).toBeCloseTo(8, 6);
+  });
+  it('un « Déplacement » d’avant la distinction ne compte pas tant qu’on n’a pas répondu', () => {
+    const t = tvaDeDepense(frais('Déplacement'), ASSUJETTI);
+    expect([t.recuperable, t.motifNonRecuperable]).toEqual([0, 'a_preciser']);
+  });
+  it('un billet pris à l’étranger ne s’autoliquide pas : le transport se taxe là où il s’effectue', () => {
+    const t = tvaDeDepense({ ...frais('Billet de transport'), provenance: 'ue' }, ASSUJETTI);
+    expect([t.aAutoliquider, t.motifNonRecuperable]).toEqual([0, 'transport']);
+  });
+  it('en franchise, la question ne se pose pas', () => {
+    expect(tvaDeDepense(frais('Déplacement'), FRANCHISE).motifNonRecuperable).toBe('franchise');
+  });
+  it('la saisie ne propose « Déplacement » que s’il est déjà choisi', () => {
+    expect(categoriesProposees(null)).not.toContain('Déplacement');
+    expect(categoriesProposees('Déplacement')).toContain('Déplacement');
+  });
+});
+
+describe('repas', () => {
+  const repas = (d: Partial<Depense> = {}): Depense =>
+    depense({ categorie: 'Repas', montantTtc: euros(46.8), justificatifId: 'p', ...d });
+
+  // 33 € à 10 % et 10,80 € à 20 % : ni 10 % ni 20 % du total ne donnent les 4,80 € imprimés.
+  it('un ticket à deux taux rend au centime la TVA qui y est imprimée', () => {
+    const taux = tauxDepuisTva(euros(46.8), euros(4.8))!;
+    expect(tvaDeDepense(repas({ tauxTva: taux }), ASSUJETTI).recuperable).toBeCloseTo(4.8, 6);
+  });
+  it('une TVA de plus de 20 % du hors taxe est mal recopiée', () => {
+    expect(tauxDepuisTva(euros(46.8), euros(7.8))).toBeCloseTo(0.2, 6);
+    expect(tauxDepuisTva(euros(46.8), euros(9))).toBeNull();
+  });
+  it('un repas à l’étranger ne s’autoliquide pas, et sa TVA ne se déduit pas', () => {
+    const t = tvaDeDepense(repas({ provenance: 'ue', tauxTva: ratio(0.12) }), ASSUJETTI);
+    expect([t.recuperable, t.aAutoliquider, t.motifNonRecuperable]).toEqual([0, 0, 'tva_etrangere']);
+  });
+});
+
 describe('motifs lisibles', () => {
   it('chaque motif a un libellé qui dit quoi faire, ou pourquoi il n\'y a rien à faire', () => {
-    const motifs = ['franchise', 'justificatif_manquant', 'autoliquidation', 'taux_nul'] as const;
+    const motifs = ['franchise', 'justificatif_manquant', 'autoliquidation', 'taux_nul', 'transport', 'tva_etrangere', 'a_preciser'] as const;
     for (const m of motifs) {
       expect(libelleMotif(m).length).toBeGreaterThan(15);
     }

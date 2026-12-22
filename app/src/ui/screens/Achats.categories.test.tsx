@@ -26,10 +26,23 @@ beforeEach(() => {
 describe('la catégorie d’une dépense', () => {
   it('se lit sous le fournisseur, devant le libellé', () => {
     rendre();
-    expect(screen.getByText(/Logiciels · Abonnement/)).toBeTruthy();
+    expect(screen.getByText('Logiciels, Abonnement')).toBeTruthy();
   });
 
   // « Autre » dirait « j'ai regardé » : une dépense jamais classée reste « non classée ».
+  /** Lot 102 : la TVA dépend de la réponse, la page la demande au lieu de choisir. */
+  it('un « Déplacement » d’avant demande si c’est un billet, et la réponse le classe', async () => {
+    const base = faitsVides();
+    useFaits.setState({ faits: { ...base, entreprise: { ...base.entreprise, tvaDepuis: mois('2026-01') },
+      depenses: [depense({ categorie: 'Déplacement', justificatifId: 'p', tauxTva: ratio(0.1) })] } });
+    rendre();
+    expect(screen.getByRole('region', { name: /À vérifier/ })).toBeTruthy();
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Oui, un billet' }));
+    expect(useFaits.getState().faits.depenses[0]?.categorie).toBe('Billet de transport');
+    expect(screen.queryByRole('button', { name: 'Oui, un billet' })).toBeNull();
+    expect(screen.getByRole('region', { name: /C’est en ordre/ })).toBeTruthy();
+  });
+
   it('une dépense sans catégorie ne reçoit pas « Autre »', () => {
     const base = faitsVides();
     useFaits.setState({ faits: { ...base, entreprise: { ...base.entreprise, tvaDepuis: mois('2026-01') }, depenses: [depense({ categorie: null })] } });
@@ -41,7 +54,7 @@ describe('la catégorie d’une dépense', () => {
   it('se choisit à la saisie et s’enregistre', async () => {
     rendre();
     const u = userEvent.setup();
-    await u.click(screen.getByRole('button', { name: /Ajouter une dépense|Nouvelle dépense|Ajouter/ }));
+    await u.click(screen.getByRole('button', { name: 'Ajouter un achat' }));
     await u.selectOptions(await screen.findByLabelText('Catégorie'), 'Télécom');
     await u.type(screen.getByRole('textbox', { name: 'Libellé' }), 'Forfait');
     await u.type(screen.getByRole('textbox', { name: 'Fournisseur' }), 'Opérateur Démo');
@@ -56,6 +69,7 @@ describe('l’achat en photo', () => {
     rendre();
     const u = userEvent.setup();
     await u.click(screen.getByText('Fournisseur Démo'));
+    await u.click(screen.getByRole('button', { name: 'Tout le détail' }));
     const photo = await screen.findByLabelText('Photographier la pièce');
     expect(photo.getAttribute('capture')).toBe('environment');
     expect(photo.getAttribute('accept')).toBe('image/*');
@@ -71,7 +85,7 @@ describe('la ligne grise du registre', () => {
     useFaits.setState({ faits: { ...base, entreprise: { ...base.entreprise, tvaDepuis: mois('2026-01') },
       depenses: [depense({ libelle: 'Coworking', categorie: 'Coworking' })] } });
     rendre();
-    expect(screen.queryByText('Coworking · Coworking')).toBeNull();
-    expect(screen.getByText('Coworking')).toBeTruthy();
+    expect(screen.queryByText('Coworking, Coworking')).toBeNull();
+    expect(screen.getByText('Coworking', { selector: 'small' })).toBeTruthy();
   });
 });

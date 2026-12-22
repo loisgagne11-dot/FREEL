@@ -66,8 +66,8 @@ export interface EtatAchats {
   readonly candidats: ReadonlyMap<string, readonly EcritureRapprochable[]>;
   /** L'échéance de même montant, par débit non rapproché — classé ou non : voir `echeanceDuDebit`. */
   readonly echeancesEnFace: ReadonlyMap<string, EcritureRapprochable>;
-  /** Dépenses dont la date de paiement manque : ni exercice, ni régime. */
-  readonly sansDate: number;
+  /** Dépenses dont la date de paiement manque : ni exercice, ni régime. Toutes périodes. */
+  readonly sansDateDePaiement: readonly LigneDepense[];
   /**
    * Une dépense par son identifiant, PÉRIODE IGNORÉE : le panneau de détail
    * doit pouvoir ouvrir une dépense sans date ou d'un autre mois — celle qu'on
@@ -148,7 +148,7 @@ export function etatAchats(
       const e = echeanceDuDebit(m, ecritures);
       return e === null ? [] : [[m.id, e] as const];
     })),
-    sansDate: faits.depenses.filter((d) => d.payeeLe === null && dansLeCompte(d)).length
+    sansDateDePaiement: faits.depenses.filter((d) => d.payeeLe === null && dansLeCompte(d)).map(ligneDe)
   };
 }
 

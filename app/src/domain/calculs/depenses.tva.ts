@@ -1,5 +1,6 @@
 import { TAUX_TVA_NORMAL } from '../bareme/tva';
-import { type Euros, type Ratio, euros } from '../types';
+import { type Euros, type Ratio, euros, ratio } from '../types';
+import { BILLET, DEPLACEMENT_A_PRECISER, REPAS } from './depenses.categories';
 import type { ContexteDepenses, Depense, TvaDepense } from './depenses';
 
 /*
@@ -14,6 +15,19 @@ import type { ContexteDepenses, Depense, TvaDepense } from './depenses';
 export function tvaContenue(montantTtc: Euros, taux: Ratio): Euros {
   if (taux <= 0) return euros(0);
   return euros(montantTtc - montantTtc / (1 + taux));
+}
+
+/**
+ * Le taux moyen d'un ticket, depuis le montant de TVA qui y est imprimé.
+ *
+ * Un restaurant mêle 10 % et 20 % (l'alcool) : le ticket donne la TVA totale,
+ * pas le taux moyen, et demander la division à l'utilisateur, c'était un
+ * calcul de tête à chaque addition. `null` quand la TVA dépasse ce que 20 %
+ * donneraient, au centime près : le total ou la TVA a été mal recopié.
+ */
+export function tauxDepuisTva(montantTtc: Euros, tva: Euros): Ratio | null {
+  if (tva < 0 || tva > tvaContenue(montantTtc, TAUX_TVA_NORMAL.taux) + 0.01) return null;
+  return ratio(tva / (montantTtc - tva));
 }
 
 /**
@@ -36,14 +50,24 @@ export function tvaDeDepense(depense: Depense, contexte: ContexteDepenses): TvaD
   // 20 € dus. Sources : https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000051214570
   // et https://www.impots.gouv.fr/professionnel/questions/je-suis-micro-entrepreneur-ou-la-tete-dune-micro-entreprise-ai-je-des
   // (vérifiées le 2026-11-07).
-  if (depense.provenance !== 'france') {
-    const aAutoliquider = contexte.regimeTva === 'franchise'
-      ? euros(depense.montantTtc * TAUX_TVA_NORMAL.taux)
-      : brute;
+  // Le régime n'y change rien : le prestataire étranger ne sait pas si
+  // l'acheteur est redevable, il facture hors taxe dans les deux cas. Chez un
+  // redevable, 71,98 € facturés donnaient 12,00 € à déclarer au lieu de 14,40 €,
+  // sur la ligne A3 comme sur la ligne 20 (« Prestations entre assujettis »,
+  // impots.gouv.fr, vérifié le 2026-12-22).
+  // Un billet pris à l'étranger n'entre pas ici : le transport de voyageurs se
+  // taxe là où il s'effectue (art. 259 A, 4° CGI), pas chez l'acheteur.
+  // Un repas non plus : une vente à consommer sur place se taxe là où on la
+  // sert (art. 259 A, 5°-b CGI ; BOI-TVA-CHAMP-20-50-30, § V). Un restaurant de
+  // Bruxelles donnait 20 % à déclarer en France ; sa TVA est belge et payée.
+  if (depense.provenance !== 'france' && depense.categorie === REPAS) {
+    return { recuperable: euros(0), motifNonRecuperable: 'tva_etrangere', aAutoliquider: euros(0) };
+  }
+  if (depense.provenance !== 'france' && depense.categorie !== BILLET) {
     return {
       recuperable: euros(0),
       motifNonRecuperable: 'autoliquidation',
-      aAutoliquider
+      aAutoliquider: euros(depense.montantTtc * TAUX_TVA_NORMAL.taux)
     };
   }
 
@@ -53,6 +77,17 @@ export function tvaDeDepense(depense: Depense, contexte: ContexteDepenses): TvaD
 
   if (depense.tauxTva <= 0) {
     return { recuperable: euros(0), motifNonRecuperable: 'taux_nul', aAutoliquider: euros(0) };
+  }
+
+  // Avant la pièce, parce qu'elle n'y changerait rien : envoyer chercher la
+  // facture d'un train promettrait une TVA que la loi exclut. Et tant qu'on ne
+  // sait pas si un « Déplacement » est un billet, on ne la compte pas : mieux
+  // vaut une question qu'une déduction rappelée.
+  if (depense.categorie === BILLET) {
+    return { recuperable: euros(0), motifNonRecuperable: 'transport', aAutoliquider: euros(0) };
+  }
+  if (depense.categorie === DEPLACEMENT_A_PRECISER) {
+    return { recuperable: euros(0), motifNonRecuperable: 'a_preciser', aAutoliquider: euros(0) };
   }
 
   // L'invariant central : pas de pièce, pas de récupération.
@@ -71,13 +106,11 @@ export function tvaDeDepense(depense: Depense, contexte: ContexteDepenses): TvaD
  * Base hors taxe d'un achat autoliquidé — la ligne que la déclaration reçoit
  * avec la TVA due.
  *
- * Elle vit ici, à côté de `tvaDeDepense`, parce que les deux se répondent :
- * en franchise le prestataire facture hors taxe, la base est le montant payé
- * et la TVA due en est 20 % ; chez un redevable le montant est lu comme un
- * TTC et la TVA due en est la part contenue, donc base = TTC − TVA due.
- * Recalculée à côté, la base cesserait un jour de valoir « TVA due / taux ».
+ * Elle vit ici, à côté de `tvaDeDepense`, parce que les deux se répondent : le
+ * prestataire étranger facture hors taxe, la base est le montant payé et la TVA
+ * due en est 20 %. Recalculée à côté, la base cesserait un jour de valoir
+ * « TVA due / taux ».
  */
-export function baseHtAutoliquidee(depense: Depense, contexte: ContexteDepenses): Euros {
-  if (contexte.regimeTva === 'franchise') return depense.montantTtc;
-  return euros(depense.montantTtc - tvaDeDepense(depense, contexte).aAutoliquider);
+export function baseHtAutoliquidee(depense: Depense): Euros {
+  return depense.montantTtc;
 }

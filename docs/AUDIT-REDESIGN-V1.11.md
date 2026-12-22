@@ -2389,3 +2389,15 @@ Captures Calme et Nuit, 1 440 et 390 px, relues.
 
 Comparé fonction par fonction avec la page précédente avant de coder : rien ne part. Remis dans le dessin, qui les oubliait : relevé à mettre à jour, dépenses du mois et « à laisser », demi-journées, congés, fériés et lieu, montant prévu face au seuil, alertes d'année précédente, paiements en retard.
 Captures relues, 1 440 et 390 px : facture reçue, facture attendue, compte trop bas, dépenses, rien du tout.
+
+## 22/12 — Lot 102, Achats
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Achats, bureau et 390 px | Une carte à la place des tuiles, du registre et du rapprochement : les chiffres, la barre des postes, puis les achats par état, repliables, chacun avec son montant. S'ouvre sur l'année | `achats.html` (validée le 22/12) ; écarts : groupes « Sans date de paiement » et « À vérifier », lignes de TVA à autoliquider et de dépenses récurrentes, que la planche oubliait |
+| Achats › une ligne | S'ouvre dessous : TVA, provenance, compte, ligne du relevé, gestes. « Tout le détail » ouvre la fiche d'avant | idem |
+| Achats, poids des frais | Une ligne et sa jauge, sous la carte | idem |
+| Achats, rappel d'archive | Une ligne au pied de la carte, sans cadre ambre | idem |
+| Achats, saisie d'un repas | « TVA du ticket (€) » à la place du taux ; la catégorie passe avant le montant | Sans maquette : un champ remplacé, à la demande du 22/12 |
+
+Captures Calme et Nuit, 1 440 et 390 px, relues.

@@ -1,6 +1,6 @@
 # Liste de sortie — ce qui reste avant de dire « l'application est finie »
 
-**Date : 15 novembre 2026.** Schéma des faits : v22 en ligne, v23 livré par le lot 35 (PR #338) ; v26 par le lot 34-bis (21/11) ; v27 par le lot 48 (21/11) ; v28 par le lot 49 (21/11) ; v29 par les factures émises dans un autre logiciel (27/11) ; … ; v37 par le lot 71 (14/12 : trace des corrections d'une facture, zone des jours fériés) ; v38 par le lot 73 (19/12 : jour de l'émission électronique) ; … ; v42 par le lot 95 (22/12 : missions d'une facture).
+**Date : 15 novembre 2026.** Schéma des faits : v22 en ligne, v23 livré par le lot 35 (PR #338) ; v26 par le lot 34-bis (21/11) ; v27 par le lot 48 (21/11) ; v28 par le lot 49 (21/11) ; v29 par les factures émises dans un autre logiciel (27/11) ; … ; v37 par le lot 71 (14/12 : trace des corrections d'une facture, zone des jours fériés) ; v38 par le lot 73 (19/12 : jour de l'émission électronique) ; … ; v42 par le lot 102 (22/12 : billet de transport et péage distingués) ; v43 par le lot 95 (22/12 : missions d'une facture).
 
 Cette liste est **la seule** : elle remplace `AVANCEMENT.md` comme état
 d'avancement et les quatre plans (archivés dans `docs/archives/`). Elle existe
@@ -71,6 +71,7 @@ Légende : ✅ fait · ◐ partiel · ⬜ pas fait.
 | 50 | Simulateurs, un simulateur à la fois | ✅ validée le 22/12, mot pour mot : « ok pour tout, tu peux tout coder mais jujste avant, fais une vérification qu'il n'y ait pas de perte de fonction ». Ses remarques, toutes dessinées : « des toggles avec chaque simulateur » ; l'impôt « comme avant », rempli d'après la prévision, « dans les tranches et la somme finale » ; « combien de CA à générer il me reste avant d'arriver à la tranche d'impot du dessus » ; « indique le taux moyen aussi » ; le versement libératoire : « si t'es eligible tu le prends, sinon non ». Et pour la CFE : « applique juste les regles en vigueur en prenant en compte les informations de la société », siège et année de création | Lot 94 |
 | 51 | La page Clients : une liste et une fiche | ✅ planche validée le 22/12, mot pour mot : « ok pour tout, tu peux tout coder mais jujste avant, fais une vérification qu'il n'y ait pas de perte de fonction ». Avec elle : l'année à côté du titre, les clients sans facture de l'année repliés, le retard jugé à l'échéance de la facture et non plus au délai habituel du client | Lot 96 |
 | 52 | La page Factures en trois parties | ✅ validée le 22/12, mot pour mot : « ok pour tout, tu peux tout coder mais jujste avant, fais une vérification qu'il n'y ait pas de perte de fonction ». Ses remarques, toutes dessinées (huitième dessin de la planche) : la période et les indicateurs gardés ; « l'info de l'etat de la facture et de quel mois elles sont, si j'ai un souci, ce que j'attends, ce qui est ok » ; « les trois parties soit pliant et depliant avec indicateur du montant » ; « filtrer par mission, par client » ; les dates d'émission, d'échéance et de paiement ; la période à côté du titre, l'année à côté de « Factures émises » ; lisible au téléphone. **La vérification demandée** a remis cinq choses que la planche ne montrait pas : le mode « autre logiciel » et ses écarts, les gestes des factures annulées, les impayées d'une autre année, la ligne « déjà émise » du mois, l'avertissement d'un dossier qui traîne | Lot 95 |
+| 55 | Achats, ce qui manque et ce qui est en ordre | ✅ validée le 22/12, mot pour mot : « ok pour tout, tu peux tout coder mais jujste avant, fais une vérification qu'il n'y ait pas de perte de fonction ». Lu comme : la planche `achats.html` telle quelle, avec ses choix (ouvrir sur l'année ; le détail sous la ligne ; l'impôt et la CFE du relevé à la Trésorerie), et tout ce que l'ancien écran faisait remis où la planche l'oubliait | Lot 102 |
 | 35 | Version banque de la Synthèse | ✅ demandée le 19/12 dans la conversation de l'audit de la Synthèse (dossier pour une banque) : « tu peux le faire toi-même ? », « mettre à jour mon appli directement ? ». Lu comme : coder la version banque d'après la maquette de l'audit, en PR à fusionner par le propriétaire (règle 6). Il demande aussi de s'inspirer d'une autre application de budget qu'il utilise : le panneau « Avant de l'envoyer » en reprend la liste « à traiter avant d'envoyer » ; le reste des idées est rangé dans l'audit, à dessiner avant tout code | Lot 72 |
 
 ## Dates officielles relevées (11/11/2026)
@@ -271,6 +272,22 @@ composant quand on y répond : un test la reprend par son libellé.
 | Schéma 41 : la régularisation URSSAF se dit, au lieu de se confondre avec un oubli de période | ✅ testé |
 | Pièces et registres derrière deux portes ; la plateforme agréée se note dans son dossier | ✅ testé |
 | Partis : le pli de la liste, les faites repliées (le calendrier les ouvre), « + Saisir » (par « + Nouveau ») | décidé |
+
+### Lot 102 — Achats, ce qui manque et ce qui est en ordre (décision 55)
+
+| Ligne | État |
+|---|---|
+| **Une carte** : dépensé, TVA récupérée, sans pièce, la répartition par poste ; période, compte et poste au choix | ✅ testé |
+| **Chaque achat dans un groupe, et un seul**, avec son montant : « Sans date de paiement », « Il manque la pièce », « Pas encore notés », « À vérifier », « C'est en ordre » | ✅ testé, muté |
+| **Joindre la pièce depuis la ligne** ; le détail s'ouvre dessous, la fiche entière au clic | ✅ testé |
+| **Remis, que la planche oubliait** : achats sans date ; achats absents du relevé (« Oui, le relier », « Hors compte ») ; TVA à autoliquider ; TVA perdue faute de pièce ; dépenses récurrentes ; « Non précisé » au filtre de compte ; franchise ; rappel d'archive | ✅ testé |
+| **Corrigé : la TVA d'un billet de transport** était comptée récupérable. Elle ne l'est jamais (CGI, annexe II, art. 206, IV-2-5° ; BOI-TVA-DED-30-30-30, § 10). Deux catégories, « Billet de transport » et « Péage et parking » (schéma 42) ; un ancien « Déplacement » pose la question et ne compte pas tant qu'on n'a pas répondu | ✅ testé, muté |
+| **Corrigé : l'achat hors de France d'un redevable** : 20 % du montant facturé (14,40 € pour 71,98 €), et non la part contenue (12,00 €). Due et déduite sur la même déclaration, le solde ne bouge pas | ✅ testé, muté |
+| **Un restaurant se saisit avec la TVA imprimée** (demande du 22/12 : « je vais surtout lutiliser pour des resto ») : le ticket mêle 10 % et 20 %, le taux moyen s'en déduit ; une TVA impossible est refusée. Sa TVA se déduit, repas du dirigeant compris, s'il est nécessaire à l'activité (BOI 3 D-3-02, 15/07/2002) | ✅ testé, muté |
+| **Corrigé : un repas à l'étranger** était autoliquidé à 20 %. Il se taxe là où il est servi (CGI, art. 259 A, 5°-b) ; rien à déclarer ni à déduire en France | ✅ testé, muté |
+| **Corrigé** : une saisie fermée sans enregistrer ne se rouvrait plus depuis la même ligne du relevé | ✅ testé |
+| Choix à confirmer par le propriétaire : les groupes « Sans date de paiement » et « À vérifier », absents de la planche, visibles seulement quand il y en a | ◻ |
+| Vu et laissé : la TVA d'une nuit d'hôtel du dirigeant est exclue elle aussi dans certains cas ; règle pas vérifiée jusqu'au bout, donc rien d'automatique | ⬜ |
 
 ### Lot 90 — La Trésorerie, ton compte et la suite (décision 46, #437)
 

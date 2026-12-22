@@ -165,8 +165,12 @@ export type { PieceAFournir };
  * cette valeur dans un fichier, en la disant illisible : elle doit refuser le
  * dossier pour sa version. Aucune migration : absente, la question se pose.
  *
- * 43 (lot 95 ; le 42 est à la page Achats, lot 102) : une facture dit les
- * missions qu'elle couvre (`Recette.missionIds`).
+ * 42 (lot 102) : les catégories « Billet de transport » et « Péage et parking »,
+ * dont dépend la TVA récupérable. Une version antérieure refuserait la
+ * dépense, ou compterait la TVA du billet : elle doit refuser le dossier.
+ * Aucune migration : « Déplacement » reste, et l'écran pose la question.
+ *
+ * 43 (lot 95) : une facture dit les missions qu'elle couvre (`Recette.missionIds`).
  * Une version antérieure rééditerait un brouillon sans ce champ, et le filtre
  * par mission perdrait la facture. Aucune migration : le champ est facultatif,
  * absent il se retrouve d'après le client et le mois — voir `missionsParFacture`.
