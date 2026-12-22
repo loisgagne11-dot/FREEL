@@ -1,364 +1,78 @@
-/* Vue semaine du planning. Aucune largeur calculée en JS ; au téléphone, la
-   semaine passe en liste (plus bas). */
-/* Plancher : 10 px, la plus petite taille des maquettes de `direction/`
-   (les libellés de la frise d’Obligations). Le lot 30 a relevé ici des
-   textes à 8 et 9 px — un nom de férié, le lieu d’une case — qui ne se
-   lisaient plus au téléphone, là même où la case est la plus petite. */
+/* La semaine du planning — maquette `docs/design/direction/planning.html`. */
 
-.semaine {
-  display: grid;
-  /* Sept colonnes égales qui se partagent la largeur : la grille suit son
-     conteneur sans qu'aucune taille soit calculée en JavaScript. */
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 4px;
-  min-width: 0;
-}
+.grille { display: grid; gap: 0 5px; margin-top: 20px; }
+.colonne { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.entete { margin: 0; padding: 0 0 4px 4px; font-size: 14px; font-weight: 600; color: var(--text); white-space: nowrap; }
+.entete small, .date small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
+.enteteDuJour, .enteteDuJour small { color: var(--green); }
+.moments { display: grid; grid-template-rows: 104px 104px; gap: 5px; padding-top: 47px; font-size: 13px; color: var(--muted); }
+.moments span { padding-top: 10px; }
 
-/* En GRILLE, et non en pile : les deux créneaux se partagent également la
-   hauteur restante, donc la ligne « après-midi » tombe au même niveau sur les
-   sept jours. En pile, un créneau qui porte deux clients — deux rythmes qui
-   prévoient tous deux le lundi matin — poussait l'après-midi de sa colonne
-   seule, et la semaine se lisait en escalier.
-
-   PAS DE GOUTTIÈRE entre les deux créneaux : ce sont deux bandes CONTIGUËS
-   d'une même carte-jour, comme le dessin les montre — un espace donnerait à
-   croire que la matinée et l'après-midi sont deux cases indépendantes, et une
-   demi-journée libre se lirait comme un trou plutôt que comme une bande. Le
-   `overflow: hidden` laisse les bandes remplir le cadre jusqu'à son coin
-   arrondi sans le déborder. */
-.colonne {
-  display: grid;
-  grid-template-rows: auto 1fr 1fr;
-  gap: 0;
-  min-width: 0;
-  padding: 0;
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  background: var(--panel-2);
-  overflow: hidden;
-}
-
-/* Le jour courant est ENCADRÉ, pas coloré : les couleurs sont déjà prises par
-   les clients, et une huitième teinte se lirait comme un client de plus. */
-.colonneDuJour { border-color: var(--green); }
-
-.enteteJour {
-  text-align: center;
-  font-size: 10.5px;
-  font-family: var(--mono);
-  letter-spacing: 0.04em;
-  color: var(--muted-2);
-  /* La carte n'a plus de padding propre (les bandes doivent aller jusqu'à ses
-     bords) : c'est l'entête qui porte le sien, pour respirer sans en donner
-     aux bandes. */
-  padding: 5px 4px 4px;
-  font-variant-numeric: tabular-nums;
-}
-
-.colonneDuJour .enteteJour { color: var(--green); font-weight: 700; }
-
-/* ── Créneaux ──────────────────────────────────────────────────────────── */
-
-.creneau {
+.bloc {
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  justify-content: flex-start;
-  gap: 2px;
-  /* Chaque moitié reste atteignable au doigt sans que la grille déborde à
-     360 px. Deux d'entre elles font la hauteur d'une cible confortable — le
-     filet d'un pixel entre les deux (ci-dessous) ne l'entame pas. */
-  min-height: 34px;
-  border: none;
-  background: var(--panel);
-  color: var(--muted-2);
-  font-size: 10px;
-  font-family: inherit;
+  align-items: flex-start;
+  gap: 6px;
+  height: 104px;
+  padding: 10px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13.5px;
+  line-height: 1.25;
+  text-align: left;
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.entier { height: 213px; padding: 12px 10px; }
+.bloc:hover { filter: brightness(1.04); }
+.bloc:focus-visible, .ligne:focus-visible, .repos:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.occupant { display: flex; flex-direction: column; gap: 3px; min-width: 0; max-width: 100%; }
+.occupant b { font-weight: 650; overflow-wrap: anywhere; }
+.occupant small { font-size: 12.5px; line-height: 1.3; }
+.pied { margin-top: auto; font-size: 13px; font-weight: 600; }
+.libre { border: 1px dashed var(--line-2); }
+.chome { background: var(--tint-2); }
+.conge { background: color-mix(in srgb, var(--sable) 45%, var(--panel)); color: color-mix(in srgb, var(--sable) 20%, var(--text)); font-weight: 600; }
+
+/* Le téléphone : une ligne par jour. */
+.liste { display: flex; flex-direction: column; margin-top: 12px; }
+.ligne {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: start;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 6px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 14.5px;
   text-align: left;
   cursor: pointer;
-  padding: 4px 5px;
-  overflow: hidden;
-  min-width: 0;
+}
+.ligne strong { font-weight: 650; font-variant-numeric: tabular-nums; }
+.date { font-size: 14px; font-weight: 600; line-height: 1.25; }
+.contenu { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.mot { color: var(--muted); }
+.part { display: grid; grid-template-columns: 7px minmax(0, 1fr); gap: 10px; }
+.part i { border-radius: 4px; }
+.part b { display: block; font-weight: 600; }
+.part small, .contenu > small { font-size: 13px; color: var(--muted); }
+.contenu .aPreciser { color: var(--chip-warn); font-weight: 600; }
+.enTrop { color: var(--red); }
+.reposLigne { display: flex; gap: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+.repos {
+  flex: 1; min-height: 44px; border: 0; border-radius: 12px; background: var(--tint-2); color: var(--muted);
+  font: inherit; font-size: 14px; cursor: pointer;
 }
 
-/* Le FILET entre les deux bandes : une bordure fine plutôt qu'une gouttière,
-   pour que matin et après-midi restent une seule carte-jour à deux temps —
-   c'est la correction que le contrôle visuel a demandée, contre la pastille
-   détourée d'avant. */
-.creneau:first-of-type { border-bottom: 1px solid var(--line); }
-
-/* Le survol et le focus ne peuvent plus jouer sur la bordure — elle n'existe
-   plus qu'en filet horizontal. `box-shadow` en incrustation donne le même
-   repère sans consommer de place ni casser la continuité des deux bandes. */
-.creneau:hover { box-shadow: inset 0 0 0 1px var(--line-2); }
-.creneau:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
-
-/* Ce que le pinceau va poser — voir la même règle dans VueMois. */
-.creneau.vise { box-shadow: inset 0 0 0 2px var(--green); }
-
-/* Travaillé, sans teinte de client connue : un vert neutre, faute de mieux.
-   Dès qu'une couleur est choisie, le composant pose son propre fond en ligne
-   (`fondBande`), et cette règle ne s'applique plus — l'inline l'emporte
-   toujours sur la classe. */
-.travaille {
-  background: color-mix(in srgb, var(--green) 10%, var(--panel));
-  color: var(--text);
-}
-
-/* Ajusté : un LISERÉ à gauche, et non plus une bordure pleine — celle-ci
-   aurait rouvert la gouttière entre les deux bandes que la correction
-   d'ergonomie vient de refermer. Distinguer ce que le rythme a rempli de ce
-   qu'on a corrigé soi-même — sans quoi on ne sait plus ce qu'on a vérifié. */
-.ajuste { border-left: 3px solid var(--line-2); padding-left: 3px; }
-
-/* Le congé est HACHURÉ, et non simplement coloré : c'est un jour qui n'est ni
-   travaillé ni libre, et la trame le dit sans consommer une teinte de client. */
-.conge {
-  background:
-    repeating-linear-gradient(
-      -45deg,
-      color-mix(in srgb, var(--amber) 16%, transparent) 0 4px,
-      transparent 4px 8px
-    ),
-    var(--panel);
-  color: var(--amber);
-}
-
-/* LE FÉRIÉ A SA TEINTE (22/11), sur toute la colonne. Il était ambre atténué
-   — la couleur du congé, à 75 % — et se confondait donc avec lui, sans dire
-   lequel des deux il était. L'ardoise de `--ferie` n'est ni un client ni le
-   congé ; les moitiés libres deviennent transparentes pour la laisser voir, une
-   moitié travaillée (une astreinte) garde sa bande. */
-.colonneFerie {
-  background: var(--ferie);
-  border-color: color-mix(in srgb, var(--ferie-t) 22%, transparent);
-  container-type: inline-size;
-}
-.colonneFerie .enteteJour { color: var(--ferie-t); }
-/* Un férié qui est aujourd'hui reste encadré : le cadre dit « tu es ici ». */
-.colonneDuJour.colonneFerie { border-color: var(--green); }
-.ferie:not(.travaille):not(.conge) { background: transparent; color: var(--ferie-t); }
-.ferie .etiquetteCreneau { color: var(--ferie-t); }
-.weekEnd { background: transparent; opacity: 0.5; }
-
-/* Le nom, sous la date. La largeur de la COLONNE décide, comme dans le mois :
-   57 px entre 1 100 et 1 300 px, 42 au téléphone — « férié » en dessous de
-   64 px, et la légende donne le nom entier. */
-.nomFerie {
-  display: block;
-  margin-top: 2px;
-  /* Le texte de l'application, pas le Mono de la date : un nom n'est pas un
-     chiffre à aligner. */
-  font-family: "Hanken Grotesk", system-ui, sans-serif;
-  font-size: 10px;
-  font-weight: 650;
-  letter-spacing: 0;
-  line-height: 1.15;
-  color: var(--ferie-t);
-}
-.ferieLarge { display: none; }
-.ferieEtroit { display: inline; }
-
-@container (min-width: 64px) {
-  .nomFerie { font-size: 10.5px; }
-  .ferieLarge { display: inline; }
-  .ferieEtroit { display: none; }
-}
-
-.enteteCreneau {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px;
-  min-width: 0;
-}
-
-.etiquetteCreneau {
-  font-size: 10px;
-  letter-spacing: 0.09em;
-  color: var(--muted-2);
-  white-space: nowrap;
-}
-
-.occupant { display: block; min-width: 0; }
-
-.nomClient {
-  display: block;
-  font-size: 10.5px;
-  font-weight: 700;
-  line-height: 1.2;
-  color: var(--text);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  /* Le nom se coupe sur deux lignes plutôt que de disparaître : « Brasserie
-     Vent d'Ouest » sur une colonne de téléphone ne tient pas en une, et un nom
-     tronqué à « Brass… » ne distingue plus deux clients. */
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-}
-
-.descriptionMission {
-  display: none;
-  font-size: 10px;
-  /* `--muted` et non `--muted-2` : en Nuit, sur l'aplat teinté du client, le
-     plus pâle des deux gris ne se lisait plus (contrôle du lot 30). */
-  color: var(--muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.motCase { font-size: 10.5px; font-weight: 650; }
-.motLibre { font-size: 10px; color: var(--muted-2); }
-
-.lieu { font-size: 10px; color: var(--muted-2); line-height: 1; }
-
-/* ── Légende ───────────────────────────────────────────────────────────── */
-
-.legende {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 14px;
-  margin: 12px 0 0;
-  padding: 10px 0 0;
-  border-top: 1px solid var(--line);
-  list-style: none;
-  font-size: 11px;
-  color: var(--muted-2);
-}
-
-.legendeEntree { display: inline-flex; align-items: center; gap: 6px; }
-
-/* Ronde, comme le dessin. Une puce de légende n'est pas un carré de couleur
-   qu'on retrouverait ailleurs sur l'écran — le rond la distingue sans
-   ambiguïté des cases de la grille, qui elles sont carrées. */
-.pastille {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--green);
-}
-
-.pastilleConge { background: var(--amber); }
-/* Cerclée de son texte : l'ardoise pâle seule ne se verrait pas en thème clair. */
-.pastilleFerie { background: var(--ferie); box-shadow: inset 0 0 0 1.5px var(--ferie-t); }
-
-/* Nom accessible sans encombrement visuel. Pas de `display: none`, qui le
-   retirerait de l'arbre d'accessibilité. */
-.invisible {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
-}
-
-.total {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-  margin-top: 12px;
-  padding-top: 11px;
-  border-top: 1px solid var(--line-2);
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.total strong { color: var(--green); font-size: 16px; font-variant-numeric: tabular-nums; }
-
-/* LA SEMAINE EN LISTE, AU TÉLÉPHONE (lot 75, audit du 19/12, ⑧). Sept
-   colonnes de 42 px coupaient chaque nom (« Stu… Lu… », « Ate… No… ») : on ne
-   savait plus pour qui était la journée. Une ligne par jour — la date, puis le
-   matin et l'après-midi côte à côte, chacun de la largeur d'un nom. L'ordre
-   du DOM ne change pas, ni le clavier : seule la grille tourne d'un quart. */
-@media (max-width: 760px) {
-  .semaine { grid-template-columns: minmax(0, 1fr); gap: 6px; }
-  .colonne { grid-template-columns: 64px minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: none; }
-  .enteteJour {
-    display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
-    text-align: left; padding: 6px 8px; font-size: 11px;
-  }
-  .creneau { min-height: 46px; font-size: 11px; }
-  .creneau:first-of-type { border-bottom: none; border-right: 1px solid var(--line); }
-  .nomClient { font-size: 12px; }
-}
-
-/* Le week-end sans travail, resserré au bureau (lot 76) : la moitié d'une
-   colonne de semaine suffit à « libre ». Au téléphone, la liste garde une
-   ligne par jour. */
-@media (min-width: 761px) {
-  .weekEndResserre { grid-template-columns: repeat(5, minmax(0, 1fr)) repeat(2, minmax(0, 0.5fr)); }
-}
-
-/* La description de mission n'apparaît qu'à partir de la tablette : sur 50 px
-   de large, « Design system » n'est qu'une bouillie, et c'est le NOM du client
-   qui répond à la question qu'on se pose. */
-@media (min-width: 761px) {
-  .creneau { min-height: 44px; font-size: 11px; }
-  .descriptionMission { display: block; }
-  .nomClient { font-size: 11px; }
-  .etiquetteCreneau { font-size: 10px; }
-}
-
-/* Défaire les corrections d'une semaine. En retrait : c'est un retour en
-   arrière, pas le geste ordinaire — et il n'apparaît que s'il y a quelque
-   chose à défaire. */
-.revenir {
-  min-height: 44px;
-  width: 100%;
-  margin-top: 8px;
-  padding: 0 14px;
-  border-radius: var(--r-sm);
-  border: 1px solid var(--line);
-  background: transparent;
-  color: var(--muted);
-  font-size: 12.5px;
-  font-family: inherit;
-  cursor: pointer;
-}
-
-.revenir:hover { border-color: var(--line-2); color: var(--text); }
-
-/* La ligne de lecture, au-dessus de la grille : ce que la grille montre, puis
-   le compte. Cinq jours ouvrés n'est pas toujours la réponse — une semaine
-   avec un férié en compte quatre, et un taux d'occupation lu sans le savoir
-   est faux d'un cinquième. */
-.resumeSemaine {
-  margin-bottom: 10px;
-  font-size: 12px;
-  color: var(--muted-2);
-  font-variant-numeric: tabular-nums;
-}
-
-.resumeSemaine strong { color: var(--muted); font-weight: 650; }
-
-.conventions { color: var(--muted-2); }
-
-/* Un jour posé en congé ET travaillé (décision 35, planche `conge-travaille`) :
-   cerclé d'ambre jusqu'à ce qu'il soit tranché. Le contour ne change pas la
-   taille de la case : rien ne bouge dans la grille. */
-.colonne.aTrancher { outline: 2px solid var(--amber); outline-offset: 1px; border-radius: 12px; }
-
-/* La pastille « ! » de la planche `conge-travaille`, sur bureau seulement :
-   au téléphone, en coin d'une case de 48 px, elle couvrirait le numéro du
-   jour — le contour suffit (adaptation écrite dans AUDIT-REDESIGN). */
-.colonne.aTrancher { position: relative; }
-.pastilleTrancher { display: none; }
-@media (min-width: 761px) {
-  .pastilleTrancher {
-    display: flex; align-items: center; justify-content: center;
-    position: absolute; top: 3px; right: 3px; z-index: 2;
-    /* À l'intérieur : la case rogne ce qui dépasse de son coin arrondi, et la
-       pastille posée dehors n'en montrait qu'un quart (contrôle du 30 bis). */
-    width: 16px; height: 16px; border-radius: 50%;
-    background: var(--amber); color: var(--on-accent); font-size: 11px; font-weight: 700;
-  }
-}
+.bloc.choisi { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--green); }
+.ligne.choisi, .repos.choisi { background: var(--green-glow); box-shadow: inset 0 0 0 2px var(--green); border-radius: 9px; }

@@ -296,7 +296,7 @@ export interface JourDeLaSemaine {
    * Le nom du férié, `null` tout autre jour.
    *
    * À côté du booléen et non à sa place : `ferie` est ce que les comptes lisent
-   * (`decompterJours`, le CRA), le nom n'est que ce que la case affiche. Les
+   * (`repartirJours`, le CRA), le nom n'est que ce que la case affiche. Les
    * deux sortent du même appel au calendrier, plus bas — un jour ne peut pas
    * être compté férié sans porter de nom, ni nommé sans être compté.
    */

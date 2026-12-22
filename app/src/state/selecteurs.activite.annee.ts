@@ -14,7 +14,7 @@
  * et c'est voulu : la barre et le taux ne peuvent pas compter deux « jours
  * faits » différents.
  */
-import { calendrierDuMois, planDeCharge } from '../domain/calculs/activite';
+import { calendrierDuMois, joursTravaillables, planDeCharge } from '../domain/calculs/activite';
 import {
   type FinDeVisibilite, echeanceEnCours, estSignee, finDeVisibilite
 } from '../domain/calculs/carnetDeCommandes.echeance';
@@ -92,8 +92,10 @@ export function joursDuMoisJusquA(
   faits: Faits, m: Mois, jusquAu: DateISO
 ): { readonly travailles: number; readonly ouvrables: number } {
   const chiffres = moisEnChiffres(faits, m);
-  const ouvrables = calendrierDuMois(m, congesPris(faits), zoneFeriesDe(faits))
-    .filter((j) => j.nature === 'ouvrable' && j.date <= jusquAu).length;
+  const conges = congesPris(faits);
+  const ouvrables = joursTravaillables(
+    calendrierDuMois(m, conges, zoneFeriesDe(faits)).filter((j) => j.date <= jusquAu), conges
+  );
   if (chiffres.source !== 'planning') return { travailles: chiffres.joursTravailles, ouvrables };
   const travailles = planningsDuMois(faits, m)
     .reduce((s, p) => s + p.planning.filter((j) => j.date <= jusquAu).reduce((t, j) => t + j.retenu, 0), 0);
