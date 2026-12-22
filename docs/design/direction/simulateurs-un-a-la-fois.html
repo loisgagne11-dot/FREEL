@@ -84,7 +84,11 @@ body { margin: 0; }
 .si-esc .im { font-size: 17px; font-weight: 700; } .si-esc .su { font-weight: 500; font-size: 12.5px; } .si-esc .no { font: 500 13.5px "Hanken Grotesk", sans-serif; }
 .si-ans { display: inline-flex; align-items: center; height: 46px; border: 1px solid var(--line-2); border-radius: 999px; background: var(--card-a); } .si-ans[hidden] { display: none; } .si-ans button { width: 44px; height: 44px; border: 0; background: none; font-size: 20px; } .si-ans button:disabled { color: var(--muted-2); opacity: .45; } .si-h { display: flex; justify-content: space-between; align-items: center; min-height: 46px; }
 .si-sb i { background: var(--green); } .si-sb b { position: absolute; top: 0; height: 100%; background: var(--red); border-radius: 0 99px 99px 0; } .si-col { display: grid; gap: 28px; }
-.si-tel .si-sh small { max-width: 170px; }
+.si-tel .si-sh small:not(.mo) { max-width: 170px; }
+
+.si-pose { position: relative; } .si-avant { font-size: 15px; line-height: 1.4; } .si-avant b { font: 700 16px "JetBrains Mono", monospace; } .si-avant small { display: block; margin-top: 4px; font-size: 13px; color: var(--muted); } .si-avant.vide { position: absolute; z-index: 1; top: 6px; left: 0; } .si-tel .si-avant { font-size: 14px; } .si-tel .si-avant small { font-size: 12.5px; } .si-pose .si-avant:not(.vide) { margin: 8px 0 6px; }
+.si-sh small.mo { margin-top: 3px; font: 500 14px "Hanken Grotesk", sans-serif; } .si-base i { position: relative; overflow: hidden; background: color-mix(in srgb, var(--c-cfe) 28%, transparent); } .si-base i b { left: 0; border-radius: 0; background: var(--c-cfe); }
+.si-sh em { margin-left: 10px; font: 400 13px "Hanken Grotesk", sans-serif; } .si-leg { display: flex; gap: 18px; margin-top: 16px !important; font-size: 13.5px; color: var(--muted); } .si-leg span { display: flex; align-items: center; gap: 7px; } .si-leg i { width: 12px; height: 12px; border-radius: 4px; background: var(--c-cfe); } .si-leg i.cl { background: color-mix(in srgb, var(--c-cfe) 28%, transparent); }
 
 </style>
 </head>
@@ -154,6 +158,16 @@ function calc(v) {
   const vlAct = v.ca * VL, vlAutres = rev > 0 ? Math.max(0, i.total) * Math.max(0, v.autres - ded) / rev : 0;
   return { micro, rev, i, act: Math.max(0, i.total - sans), rfr: micro + v.autres - v.pens, plafond: SEUILS[2][0] * v.parts, vlAct, vlAutres, vl: vlAct + vlAutres };
 }
+/* Le chiffre d'affaires qui manque avant la tranche du dessus. Le taux marginal du foyer ne fait que monter, plafond du
+   quotient compris : on cherche donc le revenu où il change, plutôt que de lire un seuil que le plafonnement déplace. */
+const MICRO = { 2025: 77700, 2026: 83600 };
+function avant(v, r) {
+  const taux = (x) => { const b = (y) => { const i = impot(y, { ...v, red: 0, cred: 0 }); return i.total + i.dec; }; return Math.round((b(x + 1) - b(x)) * 100); };
+  const t = taux(r.rev); if (t >= 45) return null;
+  let a = r.rev, z = 1e7; while (z - a > .01) { const m = (a + z) / 2; if (taux(m) > t) z = m; else a = m; }
+  const seuil = Math.round(a + 1), ca = (seuil - v.autres + v.per + v.pens) / (1 - ABT) - v.ca;
+  return { t: taux(z + 2), ca, micro: MICRO[v.an] - v.ca };
+}
 const inf = (t, n) => `<div class="si-ti" data-ti><h2>${t}</h2><button class="si-i" type="button" aria-expanded="false" aria-label="Explication"><span aria-hidden="true">i</span></button>`+`§<div class="si-note">${n}</div></div>`;
 const titre = (t, n, chip = '') => inf(t, n).replace('§', chip);
 const champ = (k, v, u = '€', nom = '') => `<label class="si-ch${v[k] !== FAITS[v.an][k] ? ' mod' : ''}"><input inputmode="decimal" data-k="${k}" aria-label="${nom}" value="${fr(v[k])}"><i>${u}</i></label>`;
@@ -180,6 +194,14 @@ function escalier(v, r, large) {
   return `<svg class="si-esc" viewBox="0 0 ${W} ${H}" role="img" aria-label="${m.map(({ t, p }) => `${Math.round(t * 100)} % sur ${e(p)} : ${e(p * t)}`).join(' ; ')}">${o}<path d="${c}L${W} ${z}" fill="none" stroke="var(--c-impot)" stroke-width="3" stroke-linejoin="round"/></svg>`
     + etroites.map(([t, p]) => [p * t, ligne(`${Math.round(t * 100)} %`, `sur ${e(p)}`, mo(e(p * t)))]).sort((a, b) => b[0] - a[0]).map(([, h]) => h).join('');
 }
+function vueAvant(v, r, large) {
+  const a = avant(v, r); if (!a) return '';
+  /* Posé dans le vide au-dessus des marches basses quand il y en a un ; sinon au-dessus de l'escalier. */
+  const W = large ? 612 : 326, n = Math.max(0, SEUILS.findLastIndex(([s]) => r.rev > s * v.parts)), tm = Math.max(SEUILS[n][1], .11), place = large ? 250 : 205;
+  const vide = SEUILS.slice(0, n + 1).every(([s, t]) => s * v.parts / Math.max(1, r.rev) * W > place || t / tm < .45);
+  const plaf = `le plafond du micro, ${e(MICRO[v.an])},`, second = a.ca <= Math.max(0, a.micro) ? '' : a.micro > 0 ? `<small>${plaf}<br>arrive avant : dans ${e(a.micro)}</small>` : `<small>${plaf}<br>est déjà dépassé</small>`;
+  return `<p class="si-avant${vide ? ' vide' : ''}">${v.an === 2025 ? 'Il restait' : 'Encore'} <b>${e(a.ca)}</b> de CA<br>avant la tranche à ${a.t} %${second}</p>`;
+}
 function vueImpot(v, large) {
   const F = FAITS[v.an], r = calc(v), delta = r.i.total - calc(F).i.total, mod = Object.keys(F).some((k) => v[k] !== F[k]);
   const adj = [['Quotient familial plafonné', r.i.plaf], ['Décote', -r.i.dec], ['Réductions d’impôt', -r.i.red], ['Crédits d’impôt', -v.cred]].filter(([, m]) => Math.abs(m) >= .5).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).map(([n, m]) => ligne(n, '', mo(sg(m)))).join('');
@@ -193,8 +215,8 @@ ${ligne('Versements PER', '', champ('per', v, '€', 'Versements PER'))}
 ${ligne('Parts', v.seul ? 'seul' : 'en couple', `<span class="si-pm"><button type="button" data-p="-.5" aria-label="Une demi-part de moins">−</button>${mo(String(P(v)).replace('.', ','))}<button type="button" data-p=".5" aria-label="Une demi-part de plus">+</button></span>`)}
 ${ligne('Imposable', '', mo(e(r.rev)), 'tot')}</div>
 ${mod ? '<button class="si-lien" type="button" data-raz>Revenir à tes données</button>' : `<button class="si-lien" type="button" data-plus>${v.ouv ? 'Moins de lignes' : 'Pensions, réductions, crédits'}</button>`}</div>
-<div>${titre('Dans les tranches', `L’escalier est posé sur ton revenu : plus une part est à droite, plus elle est taxée. Dans chaque marche, l’impôt, et le revenu qu’il frappe. Les seuils d’une part sont multipliés par ${String(P(v)).replace('.', ',')}. Le barème des revenus 2026 n’est pas encore publié : le calcul prend celui de 2025.`)}
-${escalier(v, r, large)}${adj}<div class="si-fin"><span>Impôt du foyer ${v.an}${sous}${bareme}</span><strong class="si-gros">${fr(r.i.total)}<i>€</i></strong></div></div></section>`;
+<div>${titre('Dans les tranches', `L’escalier est posé sur ton revenu : plus une part est à droite, plus elle est taxée. Dans chaque marche, l’impôt, et le revenu qu’il frappe. Avant la tranche du dessus, il reste un chiffre d’affaires, abattement compris : seuls 66 % de ce que tu encaisses comptent. Les seuils d’une part sont multipliés par ${String(P(v)).replace('.', ',')}. Le barème des revenus 2026 n’est pas encore publié : le calcul prend celui de 2025.`)}
+<div class="si-pose">${vueAvant(v, r, large)}${escalier(v, r, large)}</div>${adj}<div class="si-fin"><span>Impôt du foyer ${v.an}${sous}${bareme}</span><strong class="si-gros">${fr(r.i.total)}<i>€</i></strong></div></div></section>`;
 }
 const P = (v) => v.parts;
 /* La même image pour « y as-tu droit » et « tes frais suffisent-ils » : une valeur, un seuil. */
@@ -217,9 +239,11 @@ function vueReel(v) {
 }
 function vueCfe(v) {
   const lec = (k, u, n) => `<label class="si-ch"><input inputmode="decimal" data-k="${k}" aria-label="${n}" value="${fr(v[k])}"><i>${u}</i></label>`, plein = v.base * v.taux / 100;
-  const annee = (n, s, m, t) => `<div class="si-s"><div class="si-sh"><span>${n}<small>${s}</small></span>${mo(t)}</div><div class="si-sb"><i style="width:${plein ? m / plein * 100 : 0}%;background:var(--c-cfe)"></i></div></div>`;
-  return `<section class="e-card si-carte si-calcul"><div>${titre('Sur ton avis', 'La base minimum et le taux sont votés par ta commune : ils se recopient depuis ton avis, en ligne en novembre. Aucune règle nationale ne les donne.')}<div class="si-ls">${ligne('Base minimum', '', lec('base', '€', 'Base minimum'))}${ligne('Taux', '', lec('taux', '%', 'Taux'))}</div></div>
-<div>${titre('Ce que tu paies', 'La réduction de moitié ne vaut que la première année imposée. 2027 est estimé à base et taux inchangés ; ta commune peut les modifier.')}${annee('En 2027', 'base entière', plein, `≈ ${e(plein)}`)}${annee('Le 15 décembre 2026', 'base réduite de moitié, première année', plein / 2, e(plein / 2))}</div></section>`;
+  /* La barre pleine est la base entière ; sa partie foncée, le taux, est la CFE : on voit la multiplication. */
+  const annee = (n, calcul, part) => `<div class="si-s"><div class="si-sh"><span>${n}<small class="mo">${calcul}</small></span>${mo(`≈ ${e(plein * part)}`)}</div><div class="si-sb si-base"><i style="width:${part * 100}%"><b style="width:${Math.min(100, v.taux)}%"></b></i></div></div>`;
+  return `<section class="e-card si-carte si-calcul"><div>${titre('Sur ton avis', 'Ta commune vote la base minimum, selon ton chiffre d’affaires d’il y a deux ans, et le taux. Recopie-les depuis ton avis, en ligne en novembre.')}<div class="si-ls">${ligne('Base minimum', '', lec('base', '€', 'Base minimum'))}${ligne('Taux', '', lec('taux', '%', 'Taux'))}</div></div>
+<div>${titre('Ce que tu paies', 'La base, multipliée par le taux. La première année imposée, la base est divisée par deux. 2027 suppose une base et un taux inchangés. L’avis ajoute des frais de gestion et, selon l’activité, une taxe pour les chambres de commerce.')}${annee('Le 15 décembre 2026', `${e(v.base)} ÷ 2 × ${fr(v.taux)} %<em>première année</em>`, .5)}${annee('En 2027', `${e(v.base)} × ${fr(v.taux)} %`, 1)}
+<p class="si-leg"><span><i class="cl"></i>base</span><span><i></i>CFE</span></p></div></section>`;
 }
 const VUES = [['impot', 'Impôt sur le revenu', 'Impôt'], ['vl', 'Versement libératoire', 'Libératoire'], ['reel', 'Frais réels'], ['cfe', 'CFE']];
 document.querySelectorAll('[data-sim]').forEach((racine) => {
