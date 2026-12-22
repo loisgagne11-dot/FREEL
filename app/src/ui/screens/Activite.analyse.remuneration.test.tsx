@@ -9,7 +9,7 @@ import { useFaits } from '../../state/store';
 import { type Mois, mois } from '../../domain/types';
 import type { Periode } from '../../state/selecteurs.periode';
 import { OngletVersements } from './Activite.analyse.versements';
-import { CarteFluxDuMois, DisponibleDeLAnnee } from './Activite.analyse.remuneration';
+import { DisponibleDeLAnnee } from './Activite.analyse.remuneration';
 import { DetailDuMois } from './Activite.analyse.remuneration.mois';
 
 afterEach(() => { cleanup(); vi.useRealTimers(); window.location.hash = ''; });
@@ -43,7 +43,7 @@ function Versements({ periode }: { readonly periode: Periode }) {
   );
 }
 const capacite = async () =>
-  (await screen.findByRole('heading', { name: 'Versable et versé, en k€' })).closest('section') as HTMLElement;
+  (await screen.findByRole('heading', { name: /^Ce que tu pouvais te verser/u })).closest('section') as HTMLElement;
 /** Le graphe, dit en toutes lettres. */
 const phrase = (carte: HTMLElement): string => (within(carte).getByRole('img').getAttribute('aria-label') ?? '').replace(/\s/gu, ' ');
 
@@ -95,14 +95,14 @@ describe('le versable et le versé', () => {
     render(<Versements periode={{ pas: 'exercice', debut: mois('2026-01') }} />);
     const audela = await capacite();
     expect(audela.querySelectorAll('svg [class*="audela"]')).toHaveLength(1);
-    expect(phrase(audela)).toMatch(/mars : [\d ]+ € versables, 5 000 € versés, au-delà du versable/u);
+    expect(phrase(audela)).toMatch(/mars : [\d ]+ € versables, 5 000 € versés, en trop/u);
   });
 
   it('dit avant impôt quand le foyer fiscal manque, sans l’inventer', async () => {
     poser();
     render(<Versements periode={{ pas: 'exercice', debut: mois('2026-01') }} />);
     const carte = await capacite();
-    expect(within(carte).getByText('Moyenne versable par mois, avant impôt')).toBeTruthy();
+    expect(within(carte).getByText('Versable par mois, avant impôt')).toBeTruthy();
     expect(carte.textContent).toMatch(/◇ Avant impôt/u);
   });
 });
@@ -119,9 +119,9 @@ describe('la balance', () => {
     ] });
     render(<Versements periode={{ pas: 'exercice', debut: mois('2026-01') }} />);
     const c = await balance();
-    expect(texte(c)).toMatch(/Balance de mai : -500 €/u);
+    expect(texte(c)).toMatch(/Mai ?balance −500 €.*Versé à toi ?−500 €/u);
     fireEvent.click(within(c).getByRole('button', { name: 'Cumulé' }));
-    expect(texte(c)).toMatch(/Balance depuis mars : \+1 500 €/u);
+    expect(texte(c)).toMatch(/Depuis mars ?balance \+1 500 €/u);
   });
 
   /* Une ligne pas encore nommée peut être une échéance déjà comptée : la
@@ -129,9 +129,8 @@ describe('la balance', () => {
   it('laisse les lignes à classer hors de la balance, et les dit', async () => {
     poser({ mouvementsBancaires: [ligneReleve('l1', '2026-05-12', -47)] });
     render(<Versements periode={{ pas: 'exercice', debut: mois('2026-01') }} />);
-    const c = await balance();
-    expect(texte(c)).toMatch(/Balance de mai : 0 €/u);
-    fireEvent.click(within(c).getByRole('button', { name: /47\s€\s*à classer/u }));
+    expect(texte(await balance())).toMatch(/Mai ?balance 0 €/u);
+    fireEvent.click(screen.getByRole('button', { name: /^Une ligne du relevé à classer.*47\s€\s*hors de la balance/u }));
     expect(await screen.findByRole('dialog', { name: /mai 2026/ })).toBeTruthy();
   });
 });
@@ -142,13 +141,6 @@ describe('les volets de la trésorerie', () => {
     poser({ recettes: [recette('r0', '2025-04-10')] });
     render(<DisponibleDeLAnnee annee={2025} />);
     expect(await screen.findByRole('img', { name: /^Ton disponible de janvier 2025 à décembre 2025, constaté/ })).toBeTruthy();
-  });
-
-  it('relit le flux du mois choisi', async () => {
-    poser({ recettes: [recette('r1', '2026-03-10')] });
-    render(<CarteFluxDuMois m={mois('2026-03')} />);
-    const flux = screen.getByRole('heading', { name: 'Flux de trésorerie, mars 2026' }).closest('section') as HTMLElement;
-    expect(flux.textContent).toMatch(/Encaissé3\s000/u);
   });
 });
 
@@ -237,8 +229,10 @@ describe('le détail d’un mois de rémunération', () => {
     poser({ mouvementsBancaires: [{ ...ligneReleve('v1', '2026-03-20', -1_000), sansContrepartie: 'remuneration' as const }] });
     render(<Versements periode={{ pas: 'exercice', debut: mois('2026-01') }} />);
     const carte = await capacite();
-    expect(carte.textContent).toMatch(/Moyenne versable par mois.*Moyenne versée par mois/u);
-    expect(carte.textContent).toMatch(/Moyenne versée par mois1\s000\s€\s*sur 1 mois connu/u);
+    expect(carte.textContent).toMatch(/Versable par mois.*Versé par mois/u);
+    // Deux moyennes de mois différents : leur écart ne dirait rien, il se tait.
+    expect(carte.textContent).not.toMatch(/Laissé/u);
+    expect(carte.textContent).toMatch(/Versé par mois1\s000\s€\s*sur 1 mois connu/u);
   });
 
   /* Un prélèvement URSSAF pointé « versement à moi » comptait deux fois : dans

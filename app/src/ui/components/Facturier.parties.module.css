@@ -349,8 +349,11 @@
 /* Repliée, la rangée entière ouvre son détail : la cible est la facture, pas
    sa flèche. Le geste visible reste au-dessus. */
 .rangee:not([data-ouverte]) .plus::before { content: ''; position: absolute; inset: 0; }
-.geste {
-  white-space: nowrap; position: relative; }
+/* AU-DESSUS de la surface qui ouvre le détail : elle vient après lui dans la
+   rangée, et sans rang elle prenait le clic. « Noter le paiement » dépliait la
+   facture au lieu de l'encaisser — vu par `verifier:fonctions`, pas par les
+   tests, qui n'ont pas de mise en page. */
+.rangee .geste { position: relative; z-index: 1; white-space: nowrap; }
 
 .champ,
 .rangee .geste { display: none; }

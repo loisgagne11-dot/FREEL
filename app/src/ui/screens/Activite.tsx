@@ -229,10 +229,8 @@ const TITRES: Readonly<Record<Section, { readonly titre: string; readonly sousTi
     titre: 'Clôturer le mois',
     aide: 'Quatre étapes, dans l’ordre. Rien à cocher : chacune se lit à ce que tu as déjà fait.'
   },
-  analyse: {
-    titre: 'Résultat et rentabilité.',
-    sousTitre: 'Ce que tes journées produisent, ce qui arrive sur ton compte, et ce qu’il t’en reste une fois tout payé.'
-  }
+  // Lu par un lecteur d'écran seulement : l'écran commence par ses onglets.
+  analyse: { titre: 'Analyse' }
 };
 
 export interface ProprietesActivite {
@@ -588,6 +586,9 @@ export function Activite({ mois: moisChoisi, onMois }: ProprietesActivite = {}) 
 
   return (
     <>
+      {/* L'Analyse commence par son premier chiffre : l'accueil le repoussait à
+          mi-écran au téléphone (planche `analyse-propositions.html`). */}
+      {section === 'analyse' ? <h1 className={styles.horsEcran}>{TITRES.analyse.titre}</h1> : (
       <Greet
         {...TITRES[section]}
         {...(section === 'missions'
@@ -623,6 +624,7 @@ export function Activite({ mois: moisChoisi, onMois }: ProprietesActivite = {}) 
           </>
         )}
       />
+      )}
 
       <div className={styles.sections}>
         {/* La clôture n'est pas un cinquième onglet : les quatre sont ceux de la
