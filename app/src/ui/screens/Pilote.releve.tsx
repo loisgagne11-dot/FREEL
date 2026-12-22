@@ -10,7 +10,7 @@ import st from './Pilote.corps.module.css';
 import r from './Pilote.releve.module.css';
 
 const EN_VUE = 3;
-const REPONDRE = '#/tresorerie/releve';
+const REPONDRE = '#/tresorerie/questions';
 
 /**
  * « Ton relevé », dans « À faire » : les lignes que FREEL n'a pas su rapprocher

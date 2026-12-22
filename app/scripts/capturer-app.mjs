@@ -173,6 +173,13 @@ const VUES = [
     hash: `#/activite/analyse${onglet}`, nom: `activite-analyse-${nom}`, recharger: true,
     avantDOuvrir: `button:has-text("${ligne}")`, ouvrir: [ligne], attendre: `[role="dialog"] :is(${attendu})`, cadre: true
   })),
+  /* Impôts et cotisations (lot 91) : « Cotisations et CFP » est aussi une ligne
+     de l'anneau, au-dessus : on vise la carte par « sur », qu'elle seule porte. La
+     démonstration est au versement libératoire, et son nom y est plus long. */
+  { hash: '#/activite/analyse', nom: 'activite-analyse-charges-cotisations', recharger: true, attendre: 'h2:has-text("Impôts et cotisations")',
+    clic: 'button[aria-haspopup="dialog"]:has-text("Cotisations"):has-text("sur ")', apres: '[role="dialog"] table', cadre: true },
+  { hash: '#/activite/analyse', nom: 'activite-analyse-charges-suite', recharger: true, attendre: 'h2:has-text("Impôts et cotisations")',
+    clic: 'button[aria-haspopup="dialog"]:has-text("ici le 31 décembre")', apres: '[role="dialog"] table', cadre: true },
   /* Le détail d'un mois (lot 70, T2) : mai, que le relevé de la démonstration
      couvre — son versable en équation, ses versements, ses débits à trancher. */
   { hash: '#/activite/analyse/versements', nom: 'activite-analyse-un-mois', recharger: true, attendre: 'h2:has-text("Versable et versé")',

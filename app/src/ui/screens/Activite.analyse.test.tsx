@@ -168,10 +168,10 @@ describe('le bénéfice, avant et après impôt', () => {
    * puis les charges. « CFP », plus « Formation professionnelle », qu'on
    * prenait pour une dépense de formation.
    */
-  it('nomme les parts comme le glossaire, l’impôt sur le revenu juste après ce qui reste', () => {
+  it('nomme les parts comme le glossaire, de la plus grande à la plus petite après ce qui reste', () => {
     ouvrir();
     const noms = [...heros().querySelectorAll('ul button[aria-expanded]')].map((b) => espaces(b.querySelector('span')?.textContent ?? ''));
-    expect(noms).toEqual(['Bénéfice après impôt', 'Impôt sur le revenu', 'Cotisations et CFP', 'Dépenses et CFE']);
+    expect(noms).toEqual(['Bénéfice après impôt', 'Cotisations et CFP', 'Dépenses et CFE', 'Impôt sur le revenu']);
   });
 
   /*
