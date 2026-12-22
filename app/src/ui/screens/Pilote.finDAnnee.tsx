@@ -235,6 +235,6 @@ function ligneOptions(f: FinDAnnee): Ligne {
         )}
       </>
     ),
-    lien: <a className={st.lien} href="#/simulateurs">Comparer les régimes</a>
+    lien: <a className={st.lien} href="#/simulateurs/frais-reels">Comparer les régimes</a>
   };
 }

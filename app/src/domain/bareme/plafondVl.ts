@@ -18,39 +18,31 @@
  * où le barème des revenus 2026 entre dans `impot.ts`, le plafond de 2028 se
  * trouverait sans personne pour le recopier.
  *
- * Un barème qui manque REFUSE : `baremeIR` reprend le dernier millésime en
- * hypothèse vers le futur, ce qui vaut pour une provision qui sera corrigée,
- * pas pour un droit d'opter. Un plafond reconduit d'un an trop bas de
- * quelques centaines d'euros dirait « non » à qui a le droit — ou « oui » à
- * qui ne l'a pas, et l'option se paierait d'un rappel.
+ * Un barème PAS ENCORE publié rend une hypothèse, sur le dernier connu : en
+ * décembre 2026 on regarde déjà l'option de 2028, dont le barème sort en
+ * février. L'écran dit alors « plafond estimé » (planche validée le 22/12) :
+ * sans ce mot, quelques centaines d'euros feraient lire un droit qu'on n'a
+ * pas. Une année plus ancienne que le premier barème saisi, elle, refuse.
  *
  * Chargé avec le seul comparateur : rien de ceci n'a sa place au premier
  * rendu.
  */
 
 import { type DateISO, type Euros, type Resolution, dateISO, euros, mois } from '../types';
-import { periodeTranchesIRPour } from './impot';
+import { baremeIR } from './impot';
 
 export function plafondRfrVersementLiberatoire(annee: number, parts: number | null): Resolution<Euros> {
   const revenus = annee - 2;
-  const periode = periodeTranchesIRPour(mois(`${revenus}-01`));
+  const bareme = baremeIR(mois(`${revenus}-01`));
+  if (bareme.statut === 'refuse') return bareme;
   // L'index, et non le taux de 11 % : le texte dit « deuxième tranche », et
   // c'est la deuxième qu'il vise si une loi de finances en change le taux.
-  const limite = periode?.tranches[2]?.seuil;
-  if (periode === undefined || limite === undefined) {
-    return {
-      statut: 'refuse',
-      motif: `Le barème de l’impôt sur les revenus ${revenus} n’est pas dans l’application : `
-        + `le plafond de ${annee} ne se devine pas. Il vaut la limite haute de la deuxième tranche `
-        + `de ce barème, par part.`
-    };
-  }
+  const limite = bareme.valeur.tranches[2]?.seuil;
+  if (limite === undefined) return { statut: 'refuse', motif: 'Barème sans troisième tranche.' };
   return {
-    statut: 'publie',
+    ...bareme,
     valeur: euros(limite * (parts ?? 1)),
-    source: `CGI art. 151-0 ; limite haute de la deuxième tranche du barème des revenus ${revenus} — `
-      + periode.source,
-    verifieLe: periode.verifieLe
+    source: `CGI art. 151-0 ; limite haute de la deuxième tranche du barème — ${bareme.source}`
   };
 }
 

@@ -15,8 +15,9 @@ import { type RegimeCfe, cfeDue, paiementCfe, regimeCfe } from '../domain/bareme
 import { tauxCfp } from '../domain/bareme/impot';
 import { depensesRecurrentes, normaliserFournisseur } from '../domain/calculs/depenses.recurrence';
 import type { Faits } from './schema';
-import { caEncaisseAnnee, moisCourant, recettesEncaissees, tauxImpotAu, vlAu } from './selecteurs';
+import { moisCourant, recettesEncaissees, tauxImpotAu, vlAu } from './selecteurs';
 import { tauxCotisationsAu } from './selecteurs.activite';
+import { caDeReferenceCfe } from './selecteurs.cfe';
 import { coutReelDeDepense, moisEntre, tauxImpotBareme } from './selecteurs.analyse';
 import { encaissementsAttendusDetailles } from './selecteurs.pipeline';
 
@@ -178,7 +179,7 @@ function tauxPondere(
 export interface CfeDeLAnnee {
   /** Les avis saisis dont l'échéance tombe dans l'année. */
   readonly avis: readonly { readonly montant: Euros; readonly echeanceLe: DateISO; readonly payee: boolean }[];
-  /** Exonérée l'année de création, base réduite la suivante… (`bareme/cfe`). */
+  /** Exonérée l'année de création, due la suivante… (`bareme/cfe`). */
   readonly regime: RegimeCfe;
   /** Faux quand rien n'est dû cette année : l'absence d'avis n'est alors pas un manque. */
   readonly due: boolean;
@@ -191,11 +192,11 @@ export interface CfeDeLAnnee {
  * avis se lit de deux façons — exonérée (l'année de création) ou pas encore
  * arrivée (l'avis paraît en novembre) — et les confondre ferait croire qu'une
  * CFE à venir n'existe pas. Le régime vient du barème, sur le chiffre
- * d'affaires de N−2.
+ * d'affaires de référence (`caDeReferenceCfe`).
  */
 export function cfeDeLAnnee(faits: Faits, annee: number): CfeDeLAnnee {
   const debut = faits.entreprise.debutActivite;
-  const caReference = debut !== null && Number(debut.slice(0, 4)) <= annee - 2 ? caEncaisseAnnee(faits, annee - 2) : null;
+  const caReference = caDeReferenceCfe(faits, annee)?.ca ?? null;
   const regime = regimeCfe(debut, annee, caReference);
   return {
     avis: faits.echeances

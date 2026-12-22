@@ -34,16 +34,15 @@ describe('plafond de revenu fiscal de référence du versement libératoire', ()
     expect(montant(2027, null)).toBe(29579);
   });
 
-  /* Le barème des revenus 2026 n'est pas dans l'application : reconduire
-     celui de 2025, comme le fait une provision, ferait dire un droit d'opter
-     sur un nombre qui n'a pas été publié. */
-  it('refuse une année dont le barème manque, avec son motif et sans montant', () => {
-    for (const annee of [2028, 2025]) {
-      const r = plafondRfrVersementLiberatoire(annee, 1);
-      expect(r.statut).toBe('refuse');
-      expect(r.statut === 'refuse' && r.motif).toContain(`revenus ${annee - 2}`);
-      expect('valeur' in r).toBe(false);
-    }
+  /* Le barème des revenus 2026 n'est pas publié : le plafond de 2028 est une
+     ESTIMATION, et le statut le porte jusqu'à l'écran. « publie » y ferait lire
+     un droit d'opter sur un nombre que personne n'a voté. */
+  it('rend une hypothèse tant que le barème n’est pas publié, et refuse avant le premier connu', () => {
+    const futur = plafondRfrVersementLiberatoire(2028, 2);
+    expect([futur.statut, futur.statut === 'refuse' ? null : futur.valeur]).toEqual(['hypothese', 59158]);
+    const passe = plafondRfrVersementLiberatoire(2025, 1);
+    expect(passe.statut).toBe('refuse');
+    expect('valeur' in passe).toBe(false);
   });
 
   it('dit sa source : l’article et le barème lu', () => {
