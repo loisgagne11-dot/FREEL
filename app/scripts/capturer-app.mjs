@@ -259,7 +259,7 @@ const VUES = [
       `${LARGEUR < 761 && carte !== null ? '[role="dialog"] ' : ''}button[aria-haspopup="dialog"]:has-text("${ligne}")`],
     apres: '[role="dialog"] dl'
   })),
-  ...(LARGEUR < 761 ? [['a-faire', 'Les 4'], ['compte', 'Ton compte'], ['semaine', 'Cette semaine'], ['annee', 'Ton année']] : []).map(([nom, ligne]) => ({
+  ...(LARGEUR < 761 ? [['a-faire', 'Les '], ['compte', 'Ton compte'], ['semaine', 'Cette semaine'], ['annee', 'Ton année']] : []).map(([nom, ligne]) => ({
     hash: '#/pilote', nom: `pilote-${nom}`, scene: 'pilote', recharger: true, cadre: true,
     clics: [`button[aria-haspopup="dialog"]:has-text("${ligne}")`], apres: '[role="dialog"] section'
   })),
