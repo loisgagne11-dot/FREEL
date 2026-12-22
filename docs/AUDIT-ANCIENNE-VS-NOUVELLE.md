@@ -1317,3 +1317,20 @@ Comparées nombre par nombre aux deux pages d'avant, avant d'être codées.
 | Toutes les décisions sans les déplier | 🟢 gardé | Au bureau, cinq en vue et le reste sous un pli ; au téléphone, les retards et une ligne pour le reste |
 | Jusqu'à quand tenir le versement souhaité | 🔄 | « argent jusqu'en ≈ mars 2028 », la date de la Trésorerie |
 | Tout le reste du Pilote | 🟢 gardé | Volets, CRA, clôture, synthèse, alertes : comparés un à un |
+
+## 22/12 — Lot 102 : Achats
+
+Relevé fonction par fonction avant de coder, à la demande du propriétaire.
+
+| Fonction | État | Note |
+|---|---|---|
+| Saisir, corriger, supprimer un achat ; photo ; lien ; intégrité ; détacher | 🟢 gardé | Sous la ligne, ou dans « Tout le détail » |
+| Voir ce qui n'a pas de pièce, et la TVA perdue | 🟢 gardé | Un groupe, avec son montant ; joindre se fait sur la ligne |
+| Créer un achat depuis une ligne du relevé ; retenir celui qui revient | 🟢 gardé | « Pas encore notés » |
+| Relier un achat à sa ligne du relevé, ou le dire hors compte | 🟢 gardé | « À vérifier », ou sous la ligne |
+| Lignes du relevé qui ne sont pas des achats (cotisation, impôt, virement, encaissement) | 🔄 déplacé | À la Trésorerie, qui pose déjà la question ; Achats en dit le nombre et y mène |
+| Filtrer par compte, « Non précisé » compris | 🟢 gardé | — |
+| Filtrer par poste | 🆕 | — |
+| Achat sans date de paiement | 🟢 corrigé | N'apparaissait que sous « Tout » ; se voit dans toutes les périodes |
+| TVA à autoliquider, dépenses récurrentes, franchise, archive, poids des frais | 🟢 gardé | — |
+=======
