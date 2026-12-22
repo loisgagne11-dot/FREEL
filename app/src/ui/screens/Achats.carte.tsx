@@ -12,7 +12,7 @@ import { eur, eurExact } from '../format';
 import styles from './Achats.carte.module.css';
 
 /**
- * La tête de la carte des achats (lot 95) : la période, les filtres, trois
+ * La tête de la carte des achats (lot 102) : la période, les filtres, trois
  * chiffres et la répartition par poste. Planche `docs/design/direction/achats.html`.
  */
 

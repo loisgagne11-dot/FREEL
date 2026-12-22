@@ -30,7 +30,7 @@ describe('la catégorie d’une dépense', () => {
   });
 
   // « Autre » dirait « j'ai regardé » : une dépense jamais classée reste « non classée ».
-  /** Lot 95 : la TVA dépend de la réponse, la page la demande au lieu de choisir. */
+  /** Lot 102 : la TVA dépend de la réponse, la page la demande au lieu de choisir. */
   it('un « Déplacement » d’avant demande si c’est un billet, et la réponse le classe', async () => {
     const base = faitsVides();
     useFaits.setState({ faits: { ...base, entreprise: { ...base.entreprise, tvaDepuis: mois('2026-01') },

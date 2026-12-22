@@ -13,7 +13,7 @@
  * non classée. La liste ne porte donc que les catégories réelles.
  *
  * La catégorie sert à LIRE le registre — en micro-BNC, les dépenses ne se
- * déduisent pas. Une exception depuis le lot 95 : la TVA d'un billet de
+ * déduisent pas. Une exception depuis le lot 102 : la TVA d'un billet de
  * transport de personnes ne se récupère jamais, même avec la pièce (CGI,
  * annexe II, art. 206, IV-2-5° ; BOI-TVA-DED-30-30-30, § 10). « Déplacement »
  * ne disait pas s'il s'agissait d'un train ou d'un péage, dont la TVA, elle, se

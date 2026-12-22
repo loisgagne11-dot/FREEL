@@ -211,7 +211,7 @@ export function FormulaireDepense(
           <option value="">Non classée</option>
           {categoriesProposees(categorie === '' ? null : categorie).map((c) => <option key={c} value={c}>{c}</option>)}
         </select>
-        {/* Un « Déplacement » d'avant le lot 95 : la réponse manque, et la TVA en dépend. */}
+        {/* Un « Déplacement » d'avant le lot 102 : la réponse manque, et la TVA en dépend. */}
         {categorie === DEPLACEMENT_A_PRECISER && redevable && (
           <span className={styles.aide}>
             Un billet, ou un péage ? La TVA d’un billet ne se récupère pas.

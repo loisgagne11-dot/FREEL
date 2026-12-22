@@ -11,7 +11,7 @@ import type { LigneATrancher } from './selecteurs.classement';
 import type { Faits } from './schema';
 
 /**
- * La page Achats, rangée par ce qu'il reste à faire (lot 95).
+ * La page Achats, rangée par ce qu'il reste à faire (lot 102).
  *
  * ─────────────────────────────────────────────────────────────────────────
  * CHAQUE ACHAT EST DANS UN GROUPE, ET UN SEUL

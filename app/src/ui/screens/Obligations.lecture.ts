@@ -5,12 +5,10 @@ import {
   finDuMois, obligationsATraiter
 } from '../../domain/calculs/obligations';
 import { joursEntre } from '../../domain/dates';
-import type { EtatDePiece, PieceAFournir } from '../../domain/calculs/pieces';
-import type { TonStatut } from '../components/Statut';
 
 /**
  * Ce que l'écran Obligations lit des obligations : le signe d'une ligne de
- * frise, la pastille d'une ligne de liste, le titre, les années, le dossier
+ * roadmap, les mots d'une ligne de liste, le titre, les années, le dossier
  * ouvert par défaut. Des fonctions pures, à part du rendu : chacune porte une
  * règle que la maquette ne dit pas, et une règle se teste sans monter un écran.
  *
@@ -24,7 +22,7 @@ import type { TonStatut } from '../components/Statut';
 
 /**
  * Les quatre signes de la maquette, et deux qui n'entrent dans la légende
- * que quand la frise les porte : `en_cours`, une déclaration faite dont le
+ * que quand la roadmap les porte : `en_cours`, une déclaration faite dont le
  * prélèvement est attendu ; `non_suivi`, une limite passée avant que
  * l'application sache noter l'étape — ni faite, ni en retard, on ne sait pas.
  */
@@ -121,68 +119,54 @@ const choses = (n: number): string =>
 const enLettres = (n: number): string => (n === 1 ? 'une' : n <= 10 ? (NOMBRES[n - 1] ?? '').toLowerCase() : String(n));
 
 /* ─────────────────────────────────────────────────────────────────────────
-   La pastille d'une ligne
+   L'état d'une ligne, en mots
    ───────────────────────────────────────────────────────────────────────── */
 
-export interface Pastille {
-  readonly libelle: string;
-  readonly ton: TonStatut;
-  /** Le signe, quand l'état en a un plus juste que celui de son ton (voir `SIGNE_EN_COURS`). */
-  readonly signe?: string;
+/** Ce qui se lit d'abord, sa couleur, et la précision qui suit. */
+export interface MotsDEtat {
+  readonly fort: string | null;
+  readonly ton: 'retard' | 'attente' | 'fait' | 'neutre';
+  readonly suite: string;
 }
 
 /**
- * Le signe d'« en cours », le même dans la pastille, sur la frise et dans sa
- * légende : un rond à moitié plein, la moitié faite et la moitié attendue.
- * Il s'écrit ◐ ici — c'est son nom —, et se DESSINE à l'écran
- * (`Obligations.signe`) : le caractère dépend de la police, le dessin non.
+ * L'état d'une démarche en une phrase : « 45 jours de retard, limite le 31
+ * octobre ». Il s'écrivait d'un signe, d'une pastille et d'une date, dits trois
+ * fois entre la liste et le dossier (remarques du propriétaire, 22/12).
  *
- * Pas « → », le signe d'une facture envoyée : posé sur l'axe de la frise, la
- * flèche se confondait avec le trait de sa ligne, et une pastille « → » à
- * côté d'un signe « ◐ » dans la légende aurait fait deux signes pour un état.
- * Pas l'ambre non plus : il dit « à surveiller », et il n'y a plus rien à
- * surveiller de ce côté-ci — le ton est neutre, comme « à venir », et le
- * signe les distingue.
+ * Le `switch` n'a pas de cas par défaut : un état ajouté au domaine ne compile
+ * pas tant que ses mots ne sont pas dits.
  */
-export const SIGNE_EN_COURS = '◐';
-
-/** Au-delà d'un mois, « Dès le … » cède à la limite : l'ouverture n'appelle encore rien. */
-const ANNONCE_OUVERTURE_JOURS = 31;
-
-/**
- * Où en est une ligne, en un signe et un mot : l'étape qui attend, et ce
- * qu'elle attend. Le `switch` n'a pas de cas par défaut : un état ajouté au
- * domaine ne compile pas tant que sa pastille n'est pas dite.
- */
-export function pastilleDe(o: Obligation, aujourdhui: DateISO): Pastille {
-  const p = (libelle: string, ton: TonStatut): Pastille => ({ libelle, ton });
+export function motsDEtat(o: Obligation, aujourdhui: DateISO): MotsDEtat {
+  const { quand } = etatDeLigne(o, aujourdhui);
   const e = etapeQuiAttend(o);
-  if (e === null) return p('Fait', 'ok');
+  if (e === null) return { fort: 'Fait', ton: 'fait', suite: quand };
   const limite = e.limite.statut === 'refuse' ? null : e.limite.valeur;
   switch (e.etat) {
     case 'en_retard': {
       const n = limite === null ? 0 : joursEntre(limite, aujourdhui);
-      return p(n > 0 ? `En retard de ${n} jour${n > 1 ? 's' : ''}` : 'En retard', 'retard');
+      return { fort: n > 0 ? `${n} jour${n > 1 ? 's' : ''} de retard` : 'En retard', ton: 'retard', suite: quand };
     }
-    case 'a_pointer':
-      return p('À pointer', 'attente');
-    case 'non_suivi':
-      return { ...p('Pas noté', 'neutre'), signe: '?' };
-    case 'a_faire':
-      return p(limite === aujourdhui ? 'Limite aujourd’hui' : 'À faire', 'attente');
-    case 'en_cours':
-      return { ...p('Paiement attendu', 'neutre'), signe: SIGNE_EN_COURS };
-    case 'a_venir':
-      // Le premier jour où l'on peut agir, quand il est proche ; sinon la limite.
-      if (e === o.declaration && e.ouverture > aujourdhui && e.ouverture <= decaler(aujourdhui, ANNONCE_OUVERTURE_JOURS)) {
-        return p(`Dès le ${jourSitue(e.ouverture, aujourdhui)}`, 'neutre');
+    case 'a_pointer': return { fort: 'À pointer', ton: 'attente', suite: quand };
+    case 'non_suivi': return { fort: 'Pas noté', ton: 'neutre', suite: quand };
+    case 'en_cours': return { fort: 'Paiement attendu', ton: 'neutre', suite: quand };
+    case 'a_faire': {
+      if (o.formalite !== undefined && limite !== null && limite <= aujourdhui) {
+        // Vrai en 2026 seulement : une phrase datée ne doit pas survivre à son année.
+        const sansSanction = o.id === 'facturation-electronique-reception' && aujourdhui < '2027';
+        return { fort: null, ton: 'neutre', suite: `Depuis le ${jourSitue(limite, aujourdhui)}${sansSanction ? ', sans sanction en 2026' : ''}` };
       }
-      return p(limite === null || o.dossier === 'piece' || o.nature === 'impot' ? 'À venir'
-        : `Limite le ${jourSitue(limite, aujourdhui)}`, 'neutre');
+      if (o.dossier === 'piece' && limite !== null) return { fort: 'À renouveler', ton: 'attente', suite: `avant le ${jourSitue(limite, aujourdhui)}` };
+      if (limite === null) return { fort: 'À faire', ton: 'attente', suite: quand };
+      if (limite === aujourdhui) {
+        return { fort: 'Aujourd’hui', ton: 'attente', suite: `dernier jour pour ${e === o.declaration ? 'déclarer' : 'payer'}` };
+      }
+      const n = joursEntre(aujourdhui, limite);
+      return { fort: n === 1 ? 'Demain' : `Dans ${n} jours`, ton: 'attente', suite: quand };
+    }
+    case 'a_venir':
     case 'fait':
-      // `etapeQuiAttend` ne rend jamais une étape faite ; le cas est là pour
-      // que le compilateur tienne la liste complète.
-      return p('Fait', 'ok');
+      return { fort: null, ton: 'neutre', suite: quand.charAt(0).toUpperCase() + quand.slice(1) };
     default: {
       const jamais: never = e.etat;
       return jamais;
@@ -274,6 +258,17 @@ export function titreObligations(
   return horizon === undefined ? `${choses(nombre)} à faire.` : `${choses(nombre)} à faire d’ici ${quand(horizon)}.`;
 }
 
+/**
+ * Le titre au téléphone : « 1 en retard, 2 à faire ». La phrase entière y
+ * prenait deux lignes au-dessus d'une liste qui la répète. Le même compte.
+ */
+export function titreCourt(nombre: number, obligations: readonly Obligation[], aujourdhui: DateISO): string {
+  if (nombre === 0) return titreObligations(nombre, obligations, aujourdhui);
+  const retards = Math.min(nombre, obligationsATraiter(obligations, aujourdhui).filter((o) => signeDe(o) === 'en_retard').length);
+  const reste = nombre - retards;
+  return [retards > 0 ? `${retards} en retard` : '', reste > 0 ? `${reste} à faire` : ''].filter((x) => x !== '').join(', ');
+}
+
 /* ─────────────────────────────────────────────────────────────────────────
    Les années, et ce qui est à faire
    ───────────────────────────────────────────────────────────────────────── */
@@ -334,7 +329,7 @@ export function prochaineAVenir(
 /**
  * « À faire », toutes années confondues : ce qui demande un geste — la liste que
  * le titre compte —, puis ce qui se suit sans rien faire (un paiement attendu ou
- * à pointer), et la prochaine qui vient. Le reste est au calendrier.
+ * à pointer), et la prochaine qui vient. Le reste est sur la roadmap.
  */
 export function listeAFaire(obligations: readonly Obligation[], aujourdhui: DateISO): {
   readonly aFaire: readonly Obligation[];
@@ -355,27 +350,17 @@ export function listeAFaire(obligations: readonly Obligation[], aujourdhui: Date
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
-   Le calendrier : un mois par colonne
+   La roadmap : où placer une démarche
    ───────────────────────────────────────────────────────────────────────── */
 
 /**
- * Le jour où ranger une démarche au calendrier : celui où elle a été faite, sinon
+ * Le jour où placer une démarche sur la roadmap : celui où elle a été faite, sinon
  * sa limite. Un T3 déclaré le 15 décembre est arrivé en décembre ; laissé en
- * octobre, le calendrier aurait dit une année tenue à l'heure.
+ * octobre, la roadmap aurait dit une année tenue à l'heure.
  */
 export function dateAuCalendrier(o: Obligation): DateISO {
   if (signeDe(o) !== 'fait') return dateDe(o);
   return o.paiement?.faiteLe ?? o.declaration?.faiteLe ?? o.formalite?.faiteLe ?? dateDe(o);
-}
-
-/** Les démarches d'une année, mois par mois, dans l'ordre du temps. */
-export function moisDuCalendrier(obligations: readonly Obligation[], annee: number): readonly (readonly Obligation[])[] {
-  const parMois: Obligation[][] = Array.from({ length: 12 }, () => []);
-  for (const o of obligations) {
-    const d = dateAuCalendrier(o);
-    if (d.startsWith(String(annee))) parMois[Number(d.slice(5, 7)) - 1]?.push(o);
-  }
-  return parMois.map((m) => m.sort((a, b) => dateAuCalendrier(a).localeCompare(dateAuCalendrier(b)) || a.id.localeCompare(b.id)));
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -405,22 +390,6 @@ export function nomCourt(o: Obligation, aujourdhui: DateISO): string {
   if (o.id === 'facturation-electronique-emission') return 'Émettre tes factures par ta plateforme';
   // Saisi sans dire « solde », un prélèvement d'impôt est un acompte (`Echeance.exercice`).
   return o.libelle === 'Impôt sur le revenu' ? 'Impôt, acompte' : o.libelle.replace(/^Impôt sur le revenu, /u, 'Impôt, ');
-}
-
-/** Le nom d'une case du calendrier : un mot ou deux, une colonne fait 80 px. */
-export function nomDeCase(o: Obligation): string {
-  if (o.dossier === 'urssaf') return 'URSSAF';
-  if (o.dossier === 'des') return 'Europe';
-  if (o.dossier === 'revenus') return 'Revenus';
-  if (o.dossier === 'cfe') return 'CFE';
-  if (o.id === 'facturation-electronique-reception') return 'Plateforme';
-  if (o.id === 'facturation-electronique-emission') return 'Factures';
-  if (o.dossier === 'piece') return /vigilance/iu.test(o.libelle) ? 'Vigilance' : 'Pièce';
-  if (o.id.startsWith('ca12-')) return `TVA ${o.periode}`;
-  const trimestre = /-(T\d)$/u.exec(o.periode)?.[1];
-  if (o.dossier === 'tva') return trimestre === undefined ? 'TVA' : `TVA ${trimestre}`;
-  const solde = /solde (\d{4})/u.exec(o.libelle)?.[1];
-  return solde === undefined ? 'Impôt' : `Impôt ${solde}`;
 }
 
 /** Une date, avec son année quand elle ne va pas de soi : passée d'une autre année, ou à plus de six mois. */
@@ -496,21 +465,4 @@ export function montantLisible(o: Obligation, formater: (n: number) => string): 
   if (m === null) return '—';
   if (m.statut === 'refuse') return '◇';
   return m.statut === 'hypothese' ? `≈ ${formater(m.valeur)}` : formater(m.valeur);
-}
-
-/**
- * Ce que la porte des pièces dit sans l'ouvrir : « 1 à jour, 2 à ajouter ».
- * L'avis SIRENE n'a pas de validité : téléchargé, il ne manque plus, sans être
- * dit « à jour » pour autant.
- */
-export function resumeDesPieces(
-  etats: readonly { readonly piece: PieceAFournir; readonly etat: EtatDePiece }[]
-): string {
-  const recues = etats.filter((x) => x.piece.obtenueLe !== null);
-  const n = (etat: EtatDePiece['etat']): number => recues.filter((x) => x.etat.etat === etat).length;
-  const manquent = (['vigilance', 'rc_pro', 'sirene'] as const).filter((s) => !recues.some((x) => x.piece.sorte === s)).length
-    // Une pièce qu'un client a demandée et qu'on n'a pas encore : la liste la montre, le compte aussi.
-    + etats.filter((x) => x.piece.sorte === 'autre' && x.piece.obtenueLe === null).length;
-  return ([[n('a_jour'), 'à jour'], [n('expiree'), n('expiree') > 1 ? 'expirées' : 'expirée'], [n('a_renouveler'), 'à renouveler'], [manquent, 'à ajouter']] as const)
-    .filter(([k]) => k > 0).map(([k, mot]) => `${k} ${mot}`).join(', ') || 'toutes enregistrées';
 }

@@ -43,8 +43,8 @@ const recette = (
  */
 async function ouvrirDossier(): Promise<HTMLElement> {
   render(<Obligations />);
-  await userEvent.setup().click(screen.getByRole('button', { name: /^Registres, en cas de contrôle/u }));
-  await userEvent.setup().click(screen.getByRole('button', { name: /^Déclaration de TVA/u }));
+  await userEvent.setup().click(screen.getByRole('tab', { name: 'Documents' }));
+  await userEvent.setup().click(await screen.findByRole('button', { name: /^Déclaration de TVA/u }));
   const periode = await screen.findByLabelText('Période déclarée');
   return periode.closest('div[class]')?.parentElement as HTMLElement;
 }
@@ -152,7 +152,7 @@ describe('les lignes de la déclaration de TVA', () => {
      non établi en France, « articles 259-1° et 283-2 » — Union ou non.
      L'application laissait les achats hors Union « à confirmer ». */
   // 120 € et 240 € sont facturés hors taxe : base 360 €, taxe 72 €. Les lire
-  // comme des TTC donnait 300 € et 60 € (lot 95).
+  // comme des TTC donnait 300 € et 60 € (lot 102).
   it('met en AC les services achetés dans l’Union et hors Union, et les reprend en 20', async () => {
     semer({ depenses: [achat('ue1', 120, 'ue'), achat('us1', 240, 'hors_ue')] as Faits['depenses'] });
     const panneau = await ouvrirDossier();

@@ -15,7 +15,7 @@ import { LigneQuiAttend } from './Releve.question';
 import styles from './Achats.carte.module.css';
 
 /**
- * Les groupes de la carte des achats (lot 95) : ce qui manque, ce qui attend,
+ * Les groupes de la carte des achats (lot 102) : ce qui manque, ce qui attend,
  * ce qui est en ordre. Chacun se replie et garde son montant.
  */
 

@@ -18,7 +18,7 @@ export const ABATTEMENT_BNC = 0.34;
  * s'abstient — la jauge garde alors ses bornes, sans trait.
  */
 export function JaugeFrais({ libelle, recettes, frais, equilibre, className }: {
-  /** Absent quand le titre de la carte le dit déjà (Achats, lot 95). */
+  /** Absent quand le titre de la carte le dit déjà (Achats, lot 102). */
   readonly libelle?: ReactNode;
   readonly recettes: number;
   readonly frais: number;
