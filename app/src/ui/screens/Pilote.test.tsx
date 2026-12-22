@@ -184,6 +184,15 @@ describe('au téléphone', () => {
     expect(within(await screen.findByRole('dialog')).getAllByRole('listitem')).toHaveLength(4);
   });
 
+  /* 60 000 € encaissés et 86 000 € prévus : le bureau alertait, le téléphone disait « après impôt ». */
+  it('un dépassement prévu du seuil se lit sans ouvrir « Ton année »', async () => {
+    const attendue = novembre.recettes.find((r) => r.id === 'rec-2026-011') as Faits['recettes'][number];
+    useFaits.setState({ faits: { ...novembre, recettes: [...novembre.recettes, { ...attendue, id: 'z', numero: '2026-012', montant: euros(6320), tvaCollectee: euros(1264) }] } });
+    auTelephone();
+    render(<Pilote />);
+    expect(texteDe(await carte('Compte, semaine et année'))).toMatch(/après impôt · ▲ dépassement du seuil prévu/u);
+  });
+
   it('du compte à l’impôt, puis retour au compte, dans un seul volet', async () => {
     auTelephone();
     render(<Pilote />);

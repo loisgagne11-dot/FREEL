@@ -94,5 +94,10 @@ describe('la semaine en une ligne, au téléphone', () => {
     expect(bref({ missions: [mission('Brasserie Vent d’Ouest', { lun: 1, mar: 1, mer: 1, jeu: 0.5 })] }))
       .toEqual({ titre: 'Cette semaine', note: 'Brasserie Vent d’Ouest · vendredi libre', valeur: '3,5 jours' });
   });
+  // Une demi-journée posée laisse l'autre : « congé » tout court la disait prise.
+  it('dit une demi-journée de congé pour ce qu’elle est', () => {
+    expect(bref({ missions: [mission('Studio Alpha', { lun: 1, mar: 1, mer: 1, jeu: 1 })], conges: [{ date: dateISO('2026-06-12'), quotite: 0.5 }] }).note)
+      .toBe('Studio Alpha · vendredi congé ½ j');
+  });
   it('dit une semaine vide', () => { expect(bref({}).note).toBe('aucune journée posée'); });
 });

@@ -3,6 +3,7 @@ import type { SujetATraiter } from '../../domain/calculs/aTraiter';
 import { dateDuJour } from '../../state/selecteurs';
 import type { Faits } from '../../state/schema';
 import { beneficeNetDeLAnnee } from '../../state/selecteurs.analyse';
+import { plafondDeLAnnee } from '../../state/selecteurs.tresorerie';
 import { useFaits } from '../../state/store';
 import { useTelephone } from '../useTelephone';
 import { CarteCompte, EtatDuCompte, douzeMois } from './Pilote.compte';
@@ -75,8 +76,14 @@ function EnTroisLignes({ sujets, onOuvrir }: { readonly sujets: readonly SujetAT
   const t = useMemo(() => douzeMois(faits), [faits]);
   const semaine = useMemo(() => semaineEnBref(faits, dateDuJour()), [faits]);
   const benefice = useMemo(() => beneficeDeLAnnee(faits), [faits]);
-  // Le sujet du plafond n'est plus dans « À faire » : son alerte se lit ici.
-  const seuil = sujets?.find((s) => s.id === 'plafond-micro');
+  /* Le sujet du plafond n'est plus dans « À faire » : son alerte se lit ici. La
+     prévision d'abord, comme la carte du bureau : le sujet seul attend 85 % de
+     l'encaissé, et taisait un dépassement prévu en décembre. */
+  const plafond = useMemo(() => plafondDeLAnnee(faits), [faits]);
+  const v = plafond.statut === 'refuse' ? null : plafond.valeur;
+  const alerte = v !== null && v.encaisse > v.plafond ? 'seuil de CA dépassé'
+    : v !== null && v.projete > v.plafond ? 'dépassement du seuil prévu' : null;
+  const proche = sujets?.some((s) => s.id === 'plafond-micro') === true;
   return (
     <section className={`${p.carte} ${p.serree}`} aria-label="Compte, semaine et année">
       <Porte nom="Ton compte" note={<EtatDuCompte t={t} />} valeur={<Eur m={t.tresorerie.dispo} />} onOuvrir={() => onOuvrir('compte')} />
@@ -85,7 +92,7 @@ function EnTroisLignes({ sujets, onOuvrir }: { readonly sujets: readonly SujetAT
         note={(
           <>
             {benefice === null ? 'aucune activité' : benefice.apresImpot ? 'après impôt' : 'avant impôt'}
-            {seuil !== undefined && <> · <Etat ton={seuil.gravite === 'retard' ? 'mauvais' : 'attention'}>{seuil.gravite === 'retard' ? 'seuil de CA dépassé' : 'seuil de CA proche'}</Etat></>}
+            {(alerte !== null || proche) && <> · <Etat ton={alerte !== null ? 'mauvais' : 'attention'}>{alerte ?? 'seuil de CA proche'}</Etat></>}
           </>
         )} />
     </section>

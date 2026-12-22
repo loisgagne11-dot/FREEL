@@ -2276,6 +2276,7 @@ Notes pour le prochain contrôleur : la scène `tvaFixee` (et `declarerRefus`) t
 | Pilote, 390 px | Une page d'environ un écran : le montant, les deux sujets les plus urgents, trois lignes qui s'ouvrent. La Synthèse passe de l'en-tête à « Ton année » | idem ; écart voulu, pour la longueur demandée |
 | Pilote › Avant le 31 décembre | Une ligne d'« À faire », la liste dans un volet | idem |
 | Pilote › Ton année | Trois cases qui s'ouvrent ; la barre du seuil porte ses pourcentages et dit si la prévision dépasse | idem |
+| Pilote › Cette semaine, volet du téléphone | Une ligne par jour, les noms entiers | **écart** : la planche dessinait cinq colonnes, qui coupaient les noms (déjà relevé au lot 75) |
 | Activité › compte rendu | S'ouvre sur le mois demandé par l'adresse | — |
 
 Captures Calme et Nuit, 1 440 et 390 px, relues ; scènes : compte trop bas, dépassement, plusieurs factures, fin d'année.

@@ -82,6 +82,10 @@ export interface RecetteVue {
   readonly encaisseeLe: DateISO | null;
   readonly modeReglement: string | null;
   readonly clientNom: string;
+  /** Ce que le client doit, TVA comprise : on ne le relance pas pour le hors-taxes. */
+  readonly aRecevoir?: Euros;
+  /** Annulée par un avoir, ou l'avoir lui-même : ni l'une ni l'autre n'attend d'argent. */
+  readonly annulee?: boolean;
   /**
    * L'échéance imprimée sur la facture, ou `null` si elle n'est pas émise.
    *
@@ -307,11 +311,11 @@ export function sujetsATraiter(
 
   /* ---------- factures en retard de paiement ---------- */
   const enRetard = e.recettes.filter((r) => {
-    if (r.encaisseeLe !== null || r.emiseLe === null || r.echeanceLe === null) return false;
+    if (r.annulee === true || r.encaisseeLe !== null || r.emiseLe === null || r.echeanceLe === null) return false;
     return r.echeanceLe < e.aujourdhui;
   });
   if (enRetard.length > 0) {
-    const total = euros(enRetard.reduce<number>((s, r) => s + r.montant, 0));
+    const total = euros(enRetard.reduce<number>((s, r) => s + (r.aRecevoir ?? r.montant), 0));
     const plusAncienne = enRetard
       .map((r) => joursEntre(r.echeanceLe as DateISO, e.aujourdhui))
       .reduce((a, b) => Math.max(a, b), 0);

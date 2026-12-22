@@ -40,6 +40,22 @@ describe('à toi sur la facture reçue', () => {
     expect(factures.reduce((t, x) => t + x.tva + x.urssaf, 0)).toBeCloseTo(ajoute, -1);
   });
 
+  /* La TVA des achats rendait la part trop haute : entre deux dus bornés à zéro,
+     la facture ne portait plus que 1 340 € de ses 1 440 €. */
+  it('la TVA d’une facture ne se mélange pas à celle des achats, même en crédit de TVA', () => {
+    const achat = { ...novembre.depenses.find((d) => d.id === 'dep-logiciel')!, id: 'achat', montantTtc: euros(24_000), payeeLe: dateISO('2026-11-10') };
+    const f: Faits = { ...novembre, depenses: [...novembre.depenses, achat] };
+    expect(du(f).tva).toBe(0);
+    expect(facturesRecuesDuMois(f, LE_30).factures[0]?.tva).toBe(1_440);
+  });
+
+  // Rien d'encaissé encore : l'assiette de l'année est vide, et le taux moyen valait zéro.
+  it('la toute première facture attendue porte sa part d’impôt', () => {
+    const f: Faits = { ...novembre, recettes: novembre.recettes.filter((r) => r.id === 'rec-2026-011')
+      .map((r) => ({ ...r, montant: euros(40_000), tvaCollectee: euros(8_000), echeanceLe: dateISO('2027-01-15') })) };
+    expect(facturesRecuesDuMois(f, LE_30).prochaine?.impot).toBeGreaterThan(0);
+  });
+
   it('foyer incomplet : l’impôt, la part et le reste s’abstiennent, jamais zéro', () => {
     const r = facturesRecuesDuMois({ ...novembre, partsFiscales: null }, LE_30);
     expect(r.foyerIncomplet).not.toBeNull();

@@ -1,6 +1,6 @@
 import { type DateISO, type Euros, type Mois, euros } from '../domain/types';
 import type { Faits, Recette } from './schema';
-import { dateDuJour, moisCourant, recettesEncaissees, vlAu } from './selecteurs';
+import { dateDuJour, moisCourant, recettesEncaissees, soldeDeTvaDe, vlAu } from './selecteurs';
 import { facturesAEncaisser } from './selecteurs.aEncaisser';
 import { coutReelDeDepense, tauxImpotBareme } from './selecteurs.analyse';
 import { type EtatPilote, etatPilote } from './selecteurs.pilote';
@@ -110,6 +110,8 @@ export function facturesRecuesDuMois(faits: Faits, maintenant: Date = new Date()
   const factures = parts.filter((p) => !p.avoir).map((p) => p.part);
   const aToi = factures.some((f) => f.aToi === null) ? null : aLEuro(factures.reduce((t, f) => t + (f.aToi ?? 0), 0));
 
+  const attendue = factures.length > 0 ? null : prochaineFacture(faits, taux, maintenant);
+
   return {
     mois,
     factures,
@@ -117,9 +119,9 @@ export function facturesRecuesDuMois(faits: Faits, maintenant: Date = new Date()
     aToi,
     reste: factures.length === 0 || aToi === null ? null
       : resteDuMois(faits, mois, aToi, parts.filter((p) => p.avoir).map((p) => p.part), aujourdhui.tresorerie.versable),
-    prochaine: factures.length > 0 ? null : prochaineFacture(faits, aujourdhui, taux, maintenant),
+    prochaine: attendue?.prochaine ?? null,
     tauxImpot: taux === null || taux.statut === 'refuse' ? null : taux.valeur,
-    foyerIncomplet: aujourdhui.foyerIncomplet
+    foyerIncomplet: aujourdhui.foyerIncomplet ?? attendue?.foyerIncomplet ?? null
   };
 }
 
@@ -129,21 +131,22 @@ type Taux = ReturnType<typeof tauxImpotBareme>;
 function partsDe(
   faits: Faits, entrees: readonly Encaissee[], tout: EtatPilote, taux: Taux, maintenant: Date
 ): readonly { readonly avoir: boolean; readonly part: PartDeFacture }[] {
-  const duAvec = (n: number): EtatPilote => {
-    if (n === entrees.length) return tout;
+  const duAvec = (n: number): { readonly pilote: EtatPilote; readonly tva: number } => {
+    if (n === entrees.length) return { pilote: tout, tva: soldeDeTvaDe(faits) };
     const absentes = new Set(entrees.slice(n).map((r) => r.id));
-    return etatPilote({ ...faits, recettes: faits.recettes.filter((r) => !absentes.has(r.id)) }, undefined, maintenant);
+    const sans: Faits = { ...faits, recettes: faits.recettes.filter((r) => !absentes.has(r.id)) };
+    return { pilote: etatPilote(sans, undefined, maintenant), tva: soldeDeTvaDe(sans) };
   };
   // L'assiette de `recettesEncaissees`, pas `montant` : une facture sans la TVA qu'elle devait est réputée TTC.
   const assiettes = new Map(recettesEncaissees(faits).map((r) => [r.id, r.montant]));
-  let avant = entrees.length === 0 ? tout : duAvec(0);
+  let avant = duAvec(0);
   return entrees.map((r, i) => {
     const apres = duAvec(i + 1);
-    const ajoute = (nature: 'tva' | 'urssaf' | 'cfp' | 'impot'): number =>
-      apres.provisionsParNature[nature] - avant.provisionsParNature[nature];
+    const ajoute = (nature: 'urssaf' | 'cfp' | 'impot'): number =>
+      apres.pilote.provisionsParNature[nature] - avant.pilote.provisionsParNature[nature];
     const horsTaxes = euros(assiettes.get(r.id) ?? r.montant);
     const recu = aLEuro(recuDe(r));
-    const tva = aLEuro(ajoute('tva'));
+    const tva = aLEuro(apres.tva - avant.tva);
     const urssaf = aLEuro(ajoute('urssaf') + ajoute('cfp'));
     /* Sous versement libératoire, l'impôt part avec les cotisations, au taux du
        chiffre d'affaires : le dû le porte déjà, sans moyenne à prendre. */
@@ -186,17 +189,23 @@ function resteDuMois(
  *
  * Celle dont l'échéance est à venir, pas un retard : une facture échue n'a plus
  * de date à annoncer, et « À faire » la réclame déjà.
+ *
+ * Avant la première recette de l'année, il n'y a pas d'assiette : le taux moyen
+ * valait zéro et la part d'impôt aussi, et un foyer manquant ne se voyait pas,
+ * faute de rien d'imposable. Le taux et le foyer se lisent alors AVEC la facture.
  */
 function prochaineFacture(
-  faits: Faits, aujourdhui: EtatPilote, taux: Taux, maintenant: Date
-): FacturesRecues['prochaine'] {
+  faits: Faits, taux: Taux, maintenant: Date
+): Pick<FacturesRecues, 'prochaine' | 'foyerIncomplet'> | null {
   const jour = dateDuJour(maintenant);
   const f = facturesAEncaisser(faits, jour).find((x) => x.statut !== 'en_retard' && x.echeanceLe !== null);
   if (f === undefined || f.echeanceLe === null) return null;
   const payee: Encaissee = { ...f.recette, encaisseeLe: jour };
   const avecElle: Faits = { ...faits, recettes: faits.recettes.map((r) => (r.id === payee.id ? payee : r)) };
-  const part = {
-    ...partsDe(avecElle, [payee], etatPilote(avecElle, undefined, maintenant), taux, maintenant)[0]?.part as PartDeFacture
-  };
-  return aujourdhui.foyerIncomplet !== null ? null : { ...part, attendueLe: f.echeanceLe };
+  const pilote = etatPilote(avecElle, undefined, maintenant);
+  const sansAssiette = taux !== null && taux.statut !== 'refuse' && taux.valeur === 0;
+  const tauxAvec = sansAssiette ? tauxImpotBareme(avecElle, maintenant.getFullYear(), maintenant) : taux;
+  const part = partsDe(avecElle, [payee], pilote, tauxAvec, maintenant)[0]?.part;
+  return part === undefined ? null
+    : { prochaine: { ...part, attendueLe: f.echeanceLe }, foyerIncomplet: pilote.foyerIncomplet };
 }

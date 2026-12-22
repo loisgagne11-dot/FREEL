@@ -57,7 +57,15 @@ describe('la carte « À toi sur la facture reçue »', () => {
   });
 
   it('rien reçu, rien d’attendu : elle le dit', () => {
-    expect(texte({ recettes: [] })).toMatch(/rien reçu en novembre, aucune facture attendue/u);
+    expect(texte({ recettes: [] })).toMatch(/rien reçu en novembre$/u);
+  });
+
+  /* Foyer vide et rien d'encaissé : rien d'imposable, donc rien à compléter, et la
+     carte écrivait « aucune facture attendue » au-dessus de la facture attendue. */
+  it('première facture attendue, foyer vide : elle demande le foyer', () => {
+    const t = texte({ partsFiscales: null, recettes: novembre.recettes.filter((r) => r.id === 'rec-2026-011').map((r) => ({ ...r, echeanceLe: dateISO('2027-01-15') })) });
+    expect(t).toMatch(/À compléter : ton foyer fiscal/u);
+    expect(t).not.toMatch(/rien reçu/u);
   });
 
   it('deux factures : le total, et leur nombre', () => {

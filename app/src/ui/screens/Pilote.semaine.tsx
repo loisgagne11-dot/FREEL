@@ -31,8 +31,8 @@ export function moisACloturer(aujourdhui: DateISO): Mois | null {
   return jour <= 5 ? decalerMois(courant, -1) : null;
 }
 
-/** Pourquoi un jour est vide : un férié n'est pas un jour libre. */
-const motDuJourVide = (j: JourDeLaSemaine): string => (j.ferie ? 'férié' : j.conge > 0 ? 'congé' : 'libre');
+/** Pourquoi un jour est vide : un férié n'est pas un jour libre, et une demi-journée posée laisse l'autre. */
+const motDuJourVide = (j: JourDeLaSemaine): string => (j.ferie ? 'férié' : j.conge >= 1 ? 'congé' : j.conge > 0 ? 'congé ½ j' : 'libre');
 
 /** La semaine en une ligne, pour le téléphone : « Client Final · vendredi libre », « 4 jours ». */
 export function semaineEnBref(faits: Faits, aujourdhui: DateISO): { readonly titre: string; readonly note: string; readonly valeur: string } {

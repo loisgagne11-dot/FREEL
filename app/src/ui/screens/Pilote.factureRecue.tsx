@@ -53,10 +53,12 @@ export function CarteFactureRecue({ aujourdhui, onOuvrir }: { readonly aujourdhu
           <Parts factures={[attendue]} />
           <p className={st.pastille}><Etat ton="neutre">rien reçu en {moisSeul(f.mois)}</Etat></p>
         </>
+      ) : f.factures.length > 0 || attendue !== null ? (
+        <p className={st.sur}>Ta part d’impôt n’est pas encore calculable&nbsp;: aucun montant ne s’affiche sans elle.</p>
       ) : (
         <>
           <p className={st.sur}>Dès qu’un client te règle, ta part s’affiche ici.</p>
-          <p className={st.pastille}><Etat ton="neutre">rien reçu en {moisSeul(f.mois)}, aucune facture attendue</Etat></p>
+          <p className={st.pastille}><Etat ton="neutre">rien reçu en {moisSeul(f.mois)}</Etat></p>
         </>
       )}
     </section>

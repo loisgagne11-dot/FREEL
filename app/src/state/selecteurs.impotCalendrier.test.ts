@@ -103,6 +103,14 @@ describe('« impôt à provisionner », au Pilote', () => {
     expect(Math.round(i?.mois.impot ?? 0)).toBe(807);
   });
 
+  // La note disait « les 0 € comprennent 600 € d'acomptes pas encore prélevés ».
+  it('l’acompte qu’un virement finance n’est plus « appelé, pas encore prélevé »', () => {
+    const appele = { ...jeu.echeances.find((e) => e.id === 'ech-impot-acompte-11')!, id: 'appele', payeeLe: null, montantPaye: null, echeanceLe: dateISO('2026-12-15') };
+    const avant = repartitionImpotDe({ ...jeu, echeances: [...jeu.echeances, appele] }, LE_30)?.appelesNonPreleves ?? 0;
+    expect(avant).toBeGreaterThan(0);
+    expect(repartitionImpotDe({ ...avecVirement, echeances: [...jeu.echeances, appele] }, LE_30)?.appelesNonPreleves).toBe(0);
+  });
+
   // Un virement et l'acompte qu'il finance : une seule sortie d'argent.
   it('un virement pour l’impôt compte comme prélevé, et l’acompte qu’il finance ne compte pas deux fois', () => {
     const paye = { ...jeu.echeances.find((e) => e.id === 'ech-impot-acompte-11')!, id: 'perso', payeeLe: dateISO('2026-11-28'), echeanceLe: dateISO('2026-11-28') };

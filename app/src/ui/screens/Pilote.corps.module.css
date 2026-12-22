@@ -103,6 +103,14 @@
 .points i { width: 9px; height: 9px; border: 1.5px solid var(--muted-2); border-radius: 50%; }
 .points .fait { background: var(--green); border-color: var(--green); }
 
+/* Au téléphone, une ligne par jour : dans cinq colonnes de 60 px, chaque nom de client était coupé. */
+@media (max-width: 760px) {
+  .semaine { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .semaine li { flex-direction: row; align-items: center; gap: 8px; }
+  .jour { flex: 0 0 56px; margin: 0; }
+  .place { flex-direction: row; justify-content: flex-start; gap: 8px; min-height: 44px; padding: 6px 12px; font-size: 14px; text-align: left; }
+}
+
 /* ---------- ton année ---------- */
 .trois { display: grid; grid-template-columns: minmax(0, 1fr); }
 /* En colonne : un bouton plus haut que son contenu le centre, et les trois chiffres ne s'alignaient plus. */

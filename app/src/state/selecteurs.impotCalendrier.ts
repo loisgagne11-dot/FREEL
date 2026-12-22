@@ -39,7 +39,7 @@ function dejaPreleveDe(faits: Faits, annee: number): readonly { readonly le: Dat
 export interface RepartitionImpot {
   readonly annee: number;
   readonly lignes: readonly MoisDImpot[];
-  /** Les acomptes de l'année appelés et pas encore prélevés : au volet 1. */
+  /** Les acomptes de l'année appelés et pas encore prélevés, au volet 1 — sauf ceux qu'un virement a déjà payés. */
   readonly appelesNonPreleves: Euros;
 }
 
@@ -54,7 +54,7 @@ export function repartitionImpotDe(faits: Faits, maintenant: Date = new Date()):
   const p = provisionIrDe(faits, maintenant);
   if (p === null || p.statut === 'refuse') return null;
   const { annee, impotAnneeProjetee, caProjete } = p.valeur;
-  const acomptes = faits.echeances.filter(estImpotDe(annee));
+  const acomptes = echeancesDuComptePro(faits).filter(estImpotDe(annee));
   return {
     annee,
     lignes: repartitionMensuelleImpot({
