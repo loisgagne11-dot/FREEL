@@ -50,11 +50,10 @@ async function ouvrir(onglet: 'Clients' | 'Missions') {
      deux fois. Le sélecteur s'ancre donc au début du libellé. */
   await utilisateur.click(screen.getByRole('tab', { name: new RegExp(`^${onglet}`) }));
   // Les deux onglets sont chargés à la demande : attendre leur arrivée.
-  await screen.findByRole('heading', {
-    // Le carnet de commandes (lot 48) : la liste est devenue le tableau
-    // « Toutes les missions », sous la frise.
-    name: onglet === 'Clients' ? /Carnet/ : /^Toutes les missions/
-  });
+  if (onglet === 'Clients') await screen.findByText(/^Facturé en|Aucun client enregistré/, { selector: 'p' });
+  // Le carnet de commandes (lot 48) : la liste est devenue le tableau
+  // « Toutes les missions », sous la frise.
+  else await screen.findByRole('heading', { name: /^Toutes les missions/ });
   return utilisateur;
 }
 
@@ -105,7 +104,7 @@ describe('renommage d’un client', () => {
       recettes: [recette()]
     });
     const utilisateur = await ouvrir('Clients');
-    await utilisateur.click(screen.getByRole('button', { name: /Dupont/ }));
+    await utilisateur.click(screen.getByRole('button', { name: 'Modifier' }));
 
     const champ = await screen.findByLabelText('Nom');
     await utilisateur.clear(champ);
@@ -121,7 +120,7 @@ describe('renommage d’un client', () => {
   it('avertit avant d’enregistrer que le renommage se propagera', async () => {
     semer({ clients: [client()] });
     const utilisateur = await ouvrir('Clients');
-    await utilisateur.click(screen.getByRole('button', { name: /Dupont/ }));
+    await utilisateur.click(screen.getByRole('button', { name: 'Modifier' }));
 
     const champ = await screen.findByLabelText('Nom');
     await utilisateur.clear(champ);
@@ -136,7 +135,7 @@ describe('suppression d’un client', () => {
   it('refuse tant que des recettes sont rattachées, en les dénombrant', async () => {
     semer({ clients: [client()], recettes: [recette()] });
     const utilisateur = await ouvrir('Clients');
-    await utilisateur.click(screen.getByRole('button', { name: /Dupont/ }));
+    await utilisateur.click(screen.getByRole('button', { name: 'Modifier' }));
     await utilisateur.click(screen.getByRole('button', { name: 'Supprimer ce client' }));
 
     expect(screen.getByRole('alert').textContent).toMatch(/1 recette/);
@@ -146,7 +145,7 @@ describe('suppression d’un client', () => {
   it('supprime un client sans rattachement, une fois confirmé', async () => {
     semer({ clients: [client()] });
     const utilisateur = await ouvrir('Clients');
-    await utilisateur.click(screen.getByRole('button', { name: /Dupont/ }));
+    await utilisateur.click(screen.getByRole('button', { name: 'Modifier' }));
     await utilisateur.click(screen.getByRole('button', { name: 'Supprimer ce client' }));
     expect(useFaits.getState().faits.clients).toHaveLength(1);
     expect(screen.getByRole('group', { name: /quitte le carnet, avec ses coordonnées/ })).toBeTruthy();
@@ -159,7 +158,7 @@ describe('suppression d’un client', () => {
   it('ne demande pas de confirmer une suppression que l’écriture refuserait', async () => {
     semer({ clients: [client()], recettes: [recette()] });
     const utilisateur = await ouvrir('Clients');
-    await utilisateur.click(screen.getByRole('button', { name: /Dupont/ }));
+    await utilisateur.click(screen.getByRole('button', { name: 'Modifier' }));
     await utilisateur.click(screen.getByRole('button', { name: 'Supprimer ce client' }));
 
     expect(screen.queryByRole('group', { name: /quitte le carnet/ })).toBeNull();
@@ -178,13 +177,13 @@ describe('carnet affiché', () => {
   it('signale un numéro de TVA manquant sur un client étranger', async () => {
     semer({ clients: [client({ pays: 'DE', tvaIntracom: '' })] });
     await ouvrir('Clients');
-    expect(screen.getByText('n° de TVA manquant')).toBeTruthy();
+    expect(screen.getByText('N° de TVA manquant', { selector: 'strong' })).toBeTruthy();
   });
 
   it('ne réclame aucun numéro pour un client français', async () => {
     semer({ clients: [client({ pays: 'FR' })] });
     await ouvrir('Clients');
-    expect(screen.queryByText('n° de TVA manquant')).toBeNull();
+    expect(screen.queryByText('N° de TVA manquant')).toBeNull();
   });
 });
 
