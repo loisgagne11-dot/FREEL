@@ -96,10 +96,11 @@ body { margin: 0; }
 .ob-tel .e-main { gap: 12px; padding: 12px 14px 90px; } .ob-tel .e-card { padding: 12px 16px; }
 .ob-tel .ob-l { min-height: 60px; padding: 6px 8px; } .ob-tel .ob-ls, .ob-tel .ob-suite { margin-left: -8px; margin-right: -8px; margin-top: 2px; } .ob-tel .ob-l small { font-size: 13px; }
 .ob-tel .ob-suite { padding-top: 2px; }
-.ob-tel .ob-an { gap: 0; margin-top: 8px; } .ob-tel .ob-m { min-height: 74px; padding: 5px 0; border: 0; background: none; border-radius: 9px; display: flex; flex-direction: column; align-items: center; } .ob-tel .ob-m.now > b { text-decoration: underline; text-underline-offset: 4px; } .ob-tel .ob-m.now { background: none; } .ob-tel .ob-m.sel { background: var(--tint-3); } .ob-tel .ob-m > b { margin-bottom: 4px; letter-spacing: 0; }
-.ob-tel .ob-m i { display: block; width: 11px; height: 11px; margin: 3px auto; flex: 0 0 auto; font-style: normal; border-radius: 4px; background: var(--c); }
+.ob-tel .ob-an { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; margin-top: 8px; } .ob-tel .ob-m { min-height: 58px; padding: 5px 0; border: 0; background: none; border-radius: 9px; display: flex; flex-direction: column; align-items: center; } .ob-tel .ob-m.now > b { text-decoration: underline; text-underline-offset: 4px; } .ob-tel .ob-m.now { background: none; } .ob-tel .ob-m.sel { background: var(--tint-3); } .ob-tel .ob-m > b { margin-bottom: 4px; letter-spacing: 0; }
+.ob-tel .ob-m { flex-flow: row wrap; justify-content: center; align-content: flex-start; } .ob-tel .ob-m > b { flex: 1 0 100%; } .ob-tel .ob-m i { display: block; width: 12px; height: 12px; margin: 3px 2px; flex: 0 0 auto; font-style: normal; border-radius: 4px; background: var(--c); }
 .ob-tel .ob-m i.venir { background: none; border: 1.5px dashed var(--c); } .ob-tel .ob-m i.retard { background: var(--red); clip-path: polygon(50% 0, 100% 100%, 0 100%); border-radius: 0; } .ob-tel .ob-m i.faire { background: var(--amber); transform: rotate(45deg) scale(.8); border-radius: 1px; } .ob-tel .ob-m i.flou { background: none; border: 1.5px dotted var(--muted-2); }
 .ob-tel .ob-seg button { min-height: 38px; padding: 0 11px; }
+.ob-tel [hidden] { display: none !important; } .ob-tel .ob-bas { display: grid; grid-template-columns: 1fr 1fr; } .ob-tel .ob-bas button { min-height: 44px; font-size: 14.5px; }
 .ob-tel .ob-pt { grid-template-columns: 1fr; padding: 2px 16px !important; } .ob-tel .ob-pt .ob-l { min-height: 52px; padding: 6px 0; } .ob-tel .ob-pt .ob-l + .ob-l { border-top: 1px solid var(--line); border-radius: 0; }
 .ob-tm .ob-l { min-height: 48px; } .ob-tm .ob-l .n { font-size: 14.5px; font-weight: 500; } .ob-tm { margin: 4px -8px 0; min-height: 48px; }
 .ob-tm p { padding: 12px 8px; font-size: 14px; color: var(--muted); }
@@ -126,25 +127,25 @@ body { margin: 0; }
 <a class="e-nav" href="#achats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2zM9 8V6a3 3 0 0 1 6 0v2"></path></svg>Achats</a>
 <div class="e-id"><span class="e-av k1">ED</span><div>Entreprise Démo<small>Micro-BNC · données fictives</small></div></div>
 </nav><main class="e-main"><header class="e-top"><div><h1></h1><p>Mardi 15 décembre 2026</p></div><div class="e-tools"><a class="e-btn go" href="#">+ Nouveau</a></div></header><div class="ob-r"><section class="e-card" data-faire></section><section class="e-card ob-d" data-dossier aria-label="Dossier"></section></div><section class="e-card" data-cal></section><section class="e-card ob-pt" data-portes></section></main><div class="ob-voile"><div class="ob-volet ob-d"></div></div></div></section>
-<section class="ob-bl" id="s2"><h2 class="ob-num">2 · Au téléphone, 390 px</h2><p class="e-hint">Un écran. Une ligne ouvre son dossier ; un mois du calendrier montre ses démarches dessous.</p><div class="ob-tels"><figure><div class="ec tel m-calme ob-tel" data-vue data-tel ><header class="tel-top"><div class="e-logo">fre<b>e</b>l</div><a class="e-btn go" href="#">+ Nouveau</a></header><main class="e-main"><div><h1></h1><p class="e-hint">Mardi 15 décembre 2026</p></div><section class="e-card" data-faire></section><section class="e-card" data-cal></section><section class="e-card ob-pt" data-portes></section></main><nav class="tel-bar" aria-label="Navigation">
+<section class="ob-bl" id="s2"><h2 class="ob-num">2 · Au téléphone, 390 px</h2><p class="e-hint">Un bouton en haut choisit la vue : ce qu’il y a à faire, ou le calendrier. Une ligne ouvre son dossier.</p><div class="ob-tels"><figure><div class="ec tel m-calme ob-tel" data-vue data-tel><header class="tel-top"><div class="e-logo">fre<b>e</b>l</div><a class="e-btn go" href="#">+ Nouveau</a></header><main class="e-main"><div><h1></h1><p class="e-hint">Mardi 15 décembre 2026</p></div><div class="ob-seg ob-bas" role="group" aria-label="Vue" data-bascule></div><section class="e-card" data-faire></section><section class="e-card" data-cal></section><section class="e-card ob-pt" data-portes></section></main><nav class="tel-bar" aria-label="Navigation">
 <a href="#pilote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 4 16 3-8h6"></path></svg>Pilote</a>
 <a href="#activite"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Activité</a>
 <a href="#factures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"></path></svg>Factures</a>
 <a href="#tresorerie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h2M3 9.5h14"></path></svg>Trésorerie</a>
 <a class="on" href="#plus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"></circle><circle cx="12" cy="12" r="1.4"></circle><circle cx="19" cy="12" r="1.4"></circle></svg>Plus</a>
-</nav><div class="ob-voile"><div class="ob-volet ob-d"></div></div></div><figcaption>À l’ouverture</figcaption></figure><figure><div id="tel-ouvert"><div class="ec tel m-calme ob-tel" data-vue data-tel data-ouvre="u26t3"><header class="tel-top"><div class="e-logo">fre<b>e</b>l</div><a class="e-btn go" href="#">+ Nouveau</a></header><main class="e-main"><div><h1></h1><p class="e-hint">Mardi 15 décembre 2026</p></div><section class="e-card" data-faire></section><section class="e-card" data-cal></section><section class="e-card ob-pt" data-portes></section></main><nav class="tel-bar" aria-label="Navigation">
+</nav><div class="ob-voile"><div class="ob-volet ob-d"></div></div></div><figcaption>À l’ouverture</figcaption></figure><figure><div class="ec tel m-calme ob-tel" data-vue="cal" data-tel><header class="tel-top"><div class="e-logo">fre<b>e</b>l</div><a class="e-btn go" href="#">+ Nouveau</a></header><main class="e-main"><div><h1></h1><p class="e-hint">Mardi 15 décembre 2026</p></div><div class="ob-seg ob-bas" role="group" aria-label="Vue" data-bascule></div><section class="e-card" data-faire></section><section class="e-card" data-cal></section><section class="e-card ob-pt" data-portes></section></main><nav class="tel-bar" aria-label="Navigation">
 <a href="#pilote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 4 16 3-8h6"></path></svg>Pilote</a>
 <a href="#activite"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Activité</a>
 <a href="#factures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"></path></svg>Factures</a>
 <a href="#tresorerie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h2M3 9.5h14"></path></svg>Trésorerie</a>
 <a class="on" href="#plus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"></circle><circle cx="12" cy="12" r="1.4"></circle><circle cx="19" cy="12" r="1.4"></circle></svg>Plus</a>
-</nav><div class="ob-voile"><div class="ob-volet ob-d"></div></div></div></div><figcaption>Au clic sur « Déclarer l’URSSAF T3 »</figcaption></figure><figure><div class="ec tel m-calme ob-tel" data-vue data-tel data-fait="u26t3 cfe pa" data-an="2027" data-mois="2"><header class="tel-top"><div class="e-logo">fre<b>e</b>l</div><a class="e-btn go" href="#">+ Nouveau</a></header><main class="e-main"><div><h1></h1><p class="e-hint">Mardi 15 décembre 2026</p></div><section class="e-card" data-faire></section><section class="e-card" data-cal></section><section class="e-card ob-pt" data-portes></section></main><nav class="tel-bar" aria-label="Navigation">
+</nav><div class="ob-voile"><div class="ob-volet ob-d"></div></div></div><figcaption>Calendrier</figcaption></figure><figure><div id="tel-ouvert"><div class="ec tel m-calme ob-tel" data-vue data-ouvre="u26t3" data-tel><header class="tel-top"><div class="e-logo">fre<b>e</b>l</div><a class="e-btn go" href="#">+ Nouveau</a></header><main class="e-main"><div><h1></h1><p class="e-hint">Mardi 15 décembre 2026</p></div><div class="ob-seg ob-bas" role="group" aria-label="Vue" data-bascule></div><section class="e-card" data-faire></section><section class="e-card" data-cal></section><section class="e-card ob-pt" data-portes></section></main><nav class="tel-bar" aria-label="Navigation">
 <a href="#pilote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 4 16 3-8h6"></path></svg>Pilote</a>
 <a href="#activite"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Activité</a>
 <a href="#factures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"></path></svg>Factures</a>
 <a href="#tresorerie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h2M3 9.5h14"></path></svg>Trésorerie</a>
 <a class="on" href="#plus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"></circle><circle cx="12" cy="12" r="1.4"></circle><circle cx="19" cy="12" r="1.4"></circle></svg>Plus</a>
-</nav><div class="ob-voile"><div class="ob-volet ob-d"></div></div></div><figcaption>Quand tout est fait, calendrier de 2027</figcaption></figure></div></section>
+</nav><div class="ob-voile"><div class="ob-volet ob-d"></div></div></div></div><figcaption>Au clic sur « Déclarer l’URSSAF T3 »</figcaption></figure></div></section>
 <section class="ob-bl" id="s3"><h2 class="ob-num">3 · Ce qui s’ouvre au clic</h2><p class="e-hint">Chaque dossier a un seul geste. Au bureau, il s’affiche à droite de la liste.</p><div class="ob-g3"><div class="ob-volet ob-d pose" data-pose="cfe"></div><div class="ob-volet ob-d pose" data-pose="u26t3" data-etat=1></div><div class="ob-volet ob-d pose" data-pose="pa"></div><div class="ob-volet ob-d pose" data-pose="u26t4"></div><div class="ob-volet ob-d pose" data-pose="ca12"></div><div class="ob-volet ob-d pose" data-pose="pieces"></div></div></section>
 <section class="ob-bl" id="s4"><h2 class="ob-num">4 · Un paiement URSSAF ne peut plus rester sans trimestre</h2><p class="e-hint">Aujourd’hui, un paiement noté sans déclarer le trimestre reste compté dans tes provisions. Les trois chemins posent maintenant la question.</p><div class="ob-g3">
 <figure><figcaption>Tu notes un paiement URSSAF à la main</figcaption><div class="ob-volet pose"><h2>Ajouter un paiement URSSAF</h2><div class="ob-ch" style="margin-top:12px"><label>Payé le<input value="02/11/2026"></label><label>Montant<input value="4 597,56 €"></label></div><p class="ob-q" style="margin-top:14px">Pour quel trimestre ? <b class="late">obligatoire</b></p><label class="ob-rad"><input type="radio" name="a" checked><span>T3 2026<small>même montant, pas encore déclaré</small></span><b class="mo">4 598 €</b></label><label class="ob-rad"><input type="radio" name="a"><span>T4 2026<small>en cours</small></span><b class="mo">≈ 3 328 €</b></label><label class="ob-rad"><input type="radio" name="a"><span>Un autre<small>régularisation, trimestre ancien</small></span><b class="mo"></b></label><button type="button" class="ob-go">Déclaré et payé</button></div></figure>
@@ -224,7 +225,7 @@ body { margin: 0; }
 
   function vue(root) {
     var tel = root.hasAttribute('data-tel');
-    var e = { f: {}, an: 2026, sel: null, mois: 0, volet: null };
+    var e = { f: {}, an: 2026, sel: null, mois: 12, volet: null, vue: root.dataset.vue || 'faire' };
     (root.dataset.fait || '').split(' ').filter(Boolean).forEach(function (i) { e.f[i] = i === 'u26t3' ? 'cours' : 'fait'; });
     if (root.dataset.an) { e.an = +root.dataset.an; e.mois = +root.dataset.mois; }
     var et = function (o) { return e.f[o[0]] || o[7]; }, de = function (id) { return L.filter(function (o) { return o[0] === id; })[0]; };
@@ -232,6 +233,11 @@ body { margin: 0; }
       var reste = ORDRE.filter(function (i) { return !e.f[i]; }), n = reste.length;
       var sel = e.sel || reste[0] || 'u26t4';
       root.querySelector('h1').textContent = n === 0 ? 'Rien à faire avant le 1ᵉʳ janvier.' : NB[n] + ' à faire' + (reste[0] === 'u26t3' ? (n === 1 ? ', en retard.' : ', dont une en retard.') : '.');
+      var ba = root.querySelector('[data-bascule]');
+      if (ba) {
+        ba.innerHTML = [['faire', 'À faire' + (n ? ' <span class="mo">' + n + '</span>' : '')], ['cal', 'Calendrier']].map(function (v) { return '<button type="button" data-v="' + v[0] + '" class="' + (e.vue === v[0] ? 'on' : '') + '" aria-pressed="' + (e.vue === v[0]) + '">' + v[1] + '</button>'; }).join('');
+        root.querySelector('[data-faire]').hidden = root.querySelector('[data-portes]').hidden = e.vue !== 'faire'; root.querySelector('[data-cal]').hidden = e.vue !== 'cal';
+      }
       var c = root.querySelector('[data-n]'); if (c) { c.textContent = n; c.style.display = n ? '' : 'none'; }
       var ligne = function (o, cl) { var s = et(o), m = s === 'retard' ? '<em class="late">▲ en retard</em> · ' : s === 'faire' ? '<em class="warn">◇ à faire</em> · ' : s === 'cours' ? S.cours + ' paiement attendu · ' : s === 'fait' ? '<em class="okk">● fait</em> · ' : ''; return '<button type="button" class="ob-l ' + (cl || '') + (!tel && sel === o[0] ? ' on' : '') + '" data-o="' + o[0] + '"><span class="n">' + (s === 'cours' ? 'URSSAF T3' : o[5]) + '<small>' + m + (e.f[o[0]] ? 'noté aujourd’hui' : o[8]) + '</small></span><span class="mo">' + o[6] + '</span><span class="fl">›</span></button>'; };
       root.querySelector('[data-faire]').innerHTML = info(n ? 'À faire' : 'À suivre', NOTE_F) + (n ? '<div class="ob-ls">' + reste.map(function (i) { return ligne(de(i)); }).join('') + '</div>' : '') +
@@ -241,22 +247,23 @@ body { margin: 0; }
       var mois = MOIS.map(function (m, i) {
         var os = L.filter(function (o) { return o[2] === e.an && o[3] === i + 1; }), now = e.an === 2026 && i === 11;
         var cl = function (o) { var s = et(o); return s === 'cours' ? 'venir' : s; };
-        if (tel) return '<button type="button" class="ob-m' + (now ? ' now' : '') + (e.mois === i + 1 ? ' sel' : '') + '" data-m="' + (i + 1) + '" aria-label="' + ML[i] + ', ' + os.length + ' démarche' + (os.length > 1 ? 's' : '') + '"><b>' + m.charAt(0) + '</b>' + os.map(function (o) { return '<i class="' + cl(o) + '" style="--c:var(' + C[o[1]] + ')"></i>'; }).join('') + '</button>';
+        if (tel) return '<button type="button" class="ob-m' + (now ? ' now' : '') + (e.mois === i + 1 ? ' sel' : '') + '" data-m="' + (i + 1) + '" aria-label="' + ML[i] + ', ' + os.length + ' démarche' + (os.length > 1 ? 's' : '') + '"><b>' + m + '</b>' + os.map(function (o) { return '<i class="' + cl(o) + '" style="--c:var(' + C[o[1]] + ')"></i>'; }).join('') + '</button>';
         return '<div class="ob-m' + (now ? ' now' : '') + '"><b>' + m + '</b>' + os.map(function (o) { return '<button type="button" class="ob-c ' + cl(o) + (sel === o[0] && e.sel ? ' on' : '') + '" style="--c:var(' + C[o[1]] + ')" data-o="' + o[0] + '" title="' + o[5] + ', ' + o[8] + '"><b>' + S[et(o)] + '\u00a0' + o[4] + '</b>' + (o[6] ? '<span class="mo">' + o[6] + '</span>' : '') + '</button>'; }).join('') + '</div>';
       }).join('');
-      var bas = '';
+      var bas = tel && !e.mois ? '<div class="ob-tm"><p>Touche un mois pour voir ses démarches.</p></div>' : '';
       if (tel && e.mois) { var om = L.filter(function (o) { return o[2] === e.an && o[3] === e.mois; }); bas = '<div class="ob-tm">' + (om.length ? om.map(function (o) { return ligne(o); }).join('') : '<p>Rien en ' + ML[e.mois - 1] + '.</p>') + '</div>'; }
       root.querySelector('[data-cal]').innerHTML = '<div class="ob-ch2">' + info(tel ? 'Calendrier' : 'Le calendrier de ' + e.an, NOTE_C) + seg + '</div><div class="ob-an">' + mois + '</div>' + bas +
-        (tel ? '' : '<div class="ob-cp"><div class="ob-leg"><span>● fait</span><span>▲ en retard</span><span>◇ à faire</span><span>○ prévu</span><span>? pas noté</span></div><div><button type="button" class="ob-lien">Mettre dans mon agenda</button></div></div>');
+        (tel ? '<button type="button" class="ob-lien">Mettre dans mon agenda</button>' : '<div class="ob-cp"><div class="ob-leg"><span>● fait</span><span>▲ en retard</span><span>◇ à faire</span><span>○ prévu</span><span>? pas noté</span></div><div><button type="button" class="ob-lien">Mettre dans mon agenda</button></div></div>');
       root.querySelector('[data-portes]').innerHTML = Object.keys(PORTES).map(function (k) { return '<button type="button" class="ob-l" data-porte="' + k + '"><span class="n">' + PORTES[k][0] + '<small>' + PORTES[k][1] + '</small></span><span class="fl">›</span></button>'; }).join('');
       var v = root.querySelector('.ob-voile'); v.classList.toggle('ouv', !!e.volet);
       v.firstElementChild.innerHTML = !e.volet ? '' : PORTES[e.volet] ? tete(PORTES[e.volet][0], '', true) + PORTES[e.volet][2]() : dossier(de(e.volet), e, true);
     }
     root.addEventListener('click', function (ev) {
       var b = ev.target.closest('button'); if (!b || b.hasAttribute('data-i')) return; var d = b.dataset;
-      if (d.o) { if (tel) e.volet = d.o; else e.sel = d.o; }
-      else if (d.an) { e.an = +d.an; e.mois = 0; }
-      else if (d.m) e.mois = e.mois === +d.m ? 0 : +d.m;
+      if (d.v) e.vue = d.v;
+      else if (d.o) { if (tel) e.volet = d.o; else e.sel = d.o; }
+      else if (d.an) { e.an = +d.an; e.mois = e.an === 2026 ? 12 : 0; }
+      else if (d.m) e.mois = +d.m;
       else if (d.porte) e.volet = d.porte;
       else if (d.fait) { e.f[d.fait] = d.fait === 'u26t3' ? 'cours' : 'fait'; if (d.fait === 'u26t3' && !tel) e.sel = 'u26t3'; else { e.sel = null; } if (d.fait !== 'u26t3') e.volet = null; }
       else if (d.annule) { delete e.f[d.annule]; e.sel = d.annule; }
