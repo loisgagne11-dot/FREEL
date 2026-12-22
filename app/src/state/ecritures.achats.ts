@@ -26,7 +26,7 @@ const faitsCourants = (): Faits => useFaits.getState().faits;
  * milliseconde — un import de plusieurs lignes — produiraient le même, et la
  * seconde dépense écraserait la première à la relecture.
  */
-function identifiantDepense(existantes: readonly Depense[]): string {
+export function identifiantDepense(existantes: readonly Depense[]): string {
   const connus = new Set(existantes.map((d) => d.id));
   let id = '';
   do {
@@ -209,7 +209,7 @@ export function rapprocherMouvement(mouvementId: string, ecritureId: string | nu
     echeances,
     mouvementsBancaires: actuel.mouvementsBancaires.map((m) =>
       (m.id === mouvementId
-        ? { ...m, rapprocheAvec: ecritureId, sansContrepartie: null, impot: null, ignoree: false } : m))
+        ? { ...m, rapprocheAvec: ecritureId, sansContrepartie: null, impot: null, ignoree: false, classement: null } : m))
   });
   return null;
 }
@@ -245,7 +245,7 @@ function classer(mouvementId: string, motif: MotifSansContrepartie | null, impot
     ...actuel,
     mouvementsBancaires: actuel.mouvementsBancaires.map((m) =>
       (m.id === mouvementId
-        ? { ...m, sansContrepartie: motif, impot, rapprocheAvec: null, ignoree: false } : m))
+        ? { ...m, sansContrepartie: motif, impot, rapprocheAvec: null, ignoree: false, classement: null } : m))
   });
 }
 
@@ -264,7 +264,7 @@ export function ignorerMouvement(mouvementId: string, ignoree: boolean): void {
     ...actuel,
     mouvementsBancaires: actuel.mouvementsBancaires.map((m) =>
       (m.id === mouvementId
-        ? { ...m, ignoree, rapprocheAvec: null, sansContrepartie: null, impot: null } : m))
+        ? { ...m, ignoree, rapprocheAvec: null, sansContrepartie: null, impot: null, classement: null } : m))
   });
 }
 

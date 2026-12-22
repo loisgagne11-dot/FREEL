@@ -863,7 +863,7 @@ Aucun calcul ne change ; des nombres déménagent, et un s'ajoute.
 | CA facturé, encaissé, à encaisser, résultat projeté ; graphe facturé / encaissé ; composition du mois ; dépendance client | Argent › Performance | Activité › Analyse, pour l'année choisie dans l'en-tête de l'onglet (tenu par un essai : l'année choisie, pas celle de l'horloge) |
 | « Tu peux te verser », part gardée, capacité de versement par mois | Argent › Performance | Trésorerie |
 | Frise de l'échéancier, reste à payer, périodes URSSAF | Argent › Échéancier | Obligations (refaite au lot 53 : frise, liste unique, dossiers) |
-| Opérations du relevé, opérations à rapprocher | Achats › Relevé | Trésorerie › Banque : « N opérations au relevé, toutes traitées » ou « · N à rapprocher », compté à l'affichage |
+| Opérations du relevé, opérations à rapprocher | Achats › Relevé | Trésorerie › Banque : « N opérations au relevé, toutes traitées » ou « · N lignes t’attendent » (« à rapprocher » avant le lot 84), compté à l'affichage |
 | Compteurs du rail | Argent, Activité | Factures (factures en retard, TVA à régulariser), Obligations (échéances, périodes à déclarer, livre incomplet), Trésorerie (seuils), Réglages (barème à vérifier) |
 
 ## Lot 51, les cinq mots (16/11) — des nombres renommés
@@ -1371,7 +1371,7 @@ l'élément va. Une ligne « ⬜ » n'est pas rangée : le lot n'est pas fini.
 | Compte d'une dépense | Achats › registre (colonne), détail | — | Le compte de l'opération qui la porte, sinon le sien (`compteDeDepense`) ; « — » quand non précisé |
 | Catégorie d'une dépense | Achats › registre (ligne grise sous le fournisseur), détail, formulaire | — | Une des neuf catégories du handoff, ou « non classée » (`null`) — **jamais « Autre »**, qui dirait qu'on a regardé. Aucun total n'en dépend ; `depensesParPoste` reste groupé par libellé et fournisseur |
 | Pièce par appareil photo | Achats › détail d'une dépense | « Déposer une pièce » seul | « Photographier la pièce » (`capture`) en plus ; le dépôt de fichier reste pour la galerie et les PDF |
-| Opérations du relevé par compte | Trésorerie › Relevé, filtre | — | Les tuiles « Opérations / Rapprochées / À trancher / Sans candidat » suivent le filtre |
+| Opérations du relevé par compte | Trésorerie › Relevé, filtre | — | Les tuiles « Opérations / Rapprochées / Classées seules / À toi de dire » suivent le filtre (les deux dernières depuis le lot 84) |
 
 ## Lot 40 — Pièces, comptes et archive d'une année (5/12)
 
@@ -1813,7 +1813,7 @@ Relevé sur le jeu d'essai au 15/12.
 | Charges du mois (flux) | 4 000 € dans le même cas | **2 000 €** | `arriveDuMois`, inchangé |
 | Débits à classer (flux mois par mois) | Tus : « Rien n'est sorti » sur un mois au relevé non classé | « 3 débits à classer, 406 € » en décembre au jeu d'essai, hors des totaux | `PartDuMois.aClasser`, sur `estATraiter` |
 | Impôt sur le revenu à mettre de côté | Un acompte prélevé sur le compte pro s'effaçait dès qu'un virement « pour l'impôt » existait la même année | Compté si le relevé pro le porte | `echeancesDuComptePro`, lu aussi par la part d'impôt |
-| À trancher, sans candidat (relevé) ; à rapprocher (Achats) | Un prélèvement était « sans candidat » | Il est « à trancher » | `candidatsPour` |
+| À trancher, sans candidat (relevé ; réunis en « À toi de dire » au lot 84) ; à rapprocher (Achats) | Un prélèvement était « sans candidat » | Il est « à trancher » | `candidatsPour` |
 
 Le solde du jeu d'essai ne bouge pas (34 695,02 €) ; son relevé passe de 11 à 42 lignes, et l'écart avec la banque vaut exactement les quatre débits qu'aucun fait ne porte (344,80 €).
 
@@ -1836,3 +1836,14 @@ Exemple : 3 000 € virés le 27/11 au jeu d'essai, dont 600 € pour l'impôt 2
 | Impôt mis de côté (flux du mois) | 0 € ou 3 000 € | **600 €** | `partsDuVirement` |
 | Impôt déjà mis de côté pour une année | Rangé par la date du virement | Rangé par **l'année choisie** | `virementsImpotDe` |
 | « Ton dû baisse de » (à la saisie) | Absent | Le dû sans la part, moins le dû avec elle | `baisseDuDu`, sur `etatPilote` |
+
+## Lot 84 — Les règles de classement et les repas (21/12)
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| Relevé : « À trancher » et « Sans candidat » | Deux tuiles pour une même attente | **« À toi de dire »** : toutes les lignes en attente ; la pastille de « Ton relevé » dit le même nombre | `estATraiter` |
+| Relevé : « Classées seules » | Absent | Les lignes rangées par FREEL et toujours rangées | `classeeSeule` |
+| Trésorerie, carte Banque | « N à rapprocher » | **« N lignes t'attendent »** : le même nombre, dit comme au Relevé | `estATraiter`, `lignesQuiAttendent` |
+| « N classée(s) seule(s) » (compte rendu d'import) | Absent | Parmi les lignes ajoutées par CET import | `classerLesSures` |
+| « même bénéficiaire que N virements déjà classés » | Absent | Même libellé réduit, classés en versement | `demandePour` |
+| Dû URSSAF après le prélèvement d'une période non déclarée | L'estimation restait au dû, le débit classé sortait du solde : compté deux fois | L'estimation s'éteint quand la ligne est confirmée | `payerCotisation` |

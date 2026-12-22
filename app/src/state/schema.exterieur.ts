@@ -8,6 +8,7 @@
  * l'entrée de 80 Ko ; le magasin le charge à la demande, comme les migrations.
  */
 import { estCategorieDepense } from '../domain/calculs/depenses.categories';
+import { regleLisible } from '../domain/calculs/banque.regles';
 import { partImpotTient } from '../domain/calculs/banque.virement';
 import { type DateISO, euros } from '../domain/types';
 import { MONTANT_MAX } from '../infra/bornes';
@@ -44,6 +45,7 @@ export function motifRefusExterieur(brut: unknown): string | null {
   return motifRefusFaits(brut) ?? motifRefusChampsDuSchema25(brut) ?? motifRefusChampsDuSchema26(brut)
     ?? motifRefusChampsDuSchema27(brut) ?? motifRefusChampsDuSchema28(brut) ?? motifRefusChampsDuSchema29(brut)
     ?? motifRefusMouvementsDuCompte(brut) ?? motifRefusChampsDuSchema31(brut) ?? motifRefusChampsDuSchema32(brut) ?? motifRefusPartImpot(brut)
+    ?? motifRefusRegles(brut)
     ?? motifRefusLiensDuSchema33(brut) ?? motifRefusTvaEnDedans(brut) ?? motifRefusCorrections(brut) ?? motifRefusZoneFeries(brut)
     ?? motifRefusValeurs(brut);
 }
@@ -185,6 +187,19 @@ function motifRefusPartImpot(brut: unknown): string | null {
     }
   }
   return null;
+}
+
+/**
+ * Les règles de classement (schéma 40). Une règle fabriquée rangerait seule des
+ * lignes à venir : c'est la seule donnée du dossier qui AGIT plus tard.
+ */
+function motifRefusRegles(brut: unknown): string | null {
+  if (!estObjet(brut)) return null;
+  const i = elements(brut['reglesClassement']).findIndex((r) => !regleLisible(r));
+  if (i !== -1) return `La règle de classement n° ${i + 1} est illisible : rien n’a été chargé.`;
+  const j = elements(brut['mouvementsBancaires']).findIndex((m) => estObjet(m)
+    && m['classement'] != null && !['seule', 'seule_payee', 'annulee'].includes(m['classement'] as string));
+  return j === -1 ? null : `Le classement de l’opération n° ${j + 1} est illisible : rien n’a été chargé.`;
 }
 
 /**

@@ -2248,3 +2248,12 @@ Notes pour le prochain contrôleur : la scène `tvaFixee` (et `declarerRefus`) t
 | Écran | Ce qui change à l'écran | Maquette |
 |---|---|---|
 | Trésorerie › Relevé, une ligne ; Analyse › Rémunération, détail d'un mois | « Versement à moi, impôt compris » et « Il comprend de l'impôt » ouvrent la part et l'année ; la ligne se lit « Pour toi 2 400 €, et 600 € d'impôt (revenus de 2026) » et se corrige. « Mis de côté pour l'impôt » est parti : c'est une part, qui peut être tout le virement | `mouvements.html`, 2 ; écarts voulus : « Ton dû baisse de » porte le montant calculé et non la part, la planche avait tort dès qu'un acompte est payé ; pas de case à cocher, le bouton qui ouvre dit la même chose |
+
+## 21/12 — Lot 84, le relevé classe ce qui est sûr
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Trésorerie › Relevé | « Ton relevé » en trois groupes : à toi de dire (une question, sa réponse d'un clic, le reste derrière « Autre chose »), classées seules (leurs signes, « Annuler »), déjà classées par toi, repliées. « Tes comptes » passe après | `mouvements.html`, 1 ; écarts voulus : une facture pas encore encaissée se demande (le livre des recettes se tient en ajout seul, « Annuler » n'y tiendrait pas) ; la règle porte le montant, un virement perso n'en pose jamais (sa part d'impôt change) |
+| Achats, saisie d'un achat | « Repas » : le ticket d'abord, le taux à lire, l'identification à écrire dessus. Une case retient l'achat qui revient | Sans maquette : champs existants |
+| Achats › Rapprochement | Un virement à soi ou une cotisation renvoie au relevé, au lieu de « Créer la dépense » | Sans maquette |
+| Réglages › Trésorerie & versements | « Tes règles de classement », à relire et effacer | Annoncé par `mouvements.html`, 1 |

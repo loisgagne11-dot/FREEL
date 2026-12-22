@@ -59,7 +59,7 @@ Légende : ✅ fait · ◐ partiel · ⬜ pas fait.
 | 38 | Les termes comptables, et le bénéfice avant ou après impôt | ✅ répondu le 21/12 au point d'étape sur l'audit, mot pour mot : « ok pour les termes sauf prelevement qui conotte de l'argent pour letat. est ce qu'on serait sur du bénéfice avant impot ? ou le benefice apres impot ? pour moi sur les graphs faut faire attention a ce qui est pris ou non en compte dans les depenses pour etre juste. je suis daccord sur le fait de ne pas avoir des onglets super long. peut etre utiliser du clic pour detailler, des graphs camembert ». Lu comme : les termes proposés le même jour sont adoptés — « trésorerie de sécurité » pour la réserve, « carnet de commandes » pour le carnet signé, « CFP » pour la formation professionnelle, « TVA due » pour la TVA à reverser —, sauf « prélèvement possible » : « Tu peux te verser » reste. À la question, la réponse donnée le 21/12 : le bénéfice se compte **avant impôt** (l'impôt sur le revenu est celui du foyer, pas une charge de l'entreprise) ; il vient en tête partout, l'après-impôt juste dessous, sur la même carte — réversible en échangeant les deux lignes si le propriétaire préfère (**inversé par la décision 39**). Chaque graphe dit ce que ses dépenses comptent (`docs/GLOSSAIRE.md`). Des onglets courts, le détail au clic, des anneaux pour les parts d'un tout : les lots suivants, après planche (l'Analyse en trois sections) | Lot 77 ; 78 et suivants |
 | 39 | Le bénéfice après impôt en tête | ✅ répondu le 21/12, mot pour mot : « Après impôt en tête », à la question « le bénéfice avant impôt reste-t-il en tête, ou on inverse ? ». Lu comme : le chiffre de tête — le grand nombre, le titre, le gras du rapport — est le bénéfice après impôt, celui de la maquette `analyse.html` ; l'avant-impôt suit, juste dessous ; le « par mois » suit l'après-impôt dont il est tiré. Sans impôt calculable, l'avant-impôt est le seul chiffre, et l'intitulé le nomme. Les tableaux (années de la Synthèse, lignes du rapport) et les équations (volet du bénéfice) gardent l'ordre du calcul, l'avant-impôt d'abord. Inverse sur ce point la lecture de la décision 38 | Lot 78 (#427) |
 | 40 | La liste de fin d'année | ✅ répondu le 21/12, mot pour mot : « Yes add the checklist » (transmis par la session précédente), à la proposition de l'état de reprise : une liste visible en décembre — versement PER avant le 31/12 ; une facture de décembre encaissée en janvier compte pour l'année suivante et touche la marge sous le plafond ; CFE réglée ; options de l'année suivante et leurs dates. Lu comme : chaque ligne s'appuie sur une règle sourcée et s'abstient quand un fait manque ; aucune maquette ne la dessine, donc planche au propriétaire avant le code — **acceptée par lui le 21/12, « Coder la carte »** | Lot 80 |
-| 41 | Classer chaque mouvement du compte, et dire vrai sur la trésorerie | ◐ défauts corrigés au lot 81 (#430) ; planche `mouvements.html` acceptée le 21/12, mot pour mot : « Construire la planche » ; demandé le 21/12, mot pour mot : « commentaire sur le graph remuneratino de l'analyse,j'ai le choix d'associer "mis de coté pour l'impot ou c'est un versement à moi (sous entendu, une forme de salaire que je me verse donc de l'argent pour moi). c'est pas bon, deja faudrait une allocation et rapprochement automatique de tout ça par rapport à mes provisions comme urssaf par exemple, identifier ou de demander de la faire une fois ce qui correspond a la RCpro, identifier ce qui ressemble a des depenses de restaurant où il faudra associer des photos, puis sur les versements que je me suis fait, je dois pouvoir dire que c'est un versement vers mon compte perso et une option qui dit que ce montant comprend le paiement d'impot (vu que je suis a l'iR je le paye via mon compte perso) et j'ai aussi des sorties à associer à des paiement de TVA. propose quelque chose d'intelligent pour gerer tout ça et afficher les bonnes valeurs sur l'etat de ma tresorerie. aussi, pour ce que je peux me verser ce mois-ci, ça doit repprésenter pour le mois en cours par rapport à une facture recue en retirant tout ce qu'il y a a mettre de coté par rapport à elle et sans prendre en compte les mois precedents. essaie de voir s'il y a d'autres coquilles ou inprecisions du genre et recolle tout ça augraph des depenses et rentrées mensuels. et je ne crois pas avoir un graph s curve qui me montre ce que j'ai prévu d'encaisser vs ce que j'ai vraiment encaissé ». Précisé dans la foulée, mot pour mot : « attention, combien je peux me verser ne correspond pas a la balance du mois mais à combien il y a d'argent à moi sur la facture que j'ai reçu ». Lu comme : **ta part sur chaque facture reçue** — le reçu, moins la TVA, les cotisations et l'impôt qu'elle ajoute au dû ; ni les dépenses du mois ni les versements déjà faits n'en sont retirés. **Passe avant l'Analyse en trois sections.** Une proposition est demandée : planche d'abord | Lots 81, 82 et suivants |
+| 41 | Classer chaque mouvement du compte, et dire vrai sur la trésorerie | ◐ défauts corrigés au lot 81 (#430), versement et impôt aux lots 82 et 83 (#433, #434), règles et repas au lot 84 (#435) ; planche `mouvements.html` acceptée le 21/12, mot pour mot : « Construire la planche » ; demandé le 21/12, mot pour mot : « commentaire sur le graph remuneratino de l'analyse,j'ai le choix d'associer "mis de coté pour l'impot ou c'est un versement à moi (sous entendu, une forme de salaire que je me verse donc de l'argent pour moi). c'est pas bon, deja faudrait une allocation et rapprochement automatique de tout ça par rapport à mes provisions comme urssaf par exemple, identifier ou de demander de la faire une fois ce qui correspond a la RCpro, identifier ce qui ressemble a des depenses de restaurant où il faudra associer des photos, puis sur les versements que je me suis fait, je dois pouvoir dire que c'est un versement vers mon compte perso et une option qui dit que ce montant comprend le paiement d'impot (vu que je suis a l'iR je le paye via mon compte perso) et j'ai aussi des sorties à associer à des paiement de TVA. propose quelque chose d'intelligent pour gerer tout ça et afficher les bonnes valeurs sur l'etat de ma tresorerie. aussi, pour ce que je peux me verser ce mois-ci, ça doit repprésenter pour le mois en cours par rapport à une facture recue en retirant tout ce qu'il y a a mettre de coté par rapport à elle et sans prendre en compte les mois precedents. essaie de voir s'il y a d'autres coquilles ou inprecisions du genre et recolle tout ça augraph des depenses et rentrées mensuels. et je ne crois pas avoir un graph s curve qui me montre ce que j'ai prévu d'encaisser vs ce que j'ai vraiment encaissé ». Précisé dans la foulée, mot pour mot : « attention, combien je peux me verser ne correspond pas a la balance du mois mais à combien il y a d'argent à moi sur la facture que j'ai reçu ». Lu comme : **ta part sur chaque facture reçue** — le reçu, moins la TVA, les cotisations et l'impôt qu'elle ajoute au dû ; ni les dépenses du mois ni les versements déjà faits n'en sont retirés. **Passe avant l'Analyse en trois sections.** Une proposition est demandée : planche d'abord | Lots 81, 82 et suivants |
 | 35 | Version banque de la Synthèse | ✅ demandée le 19/12 dans la conversation de l'audit de la Synthèse (dossier pour une banque) : « tu peux le faire toi-même ? », « mettre à jour mon appli directement ? ». Lu comme : coder la version banque d'après la maquette de l'audit, en PR à fusionner par le propriétaire (règle 6). Il demande aussi de s'inspirer d'une autre application de budget qu'il utilise : le panneau « Avant de l'envoyer » en reprend la liste « à traiter avant d'envoyer » ; le reste des idées est rangé dans l'audit, à dessiner avant tout code | Lot 72 |
 
 ## Dates officielles relevées (11/11/2026)
@@ -163,47 +163,39 @@ du compte avant tout nouveau changement de schéma, le reste avant l'ouverture.
 synchronisation en temps réel du lot 42 ; l'onglet « Compte pro & banque » du
 lot 43 (la banque passe sous Trésorerie au lot 51).
 
-### Lot 84 — Les règles de classement et les repas (décision 41, à faire)
+### Lot 85 — Les flux par nature (décision 41, repris par #431)
 
-#### État de reprise (21/12, nuit) — à lire en premier par la session qui reprend
+#### État de reprise (22/12, minuit) — à lire en premier par la session qui reprend
 
-**La pile, à fusionner dans l'ordre** : #428, #429, #430 (prêtes) ; #433
-(lot 82, brouillon : **attend la réponse du propriétaire** ci-dessous) ; #434
-(lot 83, contenu validé par le conseiller, brouillon : empilée sur #433, elle
-emporterait ses commits ; les deux sortent ensemble, CI vert, après la réponse
-et une relecture du conseiller). La liste de fin d'année (#429) ne sert qu'en décembre.
-Plus rien ne se pousse sur `-lot79`, `-lot80` ni `-lot81`.
+**La pile, à fusionner dans l'ordre** : #428, #429 et #430 sont fusionnées
+(22/12) ; #433 (lot 82), #434 (lot 83), #435 (lot 84) sont prêtes, relues par
+le conseiller ; puis #431 (l'Analyse) et #436 (le Pilote), chacune dans sa
+session. Plus rien ne se pousse sur `-lot79` à `-lot83`.
 
-**Question posée au propriétaire, sans réponse** : le Pilote écrit « Tu peux te
-verser jusqu'à 5 750 € ce mois-ci » juste au-dessus de « À toi sur la facture
-reçue » — deux montants pour le même mois. Proposé : « Tout ton compte permet
-jusqu'à 5 750 €, en gardant ta trésorerie de sécurité de 8 000 € »
-(`Pilote.heros.tsx`). Sa réponse se code sur `-lot82`, se reporte sur les
-branches au-dessus, et libère #433.
+**Question close le 22/12** : « Tu peux te verser jusqu'à… » au-dessus de « À toi
+sur la facture reçue ». Le propriétaire a validé, dans un autre fil, une planche
+du Pilote à un seul montant, mot pour mot : « ok je valide en l'etat. tu peux
+coder et implementer » (décision 43). #436 retire la phrase : rien à coder sur
+`-lot82`.
 
 **Reçu du propriétaire le 21/12** : « Construire la planche »
-(`mouvements.html`, telle que dessinée). La courbe du prévu se fait comme
-dessinée. La règle de TVA sur les repas se source au BOFiP, ou elle ne s'affiche
-pas. La planche ne montre que le bureau : lui montrer les captures à 390 px.
+(`mouvements.html`, telle que dessinée). Les captures du lot 84 lui ont été
+montrées, 390 px compris.
 
-**Où travailler** : `claude/orchestration-redesign-screens-0ee3sz-lot84`, tirée
-de la pointe de `-lot83` ; PR vers `main`, « à fusionner après #434 ».
+**Où travailler** : le prochain lot de cette pile part de la pointe de `-lot84`.
+Le schéma 41 est laissé à #431.
 
 **Reste, dans l'ordre :**
 
-0. **Lot 84 — les règles et les repas** (planche, 1). « Sûre » : deux signes, le
-   montant au centime ET la date de l'échéance ou une règle posée ; elle se
-   classe seule et s'annule d'un geste. Un seul signe : FREEL demande. Une règle
-   vient d'une réponse, jamais d'un libellé deviné ; elle se relit et s'efface
-   dans Réglages (cran de schéma). Les en-têtes de `banque.ts` et de
-   `Releve.tsx` disent encore « un candidat unique reste un candidat » : les
-   réécrire avec la nouvelle règle. Catégorie « Repas » et photo du ticket. Un
-   prélèvement URSSAF d'une période pas encore déclarée se traite ici.
-   **Lot 85 — le graphe des flux par nature**, avec « à classer » (planche, 4),
-   **et la courbe prévu / encaissé** en cumul, hors taxes (planche, 5).
-1. **L'Analyse en trois sections**, détail au clic, et le passage des parts
-   d'un tout en anneau (règle E12 à revoir) — **planche au propriétaire avant
-   tout code**.
+0. **Lot 85 : ne pas le coder ici.** Une autre session code l'Analyse en trois
+   onglets (#431, `claude/project-thread-1ckqj7`, posée sur `-lot84`), planche
+   validée par le propriétaire le 22/12 dans son fil. Elle porte le graphe des
+   entrées et sorties par nature, avec « à classer » et la balance du mois. « Prévu et
+   encaissé, en cumul » y a été retiré avec l'accord du propriétaire (« 1. OUI »,
+   le 22/12, selon le fil de #431) : le graphe du chiffre d'affaires a son choix
+   « Cumulé », l'attendu en pointillé après le mois en cours. La courbe de
+   `mouvements.html`, 5, est couverte par là : rien à construire.
+1. **L'Analyse en trois sections** : c'est #431, voir ci-dessus.
 2. ✅ **L'alerte de suite de numérotation** pour les factures émises ailleurs :
    rien ne manque, ligne fermée. Le livre compte la facture d'un autre logiciel
    dans la suite, signale les numéros absents et les doublons
@@ -230,7 +222,24 @@ stdout les fait toutes survivre — toujours un témoin sans mutation. Au 15
 décembre, la carte de la facture reçue est vide au jeu d'essai : les scènes de
 `capturer-app.mjs` (`essaiAu`) remontent au 30 novembre. Une part d'impôt sur un
 virement fait passer l'année au compte perso : le solde monte des acomptes que
-le relevé pro ne porte pas (`acomptesARattacher`).
+le relevé pro ne porte pas (`acomptesARattacher`). Deux builds en
+parallèle s'écrasent (`dist` est commun) : `capturer-app.mjs` se lance un à la
+fois. Une vue à `scene` se demande sans `--jeu`. Une ligne du relevé change de
+composant quand on y répond : un test la reprend par son libellé.
+
+### Lot 84, ce qui est fait (#435)
+
+| Ligne | État |
+|---|---|
+| **À l'import, une ligne sûre se classe seule** : montant au centime, et date de l'échéance à sept jours ou règle posée ; une seule écriture possible, une seule ligne qui y prétend. Les nouvelles lignes seulement. « Annuler » reprend le paiement que FREEL a écrit, jamais celui saisi à la main | ✅ testé |
+| **Le reste se demande** : compte perso, repas, assurance, cotisation. Achats pose la même question que le Relevé (`selecteurs.classement`) | ✅ testé |
+| **Une réponse devient une règle** (schéma 40), relue et effacée dans Réglages. Les achats la posent par une case, décochée ; un repas et un virement perso, jamais | ✅ testé |
+| **Le prélèvement URSSAF d'une période pas encore déclarée** : reconnu à sa date limite, déclaré et payé d'une réponse ; l'argent compte une fois | ✅ testé |
+| **« Repas » et la photo du ticket**. L'identification à écrire sur le ticket : BOI-TVA-DECLA-30-20-20-20, § 130 à 150 (19/01/2022). Aucun texte officiel trouvé sur le repas pris seul : rien ne s'affiche | ✅ testé |
+| Vingt et une mutations, toutes tuées ; captures relues, bureau et 390 px ; budgets : entrée 75,3 / 80 Ko, écran différé le plus lourd 39,3 / 40 Ko | ✅ |
+| `npm run verifier` vert, étape par étape (298 fichiers, 4 597 tests) | ✅ |
+| Vu et laissé : une facture pas encore encaissée se demande, elle ne s'encaisse pas seule (la planche ne tranchait pas) ; une dépense déjà saisie se propose aussi | ◻ |
+| Vu et laissé : une ligne déjà en attente avant ce lot ne se classe pas d'elle-même ; elle garde sa réponse d'un clic | ◻ |
 
 ### Lot 83 — Un virement perso qui comprend de l'impôt (21/12)
 
@@ -250,7 +259,7 @@ le relevé pro ne porte pas (`acomptesARattacher`).
 |---|---|
 | **« À toi sur la facture reçue »** au Pilote : le reçu TTC, moins le dû avec la facture, plus le dû sans elle. Le mois en cours seulement ; ni les dépenses ni les versements n'y entrent. Deux factures se comptent dans l'ordre de réception. Foyer incomplet : elle s'abstient | ✅ testé ; les nombres de la planche au centime |
 | Le compte ne suit pas : dit à côté, sans changer le chiffre, dès que le disponible est sous la part (et pas seulement sous zéro : un disponible de 1 000 € ne couvre pas 3 957 €) | ✅ testé |
-| **Question au propriétaire** : le héros écrit « Tu peux te verser jusqu'à 5 750 € ce mois-ci » juste au-dessus. Deux montants pour « ce mois-ci » : garder cette phrase, ou la reformuler ? | ◻ attend sa réponse |
+| **Question au propriétaire** : le héros écrit « Tu peux te verser jusqu'à 5 750 € ce mois-ci » juste au-dessus. Deux montants pour « ce mois-ci » : garder cette phrase, ou la reformuler ? | ✅ close le 22/12 : la planche validée (décision 43, #436) ne garde qu'un montant |
 
 ### Lot 81 — Un mouvement du compte ne compte qu'une fois (21/12)
 
