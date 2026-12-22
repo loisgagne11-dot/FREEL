@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useState } from 'react';
 import { adresseCourante, composantALaDemande, sousRouteSiEcran } from '../composantALaDemande';
 import { useFaits } from '../../state/store';
-import { estATraiter } from '../../domain/calculs/banque.etat';
+import { estATraiter, lignesQuiAttendent } from '../../domain/calculs/banque.etat';
 import type { DateISO } from '../../domain/types';
 import { Greet } from '../components/Greet';
 import { Sheet } from '../components/Sheet';
@@ -63,7 +63,7 @@ export function Tresorerie() {
     if (routeIci === 'annee') naviguerVers('activite', 'analyse');
   }, [routeIci, naviguerVers]);
   const operations = faits.mouvementsBancaires.length;
-  const aRapprocher = faits.mouvementsBancaires.filter(estATraiter).length;
+  const enAttente = faits.mouvementsBancaires.filter(estATraiter).length;
   const dernierReleve = faits.mouvementsBancaires.reduce<DateISO | null>(
     (d, m) => (d === null || m.date > d ? m.date : d), null
   );
@@ -82,7 +82,7 @@ export function Tresorerie() {
         </Suspense>
 
         {/* La banque, en bas, comme la maquette : où en est le relevé, et la
-            porte pour l'ouvrir. Le nombre d'opérations à rapprocher se lit sans
+            porte pour l'ouvrir. Le nombre de lignes en attente se lit sans
             démasquer : ce n'est pas un montant. */}
         <section className={`${tr.carte} ${tr.banque}`} aria-labelledby="titre-banque">
           <div className={tr.qui}>
@@ -93,7 +93,7 @@ export function Tresorerie() {
                 {operations === 0 || dernierReleve === null
                   ? 'Aucun relevé importé : ton solde reste celui que tu as saisi.'
                   : `Relevé du ${jourEtMoisLong(dernierReleve, dateDuJour())} · ${operations} opération${operations > 1 ? 's' : ''}`
-                    + (aRapprocher === 0 ? ', toutes traitées.' : ` · ${aRapprocher} à rapprocher`)}
+                    + (enAttente === 0 ? ', toutes traitées.' : ` · ${lignesQuiAttendent(enAttente)}`)}
               </small>
             </div>
           </div>

@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { type Mois, type Resolution, dateISO, euros } from '../domain/types';
 import { type Faits, type Recette, faitsVides } from './schema';
 import { capaciteParMois } from './selecteurs.performance';
-import { resultatParMoisEntier } from './selecteurs.analyse';
+import { coutReelDeDepense, resultatParMoisEntier } from './selecteurs.analyse';
+import { depensesMoyennesRecentes } from './selecteurs.argent';
 import { moyennesDeRemuneration } from '../domain/calculs/capaciteVersement.moyennes';
 import { chargerJeu } from '../test/jeu-d-essai';
 
@@ -156,6 +157,21 @@ describe('le versable et le bénéfice après impôt', () => {
     const parMois = lue(resultatParMoisEntier(f, '2026-01' as Mois, LE_15_DECEMBRE)).parMois;
     expect(capacite.valeur).not.toBeNull();
     expect(Math.abs((capacite.valeur ?? 0) - parMois)).toBeLessThan(0.02);
+  });
+
+  it('un mois à venir compte ses dépenses au coût réel, comme les mois passés', () => {
+    const jeu = chargerJeu();
+    // Une facture à échoir en décembre : sans rien d'attendu, le mois s'abstient.
+    const f: Faits = { ...jeu, recettes: [...jeu.recettes, recette({ emiseLe: dateISO('2026-10-10'), echeanceLe: dateISO('2026-12-10') })] };
+    const octobre = new Date('2026-10-15T10:00:00Z');
+    const m = '2026-10' as Mois;
+    const reel = depensesMoyennesRecentes(f, m, (d) => coutReelDeDepense(f, d).cout) ?? 0;
+    expect(reel).toBeLessThan(depensesMoyennesRecentes(f, m) ?? 0);
+    const futurs = capaciteParMois(f, octobre).slice(11).filter((c) => c.statut !== 'refuse');
+    expect(futurs.length).toBeGreaterThan(0);
+    const cfe = f.echeances.filter((e) => e.nature === 'cfe' && e.echeanceLe.startsWith('2026-12'))
+      .reduce((s, e) => s + (e.montantPaye ?? e.montant), 0);
+    for (const c of futurs) expect(lue(c).depenses).toBeCloseTo(reel + cfe, 2);
   });
 
   it('la CFE est retirée au mois de son échéance', () => {

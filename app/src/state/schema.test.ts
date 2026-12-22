@@ -1116,6 +1116,11 @@ describe('schéma 21 → 22 : plateforme agréée, option débits', () => {
 
 /** Schéma 23 : le motif « impot ». Une version antérieure le lirait comme un « autre » et provisionnerait l'impôt deux fois. */
 describe('schéma 22 → 23 : le motif « mis de côté pour l’impôt »', () => {
+  it('un compte de schéma 39 reçoit une liste de règles vide, et non `undefined` (schéma 40)', () => {
+    const { reglesClassement: _absente, ...avant } = faitsVides();
+    expect(completerFaits({ ...avant, version: 39 }).reglesClassement).toEqual([]);
+  });
+
   it('un motif « impot » devient une part d’impôt entière, à l’année de sa date (schéma 39)', () => {
     const mv = { id: 'm1', date: '2026-05-02', libelle: 'VIR DEMO', montant: -50, rapprocheAvec: null, sansContrepartie: 'impot' };
     expect(completerFaits({ version: 20, mouvementsBancaires: [mv] }).mouvementsBancaires[0])
