@@ -70,6 +70,17 @@ body { margin: 0; }
 .si-tel .si-l { min-height: 50px; font-size: 14.5px; } .si-tel .si-ch, .si-tel .si-pm { width: 132px; } .si-tel .si-tr td { height: 32px; } .si-tel .si-esc { margin-top: 2px; } .si-tel .si-et { grid-template-columns: 1fr; gap: 0; margin-top: 10px; border-radius: 12px; background: var(--tint-2); } .si-tel .si-et p { background: none; padding: 6px 12px; }
 .si-tel .si-fin { padding-top: 10px; } .si-vif { margin-left: auto; font-size: 17px; } .si-tel .si-lien { min-height: 44px; margin-bottom: -8px; }
 
+/* Une carte par simulateur, un filet entre l'entrée et la réponse */
+.si-carte { display: grid; padding: 24px 28px; } .si-calcul { grid-template-columns: 400px minmax(0, 1fr); } .si-rep2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+.si-carte > div { display: flex; flex-direction: column; min-width: 0; padding-right: 32px; } .si-carte > div + div { padding: 0 0 0 32px; border-left: 1px solid var(--line); }
+.si-tel .si-carte, .si-cas .si-carte { grid-template-columns: minmax(0, 1fr); padding: 16px; } .si-cas .si-carte { padding: 20px 24px; } .si-tel .si-carte > div, .si-cas .si-carte > div { padding: 0; } .si-tel .si-carte > div + div, .si-cas .si-carte > div + div { margin-top: 14px; padding-top: 14px; border: 0; border-top: 1px solid var(--line); }
+.si-rep2 .si-ti h2 { font-size: 16px; font-weight: 500; color: var(--muted); } .si-rep2 .si-verdict { margin: 8px 0 0 !important; font-size: 30px; line-height: 1.15; text-wrap: balance; } .si-tel .si-rep2 .si-verdict, .si-cas .si-rep2 .si-verdict { font-size: 25px; } .si-suite { margin-top: 10px !important; font-size: 15px; color: var(--muted); }
+.si-esc { margin: 12px 0 14px; } .si-esc .im { font-size: 16px; fill: var(--text); } .si-calcul .si-fin { margin-top: auto; }
+.si-s { padding-top: 8px; } .si-s + .si-s { margin-top: 18px; } .si-sh { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; font-size: 15px; font-weight: 500; } .si-sh small { display: block; font-weight: 400; font-size: 13px; color: var(--muted); } .si-sh > .mo { font-size: 18px; }
+.si-sb { position: relative; height: 13px; margin-top: 8px; border-radius: 99px; background: var(--tint-3); } .si-sb i { display: block; height: 100%; min-width: 13px; border-radius: 99px; } .si-sb u { position: absolute; top: -6px; bottom: -10px; width: 2.5px; margin-left: -1px; background: var(--text); }
+.si-s p { position: relative; height: 24px; margin-top: 13px; font-size: 14px; color: var(--muted); } .si-s p > span { position: absolute; white-space: nowrap; }  .si-s p .mo { color: var(--text); font-size: 14.5px; }
+.si-det { margin-top: 10px; } .si-det summary { display: inline-flex; align-items: center; min-height: 44px; list-style: none; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--green); } .si-det summary::-webkit-details-marker { display: none; } .si-det .si-l .mo { padding-right: 0; }
+
 </style>
 </head>
 <body>
@@ -142,65 +153,58 @@ const champ = (k, v, u = '€', nom = '') => `<label class="si-ch${v[k] !== DEPA
 const ligne = (n, s, d, c = '') => `<div class="si-l ${c}"><span>${n}${s ? `<small>${s}</small>` : ''}</span>${d}</div>`;
 const mo = (t, c = '') => `<span class="mo ${c}">${t}</span>`;
 
+/* Chaque nombre n'est écrit qu'une fois : le taux sur la marche, l'impôt dedans, le revenu dessous. */
 function escalier(v, r, large) {
-  const W = large ? 612 : 326, H = large ? 200 : 138, bas = 26, haut = 24, P = v.parts, n = SEUILS.findLastIndex(([s]) => r.rev > s * P);
-  const max = Math.max(r.rev * 1.14, 12000), x = (m) => m / max * W, tmax = Math.max(SEUILS[Math.max(n, 1)][1], .11), y = (t) => H - bas - (t / tmax) * (H - bas - haut);
-  let o = '', chemin = `M0 ${y(0)}`;
-  SEUILS.forEach(([s, t], i) => { if (i > Math.max(n, 0)) return; const a = x(s * P), b = x(Math.min(r.rev, (SEUILS[i + 1]?.[0] ?? Infinity) * P));
-    if (t) o += `<rect x="${a}" y="${y(t)}" width="${b - a}" height="${y(0) - y(t)}" fill="var(--c-impot)" opacity="${.12 + t * .7}"/>`;
-    chemin += `L${a} ${y(t)}L${b} ${y(t)}`; if (b - a > 30) o += `<text class="tx" x="${(a + b) / 2}" y="${y(t) - 8}" text-anchor="middle">${Math.round(t * 100)} %</text>`;
-    if (i && x(r.rev) - a > (large ? 60 : 44)) o += `<text x="${a}" y="${H - 6}" text-anchor="middle">${large ? e(s * P) : (s * P / 1000).toFixed(1).replace('.', ',')}</text>`; });
-  const f = x(r.rev);
-  o += `<path d="M0 ${y(0)}H${W}" stroke="var(--line-2)" stroke-width="1.5"/><path d="${chemin}L${f} ${y(0)}" fill="none" stroke="var(--c-impot)" stroke-width="3" stroke-linejoin="round"/>`
-    + `<text x="${W}" y="${H - 6}" text-anchor="end" style="fill:var(--text)">${large ? e(r.rev) : (r.rev / 1000).toFixed(1).replace('.', ',') + ' k€'}</text>`;
-  return `<svg class="si-esc" viewBox="0 0 ${W} ${H}" role="img" aria-label="Le revenu imposable de ${e(r.rev)} réparti dans les tranches ; la surface est l’impôt">${o}</svg>`;
+  const W = large ? 612 : 326, H = large ? 262 : 196, bas = 28, haut = 26, P = v.parts, n = Math.max(0, SEUILS.findLastIndex(([s]) => r.rev > s * P));
+  const max = Math.max(r.rev, 1), tmax = Math.max(SEUILS[n][1], .11), y = (t) => H - bas - (t / tmax) * (H - bas - haut);
+  const m = SEUILS.slice(0, n + 1).map(([s, t], i) => ({ t, p: Math.max(0, Math.min(r.rev, (SEUILS[i + 1]?.[0] ?? Infinity) * P) - s * P) }));
+  /* Une marche garde de quoi porter ses nombres ; le reste de la largeur se partage au prorata. */
+  const min = Math.min(large ? 92 : 80, W / m.length), libre = W - min * m.length; let x = 0, o = '', c = `M0 ${y(0)}`;
+  m.forEach(({ t, p }) => { const w = min + libre * p / max, k = x + w / 2, it = p * t, fin = y(0) - y(t);
+    if (t) o += `<rect x="${x}" y="${y(t)}" width="${w}" height="${fin}" fill="var(--c-impot)" opacity="${.1 + t * .55}"/><text class="im" x="${k}" y="${fin > 34 ? y(t) + fin / 2 + 6 : y(0) - 8}" text-anchor="middle">${e(it)}</text>`;
+    o += `<text class="tx" x="${k}" y="${y(t) - 9}" text-anchor="middle">${Math.round(t * 100)} %</text><text x="${k}" y="${H - 7}" text-anchor="middle">${e(p)}</text>`;
+    c += `L${x} ${y(t)}L${x + w} ${y(t)}`; x += w; });
+  return `<svg class="si-esc" viewBox="0 0 ${W} ${H}" role="img" aria-label="${m.map(({ t, p }) => `${Math.round(t * 100)} % sur ${e(p)} : ${e(p * t)}`).join(' ; ')}"><path d="M0 ${y(0)}H${W}" stroke="var(--line-2)" stroke-width="1.5"/>${o}<path d="${c}L${W} ${y(0)}" fill="none" stroke="var(--c-impot)" stroke-width="3" stroke-linejoin="round"/></svg>`;
 }
 function vueImpot(v, large) {
-  const r = calc(v), d0 = calc(DEPART), P = v.parts, delta = r.i.total - d0.i.total, mod = Object.keys(DEPART).some((k) => v[k] !== DEPART[k]);
-  const trs = SEUILS.map(([s, t], i) => { const h = (SEUILS[i + 1]?.[0] ?? Infinity) * P, p = Math.max(0, Math.min(r.rev, h) - s * P); return p > 0 ? `<tr><td><b>${Math.round(t * 100)} %</b><small>sur ${e(p)}</small></td><td>${mo(e(p * t))}</td></tr>` : ''; }).reverse().join('');
-  const adj = [['Quotient familial plafonné', r.i.plaf], ['Décote', -r.i.dec], ['Réductions d’impôt', -r.i.red], ['Crédits d’impôt', -v.cred]].filter(([, m]) => Math.abs(m) >= .5).map(([n, m]) => `<tr><td>${n}</td><td>${mo(sg(m))}</td></tr>`).join('');
-  const plus = (k, m) => calc({ ...v, [k]: v[k] + m }).i.total - r.i.total;
-  return `<div class="si-duo"><section class="e-card">${titre('Impôt sur le revenu 2026', 'Rempli avec tes données : ce que tu as encaissé, tes factures à recevoir et ton planning jusqu’au 31 décembre ; ton foyer vient de Réglages › Impôt. Change un montant pour essayer : rien n’est enregistré. Le PER se déduit dans la limite du plafond écrit sur ton avis d’impôt.', large ? '' : `<span class="mo si-vif">${e(r.i.total)}</span>`)}
-<div class="si-ls">${ligne('Chiffre d’affaires', v.ca === DEPART.ca ? large ? `encaissé ${e(72480)}<br>prévu d’ici fin décembre ${e(7200)}` : `dont ${e(7200)} prévus` : 'essai', champ('ca', v, '€', 'Chiffre d’affaires'))}
+  const r = calc(v), delta = r.i.total - calc(DEPART).i.total, mod = Object.keys(DEPART).some((k) => v[k] !== DEPART[k]);
+  const adj = [['Quotient familial plafonné', r.i.plaf], ['Décote', -r.i.dec], ['Réductions d’impôt', -r.i.red], ['Crédits d’impôt', -v.cred]].filter(([, m]) => Math.abs(m) >= .5).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).map(([n, m]) => ligne(n, '', mo(sg(m)))).join('');
+  const sous = mod && Math.abs(delta) >= .5 ? `<small class="${delta < 0 ? 'ok' : ''}">${sg(delta)} par rapport à tes données</small>` : Math.abs(r.act - r.i.total) >= 1 ? `<small>dont ${e(r.act)} dus à ton activité</small>` : '';
+  return `<section class="e-card si-carte si-calcul"><div>${titre('Ton revenu de 2026', 'Rempli avec tes données : ce que tu as encaissé, tes factures à recevoir et ton planning jusqu’au 31 décembre ; ton foyer vient de Réglages › Impôt. Change un montant pour essayer : rien n’est enregistré. Le PER se déduit dans la limite du plafond écrit sur ton avis d’impôt.')}
+<div class="si-ls">${ligne('Chiffre d’affaires', v.ca === DEPART.ca ? `dont ${e(7200)} prévus` : '', champ('ca', v, '€', 'Chiffre d’affaires'))}
 ${ligne('Abattement de 34 %', '', mo('−' + e(v.ca - r.micro)))}
 ${ligne('Autres revenus du foyer', 'salaire, loyers', champ('autres', v, '€', 'Autres revenus du foyer'))}
 ${ligne('Versements PER', '', champ('per', v, '€', 'Versements PER'))}
-<div class="si-plus${v.ouv ? ' ouv' : ''}">${ligne('Pensions versées', 'déduites', champ('pens', v, '€', 'Pensions versées'))}${ligne('Réductions d’impôt', '', champ('red', v, '€', 'Réductions d’impôt'))}${ligne('Crédits d’impôt', '', champ('cred', v, '€', 'Crédits d’impôt'))}</div>
-${ligne('Revenu imposable', '', mo(e(r.rev)), 'tot')}
-${ligne('Parts', v.seul ? 'seul' : 'en couple', `<span class="si-pm"><button type="button" data-p="-.5" aria-label="Une demi-part de moins">−</button>${mo(String(P).replace('.', ','))}<button type="button" data-p=".5" aria-label="Une demi-part de plus">+</button></span>`)}</div>
-${mod ? '<button class="si-lien" type="button" data-raz>↺ Revenir à tes données</button>' : `<button class="si-lien" type="button" data-plus>${v.ouv ? '− Moins' : '+ Pensions, réductions, crédits'}</button>`}</section>
-<section class="e-card">${titre('Dans les tranches', `En largeur, ton revenu ; en hauteur, le taux. La surface violette est ton impôt. Les seuils sont ceux d’une part, multipliés par ${String(P).replace('.', ',')}. Calcul au barème des revenus 2025, le dernier publié.`, `<span class="e-chip">barème 2025</span>`)}
-${escalier(v, r, large)}<table class="si-tr"><tbody>${trs}${adj}</tbody></table>
-<div class="si-fin"><span>Impôt du foyer 2026<small${mod && Math.abs(delta) >= .5 ? ` class="${delta < 0 ? 'ok' : ''}">${sg(delta)} par rapport à tes données` : `>dont ${e(r.act)} dus à ton activité`}</small></span><strong class="si-gros">${fr(r.i.total)}<i>€</i></strong></div>
-<div class="si-et"><p>1 000 € encaissés de plus ${mo(sg(plus('ca', 1000)))}</p><p>1 000 € de plus au PER ${mo(sg(plus('per', 1000)))}</p></div></section></div>`;
+<div class="si-plus${v.ouv ? ' ouv' : ''}">${ligne('Pensions versées', '', champ('pens', v, '€', 'Pensions versées'))}${ligne('Réductions d’impôt', '', champ('red', v, '€', 'Réductions d’impôt'))}${ligne('Crédits d’impôt', '', champ('cred', v, '€', 'Crédits d’impôt'))}</div>
+${ligne('Parts', v.seul ? 'seul' : 'en couple', `<span class="si-pm"><button type="button" data-p="-.5" aria-label="Une demi-part de moins">−</button>${mo(String(P(v)).replace('.', ','))}<button type="button" data-p=".5" aria-label="Une demi-part de plus">+</button></span>`)}
+${ligne('Imposable', '', mo(e(r.rev)), 'tot')}</div>
+${mod ? '<button class="si-lien" type="button" data-raz>Revenir à tes données</button>' : `<button class="si-lien" type="button" data-plus>${v.ouv ? 'Moins de lignes' : 'Pensions, réductions, crédits'}</button>`}</div>
+<div>${titre('Dans les tranches', `Sous chaque marche, la part de ton revenu ; dedans, l’impôt qu’elle coûte. Les seuils d’une part sont multipliés par ${String(P(v)).replace('.', ',')}. Calcul au barème des revenus 2025, le dernier publié.`)}
+${escalier(v, r, large)}${adj}<div class="si-fin"><span>Impôt du foyer${sous}</span><strong class="si-gros">${fr(r.i.total)}<i>€</i></strong></div></div></section>`;
 }
-const barre = (n, m, max, parts, s = '') => `<div class="si-b"><div><span>${n}</span>${mo(e(m))}</div><div class="si-bar">${parts.map(([c, p]) => `<i style="width:${p / max * 100}%;background:${c}"></i>`).join('')}</div>${s ? `<p>${s}</p>` : ''}</div>`;
+const P = (v) => v.parts;
+/* La même image pour « y as-tu droit » et « tes frais suffisent-ils » : une valeur, un seuil. */
+const seuil = (n, d, m, lim, texte, coul) => { const max = Math.max(m * 1.08, lim * 1.5), x = lim / max * 100;
+  return `<div class="si-s"><div class="si-sh"><span>${n}</span>${d}</div><div class="si-sb"><i style="width:${m / max * 100}%;background:${coul}"></i><u style="left:${x}%"></u></div><p><span style="left:${x}%;transform:translateX(-${x}%)">${texte}</span></p></div>`; };
+const reponse = (sujet, rep, note, suite, image, calcul = '') => `<section class="e-card si-carte si-rep2"><div>${titre(sujet, note)}<p class="si-verdict">${rep}</p>${suite ? `<p class="si-suite">${suite}</p>` : ''}</div><div>${image}${calcul ? `<details class="si-det"><summary>Le calcul</summary>${calcul}</details>` : ''}</div></section>`;
 function vueVl(v) {
-  const r = calc(v), ok = r.rfr <= r.plafond, gain = r.i.total - r.vl, max = Math.max(r.rfr, r.plafond) * 1.08, m2 = Math.max(r.i.total, r.vl, 1);
-  const [t, s] = !ok ? ['Non, tu n’y as pas droit.', `Ton foyer dépasse le plafond de ${e(r.rfr - r.plafond)}.`] : gain > 0 ? [`Oui, prends-le : ${e(gain)} de moins par an.`, 'À demander à l’Urssaf au plus tard le 30 septembre 2027.'] : ['Tu y as droit, mais ne le prends pas.', `Il te coûterait ${e(-gain)} de plus.`];
-  return `<div class="si-duo"><section class="e-card">${titre('Versement libératoire en 2028', 'Pour 2028, c’est le revenu fiscal de référence de 2026 qui compte : ton revenu imposable, versements PER rajoutés. Le plafond est le haut de la tranche à 11 %, par part, estimé au dernier barème publié. Pour 2027, la demande est close depuis le 30 septembre 2026.', `<span class="e-chip ${!ok ? 'late' : gain > 0 ? 'ok' : 'warn'}">${ok ? '✓ éligible' : '✕ pas éligible'}</span>`)}
-<p class="si-verdict">${t}</p><p>${s}</p>
-<div class="si-b"><div><span>Revenu de ton foyer, 2026</span>${mo(e(r.rfr))}</div><div class="si-bar"><i style="width:${r.rfr / max * 100}%;background:${ok ? 'var(--green)' : 'var(--red)'}"></i><u style="left:${r.plafond / max * 100}%"></u></div><div class="si-rep"><span>plafond <b class="mo">${e(r.plafond)}</b></span></div></div></section>
-<section class="e-card">${titre(ok ? 'L’impôt de ton foyer, dans les deux cas' : 'Ce qu’il aurait changé', 'Avec le versement libératoire, tu paies 2,2 % de ton chiffre d’affaires. Tes autres revenus restent imposés, au taux calculé avec ton activité : c’est la règle du taux effectif.')}
-${[[r.i.total, barre('Impôt au barème', r.i.total, m2, [['var(--c-impot)', Math.max(0, r.i.total)]])], [r.vl, barre('Avec le versement libératoire', r.vl, m2, [['var(--c-impot)', r.vlAutres], ['var(--c-urssaf)', r.vlAct]].sort((a, b) => b[1] - a[1]), [[r.vlAct, `${e(r.vlAct)} à l’Urssaf, 2,2 %`], [r.vlAutres, `${e(r.vlAutres)} sur tes autres revenus`]].filter(([m]) => m >= .5).sort((a, b) => b[0] - a[0]).map(([, l]) => l).join('<br>'))]].sort((a, b) => b[0] - a[0]).map(([, h]) => h).join('')}</section></div>`;
+  const r = calc(v), ok = r.rfr <= r.plafond, gain = r.i.total - r.vl;
+  const rep = !ok ? 'Non, ton foyer dépasse le plafond.' : gain > 0 ? `Oui, ${e(gain)} d’impôt en moins.` : `Non, tu paierais ${e(-gain)} de plus.`;
+  const suite = !ok ? '' : gain > 0 ? 'À demander à l’Urssaf au plus tard le 30 septembre 2027.' : 'Tu y as droit, mais ton revenu est trop bas pour y gagner.';
+  const cal = !ok ? '' : `<div class="si-ls">${[[r.i.total, ligne('Au barème', '', mo(e(r.i.total)))], [r.vl, ligne('Avec le versement libératoire', r.vlAutres >= .5 ? `${e(Math.max(r.vlAct, r.vlAutres))} ${r.vlAct > r.vlAutres ? 'à l’Urssaf' : 'sur tes autres revenus'}, ${e(Math.min(r.vlAct, r.vlAutres))} ${r.vlAct > r.vlAutres ? 'sur tes autres revenus' : 'à l’Urssaf'}` : '2,2 % de ton chiffre d’affaires', mo(e(r.vl)))]].sort((a, b) => b[0] - a[0]).map(([, h]) => h).join('')}</div>`;
+  return reponse('Le prendre en 2028 ?', rep, 'Pour 2028, c’est le revenu fiscal de référence de 2026 qui compte : ton revenu imposable, versements PER rajoutés. Le plafond est le haut de la tranche à 11 %, par part, estimé au dernier barème publié. Tes autres revenus restent imposés, au taux calculé avec ton activité. Pour 2027, la demande est close depuis le 30 septembre 2026.', suite,
+    seuil('Revenu de ton foyer en 2026', mo(e(r.rfr)), r.rfr, r.plafond, `plafond ${mo(e(r.plafond))}`, ok ? 'var(--green)' : 'var(--red)'), cal);
 }
 function vueReel() {
-  const frais = 1312, bas = 10842, ab = 27091, max = ab * 1.04;
-  return `<div class="si-duo"><section class="e-card">${titre('Déclarer tes frais réels en 2026', 'Au micro, l’abattement de 34 % remplace tes frais. Au réel, tu déduis tes vrais frais, mais tes cotisations changent aussi. Le choix pour 2026 reste ouvert jusqu’au 20 mai 2027. Calculé sans l’ACRE, finie en mars.', '<span class="e-chip">◇ estimation</span>')}
-<p class="si-verdict">Non, reste au micro.</p><p>Il te laisse ${e(4794)} de plus.</p>
-<div class="si-b"><div><span>Tes frais</span><label class="si-ch"><input inputmode="decimal" aria-label="Tes frais" value="${fr(frais)}" readonly><i>€</i></label></div><div class="si-bar"><i style="width:${frais / max * 100}%;background:var(--green)"></i><u style="left:${bas / max * 100}%"></u></div><div class="si-rep"><span>le réel gagne à partir de <b class="mo">${e(bas)}</b></span></div><p>5 achats payés, TVA récupérée déduite</p></div></section>
-<section class="e-card">${titre('Ce qui te reste sur 2026', 'Ton chiffre d’affaires prévu, moins tes frais et tout ce qui est prélevé. Les cotisations au réel viennent en partie d’un barème d’éditeur, pas encore d’un texte de l’Urssaf.')}
-${barre('Au micro', 46312, 46312, [['var(--green)', 46312]])}${barre('Au réel', 41518, 46312, [['var(--bar-soft)', 41518]])}
-<table class="si-tr" style="margin-top:18px"><tbody><tr><td><small>Prélevé</small></td><td><small>micro</small></td><td><small>réel</small></td></tr>
-${[['Cotisations', 20557, 24542], ['Impôt', 11285, 12095], ['CFE', 214, 214]].map(([n, a, b]) => `<tr><td>${n}</td><td>${mo(e(a))}</td><td>${mo(e(b))}</td></tr>`).join('')}</tbody></table></section></div>`;
+  return reponse('Les déclarer pour 2026 ?', `Non, le micro te laisse ≈ ${e(4794)} de plus.`, 'Au micro, l’abattement de 34 % remplace tes frais. Au réel, tu déduis tes vrais frais, mais tes cotisations changent aussi. Le choix pour 2026 reste ouvert jusqu’au 20 mai 2027. Calculé sans l’ACRE, finie en mars ; une partie des cotisations au réel vient d’un barème d’éditeur.', '',
+    seuil('Tes frais payés en 2026', `<label class="si-ch"><input aria-label="Tes frais" value="${fr(1312)}" readonly><i>€</i></label>`, 1312, 10842, `le réel gagne à partir de ${mo(e(10842))}`, 'var(--green)'),
+    `<table class="si-tr"><tbody><tr><td></td><td><small>micro</small></td><td><small>réel</small></td></tr>${[['Cotisations', 20557, 24542], ['Impôt', 11285, 12095]].map(([n, a, b]) => `<tr><td>${n}</td><td>${mo(e(a))}</td><td>${mo(e(b))}</td></tr>`).join('')}</tbody></table>`);
 }
 function vueCfe() {
   const lec = (t) => `<label class="si-ch"><input aria-label="${t[2]}" value="${t[0]}" readonly><i>${t[1]}</i></label>`;
-  return `<div class="si-duo"><section class="e-card">${titre('CFE 2026', 'La base minimum et le taux sont votés par ta commune : ils se recopient depuis ton avis, en ligne en novembre. Aucune règle nationale ne les donne.', '<span class="e-chip warn">à payer le 15 décembre</span>')}
-<div class="si-ls">${ligne('Base minimum', 'sur ton avis', lec(['1\u202f712', '€', 'Base minimum']))}${ligne('Première année imposée', 'base réduite de moitié', mo('−' + e(856)))}${ligne('Taux', 'sur ton avis', lec(['25', '%', 'Taux']))}</div>
-<div class="si-fin"><span>À payer</span><strong class="si-gros">214<i>€</i></strong></div></section>
-<section class="e-card">${titre('L’an prochain', 'La réduction de moitié ne vaut que la première année imposée. À base et taux inchangés ; ta commune peut les modifier.')}
-<p class="si-verdict">≈ ${e(428)} en 2027.</p><p>Ta base compte alors en entier.</p>${barre('2027', 428, 428, [['var(--c-cfe)', 428]])}${barre('2026', 214, 428, [['var(--c-cfe)', 214]])}</section></div>`;
+  const annee = (n, s, m, t) => `<div class="si-s"><div class="si-sh"><span>${n}<small>${s}</small></span>${mo(t)}</div><div class="si-sb"><i style="width:${m / 428 * 100}%;background:var(--c-cfe)"></i></div></div>`;
+  return `<section class="e-card si-carte si-calcul"><div>${titre('Sur ton avis', 'La base minimum et le taux sont votés par ta commune : ils se recopient depuis ton avis, en ligne en novembre. Aucune règle nationale ne les donne.')}<div class="si-ls">${ligne('Base minimum', '', lec(['1\u202f712', '€', 'Base minimum']))}${ligne('Taux', '', lec(['25', '%', 'Taux']))}</div></div>
+<div>${titre('Ce que tu paies', 'La réduction de moitié ne vaut que la première année imposée. 2027 est estimé à base et taux inchangés ; ta commune peut les modifier.')}${annee('2027', 'base entière', 428, `≈ ${e(428)}`)}${annee('2026', 'base réduite de moitié, première année', 214, e(214))}</div></section>`;
 }
 const VUES = [['impot', 'Impôt sur le revenu', 'Impôt'], ['vl', 'Versement libératoire', 'Libératoire'], ['reel', 'Frais réels'], ['cfe', 'CFE']];
 document.querySelectorAll('[data-sim]').forEach((racine) => {
