@@ -53,7 +53,7 @@ describe('l’écran Trésorerie', () => {
     expect(within(banque).getByRole('button', { name: 'Importer un relevé' })).toBeTruthy();
   });
 
-  it('compte les opérations à rapprocher, sans montant', () => {
+  it('compte les lignes qui t’attendent, dans les mots du Relevé, sans montant', () => {
     useFaits.setState({
       faits: {
         ...faitsVides(),
@@ -70,7 +70,7 @@ describe('l’écran Trésorerie', () => {
       }
     });
     render(<Tresorerie />);
-    expect(within(screen.getByRole('region', { name: 'Banque' })).getByText(/2 opérations · 1 à rapprocher/))
+    expect(within(screen.getByRole('region', { name: 'Banque' })).getByText(/2 opérations · 1 ligne t’attend/))
       .toBeTruthy();
   });
 
