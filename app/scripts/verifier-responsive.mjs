@@ -49,9 +49,9 @@ const ECRANS = [
   { hash: '#/activite', nom: 'activite' },
   // L'Analyse en trois onglets (lot 85) : chacun a son adresse, les deux
   // derniers arrivent à la demande.
-  { hash: '#/activite/analyse', nom: 'activite-analyse', attendre: 'h2:has-text("Bénéfice")' },
+  { hash: '#/activite/analyse', nom: 'activite-analyse', attendre: 'text=/Où vont tes|aucune part à répartir/' },
   { hash: '#/activite/analyse/versements', nom: 'analyse-versements', attendre: 'h2:has-text("Ce qui entre et ce qui sort")' },
-  { hash: '#/activite/analyse/journees', nom: 'analyse-journees', attendre: 'h2:has-text("Chiffre d’affaires")' },
+  { hash: '#/activite/analyse/journees', nom: 'analyse-journees', attendre: 'h2:has-text("en k€")' },
   // Le carnet de commandes (lot 48) : son onglet arrive à la demande, et sans
   // l'attendre on mesurait le « Chargement… » du planning.
   { hash: '#/activite/missions', nom: 'activite-missions', attendre: 'h2:has-text("Toutes les missions")' },
@@ -61,6 +61,9 @@ const ECRANS = [
   { hash: '#/obligations', nom: 'obligations' },
   { hash: '#/achats', nom: 'achats' },
   { hash: '#/simulateurs', nom: 'simulateurs' },
+  { hash: '#/simulateurs/liberatoire', nom: 'simulateurs-liberatoire' },
+  { hash: '#/simulateurs/frais-reels', nom: 'simulateurs-frais-reels' },
+  { hash: '#/simulateurs/cfe', nom: 'simulateurs-cfe' },
   { hash: '#/reglages', nom: 'reglages' },
   // Chaque section des Réglages arrive à la demande, APRÈS le titre de
   // l'écran : sans attendre son contenu, on mesurait un panneau vide. Seul

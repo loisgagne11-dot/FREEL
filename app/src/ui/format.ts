@@ -100,3 +100,6 @@ export function initiales(nom: string): string {
   if (mots.length === 1) return (mots[0] as string).slice(0, 2).toUpperCase();
   return `${(mots[0] as string)[0] ?? ''}${(mots[1] as string)[0] ?? ''}`.toUpperCase();
 }
+
+/** Au centime quand il y en a : « 214,00 € » n'apprend rien de plus que « 214 € ». */
+export const auCentime = (n: number): string => (Number.isInteger(n) ? eur(n) : eurExact(n));

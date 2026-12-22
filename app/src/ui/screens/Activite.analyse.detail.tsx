@@ -10,7 +10,7 @@ import {
 import type { Mois, Resolution } from '../../domain/types';
 import { Montant } from '../components/Montant';
 import { dateCourte, eur } from '../format';
-import {
+import { deMois,
   deMoisAMois, finDuMois, jourEtMoisLong, lireLeTaux, moisSeul, pourcent, surUneJournee, taux
 } from './Activite.analyse.lecture';
 import st from './Activite.analyse.module.css';
@@ -310,8 +310,7 @@ function DetailCfe(
             {c.regime.type === 'exonere-creation' && <>Exonérée&nbsp;: {annee} est ton année de création.</>}
             {c.regime.type === 'sous-le-seuil-de-cotisation-minimum' && <>Pas de cotisation minimum&nbsp;: ton chiffre d’affaires de référence est sous le seuil.</>}
             {c.due && <>◇ Pas encore d’avis pour {annee}&nbsp;: il arrive en novembre, payable au{' '}
-              {jourEtMoisLong(c.paiementLe, dateDuJour())}. Le bénéfice ne la compte pas tant qu’il n’est pas saisi
-              {c.regime.type === 'base-reduite-moitie' && ' — et sa base sera réduite de moitié, ta première année d’imposition'}.</>}
+              {jourEtMoisLong(c.paiementLe, dateDuJour())}. Le bénéfice ne la compte pas tant qu’il n’est pas saisi.</>}
           </p>
         )}
       <div className={st.pied}>
@@ -417,7 +416,7 @@ function DetailJournee() {
         </div>
       ))}
       <p className={st.indication}>
-        Au taux légal de {moisSeul(j.taux.mois)}&nbsp;: {lireLeTaux(j.taux)}.
+        Au taux légal {deMois(moisSeul(j.taux.mois))}&nbsp;: {lireLeTaux(j.taux)}.
         {j.tauxEnsuite !== null && <> Dès {moisSeul(j.tauxEnsuite.mois)}&nbsp;: {lireLeTaux(j.tauxEnsuite)}.</>}
         {' '}Les dépenses d’un mois ordinaire — <Montant>{eur(j.depenses)}</Montant> sur {j.journees.toLocaleString('fr-FR')}{' '}
         journées facturées, les douze derniers mois entiers — font <Montant>{eur(j.depensesParJour)}</Montant> par journée.
