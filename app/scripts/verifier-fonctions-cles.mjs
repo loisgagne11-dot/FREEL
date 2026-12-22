@@ -190,7 +190,7 @@ async function compteLu(page, base) {
   const t = await lire(page);
   const parts = {};
   for (const nom of ['À toi', 'Impôt', 'URSSAF', 'TVA', 'CFE']) parts[nom] = montant(t, nom) ?? 0;
-  const solde = Number(/([\d ]+) €\|relevé du/.exec(t)?.[1].replace(/ /g, '') ?? NaN);
+  const solde = Number(/([\d ]+) €\|(?:le [^|]*, )?relevé du/.exec(t)?.[1].replace(/ /g, '') ?? NaN);
   return { solde, ...parts, du: parts['Impôt'] + parts.URSSAF + parts.TVA + parts.CFE };
 }
 
@@ -260,7 +260,7 @@ try {
     Trésorerie: apres['À toi'],
     Pilote: montant(p, 'Disponible') ?? montantAvant(p, 'à toi, sur'),
     Analyse: montant(v, 'Disponible', 'À toi sur ton compte'),
-    Synthèse: montant(s, 'Disponible', 'À toi sur ton compte')
+    Synthèse: montant(s, 'Disponible', 'À toi sur ton compte', 'Trésorerie disponible')
   });
   accord('ce qui est provisionné', {
     Trésorerie: apres.du,
@@ -270,18 +270,19 @@ try {
   accord('le bénéfice après impôt', {
     Pilote: montant(p, 'Bénéfice après impôt'),
     Analyse: montant(a, 'Bénéfice après impôt', 'À toi, après impôt'),
-    Synthèse: montant(s, 'Bénéfice après impôt')
+    // Au tableau « année par année », c'est la troisième colonne de l'année en cours, à ce jour.
+    Synthèse: montant(s, 'Bénéfice après impôt') ?? nombre(/2026 au 15 décembre(?:\s+[\d ]+ €){2}\s+([\d ]+) €/.exec(s)?.[1])
   });
   accord('le chiffre d’affaires encaissé', {
     Pilote: montant(p, 'Chiffre d’affaires encaissé(?:, HT)?'),
     Analyse: montant(a, 'Chiffre d’affaires encaissé') ?? nombre(/Où vont tes ([\d ]+) €/.exec(a)?.[1]),
-    Synthèse: montant(s, 'CA fait à ce jour')
+    Synthèse: montant(s, 'CA fait à ce jour', 'Chiffre d’affaires encaissé en 2026, hors taxes')
   });
   accord('ce qui reste à encaisser', {
     // Un retard s'ajoute à l'attente : la page le dit alors sous « Payé », « reste X € ».
     Factures: nombre(/%, reste ([\d ]+) €/.exec(fa)?.[1]) ?? montant(fa, 'Tu attends le paiement'),
     Analyse: montant(v, 'À encaisser'),
-    Synthèse: montant(s, 'À encaisser')
+    Synthèse: montant(s, 'À encaisser') ?? montantAvant(s, 'à encaisser')
   });
 
   console.log('\n🧾 Factures');

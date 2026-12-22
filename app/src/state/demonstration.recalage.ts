@@ -145,8 +145,8 @@ export function recalerDemonstration(faits: Faits, aujourdhui: DateISO): Faits {
 
   // La CFE : son avis paraît en novembre, et l'activité sereine que montre le
   // jeu le saisit à réception. Sans elle, passé le 15 décembre, le Pilote
-  // annonçait à juste titre une CFE en retard. Montants fictifs : base réduite
-  // de moitié la première année d'imposition, entière ensuite.
+  // annonçait à juste titre une CFE en retard. Montants fictifs : la
+  // référence de la première année est plus basse, sa base aussi.
   const cfe: Echeance[] = [];
   const creation = Number((debut ?? aujourdhui).slice(0, 4));
   for (let annee = creation + 1; `${annee}-11-15` <= aujourdhui; annee += 1) {

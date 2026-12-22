@@ -275,7 +275,7 @@ export interface AllegementsDuFoyer {
  * — le sens prudent pour le cas qu'on rencontre : une provision trop haute
  * revient, une trop basse se paie de sa poche.
  */
-function brutPlafonne(
+export function brutPlafonne(
   revenu: number, parts: number, tranches: readonly TrancheIR[],
   situation: SituationDecote | null, plafond: number | null | undefined
 ): number {

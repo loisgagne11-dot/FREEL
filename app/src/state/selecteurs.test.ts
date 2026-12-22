@@ -801,8 +801,8 @@ describe('obligations de CFE', () => {
    *
    * Entreprise créée en 2025, aucune recette enregistrée : le chiffre de
    * référence est nul ou inconnu selon la lecture, et il serait tentant d'en
-   * conclure « rien à payer ». C'est faux — la base est réduite de moitié, pas
-   * supprimée. Le sujet doit donc apparaître, et dire pourquoi.
+   * conclure « rien à payer ». Un dossier neuf n'a souvent pas repris son
+   * passé : le sujet doit apparaître, et dire pourquoi.
    *
    * (Le cas « N−2 inexistant » lui-même se teste côté domaine, sur
    * `regimeCfe(…, null)` : ici les régimes de création l'absorbent avant que le
@@ -812,7 +812,7 @@ describe('obligations de CFE', () => {
     const sujets = aTraiter(faits({ entreprise: entreprise('2025-01-01') }), enOctobre);
     const cfe = sujets.find((s) => s.id.includes('cfe-paiement'));
     expect(cfe).toBeTruthy();
-    expect(cfe === undefined ? '' : formuler(cfe).contexte).toMatch(/réduite de moitié/);
+    expect(cfe === undefined ? '' : formuler(cfe).contexte).toMatch(/Première année d’imposition/);
   });
 
   // Au plus 5 000 € de recettes en N−2 : pas de cotisation minimum, donc rien

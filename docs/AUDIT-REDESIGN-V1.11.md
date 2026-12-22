@@ -2342,6 +2342,17 @@ Captures Calme et Nuit, 1 440 et 390 px, relues.
 
 Captures Calme et Nuit, 1 440 et 390 px, plus 820 px, relues.
 
+## 22/12 — Lot 94, Simulateurs, un à la fois
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Simulateurs | Quatre boutons sous le titre au lieu de quatre cartes empilées ; l'année à droite du titre, là où elle se choisit | `simulateurs-un-a-la-fois.html` (validée le 22/12) |
+| Impôt sur le revenu | À gauche le revenu, ligne à ligne ; à droite un escalier à l'échelle, l'impôt écrit sur sa marche, posé sur la barre « autres revenus / ton activité » | idem ; écart : une marche trop étroite dit son montant sous l'escalier |
+| Versement libératoire, frais réels | Une question, une réponse en une phrase, une barre et son seuil ; le calcul se déplie | idem ; écart : le libératoire dit quel revenu décide, et mène à lui |
+| CFE | Ce qui la fait à gauche, la multiplication à droite, puis l'an passé, l'avis et l'an prochain | idem ; écart : base et taux viennent de la commune du siège, demandés seulement s'ils ne sont pas publiés |
+
+Captures Calme, 1 440 et 390 px, relues, détails ouverts ; scènes : 30 novembre 2026, 10 février 2027, commune sans base publiée.
+
 ## 22/12 — Lot 95, la page Factures
 
 | Écran | Ce qui change à l'écran | Maquette |

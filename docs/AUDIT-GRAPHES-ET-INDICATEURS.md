@@ -1969,6 +1969,24 @@ Relevé sur le jeu d'essai au 15/12.
 | Troisième prélèvement du solde 2026 | 26 novembre | **25 novembre** | `soldeImpot.ts` |
 | Nombre de pièces à jour, à ajouter | Sur la porte fermée | Parti : les pièces se voient, chacune avec son état | `lirePiece` |
 
+## Lot 94 — Simulateurs, un à la fois (22/12)
+
+Relevé sur le jeu d'essai au 30/11/2026 (siège à Paris pour la CFE).
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| Chiffre d'affaires de l'année | L'encaissé seul | 79 680 €, dont 7 200 € prévus | `revenuDeLAnnee`, la projection de la provision d'impôt |
+| Impôt du foyer | Celui de l'activité seule | 11 285 € | `detailImpotFoyer`, contrôlé contre `impotDuFoyer` |
+| Impôt de chaque tranche | Tableau, personne seule seulement | Sur sa marche : 3 955 € à 11 %, 7 329 € à 30 % | idem |
+| Taux moyen | Absent | 13,5 % | idem |
+| CA avant la tranche du dessus | Absent | 129 644 € ; le plafond du micro arrive avant, dans 3 920 € | `caAvantTrancheSuivante`, `plafondMicro` |
+| Revenu du foyer et plafond du libératoire | Le plafond seul | 83 589 € pour 59 158 € | `detailImpotFoyer`, `plafondRfrVersementLiberatoire` |
+| Impôt du foyer, avec et sans libératoire | L'activité seule, autres revenus oubliés | 5 938 € et 11 285 € | `comparerRegimes` |
+| Micro et réel : ce qui reste, seuil | Refusé sous l'ACRE | 4 794 € de plus au micro ; le réel gagne à 10 842 € de frais | `comparerMicroEtReel` |
+| CFE de l'année | Après recopie de l'avis | ≈ 77 € : 421 € × 17,83 %, plus 3 % de gestion | `estimerCfe`, `montantCfe` |
+| Chiffre d'affaires de référence de la CFE | N−2 tel quel | 36 800 € : 27 600 € en 9 mois, ramenés à 12 | `caDeReferenceCfe` |
+| CFE de l'an passé, de l'avis, de l'an prochain | L'avis | 0 €, 214 €, ≈ 79 € | `estimerCfe`, les échéances |
+
 ## Lot 95 — La page Factures en trois parties (22/12)
 
 Relevé sur le jeu d'essai au 15/12, année 2026.

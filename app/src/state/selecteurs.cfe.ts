@@ -26,6 +26,41 @@ import { type DateISO, type Euros, euros } from '../domain/types';
 import type { Faits } from './schema';
 import { caEncaisseAnnee, moisCourant } from './selecteurs';
 
+/** Le chiffre d'affaires qui situe la base minimum d'une année. */
+export interface ReferenceCfe {
+  /** Ramené à douze mois. */
+  readonly ca: Euros;
+  readonly annee: number;
+  /** Tel qu'encaissé, sur `mois` mois. */
+  readonly encaisse: Euros;
+  readonly mois: number;
+}
+
+/**
+ * La référence de la CFE d'une année : le chiffre d'affaires de N−2, ou de N−1
+ * pour une création en N−1, ramené à douze mois (impots.gouv.fr, « je suis
+ * micro-entrepreneur, suis-je redevable de la CFE ? », relevé le 22/12/2026).
+ *
+ * Trois écrans lisaient N−2 tel quel. Contre-exemple : 3 900 € encaissés de
+ * juillet à décembre font 7 800 € sur douze mois — la CFE est due, et ils
+ * concluaient « rien à payer ».
+ *
+ * `null` sans date de début ; et pour une création en N−1 sans aucune recette
+ * saisie : un dossier qui commence n'a souvent pas repris son passé, et zéro y
+ * dispenserait à tort.
+ */
+export function caDeReferenceCfe(faits: Faits, annee: number): ReferenceCfe | null {
+  const debut = faits.entreprise.debutActivite;
+  if (debut === null) return null;
+  const creation = Number(debut.slice(0, 4));
+  if (creation >= annee) return null;
+  const reference = creation === annee - 1 ? annee - 1 : annee - 2;
+  const encaisse = caEncaisseAnnee(faits, reference);
+  if (reference === annee - 1 && encaisse <= 0) return null;
+  const mois = creation === reference ? 13 - Number(debut.slice(5, 7)) : 12;
+  return { ca: euros(encaisse * 12 / mois), annee: reference, encaisse, mois };
+}
+
 export interface CfeAuDouzieme {
   readonly montant: Euros;
   /** Le jour où elle se paie : le 15 décembre, reporté au jour ouvré. */
@@ -39,14 +74,14 @@ export interface CfeAuDouzieme {
 /**
  * La CFE est due cette année, son avis n'est pas saisi, et l'an passé n'en
  * donne aucun : rien ne se met de côté, et l'écran doit le dire au lieu de
- * « rien à garder » — la deuxième année d'activité, elle est due (base réduite).
+ * « rien à garder » — la deuxième année d'activité, elle est due.
  */
 export function cfeDueSansReference(faits: Faits, maintenant: Date = new Date()): boolean {
   const annee = Number(moisCourant(maintenant).slice(0, 4));
   const cfe = faits.echeances.filter((e) => e.nature === 'cfe');
   if (cfe.some((e) => e.echeanceLe.startsWith(String(annee)))) return false;
   const debut = faits.entreprise.debutActivite;
-  const caReference = debut !== null && Number(debut.slice(0, 4)) <= annee - 2 ? caEncaisseAnnee(faits, annee - 2) : null;
+  const caReference = caDeReferenceCfe(faits, annee)?.ca ?? null;
   return cfeDue(regimeCfe(debut, annee, caReference)) && cfeAuDouzieme(faits, maintenant) === null;
 }
 
@@ -57,7 +92,7 @@ export function cfeAuDouzieme(faits: Faits, maintenant: Date = new Date()): CfeA
   const cfe = faits.echeances.filter((e) => e.nature === 'cfe');
   if (cfe.some((e) => e.echeanceLe.startsWith(String(annee)))) return null;
   const debut = faits.entreprise.debutActivite;
-  const caReference = debut !== null && Number(debut.slice(0, 4)) <= annee - 2 ? caEncaisseAnnee(faits, annee - 2) : null;
+  const caReference = caDeReferenceCfe(faits, annee)?.ca ?? null;
   if (regimeCfe(debut, annee, caReference).type === 'exonere-creation') return null;
   const reference = cfe
     .filter((e) => e.echeanceLe.startsWith(String(annee - 1)))

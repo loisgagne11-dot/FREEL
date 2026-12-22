@@ -154,7 +154,7 @@ describe('la navigation du lot 51', () => {
 
   it('#/simulateurs porte l’année dans son en-tête, et rien d’autre', async () => {
     await ouvrir('#/simulateurs');
-    expect(await screen.findAllByRole('combobox', { name: 'Année' })).toHaveLength(1);
+    expect(await screen.findAllByRole('group', { name: 'Année' })).toHaveLength(1);
     expect(screen.queryByRole('button', { name: 'Mois précédent' })).toBeNull();
   });
 
@@ -188,7 +188,7 @@ describe('la navigation du lot 51', () => {
 
     // Changer d'année garde le mois : juin 2026 → juin 2025, pas décembre.
     await allerA('#/simulateurs');
-    fireEvent.change(await screen.findByRole('combobox', { name: 'Année' }), { target: { value: '2025' } });
+    fireEvent.click(await screen.findByRole('button', { name: 'Année précédente' }));
     await allerA('#/achats');
     expect(await screen.findByText(/Dépenses · juin 2025/)).toBeTruthy();
   });
