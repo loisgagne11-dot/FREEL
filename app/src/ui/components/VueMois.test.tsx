@@ -1,12 +1,12 @@
 /** @vitest-environment jsdom */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { cleanup, render, screen } from '@testing-library/react';
 import { dateISO, euros, mois } from '../../domain/types';
-import type { Ajustements, Creneau } from '../../domain/calculs/planning';
+import type { Ajustements } from '../../domain/calculs/planning';
 import { type Faits, faitsVides } from '../../state/schema';
 import { planningDuMois } from '../../state/selecteurs.activite';
+import { lireLePlanning } from './planning.lecture';
 import { VueMois } from './VueMois';
 
 afterEach(() => { cleanup(); vi.useRealTimers(); });
@@ -24,9 +24,7 @@ const D = (s: string) => dateISO(s);
  * créneaux changeait : il vérifierait le fixture, pas la chaîne. Ici le
  * composant reçoit exactement ce que l'écran lui donne.
  */
-function planning(faits: Partial<Faits> = {}) {
-  return planningDuMois({ ...faitsVides(), ...faits } as Faits, mois('2026-06'));
-}
+const complets = (f: Partial<Faits>): Faits => ({ ...faitsVides(), ...f }) as Faits;
 
 const missionDe = (o: {
   nom: string; couleur?: string; parJour: Record<string, number>;
@@ -47,382 +45,149 @@ const missionDe = (o: {
 
 const rendre = (
   faits: Partial<Faits> = {},
-  onBasculer: (d: string, m: string, e: string, c: Creneau) => void = () => { /* ailleurs */ }
+  o: { mois?: string; choisis?: string[]; aTrancher?: string[]; etroit?: boolean } = {}
 ) => render(
   <VueMois
-    planning={planning(faits)}
+    planning={planningDuMois(complets(faits), mois(o.mois ?? '2026-06'))}
     libellePeriode="juin 2026"
     aujourdhui={D('2026-06-10')}
-    onBasculer={onBasculer}
+    lecture={lireLePlanning(complets(faits))}
+    choisis={new Set(o.choisis ?? [])}
+    aTrancher={new Set(o.aTrancher ?? [])}
+    etroit={o.etroit ?? false}
   />
 );
 
-/* ─────────────────────────────────────────────────────────────────────────
-   La grille
-   ───────────────────────────────────────────────────────────────────────── */
+const jour = (nom: RegExp): HTMLElement => screen.getByRole('button', { name: nom });
+const semaines = (c: HTMLElement): HTMLElement[] => [...c.querySelectorAll<HTMLElement>('[class*="semaine"]')];
+/** Les barres peintes d'une semaine : début et largeur, en demi-journées. */
+const barres = (s: HTMLElement | undefined) =>
+  [...(s?.querySelectorAll<HTMLElement>('[class*="barre_"]') ?? [])].map((b) => ({
+    texte: b.textContent,
+    debut: Math.round(Number(/([\d.]+)%/u.exec(b.style.left)?.[1]) * 0.14),
+    demis: Math.round(Number(/([\d.]+)%/u.exec(b.style.width)?.[1]) * 0.14),
+    rang: b.style.getPropertyValue('--rang')
+  }));
+const TOUS_LES_JOURS = { lun: 1, mar: 1, mer: 1, jeu: 1, ven: 1 };
 
 describe('la grille du mois', () => {
-  /* « Au planning » (lot 75) : le mois en cours porte aussi ses jours à venir. */
-  it('dit le total du mois « au planning », pas « travaillé »', () => {
+  /** On choisit un JOUR : deux boutons par case doublaient les arrêts de clavier. */
+  it('donne un seul bouton à chacun des trente jours de juin', () => {
     rendre();
-    expect(screen.getByText('Au planning ce mois')).toBeTruthy();
-    expect(screen.queryByText(/Travaillé ce mois/u)).toBeNull();
+    expect(screen.getAllByRole('button')).toHaveLength(30);
   });
 
   /**
-   * Juin 2026 compte 30 jours, et chacun porte DEUX moitiés : 60 cases. Un mois
-   * dessiné avec une case par jour ne saurait pas montrer une demi-journée —
-   * c'est le défaut que le schéma 14 est venu corriger.
-   */
-  it('donne deux moitiés à chacun des trente jours de juin', () => {
-    rendre();
-    expect(screen.getAllByRole('button')).toHaveLength(60);
-  });
-
-  /**
-   * LE DÉCALAGE DU 1ᵉʳ.
-   *
-   * Le 1ᵉʳ juin 2026 est un LUNDI : la grille commence sans case vide. Un
-   * décalage calculé sur un dimanche à zéro ferait glisser le mois entier d'un
-   * jour, et chaque journée tomberait sur le mauvais jour de semaine.
+   * LE DÉCALAGE DU 1ᵉʳ. Juin 2026 commence un lundi, juillet un mercredi. Un
+   * décalage calculé sur un dimanche à zéro ferait glisser le mois d'un jour.
    */
   it('aligne le premier jour sur son jour de semaine', () => {
-    const { container } = rendre();
-    // Juin 2026 commence un lundi : aucune case hors mois avant lui.
-    expect(container.querySelectorAll('[class*="horsMois"]')).toHaveLength(0);
+    const vides = (c: HTMLElement) =>
+      [...(semaines(c)[0]?.children ?? [])].findIndex((e) => e.tagName === 'BUTTON');
+    expect(vides(rendre().container)).toBe(0);
+    cleanup();
+    expect(vides(rendre({}, { mois: '2026-07' }).container)).toBe(2);
   });
 
-  it('décale le premier jour d’un mois qui ne commence pas un lundi', () => {
-    // Juillet 2026 commence un MERCREDI : deux cases vides devant.
-    const { container } = render(
-      <VueMois
-        planning={planningDuMois(faitsVides(), mois('2026-07'))}
-        libellePeriode="juillet 2026"
-        aujourdhui={D('2026-07-01')}
-        onBasculer={() => { /* ailleurs */ }}
-      />
-    );
-    expect(container.querySelectorAll('[class*="horsMois"]')).toHaveLength(2);
+  it('écrit le total de chaque semaine, et rien quand elle est vide', () => {
+    const { container } = rendre({
+      missions: [missionDe({ nom: 'Studio Démo', parJour: { lun: 1, mar: 0.5 }, ajustements: { '2026-06-15': { quotite: 0 }, '2026-06-16': { quotite: 0 } } })]
+    });
+    const totaux = semaines(container).map((s) => s.querySelector('[class*="total"]')?.textContent.replace(/\s/gu, ' '));
+    expect(totaux).toEqual(['1,5 j', '1,5 j', '', '1,5 j', '1,5 j']);
+  });
+
+  it('dit quels jours sont choisis', () => {
+    rendre({}, { choisis: ['2026-06-03'] });
+    expect(jour(/^mercredi 3 juin/u).getAttribute('aria-pressed')).toBe('true');
+    expect(jour(/^jeudi 4 juin/u).getAttribute('aria-pressed')).toBe('false');
   });
 });
 
-/* ─────────────────────────────────────────────────────────────────────────
-   Ce que chaque case dit
-   ───────────────────────────────────────────────────────────────────────── */
-
-describe('ce que chaque moitié porte', () => {
-  /**
-   * LES INITIALES SONT UNE ABRÉVIATION, LE NOM ACCESSIBLE EST LA DONNÉE.
-   *
-   * Une case de mois fait soixante pixels : « Brasserie Vent d'Ouest » y serait
-   * tronqué à « Brass… », ce qui ne distingue plus deux clients. Un lecteur
-   * d'écran, lui, n'a pas de contrainte de largeur — lui servir « BV » serait
-   * lui servir moins que ce que l'œil reçoit.
-   */
-  it('abrège à l’écran et nomme en entier pour la lecture', () => {
-    rendre({ missions: [missionDe({ nom: 'Brasserie Vent', parJour: { lun: 1 } })] });
-
-    const case1 = screen.getByRole('button', { name: /^1 juin 2026, matin, Brasserie Vent/ });
-    expect(case1.textContent).toContain('BV');
-    expect(case1.textContent).not.toContain('Brasserie Vent d');
+describe('les barres', () => {
+  /** Le nom d'un client répété sur dix demi-journées noyait la semaine. */
+  it('réunit une semaine chez un même client en une seule barre, nommée une fois', () => {
+    const { container } = rendre({ missions: [missionDe({ nom: 'Studio Démo', parJour: TOUS_LES_JOURS })] });
+    expect(barres(semaines(container)[0])).toEqual([{ texte: 'Studio Démo', debut: 0, demis: 10, rang: '0' }]);
   });
 
-  /** Un nom d'un seul mot donne ses deux premières lettres, jamais une seule :
-      « K » solitaire serait ambigu dès le deuxième client en K. */
-  it('prend deux lettres même sur un nom d’un seul mot', () => {
-    rendre({ missions: [missionDe({ nom: 'Kessler', parJour: { lun: 1 } })] });
-    expect(screen.getByRole('button', { name: /^1 juin 2026, matin, Kessler/ }).textContent)
-      .toContain('KE');
+  /** Le 10 juin est aujourd'hui : ce qui suit est prévu, pas travaillé. */
+  it('coupe la barre entre ce qui est fait et ce qui vient', () => {
+    const { container } = rendre({ missions: [missionDe({ nom: 'Studio Démo', parJour: TOUS_LES_JOURS })] });
+    const semaine = semaines(container)[1];
+    expect(barres(semaine).map((b) => [b.debut, b.demis])).toEqual([[0, 6], [6, 4]]);
+    const [fait, prevu] = [...(semaine?.querySelectorAll<HTMLElement>('[class*="barre_"]') ?? [])];
+    expect(prevu?.style.background).not.toBe(fait?.style.background);
   });
 
   /**
-   * Une demi-journée d'APRÈS-MIDI remplit la seconde moitié et laisse la
-   * première vide — le cas qu'aucune convention ne sait rendre.
+   * La question de Loïs le 22/12 : deux missions la même semaine, et le matin
+   * et l'après-midi d'une même journée. Une ligne chacune, chacune de son côté.
    */
-  it('place une demi-journée d’après-midi sur la bonne moitié', () => {
-    rendre({
-      missions: [missionDe({
-        nom: 'Studio Démo',
-        parJour: { lun: 1 },
-        ajustements: { '2026-06-01': { quotite: 0.5, creneaux: ['apresMidi'] } }
-      })]
-    });
-
-    expect(screen.getByRole('button', { name: /^1 juin 2026, matin, libre/ })).toBeTruthy();
-    expect(screen.getByRole('button', { name: /^1 juin 2026, après-midi, Studio Démo/ }))
-      .toBeTruthy();
-  });
-
-  /**
-   * LE LIEU EST UN FAIT. Sur un créneau seulement RÉPARTI — la position n'a pas
-   * été saisie — il n'y en a pas, et en dessiner un serait l'inventer.
-   */
-  it('ne montre le lieu que sur une position saisie', () => {
-    rendre({
-      missions: [missionDe({
-        nom: 'Sur Site',
-        parJour: { lun: 1 },
-        ajustements: {
-          '2026-06-01': { quotite: 1, creneaux: ['matin', 'apresMidi'], lieu: 'sur_site' }
-        }
-      })]
-    });
-
-    const saisi = screen.getByRole('button', { name: /^1 juin 2026, matin, Sur Site/ });
-    const reparti = screen.getByRole('button', { name: /^8 juin 2026, matin, Sur Site/ });
-    expect(saisi.textContent).toContain('▤');
-    expect(reparti.textContent).not.toContain('▤');
-  });
-
-  /**
-   * LE CAS QUE LE PRÉCÉDENT NE COUVRE PAS : un lieu POSÉ, mais sans créneau.
-   *
-   * La journée porte bien un lieu ; sa position, elle, reste inconnue, et les
-   * deux moitiés sont réparties par convention. Dessiner le pictogramme sur la
-   * matinée affirmerait qu'elle s'est passée à domicile — ce que personne n'a
-   * saisi. Sans ce test, retirer la garde ne faisait rien échouer.
-   */
-  it('ne montre pas le lieu d’une journée dont la position est inconnue', () => {
-    rendre({
-      missions: [missionDe({
-        nom: 'Sans Position',
-        parJour: { lun: 1 },
-        ajustements: { '2026-06-01': { quotite: 1, lieu: 'sur_site' } }
-      })]
-    });
-
-    expect(screen.getByRole('button', { name: /^1 juin 2026, matin, Sans Position/ }).textContent)
-      .not.toContain('▤');
-  });
-
-  /** Le congé porte sa lettre, et la légende la donne — sans elle, « C » n'est
-      qu'un caractère de plus dans une case. */
-  it('marque les congés d’un C', () => {
-    rendre({ conges: [{ date: D('2026-06-02'), quotite: 1 }] });
-    expect(screen.getByRole('button', { name: /^2 juin 2026, matin, congé/ }).textContent)
-      .toContain('C');
-  });
-
-  /**
-   * LA CASE MENTAIT DEUX FOIS SUR UN CRÉNEAU PARTAGÉ.
-   *
-   * Elle prenait le fond ET les initiales du seul PREMIER occupant : un
-   * créneau à deux clients se lisait — couleur et lettres — comme n'en
-   * portant qu'un seul, alors que le CRA du mois compte les deux. Sans ce
-   * test, retirer la correction ne faisait rien échouer alors qu'un client
-   * disparaissait de la grille.
-   */
-  it('ne réduit pas un créneau à deux occupants à la couleur et aux initiales du premier', () => {
-    rendre({
+  it('donne une ligne à chaque mission, le matin à gauche et l’après-midi à droite', () => {
+    const { container } = rendre({
       missions: [
-        missionDe({ nom: 'Studio Lumen', couleur: '#22c55e', parJour: { lun: 1 } }),
-        missionDe({ nom: 'Atelier Novak', couleur: '#3b82f6', parJour: { lun: 1 } })
+        missionDe({ nom: 'Client Un', parJour: { lun: 1, mar: 0.5 }, ajustements: { '2026-06-02': { quotite: 0.5, creneaux: ['matin'] } } }),
+        missionDe({ nom: 'Client Deux', parJour: { mar: 0.5 }, ajustements: { '2026-06-02': { quotite: 0.5, creneaux: ['apresMidi'] } } })
       ]
     });
-
-    const matin = screen.getByRole('button', { name: /^1 juin 2026, matin, Studio Lumen et/ });
-    expect(matin.textContent).toContain('SL');
-    expect(matin.textContent).toContain('AN');
-    expect(matin.style.background).toContain('#22c55e');
-    expect(matin.style.background).toContain('#3b82f6');
+    const semaine = semaines(container)[0];
+    expect(semaine?.style.getPropertyValue('--voies')).toBe('2');
+    expect(barres(semaine).map(({ debut, demis, rang }) => [debut, demis, rang])).toEqual([[0, 3, '0'], [3, 1, '1']]);
+    expect(jour(/^mardi 2 juin/u).getAttribute('aria-label'))
+      .toBe('mardi 2 juin, matin Client Un, lieu à préciser, après-midi Client Deux, lieu à préciser');
   });
 
-  /**
-   * LA TEINTE BRUTE DU CLIENT NE SUFFIT PAS COMME COULEUR DE TEXTE.
-   *
-   * Posée telle quelle, elle se lit bien sur le fond sombre du thème nuit
-   * mais devient quasi invisible sur le fond pastel du thème clair — un
-   * contrôle visuel l'a relevé : « SL » vert sur vert pâle. Le texte doit se
-   * mélanger vers `--text`, le jeton qui va dans le sens INVERSE de celui de
-   * la bande (mélangée vers `--panel`) : foncé sur fond clair, clair sur
-   * fond sombre, sans qu'aucune couleur de client ne soit écrite en dur. Sans
-   * ce test, remettre `color: premier.couleur` ne ferait rien échouer.
-   */
-  it('mélange les initiales colorées avec le texte du thème plutôt que de poser la teinte brute', () => {
-    rendre({ missions: [missionDe({ nom: 'Studio Lumen', couleur: '#22c55e', parJour: { lun: 1 } })] });
-
-    const matin = screen.getByRole('button', { name: /^1 juin 2026, matin, Studio Lumen/ });
-    expect(matin.style.color).toBe('color-mix(in srgb, #22c55e 45%, var(--text))');
-  });
-
-  /**
-   * LE DOSAGE DU FOND SUIT CELUI DU DESSIN, PAS CELUI DE LA TEINTE SAISIE.
-   *
-   * Le dessin teinte ses cases à 20 % d'opacité quelle que soit la couleur
-   * posée dessous. Une teinte saisie par l'utilisateur peut être bien plus
-   * vive que celles du dessin ; un dosage trop généreux (30 % avant cette
-   * correction) laisse alors ressortir toute cette vivacité au lieu de
-   * l'atténuer — c'est ce qu'un contrôle visuel a relevé en thème sombre :
-   * bleu et violet francs là où le dessin les montre assourdis.
-   */
-  it('assourdit la teinte du client au même dosage que le dessin', () => {
-    rendre({ missions: [missionDe({ nom: 'Studio Lumen', couleur: '#22c55e', parJour: { lun: 1 } })] });
-
-    const matin = screen.getByRole('button', { name: /^1 juin 2026, matin, Studio Lumen/ });
-    expect(matin.style.background).toContain('color-mix(in srgb, #22c55e 20%, var(--panel))');
-  });
-});
-
-/* ─────────────────────────────────────────────────────────────────────────
-   La légende, et le clic
-   ───────────────────────────────────────────────────────────────────────── */
-
-describe('la légende du mois', () => {
-  it('donne la clé des initiales employées sur la grille', () => {
-    rendre({ missions: [missionDe({ nom: 'Studio Démo', parJour: { lun: 1 } })] });
-
-    const legende = screen.getByRole('list');
-    expect(within(legende).getByText('SD')).toBeTruthy();
-    expect(within(legende).getByText('Studio Démo')).toBeTruthy();
-    expect(within(legende).getByText('Congé')).toBeTruthy();
-  });
-
-  // Les clients absents du mois n'y figurent pas : chercher une couleur qui
-  // n'est nulle part sur la grille est une perte de temps garantie.
-  it('ne nomme que les clients présents ce mois-ci', () => {
-    rendre({
-      missions: [
-        missionDe({ nom: 'Présent', parJour: { lun: 1 } }),
-        missionDe({ nom: 'Absent', parJour: {} })
-      ]
+  /** Un créneau partagé garde ses DEUX clients : n'en montrer qu'un ferait
+      disparaître du travail que le compte rendu, lui, compte. */
+  it('montre les deux clients d’une même matinée, et dit que la journée déborde', () => {
+    const { container } = rendre({
+      missions: [missionDe({ nom: 'Client Un', parJour: { lun: 1 } }), missionDe({ nom: 'Client Deux', parJour: { lun: 1 } })]
     });
-
-    const legende = screen.getByRole('list');
-    expect(within(legende).getByText('Présent')).toBeTruthy();
-    expect(within(legende).queryByText('Absent')).toBeNull();
-  });
-});
-
-describe('le clic sur une moitié du mois', () => {
-  /**
-   * LE MÊME GESTE QUE LA SEMAINE.
-   *
-   * Deux onglets du même écran, à un clic l'un de l'autre : un clic qui
-   * basculerait la journée entière ici et la moitié là-bas serait un piège.
-   */
-  it('remonte la date, la ligne et la moitié visée', async () => {
-    const appels: unknown[][] = [];
-    rendre(
-      { missions: [missionDe({ nom: 'Studio Démo', parJour: { lun: 1 } })] },
-      (...args) => appels.push(args)
-    );
-
-    await userEvent.setup()
-      .click(screen.getByRole('button', { name: /^1 juin 2026, après-midi/ }));
-
-    expect(appels).toHaveLength(1);
-    expect(appels[0]?.[0]).toBe('2026-06-01');
-    expect(appels[0]?.[3]).toBe('apresMidi');
+    expect(barres(semaines(container)[0])).toHaveLength(2);
+    expect(jour(/^lundi 1ᵉʳ juin, Client Un.*et Client Deux.*plus d’une journée posée/u).textContent).toMatch(/2.j posés/u);
   });
 
-  /**
-   * Un week-end reste cliquable : les astreintes et les rendus de nuit
-   * existent, et un plan de charge qui les refuse fait perdre de l'argent.
-   */
-  it('laisse déclarer une moitié de week-end', async () => {
-    const appels: unknown[][] = [];
-    rendre({}, (...args) => appels.push(args));
-
-    // Samedi 6 juin 2026.
-    await userEvent.setup()
-      .click(screen.getByRole('button', { name: /^6 juin 2026, matin/ }));
-
-    expect(appels).toHaveLength(1);
-  });
-});
-
-/* ─────────────────────────────────────────────────────────────────────────
-   Le compte, et son accord avec la semaine
-   ───────────────────────────────────────────────────────────────────────── */
-
-describe('le compte du mois', () => {
-  /**
-   * Juin 2026 : 22 jours de semaine, aucun férié. Le même décompte que le plan
-   * de charge, et par la même fonction du domaine — deux comptes de « jours
-   * ouvrés » sur un même écran finissent par ne pas tomber d'accord.
-   */
-  it('annonce les jours ouvrés du mois', () => {
-    rendre();
-    // « j ouvrés », comme le dessin — voir la correction d'ergonomie sur
-    // l'abréviation, dans VueMois.tsx.
-    expect(screen.getByText(/22 j ouvrés/)).toBeTruthy();
-  });
-
-  /**
-   * LE MOIS AVAIT DISPARU DU SOUS-TITRE.
-   *
-   * La référence dit « Juin 2026 · couleur = client · 22 j ouvrés » ; le
-   * libellé était déjà reçu par le composant, mais ne servait qu'au nom
-   * accessible du groupe — invisible à l'écran. Sans le mois en tête, savoir
-   * de quand parlent ces « 22 j ouvrés » oblige à remonter à l'en-tête,
-   * deux niveaux plus haut.
-   */
-  it('annonce le mois affiché en tête du sous-titre', () => {
-    rendre();
-    // Le libellé et le compte sont dans des éléments distincts du même
-    // paragraphe : c'est le paragraphe entier qui doit commencer par le mois.
-    const sousTitre = screen.getByText(/j ouvrés/).closest('p');
-    expect(sousTitre?.textContent?.startsWith('juin 2026')).toBe(true);
-  });
-
-  it('nomme les congés à part, sans les retirer des ouvrés', () => {
-    rendre({ conges: [{ date: D('2026-06-02'), quotite: 1 }] });
-    const resume = screen.getByText(/j ouvrés/);
-    expect(resume.textContent).toMatch(/22 j ouvrés/);
-    expect(resume.textContent).toMatch(/dont 1 de congé/);
-  });
-
-  it('totalise ce qui a été travaillé', () => {
+  it('ne réclame un lieu que d’un jour fait', () => {
     rendre({ missions: [missionDe({ nom: 'Studio Démo', parJour: { lun: 1 } })] });
-    // Juin 2026 compte cinq lundis : 1, 8, 15, 22, 29.
-    expect(screen.getByText('5 j')).toBeTruthy();
+    expect(jour(/^lundi 8 juin, Studio Démo, lieu à préciser$/u)).toBeTruthy();
+    expect(jour(/^lundi 15 juin, Studio Démo, prévu$/u)).toBeTruthy();
+  });
+
+  it('nomme le lieu saisi', () => {
+    rendre({
+      missions: [missionDe({ nom: 'Studio Démo', parJour: { lun: 1 }, ajustements: { '2026-06-01': { quotite: 1, lieu: 'sur_site' } } })]
+    });
+    expect(jour(/^lundi 1ᵉʳ juin, Studio Démo, sur site$/u)).toBeTruthy();
   });
 });
 
-/* ─────────────────────────────────────────────────────────────────────────
-   Les jours fériés
-   ───────────────────────────────────────────────────────────────────────── */
-
-describe('les jours fériés du mois', () => {
-  const mai = () => render(
-    <VueMois
-      planning={planningDuMois(faitsVides(), mois('2026-05'))}
-      libellePeriode="mai 2026"
-      aujourdhui={D('2026-05-12')}
-      onBasculer={() => { /* ailleurs */ }}
-    />
-  );
-
-  /**
-   * UN FÉRIÉ SE NOMME, IL NE SE DEVINE PAS.
-   *
-   * La case n'avait qu'une bordure en pointillé, la même qu'un samedi : on ne
-   * savait pas pourquoi le rythme avait laissé ce lundi vide, et rien ne
-   * distinguait Pentecôte d'un oubli de saisie. La forme courte va dans la case
-   * (« Pentecôte »), la forme entière dans le nom accessible de chaque moitié
-   * et dans la légende — la seule que lit le téléphone.
-   */
-  it('nomme le férié dans sa case, et en entier pour qui ne la voit pas', () => {
-    mai();
-    expect(screen.getByText('Pentecôte')).toBeTruthy();
-    expect(screen.getByRole('button', { name: /^25 mai 2026, matin, jour férié : Lundi de Pentecôte$/ })).toBeTruthy();
-    expect(screen.getByRole('button', { name: /^25 mai 2026, après-midi, jour férié : Lundi de Pentecôte$/ })).toBeTruthy();
+describe('congés et jours chômés', () => {
+  /** Le congé n'a pas de côté : il prend la moitié que le travail laisse. */
+  it('range une demi-journée de congé du côté libre', () => {
+    const { container } = rendre({
+      conges: [{ date: D('2026-06-02'), quotite: 0.5 }],
+      missions: [missionDe({ nom: 'Studio Démo', parJour: { mar: 0.5 }, ajustements: { '2026-06-02': { quotite: 0.5, creneaux: ['apresMidi'] } } })]
+    });
+    expect(jour(/^mardi 2 juin, matin congé, après-midi Studio Démo/u)).toBeTruthy();
+    expect(barres(semaines(container)[0]).map((b) => [b.debut, b.demis])).toEqual([[2, 1], [3, 1]]);
   });
 
-  it('donne dans la légende le nom entier de chaque férié du mois', () => {
-    mai();
-    const legende = screen.getByText('Congé').closest('ul') as HTMLElement;
-    for (const nom of ['Fête du Travail', 'Victoire 1945', 'Ascension', 'Lundi de Pentecôte']) {
-      expect(within(legende).getByText(nom)).toBeTruthy();
-    }
+  it('signale le jour posé en congé et travaillé', () => {
+    rendre({}, { aTrancher: ['2026-06-03'] });
+    expect(jour(/^mercredi 3 juin, libre, à trancher$/u).textContent).toContain('à trancher');
   });
 
-  /**
-   * Un mois sans férié n'a ni case teintée ni entrée de légende : « férié »
-   * affiché en juin se lirait comme une erreur du calendrier.
-   */
-  it('ne parle pas de férié un mois qui n’en a pas', () => {
+  /** Un rythme qui laisse un vendredi vide sans dire pourquoi se lit comme une panne. */
+  it('nomme le férié dans sa case, et en entier dans son nom', () => {
+    rendre({}, { mois: '2026-05' });
+    const premierMai = jour(/^vendredi 1ᵉʳ mai, jour férié : /u);
+    expect(premierMai.textContent.length).toBeGreaterThan(1);
+    expect(premierMai.getAttribute('aria-label')).not.toContain('libre');
+  });
+
+  it('laisse choisir un samedi : astreintes et rendus de nuit existent', () => {
     rendre();
-    expect(screen.queryByText('férié')).toBeNull();
+    expect(jour(/^samedi 6 juin, week-end$/u).getAttribute('data-date')).toBe('2026-06-06');
   });
 });

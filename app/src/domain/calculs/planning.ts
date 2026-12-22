@@ -229,56 +229,6 @@ export function creneauxOccupes(
 }
 
 /**
- * Un clic sur un créneau : l'ajustement à écrire, ou `null` pour l'effacer.
- *
- * ─────────────────────────────────────────────────────────────────────────
- * POURQUOI UNE BASCULE, ET NON UN CYCLE DE TROIS ÉTATS
- * ─────────────────────────────────────────────────────────────────────────
- *
- * L'écran faisait tourner la JOURNÉE : entière → demie → rien → retour au
- * rythme. C'était la seule manœuvre possible tant que la position d'une
- * demi-journée n'existait pas — « 0,5 » ne disait pas laquelle des deux
- * moitiés, donc cliquer une moitié précise n'avait pas de sens.
- *
- * Depuis le schéma 14, elle existe. Un clic sur l'après-midi retire
- * l'après-midi, et le matin reste — ce qu'aucun cycle sur la journée entière
- * ne pouvait exprimer.
- *
- * ─────────────────────────────────────────────────────────────────────────
- * REVENIR EXACTEMENT AU RYTHME EFFACE L'AJUSTEMENT
- * ─────────────────────────────────────────────────────────────────────────
- *
- * C'est ce que le troisième état du cycle tenait vraiment, et il faut le
- * garder : sans lui, une correction annulée à la main laisserait derrière elle
- * un ajustement qui dit la même chose que le rythme. Il ne se verrait pas —
- * jusqu'au jour où le rythme change et où cette journée-là ne suit pas.
- *
- * Une quotité intermédiaire — 0,25 d'astreinte, qu'aucun écran ne sait poser —
- * est arrondie au créneau par ce geste. C'est le prix d'un clic qui dit « cette
- * moitié, oui ou non » : la demander autrement voudrait un autre geste.
- */
-export function basculerCreneau(jour: JourPlanifie, creneau: Creneau): AjustementJour | null {
-  const occupes = creneauxOccupes(jour.retenu, jour.creneaux).map((o) => o.creneau);
-  const apres = occupes.includes(creneau)
-    ? occupes.filter((c) => c !== creneau)
-    : CRENEAUX.filter((c) => c === creneau || occupes.includes(c));
-
-  const duRythme = creneauxOccupes(jour.prevu, null).map((o) => o.creneau);
-  const memeQueLeRythme = apres.length === duRythme.length
-    && apres.every((c) => duRythme.includes(c));
-  if (memeQueLeRythme) return null;
-
-  return {
-    quotite: apres.length * 0.5,
-    creneaux: apres,
-    // Le lieu SURVIT : retirer une matinée ne dit pas qu'on ne sait plus d'où
-    // l'après-midi a été travaillé. `exactOptionalPropertyTypes` interdit de le
-    // poser à `undefined`, d'où l'étalement conditionnel.
-    ...(jour.lieu !== null ? { lieu: jour.lieu } : {})
-  };
-}
-
-/**
  * Sur quoi porte une saisie : une moitié de journée, ou la journée entière.
  *
  * Le dessin propose les trois — « Matin / Après-midi / Journée » — et la

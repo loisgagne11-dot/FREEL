@@ -53,8 +53,30 @@ describe('les journées et les comptes rendus', () => {
     const avec = clotureDuMois(faits(true), JUILLET, AUJOURDHUI);
     expect(avec.journees.sansLieu).toBe(0);
     expect(avec.journees.etat).toBe('fait');
-    expect(avec.comptesRendus.etat).toBe('fait');
+    /* Des lieux tous dits ne font pas un compte rendu envoyé : l'étape se
+       cochait toute seule, et la page annonçait « fait » d'un document que le
+       client n'avait jamais reçu. */
+    expect(avec.comptesRendus.etat).toBe('a_faire');
+    expect(avec.comptesRendus.envoyes).toBe(0);
     expect(avec.comptesRendus.parClient.map((v) => [v.client, v.total])).toEqual([['Client France', 22]]);
+  });
+
+  it('le compte rendu est fait une fois parti chez le client', () => {
+    const c = clotureDuMois(faits(true, {
+      suiviCra: [{ mois: JUILLET, destinataire: 'Client France', envoyeLe: dateISO('2026-08-01'), valideLe: null, archiveLe: null }]
+    }), JUILLET, AUJOURDHUI);
+    expect(c.comptesRendus.envoyes).toBe(1);
+    expect(c.comptesRendus.etat).toBe('fait');
+  });
+
+  /** 23 j sur 21 ouvrés : deux missions ont rempli le même jour, et rien ne le disait. */
+  it('réclame les jours qui portent plus d’une journée', () => {
+    const f = faits(true);
+    const double = { ...f, missions: [mission(true), { ...mission(false), id: 'm2', entites: mission(false).entites.map((e) => ({ ...e, id: 'm2-co', rythmes: [], ajustements: { '2026-07-02': { quotite: 1, lieu: 'sur_site' as const } } })) }] };
+    const c = clotureDuMois(double, JUILLET, AUJOURDHUI);
+    expect(c.journees.sansLieu).toBe(0);
+    expect(c.journees.enTrop).toEqual([{ date: '2026-07-02', jours: 2 }]);
+    expect(c.journees.etat).toBe('a_faire');
   });
 
   it('un mois sans aucune journée n’est pas vérifié : il est vide', () => {
@@ -114,8 +136,8 @@ describe('la déclaration', () => {
 
   it('le bilan compte les étapes faites, sur quatre', () => {
     const c = clotureDuMois(faits(true), JUILLET, AUJOURDHUI);
-    // journées, comptes rendus : faits ; factures à émettre et déclaration : non.
-    expect(c.faites).toBe(2);
+    // journées : faites ; compte rendu à envoyer, factures à émettre et déclaration : non.
+    expect(c.faites).toBe(1);
   });
 });
 

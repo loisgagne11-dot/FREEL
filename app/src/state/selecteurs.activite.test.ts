@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { dateISO, euros, mois } from '../domain/types';
+import { clotureDuMois } from './selecteurs.cloture';
 import { type Faits, faitsVides } from './schema';
 import {
-  congesTravailles, craDuMoisParMission, etatActivite, lundiDeLaSemaine, moisEnChiffres, planningDeLaSemaine,
+  congesTravailles, craDuMoisParMission, etatActivite, lundiDeLaSemaine, planningDeLaSemaine,
   planningDuMois,
   rapportParMission
 } from './selecteurs.activite';
@@ -683,8 +684,8 @@ describe('journées surengagées', () => {
    * seule journée réelle — et juin 2026 compte quatre vendredis.
    */
   it('compte les jours qui portent plus d’une journée de travail', () => {
-    const c = moisEnChiffres(avec({ missions: [surDeuxRythmes(0.5, 1)] }), mois('2026-06'));
-    expect(c.joursSurengages).toBe(4);
+    const c = clotureDuMois(avec({ missions: [surDeuxRythmes(0.5, 1)] }), mois('2026-06'), '2026-06-30');
+    expect(c.journees.enTrop).toHaveLength(4);
   });
 
   /**
@@ -695,8 +696,8 @@ describe('journées surengagées', () => {
    * apprendrait à ignorer le signal.
    */
   it('ne signale pas deux demi-journées qui se complètent', () => {
-    const c = moisEnChiffres(avec({ missions: [surDeuxRythmes(0.5, 0.5)] }), mois('2026-06'));
-    expect(c.joursSurengages).toBe(0);
+    const c = clotureDuMois(avec({ missions: [surDeuxRythmes(0.5, 0.5)] }), mois('2026-06'), '2026-06-30');
+    expect(c.journees.enTrop).toHaveLength(0);
   });
 
   /**
@@ -707,13 +708,13 @@ describe('journées surengagées', () => {
    * deux — et un signal qui se déclenche au hasard cesse d'être lu.
    */
   it('ne se déclenche pas sur une journée pleine au centième près', () => {
-    const c = moisEnChiffres(avec({ missions: [surDeuxRythmes(0.1, 0.9)] }), mois('2026-06'));
-    expect(c.joursSurengages).toBe(0);
+    const c = clotureDuMois(avec({ missions: [surDeuxRythmes(0.1, 0.9)] }), mois('2026-06'), '2026-06-30');
+    expect(c.journees.enTrop).toHaveLength(0);
   });
 
   // Le cas ordinaire — un seul client — ne signale jamais rien.
   it('ne signale rien sur une mission à un seul client', () => {
-    expect(moisEnChiffres(avec(), mois('2026-06')).joursSurengages).toBe(0);
+    expect(clotureDuMois(avec(), mois('2026-06'), '2026-06-30').journees.enTrop).toHaveLength(0);
   });
 });
 

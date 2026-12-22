@@ -115,38 +115,24 @@ const VUES = [
   /* La page arrive d'un morceau, à la demande : sans attendre sa première carte,
      la capture photographierait sa place réservée. */
   { hash: '#/pilote', nom: 'pilote', handoff: 'pilote', attendre: '#facture-recue' },
-  /* Rien à ouvrir : l'écran s'ouvre sur la vue SEMAINE, comme le handoff.
-     Il a porté `ouvrir: ['Semaine']` le temps que le mois reste la vue par
-     défaut — et ce clic est devenu nuisible le jour où il ne l'a plus été :
-     voir la note sur l'ancrage exact des libellés, plus bas. */
-  { hash: '#/activite', nom: 'activite-planning', handoff: 'activite-plan-de-charge' },
-  { hash: '#/activite', nom: 'activite-mois', handoff: 'activite-mois', ouvrir: ['Mois'] },
-  /* Les jours fériés (22/11) : juin, le mois de l'horloge, n'en a aucun. Mai
-     en a quatre — le 1ᵉʳ, le 8, l'Ascension le jeudi 14 et Pentecôte le 25 —,
-     et la semaine du 11 porte l'Ascension en son milieu. Sans ces vues, aucune
-     capture ne montrerait la teinte ni le nom. */
-  /* `recharger` : le mois est celui de l'application, et il survit à un
-     changement d'adresse. Sans rechargement, la vue du mois partait du mai
-     laissé par la vue de la semaine, et « Mois précédent » photographiait
-     avril. */
-  /* Le pinceau (22/11) : en semaine, un geste POSÉ — « Toute la semaine »
-     au pinceau de Studio Lumen, l'Ascension sautée et dite dans le message ;
-     au mois, la barre en main, portée et lieu ouverts, avant tout geste. La
-     barre arrive à la demande : on l'attend avant de cliquer. */
-  { hash: '#/activite', nom: 'activite-planning-ferie', recharger: true,
-    avantDOuvrir: '[role="group"][aria-label="Pinceau"]',
-    ouvrir: ['Semaine précédente', 'Semaine précédente', 'Semaine précédente', 'Semaine précédente',
-      'Pinceau Studio Lumen', 'Toute la semaine'] },
-  { hash: '#/activite', nom: 'activite-mois-ferie', recharger: true,
-    avantDOuvrir: '[role="group"][aria-label="Pinceau"]',
-    ouvrir: ['Mois', 'Mois précédent', 'Pinceau Atelier Novak'] },
+  /* L'écran s'ouvre sur le MOIS (décision 49). La semaine se demande par sa
+     bascule, et les fériés se voient en mai : le 1ᵉʳ, le 8, l'Ascension et
+     Pentecôte — juin, le mois de l'horloge, n'en a aucun. `recharger` : le mois
+     affiché survit à un changement d'adresse. */
+  { hash: '#/activite', nom: 'activite-mois', handoff: 'activite-mois' },
+  { hash: '#/activite', nom: 'activite-planning', handoff: 'activite-plan-de-charge', ouvrir: ['Semaine'] },
+  { hash: '#/activite/planning-2026-05', nom: 'activite-mois-ferie', recharger: true },
+  /* Un jour choisi, puis ce qu'on vient d'en faire : le panneau et son
+     « Annuler » n'existent qu'au clic, et aucune autre capture ne les verrait. */
+  { hash: '#/activite', nom: 'activite-jours-choisis', recharger: true,
+    avantDOuvrir: '[data-date="2026-06-09"]', clic: '[data-date="2026-06-09"]',
+    apres: '[aria-label="Jours choisis"]' },
   /* Le carnet de commandes (lot 48) arrive avec son onglet, à la demande :
      sans l'attendre, la photo pouvait montrer « Chargement… ». */
   { hash: '#/activite', nom: 'activite-missions', handoff: 'activite-missions', ouvrir: ['Missions'],
     attendre: 'h2:has-text("Toutes les missions")' },
-  /* Le compte rendu a quitté les Outils pour Activité (lot 51). La carte, puis
-     l'atelier : un panneau qui ne s'ouvre qu'au clic n'apparaît sur aucune
-     capture d'écran, et c'est justement là que les défauts se logent. */
+  /* Le compte rendu : la liste des mois par état et le document à côté ; au
+     téléphone, la liste seule. L'adresse d'un mois ouvre son document. */
   { hash: '#/activite', nom: 'activite-compte-rendu', handoff: 'outils-cra', ouvrir: ['Compte rendu'] },
   /* L'Analyse en trois onglets (lot 85) : sa référence est la planche
      `direction/analyse-trois-sections.html`. Chaque onglet a son adresse, et
@@ -189,15 +175,9 @@ const VUES = [
   { hash: '#/activite/analyse', nom: 'activite-analyse-rapport', recharger: true,
     avantDOuvrir: 'h2:has-text("Bénéfice")', ouvrir: ['Rapport PDF'],
     attendre: '[role="dialog"] select', cadre: true },
-  /* APRÈS l'Analyse, et pas juste après l'onglet Compte rendu : cliquer
-     l'onglet écrit déjà `#/activite/compte-rendu`, et une adresse identique
-     ne change rien — l'atelier ne s'ouvrait pas. Il s'ouvre quand on vient
-     d'ailleurs, ce que fait l'action rapide du Pilote. */
-  { hash: '#/activite/compte-rendu', nom: 'activite-compte-rendu-atelier', handoff: 'pilote-cra', attendre: '[role="dialog"]' },
-  /* `recharger` : la vue précédente (l'atelier du compte rendu) laissait sa
-     fenêtre ouverte par-dessus la clôture — la paire n'était pas comparable
-     (contrôle du lot 30). */
-  { hash: '#/activite/cloture', nom: 'activite-cloture', recharger: true, attendre: 'h3:has-text("Les journées")' },
+  { hash: '#/activite/compte-rendu-2026-05', nom: 'activite-compte-rendu-document', handoff: 'pilote-cra', recharger: true,
+    avantDOuvrir: 'button:has-text("Aperçu")', ouvrir: ['Aperçu'], attendre: '[data-papier]' },
+  { hash: '#/activite/cloture', nom: 'activite-cloture', recharger: true, attendre: 'h2:has-text("Pour boucler le mois")' },
   { hash: '#/factures', nom: 'factures', handoff: 'activite-factures', attendre: 'button:has-text("Nouvelle facture")' },
   /* La rangée du détail dépliée (lot 55) : la maquette la montre sous une
      facture encaissée, et rien d'autre ne la photographie — elle ne s'ouvre

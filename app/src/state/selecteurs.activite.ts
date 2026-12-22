@@ -828,40 +828,6 @@ export function tarifDesContrats(faits: Faits, annee: number, zone: ZoneFeries =
    Le mois en chiffres
    ───────────────────────────────────────────────────────────────────────── */
 
-/**
- * La part de télétravail, ET SUR QUOI ELLE EST CALCULÉE.
- *
- * ─────────────────────────────────────────────────────────────────────────
- * POURQUOI LE DÉNOMINATEUR EST DANS LA STRUCTURE
- * ─────────────────────────────────────────────────────────────────────────
- *
- * Le lieu n'est connu que sur les demi-journées dont la position a été SAISIE.
- * Un mois de vingt jours dont deux seulement portent un lieu, tous deux à
- * domicile, donnerait « 100 % de télétravail » — un chiffre parfaitement faux,
- * et d'autant plus crédible qu'il est rond.
- *
- * La part porte donc sur les demi-journées DOCUMENTÉES, et la structure dit
- * combien elles sont sur combien. À l'écran, « 100 % » devient « 100 %, sur 2
- * demi-journées renseignées sur 37 » — et personne ne le lit comme une mesure
- * du mois.
- */
-export interface PartTeletravail {
-  /** Entre 0 et 1, sur les seules demi-journées documentées. */
-  readonly part: number;
-  readonly documentees: number;
-  readonly travaillees: number;
-}
-
-export interface PartClient {
-  readonly entiteId: string;
-  readonly nom: string;
-  readonly couleur: string;
-  /** Journées retenues sur le mois, ajustements compris. */
-  readonly jours: number;
-  /** Part du temps travaillé du mois, entre 0 et 1. */
-  readonly part: number;
-}
-
 export interface MoisEnChiffres {
   readonly joursTravailles: number;
   /** Ce que ces journées valent, au tarif en vigueur à chaque date. */
@@ -887,45 +853,8 @@ export interface MoisEnChiffres {
    * ferait lire un mois catastrophique là où il n'y a rien à lire.
    */
   readonly occupation: number | null;
-  /**
-   * Combien de journées du mois portent PLUS d'une journée de travail.
-   *
-   * ─────────────────────────────────────────────────────────────────────
-   * POURQUOI L'OCCUPATION DÉPASSAIT 100 % SANS QUE RIEN NE LE DISE
-   * ─────────────────────────────────────────────────────────────────────
-   *
-   * Le numérateur additionne les journées PAR CLIENT ; le dénominateur compte
-   * les jours du CALENDRIER. Deux rythmes qui prévoient tous deux le vendredi
-   * — l'un à 0,5, l'autre à 1 — donnent 1,5 journée sur un seul vendredi, et
-   * l'occupation passe au-dessus de 100 %.
-   *
-   * Le taux n'était pas faux : il rapportait fidèlement une donnée qui, elle,
-   * était impossible. C'est la DONNÉE qu'il faut signaler — un jour ne contient
-   * pas une journée et demie, et le CRA qui en sortirait facturerait du temps
-   * qui n'a pas existé. Le jeu de démonstration lui-même portait ce défaut.
-   *
-   * Le seuil est UN, et non le nombre de créneaux : deux demi-journées font une
-   * journée pleine, et c'est le maximum qu'un jour puisse porter.
-   */
-  readonly joursSurengages: number;
-  /**
-   * Les jours fériés du mois, et les congés posés depuis le 1ᵉʳ janvier.
-   *
-   * Ils vivaient dans la carte « Congés du mois », retirée avec sa seconde
-   * grille : le plan de charge répond désormais à tout ce qu'elle savait
-   * faire. Ces deux nombres-là, non — un férié ne se compte pas à l'œil sur
-   * une trame de trente cases, et le cumul de l'ANNÉE n'y figure pas du tout.
-   *
-   * Les laisser partir avec la carte aurait été exactement le défaut que le
-   * troisième inventaire existe pour attraper : l'écran est là, le magasin est
-   * câblé, les tests sont verts, et le chiffre a disparu.
-   */
-  readonly joursFeries: number;
   /** Congés posés sur l'année du mois affiché, en quotités cumulées. */
   readonly congesDeLAnnee: number;
-  readonly parClient: readonly PartClient[];
-  /** `null` quand aucune demi-journée du mois ne porte de lieu. */
-  readonly teletravail: PartTeletravail | null;
   /**
    * D'où viennent les jours travaillés : du planning, ou déduits des factures.
    *
@@ -940,18 +869,10 @@ export interface MoisEnChiffres {
 /**
  * Le mois vu du TEMPS, et non de l'argent encaissé.
  *
- * ─────────────────────────────────────────────────────────────────────────
- * DEUX RÉPARTITIONS CLIENT, ET CE N'EST PAS UN DOUBLON
- * ─────────────────────────────────────────────────────────────────────────
- *
- * L'écran porte déjà une répartition par client, en EUROS et sur l'ANNÉE :
- * c'est la dépendance commerciale, le risque de perdre celui qui pèse 60 % du
- * chiffre d'affaires. Celle-ci est en JOURS et sur le MOIS : c'est où passe le
- * temps, maintenant.
- *
- * Les deux ne coïncident pas, et c'est précisément ce qui les rend utiles
- * ensemble. Un client qui prend 40 % des journées pour 15 % du chiffre est mal
- * tarifé — aucune des deux vues ne le dit seule.
+ * Le lieu, les clients et les jours en trop n'y sont plus : la page lisait
+ * chacun ailleurs (`lieuxDuMois`, `clientsDuMois`, `clotureDuMois`), et une
+ * seconde part de télétravail, comptée sur les seules demi-journées placées à la
+ * main, ne tombait pas d'accord avec le compte rendu du même mois.
  *
  * Le CA est celui que le TRAVAIL du mois produit, pas celui qui est rentré sur
  * le compte : les deux diffèrent de tout le délai de paiement, et les
@@ -960,7 +881,6 @@ export interface MoisEnChiffres {
 export function moisEnChiffres(
   faits: Faits, m: Mois, zone: ZoneFeries = zoneFeriesDe(faits)
 ): MoisEnChiffres {
-  const planning = planningDuMois(faits, m, zone);
   /* LE MÊME REPLI QUE LES TUILES DE L'ÉCRAN, ET PAR LA MÊME FONCTION.
      Sans rythme déclaré — une mission sans planning, un mois hors contrat — le
      planning rend zéro journée. Compter zéro donnerait une occupation nulle à
@@ -979,54 +899,7 @@ export function moisEnChiffres(
     previsionDuMoisParMission(faits, m).map((p) => p.prevision), m
   );
 
-
-  const parEntite = new Map<string, { nom: string; couleur: string; jours: number }>();
-  let demiesDocumentees = 0;
-  let demiesTeletravail = 0;
-  let demiesTravaillees = 0;
-
-  for (const jour of planning.jours) {
-    for (const ligne of jour.parMission) {
-      if (ligne.retenu <= 0) continue;
-      const dejaLa = parEntite.get(ligne.entiteId);
-      if (dejaLa === undefined) {
-        parEntite.set(ligne.entiteId, {
-          nom: ligne.nom, couleur: ligne.couleur, jours: ligne.retenu
-        });
-      } else {
-        dejaLa.jours += ligne.retenu;
-      }
-    }
-
-    /* Le lieu se compte par DEMI-JOURNÉE, pas par journée.
-       Une journée à domicile le matin et sur site l'après-midi n'est ni l'un ni
-       l'autre : la compter comme une journée entière obligerait à choisir, et le
-       choix serait faux la moitié du temps. */
-    for (const creneau of jour.creneaux) {
-      for (const occupant of creneau.occupants) {
-        demiesTravaillees += 1;
-        if (occupant.sur !== 'saisi' || occupant.lieu === null) continue;
-        demiesDocumentees += 1;
-        if (occupant.lieu === 'teletravail') demiesTeletravail += 1;
-      }
-    }
-  }
-
   const joursTravailles = charge.jours;
-  const parClient = [...parEntite.entries()]
-    .map(([entiteId, c]) => ({
-      entiteId,
-      nom: c.nom,
-      couleur: c.couleur,
-      jours: c.jours,
-      part: joursTravailles > 0 ? c.jours / joursTravailles : 0
-    }))
-    .sort((a, b) => b.jours - a.jours);
-
-  /* Une tolérance d'un centième : les quotités sont des flottants, et
-     0,5 + 0,5 peut valoir 1,0000000000000002 selon l'ordre de la somme. Sans
-     elle, une journée parfaitement remplie se signalerait une fois sur deux. */
-  const joursSurengages = planning.jours.filter((j) => j.retenu > 1.01).length;
 
   // Somme des QUOTITÉS et non compte des entrées : deux demi-journées valent
   // un jour, et les compter en donnerait deux. Même règle que `etatActivite`,
@@ -1038,8 +911,6 @@ export function moisEnChiffres(
 
   return {
     joursTravailles,
-    joursSurengages,
-    joursFeries: plan.joursFeries,
     congesDeLAnnee,
     caGenere: total.montantRetenu,
     realise: charge.source === 'planning'
@@ -1050,14 +921,6 @@ export function moisEnChiffres(
     joursOuvrables: plan.joursOuvrables,
     joursDeConge: plan.joursDeConge,
     occupation: plan.joursOuvrables > 0 ? joursTravailles / plan.joursOuvrables : null,
-    parClient,
-    source: charge.source,
-    teletravail: demiesDocumentees === 0
-      ? null
-      : {
-        part: demiesTeletravail / demiesDocumentees,
-        documentees: demiesDocumentees,
-        travaillees: demiesTravaillees
-      }
+    source: charge.source
   };
 }

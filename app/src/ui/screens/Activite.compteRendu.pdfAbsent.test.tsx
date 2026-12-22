@@ -3,11 +3,11 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { dateISO, euros } from '../../domain/types';
+import { dateISO, euros, mois } from '../../domain/types';
 import { faitsVides } from '../../state/schema';
 import { useFaits } from '../../state/store';
 import { FournisseurToasts } from '../components/Toasts';
-import { GenerateurCra } from './Outils.cra';
+import { DocumentDuMois } from './Activite.compteRendu.document';
 
 /*
  * LE MODULE DU PDF PEUT MANQUER AU MOMENT DU CLIC.
@@ -42,7 +42,7 @@ it('dit que le PDF n’a pas pu être préparé, et ce qui reste possible', asyn
   });
   const clic = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
 
-  render(<FournisseurToasts><GenerateurCra ouvert annee={2026} onFermer={() => {}} /></FournisseurToasts>);
+  render(<FournisseurToasts><DocumentDuMois mois={mois('2026-06')} client="" onClient={() => {}} onPreciser={() => {}} onRetour={null} /></FournisseurToasts>);
   await userEvent.click(screen.getByRole('button', { name: 'Télécharger le PDF' }));
 
   expect(await screen.findByText(

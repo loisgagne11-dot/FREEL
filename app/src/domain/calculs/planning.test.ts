@@ -3,7 +3,7 @@ import { dateISO, euros, mois } from '../types';
 import type { DateISO } from '../types';
 import type { JourPlanifie, Rythme } from './planning';
 import {
-  basculerCreneau, congeApresSaisie, craDuMois, creneauxOccupes, jourDeSemaine,
+  congeApresSaisie, craDuMois, creneauxOccupes, jourDeSemaine,
   lundiDeLaSemaine, planifier, quotitePrevue, rythmePour, saisirSurPortee
 } from './planning';
 
@@ -227,72 +227,6 @@ describe('créneaux occupés', () => {
    */
   it('occupe au moins une moitié dès qu’il y a du travail', () => {
     expect(creneauxOccupes(0.25, null).map((o) => o.creneau)).toEqual(['matin']);
-  });
-});
-
-describe('bascule d’un créneau', () => {
-  const journee = (o: Partial<JourPlanifie> = {}): JourPlanifie => ({
-    date: D('2026-08-10'),
-    prevu: 1, retenu: 1, ajuste: false, ferie: false, weekEnd: false, conge: 0,
-    creneaux: null, lieu: null,
-    ...o
-  });
-
-  /**
-   * CE QU'AUCUN CYCLE SUR LA JOURNÉE ENTIÈRE NE POUVAIT EXPRIMER.
-   *
-   * Retirer l'après-midi laisse le matin. L'écran d'avant faisait tourner la
-   * JOURNÉE — entière, demie, rien — et « demie » remplissait toujours le
-   * matin : retirer la matinée était impossible.
-   */
-  it('retire la moitié cliquée et garde l’autre', () => {
-    expect(basculerCreneau(journee(), 'apresMidi'))
-      .toEqual({ quotite: 0.5, creneaux: ['matin'] });
-    expect(basculerCreneau(journee(), 'matin'))
-      .toEqual({ quotite: 0.5, creneaux: ['apresMidi'] });
-  });
-
-  /** Une moitié vide se remplit : c'est ainsi qu'on déclare un rendu de nuit. */
-  it('ajoute la moitié cliquée quand elle est libre', () => {
-    const libre = journee({ prevu: 0, retenu: 0, weekEnd: true });
-    expect(basculerCreneau(libre, 'matin')).toEqual({ quotite: 0.5, creneaux: ['matin'] });
-  });
-
-  it('vide la journée quand on retire la seconde moitié', () => {
-    const demi = journee({ retenu: 0.5, creneaux: ['matin'], ajuste: true });
-    expect(basculerCreneau(demi, 'matin')).toEqual({ quotite: 0, creneaux: [] });
-  });
-
-  /**
-   * LE POINT DUR, ET C'EST CE QUE LE TROISIÈME ÉTAT DU CYCLE TENAIT VRAIMENT.
-   *
-   * Revenir exactement à ce que le rythme prévoit EFFACE l'ajustement. Sans
-   * cela, une correction annulée à la main laisserait derrière elle un
-   * ajustement qui dit la même chose que le rythme — invisible, jusqu'au jour
-   * où le rythme change et où cette journée-là ne suit pas.
-   */
-  it('efface l’ajustement quand la journée retombe sur le rythme', () => {
-    const corrigee = journee({ prevu: 1, retenu: 0.5, creneaux: ['matin'], ajuste: true });
-    expect(basculerCreneau(corrigee, 'apresMidi')).toBeNull();
-  });
-
-  // Le rythme ne prévoit rien : vider la journée, c'est y revenir.
-  it('efface l’ajustement quand une journée déclarée est vidée', () => {
-    const declaree = journee({
-      prevu: 0, retenu: 0.5, creneaux: ['matin'], ajuste: true, weekEnd: true
-    });
-    expect(basculerCreneau(declaree, 'matin')).toBeNull();
-  });
-
-  /**
-   * Le lieu SURVIT au geste : retirer une matinée ne dit pas qu'on ne sait
-   * plus d'où l'après-midi a été travaillé. L'effacer obligerait à le ressaisir
-   * à chaque correction — et c'est ainsi qu'on cesse de le saisir.
-   */
-  it('conserve le lieu déjà posé', () => {
-    const surSite = journee({ lieu: 'sur_site' });
-    expect(basculerCreneau(surSite, 'matin'))
-      .toEqual({ quotite: 0.5, creneaux: ['apresMidi'], lieu: 'sur_site' });
   });
 });
 

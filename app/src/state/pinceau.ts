@@ -56,7 +56,7 @@ export type Pinceau =
     readonly type: 'travail';
     readonly missionId: string;
     readonly entiteId: string;
-    /** `null` : non précisé. Jamais deviné — voir `EditeurDemiJournee`. */
+    /** `null` : non précisé. Jamais deviné : la part de télétravail compterait des journées que personne n'a déclarées. */
     readonly lieu: Lieu | null;
   }
   | {
