@@ -471,7 +471,9 @@ for (const section of [
 ]) {
   await page.goto(`${base}#/reglages/${section}`, { waitUntil: 'networkidle' });
   await page.waitForSelector('h1:visible', { timeout: 10000 }).catch(() => {});
-  await page.waitForTimeout(250);
+  // D'une section à l'autre, React garde l'ancienne dans le document le temps de
+  // charger la suivante : à 250 ms, le contrôle relisait la section d'avant.
+  await page.waitForTimeout(900);
   const mots = await motsRetires(page);
   constate(
     mots.length === 0,

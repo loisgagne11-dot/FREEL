@@ -59,7 +59,7 @@ export function aRegler(faits: Faits, compteRelie: boolean): readonly ARegler[] 
   // Sous le versement libératoire, le foyer ne sert qu'au comparateur : rien à réclamer.
   const manquants = vlAu(faits, moisCourant()) ? 0 : champsDuFoyerManquants(foyerDe(faits)).length;
   ajouter(manquants > 0, 'completer', 'foyer', '',
-    'Foyer fiscal', `${manquants} réponse${manquants > 1 ? 's' : ''} à donner pour provisionner ton impôt`, 'Compléter');
+    'Foyer fiscal', `${manquants} réponse${manquants > 1 ? 's' : ''} à donner pour calculer ton impôt`, 'Compléter');
 
   ajouter(faits.soldeInitial !== 0 && faits.soldeInitialAu === null, 'conseil', 'tresorerie', 'solde',
     'Date de ton solde', 'Sans elle, rien ne s’ajoute au solde', 'Dater');

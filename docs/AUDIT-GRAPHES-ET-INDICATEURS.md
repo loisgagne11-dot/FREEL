@@ -1953,3 +1953,16 @@ Relevé sur le jeu d'essai au 15/12, année 2026.
 | Objectif de CA, jours de repos, trésorerie de sécurité | Liste des sections | Les faits saisis |
 | Les six valeurs du barème, leur date de vérification | Régime et cotisations | Inchangées |
 | Mentions manquantes d'une facture | Rédaction | Compte désormais ton numéro de TVA, au-delà de 150 € HT |
+
+## Lot 96 — La page Clients (22/12)
+
+Relevé sur le jeu d'essai au 15/12, année 2026.
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| Facturé de l'année, HT | Absent | **77 160 €**, dont 72 960 € (95 %, 11 factures) et 4 200 € (5 %, 2 factures) | `vueClients` |
+| Il te doit | HT seul, avoirs et brouillons compris | 7 200 € HT, 8 640 € TTC, attendus le 31 décembre ; 1 800 € et 2 160 € | `vueClients`, statuts de `suivre` |
+| Il paie en | 31 j, 99 j au pire (un avoir compté) | **27 jours, 31 au plus long** ; 26 et 26 pour l'autre | `delaisParClient`, corrigé |
+| Date probable de paiement | Absent | 26 décembre ; 6 janvier 2027 | émission + délai habituel |
+| Jours pour payer, facture par facture | Absent | 12 barres (10 au téléphone) face à la date prévue | mêmes factures que la médiane (test) |
+| TVA à ta charge, par client | Facture par facture | 2 000 € sur 2 factures | `tvaDueNonPortee`, `partsDe` |

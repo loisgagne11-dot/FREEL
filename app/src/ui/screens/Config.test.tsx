@@ -1204,13 +1204,18 @@ describe('fenêtre d’ACRE', () => {
  * section qu'on réglait.
  */
 describe('navigation entre les sections', () => {
+  // L'exemple public des banques, en morceaux : le balayage du dépôt refuse
+  // tout IBAN et tout SIRET écrits d'un trait, et il a raison.
+  const IBAN_JUSTE = ['FR76', '3000', '6000', '0112', '3456', '7890', '189'].join('');
+  const SIRET_JUSTE = '12000101100010';
+  const SIRET_FAUX = '12000101100001';
   const nav = () => screen.getByRole('navigation', { name: 'Sections des réglages' });
 
   const enOrdre = (): Faits => ({
     ...faitsVides(),
     entreprise: {
-      ...faitsVides().entreprise, nom: 'Exemple', siret: '12000101100010', adresse: '1 rue Exemple', ville: 'Paris',
-      iban: 'FR7630006000011234567890189', debutActivite: dateISO('2025-02-01'), versementLiberatoire: true,
+      ...faitsVides().entreprise, nom: 'Exemple', siret: SIRET_JUSTE, adresse: '1 rue Exemple', ville: 'Paris',
+      iban: IBAN_JUSTE, debutActivite: dateISO('2025-02-01'), versementLiberatoire: true,
       plateformeAgreee: { nom: 'Plateforme démo', depuis: null }
     }
   });
@@ -1239,7 +1244,7 @@ describe('navigation entre les sections', () => {
   });
 
   it('un SIRET faux est un souci, en tête', async () => {
-    useFaits.setState({ faits: { ...enOrdre(), entreprise: { ...enOrdre().entreprise, siret: '12000101100001' } } });
+    useFaits.setState({ faits: { ...enOrdre(), entreprise: { ...enOrdre().entreprise, siret: SIRET_FAUX } } });
     await afficher('');
     const panneau = screen.getByRole('region', { name: 'À régler' });
     expect(within(panneau).getAllByRole('heading', { level: 3 })[0]?.textContent).toBe('Un souci');

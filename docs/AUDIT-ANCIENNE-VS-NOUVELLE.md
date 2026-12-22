@@ -1248,3 +1248,16 @@ Aucune fonction retirée. Chaque réglage des neuf anciennes sections a été po
 | Se reconnecter, recharger la page | 🆕 | Un bouton là où une phrase le demandait |
 | Compte effacé, illisible, revenu en arrière | 🆕 | Une carte « À choisir » ; rien ne part tout seul, comme avant |
 | Ce qui reste à régler | 🆕 | « À régler » |
+
+## 22/12 — Lot 96 : la page Clients
+
+Comparée champ par champ à l'onglet d'avant, avant d'être codée.
+
+| Fonction | État | Où |
+|---|---|---|
+| Ajouter, modifier un client | ✅ | « Ajouter un client » (« + » au téléphone), « Modifier » sur la fiche |
+| Pays, numéro de TVA, délai de paiement prévu | ✅ | « Ses coordonnées », avec courriel, adresse, SIRET et lieu habituel, qu'il fallait ouvrir le formulaire pour lire |
+| Délai observé, le plus long, nombre de factures mesurées | 🟢 | « Ses paiements », avec le graphe |
+| En attente ; alerte au-delà du délai habituel | 🟢 | « En attente de paiement », facture par facture ; l'alerte reste, à côté du retard sur l'échéance |
+| Client présent sur des factures mais sans fiche | 🟢 | Dans la liste, avec « Créer sa fiche », son nom repris |
+| Relancer, créer une facture à son nom, voir ses missions | 🆕 | Sur la fiche |

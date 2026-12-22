@@ -1,0 +1,28 @@
+.pas {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 2px;
+}
+
+.pas button {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.pas button:hover:enabled { color: var(--text); }
+.pas button:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
+.pas button:disabled { opacity: 0.35; cursor: default; }
+.pas output { min-width: 44px; text-align: center; font-size: 15px; font-weight: 650; font-variant-numeric: tabular-nums; }
+
+@media (min-width: 761px) {
+  .pas { margin-left: 6px; border: 1px solid var(--line-2); border-radius: 999px; background: var(--card-a); }
+}

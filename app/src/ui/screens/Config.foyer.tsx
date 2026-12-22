@@ -56,7 +56,7 @@ export function Foyer() {
   return (
     <section className={styles.carte}>
       <TitreSection titre="Foyer fiscal" info={<>
-        Au barème, ces sept faits sont obligatoires&nbsp;: tant qu’un champ est vide, la provision d’impôt et
+        Au barème, ces sept faits sont obligatoires&nbsp;: tant qu’un champ est vide, ton impôt et
         « Tu peux te verser » attendent. Zéro est une réponse&nbsp;; vide n’en est pas une. Sous le versement
         libératoire, ils ne servent qu’au comparateur.
       </>} />

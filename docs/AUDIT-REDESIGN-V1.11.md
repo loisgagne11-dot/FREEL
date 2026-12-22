@@ -2342,3 +2342,11 @@ Captures Calme et Nuit, 1 440 et 390 px, relues.
 | À régler | Nouvelle entrée, en tête tant qu'il reste quelque chose | `reglages.html` |
 | Compte et synchronisation | État, projet, compte, contenu, deux boutons ; quatre replis | Écart : tant que l'appareil n'a jamais synchronisé et diffère du compte, les deux sens restent ouverts, car la phrase demande de choisir |
 | Données et export | Trois groupes : exporter, restaurer, démonstration et effacement | `reglages.html` ; en plus : état de la dernière archive et pièces que plus rien ne désigne, absents de la planche |
+
+## 22/12 — Lot 96, la page Clients
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Factures › Clients, bureau | La liste à gauche, la fiche du client choisi à droite ; elles remplacent les deux cartes « Carnet » et « Délai de paiement observé ». L'année se choisit à côté du titre | Planche validée le 22/12. Écarts voulus : une seule couleur de barre, celle du thème, au lieu d'une par client ; « Il n'a jamais dépassé la date prévue » au lieu de « toujours avant », faux pour une facture payée le jour même |
+| Factures › Clients, téléphone | La liste, puis la fiche au toucher, ses parties repliées sous le nombre qui les résume. Le retour du téléphone ramène à la liste | idem |
+| Entre 761 et 1180 px | La fiche passe sous la liste ; choisir un client y défile | Absent de la planche |
