@@ -47,7 +47,7 @@ export function SimulateurImpot({ faits, annee, saisies, onSaisies, maintenant, 
       <div>
         <Titre info={<>
           Rempli avec tes données&nbsp;: ce que tu as encaissé{annee === maintenant.getFullYear() && <>, tes factures à recevoir et ton
-          planning jusqu’au 31&nbsp;décembre</>}&nbsp;; ton foyer vient de Réglages › Impôt. Le montant encaissé, pas facturé. Change
+          planning jusqu’au 31&nbsp;décembre</>}&nbsp;; ton foyer vient de Réglages › Foyer fiscal. Le montant encaissé, pas facturé. Change
           un montant pour essayer&nbsp;: rien n’est enregistré. Le PER se déduit dans la limite du plafond écrit sur ton avis d’impôt.
         </>}>{`Ton revenu de ${annee}`}</Titre>
         <div className={s.lignes}>

@@ -877,7 +877,7 @@ mais dérivé du planning et sans rien stocker pour la ligne.
 | Enregistrer une facture émise ailleurs (27/11) | 🟢 | « Émise » sur sa ligne : payeur, mois et nom de la ligne, plus de saisie libre. Une seconde facture sur une ligne couverte est **refusée par l'écriture**, sauf « facture complémentaire » dite |
 | Enregistrer une facture sans ligne (27/11, « Enregistrer une facture ») | 🚫 retiré | Il créait une recette rattachée à rien. Une facture « hors planning » ne revient pas : décision 26 du 29/11, voir la section suivante |
 | Corriger une facture recopiée | 🆕 | N'existait dans aucune des deux versions : numéro, date d'émission, échéance, payeur, mois. Refusé pour une facture de la suite de FREEL, un avoir, une facture annulée, ou si elle viendrait couvrir une ligne qu'une autre couvre déjà. Historique gardé depuis le lot 71 (schéma 37, `Recette.corrections`) : le volet dit « Corrigée le … — était : … » |
-| Les factures qu'aucune mission ne reconnaît | 🆕 | « Sans mission », sous la liste : jamais tues |
+| Les factures qu'aucune mission ne reconnaît | 🆕 | « Sans mission », sous la liste : jamais tues. Depuis le lot 95, dans la liste comme les autres ; « Sans mission » est un choix du filtre |
 | Rattacher une facture au mois qu'elle couvre (27/11) | 🟢 | Inchangé, déplacé sur la ligne « À émettre » ; n'est plus proposé pour une reprise dont le numéro dit déjà le mois |
 
 ## 29/11 — Les factures d'un autre logiciel : l'écart avec le planning
@@ -1222,6 +1222,22 @@ Fonction nouvelle : l'ancienne application ne disait pas à un micro-BNC ce que 
 | Prévu et payé par charge, sur l'année | 🟢 nouveau | Rattaché à l'année des encaissements ; ce qui a été payé pour l'année d'avant est dit derrière le « i » |
 | Contrôle des paiements | 🟢 nouveau | Retard, écart avec le calcul, débit à confirmer, avis manquant ; chacun mène à Obligations ou au relevé |
 
+## 22/12 — Lot 97 : la page Réglages
+
+Aucune fonction retirée. Chaque réglage des neuf anciennes sections a été pointé un par un avant de coder.
+
+| Fonction | État | Où |
+|---|---|---|
+| Nom, SIRET, adresse, nom de famille, prénom | 🟢 déplacé | Profil → Identité |
+| Type, début, caisse, ACRE, versement libératoire, périodicité, barème et ajout d'une période | 🟢 déplacé | Profil et Paramètres fiscaux → Régime et cotisations |
+| Numéro de TVA, régime, rythme, débits, option | 🟢 déplacé | Trois sections → TVA |
+| Objectif de CA, besoin, repos, jours fériés | 🟢 déplacé | Trésorerie & versements et Activité → Objectifs de l'année |
+| Foyer fiscal, sept faits | 🟢 déplacé | Impôt → Foyer fiscal ; la situation s'efface toujours |
+| Envoyer, charger, états précédents, reprise de l'ancienne application, effacements, changer de projet | 🟢 déplacé | Même écran, repliés sous leur nom |
+| Se reconnecter, recharger la page | 🆕 | Un bouton là où une phrase le demandait |
+| Compte effacé, illisible, revenu en arrière | 🆕 | Une carte « À choisir » ; rien ne part tout seul, comme avant |
+| Ce qui reste à régler | 🆕 | « À régler » |
+
 ## 22/12 — Lot 92 : l'Analyse refaite
 
 | Fonction | État | Note |
@@ -1267,6 +1283,22 @@ Relevé fait avant de coder, à la demande du propriétaire (« pas de perte de 
 | CFE réduite de moitié la première année | ⚠️ retiré | Fausse : la base minimum est due entière |
 | CFE de l'an prochain | 🆕 | — |
 
+## 22/12 — Lot 95 : la page Factures en trois parties
+
+Vérifié fonction par fonction avant de coder, à la demande du propriétaire : rien
+ne disparaît.
+
+| Fonction | État | Note |
+|---|---|---|
+| Suivre ses factures, avec FREEL ou un autre logiciel | 🟢 une seule liste | La liste des lignes du planning se réduit à « À facturer » ; une fois émise, la facture rejoint les parties |
+| Filtrer par état | 🔄 | Les parties pliables remplacent les six pastilles ; « Écarts » est dans « Un souci » |
+| Filtrer par client, par mission | 🆕 | Bureau et téléphone ; l'adresse `#/factures/client-<nom>` est lue |
+| Encaisser, marquer envoyée, corriger la date, relancer, revoir, reprendre, supprimer un brouillon, annuler par un avoir | 🟢 gardé | Un geste visible par ligne, les autres au détail. « Enregistrer le règlement » et « Encaissée le… » s'appellent tous deux « Noter le paiement » |
+| Pièce jointe, TVA à ta charge (fixer, défaire) | 🟢 gardé | Au détail ; « Payer la TVA moi-même » sur la ligne |
+| Corriger une facture d'un autre logiciel, voir le planning du mois, facture complémentaire, rattacher à son mois | 🟢 gardé | Au détail, et sous la ligne à facturer |
+| Facture du mois : émettre, ajuster, rédiger, reprendre le brouillon, travaillé non facturé | 🟢 gardé | Carte « À facturer », le mois à côté du titre |
+| Dire les missions d'une facture | 🆕 | Écrites à l'émission (schéma 43), déduites pour les anciennes |
+
 ## 22/12 — Lot 96 : la page Clients
 
 Comparée champ par champ à l'onglet d'avant, avant d'être codée.
@@ -1279,6 +1311,23 @@ Comparée champ par champ à l'onglet d'avant, avant d'être codée.
 | En attente ; alerte au-delà du délai habituel | 🟢 | « En attente de paiement », facture par facture ; l'alerte reste, à côté du retard sur l'échéance |
 | Client présent sur des factures mais sans fiche | 🟢 | Dans la liste, avec « Créer sa fiche », son nom repris |
 | Relancer, créer une facture à son nom, voir ses missions | 🆕 | Sur la fiche |
+
+## 22/12 — Lot 99 : la Synthèse et la Version banque réunies
+
+Comparées nombre par nombre aux deux pages d'avant, avant d'être codées.
+
+| Fonction | État | Où |
+|---|---|---|
+| CA et bénéfice de l'année, projeté, comparaison à l'an passé | ✅ | Le graphe de « Ton activité » |
+| Années en regard, depuis la création | 🟢 | Le tableau, avec le revenu imposable et la date de début |
+| Carnet, trésorerie, clients, seuils, prochaine déclaration, dates à préciser | ✅ | Cinq parties repliables |
+| Imprimer la page | ✅ | « Imprimer » ; les parties repliées s'ouvrent le temps du papier |
+| Dossier pour une banque | 🟢 | « Emprunter », PDF de trois pages au lieu d'une |
+| Contrôles avant d'envoyer, calendrier des deux et trois ans, pièces à joindre | ✅ | Onglets Synthèse et Situation |
+| Crédits en cours, taux, durée, apport | 🟢 | Onglet Projet, avec le prix, les frais, les travaux et le foyer ; enregistrés, ils ne l'étaient pas |
+| Prévisionnel de l'année suivante, occupation, tarif moyen par exercice | 🆕 | Onglet Résultats |
+| Repère de mensualité de la Synthèse (≈ 1 382 €) | ❌ retiré exprès | Il contredisait celui de la Version banque ; un seul reste, sur le revenu imposable |
+| Phrase de résumé en tête de la feuille | ❌ retirée exprès | « trop de texte » (22/12) : les chiffres clés la remplacent |
 
 ## 22/12 — Lot 100 : les fonctions clés, éprouvées de bout en bout
 
@@ -1300,6 +1349,38 @@ Comparée champ par champ à l'onglet d'avant, avant d'être codée.
 | Toutes les décisions sans les déplier | 🟢 gardé | Au bureau, cinq en vue et le reste sous un pli ; au téléphone, les retards et une ligne pour le reste |
 | Jusqu'à quand tenir le versement souhaité | 🔄 | « argent jusqu'en ≈ mars 2028 », la date de la Trésorerie |
 | Tout le reste du Pilote | 🟢 gardé | Volets, CRA, clôture, synthèse, alertes : comparés un à un |
+
+## 22/12 — Lot 102 : Achats
+
+Relevé fonction par fonction avant de coder, à la demande du propriétaire.
+
+| Fonction | État | Note |
+|---|---|---|
+| Saisir, corriger, supprimer un achat ; photo ; lien ; intégrité ; détacher | 🟢 gardé | Sous la ligne, ou dans « Tout le détail » |
+| Voir ce qui n'a pas de pièce, et la TVA perdue | 🟢 gardé | Un groupe, avec son montant ; joindre se fait sur la ligne |
+| Créer un achat depuis une ligne du relevé ; retenir celui qui revient | 🟢 gardé | « Pas encore notés » |
+| Relier un achat à sa ligne du relevé, ou le dire hors compte | 🟢 gardé | « À vérifier », ou sous la ligne |
+| Lignes du relevé qui ne sont pas des achats (cotisation, impôt, virement, encaissement) | 🔄 déplacé | À la Trésorerie, qui pose déjà la question ; Achats en dit le nombre et y mène |
+| Filtrer par compte, « Non précisé » compris | 🟢 gardé | — |
+| Filtrer par poste | 🆕 | — |
+| Achat sans date de paiement | 🟢 corrigé | N'apparaissait que sous « Tout » ; se voit dans toutes les périodes |
+| TVA à autoliquider, dépenses récurrentes, franchise, archive, poids des frais | 🟢 gardé | — |
+=======
+
+## 22/12 — Lot 101 : la Trésorerie, « Ton compte »
+
+Comparée fonction par fonction à la page du lot 90 avant de coder.
+
+| Fonction | État | Note |
+|---|---|---|
+| Importer un relevé, choisir son compte, lire le compte rendu | 🟢 gardé | Dans « Ton relevé » ; bouton à droite du titre, et « + Nouveau » |
+| Répondre à une question du relevé | 🟢 gardé | Sur la page et dans la fenêtre, mêmes boutons |
+| Défaire un classement, reprendre une ligne ignorée, changer la part d'impôt d'un virement, retirer une ligne | 🟢 gardé | La ligne se déplie ; « Annuler » reste visible sur une ligne classée seule |
+| Filtrer par compte et par année | 🔄 | Les questions en attente restent de toutes les années : un filtre ne doit pas en cacher une |
+| Renommer, retirer un compte, effacer le relevé | 🔄 déplacé | « Tes comptes », en bas de la fenêtre |
+| Noter un mouvement à la main | 🟢 gardé | En bas de la fenêtre |
+| Payer, déclarer, pointer depuis un mois à venir | 🟢 gardé | « Ce qui sort », ligne à ligne |
+| Courbe au jour, « Et si ? », minimum souhaité, trésorerie de sécurité | 🟢 gardé | — |
 
 ## 22/12 — Lot 98 : le Planning et le Compte rendu
 

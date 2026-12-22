@@ -30,6 +30,7 @@ export function questionDe({ mouvement, candidats, facture, periodeUrssaf, deman
     case 'urssaf': return periodeUrssaf === null ? 'Une cotisation URSSAF ?' : `Ta cotisation URSSAF, ${periodeUrssaf.libelle} ?`;
     case 'perso': return 'Vers ton compte perso ?';
     case 'repas': return 'Un repas ?';
+    case 'assurance': return 'Ton assurance RC Pro ?';
     default: return mouvement.montant < 0 ? 'C’est quoi ?' : 'D’où vient cet argent ?';
   }
 }

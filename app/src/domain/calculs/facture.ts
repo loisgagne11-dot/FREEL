@@ -581,6 +581,9 @@ export interface Manque {
   readonly message: string;
 }
 
+/** Jusqu'à ce total hors taxes, le numéro de TVA de l'émetteur est facultatif. */
+const SEUIL_NUMERO_TVA = 150;
+
 /**
  * Ce qui manque à la facture pour être régulière.
  *
@@ -605,13 +608,13 @@ export function mentionsManquantes(facture: Facture): readonly Manque[] {
     'Date d’émission absente ou invalide.');
 
   exiger(emetteur.nom.trim() !== '', 'identite_emetteur',
-    'Ton nom ou ta dénomination est absent. À renseigner dans Réglages → Profil & statut.');
+    'Ton nom ou ta dénomination est absent. À renseigner dans Réglages → Identité.');
   exiger(emetteur.siret.trim() !== '', 'siret_emetteur',
-    'Ton SIRET est absent. À renseigner dans Réglages → Profil & statut.');
+    'Ton SIRET est absent. À renseigner dans Réglages → Identité.');
   exiger(
     emetteur.adresse.trim() !== '' || emetteur.ville.trim() !== '',
     'adresse_emetteur',
-    'Ton adresse est absente. À renseigner dans Réglages → Profil & statut.'
+    'Ton adresse est absente. À renseigner dans Réglages → Identité.'
   );
 
   exiger(destinataire.nom.trim() !== '', 'identite_destinataire',
@@ -645,6 +648,16 @@ export function mentionsManquantes(facture: Facture): readonly Manque[] {
     exiger(destinataire.tvaIntracom.trim() !== '', 'tva_intracom_destinataire',
       'Le numéro de TVA du client est absent : sans lui, l’autoliquidation ne peut '
       + 'pas être justifiée et la facture devrait porter la TVA française.');
+  }
+  // Une facture qui collecte de la TVA porte le numéro de celui qui la collecte.
+  // Seule l'autoliquidation le réclamait : en France, la facture d'un assujetti
+  // partait sans, et sans que rien ne le dise. Facultatif jusqu'à 150 € HT
+  // (annexe II du CGI, art. 242 nonies A ; service-public, F31808). En valeur
+  // absolue : un avoir est négatif, et porte les mêmes mentions.
+  if (regime === 'tva_francaise' && Math.abs(totaux(facture).totalHt) > SEUIL_NUMERO_TVA) {
+    exiger(emetteur.tvaIntracom.trim() !== '', 'tva_intracom_emetteur',
+      'Ton numéro de TVA est absent : il est obligatoire sur une facture avec TVA de plus de 150 € HT. '
+      + 'À renseigner dans Réglages → TVA.');
   }
 
   return manques;

@@ -169,7 +169,7 @@ type EtatCompte = {
   readonly session: boolean;
 };
 
-const VERS_COMPTE = 'Ouvrir Réglages › Compte & synchronisation';
+const VERS_COMPTE = 'Ouvrir Réglages › Compte et synchronisation';
 
 const MOTIFS_ANOMALIE: Readonly<Record<Extract<EtatSynchroAppareil, { phase: 'anomalie' }>['pourquoi'], string>> = {
   'compte-efface': 'Le compte ne contient plus rien : il a sans doute été effacé depuis un autre appareil.',
@@ -277,7 +277,7 @@ function avantLaPremiere(session: Session): Omit<EtatCompte, 'session'> {
       ton: 'expire', marque: 'alerte',
       libelle: 'Session expirée',
       detail: `Session expirée pour ${session.email}. Tes saisies ne remontent plus : `
-        + 'ouvrir Réglages › Compte & synchronisation pour se reconnecter.'
+        + 'ouvrir Réglages › Compte et synchronisation pour se reconnecter.'
     };
   }
   return { ton: 'relie', marque: 'coche', libelle: 'Compte relié', detail: `Compte relié — ${session.email}` };

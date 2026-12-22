@@ -123,7 +123,7 @@ function direLaCause(c: CauseDEcart, conges: number): { readonly nom: string; re
 
 /**
  * D'où vient l'écart, et le nombre de congés qui le fait. Le réglage est celui
- * de Réglages › Activité, posé ici aussi : c'est en lisant l'écart qu'on voit
+ * de Réglages › Objectifs de l’année, posé ici aussi : c'est en lisant l'écart qu'on voit
  * qu'il compte des vacances (propriétaire, 22/12).
  */
 function Ecart({ x, fini, dernier, courant, parAn }: {

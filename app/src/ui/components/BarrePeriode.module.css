@@ -78,3 +78,19 @@
   color: var(--text);
   font-variant-numeric: tabular-nums;
 }
+
+/* À côté d'un titre (Factures, lot 95) : au téléphone, le titre et les quatre
+   mailles tiennent sur une rangée de 358 px, à condition de rentrer les marges
+   et de dire « Trim. ». */
+.court { display: none; }
+
+@media (max-width: 760px) {
+  .serre .segment { padding: 0 8px; min-height: 40px; }
+  .serre .long { display: none; }
+  .serre .court { display: inline; }
+  .discrete { gap: 0; }
+  .discrete .pas { min-width: 36px; border: 0; background: none; }
+  .discrete .courante { min-width: 0; }
+}
+
+.discrete .courante { min-width: 6ch; }

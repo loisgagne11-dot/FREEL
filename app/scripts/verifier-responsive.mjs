@@ -56,8 +56,11 @@ const ECRANS = [
   // l'attendre on mesurait le « Chargement… » du planning.
   { hash: '#/activite/missions', nom: 'activite-missions', attendre: 'h2:has-text("Toutes les missions")' },
   { hash: '#/factures', nom: 'factures' },
-  // La Trésorerie (lot 90) : ses deux cartes arrivent à la demande.
-  { hash: '#/tresorerie', nom: 'tresorerie', attendre: 'text=Mois par mois' },
+  // La Trésorerie (lot 101) : ses cartes arrivent à la demande, et le téléphone
+  // n'en montre qu'une vue à la fois. Les deux se mesurent.
+  { hash: '#/tresorerie', nom: 'tresorerie', attendre: 'h2:has-text("Sur ton compte")' },
+  { hash: '#/tresorerie', nom: 'tresorerie-par-mois', attendre: 'h2:has-text("Mois par mois")',
+    ouvrir: (page) => page.getByRole('button', { name: 'Par mois' }).click().then(() => true) },
   { hash: '#/obligations', nom: 'obligations' },
   { hash: '#/achats', nom: 'achats' },
   { hash: '#/simulateurs', nom: 'simulateurs' },
@@ -67,14 +70,17 @@ const ECRANS = [
   { hash: '#/reglages', nom: 'reglages' },
   // Chaque section des Réglages arrive à la demande, APRÈS le titre de
   // l'écran : sans attendre son contenu, on mesurait un panneau vide. Seul
-  // Profil était visité, et l'adresse Légifrance des Paramètres
-  // fiscaux élargissait la page à 609 px sur téléphone sans que rien ne le voie.
-  { hash: '#/reglages/fiscal', nom: 'reglages-fiscal', attendre: 'text=Ajouter une période' },
-  { hash: '#/reglages/reserve', nom: 'reglages-reserve', attendre: 'text=Besoin mensuel' },
-  { hash: '#/reglages/activite', nom: 'reglages-activite', attendre: 'text=Jours de repos sur l’année' },
-  { hash: '#/reglages/impot', nom: 'reglages-impot', attendre: 'text=Ce qui réduit l’impôt' },
-  { hash: '#/reglages/facturation', nom: 'reglages-facturation', attendre: 'text=Mentions portées' },
-  { hash: '#/reglages/compte', nom: 'reglages-compte', attendre: 'h2:has-text("Compte & synchronisation")' },
+  // Profil était visité, et l'adresse Légifrance du barème
+  // élargissait la page à 609 px sur téléphone sans que rien ne le voie.
+  // Une ligne ouverte dans chaque section : c'est elle, champ et explication, qui déborde la première.
+  { hash: '#/reglages/identite/adresse', nom: 'reglages-identite', attendre: '[data-ligne="adresse"] input' },
+  { hash: '#/reglages/regime/periodes', nom: 'reglages-regime', attendre: 'text=Ajouter une période' },
+  { hash: '#/reglages/tva/option', nom: 'reglages-tva', attendre: '[data-ligne="option"] input' },
+  { hash: '#/reglages/objectifs/repos', nom: 'reglages-objectifs', attendre: '[data-ligne="repos"] input' },
+  { hash: '#/reglages/foyer/situation', nom: 'reglages-foyer', attendre: 'text=Ce qui réduit l’impôt' },
+  { hash: '#/reglages/factures/iban', nom: 'reglages-factures', attendre: '[data-ligne="iban"] input' },
+  { hash: '#/reglages/tresorerie/solde', nom: 'reglages-tresorerie', attendre: '[data-ligne="solde"] input' },
+  { hash: '#/reglages/compte', nom: 'reglages-compte', attendre: 'text=Tes données sont sur cet appareil' },
   { hash: '#/reglages/donnees', nom: 'reglages-donnees', attendre: 'text=Archive complète (ZIP)' },
   // Le thème et le masquage des montants y vivent depuis le lot 51 : quatre
   // cartes côte à côte au bureau, deux par deux au téléphone.
@@ -82,9 +88,12 @@ const ECRANS = [
   // La rédaction reste sous `#/facture/…`, et c'est l'un des écrans les plus denses.
   { hash: '#/facture/nouvelle', nom: 'facture-nouvelle' },
   // La Synthèse (lot 70) : sa table à cinq colonnes est ce qui menace les 390 px.
-  { hash: '#/synthese', nom: 'synthese', attendre: 'h2:has-text("Sur deux ans")' },
+  { hash: '#/synthese', nom: 'synthese', attendre: 'text=Prochaine déclaration' },
   // Sa version banque (lot 72) : la table des années à quatre colonnes, le graphe à axe chiffré.
-  { hash: '#/synthese/banque', nom: 'synthese-banque', attendre: 'h3:has-text("Années fiscales")' },
+  { hash: '#/synthese/emprunter', nom: 'synthese-emprunter', attendre: 'h2:has-text("Synthèse globale")' },
+  { hash: '#/synthese/resultats', nom: 'synthese-resultats', attendre: 'text=/Compte de résultat|Aucune activité/' },
+  { hash: '#/synthese/projet', nom: 'synthese-projet', attendre: 'h2:has-text("Projet et financement")' },
+  { hash: '#/synthese/situation', nom: 'synthese-situation', attendre: 'text=Pièces à joindre' },
   // « Avant le 31 décembre » (lot 80) ne paraît qu'en décembre : lancé en mars,
   // ce contrôle ne l'aurait jamais mesurée. En dernier : il fige l'horloge.
   { hash: '#/pilote', nom: 'pilote-fin-d-annee', ouvrir: ouvrirFinDAnnee, jour: '2026-12-15T10:00:00' }

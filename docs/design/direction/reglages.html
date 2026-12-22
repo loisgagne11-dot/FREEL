@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction visuelle — Réglages</title>
+<!-- Proposition soumise au propriétaire, pas l'application. Jeu d'essai au 15 décembre 2026, valeurs factices. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;650;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="./calme.css"><style>body{margin:0}
+.rg-planche{display:block!important;padding:36px;min-width:1500px}
+.rg-planche>section{margin-bottom:56px;width:fit-content;max-width:100%}
+.rg-num{font-size:20px;font-weight:650;margin:0 0 16px}
+.rg-bureau{width:1440px;border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.rg-bureau .e-main{min-height:800px}
+.rg-sep{height:1px;background:var(--line);margin:10px 12px}
+.rg-deux{display:grid;grid-template-columns:316px minmax(0,1fr);gap:24px;align-items:start}
+.rg-menu{display:flex;flex-direction:column}
+.rg-gr{font-size:13px;font-weight:600;color:var(--muted);padding:16px 14px 6px}
+.rg-menu button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 14px;border-radius:14px;border:1px solid transparent;width:100%}
+.rg-menu button:hover{background:var(--tint-2)}
+.rg-menu button.on{background:var(--card-a);border-color:var(--line);box-shadow:var(--sh-1)}
+.rg-menu button:focus-visible,.rg-l:focus-visible,.rg-b:focus-visible,.rg-i:focus-visible,.rg-ret:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.rg-menu b{font-weight:600;display:block;font-size:15px}
+.rg-menu small{display:block;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rg-menu span.t{flex:1;min-width:0}
+.rg-menu .chv,.rg-l .chv{color:var(--muted-2);font-size:19px;line-height:1;flex:none}
+.rg-n{flex:none;min-width:22px;height:22px;padding:0 7px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;background:var(--amber-soft);color:var(--chip-warn);font-size:12.5px;font-weight:700}
+.rg-card{padding:20px 24px 12px}
+.rg-t{display:flex;align-items:center;gap:10px;margin:0 0 6px;font-size:20px;font-weight:650;letter-spacing:-.01em}
+.rg-st{font-size:14px;font-weight:650;margin:22px 0 2px;display:flex;align-items:center;gap:8px;justify-content:space-between}
+.rg-st:first-child{margin-top:6px}
+.rg-st em{font-style:normal;font-weight:400;color:var(--muted);font-size:13px}
+.rg-l{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:flex;align-items:center;gap:14px;min-height:50px;padding:7px 0;border-top:1px solid var(--line)}
+.rg-l.fixe{cursor:default}
+.rg-st+.rg-l,.rg-l.p{border-top:0}
+.rg-l .lb{flex:0 0 250px;font-weight:500}
+.rg-l .vl{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere}
+.rg-l .vl small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.rg-l .vl.vide{color:var(--muted);font-weight:400}
+.rg-l .et{display:block;font-size:13px;font-weight:600;color:var(--chip-warn)}
+.rg-l .et.r{color:var(--red)}
+.rg-l:not(.fixe):hover .lb{color:var(--green)}
+.rg-b{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line-2);background:var(--card-a);font-weight:600;font-size:14px;white-space:nowrap;flex:none}
+.rg-b.go{background:var(--green);border-color:var(--green);color:var(--on-accent)}
+.rg-b.d{color:var(--red)}
+.rg-ed{padding:4px 0 18px;margin-left:264px}
+.rg-ed .r{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.rg-ed input,.rg-ed select{box-sizing:border-box;min-height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--card-a);font:inherit;color:var(--text);width:300px;max-width:100%}
+.rg-ed input:focus{outline:2px solid var(--green);outline-offset:0}
+.rg-ed p{margin:8px 0 0;font-size:13.5px;color:var(--muted);max-width:520px}
+.rg-ed p.w{color:var(--red);font-weight:600}
+.rg-ed .e-seg a{cursor:pointer}
+.rg-i{all:unset;cursor:pointer;width:20px;height:20px;border-radius:50%;border:1px solid var(--line-2);display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:var(--muted);flex:none}
+.rg-note{font-size:13.5px;color:var(--muted);margin:2px 0 8px!important;max-width:640px;font-weight:400}
+.rg-tx{display:grid;grid-template-columns:1fr 1fr;column-gap:36px}
+.rg-tx .rg-l .lb{flex:1}
+.rg-tx .rg-l .vl{flex:none;text-align:right}
+.rg-tx .rg-l:nth-child(2){border-top:0}
+.rg-tab{width:100%;border-collapse:collapse;font-size:14px;margin:4px 0 12px}
+.rg-tab th{font-weight:600;color:var(--muted);text-align:right;padding:6px 0;font-size:13px}
+.rg-tab td{text-align:right;padding:9px 0;border-top:1px solid var(--line)}
+.rg-tab th:first-child,.rg-tab td:first-child{text-align:left}
+.rg-tab .now td{font-weight:650}
+.rg-th{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:6px 0 10px}
+.rg-th button{all:unset;box-sizing:border-box;cursor:pointer;padding:12px;border-radius:16px;border:1px solid var(--line);font-weight:600}
+.rg-th button.on{border:2px solid var(--green);padding:11px}
+.rg-th small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.rg-th i{display:flex;align-items:center;gap:6px;height:52px;border-radius:10px;padding:0 10px;margin-bottom:8px;background:var(--bg);border:1px solid var(--line)}
+.rg-th i:before{content:"";width:34px;height:10px;border-radius:5px;background:var(--green)}
+.rg-th i:after{content:"";width:16px;height:10px;border-radius:5px;background:var(--amber)}
+.rg-sw{width:46px;height:28px;border-radius:14px;background:var(--tint-3);border:1px solid var(--line-2);position:relative;flex:none}
+.rg-sw:after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--muted)}
+.rg-sw.on{background:var(--green)}.rg-sw.on:after{left:21px;background:var(--on-accent)}
+.rg-deux2{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.rg-nu{width:100%}
+.rg-nu>.x{width:100%}
+figure{margin:0}figcaption{font-size:15px;font-weight:600;margin-bottom:10px;color:var(--muted)}
+/* téléphone */
+.rg-tels{display:flex;flex-wrap:wrap;gap:26px;align-items:flex-start}
+.rg-tel{width:390px;flex-direction:column;border:1px solid var(--line);border-radius:26px;overflow:hidden}
+.rg-tel .e-main{padding:4px 16px 20px;gap:10px;min-height:640px;flex:1 0 auto}
+.rg-tel .tel-top{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 8px}
+.rg-tel .tel-top .e-logo{padding:0}
+.rg-tel h1{font-size:23px;letter-spacing:-.02em}
+.rg-tel .tel-bar{display:flex;justify-content:space-around;padding:10px 4px 22px;border-top:1px solid var(--line);background:linear-gradient(180deg,var(--rail-a),var(--rail-b))}
+.rg-tel .tel-bar span{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:500;color:var(--muted)}
+.rg-tel .tel-bar span.on{color:var(--green)}
+.rg-tel .tel-bar svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.rg-ret{all:unset;cursor:pointer;display:inline-flex;align-items:center;min-height:44px;gap:8px;color:var(--green);font-weight:600;font-size:15px}
+.rg-tete{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rg-tel .rg-card{padding:8px 16px}
+.rg-tel .rg-gr{padding:8px 4px 0}
+.rg-tel .rg-menu.e-card{padding:4px 14px}
+.rg-tel .rg-menu button{border-radius:0;padding:6px 0;border:0;border-top:1px solid var(--line);min-height:52px}
+.rg-tel .rg-menu button:first-child{border-top:0}
+.rg-tel .rg-l{min-height:48px;gap:10px}
+.rg-tel .rg-l .lb{flex:0 1 auto;max-width:56%}
+.rg-tel .rg-l .vl{text-align:right}
+.rg-tel .rg-l.long{flex-wrap:wrap}
+.rg-tel .rg-l.act .lb{flex:1;max-width:none}
+.rg-tel .rg-l.act .vl{display:none}
+.rg-tel .rg-ed{margin-left:0;padding-top:0}
+.rg-tel .rg-ed input,.rg-tel .rg-ed select{width:100%}
+.rg-tel .rg-tx{display:block}
+.rg-tel .rg-tx .rg-l:nth-child(2){border-top:1px solid var(--line)}
+.rg-tel .rg-st{margin-top:14px}
+.rg-tel .rg-st:first-child{margin-top:4px}
+.rg-tel .rg-th{grid-template-columns:1fr 1fr}
+.rg-tel .rg-l .d2{display:none}
+.rg-tel .rg-b{padding:0 14px}
+.rg-tel .rg-t{display:none}
+
+.rg-tel .tel-bar{position:static;width:auto}
+.rg-card h3.rg-st{margin:20px 0 4px}
+.rg-card h2+h3.rg-st{margin-top:8px}
+.rg-tel .rg-card h3.rg-st:first-child,.rg-tel .rg-card h2+h3.rg-st{margin-top:6px}
+.rg-tel .rg-tx .rg-l .lb{flex:1;max-width:none}
+.rg-tel .rg-ed .r{flex-wrap:nowrap}
+.rg-tel .rg-ed .r:has(.e-seg),.rg-tel .rg-ed .r:has(input+input){flex-wrap:wrap}
+.rg-tel .rg-ed input,.rg-tel .rg-ed select{flex:1 1 60%;min-width:0}
+.rg-tx{align-items:start}
+.rg-l.pli{margin-top:14px;border-top:1px solid var(--line-2)}
+.rg-ed .e-seg{flex-wrap:wrap;border-radius:23px}
+#s3{width:100%}#s4{width:100%}
+.rg-ro{width:44px;height:44px;border-radius:50%;border:1px solid var(--line-2);background:var(--card-a);display:inline-flex;align-items:center;justify-content:center;flex:none;color:var(--muted)}
+.rg-ro svg,.rg-ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.rg-tel .tel-top{gap:8px}.rg-tel .tel-top .e-logo{margin-right:auto}
+.rg-etat{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:10px 0 20px}
+.rg-etat b{font-size:17px;font-weight:650}.rg-etat p{color:var(--muted);font-size:14px;margin-top:3px!important}
+.rg-ac{display:flex;flex-direction:column;align-items:center;gap:2px;flex:none}
+.rg-lien{all:unset;cursor:pointer;min-height:36px;display:inline-flex;align-items:center;color:var(--green);font-weight:600;font-size:13.5px}
+.rg-l.q{min-height:62px}.rg-dd{padding:0 0 14px 24px}.rg-dd .rg-l{min-height:54px}
+.rg-tel .rg-etat{display:block;padding:8px 0 14px}.rg-tel .rg-ac{align-items:stretch;margin-top:12px}.rg-tel .rg-lien{justify-content:center;min-height:44px}
+.rg-tel .rg-dd{padding-left:0}.rg-tel .rg-dd .lb small{font-size:13px}
+#s4b{width:100%}
+.rg-choix{display:block}.rg-am{color:var(--chip-warn)}.rg-am:after{content:" ·"}
+.rg-cotes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.rg-cote{all:unset;box-sizing:border-box;cursor:pointer;padding:14px 16px;border:1px solid var(--line-2);border-radius:16px;display:flex;flex-direction:column;gap:3px}
+.rg-cote.on{border:2px solid var(--green);padding:13px 15px}.rg-cote:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.rg-cote b{font-size:15.5px}.rg-cote span{font-size:14px;font-weight:500}.rg-cote small{font-size:13px;color:var(--muted)}
+.rg-choix .rg-suite{margin-top:12px!important}.rg-bt{display:flex;flex-wrap:wrap;gap:8px;flex:none}.rg-choix .rg-bt{margin-top:12px}
+.rg-tel .rg-cotes{grid-template-columns:1fr}.rg-tel .rg-bt{margin-top:12px;flex-direction:column;align-items:stretch}
+[data-seul] .rg-t{display:none}[data-seul] .rg-card{padding-bottom:6px}[data-seul] .rg-etat{padding-bottom:12px}
+#s4d{width:100%}
+
+.rg-pile{display:grid;gap:16px;align-content:start}.rg-t2{margin:0;font-size:18px;font-weight:650;letter-spacing:-.01em}
+.rg-h{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.rg-pa{font-size:13px;font-weight:600;padding:4px 12px;border-radius:999px;background:var(--tint-3);color:var(--muted);white-space:nowrap}
+.rg-pa.ok{background:color-mix(in srgb,var(--green) 14%,var(--card-a));color:var(--green)}.rg-pa.at{background:var(--amber-soft);color:var(--chip-warn)}
+.rg-ph{margin:6px 0 12px!important;font-size:14.5px;color:var(--muted);max-width:660px}.rg-ph b{color:var(--text)}
+.rg-pile .rg-card{padding-bottom:18px}.rg-pile .rg-card.plis{padding:6px 24px}.plis>.rg-l:first-child{border-top:0}
+.rg-pile .rg-bt{margin-top:12px}.rg-pile .rg-bt.deux{margin-top:8px}
+.rg-an{font:inherit;font-size:14px;font-weight:600;min-height:40px;padding:0 10px;border-radius:12px;border:1px solid var(--line-2);background:var(--card-a);color:var(--text);flex:none}
+.rg-pied{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding:14px 0 6px;margin-top:8px!important;max-width:none}
+.rg-tel .rg-pile{gap:10px}.rg-tel .rg-pile .rg-card{padding:14px 16px}.rg-tel .rg-pile .rg-card.plis{padding:2px 16px}
+.rg-tel .rg-t2{font-size:17px}.rg-tel .rg-l.act{gap:8px}.rg-tel .rg-pile .rg-card .vl{font-size:14.5px}
+[data-seul] .rg-card{padding:14px 20px!important}[data-seul] .rg-ph{margin-bottom:0!important}
+[data-seul] .rg-bt{margin-top:12px!important}
+.rg-tel .rg-bt{margin-top:10px}
+.rg-cas{display:flex;gap:14px;padding:10px 20px 0;font-size:14px;color:var(--muted)}.rg-cas ul{margin:0;padding-left:16px}.rg-cas li{margin:2px 0}
+</style></head><body><div class="ec m-calme rg-planche">
+<section id="s1"><h2 class="rg-num">1 · Au bureau, à l’ouverture quand il reste quelque chose à régler</h2><div class="ec m-calme rg-bureau" data-rg data-vue="regler" ><nav class="e-rail" aria-label="Navigation principale">
+<div class="e-logo">fre<b>e</b>l</div>
+<a class="e-nav" href="#pilote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 4 16 3-8h6"></path></svg>Pilote</a>
+<a class="e-nav" href="#activite"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Activité</a>
+<a class="e-nav" href="#factures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"></path></svg>Factures</a>
+<a class="e-nav" href="#tresorerie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h2M3 9.5h14"></path></svg>Trésorerie</a>
+<a class="e-nav" href="#obligations"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12.5l2.5 2.5L16 9.5"></path></svg>Obligations<span class="e-count">2</span></a>
+<a class="e-nav" href="#achats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2zM9 8V6a3 3 0 0 1 6 0v2"></path></svg>Achats</a>
+<span class="rg-sep"></span><a class="e-nav" href="#simulateurs"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"></rect><path d="M9 8h6M9 13h1M14 13h1M9 17h1M14 17h1"></path></svg>Simulateurs</a>
+<a class="e-nav on" href="#reglages"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M18.4 5.6l-2.2 2.2M7.8 16.2l-2.2 2.2"></path></svg>Réglages</a><div class="e-id"><span class="e-av k1">ED</span><div>Entreprise Démo<small>Micro-BNC · données fictives</small></div></div>
+</nav><main class="e-main"><header class="e-top"><h1>Réglages</h1><div class="e-tools"><span class="e-search rg-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>Rechercher une facture, un client…</span><span class="rg-ro" title="Synchronisation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 01.4-8A5.500 5.500 0 0118 11.500a3.300 3.300 0 01-.5 6.500z"/></svg></span><span class="rg-ro" title="Masquer les montants"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 6 12 6s9.500 6 9.500 6-3.500 6-9.500 6-9.500-6-9.500-6z"/><circle cx="12" cy="12" r="2.500"/></svg></span><a class="e-btn go" href="#">+ Nouveau</a></div></header><div data-corps></div></main></div></section>
+<section id="s2"><h2 class="rg-num">2 · Une section, une ligne ouverte</h2><div class="ec m-calme rg-bureau" data-rg data-vue="identite" data-ouvert="siret"><nav class="e-rail" aria-label="Navigation principale">
+<div class="e-logo">fre<b>e</b>l</div>
+<a class="e-nav" href="#pilote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 4 16 3-8h6"></path></svg>Pilote</a>
+<a class="e-nav" href="#activite"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Activité</a>
+<a class="e-nav" href="#factures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"></path></svg>Factures</a>
+<a class="e-nav" href="#tresorerie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h2M3 9.5h14"></path></svg>Trésorerie</a>
+<a class="e-nav" href="#obligations"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12.5l2.5 2.5L16 9.5"></path></svg>Obligations<span class="e-count">2</span></a>
+<a class="e-nav" href="#achats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2zM9 8V6a3 3 0 0 1 6 0v2"></path></svg>Achats</a>
+<span class="rg-sep"></span><a class="e-nav" href="#simulateurs"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"></rect><path d="M9 8h6M9 13h1M14 13h1M9 17h1M14 17h1"></path></svg>Simulateurs</a>
+<a class="e-nav on" href="#reglages"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M18.4 5.6l-2.2 2.2M7.8 16.2l-2.2 2.2"></path></svg>Réglages</a><div class="e-id"><span class="e-av k1">ED</span><div>Entreprise Démo<small>Micro-BNC · données fictives</small></div></div>
+</nav><main class="e-main"><header class="e-top"><h1>Réglages</h1><div class="e-tools"><span class="e-search rg-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>Rechercher une facture, un client…</span><span class="rg-ro" title="Synchronisation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 01.4-8A5.500 5.500 0 0118 11.500a3.300 3.300 0 01-.5 6.500z"/></svg></span><span class="rg-ro" title="Masquer les montants"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 6 12 6s9.500 6 9.500 6-3.500 6-9.500 6-9.500-6-9.500-6z"/><circle cx="12" cy="12" r="2.500"/></svg></span><a class="e-btn go" href="#">+ Nouveau</a></div></header><div data-corps></div></main></div></section>
+<section id="s3"><h2 class="rg-num">3 · Les autres sections</h2><div class="rg-deux2"><div style="display:grid;gap:28px"><figure><div class="ec m-calme rg-nu" data-rg data-nu data-vue="regime" data-per><div class="x" data-corps></div></div></figure><figure><div class="ec m-calme rg-nu" data-rg data-nu data-vue="factures" ><div class="x" data-corps></div></div></figure><figure><div class="ec m-calme rg-nu" data-rg data-nu data-vue="affichage" ><div class="x" data-corps></div></div></figure></div><div style="display:grid;gap:28px"><figure><div class="ec m-calme rg-nu" data-rg data-nu data-vue="tva" ><div class="x" data-corps></div></div></figure><figure><div class="ec m-calme rg-nu" data-rg data-nu data-vue="foyer" ><div class="x" data-corps></div></div></figure><figure><div class="ec m-calme rg-nu" data-rg data-nu data-vue="objectifs" ><div class="x" data-corps></div></div></figure><figure><div class="ec m-calme rg-nu" data-rg data-nu data-vue="treso" ><div class="x" data-corps></div></div></figure></div></div></section>
+<section id="s4"><h2 class="rg-num">4 · Compte et synchronisation, puis Données et export : deux sections, comme dans l’application</h2><div class="rg-deux2"><figure><figcaption>Compte et synchronisation, relié</figcaption><div class="ec m-calme rg-nu" data-rg data-nu data-vue="compte" data-ok><div class="x" data-corps></div></div></figure><figure><figcaption>Données et export</figcaption><div class="ec m-calme rg-nu" data-rg data-nu data-vue="donnees" data-ok><div class="x" data-corps></div></div></figure></div></section>
+<section id="s4b"><h2 class="rg-num">4 bis · Compte et synchronisation : ce qui s’ouvre au clic</h2><div class="rg-deux2"><div style="display:grid;gap:28px"><figure><div class="ec m-calme rg-nu" data-rg data-nu data-vue="compte" data-ok data-don="sante"><div class="x" data-corps></div></div></figure><figure><div class="ec m-calme rg-nu" data-rg data-nu data-vue="compte" data-ok data-don="etats"><div class="x" data-corps></div></div></figure></div><div style="display:grid;gap:28px"><figure><div class="ec m-calme rg-nu" data-rg data-nu data-vue="compte" data-ok data-don="sens"><div class="x" data-corps></div></div></figure><figure><div class="ec m-calme rg-nu" data-rg data-nu data-vue="compte" data-ok data-don="rare"><div class="x" data-corps></div></div></figure><figure><figcaption>Avant d’avoir relié un compte</figcaption><div class="ec m-calme rg-nu" data-rg data-nu data-vue="compte" ><div class="x" data-corps></div></div></figure></div></div></section>
+<section id="s4d"><h2 class="rg-num">4 ter · La même carte, selon la situation : une seule s’affiche à la fois</h2><div class="rg-deux2"><div><figure><figcaption>À choisir : FREEL a besoin de ta décision</figcaption><div class="ec m-calme rg-nu" data-rg data-nu data-vue="compte" data-ok data-sy="choisir" data-ch="ici"><div class="x" data-corps></div></div></figure><div class="rg-cas"><b>Quand</b><ul><li>Les deux côtés ont changé</li><li>Cet appareil a été vidé</li><li>Le compte est revenu à un état plus ancien</li><li>Le compte a été effacé ailleurs, ou ne se lit plus : seul « Garder ce que j’ai ici » est proposé</li></ul></div></div><div style="display:grid;gap:26px">
+<div><figure><figcaption>À jour : le cas de tous les jours</figcaption><div class="ec m-calme rg-nu" data-rg data-nu data-vue="compte" data-ok data-seul><div class="x" data-corps></div></div></figure></div>
+<div><figure><figcaption>En attente : rien à faire, ça se règle tout seul</figcaption><div class="ec m-calme rg-nu" data-rg data-nu data-vue="compte" data-ok data-seul data-sy="attente"><div class="x" data-corps></div></div></figure><div class="rg-cas"><b>Quand</b><ul><li>Un envoi est en cours</li><li>Tu es hors ligne</li><li>Le serveur ne répond pas, nouvel essai dans quelques minutes</li><li>Un formulaire est ouvert, la mise à jour arrive quand tu le fermes</li></ul></div></div>
+<div><figure><figcaption>À faire : un geste, et ça repart</figcaption><div class="ec m-calme rg-nu" data-rg data-nu data-vue="compte" data-ok data-seul data-sy="faire"><div class="x" data-corps></div></div></figure><div class="rg-cas"><b>Quand</b><ul><li>La session est refusée : Me reconnecter</li><li>FREEL n’est plus à jour ici : Recharger la page</li></ul></div></div>
+<div><figure><figcaption>Démonstration</figcaption><div class="ec m-calme rg-nu" data-rg data-nu data-vue="compte" data-ok data-seul data-sy="demo"><div class="x" data-corps></div></div></figure></div></div></div></section>
+<section id="s4c"><h2 class="rg-num">4 quater · Au téléphone</h2><div class="rg-tels"><figure><figcaption>Compte relié</figcaption><div class="ec m-calme rg-tel" data-rg data-vue="compte" data-ok><header class="tel-top"><div class="e-logo">fre<b>e</b>l</div><span class="rg-ro"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></span><span class="rg-ro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 01.4-8A5.500 5.500 0 0118 11.500a3.300 3.300 0 01-.5 6.500z"/></svg></span><a class="e-btn go" href="#">+ Nouveau</a></header><main class="e-main" data-corps></main><nav class="tel-bar" aria-label="Navigation">
+<a href="#pilote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 4 16 3-8h6"></path></svg>Pilote</a>
+<a href="#activite"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Activité</a>
+<a href="#factures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"></path></svg>Factures</a>
+<a href="#tresorerie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h2M3 9.5h14"></path></svg>Trésorerie</a>
+<a class="on" href="#plus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"></circle><circle cx="12" cy="12" r="1.4"></circle><circle cx="19" cy="12" r="1.4"></circle></svg>Plus</a>
+</nav></div></figure><figure><figcaption>« Santé du projet »</figcaption><div class="ec m-calme rg-tel" data-rg data-vue="compte" data-ok data-don="sante"><header class="tel-top"><div class="e-logo">fre<b>e</b>l</div><span class="rg-ro"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></span><span class="rg-ro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 01.4-8A5.500 5.500 0 0118 11.500a3.300 3.300 0 01-.5 6.500z"/></svg></span><a class="e-btn go" href="#">+ Nouveau</a></header><main class="e-main" data-corps></main><nav class="tel-bar" aria-label="Navigation">
+<a href="#pilote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 4 16 3-8h6"></path></svg>Pilote</a>
+<a href="#activite"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Activité</a>
+<a href="#factures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"></path></svg>Factures</a>
+<a href="#tresorerie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h2M3 9.5h14"></path></svg>Trésorerie</a>
+<a class="on" href="#plus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"></circle><circle cx="12" cy="12" r="1.4"></circle><circle cx="19" cy="12" r="1.4"></circle></svg>Plus</a>
+</nav></div></figure><figure><figcaption>À choisir</figcaption><div class="ec m-calme rg-tel" data-rg data-vue="compte" data-ok data-sy="choisir" data-ch="cpt"><header class="tel-top"><div class="e-logo">fre<b>e</b>l</div><span class="rg-ro"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></span><span class="rg-ro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 01.4-8A5.500 5.500 0 0118 11.500a3.300 3.300 0 01-.5 6.500z"/></svg></span><a class="e-btn go" href="#">+ Nouveau</a></header><main class="e-main" data-corps></main><nav class="tel-bar" aria-label="Navigation">
+<a href="#pilote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 4 16 3-8h6"></path></svg>Pilote</a>
+<a href="#activite"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Activité</a>
+<a href="#factures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"></path></svg>Factures</a>
+<a href="#tresorerie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h2M3 9.5h14"></path></svg>Trésorerie</a>
+<a class="on" href="#plus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"></circle><circle cx="12" cy="12" r="1.4"></circle><circle cx="19" cy="12" r="1.4"></circle></svg>Plus</a>
+</nav></div></figure><figure><figcaption>Sans compte</figcaption><div class="ec m-calme rg-tel" data-rg data-vue="compte" ><header class="tel-top"><div class="e-logo">fre<b>e</b>l</div><span class="rg-ro"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></span><span class="rg-ro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 01.4-8A5.500 5.500 0 0118 11.500a3.300 3.300 0 01-.5 6.500z"/></svg></span><a class="e-btn go" href="#">+ Nouveau</a></header><main class="e-main" data-corps></main><nav class="tel-bar" aria-label="Navigation">
+<a href="#pilote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 4 16 3-8h6"></path></svg>Pilote</a>
+<a href="#activite"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Activité</a>
+<a href="#factures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"></path></svg>Factures</a>
+<a href="#tresorerie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h2M3 9.5h14"></path></svg>Trésorerie</a>
+<a class="on" href="#plus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"></circle><circle cx="12" cy="12" r="1.4"></circle><circle cx="19" cy="12" r="1.4"></circle></svg>Plus</a>
+</nav></div></figure><figure><figcaption>Données et export</figcaption><div class="ec m-calme rg-tel" data-rg data-vue="donnees" data-ok><header class="tel-top"><div class="e-logo">fre<b>e</b>l</div><span class="rg-ro"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></span><span class="rg-ro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 01.4-8A5.500 5.500 0 0118 11.500a3.300 3.300 0 01-.5 6.500z"/></svg></span><a class="e-btn go" href="#">+ Nouveau</a></header><main class="e-main" data-corps></main><nav class="tel-bar" aria-label="Navigation">
+<a href="#pilote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 4 16 3-8h6"></path></svg>Pilote</a>
+<a href="#activite"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Activité</a>
+<a href="#factures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"></path></svg>Factures</a>
+<a href="#tresorerie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h2M3 9.5h14"></path></svg>Trésorerie</a>
+<a class="on" href="#plus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"></circle><circle cx="12" cy="12" r="1.4"></circle><circle cx="19" cy="12" r="1.4"></circle></svg>Plus</a>
+</nav></div></figure></div></section>
+<section id="s5"><h2 class="rg-num">5 · Au téléphone, 390 px</h2><div class="rg-tels"><figure><figcaption>À l’ouverture</figcaption><div class="ec m-calme rg-tel" data-rg data-vue="" ><header class="tel-top"><div class="e-logo">fre<b>e</b>l</div><span class="rg-ro"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></span><span class="rg-ro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 01.4-8A5.500 5.500 0 0118 11.500a3.300 3.300 0 01-.5 6.500z"/></svg></span><a class="e-btn go" href="#">+ Nouveau</a></header><main class="e-main" data-corps></main><nav class="tel-bar" aria-label="Navigation">
+<a href="#pilote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 4 16 3-8h6"></path></svg>Pilote</a>
+<a href="#activite"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Activité</a>
+<a href="#factures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"></path></svg>Factures</a>
+<a href="#tresorerie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h2M3 9.5h14"></path></svg>Trésorerie</a>
+<a class="on" href="#plus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"></circle><circle cx="12" cy="12" r="1.4"></circle><circle cx="19" cy="12" r="1.4"></circle></svg>Plus</a>
+</nav></div></figure><figure><figcaption>« À régler »</figcaption><div class="ec m-calme rg-tel" data-rg data-vue="regler" ><header class="tel-top"><div class="e-logo">fre<b>e</b>l</div><span class="rg-ro"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></span><span class="rg-ro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 01.4-8A5.500 5.500 0 0118 11.500a3.300 3.300 0 01-.5 6.500z"/></svg></span><a class="e-btn go" href="#">+ Nouveau</a></header><main class="e-main" data-corps></main><nav class="tel-bar" aria-label="Navigation">
+<a href="#pilote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 4 16 3-8h6"></path></svg>Pilote</a>
+<a href="#activite"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Activité</a>
+<a href="#factures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"></path></svg>Factures</a>
+<a href="#tresorerie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h2M3 9.5h14"></path></svg>Trésorerie</a>
+<a class="on" href="#plus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"></circle><circle cx="12" cy="12" r="1.4"></circle><circle cx="19" cy="12" r="1.4"></circle></svg>Plus</a>
+</nav></div></figure><figure><figcaption>On touche « SIRET »</figcaption><div class="ec m-calme rg-tel" data-rg data-vue="identite" data-ouvert="siret"><header class="tel-top"><div class="e-logo">fre<b>e</b>l</div><span class="rg-ro"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></span><span class="rg-ro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 01.4-8A5.500 5.500 0 0118 11.500a3.300 3.300 0 01-.5 6.500z"/></svg></span><a class="e-btn go" href="#">+ Nouveau</a></header><main class="e-main" data-corps></main><nav class="tel-bar" aria-label="Navigation">
+<a href="#pilote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 4 16 3-8h6"></path></svg>Pilote</a>
+<a href="#activite"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Activité</a>
+<a href="#factures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"></path></svg>Factures</a>
+<a href="#tresorerie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h2M3 9.5h14"></path></svg>Trésorerie</a>
+<a class="on" href="#plus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"></circle><circle cx="12" cy="12" r="1.4"></circle><circle cx="19" cy="12" r="1.4"></circle></svg>Plus</a>
+</nav></div></figure><figure><figcaption>Tout est réglé</figcaption><div class="ec m-calme rg-tel" data-rg data-vue="" data-ok><header class="tel-top"><div class="e-logo">fre<b>e</b>l</div><span class="rg-ro"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></span><span class="rg-ro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 01.4-8A5.500 5.500 0 0118 11.500a3.300 3.300 0 01-.5 6.500z"/></svg></span><a class="e-btn go" href="#">+ Nouveau</a></header><main class="e-main" data-corps></main><nav class="tel-bar" aria-label="Navigation">
+<a href="#pilote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 4 16 3-8h6"></path></svg>Pilote</a>
+<a href="#activite"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Activité</a>
+<a href="#factures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"></path></svg>Factures</a>
+<a href="#tresorerie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h2M3 9.5h14"></path></svg>Trésorerie</a>
+<a class="on" href="#plus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"></circle><circle cx="12" cy="12" r="1.4"></circle><circle cx="19" cy="12" r="1.4"></circle></svg>Plus</a>
+</nav></div></figure></div></section>
+<section id="s6"><h2 class="rg-num">6 · Les sections au téléphone</h2><div class="rg-tels"><figure><figcaption>Régime et cotisations</figcaption><div class="ec m-calme rg-tel" data-rg data-vue="regime" ><header class="tel-top"><div class="e-logo">fre<b>e</b>l</div><span class="rg-ro"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></span><span class="rg-ro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 01.4-8A5.500 5.500 0 0118 11.500a3.300 3.300 0 01-.5 6.500z"/></svg></span><a class="e-btn go" href="#">+ Nouveau</a></header><main class="e-main" data-corps></main><nav class="tel-bar" aria-label="Navigation">
+<a href="#pilote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 4 16 3-8h6"></path></svg>Pilote</a>
+<a href="#activite"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Activité</a>
+<a href="#factures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"></path></svg>Factures</a>
+<a href="#tresorerie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h2M3 9.5h14"></path></svg>Trésorerie</a>
+<a class="on" href="#plus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"></circle><circle cx="12" cy="12" r="1.4"></circle><circle cx="19" cy="12" r="1.4"></circle></svg>Plus</a>
+</nav></div></figure><figure><figcaption>TVA</figcaption><div class="ec m-calme rg-tel" data-rg data-vue="tva" ><header class="tel-top"><div class="e-logo">fre<b>e</b>l</div><span class="rg-ro"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></span><span class="rg-ro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 01.4-8A5.500 5.500 0 0118 11.500a3.300 3.300 0 01-.5 6.500z"/></svg></span><a class="e-btn go" href="#">+ Nouveau</a></header><main class="e-main" data-corps></main><nav class="tel-bar" aria-label="Navigation">
+<a href="#pilote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 4 16 3-8h6"></path></svg>Pilote</a>
+<a href="#activite"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Activité</a>
+<a href="#factures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"></path></svg>Factures</a>
+<a href="#tresorerie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h2M3 9.5h14"></path></svg>Trésorerie</a>
+<a class="on" href="#plus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"></circle><circle cx="12" cy="12" r="1.4"></circle><circle cx="19" cy="12" r="1.4"></circle></svg>Plus</a>
+</nav></div></figure><figure><figcaption>Factures</figcaption><div class="ec m-calme rg-tel" data-rg data-vue="factures" ><header class="tel-top"><div class="e-logo">fre<b>e</b>l</div><span class="rg-ro"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></span><span class="rg-ro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 01.4-8A5.500 5.500 0 0118 11.500a3.300 3.300 0 01-.5 6.500z"/></svg></span><a class="e-btn go" href="#">+ Nouveau</a></header><main class="e-main" data-corps></main><nav class="tel-bar" aria-label="Navigation">
+<a href="#pilote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 4 16 3-8h6"></path></svg>Pilote</a>
+<a href="#activite"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Activité</a>
+<a href="#factures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"></path></svg>Factures</a>
+<a href="#tresorerie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h2M3 9.5h14"></path></svg>Trésorerie</a>
+<a class="on" href="#plus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"></circle><circle cx="12" cy="12" r="1.4"></circle><circle cx="19" cy="12" r="1.4"></circle></svg>Plus</a>
+</nav></div></figure><figure><figcaption>Foyer fiscal</figcaption><div class="ec m-calme rg-tel" data-rg data-vue="foyer" ><header class="tel-top"><div class="e-logo">fre<b>e</b>l</div><span class="rg-ro"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></span><span class="rg-ro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 01.4-8A5.500 5.500 0 0118 11.500a3.300 3.300 0 01-.5 6.500z"/></svg></span><a class="e-btn go" href="#">+ Nouveau</a></header><main class="e-main" data-corps></main><nav class="tel-bar" aria-label="Navigation">
+<a href="#pilote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 4 16 3-8h6"></path></svg>Pilote</a>
+<a href="#activite"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Activité</a>
+<a href="#factures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"></path></svg>Factures</a>
+<a href="#tresorerie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h2M3 9.5h14"></path></svg>Trésorerie</a>
+<a class="on" href="#plus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"></circle><circle cx="12" cy="12" r="1.4"></circle><circle cx="19" cy="12" r="1.4"></circle></svg>Plus</a>
+</nav></div></figure><figure><figcaption>Objectifs de l’année</figcaption><div class="ec m-calme rg-tel" data-rg data-vue="objectifs" ><header class="tel-top"><div class="e-logo">fre<b>e</b>l</div><span class="rg-ro"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></span><span class="rg-ro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 01.4-8A5.500 5.500 0 0118 11.500a3.300 3.300 0 01-.5 6.500z"/></svg></span><a class="e-btn go" href="#">+ Nouveau</a></header><main class="e-main" data-corps></main><nav class="tel-bar" aria-label="Navigation">
+<a href="#pilote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 4 16 3-8h6"></path></svg>Pilote</a>
+<a href="#activite"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Activité</a>
+<a href="#factures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"></path></svg>Factures</a>
+<a href="#tresorerie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h2M3 9.5h14"></path></svg>Trésorerie</a>
+<a class="on" href="#plus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"></circle><circle cx="12" cy="12" r="1.4"></circle><circle cx="19" cy="12" r="1.4"></circle></svg>Plus</a>
+</nav></div></figure><figure><figcaption>Trésorerie</figcaption><div class="ec m-calme rg-tel" data-rg data-vue="treso" ><header class="tel-top"><div class="e-logo">fre<b>e</b>l</div><span class="rg-ro"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></span><span class="rg-ro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 01.4-8A5.500 5.500 0 0118 11.500a3.300 3.300 0 01-.5 6.500z"/></svg></span><a class="e-btn go" href="#">+ Nouveau</a></header><main class="e-main" data-corps></main><nav class="tel-bar" aria-label="Navigation">
+<a href="#pilote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 4 16 3-8h6"></path></svg>Pilote</a>
+<a href="#activite"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Activité</a>
+<a href="#factures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"></path></svg>Factures</a>
+<a href="#tresorerie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h2M3 9.5h14"></path></svg>Trésorerie</a>
+<a class="on" href="#plus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"></circle><circle cx="12" cy="12" r="1.4"></circle><circle cx="19" cy="12" r="1.4"></circle></svg>Plus</a>
+</nav></div></figure><figure><figcaption>Compte et synchronisation</figcaption><div class="ec m-calme rg-tel" data-rg data-vue="compte" ><header class="tel-top"><div class="e-logo">fre<b>e</b>l</div><span class="rg-ro"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></span><span class="rg-ro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 01.4-8A5.500 5.500 0 0118 11.500a3.300 3.300 0 01-.5 6.500z"/></svg></span><a class="e-btn go" href="#">+ Nouveau</a></header><main class="e-main" data-corps></main><nav class="tel-bar" aria-label="Navigation">
+<a href="#pilote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 4 16 3-8h6"></path></svg>Pilote</a>
+<a href="#activite"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Activité</a>
+<a href="#factures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"></path></svg>Factures</a>
+<a href="#tresorerie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h2M3 9.5h14"></path></svg>Trésorerie</a>
+<a class="on" href="#plus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"></circle><circle cx="12" cy="12" r="1.4"></circle><circle cx="19" cy="12" r="1.4"></circle></svg>Plus</a>
+</nav></div></figure><figure><figcaption>Données et export</figcaption><div class="ec m-calme rg-tel" data-rg data-vue="donnees" ><header class="tel-top"><div class="e-logo">fre<b>e</b>l</div><span class="rg-ro"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></span><span class="rg-ro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 01.4-8A5.500 5.500 0 0118 11.500a3.300 3.300 0 01-.5 6.500z"/></svg></span><a class="e-btn go" href="#">+ Nouveau</a></header><main class="e-main" data-corps></main><nav class="tel-bar" aria-label="Navigation">
+<a href="#pilote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 4 16 3-8h6"></path></svg>Pilote</a>
+<a href="#activite"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Activité</a>
+<a href="#factures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"></path></svg>Factures</a>
+<a href="#tresorerie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h2M3 9.5h14"></path></svg>Trésorerie</a>
+<a class="on" href="#plus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"></circle><circle cx="12" cy="12" r="1.4"></circle><circle cx="19" cy="12" r="1.4"></circle></svg>Plus</a>
+</nav></div></figure><figure><figcaption>Affichage</figcaption><div class="ec m-calme rg-tel" data-rg data-vue="affichage" ><header class="tel-top"><div class="e-logo">fre<b>e</b>l</div><span class="rg-ro"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></span><span class="rg-ro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 01.4-8A5.500 5.500 0 0118 11.500a3.300 3.300 0 01-.5 6.500z"/></svg></span><a class="e-btn go" href="#">+ Nouveau</a></header><main class="e-main" data-corps></main><nav class="tel-bar" aria-label="Navigation">
+<a href="#pilote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 4 16 3-8h6"></path></svg>Pilote</a>
+<a href="#activite"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Activité</a>
+<a href="#factures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"></path></svg>Factures</a>
+<a href="#tresorerie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h2M3 9.5h14"></path></svg>Trésorerie</a>
+<a class="on" href="#plus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"></circle><circle cx="12" cy="12" r="1.4"></circle><circle cx="19" cy="12" r="1.4"></circle></svg>Plus</a>
+</nav></div></figure></div></section>
+<section id="s7"><h2 class="rg-num">7 · Tout est réglé : « À régler » disparaît</h2><div class="rg-tels"><div class="ec m-calme rg-bureau" data-rg data-vue="identite" data-ok><nav class="e-rail" aria-label="Navigation principale">
+<div class="e-logo">fre<b>e</b>l</div>
+<a class="e-nav" href="#pilote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 4 16 3-8h6"></path></svg>Pilote</a>
+<a class="e-nav" href="#activite"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Activité</a>
+<a class="e-nav" href="#factures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"></path></svg>Factures</a>
+<a class="e-nav" href="#tresorerie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h2M3 9.5h14"></path></svg>Trésorerie</a>
+<a class="e-nav" href="#obligations"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12.5l2.5 2.5L16 9.5"></path></svg>Obligations<span class="e-count">2</span></a>
+<a class="e-nav" href="#achats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2zM9 8V6a3 3 0 0 1 6 0v2"></path></svg>Achats</a>
+<span class="rg-sep"></span><a class="e-nav" href="#simulateurs"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"></rect><path d="M9 8h6M9 13h1M14 13h1M9 17h1M14 17h1"></path></svg>Simulateurs</a>
+<a class="e-nav on" href="#reglages"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M18.4 5.6l-2.2 2.2M7.8 16.2l-2.2 2.2"></path></svg>Réglages</a><div class="e-id"><span class="e-av k1">ED</span><div>Entreprise Démo<small>Micro-BNC · données fictives</small></div></div>
+</nav><main class="e-main"><header class="e-top"><h1>Réglages</h1><div class="e-tools"><span class="e-search rg-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>Rechercher une facture, un client…</span><span class="rg-ro" title="Synchronisation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 01.4-8A5.500 5.500 0 0118 11.500a3.300 3.300 0 01-.5 6.500z"/></svg></span><span class="rg-ro" title="Masquer les montants"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 6 12 6s9.500 6 9.500 6-3.500 6-9.500 6-9.500-6-9.500-6z"/><circle cx="12" cy="12" r="2.500"/></svg></span><a class="e-btn go" href="#">+ Nouveau</a></div></header><div data-corps></div></main></div></div></section>
+</div><script>// Une seule source pour les deux largeurs. Valeurs : jeu d'essai au 15/12/2026.
+const L=(id,lb,v,o={})=>({id,lb,v,...o});
+const S={
+identite:{t:'Identité',g:'Ton entreprise',r:'Entreprise Démo Indépendant',c:[['',[
+ L('nom','Nom commercial','Entreprise Démo Indépendant'),
+ L('siret','SIRET','000 000 000 00010',{s:'La clé de contrôle ne tombe pas juste',st:'Clé fausse',r:1,aide:'Quatorze chiffres. Il figure sur toutes tes factures.'}),
+ L('adr','Adresse','1 rue de la Démonstration',{d:'00000 Ville Démo',dt:'00000 Ville Démo',ed:['1 rue de la Démonstration','00000','Ville Démo'],aide:'Obligatoire sur tes factures.'}),
+ L('fam','Nom de famille','',{s:'À saisir',aide:'Son initiale fixe le jour de dépôt de ta CA3. L’enseigne ne compte pas.'}),
+ L('pre','Prénom','',{v0:'facultatif',aide:'Pour te saluer sur le Pilote. Il ne figure sur aucun document.'})]]]},
+regime:{t:'Régime et cotisations',g:'Ton entreprise',r:'Micro-BNC, déclaré chaque trimestre',c:[['',[
+ L('type','Type d’activité','BNC, prestations libérales',{sel:['BNC, prestations libérales','BIC, prestations de services','BIC, vente de marchandises'],aide:'Détermine le taux de cotisations, l’abattement et le plafond.'}),
+ L('deb','Début d’activité','1er avril 2025'),
+ L('cai','Caisse de retraite','Sécurité sociale des indépendants',{sel:['Sécurité sociale des indépendants','Cipav'],aide:'Indiquée sur ton attestation d’affiliation. La Cipav ne concerne que certaines professions libérales réglementées.'}),
+ L('per','Déclaration URSSAF','Chaque trimestre',{seg:['Chaque mois','Chaque trimestre'],aide:'Règle l’échéancier et ce que le Pilote te demande de déclarer.'}),
+ L('acre','ACRE','Terminée le 31 mars 2026',{d:'50 % de cotisations en moins jusque-là',dt:'50 % en moins',seg:['Je ne l’ai pas eue','Je l’ai eue'],aide:'Elle court jusqu’à la fin du 3e trimestre civil suivant celui de l’affiliation. À recouper avec ton attestation URSSAF.'}),
+ L('vl','Versement libératoire','Non, impôt au barème',{seg:['Non','Oui, 2,2 % du CA'],aide:'Avec lui, l’impôt est payé à chaque déclaration et rien n’est dû au barème. Demandé après le 30 septembre 2026, le changement vaut au 1er janvier 2028.'})]],
+ ['tx']]},
+tva:{t:'TVA',g:'Ton entreprise',r:'Facturée depuis le 26 juin 2026',c:[['',[
+ L('due','Tu la factures depuis','le 26 juin 2026',{d:'seuil dépassé, d’après tes encaissements',dt:'seuil dépassé',f:1}),
+ L('num','Numéro de TVA','',{s:'À saisir, il manque sur tes factures',st:'À saisir',aide:'Ton numéro intracommunautaire. Aussi demandé pour la déclaration européenne de services.'}),
+ L('reg','Régime en 2026','Réel simplifié',{d:'une CA12 au printemps 2027 pour 2026',dt:'CA12 au printemps 2027',seg:['Réel simplifié','Réel normal, une CA3 par mois'],aide:'Il se choisit auprès de ton service des impôts. Ici, tu dis ce que tu as choisi.'}),
+ L('ca3','À partir de 2027','Chaque trimestre',{d:'le défaut',seg:['Chaque trimestre','Chaque mois'],aide:'Fixe les dates de ta CA3 dans Obligations.'}),
+ L('deb2','TVA d’après les débits','Non',{d:'tu la dois quand le client paie',seg:['Non','Oui, j’ai opté'],aide:'L’option se porte sur chaque facture.'}),
+ L('opt','Option avant le seuil','Non',{input:'mois et année',aide:'À remplir seulement si tu as opté pour la TVA avant de dépasser le seuil.'})]]]},
+factures:{t:'Factures',g:'Ton entreprise',r:'Prochaine : 2026-015',c:[['',[
+ L('pro','Prochain numéro','2026-015',{m:1,d:'après 2026-014, émise le 10 décembre 2026',dt:'après 2026-014, du 10 déc.',f:1}),
+ L('ave','Émises avec','FREEL',{d:'FREEL rédige, numérote et produit le document',seg:['FREEL','Un autre logiciel'],aide:'Avec un autre logiciel, FREEL suit tes factures sans leur donner de numéro.'}),
+ L('iban','IBAN','FR00 0000 0000 0000 0000 0000 000',{m:1,vt:'FR00 … 000',s:'La clé de contrôle ne tombe pas juste',st:'Clé fausse',r:1,aide:'Figure sur tes factures. Rien n’est envoyé nulle part.'}),
+ L('bic','BIC','',{v0:'facultatif'}),
+ L('pla','Plateforme agréée','',{s:'À choisir, obligatoire depuis le 1er septembre 2026',st:'À choisir',aide:'Celle par laquelle tu reçois tes factures électroniques. Une fois nommée, tu notes le jour de ton inscription et celui où tes factures en partent (obligatoire au 1er septembre 2027).'}),
+ L('men','Mentions sur chaque facture','3 mentions',{d:'client en France',lire:['En cas de retard de paiement, des pénalités sont dues au taux de refinancement le plus récent de la Banque centrale européenne, majoré de 10 points de pourcentage, ainsi qu’une indemnité forfaitaire de 40 € pour frais de recouvrement (articles L441-10 et L441-11 du code de commerce).','Escompte pour paiement anticipé : néant.','Nature des opérations : prestations de services.']})]]]},
+foyer:{t:'Foyer fiscal',g:'Tes calculs',r:'2 parts, en couple',i:'Au barème, ces sept réponses sont obligatoires : tant qu’une manque, la provision d’impôt et « Tu peux te verser » attendent. Zéro est une réponse.',c:[['Le foyer',[
+ L('sit','Situation','Marié·e ou pacsé·e',{seg:['Seul·e','Marié·e ou pacsé·e'],aide:'Elle fixe la décote et les parts de base.'}),
+ L('par','Parts fiscales','2',{m:1,aide:'Le quotient familial de ton avis d’imposition.'}),
+ L('aut','Autres revenus imposables','31 000 €',{m:1,aide:'Salaires, pensions, revenus fonciers, nets. Ils fixent la tranche où ton activité s’empile.'})]],
+ ['Ce qui réduit le revenu imposable',[L('per2','Versements sur un PER','0 €',{m:1,aide:'Déductibles dans la limite du plafond de ton avis.'}),L('pen','Pensions alimentaires versées','0 €',{m:1,aide:'Déductibles dans les limites légales.'})]],
+ ['Ce qui réduit l’impôt',[L('red','Réductions d’impôt','0 €',{m:1,aide:'Dons, investissements. Non remboursables.'}),L('cre','Crédits d’impôt','0 €',{m:1,aide:'Emploi à domicile, garde d’enfant. Remboursables : ils allègent ton foyer, pas ce que coûte ton activité.'})]]]},
+objectifs:{t:'Objectifs de l’année',g:'Tes calculs',r:'80 000 € de CA, 25 jours de repos',c:[['',[
+ L('ca','Chiffre d’affaires visé','80 000 €',{m:1,d:'sur l’encaissé',dt:'sur l’encaissé',aide:'Sur l’encaissé, comme les plafonds et l’impôt. Laisse vide pour ne pas en fixer.'}),
+ L('bes','Besoin par mois','3 000 €',{m:1,aide:'Ce qu’il te faut pour vivre. Sert à calculer ton autonomie.'}),
+ L('rep','Jours de repos','25 jours',{m:1,d:'soit 5 semaines',dt:'5 semaines',aide:'Tes congés posés s’en décomptent. Ils fixent l’objectif en jours du Pilote et ton TJM plancher.'}),
+ L('fer','Jours fériés','France',{seg:['France','Alsace-Moselle'],aide:'Ceux que le planning, le compte rendu et le TJM plancher sautent. L’Alsace-Moselle ajoute le Vendredi saint et le 26 décembre.'})]]]},
+treso:{t:'Trésorerie',g:'Tes calculs',r:'8 000 € de sécurité',c:[['',[
+ L('sec','Trésorerie de sécurité','8 000 €',{m:1,d:'jamais proposée au versement',aide:'Le montant que tu gardes sur le compte quoi qu’il arrive. C’est le plancher tracé sur tes courbes.'}),
+ L('sol','Solde de départ','6 400 €',{m:1,d:'le 31 décembre 2025, avant ton relevé',dt:'le 31 déc. 2025',ed:['6 400 €','31/12/2025'],w:'Le modifier décale tout le solde.',aide:'Les mouvements du relevé, et ce que tu encaisses ou paies après cette date, s’y ajoutent.'}),
+ L('reg2','Règles de classement','',{v0:'aucune pour l’instant',lire:['Elles viennent de tes réponses dans le relevé. À l’import, une ligne de même libellé et de même montant se classe seule. Ici, tu les relis et tu les effaces.']})]]]},
+compte:{t:'Compte et synchronisation',g:'L’application',r:'Pas encore relié',c:[]},
+donnees:{t:'Données et export',g:'L’application',r:'Livre CSV, sauvegarde, restauration',c:[]},
+affichage:{t:'Affichage',g:'L’application',r:'Thème Calme',c:[['Thème, sur cet appareil',null,'th'],['',[L('mas','Masquer les montants','',{sw:0,sub:'floutés, lisibles au survol',subt:'floutés à l’écran'}),L('rac','Raccourcis clavier','',{sw:1,sub:'« ? » les montre tous',bu:1})]]]}
+};
+// Deux sections, comme dans l'application (Config.tsx) : mêmes noms, même ordre, mêmes états (Compte.relie, Compte.synchro, Config.donnees).
+const AUTRES='Tes autres appareils reçoivent ce qui change ici à leur prochaine ouverture, ou quand tu y reviens.';
+const SENS=['Enregistrer cet appareil sur le compte','Charger le compte sur cet appareil'];
+const SY={ // titre, pastille, phrase, gestes que la phrase nomme
+ ok:['Sauvegardé','à jour',AUTRES],
+ attente:['Sauvegardé','en attente','Hors ligne : tes modifications sont enregistrées ici et partiront au retour du réseau.'],
+ choisir:['Sauvegardé','à choisir','Choisis ci-dessus lequel garder.'],
+ faire:['Compte relié','à faire','La session a été refusée. Rien n’est perdu : reconnecte-toi.',['Me reconnecter']],
+ demo:['Compte relié','démonstration','Rien n’est envoyé ni reçu tant que la démonstration est chargée.',[SENS[1]]]};
+const PLIS=[
+ ['sens','Dans un sens précis','rarement utile, la synchronisation est automatique',[['',[
+  [SENS[0],'remplace ce qui est sur le compte','Enregistrer'],[SENS[1],'remplace ce qui est sur cet appareil','Charger']]]]],
+ ['sante','Santé du projet','tout va bien, vérifié à 9 h 40',[['',[
+  ['✓ Base préparée','',''],['✓ Un inconnu ne lit rien','règles d’accès vérifiées à 9 h 40, table par table','Le détail'],['✓ Inscriptions fermées','',''],
+  ['Offre gratuite','en pause après une semaine sans activité, à rouvrir sur supabase.com','']]]],['Vérifier à nouveau','Changer de projet']],
+ ['etats','États précédents','les 20 derniers, pour corriger une erreur',[['',[
+  ['Remplacé le 15/12 à 9 h 41','enregistrement n° 41','Revenir à cet état',0,0,'Revenir'],['Remplacé le 14/12 à 18 h 05','enregistrement n° 40','Revenir à cet état',0,0,'Revenir'],['Remplacé le 12/12 à 11 h 20','enregistrement n° 39','Revenir à cet état',0,0,'Revenir']]]]],
+ ['rare','Plus rarement','ancienne application, effacement',[['',[
+  ['Reprendre les données de l’ancienne application','sans les modifier','Reprendre'],
+  ['Se déconnecter et effacer cet appareil','se déconnecter seul y laisse tes données et tes pièces','Effacer…',1]]],
+  ['Effacer mes données du compte',[
+  ['La copie de cette version','avec ses états précédents','Effacer',1],['Les données de l’ancienne application','fais d’abord la reprise si tu en as besoin','Effacer',1]]]],0,'Ton identifiant de connexion n’est pas supprimé : il se supprime sur supabase.com.']];
+const DON=ok=>[
+ ['Exporter',[
+  ['Livre des recettes (CSV)','pour un tableur ou ton comptable','Télécharger','an'],
+  ['Archive complète (ZIP)','tes données et tes justificatifs, aucun déposé pour l’instant','Créer l’archive',0,'données et justificatifs','Créer'],
+  ['Archive d’une année','15 recettes, 5 dépenses, 0 pièce. Non restaurable','Créer l’archive','an','non restaurable','Créer'],
+  ['Sauvegarde des données (JSON)','24 recettes, 5 dépenses, 2 missions, 2 clients, 15 déclarations. Sans les justificatifs','Sauvegarder',0,'sans les justificatifs']]],
+ ['Restaurer',[
+  ['Restaurer une sauvegarde','son contenu t’est montré avant d’écraser quoi que ce soit','Choisir un fichier',0,'son contenu t’est montré avant','Choisir'],
+  ['Revenir à l’état d’avant','ce que tu avais avant le dernier remplacement, le 12/12','Revenir',0,'avant le remplacement du 12/12']]],
+ ['Démonstration et effacement',[
+  ['Jeu de démonstration','il remplace tes données','Charger'],
+  ['Repartir de zéro','vide l’application, ce que tu as est mis de côté'+(ok?'. FREEL te demande avant de vider le compte':''),'Vider',1,'ce que tu as est mis de côté'],
+  ['Effacer cet appareil','retire tout ce que FREEL garde ici'+(ok?', et te déconnecte. Le compte n’est pas touché':''),'Effacer…',1,ok?'et te déconnecte, sans toucher au compte':0]]]];
+const F=[['Un souci','r',[['siret','identite','SIRET','La clé de contrôle ne tombe pas juste','Corriger'],['iban','factures','IBAN','La clé de contrôle ne tombe pas juste','Corriger']]],
+['À compléter','',[['num','tva','Numéro de TVA','Il manque sur tes factures','Saisir'],['pla','factures','Plateforme agréée','Obligatoire depuis le 1er septembre 2026','Choisir'],['fam','identite','Nom de famille','Il fixe le jour de ta CA3 à partir de 2027','Saisir']]],
+['Conseillé','',[['ou','compte','Compte et synchronisation','Tes données sont sur cet appareil seulement','Relier']]]];
+const nb=k=>F.flatMap(x=>x[2]).filter(x=>x[1]===k).length;
+const TOT=F.flatMap(x=>x[2]).length;
+const TX=[['Abattement forfaitaire','34 %','minimum 305 €'],['Cotisations','25,6 %','taux plein'],['Versement libératoire','2,2 %','si tu optes'],['Formation professionnelle','0,2 %','avec les cotisations']];
+const TP=[['Plafond micro','83 600 €','de CA par an'],['Franchise de TVA','37 500 €','au-delà, la TVA s’applique']];
+const PER=[['janv. 2026, en cours','25,6 %','21,2 %','12,3 %','décret n° 2025-943, art. D613-4 CSS','7 nov. 2026'],['janv. à déc. 2025','24,6 %','21,2 %','12,3 %','urssaf.fr','12 août 2026'],['juil. à déc. 2024','23,1 %','21,2 %','12,3 %','urssaf.fr','12 août 2026'],['janv. à juin 2024','21,1 %','21,2 %','12,3 %','urssaf.fr','12 août 2026']];
+const chv='<span class="chv" aria-hidden="true">›</span>';
+document.querySelectorAll('[data-rg]').forEach(E=>{
+ const tel=E.classList.contains('rg-tel'),ok=E.hasAttribute('data-ok'),st={v:E.dataset.vue||(tel?'':'regler'),o:E.dataset.ouvert||'',th:'calme',i:E.hasAttribute('data-i'),an:2026,sw:{mas:0,rac:1},per:E.hasAttribute('data-per'),pli:'',don:E.dataset.don||'',sy:E.dataset.sy||'ok',ch:E.dataset.ch||''};
+ const seg=(l,cur)=>`<div class="e-seg">${l.map(x=>`<a role="radio" tabindex="0" aria-checked="${x===cur}" class="${x===cur?'on':''}">${x}</a>`).join('')}</div>`;
+ const ed=x=>{let h='';const val=x.v||'';
+  if(x.lire)return `<div class="rg-ed">${x.lire.map(m=>`<p>${m}</p>`).join('')}</div>`;
+  if(x.seg){const c=x.seg.find(s=>val.startsWith(s)||s.startsWith(val))||(x.id==='acre'?x.seg[1]:x.seg[0]);h=seg(x.seg,c)}
+  else if(x.sel)h=`<select aria-label="${x.lb}">${x.sel.map(s=>`<option>${s}</option>`).join('')}</select>`;
+  else h=(x.ed||[val]).map((q,n)=>`<input aria-label="${x.lb}" value="${q}" placeholder="${x.input||'À saisir'}">`).join('');
+  return `<div class="rg-ed"><div class="r">${h}<button class="rg-b" data-o="">OK</button></div>${x.s&&x.r&&!ok?`<p class="w">${x.s} : un chiffre est sans doute erroné ou inversé.</p>`:''}${x.w?`<p class="w">${x.w}</p>`:''}${tel&&x.d&&!x.dt?`<p>${x.d[0].toUpperCase()+x.d.slice(1)}.</p>`:''}${x.aide?`<p>${x.aide}</p>`:''}</div>`};
+ const OKV={siret:'000 000 000 00000',iban:'FR00 0000 0000 0000 0000 0000 000',num:'FR00 000000000',pla:'Plateforme Exemple',fam:'Exemple'};
+ const ligne=(x,p)=>{const s=ok||st.o===x.id&&x.r?'':tel?x.st||x.s:x.s,c=p?' p':'',sub=tel?x.subt||x.sub:x.sub,d=tel?x.dt:x.d;
+  if(x.act)return `<div class="rg-l fixe act${c}"><span class="lb" style="flex:1">${x.lb}${sub?`<small class="e-hint" style="display:block;font-weight:400">${sub}</small>`:''}${s?`<span class="et">${s}</span>`:''}</span><button class="rg-b ${x.go?'go':''} ${x.dg?'d':''}">${x.act}</button></div>`;
+  if('sw' in x)return tel&&x.bu?'':`<div class="rg-l fixe act${c}"><span class="lb" style="flex:1">${x.lb}<small class="e-hint" style="display:block;font-weight:400">${sub}</small></span><button class="rg-sw ${st.sw[x.id]?'on':''}" role="switch" aria-checked="${!!st.sw[x.id]}" aria-label="${x.lb}" data-sw="${x.id}" style="cursor:pointer;padding:0"></button></div>`;
+  const v=ok&&OKV[x.id]?OKV[x.id]:tel&&x.vt&&st.o!==x.id?x.vt:x.v,o=st.o===x.id;
+  const vl=v?`<span class="${x.m?'mono':''}">${v}</span>${d?`<small>${d}</small>`:''}`:(s?'':x.v0||'');
+  const T=x.f?'div':'button';
+  return `<${T} class="rg-l${x.f?' fixe':''}${c}" ${x.f?'':`data-o="${o?'':x.id}" aria-expanded="${o}"`}><span class="lb">${x.lb}</span><span class="vl ${v?'':'vide'}">${vl}${s?`<span class="et ${x.r?'r':''}">${s}</span>`:''}</span>${x.f?'':`<span class="chv" style="${o?'transform:rotate(90deg)':''}">›</span>`}</${T}>${o?ed(x):''}`};
+ const tx=()=>{const r=a=>a.map((x,n)=>`<div class="rg-l fixe${n?'':' p'}"><span class="lb">${x[0]}<small class="e-hint" style="display:block;font-weight:400">${x[2]}</small></span><span class="vl mono">${x[1]}</span></div>`).join('');
+  return `<h3 class="rg-st">Taux et seuils en 2026 <em>vérifiés le 7 novembre 2026</em></h3><div class="rg-tx"><div>${r(TX)}</div><div>${r(TP)}</div></div>
+  <button class="rg-l" data-per aria-expanded="${st.per}"><span class="lb" style="flex:1;max-width:none">Cotisations par période<small class="e-hint" style="display:block;font-weight:400">depuis janvier 2024, avec leurs sources</small></span><span class="chv" style="${st.per?'transform:rotate(90deg)':''}">›</span></button>${st.per?`<table class="rg-tab"><tr><th>Période</th><th>BNC</th><th>BIC service</th><th>BIC vente</th>${tel?'':'<th>Source</th><th>Vérifié le</th>'}</tr>${PER.map((p,n)=>`<tr class="${n?'':'now'}">${p.slice(0,tel?4:6).map((q,m)=>`<td class="${m>0&&m<4?'mono':''}">${q}</td>`).join('')}</tr>`).join('')}</table>${tel?'<p class="rg-note">Touche une période pour sa source et sa date de vérification.</p>':''}<p style="margin:0 0 14px"><button class="rg-b">Ajouter une période</button></p>`:''}`};
+ const L2=(a,p)=>`<div class="rg-l fixe act${p?' p':''}"><span class="lb" style="flex:1;max-width:none">${tel?a[0].replace(/ \((CSV|JSON|ZIP)\)/,''):a[0]}${(tel&&a[4]||a[1])?`<small class="e-hint" style="display:block;font-weight:400">${tel&&a[4]||a[1]}</small>`:''}</span>${a[3]==='an'?`<select class="rg-an" aria-label="Année, ${a[0]}"><option>2026</option><option>2025</option></select>`:''}${a[2]?`<button class="rg-b ${a[3]===1?'d':''}" aria-label="${a[2]}, ${a[0]}">${tel&&a[5]||a[2]}</button>`:''}</div>`;
+ const carte=(t,h)=>`<section class="e-card rg-card"><h2 class="rg-t2">${t}</h2>${h}</section>`;
+ const choisir=()=>{const c=st.ch,cote=(k,t,q,n)=>`<button class="rg-cote ${c===k?'on':''}" data-ch="${k}" aria-pressed="${c===k}"><b>${t}</b><span>${q}</span><small>${n}</small></button>`;
+  return carte('À choisir',`<p class="rg-ph">Cet appareil et le compte ont été modifiés chacun de leur côté. FREEL ne les mélange pas.</p>
+   <div class="rg-cotes">${cote('ici','Garder ce que j’ai ici','modifié à 8 h 52','24 recettes, 5 dépenses, 2 clients')}${cote('cpt','Prendre celui du compte','modifié hier à 18 h 10, depuis un autre appareil','23 recettes, 6 dépenses, 2 clients')}</div>
+   ${c?`<p class="rg-ph" style="margin-top:12px!important">${c==='ici'?'La version du compte part dans ses états précédents.':'Ce qu’il y a ici est mis de côté dans Données, « Revenir à l’état d’avant ».'}</p><div class="rg-bt"><button class="rg-b go">${c==='ici'?'Garder ce que j’ai ici':'Prendre celui du compte'}</button><button class="rg-b">Télécharger la version que tu écartes</button><button class="rg-b" data-ch="${c}">Revenir</button></div>`:''}`)};
+ const compte=()=>{
+  if(!ok)return `<div class="rg-pile">${carte('Tes données sont sur cet appareil',`<p class="rg-ph">Si ce navigateur est effacé, elles partent avec lui. Relie FREEL à ton propre espace Supabase, gratuit et à ton nom : elles sont sauvegardées, et tu les retrouves sur ton téléphone.</p><div class="rg-bt"><button class="rg-b go">Me guider pas à pas</button><button class="rg-b">J’ai déjà un projet Supabase</button></div>`)}${carte('Sans compte',`<p class="rg-ph">Une sauvegarde en fichier, à ranger où tu veux (ton Drive, une clé USB).</p><button class="rg-lien" data-va="donnees">Réglages › Données et export ›</button>`)}</div>`;
+  const [t,pa,d,b]=SY[st.sy],seul=E.hasAttribute('data-seul'),bon=st.sy==='ok';
+  const tete=`<section class="e-card rg-card"><div class="rg-h"><h2 class="rg-t2">${t}</h2><span class="rg-pa ${bon?'ok':st.sy==='demo'?'':'at'}">${pa}</span></div><p class="rg-ph">Dernière synchronisation <b>à 9 h 41</b>. ${d}</p>${seul?(b?`<div class="rg-bt">${b.map(x=>`<button class="rg-b">${x}</button>`).join('')}</div>`:''):`
+   ${[['Projet','projet-demo.supabase.co'],['Connecté','camille@exemple.test'],['Contenu','24 recettes, 5 dépenses']].map((x,n)=>`<div class="rg-l fixe"><span class="lb">${x[0]}</span><span class="vl">${x[1]}</span></div>`).join('')}
+   <div class="rg-bt deux"><button class="rg-b go">Synchroniser maintenant</button><button class="rg-b">Me déconnecter</button></div>`}</section>`;
+  if(seul)return tete;
+  return `<div class="rg-pile">${st.sy==='choisir'?choisir():''}${tete}<section class="e-card rg-card plis">${PLIS.map(([id,t,d,g,bt,no])=>{const o=st.don===id;return `<button class="rg-l q" data-don="${id}" aria-expanded="${o}"><span class="lb" style="flex:1;max-width:none;font-weight:600">${t}<small class="e-hint" style="display:block;font-weight:400">${d}</small></span><span class="chv" style="${o?'transform:rotate(90deg)':''}">›</span></button>${o?`<div class="rg-dd">${g.map(([h,l])=>`${h?`<h3 class="rg-st"><span>${h}</span></h3>`:''}${l.map((a,n)=>L2(a,!n)).join('')}`).join('')}${bt?`<div class="rg-bt">${bt.map(x=>`<button class="rg-b">${x}</button>`).join('')}</div>`:''}${no?`<p class="rg-note">${no}</p>`:''}</div>`:''}`}).join('')}</section></div>`};
+ const donnees=()=>`<section class="e-card rg-card"><h2 class="rg-t">Données et export</h2>${DON(ok).map(([h,l])=>`<h3 class="rg-st"><span>${h}</span></h3>${l.map((a,n)=>L2(a,!n)).join('')}`).join('')}<p class="rg-note rg-pied">Enregistrées sans chiffrement : qui ouvre cet appareil les lit.<button class="rg-i" aria-label="Ce qui protège tes données">i</button></p></section>`;
+ const corps=k=>{const s=S[k];if(!s)return '';if(k==='donnees')return donnees();if(k==='compte')return compte();
+  let c=s.c;
+  return `<section class="e-card rg-card"><h2 class="rg-t">${s.t}${s.i?`<button class="rg-i" data-i aria-label="Explication" aria-expanded="${st.i}">i</button>`:''}</h2>${s.i&&st.i?`<p class="rg-note">${s.i}</p>`:''}${c.map(([t,l,x])=>t==='tx'?tx():x==='pli'?`<button class="rg-l pli" data-pli="${t}" aria-expanded="${st.pli===t}"><span class="lb" style="flex:1;max-width:none;font-weight:650">${t}<small class="e-hint" style="display:block;font-weight:400">${l.length} actions</small></span><span class="chv" style="${st.pli===t?'transform:rotate(90deg)':''}">›</span></button>${st.pli===t?l.map(y=>ligne(y)).join(''):''}`:(t?`<h3 class="rg-st"><span>${t}</span>${x==='an'?`<span class="e-seg">${[2025,2026].map(a=>`<a class="${st.an===a?'on':''}" data-an="${a}" style="cursor:pointer">${a}</a>`).join('')}</span>`:''}</h3>`:'')+(x==='th'?`<div class="rg-th">${[['calme','Calme','clair, doux'],['nuit','Nuit','le calme, en sombre'],['sombre','Sombre','contrasté'],['clair','Clair','blanc, net']].map(a=>`<button data-th="${a[0]}" aria-pressed="${st.th===a[0]}" class="${st.th===a[0]?'on':''}"><i class="m-${a[0]}"></i>${a[1]}<small>${a[2]}</small></button>`).join('')}</div>`:l.map((y,n)=>ligne(y,!n)).join(''))).join('')}</section>`};
+ const regler=()=>`<section class="e-card rg-card"><h2 class="rg-t">À régler</h2>${F.map(([t,r,l])=>`<h3 class="rg-st">${t}</h3>${l.map((x,n)=>`<button class="rg-l ${n?'':'p'}" data-va="${x[1]}" data-cible="${x[0]}"><span class="lb" style="flex:1;max-width:none;font-weight:600">${x[2]}<small style="display:block;font-weight:400;font-size:13.5px;color:var(--${r?'red':'muted'})">${x[3]}</small></span>${tel?chv:`<span class="rg-b">${x[4]}</span>`}</button>`).join('')}`).join('')}</section>`;
+ const item=k=>{const n=ok?0:nb(k),r=k==='compte'&&ok?'Synchronisé à 9 h 41':S[k].r;return `<button data-va="${k}" class="${!tel&&st.v===k?'on':''}" ${st.v===k?'aria-current="page"':''}><span class="t"><b>${S[k].t}</b><small>${r}</small></span>${n?`<span class="rg-n" aria-label="${n} à régler">${n}</span>`:''}${tel?chv:''}</button>`};
+ const groupes=()=>['Ton entreprise','Tes calculs','L’application'].map(g=>{const l=Object.keys(S).filter(k=>S[k].g===g).map(item).join('');return tel?`<div><div class="rg-gr">${g}</div><nav class="rg-menu e-card">${l}</nav></div>`:`<div class="rg-gr">${g}</div>${l}`}).join('');
+ const typo=h=>h.replace(/(\d) (\d{3})(?= ?(?:\d{3} )?€)/g,'$1\u202f$2').replace(/ (€|%)/g,'\u00a0$1').replace(/\b1er\b/g,'1ᵉʳ').replace(/ :/g,'\u00a0:').replace(/« /g,'«\u00a0').replace(/ »/g,'\u00a0»');
+ function dessiner(){dessin();const C=E.querySelector('[data-corps]');C.innerHTML=typo(C.innerHTML)}
+ function dessin(){const C=E.querySelector('[data-corps]');
+  if(E.hasAttribute('data-nu')){C.innerHTML=st.v==='regler'?regler():corps(st.v)}
+  else if(tel){C.innerHTML=st.v===''?`<div class="rg-tete"><h1>Réglages</h1></div>${ok?'':`<nav class="rg-menu e-card" style="margin-top:4px"><button data-va="regler"><span class="t"><b>À régler</b><small>2 soucis, 3 à compléter, 1 conseil</small></span><span class="rg-n">${TOT}</span>${chv}</button></nav>`}${groupes()}`:`<div><button class="rg-ret" data-va="">‹ Réglages</button><div class="rg-tete"><h1>${st.v==='regler'?'À régler':S[st.v].t}</h1></div></div>${st.v==='regler'?regler():corps(st.v)}`}
+  else C.innerHTML=`<div class="rg-deux"><nav class="rg-menu" aria-label="Sections des réglages">${ok?'':`<button data-va="regler" class="${st.v==='regler'?'on':''}"><span class="t"><b>À régler</b><small>2 soucis, 3 à compléter, 1 conseil</small></span><span class="rg-n">${TOT}</span></button>`}${groupes()}</nav>${st.v==='regler'?regler():corps(st.v)}</div>`;}
+ E.addEventListener('click',e=>{const q=s=>e.target.closest(s);let b;
+  if(b=q('[data-va]')){st.v=b.dataset.va;st.o=b.dataset.cible||''}
+  else if(b=q('[data-o]'))st.o=b.dataset.o;
+  else if(b=q('button[data-ch]'))st.ch=st.ch===b.dataset.ch?'':b.dataset.ch;
+  else if(b=q('button[data-don]'))st.don=st.don===b.dataset.don?'':b.dataset.don;
+  else if(b=q('[data-pli].pli'))st.pli=st.pli===b.dataset.pli?'':b.dataset.pli;
+  else if(q('button[data-per]'))st.per=!st.per;
+  else if(b=q('[data-th]')){st.th=b.dataset.th;const x=E;x.className=x.className.replace(/m-\w+/,'m-'+st.th)}
+  else if(b=q('[data-sw]'))st.sw[b.dataset.sw]^=1;
+  else if(b=q('[data-an]'))st.an=+b.dataset.an;
+  else if(q('button[data-i]'))st.i=!st.i;
+  else if(b=q('.rg-ed .e-seg a')){b.parentElement.querySelectorAll('a').forEach(a=>{a.classList.toggle('on',a===b);a.setAttribute('aria-checked',a===b)});return}
+  else return;dessiner()});
+ dessiner()});
+</script></body></html>

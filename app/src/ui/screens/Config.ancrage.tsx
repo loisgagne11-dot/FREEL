@@ -4,7 +4,6 @@ import { enregistrerPaiementsPasses } from '../../state/ecritures.echeances';
 import { apercuAncrage } from '../../state/selecteurs.reglages';
 import { dateDuJour } from '../../state/selecteurs';
 import { dateISO } from '../../domain/types';
-import { Champ } from '../components/Champ';
 import { Montant } from '../components/Montant';
 import { eur } from '../format';
 import styles from './Config.module.css';
@@ -26,7 +25,7 @@ import styles from './Config.module.css';
  * Le montant, lui, reste une saisie directe : c'est le chiffre que l'utilisateur
  * lit sur sa banque, il n'a pas à être confirmé deux fois.
  */
-export function DateDuSolde({ id }: { readonly id: string }) {
+export function DateDuSolde() {
   const faits = useFaits((e) => e.faits);
   const ancrerSolde = useFaits((e) => e.ancrerSolde);
   const definirSoldeInitialAu = useFaits((e) => e.definirSoldeInitialAu);
@@ -44,33 +43,28 @@ export function DateDuSolde({ id }: { readonly id: string }) {
 
   return (
     <>
-      <Champ
-        id={id}
-        libelle="Ce solde était vrai le"
-        aide={faits.soldeInitialAu === null
+      <input
+        aria-label="Ce solde était vrai le"
+        type="date"
+        value={valeur}
+        aria-describedby={apercu === null ? undefined : idApercu}
+        onChange={(e) => {
+          if (e.target.value === '') {
+            setBrouillon(null);
+            definirSoldeInitialAu(null);
+            return;
+          }
+          setBrouillon(e.target.value);
+        }}
+      />
+      <p className={styles.aideDate}>{faits.soldeInitialAu === null
           ? 'Sans cette date, l’application ne peut pas savoir si une recette '
             + 'ou une dépense que tu enregistres ensuite est déjà comptée '
-            + 'dans ce montant — elle s’abstient donc de l’ajouter, et le '
-            + 'solde affiché reste exactement celui du dessus.'
+            + 'dans ce montant : elle s’abstient donc de l’ajouter, et le '
+            + 'solde affiché reste exactement le montant de départ.'
           : 'Tout ce que tu encaisses ou paies APRÈS cette date s’ajoute '
             + 'désormais au solde affiché ; ce qui est daté d’avant, ou de '
-            + 'ce jour-là, est déjà compté dans le montant ci-dessus.'}
-      >
-        <input
-          id={id}
-          type="date"
-          value={valeur}
-          aria-describedby={apercu === null ? undefined : idApercu}
-          onChange={(e) => {
-            if (e.target.value === '') {
-              setBrouillon(null);
-              definirSoldeInitialAu(null);
-              return;
-            }
-            setBrouillon(e.target.value);
-          }}
-        />
-      </Champ>
+            + 'ce jour-là, est déjà compté dans le montant de départ.'}</p>
 
       {apercu !== null && propose !== null && (
         <div id={idApercu} className={styles.confirmation} role="group" aria-label="Aperçu du solde daté">

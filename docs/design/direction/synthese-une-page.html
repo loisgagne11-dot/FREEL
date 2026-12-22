@@ -1,0 +1,607 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Direction visuelle — Synthèse, une seule page</title>
+<!-- Maquette, pas l'application. Jeu d'essai fictif au 15 décembre 2026, nombres lus dans les sélecteurs ; le projet d'emprunt (taux, apport, crédits en cours) est un exemple. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;650;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap"><style>/* Planche E — les quatre thèmes existants de l'application, repris tels quels
+   de app/src/styles/tokens.css (calme, nuit, sombre, clair). Seules les quatre
+   couleurs de charges changent : celles d'origine se confondaient (TVA et
+   impôt surtout). Celles-ci passent le validateur de palette sur la surface
+   de chaque thème, dans l'ordre impôt · URSSAF · TVA · CFE. */
+
+.ec { box-sizing: border-box; display: flex; background: var(--bg); color: var(--text); font-family: "Hanken Grotesk", system-ui, sans-serif; font-size: 15px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+.ec * { box-sizing: border-box; }
+.ec a { color: inherit; text-decoration: none; }
+.ec h1, .ec h3, .ec p { margin: 0; }
+.mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+
+/* ── Thèmes ───────────────────────────────────────────────────────────── */
+.m-calme {
+  --bg: #f1efe6; --panel-3: #ebe8d9; --line: rgba(38, 40, 31, .11); --line-2: rgba(38, 40, 31, .19);
+  --tint-2: rgba(38, 40, 31, .05); --tint-3: rgba(38, 40, 31, .09);
+  --text: #26281f; --muted: #5f6153; --muted-2: #6b6d61;
+  --green: #59734e; --green-lite: #7d9b6f; --green-deep: #e2eddb; --green-line: rgba(125, 155, 111, .42);
+  --amber: #8a6224; --amber-soft: #f3e4cd; --red: #96432f; --red-soft: #f2ded8; --on-accent: #ffffff;
+  --rail-a: #eae7db; --rail-b: #e3e0d2; --card-a: #fffdf7; --card-b: #fdfbf3; --r: 22px;
+  --sh-1: 0 1px 2px rgba(38, 40, 31, .07);
+  --sh-2: 0 1px 3px rgba(38, 40, 31, .06), 0 12px 28px -20px rgba(38, 40, 31, .34);
+  --chip-ok: #3f5836; --chip-warn: #7a5518; --bar-soft: #c9ccb8;
+  --c-impot: #7a58a8; --c-urssaf: #b9862b; --c-tva: #2f7fb0; --c-cfe: #bb5870;
+  --k1: #e2eddb; --k1t: #3f5836; --k2: #dde6ea; --k2t: #3d5f78; --k3: #e8e1f0; --k3t: #5d4a82;
+}
+.m-nuit {
+  --bg: #15170f; --panel-3: #2f3325; --line: rgba(226, 231, 201, .10); --line-2: rgba(226, 231, 201, .19);
+  --tint-2: rgba(226, 231, 201, .06); --tint-3: rgba(226, 231, 201, .10);
+  --text: #eeeade; --muted: #a9ab95; --muted-2: #929480;
+  --green: #a3c489; --green-lite: #b4d49b; --green-deep: #3b4a2c; --green-line: rgba(163, 196, 137, .38);
+  --amber: #dcb578; --amber-soft: rgba(220, 181, 120, .15); --red: #d18a72; --red-soft: rgba(209, 138, 114, .16); --on-accent: #191c10;
+  --rail-a: #1a1d13; --rail-b: #15170f; --card-a: #282c1e; --card-b: #232619; --r: 22px;
+  --sh-1: 0 1px 2px rgba(0, 0, 0, .35);
+  --sh-2: 0 1px 3px rgba(0, 0, 0, .3), 0 18px 38px -22px rgba(0, 0, 0, .85);
+  --chip-ok: #c9e3b3; --chip-warn: #dcb578; --bar-soft: #575c47;
+  --c-impot: #9085e9; --c-urssaf: #c98500; --c-tva: #3987e5; --c-cfe: #d55181;
+  --k1: #3b4a2c; --k1t: #c9e3b3; --k2: #2c3639; --k2t: #b9d3e2; --k3: #37324a; --k3t: #d2c8ee;
+}
+.m-sombre {
+  --bg: #090c0a; --panel-3: #1d231b; --line: rgba(196, 214, 196, .07); --line-2: rgba(196, 214, 196, .13);
+  --tint-2: rgba(196, 214, 196, .045); --tint-3: rgba(196, 214, 196, .07);
+  --text: #eef2ec; --muted: #8b9489; --muted-2: #7d867a;
+  --green: #5fd39a; --green-lite: #6fdca6; --green-deep: #1d6644; --green-line: rgba(95, 211, 154, .28);
+  --amber: #e0b672; --amber-soft: rgba(224, 182, 114, .13); --red: #e2715f; --red-soft: rgba(226, 113, 95, .14); --on-accent: #04140c;
+  --rail-a: #121712; --rail-b: #090c0a; --card-a: #171c16; --card-b: #111511; --r: 20px;
+  --sh-1: 0 1px 2px rgba(0, 0, 0, .4);
+  --sh-2: 0 2px 6px rgba(0, 0, 0, .32), 0 22px 44px -24px rgba(0, 0, 0, .9);
+  --chip-ok: #b9f0d6; --chip-warn: #e0b672; --bar-soft: #33403a;
+  --c-impot: #9085e9; --c-urssaf: #c98500; --c-tva: #3987e5; --c-cfe: #d55181;
+  --k1: #143424; --k1t: #9fe6c2; --k2: #16293a; --k2t: #a9d4f0; --k3: #2a2140; --k3t: #d3c2f3;
+}
+.m-clair {
+  --bg: #eef2ee; --panel-3: #eef1ed; --line: rgba(28, 40, 33, .10); --line-2: rgba(28, 40, 33, .18);
+  --tint-2: rgba(28, 40, 33, .045); --tint-3: rgba(28, 40, 33, .08);
+  --text: #18201c; --muted: #5c6862; --muted-2: #666f68;
+  --green: #167c55; --green-lite: #1d9668; --green-deep: #d6ebe0; --green-line: rgba(23, 132, 90, .3);
+  --amber: #8d6413; --amber-soft: rgba(196, 152, 44, .14); --red: #b13c28; --red-soft: rgba(177, 60, 40, .10); --on-accent: #ffffff;
+  --rail-a: #ffffff; --rail-b: #f0f3f0; --card-a: #ffffff; --card-b: #ffffff; --r: 20px;
+  --sh-1: 0 1px 2px rgba(24, 34, 28, .06);
+  --sh-2: 0 1px 2px rgba(24, 34, 28, .05), 0 10px 26px -18px rgba(24, 34, 28, .28);
+  --chip-ok: #0f5c40; --chip-warn: #7d5810; --bar-soft: #c5d0c9;
+  --c-impot: #7a58a8; --c-urssaf: #b9862b; --c-tva: #2f7fb0; --c-cfe: #bb5870;
+  --k1: #d6ebe0; --k1t: #0f5c40; --k2: #dbe7f4; --k2t: #1f4f80; --k3: #e9e1f7; --k3t: #563a8c;
+}
+
+/* ── Rail ─────────────────────────────────────────────────────────────── */
+.e-rail { flex: 0 0 212px; display: flex; flex-direction: column; gap: 4px; padding: 26px 14px 22px; background: linear-gradient(180deg, var(--rail-a), var(--rail-b)); border-right: 1px solid var(--line); }
+.e-logo { font-size: 26px; font-weight: 700; letter-spacing: -0.03em; padding: 0 12px 22px; }
+.e-logo b { color: var(--green); font-weight: 700; }
+.e-nav { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 12px; border-radius: 14px; border: 1px solid transparent; color: var(--muted); font-weight: 500; }
+.e-nav.on { background: var(--card-a); border-color: var(--line); box-shadow: var(--sh-1); color: var(--text); font-weight: 600; }
+.e-nav svg { width: 18px; height: 18px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.e-count { margin-left: auto; display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--amber-soft); color: var(--chip-warn); font-size: 12px; font-weight: 700; }
+.e-id { margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 14px 12px 0; border-top: 1px solid var(--line); font-size: 13.5px; font-weight: 600; }
+.e-id small { display: block; font-weight: 400; color: var(--muted); font-size: 12.5px; }
+
+/* ── Page ─────────────────────────────────────────────────────────────── */
+.e-main { flex: 1 1 auto; min-width: 0; padding: 26px 32px 36px; display: flex; flex-direction: column; gap: 20px; }
+.e-top { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.e-top h1 { font-size: 27px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em; }
+.e-top p { color: var(--muted); margin-top: 4px; }
+.e-tools { display: flex; gap: 10px; align-items: center; }
+.e-search { display: flex; align-items: center; gap: 8px; min-height: 46px; min-width: 240px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--card-a); color: var(--muted-2); font-size: 14px; }
+.e-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 22px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--card-a); font-weight: 600; font-size: 14.5px; white-space: nowrap; }
+.e-btn.go { background: var(--green); border-color: var(--green); color: var(--on-accent); }
+.ec a.e-btn.go { color: var(--on-accent); }
+.ec a.e-more { display: inline-flex; align-items: center; min-height: 40px; color: var(--green); font-weight: 600; font-size: 14px; }
+.e-card { background: linear-gradient(180deg, var(--card-a), var(--card-b)); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--sh-2); padding: 22px 24px; min-width: 0; }
+.e-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; margin-bottom: 12px; }
+.e-h h3 { font-size: 16.5px; font-weight: 650; letter-spacing: -0.01em; }
+.e-lab { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted-2); }
+.e-hint { font-size: 13.5px; color: var(--muted); }
+.e-row { display: flex; gap: 20px; align-items: stretch; }
+.e-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.e-dot { width: 9px; height: 9px; border-radius: 50%; flex: 0 0 auto; }
+
+/* ── Le chiffre qui décide ────────────────────────────────────────────── */
+.e-hero { display: flex; gap: 28px; align-items: stretch; padding: 26px 28px; }
+.e-hero-l { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
+.e-big { font-size: 76px; line-height: 1; font-weight: 700; letter-spacing: -0.045em; color: var(--green); white-space: nowrap; margin-top: 8px; }
+.e-big small { font-size: 36px; font-weight: 600; letter-spacing: -0.02em; margin-left: 8px; }
+.e-split { display: flex; gap: 3px; height: 12px; }
+.e-split i { display: block; height: 100%; border-radius: 6px; }
+.e-leg { display: flex; gap: 34px; flex-wrap: wrap; }
+.e-leg div { display: flex; flex-direction: column; gap: 2px; }
+.e-leg span { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.e-leg b { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 16px; font-weight: 600; }
+.e-aside { flex: 0 0 340px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; padding: 20px 22px; border-radius: 16px; background: var(--green-deep); border: 1px solid var(--green-line); }
+.e-aside .v { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 30px; line-height: 1.1; font-weight: 600; letter-spacing: -0.03em; margin-top: 6px; }
+.e-aside .v small { font-family: "Hanken Grotesk", system-ui, sans-serif; font-size: 15px; font-weight: 500; letter-spacing: 0; }
+.e-aside .e-lab, .e-aside p { color: var(--text); }
+
+/* ── Tuiles ───────────────────────────────────────────────────────────── */
+.e-tile { display: flex; justify-content: space-between; gap: 12px; align-items: flex-end; }
+.e-num { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 30px; line-height: 1.15; font-weight: 600; letter-spacing: -0.03em; margin: 8px 0 4px; white-space: nowrap; }
+.e-spark { width: 124px; height: 42px; flex: 0 0 auto; }
+
+/* ── Pastilles, listes, tableau ───────────────────────────────────────── */
+.e-chip { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 11px; border-radius: 999px; font-size: 12.5px; font-weight: 600; white-space: nowrap; background: var(--tint-2); color: var(--muted); }
+.e-chip.ok { background: var(--green-deep); color: var(--chip-ok); }
+.e-chip.warn { background: var(--amber-soft); color: var(--chip-warn); }
+.e-chip.late { background: var(--red-soft); color: var(--red); }
+.e-seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--tint-2); border: 1px solid var(--line); }
+.e-seg a { display: flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; font-size: 13.5px; font-weight: 600; color: var(--muted); }
+.e-seg a.on { background: var(--card-a); box-shadow: var(--sh-1); color: var(--text); }
+.e-li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.e-li.first { border-top: 0; }
+.e-li .n { flex: 1 1 auto; min-width: 0; font-weight: 500; }
+.e-li .n small { display: block; font-weight: 400; color: var(--muted); font-size: 13px; }
+.e-li .v { font-family: "JetBrains Mono", ui-monospace, monospace; font-weight: 600; white-space: nowrap; }
+.e-t { width: 100%; border-collapse: collapse; font-size: 14px; }
+.e-t th { text-align: left; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted-2); padding: 0 12px 10px 0; border-bottom: 1px solid var(--line-2); }
+.e-t td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); vertical-align: middle; white-space: nowrap; }
+.e-t .d { text-align: right; }
+.e-t tr.last td { border-bottom: 0; }
+.e-who { display: flex; align-items: center; gap: 10px; font-weight: 500; }
+.e-who small { display: block; font-weight: 400; color: var(--muted); font-size: 12.5px; }
+.e-av { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; font-size: 12px; font-weight: 700; flex: 0 0 auto; }
+
+/* ── Barres ───────────────────────────────────────────────────────────── */
+.e-bars { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; align-items: end; height: 204px; }
+.e-goal { position: absolute; left: 0; right: 0; bottom: 96px; border-top: 1.5px dotted var(--muted-2); }
+.e-goal span { position: absolute; left: 0; top: -24px; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; color: var(--muted-2); }
+.e-pair { position: relative; display: flex; gap: 6px; align-items: flex-end; justify-content: center; height: 100%; border-radius: 14px; }
+.e-pair i { display: block; width: 14px; border-radius: 7px; }
+.e-pair .f { background: var(--bar-soft); }
+.e-pair .g { background: var(--green-lite); }
+.e-pair.now { background: var(--tint-2); }
+.e-pair.now .g { background: var(--green); }
+.e-val { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.e-months { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; padding-top: 8px; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; text-align: center; color: var(--muted-2); }
+.e-months .now { color: var(--text); font-weight: 600; }
+.e-legend { display: flex; gap: 16px; align-items: center; font-size: 13px; color: var(--muted); }
+.e-legend span { display: inline-flex; align-items: center; gap: 7px; }
+
+/* ── Semaine ──────────────────────────────────────────────────────────── */
+.e-week { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.e-day { display: flex; flex-direction: column; gap: 6px; }
+.e-day .j { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted-2); }
+.e-day .j.now { color: var(--green); font-weight: 600; }
+.e-slot { display: flex; flex-direction: column; justify-content: center; height: 52px; padding: 0 11px; border-radius: 12px; font-size: 13px; font-weight: 600; line-height: 1.2; }
+.e-slot small { font-weight: 500; font-size: 12px; }
+.k1 { background: var(--k1); color: var(--k1t); }
+.k2 { background: var(--k2); color: var(--k2t); }
+.k3 { background: var(--k3); color: var(--k3t); }
+.k0 { background: repeating-linear-gradient(135deg, var(--tint-2) 0 6px, transparent 6px 12px); border: 1px dashed var(--line-2); color: var(--muted); }
+
+/* ══ Ajouts du 13/11 : écrans Trésorerie, Obligations, Activité, téléphone ══ */
+
+/* ── Cascade : du solde à ce que tu peux te verser ────────────────────── */
+.e-casc { display: grid; grid-template-columns: 172px minmax(0, 1fr) 96px; gap: 15px 16px; align-items: center; }
+.e-casc .l { font-size: 14.5px; color: var(--muted); }
+.e-casc .l b { color: var(--text); font-weight: 600; }
+.e-casc .a { font-family: "JetBrains Mono", ui-monospace, monospace; font-weight: 600; text-align: right; white-space: nowrap; }
+.e-casc .a.fin { font-size: 20px; color: var(--green); }
+.e-track { position: relative; height: 12px; border-radius: 6px; background: var(--tint-2); }
+.e-track i { position: absolute; top: 0; bottom: 0; border-radius: 6px; }
+.e-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+
+/* ── Onglets et filtres ───────────────────────────────────────────────── */
+.e-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line-2); }
+.e-tabs a { display: flex; align-items: center; min-height: 46px; padding: 0 18px; font-weight: 600; font-size: 14.5px; color: var(--muted); border-bottom: 2.5px solid transparent; margin-bottom: -1px; }
+.ec .e-tabs a.on { color: var(--text); border-bottom-color: var(--green); }
+.e-filtres { display: flex; gap: 8px; flex-wrap: wrap; }
+.e-filtres a { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-2); font-size: 13.5px; font-weight: 600; color: var(--muted); }
+.ec .e-filtres a.on { background: var(--text); border-color: var(--text); color: var(--bg); }
+.e-filtres b { font-family: "JetBrains Mono", ui-monospace, monospace; font-weight: 600; }
+
+/* ── Date d'échéance, avancement, coffre ──────────────────────────────── */
+.e-date { flex: 0 0 62px; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 50px; border-radius: 14px; background: var(--tint-2); font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 17px; font-weight: 600; line-height: 1.1; }
+.e-date small { font-size: 11px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted-2); }
+.e-date.now { background: var(--amber-soft); color: var(--chip-warn); }
+.e-date.now small { color: var(--chip-warn); }
+.e-av2 { display: flex; flex-direction: column; gap: 5px; min-width: 96px; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 13px; }
+.e-av2 i { display: block; height: 5px; border-radius: 3px; background: var(--tint-3); overflow: hidden; }
+.e-av2 i b { display: block; height: 100%; border-radius: 3px; background: var(--green-lite); }
+.e-grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.e-piece { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 16px; border: 1px solid var(--line); background: var(--tint-2); font-weight: 600; font-size: 14.5px; line-height: 1.3; }
+.e-piece small { display: block; margin-top: 3px; font-weight: 400; font-size: 13px; color: var(--muted); }
+.e-alerte { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 12px 16px; border-radius: 14px; background: var(--amber-soft); color: var(--chip-warn); font-size: 14px; font-weight: 600; }
+.e-alerte span { font-weight: 400; color: var(--text); }
+
+/* ── Téléphone (390 px) ───────────────────────────────────────────────── */
+.ec.tel { position: relative; flex-direction: column; }
+.tel-top { display: flex; align-items: center; justify-content: space-between; padding: 16px 16px 0; }
+.tel-top .e-logo { padding: 0; font-size: 24px; }
+.tel-top .e-btn { min-height: 44px; padding: 0 18px; }
+.tel .e-main { padding: 14px 16px 104px; gap: 14px; }
+.tel .e-card { padding: 18px; border-radius: 20px; }
+.tel .e-big { font-size: 52px; }
+.tel .e-big small { font-size: 26px; margin-left: 6px; }
+.tel .e-h { margin-bottom: 6px; }
+.tel .e-btn.large { width: 100%; min-height: 50px; }
+.tel-lignes { display: flex; flex-direction: column; gap: 9px; font-size: 14px; color: var(--muted); }
+.tel-lignes div { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.tel-lignes span { display: inline-flex; align-items: center; gap: 8px; }
+.tel-lignes b { font-family: "JetBrains Mono", ui-monospace, monospace; font-weight: 600; color: var(--text); }
+.tel-acts { display: flex; gap: 10px; margin: 0 -16px; padding: 0 16px 2px; overflow: hidden; }
+.tel-act { flex: 0 0 auto; display: flex; align-items: center; gap: 9px; min-height: 48px; padding: 0 16px; border-radius: 16px; background: var(--card-a); border: 1px solid var(--line); box-shadow: var(--sh-1); font-weight: 600; font-size: 14px; white-space: nowrap; }
+.tel-act svg, .tel-bar svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.tel-act svg { color: var(--green); }
+.tel-bar { position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 8px 6px 20px; background: linear-gradient(180deg, var(--rail-a), var(--rail-b)); border-top: 1px solid var(--line-2); }
+.tel-bar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 50px; font-size: 11.5px; font-weight: 600; color: var(--muted); }
+.ec .tel-bar a.on { color: var(--green); }
+.e-mini { flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-2); font-size: 13.5px; font-weight: 600; }
+body{margin:0;background:#fff}
+.pl{padding:40px;width:2560px;box-sizing:border-box;display:flex;flex-direction:column;gap:56px;font-family:"Hanken Grotesk",system-ui,sans-serif;color:#26281f}
+.pl>header h1{margin:0;font-size:28px;letter-spacing:-.02em}.pl>header p{margin:6px 0 0;color:#5f6153;font-size:16px;max-width:900px;line-height:1.5}
+.pl h2.no{margin:0 0 16px;font-size:20px;letter-spacing:-.01em}
+.rang{display:flex;gap:32px;align-items:flex-start;flex-wrap:wrap}
+.bureau{width:1440px;min-height:900px;border-radius:12px;overflow:hidden}
+.ec button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.ec button:focus-visible,.ec input:focus-visible,.ec summary:focus-visible{outline:2.5px solid var(--green);outline-offset:2px}
+.sep{height:1px;background:var(--line);margin:10px 12px}
+.num{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.mu{color:var(--muted)}.pt{font-size:13.5px;line-height:1.45}
+.i{display:inline-flex;width:20px;height:20px;border-radius:50%;border:1px solid var(--line-2);align-items:center;justify-content:center;font:italic 600 12px Georgia,serif;color:var(--muted);flex:0 0 auto}
+/* tête */
+.tete{display:flex;align-items:center;gap:22px}.tete h1{font-size:27px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.tete .dt{font-size:14px;color:var(--muted);margin-top:3px}.tete .fin{margin-left:auto}
+.seg{display:inline-flex;padding:3px;border-radius:999px;background:var(--tint-2);border:1px solid var(--line)}
+.ec .seg button{min-height:40px;padding:0 18px;border-radius:999px;font-size:14px;font-weight:600;color:var(--muted);white-space:nowrap}
+.ec .seg button.on{background:var(--card-a);box-shadow:var(--sh-1);color:var(--text)}
+.seg.pet button{min-height:34px;padding:0 13px;font-size:13px}
+/* activité */
+.act{display:grid;grid-template-columns:minmax(0,1fr) 352px;gap:20px;align-items:start}
+.gra-t{display:flex;align-items:flex-start;gap:16px}.gra-t .d{margin-left:auto;display:flex;gap:8px}
+.gros{font-size:46px;line-height:1.05;letter-spacing:-.045em;color:var(--green)}
+.suite{font-size:14px;color:var(--muted);margin-top:6px}.suite b{color:var(--text)}
+.bars{position:relative;display:flex;align-items:flex-end;gap:7px;height:196px;margin-top:18px;border-bottom:1px solid var(--line-2)}
+.ec .bars button{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0;border-radius:8px 8px 0 0}
+.bars button i{display:block;width:100%;max-width:26px;border-radius:6px 6px 0 0;background:var(--green)}
+.bars button.an25 i{background:var(--green-lite)}
+.bars button i.att{background:repeating-linear-gradient(135deg,var(--green-lite) 0 3px,transparent 3px 7px);box-shadow:inset 0 0 0 1.5px var(--green-lite)}
+.bars button em{font:500 12px "JetBrains Mono",monospace;color:var(--muted);margin-bottom:5px;letter-spacing:-.04em}
+.bars button.sel{background:var(--tint-2)}.bars button.sel em{color:var(--text);font-weight:700}
+.bars .cou{margin-left:10px}
+.moy{position:absolute;left:0;right:0;border-top:1.5px dashed var(--muted-2);pointer-events:none}
+.ax{display:flex;gap:7px;font:500 12px "JetBrains Mono",monospace;color:var(--muted-2);padding-top:6px}.ax span{flex:1;text-align:center;min-width:0}.ax .cou{margin-left:10px}
+.an{display:flex;gap:17px;font-size:13px;font-weight:600;color:var(--muted);margin-top:3px}
+.dit{min-height:22px;margin-top:10px;font-size:13.5px;color:var(--muted)}.dit b{color:var(--text)}
+.cumul{display:block;width:100%;margin-top:18px}
+.cumul text{font:600 12.5px "JetBrains Mono",monospace;fill:var(--text)}.cumul .ax2{fill:var(--muted-2);font-weight:500;font-size:12px}
+.tab{width:100%;border-collapse:collapse;font-size:14px}
+.tab th{font-size:13px;font-weight:500;color:var(--muted);text-align:right;padding:0 0 9px 14px;border-bottom:1px solid var(--line-2);line-height:1.25;vertical-align:bottom}
+.tab td{padding:10px 0 10px 14px;text-align:right;border-bottom:1px solid var(--line)}
+.tab th:first-child,.tab td:first-child{text-align:left;padding-left:0}.tab tr:last-child td{border-bottom:0;padding-bottom:0}
+.tab .prev td{color:var(--muted)}.tab td small{color:var(--muted);font-size:13px;font-weight:400}.tab td:first-child{font-weight:600}
+.col{display:flex;flex-direction:column;gap:20px;min-width:0}
+/* parties repliables */
+.part{padding:0;overflow:hidden}
+.part details{border-top:1px solid var(--line)}.part details:first-child{border-top:0}
+.part summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto 14px;align-items:center;gap:2px 12px;padding:14px 20px;min-height:44px}
+.part summary::-webkit-details-marker{display:none}
+.part summary b{font-size:16px;font-weight:650}.part summary .num{font-size:16px}
+.part summary .s{grid-column:1/3;font-size:13.5px;color:var(--muted)}
+.part summary::after{content:"";width:8px;height:8px;border-right:1.8px solid var(--muted);border-bottom:1.8px solid var(--muted);transform:rotate(45deg);grid-column:3;grid-row:1;margin-top:-4px}
+.part details[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
+.det{padding:0 20px 14px}
+.li{display:flex;justify-content:space-between;gap:14px;padding:7px 0;font-size:14px;align-items:baseline}.li>span{color:var(--muted)}.li>b{font-weight:600;text-align:right}.li .num{font-size:14px}
+.li.sub span{padding-left:12px}
+.pis{height:10px;border-radius:5px;background:var(--tint-3);position:relative;overflow:hidden;margin:2px 0 6px}.pis i{position:absolute;left:0;top:0;bottom:0;background:var(--green);border-radius:5px}.pis i.p{background:repeating-linear-gradient(135deg,var(--green-lite) 0 3px,transparent 3px 6px)}
+.duo{display:flex;gap:3px;height:10px;margin:2px 0 6px}.duo i{border-radius:5px;background:var(--green)}.duo i+i{background:var(--green-lite)}
+/* emprunt */
+.fr{position:relative;display:grid;grid-template-columns:1.25fr .8fr 1.25fr .8fr;margin-top:20px}
+.fr::before{content:"";position:absolute;left:8px;right:0;top:9px;border-top:2px solid var(--line-2)}
+.fr>*{position:relative;padding:30px 18px 0 0}
+.fr>*::before{content:"";position:absolute;left:0;top:2px;width:12px;height:12px;border-radius:50%;background:var(--card-a);border:2px solid var(--muted-2)}
+.ec .fr button{padding:30px 18px 0 0}.fr button.on::before{background:var(--green);border-color:var(--green);box-shadow:0 0 0 4px var(--green-deep)}
+.fr .q{font-size:14px;font-weight:600}.fr .m{font-size:46px;letter-spacing:-.045em;line-height:1.15;color:var(--muted-2)}.fr .on .m{color:var(--green)}
+.fr .m small{font:500 16px "Hanken Grotesk",sans-serif;letter-spacing:0}
+.imp{display:inline-flex;align-items:center;gap:7px;margin-top:10px;font-size:13.5px;font-weight:600;color:var(--muted)}.on .imp{color:var(--chip-ok)}
+.imp i{width:16px;height:16px;border-radius:50%;border:2px solid var(--muted-2);box-sizing:border-box}.on .imp i{border:5px solid var(--green)}
+.emp{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.trente{display:flex;height:14px;gap:3px;margin:14px 0 8px}.trente i{border-radius:7px;background:var(--bar-soft)}.trente i:first-child{background:var(--green)}
+.trl{display:flex;justify-content:space-between;font-size:14px;gap:12px}
+.ch{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:54px;border-top:1px solid var(--line);font-size:14.5px}.ch:first-of-type{border-top:0}
+.ch span{display:flex;align-items:center;gap:8px}.ch input{width:104px;height:44px;border-radius:12px;border:1px solid var(--line-2);background:var(--card-a);color:var(--text);text-align:right;padding:0 12px;box-sizing:border-box;font:600 15px "JetBrains Mono",monospace}
+.ch em{font-style:normal;color:var(--muted);width:52px;font-size:13.5px}
+.tot{border-top:1px solid var(--line-2);margin-top:6px;padding-top:12px;display:flex;justify-content:space-between;align-items:baseline;font-weight:650;font-size:16px}.tot .num{font-size:28px;letter-spacing:-.04em;color:var(--green)}
+/* document */
+.doc{display:grid;grid-template-columns:352px minmax(0,1fr);gap:24px;align-items:start}
+.et{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:650}.et.r{color:var(--red)}.et.a{color:var(--chip-warn)}.et.o{color:var(--chip-ok)}
+.pto{padding:9px 0;font-size:14px;border-top:1px solid var(--line)}.pto:first-child{border-top:0}.pto b{display:block;font-weight:600}.pto small{display:block;font-size:13.5px;color:var(--muted);margin-top:1px}
+.ec a.va{color:var(--green);font-weight:600;display:inline-flex;min-height:32px;align-items:center}
+.feu{background:var(--tint-2);border-radius:16px;padding:24px;display:flex;justify-content:center}
+.a4z{zoom:.93}.a4{width:794px;height:1123px;box-sizing:border-box;padding:32px 54px 24px;background:#fff;color:#22241c;box-shadow:0 2px 18px rgba(38,40,31,.16);font-size:12.5px;line-height:1.42;display:flex;flex-direction:column;gap:9px;font-family:"Hanken Grotesk",system-ui,sans-serif}
+.a4 p{margin:0}.a4 .te{display:flex;justify-content:space-between;gap:24px;border-bottom:1.5px solid #22241c;padding-bottom:13px}.a4 .te h2{margin:0 0 4px;font-size:23px;letter-spacing:-.02em}.a4 .te p{color:#4d4f43}
+.a4 .si{text-align:right;white-space:nowrap}.a4 .si b{color:#22241c}
+.a4 h3{margin:0 0 7px;font-size:13.5px;font-weight:700}
+.a4 .rep{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}.a4 .rep p{color:#4d4f43}.a4 .rep .num{display:block;font-size:23px;letter-spacing:-.04em;color:#22241c;margin:1px 0 2px}
+.a4 .tab{font-size:12.5px}.a4 .tab th{font-size:12px;padding-bottom:5px;color:#4d4f43}.a4 .tab td{padding:5px 0 5px 14px}.a4 .tab td:first-child{padding-left:0}.a4 .tab td small{font-size:12px;color:#4d4f43}
+.a4 .d2{display:grid;grid-template-columns:1fr 1fr;gap:12px 34px}.a4 .li{padding:3.5px 0;font-size:12.5px;border-top:1px solid #e6e4da}.a4 h3+.li{border-top:0}.a4 .li>span{color:#4d4f43}.a4 .li .num{font-size:12.5px}
+.a4 .no{font-size:11.5px;color:#5f6153;margin-top:5px}.a4 ul{margin:0;padding-left:16px;columns:2;column-gap:34px}.a4 li{break-inside:avoid}
+.a4 .pied{margin-top:auto;border-top:1px solid #d5d3c8;padding-top:5px;font-size:11.5px;color:#5f6153}
+.a4 svg text{font:500 11px "JetBrains Mono",monospace;fill:#4d4f43}
+/* téléphone */
+.tel{width:390px;min-height:844px;border-radius:26px;overflow:hidden;border:1px solid var(--line-2)}
+.tel .tete{gap:10px}.tel .tete h1{font-size:23px}.tel .tete .dt{font-size:13.5px;margin-top:1px}
+.tel .seg{display:flex}.tel .seg button{flex:1;text-align:center;padding:0 6px}.tel .e-main{padding-bottom:96px}
+.tel .gros,.tel .fr .m{font-size:38px}
+.tel .bars{height:104px;gap:3px;margin-top:12px}.tel .bars em{display:none}.tel .bars button i{border-radius:3px 3px 0 0}.tel .ax{gap:3px;letter-spacing:0;font-size:11px}.tel .bars .cou,.tel .ax .cou{margin-left:5px}
+.tel .gra-t .d{margin-left:0;margin-top:12px}.tel .gra-t{display:block}.tel .an{gap:8px}
+.tel .part{padding:0}.tel .part summary{padding:11px 18px}.tel .det{padding:0 18px 12px}
+.tel .fr{display:flex;flex-direction:column;gap:0;margin-top:8px}.tel .fr::before{left:6px;right:auto;top:8px;bottom:20px;border-top:0;border-left:2px solid var(--line-2)}
+.ec.tel .fr>*{padding:0 0 13px 28px}.tel .fr .m{line-height:1.1}.tel .imp{margin-top:4px}
+.tel .vig{display:flex;gap:16px;align-items:center}.vig .cad{width:96px;height:136px;overflow:hidden;flex:0 0 auto;box-shadow:0 1px 8px rgba(38,40,31,.2)}.vig .a4z{zoom:1;transform:scale(.1209);transform-origin:0 0}
+.tel .act,.tel .emp,.tel .doc{display:flex;flex-direction:column;gap:14px}.tel .act>*,.tel .emp>*,.tel .doc>*{width:100%}
+.lg{font-size:14px;font-weight:600;margin:0 0 10px}
+table.map{border-collapse:collapse;width:100%;font-size:15px}.map td,.map th{text-align:left;padding:8px 16px 8px 0;border-bottom:1px solid #dedccf;vertical-align:top}.map th{color:#5f6153;font-weight:600}
+.any{margin:12px 0 2px!important;font-size:14px;color:var(--muted)}.any b{color:var(--text)}.det .any:first-child{margin-top:2px!important}
+.tel [data-tete] .tete>div{display:flex;align-items:baseline;gap:10px}.tel .det .tot{display:none}.tel .part summary{padding:10px 18px}.li{padding:6px 0}
+.bars button em{position:relative;z-index:1;background:var(--card-a);padding:0 2px;border-radius:3px;line-height:1.2}.bars button.sel em{background:none}
+.bars.choisi button:not(.sel) i{opacity:.4}.i{vertical-align:middle!important}.det .seg{margin:4px 0 2px}
+/* dossier */
+.dos{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.ec h2.gt{margin:0 0 14px;font-size:19px;font-weight:700;letter-spacing:-.015em}.dos .e-card h3,.d2 h3{margin:0 0 8px;font-size:14.5px;font-weight:650}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:22px}.kp p{font-size:13.5px;line-height:1.4;color:var(--muted)}.kp .num{display:block;font-size:27px;letter-spacing:-.05em;line-height:1.3;color:var(--text)}.kp p:first-child .num{color:var(--green)}
+.yb{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:9px 16px;align-items:center}.yb b{font-size:15px}.yb small{font-size:13.5px;color:var(--muted);margin-left:8px}.yb>.num{text-align:right;font-size:15px}
+.yt{display:flex;gap:2px;height:14px}.yt i,.lgd i{border-radius:4px;display:block}.yp{background:var(--green-lite)}.yr{background:var(--green)}
+.yh{background:repeating-linear-gradient(135deg,var(--green) 0 2px,transparent 2px 5px);box-shadow:inset 0 0 0 1.5px var(--green)}.yo{border:1.5px dashed var(--muted-2);box-sizing:border-box}
+.lgd{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:12px 0 0!important}.lgd span{display:flex;gap:7px;align-items:center}.lgd i{width:18px;height:10px}
+.d2{display:grid;grid-template-columns:1fr 1fr;gap:20px 34px}.pts{margin-top:22px}.pl2,.pcs{margin:0;padding-left:17px;font-size:14px;line-height:1.45}.pl2 li,.pcs li{margin-bottom:4px}
+.no{font-size:13px;line-height:1.45;color:var(--muted);margin-top:8px!important}
+.an4 th b{color:var(--text);font-size:14.5px}.an4 .ss td{color:var(--muted);padding-top:0}.an4 .ss td:first-child,.an4 td:first-child{font-weight:400}.an4 .ft td:first-child{font-weight:650}.an4 tr:has(+.ss) td{border-bottom:0;padding-bottom:3px}.an4 tr:not(.ft) .num{font-weight:500}
+.mg{display:block;width:100%}.mg text{font:500 11px "JetBrains Mono",monospace;fill:var(--muted)}.mg .ya{font-weight:700;fill:var(--text)}.gl{stroke:var(--line)}.gb{stroke:var(--muted-2)}.b25{fill:var(--green-lite)}.b26{fill:var(--green)}.bs{fill:none;stroke:var(--green);stroke-width:1.4;stroke-dasharray:3 2}.bc{fill:var(--bar-soft)}
+.ec button.rd{display:grid;grid-template-columns:18px 1fr auto;gap:10px;align-items:center;width:100%;min-height:56px;padding:6px 0;border-top:1px solid var(--line);font-size:14.5px}.rd:first-of-type{border-top:0!important}.rd small{display:block;color:var(--muted);font-size:13px}.rd b{font-weight:600}.rd>i{width:18px;height:18px;border-radius:50%;border:2px solid var(--muted-2);box-sizing:border-box}.rd.on>i{border:5.5px solid var(--green)}
+aside .ch input{width:88px}aside .ch em{width:50px}aside .ch{font-size:14px}
+.a4{gap:18px;font-size:13px;color:#26281f}.a4>*,.a4 section{min-width:0}.a4 h2.gt,.a4 h3.gt{font-size:19px;margin-bottom:12px}.a4 .kp .num{font-size:23px}.a4 .kp{margin-bottom:0}.a4 .kp p,.a4 .no{font-size:12px}.a4 .pts{margin-top:0}.a4 .pl2,.a4 .pcs{font-size:13px;columns:1}.a4 .li{font-size:13px;padding:5px 0}.a4 .li .num{font-size:13px}.a4 .d2{gap:26px 34px}
+.a4 .tab td{padding:8px 0 8px 14px}.a4 .an4 .ss td{padding-top:0}.a4 .an4 tr:has(+.ss) td{padding-bottom:2px}.a4 .an4 th b{font-size:13.5px}.a4 .lgd{font-size:12px}
+.a4 .rp{display:flex;justify-content:space-between;font-size:12px;color:#5f6153;border-bottom:1px solid #d5d3c8;padding-bottom:8px}.a4 .pied{display:flex;justify-content:space-between;gap:20px}
+.a4 .pcs{columns:2}[data-a4]{display:flex;gap:24px;flex-wrap:wrap}.a4{box-shadow:0 0 0 1px #dedccf,0 2px 14px rgba(38,40,31,.12)}
+.tel .kp{grid-template-columns:1fr 1fr;gap:14px 12px;margin-bottom:16px}.tel .kp .num{font-size:22px}.tel .kp p{font-size:13px}.tel h2.gt{margin-bottom:8px}.tel .yb{gap:8px 10px}.tel .yb small{display:block;margin:0;font-size:12.5px}.tel .yb>.num{font-size:14px}.tel .yt{height:12px}.tel .lgd{gap:4px 14px}
+.sub{margin:0 -18px -12px}.tel .mg{margin-top:12px}.tel .li>b{max-width:62%}
+.hx{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.hx h2.gt{margin:0!important}.ec .hx .e-btn{min-height:44px;padding:0 20px}
+.tel .yb small{display:inline;margin-left:5px}.tel .yb{gap:11px 8px}.tel .yb b{font-size:14px}.tel .kp{gap:10px 12px}.tel .syn{padding:14px 18px}.tel .any{margin-top:14px!important}
+.k8 .num{font-size:25px}.k8{gap:16px 18px}.k8 .dte{font-family:"Hanken Grotesk",sans-serif;font-size:21px;letter-spacing:-.02em;line-height:1.55}
+.yy{display:flex;flex-direction:column;gap:3px}.yy i{display:block;height:11px;border-radius:4px}.yv{text-align:right}.yv .num{display:block;font-size:14px;line-height:1.25}.yv .b{font-weight:500;color:var(--muted)}
+.yh2{background:repeating-linear-gradient(135deg,var(--green-lite) 0 2px,transparent 2px 5px);box-shadow:inset 0 0 0 1.5px var(--green-lite)}.y3{gap:12px 16px}
+.cr th strong{font-weight:600;color:var(--text)}.cr .pv{background:var(--tint-2)}.cr td.pv,.cr th.pv{padding-right:12px}.cr .tt td{font-weight:650;font-size:14.5px;padding-top:18px}.cr .ss td{border-bottom:1px solid var(--line)}
+.gs{stroke:var(--line-2);stroke-dasharray:2 3}.gras>span,.gras>b{color:var(--text)!important;font-weight:650}
+.a4 .k8 .num{font-size:21px}.a4 .k8 .dte{font-size:18px}.a4 .cr .tt td{font-size:13px;padding-top:12px}.a4 .cr td{padding-top:6.5px!important;padding-bottom:6.5px!important}.a4 .cr tr:has(+.ss) td{padding-bottom:1px!important}.a4 .cr .ss td{padding-top:0!important}
+.tel .k8 .num{font-size:20px;line-height:1.35}.tel .k8 .dte{font-size:17px}.tel .k8 p{font-size:12.5px;line-height:1.35}
+
+.cr th:nth-child(3),.cr td:nth-child(3){padding-right:14px!important}.sub h3,.part ul+h3,.tel .pl2{margin-top:6px}
+
+.hr{display:grid;grid-template-columns:2fr 1fr 1fr;gap:18px;align-items:end;padding-bottom:18px;margin-bottom:18px;border-bottom:1px solid var(--line)}.hr p{font-size:13.5px;line-height:1.4;color:var(--muted);margin:0}.hr p:first-child{color:var(--text)}.hr .num{display:block;letter-spacing:-.05em;color:var(--green);font-size:42px;font-weight:700;line-height:1.2}.hr .h2 .num{font-size:25px;color:var(--text);line-height:1.3}
+.kp.k8 p:first-child .num{color:var(--text)}
+.a4 .hr{padding-bottom:14px;margin-bottom:14px}.a4 .hr p{font-size:12px}.a4 .hr .num{font-size:34px}.a4 .hr .h2 .num{font-size:21px}
+.tel .hr{grid-template-columns:1fr 1fr;gap:8px 12px;padding-bottom:12px;margin-bottom:12px}.tel .hr p{font-size:12.5px}.tel .hr p:first-child{grid-column:1/-1}.tel .hr .num{font-size:34px}.tel .hr .h2 .num{font-size:20px}
+.fp{fill:var(--bar-soft);opacity:.45}.mg .ph{font:600 12px "Hanken Grotesk",sans-serif;fill:var(--text)}.mg .vl{font-size:9.5px;letter-spacing:-.04em;fill:var(--text)}.mg .vp{fill:var(--muted)}
+.cr .rm td{color:var(--green)}
+.ml{margin-top:10px}.ml>div{display:grid;grid-template-columns:44px 1fr auto;gap:8px;align-items:center;font-size:13.5px;padding:4px 0}.ml>div{position:relative}.ml i{display:block;height:10px;border-radius:4px;min-width:0}.ml .mt{font-size:13px;font-weight:600;margin:10px 0 2px}.ml .num{font-size:13.5px}
+.fp{opacity:.22}.mg .vp{fill:var(--text)}
+
+.ti{display:flex;gap:10px;align-items:center;position:relative;margin-bottom:12px}.ti .gt{margin:0!important}
+.inf>summary{list-style:none;cursor:pointer;position:relative}.inf>summary::-webkit-details-marker{display:none}.inf>summary::before{content:"";position:absolute;inset:-12px}.part .inf{border:0}.part .inf>summary{display:inline-flex;padding:0;min-height:0;margin-top:10px}.part .inf>summary::after{content:none}
+.inf>div{font-size:13px;line-height:1.45;color:var(--muted)}.inf p{margin:0 0 6px}.inf p:last-child{margin:0}.inf b{color:var(--text);display:block}
+.ti .inf>div{position:absolute;z-index:3;left:0;top:34px;width:430px;padding:14px 16px;background:var(--card,#fffef8);border:1px solid var(--line-2);border-radius:14px;box-shadow:0 10px 28px rgba(40,45,30,.16)}
+.tel .inf>div{margin-top:8px}
+.hy{display:flex;flex-wrap:wrap;gap:3px 0;margin:16px 0 0;font-size:13.5px;color:var(--muted)}.hy b{color:var(--text);margin-right:12px}.hy span+span::before{content:"·";margin:0 8px}.a4 .hy{font-size:12.5px;margin-top:12px}.tel .hy b{width:100%}
+.hy{margin-top:22px!important}.a4 .hy{margin-top:12px!important}.tel .hy{margin-top:12px!important;display:block;line-height:1.5}.tel .hy b,.tel .hy span{display:block}.tel .hy span+span::before{content:none}
+
+.bn{fill:#a9c19c}.bnp{fill:#a9c19c;opacity:.6}.mg .vn{font-size:9.5px;letter-spacing:-.05em;fill:#23291d}.mg .vl{font-weight:700}
+.mg+.lgd{margin-top:8px}.mg+.lgd .yp,.det .lgd .yp{background:#a9c19c}
+.mb{position:relative;display:block;height:16px}.ml .mb i{position:absolute;left:0;top:0;height:16px}.b26x{background:var(--green)}.bnx{background:#a9c19c}.bnpx{background:#a9c19c;opacity:.6}.bsx{border:1.4px dashed var(--green);box-sizing:border-box}.ml .yv .b{color:var(--muted)}.ml>div{padding:3px 0}.det .lgd{margin:12px 0 0}
+
+.kp .tx{color:var(--green)!important}.kp.ko .tx{color:#a33a2a!important}
+.p3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;font-size:13.5px}.p3>div>b{display:block;margin-bottom:4px}.p3 .pcs{columns:1!important;margin:0}.a4 .p3{font-size:12.5px;gap:14px}.a4 .p3 .pcs{font-size:12.5px}.tel .p3{grid-template-columns:1fr;gap:10px}
+.a4 .d2+.no{margin:-8px 0 0}
+
+.so{display:flex;gap:26px;border-bottom:1px solid var(--line-2);margin:0 0 20px}.so button{font:inherit;font-size:15px;font-weight:550;color:var(--muted);background:none;border:0;border-bottom:2.5px solid transparent;margin-bottom:-1px;padding:10px 2px 11px;cursor:pointer;min-height:44px}.so .on{color:var(--text);font-weight:700;border-color:var(--green)}.so em{font:600 12px "JetBrains Mono",monospace;font-style:normal;color:#a33a2a;margin-left:6px}
+.tel .so{gap:0;justify-content:space-between;margin:-4px 0 0}.tel .so button{font-size:14px;padding:8px 2px 9px}
+.t3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start}.t3 h3,.col>.e-card>h3{margin:0 0 8px;font-size:14.5px;font-weight:650}
+
+.mg .hal{stroke:#fffef8;stroke-width:4;opacity:.85}.mg .lc,.mg .ln{stroke:#1f231a;stroke-width:1.8}.mg .ln{stroke:#a3471f;stroke-dasharray:5 3}.mg .vm{font-size:11.5px;font-weight:700;letter-spacing:-.04em;fill:#1f231a}.mg .lnt{fill:#a3471f}
+.lgd i.lc,.lgd i.ln{height:0;border-radius:0;background:none;border-top:2px solid #1f231a;vertical-align:middle}.lgd i.ln{border-top:2px dashed #a3471f}
+.ml .my{font-weight:650;border-bottom:1px solid var(--line);padding-bottom:8px!important;margin-bottom:4px}
+.mg .vl{paint-order:stroke;stroke:#fffef8;stroke-width:3px;stroke-linejoin:round}
+</style></head><body><div class="pl">
+<header><h1>Synthèse, une seule page</h1><p>La Synthèse et sa Version banque réunies : deux vues, un seul jeu de nombres. Données fictives. Tout se clique.</p></header>
+<section id='b2'><h2 class='no'>Emprunter, sous-onglet Synthèse</h2><div class='ec m-calme bureau' data-sy='{"vue":"emprunt"}'><nav class="e-rail" aria-label="Navigation principale">
+<div class="e-logo">fre<b>e</b>l</div>
+<a class="e-nav on" href="#pilote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 4 16 3-8h6"></path></svg>Pilote</a>
+<a class="e-nav" href="#activite"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Activité</a>
+<a class="e-nav" href="#factures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"></path></svg>Factures</a>
+<a class="e-nav" href="#tresorerie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h2M3 9.5h14"></path></svg>Trésorerie</a>
+<a class="e-nav" href="#obligations"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12.5l2.5 2.5L16 9.5"></path></svg>Obligations<span class="e-count">2</span></a>
+<a class="e-nav" href="#achats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2zM9 8V6a3 3 0 0 1 6 0v2"></path></svg>Achats</a>
+<span class="sep"></span><a class="e-nav" href="#simulateurs"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"></rect><path d="M9 8h6M9 13h1M14 13h1M9 17h1M14 17h1"></path></svg>Simulateurs</a>
+<a class="e-nav" href="#reglages"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M18.4 5.6l-2.2 2.2M7.8 16.2l-2.2 2.2"></path></svg>Réglages</a><div class="e-id"><span class="e-av k1">ED</span><div>Entreprise Démo<small>Micro-BNC · données fictives</small></div></div>
+</nav><main class='e-main'><div data-tete></div><div data-corps></div></main></div></section>
+<section id='b3'><h2 class='no'>Sous-onglet Résultats</h2><div class='ec m-calme bureau' data-sy='{"vue":"emprunt","so":"res"}'><nav class="e-rail" aria-label="Navigation principale">
+<div class="e-logo">fre<b>e</b>l</div>
+<a class="e-nav on" href="#pilote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 4 16 3-8h6"></path></svg>Pilote</a>
+<a class="e-nav" href="#activite"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Activité</a>
+<a class="e-nav" href="#factures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"></path></svg>Factures</a>
+<a class="e-nav" href="#tresorerie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h2M3 9.5h14"></path></svg>Trésorerie</a>
+<a class="e-nav" href="#obligations"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12.5l2.5 2.5L16 9.5"></path></svg>Obligations<span class="e-count">2</span></a>
+<a class="e-nav" href="#achats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2zM9 8V6a3 3 0 0 1 6 0v2"></path></svg>Achats</a>
+<span class="sep"></span><a class="e-nav" href="#simulateurs"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"></rect><path d="M9 8h6M9 13h1M14 13h1M9 17h1M14 17h1"></path></svg>Simulateurs</a>
+<a class="e-nav" href="#reglages"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M18.4 5.6l-2.2 2.2M7.8 16.2l-2.2 2.2"></path></svg>Réglages</a><div class="e-id"><span class="e-av k1">ED</span><div>Entreprise Démo<small>Micro-BNC · données fictives</small></div></div>
+</nav><main class='e-main'><div data-tete></div><div data-corps></div></main></div></section>
+<section id='b4'><h2 class='no'>Sous-onglet Projet</h2><div class='ec m-calme bureau' data-sy='{"vue":"emprunt","so":"pro"}'><nav class="e-rail" aria-label="Navigation principale">
+<div class="e-logo">fre<b>e</b>l</div>
+<a class="e-nav on" href="#pilote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 4 16 3-8h6"></path></svg>Pilote</a>
+<a class="e-nav" href="#activite"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Activité</a>
+<a class="e-nav" href="#factures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"></path></svg>Factures</a>
+<a class="e-nav" href="#tresorerie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h2M3 9.5h14"></path></svg>Trésorerie</a>
+<a class="e-nav" href="#obligations"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12.5l2.5 2.5L16 9.5"></path></svg>Obligations<span class="e-count">2</span></a>
+<a class="e-nav" href="#achats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2zM9 8V6a3 3 0 0 1 6 0v2"></path></svg>Achats</a>
+<span class="sep"></span><a class="e-nav" href="#simulateurs"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"></rect><path d="M9 8h6M9 13h1M14 13h1M9 17h1M14 17h1"></path></svg>Simulateurs</a>
+<a class="e-nav" href="#reglages"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M18.4 5.6l-2.2 2.2M7.8 16.2l-2.2 2.2"></path></svg>Réglages</a><div class="e-id"><span class="e-av k1">ED</span><div>Entreprise Démo<small>Micro-BNC · données fictives</small></div></div>
+</nav><main class='e-main'><div data-tete></div><div data-corps></div></main></div></section>
+<section id='b5'><h2 class='no'>Sous-onglet Situation</h2><div class='ec m-calme bureau' data-sy='{"vue":"emprunt","so":"sit"}'><nav class="e-rail" aria-label="Navigation principale">
+<div class="e-logo">fre<b>e</b>l</div>
+<a class="e-nav on" href="#pilote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 4 16 3-8h6"></path></svg>Pilote</a>
+<a class="e-nav" href="#activite"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Activité</a>
+<a class="e-nav" href="#factures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"></path></svg>Factures</a>
+<a class="e-nav" href="#tresorerie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h2M3 9.5h14"></path></svg>Trésorerie</a>
+<a class="e-nav" href="#obligations"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12.5l2.5 2.5L16 9.5"></path></svg>Obligations<span class="e-count">2</span></a>
+<a class="e-nav" href="#achats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2zM9 8V6a3 3 0 0 1 6 0v2"></path></svg>Achats</a>
+<span class="sep"></span><a class="e-nav" href="#simulateurs"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"></rect><path d="M9 8h6M9 13h1M14 13h1M9 17h1M14 17h1"></path></svg>Simulateurs</a>
+<a class="e-nav" href="#reglages"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M18.4 5.6l-2.2 2.2M7.8 16.2l-2.2 2.2"></path></svg>Réglages</a><div class="e-id"><span class="e-av k1">ED</span><div>Entreprise Démo<small>Micro-BNC · données fictives</small></div></div>
+</nav><main class='e-main'><div data-tete></div><div data-corps></div></main></div></section>
+<section id='a4'><h2 class='no'>Le PDF exporté, trois pages A4</h2><div data-a4 class="ec m-calme" style="background:none"></div></section>
+<section id='t1'><h2 class='no'>Au téléphone, 390 px</h2><div class="rang"><div><p class='lg'>Synthèse</p><div class='ec tel m-calme' data-sy='{"vue":"emprunt"}'><header class='tel-top'><div class='e-logo'>fre<b>e</b>l</div><a class='e-btn go' href='#'>+ Nouveau</a></header><main class='e-main'><div data-tete></div><div data-corps></div></main><nav class="tel-bar" aria-label="Navigation">
+<a class="on" href="#pilote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 4 16 3-8h6"></path></svg>Pilote</a>
+<a href="#activite"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Activité</a>
+<a href="#factures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"></path></svg>Factures</a>
+<a href="#tresorerie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h2M3 9.5h14"></path></svg>Trésorerie</a>
+<a href="#plus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"></circle><circle cx="12" cy="12" r="1.4"></circle><circle cx="19" cy="12" r="1.4"></circle></svg>Plus</a>
+</nav></div></div><div><p class='lg'>Résultats</p><div class='ec tel m-calme' data-sy='{"vue":"emprunt","so":"res"}'><header class='tel-top'><div class='e-logo'>fre<b>e</b>l</div><a class='e-btn go' href='#'>+ Nouveau</a></header><main class='e-main'><div data-tete></div><div data-corps></div></main><nav class="tel-bar" aria-label="Navigation">
+<a class="on" href="#pilote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 4 16 3-8h6"></path></svg>Pilote</a>
+<a href="#activite"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Activité</a>
+<a href="#factures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"></path></svg>Factures</a>
+<a href="#tresorerie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h2M3 9.5h14"></path></svg>Trésorerie</a>
+<a href="#plus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"></circle><circle cx="12" cy="12" r="1.4"></circle><circle cx="19" cy="12" r="1.4"></circle></svg>Plus</a>
+</nav></div></div><div><p class='lg'>Projet</p><div class='ec tel m-calme' data-sy='{"vue":"emprunt","so":"pro"}'><header class='tel-top'><div class='e-logo'>fre<b>e</b>l</div><a class='e-btn go' href='#'>+ Nouveau</a></header><main class='e-main'><div data-tete></div><div data-corps></div></main><nav class="tel-bar" aria-label="Navigation">
+<a class="on" href="#pilote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 4 16 3-8h6"></path></svg>Pilote</a>
+<a href="#activite"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Activité</a>
+<a href="#factures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"></path></svg>Factures</a>
+<a href="#tresorerie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h2M3 9.5h14"></path></svg>Trésorerie</a>
+<a href="#plus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"></circle><circle cx="12" cy="12" r="1.4"></circle><circle cx="19" cy="12" r="1.4"></circle></svg>Plus</a>
+</nav></div></div><div><p class='lg'>Situation, pièces ouvertes</p><div class='ec tel m-calme' data-sy='{"vue":"emprunt","so":"sit","ouv":["pc"]}'><header class='tel-top'><div class='e-logo'>fre<b>e</b>l</div><a class='e-btn go' href='#'>+ Nouveau</a></header><main class='e-main'><div data-tete></div><div data-corps></div></main><nav class="tel-bar" aria-label="Navigation">
+<a class="on" href="#pilote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 4 16 3-8h6"></path></svg>Pilote</a>
+<a href="#activite"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Activité</a>
+<a href="#factures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"></path></svg>Factures</a>
+<a href="#tresorerie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h2M3 9.5h14"></path></svg>Trésorerie</a>
+<a href="#plus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"></circle><circle cx="12" cy="12" r="1.4"></circle><circle cx="19" cy="12" r="1.4"></circle></svg>Plus</a>
+</nav></div></div></div></section>
+<section id='b1'><h2 class='no'>Ton activité, mêmes mots</h2><div class='ec m-calme bureau' data-sy='{}'><nav class="e-rail" aria-label="Navigation principale">
+<div class="e-logo">fre<b>e</b>l</div>
+<a class="e-nav on" href="#pilote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 4 16 3-8h6"></path></svg>Pilote</a>
+<a class="e-nav" href="#activite"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Activité</a>
+<a class="e-nav" href="#factures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"></path></svg>Factures</a>
+<a class="e-nav" href="#tresorerie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h2M3 9.5h14"></path></svg>Trésorerie</a>
+<a class="e-nav" href="#obligations"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12.5l2.5 2.5L16 9.5"></path></svg>Obligations<span class="e-count">2</span></a>
+<a class="e-nav" href="#achats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2zM9 8V6a3 3 0 0 1 6 0v2"></path></svg>Achats</a>
+<span class="sep"></span><a class="e-nav" href="#simulateurs"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"></rect><path d="M9 8h6M9 13h1M14 13h1M9 17h1M14 17h1"></path></svg>Simulateurs</a>
+<a class="e-nav" href="#reglages"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M18.4 5.6l-2.2 2.2M7.8 16.2l-2.2 2.2"></path></svg>Réglages</a><div class="e-id"><span class="e-av k1">ED</span><div>Entreprise Démo<small>Micro-BNC · données fictives</small></div></div>
+</nav><main class='e-main'><div data-tete></div><div data-corps></div></main></div></section>
+</div><script>// Données : jeu d'essai de l'application au 15 décembre 2026, lues dans ses sélecteurs.
+const CA=[0,3600,3840,3360,3840,1440,3840,3840,3840,4320,6720,7200,6720,7200,9600,7200,6300,4320,7200,5700,0];
+const BN=[0,2801.26,2988.01,2614.5,2988.01,1120.5,2988.01,2988.01,2988.01,2823.83,4832.85,5223.05,4014.69,4301.45,5735.27,3501.45,3763.77,2508.89,4213.45,3405.31];
+const BA=[0,3150,3360,2940,3360,1260,3360,3360,3360,3435.65,5784.56,6242.74,4966.4,5321.14,7094.86,4521.14,4656,3120.71,5233.14,4212.57];
+const ATT=7200,NM=['avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre','janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'],IN='AMJJASONDJFMAMJJASOND';
+const f=n=>Math.round(n).toString().replace(/\B(?=(\d{3})+$)/g,'\u00a0')+'\u00a0€',N=(n,e='')=>`<span class="num">${e}${f(n)}</span>`;
+// Revenu imposable rapporté aux mois d'activité : 9 en 2025, 20 d'avril 2025 à novembre 2026. Diviser neuf mois par douze donnait 1 518 €, un quart de moins que la réalité.
+const LEC={moy:(18216+47837)/20,avis:18216/9};
+function cap(s){const act=LEC[s.choix],co=s.deux=='1'?s.autres:0,rev=act+co,max=rev*.35,pos=Math.max(0,max-s.enc),i=s.taux/1200,n=s.duree*12,k=i?(1-Math.pow(1+i,-n))/i:n,nota=s.prix*s.nota/100,cout=s.prix+nota+s.trav+s.gar,pret=Math.max(0,cout-s.apport),mens=pret/k;return{act,co,rev,max,pos,mt:pos*k,nota,cout,pret,mens,tx:(mens+s.enc)/rev*100}}
+const cent=n=>Math.round(n/100)*100;
+const seg=(k,v,o,c='')=>`<div class="seg ${c}" role="group">${o.map(([a,b])=>`<button data-k="${k}" data-v="${a}" class="${a==v?'on':''}" aria-pressed="${a==v}">${b}</button>`).join('')}</div>`;
+const li=(a,b,c='')=>`<div class="li ${c}"><span>${a}</span><b>${b}</b></div>`;
+const part=(s,id,t,m,sous,d)=>`<details data-p="${id}" ${s.ouv.includes(id)?'open':''}><summary><b>${t}</b>${m}<span class="s">${sous}</span></summary><div class="det">${d}</div></details>`;
+function graphe(s,tel){
+ if(s.forme=='cumul'){const W=tel?318:780,H=tel?130:222,b=H-22,R=tel?66:84,x=i=>4+i*(W-R-4)/11,y=v=>b-v/79680*(b-14);let c=0;const a=CA.slice(9,20).map(v=>c+=v);c=0;const p=[0,0,0,...CA.slice(0,9)].map(v=>c+=v);
+  const P=l=>l.map((v,i)=>x(i)+','+y(v)).join(' ');
+  return `<svg class="cumul" viewBox="0 0 ${W} ${H}" role="img" aria-label="Cumul depuis janvier : 72 480 € en 2026, 23 760 € en 2025 à la même date"><line x1="4" x2="${W-R}" y1="${b}" y2="${b}" stroke="var(--line-2)"/><polyline points="${P(p)}" fill="none" stroke="var(--green-lite)" stroke-width="3" stroke-linejoin="round"/><polyline points="${P(a)}" fill="none" stroke="var(--green)" stroke-width="3" stroke-linejoin="round"/><line x1="${x(10)}" y1="${y(72480)}" x2="${x(11)}" y2="${y(79680)}" stroke="var(--green)" stroke-width="3" stroke-dasharray="3 6" stroke-linecap="round"/><text x="${x(11)+9}" y="${y(79680)+4}">2026</text><text x="${x(11)+9}" y="${y(27600)+4}">2025</text>${[...'JFMAMJJASOND'].map((l,i)=>`<text class="ax2" text-anchor="middle" x="${x(i)}" y="${H-5}">${l}</text>`).join('')}</svg><p class="dit">Au 15 décembre : <b>${f(72480)}</b>, contre <b>${f(23760)}</b> à la même date en 2025, commencée en avril.</p>`}
+ const ben=s.quoi=='ben',D=ben?BN:CA,mx=(ben?5735.27:9600)*(tel?1.02:1.14),n=ben?20:21;
+ const bs=D.map((v,i)=>{const at=!ben&&i==20,h=(at?ATT:v)/mx*100;return `<button data-k="m" data-v="${i}" class="${i<9?'an25':''} ${i==9?'cou':''} ${s.m==i?'sel':''}" aria-label="${NM[i]} ${i<9?2025:2026}, ${f(at?ATT:v)}"><em>${((at?ATT:v)/1000).toFixed(1).replace('.',',').replace('0,0','0')}</em><i class="${at?'att':''}" style="height:${h}%"></i></button>`}).join('');
+ const m=s.m;let dit;
+ if(m!=null&&m<n)dit=`<b>${NM[m][0].toUpperCase()+NM[m].slice(1)} ${m<9?2025:2026}</b> : `+(ben?`<b>${f(BN[m])}</b> après impôt, ${f(BA[m])} avant`:m==20?`rien d’encaissé, <b>${f(ATT)}</b> attendus`:`<b>${f(CA[m])}</b> encaissés`);
+ else dit=ben?(tel?`Tirets : la moyenne, ${f(3301)}. Au plus bas : avril 2025, 0 €.`:`Tirets : la moyenne, <b>${f(3301)}</b> par mois. Le plus bas : avril 2025, premier mois, 0 €.`):(tel?'Hachuré : attendu en décembre.':`En milliers d’euros. Hachuré : <b>${f(ATT)}</b> attendus en décembre, factures envoyées et planning signé.`);
+ return `<div class="bars ${m!=null?'choisi':''}">${bs}${ben?`<span class="moy" style="bottom:${3301/mx*100}%"></span>`:''}</div><div class="ax">${[...IN].slice(0,n).map((l,i)=>`<span class="${i==9?'cou':''}">${l}</span>`).join('')}</div><div class="an"><span style="flex:9">2025</span><span style="flex:${n-9}">2026</span></div><p class="dit">${dit}</p>`}
+function activite(s,tel){const ben=s.quoi=='ben'&&s.forme!='cumul';
+ const h=ben?`<p class="mu pt">Bénéfice après impôt, au 15 décembre</p><p class="num gros">${f(44324)}</p><p class="suite"><b>${f(54589)}</b> avant impôt · <b>≈ ${f(48500)}</b> au 31 décembre</p>`:`<p class="mu pt">Chiffre d’affaires encaissé en 2026, hors taxes</p><p class="num gros">${f(72480)}</p><p class="suite"><b>≈ ${f(79680)}</b> au 31 décembre</p>`;
+ const c1=`<section class="e-card"><div class="gra-t"><div>${h}</div><div class="d">${tel?seg('mode',s.forme=='cumul'?'cumul':s.quoi,[['ca','CA'],['ben','Bénéfice'],['cumul','Cumul']],'pet'):seg('quoi',s.quoi,[['ca','Chiffre d’affaires'],['ben','Bénéfice']],'pet')+(ben?'':seg('forme',s.forme,[['mois','Par mois'],['cumul','Cumulé']],'pet'))}</div></div>${graphe(s,tel)}</section>`;
+ const T=[['2026','estimée au 31 décembre',79680,59822,48538,4045,52589,1],['2026','au 15 décembre',72480,54589,44324,4049,47837],['2025','création, 9 mois',27600,24150,21476,2386,18216],['Depuis la création','',100080,78739,65800,3301,66053]];
+ const tab=`<section class="e-card"><table class="tab"><thead><tr><th>Année par année <span class="i" style="vertical-align:-4px;margin-left:6px" title="Bénéfices estimés au barème. Par mois : après impôt, sur les mois entiers (janvier à novembre pour 2026).">i</span></th><th>CA encaissé HT</th><th>Bénéfice<br>avant impôt</th><th>Bénéfice<br>après impôt</th><th>Après impôt,<br>par mois</th><th>Revenu<br>imposable</th></tr></thead><tbody>${T.map(r=>`<tr class="${r[7]?'prev':''}"><td>${r[0]} <small>${r[1]}</small></td>${r.slice(2,7).map(v=>`<td>${N(v,r[7]?'≈ ':'')}</td>`).join('')}</tr>`).join('')}</tbody></table></section>`;
+ const an=r=>`<p class="any"><b>${r[0]}</b> ${r[1]}</p>`+li('CA encaissé HT',N(r[2],r[7]?'≈ ':''))+li('Bénéfice avant impôt',N(r[3],r[7]?'≈ ':''))+li('Bénéfice après impôt',N(r[4],r[7]?'≈ ':''))+li('Après impôt, par mois',N(r[5],r[7]?'≈ ':''))+li('Revenu imposable',N(r[6],r[7]?'≈ ':''));
+ const cl=part(s,'cl','Clients',N(9000),`à encaisser, aucun retard`,`<div class="duo" style="margin-top:4px"><i style="flex:97"></i><i style="flex:3"></i></div>`+li('Agence Démo Conseil, 97 %',N(70080))+li('Société Démo Direct, 3 %',N(2400))+li('Ils te paient en','26 jours'));
+ const mi=part(s,'mi','Carnet de commandes',N(57190),'115 jours au planning, jusqu’en juin 2027',li('Agence Démo Conseil','sans date de fin')+li('Depuis le','14 avril 2025')+li('Par jour',N(480)+' HT')+li('Dès le 1ᵉʳ janvier 2027',N(500)+' HT'));
+ const tr=part(s,'tr','Trésorerie disponible',N(13750),'1,9 mois de ton besoin',li('Sur ton compte pro',N(34695))+li('Charges dues : URSSAF, TVA, impôt, CFE',N(-20945).replace('-','−\u202f'))+li('Tenable chaque mois',N(3667)));
+ const se=part(s,'se','Plafond micro',`<span class="num">87 %</span>`,'≈ 95 % au 31 décembre, sans dépassement',`<div class="pis" style="margin-top:4px"><i class="yp" style="width:95.3%"></i><i style="width:86.7%"></i></div>`+li('Encaissé, sur '+f(83600),N(72480))+li('TVA','due depuis le 26 juin 2026'));
+ if(tel)return `<div class="act">${c1}<section class="e-card part">${mi+tr+cl+se}${part(s,'an','Année par année',N(100080),'CA encaissé depuis la création',seg('an',s.an,[['2','2025'],['1','2026'],['0','≈ 31 déc.'],['3','Total']],'pet')+an(T[s.an]))}</section></div>`;
+ return `<div class="act"><div class="col">${c1}${tab}</div><section class="e-card part">${mi+tr+cl+se}</section></div>`}
+// 2027, prévisionnel : encaissements calculés par l'application, mission poursuivie à quatre jours par semaine, cinq semaines de congés posées.
+const P27=[9240,0,15750,9000,8500,7500,9000,8000,3000,9000,6000,8000],CA27=92990,FERME=58990,RES=[24150,54589,67477];
+const REM=[2386,4049,4463];
+const EX=[['2025','Réalisé','9 mois'],['2026','Réalisé','au 15 décembre'],['2027','Prévisionnel','12 mois']];
+const neg=v=>v?`<span class="num">−${f(v)}</span>`:N(0),pct=v=>`<span class="num">${v}\u00a0%</span>`,txt=v=>`<span class="num">${v}</span>`;
+const CR=[['Chiffre d’affaires HT',[27600,72480,CA27].map(v=>N(v)),'ft'],['dont carnet de commandes',[txt('—'),txt('—'),N(57190)],'ss'],['Cotisations sociales',[3450,16365,23991].map(neg)],['Charges externes',[0,1312,1308].map(neg)],['Impôts et taxes (CFE)',[0,214,214].map(neg)],['Bénéfice avant impôt',RES.map(v=>N(v)),'ft'],['Marge avant impôt',[pct(88),pct(75),pct(73)],'ss'],['Impôt sur le revenu, estimé',[2674,10265,13920].map(neg)],['Bénéfice après impôt',[21476,44324,53557].map(v=>N(v)),'ft'],['Revenu imposable, après abattement de 34 %',[18216,47837,61373].map(v=>N(v))]];
+const AC=[['Chiffre d’affaires moyen par mois',[3067,6589,7749].map(v=>N(v))],['Bénéfice net après impôt, moyen par mois',REM.map(v=>N(v)),'ft rm'],['Jours travaillés',[txt('66,5'),txt('167'),txt('181,5')]],['Taux d’occupation',[pct(35),pct(70),pct(79)],'ft'],['Tarif journalier moyen HT',[480,484,500].map(v=>N(v))],['Chiffre d’affaires produit, jours × tarif',[31920,80828,90750].map(v=>N(v))]];
+const lg=l=>l.map(x=>`<tr class="${x[2]||''}"><td>${x[0]}</td>${x[1].map((v,k)=>`<td class="${k==2?'pv':''}">${v}</td>`).join('')}</tr>`).join('');
+const tabl=()=>`<table class="tab an4 cr"><thead><tr><th></th>${EX.map((e,k)=>`<th class="${k==2?'pv':''}"><b>${e[0]}</b><br><strong>${e[1]}</strong><br>${e[2]}</th>`).join('')}</tr></thead><tbody>${lg(CR)}<tr class="tt"><td colspan="4">Activité</td></tr>${lg(AC)}</tbody></table>`;
+const inf=x=>`<details class="inf"><summary class="i" aria-label="Définitions">i</summary><div>${x}</div></details>`;
+const DEF=[['Capacité de rémunération','bénéfice net après impôt, moyen par mois, sur les mois entiers'],['Impôt sur le revenu','part de l’activité dans l’impôt du foyer, dernier barème connu'],['Marge avant impôt','bénéfice avant impôt ÷ chiffre d’affaires. Elle baisse avec la fin de l’ACRE'],['Taux d’occupation','jours travaillés ÷ jours ouvrés, congés déduits'],['Produit et encaissé','un mois travaillé est payé plus tard : l’écart est à encaisser'],['2026 au 31 décembre',`${f(79680)} de chiffre d’affaires, ${f(59822)} de bénéfice avant impôt`]];
+const noteA=inf(DEF.map(d=>`<p><b>${d[0]}</b> ${d[1]}</p>`).join(''));
+const noteP=`<p class="no">Moyennes du bénéfice : mois entiers. Occupation : jours travaillés ÷ jours ouvrés. Impôt estimé.</p>`;
+const hero=()=>`<div class="hr"><p>Capacité de rémunération, par mois<span class="num">${f(REM[1])}</span>bénéfice net moyen 2026, après impôt</p><p class="h2">2025, réalisé<span class="num">${f(REM[0])}</span></p><p class="h2">2027, prévisionnel<span class="num">${f(REM[2])}</span></p></div>`;
+const hyp=()=>`<p class="hy"><b>Hypothèses 2027</b><span>4 jours par semaine à ${f(500)}</span><span>25 jours de congés</span><span>62 % en carnet de commandes</span></p>`;
+const K=[['Chiffre d’affaires 2026',f(72480),'encaissé au 15 décembre'],['Bénéfice avant impôt 2026',f(54589),'75 % du chiffre d’affaires'],['Taux d’occupation 2026','70 %','167 jours sur 238'],['Tarif journalier moyen',f(484),'500 € dès janvier 2027'],['Début d’activité','1ᵉʳ avril 2025','20 mois révolus'],['Carnet de commandes',f(57190),'115 jours, jusqu’en juin 2027'],['Trésorerie nette',f(13750),'dettes déduites'],['Créances clients',f(9000),'aucun retard']];
+const kpi=(tel)=>`<div class="kp k8">${K.map((k,n)=>tel&&(n==5||n==6)?'':`<p>${k[0]}<span class="num ${n==4?'dte':''}">${k[1]}</span>${k[2]}</p>`).join('')}</div>`;
+const barres=()=>{const M=CA27,w=v=>`${v/M*100}%`,D=[27600,72480,CA27];return `<div class="yb y3">${EX.map((e,k)=>`<div><b>${e[0]}</b><small>${e[1].toLowerCase()}</small></div><div class="yy"><i class="${k==2?'yh':'yr'}" style="width:${w(D[k])}"></i><i class="${k==2?'yh2':'yp'}" style="width:${w(RES[k])}"></i></div><div class="yv">${N(D[k])}<span class="num b">${f(RES[k])}</span></div>`).join('')}</div><p class="lgd"><span><i class="yr"></i>chiffre d’affaires HT</span><span><i class="yp"></i>bénéfice avant impôt</span><span><i class="yh"></i>prévisionnel</span></p>`};
+const pc=v=>Math.round(v)+'\u00a0%',tau=s=>String(s.taux).replace('.',',');
+const chif=s=>{const c=cap(s);return `<div class="kp ${c.tx>35?'ko':''}"><p>Prêt demandé<span class="num">${f(cent(c.pret))}</span>${s.duree} ans, apport de ${f(s.apport)}</p><p>Mensualité<span class="num">${f(c.mens)}</span>${tau(s)} % assurance comprise</p><p>Taux d’endettement<span class="num tx">${pc(c.tx)}</span>${c.tx>35?'au-dessus des 35 % admis':'35 % au plus'}</p><p>Capacité d’emprunt<span class="num">≈ ${f(cent(c.mt))}</span>${s.deux=='1'?'à deux':'seul'}, sur ${s.duree} ans</p></div>`};
+const forts=s=>`<div class="d2 pts"><section><h3>Points forts</h3><ul class="pl2"><li>Chiffre d’affaires par mois : +115 %</li><li>Contrat sans date de fin</li><li>Clients payant en 26 jours</li>${cap(s).tx>35?'':`<li>Taux d’endettement de ${pc(cap(s).tx)}</li>`}</ul></section><section><h3>Points de vigilance</h3><ul class="pl2"><li>97 % du chiffre d’affaires avec un client</li><li>Moins de deux exercices complets</li><li>Plafond micro dépassé en 2027</li><li>Déclaration URSSAF du 3ᵉ trimestre en retard</li>${cap(s).tx>35?`<li>Taux d’endettement de ${pc(cap(s).tx)}</li>`:''}</ul></section></div>`;
+// Bénéfice net après impôt par mois : réalisé, lu dans l'application ; décembre 2026 = estimation de l'année moins les mois finis ; 2027 = taux de l'année, charges et CFE réparties sur douze mois.
+const somme=l=>l.reduce((a,b)=>a+b,0),ND=48537.68-somme(BN.slice(9,20)),N27=P27.map(v=>v*(1-.258-13920/CA27)-109-214/12);
+const MOIS=CA.slice(0,20).map((v,i)=>[v,1,BN[i]]).concat([[ATT,0,ND]],P27.map((v,i)=>[v,0,N27[i]])),k1=v=>Math.abs(v)<50?'0':(v/1000).toFixed(1).replace('.',',').replace('-','−');
+const legM=tel=>`<p class="lgd"><span><i class="yr"></i>chiffre d’affaires HT</span><span><i class="yp"></i>dont bénéfice net après impôt</span>${tel?'':'<span><i class="lc"></i>CA moyen</span><span><i class="ln"></i>bénéfice net moyen</span>'}</p>`;
+const MOY=[3067,6589,7749];
+function moisG(W,H){const L=4,G=W<800?1.5:1,st=(W-L)/(33+3*G),b=H-32,h0=40,y=v=>v/15750*(b-h0);let o='',tx='';
+ const x=i=>L+(i+G*(1+(i>8)+(i>20)))*st,lim=x(20)-st*.15,bw=st*.86;
+ o+=`<rect class="fp" x="${lim}" y="0" width="${W-lim}" height="${b}" rx="6"/><line x1="0" x2="${W}" y1="${b}" y2="${b}" class="gb"/><text class="ph" x="${L+4}" y="17">Réalisé, en k€</text><text class="ph" x="${lim+8}" y="17">Prévisionnel, en k€</text>`;
+ MOIS.forEach(([v,r,m],i)=>{const X=x(i)+st*.07,c=x(i)+st/2;
+  if(v)o+=`<rect class="${r?'b26':'bs'}" x="${X}" width="${bw}" y="${b-y(v)}" height="${y(v)}" rx="1.5"/>`;
+  if(m>0)o+=`<rect class="${r?'bn':'bnp'}" x="${X}" width="${bw}" y="${b-y(m)}" height="${y(m)}" rx="1.5"><title>${f(v)}, dont ${f(m)} de bénéfice net</title></rect>`,tx+=`<text class="vn" text-anchor="middle" x="${c}" y="${b-4}">${k1(m)}</text>`;
+  tx+=`<text class="vl" text-anchor="middle" x="${c}" y="${b-y(v)-(m<-50?16:5)}">${k1(v)}</text>`;
+  if(m<-50)tx+=`<text class="vn" text-anchor="middle" x="${c}" y="${b-5}">${k1(m)}</text>`});
+ // Une moyenne par année, sur les mois entiers : les mêmes montants que le tableau. La valeur tient dans une colonne vide, à gauche de l'année.
+ [[0,9],[9,20],[21,33]].forEach(([a,z],k)=>{const X=x(a)-st,Z=x(z-1)+st,yc=b-y(MOY[k]),yn=b-y(REM[k]),e=Math.max(0,12-(yn-yc))/2;
+  [[yc,yc-e,MOY[k],'lc','CA moyen'],[yn,yn+e,REM[k],'ln','bénéfice net moyen']].forEach(([Y,T,v,c,n])=>o+=`<line class="hal" x1="${x(a)}" x2="${Z}" y1="${Y}" y2="${Y}"/><line class="${c}" x1="${x(a)}" x2="${Z}" y1="${Y}" y2="${Y}"><title>${n} ${2025+k} : ${f(v)}</title></line><text class="vm ${c}t" text-anchor="end" x="${x(a)-3}" y="${T+3.5}">${k1(v)}</text>`)});
+ o+=tx;
+ [...(IN+'JFMAMJJASOND')].forEach((l,i)=>o+=`<text text-anchor="middle" x="${x(i)+st/2}" y="${b+13}">${l}</text>`);
+ [[0,2025],[9,2026],[21,2027]].forEach(([i,a])=>o+=`<text class="ya" x="${x(i)+4}" y="${b+28}">${a}</text>`);
+ return `<svg class="mg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Chiffre d’affaires encaissé et bénéfice net après impôt de chaque mois en milliers d’euros, réalisé d’avril 2025 à novembre 2026, prévisionnel de décembre 2026 à décembre 2027">${o}</svg>${legM()}`}
+const ML=['Janv.','Févr.','Mars','Avr.','Mai','Juin','Juil.','Août','Sept.','Oct.','Nov.','Déc.'];
+const moisL=k=>{const [a,z,d]=[[0,9,3],[9,21,0],[21,33,0]][k];let av=null;return legM(1)+`<div class="ml"><div class="my"><span>Moy.</span><span class="mb"><i class="b26x" style="width:${MOY[k]/15750*100}%"></i><i class="bnx" style="width:${REM[k]/15750*100}%"></i></span><span class="yv">${N(MOY[k])}<span class="num b">${f(REM[k])}</span></span></div>`+MOIS.slice(a,z).map(([v,r,m],i)=>{const t=r===av?'':`<p class="mt">${r?'Réalisé':'Prévisionnel'}</p>`;av=r;return t+`<div><span>${ML[i+d]}</span><span class="mb"><i class="${r?'b26x':'bsx'}" style="width:${v/15750*100}%"></i><i class="${r?'bnx':'bnpx'}" style="width:${Math.max(0,m)/15750*100}%"></i></span><span class="yv">${N(v)}<span class="num b">${f(m).replace('-','−')}</span></span></div>`}).join('')+'</div>'};
+const mis=(tel)=>li('Client','Agence Démo Conseil')+li('Début','14 avril 2025')+li('Fin','sans date de fin')+li('Préavis','1 mois')+li('Tarif journalier HT',f(480)+', puis '+f(500)+' au 1ᵉʳ janvier')+(tel?li('Carnet de commandes','115 j · '+f(57190)+' HT'):'');
+const cli=()=>li('Part du premier client, sur douze mois','97 %')+li('Clients actifs sur douze mois','2')+li('Délai de règlement médian','26 jours')+li('Chiffre d’affaires prévu en 2027',f(CA27))+li('Plafond du régime micro',f(83600))+li('Régime micro en 2028','conservé');
+const tre=()=>li('Solde bancaire',N(34695))+li('Dettes fiscales et sociales','<span class="num">−'+f(20945)+'</span>')+li('Trésorerie nette',N(13750))+li('Réserve','1,9 mois de besoin')+li('Déclaration URSSAF, T3 2026','en retard');
+
+const fin=s=>{const c=cap(s);return li('Prix du bien',N(s.prix))+li(`Frais de notaire, ${tau({taux:s.nota})} %`,N(c.nota))+li('Travaux',N(s.trav))+li('Garantie et dossier',N(s.gar))+li('Coût total',N(c.cout),'gras')+li('Apport personnel',`<span class="num">−${f(s.apport)}</span>`)+li('Prêt demandé',N(c.pret),'gras')};
+const reve=s=>{const c=cap(s);return li('Activité, imposable moyen',N(c.act))+(s.deux=='1'?li('Co-emprunteur, imposable',N(c.co)):'')+li('Revenu retenu, par mois',N(c.rev),'gras')+li('Mensualité maximale, 35 %',N(c.max))+li('Crédits en cours',N(s.enc))+li('Mensualité du projet',N(c.mens))+li('Reste après crédits',N(c.rev-c.mens-s.enc),'gras')};
+const foy=s=>{const c=cap(s);return li('Emprunteurs',s.deux=='1'?'couple, sans enfant':'un seul')+(s.deux=='1'?li('Co-emprunteur','salarié en CDI'):'')+li('Expérience du métier','6 ans, dont 4 salarié')+li('Loyer actuel',N(s.loyer))+li('Mensualité du projet',N(c.mens))+li('Épargne après l’apport',N(s.epar))};
+const PI=[['Foyer',['Pièces d’identité','Justificatif de domicile','Livret de famille ou Pacs','Quittances de loyer','Bulletins de salaire, trois mois']],['Activité',['Avis d’imposition sur 2025','Attestations URSSAF 2025 et 2026','Avis SIRENE','Contrat en cours','Assurance professionnelle','Relevés bancaires pro, trois mois']],['Projet',['Compromis de vente','Diagnostic énergétique','Devis des travaux','Tableau d’amortissement du crédit','Relevés personnels et d’épargne']]];
+const pie=s=>`<div class="p3">${PI.map(([a,l])=>`<div><b>${a}</b><ul class="pcs">${l.filter(x=>s.deux=='1'||!x.startsWith('Bulletins')).map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`;
+const ident=()=>`<p>SIREN 000 000 000 · code APE 70.22Z · 1 rue de la Démonstration, 00000 Ville Démo</p><p>Micro-entreprise, bénéfices non commerciaux (BNC), depuis le 1ᵉʳ avril 2025</p><p>TVA : redevable depuis le 26 juin 2026 · impôt sur le revenu : barème progressif</p>`;
+const nor=s=>`<p class="no">Activité : revenu imposable, pas le bénéfice. ${s.choix=='moy'?'D’avril 2025 à novembre 2026, ÷ 20 mois':'Avis d’imposition 2025, ÷ 9 mois'}.</p>`;
+function pdf(s){const tete=(t)=>`<div class="rp"><span>Entreprise Démo Indépendant · dossier de financement</span><span>${t}</span></div>`,pied=n=>`<p class="pied"><span>Document déclaratif, non certifié par un expert-comptable</span><b>${n}\u00a0/\u00a03</b></p>`;
+ return `<article class="a4"><header class="te"><div><h2>Entreprise Démo Indépendant</h2>${ident()}</div><p class="si">Dossier de financement<br><b>15 décembre 2026</b></p></header><section><h3 class="gt">Synthèse globale</h3>${hero()}${kpi()}</section><section><h3>Chiffre d’affaires et bénéfice par exercice</h3>${barres()}</section>${forts(s)}<section><h3>Projet et financement</h3>${chif(s)}</section>${pied(1)}</article>
+<article class="a4">${tete('Résultats et prévisionnel')}<section><h3 class="gt">Compte de résultat simplifié</h3>${tabl()}${hyp()}${noteP}</section><section><h3>Chiffre d’affaires et bénéfice net par mois</h3>${moisG(686,235)}</section>${pied(2)}</article>
+<article class="a4">${tete('Projet, foyer et situation')}<div class="d2"><section><h3>Plan de financement</h3>${fin(s)}</section><section><h3>Revenus et endettement, par mois</h3>${reve(s)}</section></div>${nor(s)}<div class="d2"><section><h3>Foyer</h3>${foy(s)}</section><section><h3>Trésorerie et dettes au 15 décembre</h3>${tre()}</section><section><h3>Contrat en cours</h3>${mis()}</section><section><h3>Clients et régime</h3>${cli()}</section></div><section><h3>Pièces jointes</h3>${pie(s)}</section>${pied(3)}</article>`}
+function avant(s){const g=(id,c,sig,t,n,d)=>`<details data-p="${id}" ${s.ouv.includes(id)?'open':''}><summary><span class="et ${c}">${sig} ${t}</span><span class="num">${n}</span></summary><div class="det">${d}</div></details>`,p=(b,m)=>`<div class="pto"><b>${b}</b>${m?`<small>${m}</small>`:''}</div>`;
+ return g('r','r','▲','À régler',1,p('Déclaration URSSAF, T3 2026',`En retard depuis le 31 octobre, ${f(4598)}<br><a class="va" href="#obligations">Déclarer dans Obligations</a>`))+g('x','a','◇','À savoir expliquer',3,p('Moins de deux exercices complets','Deux ans le 1ᵉʳ avril 2027')+p('Presque un seul client','97 % du chiffre d’affaires')+p('Plafond micro dépassé en 2027',`${f(CA27)} prévus pour ${f(83600)}`))+g('k','o','✓','C’est bon',3,p('En-tête complet')+p('Aucune facture en retard')+p('Relevé bancaire à jour, 15 décembre'))}
+const choix=s=>[['moy','Depuis le début','20 mois, avis et attestations URSSAF'],['avis','Avis d’imposition 2025 seul','9 mois, le plus prudent']].map(([k,a,b])=>`<button data-k="choix" data-v="${k}" class="rd ${s.choix==k?'on':''}" aria-pressed="${s.choix==k}"><i></i><span><b>${a}</b><small>${b}</small></span>${N(LEC[k])}</button>`).join('');
+const champs=l=>l.map(([k,t,v,u])=>`<label class="ch"><span>${t}</span><span><input data-c="${k}" inputmode="decimal" value="${String(v).replace('.',',')}"><em>${u}</em></span></label>`).join('');
+const projet=s=>champs([['prix','Prix du bien',s.prix,'€'],['nota','Frais de notaire',s.nota,'%'],['trav','Travaux',s.trav,'€'],['gar','Garantie, dossier',s.gar,'€'],['apport','Apport',s.apport,'€'],['duree','Durée, 25 au plus',s.duree,'ans'],['taux','Taux avec assurance',s.taux,'%']]);
+const foyer=s=>seg('deux',s.deux,[['0','Seul'],['1','À deux']],'pet')+champs((s.deux=='1'?[['autres','Autre revenu',s.autres,'€ / mois']]:[]).concat([['enc','Crédits en cours',s.enc,'€ / mois'],['loyer','Loyer actuel',s.loyer,'€ / mois'],['epar','Épargne restante',s.epar,'€']]));
+const SO=[['syn','Synthèse'],['res','Résultats'],['pro','Projet'],['sit','Situation']];
+const sous=s=>`<div class="so" role="group" aria-label="Parties du dossier">${SO.map(([k,l])=>`<button data-k="so" data-v="${k}" class="${s.so==k?'on':''}" aria-pressed="${s.so==k}">${l}${k=='syn'?'<em title="1 point à régler">1</em>':''}</button>`).join('')}</div>`;
+function emprunt(s,tel){const c=cap(s),carte=(h,x,cl='')=>`<section class="e-card ${cl}">${h?`<h3>${h}</h3>`:''}${x}</section>`;let V;
+ if(tel){const k=+s.ac;V={
+  syn:()=>`<section class="e-card syn"><div class="hx"><h2 class="gt">Synthèse globale</h2><a class="e-btn go" href="#pdf">PDF</a></div>${hero()}${kpi()}${barres()}</section><section class="e-card part">${avant(s)}</section>`,
+  res:()=>`<section class="e-card"><h2 class="gt">Compte de résultat</h2>${seg('ac',s.ac,[['0','2025'],['1','2026'],['2','Prév. 2027']],'pet')}<p class="any"><b>${EX[k][0]}</b> ${EX[k][1].toLowerCase()}, ${EX[k][2]}</p>${CR.concat(AC).filter(l=>!(k<2&&l[0][0]=='d')).map(l=>li(l[0],l[1][k],(l[2]||'').startsWith('ft')?'gras':'')).join('')}${k==2?hyp():''}${noteA}</section><section class="e-card part det0">${part(s,'mm','Mois par mois',N([27600,79680,CA27][k]),'de chiffre d’affaires, '+(k==1?'décembre compris':EX[k][0]),moisL(k))}</section>`,
+  pro:()=>`<section class="e-card"><h2 class="gt">Projet et financement</h2>${chif(s)}</section><section class="e-card part">${part(s,'mo','Modifier','','prix, apport, foyer, revenu retenu',choix(s)+projet(s)+foyer(s))}${part(s,'fi','Coût total',N(c.cout),'plan de financement',fin(s))}${part(s,'rv','Revenu retenu',N(c.rev),'par mois, et endettement',reve(s)+nor(s))}${part(s,'fo','Épargne après l’apport',N(s.epar),'foyer et loyer actuel',foy(s))}</section>`,
+  sit:()=>`<section class="e-card part">${part(s,'tt','Trésorerie nette',N(13750),'1,9 mois de besoin',tre())}${part(s,'mc','Contrat en cours',N(57190),'de commandes, jusqu’en juin 2027',mis(1))}${part(s,'cl','Clients et régime','97 %','du chiffre d’affaires avec un client',cli())}${part(s,'pc','Pièces à joindre',`<span class="num">${s.deux=='1'?16:15}</span>`,'foyer, activité, projet',pie(s))}</section>`};
+  return `<div class="act">${sous(s)}${V[s.so]()}</div>`}
+ V={
+  syn:()=>`<div class="dos"><section class="e-card syn"><h2 class="gt">Synthèse globale</h2>${hero()}${kpi()}<h3>Chiffre d’affaires et bénéfice par exercice</h3>${barres()}${forts(s)}</section><aside class="col"><p class="mu pt" style="margin:0 0 -8px 4px">Pour toi, ne s’exporte pas</p><section class="e-card part">${avant(s)}</section></aside></div>`,
+  res:()=>`<div class="col"><section class="e-card"><div class="ti"><h2 class="gt">Compte de résultat simplifié</h2>${noteA}</div>${tabl()}${hyp()}</section><section class="e-card"><h2 class="gt">Chiffre d’affaires et bénéfice net par mois</h2>${moisG(1120,300)}</section></div>`,
+  pro:()=>`<div class="dos"><div class="col"><section class="e-card"><h2 class="gt">Projet et financement</h2>${chif(s)}<div class="d2"><section><h3>Plan de financement</h3>${fin(s)}</section><section><h3>Revenus et endettement, par mois</h3>${reve(s)}</section></div>${nor(s)}</section>${carte('Foyer',foy(s))}</div><aside class="col"><p class="mu pt" style="margin:0 0 -8px 4px">Pour toi, ne s’exporte pas</p>${carte('Ton projet',projet(s))}${carte('Ton foyer',foyer(s))}${carte('Revenu de l’activité, par mois',choix(s))}</aside></div>`,
+  sit:()=>`<div class="col"><div class="t3">${carte('Trésorerie et dettes au 15 décembre',tre())}${carte('Contrat en cours',mis(1))}${carte('Clients et régime',cli())}</div>${carte('Pièces à joindre',pie(s))}</div>`};
+ return `<div>${sous(s)}${V[s.so]()}</div>`}
+const ETAT={so:'syn',an:'1',am:'1',ac:'1',vue:'activite',quoi:'ca',forme:'mois',m:null,choix:'moy',deux:'1',autres:2583,prix:270000,nota:8,trav:10000,gar:4000,loyer:950,epar:15000,enc:120,taux:4.2,duree:25,apport:35000};
+document.querySelectorAll('[data-sy]').forEach(el=>{const tel=el.classList.contains('tel');const s={...ETAT,ouv:tel?[]:['mi','tr','cl','se','r','x'],...JSON.parse(el.dataset.sy||'{}')};
+ const dess=()=>{const V={activite,emprunt};el.querySelector('[data-tete]').innerHTML=`<div class="tete"><div><h1>Synthèse</h1><p class="dt">Au 15 décembre 2026</p></div>${tel?'':seg('vue',s.vue,[['activite','Ton activité'],['emprunt','Emprunter']])+(s.vue=='emprunt'?'<a class="e-btn go fin" href="#pdf">Exporter en PDF</a>':'')}</div>${tel?`<div style="margin-top:12px">${seg('vue',s.vue,[['activite','Ton activité'],['emprunt','Emprunter']])}</div>`:''}`;el.querySelector('[data-corps]').innerHTML=V[s.vue](s,tel)};
+ el.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,v=b.dataset.v;if(k=='m')s.m=s.m==v?null:+v;else if(k=='mode'){s.m=null;if(v=='cumul'){s.forme='cumul';s.quoi='ca'}else{s.forme='mois';s.quoi=v}}else{s[k]=v;if(k=='quoi'){s.m=null;if(v=='ben')s.forme='mois'}}dess()});
+ el.addEventListener('toggle',e=>{const p=e.target.dataset.p;if(!p)return;s.ouv=s.ouv.filter(x=>x!=p);if(e.target.open)s.ouv.push(p)},true);
+ el.addEventListener('change',e=>{const c=e.target.dataset.c;if(!c)return;let v=parseFloat(e.target.value.replace(/\s/g,'').replace(',','.'));if(!(v>=0))v=0;if(c=='duree')v=Math.min(25,Math.max(1,Math.round(v)));s[c]=v;dess()});dess()});
+document.querySelectorAll('[data-a4]').forEach(e=>e.innerHTML=pdf({...ETAT}));
+</script></body></html>

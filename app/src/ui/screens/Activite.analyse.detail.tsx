@@ -262,7 +262,7 @@ function DetailImpot({ b }: { readonly b: BeneficeNet }) {
         ? (
           <p className={st.alerte}>
             ◇ <span><b>Avant impôt</b>&nbsp;: {d.bareme.taux.motif} Le bénéfice après impôt ne compte pas un impôt deviné — renseigne
-              ton foyer dans Réglages › Impôt.</span>
+              ton foyer dans Réglages › Foyer fiscal.</span>
           </p>
         )
         : (

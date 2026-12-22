@@ -51,7 +51,8 @@ const TYPES = {
 const ECRANS = [
   'pilote', 'activite', 'activite/analyse', 'activite/analyse/versements', 'activite/analyse/journees',
   'factures', 'tresorerie', 'obligations', 'achats',
-  'simulateurs', 'simulateurs/liberatoire', 'simulateurs/frais-reels', 'simulateurs/cfe', 'reglages', 'synthese', 'synthese/banque'
+  'simulateurs', 'simulateurs/liberatoire', 'simulateurs/frais-reels', 'simulateurs/cfe', 'reglages',
+  'synthese', 'synthese/emprunter', 'synthese/resultats', 'synthese/projet', 'synthese/situation'
 ];
 
 /**
@@ -457,14 +458,19 @@ for (const ecran of ECRANS) {
 /* ── Les sections des Réglages : le lexique seul ─────────────────────── */
 
 /* Elles ne sont pas des onglets — une liste de boutons qui change l'adresse —,
-   et la boucle ci-dessus n'ouvre que Profil. Le lexique y passe aussi ; la
+   et la boucle ci-dessus n'ouvre que la première. Le lexique y passe aussi ; la
    confidentialité, non : les plafonds et seuils du barème sont des montants
    publics, pas des données du dossier. */
 console.log('\n📖 lexique de l’argent — les sections des Réglages');
-for (const section of ['fiscal', 'reserve', 'facturation', 'compte', 'donnees', 'affichage']) {
+for (const section of [
+  'identite', 'regime/periodes', 'tva', 'factures/mentions', 'foyer', 'objectifs/besoin', 'tresorerie/securite',
+  'compte', 'donnees', 'affichage'
+]) {
   await page.goto(`${base}#/reglages/${section}`, { waitUntil: 'networkidle' });
   await page.waitForSelector('h1:visible', { timeout: 10000 }).catch(() => {});
-  await page.waitForTimeout(250);
+  // D'une section à l'autre, React garde l'ancienne dans le document le temps de
+  // charger la suivante : à 250 ms, le contrôle relisait la section d'avant.
+  await page.waitForTimeout(900);
   const mots = await motsRetires(page);
   constate(
     mots.length === 0,

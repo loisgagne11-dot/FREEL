@@ -6,19 +6,27 @@
  * l'impression et se rend après ; les jetons restent ceux du thème, rien n'est
  * recopié en dur dans la feuille d'impression.
  *
- * Partagé par la Synthèse et sa version banque (lot 72) : deux copies de ce
- * geste finiraient par rendre le thème à deux moments différents.
+ * Deux choses de plus le temps d'imprimer : les parties repliées s'ouvrent — au
+ * téléphone, « Ton activité » imprimait quatre titres sans leur contenu — et le
+ * document prend le nom que le navigateur propose au fichier PDF.
  */
-export function imprimerEnCalme(): () => void {
+export function imprimerEnCalme(nomDuFichier: string | null = null): () => void {
   const racine = document.documentElement;
-  let avant: string | null = null;
+  let avant: { theme: string | null; titre: string; pliees: readonly HTMLDetailsElement[] } | null = null;
   const debut = (): void => {
-    avant = racine.getAttribute('data-theme');
+    if (avant !== null) return;
+    const pliees = [...document.querySelectorAll<HTMLDetailsElement>('[data-page] details:not([open])')];
+    avant = { theme: racine.getAttribute('data-theme'), titre: document.title, pliees };
     racine.setAttribute('data-theme', 'calme');
+    for (const d of pliees) d.open = true;
+    if (nomDuFichier !== null) document.title = nomDuFichier;
   };
   const fin = (): void => {
     if (avant === null) return;
-    racine.setAttribute('data-theme', avant);
+    if (avant.theme === null) racine.removeAttribute('data-theme');
+    else racine.setAttribute('data-theme', avant.theme);
+    for (const d of avant.pliees) d.open = false;
+    document.title = avant.titre;
     avant = null;
   };
   window.addEventListener('beforeprint', debut);

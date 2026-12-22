@@ -181,18 +181,25 @@ const VUES = [
   { hash: '#/activite/compte-rendu-2026-05', nom: 'activite-compte-rendu-document', handoff: 'pilote-cra', recharger: true,
     avantDOuvrir: 'button:has-text("Aperçu")', ouvrir: ['Aperçu'], attendre: '[data-papier]' },
   { hash: '#/activite/cloture', nom: 'activite-cloture', recharger: true, attendre: 'h2:has-text("Pour boucler le mois")' },
-  { hash: '#/factures', nom: 'factures', handoff: 'activite-factures', attendre: 'button:has-text("Nouvelle facture")' },
+  { hash: '#/factures', nom: 'factures', handoff: 'activite-factures', attendre: 'h2:has-text("Factures émises")' },
+  /* Toutes les parties dépliées (lot 95) : à l'ouverture, seule la première
+     l'est, et rien d'autre ne photographierait les rangées réglées. */
+  { hash: '#/factures', nom: 'factures-parties', recharger: true, avantDOuvrir: 'h2:has-text("Factures émises")',
+    ouvrir: ['Tu attends le paiement', 'C’est réglé', 'Brouillon'], attendre: 'button[aria-expanded="true"]:has-text("Brouillon")' },
+  /* Le filtre par client et par mission : un panneau au téléphone, deux listes
+     au bureau. L'adresse est celle que la fiche d'un client ouvre. */
+  { hash: '#/factures/client-Studio%20Lumen', nom: 'factures-filtre', attendre: 'text=Studio Lumen' },
   /* La rangée du détail dépliée (lot 55) : la maquette la montre sous une
      facture encaissée, et rien d'autre ne la photographie — elle ne s'ouvre
      qu'au clic. */
-  { hash: '#/factures', nom: 'factures-detail', avantDOuvrir: 'button:has-text("Nouvelle facture")',
-    ouvrir: ['Voir les autres gestes de la facture 2026-004'], attendre: 'button:has-text("Annuler par un avoir")' },
+  { hash: '#/factures', nom: 'factures-detail', recharger: true, avantDOuvrir: 'h2:has-text("Factures émises")',
+    ouvrir: ['C’est réglé', 'Voir le détail de la facture 2026-004'], attendre: 'button:has-text("Annuler par un avoir")' },
   /* Les factures émises dans un autre logiciel (22/11, refondu le 28/11) : le
      même compte, le mode changé au profil, et le cas qui a produit des
      doublons — voir `faitsExternes`. Sans ces vues, aucune capture ne
      montrerait les lignes, ni les volets « Émise » et « Corriger », qui ne
      s'ouvrent qu'au clic. */
-  { hash: '#/factures', nom: 'factures-externe', externe: true, attendre: 'h2:has-text("Sans mission")' },
+  { hash: '#/factures', nom: 'factures-externe', externe: true, attendre: 'h2:has-text("À facturer")' },
   /* Le volet « Émise » ne s'ouvre que sur une ligne À ÉMETTRE. Depuis le lot 70,
      2026-008 couvre mai (`moisFacture`) : plus aucune ligne de la démonstration
      n'attend sa facture, et la vue se disait manquée. Elle retire 2026-008 de
@@ -200,30 +207,30 @@ const VUES = [
      « autre logiciel » gardent l'écart qu'elles photographient. */
   { hash: '#/factures', nom: 'factures-externe-enregistrer', externe: true,
     faits: () => { const f = faitsExternes(); return { ...f, recettes: f.recettes.filter((r) => r.id !== 'rec-026') }; },
-    avantDOuvrir: 'h2:has-text("Sans mission")', ouvrir: ['Émise : Refonte du site — mai 2026, Studio Lumen'],
+    avantDOuvrir: 'h2:has-text("À facturer")', ouvrir: ['Émise : Refonte du site — mai 2026, Studio Lumen'],
     attendre: '[role="dialog"] label:has-text("Numéro de la facture")', cadre: true, hauteur: 1500 },
   /* « Corriger la facture » depuis l'écart avec le planning (29/11) : le volet
      porte le montant, la TVA selon le régime et le planning de la ligne. */
   /* La fiche d'une facture rangée ailleurs (lot 40 bis) : le geste « Joindre le
-     PDF » est derrière « Voir les autres gestes », d'où deux clics — la vue
+     PDF » est derrière « Voir le détail », d'où deux clics — la vue
      avait échoué faute du premier. */
-  { hash: '#/factures', nom: 'factures-piece', externe: true,
-    avantDOuvrir: 'h2:has-text("Sans mission")', ouvrir: ['Voir les autres gestes', 'Joindre le PDF'],
+  { hash: '#/factures', nom: 'factures-piece', externe: true, recharger: true,
+    avantDOuvrir: 'h2:has-text("À facturer")', ouvrir: ['Voir le détail de la facture F-2026-0007', 'Joindre le PDF'],
     attendre: 'text=Lien vers la facture', cadre: true, hauteur: 1300 },
-  { hash: '#/factures', nom: 'factures-externe-corriger', externe: true,
-    avantDOuvrir: 'h2:has-text("Sans mission")', ouvrir: ['Corriger la facture'],
+  { hash: '#/factures', nom: 'factures-externe-corriger', externe: true, recharger: true,
+    avantDOuvrir: 'h2:has-text("À facturer")', ouvrir: ['Voir le détail de la facture F-2026-0007', 'Corriger la facture'],
     attendre: '[role="dialog"] label:has-text("Montant HT")', cadre: true, hauteur: 1300 },
-  { hash: '#/reglages/facturation', nom: 'reglages-facturation-externe', externe: true,
+  { hash: '#/reglages/factures/emission', nom: 'reglages-factures-externe', externe: true,
     attendre: 'text=relèvent alors de ce logiciel' },
   /* La TVA à ta charge (lot 69 bis) : la scène du dossier refusé porte une
      prestation d'après le passage encaissée sans TVA ; le panneau ne s'ouvre
      qu'au clic. */
-  { hash: '#/factures', nom: 'factures-tva-due', scene: 'declarerRefus', attendre: 'text=Encaissée sans TVA' },
+  { hash: '#/factures', nom: 'factures-tva-due', scene: 'declarerRefus', attendre: 'text=de TVA à ta charge' },
   { hash: '#/factures', nom: 'factures-tva-fixee', scene: 'tvaFixee',
-    avantDOuvrir: 'button:has-text("Nouvelle facture")', ouvrir: ['Voir les autres gestes de la facture 2026-003'],
+    avantDOuvrir: 'h2:has-text("Factures émises")', ouvrir: ['C’est réglé', 'Voir le détail de la facture 2026-003'],
     attendre: 'button:has-text("Défaire la TVA à ta charge")' },
-  { hash: '#/factures', nom: 'factures-tva-a-charge', scene: 'declarerRefus',
-    avantDOuvrir: 'button:has-text("Nouvelle facture")', ouvrir: ['Payer la TVA moi-même'],
+  { hash: '#/factures', nom: 'factures-tva-a-charge', scene: 'declarerRefus', recharger: true,
+    avantDOuvrir: 'h2:has-text("Factures émises")', ouvrir: ['Voir le détail de la facture 2026-003', 'Payer la TVA moi-même'],
     attendre: '[role="dialog"] button:has-text("Fixer")', cadre: true, hauteur: 1300 },
   { hash: '#/factures/clients', nom: 'factures-clients', handoff: 'activite-clients', attendre: 'text=Facturé en' },
   /* La rédaction, avec son aperçu vivant : elle s'apparie à
@@ -265,49 +272,54 @@ const VUES = [
      refermait — à 390 px, la vue n'était jamais prise (vu au lot 74, déjà vrai
      au lot 73). */
   { hash: '#/pilote/encaissements', nom: 'pilote-encaissements', handoff: 'pilote-encaissements', attendre: 'text=Reste à encaisser' },
-  /* La Trésorerie se compare à `direction/tresorerie-versement.html`
-     (lot 90). Son contenu arrive à la demande : on attend la dernière carte. */
-  { hash: '#/tresorerie', nom: 'tresorerie', handoff: 'argent-tresorerie', scene: 'pilote', recharger: true, attendre: 'text=Mois par mois' },
+  /* La Trésorerie se compare à `direction/tresorerie-ton-compte.html`
+     (lot 101). Son contenu arrive à la demande : on attend la dernière carte. */
+  { hash: '#/tresorerie', nom: 'tresorerie', handoff: 'argent-tresorerie', scene: 'pilote', recharger: true, attendre: LARGEUR < 761 ? 'text=C’est rapproché' : 'text=Jour le plus bas' },
   ...[['a-qui', 'à qui est cet argent'], ['part-a-toi', 'À toi'], ['part-impot', 'Impôt'], ['part-urssaf', 'URSSAF'], ['part-tva', 'TVA'], ['part-cfe', 'CFE'],
-    ['mouvements', LARGEUR < 761 ? 'Mouvements' : 'Tous les mouvements'], ...(LARGEUR < 761 ? [['questions', 'question'], ['mois-par-mois', 'Mois par mois']] : [['mois', 'Point le plus bas']])
   ].map(([nom, bouton]) => ({
     hash: '#/tresorerie', nom: `tresorerie-${nom}`, scene: 'pilote', recharger: true, cadre: true,
     clics: [`button[aria-haspopup="dialog"]:has-text("${bouton}")`], apres: '[role="dialog"]'
   })),
-  ...(LARGEUR < 761 ? [] : [{ hash: '#/tresorerie', nom: 'tresorerie-annee-suivante', scene: 'pilote', recharger: true,
-    clics: ['button[aria-label="Année suivante"]', 'summary:has-text("Et si")'], apres: 'button[aria-label="Finir un mois plus tôt"]' }]),
-  ...(LARGEUR < 761 ? [{ hash: '#/tresorerie', nom: 'tresorerie-mois', scene: 'pilote', recharger: true, cadre: true,
-    clics: ['button[aria-haspopup="dialog"]:has-text("Mois par mois")', '[role="dialog"] button:has-text("Point le plus bas")'], apres: 'text=jour après jour' }] : []),
+  /* Un mois à venir, ses quatre groupes, puis l'année suivante et « Et si ? ». Au
+     téléphone, la vue « Par mois » s'ouvre d'abord. */
+  ...[['par-mois', []], ['mois-a-venir', ['button:has-text("Jour le plus bas")', 'button:has-text("Ce qui sort")']],
+    ['mois-a-toi', ['button:has-text("Jour le plus bas")']],
+    ['annee-suivante', ['button[aria-label="Année suivante"]', 'button:has-text("Et si")']]
+  ].filter(([nom]) => LARGEUR < 761 || nom !== 'par-mois').map(([nom, clics]) => ({
+    hash: '#/tresorerie', nom: `tresorerie-${nom}`, scene: 'pilote', recharger: true,
+    clics: [...(LARGEUR < 761 ? ['button:has-text("Par mois")'] : []), ...clics], apres: 'text=Jour le plus bas'
+  })),
+  { hash: '#/tresorerie/questions', nom: 'tresorerie-questions', scene: 'pilote', recharger: true, attendre: '[role="dialog"] >> text=À toi de dire' },
   /* Le relevé n'avait pas de capture : un écran que rien ne photographie ne
      se compare à rien, et c'est sur lui que le lot 28 a posé « ignorée ». Il
      vit sous la Trésorerie depuis le lot 51, en plan de travail. */
-  { hash: '#/tresorerie/releve', nom: 'tresorerie-releve', attendre: '[role="dialog"] h2:has-text("Importer un relevé")' },
-  /* « Retirer » et sa confirmation, pour le compte choisi à l'import (lot 40
-     quinquies). La démonstration n'a pas de compte : la vue n'existe qu'au
+  { hash: '#/tresorerie/releve', nom: 'tresorerie-releve', attendre: '[role="dialog"] h3:has-text("Importer un relevé")' },
+  /* « Retirer » et sa confirmation, dans « Tes comptes » (lot 40 quinquies). La démonstration n'a pas de compte : la vue n'existe qu'au
      jeu d'essai (`--jeu=essai`), elle se dit manquée sinon. */
   /* Un virement perso qui comprend de l'impôt (lot 83, planche `mouvements.html`,
      2) : la part de 600 € est inventée pour la planche, elle ne vit qu'ici. */
-  { hash: '#/tresorerie/releve', nom: 'tresorerie-releve-impot', scene: 'virementImpot', deplier: true,
-    avantDOuvrir: 'button:has-text("Changer la part d’impôt")', ouvrir: ['Changer la part d’impôt'], attendre: 'text=Ton dû baisse de' },
+  { hash: '#/tresorerie/releve', nom: 'tresorerie-releve-impot', scene: 'virementImpot', recharger: true,
+    clics: ['[role="dialog"] li:has-text("pour l’impôt") button[aria-expanded]', '[role="dialog"] button:has-text("Changer la part d’impôt")'], apres: 'text=Ton dû baisse de' },
   /* Ce qui attend, ce qui s'est classé seul (lot 84) ; puis « Autre chose » ouvert,
      le ticket d'un repas, et les règles dans Réglages. */
-  { hash: '#/tresorerie/releve', nom: 'tresorerie-releve-classement', scene: 'classement', attendre: 'text=classées seules', hauteurAuTelephone: 2600 },
+  { hash: '#/tresorerie/releve', nom: 'tresorerie-releve-classement', scene: 'classement', attendre: 'text=classée seule', hauteurAuTelephone: 2600 },
   { hash: '#/tresorerie/releve', nom: 'tresorerie-releve-autre-chose', scene: 'classement', recharger: true,
     // Dans le volet : la page derrière pose les mêmes questions, et son bouton est masqué.
     clics: ['[role="dialog"] button:has-text("Autre chose")'], apres: '[role="dialog"] button:has-text("Ignorer")', hauteurAuTelephone: 2600 },
   { hash: '#/achats/repas:mv-repas-11', nom: 'achats-repas', scene: 'classement', recharger: true, attendre: 'text=ton nom et ton adresse', hauteurAuTelephone: 1500 },
-  { hash: '#/reglages/reserve', nom: 'reglages-regles', scene: 'classement', recharger: true, attendre: 'text=Tes règles de classement', hauteurAuTelephone: 2000 },
-  { hash: '#/tresorerie/releve', nom: 'tresorerie-releve-retirer', avantDOuvrir: '[role="dialog"] h2:has-text("Tes comptes")',
-    choisir: ['Compte du relevé', 'Compte perso démo'], ouvrir: ['Retirer « Compte perso démo »'],
-    attendre: 'button:has-text("Retirer le compte")', hauteurAuTelephone: 2000 },
+  { hash: '#/reglages/tresorerie/regles', nom: 'reglages-regles', scene: 'classement', recharger: true, attendre: '[data-ligne="regles"] li', hauteurAuTelephone: 2000 },
+  { hash: '#/tresorerie/releve', nom: 'tresorerie-releve-retirer', clics: ['[role="dialog"] button:has-text("Tes comptes")', 'button:has-text("Retirer « Compte perso démo »")'],
+    apres: 'button:has-text("Retirer le compte")', hauteurAuTelephone: 2000 },
   /* Obligations n'a pas d'homonyme au handoff : sa référence est la maquette
      `docs/design/direction/obligations-trois-vues.html`. */
-  /* La Synthèse (lot 70) se compare à `direction/synthese.html`, dessinée sur la
-     démonstration au 10 juin. Sa dernière carte arrive avec le reste. */
-  { hash: '#/synthese', nom: 'synthese', attendre: 'h2:has-text("Sur deux ans")' },
-  /* Sa version banque (lot 72) : la feuille A4 et le panneau « Avant de
-     l'envoyer », d'après la maquette de l'audit du 19/12. */
-  { hash: '#/synthese/banque', nom: 'synthese-banque', attendre: 'h3:has-text("Années fiscales")' },
+  /* La Synthèse en une page se compare à `direction/synthese-une-page.html` :
+     « Ton activité », puis les quatre onglets d'« Emprunter », qui arrivent à la
+     demande. */
+  { hash: '#/synthese', nom: 'synthese', attendre: 'text=Prochaine déclaration' },
+  { hash: '#/synthese/emprunter', nom: 'synthese-emprunter', attendre: 'h2:has-text("Synthèse globale")' },
+  { hash: '#/synthese/resultats', nom: 'synthese-resultats', attendre: 'h2:has-text("Compte de résultat")' },
+  { hash: '#/synthese/projet', nom: 'synthese-projet', attendre: 'h2:has-text("Projet et financement")' },
+  { hash: '#/synthese/situation', nom: 'synthese-situation', attendre: 'text=Pièces à joindre' },
   /* Les trois vues du lot 93 : une adresse chacune, une seule à l'écran. */
   { hash: '#/obligations', nom: 'obligations', attendre: 'text=Que risques-tu en cas de retard' },
   { hash: '#/obligations/roadmap', nom: 'obligations-roadmap', attendre: 'section[aria-label="Roadmap"]' },
@@ -339,14 +351,15 @@ const VUES = [
   { hash: '#/achats', nom: 'achats', handoff: 'achats', attendre: '[aria-label="Poids de tes frais"]' },
   /* Le détail d'une dépense : « Déposer une pièce » et « Photographier la pièce »
      côte à côte (lot 39). */
-  { hash: '#/achats', nom: 'achats-detail', clic: 'table button:has-text("Fnac Pro")', apres: 'text=Photographier la pièce', cadre: true,
+  { hash: '#/achats', nom: 'achats-detail', clics: ['button[aria-expanded="false"]:has-text("Fnac Pro")', 'button:has-text("Tout le détail")'], apres: 'text=Photographier la pièce', cadre: true,
     hauteur: 1500, hauteurAuTelephone: 1900 },
   { hash: '#/achats/photo', nom: 'achats-ajout-photo', attendre: 'text=Photo de la pièce', cadre: true },
   /* Lot 30, rapatrié de 40 quinquies (4) : la démonstration n'a aucune pièce
      déposée, ces vues-là restaient vides. `pieces` dépose trois fichiers
      factices dans la base du navigateur — un joint au clavier, un remplacé,
      un d'une dépense effacée — et les retire après la photo. */
-  { hash: '#/achats', nom: 'achats-detail-avec-piece', pieces: true, clic: 'table button:has-text("Fnac Pro")',
+  { hash: '#/achats', nom: 'achats-detail-avec-piece', pieces: true,
+    clics: ['button[aria-expanded="false"]:has-text("Fnac Pro")', 'button:has-text("Tout le détail")'],
     apres: 'text=Remplacer la pièce', photo: true, cadre: true, hauteur: 1500, hauteurAuTelephone: 1900 },
   { hash: '#/reglages/donnees', nom: 'reglages-donnees-pieces-sans-fait', pieces: true,
     attendre: 'text=Pièces que plus rien ne désigne' },
@@ -358,22 +371,27 @@ const VUES = [
   { hash: '#/simulateurs/liberatoire', nom: 'simulateurs-liberatoire', scene: 'simulateurs', ouvrir: ['Le calcul'] },
   { hash: '#/simulateurs/frais-reels', nom: 'simulateurs-frais-reels', scene: 'simulateurs', ouvrir: ['Le calcul'] },
   { hash: '#/simulateurs/cfe', nom: 'simulateurs-cfe', scene: 'simulateurs', attendre: 'text=Base × taux' },
-  { hash: '#/reglages', nom: 'reglages-profil', handoff: 'config-profil' },
+  // Sans section : « À régler » au bureau, la liste seule au téléphone.
+  { hash: '#/reglages', nom: 'reglages', handoff: 'config-profil', attendre: 'nav[aria-label="Sections des réglages"]' },
   /* Les autres sections des Réglages (lot 9), chacune appariée à sa capture
      du handoff. Chacune arrive à la demande : sans `attendre`, la photo
      montrait « Chargement… » et le contrôle visuel ne pouvait rien juger. */
-  { hash: '#/reglages/fiscal', nom: 'reglages-fiscal', handoff: 'config-fiscal', attendre: 'text=Périodicité des cotisations' },
-  { hash: '#/reglages/reserve', nom: 'reglages-reserve', handoff: 'config-reserve', attendre: 'text=Besoin mensuel' },
-  { hash: '#/reglages/activite', nom: 'reglages-activite', attendre: 'text=Jours de repos sur l’année' },
-  { hash: '#/reglages/impot', nom: 'reglages-impot', attendre: 'text=Ce qui réduit l’impôt' },
-  { hash: '#/reglages/facturation', nom: 'reglages-facturation', handoff: 'config-facturation', attendre: 'label:has-text("IBAN")' },
+  { hash: '#/reglages/identite', nom: 'reglages-identite', attendre: '[data-ligne="siret"]' },
+  { hash: '#/reglages/identite/siret', nom: 'reglages-identite-ligne-ouverte', attendre: '[data-ligne="siret"] input' },
+  { hash: '#/reglages/regime', nom: 'reglages-regime', handoff: 'config-fiscal', attendre: '[data-ligne="acre"]' },
+  { hash: '#/reglages/regime/periodes', nom: 'reglages-regime-periodes', attendre: 'text=Ajouter une période' },
+  { hash: '#/reglages/tva', nom: 'reglages-tva', attendre: '[data-ligne="numero"]' },
+  { hash: '#/reglages/factures', nom: 'reglages-factures', handoff: 'config-facturation', attendre: '[data-ligne="iban"]' },
+  { hash: '#/reglages/foyer', nom: 'reglages-foyer', attendre: 'text=Ce qui réduit l’impôt' },
+  { hash: '#/reglages/objectifs', nom: 'reglages-objectifs', attendre: '[data-ligne="repos"]' },
+  { hash: '#/reglages/tresorerie/solde', nom: 'reglages-tresorerie', handoff: 'config-reserve', attendre: '[data-ligne="solde"] input' },
   // Lot 73 : le jour de l'émission électronique, sous la plateforme agréée.
-  { hash: '#/reglages/facturation', nom: 'reglages-facturation-plateforme', scene: 'plateforme',
+  { hash: '#/reglages/factures/plateforme', nom: 'reglages-factures-plateforme', scene: 'plateforme',
     attendre: 'label:has-text("Tes factures en partent depuis le")' },
   // Lot 73 : l'avoir sous son propre numéro, réédité en facture d'avoir.
   { hash: '#/facture/2026-010', nom: 'facture-avoir', scene: 'avoir', attendre: 'text=Facture d’avoir' },
   { hash: '#/reglages/donnees', nom: 'reglages-donnees', handoff: 'config-donnees', attendre: 'text=Archive complète (ZIP)' },
-  /* Compte & synchronisation (22/11) : la maquette `direction/compte.html` en
+  /* Compte et synchronisation (22/11) : la maquette `direction/compte.html` en
      est la référence, état par état. Rien n'est relié ; le fil des étapes ;
      « Vérifier » qui dit où ça coince ; ton compte ; fermer les inscriptions ;
      relié. Chaque état part d'un appareil préparé (`compte`, voir
@@ -385,10 +403,12 @@ const VUES = [
     remplir: [['Adresse du projet', 'https://projet-demo.supabase.co/rest/v1/'], ['Clé publique (anon)', 'eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiYW5vbiJ9.factice']],
     ouvrir: ['Vérifier'], attendre: 'text=Base pas encore préparée' },
   { hash: '#/reglages/compte', nom: 'reglages-compte-ton-compte', compte: { guide: 4, relie: true }, attendre: 'text=4. Ton compte' },
-  { hash: '#/reglages/compte', nom: 'reglages-compte-deconnecte', compte: { relie: true }, attendre: 'text=Un inconnu ne lit rien' },
+  { hash: '#/reglages/compte', nom: 'reglages-compte-deconnecte', compte: { relie: true }, attendre: 'text=tout va bien, vérifié' },
   { hash: '#/reglages/compte', nom: 'reglages-compte-inscriptions', compte: { guide: 5, relie: true, connecte: true, projet: 'inscriptions-ouvertes' },
     attendre: 'text=Inscriptions encore ouvertes' },
-  { hash: '#/reglages/compte', nom: 'reglages-compte-relie', compte: { relie: true, connecte: true, aJour: true }, attendre: 'text=Un inconnu ne lit rien' },
+  { hash: '#/reglages/compte', nom: 'reglages-compte-relie', compte: { relie: true, connecte: true, aJour: true }, attendre: 'text=tout va bien, vérifié' },
+  { hash: '#/reglages/compte/sante', nom: 'reglages-compte-sante', compte: { relie: true, connecte: true, aJour: true }, attendre: 'text=Un inconnu ne lit rien' },
+  { hash: '#/reglages/compte/rare', nom: 'reglages-compte-rare', compte: { relie: true, connecte: true, aJour: true }, attendre: 'text=Effacer mes données du compte' },
   /* La synchronisation automatique (lot 42) : la pastille du haut dans ses
      états, et « À choisir ». Rien n'est simulé dans la page : c'est le VRAI
      moteur, face au faux projet, qui produit chaque état — l'appareil a déjà
@@ -932,15 +952,6 @@ for (const theme of THEMES) {
     // Ce qui doit être là AVANT de cliquer : la carte « À choisir » n'apparaît
     // qu'une fois le compte lu, et le clic la cherchait trop tôt (lot 42).
     if (vue.avantDOuvrir) await page.waitForSelector(vue.avantDOuvrir, { timeout: 15000 }).catch(() => {});
-
-    // Une liste déroulante à régler avant d'ouvrir : « Retirer » ne s'offre que
-    // pour le compte choisi à l'import (lot 40 quinquies), et aucun clic ne
-    // choisit une option.
-    if (vue.choisir) {
-      const [libelleListe, option] = vue.choisir;
-      const choisie = await page.getByLabel(libelleListe, { exact: true }).selectOption({ label: option }).then(() => true).catch((e) => { console.error(String(e).slice(0, 400)); return false; });
-      if (!choisie) { manquees.push(`${theme}-${vue.nom} (option « ${option} » introuvable)`); continue; }
-    }
 
     let ouverte = true;
     /* `deplier` (lot 74) : ouvre les replis (`<details>`) avant de chercher un

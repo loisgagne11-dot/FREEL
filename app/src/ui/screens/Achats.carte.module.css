@@ -1,0 +1,189 @@
+/* La page Achats (lot 102). Mesures de la planche `docs/design/direction/achats.html`.
+   Mobile-first ; aucune couleur en dur. */
+
+.haut { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; margin-bottom: 14px; }
+.haut h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; color: var(--text); }
+.haut > .bouton { margin-left: auto; }
+
+.mailles {
+  display: flex; margin-left: auto; padding: 3px;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--card-a);
+}
+.mailles button {
+  min-height: 44px; padding: 0 9px; border: 0; border-radius: 999px; background: none;
+  color: var(--muted); font: inherit; font-size: 13px; font-weight: 550; cursor: pointer;
+}
+.mailles button[aria-pressed='true'] { background: var(--panel); color: var(--text); font-weight: 650; box-shadow: var(--sh-1); outline: 1px solid var(--line-2); }
+
+.carte {
+  padding: 13px 16px 8px; margin-bottom: 14px; min-width: 0;
+  border: 1px solid var(--line); border-radius: var(--r);
+  background: linear-gradient(var(--card-a), var(--card-b)); box-shadow: var(--sh-2);
+  color: var(--text); font-size: 14px; font-variant-numeric: tabular-nums;
+}
+.carte small { font-size: 12.5px; line-height: 1.4; color: var(--muted); }
+/* Les liens nus seulement : « Repas pro, photo du ticket » est un lien peint en
+   bouton plein, et son texte devenait vert sur vert. */
+.carte a:not([class]) { color: var(--green); font-weight: 620; }
+
+.tete { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.tete h2 { margin: 0; font-size: 16px; font-weight: 650; }
+.navigation { display: flex; align-items: center; font-weight: 650; }
+.navigation button {
+  width: 36px; height: 44px; border: 0; background: none; color: var(--muted);
+  font: inherit; font-size: 19px; cursor: pointer;
+}
+.aDroite { display: flex; gap: 8px; margin-left: auto; }
+.filtres { display: grid; gap: 8px; margin: 10px 0 2px; }
+.filtreActif {
+  display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px;
+  margin: 8px 0 2px; padding: 0 14px; border: 1px solid var(--green); border-radius: var(--r-sm);
+  background: var(--green-deep); color: var(--text); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer;
+}
+
+.bouton {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 44px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: 15px;
+  background: var(--card-a); color: var(--text); font: inherit; font-size: 13.5px; font-weight: 620;
+  text-align: center; cursor: pointer;
+}
+.bouton:hover { border-color: var(--green); }
+.bouton:focus-within { outline: 2px solid var(--green); outline-offset: 2px; }
+.plein { border-color: var(--green); background: var(--green); color: var(--on-accent); }
+
+.choix {
+  appearance: none; min-height: 44px; max-width: 100%; padding: 0 36px 0 16px;
+  border: 1px solid var(--line-2); border-radius: 15px;
+  background: var(--card-a) no-repeat;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(-45deg, transparent 50%, currentColor 50%);
+  background-position: right 19px center, right 14px center; background-size: 5px 5px;
+  color: var(--text); font: inherit; font-size: 13.5px; font-weight: 620; cursor: pointer;
+}
+
+/* ── Les chiffres et la répartition ─────────────────────────────────────── */
+
+.chiffres { display: flex; gap: 10px; margin: 10px 0 14px; }
+.chiffres > div { flex: 1 1 0; min-width: 0; }
+.chiffres dt { font-size: 13px; color: var(--muted); }
+.chiffres dd { margin: 0; font-size: 19px; font-weight: 650; letter-spacing: -0.01em; white-space: nowrap; }
+.chiffres .sous { font-size: 12.5px; font-weight: 400; letter-spacing: 0; white-space: normal; color: var(--muted); }
+.sous a { display: inline-block; padding: 6px 0; margin: -6px 0; }
+
+.repartition { margin-bottom: 14px; }
+.barre { display: flex; gap: 3px; height: 12px; }
+.barre i { flex: 0 1 0; min-width: 6px; border-radius: 9px; }
+/* La deuxième part dérive de la première : `--green-lite` s'en distinguait en
+   Calme, plus du tout en Nuit, où les deux sont des verts clairs. */
+.barre i:nth-child(1), .legende li:nth-child(1) i { background: var(--chip-ok); }
+.barre i:nth-child(2), .legende li:nth-child(2) i { background: color-mix(in srgb, var(--chip-ok) 58%, var(--card-a)); }
+.barre i:nth-child(3), .legende li:nth-child(3) i { background: var(--sable); }
+.barre i:nth-child(4), .legende li:nth-child(4) i { background: var(--bar-soft); }
+.barre [data-efface='true'], .legende [data-efface='true'] i { opacity: 0.35; }
+.legende { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 20px; margin: 11px 0 0; padding: 0; list-style: none; font-size: 13px; }
+.legende li { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.legende li i { flex: none; width: 10px; height: 10px; border-radius: 3px; }
+.legende b { margin-left: auto; font-weight: 650; white-space: nowrap; }
+
+/* ── Les groupes ────────────────────────────────────────────────────────── */
+
+.groupe { border-top: 1px solid var(--line); }
+.titreGroupe { margin: 0; font: inherit; }
+.titreGroupe button {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 13px 0;
+  border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.nomGroupe { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 16.5px; font-weight: 650; }
+.nomGroupe small { font-weight: 400; }
+.titreGroupe b { margin-left: auto; font-size: 18px; font-weight: 650; white-space: nowrap; }
+.rouge { color: var(--red); }
+.ambre, .carte small.ambre { color: var(--chip-warn); }
+.vert { color: var(--chip-ok); }
+.chevron { display: inline-flex; flex: none; color: var(--muted); }
+.chevron[data-ouvert='true'] { transform: rotate(180deg); }
+
+.liste { margin: 0; padding: 0; list-style: none; }
+.achat { border-top: 1px solid var(--line); padding: 12px 0; }
+.ouvrir {
+  display: flex; flex-direction: column; gap: 3px; width: 100%; min-height: 44px; padding: 0;
+  border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.nom { font-weight: 650; overflow-wrap: anywhere; }
+.enTete { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.achat .enTete { font-size: 15px; }
+.achat .enTete .rouge, .achat .enTete .vert { font-size: 13.5px; font-weight: 600; }
+
+.question { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 8px 0 2px; font-size: 13.5px; }
+.question span { flex: 1 1 220px; }
+
+.dessous { margin-top: 10px; }
+.deux { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 6px; }
+.deux .bouton { padding: 0 8px; }
+.faits { margin: 0; }
+.faits > div { display: flex; justify-content: space-between; gap: 14px; padding: 9px 0; border-top: 1px dashed var(--line); }
+.faits dt { color: var(--muted); }
+.faits dd { margin: 0; font-weight: 600; text-align: right; overflow-wrap: anywhere; min-width: 0; }
+.gestes { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-top: 6px; }
+.gestes > .bouton { flex: 1 1 0; white-space: nowrap; }
+.supprimer {
+  min-height: 44px; margin-left: auto; padding: 0 6px; border: 0; background: none;
+  color: var(--red); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer;
+}
+.volet { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 12px; }
+
+.ailleurs, .note { margin: 0; padding: 13px 0; border-top: 1px solid var(--line); font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+.note { border-top: 0; }
+.lien { min-height: 44px; padding: 0; border: 0; background: none; color: var(--green); font: inherit; font-size: 13.5px; font-weight: 620; cursor: pointer; }
+.pied > * { margin: 0; padding: 9px 0; border-top: 1px solid var(--line); font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+.pied strong { color: var(--text); font-weight: 650; }
+
+.horsEcran { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ── Au bureau ──────────────────────────────────────────────────────────── */
+
+@media (min-width: 761px) {
+  .haut { gap: 14px; margin-bottom: 20px; }
+  .haut h1 { font-size: 25px; }
+  .mailles { margin-left: 0; }
+  .mailles button { padding: 0 15px; font-size: 13.5px; }
+  .carte { padding: 20px 22px 12px; margin-bottom: 18px; }
+  .tete { gap: 10px; }
+  .tete h2 { font-size: 16.5px; }
+  .aDroite { gap: 10px; }
+  .choix { max-width: 220px; }
+  .chiffres { gap: 20px; margin: 14px 0 22px; }
+  .chiffres dt { font-size: 13.5px; }
+  .chiffres dd { font-size: 25px; }
+  .repartition { margin-bottom: 22px; }
+  .legende { display: flex; flex-wrap: wrap; gap: 8px 30px; font-size: 13.5px; }
+  .legende b { margin-left: 2px; }
+  .titreGroupe button { padding: 17px 0; gap: 14px; }
+  .nomGroupe { font-size: 17px; }
+  .titreGroupe b { font-size: 19px; }
+
+  .defilement { overflow-x: auto; }
+  .tableau { width: 100%; min-width: 860px; table-layout: fixed; border-collapse: collapse; }
+  .tableau th { padding: 0 12px 8px 0; font-size: 12.5px; font-weight: 400; text-align: left; color: var(--muted); }
+  .tableau td { padding: 13px 12px 13px 0; border-top: 1px solid var(--line); vertical-align: middle; overflow-wrap: anywhere; }
+  .tableau td > span:not(.geste), .tableau td > small { display: block; }
+  .tableau td > .vert, .tableau td > .rouge { font-weight: 600; }
+  .colDate { width: 112px; }
+  .colPiece { width: 124px; }
+  .colCompte { width: 172px; }
+  .colTva { width: 142px; }
+  .tableau .colMontant { width: 104px; text-align: right; white-space: nowrap; }
+  .tableau .colGeste { width: 178px; padding-right: 0; }
+  .geste { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+  .geste .bouton { white-space: nowrap; padding: 0 12px; }
+  .rangee { cursor: pointer; }
+  .rangee:hover { background: var(--tint-1); }
+  .tableau .sousRangee td { padding: 0 0 14px; border-top: 0; }
+  .dessous { margin: 0; padding-top: 14px; border-top: 1px dashed var(--line); }
+  .faits { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 24px; }
+  .faits > div { flex-direction: column; justify-content: flex-start; gap: 3px; padding: 0; border: 0; }
+  .faits dt { font-size: 12.5px; }
+  .faits dd { text-align: left; }
+  .gestes { margin-top: 16px; }
+  .gestes > .bouton { flex: none; }
+  .question { margin: 0; }
+  .question span { flex: 0 1 auto; }
+}

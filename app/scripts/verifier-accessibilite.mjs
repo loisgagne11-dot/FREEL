@@ -47,8 +47,8 @@ const ECRANS = [
   '#/pilote', '#/activite', '#/activite/analyse', '#/activite/analyse/versements',
   '#/activite/analyse/journees', '#/factures', '#/factures/clients',
   '#/facture/nouvelle', '#/tresorerie', '#/obligations', '#/achats', '#/simulateurs', '#/simulateurs/liberatoire', '#/simulateurs/frais-reels', '#/simulateurs/cfe',
-  '#/reglages', '#/reglages/fiscal', '#/reglages/facturation', '#/reglages/donnees', '#/synthese',
-  '#/synthese/banque'
+  '#/reglages', '#/reglages/regime/periodes', '#/reglages/factures/plateforme', '#/reglages/foyer', '#/reglages/donnees', '#/synthese',
+  '#/synthese/emprunter', '#/synthese/resultats', '#/synthese/projet', '#/synthese/situation'
 ];
 /* « Avant le 31 décembre » (lot 80) ne paraît qu'en décembre, et l'horloge de
    ce contrôle est figée en juin : sans ce passage, la carte et ses replis au

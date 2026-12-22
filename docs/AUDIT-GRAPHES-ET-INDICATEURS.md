@@ -203,7 +203,7 @@ Ne sont listés que les verdicts qui appellent une décision.
 | **CA généré par le mois** | 🟢 **ajouté** (lot C4) — ce que le TRAVAIL du mois produit, et non ce qui est rentré sur le compte. Les deux diffèrent de tout le délai de paiement, et l'infobulle le dit |
 | **Occupation du mois** | ✅ corrigé deux fois, §1.3 — désormais en jauge, avec son dénominateur écrit, et une seule fois par écran |
 | **Répartition du temps par client** | 🟢 **ajouté** (lot C4) — en jours et sur le mois, distinct de la dépendance client. Voir la note du §2 |
-| **CA facturé de l'année** | 🚫 **retiré de l'Analyse au lot 50 (29/11)** avec « CA facturé vs encaissé » et sa tuile : le facturé laisse sa place au réalisé (décision 27). Plus aucun écran n'en donne le total de l'année ; le facturé de chaque mission reste dans Activité › Missions, chaque facture aux Factures. *Avant :* 🟢 **renommé** (lot J4) — le titre annonçait «&nbsp;CA réalisé&nbsp;» et la note «&nbsp;facturé, cumulé&nbsp;»&nbsp;: la note disait juste, le titre non. Or «&nbsp;réalisé&nbsp;» désigne ailleurs une TOUTE AUTRE mesure — ce que le travail du planning produit, jours retenus × tarif, que l'écran Activité nomme «&nbsp;CA généré&nbsp;». Les deux sont légitimes et ne coïncident jamais, puisqu'on facture après coup. Un utilisateur venu de l'ancienne application, qui appelait «&nbsp;CA réalisé&nbsp;» la seconde, lisait deux nombres très différents sous le même nom — et concluait à raison qu'il ne comprenait pas les données. **Une source unique par notion suppose d'abord un nom par notion** |
+| **CA facturé de l'année** | 🚫 **retiré de l'Analyse au lot 50 (29/11)** avec « CA facturé vs encaissé » et sa tuile : le facturé laisse sa place au réalisé (décision 27). Plus aucun écran n'en donne le total de l'année ; le facturé de chaque mission reste dans Activité › Missions, chaque facture aux Factures. *Avant :* 🟢 **renommé** (lot J4) — le titre annonçait «&nbsp;CA réalisé&nbsp;» et la note «&nbsp;facturé, cumulé&nbsp;»&nbsp;: la note disait juste, le titre non. Or «&nbsp;réalisé&nbsp;» désigne ailleurs une TOUTE AUTRE mesure — ce que le travail du planning produit, jours retenus × tarif, que l'écran Activité nomme «&nbsp;CA généré&nbsp;». Les deux sont légitimes et ne coïncident jamais, puisqu'on facture après coup. Un utilisateur venu de l'ancienne application, qui appelait «&nbsp;CA réalisé&nbsp;» la seconde, lisait deux nombres très différents sous le même nom — et concluait à raison qu'il ne comprenait pas les données. **Une source unique par notion suppose d'abord un nom par notion**. **Revenu aux Factures au lot 95 (22/12)** : « Facturé », sur la période et le filtre |
 | **Détail d'une dette, mois par mois** | 🟢 **ajouté** (lot L) — la vignette de provision disait trois nombres&nbsp;: couvert, dû, échéance. Elle répondait à «&nbsp;est-ce que le 5 juillet va passer&nbsp;», pas à «&nbsp;d'où sort ce montant&nbsp;» ni à «&nbsp;qu'est-ce que j'ai à faire&nbsp;». Sur un dossier réel, une provision d'URSSAF est la somme de huit mois d'encaissements à des taux qui ont pu changer, plus deux appels dont un est payé — un total ne se vérifie ni ne s'agit. L'enveloppe s'ouvre désormais sur l'année, le mois, la ligne, avec son statut et le geste qui la fait avancer. **Le geste suit l'ORIGINE** : une dette estimée se déclare, une dette appelée se paie ; les confondre ferait inscrire un règlement sans appel en face. Le total du détail retombe sur celui des provisions, tenu par un test — une seconde définition de la même dette finirait par ne pas tomber d'accord avec la première |
 | **Tous les chiffres du jeu de démonstration** | 🟢 **corrigés** (lot M1) — le jeu se déclarait schéma 13 et n'avait donc pas de `soldeInitialAu`, champ que la migration ne comble JAMAIS avec une date devinée. `soldeDerive` s'abstenait, et la démonstration ignorait en silence sept recettes et neuf dépenses&nbsp;: toutes les captures montraient un compte en détresse que ses propres faits contredisaient. Aucun test ne pouvait l'attraper — le calcul était juste, c'est la donnée qui mentait, et il a fallu le panneau de composition (J3) pour l'écrire en toutes lettres. Le jeu est désormais un document complet du schéma courant, daté la veille de son premier fait, et trois tests tiennent la propriété |
 | **L'année lue, sur tous les écrans** | 🟢 **corrigé** (lot O1) — remonté par l'utilisateur&nbsp;: « faut que le filtre d'année soit actif sur tous les onglets, pas sur un seul ». Le sélecteur ne s'affichait que sur Argent et n'était passé qu'à lui. Il ANCRE désormais la période d'Activité, Argent, Facturer, Achats et Outils — il ne s'y ajoute pas&nbsp;: deux filtres successifs donneraient « le mois d'août, dans l'année 2025 » alors que la barre pointe sur août 2026, un ensemble vide présenté comme un résultat. Il disparaît de Pilote (poste de pilotage d'AUJOURD'HUI&nbsp;: « combien je peux me verser » n'a pas d'année) et de Config (des réglages). **Lot 6 :** il est remplacé par le navigateur de mois, présent sur le Pilote aussi — seul le flux y suit le mois. **Aucune capture ne le montre**&nbsp;: il se masque quand il n'a qu'une année à proposer, et le jeu de démonstration ne porte que 2026 — manque à porter au bilan |
@@ -1940,6 +1940,18 @@ Relevé sur le jeu d'essai au 15/12, année 2026.
 | D'ici le 31 décembre | Absent | ≈ +4 300 € sur 7 200 € attendus | `chargesDeLAnnee(…).suite` |
 | Parts de l'anneau | L'impôt avant les cotisations, dans l'ordre du calcul | Du plus grand au plus petit, après le bénéfice | `partsDe` |
 
+## Lot 97 — La page Réglages (22/12)
+
+| Indicateur | Où | Source |
+|---|---|---|
+| Ce qui reste à régler, par section et en tout | Liste des sections | `aRegler`, dérivé, jamais stocké |
+| Fin et taux de l'ACRE, « Terminée le » une fois passée | Régime et cotisations | `finAcreDe`, `exonerationAcre`, inchangés |
+| Heure de la dernière synchronisation | Liste des sections, Compte | La même que la pastille du haut |
+| Prochain numéro de facture | Liste des sections, Factures | `numeroSuivant`, la même fonction que la rédaction |
+| Objectif de CA, jours de repos, trésorerie de sécurité | Liste des sections | Les faits saisis |
+| Les six valeurs du barème, leur date de vérification | Régime et cotisations | Inchangées |
+| Mentions manquantes d'une facture | Rédaction | Compte désormais ton numéro de TVA, au-delà de 150 € HT |
+
 ## Lot 92 — L'Analyse refaite (22/12)
 
 Relevé sur le jeu d'essai au 15/12, année 2026, 25 jours de congés par an.
@@ -1987,6 +1999,24 @@ Relevé sur le jeu d'essai au 30/11/2026 (siège à Paris pour la CFE).
 | Chiffre d'affaires de référence de la CFE | N−2 tel quel | 36 800 € : 27 600 € en 9 mois, ramenés à 12 | `caDeReferenceCfe` |
 | CFE de l'an passé, de l'avis, de l'an prochain | L'avis | 0 €, 214 €, ≈ 79 € | `estimerCfe`, les échéances |
 
+## Lot 95 — La page Factures en trois parties (22/12)
+
+Relevé sur le jeu d'essai au 15/12, année 2026.
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| Facturé sur la période | Absent : le recouvrement le disait dans sa note | **77 160 €**, 13 factures, hors taxes | `bilanDe`, somme des trois parties |
+| Payé | Tuile « Encaissé », et son taux dans la tuile « Recouvrement » | **68 160 €, 88 %** : le montant et sa part ensemble | `bilanDe` |
+| À encaisser | Tuile | Le montant de « Tu attends le paiement », **9 000 €** ; « reste X € » sous « Payé » dès qu'un retard s'y ajoute. Le même total que la Trésorerie (test) | `bilanDe`, comme `encoursDe` |
+| En retard | Tuile et filtre | Dans « Un souci » : le nombre, et le montant quand la partie contient autre chose | `bilanDe` |
+| TVA à ta charge à fixer | L'état « Encaissée sans TVA », sans total | 2 factures, **2 000 €**, et le montant de chacune sur sa ligne | `tvaDueNonPortee`, `partsDe` |
+| Délai habituel, dossier qui traîne | Note de la tuile | **26 jours**, la moyenne seulement quand elle s'écarte | `recouvrementDe` |
+| Nombre de factures par état | Pastilles des filtres | Sous le nom de chaque partie | `bilanDe` |
+| Annulées | Mêlées à la liste | 1 facture, 1 500 €, hors du total | `bilanDe` |
+| Montant par client et par mission | Absent | Dans le filtre, du plus grand au plus petit | `choixDuFiltre` |
+| Impayées d'une autre période | Dans « Tout », ouvert par défaut | Une ligne : leur nombre et leur montant | `impayeesAilleurs` |
+| Hors taxes et TTC d'une facture | TTC en tête, HT dessous | **HT en tête**, comme les totaux ; le TTC dessous au bureau, au détail sur téléphone | `montantsDeLaFacture` |
+
 ## Lot 96 — La page Clients (22/12)
 
 Relevé sur le jeu d'essai au 15/12, année 2026.
@@ -1999,6 +2029,23 @@ Relevé sur le jeu d'essai au 15/12, année 2026.
 | Date probable de paiement | Absent | 26 décembre ; 6 janvier 2027 | émission + délai habituel |
 | Jours pour payer, facture par facture | Absent | 12 barres (10 au téléphone) face à la date prévue | mêmes factures que la médiane (test) |
 | TVA à ta charge, par client | Facture par facture | 2 000 € sur 2 factures | `tvaDueNonPortee`, `partsDe` |
+
+## Lot 99 — La Synthèse en une page (22/12)
+
+Relevé sur le jeu d'essai au 15/12/2026. Remplace les lignes du lot 72 sur le
+revenu retenu et la mensualité.
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| Revenu retenu par mois | 1 518 € ou ≈ 2 950 € (÷ 12) | **3 303 €** (20 mois) ou **2 024 €** (avis 2025, 9 mois) | `revenuDepuisLeDebut`, `revenuDesAvis` |
+| Ancienneté | 21 mois | **20 mois** révolus | `moisRevolus` |
+| Carnet de commandes | 0 j · 0 € d'un côté, 115 j · 57 190 € de l'autre | **115 j · 57 190 €** partout | `planningDe` |
+| Mensualité au plus | ≈ 1 382 € et ≈ 1 033 € | Une seule, dans Emprunter : 35 % du revenu retenu | `financer` |
+| Capacité de rémunération par mois, par exercice | Absent | 2 386 €, 4 049 €, 4 423 € prévus | `beneficeNetEntre`, mois entiers |
+| Prévisionnel 2027 | Absent | 92 116 € de CA, 66 828 € avant impôt, 53 081 € après | `previsionnelDe` |
+| Occupation, tarif moyen, CA moyen par exercice | Absent | 76, 83 et 80 % ; 480, 484 et 500 € ; 3 067, 6 589 et 7 676 € | `exercicesDe` |
+| CA et bénéfice net de chaque mois | Bénéfice seul, sur deux ans | Les deux, du réalisé au prévisionnel, avec une moyenne par année et l'unité dans le cadre | `moisDesExercices` |
+| Prêt, mensualité, endettement, capacité d'emprunt | Capital et budget | Du prix à l'endettement | `calculs/financement` |
 
 ## Lot 100 — L'accord des montants entre écrans (22/12)
 
@@ -2019,6 +2066,33 @@ Relevé sur le jeu d'essai au 30/11, puis au 15/12.
 | Argent jusqu'en | Absent | **≈ mars 2028**, le mois que dit la Trésorerie | `selecteurs.moisParMois` (`relais`) |
 | Verdict du seuil au téléphone | « seuil de CA proche », à 85 % de l'encaissé | Celui du bureau : la prévision | `plafondDeLAnnee` |
 | Échéance déjà au relevé | « Payer », 214 € | « Vérifier », 214 € | `echeancesAuReleve` |
+
+## Lot 102 — Achats (22/12)
+
+Relevé sur le jeu d'essai au 15/12, année 2026.
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| Dépensé | 0 € à l'ouverture (mois en cours) | **1 472 €**, 5 achats, l'année à l'ouverture | `pageAchats` |
+| TVA récupérée | « TVA déductible » ; un billet de train avec sa pièce comptait | **160 €** ; un billet ne compte jamais, un « Déplacement » pas avant la réponse | `tvaDeDepense` |
+| TVA à autoliquider d'un redevable | 12,00 € | **14,40 €** due et déduite, 20 % de 71,98 € | `tvaDeDepense`, `baseHtAutoliquidee` |
+| Sans pièce | Tuile, plus trois rappels | 1 sur 5 ; le groupe porte 88,00 € | `pageAchats` |
+| Répartition par poste | Absente | Matériel 960 €, assurance 310 €, logiciels 114 €, transport 88 € ; du plus grand au plus petit | `pageAchats` |
+| À rapprocher | Tuile : relevé et dépenses mêlés | Deux groupes, « Pas encore notés » et « À vérifier », et leur montant | `pageAchats` |
+| En ordre | Absent | 1 383,98 €, 4 achats | `pageAchats` |
+
+## Lot 101 — La Trésorerie, « Ton compte » (22/12)
+
+Relevé sur le jeu d'essai au 30/11. Aucun nombre du lot 90 n'est retiré.
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| Ce qui entre, ce qui sort dans un mois à venir | Une ligne « reste de novembre −5 321 € » mêlée aux dépenses | **+8 640 €** et **−8 658 €**, chaque sortie nommée ; la CFP avec l'URSSAF, comme dans sa provision | `fluxDuMois` ; `entre − sort` est la balance de `compteDuMois` (test) |
+| Balance du mois | Absente | −18 € en décembre | `compteDuMois` |
+| Argent des questions du relevé | Un compte de questions | **88,80 €**, et 2 questions | `questionsDuReleve` |
+| Écart avec la banque | Le montant, sans sa cause | Le montant, et sa cause quand les questions l'expliquent au centime | `Ecart` |
+| Mouvements rapprochés | Une liste | Leur nombre, par sorte : à une pièce, versements, classés seuls | `Releve.lignes` |
+| Provisions du mois choisi | Une barre unie | Les couleurs de l'anneau, du plus grand au plus petit | `partsEmpilees` |
 
 ## Lot 98 — Le Planning et le Compte rendu (22/12)
 

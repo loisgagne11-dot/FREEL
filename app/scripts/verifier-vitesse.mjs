@@ -67,7 +67,7 @@ const PASSAGES = 5;
  */
 const ECRANS = [
   'pilote', 'activite', 'factures', 'facture/nouvelle', 'tresorerie', 'obligations', 'achats',
-  'simulateurs', 'reglages', 'synthese', 'synthese/banque'
+  'simulateurs', 'reglages', 'synthese', 'synthese/emprunter', 'synthese/resultats', 'synthese/projet', 'synthese/situation'
 ];
 
 /* ── Le jeu d'essai : trois ans d'activité ────────────────────────────────

@@ -184,13 +184,16 @@ describe('la navigation du lot 51', () => {
    */
   it('un mois choisi sur un écran est celui qu’on retrouve sur un autre', async () => {
     await ouvrir('#/achats');
-    expect(await screen.findByText(/Dépenses · juin 2026/)).toBeTruthy();
+    // L'écran s'ouvre sur l'année ; c'est la maille « Mois » qui nomme le mois partagé.
+    fireEvent.click(await screen.findByRole('button', { name: 'Mois' }));
+    expect(await screen.findByText(/juin 2026/i)).toBeTruthy();
 
     // Changer d'année garde le mois : juin 2026 → juin 2025, pas décembre.
     await allerA('#/simulateurs');
     fireEvent.click(await screen.findByRole('button', { name: 'Année précédente' }));
     await allerA('#/achats');
-    expect(await screen.findByText(/Dépenses · juin 2025/)).toBeTruthy();
+    fireEvent.click(await screen.findByRole('button', { name: 'Mois' }));
+    expect(await screen.findByText(/juin 2025/i)).toBeTruthy();
   });
 });
 
@@ -208,7 +211,7 @@ describe('les anciennes adresses', () => {
     render(<App />);
     await waitFor(() => expect(window.location.hash).toBe('#/tresorerie'));
     expect(window.history.length).toBe(avant);
-    expect(await screen.findByRole('heading', { level: 1, name: 'Ton compte, et la suite.' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Ton compte' })).toBeTruthy();
   });
 
   /* La paire passe avant l'écran : Activité existe toujours, et la résoudre

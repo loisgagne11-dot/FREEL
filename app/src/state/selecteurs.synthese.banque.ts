@@ -6,40 +6,36 @@
  * UNE SECONDE LECTURE, PAS UN SECOND CALCUL
  * ─────────────────────────────────────────────────────────────────────────
  *
- * La Synthèse répond à l'entrepreneur : ce qui lui reste, tout payé, sur des
- * mois entiers. Une banque lit autre chose : le revenu imposable de chaque
- * année — en micro, le chiffre d'affaires après l'abattement forfaitaire —,
- * moyenné sur deux ou trois ans. Sur le jeu d'essai, la Synthèse posait son
- * repère de mensualité sur 3 948 € par mois quand la moyenne des revenus
- * imposables 2025 et 2026 donne ≈ 2 950 € : un quart de moins, et le dossier
- * annonçait une capacité que la banque ne retrouverait pas.
- *
- * Rien n'est recalculé ici. Le chiffre d'affaires est l'encaissé hors taxes
- * de l'Analyse (`recettesEncaissees`), l'abattement celui du barème
- * (`revenuApresAbattement`), le projeté celui du Pilote (`beneficeNetProjete`),
- * le planning celui de l'onglet Missions (`etatDuCarnet`), la trésorerie
- * celle du Pilote (`tresorerieDouzeMois`). Ce module ne pose que les règles
- * de la lecture bancaire : quelles années, quelle moyenne, quelle mensualité.
+ * « Ton activité » répond à l'entrepreneur. Une banque lit autre chose : trois
+ * exercices, l'année suivante en prévisionnel, le revenu imposable — en micro,
+ * le chiffre d'affaires après l'abattement forfaitaire —, la dépendance à un
+ * client, la trésorerie nette. Rien n'est recalculé : les exercices viennent
+ * de `selecteurs.synthese.exercices`, le prévisionnel des mêmes règles que
+ * l'année passée, la trésorerie du Pilote. Ce module ne pose que les règles de
+ * la lecture bancaire.
  *
  * Chargé avec la version banque, à la demande : il tire le carnet et la
  * projection, que ni l'entrée ni la Synthèse n'ont à porter.
  */
-import { echeanceEnCours } from '../domain/calculs/carnetDeCommandes';
+import type { Obligation } from '../domain/calculs/obligations';
 import { decalerMois } from '../domain/calculs/periode';
-import { tarifALaDate } from '../domain/calculs/planification';
+import { autonomieMois } from '../domain/calculs/tresorerie';
 import { recouvrementDe } from '../domain/calculs/recouvrement';
+import { plafondMicro } from '../domain/bareme/plafonds';
 import { revenuApresAbattement, tauxAbattement } from '../domain/bareme/abattement';
 import { dureeMaxHcsf, tauxEffortHcsf } from '../domain/bareme/hcsf';
 import type { DateISO, Euros, Mois, Resolution, TypeActivite } from '../domain/types';
 import { euros } from '../domain/types';
 import type { Faits } from './schema';
-import { dateDuJour, debutTvaLe, moisCourant, recettesEncaissees, vlAu } from './selecteurs';
+import { caEncaisseAnnee, dateDuJour, debutTvaLe, moisCourant, recettesEncaissees, vlAu } from './selecteurs';
 import { premierMoisConnu } from './selecteurs.debut';
 import { poidsParClientEntre } from './selecteurs.activite';
-import { beneficeNetProjete, encoursParAnciennete, moisEntre, realiseEtEncaisse } from './selecteurs.analyse';
-import { etatDuCarnet } from './selecteurs.carnet';
+import { type BeneficeProjete, beneficeNetProjete, encoursParAnciennete, moisEntre } from './selecteurs.analyse';
 import { obligationsEntre } from './selecteurs.obligations';
-import { type EtatDesDeclarations, etatDesDeclarations } from './selecteurs.synthese';
+import { type EtatDesDeclarations, declarationsEnRetard, etatDesDeclarations } from './selecteurs.synthese';
+import { type Exercice, type MoisDExercice, exercicesDe, moisDesExercices } from './selecteurs.synthese.exercices';
+import { type MissionBanque, type PlanningBanque, missionsEnCours, moisRevolus, planningDe } from './selecteurs.synthese.missions';
+import { type Previsionnel, previsionnelDe } from './selecteurs.synthese.previsionnel';
 import { tresorerieDouzeMois } from './selecteurs.tresorerie';
 import { facturesSuivies } from './selecteurs.suivi';
 
@@ -103,265 +99,75 @@ function identiteDe(faits: Faits, m0: Mois): IdentiteBanque {
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
-   Les années : ce que la banque lit sur les avis d'imposition
-   ───────────────────────────────────────────────────────────────────────── */
-
-export interface AnneeBanque {
-  readonly annee: number;
-  /** Les mois d'activité comptés : du début (ou de janvier) à décembre, ou au mois courant. */
-  readonly mois: number;
-  /** L'année de création, commencée après janvier : elle ne compte pas douze mois. */
-  readonly creation: boolean;
-  /** L'année en cours : ses montants courent jusqu'à aujourd'hui. */
-  readonly enCours: boolean;
-  /** Encaissé hors taxes sur la période : la base déclarée à l'URSSAF. */
-  readonly chiffreDAffaires: Euros;
-  /** Le revenu imposable : le chiffre d'affaires après l'abattement du barème. */
-  readonly revenuImposable: Resolution<Euros>;
-  /** L'année en cours seule : son chiffre d'affaires projeté au 31 décembre, et le revenu qui s'en déduit. */
-  readonly projete: { readonly chiffreDAffaires: Euros; readonly revenuImposable: Resolution<Euros> } | null;
-}
-
-/** Une banque lit deux ou trois années ; au-delà, l'historique ne change plus sa décision. */
-const ANNEES_LUES = 3;
-
-function anneesDe(faits: Faits, premier: Mois, m0: Mois, maintenant: Date): readonly AnneeBanque[] {
-  const anneeCourante = Number(m0.slice(0, 4));
-  const premiereAnnee = Math.max(Number(premier.slice(0, 4)), anneeCourante - (ANNEES_LUES - 1));
-  const recettes = recettesEncaissees(faits);
-  const type = faits.entreprise.typeActivite;
-  const projete = beneficeNetProjete(faits, maintenant);
-  const annees: AnneeBanque[] = [];
-  for (let a = premiereAnnee; a <= anneeCourante; a += 1) {
-    const janvier = `${a}-01` as Mois;
-    const du = premier > janvier ? premier : janvier;
-    const enCours = a === anneeCourante;
-    const au = enCours ? m0 : `${a}-12` as Mois;
-    const ca = euros(recettes
-      .filter((r) => r.encaisseeLe.slice(0, 7) >= du && r.encaisseeLe.slice(0, 7) <= au)
-      .reduce((t, r) => t + r.montant, 0));
-    annees.push({
-      annee: a,
-      mois: moisEntre(du, au).length,
-      creation: du === premier && premier.slice(5) !== '01',
-      enCours,
-      chiffreDAffaires: ca,
-      // L'abattement de l'année se lit au barème de décembre : c'est l'année
-      // fiscale entière qui le porte, pas le mois de chaque encaissement.
-      revenuImposable: revenuApresAbattement(ca, `${a}-12` as Mois, type),
-      projete: enCours && projete.statut !== 'refuse'
-        ? {
-          chiffreDAffaires: projete.valeur.composition.encaisse,
-          revenuImposable: revenuApresAbattement(projete.valeur.composition.encaisse, `${a}-12` as Mois, type)
-        }
-        : null
-    });
-  }
-  return annees;
-}
-
-/* ─────────────────────────────────────────────────────────────────────────
-   Le revenu retenu : la moyenne qu'une banque fait
+   Le revenu retenu : ce que la banque compte pour l'activité
    ───────────────────────────────────────────────────────────────────────── */
 
 export interface RevenuRetenu {
-  /** Les années moyennées, de la plus ancienne à la plus récente. */
+  readonly du: Mois;
+  readonly au: Mois;
+  /** Les mois d'activité comptés : le diviseur. */
+  readonly mois: number;
+  /** Les exercices lus, du plus ancien au plus récent. */
   readonly annees: readonly number[];
-  /** L'année en cours y est, à son montant projeté : elle attend son avis d'imposition. */
-  readonly avecAnneeEnCours: boolean;
-  /** La moyenne annuelle des revenus imposables. */
-  readonly annuel: Euros;
-  /** La même, au mois : ce que la règle du taux d'effort multiplie. */
   readonly mensuel: Euros;
 }
 
+/** Une banque moyenne deux ou trois années, pas dix. */
+const ANNEES_MOYENNEES = 3;
+
 /**
- * Le revenu qu'une banque retient : la moyenne des revenus imposables annuels,
- * ramenée au mois.
+ * Le revenu imposable de `du` à `au`, rapporté aux mois d'ACTIVITÉ.
  *
  * ─────────────────────────────────────────────────────────────────────────
- * DES ANNÉES ENTIÈRES, MÊME QUAND L'ACTIVITÉ NE L'EST PAS
+ * NEUF MOIS NE SE DIVISENT PAS PAR DOUZE
  * ─────────────────────────────────────────────────────────────────────────
  *
- * L'avis d'imposition de l'année de création porte le revenu de ses seuls
- * mois d'activité : 18 216 € pour neuf mois au jeu d'essai. La banque moyenne
- * des avis, pas des mois — diviser par vingt et un mois d'activité aurait
- * donné ≈ 3 370 € au lieu de ≈ 2 950 €, et le dossier aurait encore promis
- * plus que la banque n'en lira. La lecture reste donc prudente, et l'écran
- * nomme l'année de création avec ses mois.
+ * Le lot 72 divisait chaque avis d'imposition par douze : 18 216 € gagnés en
+ * neuf mois de 2025 donnaient 1 518 € par mois, et les deux années 2 950 €. Le
+ * propriétaire ne comprenait pas ce nombre, et il avait raison (22/12) :
+ * personne n'a gagné 1 518 € par mois. L'activité a neuf mois, la moyenne
+ * aussi : 2 024 €, et 3 303 € d'avril 2025 à novembre 2026.
  *
- * `avecAnneeEnCours` dit l'autre choix : l'année en cours n'est retenue
- * qu'une fois son avis reçu. La version banque montre les deux lectures et
- * imprime celle que l'entrepreneur choisit, nommée comme telle.
+ * L'abattement se lit au barème de chaque année fiscale. Un mois entamé
+ * n'entre jamais : il compterait entier au diviseur, à moitié au numérateur.
  */
-export function revenuRetenu(annees: readonly AnneeBanque[], avecAnneeEnCours: boolean): Resolution<RevenuRetenu> {
-  const lues = annees
-    .filter((a) => (a.enCours ? avecAnneeEnCours : true))
-    .slice(-ANNEES_LUES);
-  if (lues.length === 0) {
-    return { statut: 'refuse', motif: 'Aucune année close : une banque attend au moins un avis d’imposition.' };
-  }
-  const utilisables: Exclude<Resolution<Euros>, { statut: 'refuse' }>[] = [];
-  for (const a of lues) {
-    const r = a.enCours ? a.projete?.revenuImposable ?? a.revenuImposable : a.revenuImposable;
+export function revenuRetenuEntre(faits: Faits, du: Mois, au: Mois): Resolution<RevenuRetenu> {
+  const annees = [...new Set(moisEntre(du, au).map((m) => Number(m.slice(0, 4))))];
+  const recettes = recettesEncaissees(faits);
+  let total = 0;
+  let reference: Exclude<Resolution<Euros>, { statut: 'refuse' }> | null = null;
+  for (const a of annees) {
+    const ca = recettes
+      .filter((r) => r.encaisseeLe.startsWith(String(a)) && r.encaisseeLe.slice(0, 7) >= du && r.encaisseeLe.slice(0, 7) <= au)
+      .reduce<number>((t, r) => t + r.montant, 0);
+    const r = revenuApresAbattement(euros(ca), `${a}-12` as Mois, faits.entreprise.typeActivite);
     if (r.statut === 'refuse') return r;
-    utilisables.push(r);
+    total += r.valeur;
+    if (reference === null || r.statut === 'hypothese') reference = r;
   }
-  const annuel = utilisables.reduce((t, r) => t + r.valeur, 0) / lues.length;
-  const valeur: RevenuRetenu = {
-    annees: lues.map((a) => a.annee),
-    avecAnneeEnCours: lues.some((a) => a.enCours),
-    annuel: euros(annuel),
-    mensuel: euros(annuel / 12)
-  };
-  const [premiere] = utilisables;
-  if (premiere === undefined) return { statut: 'refuse', motif: 'Aucune année lue.' };
-  const hypothese = utilisables.find((r) => r.statut === 'hypothese');
-  if (hypothese !== undefined) return { ...hypothese, valeur };
-  /* Une année projetée est une prévision, même lue sur un barème publié : la
-     moyenne qui la contient ne se publie pas. */
-  if (valeur.avecAnneeEnCours) {
-    const derniere = lues[lues.length - 1]?.annee ?? Number(premiere.verifieLe.slice(0, 4));
-    return { statut: 'hypothese', valeur, source: `${premiere.source} ; ${derniere} projetée au 31 décembre`, verifieLe: premiere.verifieLe, depuis: `${derniere}-01` as Mois };
-  }
-  return { statut: 'publie', valeur, source: premiere.source, verifieLe: premiere.verifieLe };
+  if (reference === null) return { statut: 'refuse', motif: 'Aucun mois entier d’activité.' };
+  const mois = moisEntre(du, au).length;
+  return { ...reference, valeur: { du, au, mois, annees, mensuel: euros(total / mois) } };
 }
 
-/* ─────────────────────────────────────────────────────────────────────────
-   La capacité d'emprunt : la règle, appliquée aux saisies du moment
-   ───────────────────────────────────────────────────────────────────────── */
-
-export interface SaisiesDEmprunt {
-  /** Les mensualités de crédit déjà en cours (auto, consommation…), assurance comprise. */
-  readonly mensualitesEnCours: number;
-  /** Le taux annuel du crédit, assurance comprise, en pour cent ; `null` tant qu'il n'est pas saisi. */
-  readonly tauxAnnuelPourcent: number | null;
-  readonly dureeAnnees: number;
-  readonly apport: number;
-}
-
-export interface CapaciteDEmprunt {
-  readonly mensualiteMax: Euros;
-  /** Ce qui reste pour un nouveau crédit, mensualités en cours déduites ; jamais négatif. */
-  readonly mensualitePossible: Euros;
-  /** `null` sans taux saisi : on ne choisit pas le taux d'une banque à sa place. */
-  readonly montant: Euros | null;
-  /** Le montant empruntable et l'apport. */
-  readonly budget: Euros | null;
-}
-
-/**
- * Le capital qu'une mensualité rembourse, à taux et durée donnés : la formule
- * de l'annuité constante, C = M × (1 − (1 + i)⁻ⁿ) / i, au taux mensuel i sur
- * n mois. À taux nul, C = M × n — la formule générale diviserait par zéro.
- */
-export function capitalEmpruntable(mensualite: number, tauxAnnuelPourcent: number, dureeAnnees: number): Euros {
-  const n = Math.round(dureeAnnees * 12);
-  if (mensualite <= 0 || n <= 0) return euros(0);
-  const i = tauxAnnuelPourcent / 100 / 12;
-  if (i === 0) return euros(mensualite * n);
-  return euros((mensualite * (1 - (1 + i) ** -n)) / i);
-}
-
-/**
- * La capacité d'emprunt : le taux d'effort sur le revenu retenu, moins ce qui
- * se rembourse déjà. Le revenu est celui de la banque (`revenuRetenu`), pas
- * le résultat de l'Analyse : c'était l'écart que le lot corrige.
- */
-export function capaciteDEmprunt(revenuMensuel: number, tauxEffort: number, s: SaisiesDEmprunt): CapaciteDEmprunt {
-  const mensualiteMax = revenuMensuel * tauxEffort;
-  const mensualitePossible = Math.max(0, mensualiteMax - Math.max(0, s.mensualitesEnCours));
-  const montant = s.tauxAnnuelPourcent === null || !Number.isFinite(s.tauxAnnuelPourcent) || s.tauxAnnuelPourcent < 0
-    ? null
-    : capitalEmpruntable(mensualitePossible, s.tauxAnnuelPourcent, s.dureeAnnees);
+function revenusRetenus(faits: Faits, premier: Mois, m0: Mois): Pick<SyntheseBanque, 'revenuDepuisLeDebut' | 'revenuDesAvis'> {
+  const annee = Number(m0.slice(0, 4));
+  const plancher = (a: number): Mois => (premier > `${a}-01` ? premier : `${a}-01` as Mois);
+  const debut = plancher(annee - ANNEES_MOYENNEES + 1);
+  const debutAvis = plancher(annee - ANNEES_MOYENNEES);
+  const decembre = `${annee - 1}-12` as Mois;
+  const dernier = decalerMois(m0, -1);
   return {
-    mensualiteMax: euros(mensualiteMax),
-    mensualitePossible: euros(mensualitePossible),
-    montant,
-    budget: montant === null ? null : euros(montant + Math.max(0, s.apport))
+    revenuDepuisLeDebut: debut > dernier
+      ? { statut: 'refuse', motif: 'Pas encore un mois entier d’activité.' } : revenuRetenuEntre(faits, debut, dernier),
+    revenuDesAvis: debutAvis > decembre
+      ? { statut: 'refuse', motif: 'Aucune année close : pas encore d’avis d’imposition.' } : revenuRetenuEntre(faits, debutAvis, decembre)
   };
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
    L'activité en cours : ce qui rassure sur demain
    ───────────────────────────────────────────────────────────────────────── */
-
-export interface MissionBanque {
-  readonly client: string;
-  readonly depuis: DateISO | null;
-  /** Le tarif du jour : celui du rythme qui couvre aujourd'hui, sinon celui de la mission. */
-  readonly tjm: Euros;
-  /** Un tarif différent déjà posé au planning, et son premier jour ; `null` s'il n'y en a pas. */
-  readonly prochainTarif: { readonly tjm: Euros; readonly depuis: DateISO } | null;
-  /** L'échéance du contrat (reconductions comprises) ; `null` : sans date de fin. */
-  readonly fin: DateISO | null;
-}
-
-export interface PlanningBanque {
-  /** Du mois courant au dernier mois qui a des jours au planning. */
-  readonly du: Mois;
-  readonly jusquA: Mois | null;
-  /** Les jours au planning des missions signées : la rangée de l'onglet Missions. */
-  readonly jours: number;
-  /** Leur valeur hors taxes : le réalisé prévu de l'Analyse, mois par mois. */
-  readonly montant: Euros;
-}
-
-/**
- * Les missions signées en cours, au tarif du jour.
- *
- * Le TJM de la fiche ne suffit pas : le jeu d'essai porte 480 € sur la
- * mission et 500 € sur le rythme de 2027. Imprimer 480 € taisait la hausse
- * déjà signée, et le montant du planning (au tarif de chaque jour) ne
- * retombait plus sur « jours × TJM » de la même page. Le tarif se lit donc
- * comme la facture le lit (`tarifALaDate`), sur le premier client de la
- * mission — celui qui la facture.
- */
-function missionsEnCours(faits: Faits, aujourdhui: DateISO): readonly MissionBanque[] {
-  return faits.missions
-    .filter((m) => m.statut === 'active')
-    .map((m): MissionBanque => {
-      const rythmes = m.entites[0]?.rythmes ?? [];
-      const tjm = tarifALaDate(aujourdhui, rythmes, m.tjm);
-      const suivant = rythmes
-        .filter((r) => r.du > aujourdhui && (r.tjm ?? m.tjm) !== tjm)
-        .sort((a, b) => (a.du < b.du ? -1 : 1))[0];
-      return {
-        client: m.clientNom.trim() || m.description.trim() || 'Client non nommé',
-        depuis: m.debut,
-        tjm,
-        prochainTarif: suivant === undefined ? null : { tjm: suivant.tjm ?? m.tjm, depuis: suivant.du },
-        fin: echeanceEnCours(m, aujourdhui)
-      };
-    })
-    .sort((a, b) => ((a.depuis ?? '') < (b.depuis ?? '') ? -1 : 1));
-}
-
-/**
- * Les jours au planning des douze prochains mois, et ce qu'ils valent.
- *
- * Le carnet signé de la Synthèse écarte une mission sans date de fin : son
- * reste ne se compte pas, et la carte disait « 0 j · 0 € » pendant que le
- * planning portait ≈ 115 jours de décembre à juin. Ici, on lit le planning
- * lui-même — la rangée « jours signés » de l'onglet Missions, et le réalisé
- * prévu de l'Analyse pour les mêmes mois : deux lecteurs d'un même planning,
- * aucun compte à part.
- */
-function planningDe(faits: Faits, m0: Mois, maintenant: Date): PlanningBanque {
-  const carnet = etatDuCarnet(faits, maintenant);
-  const fin = decalerMois(m0, 11);
-  const realise = realiseEtEncaisse(faits, maintenant, { du: m0, au: fin }).mois;
-  let jours = 0;
-  let jusquA: Mois | null = null;
-  for (let i = 0; i < carnet.mois.length; i += 1) {
-    const m = carnet.mois[i];
-    const j = carnet.joursSignes[i] ?? null;
-    if (m !== undefined && j !== null && j > 0) { jours += j; jusquA = m; }
-  }
-  const borne = jusquA;
-  const montant = borne === null ? 0 : realise.filter((m) => m.mois <= borne).reduce((t, m) => t + m.realise, 0);
-  return { du: m0, jusquA: borne, jours, montant: euros(montant) };
-}
 
 export interface ClientsBanque {
   /** Le premier client des douze derniers mois, et depuis quand il en est un. */
@@ -404,14 +210,21 @@ export interface ComptesBanque {
   readonly disponible: Euros;
   /** Le jour de la dernière opération importée d'un relevé ; `null` sans relevé. */
   readonly dernierReleve: DateISO | null;
+  /** Ce qui peut se verser, en mois du besoin ; `null` quand le foyer fiscal manque. */
+  readonly autonomie: number | null;
 }
 
 function comptesDe(faits: Faits, maintenant: Date): ComptesBanque {
-  const t = tresorerieDouzeMois(faits, maintenant).tresorerie;
+  const douze = tresorerieDouzeMois(faits, maintenant);
+  const t = douze.tresorerie;
   const dernierReleve = faits.mouvementsBancaires.reduce<DateISO | null>(
     (d, m) => (d === null || m.date > d ? m.date : d), null
   );
-  return { solde: t.solde, provisions: t.provisions, disponible: t.dispo, dernierReleve };
+  return {
+    solde: t.solde, provisions: t.provisions, disponible: t.dispo, dernierReleve,
+    // La règle de la Synthèse, qui la lit au même endroit.
+    autonomie: douze.foyerIncomplet !== null ? null : autonomieMois(t.versable, faits.besoinMensuel)
+  };
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -450,75 +263,96 @@ const estBissextile = (a: number): boolean => (a % 4 === 0 && a % 100 !== 0) || 
    La page
    ───────────────────────────────────────────────────────────────────────── */
 
-export interface MoisDeChiffre {
-  readonly mois: Mois;
-  /** Encaissé hors taxes ; le mois courant n'est pas fini. */
-  readonly encaisse: Euros;
+/** Où le plafond du régime micro laisse l'activité, cette année et la suivante. */
+export interface RegimeBanque {
+  /** Le plafond de l'année prévue — de l'année en cours sans prévisionnel. */
+  readonly plafond: Resolution<Euros>;
+  readonly anneeEnCoursDepasse: boolean;
+  readonly anneePrevueDepasse: boolean;
+  /** Deux années de suite au-dessus : le micro s'arrête au 1ᵉʳ janvier qui suit la seconde. */
+  readonly perduEn: number | null;
+}
+
+function regimeDe(faits: Faits, projeteEnCours: number, prevu: { annee: number; ca: number } | null, annee: number): RegimeBanque {
+  const plafondDe = (a: number): Resolution<Euros> =>
+    plafondMicro(`${a}-01` as Mois, faits.entreprise.typeActivite, faits.entreprise.debutActivite);
+  const depasse = (a: number, ca: number): boolean => { const p = plafondDe(a); return p.statut !== 'refuse' && ca > p.valeur; };
+  const avant = depasse(annee - 1, caEncaisseAnnee(faits, annee - 1));
+  const enCours = depasse(annee, projeteEnCours);
+  const suivante = prevu !== null && depasse(prevu.annee, prevu.ca);
+  return {
+    plafond: plafondDe(prevu?.annee ?? annee), anneeEnCoursDepasse: enCours, anneePrevueDepasse: suivante,
+    perduEn: avant && enCours ? annee + 1 : enCours && suivante ? annee + 2 : null
+  };
 }
 
 export interface SyntheseBanque {
   readonly aujourdhui: DateISO;
   readonly moisCourant: Mois;
   readonly premierMois: Mois | null;
-  /** Les mois d'activité, celui-ci compris. */
-  readonly moisDActivite: number;
+  /** Les mois révolus depuis le début d'activité. */
+  readonly anciennete: number;
   readonly identite: IdentiteBanque;
-  readonly annees: readonly AnneeBanque[];
-  /** Les deux lectures du revenu : sur les années closes, puis avec l'année en cours projetée. */
-  readonly revenuAnneesCloses: Resolution<RevenuRetenu>;
-  readonly revenuAvecAnneeEnCours: Resolution<RevenuRetenu>;
+  /** Trois exercices clos au plus, l'année en cours, puis la suivante en prévisionnel. */
+  readonly exercices: readonly Exercice[];
+  readonly mois: readonly MoisDExercice[];
+  readonly previsionnel: Resolution<Previsionnel>;
+  /** L'année en cours projetée au 31 décembre : le même nombre qu'au Pilote. */
+  readonly projete: Resolution<BeneficeProjete>;
+  /** Les deux lectures du revenu : tous les mois entiers, ou les seules années closes. */
+  readonly revenuDepuisLeDebut: Resolution<RevenuRetenu>;
+  readonly revenuDesAvis: Resolution<RevenuRetenu>;
   /** Le taux d'abattement de l'année en cours : la page le nomme plutôt que de l'écrire en dur. */
   readonly abattement: Resolution<number>;
   readonly tauxEffort: Resolution<number>;
   readonly dureeMax: Resolution<number>;
-  /** Le chiffre d'affaires de chaque mois, depuis le premier (36 au plus). */
-  readonly caParMois: readonly MoisDeChiffre[];
   readonly missions: readonly MissionBanque[];
   readonly planning: PlanningBanque;
   readonly clients: ClientsBanque;
   readonly comptes: ComptesBanque;
+  readonly regime: RegimeBanque;
   readonly jalons: JalonsBanque;
-  /** Pour le panneau « Avant de l'envoyer » : jamais imprimé. */
   readonly declarations: EtatDesDeclarations | null;
+  /** Les déclarations en retard, nommées : la page les montre, elle ne les compte pas seulement. */
+  readonly retards: readonly Obligation[];
 }
-
-/** Le graphe remonte trois ans au plus : les années lues par la banque. */
-const MOIS_DU_GRAPHE = ANNEES_LUES * 12;
 
 export function syntheseBanque(faits: Faits, maintenant: Date = new Date()): SyntheseBanque {
   const aujourdhui = dateDuJour(maintenant);
   const m0 = moisCourant(maintenant);
   const premier = premierMoisConnu(faits);
   const actif = premier !== null && premier <= m0;
-  const annees = actif ? anneesDe(faits, premier, m0, maintenant) : [];
-  const recettes = recettesEncaissees(faits);
-  const debutGraphe = actif ? (decalerMois(m0, -(MOIS_DU_GRAPHE - 1)) > premier ? decalerMois(m0, -(MOIS_DU_GRAPHE - 1)) : premier) : m0;
-  const caParMois = actif
-    ? moisEntre(debutGraphe, m0).map((m) => ({
-      mois: m,
-      encaisse: euros(recettes.filter((r) => r.encaisseeLe.startsWith(m)).reduce((t, r) => t + r.montant, 0))
-    }))
-    : [];
   const annee = Number(m0.slice(0, 4));
   const obligations = obligationsEntre(faits, '1970-01-01' as DateISO, `${annee + 1}-12-31` as DateISO, aujourdhui);
+  const previsionnel: Resolution<Previsionnel> = actif
+    ? previsionnelDe(faits, maintenant) : { statut: 'refuse', motif: 'Aucune activité encore.' };
+  const exercices = actif ? exercicesDe(faits, premier, previsionnel, maintenant) : [];
+  const projete = beneficeNetProjete(faits, maintenant);
+  const derniere = exercices.at(-1);
+  const prevu = derniere?.nature === 'previsionnel' && derniere.resultat.statut !== 'refuse'
+    ? { annee: derniere.annee, ca: derniere.resultat.valeur.composition.encaisse } : null;
+  const sansActivite = { statut: 'refuse' as const, motif: 'Aucune activité encore.' };
   return {
     aujourdhui,
     moisCourant: m0,
     premierMois: premier,
-    moisDActivite: actif ? moisEntre(premier, m0).length : 0,
+    anciennete: actif ? moisRevolus(faits.entreprise.debutActivite ?? `${premier}-01` as DateISO, aujourdhui) : 0,
     identite: identiteDe(faits, m0),
-    annees,
-    revenuAnneesCloses: revenuRetenu(annees, false),
-    revenuAvecAnneeEnCours: revenuRetenu(annees, true),
+    exercices,
+    mois: actif ? moisDesExercices(faits, exercices, premier, previsionnel, maintenant) : [],
+    previsionnel,
+    projete,
+    ...(actif ? revenusRetenus(faits, premier, m0) : { revenuDepuisLeDebut: sansActivite, revenuDesAvis: sansActivite }),
     abattement: tauxAbattement(`${annee}-12` as Mois, faits.entreprise.typeActivite),
     tauxEffort: tauxEffortHcsf(m0),
     dureeMax: dureeMaxHcsf(m0),
-    caParMois,
     missions: missionsEnCours(faits, aujourdhui),
     planning: planningDe(faits, m0, maintenant),
     clients: actif ? clientsDe(faits, premier, m0, maintenant) : { premier: null, nombre: 0, delaiMedian: null, aEncaisser: euros(0), enRetard: euros(0) },
     comptes: comptesDe(faits, maintenant),
+    regime: regimeDe(faits, projete.statut === 'refuse' ? 0 : projete.valeur.composition.encaisse, prevu, annee),
     jalons: jalonsDe(faits.entreprise.debutActivite),
-    declarations: etatDesDeclarations(obligations, aujourdhui)
+    declarations: etatDesDeclarations(obligations, aujourdhui),
+    retards: declarationsEnRetard(obligations)
   };
 }

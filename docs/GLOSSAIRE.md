@@ -66,6 +66,7 @@ porte pas.
 | **À toi au prochain paiement** | Au Pilote, quand rien n'est reçu dans le mois : ta part de la prochaine facture attendue, « ≈ » parce qu'elle est prévue. |
 | **Impôt provisionné** (« à provisionner » pour la part d'un mois) | L'impôt de l'année projetée au simulateur, pour la part déjà encaissée, − ce qui est déjà prélevé pour la même année. Un virement du compte pro qui finance un prélèvement compte comme prélevé, une seule fois. Jamais « à ajouter », ni « à garder de côté ». |
 | **TVA due** | La TVA collectée moins la TVA déductible, à payer à sa déclaration. |
+| **TVA récupérée** | La TVA des achats payés sur la période que la loi laisse déduire, pièce à l'appui. Jamais celle d'un billet de transport de personnes ; pas celle d'un « Déplacement » tant qu'on n'a pas dit si c'en était un. | La TVA autoliquidée sur un achat hors de France : due et déduite ensemble, elle se dit à part. |
 
 ## L'activité
 
@@ -75,9 +76,27 @@ porte pas.
 | **TJM** | Le tarif journalier d'une mission, hors taxes. |
 | **TJM moyen** | Le CA au planning de l'année ÷ ses jours au planning : une moyenne **pondérée par les jours**. Sans planning, la moyenne simple des tarifs signés, et la source le dit. |
 | **Marge sous le plafond** | Le plafond − le CA projeté au 31/12 (« marge prévue ») ; l'écart avec l'encaissé à ce jour se dit dessous, nommé. |
+| **Facturé, payé (Factures)** | Hors taxes, les factures émises dans la période choisie, brouillons et annulées exclus ; payé, la part de ces factures dont l'argent est arrivé, même si elles demandent encore un geste. |
 | **À encaisser / attendu** | « À encaisser » : toutes les factures envoyées non payées, HT. « Attendu d'ici le 31 décembre » : la part qui arrive avant la fin de l'année, à l'échéance de chaque client. |
 | **Versable d'un mois** | Son encaissé HT − ses cotisations et la CFP − sa part de l'impôt de l'année projetée au simulateur − ses dépenses au coût réel − la CFE, au mois où elle est due. Sur l'année, la moyenne des mois finis est le bénéfice après impôt par mois ; sur un trimestre ou un mois, un écart reste, dit à l'écran : le bénéfice y répartit la CFE et l'impôt sur l'année, le versable compte la CFE quand elle est due. **À l'Analyse seulement** : « tu peux te verser », ailleurs, lit le compte et la trésorerie de sécurité. Sans impôt calculable, le libellé dit « avant impôt ». |
 | **Balance d'un mois** | Tout ce qui entre sur le compte − tout ce qui en sort, versements et TVA compris. « Cumulé » additionne les mois de la période ; le solde y ajoute ce qu'il y avait avant. Les lignes « à classer » restent dehors, et l'écran le dit : elles peuvent doubler une échéance déjà comptée. |
+
+## Le dossier de financement (Synthèse › Emprunter)
+
+Le vocabulaire du banquier, sur cette vue et son PDF seulement.
+
+| Terme | Ce qu'il compte |
+|---|---|
+| **Réalisé** | L'encaissé jusqu'au jour du dossier. Jamais « projeté », « signé » ni « poursuivi » dans un document tendu à une banque. |
+| **Prévisionnel** | L'année suivante : le rythme des missions en cours × leur tarif, moins les congés de Réglages, encaissé au délai du client. Une mission s'arrête à sa date de fin. |
+| **Capacité de rémunération** | Le bénéfice après impôt, moyen par mois, sur les mois entiers : le « par mois » du tableau plus haut, sous le nom que lit une banque. |
+| **Marge avant impôt** | Bénéfice avant impôt ÷ chiffre d'affaires. Pas « marge nette » : l'impôt n'en est pas retiré. |
+| **Trésorerie nette** | Solde − dû : le disponible, sous son nom comptable. |
+| **Dettes fiscales et sociales** | Le dû. |
+| **Créances clients** | À encaisser, HT. |
+| **Revenu retenu** | Le revenu imposable ÷ les **mois d'activité** (jamais ÷ 12 une année commencée en avril), plus celui du co-emprunteur. Deux lectures : depuis le début, ou le dernier avis d'imposition seul. |
+| **Taux d'endettement** | (Mensualité du projet + crédits en cours) ÷ revenu retenu. Au plus 35 %, assurance comprise, sur 25 ans : la règle du HCSF. |
+| **Capacité d'emprunt** | Le capital que rembourse la mensualité encore possible, au taux et à la durée saisis. |
 
 ## La règle des graphes
 

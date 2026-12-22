@@ -13,7 +13,7 @@ import { AvecInfo } from '../components/Intitule';
 import styles from './Compte.module.css';
 
 /**
- * Réglages › Compte & synchronisation — le parcours de première connexion
+ * Réglages › Compte et synchronisation — le parcours de première connexion
  * (maquette `docs/design/direction/compte.html`, retenue le 22/11).
  *
  * ─────────────────────────────────────────────────────────────────────────
@@ -207,6 +207,7 @@ export function Compte({ stockage, ecran, verifier, moteur }: ProprietesCompte =
             </p>
           )}
         />
+        <section className={`${styles.carte} ${styles.plis}`} aria-label="Santé du projet">
         <SanteDuProjet
           config={config}
           {...(verifier === undefined ? {} : { verifier })}
@@ -214,6 +215,7 @@ export function Compte({ stockage, ecran, verifier, moteur }: ProprietesCompte =
             <button type="button" className={styles.action} onClick={oublierProjet}>Changer de projet</button>
           )}
         />
+        </section>
       </div>
     );
   } else {
@@ -227,8 +229,8 @@ export function Compte({ stockage, ecran, verifier, moteur }: ProprietesCompte =
         onDeconnecte={(texte) => { setSession(null); setMessage(texte); }}
         onChangerDeProjet={oublierProjet}
         {...(moteur === undefined ? {} : { moteur })}
-        sante={(pied, suite) => (
-          <SanteDuProjet config={relie} pied={pied} suite={suite} {...(verifier === undefined ? {} : { verifier })} />
+        sante={(pied) => (
+          <SanteDuProjet config={relie} pied={pied} {...(verifier === undefined ? {} : { verifier })} />
         )}
       />
     );
@@ -276,7 +278,7 @@ function Accueil({ onGuider, onDejaProjet }: { onGuider: () => void; onDejaProje
         <p className={styles.explication}>
           Une sauvegarde en fichier, à ranger où tu veux (ton Drive, une clé USB).
         </p>
-        <a className={styles.lien} href="#/reglages/donnees">Réglages › Données &amp; export ›</a>
+        <a className={styles.lien} href="#/reglages/donnees">Réglages › Données et export ›</a>
       </section>
     </div>
   );

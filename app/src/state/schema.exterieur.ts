@@ -7,6 +7,7 @@
  * (voir pourquoi ci-dessous). Rangé dans `schema.ts`, il faisait passer
  * l'entrée de 80 Ko ; le magasin le charge à la demande, comme les migrations.
  */
+import { type ProjetImmobilier, PROJET_MONTANT_MAX, PROJET_MOTS_MAX } from '../domain/calculs/financement';
 import { estCategorieDepense } from '../domain/calculs/depenses.categories';
 import { regleLisible } from '../domain/calculs/banque.regles';
 import { partImpotTient } from '../domain/calculs/banque.virement';
@@ -45,9 +46,36 @@ export function motifRefusExterieur(brut: unknown): string | null {
   return motifRefusFaits(brut) ?? motifRefusChampsDuSchema25(brut) ?? motifRefusChampsDuSchema26(brut)
     ?? motifRefusChampsDuSchema27(brut) ?? motifRefusChampsDuSchema28(brut) ?? motifRefusChampsDuSchema29(brut)
     ?? motifRefusMouvementsDuCompte(brut) ?? motifRefusChampsDuSchema31(brut) ?? motifRefusChampsDuSchema32(brut) ?? motifRefusPartImpot(brut)
-    ?? motifRefusRegles(brut)
+    ?? motifRefusRegles(brut) ?? motifRefusProjet(brut)
     ?? motifRefusLiensDuSchema33(brut) ?? motifRefusTvaEnDedans(brut) ?? motifRefusCorrections(brut) ?? motifRefusZoneFeries(brut)
     ?? motifRefusValeurs(brut);
+}
+
+/**
+ * Le projet immobilier (schéma 44). Il s'imprime dans un dossier tendu à une
+ * banque : un nombre écrit en texte s'y additionnerait en « 27000010000 », une
+ * durée nulle y diviserait par zéro. Un champ inconnu refuse aussi.
+ */
+const montantLisible = (v: unknown): boolean => typeof v === 'number' && v >= 0 && v <= PROJET_MONTANT_MAX;
+const pourcentLisible = (v: unknown): boolean => typeof v === 'number' && v >= 0 && v <= 100;
+const motsLisibles = (v: unknown): boolean => typeof v === 'string' && v.length <= PROJET_MOTS_MAX;
+const FORMES_DU_PROJET: Readonly<Record<keyof ProjetImmobilier, (v: unknown) => boolean>> = {
+  prix: (v) => v === null || montantLisible(v), epargne: (v) => v === null || montantLisible(v),
+  travaux: montantLisible, garantie: montantLisible, apport: montantLisible, autreRevenu: montantLisible,
+  creditsEnCours: montantLisible, loyer: montantLisible,
+  notairePourcent: pourcentLisible, tauxPourcent: pourcentLisible,
+  dureeAnnees: (v) => typeof v === 'number' && v >= 1 && v <= 30,
+  aDeux: (v) => typeof v === 'boolean', lecture: (v) => v === 'depuis_le_debut' || v === 'avis',
+  coEmprunteur: motsLisibles, experience: motsLisibles, preavis: motsLisibles
+};
+
+function motifRefusProjet(brut: unknown): string | null {
+  const projet = estObjet(brut) ? brut['projetImmobilier'] : undefined;
+  if (projet === undefined) return null;
+  const formes: Readonly<Record<string, (v: unknown) => boolean>> = FORMES_DU_PROJET;
+  const lisible = estObjet(projet)
+    && Object.entries(projet).every(([k, v]) => Object.hasOwn(formes, k) && formes[k]?.(v) === true);
+  return lisible ? null : 'Le projet immobilier est illisible : rien n’a été chargé.';
 }
 
 /** La zone des jours fériés (schéma 37) : une valeur inconnue ferait lire un calendrier qui n'existe pas. */
@@ -255,7 +283,8 @@ function motifRefusChampsDuSchema31(brut: unknown): string | null {
  * document de FREEL. Un mois illisible ne serait retrouvé par aucun mois du
  * planning : la facture ne couvrirait rien, et le mois resterait « à
  * enregistrer » pour toujours. Absents, ils sont légitimes : la migration les
- * comble.
+ * comble. Les missions d'une facture (schéma 43) se lisent dans le même
+ * passage : une liste qui n'en est pas une ferait tomber l'écran Factures.
  */
 function motifRefusChampsDuSchema29(brut: unknown): string | null {
   if (!estObjet(brut)) return null;
@@ -266,6 +295,10 @@ function motifRefusChampsDuSchema29(brut: unknown): string | null {
   }
   for (const [i, r] of elements(brut['recettes']).entries()) {
     if (!estObjet(r)) continue;
+    const missions = r['missionIds'];
+    if (missions != null && (!Array.isArray(missions) || missions.some((m) => typeof m !== 'string'))) {
+      return `Les missions de la recette n° ${i + 1} sont illisibles : rien n’a été chargé.`;
+    }
     const par = r['emisePar'];
     const mois = r['moisFacture'];
     if ((par !== undefined && par !== 'freel' && par !== 'externe')

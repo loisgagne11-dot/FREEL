@@ -22,8 +22,9 @@ import { memesFaits, schemaDuCompte } from '../../state/synchro.regle';
 import { ecrireBase, lireBase, noterSynchronisation } from '../../infra/synchro.appareil';
 import { type EtatSynchroAppareil, publierEtatSynchro } from '../../infra/synchro.etat';
 import { type MoteurSynchro, moteurPour } from '../../infra/synchro.moteur';
-import { useEtatSynchro } from '../synchro.affichage';
-import { AChoisir, PhraseAutomatique } from './Compte.synchro';
+import { FAMILLES, familleSynchro, useEtatSynchro } from '../synchro.affichage';
+import { AChoisir, CompteADecider, PhraseAutomatique } from './Compte.synchro';
+import { Repli } from './Config.ligne';
 import type { RapportMigration } from '../../infra/migration';
 import { convertirBundle } from '../../infra/migration.legacy';
 import { estLeJeuDeDemonstration } from '../../domain/calculs/demonstration';
@@ -213,24 +214,14 @@ const ENTETES: Readonly<Record<EtatSynchro, { titre: string; pastille: string; t
 };
 
 /**
- * La pastille et le titre de la carte quand l'appareil se synchronise tout
- * seul (lot 42) : « Sauvegardé », et ce qui se passe — à jour, envoi…, à
- * choisir, hors ligne. Les états où le compte n'est plus celui qu'on croit
- * gardent le titre neutre : « Sauvegardé » y serait une promesse fausse.
+ * L'en-tête quand l'appareil se synchronise tout seul : l'une des cinq
+ * familles, la cause étant dans la phrase. Quand le compte n'est plus celui
+ * qu'on croit, « Sauvegardé » serait une promesse fausse : le titre reste neutre.
  */
-const ENTETES_AUTO: Readonly<Record<EtatSynchroAppareil['phase'], { titre: string; pastille: string; ton: TonStatut }>> = {
-  inactif: { titre: 'Sauvegardé', pastille: 'à jour', ton: 'ok' },
-  'a-jour': { titre: 'Sauvegardé', pastille: 'à jour', ton: 'ok' },
-  envoi: { titre: 'Sauvegardé', pastille: 'envoi…', ton: 'attente' },
-  'attente-saisie': { titre: 'Sauvegardé', pastille: 'mise à jour en attente', ton: 'attente' },
-  'hors-ligne': { titre: 'Sauvegardé', pastille: 'hors ligne', ton: 'attente' },
-  'a-choisir': { titre: 'Sauvegardé', pastille: 'à choisir', ton: 'attente' },
-  erreur: { titre: 'Sauvegardé', pastille: 'en échec', ton: 'attente' },
-  reconnecter: { titre: 'Compte relié', pastille: 'session refusée', ton: 'attente' },
-  'mettre-a-jour': { titre: 'Compte relié', pastille: 'version plus récente', ton: 'attente' },
-  anomalie: { titre: 'Compte relié', pastille: 'à vérifier', ton: 'attente' },
-  demonstration: { titre: 'Compte relié', pastille: 'démonstration', ton: 'neutre' }
-};
+function enteteAuto(phase: EtatSynchroAppareil['phase']): { titre: string; pastille: string; ton: TonStatut } {
+  const famille = FAMILLES[familleSynchro(phase)];
+  return phase === 'anomalie' ? { ...famille, titre: 'Compte relié' } : famille;
+}
 
 /**
  * Ce que dit « Synchroniser maintenant » d'un appareil synchronisé, une fois
@@ -263,7 +254,7 @@ export interface ProprietesRelie {
   /** Déconnecté ET projet oublié : le parent rouvre la saisie d'un projet. */
   readonly onChangerDeProjet: () => void;
   /** La santé du projet, avec les gestes de son pied et ce qu'ils ouvrent. */
-  readonly sante: (pied: ReactNode, suite: ReactNode) => ReactNode;
+  readonly sante: (pied: ReactNode) => ReactNode;
   /** Le moteur de la synchronisation automatique. Injectable pour les tests. */
   readonly moteur?: MoteurSynchro;
 }
@@ -298,7 +289,6 @@ export function Relie(
   const [effacement, setEffacement] = useState<{ readonly echec: boolean; readonly texte: string } | null>(null);
   const [enCours, setEnCours] = useState(false);
   const [effacerOuvert, setEffacerOuvert] = useState(false);
-  const [historiqueOuvert, setHistoriqueOuvert] = useState(false);
   const boutonEffacer = useRef<HTMLButtonElement>(null);
   const premiereLecture = useRef(false);
 
@@ -570,7 +560,7 @@ export function Relie(
     await seDeconnecter(config, session);
     ecrireSession(local, null);
     onDeconnecte('Déconnecté. Tes données restent sur cet appareil : « Effacer cet appareil », '
-      + 'dans Réglages › Données & export, les en retire.');
+      + 'dans Réglages › Données et export, les en retire.');
   }
 
   async function changerDeProjet(): Promise<void> {
@@ -581,7 +571,7 @@ export function Relie(
 
   /* ── Rendu ───────────────────────────────────────────────────────────── */
 
-  const entete = auto ? ENTETES_AUTO[etatAuto.phase] : ENTETES[lu ? synchro : 'inconnu'];
+  const entete = auto ? enteteAuto(etatAuto.phase) : ENTETES[lu ? synchro : 'inconnu'];
   const ici = resumer(faitsLocaux);
   const refus = distant === 'inconnu' ? null : motifRefusEnvoi(distant);
   const libre = etat.phase === 'connecte';
@@ -603,19 +593,15 @@ export function Relie(
           onConfirmer={() => void changerDeProjet()}
         />
       )}
-      <button type="button" className={styles.action} aria-expanded={historiqueOuvert}
-        disabled={!libre} onClick={() => setHistoriqueOuvert((v) => !v)}>
-        États précédents
-      </button>
     </>
   );
 
-  const suite = historiqueOuvert && libre && (
+  const etatsPrecedents = (
     <EtatsPrecedents
       config={config}
       session={session}
       distant={distant}
-      desactive={enCours}
+      desactive={enCours || !libre}
       lireDesLOuverture
       onCompteModifie={(i) => {
         if (i !== null) setDistant(i);
@@ -624,6 +610,47 @@ export function Relie(
       onRevenu={(i) => retenir(i.version, useFaits.getState().faits)}
     />
   );
+  /* Rien ne dit lequel des deux est le plus récent : « choisis le sens
+     ci-dessous » doit alors trouver les deux gestes ouverts, pas repliés. */
+  const sensAChoisir = !auto && lu && synchro === 'differe';
+  const gestesDansUnSens = (
+    <ul className={styles.operations}>
+      <li className={styles.operation}>
+        <button
+          type="button"
+          className={styles.actionPrincipale}
+          disabled={enCours || !libre || distant === 'inconnu' || refus !== null}
+          onClick={() => void demanderEnvoi()}
+        >
+          Enregistrer cet appareil sur le compte
+        </button>
+        <p className={styles.consequence}>
+          Envoie ce que contient <strong>cet appareil</strong>
+          {' '}({resumeCourt(ici)}) vers le compte, en remplacement de ce
+          qui s’y trouve.
+        </p>
+      </li>
+      <li className={styles.operation}>
+        <button type="button" className={styles.action} disabled={enCours || !libre} onClick={() => void recuperer()}>
+          Charger le compte sur cet appareil
+        </button>
+        <p className={styles.consequence}>
+          Sens inverse&nbsp;: ce qui est sur <strong>le compte</strong>
+          {' '}remplacera ce que contient cet appareil.
+        </p>
+      </li>
+    </ul>
+  );
+  // Un seul bouton vert par vue : quand il y a un choix à faire, c'est lui qui compte.
+  const aChoisir = auto && familleSynchro(etatAuto.phase) === 'a-choisir';
+  const gestePhase = !auto ? null
+    : etatAuto.phase === 'reconnecter'
+      ? <button type="button" className={`${styles.actionPrincipale} ${styles.actionVerte}`} onClick={() => void deconnecter()}>Me reconnecter</button>
+      : etatAuto.phase === 'mettre-a-jour'
+        ? <button type="button" className={`${styles.actionPrincipale} ${styles.actionVerte}`} onClick={() => window.location.reload()}>Recharger la page</button>
+        : etatAuto.phase === 'demonstration'
+          ? <button type="button" className={`${styles.actionPrincipale} ${styles.actionVerte}`} disabled={enCours} onClick={() => void recuperer()}>Charger le compte sur cet appareil</button>
+          : null;
 
   return (
     <div className={styles.pile}>
@@ -651,6 +678,16 @@ export function Relie(
           }}
         />
       )}
+      {auto && libre && etatAuto.phase === 'anomalie' && (
+        <CompteADecider
+          pourquoi={etatAuto.pourquoi}
+          ici={faitsLocaux}
+          desactive={enCours}
+          envoiPossible={distant !== 'inconnu' && refus === null}
+          onGarder={() => void demanderEnvoi()}
+          onPrendre={() => void recuperer()}
+        />
+      )}
       <section className={styles.carte} aria-labelledby={`${id}-titre`}>
         <div className={styles.enTete}>
           <h3 id={`${id}-titre`} className={styles.titreCarte}>
@@ -674,14 +711,14 @@ export function Relie(
           <div className={styles.ligne}><dt>Projet</dt><dd className={styles.mono}>{new URL(config.url).host}</dd></div>
           <div className={styles.ligne}><dt>Connecté</dt><dd>{session.email}</dd></div>
           <div className={styles.ligne}>
-            <dt>Cet appareil</dt><dd>{nombreDe(ici.recettes, 'recette')}, {nombreDe(ici.depenses, 'dépense')}</dd>
+            <dt>Contenu</dt><dd>{nombreDe(ici.recettes, 'recette')}, {nombreDe(ici.depenses, 'dépense')}</dd>
           </div>
         </dl>
 
         {libre && (
-          <>
             <div className={styles.actions}>
-              <button type="button" className={`${styles.actionPrincipale} ${styles.actionVerte}`}
+              {gestePhase}
+              <button type="button" className={`${styles.actionPrincipale} ${gestePhase === null && !aChoisir ? styles.actionVerte : ''}`}
                 disabled={enCours} onClick={() => void synchroniser()}>
                 {enCours ? 'Synchronisation…' : 'Synchroniser maintenant'}
               </button>
@@ -689,36 +726,9 @@ export function Relie(
                 Me déconnecter
               </button>
             </div>
-
-            <h4 className={styles.sousTitre}>Dans un sens précis</h4>
-            <ul className={styles.operations}>
-              <li className={styles.operation}>
-                <button
-                  type="button"
-                  className={styles.actionPrincipale}
-                  disabled={enCours || distant === 'inconnu' || refus !== null}
-                  onClick={() => void demanderEnvoi()}
-                >
-                  Enregistrer cet appareil sur le compte
-                </button>
-                <p className={styles.consequence}>
-                  Envoie ce que contient <strong>cet appareil</strong>
-                  {' '}({resumeCourt(ici)}) vers le compte, en remplacement de ce
-                  qui s’y trouve.
-                </p>
-              </li>
-              <li className={styles.operation}>
-                <button type="button" className={styles.action} disabled={enCours} onClick={() => void recuperer()}>
-                  Charger le compte sur cet appareil
-                </button>
-                <p className={styles.consequence}>
-                  Sens inverse&nbsp;: ce qui est sur <strong>le compte</strong>
-                  {' '}remplacera ce que contient cet appareil.
-                </p>
-              </li>
-            </ul>
-          </>
         )}
+
+        {sensAChoisir && <><h4 className={styles.sousTitre}>Dans un sens précis</h4>{gestesDansUnSens}</>}
 
         {etat.phase === 'confirmer-envoi' && (
           <ConfirmerEnvoi
@@ -753,25 +763,34 @@ export function Relie(
         {message !== null && <p role="status" className={styles.succes}>{message}</p>}
       </section>
 
-      {sante(pied, suite)}
+      {etat.phase === 'apercu-legacy' && (
+        <section className={styles.carte} aria-label="Données de l’ancienne application">
+          <Apercu
+            titre="Données de l’ancienne application"
+            rapport={etat.rapport}
+            majLe={etat.donnees.updated_at}
+            onConfirmer={() => void confirmerLegacy(etat.donnees)}
+            onAnnuler={() => setEtat({ phase: 'connecte' })}
+          />
+        </section>
+      )}
 
-      {(libre || etat.phase === 'apercu-legacy') && (
-        <section className={styles.carte} aria-labelledby={`${id}-rares`}>
-          <h3 id={`${id}-rares`} className={styles.titreCarte}>Plus rarement</h3>
-          {etat.phase === 'apercu-legacy'
-            ? (
-              <Apercu
-                titre="Données de l’ancienne application"
-                rapport={etat.rapport}
-                majLe={etat.donnees.updated_at}
-                onConfirmer={() => void confirmerLegacy(etat.donnees)}
-                onAnnuler={() => setEtat({ phase: 'connecte' })}
-              />
-            )
-            : (
+      {/* Ce qu'on vient chercher une fois par an, sous son nom (planche du
+          22/12) : ouverts tous à la fois, ces gestes noyaient « à jour ». */}
+      <section className={`${styles.carte} ${styles.plis}`} aria-label="Plus de gestes sur le compte">
+        {!sensAChoisir && (
+          <Repli id="sens" titre="Dans un sens précis" resume="rarement utile une fois la synchronisation en place">
+            {gestesDansUnSens}
+          </Repli>
+        )}
+        {sante(pied)}
+        <Repli id="etats" titre="États précédents" resume="les 20 derniers du compte, pour revenir après une erreur">
+          {etatsPrecedents}
+        </Repli>
+        <Repli id="rare" titre="Plus rarement" resume="ancienne application, effacement">
               <ul className={styles.operations}>
                 <li className={styles.operation}>
-                  <button type="button" className={styles.action} disabled={enCours}
+                  <button type="button" className={styles.action} disabled={enCours || !libre}
                     onClick={() => void apercevoirLegacy()}>
                     Reprendre les données de l’ancienne application
                   </button>
@@ -796,7 +815,6 @@ export function Relie(
                   </p>
                 </li>
               </ul>
-            )}
           {effacerOuvert && (
             <PanneauEffacerAppareil
               classes={{ action: styles.action, succes: styles.succes, echec: styles.echec }}
@@ -869,8 +887,8 @@ export function Relie(
             </p>
           )}
           <p className={styles.explication}>Ton identifiant de connexion n’est pas supprimé.</p>
-        </section>
-      )}
+        </Repli>
+      </section>
     </div>
   );
 }
