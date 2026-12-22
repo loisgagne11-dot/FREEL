@@ -140,7 +140,7 @@ body { margin: 0; }
 .rm { position: relative; margin: 14px 0 4px; } .rm-v { position: relative; margin-left: 92px; } .rm-t { position: relative; }
 .rm-m { display: flex; border-bottom: 1px solid var(--line-2); } .rm-m > span { flex: 1 1 0; min-width: 0; padding: 8px 0; text-align: center; font-size: 14px; color: var(--muted); } .rm-m .now { font-weight: 700; color: var(--text); }
 .rm-pas { position: absolute; top: 0; bottom: 0; left: 0; background: var(--tint-2); } .rm-auj { position: absolute; top: 34px; bottom: 0; width: 0; border-left: 2px solid var(--text); z-index: 1; pointer-events: none; }
-.rm-auj span { position: absolute; bottom: -24px; right: -2px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.rm-auj span { position: absolute; bottom: -24px; right: 0; transform: translateX(50%); font-size: 13px; font-weight: 600; white-space: nowrap; }
 .rm-g { position: absolute; top: 38px; bottom: 0; border-left: 1px solid var(--line); opacity: .55; }
 .rm-l { position: relative; border-bottom: 1px solid var(--line-2); } .rm-l .nom { position: absolute; left: -92px; top: 0; bottom: 0; display: flex; align-items: center; width: 92px; font-size: 15px; font-weight: 600; }
 .rm-l::before { content: ""; position: absolute; left: -92px; width: 92px; bottom: -1px; border-bottom: 1px solid var(--line-2); }
@@ -150,7 +150,7 @@ body { margin: 0; }
 .rb .m { position: absolute; top: 7px; width: 20px; margin-left: -10px; text-align: center; font-size: 17px; line-height: 22px; color: var(--green); } .rb .m::before { content: ""; position: absolute; inset: 4px 3px; border-radius: 50%; background: var(--card-a); z-index: -1; } .rb.venir .m, .rb.flou .m { color: var(--muted); } .rb.faire .m { color: var(--chip-warn); } .rb.retard .m { color: var(--red); font-size: 19px; }
 .rb .e { position: sticky; left: 4px; display: inline-block; margin-top: 28px; white-space: nowrap; font-size: 13.5px; line-height: 1.25; padding-left: 5px; } .rb.fin { text-align: right; } .rb.fin .e { position: absolute; top: 0; left: auto; right: 19px; } .ob-tel .rb.fin .e { right: 6px; left: auto; } .rb.acpt .e { margin-left: 52%; }
 .rb .e1 { display: block; font-weight: 650; } .rb .e1.mo { font-size: 13px; letter-spacing: -.05em; word-spacing: -.2em; } .rb small { display: block; font-size: 12.5px; color: var(--muted); } .rb.retard .e1 { color: var(--red); } .rb.venir .e1 { font-weight: 500; }
-.ob-bureau .rm { margin-bottom: 30px; }
+.ob-bureau .rm { margin-bottom: 30px; } .rm-m small { display: block; margin: -1px 0 -3px; font-size: 12px; } .rb .m.pr { color: var(--muted); } .rb .b.pr { background: none; border: 1.5px dashed var(--muted-2); box-sizing: border-box; } .rm-l { overflow: visible; }
 /* Au téléphone : cinq mois à l'écran, le mois en cours au centre, le reste au doigt */
 .ob-tel .rm { margin: 8px -16px 0; } .ob-tel .rm-v { margin: 0; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; scrollbar-width: none; } .ob-tel .rm-v::-webkit-scrollbar { display: none; } .ob-tel .rm-m > span { scroll-snap-align: start; font-size: 14.5px; padding: 9px 0; } .ob-tel .rm-m small { display: block; margin: -2px 0 -4px; font-size: 11.5px; }
 .ob-tel .rm-l::before { display: none; } .ob-tel .rm-l .nom { position: sticky; left: 0; display: inline-block; width: auto; padding: 5px 0 0 16px; font-size: 13.5px; } .ob-tel .rb { height: 54px; } .ob-tel .rb .b { top: 9px; } .ob-tel .rb .m { top: 2px; } .ob-tel .rb .e { margin-top: 21px; left: 11px; font-size: 13px; } .ob-tel .rb small { font-size: 12px; }
@@ -161,6 +161,9 @@ body { margin: 0; }
 .ob-aj { font-size: 14px; color: var(--muted); white-space: nowrap; } .ob-dc .ob-l { border-radius: 0 !important; border-top: 1px solid var(--line); } .ob-dc .ob-l .n { font-weight: 550; }
 .ob-A .g { padding-top: 0 !important; display: flex; flex-direction: column; } .ob-A .g > .ob-r2:first-child { border-top: 0; } .ob-pq { margin-top: auto; padding: 8px 24px; } .ob-A .g .ob-pq { padding: 10px 24px; } .ob-pq .ob-lien { color: var(--muted) !important; font-weight: 500 !important; } .ob-tel .ob-T .ob-pq { padding: 4px 16px 6px; }
 .ob-tel .ob-T { padding: 0 !important; } .ob-tel .ob-T .ob-r2:first-child { border-top: 0; } .ob-tel .ob-dc .ob-l { min-height: 48px; } .ob-tel .ob-dc .ob-ls { margin-top: 0; }
+/* Les boutons remontent sur la ligne du titre : « on perd trop de place » (remarque sur Factures, 22/12). */
+.ob-bureau .e-main { position: relative; } .ob-bureau .ob-vues { position: absolute; top: 30px; right: 176px; } .ob-bureau .ob-vues button { padding: 0 20px; min-height: 42px; }
+.ob-tel h1 + p { display: none; }
 /* Le sélecteur de vue : le même au bureau, au téléphone et aux Simulateurs */
 .ob-vues { display: inline-flex; justify-self: start; align-self: flex-start; padding: 3px; border: 1px solid var(--line-2); border-radius: 999px; background: var(--tint-2); }
 .ob-vues button { min-height: 46px; padding: 0 26px; border: 0; border-radius: 999px; background: none; font-size: 15px; font-weight: 600; color: var(--muted); white-space: nowrap; }
@@ -249,7 +252,7 @@ body { margin: 0; }
     ['u26t2', 'urssaf', 2026, 7, 'URSSAF', 'URSSAF T2 2026', '6 021 €', 'fait', 'payée le 31 juillet'],
     ['pa', 'autre', 2026, 9, 'Plateforme', 'Plateforme agréée', '', 'faire', 'obligatoire depuis le 1ᵉʳ septembre'],
     ['i09', 'impot', 2026, 9, 'Impôt', 'Impôt, acompte', '150 €', 'fait', 'prélevé le 15 septembre'],
-    ['is25', 'impot', 2026, 9, 'Impôt 2025', 'Impôt, solde 2025', '640 €', 'fait', 'prélevé le 25 septembre'],
+    ['is25', 'impot', 2026, 9, 'Impôt 2025', 'Impôt, solde 2025', '640 €', 'fait', 'en 4 fois, jusqu’au 28 décembre'],
     ['i10', 'impot', 2026, 10, 'Impôt', 'Impôt, acompte', '150 €', 'fait', 'prélevé le 15 octobre'],
     ['t26', 'tva', 2026, 10, 'TVA', 'TVA, paiement', '2 444 €', 'fait', 'payée le 24 octobre'],
     ['u26t3', 'urssaf', 2026, 10, 'URSSAF', 'Déclarer l’URSSAF T3', '4 598 €', 'retard', 'limite le 31 octobre'],
@@ -289,6 +292,8 @@ body { margin: 0; }
     if (id === 'u26t4') return tete('Déclarer l’URSSAF T4', chip('', '○ Dès le 1ᵉʳ janvier'), x) + '<p class="mo ob-gros">≈ 3 328 €</p><p class="ob-p">Sur 12 900 € encaissés depuis octobre. Le montant montera si un client te paie d’ici le 31 décembre.</p>' + eq([['Novembre', '5 700 €', '7 200 € moins 1 500 € d’avoir'], ['Octobre', '7 200 €'], ['Décembre', '0 €', 'à ce jour']].sort(function (a, b) { return b[1].localeCompare(a[1]); }));
     if (id === 'ca12') return tete('Déclarer la TVA 2026', chip('', '○ Limite le 4 mai'), x) + '<p class="mo ob-gros">≈ 3 140 €</p><p class="ob-p">Ta dernière déclaration annuelle : dès 2027, la TVA se déclare chaque trimestre.</p><div class="ob-al"><b>2 factures encaissées sans TVA</b> peuvent changer ce montant.<div class="ob-duo" style="grid-template-columns:1fr"><button type="button" class="ob-mini">Les corriger ›</button></div></div>';
     if (id === 'is26') return tete('Impôt, solde 2026', chip('', '○ Dès le 27 septembre'), x) + '<p class="mo ob-gros">≈ 9 065 €</p><p class="ob-p">Prélevé tout seul, en 4 fois de septembre à décembre. Rien à faire ici.</p>';
+    if (id === 'is25') return tete(o[5], chip('', '3 sur 4 prélevés'), x) + '<p class="mo ob-gros">640 €</p>' + eq([['25 septembre', '160 €', '● prélevé'], ['26 octobre', '160 €', '● prélevé'], ['25 novembre', '160 €', '● prélevé'], ['28 décembre', '160 €', '○ prévu']]) + '<p class="ob-p">Au-delà de 300 €, le solde se prélève tout seul en 4 fois. Rien à faire.</p>';
+    if (id === 'i12') return tete('Impôt, acomptes', chip('', '○ Prochain le 15 janvier'), x) + '<p class="mo ob-gros">150 € par mois</p><p class="ob-p">Prélevé tout seul, le 15 ou le jour ouvré suivant. Le montant change chaque année en septembre.</p>';
     if (etat === 'flou') return tete(o[5], chip('', '? Pas noté'), x) + '<p class="ob-p">FREEL ne suivait pas encore cette démarche (' + o[8] + '). L’as-tu faite ?</p><div class="ob-ch"><button type="button" class="ob-mini" data-fait="' + id + '">Oui</button><button type="button" class="ob-mini">Non</button></div>';
     if (etat === 'fait') return tete(o[5], chip('ok', '● Fait'), x) + (o[6] ? '<p class="mo ob-gros">' + o[6] + '</p>' : '') + '<p class="ob-p">' + (e.f[id] ? 'Noté aujourd’hui.' : o[8].charAt(0).toUpperCase() + o[8].slice(1) + '.') + '</p><p class="ob-p"><button type="button" class="ob-lien"' + (e.f[id] ? ' data-annule="' + id + '">Annuler' : '>Corriger') + '</button></p>';
     return tete(o[5], chip('', '○ À venir'), x) + '<p class="ob-p">' + o[8].charAt(0).toUpperCase() + o[8].slice(1) + '. Les chiffres à recopier seront ici le moment venu.</p>';
@@ -302,14 +307,14 @@ body { margin: 0; }
 
   function vue(root) {
     var tel = root.hasAttribute('data-tel');
-    var e = { f: {}, an: 2026, sel: null, mois: 12, volet: null, vue: root.dataset.vue || 'faire' };
+    var e = { f: {}, an: 0, sel: null, mois: 12, volet: null, vue: root.dataset.vue || 'faire' };
     (root.dataset.fait || '').split(' ').filter(Boolean).forEach(function (i) { e.f[i] = i === 'u26t3' ? 'cours' : 'fait'; });
     if (root.dataset.an) { e.an = +root.dataset.an; e.mois = +root.dataset.mois; }
     var et = function (o) { return e.f[o[0]] || o[7]; }, de = function (id) { return L.filter(function (o) { return o[0] === id; })[0]; };
     function dessine() {
       var reste = ORDRE.filter(function (i) { return !e.f[i]; }), n = reste.length;
       var sel = e.sel || reste[0] || 'u26t4';
-      root.querySelector('h1').textContent = n === 0 ? 'Rien à faire avant le 1ᵉʳ janvier.' : NB[n] + ' à faire' + (reste[0] === 'u26t3' ? (n === 1 ? ', en retard.' : ', dont une en retard.') : '.');
+      root.querySelector('h1').textContent = tel && n ? (reste[0] === 'u26t3' ? '1 en retard' + (n > 1 ? ', ' + (n - 1) + ' à faire' : '') : n + ' à faire') : n === 0 ? 'Rien à faire avant le 1ᵉʳ janvier.' : NB[n] + ' à faire' + (reste[0] === 'u26t3' ? (n === 1 ? ', en retard.' : ', dont une en retard.') : '.');
       var ba = root.querySelector('[data-bascule]');
       if (ba) {
         ba.innerHTML = [['faire', 'À faire'], ['cal', 'Roadmap'], ['doc', 'Documents']].map(function (v) { return '<button type="button" role="tab" data-v="' + v[0] + '" class="' + (e.vue === v[0] ? 'on' : '') + '" aria-selected="' + (e.vue === v[0]) + '">' + v[1] + '</button>'; }).join('');
@@ -327,46 +332,48 @@ body { margin: 0; }
       } else F.innerHTML = (tel ? '' : '<div class="g">') + ids.map(function (i) { return r2(i, true && i === ids[ids.length - 1]); }).join('') + '<p class="ob-sous" style="margin:0">Ensuite</p>' + r2('u26t4', true) + '<div class="ob-ti ob-pq"><button type="button" class="ob-lien" data-i aria-expanded="false">Que risques-tu en cas de retard ?</button><div class="ob-note" role="note">' + NOTE_F + '</div></div>' + (tel ? '' : '</div><div class="ob-d" data-dossier role="region" aria-label="' + nom(sel) + '">' + dossier(de(sel), e, false) + '</div>');
       /* La ligne choisie est l'en-tête du dossier : son nom, son état et son montant ne se réécrivent pas à côté. */
       F.querySelectorAll('.ob-d .ob-dt, .ob-d .ob-gros').forEach(function (x) { x.remove(); });
-      var seg = '<div class="ob-seg" role="group" aria-label="Année">' + [2025, 2026, 2027].map(function (a) { return '<button type="button" data-an="' + a + '" class="' + (a === e.an ? 'on' : '') + '" aria-pressed="' + (a === e.an) + '">' + a + '</button>'; }).join('') + '</div>';
+      var seg = '<div class="ob-seg" role="group" aria-label="Année">' + [0, 2025, 2026, 2027].map(function (a) { return '<button type="button" data-an="' + a + '" class="' + (a === e.an ? 'on' : '') + '" aria-pressed="' + (a === e.an) + '">' + (a || 'Autour d’aujourd’hui') + '</button>'; }).join('') + '</div>';
       var T = function (a, m, j) { return a * 12 + m - 1 + (j - 1) / 31; }, AUJ = T(2026, 12, 15);
       /* id : ligne, rang, début, fin, position de la forme (début ou fin), deux mots sous la barre */
       var R = [
         ['u25t2', 0, 0, T(2025, 7, 1), T(2025, 7, 31), 'T2, le 31'], ['u25t3', 0, 0, T(2025, 10, 1), T(2025, 10, 31), 'T3, le 31'], ['u25t4', 0, 0, T(2026, 1, 1), T(2026, 1, 30), 'T4, le 30'],
         ['u26t1', 0, 0, T(2026, 4, 1), T(2026, 4, 30), 'T1, le 30'], ['u26t2', 0, 0, T(2026, 7, 1), T(2026, 7, 31), 'T2, le 31'], ['u26t3', 0, 0, T(2026, 10, 1), T(2026, 10, 31), 'T3, le 31'], ['u26t4', 0, 0, T(2027, 1, 1), T(2027, 2, 1), 'T4, le 1ᵉʳ févr.'],
         ['u27t1', 0, 0, T(2027, 4, 1), T(2027, 4, 30), 'le 30', 'T1'], ['u27t2', 0, 0, T(2027, 7, 1), T(2027, 8, 2), 'le 2 août', 'T2'], ['u27t3', 0, 0, T(2027, 10, 1), T(2027, 11, 2), 'le 2 nov.', 'T3'],
-        ['r25', 1, 0, T(2026, 5, 1), T(2026, 5, 31), 'pas noté', 'Revenus 2025', [T(2026, 5, 16)]], ['i12', 1, 0, T(2026, 9, 15), T(2026, 12, 15), 'acomptes', '150 € par mois', [T(2026, 9, 15), T(2026, 10, 15), T(2026, 11, 16), T(2026, 12, 15)]], ['is25', 1, 0, T(2026, 9, 25), T(2026, 9, 25), 'solde 2025'],
-        ['r26', 1, 0, T(2027, 5, 1), T(2027, 5, 31), 'dates à venir', 'Revenus 2026', [T(2027, 5, 16)]], ['is26', 1, 0, T(2027, 9, 27), T(2027, 12, 28), 'solde 2026, en 4 fois', '', [T(2027, 9, 27)]],
+        ['r25', 1, 1, T(2026, 5, 1), T(2026, 5, 31), 'pas noté', 'Revenus 2025', [T(2026, 5, 16)]], ['i12', 1, 0, T(2026, 9, 15), T(2027, 8, 16), 'acomptes, le 15', '150 € par mois', [T(2026, 9, 15), T(2026, 10, 15), T(2026, 11, 16), T(2026, 12, 15), T(2027, 1, 15), T(2027, 2, 15), T(2027, 3, 15), T(2027, 4, 15), T(2027, 5, 18), T(2027, 6, 15), T(2027, 7, 15), T(2027, 8, 16)]],
+        ['is25', 1, 1, T(2026, 9, 25), T(2026, 12, 28), 'solde 2025', '4 fois 160 €', [T(2026, 9, 25), T(2026, 10, 26), T(2026, 11, 25), T(2026, 12, 28)]],
+        ['r26', 1, 1, T(2027, 5, 1), T(2027, 5, 31), 'dates à venir', 'Revenus 2026', [T(2027, 5, 16)]], ['is26', 1, 1, T(2027, 9, 27), T(2027, 12, 27), 'solde 2026, en 4 fois', '', [T(2027, 9, 27), T(2027, 10, 25), T(2027, 11, 25), T(2027, 12, 27)]],
         ['t26', 2, 0, T(2026, 10, 24), T(2026, 10, 24), 'le 24'], ['t27a', 2, 0, T(2027, 4, 1), T(2027, 4, 30), 'jour à venir', 'T1', [T(2027, 4, 16)]], ['ca12', 2, 0, T(2027, 5, 4), T(2027, 5, 4), '2026, le 4'], ['t27b', 2, 0, T(2027, 7, 1), T(2027, 7, 31), 'jour à venir', 'T2', [T(2027, 7, 16)]], ['t27c', 2, 0, T(2027, 10, 1), T(2027, 10, 31), 'jour à venir', 'T3', [T(2027, 10, 16)]],
         ['c1447', 3, 0, T(2025, 12, 31), T(2025, 12, 31), 'pas noté', '1ʳᵉ déclaration'], ['cfe', 3, 0, T(2026, 12, 15), T(2026, 12, 15), 'le 15'], ['cfe27', 3, 0, T(2027, 12, 15), T(2027, 12, 15), '', 'le 15'],
-        ['pa', 4, 0, T(2026, 9, 1), AUJ, 'depuis le 1ᵉʳ sept.', 'Plateforme agréée', [T(2026, 9, 1)]], ['vig', 4, 0, T(2027, 2, 3), T(2027, 2, 3), 'le 3', 'Vigilance'], ['fe', 4, 0, T(2027, 9, 1), T(2027, 12, 31), 'dès le 1ᵉʳ sept.', 'Facture électronique', [T(2027, 9, 1)]]
+        ['pa', 4, 0, T(2026, 9, 1), AUJ, 'depuis le 1ᵉʳ sept.', 'Plateforme agréée', [T(2026, 9, 1)]], ['vig', 4, 0, T(2027, 2, 3), T(2027, 2, 3), tel ? 'le 3' : 'à renouveler le 3', 'Vigilance'], ['fe', 4, 0, T(2027, 9, 1), T(2027, 12, 31), 'dès le 1ᵉʳ sept.', 'Facture électronique', [T(2027, 9, 1)]]
       ];
-      var d0 = tel ? T(2025, 7, 1) : T(e.an, 1, 1), nb = tel ? 30 : 12, hr = tel ? 53 : 68, pc = function (t) { return (t - d0) / nb * 100; };
-      var vus = R.filter(function (x) { return x[4] >= d0 && x[3] < d0 + nb; });
+      var d0 = tel ? T(2025, 7, 1) : e.an ? T(e.an, 1, 1) : T(2026, 7, 1), nb = tel ? 30 : 12, hr = tel ? 53 : 68, pc = function (t) { return (t - d0) / nb * 100; };
+      var vus = R.filter(function (x) { return (et(de(x[0])) === 'faire' || et(de(x[0])) === 'retard' ? Math.max(x[4], AUJ) : x[4]) >= d0 && x[3] < d0 + nb; });
       var lignes = [['URSSAF', 0], ['Impôt', 1], ['TVA', 2], ['CFE', 3], ['Autres', 4]].filter(function (l) { return vus.some(function (x) { return x[1] === l[1]; }); }).map(function (l) {
         var xs = vus.filter(function (x) { return x[1] === l[1]; }), rg = 1 + Math.max.apply(null, xs.map(function (x) { return x[2]; }));
         return '<div class="rm-l" style="height:' + (rg * hr + (tel ? 20 : 0)) + 'px"><span class="nom">' + l[0] + '</span>' + xs.map(function (x) {
-          var o = de(x[0]), st = et(o), a = x[3], b = st === 'retard' ? AUJ : x[4], w = pc(b) - pc(a), rel = function (t) { return w ? (t - a) / (b - a) * 100 : 0; };
-          var ms = (x[7] || [x[4]]).map(function (t) { return '<span class="m" style="left:' + rel(t) + '%">' + S[st] + '</span>'; }).join('');
-          var barre = !w ? '' : st === 'retard' ? '<span class="b fen" style="left:0;width:' + rel(x[4]) + '%"></span><span class="b ret" style="left:' + rel(x[4]) + '%;right:0"></span>' : '<span class="b" style="left:0;right:0"></span>';
-          var t1 = x[6] || o[6].replace('≈ ', '≈'), fin = (pc(b) > (tel ? 98 : 93) || (tel && x[0] === 'is25')) && w < 5;
-          return '<button type="button" class="rb ' + st + (x[0] === 'i12' ? ' acpt' : '') + (fin ? ' fin' : '') + '" data-o="' + x[0] + '" aria-label="' + o[5] + ', ' + o[8] + '" style="left:' + pc(a) + '%;width:' + w + '%;top:' + (x[2] * hr + (tel ? 20 : 2)) + 'px">' + barre + ms + '<span class="e"><span class="e1' + (x[6] ? '' : ' mo') + '">' + t1 + '</span><small>' + (st === 'retard' && !tel ? x[5] + ', 45 jours de retard' : x[5]) + '</small></span></button>';
+          var o = de(x[0]), st = et(o), a = x[3], b = st === 'retard' ? AUJ : x[4], mixte = false; if (!tel && a < d0) a = d0; if (!tel && b > d0 + nb) b = d0 + nb; var w = pc(b) - pc(a), rel = function (t) { return w ? (t - a) / (b - a) * 100 : 0; };
+          if (st === 'fait' && b > AUJ) { mixte = true; }
+          var ms = (x[7] || [x[4]]).map(function (t) { var pr = mixte && t > AUJ; return t < d0 || t >= d0 + nb ? '' : '<span class="m' + (pr ? ' pr' : '') + '" style="left:' + rel(t) + '%">' + (pr ? S.venir : S[st]) + '</span>'; }).join('');
+          var barre = !w ? '' : st === 'retard' ? '<span class="b fen" style="left:0;width:' + rel(x[4]) + '%"></span><span class="b ret" style="left:' + rel(x[4]) + '%;right:0"></span>' : mixte ? (AUJ > a ? '<span class="b" style="left:0;width:' + rel(AUJ) + '%"></span>' : '') + '<span class="b pr" style="left:' + Math.max(0, rel(AUJ)) + '%;right:0"></span>' : '<span class="b" style="left:0;right:0"></span>';
+          var t1 = x[6] || o[6].replace('≈ ', '≈'), fin = (pc(b) > (tel ? 98 : 93)) && w < 5;
+          return '<button type="button" class="rb ' + st + (fin ? ' fin' : '') + '" data-o="' + x[0] + '" aria-label="' + o[5] + ', ' + o[8] + '" style="left:' + pc(a) + '%;width:' + w + '%;top:' + (x[2] * hr + (tel ? 20 : 2)) + 'px">' + barre + ms + '<span class="e"><span class="e1' + (x[6] ? '' : ' mo') + '">' + t1 + '</span><small>' + (st === 'retard' && !tel ? x[5] + ', 45 jours de retard' : x[5]) + '</small></span></button>';
         }).join('') + '</div>';
       }).join('');
-      var mois = ''; for (var k = 0; k < nb; k++) { var ab = d0 + k, mm = ab % 12; mois += '<span class="' + (ab === Math.floor(AUJ) ? 'now' : '') + '">' + MOIS[mm].charAt(0).toUpperCase() + MOIS[mm].slice(1) + (tel ? '<small>' + (mm === 0 || ab === Math.floor(AUJ) ? Math.floor(ab / 12) : '&nbsp;') + '</small>' : '') + '</span>'; }
+      var mois = ''; for (var k = 0; k < nb; k++) { var ab = d0 + k, mm = ab % 12; mois += '<span class="' + (ab === Math.floor(AUJ) ? 'now' : '') + '">' + MOIS[mm].charAt(0).toUpperCase() + MOIS[mm].slice(1) + (tel || !e.an ? '<small>' + (mm === 0 || (k === 0 && !tel) || (tel && ab === Math.floor(AUJ)) ? Math.floor(ab / 12) : '&nbsp;') + '</small>' : '') + '</span>'; }
       var traits = ''; for (k = 1; k < nb; k++) traits += '<i class="rm-g" style="left:' + k / nb * 100 + '%"></i>';
       var pa = Math.max(0, Math.min(100, pc(AUJ)));
-      var grille = '<div class="rm"><div class="rm-v"' + (tel ? ' tabindex="0" role="region" aria-label="Roadmap, à faire défiler"' : '') + '><div class="rm-t"' + (tel ? ' style="width:' + nb * 20 + '%"' : '') + '>' + (pa ? '<div class="rm-pas" style="width:' + pa + '%"></div>' : '') + traits + (pa > 0 && pa < 100 ? '<div class="rm-auj" style="left:' + pa + '%"><span>aujourd’hui</span></div>' : '') + '<div class="rm-m">' + mois + '</div>' + lignes + '</div></div></div>';
-      var MOT = [['retard', '▲ en retard'], ['faire', '◇ à faire'], ['venir', '○ prévu'], ['fait', '● fait'], ['flou', '? pas noté']].filter(function (x) { return L.some(function (o) { return (tel || o[2] === e.an) && et(o) === x[0]; }); });
+      var grille = '<div class="rm"><div class="rm-v"' + (tel ? ' tabindex="0" role="region" aria-label="Roadmap, à faire défiler"' : '') + '><div class="rm-t"' + (tel ? ' style="width:' + nb * 20 + '%"' : '') + '>' + (pa ? '<div class="rm-pas" style="width:' + pa + '%"></div>' : '') + traits + (pa > 0 && pa < 100 ? '<div class="rm-auj" style="left:' + pa + '%;' + (tel || !e.an ? 'top:50px' : '') + '"><span>aujourd’hui</span></div>' : '') + '<div class="rm-m">' + mois + '</div>' + lignes + '</div></div></div>';
+      var MOT = [['retard', '▲ en retard'], ['faire', '◇ à faire'], ['venir', '○ prévu'], ['fait', '● fait'], ['flou', '? pas noté']].filter(function (x) { return L.some(function (o) { return x[0] === 'venir' && !tel && e.an === 2026 || (tel || (e.an ? o[2] === e.an : o[2] * 12 + o[3] - 1 >= d0 && o[2] * 12 + o[3] - 1 < d0 + nb)) && et(o) === x[0]; }); });
       var v0 = root.querySelector('.rm-v'), garde = v0 && v0.scrollLeft;
       var leg = '<div class="ob-leg">' + MOT.map(function (x) { return '<span>' + x[1] + '</span>'; }).join('') + '</div>';
       root.querySelector('[data-cal]').innerHTML = '<div class="ob-ti ob-bar">' + (tel ? '<div class="ob-nav"><button type="button" data-pas="-1" aria-label="Mois précédents">‹</button><button type="button" class="c" data-pas="0">Aujourd’hui</button><button type="button" data-pas="1" aria-label="Mois suivants">›</button></div>' : seg + leg) + '<button type="button" class="ob-lien">' + (tel ? 'Agenda' : 'Mettre dans mon agenda') + '</button><button type="button" class="ob-i" data-i aria-label="Comprendre la roadmap" aria-expanded="false"><span aria-hidden="true">i</span></button><div class="ob-note" role="note">' + NOTE_C + '</div></div>' + grille + (tel ? leg : '');
       /* Cinq mois à l'écran, le mois en cours au milieu : deux avant, deux après. */
       if (tel) { var v1 = root.querySelector('.rm-v'), centre = function () { return (Math.floor(AUJ) - 2 - d0) * v1.clientWidth / 5; }; v1.scrollLeft = garde || centre(); root.querySelectorAll('[data-pas]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); var q = +b.dataset.pas; v1.scrollTo({ left: q ? v1.scrollLeft + q * 3 * v1.clientWidth / 5 : centre(), behavior: 'smooth' }); }; }); }
       var dl = function (x) { return '<button type="button" class="ob-l"><span class="n">' + x[0] + (x[1] ? '<small>' + x[1] + '</small>' : '') + '</span>' + (x[2] ? '<span class="ob-aj">' + x[2] + '</span>' : '') + '<span class="fl">›</span></button>'; };
-      root.querySelector('[data-doc]').innerHTML = '<section class="e-card">' + info('Pièces pour tes clients', '<p>Ce qu’un client ou un intermédiaire te demande avant de signer.</p>') + '<div class="ob-ls">' +
-        [['Attestation de vigilance', '', 'expire le 3 février'], ['Assurance responsabilité civile', '', 'Ajouter'], ['Avis de situation SIRENE', '', 'Ajouter'], ['Extrait d’immatriculation', '', 'Ajouter']].map(dl).join('') +
+      root.querySelector('[data-doc]').innerHTML = '<section class="e-card">' + info('Pièces pour tes clients', '<p>Ce qu’un client ou un intermédiaire te demande avant de signer. Il veut une attestation de vigilance de moins de six mois.</p>') + '<div class="ob-ls">' +
+        [['Attestation de vigilance', '', 'obtenue le 3 août'], ['Assurance responsabilité civile', '', 'Ajouter'], ['Avis de situation SIRENE', '', 'Télécharger'], ['Extrait d’immatriculation', '', 'Ajouter']].map(dl).join('') +
         '</div><button type="button" class="ob-lien">+ Une autre pièce</button></section><section class="e-card">' + info('Registres, en cas de contrôle', '<p>Tenus par FREEL à partir de tes factures et de tes achats. Tu les ouvres, tu les imprimes.</p>') + '<div class="ob-ls">' +
-        [['Livre des recettes'], ['Déclaration de TVA'], ['Déclaration européenne de services']].map(dl).join('') + '</div></section>';
+        [['Livre des recettes', '', 'chaque encaissement'], ['Déclaration de TVA', '', 'lignes à recopier'], ['Déclaration européenne de services', '', tel ? '' : 'services vendus dans l’Union']].map(dl).join('') + '</div></section>';
       var v = root.querySelector('.ob-voile'); v.classList.toggle('ouv', !!e.volet);
       v.firstElementChild.innerHTML = !e.volet ? '' : PORTES[e.volet] ? tete(PORTES[e.volet][0], '', true) + PORTES[e.volet][2]() : dossier(de(e.volet), e, true);
     }
@@ -374,7 +381,7 @@ body { margin: 0; }
       var b = ev.target.closest('button'); if (!b || b.hasAttribute('data-i')) return; var d = b.dataset;
       if (d.v) { e.vue = d.v; e.volet = null; }
       else if (d.o) { if (tel || e.vue === 'cal') e.volet = d.o; else e.sel = d.o; }
-      else if (d.an) { e.an = +d.an; e.mois = e.an === 2026 ? 12 : 0; }
+      else if (d.an !== undefined) { e.an = +d.an; e.mois = e.an === 2026 ? 12 : 0; }
       else if (d.m) e.mois = +d.m;
       else if (d.porte) e.volet = d.porte;
       else if (d.fait) { e.f[d.fait] = d.fait === 'u26t3' ? 'cours' : 'fait'; if (d.fait === 'u26t3' && !tel) e.sel = 'u26t3'; else { e.sel = null; } if (d.fait !== 'u26t3') e.volet = null; }
