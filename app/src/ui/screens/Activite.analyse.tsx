@@ -2,7 +2,6 @@ import { Suspense, useCallback, useEffect, useId, useMemo, useState } from 'reac
 import { composantALaDemande } from '../composantALaDemande';
 import { useFaits } from '../../state/store';
 import { moisCourant } from '../../state/selecteurs';
-import { encoursParAnciennete } from '../../state/selecteurs.analyse';
 import {
   type Pas, type Periode, bornesDeLaPeriode, decalerPeriode, exerciceDeLaPeriode, periodeCourante, periodeDuMois, periodeLisible
 } from '../../state/selecteurs.periode';
@@ -41,8 +40,6 @@ import o from './Activite.analyse.onglets.module.css';
 
 const OngletVersements = composantALaDemande(() => import('./Activite.analyse.versements').then((m) => m.OngletVersements), true);
 const OngletJournees = composantALaDemande(() => import('./Activite.analyse.journees').then((m) => m.OngletJournees), true);
-/** Sous le premier onglet, chargée après lui : le bénéfice s'affiche sans l'attendre. */
-const CarteCharges = composantALaDemande(() => import('./Activite.analyse.charges').then((m) => m.CarteCharges), true);
 const BoutonRapport = composantALaDemande(() => import('./Activite.analyse.rapport').then((m) => m.BoutonRapport), true);
 /** Les volets : au clic, jamais avant — on n'en ouvre qu'un, parfois aucun. */
 const Volet = composantALaDemande(() => import('./Activite.analyse.volets').then((m) => m.Volet));
@@ -79,19 +76,16 @@ export function OngletAnalyse({ mois }: { readonly mois: Mois }) {
   const fermer = useCallback((): void => setVolet(null), []);
 
   /* La pastille : ce qui attend derrière un onglet qu'on ne regarde pas. Des
-     lignes à classer de la période, une facture en retard, un seuil franchi. */
+     lignes à classer de la période, un seuil franchi. */
   const attend = useMemo(() => {
     const b = bornesDeLaPeriode(faits, periode);
     const aClasser = b === null ? 0 : faits.mouvementsBancaires.filter((mv) => mv.montant < 0 && estATraiter(mv)
       && mv.date.slice(0, 7) >= b.du && mv.date.slice(0, 7) <= b.au).length;
-    const enRetard = encoursParAnciennete(faits)
-      .filter((t) => t.anciennete !== 'non_echue').reduce((t, x) => t + x.nombre, 0);
     const exercice = exerciceDeLaPeriode(periode);
     const p = exercice === null ? null : plafondDeLAnnee(faits, new Date(), exercice);
-    return { versements: aClasser + enRetard, journees: p !== null && p.statut !== 'refuse' && p.valeur.alerte !== 'aucune' ? 1 : 0 };
+    return { versements: aClasser, journees: p !== null && p.statut !== 'refuse' && p.valeur.alerte !== 'aucune' ? 1 : 0 };
   }, [faits, periode]);
 
-  const exercice = exerciceDeLaPeriode(periode);
   const commun = { periode, telephone, onOuvrir: ouvrir };
   const enAttente = <p role="status" className={st.indication}>Chargement…</p>;
   return (
@@ -101,8 +95,8 @@ export function OngletAnalyse({ mois }: { readonly mois: Mois }) {
           segmente idGroupe={idGroupe} libelle="Sections de l’Analyse" actif={section} onChange={allerA}
           onglets={[
             { id: 'reste', libelle: telephone ? 'Il te reste' : 'Ce qu’il te reste' },
-            { id: 'versements', libelle: telephone ? 'Versé' : 'Ce que tu te verses', ...(attend.versements > 0 ? { compte: attend.versements } : {}) },
-            { id: 'journees', libelle: telephone ? 'Journées' : 'Tes journées', ...(attend.journees > 0 ? { compte: attend.journees } : {}) }
+            { id: 'versements', libelle: telephone ? 'Tu te verses' : 'Ce que tu te verses', ...(attend.versements > 0 ? { compte: attend.versements } : {}) },
+            { id: 'journees', libelle: telephone ? 'Tes journées' : 'Tes journées', ...(attend.journees > 0 ? { compte: attend.journees } : {}) }
           ]}
         />
         <CommandeDePeriode periode={periode} onPeriode={setPeriode} />
@@ -110,10 +104,7 @@ export function OngletAnalyse({ mois }: { readonly mois: Mois }) {
       </div>
 
       <PanneauOnglet idGroupe={idGroupe} id="reste" actif={section === 'reste'}>
-        <OngletReste {...commun} volet={volet?.cle ?? null} onVersements={() => allerA('versements')} />
-        {/* Une échéance d'impôt est annuelle : sur un trimestre ou un mois, la
-            carte garde l'année entière et son titre la nomme. */}
-        {exercice !== null && <Suspense fallback={null}><CarteCharges key={exercice} annee={exercice} telephone={telephone} /></Suspense>}
+        <OngletReste {...commun} volet={volet?.cle ?? null} />
       </PanneauOnglet>
       <PanneauOnglet idGroupe={idGroupe} id="versements" actif={section === 'versements'}>
         <Suspense fallback={enAttente}><OngletVersements {...commun} /></Suspense>
@@ -132,7 +123,7 @@ export function OngletAnalyse({ mois }: { readonly mois: Mois }) {
 }
 
 const PAS: readonly { readonly pas: Pas; readonly nom: string }[] = [
-  { pas: 'exercice', nom: 'Exercice' },
+  { pas: 'exercice', nom: 'Année' },
   { pas: 'trimestre', nom: 'Trimestre' },
   { pas: 'mois', nom: 'Mois' },
   { pas: 'creation', nom: 'Depuis la création' }

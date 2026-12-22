@@ -17,7 +17,7 @@ import { BarreRepartition, type TeintePart } from '../components/BarreRepartitio
 import { Montant } from '../components/Montant';
 import { eur, formaterJours, initiales } from '../format';
 import {
-  dixieme, etiquettePeriode, finDuMois, jourEtMoisLong, joursEntiers, libellePeriode, lireLeTaux, moisSeul, surUneJournee, taux
+  deMois, dixieme, etiquettePeriode, finDuMois, jourEtMoisLong, joursEntiers, libellePeriode, lireLeTaux, moisSeul, surUneJournee, taux
 } from './Activite.analyse.lecture';
 import st from './Activite.analyse.module.css';
 import o from './Activite.analyse.onglets.module.css';
@@ -287,9 +287,9 @@ export function CarteJournee({ telephone, onDetail }: { readonly telephone: bool
               )}
             <p className={st.indication} style={{ marginTop: 14 }}>
               {telephone
-                ? <>Au taux légal de {moisSeul(j.taux.mois)}{j.taux.acre ? ', avec l’ACRE' : ''}
+                ? <>Au taux légal {deMois(moisSeul(j.taux.mois))}{j.taux.acre ? ', avec l’ACRE' : ''}
                   {j.tauxEnsuite !== null && <>&nbsp;; {des}, {j.taux.acre && !j.tauxEnsuite.acre ? 'sans elle' : `à ${taux(j.tauxEnsuite.total)}`}</>}.</>
-                : <>Au taux légal de {moisSeul(j.taux.mois)}&nbsp;: {lireLeTaux(j.taux)}, et{' '}
+                : <>Au taux légal {deMois(moisSeul(j.taux.mois))}&nbsp;: {lireLeTaux(j.taux)}, et{' '}
                   <Montant>{eur(j.depensesParJour)}</Montant> de dépenses par journée facturée
                   {j.cfeParJour > 0 && <>, <Montant>{eur(j.cfeParJour)}</Montant> de CFE</>}.
                   {j.tauxEnsuite !== null && (j.taux.acre && !j.tauxEnsuite.acre

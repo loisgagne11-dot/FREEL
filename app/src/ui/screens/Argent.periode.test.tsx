@@ -1,7 +1,7 @@
 /** @vitest-environment jsdom */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { dateISO, euros, mois } from '../../domain/types';
 import { type Faits, faitsVides } from '../../state/schema';
@@ -47,7 +47,7 @@ function semer(m: Partial<Faits> = {}): void {
 
 /** La carte du bénéfice de l'Analyse, une fois arrivée. */
 async function benefice(): Promise<HTMLElement> {
-  return screen.findByRole('region', { name: /^Bénéfice (après|avant) impôt$/u }, { timeout: 3000 });
+  return screen.findByRole('region', { name: /^Il te reste, (après|avant) impôt$/u }, { timeout: 3000 });
 }
 
 describe('bascule d’année, vue depuis les écrans', () => {
@@ -71,7 +71,8 @@ describe('bascule d’année, vue depuis les écrans', () => {
     // Lot 52 quater : la période se choisit en tête de l'onglet, pas dans la carte.
     await userEvent.click(screen.getByRole('button', { name: 'Période précédente' }));
     expect((screen.getByRole('combobox', { name: 'Changer de période' }) as HTMLSelectElement).value).toBe('exercice');
-    expect(carte.textContent).toMatch(/12\s000\s€\s*HT, 2025/u);
+    expect(await within(carte).findByRole('heading', { name: /12\s000\s€ encaissés/u })).toBeTruthy();
+    expect(carte.textContent).toMatch(/2025/u);
     expect(carte.textContent).not.toMatch(/40\s000/u);
     expect(onMois).not.toHaveBeenCalled();
   });
@@ -88,7 +89,7 @@ describe('bascule d’année, vue depuis les écrans', () => {
     render(<Activite />);
     const carte = await benefice();
     expect(carte.textContent).toMatch(/au 15 juillet 2026/u);
-    expect(carte.textContent).toMatch(/5\s000\s€\s*HT/u);
+    expect(await within(carte).findByRole('heading', { name: /5\s000\s€ encaissés/u })).toBeTruthy();
     // Une seule année d'activité : la flèche vers l'exercice d'avant se tait.
     expect((screen.getByRole('button', { name: 'Période précédente' }) as HTMLButtonElement).disabled).toBe(true);
   });
