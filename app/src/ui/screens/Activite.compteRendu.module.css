@@ -1,0 +1,108 @@
+/* Les comptes rendus : les mois à gauche, le document à droite — maquette
+   `docs/design/direction/planning.html`. Aucune couleur en dur, sauf dans
+   `documents/feuille.ts`, qui habille le papier lui-même. */
+
+.colonnes { display: grid; gap: 12px; align-items: start; }
+.carte {
+  min-width: 0; padding: 16px 14px; border: 1px solid var(--line); border-radius: 20px;
+  background: linear-gradient(180deg, var(--card-a), var(--card-b)); box-shadow: var(--sh-2); color: var(--text);
+}
+.carte p { margin: 0; }
+.manque { color: var(--chip-warn); }
+.fait { color: var(--chip-ok); }
+.vide, .provenance { font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+.vide { padding-top: 12px; }
+.provenance { padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; }
+.vide a, .provenance a { color: var(--green); font-weight: 600; }
+.lien { min-height: 44px; padding: 0 2px; border: 0; background: none; color: var(--green); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+
+/* ---------- la liste ---------- */
+
+.annee { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-bottom: 6px; }
+.annee h2 { margin: 0; font-size: 16.5px; font-weight: 650; letter-spacing: -.01em; }
+.annee div { display: flex; align-items: center; font-size: 16.5px; font-weight: 650; }
+.annee button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--muted); font: inherit; font-size: 21px; cursor: pointer; }
+.annee button:hover { color: var(--text); background: var(--tint-2); }
+
+.groupe { border-top: 1px solid var(--line); }
+.groupe summary {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto 14px; gap: 10px; align-items: center;
+  min-height: 44px; padding: 14px 0; list-style: none; cursor: pointer;
+}
+/* Le chevron de l'application se met à gauche ; ici le montant est à droite,
+   et le chevron avec lui. */
+.groupe summary::before { content: none; }
+.groupe summary::after {
+  content: ''; width: 9px; height: 9px; margin-top: -4px; justify-self: center;
+  border: solid var(--muted-2); border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+.groupe[open] summary::after { margin-top: 4px; transform: rotate(-135deg); }
+.groupe b, .groupe strong { font-size: 16px; font-weight: 650; }
+.groupe strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.groupe small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
+.groupe ul { margin: 0; padding: 0 0 8px; list-style: none; }
+.mois {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 11px 12px;
+  border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; font-size: 14.5px; text-align: left; cursor: pointer;
+}
+.mois:hover { background: var(--tint-2); }
+.mois b { font-size: 14.5px; font-weight: 600; }
+.mois > :last-child { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mois[aria-current='true'] { background: var(--k1); color: var(--k1t); }
+.mois[aria-current='true'] small { color: inherit; }
+
+/* ---------- le document ---------- */
+
+.tete { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.tete h2 { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -.015em; }
+.tete h2:focus, .tete h2:focus-visible { outline: none; box-shadow: none; }
+.tete p { font-size: 14px; color: var(--muted); }
+.tete strong { font-size: 30px; font-weight: 700; letter-spacing: -.035em; line-height: 1; white-space: nowrap; color: var(--green); }
+.selecteur, .semaine textarea {
+  width: 100%; min-width: 0; padding: 11px 13px; border: 1px solid var(--line-2); border-radius: 12px;
+  background: var(--card-a); color: var(--text); font: inherit; font-size: 14.5px;
+}
+.selecteur { min-height: 44px; margin-top: 6px; padding: 0 10px; }
+.avertissement { margin-top: 14px !important; font-size: 13.5px; line-height: 1.5; color: var(--chip-warn); }
+
+.etapes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 16px 0 0; padding: 0; list-style: none; }
+.etapes li { padding-top: 8px; border-top: 5px solid var(--tint-3); border-radius: 3px; font-size: 13px; color: var(--muted); }
+.etapes small { display: block; font-size: 12.5px; }
+.etapes .passee { border-color: var(--green); color: var(--chip-ok); font-weight: 600; }
+.etapes .enAttente { border-color: var(--amber); color: var(--chip-warn); font-weight: 600; }
+
+.gestes { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0; }
+.gestes button:not(.lien) {
+  flex: 1 1 28%; min-height: 44px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 999px; background: var(--card-a);
+  color: var(--text); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.gestes button:not(.lien):hover { border-color: var(--green); }
+.gestes button.plein:not(.lien) { flex-basis: 100%; border-color: transparent; background: var(--green); color: var(--on-accent); }
+.gestes button[aria-expanded='true']:not(.lien) { border-color: var(--green); background: var(--k1); color: var(--k1t); }
+.suite { display: flex; flex: 1 1 100%; align-items: center; gap: 10px; }
+.apercu { margin-bottom: 16px; }
+
+.lieux { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; font-size: 14px; }
+.lieux .manque, .semaine .manque { font-weight: 600; }
+
+.semaine { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; padding: 13px 0; border-top: 1px solid var(--line); }
+.semaine h3 { margin: 0; font-size: 14.5px; font-weight: 650; }
+.semaine p { font-size: 13px; line-height: 1.45; color: var(--muted); }
+.semaine textarea { grid-row: 2; grid-column: 1 / -1; min-height: 44px; line-height: 1.4; resize: vertical; }
+.semaine textarea::placeholder { color: var(--muted); }
+.semaine strong { font-size: 14.5px; font-weight: 650; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.carte button:focus-visible, .groupe summary:focus-visible, .selecteur:focus-visible, .semaine textarea:focus-visible {
+  outline: 2px solid var(--green); outline-offset: 2px;
+}
+
+@media (min-width: 761px) {
+  .carte { padding: 22px 24px; }
+  .tete strong { font-size: 38px; }
+  .gestes button:not(.lien), .gestes button.plein:not(.lien) { flex: 0 0 auto; padding: 0 18px; }
+  .gestes button[aria-expanded='true']:not(.lien) { border-color: var(--green); background: var(--k1); color: var(--k1t); }
+.suite { flex: 0 0 auto; margin-left: auto; }
+  .semaine { grid-template-columns: 200px minmax(0, 1fr) 52px; gap: 16px; }
+  .semaine textarea { grid-row: auto; grid-column: auto; }
+}
+@media (min-width: 1100px) { .colonnes { grid-template-columns: 360px minmax(0, 1fr); gap: 20px; } }

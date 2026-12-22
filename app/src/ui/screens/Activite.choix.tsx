@@ -120,20 +120,20 @@ export function PanneauDesJours(
   const partagee = jours.length === 1 && parJour[0] !== undefined && !memesMoities(parJour[0]) ? parJour[0] : null;
   const enTrop = jours.filter((j) => j.retenu > 1.01).length;
 
-  /* Au téléphone, la feuille couvre le bas de l'écran : le jour qu'on vient de
-     toucher passait dessous. On le remonte au-dessus d'elle, une fois. */
+  /* Le panneau couvre le bas de l'écran, au téléphone comme à l'ordinateur : le
+     24 décembre qu'on venait de toucher passait dessous. On remonte le premier
+     jour choisi au-dessus de lui, une fois. */
   const date = premier.date;
   useEffect(() => {
-    if (!etroit) return;
     const jour = document.querySelector<HTMLElement>(`[data-date="${date}"]`);
     const haut = panneau.current?.getBoundingClientRect().top ?? 0;
     const bas = jour?.getBoundingClientRect().bottom ?? 0;
     if (bas > haut && haut > 0) window.scrollBy({ top: bas - haut + 24 });
-  }, [etroit, date]);
+  }, [date]);
 
-  const titre = jours.length === 1
-    ? `${majuscule(jourEnToutesLettres(premier.date))}${premier.nomDuFerie !== null ? `, férié, ${premier.nomDuFerie.nom}` : premier.weekEnd ? ', week-end' : ''}`
-    : `${jours.length} jours choisis`;
+  const titre = jours.length > 1 ? `${jours.length} jours choisis`
+    : majuscule(etroit ? JOUR_COURT.format(new Date(`${premier.date}T00:00:00Z`)) : jourEnToutesLettres(premier.date));
+  const chome = jours.length > 1 ? null : premier.nomDuFerie !== null ? `férié, ${premier.nomDuFerie.nom}` : premier.weekEnd ? 'week-end' : null;
 
   const puce = (allume: boolean, nom: string, onClick: () => void, pastille?: string, infobulle?: string) => (
     <button
@@ -151,10 +151,11 @@ export function PanneauDesJours(
       onKeyDown={(e) => { if (e.key === 'Escape') onFermer(); }}
     >
       <div className={styles.tete}>
-        <b role="status">{titre}</b>
+        <b role="status">{titre}{chome !== null && <small>{chome}</small>}</b>
         <button type="button" className={styles.lien} onClick={onJoursOuvres}>
           {etroit ? 'Tous les jours ouvrés' : 'Choisir tous les jours ouvrés'}
         </button>
+        {message}
         <button type="button" className={`${styles.lien} ${styles.fermer}`} onClick={onFermer}>Fermer</button>
       </div>
       {choix.sautes.length > 0 && !choix.applique && <p className={styles.note}>Laissés de côté : {direLesSauts(choix.sautes)}.</p>}
@@ -186,18 +187,26 @@ export function PanneauDesJours(
         </div>
       )}
 
+      <div className={styles.cote}>
       {occupants.length > 0 && (
         <div className={styles.groupe} role="group" aria-label="Où">
           <span aria-hidden="true">Où</span>
           {LIEUX.map(([l, nom]) => puce(lieu === l, nom, () => onPoser({ type: 'lieu', lieu: l as Lieu | null })))}
         </div>
       )}
+      <div className={styles.groupe} role="group" aria-label="Quand">
+        <span aria-hidden="true">Quand</span>
+        {(partagee === null ? PORTEES : PORTEES.slice(0, 1)).map(([p, nom]) => (
+          puce(choix.portee === p, partagee === null ? nom : 'Toute la journée', () => onPortee(p))
+        ))}
+      </div>
+      </div>
       <div className={styles.groupe} role="group" aria-label="Quoi">
         <span aria-hidden="true">Quoi</span>
         {affectations.map((a) => (
           puce(etat === a.cle, a.nom, () => onPoser(a.pinceau), (lecture.teintes.get(a.cle) ?? TEINTE_NEUTRE).pastille, a.titre)
         ))}
-        {puce(etat === 'conge', 'Congé', () => onPoser({ type: 'conge' }), 'var(--sable)')}
+        {puce(etat === 'conge', 'Congé', () => onPoser({ type: 'conge' }), 'color-mix(in srgb, var(--sable) 45%, var(--panel))')}
         {puce(etat === 'libre', 'Libre', () => onPoser({ type: 'libre' }), 'var(--tint-3)')}
         {/* Seulement s'il y a quelque chose à défaire : un bouton toujours là
             qui ne fait rien apprend à ne plus le regarder. */}
@@ -208,17 +217,11 @@ export function PanneauDesJours(
           Aucune mission active : rien à quoi rattacher ces jours. <a href="#/activite/nouvelle-mission">Ajouter une mission</a>
         </p>
       )}
-      <div className={styles.groupe} role="group" aria-label="Quand">
-        <span aria-hidden="true">Quand</span>
-        {(partagee === null ? PORTEES : PORTEES.slice(0, 1)).map(([p, nom]) => (
-          puce(choix.portee === p, partagee === null ? nom : 'Toute la journée', () => onPortee(p))
-        ))}
-      </div>
-      {message}
     </section>
   );
 }
 
+const JOUR_COURT = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'UTC' });
 const majuscule = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 const pluriel = (n: number, mot: string): string => `${n} ${mot}${n > 1 ? 's' : ''}`;
 

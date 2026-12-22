@@ -1,0 +1,112 @@
+/* L'onglet Planning — maquette `docs/design/direction/planning.html`.
+   Mobile d'abord ; aucune largeur calculée en JS. */
+
+.page { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.colonnes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
+
+.carte {
+  min-width: 0; padding: 16px 14px; border: 1px solid var(--line); border-radius: 20px;
+  background: linear-gradient(180deg, var(--card-a), var(--card-b)); box-shadow: var(--sh-2); color: var(--text);
+}
+.calendrier { scroll-margin-top: 76px; }
+/* Le focus n'y arrive que par un geste, pour que la tabulation reparte d'ici. */
+.calendrier:focus, .calendrier:focus-visible { outline: none; }
+
+/* ---------- la bascule, à côté du titre ---------- */
+
+.tete > header { align-items: center; }
+.bascule { display: inline-flex; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--tint-2); }
+.bascule button {
+  min-height: 40px; padding: 0 13px; border: 0; border-radius: 999px; background: none; color: var(--muted);
+  font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.bascule button[aria-pressed='true'] { background: var(--card-a); color: var(--text); box-shadow: var(--sh-1); }
+.bascule button:hover { color: var(--text); }
+
+/* ---------- la période ---------- */
+
+.periode { display: inline-flex; align-items: center; margin-left: -10px; font-size: 16.5px; font-weight: 650; letter-spacing: -.01em; white-space: nowrap; }
+.periode button {
+  width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--muted);
+  font: inherit; font-size: 21px; line-height: 1; cursor: pointer;
+}
+.periode button:hover { color: var(--text); background: var(--tint-2); }
+.bascule button:focus-visible, .periode button:focus-visible, .modeConges button:focus-visible { outline: 2px solid var(--green); outline-offset: 1px; }
+
+/* ---------- les nombres du mois ---------- */
+
+.indicateurs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+.periodeDuMois { align-self: center; }
+.periodeDuMois h2 { margin: 0; font-size: 16.5px; font-weight: 650; }
+/* Au téléphone, le CA monte à côté de la période : c'est le premier nombre. */
+.nombres { display: contents; }
+.nombres > div { min-width: 0; }
+.nombres dt { font-size: 13.5px; color: var(--muted); }
+.nombres dd { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.03em; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.nombres dd.sous { font-size: 13px; font-weight: 400; letter-spacing: 0; line-height: 1.4; color: var(--muted); }
+.sous { font-size: 13px; color: var(--muted); }
+.ca { text-align: right; }
+.nombres .alerte, .legende .alerte { color: var(--red); }
+
+/* ---------- la barre des jours ---------- */
+
+.repartition { margin: 14px 0 0; }
+.barre { display: flex; gap: 3px; height: 11px; }
+.barre i { min-width: 4px; border-radius: 6px; }
+.legende { display: flex; justify-content: space-between; gap: 6px; margin: 10px 0 0; }
+.legende dt { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); white-space: nowrap; }
+.legende dt i { width: 11px; height: 11px; border-radius: 3.5px; }
+.legende dd { margin: 0; font-size: 17px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.faits { background: var(--green); }
+.aVenir {
+  background: repeating-linear-gradient(135deg, var(--green-line) 0 4px, var(--green-deep) 4px 8px);
+  box-shadow: inset 0 0 0 1px var(--green-line);
+}
+.conges { background: color-mix(in srgb, var(--sable) 45%, var(--panel)); }
+.libres { background: var(--tint-3); }
+.enTrop { background: var(--red); }
+
+/* ---------- au-dessus de la grille ---------- */
+
+.enteteSemaine { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; }
+.enteteSemaine p { margin: 0; font-size: 13.5px; color: var(--muted); }
+.enteteSemaine b { font-size: 24px; font-weight: 700; letter-spacing: -.03em; color: var(--green); }
+.reserve { margin: 12px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+
+.modeConges {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding: 6px 8px 6px 14px;
+  border-radius: 14px; background: var(--panel-3); font-size: 14px;
+}
+.modeConges p { margin: 0; color: var(--muted); }
+.modeConges b { color: var(--text); }
+.modeConges button {
+  min-height: 44px; padding: 0 16px; border: 1px solid var(--line-2); border-radius: 999px; background: var(--card-a);
+  color: var(--text); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+
+.sousLaFeuille { height: 60vh; }
+.messageFlottant { padding-top: 8px; }
+
+@media (min-width: 761px) {
+  .page { gap: 20px; }
+  .carte { padding: 22px 24px; }
+  .tete > header { justify-content: flex-start; gap: 8px 18px; }
+  .bascule button { padding: 0 16px; font-size: 13.5px; }
+  .periode { font-size: 18px; }
+  .carte.indicateurs { grid-template-columns: 1fr; padding: 18px 24px; }
+  .nombres { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px 0; margin: 0; }
+  .nombres > div { padding-left: 14px; border-left: 1px solid var(--line); }
+  .nombres > .ca { text-align: left; }
+  .nombres dd { font-size: 25px; }
+  .barre { height: 13px; }
+  .legende { justify-content: flex-start; gap: 30px; }
+  .legende dt { font-size: 13.5px; }
+  .legende dd { font-size: 20px; }
+  .repartition { margin-top: 4px; }
+  .enteteSemaine + .repartition { margin-top: 14px; }
+}
+
+@media (min-width: 1100px) {
+  .colonnes { grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; }
+  .carte.indicateurs { grid-template-columns: 218px minmax(0, 1fr); align-items: center; }
+}

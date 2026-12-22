@@ -25,7 +25,7 @@ import { Simulateur } from '../components/Simulateur';
  * Écran Simulateurs — l'impôt, le régime, la CFE (ex Outils › Impôt & CFE).
  *
  * Le fichier garde son nom d'avant le lot 51, comme ses modules voisins
- * (`Outils.cra`, `Outils.craCarte`) : le compte rendu d'activité, qui en était
+ * (`Activite.compteRendu`) : le compte rendu d'activité, qui en était
  * le second onglet, est parti dans Activité — il découle du planning, et
  * c'était le seul « outil » qui ne simulait rien. Les deux onglets n'en
  * faisant plus qu'un, l'écran n'a plus d'onglets du tout.

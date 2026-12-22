@@ -88,7 +88,7 @@
 .etiquette {
   display: inline-block;
   box-sizing: border-box;
-  max-width: calc(100% + 6px);
+  max-width: 100%;
   height: calc(var(--barre) - 2px);
   margin: 1px 0 0 -5px;
   padding: 0 5px;
