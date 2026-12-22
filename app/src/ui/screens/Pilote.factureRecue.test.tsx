@@ -22,9 +22,9 @@ describe('la carte « À toi sur la facture reçue »', () => {
   it('dit la part, sa provenance, ses pourcentages et ce qu’il en reste à verser', () => {
     const t = texte();
     expect(t).toMatch(/4 322 €.*sur 8 640 € reçus le 26 novembre · Agence Démo Conseil/u);
-    expect(t).toMatch(/50 %à toi12 %impôt21 %URSSAF17 %TVA/u);
-    expect(t).toMatch(/Avoir remboursé-901 €Déjà versé pour toi-3 000 €Encore versable421 €Me verser 421 €$/u);
-    expect(screen.getByRole('img').getAttribute('aria-label')).toBe('Ce que tu as reçu : 50 % à toi, 12 % impôt, 21 % URSSAF, 17 % TVA');
+    expect(t).toMatch(/50 %à toi21 %URSSAF17 %TVA12 %impôt/u);
+    expect(t).toMatch(/Déjà versé pour toi-3 000 €Avoir remboursé-901 €Encore versable421 €Me verser 421 €$/u);
+    expect(screen.getByRole('img').getAttribute('aria-label')).toBe('Ce que tu as reçu : 50 % à toi, 21 % URSSAF, 17 % TVA, 12 % impôt');
   });
 
   // « Ton compte n'en couvre que 640 € » n'était pas clair : ce qu'il faut laisser a sa ligne.

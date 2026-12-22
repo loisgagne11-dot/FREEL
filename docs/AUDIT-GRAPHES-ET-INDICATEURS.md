@@ -1881,3 +1881,10 @@ Relevé sur le jeu d'essai au 30/11.
 | Parts en % sous les barres | Montants en légende | À toi, impôt, URSSAF, TVA ; disponible et dû | les mêmes sommes |
 | Disponible à douze mois (courbe) | Au Pilote et à la Trésorerie | À la Trésorerie seulement | `tresorerieDouzeMois` |
 | Tenable par mois | Chiffre de tête | Une ligne de « Ton compte », avec la date où il cesse de tenir | la même |
+
+## Lot 88 — Le relevé dans « À faire » (22/12)
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| Questions du relevé (Pilote) | Absent | **2** au 30/11 (46,80 € et 42 €) | `questionsDuReleve`, la liste et les mots du relevé |
+| Choses à faire (salutation, « Les N ») | Les sujets | Les sujets, plus une si le relevé attend, quel que soit le nombre de questions | `AFaire` |

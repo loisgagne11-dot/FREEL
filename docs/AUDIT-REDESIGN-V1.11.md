@@ -2280,3 +2280,10 @@ Notes pour le prochain contrôleur : la scène `tvaFixee` (et `declarerRefus`) t
 | Activité › compte rendu | S'ouvre sur le mois demandé par l'adresse | — |
 
 Captures Calme et Nuit, 1 440 et 390 px, relues ; scènes : compte trop bas, dépassement, plusieurs factures, fin d'année.
+
+## 22/12 — Lot 88, le relevé dans « À faire »
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Pilote › À faire | Un groupe « Ton relevé » : le nombre de questions, trois lignes au plus avec leur montant, « Répondre » vers le relevé. Au téléphone, une ligne sous les deux urgences. Rien quand tout est rapproché | `pilote-releve-a-trancher.html` (validée le 22/12) ; écart : les centimes sont toujours écrits, comme au relevé |
+| Pilote, barres et soustractions | Du plus grand montant au plus petit, demandé pour tous les écrans | — |

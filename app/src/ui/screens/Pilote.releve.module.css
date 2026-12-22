@@ -1,0 +1,9 @@
+/* « Ton relevé » dans « À faire » — mesures de `docs/design/direction/pilote-releve-a-trancher.html`. */
+.groupe { margin-top: 6px; padding: 14px 16px 8px; border: 1px solid var(--line); border-radius: 14px; background: var(--tint-2); }
+.tete { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; }
+.lignes { margin: 10px 0 0; padding: 6px 0 0; border-top: 1px solid var(--line); list-style: none; }
+.lignes li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 5px 0; font-size: 14px; color: var(--text); }
+.lignes li > span { min-width: 0; overflow-wrap: anywhere; }
+.lignes small { margin-left: 6px; font-size: 13.5px; color: var(--muted); }
+.lignes b { font-family: var(--mono); font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.lignes .suite { font-size: 13.5px; color: var(--muted); }

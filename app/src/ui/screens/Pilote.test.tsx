@@ -65,8 +65,9 @@ describe('la salutation et la date', () => {
   it('salue avec le nombre de lignes d’« À faire »', async () => {
     render(<Pilote />);
     const liste = await carte('À faire');
-    await screen.findByRole('heading', { level: 1, name: 'Bonjour, quatre choses à faire.' });
-    expect(within(liste).getAllByRole('listitem')).toHaveLength(4);
+    await screen.findByRole('heading', { level: 1, name: 'Bonjour, cinq choses à faire.' });
+    const groupe = await within(liste).findByRole('group', { name: 'Ton relevé' });
+    expect(within(liste).getAllByRole('listitem').filter((l) => !groupe.contains(l))).toHaveLength(4);
   });
 
   it('ne date que le jour', () => { expect(sousTitre(le(2026, 11, 30))).toBe('Lundi 30 novembre 2026'); });
@@ -138,7 +139,7 @@ describe('le détail, au clic', () => {
   };
 
   it('la facture : la soustraction entière, jusqu’à « encore versable »', async () => {
-    expect(await ouvrir(/reçus le 26 novembre/u)).toMatch(/Reçu le 26 novembre8 640 €− TVA due1 440 €− URSSAF et CFP, 25,8 %1 858 €− Impôt, 14,16 % du hors taxes1 020 €= À toi sur cette facture4 322 €− Avoir remboursé le 12 novembre, sa part901 €− Dépenses de novembre0 €− Versé pour toi le 27 novembre2 400 €= Encore versable en novembre1 021 €/u);
+    expect(await ouvrir(/reçus le 26 novembre/u)).toMatch(/Reçu le 26 novembre8 640 €− URSSAF et CFP, 25,8 %1 858 €− TVA due1 440 €− Impôt, 14,16 % du hors taxes1 020 €= À toi sur cette facture4 322 €− Versé pour toi le 27 novembre2 400 €− Avoir remboursé le 12 novembre, sa part901 €− Dépenses de novembre0 €= Encore versable en novembre1 021 €/u);
   });
 
   it('l’impôt : depuis janvier, puis le mois', async () => {
@@ -180,8 +181,11 @@ describe('au téléphone', () => {
     expect(lignes).toMatch(/Ton compte● sécurité tenue 14 350 €.*Cette semaine.*vendredi libre 4 jours.*Ton annéeaprès impôt · ◇ seuil de CA proche 44 538 €/u);
     expect(within(await carte('À faire')).getAllByRole('listitem')).toHaveLength(2);
     expect(screen.queryByRole('heading', { name: 'Ton compte' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: /^Les 4/u }));
-    expect(within(await screen.findByRole('dialog')).getAllByRole('listitem')).toHaveLength(4);
+    expect(texteDe(await screen.findByRole('link', { name: /^Ton relevé/u }))).toBe('Ton relevé◇ 2 questions · Un repas ? et 1 autre Répondre›');
+    fireEvent.click(screen.getByRole('button', { name: /^Les 5/u }));
+    const entiere = within(await screen.findByRole('dialog'));
+    const groupe = await entiere.findByRole('group', { name: 'Ton relevé' });
+    expect(entiere.getAllByRole('listitem').filter((l) => !groupe.contains(l))).toHaveLength(4);
   });
 
   /* 60 000 € encaissés et 86 000 € prévus : le bureau alertait, le téléphone disait « après impôt ». */
