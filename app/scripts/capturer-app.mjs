@@ -363,7 +363,7 @@ const VUES = [
     apres: 'text=Remplacer la pièce', photo: true, cadre: true, hauteur: 1500, hauteurAuTelephone: 1900 },
   { hash: '#/reglages/donnees', nom: 'reglages-donnees-pieces-sans-fait', pieces: true,
     attendre: 'text=Pièces que plus rien ne désigne' },
-  /* Lot 93 : un simulateur à la fois. La scène remplit le foyer et l'adresse de
+  /* Lot 94 : un simulateur à la fois. La scène remplit le foyer et l'adresse de
      valeurs factices ; sans elle, la démonstration ne montre que des
      abstentions — c'est la première vue, et c'est voulu. */
   { hash: '#/simulateurs', nom: 'simulateurs', handoff: 'outils-impot' },

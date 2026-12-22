@@ -2333,7 +2333,7 @@ Captures Calme et Nuit, 1 440 et 390 px, relues.
 | Volet « D'ici le 31 décembre » | Ce que les encaissements attendus ajouteront à provisionner, part par part | idem |
 | L'anneau du bénéfice | Les parts suivent la règle du plus grand au plus petit | Demande du 22/12 |
 
-## 22/12 — Lot 93, Simulateurs, un à la fois
+## 22/12 — Lot 94, Simulateurs, un à la fois
 
 | Écran | Ce qui change à l'écran | Maquette |
 |---|---|---|

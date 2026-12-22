@@ -21,7 +21,7 @@ const SimulateurReel = lazy(() => import('./Outils.reel').then((m) => ({ default
 const SimulateurVl = lazy(() => import('./Outils.vl').then((m) => ({ default: m.SimulateurVl })));
 
 /**
- * Écran Simulateurs — un simulateur à la fois (lot 93, planche
+ * Écran Simulateurs — un simulateur à la fois (lot 94, planche
  * `simulateurs-un-a-la-fois.html`, validée le 22/12).
  *
  * Les quatre cartes s'empilaient, chacune avec ses champs : on ne savait ni

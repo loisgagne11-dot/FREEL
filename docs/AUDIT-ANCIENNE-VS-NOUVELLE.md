@@ -1233,7 +1233,7 @@ Fonction nouvelle : l'ancienne application ne disait pas à un micro-BNC ce que 
 | Prévu et payé par charge, sur l'année | 🟢 nouveau | Rattaché à l'année des encaissements ; ce qui a été payé pour l'année d'avant est dit derrière le « i » |
 | Contrôle des paiements | 🟢 nouveau | Retard, écart avec le calcul, débit à confirmer, avis manquant ; chacun mène à Obligations ou au relevé |
 
-## 22/12 — Lot 93 : Simulateurs, un à la fois
+## 22/12 — Lot 94 : Simulateurs, un à la fois
 
 Relevé fait avant de coder, à la demande du propriétaire (« pas de perte de fonction »).
 

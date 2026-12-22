@@ -1942,7 +1942,7 @@ Relevé sur le jeu d'essai au 15/12, année 2026.
 | D'ici le 31 décembre | Absent | ≈ +4 300 € sur 7 200 € attendus | `chargesDeLAnnee(…).suite` |
 | Parts de l'anneau | L'impôt avant les cotisations, dans l'ordre du calcul | Du plus grand au plus petit, après le bénéfice | `partsDe` |
 
-## Lot 93 — Simulateurs, un à la fois (22/12)
+## Lot 94 — Simulateurs, un à la fois (22/12)
 
 Relevé sur le jeu d'essai au 30/11/2026 (siège à Paris pour la CFE).
 
