@@ -26,6 +26,7 @@ Donc : **les couleurs ne changent pas, le dessin change.**
 | `direction/tresorerie.html` | Trésorerie | `tresorerie-calme.png` |
 | `direction/obligations.html` | Obligations | `obligations-calme.png` |
 | `direction/obligations-telephone.html` | Obligations à 390 px, un dossier en volet, une pièce modifiée (validée le 17/11, ses écarts appliqués au bureau) | `obligations-telephone-calme.png` |
+| `direction/obligations-a-faire.html` | Obligations, refaite le 22/12 : ce qui est à faire par urgence et son dossier en trois pas, le calendrier d’une année (un mois par colonne, le prévu en tirets), les pièces et les registres au clic ; au bureau et à 390 px. **Soumise au propriétaire, pas encore validée : aucun code avant sa réponse.** Un paiement URSSAF y demande toujours son trimestre | `obligations-a-faire-calme.png` |
 | `direction/activite.html` | Activité — missions et carnet | `activite-calme.png` |
 | `direction/pilote-telephone.html` | Pilote à 390 px | `pilote-telephone-calme.png` |
 | `direction/compte.html` | Réglages › Compte & synchronisation : le parcours de première connexion en cinq étapes vérifiées, puis l'état d'un compte relié — fusionnée par le propriétaire le 22/11, codée le 22/11 (écarts dans `AUDIT-REDESIGN-V1.11.md`) | `compte-calme.png` |
