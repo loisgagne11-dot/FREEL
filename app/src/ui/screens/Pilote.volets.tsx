@@ -36,7 +36,7 @@ import p from './Pilote.pieces.module.css';
  */
 const CARTES: readonly CleVolet[] = ['aFaire', 'compte', 'semaine', 'annee'];
 const TITRES: Readonly<Record<CleVolet, string>> = {
-  facture: 'À toi sur la facture reçue', impot: 'Impôt : reste à provisionner', paiements: 'Ce qui doit arriver',
+  facture: 'À toi sur la facture reçue', impot: 'Impôt provisionné', paiements: 'Ce qui doit arriver',
   cloture: 'Clôturer le mois', benefice: 'Bénéfice après impôt', ca: 'Chiffre d’affaires et journées',
   seuil: 'Le seuil de CA', depassement: 'Ce qui fait dépasser le seuil', finDAnnee: 'Avant le 31 décembre',
   aFaire: 'À faire', compte: 'Ton compte', semaine: 'Cette semaine', annee: 'Ton année'
@@ -151,7 +151,7 @@ function detailFacture(faits: Faits, aujourdhui: DateISO): Detail {
                 { nom: versement === undefined ? `Versé pour toi en ${mois}` : `Versé pour toi le ${leJour(versement.date, aujourdhui)}`, montant: r.verse },
                 ...(r.aLaisser > 0 ? [{ nom: 'À laisser sur ton compte', montant: r.aLaisser }] : [])
               ]} />
-              <Ligne nom={`= Encore versable en ${mois}`} total><Eur m={r.encoreVersable} /></Ligne>
+              <Ligne nom={`= Encore à te verser en ${mois}`} total><Eur m={r.encoreVersable} /></Ligne>
             </Equation>
             {/* Versé plus que ta part : le zéro s'explique, il ne se déduit pas. */}
             {r.reste < 0 && <p className={p.texte}>Tu t’es déjà versé <Montant>{eur(-r.reste)}</Montant> de plus que ta part {deMois(mois)}.</p>}
@@ -210,7 +210,7 @@ function detailImpot(faits: Faits): Detail {
         <Equation>
           <Ligne nom={<>Impôt sur tes <Montant>{eur(i.encaisse)}</Montant> encaissés</>}><Eur m={i.impot} /></Ligne>
           <Ligne nom="− Déjà prélevé"><Eur m={i.preleve} /></Ligne>
-          <Ligne nom="= Reste à provisionner" total><Eur m={i.reste} /></Ligne>
+          <Ligne nom="= Provisionné" total><Eur m={i.reste} /></Ligne>
         </Equation>
         <p className={p.bloc}>Dont {mois}</p>
         <Equation>

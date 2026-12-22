@@ -1,4 +1,5 @@
 import { type DateISO, type Euros, type Mois, euros } from '../domain/types';
+import { decalerMois } from '../domain/calculs/periode';
 import type { Faits, Recette } from './schema';
 import { dateDuJour, moisCourant, recettesEncaissees, soldeDeTvaDe, vlAu } from './selecteurs';
 import { facturesAEncaisser } from './selecteurs.aEncaisser';
@@ -77,6 +78,8 @@ export interface FacturesRecues {
   readonly reste: ResteDuMois | null;
   /** Rien reçu ce mois-ci : la prochaine facture attendue, comme si elle arrivait aujourd'hui. */
   readonly prochaine: (PartDeFacture & { readonly attendueLe: DateISO }) | null;
+  /** Rien reçu ce mois-ci : ce que tu ne t'es pas versé du mois d'avant ; `null` s'il n'en reste rien. */
+  readonly precedent: { readonly mois: Mois; readonly encoreVersable: Euros } | null;
   /** Le taux moyen d'impôt de l'année ; `null` sous versement libératoire ou sans calcul. */
   readonly tauxImpot: number | null;
   /** Les champs du foyer à compléter, ou `null`. */
@@ -100,6 +103,10 @@ type Encaissee = Recette & { readonly encaisseeLe: DateISO };
  * si la seconde n'était pas arrivée.
  */
 export function facturesRecuesDuMois(faits: Faits, maintenant: Date = new Date()): FacturesRecues {
+  return duMois(faits, maintenant, true);
+}
+
+function duMois(faits: Faits, maintenant: Date, avecPrecedent: boolean): FacturesRecues {
   const mois = moisCourant(maintenant);
   const entrees = faits.recettes
     .filter((r): r is Encaissee => r.encaisseeLe !== null && r.encaisseeLe.startsWith(mois))
@@ -110,7 +117,9 @@ export function facturesRecuesDuMois(faits: Faits, maintenant: Date = new Date()
   const factures = parts.filter((p) => !p.avoir).map((p) => p.part);
   const aToi = factures.some((f) => f.aToi === null) ? null : aLEuro(factures.reduce((t, f) => t + (f.aToi ?? 0), 0));
 
-  const attendue = factures.length > 0 ? null : prochaineFacture(faits, taux, maintenant);
+  const attendue = factures.length > 0 || !avecPrecedent ? null : prochaineFacture(faits, taux, maintenant);
+  const avoirs = parts.filter((p) => p.avoir).map((p) => p.part);
+  const { versable } = aujourdhui.tresorerie;
 
   return {
     mois,
@@ -118,8 +127,9 @@ export function facturesRecuesDuMois(faits: Faits, maintenant: Date = new Date()
     recu: euros(factures.reduce((t, f) => t + f.recu, 0)),
     aToi,
     reste: factures.length === 0 || aToi === null ? null
-      : resteDuMois(faits, mois, aToi, parts.filter((p) => p.avoir).map((p) => p.part), aujourdhui.tresorerie.versable),
+      : resteDuMois(faits, mois, aToi, avoirs, versable),
     prochaine: attendue?.prochaine ?? null,
+    precedent: factures.length > 0 || !avecPrecedent ? null : resteDuPrecedent(faits, mois, avoirs, versable),
     tauxImpot: taux === null || taux.statut === 'refuse' ? null : taux.valeur,
     foyerIncomplet: aujourdhui.foyerIncomplet ?? attendue?.foyerIncomplet ?? null
   };
@@ -162,6 +172,24 @@ function partsDe(
       }
     };
   });
+}
+
+/**
+ * Le 1ᵉʳ du mois, la carte passait à la facture suivante, et les 421 € pas
+ * encore versés de novembre disparaissaient de la page alors qu'ils étaient
+ * toujours sur le compte. Ils restent, moins ce que le mois en cours a déjà
+ * pris (versements, dépenses, avoirs), et jamais plus que le compte ne permet.
+ */
+function resteDuPrecedent(
+  faits: Faits, mois: Mois, avoirs: readonly PartDeFacture[], versable: Euros
+): FacturesRecues['precedent'] {
+  const precedent = decalerMois(mois, -1);
+  if (!faits.recettes.some((r) => r.encaisseeLe?.startsWith(precedent) === true)) return null;
+  const [a, m] = mois.split('-').map(Number) as [number, number];
+  const reste = duMois(faits, new Date(a, m - 1, 0, 12), false).reste?.reste ?? 0;
+  if (reste <= 0) return null;
+  const { encoreVersable } = resteDuMois(faits, mois, reste as Euros, avoirs, versable);
+  return encoreVersable > 0 ? { mois: precedent, encoreVersable } : null;
 }
 
 function resteDuMois(

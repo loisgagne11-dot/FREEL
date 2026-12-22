@@ -143,7 +143,7 @@ describe('la navigation du lot 51', () => {
      dans l'Analyse (propriétaire, 6/12), l'année du graphe exceptée (22/12). */
   it('ni le Pilote ni la Trésorerie ne portent de commande de mois', async () => {
     await ouvrir('#/pilote');
-    await screen.findByRole('region', { name: /^À toi sur/u });
+    await screen.findByRole('region', { name: /^(Encore à te verser|À toi au prochain)/u });
     expect(screen.queryByRole('button', { name: 'Mois précédent' })).toBeNull();
     expect(screen.queryByRole('combobox', { name: 'Année' })).toBeNull();
 
@@ -154,7 +154,7 @@ describe('la navigation du lot 51', () => {
 
   it('#/simulateurs porte l’année dans son en-tête, et rien d’autre', async () => {
     await ouvrir('#/simulateurs');
-    expect(await screen.findAllByRole('combobox', { name: 'Année' })).toHaveLength(1);
+    expect(await screen.findAllByRole('group', { name: 'Année' })).toHaveLength(1);
     expect(screen.queryByRole('button', { name: 'Mois précédent' })).toBeNull();
   });
 
@@ -188,7 +188,7 @@ describe('la navigation du lot 51', () => {
 
     // Changer d'année garde le mois : juin 2026 → juin 2025, pas décembre.
     await allerA('#/simulateurs');
-    fireEvent.change(await screen.findByRole('combobox', { name: 'Année' }), { target: { value: '2025' } });
+    fireEvent.click(await screen.findByRole('button', { name: 'Année précédente' }));
     await allerA('#/achats');
     expect(await screen.findByText(/Dépenses · juin 2025/)).toBeTruthy();
   });

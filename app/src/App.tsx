@@ -134,7 +134,7 @@ export function App() {
    *
    * Ce que ce composant ignore volontairement : les BORNES de ce mois.
    * `anneesDisponibles` et le repli quand le choix sort des bornes vivent
-   * dans `ChoixAnnee`, qui voyage avec les écrans à l'année — voir son
+   * dans `PasAnnee`, qui voyage avec les écrans à l'année — voir son
    * en-tête.
    */
   const etatMois: EtatMois = useState<Mois>(() => moisCourant());

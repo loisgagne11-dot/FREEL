@@ -64,6 +64,9 @@ const ECRANS = [
   { hash: '#/obligations', nom: 'obligations' },
   { hash: '#/achats', nom: 'achats' },
   { hash: '#/simulateurs', nom: 'simulateurs' },
+  { hash: '#/simulateurs/liberatoire', nom: 'simulateurs-liberatoire' },
+  { hash: '#/simulateurs/frais-reels', nom: 'simulateurs-frais-reels' },
+  { hash: '#/simulateurs/cfe', nom: 'simulateurs-cfe' },
   { hash: '#/reglages', nom: 'reglages' },
   // Chaque section des Réglages arrive à la demande, APRÈS le titre de
   // l'écran : sans attendre son contenu, on mesurait un panneau vide. Seul
