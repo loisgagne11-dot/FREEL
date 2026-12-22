@@ -2333,6 +2333,14 @@ Captures Calme et Nuit, 1 440 et 390 px, relues.
 | Volet « D'ici le 31 décembre » | Ce que les encaissements attendus ajouteront à provisionner, part par part | idem |
 | L'anneau du bénéfice | Les parts suivent la règle du plus grand au plus petit | Demande du 22/12 |
 
+## 22/12 — Lot 96, la page Clients
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Factures › Clients, bureau | La liste à gauche, la fiche du client choisi à droite ; elles remplacent les deux cartes « Carnet » et « Délai de paiement observé ». L'année se choisit à côté du titre | Planche validée le 22/12. Écarts voulus : une seule couleur de barre, celle du thème, au lieu d'une par client ; « Il n'a jamais dépassé la date prévue » au lieu de « toujours avant », faux pour une facture payée le jour même |
+| Factures › Clients, téléphone | La liste, puis la fiche au toucher, ses parties repliées sous le nombre qui les résume. Le retour du téléphone ramène à la liste | idem |
+| Entre 761 et 1180 px | La fiche passe sous la liste ; choisir un client y défile | Absent de la planche |
+
 ## 22/12 — Lot 95, Achats
 
 | Écran | Ce qui change à l'écran | Maquette |

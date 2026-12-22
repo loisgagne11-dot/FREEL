@@ -1233,6 +1233,7 @@ Fonction nouvelle : l'ancienne application ne disait pas à un micro-BNC ce que 
 | Prévu et payé par charge, sur l'année | 🟢 nouveau | Rattaché à l'année des encaissements ; ce qui a été payé pour l'année d'avant est dit derrière le « i » |
 | Contrôle des paiements | 🟢 nouveau | Retard, écart avec le calcul, débit à confirmer, avis manquant ; chacun mène à Obligations ou au relevé |
 
+<<<<<<< HEAD
 ## 22/12 — Lot 95 : Achats
 
 Relevé fonction par fonction avant de coder, à la demande du propriétaire.
@@ -1248,3 +1249,17 @@ Relevé fonction par fonction avant de coder, à la demande du propriétaire.
 | Filtrer par poste | 🆕 | — |
 | Achat sans date de paiement | 🟢 corrigé | N'apparaissait que sous « Tout » ; se voit dans toutes les périodes |
 | TVA à autoliquider, dépenses récurrentes, franchise, archive, poids des frais | 🟢 gardé | — |
+=======
+## 22/12 — Lot 96 : la page Clients
+
+Comparée champ par champ à l'onglet d'avant, avant d'être codée.
+
+| Fonction | État | Où |
+|---|---|---|
+| Ajouter, modifier un client | ✅ | « Ajouter un client » (« + » au téléphone), « Modifier » sur la fiche |
+| Pays, numéro de TVA, délai de paiement prévu | ✅ | « Ses coordonnées », avec courriel, adresse, SIRET et lieu habituel, qu'il fallait ouvrir le formulaire pour lire |
+| Délai observé, le plus long, nombre de factures mesurées | 🟢 | « Ses paiements », avec le graphe |
+| En attente ; alerte au-delà du délai habituel | 🟢 | « En attente de paiement », facture par facture ; l'alerte reste, à côté du retard sur l'échéance |
+| Client présent sur des factures mais sans fiche | 🟢 | Dans la liste, avec « Créer sa fiche », son nom repris |
+| Relancer, créer une facture à son nom, voir ses missions | 🆕 | Sur la fiche |
+>>>>>>> origin/main
