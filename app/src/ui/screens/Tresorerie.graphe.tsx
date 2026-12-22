@@ -1,4 +1,3 @@
-import { useMemo, useRef } from 'react';
 import type { MoisDeTresorerie } from '../../state/selecteurs.tresorerie';
 import type { DateISO, Mois } from '../../domain/types';
 import { cheminMonotone } from '../components/courbe';

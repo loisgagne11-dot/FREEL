@@ -33,6 +33,8 @@ export interface LigneDePart {
   readonly note?: string;
   readonly montant: number;
   readonly retard?: boolean;
+  /** Une question à trancher, pas un fait : ses factures s'ouvrent. */
+  readonly aVerifier?: boolean;
 }
 
 export interface PartDuCompte {
@@ -155,7 +157,7 @@ export function compositionDeLaProvision(faits: Faits, cle: ClePart, maintenant:
     const sansTva = faits.recettes.filter((r) => r.encaisseeLe !== null && due(r)).length;
     calcul = [
       { nom: 'TVA facturée et encaissée', montant: collectee },
-      { nom: `TVA de ${sansTva} facture${sansTva > 1 ? 's' : ''} payée${sansTva > 1 ? 's' : ''} sans TVA`, note: '◇ à vérifier, elle est à ta charge', montant: aTaCharge },
+      { nom: `TVA de ${sansTva} facture${sansTva > 1 ? 's' : ''} payée${sansTva > 1 ? 's' : ''} sans TVA`, note: 'elle est à ta charge', aVerifier: true, montant: aTaCharge },
       { nom: 'TVA d’achats hors de France', note: 'tu la dois à la place du vendeur', montant: autoliquidee },
       { nom: 'TVA récupérée sur tes achats', montant: -deductible }
     ];

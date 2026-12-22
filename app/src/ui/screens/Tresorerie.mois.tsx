@@ -13,6 +13,7 @@ import { useFaits } from '../../state/store';
 import { Montant } from '../components/Montant';
 import { eur } from '../format';
 import { useConfidentialite } from '../useConfidentialite';
+import { useLargeur } from '../useLargeur';
 import { useTelephone } from '../useTelephone';
 import { MOIS_COURTS, MOIS_LETTRES, rangDuMois } from './Activite.missions.titre';
 import { enK } from './Activite.analyse.pieces';
@@ -176,11 +177,14 @@ function Graphe({ mois, an, i: choisi, partie, securite, bas, suite, aujourdhui,
   const [confidentiel] = useConfidentialite();
   const id = useMotif();
   const svg = useRef<SVGSVGElement>(null);
-  const L = telephone ? 352 : 1084;
+  /* Dessiné à la largeur mesurée : réduit d'un dessin plus large, le texte
+     tombait à 9 px sur une tablette. */
+  const cadre = useRef<HTMLDivElement>(null);
+  const L = useLargeur(cadre) ?? (telephone ? 322 : 1084);
   const H = telephone ? 260 : 310;
   const gauche = telephone ? 0 : 52;
   const pas = (L - gauche) / 12;
-  const large = telephone ? pas * 0.62 : 42;
+  const large = Math.min(42, pas * 0.62);
   const zero = H - 46;
   const echelle = (zero - 42) / Math.max(1, securite, ...mois.map((m) => Math.max(0, m?.solde ?? 0, m?.aToi ?? 0)));
   const xDe = (i: number): number => gauche + pas * (i + 0.5);
@@ -194,10 +198,10 @@ function Graphe({ mois, an, i: choisi, partie, securite, bas, suite, aujourdhui,
   /* Une seule cible pour tout le graphe : la souris survole, le doigt touche ou
      glisse, et le point visé donne le mois et la partie. */
   const viser = (e: PointerEvent<SVGSVGElement>): void => {
-    const cadre = svg.current?.getBoundingClientRect();
-    if (cadre === undefined || cadre.width <= 0) return;
-    const x = ((e.clientX - cadre.left) / cadre.width) * L;
-    const y = ((e.clientY - cadre.top) / cadre.height) * (H + 6);
+    const r = svg.current?.getBoundingClientRect();
+    if (r === undefined || r.width <= 0) return;
+    const x = ((e.clientX - r.left) / r.width) * L;
+    const y = ((e.clientY - r.top) / r.height) * (H + 6);
     const rang = Math.max(0, Math.min(11, Math.floor((x - gauche) / pas)));
     const m = mois[rang];
     if (x < gauche || m === null || m === undefined) return;
@@ -222,7 +226,7 @@ function Graphe({ mois, an, i: choisi, partie, securite, bas, suite, aujourdhui,
     + (vise === null ? '' : `${moisSeul(vise.mois)} choisi${confidentiel ? '' : `, ${partie === 'toi' ? `à toi ${eur(vise.aToi)}` : `provisions ${eur(provisionsDe(vise))}`}`}. `)
     + 'Flèches gauche et droite : le mois. Haut et bas : la partie.';
   return (
-    <div className={telephone ? t.graphe : `${t.graphe} ${t.large}`}>
+    <div className={t.graphe} ref={cadre}>
       <svg ref={svg} viewBox={`0 0 ${L} ${H + 6}`} role="img" aria-label={nom} tabIndex={0} onPointerMove={viser} onPointerDown={viser} onKeyDown={auClavier}>
         <Motifs id={id} />
         {mois.map((m, i) => {
@@ -251,7 +255,7 @@ function Graphe({ mois, an, i: choisi, partie, securite, bas, suite, aujourdhui,
         {courant >= 0 && courant < 11 && (
           <g>
             <line className={t.separation} x1={gauche + pas * (courant + 1)} x2={gauche + pas * (courant + 1)} y1={4} y2={H - 34} />
-            <text x={gauche + pas * (courant + 1) - 7} y={12} textAnchor="end">réel</text>
+            <text x={telephone && courant > 9 ? L - 46 : gauche + pas * (courant + 1) - 7} y={12} textAnchor="end">réel</text>
             <text x={telephone && courant > 9 ? L : gauche + pas * (courant + 1) + 7} y={12} textAnchor={telephone && courant > 9 ? 'end' : 'start'}>prévu</text>
           </g>
         )}

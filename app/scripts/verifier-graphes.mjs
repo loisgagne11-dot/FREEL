@@ -33,7 +33,7 @@ const ECRANS = [
   ['#/activite/analyse/versements', 'analyse-versements', 'h2:has-text("Ce qui entre et ce qui sort")'],
   ['#/activite/analyse/journees', 'analyse-journees', 'h2:has-text("Chiffre d’affaires")'],
   ['#/activite/missions', 'missions', 'h2:has-text("Toutes les missions")'],
-  ['#/tresorerie', 'tresorerie', 'h2:has-text("Tes seuils de l’année")'],
+  ['#/tresorerie', 'tresorerie', 'text=Mois par mois'],
   ['#/obligations', 'obligations', null],
   ['#/synthese', 'synthese', 'h2:has-text("Sur deux ans")'],
   ['#/synthese/banque', 'synthese-banque', 'h3:has-text("Années fiscales")']

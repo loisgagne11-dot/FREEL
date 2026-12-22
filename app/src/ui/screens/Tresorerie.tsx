@@ -7,7 +7,7 @@ import { useRoute } from '../useRoute';
 import { useTelephone } from '../useTelephone';
 import { sousTitre } from './Pilote';
 import pl from './Pilote.module.css';
-import lien from './Pilote.lien.module.css';
+import t from './Tresorerie.page.module.css';
 import tr from './Tresorerie.module.css';
 
 /**
@@ -63,7 +63,7 @@ export function Tresorerie() {
         titre="Ton compte, et la suite."
         sousTitre={sousTitre()}
         /* Au téléphone, « + Nouveau » le propose déjà, et la rangée poussait la page au-delà d'un écran. */
-        {...(telephone ? {} : { actions: <button type="button" className={lien.lien} onClick={importer}>Importer un relevé</button> })}
+        {...(telephone ? {} : { actions: <button type="button" className={t.bouton} onClick={importer}>Importer un relevé</button> })}
       />
 
       <div className={tr.page}>

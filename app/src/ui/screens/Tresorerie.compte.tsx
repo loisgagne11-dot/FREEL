@@ -16,7 +16,7 @@ import { eur, eurExact } from '../format';
 import { enRetard } from '../partsDuCompte';
 import { questionsDuReleve } from '../questionsDuReleve';
 import { useTelephone } from '../useTelephone';
-import { BarreDesParts, Phrase, Titre, pourcentages } from './Pilote.pieces';
+import { BarreDesParts, Phrase, Titre, leJour, pourcentages } from './Pilote.pieces';
 import { LigneQuiAttend, ecritureDite } from './Releve.question';
 import { provenanceDuSolde } from './Tresorerie.lecture';
 import { type Cle, Euro, TEINTE } from './Tresorerie.pieces';
@@ -45,7 +45,7 @@ export function CarteCompte({ faits, etat, base, aujourdhui, onOuvrir, onImporte
         <Titre id="sur-ton-compte" mono info={<InfoDuCompte releve={releve !== null} />}>Sur ton compte</Titre>
         <button type="button" className={t.solde} aria-haspopup="dialog" onClick={() => onOuvrir('solde')}>
           <span className={solde < 0 ? `${t.chiffre} ${t.negatif}` : t.chiffre}><Euro m={solde} /></span>{' '}
-          <span className={t.provenance}>{provenanceDuSolde(provenanceSoldeDe(faits), faits.soldeInitialAu, releve, aujourdhui)}</span>
+          <span className={t.provenance}>{releve === null ? provenanceDuSolde(provenanceSoldeDe(faits), faits.soldeInitialAu, releve, aujourdhui) : `relevé du ${leJour(releve, aujourdhui)}`}</span>
           <span className={t.horsEcran}>, à qui est cet argent</span>
         </button>
         <Parts etat={etat} base={base} aujourdhui={aujourdhui} onOuvrir={onOuvrir} />

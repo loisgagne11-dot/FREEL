@@ -69,7 +69,8 @@ function L({ nom, note, montant, total = false, children }: {
 }
 
 const noteDe = (l: LigneDePart): { note?: ReactNode } =>
-  (l.retard === true ? { note: <><b className={t.retard}><span aria-hidden="true">▲ </span>en retard</b> · {l.note}</> } : l.note === undefined ? {} : { note: l.note });
+  (l.retard === true ? { note: <><b className={t.retard}><span aria-hidden="true">▲ </span>en retard</b> · {l.note}</> }
+    : l.aVerifier === true ? { note: <><b className={t.attention}><span aria-hidden="true">◇ </span>à vérifier</b> · {l.note}</> } : l.note === undefined ? {} : { note: l.note });
 
 /** « Tu peux te verser », et le bouton — seulement quand il y a de quoi. */
 function Versable({ aToi, reserve, versable, children }: {
@@ -156,6 +157,7 @@ function Provision({ faits, cle }: { readonly faits: Faits; readonly cle: Exclud
       {c.aDeclarer !== null
         ? <Declarer periode={c.aDeclarer} libelle={`Déclarer : ${c.aDeclarer.libelle}`} grand />
         : premier !== undefined && <Payer key={premier.id} e={premier} libelle={cle === 'cfe' ? 'Marquer payée' : 'Marquer payé'} grand />}
+      {c.calcul.some((l) => l.aVerifier === true) && <a className={`${t.bouton} ${t.vert} ${t.pleineLargeur}`} href="#/factures">Voir les factures</a>}
       <a className={`${t.bouton} ${t.pleineLargeur}`} href="#/obligations">Voir dans Obligations</a>
     </>
   );

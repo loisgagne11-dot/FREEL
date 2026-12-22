@@ -21,8 +21,8 @@
 .negatif { color: var(--red); }
 .provenance { display: block; margin-top: 6px; font-size: 14.5px; color: var(--muted); }
 
-.anneauEtParts { display: flex; align-items: center; gap: 14px; margin: 16px 0 14px; }
-.anneau { flex: 0 0 118px; width: 118px; height: auto; }
+.anneauEtParts { display: flex; align-items: center; gap: 12px; margin: 16px 0 14px; }
+.anneau { flex: 0 0 106px; width: 106px; height: auto; }
 .anneau circle { cursor: pointer; }
 .anneau text { fill: var(--muted); font-size: 13px; font-weight: 500; }
 .anneau .part { fill: var(--text); font-size: 23px; font-weight: 700; }
@@ -34,7 +34,7 @@
 .parts button:hover { background: var(--tint-2); }
 .parts i, .legende i, .detail li > i { flex: 0 0 10px; height: 10px; border-radius: 3px; }
 .nom { flex: 1 1 auto; min-width: 0; font-weight: 500; line-height: 1.25; }
-.nom small { display: block; font-size: 11.5px; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; }
+.nom small { display: block; font-size: 12px; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; }
 .pourcent { font-size: 13px; color: var(--muted); white-space: nowrap; }
 .montant { min-width: 66px; text-align: right; font-family: var(--mono); font-size: 13.5px; font-weight: 600; white-space: nowrap; }
 .fleche { color: var(--muted); }
@@ -86,10 +86,8 @@
 
 .graphe { margin-top: 10px; }
 .graphe svg { display: block; width: 100%; height: auto; touch-action: pan-y; outline-offset: 4px; }
-.graphe text { font-family: var(--mono); font-size: 10.5px; fill: var(--muted); paint-order: stroke; stroke: var(--card-a); stroke-width: 4px; }
+.graphe text { font-family: var(--mono); font-size: 12px; fill: var(--muted); paint-order: stroke; stroke: var(--card-a); stroke-width: 4px; }
 .graphe .fort { font-weight: 600; }
-.graphe rect[data-mois] { cursor: pointer; }
-.large text { font-size: 12.5px; }
 .choisie { fill: none; stroke: var(--text); stroke-width: 1.8; pointer-events: none; }
 .securite { stroke: var(--text); stroke-width: 1.4; stroke-dasharray: 2 4; }
 .axe { stroke: var(--line-2); }
@@ -114,7 +112,7 @@
 .lienVert { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--green); font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; }
 
 .reponse, .reglage {
-  display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-height: 60px; padding: 6px 0;
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-height: 60px; margin: 0; padding: 6px 0;
   border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--text); font: inherit; font-size: 14.5px; font-weight: 500; text-align: left;
 }
 button.reponse { cursor: pointer; }
@@ -130,7 +128,8 @@ button.reponse:hover { background: var(--tint-2); }
 
 .si { padding-top: 6px; }
 .si summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 16px; min-height: 44px; font-size: 14.5px; color: var(--muted); cursor: pointer; list-style: none; }
-.si summary::-webkit-details-marker { display: none; }
+/* « Et si ? › » porte déjà sa flèche : celle de la base en faisait deux. */
+.si summary::before { content: none; }
 .si summary b { font-weight: 600; color: var(--text); }
 .si summary > :last-child { color: var(--green); font-weight: 600; }
 .mission { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 14px; min-height: 60px; padding: 6px 0; border-top: 1px solid var(--line); }
@@ -158,7 +157,7 @@ button.reponse:hover { background: var(--tint-2); }
 .courbe > div { display: flex; justify-content: space-between; font-size: 15px; font-weight: 650; color: var(--text); }
 .courbe p { margin: 1px 0 8px; font-size: 13px; color: var(--muted); }
 .courbe svg { display: block; width: 100%; }
-.courbe text { font-family: var(--mono); font-size: 11.5px; fill: var(--muted); }
+.courbe text { font-family: var(--mono); font-size: 12px; fill: var(--muted); }
 .moisTitre { margin: 14px 0 0; font-size: 13px; font-weight: 600; color: var(--muted); }
 
 .solde:focus-visible, .parts button:focus-visible, .bouton:focus-visible, .pas button:focus-visible, .graphe svg:focus-visible, .reponse:focus-visible,
