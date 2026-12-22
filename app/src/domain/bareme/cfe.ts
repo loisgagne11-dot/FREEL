@@ -25,13 +25,25 @@ import { reporterAuJourOuvre } from '../calculs/calendrier.ouvres';
  *
  *  · il dit si l'année est exonérée, et à quel titre ;
  *  · il dit si la cotisation minimum est due ;
- *  · il calcule base × taux quand l'utilisateur a son avis sous les yeux ;
+ *  · il calcule base × taux, frais de gestion compris, quand l'utilisateur a
+ *    son avis sous les yeux ;
  *  · il donne le calendrier — avis, paiement, acompte, déclaration initiale.
  *
- * Aucune fourchette de base minimum n'est écrite ici. Les inscrire supposerait
- * de les revaloriser chaque année sans source automatisable, et une grille
- * périmée qui affiche un montant est pire qu'une absence de grille : elle
- * engage.
+ * La fourchette nationale de la base minimum vit dans `cfe.base.ts`, datée par
+ * année : elle sert à RECONNAÎTRE une base mal recopiée, jamais à en inventer
+ * une. Une année absente n'a pas de fourchette, et rien ne la remplace.
+ *
+ * ─────────────────────────────────────────────────────────────────────────
+ * LA PREMIÈRE ANNÉE N'EST PAS À MOITIÉ PRIX
+ * ─────────────────────────────────────────────────────────────────────────
+ *
+ * Ce module divisait la base recopiée par deux la première année d'imposition.
+ * Contre-exemple : 832 € × 25 % faisaient 104 €, quand l'avis en réclame 208
+ * avant frais. La réduction de moitié (CGI 1478 II) porte sur la valeur
+ * locative d'un local ; la base MINIMUM se compare aux bases déjà réduites et
+ * les remplace entière (BOI-IF-CFE-20-20-40-10, § 180, 16/12/2026). Et la base
+ * qu'on recopie est celle que l'avis porte, toute réduction déjà faite : la
+ * diviser encore compterait la réduction deux fois.
  *
  * ─────────────────────────────────────────────────────────────────────────
  * POURQUOI LA CFE COMPTE POUR « JE PEUX ME VERSER »
@@ -47,11 +59,6 @@ import { reporterAuJourOuvre } from '../calculs/calendrier.ouvres';
 export type RegimeCfe =
   /** Année de création de l'établissement : exonération totale (art. 1478 II CGI). */
   | { readonly type: 'exonere-creation' }
-  /**
-   * Première année d'imposition : la base est réduite de moitié
-   * (art. 1478 II CGI). Il y a donc une CFE, mais deux fois moindre.
-   */
-  | { readonly type: 'base-reduite-moitie' }
   /**
    * Cotisation minimum non due, le chiffre d'affaires de référence étant au
    * plus égal à 5 000 € (art. 1647 D CGI).
@@ -95,15 +102,11 @@ const jourEnLettres = (d: DateISO, mois: string): string => `${Number(d.slice(8,
 /**
  * Le régime CFE applicable, pour une année et une entreprise données.
  *
- * `caDeReference` est le chiffre d'affaires de l'année N−2, celui qui sert à
- * situer la base minimum. Il vaut `null` quand l'entreprise est trop jeune pour
- * en avoir un — et dans ce cas on ne conclut PAS à la dispense : une
- * entreprise sans N−2 n'est pas une entreprise à 0 € de recettes.
- *
- * L'ordre des cas n'est pas arbitraire. L'exonération de l'année de création
- * l'emporte sur tout, la réduction de moitié sur la dispense de cotisation
- * minimum : ce sont deux mécanismes distincts, et cumuler « base réduite » et
- * « rien à payer » afficherait zéro là où il y a une CFE.
+ * `caDeReference` est le chiffre d'affaires qui situe la base minimum : celui
+ * de N−2, ou de N−1 pour une création en N−1, ramené à douze mois
+ * (`caDeReferenceCfe`, dans `selecteurs.cfe.ts`). Il vaut `null` quand il n'est
+ * pas connu — et on ne conclut alors PAS à la dispense : l'inconnu n'est pas
+ * zéro euro.
  */
 export function regimeCfe(
   debutActivite: DateISO | null,
@@ -113,7 +116,6 @@ export function regimeCfe(
   if (debutActivite !== null) {
     const anneeCreation = Number(debutActivite.slice(0, 4));
     if (annee === anneeCreation) return { type: 'exonere-creation' };
-    if (annee === anneeCreation + 1) return { type: 'base-reduite-moitie' };
   }
   if (caDeReference !== null && caDeReference <= CA_SANS_COTISATION_MINIMUM) {
     return { type: 'sous-le-seuil-de-cotisation-minimum' };
@@ -128,24 +130,32 @@ export function cfeDue(regime: RegimeCfe): boolean {
 }
 
 /**
- * La cotisation, à partir des DEUX valeurs que porte l'avis.
- *
- * `base` est la base minimum notifiée par la commune, `tauxCommunal` le taux
- * voté par elle — l'un et l'autre se lisent sur l'avis, jamais ne se
- * devinent. La réduction de moitié de la première année d'imposition est
- * appliquée ici, parce qu'elle porte sur la base et non sur le résultat.
- *
- * Arrondi à l'euro : c'est ainsi que l'administration liquide la cotisation, et
- * afficher des centimes donnerait une précision que le calcul n'a pas.
+ * Les frais de gestion que l'État ajoute à la CFE : 3 % (CGI 1641 et 1644,
+ * BOI-IF-AUT-40, relevé le 22/12/2026). Service-public (F23547) écrit 1 % :
+ * c'est l'une des deux parts, pas le total. La taxe pour frais de chambres de
+ * commerce n'est pas due par une activité uniquement libérale
+ * (BOI-IF-AUT-10, § 90).
  */
-export function cotisationCfe(
-  base: Euros,
-  tauxCommunal: number,
-  regime: RegimeCfe
-): Euros {
-  if (!cfeDue(regime)) return euros(0);
-  const baseRetenue = regime.type === 'base-reduite-moitie' ? base / 2 : base;
-  return euros(Math.round(baseRetenue * tauxCommunal));
+export const FRAIS_DE_GESTION_CFE = 0.03;
+
+export interface MontantCfe {
+  readonly cotisation: Euros;
+  readonly fraisDeGestion: Euros;
+  readonly total: Euros;
+}
+
+/**
+ * Ce que l'avis réclame, à partir des DEUX valeurs qu'il porte : la base
+ * minimum et le taux total, jamais devinées.
+ *
+ * Le total s'arrondit une seule fois, à l'euro, comme l'administration liquide.
+ * Les frais en sont la différence : trois arrondis séparés affichaient des
+ * lignes dont la somme n'était pas le total.
+ */
+export function montantCfe(base: Euros, tauxTotal: number): MontantCfe {
+  const cotisation = Math.round(base * tauxTotal);
+  const total = Math.round(base * tauxTotal * (1 + FRAIS_DE_GESTION_CFE));
+  return { cotisation: euros(cotisation), fraisDeGestion: euros(total - cotisation), total: euros(total) };
 }
 
 /** Une date du calendrier CFE, et ce qu'elle oblige à faire. */

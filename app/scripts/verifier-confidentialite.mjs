@@ -51,7 +51,8 @@ const TYPES = {
 const ECRANS = [
   'pilote', 'activite', 'activite/analyse', 'activite/analyse/versements', 'activite/analyse/journees',
   'factures', 'tresorerie', 'obligations', 'achats',
-  'simulateurs', 'reglages', 'synthese', 'synthese/emprunter', 'synthese/resultats', 'synthese/projet', 'synthese/situation'
+  'simulateurs', 'simulateurs/liberatoire', 'simulateurs/frais-reels', 'simulateurs/cfe', 'reglages',
+  'synthese', 'synthese/emprunter', 'synthese/resultats', 'synthese/projet', 'synthese/situation'
 ];
 
 /**

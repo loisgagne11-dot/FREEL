@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { dateISO, euros } from '../types';
 import {
   CA_SANS_COTISATION_MINIMUM,
-  acompteCfe, cfeDue, cotisationCfe, declaration1447C, paiementCfe, regimeCfe
+  acompteCfe, cfeDue, montantCfe, declaration1447C, paiementCfe, regimeCfe
 } from './cfe';
+import { fourchetteBaseCfe, revalorisationBaseCfe } from './cfe.base';
 
 /**
  * LA CHARGE QUE L'APPLICATION IGNORAIT.
@@ -26,26 +27,23 @@ describe('régime CFE', () => {
     expect(cfeDue(regimeCfe(creation, 2024, euros(40000)))).toBe(false);
   });
 
-  it('réduit la base de moitié la première année d’imposition', () => {
-    expect(regimeCfe(creation, 2025, euros(40000))).toEqual({ type: 'base-reduite-moitie' });
-    // Réduite n'est pas nulle : il y a bien une CFE à payer.
-    expect(cfeDue(regimeCfe(creation, 2025, euros(40000)))).toBe(true);
+  /*
+   * La première année imposée n'est PAS à moitié prix : la base minimum
+   * remplace entière celle du local une fois celle-ci réduite
+   * (BOI-IF-CFE-20-20-40-10, § 180). L'application divisait l'avis par deux.
+   */
+  it('met la première année d’imposition au droit commun', () => {
+    expect(regimeCfe(creation, 2025, euros(40000))).toEqual({ type: 'droit-commun' });
+    expect(regimeCfe(creation, 2025, null)).toEqual({ type: 'droit-commun' });
   });
 
   it('applique le droit commun à partir de la deuxième année d’imposition', () => {
     expect(regimeCfe(creation, 2026, euros(40000))).toEqual({ type: 'droit-commun' });
   });
 
-  /**
-   * L'ORDRE DES CAS N'EST PAS ARBITRAIRE.
-   *
-   * Une entreprise créée en 2024, à 3 000 € de recettes, relève en 2025 de la
-   * base réduite ET du seuil de dispense. Conclure « rien à payer » serait
-   * faux : ce sont deux mécanismes distincts, et la réduction de moitié porte
-   * sur une base qui reste due.
-   */
-  it('fait primer la réduction de moitié sur la dispense de cotisation minimum', () => {
-    expect(regimeCfe(creation, 2025, euros(3000))).toEqual({ type: 'base-reduite-moitie' });
+  // La référence est alors l'année de création, ramenée à douze mois.
+  it('dispense la première année d’imposition sous 5 000 € de référence', () => {
+    expect(cfeDue(regimeCfe(creation, 2025, euros(3000)))).toBe(false);
   });
 
   it('fait primer l’exonération de création sur tout le reste', () => {
@@ -86,30 +84,33 @@ describe('seuil de cotisation minimum', () => {
   });
 });
 
-describe('cotisation, à partir de l’avis', () => {
-  const droitCommun = regimeCfe(dateISO('2015-01-01'), 2026, euros(40000));
-
-  it('multiplie la base notifiée par le taux voté', () => {
-    expect(cotisationCfe(euros(600), 0.265, droitCommun)).toBe(159);
+describe('montant, à partir de l’avis', () => {
+  it('multiplie la base par le taux, et ajoute 3 % de frais de gestion', () => {
+    expect(montantCfe(euros(832), 0.25)).toEqual({ cotisation: 208, fraisDeGestion: 6, total: 214 });
   });
 
-  // La réduction porte sur la BASE, pas sur le résultat : l'ordre importerait
-  // si l'arrondi intervenait avant la division.
-  it('réduit la base de moitié la première année d’imposition', () => {
-    const premiere = regimeCfe(dateISO('2025-06-01'), 2026, euros(40000));
-    expect(cotisationCfe(euros(600), 0.265, premiere)).toBe(80);
+  // Trois arrondis séparés donnaient des lignes dont la somme n'était pas le total.
+  it('arrondit à l’euro, et ses lignes font toujours le total', () => {
+    for (let base = 250; base < 2600; base += 37) {
+      const m = montantCfe(euros(base), 0.2673);
+      expect(Number.isInteger(m.total)).toBe(true);
+      expect(m.cotisation + m.fraisDeGestion).toBe(m.total);
+    }
+  });
+});
+
+describe('fourchette nationale de la base minimum', () => {
+  it('suit la tranche du chiffre d’affaires de référence, borne comprise', () => {
+    expect(fourchetteBaseCfe(2026, euros(10000))).toEqual({ min: 250, max: 597 });
+    expect(fourchetteBaseCfe(2026, euros(10001))?.max).toBe(1194);
+    expect(fourchetteBaseCfe(2026, euros(36800))?.max).toBe(2509);
+    expect(fourchetteBaseCfe(2027, euros(36800))).toEqual({ min: 254, max: 2552 });
   });
 
-  it('ne réclame rien quand rien n’est dû', () => {
-    expect(cotisationCfe(euros(600), 0.265, { type: 'exonere-creation' })).toBe(0);
-    expect(cotisationCfe(euros(600), 0.265, { type: 'sous-le-seuil-de-cotisation-minimum' }))
-      .toBe(0);
-  });
-
-  // L'administration liquide à l'euro ; afficher des centimes donnerait une
-  // précision que le calcul n'a pas.
-  it('arrondit à l’euro', () => {
-    expect(Number.isInteger(cotisationCfe(euros(577), 0.2673, droitCommun))).toBe(true);
+  it('se tait pour une année qui n’est pas saisie, au lieu de reconduire', () => {
+    expect(fourchetteBaseCfe(2028, euros(36800))).toBeNull();
+    expect(revalorisationBaseCfe(2028)).toBeNull();
+    expect(revalorisationBaseCfe(2027)).toBe(0.017);
   });
 });
 

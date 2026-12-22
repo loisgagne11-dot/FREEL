@@ -310,8 +310,7 @@ function DetailCfe(
             {c.regime.type === 'exonere-creation' && <>Exonérée&nbsp;: {annee} est ton année de création.</>}
             {c.regime.type === 'sous-le-seuil-de-cotisation-minimum' && <>Pas de cotisation minimum&nbsp;: ton chiffre d’affaires de référence est sous le seuil.</>}
             {c.due && <>◇ Pas encore d’avis pour {annee}&nbsp;: il arrive en novembre, payable au{' '}
-              {jourEtMoisLong(c.paiementLe, dateDuJour())}. Le bénéfice ne la compte pas tant qu’il n’est pas saisi
-              {c.regime.type === 'base-reduite-moitie' && ' — et sa base sera réduite de moitié, ta première année d’imposition'}.</>}
+              {jourEtMoisLong(c.paiementLe, dateDuJour())}. Le bénéfice ne la compte pas tant qu’il n’est pas saisi.</>}
           </p>
         )}
       <div className={st.pied}>

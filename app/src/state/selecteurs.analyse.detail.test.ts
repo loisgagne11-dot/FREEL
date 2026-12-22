@@ -89,13 +89,13 @@ describe('la CFE de l’année', () => {
    * « 0 € » sans avis se lit de deux façons : exonérée (l'année de création)
    * ou pas encore arrivée. Les confondre ferait croire qu'une CFE à venir
    * n'existe pas — la démonstration, créée en octobre 2025, en doit une en
-   * 2026, base réduite de moitié.
+   * 2026.
    */
   it('distingue l’exonération de l’avis pas encore arrivé', () => {
     const creation = cfeDeLAnnee(DEMO, 2025);
     expect([creation.regime.type, creation.due]).toEqual(['exonere-creation', false]);
     const suivante = cfeDeLAnnee(DEMO, 2026);
-    expect([suivante.regime.type, suivante.due, suivante.avis.length]).toEqual(['base-reduite-moitie', true, 0]);
+    expect([suivante.regime.type, suivante.due, suivante.avis.length]).toEqual(['droit-commun', true, 0]);
     expect(suivante.paiementLe).toBe('2026-12-15');
     expect(cfeDeLAnnee(ESSAI, 2026).avis.map((a) => a.montant)).toEqual([214]);
   });
