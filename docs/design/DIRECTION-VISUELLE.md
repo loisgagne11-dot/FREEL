@@ -38,6 +38,8 @@ Donc : **les couleurs ne changent pas, le dessin change.**
 | `direction/analyse-prevu-paye.html` | Activité › Analyse, « Ce qu’il te reste » : la carte « Impôts et cotisations », prévu, payé et ce qui cloche, au bureau et à 390 px. **Validée le 22/12**, codée au lot 91 | — |
 | `direction/analyse-prevu-encaisse.html` | Activité › Analyse, « Tes journées » : le prévu en face de l’encaissé, et les causes de l’écart. Remplacée le 22/12 par la suivante | — |
 | `direction/analyse-propositions.html` | Activité › Analyse, les trois onglets refaits, au bureau et à 390 px : une seule liste des parts avec leur payé, le détail du mois sous le graphe des flux, le prévu en face de l’encaissé et ses causes. **Validée le 22/12**, à condition de retirer du prévu un nombre de congés par an ; codée au lot 92. Remplace `analyse-trois-sections.html`, `analyse-prevu-paye.html` et `analyse-prevu-encaisse.html` | — |
+| `direction/analyse-prevu-encaisse.html` | Activité › Analyse, « Tes journées » : le prévu en face de l’encaissé, et les causes de l’écart. **Soumise le 22/12, pas encore validée** | — |
+| (images de la planche, hors dépôt) | Factures › Clients : la liste et la fiche, au bureau et à 390 px. **Validée le 22/12**, codée au lot 96 ; `node scripts/capturer-app.mjs --ecran=factures-clients` la rend | — |
 
 Chaque maquette s'ouvre seule dans un navigateur ; `?mode=nuit` (ou `sombre`,
 `clair`) change de thème. `direction/calme.css` **fait foi pour les mesures** :

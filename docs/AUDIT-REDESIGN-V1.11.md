@@ -2343,3 +2343,11 @@ Captures Calme et Nuit, 1 440 et 390 px, relues.
 | Tête de l'Analyse | Le titre de l'écran n'est plus écrit deux fois : l'onglet « Analyse » le dit, un titre reste pour les lecteurs d'écran | idem |
 
 Captures Calme et Nuit, 1 440 et 390 px, relues.
+
+## 22/12 — Lot 96, la page Clients
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Factures › Clients, bureau | La liste à gauche, la fiche du client choisi à droite ; elles remplacent les deux cartes « Carnet » et « Délai de paiement observé ». L'année se choisit à côté du titre | Planche validée le 22/12. Écarts voulus : une seule couleur de barre, celle du thème, au lieu d'une par client ; « Il n'a jamais dépassé la date prévue » au lieu de « toujours avant », faux pour une facture payée le jour même |
+| Factures › Clients, téléphone | La liste, puis la fiche au toucher, ses parties repliées sous le nombre qui les résume. Le retour du téléphone ramène à la liste | idem |
+| Entre 761 et 1180 px | La fiche passe sous la liste ; choisir un client y défile | Absent de la planche |

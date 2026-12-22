@@ -1242,3 +1242,16 @@ Fonction nouvelle : l'ancienne application ne disait pas à un micro-BNC ce que 
 | Factures à encaisser, par ancienneté | 🟢 gardé | La planche la retirait comme redite de Factures ; vérifié avant la PR, aucun autre écran ne range ce dû par ancienneté du retard |
 | Payé et points à vérifier de l'année, au trimestre et au mois | 🟢 gardé | Au pied de la liste ; le détail par part se lit sur l'année |
 | Flux d'un mois passé | 🔄 | Sous le graphe des entrées et sorties, au toucher d'un mois |
+
+## 22/12 — Lot 96 : la page Clients
+
+Comparée champ par champ à l'onglet d'avant, avant d'être codée.
+
+| Fonction | État | Où |
+|---|---|---|
+| Ajouter, modifier un client | ✅ | « Ajouter un client » (« + » au téléphone), « Modifier » sur la fiche |
+| Pays, numéro de TVA, délai de paiement prévu | ✅ | « Ses coordonnées », avec courriel, adresse, SIRET et lieu habituel, qu'il fallait ouvrir le formulaire pour lire |
+| Délai observé, le plus long, nombre de factures mesurées | 🟢 | « Ses paiements », avec le graphe |
+| En attente ; alerte au-delà du délai habituel | 🟢 | « En attente de paiement », facture par facture ; l'alerte reste, à côté du retard sur l'échéance |
+| Client présent sur des factures mais sans fiche | 🟢 | Dans la liste, avec « Créer sa fiche », son nom repris |
+| Relancer, créer une facture à son nom, voir ses missions | 🆕 | Sur la fiche |
