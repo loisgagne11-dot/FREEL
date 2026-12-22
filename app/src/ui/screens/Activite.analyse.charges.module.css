@@ -1,14 +1,9 @@
 /* « Impôts et cotisations » — maquette `docs/design/direction/analyse-prevu-paye.html`,
    validée le 22/12. Mobile d'abord : la barre passe sous le nom, sur toute la largeur. */
 
-.carte { margin-top: 16px; padding-bottom: 8px; }
-.tete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 16px; }
-/* Sans grandir, le titre se repliait sur deux lignes à côté d'un vide de 500 px. */
-.tete > :first-child { flex: 1 1 auto; margin: 0; }
-.total { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 24px; margin: 4px 0 10px; font-size: 15px; color: var(--muted); }
-.total p { margin: 0; }
-.total b, .total strong { font-family: var(--mono); font-weight: 600; color: var(--text); white-space: nowrap; }
-.total b { font-size: 26px; letter-spacing: -0.02em; }
+.tete { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 14px; padding: 14px 0 4px; border-top: 1px solid var(--line); }
+.tete h3 { margin: 0; font-size: 16px; font-weight: 680; letter-spacing: -0.01em; color: var(--text); }
+.tete p { margin: 0; }
 
 .cle { width: 14px; height: 10px; border-radius: 3px; }
 .clePayee { background: var(--muted-2); }
@@ -17,31 +12,37 @@
 .retard { box-sizing: border-box; border: 1.5px solid var(--red); background: repeating-linear-gradient(135deg, var(--red) 0 2px, var(--red-soft) 2px 6px); }
 
 .lignes { list-style: none; margin: 0; padding: 0; }
+.lignes li + li { border-top: 1px solid var(--line); }
 .ligne {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto 12px; grid-template-areas: 'nom montant fleche' 'barre barre barre' 'etat etat etat';
-  align-items: center; gap: 8px 12px; width: 100%; min-height: 66px; padding: 12px 0; border: 0; border-top: 1px solid var(--line);
-  background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto 42px 10px; align-items: center; gap: 5px 8px; width: 100%; min-height: 48px; padding: 9px 0;
+  border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer;
+  grid-template-areas: 'nom montant part fleche' 'barre barre barre barre' 'suivi suivi suivi suivi';
 }
 .ligne > :last-child { grid-area: fleche; }
 .ligne:hover, .suite:hover { background: var(--tint-2); }
 .ligne:focus-visible, .suite:focus-visible, .geste:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 10px; }
-.nom { grid-area: nom; display: flex; gap: 12px; align-items: baseline; min-width: 0; }
+.nom { grid-area: nom; display: flex; gap: 10px; align-items: center; min-width: 0; }
 .nom b { font-weight: 600; }
-.ligne small { display: block; margin-top: 2px; font-size: 13px; color: var(--muted); }
 .barre { grid-area: barre; display: block; }
-.barre > span { display: flex; gap: 2px; height: 16px; }
-.barre i { flex: 1 1 0; min-width: 3px; border-radius: 4px; }
-.montant { grid-area: montant; text-align: right; }
-.montant b { font-family: var(--mono); font-size: 16px; font-weight: 600; white-space: nowrap; }
-.montant small { white-space: nowrap; }
-.etat { grid-area: etat; }
+.barre > span { display: flex; gap: 2px; height: 12px; }
+.barre i { flex: 1 1 0; min-width: 2px; border-radius: 4px; }
+.montant { grid-area: montant; font-size: 16px; font-weight: 680; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.part { grid-area: part; font-size: 15px; color: var(--muted); text-align: right; white-space: nowrap; }
+.suivi { grid-area: suivi; display: flex; justify-content: space-between; align-items: center; gap: 4px 12px; }
+.paye { font-size: 14px; color: var(--muted); }
+.etat { margin-left: auto; font-size: 13.5px; font-weight: 600; color: var(--muted); text-align: right; }
+/* Une part sans suivi — un trimestre, un mois — ne garde pas une ligne vide. */
+.suivi:not(:has(> :not(:empty))) { display: none; }
+.sep { margin: 0; padding-top: 12px; border-top: 1px solid var(--line-2); font-size: 13.5px; color: var(--muted); }
 
+.bas { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; margin-top: 8px; padding: 6px 16px; border-radius: 14px; background: var(--tint-2); font-size: 15px; color: var(--text); }
+.bas p { margin: 0; padding: 6px 0; }
+.bas b { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .suite {
-  display: flex; align-items: center; gap: 14px; width: 100%; min-height: 48px; padding: 8px 0; border: 0; border-top: 1px solid var(--line);
-  background: none; color: var(--muted); font: inherit; font-size: 14px; text-align: left; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-left: auto; padding: 0; border: 0; background: none;
+  color: var(--text); font: inherit; white-space: nowrap; cursor: pointer;
 }
-.suite > span:first-child { flex: 1 1 auto; }
-.suite b { font-family: var(--mono); font-weight: 600; color: var(--text); white-space: nowrap; }
+.calcul { margin-top: 16px; cursor: pointer; font: inherit; font-size: 13.5px; font-weight: 600; }
 
 .tetiere { margin: 0 0 14px; font-size: 15px; color: var(--muted); }
 .tetiere b { font-family: var(--mono); font-size: 26px; font-weight: 600; letter-spacing: -0.02em; color: var(--text); }
@@ -68,7 +69,14 @@
 .lien { color: var(--text); font-weight: 600; }
 
 @media (min-width: 1000px) {
-  .carte { padding: 22px 28px 10px; }
-  .ligne { grid-template-columns: 290px minmax(0, 1fr) 118px 186px 12px; grid-template-areas: 'nom barre montant etat fleche'; gap: 0 18px; padding: 8px 0; }
-  .etat { text-align: right; }
+  .tete > p { margin-left: auto; }
+  .ligne {
+    grid-template-columns: 190px minmax(0, 1fr) 92px 46px 128px 200px 12px; gap: 14px; min-height: 46px; padding: 6px 0;
+    grid-template-areas: 'nom barre montant part paye etat fleche';
+  }
+  .suivi, .suivi:not(:has(> :not(:empty))) { display: contents; }
+  .paye { grid-area: paye; }
+  .etat { grid-area: etat; }
+  .barre > span { height: 14px; }
+  .paye { text-align: right; }
 }

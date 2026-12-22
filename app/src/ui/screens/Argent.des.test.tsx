@@ -39,8 +39,8 @@ function semer(modifications: Partial<Faits> = {}): void {
  */
 async function ouvrirDes() {
   render(<Obligations />);
-  await userEvent.setup().click(screen.getByRole('button', { name: /^Registres, en cas de contrôle/u }));
-  await userEvent.setup().click(within(screen.getByRole('dialog')).getByRole('button', { name: /^Déclaration européenne de services/u }));
+  await userEvent.setup().click(screen.getByRole('tab', { name: 'Documents' }));
+  await userEvent.setup().click(await screen.findByRole('button', { name: /^Déclaration européenne de services/u }));
   await screen.findByRole('heading', { name: /Prestations à déclarer/ });
 }
 
@@ -107,8 +107,8 @@ describe('prestations à déclarer', () => {
     });
     render(<Obligations />);
     const utilisateur = userEvent.setup();
-    await utilisateur.click(screen.getByRole('button', { name: /^Registres, en cas de contrôle/u }));
-    await utilisateur.click(within(screen.getByRole('dialog')).getByRole('button', { name: /^Déclaration européenne de services/u }));
+    await utilisateur.click(screen.getByRole('tab', { name: 'Documents' }));
+    await utilisateur.click(await screen.findByRole('button', { name: /^Déclaration européenne de services/u }));
 
     expect(screen.getByText(/Aucune prestation intracommunautaire/)).toBeTruthy();
     await utilisateur.click(screen.getByRole('button', { name: 'Mois précédent' }));

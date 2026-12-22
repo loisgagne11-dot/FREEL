@@ -69,8 +69,8 @@
   .enLigne .refus { flex-basis: 100%; }
 }
 
-/* La troisième étape du dossier URSSAF : deux champs côte à côte, un geste en
-   contour sur toute la largeur (planche `obligations-a-faire`). Les refus et
+/* La seconde étape du dossier URSSAF : deux champs côte à côte, un geste en
+   contour sur toute la largeur (planche `obligations-trois-vues`). Les refus et
    l'appel déjà saisi prennent la ligne. */
 .enPlace { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .enPlace > :not(p.champ) { grid-column: 1 / -1; }

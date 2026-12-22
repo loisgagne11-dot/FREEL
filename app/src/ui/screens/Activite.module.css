@@ -1,5 +1,6 @@
 /* Écran Activité. Mobile-first, aucune couleur en dur, aucune largeur en JS. */
 
+.horsEcran { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .titre {
   font-size: 21px;

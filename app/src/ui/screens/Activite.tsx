@@ -164,10 +164,8 @@ const TITRES: Readonly<Record<Section, { readonly titre: string; readonly sousTi
     titre: 'Tes comptes rendus',
     aide: 'Le document que tu remets à ton client, tiré du planning : les jours ne se ressaisissent pas, et corriger une journée au planning le met à jour. Un par client, sans montants : c’est lui qui le signe.'
   },
-  analyse: {
-    titre: 'Résultat et rentabilité.',
-    sousTitre: 'Ce que tes journées produisent, ce qui arrive sur ton compte, et ce qu’il t’en reste une fois tout payé.'
-  }
+  // Lu par un lecteur d'écran seulement : l'écran commence par ses onglets.
+  analyse: { titre: 'Analyse' }
 };
 
 export interface ProprietesActivite {
@@ -307,6 +305,9 @@ export function Activite({ mois: moisChoisi, onMois }: ProprietesActivite = {}) 
 
   return (
     <>
+      {/* L'Analyse commence par son premier chiffre : l'accueil le repoussait à
+          mi-écran au téléphone (planche `analyse-propositions.html`). */}
+      {section === 'analyse' ? <h1 className={styles.horsEcran}>{TITRES.analyse.titre}</h1> : (
       <div className={section === 'charge' ? dessin.tete : undefined}>
         <Greet
           {...TITRES[section]}
@@ -329,6 +330,7 @@ export function Activite({ mois: moisChoisi, onMois }: ProprietesActivite = {}) 
             )}
         />
       </div>
+      )}
 
       <div className={styles.sections}>
         <Onglets

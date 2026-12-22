@@ -36,7 +36,7 @@ export function BoutonRapport({ periode, telephone }: { readonly periode: Period
   const [ouvert, setOuvert] = useState(false);
   return (
     <>
-      <button type="button" className={st.boutonRapport} onClick={() => setOuvert(true)}>Rapport PDF</button>
+      <button type="button" className={st.boutonRapport} aria-label="Rapport PDF" onClick={() => setOuvert(true)}>PDF</button>
       {ouvert && <FenetreRapport depart={periode} telephone={telephone} onFermer={() => setOuvert(false)} />}
     </>
   );

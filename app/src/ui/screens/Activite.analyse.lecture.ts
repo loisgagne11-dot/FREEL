@@ -43,9 +43,14 @@ export function deMoisAMois(du: Mois, au: Mois): string {
   const deuxAnnees = du.slice(0, 4) !== au.slice(0, 4);
   const premier = deuxAnnees ? `${moisSeul(du)} ${du.slice(0, 4)}` : moisSeul(du);
   const dernier = deuxAnnees ? `${moisSeul(au)} ${au.slice(0, 4)}` : moisSeul(au);
-  const de = /^[aeiouy]/u.test(premier) ? 'd’' : 'de ';
-  return `${de}${premier} à ${dernier}`;
+  return `${deMois(premier)} à ${dernier}`;
 }
+
+/** « de mai », « d'octobre » */
+export const deMois = (nom: string): string => `${/^[aeiouy]/u.test(nom) ? 'd’' : 'de '}${nom}`;
+
+/** Un écart porte son signe, et le vrai moins : « -500 € » côtoyait « −500 € » dans la même liste. */
+export const signe = (v: number): string => `${v > 0 ? '+' : v < 0 ? '−' : ''}${eur(Math.abs(v))}`;
 
 /** La période dans la commande : « 2026 », « T2 2026 », « juin 2026 », « Depuis la création ». */
 export function libellePeriode(p: Periode): string {

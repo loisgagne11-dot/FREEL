@@ -48,7 +48,7 @@ async function carteDuVolet(ligne: RegExp, titre: string): Promise<HTMLElement> 
   const v = await screen.findByRole('dialog', undefined, { timeout: 3000 });
   return (await within(v).findByRole('heading', { name: titre, level: 2 }, { timeout: 3000 })).closest('section') as HTMLElement;
 }
-const CLIENTS = /^Part du premier client/u;
+const CLIENTS = /^Ton premier client/u;
 
 beforeEach(() => {
   figerHorloge(); semer();
@@ -221,7 +221,7 @@ describe('prévision de revenu du mois', () => {
     semer({ missions: [avecRythme()] });
     render(<Activite />, analyse());
     // Juillet 2026 : 22 jours ouvrables à 400 € = 8 800 €.
-    const ligne = await screen.findByRole('button', { name: /^CA prévu en juillet/ }, { timeout: 3000 });
+    const ligne = await screen.findByRole('button', { name: /^Juillet, au planning/ }, { timeout: 3000 });
     expect(ligne.textContent).toMatch(/8\s*800/u);
   });
 
@@ -232,7 +232,7 @@ describe('prévision de revenu du mois', () => {
   it('montre le retenu en face du prévu, mission par mission', async () => {
     semer({ missions: [avecRythme()] });
     render(<Activite />, analyse());
-    await userEvent.click(await screen.findByRole('button', { name: /^CA prévu en juillet/ }, { timeout: 3000 }));
+    await userEvent.click(await screen.findByRole('button', { name: /^Juillet, au planning/ }, { timeout: 3000 }));
     const v = await screen.findByRole('dialog', { name: 'CA du mois, prévu' }, { timeout: 3000 });
     // 22 jours retenus sur 22 prévus : aucun ajustement n'a été posé.
     expect(within(v).getByText('22 / 22 j')).toBeTruthy();
@@ -243,7 +243,7 @@ describe('prévision de revenu du mois', () => {
   it('le dit, sans rythme saisi', async () => {
     semer({ missions: [mission()] });
     render(<Activite />, analyse());
-    await userEvent.click(await screen.findByRole('button', { name: /^CA prévu en juillet/ }, { timeout: 3000 }));
+    await userEvent.click(await screen.findByRole('button', { name: /^Juillet, au planning/ }, { timeout: 3000 }));
     const v = await screen.findByRole('dialog', { name: 'CA du mois, prévu' }, { timeout: 3000 });
     expect(v.textContent).toMatch(/Aucune mission au planning en juillet/u);
   });

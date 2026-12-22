@@ -1,15 +1,16 @@
-import { useMemo, useRef, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
 import { useFaits } from '../../state/store';
 import { type RealiseEtEncaisse, realiseEtEncaisse } from '../../state/selecteurs.analyse';
+import { type CauseDEcart, type MoisPrevu, type PrevuEtEncaisse, prevuEtEncaisse } from '../../state/selecteurs.analyse.prevu';
 import { type Periode, moisDessines } from '../../state/selecteurs.periode';
 import { type Mois, euros } from '../../domain/types';
 import { Montant } from '../components/Montant';
-import { eur } from '../format';
+import { eur, formaterJours } from '../format';
 import { useConfidentialite } from '../useConfidentialite';
 import { useLargeur } from '../useLargeur';
 import { MOIS_COURTS, MOIS_LETTRES, rangDuMois } from './Activite.missions.titre';
-import { deMoisAMois, moisSeul } from './Activite.analyse.lecture';
-import { ChoixDuCumul, Legende, Phrase, Titre, enK } from './Activite.analyse.pieces';
+import { deMoisAMois, moisSeul, signe } from './Activite.analyse.lecture';
+import { ChoixDuCumul, Phrase, Titre, enK } from './Activite.analyse.pieces';
 import { enMilliers, graduations, useMoisLu } from './Tresorerie.survol';
 import st from './Activite.analyse.module.css';
 import o from './Activite.analyse.onglets.module.css';
@@ -24,6 +25,9 @@ import o from './Activite.analyse.onglets.module.css';
  * trier avant de lire. Ce qui n'est pas encore arrivé reste en pointillé :
  * jamais du même trait qu'un fait.
  *
+ * Le PRÉVU et ses causes (planche `analyse-propositions.html`, 22/12) se lisent
+ * contre l'encaissé : c'est la seule comparaison qui dit si l'année tient.
+ *
  * Les montants sont écrits en k€. Au téléphone, deux nombres côte à côte ne
  * tiennent pas sur 27 px : avec le réalisé, ils passent sous le mois, un par
  * ligne, chacun derrière la couleur de sa série.
@@ -37,65 +41,153 @@ export function CarteMois({ telephone, periode }: { readonly telephone: boolean;
   const parAn = periode.pas === 'creation';
   /* Les mois de la période, mois à venir compris ; depuis la création, une
      barre par exercice — vingt-quatre mois ne se liraient plus. */
-  const r = useMemo(() => {
-    const brut = realiseEtEncaisse(faits, new Date(), moisDessines(faits, periode) ?? null);
-    return parAn ? parExercice(brut) : brut;
+  const { r, x } = useMemo(() => {
+    const maintenant = new Date();
+    const brut = realiseEtEncaisse(faits, maintenant, moisDessines(faits, periode) ?? null);
+    return { r: parAn ? parExercice(brut) : brut, x: prevuEtEncaisse(faits, brut, maintenant) };
   }, [faits, periode, parAn]);
+  const [voirPrevu, setVoirPrevu] = useState(true);
   const [realise, setRealise] = useState(false);
-  const [cumule, setCumule] = useState(false);
+  const [cumule, setCumule] = useState(true);
   const [tableau, setTableau] = useState(false);
+  const plusieurs = r.mois.length > 1;
   const close = !parAn && (r.mois[r.mois.length - 1]?.mois ?? r.moisCourant) < r.moisCourant;
+  const prevus = useMemo(() => {
+    if (x === null) return null;
+    return r.mois.map((m) => x.mois.filter((p) => (parAn ? p.mois.slice(0, 4) === m.mois.slice(0, 4) : p.mois === m.mois))
+      .reduce((t, p) => ({ prevu: t.prevu + p.prevu, alerte: parAn ? null : p.alerte }), { prevu: 0, alerte: null as MoisPrevu['alerte'] }));
+  }, [x, r, parAn]);
+  const prevu = voirPrevu ? prevus : null;
 
   return (
     <section className={`${st.carte} ${st.colonne}`} aria-labelledby="an-ca">
-      <Titre
-        id="an-ca" libelleInfo="Comprendre encaissé et réalisé"
-        info={<>
-          <Phrase><b>Encaissé</b>&nbsp;: ce qui est arrivé sur ton compte dans le mois, hors taxes. C’est lui qui compte pour le micro-BNC.</Phrase>
-          <Phrase><b>Réalisé</b>&nbsp;: ce que tu as produit dans le mois, d’après ton planning. Il arrive au délai de paiement de chaque client.</Phrase>
-        </>}
-      >Chiffre d’affaires, en k€</Titre>
+      <div className={o.teteCa}>
+        <div>
+          <Titre
+            id="an-ca" libelleInfo="Comprendre encaissé, prévu et réalisé"
+            info={<>
+              <Phrase><b>Encaissé</b>&nbsp;: ce qui est arrivé sur ton compte dans le mois, hors taxes. C’est lui qui compte pour le micro-BNC.</Phrase>
+              <Phrase><b>Projection</b>&nbsp;: l’encaissé, plus tes factures à recevoir et ton planning signé.</Phrase>
+              <Phrase><b>Prévu</b>&nbsp;: le rythme de tes missions, moins tes congés de l’année répartis sur douze mois, payé au délai de chaque client. ▼ marque un mois nettement en dessous.</Phrase>
+              <Phrase><b>Réalisé</b>&nbsp;: ce que tu as produit dans le mois, d’après ton planning.</Phrase>
+            </>}
+          >{telephone ? 'CA, en k€' : 'Chiffre d’affaires, en k€'}</Titre>
+          {plusieurs && <ChoixDuCumul cumule={cumule} onCumule={setCumule} libelle="Chiffre d’affaires" />}
+        </div>
+        <dl className={o.valeurs}>
+          <div className={o.valeurTete}><dt><i className={o.traitPlein} aria-hidden="true" />encaissé</dt><dd><Montant>{eur(r.encaisseADate)}</Montant></dd></div>
+          {!close && <div><dt><i className={o.traitProjete} aria-hidden="true" />projection</dt><dd><Montant>{eur(r.encaisseADate + r.aEncaisser)}</Montant></dd></div>}
+          {voirPrevu && x !== null && <div><dt><i className={o.traitPrevu} aria-hidden="true" />prévu</dt><dd><Montant>{eur(x.prevu)}</Montant></dd></div>}
+          {realise && <div><dt><i className={o.traitRealise} aria-hidden="true" />réalisé{close || telephone ? '' : ' à ce jour'}</dt><dd><Montant>{eur(r.realiseADate)}</Montant></dd></div>}
+        </dl>
+      </div>
+      <Graphe r={r} telephone={telephone} parAn={parAn} realise={realise} cumule={cumule && plusieurs} prevus={prevu} />
       <div className={o.options}>
-        <button type="button" className={o.serie} aria-pressed={realise} onClick={() => setRealise((v) => !v)}>
-          <i className={o.cle} style={{ background: 'var(--bar-soft)' }} aria-hidden="true" />Réalisé
-        </button>
-        {r.mois.length > 1 && <ChoixDuCumul cumule={cumule} onCumule={setCumule} libelle="Chiffre d’affaires" />}
+        {x !== null && <Serie nom="Prévu" active={voirPrevu} onChange={setVoirPrevu} />}
+        <Serie nom="Réalisé" active={realise} onChange={setRealise} />
+        <button type="button" className={o.serie} aria-expanded={tableau} onClick={() => setTableau((v) => !v)}>Tableau</button>
       </div>
-      <Legende series={[
-        { nom: 'encaissé', fond: 'var(--green)' },
-        ...(realise ? [{ nom: 'réalisé', fond: 'var(--bar-soft)' }] : []),
-        ...(close ? [] : [{ nom: 'attendu', fond: 'var(--green-deep)' }])
-      ]} />
-      <Graphe r={r} telephone={telephone} parAn={parAn} realise={realise} cumule={cumule} />
-      <dl className={o.totaux}>
-        <div><dt>Encaissé</dt><dd><Montant>{eur(r.encaisseADate)}</Montant></dd></div>
-        {!close && <div><dt>Attendu</dt><dd><Montant>{eur(r.aEncaisser)}</Montant></dd></div>}
-        {realise && <div><dt>Réalisé{close ? '' : ' à ce jour'}</dt><dd><Montant>{eur(r.realiseADate)}</Montant></dd></div>}
-      </dl>
-      <div className={o.pied}>
-        <button type="button" className={st.plus} aria-expanded={tableau} onClick={() => setTableau((v) => !v)}>
-          {tableau ? 'Masquer le tableau' : 'Voir en tableau'}
-        </button>
-      </div>
-      {tableau && <Tableau r={r} parAn={parAn} />}
+      {tableau && <Tableau r={r} parAn={parAn} prevus={prevu} />}
+      {voirPrevu && x !== null && <Ecart x={x} fini={close} dernier={r.mois[r.mois.length - 1]?.mois ?? r.moisCourant} courant={r.moisCourant} parAn={parAn} />}
     </section>
   );
 }
 
+function Serie({ nom, active, onChange }: { readonly nom: string; readonly active: boolean; readonly onChange: (v: boolean) => void }) {
+  return (
+    <button type="button" className={o.serie} aria-pressed={active} onClick={() => onChange(!active)}>
+      {active && <span aria-hidden="true">✓</span>}{nom}
+    </button>
+  );
+}
+
+const jours = (n: number): string => `${formaterJours(n)} jour${n >= 2 ? 's' : ''}`;
+const enListe = (l: readonly string[]): string => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} et ${l[l.length - 1]}`);
+
+function direLaCause(c: CauseDEcart, conges: number): { readonly nom: string; readonly note: string; readonly lien: string } {
+  const j = c.jours ?? 0;
+  const annees = new Set(c.mois.map((m) => m.slice(0, 4)));
+  const mois = enListe(c.mois.map((m) => (annees.size > 1 && m.slice(0, 4) !== [...annees].sort().pop() ? `${moisSeul(m)} ${m.slice(0, 4)}` : moisSeul(m))));
+  const surtout = c.mois.length > 1 ? `surtout ${mois}` : mois;
+  switch (c.cle) {
+    case 'jours_en_moins': return {
+      nom: `${jours(j)} travaillé${j >= 2 ? 's' : ''} en moins`, note: conges > 0 ? `en plus de tes congés, ${surtout}` : surtout, lien: '#/activite'
+    };
+    case 'jours_en_plus': return { nom: `${jours(j)} travaillé${j >= 2 ? 's' : ''} en plus`, note: surtout, lien: '#/activite' };
+    case 'conges_en_plus': return { nom: `${jours(j)} de congé de plus que prévu`, note: surtout, lien: '#/activite' };
+    case 'conges_restants': return { nom: `${jours(j)} de congé pas pris`, note: 'travaillés à la place', lien: '#/activite' };
+    case 'non_facture': return { nom: `${jours(j)} jamais facturé${j >= 2 ? 's' : ''}`, note: surtout, lien: '#/factures' };
+    case 'factures': return { nom: 'Factures hors de ton planning', note: 'ou payées sur une autre période', lien: '#/factures' };
+  }
+}
+
+/**
+ * D'où vient l'écart, et le nombre de congés qui le fait. Le réglage est celui
+ * de Réglages › Activité, posé ici aussi : c'est en lisant l'écart qu'on voit
+ * qu'il compte des vacances (propriétaire, 22/12).
+ */
+function Ecart({ x, fini, dernier, courant, parAn }: {
+  readonly x: PrevuEtEncaisse; readonly fini: boolean; readonly dernier: Mois; readonly courant: Mois; readonly parAn: boolean;
+}) {
+  const id = useId();
+  const conges = useFaits((e) => e.faits.joursDeReposParAn);
+  const definir = useFaits((e) => e.definirJoursDeRepos);
+  const moisAvant = new Date(Date.UTC(Number(courant.slice(0, 4)), Number(courant.slice(5, 7)) - 2, 1)).toISOString().slice(0, 7) as Mois;
+  return (
+    <div className={o.ecart}>
+      <div className={o.conges}>
+        <label htmlFor={`${id}-conges`}>Congés retirés du prévu</label>
+        <span>
+          <button type="button" className={st.fleche} aria-label="Un jour de moins" disabled={conges <= 0} onClick={() => definir(conges - 1)}>−</button>
+          <input
+            id={`${id}-conges`} type="number" inputMode="numeric" min="0" max="261" step="1" value={conges}
+            onChange={(e) => definir(e.target.value === '' ? Number.NaN : Number(e.target.value))}
+          />
+          <button type="button" className={st.fleche} aria-label="Un jour de plus" disabled={conges >= 261} onClick={() => definir(conges + 1)}>+</button>
+          <small>jours par an</small>
+        </span>
+      </div>
+      <dl>
+        <div><dt>{fini ? 'Écart avec le prévu' : `Écart à fin ${parAn ? 'décembre' : moisSeul(dernier)}`}</dt><dd><Montant>{signe(x.ecart)}</Montant></dd></div>
+        {x.ecartADate !== null && !parAn && <div className={o.ecartADate}><dt>à fin {moisSeul(moisAvant)}</dt><dd><Montant>{signe(x.ecartADate)}</Montant></dd></div>}
+      </dl>
+      <ul>
+        {x.causes.map((c) => {
+          const d = direLaCause(c, conges);
+          return (
+            <li key={c.cle}>
+              <a href={d.lien}>
+                <i className={c.montant < 0 ? o.sousPrevu : o.bon} aria-hidden="true">{c.montant < 0 ? '▼' : '▲'}</i>
+                <span className={o.porteNom}>{d.nom}<small>{d.note}</small></span>{' '}
+                <b><Montant>{signe(c.montant)}</Montant></b>
+                <span className={o.chevron} aria-hidden="true">›</span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+
 /** Les mêmes nombres, en tableau : le graphe n'en est jamais la seule place. */
-function Tableau({ r, parAn }: { readonly r: RealiseEtEncaisse; readonly parAn: boolean }) {
+type Prevus = readonly { readonly prevu: number; readonly alerte: MoisPrevu['alerte'] }[] | null;
+
+function Tableau({ r, parAn, prevus }: { readonly r: RealiseEtEncaisse; readonly parAn: boolean; readonly prevus: Prevus }) {
   return (
     <div className={st.defile}>
       <table className={`${st.tableau} ${st.serre}`} style={{ marginTop: 12 }}>
         <caption className={st.horsEcran}>Réalisé, encaissé et à encaisser, {parAn ? 'exercice par exercice' : `mois par mois, ${r.annee}`}</caption>
         <thead>
-          <tr><th scope="col">{parAn ? 'Exercice' : 'Mois'}</th><th scope="col" className={st.d}>Réalisé</th>
+          <tr><th scope="col">{parAn ? 'Exercice' : 'Mois'}</th>{prevus !== null && <th scope="col" className={st.d}>Prévu</th>}<th scope="col" className={st.d}>Réalisé</th>
             <th scope="col" className={st.d}>Encaissé</th><th scope="col" className={st.d}>À encaisser</th></tr>
         </thead>
         <tbody>
-          {r.mois.map((m) => (
+          {r.mois.map((m, i) => (
             <tr key={m.mois} className={m.realisePrevu ? st.prevu : undefined}>
               <th scope="row">{parAn ? m.mois.slice(0, 4) : moisSeul(m.mois)}{m.mois === r.moisCourant ? ', en cours' : m.realisePrevu ? ', prévu' : ''}</th>
+              {prevus !== null && <td className={`${st.d} ${st.m}`}><Montant>{eur(prevus[i]?.prevu ?? 0)}</Montant></td>}
               <td className={`${st.d} ${st.m}`}><Montant>{eur(m.realise)}</Montant></td>
               <td className={`${st.d} ${st.m}`}>{m.realisePrevu ? '—' : <Montant>{eur(m.encaisse)}</Montant>}</td>
               <td className={`${st.d} ${st.m}`}>{m.attendu > 0 ? <Montant>{eur(m.attendu)}</Montant> : '—'}</td>
@@ -107,9 +199,9 @@ function Tableau({ r, parAn }: { readonly r: RealiseEtEncaisse; readonly parAn: 
   );
 }
 
-function Graphe({ r, telephone, parAn, realise, cumule }: {
+function Graphe({ r, telephone, parAn, realise, cumule, prevus }: {
   readonly r: RealiseEtEncaisse; readonly telephone: boolean; readonly parAn: boolean;
-  readonly realise: boolean; readonly cumule: boolean;
+  readonly realise: boolean; readonly cumule: boolean; readonly prevus: Prevus;
 }) {
   const cadre = useRef<HTMLDivElement>(null);
   const [confidentiel] = useConfidentialite();
@@ -133,13 +225,14 @@ function Graphe({ r, telephone, parAn, realise, cumule }: {
      quelque chose — un plateau jusqu'en décembre dirait « plus rien », quand
      rien n'est encore signé. */
   const dernier = r.mois.reduce((d, m, i) => (m.realise > 0 || m.attendu > 0 || m.encaisse > 0 ? i : d), -1);
-  let e = 0; let p = 0;
-  const cumuls = r.mois.map((m) => ({ encaisse: (e += m.encaisse + m.attendu), realise: (p += m.realise) }));
-  const valeurs = cumule ? cumuls : r.mois.map((m) => ({ encaisse: m.encaisse + m.attendu, realise: m.realise }));
+  let e = 0; let p = 0; let q = 0;
+  const cumuls = r.mois.map((m, i) => ({ encaisse: (e += m.encaisse + m.attendu), realise: (p += m.realise), prevu: (q += prevus?.[i]?.prevu ?? 0) }));
+  const valeurs = cumule ? cumuls : r.mois.map((m, i) => ({ encaisse: m.encaisse + m.attendu, realise: m.realise, prevu: prevus?.[i]?.prevu ?? 0 }));
 
-  const max = Math.max(1, ...valeurs.map((v) => Math.max(v.encaisse, realise ? v.realise : 0)));
+  const max = Math.max(1, ...valeurs.map((v) => Math.max(v.encaisse, realise ? v.realise : 0, v.prevu)));
   const ticks = graduations(max);
-  const plafond = Math.max(ticks[2] ?? 0, max);
+  // Le plus haut point, pas la plus haute graduation : 91 k€ sous un axe à 120 perdaient un quart du graphe.
+  const plafond = max * 1.03;
   const y = (v: number): number => base - (v / plafond) * (base - (cumule ? 30 : 22));
   const bloc = (x: number, bas: number, haut: number, large: number, classe: string | undefined, creux = false) => {
     const t = Math.max(2, bas - haut);
@@ -147,7 +240,7 @@ function Graphe({ r, telephone, parAn, realise, cumule }: {
     return <rect className={classe} x={x + d} y={bas - t} width={large - 2 * d} height={t} rx={Math.min(large, t) / 2} />;
   };
   const large = realise ? Math.min(19, pas * 0.36) : Math.min(30, pas * 0.72);
-  const ligne = (de: number, a: number, cle: 'encaisse' | 'realise'): string => cumuls
+  const ligne = (de: number, a: number, cle: 'encaisse' | 'realise' | 'prevu'): string => cumuls
     .map((v, i) => ({ v: v[cle], i })).filter(({ i }) => i >= de && i <= a)
     .map(({ v, i }, k) => `${k === 0 ? 'M' : 'L'}${centre(i).toFixed(1)} ${y(v).toFixed(1)}`).join(' ');
   // Le dernier mois dont l'encaissé est un fait : après lui, le trait devient pointillé.
@@ -155,16 +248,16 @@ function Graphe({ r, telephone, parAn, realise, cumule }: {
 
   const dernierSigne = r.mois.reduce((d, m, i) => (m.realise > 0 ? i : d), -1);
   const vide = !parAn && n === 12 && courant >= 0 && dernierSigne >= courant && dernier < 10;
-  const signe = r.mois[dernierSigne]?.mois ?? r.moisCourant;
-  const liste = (cle: 'encaisse' | 'realise'): string => r.mois
+  const dernierMois = r.mois[dernierSigne]?.mois ?? r.moisCourant;
+  const liste = (cle: 'encaisse' | 'realise' | 'prevu'): string => r.mois
     .flatMap((m, i) => (i <= dernier && (valeurs[i]?.[cle] ?? 0) > 0
-      ? [`${nom(m.mois)} ${eur(valeurs[i]?.[cle] ?? 0)}${cle === 'encaisse' ? (m.attendu > 0 ? ', attendu compris' : '') : m.realisePrevu ? ' prévus' : ''}`]
+      ? [`${nom(m.mois)} ${eur(valeurs[i]?.[cle] ?? 0)}${cle === 'encaisse' ? (m.attendu > 0 ? ', attendu compris' : '') : cle === 'realise' && m.realisePrevu ? ' prévus' : ''}`]
       : [])).join(' ; ') || 'rien';
   const bornes = r.mois.length === 0 ? '' : parAn ? `, exercice par exercice depuis ${r.mois[0]?.mois.slice(0, 4)}`
     : `, ${deMoisAMois(r.mois[0]?.mois ?? r.moisCourant, r.mois[r.mois.length - 1]?.mois ?? r.moisCourant)} ${r.mois[0]?.mois.slice(0, 4)}`;
-  const phrase = `Chiffre d’affaires encaissé${realise ? ' et réalisé' : ''}${cumule ? ', en cumul' : ''}, hors taxes${bornes}`
-    + (confidentiel ? '' : `. Encaissé : ${liste('encaisse')}${realise ? `. Réalisé : ${liste('realise')}` : ''}`)
-    + (vide ? `. Rien de signé après ${moisSeul(signe)}` : '')
+  const phrase = `Chiffre d’affaires encaissé${realise ? ' et réalisé' : ''}${prevus === null ? '' : ', et prévu'}${cumule ? ', en cumul' : ''}, hors taxes${bornes}`
+    + (confidentiel ? '' : `. Encaissé : ${liste('encaisse')}${prevus === null ? '' : `. Prévu : ${liste('prevu')}`}${realise ? `. Réalisé : ${liste('realise')}` : ''}`)
+    + (vide ? `. Rien de signé après ${moisSeul(dernierMois)}` : '')
     + (parAn ? '. Les flèches lisent chaque exercice.' : '. Les flèches lisent chaque mois.');
   const actif = lu.actif === null ? null : r.mois[lu.actif] ?? null;
 
@@ -182,7 +275,7 @@ function Graphe({ r, telephone, parAn, realise, cumule }: {
         {lu.actif !== null && lu.actif !== courant && (
           <rect className={st.repereActif} x={centre(lu.actif) - pas / 2 + 1} y={4} width={pas - 2} height={total - 4} rx={10} />
         )}
-        {ticks.map((v) => (
+        {ticks.filter((v) => v <= plafond).map((v) => (
           <g key={v}>
             <line className={o.grille} x1={gauche} x2={l} y1={y(v)} y2={y(v)} />
             <text className={o.texteAxe} x={gauche - 8} y={y(v) + 4} textAnchor="end" data-montant="">{enMilliers(v)}</text>
@@ -192,6 +285,11 @@ function Graphe({ r, telephone, parAn, realise, cumule }: {
 
         {cumule && dernier >= 0 && (
           <>
+            {prevus !== null && acquis >= 0 && (
+              <path className={o.ecartAire} d={`${ligne(0, acquis, 'prevu')} ${[...cumuls].map((v, i) => ({ v, i })).slice(0, acquis + 1).reverse()
+                .map(({ v, i }) => `L${centre(i).toFixed(1)} ${y(v.encaisse).toFixed(1)}`).join(' ')} Z`} />
+            )}
+            {prevus !== null && <path className={o.lignePrevue} d={ligne(0, n - 1, 'prevu')} />}
             {realise && <path className={o.ligneRealise} d={ligne(0, dernier, 'realise')} />}
             <path className={o.ligneVerte} d={ligne(0, acquis, 'encaisse')} />
             {acquis < dernier && <path className={o.ligneAttendue} d={ligne(Math.max(0, acquis), dernier, 'encaisse')} />}
@@ -202,6 +300,7 @@ function Graphe({ r, telephone, parAn, realise, cumule }: {
           if (v === undefined || (cumule && i > dernier)) return null;
           const c = centre(i);
           const xe = realise ? c + 1.5 : c - large / 2;
+          const tropBas = y(v.encaisse) + 24 > base;
           const ecrit = (cle: 'encaisse' | 'realise', x: number, yy: number) => (v[cle] <= 0 ? null : (
             <text
               className={`${o.valeur} ${o.halo} ${cle === 'realise' || (m.encaisse === 0 && m.attendu > 0) ? o.valeurMuette : ''}`}
@@ -214,13 +313,21 @@ function Graphe({ r, telephone, parAn, realise, cumule }: {
                 && bloc(c - large - 1.5, base, y(m.realise), large, m.realisePrevu ? o.sortieAttendue : o.pale, m.realisePrevu)}
               {!cumule && m.encaisse > 0 && bloc(xe, base, y(m.encaisse), large, o.vert)}
               {!cumule && m.attendu > 0 && bloc(xe, m.encaisse > 0 ? y(m.encaisse) - 2 : base, y(m.encaisse + m.attendu), large, o.attendu, true)}
+              {!cumule && prevus !== null && v.prevu > 0 && <line className={o.lignePrevue} x1={c - pas * 0.42} x2={c + pas * 0.42} y1={y(v.prevu)} y2={y(v.prevu)} />}
               {cumule && realise && <circle className={`${o.point} ${o.realise}`} cx={c} cy={y(v.realise)} r={4} />}
               {cumule && <circle className={`${o.point} ${o.pointVert}`} cx={c} cy={y(v.encaisse)} r={4} />}
+              {prevus?.[i]?.alerte != null && (() => {
+                // Sous le montant en cumulé, dans la barre au mois : jamais sur la courbe du prévu.
+                const ty = cumule && !dessous && y(v.encaisse) + 44 < base ? y(v.encaisse) + 33 : cumule ? y(v.prevu) - (tropBas ? 28 : 14) : base - 14;
+                return <path className={o.triangle} d={`M${c} ${ty + 6}L${c + 6} ${ty - 5}L${c - 6} ${ty - 5}Z`} />;
+              })()}
               {dessous ? (
                 <>{ecrit('encaisse', c, h + 11)}{ecrit('realise', c, h + 28)}</>
               ) : (
                 <>
-                  {ecrit('encaisse', cumule ? c : xe + large / 2, cumule && realise ? y(v.encaisse) + 20 : y(v.encaisse) - (cumule ? 11 : 6))}
+                  {ecrit('encaisse', cumule ? c : xe + large / 2, !cumule || !(realise || prevus !== null) ? y(v.encaisse) - (cumule ? 11 : 6)
+                    // Trop près de l'axe, le montant passe au-dessus des deux courbes.
+                    : tropBas ? y(Math.max(v.encaisse, v.prevu)) - 10 : y(v.encaisse) + 20)}
                   {realise && ecrit('realise', cumule ? c : c - large / 2 - 1.5, y(v.realise) - (cumule ? 11 : 6))}
                 </>
               )}
@@ -243,7 +350,7 @@ function Graphe({ r, telephone, parAn, realise, cumule }: {
         )}
         {vide && (
           <text className={st.texteMuet} x={(centre(dernier + 1) + centre(n - 1)) / 2} y={base - 12} textAnchor="middle">
-            {telephone ? 'rien de signé' : `rien de signé après ${moisSeul(signe)}`}
+            {telephone ? 'rien de signé' : `rien de signé après ${moisSeul(dernierMois)}`}
           </text>
         )}
       </svg>
@@ -256,8 +363,11 @@ function Graphe({ r, telephone, parAn, realise, cumule }: {
             </strong>
             {!actif.realisePrevu && <span>encaissé <Montant>{eur(actif.encaisse)}</Montant></span>}
             {actif.attendu > 0 && <span>attendu <Montant>{eur(actif.attendu)}</Montant></span>}
+            {prevus !== null && <span>prévu <Montant>{eur(prevus[lu.actif]?.prevu ?? 0)}</Montant></span>}
+            {(prevus?.[lu.actif]?.alerte?.jours ?? 0) > 0 && <span>▼ {jours(prevus?.[lu.actif]?.alerte?.jours ?? 0)} en moins</span>}
+            {(prevus?.[lu.actif]?.alerte?.enRetard ?? 0) > 0 && <span>▼ en retard <Montant>{eur(prevus?.[lu.actif]?.alerte?.enRetard ?? 0)}</Montant></span>}
             <span>réalisé <Montant>{eur(actif.realise)}</Montant></span>
-            {cumule && <span>encaissé, cumulé <Montant>{eur(cumuls[lu.actif]?.encaisse ?? 0)}</Montant></span>}
+            {cumule && <span>en cumul <Montant>{eur(cumuls[lu.actif]?.encaisse ?? 0)}</Montant>{prevus !== null && <> sur <Montant>{eur(cumuls[lu.actif]?.prevu ?? 0)}</Montant> prévus</>}</span>}
           </div>
         )}
       </div>

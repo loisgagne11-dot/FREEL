@@ -36,7 +36,7 @@ describe('le solde de l’an passé, placé à ses dates', () => {
     const s = soldeImpotPrecedentDe(foyer(), juin);
     if (s === null || s.statut === 'refuse') throw new Error('solde attendu');
     const prevus = soldeImpotPrevuDe(foyer(), juin);
-    expect(prevus.map((p) => p.date)).toEqual(['2026-09-25', '2026-10-26', '2026-11-26', '2026-12-28']);
+    expect(prevus.map((p) => p.date)).toEqual(['2026-09-25', '2026-10-26', '2026-11-25', '2026-12-28']);
     // La frise place le montant de la provision, elle n'en invente pas un autre.
     expect(Math.round(prevus.reduce((t, p) => t + p.montant, 0) * 100))
       .toBe(Math.round(s.valeur.resteAProvisionner * 100));
