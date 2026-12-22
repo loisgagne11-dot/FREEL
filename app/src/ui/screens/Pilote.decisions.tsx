@@ -1,254 +1,147 @@
-import { type ReactNode, useEffect, useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import type { SujetATraiter } from '../../domain/calculs/aTraiter';
-import { formuler } from '../../domain/calculs/aTraiter.libelles';
+import { enBref } from '../../domain/calculs/aTraiter.enBref';
 import { rangDUrgence } from '../../domain/calculs/aTraiter.urgence';
-import type { Mois } from '../../domain/types';
-import { encoursParAnciennete } from '../../state/selecteurs.analyse';
+import type { DateISO, Mois } from '../../domain/types';
 import { useFaits } from '../../state/store';
+import { Info } from '../components/Info';
 import { Montant } from '../components/Montant';
-import { eur } from '../format';
+import { useTelephone } from '../useTelephone';
+import { douzeMois } from './Pilote.compte';
 import { moisEtAnnee } from './Tresorerie.lecture';
-import styles from './Pilote.module.css';
+import { Etat, Lien, type Ouvrir, Titre } from './Pilote.pieces';
+import st from './Pilote.corps.module.css';
+import p from './Pilote.pieces.module.css';
 
 /**
- * Les décisions du jour, chargées juste après le premier rendu.
+ * « À faire » : une ligne par décision, la plus urgente d'abord.
  *
- * ─────────────────────────────────────────────────────────────────────────
- * POURQUOI CETTE CARTE VOYAGE À PART
- * ─────────────────────────────────────────────────────────────────────────
- *
- * Elle tire la mise en mots des sujets « à traiter » — dix kilo-octets de
- * phrases françaises. Le Pilote étant le seul écran du paquet d'entrée, ces
- * phrases partaient chez tout le monde à chaque ouverture, avant même que
- * quoi que ce soit ne s'affiche.
- *
- * Elle est SOUS la ligne de flottaison : le flux du mois et la santé passent
- * avant elle. Son chargement différé ne se voit donc pas comme un écran vide
- * qu'on attend, mais comme un bas de page qui se remplit — ce qui est le seul
- * cas où différer est légitime.
- *
- * ─────────────────────────────────────────────────────────────────────────
- * SUR PILOTE, LA LISTE N'EST PAS FILTRÉE
- * ─────────────────────────────────────────────────────────────────────────
- *
- * Elle montre tous les sujets, quel que soit l'écran qui les règle. C'est la
- * règle du design, et c'est ce qui fait de cet écran la décision du jour
- * plutôt qu'un écran parmi six.
- *
- * Une liste vide n'est pas un vide à masquer : c'est une information, et la
- * meilleure qu'on puisse donner.
+ * La liste n'est pas filtrée par écran : c'est ce qui en fait la décision du
+ * jour. Deux sujets seulement n'y sont plus (décision 43), parce que la page les
+ * dit ailleurs avec leur montant : le seuil du régime micro, dans « Ton année »,
+ * et l'encours sans retard, dans « Prochain paiement attendu ».
  */
-export function ATraiter(
-  { sujets, passageTvaPrevu = null, onNombre }: {
-    sujets: readonly SujetATraiter[] | null;
-    passageTvaPrevu?: Mois | null;
-    /** Le nombre de lignes affichées, pour la salutation du Pilote : une seule source. */
-    onNombre?: ((nombre: number | null) => void) | undefined;
+export interface LigneAFaire {
+  readonly cle: string;
+  readonly rang: number;
+  readonly gravite: 'retard' | 'a_faire' | 'information';
+  readonly titre: string;
+  readonly faits: readonly string[];
+  readonly explication: string | null;
+  readonly action: string;
+  /** `null` : la ligne ouvre un volet du Pilote. */
+  readonly href: string | null;
+}
+
+/** Les lignes, comptées une fois : la salutation, la liste et le téléphone lisent celles-ci. */
+export function lignesAFaire(
+  sujets: readonly SujetATraiter[], passageTva: Mois | null, aujourdhui: DateISO
+): readonly LigneAFaire[] {
+  // Ce qui est en vigueur sans échéance passe après ce qui a une date devant soi.
+  const lignes: LigneAFaire[] = sujets.filter((s) => s.id !== 'plafond-micro').map((s) => ({
+    cle: s.id, rang: rangDUrgence(s) + (s.donnees['enVigueur'] === true ? 0.5 : 0), gravite: s.gravite, ...enBref(s, aujourdhui),
+    href: adresseDuSujet(s.id, s.ecran, s.donnees)
+  }));
+  /* Le mois est celui où la TVA devient DUE, pas celui du franchissement : au
+     seuil de base, elle n'est due qu'au 1ᵉʳ janvier suivant. */
+  if (passageTva !== null) {
+    lignes.push({
+      cle: 'passage-tva', rang: 2, gravite: 'a_faire', titre: `TVA due dès ${moisEtAnnee(passageTva)}`,
+      faits: ['si le planning se réalise'], action: 'Voir', href: '#/tresorerie',
+      explication: 'Tes encaissements attendus passent le seuil de la franchise : tes factures porteront la TVA à partir de ce mois-là. Rien n’est encore dû.'
+    });
   }
-) {
+  if (aujourdhui.slice(5, 7) === '12') {
+    lignes.push({
+      cle: 'fin-d-annee', rang: 3, gravite: 'information', titre: 'Avant le 31 décembre',
+      faits: ['quatre points à vérifier'], explication: null, action: 'Voir', href: null
+    });
+  }
+  return lignes.map((l, i) => ({ l, i })).sort((a, b) => a.l.rang - b.l.rang || a.i - b.i).map((x) => x.l);
+}
+
+const ETAT = { retard: ['mauvais', 'en retard'], a_faire: ['attention', 'à faire'], information: ['neutre', 'à savoir'] } as const;
+
+/** Au bureau, la hauteur du chiffre à côté ; au téléphone, un écran pour toute la page. */
+const AU_BUREAU = 4;
+const AU_TELEPHONE = 2;
+
+export function AFaire({ sujets, aujourdhui, onOuvrir, onNombre, entiere = false }: {
+  /** `null` : pas encore calculé. On ne dit pas « rien » de ce qu'on ne sait pas. */
+  readonly sujets: readonly SujetATraiter[] | null;
+  readonly aujourdhui: DateISO;
+  readonly onOuvrir: Ouvrir;
+  readonly onNombre?: ((nombre: number | null) => void) | undefined;
+  /** Dans le volet du téléphone : la liste complète, sans cadre. */
+  readonly entiere?: boolean;
+}) {
   const faits = useFaits((e) => e.faits);
-  const encours = useMemo(() => encoursParAnciennete(faits), [faits]);
-  const nombre = sujets === null ? null : lignesDuAFaire(sujets, encours, passageTvaPrevu).nombre;
+  const passage = useMemo(() => douzeMois(faits).passageTvaPrevu, [faits]);
+  const lignes = useMemo(
+    () => (sujets === null ? null : lignesAFaire(sujets, passage, aujourdhui)), [sujets, passage, aujourdhui]
+  );
+  const nombre = lignes?.length ?? null;
   useEffect(() => { onNombre?.(nombre); }, [onNombre, nombre]);
-  // `null` : le calcul n'est pas chargé. Ni liste ni « Rien ne réclame ton
-  // attention » — on ne sait pas encore, et dire le contraire serait faux.
-  if (sujets === null) {
-    return (
-      <section className={`${styles.carte} ${styles.decisions}`} aria-labelledby="titre-a-traiter" aria-busy="true">
-        <h2 id="titre-a-traiter" className={styles.titreCarte}>À faire</h2>
-      </section>
-    );
-  }
-  const l = lignesDuAFaire(sujets, encours, passageTvaPrevu);
-  const lignes = lignesParUrgence(l);
-  const visibles = lignes.slice(0, LIGNES_VISIBLES);
-  const repliees = lignes.slice(LIGNES_VISIBLES);
-
+  const court = useTelephone() && !entiere;
+  const echeances = <Lien href="#/obligations">Échéances</Lien>;
+  const visibles = lignes?.slice(0, court ? AU_TELEPHONE : entiere ? undefined : AU_BUREAU) ?? [];
+  const autres = lignes?.slice(visibles.length) ?? [];
   return (
-    <section className={`${styles.carte} ${styles.decisions}`} aria-labelledby="titre-a-traiter">
-      <div className={styles.enteteAFaire}>
-        <h2 id="titre-a-traiter" className={styles.titreCarte}>
-          À faire
-          {l.nombre > 0 && <span className={styles.compteur}>{l.nombre} à traiter</span>}
-        </h2>
-        {/* Ce qui VIENT — les échéances qui ne demandent rien encore — est dans
-            Obligations : la case « À déclarer, à payer », qui le montrait,
-            redisait aussi ce qui est ici (lot 74). */}
-        <a className={styles.lienAFaire} href="#/obligations">Échéances</a>
-      </div>
-
-      {l.nombre === 0 && <p className={styles.aideCarte}>Rien ne réclame ton attention aujourd’hui.</p>}
-      {visibles.length > 0 && <ul className={styles.sujets}>{visibles.map((x) => x.element)}</ul>}
-      {/* La plus urgente d'abord, trois en vue, le reste replié (audit du
-          19/12) : six décisions de deux lignes chacune repoussaient tout le
-          Pilote sous le pli. Repliées, pas coupées : toutes sont dans la page,
-          comptées par le compteur et la salutation. */}
-      {repliees.length > 0 && (
-        <details className={styles.repliAFaire}>
-          <summary className={styles.repliAFaireTitre}>
-            {repliees.length === 1 ? 'Une autre décision' : `${repliees.length} autres décisions`}
-          </summary>
-          <ul className={styles.sujets}>{repliees.map((x) => x.element)}</ul>
+    <section className={entiere ? p.nue : `${p.carte} ${court ? p.serree : ''}`} aria-labelledby="titre-a-traiter" aria-busy={lignes === null}>
+      <Titre id="titre-a-traiter" lien={court && autres.length > 0
+        ? <button type="button" className={p.lienBouton} aria-haspopup="dialog" onClick={() => onOuvrir('aFaire')}>Les {lignes?.length} <span aria-hidden="true">&nbsp;›</span></button>
+        : echeances}>À faire</Titre>
+      {lignes?.length === 0 && <p className={st.rien}>Rien ne réclame ton attention aujourd’hui.</p>}
+      {visibles.length > 0 && (
+        <ul className={st.aFaire}>
+          {visibles.map((l) => (court ? <LigneCourte key={l.cle} l={l} onOuvrir={onOuvrir} /> : <LigneEntiere key={l.cle} l={l} onOuvrir={onOuvrir} />))}
+        </ul>
+      )}
+      {!court && autres.length > 0 && (
+        <details className={st.repli}>
+          <summary>{autres.length === 1 ? 'Une autre décision' : `${autres.length} autres décisions`}</summary>
+          <ul className={st.aFaire}>{autres.map((l) => <LigneEntiere key={l.cle} l={l} onOuvrir={onOuvrir} />)}</ul>
         </details>
       )}
     </section>
   );
 }
 
-/** Ce que « À faire » montre sans dépliage : les trois plus urgentes. */
-const LIGNES_VISIBLES = 3;
-
-/**
- * Les lignes d'« À faire », la plus urgente d'abord (`rangDUrgence`) : l'encours
- * en retard avec les retards, le passage à la TVA prévu avec ce qui est à faire
- * — après une échéance de la semaine —, un encours sans retard avec
- * l'information. Le tri est stable : à rang égal, l'ordre des sujets
- * (`aTraiter`) est gardé.
- */
-function lignesParUrgence(l: ReturnType<typeof lignesDuAFaire>): readonly { readonly rang: number; readonly element: ReactNode }[] {
-  const lignes: { readonly rang: number; readonly element: ReactNode }[] = [];
-  if (l.encours !== null) {
-    const enRetard = l.encours.some((x) => x.anciennete !== 'non_echue' && x.nombre > 0);
-    lignes.push({ rang: enRetard ? 0 : 3, element: <LigneEncours key="encours" encours={l.encours} retard={l.retard} /> });
-  }
-  if (l.passageTvaPrevu !== null) {
-    lignes.push({ rang: 2, element: <LignePassageTva key="passage-tva" mois={l.passageTvaPrevu} /> });
-  }
-  for (const s of l.sujets) lignes.push({ rang: rangDUrgence(s), element: <Sujet key={s.id} sujet={s} /> });
-  return lignes.map((x, i) => ({ ...x, i })).sort((a, b) => a.rang - b.rang || a.i - b.i);
+function EtatDeLaLigne({ l, faits }: { readonly l: LigneAFaire; readonly faits: readonly string[] }) {
+  const [ton, mot] = ETAT[l.gravite];
+  return <><Etat ton={ton}>{mot}</Etat>{faits.map((f) => <span key={f}> · <Montant>{f}</Montant></span>)}</>;
 }
 
-
-type Encours = ReturnType<typeof encoursParAnciennete>;
-
-/**
- * Les lignes que « À faire » affiche, comptées une fois.
- *
- * Le retard se dit UNE fois. La ligne d'encours (P5) dit « dont 1 200 € en
- * retard » ; le sujet « 1 facture en retard » le redisait juste dessous, et le
- * compteur « N à traiter » ne comptait que les sujets — deux lignes de plus à
- * l'écran que dans le nombre. La planche (`indicateurs.html`, étape 2) ne
- * garde que l'encours, son retard en pastille : le sujet s'y fond, et son
- * geste (« Relancer ») passe sur la ligne d'encours.
- *
- * Seulement sur le Pilote : le sujet reste dans `aTraiter`, où le compteur du
- * rail le lit pour Factures. Et seulement quand l'encours voit lui-même un
- * retard — si les deux règles divergeaient un jour, le sujet resterait plutôt
- * que de disparaître sans que rien ne le dise.
- */
-export function lignesDuAFaire(
-  sujets: readonly SujetATraiter[], encours: Encours, passageTvaPrevu: Mois | null
-): {
-  readonly encours: Encours | null;
-  readonly retard: SujetATraiter | null;
-  readonly passageTvaPrevu: Mois | null;
-  readonly sujets: readonly SujetATraiter[];
-  readonly nombre: number;
-} {
-  const visible = encours.some((x) => x.nombre > 0);
-  const encoursEnRetard = visible && encours.some((x) => x.anciennete !== 'non_echue' && x.nombre > 0);
-  const retard = encoursEnRetard ? (sujets.find((s) => s.id === 'factures-en-retard') ?? null) : null;
-  const restants = retard === null ? sujets : sujets.filter((s) => s !== retard);
-  return {
-    encours: visible ? encours : null,
-    retard,
-    passageTvaPrevu,
-    sujets: restants,
-    nombre: (visible ? 1 : 0) + (passageTvaPrevu !== null ? 1 : 0) + restants.length
-  };
-}
-
-/**
- * « 6 010 € HT à encaisser, dont 1 200 € en retard » (P5) : l'encours entier,
- * que le Pilote ne disait nulle part — chaque facture en retard y était un
- * sujet, celles qui attendent leur échéance n'y étaient pas, et rien ne
- * disait la somme qu'on attend. La source est celle des créances de
- * l'Analyse et de la Synthèse (`encoursParAnciennete`) : hors taxes, comme
- * elles, et l'écran le dit.
- */
-function LigneEncours({ encours, retard: sujet }: { readonly encours: Encours; readonly retard: SujetATraiter | null }) {
-  const total = encours.reduce((t, x) => t + x.montant, 0);
-  const nombre = encours.reduce((t, x) => t + x.nombre, 0);
-  const retard = encours.filter((x) => x.anciennete !== 'non_echue');
-  const enRetard = retard.reduce((t, x) => t + x.montant, 0);
-  const nbRetard = retard.reduce((t, x) => t + x.nombre, 0);
-  const plusAncienne = sujet?.donnees['plusAncienne'];
-  const envoyees = nombre === 1 ? 'une facture envoyée' : `${nombre} factures envoyées`;
+function LigneEntiere({ l, onOuvrir }: { readonly l: LigneAFaire; readonly onOuvrir: Ouvrir }) {
   return (
-    <li className={styles.sujet}>
-      <div className={styles.sujetCorps}>
-        <span className={styles.sujetIntitule}><Montant>{eur(total)}</Montant> HT à encaisser</span>
-        <span className={styles.sujetContexte}>
-          {nbRetard > 0
-            ? <><span className={`${styles.sujetGravite} ${styles.graviteRetard}`}><span aria-hidden="true">▲ </span>dont <Montant>{eur(enRetard)}</Montant> en retard</span>
-              {' '}· {envoyees}
-              {typeof plusAncienne === 'number' && plusAncienne > 0
-                && <>, la plus ancienne en retard de {plusAncienne === 1 ? 'un jour' : `${plusAncienne} jours`}</>}</>
-            : <><span className={`${styles.sujetGravite} ${styles.graviteInfo}`}><span aria-hidden="true">○ </span>information</span>
-              {' '}· {envoyees}, aucune en retard</>}
-        </span>
+    <li className={st.sujet}>
+      <div className={st.sujetTexte}>
+        <div className={st.sujetTitre}>
+          <span>{l.titre}</span>
+          {l.explication !== null && <Info libelle={`Comprendre : ${l.titre}`}><Montant>{l.explication}</Montant></Info>}
+        </div>
+        <span className={st.sujetEtat}><EtatDeLaLigne l={l} faits={l.faits} /></span>
       </div>
-      {sujet !== null
-        ? <a className={styles.sujetAction} href={adresseDuSujet(sujet.id, sujet.ecran, sujet.donnees)}>{formuler(sujet).action}</a>
-        : <a className={styles.sujetAction} href="#/factures">Voir les factures</a>}
+      {l.href === null
+        ? <button type="button" className={st.geste} aria-haspopup="dialog" onClick={() => onOuvrir('finDAnnee')}>{l.action}</button>
+        : <a className={st.geste} href={l.href}>{l.action}</a>}
     </li>
   );
 }
 
-/**
- * Un passage à la TVA que seul le planning annonce (P4) : la Trésorerie le
- * disait au pied de son tableau, le Pilote pas du tout — on l'apprenait en
- * émettant la première facture qui devait la porter.
- *
- * Le mois est celui où la TVA devient DUE (`passageATvaPrevu`), pas celui du
- * franchissement : au seuil de base, elle n'est due qu'au 1ᵉʳ janvier suivant,
- * et « seuil franchi en janvier » aurait daté faux un dépassement d'août.
- */
-function LignePassageTva({ mois }: { readonly mois: Mois }) {
-  return (
-    <li className={styles.sujet}>
-      <div className={styles.sujetCorps}>
-        <span className={styles.sujetIntitule}>TVA due dès {moisEtAnnee(mois)}, si le planning se réalise</span>
-        <span className={styles.sujetContexte}>
-          <span className={`${styles.sujetGravite} ${styles.graviteAFaire}`}><span aria-hidden="true">◇ </span>prévu</span>
-          {' '}· tes encaissements attendus passent le seuil de la franchise&nbsp;: tes factures porteront la TVA
-          à partir de ce mois-là. Rien n’est encore dû.
-        </span>
-      </div>
-      <a className={styles.sujetAction} href="#/tresorerie">Voir la projection</a>
-    </li>
+/** Au téléphone, la ligne entière est la cible : l'état, un fait, le geste. */
+function LigneCourte({ l, onOuvrir }: { readonly l: LigneAFaire; readonly onOuvrir: Ouvrir }) {
+  const contenu = (
+    <>
+      <span>{l.titre}<small><EtatDeLaLigne l={l} faits={l.faits.slice(0, 1)} /></small></span>{' '}
+      <b>{l.action}</b><i aria-hidden="true">›</i>
+    </>
   );
-}
-
-/**
- * Une décision, en ligne compacte comme la maquette (`pilote-telephone.html`) :
- * l'intitulé, puis une sous-ligne qui commence par l'état — un signe et un
- * mot, la couleur seule n'excluant personne — et dit le contexte en entier,
- * puis l'action à droite.
- *
- * La tuile de gravité et la note « levier → » du handoff sont parties
- * (propriétaire, 6/12) : elles faisaient chaque ligne deux fois plus haute que
- * la maquette, et le levier, tronqué, ne se lisait pas au téléphone. Les trois
- * leviers qui étaient des conseils (seuil de TVA, plafond du micro, barème)
- * sont entrés dans le contexte ; les autres disaient ce que l'action ouvre.
- */
-function Sujet({ sujet: s }: { readonly sujet: SujetATraiter }) {
-  const { intitule, contexte, action } = formuler(s);
-  const [signe, etat, ton] = s.gravite === 'retard' ? ['▲', 'en retard', styles.graviteRetard]
-    : s.gravite === 'a_faire' ? ['◇', 'à faire', styles.graviteAFaire]
-      : ['○', 'information', styles.graviteInfo];
   return (
-    <li className={styles.sujet}>
-      <div className={styles.sujetCorps}>
-        <span className={styles.sujetIntitule}>{intitule}</span>
-        {/* Le contexte n'est PAS tronqué : un essai coupait la règle de dépôt
-            de la TVA par initiale (« de A à H, ou d… ») en plein milieu. */}
-        <span className={styles.sujetContexte}>
-          <span className={`${styles.sujetGravite} ${ton}`}><span aria-hidden="true">{signe} </span>{etat}</span>
-          {contexte === '' ? null : <> · <Montant>{contexte}</Montant></>}
-        </span>
-      </div>
-      <a className={styles.sujetAction} href={adresseDuSujet(s.id, s.ecran, s.donnees)}>{action}</a>
+    <li>
+      {l.href === null
+        ? <button type="button" className={st.court} aria-haspopup="dialog" onClick={() => onOuvrir('finDAnnee')}>{contenu}</button>
+        : <a className={st.court} href={l.href}>{contenu}</a>}
     </li>
   );
 }

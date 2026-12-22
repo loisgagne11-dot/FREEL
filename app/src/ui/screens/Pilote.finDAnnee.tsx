@@ -10,29 +10,26 @@ import st from './Pilote.finDAnnee.module.css';
 
 /**
  * « Avant le 31 décembre » (décision 40, planche `fin-d-annee.html`) : quatre
- * lignes au Pilote, du 1ᵉʳ au 31 décembre, après « À faire ».
+ * points à vérifier, du 1ᵉʳ au 31 décembre, dans un volet qu'ouvre une ligne
+ * d'« À faire » (décision 43).
  *
  * ─────────────────────────────────────────────────────────────────────────
  * ELLE NE REFAIT PAS « À FAIRE »
  * ─────────────────────────────────────────────────────────────────────────
  *
  * La CFE y est déjà, avec son montant et son bouton « Payer » : la première
- * planche la répétait juste dessous. La carte n'en dit que l'état, et ne
- * porte aucun compteur — « 1 à faire » sous « 6 à traiter » se lirait comme une
- * septième chose.
+ * planche la répétait juste dessous. La liste n'en dit que l'état.
  *
  * Au téléphone, la phrase courte ; toucher la ligne ouvre le détail.
  */
-export function CarteFinDAnnee() {
+export function ListeFinDAnnee() {
   const faits = useFaits((e) => e.faits);
   const f = useMemo(() => finDAnnee(faits), [faits]);
   const telephone = useTelephone();
   const lignes = [ligneCfe(f), ligneFactures(f), lignePer(f), ligneOptions(f)];
 
   return (
-    <section className={st.carte} aria-labelledby="fin-d-annee">
-      <h2 id="fin-d-annee" className={st.titre}>Avant le 31 décembre</h2>
-      <ul className={st.lignes}>
+      <ul id="fin-d-annee" className={st.lignes} aria-label="Avant le 31 décembre">
         {lignes.map((l) => (
           <li key={l.cle} className={st.ligne}>
             {telephone && l.detail !== null
@@ -49,7 +46,6 @@ export function CarteFinDAnnee() {
           </li>
         ))}
       </ul>
-    </section>
   );
 }
 
@@ -78,11 +74,11 @@ function Entete({ l, court = false }: { readonly l: Ligne; readonly court?: bool
 
 const CFE: Readonly<Record<EtatDeLaCfe, { readonly statut: Ligne['statut']; readonly detail: string | null }>> = {
   payee: { statut: { ton: 'ok', libelle: 'payée' }, detail: null },
-  a_payer: { statut: { ton: 'attente', libelle: 'pas encore payée' }, detail: 'Le paiement est dans « À faire », plus haut.' },
-  en_retard: { statut: { ton: 'retard', libelle: 'en retard' }, detail: 'Le paiement est dans « À faire », plus haut.' },
+  a_payer: { statut: { ton: 'attente', libelle: 'pas encore payée' }, detail: 'Le paiement est dans « À faire ».' },
+  en_retard: { statut: { ton: 'retard', libelle: 'en retard' }, detail: 'Le paiement est dans « À faire ».' },
   montant_manquant: {
     statut: { ton: 'attente', libelle: 'montant non saisi' },
-    detail: 'Saisis le montant de ton avis depuis « À faire », plus haut.'
+    detail: 'Saisis le montant de ton avis depuis « À faire ».'
   },
   pas_due: { statut: { ton: 'ok', libelle: 'pas due cette année' }, detail: null }
 };

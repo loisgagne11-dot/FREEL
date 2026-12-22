@@ -1864,3 +1864,20 @@ Relevé sur le jeu d'essai au 15/12.
 | Jours à travailler par mois | « 10,7 jours », sous « CA cible et TJM plancher » | **11 jours** : entiers, arrondis au-dessus | `joursNecessaires` |
 | TJM net, tout payé | Dans une table | 282 €, ou les bornes quand les missions diffèrent | `journeeFacturee` |
 | Encaissé cumulé, attendu compris | Absent | En courbe, le pointillé pour l'attendu | `realiseEtEncaisse` |
+
+## Lot 87 — Le Pilote, un seul montant à te verser (22/12)
+
+Relevé sur le jeu d'essai au 30/11.
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| À toi sur la facture reçue | 3 957 €, l'impôt que la facture ajoute | **4 322 €**, l'impôt au taux moyen de l'année projetée | `facturesRecuesDuMois`, `tauxImpotBareme` |
+| Encore versable | « Il te reste » sans regarder le compte | **1 021 €**, et « À laisser sur ton compte » quand il ne suit pas | `facturesRecuesDuMois` (`reste`) |
+| Impôt 2026 à provisionner | Absent du Pilote | **9 215 €**, dont 57 € en novembre | `impotAProvisionnerDe` |
+| Seuil de CA, encaissé et prévu en % | Marge seule | **87 % et 95 %**, « pas de dépassement prévu » ou le mois | `plafondDeLAnnee` |
+| Ce qui fait dépasser | Absent | Les factures et journées à décaler, et la prévision sans elles | `depassementDuSeuil` |
+| Factures en retard, « à relancer » | Hors taxes, factures annulées comprises | TVA comprise, sans les annulées ni leurs avoirs | `sujetsATraiter` |
+| TVA d'une facture reçue | Mêlée à la TVA des achats quand le dû était à zéro | Celle de la facture | `soldeDeTvaDe` |
+| Parts en % sous les barres | Montants en légende | À toi, impôt, URSSAF, TVA ; disponible et dû | les mêmes sommes |
+| Disponible à douze mois (courbe) | Au Pilote et à la Trésorerie | À la Trésorerie seulement | `tresorerieDouzeMois` |
+| Tenable par mois | Chiffre de tête | Une ligne de « Ton compte », avec la date où il cesse de tenir | la même |

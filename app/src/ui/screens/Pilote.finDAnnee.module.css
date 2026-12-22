@@ -1,25 +1,9 @@
 /* « Avant le 31 décembre » — planche docs/design/direction/fin-d-annee.html.
-   La carte et le titre ont la grammaire d'« À faire », juste au-dessus. */
-.carte {
-  background: linear-gradient(160deg, var(--card-a), var(--card-b));
-  border: 1px solid var(--line);
-  border-radius: var(--r);
-  padding: 15px 16px;
-  box-shadow: var(--sh-1);
-}
-.titre { margin: 0; font-size: 15px; font-weight: 620; letter-spacing: -0.02em; color: var(--text); }
+   Dans un volet depuis la décision 43 : une colonne, sans cadre. */
 .lignes { list-style: none; margin: 8px 0 0; padding: 0; }
 .ligne { padding: 12px 0; border-top: 1px solid var(--line); }
 .ligne:first-child { border-top: 0; }
 .ligne:last-child { padding-bottom: 0; }
-/* Au bureau, deux colonnes sur toute la largeur : la CFE et les factures, puis
-   le PER et les options. Des colonnes, pas une grille : en grille, la ligne de
-   la CFE prenait la hauteur de celle des factures et laissait un creux. */
-@media (min-width: 901px) {
-  .lignes { columns: 2; column-gap: 36px; }
-  .ligne { break-inside: avoid; }
-  .ligne:nth-child(3) { break-before: column; border-top: 0; }
-}
 .ligne p { margin: 4px 0 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
 .ligne p strong, .court strong { color: var(--text); font-weight: 620; }
 
