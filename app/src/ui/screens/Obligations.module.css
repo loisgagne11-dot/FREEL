@@ -322,7 +322,7 @@
 
 .pieceNom small { display: block; margin-top: 3px; font-weight: 400; font-size: 12.5px; color: var(--muted); }
 
-.pieceDate { flex: 0 1 auto; font-size: 14px; color: var(--muted); text-align: right; }
+.pieceDate { flex: 0 0 auto; max-width: 50%; font-size: 14px; color: var(--muted); text-align: right; }
 
 /* La légende de la roadmap : les seuls signes présents. */
 .legende { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; font-size: 13.5px; color: var(--muted); }

@@ -57,6 +57,9 @@ describe('la roadmap', () => {
     expect(e?.jalons.filter((j) => j.obligation === null).map((j) => j.le)).toEqual([
       '2027-01-15', '2027-02-15', '2027-03-15', '2027-04-15', '2027-05-18', '2027-06-15'
     ]);
+    // Rien après août : le montant de septembre n'est pas connu.
+    const [large] = roadmap(liste, AUJ, { ...VUE, nombre: 24 })[0]?.elements ?? [];
+    expect(large?.jalons.at(-1)?.le).toBe('2027-08-16');
   });
 
   // Une série arrêtée au printemps : on ne sait pas pourquoi, on ne la continue pas.
@@ -88,5 +91,15 @@ describe('la roadmap', () => {
     const cfe = obligation('cfe-paiement-2027', { nature: 'cfe', dossier: 'cfe', periode: '2027', montant: de(214), paiement: etape('a_venir', '2027-06-29') });
     const [e] = roadmap([cfe], AUJ, VUE)[0]?.elements ?? [];
     expect((e?.etiquette ?? 0) < (e?.de ?? 0)).toBe(true);
+  });
+
+  // « ≈14 € » se lisait « ≈1|4 € » sous le trait.
+  it('passe l’étiquette d’une démarche à venir de l’autre côté d’aujourd’hui', () => {
+    const tva = obligation('ca3-2026-12', {
+      nature: 'tva', dossier: 'tva', periode: '2026-12', montant: de(14),
+      declaration: etape('a_faire', '2026-12-31', { ouverture: dateISO('2026-12-10') })
+    });
+    const [e] = roadmap([tva], AUJ, VUE)[0]?.elements ?? [];
+    expect([e?.de, e?.etiquette]).toEqual([posDe('2026-12-10'), posDe(AUJ)]);
   });
 });

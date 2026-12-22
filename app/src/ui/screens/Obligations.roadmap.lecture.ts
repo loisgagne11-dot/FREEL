@@ -102,7 +102,8 @@ function nomSeul(o: Obligation): string | null {
   if (o.dossier === 'des') return 'Services Europe';
   if (o.id === 'facturation-electronique-reception') return 'Plateforme agréée';
   if (o.id === 'facturation-electronique-emission') return 'Facture électronique';
-  if (o.dossier === 'piece') return /vigilance/iu.test(o.libelle) ? 'Vigilance' : o.libelle;
+  // Le libellé d'une assurance porte aussi son assureur : la moitié de l'année en largeur.
+  if (o.dossier === 'piece') return /vigilance/iu.test(o.libelle) ? 'Vigilance' : /responsabilité civile/iu.test(o.libelle) ? 'RC pro' : o.libelle;
   if (o.dossier === 'cfe' && o.declaration !== undefined) return '1ʳᵉ déclaration';
   return null;
 }
@@ -268,6 +269,7 @@ export function roadmap(obligations: readonly Obligation[], aujourdhui: DateISO,
   readonly debut: number; readonly nombre: number; readonly pixelsParMois: number;
 }): readonly Rangee[] {
   const fin = vue.debut + vue.nombre;
+  const auj = posDe(aujourdhui);
   return ORGANISMES.flatMap((organisme): readonly Rangee[] => {
     const miennes = obligations.filter((o) => organismeDe(o) === organisme);
     const impots = miennes.filter((o) => o.dossier === 'impot');
@@ -286,7 +288,11 @@ export function roadmap(obligations: readonly Obligation[], aujourdhui: DateISO,
     const libres: number[] = [];
     const poses = elements.map((e): Pose => {
       const l = largeur(e) / vue.pixelsParMois;
-      const etiquette = Math.max(vue.debut, Math.min(e.de, fin - l));
+      const auBord = Math.max(vue.debut, Math.min(e.de, fin - l));
+      /* Le trait d'aujourd'hui barrait « ≈14 € » : l'étiquette d'une démarche
+         encore à venir passe de l'autre côté. */
+      const barree = auBord < auj && auBord + l > auj && (e.jalons.at(-1)?.pos ?? 0) > auj && auj + l <= fin;
+      const etiquette = barree ? auj : auBord;
       const debut = Math.min(e.de, etiquette);
       let rang = libres.findIndex((x) => x <= debut);
       if (rang === -1) rang = libres.length;
