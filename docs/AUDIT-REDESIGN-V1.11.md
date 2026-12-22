@@ -2228,6 +2228,14 @@ Notes pour le prochain contrôleur : la scène `tvaFixee` (et `declarerRefus`) t
 | Simulateurs › Versement libératoire ou barème | La date en toutes lettres et l'année ouverte (« pour 2028, au plus tard le 30 septembre 2027 »), l'année fermée dite | — (règle) |
 | Simulateurs › Micro-BNC ou déclaration contrôlée | « jusqu'au 20 mai 2027 » au lieu de « de mai 2027 » | — (règle) |
 
+## 21/12 — Lot 81, un mouvement du compte ne compte qu'une fois
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Trésorerie › Relevé, une ligne à traiter | Un débit propose l'échéance de même montant (« CFE, échéance du 15 déc. 2026 — la marquer payée ») ; un autre classement demande d'abord si c'est elle. Une ligne déjà classée du montant d'une échéance le dit. Les boutons longs passent à la ligne au téléphone au lieu de se couper | — (interface existante ; la file classée seule de `mouvements.html` attend l'accord du propriétaire) |
+| Achats › Rapprochement bancaire | Un prélèvement URSSAF, TVA, CFE ou impôt propose « Marquer payée » ou « Associer », plus « Créer la dépense » | — |
+| Analyse › Rémunération, détail d'un mois | « C'est un versement à moi » et « Mis de côté pour l'impôt » avertissent sur un débit du montant d'une échéance | — |
+| Trésorerie et Analyse › flux mois par mois | La phrase du mois dit « N débits à classer, X € » (lien vers le relevé) ; le détail les porte à part, hors des totaux. Aucune barre ajoutée | — (le segment « à classer » de la planche attend l'accord) |
 
 ## 21/12 — L'alerte de suite de numérotation
 

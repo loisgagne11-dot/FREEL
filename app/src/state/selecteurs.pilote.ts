@@ -56,12 +56,14 @@ function acomptesPasDeLAnnee(faits: Faits, annee: number): Euros {
   // Réglé depuis le compte personnel : ce qui est déjà parti pour l'impôt est
   // ce qui a été VIRÉ, pas ce qui a été prélevé — les acomptes l'ont été avec
   // cet argent-là. Retrancher les deux comptait la même somme deux fois.
-  if (impotRegleDepuisLePerso(faits, annee)) return virementsImpotDe(faits, annee);
+  // Sauf les acomptes que le relevé du compte pro porte : ceux-là s'y ajoutent
+  // (`echeancesDuComptePro`), aucun virement ne les a financés.
+  const perso = impotRegleDepuisLePerso(faits, annee);
   // Par l'exercice réglé, pas par la date : le solde de l'an dernier, prélevé
   // à l'automne, n'est pas un acompte de cette année (voir `Echeance.exercice`).
-  return euros(faits.echeances
+  return euros(echeancesDuComptePro(faits)
     .filter((e) => e.nature === 'impot' && exerciceDe(e) === annee)
-    .reduce<number>((somme, e) => somme + (e.montantPaye ?? e.montant), 0));
+    .reduce<number>((somme, e) => somme + (e.montantPaye ?? e.montant), perso ? virementsImpotDe(faits, annee) : 0));
 }
 
 /**

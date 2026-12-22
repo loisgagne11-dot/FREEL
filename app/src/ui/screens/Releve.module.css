@@ -202,6 +202,9 @@
 .etatAccent { font-size: 12px; line-height: 1.5; color: var(--green); align-self: center; }
 
 .actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.avertir { display: grid; gap: 8px; font-size: 12px; line-height: 1.5; color: var(--text); }
+/* Le lien « C'est un achat » a l'allure d'un bouton : sans cela, son texte restait en haut. */
+a.action { display: inline-flex; align-items: center; text-decoration: none; }
 
 .action {
   min-height: 40px;
@@ -212,12 +215,13 @@
   color: var(--muted);
   font-size: 12px;
   cursor: pointer;
-  /* Le libellé d'une écriture peut être long : il se coupe plutôt que de
-     pousser la ligne au-delà de la largeur disponible. */
+  /* Le libellé d'une écriture peut être long : il passe à la ligne. Coupé par
+     des points de suspension, « CFE, échéance du 15 déc. 2026 — la marquer
+     payée » perdait à 390 px les mots qui disent ce que fait le bouton. */
   max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  padding-block: 8px;
+  text-align: left;
+  overflow-wrap: anywhere;
 }
 
 .action:hover { color: var(--text); border-color: var(--green); }

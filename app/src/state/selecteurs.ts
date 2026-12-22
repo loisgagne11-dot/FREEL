@@ -418,16 +418,26 @@ export function impotRegleDepuisLePerso(faits: Faits, annee: number): boolean {
   return virementsImpotDe(faits, annee) > 0;
 }
 
+/** Une ligne du relevé est-elle rapprochée à cette écriture ? */
+export const estAuReleve = (faits: Faits, id: string): boolean =>
+  faits.mouvementsBancaires.some((m) => m.rapprocheAvec === id);
+
 /**
  * Les échéances qui sortent du compte PROFESSIONNEL : toutes, sauf l'impôt
  * sur le revenu d'un exercice réglé depuis le compte personnel. La SEULE
  * porte par laquelle solde, provisions et flux lisent les échéances : deux
  * filtres écrits à part finiraient par ne pas exclure les mêmes.
+ *
+ * Sauf l'acompte qu'une ligne du relevé porte : la banque prouve qu'il est
+ * sorti d'ici. L'écarter dès qu'un virement « pour l'impôt » existe ailleurs
+ * dans l'année le ferait disparaître — sa ligne, rapprochée, ne compte pas non
+ * plus — et le solde remontait de 150 € déjà partis.
  */
 export function echeancesDuComptePro(
   faits: Faits, echeances: readonly Echeance[] = faits.echeances
 ): readonly Echeance[] {
-  return echeances.filter((e) => e.nature !== 'impot' || !impotRegleDepuisLePerso(faits, exerciceDe(e)));
+  return echeances.filter((e) => e.nature !== 'impot' || !impotRegleDepuisLePerso(faits, exerciceDe(e))
+    || estAuReleve(faits, e.id));
 }
 
 

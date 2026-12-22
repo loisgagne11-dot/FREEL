@@ -136,7 +136,7 @@ describe('l’activité en cours', () => {
   /* Invariant 4 : la trésorerie est celle du Pilote. */
   it('reprend le solde, le dû et le disponible de la Trésorerie', () => {
     const t = tresorerieDouzeMois(JEU, AU_15_DECEMBRE).tresorerie;
-    expect(S.comptes).toMatchObject({ solde: t.solde, provisions: t.provisions, disponible: t.dispo, dernierReleve: '2026-11-27' });
+    expect(S.comptes).toMatchObject({ solde: t.solde, provisions: t.provisions, disponible: t.dispo, dernierReleve: '2026-12-15' });
   });
 
   it('garde pour le panneau la déclaration en retard du jeu d’essai', () => {

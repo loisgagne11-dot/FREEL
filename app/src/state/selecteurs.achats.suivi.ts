@@ -20,7 +20,8 @@ import { type Periode, dansLaPeriode } from '../domain/calculs/periode';
 import { rapprochementEffectif } from '../domain/calculs/depenses';
 import { compteDeDepense, comptesDesRapprochements } from '../domain/calculs/comptes';
 import { type FiltreCompte, TOUS_LES_COMPTES, retientCompte } from './selecteurs.achats.compte';
-import { contexteDepense, ecrituresRapprochables, type EtatAchats } from './selecteurs.achats';
+import { contexteDepense, type EtatAchats } from './selecteurs.achats';
+import { ecrituresRapprochables, recuDe } from './selecteurs.rapprochement';
 import type { Depense, Faits } from './schema';
 import { dateDuJour } from './selecteurs';
 import { facturesAEncaisser } from './selecteurs.aEncaisser';
@@ -30,6 +31,16 @@ export type ActionOperation =
   | { readonly type: 'associer'; readonly recetteId: string; readonly libelle: string; readonly encaisser: boolean }
   /** Un débit qui correspond à une dépense déjà saisie. */
   | { readonly type: 'relier'; readonly depenseId: string; readonly libelle: string }
+  /**
+   * Un débit qui règle une échéance (`aPayer` : le geste écrit aussi son
+   * paiement) ou qui rembourse un avoir. Sans elle, un prélèvement URSSAF
+   * recevait « Créer la dépense » : la même somme, comptée en dépense ET en
+   * échéance.
+   */
+  | {
+    readonly type: 'pointer'; readonly ecritureId: string; readonly libelle: string;
+    readonly nature: 'echeance' | 'avoir'; readonly aPayer: boolean;
+  }
   /** Un débit que rien n'explique : la dépense est à créer depuis l'opération. */
   | { readonly type: 'creer'; readonly fournisseur: string }
   /** Un crédit sans facture : on ne crée pas de dépense depuis un encaissement. */
@@ -112,7 +123,8 @@ export function suiviRapprochement(
     .map(({ recette: r }) => ({
       id: r.id,
       libelle: r.numero ? `Facture ${r.numero} · ${r.clientNom}` : (r.libelle || r.clientNom),
-      montant: r.montant,
+      // TVA comprise : c'est ce que le client vire.
+      montant: recuDe(r),
       date: r.emiseLe,
       nature: 'recette' as const,
       dejaRapprochee: faits.mouvementsBancaires.some((m) => m.rapprocheAvec === r.id)
@@ -132,6 +144,15 @@ export function suiviRapprochement(
           action: facture === undefined
             ? { type: 'qualifier' }
             : { type: 'associer', recetteId: facture.id, libelle: facture.libelle, encaisser: true }
+        };
+      }
+      if (candidate !== undefined && candidate.nature !== 'depense') {
+        return {
+          mouvement,
+          action: {
+            type: 'pointer', ecritureId: candidate.id, libelle: candidate.libelle,
+            nature: candidate.nature === 'echeance' ? 'echeance' : 'avoir', aPayer: candidate.aPayer === true
+          }
         };
       }
       return {
