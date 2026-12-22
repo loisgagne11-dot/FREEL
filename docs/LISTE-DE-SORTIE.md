@@ -314,6 +314,7 @@ Mot pour mot : « je tiens a ce que les fonctions les plus important [...] n'aie
 | **`verifier:fonctions`** : dans un vrai navigateur, importer l'export du compte, répondre aux lignes incertaines, voir les provisions baisser, encaisser une facture, télécharger le compte rendu, retrouver les mêmes faits sur un téléphone. Une page redessinée qui perd un de ces gestes fait échouer la vérification | ✅ |
 | **Cinq montants lus sur chaque écran qui les montre** : à toi, provisionné, bénéfice après impôt, chiffre d'affaires encaissé, à encaisser. Un écran qui ne le dit plus échoue aussi | ✅ |
 | **L'Analyse disait « reste 21 028 € », la Trésorerie 20 945 €** : l'écart de deux trimestres soldés (83 €) était compté comme restant à payer. Il se dit à part | ✅ testé |
+| À 360 px, « Tes journées » débordait de 4 px avec une police de secours plus large (CI de la #445) : l'en-tête passe à la ligne | ✅ |
 | Le rejouer quand les onze pages sont dans `main` ; les contradictions restantes (Synthèse, Achats) partent avec leur page | ◻ |
 
 ### Lot 92 — L'Analyse refaite, et le prévu moins tes congés (décision 48)

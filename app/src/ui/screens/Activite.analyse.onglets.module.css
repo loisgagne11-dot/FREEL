@@ -179,9 +179,11 @@
 .teteFlux > :first-child { margin: 0; }
 .teteFlux h2 { max-width: none; white-space: nowrap; }
 .teteCa h2 { max-width: none; white-space: nowrap; }
-.teteCa { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; margin-bottom: 8px; }
+/* Elle passe à la ligne : à 360 px, une police de secours un peu plus large
+   poussait les montants 4 px hors de l'écran (vu en CI, jamais en local). */
+.teteCa { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 6px; margin-bottom: 8px; }
 .teteCa .option { padding: 0 9px; font-size: 13px; }
-.valeurs { margin: 6px 0 0; }
+.valeurs { margin: 6px 0 0 auto; }
 .valeurs > div { display: flex; justify-content: flex-end; align-items: baseline; gap: 6px; }
 .valeurs dt { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
 .valeurs dd { min-width: 72px; margin: 0; text-align: right; font-size: 14.5px; font-weight: 680; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--text); }
