@@ -3,6 +3,7 @@ import type { DateISO } from '../../domain/types';
 import { Info } from '../components/Info';
 import { Montant } from '../components/Montant';
 import { dateLongue, eur } from '../format';
+import { useTelephone } from '../useTelephone';
 import p from './Pilote.pieces.module.css';
 
 /**
@@ -55,6 +56,8 @@ export interface Part {
   readonly nom: string;
   readonly montant: number;
   readonly teinte: 'toi' | 'impot' | 'urssaf' | 'tva' | 'cfe';
+  /** Les parts réunies sous ce nom : arrondies une à une, comme là où elles se lisent séparées. */
+  readonly reunit?: readonly number[];
 }
 
 /**
@@ -72,6 +75,16 @@ export function pourcentages(montants: readonly number[]): readonly number[] {
   return bas.map((x, i) => x + (servis.has(i) ? 1 : 0));
 }
 
+/**
+ * La TVA et la CFE réunies avant l'arrondi donnaient « 39 % à toi » au Pilote,
+ * et « 40 % » à la Trésorerie pour le même compte (15/12, jeu d'essai).
+ */
+export function pourcentagesDes(parts: readonly Part[]): readonly number[] {
+  const groupes = parts.map((x) => x.reunit ?? [x.montant]);
+  const pc = [...pourcentages(groupes.flat())];
+  return groupes.map((g) => pc.splice(0, g.length).reduce((t, x) => t + x, 0));
+}
+
 /** Sous cette part, l'étiquette déborderait sur la voisine ; la phrase du lecteur d'écran la dit. */
 const PART_NOMMEE = 7;
 
@@ -80,10 +93,15 @@ const PART_NOMMEE = 7;
  * pourcentages sur les barres »). Le violet et le bleu se confondent pour un œil
  * protanope : le nom, pas la couleur, dit quelle part c'est.
  */
-export function BarreDesParts({ tout, parts }: { readonly tout: string; readonly parts: readonly Part[] }) {
+export function BarreDesParts({ tout, parts, detail = [] }: {
+  readonly tout: string; readonly parts: readonly Part[];
+  /** La première part, en morceaux et dans leur ordre : chacun s'écrit en euros, le tout se lit au-dessus. */
+  readonly detail?: readonly Morceau[];
+}) {
   const visibles = duPlusGrand(parts.filter((x) => x.montant > 0));
   if (visibles.length === 0) return null;
-  const pc = pourcentages(visibles.map((x) => x.montant));
+  const pc = pourcentagesDes(visibles);
+  if (detail.length > 0) return <BarreDetaillee tout={tout} parts={visibles} pc={pc} detail={detail} />;
   return (
     <>
       <div className={p.barre} role="img"
@@ -101,18 +119,68 @@ export function BarreDesParts({ tout, parts }: { readonly tout: string; readonly
   );
 }
 
+export interface Morceau {
+  readonly nom: string;
+  readonly montant: number;
+  readonly aspect: 'pris' | 'retire' | 'laisse' | 'toi';
+}
+
+/** Sous cette part d'une barre, un morceau n'a pas la place de son nom : la carte l'écrit ailleurs. */
+export const seNomme = (montant: number, total: number): boolean => montant / total >= PART_NOMMEE / 100;
+
+/**
+ * Ce qui est à toi à gauche, en morceaux — versé, retiré, ce qui reste —, ce qui
+ * est provisionné à droite. « 4 322 € » en grand se lisait « à verser » alors que
+ * 3 000 € l'étaient déjà : la barre montre où ils sont passés.
+ */
+function BarreDetaillee({ tout, parts, pc, detail }: {
+  readonly tout: string; readonly parts: readonly Part[]; readonly pc: readonly number[]; readonly detail: readonly Morceau[];
+}) {
+  const telephone = useTelephone();
+  const toi = parts.findIndex((x) => x.teinte === 'toi');
+  const total = parts.reduce((t, x) => t + x.montant, 0);
+  const aToi = parts[toi]?.montant ?? 0;
+  const autres = parts.map((x, i) => ({ ...x, pc: pc[i] ?? 0 })).filter((_, i) => i !== toi);
+  const morceaux = detail.filter((x) => x.montant > 0);
+  return (
+    <>
+      <div className={p.accolade} aria-hidden="true">
+        <span style={{ flex: `${aToi} 1 0` }}><b>{pc[toi]} % à toi · <Eur m={aToi} /></b></span>
+        <span style={{ flex: `${total - aToi} 1 0` }}><span>{100 - (pc[toi] ?? 0)} % provisionné{!telephone && <> · <Eur m={total - aToi} /></>}</span></span>
+      </div>
+      <div className={p.barre} role="img" aria-label={`${tout} : ${pc[toi]} % à toi, dont ${morceaux.map((x) => `${eur(x.montant)} ${x.nom}`).join(', ')} ; ${autres.map((x) => `${x.pc} % ${x.nom}`).join(', ')}`}>
+        {morceaux.map((x) => <i key={x.nom} className={p[x.aspect]} style={{ flex: `${x.montant} 1 0` }} />)}
+        {autres.map((x) => <i key={x.nom} className={p[x.teinte]} style={{ flex: `${x.montant} 1 0` }} />)}
+      </div>
+      <div className={p.noms} aria-hidden="true" data-testid="pourcentages">
+        {morceaux.map((x) => (
+          <span key={x.nom} style={{ flex: `${x.montant} 1 0` }}>
+            {x.aspect !== 'toi' && seNomme(x.montant, total) && <><b><Eur m={x.montant} /></b>{x.nom}</>}
+          </span>
+        ))}
+        {autres.map((x) => (
+          <span key={x.nom} style={{ flex: `${x.montant} 1 0` }}>{x.pc >= PART_NOMMEE && <>{telephone ? <><b>{x.pc} %</b>{x.nom}</> : <><b><Eur m={x.montant} /></b>{x.nom} {x.pc} %</>}</>}</span>
+        ))}
+      </div>
+    </>
+  );
+}
+
 /** Une ligne : un nom, une valeur, et la suite au clic — un volet, ou l'écran qui l'explique. */
-export function Porte({ nom, note, valeur, onOuvrir, href }: {
+export function Porte({ nom, note, valeur, geste, onOuvrir, href }: {
   readonly nom: ReactNode;
   readonly note?: ReactNode;
-  readonly valeur: ReactNode;
+  readonly valeur?: ReactNode;
+  /** Le verbe, quand la ligne sert à agir et pas à lire. */
+  readonly geste?: string;
   readonly onOuvrir?: () => void;
   readonly href?: string;
 }) {
   const contenu = (
     <>
       <span className={p.porteNom}>{nom}{note !== undefined && <small>{note}</small>}</span>{' '}
-      <span className={p.porteValeur}>{valeur}</span>
+      {valeur !== undefined && <span className={p.porteValeur}>{valeur}</span>}{' '}
+      {geste !== undefined && <span className={p.porteGeste}>{geste}</span>}
       <span className={p.chevron} aria-hidden="true">›</span>
     </>
   );

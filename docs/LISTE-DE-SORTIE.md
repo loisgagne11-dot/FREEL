@@ -368,6 +368,19 @@ Mot pour mot : « je tiens a ce que les fonctions les plus important [...] n'aie
 | Reste : le barème des revenus de 2026, à entrer dans `bareme/impot.ts` quand la loi de finances pour 2027 sera au Journal officiel. D'ici là l'écran dit « barème 2025, le dernier publié » | ⬜ |
 | Vu et laissé : la bascule « ‹ 2026 › » existe deux fois, ici (`PasAnnee`) et à la Trésorerie (`Tresorerie.pieces`), que son fil reprend en ce moment : à réunir après lui | ◻ |
 
+### Pilote, deuxième dessin (validé le 22/12, « ok pour tout, tu peux tout coder »)
+
+| Ligne | État |
+|---|---|
+| **Ce qui reste à te verser en tête**, la part entière en morceaux sur la barre | ✅ testé |
+| **Rien reçu dans le mois** : ta part du prochain paiement, et le reste du mois d'avant avec son bouton | ✅ testé |
+| **« À faire » en trois groupes comptés**, sans cadre gris | ✅ testé |
+| **Une échéance dont le débit attend au relevé** se vérifie, elle ne se paie pas | ✅ testé |
+| **Le même verdict du seuil** au bureau et au téléphone | ✅ testé |
+| **Rien de perdu** : page précédente et dessin comparés fonction par fonction avant de coder | ✅ |
+| Le conseiller du projet n'est pas accessible depuis ce fil : relecture faite par l'auteur, captures et mutations à l'appui | ◻ |
+
+
 ### Lot 91 — Analyse : impôts et cotisations, prévu, payé, anomalies (décision 47)
 
 | Ligne | État |
