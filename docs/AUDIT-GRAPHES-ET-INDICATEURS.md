@@ -1941,3 +1941,16 @@ Relevé sur le jeu d'essai au 15/12, année 2026.
 | CFE | Dans les dépenses | 0 € sur 214 €, à confirmer : un débit du relevé lui ressemble | `cfeDeLAnnee` |
 | D'ici le 31 décembre | Absent | ≈ +4 300 € sur 7 200 € attendus | `chargesDeLAnnee(…).suite` |
 | Parts de l'anneau | L'impôt avant les cotisations, dans l'ordre du calcul | Du plus grand au plus petit, après le bénéfice | `partsDe` |
+
+## Lot 101 — La Trésorerie, « Ton compte » (22/12)
+
+Relevé sur le jeu d'essai au 30/11. Aucun nombre du lot 90 n'est retiré.
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| Ce qui entre, ce qui sort dans un mois à venir | Une ligne « reste de novembre −5 321 € » mêlée aux dépenses | **+8 640 €** et **−8 658 €**, chaque sortie nommée ; la CFP avec l'URSSAF, comme dans sa provision | `fluxDuMois` ; `entre − sort` est la balance de `compteDuMois` (test) |
+| Balance du mois | Absente | −18 € en décembre | `compteDuMois` |
+| Argent des questions du relevé | Un compte de questions | **88,80 €**, et 2 questions | `questionsDuReleve` |
+| Écart avec la banque | Le montant, sans sa cause | Le montant, et sa cause quand les questions l'expliquent au centime | `Ecart` |
+| Mouvements rapprochés | Une liste | Leur nombre, par sorte : à une pièce, versements, classés seuls | `Releve.lignes` |
+| Provisions du mois choisi | Une barre unie | Les couleurs de l'anneau, du plus grand au plus petit | `partsEmpilees` |

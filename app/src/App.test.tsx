@@ -208,7 +208,7 @@ describe('les anciennes adresses', () => {
     render(<App />);
     await waitFor(() => expect(window.location.hash).toBe('#/tresorerie'));
     expect(window.history.length).toBe(avant);
-    expect(await screen.findByRole('heading', { level: 1, name: 'Ton compte, et la suite.' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Ton compte' })).toBeTruthy();
   });
 
   /* La paire passe avant l'écran : Activité existe toujours, et la résoudre

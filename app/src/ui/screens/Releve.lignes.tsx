@@ -8,24 +8,35 @@ import type { Faits } from '../../state/schema';
 import type { EcritureRapprochable, MouvementBancaire } from '../../domain/calculs/banque';
 import { classeeSeule, estATraiter } from '../../domain/calculs/banque.etat';
 import { partsDuVirement } from '../../domain/calculs/banque.virement';
+import { LIBELLE_NATURE_MOUVEMENT, type MouvementDuCompte } from '../../domain/calculs/mouvementsCompte';
+import type { Mois } from '../../domain/types';
 import { libelleDuCompte } from '../../domain/calculs/comptes';
 import { echeanceDite } from '../components/AvertirEcheance';
 import { Montant } from '../components/Montant';
 import { PartImpotDite, VirementAvecImpot } from '../components/VirementAvecImpot';
-import { eur } from '../format';
+import { eur, eurExact } from '../format';
 import { Ligne, LigneQuiAttend, Retirer, ecritureDite } from './Releve.question';
+import { moisSeul } from './Tresorerie.lecture';
+import { Groupe } from './Tresorerie.pieces';
 import styles from './Releve.module.css';
 
-/** Au-delà, les lignes classées seules plus anciennes se replient. */
-const RECENTES = 8;
+const majuscule = (x: string): string => x.charAt(0).toUpperCase() + x.slice(1);
+const n = (x: number, un: string, plusieurs = `${un}s`): string => `${x} ${x > 1 ? plusieurs : un}`;
 
 /**
- * Les lignes du relevé, rangées par ce qu'elles demandent (planche
- * `mouvements.html`, 1) : celles qui t'attendent, celles que FREEL a classées
- * seul — visibles, et annulables d'un geste —, puis celles que tu as déjà
- * tranchées, repliées.
+ * Les lignes du relevé, rangées par ce qu'elles demandent : celles qui
+ * t'attendent, de toutes les années — une question d'hier ne se perd pas parce
+ * qu'on regarde 2026 —, puis celles qui sont réglées, mois par mois, dans
+ * l'année choisie, avec ce que tu as noté à la main.
  */
-export function LignesDuReleve({ faits, etat }: { readonly faits: Faits; readonly etat: EtatAchats }) {
+export function LignesDuReleve({ faits, etat, an, toutes, ouvertes }: {
+  readonly faits: Faits; readonly etat: EtatAchats; readonly an: number;
+  /** Aucun compte choisi : un mouvement noté à la main n'en a pas. */
+  readonly toutes: boolean;
+  readonly ouvertes: boolean;
+}) {
+  const [questionsOuvertes, setQuestionsOuvertes] = useState(true);
+  const [regleesOuvertes, setRegleesOuvertes] = useState(ouvertes);
   /* Une ligne à laquelle on vient de répondre reste à sa place : partie dans le
      repli du bas, il faudrait l'y chercher pour reprendre un clic malheureux. */
   const [repondues, setRepondues] = useState<ReadonlySet<string>>(new Set());
@@ -41,16 +52,19 @@ export function LignesDuReleve({ faits, etat }: { readonly faits: Faits; readonl
     ecriture: m.rapprocheAvec === null ? null : ecritures.get(m.rapprocheAvec) ?? null,
     numero: faits.recettes.find((r) => r.id === m.rapprocheAvec)?.numero ?? ''
   });
+  /* Le compte se dit quand il distingue : répété sur trente-sept lignes du même
+     compte, il poussait la réponse à la ligne. */
+  const plusieurs = useMemo(() => toutes && new Set(faits.mouvementsBancaires.map((m) => m.compteId)).size > 1, [toutes, faits]);
   const compteDe = (m: MouvementBancaire): string | null =>
-    (faits.comptes.length === 0 ? null : libelleDuCompte(faits.comptes, m.compteId) ?? 'Non précisé');
+    (plusieurs ? libelleDuCompte(faits.comptes, m.compteId) ?? 'Non précisé' : null);
 
   /* Une ligne classée qui a le montant d'une échéance compte peut-être deux
      fois : elle demande une réponse, pas un repli. */
   const enHaut = etat.mouvements.filter((m) =>
     estATraiter(m) || repondues.has(m.id) || (!classeeSeule(m) && etat.echeancesEnFace.has(m.id)));
-  const seules = etat.mouvements.filter((m) => classeeSeule(m) && !repondues.has(m.id));
-  const places = new Set([...enHaut, ...seules].map((m) => m.id));
-  const deja = etat.mouvements.filter((m) => !places.has(m.id));
+  const enTete = new Set(enHaut.map((m) => m.id));
+  const reglees = etat.mouvements.filter((m) => !enTete.has(m.id) && m.date.startsWith(String(an)));
+  const notes = toutes ? faits.mouvementsDuCompte.filter((m) => m.date.startsWith(String(an))) : [];
 
   const tranchee = (m: MouvementBancaire) => (
     <LigneClassee key={m.id} mouvement={m} {...ecritureDe(m)} echeance={etat.echeancesEnFace.get(m.id) ?? null} compte={compteDe(m)}
@@ -61,43 +75,69 @@ export function LignesDuReleve({ faits, etat }: { readonly faits: Faits; readonl
       compte={compteDe(m)} onAnnule={() => { annulerClassement(m.id); repondre(m.id); }} />
   );
 
+  const lignes = [
+    ...reglees.map((m) => ({ date: m.date, cle: m.id, rendu: classeeSeule(m) ? seule(m) : tranchee(m) })),
+    ...notes.map((m) => ({ date: m.date, cle: m.id, rendu: <LigneNotee key={m.id} mouvement={m} /> }))
+  ].sort((a, b) => b.date.localeCompare(a.date));
+  const mois = [...new Set(lignes.map((l) => l.date.slice(0, 7) as Mois))];
+  const attente = etat.mouvements.filter(estATraiter);
+  const vide = etat.mouvements.length === 0 && faits.mouvementsDuCompte.length === 0;
+
   return (
     <>
       {enHaut.length > 0 && (
-        <section aria-label="À toi de dire">
-          <p className={styles.groupe}><span className={styles.pastilleAttend}>à toi de dire</span></p>
+        <Groupe titre="À toi de dire" ton="attention" ouvert={questionsOuvertes} onBasculer={() => setQuestionsOuvertes(!questionsOuvertes)}
+          note={attente.length === 0 ? 'tu as répondu à tout' : n(attente.length, 'question')}
+          valeur={<Montant>{eurExact(attente.reduce((s, m) => s + Math.abs(m.montant), 0))}</Montant>}>
           <ul className={styles.liste}>
             {enHaut.map((m) => (estATraiter(m)
               ? <LigneQuiAttend key={m.id} ligne={lire(m)} echeance={etat.echeancesEnFace.get(m.id) ?? null}
                 compte={compteDe(m)} onRepondu={(suite) => repondre(m.id, suite)} />
               : tranchee(m)))}
           </ul>
-        </section>
+        </Groupe>
       )}
       <p role="status" className={styles.note}>
         {retenu ?? ''}
       </p>
 
-      {seules.length > 0 && (
-        <section aria-label="Classées seules">
-          <p className={styles.groupe}><span className={styles.pastilleSure}>✓ classées seules</span></p>
-          <ul className={styles.liste}>{seules.slice(0, RECENTES).map(seule)}</ul>
-          {seules.length > RECENTES && (
-            <details className={styles.repli}>
-              <summary>Les {seules.length - RECENTES} précédentes</summary>
-              <ul className={styles.liste}>{seules.slice(RECENTES).map(seule)}</ul>
-            </details>
-          )}
-        </section>
-      )}
-
-      {deja.length > 0 && (
-        <details className={styles.repli}>
-          <summary>{deja.length} déjà classée{deja.length > 1 ? 's' : ''} par toi</summary>
-          <ul className={styles.liste}>{deja.map(tranchee)}</ul>
-        </details>
+      {!vide && (
+        <Groupe titre="C’est rapproché" ton="sur" valeur={String(lignes.length)} note={lignes.length === 0 ? `rien en ${an}` : compteRendu(reglees, notes.length)}
+          ouvert={regleesOuvertes} onBasculer={() => setRegleesOuvertes(!regleesOuvertes)}>
+          {mois.map((m) => (
+            <section key={m} aria-label={`${moisSeul(m)} ${an}`}>
+              <h4 className={styles.moisTitre}>{majuscule(moisSeul(m))}</h4>
+              <ul className={styles.liste}>{lignes.filter((l) => l.date.startsWith(m)).map((l) => l.rendu)}</ul>
+            </section>
+          ))}
+        </Groupe>
       )}
     </>
+  );
+}
+
+/** « 26 à une pièce, 11 versements, 0 classé seul » : chaque ligne une fois, et ce qui est écarté se dit. */
+function compteRendu(reglees: readonly MouvementBancaire[], notes: number): string {
+  const seules = reglees.filter(classeeSeule).length;
+  const mien = reglees.filter((m) => !classeeSeule(m));
+  const pieces = mien.filter((m) => m.rapprocheAvec !== null).length;
+  const versements = mien.filter((m) => m.rapprocheAvec === null && m.sansContrepartie === 'remuneration').length;
+  const ignorees = mien.filter((m) => m.rapprocheAvec === null && m.ignoree).length;
+  const sans = mien.length - pieces - versements - ignorees;
+  return [
+    `${pieces} à une pièce`, n(versements, 'versement'), n(seules, 'classé seul', 'classés seuls'),
+    ...(sans > 0 ? [`${sans} sans contrepartie`] : []), ...(ignorees > 0 ? [n(ignorees, 'ignorée')] : []), ...(notes > 0 ? [`${notes} noté${notes > 1 ? 's' : ''} par toi`] : [])
+  ].join(', ');
+}
+
+/** Ce que tu as noté sans relevé : il compte dans ton solde, donc il se lit ici ; « Noter un mouvement » le corrige. */
+function LigneNotee({ mouvement: m }: { readonly mouvement: MouvementDuCompte }) {
+  return (
+    <li className={styles.mouvement}>
+      <span className={styles.jour}>{`${m.date.slice(8, 10)}/${m.date.slice(5, 7)}`}</span>
+      <span className={styles.quoi}><b>{m.libelle || LIBELLE_NATURE_MOUVEMENT[m.nature]}</b><small>noté par toi</small></span>
+      <span className={`${styles.ligneMontant} ${m.montant < 0 ? styles.debit : styles.credit}`}><Montant>{`${m.montant > 0 ? '+' : ''}${eurExact(m.montant)}`}</Montant></span>
+    </li>
   );
 }
 
@@ -115,7 +155,7 @@ function LigneSeule({ mouvement: m, ecriture, numero, compte, onAnnule }: {
   const signes = ecriture?.nature === 'echeance' ? 'montant et date de l’échéance'
     : ecriture?.nature === 'recette' ? 'montant TTC et date exacts' : 'montant et règle que tu as posée';
   return (
-    <Ligne mouvement={m} titre={titre} details={[signes]} compte={compte}
+    <Ligne mouvement={m} titre={<><span className={styles.accent}>✓ classée seule</span> · {titre}</>} details={[signes]} compte={compte}
       gestes={(
         <button type="button" className={styles.lien} aria-label={`Annuler le classement de ${m.libelle || 'cette ligne'}`} onClick={onAnnule}>
           Annuler
@@ -137,10 +177,11 @@ function LigneClassee({ mouvement: m, ecriture, numero, echeance, compte, prendr
   readonly onRepondu: () => void;
 }) {
   const [avecImpot, setAvecImpot] = useState(false);
+  const [depliee, setDepliee] = useState(prendreLeFocus || echeance !== null);
   const versement = m.sansContrepartie === 'remuneration';
   const titre = m.rapprocheAvec !== null ? (ecriture === null ? 'Rapprochée' : ecritureDite(m, ecriture, numero))
     : versement
-      ? m.impot == null ? 'Rémunération versée'
+      ? m.impot == null ? 'Versé à toi'
         : <>Pour toi <Montant>{eur(partsDuVirement(m).pourToi)}</Montant>, et <PartImpotDite part={m.impot} /></>
       : m.ignoree ? 'Ignorée — ne compte pas dans ton solde' : 'Sans contrepartie';
   const reprendre = (): void => {
@@ -150,8 +191,8 @@ function LigneClassee({ mouvement: m, ecriture, numero, echeance, compte, prendr
     else marquerSansContrepartie(m.id, null);
   };
   return (
-    <Ligne mouvement={m} titre={titre} details={[]} compte={compte}
-      gestes={(
+    <Ligne mouvement={m} titre={titre} details={[]} compte={compte} depliee={depliee} onDeplier={() => setDepliee(!depliee)}
+      gestes={depliee && (
         <>
           {versement && m.montant < 0 && !avecImpot && (
             <button type="button" className={styles.aussi} onClick={() => setAvecImpot(true)}>
@@ -161,7 +202,7 @@ function LigneClassee({ mouvement: m, ecriture, numero, echeance, compte, prendr
           <button type="button" className={styles.lien} autoFocus={prendreLeFocus} onClick={reprendre}>{m.rapprocheAvec !== null ? 'Défaire' : 'Reprendre'}</button>
         </>
       )}
-      suite={avecImpot
+      suite={!depliee ? null : avecImpot
         ? <VirementAvecImpot mouvement={m} onFini={() => setAvecImpot(false)} />
         : (
           <>

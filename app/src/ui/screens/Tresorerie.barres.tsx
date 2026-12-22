@@ -1,19 +1,12 @@
 import { useId } from 'react';
-import type { Mois } from '../../domain/types';
-import { type BaseDeLaSuite, CLES_PARTS, type MoisDuCompte } from '../../state/selecteurs.moisParMois';
+import { CLES_PARTS, type ClePart, type MoisDuCompte } from '../../state/selecteurs.moisParMois';
 
-/**
- * Les barres du compte, pour le grand graphe et le petit du téléphone. À part :
- * le grand arrive à la demande, et le téléphone n'en a besoin qu'au clic.
- */
-/** Ce que le volet d'un mois relit : la même projection, le même minimum, sans rien refaire. */
-export interface MoisOuvert { readonly mois: Mois; readonly base: BaseDeLaSuite; readonly minimum: number }
-
+/** Les barres du compte, mois par mois : ce qui est à toi en bas, les provisions au-dessus. */
 /** Ce qui n'est pas à toi dans un mois. */
 export const provisionsDe = (m: MoisDuCompte): number => CLES_PARTS.reduce((s, c) => s + m.provisions[c], 0);
 export const estPrevu = (m: MoisDuCompte): boolean => m.nature === 'prevu';
 
-const TONS = ['green', 'green-lite', 'bar-soft', 'amber', 'red'] as const;
+const TONS = ['green', 'green-lite', 'bar-soft', 'amber', 'red', 'c-impot', 'c-urssaf', 'c-tva', 'c-cfe'] as const;
 type Ton = (typeof TONS)[number];
 
 /** Le prévu est hachuré et cerné : dessiné plein, il se lisait comme de l'argent déjà gagné. */
@@ -44,26 +37,18 @@ export const hauteursDe = (m: MoisDuCompte, echelle: number) => {
   return { toi, provisions: Math.max(0, m.solde - Math.max(0, m.aToi)) * echelle, nonSigne: Math.min(m.nonSigne * echelle, toi) };
 };
 
-export const useMotif = (): string => `tr${useId().replace(/[^\w-]/gu, '')}`;
-
-/** Le graphe en petit, au téléphone : la forme, sans chiffres. */
-export function PetitGraphe({ mois }: { readonly mois: readonly (MoisDuCompte | null)[] }) {
-  const id = useMotif();
-  const echelle = 62 / Math.max(1, ...mois.map((m) => Math.max(0, m?.solde ?? 0)));
-  return (
-    <svg viewBox="0 0 306 64" aria-hidden="true">
-      <Motifs id={id} />
-      {mois.map((m, i) => {
-        if (m === null) return null;
-        const b = hauteursDe(m, echelle);
-        const commun = { id, prevu: estPrevu(m), x: i * 25.8, w: 20, r: 3 };
-        return (
-          <g key={m.mois}>
-            <Bloc {...commun} y={64 - b.toi} h={b.toi} ton="green" />
-            <Bloc {...commun} y={62.5 - b.toi - b.provisions} h={b.provisions} ton="bar-soft" />
-          </g>
-        );
-      })}
-    </svg>
-  );
+/**
+ * Les provisions du mois choisi, une par une, aux couleurs de l'anneau : la barre
+ * et l'anneau disent la même chose, l'une sur l'année, l'autre à l'instant.
+ * `jusque` : le haut de la part, depuis le haut d'« à toi ».
+ */
+export function partsEmpilees(m: MoisDuCompte, echelle: number): readonly { readonly cle: ClePart; readonly h: number; readonly jusque: number }[] {
+  let jusque = 0;
+  return CLES_PARTS.filter((cle) => m.provisions[cle] * echelle >= 0.5).map((cle) => {
+    const pleine = m.provisions[cle] * echelle;
+    jusque += pleine;
+    return { cle, jusque, h: Math.max(1.5, pleine - 1.5) };
+  });
 }
+
+export const useMotif = (): string => `tr${useId().replace(/[^\w-]/gu, '')}`;

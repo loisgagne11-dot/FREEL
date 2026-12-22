@@ -1232,3 +1232,18 @@ Fonction nouvelle : l'ancienne application ne disait pas à un micro-BNC ce que 
 |---|---|---|
 | Prévu et payé par charge, sur l'année | 🟢 nouveau | Rattaché à l'année des encaissements ; ce qui a été payé pour l'année d'avant est dit derrière le « i » |
 | Contrôle des paiements | 🟢 nouveau | Retard, écart avec le calcul, débit à confirmer, avis manquant ; chacun mène à Obligations ou au relevé |
+
+## 22/12 — Lot 101 : la Trésorerie, « Ton compte »
+
+Comparée fonction par fonction à la page du lot 90 avant de coder.
+
+| Fonction | État | Note |
+|---|---|---|
+| Importer un relevé, choisir son compte, lire le compte rendu | 🟢 gardé | Dans « Ton relevé » ; bouton à droite du titre, et « + Nouveau » |
+| Répondre à une question du relevé | 🟢 gardé | Sur la page et dans la fenêtre, mêmes boutons |
+| Défaire un classement, reprendre une ligne ignorée, changer la part d'impôt d'un virement, retirer une ligne | 🟢 gardé | La ligne se déplie ; « Annuler » reste visible sur une ligne classée seule |
+| Filtrer par compte et par année | 🔄 | Les questions en attente restent de toutes les années : un filtre ne doit pas en cacher une |
+| Renommer, retirer un compte, effacer le relevé | 🔄 déplacé | « Tes comptes », en bas de la fenêtre |
+| Noter un mouvement à la main | 🟢 gardé | En bas de la fenêtre |
+| Payer, déclarer, pointer depuis un mois à venir | 🟢 gardé | « Ce qui sort », ligne à ligne |
+| Courbe au jour, « Et si ? », minimum souhaité, trésorerie de sécurité | 🟢 gardé | — |

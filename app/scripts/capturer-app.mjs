@@ -281,41 +281,44 @@ const VUES = [
      refermait — à 390 px, la vue n'était jamais prise (vu au lot 74, déjà vrai
      au lot 73). */
   { hash: '#/pilote/encaissements', nom: 'pilote-encaissements', handoff: 'pilote-encaissements', attendre: 'text=Reste à encaisser' },
-  /* La Trésorerie se compare à `direction/tresorerie-versement.html`
-     (lot 90). Son contenu arrive à la demande : on attend la dernière carte. */
-  { hash: '#/tresorerie', nom: 'tresorerie', handoff: 'argent-tresorerie', scene: 'pilote', recharger: true, attendre: 'text=Mois par mois' },
+  /* La Trésorerie se compare à `direction/tresorerie-ton-compte.html`
+     (lot 101). Son contenu arrive à la demande : on attend la dernière carte. */
+  { hash: '#/tresorerie', nom: 'tresorerie', handoff: 'argent-tresorerie', scene: 'pilote', recharger: true, attendre: LARGEUR < 761 ? 'text=C’est rapproché' : 'text=Jour le plus bas' },
   ...[['a-qui', 'à qui est cet argent'], ['part-a-toi', 'À toi'], ['part-impot', 'Impôt'], ['part-urssaf', 'URSSAF'], ['part-tva', 'TVA'], ['part-cfe', 'CFE'],
-    ['mouvements', LARGEUR < 761 ? 'Mouvements' : 'Tous les mouvements'], ...(LARGEUR < 761 ? [['questions', 'question'], ['mois-par-mois', 'Mois par mois']] : [['mois', 'Point le plus bas']])
   ].map(([nom, bouton]) => ({
     hash: '#/tresorerie', nom: `tresorerie-${nom}`, scene: 'pilote', recharger: true, cadre: true,
     clics: [`button[aria-haspopup="dialog"]:has-text("${bouton}")`], apres: '[role="dialog"]'
   })),
-  ...(LARGEUR < 761 ? [] : [{ hash: '#/tresorerie', nom: 'tresorerie-annee-suivante', scene: 'pilote', recharger: true,
-    clics: ['button[aria-label="Année suivante"]', 'summary:has-text("Et si")'], apres: 'button[aria-label="Finir un mois plus tôt"]' }]),
-  ...(LARGEUR < 761 ? [{ hash: '#/tresorerie', nom: 'tresorerie-mois', scene: 'pilote', recharger: true, cadre: true,
-    clics: ['button[aria-haspopup="dialog"]:has-text("Mois par mois")', '[role="dialog"] button:has-text("Point le plus bas")'], apres: 'text=jour après jour' }] : []),
+  /* Un mois à venir, ses quatre groupes, puis l'année suivante et « Et si ? ». Au
+     téléphone, la vue « Par mois » s'ouvre d'abord. */
+  ...[['par-mois', []], ['mois-a-venir', ['button:has-text("Jour le plus bas")', 'button:has-text("Ce qui sort")']],
+    ['mois-a-toi', ['button:has-text("Jour le plus bas")']],
+    ['annee-suivante', ['button[aria-label="Année suivante"]', 'button:has-text("Et si")']]
+  ].filter(([nom]) => LARGEUR < 761 || nom !== 'par-mois').map(([nom, clics]) => ({
+    hash: '#/tresorerie', nom: `tresorerie-${nom}`, scene: 'pilote', recharger: true,
+    clics: [...(LARGEUR < 761 ? ['button:has-text("Par mois")'] : []), ...clics], apres: 'text=Jour le plus bas'
+  })),
+  { hash: '#/tresorerie/questions', nom: 'tresorerie-questions', scene: 'pilote', recharger: true, attendre: '[role="dialog"] >> text=À toi de dire' },
   /* Le relevé n'avait pas de capture : un écran que rien ne photographie ne
      se compare à rien, et c'est sur lui que le lot 28 a posé « ignorée ». Il
      vit sous la Trésorerie depuis le lot 51, en plan de travail. */
-  { hash: '#/tresorerie/releve', nom: 'tresorerie-releve', attendre: '[role="dialog"] h2:has-text("Importer un relevé")' },
-  /* « Retirer » et sa confirmation, pour le compte choisi à l'import (lot 40
-     quinquies). La démonstration n'a pas de compte : la vue n'existe qu'au
+  { hash: '#/tresorerie/releve', nom: 'tresorerie-releve', attendre: '[role="dialog"] h3:has-text("Importer un relevé")' },
+  /* « Retirer » et sa confirmation, dans « Tes comptes » (lot 40 quinquies). La démonstration n'a pas de compte : la vue n'existe qu'au
      jeu d'essai (`--jeu=essai`), elle se dit manquée sinon. */
   /* Un virement perso qui comprend de l'impôt (lot 83, planche `mouvements.html`,
      2) : la part de 600 € est inventée pour la planche, elle ne vit qu'ici. */
-  { hash: '#/tresorerie/releve', nom: 'tresorerie-releve-impot', scene: 'virementImpot', deplier: true,
-    avantDOuvrir: 'button:has-text("Changer la part d’impôt")', ouvrir: ['Changer la part d’impôt'], attendre: 'text=Ton dû baisse de' },
+  { hash: '#/tresorerie/releve', nom: 'tresorerie-releve-impot', scene: 'virementImpot', recharger: true,
+    clics: ['[role="dialog"] li:has-text("pour l’impôt") button[aria-expanded]', '[role="dialog"] button:has-text("Changer la part d’impôt")'], apres: 'text=Ton dû baisse de' },
   /* Ce qui attend, ce qui s'est classé seul (lot 84) ; puis « Autre chose » ouvert,
      le ticket d'un repas, et les règles dans Réglages. */
-  { hash: '#/tresorerie/releve', nom: 'tresorerie-releve-classement', scene: 'classement', attendre: 'text=classées seules', hauteurAuTelephone: 2600 },
+  { hash: '#/tresorerie/releve', nom: 'tresorerie-releve-classement', scene: 'classement', attendre: 'text=classée seule', hauteurAuTelephone: 2600 },
   { hash: '#/tresorerie/releve', nom: 'tresorerie-releve-autre-chose', scene: 'classement', recharger: true,
     // Dans le volet : la page derrière pose les mêmes questions, et son bouton est masqué.
     clics: ['[role="dialog"] button:has-text("Autre chose")'], apres: '[role="dialog"] button:has-text("Ignorer")', hauteurAuTelephone: 2600 },
   { hash: '#/achats/repas:mv-repas-11', nom: 'achats-repas', scene: 'classement', recharger: true, attendre: 'text=ton nom et ton adresse', hauteurAuTelephone: 1500 },
   { hash: '#/reglages/reserve', nom: 'reglages-regles', scene: 'classement', recharger: true, attendre: 'text=Tes règles de classement', hauteurAuTelephone: 2000 },
-  { hash: '#/tresorerie/releve', nom: 'tresorerie-releve-retirer', avantDOuvrir: '[role="dialog"] h2:has-text("Tes comptes")',
-    choisir: ['Compte du relevé', 'Compte perso démo'], ouvrir: ['Retirer « Compte perso démo »'],
-    attendre: 'button:has-text("Retirer le compte")', hauteurAuTelephone: 2000 },
+  { hash: '#/tresorerie/releve', nom: 'tresorerie-releve-retirer', clics: ['[role="dialog"] button:has-text("Tes comptes")', 'button:has-text("Retirer « Compte perso démo »")'],
+    apres: 'button:has-text("Retirer le compte")', hauteurAuTelephone: 2000 },
   /* Obligations n'a pas d'homonyme au handoff : sa référence est la maquette
      `docs/design/direction/obligations-a-faire.html`. */
   /* La Synthèse (lot 70) se compare à `direction/synthese.html`, dessinée sur la
@@ -942,15 +945,6 @@ for (const theme of THEMES) {
     // Ce qui doit être là AVANT de cliquer : la carte « À choisir » n'apparaît
     // qu'une fois le compte lu, et le clic la cherchait trop tôt (lot 42).
     if (vue.avantDOuvrir) await page.waitForSelector(vue.avantDOuvrir, { timeout: 15000 }).catch(() => {});
-
-    // Une liste déroulante à régler avant d'ouvrir : « Retirer » ne s'offre que
-    // pour le compte choisi à l'import (lot 40 quinquies), et aucun clic ne
-    // choisit une option.
-    if (vue.choisir) {
-      const [libelleListe, option] = vue.choisir;
-      const choisie = await page.getByLabel(libelleListe, { exact: true }).selectOption({ label: option }).then(() => true).catch((e) => { console.error(String(e).slice(0, 400)); return false; });
-      if (!choisie) { manquees.push(`${theme}-${vue.nom} (option « ${option} » introuvable)`); continue; }
-    }
 
     let ouverte = true;
     /* `deplier` (lot 74) : ouvre les replis (`<details>`) avant de chercher un

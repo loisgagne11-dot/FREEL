@@ -2332,3 +2332,13 @@ Captures Calme et Nuit, 1 440 et 390 px, relues.
 | Activité › Analyse › Ce qu'il te reste | Une seconde carte, « Impôts et cotisations » : le total payé sur prévu, puis une barre par charge à la même échelle (payé, en retard, reste) et son état en toutes lettres. Chaque ligne ouvre un volet, paiement par paiement, avec le geste qui règle le point | `analyse-prevu-paye.html` ; écart voulu : la planche montrait un second virement d'impôt de 600 €, inventé, que le jeu d'essai n'a pas |
 | Volet « D'ici le 31 décembre » | Ce que les encaissements attendus ajouteront à provisionner, part par part | idem |
 | L'anneau du bénéfice | Les parts suivent la règle du plus grand au plus petit | Demande du 22/12 |
+
+## 22/12 — Lot 101, la Trésorerie, « Ton compte »
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Trésorerie, bureau | Le mois choisi se lit à droite du graphe, en groupes repliables ; repères et réglages sur une rangée ; « À toi de dire » et « C'est rapproché » à côté de l'anneau | `tresorerie-ton-compte.html` (validée le 22/12) ; ajouts : « Ce qui sort » pour le mois en cours, la balance du mois, la part de chaque provision en % |
+| Trésorerie, 390 px | « Aujourd'hui / Par mois » à côté du titre, une vue à la fois | idem |
+| Trésorerie › Ton relevé | Une fenêtre au lieu de trois | idem ; ajout : « Noter un mouvement à la main » |
+
+Captures Calme et Nuit, 1 440 et 390 px, relues.
