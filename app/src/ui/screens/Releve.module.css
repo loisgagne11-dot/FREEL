@@ -343,6 +343,8 @@ a.action, a.oui { display: inline-flex; align-items: center; text-decoration: no
 .compacte .ligneMontant { font-family: var(--mono); font-size: 14.5px; }
 .compacte .oui { background: none; color: var(--green); border-width: 1.5px; }
 .compacte .lien { min-height: 44px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: 999px; color: var(--text); }
+/* Dans un volet, la largeur est celle du volet, pas de la fenêtre : les réponses
+   restent dessous, sinon le libellé s'écrit en colonne d'un mot. */
 @media (min-width: 1100px) {
-  .compacte { grid-template-columns: 46px minmax(0, 1fr) auto minmax(84px, auto); grid-template-areas: 'jour quoi gestes montant' '. suite suite suite'; }
+  .compacte:not([role='dialog'] *) { grid-template-columns: 46px minmax(0, 1fr) auto minmax(84px, auto); grid-template-areas: 'jour quoi gestes montant' '. suite suite suite'; }
 }
