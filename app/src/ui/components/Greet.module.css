@@ -65,6 +65,20 @@
 
 .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 
+/* Le titre et sa commande sur une rangée ; au téléphone, le « i » passe après
+   elle, au bord, et le titre rétrécit plutôt que de pousser la commande à la
+   ligne. L'enveloppe du « i » est en `display: contents` : c'est son bouton
+   qu'on range. */
+.avecCommande { gap: 0 12px; }
+
+@media (max-width: 760px) {
+  .avecCommande { gap: 0 6px; justify-content: space-between; }
+  .avecCommande > :first-child { max-width: none; }
+  .avecCommande .titre { font-size: 19px; white-space: nowrap; }
+  .avecCommande > span > button { order: 1; }
+  .avecCommande > span > span { order: 2; }
+}
+
 @media (min-width: 761px) {
   .titre { font-size: 24px; }
 }

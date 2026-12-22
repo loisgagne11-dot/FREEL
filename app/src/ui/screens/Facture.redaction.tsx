@@ -156,6 +156,10 @@ export function NouvelleFacture(
    * la date d'émission — celle que relira `moisFactureDe`.
    */
   const moisFacture = depuisBrouillon?.mois ?? null;
+  /* Les missions que la facture couvre : dites ici, elles se retrouvent au
+     filtre de Factures sans être devinées du client et du mois. Un brouillon
+     gardé, puis repris par son identifiant, tient les siennes. */
+  const missionIds = repris !== null ? [...new Set(repris.lignes.map((l) => l.missionId))] : enregistre?.missionIds ?? null;
   const suite = useMemo(
     () => numeroSuivant(faits, {
       emiseLe: /^\d{4}-\d{2}-\d{2}$/.test(emiseLe) ? dateISO(emiseLe) : dateISO(dateDuJour()),
@@ -230,7 +234,8 @@ export function NouvelleFacture(
     tvaCollectee: etat.totaux.totalTva,
     lignes: lignesAConserver(facture),
     referenceCommande: referenceCommande.trim() === '' ? null : referenceCommande.trim(),
-    ...(moisFacture === null ? {} : { moisFacture })
+    ...(moisFacture === null ? {} : { moisFacture }),
+    ...(missionIds === null ? {} : { missionIds })
   });
 
   /*
@@ -243,7 +248,7 @@ export function NouvelleFacture(
     const r = enregistrerBrouillon(idBrouillon, contenu());
     if ('motif' in r) { setGarde(r.motif); return; }
     setIdBrouillon(r.id);
-    setGarde('Brouillon enregistré, sans numéro : il t’attend dans tes factures, filtre « Brouillons ». '
+    setGarde('Brouillon enregistré, sans numéro : il t’attend dans tes factures, partie « Brouillon ». '
       + 'Le numéro lui sera donné à l’émission.');
   }
 
@@ -262,7 +267,7 @@ export function NouvelleFacture(
       const enCours = brouillonEnregistrePour(useFaits.getState().faits, depuisBrouillon.mois, repris.clientNom);
       if (enCours !== null && enCours.id !== idBrouillon) {
         setGarde(`Un brouillon enregistré existe déjà pour ${repris.clientNom} (« ${enCours.libelle} ») : `
-          + 'reprends-le depuis tes factures, filtre « Brouillons », plutôt que d’en émettre une seconde.');
+          + 'reprends-le depuis tes factures, partie « Brouillon », plutôt que d’en émettre une seconde.');
         return;
       }
     }
@@ -296,7 +301,8 @@ export function NouvelleFacture(
       encaisseeLe: null,
       modeReglement: null,
       numero,
-      ...(moisFacture === null ? {} : { moisFacture })
+      ...(moisFacture === null ? {} : { moisFacture }),
+      ...(missionIds === null ? {} : { missionIds })
     });
     setEmise(etat);
   }

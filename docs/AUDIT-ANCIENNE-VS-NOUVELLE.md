@@ -877,7 +877,7 @@ mais dérivé du planning et sans rien stocker pour la ligne.
 | Enregistrer une facture émise ailleurs (27/11) | 🟢 | « Émise » sur sa ligne : payeur, mois et nom de la ligne, plus de saisie libre. Une seconde facture sur une ligne couverte est **refusée par l'écriture**, sauf « facture complémentaire » dite |
 | Enregistrer une facture sans ligne (27/11, « Enregistrer une facture ») | 🚫 retiré | Il créait une recette rattachée à rien. Une facture « hors planning » ne revient pas : décision 26 du 29/11, voir la section suivante |
 | Corriger une facture recopiée | 🆕 | N'existait dans aucune des deux versions : numéro, date d'émission, échéance, payeur, mois. Refusé pour une facture de la suite de FREEL, un avoir, une facture annulée, ou si elle viendrait couvrir une ligne qu'une autre couvre déjà. Historique gardé depuis le lot 71 (schéma 37, `Recette.corrections`) : le volet dit « Corrigée le … — était : … » |
-| Les factures qu'aucune mission ne reconnaît | 🆕 | « Sans mission », sous la liste : jamais tues |
+| Les factures qu'aucune mission ne reconnaît | 🆕 | « Sans mission », sous la liste : jamais tues. Depuis le lot 95, dans la liste comme les autres ; « Sans mission » est un choix du filtre |
 | Rattacher une facture au mois qu'elle couvre (27/11) | 🟢 | Inchangé, déplacé sur la ligne « À émettre » ; n'est plus proposé pour une reprise dont le numéro dit déjà le mois |
 
 ## 29/11 — Les factures d'un autre logiciel : l'écart avec le planning
@@ -1266,6 +1266,22 @@ Relevé fait avant de coder, à la demande du propriétaire (« pas de perte de 
 | 1447-C de l'année de création, « Saisir l'échéance », avis déjà compté | 🟢 gardé | — |
 | CFE réduite de moitié la première année | ⚠️ retiré | Fausse : la base minimum est due entière |
 | CFE de l'an prochain | 🆕 | — |
+
+## 22/12 — Lot 95 : la page Factures en trois parties
+
+Vérifié fonction par fonction avant de coder, à la demande du propriétaire : rien
+ne disparaît.
+
+| Fonction | État | Note |
+|---|---|---|
+| Suivre ses factures, avec FREEL ou un autre logiciel | 🟢 une seule liste | La liste des lignes du planning se réduit à « À facturer » ; une fois émise, la facture rejoint les parties |
+| Filtrer par état | 🔄 | Les parties pliables remplacent les six pastilles ; « Écarts » est dans « Un souci » |
+| Filtrer par client, par mission | 🆕 | Bureau et téléphone ; l'adresse `#/factures/client-<nom>` est lue |
+| Encaisser, marquer envoyée, corriger la date, relancer, revoir, reprendre, supprimer un brouillon, annuler par un avoir | 🟢 gardé | Un geste visible par ligne, les autres au détail. « Enregistrer le règlement » et « Encaissée le… » s'appellent tous deux « Noter le paiement » |
+| Pièce jointe, TVA à ta charge (fixer, défaire) | 🟢 gardé | Au détail ; « Payer la TVA moi-même » sur la ligne |
+| Corriger une facture d'un autre logiciel, voir le planning du mois, facture complémentaire, rattacher à son mois | 🟢 gardé | Au détail, et sous la ligne à facturer |
+| Facture du mois : émettre, ajuster, rédiger, reprendre le brouillon, travaillé non facturé | 🟢 gardé | Carte « À facturer », le mois à côté du titre |
+| Dire les missions d'une facture | 🆕 | Écrites à l'émission (schéma 43), déduites pour les anciennes |
 
 ## 22/12 — Lot 96 : la page Clients
 

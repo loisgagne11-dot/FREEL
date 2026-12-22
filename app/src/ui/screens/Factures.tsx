@@ -4,7 +4,9 @@ import { useFaits } from '../../state/store';
 import { moisCourant } from '../../state/selecteurs';
 import { anneesDisponibles } from '../../state/selecteurs.argent';
 import { vueClients } from '../../state/selecteurs.clients';
+import type { Granularite } from '../../domain/calculs/periode';
 import type { Mois } from '../../domain/types';
+import { SegmentsPeriode } from '../components/BarrePeriode';
 import { Greet } from '../components/Greet';
 import { PasDAnnee } from '../components/PasDAnnee';
 import { Onglets, PanneauOnglet } from '../components/Onglets';
@@ -77,6 +79,9 @@ export function Factures({ mois: moisChoisi, onMois }: ProprietesFactures = {}) 
   const mois = moisChoisi ?? moisLocal;
   const setMois = onMois ?? setMoisLocal;
   const annee = Number(mois.slice(0, 4));
+  /* L'année d'abord (lot 95) : « Tout » mêlait trois exercices dans un seul
+     « facturé ». La maille se choisit à côté du titre, d'où l'état ici. */
+  const [granularite, setGranularite] = useState<Granularite>('annee');
 
   const telephone = useTelephone();
   const annees = useMemo(() => anneesDisponibles(faits), [faits]);
@@ -94,9 +99,9 @@ export function Factures({ mois: moisChoisi, onMois }: ProprietesFactures = {}) 
       <Greet
         titre="Tes factures"
         aide="Ce qui est parti, ce qui reste à encaisser, et qui relancer."
-        {...(section === 'clients' ? {
-          aCote: <PasDAnnee annee={annee} annees={annees} onAnnee={(a) => setMois(`${a}-${mois.slice(5)}` as Mois)} />
-        } : {})}
+        aCote={section === 'factures'
+          ? <SegmentsPeriode serre granularite={granularite} onGranularite={setGranularite} />
+          : <PasDAnnee annee={annee} annees={annees} onAnnee={(a) => setMois(`${a}-${mois.slice(5)}` as Mois)} />}
         /* Au téléphone, un « + » dans la liste : un bouton de plus sous le titre
            coûtait une ligne à chaque ouverture. */
         {...(section === 'clients' && nombre > 0 && !telephone ? {
@@ -136,7 +141,11 @@ export function Factures({ mois: moisChoisi, onMois }: ProprietesFactures = {}) 
               /* `#/factures/tva-<id>` (lot 69 bis) : le dossier de TVA mène au
                  panneau de LA facture, pas à une liste paginée où une pièce
                  d'il y a un an tombe hors de la première page. */
-              tvaAOuvrir={routeIci.startsWith('tva-') ? decodeURIComponent(routeIci.slice(4)) : null}
+              granularite={granularite}
+              onGranularite={setGranularite}
+              /* `#/factures/client-<nom>` : « Voir ses factures », sur la fiche d'un client. */
+              clientAOuvrir={routeIci.startsWith('client-') ? decode(routeIci.slice(7)) : null}
+              tvaAOuvrir={routeIci.startsWith('tva-') ? decode(routeIci.slice(4)) : null}
             />
           </Suspense>
         </PanneauOnglet>
@@ -147,7 +156,7 @@ export function Factures({ mois: moisChoisi, onMois }: ProprietesFactures = {}) 
               vue={vue}
               annee={annee}
               /* `#/factures/clients-<clé>` : la fiche ouverte est dans l'adresse. */
-              cle={routeIci.startsWith('clients-') ? decoder(routeIci.slice(8)) : ''}
+              cle={routeIci.startsWith('clients-') ? decode(routeIci.slice(8)) ?? '' : ''}
               onChoisir={(cle) => naviguerVers('factures', cle === '' ? 'clients' : `clients-${encodeURIComponent(cle)}`)}
               onOuvrirClient={(id, nom = '') => setClient({ id, nom })}
             />
@@ -170,9 +179,9 @@ export function Factures({ mois: moisChoisi, onMois }: ProprietesFactures = {}) 
   );
 }
 
-/** Une adresse abîmée ouvre la liste, pas le filet d'erreur. */
-function decoder(cle: string): string {
-  try { return decodeURIComponent(cle); } catch { return ''; }
+/** Un « % » isolé collé à la main dans l'adresse faisait tomber l'écran : rien ne s'y désigne, la liste s'ouvre. */
+function decode(segment: string): string | null {
+  try { return decodeURIComponent(segment); } catch { return null; }
 }
 
 /** L'attente d'un onglet ou d'un formulaire. Sobre : elle dure un instant. */

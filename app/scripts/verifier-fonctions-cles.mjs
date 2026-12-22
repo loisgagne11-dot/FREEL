@@ -279,14 +279,17 @@ try {
     Synthèse: montant(s, 'CA fait à ce jour', 'Chiffre d’affaires encaissé en 2026, hors taxes')
   });
   accord('ce qui reste à encaisser', {
-    Factures: montant(fa, 'À encaisser \\(HT\\)', 'À encaisser'),
+    // Un retard s'ajoute à l'attente : la page le dit alors sous « Payé », « reste X € ».
+    Factures: nombre(/%, reste ([\d ]+) €/.exec(fa)?.[1]) ?? montant(fa, 'Tu attends le paiement'),
     Analyse: montant(v, 'À encaisser'),
     Synthèse: montant(s, 'À encaisser') ?? montantAvant(s, 'à encaisser')
   });
 
   console.log('\n🧾 Factures');
   await ouvrir(bureau, base, 'factures');
-  if (await toucher(bureau.getByRole('button', { name: /Enregistrer le règlement/ }), 'enregistrer le règlement d’une facture')) {
+  // La partie est pliée sous son montant : on l'ouvre, comme la personne le ferait.
+  await toucher(bureau.getByRole('button', { name: /^Tu attends le paiement/ }), 'ouvrir les factures en attente');
+  if (await toucher(bureau.getByRole('button', { name: /Noter le paiement/ }), 'enregistrer le règlement d’une facture')) {
     await toucher(bureau.getByRole('button', { name: /Porter au livre des recettes|Confirmer le règlement/ }), 'valider le règlement');
     constate((await faitsDe(bureau)).recettes.find((r) => r.numero === '2026-011')?.encaisseeLe !== null, 'la facture de novembre est encaissée');
   }

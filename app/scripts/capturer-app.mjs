@@ -201,18 +201,25 @@ const VUES = [
      fenêtre ouverte par-dessus la clôture — la paire n'était pas comparable
      (contrôle du lot 30). */
   { hash: '#/activite/cloture', nom: 'activite-cloture', recharger: true, attendre: 'h3:has-text("Les journées")' },
-  { hash: '#/factures', nom: 'factures', handoff: 'activite-factures', attendre: 'button:has-text("Nouvelle facture")' },
+  { hash: '#/factures', nom: 'factures', handoff: 'activite-factures', attendre: 'h2:has-text("Factures émises")' },
+  /* Toutes les parties dépliées (lot 95) : à l'ouverture, seule la première
+     l'est, et rien d'autre ne photographierait les rangées réglées. */
+  { hash: '#/factures', nom: 'factures-parties', recharger: true, avantDOuvrir: 'h2:has-text("Factures émises")',
+    ouvrir: ['Tu attends le paiement', 'C’est réglé', 'Brouillon'], attendre: 'button[aria-expanded="true"]:has-text("Brouillon")' },
+  /* Le filtre par client et par mission : un panneau au téléphone, deux listes
+     au bureau. L'adresse est celle que la fiche d'un client ouvre. */
+  { hash: '#/factures/client-Studio%20Lumen', nom: 'factures-filtre', attendre: 'text=Studio Lumen' },
   /* La rangée du détail dépliée (lot 55) : la maquette la montre sous une
      facture encaissée, et rien d'autre ne la photographie — elle ne s'ouvre
      qu'au clic. */
-  { hash: '#/factures', nom: 'factures-detail', avantDOuvrir: 'button:has-text("Nouvelle facture")',
-    ouvrir: ['Voir les autres gestes de la facture 2026-004'], attendre: 'button:has-text("Annuler par un avoir")' },
+  { hash: '#/factures', nom: 'factures-detail', recharger: true, avantDOuvrir: 'h2:has-text("Factures émises")',
+    ouvrir: ['C’est réglé', 'Voir le détail de la facture 2026-004'], attendre: 'button:has-text("Annuler par un avoir")' },
   /* Les factures émises dans un autre logiciel (22/11, refondu le 28/11) : le
      même compte, le mode changé au profil, et le cas qui a produit des
      doublons — voir `faitsExternes`. Sans ces vues, aucune capture ne
      montrerait les lignes, ni les volets « Émise » et « Corriger », qui ne
      s'ouvrent qu'au clic. */
-  { hash: '#/factures', nom: 'factures-externe', externe: true, attendre: 'h2:has-text("Sans mission")' },
+  { hash: '#/factures', nom: 'factures-externe', externe: true, attendre: 'h2:has-text("À facturer")' },
   /* Le volet « Émise » ne s'ouvre que sur une ligne À ÉMETTRE. Depuis le lot 70,
      2026-008 couvre mai (`moisFacture`) : plus aucune ligne de la démonstration
      n'attend sa facture, et la vue se disait manquée. Elle retire 2026-008 de
@@ -220,30 +227,30 @@ const VUES = [
      « autre logiciel » gardent l'écart qu'elles photographient. */
   { hash: '#/factures', nom: 'factures-externe-enregistrer', externe: true,
     faits: () => { const f = faitsExternes(); return { ...f, recettes: f.recettes.filter((r) => r.id !== 'rec-026') }; },
-    avantDOuvrir: 'h2:has-text("Sans mission")', ouvrir: ['Émise : Refonte du site — mai 2026, Studio Lumen'],
+    avantDOuvrir: 'h2:has-text("À facturer")', ouvrir: ['Émise : Refonte du site — mai 2026, Studio Lumen'],
     attendre: '[role="dialog"] label:has-text("Numéro de la facture")', cadre: true, hauteur: 1500 },
   /* « Corriger la facture » depuis l'écart avec le planning (29/11) : le volet
      porte le montant, la TVA selon le régime et le planning de la ligne. */
   /* La fiche d'une facture rangée ailleurs (lot 40 bis) : le geste « Joindre le
-     PDF » est derrière « Voir les autres gestes », d'où deux clics — la vue
+     PDF » est derrière « Voir le détail », d'où deux clics — la vue
      avait échoué faute du premier. */
-  { hash: '#/factures', nom: 'factures-piece', externe: true,
-    avantDOuvrir: 'h2:has-text("Sans mission")', ouvrir: ['Voir les autres gestes', 'Joindre le PDF'],
+  { hash: '#/factures', nom: 'factures-piece', externe: true, recharger: true,
+    avantDOuvrir: 'h2:has-text("À facturer")', ouvrir: ['Voir le détail de la facture F-2026-0007', 'Joindre le PDF'],
     attendre: 'text=Lien vers la facture', cadre: true, hauteur: 1300 },
-  { hash: '#/factures', nom: 'factures-externe-corriger', externe: true,
-    avantDOuvrir: 'h2:has-text("Sans mission")', ouvrir: ['Corriger la facture'],
+  { hash: '#/factures', nom: 'factures-externe-corriger', externe: true, recharger: true,
+    avantDOuvrir: 'h2:has-text("À facturer")', ouvrir: ['Voir le détail de la facture F-2026-0007', 'Corriger la facture'],
     attendre: '[role="dialog"] label:has-text("Montant HT")', cadre: true, hauteur: 1300 },
   { hash: '#/reglages/facturation', nom: 'reglages-facturation-externe', externe: true,
     attendre: 'text=relèvent alors de ce logiciel' },
   /* La TVA à ta charge (lot 69 bis) : la scène du dossier refusé porte une
      prestation d'après le passage encaissée sans TVA ; le panneau ne s'ouvre
      qu'au clic. */
-  { hash: '#/factures', nom: 'factures-tva-due', scene: 'declarerRefus', attendre: 'text=Encaissée sans TVA' },
+  { hash: '#/factures', nom: 'factures-tva-due', scene: 'declarerRefus', attendre: 'text=de TVA à ta charge' },
   { hash: '#/factures', nom: 'factures-tva-fixee', scene: 'tvaFixee',
-    avantDOuvrir: 'button:has-text("Nouvelle facture")', ouvrir: ['Voir les autres gestes de la facture 2026-003'],
+    avantDOuvrir: 'h2:has-text("Factures émises")', ouvrir: ['C’est réglé', 'Voir le détail de la facture 2026-003'],
     attendre: 'button:has-text("Défaire la TVA à ta charge")' },
-  { hash: '#/factures', nom: 'factures-tva-a-charge', scene: 'declarerRefus',
-    avantDOuvrir: 'button:has-text("Nouvelle facture")', ouvrir: ['Payer la TVA moi-même'],
+  { hash: '#/factures', nom: 'factures-tva-a-charge', scene: 'declarerRefus', recharger: true,
+    avantDOuvrir: 'h2:has-text("Factures émises")', ouvrir: ['Voir le détail de la facture 2026-003', 'Payer la TVA moi-même'],
     attendre: '[role="dialog"] button:has-text("Fixer")', cadre: true, hauteur: 1300 },
   { hash: '#/factures/clients', nom: 'factures-clients', handoff: 'activite-clients', attendre: 'text=Facturé en' },
   /* La rédaction, avec son aperçu vivant : elle s'apparie à

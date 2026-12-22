@@ -74,12 +74,29 @@ function rendre(stockage = stockageMemoireJustificatifs(), onRevoir?: (n: string
 
 const recettes = (): readonly Recette[] => useFaits.getState().faits.recettes;
 
-/** La ligne d'un mois, par son nom. */
-const ligne = async (nom: string): Promise<HTMLElement> =>
-  (await screen.findByText(nom, { selector: 'span' })).closest('li') as HTMLElement;
+/** Le texte d'un élément, les espaces insécables du format français ramenés à des espaces. */
+const texte = (e: Element): string => (e.textContent ?? '').replace(/[\u202f\u00a0]/gu, ' ');
+
+/** Les mois qu'il reste à facturer, par le nom de leur bouton. */
+const aFacturer = () => screen.queryAllByRole('button', { name: /^Émise : / }).map((b) => b.getAttribute('aria-label') ?? '');
+
+/** La rangée de la facture d'un numéro, dans la liste, détail ouvert. */
+const rangee = async (numero: string): Promise<HTMLElement> => {
+  await screen.findByRole('heading', { name: 'Factures émises' });
+  ouvrirLesDetails();
+  return (await screen.findByRole('button', { name: `Masquer le détail de la facture ${numero}` })).closest('li') as HTMLElement;
+};
+
+/** Déplie les mois à facturer : trois seulement se montrent d'abord. */
+const tousLesMois = async () => {
+  await screen.findAllByRole('button', { name: /^Émise : / });
+  const voir = screen.queryByRole('button', { name: /^Voir les \d+ mois à facturer/ });
+  if (voir !== null) fireEvent.click(voir);
+};
 
 /** Ouvre « Émise » sur la ligne de juillet et rend le volet. */
 async function emettreJuillet(utilisateur = userEvent.setup()) {
+  await tousLesMois();
   await utilisateur.click(await screen.findByRole('button', { name: 'Émise : Mission A — juillet 2026, Client France' }));
   return screen.findByRole('dialog', { name: 'Facture émise' });
 }
@@ -95,14 +112,16 @@ describe('avec un autre logiciel, la liste est celle des lignes', () => {
     semer();
     rendre();
 
-    expect(await screen.findByRole('heading', { name: /^Factures/ })).toBeTruthy();
-    expect(screen.getAllByRole('button', { name: /^Émise : / })).toHaveLength(7);
-    const juillet = await ligne('Mission A — juillet 2026');
-    expect(within(juillet).getByText('À émettre')).toBeTruthy();
-    expect(screen.queryByRole('heading', { name: /Les mois en attente/ })).toBeNull();
+    expect(await screen.findByRole('heading', { name: /^À facturer/ })).toBeTruthy();
+    // Trois mois d'abord, les autres au toucher : sept lignes repoussaient la liste.
+    await screen.findAllByRole('button', { name: /^Émise : / });
+    expect(aFacturer()).toHaveLength(3);
+    await tousLesMois();
+    expect(aFacturer()).toHaveLength(7);
+    expect(aFacturer()).toContain('Émise : Mission A — juillet 2026, Client France');
     expect(screen.queryByRole('button', { name: 'Enregistrer une facture' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Émettre cette facture' })).toBeNull();
-    expect(screen.queryByRole('link', { name: /Rédiger cette facture/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Émettre' })).toBeNull();
+    expect(screen.queryByRole('link', { name: /^Rédiger/ })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Nouvelle facture' })).toBeNull();
   });
 
@@ -147,26 +166,26 @@ describe('avec un autre logiciel, la liste est celle des lignes', () => {
       .toMatchObject({ valeur: 'F-2026-0043' });
     await screen.findByText(/aucun numéro de FREEL n’a été pris/);
 
-    const juillet = await ligne('Mission A — juillet 2026');
-    expect(within(juillet).getByText('Facture F-2026-0042')).toBeTruthy();
-    expect(within(juillet).queryByRole('button', { name: /^Émise : / })).toBeNull();
+    // Le lien avec la mission est écrit, et plus seulement deviné par le nom.
+    expect(recettes()[0]?.missionIds).toEqual(['m1']);
+    const juillet = await rangee('F-2026-0042');
+    expect(texte(juillet)).toMatch(/^juil\.juillet 2026Mission A/);
     // Envoyée : le règlement est l'action visible ; la pièce est dans le détail.
-    expect(within(juillet).getByRole('button', { name: 'Encaissée le…' })).toBeTruthy();
-    fireEvent.click(within(juillet).getByRole('button', { name: /^Voir les autres gestes/ }));
+    expect(within(juillet).getByRole('button', { name: 'Noter le paiement' })).toBeTruthy();
     expect(within(juillet).getByRole('button', { name: 'Joindre le PDF' })).toBeTruthy();
-    expect(within(juillet).getByRole('button', { name: 'Corriger' })).toBeTruthy();
+    expect(within(juillet).getByRole('button', { name: 'Corriger la facture' })).toBeTruthy();
     // Elle entre au reste à rentrer comme une facture de FREEL : c'est tout
     // l'intérêt de l'enregistrer.
-    const tuile = screen.getByText('À encaisser (HT)').closest('div') as HTMLElement;
-    expect((tuile.textContent ?? '').replace(/[  ]/gu, ' ')).toContain('11 000 €');
-    expect(screen.getAllByRole('button', { name: /^Émise : / })).toHaveLength(6);
+    expect(texte(screen.getByRole('region', { name: 'Tu attends le paiement' }))).toMatch(/1 facture, rien en retard11 000 €/);
+    await tousLesMois();
+    expect(aFacturer()).toHaveLength(6);
   });
 
   /* Une seconde facture ne naît jamais par défaut : le geste la nomme, le volet dit ce qu'elle ajoute. */
   it('une facture complémentaire se demande, et le volet dit qu’elle s’ajoute à la première', async () => {
     semer([facture({ id: 'r1', numero: 'F-2026-0042', emisePar: 'externe', moisFacture: mois('2026-07'), emiseLe: dateISO('2026-08-03') })]);
     rendre();
-    const juillet = await ligne('Mission A — juillet 2026');
+    const juillet = await rangee('F-2026-0042');
     await userEvent.click(within(juillet).getByRole('button', { name: 'Ajouter une facture complémentaire pour ce mois' }));
     const volet = await screen.findByRole('dialog', { name: 'Facture complémentaire' });
     expect(await within(volet).findByText(/déjà couvert par F-2026-0042/)).toBeTruthy();
@@ -216,16 +235,16 @@ describe('les factures déjà au livre, sur leurs lignes', () => {
       echeanceLe: dateISO('2026-07-31'), encaisseeLe: dateISO('2026-07-20'), modeReglement: 'virement', montant: euros(11_000)
     })], 'externe', VIA_INTERMEDIAIRE);
     rendre();
-    const juillet = await ligne('Mission A — juillet 2026');
-    // La ligne et sa facture le disent toutes deux : la ligne lit son statut sur elle.
-    expect(within(juillet).getAllByText('Encaissée')).toHaveLength(2);
-    expect(within(juillet).queryByText('À émettre')).toBeNull();
-    expect(within(juillet).getByText('Facture 2026-07-31-000007')).toBeTruthy();
-    expect(within(juillet).getByText('au nom de Client Final Démo')).toBeTruthy();
-    expect(within(juillet).getByText('chez Client Final Démo')).toBeTruthy();
+    const juillet = await rangee('2026-07-31-000007');
+    expect(juillet.closest('section')?.getAttribute('aria-label')).toBe('C’est réglé');
+    await tousLesMois();
+    expect(aFacturer().some((n) => n.includes('juillet'))).toBe(false);
+    // Elle porte le nom du client final ; qui la paie se dit au détail.
+    expect(texte(juillet)).toMatch(/Mission A, Client Final Démo/);
+    expect(within(juillet).getByText('Payée par').parentElement?.textContent).toMatch(/Intermédiaire Démo/);
 
     const utilisateur = userEvent.setup();
-    await utilisateur.click(within(juillet).getByRole('button', { name: 'Corriger' }));
+    await utilisateur.click(within(juillet).getByRole('button', { name: 'Corriger la facture' }));
     const volet = await screen.findByRole('dialog', { name: 'Corriger la facture' });
     const numero = await within(volet).findByLabelText('Numéro de la facture');
     await utilisateur.clear(numero);
@@ -239,15 +258,17 @@ describe('les factures déjà au livre, sur leurs lignes', () => {
     await waitFor(() => expect(recettes()[0]).toMatchObject({
       numero: 'F-2026-0031', clientNom: 'Intermédiaire Démo', moisFacture: '2026-07', emisePar: 'externe'
     }));
-    expect(await screen.findByText('Facture F-2026-0031')).toBeTruthy();
+    // Au nom du payeur désormais, elle dit chez qui le travail est fait.
+    const corrigee = await rangee('F-2026-0031');
+    expect(within(corrigee).getByText('Chez').parentElement?.textContent).toMatch(/Client Final Démo/);
   });
 
   /* Un numéro de la suite de FREEL est imprimé sur un document reçu : « Corriger » ne s'offre pas. */
   it('une facture de la suite de FREEL ne propose pas « Corriger », mais « Revoir la facture »', async () => {
     semer([facture({ id: 'r1', numero: '2026-007', emiseLe: dateISO('2026-07-31') })]);
     rendre(stockageMemoireJustificatifs(), () => undefined);
-    const juillet = await ligne('Mission A — juillet 2026');
-    expect(within(juillet).queryByRole('button', { name: 'Corriger' })).toBeNull();
+    const juillet = await rangee('2026-007');
+    expect(within(juillet).queryByRole('button', { name: 'Corriger la facture' })).toBeNull();
     expect(within(juillet).getByRole('button', { name: 'Revoir la facture' })).toBeTruthy();
   });
 
@@ -263,8 +284,8 @@ describe('les factures déjà au livre, sur leurs lignes', () => {
     ]);
     rendre(stockageMemoireJustificatifs(), () => undefined);
     expect(await screen.findAllByRole('button', { name: 'Revoir la facture' })).toHaveLength(1);
-    const mai = await ligne('Mission A — mai 2026');
-    expect(within(mai).getByText('émise dans ton logiciel')).toBeTruthy();
+    const mai = await rangee('F-2026-0042');
+    expect(within(mai).getByText('émis dans ton logiciel')).toBeTruthy();
     expect(within(mai).queryByRole('button', { name: 'Revoir la facture' })).toBeNull();
   });
 
@@ -272,9 +293,9 @@ describe('les factures déjà au livre, sur leurs lignes', () => {
   it('une facture qu’aucune ligne ne reconnaît se montre « Sans mission », et se corrige', async () => {
     semer([facture({ id: 'r1', clientNom: 'Client Inconnu Démo', numero: 'F-2026-0050', emisePar: 'externe', emiseLe: dateISO('2026-07-31') })]);
     rendre();
-    const carte = (await screen.findByRole('heading', { name: /^Sans mission/ })).closest('section') as HTMLElement;
-    expect(within(carte).getByText('F-2026-0050')).toBeTruthy();
-    expect(within(carte).getByRole('button', { name: 'Corriger' })).toBeTruthy();
+    const seule = await rangee('F-2026-0050');
+    expect(within(seule).getByText('Mission').parentElement?.textContent).toMatch(/aucune ne la reconnaît/);
+    expect(within(seule).getByRole('button', { name: 'Corriger la facture' })).toBeTruthy();
   });
 
   /*
@@ -285,17 +306,15 @@ describe('les factures déjà au livre, sur leurs lignes', () => {
   it('rattache à son mois une facture déjà au livre qui ne le disait pas', async () => {
     semer([facture({ id: 'r1', numero: '2026-007', emiseLe: dateISO('2026-08-03') })]);
     rendre();
+    await tousLesMois();
     await userEvent.click(await screen.findByRole('button', { name: 'C’est la 2026-007, émise le 3 août 2026' }));
 
     expect(recettes()[0]?.moisFacture).toBe('2026-07');
-    await waitFor(() => expect(screen.queryByRole('button', { name: 'Émise : Mission A — juillet 2026, Client France' })).toBeNull());
+    await waitFor(() => expect(aFacturer().some((n) => n.includes('juillet'))).toBe(false));
   });
 });
 
 describe('l’écart entre la facture et le planning', () => {
-  /** Le texte d'un élément, les espaces insécables du format français ramenés à des espaces. */
-  const texte = (e: Element): string => (e.textContent ?? '').replace(/[  ]/gu, ' ');
-
   /* Juillet compte 22 journées à 500 € ; la facture en a recopié 23. */
   const recopieeAvecUneJourneeDeTrop = (p: Partial<Recette> = {}) => facture({
     id: 'r1', numero: 'F-2026-0042', emisePar: 'externe', moisFacture: mois('2026-07'),
@@ -304,26 +323,26 @@ describe('l’écart entre la facture et le planning', () => {
 
   /*
    * LE CAS DU 29/11, À L'ÉCRAN. L'écart d'une journée ne se voyait qu'en
-   * comparant deux nombres à l'œil. La ligne le dit — en ambre, d'un signe et
-   * d'un mot —, avec les deux montants, l'écart et son équivalent en jours.
+   * comparant deux nombres à l'œil. La ligne le dit en mots, avec
+   * l'équivalent en jours ; les deux montants sont au détail.
    */
   it('une ligne couverte qui s’écarte du planning le dit, avec ses deux montants et l’écart en jours', async () => {
     semer([recopieeAvecUneJourneeDeTrop()]);
     rendre();
-    const juillet = await ligne('Mission A — juillet 2026');
-    const signal = within(juillet).getByText('Écart avec le planning').closest('p') as HTMLElement;
-    expect(texte(signal)).toContain('facture 11 500 € · planning 11 000 € — +500 €, soit 1 j');
-    expect(within(signal).getByText('▲')).toBeTruthy();
-    expect(juillet.className).toMatch(/ligneEcart/);
+    const juillet = await rangee('F-2026-0042');
+    expect(texte(juillet)).toContain('500 € de plus que le planning, soit 1 j');
+    expect(texte(juillet)).toContain('11 500 € hors taxes');
+    expect(texte(within(juillet).getByText('Au planning').parentElement as HTMLElement)).toBe('Au planning 11 000 €, 22 j');
+    // Avec les soucis, comptée comme telle, et non dans l'attente.
+    expect(texte(screen.getByRole('region', { name: 'Un souci' }))).toMatch(/1 facture différente du planning11 500 €/);
   });
 
   /* Une ligne juste ne dit rien : un signal sur chaque ligne n'en serait plus un. */
   it('une ligne dont la facture dit le planning ne porte aucun signal', async () => {
     semer([recopieeAvecUneJourneeDeTrop({ montant: euros(11_000) })]);
     rendre();
-    const juillet = await ligne('Mission A — juillet 2026');
-    expect(within(juillet).queryByText('Écart avec le planning')).toBeNull();
-    expect(screen.queryByRole('button', { name: /^Écarts/ })).toBeNull();
+    expect(texte(await rangee('F-2026-0042'))).not.toMatch(/que le planning/);
+    expect(screen.queryByRole('region', { name: 'Un souci' })).toBeNull();
   });
 
   /*
@@ -334,7 +353,7 @@ describe('l’écart entre la facture et le planning', () => {
   it('propose de voir le planning du mois, ou de corriger la facture — rien d’autre', async () => {
     semer([recopieeAvecUneJourneeDeTrop()]);
     rendre();
-    const juillet = await ligne('Mission A — juillet 2026');
+    const juillet = await rangee('F-2026-0042');
     const lien = within(juillet).getByRole('link', { name: 'Voir le planning de juillet 2026' });
     expect(lien.getAttribute('href')).toBe('#/activite/planning-2026-07');
     expect(within(juillet).getByRole('button', { name: 'Corriger la facture' })).toBeTruthy();
@@ -350,7 +369,7 @@ describe('l’écart entre la facture et le planning', () => {
     semer([recopieeAvecUneJourneeDeTrop()]);
     rendre();
     const utilisateur = userEvent.setup();
-    const juillet = await ligne('Mission A — juillet 2026');
+    const juillet = await rangee('F-2026-0042');
     await utilisateur.click(within(juillet).getByRole('button', { name: 'Corriger la facture' }));
     const volet = await screen.findByRole('dialog', { name: 'Corriger la facture' });
     expect(await within(volet).findByText(/une facture réellement\s+fausse se corrige là-bas, par un avoir/)).toBeTruthy();
@@ -362,7 +381,7 @@ describe('l’écart entre la facture et le planning', () => {
     await utilisateur.click(within(volet).getByRole('button', { name: 'Enregistrer la correction' }));
 
     await waitFor(() => expect(recettes()[0]).toMatchObject({ montant: 11_000, tvaCollectee: 0 }));
-    await waitFor(() => expect(within(juillet).queryByText('Écart avec le planning')).toBeNull());
+    await waitFor(() => expect(document.body.textContent).not.toMatch(/que le planning/));
   });
 
   /*
@@ -377,7 +396,7 @@ describe('l’écart entre la facture et le planning', () => {
     }));
     rendre();
     const utilisateur = userEvent.setup();
-    await utilisateur.click(within(await ligne('Mission A — juillet 2026')).getByRole('button', { name: 'Corriger la facture' }));
+    await utilisateur.click(within(await rangee('F-2026-0042')).getByRole('button', { name: 'Corriger la facture' }));
     const volet = await screen.findByRole('dialog', { name: 'Corriger la facture' });
     expect((await within(volet).findByLabelText('TVA') as HTMLSelectElement).value).toBe('0.2');
     const champ = within(volet).getByLabelText('Montant HT');
@@ -392,48 +411,35 @@ describe('l’écart entre la facture et le planning', () => {
   it('n’offre pas de corriger le montant d’une facture encaissée, et dit le chemin de l’avoir', async () => {
     semer([recopieeAvecUneJourneeDeTrop({ encaisseeLe: dateISO('2026-08-10'), modeReglement: 'virement' })]);
     rendre();
-    const juillet = await ligne('Mission A — juillet 2026');
+    const juillet = await rangee('F-2026-0042');
     await userEvent.click(within(juillet).getByRole('button', { name: 'Corriger la facture' }));
     const volet = await screen.findByRole('dialog', { name: 'Corriger la facture' });
     expect(await within(volet).findByText(/son montant ne se corrige plus ici/)).toBeTruthy();
     expect(within(volet).queryByLabelText('Montant HT')).toBeNull();
   });
 
-  /* La pastille ne paraît qu'avec un écart, et ne retient que les lignes qui en portent un. */
-  it('la pastille « Écarts » compte les lignes qui s’écartent, et les filtre', async () => {
+  /* Le mois juste reste à sa place : seul celui qui s'écarte est un souci. */
+  it('compte les factures qui s’écartent, et elles seules, parmi les soucis', async () => {
     semer([
-      recopieeAvecUneJourneeDeTrop(),
-      facture({ id: 'r2', numero: 'F-2026-0035', emisePar: 'externe', moisFacture: mois('2026-06'), emiseLe: dateISO('2026-07-01'), montant: euros(11_000) })
+      recopieeAvecUneJourneeDeTrop({ envoyeeLe: dateISO('2026-08-03') }),
+      facture({ id: 'r2', numero: 'F-2026-0035', emisePar: 'externe', moisFacture: mois('2026-06'),
+        emiseLe: dateISO('2026-08-01'), envoyeeLe: dateISO('2026-08-01'), montant: euros(11_000) })
     ]);
     rendre();
-    const pastille = await screen.findByRole('button', { name: /^Écarts/ });
-    expect(texte(pastille)).toBe('Écarts1');
-    await userEvent.click(pastille);
-    expect(screen.getAllByText('Écart avec le planning')).toHaveLength(1);
-    expect(screen.queryByText('Mission A — juin 2026', { selector: 'span' })).toBeNull();
-    expect(await ligne('Mission A — juillet 2026')).toBeTruthy();
+    await rangee('F-2026-0042');
+    const region = (n: string) => within(screen.getByRole('region', { name: n }));
+    expect(region('Un souci').getAllByRole('listitem')).toHaveLength(1);
+    expect(region('Tu attends le paiement').getAllByRole('listitem')).toHaveLength(1);
   });
 });
 
-/*
- * Le filtre « À encaisser » des lignes compte le même ensemble que la tuile
- * « À encaisser (HT) » au-dessus : retards compris. Il les excluait, et une
- * ligne en retard — la plus urgente à encaisser — sortait du filtre qui la
- * nomme.
- */
-describe('le filtre « À encaisser » des lignes', () => {
-  it('garde la ligne en retard avec les lignes envoyées', async () => {
-    semer([
-      facture({ id: 'r-mai', numero: 'F-2026-0020', emisePar: 'externe', moisFacture: mois('2026-05'),
-        emiseLe: dateISO('2026-06-01'), envoyeeLe: dateISO('2026-06-01'), echeanceLe: dateISO('2026-07-01'), montant: euros(10_500) }),
-      facture({ id: 'r-juil', numero: 'F-2026-0042', emisePar: 'externe', moisFacture: mois('2026-07'),
-        emiseLe: dateISO('2026-08-03'), envoyeeLe: dateISO('2026-08-03'), echeanceLe: dateISO('2026-09-02'), montant: euros(11_000) })
-    ]);
-    rendre();
-    await userEvent.click(await screen.findByRole('button', { name: /^À encaisser/ }));
-    expect(await ligne('Mission A — mai 2026')).toBeTruthy();
-    expect(await ligne('Mission A — juillet 2026')).toBeTruthy();
-  });
+/* Un seul montant à la fois : un retard qui s'écarte aussi du planning reste un retard. */
+it('dit le retard avant l’écart, et compte la facture une seule fois', async () => {
+  semer([facture({ id: 'r-mai', numero: 'F-2026-0020', emisePar: 'externe', moisFacture: mois('2026-05'),
+    emiseLe: dateISO('2026-06-01'), envoyeeLe: dateISO('2026-06-01'), echeanceLe: dateISO('2026-07-01'), montant: euros(1000) })]);
+  rendre();
+  expect(texte(await rangee('F-2026-0020'))).toMatch(/43 jours de retard/);
+  expect(texte(screen.getByRole('region', { name: 'Un souci' }))).toMatch(/1 en retard, 1 000 €1 différente du planning1 000 €/);
 });
 
 /* Avec FREEL, rien ne change : le brouillon du mois propose d'émettre. */
@@ -441,7 +447,7 @@ describe('avec FREEL', () => {
   it('le brouillon du mois reste, sans lignes', () => {
     semer([], 'freel');
     rendre();
-    expect(screen.getByRole('heading', { name: /La facture de août 2026/ })).toBeTruthy();
+    expect(screen.getByLabelText('Mois facturé').textContent).toMatch(/août 2026/i);
     expect(screen.queryByRole('button', { name: /^Émise : / })).toBeNull();
     expect(screen.getByRole('button', { name: 'Nouvelle facture' })).toBeTruthy();
   });
