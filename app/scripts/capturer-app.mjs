@@ -274,9 +274,19 @@ const VUES = [
      refermait — à 390 px, la vue n'était jamais prise (vu au lot 74, déjà vrai
      au lot 73). */
   { hash: '#/pilote/encaissements', nom: 'pilote-encaissements', handoff: 'pilote-encaissements', attendre: 'text=Reste à encaisser' },
-  /* La Trésorerie se compare à `direction/tresorerie.html` (lot 49). Ses
-     cartes arrivent à la demande : on attend la dernière, les seuils. */
-  { hash: '#/tresorerie', nom: 'tresorerie', handoff: 'argent-tresorerie', attendre: 'h2:has-text("Tes seuils de l’année")' },
+  /* La Trésorerie se compare à `direction/tresorerie-versement.html`
+     (lot 90). Son contenu arrive à la demande : on attend la dernière carte. */
+  { hash: '#/tresorerie', nom: 'tresorerie', handoff: 'argent-tresorerie', scene: 'pilote', recharger: true, attendre: 'text=Mois par mois' },
+  ...[['a-qui', 'à qui est cet argent'], ['part-a-toi', 'À toi'], ['part-impot', 'Impôt'], ['part-urssaf', 'URSSAF'], ['part-tva', 'TVA'], ['part-cfe', 'CFE'],
+    ['mouvements', LARGEUR < 761 ? 'Mouvements' : 'Tous les mouvements'], ...(LARGEUR < 761 ? [['questions', 'question'], ['mois-par-mois', 'Mois par mois']] : [['mois', 'Point le plus bas']])
+  ].map(([nom, bouton]) => ({
+    hash: '#/tresorerie', nom: `tresorerie-${nom}`, scene: 'pilote', recharger: true, cadre: true,
+    clics: [`button[aria-haspopup="dialog"]:has-text("${bouton}")`], apres: '[role="dialog"]'
+  })),
+  ...(LARGEUR < 761 ? [] : [{ hash: '#/tresorerie', nom: 'tresorerie-annee-suivante', scene: 'pilote', recharger: true,
+    clics: ['button[aria-label="Année suivante"]', 'summary:has-text("Et si")'], apres: 'button[aria-label="Finir un mois plus tôt"]' }]),
+  ...(LARGEUR < 761 ? [{ hash: '#/tresorerie', nom: 'tresorerie-mois', scene: 'pilote', recharger: true, cadre: true,
+    clics: ['button[aria-haspopup="dialog"]:has-text("Mois par mois")', '[role="dialog"] button:has-text("Point le plus bas")'], apres: 'text=jour après jour' }] : []),
   /* Le relevé n'avait pas de capture : un écran que rien ne photographie ne
      se compare à rien, et c'est sur lui que le lot 28 a posé « ignorée ». Il
      vit sous la Trésorerie depuis le lot 51, en plan de travail. */
@@ -292,7 +302,8 @@ const VUES = [
      le ticket d'un repas, et les règles dans Réglages. */
   { hash: '#/tresorerie/releve', nom: 'tresorerie-releve-classement', scene: 'classement', attendre: 'text=classées seules', hauteurAuTelephone: 2600 },
   { hash: '#/tresorerie/releve', nom: 'tresorerie-releve-autre-chose', scene: 'classement', recharger: true,
-    avantDOuvrir: 'button:has-text("Autre chose")', ouvrir: ['Autre chose'], attendre: 'button:has-text("Ignorer")', hauteurAuTelephone: 2600 },
+    // Dans le volet : la page derrière pose les mêmes questions, et son bouton est masqué.
+    clics: ['[role="dialog"] button:has-text("Autre chose")'], apres: '[role="dialog"] button:has-text("Ignorer")', hauteurAuTelephone: 2600 },
   { hash: '#/achats/repas:mv-repas-11', nom: 'achats-repas', scene: 'classement', recharger: true, attendre: 'text=ton nom et ton adresse', hauteurAuTelephone: 1500 },
   { hash: '#/reglages/reserve', nom: 'reglages-regles', scene: 'classement', recharger: true, attendre: 'text=Tes règles de classement', hauteurAuTelephone: 2000 },
   { hash: '#/tresorerie/releve', nom: 'tresorerie-releve-retirer', avantDOuvrir: '[role="dialog"] h2:has-text("Tes comptes")',

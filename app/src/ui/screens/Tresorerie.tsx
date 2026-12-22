@@ -1,52 +1,46 @@
 import { Suspense, useEffect, useState } from 'react';
 import { adresseCourante, composantALaDemande, sousRouteSiEcran } from '../composantALaDemande';
 import { useFaits } from '../../state/store';
-import { estATraiter, lignesQuiAttendent } from '../../domain/calculs/banque.etat';
-import type { DateISO } from '../../domain/types';
 import { Greet } from '../components/Greet';
 import { Sheet } from '../components/Sheet';
-import { dateDuJour } from '../../state/selecteurs';
-import { jourEtMoisLong } from './Activite.missions.titre';
 import { useRoute } from '../useRoute';
+import { useTelephone } from '../useTelephone';
+import { sousTitre } from './Pilote';
+import pl from './Pilote.module.css';
+import t from './Tresorerie.page.module.css';
 import tr from './Tresorerie.module.css';
 
 /**
- * La vue « douze mois à venir » : la cascade du solde, ce qui est dû, le
- * versement tenable et sa courbe, ce qui entre et ce qui sort, les seuils.
- * Différée : c'est elle qui porte le calcul et les graphes, et l'écran le plus
- * lourd du projet tenait à 37,48 Ko sur 40 avant d'être redessiné (lot 49).
+ * Tout le contenu, différé : il porte la projection et les graphes, et l'écran
+ * le plus lourd du projet tenait déjà à 37,48 Ko sur 40.
  */
-const DouzeMois = composantALaDemande(() => import('./Tresorerie.douze').then((m) => m.DouzeMois), true);
+const Corps = composantALaDemande(() => import('./Tresorerie.corps').then((m) => m.CorpsDeLaTresorerie), true);
 
 /**
  * Le relevé bancaire et son rapprochement : on importe un relevé une fois par
  * mois, consulter sa trésorerie n'a pas à en payer le téléchargement.
  */
 const Releve = composantALaDemande(() => import('./Releve').then((m) => m.Releve), false);
-const MouvementsDuCompte = composantALaDemande(() => import('../components/MouvementsDuCompte').then((m) => m.MouvementsDuCompte), false);
 
 /**
- * Écran Trésorerie — « combien j'ai là, pour de vrai, et combien je peux me
- * verser » (lot 51, décision 1), redessiné d'après `direction/tresorerie.html`
- * (lot 49).
+ * Écran Trésorerie — « combien il y a sur mon compte, à qui, et jusqu'à quand »
+ * (lot 90, décision 46), d'après `direction/tresorerie-versement.html`.
  *
  * ─────────────────────────────────────────────────────────────────────────
- * L'INSTANT T, ET RIEN D'AUTRE
+ * LE COMPTE, ET RIEN QUE LE COMPTE
  * ─────────────────────────────────────────────────────────────────────────
  *
- * La question de l'écran porte sur ce qui VIENT : de quoi tiendra le compte
- * en mai prochain. Une année civile coupait la projection au 31 décembre —
- * en novembre, elle ne voyait plus qu'un mois. La vue Année, qui relisait le
- * passé, a déménagé dans l'Analyse au lot 52 quater (« le pilote me donne une
- * image à l'instant t […] dans l'analyse je dois pouvoir gérer les périodes »,
- * 6/12) : l'écran n'a plus de commande de période.
+ * L'écran redisait le disponible et le versable du Pilote, l'échéancier
+ * d'Obligations et le net de l'Analyse. Il garde ce que nul autre ne montre :
+ * de quoi le solde est fait à l'instant, ce que le relevé demande, et le solde
+ * de fin de mois, année par année, passé puis prévu.
  */
 export function Tresorerie() {
-  const faits = useFaits((e) => e.faits);
   const { ecran, sousRoute, naviguerVers } = useRoute();
   const routeIci = ecran.id === 'tresorerie' ? sousRoute : '';
   const [releveOuvert, setReleveOuvert] = useState(() => routeIci === 'releve');
-  const [compteOuvert, setCompteOuvert] = useState(false);
+  const telephone = useTelephone();
+  const importer = (): void => setReleveOuvert(true);
   /* `#/tresorerie/releve` est un GESTE — l'action rapide « Importer un
      relevé », le pointage d'un versement : il ouvre le relevé, puis l'adresse
      redevient celle de l'écran. Fermer puis recharger ne doit pas le rouvrir. */
@@ -62,57 +56,22 @@ export function Tresorerie() {
   useEffect(() => {
     if (routeIci === 'annee') naviguerVers('activite', 'analyse');
   }, [routeIci, naviguerVers]);
-  const operations = faits.mouvementsBancaires.length;
-  const enAttente = faits.mouvementsBancaires.filter(estATraiter).length;
-  const dernierReleve = faits.mouvementsBancaires.reduce<DateISO | null>(
-    (d, m) => (d === null || m.date > d ? m.date : d), null
-  );
 
   return (
     <>
       <Greet
-        titre="Ton solde n’est pas tout à toi."
-        aide="Ce que tu as, ce que tu dois, ce que tu peux te verser — aujourd’hui et sur douze mois."
+        titre="Ton compte, et la suite."
+        sousTitre={sousTitre()}
+        /* Au téléphone, « + Nouveau » le propose déjà, et la rangée poussait la page au-delà d'un écran. */
+        {...(telephone ? {} : { actions: <button type="button" className={t.bouton} onClick={importer}>Importer un relevé</button> })}
       />
 
       <div className={tr.page}>
         <PartGardeeRetiree />
-        <Suspense fallback={<p role="status" className={tr.vide}>Chargement…</p>}>
-          <DouzeMois />
+        <Suspense fallback={<div className={pl.attente} role="status" aria-label="Chargement de la Trésorerie" />}>
+          <Corps onImporter={importer} />
         </Suspense>
-
-        {/* La banque, en bas, comme la maquette : où en est le relevé, et la
-            porte pour l'ouvrir. Le nombre de lignes en attente se lit sans
-            démasquer : ce n'est pas un montant. */}
-        <section className={`${tr.carte} ${tr.banque}`} aria-labelledby="titre-banque">
-          <div className={tr.qui}>
-            <span className={tr.avatar} aria-hidden="true">B</span>
-            <div>
-              <h2 id="titre-banque" className={tr.titreCarte}>Banque</h2>
-              <small>
-                {operations === 0 || dernierReleve === null
-                  ? 'Aucun relevé importé : ton solde reste celui que tu as saisi.'
-                  : `Relevé du ${jourEtMoisLong(dernierReleve, dateDuJour())} · ${operations} opération${operations > 1 ? 's' : ''}`
-                    + (enAttente === 0 ? ', toutes traitées.' : ` · ${lignesQuiAttendent(enAttente)}`)}
-              </small>
-            </div>
-          </div>
-          <div className={tr.gestesBanque}>
-            <button type="button" className={tr.bouton} onClick={() => setCompteOuvert(true)}>
-              Mouvements du compte
-            </button>
-            <button type="button" className={tr.bouton} onClick={() => setReleveOuvert(true)}>
-              {operations === 0 ? 'Importer un relevé' : 'Ouvrir le relevé'}
-            </button>
-          </div>
-        </section>
       </div>
-
-      {compteOuvert && (
-        <Suspense fallback={null}>
-          <MouvementsDuCompte ouvert onFermer={() => setCompteOuvert(false)} />
-        </Suspense>
-      )}
 
       {/* Un plan de travail et non un tiroir : on y tranche opération par
           opération, et la liste des candidats a besoin de la largeur. */}

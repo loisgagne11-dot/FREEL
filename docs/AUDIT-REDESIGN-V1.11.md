@@ -2313,3 +2313,14 @@ Captures Calme et Nuit, 1 440 et 390 px, relues ; scènes : compte trop bas, dé
 | Relevé | Les autres périodes proposées à côté de la probable | — |
 
 Captures Calme et Nuit, 1 440 et 390 px, relues ; scènes : trimestre déclaré, CA12, acompte, CFE.
+
+## 22/12 — Lot 90, la Trésorerie
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Trésorerie, bureau | Deux cartes : « Sur ton compte » (solde, anneau, questions et lignes rapprochées) et « Mois par mois » (douze barres par année, détail, réglages, « Et si ? ») | `tresorerie-versement.html` (validée le 22/12) ; écarts : « Importer un relevé » est à droite du titre, sous la barre du haut commune ; les libellés du relevé sont ceux de la banque |
+| Trésorerie, 390 px | Un écran : le compte, puis le graphe en petit qui ouvre la vue entière | idem |
+| Trésorerie › volets | Le solde, chaque part, les questions, tous les mouvements par année, un mois à venir avec sa courbe au jour | idem ; écart : les prélèvements d'impôt sont un par ligne, avec leur date |
+| Obligations › dossier de TVA | Une phrase de plus : depuis quand la TVA est due, et pourquoi | — |
+
+Captures Calme et Nuit, 1 440 et 390 px, relues.

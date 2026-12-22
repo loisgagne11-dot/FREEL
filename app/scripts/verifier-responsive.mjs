@@ -56,9 +56,8 @@ const ECRANS = [
   // l'attendre on mesurait le « Chargement… » du planning.
   { hash: '#/activite/missions', nom: 'activite-missions', attendre: 'h2:has-text("Toutes les missions")' },
   { hash: '#/factures', nom: 'factures' },
-  // La Trésorerie redessinée (lot 49) : ses cartes arrivent à la demande, la
-  // dernière est celle des seuils.
-  { hash: '#/tresorerie', nom: 'tresorerie', attendre: 'h2:has-text("Tes seuils de l’année")' },
+  // La Trésorerie (lot 90) : ses deux cartes arrivent à la demande.
+  { hash: '#/tresorerie', nom: 'tresorerie', attendre: 'text=Mois par mois' },
   { hash: '#/obligations', nom: 'obligations' },
   { hash: '#/achats', nom: 'achats' },
   { hash: '#/simulateurs', nom: 'simulateurs' },

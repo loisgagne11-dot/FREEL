@@ -1,0 +1,671 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction visuelle — Trésorerie, ton compte et la suite</title>
+<!-- Maquette, pas l'application : les polices viennent d'un CDN pour que le
+     fichier s'ouvre seul. Validée par le propriétaire le 22/12, codée au lot 90.
+     Jeu d'essai au 30 novembre 2026, nombres calculés avec les fonctions de
+     l'application (tresorerieDouzeMois, faitsDuScenario) ; les 600 € d'impôt du
+     virement de novembre sont inventés, comme sur la planche du Pilote, et la
+     mission « Société Exemple », ajoutée pour montrer un prospect. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="./calme.css">
+<style>
+body { margin: 0; }
+.pi-planche { display: block; width: 1464px; padding: 32px; }
+.an3-bl { margin-bottom: 48px; }
+.an3-num { margin: 0 0 4px; font-size: 21px; font-weight: 700; letter-spacing: -0.015em; }
+.an3-bl > .e-hint { margin-bottom: 16px; }
+.pi-planche figure { margin: 0; }
+.pi-planche figcaption { margin-top: 10px; font-size: 13.5px; color: var(--muted); }
+.pi-bureau, .pi-tel { border: 1px solid var(--line); border-radius: 26px; overflow: hidden; }
+.pi-bureau { width: 1400px; }
+.pi-tel { width: 390px; }
+.pi-tel h1 { font-size: 22px; letter-spacing: -0.015em; }
+.pi-planche h2 { margin: 0; }
+.e-card h2:not(.e-lab) { font-size: 16.5px; font-weight: 650; letter-spacing: -0.01em; }
+.e-card h2.e-lab { font-weight: 500; }
+.pi-r { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+.pi-r > .e-card { display: flex; flex-direction: column; }
+.e-card .e-h { min-height: 32px; margin-bottom: 8px; }
+.pi-planche .fl { color: var(--muted-2); font-size: 18px; }
+.pi-planche em { font-style: normal; font-weight: 600; }
+.pi-planche .ok { color: var(--green); font-weight: 600; }
+.pi-planche .warn:not(.e-chip) { color: var(--amber); }
+.pi-planche .late:not(.e-chip) { color: var(--red); }
+
+/* Le « i », comme sur la planche de l'Analyse */
+.pi-ti { display: flex; flex-wrap: wrap; align-items: center; margin-bottom: 4px; }
+.pi-i { display: grid; place-items: center; width: 44px; height: 44px; margin: -10px 0 -10px -4px; padding: 0; border: 0; background: none; cursor: pointer; }
+.pi-i span { display: grid; place-items: center; width: 20px; height: 20px; border: 1.5px solid var(--muted-2); border-radius: 50%; font: 600 12px/1 "Hanken Grotesk", sans-serif; color: var(--muted); }
+.pi-ti.ouvert > .pi-i span { background: var(--text); border-color: var(--text); color: var(--card-a); }
+.pi-note { display: none; flex: 1 0 100%; margin: 10px 0 8px; padding: 12px 14px; border-radius: 12px; background: var(--tint-2); font-size: 14px; line-height: 1.5; color: var(--muted); }
+.pi-ti.ouvert > .pi-note { display: block; }
+.pi-note p + p { margin-top: 8px !important; }
+.pi-note b { color: var(--text); }
+
+/* La facture reçue */
+.pi-lien { display: block; border-radius: 12px; }
+.pi-lien:hover, .pi-porte:hover, .pi-trois a:hover { background: var(--tint-2); }
+.pi-sur { margin: 8px 0 14px !important; color: var(--muted); }
+.pi-prevu { color: var(--muted) !important; }
+.pi-prevu em { margin-right: 8px; font-size: .6em; font-weight: 500 !important; }
+.pi-leg { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 10px 0 8px; font-size: 13px; color: var(--muted); }
+.pi-leg span { display: inline-flex; align-items: center; gap: 7px; }
+.pi-go { width: 100%; margin-top: auto; border: 1.5px solid var(--green) !important; color: var(--green) !important; }
+.pi-etat { margin: 8px 0 12px !important; }
+.pi-eq { list-style: none; margin: 0 0 14px; padding: 0; font-size: 14.5px; }
+.pi-eq li { display: flex; justify-content: space-between; gap: 14px; padding: 9px 0; border-top: 1px solid var(--line); }
+.pi-eq li span:last-child { font-family: "JetBrains Mono", ui-monospace, monospace; white-space: nowrap; }
+.pi-eq li.t { font-weight: 700; border-top-color: var(--line-2); }
+
+/* À faire */
+.pi-af ul { list-style: none; margin: 0; padding: 0; flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-between; }
+.pi-af li { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; padding: 14px 0; border-top: 1px solid var(--line); }
+.pi-af .pi-ti { position: relative; margin: 0; padding-right: 104px; }
+.pi-af .n { font-weight: 600; }
+.pi-af .e-mini { position: absolute; right: 0; top: 0; min-height: 44px; }
+.pi-af .pi-et { flex: 1 0 100%; margin-top: 2px; font-size: 13.5px; color: var(--muted); }
+.pi-af .pi-note { margin-right: -104px; }
+
+/* Lignes à ouvrir */
+.pi-porte { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 0; border-top: 1px solid var(--line); }
+.pi-porte .n { flex: 1 1 auto; min-width: 0; font-weight: 500; line-height: 1.3; }
+.pi-porte small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--muted); }
+.pi-porte b { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 16px; font-weight: 600; white-space: nowrap; }
+.pi-pts { display: flex; gap: 4px; }
+.pi-pts i { width: 9px; height: 9px; border: 1.5px solid var(--muted-2); border-radius: 50%; }
+.pi-duo { display: flex; justify-content: space-between; margin: 6px 0 12px; }
+.pi-duo div:last-child { text-align: right; }
+.pi-duo span, .pi-trois a > span { display: block; font-size: 13.5px; color: var(--muted); }
+.pi-duo b, .pi-trois b { display: block; margin-top: 2px; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 26px; line-height: 1.2; font-weight: 600; letter-spacing: -.03em; white-space: nowrap; }
+.pi-planche b.v { color: var(--green); }
+.pi-sous { display: flex; justify-content: space-between; margin: 10px 0 14px !important; font-size: 13.5px; color: var(--muted); }
+
+.pi-sem { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 4px 0 18px; }
+.pi-sem .j { display: block; margin-bottom: 6px; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; color: var(--muted-2); }
+.pi-sem .now .j { color: var(--text); font-weight: 600; }
+.pi-sem i { display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 6px; border-radius: 12px; font-size: 13px; font-weight: 600; font-style: normal; line-height: 1.2; text-align: center; }
+.pi-sem .now i { outline: 2px solid var(--green); }
+.pi-sem + .pi-porte { margin-top: auto; }
+
+.pi-trois { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+.pi-trois a + a { padding-left: 32px; border-left: 1px solid var(--line); }
+.pi-trois small { display: block; margin-top: 6px; font-size: 13px; color: var(--muted); }
+.pi-trois .e-split { height: 8px; margin-top: 8px; }
+
+/* Téléphone */
+.pi-tel .pi-trois { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.pi-tel .pi-trois a { padding: 12px 0; border-top: 1px solid var(--line); }
+.pi-tel .pi-trois a + a { padding-left: 0; border-left: 0; }
+.pi-tel .pi-duo b, .pi-tel .pi-trois b { font-size: 23px; }
+
+/* Volets */
+.pi-vs { display: grid; grid-template-columns: repeat(2, 453px); gap: 20px; align-items: start; }
+.pi-volet { box-sizing: border-box; padding: 22px 26px; border: 1px solid var(--line-2); border-radius: 20px; background: var(--card-a); box-shadow: var(--sh-2); }
+.pi-volet.fixe { position: fixed; z-index: 2; top: 0; right: 0; bottom: 0; width: min(480px, 100vw); overflow: auto; border-radius: 0; box-shadow: -18px 0 40px rgba(0, 0, 0, .18); }
+.pi-volet h2 { font-size: 20px; line-height: 1.25; letter-spacing: -0.015em; }
+.pi-vh { display: flex; justify-content: space-between; gap: 12px; }
+.pi-vh > div { flex: 1 1 auto; }
+.pi-vh .pi-ti { margin-top: 6px; }
+.pi-x { flex: 0 0 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--line-2); border-radius: 50%; }
+.pi-volet .e-num { margin-bottom: 14px; }
+.e-num small { margin-left: 10px; font-family: "Hanken Grotesk", system-ui, sans-serif; font-size: 14px; font-weight: 500; letter-spacing: 0; color: var(--muted); }
+.pi-etats { display: grid; grid-template-columns: repeat(3, 420px); gap: 28px; align-items: start; }
+.pi-etats .e-big { font-size: 56px; }
+.pi-bg { width: 960px; }
+.pi-bg td { white-space: normal; }
+
+/* Téléphone : une ligne par sujet, le reste au clic */
+.pi-tels { display: flex; gap: 24px; align-items: flex-start; }
+.pi-tels .pi-tel { min-height: 844px; }
+.pi-tel .pi-heros { padding-bottom: 14px; }
+.pi-tel .pi-heros .e-big { margin-top: 2px; }
+.pi-tel .pi-sur { margin: 4px 0 12px !important; }
+.pi-reste { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
+.pi-reste span { font-size: 13.5px; color: var(--muted); }
+.pi-reste span b { display: block; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 20px; line-height: 1.2; color: var(--text); }
+.pi-reste .pi-go { width: auto; margin: 0; min-height: 44px; }
+.pi-tel .pi-serre, .pi-dans .pi-serre, .pi-col .pi-serre { padding: 10px 18px; }
+.pi-serre .e-h { margin-bottom: 0; }
+.pi-serre > .pi-porte:first-child { border-top: 0; }
+.pi-court { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 0; border-top: 1px solid var(--line); }
+.pi-court .n { flex: 1 1 auto; font-weight: 600; line-height: 1.3; }
+.pi-court small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
+.pi-court .go { font-size: 13.5px; font-weight: 600; }
+.pi-col { flex-direction: column; gap: 22px; width: 320px; background: none; }
+.pi-col figcaption { margin-top: 8px; }
+.pi-col .pi-trois, .pi-dans .pi-trois { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.pi-col .pi-trois a, .pi-dans .pi-trois a { padding: 12px 0; border-left: 0; border-top: 1px solid var(--line); }
+.pi-dans { background: none; }
+.pi-dans .e-card { padding: 0; border: 0; box-shadow: none; background: none; }
+.pi-ferme { display: flex; justify-content: flex-end; }
+.pi-col .pi-sem .j { font-size: 11px; white-space: nowrap; letter-spacing: -.03em; }
+.pi-bloc { margin: 14px 0 6px !important; font-size: 14px; font-weight: 650; }
+.pi-ti > .e-more { margin-left: auto; }
+.pi-laisse { margin: 10px 0 14px !important; font-size: 14px; }
+.pi-un { grid-template-columns: 1fr !important; }
+.pi-pc { display: flex; gap: 3px; margin-top: 6px; }
+.pi-pc > span { min-width: 0; font-size: 12px; line-height: 1.35; color: var(--muted); white-space: nowrap; }
+.pi-pc > span:last-child:not(:first-child) { text-align: left; }
+.pi-pc b { display: block !important; margin: 0 !important; font: 600 12.5px/1.35 "Hanken Grotesk", sans-serif !important; letter-spacing: 0 !important; color: var(--ink); }
+.pi-trois a .pi-pc > span { display: block; font-size: 12px; }
+.pi-pc:has(.pi-l) { justify-content: space-between; }
+.pi-l b { display: inline !important; }
+.pi-heros .pi-pc { margin-bottom: 12px; }
+.pi-tel .pi-heros .pi-pc { margin-bottom: 0; }
+.pi-cra { display: flex; justify-content: center; margin: 14px 0; min-height: 44px; }
+.pi-un + .pi-porte { margin-top: 12px; }
+
+.pi-planche .tr-r { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.tr-du .e-num { margin: 4px 0 14px; }
+.tr-du .pi-porte { flex: 1 1 auto; }
+.pi-heros .pi-sur { margin: 8px 0 14px !important; }
+.pi-planche small b { font: inherit; font-weight: 600; }
+.pi-pc > span:last-child:not(:first-child) { text-align: left; }
+.tr-c .e-big { color: var(--text); }
+.tr-large2 { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 40px; align-items: center; }
+.tr-large2 .e-big { color: var(--text); }
+.tr-large2 .tr-mv { margin: 0; }
+.tr-large2 .tr-mv li:first-child { border-top: 0; }
+.tr-c { display: flex; flex-direction: column; }
+.tr-mv { list-style: none; margin: 0 0 16px; padding: 0; flex: 1 1 auto; display: flex; flex-direction: column; }
+.tr-mv li { flex: 1 1 auto; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 14.5px; }
+.tr-mv .d { flex: 0 0 46px; font: 12.5px "JetBrains Mono", monospace; color: var(--muted); }
+.tr-mv .n { flex: 1 1 auto; min-width: 0; font-weight: 500; line-height: 1.3; }
+.tr-mv small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--muted); }
+.tr-mv .v { text-align: right; font: 600 15px/1.3 "JetBrains Mono", monospace; white-space: nowrap; }
+.tr-mv .v small { font-family: inherit; }
+.tr-an { display: flex; align-items: center; gap: 22px; margin-top: 20px; color: inherit; text-decoration: none; }
+.tr-an svg { flex: 0 0 140px; width: 140px; }
+.tr-an text { font: 500 13px "Hanken Grotesk", sans-serif; fill: var(--muted); }
+.tr-an .g { font-size: 23px; font-weight: 700; fill: var(--text); }
+.tr-an ul { flex: 1 1 auto; list-style: none; margin: 0; padding: 0; }
+.tr-an li a { display: flex; align-items: center; gap: 8px; min-height: 36px; margin: 0 -8px; padding: 0 8px; border-radius: 10px; font-size: 14.5px; color: inherit; text-decoration: none; }
+.tr-an li a:hover, .tr-an li a:focus { background: var(--tint-2); }
+.tr-an .fl { color: var(--muted); }
+.tr-an circle { cursor: pointer; }
+.pi-tel .tr-an li a { min-height: 44px; gap: 6px; }
+.tr-pp { margin: 18px 0 4px !important; font-size: 13px; font-weight: 600; color: var(--muted); }
+.tr-parts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: start; }
+.tr-parts .pi-volet { width: auto; }
+.tr-an i { flex: 0 0 10px; height: 10px; border-radius: 3px; }
+.tr-an .n { flex: 1 1 auto; font-weight: 500; }
+.tr-ret { display: block; margin-top: 1px; font-size: 12.5px; font-weight: 600; color: var(--red); white-space: nowrap; }
+.pi-tel .tr-ret { font-size: 11.5px; letter-spacing: -.02em; margin-right: -14px; }
+.tr-an .p { white-space: nowrap; font-size: 13px; color: var(--muted); }
+.tr-an .v { min-width: 72px; text-align: right; font: 600 13.5px "JetBrains Mono", monospace; white-space: nowrap; }
+.pi-tel .tr-an { gap: 14px; margin: 16px 0 18px; }
+.pi-tel .tr-an svg { flex-basis: 118px; width: 118px; }
+.pi-tel .tr-an .v { min-width: 66px; }
+.tr-qt { display: flex; justify-content: space-between; gap: 12px; margin: 0 0 8px !important; font-size: 14.5px; }
+.tr-qt small { color: var(--muted); font-size: 13px; }
+.pi-volet .tr-qt, .tr-col .tr-qt { margin-top: 14px !important; }
+.tr-mv li.tr-q { flex-wrap: wrap; }
+.tr-g2 { flex: 1 0 100%; display: flex; gap: 8px; padding: 0 0 6px 58px; }
+.tr-large2 .tr-q { flex-wrap: nowrap !important; }
+.tr-large2 .tr-q .v { order: 3; min-width: 76px; text-align: right; }
+.tr-large2 .tr-q .tr-g2 { flex: 0 0 auto; padding: 0; }
+.tr-g2 .e-btn { font-family: inherit; color: var(--text); width: auto; margin: 0; padding: 0 14px; min-height: 44px; font-size: 13.5px; cursor: pointer; }
+.tr-g2 .pi-go { color: var(--green); }
+.pi-volet .tr-g2, .tr-col .tr-g2 { padding-left: 0; }
+.tr-b { display: flex; gap: 10px; }
+.tr-b .e-btn { flex: 1 1 0; width: auto; margin: 0; padding: 0 12px; }
+.tr-tete { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; }
+.tr-tete > small { font-size: 13px; color: var(--muted); }
+.tr-tete .pi-ti { flex: 1 1 auto; }
+.tr-t { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+.tr-t .pi-ti { flex: 1 1 auto; min-height: 46px; }
+.tr-pas { display: flex; align-items: center; gap: 4px; padding: 3px; border: 1px solid var(--line-2); border-radius: 999px; }
+.tr-pas button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--tint-2); color: var(--text); font: 600 20px/1 "Hanken Grotesk", sans-serif; cursor: pointer; }
+.tr-pas output { min-width: 92px; text-align: center; font: 600 18px/1 "JetBrains Mono", monospace; white-space: nowrap; }
+.tr-rep { margin: 2px 0 16px !important; font-size: 21px; font-weight: 650; letter-spacing: -.015em; }
+.tr-rep button { border: 0; padding: 0 0 0 10px; min-height: 44px; background: none; font: 500 14px "Hanken Grotesk", sans-serif; color: var(--muted); cursor: pointer; }
+.tr-rep button u { color: var(--green); font-weight: 600; text-decoration: none; }
+.tr-cmd { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 20px; }
+.tr-leg { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--muted); }
+.tr-leg span { display: inline-flex; align-items: center; gap: 7px; }
+.tr-leg i { width: 10px; height: 10px; border-radius: 3px; }
+.tr-leg .tr-hach { border: 1.4px solid var(--muted); background: repeating-linear-gradient(135deg, var(--muted) 0 1.5px, transparent 1.5px 4px) !important; }
+.tr-g svg { display: block; width: 100%; height: auto; margin-top: 10px; }
+.tr-g [data-v] { cursor: pointer; }
+.tr-g [data-v]:hover .fond, .tr-g [data-v]:focus .fond { fill: var(--tint-2); }
+.tr-g text { font-family: "JetBrains Mono", monospace; font-size: 12.5px; fill: var(--muted); }
+.tr-g text { paint-order: stroke; stroke: var(--card-a); stroke-width: 4px; }
+.tr-g .val { font-weight: 600; }
+.tr-mi summary { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; align-items: center; min-height: 44px; font-size: 14.5px; color: var(--muted); cursor: pointer; list-style: none; }
+.tr-mi summary::-webkit-details-marker { display: none; }
+.tr-mi summary b { color: var(--text); font-weight: 600; }
+.tr-mi summary .fl { font-size: 14.5px !important; color: var(--green); font-weight: 600; }
+.tr-tend { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0 !important; font-size: 14.5px; }
+.tr-tend .t { flex: 0 0 auto; }
+.tr-tend b { font-size: 17px; }
+.tr-tend span b { color: var(--text); }
+.tr-v[data-tel="1"] .tr-tend .t { flex: 1 0 100%; font-size: 13px; }
+.tr-leg .ev b { color: var(--text); font-weight: 650; font-size: 15px; }
+.tr-v .tr-leg { gap: 4px 28px; font-size: 14px; align-items: center; }
+.tr-ans { padding: 2px; flex: 0 0 auto; }
+.tr-ans button { width: 40px; height: 40px; }
+.tr-ans button:disabled { opacity: .3; cursor: default; }
+.tr-ans output { min-width: 58px !important; font-size: 16px !important; }
+.pi-volet .tr-t { align-items: center; margin-bottom: 6px; }
+.tr-mo { margin: 8px 0 0 !important; font-size: 13px; color: var(--muted); }
+.tr-v[data-tel="0"] .ev.de .n { display: none; }
+.tr-v[data-tel="1"] .tr-leg { flex-direction: column; align-items: stretch; gap: 2px; }
+.tr-v[data-tel="1"] .tr-leg .ev .n { flex: 1 1 auto; }
+.tr-g svg { touch-action: pan-y; outline-offset: 4px; }
+.tr-g [data-c] { cursor: pointer; }
+.tr-sel { fill: none; stroke: var(--text); stroke-width: 1.8; pointer-events: none; }
+.tr-det { margin-top: 14px; padding: 18px 20px 14px; border-radius: 18px; background: var(--tint-2); min-height: 214px; box-sizing: border-box; }
+.tr-dt { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 15.5px; font-weight: 650; }
+.tr-dt small { display: block; margin-top: 1px; font-size: 13px; font-weight: 400; color: var(--muted); }
+.tr-dt b { font-size: 27px; font-weight: 700; letter-spacing: -.03em; white-space: nowrap; }
+.tr-bd { position: relative; display: flex; gap: 3px; height: 14px; margin: 14px 0 10px; }
+.tr-bd i { min-width: 3px; border-radius: 4px; }
+.tr-bd i:first-child { border-radius: 8px 4px 4px 8px; }
+.tr-bd i:last-of-type { border-radius: 4px 8px 8px 4px; }
+.tr-bd i:only-of-type { border-radius: 8px; }
+.tr-bd u { position: absolute; right: 0; top: 0; height: 100%; background: var(--card-a); opacity: .72; border-left: 2px solid var(--text); }
+.tr-det ul { list-style: none; margin: 0; padding: 0; }
+.tr-det li { display: flex; align-items: center; gap: 10px; min-height: 34px; font-size: 14.5px; }
+.tr-det li + li { border-top: 1px solid var(--line); }
+.tr-det li > i { flex: 0 0 auto; width: 10px; height: 10px; border-radius: 3px; }
+.tr-det li > i.parti { opacity: .45; }
+.tr-det li .n { flex: 1 1 auto; }
+.tr-det li small { margin-left: 8px; font-size: 12.5px; color: var(--muted); }
+.tr-det li .p { color: var(--muted); font-size: 13.5px; }
+.tr-det li .v { min-width: 84px; text-align: right; font: 600 14px "JetBrains Mono", monospace; white-space: nowrap; }
+.tr-tout { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--green) !important; text-decoration: none; }
+.tr-v[data-tel="1"] .tr-det { padding: 16px 16px 10px; min-height: 262px; }
+.tr-v[data-tel="1"] .tr-det li small { display: block; margin: 0; }
+.tr-pm { display: block; padding: 11px 0; color: inherit; text-decoration: none; }
+.tr-pm .t { display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; }
+.tr-pm .t b { font-weight: 600; }
+.tr-pm .l { font-size: 12.5px; color: var(--muted); }
+.tr-mini svg { display: block; width: 100%; margin: 10px 0 0; }
+.tr-bas a { display: flex; flex: 1 1 auto; align-items: center; justify-content: space-between; gap: 14px; color: inherit; text-decoration: none; }
+.rond { display: inline-block; width: 7px; height: 7px; margin-right: 8px; border: 2px solid var(--text); border-radius: 50%; }
+.rond.warn { border-color: var(--amber); } .rond.late { border-color: var(--red); }
+.tr-relais + .tr-relais { margin-top: 0 !important; }
+.tr-sec { border-top: 1px solid var(--line) !important; }
+.tr-jour { margin-top: 18px; }
+.tr-jour .t { display: flex; justify-content: space-between; font-size: 15px; font-weight: 650; }
+.tr-jour p { margin: 1px 0 8px !important; font-size: 13px; color: var(--muted); }
+.tr-jour svg { display: block; width: 100%; }
+.tr-jour text { font: 500 11.5px "JetBrains Mono", monospace; fill: var(--muted); }
+.tr-min { margin-top: 0; font-weight: 500; border-top: 0 !important; font-size: 14.5px; }
+.tr-min .tr-pas button { width: 40px; height: 40px; }
+.tr-v[data-tel="1"] .tr-m.tr-min { flex-wrap: nowrap; }
+.tr-v[data-tel="1"] .tr-m.tr-min > .tr-pas { width: auto; flex: 0 0 auto; }
+.tr-v[data-tel="1"] .tr-min output { min-width: 74px; font-size: 15.5px; }
+.tr-tend:empty { display: none; }
+.tr-tend span { color: var(--muted); }
+.tr-relais { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 60px; margin: 10px 0 0 !important; font-size: 14.5px; font-weight: 500; border-bottom: 1px solid var(--line); }
+.tr-relais small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--muted); }
+.tr-relais b { font-size: 18px; font-weight: 650; white-space: nowrap; }
+.tr-relais b.late { font-size: 14.5px; white-space: normal; }
+.tr-mi { margin-top: 0; border-top: 1px solid var(--line); padding-top: 6px; }
+.tr-mt { font-size: 14px; font-weight: 650; }
+.tr-m { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 60px; padding: 6px 0; border-top: 1px solid var(--line); }
+.tr-mt + .tr-m { margin-top: 8px; }
+.tr-m label { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 14.5px; font-weight: 500; cursor: pointer; }
+.tr-m input { flex: 0 0 auto; width: 20px; height: 20px; accent-color: var(--green); }
+.tr-m small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--muted); }
+.tr-pas.petit { padding: 1px; }
+.tr-pas.petit output { min-width: 168px; font: 500 13.5px "Hanken Grotesk", sans-serif; }
+.tr-m.non .tr-pas { visibility: hidden; }
+.tr-v[data-tel="1"] .tr-m { flex-wrap: wrap; gap: 4px 14px; }
+.tr-v[data-tel="1"] .tr-m > .tr-pas { width: 100%; }
+.tr-v[data-tel="1"] .tr-m > small { padding-left: 32px; }
+.tr-rel { display: flex; align-items: center; justify-content: space-between; padding: 16px 24px; }
+.tr-rel small { display: block; margin-top: 2px; font-size: 13.5px; color: var(--muted); }
+.tr-s { display: block; font-size: 13px; color: var(--muted); }
+.pi-planche .tr-col { width: 390px; display: block; padding: 0; }
+.tr-tels { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+.tr-tels .pi-tel { min-height: 844px; }
+.tr-v[data-tel="1"] .tr-t { align-items: center; margin-bottom: 6px; }
+.tr-v[data-tel="1"] .tr-pas { justify-content: space-between; }
+.tr-v[data-tel="1"] .tr-rep { margin-top: 14px !important; font-size: 18px; }
+.tr-rep button { display: block; padding: 0; min-height: 36px; }
+.tr-v[data-tel="1"] .tr-rep { font-size: 16.5px; margin-bottom: 6px !important; }
+.tr-v[data-tel="1"] .tr-g text { font-size: 10.5px; }
+.tr-pile { display: flex; flex-direction: column; gap: 28px; }
+.tr-large { width: 1132px; }
+.pi-eq li > span:first-child { flex: 1 1 auto; }
+.pi-eq .e-mini { margin-left: 10px; font-family: "Hanken Grotesk", sans-serif; }
+</style>
+</head>
+<body>
+<div class="ec m-calme pi-planche">
+<section class="an3-bl" id="s1"><h2 class="an3-num">1 · Au bureau</h2><p class="e-hint">Jeu d’essai au 30 novembre 2026. Tout se clique : le minimum souhaité, la sécurité, « Et si ? », chaque partie de barre au survol, chaque ligne à chevron. Inventés pour la planche : les 600 € d’impôt du virement du 27 novembre et la mission Société Exemple.</p><div class="ec m-calme pi-bureau"><nav class="e-rail" aria-label="Navigation principale">
+<div class="e-logo">fre<b>e</b>l</div>
+<a class="e-nav" href="#pilote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 4 16 3-8h6"></path></svg>Pilote</a>
+<a class="e-nav" href="#activite"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Activité</a>
+<a class="e-nav" href="#factures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"></path></svg>Factures</a>
+<a class="e-nav on" href="#tresorerie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h2M3 9.5h14"></path></svg>Trésorerie</a>
+<a class="e-nav" href="#obligations"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12.5l2.5 2.5L16 9.5"></path></svg>Obligations<span class="e-count">2</span></a>
+<a class="e-nav" href="#achats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2zM9 8V6a3 3 0 0 1 6 0v2"></path></svg>Achats</a>
+<div class="e-id"><span class="e-av k1">ED</span><div>Entreprise Démo<small>Micro-BNC · données fictives</small></div></div>
+</nav><main class="e-main"><header class="e-top"><div><h1>Ton compte, et la suite.</h1><p>Lundi 30 novembre 2026</p></div><div class="e-tools"><a class="e-btn" href="#">Importer un relevé</a><a class="e-btn go" href="#">+ Nouveau</a></div></header><section class="e-card tr-large2"><div class="tr-gche"><div class="pi-ti"><h2 class="e-lab">Sur ton compte</h2><button type="button" class="pi-i" data-i aria-label="Comprendre : Sur ton compte" aria-expanded="false"><span aria-hidden="true">i</span></button><div class="pi-note" role="note"><p><b>L’anneau</b> : à qui est l’argent de ton compte aujourd’hui. « À toi » est ton bénéfice net pas encore versé, trésorerie de sécurité comprise. Le reste est provisionné : tu le dois déjà, ou tu le devras sur ce que tu as encaissé.</p><p><b>Rapprochement</b> : FREEL relie seul une ligne du relevé à la facture, à la dépense ou à l’échéance du même montant. Quand il n’est pas sûr, il te pose la question ici.</p><p>Ton solde calculé : le dernier relevé, plus ce que tu as noté depuis. Les lignes à classer n’en sont pas encore retirées.</p><p>Ce qui est à toi, ce que tu dois et l’impôt à provisionner se lisent sur le Pilote. Le calcul complet s’ouvre au clic sur le solde.</p></div></div><a class="pi-lien" href="#" data-v="solde"><div class="e-big">34 845<small>€</small></div><p class="pi-sur">relevé du 27 novembre</p></a><div class="tr-an"><svg viewBox="0 0 140 140" role="img" aria-label="De quoi est fait ton solde : 41 % à toi, 59 % provisionné"><circle data-v="p-toi" cx="70" cy="70" r="54" fill="none" style="stroke:var(--green)" stroke-width="20" stroke-dasharray="137.73 201.56" stroke-dashoffset="0.00" transform="rotate(-90 70 70)"/><circle data-v="p-impot" cx="70" cy="70" r="54" fill="none" style="stroke:var(--c-impot)" stroke-width="20" stroke-dasharray="87.73 251.56" stroke-dashoffset="-139.73" transform="rotate(-90 70 70)"/><circle data-v="p-urssaf" cx="70" cy="70" r="54" fill="none" style="stroke:var(--c-urssaf)" stroke-width="20" stroke-dasharray="75.18 264.12" stroke-dashoffset="-229.46" transform="rotate(-90 70 70)"/><circle data-v="p-tva" cx="70" cy="70" r="54" fill="none" style="stroke:var(--c-tva)" stroke-width="20" stroke-dasharray="28.57 310.72" stroke-dashoffset="-306.63" transform="rotate(-90 70 70)"/><circle data-v="p-cfe" cx="70" cy="70" r="54" fill="none" style="stroke:var(--c-cfe)" stroke-width="20" stroke-dasharray="1.50 337.79" stroke-dashoffset="-337.21" transform="rotate(-90 70 70)"/><text x="70" y="71" text-anchor="middle" class="g">41 %</text><text x="70" y="88" text-anchor="middle">à toi</text></svg><ul><li><a href="#" data-v="p-toi"><i style="background:var(--green)"></i><span class="n">À toi</span><span class="p">41 %</span><span class="v">14 350 €</span><span class="fl">›</span></a></li><li><a href="#" data-v="p-impot"><i style="background:var(--c-impot)"></i><span class="n">Impôt</span><span class="p">26 %</span><span class="v">9 215 €</span><span class="fl">›</span></a></li><li><a href="#" data-v="p-urssaf"><i style="background:var(--c-urssaf)"></i><span class="n">URSSAF<small class="tr-ret">▲ en retard</small></span><span class="p">23 %</span><span class="v">7 926 €</span><span class="fl">›</span></a></li><li><a href="#" data-v="p-tva"><i style="background:var(--c-tva)"></i><span class="n">TVA</span><span class="p">9 %</span><span class="v">3 140 €</span><span class="fl">›</span></a></li><li><a href="#" data-v="p-cfe"><i style="background:var(--c-cfe)"></i><span class="n">CFE</span><span class="p">1 %</span><span class="v">214 €</span><span class="fl">›</span></a></li></ul></div></div><div><p class="tr-qt"><span data-qt><b class="warn">◇ 2 questions</b> sur ton relevé</span><small>le reste est rapproché</small></p><ul class="tr-mv"><li class="tr-q" data-fait="repas, ticket à joindre"><span class="d">19/11</span><span class="n">Bistrot Démo<small>Un repas ?</small></span><span class="v">−46,80 €</span><span class="tr-g2"><button type="button" class="e-btn pi-go" data-oui>Repas pro, photo du ticket</button><button type="button" class="e-btn" data-oui="autre">Autre chose</button></span></li><li class="tr-q" data-fait="assurance, FREEL la rangera seul le mois prochain"><span class="d">03/11</span><span class="n">Assurance Démo<small>C’est quoi ?</small></span><span class="v">−42 €</span><span class="tr-g2"><button type="button" class="e-btn pi-go" data-oui>Assurance RC Pro</button><button type="button" class="e-btn" data-oui="autre">Autre chose</button></span></li><li><span class="d">27/11</span><span class="n">Vers ton compte perso<small><em class="ok">✓</em> versé à toi, dont 600 € pour l’impôt</small></span><span class="v ">−3 000 €</span></li><li><span class="d">26/11</span><span class="n">Agence Démo Conseil<small><em class="ok">✓</em> facture 2026-010, encaissée</small></span><span class="v ok">+8 640 €</span></li><li><span class="d">16/11</span><span class="n">Impôt<small><em class="ok">✓</em> échéance de novembre, payée</small></span><span class="v ">−150 €</span></li></ul><a class="e-btn" style="width:100%;margin-top:12px" href="#" data-v="mouv">Tous les mouvements</a></div></section><section class="e-card"><div class="tr-v" data-montant="3000" data-fin="7" data-pro="0" data-tel="0" data-secu="8000" data-an="2026"><div class="tr-t"><div class="pi-ti"><h2 class="">Mois par mois</h2><button type="button" class="pi-i" data-i aria-label="Comprendre : Mois par mois" aria-expanded="false"><span aria-hidden="true">i</span></button><div class="pi-note" role="note"><p><b>Le graphe</b> : ce qu’il y a sur ton compte à la fin de chaque mois. En bas, ce qui est à toi : ton bénéfice net qui s’accumule, une fois tes versements retirés. En novembre, c’est le « À toi » de l’anneau ; au-dessus, les provisions pour l’URSSAF, l’impôt, la TVA et la CFE. Elles montent quand un client te paie et baissent quand tu règles une échéance. Plein : réel. Hachuré : prévu. Survole ou touche une partie : son détail s’affiche dessous.</p><p><b>À toi, provisions</b> : au premier et au dernier mois de l’année choisie. L’année prochaine s’arrête à douze mois d’ici ; ton suivi commence au premier solde saisi.</p><p><b>Minimum souhaité</b> : ce que tu veux te verser au moins chaque mois. Il est retiré de ton bénéfice net dans les mois à venir ; change-le pour voir ce qui reste.</p><p><b>Trésorerie de sécurité</b> : ce que tu veux garder sur ton compte quoi qu’il arrive. C’est le même réglage que dans Réglages › Réserve. Un mois où « à toi » passe dessous est en orange.</p><p><b>Point le plus bas</b> (le rond) : le jour où « à toi » est au plus bas dans ce qui reste de l’année choisie. Il tombe souvent juste avant le paiement d’un client, ce que la fin de mois ne montre pas.</p><p><b>Pour retrouver une mission</b> (mois encadré) : les mois entre la fin de tes missions et le dernier mois où il te reste de l’argent, trésorerie de sécurité comprise. Un mois est retiré, le temps d’être payé à 30 jours : la mission commence au plus tard le premier jour du dernier mois où il te reste de l’argent.</p><p><b>La dernière ligne</b> : ce qui compte dans le prévu, tes factures envoyées, puis tes missions telles que tu les as renseignées dans Activité, jours, tarif et fin. « Et si ? » permet d’essayer une fin plus tôt ou une mission pas encore signée : ta fiche ne change pas.</p></div></div><div class="tr-pas tr-ans" role="group" aria-label="Année"><button type="button" data-an="-1" aria-label="Année précédente">‹</button><output></output><button type="button" data-an="1" aria-label="Année suivante">›</button></div></div><div class="tr-leg" aria-live="polite"></div>
+<div class="tr-g"></div>
+<div class="tr-det" aria-live="polite"></div>
+<p class="tr-relais tr-bas" aria-live="polite"></p>
+<p class="tr-relais" aria-live="polite"></p>
+<div class="tr-m tr-min"><span>Minimum souhaité<small>versé à toi chaque mois</small></span><div class="tr-pas" role="group" aria-label="Versement minimum souhaité par mois"><button type="button" data-pas="-500" aria-label="Moins 500 euros">−</button><output></output><button type="button" data-pas="500" aria-label="Plus 500 euros">+</button></div></div>
+<div class="tr-m tr-min tr-sec"><span>Trésorerie de sécurité<small>le trait pointillé du graphe</small></span><div class="tr-pas" role="group" aria-label="Trésorerie de sécurité"><button type="button" data-sec-pas="-500" aria-label="Moins 500 euros">−</button><output></output><button type="button" data-sec-pas="500" aria-label="Plus 500 euros">+</button></div></div>
+<details class="tr-mi"><summary><span data-mc></span><span class="fl">Et si ? ›</span></summary><div class="tr-m"><label><input type="checkbox" data-ag><span>Agence Démo Conseil<small>4 jours par semaine, 500 € en 2027</small></span></label><div class="tr-pas petit" role="group" aria-label="Fin de la mission Agence Démo Conseil"><button type="button" data-fin-pas="-1" aria-label="Finir un mois plus tôt">−</button><output data-fin-o></output><button type="button" data-fin-pas="1" aria-label="Finir un mois plus tard">+</button></div></div><div class="tr-m"><label><input type="checkbox" data-px><span>Société Exemple<small><em class="warn">◇ pas encore signée</em> · 1 jour par semaine à 550 €</small></span></label><small>janvier à juin 2027</small></div></details></div></section></main></div></section>
+<section class="an3-bl" id="s2"><h2 class="an3-num">2 · Au téléphone, 390 px</h2><p class="e-hint">Un écran : le compte, puis les mois en petit. À droite, ce qui s’ouvre au clic.</p><div class="tr-tels"><div class="ec tel m-calme pi-tel"><header class="tel-top"><div class="e-logo">fre<b>e</b>l</div><a class="e-btn go" href="#">+ Nouveau</a></header><main class="e-main"><div><h1>Ton compte, et la suite.</h1><p class="e-hint">Lundi 30 novembre 2026</p></div><section class="e-card tr-c"><div class="pi-ti"><h2 class="e-lab">Sur ton compte</h2><button type="button" class="pi-i" data-i aria-label="Comprendre : Sur ton compte" aria-expanded="false"><span aria-hidden="true">i</span></button><div class="pi-note" role="note"><p><b>L’anneau</b> : à qui est l’argent de ton compte aujourd’hui. « À toi » est ton bénéfice net pas encore versé, trésorerie de sécurité comprise. Le reste est provisionné : tu le dois déjà, ou tu le devras sur ce que tu as encaissé.</p><p><b>Rapprochement</b> : FREEL relie seul une ligne du relevé à la facture, à la dépense ou à l’échéance du même montant. Quand il n’est pas sûr, il te pose la question ici.</p><p>Ton solde calculé : le dernier relevé, plus ce que tu as noté depuis. Les lignes à classer n’en sont pas encore retirées.</p><p>Ce qui est à toi, ce que tu dois et l’impôt à provisionner se lisent sur le Pilote. Le calcul complet s’ouvre au clic sur le solde.</p></div></div><a class="pi-lien" href="#" data-v="solde"><div class="e-big">34 845<small>€</small></div><p class="pi-sur">relevé du 27 novembre</p></a><div class="tr-an"><svg viewBox="0 0 140 140" role="img" aria-label="De quoi est fait ton solde : 41 % à toi, 59 % provisionné"><circle data-v="p-toi" cx="70" cy="70" r="54" fill="none" style="stroke:var(--green)" stroke-width="20" stroke-dasharray="137.73 201.56" stroke-dashoffset="0.00" transform="rotate(-90 70 70)"/><circle data-v="p-impot" cx="70" cy="70" r="54" fill="none" style="stroke:var(--c-impot)" stroke-width="20" stroke-dasharray="87.73 251.56" stroke-dashoffset="-139.73" transform="rotate(-90 70 70)"/><circle data-v="p-urssaf" cx="70" cy="70" r="54" fill="none" style="stroke:var(--c-urssaf)" stroke-width="20" stroke-dasharray="75.18 264.12" stroke-dashoffset="-229.46" transform="rotate(-90 70 70)"/><circle data-v="p-tva" cx="70" cy="70" r="54" fill="none" style="stroke:var(--c-tva)" stroke-width="20" stroke-dasharray="28.57 310.72" stroke-dashoffset="-306.63" transform="rotate(-90 70 70)"/><circle data-v="p-cfe" cx="70" cy="70" r="54" fill="none" style="stroke:var(--c-cfe)" stroke-width="20" stroke-dasharray="1.50 337.79" stroke-dashoffset="-337.21" transform="rotate(-90 70 70)"/><text x="70" y="71" text-anchor="middle" class="g">41 %</text><text x="70" y="88" text-anchor="middle">à toi</text></svg><ul><li><a href="#" data-v="p-toi"><i style="background:var(--green)"></i><span class="n">À toi</span><span class="p">41 %</span><span class="v">14 350 €</span><span class="fl">›</span></a></li><li><a href="#" data-v="p-impot"><i style="background:var(--c-impot)"></i><span class="n">Impôt</span><span class="p">26 %</span><span class="v">9 215 €</span><span class="fl">›</span></a></li><li><a href="#" data-v="p-urssaf"><i style="background:var(--c-urssaf)"></i><span class="n">URSSAF<small class="tr-ret">▲ en retard</small></span><span class="p">23 %</span><span class="v">7 926 €</span><span class="fl">›</span></a></li><li><a href="#" data-v="p-tva"><i style="background:var(--c-tva)"></i><span class="n">TVA</span><span class="p">9 %</span><span class="v">3 140 €</span><span class="fl">›</span></a></li><li><a href="#" data-v="p-cfe"><i style="background:var(--c-cfe)"></i><span class="n">CFE</span><span class="p">1 %</span><span class="v">214 €</span><span class="fl">›</span></a></li></ul></div><div class="tr-b"><a class="e-btn pi-go" href="#" data-v="releve">2 questions</a><a class="e-btn" href="#" data-v="mouv">Mouvements</a></div></section><section class="e-card pi-serre"><a class="pi-lien tr-pm" href="#" data-v="vers"><span class="t"><b>Mois par mois</b><span class="l">2026 ›</span></span><span class="tr-mini"></span></a></section></main><nav class="tel-bar" aria-label="Navigation">
+<a href="#pilote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 4 16 3-8h6"></path></svg>Pilote</a>
+<a href="#activite"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Activité</a>
+<a href="#factures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"></path></svg>Factures</a>
+<a class="on" href="#tresorerie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h2M3 9.5h14"></path></svg>Trésorerie</a>
+<a href="#plus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"></circle><circle cx="12" cy="12" r="1.4"></circle><circle cx="19" cy="12" r="1.4"></circle></svg>Plus</a>
+</nav></div><figure><div class="ec tel m-calme pi-col tr-col"><section class="e-card"><div class="tr-v" data-montant="3000" data-fin="7" data-pro="0" data-tel="1" data-secu="8000" data-an="2026"><div class="tr-t"><div class="pi-ti"><h2 class="">Mois par mois</h2><button type="button" class="pi-i" data-i aria-label="Comprendre : Mois par mois" aria-expanded="false"><span aria-hidden="true">i</span></button><div class="pi-note" role="note"><p><b>Le graphe</b> : ce qu’il y a sur ton compte à la fin de chaque mois. En bas, ce qui est à toi : ton bénéfice net qui s’accumule, une fois tes versements retirés. En novembre, c’est le « À toi » de l’anneau ; au-dessus, les provisions pour l’URSSAF, l’impôt, la TVA et la CFE. Elles montent quand un client te paie et baissent quand tu règles une échéance. Plein : réel. Hachuré : prévu. Survole ou touche une partie : son détail s’affiche dessous.</p><p><b>À toi, provisions</b> : au premier et au dernier mois de l’année choisie. L’année prochaine s’arrête à douze mois d’ici ; ton suivi commence au premier solde saisi.</p><p><b>Minimum souhaité</b> : ce que tu veux te verser au moins chaque mois. Il est retiré de ton bénéfice net dans les mois à venir ; change-le pour voir ce qui reste.</p><p><b>Trésorerie de sécurité</b> : ce que tu veux garder sur ton compte quoi qu’il arrive. C’est le même réglage que dans Réglages › Réserve. Un mois où « à toi » passe dessous est en orange.</p><p><b>Point le plus bas</b> (le rond) : le jour où « à toi » est au plus bas dans ce qui reste de l’année choisie. Il tombe souvent juste avant le paiement d’un client, ce que la fin de mois ne montre pas.</p><p><b>Pour retrouver une mission</b> (mois encadré) : les mois entre la fin de tes missions et le dernier mois où il te reste de l’argent, trésorerie de sécurité comprise. Un mois est retiré, le temps d’être payé à 30 jours : la mission commence au plus tard le premier jour du dernier mois où il te reste de l’argent.</p><p><b>La dernière ligne</b> : ce qui compte dans le prévu, tes factures envoyées, puis tes missions telles que tu les as renseignées dans Activité, jours, tarif et fin. « Et si ? » permet d’essayer une fin plus tôt ou une mission pas encore signée : ta fiche ne change pas.</p></div></div><div class="tr-pas tr-ans" role="group" aria-label="Année"><button type="button" data-an="-1" aria-label="Année précédente">‹</button><output></output><button type="button" data-an="1" aria-label="Année suivante">›</button></div></div><div class="tr-leg" aria-live="polite"></div>
+<div class="tr-g"></div>
+<div class="tr-det" aria-live="polite"></div>
+<p class="tr-relais tr-bas" aria-live="polite"></p>
+<p class="tr-relais" aria-live="polite"></p>
+<div class="tr-m tr-min"><span>Minimum souhaité<small>versé à toi chaque mois</small></span><div class="tr-pas" role="group" aria-label="Versement minimum souhaité par mois"><button type="button" data-pas="-500" aria-label="Moins 500 euros">−</button><output></output><button type="button" data-pas="500" aria-label="Plus 500 euros">+</button></div></div>
+<div class="tr-m tr-min tr-sec"><span>Trésorerie de sécurité<small>le trait pointillé du graphe</small></span><div class="tr-pas" role="group" aria-label="Trésorerie de sécurité"><button type="button" data-sec-pas="-500" aria-label="Moins 500 euros">−</button><output></output><button type="button" data-sec-pas="500" aria-label="Plus 500 euros">+</button></div></div>
+<details class="tr-mi"><summary><span data-mc></span><span class="fl">Et si ? ›</span></summary><div class="tr-m"><label><input type="checkbox" data-ag><span>Agence Démo Conseil<small>4 jours par semaine, 500 € en 2027</small></span></label><div class="tr-pas petit" role="group" aria-label="Fin de la mission Agence Démo Conseil"><button type="button" data-fin-pas="-1" aria-label="Finir un mois plus tôt">−</button><output data-fin-o></output><button type="button" data-fin-pas="1" aria-label="Finir un mois plus tard">+</button></div></div><div class="tr-m"><label><input type="checkbox" data-px><span>Société Exemple<small><em class="warn">◇ pas encore signée</em> · 1 jour par semaine à 550 €</small></span></label><small>janvier à juin 2027</small></div></details></div></section></div><figcaption>Au clic sur « Mois par mois »</figcaption></figure><div class="tr-pile"><figure><div class="ec tel m-calme pi-col tr-col"><section class="e-card"><h2>Ton relevé de novembre</h2><p class="tr-qt"><span data-qt><b class="warn">◇ 2 questions</b> sur ton relevé</span></p><ul class="tr-mv"><li class="tr-q" data-fait="repas, ticket à joindre"><span class="d">19/11</span><span class="n">Bistrot Démo<small>Un repas ?</small></span><span class="v">−46,80 €</span><span class="tr-g2"><button type="button" class="e-btn pi-go" data-oui>Repas pro, photo du ticket</button><button type="button" class="e-btn" data-oui="autre">Autre chose</button></span></li><li class="tr-q" data-fait="assurance, FREEL la rangera seul le mois prochain"><span class="d">03/11</span><span class="n">Assurance Démo<small>C’est quoi ?</small></span><span class="v">−42 €</span><span class="tr-g2"><button type="button" class="e-btn pi-go" data-oui>Assurance RC Pro</button><button type="button" class="e-btn" data-oui="autre">Autre chose</button></span></li></ul><p class="tr-qt"><span><b class="ok">✓ Rapprochés</b></span></p><ul class="tr-mv"><li><span class="d">27/11</span><span class="n">Vers ton compte perso<small><em class="ok">✓</em> versé à toi, dont 600 € pour l’impôt</small></span><span class="v ">−3 000 €</span></li><li><span class="d">26/11</span><span class="n">Agence Démo Conseil<small><em class="ok">✓</em> facture 2026-010, encaissée</small></span><span class="v ok">+8 640 €</span></li><li><span class="d">16/11</span><span class="n">Impôt<small><em class="ok">✓</em> échéance de novembre, payée</small></span><span class="v ">−150 €</span></li><li><span class="d">12/11</span><span class="n">Société Démo Direct<small><em class="ok">✓</em> avoir remboursé</small></span><span class="v ">−1 800 €</span></li></ul></section></div><figcaption>Au clic sur « 2 questions »</figcaption></figure></div></div></section>
+<section class="an3-bl" id="s3"><h2 class="an3-num">3 · Le graphe suit ton minimum et tes missions</h2><p class="e-hint">Le même graphe, dans trois autres cas.</p><div class="tr-pile"><figure><section class="e-card tr-large"><div class="tr-v" data-montant="5000" data-fin="7" data-pro="0" data-tel="0" data-secu="8000" data-an="2027"><div class="tr-t"><div class="pi-ti"><h2 class="">Mois par mois</h2><button type="button" class="pi-i" data-i aria-label="Comprendre : Mois par mois" aria-expanded="false"><span aria-hidden="true">i</span></button><div class="pi-note" role="note"><p><b>Le graphe</b> : ce qu’il y a sur ton compte à la fin de chaque mois. En bas, ce qui est à toi : ton bénéfice net qui s’accumule, une fois tes versements retirés. En novembre, c’est le « À toi » de l’anneau ; au-dessus, les provisions pour l’URSSAF, l’impôt, la TVA et la CFE. Elles montent quand un client te paie et baissent quand tu règles une échéance. Plein : réel. Hachuré : prévu. Survole ou touche une partie : son détail s’affiche dessous.</p><p><b>À toi, provisions</b> : au premier et au dernier mois de l’année choisie. L’année prochaine s’arrête à douze mois d’ici ; ton suivi commence au premier solde saisi.</p><p><b>Minimum souhaité</b> : ce que tu veux te verser au moins chaque mois. Il est retiré de ton bénéfice net dans les mois à venir ; change-le pour voir ce qui reste.</p><p><b>Trésorerie de sécurité</b> : ce que tu veux garder sur ton compte quoi qu’il arrive. C’est le même réglage que dans Réglages › Réserve. Un mois où « à toi » passe dessous est en orange.</p><p><b>Point le plus bas</b> (le rond) : le jour où « à toi » est au plus bas dans ce qui reste de l’année choisie. Il tombe souvent juste avant le paiement d’un client, ce que la fin de mois ne montre pas.</p><p><b>Pour retrouver une mission</b> (mois encadré) : les mois entre la fin de tes missions et le dernier mois où il te reste de l’argent, trésorerie de sécurité comprise. Un mois est retiré, le temps d’être payé à 30 jours : la mission commence au plus tard le premier jour du dernier mois où il te reste de l’argent.</p><p><b>La dernière ligne</b> : ce qui compte dans le prévu, tes factures envoyées, puis tes missions telles que tu les as renseignées dans Activité, jours, tarif et fin. « Et si ? » permet d’essayer une fin plus tôt ou une mission pas encore signée : ta fiche ne change pas.</p></div></div><div class="tr-pas tr-ans" role="group" aria-label="Année"><button type="button" data-an="-1" aria-label="Année précédente">‹</button><output></output><button type="button" data-an="1" aria-label="Année suivante">›</button></div></div><div class="tr-leg" aria-live="polite"></div>
+<div class="tr-g"></div>
+<div class="tr-det" aria-live="polite"></div>
+<p class="tr-relais tr-bas" aria-live="polite"></p>
+<p class="tr-relais" aria-live="polite"></p>
+<div class="tr-m tr-min"><span>Minimum souhaité<small>versé à toi chaque mois</small></span><div class="tr-pas" role="group" aria-label="Versement minimum souhaité par mois"><button type="button" data-pas="-500" aria-label="Moins 500 euros">−</button><output></output><button type="button" data-pas="500" aria-label="Plus 500 euros">+</button></div></div>
+<div class="tr-m tr-min tr-sec"><span>Trésorerie de sécurité<small>le trait pointillé du graphe</small></span><div class="tr-pas" role="group" aria-label="Trésorerie de sécurité"><button type="button" data-sec-pas="-500" aria-label="Moins 500 euros">−</button><output></output><button type="button" data-sec-pas="500" aria-label="Plus 500 euros">+</button></div></div>
+<details class="tr-mi"><summary><span data-mc></span><span class="fl">Et si ? ›</span></summary><div class="tr-m"><label><input type="checkbox" data-ag><span>Agence Démo Conseil<small>4 jours par semaine, 500 € en 2027</small></span></label><div class="tr-pas petit" role="group" aria-label="Fin de la mission Agence Démo Conseil"><button type="button" data-fin-pas="-1" aria-label="Finir un mois plus tôt">−</button><output data-fin-o></output><button type="button" data-fin-pas="1" aria-label="Finir un mois plus tard">+</button></div></div><div class="tr-m"><label><input type="checkbox" data-px><span>Société Exemple<small><em class="warn">◇ pas encore signée</em> · 1 jour par semaine à 550 €</small></span></label><small>janvier à juin 2027</small></div></details></div></section><figcaption>Avec 5 000 € par mois : le bénéfice net fond, et le dernier mois où il t’en reste est encadré. En rouge, les provisions sont entamées.</figcaption></figure><figure><section class="e-card tr-large"><div class="tr-v" data-montant="3000" data-fin="1" data-pro="0" data-tel="0" data-secu="8000" data-an="2027"><div class="tr-t"><div class="pi-ti"><h2 class="">Mois par mois</h2><button type="button" class="pi-i" data-i aria-label="Comprendre : Mois par mois" aria-expanded="false"><span aria-hidden="true">i</span></button><div class="pi-note" role="note"><p><b>Le graphe</b> : ce qu’il y a sur ton compte à la fin de chaque mois. En bas, ce qui est à toi : ton bénéfice net qui s’accumule, une fois tes versements retirés. En novembre, c’est le « À toi » de l’anneau ; au-dessus, les provisions pour l’URSSAF, l’impôt, la TVA et la CFE. Elles montent quand un client te paie et baissent quand tu règles une échéance. Plein : réel. Hachuré : prévu. Survole ou touche une partie : son détail s’affiche dessous.</p><p><b>À toi, provisions</b> : au premier et au dernier mois de l’année choisie. L’année prochaine s’arrête à douze mois d’ici ; ton suivi commence au premier solde saisi.</p><p><b>Minimum souhaité</b> : ce que tu veux te verser au moins chaque mois. Il est retiré de ton bénéfice net dans les mois à venir ; change-le pour voir ce qui reste.</p><p><b>Trésorerie de sécurité</b> : ce que tu veux garder sur ton compte quoi qu’il arrive. C’est le même réglage que dans Réglages › Réserve. Un mois où « à toi » passe dessous est en orange.</p><p><b>Point le plus bas</b> (le rond) : le jour où « à toi » est au plus bas dans ce qui reste de l’année choisie. Il tombe souvent juste avant le paiement d’un client, ce que la fin de mois ne montre pas.</p><p><b>Pour retrouver une mission</b> (mois encadré) : les mois entre la fin de tes missions et le dernier mois où il te reste de l’argent, trésorerie de sécurité comprise. Un mois est retiré, le temps d’être payé à 30 jours : la mission commence au plus tard le premier jour du dernier mois où il te reste de l’argent.</p><p><b>La dernière ligne</b> : ce qui compte dans le prévu, tes factures envoyées, puis tes missions telles que tu les as renseignées dans Activité, jours, tarif et fin. « Et si ? » permet d’essayer une fin plus tôt ou une mission pas encore signée : ta fiche ne change pas.</p></div></div><div class="tr-pas tr-ans" role="group" aria-label="Année"><button type="button" data-an="-1" aria-label="Année précédente">‹</button><output></output><button type="button" data-an="1" aria-label="Année suivante">›</button></div></div><div class="tr-leg" aria-live="polite"></div>
+<div class="tr-g"></div>
+<div class="tr-det" aria-live="polite"></div>
+<p class="tr-relais tr-bas" aria-live="polite"></p>
+<p class="tr-relais" aria-live="polite"></p>
+<div class="tr-m tr-min"><span>Minimum souhaité<small>versé à toi chaque mois</small></span><div class="tr-pas" role="group" aria-label="Versement minimum souhaité par mois"><button type="button" data-pas="-500" aria-label="Moins 500 euros">−</button><output></output><button type="button" data-pas="500" aria-label="Plus 500 euros">+</button></div></div>
+<div class="tr-m tr-min tr-sec"><span>Trésorerie de sécurité<small>le trait pointillé du graphe</small></span><div class="tr-pas" role="group" aria-label="Trésorerie de sécurité"><button type="button" data-sec-pas="-500" aria-label="Moins 500 euros">−</button><output></output><button type="button" data-sec-pas="500" aria-label="Plus 500 euros">+</button></div></div>
+<details class="tr-mi" open><summary><span data-mc></span><span class="fl">Et si ? ›</span></summary><div class="tr-m"><label><input type="checkbox" data-ag><span>Agence Démo Conseil<small>4 jours par semaine, 500 € en 2027</small></span></label><div class="tr-pas petit" role="group" aria-label="Fin de la mission Agence Démo Conseil"><button type="button" data-fin-pas="-1" aria-label="Finir un mois plus tôt">−</button><output data-fin-o></output><button type="button" data-fin-pas="1" aria-label="Finir un mois plus tard">+</button></div></div><div class="tr-m"><label><input type="checkbox" data-px><span>Société Exemple<small><em class="warn">◇ pas encore signée</em> · 1 jour par semaine à 550 €</small></span></label><small>janvier à juin 2027</small></div></details></div></section><figcaption>Avec 3 000 € par mois, si Agence Démo Conseil finit en décembre au lieu de juin.</figcaption></figure><figure><section class="e-card tr-large"><div class="tr-v" data-montant="4000" data-fin="7" data-pro="1" data-tel="0" data-secu="8000" data-an="2027"><div class="tr-t"><div class="pi-ti"><h2 class="">Mois par mois</h2><button type="button" class="pi-i" data-i aria-label="Comprendre : Mois par mois" aria-expanded="false"><span aria-hidden="true">i</span></button><div class="pi-note" role="note"><p><b>Le graphe</b> : ce qu’il y a sur ton compte à la fin de chaque mois. En bas, ce qui est à toi : ton bénéfice net qui s’accumule, une fois tes versements retirés. En novembre, c’est le « À toi » de l’anneau ; au-dessus, les provisions pour l’URSSAF, l’impôt, la TVA et la CFE. Elles montent quand un client te paie et baissent quand tu règles une échéance. Plein : réel. Hachuré : prévu. Survole ou touche une partie : son détail s’affiche dessous.</p><p><b>À toi, provisions</b> : au premier et au dernier mois de l’année choisie. L’année prochaine s’arrête à douze mois d’ici ; ton suivi commence au premier solde saisi.</p><p><b>Minimum souhaité</b> : ce que tu veux te verser au moins chaque mois. Il est retiré de ton bénéfice net dans les mois à venir ; change-le pour voir ce qui reste.</p><p><b>Trésorerie de sécurité</b> : ce que tu veux garder sur ton compte quoi qu’il arrive. C’est le même réglage que dans Réglages › Réserve. Un mois où « à toi » passe dessous est en orange.</p><p><b>Point le plus bas</b> (le rond) : le jour où « à toi » est au plus bas dans ce qui reste de l’année choisie. Il tombe souvent juste avant le paiement d’un client, ce que la fin de mois ne montre pas.</p><p><b>Pour retrouver une mission</b> (mois encadré) : les mois entre la fin de tes missions et le dernier mois où il te reste de l’argent, trésorerie de sécurité comprise. Un mois est retiré, le temps d’être payé à 30 jours : la mission commence au plus tard le premier jour du dernier mois où il te reste de l’argent.</p><p><b>La dernière ligne</b> : ce qui compte dans le prévu, tes factures envoyées, puis tes missions telles que tu les as renseignées dans Activité, jours, tarif et fin. « Et si ? » permet d’essayer une fin plus tôt ou une mission pas encore signée : ta fiche ne change pas.</p></div></div><div class="tr-pas tr-ans" role="group" aria-label="Année"><button type="button" data-an="-1" aria-label="Année précédente">‹</button><output></output><button type="button" data-an="1" aria-label="Année suivante">›</button></div></div><div class="tr-leg" aria-live="polite"></div>
+<div class="tr-g"></div>
+<div class="tr-det" aria-live="polite"></div>
+<p class="tr-relais tr-bas" aria-live="polite"></p>
+<p class="tr-relais" aria-live="polite"></p>
+<div class="tr-m tr-min"><span>Minimum souhaité<small>versé à toi chaque mois</small></span><div class="tr-pas" role="group" aria-label="Versement minimum souhaité par mois"><button type="button" data-pas="-500" aria-label="Moins 500 euros">−</button><output></output><button type="button" data-pas="500" aria-label="Plus 500 euros">+</button></div></div>
+<div class="tr-m tr-min tr-sec"><span>Trésorerie de sécurité<small>le trait pointillé du graphe</small></span><div class="tr-pas" role="group" aria-label="Trésorerie de sécurité"><button type="button" data-sec-pas="-500" aria-label="Moins 500 euros">−</button><output></output><button type="button" data-sec-pas="500" aria-label="Plus 500 euros">+</button></div></div>
+<details class="tr-mi" open><summary><span data-mc></span><span class="fl">Et si ? ›</span></summary><div class="tr-m"><label><input type="checkbox" data-ag><span>Agence Démo Conseil<small>4 jours par semaine, 500 € en 2027</small></span></label><div class="tr-pas petit" role="group" aria-label="Fin de la mission Agence Démo Conseil"><button type="button" data-fin-pas="-1" aria-label="Finir un mois plus tôt">−</button><output data-fin-o></output><button type="button" data-fin-pas="1" aria-label="Finir un mois plus tard">+</button></div></div><div class="tr-m"><label><input type="checkbox" data-px><span>Société Exemple<small><em class="warn">◇ pas encore signée</em> · 1 jour par semaine à 550 €</small></span></label><small>janvier à juin 2027</small></div></details></div></section><figcaption>Avec 4 000 € par mois, si Société Exemple signe : ce qu’elle ajoute à ton bénéfice net est en vert clair.</figcaption></figure></div></section>
+<section class="an3-bl" id="s4"><h2 class="an3-num">4 · De quoi chaque part est faite</h2><p class="e-hint">Au clic sur une ligne de l’anneau. Ce que tu as déclaré payé est en ✓, avec sa date.</p><div class="tr-parts"><aside class="pi-volet"><div class="e-lab">Sur ton compte</div><h2>À toi</h2><div class="e-num">14 350 €</div><ul class="pi-eq"><li class=""><span>Gardé avant 2026</span><span class="">4 320 €</span></li><li class=""><span>Bénéfice net depuis janvier<small class="tr-s">le même que dans l’Analyse</small></span><span class="">44 324 €</span></li><li class=""><span>Versé à toi<small class="tr-s">janvier à novembre, sans les 600 € d’impôt</small></span><span class="">−32 400 €</span></li><li class=""><span>TVA de 2 factures payées sans TVA<small class="tr-s">août et octobre, à ta charge</small></span><span class="">−2 000 €</span></li><li class=""><span>Écarts entre cotisations prévues et payées</span><span class="">106 €</span></li></ul><ul class="pi-eq"><li class="t"><span>À toi</span><span class="">14 350 €</span></li><li class=""><span>Trésorerie de sécurité</span><span class="">−8 000 €</span></li><li class="t"><span>Tu peux te verser</span><span class="">6 350 €</span></li></ul><a class="e-btn pi-go" style="width:100%;margin-top:10px" href="#">Me verser</a></aside><aside class="pi-volet"><div class="e-lab">Sur ton compte</div><h2>Impôt provisionné</h2><div class="e-num">9 215 €</div><ul class="pi-eq"><li class=""><span>Impôt estimé pour 2026<small class="tr-s">sur 79 680 € de chiffre d’affaires</small></span><span class="">11 285 €</span></li><li class="t"><span>dont la part de ce qui est déjà encaissé<small class="tr-s">91 % de l’année</small></span><span class="">10 265 €</span></li></ul><p class="tr-pp">Déjà payé, retiré</p><ul class="pi-eq"><li class=""><span>Acomptes<small class="tr-s"><em class="ok">✓</em> 15 septembre, 15 octobre, 16 novembre</small></span><span class="">−450 €</span></li><li class=""><span>Viré à ton compte perso pour l’impôt<small class="tr-s"><em class="ok">✓</em> 27 novembre</small></span><span class="">−600 €</span></li></ul><ul class="pi-eq"><li class="t"><span>Reste provisionné</span><span class="">9 215 €</span></li></ul><a class="e-btn pi-go" style="width:100%;margin-top:10px" href="#">Saisir un paiement</a><a class="e-btn" style="width:100%;margin-top:10px" href="#">Voir dans Obligations</a></aside><aside class="pi-volet"><div class="e-lab">Sur ton compte</div><h2>URSSAF provisionnée</h2><div class="e-num">7 926 €</div><ul class="pi-eq"><li class=""><span>Troisième trimestre<small class="tr-s"><b class="late">▲ en retard</b> · limite 31 octobre</small></span><span class="">4 598 €</span></li><li class=""><span>Octobre et novembre<small class="tr-s">à déclarer en janvier</small></span><span class="">3 328 €</span></li></ul><ul class="pi-eq"><li class="t"><span>Reste provisionné</span><span class="">7 926 €</span></li></ul><p class="tr-pp">Déjà payé en 2026, sorti du compte</p><ul class="pi-eq"><li class=""><span>Quatrième trimestre 2025<small class="tr-s"><em class="ok">✓</em> 30 janvier</small></span><span class="">1 417 €</span></li><li class=""><span>Premier trimestre<small class="tr-s"><em class="ok">✓</em> 30 avril</small></span><span class="">2 335 €</span></li><li class=""><span>Deuxième trimestre<small class="tr-s"><em class="ok">✓</em> 31 juillet</small></span><span class="">6 021 €</span></li></ul><a class="e-btn pi-go" style="width:100%;margin-top:10px" href="#">Déclarer le troisième trimestre</a></aside><aside class="pi-volet"><div class="e-lab">Sur ton compte</div><h2>TVA provisionnée</h2><div class="e-num">3 140 €</div><ul class="pi-eq"><li class=""><span>TVA facturée et encaissée<small class="tr-s">avoir de novembre déduit</small></span><span class="">3 744 €</span></li><li class=""><span>TVA de 2 factures payées sans TVA<small class="tr-s"><b class="warn">◇ à vérifier</b> · août et octobre</small></span><span class="">2 000 €</span></li><li class=""><span>TVA récupérée sur tes achats</span><span class="">−160 €</span></li></ul><p class="tr-pp">Déjà payé, retiré</p><ul class="pi-eq"><li class=""><span>Troisième trimestre<small class="tr-s"><em class="ok">✓</em> 24 octobre</small></span><span class="">−2 444 €</span></li></ul><ul class="pi-eq"><li class="t"><span>Reste provisionné</span><span class="">3 140 €</span></li></ul><a class="e-btn pi-go" style="width:100%;margin-top:10px" href="#">Voir les 2 factures</a><a class="e-btn" style="width:100%;margin-top:10px" href="#">Saisir un paiement</a></aside><aside class="pi-volet"><div class="e-lab">Sur ton compte</div><h2>CFE provisionnée</h2><div class="e-num">214 €</div><ul class="pi-eq"><li class=""><span>Avis 2026<small class="tr-s">à payer le 15 décembre</small></span><span class="">214 €</span></li></ul><ul class="pi-eq"><li class="t"><span>Reste provisionné<small class="tr-s">rien n’est encore payé</small></span><span class="">214 €</span></li></ul><a class="e-btn pi-go" style="width:100%;margin-top:10px" href="#">Marquer payée</a></aside></div></section>
+<section class="an3-bl" id="s5"><h2 class="an3-num">5 · Le détail d’un mois</h2><p class="e-hint">Au survol ou au toucher d’une partie de barre, sa valeur et sa composition s’affichent sous le graphe. « Tout le mois » ouvre les entrées et les échéances, avec leurs gestes.</p><div class="pi-vs"><aside class="pi-volet" data-fige="1"></aside></div></section>
+<section class="an3-bl" id="s6"><h2 class="an3-num">6 · Ce qui quitte la page</h2><p class="e-hint">Rien n’est perdu : chaque chose a déjà sa place, ou en reçoit une.</p><section class="e-card" style="width:1008px"><table class="e-t pi-bg"><thead><tr><th>Ce qui part</th><th>Où le retrouver</th><th>Pourquoi</th></tr></thead><tbody>
+<tr><td>« Tu peux te verser », le disponible, le dû</td><td>Pilote ; ici, au clic sur le solde</td><td>Le Pilote les montre déjà</td></tr>
+<tr><td>La courbe du disponible</td><td>« Mois par mois »</td><td>Le bénéfice net en bas de chaque barre, les provisions au-dessus</td></tr>
+<tr><td>« Ce qui va bouger »</td><td>Obligations pour les échéances, Factures pour les paiements attendus</td><td>Deux écrans le disent déjà</td></tr>
+<tr><td>Le flux du mois</td><td>Au clic sur le mois, avec « Pointer » et « Payer »</td><td>Il redisait le graphe des entrées et sorties</td></tr>
+<tr><td>Les trois mois passés</td><td>Analyse, « Ce que tu te verses »</td><td>Déjà là-bas, mois par mois</td></tr>
+<tr><td>Le seuil de CA</td><td>Pilote et Analyse</td><td>Déjà sur les deux</td></tr>
+<tr class="last"><td>« Redevable de la TVA depuis le… »</td><td>Obligations, dossier de TVA</td><td>C’est une règle à déclarer, pas de l’argent sur le compte</td></tr></tbody></table></section></section>
+<template id="v-vers"><div class="tr-v" data-montant="3000" data-fin="7" data-pro="0" data-tel="1" data-secu="8000" data-an="2026"><div class="tr-t"><div class="pi-ti"><h2 class="">Mois par mois</h2><button type="button" class="pi-i" data-i aria-label="Comprendre : Mois par mois" aria-expanded="false"><span aria-hidden="true">i</span></button><div class="pi-note" role="note"><p><b>Le graphe</b> : ce qu’il y a sur ton compte à la fin de chaque mois. En bas, ce qui est à toi : ton bénéfice net qui s’accumule, une fois tes versements retirés. En novembre, c’est le « À toi » de l’anneau ; au-dessus, les provisions pour l’URSSAF, l’impôt, la TVA et la CFE. Elles montent quand un client te paie et baissent quand tu règles une échéance. Plein : réel. Hachuré : prévu. Survole ou touche une partie : son détail s’affiche dessous.</p><p><b>À toi, provisions</b> : au premier et au dernier mois de l’année choisie. L’année prochaine s’arrête à douze mois d’ici ; ton suivi commence au premier solde saisi.</p><p><b>Minimum souhaité</b> : ce que tu veux te verser au moins chaque mois. Il est retiré de ton bénéfice net dans les mois à venir ; change-le pour voir ce qui reste.</p><p><b>Trésorerie de sécurité</b> : ce que tu veux garder sur ton compte quoi qu’il arrive. C’est le même réglage que dans Réglages › Réserve. Un mois où « à toi » passe dessous est en orange.</p><p><b>Point le plus bas</b> (le rond) : le jour où « à toi » est au plus bas dans ce qui reste de l’année choisie. Il tombe souvent juste avant le paiement d’un client, ce que la fin de mois ne montre pas.</p><p><b>Pour retrouver une mission</b> (mois encadré) : les mois entre la fin de tes missions et le dernier mois où il te reste de l’argent, trésorerie de sécurité comprise. Un mois est retiré, le temps d’être payé à 30 jours : la mission commence au plus tard le premier jour du dernier mois où il te reste de l’argent.</p><p><b>La dernière ligne</b> : ce qui compte dans le prévu, tes factures envoyées, puis tes missions telles que tu les as renseignées dans Activité, jours, tarif et fin. « Et si ? » permet d’essayer une fin plus tôt ou une mission pas encore signée : ta fiche ne change pas.</p></div></div><div class="tr-pas tr-ans" role="group" aria-label="Année"><button type="button" data-an="-1" aria-label="Année précédente">‹</button><output></output><button type="button" data-an="1" aria-label="Année suivante">›</button></div></div><div class="tr-leg" aria-live="polite"></div>
+<div class="tr-g"></div>
+<div class="tr-det" aria-live="polite"></div>
+<p class="tr-relais tr-bas" aria-live="polite"></p>
+<p class="tr-relais" aria-live="polite"></p>
+<div class="tr-m tr-min"><span>Minimum souhaité<small>versé à toi chaque mois</small></span><div class="tr-pas" role="group" aria-label="Versement minimum souhaité par mois"><button type="button" data-pas="-500" aria-label="Moins 500 euros">−</button><output></output><button type="button" data-pas="500" aria-label="Plus 500 euros">+</button></div></div>
+<div class="tr-m tr-min tr-sec"><span>Trésorerie de sécurité<small>le trait pointillé du graphe</small></span><div class="tr-pas" role="group" aria-label="Trésorerie de sécurité"><button type="button" data-sec-pas="-500" aria-label="Moins 500 euros">−</button><output></output><button type="button" data-sec-pas="500" aria-label="Plus 500 euros">+</button></div></div>
+<details class="tr-mi"><summary><span data-mc></span><span class="fl">Et si ? ›</span></summary><div class="tr-m"><label><input type="checkbox" data-ag><span>Agence Démo Conseil<small>4 jours par semaine, 500 € en 2027</small></span></label><div class="tr-pas petit" role="group" aria-label="Fin de la mission Agence Démo Conseil"><button type="button" data-fin-pas="-1" aria-label="Finir un mois plus tôt">−</button><output data-fin-o></output><button type="button" data-fin-pas="1" aria-label="Finir un mois plus tard">+</button></div></div><div class="tr-m"><label><input type="checkbox" data-px><span>Société Exemple<small><em class="warn">◇ pas encore signée</em> · 1 jour par semaine à 550 €</small></span></label><small>janvier à juin 2027</small></div></details></div></template><template id="v-solde"><div class="e-lab">Sur ton compte</div><h2>À qui est cet argent</h2><div class="e-num">34 845 €</div><ul class="pi-eq"><li><span>Impôt</span><span>−9 215 €</span></li><li><span>URSSAF<small class="tr-s">dont 4 598 € en retard</small></span><span>−7 926 €</span></li><li><span>TVA</span><span>−3 140 €</span></li><li><span>CFE</span><span>−214 €</span></li><li class="t"><span>À toi</span><span>14 350 €</span></li><li><span>Trésorerie de sécurité</span><span>−8 000 €</span></li><li class="t"><span>Tu peux te verser</span><span>6 350 €</span></li><li><span>dont la facture de novembre</span><span>1 022 €</span></li></ul><a class="e-btn pi-go" href="#">Me verser</a></template><template id="v-p-toi"><div class="e-lab">Sur ton compte</div><h2>À toi</h2><div class="e-num">14 350 €</div><ul class="pi-eq"><li class=""><span>Gardé avant 2026</span><span class="">4 320 €</span></li><li class=""><span>Bénéfice net depuis janvier<small class="tr-s">le même que dans l’Analyse</small></span><span class="">44 324 €</span></li><li class=""><span>Versé à toi<small class="tr-s">janvier à novembre, sans les 600 € d’impôt</small></span><span class="">−32 400 €</span></li><li class=""><span>TVA de 2 factures payées sans TVA<small class="tr-s">août et octobre, à ta charge</small></span><span class="">−2 000 €</span></li><li class=""><span>Écarts entre cotisations prévues et payées</span><span class="">106 €</span></li></ul><ul class="pi-eq"><li class="t"><span>À toi</span><span class="">14 350 €</span></li><li class=""><span>Trésorerie de sécurité</span><span class="">−8 000 €</span></li><li class="t"><span>Tu peux te verser</span><span class="">6 350 €</span></li></ul><a class="e-btn pi-go" style="width:100%;margin-top:10px" href="#">Me verser</a></template><template id="v-p-impot"><div class="e-lab">Sur ton compte</div><h2>Impôt provisionné</h2><div class="e-num">9 215 €</div><ul class="pi-eq"><li class=""><span>Impôt estimé pour 2026<small class="tr-s">sur 79 680 € de chiffre d’affaires</small></span><span class="">11 285 €</span></li><li class="t"><span>dont la part de ce qui est déjà encaissé<small class="tr-s">91 % de l’année</small></span><span class="">10 265 €</span></li></ul><p class="tr-pp">Déjà payé, retiré</p><ul class="pi-eq"><li class=""><span>Acomptes<small class="tr-s"><em class="ok">✓</em> 15 septembre, 15 octobre, 16 novembre</small></span><span class="">−450 €</span></li><li class=""><span>Viré à ton compte perso pour l’impôt<small class="tr-s"><em class="ok">✓</em> 27 novembre</small></span><span class="">−600 €</span></li></ul><ul class="pi-eq"><li class="t"><span>Reste provisionné</span><span class="">9 215 €</span></li></ul><a class="e-btn pi-go" style="width:100%;margin-top:10px" href="#">Saisir un paiement</a><a class="e-btn" style="width:100%;margin-top:10px" href="#">Voir dans Obligations</a></template><template id="v-p-urssaf"><div class="e-lab">Sur ton compte</div><h2>URSSAF provisionnée</h2><div class="e-num">7 926 €</div><ul class="pi-eq"><li class=""><span>Troisième trimestre<small class="tr-s"><b class="late">▲ en retard</b> · limite 31 octobre</small></span><span class="">4 598 €</span></li><li class=""><span>Octobre et novembre<small class="tr-s">à déclarer en janvier</small></span><span class="">3 328 €</span></li></ul><ul class="pi-eq"><li class="t"><span>Reste provisionné</span><span class="">7 926 €</span></li></ul><p class="tr-pp">Déjà payé en 2026, sorti du compte</p><ul class="pi-eq"><li class=""><span>Quatrième trimestre 2025<small class="tr-s"><em class="ok">✓</em> 30 janvier</small></span><span class="">1 417 €</span></li><li class=""><span>Premier trimestre<small class="tr-s"><em class="ok">✓</em> 30 avril</small></span><span class="">2 335 €</span></li><li class=""><span>Deuxième trimestre<small class="tr-s"><em class="ok">✓</em> 31 juillet</small></span><span class="">6 021 €</span></li></ul><a class="e-btn pi-go" style="width:100%;margin-top:10px" href="#">Déclarer le troisième trimestre</a></template><template id="v-p-tva"><div class="e-lab">Sur ton compte</div><h2>TVA provisionnée</h2><div class="e-num">3 140 €</div><ul class="pi-eq"><li class=""><span>TVA facturée et encaissée<small class="tr-s">avoir de novembre déduit</small></span><span class="">3 744 €</span></li><li class=""><span>TVA de 2 factures payées sans TVA<small class="tr-s"><b class="warn">◇ à vérifier</b> · août et octobre</small></span><span class="">2 000 €</span></li><li class=""><span>TVA récupérée sur tes achats</span><span class="">−160 €</span></li></ul><p class="tr-pp">Déjà payé, retiré</p><ul class="pi-eq"><li class=""><span>Troisième trimestre<small class="tr-s"><em class="ok">✓</em> 24 octobre</small></span><span class="">−2 444 €</span></li></ul><ul class="pi-eq"><li class="t"><span>Reste provisionné</span><span class="">3 140 €</span></li></ul><a class="e-btn pi-go" style="width:100%;margin-top:10px" href="#">Voir les 2 factures</a><a class="e-btn" style="width:100%;margin-top:10px" href="#">Saisir un paiement</a></template><template id="v-p-cfe"><div class="e-lab">Sur ton compte</div><h2>CFE provisionnée</h2><div class="e-num">214 €</div><ul class="pi-eq"><li class=""><span>Avis 2026<small class="tr-s">à payer le 15 décembre</small></span><span class="">214 €</span></li></ul><ul class="pi-eq"><li class="t"><span>Reste provisionné<small class="tr-s">rien n’est encore payé</small></span><span class="">214 €</span></li></ul><a class="e-btn pi-go" style="width:100%;margin-top:10px" href="#">Marquer payée</a></template><template id="v-mouv"><div class="tr-t"><h2>Mouvements</h2><div class="tr-pas tr-ans"><button type="button" disabled aria-label="Année précédente">‹</button><output>2026</output><button type="button" disabled aria-label="Année suivante">›</button></div></div><p class="tr-mo">Novembre</p><ul class="tr-mv"><li><span class="d">27/11</span><span class="n">Vers ton compte perso<small><em class="ok">✓</em> versé à toi, dont 600 € pour l’impôt</small></span><span class="v ">−3 000 €</span></li><li><span class="d">26/11</span><span class="n">Agence Démo Conseil<small><em class="ok">✓</em> facture 2026-010, encaissée</small></span><span class="v ok">+8 640 €</span></li><li><span class="d">16/11</span><span class="n">Impôt<small><em class="ok">✓</em> échéance de novembre, payée</small></span><span class="v ">−150 €</span></li><li><span class="d">12/11</span><span class="n">Société Démo Direct<small><em class="ok">✓</em> avoir remboursé</small></span><span class="v ">−1 800 €</span></li></ul></template><template id="v-releve"><h2>Ton relevé de novembre</h2><p class="tr-qt"><span data-qt><b class="warn">◇ 2 questions</b> sur ton relevé</span></p><ul class="tr-mv"><li class="tr-q" data-fait="repas, ticket à joindre"><span class="d">19/11</span><span class="n">Bistrot Démo<small>Un repas ?</small></span><span class="v">−46,80 €</span><span class="tr-g2"><button type="button" class="e-btn pi-go" data-oui>Repas pro, photo du ticket</button><button type="button" class="e-btn" data-oui="autre">Autre chose</button></span></li><li class="tr-q" data-fait="assurance, FREEL la rangera seul le mois prochain"><span class="d">03/11</span><span class="n">Assurance Démo<small>C’est quoi ?</small></span><span class="v">−42 €</span><span class="tr-g2"><button type="button" class="e-btn pi-go" data-oui>Assurance RC Pro</button><button type="button" class="e-btn" data-oui="autre">Autre chose</button></span></li></ul><p class="tr-qt"><span><b class="ok">✓ Rapprochés</b></span></p><ul class="tr-mv"><li><span class="d">27/11</span><span class="n">Vers ton compte perso<small><em class="ok">✓</em> versé à toi, dont 600 € pour l’impôt</small></span><span class="v ">−3 000 €</span></li><li><span class="d">26/11</span><span class="n">Agence Démo Conseil<small><em class="ok">✓</em> facture 2026-010, encaissée</small></span><span class="v ok">+8 640 €</span></li><li><span class="d">16/11</span><span class="n">Impôt<small><em class="ok">✓</em> échéance de novembre, payée</small></span><span class="v ">−150 €</span></li><li><span class="d">12/11</span><span class="n">Société Démo Direct<small><em class="ok">✓</em> avoir remboursé</small></span><span class="v ">−1 800 €</span></li></ul></template>
+</div>
+<script>
+/* Le graphe se redessine quand le montant, la lecture ou le « et si » change :
+   on juge la réponse, pas une image figée. */
+(function () {
+  var D = [{"max":836,"mois":[{"m":"2026-11","e":0,"d":123,"urssaf":4598,"tva":0,"impot":0,"cfe":0,"le":{"urssaf":"2026-10-31"},"sans":14227,"solde":30124},{"m":"2026-12","e":8640,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":214,"le":{"cfe":"2026-12-15"},"sans":18427,"solde":38427},{"m":"2027-01","e":0,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":18304,"solde":38304},{"m":"2027-02","e":0,"d":123,"urssaf":5186,"tva":0,"impot":0,"cfe":0,"le":{"urssaf":"2027-02-01"},"sans":18181,"solde":32996},{"m":"2027-03","e":0,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":18058,"solde":32873},{"m":"2027-04","e":0,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":17935,"solde":32750},{"m":"2027-05","e":0,"d":123,"urssaf":0,"tva":4580,"impot":0,"cfe":0,"le":{"tva":"2027-05-04"},"sans":17812,"solde":28047},{"m":"2027-06","e":0,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":17689,"solde":27924},{"m":"2027-07","e":0,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":17566,"solde":27801},{"m":"2027-08","e":0,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":17443,"solde":27678},{"m":"2027-09","e":0,"d":123,"urssaf":0,"tva":0,"impot":2559,"cfe":0,"le":{"impot":"2027-09-27"},"sans":17320,"solde":24996},{"m":"2027-10","e":0,"d":123,"urssaf":0,"tva":0,"impot":2559,"cfe":0,"le":{"impot":"2027-10-25"},"sans":17197,"solde":22314}]},{"max":1242,"mois":[{"m":"2026-11","e":0,"d":123,"urssaf":4598,"tva":0,"impot":0,"cfe":0,"le":{"urssaf":"2026-10-31"},"sans":14227,"solde":30124},{"m":"2026-12","e":8640,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":214,"le":{"cfe":"2026-12-15"},"sans":18427,"solde":38427},{"m":"2027-01","e":8928,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":22771,"solde":47232},{"m":"2027-02","e":0,"d":123,"urssaf":5186,"tva":0,"impot":0,"cfe":0,"le":{"urssaf":"2027-02-01"},"sans":22648,"solde":41924},{"m":"2027-03","e":0,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":22525,"solde":41801},{"m":"2027-04","e":0,"d":123,"urssaf":1920,"tva":1488,"impot":0,"cfe":0,"le":{"urssaf":"2027-04-30","tva":"2027-04-30"},"sans":22402,"solde":38270},{"m":"2027-05","e":0,"d":123,"urssaf":0,"tva":4580,"impot":0,"cfe":0,"le":{"tva":"2027-05-04"},"sans":22279,"solde":33567},{"m":"2027-06","e":0,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":22156,"solde":33444},{"m":"2027-07","e":0,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":22033,"solde":33321},{"m":"2027-08","e":0,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":21910,"solde":33198},{"m":"2027-09","e":0,"d":123,"urssaf":0,"tva":0,"impot":2559,"cfe":0,"le":{"impot":"2027-09-27"},"sans":21787,"solde":30516},{"m":"2027-10","e":0,"d":123,"urssaf":0,"tva":0,"impot":2559,"cfe":0,"le":{"impot":"2027-10-25"},"sans":21664,"solde":27835}]},{"max":1665,"mois":[{"m":"2026-11","e":0,"d":123,"urssaf":4598,"tva":0,"impot":0,"cfe":0,"le":{"urssaf":"2026-10-31"},"sans":14227,"solde":30124},{"m":"2026-12","e":8640,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":214,"le":{"cfe":"2026-12-15"},"sans":18427,"solde":38427},{"m":"2027-01","e":8928,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":22771,"solde":47232},{"m":"2027-02","e":0,"d":123,"urssaf":5186,"tva":0,"impot":0,"cfe":0,"le":{"urssaf":"2027-02-01"},"sans":22648,"solde":41924},{"m":"2027-03","e":9300,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":27178,"solde":51101},{"m":"2027-04","e":0,"d":123,"urssaf":3919,"tva":3038,"impot":0,"cfe":0,"le":{"urssaf":"2027-04-30","tva":"2027-04-30"},"sans":27055,"solde":44021},{"m":"2027-05","e":0,"d":123,"urssaf":0,"tva":4580,"impot":0,"cfe":0,"le":{"tva":"2027-05-04"},"sans":26932,"solde":39318},{"m":"2027-06","e":0,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":26809,"solde":39195},{"m":"2027-07","e":0,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":26686,"solde":39072},{"m":"2027-08","e":0,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":26563,"solde":38949},{"m":"2027-09","e":0,"d":123,"urssaf":0,"tva":0,"impot":2559,"cfe":0,"le":{"impot":"2027-09-27"},"sans":26440,"solde":36267},{"m":"2027-10","e":0,"d":123,"urssaf":0,"tva":0,"impot":2559,"cfe":0,"le":{"impot":"2027-10-25"},"sans":26317,"solde":33585}]},{"max":2101,"mois":[{"m":"2026-11","e":0,"d":123,"urssaf":4598,"tva":0,"impot":0,"cfe":0,"le":{"urssaf":"2026-10-31"},"sans":14227,"solde":30124},{"m":"2026-12","e":8640,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":214,"le":{"cfe":"2026-12-15"},"sans":18427,"solde":38427},{"m":"2027-01","e":8928,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":22771,"solde":47232},{"m":"2027-02","e":0,"d":123,"urssaf":5186,"tva":0,"impot":0,"cfe":0,"le":{"urssaf":"2027-02-01"},"sans":22648,"solde":41924},{"m":"2027-03","e":18900,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":31981,"solde":60701},{"m":"2027-04","e":0,"d":123,"urssaf":5983,"tva":4638,"impot":0,"cfe":0,"le":{"urssaf":"2027-04-30","tva":"2027-04-30"},"sans":31858,"solde":49957},{"m":"2027-05","e":0,"d":123,"urssaf":0,"tva":4580,"impot":0,"cfe":0,"le":{"tva":"2027-05-04"},"sans":31735,"solde":45254},{"m":"2027-06","e":0,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":31612,"solde":45131},{"m":"2027-07","e":0,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":31489,"solde":45008},{"m":"2027-08","e":0,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":31366,"solde":44885},{"m":"2027-09","e":0,"d":123,"urssaf":0,"tva":0,"impot":2559,"cfe":0,"le":{"impot":"2027-09-27"},"sans":31243,"solde":42203},{"m":"2027-10","e":0,"d":123,"urssaf":0,"tva":0,"impot":2559,"cfe":0,"le":{"impot":"2027-10-25"},"sans":31120,"solde":39521}]},{"max":2576,"mois":[{"m":"2026-11","e":0,"d":123,"urssaf":4598,"tva":0,"impot":0,"cfe":0,"le":{"urssaf":"2026-10-31"},"sans":14227,"solde":30124},{"m":"2026-12","e":8640,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":214,"le":{"cfe":"2026-12-15"},"sans":18427,"solde":38427},{"m":"2027-01","e":8928,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":22771,"solde":47232},{"m":"2027-02","e":0,"d":123,"urssaf":5186,"tva":0,"impot":0,"cfe":0,"le":{"urssaf":"2027-02-01"},"sans":22648,"solde":41924},{"m":"2027-03","e":18900,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":31981,"solde":60701},{"m":"2027-04","e":10800,"d":123,"urssaf":5983,"tva":4638,"impot":0,"cfe":0,"le":{"urssaf":"2027-04-30","tva":"2027-04-30"},"sans":37261,"solde":60757},{"m":"2027-05","e":0,"d":123,"urssaf":0,"tva":4580,"impot":0,"cfe":0,"le":{"tva":"2027-05-04"},"sans":37138,"solde":56054},{"m":"2027-06","e":0,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":37015,"solde":55931},{"m":"2027-07","e":0,"d":123,"urssaf":0,"tva":1800,"impot":0,"cfe":0,"le":{"tva":"2027-07-31"},"sans":36892,"solde":54008},{"m":"2027-08","e":0,"d":123,"urssaf":2322,"tva":0,"impot":0,"cfe":0,"le":{"urssaf":"2027-08-02"},"sans":36769,"solde":51563},{"m":"2027-09","e":0,"d":123,"urssaf":0,"tva":0,"impot":2559,"cfe":0,"le":{"impot":"2027-09-27"},"sans":36646,"solde":48881},{"m":"2027-10","e":0,"d":123,"urssaf":0,"tva":0,"impot":2559,"cfe":0,"le":{"impot":"2027-10-25"},"sans":36523,"solde":46199}]},{"max":3002,"mois":[{"m":"2026-11","e":0,"d":123,"urssaf":4598,"tva":0,"impot":0,"cfe":0,"le":{"urssaf":"2026-10-31"},"sans":14227,"solde":30124},{"m":"2026-12","e":8640,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":214,"le":{"cfe":"2026-12-15"},"sans":18427,"solde":38427},{"m":"2027-01","e":8928,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":22771,"solde":47232},{"m":"2027-02","e":0,"d":123,"urssaf":5186,"tva":0,"impot":0,"cfe":0,"le":{"urssaf":"2027-02-01"},"sans":22648,"solde":41924},{"m":"2027-03","e":18900,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":31981,"solde":60701},{"m":"2027-04","e":10800,"d":123,"urssaf":5983,"tva":4638,"impot":0,"cfe":0,"le":{"urssaf":"2027-04-30","tva":"2027-04-30"},"sans":37261,"solde":60757},{"m":"2027-05","e":10200,"d":123,"urssaf":0,"tva":4580,"impot":0,"cfe":0,"le":{"tva":"2027-05-04"},"sans":42241,"solde":66254},{"m":"2027-06","e":0,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":42118,"solde":66131},{"m":"2027-07","e":0,"d":123,"urssaf":0,"tva":3500,"impot":0,"cfe":0,"le":{"tva":"2027-07-31"},"sans":41995,"solde":62508},{"m":"2027-08","e":0,"d":123,"urssaf":4515,"tva":0,"impot":0,"cfe":0,"le":{"urssaf":"2027-08-02"},"sans":41872,"solde":57870},{"m":"2027-09","e":0,"d":123,"urssaf":0,"tva":0,"impot":2559,"cfe":0,"le":{"impot":"2027-09-27"},"sans":41749,"solde":55188},{"m":"2027-10","e":0,"d":123,"urssaf":0,"tva":0,"impot":2559,"cfe":0,"le":{"impot":"2027-10-25"},"sans":41626,"solde":52506}]},{"max":3377,"mois":[{"m":"2026-11","e":0,"d":123,"urssaf":4598,"tva":0,"impot":0,"cfe":0,"le":{"urssaf":"2026-10-31"},"sans":14227,"solde":30124},{"m":"2026-12","e":8640,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":214,"le":{"cfe":"2026-12-15"},"sans":18427,"solde":38427},{"m":"2027-01","e":8928,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":22771,"solde":47232},{"m":"2027-02","e":0,"d":123,"urssaf":5186,"tva":0,"impot":0,"cfe":0,"le":{"urssaf":"2027-02-01"},"sans":22648,"solde":41924},{"m":"2027-03","e":18900,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":31981,"solde":60701},{"m":"2027-04","e":10800,"d":123,"urssaf":5983,"tva":4638,"impot":0,"cfe":0,"le":{"urssaf":"2027-04-30","tva":"2027-04-30"},"sans":37261,"solde":60757},{"m":"2027-05","e":10200,"d":123,"urssaf":0,"tva":4580,"impot":0,"cfe":0,"le":{"tva":"2027-05-04"},"sans":42241,"solde":66254},{"m":"2027-06","e":9000,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":46621,"solde":75131},{"m":"2027-07","e":0,"d":123,"urssaf":0,"tva":5000,"impot":0,"cfe":0,"le":{"tva":"2027-07-31"},"sans":46498,"solde":70008},{"m":"2027-08","e":0,"d":123,"urssaf":6450,"tva":0,"impot":0,"cfe":0,"le":{"urssaf":"2027-08-02"},"sans":46375,"solde":63435},{"m":"2027-09","e":0,"d":123,"urssaf":0,"tva":0,"impot":2559,"cfe":0,"le":{"impot":"2027-09-27"},"sans":46252,"solde":60753},{"m":"2027-10","e":0,"d":123,"urssaf":0,"tva":0,"impot":2559,"cfe":0,"le":{"impot":"2027-10-25"},"sans":46129,"solde":58071}]},{"max":3827,"mois":[{"m":"2026-11","e":0,"d":123,"urssaf":4598,"tva":0,"impot":0,"cfe":0,"le":{"urssaf":"2026-10-31"},"sans":14227,"solde":30124},{"m":"2026-12","e":8640,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":214,"le":{"cfe":"2026-12-15"},"sans":18427,"solde":38427},{"m":"2027-01","e":8928,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":22771,"solde":47232},{"m":"2027-02","e":0,"d":123,"urssaf":5186,"tva":0,"impot":0,"cfe":0,"le":{"urssaf":"2027-02-01"},"sans":22648,"solde":41924},{"m":"2027-03","e":18900,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":31981,"solde":60701},{"m":"2027-04","e":10800,"d":123,"urssaf":5983,"tva":4638,"impot":0,"cfe":0,"le":{"urssaf":"2027-04-30","tva":"2027-04-30"},"sans":37261,"solde":60757},{"m":"2027-05","e":10200,"d":123,"urssaf":0,"tva":4580,"impot":0,"cfe":0,"le":{"tva":"2027-05-04"},"sans":42241,"solde":66254},{"m":"2027-06","e":9000,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":46621,"solde":75131},{"m":"2027-07","e":10800,"d":123,"urssaf":0,"tva":5000,"impot":0,"cfe":0,"le":{"tva":"2027-07-31"},"sans":51902,"solde":80808},{"m":"2027-08","e":0,"d":123,"urssaf":6450,"tva":0,"impot":0,"cfe":0,"le":{"urssaf":"2027-08-02"},"sans":51779,"solde":74235},{"m":"2027-09","e":0,"d":123,"urssaf":0,"tva":0,"impot":2559,"cfe":0,"le":{"impot":"2027-09-27"},"sans":51656,"solde":71553},{"m":"2027-10","e":0,"d":123,"urssaf":0,"tva":1800,"impot":2559,"cfe":0,"le":{"impot":"2027-10-25","tva":"2027-10-31"},"sans":51533,"solde":67071}]},{"max":1586,"mois":[{"m":"2026-11","e":0,"d":123,"urssaf":4598,"tva":0,"impot":0,"cfe":0,"le":{"urssaf":"2026-10-31"},"sans":14227,"solde":30124},{"m":"2026-12","e":8640,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":214,"le":{"cfe":"2026-12-15"},"sans":18427,"solde":38427},{"m":"2027-01","e":0,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":18304,"solde":38304},{"m":"2027-02","e":0,"d":123,"urssaf":5186,"tva":0,"impot":0,"cfe":0,"le":{"urssaf":"2027-02-01"},"sans":18181,"solde":32996},{"m":"2027-03","e":5280,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":20700,"solde":38153},{"m":"2027-04","e":2640,"d":123,"urssaf":1135,"tva":880,"impot":0,"cfe":0,"le":{"urssaf":"2027-04-30","tva":"2027-04-30"},"sans":21898,"solde":38654},{"m":"2027-05","e":3300,"d":123,"urssaf":0,"tva":4580,"impot":0,"cfe":0,"le":{"tva":"2027-05-04"},"sans":23426,"solde":37251},{"m":"2027-06","e":2640,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":24623,"solde":39768},{"m":"2027-07","e":2640,"d":123,"urssaf":0,"tva":1430,"impot":0,"cfe":0,"le":{"tva":"2027-07-31"},"sans":25821,"solde":40855},{"m":"2027-08","e":0,"d":123,"urssaf":1845,"tva":0,"impot":0,"cfe":0,"le":{"urssaf":"2027-08-02"},"sans":25698,"solde":38888},{"m":"2027-09","e":0,"d":123,"urssaf":0,"tva":0,"impot":2559,"cfe":0,"le":{"impot":"2027-09-27"},"sans":25575,"solde":36206},{"m":"2027-10","e":0,"d":123,"urssaf":0,"tva":440,"impot":2559,"cfe":0,"le":{"impot":"2027-10-25","tva":"2027-10-31"},"sans":25452,"solde":33084}]},{"max":1992,"mois":[{"m":"2026-11","e":0,"d":123,"urssaf":4598,"tva":0,"impot":0,"cfe":0,"le":{"urssaf":"2026-10-31"},"sans":14227,"solde":30124},{"m":"2026-12","e":8640,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":214,"le":{"cfe":"2026-12-15"},"sans":18427,"solde":38427},{"m":"2027-01","e":8928,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":22771,"solde":47232},{"m":"2027-02","e":0,"d":123,"urssaf":5186,"tva":0,"impot":0,"cfe":0,"le":{"urssaf":"2027-02-01"},"sans":22648,"solde":41924},{"m":"2027-03","e":5280,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":25166,"solde":47081},{"m":"2027-04","e":2640,"d":123,"urssaf":3055,"tva":2368,"impot":0,"cfe":0,"le":{"urssaf":"2027-04-30","tva":"2027-04-30"},"sans":26364,"solde":44175},{"m":"2027-05","e":3300,"d":123,"urssaf":0,"tva":4580,"impot":0,"cfe":0,"le":{"tva":"2027-05-04"},"sans":27892,"solde":42772},{"m":"2027-06","e":2640,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":29090,"solde":45289},{"m":"2027-07","e":2640,"d":123,"urssaf":0,"tva":1430,"impot":0,"cfe":0,"le":{"tva":"2027-07-31"},"sans":30288,"solde":46376},{"m":"2027-08","e":0,"d":123,"urssaf":1845,"tva":0,"impot":0,"cfe":0,"le":{"urssaf":"2027-08-02"},"sans":30165,"solde":44408},{"m":"2027-09","e":0,"d":123,"urssaf":0,"tva":0,"impot":2559,"cfe":0,"le":{"impot":"2027-09-27"},"sans":30042,"solde":41727},{"m":"2027-10","e":0,"d":123,"urssaf":0,"tva":440,"impot":2559,"cfe":0,"le":{"impot":"2027-10-25","tva":"2027-10-31"},"sans":29919,"solde":38605}]},{"max":2414,"mois":[{"m":"2026-11","e":0,"d":123,"urssaf":4598,"tva":0,"impot":0,"cfe":0,"le":{"urssaf":"2026-10-31"},"sans":14227,"solde":30124},{"m":"2026-12","e":8640,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":214,"le":{"cfe":"2026-12-15"},"sans":18427,"solde":38427},{"m":"2027-01","e":8928,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":22771,"solde":47232},{"m":"2027-02","e":0,"d":123,"urssaf":5186,"tva":0,"impot":0,"cfe":0,"le":{"urssaf":"2027-02-01"},"sans":22648,"solde":41924},{"m":"2027-03","e":14580,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":29819,"solde":56381},{"m":"2027-04","e":2640,"d":123,"urssaf":5054,"tva":3918,"impot":0,"cfe":0,"le":{"urssaf":"2027-04-30","tva":"2027-04-30"},"sans":31017,"solde":49925},{"m":"2027-05","e":3300,"d":123,"urssaf":0,"tva":4580,"impot":0,"cfe":0,"le":{"tva":"2027-05-04"},"sans":32545,"solde":48522},{"m":"2027-06","e":2640,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":33743,"solde":51039},{"m":"2027-07","e":2640,"d":123,"urssaf":0,"tva":1430,"impot":0,"cfe":0,"le":{"tva":"2027-07-31"},"sans":34941,"solde":52126},{"m":"2027-08","e":0,"d":123,"urssaf":1845,"tva":0,"impot":0,"cfe":0,"le":{"urssaf":"2027-08-02"},"sans":34818,"solde":50159},{"m":"2027-09","e":0,"d":123,"urssaf":0,"tva":0,"impot":2559,"cfe":0,"le":{"impot":"2027-09-27"},"sans":34695,"solde":47477},{"m":"2027-10","e":0,"d":123,"urssaf":0,"tva":440,"impot":2559,"cfe":0,"le":{"impot":"2027-10-25","tva":"2027-10-31"},"sans":34572,"solde":44355}]},{"max":2814,"mois":[{"m":"2026-11","e":0,"d":123,"urssaf":4598,"tva":0,"impot":0,"cfe":0,"le":{"urssaf":"2026-10-31"},"sans":14227,"solde":30124},{"m":"2026-12","e":8640,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":214,"le":{"cfe":"2026-12-15"},"sans":18427,"solde":38427},{"m":"2027-01","e":8928,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":22771,"solde":47232},{"m":"2027-02","e":0,"d":123,"urssaf":5186,"tva":0,"impot":0,"cfe":0,"le":{"urssaf":"2027-02-01"},"sans":22648,"solde":41924},{"m":"2027-03","e":24180,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":34622,"solde":65981},{"m":"2027-04","e":2640,"d":123,"urssaf":7118,"tva":5518,"impot":0,"cfe":0,"le":{"urssaf":"2027-04-30","tva":"2027-04-30"},"sans":35820,"solde":55861},{"m":"2027-05","e":3300,"d":123,"urssaf":0,"tva":4580,"impot":0,"cfe":0,"le":{"tva":"2027-05-04"},"sans":37348,"solde":54458},{"m":"2027-06","e":2640,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":38546,"solde":56975},{"m":"2027-07","e":2640,"d":123,"urssaf":0,"tva":1430,"impot":0,"cfe":0,"le":{"tva":"2027-07-31"},"sans":39744,"solde":58062},{"m":"2027-08","e":0,"d":123,"urssaf":1845,"tva":0,"impot":0,"cfe":0,"le":{"urssaf":"2027-08-02"},"sans":39621,"solde":56095},{"m":"2027-09","e":0,"d":123,"urssaf":0,"tva":0,"impot":2559,"cfe":0,"le":{"impot":"2027-09-27"},"sans":39498,"solde":53413},{"m":"2027-10","e":0,"d":123,"urssaf":0,"tva":440,"impot":2559,"cfe":0,"le":{"impot":"2027-10-25","tva":"2027-10-31"},"sans":39375,"solde":50291}]},{"max":3264,"mois":[{"m":"2026-11","e":0,"d":123,"urssaf":4598,"tva":0,"impot":0,"cfe":0,"le":{"urssaf":"2026-10-31"},"sans":14227,"solde":30124},{"m":"2026-12","e":8640,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":214,"le":{"cfe":"2026-12-15"},"sans":18427,"solde":38427},{"m":"2027-01","e":8928,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":22771,"solde":47232},{"m":"2027-02","e":0,"d":123,"urssaf":5186,"tva":0,"impot":0,"cfe":0,"le":{"urssaf":"2027-02-01"},"sans":22648,"solde":41924},{"m":"2027-03","e":24180,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":34622,"solde":65981},{"m":"2027-04","e":13440,"d":123,"urssaf":7118,"tva":5518,"impot":0,"cfe":0,"le":{"urssaf":"2027-04-30","tva":"2027-04-30"},"sans":41224,"solde":66661},{"m":"2027-05","e":3300,"d":123,"urssaf":0,"tva":4580,"impot":0,"cfe":0,"le":{"tva":"2027-05-04"},"sans":42752,"solde":65258},{"m":"2027-06","e":2640,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":43949,"solde":67775},{"m":"2027-07","e":2640,"d":123,"urssaf":0,"tva":3230,"impot":0,"cfe":0,"le":{"tva":"2027-07-31"},"sans":45147,"solde":67062},{"m":"2027-08","e":0,"d":123,"urssaf":4167,"tva":0,"impot":0,"cfe":0,"le":{"urssaf":"2027-08-02"},"sans":45024,"solde":62773},{"m":"2027-09","e":0,"d":123,"urssaf":0,"tva":0,"impot":2559,"cfe":0,"le":{"impot":"2027-09-27"},"sans":44901,"solde":60091},{"m":"2027-10","e":0,"d":123,"urssaf":0,"tva":440,"impot":2559,"cfe":0,"le":{"impot":"2027-10-25","tva":"2027-10-31"},"sans":44778,"solde":56969}]},{"max":3690,"mois":[{"m":"2026-11","e":0,"d":123,"urssaf":4598,"tva":0,"impot":0,"cfe":0,"le":{"urssaf":"2026-10-31"},"sans":14227,"solde":30124},{"m":"2026-12","e":8640,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":214,"le":{"cfe":"2026-12-15"},"sans":18427,"solde":38427},{"m":"2027-01","e":8928,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":22771,"solde":47232},{"m":"2027-02","e":0,"d":123,"urssaf":5186,"tva":0,"impot":0,"cfe":0,"le":{"urssaf":"2027-02-01"},"sans":22648,"solde":41924},{"m":"2027-03","e":24180,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":34622,"solde":65981},{"m":"2027-04","e":13440,"d":123,"urssaf":7118,"tva":5518,"impot":0,"cfe":0,"le":{"urssaf":"2027-04-30","tva":"2027-04-30"},"sans":41224,"solde":66661},{"m":"2027-05","e":13500,"d":123,"urssaf":0,"tva":4580,"impot":0,"cfe":0,"le":{"tva":"2027-05-04"},"sans":47855,"solde":75458},{"m":"2027-06","e":2640,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":49053,"solde":77975},{"m":"2027-07","e":2640,"d":123,"urssaf":0,"tva":4930,"impot":0,"cfe":0,"le":{"tva":"2027-07-31"},"sans":50251,"solde":75562},{"m":"2027-08","e":0,"d":123,"urssaf":6360,"tva":0,"impot":0,"cfe":0,"le":{"urssaf":"2027-08-02"},"sans":50128,"solde":69080},{"m":"2027-09","e":0,"d":123,"urssaf":0,"tva":0,"impot":2559,"cfe":0,"le":{"impot":"2027-09-27"},"sans":50005,"solde":66398},{"m":"2027-10","e":0,"d":123,"urssaf":0,"tva":440,"impot":2559,"cfe":0,"le":{"impot":"2027-10-25","tva":"2027-10-31"},"sans":49882,"solde":63276}]},{"max":4065,"mois":[{"m":"2026-11","e":0,"d":123,"urssaf":4598,"tva":0,"impot":0,"cfe":0,"le":{"urssaf":"2026-10-31"},"sans":14227,"solde":30124},{"m":"2026-12","e":8640,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":214,"le":{"cfe":"2026-12-15"},"sans":18427,"solde":38427},{"m":"2027-01","e":8928,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":22771,"solde":47232},{"m":"2027-02","e":0,"d":123,"urssaf":5186,"tva":0,"impot":0,"cfe":0,"le":{"urssaf":"2027-02-01"},"sans":22648,"solde":41924},{"m":"2027-03","e":24180,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":34622,"solde":65981},{"m":"2027-04","e":13440,"d":123,"urssaf":7118,"tva":5518,"impot":0,"cfe":0,"le":{"urssaf":"2027-04-30","tva":"2027-04-30"},"sans":41224,"solde":66661},{"m":"2027-05","e":13500,"d":123,"urssaf":0,"tva":4580,"impot":0,"cfe":0,"le":{"tva":"2027-05-04"},"sans":47855,"solde":75458},{"m":"2027-06","e":11640,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":53555,"solde":86975},{"m":"2027-07","e":2640,"d":123,"urssaf":0,"tva":6430,"impot":0,"cfe":0,"le":{"tva":"2027-07-31"},"sans":54753,"solde":83062},{"m":"2027-08","e":0,"d":123,"urssaf":8295,"tva":0,"impot":0,"cfe":0,"le":{"urssaf":"2027-08-02"},"sans":54630,"solde":74645},{"m":"2027-09","e":0,"d":123,"urssaf":0,"tva":0,"impot":2559,"cfe":0,"le":{"impot":"2027-09-27"},"sans":54507,"solde":71963},{"m":"2027-10","e":0,"d":123,"urssaf":0,"tva":440,"impot":2559,"cfe":0,"le":{"impot":"2027-10-25","tva":"2027-10-31"},"sans":54384,"solde":68841}]},{"max":4261,"mois":[{"m":"2026-11","e":0,"d":123,"urssaf":4598,"tva":0,"impot":0,"cfe":0,"le":{"urssaf":"2026-10-31"},"sans":14227,"solde":30124},{"m":"2026-12","e":8640,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":214,"le":{"cfe":"2026-12-15"},"sans":18427,"solde":38427},{"m":"2027-01","e":8928,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":22771,"solde":47232},{"m":"2027-02","e":0,"d":123,"urssaf":5186,"tva":0,"impot":0,"cfe":0,"le":{"urssaf":"2027-02-01"},"sans":22648,"solde":41924},{"m":"2027-03","e":24180,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":34622,"solde":65981},{"m":"2027-04","e":13440,"d":123,"urssaf":7118,"tva":5518,"impot":0,"cfe":0,"le":{"urssaf":"2027-04-30","tva":"2027-04-30"},"sans":41224,"solde":66661},{"m":"2027-05","e":13500,"d":123,"urssaf":0,"tva":4580,"impot":0,"cfe":0,"le":{"tva":"2027-05-04"},"sans":47855,"solde":75458},{"m":"2027-06","e":11640,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":53555,"solde":86975},{"m":"2027-07","e":13440,"d":123,"urssaf":0,"tva":6430,"impot":0,"cfe":0,"le":{"tva":"2027-07-31"},"sans":60157,"solde":93862},{"m":"2027-08","e":0,"d":123,"urssaf":8295,"tva":0,"impot":0,"cfe":0,"le":{"urssaf":"2027-08-02"},"sans":60034,"solde":85445},{"m":"2027-09","e":0,"d":123,"urssaf":0,"tva":0,"impot":2559,"cfe":0,"le":{"impot":"2027-09-27"},"sans":59911,"solde":82763},{"m":"2027-10","e":0,"d":123,"urssaf":0,"tva":2240,"impot":2559,"cfe":0,"le":{"impot":"2027-10-25","tva":"2027-10-31"},"sans":59788,"solde":77841}]}], DEJA = 2400;
+  /* Fins de mois passées, relues par l'application à la date dite : à toi, solde. Novembre est l'écran. */
+  var NOW = 10, PASSE = [['janvier 2026', 2108, 5993], ['février 2026', 3904, 9671], ['mars 2026', 6105, 13871], ['avril 2026', 7137, 15256], ['mai 2026', 8433, 19456], ['juin 2026', 11170, 26056], ['juillet 2026', 11798, 24715], ['août 2026', 11790, 28315], ['septembre 2026', 13388, 29637], ['octobre 2026', 13451, 31155], ['novembre 2026', 14350, 34845]];
+  /* Le détail des mêmes mois : provisions par nature, payé dans le mois, net de l'Analyse. */
+  var PN = [{ urssaf: 562, tva: 0, impot: 3324, cfe: 0 }, { urssaf: 1435, tva: 0, impot: 4332, cfe: 0 }, { urssaf: 2371, tva: 0, impot: 5395, cfe: 0 }, { urssaf: 1734, tva: 0, impot: 6385, cfe: 0 }, { urssaf: 3591, tva: 0, impot: 7432, cfe: 0 }, { urssaf: 6068, tva: 0, impot: 8818, cfe: 0 }, { urssaf: 1858, tva: 1280, impot: 9779, cfe: 0 }, { urssaf: 3483, tva: 2380, impot: 10662, cfe: 0 }, { urssaf: 4598, tva: 3244, impot: 8407, cfe: 0 }, { urssaf: 6455, tva: 2000, impot: 9249, cfe: 0 }, { urssaf: 7926, tva: 3140, impot: 9215, cfe: 214 }];
+  var PP = [{ urssaf: 1417 }, {}, {}, { urssaf: 2335 }, {}, {}, { urssaf: 6021 }, {}, { impot: 790 }, { impot: 150, tva: 2444 }, { impot: 750 }], PG = [2837, 4853, 5244, 4035, 4323, 5764, 3523, 3782, 2522, 4235, 3422], DEBUT = 2286;
+  var C = ['nov.', 'déc.', 'janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.'];
+  var L = ['novembre 2026', 'décembre 2026', 'janvier 2027', 'février 2027', 'mars 2027', 'avril 2027', 'mai 2027', 'juin 2027', 'juillet 2027', 'août 2027', 'septembre 2027', 'octobre 2027'];
+  var N = [['urssaf', 'URSSAF', '--c-urssaf'], ['tva', 'TVA', '--c-tva'], ['impot', 'Impôt', '--c-impot'], ['cfe', 'CFE', '--c-cfe'], ['d', 'Dépenses prévues', '--muted']];
+  function eur(n) { return (n < 0 ? '−' : '') + String(Math.abs(Math.round(n))).replace(/\B(?=(\d{3})+$)/g, '\u202f') + ' €'; }
+  function k(n) { return (Math.round(n / 100) / 10).toFixed(1).replace('.', ',').replace('-', '−'); }
+  function calc(a, v) {
+    var cum = 0;
+    return D[a].mois.map(function (r, i) {
+      var p = i ? v : Math.max(0, v - DEJA); cum += p;
+      var s = r.urssaf + r.tva + r.impot + r.cfe + r.d + p;
+      return { r: r, p: p, s: s, bal: r.e - s, dispo: r.sans - cum, solde: r.solde - cum };
+    });
+  }
+  /* Ce qu'il y a sur le compte en fin de mois : ton bénéfice net gardé, et les
+     provisions. Un disponible négatif ne se dessine pas : le compte ne contient
+     alors que des provisions, déjà entamées. */
+  function fins(a, M) {
+    return PASSE.map(function (p) { return { nom: p[0], toi: p[1], solde: p[2], px: 0 }; }).concat(L.slice(1).map(function (nom, j) {
+      var i = j + 1;
+      return { nom: nom, toi: M[i].dispo, solde: M[i].solde, px: a < 8 ? 0 : D[a].mois[i].sans - D[a - 8].mois[i].sans, i: i };
+    }));
+  }
+  /* Les provisions d'un mois à venir, par nature : ce qu'un encaissement ajoute
+     (TVA au sixième du TTC, URSSAF et CFP à 25,8 % du HT, l'impôt le reste),
+     moins les échéances réglées. La somme est la provision de la projection. */
+  function natures(a, k) {
+    var o = { urssaf: PN[NOW].urssaf, tva: PN[NOW].tva, impot: PN[NOW].impot, cfe: PN[NOW].cfe }, m = D[a].mois, i, r, tva, u, av = m[0].solde - m[0].sans;
+    o.urssaf -= m[0].urssaf;
+    for (i = 1; i <= k; i++) {
+      r = m[i]; tva = r.e / 6; u = r.e / 1.2 * .258;
+      o.impot += (r.solde - r.sans) - av + r.urssaf + r.tva + r.impot + r.cfe - tva - u - r.impot; o.tva += tva - r.tva; o.urssaf += u - r.urssaf; o.cfe -= r.cfe; av = r.solde - r.sans;
+    }
+    return o;
+  }
+  /* Sous le graphe, la partie touchée : sa valeur, puis de quoi elle est faite. */
+  function detail(el) {
+    var X = el.trX; if (!X) return;
+    var i = +el.dataset.sel, prov = el.dataset.part === 'prov', m = X.G[i], j = i - NOW, r = j > 0 ? D[X.a].mois[j] : null, l = [], tot = prov ? m.solde - m.toi : m.toi;
+    if (prov) {
+      var o = r ? natures(X.a, j) : PN[i], paye = r ? { urssaf: r.urssaf + (j === 1 ? D[X.a].mois[0].urssaf : 0), tva: r.tva, impot: r.impot, cfe: r.cfe } : PP[i];
+      l = [['impot', 'Impôt', '--c-impot'], ['urssaf', 'URSSAF', '--c-urssaf'], ['tva', 'TVA', '--c-tva'], ['cfe', 'CFE', '--c-cfe']].map(function (n) { return [n[1], Math.round(o[n[0]]), n[2], paye[n[0]] ? (r ? 'à payer ce mois-ci : ' : 'payé ce mois-ci : ') + eur(paye[n[0]]) : '']; }).filter(function (x) { return Math.abs(x[1]) > 5 || x[3]; });
+    } else {
+      var av = i ? X.G[i - 1].toi : DEBUT, verse = r ? X.v + (j === 1 ? Math.max(0, X.v - DEJA) : 0) : i === NOW ? DEJA : 3000, gagne = r ? m.toi - av + verse : PG[i], ecart = m.toi - av - gagne + verse;
+      l = [['Déjà là le mois d’avant', av, '--green', ''], [r && !r.e ? 'Dépenses du mois' : 'Bénéfice net du mois', gagne, r && !r.e ? '--muted' : '--green-lite', ''], ['Versé à toi', -verse, '--muted', j === 1 && X.v > DEJA ? 'dont ' + eur(X.v - DEJA) + ' restant de novembre' : i === NOW ? 'hors 600 € d’impôt' : '']];
+      if (Math.abs(ecart) > 30) l.push(['Écarts de provisions', ecart, '--bar-soft', '']);
+    }
+    /* Du plus grand au plus petit, comme toute liste de parts. */
+    l.sort(function (x, y) { return Math.abs(y[1]) - Math.abs(x[1]); });
+    /* La bande : pour les provisions, leurs parts ; pour « à toi », ce qu'il y avait
+       plus ce qui est entré, le bout pâle étant ce qui est reparti. */
+    var plus = l.filter(function (x) { return x[1] > 0; }), som = plus.reduce(function (t, x) { return t + x[1]; }, 0) || 1, moins = l.reduce(function (t, x) { return x[1] < 0 ? t - x[1] : t; }, 0);
+    el.querySelector('.tr-det').innerHTML = '<div class="tr-dt"><span>' + (prov ? 'Provisions' : 'À toi') + '<small>fin ' + m.nom + (r ? ' · prévu' : '') + '</small></span><b>' + eur(tot) + '</b></div>'
+      + '<div class="tr-bd" aria-hidden="true">' + plus.map(function (x) { return '<i style="flex:' + x[1] / som + ' 1 0;background:var(' + x[2] + ')"></i>'; }).join('') + (moins ? '<u style="width:' + Math.min(100, moins / som * 100) + '%"></u>' : '') + '</div><ul>'
+      + l.map(function (x) { return '<li><i style="background:var(' + x[2] + ')"' + (x[1] < 0 ? ' class="parti"' : '') + '></i><span class="n">' + x[0] + (x[3] ? '<small>' + x[3] + '</small>' : '') + '</span>' + (prov ? '<span class="p">' + Math.round(x[1] / som * 100) + ' %</span>' : '') + '<span class="v">' + (!prov && x[2] !== '--green' && x[1] > 0 ? '+' : '') + eur(x[1]) + '</span></li>'; }).join('') + '</ul>'
+      + (r ? '<a class="tr-tout" href="#" data-v="m' + j + '" data-mv="' + X.v + '" data-ma="' + X.a + '" data-ms="' + el.dataset.secu + '">Tout le mois ›</a>' : '');
+    var q = X.geo[i][prov ? 1 : 0], c = el.querySelector('.tr-sel');
+    c.setAttribute('x', X.geo[i][2] - 3); c.setAttribute('width', X.b + 6); c.setAttribute('y', q[0] - 3); c.setAttribute('height', Math.max(6, q[1] + 6));
+  }
+  function choisir(el, i, part) { if (+el.dataset.sel === i && el.dataset.part === part) return; el.dataset.sel = i; el.dataset.part = part; detail(el); }
+  /* Ce que la mission pas encore signée ajoute aux entrées du mois. */
+  function px(a, i) { return a < 8 ? 0 : D[a].mois[i].e - D[a - 8].mois[i].e; }
+  /* Le relais : jusqu'où l'argent tient une fois les missions finies. Passé la
+     dernière entrée, « à toi » baisse chaque mois du versement et des dépenses,
+     d'où la suite au-delà des douze mois, dite « ≈ ». Une mission commencée en
+     juin se facture fin juin et se paie fin juillet : elle doit commencer le
+     dernier mois positif, pas le mois d'après. */
+  function nomMois(i) { return ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'][(10 + i) % 12] + ' ' + (2026 + Math.floor((10 + i) / 12)); }
+  function relais(M, v, fin) {
+    var n = M.findIndex(function (m) { return m.dispo < 0; }), loin = n < 0;
+    var der = loin ? 11 + Math.floor(M[11].dispo / (v + M[11].r.d)) : n - 1;
+    return { der: der, loin: loin, mois: der - fin - 1 };
+  }
+  function ton(d, secu) { return d < 0 ? '--red' : d < secu ? '--amber' : '--green'; }
+  /* Le creux du mois : ton versement part le 27, le client paie après. La fin
+     de mois ne le montre pas. Mars porte deux paiements, le 2 et le 30. */
+  var PAIE = { 1: 31, 2: 30, 4: 30, 5: 30, 6: 30, 7: 30, 8: 30 };
+  function creux(a, M, j) {
+    var r = D[a].mois[j], p = D[a].mois[j - 1], av = j > 1 ? M[j - 1].dispo : 14350, fin = M[j].dispo;
+    var gagne = r.e - ((r.solde - r.sans) - (p.solde - p.sans) + r.urssaf + r.tva + r.impot + r.cfe);
+    if (!r.e) return { v: fin, pts: [[1, av], [27, fin]], jour: 27 };
+    if (j === 4) { var m = av + gagne / 2, b = fin - gagne / 2; return { v: Math.min(av, b), pts: [[1, av], [2, m], [27, b], [30, fin]], jour: av <= b ? 1 : 27 }; }
+    return { v: fin - gagne, pts: [[1, av], [27, fin - gagne], [PAIE[j], fin]], jour: 27, avant: 1 };
+  }
+  function plusBas(a, M, an) { var b = null; for (var j = an === 2026 ? 1 : 2; j < (an === 2026 ? 2 : 12); j++) { var c = creux(a, M, j); if (!b || c.v < b.v) { b = c; b.j = j; } } return b; }
+  function leJour(c) { return 'le ' + (c.jour === 1 ? '1ᵉʳ' : c.jour) + ' ' + L[c.j]; }
+
+  function rect(x, y, w, h, c, r) { return h < 0.5 ? '' : '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + Math.min(r === undefined ? 5 : r, h / 2) + '" style="fill:var(' + c + ')"/>'; }
+  /* Le prévu est hachuré et cerné, comme partout dans l'application : un mois à
+     venir dessiné plein se lisait comme de l'argent déjà gagné. */
+  var serie = 0, TONS = ['--green', '--green-lite', '--bar-soft', '--muted', '--amber', '--red'];
+  function motifs(id) { return '<defs>' + TONS.map(function (c) { return '<pattern id="' + id + c + '" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(' + c + ')" opacity=".18"/><rect width="2.2" height="6" style="fill:var(' + c + ')"/></pattern>'; }).join('') + '</defs>'; }
+  function bloc(id, prevu, x, y, w, h, c, r) {
+    if (!prevu || h < 3) return rect(x, y, w, h, c, r);
+    return '<rect x="' + (x + .7) + '" y="' + (y + .7) + '" width="' + (w - 1.4) + '" height="' + (h - 1.4) + '" rx="' + Math.min(r, h / 2) + '" style="fill:var(--card-a)"/><rect x="' + (x + .7) + '" y="' + (y + .7) + '" width="' + (w - 1.4) + '" height="' + (h - 1.4) + '" rx="' + Math.min(r, h / 2) + '" fill="url(#' + id + c + ')" style="stroke:var(' + c + ');stroke-width:1.4"/>';
+  }
+  function txt(x, y, t, c, cls, a) { return '<text x="' + x + '" y="' + y + '" text-anchor="' + (a || 'middle') + '" class="' + (cls || '') + '"' + (c ? ' style="fill:var(' + c + ')"' : '') + '>' + t + '</text>'; }
+  function dessiner(el) {
+    var tel = el.dataset.tel === '1', v = +el.dataset.montant, a = +el.dataset.pro * 8 + +el.dataset.fin, M = calc(a, v), secu = +el.dataset.secu, B = plusBas(a, M, +el.dataset.an);
+    var W = tel ? 352 : 1084, H = tel ? 260 : 310, g = tel ? 0 : 52, pas = (W - g) / 12, an = +el.dataset.an, i0 = (an - 2026) * 12, b = tel ? 14 : 30, s = '';
+    var bas = H - 24, i, x, haut, finM = a > 7 ? 7 : +el.dataset.fin, R = relais(M, v, finM);
+    el.querySelector('.tr-min output').textContent = eur(v); el.querySelector('.tr-sec output').textContent = eur(secu);
+    var fin = +el.dataset.fin;
+    el.querySelector('[data-ag]').checked = fin > 0; el.querySelector('[data-px]').checked = a > 7;
+    el.querySelector('[data-mc]').innerHTML = '<b>' + [fin ? 'Agence Démo Conseil</b> → ' + L[fin] : '', a > 7 ? (fin ? '<b>' : '') + 'Société Exemple</b>, <em class="warn">◇ pas encore signée</em>' : ''].filter(Boolean).join(' et ') + (fin || a > 7 ? '' : 'Tes factures envoyées</b>');
+    el.querySelector('.tr-m').classList.toggle('non', fin === 0);
+    el.querySelector('[data-fin-o]').textContent = 'jusqu’en ' + L[fin];
+    var id = 'tr' + (++serie), G = fins(a, M), n = Math.min(12, G.length - i0), z = H - 46, ec, y, cx, h, hautCadre;
+    b = tel ? pas * .62 : 42;
+    var lettre = function (t) { return tel ? t.charAt(0).toUpperCase() : lettreC(t); };
+    var lettreC = function (t) { return { janvier: 'janv.', février: 'févr.', mars: 'mars', avril: 'avr.', mai: 'mai', juin: 'juin', juillet: 'juil.', août: 'août', septembre: 'sept.', octobre: 'oct.', novembre: 'nov.', décembre: 'déc.' }[t.split(' ')[0]]; };
+    el.querySelectorAll('.tr-ans button').forEach(function (q) { q.disabled = !{ 2026: 1, 2027: 1 }[an + +q.dataset.an]; });
+    el.querySelector('.tr-ans output').textContent = an;
+    var court = function (v) { return tel ? String(Math.round(v / 1000)).replace('-', '−') : k(v); };
+    var cadre = function (i, y) {
+      x = g + pas * (i - i0);
+      s += '<rect x="' + (x + 1) + '" y="' + y + '" width="' + (pas - 2) + '" height="' + (H + 4 - y) + '" rx="9" style="fill:none;stroke:var(--text);stroke-width:1.8;pointer-events:none"/>';
+      s += tel ? '' : txt(x + pas / 2, y - 22, 'plus rien', '--text') + txt(x + pas / 2, y - 7, 'après', '--text');
+    };
+      ec = (z - 40) / Math.max.apply(null, G.slice(i0, i0 + n).map(function (m) { return m.solde; }));
+      var geo = [], sur = '', haut2 = '';
+      G.forEach(function (m, i) {
+        if (i < i0 || i >= i0 + n) { geo.push(null); return; }
+        var tn = i > NOW ? ton(m.toi, secu) : '--green', bon = Math.max(0, m.toi), pr = Math.max(0, m.solde - bon), px = Math.min(m.px, bon); cx = g + pas * (i - i0) + pas / 2;
+        x = g + pas * (i - i0);
+        s += '<g><rect class="fond" x="' + (x + 1) + '" y="0" width="' + (pas - 2) + '" height="' + H + '" rx="10" fill="transparent"/>';
+        s += bloc(id, i > NOW, cx - b / 2, z - bon * ec, b, bon * ec, tn, 5) + bloc(id, i > NOW, cx - b / 2, z - bon * ec, b, px * ec, '--green-lite', 5)
+          + bloc(id, i > NOW, cx - b / 2, z - (bon + pr) * ec - 2, b, pr * ec, '--bar-soft', 5); haut2 += txt(cx, z - (bon + pr) * ec - 9, court(m.solde));
+        s += txt(cx, H - 22, court(m.toi), tn, 'val') + txt(cx, H - 4, lettre(m.nom)) + '</g>';
+        geo.push([[z - bon * ec, bon * ec], [z - (bon + pr) * ec - 2, pr * ec], cx - b / 2]);
+        sur += '<rect data-c="' + i + '" data-part="prov" x="' + x + '" y="0" width="' + pas + '" height="' + (z - bon * ec) + '" fill="transparent"/><rect data-c="' + i + '" data-part="toi" x="' + x + '" y="' + (z - bon * ec) + '" width="' + pas + '" height="' + (H + 6 - z + bon * ec) + '" fill="transparent"/>';
+      });
+      if (!R.loin && R.der >= 0 && R.der + NOW >= i0 && R.der + NOW < i0 + n) cadre(R.der + NOW, z - G[R.der + NOW].solde * ec - 26);
+      for (i = n; i < 12; i++) s += txt(g + pas * (i + .5), H - 22, '–') + txt(g + pas * (i + .5), H - 4, tel ? 'JFMAMJJASOND'.charAt(i) : ['nov.', 'déc.'][i - 10]);
+      x = g + pas * (NOW + 1);
+      if (an === 2026)       s += '<line x1="' + x + '" x2="' + x + '" y1="4" y2="' + (H - 34) + '" style="stroke:var(--line-2);stroke-dasharray:2 4"/>' + txt(x - (tel ? 9 : 7), 12, 'réel', '', '', 'end') + (tel ? txt(W, 12, 'prévu', '', '', 'end') : txt(x + 7, 12, 'prévu', '', '', 'start'));
+      /* La sécurité se lit sur toute la largeur ; le point le plus bas, sur son mois. */
+      if (secu) { y = z - secu * ec; s += '<line x1="' + g + '" x2="' + W + '" y1="' + y + '" y2="' + y + '" style="stroke:var(--text);stroke-width:1.4;stroke-dasharray:2 4"/>'; if (!tel) s += txt(0, y + 4, k(secu).replace(',0', '') + ' k€', '--text', '', 'start'); }
+      s += haut2;
+      if (B && B.j + NOW >= i0 && B.j + NOW < i0 + n) s += '<circle cx="' + (g + pas * (B.j + NOW - i0 + .5)) + '" cy="' + (z - Math.max(0, B.v) * ec) + '" r="' + (tel ? 4 : 5.5) + '" style="fill:var(--card-a);stroke:var(' + (B.v < 0 ? '--red' : B.v < secu ? '--amber' : '--text') + ');stroke-width:2"/>';
+      if (!tel) s += txt(0, H - 22, 'à toi', '', '', 'start');
+    s += '<line x1="' + g + '" x2="' + W + '" y1="' + z + '" y2="' + z + '" style="stroke:var(--line-2)"/>';
+    el.querySelector('.tr-g').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + (H + 6) + '" tabindex="0" role="group" aria-label="' + 'Ce qu’il y a sur ton compte à la fin de chaque mois, ce qui est à toi et les provisions' + ', en milliers d’euros. Flèches : changer de mois ou de partie.">' + motifs(id) + s + '<rect class="tr-sel" rx="7"/>' + sur + '</svg>';
+    el.trX = { G: G, a: a, v: v, geo: geo, b: b };
+    if (!el.dataset.sel || !geo[el.dataset.sel]) el.dataset.sel = an === 2026 ? NOW : i0; el.dataset.part = el.dataset.part || 'toi'; detail(el);
+    /* La légende porte l'évolution : ce qu'il y a aujourd'hui, ce qu'il y aura au dernier mois. */
+    var A = G[i0], Z = G[i0 + n - 1], evo = function (c, t, x, y) { return '<span class="ev"><i style="background:var(' + c + ')"></i><span class="n">' + t + '</span><b>' + k(x) + '</b><span>→</span><b>' + k(y) + ' k€</b></span>'; };
+    el.querySelector('.tr-leg').innerHTML = '<span class="ev de"><span class="n">Sur ton compte</span>' + lettreC(A.nom) + ' → ' + lettreC(Z.nom) + ' ' + an + '</span>' + evo('--green', 'à toi', A.toi, Z.toi) + evo('--bar-soft', 'provisions', A.solde - A.toi, Z.solde - Z.toi) + (a > 7 ? '<span><i style="background:var(--green-lite)"></i>pas encore signé</span>' : '');
+    var q = nomMois(R.der), eq = R.loin ? '≈ ' : '';
+    var bc = B.v < 0 ? 'late' : B.v < secu ? 'warn' : '';
+    el.querySelector('.tr-bas').innerHTML = '<a href="#" data-v="m' + B.j + '" data-mv="' + v + '" data-ma="' + a + '" data-ms="' + secu + '"><span><span class="rond ' + bc + '"></span>Point le plus bas<small>' + leJour(B).replace(/ \d{4}$/, '') + (B.avant ? ', avant un paiement client' : '') + '</small></span><b class="' + bc + '">' + (bc ? (bc === 'late' ? '▲ ' : '◇ ') : '') + eur(B.v) + ' ›</b></a>';
+    el.querySelector('.tr-relais:not(.tr-bas)').innerHTML = R.der < finM
+      ? '<b class="late">▲ Ce montant dépasse ce que tes missions rapportent.</b>'
+      : '<span>Pour retrouver une mission<small>argent jusqu’en ' + eq + q + '</small></span><b>' + (R.mois < 1 ? 'tout de suite' : eq + R.mois + ' mois') + '</b>';
+  }
+  document.querySelectorAll('.tr-v').forEach(dessiner);
+  window.trDessiner = dessiner;
+  window.trMois = function (i, v, a, secu) {
+    var m = calc(a, v)[i], r = m.r, li = function (n, s, x, g) { return '<li><span>' + n + (s ? '<small class="tr-s">' + s + '</small>' : '') + '</span><span>' + x + (g ? '<a class="e-mini" href="#">' + g + '</a>' : '') + '</span></li>'; };
+    var jour = function (d) { var t = d.split('-'), mo = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'][t[1] - 1]; return 'le ' + (t[2] === '01' ? '1ᵉʳ' : +t[2]) + ' ' + mo; };
+    var h = '<div class="e-lab">' + (i ? 'Prévu' : 'Ce qui reste à venir') + '</div><h2 style="text-transform:capitalize">' + L[i] + '</h2><div class="e-num" style="color:var(' + (m.bal < 0 ? '--red' : '--green') + ')">' + (m.bal > 0 ? '+' : '') + eur(m.bal) + '</div><ul class="pi-eq">';
+    h += r.e ? (r.e - px(a, i) ? li('Agence Démo Conseil', i === 1 ? 'facture envoyée, le 31 décembre' : 'journées de ta mission, TVA comprise', eur(r.e - px(a, i)), i === 1 ? 'Pointer' : '') : '') + (px(a, i) ? li('Société Exemple', '<b class="warn">◇ pas encore signée</b>', eur(px(a, i))) : '') : li('Rien n’entre', '', '0 €');
+    N.slice().sort(function (x, y) { return r[y[0]] - r[x[0]]; }).forEach(function (n) { if (r[n[0]]) h += li(n[1], n[0] === 'd' ? 'la moyenne de tes mois' : (i === 0 ? '<b class="late">▲ en retard</b> · limite ' : '') + jour(r.le[n[0]]), eur(-r[n[0]]), i < 2 && n[0] !== 'd' ? (i ? 'Payer' : 'Déclarer') : ''); });
+    h += li('Versé à toi', i ? 'ton minimum souhaité' : 'le reste des ' + eur(v) + ' de novembre', eur(-m.p)) + '<li class="t"><span>Balance du mois</span><span>' + eur(m.bal) + '</span></li></ul><ul class="pi-eq">' + li('Solde en fin de mois', '', eur(m.solde)) + li('Provisions', '', eur(m.dispo - m.solde)) + '<li class="t"><span>À toi</span><span>' + eur(m.dispo) + '</span></li></ul>';
+    if (i) {
+      var MM = calc(a, v), c = creux(a, MM, i), W = 330, H = 84, vs = c.pts.map(function (q) { return q[1]; }).concat([secu, 0]), hi = Math.max.apply(null, vs), lo = Math.min.apply(null, vs), X = function (d) { return (d - 1) / 30 * W; }, Y = function (n) { return 8 + (hi - n) / (hi - lo) * (H - 14); }, d = '';
+      c.j = i;
+      c.pts.forEach(function (q, n) { d += (n ? 'H' + X(q[0]) + 'V' + Y(q[1]) : 'M0 ' + Y(q[1])); });
+      h += '<div class="tr-jour"><div class="t"><span>À toi, jour après jour</span><b class="' + (c.v < secu ? 'warn' : '') + '">' + eur(c.v) + '</b></div><p>au plus bas ' + leJour(c) + '</p><svg viewBox="-6 0 ' + (W + 12) + ' ' + (H + 18) + '" role="img" aria-label="À toi jour après jour, au plus bas ' + eur(c.v) + ' ' + leJour(c) + '"><line x1="0" x2="' + W + '" y1="' + Y(secu) + '" y2="' + Y(secu) + '" style="stroke:var(--text);stroke-width:1.2;stroke-dasharray:2 4"/>' + txt(0, Y(secu) + 13, 'sécurité', '', '', 'start') + '<path d="' + d + 'H' + W + '" style="fill:none;stroke:var(--green);stroke-width:2.6;stroke-linejoin:round"/><circle cx="' + X(c.jour) + '" cy="' + Y(c.v) + '" r="5" style="fill:var(--card-a);stroke:var(--text);stroke-width:2"/>' + txt(0, H + 14, '1ᵉʳ', '', '', 'start') + txt(W, H + 14, 'fin du mois', '', '', 'end') + '</svg></div>';
+    }
+    return h;
+  };
+  document.querySelectorAll('[data-fige]').forEach(function (e) { e.innerHTML = trMois(+e.dataset.fige, 3000, 7, 8000); });
+  /* La souris survole, le doigt touche ou glisse : même réponse. */
+  function vise(ev) {
+    var c = ev.type === 'pointermove' ? document.elementFromPoint(ev.clientX, ev.clientY) : ev.target;
+    c = c && c.closest && c.closest('[data-c]'); if (c) choisir(c.closest('.tr-v'), +c.dataset.c, c.dataset.part);
+  }
+  ['pointerover', 'pointerdown', 'pointermove'].forEach(function (t) { document.addEventListener(t, vise); });
+  document.addEventListener('keydown', function (ev) {
+    var e = ev.target.closest && ev.target.closest('.tr-g svg'), d = { ArrowLeft: -1, ArrowRight: 1 }[ev.key]; if (!e) return;
+    e = e.closest('.tr-v');
+    if (d) { ev.preventDefault(); var de = (+e.dataset.an - 2026) * 12; choisir(e, Math.min(de ? 21 : 11, Math.max(de, +e.dataset.sel + d)), e.dataset.part); }
+    if (ev.key === 'ArrowUp' || ev.key === 'ArrowDown') { ev.preventDefault(); choisir(e, +e.dataset.sel, ev.key === 'ArrowUp' ? 'prov' : 'toi'); }
+  });
+  /* Le graphe en petit, sur l'écran du téléphone : la forme, sans chiffres. */
+  document.querySelectorAll('.tr-mini').forEach(function (h) {
+    var G = fins(7, calc(7, 3000)).slice(0, 12), id = 'mini', W = 306, H = 64, e = H / 35500, s = '';
+    G.forEach(function (m, i) { var x = i * 25.8, t = m.toi * e, p = (m.solde - m.toi) * e; s += bloc(id, i > NOW, x, H - t, 20, t, '--green', 3) + bloc(id, i > NOW, x, H - t - p - 1.5, 20, p, '--bar-soft', 3); });
+    h.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">' + motifs(id) + s + '</svg>';
+  });
+  document.addEventListener('change', function (ev) { var e = ev.target.closest('.tr-v'); if (!e) return;
+    if (ev.target.matches('[data-ag]')) e.dataset.fin = ev.target.checked ? 7 : 0;
+    if (ev.target.matches('[data-px]')) e.dataset.pro = ev.target.checked ? 1 : 0;
+    dessiner(e); });
+  document.addEventListener('click', function (ev) {
+    var e = ev.target.closest('.tr-v'), t; if (!e) return;
+    if ((t = ev.target.closest('[data-pas]'))) e.dataset.montant = Math.min(9000, Math.max(0, (+t.dataset.pas > 0 ? Math.floor(e.dataset.montant / 500) : Math.ceil(e.dataset.montant / 500)) * 500 + +t.dataset.pas));
+    else if ((t = ev.target.closest('.tr-ans button'))) { e.dataset.an = +e.dataset.an + +t.dataset.an; delete e.dataset.sel; }
+    else if ((t = ev.target.closest('[data-sec-pas]'))) e.dataset.secu = Math.min(30000, Math.max(0, +e.dataset.secu + +t.dataset.secPas));
+    else if ((t = ev.target.closest('[data-fin-pas]'))) e.dataset.fin = Math.min(7, Math.max(1, +e.dataset.fin + +t.dataset.finPas));
+    else return;
+    dessiner(e);
+  });
+})();
+/* Répondre à une question la range partout où elle s'affiche. */
+document.addEventListener('click', function (ev) {
+  var t = ev.target.closest('[data-oui]'); if (!t) return;
+  var li = t.closest('.tr-q'), hote = li.parentElement;
+  li.querySelector('small').innerHTML = t.dataset.oui === 'autre' ? 'achat, versement à toi, sans contrepartie, à ignorer' : '<em class="ok">✓</em> ' + li.dataset.fait;
+  if (t.dataset.oui === 'autre') return;
+  li.querySelector('.tr-g2').remove(); li.classList.remove('tr-q');
+  var n = hote.querySelectorAll('.tr-q').length, q = hote.parentElement.querySelector('[data-qt]');
+  if (q) q.innerHTML = n ? '<b class="warn">◇ 1 question</b> sur ton relevé' : '<b class="ok">✓ Tout est rapproché</b>';
+});
+/* ?mode=calme|nuit|sombre|clair : les quatre thèmes de l'application. */
+(function () {
+  var mode = new URLSearchParams(location.search).get('mode');
+  if (['calme', 'nuit', 'sombre', 'clair'].indexOf(mode) === -1) return;
+  document.querySelectorAll('.ec').forEach(function (e) { e.className = e.className.replace(/m-\w+/, 'm-' + mode); });
+})();
+/* Le détail au clic, l'explication derrière le « i ». */
+(function () {
+  var hote = document.querySelector('.pi-planche'), ouvert = null;
+  function fermer() { if (ouvert) { ouvert.remove(); ouvert = null; } }
+  function ouvrir(c) {
+    var html = /^m\d+$/.test(c.dataset.v) ? trMois(+c.dataset.v.slice(1), +(c.dataset.mv || 3000), +(c.dataset.ma || 7), +(c.dataset.ms || 8000)) : document.getElementById('v-' + c.dataset.v).innerHTML;
+    fermer();
+    ouvert = document.createElement('aside');
+    ouvert.className = 'pi-volet fixe'; ouvert.setAttribute('role', 'dialog');
+    ouvert.innerHTML = '<div class="pi-ferme"><button type="button" class="pi-x" data-ferme aria-label="Fermer">✕</button></div>' + html;
+    hote.appendChild(ouvert);
+    ouvert.querySelectorAll('.tr-v').forEach(trDessiner);
+  }
+  document.addEventListener('click', function (ev) {
+    if (ev.target.closest('a')) ev.preventDefault();
+    var i = ev.target.closest('[data-i]');
+    if (i) return i.setAttribute('aria-expanded', i.parentNode.classList.toggle('ouvert'));
+    if (ev.target.closest('[data-ferme]')) return fermer();
+    var c = ev.target.closest('[data-v]'); if (c) ouvrir(c);
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape') fermer();
+    if (ev.key === 'Enter' && ev.target.matches && ev.target.matches('g[data-v]')) ouvrir(ev.target);
+  });
+})();
+</script>
+</body>
+</html>

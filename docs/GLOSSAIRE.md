@@ -46,6 +46,12 @@ porte pas.
 | **À payer ce mois-ci** | La part du dû qui tombe d'ici la fin du mois, retards compris : la tête de la colonne du flux du mois (lot 79). Ce qui est déjà payé dans le mois se dit à côté, « déjà payé ». |
 | **À payer plus tard** | Ce qui se paie après le mois : la somme de deux lignes du flux, « Échéances des mois suivants » (déjà saisies) et « À payer plus tard, sur tes encaissements » (les charges des encaissements pas encore déclarés, pas encore appelées). |
 | **Disponible** | Solde − dû. |
+| **À toi** | À la Trésorerie, le disponible : ton bénéfice net accumulé et pas encore versé, trésorerie de sécurité comprise. Un seul nom dans l'anneau, le graphe et leurs détails. |
+| **Provisionné, provisions** | À la Trésorerie, le dû, part par part : impôt, URSSAF (formation comprise), TVA, CFE. Ce qui est déjà sur le compte et n'est pas à toi. |
+| **Écart de provisions** | Ce que les provisions ont pris ou rendu dans un mois sans nouvel encaissement : un montant payé différent du montant prévu, un taux d'impôt qui bouge. |
+| **Point le plus bas** | Le jour où « à toi » est au plus bas dans ce qui reste de l'année choisie. |
+| **Minimum souhaité** | Ce que tu veux te verser au moins chaque mois : le besoin mensuel des Réglages. Retiré d'« à toi » dans les mois à venir. |
+| **Pour retrouver une mission** | Les mois entre la fin de tes missions et le moment où il faut avoir recommencé pour être payé à temps, au délai de paiement de ton dernier client. |
 | **Trésorerie de sécurité** | Le montant gardé sur le compte quoi qu'il arrive, fixé dans Réglages › Trésorerie & versements ; le plancher tracé sur les courbes (« sécurité »). |
 | **Tu peux te verser** | Disponible − trésorerie de sécurité, jamais négatif. En micro, se verser de l'argent n'est pas une charge : la personne et l'entreprise sont la même. |
 | **Versé (ce que tu t'es versé)** | Les virements vers ton compte personnel, moins ce qu'ils comprennent d'impôt : la part « pour toi ». La part d'impôt se dit à côté, avec l'année de revenus qu'elle règle. |
@@ -95,7 +101,7 @@ le dit : les deux totaux diffèrent de la TVA récupérée.
 | résultat net (avant ou après impôt) | bénéfice avant impôt, puis bénéfice après impôt | décision 38 |
 | Formation, formation professionnelle (la part du CA) | CFP | décision 38 |
 | versable, hors de l'Analyse | tu peux te verser | règle des cinq mots ; revenu à l'Analyse le 22/12, « moyenne versable par mois » (décision 42), et au Pilote dans « encore versable » seulement (décision 43) |
-| provisions, reste à sortir, hors provisions | dû | règle des cinq mots (le rapport PDF garde « Reste à sortir » dans ses obligations, décision 31) |
+| provisions (hors de la Trésorerie), reste à sortir, hors provisions | dû | règle des cinq mots (le rapport PDF garde « Reste à sortir » dans ses obligations, décision 31) |
 | matelas | trésorerie de sécurité | règle des cinq mots |
 
 Gardé : « **Tu peux te verser** ». « Prélèvement possible » a été proposé et

@@ -32,6 +32,24 @@ export function chargerJeu(): Faits {
   return completerFaits(chargerJeuBrut());
 }
 
+/**
+ * Le jeu tel qu'il était ce soir-là : rien d'émis, d'encaissé ni de débité
+ * après — mais les échéances à venir restent, à payer. `faitsAu` les retire,
+ * et l'avis de CFE de décembre avec : la page de novembre n'avait plus de CFE.
+ */
+export function jeuAu(jour: DateISO): Faits {
+  const jeu = chargerJeu();
+  const apres = (d: DateISO | null): boolean => d !== null && d > jour;
+  return {
+    ...jeu,
+    recettes: jeu.recettes.filter((r) => !apres(r.emiseLe))
+      .map((r) => (apres(r.encaisseeLe) ? { ...r, encaisseeLe: null, modeReglement: null } : r)),
+    depenses: jeu.depenses.map((d) => (apres(d.payeeLe) ? { ...d, payeeLe: null } : d)),
+    echeances: jeu.echeances.map((e) => (apres(e.payeeLe) ? { ...e, payeeLe: null } : e)),
+    mouvementsBancaires: jeu.mouvementsBancaires.filter((m) => !apres(m.date))
+  };
+}
+
 /** Une date locale à neuf heures : l'application lit l'horloge en local. */
 export function le(annee: number, mois: number, jour: number): Date {
   return new Date(annee, mois - 1, jour, 9, 0, 0);

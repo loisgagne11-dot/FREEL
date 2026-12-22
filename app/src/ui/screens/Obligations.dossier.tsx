@@ -37,6 +37,7 @@ import { signeAffiche } from './Obligations.signe';
 import { EditeurPiece } from './Obligations.piece';
 import { Info } from '../components/Info';
 import styles from './Obligations.module.css';
+import { Redevabilite } from './Obligations.redevabilite';
 import g from './Obligations.gestes.module.css';
 import t from './Argent.tva.module.css';
 
@@ -666,6 +667,7 @@ function DossierTva({ obligation: o, aujourdhui, onSaisir, onRegistre }: Proprie
       {/* Déposée, la CA3 a donné l'ordre de télérèglement : la limite à
           respecter n'est plus la question, le jour du débit l'est. */}
       {prelevement === null ? <Limite o={o} aujourdhui={aujourdhui} /> : <p className={g.aide}>{prelevement}.</p>}
+      <Redevabilite faits={faits} />
       {/* Le nom qui manque, demandé là où il manque : une date tirée de
           l'enseigne (« Atelier … ») serait fausse une fois sur deux. */}
       {o.declaration?.limite.statut === 'refuse' && faits.entreprise.nomExploitant.trim() === '' && <NomExploitant />}

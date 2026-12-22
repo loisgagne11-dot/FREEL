@@ -34,10 +34,19 @@ export function questionDe({ mouvement, candidats, facture, periodeUrssaf, deman
   }
 }
 
-/** Les lignes en attente, du plus grand montant au plus petit (règle du propriétaire, 22/12). */
-export function questionsDuReleve(faits: Faits, maintenant: Date = new Date()): readonly QuestionDuReleve[] {
+/** Leur nombre, sans chercher les réponses : la recherche passe tout le relevé par ligne. */
+export const nombreDeQuestions = (faits: Faits): number => faits.mouvementsBancaires.filter(estATraiter).length;
+
+/**
+ * Les lignes en attente, du plus grand montant au plus petit (règle du
+ * propriétaire, 22/12). `max` : les premières seulement. Un relevé de sept
+ * cents lignes jamais classé en cherchait sept cents réponses pour en montrer
+ * trois, et la Trésorerie mettait 800 ms à s'ouvrir.
+ */
+export function questionsDuReleve(faits: Faits, maintenant: Date = new Date(), max = Infinity): readonly QuestionDuReleve[] {
   const lire = lecteurDeLignes(faits, maintenant);
   return faits.mouvementsBancaires.filter(estATraiter)
     .sort((a, b) => Math.abs(b.montant) - Math.abs(a.montant) || b.date.localeCompare(a.date))
+    .slice(0, max)
     .map((m) => { const ligne = lire(m); return { ligne, question: questionDe(ligne) }; });
 }

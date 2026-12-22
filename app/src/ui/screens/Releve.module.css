@@ -333,3 +333,16 @@ a.action, a.oui { display: inline-flex; align-items: center; text-decoration: no
   background-size: 5px 5px, 5px 5px;
   background-repeat: no-repeat;
 }
+
+/* La même ligne sur la carte du compte (lot 90, `tresorerie-versement.html`) :
+   la date courte, le libellé, les réponses, et le montant au bout. */
+.compacte { grid-template-columns: 46px minmax(0, 1fr) auto; grid-template-areas: 'jour quoi montant' 'gestes gestes gestes' 'suite suite suite'; gap: 4px 12px; padding: 7px 0; min-height: 56px; }
+.compacte .jour { font-size: 12.5px; }
+.compacte .quoi b { font-size: 14.5px; font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }
+.compacte .quoi small { font-size: 13px; line-height: 1.35; }
+.compacte .ligneMontant { font-family: var(--mono); font-size: 14.5px; }
+.compacte .oui { background: none; color: var(--green); border-width: 1.5px; }
+.compacte .lien { min-height: 44px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: 999px; color: var(--text); }
+@media (min-width: 1100px) {
+  .compacte { grid-template-columns: 46px minmax(0, 1fr) auto minmax(84px, auto); grid-template-areas: 'jour quoi gestes montant' '. suite suite suite'; }
+}
