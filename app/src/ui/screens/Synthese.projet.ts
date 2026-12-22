@@ -1,48 +1,12 @@
-import { useMemo, useSyncExternalStore } from 'react';
+import { useMemo } from 'react';
 import { TAUX_CREDIT_DE_DEPART } from '../../domain/bareme/tauxCredit';
-import { type Financement, type SaisiesDuProjet, financer } from '../../domain/calculs/financement';
+import { type Financement, type ProjetImmobilier, financer } from '../../domain/calculs/financement';
 import type { Resolution } from '../../domain/types';
 import type { Faits } from '../../state/schema';
 import type { RevenuRetenu, SyntheseBanque } from '../../state/selecteurs.synthese.banque';
 
-/**
- * Le projet immobilier et le foyer, tels que saisis dans « Emprunter ».
- *
- * Pas des faits de l'activité : ils ne s'enregistrent pas et ne se
- * synchronisent pas. Ils vivent en revanche plus longtemps que l'onglet : on
- * saisit dans « Projet », on relit dans « Synthèse », on exporte. Gardés dans
- * le composant, ils disparaissaient au premier changement d'adresse, et le
- * dossier partait sans le projet.
- *
- * Seul ce que l'utilisateur a changé est gardé, par-dessus les valeurs de
- * départ : un foyer corrigé dans Réglages se voit ici sans rien effacer.
- */
-export interface Projet extends SaisiesDuProjet {
-  readonly lecture: 'depuis_le_debut' | 'avis';
-  readonly loyer: number;
-  /** Ce qu'il reste d'épargne une fois l'apport versé ; `null` : pas dit. */
-  readonly epargne: number | null;
-  /* En mots : le dossier les recopie, rien ne s'en calcule. Vides, ils n'y figurent pas. */
-  readonly coEmprunteur: string;
-  readonly experience: string;
-  readonly preavis: string;
-}
-
-let modifie: Partial<Projet> = {};
-const abonnes = new Set<() => void>();
-
-export function modifierLeProjet(p: Partial<Projet>): void {
-  modifie = { ...modifie, ...p };
-  for (const a of abonnes) a();
-}
-
-/** Tout rendre aux valeurs de départ. */
-export function oublierLeProjet(): void {
-  modifie = {};
-  for (const a of abonnes) a();
-}
-
-const abonner = (a: () => void): (() => void) => { abonnes.add(a); return () => { abonnes.delete(a); }; };
+/** Le projet complet : ce qui est enregistré, par-dessus les valeurs de départ. */
+export type Projet = ProjetImmobilier;
 
 /** Notaire dans l'ancien : 7 à 8 % du prix. Le haut de la fourchette ne fait pas manquer d'argent à la signature. */
 const NOTAIRE_DE_DEPART = 8;
@@ -68,14 +32,13 @@ export interface Dossier {
 }
 
 export function useDossier(faits: Faits, s: SyntheseBanque): Dossier {
-  const saisi = useSyncExternalStore(abonner, () => modifie);
   return useMemo(() => {
-    const projet = { ...projetDeDepart(faits, s.dureeMax), ...saisi };
+    const projet = { ...projetDeDepart(faits, s.dureeMax), ...faits.projetImmobilier };
     const revenu = projet.lecture === 'avis' && s.revenuDesAvis.statut !== 'refuse' ? s.revenuDesAvis : s.revenuDepuisLeDebut;
     return {
       projet, revenu,
       financement: revenu.statut === 'refuse' || s.tauxEffort.statut === 'refuse'
         ? null : financer(revenu.valeur.mensuel, s.tauxEffort.valeur, projet)
     };
-  }, [faits, s, saisi]);
+  }, [faits, s]);
 }

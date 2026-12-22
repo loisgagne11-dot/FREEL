@@ -4,14 +4,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReactElement } from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { chargerJeu } from '../../test/jeu-d-essai';
+import { CLE_STOCKAGE, faitsVides } from '../../state/schema';
+import { motifRefusExterieur } from '../../state/schema.exterieur';
 import { useFaits } from '../../state/store';
 import { Synthese } from './Synthese';
 import { Emprunter } from './Synthese.banque';
-import { oublierLeProjet } from './Synthese.projet';
 import { Partie } from './Synthese.part';
 import { lireNombre } from './Synthese.saisie';
 
-afterEach(() => { cleanup(); vi.useRealTimers(); oublierLeProjet(); window.location.hash = ''; });
+afterEach(() => { cleanup(); vi.useRealTimers(); window.location.hash = ''; });
 beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
   vi.setSystemTime(new Date(2026, 11, 15, 9, 0, 0));
@@ -132,6 +133,36 @@ describe('le projet', () => {
     unmount();
     await monter(<Emprunter partie="emprunter" />);
     expect(dossier()).toMatch(/Prix du bien 200 000 €/u);
+  });
+
+  /* Demande du 22/12 : « enregistrer ». Gardées en mémoire, les saisies s'effaçaient à la fermeture. */
+  it('enregistre ce qui a été changé, et cela seulement', async () => {
+    localStorage.setItem(CLE_STOCKAGE, JSON.stringify(chargerJeu()));
+    useFaits.getState().initialiser();
+    await monter(<Emprunter partie="projet" />);
+    saisir(/Prix du bien/u, '200 000');
+    fireEvent.click(screen.getByRole('radio', { name: /Avis d’imposition 2025/u }));
+    const relu = JSON.parse(localStorage.getItem(CLE_STOCKAGE) ?? '{}') as { projetImmobilier?: unknown };
+    expect(relu.projetImmobilier).toEqual({ prix: 200000, lecture: 'avis' });
+    expect(motifRefusExterieur(relu)).toBeNull();
+    // Rouvrir l'application, c'est repartir de ce qui est écrit.
+    useFaits.setState({ faits: faitsVides() });
+    useFaits.getState().initialiser();
+    expect(useFaits.getState().faits.projetImmobilier).toEqual({ prix: 200000, lecture: 'avis' });
+  });
+
+  it('borne une saisie démesurée, que la restauration refuserait', async () => {
+    await monter(<Emprunter partie="projet" />);
+    saisir(/Prix du bien/u, '9999999999999');
+    saisir(/Taux avec assurance/u, '420');
+    expect(useFaits.getState().faits.projetImmobilier).toEqual({ prix: 100_000_000, tauxPourcent: 100 });
+    expect(motifRefusExterieur(useFaits.getState().faits)).toBeNull();
+  });
+
+  it.each([
+    [{ prix: '270000' }], [{ dureeAnnees: 0 }], [{ apport: -5 }], [{ lecture: 'autre' }], [{ inconnu: 1 }], [{ preavis: 'x'.repeat(61) }], [[]], [null]
+  ])('refuse un projet fabriqué dans un fichier : %j', (projetImmobilier) => {
+    expect(motifRefusExterieur({ ...chargerJeu(), projetImmobilier })).toMatch(/projet immobilier est illisible/u);
   });
 
   it('borne la durée à la règle du HCSF, et lit une saisie française', async () => {

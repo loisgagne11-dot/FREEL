@@ -27,6 +27,26 @@ export interface SaisiesDuProjet {
   readonly creditsEnCours: number;
 }
 
+/**
+ * Le projet immobilier et le foyer qui emprunte, tels que saisis dans
+ * « Emprunter ». Enregistré depuis le schéma 44 (`Faits.projetImmobilier`).
+ */
+export interface ProjetImmobilier extends SaisiesDuProjet {
+  /** Le revenu présenté : depuis le début de l'activité, ou le seul avis d'imposition reçu. */
+  readonly lecture: 'depuis_le_debut' | 'avis';
+  readonly loyer: number;
+  /** Ce qu'il reste d'épargne une fois l'apport versé ; `null` : pas dit. */
+  readonly epargne: number | null;
+  /* En mots : le dossier les recopie, rien ne s'en calcule. Vides, ils n'y figurent pas. */
+  readonly coEmprunteur: string;
+  readonly experience: string;
+  readonly preavis: string;
+}
+
+/** Ce qu'une saisie peut valoir au plus. L'écran y borne, la lecture d'un fichier refuse au-delà : les deux doivent s'accorder. */
+export const PROJET_MONTANT_MAX = 100_000_000;
+export const PROJET_MOTS_MAX = 60;
+
 export interface Financement {
   readonly revenuActivite: Euros;
   readonly revenuAutre: Euros;

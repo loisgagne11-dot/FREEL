@@ -331,7 +331,7 @@ composant quand on y répond : un test la reprend par son libellé.
 | **Le projet** : du prix au prêt, à la mensualité et au taux d'endettement, sur la règle du HCSF | ✅ testé |
 | **Le PDF** : trois pages A4, à l'impersonnel, quel que soit l'onglet ouvert | ✅ testé, relu imprimé |
 | **Aucune fonction perdue** : chaque nombre de l'ancienne page et de la version banque comparé avant de coder (`AUDIT-ANCIENNE-VS-NOUVELLE.md`) | ✅ |
-| Le projet et le foyer ne sont pas enregistrés : ils durent tant que l'application reste ouverte, et l'écran le dit. Les garder demande des champs de plus au schéma | ◻ à décider par le propriétaire |
+| **Le projet et le foyer s'enregistrent** (`projetImmobilier`, schéma 44), demandé le 22/12 : « synthese : enregistrer ». Seul ce qui a été changé est écrit : un taux de départ jamais touché suit le barème | ✅ testé, rouverture et fichier fabriqué compris |
 
 ### Lot 100 — Les fonctions clés et l'accord des montants (demande du propriétaire, 22/12)
 

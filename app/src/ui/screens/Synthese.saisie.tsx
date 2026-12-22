@@ -1,13 +1,15 @@
 import { useId, useState } from 'react';
 import { TAUX_CREDIT_DE_DEPART } from '../../domain/bareme/tauxCredit';
+import { PROJET_MOTS_MAX } from '../../domain/calculs/financement';
 import type { Resolution } from '../../domain/types';
+import { modifierLeProjet } from '../../state/ecritures.projet';
 import type { RevenuRetenu, SyntheseBanque } from '../../state/selecteurs.synthese.banque';
 import { Info } from '../components/Info';
 import { Montant } from '../components/Montant';
 import { Onglets } from '../components/Onglets';
 import { eur } from '../format';
 import { listeDAnnees, pct } from './Synthese.mots';
-import { type Projet, modifierLeProjet } from './Synthese.projet';
+import type { Projet } from './Synthese.projet';
 import st from './Synthese.banque.module.css';
 
 /** Une saisie française : virgule ou point décimal, espaces de milliers tolérés. */
@@ -48,7 +50,7 @@ function Mots({ libelle, exemple, valeur, onValeur }: {
   return (
     <label className={`${st.champ} ${st.champMots}`}>
       <span>{libelle}</span>
-      <input type="text" autoComplete="off" placeholder={exemple} value={valeur} maxLength={60} onChange={(e) => onValeur(e.target.value)} />
+      <input type="text" autoComplete="off" placeholder={exemple} value={valeur} maxLength={PROJET_MOTS_MAX} onChange={(e) => onValeur(e.target.value)} />
     </label>
   );
 }
@@ -71,7 +73,7 @@ export function SaisieDuProjet({ p, s }: { readonly p: Projet; readonly s: Synth
         <Info libelle="D’où viennent le taux et la règle">
           Taux de départ&nbsp;: {TAUX_CREDIT_DE_DEPART.source}. Mets celui qu’on te propose.
           {s.tauxEffort.statut !== 'refuse' && <> Règle du HCSF&nbsp;: {pct(s.tauxEffort.valeur)} des revenus au plus pour toutes les mensualités, assurance comprise{max !== null && <>, sur {max} ans au plus</>}.</>}
-          {' '}Ces saisies ne sont pas enregistrées&nbsp;: elles durent tant que l’application reste ouverte.
+          {' '}Ton projet et ton foyer sont enregistrés avec tes données.
         </Info>
       </p>
     </>

@@ -1274,7 +1274,7 @@ Comparées nombre par nombre aux deux pages d'avant, avant d'être codées.
 | Imprimer la page | ✅ | « Imprimer » ; les parties repliées s'ouvrent le temps du papier |
 | Dossier pour une banque | 🟢 | « Emprunter », PDF de trois pages au lieu d'une |
 | Contrôles avant d'envoyer, calendrier des deux et trois ans, pièces à joindre | ✅ | Onglets Synthèse et Situation |
-| Crédits en cours, taux, durée, apport | 🟢 | Onglet Projet, avec le prix, les frais, les travaux et le foyer |
+| Crédits en cours, taux, durée, apport | 🟢 | Onglet Projet, avec le prix, les frais, les travaux et le foyer ; enregistrés, ils ne l'étaient pas |
 | Prévisionnel de l'année suivante, occupation, tarif moyen par exercice | 🆕 | Onglet Résultats |
 | Repère de mensualité de la Synthèse (≈ 1 382 €) | ❌ retiré exprès | Il contredisait celui de la Version banque ; un seul reste, sur le revenu imposable |
 | Phrase de résumé en tête de la feuille | ❌ retirée exprès | « trop de texte » (22/12) : les chiffres clés la remplacent |
