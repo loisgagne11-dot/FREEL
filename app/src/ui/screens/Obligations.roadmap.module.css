@@ -1,0 +1,110 @@
+/* La roadmap d'Obligations — planche `docs/design/direction/obligations-trois-vues.html`.
+   Une seule unité, `--m`, la largeur d'un mois : barres, formes et traits se
+   posent en mois. Aucune couleur en dur. */
+
+.barre { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.barre > p { flex: 1 1 auto; }
+
+.pas { display: flex; gap: 6px; margin-right: auto; }
+.pas button {
+  min-width: 44px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: 999px;
+  background: none; color: var(--text); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.pas button:focus-visible, .bande:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+.roadmap { --h: 53px; --haut: 20px; margin: 8px -18px 10px; min-width: 0; }
+.bande { container-type: inline-size; min-width: 0; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; scrollbar-width: none; }
+.bande::-webkit-scrollbar { display: none; }
+/* Cinq mois à l'écran du téléphone, le mois en cours au centre. */
+.piste { --m: calc(100cqw / 5); position: relative; width: calc(var(--m) * var(--n)); }
+
+.mois { display: flex; box-sizing: border-box; height: 46px; border-bottom: 1px solid var(--line-2); }
+.mois > span {
+  position: relative; flex: 0 0 var(--m); min-width: 0; padding: 5px 0; text-align: center; font-size: 14px;
+  color: var(--muted); scroll-snap-align: start; border-right: 1px solid var(--line); box-sizing: border-box;
+}
+.mois small { display: block; margin: -1px 0 -3px; font-size: 12px; }
+.mois .enCours { font-weight: 700; color: var(--text); }
+
+/* Le passé se lit au fond, aujourd'hui au trait. */
+.passe, .trace, .element { width: calc(var(--m) * var(--l)); }
+.aujourdhui, .trace, .element, .cible, .element > .jalon, .serie > span > .jalon { left: calc(var(--m) * var(--x)); }
+.passe { position: absolute; top: 0; bottom: 0; left: 0; background: var(--tint-2); }
+.aujourdhui { position: absolute; z-index: 1; top: 46px; bottom: 0; border-left: 2px solid var(--text); pointer-events: none; }
+.aujourdhui span { display: none; }
+
+.rangee { position: relative; box-sizing: border-box; height: calc(var(--rangs) * var(--h) + var(--haut)); border-bottom: 1px solid var(--line-2); }
+.nom { position: sticky; left: 0; display: inline-block; padding: 5px 0 0 16px; font-size: 13.5px; font-weight: 600; }
+.rien { position: relative; margin: 0; padding: 22px 12px; font-size: 14px; color: var(--muted); }
+
+.element {
+  position: absolute; z-index: 2; top: calc(var(--rang) * var(--h) + var(--haut)); height: calc(var(--h) - 1px);
+  min-width: max-content; padding: 0; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer;
+}
+.serie { cursor: default; pointer-events: none; }
+.serie > * { pointer-events: auto; }
+.element:hover .titre { text-decoration: underline; text-underline-offset: 3px; }
+.serie:hover .titre { text-decoration: none; }
+.element:focus-visible, .cible:focus-visible { outline: 2px solid var(--green); outline-offset: 1px; border-radius: 8px; }
+
+.trace { position: absolute; top: 9px; height: 8px; border-radius: 4px; box-sizing: border-box; }
+.plein { background: color-mix(in srgb, var(--green) 38%, var(--card-a)); }
+.fenetre { background: var(--line-2); }
+.retard { background: var(--red); }
+.faire { background: color-mix(in srgb, var(--amber) 55%, var(--card-a)); }
+/* Tirets : prévu. Pointillé : pas noté. L'écart se voit sans la couleur. */
+.prevu { border: 1.5px dashed var(--muted-2); }
+.flou { border: 1.5px dotted var(--muted-2); }
+
+.jalon {
+  position: absolute; z-index: 1; top: 2px; width: 20px; margin-left: -10px; text-align: center;
+  font-size: 17px; line-height: 22px; color: var(--muted);
+}
+/* Un fond sous la forme : le trait de la barre la barrait. */
+.jalon::before { content: ''; position: absolute; z-index: -1; inset: 4px 3px; border-radius: 50%; background: var(--card-a); }
+.j_fait { color: var(--green); }
+.j_a_faire { color: var(--chip-warn); }
+.j_en_retard { color: var(--red); font-size: 19px; }
+
+/* 44 px au doigt pour une forme de 20 : les mois en font au moins 72. */
+.cible {
+  position: absolute; z-index: 1; top: -9px; width: 44px; height: 44px; margin-left: -22px; padding: 0;
+  border: 0; background: none; font: inherit; cursor: pointer;
+}
+.cible .jalon { top: 11px; left: 50%; }
+
+.etiquette {
+  position: sticky; left: 11px; display: inline-block; margin-top: 21px; margin-left: calc(var(--m) * var(--x)); padding-left: 5px; white-space: nowrap;
+  font-size: 13px; line-height: 1.25;
+}
+/* « 640 € » coupé par le bord gauche se lisait « 40 € » : l'étiquette d'une
+   démarche qui sort s'efface. Un navigateur qui ne sait pas la garde coupée. */
+@supports (animation-timeline: view(inline)) {
+  .courte { animation: sortie linear both; animation-timeline: view(inline); animation-range: exit 0% exit 12%; }
+}
+@keyframes sortie { to { opacity: 0; } }
+.titre { display: block; font-weight: 650; }
+.chiffre { font-family: var(--mono); font-size: 13px; letter-spacing: -0.05em; word-spacing: -0.2em; font-variant-numeric: tabular-nums; }
+.etiquette small { display: block; font-size: 12px; color: var(--muted); }
+.e_en_retard .titre { color: var(--red); }
+.e_a_venir .titre { font-weight: 500; }
+
+@media (min-width: 761px) {
+  .barre { gap: 6px 18px; }
+  .roadmap { --h: 68px; --haut: 0px; display: flex; margin: 14px 0 30px; }
+  .noms { flex: 0 0 92px; padding-top: 46px; }
+  .noms span {
+    display: flex; align-items: center; box-sizing: border-box; height: calc(var(--rangs) * var(--h) + var(--haut));
+    border-bottom: 1px solid var(--line-2); font-size: 15px; font-weight: 600;
+  }
+  .bande { flex: 1 1 auto; margin-bottom: -26px; padding-bottom: 26px; }
+  /* Sous 72 px, deux étiquettes se touchent : la bande défile plutôt que de les empiler. */
+  .piste { --m: max(72px, calc(100cqw / 12)); }
+  .aujourdhui span { display: block; position: absolute; bottom: -22px; transform: translateX(-50%); font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .trace { top: 16px; }
+  .jalon { top: 9px; }
+  .cible { top: -2px; }
+  .cible .jalon { top: 11px; }
+  .etiquette { left: 4px; margin-top: 30px; font-size: 13.5px; }
+  .etiquette small { font-size: 12.5px; }
+}
