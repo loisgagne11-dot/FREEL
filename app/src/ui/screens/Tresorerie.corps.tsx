@@ -1,4 +1,4 @@
-import { Suspense, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { SANS_SCENARIO, baseDeLaSuite, moisConnus, moisPrevus } from '../../state/selecteurs.moisParMois';
 import { etatPilote } from '../../state/selecteurs.pilote';
@@ -6,6 +6,7 @@ import { dateDuJour } from '../../state/selecteurs';
 import type { Faits } from '../../state/schema';
 import { useFaits } from '../../state/store';
 import { composantALaDemande } from '../composantALaDemande';
+import { useRoute } from '../useRoute';
 import { useTelephone } from '../useTelephone';
 import { CarteCompte, type VoletDuCompte } from './Tresorerie.compte';
 import { type MoisOuvert, PetitGraphe } from './Tresorerie.barres';
@@ -41,6 +42,16 @@ export function CorpsDeLaTresorerie({ onImporter }: { readonly onImporter: () =>
   const [volet, setVolet] = useState<VoletDuCompte | null>(null);
   const [mois, setMois] = useState<MoisOuvert | null>(null);
   const [vueEntiere, setVueEntiere] = useState(false);
+  /* `#/tresorerie/questions`, le « Répondre » du Pilote : il ouvrait le relevé
+     entier, où l'import passe avant les questions. Comme `releve`, c'est un
+     geste : l'adresse redevient celle de l'écran, et recharger ne rouvre rien. */
+  const { ecran, sousRoute } = useRoute();
+  const demandees = ecran.id === 'tresorerie' && sousRoute === 'questions';
+  useEffect(() => {
+    if (!demandees) return;
+    setVolet('questions');
+    window.location.replace('#/tresorerie');
+  }, [demandees]);
 
   const carte = (nue: boolean) => (
     <Suspense fallback={<div className={t.attenteMois} role="status" aria-label="Chargement des mois" />}><CarteMois faits={faitsStables} base={base} courants={courants} minimum={faits.besoinMensuel} securite={faits.reserve}

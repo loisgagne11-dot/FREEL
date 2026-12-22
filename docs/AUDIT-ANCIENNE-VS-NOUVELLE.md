@@ -1198,7 +1198,7 @@ Fonction nouvelle : l'ancienne application ne disait pas à un micro-BNC ce que 
 
 | Fonction | État | Note |
 |---|---|---|
-| Savoir, dès l'ouverture, que des lignes du relevé attendent une réponse | 🆕 | Un groupe du Pilote, qui mène au relevé ; il ne se comptait qu'à la Trésorerie |
+| Savoir, dès l'ouverture, que des lignes du relevé attendent une réponse | 🆕 | Un groupe du Pilote, qui mène aux questions seules, dans la Trésorerie ; il ne se comptait qu'à la Trésorerie |
 
 ## 22/12 — Lot 89 : Obligations, ce qu'il y a à faire et quand
 

@@ -264,6 +264,7 @@ composant quand on y répond : un test la reprend par son libellé.
 | **« Mois par mois »** par année, réel puis prévu ; détail au survol, au toucher et au clavier (`state/selecteurs.moisParMois.ts`) | ✅ testé, muté |
 | **Point le plus bas**, au jour ; **temps pour retrouver une mission**, au délai de paiement du client | ✅ testé |
 | **Minimum souhaité et sécurité** réglables sur place, les mêmes que Réglages › Réserve ; « Et si ? » sans rien enregistrer | ✅ testé |
+| « Répondre » du Pilote ouvre les questions seules (`#/tresorerie/questions`), au lieu du relevé entier où l'import passe avant elles | ✅ testé |
 | « Redevable de la TVA depuis le… » passe dans le dossier de TVA d'Obligations (`Obligations.redevabilite.tsx`) | ✅ |
 | Retirés : cascade, « Ce qui est dû », versement tenable et sa courbe, flux du mois, trois mois passés, seuils, carte Banque | ✅ validé le 22/12 |
 | **À trancher** : le délai pour retrouver une mission compte la trésorerie de sécurité comme dépensable (choix proposé, pas confirmé) | ⬜ |
