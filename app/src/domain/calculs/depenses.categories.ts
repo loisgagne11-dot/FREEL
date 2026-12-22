@@ -31,6 +31,7 @@ export type CategorieDepense = (typeof CATEGORIES_DEPENSE)[number];
 
 /** Le transport de personnes : train, avion, taxi, métro. Sa TVA ne se récupère jamais. */
 export const BILLET: CategorieDepense = 'Billet de transport';
+export const REPAS: CategorieDepense = 'Repas';
 /** Les autres frais de route, dont la TVA suit la règle ordinaire. */
 export const PEAGE: CategorieDepense = 'Péage et parking';
 /** L'ancienne catégorie, qui mélangeait les deux : la question reste à poser. */

@@ -4,7 +4,7 @@ import {
   type ContexteDepenses, type Depense,
   libelleMotif, rapprochementEffectif, resumerDepenses, tvaDeDepense
 } from './depenses';
-import { baseHtAutoliquidee } from './depenses.tva';
+import { baseHtAutoliquidee, tauxDepuisTva } from './depenses.tva';
 import { categoriesProposees } from './depenses.categories';
 
 function depense(m: Partial<Depense> = {}): Depense {
@@ -240,9 +240,28 @@ describe('transport de personnes (CGI, annexe II, art. 206, IV-2-5°)', () => {
   });
 });
 
+describe('repas', () => {
+  const repas = (d: Partial<Depense> = {}): Depense =>
+    depense({ categorie: 'Repas', montantTtc: euros(46.8), justificatifId: 'p', ...d });
+
+  // 33 € à 10 % et 10,80 € à 20 % : ni 10 % ni 20 % du total ne donnent les 4,80 € imprimés.
+  it('un ticket à deux taux rend au centime la TVA qui y est imprimée', () => {
+    const taux = tauxDepuisTva(euros(46.8), euros(4.8))!;
+    expect(tvaDeDepense(repas({ tauxTva: taux }), ASSUJETTI).recuperable).toBeCloseTo(4.8, 6);
+  });
+  it('une TVA de plus de 20 % du hors taxe est mal recopiée', () => {
+    expect(tauxDepuisTva(euros(46.8), euros(7.8))).toBeCloseTo(0.2, 6);
+    expect(tauxDepuisTva(euros(46.8), euros(9))).toBeNull();
+  });
+  it('un repas à l’étranger ne s’autoliquide pas, et sa TVA ne se déduit pas', () => {
+    const t = tvaDeDepense(repas({ provenance: 'ue', tauxTva: ratio(0.12) }), ASSUJETTI);
+    expect([t.recuperable, t.aAutoliquider, t.motifNonRecuperable]).toEqual([0, 0, 'tva_etrangere']);
+  });
+});
+
 describe('motifs lisibles', () => {
   it('chaque motif a un libellé qui dit quoi faire, ou pourquoi il n\'y a rien à faire', () => {
-    const motifs = ['franchise', 'justificatif_manquant', 'autoliquidation', 'taux_nul', 'transport', 'a_preciser'] as const;
+    const motifs = ['franchise', 'justificatif_manquant', 'autoliquidation', 'taux_nul', 'transport', 'tva_etrangere', 'a_preciser'] as const;
     for (const m of motifs) {
       expect(libelleMotif(m).length).toBeGreaterThan(15);
     }

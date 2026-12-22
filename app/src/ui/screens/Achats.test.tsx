@@ -808,16 +808,18 @@ describe('un achat né d’une ligne du relevé', () => {
   it('le repas s’ouvre en « Repas », sans taux supposé, et ne propose pas de règle', async () => {
     const u = ouvrir('#/achats/repas:mv-1', ligne('CB BISTROT DEMO', -46.8));
     expect((screen.getByLabelText('Catégorie') as HTMLSelectElement).value).toBe('Repas');
-    const taux = screen.getByLabelText('Taux de TVA (%)') as HTMLInputElement;
-    expect(taux.value).toBe('');
+    const tva = screen.getByLabelText('TVA du ticket (€)') as HTMLInputElement;
+    expect(tva.value).toBe('');
+    expect(screen.queryByLabelText('Taux de TVA (%)')).toBeNull();
     expect(screen.queryByLabelText(/la prochaine fois, le classer seul/)).toBeNull();
     await u.click(screen.getByRole('button', { name: 'Créer et relier à l’opération' }));
-    expect(screen.getByRole('alert').textContent).toMatch(/lu sur la pièce/);
+    expect(screen.getByRole('alert').textContent).toMatch(/imprimée sur le ticket/);
     expect(useFaits.getState().faits.depenses).toHaveLength(0);
-    await u.type(taux, '10');
+    await u.type(tva, '4,80');
     await u.click(screen.getByRole('button', { name: 'Créer et relier à l’opération' }));
     const { depenses, mouvementsBancaires } = useFaits.getState().faits;
-    expect(depenses[0]).toMatchObject({ categorie: 'Repas', montantTtc: 46.8, tauxTva: 0.1, justificatifId: null });
+    expect(depenses[0]).toMatchObject({ categorie: 'Repas', montantTtc: 46.8, justificatifId: null });
+    expect(depenses[0]!.tauxTva).toBeCloseTo(4.8 / 42, 10);
     expect(mouvementsBancaires[0]?.rapprocheAvec).toBe(depenses[0]?.id);
   });
 
@@ -836,7 +838,7 @@ describe('un achat né d’une ligne du relevé', () => {
   it('dit le nom et l’adresse à écrire sur le ticket, à qui déduit la TVA seulement', async () => {
     const u = ouvrir('#/achats/depense', ligne('X', -1));
     await u.selectOptions(screen.getByLabelText('Catégorie'), 'Repas');
-    expect((screen.getByLabelText('Taux de TVA (%)') as HTMLInputElement).value).toBe('');
+    expect((screen.getByLabelText('TVA du ticket (€)') as HTMLInputElement).value).toBe('');
     expect(screen.queryByText(/ton nom et ton adresse/)).toBeNull();
     cleanup();
     ouvrir('#/achats/repas:mv-1', ligne('CB BISTROT DEMO', -46.8));

@@ -7,9 +7,10 @@ import { dateDuJour, regimeTvaLe } from '../../state/selecteurs';
 import type { MouvementBancaire } from '../../domain/calculs/banque';
 import type { ProvenanceFournisseur } from '../../domain/calculs/depenses';
 import {
-  DEPLACEMENT_A_PRECISER, categoriesProposees, estCategorieDepense
+  DEPLACEMENT_A_PRECISER, REPAS, categoriesProposees, estCategorieDepense
 } from '../../domain/calculs/depenses.categories';
-import { type DateISO, dateISO, euros, ratio } from '../../domain/types';
+import { tauxDepuisTva, tvaContenue } from '../../domain/calculs/depenses.tva';
+import { type DateISO, type Ratio, dateISO, euros, ratio } from '../../domain/types';
 import { motifRefusFichier } from '../../infra/justificatifs';
 import { Info } from '../components/Info';
 import styles from './Achats.module.css';
@@ -86,8 +87,7 @@ export function FormulaireDepense(
     initiale === undefined ? (prefill?.montant ?? '') : String(initiale.montantTtc)
   );
   const [taux, setTaux] = useState(
-    // Un ticket de repas porte souvent deux taux : 20 % posé d'avance s'y enregistrerait sans être lu.
-    initiale === undefined ? (prefill?.repas === true ? '' : '20') : String(Math.round(initiale.tauxTva * 1000) / 10)
+    initiale === undefined ? '20' : String(Math.round(initiale.tauxTva * 1000) / 10)
   );
   const [date, setDate] = useState(initiale?.payeeLe ?? prefill?.date ?? '');
   const [provenance, setProvenance] = useState<ProvenanceFournisseur>(
@@ -96,6 +96,12 @@ export function FormulaireDepense(
   const comptes = useFaits((e) => e.faits.comptes);
   const [compteId, setCompteId] = useState<string>(initiale?.compteId ?? prefill?.compteId ?? '');
   const [categorie, setCategorie] = useState<string>(initiale?.categorie ?? (prefill?.repas === true ? 'Repas' : ''));
+  // Un ticket mêle 10 % et 20 % : on recopie la TVA imprimée, le taux moyen s'en déduit.
+  const repas = categorie === REPAS;
+  const [tvaTicket, setTvaTicket] = useState(
+    initiale?.categorie === REPAS
+      ? tvaContenue(initiale.montantTtc, initiale.tauxTva).toFixed(2).replace('.', ',') : ''
+  );
   const [retenir, setRetenir] = useState(false);
   const redevable = useFaits((e) => regimeTvaLe(e.faits, jourDuPaiement(date))) === 'assujetti';
   const [erreur, setErreur] = useState<string | null>(null);
@@ -111,10 +117,26 @@ export function FormulaireDepense(
       setErreur('Le montant doit être un nombre supérieur à zéro.');
       return;
     }
-    const points = Number.parseFloat(taux.replace(',', '.'));
-    if (!Number.isFinite(points) || points < 0) {
-      setErreur('Le taux de TVA doit être un nombre positif ou nul, lu sur la pièce.');
-      return;
+    let tauxTva: Ratio | null;
+    if (repas) {
+      // À l'étranger, le ticket ne porte aucune TVA française : rien à demander.
+      const tva = provenance === 'france' ? Number.parseFloat(tvaTicket.replace(',', '.')) : 0;
+      if (!Number.isFinite(tva)) {
+        setErreur('Recopie la TVA imprimée sur le ticket, ou 0 s’il n’en porte pas.');
+        return;
+      }
+      tauxTva = tauxDepuisTva(euros(valeur), euros(tva));
+      if (tauxTva === null) {
+        setErreur('Cette TVA dépasse 20 % du prix hors taxe : relis le total et la TVA du ticket.');
+        return;
+      }
+    } else {
+      const points = Number.parseFloat(taux.replace(',', '.'));
+      if (!Number.isFinite(points) || points < 0) {
+        setErreur('Le taux de TVA doit être un nombre positif ou nul, lu sur la pièce.');
+        return;
+      }
+      tauxTva = ratio(points / 100);
     }
     setErreur(null);
     onValider({
@@ -122,14 +144,14 @@ export function FormulaireDepense(
       fournisseur: fournisseur.trim(),
       provenance,
       montantTtc: euros(valeur),
-      tauxTva: ratio(points / 100),
+      tauxTva,
       payeeLe: /^\d{4}-\d{2}-\d{2}$/.test(date) ? dateISO(date) : null,
       // Vide : « non précisé ». Un identifiant qui ne désigne plus aucun compte
       // (jamais offert par la liste) retombe aussi à `null`.
       compteId: comptes.some((c) => c.id === compteId) ? compteId : null,
       // Vide : « non classée » — pas « Autre », qui dirait qu'on a regardé.
       categorie: estCategorieDepense(categorie) ? categorie : null
-    }, photo, retenir && categorie !== 'Repas');
+    }, photo, retenir && !repas);
   }
 
   return (
@@ -157,7 +179,7 @@ export function FormulaireDepense(
           {refusPhoto !== null && <span role="alert" className={styles.verdictDanger}>{refusPhoto}</span>}
           <span className={styles.aide}>
             {photo === null
-              ? categorie === 'Repas' ? 'Le ticket. Sans lui, l’achat reste « sans pièce ».' : 'Facultative. Elle ne s’enregistre qu’avec l’achat.'
+              ? repas ? 'Le ticket. Sans lui, l’achat reste « sans pièce ».' : 'Facultative. Elle ne s’enregistre qu’avec l’achat.'
               : `${photo.name} — enregistrée avec l’achat.`}
           </span>
         </Champ>
@@ -173,20 +195,51 @@ export function FormulaireDepense(
           onChange={(e) => setFournisseur(e.target.value)} />
       </Champ>
 
+      <Champ id={`${idChamp}-categorie`} libelle="Catégorie">
+        <select id={`${idChamp}-categorie`} value={categorie} onChange={(e) => setCategorie(e.target.value)}>
+          <option value="">Non classée</option>
+          {categoriesProposees(categorie === '' ? null : categorie).map((c) => <option key={c} value={c}>{c}</option>)}
+        </select>
+        {/* Un « Déplacement » d'avant le lot 102 : la réponse manque, et la TVA en dépend. */}
+        {categorie === DEPLACEMENT_A_PRECISER && redevable && (
+          <span className={styles.aide}>
+            Un billet, ou un péage ? La TVA d’un billet ne se récupère pas.
+          </span>
+        )}
+        {/* BOI-TVA-DECLA-30-20-20-20, § 130 à 150, version du 19/01/2022, lue le 21/12/2026 :
+            https://bofip.impots.gouv.fr/bofip/142-PGP.html
+            La TVA d'un repas nécessaire à l'activité se déduit, celui du dirigeant compris : BOI 3 D-3-02 du
+            15/07/2002, https://bofip-archives.impots.gouv.fr/bofip/22549-AIDA.html (lu le 22/12/2026). */}
+        {repas && redevable && (
+          <span className={styles.aide}>
+            Sans ton nom et ton adresse, la TVA du restaurant ne se déduit pas.
+            <Info libelle="Ce que le ticket de restaurant doit porter">
+              Jusqu’à 150 € hors taxe, le restaurant peut te laisser les écrire toi-même sur
+              le ticket. Au-delà, il te faut une facture complète.
+            </Info>
+          </span>
+        )}
+      </Champ>
+
       <Champ id={`${idChamp}-montant`} libelle="Montant TTC (€)">
         <input id={`${idChamp}-montant`} inputMode="decimal" value={montant}
           onChange={(e) => setMontant(e.target.value)} required />
       </Champ>
 
-      <Champ id={`${idChamp}-taux`} libelle="Taux de TVA (%)">
-        <input id={`${idChamp}-taux`} inputMode="decimal" value={taux}
-          onChange={(e) => setTaux(e.target.value)} />
-        {categorie === 'Repas' && (
+      {repas ? provenance === 'france' && (
+        <Champ id={`${idChamp}-tva`} libelle="TVA du ticket (€)">
+          <input id={`${idChamp}-tva`} inputMode="decimal" value={tvaTicket}
+            onChange={(e) => setTvaTicket(e.target.value)} />
           <span className={styles.aide}>
-            Plusieurs taux ? Divise la TVA totale par le total hors taxe.
+            Le total de TVA imprimé, tous taux réunis. Zéro s’il n’y en a pas.
           </span>
-        )}
-      </Champ>
+        </Champ>
+      ) : (
+        <Champ id={`${idChamp}-taux`} libelle="Taux de TVA (%)">
+          <input id={`${idChamp}-taux`} inputMode="decimal" value={taux}
+            onChange={(e) => setTaux(e.target.value)} />
+        </Champ>
+      )}
 
       <Champ id={`${idChamp}-date`} libelle="Payée le">
         <input id={`${idChamp}-date`} type="date" value={date}
@@ -202,35 +255,6 @@ export function FormulaireDepense(
         </select>
       </Champ>
 
-      <Champ id={`${idChamp}-categorie`} libelle="Catégorie">
-        <select id={`${idChamp}-categorie`} value={categorie} onChange={(e) => {
-          setCategorie(e.target.value);
-          // Le 20 % posé d'avance s'efface, un taux déjà saisi reste.
-          if (e.target.value === 'Repas' && !correction && taux === '20') setTaux('');
-        }}>
-          <option value="">Non classée</option>
-          {categoriesProposees(categorie === '' ? null : categorie).map((c) => <option key={c} value={c}>{c}</option>)}
-        </select>
-        {/* Un « Déplacement » d'avant le lot 102 : la réponse manque, et la TVA en dépend. */}
-        {categorie === DEPLACEMENT_A_PRECISER && redevable && (
-          <span className={styles.aide}>
-            Un billet, ou un péage ? La TVA d’un billet ne se récupère pas.
-          </span>
-        )}
-        {/* BOI-TVA-DECLA-30-20-20-20, § 130 à 150, version du 19/01/2022, lue le 21/12/2026 :
-            https://bofip.impots.gouv.fr/bofip/142-PGP.html
-            Rien sur le repas pris seul : aucun texte officiel trouvé, donc rien d'affiché. */}
-        {categorie === 'Repas' && redevable && (
-          <span className={styles.aide}>
-            Sans ton nom et ton adresse, la TVA du restaurant ne se déduit pas.
-            <Info libelle="Ce que le ticket de restaurant doit porter">
-              Jusqu’à 150 € hors taxe, le restaurant peut te laisser les écrire toi-même sur
-              le ticket. Au-delà, il te faut une facture complète.
-            </Info>
-          </span>
-        )}
-      </Champ>
-
       {comptes.length > 0 && (
         <Champ id={`${idChamp}-compte`} libelle="Compte">
           <select id={`${idChamp}-compte`} value={compteId} onChange={(e) => setCompteId(e.target.value)}>
@@ -240,7 +264,7 @@ export function FormulaireDepense(
         </Champ>
       )}
 
-      {prefill?.peutRevenir === true && categorie !== 'Repas' && (
+      {prefill?.peutRevenir === true && !repas && (
         <label className={styles.champFichier}>
           <input type="checkbox" checked={retenir} onChange={(e) => setRetenir(e.target.checked)} />
           {' '}Il revient au même montant&nbsp;: la prochaine fois, le classer seul

@@ -325,6 +325,7 @@ export function tvaDite({ depense: d, tva, regimeTva }: Pick<LigneAchat, 'depens
     case 'justificatif_manquant': return ['à récupérer', `${eurExact(tvaContenue(d.montantTtc, d.tauxTva))} avec la pièce`];
     case 'franchise': return d.tauxTva <= 0 ? ['sans TVA', ''] : ['non déductible', 'payé en franchise'];
     case 'transport': return ['non déductible', 'billet de transport'];
+    case 'tva_etrangere': return ['non déductible', 'TVA étrangère'];
     case 'a_preciser': return ['à préciser', ''];
     case 'taux_nul': return ['sans TVA', ''];
     case 'autoliquidation': return regimeTva === 'franchise'

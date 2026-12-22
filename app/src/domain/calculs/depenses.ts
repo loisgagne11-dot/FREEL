@@ -113,6 +113,8 @@ export type MotifNonRecuperable =
   | 'taux_nul'
   /** Un billet de transport de personnes : exclu par la loi, pièce ou pas. */
   | 'transport'
+  /** Un repas pris à l'étranger : TVA du pays, hors de la déclaration française. */
+  | 'tva_etrangere'
   /** « Déplacement » : billet ou péage, l'utilisateur ne l'a pas dit. */
   | 'a_preciser';
 
@@ -238,6 +240,8 @@ export function libelleMotif(
       return 'Aucune TVA sur cette dépense.';
     case 'transport':
       return 'Billet de transport : la TVA n’est jamais récupérable, même avec la pièce.';
+    case 'tva_etrangere':
+      return 'Repas à l’étranger : la TVA du pays ne se déduit pas sur ta déclaration.';
     case 'a_preciser':
       return 'À préciser : la TVA d’un billet ne se récupère pas, celle d’un péage ou d’un parking oui.';
   }

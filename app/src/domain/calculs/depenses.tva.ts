@@ -1,6 +1,6 @@
 import { TAUX_TVA_NORMAL } from '../bareme/tva';
-import { type Euros, type Ratio, euros } from '../types';
-import { BILLET, DEPLACEMENT_A_PRECISER } from './depenses.categories';
+import { type Euros, type Ratio, euros, ratio } from '../types';
+import { BILLET, DEPLACEMENT_A_PRECISER, REPAS } from './depenses.categories';
 import type { ContexteDepenses, Depense, TvaDepense } from './depenses';
 
 /*
@@ -15,6 +15,19 @@ import type { ContexteDepenses, Depense, TvaDepense } from './depenses';
 export function tvaContenue(montantTtc: Euros, taux: Ratio): Euros {
   if (taux <= 0) return euros(0);
   return euros(montantTtc - montantTtc / (1 + taux));
+}
+
+/**
+ * Le taux moyen d'un ticket, depuis le montant de TVA qui y est imprimé.
+ *
+ * Un restaurant mêle 10 % et 20 % (l'alcool) : le ticket donne la TVA totale,
+ * pas le taux moyen, et demander la division à l'utilisateur, c'était un
+ * calcul de tête à chaque addition. `null` quand la TVA dépasse ce que 20 %
+ * donneraient, au centime près : le total ou la TVA a été mal recopié.
+ */
+export function tauxDepuisTva(montantTtc: Euros, tva: Euros): Ratio | null {
+  if (tva < 0 || tva > tvaContenue(montantTtc, TAUX_TVA_NORMAL.taux) + 0.01) return null;
+  return ratio(tva / (montantTtc - tva));
 }
 
 /**
@@ -44,6 +57,12 @@ export function tvaDeDepense(depense: Depense, contexte: ContexteDepenses): TvaD
   // impots.gouv.fr, vérifié le 2026-12-22).
   // Un billet pris à l'étranger n'entre pas ici : le transport de voyageurs se
   // taxe là où il s'effectue (art. 259 A, 4° CGI), pas chez l'acheteur.
+  // Un repas non plus : une vente à consommer sur place se taxe là où on la
+  // sert (art. 259 A, 5°-b CGI ; BOI-TVA-CHAMP-20-50-30, § V). Un restaurant de
+  // Bruxelles donnait 20 % à déclarer en France ; sa TVA est belge et payée.
+  if (depense.provenance !== 'france' && depense.categorie === REPAS) {
+    return { recuperable: euros(0), motifNonRecuperable: 'tva_etrangere', aAutoliquider: euros(0) };
+  }
   if (depense.provenance !== 'france' && depense.categorie !== BILLET) {
     return {
       recuperable: euros(0),
