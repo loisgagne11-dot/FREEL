@@ -8,7 +8,7 @@
      autres revenus et PER visibles, le résultat dans les tranches puis la somme finale ; un bouton par simulateur.
      Jeu d'essai au 30 novembre 2026. L'impôt et le libératoire se recalculent ici au barème des revenus 2025, le
      dernier que porte l'application ; les frais réels sont interpolés entre des points de `comparerMicroEtReel`, sans l'ACRE. La base et le
-     taux de CFE sont inventés pour retomber sur l'avis de 214 €. Le libératoire compte l'impôt des autres revenus au
+     taux de CFE sont inventés pour retomber sur l'avis de 214 €, frais compris. Le libératoire compte l'impôt des autres revenus au
      taux effectif (CGI 197 C, BOI-BIC-DECLA-10-40-20 § 330 et 340), que l'application d'aujourd'hui oublie. -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;650;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap">
 <link rel="stylesheet" href="./calme.css">
@@ -90,6 +90,8 @@ body { margin: 0; }
 .si-sh small.mo { margin-top: 3px; font: 500 14px "Hanken Grotesk", sans-serif; } .si-base i { position: relative; overflow: hidden; background: color-mix(in srgb, var(--c-cfe) 28%, transparent); } .si-base i b { left: 0; border-radius: 0; background: var(--c-cfe); }
 .si-sh em { margin-left: 10px; font: 400 13px "Hanken Grotesk", sans-serif; } .si-leg { display: flex; gap: 18px; margin-top: 16px !important; font-size: 13.5px; color: var(--muted); } .si-leg span { display: flex; align-items: center; gap: 7px; } .si-leg i { width: 12px; height: 12px; border-radius: 4px; background: var(--c-cfe); } .si-leg i.cl { background: color-mix(in srgb, var(--c-cfe) 28%, transparent); }
 
+.si-non { color: var(--red); } .si-carte .si-ls .mo, .si-frais .mo { white-space: nowrap; } .si-frais .si-l, .si-ans2 .si-l { padding: 0; } .si-frais .si-l .mo, .si-ans2 .si-l .mo { padding-right: 0; } .si-frais .mo { font-size: 18px !important; } .si-frais { margin-bottom: 4px; } .si-ans2 { margin-top: 14px; } .si-ans2 .si-l:first-child { border-top: 1px solid var(--line) !important; } .si-rien { margin-top: 12px !important; }
+
 </style>
 </head>
 <body>
@@ -135,7 +137,8 @@ body { margin: 0; }
 <div><figure><figcaption>Tu essaies 3 000 € de PER</figcaption><div class="ec m-calme si-cas" data-sim data-nu data-vue="impot" data-per="3000"><div data-corps></div></div></figure></div>
 <div><figure><figcaption>L’année 2025, avec la décote</figcaption><div class="ec m-calme si-cas" data-sim data-nu data-vue="impot" data-an="2025"><div data-corps></div></div></figure></div><div class="si-col">
 <figure><figcaption>Éligible, et tu y gagnes</figcaption><div class="ec m-calme si-cas" data-sim data-nu data-vue="vl" data-ca="50000" data-autres="20000"><div data-corps></div></div></figure>
-<figure><figcaption>Éligible, mais tu y perds</figcaption><div class="ec m-calme si-cas" data-sim data-nu data-vue="vl" data-ca="25000" data-autres="0" data-parts="1" data-seul><div data-corps></div></div></figure></div>
+<figure><figcaption>Éligible, mais tu y perds</figcaption><div class="ec m-calme si-cas" data-sim data-nu data-vue="vl" data-ca="25000" data-autres="0" data-parts="1" data-seul><div data-corps></div></div></figure>
+<figure><figcaption>5 000 € de chiffre d’affaires ou moins</figcaption><div class="ec m-calme si-cas" data-sim data-nu data-vue="cfe" data-ca25="3600"><div data-corps></div></div></figure></div>
 </div></section>
 </div>
 <script>
@@ -144,6 +147,8 @@ const SEUILS = [[0, 0], [11600, .11], [29579, .30], [84577, .41], [181917, .45]]
 const fr = (n) => Math.round(n).toLocaleString('fr-FR').replace(/[\u202f\u00a0\s]/g, '\u202f'), e = (n) => `${fr(n)}\u00a0€`, sg = (n) => (n < 0 ? '−' : '+') + e(Math.abs(n));
 const bar = (q) => SEUILS.reduce((t, [s, r], i) => t + Math.max(0, Math.min(q, SEUILS[i + 1]?.[0] ?? Infinity) - s) * r, 0);
 const COMMUN = { autres: 31000, per: 0, parts: 2, seul: false, pens: 0, red: 0, cred: 0 }, FAITS = { 2025: { ca: 27600, ...COMMUN }, 2026: { ca: 79680, ...COMMUN } };
+/* 832 € et 25 % sont inventés : avec les frais, ils retombent sur l'avis de 214 € du jeu d'essai. */
+const CFE = { ca25: 27600, base: 832, taux: 25 };
 const REEL = [[0,24949.42,12374.56,42142.02,47623.94],[500,24793.48,12268.12,41904.4,47123.94],[1000,24638.21,12161.48,41666.31,46623.94],[1312,24541.65,12094.84,41517.51,46311.94],[1500,24483.59,12054.64,41427.77,46123.94],[2000,24329.65,11947.62,41188.73,45623.94],[2500,24176.35,11840.38,40949.27,45123.94],[3000,24023.73,11732.96,40709.31,44623.94],[3500,23871.78,11625.32,40468.9,44123.94],[4000,23720.49,11517.48,40228.03,43623.94],[4500,23569.87,11409.44,39986.69,43123.94],[5000,23419.9,11301.22,39744.88,42623.94],[5500,23270.6,11192.8,39502.6,42123.94],[6000,23121.98,11084.16,39259.86,41623.94],[6500,22974,10975.34,39016.66,41123.94],[7000,22826.7,10866.3,38773,40623.94],[7500,22680.06,10757.08,38528.86,40123.94],[8000,22534.09,10647.66,38284.25,39623.94],[8500,22414.37,10530.34,38021.29,39123.94],[9000,22296.3,10412.54,37757.16,38623.94],[9500,22178.53,10294.66,37492.81,38123.94],[10000,22061.03,10176.7,37228.27,37623.94],[10500,21943.83,10058.64,36963.53,37123.94],[11000,21826.91,9940.5,36698.59,36623.94],[11500,21710.27,9822.26,36433.47,36123.94],[12000,21593.92,9703.94,36168.14,35623.94],[12500,21477.85,9585.56,35902.59,35123.94],[13000,21362.07,9467.08,35636.85,34623.94],[13500,21246.58,9348.5,35370.92,34123.94],[14000,21131.36,9229.84,35104.8,33623.94],[14500,21016.43,9111.1,34838.47,33123.94],[15000,20839.8,9010.88,34615.32,32623.94],[15500,20660.89,8911.32,34393.79,32123.94],[16000,20482.25,8811.7,34172.05,31623.94],[16500,20303.9,8711.98,33950.12,31123.94],[17000,20125.83,8612.18,33727.99,30623.94],[17500,19948.04,8512.3,33505.66,30123.94],[18000,19770.54,8412.34,33283.12,29623.94],[18500,19593.33,8312.28,33060.39,29123.94],[19000,19416.4,8212.14,32837.46,28623.94],[19500,19239.75,8111.92,32614.33,28123.94],[20000,19063.39,8011.6,32391.01,27623.94],[20500,18887.32,7911.22,32167.46,27123.94],[21000,18711.53,7810.72,31943.75,26623.94],[21500,18536.03,7710.16,31719.81,26123.94],[22000,18360.81,7609.5,31495.69,25623.94],[22500,18185.87,7508.76,31271.37,25123.94],[23000,18011.22,7407.94,31046.84,24623.94],[23500,17836.85,7307.04,30822.11,24123.94],[24000,17662.77,7206.04,30597.19,23623.94],[24500,17488.97,7104.96,30372.07,23123.94],[25000,17315.46,7003.8,30146.74,22623.94],[25500,17142.25,6902.54,29921.21,22123.94],[26000,16969.3,6801.2,29695.5,21623.94],[26500,16796.65,6699.78,29469.57,21123.94],[27000,16624.27,6598.28,29243.45,20623.94],[27500,16452.19,6496.68,29017.13,20123.94],[28000,16280.38,6395,28790.62,19623.94],[28500,16108.86,6293.24,28563.9,19123.94],[29000,15937.63,6191.4,28336.97,18623.94],[29500,15766.68,6089.46,28109.86,18123.94],[30000,15596.02,5987.44,27882.54,17623.94]];
 function impot(rev, v) {
   const base = v.seul ? 1 : 2; let brut = bar(rev / v.parts) * v.parts, plaf = 0;
@@ -237,18 +242,27 @@ function vueReel(v) {
     seuil('Tes frais de 2026<small>5 achats payés, TVA récupérée déduite</small>', `<label class="si-ch${v.frais !== 1312 ? ' mod' : ''}"><input inputmode="decimal" data-k="frais" aria-label="Tes frais" value="${fr(v.frais)}"><i>€</i></label>`, f, 10842, `le réel gagne à partir de ${mo(e(10842))}`, false),
     `<table class="si-tr"><tbody><tr><td></td><td><small>micro</small></td><td><small>réel</small></td></tr>${[['Ce qui te reste', micro, reste], ['Cotisations', 20557, cot], ['Impôt', 11285, imp], ['CFE', 214, 214]].map(([n, a, b]) => `<tr><td>${n}</td><td>${mo(e(a))}</td><td>${mo(e(b))}</td></tr>`).join('')}</tbody></table><p class="si-suite">Un achat dépasse 500 € HT : s’il dure, il s’amortit au lieu de se déduire en une fois.</p>`);
 }
+/* Barème 2026 de la base minimum (CGI 1647 D, service-public F23999) : [recettes jusqu'à, base la plus haute]. */
+const BASES = [[10000, 597], [32600, 1194], [100000, 2509], [250000, 4183], [500000, 5974], [Infinity, 7769]], BASE_MIN = 250;
+/* La base minimum ne se divise pas par deux la première année : elle remplace la base du local une fois celle-ci
+   réduite (BOI-IF-CFE-20-20-40-10 § 180). La version précédente, comme l'application, comptait la moitié. */
 function vueCfe(v) {
-  const lec = (k, u, n) => `<label class="si-ch"><input inputmode="decimal" data-k="${k}" aria-label="${n}" value="${fr(v[k])}"><i>${u}</i></label>`, plein = v.base * v.taux / 100;
-  /* La barre pleine est la base entière ; sa partie foncée, le taux, est la CFE : on voit la multiplication. */
-  const annee = (n, calcul, part) => `<div class="si-s"><div class="si-sh"><span>${n}<small class="mo">${calcul}</small></span>${mo(`≈ ${e(plein * part)}`)}</div><div class="si-sb si-base"><i style="width:${part * 100}%"><b style="width:${Math.min(100, v.taux)}%"></b></i></div></div>`;
-  return `<section class="e-card si-carte si-calcul"><div>${titre('Sur ton avis', 'Ta commune vote la base minimum, selon ton chiffre d’affaires d’il y a deux ans, et le taux. Recopie-les depuis ton avis, en ligne en novembre.')}<div class="si-ls">${ligne('Base minimum', '', lec('base', '€', 'Base minimum'))}${ligne('Taux', '', lec('taux', '%', 'Taux'))}</div></div>
-<div>${titre('Ce que tu paies', 'La base, multipliée par le taux. La première année imposée, la base est divisée par deux. 2027 suppose une base et un taux inchangés. L’avis ajoute des frais de gestion et, selon l’activité, une taxe pour les chambres de commerce.')}${annee('Le 15 décembre 2026', `${e(v.base)} ÷ 2 × ${fr(v.taux)} %<em>première année</em>`, .5)}${annee('En 2027', `${e(v.base)} × ${fr(v.taux)} %`, 1)}
-<p class="si-leg"><span><i class="cl"></i>base</span><span><i></i>CFE</span></p></div></section>`;
+  const lec = (k, u, n) => `<label class="si-ch${v[k] !== CFE[k] ? ' mod' : ''}"><input inputmode="decimal" data-k="${k}" aria-label="${n}" value="${v[k].toLocaleString('fr-FR')}"><i>${u}</i></label>`;
+  const ref = v.ca25 / 9 * 12, haut = BASES.find(([m]) => ref <= m)[1], hors = v.base < BASE_MIN || v.base > haut, du = ref > 5000;
+  const cfe = v.base * v.taux / 100, frais = cfe * .03, an27 = Math.round(v.base * 1.017) * v.taux / 100 * 1.03;
+  const taux = ligne('Taux', 'le total de ton avis', lec('taux', '%', 'Taux')), base = ligne('Base minimum', `${hors ? '<span class="si-non">hors de la fourchette : ' : ''}de ${e(BASE_MIN)} à ${e(haut)}${hors ? '</span>' : ''}`, lec('base', '€', 'Base minimum'));
+  const autres = `<div class="si-ls si-ans2">${ligne('2025', 'année de création', mo('0 €'))}${ligne('2027', du ? 'base relevée de 1,7 %' : 'même chiffre d’affaires', mo(du ? `≈ ${e(an27)}` : '0 €'))}</div>`;
+  return `<section class="e-card si-carte si-calcul"><div>${titre('Ce qui fait ta CFE', 'Ton chiffre d’affaires place ta base minimum dans une fourchette nationale ; ta commune y choisit le montant et vote le taux. Les deux sont sur ton avis, dans ton espace professionnel des impôts. Pour 2026 comme pour 2027, c’est celui de 2025 qui compte, ramené à douze mois. Avec un local, c’est sa valeur locative qui sert de base si elle dépasse ce minimum.')}
+<div class="si-ls">${ligne('Chiffre d’affaires 2025', `${e(v.ca25)} en 9 mois, sur 12`, mo(e(ref)))}${du ? base + taux : ''}</div></div>
+<div>${titre('Ta CFE de 2026', 'Jusqu’à 5 000 € de chiffre d’affaires sur douze mois, rien n’est dû. La base minimum n’est pas réduite la première année : la réduction de moitié ne joue que sur la valeur d’un local. La taxe des chambres de commerce ne concerne pas une activité uniquement libérale. À partir de 3 000 € de CFE, un acompte de moitié se paie le 15 juin suivant.')}
+${du ? `<div class="si-s"><div class="si-sh"><span>Base × taux<small class="mo">${e(v.base)} × ${v.taux.toLocaleString('fr-FR')} %</small></span>${mo(e(cfe))}</div><div class="si-sb si-base"><i style="width:100%"><b style="width:${Math.min(100, v.taux)}%"></b></i></div></div>
+<div class="si-ls si-frais">${ligne('Frais de gestion', '3 %, pour l’État', mo('+' + e(frais)))}</div>
+<div class="si-fin"><span>À payer<small>au plus tard le 15 décembre</small></span><strong class="si-gros">${fr(cfe + frais)}<i>€</i></strong></div>` : `<div class="si-fin si-rien"><span>Rien à payer<small>5 000 € de chiffre d’affaires ou moins</small></span><strong class="si-gros">0<i>€</i></strong></div>`}${autres}</div></section>`;
 }
 const VUES = [['impot', 'Impôt sur le revenu', 'Impôt'], ['vl', 'Versement libératoire', 'Libératoire'], ['reel', 'Frais réels'], ['cfe', 'CFE']];
 document.querySelectorAll('[data-sim]').forEach((racine) => {
-  const d = racine.dataset, v = { an: 2026, frais: 1312, base: 1712, taux: 25, ...FAITS[2026] }, ans = racine.querySelector('[data-ans]');
-  for (const k of ['ca', 'autres', 'per', 'parts']) if (d[k] !== undefined) v[k] = Number(d[k]);
+  const d = racine.dataset, v = { an: 2026, frais: 1312, ...CFE, ...FAITS[2026] }, ans = racine.querySelector('[data-ans]');
+  for (const k of ['ca', 'autres', 'per', 'parts', 'ca25']) if (d[k] !== undefined) v[k] = Number(d[k]);
   if (d.seul !== undefined) v.seul = true;
   if (d.an) Object.assign(v, FAITS[d.an], { an: Number(d.an) });
   const large = !racine.classList.contains('si-tel') && d.nu === undefined, corps = racine.querySelector('[data-corps]');
