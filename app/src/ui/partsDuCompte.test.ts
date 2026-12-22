@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { euros } from '../domain/types';
 import type { Faits } from '../state/schema';
 import { jeuAu, le } from '../test/jeu-d-essai';
+import { beneficeNetDeLAnnee } from '../state/selecteurs.analyse';
 import { moisConnus } from '../state/selecteurs.moisParMois';
 import { etatPilote } from '../state/selecteurs.pilote';
 import type { DateISO } from '../domain/types';
@@ -83,11 +84,14 @@ describe('de quoi chaque provision est faite', () => {
 describe('de quoi « à toi » est fait', () => {
   it('retombe sur « à toi », et le bénéfice net est celui de l’Analyse', () => {
     const f = au30();
-    const lignes = compositionAToi(moisConnus(f, 2026, LE_30), 2026);
+    const b = beneficeNetDeLAnnee(f, 2026, LE_30);
+    if (b.statut === 'refuse') throw new Error(b.motif);
+    const analyse = b.valeur.composition.benefice;
+    const lignes = compositionAToi(moisConnus(f, 2026, LE_30), 2026, analyse);
     expect(somme(lignes)).toBeCloseTo(etatPilote(f, f.echeances, LE_30).tresorerie.dispo, 2);
-    expect(lignes[0]?.nom).toBe('Bénéfice net depuis janvier');
+    expect(lignes[0]).toMatchObject({ nom: 'Bénéfice net depuis janvier', note: 'le même que dans l’Analyse', montant: analyse });
   });
-  it('se tait sans aucun mois connu', () => expect(compositionAToi([null], 2026)).toEqual([]));
+  it('se tait sans aucun mois connu', () => expect(compositionAToi([null], 2026, null)).toEqual([]));
 });
 
 describe('« en retard »', () => {

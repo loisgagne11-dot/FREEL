@@ -8,11 +8,11 @@ import { AvecInfo } from '../components/Intitule';
 import { Info } from '../components/Info';
 import { Montant } from '../components/Montant';
 import { Onglets } from '../components/Onglets';
-import { dateLongue, eur, formaterJours, moisTexte } from '../format';
+import { dateLongue, eur, moisTexte } from '../format';
 import { useTelephone } from '../useTelephone';
 import { centaine } from './Activite.analyse.lecture';
 import { imprimerEnCalme } from './Synthese.impression';
-import { initiale, jourEtMois, majuscule, milliers, moisEtAnnee, nomDuMois, pct } from './Synthese.mots';
+import { initiale, jourEtMois, majuscule, milliers, moisEtAnnee, motsDuCarnet, nomDuMois, pct } from './Synthese.mots';
 import { Ligne, Partie } from './Synthese.part';
 import st from './Synthese.module.css';
 
@@ -352,7 +352,7 @@ function PartieCarnet({ s, ouverte }: { readonly s: ModeleSynthese; readonly ouv
   return (
     <Partie
       titre="Carnet de commandes" ouverte={ouverte} montant={<Montant>{eur(p.montant)}</Montant>}
-      sous={p.jusquA === null ? 'Aucun jour au planning' : `${formaterJours(p.jours)} jours au planning, jusqu’en ${moisEtAnnee(p.jusquA)}`}
+      sous={motsDuCarnet(p, 'à produire')}
     >
       {s.missions.length === 0 && <Motif>Aucune mission en cours.</Motif>}
       {s.missions.map((m) => (
@@ -372,11 +372,11 @@ function PartieCarnet({ s, ouverte }: { readonly s: ModeleSynthese; readonly ouv
 function PartieTresorerie({ s, ouverte }: { readonly s: ModeleSynthese; readonly ouverte: boolean }) {
   return (
     <Partie
-      titre="Trésorerie disponible" ouverte={ouverte} montant={<Montant>{eur(s.disponible)}</Montant>}
+      titre="À toi sur ton compte" ouverte={ouverte} montant={<Montant>{eur(s.disponible)}</Montant>}
       sous={s.autonomie === null ? 'Ce qui est dû en est retiré' : `Tu peux te verser ${moisTexte(s.autonomie)} de ton besoin`}
     >
       <Ligne libelle="Sur ton compte pro"><Montant>{eur(s.solde)}</Montant></Ligne>
-      <Ligne libelle="Charges dues : URSSAF, TVA, impôt, CFE"><Montant>{eur(-s.dues)}</Montant></Ligne>
+      <Ligne libelle="Provisionné : impôt, URSSAF, TVA, CFE"><Montant>{eur(-s.dues)}</Montant></Ligne>
       <Ligne libelle="Tenable chaque mois">{s.tenable.statut === 'refuse' ? '—' : <Montant>{eur(s.tenable.valeur)}</Montant>}</Ligne>
       {s.tenable.statut === 'refuse' && <Motif>{s.tenable.motif}</Motif>}
     </Partie>
@@ -437,7 +437,7 @@ function PartiePlafond({ s, ouverte }: { readonly s: ModeleSynthese; readonly ou
   const projete = s.projeteSeuils / plafond.seuil;
   return (
     <Partie
-      titre="Plafond micro" ouverte={ouverte} montant={pct(plafond.encaisse / plafond.seuil)}
+      titre="Seuil de CA" ouverte={ouverte} montant={pct(plafond.encaisse / plafond.seuil)}
       sous={`≈ ${pct(projete)} au 31 décembre, ${projete > 1 ? 'dépassement prévu' : 'sans dépassement'}`}
     >
       <Jauge part={plafond.encaisse / plafond.seuil} projetee={projete} />

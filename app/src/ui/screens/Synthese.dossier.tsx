@@ -4,7 +4,7 @@ import type { SyntheseBanque } from '../../state/selecteurs.synthese.banque';
 import type { Resolution, TypeActivite } from '../../domain/types';
 import { Montant } from '../components/Montant';
 import { dateLongue, eur, formaterJours, moisTexte } from '../format';
-import { jourEtMois, moisEtAnnee, nombre, pct } from './Synthese.mots';
+import { jourEtMois, moisEtAnnee, motsDuCarnet, nombre, pct } from './Synthese.mots';
 import { Ligne } from './Synthese.part';
 import {
   caMoyen, dernierClos, endettement, exerciceEnCours, exercicePrevu, piecesDe, pointsDeVigilance, pointsForts
@@ -78,7 +78,7 @@ export function Reperes({ s }: { readonly s: SyntheseBanque }) {
       </Repere>
       <Repere mots libelle="Début d’activité" valeur={debut === null ? '—' : dateLongue(debut)}>{s.anciennete} mois révolus</Repere>
       <Repere libelle="Carnet de commandes" valeur={<E v={p.montant} />}>
-        {p.jusquA === null ? 'aucun jour au planning' : `${formaterJours(p.jours)} jours, jusqu’en ${moisEtAnnee(p.jusquA)}`}
+        {motsDuCarnet(p)}
       </Repere>
       <Repere libelle="Trésorerie nette" valeur={<E v={s.comptes.disponible} />}>dettes déduites</Repere>
       <Repere libelle="Créances clients" valeur={<E v={s.clients.aEncaisser} />}>
@@ -340,7 +340,7 @@ export function Contrats({ s, d, carnet = false }: { readonly s: SyntheseBanque;
         </div>
       ))}
       {d.projet.preavis.trim() !== '' && <Ligne libelle="Préavis">{d.projet.preavis}</Ligne>}
-      {carnet && s.planning.jusquA !== null && <Ligne libelle="Carnet de commandes">{formaterJours(s.planning.jours)}&nbsp;j · <E v={s.planning.montant} /> HT</Ligne>}
+      {carnet && s.planning.jours > 0 && <Ligne libelle="Carnet de commandes">{formaterJours(s.planning.jours)}&nbsp;j · <E v={s.planning.montant} /> HT</Ligne>}
     </>
   );
 }

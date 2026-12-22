@@ -109,7 +109,7 @@ un trou qui ne fait échouer aucun test.
 | Télécharger / imprimer une facture | ✅ | **Lot Q.** Depuis la rédaction (brouillon), après l'émission, et depuis la réédition d'une facture du livre. Fichier **autonome** : il emporte sa feuille de style, parce qu'il s'ouvre chez le client sans notre application autour |
 | Le brouillon se distingue d'une facture émise | ✅ | **Lot Q.** Son numéro n'est pas encore attribué : deux brouillons du même jour portent le même, et l'un des deux deviendrait un doublon au livre de quelqu'un. Le bandeau part AVEC le fichier — c'est tout son intérêt |
 | Montants HT **et** TTC sur la facture | ✅ | **Lot Q.** Total HT, TVA, net à payer. En franchise la ligne de TVA dit « — » plutôt que de disparaître : une ligne absente laisse croire à un oubli, une ligne assumée dit que la question a été traitée |
-| `showCRAPreviewWithSend` — envoi au client | ❌ | Aperçu, impression et téléchargement au lot P. **L'envoi reste absent**, et avec lui les statuts « envoyé le », « validé », « archivé » que le handoff dessine dans sa liste « CRA récents » : les trois faits sont enregistrés et affichés (lot 37 : `suiviCra`, statut dérivé, ligne « Suivi » du générateur). La colonne montre donc les mois à documenter — ce qui est vrai — plutôt que des états simulés |
+| `showCRAPreviewWithSend` — envoi au client | ✅ | Aperçu, impression et téléchargement au lot P ; envoi par la messagerie ou « Partager » au lot 44. Avant lui, l'envoi manquait, et avec lui les statuts « envoyé le », « validé », « archivé » que le handoff dessine dans sa liste « CRA récents » : les trois faits sont enregistrés et affichés (lot 37 : `suiviCra`, statut dérivé, ligne « Suivi » du générateur). La colonne montre donc les mois à documenter — ce qui est vrai — plutôt que des états simulés |
 | Congés, demi-journées, jours fériés | 🟢 | Fériés **calculés** (comput de Pâques compris) ; l'ancienne divisait par 20, une constante. **Lot G** : le congé se pose depuis le plan de charge lui-même, à la demi-journée. Le calendrier séparé qui le portait arrondissait au JOUR — une matinée de congé gonflait le solde de moitié, en silence |
 | `toggleConge` — poser un congé d'un clic | 🟢 | **Lot G** : le clic ouvre un éditeur au lieu de basculer. Un clic de plus sur le geste courant, et c'est le prix de trois choses que la bascule ne pouvait pas dire — le lieu, le client quand deux missions revendiquent la même moitié, et le congé à la demi-journée. Surtout, elle ne pouvait qu'AJOUTER une moitié, jamais la retirer à quelqu'un d'autre : une journée et demie posée sur un seul vendredi n'avait aucun geste pour la corriger. **28/11** : le congé d'un clic revient, au pinceau « Congé » — l'éditeur reste au double-clic |
 | `showWeeklyBreakdownModal` | ✅ | Vue semaine |
@@ -1328,6 +1328,14 @@ Comparées nombre par nombre aux deux pages d'avant, avant d'être codées.
 | Prévisionnel de l'année suivante, occupation, tarif moyen par exercice | 🆕 | Onglet Résultats |
 | Repère de mensualité de la Synthèse (≈ 1 382 €) | ❌ retiré exprès | Il contredisait celui de la Version banque ; un seul reste, sur le revenu imposable |
 | Phrase de résumé en tête de la feuille | ❌ retirée exprès | « trop de texte » (22/12) : les chiffres clés la remplacent |
+
+## 23/12 — Lot 103 : le contrôle final
+
+Les onze pages réunies, `verifier:fonctions` passe en entier : relevé, lignes
+incertaines, provisions, alertes, factures, compte rendu, deux appareils.
+Comparées au matin du 22/12, toutes les écritures que les écrans appelaient
+le sont encore, sauf `retirerAjustements`, remplacée au planning par
+« Remettre comme prévu ».
 
 ## 22/12 — Lot 100 : les fonctions clés, éprouvées de bout en bout
 

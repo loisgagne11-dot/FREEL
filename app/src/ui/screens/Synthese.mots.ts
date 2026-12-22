@@ -1,4 +1,5 @@
 import type { DateISO, Mois } from '../../domain/types';
+import { formaterJours } from '../format';
 
 /* Les mots des deux vues de la Synthèse et du dossier imprimé. À part, pour
    que la vue de tous les jours n'embarque pas le dossier. */
@@ -23,6 +24,13 @@ export const jourEtMois = (d: DateISO): string => JOUR_ET_MOIS.format(new Date(`
 export const majuscule = (t: string): string => t.slice(0, 1).toUpperCase() + t.slice(1);
 /** « d'avril », « de mai » : l'élision que le français attend devant une voyelle. */
 export const depuisMois = (texte: string): string => (/^[aeiouyéèê]/iu.test(texte) ? `d’${texte}` : `de ${texte}`);
+
+/** « 106 jours, jusqu'en juin 2027 ». Un volume commandé pas encore posé a des jours, et aucun mois à dire. */
+export function motsDuCarnet({ jours, jusquA }: { readonly jours: number; readonly jusquA: Mois | null }, suite = ''): string {
+  if (jours <= 0) return 'aucun jour à produire';
+  const n = `${formaterJours(jours)} jour${jours > 1 ? 's' : ''}${suite === '' ? '' : ` ${suite}`}`;
+  return `${n}, ${jusquA === null ? 'pas encore au planning' : `jusqu’en ${moisEtAnnee(jusquA)}`}`;
+}
 
 /** Des milliers d'euros à une décimale, sans unité : l'écran la dit une fois, au graphe. */
 export const milliers = (v: number): string => (Math.abs(v) < 50 ? '0' : MILLIERS.format(v / 1000));

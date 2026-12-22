@@ -355,7 +355,7 @@ export function synthese(faits: Faits, maintenant: Date = new Date()): Synthese 
     carnet: carnet.carnet,
     visibilite: carnet.visibilite,
     missions: missionsEnCours(faits, aujourdhui),
-    planning: planningDe(faits, m0, maintenant, carnet),
+    planning: planningDe(faits, maintenant, carnet),
     /* La règle du Facturier (`recouvrementDe`), sur TOUTES les factures suivies :
        le Facturier la lit sur sa période, la Synthèse sur l'activité entière —
        un banquier demande comment les clients paient, pas en juin. */

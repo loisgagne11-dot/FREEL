@@ -1,6 +1,6 @@
 /**
  * Le carnet de commandes, lu sur les faits (lot 48) : l'onglet Missions
- * d'Activité, et lui seul.
+ * d'Activité, et la Synthèse, qui n'en refait pas le compte.
  *
  * ─────────────────────────────────────────────────────────────────────────
  * LES JOURS VIENNENT DU PLANNING, ET DE LUI SEUL
@@ -80,6 +80,7 @@ interface JoursDeMission {
   faits: number;
   valeurFaite: number;
   aVenir: number;
+  valeurAVenir: number;
   readonly parMois: Map<Mois, number>;
 }
 
@@ -102,7 +103,8 @@ function premierMoisDuPlanning(missions: readonly Mission[], plancher: Mois): Mo
 /**
  * Les jours de chaque mission, du premier mois de planning à l'horizon : faits
  * (jusqu'à aujourd'hui inclus), valorisés au tarif de leur date, à venir
- * (jusqu'à l'échéance), et par mois.
+ * (jusqu'à l'échéance ; douze mois quand il n'y en a pas, pour que la fin
+ * lointaine d'une autre mission n'allonge pas celle-ci), et par mois.
  *
  * Aujourd'hui compte parmi les jours faits : le planning le dit travaillé, et
  * le compter « à venir » le ferait disparaître du reste le soir venu.
@@ -112,6 +114,7 @@ function joursDesMissions(
 ): ReadonlyMap<string, JoursDeMission> {
   const parMission = new Map<string, JoursDeMission>();
   const courant = moisDe(aujourdhui);
+  const dansDouzeMois = decalerMois(courant, 11);
   const debut = premierMoisDuPlanning(faits.missions, decalerMois(courant, -HORIZON_MAX_MOIS * 2));
   if (debut === null) return parMission;
   const echeances = new Map(faits.missions.map((m) => [m.id, echeanceEnCours(m, aujourdhui)]));
@@ -119,15 +122,16 @@ function joursDesMissions(
   for (let m = debut; m <= horizon; m = decalerMois(m, 1)) {
     for (const { mission, entite, planning } of planningsDuMois(faits, m)) {
       const acc = parMission.get(mission.id)
-        ?? { faits: 0, valeurFaite: 0, aVenir: 0, parMois: new Map<Mois, number>() };
+        ?? { faits: 0, valeurFaite: 0, aVenir: 0, valeurAVenir: 0, parMois: new Map<Mois, number>() };
       parMission.set(mission.id, acc);
       const echeance = echeances.get(mission.id) ?? null;
       const passes = planning.filter((j) => j.date <= aujourdhui);
       acc.faits += passes.reduce((s, j) => s + j.retenu, 0);
       acc.valeurFaite += previsionDuMois(m, passes, entite.rythmes, mission.tjm).montantRetenu;
-      acc.aVenir += planning
-        .filter((j) => j.date > aujourdhui && (echeance === null || j.date <= echeance))
-        .reduce((s, j) => s + j.retenu, 0);
+      const aVenir = planning
+        .filter((j) => j.date > aujourdhui && (echeance === null ? m <= dansDouzeMois : j.date <= echeance));
+      acc.aVenir += aVenir.reduce((s, j) => s + j.retenu, 0);
+      acc.valeurAVenir += previsionDuMois(m, aVenir, entite.rythmes, mission.tjm).montantRetenu;
       acc.parMois.set(m, (acc.parMois.get(m) ?? 0) + planning.reduce((s, j) => s + j.retenu, 0));
     }
   }
@@ -207,7 +211,8 @@ export function etatDuCarnet(faits: Faits, maintenant: Date = new Date()): EtatD
     aujourdhui,
     lignes,
     carnet: carnetSigne(lignes.flatMap((l) => (l.reste === null ? [] : [{
-      statut: l.mission.statut, nom: l.nom, tjm: l.mission.tjm, reste: l.reste
+      statut: l.mission.statut, nom: l.nom, tjm: l.mission.tjm, reste: l.reste,
+      auPlanning: { jours: jours.get(l.mission.id)?.aVenir ?? 0, valeur: jours.get(l.mission.id)?.valeurAVenir ?? 0 }
     }]))),
     visibilite: finDeVisibilite(faits.missions, aujourdhui),
     mois,

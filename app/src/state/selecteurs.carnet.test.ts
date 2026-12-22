@@ -75,8 +75,28 @@ describe('le carnet signé, sur les faits', () => {
     expect(etatDuCarnet(f, LE_10_JUIN).carnet).toMatchObject({ jours: 26, euros: 13000 });
   });
 
-  it('dit « sans date de fin » d’une mission sans volume ni fin, et ne l’invente pas', () => {
-    const f = faits([mission({ id: 'o', fin: null })]);
+  it('compte une mission sans fin par son planning, douze mois au plus', () => {
+    const ouverte = mission({ id: 'o', fin: null });
+    const longue = mission({ id: 'l', debut: dateISO('2028-01-03'), fin: dateISO('2028-01-07') });
+    const sansBout = { ...ouverte, entites: ouverte.entites.map((e) => ({ ...e, rythmes: e.rythmes.map((r) => ({ ...r, au: dateISO('2029-12-31') })) })) };
+    const seule = etatDuCarnet(faits([sansBout]), LE_10_JUIN).carnet.jours;
+    expect(seule).toBeGreaterThan(200);
+    // Une autre mission, finissant en 2028, n'allonge pas celle-ci : cinq jours de plus, pas trois cents.
+    expect(etatDuCarnet(faits([sansBout, longue]), LE_10_JUIN).carnet.jours).toBe(seule + 5);
+  });
+
+  it('valorise chaque jour au tarif de sa date', () => {
+    const m = mission({ id: 'h' });
+    const hausse = { ...m, entites: m.entites.map((e) => ({ ...e, rythmes: [
+      { du: dateISO('2026-06-01'), au: dateISO('2026-06-19'), parJour: SEMAINE_PLEINE, tjm: null },
+      { du: dateISO('2026-06-20'), au: dateISO('2026-06-30'), parJour: SEMAINE_PLEINE, tjm: euros(600) }
+    ] })) };
+    // Sept jours à 500 €, sept à 600 €.
+    expect(etatDuCarnet(faits([hausse]), LE_10_JUIN).carnet).toMatchObject({ jours: 14, euros: 7700 });
+  });
+
+  it('dit « sans date de fin » d’une mission sans volume, ni fin, ni planning', () => {
+    const f = faits([mission({ id: 'o', fin: null, entites: [] })]);
     expect(ligne(f, 'o')?.reste).toEqual({ statut: 'refuse', motif: 'sans date de fin' });
     expect(etatDuCarnet(f, LE_10_JUIN).carnet).toMatchObject({ jours: 0, sansFinFixee: ['Mission o'] });
     expect(etatDuCarnet(f, LE_10_JUIN).visibilite).toMatchObject({ type: 'sans_fin' });

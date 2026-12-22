@@ -49,10 +49,11 @@ export const SANS_FIN_FIXEE = 'sans date de fin';
  * Le volume commandé l'emporte quand il est connu : c'est ce que le client a
  * signé, et le planning ne dit que ce qu'on a prévu d'en faire. Sans volume,
  * ce sont les jours planifiés d'aujourd'hui à l'échéance. Sans volume ni fin,
- * rien ne borne la mission : elle se dit « sans date de fin », et aucun nombre
- * n'est inventé — compter zéro la ferait passer pour soldée, compter le
- * planning jusqu'à l'horizon donnerait un carnet qui dépend de la largeur de
- * l'écran.
+ * ce sont les jours que le planning porte sur douze mois, une borne fixe : la
+ * Synthèse les comptait déjà (115 jours) quand l'onglet Missions disait, sous
+ * le même nom, que ces jours « ne se comptent pas ». Sans rien au planning non
+ * plus, elle se dit « sans date de fin » : compter zéro la ferait passer pour
+ * soldée.
  *
  * Un volume dépassé (plus de jours faits que commandés) laisse zéro : le
  * carnet ne devient pas négatif, et le dépassement se lit sur la ligne.
@@ -71,10 +72,10 @@ export function resteAProduire(
       source: 'volume commandé, moins les jours faits', verifieLe: aujourdhui
     };
   }
-  if (m.fin === null) return { statut: 'refuse', motif: SANS_FIN_FIXEE };
+  if (m.fin === null && joursAVenir <= 0) return { statut: 'refuse', motif: SANS_FIN_FIXEE };
   return {
     statut: 'publie', valeur: joursAVenir,
-    source: 'jours planifiés jusqu’à l’échéance', verifieLe: aujourdhui
+    source: m.fin === null ? 'jours au planning, sur douze mois' : 'jours planifiés jusqu’à l’échéance', verifieLe: aujourdhui
   };
 }
 
@@ -84,6 +85,20 @@ export interface ResteDeMission {
   readonly nom: string;
   readonly tjm: Euros;
   readonly reste: Resolution<number>;
+  /** Ses jours à venir au planning, et leur valeur au tarif de chaque jour. */
+  readonly auPlanning?: { readonly jours: number; readonly valeur: number };
+}
+
+/**
+ * Ce que vaut le reste. Le planning porte le tarif de chaque jour : 480 € en
+ * décembre, 500 € dès janvier au jeu d'essai — « jours × TJM » taisait la
+ * hausse déjà signée. Un volume qui dépasse le planning se compte, pour ce qui
+ * n'est pas encore posé, au tarif de la commande.
+ */
+function valeurDuReste(m: ResteDeMission, jours: number): number {
+  const p = m.auPlanning;
+  if (p === undefined || p.jours <= 0) return jours * m.tjm;
+  return jours <= p.jours ? (p.valeur * jours) / p.jours : p.valeur + (jours - p.jours) * m.tjm;
 }
 
 export interface CarnetSigne {
@@ -98,11 +113,11 @@ export interface CarnetSigne {
 }
 
 /**
- * Le carnet signé : Σ reste à produire, en jours et en euros (jours × TJM).
+ * Le carnet signé : Σ reste à produire, en jours et en euros (`valeurDuReste`).
  *
  * Les missions signées SEULES — le filtre est ici, et non chez l'appelant :
  * un appelant qui l'oublierait compterait les prospects, et rien à l'écran ne
- * le trahirait. Le TJM est celui de la mission, le tarif de la commande.
+ * le trahirait. L'onglet Missions et la Synthèse lisent ce total.
  */
 export function carnetSigne(missions: readonly ResteDeMission[]): CarnetSigne {
   let jours = 0;
@@ -115,8 +130,9 @@ export function carnetSigne(missions: readonly ResteDeMission[]): CarnetSigne {
     signees += 1;
     if (m.reste.statut === 'refuse') { sansFinFixee.push(m.nom); continue; }
     jours += m.reste.valeur;
-    if (m.tjm > 0) montant += m.reste.valeur * m.tjm;
-    else if (m.reste.valeur > 0) sansTarif.push(m.nom);
+    const valeur = valeurDuReste(m, m.reste.valeur);
+    montant += valeur;
+    if (valeur <= 0 && m.reste.valeur > 0) sansTarif.push(m.nom);
   }
   return { jours, euros: euros(montant), sansFinFixee, sansTarif, signees };
 }

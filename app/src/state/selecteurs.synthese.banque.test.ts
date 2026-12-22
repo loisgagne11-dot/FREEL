@@ -132,18 +132,18 @@ describe('le régime', () => {
 
 describe('l’activité en cours', () => {
   /*
-   * Le carnet signé écarte une mission sans date de fin (« 0 j · 0 € » sur la
-   * Synthèse) ; la banque doit voir le planning, qui porte 115 jours de
-   * décembre à juin. Même source que la rangée de l'onglet Missions.
+   * L'onglet Missions disait « ses jours ne se comptent pas » et la Synthèse
+   * « 115 jours », sous le même nom « Carnet de commandes ». Un seul compte :
+   * 6,5 jours après le 15 décembre, puis 99,5 jusqu'en juin.
    */
-  it('lit le planning d’une mission sans fin que le carnet signé écarte', () => {
-    expect(etatDuCarnet(JEU, AU_15_DECEMBRE).carnet.jours).toBe(0);
-    expect(S.planning).toMatchObject({ du: '2026-12', jusquA: '2027-06', jours: 115 });
+  it('dit le carnet de l’onglet Missions, mission sans date de fin comprise', () => {
+    expect(etatDuCarnet(JEU, AU_15_DECEMBRE).carnet).toMatchObject({ jours: 106, sansFinFixee: [] });
+    expect(S.planning).toEqual({ jusquA: '2027-06', jours: 106, montant: 52870 });
   });
 
-  /* Décembre à 480 €, 2027 au tarif du rythme : 15,5 × 480 + 99,5 × 500 = 57 190 €. */
+  /* Décembre à 480 €, 2027 au tarif du rythme : 6,5 × 480 + 99,5 × 500 = 52 870 €. */
   it('valorise chaque jour au tarif de sa date, comme la facture', () => {
-    expect(S.planning.montant).toBe(57190);
+    expect(S.planning.montant).toBe(52870);
     expect(S.missions).toEqual([{
       client: 'Agence Démo Conseil', depuis: '2025-04-14', tjm: 480,
       prochainTarif: { tjm: 500, depuis: '2027-01-01' }, fin: null

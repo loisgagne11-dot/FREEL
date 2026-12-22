@@ -75,8 +75,8 @@ describe('le reste à produire d’une mission signée', () => {
       .toMatchObject({ statut: 'publie', valeur: 8 });
   });
 
-  it('se dit « sans date de fin », sans aucun nombre, sans volume ni fin', () => {
-    expect(resteAProduire(mission({ fin: null }), 40, 200, AUJOURDHUI))
+  it('se dit « sans date de fin », sans aucun nombre, sans volume, ni fin, ni planning', () => {
+    expect(resteAProduire(mission({ fin: null }), 40, 0, AUJOURDHUI))
       .toEqual({ statut: 'refuse', motif: SANS_FIN_FIXEE });
   });
 

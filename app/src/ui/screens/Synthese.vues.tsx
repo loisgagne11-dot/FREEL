@@ -13,7 +13,7 @@ import {
   Pieces, Points, Refus, Reperes, Tresorerie, compteDeResultat
 } from './Synthese.dossier';
 import { GrapheDesMois, MoisDUneAnnee } from './Synthese.mois';
-import { jourEtMois, moisEtAnnee, pct } from './Synthese.mots';
+import { jourEtMois, motsDuCarnet, pct } from './Synthese.mots';
 import { Ligne, Partie } from './Synthese.part';
 import { DEPENDANCE, anneeDuPlafond, endettement, exercicePrevu, exercicesComplets, piecesDe, nomDe } from './Synthese.points';
 import type { Dossier } from './Synthese.projet';
@@ -184,7 +184,7 @@ export function VueSituation({ s, d, telephone }: Vue) {
     return (
       <section className={`${st.carte} ${st.parties}`}>
         <Partie titre="Trésorerie nette" montant={<E v={s.comptes.disponible} />} sous={s.comptes.autonomie === null ? 'dettes déduites' : `${moisTexte(s.comptes.autonomie)} de besoin`} ouverte={false}><Tresorerie s={s} /></Partie>
-        <Partie titre={contrat} montant={<E v={s.planning.montant} />} sous={s.planning.jusquA === null ? 'aucun jour au planning' : `de commandes, jusqu’en ${moisEtAnnee(s.planning.jusquA)}`} ouverte={false}><Contrats s={s} d={d} carnet /></Partie>
+        <Partie titre={contrat} montant={<E v={s.planning.montant} />} sous={motsDuCarnet(s.planning)} ouverte={false}><Contrats s={s} d={d} carnet /></Partie>
         <Partie titre="Clients et régime" montant={s.clients.premier === null ? '—' : pct(s.clients.premier.part)} sous="du chiffre d’affaires avec un client" ouverte={false}><ClientsEtRegime s={s} /></Partie>
         <Partie titre="Pièces à joindre" montant={pieces} sous="foyer, activité, projet" ouverte={false}><Pieces s={s} d={d} /></Partie>
         <Partie titre={nomDe(s)} sous="l’en-tête du dossier" ouverte={false}><div className={st.identite}><Identite s={s} /></div></Partie>
