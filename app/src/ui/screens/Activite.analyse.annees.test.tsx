@@ -27,8 +27,8 @@ describe('l’Analyse sur deux années', () => {
     window.location.hash = '#/activite/analyse/versements';
     render(<OngletAnalyse mois={mois('2026-12')} />);
     const lire = async (annee: string): Promise<void> => {
-      await userEvent.click(await screen.findByRole('button', { name: /^Disponible/u }, { timeout: 3000 }));
-      const v = await screen.findByRole('dialog', { name: 'Ton disponible, mois par mois' }, { timeout: 3000 });
+      await userEvent.click(await screen.findByRole('button', { name: /^À toi sur ton compte/u }, { timeout: 3000 }));
+      const v = await screen.findByRole('dialog', { name: 'À toi sur ton compte, mois par mois' }, { timeout: 3000 });
       expect(await within(v).findByRole('heading', { name: `Ton disponible en ${annee}` }, { timeout: 3000 })).toBeTruthy();
       await userEvent.keyboard('{Escape}');
     };
@@ -45,6 +45,6 @@ describe('l’Analyse sur deux années', () => {
 describe('le résultat net d’un exercice estimé', () => {
   it('se dit estimé à côté du grand nombre', async () => {
     render(<OngletAnalyse mois={mois('2026-12')} />);
-    expect(await screen.findByText('◇ Estimé')).toBeTruthy();
+    expect(await screen.findByText('◇ estimé')).toBeTruthy();
   });
 });

@@ -1,28 +1,24 @@
-import { type ReactNode, Suspense, useMemo, useState } from 'react';
+import { type ReactNode, Suspense, useMemo } from 'react';
 import { composantALaDemande } from '../composantALaDemande';
 import { useFaits } from '../../state/store';
-import { moisCourant } from '../../state/selecteurs';
 import { beneficeNetProjete } from '../../state/selecteurs.analyse';
 import { cfeDeLAnnee } from '../../state/selecteurs.analyse.detail';
 import { previsionDuMoisParMission } from '../../state/selecteurs.activite';
-import { type FluxDuMois, type Natures, fluxParExercice, fluxParNature } from '../../state/selecteurs.natures';
 import type { Periode } from '../../state/selecteurs.periode';
 import type { Mois } from '../../domain/types';
 import { Montant } from '../components/Montant';
 import { Sheet } from '../components/Sheet';
 import { eur } from '../format';
-import { GrapheDesNatures, LEGENDE_DES_NATURES, NATURES } from './Activite.analyse.flux';
-import { centaine, libellePeriode, moisSeul } from './Activite.analyse.lecture';
-import { type CleVolet, ChoixDuCumul, Legende, type Ouvrir, type VoletOuvert } from './Activite.analyse.pieces';
+import { centaine, moisSeul } from './Activite.analyse.lecture';
+import { type CleVolet, type Ouvrir, type VoletOuvert } from './Activite.analyse.pieces';
 import { CartePrevision } from './Activite.prevision';
-import { colonnesVersables, tresorerieDeLaPeriode } from './Activite.analyse.versements';
+import { colonnesVersables } from './Activite.analyse.versements';
 import st from './Activite.analyse.module.css';
 import o from './Activite.analyse.onglets.module.css';
 
 /** Le détail d'un mois : deux écritures et un formulaire, téléchargés au premier mois ouvert. */
 const DetailDuMois = composantALaDemande(() => import('./Activite.analyse.remuneration.mois').then((m) => m.DetailDuMois));
 const DisponibleDeLAnnee = composantALaDemande(() => import('./Activite.analyse.remuneration').then((m) => m.DisponibleDeLAnnee));
-const CarteFluxDuMois = composantALaDemande(() => import('./Activite.analyse.remuneration').then((m) => m.CarteFluxDuMois));
 
 /* Les cartes et les parts, chacune dans son morceau : réunies ici, elles
    faisaient un écran de 52 Ko pour un seul volet ouvert à la fois. */
@@ -46,12 +42,12 @@ const TITRES: Readonly<Record<Exclude<CleVolet, 'versements'>, string>> = {
   benefice: 'Ton bénéfice, avant et après impôt',
   impot: 'Impôt sur le revenu',
   urssaf: 'Cotisations et CFP',
-  achats: 'Dépenses et CFE',
+  depenses: 'Dépenses',
+  cfe: 'CFE',
   journee: 'Une journée facturée',
   projete: 'Projeté au 31 décembre',
   n1: 'Comparaison N−1',
-  flux: 'Ce qui entre et ce qui sort, par nature',
-  dispo: 'Ton disponible, mois par mois',
+  dispo: 'À toi sur ton compte, mois par mois',
   encaisser: 'À encaisser',
   seuil: 'Seuil de CA du régime micro',
   prevu: 'CA du mois, prévu',
@@ -81,7 +77,7 @@ export function Volet(p: Props) {
   );
 }
 
-function Contenu({ cle, volet, periode, mois, telephone, onOuvrir }: Props & { readonly cle: Exclude<CleVolet, 'versements'> }): ReactNode {
+function Contenu({ cle, periode, mois, telephone, onOuvrir }: Props & { readonly cle: Exclude<CleVolet, 'versements'> }): ReactNode {
   const part = { periode, titre: null };
   switch (cle) {
     case 'benefice': return <DetailDeLaPart part="benefice" {...part} />;
@@ -90,14 +86,11 @@ function Contenu({ cle, volet, periode, mois, telephone, onOuvrir }: Props & { r
       <div><h3 className={o.groupe}>Cotisations sociales</h3><DetailDeLaPart part="cotisations" {...part} /></div>
       <div><h3 className={o.groupe}>CFP</h3><DetailDeLaPart part="formation" {...part} /></div>
     </>);
-    case 'achats': return (<>
-      <div><h3 className={o.groupe}>Dépenses</h3><DetailDeLaPart part="depenses" {...part} /></div>
-      <div><h3 className={o.groupe}>CFE</h3><DetailDeLaPart part="cfe" {...part} /></div>
-    </>);
+    case 'depenses': return <DetailDeLaPart part="depenses" {...part} />;
+    case 'cfe': return <DetailDeLaPart part="cfe" {...part} />;
     case 'journee': return <DetailDeLaPart part="journee" {...part} />;
     case 'projete': return <Projete />;
     case 'n1': return <CarteAnPasse telephone={telephone} periode={periode} />;
-    case 'flux': return <VoletFlux periode={periode} telephone={telephone} initial={volet.mois ?? null} onOuvrir={onOuvrir} />;
     case 'dispo': return <DisponibleDeLAnnee annee={periode.pas === 'creation' ? new Date().getFullYear() : Number(periode.debut.slice(0, 4))} />;
     case 'encaisser': return <CarteDoit telephone={telephone} />;
     case 'seuil': return <CartePlafond telephone={telephone} periode={periode} />;
@@ -153,88 +146,5 @@ function Projete() {
       </p>
       {v.cfeSansAvis && cfeDue && <p className={st.indication}><b>◇ Sans la CFE {v.annee}</b>&nbsp;: son avis arrive en novembre.</p>}
     </div>
-  );
-}
-
-/** Le graphe, puis le mois choisi, ligne par ligne : la somme des lignes est la balance. */
-function VoletFlux({ periode, telephone, initial, onOuvrir }: {
-  readonly periode: Periode; readonly telephone: boolean; readonly initial: Mois | null; readonly onOuvrir: Ouvrir;
-}) {
-  const faits = useFaits((e) => e.faits);
-  const maintenant = useMemo(() => new Date(), []);
-  const m0 = moisCourant(maintenant);
-  const parAn = periode.pas === 'creation';
-  const flux = useMemo(() => {
-    const f = fluxParNature(tresorerieDeLaPeriode(faits, periode, maintenant));
-    return parAn ? fluxParExercice(f) : f;
-  }, [faits, periode, maintenant, parAn]);
-  const [cumule, setCumule] = useState(false);
-  const [rang, setRang] = useState(() => {
-    const vise = flux.findIndex((f) => f.mois === initial);
-    if (vise >= 0) return vise;
-    const finis = flux.filter((f) => f.balance !== null && f.mois < m0).length;
-    return Math.max(0, finis - 1);
-  });
-  const f = flux[rang];
-  if (f === undefined) return <p className={st.indication}>Rien n’est encore arrivé sur cette période.</p>;
-  const nom = parAn ? f.mois.slice(0, 4) : `${moisSeul(f.mois)} ${f.mois.slice(0, 4)}`;
-  return (
-    <div>
-      <p className={st.indication} style={{ marginBottom: 10 }}>{libellePeriode(periode)} · montants TTC, TVA comprise, en k€ sur le graphe</p>
-      <Legende series={LEGENDE_DES_NATURES} />
-      {flux.length > 1 && <div className={o.options}><ChoixDuCumul cumule={cumule} onCumule={setCumule} libelle="Balance" /></div>}
-      <GrapheDesNatures
-        flux={flux} cumule={cumule} parAn={parAn} moisCourant={m0} telephone={telephone}
-        onMois={(m) => setRang(flux.findIndex((x) => x.mois === m))}
-      />
-      <div className={o.pasDuMois}>
-        <button type="button" className={st.fleche} aria-label="Mois d’avant" disabled={rang === 0} onClick={() => setRang(rang - 1)}>‹</button>
-        <b aria-live="polite">{nom}{f.arrive === null ? ', attendu' : f.attendu !== null ? ', en cours' : ''}</b>
-        <button type="button" className={st.fleche} aria-label="Mois d’après" disabled={rang === flux.length - 1} onClick={() => setRang(rang + 1)}>›</button>
-      </div>
-      {f.arrive !== null && <Lignes n={f.arrive} titre={f.attendu === null ? null : 'Arrivé à ce jour'} balance={f.balance} />}
-      {f.attendu !== null && <Lignes n={f.attendu} titre={f.arrive === null ? null : 'Attendu'} balance={null} />}
-      <LigneAClasser f={f} />
-      {!parAn && f.mois <= m0 && (
-        <button type="button" className={st.plus} aria-haspopup="dialog" onClick={() => onOuvrir('versements', f.mois)}>
-          Le détail de {moisSeul(f.mois)}
-        </button>
-      )}
-      {periode.pas === 'mois' && <CarteFluxDuMois m={periode.debut} />}
-    </div>
-  );
-}
-
-function Lignes({ n, titre, balance }: { readonly n: Natures; readonly titre: string | null; readonly balance: number | null }) {
-  const lignes = NATURES.filter((s) => n[s.cle] > 0);
-  return (
-    <>
-      {titre !== null && <h3 className={o.groupe} style={{ marginTop: 12 }}>{titre}</h3>}
-      <dl className={st.equation}>
-        <div><dt>Entrées</dt><dd><Montant>{eur(n.entrees)}</Montant></dd></div>
-        {lignes.map((s) => (
-          <div key={s.cle}>
-            <dt><i className={st.point} style={{ background: s.fond, marginRight: 8 }} aria-hidden="true" />− {s.nom.charAt(0).toUpperCase() + s.nom.slice(1)}</dt>
-            <dd><Montant>{eur(n[s.cle])}</Montant></dd>
-          </div>
-        ))}
-        {balance !== null && (
-          <div className={st.sousTotal}>
-            <dt>= Balance</dt>
-            <dd className={balance < 0 ? o.mauvais : o.bon}><Montant>{balance > 0 ? '+' : ''}{eur(balance)}</Montant></dd>
-          </div>
-        )}
-      </dl>
-    </>
-  );
-}
-
-function LigneAClasser({ f }: { readonly f: FluxDuMois }) {
-  if (f.aClasser.nombre === 0) return null;
-  return (
-    <p className={st.indication} style={{ marginTop: 8 }}>
-      ◇ <b><Montant>{eur(f.aClasser.montant)}</Montant></b> à classer, hors balance&nbsp;: {f.aClasser.nombre > 1 ? `${f.aClasser.nombre} lignes` : 'une ligne'} de
-      ton relevé qui peu{f.aClasser.nombre > 1 ? 'ven' : ''}t doubler une échéance déjà comptée.
-    </p>
   );
 }

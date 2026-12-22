@@ -579,7 +579,7 @@
   padding: 8px 12px; border: 1px solid var(--line-2); border-radius: 10px; font-size: 13.5px;
 }
 .champRapport select { font: inherit; color: var(--text); background: none; border: 0; min-height: 36px; max-width: 60%; }
-@media (max-width: 600px) { .boutonRapport { width: 100%; } }
+/* Au téléphone, la période et le rapport tiennent sur une rangée. */
 .questionRapport { margin: 0 0 12px; }
 /* Le segment de la fenêtre, comme `.seg` de la planche : les quatre pas se
    partagent les 380 px, « Depuis la création » compris, sans défilement. */
