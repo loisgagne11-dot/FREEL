@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction visuelle — Simulateurs, un à la fois</title>
+<!-- Maquette, pas l'application. Demandes du propriétaire du 22/12 : l'impôt prérempli d'après la prévision,
+     autres revenus et PER visibles, le résultat dans les tranches puis la somme finale ; un bouton par simulateur.
+     Jeu d'essai au 30 novembre 2026. L'impôt et le libératoire se recalculent ici au barème des revenus 2025, le
+     dernier que porte l'application ; les frais réels sont lus avec `comparerMicroEtReel`, sans l'ACRE. La base et le
+     taux de CFE sont inventés pour retomber sur l'avis de 214 €. Le libératoire compte l'impôt des autres revenus au
+     taux effectif (CGI 197 C, BOI-BIC-DECLA-10-40-20 § 330 et 340), que l'application d'aujourd'hui oublie. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;650;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="./calme.css">
+<style>
+body { margin: 0; }
+.si-planche { display: block; width: 1696px; padding: 32px; }
+.si-bl { margin-bottom: 48px; } .si-num { margin: 0 0 14px; font-size: 21px; font-weight: 700; letter-spacing: -0.015em; }
+.si-planche figure { margin: 0; } .si-planche figcaption { margin: 0 0 10px; font-size: 14.5px; font-weight: 600; }
+.si-bureau, .si-tel { border: 1px solid var(--line); border-radius: 26px; overflow: hidden; position: relative; }
+.si-bureau { width: 1400px; } .si-tel { width: 390px; min-height: 844px; flex: 0 0 auto; } .si-tel h1 { font-size: 22px; letter-spacing: -.015em; }
+.si-large { display: block; width: 1124px; } .si-pile { display: grid; gap: 36px; } .si-tels { display: flex; gap: 22px; align-items: flex-start; }
+.si-g3 { display: grid; grid-template-columns: repeat(3, 500px); gap: 28px; align-items: start; } .si-cas { display: block; }
+.si-sep { height: 1px; margin: 10px 12px; background: var(--line); }
+.ec button { font: inherit; color: inherit; cursor: pointer; }
+.ec button:focus-visible, .ec input:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.mo { font-family: "JetBrains Mono", ui-monospace, monospace; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Le sélecteur : la bascule en pastille, la même qu'Obligations (`Onglets segmente`) */
+.si-vues { display: inline-flex; padding: 3px; margin-bottom: 18px; border-radius: 999px; background: var(--tint-2); border: 1px solid var(--line); }
+.si-vues button { min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: none; font-size: 14.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.si-vues .on { background: var(--card-a); box-shadow: var(--sh-1); color: var(--text); }
+.si-tel .si-vues { display: flex; margin-bottom: 12px; } .si-tel .si-vues button { flex: 1 1 auto; padding: 0 6px; font-size: 14px; }
+
+.si-duo { display: grid; grid-template-columns: 440px minmax(0, 1fr); gap: 20px; align-items: stretch; }
+.si-duo > .e-card { padding: 20px 24px; display: flex; flex-direction: column; }
+.si-tel .si-duo, .si-cas .si-duo { grid-template-columns: minmax(0, 1fr); gap: 12px; } .si-tel .si-duo > .e-card { padding: 14px 16px; }
+.si-ti { display: flex; flex-wrap: wrap; align-items: center; min-height: 32px; } .si-ti h2 { margin: 0; font-size: 18px; font-weight: 650; letter-spacing: -.01em; } .si-ti .e-chip { margin-left: auto; }
+.si-i { display: grid; place-items: center; width: 44px; height: 44px; margin: -8px 0 -8px -4px; padding: 0; border: 0; background: none; }
+.si-i span { display: grid; place-items: center; width: 20px; height: 20px; border: 1.5px solid var(--muted-2); border-radius: 50%; font: 600 12px/1 "Hanken Grotesk", sans-serif; color: var(--muted); }
+.ouvert > .si-i span { background: var(--text); color: var(--card-a); }
+.si-note { display: none; flex: 1 0 100%; margin: 10px 0 8px; padding: 12px 14px; border-radius: 12px; background: var(--tint-2); font-size: 14px; line-height: 1.5; color: var(--muted); } .ouvert > .si-note { display: block; }
+
+/* Les lignes du calcul ; un champ est blanc et bordé, un résultat est nu */
+.si-l { display: flex; align-items: center; gap: 12px; min-height: 54px; border-top: 1px solid var(--line); font-size: 15px; } .si-ls { margin-top: 8px; } .si-ls .si-l:first-child { border-top: 0; }
+.si-l > span:first-child { flex: 1 1 auto; min-width: 0; font-weight: 500; } .si-l small { display: block; font-weight: 400; font-size: 13px; color: var(--muted); }
+.si-l .mo { font-size: 15.5px; padding-right: 13px; } .si-l .z { color: var(--muted-2); }
+.si-ch { display: flex; align-items: center; width: 142px; height: 44px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--card-a); }
+.si-ch input { flex: 1; width: 100%; min-width: 0; height: 40px; padding: 0; border: 0; outline-offset: 6px !important; background: none; color: var(--text); text-align: right; font: 600 15.5px "JetBrains Mono", monospace; } .si-ch i { font: 600 15.5px "JetBrains Mono", monospace; margin-left: 7px; }
+.si-ch.mod { border: 1.5px solid var(--green); background: var(--green-deep); }
+.si-pm { display: flex; align-items: center; justify-content: space-between; width: 142px; height: 44px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--card-a); } .si-pm button { width: 44px; height: 42px; border: 0; background: none; font-size: 19px; color: var(--muted); } .si-pm .mo { padding: 0; }
+.si-l.tot { border-top: 1.5px solid var(--text); font-weight: 650; } .si-l.tot > span:first-child { font-weight: 650; } .si-l.tot .mo { font-size: 18px; }
+.si-lien { align-self: flex-start; min-height: 44px; padding: 0; border: 0; background: none; font-size: 14px !important; font-weight: 600 !important; color: var(--green) !important; }
+.si-plus { display: none; } .si-plus.ouv { display: block; }
+
+/* L'escalier : la largeur est le revenu, la hauteur le taux, donc la surface est l'impôt */
+.si-esc { display: block; width: 100%; margin-top: 10px; } .si-esc text { font: 600 13px "JetBrains Mono", monospace; fill: var(--muted); } .si-esc .tx { font: 700 15px "Hanken Grotesk", sans-serif; fill: var(--text); }
+.si-tr { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14.5px; } .si-tr td { height: 40px; padding: 0; border-top: 1px solid var(--line); } .si-tr tr:first-child td { border-top: 0; } .si-tr td + td { text-align: right; } .si-tr b { display: inline-block; width: 46px; font-weight: 650; } .si-tr small { color: var(--muted); font-size: 13px; }
+.si-fin { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 14px; border-top: 1.5px solid var(--text); } .si-fin span { font-size: 16px; font-weight: 650; } .si-fin small { display: block; margin-top: 2px; font-size: 13.5px; font-weight: 400; color: var(--muted); } .si-fin small.ok { color: var(--green); font-weight: 600; }
+.si-gros { font-size: 46px; line-height: 1; font-weight: 700; letter-spacing: -.04em; white-space: nowrap; } .si-gros i { font-style: normal; font-size: .55em; margin-left: 5px; } .si-tel .si-gros, .si-cas .si-gros { font-size: 36px; }
+.si-et { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; } .si-et p { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 8px; padding: 9px 12px; border-radius: 12px; background: var(--tint-2); font-size: 13.5px; color: var(--muted); } .si-et .mo { color: var(--text); font-size: 14.5px; }
+
+/* Une barre par montant comparé */
+.si-verdict { margin: 12px 0 4px !important; font-size: 25px; line-height: 1.2; font-weight: 700; letter-spacing: -.02em; } .si-verdict + p { color: var(--muted); font-size: 14.5px; } .si-tel .si-verdict, .si-cas .si-verdict { font-size: 22px; }
+.si-b { margin-top: 18px; } .si-b > div { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 15px; font-weight: 500; } .si-b .mo { font-size: 16.5px; } .si-b p { margin-top: 6px; font-size: 13.5px; color: var(--muted); }
+.si-b > .si-bar { position: relative; display: flex; justify-content: flex-start; gap: 2px; height: 13px; margin-top: 8px; border-radius: 99px; background: var(--tint-3); } .si-bar i { display: block; height: 100%; border-radius: 99px; } .si-bar u { position: absolute; top: -5px; bottom: -5px; width: 2.5px; margin-left: -1px; background: var(--text); border-radius: 2px; }
+.si-rep { display: flex; justify-content: space-between; margin-top: 8px; font-size: 13.5px; color: var(--muted); } .si-rep b { color: var(--text); font-weight: 600; }
+
+/* Au téléphone, des lignes plus basses ; le total suit la saisie, en tête */
+.si-tel .si-l { min-height: 50px; font-size: 14.5px; } .si-tel .si-ch, .si-tel .si-pm { width: 132px; } .si-tel .si-tr td { height: 32px; } .si-tel .si-esc { margin-top: 2px; } .si-tel .si-et { grid-template-columns: 1fr; gap: 0; margin-top: 10px; border-radius: 12px; background: var(--tint-2); } .si-tel .si-et p { background: none; padding: 6px 12px; }
+.si-tel .si-fin { padding-top: 10px; } .si-vif { margin-left: auto; font-size: 17px; } .si-tel .si-lien { min-height: 44px; margin-bottom: -8px; }
+
+</style>
+</head>
+<body>
+<div class="ec m-calme si-planche">
+<section class="si-bl" id="s1"><h2 class="si-num">1 · Au bureau, à l’ouverture</h2><div class="ec m-calme si-bureau" data-sim data-vue="impot"><nav class="e-rail" aria-label="Navigation principale">
+<div class="e-logo">fre<b>e</b>l</div>
+<a class="e-nav" href="#pilote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 4 16 3-8h6"></path></svg>Pilote</a>
+<a class="e-nav" href="#activite"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Activité</a>
+<a class="e-nav" href="#factures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"></path></svg>Factures</a>
+<a class="e-nav" href="#tresorerie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h2M3 9.5h14"></path></svg>Trésorerie</a>
+<a class="e-nav" href="#obligations"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12.5l2.5 2.5L16 9.5"></path></svg>Obligations<span class="e-count">2</span></a>
+<a class="e-nav" href="#achats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2zM9 8V6a3 3 0 0 1 6 0v2"></path></svg>Achats</a>
+<span class="si-sep"></span><a class="e-nav on" href="#simulateurs"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"></rect><path d="M9 8h6M9 13h1M14 13h1M9 17h1M14 17h1"></path></svg>Simulateurs</a>
+<a class="e-nav" href="#reglages"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M18.4 5.6l-2.2 2.2M7.8 16.2l-2.2 2.2"></path></svg>Réglages</a><div class="e-id"><span class="e-av k1">ED</span><div>Entreprise Démo<small>Micro-BNC · données fictives</small></div></div>
+</nav><main class="e-main"><header class="e-top"><div><h1>Simulateurs</h1><p>Lundi 30 novembre 2026</p></div><div class="e-tools"><a class="e-btn go" href="#">+ Nouveau</a></div></header><div data-corps></div></main></div></section>
+<section class="si-bl" id="s2"><h2 class="si-num">2 · Les trois autres boutons</h2><div class="si-pile"><div class="ec m-calme si-large" data-sim data-vue="vl"><div data-corps></div></div><div class="ec m-calme si-large" data-sim data-vue="reel"><div data-corps></div></div><div class="ec m-calme si-large" data-sim data-vue="cfe"><div data-corps></div></div></div></section>
+<section class="si-bl" id="s3"><h2 class="si-num">3 · Au téléphone, 390 px</h2><div class="si-tels"><div class="ec tel m-calme si-tel" data-sim data-vue="impot" ><header class="tel-top"><div class="e-logo">fre<b>e</b>l</div><a class="e-btn go" href="#">+ Nouveau</a></header><main class="e-main"><h1>Simulateurs</h1><div data-corps></div></main><nav class="tel-bar" aria-label="Navigation">
+<a href="#pilote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 4 16 3-8h6"></path></svg>Pilote</a>
+<a href="#activite"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Activité</a>
+<a href="#factures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"></path></svg>Factures</a>
+<a href="#tresorerie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h2M3 9.5h14"></path></svg>Trésorerie</a>
+<a class="on" href="#plus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"></circle><circle cx="12" cy="12" r="1.4"></circle><circle cx="19" cy="12" r="1.4"></circle></svg>Plus</a>
+</nav></div><div class="ec tel m-calme si-tel" data-sim data-vue="vl" ><header class="tel-top"><div class="e-logo">fre<b>e</b>l</div><a class="e-btn go" href="#">+ Nouveau</a></header><main class="e-main"><h1>Simulateurs</h1><div data-corps></div></main><nav class="tel-bar" aria-label="Navigation">
+<a href="#pilote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 4 16 3-8h6"></path></svg>Pilote</a>
+<a href="#activite"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Activité</a>
+<a href="#factures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"></path></svg>Factures</a>
+<a href="#tresorerie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h2M3 9.5h14"></path></svg>Trésorerie</a>
+<a class="on" href="#plus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"></circle><circle cx="12" cy="12" r="1.4"></circle><circle cx="19" cy="12" r="1.4"></circle></svg>Plus</a>
+</nav></div><div class="ec tel m-calme si-tel" data-sim data-vue="reel" ><header class="tel-top"><div class="e-logo">fre<b>e</b>l</div><a class="e-btn go" href="#">+ Nouveau</a></header><main class="e-main"><h1>Simulateurs</h1><div data-corps></div></main><nav class="tel-bar" aria-label="Navigation">
+<a href="#pilote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 4 16 3-8h6"></path></svg>Pilote</a>
+<a href="#activite"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Activité</a>
+<a href="#factures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"></path></svg>Factures</a>
+<a href="#tresorerie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h2M3 9.5h14"></path></svg>Trésorerie</a>
+<a class="on" href="#plus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"></circle><circle cx="12" cy="12" r="1.4"></circle><circle cx="19" cy="12" r="1.4"></circle></svg>Plus</a>
+</nav></div><div class="ec tel m-calme si-tel" data-sim data-vue="cfe" ><header class="tel-top"><div class="e-logo">fre<b>e</b>l</div><a class="e-btn go" href="#">+ Nouveau</a></header><main class="e-main"><h1>Simulateurs</h1><div data-corps></div></main><nav class="tel-bar" aria-label="Navigation">
+<a href="#pilote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 4 16 3-8h6"></path></svg>Pilote</a>
+<a href="#activite"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Activité</a>
+<a href="#factures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"></path></svg>Factures</a>
+<a href="#tresorerie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h2M3 9.5h14"></path></svg>Trésorerie</a>
+<a class="on" href="#plus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"></circle><circle cx="12" cy="12" r="1.4"></circle><circle cx="19" cy="12" r="1.4"></circle></svg>Plus</a>
+</nav></div></div></section>
+<section class="si-bl" id="s4"><h2 class="si-num">4 · Selon les cas</h2><div class="si-g3">
+<figure><figcaption>Tu essaies 3 000 € de PER</figcaption><div class="ec m-calme si-cas" data-sim data-nu data-vue="impot" data-per="3000"><div data-corps></div></div></figure>
+<figure><figcaption>Éligible, et tu y gagnes</figcaption><div class="ec m-calme si-cas" data-sim data-nu data-vue="vl" data-ca="50000" data-autres="20000"><div data-corps></div></div></figure>
+<figure><figcaption>Éligible, mais tu y perds</figcaption><div class="ec m-calme si-cas" data-sim data-nu data-vue="vl" data-ca="25000" data-autres="0" data-parts="1" data-seul><div data-corps></div></div></figure>
+</div></section>
+</div>
+<script>
+(() => {
+const SEUILS = [[0, 0], [11600, .11], [29579, .30], [84577, .41], [181917, .45]], ABT = .34, VL = .022, DEMI = 1807;
+const fr = (n) => Math.round(n).toLocaleString('fr-FR').replace(/[\u202f\u00a0\s]/g, '\u202f'), e = (n) => `${fr(n)}\u00a0€`, sg = (n) => (n < 0 ? '−' : '+') + e(Math.abs(n));
+const bar = (q) => SEUILS.reduce((t, [s, r], i) => t + Math.max(0, Math.min(q, SEUILS[i + 1]?.[0] ?? Infinity) - s) * r, 0);
+const DEPART = { ca: 79680, autres: 31000, per: 0, parts: 2, seul: false, pens: 0, red: 0, cred: 0 };
+function impot(rev, v) {
+  const base = v.seul ? 1 : 2; let brut = bar(rev / v.parts) * v.parts, plaf = 0;
+  if (v.parts > base) { const p = bar(rev / base) * base - DEMI * (v.parts - base) * 2; if (p > brut) { plaf = p - brut; brut = p; } }
+  const dec = brut > 0 ? Math.min(brut, Math.max(0, (v.seul ? 897 : 1483) - .4525 * brut)) : 0;
+  const red = Math.min(brut - dec, v.red);
+  return { plaf, dec, red, total: brut - dec - red - v.cred };
+}
+function calc(v) {
+  const micro = v.ca - Math.min(v.ca, Math.max(305, v.ca * ABT)), ded = v.per + v.pens, rev = Math.max(0, micro + v.autres - ded);
+  const i = impot(rev, v), sans = impot(Math.max(0, v.autres - ded), v).total;
+  const vlAct = v.ca * VL, vlAutres = rev > 0 ? Math.max(0, i.total) * Math.max(0, v.autres - ded) / rev : 0;
+  return { micro, rev, i, act: Math.max(0, i.total - sans), rfr: micro + v.autres - v.pens, plafond: SEUILS[2][0] * v.parts, vlAct, vlAutres, vl: vlAct + vlAutres };
+}
+const inf = (t, n) => `<div class="si-ti" data-ti><h2>${t}</h2><button class="si-i" type="button" aria-expanded="false" aria-label="Explication"><span aria-hidden="true">i</span></button>`+`§<div class="si-note">${n}</div></div>`;
+const titre = (t, n, chip = '') => inf(t, n).replace('§', chip);
+const champ = (k, v, u = '€', nom = '') => `<label class="si-ch${v[k] !== DEPART[k] ? ' mod' : ''}"><input inputmode="decimal" data-k="${k}" aria-label="${nom}" value="${fr(v[k])}"><i>${u}</i></label>`;
+const ligne = (n, s, d, c = '') => `<div class="si-l ${c}"><span>${n}${s ? `<small>${s}</small>` : ''}</span>${d}</div>`;
+const mo = (t, c = '') => `<span class="mo ${c}">${t}</span>`;
+
+function escalier(v, r, large) {
+  const W = large ? 612 : 326, H = large ? 200 : 138, bas = 26, haut = 24, P = v.parts, n = SEUILS.findLastIndex(([s]) => r.rev > s * P);
+  const max = Math.max(r.rev * 1.14, 12000), x = (m) => m / max * W, tmax = Math.max(SEUILS[Math.max(n, 1)][1], .11), y = (t) => H - bas - (t / tmax) * (H - bas - haut);
+  let o = '', chemin = `M0 ${y(0)}`;
+  SEUILS.forEach(([s, t], i) => { if (i > Math.max(n, 0)) return; const a = x(s * P), b = x(Math.min(r.rev, (SEUILS[i + 1]?.[0] ?? Infinity) * P));
+    if (t) o += `<rect x="${a}" y="${y(t)}" width="${b - a}" height="${y(0) - y(t)}" fill="var(--c-impot)" opacity="${.12 + t * .7}"/>`;
+    chemin += `L${a} ${y(t)}L${b} ${y(t)}`; if (b - a > 30) o += `<text class="tx" x="${(a + b) / 2}" y="${y(t) - 8}" text-anchor="middle">${Math.round(t * 100)} %</text>`;
+    if (i && x(r.rev) - a > (large ? 60 : 44)) o += `<text x="${a}" y="${H - 6}" text-anchor="middle">${large ? e(s * P) : (s * P / 1000).toFixed(1).replace('.', ',')}</text>`; });
+  const f = x(r.rev);
+  o += `<path d="M0 ${y(0)}H${W}" stroke="var(--line-2)" stroke-width="1.5"/><path d="${chemin}L${f} ${y(0)}" fill="none" stroke="var(--c-impot)" stroke-width="3" stroke-linejoin="round"/>`
+    + `<text x="${W}" y="${H - 6}" text-anchor="end" style="fill:var(--text)">${large ? e(r.rev) : (r.rev / 1000).toFixed(1).replace('.', ',') + ' k€'}</text>`;
+  return `<svg class="si-esc" viewBox="0 0 ${W} ${H}" role="img" aria-label="Le revenu imposable de ${e(r.rev)} réparti dans les tranches ; la surface est l’impôt">${o}</svg>`;
+}
+function vueImpot(v, large) {
+  const r = calc(v), d0 = calc(DEPART), P = v.parts, delta = r.i.total - d0.i.total, mod = Object.keys(DEPART).some((k) => v[k] !== DEPART[k]);
+  const trs = SEUILS.map(([s, t], i) => { const h = (SEUILS[i + 1]?.[0] ?? Infinity) * P, p = Math.max(0, Math.min(r.rev, h) - s * P); return p > 0 ? `<tr><td><b>${Math.round(t * 100)} %</b><small>sur ${e(p)}</small></td><td>${mo(e(p * t))}</td></tr>` : ''; }).reverse().join('');
+  const adj = [['Quotient familial plafonné', r.i.plaf], ['Décote', -r.i.dec], ['Réductions d’impôt', -r.i.red], ['Crédits d’impôt', -v.cred]].filter(([, m]) => Math.abs(m) >= .5).map(([n, m]) => `<tr><td>${n}</td><td>${mo(sg(m))}</td></tr>`).join('');
+  const plus = (k, m) => calc({ ...v, [k]: v[k] + m }).i.total - r.i.total;
+  return `<div class="si-duo"><section class="e-card">${titre('Impôt sur le revenu 2026', 'Rempli avec tes données : ce que tu as encaissé, tes factures à recevoir et ton planning jusqu’au 31 décembre ; ton foyer vient de Réglages › Impôt. Change un montant pour essayer : rien n’est enregistré. Le PER se déduit dans la limite du plafond écrit sur ton avis d’impôt.', large ? '' : `<span class="mo si-vif">${e(r.i.total)}</span>`)}
+<div class="si-ls">${ligne('Chiffre d’affaires', v.ca === DEPART.ca ? large ? `encaissé ${e(72480)}<br>prévu d’ici fin décembre ${e(7200)}` : `dont ${e(7200)} prévus` : 'essai', champ('ca', v, '€', 'Chiffre d’affaires'))}
+${ligne('Abattement de 34 %', '', mo('−' + e(v.ca - r.micro)))}
+${ligne('Autres revenus du foyer', 'salaire, loyers', champ('autres', v, '€', 'Autres revenus du foyer'))}
+${ligne('Versements PER', '', champ('per', v, '€', 'Versements PER'))}
+<div class="si-plus${v.ouv ? ' ouv' : ''}">${ligne('Pensions versées', 'déduites', champ('pens', v, '€', 'Pensions versées'))}${ligne('Réductions d’impôt', '', champ('red', v, '€', 'Réductions d’impôt'))}${ligne('Crédits d’impôt', '', champ('cred', v, '€', 'Crédits d’impôt'))}</div>
+${ligne('Revenu imposable', '', mo(e(r.rev)), 'tot')}
+${ligne('Parts', v.seul ? 'seul' : 'en couple', `<span class="si-pm"><button type="button" data-p="-.5" aria-label="Une demi-part de moins">−</button>${mo(String(P).replace('.', ','))}<button type="button" data-p=".5" aria-label="Une demi-part de plus">+</button></span>`)}</div>
+${mod ? '<button class="si-lien" type="button" data-raz>↺ Revenir à tes données</button>' : `<button class="si-lien" type="button" data-plus>${v.ouv ? '− Moins' : '+ Pensions, réductions, crédits'}</button>`}</section>
+<section class="e-card">${titre('Dans les tranches', `En largeur, ton revenu ; en hauteur, le taux. La surface violette est ton impôt. Les seuils sont ceux d’une part, multipliés par ${String(P).replace('.', ',')}. Calcul au barème des revenus 2025, le dernier publié.`, `<span class="e-chip">barème 2025</span>`)}
+${escalier(v, r, large)}<table class="si-tr"><tbody>${trs}${adj}</tbody></table>
+<div class="si-fin"><span>Impôt du foyer 2026<small${mod && Math.abs(delta) >= .5 ? ` class="${delta < 0 ? 'ok' : ''}">${sg(delta)} par rapport à tes données` : `>dont ${e(r.act)} dus à ton activité`}</small></span><strong class="si-gros">${fr(r.i.total)}<i>€</i></strong></div>
+<div class="si-et"><p>1 000 € encaissés de plus ${mo(sg(plus('ca', 1000)))}</p><p>1 000 € de plus au PER ${mo(sg(plus('per', 1000)))}</p></div></section></div>`;
+}
+const barre = (n, m, max, parts, s = '') => `<div class="si-b"><div><span>${n}</span>${mo(e(m))}</div><div class="si-bar">${parts.map(([c, p]) => `<i style="width:${p / max * 100}%;background:${c}"></i>`).join('')}</div>${s ? `<p>${s}</p>` : ''}</div>`;
+function vueVl(v) {
+  const r = calc(v), ok = r.rfr <= r.plafond, gain = r.i.total - r.vl, max = Math.max(r.rfr, r.plafond) * 1.08, m2 = Math.max(r.i.total, r.vl, 1);
+  const [t, s] = !ok ? ['Non, tu n’y as pas droit.', `Ton foyer dépasse le plafond de ${e(r.rfr - r.plafond)}.`] : gain > 0 ? [`Oui, prends-le : ${e(gain)} de moins par an.`, 'À demander à l’Urssaf au plus tard le 30 septembre 2027.'] : ['Tu y as droit, mais ne le prends pas.', `Il te coûterait ${e(-gain)} de plus.`];
+  return `<div class="si-duo"><section class="e-card">${titre('Versement libératoire en 2028', 'Pour 2028, c’est le revenu fiscal de référence de 2026 qui compte : ton revenu imposable, versements PER rajoutés. Le plafond est le haut de la tranche à 11 %, par part, estimé au dernier barème publié. Pour 2027, la demande est close depuis le 30 septembre 2026.', `<span class="e-chip ${!ok ? 'late' : gain > 0 ? 'ok' : 'warn'}">${ok ? '✓ éligible' : '✕ pas éligible'}</span>`)}
+<p class="si-verdict">${t}</p><p>${s}</p>
+<div class="si-b"><div><span>Revenu de ton foyer, 2026</span>${mo(e(r.rfr))}</div><div class="si-bar"><i style="width:${r.rfr / max * 100}%;background:${ok ? 'var(--green)' : 'var(--red)'}"></i><u style="left:${r.plafond / max * 100}%"></u></div><div class="si-rep"><span>plafond <b class="mo">${e(r.plafond)}</b></span></div></div></section>
+<section class="e-card">${titre(ok ? 'L’impôt de ton foyer, dans les deux cas' : 'Ce qu’il aurait changé', 'Avec le versement libératoire, tu paies 2,2 % de ton chiffre d’affaires. Tes autres revenus restent imposés, au taux calculé avec ton activité : c’est la règle du taux effectif.')}
+${[[r.i.total, barre('Impôt au barème', r.i.total, m2, [['var(--c-impot)', Math.max(0, r.i.total)]])], [r.vl, barre('Avec le versement libératoire', r.vl, m2, [['var(--c-impot)', r.vlAutres], ['var(--c-urssaf)', r.vlAct]].sort((a, b) => b[1] - a[1]), [[r.vlAct, `${e(r.vlAct)} à l’Urssaf, 2,2 %`], [r.vlAutres, `${e(r.vlAutres)} sur tes autres revenus`]].filter(([m]) => m >= .5).sort((a, b) => b[0] - a[0]).map(([, l]) => l).join('<br>'))]].sort((a, b) => b[0] - a[0]).map(([, h]) => h).join('')}</section></div>`;
+}
+function vueReel() {
+  const frais = 1312, bas = 10842, ab = 27091, max = ab * 1.04;
+  return `<div class="si-duo"><section class="e-card">${titre('Déclarer tes frais réels en 2026', 'Au micro, l’abattement de 34 % remplace tes frais. Au réel, tu déduis tes vrais frais, mais tes cotisations changent aussi. Le choix pour 2026 reste ouvert jusqu’au 20 mai 2027. Calculé sans l’ACRE, finie en mars.', '<span class="e-chip">◇ estimation</span>')}
+<p class="si-verdict">Non, reste au micro.</p><p>Il te laisse ${e(4794)} de plus.</p>
+<div class="si-b"><div><span>Tes frais</span><label class="si-ch"><input inputmode="decimal" aria-label="Tes frais" value="${fr(frais)}" readonly><i>€</i></label></div><div class="si-bar"><i style="width:${frais / max * 100}%;background:var(--green)"></i><u style="left:${bas / max * 100}%"></u></div><div class="si-rep"><span>le réel gagne à partir de <b class="mo">${e(bas)}</b></span></div><p>5 achats payés, TVA récupérée déduite</p></div></section>
+<section class="e-card">${titre('Ce qui te reste sur 2026', 'Ton chiffre d’affaires prévu, moins tes frais et tout ce qui est prélevé. Les cotisations au réel viennent en partie d’un barème d’éditeur, pas encore d’un texte de l’Urssaf.')}
+${barre('Au micro', 46312, 46312, [['var(--green)', 46312]])}${barre('Au réel', 41518, 46312, [['var(--bar-soft)', 41518]])}
+<table class="si-tr" style="margin-top:18px"><tbody><tr><td><small>Prélevé</small></td><td><small>micro</small></td><td><small>réel</small></td></tr>
+${[['Cotisations', 20557, 24542], ['Impôt', 11285, 12095], ['CFE', 214, 214]].map(([n, a, b]) => `<tr><td>${n}</td><td>${mo(e(a))}</td><td>${mo(e(b))}</td></tr>`).join('')}</tbody></table></section></div>`;
+}
+function vueCfe() {
+  const lec = (t) => `<label class="si-ch"><input aria-label="${t[2]}" value="${t[0]}" readonly><i>${t[1]}</i></label>`;
+  return `<div class="si-duo"><section class="e-card">${titre('CFE 2026', 'La base minimum et le taux sont votés par ta commune : ils se recopient depuis ton avis, en ligne en novembre. Aucune règle nationale ne les donne.', '<span class="e-chip warn">à payer le 15 décembre</span>')}
+<div class="si-ls">${ligne('Base minimum', 'sur ton avis', lec(['1\u202f712', '€', 'Base minimum']))}${ligne('Première année imposée', 'base réduite de moitié', mo('−' + e(856)))}${ligne('Taux', 'sur ton avis', lec(['25', '%', 'Taux']))}</div>
+<div class="si-fin"><span>À payer</span><strong class="si-gros">214<i>€</i></strong></div></section>
+<section class="e-card">${titre('L’an prochain', 'La réduction de moitié ne vaut que la première année imposée. À base et taux inchangés ; ta commune peut les modifier.')}
+<p class="si-verdict">≈ ${e(428)} en 2027.</p><p>Ta base compte alors en entier.</p>${barre('2027', 428, 428, [['var(--c-cfe)', 428]])}${barre('2026', 214, 428, [['var(--c-cfe)', 214]])}</section></div>`;
+}
+const VUES = [['impot', 'Impôt sur le revenu', 'Impôt'], ['vl', 'Versement libératoire', 'Libératoire'], ['reel', 'Frais réels'], ['cfe', 'CFE']];
+document.querySelectorAll('[data-sim]').forEach((racine) => {
+  const d = racine.dataset, v = { ...DEPART };
+  for (const k of ['ca', 'autres', 'per', 'parts']) if (d[k] !== undefined) v[k] = Number(d[k]);
+  if (d.seul !== undefined) v.seul = true;
+  const large = !racine.classList.contains('si-tel') && d.nu === undefined, corps = racine.querySelector('[data-corps]');
+  const dessiner = () => { corps.innerHTML = (d.nu === undefined ? `<div class="si-vues" role="tablist" aria-label="Simulateur">${VUES.map(([k, n, court]) => `<button type="button" role="tab" aria-selected="${k === d.vue}" class="${k === d.vue ? 'on' : ''}" data-v="${k}">${large ? n : court ?? n}</button>`).join('')}</div>` : '')
+    + (d.vue === 'impot' ? vueImpot(v, large) : d.vue === 'vl' ? vueVl(v) : d.vue === 'reel' ? vueReel() : vueCfe()); };
+  corps.addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (!b) return;
+    if (b.dataset.v) { d.vue = b.dataset.v; dessiner(); }
+    else if (b.dataset.p) { v.parts = Math.max(v.seul ? 1 : 2, v.parts + Number(b.dataset.p)); dessiner(); }
+    else if ('raz' in b.dataset) { Object.assign(v, DEPART); dessiner(); }
+    else if ('plus' in b.dataset) { v.ouv = !v.ouv; dessiner(); }
+    else if (b.classList.contains('si-i')) b.setAttribute('aria-expanded', String(b.parentElement.classList.toggle('ouvert'))); });
+  corps.addEventListener('change', (ev) => { const k = ev.target.dataset.k; if (!k) return; const n = Number(ev.target.value.replace(/[^\d,.]/g, '').replace(',', '.')); if (Number.isFinite(n)) v[k] = n; dessiner(); });
+  dessiner();
+});
+})();
+
+</script>
+</body>
+</html>
