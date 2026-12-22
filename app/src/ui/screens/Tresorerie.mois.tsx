@@ -1,4 +1,4 @@
-import { type KeyboardEvent, type PointerEvent, type ReactNode, useId, useMemo, useRef, useState } from 'react';
+import { type KeyboardEvent, type PointerEvent, type ReactNode, useMemo, useRef, useState } from 'react';
 import { partsDuVirement } from '../../domain/calculs/banque.virement';
 import type { DateISO, Mois } from '../../domain/types';
 import type { Faits, Mission } from '../../state/schema';
@@ -19,16 +19,11 @@ import { MOIS_COURTS, MOIS_LETTRES, rangDuMois } from './Activite.missions.titre
 import { enK } from './Activite.analyse.pieces';
 import { Phrase, Titre, leJour, pourcentages } from './Pilote.pieces';
 import { moisEtAnnee, moisSeul } from './Tresorerie.lecture';
+import { Bloc, Motifs, type MoisOuvert, estPrevu, hauteursDe, provisionsDe, useMotif } from './Tresorerie.barres';
 import { ChoixAnnee, Euro, TEINTE } from './Tresorerie.pieces';
 import t from './Tresorerie.page.module.css';
 
-/** Ce que le volet d'un mois relit : la même projection, le même minimum, sans rien refaire. */
-export interface MoisOuvert { readonly mois: Mois; readonly base: BaseDeLaSuite; readonly minimum: number }
-
 type Partie = 'toi' | 'provisions';
-const provisionsDe = (m: MoisDuCompte): number => CLES_PARTS.reduce((s, c) => s + m.provisions[c], 0);
-const estPrevu = (m: MoisDuCompte): boolean => m.nature === 'prevu';
-
 /** Vert, orange sous la sécurité, rouge sous zéro — un mois à venir seulement : le passé ne se rattrape pas. */
 const tonDe = (m: MoisDuCompte, securite: number): 'green' | 'amber' | 'red' =>
   (!estPrevu(m) ? 'green' : m.aToi < 0 ? 'red' : m.aToi < securite ? 'amber' : 'green');
@@ -135,39 +130,6 @@ function Legende({ mois, an, nonSigne }: { readonly mois: readonly (MoisDuCompte
     </p>
   );
 }
-
-const TONS = ['green', 'green-lite', 'bar-soft', 'amber', 'red'] as const;
-type Ton = (typeof TONS)[number];
-
-/** Le prévu est hachuré et cerné : dessiné plein, il se lisait comme de l'argent déjà gagné. */
-function Motifs({ id }: { readonly id: string }) {
-  return (
-    <defs>
-      {TONS.map((c) => (
-        <pattern key={c} id={`${id}-${c}`} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <rect width="6" height="6" fill={`var(--${c})`} opacity="0.18" /><rect width="2.2" height="6" fill={`var(--${c})`} />
-        </pattern>
-      ))}
-    </defs>
-  );
-}
-
-function Bloc({ id, prevu, x, y, w, h, ton, r }: {
-  readonly id: string; readonly prevu: boolean; readonly x: number; readonly y: number; readonly w: number; readonly h: number; readonly ton: Ton; readonly r: number;
-}) {
-  if (h < 0.5) return null;
-  if (!prevu || h < 3) return <rect x={x} y={y} width={w} height={h} rx={Math.min(r, h / 2)} fill={`var(--${ton})`} />;
-  const cadre = { x: x + 0.7, y: y + 0.7, width: w - 1.4, height: h - 1.4, rx: Math.min(r, h / 2) };
-  return <><rect {...cadre} fill="var(--card-a)" /><rect {...cadre} fill={`url(#${id}-${ton})`} stroke={`var(--${ton})`} strokeWidth="1.4" data-prevu="" /></>;
-}
-
-/** Une barre et ses hauteurs. « À toi » négatif : rien en bas, les provisions entament le compte. */
-const hauteursDe = (m: MoisDuCompte, echelle: number) => {
-  const toi = Math.max(0, m.aToi) * echelle;
-  return { toi, provisions: Math.max(0, m.solde - Math.max(0, m.aToi)) * echelle, nonSigne: Math.min(m.nonSigne * echelle, toi) };
-};
-
-const useMotif = (): string => `tr${useId().replace(/[^\w-]/gu, '')}`;
 
 function Graphe({ mois, an, i: choisi, partie, securite, bas, suite, aujourdhui, onChoisir }: {
   readonly mois: readonly (MoisDuCompte | null)[]; readonly an: number; readonly i: number; readonly partie: Partie; readonly securite: number;
@@ -295,28 +257,6 @@ function Tableau({ mois, an }: { readonly mois: readonly (MoisDuCompte | null)[]
         ))}
       </tbody>
     </table>
-  );
-}
-
-/** Le graphe en petit, au téléphone : la forme, sans chiffres. */
-export function PetitGraphe({ mois }: { readonly mois: readonly (MoisDuCompte | null)[] }) {
-  const id = useMotif();
-  const echelle = 62 / Math.max(1, ...mois.map((m) => Math.max(0, m?.solde ?? 0)));
-  return (
-    <svg viewBox="0 0 306 64" aria-hidden="true">
-      <Motifs id={id} />
-      {mois.map((m, i) => {
-        if (m === null) return null;
-        const b = hauteursDe(m, echelle);
-        const commun = { id, prevu: estPrevu(m), x: i * 25.8, w: 20, r: 3 };
-        return (
-          <g key={m.mois}>
-            <Bloc {...commun} y={64 - b.toi} h={b.toi} ton="green" />
-            <Bloc {...commun} y={62.5 - b.toi - b.provisions} h={b.provisions} ton="bar-soft" />
-          </g>
-        );
-      })}
-    </svg>
   );
 }
 

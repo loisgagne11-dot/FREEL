@@ -10,8 +10,10 @@
 .attention { color: var(--amber); font-weight: 600; }
 .retard { color: var(--red); font-weight: 600; }
 .sur { color: var(--green); font-weight: 600; }
-.muet { color: var(--muted); }
 .rien { margin: 0; padding: 14px 0; font-size: 14.5px; line-height: 1.5; color: var(--muted); }
+
+/* La place de la carte des mois : le bas de page ne saute pas à son arrivée. */
+.attenteMois { min-height: 1060px; }
 
 /* ── Le compte, à l'instant ─────────────────────────────────────────────── */
 
@@ -24,8 +26,9 @@
 .anneauEtParts { display: flex; align-items: center; gap: 12px; margin: 16px 0 14px; }
 .anneau { flex: 0 0 106px; width: 106px; height: auto; }
 .anneau circle { cursor: pointer; }
-.anneau text { fill: var(--muted); font-size: 13px; font-weight: 500; }
-.anneau .part { fill: var(--text); font-size: 23px; font-weight: 700; }
+/* Le dessin est réduit aux trois quarts au téléphone : 16 en fait 12. */
+.anneau text { fill: var(--muted); font-size: 16px; font-weight: 500; }
+.anneau .part { fill: var(--text); font-size: 25px; font-weight: 700; }
 .parts { flex: 1 1 auto; min-width: 0; list-style: none; margin: 0; padding: 0; }
 .parts button {
   display: flex; align-items: center; gap: 6px; width: calc(100% + 16px); min-height: 44px; margin: 0 -8px; padding: 0 8px;
@@ -169,6 +172,8 @@ button.reponse:hover { background: var(--tint-2); }
   .chiffre { font-size: 60px; }
   .anneauEtParts { gap: 22px; }
   .anneau { flex-basis: 140px; width: 140px; }
+  .anneau text { font-size: 13px; }
+  .anneau .part { font-size: 23px; }
   .parts button { gap: 8px; min-height: 36px; }
   .nom small { font-size: 12.5px; letter-spacing: 0; }
   .montant { min-width: 72px; }

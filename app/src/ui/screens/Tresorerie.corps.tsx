@@ -8,10 +8,12 @@ import { useFaits } from '../../state/store';
 import { composantALaDemande } from '../composantALaDemande';
 import { useTelephone } from '../useTelephone';
 import { CarteCompte, type VoletDuCompte } from './Tresorerie.compte';
-import { CarteMois, type MoisOuvert, PetitGraphe } from './Tresorerie.mois';
+import { type MoisOuvert, PetitGraphe } from './Tresorerie.barres';
 import { Volet } from './Tresorerie.pieces';
 import t from './Tresorerie.page.module.css';
 
+/** Le grand graphe, son détail et ses réglages : au téléphone, il ne s'ouvre qu'au clic. */
+const CarteMois = composantALaDemande(() => import('./Tresorerie.mois').then((m) => m.CarteMois), true);
 /** Ce qui ne s'ouvre qu'au clic, avec les formulaires de déclaration et de paiement. */
 const VoletsDuCompte = composantALaDemande(() => import('./Tresorerie.volets').then((m) => m.VoletsDuCompte), true);
 const VoletDuMois = composantALaDemande(() => import('./Tresorerie.volets').then((m) => m.VoletDuMois), true);
@@ -41,8 +43,8 @@ export function CorpsDeLaTresorerie({ onImporter }: { readonly onImporter: () =>
   const [vueEntiere, setVueEntiere] = useState(false);
 
   const carte = (nue: boolean) => (
-    <CarteMois faits={faitsStables} base={base} courants={courants} minimum={faits.besoinMensuel} securite={faits.reserve}
-      aujourdhui={aujourdhui} onMois={setMois} nue={nue} />
+    <Suspense fallback={<div className={t.attenteMois} role="status" aria-label="Chargement des mois" />}><CarteMois faits={faitsStables} base={base} courants={courants} minimum={faits.besoinMensuel} securite={faits.reserve}
+      aujourdhui={aujourdhui} onMois={setMois} nue={nue} /></Suspense>
   );
   return (
     <div className={t.colonne}>

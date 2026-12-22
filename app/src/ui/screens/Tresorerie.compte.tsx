@@ -14,7 +14,7 @@ import { AlerteFoyerIncomplet } from '../components/FoyerAIncompleter';
 import { Montant } from '../components/Montant';
 import { eur, eurExact } from '../format';
 import { enRetard } from '../partsDuCompte';
-import { questionsDuReleve } from '../questionsDuReleve';
+import { nombreDeQuestions, questionsDuReleve } from '../questionsDuReleve';
 import { useTelephone } from '../useTelephone';
 import { BarreDesParts, Phrase, Titre, leJour, pourcentages } from './Pilote.pieces';
 import { LigneQuiAttend, ecritureDite } from './Releve.question';
@@ -38,7 +38,7 @@ export function CarteCompte({ faits, etat, base, aujourdhui, onOuvrir, onImporte
   const telephone = useTelephone();
   const { solde } = etat.tresorerie;
   const releve = faits.mouvementsBancaires.reduce<DateISO | null>((d, m) => (d === null || m.date > d ? m.date : d), null);
-  const questions = useMemo(() => questionsDuReleve(faits).length, [faits]);
+  const questions = nombreDeQuestions(faits);
   return (
     <section className={`${t.carte} ${telephone ? '' : t.deux}`} aria-labelledby="sur-ton-compte">
       <div>
@@ -190,19 +190,19 @@ function Releve({ releve, onOuvrir, onImporter }: {
 export function Questions({ max, lignes }: { readonly max?: number; readonly lignes: number }) {
   const faits = useFaits((e) => e.faits);
   const [retenu, setRetenu] = useState<string | null>(null);
-  const questions = useMemo(() => questionsDuReleve(faits), [faits]);
+  const questions = nombreDeQuestions(faits);
+  const montrees = useMemo(() => questionsDuReleve(faits, new Date(), max), [faits, max]);
   const enFace = useMemo(() => etatAchats(faits).echeancesEnFace, [faits]);
   const ecritures = useMemo(() => new Map(ecrituresRapprochables(faits).map((e) => [e.id, e])), [faits]);
-  const montrees = questions.slice(0, max ?? questions.length);
   const rapproches = faits.mouvementsBancaires.filter((m) => !estATraiter(m))
     .sort((a, b) => b.date.localeCompare(a.date)).slice(0, Math.max(2, lignes - montrees.length));
-  const reste = questions.length - montrees.length;
+  const reste = questions - montrees.length;
   return (
     <>
       <p className={t.tete} role="status">
-        {questions.length === 0
+        {questions === 0
           ? <span className={t.sur}><span aria-hidden="true">✓ </span>Tout ton relevé est rapproché</span>
-          : <><span><b className={t.attention}><span aria-hidden="true">◇ </span>{combien(questions.length)}</b> sur ton relevé</span> <small>le reste est rapproché</small></>}
+          : <><span><b className={t.attention}><span aria-hidden="true">◇ </span>{combien(questions)}</b> sur ton relevé</span> <small>le reste est rapproché</small></>}
       </p>
       <ul className={t.lignes}>
         {montrees.map(({ ligne }) => (

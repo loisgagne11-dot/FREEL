@@ -283,6 +283,8 @@ const VUES = [
     hash: '#/tresorerie', nom: `tresorerie-${nom}`, scene: 'pilote', recharger: true, cadre: true,
     clics: [`button[aria-haspopup="dialog"]:has-text("${bouton}")`], apres: '[role="dialog"]'
   })),
+  ...(LARGEUR < 761 ? [] : [{ hash: '#/tresorerie', nom: 'tresorerie-annee-suivante', scene: 'pilote', recharger: true,
+    clics: ['button[aria-label="Année suivante"]', 'summary:has-text("Et si")'], apres: 'button[aria-label="Finir un mois plus tôt"]' }]),
   ...(LARGEUR < 761 ? [{ hash: '#/tresorerie', nom: 'tresorerie-mois', scene: 'pilote', recharger: true, cadre: true,
     clics: ['button[aria-haspopup="dialog"]:has-text("Mois par mois")', '[role="dialog"] button:has-text("Point le plus bas")'], apres: 'text=jour après jour' }] : []),
   /* Le relevé n'avait pas de capture : un écran que rien ne photographie ne
@@ -300,7 +302,8 @@ const VUES = [
      le ticket d'un repas, et les règles dans Réglages. */
   { hash: '#/tresorerie/releve', nom: 'tresorerie-releve-classement', scene: 'classement', attendre: 'text=classées seules', hauteurAuTelephone: 2600 },
   { hash: '#/tresorerie/releve', nom: 'tresorerie-releve-autre-chose', scene: 'classement', recharger: true,
-    avantDOuvrir: 'button:has-text("Autre chose")', ouvrir: ['Autre chose'], attendre: 'button:has-text("Ignorer")', hauteurAuTelephone: 2600 },
+    // Dans le volet : la page derrière pose les mêmes questions, et son bouton est masqué.
+    clics: ['[role="dialog"] button:has-text("Autre chose")'], apres: '[role="dialog"] button:has-text("Ignorer")', hauteurAuTelephone: 2600 },
   { hash: '#/achats/repas:mv-repas-11', nom: 'achats-repas', scene: 'classement', recharger: true, attendre: 'text=ton nom et ton adresse', hauteurAuTelephone: 1500 },
   { hash: '#/reglages/reserve', nom: 'reglages-regles', scene: 'classement', recharger: true, attendre: 'text=Tes règles de classement', hauteurAuTelephone: 2000 },
   { hash: '#/tresorerie/releve', nom: 'tresorerie-releve-retirer', avantDOuvrir: '[role="dialog"] h2:has-text("Tes comptes")',

@@ -2287,3 +2287,14 @@ Captures Calme et Nuit, 1 440 et 390 px, relues ; scènes : compte trop bas, dé
 |---|---|---|
 | Pilote › À faire | Un groupe « Ton relevé » : le nombre de questions, trois lignes au plus avec leur montant, « Répondre » vers le relevé. Au téléphone, une ligne sous les deux urgences. Rien quand tout est rapproché | `pilote-releve-a-trancher.html` (validée le 22/12) ; écart : les centimes sont toujours écrits, comme au relevé |
 | Pilote, barres et soustractions | Du plus grand montant au plus petit, demandé pour tous les écrans | — |
+
+## 22/12 — Lot 90, la Trésorerie
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Trésorerie, bureau | Deux cartes : « Sur ton compte » (solde, anneau, questions et lignes rapprochées) et « Mois par mois » (douze barres par année, détail, réglages, « Et si ? ») | `tresorerie-versement.html` (validée le 22/12) ; écarts : « Importer un relevé » est à droite du titre, sous la barre du haut commune ; les libellés du relevé sont ceux de la banque |
+| Trésorerie, 390 px | Un écran : le compte, puis le graphe en petit qui ouvre la vue entière | idem |
+| Trésorerie › volets | Le solde, chaque part, les questions, tous les mouvements par année, un mois à venir avec sa courbe au jour | idem ; écart : les prélèvements d'impôt sont un par ligne, avec leur date |
+| Obligations › dossier de TVA | Une phrase de plus : depuis quand la TVA est due, et pourquoi | — |
+
+Captures Calme et Nuit, 1 440 et 390 px, relues.

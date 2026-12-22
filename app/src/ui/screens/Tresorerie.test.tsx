@@ -38,7 +38,7 @@ describe('l’écran Trésorerie', () => {
     render(<Tresorerie />);
     expect(screen.getByRole('heading', { level: 1, name: 'Ton compte, et la suite.' })).toBeTruthy();
     expect(await screen.findByRole('region', { name: 'Sur ton compte' }, LONG)).toBeTruthy();
-    expect(screen.getByRole('region', { name: 'Mois par mois' })).toBeTruthy();
+    expect(await screen.findByRole('region', { name: 'Mois par mois' }, LONG)).toBeTruthy();
     expect(screen.queryByText(/Ce qui est dû|Le flux du mois|Tes seuils/u)).toBeNull();
   });
 
@@ -80,6 +80,15 @@ describe('le compte, à l’instant', () => {
     expect(parts[2]).toMatch(/en retard/u);
     // Les parts font cent : un anneau à 99 % se lit comme une erreur.
     expect(parts.reduce((t, x) => t + Number(/(\d+) %/u.exec(x)?.[1]), 0)).toBe(100);
+  });
+
+  /* « Toujours classés du plus grand au plus petit, partout » : « à toi » n'est pas premier par principe. */
+  it('« à toi » passe après une provision plus grosse', async () => {
+    useFaits.setState((e) => ({ faits: { ...e.faits, mouvementsDuCompte: [...e.faits.mouvementsDuCompte,
+      { id: 'mc-1', date: dateISO('2026-11-29'), montant: euros(-12_000), nature: 'versementASoi' as const, libelle: '' }] } }));
+    render(<Tresorerie />);
+    const parts = within(await screen.findByRole('list', { name: 'À qui est l’argent du compte' }, LONG)).getAllByRole('button').map(texte);
+    expect(parts.map((x) => /^(À toi|Impôt|URSSAF|TVA|CFE)/u.exec(x)?.[0])).toEqual(['Impôt', 'URSSAF', 'TVA', 'À toi', 'CFE']);
   });
 
   it('le graphe ne dit aucun montant à voix haute en mode discret', async () => {

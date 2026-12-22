@@ -1193,3 +1193,16 @@ Fonction nouvelle : l'ancienne application ne disait pas à un micro-BNC ce que 
 | Fonction | État | Note |
 |---|---|---|
 | Savoir, dès l'ouverture, que des lignes du relevé attendent une réponse | 🆕 | Un groupe du Pilote, qui mène au relevé ; il ne se comptait qu'à la Trésorerie |
+
+## 22/12 — Lot 90 : la Trésorerie
+
+| Fonction | État | Note |
+|---|---|---|
+| Solde du compte et ce qui est à payer dessus | 🟢 gardé | L'anneau, puis la composition de chaque part au clic |
+| Savoir ce qui est déjà payé, et retiré | 🆕 | Dans la composition de l'impôt et de la TVA ; rappelé pour l'URSSAF et la CFE |
+| Prévision du compte | 🔄 | Par année et par mois, « à toi » et provisions séparés ; la courbe du disponible reste à l'Analyse |
+| Essayer une fin de mission plus tôt, un prospect signé | 🟢 gardé | « Et si ? », rien n'est enregistré |
+| Jour le plus bas, temps pour retrouver une mission | 🆕 | — |
+| Pointer un paiement, payer, déclarer | 🟢 gardé | Dans le volet du mois et de la part ; mêmes formulaires qu'aux Obligations |
+| Seuils de CA de l'année | 🔄 déplacé | Au Pilote et à l'Analyse, qui les portaient déjà |
+| Mouvements du compte, notés à la main | 🟢 gardé | Au bas de « Tous les mouvements » |

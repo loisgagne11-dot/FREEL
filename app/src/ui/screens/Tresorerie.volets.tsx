@@ -25,7 +25,7 @@ import { useFaits } from '../../state/store';
 import { deMois, leJour } from './Pilote.pieces';
 import { LigneRapprochee, Questions, type VoletDuCompte } from './Tresorerie.compte';
 import { moisEtAnnee, moisSeul } from './Tresorerie.lecture';
-import type { MoisOuvert } from './Tresorerie.mois';
+import type { MoisOuvert } from './Tresorerie.barres';
 import { ChoixAnnee, type Cle, Euro, TITRE_PART, Volet } from './Tresorerie.pieces';
 import t from './Tresorerie.page.module.css';
 import p from './Pilote.pieces.module.css';
@@ -46,7 +46,7 @@ export function VoletsDuCompte({ volet, connus, onFermer }: {
   switch (volet) {
     case 'solde': return <Volet titre="À qui est cet argent" surtitre={SUR} onFermer={onFermer}><Solde faits={faits} /></Volet>;
     case 'toi': return <Volet titre={TITRE_PART.toi} surtitre={SUR} onFermer={onFermer}><AToi faits={faits} connus={connus} /></Volet>;
-    case 'questions': return <Volet titre="Ton relevé" onFermer={onFermer}><Questions lignes={6} /></Volet>;
+    case 'questions': return <Volet titre="Ton relevé" onFermer={onFermer}><Questions max={30} lignes={6} /></Volet>;
     case 'mouvements': return <TousLesMouvements faits={faits} onFermer={onFermer} />;
     default: return <Volet titre={TITRE_PART[volet]} surtitre={SUR} onFermer={onFermer}><Provision faits={faits} cle={volet} /></Volet>;
   }
