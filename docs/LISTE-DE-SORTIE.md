@@ -66,6 +66,8 @@ Légende : ✅ fait · ◐ partiel · ⬜ pas fait.
 | 45 | Obligations, ce qu'il y a à faire et quand | ✅ validée le 22/12, mot pour mot : « ok mais version telephone faut un toggle ca va etre trop long sinon ». Lu comme : la planche `obligations-a-faire.html` telle quelle, et au téléphone un bouton « À faire / Calendrier » qui montre une vue à la fois. Choix faits en codant, à lui signaler : la TVA 2026 s'écrit « ◇ » tant que des factures n'ont pas de TVA connue, là où la planche dessinait un montant ; un appel URSSAF payé vaut déclaration de sa période | Lot 89 |
 | 46 | La Trésorerie, ton compte et la suite | ✅ validée le 22/12, mot pour mot : « je valide ». Ses remarques, toutes dessinées : le graphe part des missions renseignées ; des barres depuis zéro, « à toi » en bas et les provisions au-dessus ; « provisionné », pas « à provisionner » ; le prévu se distingue à l'œil ; un anneau pour le solde du jour, chaque part ouvrant sa composition, payé compris ; les questions du relevé se tranchent ici ; le détail au survol et au toucher ; la sécurité réglable ; le compte à l'instant, « mais tout le reste doit etre inscrit dans une periode comme l'année » ; aucune redite du Pilote, d'Obligations ni de l'Analyse | Lot 90 |
 | 47 | Impôts et cotisations de l'année : prévu, payé, anomalies | ✅ demandé le 22/12, mot pour mot : « montrer la somme totale prevue à payer pour chaque provisions ou impot, tva et tout au total sur la période, et combien j'ai deja payé sur tout ça et voir si tout est normal aussi par rapport aux echeances ou si ya une anormalité ». Planche `analyse-prevu-paye.html` validée le même jour (« tres bien »). **Tout est rattaché à l'année des encaissements, pas à la date du paiement** : le T4 2025 payé en 2026 reste en 2025. Règle donnée avec elle, pour tous les écrans : « toujours classés du plus grand au plus petit » ; les périodes restent dans l'ordre du temps | Lot 91 |
+| 48 | L'Analyse refaite : une liste par onglet, et le prévu en face de l'encaissé | ✅ validée le 22/12, mot pour mot : « il faut la capacité de mettre une somme de jours de congés theorique sur une année qui sera soustraite dans la prevision. sinon c'est ok ». Lu comme : la planche `analyse-propositions.html` telle quelle, plus un nombre de jours de congés par an, retiré du prévu. Choix faits en codant, à lui signaler : ce nombre est celui de Réglages › Activité, déjà lu par l'objectif du Pilote et le TJM plancher, et vaut pour toutes les années ; la projection reste celle du planning, qui ne retire que les congés posés | Lot 92 |
+| 49 | Obligations en trois vues, une à la fois | ✅ validée le 22/12, mot pour mot : « ok pour tout, tu peux tout coder mais jujste avant, fais une vérification qu'il n'y ait pas de perte de fonction ». Ses remarques, toutes dessinées : une vue à la fois ; « trouve un autre visuel, ca fait tres IA ca » (ni cadre à liseré, ni pastille, ni ronds reliés, l'état en mots) ; « sans redondance » ; « au lieu dun agenda, essai de faire une roadmap », cinq mois au téléphone, le mois en cours au centre. Planche `obligations-trois-vues.html`, qui remplace celle de la décision 45 | Lot 93 |
 | 50 | Simulateurs, un simulateur à la fois | ✅ validée le 22/12, mot pour mot : « ok pour tout, tu peux tout coder mais jujste avant, fais une vérification qu'il n'y ait pas de perte de fonction ». Ses remarques, toutes dessinées : « des toggles avec chaque simulateur » ; l'impôt « comme avant », rempli d'après la prévision, « dans les tranches et la somme finale » ; « combien de CA à générer il me reste avant d'arriver à la tranche d'impot du dessus » ; « indique le taux moyen aussi » ; le versement libératoire : « si t'es eligible tu le prends, sinon non ». Et pour la CFE : « applique juste les regles en vigueur en prenant en compte les informations de la société », siège et année de création | Lot 94 |
 | 51 | La page Clients : une liste et une fiche | ✅ planche validée le 22/12, mot pour mot : « ok pour tout, tu peux tout coder mais jujste avant, fais une vérification qu'il n'y ait pas de perte de fonction ». Avec elle : l'année à côté du titre, les clients sans facture de l'année repliés, le retard jugé à l'échéance de la facture et non plus au délai habituel du client | Lot 96 |
 | 35 | Version banque de la Synthèse | ✅ demandée le 19/12 dans la conversation de l'audit de la Synthèse (dossier pour une banque) : « tu peux le faire toi-même ? », « mettre à jour mon appli directement ? ». Lu comme : coder la version banque d'après la maquette de l'audit, en PR à fusionner par le propriétaire (règle 6). Il demande aussi de s'inspirer d'une autre application de budget qu'il utilise : le panneau « Avant de l'envoyer » en reprend la liste « à traiter avant d'envoyer » ; le reste des idées est rangé dans l'audit, à dessiner avant tout code | Lot 72 |
@@ -80,7 +82,7 @@ reste une `hypothese` pour les années non publiées.
 |---|---|---|
 | URSSAF, micro-entrepreneur, déclaration et paiement | Mensuel : dernier jour du mois suivant. Trimestriel : 30 avril, 31 juillet, 31 octobre, 31 janvier. Reportée au jour ouvré suivant si elle tombe un samedi, un dimanche ou un jour férié — sauf annonce contraire (31/10/2026 maintenu un samedi) | autoentrepreneur.urssaf.fr, « Déclarer et payer mes cotisations » et actualité du 31/10/2026 |
 | CFE | Solde au 15 décembre ; acompte de 50 % au 15 juin si la CFE de l'an passé atteint 3 000 € ; jour ouvré suivant si le 15 tombe un week-end. Prélèvement à l'échéance : adhésion jusqu'au 30 novembre. Mensualisation : jusqu'au 30 juin | impots.gouv.fr, « Comment puis-je accéder à mon avis d'acompte ou de solde de CFE » ; dépliant CFE 2026 |
-| Impôt sur le revenu, solde de l'année N-1 | ≤ 300 € : une fois, fin septembre. > 300 € : quatre prélèvements égaux de septembre à décembre (2026 : 25/09, 26/10, 26/11, 28/12). Avis édités en octobre : deux prélèvements (2026 : 25/11, 28/12) | impots.gouv.fr, « Le montant de mon impôt est supérieur à 300 € » ; pages « PART 25/09/2026 » ; economie.gouv.fr, « Impôt : vos échéances du mois » |
+| Impôt sur le revenu, solde de l'année N-1 | ≤ 300 € : une fois, fin septembre. > 300 € : quatre prélèvements égaux de septembre à décembre (2026 : 25/09, 26/10, 25/11, 28/12 ; relu le 22/12, impots.gouv.fr et service-public A16659). Avis édités en octobre : deux prélèvements (2026 : 25/11, 28/12) | impots.gouv.fr, « Le montant de mon impôt est supérieur à 300 € » ; pages « PART 25/09/2026 » ; economie.gouv.fr, « Impôt : vos échéances du mois » |
 | Impôt sur le revenu, acomptes du prélèvement à la source (BNC) | Le 15 de chaque mois ; sur option, le 15 février, 15 mai, 15 août, 15 novembre ; jour ouvré suivant | impots.gouv.fr, « Les acomptes de prélèvement à la source » ; BOFiP BOI-IR-PAS-30-20-10 |
 | Impôt sur le revenu, première année BNC | Aucun acompte obligatoire l'année de création ni jusqu'au 31 août N+1 ; l'acompte est calculé après la déclaration et prélevé **à compter de septembre N+1**. Acompte volontaire possible dès le début | BOFiP BOI-IR-PAS-20-20-20 (début de perception), exemple d'une activité créée le 1er avril N |
 | TVA d'un redevable, régime réel normal | Déclaration 3310-CA3 mensuelle, déposée et payée le mois suivant, à la date de l'espace professionnel (fenêtre du 15 au 24, variable d'un mois à l'autre). Entreprise individuelle : selon l'initiale du nom — Paris, 92, 93, 94 : A à H le 15, I à Z le 17 ; autres départements : A à H le 16, I à Z le 19 | BOFiP BOI-TVA-DECLA-20-20-10-10 (version en vigueur depuis le 18/01/2023) ; calendrier fiscal impots.gouv.fr |
@@ -242,6 +244,17 @@ parallèle s'écrasent (`dist` est commun) : `capturer-app.mjs` se lance un à l
 fois. Une vue à `scene` se demande sans `--jeu`. Une ligne du relevé change de
 composant quand on y répond : un test la reprend par son libellé.
 
+### Lot 93 — Obligations en trois vues (décision 49, #441)
+
+| Ligne | État |
+|---|---|
+| **« À faire », « Roadmap », « Documents »**, une vue à la fois, chacune à son adresse ; au bureau comme au téléphone | ✅ testé |
+| **La roadmap** à la place des douze cases : un organisme par ligne, la barre est une durée vraie (période pour déclarer, retard), douze mois autour d'aujourd'hui ou une année ; au téléphone, cinq mois, le reste au doigt | ✅ testé, muté |
+| **Les acomptes d'impôt prolongés jusqu'en août**, en tirets et sans dossier : ils se montrent, aucun calcul ne les lit | ✅ testé, muté |
+| **Faux corrigé** : le troisième prélèvement du solde 2026 est au 25 novembre, pas au 26 | ✅ testé, muté |
+| L'état en mots (« 45 jours de retard, limite le 31 octobre »), au lieu des pastilles ; les explications derrière un « i » | ✅ testé |
+| Vérification des fonctions avant de coder : sept éléments que la planche oubliait sont revenus (`AUDIT-ANCIENNE-VS-NOUVELLE.md`) | ✅ |
+
 ### Lot 89 — Obligations, ce qu'il y a à faire et quand (décision 45, #439)
 
 | Ligne | État |
@@ -305,6 +318,30 @@ composant quand on y répond : un test la reprend par son libellé.
 | Laissés visibles : alertes, consignes à suivre, phrases faites de chiffres, CA12 case par case, documents imprimés | décidé |
 | Le Pilote | ✅ au lot 87, avec sa refonte (#436) |
 
+### Lot 100 — Les fonctions clés et l'accord des montants (demande du propriétaire, 22/12)
+
+Mot pour mot : « je tiens a ce que les fonctions les plus important [...] n'aies pas été perdues », puis « qu'il n'y ait pas deux calculs differents qui font la meme chose avec le meme phrasé ».
+
+| Ligne | État |
+|---|---|
+| **`verifier:fonctions`** : dans un vrai navigateur, importer l'export du compte, répondre aux lignes incertaines, voir les provisions baisser, encaisser une facture, télécharger le compte rendu, retrouver les mêmes faits sur un téléphone. Une page redessinée qui perd un de ces gestes fait échouer la vérification | ✅ |
+| **Cinq montants lus sur chaque écran qui les montre** : à toi, provisionné, bénéfice après impôt, chiffre d'affaires encaissé, à encaisser. Un écran qui ne le dit plus échoue aussi | ✅ |
+| **L'Analyse disait « reste 21 028 € », la Trésorerie 20 945 €** : l'écart de deux trimestres soldés (83 €) était compté comme restant à payer. Il se dit à part | ✅ testé |
+| À 360 px, « Tes journées » débordait de 4 px avec une police de secours plus large (CI de la #445) : l'en-tête passe à la ligne | ✅ |
+| Le rejouer quand les onze pages sont dans `main` ; les contradictions restantes (Synthèse, Achats) partent avec leur page | ◻ |
+
+### Lot 92 — L'Analyse refaite, et le prévu moins tes congés (décision 48)
+
+| Ligne | État |
+|---|---|
+| **« Ce qu'il te reste »** : l'anneau et la carte du lot 91 ne font plus qu'une liste, « Où vont tes X € encaissés », de la plus grande part à la plus petite ; la TVA à part, elle n'est pas dans le chiffre d'affaires | ✅ testé |
+| **« Ce que tu te verses »** : versable, versé, laissé par mois ; les entrées et sorties, et le mois touché ligne par ligne sous le graphe | ✅ testé |
+| **« Tes journées »** : le prévu, l'encaissé et la projection en cumul, et les causes de l'écart, dont la somme est l'écart | ✅ testé, chaque règle par mutation |
+| **Le nombre de congés par an**, réglable sous le graphe : un douzième par mois, en part des jours ouvrés. Un congé posé consomme ce nombre ; le reste couvre d'abord les jours non travaillés. Au jeu d'essai, prévu 101 160 € sans congés, 91 107 € avec 25 | ✅ testé |
+| **Aucune fonction perdue** (demande du propriétaire, 22/12) : comparé ligne à ligne avec l'Analyse d'avant ; « À encaisser » par ancienneté, et le payé de l'année au trimestre et au mois, remis | ✅ testé |
+| La pastille de l'onglet ne compte plus que les lignes à classer ; le retard d'une facture se dit sur sa ligne | ✅ |
+| Choix à confirmer par le propriétaire : un seul nombre de congés pour toutes les années ; la projection reste celle du planning | ◻ |
+
 ### Lot 96 — La page Clients, une liste et une fiche (décision 51)
 
 | Ligne | État |
@@ -340,7 +377,7 @@ composant quand on y répond : un test la reprend par son libellé.
 | **Les parts de l'anneau triées** du plus grand au plus petit, après le bénéfice | ✅ testé |
 | **Une charge qui ne se calcule pas est dite**, jamais comptée pour zéro ; une TVA supposée aussi | ✅ testé |
 | Choix à confirmer par le propriétaire : au trimestre et au mois, la carte reste sur l'année, car l'impôt et la CFE sont annuels ; « Depuis la création », elle disparaît | ◻ |
-| Reste : « Prévu et encaissé, avec les causes de l'écart », sur le graphe du CA. Planche `analyse-prevu-encaisse.html` soumise le 22/12, pas encore validée : aucun code avant sa réponse | ⬜ |
+| « Prévu et encaissé, avec les causes de l'écart », sur le graphe du CA | ✅ au lot 92 |
 
 ### Lot 85 — L'Analyse en trois onglets (décision 42, #431)
 

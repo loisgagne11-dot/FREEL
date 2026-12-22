@@ -4,7 +4,7 @@ import { moisCourant, vlAu } from '../../state/selecteurs';
 import { encoursParAnciennete } from '../../state/selecteurs.analyse';
 import { etatProjection } from '../../state/selecteurs.argent';
 import { versementsConnus } from '../../state/selecteurs.flux';
-import { type FluxDuMois, fluxParExercice, fluxParNature } from '../../state/selecteurs.natures';
+import { type FluxDuMois, type Natures, fluxParExercice, fluxParNature } from '../../state/selecteurs.natures';
 import { capaciteParMois } from '../../state/selecteurs.performance';
 import { type Bornes, type Periode, moisDessines } from '../../state/selecteurs.periode';
 import { verseConnuAuMois } from '../../state/selecteurs.remuneration';
@@ -14,14 +14,14 @@ import type { CapaciteDuMois } from '../../domain/calculs/capaciteVersement';
 import { type Moyenne, moyennesDeRemuneration } from '../../domain/calculs/capaciteVersement.moyennes';
 import { type Mois, type Resolution, euros } from '../../domain/types';
 import { Montant } from '../components/Montant';
+import { Statut } from '../components/Statut';
 import { eur } from '../format';
 import { useConfidentialite } from '../useConfidentialite';
 import { useLargeur } from '../useLargeur';
 import { MOIS_COURTS, MOIS_LETTRES, rangDuMois } from './Activite.missions.titre';
-import { moisSeul } from './Activite.analyse.lecture';
+import { deMois, moisSeul, signe } from './Activite.analyse.lecture';
 import { ChoixDuCumul, HACHURE, Hachures, Legende, type Ouvrir, Phrase, Porte, Titre, enK } from './Activite.analyse.pieces';
-import { GrapheDesNatures, LEGENDE_DES_NATURES } from './Activite.analyse.flux';
-import { enMilliers, graduations } from './Tresorerie.survol';
+import { GrapheDesFlux, NATURES } from './Activite.analyse.flux';
 import st from './Activite.analyse.module.css';
 import o from './Activite.analyse.onglets.module.css';
 
@@ -55,8 +55,6 @@ export function OngletVersements({ periode, telephone, onOuvrir }: {
     const f = fluxParNature(mois);
     return parAn ? fluxParExercice(f) : f;
   }, [mois, parAn]);
-  const encours = useMemo(() => encoursParAnciennete(faits), [faits]);
-  const enRetard = encours.filter((t) => t.anciennete !== 'non_echue').reduce((t, x) => t + x.nombre, 0);
   const m0 = moisCourant(maintenant);
   // Le disponible d'aujourd'hui, ou celui de la fin d'une période close.
   const close = mois.length > 0 && (mois[mois.length - 1]?.mois ?? m0) < m0;
@@ -65,40 +63,44 @@ export function OngletVersements({ periode, telephone, onOuvrir }: {
     [close, mois, faits, maintenant]
   );
 
-  return (
-    <div className={st.rangee}>
+  const encours = useMemo(() => encoursParAnciennete(faits, maintenant), [faits, maintenant]);
+  const enRetard = encours.filter((t) => t.anciennete !== 'non_echue').reduce((t, x) => t + x.nombre, 0);
+  const aClasser = flux.reduce((t, f) => ({ nombre: t.nombre + f.aClasser.nombre, montant: t.montant + f.aClasser.montant }), { nombre: 0, montant: 0 });
+  const dernierAClasser = [...mois].reverse().find((m) => fluxParNature([m]).some((f) => f.aClasser.nombre > 0))?.mois;
+
+  return (<>
+    <div className={`${st.rangee} ${o.moities}`}>
       <CarteVersable periode={periode} telephone={telephone} maintenant={maintenant} onOuvrir={onOuvrir} />
-      <section className={`${st.carte} ${o.flux}`} aria-labelledby="an-flux">
-        <Titre
-          id="an-flux" onOuvrir={() => onOuvrir('flux')} libelleInfo="Comprendre la balance"
-          info={<>
-            <Phrase><b>Balance</b>&nbsp;: tout ce qui entre moins tout ce qui sort dans le mois, versements et TVA compris. Sous zéro, le compte a baissé.</Phrase>
-            <Phrase><b>Cumulé</b>&nbsp;: la somme des mois de la période. Ton solde y ajoute ce que tu avais déjà avant.</Phrase>
-            <Phrase><b>À classer</b>&nbsp;: des lignes de ton relevé pas encore nommées. La balance les laisse dehors, elles peuvent doubler une échéance déjà comptée.</Phrase>
-          </>}
-        >Ce qui entre et ce qui sort, en k€</Titre>
-        <Legende series={LEGENDE_DES_NATURES} />
-        <CarteDeBalance flux={flux} parAn={parAn} moisCourant={m0} telephone={telephone} onOuvrir={onOuvrir} />
-        <ul className={o.portes}>
-          <Porte
-            nom="Disponible" note={close ? `fin ${moisSeul(mois[mois.length - 1]?.mois ?? m0)}` : 'aujourd’hui'}
-            valeur={disponible === null ? '—' : <Montant>{eur(disponible)}</Montant>} onOuvrir={() => onOuvrir('dispo')}
-          />
-          <Porte
-            nom="À encaisser"
-            note={enRetard > 0
-              ? <span className={o.mauvais}>▲ {enRetard > 1 ? `${enRetard} factures en retard` : 'une facture en retard'}</span>
-              : <><span className={o.bon} aria-hidden="true">●</span> rien en retard</>}
-            valeur={<Montant>{eur(encours.reduce((t, x) => t + x.montant, 0))}</Montant>}
-            onOuvrir={() => onOuvrir('encaisser')}
-          />
-        </ul>
-      </section>
+      <CarteDeBalance flux={flux} parAn={parAn} moisCourant={m0} telephone={telephone} onOuvrir={onOuvrir} />
     </div>
-  );
+    <section className={`${st.carte} ${o.pied}`} aria-label="Ton compte">
+      <ul className={o.portes}>
+        <Porte
+          nom="À toi sur ton compte" note={close ? `fin ${moisSeul(mois[mois.length - 1]?.mois ?? m0)}` : 'et dans les mois à venir'}
+          valeur={disponible === null ? '—' : <Montant>{eur(disponible)}</Montant>} onOuvrir={() => onOuvrir('dispo')}
+        />
+        {/* Retirée d'abord comme une redite de Factures : elle est la seule, à
+            l'écran, à ranger ce qu'on te doit par ancienneté du retard. */}
+        <Porte
+          nom="À encaisser"
+          note={enRetard > 0
+            ? <span className={o.mauvais}>▲ {enRetard > 1 ? `${enRetard} factures en retard` : 'une facture en retard'}</span>
+            : 'rien en retard'}
+          valeur={<Montant>{eur(encours.reduce((t, x) => t + x.montant, 0))}</Montant>} onOuvrir={() => onOuvrir('encaisser')}
+        />
+        {dernierAClasser !== undefined && (
+          <Porte
+            nom={aClasser.nombre > 1 ? `${aClasser.nombre} lignes du relevé à classer` : 'Une ligne du relevé à classer'}
+            note={<><Montant>{eur(aClasser.montant)}</Montant> hors de la balance</>}
+            valeur={<Statut ton="attente" libelle="Répondre" />} onOuvrir={() => onOuvrir('versements', dernierAClasser)}
+          />
+        )}
+      </ul>
+    </section>
+  </>);
 }
 
-/** Le graphe des natures, son choix « Par mois / Cumulé », et la balance du dernier mois en toutes lettres. */
+/** Le graphe des entrées et des sorties, et le mois touché ligne par ligne : la somme des lignes est la balance. */
 function CarteDeBalance(
   { flux, parAn, moisCourant: m0, telephone, onOuvrir }: {
     readonly flux: readonly FluxDuMois[]; readonly parAn: boolean; readonly moisCourant: Mois;
@@ -106,33 +108,70 @@ function CarteDeBalance(
   }
 ) {
   const [cumule, setCumule] = useState(false);
+  const [touche, setTouche] = useState<Mois | null>(null);
   const finis = flux.filter((f) => f.balance !== null && (parAn || f.mois < m0));
-  const dernier = finis[finis.length - 1] ?? flux.find((f) => f.balance !== null);
-  const aClasser = flux.reduce((t, f) => t + f.aClasser.montant, 0);
-  const premierAClasser = [...flux].reverse().find((f) => f.aClasser.nombre > 0);
-  if (dernier === undefined) return <p className={st.indication}>Rien n’est encore arrivé sur cette période.</p>;
-  const total = finis.reduce((t, f) => t + (f.balance ?? 0), 0);
-  const balance = cumule && finis.length > 0 ? total : dernier.balance ?? 0;
+  const defaut = finis[finis.length - 1] ?? flux.find((f) => f.balance !== null);
+  const f = flux.find((x) => x.mois === touche) ?? defaut;
   const nom = (m: Mois): string => (parAn ? m.slice(0, 4) : moisSeul(m));
-  const de = (m: Mois): string => (parAn || !/^[ao]/u.test(nom(m)) ? 'de ' : 'd’') + nom(m);
+  const prevu = flux.some((x) => x.attendu !== null);
   return (
-    <div>
-      {flux.length > 1 && <div className={o.options}><ChoixDuCumul cumule={cumule} onCumule={setCumule} libelle="Balance" /></div>}
-      <GrapheDesNatures
-        flux={flux} cumule={cumule} parAn={parAn} moisCourant={m0} telephone={telephone}
-        onMois={(m) => onOuvrir('flux', m)}
-      />
-      <p className={o.balance}>
-        {cumule && finis.length > 0 ? `Balance depuis ${nom(finis[0]?.mois ?? m0)}` : `Balance ${de(dernier.mois)}`}
-        {finis.length === 0 ? ', à ce jour' : ''}&nbsp;:{' '}
-        <b className={balance < 0 ? o.mauvais : o.bon}><Montant>{balance > 0 ? '+' : ''}{eur(balance)}</Montant></b>
-      </p>
-      {premierAClasser !== undefined && (
-        <button type="button" className={o.aClasser} aria-haspopup="dialog" onClick={() => onOuvrir('versements', premierAClasser.mois)}>
-          <Montant>{eur(aClasser)}</Montant> à classer <span aria-hidden="true">›</span>
-        </button>
-      )}
-    </div>
+    <section className={`${st.carte} ${o.flux}`} aria-labelledby="an-flux">
+      <div className={o.teteFlux}>
+        <Titre
+          id="an-flux" libelleInfo="Comprendre la balance"
+          info={<>
+            <Phrase><b>Balance</b>&nbsp;: tout ce qui entre moins tout ce qui sort dans le mois, versements et TVA compris. Sous zéro, le compte a baissé.</Phrase>
+            <Phrase><b>Cumulé</b>&nbsp;: la somme des mois de la période. Ton solde y ajoute ce que tu avais déjà avant.</Phrase>
+            <Phrase><b>À classer</b>&nbsp;: des lignes de ton relevé pas encore nommées. La balance les laisse dehors, elles peuvent doubler une échéance déjà comptée.</Phrase>
+          </>}
+        >Ce qui entre et ce qui sort, en k€</Titre>
+        {flux.length > 1 && <ChoixDuCumul cumule={cumule} onCumule={setCumule} libelle="Balance" />}
+      </div>
+      {f === undefined ? <p className={st.indication}>Rien n’est encore arrivé sur cette période.</p> : (<>
+        <Legende series={[
+          { nom: 'entré', fond: 'var(--green-lite)' }, { nom: 'versé à toi', fond: 'var(--bar-soft)' }, { nom: 'charges', fond: 'var(--c-urssaf)' },
+          { nom: 'balance', fond: 'var(--text)', trait: true }, ...(prevu ? [{ nom: 'attendu', fond: 'var(--green-deep)' }] : [])
+        ]} />
+        <GrapheDesFlux flux={flux} cumule={cumule} parAn={parAn} moisCourant={m0} telephone={telephone} choisi={cumule ? null : f.mois}
+          onMois={(m) => { setTouche(m); setCumule(false); }} />
+        <div className={o.detail} aria-live="polite">
+          {cumule && finis.length > 0
+            ? <Lignes titre={`Depuis ${nom(finis[0]?.mois ?? m0)}`} n={finis.flatMap((x) => (x.arrive === null ? [] : [x.arrive]))}
+              balance={finis.reduce((t, x) => t + (x.balance ?? 0), 0)} />
+            : (<>
+              {f.arrive !== null && <Lignes titre={majuscule(nom(f.mois)) + (f.attendu !== null ? ', à ce jour' : '')} n={[f.arrive]} balance={f.balance} />}
+              {f.attendu !== null && <Lignes titre={f.arrive === null ? `${majuscule(nom(f.mois))}, attendu` : 'Encore attendu'} n={[f.attendu]} balance={null} />}
+              {!parAn && f.mois <= m0 && (
+                <button type="button" className={st.plus} aria-haspopup="dialog" onClick={() => onOuvrir('versements', f.mois)}>
+                  Tes versements {deMois(moisSeul(f.mois))}
+                </button>
+              )}
+            </>)}
+        </div>
+      </>)}
+    </section>
+  );
+}
+
+const majuscule = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** L'entrée d'abord, puis les sorties de la plus grande à la plus petite (règle du propriétaire, 22/12). */
+function Lignes({ titre, n, balance }: { readonly titre: string; readonly n: readonly Natures[]; readonly balance: number | null }) {
+  const de = (cle: keyof Natures): number => n.reduce((t, x) => t + x[cle], 0);
+  const sorties = NATURES.map((s) => ({ ...s, montant: de(s.cle) })).filter((s) => s.montant > 0).sort((a, b) => b.montant - a.montant);
+  return (
+    <dl>
+      <div className={o.detailTitre}>
+        <dt>{titre}</dt>
+        <dd className={balance === null ? undefined : balance < 0 ? o.mauvais : o.bon}>
+          {balance !== null && <><span className={st.horsEcran}>balance </span><Montant>{signe(balance)}</Montant></>}
+        </dd>
+      </div>
+      <div><dt><i className={st.point} style={{ background: 'var(--green-lite)' }} aria-hidden="true" />Entré</dt><dd><Montant>{signe(de('entrees'))}</Montant></dd></div>
+      {sorties.map((s) => (
+        <div key={s.cle}><dt><i className={st.point} style={{ background: s.fond }} aria-hidden="true" />{s.nom}</dt><dd><Montant>{signe(-s.montant)}</Montant></dd></div>
+      ))}
+    </dl>
   );
 }
 
@@ -183,9 +222,9 @@ function barresDe(colonnes: readonly ColonneVersable[], parAn: boolean): readonl
  * Ce que chaque mois permettait de te verser, et ce que tu t'es versé.
  *
  * Le versé se lit DANS la barre du versable (leçon du handoff, `CLAUDE.md`) ;
- * ce qui la dépasse est hachuré en ambre et porte son montant : deux mois à
- * +163 € et +478 € ne se voyaient pas quand le vert couvrait simplement la
- * barre.
+ * ce qui la dépasse est hachuré en rouge, et le versable du mois s'écrit en
+ * rouge au-dessus : deux mois à +163 € et +478 € ne se voyaient pas quand le
+ * vert couvrait simplement la barre.
  */
 function CarteVersable({ periode, telephone, maintenant, onOuvrir }: {
   readonly periode: Periode; readonly telephone: boolean; readonly maintenant: Date; readonly onOuvrir: Ouvrir;
@@ -197,6 +236,10 @@ function CarteVersable({ periode, telephone, maintenant, onOuvrir }: {
   const barres = useMemo(() => barresDe(colonnes, parAn), [colonnes, parAn]);
   const moyennes = useMemo(() => moyennesDeRemuneration(colonnes, m0, (m) => verseConnuAuMois(faits, m)), [colonnes, m0, faits]);
   const connu = versementsConnus(faits);
+  const { capacite, verse } = moyennes;
+  const memesMois = capacite.valeur !== null && verse.valeur !== null && capacite.mois === verse.mois;
+  // L'écart des deux nombres LUS, à l'euro.
+  const laisse = capacite.valeur === null || verse.valeur === null || !memesMois ? null : Math.round(capacite.valeur) - Math.round(verse.valeur);
   const sansImpot = colonnes.some(({ c }) => c.statut !== 'refuse' && c.valeur.impot === null);
   // Au versement libératoire, aucune année projetée n'entre dans le calcul : le « i » ne doit pas la citer.
   const liberatoire = colonnes.length > 0 && colonnes.every(({ mois }) => vlAu(faits, mois));
@@ -212,22 +255,27 @@ function CarteVersable({ periode, telephone, maintenant, onOuvrir }: {
             && ' La CFE compte ici au mois où elle est due ; « Ce qu’il te reste » la répartit sur l’année, d’où un petit écart entre les deux.'}</Phrase>
           {!parAn && <Phrase>Touche un mois pour voir son calcul, ses versements, en ajouter un ou classer ton relevé.</Phrase>}
         </>}
-      >Versable et versé, en k€</Titre>
-      <Legende series={[
-        { nom: 'versable', fond: 'var(--bar-soft)' }, { nom: 'versé', fond: 'var(--green)' }, { nom: 'versé au-delà', fond: HACHURE }
-      ]} />
+      >Ce que tu pouvais te verser, en k€</Titre>
+      <dl className={o.trio}>
+        <LigneMoyenne nom={`Versable par mois${sansImpot ? ', avant impôt' : ''}`} moyenne={capacite} />
+        <LigneMoyenne
+          nom="Versé par mois" moyenne={verse} classe={o.bon}
+          // Deux moyennes sur des mois différents ne se comparent pas sans le dire.
+          base={memesMois || verse.valeur === null || capacite.valeur === null ? null : `sur ${verse.mois} mois connu${verse.mois > 1 ? 's' : ''}`}
+        />
+        {laisse !== null && (
+          <div>
+            <dt>{laisse < 0 ? 'Versé en trop, par mois' : 'Laissé, par mois'}</dt>
+            <dd className={laisse < 0 ? o.mauvais : undefined}><Montant>{laisse > 0 ? '+' : ''}{eur(Math.abs(laisse))}</Montant></dd>
+          </div>
+        )}
+      </dl>
       {barres.length === 0
         ? <p className={st.indication}>Aucune activité sur cette période.</p>
         : <GrapheVersable barres={barres} parAn={parAn} moisCourant={m0} telephone={telephone} onMois={(m) => onOuvrir('versements', m)} />}
-      <dl className={o.totaux}>
-        <LigneMoyenne nom={`Moyenne versable par mois${sansImpot ? ', avant impôt' : ''}`} moyenne={moyennes.capacite} />
-        <LigneMoyenne
-          nom="Moyenne versée par mois" moyenne={moyennes.verse}
-          // Deux moyennes sur des mois différents ne se comparent pas sans le dire.
-          base={moyennes.verse.valeur !== null && moyennes.capacite.valeur !== null && moyennes.verse.mois !== moyennes.capacite.mois
-            ? `sur ${moyennes.verse.mois} mois connu${moyennes.verse.mois > 1 ? 's' : ''}` : null}
-        />
-      </dl>
+      <Legende series={[
+        { nom: 'versé', fond: 'var(--green)' }, { nom: 'versable en plus', fond: 'var(--bar-soft)' }, { nom: 'versé en trop', fond: HACHURE }
+      ]} />
       {sansImpot && <p className={o.marque}><strong>◇ Avant impôt&nbsp;:</strong> il ne se calcule pas tant que ton foyer fiscal est incomplet.</p>}
       {!connu && <p className={o.marque}>Aucun relevé n’est importé&nbsp;: le versé est <strong>inconnu</strong>, et non nul.</p>}
     </section>
@@ -235,11 +283,13 @@ function CarteVersable({ periode, telephone, maintenant, onOuvrir }: {
 }
 
 /** Sans mois fini, le motif — jamais un zéro, qui serait un constat. */
-function LigneMoyenne({ nom, moyenne, base = null }: { readonly nom: string; readonly moyenne: Moyenne; readonly base?: string | null }) {
+function LigneMoyenne({ nom, moyenne, base = null, classe }: {
+  readonly nom: string; readonly moyenne: Moyenne; readonly base?: string | null; readonly classe?: string | undefined;
+}) {
   return (
     <div>
       <dt>{nom}</dt>
-      <dd>{moyenne.valeur === null
+      <dd className={classe}>{moyenne.valeur === null
         ? <>—<span className={st.horsEcran}> {moyenne.motif}</span></>
         : <Montant>{eur(moyenne.valeur)}</Montant>}{base !== null && <small> {base}</small>}</dd>
     </div>
@@ -254,27 +304,24 @@ function GrapheVersable({ barres, parAn, moisCourant: m0, telephone, onMois }: {
   const idMotif = useId();
   const [confidentiel] = useConfidentialite();
   const l = useLargeur(cadre) ?? (telephone ? 322 : 596);
-  const h = telephone ? 224 : 460;
-  const gauche = telephone ? 30 : 40;
+  const h = telephone ? 236 : 432;
   const n = barres.length;
-  const pas = (l - gauche) / n;
-  const large = Math.min(telephone ? 20 : 30, pas * 0.72);
+  const pas = l / n;
+  const large = Math.min(telephone ? 20 : 32, pas * 0.72);
   const etroit = pas < 34;
-  const base = h - 30;
+  const base = h - 28;
   const max = Math.max(1, ...barres.map((b) => Math.max(b.versable ?? 0, b.verse ?? 0)));
-  const ticks = graduations(max);
-  const plafond = Math.max(ticks[2] ?? 0, max);
-  const y = (v: number): number => base - (Math.max(0, v) / plafond) * (base - 22);
+  const y = (v: number): number => base - (Math.max(0, v) / max) * (base - 22);
   const nom = (m: Mois): string => (parAn ? m.slice(0, 4) : moisSeul(m));
   const court = (m: Mois): string => (parAn ? m.slice(0, 4) : (n > 6 && telephone ? MOIS_LETTRES : MOIS_COURTS)[rangDuMois(m)] ?? '');
   const estCourant = (m: Mois): boolean => (parAn ? m.slice(0, 4) === m0.slice(0, 4) : m === m0);
   const barre = (x: number, haut: number, bas: number, classe: string | undefined) => {
     const taille = bas - haut;
-    return taille <= 0 ? null : <rect className={classe} x={x} y={haut} width={large} height={taille} rx={Math.min(large, taille) / 2} />;
+    return taille <= 0 ? null : <rect className={classe} x={x} y={haut} width={large} height={taille} rx={Math.min(6, taille / 2)} />;
   };
   const dit = (b: Barre): string => {
     if (b.versable === null) return `${nom(b.mois)} : ${b.motif ?? 'non calculé'}`;
-    const audela = b.verse !== null && b.verse > Math.max(0, b.versable) ? ', au-delà du versable' : '';
+    const audela = b.verse !== null && b.verse > Math.max(0, b.versable) ? ', en trop' : '';
     return `${nom(b.mois)} : ${eur(b.versable)} versables${b.verse === null ? ', mois à venir' : `, ${eur(b.verse)} versés${audela}`}`;
   };
   return (
@@ -284,14 +331,8 @@ function GrapheVersable({ barres, parAn, moisCourant: m0, telephone, onMois }: {
         aria-label={`Le versable et ce que tu t’es versé, ${parAn ? 'par exercice' : 'mois par mois'}${confidentiel ? '' : `. ${barres.map(dit).join(' ; ')}`}`}
       >
         <Hachures id={idMotif} />
-        {ticks.map((v) => (
-          <g key={v}>
-            <line className={o.grille} x1={gauche} x2={l} y1={y(v)} y2={y(v)} />
-            <text className={o.texteAxe} x={gauche - 8} y={y(v) + 4} textAnchor="end" data-montant="">{enMilliers(v)}</text>
-          </g>
-        ))}
         {barres.map((b, i) => {
-          const c = gauche + pas * (i + 0.5);
+          const c = pas * (i + 0.5);
           const x = c - large / 2;
           const t = Math.max(0, b.versable ?? 0);
           const v = b.verse ?? 0;
@@ -300,32 +341,33 @@ function GrapheVersable({ barres, parAn, moisCourant: m0, telephone, onMois }: {
             <g key={b.mois}>
               {estCourant(b.mois) && <rect className={o.bande} x={c - pas / 2 + 1} y={4} width={pas - 2} height={h - 4} rx={10} />}
               {b.futur
-                ? <rect className={o.sortieAttendue} x={x + 0.6} y={y(t)} width={large - 1.2} height={Math.max(2, base - y(t))} rx={large / 2} />
+                ? <rect className={o.sortieAttendue} x={x + 0.6} y={y(t)} width={large - 1.2} height={Math.max(2, base - y(t))} rx={6} />
                 : barre(x, y(t), base, o.pale)}
               {barre(x, y(dedans), base, o.vert)}
-              {v > t && <rect className={o.audela} fill={`url(#${idMotif})`} x={x} y={y(v)} width={large} height={Math.max(3, y(t) - y(v) - 2)} rx={3} />}
+              {v > t && <rect className={o.audela} fill={`url(#${idMotif})`} x={x} y={y(v)} width={large} height={Math.max(3, y(t) - y(v) - 1)} rx={3} />}
               {base - y(dedans) > 22 && v > 0 && (
                 <text className={`${o.valeur} ${o.surVert}`} x={c} y={base - 9} textAnchor="middle" data-montant="">{enK(v, etroit)}</text>
               )}
-              {b.versable !== null && (
+              {/* Le mois en cours n'a que ses dépenses : « −0,2 » le 15 passerait pour un mauvais mois. */}
+              {b.versable !== null && (parAn || b.mois !== m0 || b.versable > 0) && (
                 <text
-                  className={`${o.valeur} ${v > t ? o.valeurAmbre : b.futur || b.mois >= m0 ? o.valeurMuette : b.versable < 0 ? o.valeurRouge : ''}`}
+                  className={`${o.valeur} ${v > t ? o.valeurRouge : b.futur || b.mois >= m0 ? o.valeurMuette : b.versable < 0 ? o.valeurRouge : ''}`}
                   x={c} y={Math.min(y(t), y(v)) - 7} textAnchor="middle" data-montant=""
                 >
-                  {v > t ? `+${enK(v - t, etroit)}` : enK(b.versable, etroit)}
+                  {enK(b.versable, etroit)}
                 </text>
               )}
               <text className={estCourant(b.mois) ? `${o.texteAxe} ${o.texteCourant}` : o.texteAxe} x={c} y={h - 8} textAnchor="middle">{court(b.mois)}</text>
             </g>
           );
         })}
-        <line className={o.axe} x1={gauche} x2={l} y1={base} y2={base} />
+        <line className={o.axe} x1={0} x2={l} y1={base} y2={base} />
       </svg>
       {/* Un mois vécu s'ouvre, le mois en cours compris ; un mois à venir n'a
           rien à trancher. Un mois qui s'abstient sur son taux s'ouvre aussi :
           ses versements, eux, sont réels. */}
       {!parAn && (
-        <div className={o.colonnes} style={{ left: gauche, gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>
+        <div className={o.colonnes} style={{ left: 0, gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>
           {barres.map((b, i) => (b.mois > m0 ? null : (
             <button key={b.mois} type="button" style={{ gridColumn: i + 1 }} aria-haspopup="dialog" onClick={() => onMois(b.mois)}>
               <span className={st.horsEcran}><Montant>{dit(b)}</Montant> — voir le détail</span>

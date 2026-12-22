@@ -424,7 +424,6 @@ chiffre faux.
 |---|---|---|
 | Dossier de déclaration de TVA | 🟢 | Porte les achats autoliquidés du trimestre, par provenance ; son solde retombe sur la provision |
 
-
 ## Lot 16 (11/11) — ce qui change dans les fonctions
 
 | Fonction | Verdict | Détail |
@@ -512,7 +511,6 @@ chiffre faux.
 | Acomptes de TVA du régime simplifié (juillet, décembre) | 🟢 nouveau (lot 67) | L'ancienne n'en avait pas. Dus dès 1 000 € de TVA l'an passé (CGI 287, 3), montant ≈ 55 % / 40 % ; présents même quand l'année du passage à la TVA ne se calcule pas, montant ◇ — la CA12 de cette année s'abstient en nommant les encaissements sans TVA |
 | Première année BNC, puis l'automne suivant | 🟢 nouveau | Aucun acompte la première année ; à l'automne suivant, solde de N-1 et acomptes de N les mêmes mois, chacun sur son exercice — test d'intégration de bout en bout |
 | Solde estimé de l'an passé dans la frise | 🟢 nouveau | Aux dates officielles, tant que l'avis manque |
-
 
 ## Lot 28 (13/11) — déclaration datée, opération ignorée (schéma 21)
 
@@ -827,7 +825,6 @@ clic, et le PDF lit le **même modèle** que l'aperçu.
 | Le téléchargement HTML autonome du CRA | 🚫 retiré | Il ne s'ouvrait proprement que dans un navigateur ; le PDF le remplace. « Imprimer » reste |
 | Le PDF de la facture | 🟢 inchangé | La facture garde « Imprimer → Enregistrer en PDF » et son téléchargement HTML (`downloadInvoiceAsHTML` plus haut) : hors de ce lot, la « facture en PDF » est rangée dans la liste de sortie |
 
-
 ## 27/11 — Les factures tenues dans un autre logiciel (demandé le 22/11)
 
 « Avoir le choix de générer la facture ou de juste suivre les factures et
@@ -846,7 +843,6 @@ lot.
 | Ouvrir la pièce d'une facture | 🆕 | N'existait nulle part : la pièce se déposait et se vérifiait, ne se lisait pas. Nouvel onglet, adresse locale révoquée à sa fermeture, type forcé à ceux du dépôt (une pièce `text/html` ne s'ouvre pas) |
 | Numérotation continue au livre | 🟢 (lot 41, 5/12) | Une seule suite et un seul analyseur (`numerotation.ts`) pour le numéro suivant et pour les trous. La forme se déduit de la facture la plus récente — préfixe et largeur gardés —, **y compris celle d'un autre logiciel** (décision du propriétaire, 5/12 : « la suite de Tiime ») ; `refuse` si la **dernière** facture de la suite ne se lit pas (FREEL ne retombe pas en silence sur une suite plus ancienne). En mode « autre logiciel », « Rédiger quand même » et un brouillon rouvert annoncent le numéro pris et le risque de doublon. Compteur continu d'une année sur l'autre, sauf remise à 1 constatée dans le livre. Une facture dont FREEL garde les lignes ne se corrige plus, même dans la forme reprise. `invoiceGlobalCounter` et `repairInvoiceNumbers` non portés (le second renumérote des factures émises) |
 
-
 ## 28/11 — Le planning : fériés lisibles, saisie au pinceau (demandés le 22/11)
 
 « Faire apparaître les jours fériés sur le calendrier » ; « je dois
@@ -863,7 +859,6 @@ glisse sur les jours.
 | Annuler une saisie du planning | 🆕 | N'existait dans aucune des deux versions. Chaque geste (clic, glissé, raccourci, ou enregistrement de l'éditeur) s'annule d'un seul « Annuler » ou par Ctrl+Z ; seules les journées qui portent encore ce que le geste a posé sont rétablies |
 | Une seule écriture par geste | 🟢 | L'éditeur écrivait une fois par mission touchée puis une fois pour le congé ; il passe désormais par la même règle que le pinceau (`state/pinceau`), en une écriture. `poserAjustement` est retiré |
 | Le lieu de la moitié rendue | 🟢 | Corrigé : attribuer le matin à un client en télétravail requalifiait l'après-midi du client qui le rendait, sur site, en télétravail |
-
 
 ## 28/11 — Les factures d'un autre logiciel : une ligne par mois et par mission
 
@@ -884,7 +879,6 @@ mais dérivé du planning et sans rien stocker pour la ligne.
 | Corriger une facture recopiée | 🆕 | N'existait dans aucune des deux versions : numéro, date d'émission, échéance, payeur, mois. Refusé pour une facture de la suite de FREEL, un avoir, une facture annulée, ou si elle viendrait couvrir une ligne qu'une autre couvre déjà. Historique gardé depuis le lot 71 (schéma 37, `Recette.corrections`) : le volet dit « Corrigée le … — était : … » |
 | Les factures qu'aucune mission ne reconnaît | 🆕 | « Sans mission », sous la liste : jamais tues |
 | Rattacher une facture au mois qu'elle couvre (27/11) | 🟢 | Inchangé, déplacé sur la ligne « À émettre » ; n'est plus proposé pour une reprise dont le numéro dit déjà le mois |
-
 
 ## 29/11 — Les factures d'un autre logiciel : l'écart avec le planning
 
@@ -940,7 +934,6 @@ non payé, déclaré ou non.
 | Le dû, la Trésorerie | 🟢 inchangé | L'appel en cours y reste jusqu'au paiement noté |
 | Calendrier `.ics` | 🟢 | Le jour du prélèvement en cours y reste |
 | Accord avec « Échéances reçues » (`obligations.accord.test.ts`) | ⚠️ seconde différence voulue | L'appel d'une déclaration faite : « en cours » avant sa date, « à pointer » après, là où la carte disait « À payer », « En retard » |
-
 
 ## 4/12 — Lot 52 : le Pilote en quatre réponses
 
@@ -1075,7 +1068,6 @@ Fonction nouvelle : l'ancienne application ne disait pas à un micro-BNC ce que 
 | Seuils de TVA franchis | 🔄 | Une phrase datée au lieu d'un anneau ou d'une jauge au-delà de 100 % |
 | Simulateur d'impôt sur le revenu | 🔄 | Calculé dans le foyer saisi, comme le comparateur et la provision ; l'ancienne version comptait une part |
 
-
 ## 19/12 — Lot 74 : le Pilote par questions
 
 | Fonction | État | Note |
@@ -1106,7 +1098,6 @@ Fonction nouvelle : l'ancienne application ne disait pas à un micro-BNC ce que 
 | Vocabulaire | ✅ | Trésorerie de sécurité, carnet de commandes, TVA due, CFP ; « Tu peux te verser » gardé (« prélèvement » refusé) — `docs/GLOSSAIRE.md` |
 | Rien de retiré | ✅ | Aucune fonction ne part : des mots, un ordre, un nombre de plus (l'avant-impôt) |
 
-
 ## 21/12 — Lot 78 : un chiffre, une règle
 
 | Fonction | État | Note |
@@ -1116,14 +1107,12 @@ Fonction nouvelle : l'ancienne application ne disait pas à un micro-BNC ce que 
 | Rien de retiré | ✅ | Aucune fonction ne part : des règles alignées, des libellés qui nomment leur période |
 | Bénéfice en tête (décision 39) | ✅ | L'après-impôt en tête, comme la maquette `analyse.html`, l'avant-impôt dessous ; le rapport PDF garde l'ordre du calcul, le gras passe à l'après-impôt |
 
-
 ## 21/12 — Lot 79 : le flux du mois
 
 | Fonction | État | Note |
 |---|---|---|
 | Ce qui est à payer ce mois-ci | ✅ | La tête de la colonne ne compte plus le dû entier ; le reste se lit « à payer plus tard », le geste de pointage d'une échéance est inchangé |
 | Rien de retiré | ✅ | Aucune fonction ne part : un total borné au mois, une note, une légende |
-
 
 ## 21/12 — Lot 80 : la liste de fin d'année
 
@@ -1233,6 +1222,33 @@ Fonction nouvelle : l'ancienne application ne disait pas à un micro-BNC ce que 
 | Prévu et payé par charge, sur l'année | 🟢 nouveau | Rattaché à l'année des encaissements ; ce qui a été payé pour l'année d'avant est dit derrière le « i » |
 | Contrôle des paiements | 🟢 nouveau | Retard, écart avec le calcul, débit à confirmer, avis manquant ; chacun mène à Obligations ou au relevé |
 
+## 22/12 — Lot 92 : l'Analyse refaite
+
+| Fonction | État | Note |
+|---|---|---|
+| Prévu en face de l'encaissé, et d'où vient l'écart | 🟢 nouveau | Le rythme des missions moins les congés de l'année, payé au délai de chaque client ; chaque cause mène au planning ou aux factures |
+| Régler ses jours de congés par an | 🔄 | Toujours dans Réglages › Activité, et maintenant sous le graphe : un seul nombre pour les deux |
+| Factures à encaisser, par ancienneté | 🟢 gardé | La planche la retirait comme redite de Factures ; vérifié avant la PR, aucun autre écran ne range ce dû par ancienneté du retard |
+| Payé et points à vérifier de l'année, au trimestre et au mois | 🟢 gardé | Au pied de la liste ; le détail par part se lit sur l'année |
+| Flux d'un mois passé | 🔄 | Sous le graphe des entrées et sorties, au toucher d'un mois |
+
+## 22/12 — Lot 93 : Obligations en trois vues
+
+Vérifié fonction par fonction avant de coder, à la demande du propriétaire.
+
+| Fonction | État | Note |
+|---|---|---|
+| Déclarer, payer, corriger, supprimer, repasser à payer, annuler, dire non concerné, régler l'ancien | 🟢 gardé | Tous dans le dossier, repris un à un par `Obligations.gestes.test.tsx` |
+| Calendrier d'une année | 🔄 | La roadmap ; les années restent au choix |
+| Dossier d'une démarche faite, et chaque acompte d'impôt | 🟢 remis | La planche réunissait les acomptes sans les ouvrir ; chaque forme ouvre le sien, l'adresse directe marche |
+| Paiement URSSAF sans période ; livre des recettes à compléter | 🟢 remis | En lignes d'« À faire » |
+| Paiement attendu, à pointer | 🟢 remis | « À suivre », sous ce qui est à faire |
+| « Aucune échéance saisie » et « Saisir une échéance » | 🟢 remis | — |
+| Montant au centime | 🟢 remis | Liste et dossier ; la roadmap arrondit à l'euro |
+| État et date de chaque pièce ; « Une autre pièce » | 🟢 remis | À jour, à renouveler, expirée, provisoire, valable jusqu'au |
+| Fichier de calendrier | 🟢 gardé | « Mettre dans mon agenda », sur la roadmap |
+| Livre des recettes, TVA, DES | 🟢 gardé | « Documents », mêmes adresses |
+
 ## 22/12 — Lot 94 : Simulateurs, un à la fois
 
 Relevé fait avant de coder, à la demande du propriétaire (« pas de perte de fonction »).
@@ -1263,3 +1279,14 @@ Comparée champ par champ à l'onglet d'avant, avant d'être codée.
 | En attente ; alerte au-delà du délai habituel | 🟢 | « En attente de paiement », facture par facture ; l'alerte reste, à côté du retard sur l'échéance |
 | Client présent sur des factures mais sans fiche | 🟢 | Dans la liste, avec « Créer sa fiche », son nom repris |
 | Relancer, créer une facture à son nom, voir ses missions | 🆕 | Sur la fiche |
+
+## 22/12 — Lot 100 : les fonctions clés, éprouvées de bout en bout
+
+| Fonction | État | Preuve (`scripts/verifier-fonctions-cles.mjs`) |
+|---|---|---|
+| Importer l'export du compte | ✅ | Trois lignes nouvelles entrent, celle déjà connue ne double pas |
+| Donner son avis sur une ligne incertaine | ✅ | URSSAF déclarée et payée, facture encaissée, versement à soi, CFE payée, chacune à la date de la ligne |
+| Le paiement quitte les provisions | ✅ | URSSAF 7 926 → 3 793 €, CFE 214 → 0 €, solde 34 695 → 31 043 € |
+| Les alertes suivent | ✅ | Le retard URSSAF disparaît du Pilote et d'Obligations ; les factures sans TVA restent signalées |
+| Encaisser une facture, télécharger le compte rendu | ✅ | Fait dans le navigateur |
+| Synchroniser deux appareils | ✅ | Le téléphone retrouve les mêmes faits, champ par champ, sur un serveur factice |

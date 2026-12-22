@@ -25,15 +25,13 @@ import { ConfirmationSurPlace } from '../components/ConfirmationSurPlace';
 import { FormulaireDeclarationUrssaf } from '../components/DeclarationUrssaf';
 import { FormulairePaiement } from '../components/FormulairePaiement';
 import { Montant } from '../components/Montant';
-import { Statut } from '../components/Statut';
 import { useToast } from '../components/Toasts';
-import { dateCourte, eur, eurExact, pct } from '../format';
+import { auCentime, dateCourte, eur, pct } from '../format';
 import {
-  avanceLisible, etapeQuiAttend, etatDeLigne, jourMois, jourMoisCourt, jourSitue, moisLongDe, nomCourt, pastilleDe,
-  phraseDuPrelevement
+  avanceLisible, etapeQuiAttend, jourMois, jourMoisCourt, jourSitue, moisLongDe, motsDEtat, nomCourt, phraseDuPrelevement
 } from './Obligations.lecture';
 import type { ChampsEcheance } from './Obligations.saisie';
-import { signeAffiche } from './Obligations.signe';
+import { Mots } from './Obligations.liste';
 import { EditeurPiece } from './Obligations.piece';
 import { Info } from '../components/Info';
 import styles from './Obligations.module.css';
@@ -50,8 +48,8 @@ import t from './Argent.tva.module.css';
  * ─────────────────────────────────────────────────────────────────────────
  *
  * Le nom et l'état, le montant en grand, ce qu'il faut en savoir, le geste
- * (planche `obligations-a-faire`). L'URSSAF à déclarer a trois pas, parce que
- * le geste en a trois : recopier, vérifier, noter. L'ancien dossier disait les
+ * (planche `obligations-trois-vues`). L'URSSAF à déclarer a deux pas, parce que
+ * le geste en a deux : recopier là-bas, noter ici. L'ancien dossier disait les
  * mêmes chiffres sans dire dans quel ordre s'en servir.
  *
  * ─────────────────────────────────────────────────────────────────────────
@@ -74,30 +72,44 @@ export interface ProprietesDossier {
   /** Ouvre un registre par-dessus l'écran. */
   /** La période, pour la TVA : le panneau des lignes s'ouvre sur celle de l'obligation. */
   readonly onRegistre: (r: 'livre' | 'tva' | 'des', periode?: PeriodeTva) => void;
-  /** Dans le volet du téléphone, le titre du dialogue nomme déjà le dossier. */
-  readonly enPanneau?: boolean;
+  /**
+   * Où il s'affiche. `liste` : à côté de sa ligne, qui porte déjà le nom,
+   * l'état et le montant. `volet` : sous une poignée, sans titre visible.
+   * `panneau` : le dialogue écrit le nom. `seul` : ouvert par son adresse, sans
+   * ligne dans la liste — tout est à dire.
+   */
+  readonly cadre: 'liste' | 'volet' | 'panneau' | 'seul';
 }
 
 export function Dossier(p: ProprietesDossier) {
   const o = p.obligation;
-  const pastille = pastilleDe(o, p.aujourdhui);
+  const nom = nomCourt(o, p.aujourdhui);
+  const enTete = p.cadre !== 'liste';
   return (
-    <div className={p.enPanneau === true ? `${styles.dossier} ${styles.enVolet}` : styles.dossier}>
-      <div className={styles.entete}>
-        {/* Dans le volet du téléphone, le titre du dialogue le nomme déjà
-            pour qui l'écoute ; on l'écrit pour qui le lit, sans le répéter. */}
-        {p.enPanneau === true
-          ? <p className={styles.titrePanneau} aria-hidden="true">{nomCourt(o, p.aujourdhui)}</p>
-          : <h2 className={styles.titreCarte}>{nomCourt(o, p.aujourdhui)}</h2>}
-        <Statut libelle={pastille.libelle} ton={pastille.ton} signe={signeAffiche(pastille)} />
-      </div>
+    <div className={p.cadre === 'volet' ? `${styles.dossier} ${styles.enVolet}` : styles.dossier}>
+      {(p.cadre === 'liste' || p.cadre === 'seul') && <h2 className={enTete ? styles.titrePanneau : styles.horsEcran}>{nom}</h2>}
+      {/* Le titre du dialogue le nomme pour qui l'écoute ; on l'écrit pour qui le lit. */}
+      {p.cadre === 'volet' && <p className={styles.titrePanneau} aria-hidden="true">{nom}</p>}
+      {enTete && <p className={styles.motsDeTete}><Mots mots={motsDEtat(o, p.aujourdhui)} /></p>}
       <DebitQuiRessemble {...p} />
       {etapeQuiAttend(o)?.etat === 'non_suivi' && o.declaration?.etat === 'non_suivi' && (
         <p className={g.aide}>FREEL ne suivait pas encore cette démarche à cette date. L’as-tu faite&nbsp;?</p>
       )}
+      {enTete && <GrosDuDossier o={o} />}
       <Corps {...p} />
     </div>
   );
+}
+
+/**
+ * Le montant en grand, là où aucune ligne ne le porte déjà — sauf quand le
+ * corps le donne à recopier (Europe, revenus) ou l'a dans son champ (une
+ * période URSSAF à déclarer).
+ */
+function GrosDuDossier({ o }: { readonly o: Obligation }) {
+  const dansLeCorps = o.dossier === 'des' || o.dossier === 'revenus'
+    || (/^urssaf-/u.test(o.id) && o.declaration !== undefined && !['fait', 'a_venir'].includes(o.declaration.etat));
+  return dansLeCorps ? null : <Gros montant={o.montant} />;
 }
 
 function Corps(p: ProprietesDossier) {
@@ -121,27 +133,17 @@ function Corps(p: ProprietesDossier) {
    ───────────────────────────────────────────────────────────────────────── */
 
 /**
- * « Limite le 16 juillet », et derrière le « i » d'où vient une date calculée ; le
- * motif quand le jour manque. Fait, il n'y a plus de limite à tenir.
+ * Ce que la limite a de plus à dire que la ligne : d'où vient une date
+ * calculée, ou pourquoi le jour manque. La date elle-même est dans l'état.
  */
-function Limite({ o, aujourdhui }: { readonly o: Obligation; readonly aujourdhui: DateISO }) {
+function Limite({ o }: { readonly o: Obligation }) {
   const e = etapeQuiAttend(o);
-  if (e === null) return <p className={g.aide}>{enPhrase(etatDeLigne(o, aujourdhui).quand)}.</p>;
+  if (e === null || e.limite.statut === 'publie') return null;
   if (e.limite.statut === 'refuse') return <p className={g.aide}>{e.limite.motif}</p>;
-  // « Limite aujourd'hui » : la pastille l'a déjà dit.
-  if (e.limite.valeur === aujourdhui) return null;
-  return (
-    <p className={g.aide}>
-      {enPhrase(etatDeLigne(o, aujourdhui).quand)}.
-      {e.limite.statut === 'hypothese' && <Info libelle="D’où vient cette date">Date calculée&nbsp;: {e.limite.source}.</Info>}
-    </p>
-  );
+  return <p className={g.aide}>Date calculée.<Info libelle="D’où vient cette date">{e.limite.source}.</Info></p>;
 }
 
 const enPhrase = (t: string): string => t.charAt(0).toUpperCase() + t.slice(1);
-
-/** Au centime quand il y en a : « 214,00 € » n'apprend rien de plus que « 214 € ». */
-const auCentime = (n: number): string => (Number.isInteger(n) ? eur(n) : eurExact(n));
 
 /** Le montant du dossier, en grand et au centime : celui qu'on recopie ou qu'on compare au relevé. */
 function Gros({ montant }: { readonly montant: Resolution<Euros> | null }) {
@@ -445,7 +447,6 @@ function DossierUrssaf({ obligation: o, aujourdhui, onSaisir }: ProprietesDossie
     const avance = avanceLisible(o.declaration?.avance ?? null);
     return (
       <>
-        <Gros montant={o.montant} />
         <p className={g.aide}>
           {assiette === 0 ? 'Déclarée à zéro' : 'Déclarée'}
           {o.declaration?.faiteLe == null ? ', date non notée' : ` le ${jourSitue(o.declaration.faiteLe, aujourdhui)}`}
@@ -469,7 +470,6 @@ function DossierUrssaf({ obligation: o, aujourdhui, onSaisir }: ProprietesDossie
     })).filter((x) => x.total !== 0).sort((a, b) => b.total - a.total);
     return (
       <>
-        <Gros montant={o.montant} />
         <p className={g.aide}>
           {assiette === 0
             ? <>Rien d’encaissé {mois.length > 1 ? 'ce trimestre' : 'ce mois'} pour l’instant.</>
@@ -480,7 +480,6 @@ function DossierUrssaf({ obligation: o, aujourdhui, onSaisir }: ProprietesDossie
             {parMois.map((x) => <Chiffre key={x.m} libelle={enPhrase(moisLongDe(`${x.m}-01`))} montant={x.total} />)}
           </div>
         )}
-        <p className={g.aide}>À déclarer {etatDeLigne(o, aujourdhui).quand}.</p>
         <Appels saisies={o.saisies} onSaisir={onSaisir} />
       </>
     );
@@ -522,34 +521,28 @@ function DossierUrssaf({ obligation: o, aujourdhui, onSaisir }: ProprietesDossie
             )}
         </li>
         <li>
-          <p className={g.aide}>Vérifie ce qu’il te demande de payer</p>
-          {ventilation.statut === 'refuse'
-            ? <p className={g.refus}>À vérifier sur le site&nbsp;: un taux manque. {ventilation.motif}</p>
-            : (
-              <>
-                <span className={styles.valeur}><Montant>{auCentime(ventilation.valeur.total)}</Montant></span>
-                {assiette > 0 && (
-                  <details className={styles.detail}>
-                    <summary>Le calcul</summary>
-                    <div className={styles.chiffres}>
-                      {([
-                        ['Cotisations', `${pct(ventilation.valeur.cotisations / assiette)}${acre ? ' avec l’ACRE' : ''}`, ventilation.valeur.cotisations],
-                        ['Impôt sur le revenu', `versement libératoire, ${pct(ventilation.valeur.impot / assiette)}`, ventilation.valeur.impot],
-                        ['CFP', `formation professionnelle, ${pct(ventilation.valeur.cfp / assiette)}`, ventilation.valeur.cfp]
-                      ] as const).filter(([, , montant]) => montant > 0).sort((a, b) => b[2] - a[2])
-                        .map(([libelle, precision, montant]) => (
-                          <Chiffre key={libelle} libelle={libelle} precision={precision} montant={montant} exact />
-                        ))}
-                    </div>
-                  </details>
-                )}
-              </>
-            )}
-        </li>
-        <li>
-          <p className={g.aide}>Note-le ici, en une fois</p>
-          {/* Le geste unique : la déclaration ET l'appel qu'elle crée. */}
-          <FormulaireDeclarationUrssaf periode={periode} enPlace />
+          <p className={g.aide}>Note ce qu’il te demande de payer</p>
+          {/* Le geste unique : la déclaration ET l'appel qu'elle crée. Le montant
+              calculé est dans le champ : l'écrire aussi au-dessus le disait deux fois. */}
+          <FormulaireDeclarationUrssaf periode={periode} enPlace>
+            {ventilation.statut === 'refuse'
+              ? <p className={g.refus}>À vérifier sur le site&nbsp;: un taux manque. {ventilation.motif}</p>
+              : assiette > 0 && (
+                <details className={styles.detail}>
+                  <summary>D’où vient ce montant&nbsp;?</summary>
+                  <div className={styles.chiffres}>
+                    {([
+                      ['Cotisations', `${pct(ventilation.valeur.cotisations / assiette)}${acre ? ' avec l’ACRE' : ''}`, ventilation.valeur.cotisations],
+                      ['Impôt sur le revenu', `versement libératoire, ${pct(ventilation.valeur.impot / assiette)}`, ventilation.valeur.impot],
+                      ['CFP', `formation professionnelle, ${pct(ventilation.valeur.cfp / assiette)}`, ventilation.valeur.cfp]
+                    ] as const).filter(([, , montant]) => montant > 0).sort((a, b) => b[2] - a[2])
+                      .map(([libelle, precision, montant]) => (
+                        <Chiffre key={libelle} libelle={libelle} precision={precision} montant={montant} exact />
+                      ))}
+                  </div>
+                </details>
+              )}
+          </FormulaireDeclarationUrssaf>
         </li>
       </ol>
       <Appels saisies={o.saisies} onSaisir={onSaisir} />
@@ -615,11 +608,10 @@ function DeclareeUrssaf({ o, periode, aujourdhui }: { readonly o: Obligation; re
 }
 
 /** Une échéance saisie que rien de prévu ne porte : un appel de régularisation, la CFP. */
-function DossierSaisi({ obligation: o, aujourdhui, onSaisir }: ProprietesDossier) {
+function DossierSaisi({ obligation: o, onSaisir }: ProprietesDossier) {
   return (
     <>
-      <Gros montant={o.montant} />
-      <Limite o={o} aujourdhui={aujourdhui} />
+      <Limite o={o} />
       <Appels saisies={o.saisies} onSaisir={onSaisir} prelevement={o.nature === 'impot'} />
     </>
   );
@@ -662,11 +654,10 @@ function DossierTva({ obligation: o, aujourdhui, onSaisir, onRegistre }: Proprie
   const prelevement = phraseDuPrelevement(o);
   return (
     <>
-      <Gros montant={o.montant} />
       <p className={g.aide}>{o.detail}</p>
       {/* Déposée, la CA3 a donné l'ordre de télérèglement : la limite à
           respecter n'est plus la question, le jour du débit l'est. */}
-      {prelevement === null ? <Limite o={o} aujourdhui={aujourdhui} /> : <p className={g.aide}>{prelevement}.</p>}
+      {prelevement === null ? <Limite o={o} /> : <p className={g.aide}>{prelevement}.</p>}
       <Redevabilite faits={faits} />
       {/* Le nom qui manque, demandé là où il manque : une date tirée de
           l'enseigne (« Atelier … ») serait fausse une fois sur deux. */}
@@ -801,7 +792,7 @@ function DossierDes({ obligation: o, aujourdhui, onRegistre }: ProprietesDossier
         Prestations de {moisLongDe(`${o.periode}-01`)} {o.periode.slice(0, 4)} à des clients de l’Union, à
         déclarer aux douanes. {o.detail}
       </p>
-      <Limite o={o} aujourdhui={aujourdhui} />
+      <Limite o={o} />
       <button type="button" className={styles.lienVert} onClick={() => onRegistre('des')}>Les lignes à reporter</button>
       {d !== undefined && (
         <DeclarerLe
@@ -823,9 +814,8 @@ function DossierCfe({ obligation: o, aujourdhui, onSaisir }: ProprietesDossier) 
   const limite = o.paiement?.limite;
   return (
     <>
-      <Gros montant={o.montant} />
       {o.saisies.length > 0 ? <p className={g.aide}>Montant de ton avis.</p> : <p className={g.aide}>{o.detail}</p>}
-      <Limite o={o} aujourdhui={aujourdhui} />
+      <Limite o={o} />
       <EstimationCfe o={o} aujourdhui={aujourdhui} />
       {o.declaration !== undefined && (
         <DeclarerLe
@@ -897,15 +887,14 @@ function EstimationCfe({ o, aujourdhui }: { readonly o: Obligation; readonly auj
   );
 }
 
-function DossierImpot({ obligation: o, aujourdhui, onSaisir }: ProprietesDossier) {
+function DossierImpot({ obligation: o, onSaisir }: ProprietesDossier) {
   return (
     <>
-      <Gros montant={o.montant} />
       <p className={g.aide}>
         {o.saisies.length === 0 && `${o.detail} `}
         {o.paiement?.etat !== 'fait' && 'Prélevé tout seul : rien à faire, sinon le pointer quand il passe au relevé.'}
       </p>
-      <Limite o={o} aujourdhui={aujourdhui} />
+      <Limite o={o} />
       <Appels saisies={o.saisies} onSaisir={onSaisir} prelevement />
       {o.saisies.length === 0 && (
         <div className={g.actions}>
@@ -1010,7 +999,7 @@ function DossierFormalite({ obligation: o, aujourdhui }: ProprietesDossier) {
           ? 'Pour recevoir les factures électroniques de tes fournisseurs. Aucune sanction n’est prévue en 2026.'
           : o.detail}
       </p>
-      <Limite o={o} aujourdhui={aujourdhui} />
+      <Limite o={o} />
       <p className={g.champ}>
         <label className={g.libelle} htmlFor={`${id}-plateforme`}>Ma plateforme</label>
         <input id={`${id}-plateforme`} className={g.saisie} autoComplete="off" value={nom} onChange={(e) => setNom(e.target.value)} />

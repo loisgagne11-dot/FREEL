@@ -10,7 +10,7 @@ import {
 import type { Mois, Resolution } from '../../domain/types';
 import { Montant } from '../components/Montant';
 import { dateCourte, eur } from '../format';
-import {
+import { deMois,
   deMoisAMois, finDuMois, jourEtMoisLong, lireLeTaux, moisSeul, pourcent, surUneJournee, taux
 } from './Activite.analyse.lecture';
 import st from './Activite.analyse.module.css';
@@ -416,7 +416,7 @@ function DetailJournee() {
         </div>
       ))}
       <p className={st.indication}>
-        Au taux légal de {moisSeul(j.taux.mois)}&nbsp;: {lireLeTaux(j.taux)}.
+        Au taux légal {deMois(moisSeul(j.taux.mois))}&nbsp;: {lireLeTaux(j.taux)}.
         {j.tauxEnsuite !== null && <> Dès {moisSeul(j.tauxEnsuite.mois)}&nbsp;: {lireLeTaux(j.tauxEnsuite)}.</>}
         {' '}Les dépenses d’un mois ordinaire — <Montant>{eur(j.depenses)}</Montant> sur {j.journees.toLocaleString('fr-FR')}{' '}
         journées facturées, les douze derniers mois entiers — font <Montant>{eur(j.depensesParJour)}</Montant> par journée.
