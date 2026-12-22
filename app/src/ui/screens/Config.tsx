@@ -144,7 +144,7 @@ export function Config() {
     <>
       <Greet
         titre="Réglages"
-        sousTitre="Ton régime, tes barèmes, tes données. Chaque champ s’enregistre à la frappe."
+        aide="Ton régime, tes barèmes, tes données. Chaque champ s’enregistre à la frappe."
       />
 
       {/* Liste au-dessus du panneau sur téléphone, plutôt qu'une liste seule

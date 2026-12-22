@@ -54,7 +54,7 @@ describe('le poids des frais sur Achats', () => {
     const bande = screen.getByRole('region', { name: 'Poids de tes frais' });
     expect(bande.textContent).toContain('exercice 2026');
     expect(bande.textContent).toContain(`ne l’emporterait qu’au-delà de ${eur(r.valeur.fraisDEquilibre)}`);
-    expect(bande.textContent).toContain('pas à 34');
+    expect(bande.textContent).toMatch(/l’équilibre n’est donc pas à l’abattement de 34/);
     expect(screen.getByRole('link', { name: 'Comparer micro et réel →' }).getAttribute('href')).toBe('#/simulateurs');
   });
 
@@ -68,7 +68,7 @@ describe('le poids des frais sur Achats', () => {
     semer({ partsFiscales: null } as unknown as Partial<Faits>);
     render(<PoidsDesFrais />);
     const bande = screen.getByRole('region', { name: 'Poids de tes frais' });
-    expect(bande.textContent).toContain('L’équilibre avec le réel ne se calcule pas');
+    expect(bande.textContent).toContain('Équilibre avec le réel\u00a0: pas de calcul.');
     expect(bande.textContent).toMatch(/à compléter/i);
     expect(bande.textContent).not.toMatch(/équilibre\s*\d/); // pas de trait ni de montant d'équilibre
   });

@@ -5,6 +5,7 @@ import { foyerDe } from '../../state/selecteurs.pilote';
 import { champsDuFoyerManquants } from '../../domain/calculs/provisionImpotRevenu';
 import { type Euros, euros } from '../../domain/types';
 import { Champ } from '../components/Champ';
+import { AvecInfo } from '../components/Intitule';
 import styles from './Config.module.css';
 
 /**
@@ -54,17 +55,16 @@ export function Impot() {
 
   return (
     <div className={styles.carte}>
-      <h2 className={styles.titreCarte}>
-        Ton foyer fiscal, {annee}
+      <AvecInfo libelle="À quoi servent ces sept réponses" info={<>
+          Au barème, ces sept faits sont obligatoires&nbsp;: tant qu’un champ est vide, la provision d’impôt et
+          « Tu peux te verser » attendent. Zéro est une réponse&nbsp;; vide n’en est pas une. Sous le versement
+          libératoire, ils ne servent qu’au comparateur.
+        </>}>
+        <h2 className={styles.titreCarte}><span>Ton foyer fiscal, {annee}
         {auBareme
           ? manquants > 0 && <> · <span>◇ {manquants} à compléter</span></>
-          : <> · <span>facultatif, pour le comparateur</span></>}
-      </h2>
-      <p className={styles.aide}>
-        Au barème, ces sept faits sont obligatoires&nbsp;: tant qu’un champ est vide, la provision d’impôt et
-        « Tu peux te verser » attendent. Zéro est une réponse&nbsp;; vide n’en est pas une. Sous le versement
-        libératoire, ils ne servent qu’au comparateur.
-      </p>
+          : <> · <span>facultatif, pour le comparateur</span></>}</span></h2>
+      </AvecInfo>
 
       <h3 className={styles.sousTitreCarte}>Le foyer</h3>
       <div className={styles.formulaire}>

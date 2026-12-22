@@ -1863,3 +1863,8 @@ Relevé sur le jeu d'essai au 15/12.
 | Jours à travailler par mois | « 10,7 jours », sous « CA cible et TJM plancher » | **11 jours** : entiers, arrondis au-dessus | `joursNecessaires` |
 | TJM net, tout payé | Dans une table | 282 €, ou les bornes quand les missions diffèrent | `journeeFacturee` |
 | Encaissé cumulé, attendu compris | Absent | En courbe, le pointillé pour l'attendu | `realiseEtEncaisse` |
+
+## Lot 86 — Le texte derrière un « i » (22/12)
+
+Aucun nombre ne change, aucun ne passe derrière un « i » sans rester lisible
+ailleurs sur sa carte. Aucun calcul n'est touché.

@@ -234,6 +234,15 @@ décembre, la carte de la facture reçue est vide au jeu d'essai : les scènes d
 virement fait passer l'année au compte perso : le solde monte des acomptes que
 le relevé pro ne porte pas (`acomptesARattacher`).
 
+### Lot 86 — Le texte derrière un « i » (demande du propriétaire, 21/12)
+
+| Ligne | État |
+|---|---|
+| **Les explications de plus de 70 caractères passent derrière un « i »**, sur tous les écrans sauf le Pilote et l'Analyse (faite au lot 85) | ✅ testé |
+| **Une aide de champ trop longue se replie seule** (`Champ`) : la suivante n'aura pas à y penser | ✅ testé |
+| Laissés visibles : alertes, consignes à suivre, phrases faites de chiffres, CA12 case par case, documents imprimés | décidé |
+| Le Pilote | ◻ après sa planche (#436) |
+
 ### Lot 85 — L'Analyse en trois onglets (décision 42, #431)
 
 | Ligne | État |

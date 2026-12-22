@@ -60,18 +60,13 @@ export function CarteCra(
             Il n’est pas saisi : il découle du rythme de tes missions et des
             journées posées au planning. Corriger une journée là-bas le met à
             jour ici. Chaque client a le sien — un CRA se remet au client qui le
-            signe, et deux clients sur la même page exposeraient à l’un ce que
-            l’autre achète.
+            signe, et deux clients sur la même page exposeraient à l’un ce que l’autre achète. Par semaine, il dit les jours par client en
+            télétravail / sur site et les tâches accomplies, puis les totaux. Pas
+            de montants — c’est un suivi d’activité, la facture s’occupe des €.
           </Info>
         </h2>
 
-        <p className={styles.aide}>
-          Le CRA est une <strong>synthèse hebdomadaire</strong> reprise du
-          planning : par semaine, les jours par client en{' '}
-          <strong>télétravail / sur site</strong> et les tâches accomplies, puis
-          les totaux par client et le total du mois. Pas de montants — c’est un
-          suivi d’activité, la facture s’occupe des €.
-        </p>
+        <p className={styles.aide}>Une <strong>synthèse hebdomadaire</strong>, reprise du planning.</p>
 
         <button type="button" className={styles.action} onClick={onOuvrir}>
           Ouvrir le générateur de CRA

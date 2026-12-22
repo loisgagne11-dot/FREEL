@@ -88,7 +88,7 @@ export function Factures({ mois: moisChoisi, onMois }: ProprietesFactures = {}) 
     <>
       <Greet
         titre="Tes factures"
-        sousTitre="Ce qui est parti, ce qui reste à encaisser, et qui relancer."
+        aide="Ce qui est parti, ce qui reste à encaisser, et qui relancer."
         {...(section === 'clients' && faits.clients.length > 0 ? {
           actions: (
             <button type="button" className={styles.actionPrincipale}

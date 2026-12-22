@@ -132,7 +132,16 @@ chaque matin sans l'apprendre fatigue l'œil et cache les chiffres.
   seul : c'est `Info.tsx`, qui existe déjà.
 - Une alerte ne se cache jamais derrière un « i », et un total retombe juste sans
   avoir à l'ouvrir.
-- Les autres écrans y passent dans un lot à part, une fois la planche validée.
+- **Dans un formulaire ou une ligne de réglage, l'unité est le champ** : son
+  explication longue va derrière un « i » à droite de l'étiquette (`Champ`,
+  `Intitule`). Une aide de 70 caractères ou moins reste sous le champ.
+- Le « i » est à côté du titre, jamais dedans (`AvecInfo`) : dedans, il en change
+  le nom pour un lecteur d'écran ; dans une étiquette, son clic activerait le champ.
+- Le sous-titre qui explique un écran passe derrière le « i » de son titre
+  (`Greet`, `aide`).
+- Un document imprimé n'a rien à ouvrir : ses « i » s'effacent, leurs textes
+  s'impriment.
+- Appliqué partout au lot 86, sauf au Pilote, qui attend sa planche.
 
 ## Téléphone (décision 19)
 

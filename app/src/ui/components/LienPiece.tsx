@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { lirePieceEnLigne } from '../../domain/calculs/lienPiece';
+import { AvecInfo } from './Intitule';
 import styles from './LienPiece.module.css';
 
 /**
@@ -46,12 +47,13 @@ export function LienPiece(
 
   return (
     <section className={classeBloc ?? styles.bloc} aria-labelledby={`${id}-t`}>
-      <h3 id={`${id}-t`} className={classeTitre ?? styles.titre}>Lien vers la facture</h3>
-      <p className={styles.aide}>
-        Pour la retrouver là où tu la ranges (OneDrive, par exemple). C’est un
-        repère&nbsp;: il ne remplace pas la pièce conservée ici et ne justifie
-        aucune TVA.
-      </p>
+      <AvecInfo libelle="À quoi sert ce lien" info={<>
+          Pour la retrouver là où tu la ranges (OneDrive, par exemple). C’est un
+          repère&nbsp;: il ne remplace pas la pièce conservée ici et ne justifie
+          aucune TVA. Il part avec l’export de tes données.
+        </>}>
+        <h3 id={`${id}-t`} className={classeTitre ?? styles.titre}>Lien vers la facture</h3>
+      </AvecInfo>
       {/* Un lien « toute personne disposant du lien » ouvre le fichier sans
           compte : il est copié dans les faits, l'historique et l'export JSON,
           et qui obtient l'export obtient la facture. Le dire avant le collage,
@@ -59,8 +61,7 @@ export function LienPiece(
           ne se répète plus. */}
       {saisieOuverte && (
       <p className={styles.aide}>
-        Ce lien ouvre le fichier à qui le détient&nbsp;: il part avec
-        l’export de tes données. Préfère un partage réservé à ton compte.
+        Il ouvre le fichier à qui le détient&nbsp;: préfère un partage réservé.
       </p>
       )}
 

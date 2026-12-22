@@ -2267,3 +2267,10 @@ Notes pour le prochain contrôleur : la scène `tvaFixee` (et `declarerRefus`) t
 | Ce que tu te verses | Versable et versé en k€, le dépassement hachuré et chiffré ; entrées et sorties par nature, la balance en courbe et en chiffres | idem, et `mouvements.html`, 4 |
 | Tes journées | L'encaissé toujours, le réalisé d'un bouton, le cumul d'un autre ; cinq lignes à droite | idem |
 | Volet « CA du mois, prévu » | La carte repliable « gardée hors maquette » (lot 50) trouve sa place : le prévu en tête, le retenu en face | idem |
+
+## 22/12 — Lot 86, le texte derrière un « i »
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Factures, Trésorerie, Obligations, Achats, Simulateurs, Réglages, Synthèse, et Activité hors Analyse | L'explication de l'écran, de la carte ou du champ passe derrière un « i » ; chiffres, états, alertes et gestes restent | Règle « Le texte derrière un « i » » de `DIRECTION-VISUELLE.md`, demandée pour tous les écrans ; écart : un « i » par champ dans un formulaire |
+| Pilote | Rien : il attend sa planche (#436) | — |

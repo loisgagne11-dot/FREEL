@@ -26,7 +26,13 @@
   display: contents;
 }
 
-/* La cible atteignable fait 44 px, alors que le rond visible en fait 18 :
+/* Déplié, le texte passe SOUS la rangée qui porte le « i ». Une quinzaine de
+   titres sont en `flex` sans retour à la ligne : le texte s'y ouvrait à côté du
+   titre, dans une colonne de 170 px au téléphone. Réglé ici une fois, plutôt
+   que dans chaque feuille où la prochaine l'oublierait. */
+:has(> .enveloppe > .fige) { flex-wrap: wrap; }
+
+/* La cible atteignable fait 44 px, alors que le rond visible en fait 20 :
    on agrandit la zone sans grossir le dessin. */
 .bouton {
   display: inline-flex;
@@ -47,8 +53,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   border-radius: 100px;
   border: 1px solid var(--line-2);
   background: var(--tint-2);
@@ -92,6 +98,9 @@
 /* Déplié : dans le flux, sur toute la largeur disponible. Ne peut pas déborder
    latéralement, quelle que soit la position du « i » dans la mise en page. */
 .fige {
+  /* Un titre qui n'est pas en `flex` le laissait en ligne : son cadre se
+     dessinait par morceaux, un par ligne de texte. */
+  display: block;
   position: static;
   width: auto;
   height: auto;
@@ -103,6 +112,8 @@
   overflow: visible;
   clip: auto;
   white-space: normal;
+  /* Une source citée porte son adresse entière : 26 px hors de l'écran à 390. */
+  overflow-wrap: anywhere;
   border: 1px solid var(--line-2);
   border-radius: var(--r-sm);
   background: var(--panel-3);

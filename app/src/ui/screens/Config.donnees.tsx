@@ -19,6 +19,7 @@ import { RangeeArchive } from './Config.donnees.archive';
 import { RangeeArchiveAnnee } from './Config.donnees.archive.annee';
 import { RangeePiecesSansFait } from './Config.donnees.pieces';
 import { PanneauEffacerAppareil } from './EffacerAppareil';
+import { Info } from '../components/Info';
 import styles from './Config.module.css';
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -139,10 +140,12 @@ export function Donnees(
       <ul className={styles.rangees}>
         <li className={styles.rangee}>
           <div className={styles.rangeeTexte}>
-            <span className={styles.rangeeTitre}>Livre des recettes (CSV)</span>
-            <span className={styles.rangeeAide}>
-              Les encaissements de l’année, dans l’ordre du registre obligatoire —
-              à ouvrir dans un tableur ou à remettre à ton comptable.
+            <span className={styles.rangeeTitre}>
+              Livre des recettes (CSV)
+              <Info libelle="À quoi sert ce livre">
+                Les encaissements de l’année, dans l’ordre du registre obligatoire —
+                à ouvrir dans un tableur ou à remettre à ton comptable.
+              </Info>
             </span>
           </div>
           <div className={styles.rangeeAction}>
@@ -180,16 +183,20 @@ export function Donnees(
 
         <li className={styles.rangee}>
           <div className={styles.rangeeTexte}>
-            <span className={styles.rangeeTitre}>Sauvegarde des données (JSON)</span>
+            <span className={styles.rangeeTitre}>
+              Sauvegarde des données (JSON)
+              <Info libelle="Ce que contient cette sauvegarde">
+                Un fichier léger, réimportable à tout moment. Seule l’archive complète
+                emporte aussi les justificatifs.
+              </Info>
+            </span>
             <span className={styles.rangeeAide}>
               {compte(faits.recettes.length, 'recette')}, {compte(faits.depenses.length, 'dépense')},
               {' '}{compte(faits.missions.length, 'mission')}, {compte(faits.clients.length, 'client')} et
               {/* « Déclarations », et non plus « périodes déclarées » : depuis le
                   schéma 25, la liste porte aussi les DES déposées — trois DES
                   se comptaient en « trois périodes ». */}
-              {' '}{compte(faits.periodesDeclarees.length, 'déclaration')}&nbsp;:
-              un fichier léger, réimportable à tout moment. Les justificatifs n’y sont
-              pas&nbsp;: seule l’archive complète les emporte.
+              {' '}{compte(faits.periodesDeclarees.length, 'déclaration')}, sans les justificatifs.
             </span>
           </div>
           <div className={styles.rangeeAction}>
@@ -206,11 +213,13 @@ export function Donnees(
 
         <li className={styles.rangee}>
           <div className={styles.rangeeTexte}>
-            <span className={styles.rangeeTitre}>Restaurer une sauvegarde</span>
-            <span className={styles.rangeeAide}>
-              Une archive (ZIP) ou une sauvegarde (JSON) produite ici. Son contenu
-              te sera montré avant d’écraser quoi que ce soit.
+            <span className={styles.rangeeTitre}>
+              Restaurer une sauvegarde
+              <Info libelle="Comment se passe une restauration">
+                Choisis une archive (ZIP) ou une sauvegarde (JSON) produite ici.
+              </Info>
             </span>
+            <span className={styles.rangeeAide}>Son contenu t’est montré avant d’écraser quoi que ce soit.</span>
           </div>
           <div className={styles.rangeeAction}>
             {/* Le champ fichier natif parle la langue du navigateur (« Choose
@@ -246,11 +255,14 @@ export function Donnees(
             ne le rend pas moins destructeur. */}
         <li className={styles.rangee}>
           <div className={styles.rangeeTexte}>
-            <span className={styles.rangeeTitre}>Jeu de démonstration</span>
-            <span className={styles.rangeeAide}>
-              Des clients, des missions, des factures et des échéances manifestement
-              fictifs, pour voir l’application remplie. Ils remplacent tes données.
+            <span className={styles.rangeeTitre}>
+              Jeu de démonstration
+              <Info libelle="Ce que contient la démonstration">
+                Des clients, des missions, des factures et des échéances manifestement
+                fictifs, pour voir l’application remplie.
+              </Info>
             </span>
+            <span className={styles.rangeeAide}>Il remplace tes données.</span>
           </div>
           <div className={styles.rangeeAction}>
             <button
@@ -268,14 +280,21 @@ export function Donnees(
             disait, et « Repartir de zéro » pouvait passer pour un effacement. */}
         <li className={styles.rangee}>
           <div className={styles.rangeeTexte}>
-            <span className={styles.rangeeTitre}>Ce qui protège tes données</span>
+            <span className={styles.rangeeTitre}>
+              Ce qui protège tes données
+              <Info libelle="Où vivent tes données, et qui peut les lire">
+                Tes données et tes pièces sont enregistrées dans ce navigateur, sous
+                la clé <span className={styles.source}>{CLE_STOCKAGE}</span>. Ce qui les
+                protège, c’est le verrouillage de l’appareil (code, empreinte).
+                Relié à un compte, une copie de tes données — pas de tes pièces —
+                est aussi sur le serveur du projet&nbsp;: elle n’y est lisible que
+                par ton compte, mais elle n’est pas chiffrée de bout en bout.
+                Les données de l’ancienne version restent en place&nbsp;: seul
+                «&nbsp;Effacer cet appareil&nbsp;» les retire, avec tout le reste.
+              </Info>
+            </span>
             <span className={styles.rangeeAide}>
-              Tes données et tes pièces sont enregistrées dans ce navigateur,
-              sans chiffrement&nbsp;: qui ouvre cet appareil les lit. Ce qui les
-              protège, c’est le verrouillage de l’appareil (code, empreinte).
-              Relié à un compte, une copie de tes données — pas de tes pièces —
-              est aussi sur le serveur du projet&nbsp;: elle n’y est lisible que
-              par ton compte, mais elle n’est pas chiffrée de bout en bout.
+              Enregistrées sans chiffrement&nbsp;: qui ouvre cet appareil les lit.
             </span>
           </div>
         </li>
@@ -287,12 +306,14 @@ export function Donnees(
             qu'on avait, comme une restauration. */}
         <li className={`${styles.rangee} ${styles.rangeeDanger}`}>
           <div className={styles.rangeeTexte}>
-            <span className={styles.rangeeTitre}>Repartir de zéro</span>
-            <span className={styles.rangeeAide}>
-              Vide l’application dans ce navigateur. Ce que tu as maintenant est
-              mis de côté&nbsp;: «&nbsp;Revenir à l’état d’avant&nbsp;» le rétablit.
-              Un compte relié n’est pas touché, et les justificatifs restent conservés.
+            <span className={styles.rangeeTitre}>
+              Repartir de zéro
+              <Info libelle="Ce que vider touche, et ce qu’il laisse">
+                «&nbsp;Revenir à l’état d’avant&nbsp;» rétablit ce que tu avais. Un compte
+                relié n’est pas touché, et les justificatifs restent conservés.
+              </Info>
             </span>
+            <span className={styles.rangeeAide}>Vide l’application ; ce que tu as est mis de côté.</span>
           </div>
           <div className={styles.rangeeAction}>
             <button
@@ -307,12 +328,14 @@ export function Donnees(
         </li>
         <li className={`${styles.rangee} ${styles.rangeeDanger}`}>
           <div className={styles.rangeeTexte}>
-            <span className={styles.rangeeTitre}>Effacer cet appareil</span>
-            <span className={styles.rangeeAide}>
-              Avant de prêter, de revendre ou de quitter cet appareil&nbsp;: retire
-              de ce navigateur tout ce que Freel y garde, et te déconnecte. Ce qui
-              est sur un compte relié n’est pas touché.
+            <span className={styles.rangeeTitre}>
+              Effacer cet appareil
+              <Info libelle="Quand effacer cet appareil">
+                Avant de prêter, de revendre ou de quitter cet appareil. Ce qui est sur
+                un compte relié n’est pas touché.
+              </Info>
             </span>
+            <span className={styles.rangeeAide}>Retire tout ce que Freel garde ici, et te déconnecte.</span>
           </div>
           <div className={styles.rangeeAction}>
             <button
@@ -468,12 +491,6 @@ export function Donnees(
         </div>
       )}
 
-      <p className={styles.explication}>
-        Les faits vivent dans ce navigateur, sous la clé{' '}
-        <span className={styles.source}>{CLE_STOCKAGE}</span>. Les données de
-        l’ancienne version restent en place&nbsp;: seul «&nbsp;Effacer cet
-        appareil&nbsp;» les retire, avec tout le reste.
-      </p>
     </div>
   );
 }

@@ -353,7 +353,7 @@ describe('l’écart entre la facture et le planning', () => {
     const juillet = await ligne('Mission A — juillet 2026');
     await utilisateur.click(within(juillet).getByRole('button', { name: 'Corriger la facture' }));
     const volet = await screen.findByRole('dialog', { name: 'Corriger la facture' });
-    expect(await within(volet).findByText(/une facture réellement fausse se\s+corrige dans ton logiciel, par un avoir/)).toBeTruthy();
+    expect(await within(volet).findByText(/une facture réellement\s+fausse se corrige là-bas, par un avoir/)).toBeTruthy();
     expect(texte(within(volet).getByText(/Au planning de la ligne/))).toContain('22 j pour 11 000 €');
     expect(within(volet).getByText(/Pas de TVA : tu es en franchise en base/)).toBeTruthy();
     const champ = within(volet).getByLabelText('Montant HT');

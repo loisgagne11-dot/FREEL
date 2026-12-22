@@ -28,6 +28,7 @@ import type { RapportMigration } from '../../infra/migration';
 import { convertirBundle } from '../../infra/migration.legacy';
 import { estLeJeuDeDemonstration } from '../../domain/calculs/demonstration';
 import { Info } from '../components/Info';
+import { AvecInfo } from '../components/Intitule';
 import { Statut, type TonStatut } from '../components/Statut';
 import { ConfirmationSurPlace } from '../components/ConfirmationSurPlace';
 import { dateCourte } from '../format';
@@ -775,9 +776,7 @@ export function Relie(
                     Reprendre les données de l’ancienne application
                   </button>
                   <p className={styles.consequence}>
-                    Lit la table de <strong>l’ancienne version</strong> et la
-                    convertit. Elle n’est pas modifiée&nbsp;: l’ancienne
-                    application reste consultable, en lecture seule.
+                    Convertit la table de <strong>l’ancienne version</strong>, sans la modifier.
                   </p>
                 </li>
                 <li className={styles.operation}>
@@ -815,7 +814,17 @@ export function Relie(
             * PROUVE en relisant : un serveur sans règle de suppression
             * répond « succès » sans rien effacer.
             */}
-          <h4 className={styles.sousTitre}>Effacer mes données du compte</h4>
+          <AvecInfo libelle="Ce que ces gestes n’effacent pas" info={<>
+              Ton <strong>identifiant de connexion</strong> n’est pas supprimé
+              par ces gestes&nbsp;: il se supprime dans le tableau de bord du
+              projet Supabase (Authentication, puis Users). C’est le seul
+              endroit où la clé de service — celle qui permet tout — a sa
+              place&nbsp;; elle n’en a aucune dans une page servie à tous.
+              Les données de <strong>cet appareil</strong> s’effacent avec
+              «&nbsp;Se déconnecter et effacer cet appareil&nbsp;», plus haut.
+            </>}>
+        <h4 className={styles.sousTitre}>Effacer mes données du compte</h4>
+      </AvecInfo>
           <ul className={styles.operations}>
             <li className={styles.operation}>
               <ConfirmationSurPlace
@@ -859,15 +868,7 @@ export function Relie(
               {effacement.texte}
             </p>
           )}
-          <p className={styles.explication}>
-            Ton <strong>identifiant de connexion</strong> n’est pas supprimé
-            par ces gestes&nbsp;: il se supprime dans le tableau de bord du
-            projet Supabase (Authentication, puis Users). C’est le seul
-            endroit où la clé de service — celle qui permet tout — a sa
-            place&nbsp;; elle n’en a aucune dans une page servie à tous.
-            Les données de <strong>cet appareil</strong> s’effacent avec
-            «&nbsp;Se déconnecter et effacer cet appareil&nbsp;», plus haut.
-          </p>
+          <p className={styles.explication}>Ton identifiant de connexion n’est pas supprimé.</p>
         </section>
       )}
     </div>

@@ -12,6 +12,7 @@ import { dateLongue, eur, formaterJours, moisTexte } from '../format';
 import { useRoute } from '../useRoute';
 import { centaine } from './Activite.analyse.lecture';
 import { imprimerEnCalme } from './Synthese.impression';
+import { AvecInfo } from '../components/Intitule';
 import st from './Synthese.module.css';
 
 /* La version banque (lot 72) : un morceau à part, chargé à l'adresse
@@ -56,6 +57,7 @@ function SynthesePourToi() {
       <Greet
         titre={`Synthèse ${s.annee}`}
         sousTitre={<SousTitre s={s} />}
+        aide="Les chiffres d’affaires sont tes encaissements hors taxes : la base que tu déclares à l’URSSAF."
         actions={(
           <div className={st.actions}>
             {/* La page que l'on tend au banquier, à côté de celle-ci : mêmes
@@ -115,7 +117,7 @@ function Estime() {
 function SousTitre({ s }: { readonly s: ModeleSynthese }) {
   return (
     <>
-      Au {jourEtMois(s.aujourdhui)} · chiffre d’affaires hors taxes, encaissé — la base que tu déclares
+      Au {jourEtMois(s.aujourdhui)} · encaissé, hors taxes
       {s.premierMois !== null && s.moisDActivite < 24 && (
         <> · activité depuis {nomDuMois(s.premierMois)} {s.premierMois.slice(0, 4)}&nbsp;: {s.moisDActivite} mois, moins de deux ans</>
       )}
@@ -123,10 +125,17 @@ function SousTitre({ s }: { readonly s: ModeleSynthese }) {
   );
 }
 
-function Carte({ titre, children, classe }: { readonly titre: ReactNode; readonly children: ReactNode; readonly classe?: string | undefined }) {
+function Carte({ titre, aide, children, classe }: {
+  readonly titre: ReactNode;
+  /** Ce que la carte compte, derrière le « i » de son titre. */
+  readonly aide?: ReactNode;
+  readonly children: ReactNode; readonly classe?: string | undefined;
+}) {
   return (
     <section className={`${st.carte} ${classe ?? ''}`}>
-      <h2 className={st.titreCarte}>{titre}</h2>
+      {aide === undefined
+        ? <h2 className={st.titreCarte}>{titre}</h2>
+        : <AvecInfo libelle="Comment lire cette carte" info={aide}><h2 className={st.titreCarte}>{titre}</h2></AvecInfo>}
       {children}
     </section>
   );
@@ -267,8 +276,8 @@ function CarteCaParMois({ s }: { readonly s: ModeleSynthese }) {
   const plus = Math.max(1, ...s.caParMois.map((m) => m.encaisse + m.attendu));
   const attendu = s.caParMois.reduce((t, m) => t + m.attendu, 0);
   return (
-    <Carte titre="Ton chiffre d’affaires, mois par mois">
-      <p className={st.note}>Encaissé hors taxes&nbsp;; hachuré, l’attendu&nbsp;: factures envoyées et planning signé.</p>
+    <Carte titre="Ton chiffre d’affaires, mois par mois" aide="Encaissé hors taxes ; hachuré, l’attendu : factures envoyées et planning signé.">
+      <p className={st.note}>Hachuré&nbsp;: attendu.</p>
       <div className={st.barres} role="img" aria-label="Chiffre d’affaires de l’année, mois par mois : encaissé, puis attendu">
         {s.caParMois.map((m) => (
           <div key={m.mois} className={st.colonne}>
@@ -302,8 +311,7 @@ function CarteCumul({ s }: { readonly s: ModeleSynthese }) {
   const plus = Math.max(1, total(cetteAnnee), total(s.anPasseParMois));
   const c = s.comparaison;
   return (
-    <Carte titre="Cumulé, cette année et l’an passé">
-      <p className={st.note}>À la même date, encaissé hors taxes. Douze mois d’activité au moins pour comparer.</p>
+    <Carte titre="Cumulé, cette année et l’an passé" aide="À la même date, encaissé hors taxes. Douze mois d’activité au moins pour comparer.">
       <svg className={st.courbe} viewBox="0 0 300 120" preserveAspectRatio="none" aria-hidden="true">
         {s.anPasseParMois.length > 0 && <polyline className={st.courbePassee} points={points(s.anPasseParMois, plus)} />}
         <polyline className={st.courbeCourante} points={points(cetteAnnee, plus)} />
@@ -337,7 +345,7 @@ function CarteClients({ s }: { readonly s: ModeleSynthese }) {
   const premier = s.clients[0];
   const trois = s.clients.slice(0, 3).reduce((t, c) => t + c.part, 0);
   return (
-    <Carte titre="Tes clients">
+    <Carte titre="Tes clients" aide="Au-delà de 50 % pour un client, un banquier pose la question de la dépendance.">
       {premier === undefined ? <Motif>Aucun encaissement cette année.</Motif> : (
         <>
           <div className={st.repartition}>
@@ -348,7 +356,6 @@ function CarteClients({ s }: { readonly s: ModeleSynthese }) {
           </div>
           <div className={st.li}><span>Premier client</span><b>{pct(premier.part)}</b></div>
           <div className={st.li}><span>Trois premiers</span><b>{pct(trois)}</b></div>
-          <p className={st.note}>Au-delà de 50&nbsp;% pour un client, un banquier pose la question de la dépendance.</p>
         </>
       )}
     </Carte>
@@ -516,11 +523,13 @@ function CarteDeuxAns({ s }: { readonly s: ModeleSynthese }) {
   const moyenne = s.moyenneReelle;
   const unEstime = lus.some((m) => m.estime);
   return (
-    <Carte titre="Sur deux ans — ce que ton activité te dégage" classe={st.large}>
-      <p className={st.note}>
-        Chaque période, son chiffre d’affaires, son bénéfice avant puis après impôt sur le revenu, et ce que
-        l’après-impôt fait par mois — sur des mois entiers. Le réel d’abord, le prévu ensuite, toujours dit comme tel.
-      </p>
+    <Carte titre="Sur deux ans — ce que ton activité te dégage" classe={st.large} aide={<>
+      Chaque période, son chiffre d’affaires, son bénéfice avant puis après impôt sur le revenu, et ce que
+      l’après-impôt fait par mois — sur des mois entiers. Le réel d’abord, le prévu ensuite, toujours dit comme
+      tel&nbsp;; les mois à venir ne sont pas dessinés.
+      {s.tauxHcsf.statut !== 'refuse' && <> Repère pour un crédit immobilier personnel&nbsp;: {pct(s.tauxHcsf.valeur)} des revenus nets avant impôt du foyer, toutes
+        mensualités et assurance comprises (HCSF). La banque retient tes avis d’imposition.</>}
+    </>}>
       <div className={st.defile}>
         <table className={st.table}>
           {/* Décision 38 : les deux bénéfices côte à côte, l'avant-impôt d'abord —
@@ -551,7 +560,7 @@ function CarteDeuxAns({ s }: { readonly s: ModeleSynthese }) {
             </div>
           )}
           {moyenne.statut !== 'refuse' && (
-            <p className={st.note}>Pointillé&nbsp;: la moyenne des mois réels, <Montant>{eur(moyenne.valeur.parMois)}</Montant>. Les mois à venir ne sont pas dessinés.</p>
+            <p className={st.note}>Pointillé&nbsp;: la moyenne des mois réels, <Montant>{eur(moyenne.valeur.parMois)}</Montant>.</p>
           )}
         </div>
         <div>
@@ -569,7 +578,6 @@ function CarteDeuxAns({ s }: { readonly s: ModeleSynthese }) {
           <RepereHcsf s={s} />
         </div>
       </div>
-      <p className={st.note}>Les chiffres d’affaires sont tes encaissements hors taxes&nbsp;: la base que tu déclares à l’URSSAF.</p>
     </Carte>
   );
 }
@@ -587,13 +595,9 @@ function RepereHcsf({ s }: { readonly s: ModeleSynthese }) {
           <b>≈&nbsp;<Montant>{eur(h.valeur.mensualite)}</Montant></b>
         </div>
       )}
-      <p className={st.note}>
-        Repère pour un crédit immobilier personnel&nbsp;: {taux} des revenus nets avant impôt du foyer, toutes
-        mensualités et assurance comprises (HCSF). La banque retient tes avis d’imposition.
-      </p>
       {h.statut !== 'refuse' && (
         <p className={st.note}>
-          Calculé sur ton activité seule, avant impôt sur le revenu&nbsp;: <Montant>{eur(h.valeur.revenuAvantImpot)}</Montant> par mois.
+          Sur ton activité seule, avant impôt&nbsp;: <Montant>{eur(h.valeur.revenuAvantImpot)}</Montant> par mois.
         </p>
       )}
     </>

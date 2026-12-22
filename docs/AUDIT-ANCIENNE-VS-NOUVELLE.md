@@ -1176,3 +1176,9 @@ Fonction nouvelle : l'ancienne application ne disait pas à un micro-BNC ce que 
 | Entrées et sorties par nature, balance par mois ou cumulée | 🟢 nouveau | L'ancienne montrait un solde, sans dire de quoi le mois était fait |
 | Le versable d'un mois, impôt compris | 🟢 corrigé | L'ancienne capacité s'arrêtait avant l'impôt |
 | Encaissé et réalisé en cumul | 🟢 nouveau | Avec l'attendu en pointillé : remplace la courbe « prévu et encaissé » de `mouvements.html`, 5, dont la ligne est retirée (propriétaire, 22/12) |
+
+## 22/12 — Lot 86 : le texte derrière un « i »
+
+| Fonction | État | Note |
+|---|---|---|
+| Explications des écrans | 🟢 gardé | Aucune retirée : au clic, au clavier, et lues par un lecteur d'écran. À l'impression de la Synthèse, elles s'écrivent en clair |

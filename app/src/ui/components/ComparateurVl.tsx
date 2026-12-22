@@ -5,6 +5,7 @@ import { comparerRegimes } from '../../domain/calculs/comparateurVl';
 import { optionVlOuverte, plafondRfrVersementLiberatoire } from '../../domain/bareme/plafondVl';
 import { euros, mois as moisDe } from '../../domain/types';
 import { Info } from './Info';
+import { Intitule } from './Intitule';
 import { Montant } from './Montant';
 import { Simulateur } from './Simulateur';
 import { dateLongue, eur, pct } from '../format';
@@ -153,8 +154,7 @@ export function ComparateurVl() {
           <span id={`${id}-ca-aide`} className={styles.aide}>
             {caReel > 0
               ? <>Prérempli avec tes <Montant>{eur(caReel)}</Montant> encaissés
-                  en {annee}. La décision porte sur {anneeOption}&nbsp;:
-                  ajuste si tu l’attends différente.</>
+                  en {annee}&nbsp;: ajuste pour {anneeOption}.</>
               : <>Le montant encaissé, pas facturé.</>}
           </span>
         </p>
@@ -191,16 +191,14 @@ export function ComparateurVl() {
             <option value="seul">Seul·e</option>
             <option value="commune">Marié·e ou pacsé·e</option>
           </select>
-          <span id={`${id}-situation-aide`} className={styles.aide}>
-            Elle fixe le plafond de la décote, qui allège l’impôt des foyers
-            modestes.
-          </span>
+          <span id={`${id}-situation-aide`} className={styles.aide}>Elle fixe la décote, qui allège l’impôt des foyers modestes.</span>
         </p>
 
         <p className={styles.champ}>
-          <label className={styles.libelle} htmlFor={`${id}-autres`}>
-            Autres revenus imposables du foyer (€)
-          </label>
+          <Intitule pour={`${id}-autres`} libelle="Autres revenus imposables du foyer (€)" idAide={`${id}-autres-aide`} classe={styles.libelle}>
+            Salaires, revenus fonciers… Il décide de la tranche où le revenu de l’activité
+            vient s’empiler. Le laisser à zéro conclut presque toujours en faveur du barème.
+          </Intitule>
           <input
             id={`${id}-autres`}
             inputMode="decimal"
@@ -209,12 +207,7 @@ export function ComparateurVl() {
             onChange={(e) => setAutres(e.target.value)}
             aria-describedby={`${id}-autres-aide`}
           />
-          <span id={`${id}-autres-aide`} className={styles.aide}>
-            Salaires, revenus fonciers… <strong>C’est le champ qui change
-            tout</strong>&nbsp;: il décide de la tranche où le revenu de
-            l’activité vient s’empiler. Le laisser à zéro conclut presque
-            toujours en faveur du barème.
-          </span>
+          <span className={styles.aide}><strong>C’est le champ qui change tout.</strong></span>
         </p>
       </div>
       }
@@ -282,11 +275,13 @@ export function ComparateurVl() {
 
           {resultat.statut === 'hypothese' && (
             <p className={styles.hypothese} role="note">
-              Barème non encore publié pour cette période&nbsp;: le calcul
+              Barème pas encore publié&nbsp;: calculé avec le dernier connu.
               {/* Le nom du site, pas l'adresse entière : deux URL brutes de
                   quatre-vingts caractères au milieu d'une phrase (contrôle du
                   lot 30). La source complète reste dans le code et l'audit. */}
-              {' '}reconduit le dernier connu ({resultat.source.replace(/https?:\/\/(?:www\.)?([^/\s]+)\S*/gu, '$1')}).
+              {' '}<Info libelle="La source du barème employé">
+                {resultat.source.replace(/https?:\/\/(?:www\.)?([^/\s]+)\S*/gu, '$1')}.
+              </Info>
             </p>
           )}
         </>
