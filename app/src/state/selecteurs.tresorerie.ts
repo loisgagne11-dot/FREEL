@@ -1,17 +1,15 @@
 /**
  * La Trésorerie à douze mois (lot 49) : ce que le compte a fait, ce qu'il
- * fera, et les seuils de l'année. Chargé avec l'écran, jamais au premier
- * rendu.
+ * fera, et les seuils de l'année. Lu par le Pilote, l'Analyse et la Synthèse ;
+ * la page Trésorerie lit `selecteurs.moisParMois` (lot 89).
  *
  * ─────────────────────────────────────────────────────────────────────────
- * UNE SEULE PROJECTION, LUE DE TROIS FAÇONS
+ * UNE SEULE PROJECTION
  * ─────────────────────────────────────────────────────────────────────────
  *
  * Les mois à venir viennent tous de `etatProjection` — le versement tenable,
- * le disponible, le solde prévu, ce qui entre et ce qui sort. La vue « douze
- * mois », la vue « année » et les deux « et si » la lisent ; aucune n'en
- * refait une. Un « et si » ne la recopie pas non plus : il change les FAITS
- * qu'elle lit (`faitsDuScenario`), en mémoire, et elle refait le même calcul.
+ * le disponible, le solde prévu, ce qui entre et ce qui sort. Aucune vue n'en
+ * refait une.
  */
 
 import { cfeAuDouzieme, cfeDueSansReference } from './selecteurs.cfe';
@@ -27,7 +25,7 @@ import {
   tarifDuCompte
 } from '../domain/calculs/seuilsPipeline';
 import { plafondMicro } from '../domain/bareme/plafonds';
-import type { Faits, Mission } from './schema';
+import type { Faits } from './schema';
 import { estATraiter } from '../domain/calculs/banque.etat';
 import { partsDuVirement } from '../domain/calculs/banque.virement';
 import { caEncaisseAnnee, dateDuJour, echeancesDuComptePro, moisCourant, recettesEncaissees, solde, tvaDesDepensesPayees, vlAu } from './selecteurs';
@@ -38,67 +36,6 @@ import { type EtatProjection, type EtatSeuils, depensesPayeesDuMois, etatArgent,
 import { encaissementsAttendusDetailles, finDuMoisISO } from './selecteurs.pipeline';
 import { tarifDesContrats } from './selecteurs.activite';
 import { facturesSuivies } from './selecteurs.suivi';
-
-/* ─────────────────────────────────────────────────────────────────────────
-   Les « et si » : des faits changés en mémoire, jamais enregistrés
-   ───────────────────────────────────────────────────────────────────────── */
-
-/**
- * Un « et si » de l'écran. ÉTAT D'ÉCRAN, jamais un fait : rien de ceci n'est
- * persisté, et quitter l'écran le remet à zéro.
- */
-export interface ScenarioTresorerie {
-  /** Compter les prospects comme signés — en entier. */
-  readonly prospects: boolean;
-  /** Arrêter une mission signée à une date : son planning d'après disparaît. */
-  readonly arret: { readonly missionId: string; readonly le: DateISO } | null;
-}
-
-export const SANS_SCENARIO: ScenarioTresorerie = { prospects: false, arret: null };
-
-export const scenarioActif = (s: ScenarioTresorerie): boolean => s.prospects || s.arret !== null;
-
-/**
- * Les faits tels que le « et si » les suppose.
- *
- * ─────────────────────────────────────────────────────────────────────────
- * UN PROSPECT COMPTE EN ENTIER, OU PAS DU TOUT
- * ─────────────────────────────────────────────────────────────────────────
- *
- * « Si signé » : le prospect devient une mission signée, son planning entre
- * au pipeline tel qu'il est. Pas pondéré par sa probabilité — 40 % d'une
- * mission de 12 000 € n'arrive jamais sur un compte : ce sont 12 000 € ou
- * rien. Un montant pondéré ferait dessiner une courbe qu'aucun avenir ne
- * suivra.
- *
- * L'arrêt coupe les plages de rythme et les journées ajustées après la date —
- * c'est le planning qui fait le pipeline, pas la date de fin de la fiche. Les
- * factures déjà émises restent : elles sont parties.
- */
-export function faitsDuScenario(faits: Faits, s: ScenarioTresorerie): Faits {
-  if (!scenarioActif(s)) return faits;
-  const arreter = (m: Mission, le: DateISO): Mission => ({
-    ...m,
-    fin: m.fin === null || m.fin > le ? le : m.fin,
-    entites: m.entites.map((e) => ({
-      ...e,
-      rythmes: e.rythmes.filter((r) => r.du <= le).map((r) => (r.au > le ? { ...r, au: le } : r)),
-      ajustements: Object.fromEntries(Object.entries(e.ajustements).filter(([d]) => d <= le))
-    }))
-  });
-  return {
-    ...faits,
-    missions: faits.missions.map((m) => {
-      const signee = s.prospects && m.statut === 'prospect' ? { ...m, statut: 'active' as const } : m;
-      return s.arret !== null && s.arret.missionId === m.id ? arreter(signee, s.arret.le) : signee;
-    })
-  };
-}
-
-/** Les missions qu'un « et si » peut arrêter : signées et pas finies. */
-export function missionsArretables(faits: Faits, aujourdhui: DateISO): readonly Mission[] {
-  return faits.missions.filter((m) => m.statut === 'active' && (m.fin === null || m.fin > aujourdhui));
-}
 
 /* ─────────────────────────────────────────────────────────────────────────
    Le passé : le disponible d'une fin de mois, reconstitué depuis les faits
@@ -256,6 +193,13 @@ export interface MoisDeTresorerie {
 
 const somme = (xs: readonly number[]): Euros => euros(xs.reduce((t, x) => t + x, 0));
 
+/** Les échéances que le compte professionnel a réglées ce mois-ci. */
+export function chargesPayeesDuMois(faits: Faits, m: Mois): readonly SortieDeCharge[] {
+  return echeancesDuComptePro(faits)
+    .filter((e) => estPayee(e) && e.payeeLe !== null && e.payeeLe.startsWith(m))
+    .map((e) => ({ nature: e.nature, le: e.payeeLe as DateISO, montant: e.montantPaye ?? e.montant, origine: 'du' }));
+}
+
 /**
  * Ce que les faits ont écrit d'un mois, sans son disponible de fin de mois :
  * le mois courant le lit aussi, et reconstituer un disponible (`faitsAu`,
@@ -265,11 +209,7 @@ function arriveDuMois(faits: Faits, m: Mois): PartDuMois {
   const dans = (d: DateISO | null | undefined): boolean => d != null && d.startsWith(m);
   // La TVA encaissée avec : le solde la compte (`soldeDerive`), l'entrée aussi.
   const entrees = somme(recettesEncaissees(faits).filter((r) => dans(r.encaisseeLe)).map((r) => r.montant + (r.tva ?? 0)));
-  const charges: SortieDeCharge[] = echeancesDuComptePro(faits)
-    .filter((e) => estPayee(e) && dans(e.payeeLe))
-    .map((e) => ({
-      nature: e.nature, le: e.payeeLe as DateISO, montant: e.montantPaye ?? e.montant, origine: 'du'
-    }));
+  const charges = chargesPayeesDuMois(faits, m);
   const depenses = depensesPayeesDuMois(faits, m);
   const enAttente = faits.mouvementsBancaires.filter((mv) => estATraiter(mv) && dans(mv.date) && mv.montant < 0);
   const duMois = faits.mouvementsBancaires.filter((mv) => !mv.ignoree && dans(mv.date) && mv.montant < 0);
@@ -496,17 +436,6 @@ export function tresorerieDouzeMois(faits: Faits, maintenant: Date = new Date())
     du: lignesDuDu(faits, p, pilote.provisionsParNature, maintenant),
     impotAMettreDeCote: impotAMettreDeCote(pilote)
   };
-}
-
-/**
- * La même projection, sur les faits d'un « et si » — `null` sans « et si ».
- * Séparée de `tresorerieDouzeMois` : basculer un « et si » ne refait pas le
- * passé ni le dû, qui n'en dépendent pas.
- */
-export function projectionDuScenario(
-  faits: Faits, scenario: ScenarioTresorerie, maintenant: Date = new Date()
-): ResumeDeProjection | null {
-  return scenarioActif(scenario) ? resume(etatProjection(faitsDuScenario(faits, scenario), maintenant)) : null;
 }
 
 /**

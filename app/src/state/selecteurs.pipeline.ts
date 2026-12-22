@@ -107,9 +107,14 @@ export function encaissementsAttendusDetailles(
   readonly factures: Map<Mois, number>; readonly planning: Map<Mois, number>;
   readonly tvaFactures: Map<Mois, number>; readonly tvaPlanning: Map<Mois, number>;
 } {
+  return attendusParMois(encaissementsAttendusDates(faits, horizon, maintenant, tauxTva), horizon);
+}
+
+/** Les encaissements datés, additionnés par mois et par source. */
+export function attendusParMois(attendus: readonly EncaissementAttendu[], horizon: readonly Mois[]) {
   const vide = (): Map<Mois, number> => new Map(horizon.map((m) => [m, 0]));
   const r = { factures: vide(), planning: vide(), tvaFactures: vide(), tvaPlanning: vide() };
-  for (const e of encaissementsAttendusDates(faits, horizon, maintenant, tauxTva)) {
+  for (const e of attendus) {
     const m = e.le.slice(0, 7) as Mois;
     const [ht, tva] = e.source === 'facture' ? [r.factures, r.tvaFactures] : [r.planning, r.tvaPlanning];
     ht.set(m, (ht.get(m) ?? 0) + e.montant);

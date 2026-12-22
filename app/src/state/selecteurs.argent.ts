@@ -35,7 +35,7 @@ import { tauxDeChargesAu } from './selecteurs.activite';
 import {
   type ProjectionSolde, depensesMensuellesMoyennes, depensesRestantesDuMois, projeterDisponible
 } from '../domain/calculs/projectionSolde';
-import { encaissementsAttendusDetailles, facturesSuivies } from './selecteurs.pipeline';
+import { type EncaissementAttendu, attendusParMois, encaissementsAttendusDates, facturesSuivies } from './selecteurs.pipeline';
 import { moisDUnMoisOrdinaire } from './selecteurs.debut';
 import { type SortieDeCharge, sortiesParMois, totalDesSorties } from '../domain/calculs/sortiesDeCharges';
 import { type Obligation, dateDeLEtape } from '../domain/calculs/obligations';
@@ -356,6 +356,8 @@ export interface EtatProjection {
   readonly sorties: readonly (readonly SortieDeCharge[])[];
   /** Le dû d'aujourd'hui, posé à ses dates — au-delà de l'horizon compris. */
   readonly duDate: readonly SortieDeCharge[];
+  /** Les mêmes encaissements attendus, un par un et au jour. */
+  readonly attendusDates: readonly EncaissementAttendu[];
   /** Le solde du compte aujourd'hui, le point de départ du solde prévu. */
   readonly solde: Euros;
 }
@@ -433,11 +435,19 @@ export function depensesRestantesDuMoisCourant(
  */
 export function etatProjection(
   faits: Faits,
-  maintenant: Date = new Date()
+  maintenant: Date = new Date(),
+  /**
+   * L'horizon, douze mois par défaut. La Trésorerie va jusqu'au 31 décembre
+   * de l'année suivante : son graphe se lit par année, et s'arrêtait en
+   * octobre 2027 quand on l'ouvrait en novembre 2026 (lot 89).
+   */
+  nombreDeMois: number = MOIS_PROJETES
 ): EtatProjection {
   const m0 = moisCourant(maintenant);
-  const moisProjetes = Array.from({ length: MOIS_PROJETES }, (_, i) => decalerMois(m0, i));
-  const premier = encaissementsAttendusDetailles(faits, moisProjetes, maintenant, tauxTvaDuPlanning(faits));
+  const moisProjetes = Array.from({ length: nombreDeMois }, (_, i) => decalerMois(m0, i));
+  const lire = (f: Faits) => encaissementsAttendusDates(faits, moisProjetes, maintenant, tauxTvaDuPlanning(f));
+  const premiers = lire(faits);
+  const premier = attendusParMois(premiers, moisProjetes);
   // Ligne 283 : un franchissement que seul le planning annonce. Les faits
   // hypothétiques portent ce mois comme option de TVA : le taux du planning
   // ET le calendrier des déclarations (`obligationsDeTva`) en découlent par
@@ -446,9 +456,10 @@ export function etatProjection(
   const faitsTva: Faits = passageTvaPrevu === null
     ? faits
     : { ...faits, entreprise: { ...faits.entreprise, tvaDepuis: passageTvaPrevu } };
+  const attendusDates = passageTvaPrevu === null ? premiers : lire(faitsTva);
   const { factures, planning, tvaFactures, tvaPlanning } = passageTvaPrevu === null
     ? premier
-    : encaissementsAttendusDetailles(faits, moisProjetes, maintenant, tauxTvaDuPlanning(faitsTva));
+    : attendusParMois(attendusDates, moisProjetes);
 
   const pilote = etatPilote(faits, faits.echeances, maintenant);
   const taux = tauxDeChargesAu(faits, m0);
@@ -469,11 +480,11 @@ export function etatProjection(
   // à dater : un franchisé sans achat hors de France n'en a jamais besoin.
   let obligations: readonly Obligation[] | null = null;
   let obligationsPrevues: readonly Obligation[] | null = null;
-  const tvas = (): readonly Obligation[] => (obligations ??= obligationsDeTva(faits, maintenant));
+  const tvas = (): readonly Obligation[] => (obligations ??= obligationsDeTva(faits, maintenant, nombreDeMois));
   // Le dû d'aujourd'hui garde le calendrier RÉEL ; seuls les encaissements à
   // venir suivent le passage prévu (`faitsTva`).
   const tvasPrevues = (): readonly Obligation[] =>
-    (faitsTva === faits ? tvas() : (obligationsPrevues ??= obligationsDeTva(faitsTva, maintenant)));
+    (faitsTva === faits ? tvas() : (obligationsPrevues ??= obligationsDeTva(faitsTva, maintenant, nombreDeMois)));
   const duDate = sortiesDuDu(faits, pilote, maintenant, () => prochaineLimiteDeTva(tvas()));
   const sorties = sortiesParMois([
     ...duDate,
@@ -505,6 +516,7 @@ export function etatProjection(
     })),
     sorties,
     duDate,
+    attendusDates,
     passageTvaPrevu,
     solde: pilote.tresorerie.solde,
     // Sur l'année écoulée, mois courant inclus : c'est la question « est-ce
@@ -551,9 +563,9 @@ export function passageATvaPrevu(
  * autoliquidé —, lues sur les obligations (lot 53), qui seules connaissent ces
  * calendriers. Une déclaration en retard compte : elle se paie maintenant.
  */
-function obligationsDeTva(faits: Faits, maintenant: Date): readonly Obligation[] {
+function obligationsDeTva(faits: Faits, maintenant: Date, nombreDeMois: number): readonly Obligation[] {
   const aujourdhui = dateDuJour(maintenant);
-  return obligationsEntre(faits, decaler(aujourdhui, -120), decaler(aujourdhui, 400), aujourdhui)
+  return obligationsEntre(faits, decaler(aujourdhui, -120), decaler(aujourdhui, 35 + Math.ceil(nombreDeMois * 30.5)), aujourdhui)
     .filter((o) => o.nature === 'tva');
 }
 

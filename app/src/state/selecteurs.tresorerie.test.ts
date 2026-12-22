@@ -11,9 +11,10 @@ import { etatProjection } from './selecteurs.argent';
 import { encaissementsAttendusDetailles, encaissementsAttendusParMois } from './selecteurs.pipeline';
 import { sortiesDuDu } from './selecteurs.sorties';
 import {
-  faitsAu, faitsDuScenario, plafondDeLAnnee, projectionDuScenario, seuilsDeLAnnee, tresorerieDeLAnnee,
+  faitsAu, plafondDeLAnnee, seuilsDeLAnnee, tresorerieDeLAnnee,
   tresorerieDouzeMois
 } from './selecteurs.tresorerie';
+import { faitsDuScenario } from './selecteurs.moisParMois';
 
 const MAINTENANT = new Date(2026, 5, 10, 12);
 
@@ -197,18 +198,15 @@ describe('les « et si »', () => {
   it('comptent le prospect en entier, pas pondéré par sa probabilité', () => {
     const horizon = Array.from({ length: 12 }, (_, i) => mois(`${2026 + Math.floor((5 + i) / 12)}-${String(((5 + i) % 12) + 1).padStart(2, '0')}`));
     const total = (f: Faits) => [...encaissementsAttendusParMois(f, horizon, MAINTENANT).values()].reduce((t, v) => t + v, 0);
-    const signe = faitsDuScenario(avecProspect, { prospects: true, arret: null });
+    const signe = faitsDuScenario(avecProspect, { prospects: ['prospect'], arrets: {} });
     const seulLeProspect = faitsDuScenario({ ...avecProspect, missions: avecProspect.missions.filter((m) => m.id === 'prospect') },
-      { prospects: true, arret: null });
+      { prospects: ['prospect'], arrets: {} });
     expect(total(signe) - total(sansProspect)).toBe(total(seulLeProspect));
     expect(total(seulLeProspect)).toBeGreaterThan(0);
-    const scenario = projectionDuScenario(avecProspect, { prospects: true, arret: null }, MAINTENANT);
-    expect(scenario?.versementTenable).toBeGreaterThan(tresorerieDouzeMois(avecProspect, MAINTENANT).versementTenable);
-    expect(projectionDuScenario(avecProspect, { prospects: false, arret: null }, MAINTENANT)).toBeNull();
   });
 
   it('arrêtent une mission à une date : son planning d’après disparaît, celui d’avant reste', () => {
-    const f = faitsDuScenario(sansProspect, { prospects: false, arret: { missionId: 'signee', le: dateISO('2026-08-31') } });
+    const f = faitsDuScenario(sansProspect, { prospects: [], arrets: { signee: dateISO('2026-08-31') } });
     const horizon = ['2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12'].map(mois);
     const avant = encaissementsAttendusDetailles(sansProspect, horizon, MAINTENANT).planning;
     const apres = encaissementsAttendusDetailles(f, horizon, MAINTENANT).planning;
@@ -221,7 +219,7 @@ describe('les « et si »', () => {
 
   it('ne touchent pas aux faits enregistrés', () => {
     const avant = JSON.stringify(avecProspect);
-    faitsDuScenario(avecProspect, { prospects: true, arret: { missionId: 'signee', le: dateISO('2026-08-31') } });
+    faitsDuScenario(avecProspect, { prospects: ['prospect'], arrets: { signee: dateISO('2026-08-31') } });
     expect(JSON.stringify(avecProspect)).toBe(avant);
   });
 });
