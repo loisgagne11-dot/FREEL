@@ -24,6 +24,7 @@ Donc : **les couleurs ne changent pas, le dessin change.**
 |---|---|---|
 | `direction/planche.html` | Pilote — planche de référence : tous les types de composants y figurent | `planche-calme.png`, `planche-nuit.png` |
 | `direction/tresorerie.html` | Trésorerie | `tresorerie-calme.png` |
+| `direction/tresorerie-versement.html` | Trésorerie, bureau et 390 px, **soumise au propriétaire le 22/12, pas encore validée : aucun code avant sa réponse**. « Tu peux te verser » en tête, le dû dans l’ordre où il part, et une seule carte de prévision, « Te verser chaque mois » : un montant qu’on change, une réponse (oui, jusqu’à quand), une barre par mois, « Par mois » ou « Cumulé ». Remplace la courbe du disponible, le graphe des flux et le flux du mois (au clic sur un mois) ; le seuil de CA reste au Pilote et à l’Analyse | `tresorerie-versement-calme.png` |
 | `direction/obligations.html` | Obligations | `obligations-calme.png` |
 | `direction/obligations-telephone.html` | Obligations à 390 px, un dossier en volet, une pièce modifiée (validée le 17/11, ses écarts appliqués au bureau) | `obligations-telephone-calme.png` |
 | `direction/activite.html` | Activité — missions et carnet | `activite-calme.png` |

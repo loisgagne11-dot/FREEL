@@ -234,6 +234,10 @@ décembre, la carte de la facture reçue est vide au jeu d'essai : les scènes d
 virement fait passer l'année au compte perso : le solde monte des acomptes que
 le relevé pro ne porte pas (`acomptesARattacher`).
 
+### Planche — la Trésorerie (`tresorerie-versement.html`)
+
+⬜ Soumise au propriétaire le 22/12, **pas encore validée** : aucun code avant sa réponse. À coder après la planche du Pilote (#436), dont elle reprend « Encore versable » ; « Redevable de la TVA depuis le… » part alors dans le dossier de TVA d'Obligations.
+
 ### Lot 85 — L'Analyse en trois onglets (décision 42, #431)
 
 | Ligne | État |

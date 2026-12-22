@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction visuelle — Trésorerie, ce que tu peux te verser</title>
+<!-- Maquette, pas l'application : les polices viennent d'un CDN pour que le
+     fichier s'ouvre seul. Soumise au propriétaire le 22/12, pas encore validée.
+     Jeu d'essai au 30 novembre 2026, nombres calculés avec les fonctions de
+     l'application (tresorerieDouzeMois, faitsDuScenario) ; les 600 € d'impôt du
+     virement de novembre sont inventés, comme sur la planche du Pilote. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="./calme.css">
+<style>
+body { margin: 0; }
+.pi-planche { display: block; width: 1464px; padding: 32px; }
+.an3-bl { margin-bottom: 48px; }
+.an3-num { margin: 0 0 4px; font-size: 21px; font-weight: 700; letter-spacing: -0.015em; }
+.an3-bl > .e-hint { margin-bottom: 16px; }
+.pi-planche figure { margin: 0; }
+.pi-planche figcaption { margin-top: 10px; font-size: 13.5px; color: var(--muted); }
+.pi-bureau, .pi-tel { border: 1px solid var(--line); border-radius: 26px; overflow: hidden; }
+.pi-bureau { width: 1400px; }
+.pi-tel { width: 390px; }
+.pi-tel h1 { font-size: 22px; letter-spacing: -0.015em; }
+.pi-planche h2 { margin: 0; }
+.e-card h2:not(.e-lab) { font-size: 16.5px; font-weight: 650; letter-spacing: -0.01em; }
+.e-card h2.e-lab { font-weight: 500; }
+.pi-r { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+.pi-r > .e-card { display: flex; flex-direction: column; }
+.e-card .e-h { min-height: 32px; margin-bottom: 8px; }
+.pi-planche .fl { color: var(--muted-2); font-size: 18px; }
+.pi-planche em { font-style: normal; font-weight: 600; }
+.pi-planche .ok { color: var(--green); font-weight: 600; }
+.pi-planche .warn:not(.e-chip) { color: var(--amber); }
+.pi-planche .late:not(.e-chip) { color: var(--red); }
+
+/* Le « i », comme sur la planche de l'Analyse */
+.pi-ti { display: flex; flex-wrap: wrap; align-items: center; margin-bottom: 4px; }
+.pi-i { display: grid; place-items: center; width: 44px; height: 44px; margin: -10px 0 -10px -4px; padding: 0; border: 0; background: none; cursor: pointer; }
+.pi-i span { display: grid; place-items: center; width: 20px; height: 20px; border: 1.5px solid var(--muted-2); border-radius: 50%; font: 600 12px/1 "Hanken Grotesk", sans-serif; color: var(--muted); }
+.pi-ti.ouvert > .pi-i span { background: var(--text); border-color: var(--text); color: var(--card-a); }
+.pi-note { display: none; flex: 1 0 100%; margin: 10px 0 8px; padding: 12px 14px; border-radius: 12px; background: var(--tint-2); font-size: 14px; line-height: 1.5; color: var(--muted); }
+.pi-ti.ouvert > .pi-note { display: block; }
+.pi-note p + p { margin-top: 8px !important; }
+.pi-note b { color: var(--text); }
+
+/* La facture reçue */
+.pi-lien { display: block; border-radius: 12px; }
+.pi-lien:hover, .pi-porte:hover, .pi-trois a:hover { background: var(--tint-2); }
+.pi-sur { margin: 8px 0 14px !important; color: var(--muted); }
+.pi-prevu { color: var(--muted) !important; }
+.pi-prevu em { margin-right: 8px; font-size: .6em; font-weight: 500 !important; }
+.pi-leg { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 10px 0 8px; font-size: 13px; color: var(--muted); }
+.pi-leg span { display: inline-flex; align-items: center; gap: 7px; }
+.pi-go { width: 100%; margin-top: auto; border: 1.5px solid var(--green) !important; color: var(--green) !important; }
+.pi-etat { margin: 8px 0 12px !important; }
+.pi-eq { list-style: none; margin: 0 0 14px; padding: 0; font-size: 14.5px; }
+.pi-eq li { display: flex; justify-content: space-between; gap: 14px; padding: 9px 0; border-top: 1px solid var(--line); }
+.pi-eq li span:last-child { font-family: "JetBrains Mono", ui-monospace, monospace; white-space: nowrap; }
+.pi-eq li.t { font-weight: 700; border-top-color: var(--line-2); }
+
+/* À faire */
+.pi-af ul { list-style: none; margin: 0; padding: 0; flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-between; }
+.pi-af li { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; padding: 14px 0; border-top: 1px solid var(--line); }
+.pi-af .pi-ti { position: relative; margin: 0; padding-right: 104px; }
+.pi-af .n { font-weight: 600; }
+.pi-af .e-mini { position: absolute; right: 0; top: 0; min-height: 44px; }
+.pi-af .pi-et { flex: 1 0 100%; margin-top: 2px; font-size: 13.5px; color: var(--muted); }
+.pi-af .pi-note { margin-right: -104px; }
+
+/* Lignes à ouvrir */
+.pi-porte { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 0; border-top: 1px solid var(--line); }
+.pi-porte .n { flex: 1 1 auto; min-width: 0; font-weight: 500; line-height: 1.3; }
+.pi-porte small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--muted); }
+.pi-porte b { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 16px; font-weight: 600; white-space: nowrap; }
+.pi-pts { display: flex; gap: 4px; }
+.pi-pts i { width: 9px; height: 9px; border: 1.5px solid var(--muted-2); border-radius: 50%; }
+.pi-duo { display: flex; justify-content: space-between; margin: 6px 0 12px; }
+.pi-duo div:last-child { text-align: right; }
+.pi-duo span, .pi-trois a > span { display: block; font-size: 13.5px; color: var(--muted); }
+.pi-duo b, .pi-trois b { display: block; margin-top: 2px; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 26px; line-height: 1.2; font-weight: 600; letter-spacing: -.03em; white-space: nowrap; }
+.pi-planche b.v { color: var(--green); }
+.pi-sous { display: flex; justify-content: space-between; margin: 10px 0 14px !important; font-size: 13.5px; color: var(--muted); }
+
+.pi-sem { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 4px 0 18px; }
+.pi-sem .j { display: block; margin-bottom: 6px; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; color: var(--muted-2); }
+.pi-sem .now .j { color: var(--text); font-weight: 600; }
+.pi-sem i { display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 6px; border-radius: 12px; font-size: 13px; font-weight: 600; font-style: normal; line-height: 1.2; text-align: center; }
+.pi-sem .now i { outline: 2px solid var(--green); }
+.pi-sem + .pi-porte { margin-top: auto; }
+
+.pi-trois { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+.pi-trois a + a { padding-left: 32px; border-left: 1px solid var(--line); }
+.pi-trois small { display: block; margin-top: 6px; font-size: 13px; color: var(--muted); }
+.pi-trois .e-split { height: 8px; margin-top: 8px; }
+
+/* Téléphone */
+.pi-tel .pi-trois { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.pi-tel .pi-trois a { padding: 12px 0; border-top: 1px solid var(--line); }
+.pi-tel .pi-trois a + a { padding-left: 0; border-left: 0; }
+.pi-tel .pi-duo b, .pi-tel .pi-trois b { font-size: 23px; }
+
+/* Volets */
+.pi-vs { display: grid; grid-template-columns: repeat(2, 453px); gap: 20px; align-items: start; }
+.pi-volet { box-sizing: border-box; padding: 22px 26px; border: 1px solid var(--line-2); border-radius: 20px; background: var(--card-a); box-shadow: var(--sh-2); }
+.pi-volet.fixe { position: fixed; z-index: 2; top: 0; right: 0; bottom: 0; width: min(480px, 100vw); overflow: auto; border-radius: 0; box-shadow: -18px 0 40px rgba(0, 0, 0, .18); }
+.pi-volet h2 { font-size: 20px; line-height: 1.25; letter-spacing: -0.015em; }
+.pi-vh { display: flex; justify-content: space-between; gap: 12px; }
+.pi-vh > div { flex: 1 1 auto; }
+.pi-vh .pi-ti { margin-top: 6px; }
+.pi-x { flex: 0 0 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--line-2); border-radius: 50%; }
+.pi-volet .e-num { margin-bottom: 14px; }
+.e-num small { margin-left: 10px; font-family: "Hanken Grotesk", system-ui, sans-serif; font-size: 14px; font-weight: 500; letter-spacing: 0; color: var(--muted); }
+.pi-etats { display: grid; grid-template-columns: repeat(3, 420px); gap: 28px; align-items: start; }
+.pi-etats .e-big { font-size: 56px; }
+.pi-bg { width: 960px; }
+.pi-bg td { white-space: normal; }
+
+/* Téléphone : une ligne par sujet, le reste au clic */
+.pi-tels { display: flex; gap: 24px; align-items: flex-start; }
+.pi-tels .pi-tel { min-height: 844px; }
+.pi-tel .pi-heros { padding-bottom: 14px; }
+.pi-tel .pi-heros .e-big { margin-top: 2px; }
+.pi-tel .pi-sur { margin: 4px 0 12px !important; }
+.pi-reste { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
+.pi-reste span { font-size: 13.5px; color: var(--muted); }
+.pi-reste span b { display: block; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 20px; line-height: 1.2; color: var(--text); }
+.pi-reste .pi-go { width: auto; margin: 0; min-height: 44px; }
+.pi-tel .pi-serre, .pi-dans .pi-serre, .pi-col .pi-serre { padding: 10px 18px; }
+.pi-serre .e-h { margin-bottom: 0; }
+.pi-serre > .pi-porte:first-child { border-top: 0; }
+.pi-court { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 0; border-top: 1px solid var(--line); }
+.pi-court .n { flex: 1 1 auto; font-weight: 600; line-height: 1.3; }
+.pi-court small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
+.pi-court .go { font-size: 13.5px; font-weight: 600; }
+.pi-col { flex-direction: column; gap: 22px; width: 320px; background: none; }
+.pi-col figcaption { margin-top: 8px; }
+.pi-col .pi-trois, .pi-dans .pi-trois { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.pi-col .pi-trois a, .pi-dans .pi-trois a { padding: 12px 0; border-left: 0; border-top: 1px solid var(--line); }
+.pi-dans { background: none; }
+.pi-dans .e-card { padding: 0; border: 0; box-shadow: none; background: none; }
+.pi-ferme { display: flex; justify-content: flex-end; }
+.pi-col .pi-sem .j { font-size: 11px; white-space: nowrap; letter-spacing: -.03em; }
+.pi-bloc { margin: 14px 0 6px !important; font-size: 14px; font-weight: 650; }
+.pi-ti > .e-more { margin-left: auto; }
+.pi-laisse { margin: 10px 0 14px !important; font-size: 14px; }
+.pi-un { grid-template-columns: 1fr !important; }
+.pi-pc { display: flex; gap: 3px; margin-top: 6px; }
+.pi-pc > span { min-width: 0; font-size: 12px; line-height: 1.35; color: var(--muted); white-space: nowrap; }
+.pi-pc > span:last-child:not(:first-child) { text-align: left; }
+.pi-pc b { display: block !important; margin: 0 !important; font: 600 12.5px/1.35 "Hanken Grotesk", sans-serif !important; letter-spacing: 0 !important; color: var(--ink); }
+.pi-trois a .pi-pc > span { display: block; font-size: 12px; }
+.pi-pc:has(.pi-l) { justify-content: space-between; }
+.pi-l b { display: inline !important; }
+.pi-heros .pi-pc { margin-bottom: 12px; }
+.pi-tel .pi-heros .pi-pc { margin-bottom: 0; }
+.pi-cra { display: flex; justify-content: center; margin: 14px 0; min-height: 44px; }
+.pi-un + .pi-porte { margin-top: 12px; }
+
+.pi-planche .tr-r { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.tr-du .e-num { margin: 4px 0 14px; }
+.tr-du .pi-porte { flex: 1 1 auto; }
+.pi-heros .pi-sur { margin: 8px 0 14px !important; }
+.pi-planche small b { font: inherit; font-weight: 600; }
+.pi-pc > span:last-child:not(:first-child) { text-align: left; }
+.tr-t { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+.tr-t .pi-ti { flex: 1 1 auto; min-height: 46px; }
+.tr-pas { display: flex; align-items: center; gap: 4px; padding: 3px; border: 1px solid var(--line-2); border-radius: 999px; }
+.tr-pas button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--tint-2); color: var(--text); font: 600 20px/1 "Hanken Grotesk", sans-serif; cursor: pointer; }
+.tr-pas output { min-width: 92px; text-align: center; font: 600 18px/1 "JetBrains Mono", monospace; white-space: nowrap; }
+.tr-rep { margin: 2px 0 16px !important; font-size: 21px; font-weight: 650; letter-spacing: -.015em; }
+.tr-rep button { border: 0; padding: 0 0 0 10px; min-height: 44px; background: none; font: 500 14px "Hanken Grotesk", sans-serif; color: var(--muted); cursor: pointer; }
+.tr-rep button u { color: var(--green); font-weight: 600; text-decoration: none; }
+.tr-cmd { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 20px; }
+.tr-leg { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--muted); }
+.tr-leg span { display: inline-flex; align-items: center; gap: 7px; }
+.tr-leg i { width: 10px; height: 10px; border-radius: 3px; }
+.tr-g svg { display: block; width: 100%; height: auto; margin-top: 10px; }
+.tr-g [data-v] { cursor: pointer; }
+.tr-g [data-v]:hover .fond, .tr-g [data-v]:focus .fond { fill: var(--tint-2); }
+.tr-g text { font-family: "JetBrains Mono", monospace; font-size: 12.5px; fill: var(--muted); }
+.tr-g .val { font-weight: 600; paint-order: stroke; stroke: var(--card-a); stroke-width: 4px; }
+.tr-si { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 8px; font-size: 14px; color: var(--muted); cursor: pointer; }
+.tr-si input { width: 18px; height: 18px; accent-color: var(--green); }
+.tr-rel { display: flex; align-items: center; justify-content: space-between; padding: 16px 24px; }
+.tr-rel small { display: block; margin-top: 2px; font-size: 13.5px; color: var(--muted); }
+.tr-s { display: block; font-size: 13px; color: var(--muted); }
+.pi-planche .tr-col { width: 390px; display: block; padding: 0; }
+.tr-tels { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+.tr-tels .pi-tel { min-height: 844px; }
+.tr-v[data-tel="1"] .tr-t { display: block; }
+.tr-v[data-tel="1"] .tr-pas { justify-content: space-between; }
+.tr-v[data-tel="1"] .tr-rep { margin-top: 14px !important; font-size: 18px; }
+.tr-v[data-tel="1"] .tr-rep button { display: block; padding: 0; }
+.tr-v[data-tel="1"] .tr-g text { font-size: 10.5px; }
+.tr-pile { display: flex; flex-direction: column; gap: 28px; }
+.tr-large { width: 1132px; }
+.pi-eq li > span:first-child { flex: 1 1 auto; }
+.pi-eq .e-mini { margin-left: 10px; font-family: "Hanken Grotesk", sans-serif; }
+</style>
+</head>
+<body>
+<div class="ec m-calme pi-planche">
+<section class="an3-bl" id="s1"><h2 class="an3-num">1 · Au bureau</h2><p class="e-hint">Jeu d’essai au 30 novembre 2026. Tout se clique : le montant par mois, « Par mois » ou « Cumulé », chaque mois, chaque ligne à chevron.</p><div class="ec m-calme pi-bureau"><nav class="e-rail" aria-label="Navigation principale">
+<div class="e-logo">fre<b>e</b>l</div>
+<a class="e-nav" href="#pilote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 4 16 3-8h6"></path></svg>Pilote</a>
+<a class="e-nav" href="#activite"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Activité</a>
+<a class="e-nav" href="#factures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"></path></svg>Factures</a>
+<a class="e-nav on" href="#tresorerie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h2M3 9.5h14"></path></svg>Trésorerie</a>
+<a class="e-nav" href="#obligations"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12.5l2.5 2.5L16 9.5"></path></svg>Obligations<span class="e-count">2</span></a>
+<a class="e-nav" href="#achats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2zM9 8V6a3 3 0 0 1 6 0v2"></path></svg>Achats</a>
+<div class="e-id"><span class="e-av k1">ED</span><div>Entreprise Démo<small>Micro-BNC · données fictives</small></div></div>
+</nav><main class="e-main"><header class="e-top"><div><h1>Ton solde n’est pas tout à toi.</h1><p>Lundi 30 novembre 2026</p></div><div class="e-tools"><a class="e-btn" href="#">Importer un relevé</a><a class="e-btn go" href="#">+ Nouveau</a></div></header><div class="pi-r tr-r"><section class="e-card pi-heros"><div class="pi-ti"><h2 class="e-lab">Tu peux te verser</h2><button type="button" class="pi-i" data-i aria-label="Comprendre : Tu peux te verser" aria-expanded="false"><span aria-hidden="true">i</span></button><div class="pi-note" role="note"><p>Tout ce que ton compte peut te donner aujourd’hui, mois passés compris : ton solde, moins ce que tu dois, moins ta trésorerie de sécurité.</p><p>Le Pilote, lui, ne parle que de la facture du mois : <b>1 022 €</b>, compris dans ces 6 350 €.</p><p>Tout te verser maintenant laisse d’autant moins pour les mois suivants.</p></div></div>
+<div class="e-big">6 350<small>€</small></div><p class="pi-sur">dont 1 022 € de la facture de novembre</p><div class="e-split" role="img" aria-label="Sur 34 845 euros de solde : 6 350 à te verser, 8 000 de trésorerie de sécurité, 20 495 dus"><i style="flex:6350 1 0;background:var(--green)"></i><i style="flex:8000 1 0;background:var(--green-lite)"></i><i style="flex:20495 1 0;background:var(--bar-soft)"></i></div><div class="pi-pc" aria-hidden="true"><span style="flex:6350 1 0"><b>18 %</b>à verser</span><span style="flex:8000 1 0"><b>23 %</b>sécurité</span><span style="flex:20495 1 0"><b>59 %</b>dû</span></div>
+<ul class="pi-eq"><li><span>Solde du compte</span><span>34 845 €</span></li><li><span>Dû</span><span>−20 495 €</span></li><li class="t"><span>Disponible</span><span>14 350 €</span></li><li><span>Trésorerie de sécurité</span><span>−8 000 €</span></li></ul><a class="e-btn pi-go" href="#">Me verser</a></section><section class="e-card tr-du"><div class="pi-ti"><h2 class="">Dû</h2><button type="button" class="pi-i" data-i aria-label="Comprendre : Dû" aria-expanded="false"><span aria-hidden="true">i</span></button><div class="pi-note" role="note"><p>Ce que ton compte porte et qui n’est pas à toi, dans l’ordre où ça part.</p><p>Un virement fait pour payer l’impôt compte comme déjà prélevé : les 600 € du 27 novembre sont déjà retirés.</p></div></div><div class="e-num">20 495 €</div><a class="pi-porte" href="#" data-v="urssaf"><i class="e-dot" style="background:var(--c-urssaf)"></i><span class="n">URSSAF<small><b class="late">▲ 4 598 € en retard</b> · le reste en février</small></span><b>7 926 €</b><span class="fl">›</span></a><a class="pi-porte" href="#"><i class="e-dot" style="background:var(--c-cfe)"></i><span class="n">CFE 2026<small>le 15 décembre</small></span><b>214 €</b><span class="fl">›</span></a><a class="pi-porte" href="#"><i class="e-dot" style="background:var(--c-tva)"></i><span class="n">TVA due<small>le 4 mai</small></span><b>3 140 €</b><span class="fl">›</span></a><a class="pi-porte" href="#"><i class="e-dot" style="background:var(--c-impot)"></i><span class="n">Impôt 2026 à provisionner<small>premier prélèvement le 27 septembre</small></span><b>9 215 €</b><span class="fl">›</span></a></section></div><section class="e-card"><div class="tr-v" data-mode="cumul" data-montant="3000" data-arret="0" data-tel="0"><div class="tr-t"><div class="pi-ti"><h2 class="">Te verser chaque mois</h2><button type="button" class="pi-i" data-i aria-label="Comprendre : Te verser chaque mois" aria-expanded="false"><span aria-hidden="true">i</span></button><div class="pi-note" role="note"><p><b>Cumulé</b> : ce qui sera à toi à la fin de chaque mois, une fois ton versement pris et le dû mis de côté. Sous la ligne, tu entames ta trésorerie de sécurité.</p><p><b>Par mois</b> : ce qui entre, ce qui sort, et la balance.</p><p>Compté : tes factures envoyées et ton planning signé, jusqu’au 30 juin 2027. Aucune mission nouvelle n’est supposée.</p></div></div><div class="tr-pas" role="group" aria-label="Montant par mois"><button type="button" data-pas="-500" aria-label="Moins 500 euros">−</button><output></output><button type="button" data-pas="500" aria-label="Plus 500 euros">+</button></div></div>
+<p class="tr-rep" aria-live="polite"></p>
+<div class="tr-cmd"><div class="e-seg" role="group" aria-label="Lecture du graphe"><a href="#" data-m="mois">Par mois</a><a href="#" data-m="cumul">Cumulé</a></div><div class="tr-leg"></div></div>
+<div class="tr-g"></div>
+<label class="tr-si"><input type="checkbox" data-si> Et si ta mission s’arrêtait le 31 décembre ?</label></div></section><section class="e-card tr-rel"><div><b>Relevé du 27 novembre</b><small><em class="warn">◇ 2 lignes à classer</em> · 89 €</small></div><div class="e-tools"><a class="e-btn" href="#">Mouvements du compte</a><a class="e-btn" href="#">Classer</a></div></section></main></div></section>
+<section class="an3-bl" id="s2"><h2 class="an3-num">2 · Au téléphone, 390 px</h2><p class="e-hint">Un écran : le montant, puis une ligne par sujet. À droite, ce qui s’ouvre au clic.</p><div class="tr-tels"><div class="ec tel m-calme pi-tel"><header class="tel-top"><div class="e-logo">fre<b>e</b>l</div><a class="e-btn go" href="#">+ Nouveau</a></header><main class="e-main"><div><h1>Ton solde n’est pas tout à toi.</h1><p class="e-hint">Lundi 30 novembre 2026</p></div><section class="e-card pi-heros"><div class="pi-ti"><h2 class="e-lab">Tu peux te verser</h2><button type="button" class="pi-i" data-i aria-label="Comprendre : Tu peux te verser" aria-expanded="false"><span aria-hidden="true">i</span></button><div class="pi-note" role="note"><p>Tout ce que ton compte peut te donner aujourd’hui, mois passés compris : ton solde, moins ce que tu dois, moins ta trésorerie de sécurité.</p><p>Le Pilote, lui, ne parle que de la facture du mois : <b>1 022 €</b>, compris dans ces 6 350 €.</p><p>Tout te verser maintenant laisse d’autant moins pour les mois suivants.</p></div></div><div class="e-big">6 350<small>€</small></div><p class="pi-sur">sur 34 845 € de solde</p><div class="e-split" role="img" aria-label="Sur 34 845 euros de solde : 6 350 à te verser, 8 000 de trésorerie de sécurité, 20 495 dus"><i style="flex:6350 1 0;background:var(--green)"></i><i style="flex:8000 1 0;background:var(--green-lite)"></i><i style="flex:20495 1 0;background:var(--bar-soft)"></i></div><div class="pi-pc" aria-hidden="true"><span style="flex:6350 1 0"><b>18 %</b>à verser</span><span style="flex:8000 1 0"><b>23 %</b>sécurité</span><span style="flex:20495 1 0"><b>59 %</b>dû</span></div><div class="pi-reste"><span>Dont novembre<b>1 022 €</b></span><a class="e-btn pi-go" href="#">Me verser</a></div></section><section class="e-card pi-serre"><a class="pi-porte" href="#" data-v="du"><span class="n">Dû<small><b class="late">▲ 4 598 € en retard</b></small></span><b>20 495 €</b><span class="fl">›</span></a><a class="pi-porte" href="#" data-v="vers"><span class="n">Te verser 3 000 € par mois<small>au moins jusqu’en octobre 2027</small></span><b><em class="ok">● oui</em></b><span class="fl">›</span></a><a class="pi-porte" href="#" data-v="m1"><span class="n">Décembre<small>8,6 k€ entrent, 3,3 k€ sortent</small></span><b><em class="ok">+5,3 k€</em></b><span class="fl">›</span></a><a class="pi-porte" href="#" data-v="releve"><span class="n">Relevé du 27 novembre<small><em class="warn">◇ 2 lignes à classer</em></small></span><b>89 €</b><span class="fl">›</span></a></section></main><nav class="tel-bar" aria-label="Navigation">
+<a href="#pilote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 4 16 3-8h6"></path></svg>Pilote</a>
+<a href="#activite"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Activité</a>
+<a href="#factures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"></path></svg>Factures</a>
+<a class="on" href="#tresorerie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h2M3 9.5h14"></path></svg>Trésorerie</a>
+<a href="#plus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"></circle><circle cx="12" cy="12" r="1.4"></circle><circle cx="19" cy="12" r="1.4"></circle></svg>Plus</a>
+</nav></div><figure><div class="ec tel m-calme pi-col tr-col"><section class="e-card"><div class="tr-v" data-mode="cumul" data-montant="3000" data-arret="0" data-tel="1"><div class="tr-t"><div class="pi-ti"><h2 class="">Te verser chaque mois</h2><button type="button" class="pi-i" data-i aria-label="Comprendre : Te verser chaque mois" aria-expanded="false"><span aria-hidden="true">i</span></button><div class="pi-note" role="note"><p><b>Cumulé</b> : ce qui sera à toi à la fin de chaque mois, une fois ton versement pris et le dû mis de côté. Sous la ligne, tu entames ta trésorerie de sécurité.</p><p><b>Par mois</b> : ce qui entre, ce qui sort, et la balance.</p><p>Compté : tes factures envoyées et ton planning signé, jusqu’au 30 juin 2027. Aucune mission nouvelle n’est supposée.</p></div></div><div class="tr-pas" role="group" aria-label="Montant par mois"><button type="button" data-pas="-500" aria-label="Moins 500 euros">−</button><output></output><button type="button" data-pas="500" aria-label="Plus 500 euros">+</button></div></div>
+<p class="tr-rep" aria-live="polite"></p>
+<div class="tr-cmd"><div class="e-seg" role="group" aria-label="Lecture du graphe"><a href="#" data-m="mois">Par mois</a><a href="#" data-m="cumul">Cumulé</a></div><div class="tr-leg"></div></div>
+<div class="tr-g"></div>
+<label class="tr-si"><input type="checkbox" data-si> Et si ta mission s’arrêtait le 31 décembre ?</label></div></section></div><figcaption>Te verser 3 000 € par mois</figcaption></figure><div class="tr-pile"><figure><div class="ec tel m-calme pi-col tr-col"><section class="e-card"><h2>Dû</h2><div class="e-num">20 495 €</div><a class="pi-porte" href="#" data-v="urssaf"><i class="e-dot" style="background:var(--c-urssaf)"></i><span class="n">URSSAF<small><b class="late">▲ 4 598 € en retard</b> · le reste en février</small></span><b>7 926 €</b><span class="fl">›</span></a><a class="pi-porte" href="#"><i class="e-dot" style="background:var(--c-cfe)"></i><span class="n">CFE 2026<small>le 15 décembre</small></span><b>214 €</b><span class="fl">›</span></a><a class="pi-porte" href="#"><i class="e-dot" style="background:var(--c-tva)"></i><span class="n">TVA due<small>le 4 mai</small></span><b>3 140 €</b><span class="fl">›</span></a><a class="pi-porte" href="#"><i class="e-dot" style="background:var(--c-impot)"></i><span class="n">Impôt 2026 à provisionner<small>premier prélèvement le 27 septembre</small></span><b>9 215 €</b><span class="fl">›</span></a></section></div><figcaption>Dû</figcaption></figure><figure><div class="ec tel m-calme pi-col tr-col"><section class="e-card"><h2>Relevé du 27 novembre</h2><ul class="pi-eq" style="margin-top:12px"><li><span>Assurance Démo<small class="tr-s">3 novembre</small></span><span>−42,00 €</span></li><li><span>Bistrot Démo<small class="tr-s">19 novembre</small></span><span>−46,80 €</span></li></ul><a class="e-btn pi-go" href="#">Classer</a><a class="e-btn" style="width:100%;margin-top:10px" href="#">Mouvements du compte</a></section></div><figcaption>Relevé</figcaption></figure></div></div></section>
+<section class="an3-bl" id="s3"><h2 class="an3-num">3 · La réponse change avec le montant</h2><p class="e-hint">Le même graphe, dans trois autres cas.</p><div class="tr-pile"><figure><section class="e-card tr-large"><div class="tr-v" data-mode="mois" data-montant="3000" data-arret="0" data-tel="0"><div class="tr-t"><div class="pi-ti"><h2 class="">Te verser chaque mois</h2><button type="button" class="pi-i" data-i aria-label="Comprendre : Te verser chaque mois" aria-expanded="false"><span aria-hidden="true">i</span></button><div class="pi-note" role="note"><p><b>Cumulé</b> : ce qui sera à toi à la fin de chaque mois, une fois ton versement pris et le dû mis de côté. Sous la ligne, tu entames ta trésorerie de sécurité.</p><p><b>Par mois</b> : ce qui entre, ce qui sort, et la balance.</p><p>Compté : tes factures envoyées et ton planning signé, jusqu’au 30 juin 2027. Aucune mission nouvelle n’est supposée.</p></div></div><div class="tr-pas" role="group" aria-label="Montant par mois"><button type="button" data-pas="-500" aria-label="Moins 500 euros">−</button><output></output><button type="button" data-pas="500" aria-label="Plus 500 euros">+</button></div></div>
+<p class="tr-rep" aria-live="polite"></p>
+<div class="tr-cmd"><div class="e-seg" role="group" aria-label="Lecture du graphe"><a href="#" data-m="mois">Par mois</a><a href="#" data-m="cumul">Cumulé</a></div><div class="tr-leg"></div></div>
+<div class="tr-g"></div>
+<label class="tr-si"><input type="checkbox" data-si> Et si ta mission s’arrêtait le 31 décembre ?</label></div></section><figcaption>« Par mois » : ce qui entre, ce qui sort, la balance en vert ou en rouge.</figcaption></figure><figure><section class="e-card tr-large"><div class="tr-v" data-mode="cumul" data-montant="5000" data-arret="0" data-tel="0"><div class="tr-t"><div class="pi-ti"><h2 class="">Te verser chaque mois</h2><button type="button" class="pi-i" data-i aria-label="Comprendre : Te verser chaque mois" aria-expanded="false"><span aria-hidden="true">i</span></button><div class="pi-note" role="note"><p><b>Cumulé</b> : ce qui sera à toi à la fin de chaque mois, une fois ton versement pris et le dû mis de côté. Sous la ligne, tu entames ta trésorerie de sécurité.</p><p><b>Par mois</b> : ce qui entre, ce qui sort, et la balance.</p><p>Compté : tes factures envoyées et ton planning signé, jusqu’au 30 juin 2027. Aucune mission nouvelle n’est supposée.</p></div></div><div class="tr-pas" role="group" aria-label="Montant par mois"><button type="button" data-pas="-500" aria-label="Moins 500 euros">−</button><output></output><button type="button" data-pas="500" aria-label="Plus 500 euros">+</button></div></div>
+<p class="tr-rep" aria-live="polite"></p>
+<div class="tr-cmd"><div class="e-seg" role="group" aria-label="Lecture du graphe"><a href="#" data-m="mois">Par mois</a><a href="#" data-m="cumul">Cumulé</a></div><div class="tr-leg"></div></div>
+<div class="tr-g"></div>
+<label class="tr-si"><input type="checkbox" data-si> Et si ta mission s’arrêtait le 31 décembre ?</label></div></section><figcaption>À 5 000 € par mois : la réponse passe à l’ambre, puis le compte manque d’argent.</figcaption></figure><figure><section class="e-card tr-large"><div class="tr-v" data-mode="cumul" data-montant="3000" data-arret="1" data-tel="0"><div class="tr-t"><div class="pi-ti"><h2 class="">Te verser chaque mois</h2><button type="button" class="pi-i" data-i aria-label="Comprendre : Te verser chaque mois" aria-expanded="false"><span aria-hidden="true">i</span></button><div class="pi-note" role="note"><p><b>Cumulé</b> : ce qui sera à toi à la fin de chaque mois, une fois ton versement pris et le dû mis de côté. Sous la ligne, tu entames ta trésorerie de sécurité.</p><p><b>Par mois</b> : ce qui entre, ce qui sort, et la balance.</p><p>Compté : tes factures envoyées et ton planning signé, jusqu’au 30 juin 2027. Aucune mission nouvelle n’est supposée.</p></div></div><div class="tr-pas" role="group" aria-label="Montant par mois"><button type="button" data-pas="-500" aria-label="Moins 500 euros">−</button><output></output><button type="button" data-pas="500" aria-label="Plus 500 euros">+</button></div></div>
+<p class="tr-rep" aria-live="polite"></p>
+<div class="tr-cmd"><div class="e-seg" role="group" aria-label="Lecture du graphe"><a href="#" data-m="mois">Par mois</a><a href="#" data-m="cumul">Cumulé</a></div><div class="tr-leg"></div></div>
+<div class="tr-g"></div>
+<label class="tr-si"><input type="checkbox" data-si> Et si ta mission s’arrêtait le 31 décembre ?</label></div></section><figcaption>À 3 000 €, si la mission s’arrête le 31 décembre.</figcaption></figure></div></section>
+<section class="an3-bl" id="s4"><h2 class="an3-num">4 · Le détail, au clic</h2><p class="e-hint">Un mois, avec ses gestes ; une ligne du dû. L’impôt ouvre le détail déjà validé sur le Pilote ; TVA et CFE ouvrent leur dossier d’Obligations.</p><div class="pi-vs"><aside class="pi-volet" data-fige="1"></aside><aside class="pi-volet"><div class="e-lab">Dû</div><h2>URSSAF et CFP</h2><div class="e-num">7 926 €</div><ul class="pi-eq"><li><span>Troisième trimestre<small class="tr-s"><b class="late">▲ en retard</b> · limite le 31 octobre</small></span><span>4 598 €</span></li><li><span>Octobre et novembre<small class="tr-s">à payer le 1ᵉʳ février, avec décembre</small></span><span>3 328 €</span></li></ul><a class="e-btn pi-go" href="#">Déclarer le T3</a></aside></div></section>
+<section class="an3-bl" id="s5"><h2 class="an3-num">5 · Ce qui quitte la page</h2><p class="e-hint">Rien n’est perdu : chaque chose a déjà sa place, ou en reçoit une.</p><section class="e-card" style="width:1008px"><table class="e-t pi-bg"><thead><tr><th>Ce qui part</th><th>Où le retrouver</th><th>Pourquoi</th></tr></thead><tbody>
+<tr><td>La courbe du disponible</td><td>« Te verser chaque mois »</td><td>Remplacée par une réponse, oui ou non, et une barre par mois</td></tr>
+<tr><td>Le flux du mois</td><td>Au clic sur le mois, avec « Pointer » et « Payer »</td><td>Il redisait le graphe des entrées et sorties</td></tr>
+<tr><td>Les trois mois passés</td><td>Analyse, « Ce que tu te verses »</td><td>Déjà là-bas, mois par mois</td></tr>
+<tr><td>Le seuil de CA</td><td>Pilote et Analyse</td><td>Déjà sur les deux</td></tr>
+<tr class="last"><td>« Redevable de la TVA depuis le… »</td><td>Obligations, dossier de TVA</td><td>C’est une règle à déclarer, pas de l’argent sur le compte</td></tr></tbody></table></section></section>
+<template id="v-du"><h2>Dû</h2><div class="e-num">20 495 €</div><a class="pi-porte" href="#" data-v="urssaf"><i class="e-dot" style="background:var(--c-urssaf)"></i><span class="n">URSSAF<small><b class="late">▲ 4 598 € en retard</b> · le reste en février</small></span><b>7 926 €</b><span class="fl">›</span></a><a class="pi-porte" href="#"><i class="e-dot" style="background:var(--c-cfe)"></i><span class="n">CFE 2026<small>le 15 décembre</small></span><b>214 €</b><span class="fl">›</span></a><a class="pi-porte" href="#"><i class="e-dot" style="background:var(--c-tva)"></i><span class="n">TVA due<small>le 4 mai</small></span><b>3 140 €</b><span class="fl">›</span></a><a class="pi-porte" href="#"><i class="e-dot" style="background:var(--c-impot)"></i><span class="n">Impôt 2026 à provisionner<small>premier prélèvement le 27 septembre</small></span><b>9 215 €</b><span class="fl">›</span></a></template><template id="v-vers"><div class="tr-v" data-mode="cumul" data-montant="3000" data-arret="0" data-tel="1"><div class="tr-t"><div class="pi-ti"><h2 class="">Te verser chaque mois</h2><button type="button" class="pi-i" data-i aria-label="Comprendre : Te verser chaque mois" aria-expanded="false"><span aria-hidden="true">i</span></button><div class="pi-note" role="note"><p><b>Cumulé</b> : ce qui sera à toi à la fin de chaque mois, une fois ton versement pris et le dû mis de côté. Sous la ligne, tu entames ta trésorerie de sécurité.</p><p><b>Par mois</b> : ce qui entre, ce qui sort, et la balance.</p><p>Compté : tes factures envoyées et ton planning signé, jusqu’au 30 juin 2027. Aucune mission nouvelle n’est supposée.</p></div></div><div class="tr-pas" role="group" aria-label="Montant par mois"><button type="button" data-pas="-500" aria-label="Moins 500 euros">−</button><output></output><button type="button" data-pas="500" aria-label="Plus 500 euros">+</button></div></div>
+<p class="tr-rep" aria-live="polite"></p>
+<div class="tr-cmd"><div class="e-seg" role="group" aria-label="Lecture du graphe"><a href="#" data-m="mois">Par mois</a><a href="#" data-m="cumul">Cumulé</a></div><div class="tr-leg"></div></div>
+<div class="tr-g"></div>
+<label class="tr-si"><input type="checkbox" data-si> Et si ta mission s’arrêtait le 31 décembre ?</label></div></template><template id="v-urssaf"><div class="e-lab">Dû</div><h2>URSSAF et CFP</h2><div class="e-num">7 926 €</div><ul class="pi-eq"><li><span>Troisième trimestre<small class="tr-s"><b class="late">▲ en retard</b> · limite le 31 octobre</small></span><span>4 598 €</span></li><li><span>Octobre et novembre<small class="tr-s">à payer le 1ᵉʳ février, avec décembre</small></span><span>3 328 €</span></li></ul><a class="e-btn pi-go" href="#">Déclarer le T3</a></template><template id="v-releve"><h2>Relevé du 27 novembre</h2><ul class="pi-eq" style="margin-top:12px"><li><span>Assurance Démo<small class="tr-s">3 novembre</small></span><span>−42,00 €</span></li><li><span>Bistrot Démo<small class="tr-s">19 novembre</small></span><span>−46,80 €</span></li></ul><a class="e-btn pi-go" href="#">Classer</a><a class="e-btn" style="width:100%;margin-top:10px" href="#">Mouvements du compte</a></template>
+</div>
+<script>
+/* Le graphe se redessine quand le montant, la lecture ou le « et si » change :
+   on juge la réponse, pas une image figée. */
+(function () {
+  var D = [{"max":3827,"mois":[{"m":"2026-11","e":0,"d":123,"urssaf":4598,"tva":0,"impot":0,"cfe":0,"le":{"urssaf":"2026-10-31"},"sans":14227,"solde":30124},{"m":"2026-12","e":8640,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":214,"le":{"cfe":"2026-12-15"},"sans":18427,"solde":38427},{"m":"2027-01","e":8928,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":22771,"solde":47232},{"m":"2027-02","e":0,"d":123,"urssaf":5186,"tva":0,"impot":0,"cfe":0,"le":{"urssaf":"2027-02-01"},"sans":22648,"solde":41924},{"m":"2027-03","e":18900,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":31981,"solde":60701},{"m":"2027-04","e":10800,"d":123,"urssaf":5983,"tva":4638,"impot":0,"cfe":0,"le":{"urssaf":"2027-04-30","tva":"2027-04-30"},"sans":37261,"solde":60757},{"m":"2027-05","e":10200,"d":123,"urssaf":0,"tva":4580,"impot":0,"cfe":0,"le":{"tva":"2027-05-04"},"sans":42241,"solde":66254},{"m":"2027-06","e":9000,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":46621,"solde":75131},{"m":"2027-07","e":10800,"d":123,"urssaf":0,"tva":5000,"impot":0,"cfe":0,"le":{"tva":"2027-07-31"},"sans":51902,"solde":80808},{"m":"2027-08","e":0,"d":123,"urssaf":6450,"tva":0,"impot":0,"cfe":0,"le":{"urssaf":"2027-08-02"},"sans":51779,"solde":74235},{"m":"2027-09","e":0,"d":123,"urssaf":0,"tva":0,"impot":2559,"cfe":0,"le":{"impot":"2027-09-27"},"sans":51656,"solde":71553},{"m":"2027-10","e":0,"d":123,"urssaf":0,"tva":1800,"impot":2559,"cfe":0,"le":{"impot":"2027-10-25","tva":"2027-10-31"},"sans":51533,"solde":67071}]},{"max":1242,"mois":[{"m":"2026-11","e":0,"d":123,"urssaf":4598,"tva":0,"impot":0,"cfe":0,"le":{"urssaf":"2026-10-31"},"sans":14227,"solde":30124},{"m":"2026-12","e":8640,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":214,"le":{"cfe":"2026-12-15"},"sans":18427,"solde":38427},{"m":"2027-01","e":8928,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":22771,"solde":47232},{"m":"2027-02","e":0,"d":123,"urssaf":5186,"tva":0,"impot":0,"cfe":0,"le":{"urssaf":"2027-02-01"},"sans":22648,"solde":41924},{"m":"2027-03","e":0,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":22525,"solde":41801},{"m":"2027-04","e":0,"d":123,"urssaf":1920,"tva":1488,"impot":0,"cfe":0,"le":{"urssaf":"2027-04-30","tva":"2027-04-30"},"sans":22402,"solde":38270},{"m":"2027-05","e":0,"d":123,"urssaf":0,"tva":4580,"impot":0,"cfe":0,"le":{"tva":"2027-05-04"},"sans":22279,"solde":33567},{"m":"2027-06","e":0,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":22156,"solde":33444},{"m":"2027-07","e":0,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":22033,"solde":33321},{"m":"2027-08","e":0,"d":123,"urssaf":0,"tva":0,"impot":0,"cfe":0,"le":{},"sans":21910,"solde":33198},{"m":"2027-09","e":0,"d":123,"urssaf":0,"tva":0,"impot":2559,"cfe":0,"le":{"impot":"2027-09-27"},"sans":21787,"solde":30516},{"m":"2027-10","e":0,"d":123,"urssaf":0,"tva":0,"impot":2559,"cfe":0,"le":{"impot":"2027-10-25"},"sans":21664,"solde":27835}]}], SECU = 8000, DEJA = 2400;
+  var C = ['nov.', 'déc.', 'janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.'];
+  var L = ['novembre 2026', 'décembre 2026', 'janvier 2027', 'février 2027', 'mars 2027', 'avril 2027', 'mai 2027', 'juin 2027', 'juillet 2027', 'août 2027', 'septembre 2027', 'octobre 2027'];
+  var N = [['urssaf', 'URSSAF', '--c-urssaf'], ['tva', 'TVA', '--c-tva'], ['impot', 'Impôt', '--c-impot'], ['cfe', 'CFE', '--c-cfe'], ['d', 'Dépenses prévues', '--muted']];
+  function eur(n) { return (n < 0 ? '−' : '') + String(Math.abs(Math.round(n))).replace(/\B(?=(\d{3})+$)/g, '\u202f') + ' €'; }
+  function k(n) { return (Math.round(n / 100) / 10).toFixed(1).replace('.', ',').replace('-', '−'); }
+  function calc(a, v) {
+    var cum = 0;
+    return D[a].mois.map(function (r, i) {
+      var p = i ? v : Math.max(0, v - DEJA); cum += p;
+      var s = r.urssaf + r.tva + r.impot + r.cfe + r.d + p;
+      return { r: r, p: p, s: s, bal: r.e - s, dispo: r.sans - cum, solde: r.solde - cum };
+    });
+  }
+  function ton(d) { return d < 0 ? '--red' : d < SECU ? '--amber' : '--green'; }
+  function rect(x, y, w, h, c, r) { return h < 0.5 ? '' : '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + Math.min(r === undefined ? 5 : r, h / 2) + '" style="fill:var(' + c + ')"/>'; }
+  function txt(x, y, t, c, cls, a) { return '<text x="' + x + '" y="' + y + '" text-anchor="' + (a || 'middle') + '" class="' + (cls || '') + '"' + (c ? ' style="fill:var(' + c + ')"' : '') + '>' + t + '</text>'; }
+  function dessiner(el) {
+    var tel = el.dataset.tel === '1', v = +el.dataset.montant, a = +el.dataset.arret, mode = el.dataset.mode, M = calc(a, v);
+    var W = tel ? 352 : 1084, H = tel ? 250 : 270, g = tel ? 0 : 44, pas = (W - g) / 12, b = tel ? 14 : 30, s = '';
+    var bas = H - 24, i, x, haut;
+    el.querySelector('output').textContent = eur(v);
+    el.querySelector('[data-si]').checked = a === 1;
+    el.querySelectorAll('[data-m]').forEach(function (e) { e.classList.toggle('on', e.dataset.m === mode); });
+    var col = function (i) { x = g + pas * i; return '<g data-v="m' + i + '" data-mv="' + v + '" data-ma="' + a + '" tabindex="0" role="button" aria-label="' + L[i] + ' : le détail"><rect class="fond" x="' + (x + 1) + '" y="0" width="' + (pas - 2) + '" height="' + H + '" rx="10" fill="transparent"/>'; };
+    if (mode === 'cumul') {
+      var mx = Math.max(12000, Math.max.apply(null, M.map(function (m) { return m.dispo; }))), mn = Math.min(0, Math.min.apply(null, M.map(function (m) { return m.dispo; })));
+      var ec = (bas - 34) / (mx - mn), z = 26 + mx * ec; haut = z - SECU * ec;
+      if (mn < 0) z -= 0;
+      for (i = 0; i < 12; i++) {
+        var d = M[i].dispo, cx = g + pas * i + pas / 2;
+        s += col(i) + (d >= 0 ? rect(cx - b / 2, z - d * ec, b, d * ec, ton(d), 7) : rect(cx - b / 2, z, b, -d * ec, ton(d), 7))
+          + txt(cx, d >= 0 ? z - d * ec - 7 : z - 7, k(d), d < SECU ? ton(d) : '--text', 'val') + txt(cx, H - 4, tel ? C[i].charAt(0).toUpperCase() : C[i]) + '</g>';
+      }
+      s += '<line x1="' + g + '" x2="' + W + '" y1="' + z + '" y2="' + z + '" style="stroke:var(--line-2)"/>';
+      s = '<line x1="' + g + '" x2="' + W + '" y1="' + haut + '" y2="' + haut + '" style="stroke:var(--amber);stroke-width:1.6;stroke-dasharray:3 4;pointer-events:none"/>' + s;
+      if (!tel) s += txt(0, haut + 4, '8 k€', '--amber', 'val', 'start');
+    } else {
+      var up = Math.max.apply(null, M.map(function (m) { return m.r.e; })), dn = Math.max.apply(null, M.map(function (m) { return m.s; }));
+      var e2 = (bas - 58) / (up + dn), z2 = 20 + up * e2;
+      for (i = 0; i < 12; i++) {
+        var m = M[i], c2 = g + pas * i + pas / 2, y = z2 + 2;
+        s += col(i) + rect(c2 - b / 2, z2 - m.r.e * e2, b, m.r.e * e2, '--green', 6);
+        if (m.r.e) s += txt(c2, z2 - m.r.e * e2 - 6, k(m.r.e), '', '');
+        N.forEach(function (n) { var h = m.r[n[0]] * e2; s += rect(c2 - b / 2, y, b, h - 1, n[2], 2); y += h; });
+        s += rect(c2 - b / 2, y, b, m.p * e2 - 1, '--bar-soft', 3);
+        s += txt(c2, H - 22, (m.bal > 0 ? '+' : '') + k(m.bal), m.bal < 0 ? '--red' : '--green', 'val') + txt(c2, H - 4, tel ? C[i].charAt(0).toUpperCase() : C[i]) + '</g>';
+      }
+      s += '<line x1="' + g + '" x2="' + W + '" y1="' + z2 + '" y2="' + z2 + '" style="stroke:var(--line-2)"/>';
+      if (!tel) s += txt(0, H - 22, 'balance', '', '', 'start');
+    }
+    el.querySelector('.tr-g').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="group" aria-label="' + (mode === 'cumul' ? 'Ce qui sera à toi à la fin de chaque mois' : 'Entrées, sorties et balance de chaque mois') + ', en milliers d’euros">' + s + '</svg>';
+    var lg = mode === 'cumul' ? [['--green', 'à toi en fin de mois, en k€']].concat(M.some(function (m) { return m.dispo < SECU && m.dispo >= 0; }) ? [['--amber', 'sécurité entamée']] : [], M.some(function (m) { return m.dispo < 0; }) ? [['--red', 'il manque']] : [])
+      : [['--green', 'entrées, en k€'], ['--c-urssaf', 'URSSAF'], ['--c-tva', 'TVA'], ['--c-impot', 'impôt'], ['--muted', 'dépenses'], ['--bar-soft', 'versé à toi']];
+    el.querySelector('.tr-leg').innerHTML = lg.map(function (l) { return '<span><i style="background:var(' + l[0] + ')"></i>' + l[1] + '</span>'; }).join('') + (mode === 'cumul' ? '<span><i style="height:0;width:16px;border-radius:0;border-top:2px dotted var(--amber)"></i>trésorerie de sécurité, 8 k€</span>' : '');
+    var f = M.findIndex(function (m) { return m.dispo < SECU; }), mx2 = Math.floor(D[a].max / 100) * 100;
+    el.querySelector('.tr-rep').innerHTML = (f < 0 ? '<span class="ok">● Oui, au moins jusqu’en octobre 2027</span>'
+      : f === 0 ? '<span class="late">▲ Non, dès ce mois-ci</span>' : '<span class="warn">◇ Oui, jusqu’en ' + L[f - 1] + '</span>')
+      + (v === mx2 ? '' : '<button type="button" data-max="' + mx2 + '">Pour tenir douze mois, au plus <u>' + eur(mx2) + '</u></button>');
+  }
+  document.querySelectorAll('.tr-v').forEach(dessiner);
+  window.trDessiner = dessiner;
+  window.trMois = function (i, v, a) {
+    var m = calc(a, v)[i], r = m.r, li = function (n, s, x, g) { return '<li><span>' + n + (s ? '<small class="tr-s">' + s + '</small>' : '') + '</span><span>' + x + (g ? '<a class="e-mini" href="#">' + g + '</a>' : '') + '</span></li>'; };
+    var jour = function (d) { var t = d.split('-'), mo = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'][t[1] - 1]; return 'le ' + (t[2] === '01' ? '1ᵉʳ' : +t[2]) + ' ' + mo; };
+    var h = '<div class="e-lab">' + (i ? 'Prévu' : 'Ce qui reste à venir') + '</div><h2 style="text-transform:capitalize">' + L[i] + '</h2><div class="e-num" style="color:var(' + (m.bal < 0 ? '--red' : '--green') + ')">' + (m.bal > 0 ? '+' : '') + eur(m.bal) + '</div><ul class="pi-eq">';
+    h += r.e ? li(i === 1 ? 'Agence Démo Conseil' : 'Planning signé', i === 1 ? 'facture envoyée, le 31 décembre' : 'au délai de paiement du client', eur(r.e), i === 1 ? 'Pointer' : '') : li('Rien n’entre', '', '0 €');
+    N.forEach(function (n) { if (r[n[0]]) h += li(n[1], n[0] === 'd' ? 'la moyenne de tes mois' : (i === 0 ? '<b class="late">▲ en retard</b> · limite ' : '') + jour(r.le[n[0]]), eur(-r[n[0]]), i < 2 && n[0] !== 'd' ? (i ? 'Payer' : 'Déclarer') : ''); });
+    h += li('Te verser', i ? '' : 'le reste des ' + eur(v) + ' de novembre', eur(-m.p)) + '<li class="t"><span>Balance du mois</span><span>' + eur(m.bal) + '</span></li></ul><ul class="pi-eq">' + li('Solde en fin de mois', '', eur(m.solde)) + li('Dû, mis de côté', '', eur(m.dispo - m.solde)) + '<li class="t"><span>À toi</span><span>' + eur(m.dispo) + '</span></li></ul>';
+    return h;
+  };
+  document.querySelectorAll('[data-fige]').forEach(function (e) { e.innerHTML = trMois(+e.dataset.fige, 3000, 0); });
+  document.addEventListener('change', function (ev) { if (ev.target.matches('[data-si]')) { var e = ev.target.closest('.tr-v'); e.dataset.arret = ev.target.checked ? 1 : 0; dessiner(e); } });
+  document.addEventListener('click', function (ev) {
+    var e = ev.target.closest('.tr-v'), t; if (!e) return;
+    if ((t = ev.target.closest('[data-pas]'))) e.dataset.montant = Math.min(9000, Math.max(0, (+t.dataset.pas > 0 ? Math.floor(e.dataset.montant / 500) : Math.ceil(e.dataset.montant / 500)) * 500 + +t.dataset.pas));
+    else if ((t = ev.target.closest('[data-m]'))) e.dataset.mode = t.dataset.m;
+    else if ((t = ev.target.closest('[data-max]'))) e.dataset.montant = t.dataset.max;
+    else return;
+    dessiner(e);
+  });
+})();
+/* ?mode=calme|nuit|sombre|clair : les quatre thèmes de l'application. */
+(function () {
+  var mode = new URLSearchParams(location.search).get('mode');
+  if (['calme', 'nuit', 'sombre', 'clair'].indexOf(mode) === -1) return;
+  document.querySelectorAll('.ec').forEach(function (e) { e.className = e.className.replace(/m-\w+/, 'm-' + mode); });
+})();
+/* Le détail au clic, l'explication derrière le « i ». */
+(function () {
+  var hote = document.querySelector('.pi-planche'), ouvert = null;
+  function fermer() { if (ouvert) { ouvert.remove(); ouvert = null; } }
+  function ouvrir(c) {
+    var html = /^m\d+$/.test(c.dataset.v) ? trMois(+c.dataset.v.slice(1), +(c.dataset.mv || 3000), +(c.dataset.ma || 0)) : document.getElementById('v-' + c.dataset.v).innerHTML;
+    fermer();
+    ouvert = document.createElement('aside');
+    ouvert.className = 'pi-volet fixe'; ouvert.setAttribute('role', 'dialog');
+    ouvert.innerHTML = '<div class="pi-ferme"><button type="button" class="pi-x" data-ferme aria-label="Fermer">✕</button></div>' + html;
+    hote.appendChild(ouvert);
+    ouvert.querySelectorAll('.tr-v').forEach(trDessiner);
+  }
+  document.addEventListener('click', function (ev) {
+    if (ev.target.closest('a')) ev.preventDefault();
+    var i = ev.target.closest('[data-i]');
+    if (i) return i.setAttribute('aria-expanded', i.parentNode.classList.toggle('ouvert'));
+    if (ev.target.closest('[data-ferme]')) return fermer();
+    var c = ev.target.closest('[data-v]'); if (c) ouvrir(c);
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape') fermer();
+    if (ev.key === 'Enter' && ev.target.matches && ev.target.matches('g[data-v]')) ouvrir(ev.target);
+  });
+})();
+</script>
+</body>
+</html>
