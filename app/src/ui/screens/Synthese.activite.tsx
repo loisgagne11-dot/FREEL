@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { type ReactNode, useEffect, useId, useMemo, useState } from 'react';
 import { useFaits } from '../../state/store';
 import {
   type LigneDesAnnees, type Synthese as ModeleSynthese, porteLeLosange, synthese
@@ -59,22 +59,49 @@ function Motif({ children }: { readonly children: ReactNode }) {
 
 type Lecture = 'ca' | 'benefice' | 'cumul';
 
+/**
+ * Au bureau, deux bascules : ce qu'on lit, puis par mois ou cumulé. Au
+ * téléphone, une seule à trois positions : deux rangées de boutons auraient
+ * repoussé le graphe sous le pli.
+ */
 function CarteGraphe({ s, telephone }: { readonly s: ModeleSynthese; readonly telephone: boolean }) {
   const [lecture, setLecture] = useState<Lecture>('ca');
+  const id = useId();
+  const benefice = lecture === 'benefice';
   return (
     <section className={st.carte}>
       <div className={st.enTeteGraphe}>
-        {lecture === 'benefice' ? <TeteBenefice s={s} /> : <TeteCa s={s} />}
-        <Onglets
-          idGroupe="synthese-graphe" libelle="Ce que montre le graphe" segmente actif={lecture} onChange={setLecture}
-          onglets={[
-            { id: 'ca', libelle: telephone ? 'CA' : 'Chiffre d’affaires' }, { id: 'benefice', libelle: 'Bénéfice' }, { id: 'cumul', libelle: 'Cumul' }
-          ]}
-        />
+        {benefice ? <TeteBenefice s={s} /> : <TeteCa s={s} />}
+        <div className={st.bascules}>
+          {telephone ? (
+            <Onglets
+              idGroupe={id} libelle="Ce que montre le graphe" segmente actif={lecture} onChange={setLecture}
+              onglets={[{ id: 'ca', libelle: 'CA' }, { id: 'benefice', libelle: 'Bénéfice' }, { id: 'cumul', libelle: 'Cumul' }]}
+            />
+          ) : (
+            <>
+              <Onglets
+                idGroupe={id} libelle="Ce que montre le graphe" segmente actif={benefice ? 'benefice' : 'ca'} onChange={setLecture}
+                onglets={[{ id: 'ca', libelle: 'Chiffre d’affaires' }, { id: 'benefice', libelle: 'Bénéfice' }]}
+              />
+              {!benefice && (
+                <div className={st.segment} role="group" aria-label="Par mois ou cumulé">
+                  <button type="button" aria-pressed={lecture === 'ca'} onClick={() => setLecture('ca')}>Par mois</button>
+                  <button type="button" aria-pressed={lecture === 'cumul'} onClick={() => setLecture('cumul')}>Cumulé</button>
+                </div>
+              )}
+            </>
+          )}
+        </div>
       </div>
-      <div role="tabpanel" id={`synthese-graphe-panneau-${lecture}`} aria-labelledby={`synthese-graphe-${lecture}`}>
-        {lecture === 'cumul' ? <Cumul s={s} /> : <BarresParMois key={lecture} s={s} benefice={lecture === 'benefice'} telephone={telephone} />}
-      </div>
+      {(() => {
+        const onglet = telephone || lecture !== 'cumul' ? lecture : 'ca';
+        return (
+          <div role="tabpanel" id={`${id}-panneau-${onglet}`} aria-labelledby={`${id}-${onglet}`}>
+            {lecture === 'cumul' ? <Cumul s={s} /> : <BarresParMois key={lecture} s={s} benefice={benefice} telephone={telephone} />}
+          </div>
+        );
+      })()}
     </section>
   );
 }
@@ -230,7 +257,7 @@ function libelleDeLaLigne(l: LigneDesAnnees, s: ModeleSynthese): readonly [strin
     case 'projete': return [String(l.annee), 'estimée au 31 décembre'];
     case 'en_cours': return [String(l.annee), `au ${jourEtMois(s.aujourdhui)}`];
     case 'close': return [String(l.annee), l.creation && l.resultat.statut !== 'refuse' ? `création, ${l.resultat.valeur.mois} mois` : ''];
-    case 'vision': return l.creation ? ['Depuis la création', ''] : [`Depuis ${l.annee}`, ''];
+    case 'vision': return l.creation ? ['Depuis la création', s.debutActivite === null ? '' : `le ${dateLongue(s.debutActivite)}`] : [`Depuis ${l.annee}`, ''];
     default: { const jamais: never = l.nature; return jamais; }
   }
 }
@@ -247,7 +274,7 @@ function valeursDe(l: LigneDesAnnees): readonly (number | null)[] {
   return [
     c.encaisse, net(c.beneficeAvantImpot), c.impot === null ? null : net(c.benefice),
     // Sans impôt calculable, l'après-impôt et son « par mois » se taisent ensemble.
-    c.impot === null ? null : lire(l.parMois, (v) => v.parMois), lire(l.imposable, (v) => v)
+    c.impot === null ? null : lire(l.parMois, (v) => net(v.parMois)), lire(l.imposable, (v) => v)
   ];
 }
 
@@ -292,6 +319,7 @@ function TableauDesAnnees({ s }: { readonly s: ModeleSynthese }) {
 }
 
 function PartieAnnees({ s }: { readonly s: ModeleSynthese }) {
+  const id = useId();
   const cle = (l: LigneDesAnnees): string => `${l.nature}-${l.annee}`;
   const [choisie, setChoisie] = useState(`en_cours-${s.annee}`);
   const l = s.annees.find((x) => cle(x) === choisie) ?? s.annees[0];
@@ -306,8 +334,8 @@ function PartieAnnees({ s }: { readonly s: ModeleSynthese }) {
       montant={<Montant>{eur(valeursDe(total)[0] ?? 0)}</Montant>}
       sous={total.nature === 'vision' && total.creation ? 'CA encaissé depuis la création' : `CA encaissé depuis ${total.annee}`}
     >
-      <Onglets idGroupe="synthese-annees" libelle="Période lue" segmente actif={cle(l)} onChange={setChoisie} onglets={s.annees.map((x) => ({ id: cle(x), libelle: court(x) }))} />
-      <div role="tabpanel" id={`synthese-annees-panneau-${cle(l)}`} aria-labelledby={`synthese-annees-${cle(l)}`}>
+      <Onglets idGroupe={id} libelle="Période lue" segmente actif={cle(l)} onChange={setChoisie} onglets={s.annees.map((x) => ({ id: cle(x), libelle: court(x) }))} />
+      <div role="tabpanel" id={`${id}-panneau-${cle(l)}`} aria-labelledby={`${id}-${cle(l)}`}>
         <p className={st.p}><b>{annee}</b> {precision} <Info libelle="Comment lire ces montants">{aideDesAnnees(s)}</Info></p>
         {l.resultat.statut === 'refuse' ? <Motif>{l.resultat.motif}</Motif>
           : COLONNES.map((c, i) => <Ligne key={c} libelle={c}><Valeur v={vs[i] ?? null} l={l} /></Ligne>)}
@@ -380,7 +408,9 @@ function PartieClients({ s, ouverte }: { readonly s: ModeleSynthese; readonly ou
         </>
       )}
       <Ligne libelle="Ils te paient en">{s.delaiMedian === null ? 'pas encore mesuré' : `${s.delaiMedian} jours`}</Ligne>
-      {(s.clients[0]?.part ?? 0) > 0.5 && s.clients.length > 1 && <p className={st.p}>Au-delà de la moitié avec un seul client, une banque pose la question.</p>}
+      {(s.clients[0]?.part ?? 0) > 0.5 && s.clients.length > 1 && (
+        <p className={st.p}>Un client pèse plus de la moitié <Info libelle="Pourquoi le dire">Au-delà de la moitié du chiffre d’affaires avec un seul client, une banque pose la question.</Info></p>
+      )}
     </Partie>
   );
 }

@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { euros } from '../domain/types';
 import type { Mois } from '../domain/types';
 import { chargerJeu, le } from '../test/jeu-d-essai';
 import { beneficeNetEntre } from './selecteurs.analyse';
 import { etatDuCarnet } from './selecteurs.carnet';
-import {
-  type AnneeBanque, capaciteDEmprunt, capitalEmpruntable, jalonsDe, revenuRetenu, sirenDe, syntheseBanque
-} from './selecteurs.synthese.banque';
+import { valeurPubliee } from '../test/resolution';
+import { previsionnelDe } from './selecteurs.synthese.previsionnel';
+import { jalonsDe, sirenDe, syntheseBanque } from './selecteurs.synthese.banque';
 import { tresorerieDouzeMois } from './selecteurs.tresorerie';
 
 /* Le jeu d'essai à forme réelle, lu au 15 décembre 2026 : activité commencée
@@ -36,73 +35,98 @@ describe('l’en-tête de la version banque', () => {
   });
 });
 
-describe('les années que lit la banque', () => {
-  it('compte l’année de création sur ses neuf mois, et l’année en cours jusqu’à aujourd’hui', () => {
-    const [creation, enCours] = S.annees;
-    expect(creation).toMatchObject({ annee: 2025, mois: 9, creation: true, enCours: false, chiffreDAffaires: 27600 });
-    expect(creation?.revenuImposable).toMatchObject({ statut: 'publie', valeur: 18216 });
-    expect(enCours).toMatchObject({ annee: 2026, enCours: true, chiffreDAffaires: 72480 });
-    expect(enCours?.projete?.chiffreDAffaires).toBe(79680);
+describe('les exercices que lit la banque', () => {
+  it('compte l’année de création sur ses neuf mois, l’année en cours jusqu’à aujourd’hui, puis la suivante', () => {
+    expect(S.exercices.map((e) => [e.annee, e.nature, e.mois])).toEqual([[2025, 'clos', 9], [2026, 'en_cours', 12], [2027, 'previsionnel', 12]]);
+    const [creation, enCours, prevu] = S.exercices;
+    expect(valeurPubliee(creation!.resultat).composition.encaisse).toBe(27600);
+    expect(valeurPubliee(creation!.imposable)).toBe(18216);
+    expect(valeurPubliee(enCours!.resultat).composition.encaisse).toBe(72480);
+    expect(prevu!.resultat.statut).toBe('hypothese');
   });
 
   /* Invariant 4 : le chiffre d'affaires d'une année est celui de l'Analyse, pas un second compte. */
-  it('porte le même chiffre d’affaires que l’Analyse pour l’année close', () => {
-    const analyse = beneficeNetEntre(JEU, '2025-04' as Mois, '2025-12' as Mois, AU_15_DECEMBRE);
-    expect(analyse.statut).not.toBe('refuse');
-    if (analyse.statut === 'refuse') return;
-    expect(S.annees[0]?.chiffreDAffaires).toBe(analyse.valeur.composition.encaisse);
+  it('porte le même résultat que l’Analyse pour l’année close', () => {
+    expect(S.exercices[0]?.resultat).toEqual(beneficeNetEntre(JEU, '2025-04' as Mois, '2025-12' as Mois, AU_15_DECEMBRE));
+  });
+
+  /* La capacité de rémunération : sur des mois entiers, jamais sur les quinze jours de décembre. */
+  it('ramène le bénéfice au mois sur les seuls mois entiers', () => {
+    expect(S.exercices.map((e) => Math.round(valeurPubliee(e.parMois).parMois))).toEqual([2386, 4049, 4423]);
+  });
+
+  /* Quinze jours de décembre comptés entiers donnaient une occupation que le mois n'a pas. */
+  it('arrête les jours de l’année en cours à aujourd’hui', () => {
+    expect([S.exercices[1]?.jours, S.exercices[1]?.ouvres]).toEqual([197, 238]);
+  });
+
+  it('trace chaque mois, le mois en cours du côté prévu, et retombe sur le prévisionnel de l’année', () => {
+    expect(S.mois).toHaveLength(33);
+    expect(S.mois.filter((m) => m.prevu)[0]?.mois).toBe('2026-12');
+    const somme = S.mois.filter((m) => m.mois.startsWith('2027')).reduce((t, m) => t + m.chiffreDAffaires, 0);
+    expect(somme).toBeCloseTo(valeurPubliee(S.exercices[2]!.resultat).composition.encaisse, 2);
+  });
+});
+
+describe('le prévisionnel', () => {
+  const p = valeurPubliee(previsionnelDe(JEU, AU_15_DECEMBRE));
+
+  /*
+   * La preuve que les faits prévus se lisent comme des faits : l'année en cours,
+   * complétée de ce qu'elle attend, retombe sur la projection du Pilote.
+   */
+  it('finit l’année en cours sur la projection du Pilote', () => {
+    const lu = valeurPubliee(beneficeNetEntre(p.faits, '2026-01' as Mois, '2026-12' as Mois, p.auTerme)).composition;
+    const pilote = valeurPubliee(S.projete).composition;
+    expect(lu.encaisse).toBeCloseTo(pilote.encaisse, 2);
+    expect(lu.benefice).toBeCloseTo(pilote.benefice, 2);
+  });
+
+  it('dit ses hypothèses : le rythme, les congés, la part du carnet', () => {
+    expect(p.rythmes).toEqual([{ joursParSemaine: 4, tjm: 500 }]);
+    expect(p.conges).toBe(25);
+    expect(p.auCarnet).toBeLessThan(valeurPubliee(S.exercices[2]!.resultat).composition.encaisse);
+  });
+
+  /* Demande du propriétaire (22/12) : « une somme de jours de congés théorique […] soustraite dans la prévision ». */
+  it('retire les congés théoriques de Réglages', () => {
+    const sans = valeurPubliee(previsionnelDe({ ...JEU, joursDeReposParAn: 0 }, AU_15_DECEMBRE));
+    expect(sans.jours).toBeGreaterThan(p.jours + 15);
+    expect(sans.produit).toBeGreaterThan(p.produit);
+  });
+
+  /* Prolonger un contrat qui s'arrête en mars promettrait à la banque neuf mois que personne n'a signés. */
+  it('arrête une mission à sa date de fin', () => {
+    const finie = { ...JEU, missions: JEU.missions.map((m) => ({ ...m, fin: '2027-03-31' as never })) };
+    expect(valeurPubliee(previsionnelDe(finie, AU_15_DECEMBRE)).jours).toBeLessThan(p.jours / 2);
+  });
+
+  it('s’abstient sans mission ni facture attendue', () => {
+    expect(previsionnelDe({ ...JEU, missions: [], recettes: JEU.recettes.filter((r) => r.encaisseeLe !== null) }, AU_15_DECEMBRE).statut).toBe('refuse');
   });
 });
 
 describe('le revenu retenu', () => {
   /*
-   * La banque moyenne des avis d'imposition, pas des mois : diviser 18 216 € +
-   * 52 589 € par vingt et un mois d'activité donnait ≈ 3 372 € par mois, et le
-   * dossier promettait encore plus que ce que la banque lira.
+   * Lot 72 : 18 216 € gagnés en neuf mois se divisaient par douze, 1 518 € par
+   * mois. « je ne comprends pas le 1518 » (22/12) : personne ne l'avait gagné.
    */
-  it('moyenne les revenus imposables ANNUELS, l’année de création comprise telle quelle', () => {
-    expect(S.revenuAvecAnneeEnCours.statut).toBe('hypothese');
-    if (S.revenuAvecAnneeEnCours.statut === 'refuse') return;
-    expect(S.revenuAvecAnneeEnCours.valeur.annees).toEqual([2025, 2026]);
-    expect(S.revenuAvecAnneeEnCours.valeur.mensuel).toBeCloseTo((18216 + 52588.8) / 2 / 12, 2);
+  it('divise par les mois d’activité, jamais par douze une année commencée en avril', () => {
+    expect(valeurPubliee(S.revenuDesAvis)).toMatchObject({ mois: 9, annees: [2025], mensuel: 2024 });
+    const tout = valeurPubliee(S.revenuDepuisLeDebut);
+    expect(tout).toMatchObject({ du: '2025-04', au: '2026-11', mois: 20 });
+    expect(tout.mensuel).toBeCloseTo((18216 + 47836.8) / 20, 1);
   });
 
-  it('sur les seules années closes, ne lit que 2025, et publie : aucune projection n’y entre', () => {
-    expect(S.revenuAnneesCloses).toMatchObject({ statut: 'publie', valeur: { annees: [2025], mensuel: 1518 } });
-  });
-
-  it('s’abstient sans année close, plutôt que de lire une année commencée', () => {
-    const seule: AnneeBanque = {
-      annee: 2026, mois: 3, creation: true, enCours: true, chiffreDAffaires: euros(9000),
-      revenuImposable: { statut: 'publie', valeur: euros(5940), source: 'x', verifieLe: '2026-01-01' as never },
-      projete: null
-    };
-    expect(revenuRetenu([seule], false).statut).toBe('refuse');
-    expect(revenuRetenu([seule], true).statut).toBe('hypothese');
+  it('s’abstient sans année close, plutôt que de lire une année commencée comme un avis', () => {
+    expect(syntheseBanque(JEU, le(2025, 11, 10)).revenuDesAvis.statut).toBe('refuse');
   });
 });
 
-describe('la capacité d’emprunt', () => {
-  it('rembourse un capital à annuité constante, et M × n à taux nul', () => {
-    // 1 000 € par mois, 3,5 % l'an, 25 ans : 199 754 € à l'euro près (tables d'amortissement usuelles).
-    expect(capitalEmpruntable(1000, 3.5, 25)).toBeCloseTo(199_754, -1);
-    expect(capitalEmpruntable(1000, 0, 25)).toBe(300_000);
-    expect(capitalEmpruntable(0, 3.5, 25)).toBe(0);
-  });
-
-  it('applique le taux d’effort au revenu retenu, retire les crédits en cours, et ne choisit pas le taux', () => {
-    const c = capaciteDEmprunt(2950.2, 0.35, { mensualitesEnCours: 300, tauxAnnuelPourcent: null, dureeAnnees: 25, apport: 20000 });
-    expect(c.mensualiteMax).toBeCloseTo(1032.57, 2);
-    expect(c.mensualitePossible).toBeCloseTo(732.57, 2);
-    expect(c.montant).toBeNull();
-    expect(c.budget).toBeNull();
-    const avecTaux = capaciteDEmprunt(2950.2, 0.35, { mensualitesEnCours: 300, tauxAnnuelPourcent: 3.5, dureeAnnees: 25, apport: 20000 });
-    expect(avecTaux.montant).toBeCloseTo(capitalEmpruntable(732.57, 3.5, 25), 0);
-    expect(avecTaux.budget).toBeCloseTo((avecTaux.montant ?? 0) + 20000, 0);
-  });
-
-  it('ne rend jamais une mensualité négative quand les crédits en cours dépassent la règle', () => {
-    expect(capaciteDEmprunt(1000, 0.35, { mensualitesEnCours: 900, tauxAnnuelPourcent: 3, dureeAnnees: 20, apport: 0 }).mensualitePossible).toBe(0);
+describe('le régime', () => {
+  /* Un seul dépassement ne fait pas perdre le micro : il en faut deux de suite. */
+  it('dit le plafond dépassé en 2027 et le micro conservé en 2028', () => {
+    expect(S.regime).toMatchObject({ anneeEnCoursDepasse: false, anneePrevueDepasse: true, perduEn: null });
   });
 });
 
@@ -141,6 +165,7 @@ describe('l’activité en cours', () => {
 
   it('garde pour le panneau la déclaration en retard du jeu d’essai', () => {
     expect(S.declarations).toEqual({ statut: 'en_retard', nombre: 1 });
+    expect(S.retards.map((o) => o.libelle)).toEqual(['URSSAF, T3 2026']);
   });
 });
 

@@ -35,8 +35,9 @@ const ECRANS = [
   ['#/activite/missions', 'missions', 'h2:has-text("Toutes les missions")'],
   ['#/tresorerie', 'tresorerie', 'text=Mois par mois'],
   ['#/obligations', 'obligations', null],
-  ['#/synthese', 'synthese', 'h2:has-text("Sur deux ans")'],
-  ['#/synthese/banque', 'synthese-banque', 'h3:has-text("Années fiscales")']
+  ['#/synthese', 'synthese', 'text=Prochaine déclaration'],
+  ['#/synthese/emprunter', 'synthese-emprunter', 'h2:has-text("Synthèse globale")'],
+  ['#/synthese/resultats', 'synthese-resultats', 'h2:has-text("Compte de résultat")']
 ];
 /** Les conteneurs de graphe dont le HTML est lu : leurs classes disent ce qu'ils sont. */
 const GRAPHE = '[class*=graph],[class*=legende],[class*=frise],[class*=courbe],[class*=Repart],[class*=barre]';

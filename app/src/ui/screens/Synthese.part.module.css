@@ -12,6 +12,7 @@
   cursor: pointer;
 }
 .partie > summary::-webkit-details-marker { display: none; }
+.partie > summary::before { content: none; }
 .partie > summary::after {
   content: '';
   grid-column: 3;

@@ -4,6 +4,7 @@ import { adresseCourante, composantALaDemande, sousRouteSiEcran } from '../compo
 import { Onglets, PanneauOnglet } from '../components/Onglets';
 import { dateLongue } from '../format';
 import { useRoute } from '../useRoute';
+import { useTelephone } from '../useTelephone';
 import { SyntheseActivite } from './Synthese.activite';
 import st from './Synthese.module.css';
 
@@ -31,6 +32,7 @@ type Vue = (typeof VUES)[number]['id'];
 export function Synthese() {
   const { ecran, sousRoute, naviguerVers } = useRoute();
   const groupe = useId();
+  const telephone = useTelephone();
   const vue: Vue = ecran.id === 'synthese' && ADRESSES_EMPRUNTER.has(sousRoute) ? 'emprunter' : 'activite';
   return (
     <div className={st.page} data-page={vue === 'emprunter' ? 'synthese-banque' : 'synthese'}>
@@ -45,8 +47,8 @@ export function Synthese() {
         />
         {/* Un bouton par vue : chacune imprime la sienne, et « Ton activité »
             s'imprimait déjà avant de devenir une vue. */}
-        <button type="button" className={vue === 'emprunter' ? st.bouton : st.boutonSecondaire} onClick={() => window.print()}>
-          {vue === 'emprunter' ? 'Exporter en PDF' : 'Imprimer'}
+        <button type="button" className={vue === 'emprunter' ? st.bouton : st.boutonSecondaire} aria-label={vue === 'emprunter' ? 'Exporter en PDF' : undefined} onClick={() => window.print()}>
+          {vue === 'activite' ? 'Imprimer' : telephone ? <>PDF</> : 'Exporter en PDF'}
         </button>
       </header>
       <PanneauOnglet idGroupe={groupe} id="activite" actif={vue === 'activite'}><SyntheseActivite /></PanneauOnglet>

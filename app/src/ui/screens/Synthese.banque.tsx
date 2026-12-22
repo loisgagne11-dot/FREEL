@@ -1,734 +1,350 @@
-import { useEffect, useId, useMemo, useState, type ReactNode } from 'react';
-import type { DateISO, Mois, Resolution, TypeActivite } from '../../domain/types';
+import { type ReactNode, useEffect, useId, useMemo, useState } from 'react';
 import { useFaits } from '../../state/store';
-import {
-  type CapaciteDEmprunt, type MoisDeChiffre, type RevenuRetenu, type SaisiesDEmprunt,
-  type SyntheseBanque as ModeleBanque, capaciteDEmprunt, syntheseBanque
-} from '../../state/selecteurs.synthese.banque';
-import { Greet } from '../components/Greet';
+import { type SyntheseBanque, syntheseBanque } from '../../state/selecteurs.synthese.banque';
+import type { Exercice } from '../../state/selecteurs.synthese.exercices';
+import { AvecInfo } from '../components/Intitule';
+import { Info } from '../components/Info';
 import { Montant } from '../components/Montant';
-import { dateLongue, eur, formaterJours } from '../format';
+import { Onglets, PanneauOnglet } from '../components/Onglets';
+import { dateLongue, eur, moisTexte } from '../format';
+import { useRoute } from '../useRoute';
+import { useTelephone } from '../useTelephone';
+import {
+  BarresParExercice, Capacite, Chiffres, ClientsEtRegime, CompteDeResultat, Contrats, E, Foyer, Hypotheses, Identite,
+  Pieces, PlanDeFinancement, Points, Refus, Reperes, RevenusEtEndettement, Tresorerie, compteDeResultat, nomDe
+} from './Synthese.dossier';
 import { imprimerEnCalme } from './Synthese.impression';
+import { GrapheDesMois, MoisDUneAnnee } from './Synthese.mois';
+import { jourEtMois, moisEtAnnee, pct } from './Synthese.mots';
+import { DossierImprime } from './Synthese.papier';
+import { Ligne, Partie } from './Synthese.part';
+import { DEPENDANCE, anneeDuPlafond, endettement, exercicePrevu, exercicesComplets, phraseDuRevenu, piecesDe } from './Synthese.points';
+import { type Dossier, useDossier } from './Synthese.projet';
+import { ChoixDuRevenu, SaisieDuFoyer, SaisieDuProjet } from './Synthese.saisie';
 import st from './Synthese.banque.module.css';
 
+const PARTIES = ['emprunter', 'resultats', 'projet', 'situation'] as const;
+type IdPartie = (typeof PARTIES)[number];
+const NOMS: Readonly<Record<IdPartie, string>> = { emprunter: 'Synthèse', resultats: 'Résultats', projet: 'Projet', situation: 'Situation' };
+
 /**
- * La version banque de la Synthèse (lot 72) : la même entreprise, lue par
- * celui qui prête — d'après la maquette de l'audit du 19/12 (« une page A4 qui
- * parle comme un banquier ») et, pour le panneau, la liste « à traiter avant
- * d'envoyer » d'un outil de budget prévisionnel que le propriétaire utilise.
+ * « Emprunter » : la même entreprise, lue par celui qui prête (planche
+ * `synthese-une-page.html`, validée le 22/12).
  *
- * ─────────────────────────────────────────────────────────────────────────
- * DEUX PUBLICS SUR UN MÊME ÉCRAN
- * ─────────────────────────────────────────────────────────────────────────
+ * Quatre onglets pour relire avant d'envoyer, un PDF de trois pages pour la
+ * banque : « fais des sous onglets pour que ça soit plus lisible pour moi avant
+ * l'export ». Le dossier parle au banquier, à l'impersonnel ; les colonnes
+ * « Pour toi, ne s'exporte pas » tutoient, et ne s'impriment jamais.
  *
- * La feuille parle au banquier : à l'impersonnel, dans sa langue — revenu
- * imposable, trésorerie, encours —, sans « tenable » ni « il te reste », sans
- * losange posé sur un chiffre réel. Imprimée telle quelle, la Synthèse était
- * anonyme, montrait « 1 en retard » et un carnet signé à 0 € : ses défauts
- * passaient chez le banquier avant ses qualités.
- *
- * Le panneau parle à l'entrepreneur, au tutoiement, et ne s'imprime jamais :
- * ce qui est à régulariser avant d'envoyer, le calendrier qui change la
- * réponse de la banque, et les saisies du projet. Les saisies ne sont pas
- * des faits : elles vivent le temps de la page, comme celles des Simulateurs.
- *
- * Aucun nombre n'est calculé ici : tout vient de `selecteurs.synthese.banque`.
+ * Aucun nombre n'est calculé ici : tout vient de `selecteurs.synthese.banque`
+ * et de `calculs/financement`.
  */
-export function SyntheseBanque() {
+export function Emprunter({ partie }: { readonly partie: string }) {
   const faits = useFaits((e) => e.faits);
   const s = useMemo(() => syntheseBanque(faits), [faits]);
-  useEffect(imprimerEnCalme, []);
+  const d = useDossier(faits, s);
+  const telephone = useTelephone();
+  const { naviguerVers } = useRoute();
+  const groupe = useId();
+  const nom = nomDe(s);
+  useEffect(() => imprimerEnCalme(`Dossier de financement - ${nom} - ${s.aujourdhui}`), [nom, s.aujourdhui]);
 
-  const avecPossible = s.revenuAvecAnneeEnCours.statut !== 'refuse';
-  const [lecture, setLecture] = useState<'avec' | 'closes'>(avecPossible ? 'avec' : 'closes');
-  const revenu = lecture === 'avec' && avecPossible ? s.revenuAvecAnneeEnCours : s.revenuAnneesCloses;
-  const dureeMax = s.dureeMax.statut === 'refuse' ? null : s.dureeMax.valeur;
-  const [saisies, setSaisies] = useState<SaisiesDEmprunt>({
-    mensualitesEnCours: 0, tauxAnnuelPourcent: null, dureeAnnees: dureeMax ?? 20, apport: 0
-  });
-  const capacite = revenu.statut === 'refuse' || s.tauxEffort.statut === 'refuse'
-    ? null
-    : capaciteDEmprunt(revenu.valeur.mensuel, s.tauxEffort.valeur, saisies);
-
-  return (
-    <div className={st.page} data-page="synthese-banque">
-      <div className={st.ecranSeul}>
-        <Greet
-          titre="Version banque"
-          sousTitre="Ta Synthèse lue par celui qui prête : une page A4, à imprimer ou à enregistrer en PDF. Le panneau « Avant de l’envoyer » reste à l’écran."
-          actions={(
-            <div className={st.actions}>
-              <a className={st.boutonSecondaire} href="#/synthese">Retour à la Synthèse</a>
-              <button type="button" className={st.bouton} onClick={() => window.print()}>Imprimer ou enregistrer en PDF</button>
-            </div>
-          )}
-        />
-      </div>
-      <div className={st.mise}>
-        <Panneau
-          s={s}
-          lecture={lecture}
-          onLecture={setLecture}
-          saisies={saisies}
-          onSaisies={setSaisies}
-          dureeMax={dureeMax}
-        />
-        <Feuille s={s} revenu={revenu} capacite={capacite} saisies={saisies} />
-      </div>
-    </div>
-  );
-}
-
-/* ---------- mise en mots ---------- */
-
-const MOIS_ANNEE = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' });
-const JOUR_ET_MOIS = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' });
-const NOM_DU_MOIS = new Intl.DateTimeFormat('fr-FR', { month: 'long' });
-const POURCENT_ENTIER = new Intl.NumberFormat('fr-FR', { style: 'percent', maximumFractionDigits: 0 });
-const DEUX_DECIMALES = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-const premierDuMois = (texte: string): string => texte.replace(/^1 /u, '1ᵉʳ ');
-const jourEtMois = (d: DateISO): string => premierDuMois(JOUR_ET_MOIS.format(new Date(`${d}T12:00:00`)));
-const dateDuMois = (m: Mois): Date => new Date(Number(m.slice(0, 4)), Number(m.slice(5, 7)) - 1, 1);
-const moisEtAnnee = (m: Mois): string => MOIS_ANNEE.format(dateDuMois(m));
-const nomDuMois = (m: Mois): string => NOM_DU_MOIS.format(dateDuMois(m));
-const initiale = (m: Mois): string => nomDuMois(m).slice(0, 1).toUpperCase();
-const pct = (part: number): string => POURCENT_ENTIER.format(part);
-const sirenLisible = (siren: string): string => siren.replace(/^(\d{3})(\d{3})(\d{3})$/u, '$1 $2 $3');
-
-/* Les mots du régime, tels qu'un banquier les lit sur un avis de situation. */
-const ACTIVITE: Readonly<Record<TypeActivite, string>> = {
-  BNC: 'bénéfices non commerciaux (BNC)',
-  BIC_service: 'prestations de services (BIC)',
-  BIC_vente: 'vente de marchandises (BIC)'
-};
-
-/** « 2025 et 2026 », « 2024, 2025 et 2026 ». */
-function listeDAnnees(annees: readonly number[]): string {
-  if (annees.length <= 1) return annees.join('');
-  return `${annees.slice(0, -1).join(', ')} et ${annees[annees.length - 1] ?? ''}`;
-}
-
-/** Une saisie française : virgule ou point décimal, espaces de milliers tolérés. */
-function lireNombre(texte: string): number | null {
-  const propre = texte.replace(/[\s\u202f\u00a0]/gu, '').replace(',', '.');
-  if (propre === '') return null;
-  const n = Number(propre);
-  return Number.isFinite(n) ? n : null;
-}
-
-/* ---------- le panneau, pour toi seul ---------- */
-
-interface Controle {
-  readonly cle: string;
-  readonly ok: boolean;
-  /** Un nœud, pas une chaîne : un montant s'y floute comme partout (`Montant`). */
-  readonly texte: ReactNode;
-  readonly lien?: { readonly href: string; readonly libelle: string };
-}
-
-/** Un relevé plus vieux que cela ne dit plus la trésorerie du jour. */
-const RELEVE_RECENT_JOURS = 35;
-
-function controlesDe(s: ModeleBanque): readonly Controle[] {
-  const c: Controle[] = [];
-  const id = s.identite;
-  c.push(id.manque.length === 0
-    ? { cle: 'identite', ok: true, texte: 'En-tête complet : nom, SIRET et date de début d’activité.' }
-    : { cle: 'identite', ok: false, texte: `À compléter avant d’imprimer : ${id.manque.join(', ')}.`, lien: { href: '#/reglages', libelle: 'Réglages' } });
-  if (s.declarations === null) {
-    c.push({ cle: 'declarations', ok: false, texte: 'Une déclaration ne peut pas être dite à jour : vérifie-la avant d’envoyer.', lien: { href: '#/obligations', libelle: 'Obligations' } });
-  } else if (s.declarations.statut === 'en_retard') {
-    const n = s.declarations.nombre;
-    c.push({ cle: 'declarations', ok: false, texte: `${n} déclaration${n > 1 ? 's' : ''} en retard : à régulariser avant d’envoyer le dossier.`, lien: { href: '#/obligations', libelle: 'Obligations' } });
-  } else {
-    c.push({ cle: 'declarations', ok: true, texte: 'Déclarations à jour.' });
-  }
-  c.push(s.clients.enRetard > 0
-    ? { cle: 'factures', ok: false, texte: <><Montant>{eur(s.clients.enRetard)}</Montant> de factures en retard : relance avant d’envoyer.</>, lien: { href: '#/factures', libelle: 'Factures' } }
-    : { cle: 'factures', ok: true, texte: 'Aucune facture en retard.' });
-  const releve = s.comptes.dernierReleve;
-  const age = releve === null ? null : Math.round((Date.parse(s.aujourdhui) - Date.parse(releve)) / 86_400_000);
-  c.push(releve === null
-    ? { cle: 'releve', ok: false, texte: 'Aucun relevé importé : la trésorerie imprimée est reconstituée de tes saisies.', lien: { href: '#/tresorerie/releve', libelle: 'Importer un relevé' } }
-    : age !== null && age > RELEVE_RECENT_JOURS
-      ? { cle: 'releve', ok: false, texte: `Dernier relevé importé le ${jourEtMois(releve)} : importe le plus récent.`, lien: { href: '#/tresorerie/releve', libelle: 'Importer un relevé' } }
-      : { cle: 'releve', ok: true, texte: `Relevé importé jusqu’au ${jourEtMois(releve)}.` });
-  c.push(s.moisDActivite >= 24
-    ? { cle: 'anciennete', ok: true, texte: `${s.moisDActivite} mois d’activité : le cap des deux ans est passé.` }
-    : { cle: 'anciennete', ok: false, texte: `${s.moisDActivite} mois d’activité : beaucoup de banques attendent deux ans.` });
-  return c;
-}
-
-function Panneau({ s, lecture, onLecture, saisies, onSaisies, dureeMax }: {
-  readonly s: ModeleBanque;
-  readonly lecture: 'avec' | 'closes';
-  readonly onLecture: (l: 'avec' | 'closes') => void;
-  readonly saisies: SaisiesDEmprunt;
-  readonly onSaisies: (s: SaisiesDEmprunt) => void;
-  readonly dureeMax: number | null;
-}) {
-  const id = useId();
-  const controles = controlesDe(s);
-  const aRegler = controles.filter((x) => !x.ok).length;
-  const j = s.jalons;
-  const avenir = (d: DateISO | null): boolean => d !== null && d > s.aujourdhui;
-  return (
-    <aside className={st.panneau} aria-labelledby={`${id}-titre`}>
-      <h2 id={`${id}-titre`} className={st.titrePanneau}>Avant de l’envoyer</h2>
-      <p className={st.note}>{aRegler === 0 ? 'Rien à régler : le dossier peut partir.' : `${aRegler} point${aRegler > 1 ? 's' : ''} à regarder. Rien de ce panneau ne s’imprime.`}</p>
-      <ul className={st.controles}>
-        {controles.map((x) => (
-          <li key={x.cle} className={x.ok ? st.ok : st.aRegler}>
-            <span aria-hidden="true" className={st.puce}>{x.ok ? '✓' : '▲'}</span>
-            <span>{x.texte}{x.lien !== undefined && <> <a href={x.lien.href}>{x.lien.libelle}</a></>}</span>
-          </li>
-        ))}
-      </ul>
-
-      {(j.deuxAns !== null || j.premiereAnneePleine !== null) && (
-        <section className={st.blocPanneau} aria-labelledby={`${id}-calendrier`}>
-          <h3 id={`${id}-calendrier`} className={st.sousTitrePanneau}>Le calendrier qui change la réponse</h3>
-          <ul className={st.jalons}>
-            {j.deuxAns !== null && <li><b>{avenir(j.deuxAns) ? dateLongue(j.deuxAns) : 'atteints'}</b> deux ans d’activité</li>}
-            {j.premiereAnneePleine !== null && (
-              <li><b>en {j.premiereAnneePleine + 1}</b> l’avis d’imposition d’une année entière (revenus {j.premiereAnneePleine})</li>
-            )}
-            {j.troisAns !== null && <li><b>{avenir(j.troisAns) ? dateLongue(j.troisAns) : 'atteints'}</b> trois ans d’activité</li>}
-          </ul>
-        </section>
-      )}
-
-      {/* Le filet est porté par le bloc, pas par le groupe : une bordure de
-          `fieldset` passe derrière sa légende et barrait le titre. */}
-      <div className={st.blocPanneau}>
-        <fieldset className={st.groupe}>
-          <legend className={st.sousTitrePanneau}>Le revenu imprimé</legend>
-          <ChoixLecture
-            nom={`${id}-lecture`}
-            valeur="avec"
-            coche={lecture === 'avec'}
-            onChoix={onLecture}
-            revenu={s.revenuAvecAnneeEnCours}
-            libelle="Avec l’année en cours, projetée"
-          />
-          <ChoixLecture
-            nom={`${id}-lecture`}
-            valeur="closes"
-            coche={lecture === 'closes'}
-            onChoix={onLecture}
-            revenu={s.revenuAnneesCloses}
-            libelle="Années closes seulement"
-          />
-          <p className={st.note}>Une banque ne retient l’année en cours qu’une fois son avis d’imposition reçu.</p>
-        </fieldset>
-      </div>
-
-      <div className={st.blocPanneau}>
-        <fieldset className={st.groupe}>
-          <legend className={st.sousTitrePanneau}>Ton projet</legend>
-          <Champ
-            id={`${id}-encours`}
-            libelle="Mensualités de crédit en cours (€ par mois)"
-            valeur={saisies.mensualitesEnCours === 0 ? '' : String(saisies.mensualitesEnCours)}
-            onValeur={(t) => onSaisies({ ...saisies, mensualitesEnCours: Math.max(0, lireNombre(t) ?? 0) })}
-          />
-          <Champ
-            id={`${id}-taux`}
-            libelle="Taux du crédit, assurance comprise (%)"
-            valeur={saisies.tauxAnnuelPourcent === null ? '' : String(saisies.tauxAnnuelPourcent).replace('.', ',')}
-            onValeur={(t) => {
-              const n = lireNombre(t);
-              onSaisies({ ...saisies, tauxAnnuelPourcent: n === null || n < 0 ? null : n });
-            }}
-          />
-          <Champ
-            id={`${id}-duree`}
-            libelle={dureeMax === null ? 'Durée (années)' : `Durée (années, ${dureeMax} au plus)`}
-            valeur={String(saisies.dureeAnnees)}
-            onValeur={(t) => {
-              const n = Math.round(lireNombre(t) ?? 0);
-              // La règle borne la durée : au-delà, le montant serait un leurre.
-              const borne = dureeMax === null ? n : Math.min(n, dureeMax);
-              onSaisies({ ...saisies, dureeAnnees: Math.max(1, borne) });
-            }}
-          />
-          <Champ
-            id={`${id}-apport`}
-            libelle="Apport personnel (€)"
-            valeur={saisies.apport === 0 ? '' : String(saisies.apport)}
-            onValeur={(t) => onSaisies({ ...saisies, apport: Math.max(0, lireNombre(t) ?? 0) })}
-          />
-          <p className={st.note}>Ces saisies ne sont pas enregistrées : elles servent à cette page.</p>
-        </fieldset>
-      </div>
-
-      <button type="button" className={st.bouton} onClick={() => window.print()}>Imprimer ou enregistrer en PDF</button>
-    </aside>
-  );
-}
-
-function ChoixLecture({ nom, valeur, coche, onChoix, revenu, libelle }: {
-  readonly nom: string;
-  readonly valeur: 'avec' | 'closes';
-  readonly coche: boolean;
-  readonly onChoix: (l: 'avec' | 'closes') => void;
-  readonly revenu: Resolution<RevenuRetenu>;
-  readonly libelle: string;
-}) {
-  const refuse = revenu.statut === 'refuse';
-  return (
-    <label className={st.choix}>
-      <input type="radio" name={nom} value={valeur} checked={coche} disabled={refuse} onChange={() => onChoix(valeur)} />
-      <span>
-        {libelle}
-        {revenu.statut === 'refuse'
-          ? <span className={st.note}> — {revenu.motif}</span>
-          : <> : <b><Montant>{eur(revenu.valeur.mensuel)}</Montant></b> par mois</>}
-      </span>
-    </label>
-  );
-}
-
-function Champ({ id, libelle, valeur, onValeur }: {
-  readonly id: string;
-  readonly libelle: string;
-  readonly valeur: string;
-  readonly onValeur: (texte: string) => void;
-}) {
-  return (
-    <div className={st.champ}>
-      <label htmlFor={id}>{libelle}</label>
-      <input id={id} type="text" inputMode="decimal" autoComplete="off" value={valeur} onChange={(e) => onValeur(e.target.value)} />
-    </div>
-  );
-}
-
-/* ---------- la feuille, pour le banquier ---------- */
-
-function Feuille({ s, revenu, capacite, saisies }: {
-  readonly s: ModeleBanque;
-  readonly revenu: Resolution<RevenuRetenu>;
-  readonly capacite: CapaciteDEmprunt | null;
-  readonly saisies: SaisiesDEmprunt;
-}) {
-  const id = useId();
-  const nom = s.identite.nom ?? 'Entreprise individuelle';
-  return (
-    <article className={st.feuille} aria-labelledby={`${id}-nom`}>
-      <Entete s={s} idNom={`${id}-nom`} nom={nom} />
-      <p className={st.resume}><Resume s={s} /></p>
-      <Reperes s={s} revenu={revenu} />
-      <section className={st.bloc} aria-labelledby={`${id}-ca`}>
-        <h3 id={`${id}-ca`} className={st.titreBloc}>Chiffre d’affaires hors taxes encaissé, par mois</h3>
-        <GrapheCa mois={s.caParMois} courant={s.moisCourant} premier={s.premierMois} />
-      </section>
-      <Annees s={s} idTitre={`${id}-annees`} />
-      <div className={st.deux}>
-        <Missions s={s} idTitre={`${id}-missions`} />
-        <Clients s={s} idTitre={`${id}-clients`} />
-      </div>
-      <div className={st.deux}>
-        <Comptes s={s} idTitre={`${id}-comptes`} />
-        <Capacite s={s} revenu={revenu} capacite={capacite} saisies={saisies} idTitre={`${id}-capacite`} />
-      </div>
-      <Pieces s={s} idTitre={`${id}-pieces`} />
-      <p className={st.pied}>
-        Établi le {dateLongue(s.aujourdhui)} à partir des encaissements et des dépenses enregistrés. Document déclaratif, non certifié par un expert-comptable.
-      </p>
-    </article>
-  );
-}
-
-function Entete({ s, idNom, nom }: { readonly s: ModeleBanque; readonly idNom: string; readonly nom: string }) {
-  const id = s.identite;
-  const tva = id.tvaDepuisLe === null || id.tvaDepuisLe > s.aujourdhui
-    ? 'TVA : franchise en base'
-    : `TVA : redevable depuis le ${dateLongue(id.tvaDepuisLe)}`;
-  const impot = id.versementLiberatoire ? 'impôt sur le revenu : versement libératoire' : 'impôt sur le revenu : barème progressif';
-  return (
-    <header className={st.entete}>
-      <div className={st.identite}>
-        <h2 id={idNom} className={st.nom}>{nom}</h2>
-        <p className={st.ligneIdentite}>
-          {[
-            id.siren === null ? null : `SIREN ${sirenLisible(id.siren)}`,
-            id.codeApe === null ? null : `code APE ${id.codeApe}`,
-            id.adresse
-          ].filter((x): x is string => x !== null).join(' · ')}
-        </p>
-        <p className={st.ligneIdentite}>
-          Micro-entreprise, {ACTIVITE[id.typeActivite]}
-          {id.debutActivite !== null && <> · début d’activité le {dateLongue(id.debutActivite)}</>}
-          {' · '}{tva} · {impot}
-        </p>
-      </div>
-      <p className={st.situation}>Situation au<br /><b>{dateLongue(s.aujourdhui)}</b></p>
-    </header>
-  );
-}
-
-/**
- * La phrase qui conclut avant les chiffres : un banquier lit d'abord ce
- * qu'on lui affirme, puis il vérifie.
- */
-function Resume({ s }: { readonly s: ModeleBanque }) {
-  if (s.premierMois === null) return <>Aucune activité enregistrée.</>;
-  const debut = s.identite.debutActivite;
-  const parties: ReactNode[] = [];
-  parties.push(
-    <span key="anciennete">
-      Activité exercée depuis {debut !== null ? `le ${dateLongue(debut)}` : moisEtAnnee(s.premierMois)}, soit {s.moisDActivite} mois.
-    </span>
-  );
-  if (s.annees.length > 0) {
-    parties.push(
-      <span key="ca">
-        {' '}Chiffre d’affaires hors taxes encaissé&nbsp;:{' '}
-        {s.annees.map((a, i) => (
-          <span key={a.annee}>
-            {i > 0 && (i === s.annees.length - 1 ? ' et ' : ', ')}
-            <Montant>{eur(a.chiffreDAffaires)}</Montant> en {a.annee}
-            {a.creation && !a.enCours && <> ({a.mois} mois)</>}
-            {a.enCours && <> au {jourEtMois(s.aujourdhui)}</>}
-          </span>
-        ))}.
-      </span>
-    );
-  }
-  const [mission] = s.missions;
-  if (s.missions.length === 1 && mission !== undefined) {
-    parties.push(
-      <span key="mission">
-        {' '}Une mission en cours{mission.depuis !== null && <> depuis {moisEtAnnee(mission.depuis.slice(0, 7) as Mois)}</>}
-        {mission.fin === null ? ', sans date de fin.' : <>, jusqu’au {dateLongue(mission.fin)}.</>}
-      </span>
-    );
-  } else if (s.missions.length > 1) {
-    parties.push(<span key="missions"> {s.missions.length} missions en cours.</span>);
-  }
-  parties.push(
-    <span key="retard">
-      {' '}{s.clients.enRetard > 0 ? <><Montant>{eur(s.clients.enRetard)}</Montant> de factures en retard.</> : 'Aucune facture en retard.'}
-    </span>
-  );
-  return <>{parties}</>;
-}
-
-function Reperes({ s, revenu }: { readonly s: ModeleBanque; readonly revenu: Resolution<RevenuRetenu> }) {
-  const enCours = s.annees.find((a) => a.enCours);
-  const precedente = s.annees.filter((a) => !a.enCours).at(-1);
-  return (
-    <div className={st.reperes}>
-      <div className={st.tuile}>
-        <p className={st.lab}>Chiffre d’affaires HT</p>
-        {enCours === undefined ? <p className={st.v}>—</p> : (
-          <>
-            <p className={st.v}><Montant>{eur(enCours.chiffreDAffaires)}</Montant></p>
-            <p className={st.p}>en {enCours.annee}, au {jourEtMois(s.aujourdhui)}</p>
-          </>
-        )}
-        {precedente !== undefined && (
-          <p className={st.p}><Montant>{eur(precedente.chiffreDAffaires)}</Montant> en {precedente.annee}{precedente.creation && <> ({precedente.mois} mois)</>}</p>
-        )}
-      </div>
-      {/* Le seul bloc en accent : le chiffre sur lequel la banque calcule, et celui
-          qui diffère le plus de ce que l'Analyse appelle un revenu. */}
-      <div className={`${st.tuile} ${st.accent}`}>
-        <p className={st.lab}>Revenu retenu</p>
-        {revenu.statut === 'refuse' ? <p className={st.p}>{revenu.motif}</p> : (
-          <>
-            <p className={st.v}>{revenu.valeur.avecAnneeEnCours && '≈\u202f'}<Montant>{eur(revenu.valeur.mensuel)}</Montant></p>
-            <p className={st.p}>
-              par mois : moyenne des revenus imposables {listeDAnnees(revenu.valeur.annees)}
-              {revenu.valeur.avecAnneeEnCours && <> ({revenu.valeur.annees.at(-1)} projetée)</>}
-            </p>
-          </>
-        )}
-      </div>
-      <div className={st.tuile}>
-        <p className={st.lab}>Ancienneté</p>
-        <p className={st.v}>{s.moisDActivite}<small> mois</small></p>
-        {s.identite.debutActivite !== null && <p className={st.p}>depuis le {dateLongue(s.identite.debutActivite)}</p>}
-      </div>
-      <div className={st.tuile}>
-        <p className={st.lab}>Encours clients</p>
-        <p className={st.v}><Montant>{eur(s.clients.aEncaisser)}</Montant></p>
-        <p className={st.p}>
-          {s.clients.enRetard > 0
-            ? <>à encaisser, dont <Montant>{eur(s.clients.enRetard)}</Montant> en retard</>
-            : 'à encaisser, aucun retard'}
-        </p>
-      </div>
-    </div>
-  );
-}
-
-/** Un pas de graduation « rond » : 1, 2, 2,5 ou 5 fois une puissance de dix, pour quatre traits environ. */
-export function pasDeGraduation(max: number): number {
-  if (max <= 0) return 1;
-  const brut = max / 4;
-  const puissance = 10 ** Math.floor(Math.log10(brut));
-  const n = brut / puissance;
-  const facteur = n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10;
-  return facteur * puissance;
-}
-
-/**
- * Le chiffre d'affaires de chaque mois, sur un axe chiffré, années séparées.
- *
- * Imprimées sans axe ni valeur, les barres de la Synthèse ne disaient rien sur
- * papier : on ne relit pas un graphe au survol. Ici, quatre graduations en
- * euros, l'année sous ses mois, le premier mois et le mois en cours nommés en
- * légende — le mois en cours n'est pas fini, et le premier ne compte que
- * quelques jours : leurs barres basses ne sont pas des creux.
- */
-function GrapheCa({ mois, courant, premier }: { readonly mois: readonly MoisDeChiffre[]; readonly courant: Mois; readonly premier: Mois | null }) {
-  if (mois.length === 0) return <p className={st.p}>Aucun encaissement encore.</p>;
-  const max = Math.max(...mois.map((m) => m.encaisse));
-  const pas = pasDeGraduation(max);
-  const haut = Math.max(pas, Math.ceil(max / pas) * pas);
-  const graduations = Array.from({ length: Math.round(haut / pas) + 1 }, (_, i) => i * pas);
-  const annees: { annee: string; nombre: number }[] = [];
-  for (const m of mois) {
-    const a = m.mois.slice(0, 4);
-    const derniere = annees.at(-1);
-    if (derniere !== undefined && derniere.annee === a) derniere.nombre += 1;
-    else annees.push({ annee: a, nombre: 1 });
-  }
-  const premierAffiche = mois[0]?.mois;
-  const libelle = `Chiffre d’affaires hors taxes encaissé chaque mois, de ${premierAffiche === undefined ? '' : moisEtAnnee(premierAffiche)} à ${moisEtAnnee(courant)} ; graduations de 0 à ${eur(haut)}.`;
-  return (
-    <figure className={st.graphe}>
-      <div className={st.cadre} role="img" aria-label={libelle}>
-        <div className={st.axe} data-axe="" aria-hidden="true">
-          {graduations.map((g) => <span key={g} style={{ bottom: `${(g / haut) * 100}%` }}>{eur(g)}</span>)}
-        </div>
-        <div className={st.barres} aria-hidden="true">
-          {graduations.map((g) => <i key={g} className={st.grille} style={{ bottom: `${(g / haut) * 100}%` }} />)}
-          {mois.map((m, i) => (
-            <div key={m.mois} className={`${st.colonne} ${i > 0 && m.mois.endsWith('-01') ? st.nouvelleAnnee : ''}`}>
-              <i
-                className={m.mois === courant ? st.enCours : st.barre}
-                style={{ height: `${(Math.max(0, m.encaisse) / haut) * 100}%` }}
-              />
-            </div>
-          ))}
-        </div>
-        <div className={st.mois} data-axe="" aria-hidden="true">
-          {mois.map((m) => <span key={m.mois}>{initiale(m.mois)}</span>)}
-        </div>
-        <div className={st.annees} data-axe="" aria-hidden="true">
-          {annees.map((a) => <span key={a.annee} style={{ flexGrow: a.nombre }}>{a.annee}</span>)}
-        </div>
-      </div>
-      <figcaption className={st.legende}>
-        {premier !== null && premier === premierAffiche && <>{moisEtAnnee(premier)}&nbsp;: premier mois d’activité. </>}
-        {moisEtAnnee(courant)}&nbsp;: mois en cours, hachuré.
-      </figcaption>
-    </figure>
-  );
-}
-
-function Annees({ s, idTitre }: { readonly s: ModeleBanque; readonly idTitre: string }) {
-  const taux = s.abattement.statut === 'refuse' ? null : s.abattement.valeur;
-  const motifs = s.annees.flatMap((a) => [a.revenuImposable, a.projete?.revenuImposable])
-    .flatMap((r) => (r !== undefined && r.statut === 'refuse' ? [r.motif] : []));
-  const enCours = s.annees.find((a) => a.enCours);
-  const cellule = (r: Resolution<number>, environ: boolean): ReactNode => (r.statut === 'refuse'
-    ? '—'
-    : <>{environ && '≈\u202f'}<Montant>{eur(r.valeur)}</Montant></>);
-  return (
-    <section className={st.bloc} aria-labelledby={idTitre}>
-      <h3 id={idTitre} className={st.titreBloc}>Années fiscales</h3>
-      <table className={st.table}>
-        <thead>
-          <tr>
-            <th scope="col">Année</th>
-            <th scope="col">Mois d’activité</th>
-            <th scope="col">Chiffre d’affaires HT</th>
-            <th scope="col">Revenu imposable</th>
-          </tr>
-        </thead>
-        <tbody>
-          {s.annees.map((a) => (
-            <Rangees key={a.annee} a={a} aujourdhui={s.aujourdhui} cellule={cellule} />
-          ))}
-        </tbody>
-      </table>
-      <p className={st.note}>
-        Revenu imposable&nbsp;: le chiffre d’affaires après l’abattement forfaitaire{taux !== null && <> de {pct(taux)}</>} du régime micro.
-        {enCours !== undefined && <> L’année {enCours.annee} sera confirmée par l’avis d’imposition reçu en {enCours.annee + 1}.</>}
-        {motifs.length > 0 && <> {[...new Set(motifs)].join(' ')}</>}
-      </p>
-    </section>
-  );
-}
-
-function Rangees({ a, aujourdhui, cellule }: {
-  readonly a: ModeleBanque['annees'][number];
-  readonly aujourdhui: DateISO;
-  readonly cellule: (r: Resolution<number>, environ: boolean) => ReactNode;
-}) {
+  const actif = PARTIES.find((p) => p === partie) ?? 'emprunter';
+  const aRegler = controlesDe(s).regler.length;
+  const props = { s, d, telephone };
   return (
     <>
-      <tr>
-        <th scope="row">
-          {/* Le blanc hors du `span` : dedans, le nom accessible le perdait (« 2025— année de création »). */}
-          {a.annee}
-          {a.creation && <>{' '}<span className={st.precision}>— année de création</span></>}
-          {a.enCours && <>{' '}<span className={st.precision}>— au {jourEtMois(aujourdhui)}</span></>}
-        </th>
-        <td>{a.mois}</td>
-        <td><Montant>{eur(a.chiffreDAffaires)}</Montant></td>
-        <td>{cellule(a.revenuImposable, false)}</td>
-      </tr>
-      {a.projete !== null && (
-        <tr className={st.projete}>
-          <th scope="row">{a.annee}{' '}<span className={st.precision}>— projection au 31 décembre</span></th>
-          <td>12</td>
-          <td>≈&#8239;<Montant>{eur(a.projete.chiffreDAffaires)}</Montant></td>
-          <td>{cellule(a.projete.revenuImposable, true)}</td>
-        </tr>
-      )}
+      <div className={st.ecran}>
+        <Onglets
+          idGroupe={groupe} libelle="Parties du dossier" actif={actif} onChange={(p) => naviguerVers('synthese', p)}
+          onglets={PARTIES.map((id) => ({ id, libelle: NOMS[id], ...(id === 'emprunter' && aRegler > 0 ? { compte: aRegler } : {}) }))}
+        />
+        <PanneauOnglet idGroupe={groupe} id="emprunter" actif={actif === 'emprunter'}><VueSynthese {...props} /></PanneauOnglet>
+        <PanneauOnglet idGroupe={groupe} id="resultats" actif={actif === 'resultats'}><VueResultats {...props} /></PanneauOnglet>
+        <PanneauOnglet idGroupe={groupe} id="projet" actif={actif === 'projet'}><VueProjet {...props} /></PanneauOnglet>
+        <PanneauOnglet idGroupe={groupe} id="situation" actif={actif === 'situation'}><VueSituation {...props} /></PanneauOnglet>
+      </div>
+      <DossierImprime s={s} d={d} />
     </>
   );
 }
 
-function Ligne({ libelle, children }: { readonly libelle: ReactNode; readonly children: ReactNode }) {
+interface Vue { readonly s: SyntheseBanque; readonly d: Dossier; readonly telephone: boolean }
+
+function Carte({ titre, children }: { readonly titre?: string; readonly children: ReactNode }) {
+  return <section className={st.carte}>{titre !== undefined && <h3>{titre}</h3>}{children}</section>;
+}
+
+const PourToi = () => <p className={st.pourToi}>Pour toi, ne s’exporte pas</p>;
+
+/* ---------- Synthèse ---------- */
+
+function VueSynthese({ s, d, telephone }: Vue) {
   return (
-    <div className={st.li}>
-      <span>{libelle}</span>
-      <b>{children}</b>
+    <div className={st.avecAside}>
+      <section className={st.carte}>
+        <h2 className={st.grand}>Synthèse globale</h2>
+        <Capacite s={s} />
+        <Reperes s={s} />
+        <h3>Chiffre d’affaires et bénéfice par exercice</h3>
+        <BarresParExercice s={s} />
+        <Points s={s} d={d} />
+      </section>
+      <aside className={st.colonne} aria-label="Avant d’envoyer le dossier">
+        <PourToi />
+        <AvantDEnvoyer s={s} d={d} telephone={telephone} />
+      </aside>
     </div>
   );
 }
 
-function Missions({ s, idTitre }: { readonly s: ModeleBanque; readonly idTitre: string }) {
-  const p = s.planning;
+interface Point { readonly cle: string; readonly titre: ReactNode; readonly suite?: ReactNode; readonly lien?: readonly [string, string] }
+
+/** Un relevé plus vieux que cela ne dit plus la trésorerie du jour. */
+const RELEVE_RECENT_JOURS = 35;
+
+/**
+ * Ce qui est à régler avant d'envoyer, et ce qui l'est déjà. Une banque écarte
+ * un dossier pour une déclaration en retard que dix minutes auraient réglée.
+ */
+function controlesDe(s: SyntheseBanque): { readonly regler: readonly Point[]; readonly bon: readonly Point[] } {
+  const regler: Point[] = [];
+  const bon: Point[] = [];
+  for (const o of s.retards) {
+    const etape = o.declaration?.etat === 'en_retard' ? o.declaration : o.paiement;
+    const limite = etape?.limite;
+    regler.push({
+      cle: o.id, titre: o.libelle, lien: ['#/obligations', 'Régler dans Obligations'],
+      suite: <>En retard{limite !== undefined && limite.statut !== 'refuse' && <> depuis le {jourEtMois(limite.valeur)}</>}{o.montant !== null && o.montant.statut !== 'refuse' && <>, <Montant>{eur(o.montant.valeur)}</Montant></>}</>
+    });
+  }
+  if (s.declarations === null) {
+    regler.push({ cle: 'declarations', titre: 'Une déclaration à vérifier', suite: 'On ne sait pas dire si elle est faite.', lien: ['#/obligations', 'Ouvrir Obligations'] });
+  } else if (s.declarations.statut === 'a_jour') bon.push({ cle: 'declarations', titre: 'Déclarations à jour' });
+  if (s.identite.manque.length > 0) {
+    regler.push({ cle: 'identite', titre: 'En-tête à compléter', suite: `Il manque ${s.identite.manque.join(', ')}.`, lien: ['#/reglages', 'Ouvrir Réglages'] });
+  } else bon.push({ cle: 'identite', titre: 'En-tête complet' });
+  if (s.clients.enRetard > 0) {
+    regler.push({ cle: 'factures', titre: 'Factures en retard', suite: <><Montant>{eur(s.clients.enRetard)}</Montant> à relancer</>, lien: ['#/factures', 'Ouvrir Factures'] });
+  } else bon.push({ cle: 'factures', titre: 'Aucune facture en retard' });
+  const releve = s.comptes.dernierReleve;
+  const age = releve === null ? null : Math.round((Date.parse(s.aujourdhui) - Date.parse(releve)) / 86_400_000);
+  if (releve === null || (age !== null && age > RELEVE_RECENT_JOURS)) {
+    regler.push({
+      cle: 'releve', titre: releve === null ? 'Aucun relevé importé' : 'Relevé bancaire à actualiser', lien: ['#/tresorerie/releve', 'Importer un relevé'],
+      suite: releve === null ? 'Ta trésorerie est reconstituée de tes saisies.' : `Le dernier va jusqu’au ${jourEtMois(releve)}.`
+    });
+  } else bon.push({ cle: 'releve', titre: `Relevé bancaire à jour, ${jourEtMois(releve)}` });
+  return { regler, bon };
+}
+
+function aExpliquer(s: SyntheseBanque, d: Dossier): readonly Point[] {
+  const l: Point[] = [];
+  const j = s.jalons;
+  if (s.premierMois !== null && exercicesComplets(s) < 2) {
+    l.push({ cle: 'anciennete', titre: 'Moins de deux exercices complets', ...(j.deuxAns !== null && j.deuxAns > s.aujourdhui ? { suite: `Deux ans le ${dateLongue(j.deuxAns)}` } : {}) });
+  }
+  const c = s.clients.premier;
+  if (c !== null && c.part > DEPENDANCE) l.push({ cle: 'client', titre: c.part >= 0.9 ? 'Presque un seul client' : 'Un client pèse plus de la moitié', suite: `${pct(c.part)} du chiffre d’affaires` });
+  const annee = anneeDuPlafond(s);
+  if (annee !== null) {
+    const e = s.exercices.find((x) => x.annee === annee);
+    const ca = e?.nature === 'previsionnel' && e.resultat.statut !== 'refuse' ? e.resultat.valeur.composition.encaisse
+      : s.projete.statut !== 'refuse' ? s.projete.valeur.composition.encaisse : null;
+    l.push({ cle: 'plafond', titre: `Plafond micro dépassé en ${annee}`, suite: ca !== null && s.regime.plafond.statut !== 'refuse' && <><Montant>{eur(ca)}</Montant> prévus pour {eur(s.regime.plafond.valeur)}</> });
+  }
+  const e = endettement(d);
+  if (e !== null && s.tauxEffort.statut !== 'refuse' && e > s.tauxEffort.valeur) {
+    l.push({ cle: 'endettement', titre: `Taux d’endettement de ${pct(e)}`, suite: `${pct(s.tauxEffort.valeur)} au plus : plus d’apport, ou un prix plus bas.` });
+  }
+  return l;
+}
+
+function AvantDEnvoyer({ s, d, telephone }: Vue) {
+  const { regler, bon } = controlesDe(s);
+  const expliquer = aExpliquer(s, d);
+  const j = s.jalons;
+  const quand = (x: NonNullable<typeof j.deuxAns>): string => (x > s.aujourdhui ? `le ${dateLongue(x)}` : 'atteints');
   return (
-    <section className={st.bloc} aria-labelledby={idTitre}>
-      <h3 id={idTitre} className={st.titreBloc}>{s.missions.length > 1 ? 'Missions en cours' : 'Mission en cours'}</h3>
-      {s.missions.length === 0 && <p className={st.p}>Aucune mission en cours.</p>}
-      {s.missions.map((m) => (
-        <div key={`${m.client}-${m.depuis ?? ''}`} className={st.mission}>
-          <Ligne libelle="Client">{m.client}</Ligne>
-          {m.depuis !== null && <Ligne libelle="Depuis le">{dateLongue(m.depuis)}</Ligne>}
-          <Ligne libelle="Tarif journalier">
-            <Montant>{eur(m.tjm)}</Montant> HT
-            {m.prochainTarif !== null && <>, puis <Montant>{eur(m.prochainTarif.tjm)}</Montant> dès le {dateLongue(m.prochainTarif.depuis)}</>}
-          </Ligne>
-          <Ligne libelle="Contrat">{m.fin === null ? 'sans date de fin' : `jusqu’au ${dateLongue(m.fin)}`}</Ligne>
-        </div>
+    <section className={`${st.carte} ${st.parties}`}>
+      {regler.length > 0 && <Partie titre="▲ À régler" ton="regler" montant={regler.length} ouverte={!telephone}><ListeDePoints l={regler} /></Partie>}
+      {expliquer.length > 0 && <Partie titre="◇ À savoir expliquer" ton="expliquer" montant={expliquer.length} ouverte={!telephone}><ListeDePoints l={expliquer} /></Partie>}
+      {bon.length > 0 && <Partie titre="✓ C’est bon" ton="bon" montant={bon.length} ouverte={false}><ListeDePoints l={bon} /></Partie>}
+      {j.deuxAns !== null && j.troisAns !== null && (
+        <Partie titre="Calendrier" ouverte={false} montant={`${s.anciennete} mois`} sous="les dates qui changent la réponse d’une banque">
+          <Ligne libelle="Deux ans d’activité">{quand(j.deuxAns)}</Ligne>
+          {j.premiereAnneePleine !== null && <Ligne libelle={`Avis d’imposition sur ${j.premiereAnneePleine}, première année entière`}>en {j.premiereAnneePleine + 1}</Ligne>}
+          <Ligne libelle="Trois ans d’activité">{quand(j.troisAns)}</Ligne>
+        </Partie>
+      )}
+    </section>
+  );
+}
+
+function ListeDePoints({ l }: { readonly l: readonly Point[] }) {
+  return (
+    <ul className={st.points}>
+      {l.map((x) => (
+        <li key={x.cle}>
+          <b>{x.titre}</b>
+          {x.suite !== undefined && x.suite !== false && <small>{x.suite}</small>}
+          {x.lien !== undefined && <a href={x.lien[0]}>{x.lien[1]}</a>}
+        </li>
       ))}
-      {s.missions.length > 0 && (
-        p.jusquA === null
-          ? <p className={st.note}>Aucun jour posé au planning.</p>
-          : (
-            <Ligne libelle={<>Planning, {nomDuMois(p.du)}{p.du.slice(0, 4) !== p.jusquA.slice(0, 4) && <> {p.du.slice(0, 4)}</>} à {moisEtAnnee(p.jusquA)}</>}>
-              {formaterJours(p.jours)}&nbsp;j · <Montant>{eur(p.montant)}</Montant> HT
-            </Ligne>
-          )
-      )}
-    </section>
+    </ul>
   );
 }
 
-function Clients({ s, idTitre }: { readonly s: ModeleBanque; readonly idTitre: string }) {
-  const c = s.clients;
+/* ---------- Résultats ---------- */
+
+function definitions(s: SyntheseBanque): ReactNode {
+  const p = s.projete;
+  const annee = Number(s.moisCourant.slice(0, 4));
   return (
-    <section className={st.bloc} aria-labelledby={idTitre}>
-      <h3 id={idTitre} className={st.titreBloc}>Clients</h3>
-      {c.premier === null ? <p className={st.p}>Aucun encaissement sur douze mois.</p> : (
-        <>
-          <Ligne libelle="Premier client, sur douze mois">{pct(c.premier.part)} du chiffre d’affaires</Ligne>
-          {c.premier.depuis !== null && <Ligne libelle="Client depuis">{moisEtAnnee(c.premier.depuis.slice(0, 7) as Mois)}</Ligne>}
-          <Ligne libelle="Clients sur douze mois">{c.nombre}</Ligne>
-        </>
-      )}
-      <Ligne libelle="Délai de paiement médian">{c.delaiMedian === null ? 'pas encore mesuré' : `${c.delaiMedian} jours`}</Ligne>
-      <Ligne libelle="Factures en retard">{c.enRetard > 0 ? <Montant>{eur(c.enRetard)}</Montant> : 'aucune'}</Ligne>
-    </section>
+    <span className={st.definitions}>
+      <span><b>Capacité de rémunération</b> bénéfice net après impôt, moyen par mois, sur les mois entiers.</span>
+      <span><b>Impôt sur le revenu</b> part de l’activité dans l’impôt du foyer, dernier barème connu. L’avis d’imposition reçu en {annee + 1} confirmera {annee}.</span>
+      <span><b>Marge avant impôt</b> bénéfice avant impôt ÷ chiffre d’affaires.</span>
+      <span><b>Taux d’occupation</b> jours travaillés ÷ jours ouvrés, congés déduits.</span>
+      <span><b>Produit et encaissé</b> un mois travaillé est payé plus tard&nbsp;: l’écart est à encaisser.</span>
+      {p.statut !== 'refuse' && <span><b>{annee} au 31 décembre</b> <E v={p.valeur.composition.encaisse} /> de chiffre d’affaires, <E v={p.valeur.composition.beneficeAvantImpot} /> de bénéfice avant impôt.</span>}
+    </span>
   );
 }
 
-function Comptes({ s, idTitre }: { readonly s: ModeleBanque; readonly idTitre: string }) {
-  const c = s.comptes;
+function VueResultats({ s, telephone }: Vue) {
+  if (s.exercices.length === 0) return <Carte><Capacite s={s} /></Carte>;
+  if (telephone) return <ResultatsAuTelephone s={s} />;
   return (
-    <section className={st.bloc} aria-labelledby={idTitre}>
-      <h3 id={idTitre} className={st.titreBloc}>Comptes</h3>
-      <Ligne libelle={`Trésorerie professionnelle au ${jourEtMois(s.aujourdhui)}`}><Montant>{eur(c.solde)}</Montant></Ligne>
-      {/* « Charges dues », pas « provisions » : le mot est retiré du texte de
-          l'application (règle des cinq mots), qui dit le dû. */}
-      <Ligne libelle="dont charges dues : URSSAF, TVA, impôt, CFE"><Montant>{eur(c.provisions)}</Montant></Ligne>
-      <Ligne libelle="Trésorerie disponible"><Montant>{eur(c.disponible)}</Montant></Ligne>
-      <p className={st.note}>
-        {c.dernierReleve === null
-          ? 'Solde reconstitué des encaissements et des dépenses enregistrés.'
-          : `Solde reconstitué des opérations enregistrées ; dernier relevé bancaire importé le ${dateLongue(c.dernierReleve)}.`}
-      </p>
-    </section>
+    <div className={st.colonne}>
+      <section className={st.carte}>
+        <AvecInfo libelle="Définitions" info={definitions(s)}><h2 className={st.grand}>Compte de résultat simplifié</h2></AvecInfo>
+        <CompteDeResultat s={s} />
+        <Hypotheses s={s} />
+      </section>
+      <section className={st.carte}>
+        <h2 className={st.grand}>Chiffre d’affaires et bénéfice net par mois</h2>
+        <GrapheDesMois s={s} largeur={1120} hauteur={300} />
+      </section>
+    </div>
   );
 }
 
-function Capacite({ s, revenu, capacite, saisies, idTitre }: {
-  readonly s: ModeleBanque;
-  readonly revenu: Resolution<RevenuRetenu>;
-  readonly capacite: CapaciteDEmprunt | null;
-  readonly saisies: SaisiesDEmprunt;
-  readonly idTitre: string;
-}) {
-  if (capacite === null || revenu.statut === 'refuse' || s.tauxEffort.statut === 'refuse') {
+/** Une année à la fois : trois colonnes de montants débordent d'un téléphone. */
+function ResultatsAuTelephone({ s }: { readonly s: SyntheseBanque }) {
+  const id = useId();
+  const defaut = s.exercices.find((e) => e.nature === 'en_cours') ?? s.exercices[0];
+  const [annee, setAnnee] = useState(String(defaut?.annee ?? ''));
+  const k = Math.max(0, s.exercices.findIndex((e) => String(e.annee) === annee));
+  const e: Exercice | undefined = s.exercices[k];
+  if (e === undefined) return null;
+  const { resultat, activite } = compteDeResultat(s);
+  const total = s.mois.filter((m) => m.mois.startsWith(String(e.annee))).reduce((t, m) => t + m.chiffreDAffaires, 0);
+  return (
+    <div className={st.colonne}>
+      <section className={st.carte}>
+        <h2 className={st.grand}>Compte de résultat</h2>
+        <Onglets
+          idGroupe={id} libelle="Exercice" segmente actif={String(e.annee)} onChange={setAnnee}
+          onglets={s.exercices.map((x) => ({ id: String(x.annee), libelle: x.nature === 'previsionnel' ? `Prév. ${x.annee}` : String(x.annee) }))}
+        />
+        <div role="tabpanel" id={`${id}-panneau-${e.annee}`} aria-labelledby={`${id}-${e.annee}`}>
+          <p className={st.quelle}><b>{e.annee}</b> {e.nature === 'previsionnel' ? 'prévisionnel, 12 mois' : e.nature === 'en_cours' ? `réalisé, au ${jourEtMois(s.aujourdhui)}` : `réalisé, ${e.mois} mois`}</p>
+          {[...resultat, ...activite].filter((r) => r.valeurs[k] !== '—' || r.sorte !== 'sous').map((r) => (
+            <Ligne key={r.titre} libelle={r.titre} fort={r.sorte === 'fort' || r.sorte === 'capacite'}>{r.valeurs[k]}</Ligne>
+          ))}
+          {e.nature === 'previsionnel' && <Hypotheses s={s} />}
+          <Refus s={s} />
+          <p className={st.aide}><span>Définitions</span><Info libelle="Définitions">{definitions(s)}</Info></p>
+        </div>
+      </section>
+      <section className={`${st.carte} ${st.parties}`}>
+        <Partie
+          titre="Mois par mois" montant={<E v={total} />} ouverte={false}
+          sous={`de chiffre d’affaires${e.nature === 'en_cours' ? ', fin d’année prévue comprise' : ''}`}
+        >
+          <MoisDUneAnnee s={s} annee={e.annee} />
+        </Partie>
+      </section>
+    </div>
+  );
+}
+
+/* ---------- Projet ---------- */
+
+function VueProjet({ s, d, telephone }: Vue) {
+  const f = d.financement;
+  const phrase = phraseDuRevenu(d);
+  const p = d.projet;
+  const invite = f !== null && f.projet === null && <p className={st.no}>Indique le prix du bien&nbsp;: le prêt, la mensualité et le taux d’endettement s’affichent.</p>;
+  if (telephone) {
     return (
-      <section className={st.bloc} aria-labelledby={idTitre}>
-        <h3 id={idTitre} className={st.titreBloc}>Capacité d’emprunt</h3>
-        <p className={st.p}>{revenu.statut === 'refuse' ? revenu.motif : 'Aucun taux d’effort connu pour estimer une mensualité.'}</p>
+      <div className={st.colonne}>
+        <section className={st.carte}><h2 className={st.grand}>Projet et financement</h2><Chiffres s={s} d={d} />{invite}</section>
+        <section className={`${st.carte} ${st.parties}`}>
+          <Partie titre="Modifier" sous="prix, apport, foyer, revenu retenu" ouverte={f?.projet == null}>
+            <h3>Ton projet</h3><SaisieDuProjet p={p} s={s} />
+            <h3>Ton foyer</h3><SaisieDuFoyer p={p} />
+            <h3>Revenu de l’activité, par mois</h3><ChoixDuRevenu p={p} s={s} />
+          </Partie>
+          {f?.projet != null && <Partie titre="Coût total" montant={<E v={f.projet.coutTotal} />} sous="plan de financement" ouverte={false}><PlanDeFinancement d={d} /></Partie>}
+          {f !== null && <Partie titre="Revenu retenu" montant={<E v={f.revenu} />} sous="par mois, et endettement" ouverte={false}><RevenusEtEndettement s={s} d={d} />{phrase !== null && <p className={st.no}>{phrase}</p>}</Partie>}
+          <Partie titre="Foyer" montant={p.epargne === null ? undefined : <E v={p.epargne} />} sous={p.epargne === null ? 'emprunteurs, loyer, épargne' : 'd’épargne après l’apport'} ouverte={false}><Foyer d={d} /></Partie>
+        </section>
+      </div>
+    );
+  }
+  return (
+    <div className={st.avecAside}>
+      <div className={st.colonne}>
+        <section className={st.carte}>
+          <h2 className={st.grand}>Projet et financement</h2>
+          <Chiffres s={s} d={d} />
+          {invite}
+          <div className={st.deuxCol}>
+            {f?.projet != null && <section><h3>Plan de financement</h3><PlanDeFinancement d={d} /></section>}
+            {f !== null && <section><h3>Revenus et endettement, par mois</h3><RevenusEtEndettement s={s} d={d} /></section>}
+          </div>
+          {phrase !== null && <p className={st.no}>{phrase}</p>}
+        </section>
+        <Carte titre="Foyer"><Foyer d={d} /></Carte>
+      </div>
+      <aside className={st.colonne} aria-label="Tes saisies">
+        <PourToi />
+        <Carte titre="Ton projet"><SaisieDuProjet p={p} s={s} /></Carte>
+        <Carte titre="Ton foyer"><SaisieDuFoyer p={p} /></Carte>
+        <Carte titre="Revenu de l’activité, par mois"><ChoixDuRevenu p={p} s={s} /></Carte>
+      </aside>
+    </div>
+  );
+}
+
+/* ---------- Situation ---------- */
+
+function VueSituation({ s, d, telephone }: Vue) {
+  const contrat = s.missions.length > 1 ? 'Contrats en cours' : 'Contrat en cours';
+  const pieces = piecesDe(s, d).reduce((t, g) => t + g.pieces.length, 0);
+  const prevu = exercicePrevu(s);
+  if (telephone) {
+    return (
+      <section className={`${st.carte} ${st.parties}`}>
+        <Partie titre="Trésorerie nette" montant={<E v={s.comptes.disponible} />} sous={s.comptes.autonomie === null ? 'dettes déduites' : `${moisTexte(s.comptes.autonomie)} de besoin`} ouverte={false}><Tresorerie s={s} /></Partie>
+        <Partie titre={contrat} montant={<E v={s.planning.montant} />} sous={s.planning.jusquA === null ? 'aucun jour au planning' : `de commandes, jusqu’en ${moisEtAnnee(s.planning.jusquA)}`} ouverte={false}><Contrats s={s} d={d} carnet /></Partie>
+        <Partie titre="Clients et régime" montant={s.clients.premier === null ? '—' : pct(s.clients.premier.part)} sous="du chiffre d’affaires avec un client" ouverte={false}><ClientsEtRegime s={s} /></Partie>
+        <Partie titre="Pièces à joindre" montant={pieces} sous="foyer, activité, projet" ouverte={false}><Pieces s={s} d={d} /></Partie>
+        <Partie titre={nomDe(s)} sous="l’en-tête du dossier" ouverte={false}><div className={st.identite}><Identite s={s} /></div></Partie>
       </section>
     );
   }
-  const taux = saisies.tauxAnnuelPourcent;
   return (
-    <section className={st.bloc} aria-labelledby={idTitre}>
-      <h3 id={idTitre} className={st.titreBloc}>Capacité d’emprunt, estimation</h3>
-      <Ligne libelle="Revenu retenu">{revenu.valeur.avecAnneeEnCours && '≈\u202f'}<Montant>{eur(revenu.valeur.mensuel)}</Montant> par mois</Ligne>
-      <Ligne libelle={`Mensualité au plus, ${pct(s.tauxEffort.valeur)} du revenu`}><Montant>{eur(capacite.mensualiteMax)}</Montant></Ligne>
-      {/* Sans crédit en cours, « mensualité possible » répétait la ligne du dessus. */}
-      {saisies.mensualitesEnCours > 0 && (
-        <>
-          <Ligne libelle="Mensualités de crédit en cours"><Montant>{eur(saisies.mensualitesEnCours)}</Montant></Ligne>
-          <Ligne libelle="Reste pour un nouveau crédit"><Montant>{eur(capacite.mensualitePossible)}</Montant></Ligne>
-        </>
-      )}
-      {capacite.montant !== null && taux !== null && (
-        <Ligne libelle={`Montant empruntable, ${saisies.dureeAnnees} ans à ${DEUX_DECIMALES.format(taux)} %`}><Montant>{eur(capacite.montant)}</Montant></Ligne>
-      )}
-      {saisies.apport > 0 && <Ligne libelle="Apport personnel"><Montant>{eur(saisies.apport)}</Montant></Ligne>}
-      {saisies.apport > 0 && capacite.budget !== null && <Ligne libelle="Budget, apport compris"><Montant>{eur(capacite.budget)}</Montant></Ligne>}
-      <p className={st.note}>
-        Règle du HCSF&nbsp;: {pct(s.tauxEffort.valeur)} des revenus au plus pour l’ensemble des mensualités, assurance comprise
-        {s.dureeMax.statut !== 'refuse' && <>, sur {s.dureeMax.valeur} ans au plus</>}. La banque calcule sur les avis d’imposition et les revenus du foyer.
-      </p>
-    </section>
-  );
-}
-
-function Pieces({ s, idTitre }: { readonly s: ModeleBanque; readonly idTitre: string }) {
-  const closes = s.annees.filter((a) => !a.enCours).map((a) => a.annee);
-  const toutes = s.annees.map((a) => a.annee);
-  const pieces = [
-    ...closes.map((a) => `Avis d’imposition ${a + 1} sur les revenus ${a}`),
-    ...(toutes.length > 0 ? [`Attestations de chiffre d’affaires de l’URSSAF, ${listeDAnnees(toutes)}`] : []),
-    'Avis de situation au répertoire SIRENE',
-    'Relevés des trois derniers mois, comptes professionnel et personnel',
-    ...(s.missions.length > 0 ? ['Contrat de mission ou bon de commande en cours'] : []),
-    'Attestation d’assurance de responsabilité civile professionnelle'
-  ];
-  return (
-    <section className={st.bloc} aria-labelledby={idTitre}>
-      <h3 id={idTitre} className={st.titreBloc}>Pièces jointes</h3>
-      <ul className={st.pieces}>
-        {pieces.map((x) => <li key={x}>{x}</li>)}
-      </ul>
-    </section>
+    <div className={st.colonne}>
+      <div className={st.troisCol}>
+        <Carte titre={`Trésorerie et dettes au ${jourEtMois(s.aujourdhui)}`}><Tresorerie s={s} /></Carte>
+        <Carte titre={contrat}><Contrats s={s} d={d} carnet /></Carte>
+        <Carte titre={prevu === undefined ? 'Clients' : 'Clients et régime'}><ClientsEtRegime s={s} /></Carte>
+      </div>
+      <Carte titre="Pièces à joindre"><Pieces s={s} d={d} /></Carte>
+      <Carte titre={nomDe(s)}><div className={st.identite}><Identite s={s} /></div></Carte>
+    </div>
   );
 }

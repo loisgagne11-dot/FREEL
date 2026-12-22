@@ -194,6 +194,7 @@ export interface Synthese {
   readonly annee: number;
   readonly moisCourant: Mois;
   readonly premierMois: Mois | null;
+  readonly debutActivite: DateISO | null;
   /** Les mois d'activité révolus. */
   readonly moisDActivite: number;
   /** Encaissé hors taxes du 1ᵉʳ janvier (ou du début) à aujourd'hui. */
@@ -336,6 +337,7 @@ export function synthese(faits: Faits, maintenant: Date = new Date()): Synthese 
     aujourdhui,
     annee,
     moisCourant: m0,
+    debutActivite: faits.entreprise.debutActivite,
     premierMois: premier,
     moisDActivite,
     caADate: re.encaisseADate,

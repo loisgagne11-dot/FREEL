@@ -57,6 +57,8 @@ export interface Previsionnel {
   /** Les jours ouvrés de l'année, congés déduits. */
   readonly ouvres: number;
   readonly conges: number;
+  /** Le rythme retenu pour chaque mission : les hypothèses que la banque lit sous le tableau. */
+  readonly rythmes: readonly { readonly joursParSemaine: number; readonly tjm: Euros }[];
   /** Ce que ces jours valent, hors taxes : le produit, payé plus tard. */
   readonly produit: Euros;
   /** La part des encaissements prévus de l'année que le planning porte déjà. */
@@ -141,6 +143,13 @@ export function previsionnelDe(faits: Faits, maintenant: Date = new Date()): Res
       }
     }
   }
+  /* Le dernier rythme de chaque mission : celui qu'on prolonge. Un tarif d'avant
+     janvier, déjà remplacé, n'est pas une hypothèse de l'année prévue. */
+  const retenus = faits.missions.filter((m) => m.statut === 'active').flatMap((m) => m.entites.flatMap((e) => {
+    const [dernier] = rythmesPoursuivis(m, e.rythmes, fin, aujourdhui).filter((r) => r.au >= debut).sort((a, b) => (a.au < b.au ? 1 : -1));
+    if (dernier === undefined) return [];
+    return [{ joursParSemaine: Object.values(dernier.parJour).reduce<number>((t, q) => t + q, 0), tjm: dernier.tjm ?? m.tjm }];
+  }));
   const encaisse = mois.reduce((t, m) => t + (attendus.get(m) ?? 0), 0);
   if (encaisse <= 0) {
     return { statut: 'refuse', motif: `Aucune mission en cours ni facture attendue en ${annee} : pas de prévisionnel.` };
@@ -189,6 +198,7 @@ export function previsionnelDe(faits: Faits, maintenant: Date = new Date()): Res
       jours,
       ouvres: Math.max(0, ouvres - conges),
       conges,
+      rythmes: retenus,
       produit: euros(produit),
       auCarnet: euros(Math.min(auCarnet, encaisse)),
       sansCfe: avis === undefined,

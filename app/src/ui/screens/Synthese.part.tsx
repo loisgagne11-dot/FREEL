@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import st from './Synthese.part.module.css';
 
 /**
@@ -16,8 +16,11 @@ export function Partie({ titre, montant, sous, ouverte, ton, children }: {
   readonly ton?: 'regler' | 'expliquer' | 'bon';
   readonly children: ReactNode;
 }) {
+  /* L'état d'ouverture ne se décide qu'à l'arrivée. Lu à chaque rendu, il
+     refermait « Modifier » dès le premier chiffre du prix tapé au téléphone. */
+  const [auDepart] = useState(ouverte);
   return (
-    <details className={st.partie} open={ouverte}>
+    <details className={st.partie} open={auDepart}>
       <summary>
         <span className={`${st.titre} ${ton === undefined ? '' : st[ton]}`}>{titre}</span>
         {montant !== undefined && <span className={st.montant}>{montant}</span>}
