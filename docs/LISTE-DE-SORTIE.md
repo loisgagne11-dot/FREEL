@@ -227,7 +227,7 @@ composant quand on y répond : un test la reprend par son libellé.
 
 ### Planche — la Trésorerie (`tresorerie-versement.html`)
 
-⬜ Soumise au propriétaire le 22/12, **pas encore validée** : aucun code avant sa réponse. À coder après la planche du Pilote (#436), dont elle reprend « Encore versable » ; « Redevable de la TVA depuis le… » part alors dans le dossier de TVA d'Obligations.
+⬜ Soumise au propriétaire le 22/12, **pas encore validée** : aucun code avant sa réponse. À coder après la planche du Pilote (#436), dont elle reprend « Encore versable » au clic sur le solde. Le délai pour retrouver une mission suivra le délai de paiement du client, pas 30 jours en dur ; « Redevable de la TVA depuis le… » part alors dans le dossier de TVA d'Obligations.
 
 ### Lot 85 — L'Analyse en trois onglets (décision 42, #431)
 
