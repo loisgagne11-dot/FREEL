@@ -12,7 +12,7 @@ import {
 } from '../../domain/calculs/partiesDesFactures';
 import { type Granularite, type Periode, ancreDeLAnnee, periodeCourante } from '../../domain/calculs/periode';
 import type { Mois } from '../../domain/types';
-import { dateISO, euros } from '../../domain/types';
+import { dateISO } from '../../domain/types';
 import type { Recette } from '../../state/schema';
 import { dateDuJour, moisCourant } from '../../state/selecteurs';
 import type { LigneDuFacturier } from '../../state/selecteurs.lignes';
@@ -365,7 +365,7 @@ export function Facturier(
 
         {filtreOuvert && (
           <PanneauFiltre choix={choix} missions={etat.missions} filtre={filtre}
-            total={euros(choix.reduce((t, c) => t + c.montant, 0))}
+            total={bilanDe(dePeriode).facture}
             onFiltre={(f) => { setFiltre(f); setFiltreOuvert(false); }} />
         )}
         {filtree && !filtreOuvert && (
@@ -394,7 +394,7 @@ export function Facturier(
               )}
               <ListeDesParties key={`${filtre.client ?? ''}·${filtre.mission ?? ''}`} bilan={bilan} filtre={filtree}
                 rendre={(x) => (
-                  <RangeeFacture x={x} missions={etat.missions} gestes={gestesDe(x)} liee={numeroLie(x.facture.recette)}
+                  <RangeeFacture x={x} missions={etat.missions} gestes={gestesDe(x)} parMission={externe} liee={numeroLie(x.facture.recette)}
                     avecAnnee={periode.du === null || x.mois?.slice(0, 4) !== periode.du.slice(0, 4)} />
                 )} />
             </>

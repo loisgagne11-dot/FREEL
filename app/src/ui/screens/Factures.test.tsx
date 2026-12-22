@@ -46,6 +46,36 @@ describe('l’écran Factures', () => {
     expect(await screen.findByRole('button', { name: /^Fixer/u })).toBeTruthy();
   });
 
+  /* Lot 95 : « Voir ses factures », sur la fiche d'un client. Toutes les
+     périodes : ses factures de l'an dernier sont justement celles qu'on y cherche. */
+  it('ouvre les factures du client que l’adresse désigne, de toutes les années', async () => {
+    const facture = (id: string, clientNom: string, emiseLe: string) => ({
+      id, clientNom, libelle: `Prestation ${id}`, montant: euros(1200), tvaCollectee: euros(0),
+      emiseLe: dateISO(emiseLe), encaisseeLe: null, modeReglement: null, numero: id
+    });
+    useFaits.setState({ faits: {
+      ...faitsVides(),
+      recettes: [facture('A', 'Société & Démo', '2025-02-27'), facture('B', 'Autre démo', '2026-05-27')]
+    } });
+    window.location.hash = `#/factures/client-${encodeURIComponent('Société & Démo')}`;
+    render(<Factures />);
+    expect(await screen.findByText('Prestation A')).toBeTruthy();
+    expect(screen.queryByText('Prestation B')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Tout' }).getAttribute('aria-pressed')).toBe('true');
+  });
+
+  /* L'adresse vient de l'extérieur : « %E0%A4%A » fait lever `decodeURIComponent`. */
+  it('ouvre toutes les factures quand l’adresse est mal formée', async () => {
+    window.location.hash = '#/factures/client-%E0%A4%A';
+    render(<Factures />);
+    expect(await screen.findByRole('heading', { name: 'Factures émises' })).toBeTruthy();
+  });
+
+  it('s’ouvre sur l’année', () => {
+    render(<Factures />);
+    expect(screen.getByRole('button', { name: 'Année' }).getAttribute('aria-pressed')).toBe('true');
+  });
+
   it('ouvre les clients quand l’adresse les désigne', async () => {
     window.location.hash = '#/factures/clients';
     render(<Factures />);

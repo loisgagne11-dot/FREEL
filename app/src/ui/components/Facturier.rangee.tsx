@@ -57,9 +57,9 @@ const formateurDe = (e: EcartAvecLePlanning): (n: number) => string =>
  * Avec un autre logiciel, le nom que FREEL donne à la ligne passe devant le
  * libellé recopié : une reprise s'appelle « Prestation ».
  */
-function nomDe(x: FactureDeLEcran, missions: ReadonlyMap<string, string>): string {
+function nomDe(x: FactureDeLEcran, missions: ReadonlyMap<string, string>, parMission: boolean): string {
   const r = x.facture.recette;
-  if (!emiseParFreel(r) && x.missions.length > 0) return x.missions.map((m) => missions.get(m) ?? '').join(', ');
+  if (parMission && x.missions.length > 0) return x.missions.map((m) => missions.get(m) ?? '').join(', ');
   const suffixe = x.mois === null ? '' : ` — ${moisLong(x.mois)}`;
   const nom = suffixe !== '' && r.libelle.endsWith(suffixe) ? r.libelle.slice(0, -suffixe.length) : r.libelle;
   return nom || 'Sans désignation';
@@ -131,7 +131,7 @@ function EcartDit({ ecart }: { readonly ecart: EcartAvecLePlanning }) {
  * Un geste visible, celui que l'état appelle (lot 55) ; les autres au clic.
  */
 export function RangeeFacture(
-  { x, missions, gestes, avecAnnee, liee }: {
+  { x, missions, gestes, avecAnnee, liee, parMission }: {
     readonly x: FactureDeLEcran;
     readonly missions: ReadonlyMap<string, string>;
     readonly gestes: GestesDeFacture;
@@ -139,6 +139,8 @@ export function RangeeFacture(
     readonly avecAnnee: boolean;
     /** Le numéro de l'avoir d'une facture annulée, ou de la facture d'un avoir. */
     readonly liee: string | null;
+    /** Avec un autre logiciel : la rangée prend le nom de la mission. */
+    readonly parMission: boolean;
   }
 ) {
   const { recette: r, statut, echeanceLe } = x.facture;
@@ -165,7 +167,7 @@ export function RangeeFacture(
 
       <div className={styles.qui}>
         <span className={styles.nom}>
-          <b>{nomDe(x, missions)}</b>
+          <b>{nomDe(x, missions, parMission)}</b>
           <span className={styles.virgule}>, </span>
           <span className={styles.client}>{r.clientNom || 'Client non renseigné'}</span>
         </span>

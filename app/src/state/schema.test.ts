@@ -1513,3 +1513,29 @@ describe('schéma 31 → 32 : les comptes bancaires', () => {
     expect(motifRefusFaits({ ...faitsVides(), version: VERSION_SCHEMA + 1 })).not.toBeNull();
   });
 });
+
+/**
+ * SCHÉMA 42 : LES MISSIONS D'UNE FACTURE (lot 95). Facultatif : une facture
+ * d'avant ne les dit pas, et l'écran les déduit. Une valeur qui n'est pas une
+ * liste de textes ferait tomber l'écran Factures à l'ouverture.
+ */
+describe('schéma 42 : les missions que la facture couvre', () => {
+  const avec = (missionIds?: unknown) => ({
+    ...faitsVides(),
+    recettes: [{
+      id: 'r1', clientNom: 'Client Démo', libelle: 'l', montant: 1000, emiseLe: '2026-07-31',
+      encaisseeLe: null, modeReglement: null, numero: '1', ...(missionIds === undefined ? {} : { missionIds })
+    }]
+  });
+
+  it('accepte une facture qui ne les dit pas, et une liste d’identifiants', () => {
+    expect(motifRefusExterieur(avec())).toBeNull();
+    expect(motifRefusExterieur(avec(null))).toBeNull();
+    expect(motifRefusExterieur(avec(['m1', 'm2']))).toBeNull();
+  });
+
+  it('refuse ce qui n’est pas une liste de textes', () => {
+    expect(motifRefusExterieur(avec('m1'))).toMatch(/missions de la recette n° 1/);
+    expect(motifRefusExterieur(avec([{ id: 'm1' }]))).toMatch(/missions de la recette n° 1/);
+  });
+});

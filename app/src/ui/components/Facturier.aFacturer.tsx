@@ -133,8 +133,9 @@ export function AFacturer(
                 est nulle et l'émission porte au livre une facture complète
                 (lot 18). Hors franchise, le taux se choisit dans l'éditeur. */}
             {garde !== null && (
-              <a className={styles.geste} href={`#/facture/${sousRouteDuBrouillonEnregistre(garde.id)}`}>
-                Reprendre<span className={styles.horsEcran}> le brouillon</span>
+              <a className={styles.geste} href={`#/facture/${sousRouteDuBrouillonEnregistre(garde.id)}`}
+                aria-label="Reprendre le brouillon">
+                Reprendre
               </a>
             )}
             {b.dejaEmise === null && garde === null && enFranchise && (
