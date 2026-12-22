@@ -608,7 +608,7 @@ function limiteDeLaTvaDuMois(tvas: readonly Obligation[], m: Mois): DateISO | nu
  * due par le preneur (CGI, art. 259 et 283-2). Lui prêter 20 % ferait entrer
  * puis sortir une TVA qui n'existe pas.
  */
-function tauxTvaDuPlanning(faits: Faits): (clientNom: string, emiseLe: DateISO) => number {
+export function tauxTvaDuPlanning(faits: Faits): (clientNom: string, emiseLe: DateISO) => number {
   const pays = new Map(faits.clients.map((c) => [c.nom, c.pays.trim().toUpperCase()]));
   return (clientNom, emiseLe) => {
     const p = pays.get(clientNom) ?? '';
