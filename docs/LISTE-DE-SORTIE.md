@@ -1,6 +1,6 @@
 # Liste de sortie — ce qui reste avant de dire « l'application est finie »
 
-**Date : 15 novembre 2026.** Schéma des faits : v22 en ligne, v23 livré par le lot 35 (PR #338) ; v26 par le lot 34-bis (21/11) ; v27 par le lot 48 (21/11) ; v28 par le lot 49 (21/11) ; v29 par les factures émises dans un autre logiciel (27/11) ; … ; v37 par le lot 71 (14/12 : trace des corrections d'une facture, zone des jours fériés) ; v38 par le lot 73 (19/12 : jour de l'émission électronique).
+**Date : 15 novembre 2026.** Schéma des faits : v22 en ligne, v23 livré par le lot 35 (PR #338) ; v26 par le lot 34-bis (21/11) ; v27 par le lot 48 (21/11) ; v28 par le lot 49 (21/11) ; v29 par les factures émises dans un autre logiciel (27/11) ; … ; v37 par le lot 71 (14/12 : trace des corrections d'une facture, zone des jours fériés) ; v38 par le lot 73 (19/12 : jour de l'émission électronique) ; … ; v42 par le lot 95 (22/12 : billet de transport et péage distingués).
 
 Cette liste est **la seule** : elle remplace `AVANCEMENT.md` comme état
 d'avancement et les quatre plans (archivés dans `docs/archives/`). Elle existe
@@ -66,6 +66,7 @@ Légende : ✅ fait · ◐ partiel · ⬜ pas fait.
 | 45 | Obligations, ce qu'il y a à faire et quand | ✅ validée le 22/12, mot pour mot : « ok mais version telephone faut un toggle ca va etre trop long sinon ». Lu comme : la planche `obligations-a-faire.html` telle quelle, et au téléphone un bouton « À faire / Calendrier » qui montre une vue à la fois. Choix faits en codant, à lui signaler : la TVA 2026 s'écrit « ◇ » tant que des factures n'ont pas de TVA connue, là où la planche dessinait un montant ; un appel URSSAF payé vaut déclaration de sa période | Lot 89 |
 | 46 | La Trésorerie, ton compte et la suite | ✅ validée le 22/12, mot pour mot : « je valide ». Ses remarques, toutes dessinées : le graphe part des missions renseignées ; des barres depuis zéro, « à toi » en bas et les provisions au-dessus ; « provisionné », pas « à provisionner » ; le prévu se distingue à l'œil ; un anneau pour le solde du jour, chaque part ouvrant sa composition, payé compris ; les questions du relevé se tranchent ici ; le détail au survol et au toucher ; la sécurité réglable ; le compte à l'instant, « mais tout le reste doit etre inscrit dans une periode comme l'année » ; aucune redite du Pilote, d'Obligations ni de l'Analyse | Lot 90 |
 | 47 | Impôts et cotisations de l'année : prévu, payé, anomalies | ✅ demandé le 22/12, mot pour mot : « montrer la somme totale prevue à payer pour chaque provisions ou impot, tva et tout au total sur la période, et combien j'ai deja payé sur tout ça et voir si tout est normal aussi par rapport aux echeances ou si ya une anormalité ». Planche `analyse-prevu-paye.html` validée le même jour (« tres bien »). **Tout est rattaché à l'année des encaissements, pas à la date du paiement** : le T4 2025 payé en 2026 reste en 2025. Règle donnée avec elle, pour tous les écrans : « toujours classés du plus grand au plus petit » ; les périodes restent dans l'ordre du temps | Lot 91 |
+| 51 | Achats, ce qui manque et ce qui est en ordre | ✅ validée le 22/12, mot pour mot : « ok pour tout, tu peux tout coder mais jujste avant, fais une vérification qu'il n'y ait pas de perte de fonction ». Lu comme : la planche `achats.html` telle quelle, avec ses choix (ouvrir sur l'année ; le détail sous la ligne ; l'impôt et la CFE du relevé à la Trésorerie), et tout ce que l'ancien écran faisait remis où la planche l'oubliait | Lot 95 |
 | 35 | Version banque de la Synthèse | ✅ demandée le 19/12 dans la conversation de l'audit de la Synthèse (dossier pour une banque) : « tu peux le faire toi-même ? », « mettre à jour mon appli directement ? ». Lu comme : coder la version banque d'après la maquette de l'audit, en PR à fusionner par le propriétaire (règle 6). Il demande aussi de s'inspirer d'une autre application de budget qu'il utilise : le panneau « Avant de l'envoyer » en reprend la liste « à traiter avant d'envoyer » ; le reste des idées est rangé dans l'audit, à dessiner avant tout code | Lot 72 |
 
 ## Dates officielles relevées (11/11/2026)
@@ -255,6 +256,20 @@ composant quand on y répond : un test la reprend par son libellé.
 | Schéma 41 : la régularisation URSSAF se dit, au lieu de se confondre avec un oubli de période | ✅ testé |
 | Pièces et registres derrière deux portes ; la plateforme agréée se note dans son dossier | ✅ testé |
 | Partis : le pli de la liste, les faites repliées (le calendrier les ouvre), « + Saisir » (par « + Nouveau ») | décidé |
+
+### Lot 95 — Achats, ce qui manque et ce qui est en ordre (décision 51)
+
+| Ligne | État |
+|---|---|
+| **Une carte** : dépensé, TVA récupérée, sans pièce, la répartition par poste ; période, compte et poste au choix | ✅ testé |
+| **Chaque achat dans un groupe, et un seul**, avec son montant : « Sans date de paiement », « Il manque la pièce », « Pas encore notés », « À vérifier », « C'est en ordre » | ✅ testé, muté |
+| **Joindre la pièce depuis la ligne** ; le détail s'ouvre dessous, la fiche entière au clic | ✅ testé |
+| **Remis, que la planche oubliait** : achats sans date ; achats absents du relevé (« Oui, le relier », « Hors compte ») ; TVA à autoliquider ; TVA perdue faute de pièce ; dépenses récurrentes ; « Non précisé » au filtre de compte ; franchise ; rappel d'archive | ✅ testé |
+| **Corrigé : la TVA d'un billet de transport** était comptée récupérable. Elle ne l'est jamais (CGI, annexe II, art. 206, IV-2-5° ; BOI-TVA-DED-30-30-30, § 10). Deux catégories, « Billet de transport » et « Péage et parking » (schéma 42) ; un ancien « Déplacement » pose la question et ne compte pas tant qu'on n'a pas répondu | ✅ testé, muté |
+| **Corrigé : l'achat hors de France d'un redevable** : 20 % du montant facturé (14,40 € pour 71,98 €), et non la part contenue (12,00 €). Due et déduite sur la même déclaration, le solde ne bouge pas | ✅ testé, muté |
+| **Corrigé** : une saisie fermée sans enregistrer ne se rouvrait plus depuis la même ligne du relevé | ✅ testé |
+| Choix à confirmer par le propriétaire : les groupes « Sans date de paiement » et « À vérifier », absents de la planche, visibles seulement quand il y en a | ◻ |
+| Vu et laissé : la TVA d'une nuit d'hôtel du dirigeant est exclue elle aussi dans certains cas ; règle pas vérifiée jusqu'au bout, donc rien d'automatique | ⬜ |
 
 ### Lot 90 — La Trésorerie, ton compte et la suite (décision 46, #437)
 

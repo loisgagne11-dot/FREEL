@@ -164,8 +164,13 @@ export type { PieceAFournir };
  * distinguait pas de « personne ne l'a dit ». Une version antérieure refuserait
  * cette valeur dans un fichier, en la disant illisible : elle doit refuser le
  * dossier pour sa version. Aucune migration : absente, la question se pose.
+ *
+ * 42 (lot 95) : les catégories « Billet de transport » et « Péage et parking »,
+ * dont dépend la TVA récupérable. Une version antérieure refuserait la
+ * dépense, ou compterait la TVA du billet : elle doit refuser le dossier.
+ * Aucune migration : « Déplacement » reste, et l'écran pose la question.
  */
-export const VERSION_SCHEMA = 41 as const;
+export const VERSION_SCHEMA = 42 as const;
 /** Cinq semaines de cinq jours ouvrés : ce que le propriétaire prend (6/12). */
 export const JOURS_DE_REPOS_PAR_DEFAUT = 25;
 export const CLE_STOCKAGE = 'freel.faits.v1' as const;

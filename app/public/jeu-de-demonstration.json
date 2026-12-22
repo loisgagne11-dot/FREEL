@@ -19,7 +19,7 @@
     "invalide) — invariant n°6 : le dépôt est public, aucune donnée personnelle",
     "n'y entre."
   ],
-  "version": 41,
+  "version": 42,
   "entreprise": {
     "nom": "Atelier de démonstration",
     "prenom": "Camille",
@@ -866,7 +866,7 @@
       "justificatifId": "just-sncf",
       "rapprochement": "rapproche",
       "compteId": "cpt-perso-demo",
-      "categorie": "Déplacement"
+      "categorie": "Billet de transport"
     },
     {
       "id": "dep-clavier",

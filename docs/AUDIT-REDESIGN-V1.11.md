@@ -2332,3 +2332,14 @@ Captures Calme et Nuit, 1 440 et 390 px, relues.
 | Activité › Analyse › Ce qu'il te reste | Une seconde carte, « Impôts et cotisations » : le total payé sur prévu, puis une barre par charge à la même échelle (payé, en retard, reste) et son état en toutes lettres. Chaque ligne ouvre un volet, paiement par paiement, avec le geste qui règle le point | `analyse-prevu-paye.html` ; écart voulu : la planche montrait un second virement d'impôt de 600 €, inventé, que le jeu d'essai n'a pas |
 | Volet « D'ici le 31 décembre » | Ce que les encaissements attendus ajouteront à provisionner, part par part | idem |
 | L'anneau du bénéfice | Les parts suivent la règle du plus grand au plus petit | Demande du 22/12 |
+
+## 22/12 — Lot 95, Achats
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Achats, bureau et 390 px | Une carte à la place des tuiles, du registre et du rapprochement : les chiffres, la barre des postes, puis les achats par état, repliables, chacun avec son montant. S'ouvre sur l'année | `achats.html` (validée le 22/12) ; écarts : groupes « Sans date de paiement » et « À vérifier », lignes de TVA à autoliquider et de dépenses récurrentes, que la planche oubliait |
+| Achats › une ligne | S'ouvre dessous : TVA, provenance, compte, ligne du relevé, gestes. « Tout le détail » ouvre la fiche d'avant | idem |
+| Achats, poids des frais | Une ligne et sa jauge, sous la carte | idem |
+| Achats, rappel d'archive | Une ligne au pied de la carte, sans cadre ambre | idem |
+
+Captures Calme et Nuit, 1 440 et 390 px, relues.

@@ -52,10 +52,10 @@ describe('le poids des frais sur Achats', () => {
     if (r.statut === 'refuse' || r.valeur.fraisDEquilibre === null) throw new Error('le comparateur devait conclure');
     render(<PoidsDesFrais />);
     const bande = screen.getByRole('region', { name: 'Poids de tes frais' });
-    expect(bande.textContent).toContain('exercice 2026');
+    expect(bande.textContent).toContain('année 2026');
     expect(bande.textContent).toContain(`ne l’emporterait qu’au-delà de ${eur(r.valeur.fraisDEquilibre)}`);
     expect(bande.textContent).toMatch(/l’équilibre n’est donc pas à l’abattement de 34/);
-    expect(screen.getByRole('link', { name: 'Comparer micro et réel →' }).getAttribute('href')).toBe('#/simulateurs');
+    expect(screen.getByRole('link', { name: 'Comparer micro et réel' }).getAttribute('href')).toBe('#/simulateurs');
   });
 
   it('au-delà de l’équilibre, invite à comparer', () => {

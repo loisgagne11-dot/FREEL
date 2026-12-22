@@ -1941,3 +1941,17 @@ Relevé sur le jeu d'essai au 15/12, année 2026.
 | CFE | Dans les dépenses | 0 € sur 214 €, à confirmer : un débit du relevé lui ressemble | `cfeDeLAnnee` |
 | D'ici le 31 décembre | Absent | ≈ +4 300 € sur 7 200 € attendus | `chargesDeLAnnee(…).suite` |
 | Parts de l'anneau | L'impôt avant les cotisations, dans l'ordre du calcul | Du plus grand au plus petit, après le bénéfice | `partsDe` |
+
+## Lot 95 — Achats (22/12)
+
+Relevé sur le jeu d'essai au 15/12, année 2026.
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| Dépensé | 0 € à l'ouverture (mois en cours) | **1 472 €**, 5 achats, l'année à l'ouverture | `pageAchats` |
+| TVA récupérée | « TVA déductible » ; un billet de train avec sa pièce comptait | **160 €** ; un billet ne compte jamais, un « Déplacement » pas avant la réponse | `tvaDeDepense` |
+| TVA à autoliquider d'un redevable | 12,00 € | **14,40 €** due et déduite, 20 % de 71,98 € | `tvaDeDepense`, `baseHtAutoliquidee` |
+| Sans pièce | Tuile, plus trois rappels | 1 sur 5 ; le groupe porte 88,00 € | `pageAchats` |
+| Répartition par poste | Absente | Matériel 960 €, assurance 310 €, logiciels 114 €, transport 88 € ; du plus grand au plus petit | `pageAchats` |
+| À rapprocher | Tuile : relevé et dépenses mêlés | Deux groupes, « Pas encore notés » et « À vérifier », et leur montant | `pageAchats` |
+| En ordre | Absent | 1 383,98 €, 4 achats | `pageAchats` |

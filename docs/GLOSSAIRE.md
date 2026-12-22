@@ -63,6 +63,7 @@ porte pas.
 | **Encore versable** | Au Pilote seulement : à toi sur les factures reçues ce mois-ci − la part des avoirs − les dépenses payées − ce que tu t'es déjà versé, sans dépasser ce que le compte permet en gardant de quoi payer le dû et la trésorerie de sécurité. Quand le compte retient quelque chose, la ligne « À laisser sur ton compte » le chiffre. |
 | **À provisionner** | L'impôt de l'année projetée au simulateur, pour la part déjà encaissée, − ce qui est déjà prélevé pour la même année. Un virement du compte pro qui finance un prélèvement compte comme prélevé, une seule fois. Jamais « à ajouter », ni « à garder de côté ». |
 | **TVA due** | La TVA collectée moins la TVA déductible, à payer à sa déclaration. |
+| **TVA récupérée** | La TVA des achats payés sur la période que la loi laisse déduire, pièce à l'appui. Jamais celle d'un billet de transport de personnes ; pas celle d'un « Déplacement » tant qu'on n'a pas dit si c'en était un. | La TVA autoliquidée sur un achat hors de France : due et déduite ensemble, elle se dit à part. |
 
 ## L'activité
 

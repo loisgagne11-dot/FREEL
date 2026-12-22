@@ -34,7 +34,7 @@ describe('« Ton relevé », dans « À faire »', () => {
     poser(novembre, onNombre);
     const g = await screen.findByRole('group', { name: 'Ton relevé' });
     expect(texte(g)).toMatch(/◇ 2 questions · le reste est rapproché/u);
-    expect(within(g).getAllByRole('listitem').map(texte)).toEqual(['Bistrot Demo Un repas ? -46,80 €', 'Assurance Demo C’est quoi ? -42,00 €']);
+    expect(within(g).getAllByRole('listitem').map(texte)).toEqual(['Bistrot Demo Un repas ? -46,80 €', 'Assurance Demo Ton assurance RC Pro ? -42,00 €']);
     expect(within(g).getByRole('link', { name: 'Répondre' }).getAttribute('href')).toBe('#/tresorerie/questions');
     // Une chose à faire, pas deux ; et « rien ne réclame ton attention » se tait.
     expect(onNombre).toHaveBeenLastCalledWith(1);

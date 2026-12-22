@@ -352,14 +352,15 @@ const VUES = [
   { hash: '#/achats', nom: 'achats', handoff: 'achats', attendre: '[aria-label="Poids de tes frais"]' },
   /* Le détail d'une dépense : « Déposer une pièce » et « Photographier la pièce »
      côte à côte (lot 39). */
-  { hash: '#/achats', nom: 'achats-detail', clic: 'table button:has-text("Fnac Pro")', apres: 'text=Photographier la pièce', cadre: true,
+  { hash: '#/achats', nom: 'achats-detail', clics: ['button[aria-expanded="false"]:has-text("Fnac Pro")', 'button:has-text("Tout le détail")'], apres: 'text=Photographier la pièce', cadre: true,
     hauteur: 1500, hauteurAuTelephone: 1900 },
   { hash: '#/achats/photo', nom: 'achats-ajout-photo', attendre: 'text=Photo de la pièce', cadre: true },
   /* Lot 30, rapatrié de 40 quinquies (4) : la démonstration n'a aucune pièce
      déposée, ces vues-là restaient vides. `pieces` dépose trois fichiers
      factices dans la base du navigateur — un joint au clavier, un remplacé,
      un d'une dépense effacée — et les retire après la photo. */
-  { hash: '#/achats', nom: 'achats-detail-avec-piece', pieces: true, clic: 'table button:has-text("Fnac Pro")',
+  { hash: '#/achats', nom: 'achats-detail-avec-piece', pieces: true,
+    clics: ['button[aria-expanded="false"]:has-text("Fnac Pro")', 'button:has-text("Tout le détail")'],
     apres: 'text=Remplacer la pièce', photo: true, cadre: true, hauteur: 1500, hauteurAuTelephone: 1900 },
   { hash: '#/reglages/donnees', nom: 'reglages-donnees-pieces-sans-fait', pieces: true,
     attendre: 'text=Pièces que plus rien ne désigne' },

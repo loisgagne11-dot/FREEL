@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useFaits } from '../../state/store';
-import { dateDuJour } from '../../state/selecteurs';
+import { dateDuJour, regimeTvaLe } from '../../state/selecteurs';
 import { prerempliDuComparateurReel } from '../../state/selecteurs.comparateurReel';
 import { anneesOuvertesAuReel, comparerMicroEtReel } from '../../domain/calculs/comparateurReel';
 import { euros } from '../../domain/types';
@@ -8,6 +8,7 @@ import { JaugeFrais } from '../components/JaugeFrais';
 import { Montant } from '../components/Montant';
 import { eur } from '../format';
 import { Info } from '../components/Info';
+import { AvecInfo } from '../components/Intitule';
 import styles from './Achats.poidsFrais.module.css';
 
 const pctRond = (r: number): string => `${Math.round(r * 100)} %`;
@@ -61,12 +62,20 @@ export function PoidsDesFrais() {
 
   const { recettes, frais, comparaison, refus } = lecture;
   const equilibre = comparaison?.fraisDEquilibre ?? null;
+  const tvaRetiree = regimeTvaLe(faits, aujourdHui) === 'assujetti';
   return (
     <section className={styles.bande} aria-label="Poids de tes frais">
-      <JaugeFrais libelle={`Poids de tes frais · exercice ${annee}`} recettes={recettes} frais={frais} equilibre={equilibre} />
       <div className={styles.texte}>
+        <AvecInfo libelle="Pourquoi l’équilibre n’est pas à 34 %" info={(
+          <>
+            Au micro, un abattement de 34&nbsp;% tient lieu de frais. Mais le réel change aussi tes
+            cotisations&nbsp;: l’équilibre n’est donc pas à l’abattement de 34&nbsp;%.
+          </>
+        )}>
+          <h2 className={styles.titre}>Tes frais pèsent {pctRond(frais / recettes)} de tes recettes</h2>
+        </AvecInfo>
         <p className={styles.phrase}>
-          Tes frais&nbsp;: <strong><Montant>{eur(frais)}</Montant></strong>, {pctRond(frais / recettes)} de tes recettes.{' '}
+          <Montant>{eur(frais)}</Montant>{tvaRetiree && ', TVA récupérée déduite'}, année {annee}.{' '}
           {comparaison === null
             // Le motif du comparateur, tel quel : promettre que « le comparateur
             // le calcule » envoyait vers un écran qui s'abstient pour la même raison.
@@ -76,11 +85,11 @@ export function PoidsDesFrais() {
               ? <>Le réel ne l’emporterait pas, même avec des frais égaux aux recettes.</>
               : frais > equilibre
                 ? <>Au-delà de <strong><Montant>{eur(equilibre)}</Montant></strong>, le réel l’emporte&nbsp;: compare les deux régimes.</>
-                : <>Le réel ne l’emporterait qu’<strong>au-delà de <Montant>{eur(equilibre)}</Montant></strong>.
-                  <Info libelle="Pourquoi l’équilibre n’est pas à 34 %">Le réel change aussi tes cotisations&nbsp;: l’équilibre n’est donc pas à l’abattement de 34&nbsp;%.</Info></>}
+                : <>Le réel ne l’emporterait qu’<strong>au-delà de <Montant>{eur(equilibre)}</Montant></strong>.</>}
         </p>
-        <a className={styles.lien} href="#/simulateurs">Comparer micro et réel →</a>
       </div>
+      <JaugeFrais recettes={recettes} frais={frais} equilibre={equilibre} />
+      <a className={styles.lien} href="#/simulateurs">Comparer micro et réel <span aria-hidden="true">›</span></a>
     </section>
   );
 }

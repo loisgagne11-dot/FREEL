@@ -18,7 +18,8 @@ export const ABATTEMENT_BNC = 0.34;
  * s'abstient — la jauge garde alors ses bornes, sans trait.
  */
 export function JaugeFrais({ libelle, recettes, frais, equilibre, className }: {
-  readonly libelle: ReactNode;
+  /** Absent quand le titre de la carte le dit déjà (Achats, lot 95). */
+  readonly libelle?: ReactNode;
   readonly recettes: number;
   readonly frais: number;
   readonly equilibre: number | null;
@@ -30,7 +31,7 @@ export function JaugeFrais({ libelle, recettes, frais, equilibre, className }: {
   const position = (montant: number): string => `${Math.min(100, (montant / recettes / borne) * 100)}%`;
   return (
     <div className={`${styles.jauge} ${className ?? ''}`}>
-      <span className={styles.libelle}>{libelle}</span>
+      {libelle !== undefined && <span className={styles.libelle}>{libelle}</span>}
       <div className={styles.barre} aria-hidden="true">
         <div className={styles.plein} style={{ width: position(frais) }} />
         {equilibre !== null && <div className={styles.repere} style={{ left: position(equilibre) }} />}

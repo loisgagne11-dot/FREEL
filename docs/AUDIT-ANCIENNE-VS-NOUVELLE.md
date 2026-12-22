@@ -1232,3 +1232,19 @@ Fonction nouvelle : l'ancienne application ne disait pas à un micro-BNC ce que 
 |---|---|---|
 | Prévu et payé par charge, sur l'année | 🟢 nouveau | Rattaché à l'année des encaissements ; ce qui a été payé pour l'année d'avant est dit derrière le « i » |
 | Contrôle des paiements | 🟢 nouveau | Retard, écart avec le calcul, débit à confirmer, avis manquant ; chacun mène à Obligations ou au relevé |
+
+## 22/12 — Lot 95 : Achats
+
+Relevé fonction par fonction avant de coder, à la demande du propriétaire.
+
+| Fonction | État | Note |
+|---|---|---|
+| Saisir, corriger, supprimer un achat ; photo ; lien ; intégrité ; détacher | 🟢 gardé | Sous la ligne, ou dans « Tout le détail » |
+| Voir ce qui n'a pas de pièce, et la TVA perdue | 🟢 gardé | Un groupe, avec son montant ; joindre se fait sur la ligne |
+| Créer un achat depuis une ligne du relevé ; retenir celui qui revient | 🟢 gardé | « Pas encore notés » |
+| Relier un achat à sa ligne du relevé, ou le dire hors compte | 🟢 gardé | « À vérifier », ou sous la ligne |
+| Lignes du relevé qui ne sont pas des achats (cotisation, impôt, virement, encaissement) | 🔄 déplacé | À la Trésorerie, qui pose déjà la question ; Achats en dit le nombre et y mène |
+| Filtrer par compte, « Non précisé » compris | 🟢 gardé | — |
+| Filtrer par poste | 🆕 | — |
+| Achat sans date de paiement | 🟢 corrigé | N'apparaissait que sous « Tout » ; se voit dans toutes les périodes |
+| TVA à autoliquider, dépenses récurrentes, franchise, archive, poids des frais | 🟢 gardé | — |

@@ -1,0 +1,1807 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction visuelle — Achats, ce qui manque et ce qui est en ordre</title>
+<!-- Maquette, pas l'application. Validée le 22/12 (décision 51, lot 95).
+     Nombres du jeu d'essai au 15 décembre 2026. Ce que la planche oubliait et que
+     l'écran porte quand même est dit dans DIRECTION-VISUELLE.md : la maquette n'est
+     pas retouchée après coup, elle reste ce qui a été validé. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;650;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="./calme.css">
+<style>
+body { margin: 0; }
+.a-planche { display: block; width: 1464px; padding: 32px; }
+.a-bl { margin-bottom: 44px; } .a-bl > h2 { margin: 0 0 14px; font-size: 21px; font-weight: 700; }
+.a-bur { width: 1160px; } .a-tels { display: grid; grid-template-columns: repeat(3, 390px); gap: 32px; align-items: start; }
+.a-tels figure { margin: 0; } .a-tels figcaption { margin-top: 10px; color: var(--muted); font-size: 13.5px; }
+.a-tel { width: 390px; padding: 14px; border: 1px solid var(--line); border-radius: 26px; }
+.a{--mu:#5f6052;--ro:#96432f;--am:#7a5518;--ve:#3f6a3a;font-size:14px;color:var(--text);font-variant-numeric:tabular-nums}
+.a *{box-sizing:border-box}.a h1{margin:0;font-size:25px;letter-spacing:-.02em;font-weight:700;white-space:nowrap}
+.a b{font-weight:650}.a small{color:var(--mu);font-size:12.5px;line-height:1.35}.a svg{display:block;flex:none}
+.top{display:flex;align-items:center;gap:14px;margin:0 0 20px}.top .d{margin-left:auto}
+.seg{display:flex;background:var(--card-a);border:1px solid var(--line);border-radius:99px;padding:3px}.seg span{padding:0 15px;height:38px;display:flex;align-items:center;border-radius:99px;font-weight:550;font-size:13.5px;color:var(--mu)}.seg .on{color:var(--text);font-weight:650;box-shadow:0 1px 4px rgba(38,40,31,.18)}
+.i{width:20px;height:20px;border-radius:50%;border:1px solid rgba(38,40,31,.28);display:inline-flex;align-items:center;justify-content:center;font:italic 650 11.5px Georgia,serif;color:var(--mu);flex:none}
+.k{background:linear-gradient(var(--card-a),var(--card-b));border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh-2);padding:20px 22px}
+.btn{height:44px;padding:0 17px;border:1px solid rgba(38,40,31,.22);border-radius:15px;background:var(--card-a);font-weight:650;font-size:13.5px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}.btn.v{background:#58744e;color:#fff;border-color:#58744e}
+.h{display:flex;align-items:center;gap:10px}.h h2{margin:0;font-size:16.5px;font-weight:650}.nav{display:flex;align-items:center;gap:4px;font-weight:650}.nav i{width:36px;height:44px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:19px;color:var(--mu)}.h .r{margin-left:auto;display:flex;gap:10px}
+.ind{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin:14px 0 22px}.ind div{display:flex;flex-direction:column;gap:3px}.ind span{color:var(--mu);font-size:13.5px}.ind b{font-size:25px;letter-spacing:-.01em;white-space:nowrap}
+.bar{display:flex;gap:3px;height:12px}.bar i{border-radius:9px;min-width:6px}
+.leg{display:flex;gap:30px;margin:12px 0 22px;flex-wrap:wrap}.leg span{display:flex;align-items:center;gap:8px;font-size:13.5px}.leg i{width:10px;height:10px;border-radius:3px}.leg b{margin-left:2px}
+.g{border-top:1px solid var(--line)}.gh{display:flex;align-items:center;gap:14px;padding:17px 0}.gh h3{margin:0 0 3px;font-size:17px;font-weight:650}.gh>b{margin-left:auto;font-size:19px}.ro{color:var(--ro)!important}.am{color:var(--am)!important}.ve{color:var(--ve)!important}
+.l{display:grid;grid-template-columns:78px minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr) 124px 96px 168px;gap:16px;align-items:center;border-top:1px solid var(--line);padding:13px 0;min-height:66px}.l>div{display:flex;flex-direction:column;gap:2px;min-width:0}.l .n{text-align:right}.l.hd{min-height:0;padding:0 0 8px;border:0;color:var(--mu);font-size:12.5px}.l .f{display:flex;flex-direction:row;justify-content:flex-end;align-items:center;gap:10px}
+.ft{padding:13px 0;border-top:1px solid var(--line);color:var(--mu);font-size:13.5px}.lk{color:#4c6b43;font-weight:650;white-space:nowrap}
+.p{display:grid;grid-template-columns:auto 1fr auto;gap:28px;align-items:center;margin-top:16px}.p .j{position:relative;height:8px;border-radius:9px;background:var(--bar-soft)}.p .j i{position:absolute;inset:0 auto 0 0;border-radius:9px;background:#58744e}.ax{display:flex;justify-content:space-between;margin-top:7px;color:var(--mu);font-size:12.5px}
+.dt{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 24px;border-top:1px dashed var(--line);padding:16px 0 18px 94px}.dt div{display:flex;flex-direction:column;gap:3px}.ac{padding:0 0 20px 94px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sup{color:var(--ro);font-weight:600;margin-left:auto}
+.t{border-top:1px solid var(--line);padding:13px 0}.t .x{display:flex;justify-content:space-between;gap:12px;align-items:center}.t .x b{font-size:15.5px}.t .m{color:var(--mu);margin:3px 0;line-height:1.4}.t .s{font-weight:600;font-size:13.5px}
+.td{margin-top:9px}.td div{display:flex;justify-content:space-between;gap:14px;border-top:1px dashed var(--line);padding:9px 0}.td div>span:first-child{color:var(--mu)}.td div>span:last-child{font-weight:600;text-align:right}.two{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:8px 0 4px}.two .btn{justify-content:center;padding:0 8px}
+.chip{display:flex;justify-content:space-between;align-items:center;border:1px solid #58744e;background:#e3eadb;border-radius:13px;height:44px;padding:0 14px;font-weight:600;color:#36512e;margin:8px 0 2px}
+.a-tel .a h1 { font-size:20px }
+.a-tel .top { gap:9px;margin-bottom:14px }
+.a-tel .seg { margin-left:auto }
+.a-tel .seg span { padding:0 10px;font-size:13px }
+.a-tel .k { padding:13px 16px 5px }
+.a-tel .h { gap:6px }
+.a-tel .h h2 { font-size:16px }
+.a-tel .nav { gap:0 }
+.a-tel .nav i { width:36px }
+.a-tel .h .r { gap:7px }
+.a-tel .h .btn { padding:0 12px;gap:6px }
+.a-tel .ind { gap:8px;margin:10px 0 14px }
+.a-tel .ind b { font-size:19px }
+.a-tel .ind span { font-size:13px }
+.a-tel .leg { display:grid;grid-template-columns:1fr 1fr;gap:9px 22px;margin:11px 0 14px }
+.a-tel .leg b { margin-left:auto }
+.a-tel .leg span { font-size:13px }
+.a-tel .gh { padding:13px 0 }
+.a-tel .gh h3 { font-size:16.5px }
+.a-tel .gh>b { font-size:18px }
+.a-tel .p { grid-template-columns:1fr auto;gap:4px 12px;margin-top:12px;padding:14px 16px }
+.a-tel .p .jj { grid-column:1/-1;grid-row:2;margin-top:8px }
+</style>
+</head>
+<body>
+<div class="ec a-planche">
+<section class="a-bl"><h2>1. Au bureau, à l’ouverture</h2><div class="a-bur"><div class=a>
+<div class=top>
+<h1>Tes achats</h1>
+<div class=seg>
+<span class=>Mois</span>
+<span class=>Trimestre</span>
+<span class=on>Année</span>
+<span class=>Tout</span>
+</div>
+<span class=i>i</span>
+<span class="btn d">Ajouter un achat</span>
+</div>
+<section class=k>
+<div class=h>
+<h2>Achats payés</h2>
+<span class=nav>
+<i>‹</i>2026<i>›</i>
+</span>
+<div class=r>
+<span class=btn>Tous les comptes<svg width=15 height=15 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M6 9l6 6 6-6"/>
+</svg>
+</span>
+<span class=btn>Tous les postes<svg width=15 height=15 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M6 9l6 6 6-6"/>
+</svg>
+</span>
+</div>
+</div>
+<div class=ind>
+<div>
+<span>Dépensé</span>
+<b>1 472 €</b>
+<small>TTC, 5 achats</small>
+</div>
+<div>
+<span>TVA récupérée</span>
+<b>160 €</b>
+<small>
+<span class=lk style="font-size:12.5px;color:#4c6b43">Ta TVA ›</span>
+</small>
+</div>
+<div>
+<span>Sans pièce</span>
+<b>
+<span class=ro style="font-size:inherit">1</span>
+</b>
+<small>sur 5 achats</small>
+</div>
+</div>
+<div class=bar>
+<i style="width:65.21827742224758%;background:#3f5836">
+</i>
+<i style="width:21.060068750934118%;background:#829a75">
+</i>
+<i style="width:7.743311729778937%;background:#b3a06a">
+</i>
+<i style="width:5.978342097039362%;background:#c9ccb8">
+</i>
+</div>
+<div class=leg>
+<span>
+<i style="background:#3f5836">
+</i>Matériel<b>960 €</b>
+</span>
+<span>
+<i style="background:#829a75">
+</i>Assurance RC Pro<b>310 €</b>
+</span>
+<span>
+<i style="background:#b3a06a">
+</i>Logiciels<b>114 €</b>
+</span>
+<span>
+<i style="background:#c9ccb8">
+</i>Déplacement<b>88 €</b>
+</span>
+</div>
+<div class=g>
+<div class=gh>
+<div>
+<h3 class=ro>Il manque la pièce</h3>
+<small>1 achat</small>
+</div>
+<b class=ro>88,00 €</b>
+<span style="color:var(--mu);transform:rotate(180deg)">
+<svg width=18 height=18 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M6 9l6 6 6-6"/>
+</svg>
+</span>
+</div>
+<div class="l hd">
+<span>Payé le</span>
+<span>Achat</span>
+<span>Pièce</span>
+<span>Compte</span>
+<span>TVA</span>
+<span class=n>TTC</span>
+<span>
+</span>
+</div>
+<div class=l>
+<span>2 oct.</span>
+<div>
+<b>Transporteur Démo</b>
+<small>Déplacement, déplacement chez le client</small>
+</div>
+<b class=ro style="font-weight:600">pièce à joindre</b>
+<div>
+<span>Compte pro démo</span>
+<small>sur ton relevé</small>
+</div>
+<div>
+<span>non déductible</span>
+<small>transport</small>
+</div>
+<b class=n>88,00 €</b>
+<div class=f>
+<span class=btn>Joindre la pièce</span>
+<span style="color:var(--mu);transform:rotate(0deg)">
+<svg width=18 height=18 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M6 9l6 6 6-6"/>
+</svg>
+</span>
+</div>
+</div>
+</div>
+<div class=g>
+<div class=gh>
+<div>
+<h3 class=am>Pas encore notés</h3>
+<small>3 paiements de ton relevé</small>
+</div>
+<b class=am>130,80 €</b>
+<span style="color:var(--mu);transform:rotate(180deg)">
+<svg width=18 height=18 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M6 9l6 6 6-6"/>
+</svg>
+</span>
+</div>
+<div class=l style="grid-template-columns:78px minmax(0,1fr) 96px 290px">
+<span>3 déc.</span>
+<div>
+<b>Ton assurance RC Pro ?</b>
+<small>PRLV ASSURANCE DEMO, ↻ même montant le 3 nov.</small>
+</div>
+<b class=n>42,00 €</b>
+<div class=f>
+<span class=btn>Assurance RC Pro</span>
+<span class=lk>Autre chose</span>
+</div>
+</div>
+<div class=l style="grid-template-columns:78px minmax(0,1fr) 96px 290px">
+<span>19 nov.</span>
+<div>
+<b>Un repas ?</b>
+<small>CB BISTROT DEMO</small>
+</div>
+<b class=n>46,80 €</b>
+<div class=f>
+<span class=btn>Repas, photo du ticket</span>
+<span class=lk>Autre chose</span>
+</div>
+</div>
+<div class=l style="grid-template-columns:78px minmax(0,1fr) 96px 290px">
+<span>3 nov.</span>
+<div>
+<b>Ton assurance RC Pro ?</b>
+<small>PRLV ASSURANCE DEMO, ↻ même montant le 3 déc.</small>
+</div>
+<b class=n>42,00 €</b>
+<div class=f>
+<span class=btn>Assurance RC Pro</span>
+<span class=lk>Autre chose</span>
+</div>
+</div>
+<div class=ft>2 autres lignes du relevé concernent l’impôt et la CFE. <span class=lk>Répondre dans Trésorerie ›</span>
+</div>
+</div>
+<div class=g>
+<div class=gh>
+<div>
+<h3 class=ve>C’est en ordre</h3>
+<small>4 achats avec leur pièce</small>
+</div>
+<b class=ve>1 383,98 €</b>
+<span style="color:var(--mu);transform:rotate(0deg)">
+<svg width=18 height=18 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M6 9l6 6 6-6"/>
+</svg>
+</span>
+</div>
+</div>
+</section>
+<section class="k p">
+<div>
+<b style="font-size:15px">Tes frais pèsent 2 % de tes recettes</b> <span class=i>i</span>
+<br>
+<small>1 312 €, TVA récupérée déduite, année 2026</small>
+</div>
+<div class=jj>
+<div class=j>
+<i style="width:5.3%">
+</i>
+</div>
+<div class=ax>
+<span>0 %</span>
+<span>abattement du micro, 34 % : 24 643 €</span>
+</div>
+</div>
+<span class=lk>Comparer micro et réel ›</span>
+</section>
+</div></div></section>
+<section class="a-bl"><h2>2. Au bureau, un achat ouvert et les achats en ordre</h2><div class="a-bur"><div class=a>
+<div class=top>
+<h1>Tes achats</h1>
+<div class=seg>
+<span class=>Mois</span>
+<span class=>Trimestre</span>
+<span class=on>Année</span>
+<span class=>Tout</span>
+</div>
+<span class=i>i</span>
+<span class="btn d">Ajouter un achat</span>
+</div>
+<section class=k>
+<div class=h>
+<h2>Achats payés</h2>
+<span class=nav>
+<i>‹</i>2026<i>›</i>
+</span>
+<div class=r>
+<span class=btn>Tous les comptes<svg width=15 height=15 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M6 9l6 6 6-6"/>
+</svg>
+</span>
+<span class=btn>Tous les postes<svg width=15 height=15 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M6 9l6 6 6-6"/>
+</svg>
+</span>
+</div>
+</div>
+<div class=ind>
+<div>
+<span>Dépensé</span>
+<b>1 472 €</b>
+<small>TTC, 5 achats</small>
+</div>
+<div>
+<span>TVA récupérée</span>
+<b>160 €</b>
+<small>
+<span class=lk style="font-size:12.5px;color:#4c6b43">Ta TVA ›</span>
+</small>
+</div>
+<div>
+<span>Sans pièce</span>
+<b>
+<span class=ro style="font-size:inherit">1</span>
+</b>
+<small>sur 5 achats</small>
+</div>
+</div>
+<div class=bar>
+<i style="width:65.21827742224758%;background:#3f5836">
+</i>
+<i style="width:21.060068750934118%;background:#829a75">
+</i>
+<i style="width:7.743311729778937%;background:#b3a06a">
+</i>
+<i style="width:5.978342097039362%;background:#c9ccb8">
+</i>
+</div>
+<div class=leg>
+<span>
+<i style="background:#3f5836">
+</i>Matériel<b>960 €</b>
+</span>
+<span>
+<i style="background:#829a75">
+</i>Assurance RC Pro<b>310 €</b>
+</span>
+<span>
+<i style="background:#b3a06a">
+</i>Logiciels<b>114 €</b>
+</span>
+<span>
+<i style="background:#c9ccb8">
+</i>Déplacement<b>88 €</b>
+</span>
+</div>
+<div class=g>
+<div class=gh>
+<div>
+<h3 class=ro>Il manque la pièce</h3>
+<small>1 achat</small>
+</div>
+<b class=ro>88,00 €</b>
+<span style="color:var(--mu);transform:rotate(180deg)">
+<svg width=18 height=18 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M6 9l6 6 6-6"/>
+</svg>
+</span>
+</div>
+<div class="l hd">
+<span>Payé le</span>
+<span>Achat</span>
+<span>Pièce</span>
+<span>Compte</span>
+<span>TVA</span>
+<span class=n>TTC</span>
+<span>
+</span>
+</div>
+<div class=l>
+<span>2 oct.</span>
+<div>
+<b>Transporteur Démo</b>
+<small>Déplacement, déplacement chez le client</small>
+</div>
+<b class=ro style="font-weight:600">pièce à joindre</b>
+<div>
+<span>Compte pro démo</span>
+<small>sur ton relevé</small>
+</div>
+<div>
+<span>non déductible</span>
+<small>transport</small>
+</div>
+<b class=n>88,00 €</b>
+<div class=f>
+<span style="color:var(--mu);transform:rotate(180deg)">
+<svg width=18 height=18 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M6 9l6 6 6-6"/>
+</svg>
+</span>
+</div>
+</div>
+<div class=dt>
+<div>
+<small>Taux de TVA</small>
+<b>10 %</b>
+</div>
+<div>
+<small>Pays du fournisseur</small>
+<b>France</b>
+</div>
+<div>
+<small>TVA au 2 octobre</small>
+<b>tu en es redevable</b>
+</div>
+<div>
+<small>Ligne du relevé</small>
+<b>CB TRANSPORTEUR DEMO</b>
+</div>
+</div>
+<div class=ac>
+<span class="btn v">Joindre la pièce</span>
+<span class=btn>Coller un lien OneDrive</span>
+<span class=btn>Corriger</span>
+<span class=btn>Changer la ligne du relevé</span>
+<span class=sup>Supprimer</span>
+</div>
+</div>
+<div class=g>
+<div class=gh>
+<div>
+<h3 class=am>Pas encore notés</h3>
+<small>3 paiements de ton relevé</small>
+</div>
+<b class=am>130,80 €</b>
+<span style="color:var(--mu);transform:rotate(0deg)">
+<svg width=18 height=18 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M6 9l6 6 6-6"/>
+</svg>
+</span>
+</div>
+</div>
+<div class=g>
+<div class=gh>
+<div>
+<h3 class=ve>C’est en ordre</h3>
+<small>4 achats avec leur pièce</small>
+</div>
+<b class=ve>1 383,98 €</b>
+<span style="color:var(--mu);transform:rotate(180deg)">
+<svg width=18 height=18 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M6 9l6 6 6-6"/>
+</svg>
+</span>
+</div>
+<div class="l hd">
+<span>Payé le</span>
+<span>Achat</span>
+<span>Pièce</span>
+<span>Compte</span>
+<span>TVA</span>
+<span class=n>TTC</span>
+<span>
+</span>
+</div>
+<div class=l>
+<span>12 sept.</span>
+<div>
+<b>Éditeur Européen Démo</b>
+<small>Logiciels, licence logicielle</small>
+</div>
+<b class=ve style="font-weight:600">pièce jointe</b>
+<div>
+<span>Compte pro démo</span>
+<small>sur ton relevé</small>
+</div>
+<div>
+<span>0,00 €</span>
+<small>14,40 € dus et déduits</small>
+</div>
+<b class=n>71,98 €</b>
+<div class=f>
+<span style="color:var(--mu);transform:rotate(0deg)">
+<svg width=18 height=18 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M6 9l6 6 6-6"/>
+</svg>
+</span>
+</div>
+</div>
+<div class=l>
+<span>8 juil.</span>
+<div>
+<b>Boutique Démo</b>
+<small>Matériel, écran de bureau</small>
+</div>
+<b class=ve style="font-weight:600">pièce jointe</b>
+<div>
+<span>Compte pro démo</span>
+<small>sur ton relevé</small>
+</div>
+<div>
+<span>160,00 €</span>
+<small>récupérée</small>
+</div>
+<b class=n>960,00 €</b>
+<div class=f>
+<span style="color:var(--mu);transform:rotate(0deg)">
+<svg width=18 height=18 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M6 9l6 6 6-6"/>
+</svg>
+</span>
+</div>
+</div>
+<div class=l>
+<span>10 févr.</span>
+<div>
+<b>Éditeur Démo SAS</b>
+<small>Logiciels, abonnement logiciel de gestion</small>
+</div>
+<b class=ve style="font-weight:600">pièce jointe</b>
+<div>
+<span>Compte pro démo</span>
+<small>sur ton relevé</small>
+</div>
+<div>
+<span>non déductible</span>
+<small>payé en franchise</small>
+</div>
+<b class=n>42,00 €</b>
+<div class=f>
+<span style="color:var(--mu);transform:rotate(0deg)">
+<svg width=18 height=18 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M6 9l6 6 6-6"/>
+</svg>
+</span>
+</div>
+</div>
+<div class=l>
+<span>15 janv.</span>
+<div>
+<b>Assureur Démo</b>
+<small>Assurance RC Pro, responsabilité civile</small>
+</div>
+<b class=ve style="font-weight:600">pièce jointe</b>
+<div>
+<span>Compte perso démo</span>
+<small>sans relevé</small>
+</div>
+<div>
+<span>sans TVA</span>
+</div>
+<b class=n>310,00 €</b>
+<div class=f>
+<span style="color:var(--mu);transform:rotate(0deg)">
+<svg width=18 height=18 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M6 9l6 6 6-6"/>
+</svg>
+</span>
+</div>
+</div>
+</div>
+</section>
+<section class="k p">
+<div>
+<b style="font-size:15px">Tes frais pèsent 2 % de tes recettes</b> <span class=i>i</span>
+<br>
+<small>1 312 €, TVA récupérée déduite, année 2026</small>
+</div>
+<div class=jj>
+<div class=j>
+<i style="width:5.3%">
+</i>
+</div>
+<div class=ax>
+<span>0 %</span>
+<span>abattement du micro, 34 % : 24 643 €</span>
+</div>
+</div>
+<span class=lk>Comparer micro et réel ›</span>
+</section>
+</div></div></section>
+<section class="a-bl"><h2>3. Au téléphone</h2><div class="a-tels"><figure><div class="a-tel"><div class=a>
+<div class=top>
+<h1>Tes achats</h1>
+<div class=seg>
+<span class=>Mois</span>
+<span class=>Trim.</span>
+<span class=on>Année</span>
+<span class=>Tout</span>
+</div>
+<span class=i>i</span>
+</div>
+<section class=k>
+<div class=h>
+<h2>Payés</h2>
+<span class=nav>
+<i>‹</i>2026<i>›</i>
+</span>
+<div class=r>
+<span class=btn style="padding:0 12px">
+<svg width=17 height=17 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M4 7h16M7 12h10M10 17h4"/>
+</svg>
+</span>
+<span class=btn>
+<svg width=17 height=17 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M4 8h3l2-3h6l2 3h3v11H4zM12 16.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7"/>
+</svg>Ajouter</span>
+</div>
+</div>
+<div class=ind>
+<div>
+<span>Dépensé</span>
+<b>1 472 €</b>
+<small>TTC, 5 achats</small>
+</div>
+<div>
+<span>TVA récupérée</span>
+<b>160 €</b>
+<small>
+<span class=lk style="font-size:12.5px;color:#4c6b43">Ta TVA ›</span>
+</small>
+</div>
+<div>
+<span>Sans pièce</span>
+<b>
+<span class=ro style="font-size:inherit">1</span>
+</b>
+<small>sur 5 achats</small>
+</div>
+</div>
+<div class=bar>
+<i style="width:65.21827742224758%;background:#3f5836">
+</i>
+<i style="width:21.060068750934118%;background:#829a75">
+</i>
+<i style="width:7.743311729778937%;background:#b3a06a">
+</i>
+<i style="width:5.978342097039362%;background:#c9ccb8">
+</i>
+</div>
+<div class=leg>
+<span>
+<i style="background:#3f5836">
+</i>Matériel<b>960 €</b>
+</span>
+<span>
+<i style="background:#829a75">
+</i>Assurance<b>310 €</b>
+</span>
+<span>
+<i style="background:#b3a06a">
+</i>Logiciels<b>114 €</b>
+</span>
+<span>
+<i style="background:#c9ccb8">
+</i>Déplacement<b>88 €</b>
+</span>
+</div>
+<div class=g>
+<div class=gh>
+<div>
+<h3 class=ro>Il manque la pièce</h3>
+<small>1 achat</small>
+</div>
+<b class=ro>88,00 €</b>
+<span style="color:var(--mu);transform:rotate(180deg)">
+<svg width=18 height=18 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M6 9l6 6 6-6"/>
+</svg>
+</span>
+</div>
+<div class=t>
+<div class=x>
+<b>Transporteur Démo</b>
+<b>88,00 €</b>
+</div>
+<div class=m>Déplacement, 2 oct.</div>
+<div class=x>
+<span class="s ro">pièce à joindre</span>
+<span style="color:var(--mu);transform:rotate(0deg)">
+<svg width=18 height=18 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M6 9l6 6 6-6"/>
+</svg>
+</span>
+</div>
+</div>
+</div>
+<div class=g>
+<div class=gh>
+<div>
+<h3 class=am>Pas encore notés</h3>
+<small>3 paiements de ton relevé</small>
+</div>
+<b class=am>130,80 €</b>
+<span style="color:var(--mu);transform:rotate(0deg)">
+<svg width=18 height=18 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M6 9l6 6 6-6"/>
+</svg>
+</span>
+</div>
+</div>
+<div class=g>
+<div class=gh>
+<div>
+<h3 class=ve>C’est en ordre</h3>
+<small>4 achats</small>
+</div>
+<b class=ve>1 383,98 €</b>
+<span style="color:var(--mu);transform:rotate(0deg)">
+<svg width=18 height=18 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M6 9l6 6 6-6"/>
+</svg>
+</span>
+</div>
+</div>
+</section>
+<section class="k p">
+<div>
+<b style="font-size:15px">Frais : 2 % de tes recettes</b> <span class=i>i</span>
+<br>
+<small>1 312 €, TVA récupérée déduite</small>
+</div>
+<div class=jj>
+<div class=j>
+<i style="width:5.3%">
+</i>
+</div>
+<div class=ax>
+<span>0 %</span>
+<span>abattement du micro, 34 % : 24 643 €</span>
+</div>
+</div>
+<span class=lk>Comparer ›</span>
+</section>
+</div></div><figcaption>À l’ouverture</figcaption></figure>
+<figure><div class="a-tel"><div class=a>
+<div class=top>
+<h1>Tes achats</h1>
+<div class=seg>
+<span class=>Mois</span>
+<span class=>Trim.</span>
+<span class=on>Année</span>
+<span class=>Tout</span>
+</div>
+<span class=i>i</span>
+</div>
+<section class=k>
+<div class=h>
+<h2>Payés</h2>
+<span class=nav>
+<i>‹</i>2026<i>›</i>
+</span>
+<div class=r>
+<span class=btn style="padding:0 12px">
+<svg width=17 height=17 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M4 7h16M7 12h10M10 17h4"/>
+</svg>
+</span>
+<span class=btn>
+<svg width=17 height=17 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M4 8h3l2-3h6l2 3h3v11H4zM12 16.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7"/>
+</svg>Ajouter</span>
+</div>
+</div>
+<div class=ind>
+<div>
+<span>Dépensé</span>
+<b>1 472 €</b>
+<small>TTC, 5 achats</small>
+</div>
+<div>
+<span>TVA récupérée</span>
+<b>160 €</b>
+<small>
+<span class=lk style="font-size:12.5px;color:#4c6b43">Ta TVA ›</span>
+</small>
+</div>
+<div>
+<span>Sans pièce</span>
+<b>
+<span class=ro style="font-size:inherit">1</span>
+</b>
+<small>sur 5 achats</small>
+</div>
+</div>
+<div class=bar>
+<i style="width:65.21827742224758%;background:#3f5836">
+</i>
+<i style="width:21.060068750934118%;background:#829a75">
+</i>
+<i style="width:7.743311729778937%;background:#b3a06a">
+</i>
+<i style="width:5.978342097039362%;background:#c9ccb8">
+</i>
+</div>
+<div class=leg>
+<span>
+<i style="background:#3f5836">
+</i>Matériel<b>960 €</b>
+</span>
+<span>
+<i style="background:#829a75">
+</i>Assurance<b>310 €</b>
+</span>
+<span>
+<i style="background:#b3a06a">
+</i>Logiciels<b>114 €</b>
+</span>
+<span>
+<i style="background:#c9ccb8">
+</i>Déplacement<b>88 €</b>
+</span>
+</div>
+<div class=g>
+<div class=gh>
+<div>
+<h3 class=ro>Il manque la pièce</h3>
+<small>1 achat</small>
+</div>
+<b class=ro>88,00 €</b>
+<span style="color:var(--mu);transform:rotate(180deg)">
+<svg width=18 height=18 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M6 9l6 6 6-6"/>
+</svg>
+</span>
+</div>
+<div class=t>
+<div class=x>
+<b>Transporteur Démo</b>
+<b>88,00 €</b>
+</div>
+<div class=m>Déplacement, 2 oct.</div>
+<div class=x>
+<span class="s ro">pièce à joindre</span>
+<span style="color:var(--mu);transform:rotate(180deg)">
+<svg width=18 height=18 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M6 9l6 6 6-6"/>
+</svg>
+</span>
+</div>
+<div class=two>
+<span class="btn v">
+<svg width=17 height=17 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M4 8h3l2-3h6l2 3h3v11H4zM12 16.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7"/>
+</svg>Photographier</span>
+<span class=btn>Choisir un fichier</span>
+</div>
+<div class=td>
+<div>
+<span>Pour</span>
+<span>Déplacement chez le client</span>
+</div>
+<div>
+<span>TVA (10 %)</span>
+<span>non déductible, transport</span>
+</div>
+<div>
+<span>Compte</span>
+<span>Compte pro démo</span>
+</div>
+<div>
+<span>Sur ton relevé</span>
+<span>oui, ligne du 2 oct.</span>
+</div>
+</div>
+<div class=two style="margin-bottom:0">
+<span class=btn>Corriger</span>
+<span class=btn>Tout le détail</span>
+</div>
+</div>
+</div>
+<div class=g>
+<div class=gh>
+<div>
+<h3 class=am>Pas encore notés</h3>
+<small>3 paiements de ton relevé</small>
+</div>
+<b class=am>130,80 €</b>
+<span style="color:var(--mu);transform:rotate(0deg)">
+<svg width=18 height=18 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M6 9l6 6 6-6"/>
+</svg>
+</span>
+</div>
+</div>
+<div class=g>
+<div class=gh>
+<div>
+<h3 class=ve>C’est en ordre</h3>
+<small>4 achats</small>
+</div>
+<b class=ve>1 383,98 €</b>
+<span style="color:var(--mu);transform:rotate(0deg)">
+<svg width=18 height=18 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M6 9l6 6 6-6"/>
+</svg>
+</span>
+</div>
+</div>
+</section>
+<section class="k p">
+<div>
+<b style="font-size:15px">Frais : 2 % de tes recettes</b> <span class=i>i</span>
+<br>
+<small>1 312 €, TVA récupérée déduite</small>
+</div>
+<div class=jj>
+<div class=j>
+<i style="width:5.3%">
+</i>
+</div>
+<div class=ax>
+<span>0 %</span>
+<span>abattement du micro, 34 % : 24 643 €</span>
+</div>
+</div>
+<span class=lk>Comparer ›</span>
+</section>
+</div></div><figcaption>Un achat touché</figcaption></figure>
+<figure><div class="a-tel"><div class=a>
+<div class=top>
+<h1>Tes achats</h1>
+<div class=seg>
+<span class=>Mois</span>
+<span class=>Trim.</span>
+<span class=on>Année</span>
+<span class=>Tout</span>
+</div>
+<span class=i>i</span>
+</div>
+<section class=k>
+<div class=h>
+<h2>Payés</h2>
+<span class=nav>
+<i>‹</i>2026<i>›</i>
+</span>
+<div class=r>
+<span class=btn style="padding:0 12px">
+<svg width=17 height=17 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M4 7h16M7 12h10M10 17h4"/>
+</svg>
+</span>
+<span class=btn>
+<svg width=17 height=17 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M4 8h3l2-3h6l2 3h3v11H4zM12 16.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7"/>
+</svg>Ajouter</span>
+</div>
+</div>
+<div class=ind>
+<div>
+<span>Dépensé</span>
+<b>1 472 €</b>
+<small>TTC, 5 achats</small>
+</div>
+<div>
+<span>TVA récupérée</span>
+<b>160 €</b>
+<small>
+<span class=lk style="font-size:12.5px;color:#4c6b43">Ta TVA ›</span>
+</small>
+</div>
+<div>
+<span>Sans pièce</span>
+<b>
+<span class=ro style="font-size:inherit">1</span>
+</b>
+<small>sur 5 achats</small>
+</div>
+</div>
+<div class=bar>
+<i style="width:65.21827742224758%;background:#3f5836">
+</i>
+<i style="width:21.060068750934118%;background:#829a75">
+</i>
+<i style="width:7.743311729778937%;background:#b3a06a">
+</i>
+<i style="width:5.978342097039362%;background:#c9ccb8">
+</i>
+</div>
+<div class=leg>
+<span>
+<i style="background:#3f5836">
+</i>Matériel<b>960 €</b>
+</span>
+<span>
+<i style="background:#829a75">
+</i>Assurance<b>310 €</b>
+</span>
+<span>
+<i style="background:#b3a06a">
+</i>Logiciels<b>114 €</b>
+</span>
+<span>
+<i style="background:#c9ccb8">
+</i>Déplacement<b>88 €</b>
+</span>
+</div>
+<div class=g>
+<div class=gh>
+<div>
+<h3 class=ro>Il manque la pièce</h3>
+<small>1 achat</small>
+</div>
+<b class=ro>88,00 €</b>
+<span style="color:var(--mu);transform:rotate(0deg)">
+<svg width=18 height=18 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M6 9l6 6 6-6"/>
+</svg>
+</span>
+</div>
+</div>
+<div class=g>
+<div class=gh>
+<div>
+<h3 class=am>Pas encore notés</h3>
+<small>3 paiements de ton relevé</small>
+</div>
+<b class=am>130,80 €</b>
+<span style="color:var(--mu);transform:rotate(180deg)">
+<svg width=18 height=18 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M6 9l6 6 6-6"/>
+</svg>
+</span>
+</div>
+<div class=t>
+<div class=x>
+<b>Ton assurance RC Pro ?</b>
+<b>42,00 €</b>
+</div>
+<div class=m>PRLV ASSURANCE DEMO, 3 déc.<br>↻ même montant le 3 nov.</div>
+<div class=x style="margin-top:8px;justify-content:flex-start">
+<span class=btn>Assurance RC Pro</span>
+<span class=lk style="padding:12px 6px">Autre chose</span>
+</div>
+</div>
+<div class=t>
+<div class=x>
+<b>Un repas ?</b>
+<b>46,80 €</b>
+</div>
+<div class=m>CB BISTROT DEMO, 19 nov.</div>
+<div class=x style="margin-top:8px;justify-content:flex-start">
+<span class=btn>Repas, photo du ticket</span>
+<span class=lk style="padding:12px 6px">Autre chose</span>
+</div>
+</div>
+<div class=t>
+<div class=x>
+<b>Ton assurance RC Pro ?</b>
+<b>42,00 €</b>
+</div>
+<div class=m>PRLV ASSURANCE DEMO, 3 nov.<br>↻ même montant le 3 déc.</div>
+<div class=x style="margin-top:8px;justify-content:flex-start">
+<span class=btn>Assurance RC Pro</span>
+<span class=lk style="padding:12px 6px">Autre chose</span>
+</div>
+</div>
+<div class=ft>
+<span class=lk>2 lignes d’impôt et de CFE : Trésorerie ›</span>
+</div>
+</div>
+<div class=g>
+<div class=gh>
+<div>
+<h3 class=ve>C’est en ordre</h3>
+<small>4 achats</small>
+</div>
+<b class=ve>1 383,98 €</b>
+<span style="color:var(--mu);transform:rotate(0deg)">
+<svg width=18 height=18 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M6 9l6 6 6-6"/>
+</svg>
+</span>
+</div>
+</div>
+</section>
+<section class="k p">
+<div>
+<b style="font-size:15px">Frais : 2 % de tes recettes</b> <span class=i>i</span>
+<br>
+<small>1 312 €, TVA récupérée déduite</small>
+</div>
+<div class=jj>
+<div class=j>
+<i style="width:5.3%">
+</i>
+</div>
+<div class=ax>
+<span>0 %</span>
+<span>abattement du micro, 34 % : 24 643 €</span>
+</div>
+</div>
+<span class=lk>Comparer ›</span>
+</section>
+</div></div><figcaption>Pas encore notés</figcaption></figure>
+<figure><div class="a-tel"><div class=a>
+<div class=top>
+<h1>Tes achats</h1>
+<div class=seg>
+<span class=>Mois</span>
+<span class=>Trim.</span>
+<span class=on>Année</span>
+<span class=>Tout</span>
+</div>
+<span class=i>i</span>
+</div>
+<section class=k>
+<div class=h>
+<h2>Payés</h2>
+<span class=nav>
+<i>‹</i>2026<i>›</i>
+</span>
+<div class=r>
+<span class=btn style="padding:0 12px">
+<svg width=17 height=17 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M4 7h16M7 12h10M10 17h4"/>
+</svg>
+</span>
+<span class=btn>
+<svg width=17 height=17 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M4 8h3l2-3h6l2 3h3v11H4zM12 16.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7"/>
+</svg>Ajouter</span>
+</div>
+</div>
+<div class=ind>
+<div>
+<span>Dépensé</span>
+<b>1 472 €</b>
+<small>TTC, 5 achats</small>
+</div>
+<div>
+<span>TVA récupérée</span>
+<b>160 €</b>
+<small>
+<span class=lk style="font-size:12.5px;color:#4c6b43">Ta TVA ›</span>
+</small>
+</div>
+<div>
+<span>Sans pièce</span>
+<b>
+<span class=ro style="font-size:inherit">1</span>
+</b>
+<small>sur 5 achats</small>
+</div>
+</div>
+<div class=bar>
+<i style="width:65.21827742224758%;background:#3f5836">
+</i>
+<i style="width:21.060068750934118%;background:#829a75">
+</i>
+<i style="width:7.743311729778937%;background:#b3a06a">
+</i>
+<i style="width:5.978342097039362%;background:#c9ccb8">
+</i>
+</div>
+<div class=leg>
+<span>
+<i style="background:#3f5836">
+</i>Matériel<b>960 €</b>
+</span>
+<span>
+<i style="background:#829a75">
+</i>Assurance<b>310 €</b>
+</span>
+<span>
+<i style="background:#b3a06a">
+</i>Logiciels<b>114 €</b>
+</span>
+<span>
+<i style="background:#c9ccb8">
+</i>Déplacement<b>88 €</b>
+</span>
+</div>
+<div class=g>
+<div class=gh>
+<div>
+<h3 class=ro>Il manque la pièce</h3>
+<small>1 achat</small>
+</div>
+<b class=ro>88,00 €</b>
+<span style="color:var(--mu);transform:rotate(0deg)">
+<svg width=18 height=18 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M6 9l6 6 6-6"/>
+</svg>
+</span>
+</div>
+</div>
+<div class=g>
+<div class=gh>
+<div>
+<h3 class=am>Pas encore notés</h3>
+<small>3 paiements de ton relevé</small>
+</div>
+<b class=am>130,80 €</b>
+<span style="color:var(--mu);transform:rotate(0deg)">
+<svg width=18 height=18 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M6 9l6 6 6-6"/>
+</svg>
+</span>
+</div>
+</div>
+<div class=g>
+<div class=gh>
+<div>
+<h3 class=ve>C’est en ordre</h3>
+<small>4 achats</small>
+</div>
+<b class=ve>1 383,98 €</b>
+<span style="color:var(--mu);transform:rotate(180deg)">
+<svg width=18 height=18 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M6 9l6 6 6-6"/>
+</svg>
+</span>
+</div>
+<div class=t>
+<div class=x>
+<b>Éditeur Européen Démo</b>
+<b>71,98 €</b>
+</div>
+<div class=m>Logiciels, 12 sept.</div>
+<div class=x>
+<span class="s ve">pièce jointe</span>
+<span style="color:var(--mu);transform:rotate(0deg)">
+<svg width=18 height=18 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M6 9l6 6 6-6"/>
+</svg>
+</span>
+</div>
+</div>
+<div class=t>
+<div class=x>
+<b>Boutique Démo</b>
+<b>960,00 €</b>
+</div>
+<div class=m>Matériel, 8 juil.</div>
+<div class=x>
+<span class="s ve">pièce jointe</span>
+<span style="color:var(--mu);transform:rotate(0deg)">
+<svg width=18 height=18 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M6 9l6 6 6-6"/>
+</svg>
+</span>
+</div>
+</div>
+<div class=t>
+<div class=x>
+<b>Éditeur Démo SAS</b>
+<b>42,00 €</b>
+</div>
+<div class=m>Logiciels, 10 févr.</div>
+<div class=x>
+<span class="s ve">pièce jointe</span>
+<span style="color:var(--mu);transform:rotate(0deg)">
+<svg width=18 height=18 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M6 9l6 6 6-6"/>
+</svg>
+</span>
+</div>
+</div>
+<div class=t>
+<div class=x>
+<b>Assureur Démo</b>
+<b>310,00 €</b>
+</div>
+<div class=m>Assurance RC Pro, 15 janv.</div>
+<div class=x>
+<span class="s ve">pièce jointe</span>
+<span style="color:var(--mu);transform:rotate(0deg)">
+<svg width=18 height=18 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M6 9l6 6 6-6"/>
+</svg>
+</span>
+</div>
+</div>
+</div>
+</section>
+<section class="k p">
+<div>
+<b style="font-size:15px">Frais : 2 % de tes recettes</b> <span class=i>i</span>
+<br>
+<small>1 312 €, TVA récupérée déduite</small>
+</div>
+<div class=jj>
+<div class=j>
+<i style="width:5.3%">
+</i>
+</div>
+<div class=ax>
+<span>0 %</span>
+<span>abattement du micro, 34 % : 24 643 €</span>
+</div>
+</div>
+<span class=lk>Comparer ›</span>
+</section>
+</div></div><figcaption>C’est en ordre</figcaption></figure>
+<figure><div class="a-tel"><div class=a>
+<div class=top>
+<h1>Tes achats</h1>
+<div class=seg>
+<span class=>Mois</span>
+<span class=>Trim.</span>
+<span class=on>Année</span>
+<span class=>Tout</span>
+</div>
+<span class=i>i</span>
+</div>
+<section class=k>
+<div class=h>
+<h2>Payés</h2>
+<span class=nav>
+<i>‹</i>2026<i>›</i>
+</span>
+<div class=r>
+<span class=btn style="padding:0 12px">
+<svg width=17 height=17 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M4 7h16M7 12h10M10 17h4"/>
+</svg>
+</span>
+<span class=btn>
+<svg width=17 height=17 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M4 8h3l2-3h6l2 3h3v11H4zM12 16.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7"/>
+</svg>Ajouter</span>
+</div>
+</div>
+<div class=chip>Compte pro démo<span>✕</span>
+</div>
+<div class=ind>
+<div>
+<span>Dépensé</span>
+<b>1 162 €</b>
+<small>TTC, 4 achats</small>
+</div>
+<div>
+<span>TVA récupérée</span>
+<b>160 €</b>
+<small>
+<span class=lk style="font-size:12.5px;color:#4c6b43">Ta TVA ›</span>
+</small>
+</div>
+<div>
+<span>Sans pièce</span>
+<b>
+<span class=ro style="font-size:inherit">1</span>
+</b>
+<small>sur 4 achats</small>
+</div>
+</div>
+<div class=bar>
+<i style="width:82.61760099141121%;background:#3f5836">
+</i>
+<i style="width:9.809118917709426%;background:#b3a06a">
+</i>
+<i style="width:7.573280090879361%;background:#c9ccb8">
+</i>
+</div>
+<div class=leg>
+<span>
+<i style="background:#3f5836">
+</i>Matériel<b>960 €</b>
+</span>
+<span>
+<i style="background:#b3a06a">
+</i>Logiciels<b>114 €</b>
+</span>
+<span>
+<i style="background:#c9ccb8">
+</i>Déplacement<b>88 €</b>
+</span>
+</div>
+<div class=g>
+<div class=gh>
+<div>
+<h3 class=ro>Il manque la pièce</h3>
+<small>1 achat</small>
+</div>
+<b class=ro>88,00 €</b>
+<span style="color:var(--mu);transform:rotate(180deg)">
+<svg width=18 height=18 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M6 9l6 6 6-6"/>
+</svg>
+</span>
+</div>
+<div class=t>
+<div class=x>
+<b>Transporteur Démo</b>
+<b>88,00 €</b>
+</div>
+<div class=m>Déplacement, 2 oct.</div>
+<div class=x>
+<span class="s ro">pièce à joindre</span>
+<span style="color:var(--mu);transform:rotate(0deg)">
+<svg width=18 height=18 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M6 9l6 6 6-6"/>
+</svg>
+</span>
+</div>
+</div>
+</div>
+<div class=g>
+<div class=gh>
+<div>
+<h3 class=am>Pas encore notés</h3>
+<small>3 paiements de ton relevé</small>
+</div>
+<b class=am>130,80 €</b>
+<span style="color:var(--mu);transform:rotate(0deg)">
+<svg width=18 height=18 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M6 9l6 6 6-6"/>
+</svg>
+</span>
+</div>
+</div>
+<div class=g>
+<div class=gh>
+<div>
+<h3 class=ve>C’est en ordre</h3>
+<small>3 achats</small>
+</div>
+<b class=ve>1 073,98 €</b>
+<span style="color:var(--mu);transform:rotate(0deg)">
+<svg width=18 height=18 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M6 9l6 6 6-6"/>
+</svg>
+</span>
+</div>
+</div>
+</section>
+<section class="k p">
+<div>
+<b style="font-size:15px">Frais : 2 % de tes recettes</b> <span class=i>i</span>
+<br>
+<small>1 312 €, TVA récupérée déduite</small>
+</div>
+<div class=jj>
+<div class=j>
+<i style="width:5.3%">
+</i>
+</div>
+<div class=ax>
+<span>0 %</span>
+<span>abattement du micro, 34 % : 24 643 €</span>
+</div>
+</div>
+<span class=lk>Comparer ›</span>
+</section>
+</div></div><figcaption>Filtré par compte</figcaption></figure>
+<figure><div class="a-tel"><div class=a>
+<div class=top>
+<h1>Tes achats</h1>
+<div class=seg>
+<span class=>Mois</span>
+<span class=>Trim.</span>
+<span class=on>Année</span>
+<span class=>Tout</span>
+</div>
+<span class=i>i</span>
+</div>
+<section class=k>
+<div class=h>
+<h2>Payés</h2>
+<span class=nav>
+<i>‹</i>2026<i>›</i>
+</span>
+<div class=r>
+<span class=btn style="padding:0 12px">
+<svg width=17 height=17 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M4 7h16M7 12h10M10 17h4"/>
+</svg>
+</span>
+<span class=btn>
+<svg width=17 height=17 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M4 8h3l2-3h6l2 3h3v11H4zM12 16.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7"/>
+</svg>Ajouter</span>
+</div>
+</div>
+<div class=ind>
+<div>
+<span>Dépensé</span>
+<b>1 472 €</b>
+<small>TTC, 5 achats</small>
+</div>
+<div>
+<span>TVA récupérée</span>
+<b>160 €</b>
+<small>
+<span class=lk style="font-size:12.5px;color:#4c6b43">Ta TVA ›</span>
+</small>
+</div>
+<div>
+<span>Sans pièce</span>
+<b>0</b>
+<small>tout est joint</small>
+</div>
+</div>
+<div class=bar>
+<i style="width:65.21827742224758%;background:#3f5836">
+</i>
+<i style="width:21.060068750934118%;background:#829a75">
+</i>
+<i style="width:7.743311729778937%;background:#b3a06a">
+</i>
+<i style="width:5.978342097039362%;background:#c9ccb8">
+</i>
+</div>
+<div class=leg>
+<span>
+<i style="background:#3f5836">
+</i>Matériel<b>960 €</b>
+</span>
+<span>
+<i style="background:#829a75">
+</i>Assurance<b>310 €</b>
+</span>
+<span>
+<i style="background:#b3a06a">
+</i>Logiciels<b>114 €</b>
+</span>
+<span>
+<i style="background:#c9ccb8">
+</i>Déplacement<b>88 €</b>
+</span>
+</div>
+
+
+<div class=g>
+<div class=gh>
+<div>
+<h3 class=ve>C’est en ordre</h3>
+<small>5 achats</small>
+</div>
+<b class=ve>1 471,98 €</b>
+<span style="color:var(--mu);transform:rotate(0deg)">
+<svg width=18 height=18 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M6 9l6 6 6-6"/>
+</svg>
+</span>
+</div>
+</div>
+<div class=ft>4 pièces n’existent que dans ce navigateur.<br>
+<span class=lk>Créer une archive ›</span>
+</div>
+</section>
+<section class="k p">
+<div>
+<b style="font-size:15px">Frais : 2 % de tes recettes</b> <span class=i>i</span>
+<br>
+<small>1 312 €, TVA récupérée déduite</small>
+</div>
+<div class=jj>
+<div class=j>
+<i style="width:5.3%">
+</i>
+</div>
+<div class=ax>
+<span>0 %</span>
+<span>abattement du micro, 34 % : 24 643 €</span>
+</div>
+</div>
+<span class=lk>Comparer ›</span>
+</section>
+</div></div><figcaption>Tout est en ordre</figcaption></figure>
+<figure><div class="a-tel"><div class=a>
+<div class=top>
+<h1>Tes achats</h1>
+<div class=seg>
+<span class=on>Mois</span>
+<span class=>Trim.</span>
+<span class=>Année</span>
+<span class=>Tout</span>
+</div>
+<span class=i>i</span>
+</div>
+<section class=k>
+<div class=h>
+<h2>Payés</h2>
+<span class=nav>
+<i>‹</i>déc.<i>›</i>
+</span>
+<div class=r>
+<span class=btn style="padding:0 12px">
+<svg width=17 height=17 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M4 7h16M7 12h10M10 17h4"/>
+</svg>
+</span>
+<span class=btn>
+<svg width=17 height=17 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M4 8h3l2-3h6l2 3h3v11H4zM12 16.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7"/>
+</svg>Ajouter</span>
+</div>
+</div>
+<div class=ind>
+<div>
+<span>Dépensé</span>
+<b>0 €</b>
+<small>TTC, 0 achat</small>
+</div>
+<div>
+<span>TVA récupérée</span>
+<b>0 €</b>
+<small>aucune</small>
+</div>
+<div>
+<span>Sans pièce</span>
+<b>0</b>
+<small>rien à joindre</small>
+</div>
+</div>
+
+
+<div class=g>
+<div class=gh>
+<div>
+<h3 class=am>Pas encore notés</h3>
+<small>1 paiement de ton relevé</small>
+</div>
+<b class=am>42,00 €</b>
+<span style="color:var(--mu);transform:rotate(180deg)">
+<svg width=18 height=18 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M6 9l6 6 6-6"/>
+</svg>
+</span>
+</div>
+<div class=t>
+<div class=x>
+<b>Ton assurance RC Pro ?</b>
+<b>42,00 €</b>
+</div>
+<div class=m>PRLV ASSURANCE DEMO, 3 déc.<br>↻ même montant le 3 nov.</div>
+<div class=x style="margin-top:8px;justify-content:flex-start">
+<span class=btn>Assurance RC Pro</span>
+<span class=lk style="padding:12px 6px">Autre chose</span>
+</div>
+</div>
+</div>
+
+<div class=ft>Aucun achat noté en décembre.</div>
+</section>
+<section class="k p">
+<div>
+<b style="font-size:15px">Frais : 2 % de tes recettes</b> <span class=i>i</span>
+<br>
+<small>1 312 €, TVA récupérée déduite</small>
+</div>
+<div class=jj>
+<div class=j>
+<i style="width:5.3%">
+</i>
+</div>
+<div class=ax>
+<span>0 %</span>
+<span>abattement du micro, 34 % : 24 643 €</span>
+</div>
+</div>
+<span class=lk>Comparer ›</span>
+</section>
+</div></div><figcaption>Un mois sans achat</figcaption></figure>
+<figure><div class="a-tel"><div class=a>
+<div class=top>
+<h1>Tes achats</h1>
+<div class=seg>
+<span class=>Mois</span>
+<span class=>Trim.</span>
+<span class=on>Année</span>
+<span class=>Tout</span>
+</div>
+<span class=i>i</span>
+</div>
+<section class=k>
+<div class=h>
+<h2>Payés</h2>
+<span class=nav>
+<i>‹</i>2026<i>›</i>
+</span>
+<div class=r>
+<span class=btn style="padding:0 12px">
+<svg width=17 height=17 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M4 7h16M7 12h10M10 17h4"/>
+</svg>
+</span>
+<span class=btn>
+<svg width=17 height=17 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M4 8h3l2-3h6l2 3h3v11H4zM12 16.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7"/>
+</svg>Ajouter</span>
+</div>
+</div>
+<div class=ind>
+<div>
+<span>Dépensé</span>
+<b>1 472 €</b>
+<small>TTC, 5 achats</small>
+</div>
+<div>
+<span>TVA récupérée</span>
+<b>160 €</b>
+<small>
+<span class=lk style="font-size:12.5px;color:#4c6b43">Ta TVA ›</span>
+</small>
+</div>
+<div>
+<span>Sans pièce</span>
+<b>
+<span class=ro style="font-size:inherit">1</span>
+</b>
+<small>sur 5 achats</small>
+</div>
+</div>
+<div class=bar>
+<i style="width:65.21827742224758%;background:#3f5836">
+</i>
+<i style="width:21.060068750934118%;background:#829a75">
+</i>
+<i style="width:7.743311729778937%;background:#b3a06a">
+</i>
+<i style="width:5.978342097039362%;background:#c9ccb8">
+</i>
+</div>
+<div class=leg>
+<span>
+<i style="background:#3f5836">
+</i>Matériel<b>960 €</b>
+</span>
+<span>
+<i style="background:#829a75">
+</i>Assurance<b>310 €</b>
+</span>
+<span>
+<i style="background:#b3a06a">
+</i>Logiciels<b>114 €</b>
+</span>
+<span>
+<i style="background:#c9ccb8">
+</i>Déplacement<b>88 €</b>
+</span>
+</div>
+<div class=g>
+<div class=gh>
+<div>
+<h3 class=ro>Il manque la pièce</h3>
+<small>1 achat</small>
+</div>
+<b class=ro>88,00 €</b>
+<span style="color:var(--mu);transform:rotate(180deg)">
+<svg width=18 height=18 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M6 9l6 6 6-6"/>
+</svg>
+</span>
+</div>
+<div class=t>
+<div class=x>
+<b>Transporteur Démo</b>
+<b>88,00 €</b>
+</div>
+<div class=m>Déplacement, 2 oct.</div>
+<div class=x>
+<span class="s ro">pièce à joindre</span>
+<span style="color:var(--mu);transform:rotate(0deg)">
+<svg width=18 height=18 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M6 9l6 6 6-6"/>
+</svg>
+</span>
+</div>
+</div>
+</div>
+
+<div class=g>
+<div class=gh>
+<div>
+<h3 class=ve>C’est en ordre</h3>
+<small>4 achats</small>
+</div>
+<b class=ve>1 383,98 €</b>
+<span style="color:var(--mu);transform:rotate(0deg)">
+<svg width=18 height=18 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.1 stroke-linecap=round stroke-linejoin=round>
+<path d="M6 9l6 6 6-6"/>
+</svg>
+</span>
+</div>
+</div>
+<div class=ft>Pas de relevé importé : rien n’est vérifié en banque.<br>
+<span class=lk>Importer un relevé ›</span>
+</div>
+</section>
+<section class="k p">
+<div>
+<b style="font-size:15px">Frais : 2 % de tes recettes</b> <span class=i>i</span>
+<br>
+<small>1 312 €, TVA récupérée déduite</small>
+</div>
+<div class=jj>
+<div class=j>
+<i style="width:5.3%">
+</i>
+</div>
+<div class=ax>
+<span>0 %</span>
+<span>abattement du micro, 34 % : 24 643 €</span>
+</div>
+</div>
+<span class=lk>Comparer ›</span>
+</section>
+</div></div><figcaption>Sans relevé</figcaption></figure>
+</div></section>
+</div>
+</body>
+</html>

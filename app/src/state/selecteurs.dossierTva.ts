@@ -111,14 +111,19 @@ export function dossierTvaDuTrimestre(
   for (const d of faits.depenses) {
     if (d.payeeLe === null || d.provenance === 'france') continue;
     const c = contexte(d);
+    const tva = tvaDeDepense(d, c);
+    // La règle décide, pas la provenance seule : un billet d'avion pris chez un
+    // transporteur étranger n'est pas autoliquidé, et l'inscrire ici ferait
+    // déclarer en ligne A3 un achat qui n'a rien à y faire.
+    if (tva.motifNonRecuperable !== 'autoliquidation') continue;
     autoliquidations.push({
       id: d.id,
       libelle: d.libelle,
       fournisseur: d.fournisseur,
       provenance: d.provenance,
       payeeLe: d.payeeLe,
-      baseHt: baseHtAutoliquidee(d, c),
-      tvaDue: tvaDeDepense(d, c).aAutoliquider,
+      baseHt: baseHtAutoliquidee(d),
+      tvaDue: tva.aAutoliquider,
       regime: c.regimeTva
     });
   }

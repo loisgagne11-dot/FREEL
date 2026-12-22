@@ -110,7 +110,11 @@ export type MotifNonRecuperable =
   | 'franchise'
   | 'justificatif_manquant'
   | 'autoliquidation'
-  | 'taux_nul';
+  | 'taux_nul'
+  /** Un billet de transport de personnes : exclu par la loi, pièce ou pas. */
+  | 'transport'
+  /** « Déplacement » : billet ou péage, l'utilisateur ne l'a pas dit. */
+  | 'a_preciser';
 
 export interface TvaDepense {
   readonly recuperable: Euros;
@@ -232,5 +236,9 @@ export function libelleMotif(
         : 'Achat hors de France : TVA à autoliquider, déductible en contrepartie.';
     case 'taux_nul':
       return 'Aucune TVA sur cette dépense.';
+    case 'transport':
+      return 'Billet de transport : la TVA n’est jamais récupérable, même avec la pièce.';
+    case 'a_preciser':
+      return 'À préciser : la TVA d’un billet ne se récupère pas, celle d’un péage ou d’un parking oui.';
   }
 }
