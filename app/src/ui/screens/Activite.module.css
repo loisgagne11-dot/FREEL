@@ -334,6 +334,7 @@
   border: 1px solid var(--line-2);
   background: var(--panel-2);
   color: var(--text);
+  font-family: inherit;
   font-size: 13px;
   font-weight: 560;
   cursor: pointer;

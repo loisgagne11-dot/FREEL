@@ -118,7 +118,8 @@ export function construireIndex(faits: SourcesRecherche): readonly EntreeIndex[]
   for (const c of faits.clients) {
     index.push(entree({
       nature: 'client', id: c.id, titre: c.nom, detail: '', montant: null,
-      href: '#/factures/clients'
+      // Sur SA fiche : la liste obligeait à le chercher une seconde fois.
+      href: `#/factures/clients-${encodeURIComponent(c.id)}`
     }, [c.nom]));
   }
 
