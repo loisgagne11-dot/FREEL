@@ -1,5 +1,5 @@
 import { useId, useMemo, useState } from 'react';
-import { type Mois, type Resolution, dateISO } from '../../domain/types';
+import { type Mois, type Resolution, dateISO, euros } from '../../domain/types';
 import type { CapaciteDuMois } from '../../domain/calculs/capaciteVersement';
 import { useFaits } from '../../state/store';
 import { dateDuJour } from '../../state/selecteurs';
@@ -273,7 +273,8 @@ function CalculDuVersable({ c }: { readonly c: Resolution<CapaciteDuMois> }) {
   if (c.statut === 'refuse') return <p className={st.note}>Versable non calculé&nbsp;: {c.motif}</p>;
   const v = c.valeur;
   const lignes: readonly (readonly [string, number])[] = [
-    ['Encaissé, hors taxes', v.encaisse], ['− Cotisations et CFP', v.charges],
+    ['Encaissé, hors taxes', v.encaisse], ['− Cotisations et CFP', euros(v.charges - (v.impotLiberatoire ?? 0))],
+    ...(v.impotLiberatoire === null || v.impotLiberatoire === 0 ? [] : [['− Impôt sur le revenu, versement libératoire', v.impotLiberatoire] as const]),
     ...(v.impot === null || v.impot === 0 ? [] : [['− Impôt sur le revenu, sa part de l’année', v.impot] as const]),
     ['− Dépenses et CFE', v.depenses]
   ];

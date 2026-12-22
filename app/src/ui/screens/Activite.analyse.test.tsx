@@ -6,8 +6,11 @@ import { cleanup, render, screen, waitFor, within } from '@testing-library/react
 import userEvent from '@testing-library/user-event';
 import { completerFaitsCourants } from '../../state/schema';
 import { useFaits } from '../../state/store';
-import { mois } from '../../domain/types';
+import { type Mois, dateISO, euros, mois } from '../../domain/types';
+import type { FluxDuMois } from '../../state/selecteurs.natures';
 import { OngletAnalyse } from './Activite.analyse';
+import { GrapheDesNatures } from './Activite.analyse.flux';
+import { joursEntiers } from './Activite.analyse.lecture';
 
 /*
  * L'écran Analyse sur la démonstration au 10 juin 2026 — trois onglets depuis
@@ -133,6 +136,30 @@ describe('le bénéfice, avant et après impôt', () => {
     await userEvent.click(await ligne(/^dont versé en rémunération/u));
     expect(screen.getByRole('tab', { name: /^Ce que tu te verses/u }).getAttribute('aria-selected')).toBe('true');
     expect(window.location.hash).toBe('#/activite/analyse/versements');
+  });
+
+  it('dit sur combien de mois il connaît le versé, quand le relevé n’en couvre qu’une partie', async () => {
+    const [mv] = DEMO.mouvementsBancaires;
+    if (mv === undefined) throw new Error('la démonstration a un relevé');
+    useFaits.setState({ faits: { ...DEMO, mouvementsDuCompte: [], mouvementsBancaires: [
+      { ...mv, id: 'seul', date: dateISO('2026-03-10'), montant: euros(-2000), sansContrepartie: 'remuneration', rapprocheAvec: null, ignoree: false }
+    ] } });
+    ouvrir();
+    expect(texte(await ligne(/^dont versé en rémunération/u))).toMatch(/^dont versé en rémunération, sur 1 mois connu 2 000 €/u);
+  });
+
+  /* « Cotisations et CFP » disait 468 € ici et 547 € dans le détail du mois :
+     le versement libératoire y était compris sans être nommé. */
+  it('nomme le versement libératoire à part, au même montant dans le mois et dans la répartition', async () => {
+    ouvrir();
+    await periode('Mois');
+    await userEvent.click(screen.getByRole('button', { name: /précédent/u }));
+    const part = async (nom: RegExp) => /([\d ]+ €)/u.exec(texte(await ligne(nom)))?.[1]?.trim() ?? '';
+    const [cotis, impot] = [await part(/^Cotisations et CFP/u), await part(/^Impôt sur le revenu/u)];
+    await onglet(/^Ce que tu te verses/u);
+    const v = await volet(/^mai/u, /mai/u);
+    expect(texte(v)).toContain(`− Cotisations et CFP${cotis}`);
+    expect(texte(v)).toContain(`− Impôt sur le revenu, versement libératoire${impot}`);
   });
 
   /*
@@ -372,5 +399,23 @@ describe('ce qui part', () => {
     expect(page).not.toMatch(/tarif effectif/iu);
     expect(page).not.toMatch(/Résultat projeté/u);
     expect(page).not.toMatch(/CA facturé/u);
+  });
+});
+
+describe('les nombres qui se lisent de travers', () => {
+  it('arrondit les jours à travailler au-dessus : 10,1 jours en font onze', () => {
+    expect([joursEntiers(10.1), joursEntiers(10), joursEntiers(6.0000000001)]).toEqual([11, 10, 6]);
+  });
+
+  it('sans entrée dans le mois, le repère des sorties reste sous zéro, dans le graphe', () => {
+    const f = {
+      mois: '2026-05' as Mois, attendu: null, aClasser: { montant: euros(0), nombre: 0 }, balance: euros(-3000),
+      arrive: { entrees: euros(0), sorties: euros(3000), versements: euros(3000) }
+    } as unknown as FluxDuMois;
+    const { container } = render(<GrapheDesNatures flux={[f]} cumule={false} parAn={false} moisCourant={mois('2026-06')} telephone={false} />);
+    const axe = Number(container.querySelector('line[class*="axe"]')?.getAttribute('y1'));
+    const reperes = [...container.querySelectorAll('line[class*="grille"]')].map((l) => Number(l.getAttribute('y1')));
+    expect(reperes.length).toBe(1);
+    expect(reperes[0]).toBeGreaterThan(axe);
   });
 });

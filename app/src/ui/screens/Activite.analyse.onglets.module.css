@@ -96,7 +96,7 @@
 .sousCentre { font-size: 13.5px; fill: var(--muted); }
 .part { min-height: 48px; }
 .part b { font-family: var(--mono); font-size: 16px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.part em { width: 44px; text-align: right; font-style: normal; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.part em { flex: none; width: 44px; white-space: nowrap; text-align: right; font-style: normal; font-family: var(--mono); font-size: 13px; color: var(--muted); }
 .dont { min-height: 44px; margin-top: -6px; border-top: 0; color: var(--green); font-size: 14px; }
 .dont .porteNom { padding-left: 21px; font-weight: 600; }
 .dont .porteNom::before { content: ''; display: inline-block; width: 16px; height: 7px; margin-right: 8px; border-radius: 4px; background: var(--green); vertical-align: 1px; }
