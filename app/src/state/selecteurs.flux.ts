@@ -1,5 +1,6 @@
 import type { DateISO, Euros, Mois, Resolution } from '../domain/types';
 import { euros } from '../domain/types';
+import { partsDuVirement } from '../domain/calculs/banque.virement';
 import type { Faits } from './schema';
 import { type EcheancesAPayer, type FluxDuMois, type LigneFlux, LIBELLE_NATURE, dateDuJour, soldeEstSuivi, echeancesDuComptePro } from './selecteurs';
 import { type EtatPilote, resteAProvisionnerDe } from './selecteurs.pilote';
@@ -41,10 +42,9 @@ export function remunerationDuMois(faits: Faits, m: Mois): Euros {
   // parce que l'utilisateur ne saisit pas ce que son relevé contient déjà
   // (limite dite à l'écran).
   const duReleve = faits.mouvementsBancaires
-    .filter((mv) => mv.sansContrepartie === 'remuneration' && mv.date.startsWith(m))
-    // Les versements sont des débits, donc négatifs : on rend le montant
-    // versé, pas son opposé.
-    .reduce<number>((somme, mv) => somme + Math.abs(mv.montant), 0);
+    .filter((mv) => mv.date.startsWith(m))
+    // La part pour toi : ce qu'un virement met de côté pour l'impôt n'est pas versé.
+    .reduce<number>((somme, mv) => somme + partsDuVirement(mv).pourToi, 0);
   const duCompte = faits.mouvementsDuCompte
     .filter((mv) => mv.nature === 'versementASoi' && mv.date.startsWith(m))
     .reduce<number>((somme, mv) => somme + Math.abs(mv.montant), 0);

@@ -29,6 +29,7 @@ import {
 import { plafondMicro } from '../domain/bareme/plafonds';
 import type { Faits, Mission } from './schema';
 import { estATraiter } from '../domain/calculs/banque.etat';
+import { partsDuVirement } from '../domain/calculs/banque.virement';
 import { caEncaisseAnnee, dateDuJour, echeancesDuComptePro, moisCourant, recettesEncaissees, solde, tvaDesDepensesPayees, vlAu } from './selecteurs';
 import { etatPilote } from './selecteurs.pilote';
 import { impotAMettreDeCote, remunerationDuMois } from './selecteurs.flux';
@@ -187,7 +188,7 @@ export interface PartDuMois {
   /** Le dû qui quitte le compte, ligne par ligne. */
   readonly charges: readonly SortieDeCharge[];
   readonly depenses: Euros;
-  /** Les virements du relevé de motif « impôt » : de l'impôt, mis de côté. */
+  /** La part d'impôt des virements vers le compte personnel : mise de côté. */
   readonly impotMisDeCote: Euros;
   /** Les débits du relevé de motif « autre ». */
   readonly autresSorties: Euros;
@@ -270,12 +271,10 @@ function arriveDuMois(faits: Faits, m: Mois): PartDuMois {
       nature: e.nature, le: e.payeeLe as DateISO, montant: e.montantPaye ?? e.montant, origine: 'du'
     }));
   const depenses = depensesPayeesDuMois(faits, m);
-  const debits = (motif: 'impot' | 'autre'): Euros => somme(faits.mouvementsBancaires
-    .filter((mv) => !mv.ignoree && dans(mv.date) && mv.montant < 0 && mv.sansContrepartie === motif)
-    .map((mv) => -mv.montant));
   const enAttente = faits.mouvementsBancaires.filter((mv) => estATraiter(mv) && dans(mv.date) && mv.montant < 0);
-  const impotMisDeCote = debits('impot');
-  const autresSorties = debits('autre');
+  const duMois = faits.mouvementsBancaires.filter((mv) => !mv.ignoree && dans(mv.date) && mv.montant < 0);
+  const impotMisDeCote = somme(duMois.map((mv) => partsDuVirement(mv).impot));
+  const autresSorties = somme(duMois.filter((mv) => mv.sansContrepartie === 'autre').map((mv) => -mv.montant));
   return {
     entrees,
     enRetard: euros(0),

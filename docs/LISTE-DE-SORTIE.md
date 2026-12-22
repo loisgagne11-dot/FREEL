@@ -163,64 +163,44 @@ du compte avant tout nouveau changement de schéma, le reste avant l'ouverture.
 synchronisation en temps réel du lot 42 ; l'onglet « Compte pro & banque » du
 lot 43 (la banque passe sous Trésorerie au lot 51).
 
-### Lot 82 — Classer chaque mouvement du compte, la suite (décision 41)
+### Lot 84 — Les règles de classement et les repas (décision 41, à faire)
 
 #### État de reprise (21/12, nuit) — à lire en premier par la session qui reprend
 
-**Fait.** Lots 79 (#428), 80 (#429) et 81 (#430) finis. **À fusionner dans
-l'ordre : #428, #429, #430 — avant le 31/12** : la liste de fin d'année ne
-paraît qu'en décembre.
+**La pile, à fusionner dans l'ordre** : #428, #429, #430 (prêtes) ; #433
+(lot 82, brouillon : **attend la réponse du propriétaire** ci-dessous) ; #434
+(lot 83, contenu validé par le conseiller, brouillon : empilée sur #433, elle
+emporterait ses commits ; les deux sortent ensemble, CI vert, après la réponse
+et une relecture du conseiller). La liste de fin d'année (#429) ne sert qu'en décembre.
+Plus rien ne se pousse sur `-lot79`, `-lot80` ni `-lot81`.
 
-**Où travailler.** Le lot 82 s'ouvre sur
-`claude/orchestration-redesign-screens-0ee3sz-lot82`, tirée de la pointe de
-`-lot81` (ou de `main` si #430 est fusionnée) ; sa PR vise `main`, « à fusionner
-après #430 ». Plus rien ne se pousse sur `-lot79`, `-lot80` ni `-lot81`.
+**Question posée au propriétaire, sans réponse** : le Pilote écrit « Tu peux te
+verser jusqu'à 5 750 € ce mois-ci » juste au-dessus de « À toi sur la facture
+reçue » — deux montants pour le même mois. Proposé : « Tout ton compte permet
+jusqu'à 5 750 €, en gardant ta trésorerie de sécurité de 8 000 € »
+(`Pilote.heros.tsx`). Sa réponse se code sur `-lot82`, se reporte sur les
+branches au-dessus, et libère #433.
 
-**Planche acceptée** par le propriétaire le 21/12 (« Construire la planche »),
-telle que dessinée, courbe du prévu comprise. Un lot par PR, empilés, dans cet
-ordre : 82, la part sur la facture reçue ; 83, le virement perso qui comprend
-de l'impôt ; 84, les règles et les repas ; 85, les flux par nature et la courbe
-prévu / encaissé. La planche ne montre que le bureau : relire chaque écran à
-390 px et lui montrer les captures.
+**Reçu du propriétaire le 21/12** : « Construire la planche »
+(`mouvements.html`, telle que dessinée). La courbe du prévu se fait comme
+dessinée. La règle de TVA sur les repas se source au BOFiP, ou elle ne s'affiche
+pas. La planche ne montre que le bureau : lui montrer les captures à 390 px.
 
-**Décisions reçues le 21/12** : 39 (« Après impôt en tête »), 40 (la liste de
-fin d'année ; la planche acceptée par « Coder la carte »).
-
-**Fait au lot 82 (#433).**
-
-| Ligne | État |
-|---|---|
-| **« À toi sur la facture reçue »** au Pilote : le reçu TTC, moins le dû avec la facture, plus le dû sans elle. Le mois en cours seulement ; ni les dépenses ni les versements n'y entrent. Deux factures se comptent dans l'ordre de réception. Foyer incomplet : elle s'abstient | ✅ testé ; les nombres de la planche au centime |
-| Le compte ne suit pas : dit à côté, sans changer le chiffre, dès que le disponible est sous la part (et pas seulement sous zéro : un disponible de 1 000 € ne couvre pas 3 957 €) | ✅ testé |
-| **Question au propriétaire** : le héros écrit « Tu peux te verser jusqu'à 5 750 € ce mois-ci » juste au-dessus. Deux montants pour « ce mois-ci » : garder cette phrase, ou la reformuler ? | ◻ attend sa réponse |
-
-**Demandé, à trancher sur planche** (`docs/design/direction/mouvements.html`) —
-des définitions à changer, pas des défauts :
-
-- « Tu peux te verser … ce mois-ci » : le versable est celui de tout le compte
-  (glossaire). Le propriétaire veut **sa part sur la facture reçue**, pas la
-  balance du mois. Ce qu'une facture oblige à mettre de côté = le dû avec
-  elle, moins le dû sans elle. Le compte qui ne le couvre pas se dit à côté,
-  sans changer le chiffre ;
-- un virement vers le compte perso **qui comprend de l'impôt**, et de quel
-  exercice (`virementsImpotDe` le range par la date : limite écrite) ;
-- les règles de classement, les repas et leur photo, la courbe du prévu.
+**Où travailler** : `claude/orchestration-redesign-screens-0ee3sz-lot84`, tirée
+de la pointe de `-lot83` ; PR vers `main`, « à fusionner après #434 ».
 
 **Reste, dans l'ordre :**
 
-0. **La décision 41**, dans cet ordre :
-   a. ✅ au lot 81 : les défauts prouvés et le vrai relevé du jeu d'essai ;
-   b. d'après `mouvements.html`, acceptée le 21/12 :
-      les règles de classement (posées par lui, jamais déduites d'un libellé,
-      choisi par un tiers), le virement perso qui comprend de l'impôt et son
-      exercice (cran de schéma : « rémunération » et « impôt » s'y
-      convertissent, `remunerationDuMois` et `virementsImpotDe` lisent la même
-      source), la catégorie « Repas » et sa photo (toute règle de TVA sur les
-      repas se source au BOFiP, sinon elle s'abstient), « À toi sur la facture
-      reçue » (nom à inscrire au glossaire), le graphe des flux par nature
-      avec « à classer », la courbe prévu / encaissé ;
-   c. ✅ arbitré au lot 82 avec le conseiller : l'impôt qu'une facture ajoute, et
-      l'ordre de réception.
+0. **Lot 84 — les règles et les repas** (planche, 1). « Sûre » : deux signes, le
+   montant au centime ET la date de l'échéance ou une règle posée ; elle se
+   classe seule et s'annule d'un geste. Un seul signe : FREEL demande. Une règle
+   vient d'une réponse, jamais d'un libellé deviné ; elle se relit et s'efface
+   dans Réglages (cran de schéma). Les en-têtes de `banque.ts` et de
+   `Releve.tsx` disent encore « un candidat unique reste un candidat » : les
+   réécrire avec la nouvelle règle. Catégorie « Repas » et photo du ticket. Un
+   prélèvement URSSAF d'une période pas encore déclarée se traite ici.
+   **Lot 85 — le graphe des flux par nature**, avec « à classer » (planche, 4),
+   **et la courbe prévu / encaissé** en cumul, hors taxes (planche, 5).
 1. **L'Analyse en trois sections**, détail au clic, et le passage des parts
    d'un tout en anneau (règle E12 à revoir) — **planche au propriétaire avant
    tout code**.
@@ -244,6 +224,33 @@ se mesure seul). Relire le texte rendu sur `app/src/test/jeu-d-essai.json`, au
 d'année. Une planche se vérifie sur la page entière : la carte, juste
 seule, creusait un vide au milieu du Pilote. Les captures de
 `docs/design/captures-app/` ne sont pas suivies par git.
+Playwright demande `executablePath: '/opt/pw-browsers/chromium'` hors du dépôt.
+Vitest écrit ses `FAIL` sur stderr : un script de mutations qui ne lit que
+stdout les fait toutes survivre — toujours un témoin sans mutation. Au 15
+décembre, la carte de la facture reçue est vide au jeu d'essai : les scènes de
+`capturer-app.mjs` (`essaiAu`) remontent au 30 novembre. Une part d'impôt sur un
+virement fait passer l'année au compte perso : le solde monte des acomptes que
+le relevé pro ne porte pas (`acomptesARattacher`).
+
+### Lot 83 — Un virement perso qui comprend de l'impôt (21/12)
+
+| Ligne | État |
+|---|---|
+| **Un virement perso dit sa part d'impôt et l'année qu'elle règle** (schéma 39) ; le motif « impôt » se convertit sans changer un total | ✅ testé |
+| « Ton dû baisse de » : calculé. La planche disait « d'autant », faux quand les acomptes de l'année sont payés | ✅ testé |
+| Un acompte prélevé sur le compte pro garde son candidat au relevé, même l'année où un virement comprend de l'impôt (limite laissée au lot 81, levée) | ✅ testé |
+| La saisie nomme le prélèvement d'impôt qui attend au relevé (150 € au jeu d'essai le 15/12), au lieu d'accuser les acomptes déjà payés | ✅ testé |
+| Quatorze mutations, toutes tuées | ✅ |
+| Vue `tresorerie-releve-impot` relue au bureau et à 390 px (30/11 : 600 € de baisse, aucune note) ; `npm run verifier` vert (295 fichiers, 4 560 tests) | ✅ |
+| Vu et laissé : un versement **saisi à la main**, sans relevé, ne porte pas de part d'impôt | ◻ |
+
+### Lot 82 — À toi sur la facture reçue (21/12)
+
+| Ligne | État |
+|---|---|
+| **« À toi sur la facture reçue »** au Pilote : le reçu TTC, moins le dû avec la facture, plus le dû sans elle. Le mois en cours seulement ; ni les dépenses ni les versements n'y entrent. Deux factures se comptent dans l'ordre de réception. Foyer incomplet : elle s'abstient | ✅ testé ; les nombres de la planche au centime |
+| Le compte ne suit pas : dit à côté, sans changer le chiffre, dès que le disponible est sous la part (et pas seulement sous zéro : un disponible de 1 000 € ne couvre pas 3 957 €) | ✅ testé |
+| **Question au propriétaire** : le héros écrit « Tu peux te verser jusqu'à 5 750 € ce mois-ci » juste au-dessus. Deux montants pour « ce mois-ci » : garder cette phrase, ou la reformuler ? | ◻ attend sa réponse |
 
 ### Lot 81 — Un mouvement du compte ne compte qu'une fois (21/12)
 
@@ -264,7 +271,7 @@ Les défauts prouvés pour la décision 41, sans attendre la planche (#430).
 - un prélèvement URSSAF dont la période n'a **pas encore été déclarée** dans
   FREEL n'a aucune échéance en face : classé « sans contrepartie », il compte
   en plus de l'estimation. Le montant estimé n'est pas celui du site : rien ne
-  permet de le reconnaître au centime. À traiter avec les règles (lot 82, 0.b) ;
+  permet de le reconnaître au centime. À traiter avec les règles (lot 84) ;
 - un débit d'un autre montant que l'appel se pointe d'abord sur l'échéance
   (« Enregistrer le paiement »), puis se rapproche ;
 - « Défaire » efface aussi un paiement saisi au formulaire à la date et au
@@ -272,8 +279,7 @@ Les défauts prouvés pour la décision 41, sans attendre la planche (#430).
 - une vieille échéance impayée avertit sur tout débit de même montant : elle
   avertit, elle n'interdit pas ;
 - l'année où un virement « pour l'impôt » existe, un acompte prélevé sur le
-  compte pro n'a pas de candidat (l'impôt y est réputé payé du compte perso) :
-  « Mis de côté pour l'impôt » est alors le geste qui donne le bon chiffre ;
+  compte pro n'avait pas de candidat : levé au lot 83 ;
 - au téléphone, le détail d'un mois du flux cache la colonne des montants
   derrière un défilement (d'avant ce lot).
 

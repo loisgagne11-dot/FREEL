@@ -1,9 +1,10 @@
 import type { DateISO, Euros, Mois } from '../domain/types';
 import { euros } from '../domain/types';
 import { joursEntre } from '../domain/dates';
-import { type EcritureRapprochable, type MouvementBancaire, echeanceDuDebit } from '../domain/calculs/banque';
+import { type EcritureRapprochable, type MouvementBancaire, type PartImpot, echeanceDuDebit } from '../domain/calculs/banque';
 import { estATraiter } from '../domain/calculs/banque.etat';
 import type { MouvementDuCompte } from '../domain/calculs/mouvementsCompte';
+import { partsDuVirement } from '../domain/calculs/banque.virement';
 import type { Faits } from './schema';
 import { ecrituresRapprochables } from './selecteurs.rapprochement';
 
@@ -65,8 +66,10 @@ export function verseConnuAuMois(faits: Faits, m: Mois): boolean {
 export interface VersementCompte {
   readonly id: string;
   readonly date: DateISO;
-  /** Le montant versé, positif. */
+  /** Ce qui est pour toi, positif : la part d'impôt du virement n'y est pas. */
   readonly montant: Euros;
+  /** Ce que le virement comprend d'impôt, à dire à côté. */
+  readonly impot: PartImpot | null;
   readonly origine: 'releve' | 'saisie';
   /** Tel qu'importé ou saisi : choisi par un tiers pour le relevé, rendu en texte. */
   readonly libelle: string;
@@ -82,14 +85,16 @@ export interface VersementCompte {
  */
 export function versementsDuMois(faits: Faits, m: Mois): readonly VersementCompte[] {
   const releve = faits.mouvementsBancaires
-    .filter((mv) => mv.sansContrepartie === 'remuneration' && mv.date.startsWith(m))
+    .filter((mv) => mv.sansContrepartie === 'remuneration' && !mv.ignoree && mv.date.startsWith(m))
     .map((mv): VersementCompte => ({
-      id: mv.id, date: mv.date, montant: euros(Math.abs(mv.montant)), origine: 'releve', libelle: mv.libelle
+      id: mv.id, date: mv.date, montant: partsDuVirement(mv).pourToi, origine: 'releve', libelle: mv.libelle,
+      impot: mv.impot ?? null
     }));
   const saisies = faits.mouvementsDuCompte
     .filter((mv) => mv.nature === 'versementASoi' && mv.date.startsWith(m))
     .map((mv): VersementCompte => ({
-      id: mv.id, date: mv.date, montant: euros(Math.abs(mv.montant)), origine: 'saisie', libelle: mv.libelle
+      id: mv.id, date: mv.date, montant: euros(Math.abs(mv.montant)), origine: 'saisie', libelle: mv.libelle,
+      impot: null
     }));
   return [...releve, ...saisies].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 }

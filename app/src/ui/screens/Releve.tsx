@@ -18,6 +18,8 @@ import { Info } from '../components/Info';
 import { CartePliable } from '../components/CartePliable';
 import { SegmentCompte } from '../components/SegmentCompte';
 import { ConfirmationSurPlace } from '../components/ConfirmationSurPlace';
+import { PartImpotDite, VirementAvecImpot } from '../components/VirementAvecImpot';
+import { partsDuVirement } from '../../domain/calculs/banque.virement';
 import { AvertirEcheance, echeanceDite } from '../components/AvertirEcheance';
 import { dateCourte, eur } from '../format';
 import styles from './Releve.module.css';
@@ -358,6 +360,8 @@ function LigneMouvement(
   }
 ) {
   const [refus, setRefus] = useState<string | null>(null);
+  /* Le formulaire de la part d'impôt, ouvert sur cette ligne. */
+  const [avecImpot, setAvecImpot] = useState(false);
   /* Le classement demandé, tenu en attente tant qu'on n'a pas répondu de
      l'échéance de même montant. */
   const [enSuspens, setEnSuspens] = useState<(() => void) | null>(null);
@@ -389,7 +393,9 @@ function LigneMouvement(
 
       {refus !== null && <p role="alert" className={styles.echec}>{refus}</p>}
 
-      {mouvement.rapprocheAvec !== null
+      {avecImpot
+        ? <VirementAvecImpot mouvement={mouvement} onFini={() => setAvecImpot(false)} />
+        : mouvement.rapprocheAvec !== null
         ? (
           <span className={styles.actions}>
             <span className={styles.etatAccent}>Rapprochée</span>
@@ -407,10 +413,10 @@ function LigneMouvement(
             <span className={styles.actions}>
               <span className={styles.etat}>
                 {mouvement.sansContrepartie === 'remuneration'
-                  ? 'Rémunération versée'
-                  : mouvement.sansContrepartie === 'impot'
-                    ? 'Mis de côté pour l’impôt'
-                    : 'Sans contrepartie'}
+                  ? mouvement.impot == null
+                    ? 'Rémunération versée'
+                    : <>Pour toi <Montant>{eur(partsDuVirement(mouvement).pourToi)}</Montant>, et <PartImpotDite part={mouvement.impot} /></>
+                  : 'Sans contrepartie'}
                 {/* Les lignes classées avant que les échéances soient
                     proposées : rien d'autre ne dit qu'elles comptent en double. */}
                 {echeance !== null && (
@@ -425,6 +431,11 @@ function LigneMouvement(
               >
                 Reprendre
               </button>
+              {mouvement.sansContrepartie === 'remuneration' && debit && (
+                <button type="button" className={styles.action} onClick={() => setAvecImpot(true)}>
+                  {mouvement.impot == null ? 'Il comprend de l’impôt' : 'Changer la part d’impôt'}
+                </button>
+              )}
             </span>
           )
           : mouvement.ignoree
@@ -505,14 +516,15 @@ function LigneMouvement(
                 )}
                 {/* Décision 17 : on vire aussi de quoi payer l'impôt, qui se
                     règle depuis le compte personnel. Ce n'est pas une
-                    rémunération, et cela solde la provision d'impôt. */}
+                    rémunération. Les deux partent souvent ensemble : la part se dit
+                    (décision 41). */}
                 {debit && (
                   <button
                     type="button"
                     className={styles.action}
-                    onClick={() => saufEcheance(() => marquerSans(mouvement.id, 'impot'))}
+                    onClick={() => saufEcheance(() => setAvecImpot(true))}
                   >
-                    Mis de côté pour l’impôt
+                    Versement à moi, impôt compris
                   </button>
                 )}
                 <button

@@ -1151,3 +1151,10 @@ Fonction nouvelle : l'ancienne application ne disait pas à un micro-BNC ce que 
 | Ma part sur la facture reçue | 🟢 nouveau | Demandée par le propriétaire (décision 41) ; l'ancienne version ne la calculait pas |
 | Option du versement libératoire (Réglages) | ✅ | Même règle du 30 septembre que le comparateur ; rien ne change à l'écran |
 | Rien de retiré | ✅ | « Te verser, ce mois-ci » reste tel quel |
+
+## 21/12 — Lot 83 : un virement perso qui comprend de l'impôt
+
+| Fonction | État | Note |
+|---|---|---|
+| Dire ce qu'un versement comprend d'impôt, et de quelle année | 🟢 nouveau | L'ancienne ne connaissait que le salaire simulé |
+| « Mis de côté pour l'impôt » | 🟢 remplacé | Une part égale au virement dit la même chose ; les lignes déjà classées sont converties, sans changer un total (schéma 39) |

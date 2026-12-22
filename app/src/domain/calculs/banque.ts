@@ -40,14 +40,20 @@ import { estATraiter } from './banque.etat';
  * de mois. Les autres — frais, remboursements — n'ont besoin que d'être
  * écartés de la file « à traiter ».
  *
- * `impot` (lot 35, décision 17) : un virement vers le compte personnel POUR
- * PAYER L'IMPÔT SUR LE REVENU, qui s'y règle. Ce n'est pas une rémunération —
- * le compter dans « ce que je me suis versé » faisait croire le besoin
- * mensuel couvert par de l'argent déjà promis au fisc — et il solde la
- * provision d'impôt de son exercice : sans lui, elle restait retenue sur un
- * compte dont l'argent était déjà sorti, et le versable était sous-évalué.
+ * Il y a eu un motif `impot` (lot 35) : le virement entier payait l'impôt, ou
+ * rien. On vire rarement les deux à part : 3 000 € dont 600 pour le fisc se
+ * comptaient 3 000 pour soi, ou 3 000 d'impôt. C'est maintenant une PART du
+ * virement (`MouvementBancaire['impot']`, schéma 39).
  */
-export type MotifSansContrepartie = 'remuneration' | 'impot' | 'autre';
+export type MotifSansContrepartie = 'remuneration' | 'autre';
+
+/** La part d'impôt d'un virement : son montant, et les revenus de quelle année elle règle. */
+export interface PartImpot {
+  /** Positif, au plus le montant du virement. */
+  readonly montant: Euros;
+  /** L'année des revenus : un virement de janvier peut payer l'impôt de l'an passé. */
+  readonly exercice: number;
+}
 
 export interface MouvementBancaire {
   /** Empreinte stable : le même mouvement réimporté garde le même identifiant. */
@@ -82,6 +88,13 @@ export interface MouvementBancaire {
    * suis-je versé ce mois-ci », que rien ne savait dire.
    */
   readonly sansContrepartie: MotifSansContrepartie | null;
+  /**
+   * Ce que ce virement vers le compte personnel comprend d'impôt sur le revenu,
+   * qui s'y règle (schéma 39, décision 41). Seulement sur une `remuneration`.
+   * Se lit par `partsDuVirement`, jamais à la main. Facultatif : absent et
+   * `null` disent la même chose, rien n'y est pour l'impôt.
+   */
+  readonly impot?: PartImpot | null;
   /**
    * L'utilisateur a écarté cette opération : elle ne regarde pas l'activité.
    *
@@ -249,6 +262,7 @@ export function importerMouvements(
       montant: ligne.montant,
       rapprocheAvec: null,
       sansContrepartie: null,
+      impot: null,
       ignoree: false,
       compteId
     };

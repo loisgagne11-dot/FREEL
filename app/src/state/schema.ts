@@ -144,8 +144,14 @@ export type { PieceAFournir };
  * réécrirait la plateforme sans lui : le rappel reviendrait, sans rien dire.
  * Elle doit refuser le dossier. Aucune migration : le champ est facultatif, et
  * absent avant.
+ *
+ * 39 (lot 83) : un virement vers le compte personnel porte sa part d'impôt et
+ * l'année qu'elle règle (`MouvementBancaire.impot`) ; le motif `impot`
+ * disparaît, converti par `mouvementsDuSchema4`. Une version antérieure lirait
+ * 3 000 € versés là où 600 paient l'impôt : elle garderait ces 600 € au dû et
+ * les compterait pour toi, sans rien dire. Elle doit refuser le dossier.
  */
-export const VERSION_SCHEMA = 38 as const;
+export const VERSION_SCHEMA = 39 as const;
 /** Cinq semaines de cinq jours ouvrés : ce que le propriétaire prend (6/12). */
 export const JOURS_DE_REPOS_PAR_DEFAUT = 25;
 export const CLE_STOCKAGE = 'freel.faits.v1' as const;

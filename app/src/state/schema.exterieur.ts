@@ -8,6 +8,8 @@
  * l'entrée de 80 Ko ; le magasin le charge à la demande, comme les migrations.
  */
 import { estCategorieDepense } from '../domain/calculs/depenses.categories';
+import { partImpotTient } from '../domain/calculs/banque.virement';
+import { type DateISO, euros } from '../domain/types';
 import { MONTANT_MAX } from '../infra/bornes';
 import type { NatureDeclaration } from '../domain/calculs/declarations.declarees';
 import type { PieceAFournir } from '../domain/calculs/pieces';
@@ -41,7 +43,7 @@ const CLES_INTERDITES: ReadonlySet<string> = new Set(['__proto__', 'constructor'
 export function motifRefusExterieur(brut: unknown): string | null {
   return motifRefusFaits(brut) ?? motifRefusChampsDuSchema25(brut) ?? motifRefusChampsDuSchema26(brut)
     ?? motifRefusChampsDuSchema27(brut) ?? motifRefusChampsDuSchema28(brut) ?? motifRefusChampsDuSchema29(brut)
-    ?? motifRefusMouvementsDuCompte(brut) ?? motifRefusChampsDuSchema31(brut) ?? motifRefusChampsDuSchema32(brut)
+    ?? motifRefusMouvementsDuCompte(brut) ?? motifRefusChampsDuSchema31(brut) ?? motifRefusChampsDuSchema32(brut) ?? motifRefusPartImpot(brut)
     ?? motifRefusLiensDuSchema33(brut) ?? motifRefusTvaEnDedans(brut) ?? motifRefusCorrections(brut) ?? motifRefusZoneFeries(brut)
     ?? motifRefusValeurs(brut);
 }
@@ -161,6 +163,25 @@ function motifRefusChampsDuSchema32(brut: unknown): string | null {
   for (const [i, d] of elements(brut['depenses']).entries()) {
     if (estObjet(d) && d['categorie'] != null && !estCategorieDepense(d['categorie'])) {
       return `La catégorie de la dépense n° ${i + 1} est illisible : rien n’a été chargé.`;
+    }
+  }
+  return null;
+}
+
+/**
+ * La part d'impôt d'un virement (schéma 39), contrôlée quelle que soit la
+ * version annoncée. Une part plus grande que le virement ferait un versement à
+ * soi négatif, et baisserait le dû d'un argent qui n'est jamais parti.
+ */
+function motifRefusPartImpot(brut: unknown): string | null {
+  if (!estObjet(brut)) return null;
+  for (const [i, m] of elements(brut['mouvementsBancaires']).entries()) {
+    if (!estObjet(m) || m['impot'] == null) continue;
+    const part = m['impot'];
+    if (m['sansContrepartie'] !== 'remuneration' || !estObjet(part)
+      || typeof m['montant'] !== 'number' || typeof m['date'] !== 'string'
+      || !partImpotTient({ montant: euros(m['montant']), date: m['date'] as DateISO }, { montant: part['montant'], exercice: part['exercice'] })) {
+      return `La part d’impôt de l’opération n° ${i + 1} est illisible : rien n’a été chargé.`;
     }
   }
   return null;

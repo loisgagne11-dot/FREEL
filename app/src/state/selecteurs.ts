@@ -10,6 +10,7 @@
  * testent sans React et sans magasin.
  */
 
+import { partsDuVirement } from '../domain/calculs/banque.virement';
 import {
   type DateISO, type Euros, type Mois,
   euros, moisDe
@@ -389,19 +390,14 @@ export function solde(faits: Faits): Euros {
 /* ── L'impôt réglé depuis le compte personnel (lot 35, décision 17) ─────── */
 
 /**
- * Ce qui a été viré vers le compte personnel POUR L'IMPÔT d'un exercice —
- * mouvements « mis de côté pour l'impôt », rattachés par leur date.
- *
- * Par la date, faute de mieux : un virement ne dit pas quel exercice il
- * finance. Celui de janvier pour le solde de l'an passé compterait pour
- * l'année nouvelle ; le cas est dit à l'écran du relevé, et un avis saisi
- * le corrige de toute façon (voir `soldeImpotPrecedentDe`).
+ * Ce qui a été viré vers le compte personnel POUR L'IMPÔT d'un exercice : la
+ * part d'impôt des virements, par l'année qu'elle dit régler — pas par la date
+ * du virement, qui rangeait en 2027 un virement de janvier payant l'impôt 2026.
  */
 export function virementsImpotDe(faits: Faits, annee: number): Euros {
-  const prefixe = String(annee);
   return euros(faits.mouvementsBancaires
-    .filter((m) => m.sansContrepartie === 'impot' && !m.ignoree && m.date.startsWith(prefixe))
-    .reduce((t, m) => t - m.montant, 0));
+    .filter((m) => m.impot?.exercice === annee)
+    .reduce((t, m) => t + partsDuVirement(m).impot, 0));
 }
 
 /**

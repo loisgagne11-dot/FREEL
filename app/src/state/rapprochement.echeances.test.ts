@@ -148,17 +148,17 @@ describe('l’impôt, entre le compte pro et le compte personnel', () => {
   it('un acompte que le relevé pro porte reste compté quand un virement perso existe aussi', () => {
     poser({
       echeances: [echeance({ nature: 'impot', montant: euros(150) })],
-      mouvementsBancaires: [debit({ montant: euros(-150) }), debit({ id: 'perso', montant: euros(-600), sansContrepartie: 'impot' })]
+      mouvementsBancaires: [debit({ montant: euros(-150) }), debit({ id: 'perso', montant: euros(-600), sansContrepartie: 'remuneration', impot: { montant: euros(600), exercice: 2026 } })]
     });
-    // L'acompte passe pour réglé depuis le perso tant que le relevé pro ne le porte pas.
-    expect(candidats(lus())).toEqual([]);
+    // Proposé même alors (lot 83) : sans candidat, les 150 € partis revenaient au solde.
+    expect(candidats(lus())).toEqual(['ech']);
     rapprocherMouvement('mv', 'ech');
     expect(solde(lus())).toBe(9_250);
   });
 
   it('et la provision retranche les deux', () => {
     const jeu = chargerJeu();
-    const perso = debit({ id: 'perso', date: dateISO('2026-09-10'), montant: euros(-1_000), sansContrepartie: 'impot' });
+    const perso = debit({ id: 'perso', date: dateISO('2026-09-10'), montant: euros(-1_000), sansContrepartie: 'remuneration', impot: { montant: euros(1_000), exercice: 2026 } });
     const ir = (mv: readonly MouvementBancaire[]): number => {
       const r = impotRevenuAProvisionner({ ...jeu, mouvementsBancaires: mv }, le(2026, 12, 15));
       return r === undefined || r.statut === 'refuse' ? Number.NaN : r.valeur;

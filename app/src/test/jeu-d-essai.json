@@ -1,6 +1,6 @@
 {
   "_lisezMoi": "Jeu d’essai à FORME RÉELLE, entièrement fictif : mêmes structures qu’un compte réel (ACRE qui s’éteint, TVA franchie en cours d’année, avoir, foyer à deux parts, passage du 31 décembre), aucune donnée personnelle. Il sert aux tests d’intégration (src/integration) et à capturer-app.mjs --jeu=essai, jamais à la démonstration.",
-  "version": 38,
+  "version": 39,
   "entreprise": {
     "nom": "Entreprise Démo Indépendant",
     "prenom": "",
@@ -763,7 +763,8 @@
       "rapprocheAvec": "rec-2025-009",
       "sansContrepartie": null,
       "ignoree": false,
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "impot": null
     },
     {
       "id": "mv-remuneration-2026-01",
@@ -773,7 +774,8 @@
       "rapprocheAvec": null,
       "sansContrepartie": "remuneration",
       "ignoree": false,
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "impot": null
     },
     {
       "id": "mv-ech-urssaf-2025-t4",
@@ -783,7 +785,8 @@
       "rapprocheAvec": "ech-urssaf-2025-t4",
       "sansContrepartie": null,
       "ignoree": false,
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "impot": null
     },
     {
       "id": "mv-dep-logiciel",
@@ -793,7 +796,8 @@
       "rapprocheAvec": "dep-logiciel",
       "sansContrepartie": null,
       "ignoree": false,
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "impot": null
     },
     {
       "id": "mv-rec-2026-001",
@@ -803,7 +807,8 @@
       "rapprocheAvec": "rec-2026-001",
       "sansContrepartie": null,
       "ignoree": false,
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "impot": null
     },
     {
       "id": "mv-remuneration-2026-02",
@@ -813,7 +818,8 @@
       "rapprocheAvec": null,
       "sansContrepartie": "remuneration",
       "ignoree": false,
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "impot": null
     },
     {
       "id": "mv-rec-2026-002",
@@ -823,7 +829,8 @@
       "rapprocheAvec": "rec-2026-002",
       "sansContrepartie": null,
       "ignoree": false,
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "impot": null
     },
     {
       "id": "mv-remuneration-2026-03",
@@ -833,7 +840,8 @@
       "rapprocheAvec": null,
       "sansContrepartie": "remuneration",
       "ignoree": false,
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "impot": null
     },
     {
       "id": "mv-rec-2026-003",
@@ -843,7 +851,8 @@
       "rapprocheAvec": "rec-2026-003",
       "sansContrepartie": null,
       "ignoree": false,
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "impot": null
     },
     {
       "id": "mv-remuneration-2026-04",
@@ -853,7 +862,8 @@
       "rapprocheAvec": null,
       "sansContrepartie": "remuneration",
       "ignoree": false,
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "impot": null
     },
     {
       "id": "mv-ech-urssaf-2026-t1",
@@ -863,7 +873,8 @@
       "rapprocheAvec": "ech-urssaf-2026-t1",
       "sansContrepartie": null,
       "ignoree": false,
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "impot": null
     },
     {
       "id": "mv-rec-2026-004",
@@ -873,7 +884,8 @@
       "rapprocheAvec": "rec-2026-004",
       "sansContrepartie": null,
       "ignoree": false,
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "impot": null
     },
     {
       "id": "mv-remuneration-2026-05",
@@ -883,7 +895,8 @@
       "rapprocheAvec": null,
       "sansContrepartie": "remuneration",
       "ignoree": false,
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "impot": null
     },
     {
       "id": "mv-rec-2026-012",
@@ -893,7 +906,8 @@
       "rapprocheAvec": "rec-2026-012",
       "sansContrepartie": null,
       "ignoree": false,
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "impot": null
     },
     {
       "id": "mv-rec-2026-005",
@@ -903,7 +917,8 @@
       "rapprocheAvec": "rec-2026-005",
       "sansContrepartie": null,
       "ignoree": false,
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "impot": null
     },
     {
       "id": "mv-remuneration-2026-06",
@@ -913,7 +928,8 @@
       "rapprocheAvec": null,
       "sansContrepartie": "remuneration",
       "ignoree": false,
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "impot": null
     },
     {
       "id": "mv-dep-materiel",
@@ -923,7 +939,8 @@
       "rapprocheAvec": "dep-materiel",
       "sansContrepartie": null,
       "ignoree": false,
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "impot": null
     },
     {
       "id": "mv-rec-2026-006",
@@ -933,7 +950,8 @@
       "rapprocheAvec": "rec-2026-006",
       "sansContrepartie": null,
       "ignoree": false,
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "impot": null
     },
     {
       "id": "mv-remuneration-2026-07",
@@ -943,7 +961,8 @@
       "rapprocheAvec": null,
       "sansContrepartie": "remuneration",
       "ignoree": false,
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "impot": null
     },
     {
       "id": "mv-ech-urssaf-2026-t2",
@@ -953,7 +972,8 @@
       "rapprocheAvec": "ech-urssaf-2026-t2",
       "sansContrepartie": null,
       "ignoree": false,
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "impot": null
     },
     {
       "id": "mv-rec-2026-007",
@@ -963,7 +983,8 @@
       "rapprocheAvec": "rec-2026-007",
       "sansContrepartie": null,
       "ignoree": false,
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "impot": null
     },
     {
       "id": "mv-remuneration-2026-08",
@@ -973,7 +994,8 @@
       "rapprocheAvec": null,
       "sansContrepartie": "remuneration",
       "ignoree": false,
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "impot": null
     },
     {
       "id": "mv-rec-formation",
@@ -983,7 +1005,8 @@
       "rapprocheAvec": "rec-formation",
       "sansContrepartie": null,
       "ignoree": false,
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "impot": null
     },
     {
       "id": "mv-dep-licence-ue",
@@ -993,7 +1016,8 @@
       "rapprocheAvec": "dep-licence-ue",
       "sansContrepartie": null,
       "ignoree": false,
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "impot": null
     },
     {
       "id": "mv-ech-impot-acompte-09",
@@ -1003,7 +1027,8 @@
       "rapprocheAvec": "ech-impot-acompte-09",
       "sansContrepartie": null,
       "ignoree": false,
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "impot": null
     },
     {
       "id": "mv-ech-impot-solde-2025",
@@ -1013,7 +1038,8 @@
       "rapprocheAvec": "ech-impot-solde-2025",
       "sansContrepartie": null,
       "ignoree": false,
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "impot": null
     },
     {
       "id": "mv-rec-2026-008",
@@ -1023,7 +1049,8 @@
       "rapprocheAvec": "rec-2026-008",
       "sansContrepartie": null,
       "ignoree": false,
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "impot": null
     },
     {
       "id": "mv-remuneration-2026-09",
@@ -1033,7 +1060,8 @@
       "rapprocheAvec": null,
       "sansContrepartie": "remuneration",
       "ignoree": false,
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "impot": null
     },
     {
       "id": "mv-dep-train",
@@ -1043,7 +1071,8 @@
       "rapprocheAvec": "dep-train",
       "sansContrepartie": null,
       "ignoree": false,
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "impot": null
     },
     {
       "id": "mv-ech-impot-acompte-10",
@@ -1053,7 +1082,8 @@
       "rapprocheAvec": "ech-impot-acompte-10",
       "sansContrepartie": null,
       "ignoree": false,
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "impot": null
     },
     {
       "id": "mv-ech-tva-2026-t3",
@@ -1063,7 +1093,8 @@
       "rapprocheAvec": "ech-tva-2026-t3",
       "sansContrepartie": null,
       "ignoree": false,
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "impot": null
     },
     {
       "id": "mv-rec-2026-009",
@@ -1073,7 +1104,8 @@
       "rapprocheAvec": "rec-2026-009",
       "sansContrepartie": null,
       "ignoree": false,
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "impot": null
     },
     {
       "id": "mv-remuneration-2026-10",
@@ -1083,7 +1115,8 @@
       "rapprocheAvec": null,
       "sansContrepartie": "remuneration",
       "ignoree": false,
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "impot": null
     },
     {
       "id": "mv-assurance-11",
@@ -1093,7 +1126,8 @@
       "rapprocheAvec": null,
       "sansContrepartie": null,
       "ignoree": false,
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "impot": null
     },
     {
       "id": "mv-rec-avoir-formation",
@@ -1103,7 +1137,8 @@
       "rapprocheAvec": "rec-avoir-formation",
       "sansContrepartie": null,
       "ignoree": false,
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "impot": null
     },
     {
       "id": "mv-ech-impot-acompte-11",
@@ -1113,7 +1148,8 @@
       "rapprocheAvec": "ech-impot-acompte-11",
       "sansContrepartie": null,
       "ignoree": false,
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "impot": null
     },
     {
       "id": "mv-repas-11",
@@ -1123,7 +1159,8 @@
       "rapprocheAvec": null,
       "sansContrepartie": null,
       "ignoree": false,
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "impot": null
     },
     {
       "id": "mv-rec-2026-010",
@@ -1133,7 +1170,8 @@
       "rapprocheAvec": "rec-2026-010",
       "sansContrepartie": null,
       "ignoree": false,
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "impot": null
     },
     {
       "id": "mv-remuneration-2026-11",
@@ -1143,7 +1181,8 @@
       "rapprocheAvec": null,
       "sansContrepartie": "remuneration",
       "ignoree": false,
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "impot": null
     },
     {
       "id": "mv-assurance-12",
@@ -1153,7 +1192,8 @@
       "rapprocheAvec": null,
       "sansContrepartie": null,
       "ignoree": false,
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "impot": null
     },
     {
       "id": "mv-ech-impot-acompte-12",
@@ -1163,7 +1203,8 @@
       "rapprocheAvec": null,
       "sansContrepartie": null,
       "ignoree": false,
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "impot": null
     },
     {
       "id": "mv-cfe-2026",
@@ -1173,7 +1214,8 @@
       "rapprocheAvec": null,
       "sansContrepartie": null,
       "ignoree": false,
-      "compteId": "cpt-pro-demo"
+      "compteId": "cpt-pro-demo",
+      "impot": null
     }
   ],
   "periodesUrssafAjoutees": [],

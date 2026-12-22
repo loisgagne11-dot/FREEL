@@ -294,6 +294,10 @@ const VUES = [
   /* « Retirer » et sa confirmation, pour le compte choisi à l'import (lot 40
      quinquies). La démonstration n'a pas de compte : la vue n'existe qu'au
      jeu d'essai (`--jeu=essai`), elle se dit manquée sinon. */
+  /* Un virement perso qui comprend de l'impôt (lot 83, planche `mouvements.html`,
+     2) : la part de 600 € est inventée pour la planche, elle ne vit qu'ici. */
+  { hash: '#/tresorerie/releve', nom: 'tresorerie-releve-impot', scene: 'virementImpot',
+    avantDOuvrir: 'button:has-text("Changer la part d’impôt")', ouvrir: ['Changer la part d’impôt'], attendre: 'text=Ton dû baisse de' },
   { hash: '#/tresorerie/releve', nom: 'tresorerie-releve-retirer', avantDOuvrir: '[role="dialog"] h2:has-text("Tes comptes")',
     choisir: ['Compte du relevé', 'Compte perso démo'], ouvrir: ['Retirer « Compte perso démo »'],
     attendre: 'button:has-text("Retirer le compte")', hauteurAuTelephone: 2000 },
@@ -600,6 +604,13 @@ const SCENES = {
     const recue = faits.recettes.find((r) => r.id === 'rec-2026-010');
     const seconde = { ...recue, id: 'rec-seconde', numero: '2026-012', clientNom: 'Société Démo Direct', montant: 3000, tvaCollectee: 600, encaisseeLe: '2026-11-28' };
     return { faits: { ...faits, recettes: [...faits.recettes, seconde] }, maintenant: '2026-11-30T09:00:00Z' };
+  },
+  virementImpot: () => {
+    const faits = essaiAu('2026-11-30');
+    return {
+      faits: { ...faits, mouvementsBancaires: faits.mouvementsBancaires.map((m) => (m.id === 'mv-remuneration-2026-11' ? { ...m, impot: { montant: 600, exercice: 2026 } } : m)) },
+      maintenant: '2026-11-30T09:00:00Z'
+    };
   },
   clotureDuMois: () => ({ faits: JEU, maintenant: '2026-06-26T09:00:00Z' }),
   comparateurChiffre: () => ({ faits: faitsComparateur(), maintenant: '2026-06-10T09:00:00Z' }),
