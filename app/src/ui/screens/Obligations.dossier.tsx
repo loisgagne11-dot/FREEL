@@ -775,14 +775,13 @@ function CalculAcompte({ o, aujourdhui, onRegistre }: {
  * Le nom de famille se saisit au Profil, et là seulement (maquette
  * `reglages-facturation` : « un seul champ, une seule source »). Le dossier le
  * redemandait avec son propre champ et son bouton : deux endroits pour un même
- * fait, et le contrôle visuel du lot 30 l'a relevé. Le dossier dit pourquoi il
- * manque, et mène au champ.
+ * fait, et le contrôle visuel du lot 30 l'a relevé. La phrase de la limite dit
+ * pourquoi il manque ; ici, seulement le chemin vers le champ.
  */
 function NomExploitant() {
   return (
     <p className={g.aide}>
-      Le jour de dépôt de ta CA3 dépend de l’initiale de ton nom de famille (de A à H, ou de I à Z).
-      {' '}<a href="#/reglages" className={styles.lienVert}>Le renseigner dans ton profil</a>
+      <a href="#/reglages" className={styles.lienVert}>Le renseigner dans ton profil</a>
     </p>
   );
 }

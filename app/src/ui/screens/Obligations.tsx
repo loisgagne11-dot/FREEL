@@ -10,6 +10,7 @@ import { etatDesPieces, obligationsEntre, paiementsSansPeriode } from '../../sta
 import { type PeriodeTva, periodeTvaParDefaut } from '../../domain/calculs/casesDeDeclaration';
 import { aTraiter, compteursParEcran } from '../../state/selecteurs.aTraiter';
 import { Greet } from '../components/Greet';
+import { Montant } from '../components/Montant';
 import { AvecInfo } from '../components/Intitule';
 import { Sheet } from '../components/Sheet';
 import { useToast } from '../components/Toasts';
@@ -266,7 +267,7 @@ export function Obligations({ annee, onAnnee }: ProprietesObligations = {}) {
                 info={(
                   <>
                     Dans l’ordre d’urgence&nbsp;: un retard d’abord, puis la limite la plus proche. L’Urssaf compte
-                    60,10&nbsp;€ par déclaration manquante, et des majorations&nbsp;; une déclaration à zéro est due aussi
+                    <Montant>60,10&nbsp;€</Montant> par déclaration manquante, et des majorations&nbsp;; une déclaration à zéro est due aussi
                     (<a href="https://entreprendre.service-public.gouv.fr/vosdroits/F23257" target="_blank" rel="noopener noreferrer">service-public</a>,
                     vérifié en décembre 2026).
                   </>
