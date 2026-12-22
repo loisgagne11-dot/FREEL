@@ -351,7 +351,7 @@ async function motsRetires(page) {
 
 /** Le texte qu'un écran doit montrer pour que le contrôle prouve quelque chose. */
 const TEMOINS = {
-  'activite/analyse': 'Cotisations et CFP', 'activite/analyse/versements': 'Moyenne versable', 'activite/analyse/journees': 'Jours à travailler'
+  'activite/analyse': 'Cotisations et CFP', 'activite/analyse/versements': 'Versable par mois', 'activite/analyse/journees': 'par mois suffi'
 };
 
 const page = await contexte.newPage();

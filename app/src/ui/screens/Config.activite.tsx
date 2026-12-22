@@ -29,7 +29,7 @@ export function Activite() {
           libelle="Jours de repos sur l’année"
           etat={`${formaterJours(joursDeRepos)} jours ouvrés, soit ${formaterJours(joursDeRepos / 5)} semaines.`}
           aide={'Tes congés posés s’en décomptent, ils ne s’y ajoutent pas. Ils fixent l’objectif en jours du '
-            + 'Pilote et ton TJM plancher.'}
+            + 'Pilote, ton TJM plancher et le CA prévu de l’Analyse.'}
         >
           <input
             id={`${id}-repos`}

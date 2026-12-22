@@ -960,7 +960,6 @@ Ce qui reste du handoff hors du lot : la barre du haut et le rail (lot 6) ;
 les modules « Dépendance client » et « CRA prêt » ; les feuilles de détail
 des décisions (renoncé, écrit dans la liste de sortie).
 
-
 ## Lot 6 (07/11) — barre du haut et rail
 
 Rail en formule A (décision n° 2) et barre du haut du handoff.
@@ -1088,7 +1087,6 @@ icônes, sous-ligne de franchise). Captures regénérées et relues.
 |---|---|---|
 | Préparer ma déclaration de TVA | Collectée et déductible | + bloc « Achats de services à l'étranger (autoliquidation) » : la liste, la ligne A3, les achats hors Union à part ; chez un redevable « la même TVA est déductible », chez un franchisé « une déclaration est à déposer… date à confirmer auprès de ton service des impôts » |
 
-
 ## Lot 16 (11/11) — pointer un encaissement depuis le Pilote
 
 | Zone | Avant | Après |
@@ -1192,7 +1190,6 @@ démonstration.
 Le handoff n'a ni ce formulaire ni ce tableau ; la frise du handoff ne montre
 aucun cas de jalons rapprochés. Contrôle visuel : sondes dans les deux thèmes
 et à 390 px (frise, pli mois par mois, formulaire de l'avis).
-
 
 ## Lot 28 (13/11) — déclaration datée, opération ignorée
 
@@ -1681,7 +1678,6 @@ mettait les noms en retrait sous « Client » ; l'aperçu les place au bord
 gauche (ce tableau-là n'a pas d'intitulés, sa première colonne vide ne prend
 aucune place). Tenu par un test nommé, mutation tuée.
 
-
 ## 27/11 — Factures : les factures émises dans un autre logiciel (demandé le 22/11)
 
 Aucune maquette ne dessine ces blocs : ils reprennent les composants de
@@ -1707,7 +1703,6 @@ démonstration, le mode changé au profil.
 partie et en retard (six boutons : Revoir, Corriger la date d'envoi,
 Enregistrer le règlement, Relancer, Annuler par un avoir, Joindre une pièce) ;
 la place des mois en attente au-dessus du mois courant.
-
 
 ## 28/11 — Planning : les fériés lisibles, la saisie au pinceau (demandés le 22/11)
 
@@ -1743,7 +1738,6 @@ immobile ouvre l'éditeur sans rien poser ; un toucher bref pose la journée.
 (trois lignes de puces avec trois missions) ; la teinte ardoise, proche du
 gris d'un jour désactivé en thème Calme.
 
-
 ## 28/11 — Factures (autre logiciel) : la liste est celle des lignes du mois
 
 Un correctif devenu refonte : les factures reprises au nom du client final
@@ -1774,7 +1768,6 @@ inchangé.
 sur la ligne et sur sa facture quand elle n'en a qu'une ; la densité des
 gestes d'une facture partie (jusqu'à six boutons) ; « Sans mission » sur la
 démonstration, qui y range six factures ponctuelles sans planning.
-
 
 ## 29/11 — Factures (autre logiciel) : l'écart entre la facture et le planning
 
@@ -1893,7 +1886,6 @@ une fenêtre aussi haute que la page.
 - « En cours » se lit aussi « ● En cours », en vert, sur les missions
   d'Activité : même mot, autre état (une mission active), autre signe.
 
-
 ## 4/12 — Lot 52 : Pilote (bureau et 390 px)
 
 Référence : `AUDIT-PRODUIT-ET-INTERFACE` §8.2 (bureau) et `direction/pilote-telephone.html`. Captures : `pilote`, `pilote-390`, `tresorerie`, `tresorerie-390` (Calme et Nuit), relues.
@@ -1980,7 +1972,6 @@ D'après `direction/pilote-activite.html`, `analyse-periodes.html` et `lot52quat
 | Zone | Avant | Après | État |
 |---|---|---|---|
 | Pilote (héros), Trésorerie (sous « Du solde à ce que tu peux te verser ») | « ◇ Sans ton impôt sur le revenu » en note, au Pilote en plus du bandeau « Montants sous-évalués » | Encadré ambré « ◇ Ton disponible est surévalué », ce qui manque, lien « Compléter ton foyer fiscal ». **Sans maquette** : l'encadré ambré de la planche `comptes-pieces.html` (« Non restaurable »), réutilisé ; captures soumises au propriétaire. Le bandeau du Pilote ne redit plus ce motif. Les autres mentions « ◇ » (ligne du dû, « douze mois devant », graphe) restent | ✅ |
-
 
 ## Lot 43 (6/12) — micro-BNC ou déclaration contrôlée
 
@@ -2150,7 +2141,6 @@ Notes pour le prochain contrôleur : la scène `tvaFixee` (et `declarerRefus`) t
 | Synthèse › Ta solidité | « TVA · due depuis le … » au lieu de « Seuil de TVA · 193 % » | `synthese` |
 | Simulateurs › Impôt sur le revenu | Ligne « Ton foyer » (parts, autres revenus) et « Impôt de ton activité », égal au comparateur ; sans foyer, la carte le dit et mène aux Réglages ; le détail par tranche seulement pour une personne seule | — |
 
-
 ## 19/12 — Lot 74, le Pilote par questions
 
 | Écran | Ce qui change à l'écran | Maquette |
@@ -2196,7 +2186,6 @@ Notes pour le prochain contrôleur : la scène `tvaFixee` (et `declarerRefus`) t
 | Activité › Missions | « Carnet signé » → « Carnet de commandes » | — |
 | Rapport PDF | Deux lignes : « Bénéfice avant impôt — après cotisations, CFP, CFE et dépenses », puis « Bénéfice après impôt sur le revenu » | — |
 
-
 ## 21/12 — Lot 78, un chiffre, une règle
 
 | Écran | Ce qui change à l'écran | Maquette |
@@ -2210,14 +2199,12 @@ Notes pour le prochain contrôleur : la scène `tvaFixee` (et `declarerRefus`) t
 | Synthèse › sur deux ans | Le projeté à la centaine (≈ 59 800 €, ≈ 48 500 €) | — |
 | Analyse › héros, encadré, duo ; Pilote › Ton année ; Synthèse › carte du bénéfice | Décision 39 : le bénéfice **après impôt** en tête, en vert à l'Analyse (44 324 €), son par mois dessous, puis « Avant impôt sur le revenu : 54 589 € » sans le vert ; la définition nomme l'impôt ; sans impôt calculable, le titre dit « avant impôt ». Retour à la maquette, qui titrait déjà l'après-impôt | `analyse.html` (« Bénéfice net après impôt ») |
 
-
 ## 21/12 — Lot 79, le flux du mois
 
 | Écran | Ce qui change à l'écran | Maquette |
 |---|---|---|
 | Trésorerie › Le flux du mois | La colonne de droite titre « À payer ce mois-ci » (214 € au jeu d'essai) au lieu de « Dû » (20 945 €) ; la note dit « déjà payé » et « à payer plus tard », somme de ses lignes ; une ligne « Échéances des mois suivants » (pastille « à venir », vers l'échéancier) quand une échéance est saisie après le mois ; la bulle borne au mois | — (aucune maquette ne dessine la carte ; mots du glossaire) |
 | Trésorerie › flux mois par mois, courbe du solde ; Analyse › rémunération | Un dernier élément de légende : « montants TTC, TVA comprise » | — (règle des graphes) |
-
 
 ## 21/12 — Lot 80, la liste de fin d'année
 
@@ -2333,6 +2320,17 @@ Captures Calme et Nuit, 1 440 et 390 px, relues.
 | Volet « D'ici le 31 décembre » | Ce que les encaissements attendus ajouteront à provisionner, part par part | idem |
 | L'anneau du bénéfice | Les parts suivent la règle du plus grand au plus petit | Demande du 22/12 |
 
+## 22/12 — Lot 92, l'Analyse refaite
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Ce qu'il te reste | Une carte au lieu de deux : le montant, quatre chiffres, l'anneau, puis une ligne par part avec sa barre, son payé et son état | `analyse-propositions.html` (validée le 22/12) ; écart : au téléphone, le payé et l'état passent sous la barre |
+| Ce que tu te verses | Versable, versé, laissé en tête ; le mois touché se lit ligne par ligne sous le graphe ; un pied avec « À toi sur ton compte », « À encaisser » et les lignes à classer | idem ; écart : « À encaisser », que la planche retirait, revient au pied, sur la demande de ne perdre aucune fonction |
+| Tes journées | Le chiffre d'affaires en cumul : encaissé, projection, prévu, ▼ sur les mois en dessous ; à droite, quatre repères avec leur barre | idem ; ajout demandé : « Congés retirés du prévu », au-dessus de l'écart |
+| Tête de l'Analyse | Le titre de l'écran n'est plus écrit deux fois : l'onglet « Analyse » le dit, un titre reste pour les lecteurs d'écran | idem |
+
+Captures Calme et Nuit, 1 440 et 390 px, relues.
+
 ## 22/12 — Lot 93, Obligations en trois vues
 
 | Écran | Ce qui change à l'écran | Maquette |
@@ -2361,3 +2359,9 @@ Captures Calme et Nuit, 1 440 et 390 px, plus 820 px, relues.
 | Dossier imprimé | Trois pages A4 en Calme, numérotées, « non certifié » en pied | idem |
 | Téléphone | Un écran de haut ou presque : les parties sont repliées, une année à la fois dans les résultats, douze barres couchées au lieu de trente-trois debout | idem |
 | Nombres de 2027 | 92 116 € au lieu de 92 990 € sur la planche : les congés suivent la règle décidée après elle, un douzième par mois | écart voulu |
+
+## 22/12 — Lot 100, l'accord des montants
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Analyse, pied de « Où vont tes X € encaissés » | L'écart d'un paiement déjà soldé se dit après le reste, au lieu d'y être compté | Écart avec `analyse-propositions.html`, qui dessinait un seul nombre |

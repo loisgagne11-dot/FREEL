@@ -83,6 +83,13 @@ export interface ChargesDeLAnnee {
   readonly nonCalculees: readonly { readonly cle: CleCharge; readonly motif: string }[];
   readonly prevu: Euros;
   readonly paye: Euros;
+  /**
+   * Ce qui reste VRAIMENT à payer : les paiements pas encore faits, donc ce que
+   * la Trésorerie provisionne. « Prévu − payé » y laissait l'écart d'un
+   * trimestre déjà soldé : 21 028 € ici contre 20 945 € à la Trésorerie, au
+   * jeu d'essai, sous deux noms que rien ne distinguait.
+   */
+  readonly reste: Euros;
   readonly enRetard: Euros;
   /** Combien de points méritent un regard. */
   readonly points: number;
@@ -145,6 +152,7 @@ export function chargesDeLAnnee(faits: Faits, annee: number, maintenant: Date = 
     nonCalculees: lues.flatMap(({ cle, charge }) => (charge !== null && 'motif' in charge ? [{ cle, motif: charge.motif }] : [])),
     prevu: somme(charges.map((c) => c.prevu)),
     paye: somme(charges.map((c) => c.paye)),
+    reste: somme(charges.flatMap((c) => c.paiements).filter((p) => p.paye === null).map((p) => p.prevu ?? 0)),
     enRetard: somme(charges.map((c) => c.enRetard)),
     points: charges.reduce((t, c) => t + pointsDe(c), 0),
     avecLiberatoire: u.liberatoire,
