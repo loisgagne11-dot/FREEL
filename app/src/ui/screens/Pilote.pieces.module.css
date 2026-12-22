@@ -78,7 +78,7 @@
 .neutre { color: var(--blue); }
 
 /* « TVA, CFE » sortait du volet du téléphone : la dernière étiquette passe à la ligne. */
-.noms span:last-child { white-space: normal; }
+@media (max-width: 760px) { .noms span:last-child { white-space: normal; } }
 /* Le volet : un surtitre, le chiffre, la soustraction. */
 .tete { margin: 0 0 6px; font-size: 18px; font-weight: 650; letter-spacing: -0.01em; color: var(--text); }
 .surtitre { display: flex; flex-wrap: wrap; align-items: center; gap: 0 2px; font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; color: var(--muted-2); }

@@ -27,7 +27,7 @@ import styles from './Greet.module.css';
  * n'en prennent pas le rôle.
  */
 export function Greet(
-  { titre, sousTitre, aide, repere, actions, titreVariable = false }: {
+  { titre, sousTitre, aide, aCote, repere, actions, titreVariable = false }: {
     readonly titre: ReactNode;
     /** La phrase qui situe : ce qui attend, ce qui vient de changer. */
     readonly sousTitre?: ReactNode;
@@ -39,6 +39,8 @@ export function Greet(
      * Le `sousTitre` reste à ce qui change — une date, un compte.
      */
     readonly aide?: ReactNode;
+    /** Ce qui choisit la période, à côté du titre et avant le « i » (propriétaire, 22/12). */
+    readonly aCote?: ReactNode;
     /** Le repère chiffré de droite — solde, période, total. Se lit, ne se clique pas. */
     readonly repere?: ReactNode;
     /**
@@ -68,6 +70,7 @@ export function Greet(
         {aide === undefined ? <h1 className={styles.titre}>{titre}</h1> : (
           <div className={styles.ligneTitre}>
             <h1 className={styles.titre}>{titre}</h1>
+            {aCote}
             <Info libelle="À quoi sert cet écran">{aide}</Info>
           </div>
         )}

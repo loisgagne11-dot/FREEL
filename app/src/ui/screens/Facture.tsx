@@ -7,7 +7,7 @@ import { dateISO } from '../../domain/types';
 import styles from './Facture.module.css';
 import { useRoute } from '../useRoute';
 import { Apercu, useSortieDocument } from '../documents/Apercu';
-import { brouillonDeLaSousRoute, brouillonEnregistreDeLaSousRoute } from '../adresseBrouillon';
+import { brouillonDeLaSousRoute, brouillonEnregistreDeLaSousRoute, clientDeLaNouvelle } from '../adresseBrouillon';
 
 /**
  * La rédaction et le document arrivent à la demande.
@@ -53,7 +53,9 @@ export function Facture() {
   const brouillon = sousRoute === null ? null : brouillonDeLaSousRoute(sousRoute);
   // `#/facture/reprendre:<id>` rouvre un brouillon ENREGISTRÉ (lot 29).
   const enregistre = sousRoute === null ? null : brouillonEnregistreDeLaSousRoute(sousRoute);
-  if (sousRoute === 'nouvelle' || brouillon !== null || enregistre !== null) {
+  // `#/facture/nouvelle:<client>` : vierge, mais au nom d'un client (sa fiche).
+  const pourClient = sousRoute === null ? null : clientDeLaNouvelle(sousRoute);
+  if (sousRoute === 'nouvelle' || pourClient !== null || brouillon !== null || enregistre !== null) {
     /* « Nouveau › Facture » et l'action rapide du Pilote mènent ici quel que
        soit le mode. Avec un autre logiciel, rédiger d'office ferait naître une
        seconde numérotation au premier clic : on le dit, et le choix reste. Un
@@ -67,6 +69,7 @@ export function Facture() {
           key={sousRoute}
           depuisBrouillon={brouillon}
           brouillonEnregistre={enregistre}
+          pourClient={pourClient ?? ''}
           onListe={() => naviguerVers('factures')}
         />
       </Suspense>

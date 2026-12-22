@@ -279,6 +279,27 @@ describe('délai de paiement par client', () => {
     expect(client?.clientNom).toBe('Client non renseigné');
   });
 
+  /* Le jeu d'essai : une facture réglée en 23 jours, annulée et remboursée 99
+     jours après son émission. L'avoir passait pour un paiement à 99 jours. */
+  it('ne prend pas le remboursement d’un avoir pour un paiement', () => {
+    const [client] = delaisParClient([
+      r('A', 2400, '2026-05-12', '2026-06-12'),
+      { ...r('A', 1500, '2026-08-05', '2026-08-28'), id: 'f' },
+      { ...r('A', -1500, '2026-08-05', '2026-11-12'), id: 'av', annuleEcriture: 'f' }
+    ], AUJOURDHUI);
+    expect(client).toMatchObject({ facturesMesurees: 2, delaiMedian: 27, delaiMaximum: 31 });
+  });
+
+  it('n’attend rien d’une facture annulée, de son avoir, ni d’un brouillon', () => {
+    const [client] = delaisParClient([
+      { ...r('A', 1000, '2026-08-01', null), id: 'f' },
+      { ...r('A', -1000, '2026-08-02', null), id: 'av', annuleEcriture: 'f' },
+      { ...r('A', 700, null, null), id: 'b' },
+      { ...r('A', 300, '2026-09-20', null), id: 'due' }
+    ], AUJOURDHUI);
+    expect(client?.enAttente).toBe(300);
+  });
+
   it('sur une liste vide, ne produit aucun client', () => {
     expect(delaisParClient([], AUJOURDHUI)).toEqual([]);
   });

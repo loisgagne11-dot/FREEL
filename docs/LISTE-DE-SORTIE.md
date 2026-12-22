@@ -66,6 +66,7 @@ Légende : ✅ fait · ◐ partiel · ⬜ pas fait.
 | 45 | Obligations, ce qu'il y a à faire et quand | ✅ validée le 22/12, mot pour mot : « ok mais version telephone faut un toggle ca va etre trop long sinon ». Lu comme : la planche `obligations-a-faire.html` telle quelle, et au téléphone un bouton « À faire / Calendrier » qui montre une vue à la fois. Choix faits en codant, à lui signaler : la TVA 2026 s'écrit « ◇ » tant que des factures n'ont pas de TVA connue, là où la planche dessinait un montant ; un appel URSSAF payé vaut déclaration de sa période | Lot 89 |
 | 46 | La Trésorerie, ton compte et la suite | ✅ validée le 22/12, mot pour mot : « je valide ». Ses remarques, toutes dessinées : le graphe part des missions renseignées ; des barres depuis zéro, « à toi » en bas et les provisions au-dessus ; « provisionné », pas « à provisionner » ; le prévu se distingue à l'œil ; un anneau pour le solde du jour, chaque part ouvrant sa composition, payé compris ; les questions du relevé se tranchent ici ; le détail au survol et au toucher ; la sécurité réglable ; le compte à l'instant, « mais tout le reste doit etre inscrit dans une periode comme l'année » ; aucune redite du Pilote, d'Obligations ni de l'Analyse | Lot 90 |
 | 47 | Impôts et cotisations de l'année : prévu, payé, anomalies | ✅ demandé le 22/12, mot pour mot : « montrer la somme totale prevue à payer pour chaque provisions ou impot, tva et tout au total sur la période, et combien j'ai deja payé sur tout ça et voir si tout est normal aussi par rapport aux echeances ou si ya une anormalité ». Planche `analyse-prevu-paye.html` validée le même jour (« tres bien »). **Tout est rattaché à l'année des encaissements, pas à la date du paiement** : le T4 2025 payé en 2026 reste en 2025. Règle donnée avec elle, pour tous les écrans : « toujours classés du plus grand au plus petit » ; les périodes restent dans l'ordre du temps | Lot 91 |
+| 51 | La page Clients : une liste et une fiche | ✅ planche validée le 22/12, mot pour mot : « ok pour tout, tu peux tout coder mais jujste avant, fais une vérification qu'il n'y ait pas de perte de fonction ». Avec elle : l'année à côté du titre, les clients sans facture de l'année repliés, le retard jugé à l'échéance de la facture et non plus au délai habituel du client | Lot 96 |
 | 35 | Version banque de la Synthèse | ✅ demandée le 19/12 dans la conversation de l'audit de la Synthèse (dossier pour une banque) : « tu peux le faire toi-même ? », « mettre à jour mon appli directement ? ». Lu comme : coder la version banque d'après la maquette de l'audit, en PR à fusionner par le propriétaire (règle 6). Il demande aussi de s'inspirer d'une autre application de budget qu'il utilise : le panneau « Avant de l'envoyer » en reprend la liste « à traiter avant d'envoyer » ; le reste des idées est rangé dans l'audit, à dessiner avant tout code | Lot 72 |
 
 ## Dates officielles relevées (11/11/2026)
@@ -303,6 +304,17 @@ composant quand on y répond : un test la reprend par son libellé.
 | Laissés visibles : alertes, consignes à suivre, phrases faites de chiffres, CA12 case par case, documents imprimés | décidé |
 | Le Pilote | ✅ au lot 87, avec sa refonte (#436) |
 
+### Lot 96 — La page Clients, une liste et une fiche (décision 51)
+
+| Ligne | État |
+|---|---|
+| **Un avoir n'est plus un paiement** : `delaisParClient` donnait « 31 j, 99 j au pire » à un client du jeu d'essai qui paie en 27 jours, 31 au pire. Une facture annulée ou un brouillon n'est plus « en attente » | ✅ par mutation |
+| **La liste** : le facturé de l'année, la part de chacun, son état en mots, du plus grand au plus petit | ✅ testé |
+| **La fiche** : facturé, dû (HT et TTC, date attendue, date probable), délai habituel et graphe des douze dernières factures réglées (dix au téléphone), missions, coordonnées ; « Relancer », « Nouvelle facture » au nom du client | ✅ testé |
+| **Aucune fonction perdue** : client sans fiche, factures sans nom de client, attente plus longue que d'habitude, délai non mesurable, pays non renseigné, les deux explications, l'écran vide | ✅ testé |
+| **Le numéro de TVA n'est réclamé qu'à un client de l'Union** : l'ancienne liste le demandait aussi hors d'Europe | ✅ testé |
+| La recherche mène à la fiche du client, plus à la liste | ✅ testé |
+
 ### Pilote, deuxième dessin (validé le 22/12, « ok pour tout, tu peux tout coder »)
 
 | Ligne | État |
@@ -314,6 +326,7 @@ composant quand on y répond : un test la reprend par son libellé.
 | **Le même verdict du seuil** au bureau et au téléphone | ✅ testé |
 | **Rien de perdu** : page précédente et dessin comparés fonction par fonction avant de coder | ✅ |
 | Le conseiller du projet n'est pas accessible depuis ce fil : relecture faite par l'auteur, captures et mutations à l'appui | ◻ |
+
 
 ### Lot 91 — Analyse : impôts et cotisations, prévu, payé, anomalies (décision 47)
 

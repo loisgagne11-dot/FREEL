@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mois } from '../domain/types';
-import { brouillonDeLaSousRoute, sousRouteDuBrouillon } from './adresseBrouillon';
+import { brouillonDeLaSousRoute, clientDeLaNouvelle, sousRouteDuBrouillon, sousRouteNouvellePour } from './adresseBrouillon';
 import { resoudreRoute } from './navigation';
 
 describe('l’adresse d’un brouillon', () => {
@@ -38,5 +38,15 @@ describe('l’adresse d’un brouillon', () => {
     expect(brouillonDeLaSousRoute('2026-001')).toBeNull();
     expect(brouillonDeLaSousRoute('brouillon:août:Client')).toBeNull();
     expect(brouillonDeLaSousRoute('brouillon:2026-08:%E0%A4')).toBeNull();
+  });
+});
+
+describe('une facture vierge au nom d’un client', () => {
+  it('traverse l’adresse, accents, barres et espaces compris', () => {
+    for (const nom of ['Société Démo', 'A/B % Démo']) expect(clientDeLaNouvelle(sousRouteNouvellePour(nom))).toBe(nom);
+  });
+  it('ne se confond ni avec « nouvelle », ni avec un brouillon, et survit à une adresse abîmée', () => {
+    expect(clientDeLaNouvelle('nouvelle')).toBeNull();
+    expect(clientDeLaNouvelle('nouvelle:%E0%A4%A')).toBe('');
   });
 });
