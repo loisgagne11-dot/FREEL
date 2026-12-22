@@ -18,6 +18,7 @@ import { Info } from '../components/Info';
 import { CartePliable } from '../components/CartePliable';
 import { SegmentCompte } from '../components/SegmentCompte';
 import { ConfirmationSurPlace } from '../components/ConfirmationSurPlace';
+import { AvertirEcheance, echeanceDite } from '../components/AvertirEcheance';
 import { dateCourte, eur } from '../format';
 import styles from './Releve.module.css';
 import { Montant } from '../components/Montant';
@@ -229,7 +230,7 @@ export function Releve() {
                 {pointeesALaMain > 0 && (
                   <>, dont {pointeesALaMain} déjà rapprochée{pointeesALaMain > 1 ? 's' : ''} ou
                     pointée{pointeesALaMain > 1 ? 's' : ''} à la main — ce travail sera perdu</>
-                )}. Tes dépenses et tes recettes restent.
+                )}. Tes dépenses et tes recettes restent, tes échéances payées aussi.
               </>
             )}
             libelleConfirmer="Tout effacer"
@@ -292,6 +293,7 @@ export function Releve() {
                   key={m.id}
                   mouvement={m}
                   candidats={etat.candidats.get(m.id) ?? []}
+                  echeance={etat.echeancesEnFace.get(m.id) ?? null}
                   compte={faits.comptes.length === 0 ? null : (libelleDuCompte(faits.comptes, m.compteId) ?? 'Non précisé')}
                 />
               ))}
@@ -346,14 +348,26 @@ function pointees(mouvements: readonly MouvementBancaire[]): number {
 }
 
 function LigneMouvement(
-  { mouvement, candidats, compte }: {
+  { mouvement, candidats, echeance, compte }: {
     mouvement: MouvementBancaire;
     candidats: readonly EcritureRapprochable[];
+    /** L'échéance que ce débit règle probablement : voir `echeanceDuDebit`. */
+    echeance: EcritureRapprochable | null;
     /** Le libellé du compte — `null` tant qu'aucun compte n'est déclaré. */
     compte: string | null;
   }
 ) {
-  const rapprocher = rapprocherMouvement;
+  const [refus, setRefus] = useState<string | null>(null);
+  /* Le classement demandé, tenu en attente tant qu'on n'a pas répondu de
+     l'échéance de même montant. */
+  const [enSuspens, setEnSuspens] = useState<(() => void) | null>(null);
+  const rapprocher = (id: string, ecritureId: string | null): void => {
+    setEnSuspens(null);
+    setRefus(rapprocherMouvement(id, ecritureId));
+  };
+  const saufEcheance = (classer: () => void): void => {
+    if (echeance === null) classer(); else setEnSuspens(() => classer);
+  };
   const marquerSans = marquerSansContrepartie;
   const ignorer = ignorerMouvement;
   const debit = mouvement.montant < 0;
@@ -372,6 +386,8 @@ function LigneMouvement(
         <span>{debit ? 'Débit' : 'Crédit'}</span>
         {compte !== null && <><span aria-hidden="true">·</span><span>{compte}</span></>}
       </span>
+
+      {refus !== null && <p role="alert" className={styles.echec}>{refus}</p>}
 
       {mouvement.rapprocheAvec !== null
         ? (
@@ -395,6 +411,12 @@ function LigneMouvement(
                   : mouvement.sansContrepartie === 'impot'
                     ? 'Mis de côté pour l’impôt'
                     : 'Sans contrepartie'}
+                {/* Les lignes classées avant que les échéances soient
+                    proposées : rien d'autre ne dit qu'elles comptent en double. */}
+                {echeance !== null && (
+                  <> — même montant qu’une échéance ({echeanceDite(echeance)}). Si c’est elle, elle compte deux
+                    fois&nbsp;: reprends la ligne pour l’y rattacher.</>
+                )}
               </span>
               <button
                 type="button"
@@ -419,6 +441,16 @@ function LigneMouvement(
                   Reprendre
                 </button>
               </span>
+            )
+          : enSuspens !== null && echeance !== null
+            ? (
+              <AvertirEcheance
+                echeance={echeance}
+                classes={{ cadre: styles.avertir, gestes: styles.actions, geste: styles.action }}
+                onPointer={() => rapprocher(mouvement.id, echeance.id)}
+                onQuandMeme={() => { enSuspens(); setEnSuspens(null); }}
+                onAnnuler={() => setEnSuspens(null)}
+              />
             )
           : (
             <>
@@ -453,7 +485,10 @@ function LigneMouvement(
                     className={styles.action}
                     onClick={() => rapprocher(mouvement.id, c.id)}
                   >
-                    {c.libelle || 'Sans libellé'} — {dateCourte(c.date)}
+                    {/* Une échéance impayée est payée par ce geste : il le dit. */}
+                    {c.nature === 'echeance'
+                      ? `${echeanceDite(c)}${c.aPayer === true ? ' — la marquer payée' : ''}`
+                      : `${c.libelle || 'Sans libellé'} — ${dateCourte(c.date)}`}
                   </button>
                 ))}
                 {/* La rémunération est proposée sur les DÉBITS seulement :
@@ -463,7 +498,7 @@ function LigneMouvement(
                   <button
                     type="button"
                     className={styles.action}
-                    onClick={() => marquerSans(mouvement.id, 'remuneration')}
+                    onClick={() => saufEcheance(() => marquerSans(mouvement.id, 'remuneration'))}
                   >
                     Rémunération que je me suis versée
                   </button>
@@ -475,7 +510,7 @@ function LigneMouvement(
                   <button
                     type="button"
                     className={styles.action}
-                    onClick={() => marquerSans(mouvement.id, 'impot')}
+                    onClick={() => saufEcheance(() => marquerSans(mouvement.id, 'impot'))}
                   >
                     Mis de côté pour l’impôt
                   </button>
@@ -483,7 +518,7 @@ function LigneMouvement(
                 <button
                   type="button"
                   className={styles.action}
-                  onClick={() => marquerSans(mouvement.id, 'autre')}
+                  onClick={() => saufEcheance(() => marquerSans(mouvement.id, 'autre'))}
                 >
                   Sans contrepartie
                 </button>

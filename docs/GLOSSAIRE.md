@@ -48,6 +48,7 @@ porte pas.
 | **Disponible** | Solde − dû. |
 | **Trésorerie de sécurité** | Le montant gardé sur le compte quoi qu'il arrive, fixé dans Réglages › Trésorerie & versements ; le plancher tracé sur les courbes (« sécurité »). |
 | **Tu peux te verser** | Disponible − trésorerie de sécurité, jamais négatif. En micro, se verser de l'argent n'est pas une charge : la personne et l'entreprise sont la même. |
+| **À classer** | Les débits de ton relevé, sur le mois, dont tu n'as encore rien dit : leur nombre et leur montant TTC. Hors des charges et du net du mois, et hors du solde calculé : on ignore encore s'ils sont une échéance ou une dépense déjà comptée. |
 | **TVA due** | La TVA collectée moins la TVA déductible, à payer à sa déclaration. |
 
 ## L'activité

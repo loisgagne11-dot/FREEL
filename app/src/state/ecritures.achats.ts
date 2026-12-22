@@ -1,7 +1,10 @@
 import type { MotifSansContrepartie } from '../domain/calculs/banque';
 import { compteDeDepense, comptesDesRapprochements, libelleCompteValide } from '../domain/calculs/comptes';
 import type { EtatRapprochement } from '../domain/calculs/depenses';
+import { validerPaiement } from '../domain/calculs/paiement';
+import type { Echeance } from '../domain/calculs/provisions';
 import type { Depense, Faits } from './schema';
+import { dateDuJour } from './selecteurs';
 import { ecrireFaits, useFaits } from './store';
 
 /**
@@ -159,15 +162,55 @@ export function definirRapprochement(id: string, etat: EtatRapprochement): void 
  * L'appariement est une décision de l'utilisateur, jamais une déduction :
  * l'ancienne application appariait seule et n'en laissait aucune trace.
  * Rapprocher lève l'état « sans contrepartie » : les deux se contrediraient.
+ *
+ * ─────────────────────────────────────────────────────────────────────────
+ * UNE ÉCHÉANCE IMPAYÉE EST PAYÉE PAR LE MÊME GESTE, EN UNE ÉCRITURE
+ * ─────────────────────────────────────────────────────────────────────────
+ *
+ * La ligne du relevé dit la date et le montant du débit : les redemander dans
+ * un formulaire n'apprendrait rien. Lier sans payer serait pire que ne rien
+ * faire — la ligne rapprochée ne compte plus, l'échéance pas encore payée non
+ * plus, et le solde remonterait de l'argent parti. D'où une seule écriture.
+ *
+ * Défaire reprend ce que le geste a écrit : un paiement à la date ET au montant
+ * de la ligne. Un paiement saisi à une autre date est un fait que l'utilisateur
+ * a posé, et il reste. Saisi à la même date, il s'efface aussi — la ligne est
+ * alors reproposée, et un clic le remet ; l'inverse aurait laissé payée, sans
+ * que rien ne le dise, une échéance pointée par erreur.
+ *
+ * Rend le motif du refus (`validerPaiement`), ou `null`.
  */
-export function rapprocherMouvement(mouvementId: string, ecritureId: string | null): void {
+export function rapprocherMouvement(mouvementId: string, ecritureId: string | null): string | null {
   const actuel = faitsCourants();
+  const ligne = actuel.mouvementsBancaires.find((m) => m.id === mouvementId);
+  if (ligne === undefined) return 'Cette ligne n’est plus au relevé.';
+  const debite = -ligne.montant;
+
+  let echeances = actuel.echeances;
+  const remplacer = (id: string, paiement: Pick<Echeance, 'payeeLe' | 'montantPaye'>): void => {
+    echeances = echeances.map((e) => (e.id === id ? { ...e, ...paiement } : e));
+  };
+  const quittee = ligne.rapprocheAvec === ecritureId
+    ? undefined : echeances.find((e) => e.id === ligne.rapprocheAvec);
+  if (quittee !== undefined && quittee.payeeLe === ligne.date
+    && Math.abs((quittee.montantPaye ?? quittee.montant) - debite) < 0.005) {
+    remplacer(quittee.id, { payeeLe: null, montantPaye: null });
+  }
+  const reglee = echeances.find((e) => e.id === ecritureId);
+  if (reglee !== undefined && reglee.payeeLe === null) {
+    const paiement = validerPaiement(ligne.date, String(debite), reglee.montant, dateDuJour());
+    if (!paiement.ok) return paiement.erreur;
+    remplacer(reglee.id, { payeeLe: paiement.payeeLe, montantPaye: paiement.montantPaye });
+  }
+
   ecrireFaits({
     ...actuel,
+    echeances,
     mouvementsBancaires: actuel.mouvementsBancaires.map((m) =>
       (m.id === mouvementId
         ? { ...m, rapprocheAvec: ecritureId, sansContrepartie: null, ignoree: false } : m))
   });
+  return null;
 }
 
 /**

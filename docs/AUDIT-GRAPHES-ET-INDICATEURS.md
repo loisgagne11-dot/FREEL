@@ -1804,3 +1804,15 @@ Relevé sur le jeu d'essai au 15/12.
 | Marge sous le plafond, selon la date d'encaissement (Pilote, décembre) | La marge prévue (3 920 €) et celle sur l'encaissé (11 120 €), à la Trésorerie, sans dire ce qui fait passer de l'une à l'autre | « Payée en décembre, **3 920 €** de marge prévue […] ; payée en janvier, **11 120 €** » | `seuilsDeLAnnee.projete` — les nombres de la Trésorerie, un test les compare |
 | Versement PER noté (Pilote, décembre) | Dans Réglages › Impôt seulement | Le montant noté, ou « Aucun versement noté dans tes réglages » | `versementPerDeductible` |
 | Année d'option du versement libératoire (Simulateurs) | 2027 en décembre 2026, avec le plafond de revenu de 2027 | **2028**, et 2027 dite fermée | `optionVlOuverte` |
+
+## Lot 81 — Un mouvement du compte ne compte qu'une fois (21/12)
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| Solde du compte, après un prélèvement classé | 10 000 € − 2 000 € d'URSSAF pointés payés, leur débit classé « sans contrepartie » faute de candidat : **6 000 €** | **8 000 €** : le débit se rattache à l'échéance | `ecrituresRapprochables`, `soldeDerive` inchangé |
+| Charges du mois (flux) | 4 000 € dans le même cas | **2 000 €** | `arriveDuMois`, inchangé |
+| Débits à classer (flux mois par mois) | Tus : « Rien n'est sorti » sur un mois au relevé non classé | « 3 débits à classer, 406 € » en décembre au jeu d'essai, hors des totaux | `PartDuMois.aClasser`, sur `estATraiter` |
+| Impôt sur le revenu à mettre de côté | Un acompte prélevé sur le compte pro s'effaçait dès qu'un virement « pour l'impôt » existait la même année | Compté si le relevé pro le porte | `echeancesDuComptePro`, lu aussi par la part d'impôt |
+| À trancher, sans candidat (relevé) ; à rapprocher (Achats) | Un prélèvement était « sans candidat » | Il est « à trancher » | `candidatsPour` |
+
+Le solde du jeu d'essai ne bouge pas (34 695,02 €) ; son relevé passe de 11 à 42 lignes, et l'écart avec la banque vaut exactement les quatre débits qu'aucun fait ne porte (344,80 €).

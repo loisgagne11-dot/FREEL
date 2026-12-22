@@ -5,12 +5,13 @@ import { dateDuJour } from '../../state/selecteurs';
 import {
   debitsATrancherDuMois, releveCouvreLeMois, saisieEnDoublon, versementsDuMois
 } from '../../state/selecteurs.remuneration';
-import { marquerSansContrepartie } from '../../state/ecritures.achats';
+import { marquerSansContrepartie, rapprocherMouvement } from '../../state/ecritures.achats';
 import {
   ajouterMouvementDuCompte, remplacerSaisieParLeReleve, supprimerMouvementDuCompte
 } from '../../state/ecritures.compte';
 import { Montant } from '../components/Montant';
 import { Sheet } from '../components/Sheet';
+import { AvertirEcheance } from '../components/AvertirEcheance';
 import { dateCourte, eur } from '../format';
 import { moisEtAnnee } from './Tresorerie.lecture';
 import st from './Activite.analyse.remuneration.module.css';
@@ -37,6 +38,9 @@ export function DetailDuMois({ m, onFermer }: { readonly m: Mois; readonly onFer
   const total = versements.reduce((s, v) => s + v.montant, 0);
   // La ligne dont on demande que faire d'une saisie qui la doublerait.
   const [enDoublon, setEnDoublon] = useState<string | null>(null);
+  // Le débit dont on demande s'il n'est pas l'échéance de même montant.
+  const [enSuspens, setEnSuspens] = useState<{ readonly id: string; readonly classer: () => void } | null>(null);
+  const [refus, setRefus] = useState<string | null>(null);
   const nom = moisEtAnnee(m);
 
   const versementAMoi = (id: string): void => {
@@ -100,20 +104,24 @@ export function DetailDuMois({ m, onFermer }: { readonly m: Mois; readonly onFer
         {faits.mouvementsBancaires.length > 0 && (
           <section>
             <h3 className={st.titreBloc}>Débits du relevé à trancher</h3>
+            {refus !== null && <p role="alert" className={st.note}>{refus}</p>}
             {debits.length === 0 ? (
               <p className={st.note}>Aucun débit en attente ce mois-ci.</p>
             ) : (
               <ul className={st.liste}>
-                {debits.map(({ mouvement: d, ressembleA }) => {
+                {debits.map(({ mouvement: d, ressembleA, echeance }) => {
                   const doublon = enDoublon === d.id ? saisieEnDoublon(faits, d.id) : null;
                   const precision = `${dateCourte(d.date)}, ${eur(Math.abs(d.montant))}`;
+                  const saufEcheance = (classer: () => void): void => {
+                    if (echeance === null) classer(); else setEnSuspens({ id: d.id, classer });
+                  };
                   return (
                     <li key={d.id} className={st.ligne}>
                       <span className={st.libelle}>
                         {d.libelle === '' ? 'Sans libellé' : d.libelle}
                         <small>
                           {dateCourte(d.date)}
-                          {ressembleA === 'echeance' && ' · même montant qu’une échéance à payer'}
+                          {ressembleA === 'echeance' && ' · même montant qu’une échéance'}
                           {ressembleA === 'depense' && ' · même montant qu’une dépense non rapprochée'}
                         </small>
                       </span>
@@ -139,16 +147,24 @@ export function DetailDuMois({ m, onFermer }: { readonly m: Mois; readonly onFer
                             </button>
                           </span>
                         </div>
+                      ) : enSuspens?.id === d.id && echeance !== null ? (
+                        <AvertirEcheance
+                          echeance={echeance}
+                          classes={{ cadre: st.doublon, gestes: st.gestes, geste: st.geste }}
+                          onPointer={() => { setRefus(rapprocherMouvement(d.id, echeance.id)); setEnSuspens(null); }}
+                          onQuandMeme={() => { enSuspens.classer(); setEnSuspens(null); }}
+                          onAnnuler={() => setEnSuspens(null)}
+                        />
                       ) : (
                         <span className={st.gestes}>
                           <button type="button" className={st.geste}
                             aria-label={`C’est un versement à moi — ${precision}`}
-                            onClick={() => versementAMoi(d.id)}>
+                            onClick={() => saufEcheance(() => versementAMoi(d.id))}>
                             C’est un versement à moi
                           </button>
                           <button type="button" className={st.geste}
                             aria-label={`Mis de côté pour l’impôt — ${precision}`}
-                            onClick={() => marquerSansContrepartie(d.id, 'impot')}>
+                            onClick={() => saufEcheance(() => marquerSansContrepartie(d.id, 'impot'))}>
                             Mis de côté pour l’impôt
                           </button>
                         </span>

@@ -318,3 +318,55 @@ describe('mis de côté pour l’impôt', () => {
     expect(screen.queryByRole('button', { name: 'Mis de côté pour l’impôt' })).toBeNull();
   });
 });
+
+/**
+ * Un prélèvement classé « sans contrepartie » s'ajoute à l'échéance qui compte
+ * déjà : le relevé la propose, et avertit avant tout autre classement.
+ */
+describe('un débit du montant d’une échéance', () => {
+  const urssaf = (m: Partial<Faits['echeances'][number]> = {}): Faits['echeances'][number] => ({
+    id: 'ech-1', nature: 'urssaf', montant: euros(2_000), echeanceLe: dateISO('2026-07-31'),
+    payeeLe: null, montantPaye: null, periode: null, ...m
+  });
+  const ligne = (m: Partial<Faits['mouvementsBancaires'][number]> = {}): Faits['mouvementsBancaires'][number] => ({
+    id: 'mv-1', date: dateISO('2026-07-31'), libelle: 'PRLV DEMO', montant: euros(-2_000),
+    rapprocheAvec: null, sansContrepartie: null, ignoree: false, ...m
+  });
+  const mv = () => useFaits.getState().faits.mouvementsBancaires[0];
+
+  it('se pointe d’un clic, et le bouton dit qu’il la marque payée', async () => {
+    semer({ echeances: [urssaf()], mouvementsBancaires: [ligne()] });
+    render(<Releve />);
+    await userEvent.setup().click(screen.getByRole('button', { name: /Cotisations URSSAF, échéance du .* la marquer payée/ }));
+    expect(useFaits.getState().faits.echeances[0]?.payeeLe).toBe('2026-07-31');
+    expect(mv()?.rapprocheAvec).toBe('ech-1');
+  });
+
+  it.each(['Sans contrepartie', 'Rémunération que je me suis versée', 'Mis de côté pour l’impôt'])(
+    '« %s » avertit avant d’écrire', async (nom) => {
+      semer({ echeances: [urssaf()], mouvementsBancaires: [ligne()] });
+      render(<Releve />);
+      const u = userEvent.setup();
+      await u.click(screen.getByRole('button', { name: nom }));
+      expect(screen.getByRole('group', { name: 'Ce débit a le montant d’une échéance' })).toBeTruthy();
+      expect(mv()?.sansContrepartie).toBeNull();
+      await u.click(screen.getByRole('button', { name: 'C’est cette échéance' }));
+      expect(mv()).toMatchObject({ rapprocheAvec: 'ech-1', sansContrepartie: null });
+    }
+  );
+
+  it('laisse classer autrement quand on le confirme', async () => {
+    semer({ echeances: [urssaf()], mouvementsBancaires: [ligne()] });
+    render(<Releve />);
+    const u = userEvent.setup();
+    await u.click(screen.getByRole('button', { name: 'Sans contrepartie' }));
+    await u.click(screen.getByRole('button', { name: 'Non, autre chose' }));
+    expect(mv()?.sansContrepartie).toBe('autre');
+  });
+
+  it('signale la ligne déjà classée qui compte en double', () => {
+    semer({ echeances: [urssaf({ payeeLe: dateISO('2026-07-31') })], mouvementsBancaires: [ligne({ sansContrepartie: 'autre' })] });
+    render(<Releve />);
+    expect(screen.getByText(/Si c’est elle, elle compte deux/)).toBeTruthy();
+  });
+});

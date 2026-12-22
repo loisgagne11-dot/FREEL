@@ -1,11 +1,11 @@
 import type { DateISO, Euros, Mois } from '../domain/types';
 import { euros } from '../domain/types';
 import { joursEntre } from '../domain/dates';
-import type { MouvementBancaire } from '../domain/calculs/banque';
+import { type EcritureRapprochable, type MouvementBancaire, echeanceDuDebit } from '../domain/calculs/banque';
 import { estATraiter } from '../domain/calculs/banque.etat';
 import type { MouvementDuCompte } from '../domain/calculs/mouvementsCompte';
-import { estPayee } from '../domain/calculs/provisions';
 import type { Faits } from './schema';
+import { ecrituresRapprochables } from './selecteurs.rapprochement';
 
 /**
  * Le détail d'un mois de la carte « Rémunération : capacité et versé » (lot 70,
@@ -97,11 +97,13 @@ export function versementsDuMois(faits: Faits, m: Mois): readonly VersementCompt
 export interface DebitATrancher {
   readonly mouvement: MouvementBancaire;
   /**
-   * Le débit a exactement le montant d'une échéance pas encore payée ou d'une
-   * dépense pas encore rapprochée : il est plus probablement celle-là qu'un
-   * versement. Rien n'est décidé pour autant — il passe en dernier, c'est tout.
+   * Le débit a exactement le montant d'une échéance ou d'une dépense pas
+   * encore rapprochée : il est plus probablement celle-là qu'un versement.
+   * Rien n'est décidé pour autant — il passe en dernier.
    */
   readonly ressembleA: 'echeance' | 'depense' | null;
+  /** L'échéance en question : l'écran la propose avant de classer le débit autrement. */
+  readonly echeance: EcritureRapprochable | null;
 }
 
 const MEME_MONTANT = (a: number, b: number): boolean => Math.abs(Math.abs(a) - Math.abs(b)) < 0.005;
@@ -123,15 +125,19 @@ const MEME_MONTANT = (a: number, b: number): boolean => Math.abs(Math.abs(a) - M
  */
 export function debitsATrancherDuMois(faits: Faits, m: Mois): readonly DebitATrancher[] {
   const rattachees = new Set(faits.mouvementsBancaires.map((mv) => mv.rapprocheAvec).filter((id) => id !== null));
-  const echeances = faits.echeances.filter((e) => !estPayee(e)).map((e) => e.montant);
+  const ecritures = ecrituresRapprochables(faits);
   const depenses = faits.depenses.filter((d) => !rattachees.has(d.id)).map((d) => d.montantTtc);
   return faits.mouvementsBancaires
     .filter((mv) => mv.montant < 0 && mv.date.startsWith(m) && estATraiter(mv))
-    .map((mv): DebitATrancher => ({
-      mouvement: mv,
-      ressembleA: echeances.some((x) => MEME_MONTANT(x, mv.montant)) ? 'echeance'
-        : depenses.some((x) => MEME_MONTANT(x, mv.montant)) ? 'depense' : null
-    }))
+    .map((mv): DebitATrancher => {
+      const echeance = echeanceDuDebit(mv, ecritures);
+      return {
+        mouvement: mv,
+        echeance,
+        ressembleA: echeance !== null ? 'echeance'
+          : depenses.some((x) => MEME_MONTANT(x, mv.montant)) ? 'depense' : null
+      };
+    })
     .sort((a, b) => (Number(a.ressembleA !== null) - Number(b.ressembleA !== null))
       || (a.mouvement.date < b.mouvement.date ? -1 : a.mouvement.date > b.mouvement.date ? 1 : 0));
 }
