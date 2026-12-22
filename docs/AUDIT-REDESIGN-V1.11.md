@@ -2236,3 +2236,9 @@ Notes pour le prochain contrôleur : la scène `tvaFixee` (et `declarerRefus`) t
 | Achats › Rapprochement bancaire | Un prélèvement URSSAF, TVA, CFE ou impôt propose « Marquer payée » ou « Associer », plus « Créer la dépense » | — |
 | Analyse › Rémunération, détail d'un mois | « C'est un versement à moi » et « Mis de côté pour l'impôt » avertissent sur un débit du montant d'une échéance | — |
 | Trésorerie et Analyse › flux mois par mois | La phrase du mois dit « N débits à classer, X € » (lien vers le relevé) ; le détail les porte à part, hors des totaux. Aucune barre ajoutée | — (le segment « à classer » de la planche attend l'accord) |
+
+## 21/12 — Lot 82, à toi sur la facture reçue
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Pilote › À toi sur la facture reçue (nouvelle carte) | Sous « À faire » et « Te verser » : le chiffre, la facture, si le compte le couvre ; à droite la barre et l'équation. Plusieurs factures : le total, une ligne par facture qui s'ouvre. Aucune ce mois-ci : une phrase | `mouvements.html`, 3 ; écart voulu : toute la largeur en deux colonnes, la colonne du héros creusait 500 px de vide sous « À faire » |

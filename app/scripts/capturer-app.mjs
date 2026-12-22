@@ -265,6 +265,11 @@ const VUES = [
      la vue n'existe qu'au jeu d'essai (`--jeu=essai`, 15 décembre), elle se
      dit manquée sinon. */
   { hash: '#/pilote', nom: 'pilote-fin-d-annee', attendre: '#fin-d-annee' },
+  /* « À toi sur la facture reçue » (lot 82) : au 15 décembre du jeu d'essai,
+     aucune facture n'est encore reçue dans le mois et la carte est vide. La
+     scène remonte au 30 novembre de la planche `mouvements.html`. */
+  { hash: '#/pilote', nom: 'pilote-facture-recue', scene: 'factureRecue', attendre: '#facture-recue', hauteurAuTelephone: 2600 },
+  { hash: '#/pilote', nom: 'pilote-factures-recues', scene: 'facturesRecues', attendre: '#facture-recue', hauteurAuTelephone: 2600 },
   /* Le panneau s'ouvre par son adresse, comme l'action rapide et « + Nouveau »
      l'ouvrent : c'est le chemin que prend l'utilisateur, et il ne dépend pas de
      la présence d'une facture en retard dans la démo. Sans rechargement : le
@@ -571,10 +576,31 @@ const faitsPlateforme = () => ({
   entreprise: { ...JEU.entreprise, plateformeAgreee: { nom: 'Plateforme démo', depuis: '2026-05-20' } }
 });
 
+/** Le jeu d'essai tel qu'il était ce jour-là : rien d'émis, d'encaissé ni de débité après. */
+function essaiAu(jour) {
+  const jeu = JSON.parse(readFileSync(join(RACINE, 'app/src/test/jeu-d-essai.json'), 'utf8'));
+  const apres = (d) => typeof d === 'string' && d > jour;
+  return {
+    ...jeu,
+    recettes: jeu.recettes.filter((r) => !apres(r.emiseLe))
+      .map((r) => (apres(r.encaisseeLe) ? { ...r, encaisseeLe: null, modeReglement: null } : r)),
+    depenses: jeu.depenses.map((d) => (apres(d.payeeLe) ? { ...d, payeeLe: null } : d)),
+    echeances: jeu.echeances.map((e) => (apres(e.payeeLe) ? { ...e, payeeLe: null } : e)),
+    mouvementsBancaires: jeu.mouvementsBancaires.filter((m) => !apres(m.date))
+  };
+}
+
 const SCENES = {
   avoir: () => ({ faits: faitsAvoir(), maintenant: '2026-06-10T09:00:00Z' }),
   plateforme: () => ({ faits: faitsPlateforme(), maintenant: '2026-06-10T09:00:00Z' }),
   // Le 26 juin : la carte de clôture du Pilote s'affiche, sur juin.
+  factureRecue: () => ({ faits: essaiAu('2026-11-30'), maintenant: '2026-11-30T09:00:00Z' }),
+  facturesRecues: () => {
+    const faits = essaiAu('2026-11-30');
+    const recue = faits.recettes.find((r) => r.id === 'rec-2026-010');
+    const seconde = { ...recue, id: 'rec-seconde', numero: '2026-012', clientNom: 'Société Démo Direct', montant: 3000, tvaCollectee: 600, encaisseeLe: '2026-11-28' };
+    return { faits: { ...faits, recettes: [...faits.recettes, seconde] }, maintenant: '2026-11-30T09:00:00Z' };
+  },
   clotureDuMois: () => ({ faits: JEU, maintenant: '2026-06-26T09:00:00Z' }),
   comparateurChiffre: () => ({ faits: faitsComparateur(), maintenant: '2026-06-10T09:00:00Z' }),
   enCours: () => ({ faits: faitsEnCours(), maintenant: MAINTENANT_EN_COURS }),

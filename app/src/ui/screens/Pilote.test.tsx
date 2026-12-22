@@ -159,6 +159,7 @@ describe('la composition du Pilote', () => {
     expect(ordre.map((x) => x.replace(/\d+ à traiter/u, '').trim())).toEqual([
       'À faire',
       'Te verser, ce mois-ci',
+      'À toi sur la facture reçue',
       'Ton disponible, douze mois devant',
       'Cette semaine',
       'Ton année'

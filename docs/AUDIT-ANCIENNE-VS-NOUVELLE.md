@@ -1143,3 +1143,11 @@ Fonction nouvelle : l'ancienne application ne disait pas à un micro-BNC ce que 
 | Rapprocher un encaissement avec TVA | 🟢 corrigé | Le montant cherché était le hors-taxes : aucune facture avec TVA ne se retrouvait |
 | Rapprocher le remboursement d'un avoir | 🟢 nouveau | Il n'avait aucun candidat |
 | Rien de retiré | ✅ | Les cinq gestes du relevé restent |
+
+## 21/12 — Lot 82 : à toi sur la facture reçue
+
+| Fonction | État | Note |
+|---|---|---|
+| Ma part sur la facture reçue | 🟢 nouveau | Demandée par le propriétaire (décision 41) ; l'ancienne version ne la calculait pas |
+| Option du versement libératoire (Réglages) | ✅ | Même règle du 30 septembre que le comparateur ; rien ne change à l'écran |
+| Rien de retiré | ✅ | « Te verser, ce mois-ci » reste tel quel |
