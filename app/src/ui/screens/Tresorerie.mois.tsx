@@ -244,21 +244,24 @@ function Graphe({ mois, an, i: choisi, ouvert, securite, bas, suite, onChoisir }
   );
 }
 
-/** Les mêmes nombres pour qui n'a pas l'image. */
+/** Les mêmes nombres pour qui n'a pas l'image. Dans un `div` : un `<table>` ne se laisse pas
+    réduire à 1 px, et avec une police plus large il poussait la page à 408 px sur 390. */
 function Tableau({ mois, an }: { readonly mois: readonly (MoisDuCompte | null)[]; readonly an: number }) {
   return (
-    <table className={t.horsEcran}>
-      <caption>Ton compte à la fin de chaque mois de {an}</caption>
-      <thead><tr><th scope="col">Mois</th><th scope="col">Solde</th><th scope="col">À toi</th><th scope="col">Provisions</th></tr></thead>
-      <tbody>
-        {mois.map((m) => m !== null && (
-          <tr key={m.mois}>
-            <th scope="row">{moisSeul(m.mois)}{estPrevu(m) ? ', prévu' : ''}</th>
-            <td><Euro m={m.solde} /></td><td><Euro m={m.aToi} /></td><td><Euro m={provisionsDe(m)} /></td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <div className={t.horsEcran}>
+      <table>
+        <caption>Ton compte à la fin de chaque mois de {an}</caption>
+        <thead><tr><th scope="col">Mois</th><th scope="col">Solde</th><th scope="col">À toi</th><th scope="col">Provisions</th></tr></thead>
+        <tbody>
+          {mois.map((m) => m !== null && (
+            <tr key={m.mois}>
+              <th scope="row">{moisSeul(m.mois)}{estPrevu(m) ? ', prévu' : ''}</th>
+              <td><Euro m={m.solde} /></td><td><Euro m={m.aToi} /></td><td><Euro m={provisionsDe(m)} /></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
