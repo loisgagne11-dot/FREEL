@@ -38,6 +38,7 @@ import type { Faits } from './schema';
 import {
   caEncaisseAnnee, debutTvaEffectif, periodesUrssafEffectives, recettesEncaissees, regimeDe, regimeTvaAu, regimeTvaDeRecette, sousAcreLe, tvaDueNonPortee, vlAu
 } from './selecteurs';
+import { caDeReferenceCfe } from './selecteurs.cfe';
 import { dossierTvaDuTrimestre } from './selecteurs.dossierTva';
 import type { DossierTva } from '../domain/calculs/dossierTva';
 import {
@@ -773,16 +774,13 @@ function cfe(faits: Faits, depuis: Mois, jusquA: Mois, aujourdhui: DateISO): rea
           // texte relu ne le dit (lot 67, 8/12) — l'année de création est hors
           // CFE par la loi, pas par la déclaration. Reste ce qui est sourcé.
           detail: 'C’est elle qui établit ta base d’imposition (CGI 1477). L’année de création n’est pas '
-            + 'imposée ; la première année d’imposition, la base est réduite de moitié (CGI 1478 II).',
+            + 'imposée (CGI 1478 II).',
           declaration: etapeDatee(publie(d1447.date, 'CGI 1477 — avant le 1ᵉʳ janvier qui suit la création'),
             d1447.date.slice(0, 7) as Mois, aujourdhui, { faite: fait !== undefined, faiteLe: fait?.declareeLe ?? null })
         })
       });
     }
-    const reference = annee - 2;
-    const caReference = debut === null || Number(debut.slice(0, 4)) > reference
-      ? null
-      : caEncaisseAnnee(faits, reference);
+    const caReference = caDeReferenceCfe(faits, annee)?.ca ?? null;
     const regime = regimeCfe(debut, annee, caReference);
     if (cfeDue(regime)) {
       const p = paiementCfe(annee);
@@ -790,8 +788,8 @@ function cfe(faits: Faits, depuis: Mois, jusquA: Mois, aujourdhui: DateISO): rea
         cle: `cfe:${annee}`,
         obligation: obligationCfe(p, {
           libelle: `CFE ${annee}`,
-          detail: regime.type === 'base-reduite-moitie'
-            ? 'Première année d’imposition : la base est réduite de moitié, mais la CFE est due. '
+          detail: debut !== null && Number(debut.slice(0, 4)) === annee - 1
+            ? 'Première année d’imposition : l’exonération de l’année de création est finie. '
               + 'Sans montant saisi, ton disponible est surestimé.'
             : 'L’avis paraît en novembre sur ton espace professionnel. Sans montant saisi, ton '
               + 'disponible est surestimé.',

@@ -48,7 +48,7 @@ export { facturesSuivies };
 
 /**
  * Les années que le sélecteur d'année d'un écran peut proposer — voir
- * `ChoixAnnee`, qui le pose dans l'en-tête d'Argent et d'Outils.
+ * `PasAnnee`, qui le pose dans l'en-tête d'Argent et d'Outils.
  *
  * ─────────────────────────────────────────────────────────────────────────
  * UNE BORNE SE LIT DANS LES FAITS, ELLE NE S'INVENTE PAS
@@ -69,7 +69,7 @@ export { facturesSuivies };
  *
  * Un dossier vide ne propose que l'année courante : il n'y a rien à
  * comparer, et un menu à une seule entrée n'en est pas un — voir
- * `SelecteurAnnee`, qui se masque dans ce cas.
+ * `PasAnnee`, qui se masque dans ce cas.
  *
  * Vit ici, et non dans `selecteurs.ts` : cette fonction ne sert qu'au
  * sélecteur de l'écran Argent, chargé à la demande (voir l'en-tête du

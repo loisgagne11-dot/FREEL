@@ -79,7 +79,7 @@ export function PoidsDesFrais() {
                 : <>Le réel ne l’emporterait qu’<strong>au-delà de <Montant>{eur(equilibre)}</Montant></strong>.
                   <Info libelle="Pourquoi l’équilibre n’est pas à 34 %">Le réel change aussi tes cotisations&nbsp;: l’équilibre n’est donc pas à l’abattement de 34&nbsp;%.</Info></>}
         </p>
-        <a className={styles.lien} href="#/simulateurs">Comparer micro et réel →</a>
+        <a className={styles.lien} href="#/simulateurs/frais-reels">Comparer micro et réel →</a>
       </div>
     </section>
   );

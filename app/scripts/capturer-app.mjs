@@ -363,11 +363,14 @@ const VUES = [
     apres: 'text=Remplacer la pièce', photo: true, cadre: true, hauteur: 1500, hauteurAuTelephone: 1900 },
   { hash: '#/reglages/donnees', nom: 'reglages-donnees-pieces-sans-fait', pieces: true,
     attendre: 'text=Pièces que plus rien ne désigne' },
+  /* Lot 93 : un simulateur à la fois. La scène remplit le foyer et l'adresse de
+     valeurs factices ; sans elle, la démonstration ne montre que des
+     abstentions — c'est la première vue, et c'est voulu. */
   { hash: '#/simulateurs', nom: 'simulateurs', handoff: 'outils-impot' },
-  /* Lot 30 bis (ligne rapatriée du lot 43) : la démonstration est sous ACRE
-     et son foyer est vide — le comparateur ne montre que son abstention. La
-     scène retire l'ACRE et remplit le foyer de valeurs neutres. */
-  { hash: '#/simulateurs', nom: 'simulateurs-comparateur-chiffre', scene: 'comparateurChiffre' },
+  { hash: '#/simulateurs', nom: 'simulateurs-impot', scene: 'simulateurs' },
+  { hash: '#/simulateurs/liberatoire', nom: 'simulateurs-liberatoire', scene: 'simulateurs', ouvrir: ['Le calcul'] },
+  { hash: '#/simulateurs/frais-reels', nom: 'simulateurs-frais-reels', scene: 'simulateurs', ouvrir: ['Le calcul'] },
+  { hash: '#/simulateurs/cfe', nom: 'simulateurs-cfe', scene: 'simulateurs', attendre: 'text=Base × taux' },
   { hash: '#/reglages', nom: 'reglages-profil', handoff: 'config-profil' },
   /* Les autres sections des Réglages (lot 9), chacune appariée à sa capture
      du handoff. Chacune arrive à la demande : sans `attendre`, la photo
@@ -564,12 +567,10 @@ async function deposerPiecesFactices() {
 }
 
 /** Le comparateur chiffré : sans ACRE, un foyer d'une part, rien d'autre. */
-const faitsComparateur = () => ({
-  ...JEU,
-  entreprise: { ...JEU.entreprise, acre: false },
-  partsFiscales: 1, autresRevenusFoyer: 0, impositionCommune: false,
-  versementPerDeductible: 0, pensionsAlimentaires: 0, reductionsImpot: 0, creditsImpot: 0
-});
+function faitsSimulateurs() {
+  const essai = JSON.parse(readFileSync(join(RACINE, 'app/src/test/jeu-d-essai.json'), 'utf8'));
+  return { ...essai, entreprise: { ...essai.entreprise, codePostal: '75011', ville: 'Paris' } };
+}
 
 /**
  * L'avoir du lot 73 : la facture 2026-006, annulée le 9 juin. Il porte le
@@ -652,7 +653,7 @@ const SCENES = {
     };
   },
   virementImpot: () => ({ faits: essaiDuPilote(), maintenant: '2026-11-30T09:00:00Z' }),
-  comparateurChiffre: () => ({ faits: faitsComparateur(), maintenant: '2026-06-10T09:00:00Z' }),
+  simulateurs: () => ({ faits: faitsSimulateurs(), maintenant: '2026-11-30T09:00:00Z' }),
   enCours: () => ({ faits: faitsEnCours(), maintenant: MAINTENANT_EN_COURS }),
   declarer: () => ({ faits: faitsDeclarer(), maintenant: '2026-12-11T09:00:00Z' }),
   declarerRefus: () => ({ faits: faitsDeclarer({ refus: true }), maintenant: '2026-12-11T09:00:00Z' }),
