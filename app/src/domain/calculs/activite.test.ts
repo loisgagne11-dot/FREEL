@@ -3,9 +3,9 @@ import { dateISO, euros, mois } from '../types';
 import { joursEntre } from '../dates';
 import {
   type RecettePayee,
-  calendrierDuMois, chargeDuMois, congeEnConflit, congePris, decompterJours, delaisParClient, estWeekEnd,
+  calendrierDuMois, chargeDuMois, congeEnConflit, congePris, delaisParClient, estWeekEnd,
   joursDuMois, joursEquivalents, joursFeries,
-  paques, planDeCharge
+  paques, planDeCharge, repartirJours
 } from './activite';
 
 describe('date de Pâques', () => {
@@ -343,80 +343,55 @@ describe('demi-journées de congé', () => {
 });
 
 /**
- * UN MOT NE PEUT PAS DÉSIGNER DEUX NOMBRES.
- *
- * Le plan de charge du mois compte comme « jours ouvrables » les jours ni
- * week-end, ni fériés, ni posés en congé — c'est le dénominateur du taux
- * d'occupation. La vue semaine avait d'abord compté les jours ouvrés congés
- * COMPRIS, dans son propre composant.
- *
- * Les deux nombres portaient le même nom, sur le même écran : une semaine avec
- * deux jours de congé annonçait « 5 jours ouvrés » pendant que le mois n'en
- * comptait que 3 pour cette semaine-là. Deux vérités pour la même réalité —
- * exactement ce que la refonte existe pour supprimer.
- *
- * Les deux sont pourtant justes, pour deux questions différentes. D'où deux
- * noms, et une seule fonction qui les rend tous les deux.
+ * Le dénominateur suit la QUOTITÉ du congé. Il retirait la journée entière :
+ * le 24 décembre, travaillé le matin et en congé l'après-midi, comptait au
+ * numérateur et disparaissait du dénominateur — 86 % au lieu de 84.
  */
-describe('décompte des jours d’une période', () => {
-  const jour = (o: Partial<{ ferie: boolean; weekEnd: boolean; conge: number }> = {}) =>
-    ({ ferie: false, weekEnd: false, conge: 0, ...o });
+describe('occupation et demi-journée de congé', () => {
+  it('une demi-journée de congé ne retire qu’une demi-journée du dénominateur', () => {
+    const sans = planDeCharge(mois('2026-12'), [], 0);
+    const avec = planDeCharge(mois('2026-12'), [
+      demi('2026-12-24'), jour('2026-12-28'), jour('2026-12-29'), jour('2026-12-31')
+    ], 15.5);
+    expect(sans.joursOuvrables).toBe(22);
+    expect(avec.joursOuvrables).toBe(18.5);
+    expect(Math.round((avec.occupation ?? 0) * 100)).toBe(84);
+  });
+});
 
-  it('compte les jours ouvrés congés compris', () => {
-    const d = decompterJours([jour(), jour(), jour({ conge: 1 })]);
-    expect(d.ouvres).toBe(3);
+describe('où passent les jours d’une période', () => {
+  const auj = dateISO('2026-12-15');
+  const j = (date: string, o: Partial<{ ferie: boolean; weekEnd: boolean; conge: number; retenu: number }> = {}) =>
+    ({ date: dateISO(date), ferie: false, weekEnd: false, conge: 0, retenu: 0, ...o });
+
+  it('sépare ce qui est fait, aujourd’hui compris, de ce qui vient', () => {
+    const r = repartirJours([
+      j('2026-12-14', { retenu: 1 }), j('2026-12-15', { retenu: 0.5 }), j('2026-12-16', { retenu: 1 })
+    ], auj);
+    expect(r).toEqual({ ouvres: 3, faits: 1.5, aVenir: 1, conges: 0, libres: 0.5, enTrop: 0 });
   });
 
-  it('compte à part ceux qui sont posés en congé', () => {
-    const d = decompterJours([jour(), jour({ conge: 1 }), jour({ conge: 0.5 })]);
-    expect(d.enConge).toBe(2);
+  it('compte à part ce qu’un jour porte au-delà d’une journée', () => {
+    const r = repartirJours([j('2026-12-07', { retenu: 2 }), j('2026-12-08')], auj);
+    expect(r).toEqual({ ouvres: 2, faits: 1, aVenir: 0, conges: 0, libres: 1, enTrop: 1 });
   });
 
-  /**
-   * LE NOMBRE QUI SERT DE DÉNOMINATEUR. Retirer les congés est juste ici :
-   * sinon partir en vacances ferait chuter un taux d'occupation qui ne
-   * mesurerait plus rien.
-   */
-  it('rend les travaillables, congés retirés', () => {
-    const d = decompterJours([jour(), jour(), jour({ conge: 1 })]);
-    expect(d.travaillables).toBe(2);
+  it('un samedi travaillé est fait, un férié n’est ni ouvré ni libre', () => {
+    const r = repartirJours([
+      j('2026-12-12', { weekEnd: true, retenu: 1 }), j('2026-12-25', { ferie: true }), j('2026-12-24', { retenu: 0.5, conge: 0.5 })
+    ], auj);
+    expect(r).toEqual({ ouvres: 1, faits: 1, aVenir: 0.5, conges: 0.5, libres: 0, enTrop: 0 });
   });
 
-  it('écarte week-ends et fériés des trois comptes', () => {
-    const d = decompterJours([
-      jour(), jour({ weekEnd: true }), jour({ ferie: true }), jour({ conge: 1 })
-    ]);
-    expect(d).toEqual({ ouvres: 2, enConge: 1, travaillables: 1 });
-  });
-
-  /**
-   * Une demi-journée de congé occupe le jour : il n'est plus travaillable en
-   * entier. Le compter comme travaillable gonflerait le dénominateur.
-   */
-  it('tient une demi-journée pour un jour en congé', () => {
-    const d = decompterJours([jour({ conge: 0.5 })]);
-    expect(d).toEqual({ ouvres: 1, enConge: 1, travaillables: 0 });
-  });
-
-  /**
-   * LA COHÉRENCE AVEC LE MOIS, qui est la raison d'être de cette fonction.
-   * `travaillables` doit valoir ce que `planDeCharge` appelle `joursOuvrables`
-   * — sans quoi on aurait recréé la divergence qu'on vient de supprimer.
-   */
-  it('donne le même nombre que le plan de charge du mois', () => {
+  it('ouvrés moins congés donne le dénominateur du plan de charge', () => {
     const m = mois('2026-07');
-    const conges = [
-      { date: dateISO('2026-07-06'), quotite: 1 },
-      { date: dateISO('2026-07-07'), quotite: 1 }
-    ];
-    const plan = planDeCharge(m, conges, 0);
-    const jours = calendrierDuMois(m, conges).map((j) => ({
-      ferie: j.nature === 'ferie',
-      weekEnd: j.nature === 'week_end',
-      conge: j.nature === 'conge' ? 1 : 0
-    }));
-
-    expect(decompterJours(jours).travaillables).toBe(plan.joursOuvrables);
+    const conges = [jour('2026-07-06'), demi('2026-07-07')];
+    const poses = new Map(conges.map((c) => [c.date as string, c.quotite]));
+    const r = repartirJours(calendrierDuMois(m, conges).map((x) => ({
+      date: x.date, ferie: x.nature === 'ferie', weekEnd: x.nature === 'week_end',
+      conge: poses.get(x.date) ?? 0, retenu: 0
+    })), auj);
+    expect(r.ouvres - r.conges).toBe(planDeCharge(m, conges, 0).joursOuvrables);
   });
 });
 

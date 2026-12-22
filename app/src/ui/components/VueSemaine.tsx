@@ -1,401 +1,180 @@
-import type { CreneauDuJour, JourDeLaSemaine, PlanningSemaine } from '../../state/selecteurs.activite';
-import { nombreATrancher } from './aTrancher';
-import type { Creneau, Lieu } from '../../domain/calculs/planning';
 import type { DateISO } from '../../domain/types';
-import { dateCourte } from '../format';
-import { decompterJours } from '../../domain/calculs/activite';
-import { ConfirmationSurPlace } from './ConfirmationSurPlace';
-import { feriesDeLaPeriode, nommerLeFerie } from './planning.ferie';
+import type { JourDeLaSemaine, PlanningPeriode } from '../../state/selecteurs.activite';
+import { formaterJours } from '../format';
+import {
+  type Lecture, type Moitie, NOM_LIEU, TEINTE_NEUTRE, etatDuJour, jourEnToutesLettres, memesMoities, moities
+} from './planning.lecture';
 import styles from './VueSemaine.module.css';
 
-const JOURS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+const JOURS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
+const JOUR_ET_MOIS = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 
-/** Les deux moitiés, telles que le dessin les nomme au-dessus de chaque case. */
-const NOM_CRENEAU: Readonly<Record<Creneau, string>> = {
-  matin: 'MATIN',
-  apresMidi: 'APRÈS-M.'
-};
-
-/** Le lieu, en toutes lettres. Le pictogramme seul ne se lit pas. */
-const NOM_LIEU: Readonly<Record<Lieu, string>> = {
-  teletravail: 'télétravail',
-  sur_site: 'sur site'
-};
-
-/**
- * La vue semaine du planning.
- *
- * ─────────────────────────────────────────────────────────────────────────
- * LA SEMAINE EST LA MAILLE DE LA CORRECTION
- * ─────────────────────────────────────────────────────────────────────────
- *
- * Le rythme remplit le mois d'un coup ; ce qu'on corrige, on le corrige à la
- * semaine, parce que c'est l'horizon dont on se souvient. Une grille de
- * trente-et-un jours oblige à retrouver le bon — et une correction qu'on
- * renonce à faire est un CRA faux.
- *
- * ─────────────────────────────────────────────────────────────────────────
- * LA JOURNÉE SE LIT PAR CRÉNEAU, ET NON PAR CLIENT
- * ─────────────────────────────────────────────────────────────────────────
- *
- * La version précédente empilait une paire de cases par client opérationnel.
- * C'était la seule forme possible tant que la position d'une demi-journée
- * n'existait pas : deux clients le même jour donnaient deux paires, sans qu'on
- * puisse dire lequel occupait la matinée.
- *
- * Le dessin range dans l'autre sens — une ligne MATIN, une ligne APRÈS-MIDI,
- * et le client À L'INTÉRIEUR — et c'est la question qu'on se pose vraiment en
- * regardant sa semaine : « où j'étais mercredi matin ». Depuis le schéma 14, la
- * donnée permet d'y répondre.
- *
- * Un créneau peut porter DEUX occupants : deux rythmes qui prévoient tous deux
- * le lundi matin. Le dessin ne montre jamais le cas parce que son jeu d'exemple
- * ne l'a pas ; n'en afficher qu'un ferait disparaître du travail déclaré, en
- * silence, pendant que le CRA continuerait de le compter.
- *
- * ─────────────────────────────────────────────────────────────────────────
- * LE LIEU NE S'AFFICHE QUE S'IL EST SU
- * ─────────────────────────────────────────────────────────────────────────
- *
- * Un créneau `reparti` — déduit de la seule quotité, sans position saisie —
- * n'a pas de lieu, et on n'en dessine pas. Poser « télétravail » par défaut
- * remplirait le plan de charge de journées à domicile que personne n'a
- * déclarées, indiscernables des vraies.
- */
-export function VueSemaine(
-  { planning, aujourdhui, onBasculer, onRevenirAuRythme, apercu = null, aTrancher = null }: {
-    readonly planning: PlanningSemaine;
-    readonly aujourdhui: DateISO;
-    /** Bascule UN créneau d'une ligne. Ligne vide : on demande à qui l'affecter. */
-    readonly onBasculer: (
-      date: DateISO, missionId: string, entiteId: string, creneau: Creneau
-    ) => void;
-    /** Efface les corrections de la semaine : les journées redeviennent le rythme. */
-    readonly onRevenirAuRythme: () => void;
-    /** Les moitiés que le pinceau s'apprête à poser — voir `VueMois`. */
-    readonly apercu?: ReadonlySet<string> | null;
-    /** Les jours posés en congé ET travaillés (décision 35) : cerclés d'ambre. */
-    readonly aTrancher?: ReadonlySet<string> | null;
-  }
-) {
-  // Le bouton n'apparaît que s'il y a quelque chose à défaire. Un bouton
-  // toujours là qui ne fait rien apprend à ne plus le regarder.
-  const joursCorriges = planning.jours.filter((j) => j.parMission.some((l) => l.ajuste)).length;
-  const corrigee = joursCorriges > 0;
-
-  /**
-   * Le décompte de la semaine affichée, calculé par le DOMAINE.
-   *
-   * Le calcul ne vit PAS ici. Une première version le faisait dans ce
-   * composant, et comptait les congés parmi les ouvrés là où le plan de charge
-   * du mois les en retire : même mot, deux nombres, même écran. Les deux
-   * réponses étaient justes pour deux questions différentes — d'où deux noms,
-   * et une seule fonction qui les rend tous les deux.
-   */
-  const decompte = decompterJours(planning.jours);
-
-  /** Les clients présents cette semaine, pour la légende. Un seul par teinte. */
-  const presents = new Map<string, { readonly nom: string; readonly couleur: string }>();
-  for (const jour of planning.jours) {
-    for (const ligne of jour.parMission) {
-      if (ligne.retenu > 0 && !presents.has(ligne.entiteId)) {
-        presents.set(ligne.entiteId, { nom: ligne.nom, couleur: ligne.couleur });
-      }
-    }
-  }
-
-  return (
-    <>
-      {/*
-        * La ligne de lecture du dessin : ce que la grille montre, puis le
-        * compte. « matin / après-midi » y est une CONVENTION d'affichage pour
-        * toute journée dont la position n'a pas été saisie — l'écrire ici est
-        * la seule façon de ne pas laisser croire à un fait.
-        */}
-      <p className={styles.resumeSemaine}>
-        <span className={styles.conventions}>matin&nbsp;/&nbsp;après-midi · client · lieu</span>
-        {' · '}
-        <strong>
-          {/* « j », comme le dessin, et non « jour(s) » : voir la même
-              abréviation dans VueMois. */}
-          {decompte.ouvres} j ouvré{decompte.ouvres > 1 ? 's' : ''}
-          {decompte.enConge > 0 && `, dont ${decompte.enConge} de congé`}
-          {nombreATrancher(planning.jours, aTrancher) > 0 && ` · ${nombreATrancher(planning.jours, aTrancher)} à trancher`}
-        </strong>
-      </p>
-
-      {/* Un week-end sans travail se resserre (lot 76, audit du 19/12) : deux
-          colonnes sur sept pour dire « libre » prenaient au lundi-vendredi la
-          place des noms. Une astreinte le rouvre à pleine largeur. */}
-      <div className={`${styles.semaine} ${weekEndLibre(planning.jours) ? styles.weekEndResserre : ''}`}>
-        {planning.jours.map((jour, index) => {
-          const numero = Number(jour.date.slice(8, 10));
-          const estAujourdhui = jour.date === aujourdhui;
-
-          return (
-            <div
-              key={jour.date}
-              className={[
-                styles.colonne,
-                estAujourdhui ? styles.colonneDuJour : '',
-                jour.ferie ? styles.colonneFerie : '',
-                aTrancher?.has(jour.date) === true ? styles.aTrancher : ''
-              ].filter((c) => c !== '').join(' ')}
-              {...(jour.nomDuFerie !== null ? { title: jour.nomDuFerie.nom } : {})}
-            >
-              {aTrancher?.has(jour.date) === true && <span className={styles.pastilleTrancher} aria-hidden="true">!</span>}
-              <div className={styles.enteteJour}>
-                <span aria-hidden="true">{JOURS[index]} {numero}</span>
-                <span className={styles.invisible}>{dateCourte(jour.date)}</span>
-                {/* Sous la date, comme on l'écrit sur un agenda. Une colonne de
-                    téléphone ne tient pas « Assomption » : elle dit « férié »,
-                    et la légende donne le nom — voir `VueMois`. */}
-                {jour.nomDuFerie !== null && (
-                  <span className={styles.nomFerie} aria-hidden="true">
-                    <span className={styles.ferieLarge}>{jour.nomDuFerie.court}</span>
-                    <span className={styles.ferieEtroit}>férié</span>
-                  </span>
-                )}
-              </div>
-
-              {jour.creneaux.map((creneau) => (
-                <CaseDeCreneau
-                  key={creneau.creneau}
-                  jour={jour}
-                  creneau={creneau}
-                  onBasculer={onBasculer}
-                  vise={apercu?.has(`${jour.date}|${creneau.creneau}`) === true}
-                />
-              ))}
-            </div>
-          );
-        })}
-      </div>
-
-      <ul className={styles.legende}>
-        {[...presents.values()].map((c) => (
-          <li key={c.nom} className={styles.legendeEntree}>
-            <span
-              className={styles.pastille}
-              {...(c.couleur !== '' ? { style: { background: c.couleur } } : {})}
-              aria-hidden="true"
-            />
-            {c.nom}
-          </li>
-        ))}
-        <li className={styles.legendeEntree}>
-          <span className={`${styles.pastille} ${styles.pastilleConge}`} aria-hidden="true" />
-          Congé
-        </li>
-        {feriesDeLaPeriode(planning.jours).map((f) => (
-          <li key={f.date} className={styles.legendeEntree}>
-            <span className={`${styles.pastille} ${styles.pastilleFerie}`} aria-hidden="true" />
-            {f.jour}&nbsp;: {f.nom}
-          </li>
-        ))}
-        {/* Ici le pictogramme est MUET : son nom est écrit juste à côté, et
-            `MarqueLieu` le répéterait hors écran — un lecteur d'écran
-            entendrait « télétravail télétravail ». */}
-        <li className={styles.legendeEntree}>
-          <span className={styles.lieu} aria-hidden="true">⌂</span>télétravail
-        </li>
-        <li className={styles.legendeEntree}>
-          <span className={styles.lieu} aria-hidden="true">▤</span>sur site
-        </li>
-      </ul>
-
-      {/* « Au planning », comme le repère du mois (lot 75) : la semaine en
-          cours porte aussi ses jours à venir — « travaillé » le mercredi
-          comptait jeudi et vendredi. */}
-      <p className={styles.total}>
-        <span>Au planning cette semaine</span>
-        <strong>{formater(planning.totalRetenu)} j</strong>
-      </p>
-
-      {/* Les corrections d'une semaine — une demi-journée de plus, un jour
-          passé chez un autre client — sont des faits saisis un par un.
-          « Revenir au rythme » les retire toutes d'un geste : confirmé, et
-          compté, pour qu'on sache ce qui part. */}
-      {corrigee && (
-        <ConfirmationSurPlace
-          libelle="Revenir au rythme sur cette semaine"
-          classeDeclencheur={styles.revenir}
-          consequence={(
-            <>
-              Les corrections de {joursCorriges === 1 ? 'la journée corrigée' : `${joursCorriges} journées`}
-              {' '}de cette semaine seront retirées&nbsp;: {joursCorriges === 1 ? 'elle reprend' : 'elles reprennent'}
-              {' '}le rythme de {joursCorriges === 1 ? 'sa' : 'leur'} mission.
-            </>
-          )}
-          libelleConfirmer="Revenir au rythme"
-          libelleGarder="Garder les corrections"
-          onConfirmer={onRevenirAuRythme}
-        />
-      )}
-    </>
-  );
+interface Proprietes {
+  readonly planning: PlanningPeriode;
+  readonly aujourdhui: DateISO;
+  readonly lecture: Lecture;
+  /** Les jours choisis, ou que le geste en cours va choisir. */
+  readonly choisis: ReadonlySet<string>;
+  /** Les jours posés en congé ET travaillés (décision 35). */
+  readonly aTrancher: ReadonlySet<string>;
 }
 
 /**
- * Une case : une moitié de journée.
+ * La semaine : la même lecture que le mois, avec la place d'écrire.
  *
- * Elle reste un BOUTON même vide. C'est là qu'on déclare une demi-journée que
- * le rythme ne prévoyait pas — un rendu un samedi, une astreinte un férié — et
- * l'ancienne application le permettait déjà.
+ * Une journée d'un seul tenant est UN bloc ; une journée partagée se coupe en
+ * deux, le matin au-dessus. La vue d'avant dessinait toujours deux cases, et
+ * répétait le client, la mission et le lieu de chaque journée entière — sept
+ * jours sur dix.
  */
-function CaseDeCreneau(
-  { jour, creneau, onBasculer, vise }: {
-    readonly jour: JourDeLaSemaine;
-    readonly creneau: CreneauDuJour;
-    readonly onBasculer: (
-      date: DateISO, missionId: string, entiteId: string, creneau: Creneau
-    ) => void;
-    /** Le pinceau va la poser. */
-    readonly vise: boolean;
+export function VueSemaine({ etroit, ...p }: Proprietes & { readonly etroit: boolean }) {
+  return etroit ? <Liste {...p} /> : <Colonnes {...p} />;
+}
+
+/** Le week-end sans travail ni congé : il se resserre. */
+const repos = (j: JourDeLaSemaine): boolean => j.weekEnd && j.retenu === 0 && j.conge === 0;
+
+const classes = (...c: readonly (string | false | undefined)[]): string => c.filter(Boolean).join(' ');
+
+function Colonnes({ planning, aujourdhui, lecture, choisis, aTrancher }: Proprietes) {
+  return (
+    <div
+      className={styles.grille} role="group" aria-label="Planning de la semaine"
+      style={{ gridTemplateColumns: `78px ${planning.jours.map((j) => (repos(j) ? '72px' : 'minmax(0, 1fr)')).join(' ')}` }}
+    >
+      <div className={styles.moments} aria-hidden="true"><span>Matin</span><span>Après-midi</span></div>
+      {planning.jours.map((jour, i) => {
+        const deux = moities(jour, lecture);
+        const unBloc = memesMoities(deux);
+        const auj = jour.date === aujourdhui;
+        return (
+          <div key={jour.date} className={styles.colonne}>
+            <p className={classes(styles.entete, auj && styles.enteteDuJour)} aria-hidden="true">
+              {repos(jour) ? `${(JOURS[i] ?? '').slice(0, 3)}.` : JOURS[i]}
+              <small>{auj ? 'aujourd’hui' : JOUR_ET_MOIS.format(new Date(`${jour.date}T00:00:00Z`))}</small>
+            </p>
+            {(unBloc ? [deux[0]] : deux).map((m) => (
+              <Bloc
+                key={m.creneau} jour={jour} moitie={m} entier={unBloc} lecture={lecture} aujourdhui={aujourdhui}
+                choisi={choisis.has(jour.date)} aTrancher={aTrancher.has(jour.date)}
+              />
+            ))}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function Bloc(
+  { jour, moitie, entier, lecture, aujourdhui, choisi, aTrancher }: {
+    readonly jour: JourDeLaSemaine; readonly moitie: Moitie; readonly entier: boolean;
+    readonly lecture: Lecture; readonly aujourdhui: DateISO; readonly choisi: boolean; readonly aTrancher: boolean;
   }
 ) {
-  const [premier] = creneau.occupants;
-  const occupe = premier !== undefined;
-  // Le congé ne se dessine que sur une moitié LIBRE : une demi-journée de congé
-  // le matin laisse l'après-midi travaillé, et hachurer les deux dirait le
-  // contraire de ce que le CRA compte.
-  const enConge = !occupe && jour.conge > 0;
-  const libre = !occupe && !enConge;
-
-  const classes = [
-    styles.creneau,
-    occupe ? styles.travaille : '',
-    occupe && premier.ajuste ? styles.ajuste : '',
-    enConge ? styles.conge : '',
-    jour.ferie ? styles.ferie : '',
-    jour.weekEnd ? styles.weekEnd : '',
-    vise ? styles.vise : ''
-  ].filter((c) => c !== '').join(' ');
-
-  // Le fond de la bande, pas seulement sa bordure. Depuis que la bande est
-  // pleine largeur (correction d'ergonomie ci-dessous), c'est elle qui porte
-  // « couleur = client » — `fondBande` répond `undefined` si personne n'a de
-  // teinte choisie, et le vert par défaut de `.travaille` reprend la main.
-  const fond = occupe ? fondBande(creneau.occupants) : undefined;
-
+  const [premier] = moitie.occupants;
+  const fait = jour.date <= aujourdhui;
+  const teinte = lecture.teintes.get(premier?.cle ?? '') ?? TEINTE_NEUTRE;
+  const moment = entier ? '' : moitie.creneau === 'matin' ? ', matin' : ', après-midi';
   return (
     <button
       type="button"
-      className={classes}
-      // Ce que le pinceau lit pour savoir quelle moitié est sous le pointeur.
+      className={classes(
+        styles.bloc, entier && styles.entier, choisi && styles.choisi,
+        premier === undefined && (moitie.conge ? styles.conge : jour.weekEnd || jour.ferie ? styles.chome : styles.libre)
+      )}
+      {...(premier !== undefined
+        ? { style: fait ? teinte.plein : { ...teinte.clair, boxShadow: choisi ? undefined : teinte.prevu.boxShadow } }
+        : {})}
       data-date={jour.date}
-      data-creneau={creneau.creneau}
-      {...(fond !== undefined ? { style: { background: fond } } : {})}
-      onClick={() => onBasculer(
-        jour.date,
-        premier?.missionId ?? '',
-        premier?.entiteId ?? '',
-        creneau.creneau
-      )}
+      data-portee={entier ? 'journee' : moitie.creneau}
+      aria-pressed={choisi}
+      aria-label={`${jourEnToutesLettres(jour.date)}${moment}, ${etatDuJour(jour, lecture, aujourdhui, entier ? null : moitie.creneau)}${aTrancher ? ', à trancher' : ''}`}
     >
-      <span className={styles.invisible}>
-        {dateCourte(jour.date)}, {creneau.creneau === 'matin' ? 'matin' : 'après-midi'},{' '}
-        {etatDuCreneau(jour, creneau)}
-      </span>
-
-      <span className={styles.enteteCreneau} aria-hidden="true">
-        <span className={styles.etiquetteCreneau}>{NOM_CRENEAU[creneau.creneau]}</span>
-        {/* Le lieu vient du créneau SAISI. Sur un créneau réparti, il n'y en a
-            pas : le sélecteur rend `null`, et rien ne se dessine. */}
-        {premier?.sur === 'saisi' && premier.lieu !== null && <MarqueLieu lieu={premier.lieu} />}
-      </span>
-
-      {occupe && (
-        <span aria-hidden="true">
-          {creneau.occupants.map((o) => (
-            <span key={o.entiteId} className={styles.occupant}>
-              <span
-                className={styles.nomClient}
-                {...(o.couleur !== '' ? { style: { color: o.couleur } } : {})}
-              >
-                {o.nom}
-              </span>
-              {o.description !== '' && (
-                <span className={styles.descriptionMission}>{o.description}</span>
-              )}
-            </span>
-          ))}
+      {moitie.occupants.map((o) => (
+        <span key={o.cle} className={styles.occupant}>
+          <b>{o.nom}</b>
+          {o.description !== '' && <small>{o.description}</small>}
         </span>
-      )}
-
-      {enConge && <span className={styles.motCase} aria-hidden="true">Congé</span>}
-      {/* Un férié n'est pas « libre » : c'est un jour chômé, et l'en-tête de
-          la colonne le nomme déjà. Les deux mots ensemble se contrediraient. */}
-      {libre && !jour.ferie && <span className={styles.motLibre} aria-hidden="true">libre</span>}
+      ))}
+      {jour.nomDuFerie !== null && <span className={premier === undefined ? undefined : styles.pied}>{jour.nomDuFerie.nom}</span>}
+      {premier === undefined
+        ? moitie.conge ? 'Congé' : jour.ferie || jour.weekEnd ? null : 'Libre'
+        : (
+          <span className={styles.pied}>
+            {aTrancher ? 'À trancher'
+              : jour.retenu > 1.01 ? `${formaterJours(jour.retenu)} j posés`
+                : premier.lieu !== null ? majuscule(NOM_LIEU[premier.lieu])
+                  : fait ? 'Lieu à préciser' : 'Prévu'}
+          </span>
+        )}
     </button>
   );
 }
 
-/**
- * Le fond d'une bande : la teinte du ou des clients qui l'occupent.
- *
- * Une bande à DEUX occupants — deux rythmes qui prévoient tous deux le lundi
- * matin — n'a pas une seule couleur qui les représente. La version d'avant ne
- * peignait que celle du premier, en bordure : la bordure désignait un client,
- * le contenu en désignait deux. On partage la bande en autant de tranches que
- * d'occupants plutôt que d'en retenir un au hasard — c'est un choix parmi
- * d'autres (une bordure neutre en aurait été un autre), mais celui-ci garde le
- * repère de couleur que le reste de l'écran promet.
- *
- * DOSAGE À 20 % : le même que dans VueMois, pour la même raison — c'est celui
- * du dessin (`rgba(couleur,.2)`), et il tient quelle que soit la vivacité de
- * la teinte saisie. Voir le commentaire de `fondBande` dans VueMois.tsx.
- */
-function fondBande(occupants: readonly { readonly couleur: string }[]): string | undefined {
-  const couleurs = occupants.map((o) => o.couleur).filter((c) => c !== '');
-  if (couleurs.length === 0) return undefined;
-  const part = 100 / couleurs.length;
-  const tranches = couleurs
-    .map((c, i) => `color-mix(in srgb, ${c} 20%, var(--panel)) ${i * part}% ${(i + 1) * part}%`)
-    .join(', ');
-  // À la verticale : les occupants s'empilent dans la bande dans le même
-  // ordre, et chaque tranche de couleur tombe derrière celui qu'elle désigne.
-  return `linear-gradient(180deg, ${tranches})`;
-}
-
-/** Le pictogramme du lieu, avec son nom pour qui ne le voit pas. */
-function MarqueLieu({ lieu }: { readonly lieu: Lieu }) {
+/** Au téléphone : une ligne par jour, ce qu'on y fait à droite de sa date. */
+function Liste({ planning, aujourdhui, lecture, choisis, aTrancher }: Proprietes) {
+  /* Un week-end libre tient sur une ligne : deux lignes vides en bas de la
+     semaine repoussaient les chiffres du mois hors de l'écran. */
+  const [enSemaine, libres] = [planning.jours.filter((j) => !repos(j)), planning.jours.filter(repos)];
+  const bouton = (jour: JourDeLaSemaine) => ({
+    type: 'button' as const, 'data-date': jour.date, 'data-portee': 'journee', 'aria-pressed': choisis.has(jour.date),
+    'aria-label': `${jourEnToutesLettres(jour.date)}, ${etatDuJour(jour, lecture, aujourdhui)}${aTrancher.has(jour.date) ? ', à trancher' : ''}`
+  });
+  const nom = (j: JourDeLaSemaine): string => (JOURS[planning.jours.indexOf(j)] ?? '').slice(0, 3);
   return (
-    <span className={styles.lieu} title={NOM_LIEU[lieu]}>
-      <span aria-hidden="true">{lieu === 'teletravail' ? '⌂' : '▤'}</span>
-      <span className={styles.invisible}>{NOM_LIEU[lieu]}</span>
-    </span>
+    <div className={styles.liste} role="group" aria-label="Planning de la semaine">
+      {enSemaine.map((jour) => {
+        const deux = moities(jour, lecture);
+        const parts = memesMoities(deux) ? [deux[0]] : deux;
+        const fait = jour.date <= aujourdhui;
+        return (
+          <button key={jour.date} {...bouton(jour)} className={classes(styles.ligne, choisis.has(jour.date) && styles.choisi)}>
+            <span className={classes(styles.date, jour.date === aujourdhui && styles.enteteDuJour)}>
+              {nom(jour)}<small>{Number(jour.date.slice(8, 10))}</small>
+            </span>
+            <span className={styles.contenu}>
+              {jour.nomDuFerie !== null && <span className={styles.mot}>{jour.nomDuFerie.nom}</span>}
+              {parts.flatMap((m) => {
+                const quand = parts.length === 1 ? '' : m.creneau === 'matin' ? 'matin, ' : 'après-midi, ';
+                if (m.occupants.length === 0) {
+                  const mot = m.conge ? 'Congé' : jour.ferie || jour.weekEnd ? '' : 'Libre';
+                  return mot === '' ? [] : [<span key={m.creneau} className={styles.mot}>{quand === '' ? mot : `${majuscule(quand)}${mot.toLowerCase()}`}</span>];
+                }
+                return m.occupants.map((o) => {
+                  const teinte = lecture.teintes.get(o.cle) ?? TEINTE_NEUTRE;
+                  return (
+                    <span key={`${m.creneau}${o.cle}`} className={styles.part}>
+                      <i style={fait ? { background: teinte.plein.background } : teinte.prevu} aria-hidden="true" />
+                      <span>
+                        <b>{o.nom}</b>
+                        <small className={fait && o.lieu === null ? styles.aPreciser : undefined}>
+                          {quand}{o.lieu !== null ? NOM_LIEU[o.lieu] : fait ? 'lieu à préciser' : 'prévu'}
+                        </small>
+                      </span>
+                    </span>
+                  );
+                });
+              })}
+              {aTrancher.has(jour.date) && <small className={styles.aPreciser}>à trancher</small>}
+            </span>
+            {jour.retenu > 0 && (
+              <strong className={jour.retenu > 1.01 ? styles.enTrop : undefined}>{formaterJours(jour.retenu)}&nbsp;j</strong>
+            )}
+          </button>
+        );
+      })}
+      {libres.length > 0 && (
+        <div className={styles.reposLigne}>
+          {libres.map((jour) => (
+            <button key={jour.date} {...bouton(jour)} className={classes(styles.repos, choisis.has(jour.date) && styles.choisi)}>
+              {nom(jour)} {Number(jour.date.slice(8, 10))}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 
-/**
- * L'état d'un créneau, en toutes lettres, pour les lecteurs d'écran.
- *
- * Il nomme le client : un lecteur d'écran qui entendrait « travaillé » sur
- * quatorze cases n'aurait aucun moyen de reconstituer la semaine que l'œil lit
- * d'un coup.
- */
-function etatDuCreneau(jour: JourDeLaSemaine, creneau: CreneauDuJour): string {
-  const noms = creneau.occupants
-    .map((o) => (o.description !== '' ? `${o.nom}, ${o.description}` : o.nom))
-    .join(' et ');
-  const ferie = nommerLeFerie(jour);
-  if (noms !== '') {
-    const ajuste = creneau.occupants.some((o) => o.ajuste) ? ', ajusté' : '';
-    // Une astreinte un férié se dit avec le férié : voir `VueMois`.
-    return `${noms}${ajuste}${ferie === null ? '' : `, ${ferie}`}`;
-  }
-  if (ferie !== null) return ferie;
-  if (jour.conge > 0) return 'congé';
-  if (jour.weekEnd) return 'week-end';
-  return 'libre';
-}
-
-/** Une quotité lisible : « 4,5 » plutôt que « 4.5 ». */
-const formater = (n: number): string =>
-  new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(n);
-
-/** Le week-end ne porte aucun travail : ses colonnes peuvent se resserrer. */
-function weekEndLibre(jours: readonly JourDeLaSemaine[]): boolean {
-  return jours.every((j) => !j.weekEnd || j.retenu === 0);
-}
+const majuscule = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);

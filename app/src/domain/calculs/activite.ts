@@ -100,59 +100,80 @@ export function calendrierDuMois(
 
 
 /**
- * Le décompte des jours d'une période : ouvrés, et parmi eux ceux en congé.
+ * Ce qu'il reste à travailler parmi des jours du calendrier, congés retirés.
  *
  * ─────────────────────────────────────────────────────────────────────────
- * UN MOT NE PEUT PAS DÉSIGNER DEUX NOMBRES
+ * UNE DEMI-JOURNÉE DE CONGÉ RETIRE UNE DEMI-JOURNÉE
  * ─────────────────────────────────────────────────────────────────────────
  *
- * Le plan de charge du mois compte comme « jours ouvrables » les jours ni
- * week-end, ni fériés, **ni posés en congé** : c'est le dénominateur du taux
- * d'occupation, et retirer les congés est juste — sinon partir en vacances
- * ferait chuter un taux qui ne mesure plus rien.
- *
- * La vue semaine, elle, a d'abord compté les jours ouvrés **congés compris**.
- * Les deux nombres portaient le même nom, sur le même écran, à quinze
- * centimètres l'un de l'autre : une semaine avec deux jours de congé annonçait
- * « 5 jours ouvrés » pendant que le mois n'en comptait que 3 pour cette
- * semaine-là. C'est la famille de défaut que la refonte existe pour supprimer —
- * deux vérités pour la même réalité.
- *
- * La sortie de crise n'est pas de trancher pour l'un des deux : les DEUX sont
- * justes, pour deux questions différentes. « Combien de jours cette semaine
- * n'étaient ni week-end ni fériés » et « sur combien de jours mon occupation se
- * calcule » ne sont pas la même question.
- *
- * Ils reçoivent donc deux noms, et l'écran les dit ensemble : « 5 jours ouvrés,
- * dont 2 de congé ». Personne n'a plus à deviner lequel il regarde.
+ * Ce dénominateur de l'occupation retirait la journée ENTIÈRE dès qu'elle
+ * portait un congé, même d'une demi-journée. Le contre-exemple : le
+ * 24 décembre, travaillé le matin et en congé l'après-midi, comptait pour 0,5
+ * au numérateur et pour rien au dénominateur — 15,5 jours sur 18 au lieu de
+ * 18,5, soit 86 % d'occupation au lieu de 84.
  */
-export interface DecompteJours {
-  /** Ni week-end, ni férié. Les congés y sont COMPRIS. */
-  readonly ouvres: number;
-  /** Parmi les ouvrés, ceux posés en congé. */
-  readonly enConge: number;
-  /** Les ouvrés moins les congés : le dénominateur du taux d'occupation. */
-  readonly travaillables: number;
+export function joursTravaillables(
+  calendrier: readonly Jour[], conges: readonly CongePose[]
+): number {
+  const poses = new Map<string, number>(conges.map((c) => [c.date, c.quotite]));
+  return calendrier.reduce((s, j) => s + (
+    j.nature === 'ouvrable' ? 1
+      : j.nature === 'conge' ? Math.max(0, 1 - (poses.get(j.date) ?? 1))
+        : 0
+  ), 0);
 }
 
 /**
- * Décompte une suite de jours déjà qualifiés.
+ * Où passent les jours d'une période : la barre du calendrier, et sa légende.
  *
- * Prend le strict nécessaire — férié, week-end, congé — plutôt qu'un type
- * d'écran : la vue semaine et le calendrier du mois ne portent pas la même
- * structure, et c'est la règle qui doit être partagée, pas la forme.
+ * ─────────────────────────────────────────────────────────────────────────
+ * CINQ PARTS QUI RETOMBENT SUR LE PLANNING
+ * ─────────────────────────────────────────────────────────────────────────
+ *
+ * `faits + aVenir + enTrop` vaut les journées du planning, et `libres` ce que
+ * les jours OUVRÉS portent encore de place, congés retirés. `enTrop` est ce
+ * qu'un jour porte au-delà d'une journée : deux clients le même mardi font
+ * deux jours posés sur un seul. Les fondre dans « faits » annoncerait 23 jours
+ * travaillés en avril, qui n'en a que 21 d'ouvrés, sans dire lesquels ne
+ * peuvent pas exister.
+ *
+ * Un samedi travaillé compte dans « faits », jamais dans « libres » : c'est un
+ * jour de plus, pas une place qui se libère.
  */
-export function decompterJours(
-  jours: readonly { readonly ferie: boolean; readonly weekEnd: boolean; readonly conge: number }[]
-): DecompteJours {
-  const ouvrables = jours.filter((j) => !j.ferie && !j.weekEnd);
-  const enConge = ouvrables.filter((j) => j.conge > 0).length;
-  return { ouvres: ouvrables.length, enConge, travaillables: ouvrables.length - enConge };
+export interface RepartitionDesJours {
+  /** Ni week-end, ni férié. Les congés y sont COMPRIS. */
+  readonly ouvres: number;
+  readonly faits: number;
+  readonly aVenir: number;
+  readonly conges: number;
+  readonly libres: number;
+  readonly enTrop: number;
+}
+
+export function repartirJours(
+  jours: readonly {
+    readonly date: DateISO; readonly ferie: boolean; readonly weekEnd: boolean;
+    readonly conge: number; readonly retenu: number;
+  }[],
+  aujourdhui: DateISO
+): RepartitionDesJours {
+  let ouvres = 0; let faits = 0; let aVenir = 0; let conges = 0; let libres = 0; let enTrop = 0;
+  for (const j of jours) {
+    const travail = Math.min(1, j.retenu);
+    enTrop += Math.max(0, j.retenu - 1);
+    // Aujourd'hui compris, comme « Ton année » (`joursDuMoisJusquA`).
+    if (j.date <= aujourdhui) faits += travail; else aVenir += travail;
+    if (j.ferie || j.weekEnd) continue;
+    ouvres += 1;
+    conges += j.conge;
+    libres += Math.max(0, 1 - travail - j.conge);
+  }
+  return { ouvres, faits, aVenir, conges, libres, enTrop };
 }
 
 export interface PlanDeCharge {
   readonly mois: Mois;
-  /** Jours ni week-end, ni fériés, ni posés en congé. Le dénominateur. */
+  /** Jours ni week-end, ni fériés, moins la part posée en congé. Le dénominateur. */
   readonly joursOuvrables: number;
   readonly joursFeries: number;
   readonly joursDeConge: number;
@@ -258,7 +279,6 @@ export function planDeCharge(
 ): PlanDeCharge {
   const calendrier = calendrierDuMois(m, conges, zone);
   const compter = (n: NatureJour) => calendrier.filter((j) => j.nature === n).length;
-  const joursOuvrables = compter('ouvrable');
 
   // Le décompte suit les QUOTITÉS : deux demi-journées valent un jour, et
   // compter les cases en donnerait deux. C'est le solde de congés de
@@ -268,6 +288,8 @@ export function planDeCharge(
       (j) => j.date === c.date && j.nature === 'conge'
     ))
     .reduce((s, c) => s + c.quotite, 0);
+
+  const joursOuvrables = joursTravaillables(calendrier, conges);
 
   return {
     mois: m,

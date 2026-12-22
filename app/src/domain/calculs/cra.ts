@@ -140,7 +140,12 @@ export function syntheseHebdomadaire(
   }
 
   const lundis = [...parLundi.keys()].sort();
-  const premierLundi = lundiDeLaSemaine(`${mois}-01` as DateISO);
+  /* Novembre 2026 commence un dimanche : sa première journée de travail, le
+     lundi 2, s'appelait « Semaine 2 », et le client cherchait la première. Une
+     semaine réduite à son week-end ne compte que si l'on y a travaillé. */
+  const [un, deux, trois] = ['01', '02', '03'].map((j) => lundiDeLaSemaine(`${mois}-${j}` as DateISO)) as [DateISO, DateISO, DateISO];
+  const apresLeWeekEnd = deux !== un ? deux : trois;
+  const premierLundi = parLundi.has(un) ? un : apresLeWeekEnd;
   const semaines: SemaineCra[] = lundis.map((lundi) => {
     const dedans = parLundi.get(lundi) as JourTravaille[];
     const dates = dedans.map((j) => j.date).sort();

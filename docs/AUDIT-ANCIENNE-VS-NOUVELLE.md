@@ -1381,3 +1381,21 @@ Comparée fonction par fonction à la page du lot 90 avant de coder.
 | Noter un mouvement à la main | 🟢 gardé | En bas de la fenêtre |
 | Payer, déclarer, pointer depuis un mois à venir | 🟢 gardé | « Ce qui sort », ligne à ligne |
 | Courbe au jour, « Et si ? », minimum souhaité, trésorerie de sécurité | 🟢 gardé | — |
+
+## 22/12 — Lot 98 : le Planning et le Compte rendu
+
+Vérifié fonction par fonction avant d'être codé, à la demande du propriétaire.
+
+| Fonction | État | Où |
+|---|---|---|
+| Poser une journée, une demi-journée, une plage, un congé, un jour libre ; dire le lieu | ✅ | On choisit les jours (toucher, glisser, Maj + clic, clavier), puis « Où », « Quand », « Quoi » |
+| « Toute la semaine », « Tous les jours ouvrés » | ✅ | « Choisir tous les jours ouvrés » |
+| « Revenir au rythme » | ✅ | « Remettre comme prévu », sur les jours choisis |
+| Annuler le dernier geste | ✅ | Dans le message qui le dit |
+| Trancher un congé travaillé ; tarif manquant ; occupation déduite des factures | ✅ | Au-dessus du calendrier |
+| Clôturer le mois, quatre étapes | ✅ | « Pour boucler le mois », à côté du calendrier ; l'adresse `cloture-AAAA-MM` y mène |
+| Générer le compte rendu | ✅ | « Générer le CRA » sur le Planning et sur le Pilote ; onglet Compte rendu |
+| PDF, courriel, impression, aperçu, tâches par semaine, un document par client, récapitulatif « tous clients » et son avertissement | ✅ | Compte rendu, le document |
+| Suivi envoyé, validé, archivé, et « Annuler » | ✅ | Quatre étapes datées sur le document |
+| Comptes rendus de l'année, rangés par ce qu'ils demandent | 🟢 | La liste, à gauche ; l'ancienne montrait les quatre derniers mois sans qu'on puisse les toucher |
+| Donner un lieu à des jours de clients différents, d'un geste | 🆕 | « Où », sans toucher à qui |

@@ -1,5 +1,4 @@
 import type { DateISO, Mois } from '../domain/types';
-import type { AjustementJour } from '../domain/calculs/planning';
 import type { PeriodeBareme } from '../domain/bareme/urssaf';
 import { validerAjout } from '../domain/bareme/urssaf.ajout';
 import type { Faits, Mission } from './schema';
@@ -83,34 +82,6 @@ export function annulerAuPinceau(changements: Changements): number {
   const { faits, rendus } = annulerChangements(faitsCourants(), changements);
   if (rendus > 0) ecrireFaits(faits);
   return rendus;
-}
-
-/**
- * Efface les ajustements posés sur une plage de dates, toutes missions et tous
- * clients opérationnels confondus : les journées redeviennent ce que le RYTHME
- * prévoit. Rend le nombre d'ajustements retirés, pour que l'écran le dise.
- */
-export function retirerAjustements(dates: readonly DateISO[]): number {
-  const actuel = faitsCourants();
-  const cibles = new Set<string>(dates);
-  let retires = 0;
-  const missions = actuel.missions.map((m) => ({
-    ...m,
-    entites: m.entites.map((e) => {
-      const ajustements: Record<string, AjustementJour> = {};
-      for (const [date, pose] of Object.entries(e.ajustements)) {
-        if (cibles.has(date)) { retires += 1; continue; }
-        ajustements[date] = pose;
-      }
-      return { ...e, ajustements };
-    })
-  }));
-  // Rien à retirer : on n'écrit pas. Persister pour rien ferait remonter une
-  // version sur le compte distant, et un autre appareil croirait à une
-  // modification.
-  if (retires === 0) return 0;
-  ecrireFaits({ ...actuel, missions });
-  return retires;
 }
 
 /* ── Notes de CRA ──────────────────────────────────────────────────────── */

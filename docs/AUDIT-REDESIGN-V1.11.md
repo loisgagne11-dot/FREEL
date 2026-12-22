@@ -2429,3 +2429,12 @@ Captures relues, 1 440 et 390 px : facture reçue, facture attendue, compte trop
 | Trésorerie › Ton relevé | Une fenêtre au lieu de trois | idem ; ajout : « Noter un mouvement à la main » |
 
 Captures Calme et Nuit, 1 440 et 390 px, relues.
+
+## 22/12 — Lot 98, le Planning et le Compte rendu
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Activité › Planning, bureau | Cinq nombres en tête ; le calendrier à gauche, une barre continue par client, pleine quand c'est fait et hachurée quand ça vient ; à droite, les clients et ce qu'il reste pour boucler le mois. Choisir un jour remplace cette colonne par le panneau « Où, Quand, Quoi ». La page s'ouvre sur le mois | `planning.html`. Écarts voulus : « Revenir au rythme » s'écrit « Remettre comme prévu » ; la bascule Mois / Semaine reste près du titre |
+| Activité › Planning, semaine | Une journée d'un seul tenant est un bloc ; une journée partagée se coupe en deux, le matin au-dessus. Le week-end libre se resserre | idem |
+| Activité › Compte rendu | Les mois par état à gauche, le document à droite, à la place de la page à un bouton et de sa fenêtre | idem |
+| Téléphone | Une vue à la fois ; les jours choisis ouvrent une feuille en bas, au-dessus de la barre de navigation | idem |

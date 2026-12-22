@@ -201,6 +201,24 @@ describe('les autres pinceaux', () => {
   });
 });
 
+describe('préciser le lieu', () => {
+  const lieu = (o: Partial<Geste>): Geste => geste({ dates: [D('2026-05-11')], pinceau: { type: 'lieu', lieu: 'sur_site' }, ...o });
+
+  /** Poser « travail » pour dire un lieu remettait une journée entière là où il
+      n'y en avait qu'une demie : le chiffre d'affaires bougeait avec. */
+  it('garde la durée et le client de la journée', () => {
+    const demi = mission('mis-studio', [entite('co-studio', 'Studio Démo', { parJour: { lun: 0.5 } })]);
+    const a = appliquerPinceau(faits({ missions: [demi] }), lieu({}));
+    expect(ajustements(a.faits)['2026-05-11']).toMatchObject({ quotite: 0.5, lieu: 'sur_site' });
+  });
+
+  it('n’ajoute aucun travail à un jour libre, et ne touche pas aux congés', () => {
+    const avant = faits({ conges: [{ date: D('2026-05-12'), quotite: 1 }] });
+    const a = appliquerPinceau(avant, lieu({ dates: [D('2026-05-11'), D('2026-05-12')] }));
+    expect(a.faits).toBe(avant);
+  });
+});
+
 describe('annuler un geste', () => {
   /**
    * « Annuler » rétablit l'état d'avant, EN ENTIER, en un geste : les

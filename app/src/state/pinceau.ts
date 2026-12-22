@@ -56,7 +56,20 @@ export type Pinceau =
     readonly type: 'travail';
     readonly missionId: string;
     readonly entiteId: string;
-    /** `null` : non précisé. Jamais deviné — voir `EditeurDemiJournee`. */
+    /** `null` : non précisé. Jamais deviné : la part de télétravail compterait des journées que personne n'a déclarées. */
+    readonly lieu: Lieu | null;
+  }
+  | {
+    /**
+     * Dire OÙ, sans toucher à QUI.
+     *
+     * Six jours choisis peuvent être chez deux clients. Repasser par
+     * « travail » pour leur donner un lieu demandait d'en nommer un, et
+     * attribuait au premier les journées du second : deux comptes rendus
+     * faussés pour avoir voulu préciser « sur site ».
+     */
+    readonly type: 'lieu';
+    /** `null` : on retire le lieu, la journée redevient « à préciser ». */
     readonly lieu: Lieu | null;
   }
   | { readonly type: 'conge' | 'libre' | 'effacer' };
@@ -159,6 +172,23 @@ function toucheLaPortee(jour: JourPlanifie, portee: Portee): boolean {
 }
 
 /**
+ * L'ajustement qui donne un lieu à une journée, sans changer ce qu'elle porte.
+ *
+ * Les créneaux s'écrivent avec lui : un lieu posé sur une journée que le rythme
+ * remplit la fige telle qu'elle est ce jour-là, et `quotite` seule ne dirait
+ * pas quelle moitié — la grille n'afficherait pas le lieu qu'on vient de dire.
+ *
+ * Retirer le lieu d'une journée que rien d'autre ne corrige la rend au rythme :
+ * un ajustement qui dit la même chose que lui ne suivrait pas son changement.
+ */
+function preciserLeLieu(jour: JourPlanifie, lieu: Lieu | null): AjustementJour | null {
+  const creneaux = creneauxOccupes(jour.retenu, jour.creneaux).map((o) => o.creneau);
+  const duRythme = creneauxOccupes(jour.prevu, null).map((o) => o.creneau);
+  if (lieu === null && jour.retenu === jour.prevu && creneaux.join() === duRythme.join()) return null;
+  return { quotite: jour.retenu, creneaux, ...(lieu !== null ? { lieu } : {}) };
+}
+
+/**
  * Pose le pinceau sur les dates du geste. Pur : rend les faits d'après, ce qui
  * a changé, et ce qui a été sauté.
  *
@@ -226,7 +256,13 @@ export function appliquerPinceau(faits: Faits, geste: Geste): Application {
       for (const date of jours) {
         const avant = e.ajustements[date] ?? null;
         let apres: AjustementJour | null = null;
-        if (pinceau.type !== 'effacer') {
+        if (pinceau.type === 'lieu') {
+          const [jour] = planifier([date], {
+            rythmes: e.rythmes, ajustements: e.ajustements, feries, conges
+          });
+          if (jour === undefined || !toucheLaPortee(jour, portee)) continue;
+          apres = preciserLeLieu(jour, pinceau.lieu);
+        } else if (pinceau.type !== 'effacer') {
           const [jour] = planifier([date], {
             rythmes: e.rythmes, ajustements: e.ajustements, feries, conges
           });
@@ -253,7 +289,7 @@ export function appliquerPinceau(faits: Faits, geste: Geste): Application {
   // corrections, et un congé n'en est pas une — il se retire avec « Libre ».
   const retouchesDeConges: RetoucheDeConge[] = [];
   const parDate = new Map(faits.conges.map((c) => [c.date as string, c]));
-  if (pinceau.type !== 'effacer') {
+  if (pinceau.type !== 'effacer' && pinceau.type !== 'lieu') {
     for (const date of jours) {
       const avant = conges[date] ?? 0;
       const apres = congeApresSaisie(avant, portee, pinceau.type);

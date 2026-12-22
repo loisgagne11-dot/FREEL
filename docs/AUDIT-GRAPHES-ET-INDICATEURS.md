@@ -2093,3 +2093,20 @@ Relevé sur le jeu d'essai au 30/11. Aucun nombre du lot 90 n'est retiré.
 | Écart avec la banque | Le montant, sans sa cause | Le montant, et sa cause quand les questions l'expliquent au centime | `Ecart` |
 | Mouvements rapprochés | Une liste | Leur nombre, par sorte : à une pièce, versements, classés seuls | `Releve.lignes` |
 | Provisions du mois choisi | Une barre unie | Les couleurs de l'anneau, du plus grand au plus petit | `partsEmpilees` |
+
+## Lot 98 — Le Planning et le Compte rendu (22/12)
+
+Relevé sur le jeu d'essai au 15/12, décembre 2026 sauf mention contraire.
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| Occupation | 86 % : une demi-journée de congé retirait la journée entière | **84 %**, sur 18,5 jours | `joursTravaillables`, `moisEnChiffres` (même nombre à l'onglet Missions) |
+| CA du mois, jours au planning | 7 440 €, 15,5 j | Inchangés, en tête de page | `moisEnChiffres` |
+| Télétravail | Compté sur les seules demi-journées placées à la main | 33 % des jours précisés | `lieuxDuMois`, la lecture du compte rendu ; l'autre calcul est supprimé |
+| Congés de l'année | Le mois en chiffres | En tête, avec la part du mois | `moisEnChiffres` |
+| Faits, à venir, en trop, congés, libres | Absent | 9, 6,5, 0, 3,5 et 3 jours, sous une barre | `repartirJours` |
+| Total de chaque semaine | Absent | À droite de la grille | `planningDuMois` |
+| Jours et montant par client | Deux cartes | « Par client », du plus grand montant au plus petit | `clientsDuMois` |
+| Jours en trop | Un nombre de jours | Chaque jour, et ce qu'il porte ; quatre en avril | `clotureDuMois` |
+| Étapes faites de la clôture | Le compte rendu « fait » dès que les lieux étaient dits | Fait quand il est envoyé à chaque client | `clotureDuMois`, `suiviCra` ; le Pilote lit le même |
+| Jours et état de chaque compte rendu | Quatre derniers mois | L'année, par état, avec la date de la dernière étape | `comptesRendusDeLAnnee` |

@@ -1,14 +1,15 @@
-import { type Euros, type Mois, euros } from '../domain/types';
+import { type DateISO, type Euros, type Mois, euros } from '../domain/types';
 import { syntheseHebdomadaire, type VolumeClient } from '../domain/calculs/cra';
 import {
   type PeriodeUrssaf, periodeDuMois, periodesADeclarer
 } from '../domain/calculs/declarations';
+import { statutCra, suiviDe } from '../domain/calculs/suiviCra';
 import { moisDeclares } from '../domain/calculs/declarations.declarees';
 import { moisDe } from '../domain/types';
 import type { BrouillonDeFacture } from '../domain/calculs/brouillon';
 import { journeesDuMois } from './selecteurs.cra';
 import { brouillonEnregistrePour, brouillonsDeFacture } from './selecteurs.brouillon';
-import { moisEnChiffres } from './selecteurs.activite';
+import { moisEnChiffres, planningDuMois } from './selecteurs.activite';
 import { recettesEncaissees } from './selecteurs';
 import type { Faits } from './schema';
 
@@ -33,10 +34,20 @@ export interface EtapeJournees {
   readonly joursDeConge: number;
   /** Les journées travaillées dont le lieu n'a jamais été dit : le CRA les range « non précisé ». */
   readonly sansLieu: number;
+  /** Les jours qui portent plus d'une journée : le compte rendu facturerait trop. */
+  readonly enTrop: readonly { readonly date: DateISO; readonly jours: number }[];
 }
 
 export interface EtapeComptesRendus {
+  /**
+   * « Fait » quand chaque client a REÇU le sien. L'étape se disait faite dès que
+   * les journées étaient vérifiées : le document était prêt à partir, et le mois
+   * s'annonçait bouclé avec un compte rendu que personne n'avait envoyé. Le
+   * suivi des envois (lot 44) dit depuis ce qui est parti.
+   */
   readonly etat: EtatEtape;
+  /** Combien sont envoyés, validés ou archivés, sur `parClient`. */
+  readonly envoyes: number;
   readonly parClient: readonly VolumeClient[];
 }
 
@@ -84,18 +95,25 @@ export function clotureDuMois(faits: Faits, m: Mois, aujourdhui: string): Clotur
   /* « Vérifiées » : des journées, et chacune dit où elle s'est passée. Un mois
      sans aucune journée n'est pas vérifié, il est vide — « à faire », pas
      « fait » : le CRA d'un mois sans planning ne dirait rien au client. */
-  const journeesFaites = chiffres.joursTravailles > 0 && sansLieu === 0;
+  const enTrop = planningDuMois(faits, m).jours
+    // La tolérance de `moisEnChiffres` : 0,5 + 0,5 peut dépasser 1 d'un rien.
+    .filter((j) => j.retenu > 1.01)
+    .map((j) => ({ date: j.date, jours: j.retenu }));
+  const journeesFaites = chiffres.joursTravailles > 0 && sansLieu === 0 && enTrop.length === 0;
   const journeesEtape: EtapeJournees = {
     etat: journeesFaites ? 'fait' : 'a_faire',
     joursTravailles: chiffres.joursTravailles,
     joursOuvrables: chiffres.joursOuvrables,
     joursDeConge: chiffres.joursDeConge,
-    sansLieu
+    sansLieu,
+    enTrop
   };
 
+  const envoyes = synthese.parClient
+    .filter((v) => statutCra(suiviDe(faits.suiviCra, m, v.client)) !== 'a_envoyer').length;
   const comptesRendus: EtapeComptesRendus = {
-    // Le compte rendu se tire des mêmes journées : prêt quand elles sont vérifiées.
-    etat: journeesFaites ? 'fait' : 'a_faire',
+    etat: envoyes > 0 && envoyes === synthese.parClient.length ? 'fait' : 'a_faire',
+    envoyes,
     parClient: synthese.parClient
   };
 
