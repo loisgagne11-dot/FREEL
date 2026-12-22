@@ -10,6 +10,9 @@
   min-width: 0;
 }
 
+/* Sans sous-titre, le titre et ses commandes se lisent sur une ligne. */
+.greet:not(:has(.sousTitre)) { align-items: center; }
+
 .ligneTitre { display: flex; align-items: center; flex-wrap: wrap; gap: 0 8px; min-width: 0; }
 .ligneTitre > :first-child { max-width: calc(100% - 36px); }
 

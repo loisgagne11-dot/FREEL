@@ -72,6 +72,7 @@ Légende : ✅ fait · ◐ partiel · ⬜ pas fait.
 | 51 | La page Clients : une liste et une fiche | ✅ planche validée le 22/12, mot pour mot : « ok pour tout, tu peux tout coder mais jujste avant, fais une vérification qu'il n'y ait pas de perte de fonction ». Avec elle : l'année à côté du titre, les clients sans facture de l'année repliés, le retard jugé à l'échéance de la facture et non plus au délai habituel du client | Lot 96 |
 | 52 | La page Factures en trois parties | ✅ validée le 22/12, mot pour mot : « ok pour tout, tu peux tout coder mais jujste avant, fais une vérification qu'il n'y ait pas de perte de fonction ». Ses remarques, toutes dessinées (huitième dessin de la planche) : la période et les indicateurs gardés ; « l'info de l'etat de la facture et de quel mois elles sont, si j'ai un souci, ce que j'attends, ce qui est ok » ; « les trois parties soit pliant et depliant avec indicateur du montant » ; « filtrer par mission, par client » ; les dates d'émission, d'échéance et de paiement ; la période à côté du titre, l'année à côté de « Factures émises » ; lisible au téléphone. **La vérification demandée** a remis cinq choses que la planche ne montrait pas : le mode « autre logiciel » et ses écarts, les gestes des factures annulées, les impayées d'une autre année, la ligne « déjà émise » du mois, l'avertissement d'un dossier qui traîne | Lot 95 |
 | 55 | Achats, ce qui manque et ce qui est en ordre | ✅ validée le 22/12, mot pour mot : « ok pour tout, tu peux tout coder mais jujste avant, fais une vérification qu'il n'y ait pas de perte de fonction ». Lu comme : la planche `achats.html` telle quelle, avec ses choix (ouvrir sur l'année ; le détail sous la ligne ; l'impôt et la CFE du relevé à la Trésorerie), et tout ce que l'ancien écran faisait remis où la planche l'oubliait | Lot 102 |
+| 56 | La Trésorerie redessinée, « Ton compte » | ✅ validée le 22/12, mot pour mot : « ok pour tout, tu peux tout coder mais jujste avant, fais une vérification qu'il n'y ait pas de perte de fonction ». Même fond que la décision 46, autre dessin : le détail du mois à droite du graphe, une vue à la fois au téléphone (« Aujourd'hui / Par mois »), le relevé dans une seule fenêtre au lieu de trois, des groupes qui se replient avec leur montant, plus de cadre gris | Lot 101 |
 | 35 | Version banque de la Synthèse | ✅ demandée le 19/12 dans la conversation de l'audit de la Synthèse (dossier pour une banque) : « tu peux le faire toi-même ? », « mettre à jour mon appli directement ? ». Lu comme : coder la version banque d'après la maquette de l'audit, en PR à fusionner par le propriétaire (règle 6). Il demande aussi de s'inspirer d'une autre application de budget qu'il utilise : le panneau « Avant de l'envoyer » en reprend la liste « à traiter avant d'envoyer » ; le reste des idées est rangé dans l'audit, à dessiner avant tout code | Lot 72 |
 
 ## Dates officielles relevées (11/11/2026)
@@ -272,6 +273,17 @@ composant quand on y répond : un test la reprend par son libellé.
 | Schéma 41 : la régularisation URSSAF se dit, au lieu de se confondre avec un oubli de période | ✅ testé |
 | Pièces et registres derrière deux portes ; la plateforme agréée se note dans son dossier | ✅ testé |
 | Partis : le pli de la liste, les faites repliées (le calendrier les ouvre), « + Saisir » (par « + Nouveau ») | décidé |
+
+### Lot 101 — La Trésorerie redessinée, « Ton compte » (décision 56)
+
+| Ligne | État |
+|---|---|
+| **Comparée champ par champ à la page en ligne avant de coder** : tout ce que la planche ne montrait pas est remis — provenance du solde, foyer incomplet, payer, déclarer, pointer, en retard, courbe au jour, « Et si ? », effacer, défaire, renommer et retirer un compte, mouvements notés à la main | ✅ testé |
+| **Le mois choisi s'ouvre à droite du graphe** : à toi, provisions, ce qui entre, ce qui sort ; un seul groupe ouvert | ✅ testé |
+| **Ce qui sort, ligne à ligne** (`fluxDuMois`) : la somme est la balance du mois. Le premier mois à venir détaille ce qui reste du mois en cours, au lieu d'une ligne « reste de novembre » qui cachait une cotisation en retard | ✅ testé, muté |
+| **Une seule fenêtre « Ton relevé »** : importer, répondre, relire et défaire, gérer ses comptes | ✅ testé |
+| **L'écart avec la banque** ne s'explique par les questions que s'il en est la somme, au centime | ✅ testé, muté |
+| **Au téléphone, une vue à la fois**, le choix à côté du titre | ✅ testé |
 
 ### Lot 102 — Achats, ce qui manque et ce qui est en ordre (décision 55)
 

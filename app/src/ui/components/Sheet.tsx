@@ -62,6 +62,8 @@ export interface ProprietesSheet {
    * trouve qu'après avoir fait défiler l'aperçu entier.
    */
   readonly pied?: React.ReactNode;
+  /** Une commande à côté de la fermeture : elle vaut pour toute la fenêtre, et reste là quand le corps défile. */
+  readonly action?: React.ReactNode;
 }
 
 /** Éléments focusables, dans l'ordre du document. */
@@ -72,7 +74,7 @@ const SELECTEUR_FOCUSABLE = [
 ].join(',');
 
 export function Sheet(
-  { ouvert, titre, onFermer, children, variante = 'panneau', sousTitre, pied }: ProprietesSheet
+  { ouvert, titre, onFermer, children, variante = 'panneau', sousTitre, pied, action }: ProprietesSheet
 ) {
   const panneau = useRef<HTMLElement | null>(null);
   const declencheur = useRef<HTMLElement | null>(null);
@@ -161,6 +163,7 @@ export function Sheet(
               <span className={styles.sousTitre}>{sousTitre}</span>
             )}
           </h2>
+          {action}
           <button
             type="button"
             className={styles.fermer}

@@ -28,6 +28,7 @@ function auJeuDEssai(): void {
   const f = jeuAu(dateISO('2026-11-30'));
   useFaits.setState({ faits: { ...f, entreprise: { ...f.entreprise, partGardeeRetiree: null } } });
 }
+const nombre = (s: string | undefined): number => Number((s ?? '').replace(/[^\d-]/gu, ''));
 const texte = (e: Element | null): string => (e?.textContent ?? '').replace(/\s+/gu, ' ');
 
 /**
@@ -36,7 +37,7 @@ const texte = (e: Element | null): string => (e?.textContent ?? '').replace(/\s+
 describe('l’écran Trésorerie', () => {
   it('ouvre sur le compte et ses mois, sans redire le Pilote ni Obligations', async () => {
     render(<Tresorerie />);
-    expect(screen.getByRole('heading', { level: 1, name: 'Ton compte, et la suite.' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: 'Ton compte' })).toBeTruthy();
     expect(await screen.findByRole('region', { name: 'Sur ton compte' }, LONG)).toBeTruthy();
     expect(await screen.findByRole('region', { name: 'Mois par mois' }, LONG)).toBeTruthy();
     expect(screen.queryByText(/Ce qui est dû|Le flux du mois|Tes seuils/u)).toBeNull();
@@ -54,7 +55,7 @@ describe('l’écran Trésorerie', () => {
     const compte = await screen.findByRole('region', { name: 'Sur ton compte' }, LONG);
     expect(within(compte).getByText(/Aucun relevé importé/u)).toBeTruthy();
     await userEvent.click(within(compte).getByRole('button', { name: 'Importer un relevé' }));
-    expect(await screen.findByRole('dialog', { name: 'Relevé bancaire' })).toBeTruthy();
+    expect(await screen.findByRole('dialog', { name: 'Ton relevé' })).toBeTruthy();
   });
 
   /* L'action rapide « Importer un relevé » et le pointage d'un versement y
@@ -63,7 +64,7 @@ describe('l’écran Trésorerie', () => {
   it('ouvre le relevé sur `#/tresorerie/releve`, puis rend l’adresse de l’écran', async () => {
     window.location.hash = '#/tresorerie/releve';
     render(<Tresorerie />);
-    expect(await screen.findByRole('dialog', { name: 'Relevé bancaire' })).toBeTruthy();
+    expect(await screen.findByRole('dialog', { name: 'Ton relevé' })).toBeTruthy();
     expect(await screen.findByRole('heading', { name: /Importer un relevé/ })).toBeTruthy();
     await vi.waitFor(() => expect(window.location.hash).toBe('#/tresorerie'));
   });
@@ -104,7 +105,9 @@ describe('le compte, à l’instant', () => {
     render(<Tresorerie />);
     const d = await screen.findByRole('dialog', { name: 'Ton relevé' }, LONG);
     expect(within(d).getAllByRole('button', { name: 'Autre chose' })).toHaveLength(questionsDuReleve(useFaits.getState().faits).length);
-    expect(screen.queryByRole('dialog', { name: 'Relevé bancaire' })).toBeNull();
+    // L'import et les lignes déjà réglées attendent, repliés.
+    expect(within(d).queryByLabelText(/Fichier du relevé/u)).toBeNull();
+    expect(within(d).getByRole('button', { name: /^C’est rapproché/u }).getAttribute('aria-expanded')).toBe('false');
     await vi.waitFor(() => expect(window.location.hash).toBe('#/tresorerie'));
   });
 
@@ -136,12 +139,13 @@ describe('le compte, à l’instant', () => {
     expect(useFaits.getState().faits.echeances.find((e) => e.nature === 'cfe' && e.echeanceLe === '2026-12-15')?.payeeLe).toBe('2026-11-30');
   });
 
-  it('tous les mouvements, par année, le plus récent d’abord', async () => {
+  it('« Tout le relevé » ouvre la même fenêtre, le mois le plus récent d’abord', async () => {
     render(<Tresorerie />);
-    await userEvent.click(await screen.findByRole('button', { name: 'Tous les mouvements' }, LONG));
-    const d = await screen.findByRole('dialog', { name: 'Tous les mouvements' }, LONG);
-    expect(within(d).getAllByRole('heading', { level: 3 })[0]?.textContent).toBe('Novembre');
-    expect(within(d).getByRole('link', { name: /corriger une ligne/u }).getAttribute('href')).toBe('#/tresorerie/releve');
+    await userEvent.click(await screen.findByRole('button', { name: /Tout le relevé/u }, LONG));
+    const d = await screen.findByRole('dialog', { name: 'Ton relevé' }, LONG);
+    expect(within(d).getAllByRole('heading', { level: 4 })[0]?.textContent).toBe('Novembre');
+    expect(within(d).queryByLabelText(/Fichier du relevé/u)).toBeNull();
+    expect(within(d).getByRole('button', { name: 'Noter un mouvement à la main' })).toBeTruthy();
   });
 });
 
@@ -153,7 +157,7 @@ describe('mois par mois', () => {
     render(<Tresorerie />);
     const c = await carte();
     const { dispo } = etatPilote(useFaits.getState().faits).tresorerie;
-    expect(texte(c)).toContain(`aujourd’hui, 30 novembre ${eur(dispo).replace(/\s+/gu, ' ')}`);
+    expect(texte(c)).toMatch(new RegExp(`Novembre ?aujourd’hui, réel.*À toi ?\\d+ % du compte ?${eur(dispo).replace(/\s+/gu, ' ')}`, 'u'));
     expect(c.querySelectorAll('[data-nature="prevu"] [data-prevu]').length).toBeGreaterThan(0);
     expect(c.querySelectorAll('[data-nature="reel"] [data-prevu]')).toHaveLength(0);
   });
@@ -163,11 +167,11 @@ describe('mois par mois', () => {
     const c = await carte();
     within(c).getByRole('img', { name: /à la fin de chaque mois/u }).focus();
     await userEvent.keyboard('{ArrowRight}');
-    expect(texte(c)).toMatch(/À toi ?fin décembre 2026 · prévu/u);
+    expect(texte(c)).toMatch(/Décembre ?prévu au 31/u);
     await userEvent.keyboard('{ArrowUp}');
-    expect(texte(c)).toMatch(/Provisions ?fin décembre 2026 · prévu.*à payer ce mois-ci/u);
+    expect(texte(c)).toMatch(/à payer ce mois-ci/u);
     await userEvent.keyboard('{ArrowRight}');
-    expect(texte(c)).toMatch(/fin décembre 2026/u);
+    expect(texte(c)).toMatch(/Décembre ?prévu au 31/u);
   });
 
   it('une année sans données ne s’ouvre pas, la suivante est toute prévue', async () => {
@@ -206,13 +210,37 @@ describe('mois par mois', () => {
     expect(useFaits.getState().faits).toBe(avant);
   });
 
-  it('un mois à venir : la balance retombe sur la différence des deux soldes', async () => {
+  it('le jour le plus bas ouvre son mois, sa courbe et ses lignes, sans volet', async () => {
+    // 3 000 € versés en novembre : il en manque 500 au minimum souhaité.
+    useFaits.setState((e) => ({ faits: { ...e.faits, besoinMensuel: euros(3_500) } }));
     render(<Tresorerie />);
-    await userEvent.click(within(await carte()).getByRole('button', { name: /Point le plus bas/u }));
-    const d = await screen.findByRole('dialog', { name: 'Décembre 2026' }, LONG);
-    expect(texte(d)).toMatch(/Reste de novembre.*Balance du mois.*Solde en fin de mois.*jour après jour/u);
-    expect(within(d).getByRole('button', { name: 'Pointer' })).toBeTruthy();
-    expect(within(d).getAllByRole('button', { name: 'Payer' }).length).toBeGreaterThan(0);
+    const c = await carte();
+    await userEvent.click(within(c).getByRole('button', { name: /Jour le plus bas/u }));
+    expect(await within(c).findByText('À toi, jour après jour', undefined, LONG)).toBeTruthy();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    await userEvent.click(within(c).getByRole('button', { name: /^Ce qui entre/u }));
+    expect(await within(c).findByRole('button', { name: 'Pointer' }, LONG)).toBeTruthy();
+    await userEvent.click(within(c).getByRole('button', { name: /^Ce qui sort/u }));
+    expect((await within(c).findAllByRole('button', { name: 'Payer' }, LONG)).length).toBeGreaterThan(0);
+    // Le mois choisi prend les couleurs de l'anneau, les autres gardent le gris des provisions.
+    expect(c.querySelectorAll('[data-mois="2026-12"] [fill*="c-impot"]').length).toBeGreaterThan(0);
+    expect(c.querySelectorAll('[data-mois="2026-11"] [fill*="c-impot"]')).toHaveLength(0);
+    // Le mois en cours s'y ventile : ce qu'il reste à verser se dit, il n'est plus fondu dans un « Reste de novembre ».
+    expect(texte(within(c).getByRole('region', { name: 'Ce qui sort' }))).toMatch(/URSSAF.*en retard.*Versé à toi.*encore en novembre.*CFE/u);
+  });
+
+  it('au téléphone, une vue à la fois : l’instant, puis l’année, tout plié', async () => {
+    const avant = window.matchMedia;
+    window.matchMedia = ((q: string) => ({ matches: q.includes('760'), media: q, addEventListener: () => undefined, removeEventListener: () => undefined })) as unknown as typeof window.matchMedia;
+    try {
+      render(<Tresorerie />);
+      expect(await screen.findByRole('region', { name: 'Sur ton compte' }, LONG)).toBeTruthy();
+      expect(screen.queryByRole('region', { name: 'Mois par mois' })).toBeNull();
+      await userEvent.click(screen.getByRole('button', { name: 'Par mois' }));
+      const c = await carte();
+      expect(screen.queryByRole('region', { name: 'Sur ton compte' })).toBeNull();
+      expect(within(c).getByRole('button', { name: /^À toi/u }).getAttribute('aria-expanded')).toBe('false');
+    } finally { window.matchMedia = avant; }
   });
 });
 
@@ -250,5 +278,49 @@ describe('la part gardée retirée', () => {
     avecPart(null);
     render(<Tresorerie />);
     expect(screen.queryByRole('status', { name: 'Part gardée retirée' })).toBeNull();
+  });
+});
+
+/* « un compte juste » (propriétaire, 22/12) : du fichier de la banque à la provision, sans
+   passer par un calcul à part. Un paiement compté au solde mais pas retiré de sa provision
+   prendrait deux fois l'argent, et « à toi » baisserait pour rien. */
+describe('du relevé à tes provisions', () => {
+  const pose = (avecLaLigne: boolean) => {
+    vi.setSystemTime(le(2026, 12, 15));
+    const f = jeuAu(dateISO('2026-12-15'));
+    useFaits.setState({ faits: { ...f, mouvementsBancaires: f.mouvementsBancaires.filter((m) => avecLaLigne || m.montant !== -214) } });
+    render(<Tresorerie />);
+  };
+  const lu = async () => {
+    const carte = await screen.findByRole('region', { name: 'Sur ton compte' }, LONG);
+    const part = (n: RegExp) => within(carte).queryAllByRole('button', { name: n }).map((b) => texte(b))[0] ?? null;
+    return { carte, cfe: part(/^CFE/), aToi: part(/^À toi \d/)?.match(/[\d ]+€/)?.[0], solde: texte(carte).match(/Sur ton compte.*?([\d ]+€)/u)?.[1] };
+  };
+
+  it('une ligne sûre se rapproche à l’import : le solde baisse, la CFE s’éteint, « à toi » ne bouge pas', async () => {
+    pose(false);
+    const avant = await lu();
+    expect(avant.cfe).toMatch(/214 €/);
+    expect(nombre(avant.aToi)).toBeGreaterThan(0);
+    await userEvent.click(screen.getByRole('button', { name: 'Importer un relevé' }));
+    await userEvent.upload(await screen.findByLabelText(/Fichier du relevé/iu, undefined, LONG),
+      new File(['Date;Libellé;Montant\n15/12/2026;PRLV DGFIP CFE DEMO;-214,00'], 'releve.csv', { type: 'text/csv' }));
+    await waitFor(async () => expect((await lu()).cfe).toBeNull(), LONG);
+    const apres = await lu();
+    expect(nombre(avant.solde) - nombre(apres.solde)).toBe(214);
+    expect(apres.aToi).toBe(avant.aToi);
+  });
+
+  it('une ligne incertaine attend ta réponse, et ne touche à rien avant', async () => {
+    pose(true);
+    const avant = await lu();
+    expect(avant.cfe).toMatch(/214 €/);
+    expect(nombre(avant.aToi)).toBeGreaterThan(0);
+    const question = within(avant.carte).getAllByRole('listitem').find((l) => /-214,00/.test(texte(l)))!;
+    await userEvent.click(within(question).getByRole('button', { name: /C’est elle/u }));
+    await waitFor(async () => expect((await lu()).cfe).toBeNull(), LONG);
+    const apres = await lu();
+    expect(nombre(avant.solde) - nombre(apres.solde)).toBe(214);
+    expect(apres.aToi).toBe(avant.aToi);
   });
 });

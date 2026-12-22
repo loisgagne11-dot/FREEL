@@ -1333,3 +1333,18 @@ Relevé fonction par fonction avant de coder, à la demande du propriétaire.
 | Achat sans date de paiement | 🟢 corrigé | N'apparaissait que sous « Tout » ; se voit dans toutes les périodes |
 | TVA à autoliquider, dépenses récurrentes, franchise, archive, poids des frais | 🟢 gardé | — |
 =======
+
+## 22/12 — Lot 101 : la Trésorerie, « Ton compte »
+
+Comparée fonction par fonction à la page du lot 90 avant de coder.
+
+| Fonction | État | Note |
+|---|---|---|
+| Importer un relevé, choisir son compte, lire le compte rendu | 🟢 gardé | Dans « Ton relevé » ; bouton à droite du titre, et « + Nouveau » |
+| Répondre à une question du relevé | 🟢 gardé | Sur la page et dans la fenêtre, mêmes boutons |
+| Défaire un classement, reprendre une ligne ignorée, changer la part d'impôt d'un virement, retirer une ligne | 🟢 gardé | La ligne se déplie ; « Annuler » reste visible sur une ligne classée seule |
+| Filtrer par compte et par année | 🔄 | Les questions en attente restent de toutes les années : un filtre ne doit pas en cacher une |
+| Renommer, retirer un compte, effacer le relevé | 🔄 déplacé | « Tes comptes », en bas de la fenêtre |
+| Noter un mouvement à la main | 🟢 gardé | En bas de la fenêtre |
+| Payer, déclarer, pointer depuis un mois à venir | 🟢 gardé | « Ce qui sort », ligne à ligne |
+| Courbe au jour, « Et si ? », minimum souhaité, trésorerie de sécurité | 🟢 gardé | — |

@@ -25,28 +25,32 @@ import styles from './Releve.module.css';
  */
 
 /** Date, ce que c'est, d'où ça vient, combien, et les gestes : la même ligne partout. */
-export function Ligne({ mouvement: m, titre, details, compte, gestes, suite, compacte = false }: {
+export function Ligne({ mouvement: m, titre, details, compte, gestes, suite, depliee, onDeplier }: {
   readonly mouvement: MouvementBancaire;
   readonly titre: ReactNode;
   readonly details: readonly (string | null)[];
   readonly compte: string | null;
   readonly gestes: ReactNode;
   readonly suite?: ReactNode;
-  /** Sur la carte du compte (lot 90) : le libellé d'abord, ce qu'on en dit dessous. */
-  readonly compacte?: boolean;
+  /** Une ligne réglée se lit d'abord ; la corriger est rare, ses gestes viennent au toucher. */
+  readonly depliee?: boolean;
+  readonly onDeplier?: () => void;
 }) {
+  const nom = m.libelle || 'Sans libellé';
   return (
-    <li className={compacte ? `${styles.mouvement} ${styles.compacte}` : styles.mouvement}>
-      <span className={styles.jour}>{compacte ? `${m.date.slice(8, 10)}/${m.date.slice(5, 7)}` : dateCourte(m.date)}</span>
+    <li className={styles.mouvement}>
+      <span className={styles.jour}>{`${m.date.slice(8, 10)}/${m.date.slice(5, 7)}`}</span>
       <span className={styles.quoi}>
-        <b>{compacte ? m.libelle || 'Sans libellé' : titre}</b>
+        <b>{onDeplier === undefined ? nom
+          : <button type="button" className={styles.deplier} aria-expanded={depliee === true} onClick={onDeplier}>{nom}</button>}</b>
         <small>
-          <span>{compacte ? titre : m.libelle || 'Sans libellé'}</span>
+          <span>{titre}</span>
           {[...details, compte].filter((x) => x !== null).map((x) => <span key={x}>{' · '}{x}</span>)}
         </small>
       </span>
       <span className={`${styles.ligneMontant} ${m.montant < 0 ? styles.debit : styles.credit}`}>
         <Montant>{`${m.montant > 0 ? '+' : ''}${eurExact(m.montant)}`}</Montant>
+        {onDeplier !== undefined && <svg className={styles.chevron} viewBox="0 0 12 12" aria-hidden="true"><path d={depliee === true ? 'M2 8l4-4 4 4' : 'M2 4l4 4 4-4'} /></svg>}
       </span>
       <span className={styles.gestes}>{gestes}</span>
       {suite !== undefined && suite !== null && <div className={styles.suite}>{suite}</div>}
@@ -60,12 +64,13 @@ export const ecritureDite = (m: MouvementBancaire, e: EcritureRapprochable, nume
     : e.nature === 'recette' && m.montant > 0 ? `${numero ? `Facture ${numero}` : e.libelle}, encaissée` : e.libelle || 'Rapprochée');
 
 /** Une ligne qui attend : la question, la réponse probable d'un clic, et le reste derrière « Autre chose ». */
-export function LigneQuiAttend({ ligne, echeance, compte, onRepondu, compacte = false }: {
+export function LigneQuiAttend({ ligne, echeance, compte, onRepondu, breve = false }: {
   readonly ligne: LigneATrancher;
   readonly echeance: EcritureRapprochable | null;
   readonly compte: string | null;
   readonly onRepondu: (suite: string | null) => void;
-  readonly compacte?: boolean;
+  /** Sur la carte du compte : la question sans ce qui l'a fait poser, que la fenêtre du relevé dit. */
+  readonly breve?: boolean;
 }) {
   const { mouvement: m, candidats, facture, periodeUrssaf, demande } = ligne;
   const [refus, setRefus] = useState<string | null>(null);
@@ -168,9 +173,9 @@ export function LigneQuiAttend({ ligne, echeance, compte, onRepondu, compacte = 
   }
 
   return (
-    <Ligne mouvement={m} titre={questionDe(ligne)} compacte={compacte} compte={compte}
+    <Ligne mouvement={m} titre={questionDe(ligne)} compte={compte}
       /* Sur la carte, la raison ne se dit que si la réponse écrit ailleurs qu'au relevé. */
-      details={[compacte && facture === null && demande.question !== 'urssaf' ? null : raison]}
+      details={[breve && facture === null && demande.question !== 'urssaf' ? null : raison]}
       gestes={avecImpot || enSuspens !== null ? null : <>{oui}{ouvrirAutre}</>}
       suite={(
         <>
