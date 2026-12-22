@@ -1249,3 +1249,16 @@ Vérifié fonction par fonction avant de coder, à la demande du propriétaire.
 | État et date de chaque pièce ; « Une autre pièce » | 🟢 remis | À jour, à renouveler, expirée, provisoire, valable jusqu'au |
 | Fichier de calendrier | 🟢 gardé | « Mettre dans mon agenda », sur la roadmap |
 | Livre des recettes, TVA, DES | 🟢 gardé | « Documents », mêmes adresses |
+
+## 22/12 — Lot 96 : la page Clients
+
+Comparée champ par champ à l'onglet d'avant, avant d'être codée.
+
+| Fonction | État | Où |
+|---|---|---|
+| Ajouter, modifier un client | ✅ | « Ajouter un client » (« + » au téléphone), « Modifier » sur la fiche |
+| Pays, numéro de TVA, délai de paiement prévu | ✅ | « Ses coordonnées », avec courriel, adresse, SIRET et lieu habituel, qu'il fallait ouvrir le formulaire pour lire |
+| Délai observé, le plus long, nombre de factures mesurées | 🟢 | « Ses paiements », avec le graphe |
+| En attente ; alerte au-delà du délai habituel | 🟢 | « En attente de paiement », facture par facture ; l'alerte reste, à côté du retard sur l'échéance |
+| Client présent sur des factures mais sans fiche | 🟢 | Dans la liste, avec « Créer sa fiche », son nom repris |
+| Relancer, créer une facture à son nom, voir ses missions | 🆕 | Sur la fiche |

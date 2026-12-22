@@ -82,7 +82,12 @@ const BORNE_A_POSER = '0000-00-00' as DateISO;
  * mais l'utilisateur si — d'où l'avertissement.
  */
 export function FormulaireClient(
-  { id, onFini }: { id: string | null; onFini: () => void }
+  { id, nomPropose = '', onFini }: {
+    id: string | null;
+    /** Le nom d'un client de tes factures qui n'a pas encore de fiche. */
+    nomPropose?: string;
+    onFini: () => void;
+  }
 ) {
   const clients = useFaits((e) => e.faits.clients);
   const missions = useFaits((e) => e.faits.missions);
@@ -98,7 +103,7 @@ export function FormulaireClient(
 
   const existant = id === null ? undefined : clients.find((c) => c.id === id);
   const [saisie, setSaisie] = useState<Omit<Client, 'id'>>(() => ({
-    nom: existant?.nom ?? '',
+    nom: existant?.nom ?? nomPropose,
     adresse: existant?.adresse ?? '',
     siret: existant?.siret ?? '',
     email: existant?.email ?? '',
