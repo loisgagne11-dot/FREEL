@@ -34,7 +34,7 @@ describe('« À trancher sur ton relevé », dans « À faire »', () => {
     poser(novembre, onNombre);
     const g = await screen.findByRole('group', { name: 'À trancher sur ton relevé' });
     expect(texte(g)).toMatch(/^◇ À trancher sur ton relevé 2/u);
-    expect(within(g).getAllByRole('listitem').map(texte)).toEqual(['Bistrot Demo Un repas ? -46,80 €', 'Assurance Demo C’est quoi ? -42,00 €']);
+    expect(within(g).getAllByRole('listitem').map(texte)).toEqual(['Bistrot Demo Un repas ? -46,80 €', 'Assurance Demo Ton assurance RC Pro ? -42,00 €']);
     expect(within(g).getByRole('link', { name: /^Répondre/u }).getAttribute('href')).toBe('#/tresorerie/questions');
     // Une chose à faire, pas deux ; et « rien ne réclame ton attention » se tait.
     expect(onNombre).toHaveBeenLastCalledWith(1);

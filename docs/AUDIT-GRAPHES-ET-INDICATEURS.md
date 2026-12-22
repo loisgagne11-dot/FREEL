@@ -2020,6 +2020,20 @@ Relevé sur le jeu d'essai au 30/11, puis au 15/12.
 | Verdict du seuil au téléphone | « seuil de CA proche », à 85 % de l'encaissé | Celui du bureau : la prévision | `plafondDeLAnnee` |
 | Échéance déjà au relevé | « Payer », 214 € | « Vérifier », 214 € | `echeancesAuReleve` |
 
+## Lot 102 — Achats (22/12)
+
+Relevé sur le jeu d'essai au 15/12, année 2026.
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| Dépensé | 0 € à l'ouverture (mois en cours) | **1 472 €**, 5 achats, l'année à l'ouverture | `pageAchats` |
+| TVA récupérée | « TVA déductible » ; un billet de train avec sa pièce comptait | **160 €** ; un billet ne compte jamais, un « Déplacement » pas avant la réponse | `tvaDeDepense` |
+| TVA à autoliquider d'un redevable | 12,00 € | **14,40 €** due et déduite, 20 % de 71,98 € | `tvaDeDepense`, `baseHtAutoliquidee` |
+| Sans pièce | Tuile, plus trois rappels | 1 sur 5 ; le groupe porte 88,00 € | `pageAchats` |
+| Répartition par poste | Absente | Matériel 960 €, assurance 310 €, logiciels 114 €, transport 88 € ; du plus grand au plus petit | `pageAchats` |
+| À rapprocher | Tuile : relevé et dépenses mêlés | Deux groupes, « Pas encore notés » et « À vérifier », et leur montant | `pageAchats` |
+| En ordre | Absent | 1 383,98 €, 4 achats | `pageAchats` |
+
 ## Lot 101 — La Trésorerie, « Ton compte » (22/12)
 
 Relevé sur le jeu d'essai au 30/11. Aucun nombre du lot 90 n'est retiré.

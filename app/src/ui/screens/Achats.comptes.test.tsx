@@ -24,6 +24,9 @@ function semer(m: Partial<Faits> = {}): void {
 const COMPTES = [{ id: 'cpt-a', libelle: 'Compte pro démo' }, { id: 'cpt-b', libelle: 'Compte perso démo' }];
 const rendre = () => render(<Achats stockage={stockageMemoireJustificatifs()} mois={mois('2026-09')} />);
 
+/** Le filtre de la carte, pas le champ du formulaire. */
+const filtre = () => within(screen.getByRole('region', { name: 'Achats payés' })).getByRole('combobox', { name: 'Compte' });
+
 beforeEach(() => semer());
 
 describe('le filtre par compte', () => {
@@ -41,7 +44,7 @@ describe('le filtre par compte', () => {
     rendre();
     expect(screen.getAllByText(/3 achats/).length).toBeGreaterThan(0);
     const u = userEvent.setup();
-    await u.click(within(screen.getByRole('group', { name: 'Compte' })).getByRole('button', { name: 'Compte perso démo' }));
+    await u.selectOptions(filtre(), 'Compte perso démo');
     await waitFor(() => expect(screen.queryByText('Fournisseur Pro')).toBeNull());
     expect(screen.getByText('Fournisseur Perso')).toBeTruthy();
     expect(screen.queryByText('Fournisseur Libre')).toBeNull();
@@ -58,10 +61,9 @@ describe('le filtre par compte', () => {
     });
     rendre();
     const u = userEvent.setup();
-    const filtre = screen.getByRole('group', { name: 'Compte' });
-    await u.click(within(filtre).getByRole('button', { name: 'Compte perso démo' }));
+    await u.selectOptions(filtre(), 'Compte perso démo');
     await waitFor(() => expect(screen.queryByText('Fournisseur Pro')).toBeNull());
-    await u.click(within(filtre).getByRole('button', { name: 'Compte pro démo' }));
+    await u.selectOptions(filtre(), 'Compte pro démo');
     expect(await screen.findByText('Fournisseur Pro')).toBeTruthy();
   });
 
@@ -74,13 +76,25 @@ describe('le filtre par compte', () => {
     semer({ depenses: [depense()] });
     rendre();
     expect(screen.queryByRole('columnheader', { name: 'Compte' })).toBeNull();
-    expect(screen.queryByRole('group', { name: 'Compte' })).toBeNull();
+    expect(screen.queryByRole('combobox', { name: 'Compte' })).toBeNull();
+  });
+
+  it('restreint aussi les paiements pas encore notés', async () => {
+    semer({ comptes: COMPTES, mouvementsBancaires: [
+      { id: 'm1', date: dateISO('2026-09-10'), libelle: 'PRLV UN', montant: euros(-10), rapprocheAvec: null, sansContrepartie: null, ignoree: false, compteId: 'cpt-a' },
+      { id: 'm2', date: dateISO('2026-09-11'), libelle: 'PRLV DEUX', montant: euros(-20), rapprocheAvec: null, sansContrepartie: null, ignoree: false, compteId: 'cpt-b' }
+    ] });
+    rendre();
+    expect(screen.getByText('2 paiements de ton relevé')).toBeTruthy();
+    await userEvent.setup().selectOptions(filtre(), 'Compte perso démo');
+    expect(screen.getByText('PRLV DEUX')).toBeTruthy();
+    expect(screen.queryByText('PRLV UN')).toBeNull();
   });
 
   it('n’offre « Non précisé » que s’il reste des lignes sans compte', () => {
     semer({ comptes: COMPTES, depenses: [depense({ compteId: 'cpt-a' })] });
     rendre();
-    expect(within(screen.getByRole('group', { name: 'Compte' })).queryByRole('button', { name: 'Non précisé' })).toBeNull();
+    expect(within(filtre()).queryByRole('option', { name: 'Non précisé' })).toBeNull();
   });
 });
 
@@ -89,8 +103,8 @@ describe('le compte dans le formulaire et le détail', () => {
     semer({ comptes: COMPTES, depenses: [depense({ id: 'existante' })] });
     rendre();
     const u = userEvent.setup();
-    await u.click(screen.getByRole('button', { name: 'Ajouter une dépense' }));
-    const compte = await screen.findByRole('combobox', { name: 'Compte' });
+    await u.click(screen.getByRole('button', { name: 'Ajouter un achat' }));
+    const compte = await within(screen.getByRole('dialog')).findByRole('combobox', { name: 'Compte' });
     expect((compte as HTMLSelectElement).value).toBe('');
     await u.type(screen.getByLabelText('Libellé'), 'Matériel');
     await u.type(screen.getByLabelText('Montant TTC (€)'), '50');
@@ -106,6 +120,7 @@ describe('le compte dans le formulaire et le détail', () => {
     rendre();
     const u = userEvent.setup();
     await u.click(screen.getByText('Fournisseur démo'));
+    await u.click(screen.getByRole('button', { name: 'Tout le détail' }));
     const terme = await screen.findByText('Compte', { selector: 'dt' });
     expect(terme.nextSibling?.textContent).toBe('Compte perso démo');
   });

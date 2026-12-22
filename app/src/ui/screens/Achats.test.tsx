@@ -46,27 +46,33 @@ function rendre(stockage = stockageMemoireJustificatifs()) {
   return { ...rendu, stockage };
 }
 
+/** La ligne s'ouvre dessous ; le détail entier est derrière un bouton. */
+async function ouvrirLeDetail(u: ReturnType<typeof userEvent.setup>, nom: RegExp): Promise<void> {
+  await u.click(screen.getByRole('button', { name: nom }));
+  await u.click(screen.getByRole('button', { name: 'Tout le détail' }));
+  await screen.findByText('Fournisseur', { selector: 'dt' });
+}
+
 describe('ce que l’absence de pièce coûte', () => {
   // « Justificatif manquant » n'incite personne à chercher une facture ; un
   // montant, si. C'est toute la raison d'être de l'écran.
   it('chiffre la TVA non récupérable faute de pièce', () => {
     semer({ depenses: [depense()] });
     rendre();
-    const bandeau = screen.getByText(/sans justificatif/i);
-    expect(bandeau.textContent).toMatch(/20,00|20\s?€/);
+    expect(screen.getByRole('button', { name: /Il manque la pièce/ }).textContent).toMatch(/20,00.€ de TVA non récupérable sans elle/);
   });
 
   it('ne montre aucun avertissement quand toutes les pièces sont là', () => {
     semer({ depenses: [depense({ justificatifId: 'p1' })] });
     rendre();
-    expect(screen.queryByText(/sans justificatif/i)).toBeNull();
+    expect(screen.queryByText(/Il manque la pièce/)).toBeNull();
   });
 
   it('marque chaque ligne sans pièce, et dit pourquoi la TVA manque', () => {
     semer({ depenses: [depense()] });
     rendre();
-    expect(screen.getByRole('button', { name: 'à joindre' })).toBeTruthy();
-    expect(screen.getByTitle('TVA non récupérable : pièce manquante')).toBeTruthy();
+    expect(screen.getByText('pièce à joindre')).toBeTruthy();
+    expect(screen.getByText(/20,00.€ avec la pièce/)).toBeTruthy();
   });
 });
 
@@ -76,7 +82,7 @@ describe('dépôt d’une pièce', () => {
     const { stockage } = rendre();
     const utilisateur = userEvent.setup();
 
-    await utilisateur.click(screen.getByRole('button', { name: /Abonnement/ }));
+    await ouvrirLeDetail(utilisateur, /Abonnement/);
     const champ = await screen.findByLabelText(/Déposer une pièce/i);
     await utilisateur.upload(
       champ,
@@ -98,7 +104,7 @@ describe('dépôt d’une pièce', () => {
     semer({ depenses: [depense({ justificatifId: 'j1' })] });
     rendre();
     const utilisateur = userEvent.setup();
-    await utilisateur.click(screen.getByRole('button', { name: /Abonnement/ }));
+    await ouvrirLeDetail(utilisateur, /Abonnement/);
     await utilisateur.click(screen.getByRole('button', { name: /^Détacher/ }));
 
     expect(useFaits.getState().faits.depenses[0]?.justificatifId).toBe('j1');
@@ -119,7 +125,7 @@ describe('dépôt d’une pièce', () => {
     // celui du sélecteur.
     const utilisateur = userEvent.setup({ applyAccept: false });
 
-    await utilisateur.click(screen.getByRole('button', { name: /Abonnement/ }));
+    await ouvrirLeDetail(utilisateur, /Abonnement/);
     await utilisateur.upload(
       await screen.findByLabelText(/Déposer une pièce/i),
       new File(['<html>'], 'page.html', { type: 'text/html' })
@@ -137,7 +143,7 @@ describe('dépôt d’une pièce', () => {
     rendre();
     const utilisateur = userEvent.setup();
 
-    await utilisateur.click(screen.getByRole('button', { name: /Abonnement/ }));
+    await ouvrirLeDetail(utilisateur, /Abonnement/);
     await utilisateur.upload(
       await screen.findByLabelText(/Déposer une pièce/i),
       new File(['abc'], 'facture.pdf', { type: 'application/pdf' })
@@ -153,7 +159,7 @@ describe('dépôt d’une pièce', () => {
     const { stockage } = rendre();
     const utilisateur = userEvent.setup();
 
-    await utilisateur.click(screen.getByRole('button', { name: /Abonnement/ }));
+    await ouvrirLeDetail(utilisateur, /Abonnement/);
     await utilisateur.upload(
       await screen.findByLabelText(/Déposer une pièce/i),
       new File(['abc'], 'facture.pdf', { type: 'application/pdf' })
@@ -178,9 +184,9 @@ describe('franchise en base', () => {
       depenses: [depense({ justificatifId: 'p1' })]
     });
     rendre();
-    expect(screen.queryByText('TVA déductible')).toBeNull();
-    expect(screen.queryByRole('columnheader', { name: 'dont TVA' })).toBeNull();
-    expect(screen.queryByText(/sans justificatif/i)).toBeNull();
+    expect(screen.queryByText('TVA récupérée')).toBeNull();
+    expect(screen.queryByRole('columnheader', { name: 'TVA' })).toBeNull();
+    expect(screen.queryByText(/Il manque la pièce/)).toBeNull();
   });
 
   /**
@@ -196,8 +202,8 @@ describe('franchise en base', () => {
     rendre();
     expect(screen.getByText(/Au micro, tes frais ne se déduisent pas/)).toBeTruthy();
     expect(screen.queryByText(/ne récupère pas sa TVA/)).toBeNull();
-    expect(screen.queryByText('TVA déductible')).toBeNull();
-    expect(screen.queryByRole('columnheader', { name: 'dont TVA' })).toBeNull();
+    expect(screen.queryByText('TVA récupérée')).toBeNull();
+    expect(screen.queryByRole('columnheader', { name: 'TVA' })).toBeNull();
     // Une pièce manque : la tuile le dit ; le bandeau de TVA perdue ne compte
     // que la TVA qu'une pièce aurait rendue récupérable — aucune en franchise.
     expect(document.body.textContent).not.toContain('TVA non récupérable');
@@ -207,8 +213,8 @@ describe('franchise en base', () => {
     semer({ depenses: [depense({ justificatifId: 'p1' })] });
     rendre();
     expect(screen.getByText(/ne récupère pas sa TVA/)).toBeTruthy();
-    expect(screen.getByText('TVA déductible')).toBeTruthy();
-    expect(screen.getByRole('columnheader', { name: 'dont TVA' })).toBeTruthy();
+    expect(screen.getByText('TVA récupérée')).toBeTruthy();
+    expect(screen.getByRole('columnheader', { name: 'TVA' })).toBeTruthy();
   });
 });
 
@@ -233,7 +239,7 @@ describe('rapprochement bancaire', () => {
     semer({ depenses: [depense()], mouvementsBancaires: [] });
     rendre();
     const utilisateur = userEvent.setup();
-    await utilisateur.click(screen.getByRole('button', { name: /Abonnement/ }));
+    await ouvrirLeDetail(utilisateur, /Abonnement/);
 
     expect(screen.getAllByText(/Aucun relevé bancaire/i).length).toBeGreaterThan(0);
     expect(screen.queryByRole('button', { name: 'Rapprochée' })).toBeNull();
@@ -249,7 +255,7 @@ describe('rapprochement bancaire', () => {
     });
     rendre();
     const utilisateur = userEvent.setup();
-    await utilisateur.click(screen.getByRole('button', { name: /Abonnement/ }));
+    await ouvrirLeDetail(utilisateur, /Abonnement/);
 
     await utilisateur.click(screen.getByRole('button', { name: 'Rapprochée' }));
     expect(useFaits.getState().faits.depenses[0]?.rapprochement).toBe('rapproche');
@@ -263,7 +269,7 @@ describe('saisie', () => {
     rendre();
     const utilisateur = userEvent.setup();
 
-    await utilisateur.click(screen.getByRole('button', { name: 'Ajouter une dépense' }));
+    await utilisateur.click(screen.getByRole('button', { name: 'Ajouter un achat' }));
     await utilisateur.type(screen.getByLabelText('Libellé'), 'Train Paris-Lyon');
     await utilisateur.type(screen.getByLabelText('Montant TTC (€)'), '88');
     await utilisateur.clear(screen.getByLabelText('Taux de TVA (%)'));
@@ -283,7 +289,7 @@ describe('saisie', () => {
     rendre();
     const utilisateur = userEvent.setup();
 
-    await utilisateur.click(screen.getByRole('button', { name: 'Ajouter une dépense' }));
+    await utilisateur.click(screen.getByRole('button', { name: 'Ajouter un achat' }));
     await utilisateur.type(screen.getByLabelText('Libellé'), 'Vide');
     await utilisateur.type(screen.getByLabelText('Montant TTC (€)'), '0');
     await utilisateur.click(screen.getByRole('button', { name: /Ajouter, puis déposer la pièce/ }));
@@ -298,7 +304,7 @@ describe('saisie', () => {
     rendre();
     const utilisateur = userEvent.setup();
 
-    await utilisateur.click(screen.getByRole('button', { name: 'Ajouter une dépense' }));
+    await utilisateur.click(screen.getByRole('button', { name: 'Ajouter un achat' }));
     await utilisateur.type(screen.getByLabelText('Libellé'), 'Sans date');
     await utilisateur.type(screen.getByLabelText('Montant TTC (€)'), '40');
     await utilisateur.click(screen.getByRole('button', { name: /Ajouter, puis déposer la pièce/ }));
@@ -314,7 +320,7 @@ describe('saisie', () => {
 describe('liste vide', () => {
   it('dit ce qui manque au lieu d’afficher un tableau vide', () => {
     rendre();
-    expect(screen.getByText(/Aucune dépense enregistrée/)).toBeTruthy();
+    expect(screen.getByText(/Aucun achat noté/)).toBeTruthy();
   });
 });
 
@@ -359,6 +365,7 @@ describe('période d’observation', () => {
     semer();
     const onMois = vi.fn();
     render(<Achats mois={mois('2026-06')} onMois={onMois} />);
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Mois' }));
     await userEvent.setup().click(screen.getByRole('button', { name: 'Période précédente' }));
     expect(onMois).toHaveBeenLastCalledWith('2026-05');
   });
@@ -397,7 +404,7 @@ describe('corriger une dépense', () => {
     rendre();
     const utilisateur = userEvent.setup();
 
-    await utilisateur.click(screen.getByRole('button', { name: /Abonnment/ }));
+    await ouvrirLeDetail(utilisateur, /Abonnment/);
     await utilisateur.click(screen.getByRole('button', { name: 'Corriger cette dépense' }));
 
     const champ = screen.getByLabelText('Libellé');
@@ -417,7 +424,7 @@ describe('corriger une dépense', () => {
     rendre();
     const utilisateur = userEvent.setup();
 
-    await utilisateur.click(screen.getByRole('button', { name: /Abonnement/ }));
+    await ouvrirLeDetail(utilisateur, /Abonnement/);
     await utilisateur.click(screen.getByRole('button', { name: 'Corriger cette dépense' }));
     const champ = screen.getByLabelText('Libellé');
     await utilisateur.clear(champ);
@@ -434,7 +441,7 @@ describe('corriger une dépense', () => {
     rendre();
     const utilisateur = userEvent.setup();
 
-    await utilisateur.click(screen.getByRole('button', { name: /Abonnement/ }));
+    await ouvrirLeDetail(utilisateur, /Abonnement/);
     await utilisateur.click(screen.getByRole('button', { name: 'Corriger cette dépense' }));
 
     expect(screen.getByLabelText<HTMLInputElement>('Libellé').value).toBe('Abonnement');
@@ -463,7 +470,7 @@ describe('supprimer une dépense', () => {
     semer(rapprochee());
     rendre();
     const utilisateur = userEvent.setup();
-    await utilisateur.click(screen.getByRole('button', { name: /Abonnement/ }));
+    await ouvrirLeDetail(utilisateur, /Abonnement/);
     await utilisateur.click(screen.getByRole('button', { name: 'Supprimer cette dépense' }));
 
     expect(useFaits.getState().faits.depenses).toHaveLength(1);
@@ -480,7 +487,7 @@ describe('supprimer une dépense', () => {
     semer(rapprochee());
     rendre();
     const utilisateur = userEvent.setup();
-    await utilisateur.click(screen.getByRole('button', { name: /Abonnement/ }));
+    await ouvrirLeDetail(utilisateur, /Abonnement/);
     await utilisateur.click(screen.getByRole('button', { name: 'Supprimer cette dépense' }));
     await utilisateur.click(screen.getByRole('button', { name: 'Supprimer la dépense' }));
 
@@ -493,7 +500,7 @@ describe('supprimer une dépense', () => {
     semer({ ...rapprochee(), entreprise: { ...faitsVides().entreprise, tvaDepuis: null } });
     rendre();
     const utilisateur = userEvent.setup();
-    await utilisateur.click(screen.getByRole('button', { name: /Abonnement/ }));
+    await ouvrirLeDetail(utilisateur, /Abonnement/);
     await utilisateur.click(screen.getByRole('button', { name: 'Supprimer cette dépense' }));
     expect(screen.getByRole('group', { name: /quitte le registre/ }).textContent).not.toMatch(/TVA déductible/);
   });
@@ -502,7 +509,7 @@ describe('supprimer une dépense', () => {
     semer(rapprochee());
     rendre();
     const utilisateur = userEvent.setup();
-    await utilisateur.click(screen.getByRole('button', { name: /Abonnement/ }));
+    await ouvrirLeDetail(utilisateur, /Abonnement/);
     await utilisateur.click(screen.getByRole('button', { name: 'Supprimer cette dépense' }));
     expect(screen.getByRole('group', { name: /quitte le registre/ }).textContent).toMatch(/et sa TVA déductible avec elle/);
   });
@@ -511,7 +518,7 @@ describe('supprimer une dépense', () => {
     semer(rapprochee());
     rendre();
     const utilisateur = userEvent.setup();
-    await utilisateur.click(screen.getByRole('button', { name: /Abonnement/ }));
+    await ouvrirLeDetail(utilisateur, /Abonnement/);
     await utilisateur.click(screen.getByRole('button', { name: 'Supprimer cette dépense' }));
     await utilisateur.click(screen.getByRole('button', { name: 'Garder' }));
 
@@ -531,35 +538,38 @@ describe('supprimer une dépense', () => {
  * décembre. Le mois choisi est LE mois de l'application.
  */
 describe('le mois choisi ancre la période', () => {
-  it('ouvre sur le mois choisi, en maille « Mois » par défaut', () => {
+  /* Sur le mois, la page s'ouvrait vide en décembre pendant qu'une pièce
+     manquait depuis octobre (planche validée le 22/12). */
+  it('ouvre sur l’année du mois choisi', () => {
     semer();
     render(<Achats mois={mois('2025-03')} />);
-    expect(screen.getByText(/Dépenses · mars 2025/)).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Mois' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('status').textContent).toBe('2025');
+    expect(screen.getByRole('button', { name: 'Année' }).getAttribute('aria-pressed')).toBe('true');
   });
 
-  it('retombe sur le mois courant quand l’écran est monté seul', () => {
+  it('retombe sur l’année courante quand l’écran est monté seul', () => {
     semer();
     render(<Achats />);
-    const attendu = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' })
-      .format(new Date());
-    expect(screen.getByText(`Dépenses · ${attendu}`)).toBeTruthy();
+    expect(screen.getByRole('status').textContent).toBe(String(new Date().getFullYear()));
   });
 
   /** Le mois partagé, déplacé sur un autre écran, déplace la période d'ici. */
-  it('suit le mois partagé quand il change', () => {
+  it('suit le mois partagé quand il change', async () => {
     semer();
     const rendu = render(<Achats mois={mois('2025-03')} />);
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Mois' }));
     rendu.rerender(<Achats mois={mois('2025-02')} />);
-    expect(screen.getByText(/Dépenses · février 2025/)).toBeTruthy();
+    expect(screen.getByRole('status').textContent).toMatch(/février 2025/i);
   });
 
-  it('ne montre que les dépenses du mois choisi', () => {
+  it('ne montre que les dépenses du mois choisi', async () => {
     semer({ depenses: [
       depense({ id: 'a', libelle: 'Ce mois', payeeLe: dateISO('2026-09-10') }),
       depense({ id: 'b', libelle: 'Autre mois', payeeLe: dateISO('2026-08-10') })
     ] });
     rendre();
+    expect(screen.getByText('Autre mois')).toBeTruthy();
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Mois' }));
     expect(screen.getByText('Ce mois')).toBeTruthy();
     expect(screen.queryByText('Autre mois')).toBeNull();
   });
@@ -574,27 +584,83 @@ const mouvement = (m: Partial<Faits['mouvementsBancaires'][number]> = {}) => ({
   rapprocheAvec: null, sansContrepartie: null, ignoree: false, ...m
 });
 
-describe('repère et tuiles', () => {
-  it('annonce les justificatifs manquants avec l’accord du pluriel', () => {
-    semer({ depenses: [depense({ id: 'a' }), depense({ id: 'b' })] });
-    rendre();
-    expect(screen.getByText('2 justificatifs manquants')).toBeTruthy();
-  });
+/** Chaque achat est dans un groupe, et un seul : l'ancien écran disait la même pièce quatre fois. */
+describe('chiffres et groupes', () => {
+  const groupe = (nom: RegExp) => screen.queryByRole('region', { name: nom });
+  const sansPiece = () => screen.getByText('Sans pièce').parentElement?.textContent;
 
-  it('dit que tout est justifié quand chaque dépense a sa pièce', () => {
-    semer({ depenses: [depense({ justificatifId: 'p1' })] });
+  it('compte les pièces manquantes, et dit quand tout est justifié', () => {
+    semer({ depenses: [depense({ id: 'a' }), depense({ id: 'b' }), depense({ id: 'c', justificatifId: 'p' })] });
     rendre();
-    expect(screen.getByText('Tout est justifié')).toBeTruthy();
-  });
-
-  it('souligne « À rapprocher » seulement quand il reste quelque chose', () => {
-    semer({ depenses: [depense({ justificatifId: 'p1' })] });
-    rendre();
-    expect(screen.getByText('À rapprocher').parentElement?.className).not.toMatch(/Soulignee/);
+    expect(sansPiece()).toBe('Sans pièce2sur 3 achats');
+    expect(within(groupe(/Il manque la pièce/)!).getAllByText('pièce à joindre')).toHaveLength(2);
     cleanup();
-    semer({ depenses: [depense()], mouvementsBancaires: [mouvement()] });
+    semer({ depenses: [depense({ justificatifId: 'p1' })] });
     rendre();
-    expect(screen.getByText('À rapprocher').parentElement?.className).toMatch(/Soulignee/);
+    expect(sansPiece()).toBe('Sans pièce0tout est justifié');
+    expect(groupe(/C’est en ordre/)).toBeTruthy();
+  });
+
+  it('un achat avec sa pièce, absent du relevé, est à vérifier et pas en ordre', () => {
+    semer({ depenses: [depense({ justificatifId: 'p1' })], mouvementsBancaires: [mouvement()] });
+    rendre();
+    expect(groupe(/À vérifier/)).toBeTruthy();
+    expect(groupe(/C’est en ordre/)).toBeNull();
+  });
+
+  // Hors de « Tout », un achat sans date disparaissait : ni compté, ni signalé sur la ligne.
+  it('un achat sans date se voit dans toutes les périodes', async () => {
+    semer({ depenses: [depense({ payeeLe: null })] });
+    rendre();
+    const g = groupe(/Sans date de paiement/)!;
+    await userEvent.setup().click(within(g).getByRole('button', { name: 'Saisir la date' }));
+    expect(screen.getByLabelText('Payée le')).toBeTruthy();
+  });
+
+  it('les paiements pas encore notés vont du plus récent au plus ancien', () => {
+    semer({ mouvementsBancaires: [mouvement({ id: 'm1', date: dateISO('2026-03-02'), libelle: 'CB BISTROT ANCIEN' }), mouvement({ id: 'm2', date: dateISO('2026-05-02'), libelle: 'CB BISTROT RECENT' })] });
+    rendre();
+    const texte = groupe(/Pas encore notés/)!.textContent!;
+    expect(texte.indexOf('RECENT')).toBeGreaterThan(-1);
+    expect(texte.indexOf('RECENT')).toBeLessThan(texte.indexOf('ANCIEN'));
+  });
+
+  it('un groupe se replie en gardant son montant', async () => {
+    semer({ depenses: [depense()] });
+    rendre();
+    const bouton = screen.getByRole('button', { name: /Il manque la pièce/ });
+    await userEvent.setup().click(bouton);
+    expect(bouton.getAttribute('aria-expanded')).toBe('false');
+    expect(screen.queryByText('pièce à joindre')).toBeNull();
+    expect(bouton.textContent).toMatch(/120,00/);
+  });
+
+  it('filtre par poste : les chiffres et les groupes suivent, la répartition garde le tout', async () => {
+    semer({ depenses: [
+      depense({ id: 'a', categorie: 'Matériel', montantTtc: euros(900) }),
+      depense({ id: 'b', categorie: 'Logiciels', montantTtc: euros(100) }),
+      depense({ id: 'c', montantTtc: euros(50) })
+    ] });
+    rendre();
+    const u = userEvent.setup();
+    const poste = screen.getByRole('combobox', { name: 'Poste' });
+    await u.selectOptions(poste, 'Logiciels');
+    expect(screen.getByText('TTC, 1 achat')).toBeTruthy();
+    expect(within(screen.getByRole('list', { name: 'Dépensé par poste' })).getAllByRole('listitem').map((x) => x.textContent))
+      .toEqual([expect.stringMatching(/^Matériel900/), expect.stringMatching(/^Logiciels100/), expect.stringMatching(/^Non classé50/)]);
+    await u.selectOptions(poste, 'Non classé');
+    expect(screen.getByText('TTC, 1 achat')).toBeTruthy();
+  });
+
+  it('joint la pièce depuis la ligne, et dit le refus sur place', async () => {
+    semer({ depenses: [depense()] });
+    const { stockage } = rendre();
+    const u = userEvent.setup({ applyAccept: false });
+    await u.upload(screen.getByLabelText('Joindre la pièce, Fournisseur'), new File(['x'], 'p.html', { type: 'text/html' }));
+    expect((await screen.findByRole('alert')).textContent).toMatch(/Format non accepté/);
+    await u.upload(screen.getByLabelText('Joindre la pièce, Fournisseur'), new File(['x'], 'p.pdf', { type: 'application/pdf' }));
+    await waitFor(() => expect(stockage.contenu.size).toBe(1));
+    await screen.findByRole('region', { name: /C’est en ordre/ });
   });
 });
 
@@ -603,10 +669,12 @@ describe('rapprochement bancaire', () => {
   // dans l'écran des achats : la dépense oubliée n'était jamais saisie.
   it('crée la dépense depuis l’opération, pré-remplie, et la relie', async () => {
     semer({ mouvementsBancaires: [mouvement()] });
+    window.location.hash = '#/achats';
     rendre();
     const utilisateur = userEvent.setup();
 
-    await utilisateur.click(screen.getByRole('button', { name: 'Créer la dépense' }));
+    await utilisateur.click(screen.getByRole('link', { name: 'Un achat, avec sa pièce' }));
+    await waitFor(() => screen.getByLabelText('Fournisseur'));
     expect(screen.getByLabelText<HTMLInputElement>('Fournisseur').value).toBe('Github');
     expect(screen.getByLabelText<HTMLInputElement>('Montant TTC (€)').value).toBe('24');
     expect(screen.getByLabelText<HTMLInputElement>('Payée le').value).toBe('2026-09-12');
@@ -615,6 +683,24 @@ describe('rapprochement bancaire', () => {
     const faits = useFaits.getState().faits;
     expect(faits.depenses).toHaveLength(1);
     expect(faits.mouvementsBancaires[0]?.rapprocheAvec).toBe(faits.depenses[0]?.id);
+    // Le détail s'ouvre, pas le formulaire une seconde fois.
+    await screen.findByLabelText(/Déposer une pièce/);
+    expect(screen.queryByRole('button', { name: /Créer et relier/ })).toBeNull();
+    window.location.hash = '';
+  });
+
+  // L'adresse restait sur l'opération : le même lien, recliqué, ne changeait rien.
+  it('fermer la saisie sans enregistrer permet de la rouvrir', async () => {
+    semer({ mouvementsBancaires: [mouvement()] });
+    window.location.hash = '#/achats/depense:m1';
+    rendre();
+    const u = userEvent.setup();
+    await u.keyboard('{Escape}');
+    expect(window.location.hash).toBe('#/achats');
+    await waitFor(() => expect(screen.queryByLabelText('Fournisseur')).toBeNull());
+    await u.click(screen.getByRole('link', { name: 'Un achat, avec sa pièce' }));
+    await waitFor(() => screen.getByLabelText('Fournisseur'));
+    window.location.hash = '';
   });
 
   /* Demandé le 14/12 : une sortie inconnue du relevé (un restaurant) ne
@@ -637,15 +723,13 @@ describe('rapprochement bancaire', () => {
       mouvementsBancaires: [mouvement()]
     });
     rendre();
-    const bloc = screen.getByText('Rapprochement bancaire').closest('section') as HTMLElement;
-    // Deux « Relier » : l'opération (côté haut) et la dépense en attente. Les deux posent le même lien.
-    await userEvent.setup().click(within(bloc).getAllByRole('button', { name: 'Relier' })[0] as HTMLElement);
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Oui, le relier' }));
     const faits = useFaits.getState().faits;
     expect(faits.mouvementsBancaires[0]?.rapprocheAvec).toBe('d1');
     expect(faits.depenses[0]?.rapprochement).toBe('rapproche');
   });
 
-  it('associe un crédit à la facture en attente, encaissée à la date de l’opération', async () => {
+  it('renvoie à la Trésorerie les lignes qui ne sont pas des achats, sans les taire', async () => {
     semer({
       recettes: [{
         id: 'r1', clientNom: 'Client Fictif', libelle: 'Prestation', montant: euros(4160),
@@ -654,10 +738,10 @@ describe('rapprochement bancaire', () => {
       mouvementsBancaires: [mouvement({ montant: euros(4160), libelle: 'VIR SEPA CLIENT' })]
     });
     rendre();
-    await userEvent.setup().click(screen.getByRole('button', { name: 'Associer' }));
-    const faits = useFaits.getState().faits;
-    expect(faits.recettes[0]?.encaisseeLe).toBe('2026-09-12');
-    expect(faits.mouvementsBancaires[0]?.rapprocheAvec).toBe('r1');
+    // « Oui, l'encaisser » s'y donne : une seule page tranche une ligne du relevé.
+    expect(screen.getByText(/1 autre ligne du relevé attend ta réponse/)).toBeTruthy();
+    expect(screen.getByRole('link', { name: /Répondre dans Trésorerie/ }).getAttribute('href')).toBe('#/tresorerie/releve');
+    expect(screen.queryByText(/Pas encore notés/)).toBeNull();
   });
 
   it('range une dépense « hors compte » : elle n’attend plus d’opération', async () => {
@@ -670,7 +754,8 @@ describe('rapprochement bancaire', () => {
   it('n’apparaît pas sans relevé importé', () => {
     semer({ depenses: [depense()] });
     rendre();
-    expect(screen.queryByText('Rapprochement bancaire')).toBeNull();
+    expect(screen.queryByText(/Pas encore notés/)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Hors compte' })).toBeNull();
   });
 });
 
@@ -681,7 +766,7 @@ describe('registre en tableau', () => {
       depense({ id: 'b', payeeLe: dateISO('2026-08-03') })
     ] });
     rendre();
-    expect(screen.getAllByRole('img', { name: 'récurrente' })).toHaveLength(1);
+    expect(screen.getAllByRole('img', { name: 'récurrente' })).toHaveLength(2);
     expect(screen.getByText(/de dépenses récurrentes sur la période/)).toBeTruthy();
   });
 
@@ -690,15 +775,20 @@ describe('registre en tableau', () => {
   it('pointe le suivi de TVA vers #/obligations/tva', () => {
     semer({ depenses: [depense()] });
     rendre();
-    expect(screen.getByRole('link', { name: /Suivi & déclaration TVA/ }).getAttribute('href'))
+    expect(screen.getByRole('link', { name: 'Ta TVA' }).getAttribute('href'))
       .toBe('#/obligations/tva');
   });
 
   it('ouvre la dépense au clic sur sa ligne', async () => {
     semer({ depenses: [depense()] });
     rendre();
-    await userEvent.setup().click(screen.getByRole('button', { name: /Abonnement/ }));
-    expect(await screen.findByLabelText(/Déposer une pièce/i)).toBeTruthy();
+    const u = userEvent.setup();
+    await u.click(screen.getByText('pièce à joindre'));
+    const ligne = screen.getByRole('button', { name: /Abonnement/ });
+    expect(ligne.getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByText('Pays du fournisseur')).toBeTruthy();
+    await u.click(ligne);
+    expect(screen.queryByText('Pays du fournisseur')).toBeNull();
   });
 });
 
@@ -718,16 +808,18 @@ describe('un achat né d’une ligne du relevé', () => {
   it('le repas s’ouvre en « Repas », sans taux supposé, et ne propose pas de règle', async () => {
     const u = ouvrir('#/achats/repas:mv-1', ligne('CB BISTROT DEMO', -46.8));
     expect((screen.getByLabelText('Catégorie') as HTMLSelectElement).value).toBe('Repas');
-    const taux = screen.getByLabelText('Taux de TVA (%)') as HTMLInputElement;
-    expect(taux.value).toBe('');
+    const tva = screen.getByLabelText('TVA du ticket (€)') as HTMLInputElement;
+    expect(tva.value).toBe('');
+    expect(screen.queryByLabelText('Taux de TVA (%)')).toBeNull();
     expect(screen.queryByLabelText(/la prochaine fois, le classer seul/)).toBeNull();
     await u.click(screen.getByRole('button', { name: 'Créer et relier à l’opération' }));
-    expect(screen.getByRole('alert').textContent).toMatch(/lu sur la pièce/);
+    expect(screen.getByRole('alert').textContent).toMatch(/imprimée sur le ticket/);
     expect(useFaits.getState().faits.depenses).toHaveLength(0);
-    await u.type(taux, '10');
+    await u.type(tva, '4,80');
     await u.click(screen.getByRole('button', { name: 'Créer et relier à l’opération' }));
     const { depenses, mouvementsBancaires } = useFaits.getState().faits;
-    expect(depenses[0]).toMatchObject({ categorie: 'Repas', montantTtc: 46.8, tauxTva: 0.1, justificatifId: null });
+    expect(depenses[0]).toMatchObject({ categorie: 'Repas', montantTtc: 46.8, justificatifId: null });
+    expect(depenses[0]!.tauxTva).toBeCloseTo(4.8 / 42, 10);
     expect(mouvementsBancaires[0]?.rapprocheAvec).toBe(depenses[0]?.id);
   });
 
@@ -746,7 +838,7 @@ describe('un achat né d’une ligne du relevé', () => {
   it('dit le nom et l’adresse à écrire sur le ticket, à qui déduit la TVA seulement', async () => {
     const u = ouvrir('#/achats/depense', ligne('X', -1));
     await u.selectOptions(screen.getByLabelText('Catégorie'), 'Repas');
-    expect((screen.getByLabelText('Taux de TVA (%)') as HTMLInputElement).value).toBe('');
+    expect((screen.getByLabelText('TVA du ticket (€)') as HTMLInputElement).value).toBe('');
     expect(screen.queryByText(/ton nom et ton adresse/)).toBeNull();
     cleanup();
     ouvrir('#/achats/repas:mv-1', ligne('CB BISTROT DEMO', -46.8));

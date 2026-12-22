@@ -38,11 +38,11 @@ describe('dossier de TVA et provision — accord sur les achats autoliquidés', 
   });
 
   // Si l'accord sautait : le redevable verrait 20 € dus sans déduction, ou une
-  // base lue comme HT alors que le montant est un TTC.
-  it('redevable : due et déductible, solde nul comme la provision, base = TTC − TVA', () => {
+  // base de 83 € sur une facture étrangère émise hors taxe de 100 €.
+  it('redevable : due et déductible, solde nul comme la provision, base = montant facturé', () => {
     const faits = poser({
       entreprise: { ...faitsVides().entreprise, tvaDepuis: mois('2025-01') },
-      depenses: [{ ...achatUe, montantTtc: euros(120) }] as Faits['depenses']
+      depenses: [achatUe] as Faits['depenses']
     });
     const d = dossierTvaDuTrimestre(faits, ...T3);
     expect(d.autoliquideeBase).toBe(100);
@@ -50,6 +50,14 @@ describe('dossier de TVA et provision — accord sur les achats autoliquidés', 
     expect(d.autoliquideeDeductible).toBe(20);
     expect(d.aPayer).toBe(0);
     expect(d.aPayer).toBe(tvaAReverserDe(faits));
+  });
+
+  // Le transport de voyageurs se taxe où il s'effectue : inscrit ici, un vol
+  // pris chez un transporteur étranger ferait déclarer 20 € qui ne sont pas dus.
+  it('un billet de transport pris à l’étranger n’y figure pas', () => {
+    const faits = poser({ depenses: [{ ...achatUe, categorie: 'Billet de transport' as const }] as Faits['depenses'] });
+    expect(dossierTvaDuTrimestre(faits, ...T3).autoliquidations).toHaveLength(0);
+    expect(tvaAReverserDe(faits)).toBe(0);
   });
 
   it('un achat en France n’y figure pas', () => {
