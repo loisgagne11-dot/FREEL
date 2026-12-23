@@ -200,6 +200,8 @@ describe('la carte du Pilote', () => {
     render(<FournisseurToasts><Pilote /></FournisseurToasts>);
     expect(await screen.findByRole('heading', { name: 'Ton compte et ton année' })).toBeTruthy();
     expect(screen.queryByRole('heading', { name: 'Ton année 2026' })).toBeNull();
+    // Foyer pas encore dit, et rien d'imposable : aucun montant à l'écran, donc rien de sous-évalué.
+    expect(screen.queryByText('Montants sous-évalués')).toBeNull();
   });
 
   it('se tait sur un dossier d’avant le démarrage, et une fois tout rempli', () => {

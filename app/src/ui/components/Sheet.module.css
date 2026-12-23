@@ -229,7 +229,7 @@
 .plein { left: 0; width: auto; border-left: none; background: var(--bg); box-shadow: none; }
 .plein .entete { justify-content: space-between; padding: 8px 18px 0; border-bottom: none; }
 .plein .titre { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.plein .fermer { width: auto; padding: 0; border: none; background: none; color: var(--text); font: inherit; font-size: 14px; font-weight: 600; }
+.plein .fermer { width: auto; margin-right: -8px; padding: 0 8px; border: none; background: none; color: var(--text); font: inherit; font-size: 14px; font-weight: 600; }
 .plein .corps { padding: 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
 @media (min-width: 961px) {
   .plein .entete { position: absolute; z-index: 1; width: 330px; padding: 22px 26px 0; }
