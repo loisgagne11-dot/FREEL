@@ -2582,3 +2582,11 @@ Planche `direction/avis-d-impot.html`, validée le 23/12. Obligations › Revenu
 |---|---|---|
 | Obligations › CFE | « Estimée pour » et le nom de la commune, à la place de l'avis de l'an passé quand il manque | sans changement de dessin |
 | Missions, Synthèse | « congés retirés » après les jours du carnet | sans changement de dessin |
+
+## 23/12 — Lot 120, la connexion
+
+| Écran | Planche `connexion.html` | Livré |
+|---|---|---|
+| Accueil, 1440 px | Deux colonnes sur la page | Les mêmes, dans la fenêtre « Bienvenue dans Freel » qui existait |
+| Accueil | « Utiliser mon propre projet Supabase » en bas | Dans Réglages › Compte seulement : un lien pour très peu de monde, hors du premier écran |
+| Réglages › Compte, sans session | Même formulaire | Conforme |

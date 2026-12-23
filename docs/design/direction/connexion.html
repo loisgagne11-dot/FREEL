@@ -1,0 +1,43 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Connexion (proposition)</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap"><link rel="stylesheet" href="./calme.css"><style>
+body { margin: 0; }
+.cp-ensemble { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; padding: 32px; }
+.cp-tel { width: 390px; min-height: 760px; border: 1px solid var(--line); border-radius: 26px; overflow: hidden; background: var(--bg); }
+.cp-top { display: flex; align-items: center; gap: 8px; padding: 16px 16px 0; }
+.cp-top .e-logo { padding: 0; font-size: 24px; margin-right: auto; }
+.cp-top .e-btn { min-height: 44px; padding: 0 16px; }
+.cp-main { display: flex; flex-direction: column; gap: 14px; padding: 14px 16px 20px; }
+.cp-carte { padding: 18px; border-radius: 20px; }
+.cp-carte h3 { margin: 0 0 6px; font-size: 17px; }
+.cp-carte p { margin: 0 0 10px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.cp-carte p strong { color: var(--text); }
+.cp-choix { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+.cp-choix .e-btn { width: 100%; }
+.cp-etapes { list-style: none; margin: 6px 0 0; padding: 0; counter-reset: etape; }
+.cp-etapes > li { position: relative; padding: 12px 0 12px 40px; border-top: 1px solid var(--line); }
+.cp-etapes > li:first-child { border-top: 0; }
+.cp-etapes > li::before { counter-increment: etape; content: counter(etape); position: absolute; left: 0; top: 12px; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; background: var(--tint-2); color: var(--muted); }
+.cp-etapes > li.fait::before { content: "✓"; background: var(--green-deep); color: var(--chip-ok); }
+.cp-etapes > li.ici::before { background: var(--green); color: var(--on-accent); }
+.cp-etapes > li.plus-tard { opacity: .55; }
+.cp-etapes b { display: block; font-size: 15px; margin-bottom: 3px; }
+.cp-etapes small { display: block; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.cp-lien { display: inline-flex; align-items: center; min-height: 44px; color: var(--green); font-weight: 600; font-size: 14px; }
+.cp-champ { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
+.cp-champ label { font-family: var(--mono); font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted-2); }
+.cp-champ input { min-height: 46px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--card-a); font: inherit; font-size: 14px; color: var(--text); }
+.cp-champ small { font-size: 12.5px; color: var(--muted); }
+.cp-verif { list-style: none; margin: 8px 0 0; padding: 0; }
+.cp-verif li { display: flex; gap: 10px; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.cp-verif li:first-child { border-top: 0; }
+.cp-verif .s { flex: 0 0 18px; font-weight: 700; }
+.cp-verif .ok .s { color: var(--green); }
+.cp-verif .ko .s { color: var(--red); }
+.cp-verif .av .s { color: var(--chip-warn); }
+.cp-verif small { display: block; color: var(--muted); font-size: 12.5px; line-height: 1.45; margin-top: 2px; }
+.cp-onglets { display: flex; gap: 6px; padding: 4px; border-radius: 999px; background: var(--tint-2); margin: 6px 0 4px; }
+.cp-onglets span { flex: 1; text-align: center; min-height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 999px; font-weight: 600; font-size: 14px; color: var(--muted); }
+.cp-onglets span.on { background: var(--card-a); color: var(--text); box-shadow: var(--sh-1, 0 1px 2px rgba(0,0,0,.08)); }
+.cp-ligne { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.cp-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.cp-legende { margin-top: 10px; font-size: 12.5px; color: var(--muted); max-width: 390px; line-height: 1.5; }
+.t{font-weight:700;font-size:17px;margin:0 0 12px}.cp-tel{min-height:690px}</style></head><body><div class="ec m-calme" style="width:1304px"><div class="cp-ensemble" id="p"><div><p class="t">Aujourd’hui, avant de te connecter</p><div class="cp-tel"><header class="cp-top"><div class="e-logo">fre<b>e</b>l</div></header><main class="cp-main"><section class="e-card cp-carte"><h3>3. Relier FREEL</h3><p>Dans ton projet : <strong>Project Settings › API</strong>.</p><p class="cp-champ"><label>Adresse du projet</label><input placeholder="https://….supabase.co"></p><p class="cp-champ"><label>Clé publique (anon)</label><input placeholder="eyJ…"></p><a class="e-btn go" style="width:100%">Vérifier</a></section></main></div><p class="cp-legende">Navigateur vidé ou nouveau : il faut retrouver l’adresse et la clé sur supabase.com, puis seulement se connecter.</p></div><div><p class="t">Proposé, première ouverture</p><div class="cp-tel"><header class="cp-top"><div class="e-logo">fre<b>e</b>l</div></header><main class="cp-main"><section class="e-card cp-carte"><h3>Retrouve ton dossier</h3><p>Tes données reviennent dès que tu es connecté.</p><div class="cp-onglets"><span class="on">Me connecter</span><span>Créer mon compte</span></div><p class="cp-champ"><label>Courriel</label><input value="demo@exemple.test"></p><p class="cp-champ"><label>Mot de passe</label><input type="password" value="factice-demo"></p><a class="e-btn go" style="width:100%">Me connecter</a><a class="cp-lien">Mot de passe oublié ?</a></section><section class="e-card cp-carte"><h3>Sans compte</h3><p>Tes données restent sur cet appareil seulement.</p><div class="cp-choix"><a class="e-btn">Commencer sans compte</a><a class="e-btn">Restaurer une sauvegarde</a><a class="e-btn">Voir la démonstration</a></div></section><a class="cp-lien" style="justify-content:center;color:var(--muted)">Utiliser mon propre projet Supabase</a></main></div><p class="cp-legende">Plus d’adresse ni de clé. Le navigateur remplit courriel et mot de passe s’il les a retenus. Ton propre projet reste possible, tout en bas.</p></div><div style="width:100%"><p class="t">Proposé, sur ordinateur</p><div style="border:1px solid var(--line);border-radius:22px;background:var(--bg);padding:44px 60px;display:grid;grid-template-columns:1fr 420px;gap:56px;align-items:center;box-sizing:border-box;width:1240px"><div><div class="e-logo" style="font-size:40px;padding:0">fre<b>e</b>l</div><h2 style="font-size:28px;margin:18px 0 8px">Retrouve ton dossier</h2><p style="color:var(--muted);font-size:16px;line-height:1.55;max-width:440px;margin:0 0 22px">Tes données reviennent dès que tu es connecté, sur ce PC comme sur ton téléphone.</p><div class="cp-actions"><a class="e-btn">Commencer sans compte</a><a class="e-btn">Restaurer une sauvegarde</a><a class="e-btn">Voir la démonstration</a></div><a class="cp-lien" style="color:var(--muted);margin-top:14px">Utiliser mon propre projet Supabase</a></div><section class="e-card cp-carte"><div class="cp-onglets"><span class="on">Me connecter</span><span>Créer mon compte</span></div><p class="cp-champ"><label>Courriel</label><input value="demo@exemple.test"></p><p class="cp-champ"><label>Mot de passe</label><input type="password" value="factice-demo"></p><a class="e-btn go" style="width:100%">Me connecter</a><a class="cp-lien">Mot de passe oublié ?</a></section></div></div></div></div></body></html>

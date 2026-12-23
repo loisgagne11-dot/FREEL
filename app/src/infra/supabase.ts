@@ -823,7 +823,20 @@ export function ecrireConfig(stockage: StockageLocal, config: ConfigSupabase | n
   }
 }
 
-/** La configuration effective : celle du build, ou celle saisie sur le poste. */
+/**
+ * La configuration effective : le projet choisi sur ce poste, sinon celui de
+ * FREEL, intégré à la publication.
+ *
+ * L'ordre compte. Le projet intégré passait devant : quelqu'un déjà relié à
+ * son propre projet aurait vu, le jour de la mise en ligne, sa session
+ * présentée à un projet qui ne la connaît pas — refusée, donc effacée.
+ */
 export function configEffective(stockage: StockageLocal): ConfigSupabase | null {
-  return configDeBuild() ?? lireConfig(stockage);
+  return lireConfig(stockage) ?? configDeBuild();
+}
+
+/** Ce projet est-il celui de FREEL ? L'écran ne parle alors ni d'adresse, ni de clé. */
+export function estProjetFreel(config: ConfigSupabase | null): boolean {
+  const freel = configDeBuild();
+  return freel !== null && config !== null && config.url === freel.url;
 }

@@ -74,9 +74,26 @@ jobs:
 
       # Reconstruit après les contrôles : le site publié est tiré d'un `dist`
       # produit par le build ordinaire, pas de ce qu'un contrôle aurait laissé.
+      #
+      # Le projet Supabase de FREEL s'y intègre, s'il est renseigné : deux
+      # VARIABLES du dépôt (Settings › Secrets and variables › Actions ›
+      # Variables), jamais écrites dans le dépôt. Ce ne sont pas des secrets :
+      # l'adresse et la clé publique partent dans la page. Le contrôle refuse
+      # de publier la clé SECRÈTE, qu'un tableau de bord montre juste à côté.
+      # Sans ces variables, l'application demande son projet comme avant.
+      - name: Contrôler le projet intégré
+        working-directory: app
+        run: node scripts/verifier-projet-integre.mjs
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+
       - name: Build the new app
         working-directory: app
         run: npm run build
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
 
       # Répertoire de publication construit explicitement, plutôt que d'envoyer
       # la racine du dépôt telle quelle : celle-ci contient app/ avec ses

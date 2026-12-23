@@ -1544,3 +1544,11 @@ Fonctions nouvelles, absentes de l'ancienne version : comparer un avis d'impôt,
 |---|---|---|
 | Estimer la CFE | ✅ | L'estimation du simulateur sert aussi aux provisions, aux Obligations, à l'Analyse et à la banque |
 | Carnet de commandes | ✅ | Missions et Synthèse, congés encore à poser retirés |
+
+## 23/12 — Lot 120, la connexion
+
+| Fonction | État | Où |
+|---|---|---|
+| Se connecter par courriel et mot de passe, le projet étant dans l'application, comme dans l'ancienne version | 🟢 | Accueil, Réglages › Compte |
+| Relier son propre projet, le guide en cinq étapes, la santé du projet | 🟢 conservés | Réglages › Compte, « Utiliser mon propre projet Supabase » |
+| Commencer sans compte, restaurer une sauvegarde, voir la démonstration | 🟢 conservés | Accueil |
