@@ -58,6 +58,28 @@
 .secondaire:focus-visible,
 .lien:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 
+/* Se connecter d'un côté, sans compte de l'autre ; empilés sur téléphone. */
+/* Au milieu de la fenêtre : posées en haut, elles laissaient sa moitié basse vide. */
+.deuxPortes {
+  display: grid;
+  grid-template-columns: minmax(0, 420px) minmax(0, 320px);
+  gap: 48px;
+  align-items: center;
+  align-content: center;
+  justify-content: center;
+  min-height: 62dvh;
+}
+
+.entete { margin: 0 0 12px; font-size: 12.5px; line-height: 1.55; color: var(--muted); }
+
+.sansCompte { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; min-width: 0; padding-top: 16px; }
+.sansCompte .texte { flex: none; }
+
+@media (max-width: 760px) {
+  .deuxPortes { grid-template-columns: minmax(0, 1fr); gap: 8px; min-height: 0; }
+  .sansCompte .secondaire { align-self: stretch; }
+}
+
 .demo {
   display: flex;
   flex-wrap: wrap;

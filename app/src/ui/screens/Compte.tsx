@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useId, useState } from 'react';
 import {
-  type ConfigSupabase, type Session, type StockageLocal, configDeBuild, configEffective,
+  type ConfigSupabase, type Session, type StockageLocal, configDeBuild, configEffective, estProjetFreel,
   ecrireConfig, ecrireSession, lireSession, reprendreSession
 } from '../../infra/supabase';
 import { oublierRetourDuLien, retourDuLien } from '../../infra/retourDuLien';
@@ -96,13 +96,18 @@ export interface ProprietesCompte {
 export function Compte({ stockage, ecran, verifier, moteur }: ProprietesCompte = {}) {
   const [local] = useState(() => stockage ?? stockageNavigateur());
   const [memoireEcran] = useState(() => ecran ?? stockageNavigateur('sessionStorage'));
-  const projetFixe = configDeBuild() !== null;
+  /** Le projet intégré à la publication, s'il y en a un. */
+  const integre = configDeBuild();
 
   const [config, setConfig] = useState<ConfigSupabase | null>(() => configEffective(local));
+  const projetFixe = estProjetFreel(config);
   const [session, setSession] = useState<Session | null>(null);
   // Une session conservée se reprend de façon asynchrone ; sans session
   // conservée, rien à attendre — le formulaire s'affiche d'emblée.
   const [repriseFaite, setRepriseFaite] = useState(() => config === null || lireSession(local) === null);
+  // Sur le projet de FREEL, l'étape retenue par l'onglet ne se reprend pas : la
+  // pastille « Non synchronisé » menait à « Adresse du projet, clé publique »
+  // quelqu'un qui n'avait qu'à se connecter (constaté le 23/12).
   const [etape, setEtapeEtat] = useState<EtapeGuide | null>(() => (projetFixe ? null : lireEtape(memoireEcran)));
   const [retour, setRetour] = useState<URLSearchParams | null>(() => retourDuLien());
   const [message, setMessage] = useState<string | null>(null);
@@ -147,14 +152,15 @@ export function Compte({ stockage, ecran, verifier, moteur }: ProprietesCompte =
    * « Changer de projet » mène droit à l'adresse et à la clé : c'est ce qu'on
    * vient changer. Une adresse enregistrée par erreur ne se corrigeait plus
    * (21/11) ; on ne change de projet que déconnecté, une session ouverte
-   * appartenant au projet d'avant.
+   * appartenant au projet d'avant. Quand FREEL a son projet, c'est à lui qu'on
+   * revient : le formulaire de connexion, sans adresse ni clé.
    */
   function oublierProjet(): void {
     ecrireConfig(local, null);
-    setConfig(null);
+    setConfig(integre);
     setSession(null);
     setMessage(null);
-    allerA(3);
+    allerA(integre === null ? 3 : null);
   }
 
   const attente = <p className={styles.consequence}>Chargement…</p>;
@@ -180,7 +186,8 @@ export function Compte({ stockage, ecran, verifier, moteur }: ProprietesCompte =
       <Guide
         etape={etape}
         onEtape={allerA}
-        config={config}
+        // Le guide relie un AUTRE projet : celui de FREEL n'y préremplit rien.
+        config={projetFixe && etape <= 3 ? null : config}
         onConfig={relier}
         stockage={local}
         session={session}
@@ -197,25 +204,33 @@ export function Compte({ stockage, ecran, verifier, moteur }: ProprietesCompte =
     vue = (
       <div className={styles.pile}>
         <TonCompte
-          titre="Ton compte"
+          titre={projetFixe ? 'Retrouve ton dossier' : 'Ton compte'}
           config={config}
           stockage={local}
           onSession={seConnecte}
-          entete={(
+          entete={projetFixe ? <p className={styles.explication}>Tes données reviennent dès que tu es connecté.</p> : (
             <p className={styles.explication}>
               Projet relié&nbsp;: <strong className={styles.mono}>{new URL(config.url).host}</strong>
             </p>
           )}
         />
+        {projetFixe ? (
+          <button type="button" className={styles.lien} onClick={() => allerA(1)}>
+            Utiliser mon propre projet Supabase
+          </button>
+        ) : (
         <section className={`${styles.carte} ${styles.plis}`} aria-label="Santé du projet">
         <SanteDuProjet
           config={config}
           {...(verifier === undefined ? {} : { verifier })}
-          pied={!projetFixe && (
-            <button type="button" className={styles.action} onClick={oublierProjet}>Changer de projet</button>
+          pied={(
+            <button type="button" className={styles.action} onClick={oublierProjet}>
+              {integre === null ? 'Changer de projet' : 'Revenir au compte FREEL'}
+            </button>
           )}
         />
         </section>
+        )}
       </div>
     );
   } else {

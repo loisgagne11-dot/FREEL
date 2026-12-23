@@ -1,11 +1,18 @@
-import { useEffect, useId, useState } from 'react';
+import { Suspense, lazy, useEffect, useId, useState } from 'react';
 import { useFaits } from '../../state/store';
-import type { Faits } from '../../state/schema';
+import { dossierVide } from '../../state/dossierVide';
 import { type Mois, type TypeActivite, dateISO, mois as versMois } from '../../domain/types';
 import { dateDuJour } from '../../state/selecteurs';
 import { Sheet } from './Sheet';
 import { useToast } from './Toasts';
 import styles from './Accueil.module.css';
+
+/** Différé : il porte le client du compte, inutile à qui commence sans. */
+const ConnexionAccueil = lazy(() => import('./Accueil.connexion').then((m) => ({ default: m.ConnexionAccueil })));
+
+/** FREEL a-t-il son projet ? Les deux valeurs s'écrivent à la publication, ensemble. */
+const freelASonProjet = (): boolean =>
+  Boolean(import.meta.env['VITE_SUPABASE_URL']) && Boolean(import.meta.env['VITE_SUPABASE_ANON_KEY']);
 
 /**
  * L'accueil à la première ouverture.
@@ -48,19 +55,6 @@ function ecrireEcarte(oui: boolean): void {
     if (oui) window.localStorage.setItem(CLE_ECARTE, 'oui');
     else window.localStorage.removeItem(CLE_ECARTE);
   } catch { /* stockage indisponible : l'accueil reviendra, sans dommage */ }
-}
-
-/**
- * Le dossier n'a encore rien reçu : ni profil, ni client, ni écriture.
- *
- * Exporté pour être éprouvé : c'est la condition qui décide de l'accueil, et
- * un champ oublié ici le ferait apparaître sur un dossier en cours.
- */
-export function dossierVide(f: Faits): boolean {
-  const e = f.entreprise;
-  return e.nom.trim() === '' && e.prenom.trim() === '' && e.debutActivite === null
-    && f.clients.length === 0 && f.missions.length === 0 && f.recettes.length === 0
-    && f.depenses.length === 0 && f.echeances.length === 0 && f.mouvementsBancaires.length === 0;
 }
 
 export function Accueil() {
@@ -124,6 +118,45 @@ function ContenuAccueil({ onFini }: { readonly onFini: () => void }) {
 
   if (demarrer) return <ProfilMinimal onFini={onFini} onRetour={() => setDemarrer(false)} />;
 
+  const demonstration = (
+    <>
+      <button type="button" className={styles.lien} onClick={() => void voirLaDemonstration()}>
+        Voir la démonstration
+      </button>
+      {refusDemo !== null && <p role="alert" className={styles.refus}>{refusDemo}</p>}
+    </>
+  );
+
+  /*
+   * Se connecter D'ABORD (planche `connexion.html`, 23/12). L'accueil offrait
+   * le compte sous « Reprendre l'ancienne application » : sur un navigateur
+   * neuf, quelqu'un dont le dossier est sur le compte ne s'y reconnaissait
+   * pas, fermait la fenêtre, et plus rien ne lui proposait de se connecter.
+   */
+  if (freelASonProjet()) {
+    return (
+      <div className={styles.deuxPortes}>
+        <Suspense fallback={<p className={styles.texte}>Chargement…</p>}>
+          <ConnexionAccueil onConnecte={() => aller('#/reglages/compte')} />
+        </Suspense>
+        <section className={styles.sansCompte} aria-label="Sans compte">
+          <h3 className={styles.titreChemin}>Sans compte</h3>
+          <p className={styles.texte}>
+            Tes données restent sur cet appareil seulement. Tu pourras créer un
+            compte plus tard.
+          </p>
+          <button type="button" className={styles.secondaire} onClick={() => setDemarrer(true)}>
+            Commencer sans compte
+          </button>
+          <button type="button" className={styles.secondaire} onClick={() => aller('#/reglages/donnees')}>
+            Restaurer une sauvegarde
+          </button>
+          {demonstration}
+        </section>
+      </div>
+    );
+  }
+
   return (
     <div className={styles.accueil}>
       <p className={styles.chapeau}>
@@ -143,11 +176,10 @@ function ContenuAccueil({ onFini }: { readonly onFini: () => void }) {
           </button>
         </li>
         <li className={styles.chemin}>
-          <h3 className={styles.titreChemin}>Reprendre l’ancienne application</h3>
+          <h3 className={styles.titreChemin}>J’ai déjà un compte</h3>
           <p className={styles.texte}>
-            Tes données sont sur ton compte&nbsp;? Connecte-toi, puis
-            «&nbsp;Reprendre les données de l’ancienne application&nbsp;». Si elles
-            étaient dans ce navigateur, elles auraient déjà été reprises.
+            Connecte-toi pour retrouver ton dossier, y compris celui de
+            l’ancienne application.
           </p>
           <button type="button" className={styles.secondaire} onClick={() => aller('#/reglages/compte')}>
             Aller au compte
@@ -170,10 +202,7 @@ function ContenuAccueil({ onFini }: { readonly onFini: () => void }) {
           Juste regarder&nbsp;? Le jeu de démonstration montre un dossier fictif,
           déjà rempli. Il se retire d’un geste, dans Données.
         </p>
-        <button type="button" className={styles.lien} onClick={() => void voirLaDemonstration()}>
-          Voir la démonstration
-        </button>
-        {refusDemo !== null && <p role="alert" className={styles.refus}>{refusDemo}</p>}
+        {demonstration}
       </div>
     </div>
   );
