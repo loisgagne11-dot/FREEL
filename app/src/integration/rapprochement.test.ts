@@ -14,7 +14,7 @@ import { lecteurDeLignes } from '../state/selecteurs.classement';
 import { etatProjection } from '../state/selecteurs.argent';
 import { moisConnus } from '../state/selecteurs.moisParMois';
 import { etatPilote } from '../state/selecteurs.pilote';
-import { echeanceAutreMontant, lignesReunies, propositionsGroupees } from '../state/selecteurs.regroupements';
+import { echeanceAutreMontant, propositionsGroupees } from '../state/selecteurs.regroupements';
 import { ecartAvecLaBanque } from '../state/selecteurs.reglages';
 import { useFaits } from '../state/store';
 import brut from '../test/jeu-d-essai.json';
@@ -62,7 +62,6 @@ describe('deux virements vers l’autre compte pro, trois prélèvements', () =>
     expect(p).toMatchObject({ nature: 'autre_compte', exacte: true });
     expect(p!.lignes.map((m) => m.id).sort()).toEqual([...ids].sort());
     expect(p!.ecritures.map((e) => e.id).sort()).toEqual(LES_TROIS.map((x) => x.id).sort());
-    expect(lignesReunies([p!])).toBe(1);
   });
 
   /* Le T3 devient un fait le jour où il est payé, déclaré sans date : il entrait

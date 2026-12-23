@@ -2,16 +2,20 @@ import { type ReactNode, Suspense, useState } from 'react';
 import { classerVirementAvecImpot, marquerSansContrepartie, rapprocherMouvement, retirerMouvement } from '../../state/ecritures.achats';
 import { encaisserRecette } from '../../state/ecritures.recettes';
 import { payerCotisation } from '../../state/ecritures.classement';
+import { noterAutreDepense } from '../../state/ecritures.rangement';
 import { classerEnAssurance, rangerDansRecurrente } from '../../state/ecritures.recurrentes';
 import { encaisserEtRelier, reglerEcheance, regrouper } from '../../state/ecritures.regroupements';
 import { fournisseurDepuisLibelle } from '../../state/selecteurs.achats.suivi';
 import type { LigneATrancher } from '../../state/selecteurs.classement';
-import type { PropositionGroupee } from '../../state/selecteurs.regroupements';
+import { type EcheanceAttendue, echeancesAttendues } from '../../state/selecteurs.attendus';
+import { type PropositionGroupee, dettesDuLibelle } from '../../state/selecteurs.regroupements';
 import { periodesARegler } from '../../state/selecteurs.obligations';
 import { useFaits } from '../../state/store';
 import type { EcritureRapprochable, MouvementBancaire } from '../../domain/calculs/banque';
 import { categorieDevinee } from '../../domain/calculs/banque.question';
+import { REPAS } from '../../domain/calculs/depenses.categories';
 import { rythmeVu } from '../../domain/calculs/depenses.prevues';
+import type { NatureDette } from '../../domain/calculs/provisions';
 import { AvertirEcheance } from '../components/AvertirEcheance';
 import type { EtapeDeReponse } from '../components/AutreChose';
 import { TOUS_LES } from '../rythmes';
@@ -34,7 +38,7 @@ const AutreChose = composantALaDemande(() => import('../components/AutreChose').
  */
 
 /** Date, ce que c'est, ce que la banque en dit, combien, et les gestes : la même ligne partout. */
-export function Ligne({ date, montant, titre, banque, details, compte, gestes, suite, depliee, onDeplier }: {
+export function Ligne({ date, montant, titre, banque, details, compte, gestes, suite, depliee, onDeplier, enCarte = false }: {
   readonly date: string;
   readonly montant: number;
   /** En premier et en gras : la question, ou ce que la ligne a réglé. */
@@ -48,15 +52,17 @@ export function Ligne({ date, montant, titre, banque, details, compte, gestes, s
   /** Au téléphone et sur une ligne réglée, les gestes viennent au toucher. */
   readonly depliee?: boolean;
   readonly onDeplier?: (() => void) | undefined;
+  /** Dans la carte « À vérifier », 370 px : la date rejoint le libellé, la question prend la largeur. */
+  readonly enCarte?: boolean;
 }) {
   return (
-    <li className={styles.mouvement}>
-      <span className={styles.jour}>{`${date.slice(8, 10)}/${date.slice(5, 7)}`}</span>
+    <li className={enCarte ? `${styles.mouvement} ${styles.enCarte}` : styles.mouvement}>
+      {!enCarte && <span className={styles.jour}>{`${date.slice(8, 10)}/${date.slice(5, 7)}`}</span>}
       <span className={styles.quoi}>
         <b>{onDeplier === undefined ? titre
           : <button type="button" className={styles.deplier} aria-expanded={depliee === true} onClick={onDeplier}>{titre}</button>}</b>{' '}
         <small>
-          <span>{banque || 'Sans libellé'}</span>
+          <span>{enCarte && `${dateCourte(date).replace(/\s\d{4}$/u, '')}, `}{banque || 'Sans libellé'}</span>
           {[...details, compte].filter((x) => x !== null).map((x, i) => <span key={i}>{' · '}{x}</span>)}
         </small>
       </span>{' '}
@@ -70,6 +76,9 @@ export function Ligne({ date, montant, titre, banque, details, compte, gestes, s
   );
 }
 
+/** À 20 % près : au-delà, dire « payée » une échéance de 1 100 € pour 512 € se choisit, ne se suppose pas. */
+const ressemble = (e: EcheanceAttendue, debite: number): boolean => !e.montantConnu || Math.abs(e.montant - debite) <= e.montant * 0.2;
+
 /** Ce que la proposition a repéré : « 2 virements · même total que ces 3 prélèvements ». */
 function raisonDuGroupe({ nature, lignes, ecritures, exacte }: PropositionGroupee): readonly ReactNode[] {
   const virements = lignes.length > 1 ? `${lignes.length} ${nature === 'autre_compte' ? 'virements' : 'lignes'}` : null;
@@ -79,8 +88,8 @@ function raisonDuGroupe({ nature, lignes, ecritures, exacte }: PropositionGroupe
   return [virements, ecritures.length === 1 ? 'même total' : <Montant key="m">{`${ecritures.map((e) => auCentime(e.montant)).join(' + ')}${ecritures[0]?.nature === 'recette' ? ' TTC' : ''}`}</Montant>];
 }
 
-/** Une ligne qui attend : la question, la réponse probable d'un clic, et le reste derrière « Autre chose ». */
-export function LigneQuiAttend({ ligne, groupe = null, echeance, compte, onRepondu, breve = false }: {
+/** Une ligne qui attend : la question, la réponse probable d'un clic, et le reste derrière « Autre ». */
+export function LigneQuiAttend({ ligne, groupe = null, echeance, compte, onRepondu, breve = false, enCarte = false }: {
   readonly ligne: LigneATrancher;
   readonly groupe?: PropositionGroupee | null;
   readonly echeance: EcritureRapprochable | null;
@@ -88,12 +97,14 @@ export function LigneQuiAttend({ ligne, groupe = null, echeance, compte, onRepon
   readonly onRepondu: (suite: string | null) => void;
   /** Sur la carte du compte : la question sans ce qui l'a fait poser, que la fenêtre du relevé dit. */
   readonly breve?: boolean;
+  readonly enCarte?: boolean;
 }) {
-  const { mouvement: m, candidats, facture, periodeUrssaf, demande, autreMontant, recurrente, partage } = ligne;
+  const { mouvement: m, candidats, facture, factures, periodeUrssaf, demande, autreMontant, recurrente, partage } = ligne;
   const telephone = useTelephone();
   const [ouverte, setOuverte] = useState(false);
   const [refus, setRefus] = useState<string | null>(null);
   const [fenetre, setFenetre] = useState<EtapeDeReponse | null>(null);
+  const [dette, setDette] = useState<NatureDette | null>(null);
   const [enSuspens, setEnSuspens] = useState(false);
   const faits = useFaits((e) => e.faits);
   const debit = m.montant < 0;
@@ -114,9 +125,19 @@ export function LigneQuiAttend({ ligne, groupe = null, echeance, compte, onRepon
 
   const principal = (texte: string, faire: () => void) => <button type="button" className={styles.oui} onClick={faire}>{texte}</button>;
   const second = (texte: string, faire: () => void) => <button type="button" className={styles.aussi} onClick={faire}>{texte}</button>;
-  const saisir = (genre: 'depense' | 'repas', texte: string) => (
-    <a className={styles.oui} href={`#/achats/${genre}:${encodeURIComponent(m.id)}`}>{texte}</a>
-  );
+  const autreDepense = () => second(categorieDevinee(m.libelle) ?? 'Autre dépense', () => {
+    noterAutreDepense(m.id, categorieDevinee(m.libelle));
+    onRepondu('Notée dans tes achats. Sa facture s’y ajoute quand tu l’as.');
+  });
+  /** « TVA » : l'échéance de cette nature si une seule ressemble au montant ; sinon, on choisit laquelle. */
+  const regler = (nature: NatureDette): void => {
+    const siennes = echeancesAttendues(faits).filter((e) => e.reglable && e.dette === nature);
+    const proches = siennes.filter((e) => ressemble(e, -m.montant));
+    const seule = proches.length === 1 ? proches[0] : undefined;
+    if (seule !== undefined) { tenter(reglerEcheance(m.id, seule.id)); return; }
+    setDette(nature);
+    setFenetre('echeance');
+  };
 
   let details: readonly ReactNode[] = [demande.raison];
   let ecritAilleurs = false;
@@ -144,6 +165,10 @@ export function LigneQuiAttend({ ligne, groupe = null, echeance, compte, onRepon
     details = ['montant TTC exact ; le livre des recettes ne s’efface pas, FREEL te demande'];
     ecritAilleurs = true;
     oui = principal('Oui, l’encaisser', () => tenter(encaisserRecette(facture.id, m.date, 'virement') ?? rapprocherMouvement(m.id, facture.id)));
+  } else if (factures.length > 1) {
+    details = ['plusieurs clients te doivent ce montant TTC'];
+    ecritAilleurs = true;
+    oui = factures.map((f) => <span key={f.id}>{second(f.libelle.replace(/^Facture /u, ''), () => tenter(encaisserRecette(f.id, m.date, 'virement') ?? rapprocherMouvement(m.id, f.id)))}</span>);
   } else if (autreMontant !== null) {
     details = [autreMontant.estimee ? autreMontant.montantConnu ? 'FREEL l’avait estimée' : 'ton avis donne le montant exact' : 'le montant prélevé fera foi'];
     ecritAilleurs = true;
@@ -170,11 +195,12 @@ export function LigneQuiAttend({ ligne, groupe = null, echeance, compte, onRepon
       </>
     );
   } else if (partage !== null) {
-    details = [`ton échéance d’impôt du ${dateCourte(partage.le)}`];
+    details = [<Montant key="a">{`ton acompte du ${dateCourte(partage.le)} est de ${auCentime(partage.impot)}`}</Montant>];
     oui = (
       <>
-        {principal('C’est ça', () => { if (classerVirementAvecImpot(m.id, { montant: partage.impot, exercice: partage.exercice })) onRepondu(null); })}
-        {second('Ajuster', () => setFenetre('impot'))}
+        {principal('Oui', () => { if (classerVirementAvecImpot(m.id, { montant: partage.impot, exercice: partage.exercice })) onRepondu(null); })}
+        {second('Non', versement)}
+        {second('Autre montant', () => setFenetre('impot'))}
       </>
     );
   } else if (demande.question === 'perso') {
@@ -185,7 +211,12 @@ export function LigneQuiAttend({ ligne, groupe = null, echeance, compte, onRepon
       </>
     );
   } else if (demande.question === 'repas') {
-    oui = saisir('repas', 'Repas pro, photo du ticket');
+    oui = (
+      <>
+        <a className={styles.oui} href={`#/achats/repas:${encodeURIComponent(m.id)}`}>Repas pro, photo du ticket</a>
+        {second('Ticket plus tard', () => { noterAutreDepense(m.id, REPAS); onRepondu('Noté dans tes achats. Son ticket s’y ajoute quand tu l’as.'); })}
+      </>
+    );
   } else if (demande.question === 'assurance') {
     /* D'un clic quand le relevé montre déjà le rythme ; sinon le formulaire le
        demande, et il est rempli du reste. */
@@ -196,22 +227,25 @@ export function LigneQuiAttend({ ligne, groupe = null, echeance, compte, onRepon
       onRepondu(`Retenu : RC Pro revient ${TOUS_LES[rythme]}, et se rangera seule dans tes achats.`
         + (suivies === 0 ? '' : suivies === 1 ? ' Une autre ligne en attente l’a suivie.' : ` ${suivies} autres lignes en attente l’ont suivie.`));
     });
+  } else if (debit && (dettesDuLibelle(m.libelle)?.size ?? 0) > 2) {
+    details = ['aucun montant attendu ne correspond'];
+    ecritAilleurs = true;
+    oui = <>{second('TVA', () => regler('tva'))}{second('Impôt', () => regler('impot'))}{second('CFE', () => regler('cfe'))}</>;
   } else if (debit) {
-    const categorie = categorieDevinee(m.libelle);
-    oui = saisir('depense', categorie === null ? 'Un achat, avec sa pièce' : `${categorie}, ajouter la facture`);
+    oui = <>{autreDepense()}{second('Elle revient', () => setFenetre('revient'))}</>;
   }
 
   const montant = somme(groupe?.lignes ?? [m]);
-  const montrer = !telephone || ouverte || refus !== null || enSuspens;
+  const montrer = !telephone || enCarte || ouverte || refus !== null || enSuspens;
   return (
-    <Ligne date={m.date} montant={montant} titre={questionDe(ligne, groupe).replace(/ \?$/u, '\u00a0?')} banque={m.libelle} compte={compte}
+    <Ligne date={m.date} montant={montant} titre={questionDe(ligne, groupe).replace(/ \?$/u, '\u00a0?')} banque={m.libelle} compte={compte} enCarte={enCarte}
       /* Sur la carte, la raison ne se dit que si la réponse écrit ailleurs qu'au relevé. */
       details={breve && !ecritAilleurs ? [] : details}
-      {...(telephone ? { depliee: montrer, onDeplier: () => setOuverte((o) => !o) } : {})}
+      {...(telephone && !enCarte ? { depliee: montrer, onDeplier: () => setOuverte((o) => !o) } : {})}
       gestes={montrer && !enSuspens && (
         <>
           {oui}
-          <button type="button" className={oui === null ? styles.oui : styles.lien} aria-haspopup="dialog" onClick={() => setFenetre('choix')}>{oui === null ? 'Répondre' : 'Autre chose'}</button>
+          <button type="button" className={oui === null ? styles.oui : styles.lien} aria-haspopup="dialog" onClick={() => setFenetre('choix')}>{oui === null ? 'Répondre' : 'Autre'}</button>
         </>
       )}
       suite={(
@@ -228,7 +262,7 @@ export function LigneQuiAttend({ ligne, groupe = null, echeance, compte, onRepon
           )}
           {fenetre !== null && (
             <Suspense fallback={null}>
-              <AutreChose ligne={ligne} echeance={echeance} depart={fenetre}
+              <AutreChose mouvement={m} echeance={echeance} depart={fenetre} dette={dette}
                 virements={fenetre === 'autre_compte' ? groupe?.lignes.map((x) => x.id) : undefined}
                 prelevements={fenetre === 'autre_compte' ? groupe?.ecritures.map((e) => e.id) : undefined}
                 onRepondu={(suite) => { setFenetre(null); onRepondu(suite); }} onFermer={() => setFenetre(null)} />

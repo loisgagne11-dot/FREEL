@@ -44,6 +44,56 @@ function dite(a: Attendu, aujourdhui: DateISO, couvert: DateISO | null): Dite {
   }
 }
 
+/** Une ligne attendue : ta dépense qui revient se corrige au toucher, le reste mène à son écran. */
+export function LigneAttendue({ attendu: a, couvert, onRecurrente }: {
+  readonly attendu: Attendu; readonly couvert: DateISO | null; readonly onRecurrente: (r: DepenseRecurrente) => void;
+}) {
+  const d = dite(a, dateDuJour(), couvert);
+  const contenu = (
+    <>
+      <span><b>{d.titre}</b>{' '}<small className={d.retard ? styles.retard : undefined}>{d.retard && <span aria-hidden="true">▲ </span>}{d.quand}</small></span>{' '}
+      <span className={styles.attenduMontant}>{d.montant !== null && <b className={d.entree ? styles.credit : undefined}><Montant>{d.montant}</Montant></b>}{' '}<small>{d.base}</small></span>
+    </>
+  );
+  return (
+    <li>
+      {a.type === 'recurrente'
+        ? <button type="button" className={styles.attendu} aria-haspopup="dialog" onClick={() => onRecurrente(a.recurrente)}>{contenu}</button>
+        : <a className={styles.attendu} href={d.href ?? '#/obligations'}>{contenu}</a>}
+    </li>
+  );
+}
+
+/** La fenêtre d'une dépense qui revient : neuve, ou celle qu'on vient de toucher. */
+export function FenetreRecurrente({ recurrente, onFermer, onDit }: {
+  readonly recurrente: DepenseRecurrente | 'neuve' | null; readonly onFermer: () => void; readonly onDit: (suite: string) => void;
+}) {
+  return recurrente !== null && (
+    <Sheet ouvert titre="Une dépense qui revient" onFermer={onFermer}>
+      <Suspense fallback={null}><DepenseQuiRevient recurrente={recurrente === 'neuve' ? undefined : recurrente} onFini={(suite) => { onFermer(); onDit(suite); }} /></Suspense>
+    </Sheet>
+  );
+}
+
+/** « + Une dépense qui revient », et ce que l'autre compte peut encore payer. */
+export function AjouterUnAttendu({ faits, onDit }: { readonly faits: Faits; readonly onDit: (suite: string) => void }) {
+  const [neuve, setNeuve] = useState(false);
+  const [payer, setPayer] = useState(false);
+  const pot = resteSurLAutreCompte(faits);
+  return (
+    <>
+      <button type="button" className={styles.oui} aria-haspopup="dialog" onClick={() => setNeuve(true)}>+ Une dépense qui revient</button>
+      {pot > 0 && <button type="button" className={styles.aussi} aria-haspopup="dialog" onClick={() => setPayer(true)}>Payé avec les <Montant>{auCentime(pot)}</Montant> de ton autre compte</button>}
+      <FenetreRecurrente recurrente={neuve ? 'neuve' : null} onFermer={() => setNeuve(false)} onDit={onDit} />
+      {payer && (
+        <Sheet ouvert titre="Payé depuis ton autre compte" variante="atelier" onFermer={() => setPayer(false)}>
+          <Suspense fallback={null}><AutreCompte onFini={(suite) => { setPayer(false); onDit(suite); }} /></Suspense>
+        </Sheet>
+      )}
+    </>
+  );
+}
+
 /**
  * « Pas encore passé » : ce que FREEL attend sur le compte, mois par mois —
  * échéances, dépenses qui reviennent, factures (planche `rapprochement.html`, 4).
@@ -52,18 +102,17 @@ function dite(a: Attendu, aujourdhui: DateISO, couvert: DateISO | null): Dite {
  * anticipées » (propriétaire, 23/12) : elle se lit ici, à côté des lignes qui
  * viendront la confirmer.
  */
-export function Attendus({ faits, max = Infinity, onDit }: {
-  readonly faits: Faits; readonly max?: number; readonly onDit: (suite: string) => void;
+export function Attendus({ faits, max = Infinity, ajout = true, onDit }: {
+  readonly faits: Faits; readonly max?: number;
+  /** `false` : « + Une dépense qui revient » est déjà à côté. */
+  readonly ajout?: boolean; readonly onDit: (suite: string) => void;
 }) {
-  const [formulaire, setFormulaire] = useState<DepenseRecurrente | 'neuve' | null>(null);
-  const [payer, setPayer] = useState(false);
+  const [formulaire, setFormulaire] = useState<DepenseRecurrente | null>(null);
   const aujourdhui = dateDuJour();
   const liste = useMemo(() => attendus(faits), [faits]);
   const couvert = useMemo(() => releveJusquAu(faits.mouvementsBancaires), [faits.mouvementsBancaires]);
-  const pot = resteSurLAutreCompte(faits);
   const vus = liste.slice(0, max);
   const mois = [...new Set(vus.map((a) => a.date.slice(0, 7) as Mois))];
-  const fini = (suite: string): void => { setFormulaire(null); setPayer(false); onDit(suite); };
   return (
     <>
       {vus.length === 0 && <p className={styles.note}>Rien d’attendu pour l’instant. Ajoute ta RC Pro ou un abonnement&nbsp;: FREEL les reconnaîtra dans ton relevé.</p>}
@@ -71,39 +120,12 @@ export function Attendus({ faits, max = Infinity, onDit }: {
         <section key={m} aria-label={moisEtAnnee(m)}>
           <h4 className={styles.moisTitre}>{(m.slice(0, 4) === aujourdhui.slice(0, 4) ? moisSeul(m) : moisEtAnnee(m)).replace(/^./u, (c) => c.toUpperCase())}</h4>
           <ul className={styles.liste}>
-            {vus.filter((a) => a.date.startsWith(m)).map((a) => {
-              const d = dite(a, aujourdhui, couvert);
-              const contenu = (
-                <>
-                  <span><b>{d.titre}</b>{' '}<small className={d.retard ? styles.retard : undefined}>{d.retard && <span aria-hidden="true">▲ </span>}{d.quand}</small></span>{' '}
-                  <span className={styles.attenduMontant}>{d.montant !== null && <b className={d.entree ? styles.credit : undefined}><Montant>{d.montant}</Montant></b>}{' '}<small>{d.base}</small></span>
-                </>
-              );
-              return (
-                <li key={a.id}>
-                  {a.type === 'recurrente'
-                    ? <button type="button" className={styles.attendu} aria-haspopup="dialog" onClick={() => setFormulaire(a.recurrente)}>{contenu}</button>
-                    : <a className={styles.attendu} href={d.href ?? '#/obligations'}>{contenu}</a>}
-                </li>
-              );
-            })}
+            {vus.filter((a) => a.date.startsWith(m)).map((a) => <LigneAttendue key={a.id} attendu={a} couvert={couvert} onRecurrente={setFormulaire} />)}
           </ul>
         </section>
       ))}
-      <div className={styles.ajouter}>
-        <button type="button" className={styles.oui} aria-haspopup="dialog" onClick={() => setFormulaire('neuve')}>+ Une dépense qui revient</button>
-        {pot > 0 && <button type="button" className={styles.aussi} aria-haspopup="dialog" onClick={() => setPayer(true)}>Payé avec les <Montant>{auCentime(pot)}</Montant> de ton autre compte</button>}
-      </div>
-      {formulaire !== null && (
-        <Sheet ouvert titre="Une dépense qui revient" onFermer={() => setFormulaire(null)}>
-          <Suspense fallback={null}><DepenseQuiRevient recurrente={formulaire === 'neuve' ? undefined : formulaire} onFini={fini} /></Suspense>
-        </Sheet>
-      )}
-      {payer && (
-        <Sheet ouvert titre="Payé depuis ton autre compte" variante="atelier" onFermer={() => setPayer(false)}>
-          <Suspense fallback={null}><AutreCompte onFini={fini} /></Suspense>
-        </Sheet>
-      )}
+      {ajout && <div className={styles.ajouter}><AjouterUnAttendu faits={faits} onDit={onDit} /></div>}
+      <FenetreRecurrente recurrente={formulaire} onFermer={() => setFormulaire(null)} onDit={onDit} />
     </>
   );
 }

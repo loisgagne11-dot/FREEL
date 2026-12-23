@@ -2,7 +2,7 @@
 
 /* ── La fenêtre ─────────────────────────────────────────────────────────── */
 
-.fenetre { max-width: 860px; margin: 0 auto; }
+.fenetre { max-width: 1080px; margin: 0 auto; }
 .importer {
   flex: none; min-height: 44px; padding: 0 18px; border: 1.5px solid var(--green); border-radius: 999px; background: none;
   color: var(--green); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
@@ -315,3 +315,39 @@ a.action, a.oui { display: inline-flex; align-items: center; text-decoration: no
 .attenduMontant b { white-space: nowrap; }
 .ajouter { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 0; }
 .ajouter .oui { background: none; color: var(--green); border-width: 1.5px; }
+
+/* ── Deux colonnes (`releve-par-rubrique.html`, `.gr`) : ce qui attend une réponse à droite, et d'abord au téléphone. ── */
+.colonnes { display: grid; gap: 18px 22px; }
+.aDroite { display: grid; gap: 14px; align-content: start; min-width: 0; }
+.aGauche { min-width: 0; }
+.verifier { padding: 14px 16px 6px; border: 1px solid var(--line-2); border-radius: 18px; background: var(--card-a); }
+.verifier h3 { display: flex; align-items: center; justify-content: space-between; margin: 0; padding-bottom: 8px; font-size: 17px; font-weight: 700; color: var(--text); }
+.verifier h3 span { font-variant-numeric: tabular-nums; }
+.enCarte { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'quoi montant' 'gestes gestes' 'suite suite'; align-items: start; padding: 12px 0; }
+.enCarte .chevron { right: -12px; }
+.enCarte .gestes { margin-top: 6px; }
+.enCarte .lien { border-color: transparent; padding: 0 8px; color: var(--muted); }
+/* Repéré sur le montant : sur la ligne entière, un bouton dessous le faisait descendre. */
+.dansRubrique .mouvement .ligneMontant { position: relative; }
+.dansRubrique .chevron { right: -12px; }
+.note:focus { outline: none; }
+.choixMois { display: flex; align-items: center; gap: 2px; }
+.choixMois button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--muted); font: inherit; font-size: 22px; cursor: pointer; }
+.choixMois button:hover:enabled { background: var(--tint-2); }
+.choixMois button:disabled { opacity: 0.35; cursor: default; }
+.choixMois button:focus-visible, .toutAttendu summary:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.filtre .choixMois select { font-size: 16px; font-weight: 700; }
+.toutAttendu { border-top: 1px solid var(--line); }
+.toutAttendu summary { display: flex; align-items: center; gap: 8px; min-height: 48px; font-size: 14px; font-weight: 600; color: var(--text); cursor: pointer; }
+.toutAttendu summary span { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
+/* Au téléphone, le compte et le mois sur une ligne coupaient « Tous les comptes ». */
+@media (max-width: 719px) {
+  .filtre > div { display: contents; }
+  .filtre select { max-width: 160px; }
+  .choixMois { width: 100%; justify-content: space-between; }
+}
+@media (min-width: 960px) {
+  .colonnes { grid-template-columns: minmax(0, 1fr) 372px; grid-auto-flow: dense; }
+  .aDroite { grid-column: 2; }
+  .aGauche { grid-column: 1; grid-row: 1; }
+}

@@ -56,16 +56,21 @@ function materialiser(faits: Faits, id: string, montant: Euros): { readonly fait
 
 /** Un débit règle une échéance, saisie ou seulement prévue, au montant prélevé. Une seule écriture. */
 export function reglerEcheance(mouvementId: string, echeanceId: string): string | null {
-  const actuel = faitsCourants();
-  const m = actuel.mouvementsBancaires.find((x) => x.id === mouvementId);
-  if (m === undefined) return 'Cette ligne n’est plus au relevé.';
-  const e = actuel.echeances.some((x) => x.id === echeanceId)
-    ? { faits: actuel, id: echeanceId } : materialiser(actuel, echeanceId, euros(-m.montant));
-  if ('motif' in e) return e.motif;
-  const r = rapprocher(e.faits, mouvementId, e.id);
+  const r = echeanceReglee(faitsCourants(), mouvementId, echeanceId);
   if ('motif' in r) return r.motif;
   ecrireFaits(r.faits);
   return null;
+}
+
+type Issue = { readonly faits: Faits } | { readonly motif: string };
+
+/** La même chose sans l'écrire. */
+export function echeanceReglee(actuel: Faits, mouvementId: string, echeanceId: string): Issue {
+  const m = actuel.mouvementsBancaires.find((x) => x.id === mouvementId);
+  if (m === undefined) return { motif: 'Cette ligne n’est plus au relevé.' };
+  const e = actuel.echeances.some((x) => x.id === echeanceId)
+    ? { faits: actuel, id: echeanceId } : materialiser(actuel, echeanceId, euros(-m.montant));
+  return 'motif' in e ? e : rapprocher(e.faits, mouvementId, e.id);
 }
 
 const NEUVE = { sansContrepartie: null, impot: null, ignoree: false, classement: null } as const;
@@ -91,21 +96,31 @@ function jourDuPaiement(echeanceLe: DateISO, lignes: readonly MouvementBancaire[
  * `encaisserEtRelier` passe d'abord par le livre des recettes.
  */
 export function regrouper(nature: Regroupement['nature'], lignesIds: readonly string[], aRegler: readonly ARegler[]): string | null {
-  let faits = faitsCourants();
+  const r = regroupee(faitsCourants(), nature, lignesIds, aRegler);
+  if ('motif' in r) return r.motif;
+  ecrireFaits(r.faits);
+  return null;
+}
+
+/** La même chose sans l'écrire. */
+export function regroupee(
+  courants: Faits, nature: Regroupement['nature'], lignesIds: readonly string[], aRegler: readonly ARegler[]
+): Issue {
+  let faits = courants;
   const lignes = faits.mouvementsBancaires.filter((m) => lignesIds.includes(m.id));
-  if (lignes.length !== lignesIds.length) return 'Une de ces lignes n’est plus au relevé.';
-  if (lignes.length === 0 && aRegler.length === 0) return 'Coche au moins une ligne.';
+  if (lignes.length !== lignesIds.length) return { motif: 'Une de ces lignes n’est plus au relevé.' };
+  if (lignes.length === 0 && aRegler.length === 0) return { motif: 'Coche au moins une ligne.' };
   const pris = ecrituresRattachees(faits);
   const ecritures: string[] = [];
   const payees: string[] = [];
   let total = 0;
 
   for (const { id: demande, montant } of aRegler) {
-    if (pris.has(demande)) return 'Une de ces écritures est déjà rapprochée.';
+    if (pris.has(demande)) return { motif: 'Une de ces écritures est déjà rapprochée.' };
     let id = demande;
     if (![...faits.echeances, ...faits.depenses, ...faits.recettes, ...faits.mouvementsDuCompte].some((x) => x.id === id)) {
       const m = materialiser(faits, id, montant ?? euros(0));
-      if ('motif' in m) return m.motif;
+      if ('motif' in m) return m;
       ({ faits, id } = m);
     }
     const e = faits.echeances.find((x) => x.id === id);
@@ -130,21 +145,22 @@ export function regrouper(nature: Regroupement['nature'], lignesIds: readonly st
   }
 
   const sorti = lignes.reduce((s, m) => s - cents(m.montant), 0);
-  if (nature === 'direct' && sorti !== total) return `Il y a ${eur(sorti - total)} d’écart entre les lignes et ce qu’elles règlent.`;
+  if (nature === 'direct' && sorti !== total) return { motif: `Il y a ${eur(sorti - total)} d’écart entre les lignes et ce qu’elles règlent.` };
   if (nature === 'autre_compte') {
-    if (lignes.some((m) => m.montant >= 0)) return 'Une rentrée d’argent n’est pas un virement vers ton autre compte.';
-    const disponible = sorti + cents(resteSurLAutreCompte(faitsCourants()));
-    if (total > disponible) return `Il manque ${eur(total - disponible)} : les prélèvements dépassent ce que tu as viré.`;
+    if (lignes.some((m) => m.montant >= 0)) return { motif: 'Une rentrée d’argent n’est pas un virement vers ton autre compte.' };
+    const disponible = sorti + cents(resteSurLAutreCompte(courants));
+    if (total > disponible) return { motif: `Il manque ${eur(total - disponible)} : les prélèvements dépassent ce que tu as viré.` };
   }
 
   const id = `rgp-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
   const membres = new Set(lignesIds);
-  ecrireFaits({
-    ...faits,
-    regroupements: [...faits.regroupements, { id, nature, ecritures, payees }],
-    mouvementsBancaires: faits.mouvementsBancaires.map((m) => (membres.has(m.id) ? { ...m, ...NEUVE, rapprocheAvec: id } : m))
-  });
-  return null;
+  return {
+    faits: {
+      ...faits,
+      regroupements: [...faits.regroupements, { id, nature, ecritures, payees }],
+      mouvementsBancaires: faits.mouvementsBancaires.map((m) => (membres.has(m.id) ? { ...m, ...NEUVE, rapprocheAvec: id } : m))
+    }
+  };
 }
 
 /**

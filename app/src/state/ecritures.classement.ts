@@ -31,7 +31,7 @@ const surLaLigne = (faits: Faits, id: string, champs: Partial<MouvementBancaire>
 const NEUVE = { rapprocheAvec: null, sansContrepartie: null, impot: null, ignoree: false } as const;
 
 /** Ce que la suite d'une règle fait d'une ligne. Pur : une série s'écrit en une fois. */
-function appliquer(faits: Faits, m: MouvementBancaire, suite: SuiteRegle, classement: 'seule' | null): Faits {
+export function appliquer(faits: Faits, m: MouvementBancaire, suite: SuiteRegle, classement: 'seule' | null): Faits {
   if (suite.type !== 'depense') {
     return surLaLigne(faits, m.id, {
       ...NEUVE, classement, ...(suite.type === 'autre' ? { sansContrepartie: 'autre' as const } : { ignoree: true })

@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode, useId, useState } from 'react';
-import { definirLienDepense, definirRapprochement, modifierDepense, rapprocherMouvement, supprimerDepense } from '../../state/ecritures.achats';
+import { confirmerTaux, definirLienDepense, definirRapprochement, modifierDepense, rapprocherMouvement, supprimerDepense } from '../../state/ecritures.achats';
 import type { LigneAchat, PageAchats, PaiementANoter } from '../../state/selecteurs.achats.page';
 import type { MouvementBancaire } from '../../domain/calculs/banque';
 import { type Compte, libelleDuCompte } from '../../domain/calculs/comptes';
@@ -179,7 +179,7 @@ function EnTableau(props: PropsLigne) {
   const id = useId();
   const piece = usePiece(d.id, props.onPiece);
   const tva = tvaDite(ligne);
-  const question = <Question ligne={ligne} />;
+  const question = <Question ligne={ligne} onCorriger={props.onCorriger} />;
   const colonnes = avecTva ? 7 : 6;
   return (
     <Fragment>
@@ -209,7 +209,7 @@ function EnTableau(props: PropsLigne) {
           </span>
         </td>
       </tr>
-      {(ligne.attendue !== null || ligne.tva.motifNonRecuperable === 'a_preciser' || piece.retour !== null) && (
+      {(ligne.attendue !== null || ligne.tva.motifNonRecuperable === 'a_preciser' || ligne.tva.motifNonRecuperable === 'taux_a_confirmer' || piece.retour !== null) && (
         <tr className={styles.sousRangee}><td /><td colSpan={colonnes - 1}>{piece.message}{question}</td></tr>
       )}
       {ouverte && (
@@ -232,7 +232,7 @@ function EnListe(props: PropsLigne) {
         <span className={styles.enTete}><EtatPiece ligne={ligne} /><Chevron ouvert={ouverte} /></span>
       </button>
       {piece.message}
-      <Question ligne={ligne} />
+      <Question ligne={ligne} onCorriger={props.onCorriger} />
       <div id={id} hidden={!ouverte}>{ouverte && <SousLaLigne {...props} piece={piece} />}</div>
     </li>
   );
@@ -277,11 +277,12 @@ function releveDit(l: LigneAchat): string {
 export function tvaDite({ depense: d, tva, regimeTva }: Pick<LigneAchat, 'depense' | 'tva' | 'regimeTva'>): readonly [string, string] {
   switch (tva.motifNonRecuperable) {
     case null: return [eurExact(tva.recuperable), 'récupérée'];
-    case 'justificatif_manquant': return ['à récupérer', `${eurExact(tvaContenue(d.montantTtc, d.tauxTva))} avec la pièce`];
+    case 'justificatif_manquant': return ['à récupérer', `${d.tauxSuppose === true ? 'environ ' : ''}${eurExact(tvaContenue(d.montantTtc, d.tauxTva))} avec la pièce`];
     case 'franchise': return d.tauxTva <= 0 ? ['sans TVA', ''] : ['non déductible', 'payé en franchise'];
     case 'transport': return ['non déductible', 'billet de transport'];
     case 'tva_etrangere': return ['non déductible', 'TVA étrangère'];
     case 'a_preciser': return ['à préciser', ''];
+    case 'taux_a_confirmer': return ['à confirmer', eurExact(tvaContenue(d.montantTtc, d.tauxTva))];
     case 'taux_nul': return ['sans TVA', ''];
     case 'autoliquidation': return regimeTva === 'franchise'
       ? [eurExact(tva.aAutoliquider), 'à déclarer, non déductible']
@@ -290,7 +291,7 @@ export function tvaDite({ depense: d, tva, regimeTva }: Pick<LigneAchat, 'depens
 }
 
 /** Ce que seul l'utilisateur sait : c'est bien cette ligne du relevé, ou c'est un billet. */
-function Question({ ligne: { depense: d, attendue, tva } }: { readonly ligne: LigneAchat }) {
+function Question({ ligne: { depense: d, attendue, tva }, onCorriger }: { readonly ligne: LigneAchat; readonly onCorriger: (id: string) => void }) {
   const m = attendue?.mouvement ?? null;
   return (
     <>
@@ -299,6 +300,14 @@ function Question({ ligne: { depense: d, attendue, tva } }: { readonly ligne: Li
           <span>Un billet (train, avion, taxi)&nbsp;? Sa TVA ne se récupère jamais.</span>
           <button type="button" className={styles.bouton} onClick={() => modifierDepense(d.id, { categorie: BILLET })}>Oui, un billet</button>
           <button type="button" className={styles.bouton} onClick={() => modifierDepense(d.id, { categorie: PEAGE })}>Non, péage ou parking</button>
+        </p>
+      )}
+      {/* Noté depuis le relevé, qui ne dit pas la TVA : elle se lit sur la facture qu'on vient de joindre. */}
+      {tva.motifNonRecuperable === 'taux_a_confirmer' && (
+        <p className={styles.question}>
+          <span><Montant>{eurExact(tvaContenue(d.montantTtc, d.tauxTva))}</Montant> de TVA sur la facture&nbsp;?</span>
+          <button type="button" className={styles.bouton} onClick={() => confirmerTaux(d.id)}>Oui</button>
+          <button type="button" className={styles.bouton} onClick={() => onCorriger(d.id)}>Non, corriger</button>
         </p>
       )}
       {attendue !== null && (

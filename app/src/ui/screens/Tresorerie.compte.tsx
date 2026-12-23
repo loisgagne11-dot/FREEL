@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { estATraiter } from '../../domain/calculs/banque.etat';
 import { resteSurLAutreCompte } from '../../domain/calculs/banque.regroupements';
-import type { MouvementBancaire } from '../../domain/calculs/banque';
 import type { DateISO } from '../../domain/types';
 import type { Faits } from '../../state/schema';
 import { type BaseDeLaSuite, CLES_PARTS, NOM_PART } from '../../state/selecteurs.moisParMois';
@@ -10,6 +9,7 @@ import { attendus } from '../../state/selecteurs.attendus';
 import { etatAchats } from '../../state/selecteurs.achats';
 import { provenanceSoldeDe } from '../../state/selecteurs.reglages';
 import { AlerteFoyerIncomplet } from '../components/FoyerAIncompleter';
+import { EnregistrerLesRangees } from '../components/EnregistrerLesRangees';
 import { Montant } from '../components/Montant';
 import { UnEtatALaFois } from '../components/UnEtatALaFois';
 import { auCentime, eurExact } from '../format';
@@ -76,15 +76,13 @@ export function CarteCompte({ faits, etat, base, aujourdhui, onOuvrir, onReleve 
 }
 
 const mouvements = (n: number): string => `${n} mouvement${n > 1 ? 's' : ''}`;
-/** Ce que les questions pèsent, sans signe : un crédit et un débit inconnus ne s'annulent pas. */
-const aExpliquer = (l: readonly MouvementBancaire[]): number => l.filter(estATraiter).reduce((s, m) => s + Math.abs(m.montant), 0);
 
 function InfoDuCompte({ releve }: { readonly releve: boolean }) {
   return (
     <>
       <Phrase><b>L’anneau</b>&nbsp;: à qui est l’argent de ton compte aujourd’hui. « À toi » est ton bénéfice net pas encore versé, trésorerie de sécurité comprise. Le reste est provisionné&nbsp;: tu le dois déjà, ou tu le devras sur ce que tu as encaissé.</Phrase>
       <Phrase>Chaque part s’ouvre&nbsp;: tu y vois de quoi elle est faite, ce que tu as déjà payé compris.</Phrase>
-      {releve && <Phrase><b>Rapprochement</b>&nbsp;: FREEL relie seul une ligne du relevé à la facture, à la dépense ou à l’échéance du même montant. Quand il n’est pas sûr, il te pose la question.</Phrase>}
+      {releve && <Phrase><b>Rapprochement</b>&nbsp;: FREEL range chaque ligne du relevé dans sa rubrique, avec la facture, la dépense ou l’échéance qu’elle règle. Tu enregistres d’un geste. Quand il n’est pas sûr, il te pose la question.</Phrase>}
       <Phrase>Une ligne pas encore classée n’est pas retirée du solde.</Phrase>
     </>
   );
@@ -180,7 +178,7 @@ function Releve({ faits, aujourdhui, telephone, onReleve }: {
   readonly faits: Faits; readonly aujourdhui: DateISO; readonly telephone: boolean; readonly onReleve: (e: Entree) => void;
 }) {
   const [retenu, setRetenu] = useState<string | null>(null);
-  const { nombre: questions, questions: montrees } = useMemo(() => vueDesQuestions(faits, new Date(), LIGNES), [faits]);
+  const { nombre: questions, questions: montrees, rangees, aExpliquer } = useMemo(() => vueDesQuestions(faits, new Date(), LIGNES), [faits]);
   const enFace = useMemo(() => etatAchats(faits).echeancesEnFace, [faits]);
   const attente = useMemo(() => attendus(faits).length, [faits]);
   const rapproches = useMemo(() => faits.mouvementsBancaires.filter((m) => !estATraiter(m)), [faits]);
@@ -199,10 +197,11 @@ function Releve({ faits, aujourdhui, telephone, onReleve }: {
           {!telephone && <button type="button" className={`${t.bouton} ${t.vert} ${t.pleineLargeur}`} aria-haspopup="dialog" onClick={() => onReleve('import')}>Importer un relevé</button>}
         </>
       )}
+      {rangees.length > 0 && <div className={t.aEnregistrer}><EnregistrerLesRangees rangees={rangees} onFait={setRetenu} /></div>}
       <UnEtatALaFois dansUneCarte serre libelle="Où en est ton relevé" etats={[
         ...(questions === 0 ? [] : [{
-          id: 'questions', titre: 'À toi de dire', signe: 'question' as const, montant: questions,
-          sous: <><Montant>{eurExact(aExpliquer(faits.mouvementsBancaires))}</Montant> à expliquer</>,
+          id: 'questions', titre: 'À vérifier', signe: 'question' as const, montant: questions,
+          sous: <><Montant>{eurExact(aExpliquer)}</Montant> à expliquer</>,
           contenu: (
             <>
               <ul className={t.lignes}>
@@ -217,7 +216,7 @@ function Releve({ faits, aujourdhui, telephone, onReleve }: {
         }]),
         ...(sansReleve ? [] : [{
           id: 'reglees', titre: 'C’est rapproché', signe: 'fait' as const, montant: cetteAnnee,
-          sous: `${questions === 0 ? 'tout ton relevé, ' : ''}${mouvements(cetteAnnee)} en ${an}`,
+          sous: `${questions === 0 && rangees.length === 0 ? 'tout ton relevé, ' : ''}${mouvements(cetteAnnee)} en ${an}`,
           contenu: <ul className={t.lignes}>{dernieres.map((r) => <LigneRapprochee key={r.cle} r={r} />)}</ul>
         }]),
         {

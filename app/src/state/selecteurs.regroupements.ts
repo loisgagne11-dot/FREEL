@@ -179,10 +179,6 @@ function combinaisonDesVirements(
   return null;
 }
 
-/** Combien de questions en moins : trois lignes d'une même proposition n'en posent qu'une. */
-export const lignesReunies = (propositions: readonly PropositionGroupee[]): number =>
-  propositions.reduce((s, p) => s + p.lignes.length - 1, 0);
-
 /**
  * L'échéance qu'un prélèvement public règle à un autre montant que l'annoncé :
  * « TVA, 1 112 € au lieu de 1 100 € ? ». Le libellé nomme l'impôt : la plus

@@ -157,14 +157,23 @@ export function encaisserRecette(
   encaisseeLe: DateISO,
   modeReglement: ModeReglement
 ): string | null {
-  const actuel = faitsCourants();
+  const r = encaissee(faitsCourants(), id, encaisseeLe, modeReglement);
+  if ('motif' in r) return r.motif;
+  ecrireFaits(r.faits);
+  return null;
+}
+
+/** La même chose sans l'écrire : « Enregistrer » le relevé encaisse trois factures en une seule écriture. */
+export function encaissee(
+  actuel: Faits, id: string, encaisseeLe: DateISO, modeReglement: ModeReglement
+): { readonly faits: Faits } | { readonly motif: string } {
   const recette = actuel.recettes.find((r) => r.id === id);
-  if (recette === undefined) return 'Recette introuvable.';
+  if (recette === undefined) return { motif: 'Recette introuvable.' };
   if (recette.encaisseeLe !== null) {
     // Réencaisser reviendrait à modifier une écriture déjà portée au registre.
     // La correction passe par une annulation.
-    return 'Cette recette est déjà encaissée. Pour la corriger, annule-la : '
-      + 'le livre des recettes se tient en ajout seul.';
+    return { motif: 'Cette recette est déjà encaissée. Pour la corriger, annule-la : '
+      + 'le livre des recettes se tient en ajout seul.' };
   }
   // Une facture annulée par un avoir ne rapporte plus rien : l'encaisser
   // porterait au livre un chiffre d'affaires que l'avoir a déjà effacé, et le
@@ -172,12 +181,10 @@ export function encaisserRecette(
   // même montant. Même refus pour l'écriture d'annulation elle-même.
   if (typeof recette.annuleEcriture === 'string'
     || actuel.recettes.some((r) => r.annuleEcriture === id)) {
-    return 'Cette facture est annulée par un avoir : il n’y a plus rien à '
-      + 'encaisser.';
+    return { motif: 'Cette facture est annulée par un avoir : il n’y a plus rien à '
+      + 'encaisser.' };
   }
-  ecrireFaits(avecRecettes(actuel, actuel.recettes.map((r) =>
-    (r.id === id ? { ...r, encaisseeLe, modeReglement } : r))));
-  return null;
+  return { faits: avecRecettes(actuel, actuel.recettes.map((r) => (r.id === id ? { ...r, encaisseeLe, modeReglement } : r))) };
 }
 
 /**

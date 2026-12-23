@@ -27,8 +27,10 @@ export interface LigneATrancher {
   readonly mouvement: MouvementBancaire;
   /** Les écritures de même montant, la plus proche d'abord. */
   readonly candidats: readonly EcritureRapprochable[];
-  /** Un crédit qui règle une facture pas encore encaissée. */
+  /** Un crédit qui règle une facture pas encore encaissée ; `null` : aucune, ou plusieurs. */
   readonly facture: EcritureRapprochable | null;
+  /** Toutes les factures de ce montant : deux clients doivent parfois la même somme. */
+  readonly factures: readonly EcritureRapprochable[];
   /** Le débit URSSAF d'une période que FREEL croit encore à déclarer. */
   readonly periodeUrssaf: PeriodeUrssaf | null;
   readonly demande: Demande;
@@ -115,13 +117,17 @@ export function periodeAuMontant(faits: Faits, date: DateISO, montant: number): 
 const ECART_DE_CALCUL = 2;
 
 /** Prépare les lectures communes une fois : un relevé compte des centaines de lignes. */
-export function lecteurDeLignes(faits: Faits, maintenant: Date = new Date()): (m: MouvementBancaire) => LigneATrancher {
-  const ecritures = ecrituresRapprochables(faits);
-  const factures = attendues(faits, maintenant);
+export function lecteurDeLignes(
+  faits: Faits, maintenant: Date = new Date(),
+  /** Ce qu'une autre ligne règle déjà (`rangements`) : la proposer encore ferait payer deux fois la même facture. */
+  prises: ReadonlySet<string> = new Set()
+): (m: MouvementBancaire) => LigneATrancher {
+  const ecritures = ecrituresRapprochables(faits).filter((e) => !prises.has(e.id));
+  const factures = attendues(faits, maintenant).filter((e) => !prises.has(e.id));
   const categories = new Map(faits.depenses.map((d) => [d.id, d.categorie ?? null]));
   // Le calcul des obligations ne se fait que si une ligne le demande.
   let lues: readonly EcheanceAttendue[] | null = null;
-  const attenduesDe = (): readonly EcheanceAttendue[] => (lues ??= echeancesAttendues(faits, maintenant));
+  const attenduesDe = (): readonly EcheanceAttendue[] => (lues ??= echeancesAttendues(faits, maintenant).filter((e) => !prises.has(e.id)));
   const enAttente = ecritures.filter((e) => e.nature === 'depense' && !e.dejaRapprochee);
   return (mouvement) => {
     const proches = candidatsPour(mouvement, ecritures);
@@ -134,13 +140,14 @@ export function lecteurDeLignes(faits: Faits, maintenant: Date = new Date()): (m
     const debit = mouvement.montant < 0 && candidats.length === 0;
     const publique = debit && dettesDuLibelle(mouvement.libelle) !== null;
     const autreMontant = publique ? echeanceAutreMontant(mouvement, attenduesDe()) : null;
+    const siennes = mouvement.montant > 0 && candidats.every((c) => c.nature === 'compte')
+      ? candidatsPour(mouvement, factures, Number.POSITIVE_INFINITY) : [];
     return {
-      mouvement, candidats, demande, recurrente: debit && !publique ? recurrenteDuDebit(mouvement, faits.depensesRecurrentes, faits.depenses) : null,
+      mouvement, candidats, demande, factures: siennes, recurrente: debit && !publique ? recurrenteDuDebit(mouvement, faits.depensesRecurrentes, faits.depenses) : null,
       // Une période URSSAF pas encore déclarée a sa propre question, qui laisse choisir la période.
       autreMontant: autreMontant !== null && autreMontant.dette === 'urssaf' && autreMontant.estimee ? null : autreMontant,
       partage: debit && demande.question === 'perso' ? partageDuVirement(mouvement, faits, attenduesDe()) : null,
-      facture: mouvement.montant > 0 && candidats.every((c) => c.nature === 'compte')
-        ? candidatsPour(mouvement, factures, Number.POSITIVE_INFINITY)[0] ?? null : null,
+      facture: siennes.length === 1 ? siennes[0] ?? null : null,
       periodeUrssaf: demande.question === 'urssaf' && candidats.length === 0
         ? periodeUrssafDuDebit(faits, mouvement.date, -mouvement.montant) : null
     };

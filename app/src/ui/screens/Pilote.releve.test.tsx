@@ -9,8 +9,7 @@ import type { Faits } from '../../state/schema';
 import { useFaits } from '../../state/store';
 import { questionsDuReleve } from '../questionsDuReleve';
 import { AFaire } from './Pilote.decisions';
-import { LignesDuReleve } from './Releve.lignes';
-import { etatAchats } from '../../state/selecteurs.achats';
+import { Releve } from './Releve';
 
 /* Le jeu d'essai au 30 novembre : un repas de 46,80 € et une assurance de 42 €. */
 const novembre = faitsAu(chargerJeu(), le(2026, 11, 30));
@@ -78,8 +77,8 @@ describe('« À trancher sur ton relevé », dans « À faire »', () => {
   // Une seule liste : le Pilote annoncerait deux questions, et la page de réponse en poserait trois.
   it('pose les mêmes questions que le relevé', () => {
     useFaits.setState({ faits: novembre });
-    render(<LignesDuReleve faits={novembre} etat={etatAchats(novembre)} an={2026} toutes />);
-    const releve = within(screen.getByRole('tabpanel', { name: 'À toi de dire' }));
+    render(<Releve entree="questions" />);
+    const releve = within(screen.getByRole('region', { name: /^À vérifier/u }));
     for (const { question } of questionsDuReleve(novembre)) expect(releve.getByText(question)).toBeTruthy();
     expect(releve.getAllByRole('listitem')).toHaveLength(questionsDuReleve(novembre).length);
   });

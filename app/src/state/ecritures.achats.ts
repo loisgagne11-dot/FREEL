@@ -119,9 +119,35 @@ export function ajouterDepense(saisie: Omit<Depense, 'id'>): string {
  */
 export function modifierDepense(id: string, modification: Partial<Omit<Depense, 'id'>>): void {
   const actuel = faitsCourants();
+  const { tauxTva, provenance } = modification;
+  const lue = actuel.depenses.find((d) => d.id === id);
+  /* Un taux saisi n'est plus supposé. Une fois d'une dépense qui revient dit
+     celui des autres : la prochaine facture du même abonnement porte la même TVA. */
+  const r = tauxTva !== undefined && lue?.tauxSuppose === true ? lue.recurrenteId ?? null : null;
+  const dit = { ...(tauxTva === undefined ? {} : { tauxTva, tauxSuppose: null }), ...(provenance === undefined ? {} : { provenance }) };
   ecrireFaits({
     ...actuel,
-    depenses: actuel.depenses.map((d) => (d.id === id ? { ...d, ...modification } : d))
+    depenses: actuel.depenses.map((d) => (d.id === id ? { ...d, ...dit, ...modification }
+      : r !== null && d.recurrenteId === r && d.tauxSuppose === true ? { ...d, ...dit } : d)),
+    ...(r === null ? {} : { depensesRecurrentes: actuel.depensesRecurrentes.map((x) => (x.id === r && x.tauxSuppose === true ? { ...x, ...dit } : x)) })
+  });
+}
+
+/**
+ * « Oui, c'est la TVA de la facture. » Une dépense qui revient le retient pour
+ * elle et pour toutes ses fois : douze factures du même abonnement auraient
+ * posé douze fois la même question.
+ */
+export function confirmerTaux(id: string): void {
+  const actuel = faitsCourants();
+  const lue = actuel.depenses.find((d) => d.id === id);
+  if (lue === undefined) return;
+  const r = lue.recurrenteId ?? null;
+  const sienne = (d: Depense): boolean => d.id === id || (r !== null && d.recurrenteId === r && d.tauxTva === lue.tauxTva);
+  ecrireFaits({
+    ...actuel,
+    depenses: actuel.depenses.map((d) => (d.tauxSuppose === true && sienne(d) ? { ...d, tauxSuppose: null } : d)),
+    depensesRecurrentes: actuel.depensesRecurrentes.map((x) => (x.id === r && x.tauxSuppose === true ? { ...x, tauxSuppose: null } : x))
   });
 }
 

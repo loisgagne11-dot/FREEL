@@ -114,7 +114,7 @@ export function pageAchats(
 
   const datees = lignes.filter((l) => l.depense.payeeLe !== null);
   const avecPiece = datees.filter((l) => l.depense.justificatifId !== null);
-  const reste = (l: LigneAchat): boolean => l.attendue !== null || l.tva.motifNonRecuperable === 'a_preciser';
+  const reste = (l: LigneAchat): boolean => l.attendue !== null || l.tva.motifNonRecuperable === 'a_preciser' || l.tva.motifNonRecuperable === 'taux_a_confirmer';
   const achats = suivi.operations.filter((p) => p.action.type === 'creer');
 
   return {

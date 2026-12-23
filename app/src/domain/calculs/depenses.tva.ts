@@ -99,6 +99,10 @@ export function tvaDeDepense(depense: Depense, contexte: ContexteDepenses): TvaD
     };
   }
 
+  if (depense.tauxSuppose === true) {
+    return { recuperable: euros(0), motifNonRecuperable: 'taux_a_confirmer', aAutoliquider: euros(0) };
+  }
+
   return { recuperable: brute, motifNonRecuperable: null, aAutoliquider: euros(0) };
 }
 

@@ -7,6 +7,7 @@ import type { DateISO, Mois } from '../../domain/types';
 import { useFaits } from '../../state/store';
 import { Info } from '../components/Info';
 import { Montant } from '../components/Montant';
+import type { VuAuReleve } from '../questionsDuReleve';
 import { useTelephone } from '../useTelephone';
 import { douzeMois } from './Pilote.compte';
 import { moisEtAnnee } from './Tresorerie.lecture';
@@ -67,25 +68,24 @@ export function lignesAFaire(
   return lignes.map((l, i) => ({ l, i })).sort((a, b) => a.l.rang - b.l.rang || a.i - b.i).map((x) => x.l);
 }
 
-/** Payer deux fois la CFE le matin de son prélèvement : c'est ce que « Payer » demandait. */
-const aVerifier = (l: LigneAFaire): LigneAFaire => ({
-  ...l, faits: [...l.faits.filter((f) => MONTANT.test(f)), 'déjà prélevée ? une ligne du même montant est sur ton relevé'],
-  action: 'Vérifier', href: '#/tresorerie/questions'
-});
+/** Payer deux fois la CFE le matin de son prélèvement, relancer un client qui vient de payer : c'est ce que la ligne demandait. */
+const vue = (l: LigneAFaire, dit: VuAuReleve | undefined): LigneAFaire => (dit === undefined ? l : dit.regle
+  ? { ...l, faits: [...l.faits.filter((f) => MONTANT.test(f)), dit.texte], action: 'Vérifier', href: '#/tresorerie/questions' }
+  : { ...l, faits: [...l.faits, dit.texte] });
 const MONTANT = /^[\d\s\u00a0\u202f]+€$/u;
 
-/** Les échéances dont le débit attend au relevé. Le rapprochement se télécharge après la page, et seulement s'il a quoi chercher. */
-function usePreleveesAuReleve(lignes: readonly LigneAFaire[] | null, aTrancher: number): ReadonlySet<string> {
+/** Ce que le relevé répond déjà. Le rapprochement se télécharge après la page, et seulement s'il a quoi chercher. */
+function useVusAuReleve(lignes: readonly LigneAFaire[] | null, aTrancher: number): ReadonlyMap<string, VuAuReleve> {
   const faits = useFaits((e) => e.faits);
-  const [ids, setIds] = useState<ReadonlySet<string>>(new Set());
-  const utile = aTrancher > 0 && lignes?.some((l) => (l.echeance ?? null) !== null) === true;
+  const [vus, setVus] = useState<ReadonlyMap<string, VuAuReleve>>(new Map());
+  const utile = aTrancher > 0 && (lignes ?? []).length > 0;
   useEffect(() => {
-    if (!utile) { setIds((x) => (x.size === 0 ? x : new Set())); return; }
+    if (!utile) { setVus((x) => (x.size === 0 ? x : new Map())); return; }
     let vivant = true;
-    void import('../questionsDuReleve').then((m) => { if (vivant) setIds(m.echeancesAuReleve(faits)); });
+    void import('../questionsDuReleve').then((m) => { if (vivant) setVus(m.vusAuReleve(faits)); });
     return () => { vivant = false; };
   }, [faits, utile]);
-  return ids;
+  return vus;
 }
 
 /** Au bureau, la hauteur des deux cartes d'à côté ; au téléphone, un écran pour toute la page. */
@@ -115,8 +115,8 @@ export function AFaire({ sujets, aujourdhui, onOuvrir, onNombre, entiere = false
   );
   /* Le relevé compte pour UNE chose à faire, quel que soit le nombre de ses questions. */
   const aTrancher = useMemo(() => faits.mouvementsBancaires.filter(estATraiter).length, [faits]);
-  const prelevees = usePreleveesAuReleve(brutes, aTrancher);
-  const lignes = useMemo(() => brutes?.map((l) => (prelevees.has(l.echeance ?? '') ? aVerifier(l) : l)) ?? null, [brutes, prelevees]);
+  const vus = useVusAuReleve(brutes, aTrancher);
+  const lignes = useMemo(() => brutes?.map((l) => vue(l, vus.get(l.echeance ?? l.cle))) ?? null, [brutes, vus]);
   const nombre = lignes === null ? null : lignes.length + (aTrancher > 0 ? 1 : 0);
   useEffect(() => { onNombre?.(nombre); }, [onNombre, nombre]);
   const court = useTelephone() && !entiere;

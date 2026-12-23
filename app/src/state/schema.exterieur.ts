@@ -262,6 +262,7 @@ function motifRefusChampsDuSchema47(brut: unknown): string | null {
   if (j !== -1) return `La dépense qui revient n° ${j + 1} est illisible : rien n’a été chargé.`;
   const k = elements(brut['depenses']).findIndex((d) => estObjet(d)
     && ((d['recurrenteId'] != null && typeof d['recurrenteId'] !== 'string')
+      || (d['tauxSuppose'] != null && typeof d['tauxSuppose'] !== 'boolean')
       || (d['occurrenceLe'] != null && !(typeof d['occurrenceLe'] === 'string' && FORME_DATE.test(d['occurrenceLe'])))));
   return k === -1 ? null : `La dépense n° ${k + 1} est illisible : rien n’a été chargé.`;
 }

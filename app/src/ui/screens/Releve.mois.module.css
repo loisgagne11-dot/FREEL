@@ -1,0 +1,35 @@
+/* Mesures de `docs/design/direction/releve-par-rubrique.html` (`.ru`, `.ti`, `.dt`). */
+.mois { min-width: 0; }
+.entete { display: none; }
+.titre {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px 13px; align-items: baseline; margin: 0;
+  padding: 14px 0 6px; border-bottom: 1.5px solid var(--text); font-size: 14px; font-weight: 700; color: var(--text);
+}
+.titre .prevu { font-weight: 600; }
+.prevu, .passe { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.prevu { color: var(--muted); }
+.poste { border-top: 1px solid var(--line); }
+.titre + .poste { border-top: 0; }
+.rubrique {
+  display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; grid-template-areas: 'pastille nom passe' '. note prevu'; gap: 2px 13px; align-items: center;
+  width: 100%; min-height: 58px; padding: 9px 0; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer;
+}
+.rubrique:hover { background: var(--tint-2); }
+.rubrique:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 8px; }
+.rubrique > i { grid-area: pastille; width: 12px; height: 12px; border-radius: 4px; }
+.rubrique > b { grid-area: nom; font-size: 15.5px; font-weight: 650; line-height: 1.3; }
+.rubrique > small { grid-area: note; font-size: 13px; line-height: 1.35; color: var(--muted); overflow-wrap: anywhere; }
+.rubrique > small:empty { display: none; }
+.rubrique > .prevu { grid-area: prevu; font-size: 13px; }
+.rubrique > .passe { grid-area: passe; font-size: 15.5px; font-weight: 700; }
+.dedans { margin: 0 0 10px; padding: 2px 14px; border-radius: 14px; background: var(--tint-2); }
+.rien { padding: 13px 0; font-size: 13.5px; color: var(--muted); }
+
+@media (min-width: 720px) {
+  .entete { display: grid; grid-template-columns: 1fr 108px; gap: 13px; font-size: 13px; font-weight: 600; color: var(--muted); text-align: right; }
+  .motPrevu { display: none; }
+  .titre { grid-template-columns: minmax(0, 1fr) 108px 108px; }
+  .rubrique { grid-template-columns: 12px minmax(0, 1fr) 108px 108px; grid-template-areas: 'pastille nom prevu passe' '. note prevu passe'; gap: 3px 13px; padding: 11px 0; }
+  .rubrique > .prevu { font-size: 15.5px; }
+  .dedans { margin-left: 25px; }
+}

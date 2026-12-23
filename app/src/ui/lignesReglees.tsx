@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { EcritureRapprochable, MouvementBancaire } from '../domain/calculs/banque';
 import { classeeSeule } from '../domain/calculs/banque.etat';
+import { regleDe } from '../domain/calculs/banque.regles';
 import { type Regroupement, regroupementDe } from '../domain/calculs/banque.regroupements';
 import type { DateISO } from '../domain/types';
 import type { Faits } from '../state/schema';
@@ -83,7 +84,8 @@ function uneSeule(faits: Faits, m: MouvementBancaire, e: EcritureRapprochable | 
   const signes = !classeeSeule(m) ? null : `rangée seule : ${e?.nature === 'echeance' ? 'montant et date de l’échéance'
     : e?.nature === 'recette' ? 'montant TTC et date exacts'
       : m.classement === 'seule_notee' ? 'montant et date de l’achat que tu avais noté'
-        : depense?.recurrenteId != null ? 'dépense qui revient' : 'montant et règle que tu as posée'}`;
+        : depense?.recurrenteId != null ? 'dépense qui revient'
+          : regleDe(m, faits.reglesClassement) !== null ? 'montant et règle que tu as posée' : 'd’après son libellé'}`;
   return {
     cle: m.id, date: m.date, montant: m.montant, lignes: [m], groupe: null, titre, banque: m.libelle,
     details: [detail, signes].filter((x) => x !== null),

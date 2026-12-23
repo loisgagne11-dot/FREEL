@@ -15,7 +15,7 @@ const faitsCourants = (): Faits => useFaits.getState().faits;
 
 export type SaisieRecurrente = Omit<DepenseRecurrente, 'id' | 'cle' | 'jusquAu'>;
 
-function identifiant(existantes: readonly DepenseRecurrente[]): string {
+export function identifiantRecurrente(existantes: readonly DepenseRecurrente[]): string {
   const connus = new Set(existantes.map((r) => r.id));
   let id = '';
   do { id = `rec-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`; } while (connus.has(id));
@@ -25,14 +25,16 @@ function identifiant(existantes: readonly DepenseRecurrente[]): string {
 /** Créée de toutes pièces, sans attendre qu'une ligne du relevé la montre. */
 export function ajouterRecurrente(saisie: SaisieRecurrente): string {
   const actuel = faitsCourants();
-  const id = identifiant(actuel.depensesRecurrentes);
+  const id = identifiantRecurrente(actuel.depensesRecurrentes);
   ecrireFaits({ ...actuel, depensesRecurrentes: [...actuel.depensesRecurrentes, { ...saisie, id, cle: null, jusquAu: null }] });
   return id;
 }
 
 export function modifierRecurrente(id: string, champs: Partial<Omit<DepenseRecurrente, 'id'>>): void {
   const actuel = faitsCourants();
-  ecrireFaits({ ...actuel, depensesRecurrentes: actuel.depensesRecurrentes.map((r) => (r.id === id ? { ...r, ...champs } : r)) });
+  ecrireFaits({ ...actuel, depensesRecurrentes: actuel.depensesRecurrentes.map((r) => (r.id === id
+    // Le formulaire demande le taux : saisi, il n'est plus supposé.
+    ? { ...r, ...(champs.tauxTva === undefined ? {} : { tauxSuppose: null }), ...champs } : r)) });
 }
 
 /**
@@ -66,7 +68,7 @@ export function rangee(
     libelle: r.libelle, fournisseur: r.fournisseur, provenance: r.provenance,
     montantTtc: euros(-m.montant), tauxTva: r.tauxTva, payeeLe: m.date,
     justificatifId: null, rapprochement: 'rapproche', compteId: m.compteId ?? null, categorie: r.categorie,
-    recurrenteId: r.id, occurrenceLe
+    recurrenteId: r.id, occurrenceLe, ...(r.tauxSuppose === true ? { tauxSuppose: true } : {})
   };
   const cle = r.cle ?? cleDeLibelle(m.libelle);
   return {
@@ -106,7 +108,7 @@ export function creerRecurrenteDepuis(mouvementId: string, saisie: Omit<SaisieRe
   const m = actuel.mouvementsBancaires.find((x) => x.id === mouvementId);
   if (m === undefined || !(m.montant < 0)) return 0;
   const cle = estPrelevementPublic(m.libelle) ? null : cleDeLibelle(m.libelle);
-  const id = identifiant(actuel.depensesRecurrentes);
+  const id = identifiantRecurrente(actuel.depensesRecurrentes);
   const ancienne = actuel.depensesRecurrentes.find((r) => r.jusquAu === null && r.cle !== null && r.cle === cle);
   const pareilles = actuel.mouvementsBancaires.filter((x) => x.id !== mouvementId && estATraiter(x) && x.classement !== 'annulee'
     && cle !== null && cleDeLibelle(x.libelle) === cle);

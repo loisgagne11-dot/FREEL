@@ -34,6 +34,8 @@ export interface DepenseRecurrente {
   readonly jusquAu: DateISO | null;
   readonly categorie: CategorieDepense | null;
   readonly tauxTva: Ratio;
+  /** Reconnue par FREEL dans le relevé, qui ne dit pas la TVA : voir `Depense.tauxSuppose`. */
+  readonly tauxSuppose?: boolean | null;
   readonly provenance: 'france' | 'ue' | 'hors_ue';
   /** Le libellé que sa banque lui donne (`cleDeLibelle`), appris de la première ligne reconnue. */
   readonly cle: string | null;
@@ -174,6 +176,7 @@ export function recurrenteLisible(r: unknown): r is DepenseRecurrente {
     && jour(o['depuis']) && (o['jusquAu'] === null || jour(o['jusquAu']))
     && (o['categorie'] === null || estCategorieDepense(o['categorie']))
     && typeof o['tauxTva'] === 'number' && o['tauxTva'] >= 0 && o['tauxTva'] < 1
+    && (o['tauxSuppose'] == null || typeof o['tauxSuppose'] === 'boolean')
     && (o['provenance'] === 'france' || o['provenance'] === 'ue' || o['provenance'] === 'hors_ue')
     && (o['cle'] === null || (texte(o['cle']) && cleDeLibelle(o['cle']) === o['cle']));
 }

@@ -201,8 +201,9 @@ export type { PieceAFournir };
  * `Depense.recurrenteId`). Une version antérieure lirait le lien d'une ligne
  * vers un regroupement comme une écriture disparue : ni la ligne ni l'échéance
  * qu'elle paie ne se retrouveraient, et le premier renvoi effacerait les deux
- * listes. Elle doit refuser le dossier. Aucune migration : deux listes de
- * premier niveau, vides avant, et deux champs facultatifs.
+ * listes. Et `Depense.tauxSuppose` : elle récupérerait une TVA que personne n'a
+ * lue sur une facture. Elle doit refuser le dossier. Aucune migration : deux
+ * listes de premier niveau, vides avant, et des champs facultatifs.
  */
 export const VERSION_SCHEMA = 47 as const;
 /** Cinq semaines de cinq jours ouvrés : ce que le propriétaire prend (6/12). */
