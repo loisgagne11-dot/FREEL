@@ -49,7 +49,7 @@ const TITRES: Readonly<Record<Exclude<CleVolet, 'versements'>, string>> = {
   n1: 'Comparaison N−1',
   dispo: 'À toi sur ton compte, mois par mois',
   encaisser: 'À encaisser',
-  seuil: 'Seuil de CA du régime micro',
+  seuil: 'Seuil de CA du régime micro, HT',
   prevu: 'CA du mois, prévu',
   tjm: 'TJM : du brut au net',
   besoin: 'Jours à travailler par mois',

@@ -46,7 +46,7 @@ export function CarteAnnee({ onOuvrir, nue = false }: { readonly onOuvrir: Ouvri
             : <><Eur m={ecart} signe /> par rapport au {dateLongue(c.valeur.anPasse.au)}</>}
         </Case>
         {seuil.statut === 'refuse'
-          ? <Case nom="Marge prévue sous le seuil de CA" onOuvrir={() => onOuvrir('seuil')} valeur="—">{seuil.motif}</Case>
+          ? <Case nom="Marge prévue sous le seuil de CA micro" onOuvrir={() => onOuvrir('seuil')} valeur="—">{seuil.motif}</Case>
           : <CaseSeuil s={seuil.valeur} d={depassement} onOuvrir={onOuvrir} />}
       </div>
       {depassement !== null && <LigneDepassement d={depassement} aujourdhui={a.aujourdhui} onOuvrir={onOuvrir} />}
@@ -68,8 +68,8 @@ function Case({ nom, valeur, children, onOuvrir, fort = false }: {
   );
 }
 
-export const nomDuSeuil = (s: PlafondDeLAnnee): string => (s.encaisse > s.plafond ? 'Seuil de CA dépassé'
-  : s.projete > s.plafond ? 'Dépassement prévu du seuil de CA' : 'Marge prévue sous le seuil de CA');
+export const nomDuSeuil = (s: PlafondDeLAnnee): string => (s.encaisse > s.plafond ? 'Seuil de CA micro dépassé'
+  : s.projete > s.plafond ? 'Dépassement prévu du seuil de CA micro' : 'Marge prévue sous le seuil de CA micro');
 
 /** De combien : au-dessus sur l'encaissé, au-dessus sur le prévu, ou la marge qui reste. */
 export const ecartAuSeuil = (s: PlafondDeLAnnee): number =>
@@ -83,7 +83,7 @@ function CaseSeuil({ s, d, onOuvrir }: { readonly s: PlafondDeLAnnee; readonly d
   return (
     <button type="button" className={st.case} aria-haspopup="dialog" onClick={() => onOuvrir('seuil')}>
       <span className={st.teteSeuil}>
-        <span className={st.nomCase}>Seuil de CA, <Montant>{eur(s.plafond)}</Montant></span>{' '}
+        <span className={st.nomCase}>Seuil de CA micro, <Montant>{eur(s.plafond)}</Montant> HT</span>{' '}
         {franchi ? <Etat ton="mauvais">seuil déjà dépassé</Etat>
           : dessus ? <Etat ton="mauvais">dépassement prévu{d?.en != null && ` en ${moisSeul(d.en)}`}</Etat>
             : <Etat ton="bon">pas de dépassement prévu</Etat>}
@@ -95,8 +95,8 @@ function CaseSeuil({ s, d, onOuvrir }: { readonly s: PlafondDeLAnnee; readonly d
       </span>
       <span className={st.partsSeuil}>
         <span><b>{part(s.encaisse)}</b> encaissé</span>{' '}
-        <span><b>{part(s.projete)}</b> prévu, <Montant>{eur(s.projete)}</Montant></span>{' '}
-        <span>{franchi || dessus ? 'au-dessus' : 'marge'} <b><Eur m={ecartAuSeuil(s)} /></b></span>
+        <span><b>{part(s.projete)}</b> prévu, <Montant>{eur(s.projete)}</Montant> HT</span>{' '}
+        <span>{franchi || dessus ? 'au-dessus' : 'marge'} <b><Eur m={ecartAuSeuil(s)} /> HT</b></span>
       </span>
       {/* Un dépassement seul ne fait sortir de rien ; le second, si. */}
       {s.alerte === 'deux_annees' && <small><Etat ton="mauvais">deuxième année de suite&nbsp;: tu sortirais du régime micro le 1ᵉʳ janvier {s.annee + 1}</Etat></small>}

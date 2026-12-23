@@ -56,7 +56,7 @@ function aExpliquer(s: SyntheseBanque, d: Dossier): readonly Point[] {
     const e = s.exercices.find((x) => x.annee === annee);
     const ca = e?.nature === 'previsionnel' && e.resultat.statut !== 'refuse' ? e.resultat.valeur.composition.encaisse
       : s.projete.statut !== 'refuse' ? s.projete.valeur.composition.encaisse : null;
-    l.push({ cle: 'plafond', titre: `Plafond micro dépassé en ${annee}`, suite: ca !== null && s.regime.plafond.statut !== 'refuse' && <><Montant>{eur(ca)}</Montant> prévus pour <Montant>{eur(s.regime.plafond.valeur)}</Montant></> });
+    l.push({ cle: 'plafond', titre: `Plafond micro dépassé en ${annee}`, suite: ca !== null && s.regime.plafond.statut !== 'refuse' && <><Montant>{eur(ca)}</Montant> HT prévus pour <Montant>{eur(s.regime.plafond.valeur)}</Montant> HT</> });
   }
   const e = endettement(d);
   if (e !== null && s.tauxEffort.statut !== 'refuse' && e > s.tauxEffort.valeur) {

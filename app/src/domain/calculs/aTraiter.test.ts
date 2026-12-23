@@ -212,6 +212,12 @@ describe('plafond du régime micro', () => {
     expect(sujetsATraiter(proche).find((x) => x.id === 'plafond-micro')?.gravite).toBe('a_faire');
     expect(sujetsATraiter(depasse).find((x) => x.id === 'plafond-micro')?.gravite).toBe('retard');
   });
+
+  // Le plafond se compte hors TVA : 90 000 € reçus dont 15 000 € de TVA à ta charge n'en font que 75 000.
+  it('juge le plafond sur le hors-taxes', () => {
+    const e = entree({ recettes: [recette({ montant: euros(90_000), horsTaxes: euros(75_000), encaisseeLe: dateISO('2026-07-10'), modeReglement: 'virement' })] });
+    expect(sujetsATraiter(e).find((x) => x.id === 'plafond-micro')?.gravite).not.toBe('retard');
+  });
 });
 
 describe('livre des recettes', () => {

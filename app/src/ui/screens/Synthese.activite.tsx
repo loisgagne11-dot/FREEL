@@ -442,19 +442,19 @@ function plafond(s: ModeleSynthese): readonly Etat[] {
   if (seuil === undefined) return [];
   const projete = s.projeteSeuils / seuil.seuil;
   return [{
-    id: 'plafond', titre: 'Seuil de CA', montant: pct(seuil.encaisse / seuil.seuil),
+    id: 'plafond', titre: 'Seuil de CA micro', montant: pct(seuil.encaisse / seuil.seuil),
     ...(projete > 1 ? { signe: 'souci' as const, alerte: 'dépassement prévu' } : {}),
     sous: `≈ ${pct(projete)} au 31 décembre, ${projete > 1 ? 'dépassement prévu' : 'sans dépassement'}`,
     contenu: (
       <>
       <Jauge part={seuil.encaisse / seuil.seuil} projetee={projete} />
-      <Ligne libelle={<>Encaissé, sur <Montant>{eur(seuil.seuil)}</Montant></>}><Montant>{eur(seuil.encaisse)}</Montant></Ligne>
+      <Ligne libelle={<>Encaissé HT, sur <Montant>{eur(seuil.seuil)}</Montant> HT</>}><Montant>{eur(seuil.encaisse)}</Montant></Ligne>
       {/* Passé la franchise, une jauge pleine à « 193 % » ne mesure plus rien
           (audit du 19/12) : la date à laquelle la TVA est due la remplace. */}
       {tvaDue !== null ? <Ligne libelle="TVA">{tvaDue}</Ligne> : franchise !== undefined && (
         <>
-          <Ligne libelle={<>Franchise de TVA, sur <Montant>{eur(franchise.seuil)}</Montant></>}>{pct(franchise.encaisse / franchise.seuil)}</Ligne>
-          <Jauge part={franchise.encaisse / franchise.seuil} projetee={s.projeteSeuils / franchise.seuil} />
+          <Ligne libelle={<>Autre seuil, la franchise de TVA, sur <Montant>{eur(franchise.seuil)}</Montant> HT</>}>{pct(franchise.encaisse / franchise.seuil)}</Ligne>
+          <Jauge part={franchise.encaisse / franchise.seuil} projetee={franchise.projete / franchise.seuil} />
         </>
       )}
       </>

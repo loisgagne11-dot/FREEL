@@ -139,8 +139,8 @@ export function OngletMissions(
               <th scope="col">Facturée à</th>
               <th scope="col" className={styles.d}>Tarif</th>
               <th scope="col" className={styles.decale}>Jours faits</th>
-              <th scope="col" className={styles.d}>Facturé</th>
-              <th scope="col" className={styles.d}>Encaissé</th>
+              <th scope="col" className={styles.d}>Facturé HT</th>
+              <th scope="col" className={styles.d}>Encaissé HT</th>
               <th scope="col" className={styles.decale}>Fin</th>
               <th scope="col">État</th>
             </tr>
@@ -285,7 +285,7 @@ function LigneDeMission(
         {m.tjm > 0 ? <Montant>{eur(m.tjm)}</Montant> : <span className={styles.discret}>TJM non renseigné</span>}
       </td>
       <td className={`${styles.decale} ${styles.cJours}`} data-libelle="Jours faits"><Avancement ligne={l} /></td>
-      <td className={`${styles.d} ${styles.mono} ${styles.cFacture}`} data-libelle="Facturé">
+      <td className={`${styles.d} ${styles.mono} ${styles.cFacture}`} data-libelle="Facturé HT">
         {l.facture !== 0 ? <Montant>{eur(l.facture)}</Montant> : '—'}
         {/* Deux missions d'un même client en même temps : le montant est celui
             du client, et le taire l'attribuerait à l'une d'elles sans le dire. */}
@@ -295,7 +295,7 @@ function LigneDeMission(
           </small>
         )}
       </td>
-      <td className={`${styles.d} ${styles.mono} ${styles.cEncaisse}`} data-libelle="Encaissé">
+      <td className={`${styles.d} ${styles.mono} ${styles.cEncaisse}`} data-libelle="Encaissé HT">
         {l.encaisse !== 0 ? <Montant>{eur(l.encaisse)}</Montant> : '—'}
         {l.resteARentrer > 0 && m.statut !== 'terminee' && (
           <small className={styles.reste}>reste <Montant>{eur(l.resteARentrer)}</Montant></small>

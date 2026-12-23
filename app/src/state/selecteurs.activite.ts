@@ -270,10 +270,11 @@ export function lignesDeMission(faits: Faits): readonly LigneMission[] {
     // l'annonce.
     const missionsQuiPartagent = new Set(siennes.flatMap((r) => rattachees.get(r.id) ?? [])).size;
 
-    const facture = siennes.reduce<number>((s, r) => s + r.montant, 0);
+    // Hors taxes, une TVA à ta charge comprise : la page Factures dit le même.
+    const facture = siennes.reduce<number>((s, r) => s + partsDe(r).ht, 0);
     const encaisse = siennes
       .filter((r) => r.encaisseeLe !== null)
-      .reduce<number>((s, r) => s + r.montant, 0);
+      .reduce<number>((s, r) => s + partsDe(r).ht, 0);
 
     return {
       mission,

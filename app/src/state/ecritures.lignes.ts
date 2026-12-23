@@ -1,5 +1,5 @@
 import type { DateISO, Euros, Mois } from '../domain/types';
-import { numeroDejaPris, seCorrigeIci } from '../domain/calculs/emission';
+import { moisFactureDe, numeroDejaPris, seCorrigeIci } from '../domain/calculs/emission';
 import type { Faits, Recette } from './schema';
 import { ecrireFaits, useFaits } from './store';
 import { dateDuJour } from './selecteurs';
@@ -282,7 +282,10 @@ export function corrigerFacture(
     ...recette, numero, emiseLe: saisie.emiseLe, echeanceLe: saisie.echeanceLe, clientNom,
     moisFacture: saisie.moisFacture, emisePar: 'externe',
     ...(montantTouche ? { montant: saisie.montant } : {}),
-    ...(tvaCollectee === undefined ? {} : { tvaCollectee })
+    ...(tvaCollectee === undefined ? {} : { tvaCollectee }),
+    // Le mois redit à la main l'emporte : « TVA non due, travail d'août » gardé
+    // sur une facture corrigée à octobre tairait une TVA due (lot 107).
+    ...(recette.tvaNonDue?.raison === 'mois' && saisie.moisFacture !== moisFactureDe(recette) ? { tvaNonDue: null } : {})
   };
   const corrigee = avecLaTrace(recette, nouvelle, aujourdhui);
   const apres: Faits = { ...actuel, recettes: actuel.recettes.map((r) => (r.id === id ? corrigee : r)) };

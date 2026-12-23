@@ -68,7 +68,7 @@ export function CartePlafond({ telephone, periode }: { readonly telephone: boole
   const r = useMemo(() => (exercice === null ? null : plafondDeLAnnee(faits, new Date(), exercice)), [faits, exercice]);
   const id = useId();
   const aujourdhui = dateDuJour();
-  const titre = telephone ? 'Seuil de CA micro' : 'Seuil de CA du régime micro';
+  const titre = telephone ? 'Seuil de CA micro, HT' : 'Seuil de CA du régime micro, hors taxes';
   if (r === null || r.statut === 'refuse') {
     return (
       <section className={st.carte} aria-labelledby={`${id}-titre`}>
@@ -108,23 +108,23 @@ export function CartePlafond({ telephone, periode }: { readonly telephone: boole
       <p className={st.indication}>
         {horsDePortee
           ? <>Ton année {p.annee}, projetée à <Montant>{eur(p.projete)}</Montant>, passe les{' '}
-            <Montant>{eur(p.plafond)}</Montant> de son plafond, et <Montant>{eur(exces - p.attenduPlanning)}</Montant> de
+            <Montant>{eur(p.plafond)}</Montant> HT de son plafond, et <Montant>{eur(exces - p.attenduPlanning)}</Montant> de
             ce dépassement viennent de factures déjà envoyées&nbsp;: poser des jours n’y change rien. Seul leur
             paiement après le 31 décembre les ferait compter pour {p.annee + 1}.</>
           : dessus
           ? <>Ton année {p.annee}, projetée à <Montant>{eur(p.projete)}</Montant>, passe les{' '}
-            <Montant>{eur(p.plafond)}</Montant> de son plafond.</>
+            <Montant>{eur(p.plafond)}</Montant> HT de son plafond.</>
           : telephone
             ? <>payés avant le 31 décembre{p.tarifMoyen !== null && <>, à <Montant>{eur(p.tarifMoyen)}</Montant> la journée en moyenne</>}.</>
             : <>payés avant le 31 décembre{p.tarifMoyen !== null && <>, au TJM moyen de l’année
               (<Montant>{eur(p.tarifMoyen)}</Montant>)</>}&nbsp;: en prévision, il reste <Montant>{eur(p.plafond - p.projete)}</Montant> sous
-              les <Montant>{eur(p.plafond)}</Montant> de {p.annee}.</>}
+              les <Montant>{eur(p.plafond)}</Montant> HT de {p.annee}.</>}
       </p>
 
       <JaugeDuPlafond p={p} telephone={telephone} />
 
       <ul className={st.lignes}>
-        <li className={st.li}><span className={st.liNom}>Encaissé au {jourEtMoisLong(aujourdhui, aujourdhui)}</span>
+        <li className={st.li}><span className={st.liNom}>Encaissé HT au {jourEtMoisLong(aujourdhui, aujourdhui)}</span>
           <span className={st.liValeur}><Montant>{eur(p.encaisse)}</Montant></span></li>
         <li className={st.li}>
           {/* « Attendu », pas « À encaisser » : la carte du même écran nomme ainsi
@@ -138,7 +138,7 @@ export function CartePlafond({ telephone, periode }: { readonly telephone: boole
         <li className={st.li}><span className={st.liNom}>Ton année, projetée</span>
           <span className={st.liValeur}><Montant>{eur(p.projete)}</Montant></span></li>
         {telephone && (
-          <li className={st.li}><span className={st.liNom}>Plafond {p.annee}</span>
+          <li className={st.li}><span className={st.liNom}>Plafond HT {p.annee}</span>
             <span className={st.liValeur}><Montant>{eur(p.plafond)}</Montant></span></li>
         )}
       </ul>
@@ -169,7 +169,7 @@ export function CartePlafond({ telephone, periode }: { readonly telephone: boole
       {n1 !== null && n1.plafond.statut !== 'refuse' && (
         <div className={st.pied}>
           <p className={st.indication}>
-            {n1.annee}&nbsp;: <Montant>{eur(n1.encaisse)}</Montant>, {n1.depasse ? 'au-dessus de' : 'sous'} son
+            {n1.annee}&nbsp;: <Montant>{eur(n1.encaisse)}</Montant> HT, {n1.depasse ? 'au-dessus de' : 'sous'} son
             plafond{reduit ? ' réduit' : ''} de <Montant>{eur(n1.plafond.valeur)}</Montant>. Deux années de suite
             au-dessus te feraient sortir de la micro.
           </p>
@@ -187,7 +187,7 @@ function JaugeDuPlafond({ p, telephone }: { readonly p: PlafondDeLAnnee; readonl
   const encaisse = x(p.encaisse);
   const projete = x(p.projete);
   const marge = p.plafond - p.projete;
-  const phrase = `Plafond ${p.annee} : ${eur(p.plafond)}. ${eur(p.encaisse)} encaissés, `
+  const phrase = `Plafond ${p.annee} : ${eur(p.plafond)} hors taxes. ${eur(p.encaisse)} encaissés, `
     + `${eur(p.attenduFactures + p.attenduPlanning)} à encaisser d’ici décembre, soit ${eur(p.projete)} ; `
     + (marge >= 0 ? `${eur(marge)} de marge prévue` : `${eur(-marge)} au-dessus, en prévision`);
   return (
@@ -197,7 +197,7 @@ function JaugeDuPlafond({ p, telephone }: { readonly p: PlafondDeLAnnee; readonl
           carte au jeu d'essai (contrôle du lot 30). */}
       <text className={st.texteMuet} x={marge >= 0 ? l : x(p.plafond) - 4} y={18}
         textAnchor="end" data-montant="">
-        {marge >= 0 ? `${eur(marge)} de marge prévue` : `${eur(-marge)} au-dessus`}
+        {marge >= 0 ? `${eur(marge)} HT de marge prévue` : `${eur(-marge)} HT au-dessus`}
       </text>
       <rect className={st.piste} x={0} y={26} width={l} height={12} rx={6} />
       {encaisse > 0 && <rect className={`${st.pisteVerte} ${st.trace}`} x={0} y={26} width={Math.max(12, encaisse)} height={12} rx={6} />}

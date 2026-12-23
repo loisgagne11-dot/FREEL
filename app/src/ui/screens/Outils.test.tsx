@@ -64,11 +64,11 @@ describe('l’écran Simulateurs', () => {
     semer({ recettes: [recette(40000, '2026-03-20')], ...FOYER });
     const avant = JSON.stringify(useFaits.getState().faits);
     await ouvrir();
-    saisir('Chiffre d’affaires', '70000');
+    saisir('Chiffre d’affaires HT', '70000');
     saisir('Versements PER', '2000');
     expect(JSON.stringify(useFaits.getState().faits)).toBe(avant);
     fireEvent.click(screen.getByRole('button', { name: 'Revenir à tes données' }));
-    expect(valeur('Chiffre d’affaires')).toBe('40 000');
+    expect(valeur('Chiffre d’affaires HT')).toBe('40 000');
   });
 });
 
@@ -77,18 +77,18 @@ describe('l’impôt', () => {
     semer({ recettes: [recette(8000, '2025-03-20'), recette(12000, '2026-03-20')] });
     const onAnnee = vi.fn();
     await ouvrir('', 2026, onAnnee);
-    expect(valeur('Chiffre d’affaires')).toBe('12 000');
+    expect(valeur('Chiffre d’affaires HT')).toBe('12 000');
     fireEvent.click(screen.getByRole('button', { name: 'Année précédente' }));
     expect(onAnnee).toHaveBeenCalledWith(2025);
     cleanup();
     await ouvrir('', 2025);
-    expect(valeur('Chiffre d’affaires')).toBe('8 000');
+    expect(valeur('Chiffre d’affaires HT')).toBe('8 000');
   });
 
   it('compte les factures à recevoir, et dit la part prévue', async () => {
     semer({ recettes: [recette(12000, '2026-03-20'), { ...recette(5000, '2026-11-20'), encaisseeLe: null, modeReglement: null }] });
     await ouvrir();
-    expect(valeur('Chiffre d’affaires')).toBe('17 000');
+    expect(valeur('Chiffre d’affaires HT')).toBe('17 000');
     expect(texte()).toContain('dont 5 000 € prévus');
   });
 
@@ -101,8 +101,8 @@ describe('l’impôt', () => {
     expect(texte()).toMatch(/taux moyen 12,6 %/u);
     expect(screen.getByText('Impôt du foyer 2026').parentElement?.textContent?.replace(/\s/gu, ' ')).toContain('4 984 €');
     // (84 577 − 39 600) / 0,66.
-    expect(texte()).toMatch(/Encore 68 147 € de CA ?avant la tranche à 41 %/u);
-    expect(texte()).toMatch(/le plafond du micro, 83 600 €/u);
+    expect(texte()).toMatch(/Encore 68 147 € de CA HT ?avant la tranche à 41 %/u);
+    expect(texte()).toMatch(/le plafond du micro, 83 600 € HT/u);
   });
 
   it('applique la décote', async () => {
@@ -178,7 +178,7 @@ describe('le versement libératoire', () => {
   it('suit ce qu’on essaie dans l’onglet Impôt', async () => {
     semer({ recettes: [recette(60000, '2026-03-20')], ...FOYER });
     await ouvrir();
-    saisir('Chiffre d’affaires', '40000');
+    saisir('Chiffre d’affaires HT', '40000');
     fireEvent.click(screen.getByRole('tab', { name: 'Versement libératoire' }));
     expect(await screen.findByText(/d’impôt en moins/)).toBeTruthy();
   });
