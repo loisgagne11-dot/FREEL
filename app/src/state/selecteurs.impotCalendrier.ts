@@ -6,6 +6,7 @@ import { type MoisDImpot, repartitionMensuelleImpot } from '../domain/calculs/re
 import type { Faits } from './schema';
 import { partsDuVirement } from '../domain/calculs/banque.virement';
 import { echeancesDuComptePro, echeancesDues, moisCourant, recettesEncaissees } from './selecteurs';
+import { retenuEnTropDe } from './selecteurs.foyer';
 import { provisionIrDe, soldeImpotPrecedentDe } from './selecteurs.pilote';
 
 /**
@@ -33,7 +34,9 @@ function dejaPreleveDe(faits: Faits, annee: number): readonly { readonly le: Dat
     ...echeancesDuComptePro(faits).filter(estImpotDe(annee)).flatMap((e) => (e.payeeLe === null
       ? [] : [{ le: e.payeeLe, montant: e.montantPaye ?? e.montant }])),
     ...faits.mouvementsBancaires.filter((m) => m.impot?.exercice === annee)
-      .map((m) => ({ le: m.date, montant: partsDuVirement(m).impot }))
+      .map((m) => ({ le: m.date, montant: partsDuVirement(m).impot })),
+    // En janvier : la retenue n'a pas de date, et la provision de l'année la retranche dès le premier encaissement.
+    ...[retenuEnTropDe(faits, annee)].filter((m) => m > 0).map((montant) => ({ le: `${annee}-01-31` as DateISO, montant }))
   ];
 }
 

@@ -1,7 +1,7 @@
 import type { Faits } from './schema';
 import { dateDuJour, moisCourant, vlAu } from './selecteurs';
 import { emetteurDe } from './selecteurs.facture';
-import { foyerDe } from './selecteurs.pilote';
+import { foyerDe } from './selecteurs.foyer';
 import { controlerIban, controlerSiret } from '../domain/calculs/identifiants';
 import { champsDuFoyerManquants } from '../domain/calculs/provisionImpotRevenu';
 
@@ -57,9 +57,15 @@ export function aRegler(faits: Faits, compteRelie: boolean): readonly ARegler[] 
   ajouter(avecTva && vide(e.nomExploitant), 'completer', 'identite', 'nom-famille',
     'Nom de famille', 'Il fixe le jour de ta CA3');
   // Sous le versement libératoire, le foyer ne sert qu'au comparateur : rien à réclamer.
-  const manquants = vlAu(faits, moisCourant()) ? 0 : champsDuFoyerManquants(foyerDe(faits)).length;
+  const annee = Number(moisCourant().slice(0, 4));
+  const foyer = foyerDe(faits, annee);
+  const auBareme = !vlAu(faits, moisCourant());
+  const manquants = auBareme ? champsDuFoyerManquants(foyer).length : 0;
   ajouter(manquants > 0, 'completer', 'foyer', '',
     'Foyer fiscal', `${manquants} réponse${manquants > 1 ? 's' : ''} à donner pour calculer ton impôt`, 'Compléter');
+  // En janvier : l'impôt se calcule sur les réponses de l'an passé, et il faut le savoir.
+  ajouter(auBareme && manquants === 0 && foyer.reprisDe !== null, 'conseil', 'foyer', '',
+    `Foyer fiscal ${annee}`, `Repris de ${foyer.reprisDe ?? ''}, à confirmer`, 'Confirmer');
 
   ajouter(faits.soldeInitial !== 0 && faits.soldeInitialAu === null, 'conseil', 'tresorerie', 'solde',
     'Date de ton solde', 'Sans elle, rien ne s’ajoute au solde', 'Dater');

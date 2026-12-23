@@ -2557,6 +2557,10 @@ Relu en Calme, 1 440 px et 390 px, sur le jeu d'essai.
 | Synthèse › Emprunter, et son PDF | « Dépassement du plafond micro prévu en 2026 » | sans changement de dessin |
 | Pilote, Trésorerie | Des montants, pas le dessin | sans changement de dessin |
 
+## 23/12 — Lot 119, foyer par année, PER, doublons, intérêts
+
+Planche `direction/per-foyer-doublons.html`, validée le 23/12. Relu à 390 et 1 280 px. Écarts : pas de bouton « Enregistrer », la saisie s'écrit à la frappe comme dans tout Réglages ; « Si tu verses » se modifie ; les intérêts se lisent au relevé du mois, pas dans Achats.
+
 ## 23/12 — Lot 118, des termes comptables
 
 Planche `direction/termes-comptables.html`, validée le 23/12. Pilote, Trésorerie, Analyse et Synthèse relus à 390 et 1 440 px. Écarts voulus : la carte garde la date et le client sous le montant, plutôt que dans le titre, et l'anneau de la Trésorerie reste, la planche n'en dessinait que la liste.

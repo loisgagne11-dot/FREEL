@@ -54,6 +54,9 @@ porte pas.
 | **Minimum souhaité** | Ce que tu veux te verser au moins chaque mois : le besoin mensuel des Réglages. Retiré de la trésorerie nette dans les mois à venir. |
 | **Pour retrouver une mission** | Les mois entre la fin de tes missions et le moment où il faut avoir recommencé pour être payé à temps, au délai de paiement de ton dernier client. |
 | **Trésorerie de sécurité** | Le montant gardé sur le compte quoi qu'il arrive, fixé dans Réglages › Trésorerie & versements ; le plancher tracé sur les courbes (« sécurité »). |
+| **Intérêts de ton compte** | Ce que la banque te verse, moins sa retenue. Dans le solde ; hors chiffre d'affaires, hors bénéfice. |
+| **Encore déductible (PER)** | Plafond épargne retraite de ton avis, moins ce que tu as déjà versé dans l'année. |
+| **Retenu en trop** | L'impôt retenu à la source sur tes autres revenus, au-delà de l'impôt que ces revenus doivent seuls : il paie celui de l'activité. |
 | **Tu peux te verser** | Disponible − trésorerie de sécurité, jamais négatif. En micro, se verser de l'argent n'est pas une charge : la personne et l'entreprise sont la même. |
 | **Versé (ce que tu t'es versé)** | « Versé sur ton compte perso » : les virements vers ton compte personnel, moins ce qu'ils comprennent d'impôt : la part « pour toi ». La part d'impôt se dit à côté, avec l'année de revenus qu'elle règle. |
 | **Rapprochée seule** | Une ligne du relevé que FREEL a écrite sans te demander, parce qu'elle est sûre : le montant au centime et la date (d'une échéance, d'un encaissement, d'un achat noté à l'avance), une règle posée, une dépense qui revient, ou une rubrique que le libellé nomme. Elle s'annule d'un geste. Plusieurs lignes à la fois ne se classent jamais seules : FREEL propose. |

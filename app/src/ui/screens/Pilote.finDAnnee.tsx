@@ -159,28 +159,34 @@ function Sujet({ g, pluriel }: { readonly g: GroupeDeFactures; readonly pluriel:
 /* ── Le PER ────────────────────────────────────────────────────────────── */
 
 function lignePer(f: FinDAnnee): Ligne {
-  // Le montant noté n'a pas d'année dans les faits : « noté dans tes
-  // réglages », jamais « versé en 2026 ».
-  const note = f.per === null
-    ? <>Aucun versement noté dans tes réglages.</>
-    : <><Montant>{eur(f.per)}</Montant> notés dans tes réglages.</>;
+  const p = f.plafondPer;
+  const verse = f.per === null ? null : <><Montant>{eur(f.per)}</Montant> déjà versés.</>;
+  const perdu = p?.perdu ?? null;
   return {
     cle: 'per',
     titre: 'Verser sur un PER, si tu en as un',
     titreCourt: 'Verser sur un PER',
-    statut: { ton: 'neutre', libelle: 'avant le 31/12' },
-    court: note,
+    statut: perdu !== null
+      ? { ton: 'attente', libelle: `${eur(perdu.montant)} se perdent le 31` }
+      : { ton: 'neutre', libelle: 'avant le 31/12' },
+    court: p === null
+      ? <>Recopie le plafond de ton avis pour savoir combien.</>
+      : <><Montant>{eur(p.encore)}</Montant> encore déductibles en {f.annee}.</>,
     detail: (
       <p>
-        Jusqu’à tes 70 ans, un versement fait en {f.annee} se déduit de tes revenus de {f.annee}, dans la limite du
-        plafond écrit sur ton avis d’impôt.{' '}
+        {p !== null && <><strong><Montant>{eur(p.encore)}</Montant></strong> encore déductibles sur <Montant>{eur(p.total)}</Montant>. </>}
+        {perdu !== null && (
+          <><Montant>{eur(perdu.montant)}</Montant> de {perdu.annee} se perdent le 31 décembre&nbsp;: pour les utiliser, verse{' '}
+            <Montant>{eur(perdu.aVerser)}</Montant> d’ici là. </>
+        )}
+        {p === null && <>Jusqu’à tes 70 ans, un versement fait en {f.annee} se déduit de tes revenus de {f.annee}, dans la limite du plafond écrit sur ton avis d’impôt. </>}
         {/* L'impôt de l'activité est alors payé sur le chiffre d'affaires : la
             déduction ne l'atteint pas. */}
         {f.options.vl && <>Sous versement libératoire, il ne réduit que l’impôt des autres revenus de ton foyer. </>}
-        {note}
+        {verse}
       </p>
     ),
-    lien: <a className={st.lien} href="#/reglages/impot">{f.per === null ? 'Noter un versement' : 'Modifier le montant'}</a>
+    lien: <a className={st.lien} href="#/reglages/per">{p === null ? 'Recopier mon plafond' : 'Voir ce que ça change'}</a>
   };
 }
 

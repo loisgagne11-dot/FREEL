@@ -5,7 +5,7 @@ import type { FoyerFiscal } from '../domain/calculs/comparateurVl';
 import type { Faits } from './schema';
 import { caEncaisseAnnee } from './selecteurs';
 import { encaissementsAttendusDeLAnnee } from './selecteurs.pipeline';
-import { foyerDe } from './selecteurs.pilote';
+import { foyerDe } from './selecteurs.foyer';
 
 /**
  * Ce que les quatre simulateurs partagent : le revenu d'une année, rempli avec
@@ -55,7 +55,7 @@ export function revenuDeLAnnee(
   const encaisse = caEncaisseAnnee(faits, annee);
   const caPrevu = annee === maintenant.getFullYear() ? Number(encaissementsAttendusDeLAnnee(faits, maintenant)) : 0;
   const caDesFaits = Math.round(encaisse + caPrevu);
-  const base = foyerDe(faits);
+  const base = foyerDe(faits, annee);
   const ou = (cle: ChampFoyer, fait: Euros | null): Euros | null => {
     const s = saisies[cle];
     if (s === undefined) return fait;

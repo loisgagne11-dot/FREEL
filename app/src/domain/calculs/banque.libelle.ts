@@ -32,6 +32,17 @@ const TOURNURES: readonly (readonly [RegExp, string])[] = [
   [/^(?:sepa )?direct debit(?: transfer)?(?: to| from)?\s+/iu, 'Prélèvement ']
 ];
 
+/**
+ * Des intérêts servis par la banque, ou la retenue qu'elle fait dessus. Sans les
+ * reconnaître, FREEL demandait chaque mois quelle facture ils réglaient. « Intérêts »
+ * seul ne suffit pas : « intérêts de retard » vient d'un client, « intérêts
+ * débiteurs » est un frais.
+ */
+export const sontDesInterets = (libelle: string, montant: number): boolean => {
+  const net = libelle.normalize('NFD').replace(/[\u0300-\u036f]/gu, '');
+  return montant > 0 ? /^interest payment\b|\binterets? (?:crediteurs?|bruts?|nets?)\b/iu.test(net) : /^interest tax\b/iu.test(net);
+};
+
 /** Le libellé tel qu'on l'affiche : en français, sans numéro de compte. Celui de la banque reste dans les faits. */
 export function libelleLisible(libelle: string): string {
   const net = sansRepetition(sansIdentifiant(libelle).split(' ')).join(' ');

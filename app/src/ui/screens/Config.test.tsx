@@ -1113,6 +1113,37 @@ describe('Réglages › Foyer fiscal', () => {
   });
 });
 
+describe('Réglages › Foyer fiscal, une année à la fois', () => {
+  /* Le salaire quitté en 2026 : l'effacer d'un foyer unique changeait l'impôt de 2025. */
+  it('écrire dans l’an passé laisse l’année en cours, qui le reprend en attendant', async () => {
+    useFaits.setState({ faits: { ...faitsVides(), foyerAnnee: 2027, partsFiscales: 1, impositionCommune: false } });
+    await afficher('foyer/autres-revenus');
+    fireEvent.click(screen.getByRole('button', { name: 'Revenus 2026' }));
+    fireEvent.change(screen.getByLabelText('Autres revenus imposables du foyer'), { target: { value: '9000' } });
+    const f = useFaits.getState().faits;
+    expect(f.foyersParAnnee).toMatchObject([{ annee: 2026, autresRevenusFoyer: 9000 }]);
+    expect(f.autresRevenusFoyer).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Revenus 2027' }));
+    expect(screen.getByText(/repris de 2026, sans PER/u)).toBeTruthy();
+  });
+});
+
+describe('Réglages › PER', () => {
+  it('les montants de l’avis donnent ce qui reste déductible, et ce qui se perd', async () => {
+    await afficher('per/reste-2024');
+    fireEvent.change(screen.getByLabelText('Non utilisé de 2024'), { target: { value: '1900' } });
+    expect(screen.queryByText(/Encore déductible/u)).toBeNull();
+    toucher('de-l-annee');
+    fireEvent.change(screen.getByLabelText('Calculé sur tes revenus de 2026'), { target: { value: '4710' } });
+    toucher('verse');
+    fireEvent.change(screen.getByLabelText('Déjà versé en 2027'), { target: { value: '3000' } });
+    const texte = (document.body.textContent ?? '').replace(/[\u00a0\u202f]/gu, ' ');
+    expect(texte).toMatch(/Encore déductible en 20273 610 €sur 6 610 €, 3 000 € déjà versés/u);
+    expect(texte).toMatch(/1 900 € de 2024 se perdent le 31 décembre/u);
+    expect(useFaits.getState().faits.versementPerDeductible).toBe(3000);
+  });
+});
+
 describe('fenêtre d’ACRE', () => {
   /**
    * UNE DATE SE RECOUPE, UN BOOLÉEN NE SE RECOUPE PAS.
@@ -1297,16 +1328,17 @@ describe('navigation entre les sections', () => {
     expect(ouvertes[0]?.textContent).toMatch(/Données et export/);
   });
 
-  it('liste les dix sections, chacune avec ce qui y est réglé', async () => {
+  it('liste les onze sections, chacune avec ce qui y est réglé', async () => {
     useFaits.setState({ faits: { ...enOrdre(), objectifCaAnnuel: euros(60_000), reserve: euros(3000) } });
     await afficher('identite');
     const textes = within(nav()).getAllByRole('button').map((b) => b.textContent ?? '');
-    // Dix sections, et « À régler » : le compte n'est pas relié.
-    expect(textes).toHaveLength(11);
+    // Onze sections, et « À régler » : le compte n'est pas relié.
+    expect(textes).toHaveLength(12);
     expect(textes.join('|').replace(/\s/gu, ' ')).toBe([
       'À régler1 conseil1 à régler', 'IdentitéExemple',
       'Régime et cotisationsMicro-BNC, déclaré chaque mois', 'TVAFranchise en base',
       'FacturesProchaine : 2027-001', 'Foyer fiscalFacultatif, pour le comparateur',
+      'PER, épargne retraiteLe plafond de ton avis d’impôt',
       'Objectifs de l’année60 000 € de CA, 25 jours de repos', 'Trésorerie3 000 € de sécurité',
       'Compte et synchronisationPas encore relié1 à régler', 'Données et exportLivre CSV, sauvegarde, restauration',
       'AffichageThème Calme'
@@ -1357,7 +1389,8 @@ describe('navigation entre les sections', () => {
     ['regime', ['type', 'debut', 'caisse', 'periodicite', 'acre', 'vl', 'periodes']],
     ['tva', ['passage', 'numero', 'regime', 'ca3', 'debits', 'option']],
     ['factures', ['emission', 'iban', 'bic', 'plateforme', 'mentions']],
-    ['foyer', ['situation', 'parts', 'autres-revenus', 'per', 'pensions', 'reductions', 'credits']],
+    ['foyer', ['situation', 'parts', 'autres-revenus', 'retenu', 'per', 'pensions', 'reductions', 'credits']],
+    ['per', ['reste-2024', 'reste-2025', 'reste-2026', 'de-l-annee', 'verse']],
     ['objectifs', ['ca', 'besoin', 'repos', 'feries']],
     ['tresorerie', ['securite', 'solde', 'regles']]
   ])('%s porte toutes ses lignes', async (section, lignes) => {

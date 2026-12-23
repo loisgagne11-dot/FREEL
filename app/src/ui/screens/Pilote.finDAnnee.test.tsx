@@ -34,7 +34,7 @@ describe('les points « Avant le 31 décembre »', () => {
     expect(factures).toMatch(/Tes factures à encaisser : 2026 ou 2027 \?/u);
     expect(factures).toMatch(/Agence Démo Conseil, 7 200 € HT, échéance le 31 décembre\. Payée en décembre, 3 920 € HT de marge prévue sous le plafond de 2026 ; payée en janvier, 11 120 € HT de marge prévue sous le plafond, et elle compte pour 2027\./u);
     expect(factures).toMatch(/Société Démo Direct, 1 800 € HT, échéance le 9 janvier : payée à cette date, elle comptera pour 2027\./u);
-    expect(per).toMatch(/Aucun versement noté dans tes réglages\./u);
+    expect(per).toMatch(/dans la limite du plafond écrit sur ton avis d’impôt.*Recopier mon plafond/u);
     expect(options).toMatch(/✓rien ne ferme/u);
     expect(options).toMatch(/fermé pour 2027 depuis le 30 septembre\. Pour 2028, demande-le au plus tard le 30 septembre 2027\./u);
     expect(options).toMatch(/Régime réel pour 2026 : ouvert jusqu’au 20 mai 2027\./u);
@@ -66,9 +66,19 @@ describe('les points « Avant le 31 décembre »', () => {
 
   it('dit un versement PER noté, et ce qu’il ne fait pas sous versement libératoire', () => {
     const [, , per, options] = lignes({ versementPerDeductible: euros(1500) }, { versementLiberatoire: true, historiqueVl: [] });
-    expect(per).toMatch(/1 500 € notés dans tes réglages/u);
+    expect(per).toMatch(/1 500 € déjà versés/u);
     expect(per).toMatch(/il ne réduit que l’impôt des autres revenus/u);
     expect(options).toMatch(/tu y es\. Pour en sortir en 2028, dis-le au plus tard le 30 septembre 2027/u);
+  });
+
+  it('plafond recopié : ce qui reste déductible, et ce qui se perd le 31', () => {
+    const [, , per] = lignes({
+      versementPerDeductible: euros(3000),
+      plafondsPer: [{ annee: 2026, deLAnnee: euros(4710), nonUtilises: [{ annee: 2023, montant: euros(1900) }] }]
+    });
+    expect(per).toMatch(/1 900 € se perdent le 31/u);
+    expect(per).toMatch(/3 610 € encore déductibles sur 6 610 €/u);
+    expect(per).toMatch(/verse 3 610 € d’ici là/u);
   });
 
   // Créée en septembre : l'option se ferme le 31 décembre. « Rien ne
