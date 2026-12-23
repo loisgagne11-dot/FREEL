@@ -65,8 +65,9 @@ export interface MouvementBancaire {
   /** Signé : négatif au débit, positif au crédit. */
   readonly montant: Euros;
   /**
-   * Écriture à laquelle ce mouvement a été rattaché — dépense ou recette —,
-   * ou `null` tant que personne n'a tranché.
+   * Écriture à laquelle ce mouvement a été rattaché, ou le regroupement qui en
+   * réunit plusieurs (schéma 47) — se lit par `ecrituresDeLaLigne`. `null` tant
+   * que personne n'a tranché.
    */
   readonly rapprocheAvec: string | null;
   /**
@@ -136,13 +137,15 @@ export interface MouvementBancaire {
    *  · `seule_payee` : de même, et l'échéance a été marquée payée par ce geste.
    *    Annuler reprend alors le paiement — et seulement alors : effacer celui
    *    que l'utilisateur avait saisi lui-même serait perdre son travail ;
+   *  · `seule_notee` : de même, et la dépense était déjà notée (schéma 47).
+   *    Annuler la garde : `seule` sur une dépense dit qu'une règle l'a créée ;
    *  · `annulee` : l'utilisateur a repris ce classement. Une règle posée plus
    *    tard ne repasse pas sur sa décision.
    *
    * Absent ou `null` : personne, ou l'utilisateur. Ne compte que sur une ligne
    * classée : se lit par `classeeSeule`.
    */
-  readonly classement?: 'seule' | 'seule_payee' | 'annulee' | null;
+  readonly classement?: 'seule' | 'seule_payee' | 'seule_notee' | 'annulee' | null;
 }
 
 /**
@@ -318,6 +321,8 @@ export interface EcritureRapprochable {
    * sa date est celle où elle est DUE, pas celle d'un débit déjà constaté.
    */
   readonly aPayer?: boolean;
+  /** Une dépense dite payée hors banque, en espèces : proposée si son montant passe au relevé, jamais rangée seule. */
+  readonly horsBanque?: boolean;
   /** `true` si elle est déjà rattachée à un mouvement. */
   readonly dejaRapprochee: boolean;
 }

@@ -822,16 +822,31 @@ describe('un achat né d’une ligne du relevé', () => {
     expect(mouvementsBancaires[0]?.rapprocheAvec).toBe(depenses[0]?.id);
   });
 
-  it('la case cochée retient l’achat qui revient, décochée elle ne retient rien', async () => {
+  it('« Ajouter la facture » du relevé ouvre le détail de l’achat, où elle se dépose', async () => {
+    ouvrir('#/achats/depense:mv-1', ligne('PRLV EDITEUR DEMO', -42));
+    cleanup();
+    useFaits.setState({ faits: { ...useFaits.getState().faits, depenses: [{
+      id: 'd-9', libelle: 'Éditeur démo', fournisseur: '', provenance: 'france', montantTtc: euros(42), tauxTva: ratio(0.2),
+      payeeLe: dateISO('2026-07-15'), justificatifId: null, rapprochement: 'rapproche'
+    }] } });
+    window.location.hash = '#/achats/piece:d-9';
+    render(<Achats />);
+    const d = await screen.findByRole('dialog', { name: 'Éditeur démo' });
+    await waitFor(() => expect(d.querySelector('input[type="file"]')).not.toBeNull(), { timeout: 5000 });
+  });
+
+  it('« chaque mois » fait de l’achat la première fois d’une dépense qui revient ; par défaut, rien', async () => {
     const u = ouvrir('#/achats/depense:mv-1', ligne('PRLV EDITEUR DEMO', -42));
-    const cases = screen.getByLabelText(/la prochaine fois, le classer seul/) as HTMLInputElement;
-    expect(cases.checked).toBe(false);
-    await u.click(cases);
+    const revient = screen.getByLabelText('Cet achat revient') as HTMLSelectElement;
+    expect(revient.value).toBe('');
+    await u.selectOptions(revient, 'Chaque mois');
     await u.selectOptions(screen.getByLabelText('Catégorie'), 'Logiciels');
     await u.click(screen.getByRole('button', { name: 'Créer et relier à l’opération' }));
-    expect(useFaits.getState().faits.reglesClassement).toMatchObject([
-      { cle: 'prlv editeur demo', montant: -42, suite: { type: 'depense', categorie: 'Logiciels', tauxTva: 0.2 } }
-    ]);
+    const { depenses, depensesRecurrentes, reglesClassement } = useFaits.getState().faits;
+    expect(depensesRecurrentes).toMatchObject([{ rythme: 'mois', montantTtc: 42, categorie: 'Logiciels', tauxTva: 0.2 }]);
+    expect(depenses.map((d) => d.recurrenteId)).toEqual([depensesRecurrentes[0]?.id]);
+    // Une seule notion : la règle qui classait un achat n'est plus posée à côté.
+    expect(reglesClassement).toEqual([]);
   });
 
   it('dit le nom et l’adresse à écrire sur le ticket, à qui déduit la TVA seulement', async () => {

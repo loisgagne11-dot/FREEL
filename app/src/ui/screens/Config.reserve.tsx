@@ -5,7 +5,7 @@ import { dateLongue, eur, eurExact } from '../format';
 import { Montant } from '../components/Montant';
 import { DateDuSolde } from './Config.ancrage';
 import { Ligne, TitreSection } from './Config.ligne';
-import { ReglesDuReleve } from './Config.regles';
+import { DepensesQuiReviennent, ReglesDuReleve } from './Config.regles';
 import styles from './Config.module.css';
 
 /**
@@ -66,6 +66,7 @@ export function Tresorerie() {
       </Ligne>
       <Ligne id="regles" libelle="Règles de classement" large
         valeur={regles === 0 ? null : `${regles} règle${regles > 1 ? 's' : ''}`} vide="aucune pour l’instant">
+        <DepensesQuiReviennent />
         <ReglesDuReleve />
       </Ligne>
     </section>

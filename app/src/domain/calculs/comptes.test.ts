@@ -75,7 +75,7 @@ describe('importer un relevé sur un compte', () => {
 
 describe('le compte d’une dépense', () => {
   const de = (id: string, declare: string | null | undefined, mouvements: Parameters<typeof comptesDesRapprochements>[0]) =>
-    compteDeDepense(id, declare, comptesDesRapprochements(mouvements));
+    compteDeDepense(id, declare, comptesDesRapprochements(mouvements, []));
 
   it('le mouvement rapproché l’emporte sur ce que la dépense déclare', () => {
     expect(de('dep-1', 'cpt-perso', [{ rapprocheAvec: 'dep-1', compteId: 'cpt-pro' }])).toBe('cpt-pro');

@@ -2047,6 +2047,35 @@ revenu retenu et la mensualité.
 | CA et bénéfice net de chaque mois | Bénéfice seul, sur deux ans | Les deux, du réalisé au prévisionnel, avec une moyenne par année et l'unité dans le cadre | `moisDesExercices` |
 | Prêt, mensualité, endettement, capacité d'emprunt | Capital et budget | Du prix à l'endettement | `calculs/financement` |
 
+## Lot 112 — Le relevé rangé par rubrique (23/12)
+
+| Nombre lu | Avant | Après | Source |
+|---|---|---|---|
+| À vérifier (Relevé, Trésorerie, Pilote) | « À toi de dire » : toutes les lignes sans réponse | Les seuls doutes. À l'essai de la planche, sur 86 lignes fictives : 3 questions au lieu de 57 | `vueDesQuestions` |
+| Lignes rangées, à enregistrer | Absent | Leur nombre et leurs mois, « 15 lignes rangées, de septembre à décembre » ; le même au Pilote | `vueDesQuestions().rangees` |
+| Prévu et passé, par rubrique | Absent | Deux montants TTC par rubrique et par mois, l'écart quand il existe | `releveDuMois` |
+| Rentré, sorti, dans le mois | Absent | En tête du mois | `releveDuMois` |
+| « Dont impôt » d'un virement | Demandé à la main | Écrit sur la seule rémunération, déduit de l'habitude | `partageDuVirement` |
+| « N à une pièce, N versements… » de l'année | Un compte de lignes réglées | **Retiré** : chaque rubrique dit son montant, ce que ce compte ne disait pas | — |
+| Pas encore passé | Une liste d'état | Un pli sous le mois, avec le nombre | `attendus` |
+| Solde, « à toi », provisions | — | Inchangés tant que « Enregistrer » n'est pas pressé | `solde`, `etatPilote` |
+
+## Lot 111 — Le rapprochement du relevé (23/12)
+
+Relevé sur le jeu d'essai au 15/12, deux virements vers l'autre compte ajoutés.
+
+| Nombre lu | Avant | Après | Source |
+|---|---|---|---|
+| À toi de dire (Relevé, Trésorerie, Pilote) | Un compte de lignes | Un compte de **questions** : deux virements d'un même paiement n'en font qu'une ; leur total « à expliquer » dessous | `vueDesQuestions`, une seule source |
+| Pas encore passé | Absent | Le nombre de ce qui est attendu, puis chaque date et montant ; « TTC », « estimé » ou « montant à venir » écrits | `attendus` |
+| C'est rapproché | Lignes de l'année | Inchangé ; un regroupement se lit d'un bloc et compte ses lignes | `lignesReglees` |
+| Sur ton autre compte | Absent | Sous le solde, ce qui y a été viré et n'a encore rien payé | `resteSurLAutreCompte` |
+| Solde, après deux virements de 4 900 € qui ont payé 4 811,56 € | 34 695 € | **29 883 €**, dont 88,44 € sur l'autre compte | `solde` |
+| À toi, au même moment | 13 750 € | **13 750 €** | `etatPilote` |
+| À toi fin janvier, après avoir payé le T3 en décembre | −2 490 € | **2 108 €**, comme avant le paiement | `faitsAu` |
+| Dépenses prévues, mois par mois | Une moyenne | Ce qui revient, à sa date et à son nom ; la moyenne pour le reste | `depensesPrevues` |
+| Écart avec la banque | Un virement qui dort sur l'autre compte faisait un écart | Il n'en fait plus | `ecartAvecLaBanque` |
+
 ## Lot 110 — La page Missions (23/12)
 
 | Nombre lu | Avant | Après | Source |

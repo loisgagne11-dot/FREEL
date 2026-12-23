@@ -35,6 +35,8 @@ Donc : **les couleurs ne changent pas, le dessin change.**
 | `direction/missions.html` | Activité › Missions, bureau et 390 px : quatre nombres, les douze mois avec une ligne par mission, la fiche à côté ; au téléphone la liste, la fiche au toucher, les douze mois, et les périodes du formulaire. **Validée par le propriétaire le 23/12, codée au lot 110** (décision 62) | `missions-calme.png` |
 | `direction/planning.html` | Activité › Planning et Compte rendu, au bureau et à 390 px : le mois, les jours choisis, deux clients le même jour, la semaine, la liste des comptes rendus et le document. **Validée le 22/12**, codée au lot 98 | `planning-calme.png` |
 | `direction/listes-groupees.html` | Toute liste rangée par état (Factures, Comptes rendus, Achats, relevé, Synthèse) : l’ancien dessin et trois propositions, au bureau et à 390 px. **La 2, « un état à la fois », retenue le 23/12**, codée au lot 109 (décision 61). Elle remplace les parties repliables de `factures-parties.html`, `achats.html`, `tresorerie-ton-compte.html`, `synthese-une-page.html` et `planning.html` | `listes-groupees-calme.png` |
+| `direction/rapprochement.html` | Le relevé bancaire : trois états (« À toi de dire », « Pas encore passé », « C’est rapproché »), une question en clair par ligne, deux virements pour trois prélèvements, « C’est quoi ? » et la dépense qui revient, au bureau et à 390 px. **Validée par le propriétaire le 23/12, codée au lot 111** (décision 63). Elle remplace `mouvements.html` pour les mots des réponses | `rapprochement-calme.png` |
+| `direction/releve-par-rubrique.html` | Le relevé bancaire, un mois à la fois : prévu et passé par rubrique, les seuls doutes « À vérifier », un « Enregistrer » pour tout, au bureau et à 390 px. **Validée par le propriétaire le 23/12, codée au lot 112** (décision 64). Elle remplace les trois états de `rapprochement.html`, dont restent la dépense qui revient et le paiement depuis l’autre compte | `releve-par-rubrique-calme.png` |
 | `direction/pilote-telephone.html` | Pilote à 390 px | `pilote-telephone-calme.png` |
 | `direction/pilote-un-montant.html` | Pilote, bureau et 390 px, un seul montant à te verser : ta part sur la facture reçue (décision 41), l’impôt pris au simulateur comme dans l’Analyse, le détail au clic. **Validée par le propriétaire le 22/12** (« ok je valide en l'etat »), codée le même jour (décision 43). Remplace `pilote-telephone.html` et la page du lot 74. Au téléphone, la Synthèse passe dans « Ton année » | `pilote-un-montant-calme.png` |
 | `direction/pilote-releve-a-trancher.html` | Pilote › À faire, un groupe « Ton relevé » pour les lignes à trancher (demande du 22/12) ; on répond dans la Trésorerie. **Validée par le propriétaire le 22/12**, codée au lot 88 | `pilote-releve-a-trancher-calme.png` |
@@ -103,6 +105,11 @@ Le 28/11, dans `tokens.css` seulement (aucune maquette ne dessine le
 planning) : `--ferie` et `--ferie-t`, la case d'un jour férié et son texte —
 une ardoise, ni un client ni l'ambre du congé. La paire passe 4,5:1 dans les
 quatre thèmes (`verifier:contraste`). À soumettre au propriétaire sur capture.
+
+Le 23/12, pour les rubriques du relevé (lot 112), dans `tokens.css` seulement :
+`--c-revient` (dépenses qui reviennent) et `--c-depense` (autres dépenses). Les
+autres rubriques reprennent la couleur de leur charge : l'URSSAF a la même teinte
+au relevé et dans l'anneau de la Trésorerie.
 
 ## Composants
 

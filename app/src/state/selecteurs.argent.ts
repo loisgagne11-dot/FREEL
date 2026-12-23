@@ -34,10 +34,10 @@ import { etatPilote } from './selecteurs.pilote';
 import { remunerationDuMois } from './selecteurs.flux';
 import { tauxDeChargesAu } from './selecteurs.activite';
 import {
-  type ProjectionSolde, depensesMensuellesMoyennes, depensesRestantesDuMois, projeterDisponible
+  type ProjectionSolde, projeterDisponible
 } from '../domain/calculs/projectionSolde';
 import { type EncaissementAttendu, attendusParMois, encaissementsAttendusDates, facturesSuivies } from './selecteurs.pipeline';
-import { moisDUnMoisOrdinaire } from './selecteurs.debut';
+import { type OccurrencePrevue, depensesPrevues } from './selecteurs.depensesPrevues';
 import { type SortieDeCharge, sortiesParMois, totalDesSorties } from '../domain/calculs/sortiesDeCharges';
 import { type Obligation, dateDeLEtape } from '../domain/calculs/obligations';
 import { decaler } from '../domain/calculs/calendrier';
@@ -341,6 +341,8 @@ export interface EtatProjection {
    * l'optimisme est le sens dangereux de l'erreur sur une trésorerie.
    */
   readonly depensesMensuelles: Euros | null;
+  /** Les dépenses qui reviennent, à leur date, alignées sur `projection.mois` : la part datée de ses `depenses`. */
+  readonly recurrentes: readonly (readonly OccurrencePrevue[])[];
   /**
    * Le taux de charges appliqué aux encaissements à venir.
    *
@@ -371,56 +373,6 @@ export interface EtatProjection {
   readonly attendusDates: readonly EncaissementAttendu[];
   /** Le solde du compte aujourd'hui, le point de départ du solde prévu. */
   readonly solde: Euros;
-}
-
-/**
- * Les dépenses payées d'un mois ordinaire (`moisDUnMoisOrdinaire`) — ou `null`
- * si l'historique est trop court.
- *
- * Au TTC par défaut : c'est ce qui sort du compte, et la Trésorerie projette
- * le compte. Le bénéfice passe `cout`, le coût réel de l'Analyse — une
- * dépense dont on récupère la TVA ne coûte pas son TTC. Une fenêtre, deux
- * bases : chacune répond à sa question, la fenêtre ne change pas d'un écran
- * à l'autre.
- *
- * Des mois à zéro ne sont pas un historique : sans AUCUNE dépense enregistrée,
- * on ne sait pas ce que coûte le mois — on ne sait pas non plus qu'il ne
- * coûte rien. Moyenner des zéros répondrait « zéro » à une question qui n'a
- * pas de réponse.
- */
-export function depensesMoyennesRecentes(
-  faits: Faits, m0: Mois, cout: CoutDeDepense = auTtc
-): Euros | null {
-  if (faits.depenses.length === 0) return null;
-  return depensesMensuellesMoyennes(moisDUnMoisOrdinaire(faits, m0).map((m) => depensesPayeesDuMois(faits, m, cout)));
-}
-
-type CoutDeDepense = (d: Faits['depenses'][number]) => number;
-const auTtc: CoutDeDepense = (d) => d.montantTtc;
-
-/**
- * Les dépenses payées d'un mois, quelle que soit leur date dans le mois.
- *
- * Toute la date de paiement compte, même après aujourd'hui : le solde dérivé
- * (`soldeDerive`) retire une dépense dès qu'elle est saisie payée. N'en
- * compter ici que la part passée rouvrirait le double compte que
- * `depensesRestantesDuMois` ferme — une dépense datée du 28, déjà au solde,
- * serait encore attendue.
- */
-export function depensesPayeesDuMois(faits: Faits, m: Mois, cout: CoutDeDepense = auTtc): Euros {
-  return euros(faits.depenses
-    .filter((d) => d.payeeLe !== null && d.payeeLe.startsWith(m))
-    .reduce<number>((s, d) => s + cout(d), 0));
-}
-
-/**
- * Ce que le mois `m0` attend encore de dépenses, sur la même base que la
- * moyenne (`cout`) — `null` sans moyenne. Voir `depensesRestantesDuMois`.
- */
-export function depensesRestantesDuMoisCourant(
-  faits: Faits, m0: Mois, moyenne: Euros | null, cout: CoutDeDepense = auTtc
-): Euros | null {
-  return moyenne === null ? null : depensesRestantesDuMois(moyenne, depensesPayeesDuMois(faits, m0, cout));
 }
 
 /**
@@ -476,7 +428,7 @@ export function etatProjection(
 
   const pilote = etatPilote(faits, faits.echeances, maintenant);
   const taux = tauxDeChargesAu(faits, m0);
-  const depenses = depensesMoyennesRecentes(faits, m0);
+  const depenses = depensesPrevues(faits, m0);
   // Faute de barème, zéro : la projection est alors trop haute d'un quart,
   // et `tauxDeCharges` à `null` oblige l'écran à le dire.
   const tauxRetenu = taux.statut === 'refuse' ? 0 : taux.valeur;
@@ -505,16 +457,16 @@ export function etatProjection(
   ], moisProjetes);
 
   return {
-    depensesMensuelles: depenses,
+    depensesMensuelles: depenses.mensuelles,
+    recurrentes: moisProjetes.map((m) => depenses.occurrences(m)),
     tauxDeCharges: taux.statut === 'refuse' ? null : taux.valeur,
     projection: projeterDisponible({
       depart: pilote.tresorerie.dispo,
       reserve: pilote.tresorerie.reserve,
       entrees,
       tauxDeCharges: tauxRetenu,
-      depensesMensuelles: depenses ?? euros(0),
-      // Le départ a déjà payé les dépenses du mois : il n'en reste que le reste.
-      depensesPremierMois: depensesRestantesDuMoisCourant(faits, m0, depenses) ?? euros(0),
+      depensesMensuelles: depenses.mensuelles ?? euros(0),
+      depensesParMois: moisProjetes.map((m) => depenses.duMois(m)),
       // Et le versement à soi du mois, s'il est parti : même lecteur que le
       // détail du mois de la Rémunération, pour qu'un seul « déjà versé » existe.
       dejaVerseCeMois: remunerationDuMois(faits, m0),

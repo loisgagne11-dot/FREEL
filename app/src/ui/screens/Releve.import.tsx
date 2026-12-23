@@ -7,6 +7,7 @@ import { LIBELLE_COMPTE_MAX, libelleCompteValide, libelleDuCompte } from '../../
 import { motifReleveTropVolumineux } from '../../infra/releveCsv';
 import type { RapportLecture } from '../../infra/releveCsv';
 import { Info } from '../components/Info';
+import { enumerer, facturesTrouvees, vueDesQuestions } from '../questionsDuReleve';
 import styles from './Releve.module.css';
 
 /** Valeur de la liste des comptes qui demande à en créer un. */
@@ -69,6 +70,9 @@ export function ImportDuReleve() {
       const { ajoutes, deja, rattaches, nouvelles } = importerReleve(lecture.rapport.lignes, compteId);
       const seules = classerLesSures(nouvelles);
       const nomCompte = libelleDuCompte(useFaits.getState().faits.comptes, compteId);
+      const suite = useFaits.getState().faits;
+      const { nombre, rangees } = vueDesQuestions(suite, new Date(), 0);
+      const payees = facturesTrouvees(suite, rangees);
       setRetour({
         ton: 'succes',
         // Le nombre d'opérations déjà connues est dit explicitement : c'est
@@ -77,7 +81,10 @@ export function ImportDuReleve() {
           + (deja > 0 ? `, ${deja} déjà présente(s) et non dupliquée(s)` : '')
           + (rattaches > 0 && nomCompte !== null ? `, dont ${rattaches} rattachée(s) au compte « ${nomCompte} »` : '')
           + (seules > 0 ? `, ${seules} classée(s) seule(s)` : '')
-          + '.',
+          + '.'
+          + (payees.length === 0 ? '' : ` ${enumerer(payees.map((x) => x.titre))} : payée${payees.length > 1 || payees[0]?.plusieurs === true ? 's' : ''} d’après ce relevé.`)
+          + (rangees.length === 0 ? '' : ` ${rangees.length} ligne${rangees.length > 1 ? 's' : ''} rangée${rangees.length > 1 ? 's' : ''}, à enregistrer.`)
+          + (nombre === 0 ? '' : ` ${nombre} à vérifier.`),
         rapport: lecture.rapport
       });
     } catch {

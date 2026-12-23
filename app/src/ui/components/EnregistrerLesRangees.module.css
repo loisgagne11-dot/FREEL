@@ -1,0 +1,9 @@
+/* Mesures de `docs/design/direction/releve-par-rubrique.html` (`.fin`). */
+.bloc { display: flex; flex-direction: column; gap: 3px; padding: 14px 16px; border-radius: 18px; background: var(--green-deep); color: var(--text); }
+.bloc b { font-size: 15.5px; font-weight: 700; }
+.bloc small { font-size: 13px; line-height: 1.4; }
+.bloc button {
+  width: 100%; min-height: 44px; margin-top: 10px; padding: 0 16px; border: 1px solid var(--green); border-radius: 999px;
+  background: var(--green); color: var(--on-accent); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.bloc button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }

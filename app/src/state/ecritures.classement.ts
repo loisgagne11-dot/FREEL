@@ -1,11 +1,12 @@
 import { classementsSurs } from '../domain/calculs/banque.sure';
 import { type RegleClassement, type SuiteRegle, cleDeLibelle, estPrelevementPublic, regleDe } from '../domain/calculs/banque.regles';
 import { type MouvementBancaire, candidatsPour } from '../domain/calculs/banque';
-import { estATraiter } from '../domain/calculs/banque.etat';
+import { classeeSeule, estATraiter } from '../domain/calculs/banque.etat';
 import { validerPaiement } from '../domain/calculs/paiement';
-import { euros, ratio } from '../domain/types';
+import { euros } from '../domain/types';
 import type { Depense, Faits } from './schema';
 import { identifiantDepense, rapprocherMouvement } from './ecritures.achats';
+import { rangee } from './ecritures.recurrentes';
 import { declarerUrssaf } from './ecritures.echeances';
 import { dateDuJour } from './selecteurs';
 import { periodeUrssafDuDebit } from './selecteurs.classement';
@@ -30,7 +31,7 @@ const surLaLigne = (faits: Faits, id: string, champs: Partial<MouvementBancaire>
 const NEUVE = { rapprocheAvec: null, sansContrepartie: null, impot: null, ignoree: false } as const;
 
 /** Ce que la suite d'une règle fait d'une ligne. Pur : une série s'écrit en une fois. */
-function appliquer(faits: Faits, m: MouvementBancaire, suite: SuiteRegle, classement: 'seule' | null): Faits {
+export function appliquer(faits: Faits, m: MouvementBancaire, suite: SuiteRegle, classement: 'seule' | null): Faits {
   if (suite.type !== 'depense') {
     return surLaLigne(faits, m.id, {
       ...NEUVE, classement, ...(suite.type === 'autre' ? { sansContrepartie: 'autre' as const } : { ignoree: true })
@@ -55,13 +56,15 @@ function appliquer(faits: Faits, m: MouvementBancaire, suite: SuiteRegle, classe
 export function classerLesSures(nouvelles: readonly string[], aujourdhui: string = dateDuJour()): number {
   const actuel = faitsCourants();
   const sures = classementsSurs(
-    new Set(nouvelles), actuel.mouvementsBancaires, ecrituresRapprochables(actuel), actuel.reglesClassement
+    new Set(nouvelles), actuel.mouvementsBancaires, ecrituresRapprochables(actuel), actuel.reglesClassement,
+    actuel.depensesRecurrentes, actuel.depenses
   );
   let faits = actuel;
   let classees = 0;
   for (const s of sures) {
     const m = faits.mouvementsBancaires.find((x) => x.id === s.mouvementId);
     if (m === undefined) continue;
+    if (s.type === 'recurrente') { faits = rangee(faits, m, s.recurrente, s.occurrenceLe, 'seule'); classees += 1; continue; }
     if (s.type === 'regle') { faits = appliquer(faits, m, s.regle.suite, 'seule'); classees += 1; continue; }
     const { ecriture } = s;
     if (ecriture.aPayer === true) {
@@ -74,7 +77,7 @@ export function classerLesSures(nouvelles: readonly string[], aujourdhui: string
       };
     }
     faits = surLaLigne(faits, m.id, {
-      ...NEUVE, rapprocheAvec: ecriture.id, classement: ecriture.aPayer === true ? 'seule_payee' : 'seule'
+      ...NEUVE, rapprocheAvec: ecriture.id, classement: ecriture.aPayer === true ? 'seule_payee' : ecriture.nature === 'depense' ? 'seule_notee' : 'seule'
     });
     classees += 1;
   }
@@ -87,15 +90,17 @@ export function classerLesSures(nouvelles: readonly string[], aujourdhui: string
  * FREEL avait écrit avec elle s'en va — le paiement de l'échéance s'il l'avait
  * posé, la dépense qu'une règle avait créée.
  *
- * Une dépense à laquelle une pièce ou un lien a été joint depuis reste au
+ * Notée par l'utilisateur AVANT l'import (`seule_notee`), la dépense reste :
+ * l'achat était là, et « Annuler » ne porte que sur le rapprochement. Une
+ * dépense à laquelle une pièce ou un lien a été joint depuis reste au
  * registre, « en attente » de son opération : la supprimer jetterait le travail
  * de l'utilisateur. Elle se reproposera sur cette même ligne.
  */
 export function annulerClassement(mouvementId: string): void {
   const actuel = faitsCourants();
   const m = actuel.mouvementsBancaires.find((x) => x.id === mouvementId);
-  if (m === undefined || (m.classement !== 'seule' && m.classement !== 'seule_payee')) return;
-  const garnie = (d: Depense): boolean => d.justificatifId !== null || (d.lienPiece ?? null) !== null;
+  if (m === undefined || !classeeSeule(m)) return;
+  const garnie = (d: Depense): boolean => m.classement === 'seule_notee' || d.justificatifId !== null || (d.lienPiece ?? null) !== null;
   ecrireFaits(surLaLigne({
     ...actuel,
     echeances: m.classement !== 'seule_payee' ? actuel.echeances : actuel.echeances.map((e) =>
@@ -142,24 +147,6 @@ export function poserRegle(mouvementId: string, suite: SuiteRegle): number {
 export function retirerRegle(id: string): void {
   const actuel = faitsCourants();
   ecrireFaits({ ...actuel, reglesClassement: actuel.reglesClassement.filter((r) => r.id !== id) });
-}
-
-/**
- * « Assurance RC Pro » d'un clic : la dépense, et la règle.
- *
- * Taux nul : une opération d'assurance est exonérée de TVA (CGI, art. 261 C,
- * 2°) ; ce qu'elle porte est la taxe sur les conventions d'assurance, qui ne se
- * récupère pas.
- */
-export function classerEnAssurance(mouvementId: string, fournisseur: string): number {
-  const actuel = faitsCourants();
-  const m = actuel.mouvementsBancaires.find((x) => x.id === mouvementId);
-  if (m === undefined || !(m.montant < 0)) return 0;
-  const suite: SuiteRegle = {
-    type: 'depense', categorie: 'Assurance RC Pro', libelle: 'Assurance RC Pro', fournisseur, tauxTva: ratio(0), provenance: 'france'
-  };
-  ecrireFaits(appliquer(actuel, m, suite, null));
-  return poserRegle(mouvementId, suite);
 }
 
 /** « Sans contrepartie » ou « Ignorer », et la règle qui va avec. */

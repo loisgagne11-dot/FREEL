@@ -3,7 +3,7 @@ import { type Mois, type Resolution, dateISO, euros } from '../domain/types';
 import { type Faits, type Recette, faitsVides } from './schema';
 import { capaciteParMois } from './selecteurs.performance';
 import { coutReelDeDepense, resultatParMoisEntier } from './selecteurs.analyse';
-import { depensesMoyennesRecentes } from './selecteurs.argent';
+import { depensesMoyennesRecentes } from './selecteurs.depensesPrevues';
 import { moyennesDeRemuneration } from '../domain/calculs/capaciteVersement.moyennes';
 import { chargerJeu } from '../test/jeu-d-essai';
 

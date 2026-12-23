@@ -42,7 +42,7 @@ import { type Faits, type Mission, zoneFeriesDe } from './schema';
 import { caEncaisseAnnee, dateDuJour, moisCourant } from './selecteurs';
 import { congesPris } from './selecteurs.activite';
 import { coutReelDeDepense, moisEntre } from './selecteurs.analyse';
-import { depensesMoyennesRecentes, depensesRestantesDuMoisCourant } from './selecteurs.argent';
+import { depensesPrevues as depensesQuiViennent } from './selecteurs.depensesPrevues';
 import { echeanceDuTravail, encaissementsAttendusDates } from './selecteurs.pipeline';
 
 export interface Previsionnel {
@@ -171,16 +171,12 @@ export function previsionnelDe(faits: Faits, maintenant: Date = new Date()): Res
     .filter((e) => e.source === 'planning' && e.le.startsWith(String(annee))).reduce((t, e) => t + e.montant, 0);
 
   const cout = (d: Faits['depenses'][number]): number => coutReelDeDepense(faits, d).cout;
-  const moyenne = depensesMoyennesRecentes(faits, m0, cout);
+  const prevues = depensesQuiViennent(faits, m0, cout);
   const depense = (m: Mois, montant: number): Faits['depenses'][number] => ({
-    ...(faits.depenses[0] as Faits['depenses'][number]),
-    id: `prevu-${m}`, libelle: 'Dépenses prévues', provenance: 'france', montantTtc: euros(montant), tauxTva: ratio(0),
-    payeeLe: `${m}-15` as DateISO
+    id: `prevu-${m}`, libelle: 'Dépenses prévues', provenance: 'france', montantTtc: euros(montant), tauxTva: ratio(0), fournisseur: '',
+    payeeLe: `${m}-15` as DateISO, justificatifId: null, rapprochement: 'en_attente', compteId: null, categorie: null
   });
-  const depensesPrevues = moyenne === null ? [] : [
-    depense(m0, depensesRestantesDuMoisCourant(faits, m0, moyenne, cout) ?? 0),
-    ...horizon.slice(1).map((m) => depense(m, moyenne))
-  ];
+  const depensesPrevues = prevues.mensuelles === null ? [] : horizon.map((m) => depense(m, prevues.duMois(m)));
 
   const avis = faits.echeances.filter((e) => e.nature === 'cfe').sort((a, b) => (a.echeanceLe < b.echeanceLe ? 1 : -1))[0];
   const cfePrevue = avis === undefined || avis.echeanceLe.startsWith(String(annee)) ? [] : [{

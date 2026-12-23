@@ -1,3 +1,4 @@
+import { delierEcritures } from './liensDuReleve';
 import { type DateISO, euros } from '../domain/types';
 import {
   type MouvementDuCompte, type NatureMouvementCompte, montantSigne
@@ -38,8 +39,7 @@ export function supprimerMouvementDuCompte(id: string): void {
     // Une ligne de relevé rapprochée à la saisie supprimée ne doit pas rester
     // « rapprochée » à rien : elle sortirait du solde ET de la file à traiter,
     // et l'argent disparaîtrait (même règle que `supprimerDepense`).
-    mouvementsBancaires: actuel.mouvementsBancaires.map((m) =>
-      (m.rapprocheAvec === id ? { ...m, rapprocheAvec: null } : m))
+    ...delierEcritures(actuel, new Set([id]))
   });
 }
 
@@ -56,13 +56,13 @@ export function supprimerMouvementDuCompte(id: string): void {
  */
 export function remplacerSaisieParLeReleve(saisieId: string, mouvementId: string): void {
   const actuel = useFaits.getState().faits;
+  // Même règle que `supprimerMouvementDuCompte` : rien ne reste rapproché à une saisie disparue.
+  const liens = delierEcritures(actuel, new Set([saisieId]));
   ecrireFaits({
     ...actuel,
+    ...liens,
     mouvementsDuCompte: actuel.mouvementsDuCompte.filter((m) => m.id !== saisieId),
-    mouvementsBancaires: actuel.mouvementsBancaires.map((m) => {
-      if (m.id === mouvementId) return { ...m, sansContrepartie: 'remuneration' as const, impot: null, rapprocheAvec: null, ignoree: false };
-      // Même règle que `supprimerMouvementDuCompte` : rien ne reste rapproché à une saisie disparue.
-      return m.rapprocheAvec === saisieId ? { ...m, rapprocheAvec: null } : m;
-    })
+    mouvementsBancaires: liens.mouvementsBancaires.map((m) => (m.id !== mouvementId ? m
+      : { ...m, sansContrepartie: 'remuneration' as const, impot: null, rapprocheAvec: null, ignoree: false }))
   });
 }

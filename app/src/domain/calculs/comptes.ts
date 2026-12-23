@@ -1,3 +1,5 @@
+import { type Regroupement, ecrituresDeLaLigne } from './banque.regroupements';
+
 /**
  * Les comptes bancaires de l'utilisateur (schéma 32, lot 39).
  *
@@ -59,11 +61,12 @@ export function compteDeDepense(
  * Une opération sans compte n'y figure pas : elle ne dit rien.
  */
 export function comptesDesRapprochements(
-  mouvements: readonly { readonly rapprocheAvec: string | null; readonly compteId?: string | null }[]
+  mouvements: readonly { readonly rapprocheAvec: string | null; readonly compteId?: string | null }[],
+  regroupements: readonly Regroupement[]
 ): ReadonlyMap<string, string> {
   const table = new Map<string, string>();
   for (const m of mouvements) {
-    if (m.rapprocheAvec !== null && m.compteId != null) table.set(m.rapprocheAvec, m.compteId);
+    if (m.compteId != null) for (const id of ecrituresDeLaLigne(m, regroupements)) table.set(id, m.compteId);
   }
   return table;
 }
@@ -115,10 +118,11 @@ export function usageDuCompte(
   faits: {
     readonly mouvementsBancaires: readonly { readonly rapprocheAvec: string | null; readonly compteId?: string | null }[];
     readonly depenses: readonly { readonly id: string; readonly compteId?: string | null }[];
+    readonly regroupements: readonly Regroupement[];
   },
   id: string
 ): { readonly operations: number; readonly depenses: number } {
-  const rapproches = comptesDesRapprochements(faits.mouvementsBancaires);
+  const rapproches = comptesDesRapprochements(faits.mouvementsBancaires, faits.regroupements);
   return {
     operations: faits.mouvementsBancaires.filter((m) => m.compteId === id).length,
     depenses: faits.depenses.filter((d) => compteDeDepense(d.id, d.compteId, rapproches) === id).length

@@ -3,6 +3,8 @@ import { useFaits } from '../../state/store';
 import type { Depense } from '../../state/schema';
 import { fournisseurDepuisLibelle } from '../../state/selecteurs.achats.suivi';
 import { peutDevenirRegle } from '../../state/ecritures.classement';
+import { categorieDevinee } from '../../domain/calculs/banque.question';
+import { type Rythme, rythmeVu } from '../../domain/calculs/depenses.prevues';
 import { dateDuJour, regimeTvaLe } from '../../state/selecteurs';
 import type { MouvementBancaire } from '../../domain/calculs/banque';
 import type { ProvenanceFournisseur } from '../../domain/calculs/depenses';
@@ -13,6 +15,7 @@ import { tauxDepuisTva, tvaContenue } from '../../domain/calculs/depenses.tva';
 import { type DateISO, type Ratio, dateISO, euros, ratio } from '../../domain/types';
 import { motifRefusFichier } from '../../infra/justificatifs';
 import { Info } from '../components/Info';
+import { TOUS_LES } from '../rythmes';
 import styles from './Achats.module.css';
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -44,9 +47,11 @@ const jourDuPaiement = (date: string): DateISO =>
   (/^\d{4}-\d{2}-\d{2}$/.test(date) ? dateISO(date) : dateDuJour());
 
 /** Ce qu'une opération du relevé donne au formulaire : à relire, pas à croire. */
-export function prefillDepuis(m: MouvementBancaire, repas: boolean): Prefill {
+export function prefillDepuis(m: MouvementBancaire, repas: boolean, releve: readonly MouvementBancaire[]): Prefill {
   return {
     repas,
+    categorie: categorieDevinee(m.libelle),
+    rythme: rythmeVu(m, releve),
     peutRevenir: peutDevenirRegle(m.libelle),
     libelle: fournisseurDepuisLibelle(m.libelle),
     fournisseur: fournisseurDepuisLibelle(m.libelle),
@@ -59,7 +64,11 @@ export function prefillDepuis(m: MouvementBancaire, repas: boolean): Prefill {
 
 interface Prefill {
   readonly repas: boolean;
-  /** Le libellé nomme quelqu'un : la réponse peut servir de règle. */
+  /** Devinée au nom de l'enseigne : proposée, jamais imposée. */
+  readonly categorie: string | null;
+  /** Le rythme que le relevé montre déjà. Une seule ligne n'en montre aucun. */
+  readonly rythme: Rythme | null;
+  /** Le libellé nomme quelqu'un : la dépense peut être reconnue la prochaine fois. */
   readonly peutRevenir: boolean;
   readonly libelle: string;
   readonly fournisseur: string;
@@ -70,7 +79,7 @@ interface Prefill {
 
 export function FormulaireDepense(
   { onValider, initiale, prefill, photoDabord = false }: {
-    readonly onValider: (champs: ChampsDepense, photo: File | null, retenir: boolean) => void;
+    readonly onValider: (champs: ChampsDepense, photo: File | null, rythme: Rythme | null) => void;
     /** Ouvert par « Achat en photo » : la photo est le premier champ. */
     readonly photoDabord?: boolean;
     /** Valeurs de départ d'une création, tirées d'une opération bancaire. */
@@ -95,14 +104,14 @@ export function FormulaireDepense(
   );
   const comptes = useFaits((e) => e.faits.comptes);
   const [compteId, setCompteId] = useState<string>(initiale?.compteId ?? prefill?.compteId ?? '');
-  const [categorie, setCategorie] = useState<string>(initiale?.categorie ?? (prefill?.repas === true ? 'Repas' : ''));
+  const [categorie, setCategorie] = useState<string>(initiale?.categorie ?? (prefill?.repas === true ? 'Repas' : prefill?.categorie ?? ''));
   // Un ticket mêle 10 % et 20 % : on recopie la TVA imprimée, le taux moyen s'en déduit.
   const repas = categorie === REPAS;
   const [tvaTicket, setTvaTicket] = useState(
     initiale?.categorie === REPAS
       ? tvaContenue(initiale.montantTtc, initiale.tauxTva).toFixed(2).replace('.', ',') : ''
   );
-  const [retenir, setRetenir] = useState(false);
+  const [rythme, setRythme] = useState<Rythme | null>(null);
   const redevable = useFaits((e) => regimeTvaLe(e.faits, jourDuPaiement(date))) === 'assujetti';
   const [erreur, setErreur] = useState<string | null>(null);
   /* La photo reste un fichier EN MÉMOIRE jusqu'à « Enregistrer » : rien n'est déposé
@@ -151,7 +160,7 @@ export function FormulaireDepense(
       compteId: comptes.some((c) => c.id === compteId) ? compteId : null,
       // Vide : « non classée » — pas « Autre », qui dirait qu'on a regardé.
       categorie: estCategorieDepense(categorie) ? categorie : null
-    }, photo, retenir && !repas);
+    }, photo, repas ? null : rythme);
   }
 
   return (
@@ -265,10 +274,16 @@ export function FormulaireDepense(
       )}
 
       {prefill?.peutRevenir === true && !repas && (
-        <label className={styles.champFichier}>
-          <input type="checkbox" checked={retenir} onChange={(e) => setRetenir(e.target.checked)} />
-          {' '}Il revient au même montant&nbsp;: la prochaine fois, le classer seul
-        </label>
+        <Champ id={`${idChamp}-rythme`} libelle="Cet achat revient">
+          <select id={`${idChamp}-rythme`} value={rythme ?? ''} onChange={(e) => setRythme(e.target.value === '' ? null : e.target.value as Rythme)}>
+            <option value="">Non, une seule fois</option>
+            {(['mois', 'trimestre', 'an'] as const).map((r) => <option key={r} value={r}>{TOUS_LES[r].replace(/^c/u, 'C')}</option>)}
+          </select>
+          <span className={styles.aide}>
+            {rythme !== null ? 'Au prochain relevé, il se rangera seul, et ta prévision le compte à sa date.'
+              : prefill.rythme !== null ? `Ton relevé en montre un ${TOUS_LES[prefill.rythme]}.` : 'Un abonnement, une assurance.'}
+          </span>
+        </Champ>
       )}
 
       {erreur !== null && <p role="alert" className={styles.verdictDanger}>{erreur}</p>}

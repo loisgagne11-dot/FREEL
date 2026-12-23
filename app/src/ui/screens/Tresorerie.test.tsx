@@ -10,7 +10,7 @@ import { etatPilote } from '../../state/selecteurs.pilote';
 import { jeuAu, le } from '../../test/jeu-d-essai';
 import { appliquerConfidentialite } from '../confidentialite';
 import { eur } from '../format';
-import { questionsDuReleve } from '../questionsDuReleve';
+import { questionsDuReleve, vueDesQuestions } from '../questionsDuReleve';
 import { Tresorerie } from './Tresorerie';
 
 afterEach(() => { cleanup(); vi.useRealTimers(); window.location.hash = ''; });
@@ -120,10 +120,10 @@ describe('le compte, à l’instant', () => {
     window.location.hash = '#/tresorerie/questions';
     render(<Tresorerie />);
     const d = await screen.findByRole('dialog', { name: 'Ton relevé' }, LONG);
-    expect(within(d).getAllByRole('button', { name: 'Autre chose' })).toHaveLength(questionsDuReleve(useFaits.getState().faits).length);
+    expect(within(d).getAllByRole('button', { name: /^(Autre|Répondre)$/u })).toHaveLength(questionsDuReleve(useFaits.getState().faits).length);
     // L'import et les lignes déjà réglées attendent, à un toucher.
     expect(within(d).queryByLabelText(/Fichier du relevé/u)).toBeNull();
-    expect(within(d).getByRole('tab', { name: /^C’est rapproché/u }).getAttribute('aria-selected')).toBe('false');
+    expect(within(d).getAllByRole('button', { expanded: false }).length).toBeGreaterThan(3);
     await vi.waitFor(() => expect(window.location.hash).toBe('#/tresorerie'));
   });
 
@@ -132,10 +132,15 @@ describe('le compte, à l’instant', () => {
     const compte = await screen.findByRole('region', { name: 'Sur ton compte' }, LONG);
     const n = questionsDuReleve(useFaits.getState().faits).length;
     expect(n).toBeGreaterThan(0);
-    expect(texte(compte)).toContain(`${n} question`);
+    expect(texte(compte)).toMatch(new RegExp(`À vérifier ?${n}`, 'u'));
     await userEvent.click(within(compte).getByRole('button', { name: /Assurance RC Pro/u }));
+    // Une seule ligne d'assurance au relevé : rien ne dit son rythme, on le demande.
+    const d = await screen.findByRole('dialog', { name: 'Une dépense qui revient' }, LONG);
+    await userEvent.click(within(d).getByRole('radio', { name: 'Mois' }));
+    await userEvent.click(within(d).getByRole('button', { name: 'Enregistrer' }));
     expect(questionsDuReleve(useFaits.getState().faits)).toHaveLength(n - 1);
-    expect(texte(compte)).toMatch(new RegExp(`${n - 1} question`, 'u'));
+    // La dernière répondue, l'état disparaît : « À vérifier 0 » n'aurait rien demandé.
+    expect(within(compte).queryByRole('tab', { name: /^À vérifier/u }) === null).toBe(n === 1);
   });
 
   it('au clic sur le solde : la soustraction, jusqu’à ce que tu peux te verser', async () => {
@@ -159,7 +164,7 @@ describe('le compte, à l’instant', () => {
     render(<Tresorerie />);
     await userEvent.click(await screen.findByRole('button', { name: /Tout le relevé/u }, LONG));
     const d = await screen.findByRole('dialog', { name: 'Ton relevé' }, LONG);
-    expect(within(d).getAllByRole('heading', { level: 4 })[0]?.textContent).toBe('Novembre');
+    expect(within(d).getByRole<HTMLSelectElement>('combobox', { name: 'Mois affiché' }).value).toBe('2026-11');
     expect(within(d).queryByLabelText(/Fichier du relevé/u)).toBeNull();
     expect(within(d).getByRole('button', { name: 'Noter un mouvement à la main' })).toBeTruthy();
   });
@@ -327,16 +332,20 @@ describe('du relevé à tes provisions', () => {
     expect(apres.aToi).toBe(avant.aToi);
   });
 
-  it('une ligne incertaine attend ta réponse, et ne touche à rien avant', async () => {
+  it('une ligne rangée attend « Enregistrer », et ne touche à rien avant', async () => {
     pose(true);
     const avant = await lu();
     expect(avant.cfe).toMatch(/214 €/);
     expect(nombre(avant.aToi)).toBeGreaterThan(0);
-    const question = within(avant.carte).getAllByRole('listitem').find((l) => /-214,00/.test(texte(l)))!;
-    await userEvent.click(within(question).getByRole('button', { name: /C’est elle/u }));
+    const { faits } = useFaits.getState();
+    // Une échéance déjà notée payée est déjà sortie du solde : la relier ne la sort pas deux fois.
+    const rangees = -vueDesQuestions(faits).rangees.filter((x) => x.ecritures.every((e) => e.aPayer === true)).reduce((t, x) => t + x.mouvement.montant, 0);
+    expect(rangees).toBeGreaterThan(214);
+    await userEvent.click(within(avant.carte).getByRole('button', { name: 'Enregistrer' }));
     await waitFor(async () => expect((await lu()).cfe).toBeNull(), LONG);
     const apres = await lu();
-    expect(nombre(avant.solde) - nombre(apres.solde)).toBe(214);
-    expect(apres.aToi).toBe(avant.aToi);
+    expect(Math.abs(nombre(avant.solde) - nombre(apres.solde) - rangees)).toBeLessThan(1);
+    // La CFE était provisionnée : la payer ne prend rien à toi. Les achats, si.
+    expect(Math.abs(nombre(avant.aToi) - nombre(apres.aToi) - (rangees - 214))).toBeLessThanOrEqual(1);
   });
 });

@@ -1,3 +1,4 @@
+import { delierEcritures } from './liensDuReleve';
 import type { DateISO, Euros } from '../domain/types';
 import type { Echeance } from '../domain/calculs/provisions';
 import { validerPaiement } from '../domain/calculs/paiement';
@@ -91,7 +92,15 @@ function avecDeclarees(
  * Rend l'identifiant de l'appel de cette déclaration, ou `null` s'il n'y en a pas.
  */
 export function declarerUrssaf(periode: PeriodeUrssaf, declareeLe: DateISO | null, montant: Euros): string | null {
-  const actuel = faitsCourants();
+  const { faits, appel } = avecAppelUrssaf(faitsCourants(), periode, declareeLe, montant);
+  ecrireFaits(faits);
+  return appel;
+}
+
+/** La même chose sans l'écrire : un relevé qui paie trois échéances d'un coup s'écrit en une fois. */
+export function avecAppelUrssaf(
+  actuel: Faits, periode: PeriodeUrssaf, declareeLe: DateISO | null, montant: Euros
+): { readonly faits: Faits; readonly appel: string | null } {
   const id = idAppelDeDeclaration(periode.id);
   const cree = actuel.echeances.find((e) => e.id === id);
   const dejaAppelee = actuel.echeances
@@ -111,12 +120,14 @@ export function declarerUrssaf(periode: PeriodeUrssaf, declareeLe: DateISO | nul
       : echeances.filter((e) => e.id !== id);
   }
 
-  ecrireFaits({
-    ...actuel,
-    echeances,
-    periodesDeclarees: avecDeclarees(actuel.periodesDeclarees, 'urssaf', periode.mois, declareeLe)
-  });
-  return echeances.some((e) => e.id === id) ? id : null;
+  return {
+    faits: {
+      ...actuel,
+      echeances,
+      periodesDeclarees: avecDeclarees(actuel.periodesDeclarees, 'urssaf', periode.mois, declareeLe)
+    },
+    appel: echeances.some((e) => e.id === id) ? id : null
+  };
 }
 
 /**
@@ -190,12 +201,7 @@ function sansLiensMorts(actuel: Faits, echeances: readonly Echeance[]): Faits {
   const impayees = new Set(actuel.echeances
     .filter((avant) => echeances.find((e) => e.id === avant.id)?.payeeLe == null)
     .map((e) => e.id));
-  return {
-    ...actuel,
-    echeances,
-    mouvementsBancaires: actuel.mouvementsBancaires.map((m) =>
-      (m.rapprocheAvec !== null && impayees.has(m.rapprocheAvec) ? { ...m, rapprocheAvec: null } : m))
-  };
+  return { ...actuel, echeances, ...delierEcritures(actuel, impayees) };
 }
 
 export function modifierEcheance(id: string, modification: Partial<Omit<Echeance, 'id'>>): void {

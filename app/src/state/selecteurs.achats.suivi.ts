@@ -15,6 +15,7 @@
  * corrige une proposition.
  */
 
+import { ecrituresRattachees } from '../domain/calculs/banque.regroupements';
 import { type MouvementBancaire, candidatsPour } from '../domain/calculs/banque';
 import { estATraiter } from '../domain/calculs/banque.etat';
 import { type Periode, dansLaPeriode } from '../domain/calculs/periode';
@@ -154,12 +155,13 @@ export function suiviRapprochement(
     });
 
   const enAttente = faits.mouvementsBancaires.filter(estEnAttente);
-  const comptesRapproches = comptesDesRapprochements(faits.mouvementsBancaires);
+  const comptesRapproches = comptesDesRapprochements(faits.mouvementsBancaires, faits.regroupements);
+  const rattachees = ecrituresRattachees(faits);
   const depenses: PropositionDepense[] = faits.depenses
     .filter((d) => dansLaPeriode(d.payeeLe, periode))
     .filter((d) => retientCompte(filtreCompte, compteDeDepense(d.id, d.compteId, comptesRapproches)))
     .filter((d) => rapprochementEffectif(d, contexte(d)) === 'en_attente')
-    .filter((d) => !faits.mouvementsBancaires.some((m) => m.rapprocheAvec === d.id))
+    .filter((d) => !rattachees.has(d.id))
     .map((depense) => {
       const ecriture = ecritures.find((e) => e.id === depense.id && e.nature === 'depense');
       const mouvement = ecriture === undefined

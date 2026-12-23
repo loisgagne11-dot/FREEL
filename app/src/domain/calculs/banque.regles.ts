@@ -48,8 +48,25 @@ const SANS_NOM: ReadonlySet<string> = new Set([
  * référence de mandat changent chaque mois, et la règle ne resservirait
  * jamais. « VIR SEPA 0042 » n'a plus alors que des mots de banque : il
  * reconnaîtrait n'importe quel virement du même montant — pas de règle.
+ *
+ * Chaque question compare la ligne à tout le relevé : trois ans d'activité y
+ * demandaient la même clé cent mille fois, et les Achats mettaient 0,8 s à
+ * s'ouvrir. La clé ne dépend que du libellé : on la retient.
  */
 export function cleDeLibelle(libelle: string): string | null {
+  const connue = CLES.get(libelle);
+  if (connue !== undefined) return connue;
+  const cle = calculerCle(libelle);
+  // Bornée : un très long import ne doit pas garder ses libellés en mémoire.
+  if (CLES.size >= CLES_RETENUES) CLES.clear();
+  CLES.set(libelle, cle);
+  return cle;
+}
+
+const CLES = new Map<string, string | null>();
+const CLES_RETENUES = 5000;
+
+function calculerCle(libelle: string): string | null {
   const mots = libelle.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
     .split(/[^\p{L}\p{N}&]+/u)
     .filter((mot) => mot !== '' && !/\p{N}/u.test(mot));
@@ -59,7 +76,7 @@ export function cleDeLibelle(libelle: string): string | null {
 
 /** Un prélèvement public : il règle une échéance, aucune règle ne doit le ranger ailleurs. */
 export const estPrelevementPublic = (libelle: string): boolean =>
-  /\b(?:urssaf|dgfip|impots?|tva|cfe|tresor public)\b/.test(cleDeLibelle(libelle) ?? '');
+  /\b(?:urssaf|dgfip|impots?|tva|cfe|tresor public|finances publiques|prelevement a la source)\b/.test(cleDeLibelle(libelle) ?? '');
 
 /** La règle que cette ligne suit : même libellé, même montant au centime. */
 export function regleDe(

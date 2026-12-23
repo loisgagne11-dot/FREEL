@@ -3,7 +3,9 @@ import { dateISO, euros, mois } from '../domain/types';
 import type { MouvementBancaire } from '../domain/calculs/banque';
 import { faitsVides } from './schema';
 import { useFaits } from './store';
-import { ignorerMouvement, marquerSansContrepartie, rapprocherMouvement } from './ecritures.achats';
+import { marquerSansContrepartie, rapprocherMouvement } from './ecritures.achats';
+import { classerSansEcriture } from './ecritures.classement';
+import { reprendreLesLignes } from './ecritures.rangement';
 import { annulerDeclaration, declarerPeriode } from './ecritures.echeances';
 
 const mvt: MouvementBancaire = {
@@ -25,22 +27,22 @@ const premier = (): MouvementBancaire => useFaits.getState().faits.mouvementsBan
 describe('relevé — ignorer une opération', () => {
   it('ignorer efface un pointage antérieur', () => {
     marquerSansContrepartie('m1', 'autre');
-    ignorerMouvement('m1', true);
+    classerSansEcriture('m1', 'ignorer');
     expect(premier()).toMatchObject({ ignoree: true, sansContrepartie: null, rapprocheAvec: null });
   });
 
   it('pointer ou rapprocher annule l’ignorance', () => {
-    ignorerMouvement('m1', true);
+    classerSansEcriture('m1', 'ignorer');
     marquerSansContrepartie('m1', 'remuneration');
     expect(premier()).toMatchObject({ ignoree: false, sansContrepartie: 'remuneration' });
-    ignorerMouvement('m1', true);
+    classerSansEcriture('m1', 'ignorer');
     rapprocherMouvement('m1', 'dep-1');
     expect(premier()).toMatchObject({ ignoree: false, rapprocheAvec: 'dep-1' });
   });
 
   it('se défait : la ligne revient dans la file', () => {
-    ignorerMouvement('m1', true);
-    ignorerMouvement('m1', false);
+    classerSansEcriture('m1', 'ignorer');
+    reprendreLesLignes(['m1']);
     expect(premier()).toMatchObject({ ignoree: false, sansContrepartie: null, rapprocheAvec: null });
   });
 });

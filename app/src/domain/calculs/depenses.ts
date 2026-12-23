@@ -62,8 +62,15 @@ export interface Depense {
   readonly provenance: ProvenanceFournisseur;
   /** Montant toutes taxes comprises, tel que payé. */
   readonly montantTtc: Euros;
-  /** Taux de TVA de la facture. Saisi, jamais supposé. */
+  /** Taux de TVA de la facture. Saisi — ou supposé, et alors `tauxSuppose` le dit. */
   readonly tauxTva: Ratio;
+  /**
+   * FREEL a noté cet achat depuis le relevé, qui ne dit pas la TVA (schéma 47) :
+   * le taux n'est qu'un ordre de grandeur. Aucune TVA ne se récupère dessus, même
+   * avec la pièce, tant que l'utilisateur ne l'a pas lu sur la facture — un
+   * logiciel facturé d'Irlande sans TVA aurait donné 20 % à déduire.
+   */
+  readonly tauxSuppose?: boolean | null;
   /**
    * Date de paiement, ou `null` quand elle est inconnue.
    *
@@ -94,6 +101,13 @@ export interface Depense {
    * (voir `depenses.categories`).
    */
   readonly categorie?: CategorieDepense | null;
+  /**
+   * La dépense qui revient dont celle-ci est une fois, et laquelle (schéma 47) :
+   * voir `depenses.prevues`. La date est celle où elle était attendue, pas celle
+   * du débit. Absents ou `null` : une dépense ordinaire.
+   */
+  readonly recurrenteId?: string | null;
+  readonly occurrenceLe?: DateISO | null;
 }
 
 export interface ContexteDepenses {
@@ -116,7 +130,9 @@ export type MotifNonRecuperable =
   /** Un repas pris à l'étranger : TVA du pays, hors de la déclaration française. */
   | 'tva_etrangere'
   /** « Déplacement » : billet ou péage, l'utilisateur ne l'a pas dit. */
-  | 'a_preciser';
+  | 'a_preciser'
+  /** La pièce est là, le taux n'a pas encore été lu dessus. */
+  | 'taux_a_confirmer';
 
 export interface TvaDepense {
   readonly recuperable: Euros;
@@ -244,5 +260,7 @@ export function libelleMotif(
       return 'Repas à l’étranger : la TVA du pays ne se déduit pas sur ta déclaration.';
     case 'a_preciser':
       return 'À préciser : la TVA d’un billet ne se récupère pas, celle d’un péage ou d’un parking oui.';
+    case 'taux_a_confirmer':
+      return 'À confirmer : dis la TVA écrite sur la facture, et elle se récupère.';
   }
 }

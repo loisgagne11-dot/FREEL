@@ -217,3 +217,4 @@ button.repere:hover { background: var(--tint-2); }
 @media (min-width: 761px) and (max-width: 1099px) {
   .deux { display: grid; gap: 22px; }
 }
+.aEnregistrer { margin-bottom: 12px; }

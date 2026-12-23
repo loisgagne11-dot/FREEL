@@ -1,3 +1,4 @@
+import { estRattachee } from '../../domain/calculs/banque.regroupements';
 import type { LigneDepense } from '../../state/selecteurs.achats';
 import { useFaits } from '../../state/store';
 import type { EtatRapprochement, ProvenanceFournisseur } from '../../domain/calculs/depenses';
@@ -58,7 +59,7 @@ export function SupprimerDepense({ ligne, libelle, classe, onSupprimer }: {
 }) {
   const { depense, tva } = ligne;
   const rapprocheeAuReleve = useFaits(
-    (e) => e.faits.mouvementsBancaires.some((m) => m.rapprocheAvec === depense.id)
+    (e) => estRattachee(e.faits, depense.id)
   );
   return (
     <ConfirmationSurPlace

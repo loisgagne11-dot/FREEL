@@ -1,3 +1,4 @@
+import { ecrituresRattachees } from '../domain/calculs/banque.regroupements';
 import type { DateISO, Euros, Mois } from '../domain/types';
 import { euros } from '../domain/types';
 import { joursEntre } from '../domain/dates';
@@ -129,7 +130,7 @@ const MEME_MONTANT = (a: number, b: number): boolean => Math.abs(Math.abs(a) - M
  * `candidatsPour`) passe en dernier. Aucun n'est précoché.
  */
 export function debitsATrancherDuMois(faits: Faits, m: Mois): readonly DebitATrancher[] {
-  const rattachees = new Set(faits.mouvementsBancaires.map((mv) => mv.rapprocheAvec).filter((id) => id !== null));
+  const rattachees = ecrituresRattachees(faits);
   const ecritures = ecrituresRapprochables(faits);
   const depenses = faits.depenses.filter((d) => !rattachees.has(d.id)).map((d) => d.montantTtc);
   return faits.mouvementsBancaires

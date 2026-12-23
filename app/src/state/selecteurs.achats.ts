@@ -21,6 +21,7 @@
  * rien.
  */
 
+import { ecrituresRattachees } from '../domain/calculs/banque.regroupements';
 import {
   type EtatRapprochement, type RegimeTva,
   type ResumeDepenses, type TvaDepense,
@@ -97,7 +98,7 @@ export function etatAchats(
   // Le filtre s'applique AVANT le résumé : des totaux calculés sur toutes les
   // dépenses sous un en-tête « T3 2026 » diraient autre chose que la liste
   // affichée juste en dessous.
-  const comptesRapproches = comptesDesRapprochements(faits.mouvementsBancaires);
+  const comptesRapproches = comptesDesRapprochements(faits.mouvementsBancaires, faits.regroupements);
   // Le compte se filtre ICI, sur la sortie : les rapprochements et les candidats
   // restent calculés sur tout le relevé (voir `selecteurs.achats.compte`).
   const dansLeCompte = (d: Depense): boolean =>
@@ -108,9 +109,7 @@ export function etatAchats(
   // stocké sur la dépense : le rapprochement fait depuis le relevé ne touche
   // que le mouvement, et le registre afficherait « en attente » une dépense
   // que le relevé dit rapprochée.
-  const reliees = new Set(
-    faits.mouvementsBancaires.map((m) => m.rapprocheAvec).filter((id): id is string => id !== null)
-  );
+  const reliees = ecrituresRattachees(faits);
   const ligneDe = (depense: Depense): LigneDepense => {
     const c = contexte(depense);
     const effectif = rapprochementEffectif(depense, c);

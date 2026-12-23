@@ -1,14 +1,21 @@
+import { Suspense, useState } from 'react';
 import type { RegleClassement } from '../../domain/calculs/banque.regles';
+import type { DepenseRecurrente } from '../../domain/calculs/depenses.prevues';
 import { retirerRegle } from '../../state/ecritures.classement';
 import { useFaits } from '../../state/store';
 import { Montant } from '../components/Montant';
-import { dateCourte, eurExact } from '../format';
+import { Sheet } from '../components/Sheet';
+import { composantALaDemande } from '../composantALaDemande';
+import { auCentime, dateCourte, eurExact } from '../format';
+import { TOUS_LES } from '../rythmes';
 import { AvecInfo } from '../components/Intitule';
 import styles from './Config.module.css';
 
-const suiteDite = (r: RegleClassement): string => (r.suite.type === 'ignorer' ? 'ignorée'
-  : r.suite.type === 'autre' ? 'sans contrepartie'
+const suiteDite = (r: RegleClassement): string => (r.suite.type === 'ignorer' ? 'rien à voir avec ton activité'
+  : r.suite.type === 'autre' ? 'frais ou remboursement'
     : `achat, ${r.suite.categorie ?? 'non classé'}`);
+
+const DepenseQuiRevient = composantALaDemande(() => import('../components/DepenseQuiRevient').then((m) => m.DepenseQuiRevient), false);
 
 /**
  * Tes règles de classement (décision 41) : ce que tes réponses au relevé feront
@@ -39,6 +46,51 @@ export function ReglesDuReleve() {
             </li>
           ))}
         </ul>
+      )}
+    </section>
+  );
+}
+
+/**
+ * Tes dépenses qui reviennent (décision 63) : les mêmes que dans « Pas encore
+ * passé » au relevé, arrêtées comprises. Le relevé n'en montre que les
+ * prochaines ; celle qui n'est plus attendue ne se retrouvait nulle part.
+ */
+export function DepensesQuiReviennent() {
+  const toutes = useFaits((e) => e.faits.depensesRecurrentes);
+  const [ouverte, setOuverte] = useState<DepenseRecurrente | 'neuve' | null>(null);
+  const [dit, setDit] = useState<string | null>(null);
+  const rangees = [...toutes].sort((a, b) => Number(a.jusquAu !== null) - Number(b.jusquAu !== null) || b.montantTtc - a.montantTtc);
+  return (
+    <section aria-label="Tes dépenses qui reviennent" className={styles.regles}>
+      <AvecInfo libelle="Ce que FREEL fait de ces dépenses" info={<>
+          Au relevé, la ligne qui porte ce nom et ce montant se range seule dans
+          tes achats. D’ici là, ta prévision de solde la compte à sa date.
+        </>}>
+        <h3 className={styles.titreCarte}>Tes dépenses qui reviennent</h3>
+      </AvecInfo>
+      {rangees.length === 0 && <p className={styles.aide}>Aucune pour l’instant&nbsp;: ta RC Pro, un logiciel…</p>}
+      {rangees.length > 0 && (
+        <ul>
+          {rangees.map((r) => (
+            <li key={r.id}>
+              <span>
+                <b>{r.libelle}</b>
+                <small><Montant>{auCentime(r.montantTtc)}</Montant> TTC{r.variable ? ' environ' : ''} · {r.jusquAu === null ? TOUS_LES[r.rythme] : `arrêtée le ${dateCourte(r.jusquAu)}`}</small>
+              </span>
+              <button type="button" aria-haspopup="dialog" aria-label={`Corriger ${r.libelle}`} onClick={() => setOuverte(r)}>Corriger</button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <button type="button" aria-haspopup="dialog" onClick={() => setOuverte('neuve')}>Ajouter une dépense qui revient</button>
+      <p role="status" className={styles.aide}>{dit}</p>
+      {ouverte !== null && (
+        <Sheet ouvert titre="Une dépense qui revient" onFermer={() => setOuverte(null)}>
+          <Suspense fallback={null}>
+            <DepenseQuiRevient recurrente={ouverte === 'neuve' ? undefined : ouverte} onFini={(s) => { setOuverte(null); setDit(s); }} />
+          </Suspense>
+        </Sheet>
       )}
     </section>
   );

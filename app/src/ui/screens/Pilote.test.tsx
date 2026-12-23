@@ -183,7 +183,7 @@ describe('au téléphone', () => {
     expect(lignes).toMatch(/Ton compteà toi · ● sécurité tenue 14 350 €.*Cette semaine.*vendredi libre 4 jours.*Ton annéeaprès impôt · ● sous le seuil de CA 44 538 €/u);
     expect(within(await carte('À faire')).getAllByRole('listitem')).toHaveLength(2);
     expect(screen.queryByRole('heading', { name: 'Ton compte' })).toBeNull();
-    expect(texteDe(await screen.findByRole('link', { name: /À trancher/u }))).toMatch(/^◇ À trancher2 questions sur ton relevé · Un repas \?.*Répondre›$/u);
+    expect(texteDe(await screen.findByRole('link', { name: /À trancher/u }))).toMatch(/^◇ À trancher1 question sur ton relevé · Ton assurance RC Pro \? · 1 ligne rangée, à enregistrer.*Répondre›$/u);
     const reste = screen.getByRole('button', { name: /À faire/u });
     expect(texteDe(reste)).toMatch(/^◇ À faireCFE 2026, Plateforme agréée 2/u);
     fireEvent.click(reste);

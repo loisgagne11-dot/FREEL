@@ -32,7 +32,8 @@ import { caEncaisseAnnee, clientEnFrance, dateDuJour, echeancesDuComptePro, mois
 import { etatPilote } from './selecteurs.pilote';
 import { impotAMettreDeCote, remunerationDuMois } from './selecteurs.flux';
 import { moisDeclares } from '../domain/calculs/declarations.declarees';
-import { type EtatProjection, type EtatSeuils, depensesPayeesDuMois, etatArgent, etatProjection } from './selecteurs.argent';
+import { type EtatProjection, type EtatSeuils, etatArgent, etatProjection } from './selecteurs.argent';
+import { depensesPayeesDuMois } from './selecteurs.depensesPrevues';
 import { attendusParMois, encaissementsAttendusDates, finDuMoisISO } from './selecteurs.pipeline';
 import { tarifDesContrats } from './selecteurs.activite';
 import { facturesSuivies } from './selecteurs.suivi';
@@ -57,12 +58,23 @@ import { facturesSuivies } from './selecteurs.suivi';
  * aurait cessé d'être juste à la première facture corrigée.
  *
  * Ce que les faits ne datent pas reste tel qu'aujourd'hui : une déclaration
- * sans date est réputée faite, une échéance compte dès sa date — ou dès la
- * déclaration qui l'a appelée. C'est dit dans l'aide de la courbe.
+ * sans date est réputée faite dès la fin de sa période, une échéance compte
+ * dès sa date — ou dès la déclaration qui l'a appelée. C'est dit dans l'aide
+ * de la courbe.
  */
 export function faitsAu(faits: Faits, d: DateISO): Faits {
   const apres = (x: DateISO | null | undefined): boolean => x != null && x > d;
-  const declarees = faits.periodesDeclarees.filter((p) => !apres(p.declareeLe));
+  /* Sans date, une déclaration est réputée faite — mais pas avant la fin de sa
+     période : le T3 payé en décembre depuis le relevé entrait au dû de janvier,
+     où « à toi » tombait sous zéro, et vidait la provision de juillet. */
+  const parTrimestre = new Set(faits.echeances.map((e) => e.periode).filter((p) => /T\d$/u.test(p ?? '')));
+  const finie = (periode: string): boolean => {
+    if (!/^\d{4}-\d{2}$/u.test(periode)) return true;
+    const t = Math.ceil(Number(periode.slice(5)) / 3);
+    const fin = parTrimestre.has(`${periode.slice(0, 4)}-T${t}`) ? `${periode.slice(0, 5)}${String(t * 3).padStart(2, '0')}` : periode;
+    return fin <= d.slice(0, 7);
+  };
+  const declarees = faits.periodesDeclarees.filter((p) => (p.declareeLe == null ? finie(p.periode) : !apres(p.declareeLe)));
   const moisDeclares = new Set(declarees.filter((p) => p.nature === 'urssaf').map((p) => p.periode));
   const appelee = (periode: string | null | undefined): boolean => typeof periode === 'string'
     && (/T\d$/u.test(periode)

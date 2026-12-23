@@ -1,5 +1,6 @@
 import { type Euros, euros } from '../domain/types';
 import type { EcritureRapprochable } from '../domain/calculs/banque';
+import { ecrituresRattachees } from '../domain/calculs/banque.regroupements';
 import { LIBELLE_NATURE_MOUVEMENT } from '../domain/calculs/mouvementsCompte';
 import { estPayee } from '../domain/calculs/provisions';
 import { partsDe } from '../domain/calculs/tvaEnDedans';
@@ -30,11 +31,7 @@ export function recuDe(r: Recette): Euros {
  * chaque écran ait à connaître cette règle.
  */
 export function ecrituresRapprochables(faits: Faits): readonly EcritureRapprochable[] {
-  const rattachees = new Set(
-    faits.mouvementsBancaires
-      .map((m) => m.rapprocheAvec)
-      .filter((id): id is string => id !== null)
-  );
+  const rattachees = ecrituresRattachees(faits);
 
   const depenses = faits.depenses.map((d) => ({
     id: d.id,
@@ -42,6 +39,7 @@ export function ecrituresRapprochables(faits: Faits): readonly EcritureRapprocha
     montant: d.montantTtc,
     date: d.payeeLe,
     nature: 'depense' as const,
+    horsBanque: d.rapprochement === 'sans_banque',
     dejaRapprochee: rattachees.has(d.id)
   }));
 

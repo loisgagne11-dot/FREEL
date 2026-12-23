@@ -5,3 +5,13 @@
 .lignes small { margin-left: 6px; font-size: 13.5px; color: var(--muted); }
 .lignes b { font-family: var(--mono); font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .lignes .suite { font-size: 13.5px; color: var(--muted); }
+.factures li { align-items: center; }
+.factures small { display: block; margin: 2px 0 0; font-size: 13px; line-height: 1.35; }
+.marquer {
+  flex: none; min-height: 44px; padding: 0 15px; border: 1px solid var(--green); border-radius: 999px; background: var(--green); color: var(--on-accent);
+  font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer;
+}
+.marquer:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.suite a { color: inherit; }
+.fait { margin: 6px 0; font-size: 13.5px; color: var(--muted); }
+.fait:empty { display: none; }

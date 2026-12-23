@@ -1329,6 +1329,38 @@ Comparées nombre par nombre aux deux pages d'avant, avant d'être codées.
 | Repère de mensualité de la Synthèse (≈ 1 382 €) | ❌ retiré exprès | Il contredisait celui de la Version banque ; un seul reste, sur le revenu imposable |
 | Phrase de résumé en tête de la feuille | ❌ retirée exprès | « trop de texte » (22/12) : les chiffres clés la remplacent |
 
+## 23/12 — Lot 112 : le relevé rangé par rubrique
+
+Comparé fonction par fonction avec l'écran du lot 111 avant de le remplacer.
+
+| Fonction | État | Où |
+|---|---|---|
+| Importer, choisir le compte, voir l'écart avec la banque, noter un mouvement à la main | ✅ | Même page, sous le mois |
+| Choisir la période | ✅ remplacé | Un mois à la fois, ‹ décembre ›, au lieu de l'année |
+| Répondre ligne par ligne | ✅ réduit | « À vérifier » : les seuls doutes. Tout le reste se range et s'enregistre d'un bloc |
+| Payé depuis ton autre compte, une facture à encaisser, un achat, un virement pour moi, des frais de banque, rien à voir | ✅ | « Changer de rubrique », sur n'importe quelle ligne, rangée ou non |
+| « Cet achat revient » | ✅ | « Elle revient », à côté de « Autre dépense » |
+| Annuler, défaire, changer la part d'impôt, retirer du relevé, ajouter la facture | ✅ | Au toucher de la ligne |
+| Dépenses anticipées : les voir, en ajouter, les corriger, les arrêter | ✅ | Dans la colonne « prévu » de leur rubrique ; « Pas encore passé » pour les mois à venir |
+| Écrire en une fois les lignes rangées | 🆕 | « Enregistrer », au relevé, à la Trésorerie |
+| Marquer payée une facture trouvée au relevé | 🆕 | Pilote, un clic |
+
+## 23/12 — Lot 111 : le rapprochement du relevé
+
+| Fonction | État | Où |
+|---|---|---|
+| Importer, choisir le compte, l'année, voir l'écart avec la banque, noter un mouvement à la main | ✅ | Inchangé |
+| Confirmer une écriture proposée, marquer une échéance payée, encaisser une facture, déclarer et payer une période URSSAF | ✅ | La réponse d'un clic, sous chaque question |
+| « Sans contrepartie » | ✅ renommé | « Autre chose » › « Des frais de banque, un remboursement » ; sur un crédit, « Un remboursement, un apport » |
+| « Ignorer » | ✅ renommé | « Autre chose » › « Rien à voir avec mon activité » |
+| « Rémunération que je me suis versée », « Versement à moi, impôt compris » | ✅ réunis | « Un virement pour moi » : tout, ou une part pour l'impôt |
+| Un achat avec sa pièce, un repas et son ticket | ✅ | La réponse d'un clic, ou « Un achat » |
+| « La prochaine fois, le classer seul », à la création d'un achat | ✅ remplacé | « Cet achat revient » : chaque mois, trimestre ou année. Les règles déjà posées continuent d'agir, et s'effacent dans Réglages |
+| Annuler, défaire, reprendre, changer la part d'impôt, retirer du relevé, être averti d'une échéance du même montant | ✅ | Au toucher de la ligne. Une ligne réglée à plusieurs se défait d'abord, puis se retire |
+| Dépenses anticipées : les voir, en ajouter, les corriger, les arrêter | 🆕 | « Pas encore passé » ; Réglages › Trésorerie & versements |
+| Plusieurs lignes pour plusieurs écritures ; payer avec ce qui reste sur l'autre compte | 🆕 | « Payé depuis ton autre compte » |
+| Ajouter la facture d'un achat déjà rapproché | 🆕 | Sur la ligne, « Ajouter la facture » |
+
 ## 23/12 — Lot 110 : la page Missions
 
 | Fonction | État | Où |
