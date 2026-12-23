@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { dateISO, euros } from '../domain/types';
 import { chargerJeu, le } from '../test/jeu-d-essai';
-import type { Client, Faits, Recette } from './schema';
+import type { Client, Faits, Mission, Recette } from './schema';
 import { faitsVides } from './schema';
 import { vueClients } from './selecteurs.clients';
 
@@ -58,6 +58,21 @@ describe('vueClients — ce que l’ancien onglet montrait et qui ne se perd pas
     ]), 2026, LE_15);
     expect(vue.actifs.map((v) => [v.cle, v.fiche, v.du])).toEqual([
       ['nom:Sans Fiche Démo', null, 900], ['nom:Client non renseigné', null, 100]
+    ]);
+  });
+
+  // Les missions saisies avant le lot 106 n'ont laissé qu'un nom : sans cette
+  // ligne, leur client restait introuvable jusqu'à sa première facture.
+  it('garde un client présent sur une mission, sans fiche ni facture', () => {
+    const mission = (id: string, clientNom: string, statut: Mission['statut']): Mission => ({
+      id, clientId: null, clientNom, description: '', tjm: euros(500), debut: null, fin: null, statut, entites: []
+    });
+    const vue = vueClients({ ...dossier([client('Carnet Démo')], []), missions: [
+      mission('m1', 'Mission Démo', 'active'), mission('m2', ' mission démo', 'terminee'),
+      mission('m3', 'carnet démo', 'active'), mission('m4', '', 'active'), mission('m5', 'Perdu Démo', 'perdue')
+    ] }, 2026, LE_15);
+    expect(vue.actifs.map((v) => [v.cle, v.fiche === null, v.missions.length])).toEqual([
+      ['c-Carnet Démo', false, 1], ['nom:Mission Démo', true, 2]
     ]);
   });
 

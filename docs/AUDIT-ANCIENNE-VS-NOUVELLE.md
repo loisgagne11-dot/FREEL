@@ -1329,6 +1329,13 @@ Comparées nombre par nombre aux deux pages d'avant, avant d'être codées.
 | Repère de mensualité de la Synthèse (≈ 1 382 €) | ❌ retiré exprès | Il contredisait celui de la Version banque ; un seul reste, sur le revenu imposable |
 | Phrase de résumé en tête de la feuille | ❌ retirée exprès | « trop de texte » (22/12) : les chiffres clés la remplacent |
 
+## 23/12 — Lot 106 : le client d'une nouvelle mission
+
+| Fonction | État | Où |
+|---|---|---|
+| Créer un client en créant sa mission | ✅ | Formulaire de mission : la fiche naît avec elle, son pays demandé |
+| Retrouver le client d'une mission sans fiche | ✅ | Page Clients, « Pas de fiche », « Créer sa fiche » |
+
 ## 23/12 — Lot 103 : le contrôle final
 
 Les onze pages réunies, `verifier:fonctions` passe en entier : relevé, lignes
