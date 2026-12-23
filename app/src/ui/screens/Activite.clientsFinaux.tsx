@@ -443,11 +443,11 @@ function EditeurRythmes(
           <div key={i} className={dessin.periode}>
             {detaillee && (
               <div className={dessin.dates}>
-                <input type="date" aria-label={`Début de la période ${i + 1}`} value={montrees.du}
-                  onChange={(e) => modifier(i, { du: dateOuBorne(e.target.value) })} />
+                <ChampDeBorne nom={`Début de la période ${i + 1}`} valeur={montrees.du}
+                  onChange={(du) => modifier(i, { du })} />
                 <span aria-hidden="true">→</span>
-                <input type="date" aria-label={`Fin de la période ${i + 1}`} value={montrees.au}
-                  onChange={(e) => modifier(i, { au: dateOuBorne(e.target.value) })} />
+                <ChampDeBorne nom={`Fin de la période ${i + 1}`} valeur={montrees.au}
+                  onChange={(au) => modifier(i, { au })} />
               </div>
             )}
             <SemaineType parJour={periode.parJour} onChange={(parJour) => modifier(i, { parJour })} />
@@ -490,5 +490,21 @@ function EditeurRythmes(
         )}
       </div>
     </div>
+  );
+}
+
+/**
+ * Une borne vidée hérite de la mission, mais seulement quand on quitte le
+ * champ : effacer le jour pour en taper un autre faisait revenir la date
+ * héritée sous le curseur, et la nouvelle ne s'écrivait jamais.
+ */
+function ChampDeBorne({ nom, valeur, onChange }: {
+  readonly nom: string; readonly valeur: DateISO | ''; readonly onChange: (d: DateISO) => void;
+}) {
+  const [vide, setVide] = useState(false);
+  return (
+    <input type="date" aria-label={nom} value={vide ? '' : valeur}
+      onChange={(e) => { setVide(e.target.value === ''); onChange(dateOuBorne(e.target.value)); }}
+      onBlur={() => setVide(false)} />
   );
 }
