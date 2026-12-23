@@ -1337,6 +1337,14 @@ Comparées au matin du 22/12, toutes les écritures que les écrans appelaient
 le sont encore, sauf `retirerAjustements`, remplacée au planning par
 « Remettre comme prévu ».
 
+## 23/12 — Lot 105 : l'import du relevé, au téléphone
+
+| Fonction | État | Où |
+|---|---|---|
+| Importer un relevé, au téléphone | ✅ | En tête de « Sur ton compte », et dans « + Nouveau » ; il était sous l'anneau, ou dans « Tout le relevé » |
+| « Importer » depuis le milieu du relevé | ✅ | Le formulaire vient à l'écran ; il s'ouvrait hors de vue |
+| « Mouvements du compte », sans relevé | ✅ | À sa place, inchangé |
+
 ## 22/12 — Lot 100 : les fonctions clés, éprouvées de bout en bout
 
 | Fonction | État | Preuve (`scripts/verifier-fonctions-cles.mjs`) |

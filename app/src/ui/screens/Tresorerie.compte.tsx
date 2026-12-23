@@ -40,7 +40,12 @@ export function CarteCompte({ faits, etat, base, aujourdhui, onOuvrir, onReleve 
   const releve = faits.mouvementsBancaires.reduce<DateISO | null>((d, m) => (d === null || m.date > d ? m.date : d), null);
   const compte = (
     <>
-      <Titre id="sur-ton-compte" info={<InfoDuCompte releve={releve !== null} />}>Sur ton compte</Titre>
+      {/* Au téléphone, l'en-tête de la page est pris par ses deux vues : l'import
+          vit ici, en regard du solde qu'il met à jour. Il attendait sous l'anneau,
+          ou au fond du relevé une fois le premier importé : introuvable
+          (propriétaire, 23/12). Au bureau, il est dans l'en-tête. */}
+      <Titre id="sur-ton-compte" info={<InfoDuCompte releve={releve !== null} />}
+        lien={telephone && <button type="button" className={t.importer} aria-haspopup="dialog" onClick={() => onReleve('import')}>Importer un relevé</button>}>Sur ton compte</Titre>
       <button type="button" className={t.solde} aria-haspopup="dialog" onClick={() => onOuvrir('solde')}>
         <span className={solde < 0 ? `${t.chiffre} ${t.negatif}` : t.chiffre}><Euro m={solde} /></span>{' '}
         {/* La date du jour vit ici, à côté du montant qu'elle date : elle était en sous-titre de la page. */}
@@ -178,7 +183,8 @@ function Releve({ faits, aujourdhui, telephone, onReleve }: {
     return (
       <div>
         <p className={t.rien}>Aucun relevé importé&nbsp;: ton solde suit ce que tu notes. Avec ton relevé, FREEL relie chaque ligne à tes factures, à tes achats et à tes échéances.</p>
-        <button type="button" className={`${t.bouton} ${t.vert} ${t.pleineLargeur}`} aria-haspopup="dialog" onClick={() => onReleve('import')}>Importer un relevé</button>
+        {/* Au téléphone, il est déjà en tête de la carte du dessus. */}
+        {!telephone && <button type="button" className={`${t.bouton} ${t.vert} ${t.pleineLargeur}`} aria-haspopup="dialog" onClick={() => onReleve('import')}>Importer un relevé</button>}
         <button type="button" className={`${t.bouton} ${t.pleineLargeur}`} aria-haspopup="dialog" onClick={() => onReleve('tout')}>Mouvements du compte</button>
       </div>
     );

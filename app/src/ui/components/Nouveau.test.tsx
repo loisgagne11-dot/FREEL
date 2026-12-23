@@ -22,6 +22,7 @@ describe('« + Nouveau »', () => {
     const cible = (nom: string) => within(menu).getByRole('menuitem', { name: nom }).getAttribute('href');
     expect(cible('Facture')).toBe('#/facture/nouvelle');
     expect(cible('Dépense')).toBe('#/achats/depense');
+    expect(cible('Relevé bancaire')).toBe('#/tresorerie/releve');
     expect(cible('Encaissement')).toBe('#/pilote/encaissements');
     expect(cible('Mission')).toBe('#/activite/nouvelle-mission');
     expect(cible('Congés')).toBe('#/activite/conges');
@@ -34,11 +35,11 @@ describe('« + Nouveau »', () => {
       await userEvent.click(screen.getByRole('button', { name: /Nouveau/ }));
       return screen.getAllByRole('menuitem').map((x) => x.textContent);
     };
-    expect(await noms()).toHaveLength(6);
+    expect(await noms()).toHaveLength(7);
     cleanup();
     vi.stubGlobal('matchMedia', (q: string) => ({ matches: true, media: q, addEventListener: () => undefined, removeEventListener: () => undefined }));
     const telephone = await noms();
-    expect(telephone).toHaveLength(9);
+    expect(telephone).toHaveLength(10);
     expect(telephone.slice(0, 3)).toEqual(['Achat en photo', 'Ma journée', 'Compte rendu']);
   });
 
