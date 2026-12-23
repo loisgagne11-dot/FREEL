@@ -14,6 +14,7 @@ import {
 } from './Synthese.dossier';
 import { GrapheDesMois, MoisDUneAnnee } from './Synthese.mois';
 import { jourEtMois, motsDuCarnet, pct } from './Synthese.mots';
+import { UnEtatALaFois } from '../components/UnEtatALaFois';
 import { Ligne, Partie } from './Synthese.part';
 import { DEPENDANCE, anneeDuPlafond, endettement, exercicePrevu, exercicesComplets, piecesDe, nomDe } from './Synthese.points';
 import type { Dossier } from './Synthese.projet';
@@ -23,7 +24,7 @@ import st from './Synthese.banque.module.css';
 
 /* ---------- Synthèse ---------- */
 
-export function VueSynthese({ s, d, telephone }: Vue) {
+export function VueSynthese({ s, d }: Omit<Vue, 'telephone'>) {
   return (
     <div className={st.avecAside}>
       <section className={st.carte}>
@@ -36,7 +37,7 @@ export function VueSynthese({ s, d, telephone }: Vue) {
       </section>
       <aside className={st.colonne} aria-label="Avant d’envoyer le dossier">
         <PourToi />
-        <AvantDEnvoyer s={s} d={d} telephone={telephone} />
+        <AvantDEnvoyer s={s} d={d} />
       </aside>
     </div>
   );
@@ -64,24 +65,27 @@ function aExpliquer(s: SyntheseBanque, d: Dossier): readonly Point[] {
   return l;
 }
 
-function AvantDEnvoyer({ s, d, telephone }: Vue) {
+function AvantDEnvoyer({ s, d }: Omit<Vue, 'telephone'>) {
   const { regler, bon } = controlesDe(s);
   const expliquer = aExpliquer(s, d);
   const j = s.jalons;
   const quand = (x: NonNullable<typeof j.deuxAns>): string => (x > s.aujourdhui ? `le ${dateLongue(x)}` : 'atteints');
   return (
-    <section className={`${st.carte} ${st.parties}`}>
-      {regler.length > 0 && <Partie titre="▲ À régler" ton="regler" montant={regler.length} ouverte={!telephone}><ListeDePoints l={regler} /></Partie>}
-      {expliquer.length > 0 && <Partie titre="◇ À savoir expliquer" ton="expliquer" montant={expliquer.length} ouverte={!telephone}><ListeDePoints l={expliquer} /></Partie>}
-      {bon.length > 0 && <Partie titre="✓ C’est bon" ton="bon" montant={bon.length} ouverte={false}><ListeDePoints l={bon} /></Partie>}
-      {j.deuxAns !== null && j.troisAns !== null && (
-        <Partie titre="Calendrier" ouverte={false} montant={`${s.anciennete} mois`} sous="les dates qui changent la réponse d’une banque">
-          <Ligne libelle="Deux ans d’activité">{quand(j.deuxAns)}</Ligne>
-          {j.premiereAnneePleine !== null && <Ligne libelle={`Avis d’imposition sur ${j.premiereAnneePleine}, première année entière`}>en {j.premiereAnneePleine + 1}</Ligne>}
-          <Ligne libelle="Trois ans d’activité">{quand(j.troisAns)}</Ligne>
-        </Partie>
-      )}
-    </section>
+    <UnEtatALaFois libelle="Avant d’envoyer" etats={[
+      ...(regler.length === 0 ? [] : [{ id: 'regler', titre: 'À régler', signe: 'souci' as const, montant: regler.length, contenu: <ListeDePoints l={regler} /> }]),
+      ...(expliquer.length === 0 ? [] : [{ id: 'expliquer', titre: 'À savoir expliquer', signe: 'question' as const, montant: expliquer.length, contenu: <ListeDePoints l={expliquer} /> }]),
+      ...(bon.length === 0 ? [] : [{ id: 'bon', titre: 'C’est bon', signe: 'fait' as const, montant: bon.length, contenu: <ListeDePoints l={bon} /> }]),
+      ...(j.deuxAns === null || j.troisAns === null ? [] : [{
+        id: 'calendrier', titre: 'Calendrier', montant: `${s.anciennete} mois`, sous: 'les dates qui changent la réponse d’une banque',
+        contenu: (
+          <>
+            <Ligne libelle="Deux ans d’activité">{quand(j.deuxAns)}</Ligne>
+            {j.premiereAnneePleine !== null && <Ligne libelle={`Avis d’imposition sur ${j.premiereAnneePleine}, première année entière`}>en {j.premiereAnneePleine + 1}</Ligne>}
+            <Ligne libelle="Trois ans d’activité">{quand(j.troisAns)}</Ligne>
+          </>
+        )
+      }])
+    ]} />
   );
 }
 
@@ -182,13 +186,13 @@ export function VueSituation({ s, d, telephone }: Vue) {
   const prevu = exercicePrevu(s);
   if (telephone) {
     return (
-      <section className={`${st.carte} ${st.parties}`}>
-        <Partie titre="Trésorerie nette" montant={<E v={s.comptes.disponible} />} sous={s.comptes.autonomie === null ? 'dettes déduites' : `${moisTexte(s.comptes.autonomie)} de besoin`} ouverte={false}><Tresorerie s={s} /></Partie>
-        <Partie titre={contrat} montant={<E v={s.planning.montant} />} sous={motsDuCarnet(s.planning)} ouverte={false}><Contrats s={s} d={d} carnet /></Partie>
-        <Partie titre="Clients et régime" montant={s.clients.premier === null ? '—' : pct(s.clients.premier.part)} sous="du chiffre d’affaires avec un client" ouverte={false}><ClientsEtRegime s={s} /></Partie>
-        <Partie titre="Pièces à joindre" montant={pieces} sous="foyer, activité, projet" ouverte={false}><Pieces s={s} d={d} /></Partie>
-        <Partie titre={nomDe(s)} sous="l’en-tête du dossier" ouverte={false}><div className={st.identite}><Identite s={s} /></div></Partie>
-      </section>
+      <UnEtatALaFois libelle="Ta situation" etats={[
+        { id: 'tresorerie', titre: 'Trésorerie nette', montant: <E v={s.comptes.disponible} />, sous: s.comptes.autonomie === null ? 'dettes déduites' : `${moisTexte(s.comptes.autonomie)} de besoin`, contenu: <Tresorerie s={s} /> },
+        { id: 'contrat', titre: contrat, montant: <><E v={s.planning.montant} /> <small>HT</small></>, sous: motsDuCarnet(s.planning), contenu: <Contrats s={s} d={d} carnet /> },
+        { id: 'clients', titre: 'Clients et régime', montant: s.clients.premier === null ? '—' : pct(s.clients.premier.part), sous: 'du chiffre d’affaires avec un client', contenu: <ClientsEtRegime s={s} /> },
+        { id: 'pieces', titre: 'Pièces à joindre', montant: pieces, sous: 'foyer, activité, projet', contenu: <Pieces s={s} d={d} /> },
+        { id: 'identite', titre: nomDe(s), sous: 'l’en-tête du dossier', contenu: <div className={st.identite}><Identite s={s} /></div> }
+      ]} />
     );
   }
   return (

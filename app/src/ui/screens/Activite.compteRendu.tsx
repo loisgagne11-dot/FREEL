@@ -8,6 +8,7 @@ import { useFaits } from '../../state/store';
 import type { Faits } from '../../state/schema';
 import { enJours } from '../documents/modeleCra';
 import { moisLong } from '../format';
+import { UnEtatALaFois, type EtatDeListe, type Signe } from '../components/UnEtatALaFois';
 import { useTelephone } from '../useTelephone';
 import { clientsReunis } from './Activite.compteRendu.pour';
 import { DocumentDuMois, jourCourt } from './Activite.compteRendu.document';
@@ -15,7 +16,8 @@ import styles from './Activite.compteRendu.module.css';
 
 /**
  * L'onglet Compte rendu : les mois rangés par ce qu'ils demandent, le document
- * à côté (décision 58, maquette `direction/planning.html`).
+ * à côté (décision 58, maquettes `direction/planning.html` et, pour la
+ * liste, `direction/listes-groupees.html`).
  *
  * ─────────────────────────────────────────────────────────────────────────
  * PLUS DE PORTE D'ENTRÉE
@@ -104,6 +106,9 @@ export function OngletComptesRendus({ annee: anneeOuverte, moisVise, ouvrir, onP
     return moisVise !== null ? { mois: moisVise, pour: null }
       : { mois: l?.mois ?? aujourdhui.slice(0, 7) as Mois, pour: l?.document ?? null };
   });
+  /* `null` : l'état du document affiché. Marqué envoyé, il change d'état, et la
+     liste le suit au lieu de montrer ceux qu'on n'a pas touchés. */
+  const [etatVu, setEtatVu] = useState<Etat | null>(null);
   const [pourQui, setPourQui] = useState(false);
   const montre = useMemo(() => documentChoisi(documentsDuMois(faits, choix.mois), choix.pour), [faits, choix]);
   const sansDestinataire = useMemo(() => lignes.every((l) => l.document === null)
@@ -119,7 +124,7 @@ export function OngletComptesRendus({ annee: anneeOuverte, moisVise, ouvrir, onP
       <li key={d === null ? '' : `${d.clientFacture}\u0000${d.destinataire}`}>
         <button
           type="button" className={styles.mois} aria-current={(!etroit || ouvert) && actuelle(l)}
-          onClick={() => { setChoix({ mois: l.mois, pour: d }); setOuvert(true); }}
+          onClick={() => { setChoix({ mois: l.mois, pour: d }); setEtatVu(null); setOuvert(true); }}
         >
           <span>
             <b>{d?.nom ?? majuscule(nomDuMois(l.mois))}</b>
@@ -149,8 +154,20 @@ export function OngletComptesRendus({ annee: anneeOuverte, moisVise, ouvrir, onP
   const caches = aEnvoyer.length - montres.length;
   const faitsCeMois = enCours.length === 0 ? 0 : joursDuMoisJusquA(faits, aujourdhui.slice(0, 7) as Mois, aujourdhui).travailles;
 
+  const etatDe = (id: Etat, titre: string, signe: Signe, contenu: ReactNode, sous?: string): readonly EtatDeListe<Etat>[] => {
+    const ls = groupe(id);
+    if (ls.length === 0) return [];
+    const mois = moisDe(ls);
+    const n = ls.filter((l) => l.document !== null).length;
+    return [{
+      id, titre, signe, contenu,
+      montant: n === 0 ? 'aucun' : <>{n} <small>{`document${n > 1 ? 's' : ''}`}</small></>,
+      sous: sous ?? (mois.length > 1 ? `${mois.length} mois` : majuscule(nomDuMois(mois[0] as Mois)))
+    }];
+  };
+
   const liste = (
-    <section className={styles.carte} aria-label={`Comptes rendus ${annee}`}>
+    <section className={styles.cote} aria-label={`Comptes rendus ${annee}`}>
       <header className={styles.annee}>
         <h2>Comptes rendus</h2>
         <div>
@@ -166,26 +183,27 @@ export function OngletComptesRendus({ annee: anneeOuverte, moisVise, ouvrir, onP
             : `Aucune journée travaillée en ${annee}. Le compte rendu se remplit depuis le planning, à partir du rythme de tes missions.`}
         </p>
       )}
-      <Groupe titre="À envoyer" lignes={aEnvoyer} ouvert ton={styles.manque}>
-        {rangees(montres, moisDe(aEnvoyer))}
-        {caches > 0 && (
-          <button type="button" className={styles.lien} onClick={() => setAnciens(true)}>
-            Voir {caches === 1 ? 'le plus ancien' : `les ${caches} plus anciens`}
-          </button>
-        )}
-      </Groupe>
-      <Groupe titre="Tu attends la validation" lignes={groupe('envoye')} ouvert>{rangees(groupe('envoye'))}</Groupe>
-      <Groupe titre="Validés" lignes={groupe('valide')} ton={styles.fait} ouvert={groupe('valide').some((l) => l.mois === choix.mois)}>
-        {rangees(groupe('valide'))}
-      </Groupe>
-      <Groupe titre="En cours" lignes={enCours} ouvert sous={`${nomDuMois(aujourdhui.slice(0, 7) as Mois)}, ${enJours(faitsCeMois)} faits`}>
-        {rangees(enCours)}
-      </Groupe>
-      <Groupe titre="À venir" lignes={groupe('a_venir')} ouvert={groupe('a_venir').some((l) => l.mois === choix.mois)}>
-        {rangees(groupe('a_venir'))}
-      </Groupe>
+      <UnEtatALaFois
+        libelle="Où en sont tes comptes rendus" actif={etatVu ?? lignes.find(actuelle)?.etat} onActif={setEtatVu}
+        etats={[
+          ...etatDe('a_envoyer', 'À envoyer', 'envoyer', (
+            <>
+              {rangees(montres, moisDe(aEnvoyer))}
+              {caches > 0 && (
+                <button type="button" className={styles.lien} onClick={() => setAnciens(true)}>
+                  Voir {caches === 1 ? 'le plus ancien' : `les ${caches} plus anciens`}
+                </button>
+              )}
+            </>
+          )),
+          ...etatDe('envoye', 'Tu attends la validation', 'attente', rangees(groupe('envoye'))),
+          ...etatDe('valide', 'Validés', 'fait', rangees(groupe('valide'))),
+          ...etatDe('en_cours', 'En cours', 'neutre', rangees(enCours), `${majuscule(nomDuMois(aujourdhui.slice(0, 7) as Mois))}, ${enJours(faitsCeMois)} faits`),
+          ...etatDe('a_venir', 'À venir', 'neutre', rangees(groupe('a_venir')))
+        ]}
+      />
       {documentsDuMois(faits, choix.mois).length > 0 && (
-        <button type="button" className={`${styles.lien} ${styles.autre}`} onClick={() => { setChoix({ mois: choix.mois, pour: montre }); setOuvert(true); setPourQui(true); }}>
+        <button type="button" className={styles.lien} onClick={() => { setChoix({ mois: choix.mois, pour: montre }); setOuvert(true); setPourQui(true); }}>
           + Un autre destinataire
         </button>
       )}
@@ -200,25 +218,4 @@ export function OngletComptesRendus({ annee: anneeOuverte, moisVise, ouvrir, onP
   );
   if (etroit) return ouvert ? document : liste;
   return <div className={styles.colonnes}>{liste}{document}</div>;
-}
-
-function Groupe({ titre, lignes, ouvert, ton, sous, children }: {
-  readonly titre: string; readonly lignes: readonly Ligne[]; readonly ouvert: boolean;
-  readonly ton?: string | undefined; readonly sous?: string; readonly children: ReactNode;
-}) {
-  if (lignes.length === 0) return null;
-  const mois = moisDe(lignes);
-  const n = lignes.filter((l) => l.document !== null).length;
-  return (
-    <details className={styles.groupe} open={ouvert}>
-      <summary>
-        <span>
-          <b className={ton}>{titre}</b>
-          <small>{sous ?? (mois.length > 1 ? `${mois.length} mois` : nomDuMois(mois[0] as Mois))}</small>
-        </span>
-        <strong className={ton}>{n > 0 && `${n} document${n > 1 ? 's' : ''}`}</strong>
-      </summary>
-      {children}
-    </details>
-  );
 }

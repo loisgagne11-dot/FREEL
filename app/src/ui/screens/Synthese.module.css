@@ -53,7 +53,6 @@
   box-shadow: var(--sh-2);
 }
 @media (min-width: 761px) { .carte { padding: 22px 24px; border-radius: 22px; } }
-.parties { padding: 0; overflow: hidden; }
 
 /* ---------- le graphe ---------- */
 
@@ -170,7 +169,6 @@
   .page, .colonne1 { gap: 10px; }
   .page[data-page='synthese'] { padding: 0 8px; }
   .carte { padding: 12px; box-shadow: none; background: none; }
-  .parties { padding: 0; }
   .deux { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 10px; }
   .barres { height: 130px; }
   .barre em, .axe { font-size: 9px; }

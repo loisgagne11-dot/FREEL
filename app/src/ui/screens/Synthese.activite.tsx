@@ -8,17 +8,18 @@ import { AvecInfo } from '../components/Intitule';
 import { Info } from '../components/Info';
 import { Montant } from '../components/Montant';
 import { Onglets } from '../components/Onglets';
+import { type EtatDeListe, UnEtatALaFois } from '../components/UnEtatALaFois';
 import { dateLongue, eur, moisTexte } from '../format';
 import { useTelephone } from '../useTelephone';
 import { centaine } from './Activite.analyse.lecture';
 import { imprimerEnCalme } from './Synthese.impression';
 import { initiale, jourEtMois, majuscule, milliers, moisEtAnnee, motsDuCarnet, nomDuMois, pct } from './Synthese.mots';
-import { Ligne, Partie } from './Synthese.part';
+import { Ligne } from './Synthese.part';
 import st from './Synthese.module.css';
 
 /**
  * « Ton activité » : le chiffre d'affaires ou le bénéfice mois par mois, les
- * années en regard, puis quatre sujets repliables et la prochaine déclaration.
+ * années en regard, puis quatre sujets et la prochaine déclaration, un à la fois.
  *
  * Aucun nombre n'est calculé ici : tout vient de `selecteurs.synthese`. Une
  * hypothèse porte ◇, un projeté ≈, un refus se dit avec son motif — jamais un
@@ -35,17 +36,15 @@ export function SyntheseActivite() {
         <CarteGraphe s={s} telephone={telephone} />
         {!telephone && <section className={st.carte}><TableauDesAnnees s={s} /></section>}
       </div>
-      <section className={`${st.carte} ${st.parties}`} aria-label="Le détail de ton activité">
-        <PartieCarnet s={s} ouverte={!telephone} />
-        <PartieTresorerie s={s} ouverte={!telephone} />
-        <PartieClients s={s} ouverte={!telephone} />
-        <PartiePlafond s={s} ouverte={!telephone} />
-        <PartieDeclaration s={s} ouverte={!telephone} />
-        {telephone && <PartieAnnees s={s} />}
-      </section>
+      {/* Gardées dans la page : le papier les imprime toutes. */}
+      <UnEtatALaFois garder libelle="Le détail de ton activité" etats={[
+        carnet(s), tresorerie(s), clients(s), ...plafond(s), declaration(s), ...(telephone ? annees(s) : [])
+      ]} />
     </div>
   );
 }
+
+type Etat = EtatDeListe<string>;
 
 function Estime() {
   return <span className={st.estime}>◇ Estimé</span>;
@@ -318,42 +317,45 @@ function TableauDesAnnees({ s }: { readonly s: ModeleSynthese }) {
   );
 }
 
-function PartieAnnees({ s }: { readonly s: ModeleSynthese }) {
+function annees(s: ModeleSynthese): readonly Etat[] {
+  const total = s.annees.find((x) => x.nature === 'vision') ?? s.annees.find((x) => x.nature === 'en_cours');
+  return total === undefined ? [] : [{
+    id: 'annees', titre: 'Année par année', montant: <><Montant>{eur(valeursDe(total)[0] ?? 0)}</Montant> <small>HT</small></>,
+    sous: total.nature === 'vision' && total.creation ? 'CA encaissé depuis la création' : `CA encaissé depuis ${total.annee}`,
+    contenu: <UneAnnee s={s} />
+  }];
+}
+
+function UneAnnee({ s }: { readonly s: ModeleSynthese }) {
   const id = useId();
   const cle = (l: LigneDesAnnees): string => `${l.nature}-${l.annee}`;
   const [choisie, setChoisie] = useState(`en_cours-${s.annee}`);
   const l = s.annees.find((x) => cle(x) === choisie) ?? s.annees[0];
-  const total = s.annees.find((x) => x.nature === 'vision') ?? s.annees.find((x) => x.nature === 'en_cours');
-  if (l === undefined || total === undefined) return null;
+  if (l === undefined) return null;
   const vs = valeursDe(l);
   const [annee, precision] = libelleDeLaLigne(l, s);
   const court = (x: LigneDesAnnees): string => (x.nature === 'projete' ? '≈ 31 déc.' : x.nature === 'vision' ? 'Total' : String(x.annee));
   return (
-    <Partie
-      titre="Année par année" ouverte={false}
-      montant={<Montant>{eur(valeursDe(total)[0] ?? 0)}</Montant>}
-      sous={total.nature === 'vision' && total.creation ? 'CA encaissé depuis la création' : `CA encaissé depuis ${total.annee}`}
-    >
+    <>
       <Onglets idGroupe={id} libelle="Période lue" segmente actif={cle(l)} onChange={setChoisie} onglets={s.annees.map((x) => ({ id: cle(x), libelle: court(x) }))} />
       <div role="tabpanel" id={`${id}-panneau-${cle(l)}`} aria-labelledby={`${id}-${cle(l)}`}>
         <p className={st.p}><b>{annee}</b> {precision} <Info libelle="Comment lire ces montants">{aideDesAnnees(s)}</Info></p>
         {l.resultat.statut === 'refuse' ? <Motif>{l.resultat.motif}</Motif>
           : COLONNES.map((c, i) => <Ligne key={c} libelle={c}><Valeur v={vs[i] ?? null} l={l} /></Ligne>)}
       </div>
-    </Partie>
+    </>
   );
 }
 
 /* ---------- les parties ---------- */
 
-function PartieCarnet({ s, ouverte }: { readonly s: ModeleSynthese; readonly ouverte: boolean }) {
+function carnet(s: ModeleSynthese): Etat {
   const p = s.planning;
   const v = s.visibilite;
-  return (
-    <Partie
-      titre="Carnet de commandes" ouverte={ouverte} montant={<Montant>{eur(p.montant)}</Montant>}
-      sous={motsDuCarnet(p, 'à produire')}
-    >
+  return {
+    id: 'carnet', titre: 'Carnet de commandes', montant: <><Montant>{eur(p.montant)}</Montant> <small>HT</small></>, sous: motsDuCarnet(p, 'à produire'),
+    contenu: (
+      <>
       {s.missions.length === 0 && <Motif>Aucune mission en cours.</Motif>}
       {s.missions.map((m) => (
         <div key={`${m.client}-${m.depuis ?? ''}`} className={st.bloc}>
@@ -365,37 +367,40 @@ function PartieCarnet({ s, ouverte }: { readonly s: ModeleSynthese; readonly ouv
       ))}
       {s.missions.length > 1 && v.type === 'date' && <Ligne libelle="Couvert jusqu’au">{dateLongue(v.date)}</Ligne>}
       {s.carnet.sansTarif.length > 0 && <p className={st.p}>Sans tarif, leurs jours comptent mais pas leurs euros&nbsp;: {s.carnet.sansTarif.join(', ')}.</p>}
-    </Partie>
-  );
+      </>
+    )
+  };
 }
 
-function PartieTresorerie({ s, ouverte }: { readonly s: ModeleSynthese; readonly ouverte: boolean }) {
-  return (
-    <Partie
-      titre="À toi sur ton compte" ouverte={ouverte} montant={<Montant>{eur(s.disponible)}</Montant>}
-      sous={s.autonomie === null ? 'Ce qui est dû en est retiré' : `Tu peux te verser ${moisTexte(s.autonomie)} de ton besoin`}
-    >
+function tresorerie(s: ModeleSynthese): Etat {
+  return {
+    id: 'tresorerie', titre: 'À toi sur ton compte', montant: <Montant>{eur(s.disponible)}</Montant>,
+    sous: s.autonomie === null ? 'Ce qui est dû en est retiré' : `Tu peux te verser ${moisTexte(s.autonomie)} de ton besoin`,
+    contenu: (
+      <>
       <Ligne libelle="Sur ton compte pro"><Montant>{eur(s.solde)}</Montant></Ligne>
       <Ligne libelle="Provisionné : impôt, URSSAF, TVA, CFE"><Montant>{eur(-s.dues)}</Montant></Ligne>
       <Ligne libelle="Tenable chaque mois">{s.tenable.statut === 'refuse' ? '—' : <Montant>{eur(s.tenable.valeur)}</Montant>}</Ligne>
       {s.tenable.statut === 'refuse' && <Motif>{s.tenable.motif}</Motif>}
-    </Partie>
-  );
+      </>
+    )
+  };
 }
 
 /** Les clients nommés dans la partie ; au-delà, ils se regroupent sans disparaître du total. */
 const CLIENTS_NOMMES = 3;
 
-function PartieClients({ s, ouverte }: { readonly s: ModeleSynthese; readonly ouverte: boolean }) {
+function clients(s: ModeleSynthese): Etat {
   const aEncaisser = s.creances.reduce((t, c) => t + c.montant, 0);
   const enRetard = s.creances.filter((c) => c.anciennete !== 'non_echue').reduce((t, c) => t + c.montant, 0);
   const nommes = s.clients.slice(0, CLIENTS_NOMMES);
   const autres = s.clients.slice(CLIENTS_NOMMES);
-  return (
-    <Partie
-      titre="Clients" ouverte={ouverte} montant={<><Montant>{eur(aEncaisser)}</Montant> HT</>}
-      sous={enRetard > 0 ? <>à encaisser, dont <Montant>{eur(enRetard)}</Montant> en retard</> : 'à encaisser, aucun retard'}
-    >
+  return {
+    id: 'clients', titre: 'Clients', montant: <><Montant>{eur(aEncaisser)}</Montant> <small>HT</small></>,
+    ...(enRetard > 0 ? { signe: 'souci' as const, alerte: 'en retard' } : {}),
+    sous: enRetard > 0 ? <>à encaisser, dont <Montant>{eur(enRetard)}</Montant> en retard</> : 'à encaisser, aucun retard',
+    contenu: (
+      <>
       {s.clients.length === 0 ? <Motif>Aucun encaissement cette année.</Motif> : (
         <>
           <div className={st.parts} aria-hidden="true">{s.clients.map((c) => <i key={c.nom} style={{ flexGrow: Math.max(0, c.part) }} />)}</div>
@@ -411,8 +416,9 @@ function PartieClients({ s, ouverte }: { readonly s: ModeleSynthese; readonly ou
       {(s.clients[0]?.part ?? 0) > 0.5 && s.clients.length > 1 && (
         <p className={st.p}>Un client pèse plus de la moitié <Info libelle="Pourquoi le dire">Au-delà de la moitié du chiffre d’affaires avec un seul client, une banque pose la question.</Info></p>
       )}
-    </Partie>
-  );
+      </>
+    )
+  };
 }
 
 /**
@@ -429,19 +435,20 @@ function Jauge({ part, projetee }: { readonly part: number; readonly projetee: n
   return <div className={st.jauge} aria-hidden="true"><i className={st.jaugeProjetee} style={{ width: large(projetee) }} /><i style={{ width: large(part) }} /></div>;
 }
 
-function PartiePlafond({ s, ouverte }: { readonly s: ModeleSynthese; readonly ouverte: boolean }) {
-  const plafond = s.seuils.find((l) => l.nom === 'plafond');
+function plafond(s: ModeleSynthese): readonly Etat[] {
+  const seuil = s.seuils.find((l) => l.nom === 'plafond');
   const franchise = s.seuils.find((l) => l.nom === 'franchise');
   const tvaDue = phraseDeTva(s.tva);
-  if (plafond === undefined) return null;
-  const projete = s.projeteSeuils / plafond.seuil;
-  return (
-    <Partie
-      titre="Seuil de CA micro" ouverte={ouverte} montant={pct(plafond.encaisse / plafond.seuil)}
-      sous={`≈ ${pct(projete)} au 31 décembre, ${projete > 1 ? 'dépassement prévu' : 'sans dépassement'}`}
-    >
-      <Jauge part={plafond.encaisse / plafond.seuil} projetee={projete} />
-      <Ligne libelle={<>Encaissé HT, sur <Montant>{eur(plafond.seuil)}</Montant> HT</>}><Montant>{eur(plafond.encaisse)}</Montant></Ligne>
+  if (seuil === undefined) return [];
+  const projete = s.projeteSeuils / seuil.seuil;
+  return [{
+    id: 'plafond', titre: 'Seuil de CA micro', montant: pct(seuil.encaisse / seuil.seuil),
+    ...(projete > 1 ? { signe: 'souci' as const, alerte: 'dépassement prévu' } : {}),
+    sous: `≈ ${pct(projete)} au 31 décembre, ${projete > 1 ? 'dépassement prévu' : 'sans dépassement'}`,
+    contenu: (
+      <>
+      <Jauge part={seuil.encaisse / seuil.seuil} projetee={projete} />
+      <Ligne libelle={<>Encaissé HT, sur <Montant>{eur(seuil.seuil)}</Montant> HT</>}><Montant>{eur(seuil.encaisse)}</Montant></Ligne>
       {/* Passé la franchise, une jauge pleine à « 193 % » ne mesure plus rien
           (audit du 19/12) : la date à laquelle la TVA est due la remplace. */}
       {tvaDue !== null ? <Ligne libelle="TVA">{tvaDue}</Ligne> : franchise !== undefined && (
@@ -450,8 +457,9 @@ function PartiePlafond({ s, ouverte }: { readonly s: ModeleSynthese; readonly ou
           <Jauge part={franchise.encaisse / franchise.seuil} projetee={franchise.projete / franchise.seuil} />
         </>
       )}
-    </Partie>
-  );
+      </>
+    )
+  }];
 }
 
 /*
@@ -460,7 +468,7 @@ function PartiePlafond({ s, ouverte }: { readonly s: ModeleSynthese; readonly ou
  * retard » : la carte d'avant affichait « avant le 31 octobre » en décembre,
  * comme si l'échéance était devant.
  */
-function PartieDeclaration({ s, ouverte }: { readonly s: ModeleSynthese; readonly ouverte: boolean }) {
+function declaration(s: ModeleSynthese): Etat {
   const o = s.prochaineDeclaration;
   const m = o?.montant ?? null;
   const limite = o?.declaration?.limite;
@@ -468,14 +476,15 @@ function PartieDeclaration({ s, ouverte }: { readonly s: ModeleSynthese; readonl
   const date = limite !== undefined && limite.statut !== 'refuse' ? jourEtMois(limite.valeur) : null;
   const etat = s.declarations === null ? null
     : s.declarations.statut === 'a_jour' ? 'à jour' : `${s.declarations.nombre} en retard`;
-  return (
-    <Partie
-      titre="Prochaine déclaration" ouverte={ouverte}
-      montant={m === null || m.statut === 'refuse' ? '—' : <>{m.statut === 'hypothese' && '≈\u202f'}<Montant>{eur(m.valeur)}</Montant></>}
-      sous={o === null ? `Rien à déclarer d’ici fin ${s.annee + 1}`
-        : date === null ? 'date à préciser'
-          : retard ? <span className={st.retard}>en retard depuis le {date}</span> : `avant le ${date}`}
-    >
+  return {
+    id: 'declaration', titre: 'Prochaine déclaration',
+    montant: m === null || m.statut === 'refuse' ? '—' : <>{m.statut === 'hypothese' && '≈\u202f'}<Montant>{eur(m.valeur)}</Montant></>,
+    ...(retard ? { signe: 'souci' as const, alerte: 'en retard' } : {}),
+    sous: o === null ? `Rien à déclarer d’ici fin ${s.annee + 1}`
+      : date === null ? 'date à préciser'
+        : retard ? <span className={st.retard}>en retard depuis le {date}</span> : `avant le ${date}`,
+    contenu: (
+      <>
       {o !== null && <Ligne libelle={o.libelle}>{o.assiette !== undefined && <>sur <Montant>{eur(o.assiette)}</Montant></>}</Ligne>}
       {m !== null && m.statut === 'refuse' && <Motif>{m.motif}</Motif>}
       {limite !== undefined && limite.statut === 'refuse' && <Motif>{limite.motif}</Motif>}
@@ -483,8 +492,9 @@ function PartieDeclaration({ s, ouverte }: { readonly s: ModeleSynthese; readonl
       {/* « À jour » se tait quand un dossier s'abstient : aucune ligne. */}
       {etat !== null && <Ligne libelle="Déclarations">{etat}</Ligne>}
       <a className={st.lien} href="#/obligations">Ouvrir Obligations</a>
-    </Partie>
-  );
+      </>
+    )
+  };
 }
 
 /** Les déclarations dont le jour manque : elles ne sont pas « la prochaine », mais les taire laisserait croire qu'il n'y a rien d'autre. */

@@ -9,8 +9,8 @@ import type { Recette } from '../../state/schema';
 import type { FactureDeLEcran } from '../../state/selecteurs.factures';
 import { eur } from '../format';
 import { nombreDe } from '../pluriel';
-import { Chevron } from './Facturier.rangee';
 import { Montant } from './Montant';
+import { type Signe, UnEtatALaFois } from './UnEtatALaFois';
 import styles from './Facturier.parties.module.css';
 
 const NOMS: Readonly<Record<Partie, string>> = {
@@ -18,8 +18,8 @@ const NOMS: Readonly<Record<Partie, string>> = {
 };
 const COMPTEES: readonly Partie[] = ['souci', 'attente', 'regle'];
 const PARTIES: readonly Partie[] = [...COMPTEES, 'brouillon', 'annulee'];
-const TONS: Readonly<Record<Partie, string | undefined>> = {
-  souci: styles.souci, attente: styles.attente, regle: styles.regle, brouillon: styles.neutre, annulee: styles.neutre
+const SIGNES: Readonly<Record<Partie, Signe>> = {
+  souci: 'souci', attente: 'attente', regle: 'fait', brouillon: 'neutre', annulee: 'neutre'
 };
 const FONDS: Readonly<Partial<Record<Partie, string | undefined>>> = {
   souci: styles.fondSouci, attente: styles.fondAttente, regle: styles.fondRegle
@@ -115,69 +115,43 @@ function SousTitre({ groupe: g, bilan: b }: { readonly groupe: Groupe; readonly 
   );
 }
 
-/** Les parties, pliables. La première qui demande quelque chose est ouverte. */
+/** Les parties, une à la fois. La première qui demande quelque chose s'affiche. */
 export function ListeDesParties(
-  { bilan, filtre, rendre }: {
-    readonly bilan: Bilan<Recette>;
-    readonly filtre: boolean;
-    readonly rendre: (x: FactureDeLEcran) => ReactNode;
-  }
+  { bilan, rendre }: { readonly bilan: Bilan<Recette>; readonly rendre: (x: FactureDeLEcran) => ReactNode }
 ) {
-  const presentes = PARTIES.filter((p) => bilan.groupes[p].factures.length > 0);
-  // Filtrée, la liste est courte et choisie : tout s'ouvre, sauf ce qui est annulé.
-  const ouverteDAbord = (p: Partie): boolean => (filtre ? p !== 'annulee' : p === presentes[0]);
-  const [choix, setChoix] = useState<Readonly<Partial<Record<Partie, boolean>>>>({});
   return (
-    <>
-      {presentes.map((p) => {
-        const ouverte = choix[p] ?? ouverteDAbord(p);
-        return (
-          <PartieDesFactures key={p} groupe={bilan.groupes[p] as Groupe<Recette>} bilan={bilan} ouverte={ouverte}
-            onBascule={() => setChoix((c) => ({ ...c, [p]: !ouverte }))} rendre={rendre} />
-        );
-      })}
-    </>
+    <UnEtatALaFois libelle="Factures par état" etats={PARTIES.filter((p) => bilan.groupes[p].factures.length > 0).map((p) => ({
+      id: p, titre: NOMS[p], signe: SIGNES[p],
+      montant: <><Montant>{eur(bilan.groupes[p].total)}</Montant> <small>HT</small></>,
+      sous: <div className={styles.sousPartie}><SousTitre groupe={bilan.groupes[p]} bilan={bilan} /></div>,
+      contenu: <FacturesDeLaPartie groupe={bilan.groupes[p] as Groupe<Recette>} rendre={rendre} />
+    }))} />
   );
 }
 
-function PartieDesFactures(
-  { groupe: g, bilan, ouverte, onBascule, rendre }: {
-    readonly groupe: Groupe<Recette>; readonly bilan: Bilan<Recette>; readonly ouverte: boolean;
-    readonly onBascule: () => void; readonly rendre: (x: FactureDeLEcran) => ReactNode;
-  }
+function FacturesDeLaPartie(
+  { groupe: g, rendre }: { readonly groupe: Groupe<Recette>; readonly rendre: (x: FactureDeLEcran) => ReactNode }
 ) {
   const [limite, setLimite] = useState(PAR_PAGE);
   const restantes = g.factures.length - limite;
   return (
-    <section className={styles.partie} aria-label={NOMS[g.partie]}>
-      <h3 className={styles.enTetePartie}>
-        <button type="button" className={TONS[g.partie]} aria-expanded={ouverte} onClick={onBascule}>
-          <span className={styles.nomPartie}>{NOMS[g.partie]}</span>
-          <span className={styles.sousPartie}><SousTitre groupe={g} bilan={bilan} /></span>
-          <span className={styles.totalPartie}><Montant>{eur(g.total)}</Montant></span>
-          <Chevron />
+    <>
+      {/* Les mots des colonnes, une fois : chaque valeur porte déjà le sien,
+          qu'un lecteur d'écran lit et que le téléphone affiche. */}
+      <div className={styles.colonnes} aria-hidden="true">
+        <span /><span>Facture</span><span>Émise</span><span>Attendue</span>
+        <span>{g.partie === 'annulee' ? 'Remboursée' : 'Payée'}</span><span>Montant HT</span>
+      </div>
+      <ul className={styles.rangees}>
+        {g.factures.slice(0, limite).map((x) => <Fragment key={x.facture.recette.id}>{rendre(x as FactureDeLEcran)}</Fragment>)}
+      </ul>
+      {restantes > 0 && (
+        <button type="button" className={styles.autre} onClick={() => setLimite((n) => n + PAR_PAGE)}>
+          Voir {nombreDe(Math.min(restantes, PAR_PAGE), 'facture')} de plus
+          {' '}({restantes} restante{restantes > 1 ? 's' : ''})
         </button>
-      </h3>
-      {ouverte && (
-        <>
-          {/* Les mots des colonnes, une fois : chaque valeur porte déjà le sien,
-              qu'un lecteur d'écran lit et que le téléphone affiche. */}
-          <div className={styles.colonnes} aria-hidden="true">
-            <span /><span>Facture</span><span>Émise</span><span>Attendue</span>
-            <span>{g.partie === 'annulee' ? 'Remboursée' : 'Payée'}</span><span>Montant HT</span>
-          </div>
-          <ul className={styles.rangees}>
-            {g.factures.slice(0, limite).map((x) => <Fragment key={x.facture.recette.id}>{rendre(x as FactureDeLEcran)}</Fragment>)}
-          </ul>
-          {restantes > 0 && (
-            <button type="button" className={styles.autre} onClick={() => setLimite((n) => n + PAR_PAGE)}>
-              Voir {nombreDe(Math.min(restantes, PAR_PAGE), 'facture')} de plus
-              {' '}({restantes} restante{restantes > 1 ? 's' : ''})
-            </button>
-          )}
-        </>
       )}
-    </section>
+    </>
   );
 }
 

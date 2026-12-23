@@ -19,7 +19,7 @@ import { useRoute } from '../useRoute';
 import { useTelephone } from '../useTelephone';
 import { Chiffres, Mailles, PiedDeCarte, Repartition, TeteDeCarte } from './Achats.carte';
 import { FormulaireDepense, prefillDepuis } from './Achats.formulaire';
-import { Groupes } from './Achats.groupes';
+import { AutresLignes, Groupes } from './Achats.groupes';
 import styles from './Achats.module.css';
 import carte from './Achats.carte.module.css';
 
@@ -223,19 +223,7 @@ export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois 
         />
         <Chiffres page={page} avecTva={avecTva} />
         <Repartition postes={page.postes} choisi={poste} />
-        <Groupes
-          // Une période ou un filtre de plus : les plis repartent de ce qui presse là.
-          key={`${periode.libelle}|${compte}|${poste}`}
-          page={page}
-          telephone={telephone}
-          comptes={faits.comptes}
-          avecTva={avecTva}
-          sansAnnee={granularite !== 'tout'}
-          mouvementDe={(id) => mouvements.get(id)}
-          onPiece={joindre}
-          onOuvrir={(id) => setPanneau({ type: 'detail', id })}
-          onCorriger={(id) => setPanneau({ type: 'edition', id })}
-        />
+        <AutresLignes nombre={page.autresLignes} />
         {rienAMontrer && (faits.depenses.length === 0
           ? <Vide message="Aucun achat noté. Commence par le dernier : une photo du ticket suffit." />
           : <p className={carte.note}>{compte === TOUS_LES_COMPTES && poste === TOUS_LES_POSTES
@@ -244,6 +232,20 @@ export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois 
           <Suspense fallback={null}><RappelArchive stockage={stockage} /></Suspense>
         </PiedDeCarte>
       </section>
+
+      <Groupes
+        // Une période ou un filtre de plus : la liste repart de ce qui presse là.
+        key={`${periode.libelle}|${compte}|${poste}`}
+        page={page}
+        telephone={telephone}
+        comptes={faits.comptes}
+        avecTva={avecTva}
+        sansAnnee={granularite !== 'tout'}
+        mouvementDe={(id) => mouvements.get(id)}
+        onPiece={joindre}
+        onOuvrir={(id) => setPanneau({ type: 'detail', id })}
+        onCorriger={(id) => setPanneau({ type: 'edition', id })}
+      />
 
       {/* Le poids des frais, sur l'exercice et non sur la période choisie : un
           ordinateur acheté en juin ferait 80 % du mois. Chargé à part : il

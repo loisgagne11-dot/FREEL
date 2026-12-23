@@ -3,6 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReactElement } from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { texteDeLEtat } from '../../test/unEtat';
 import { chargerJeu } from '../../test/jeu-d-essai';
 import { CLE_STOCKAGE, faitsVides } from '../../state/schema';
 import { motifRefusExterieur } from '../../state/schema.exterieur';
@@ -193,9 +194,11 @@ describe('avant d’envoyer, pour toi', () => {
   it('nomme ce qu’il faut régler, ce qu’il faut savoir expliquer, et le calendrier', async () => {
     await monter(<Emprunter partie="emprunter" />);
     const t = ecran();
-    expect(t).toMatch(/À régler 1 URSSAF, T3 2026 En retard depuis le 31 octobre, 4 598 € Régler dans Obligations/u);
-    expect(t).toMatch(/À savoir expliquer 3 Moins de deux exercices complets Deux ans le 1ᵉʳ avril 2027 Presque un seul client/u);
-    expect(t).toMatch(/Avis d’imposition sur 2026, première année entière en 2027/u);
+    // L'essentiel d'abord : les quatre sujets et leur nombre, puis le premier, ouvert.
+    expect(t).toMatch(/À régler 1 À savoir expliquer 3 C’est bon 3 Calendrier/u);
+    expect(t).toMatch(/URSSAF, T3 2026 En retard depuis le 31 octobre, 4 598 € Régler dans Obligations/u);
+    expect(texteDeLEtat('À savoir expliquer')).toMatch(/3 Moins de deux exercices complets ?Deux ans le 1ᵉʳ avril 2027 ?Presque un seul client/u);
+    expect(texteDeLEtat('Calendrier')).toMatch(/Avis d’imposition sur 2026, première année entière ?en 2027/u);
     expect(screen.getByRole('tab', { name: 'Synthèse 1' })).toBeTruthy();
   });
 

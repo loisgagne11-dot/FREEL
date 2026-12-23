@@ -2401,6 +2401,21 @@ Planche `missions.html`, comparée en image, bureau et 390 px.
 | Missions, 390 px | Deux nombres, la liste, la fiche au toucher ; « Liste / 12 mois » et « + » près du titre | — |
 | Formulaire de mission | « Chez lui / Chez un autre client », un bloc repliable par client final, ses périodes, ses coordonnées | Les périodes finies se rangent sous « N périodes passées » : elles repoussaient sous l'écran celle qu'on vient changer |
 
+## 23/12 — Lot 109, un état à la fois
+
+Planche `listes-groupees.html`, proposition 2, comparée en image, bureau et
+390 px, quatre thèmes.
+
+| Écran | Livré | Écart |
+|---|---|---|
+| Factures | Un souci, tu attends le paiement, c'est réglé, brouillons, annulées ; la liste sort de la carte des chiffres | — |
+| Comptes rendus | À envoyer, tu attends la validation, validés, en cours, à venir ; la liste suit le document qu'on marque envoyé | — |
+| Achats | Il manque la pièce, pas encore notés, c'est en ordre, et les états plus rares | — |
+| Trésorerie, la page et la fenêtre du relevé | À toi de dire, c'est rapproché | Sur la page, la liste n'a pas de second cadre : la carte la cadre déjà. « Tout le relevé » reste sous les deux états |
+| Synthèse, « Ton activité » | Les sujets du détail en boutons, sans signe sauf un retard ou un dépassement ; au bureau, dans la colonne de droite | La planche ne la dessinait qu'en proposition 1 |
+| Synthèse, « Emprunter » | « Avant d'envoyer » partout ; Projet et Situation au téléphone | « Mois par mois », seul pli de son onglet, reste un pli |
+| Trésorerie au bureau, 1 280 px | Corrigé au passage : « URSSAF » passait sous son pourcentage à côté de l'anneau | — |
+
 ## 23/12 — Lot 108, à qui va le compte rendu
 
 Planche `clients-et-comptes-rendus.html`, comparée en image, bureau et 390 px.

@@ -24,32 +24,39 @@
 .annee button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--muted); font: inherit; font-size: 21px; cursor: pointer; }
 .annee button:hover { color: var(--text); background: var(--tint-2); }
 
-.groupe, .partie { border-top: 1px solid var(--line); }
-.groupe summary, .partie summary {
+.partie { border-top: 1px solid var(--line); }
+.partie summary {
   display: grid; grid-template-columns: minmax(0, 1fr) auto 14px; gap: 10px; align-items: center;
   min-height: 44px; padding: 14px 0; list-style: none; cursor: pointer;
 }
 /* Le chevron de l'application se met à gauche ; ici le montant est à droite,
    et le chevron avec lui. */
-.groupe summary::before, .partie summary::before { content: none; }
-.groupe summary::after, .partie summary::after {
+.partie summary::before { content: none; }
+.partie summary::after {
   content: ''; width: 9px; height: 9px; margin-top: -4px; justify-self: center;
   border: solid var(--muted-2); border-width: 0 2px 2px 0; transform: rotate(45deg);
 }
-.groupe[open] summary::after, .partie[open] summary::after { margin-top: 4px; transform: rotate(-135deg); }
-.groupe b, .groupe strong, .partie b, .partie summary strong { font-size: 16px; font-weight: 650; }
-.groupe strong { font-size: 14.5px; }
-.groupe strong, .partie summary strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
-.groupe small, .partie small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
-.sousMois { margin: 6px 12px 0; font-size: 13px; font-weight: 600; color: var(--muted); }
-.autre { margin-top: 6px; }
-.groupe ul { margin: 0; padding: 0 0 8px; list-style: none; }
+.partie[open] summary::after { margin-top: 4px; transform: rotate(-135deg); }
+.partie b, .partie summary strong { font-size: 16px; font-weight: 650; }
+.partie summary strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.partie small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
+
+/* Les lignes d'un état : un filet entre deux, un chevron à droite, la ligne
+   du document affiché en aplat. */
+.cote { min-width: 0; color: var(--text); }
+.cote p { margin: 0; }
+.cote .vide { padding: 0 0 12px; }
+.sousMois { margin: 0; padding: 12px 0 8px; border-top: 1px solid var(--line-2); font-size: 13.5px; font-weight: 650; }
+.cote ul { margin: 0 -10px; padding: 0; list-style: none; }
+.cote li { border-top: 1px solid var(--line-2); }
 .mois {
-  display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 11px 12px;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto 10px; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 11px 10px;
   border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; font-size: 14.5px; text-align: left; cursor: pointer;
 }
+.mois::after { content: ''; width: 8px; height: 8px; border: solid var(--muted); border-width: 2px 2px 0 0; transform: rotate(45deg); }
 .mois:hover { background: var(--tint-2); }
 .mois b { font-size: 14.5px; font-weight: 600; }
+.mois small { display: block; font-size: 13px; color: var(--muted); }
 .mois > :last-child { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .mois[aria-current='true'] { background: var(--k1); color: var(--k1t); }
 .mois[aria-current='true'] small { color: inherit; }
@@ -94,7 +101,7 @@
 .semaine textarea::placeholder { color: var(--muted); }
 .semaine strong { font-size: 14.5px; font-weight: 650; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
-.carte button:focus-visible, .groupe summary:focus-visible, .partie summary:focus-visible, .semaine textarea:focus-visible {
+.carte button:focus-visible, .annee button:focus-visible, .lien:focus-visible, .mois:focus-visible, .partie summary:focus-visible, .semaine textarea:focus-visible {
   outline: 2px solid var(--green); outline-offset: 2px;
 }
 

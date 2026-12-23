@@ -36,11 +36,11 @@ describe('la catégorie d’une dépense', () => {
     useFaits.setState({ faits: { ...base, entreprise: { ...base.entreprise, tvaDepuis: mois('2026-01') },
       depenses: [depense({ categorie: 'Déplacement', justificatifId: 'p', tauxTva: ratio(0.1) })] } });
     rendre();
-    expect(screen.getByRole('region', { name: /À vérifier/ })).toBeTruthy();
+    expect(screen.getByRole('tabpanel', { name: 'À vérifier' })).toBeTruthy();
     await userEvent.setup().click(screen.getByRole('button', { name: 'Oui, un billet' }));
     expect(useFaits.getState().faits.depenses[0]?.categorie).toBe('Billet de transport');
     expect(screen.queryByRole('button', { name: 'Oui, un billet' })).toBeNull();
-    expect(screen.getByRole('region', { name: /C’est en ordre/ })).toBeTruthy();
+    expect(screen.getByRole('tabpanel', { name: 'C’est en ordre' })).toBeTruthy();
   });
 
   it('une dépense sans catégorie ne reçoit pas « Autre »', () => {

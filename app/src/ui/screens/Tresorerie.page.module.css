@@ -209,7 +209,7 @@ button.repere:hover { background: var(--tint-2); }
   .repere .pas { margin-top: 8px; }
 }
 @media (min-width: 1100px) {
-  .deux { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 44px; }
+  .deux { display: grid; grid-template-columns: minmax(390px, 4fr) minmax(0, 7fr); gap: 32px; }
   .grapheEtDetail { grid-template-columns: minmax(0, 23fr) minmax(0, 16fr); gap: 36px; }
   /* La carte garde sa hauteur quand on passe d'un mois à l'autre sur le graphe. */
   .detail { min-height: 476px; }

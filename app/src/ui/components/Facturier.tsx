@@ -369,11 +369,6 @@ export function Facturier(
                   </Info>
                 )} />
               )}
-              <ListeDesParties key={`${filtre.client ?? ''}·${filtre.mission ?? ''}`} bilan={bilan} filtre={filtree}
-                rendre={(x) => (
-                  <RangeeFacture x={x} missions={etat.missions} gestes={gestesDe(x)} parMission={externe} liee={numeroLie(x.facture.recette)}
-                    avecAnnee={periode.du === null || x.mois?.slice(0, 4) !== periode.du.slice(0, 4)} />
-                )} />
             </>
           )}
 
@@ -389,6 +384,16 @@ export function Facturier(
           </p>
         )}
       </section>
+
+      {!vide && (
+        <div className={dessin.liste}>
+          <ListeDesParties key={`${filtre.client ?? ''}·${filtre.mission ?? ''}`} bilan={bilan}
+            rendre={(x) => (
+              <RangeeFacture x={x} missions={etat.missions} gestes={gestesDe(x)} parMission={externe} liee={numeroLie(x.facture.recette)}
+                avecAnnee={periode.du === null || x.mois?.slice(0, 4) !== periode.du.slice(0, 4)} />
+            )} />
+        </div>
+      )}
 
       <Volet
         ouvert={aEncaisser !== null}
