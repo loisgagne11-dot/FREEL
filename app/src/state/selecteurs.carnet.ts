@@ -20,14 +20,15 @@
 import {
   type CarnetSigne, type EtatDeMission, type FinAnnoncee, type FinDeVisibilite,
   carnetSigne, courtJusquA, echeanceEnCours, estSignee, etatDeLaMission, finAnnoncee,
-  finDeVisibilite, joursSignesDesMois, resteAProduire, travailAcheve
+  finDeVisibilite, joursSignesDesMois, resteAProduire, travailAcheve, valeurDuReste
 } from '../domain/calculs/carnetDeCommandes';
 import { decalerMois } from '../domain/calculs/periode';
 import { previsionDuMois } from '../domain/calculs/prevision';
 import { type DateISO, type Euros, type Mois, type Resolution, euros, moisDe } from '../domain/types';
-import type { Faits, Mission } from './schema';
+import type { ClientOperationnel, Faits, Mission } from './schema';
 import { dateDuJour } from './selecteurs';
 import { type MoisEnChiffres, lignesDeMission, moisEnChiffres } from './selecteurs.activite';
+import { rattacherFactures } from '../domain/calculs/rattachementFactures';
 import { planningsDuMois } from './selecteurs.prevision';
 
 /** Une mission, et tout ce que la liste en dit. */
@@ -48,7 +49,17 @@ export interface LigneDuCarnet {
   readonly missionsQuiPartagent: number;
   readonly aFacturer: Euros;
   readonly etat: EtatDeMission;
+  /** Ce que vaut `reste`, comme le total du carnet le compte ; `null` quand le reste ne se dit pas. */
+  readonly valeurDuReste: Euros | null;
+  /** Le dernier jour posé au planning, passé ou à venir : au-delà, la mission est ouverte et vide. */
+  readonly dernierJour: DateISO | null;
+  /** Les suites de mois où elle a des jours : du premier au dernier jour posé de chacune. */
+  readonly suites: readonly SuiteDeJours[];
+  /** Ce qui l'attend au planning chez chaque client final, dans l'ordre de `mission.entites`. */
+  readonly parClient: readonly { readonly entite: ClientOperationnel; readonly jours: number; readonly valeur: Euros }[];
 }
+
+export interface SuiteDeJours { readonly du: DateISO; readonly au: DateISO }
 
 export interface OccupationDuMois {
   readonly mois: Mois;
@@ -67,6 +78,10 @@ export interface EtatDuCarnet {
   /** Les jours signés de chacun : `null` (« — ») au-delà de tout contrat. */
   readonly joursSignes: readonly (number | null)[];
   readonly occupation: OccupationDuMois;
+  /** Le dernier jour posé d'une mission signée, aujourd'hui ou plus tard ; `null` quand plus rien ne l'est. */
+  readonly dernierJour: DateISO | null;
+  /** Ce qu'ont facturé les missions closes : une facture partagée entre deux n'y compte qu'une fois. */
+  readonly factureDesCloses: Euros;
 }
 
 /** Le nom d'une mission dans une liste — comme l'ancienne, le client à défaut. */
@@ -82,6 +97,29 @@ interface JoursDeMission {
   aVenir: number;
   valeurAVenir: number;
   readonly parMois: Map<Mois, number>;
+  /** Le premier et le dernier jour posé de chaque mois qui en a. */
+  readonly bornes: Map<Mois, SuiteDeJours>;
+  readonly parClient: Map<string, { jours: number; valeur: number }>;
+}
+
+const aucunJour = (): JoursDeMission => ({
+  faits: 0, valeurFaite: 0, aVenir: 0, valeurAVenir: 0, parMois: new Map(), bornes: new Map(), parClient: new Map()
+});
+
+/**
+ * Les suites de mois sans trou. Une barre d'un seul tenant, du premier au
+ * dernier jour, dirait « rempli » d'une mission suspendue tout un trimestre.
+ */
+function suitesDe(bornes: ReadonlyMap<Mois, SuiteDeJours>): readonly SuiteDeJours[] {
+  const suites: { du: DateISO; au: DateISO }[] = [];
+  let attendu: Mois | null = null;
+  for (const [mois, b] of [...bornes].sort(([a], [c]) => a.localeCompare(c))) {
+    const enCours = suites.at(-1);
+    if (enCours !== undefined && mois === attendu) enCours.au = b.au;
+    else suites.push({ ...b });
+    attendu = decalerMois(mois, 1);
+  }
+  return suites;
 }
 
 /** Le premier mois où une mission signée ou terminée a quelque chose au planning. */
@@ -121,8 +159,7 @@ function joursDesMissions(
 
   for (let m = debut; m <= horizon; m = decalerMois(m, 1)) {
     for (const { mission, entite, planning } of planningsDuMois(faits, m)) {
-      const acc = parMission.get(mission.id)
-        ?? { faits: 0, valeurFaite: 0, aVenir: 0, valeurAVenir: 0, parMois: new Map<Mois, number>() };
+      const acc = parMission.get(mission.id) ?? aucunJour();
       parMission.set(mission.id, acc);
       const echeance = echeances.get(mission.id) ?? null;
       const passes = planning.filter((j) => j.date <= aujourdhui);
@@ -130,25 +167,48 @@ function joursDesMissions(
       acc.valeurFaite += previsionDuMois(m, passes, entite.rythmes, mission.tjm).montantRetenu;
       const aVenir = planning
         .filter((j) => j.date > aujourdhui && (echeance === null ? m <= dansDouzeMois : j.date <= echeance));
-      acc.aVenir += aVenir.reduce((s, j) => s + j.retenu, 0);
-      acc.valeurAVenir += previsionDuMois(m, aVenir, entite.rythmes, mission.tjm).montantRetenu;
+      const jours = aVenir.reduce((s, j) => s + j.retenu, 0);
+      const valeur = previsionDuMois(m, aVenir, entite.rythmes, mission.tjm).montantRetenu;
+      acc.aVenir += jours;
+      acc.valeurAVenir += valeur;
+      const chez = acc.parClient.get(entite.id);
+      acc.parClient.set(entite.id, { jours: (chez?.jours ?? 0) + jours, valeur: (chez?.valeur ?? 0) + valeur });
+      /* Après l'échéance, un rythme resté trop long n'est plus couvert par rien :
+         « planifié jusqu'au » dirait un mois que personne n'a signé. */
+      const poses = planning.filter((j) => j.retenu > 0
+        && (echeance === null || (mission.reconduction?.dureeMois ?? 0) >= 1 || j.date <= echeance));
+      const premier = poses[0];
+      const dernier = poses.at(-1);
+      if (premier !== undefined && dernier !== undefined) {
+        const deja = acc.bornes.get(m);
+        acc.bornes.set(m, {
+          du: deja !== undefined && deja.du < premier.date ? deja.du : premier.date,
+          au: deja !== undefined && deja.au > dernier.date ? deja.au : dernier.date
+        });
+      }
       acc.parMois.set(m, (acc.parMois.get(m) ?? 0) + planning.reduce((s, j) => s + j.retenu, 0));
     }
   }
   return parMission;
 }
 
-/** L'horizon du calcul : douze mois, ou la plus lointaine échéance signée. */
+/**
+ * L'horizon du calcul : douze mois, la plus lointaine échéance signée, ou la fin
+ * du dernier rythme déclaré. Sans lui, un planning posé sur deux ans se dirait
+ * « planifié » jusqu'au bout des douze mois, et pas un jour plus loin.
+ */
 function horizonDu(faits: Faits, aujourdhui: DateISO): Mois {
   const courant = moisDe(aujourdhui);
   let horizon = decalerMois(courant, 11);
   const plafond = decalerMois(courant, HORIZON_MAX_MOIS);
   for (const m of faits.missions) {
     if (!estSignee(m)) continue;
-    const e = echeanceEnCours(m, aujourdhui);
-    if (e === null) continue;
-    const mois = moisDe(e);
-    if (mois > horizon) horizon = mois > plafond ? plafond : mois;
+    const bouts = [echeanceEnCours(m, aujourdhui), ...m.entites.flatMap((e) => e.rythmes.map((r) => r.au))];
+    for (const e of bouts) {
+      if (e === null) continue;
+      const mois = moisDe(e);
+      if (mois > horizon) horizon = mois > plafond ? plafond : mois;
+    }
   }
   return horizon;
 }
@@ -177,12 +237,14 @@ export function etatDuCarnet(faits: Faits, maintenant: Date = new Date()): EtatD
     const aFacturer = signee && travailAcheve(mission, joursFaits ?? 0, aujourdhui)
       ? euros(Math.max(0, (j?.valeurFaite ?? 0) - facture))
       : euros(0);
+    const reste = signee ? resteAProduire(mission, j?.faits ?? 0, j?.aVenir ?? 0, aujourdhui) : null;
+    const suites = suitesDe(j?.bornes ?? new Map());
     return {
       mission,
       nom: nomDeMission(mission),
       joursFaits,
       joursCommandes: mission.joursCommandes ?? null,
-      reste: signee ? resteAProduire(mission, j?.faits ?? 0, j?.aVenir ?? 0, aujourdhui) : null,
+      reste,
       echeance: echeanceEnCours(mission, aujourdhui),
       finAnnoncee: finAnnoncee(mission, aujourdhui),
       facture,
@@ -190,7 +252,15 @@ export function etatDuCarnet(faits: Faits, maintenant: Date = new Date()): EtatD
       resteARentrer,
       missionsQuiPartagent: produit?.missionsQuiPartagent ?? 1,
       aFacturer,
-      etat: etatDeLaMission(mission, { aujourdhui, aFacturer, facture, resteARentrer })
+      etat: etatDeLaMission(mission, { aujourdhui, aFacturer, facture, resteARentrer }),
+      valeurDuReste: reste?.statut !== 'publie' ? null : euros(valeurDuReste(
+        { tjm: mission.tjm, auPlanning: { jours: j?.aVenir ?? 0, valeur: j?.valeurAVenir ?? 0 } }, reste.valeur)),
+      dernierJour: suites.at(-1)?.au ?? null,
+      suites,
+      parClient: mission.entites.map((entite) => {
+        const chez = j?.parClient.get(entite.id);
+        return { entite, jours: chez?.jours ?? 0, valeur: euros(chez?.valeur ?? 0) };
+      })
     };
   });
 
@@ -207,9 +277,19 @@ export function etatDuCarnet(faits: Faits, maintenant: Date = new Date()): EtatD
   const tendance = Array.from({ length: 12 }, (_, i) =>
     moisEnChiffres(faits, decalerMois(courant, i - 11)).occupation);
 
+  const closes = new Set(faits.missions
+    .filter((m) => m.statut === 'terminee' || m.statut === 'perdue').map((m) => m.id));
+  const rattachees = rattacherFactures(faits.missions, faits.recettes);
+
   return {
     aujourdhui,
     lignes,
+    dernierJour: lignes
+      .flatMap((l) => (l.mission.statut === 'active' && l.dernierJour !== null && l.dernierJour >= aujourdhui ? [l.dernierJour] : []))
+      .sort().at(-1) ?? null,
+    factureDesCloses: euros(faits.recettes
+      .filter((r) => rattachees.get(r.id)?.some((id) => closes.has(id)) === true)
+      .reduce<number>((s, r) => s + r.montant, 0)),
     carnet: carnetSigne(lignes.flatMap((l) => (l.reste === null ? [] : [{
       statut: l.mission.statut, nom: l.nom, tjm: l.mission.tjm, reste: l.reste,
       auPlanning: { jours: jours.get(l.mission.id)?.aVenir ?? 0, valeur: jours.get(l.mission.id)?.valeurAVenir ?? 0 }
@@ -219,4 +299,31 @@ export function etatDuCarnet(faits: Faits, maintenant: Date = new Date()): EtatD
     joursSignes: joursSignesDesMois(mois, signesParMois, courtJusquA(faits.missions, aujourdhui)),
     occupation: { mois: courant, chiffres: moisEnChiffres(faits, courant), tendance }
   };
+}
+
+/** Un mois de la carte « Douze mois » : ses jours, et la part des jours ouvrés, congés retirés. */
+export interface MoisDuCarnet {
+  readonly mois: Mois;
+  /** `null` (« — ») au-delà de tout contrat. */
+  readonly jours: number | null;
+  readonly occupation: number | null;
+  /** Aucun planning ce mois-là : les jours sont déduits des factures, et se disent « environ ». */
+  readonly estime: boolean;
+}
+
+/** Douze mois de suite à partir de `premier`, comme `moisEnChiffres` les compte pour le Planning. */
+export function douzeMois(faits: Faits, premier: Mois, aujourdhui: DateISO): readonly MoisDuCarnet[] {
+  const jusqua = courtJusquA(faits.missions, aujourdhui);
+  const courant = moisDe(aujourdhui);
+  return Array.from({ length: 12 }, (_, i): MoisDuCarnet => {
+    const mois = decalerMois(premier, i);
+    const c = moisEnChiffres(faits, mois);
+    const rien = mois > courant && c.joursTravailles === 0 && jusqua !== 'toujours' && (jusqua === null || mois > jusqua);
+    return {
+      mois,
+      jours: rien ? null : c.joursTravailles,
+      occupation: rien ? null : c.occupation,
+      estime: c.source !== 'planning' && c.joursTravailles > 0
+    };
+  });
 }

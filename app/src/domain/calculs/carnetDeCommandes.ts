@@ -95,7 +95,7 @@ export interface ResteDeMission {
  * hausse déjà signée. Un volume qui dépasse le planning se compte, pour ce qui
  * n'est pas encore posé, au tarif de la commande.
  */
-function valeurDuReste(m: ResteDeMission, jours: number): number {
+export function valeurDuReste(m: Pick<ResteDeMission, 'tjm' | 'auPlanning'>, jours: number): number {
   const p = m.auPlanning;
   if (p === undefined || p.jours <= 0) return jours * m.tjm;
   return jours <= p.jours ? (p.valeur * jours) / p.jours : p.valeur + (jours - p.jours) * m.tjm;

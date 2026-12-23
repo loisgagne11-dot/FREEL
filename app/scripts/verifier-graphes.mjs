@@ -32,7 +32,7 @@ const ECRANS = [
   ['#/activite/analyse', 'analyse', 'h2:has-text("Il te reste")'],
   ['#/activite/analyse/versements', 'analyse-versements', 'h2:has-text("Ce qui entre et ce qui sort")'],
   ['#/activite/analyse/journees', 'analyse-journees', 'h2:has-text("en k€")'],
-  ['#/activite/missions', 'missions', 'h2:has-text("Toutes les missions")'],
+  ['#/activite/missions', 'missions', '[aria-label="Tes missions"] [data-mission]'],
   // Le téléphone n'en montre qu'une vue à la fois (lot 101) : l'anneau, puis les barres.
   ['#/tresorerie', 'tresorerie', 'h2:has-text("Sur ton compte")'],
   ['#/tresorerie', 'tresorerie-par-mois', 'h2:has-text("Mois par mois")', 'Par mois'],

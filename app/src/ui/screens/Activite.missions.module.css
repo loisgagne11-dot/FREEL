@@ -1,318 +1,208 @@
-/* Activité › Missions — mesures de docs/design/direction/calme.css
-   (`e-card`, `e-h`, `e-grid3`, `e-legend`, `e-alerte`, `e-filtres`, `e-t`,
-   `e-who`, `e-av`, `e-av2`, `e-chip`), maquette `activite.html`. */
+/* L'onglet Missions. Mesures de la planche `docs/design/direction/missions.html`
+   (23/12). Mobile d'abord ; les barres sont en pourcentage, rien ne se mesure. */
 
-.onglet { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
-
-.tuiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; min-width: 0; }
+.onglet { display: grid; gap: 12px; min-width: 0; color: var(--text); font-size: 14.5px; }
+.deux { display: grid; gap: 18px; min-width: 0; align-items: start; }
 
 .carte {
-  min-width: 0;
-  padding: 22px 24px;
-  background: linear-gradient(180deg, var(--card-a), var(--card-b));
-  border: 1px solid var(--line);
-  border-radius: var(--r);
-  box-shadow: var(--sh-2);
+  min-width: 0; padding: 18px 16px; border: 1px solid var(--line); border-radius: var(--r);
+  background: linear-gradient(180deg, var(--card-a), var(--card-b)); box-shadow: var(--sh-2); color: var(--text);
 }
+.carte p, .carte dl, .carte dd, .carte h2, .carte h3, .carte ul { margin: 0; }
+.carte ul { padding: 0; list-style: none; }
+.carte small { color: var(--muted); font-size: 13px; font-weight: 400; }
+.carte button:focus-visible, .carte a:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 
-.entete {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-  min-height: 40px;
-  margin-bottom: 12px;
+.carte .souci { color: var(--red); }
+.carte .attente { color: var(--chip-warn); }
+.carte .bien { color: var(--chip-ok); }
+.carte .neutre, .note { color: var(--muted); }
+.note { font-size: 13.5px; line-height: 1.45; }
+
+/* Les teintes des missions : celles des clients, et l'ambre. */
+.k1 { --t: var(--green); }
+.k2 { --t: var(--c-urssaf); }
+.k3 { --t: var(--k2t); }
+.k4 { --t: var(--k3t); }
+
+.point { display: inline-block; flex: none; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; background: var(--t); }
+.chevron { width: 16px; height: 16px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ── Les nombres de tête ── */
+
+.bandeau { display: grid; grid-template-columns: 1fr 1fr; margin: 0; }
+.bandeau > div { min-width: 0; padding-right: 8px; }
+.bandeau > div + div { padding-left: 14px; border-left: 1px solid var(--line); }
+.bandeau dt, .bandeau dd { color: var(--muted); font-size: 13.5px; line-height: 1.4; }
+.bandeau dt + dd {
+  margin: 3px 0 2px; color: var(--text); font-size: 22px; font-weight: 650; line-height: 1.25;
+  letter-spacing: -.015em; font-variant-numeric: tabular-nums;
 }
+.bandeau em, .reste em { color: var(--muted); font-size: 14px; font-style: normal; font-weight: 500; letter-spacing: 0; }
 
-.titreCarte {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin: 0;
-  font-size: 16.5px;
-  font-weight: 650;
-  letter-spacing: -0.01em;
-  color: var(--text);
+/* ── La période ── */
+
+.entete { display: flex; align-items: center; justify-content: space-between; margin: -8px 0 6px; }
+.entete h2 { font-size: 17px; font-weight: 650; }
+.pas { display: flex; align-items: center; justify-content: space-between; margin: -8px -12px 4px; font-size: 14px; font-weight: 600; }
+.entete .pas { margin: 0 -12px 0 0; }
+.pas button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--muted); font: inherit; font-size: 20px; cursor: pointer; }
+.pas button:hover:not(:disabled) { background: var(--tint-2); color: var(--text); }
+.pas button:disabled { opacity: .35; cursor: default; }
+
+/* ── Les lignes ── */
+
+.groupe { display: flex; align-items: baseline; justify-content: space-between; padding: 14px 0 6px; font-size: 13.5px; font-weight: 650; }
+.carte > .groupe:first-child { padding-top: 0; }
+
+.ligne {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto 14px; column-gap: 10px; align-items: center;
+  width: 100%; min-height: 62px; padding: 11px 0; border: 0; border-top: 1px solid var(--line);
+  background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
 }
+.nom { display: flex; align-items: baseline; min-width: 0; }
+.nom > span { min-width: 0; }
+.nom b { display: block; font-weight: 650; line-height: 1.25; overflow-wrap: anywhere; }
+.nom small { display: block; margin-top: 3px; font-weight: 600; }
+.valeur { font-weight: 650; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.valeur small { display: block; }
+.dates { color: var(--muted); font-size: 13.5px; }
 
-.vide { margin: 0; font-size: 13.5px; color: var(--muted); }
-
-.bouton {
-  display: inline-flex;
-  align-items: center;
-  min-height: 46px;
-  padding: 0 22px;
-  border-radius: 999px;
-  border: 1px solid var(--line-2);
-  background: var(--card-a);
-  color: var(--text);
-  font: inherit;
-  font-size: 14.5px;
-  font-weight: 600;
-  cursor: pointer;
+.pli {
+  display: grid; grid-template-columns: 1fr auto 16px; gap: 12px; align-items: center; width: 100%; min-height: 56px;
+  margin-top: 14px; padding: 12px 0 0; border: 0; border-top: 1px solid var(--line);
+  background: none; color: inherit; font: inherit; font-weight: 650; text-align: left; cursor: pointer;
 }
-.bouton:hover { border-color: var(--green); }
-.bouton:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.pli + ul { margin-top: 10px; }
 
-/* ── La légende et la frise ─────────────────────────────────────────── */
+/* ── Les barres ── */
 
-.legende { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin: 0; font-size: 13px; color: var(--muted); }
-.legende span { display: inline-flex; align-items: center; gap: 7px; }
-
-.cadreFrise { min-width: 0; }
-.frise { display: block; max-width: 100%; height: auto; overflow: visible; }
-.bande { fill: var(--tint-2); }
-.mois { font-family: var(--mono); fill: var(--muted-2); text-anchor: middle; }
-.moisCourant { fill: var(--text); font-weight: 600; }
-.colonne { stroke: var(--line); stroke-width: 1; }
-.nomRangee { font-weight: 600; fill: var(--text); }
-.lisere { paint-order: stroke; stroke: var(--card-a); stroke-width: 5px; stroke-linejoin: round; }
-.sousRangee { fill: var(--muted); }
-.barre { fill: var(--k1t); }
-.barre.k1 { fill: var(--k1t); }
-.barre.k2 { fill: var(--k2t); }
-.barre.k3 { fill: var(--k3t); }
-.barre.k0 { fill: var(--muted-2); }
-.barreProspect { fill: none; stroke: var(--muted-2); stroke-width: 1.5; stroke-dasharray: 3 4; }
-.bout { fill: var(--card-a); }
-.aujourdhui { stroke: var(--text); stroke-width: 1.5; }
-.filetBas { stroke: var(--line-2); stroke-width: 1; }
-.libelleSignes { fill: var(--muted); }
-.valeur { font-family: var(--mono); fill: var(--muted-2); text-anchor: middle; }
-.valeurForte { fill: var(--text); font-weight: 600; }
-
-.alerte {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 12px;
-  margin: 14px 0 0;
-  padding: 12px 16px;
-  border-radius: 14px;
-  background: var(--amber-soft);
-  color: var(--chip-warn);
-  font-size: 14px;
+.piste { position: relative; display: block; height: 16px; }
+.piste i, .legende i { border-radius: 5px; }
+.piste i { position: absolute; top: 0; height: 100%; }
+.plein { background: var(--t); }
+.ouvert {
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--t) 42%, transparent) 0 3px, transparent 3px 7px);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--t) 45%, transparent);
 }
-.alerte strong { font-weight: 600; }
-.alerte span { color: var(--text); }
+/* Le plein recouvre le hachuré : sans ce fond, les hachures transparaîtraient. */
+.prospect { border: 1.5px dashed var(--muted-2); }
+.trait { position: absolute; top: -6px; bottom: -6px; width: 1.5px; background: var(--text); }
+.haute { height: 20px; }
+.haute i { overflow: hidden; }
+.haute em { display: block; padding-left: 8px; color: var(--card-a); font-size: 12px; font-style: normal; font-weight: 650; line-height: 20px; white-space: nowrap; }
+.haute i:first-child em { padding-left: 14px; }
 
-/* ── Les filtres ─────────────────────────────────────────────────────── */
+.axe, .charge { display: grid; grid-template-columns: repeat(12, 1fr); text-align: center; font-variant-numeric: tabular-nums; }
+.axe { color: var(--muted); font-size: 12.5px; }
+.carte .axe small { display: block; height: 15px; color: var(--text); font-size: 12px; font-weight: 600; line-height: 1; }
+.courant { color: var(--text); font-weight: 700; }
+.charge { font-size: 12px; }
+.charge i { position: relative; display: block; width: 20px; height: 64px; margin: 0 auto 5px; overflow: hidden; border-radius: 5px; background: var(--tint-3); }
+.charge u { position: absolute; right: 0; bottom: 0; left: 0; background: var(--green); }
+.charge b { display: block; font-weight: 650; letter-spacing: -.03em; }
+.carte .charge small { display: block; font-size: 12px; }
 
-.filtres { display: flex; flex-wrap: wrap; gap: 8px; }
-.filtre {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 40px;
-  padding: 0 14px;
-  border-radius: 999px;
-  border: 1px solid var(--line-2);
-  background: none;
-  color: var(--muted);
-  font: inherit;
-  font-size: 13.5px;
-  font-weight: 600;
-  cursor: pointer;
+.legende { display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--muted); font-size: 12.5px; }
+.carte .legende { margin-top: 14px; }
+.legende i { display: inline-block; width: 22px; height: 10px; margin-right: 6px; border-radius: 3px; vertical-align: -1px; }
+
+.titreCharge { font-weight: 650; }
+.carte .titreCharge { margin-bottom: 12px; }
+.titreCharge small, .pied small { display: block; margin-top: 2px; }
+.empilee { padding: 11px 0; border-top: 1px solid var(--line); }
+.axe + .liste { margin-top: 12px; }
+.empilee > b { display: block; margin-bottom: 9px; font-size: 14px; font-weight: 650; }
+.carte .empilee p { margin: 9px 0 6px; font-size: 13px; }
+
+/* ── La fiche ── */
+
+.fiche h2 { font-size: 19px; font-weight: 650; line-height: 1.25; letter-spacing: -.01em; overflow-wrap: anywhere; outline: none; }
+.fiche header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.fiche header > div { min-width: 0; }
+.fiche header p { color: var(--muted); font-size: 13.5px; line-height: 1.45; }
+.fiche header h2 + p { margin-top: 4px; }
+.retour { display: flex; justify-content: space-between; margin: -10px 0 6px; }
+.lien { min-height: 44px; padding: 0; border: 0; background: none; color: var(--green); font: inherit; font-weight: 600; cursor: pointer; }
+.lien:hover { text-decoration: underline; }
+
+.bouton, .petit {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px;
+  border: 1px solid var(--line-2); border-radius: 14px; background: var(--card-a); color: var(--text);
+  font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; cursor: pointer;
 }
-.filtre b { font-family: var(--mono); font-weight: 600; }
-.filtre:hover { color: var(--text); }
-.filtre:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
-.filtreActif { background: var(--text); border-color: var(--text); color: var(--bg); }
-.filtreActif:hover { color: var(--bg); }
+.bouton:hover, .petit:hover { border-color: var(--green); }
 
-/* ── Le tableau ──────────────────────────────────────────────────────── */
+.carte .etat { margin-top: 12px; font-weight: 600; line-height: 1.4; }
+.etat + .note { margin-top: 6px !important; }
+.etat ~ .petit { margin-top: 10px; }
 
-.table { width: 100%; border-collapse: collapse; font-size: 14px; }
-.table th {
-  padding: 0 12px 10px 0;
-  border-bottom: 1px solid var(--line-2);
-  font-family: var(--mono);
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  text-align: left;
-  text-transform: uppercase;
-  color: var(--muted-2);
-  white-space: nowrap;
+.reste { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+.reste dl { display: flex; align-items: flex-end; justify-content: space-between; }
+.reste dt { color: var(--muted); font-size: 13.5px; }
+.reste dd { font-size: 25px; font-weight: 650; letter-spacing: -.015em; font-variant-numeric: tabular-nums; }
+.avancement { display: block; height: 8px; margin-top: 10px; overflow: hidden; border-radius: 9px; background: var(--tint-3); }
+.avancement i { display: block; height: 100%; border-radius: 9px; background: var(--green); }
+.avancement .depasse { background: var(--amber); }
+
+.clients { margin-top: 14px; }
+.clients section { padding-top: 12px; border-top: 1px solid var(--line); }
+.clients section + section { margin-top: 12px; }
+.clients > .note { padding-bottom: 10px; }
+.clients h3 { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 14.5px; font-weight: 650; }
+.clients h3 small { white-space: nowrap; }
+.clients h3 small b { color: var(--text); font-weight: 650; }
+.periodes li { display: grid; grid-template-columns: 1fr auto 50px; gap: 10px; align-items: center; padding-top: 8px; color: var(--muted); font-size: 13.5px; }
+.periodes li > :last-child { color: var(--text); font-variant-numeric: tabular-nums; text-align: right; }
+.fiche > .periodes { margin-top: 14px; padding-top: 6px; border-top: 1px solid var(--line); }
+
+.semaine { display: inline-flex; gap: 4px; }
+.semaine i { display: grid; place-items: center; width: 23px; height: 23px; border-radius: 7px; background: var(--tint-2); color: var(--muted-2); font-size: 12px; font-style: normal; font-weight: 600; }
+.semaine .jour { background: var(--green); color: var(--on-accent); }
+.semaine .demi { background: linear-gradient(90deg, var(--green-line) 50%, var(--tint-2) 50%); color: var(--text); }
+
+.carte .faits { margin-top: 14px; padding-top: 8px; border-top: 1px solid var(--line); }
+.faits > div { display: flex; justify-content: space-between; gap: 16px; padding: 7px 0; }
+.faits dt { display: flex; align-items: center; height: 21px; color: var(--muted); white-space: nowrap; }
+.faits dd { min-width: 0; font-weight: 550; text-align: right; overflow-wrap: anywhere; }
+.faits small { display: block; margin-top: 1px; }
+
+.liens { display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: 8px; padding-top: 4px; border-top: 1px solid var(--line); font-size: 14px; }
+.liens a { display: inline-flex; align-items: center; min-height: 44px; color: var(--green); font-weight: 600; text-decoration: none; }
+.liens a:hover { text-decoration: underline; }
+
+.horsEcran { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ── Bureau ── */
+
+@media (min-width: 761px) {
+  .onglet { gap: 18px; }
+  .carte { padding: 20px 24px; }
+  .bandeau { grid-template-columns: 1.1fr 1.1fr 1fr 1fr; }
+  .bandeau > div { padding-right: 18px; }
+  .bandeau > div + div { padding-left: 24px; }
+  .bandeau dt + dd { font-size: 25px; }
+  .faits > div { padding: 5px 0; }
+
+  .tete, .ligne, .sousLigne, .pied { grid-template-columns: 236px minmax(0, 1fr); column-gap: 16px; }
+  .tete { display: grid; align-items: end; padding-bottom: 6px; }
+  .tete .groupe { padding: 0; }
+  .ligne { width: calc(100% + 24px); margin: 0 -12px; padding: 10px 12px; }
+  .ligne:hover { background: var(--tint-1); }
+  .active, .active:hover { border-top-color: transparent; border-radius: 14px; background: var(--green-glow); }
+  .liste li:has(.active) + li .ligne { border-top-color: transparent; }
+  .sousLigne { display: grid; align-items: center; padding: 5px 0; font-weight: 550; }
+  .sousLigne > :first-child { overflow: hidden; padding-left: 10px; text-overflow: ellipsis; white-space: nowrap; }
+  .sousLigne:last-child { padding-bottom: 14px; }
+  .pied { display: grid; align-items: end; margin-top: 4px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .pied > p { font-weight: 650; }
+  .charge { font-size: 13px; }
+  .charge i { width: 22px; height: 38px; }
 }
-.table td {
-  padding: 10px 12px 10px 0;
-  border-bottom: 1px solid var(--line);
-  vertical-align: middle;
-  white-space: nowrap;
-  color: var(--text);
+@media (min-width: 761px) and (max-width: 1179px) {
+  .bandeau { grid-template-columns: 1fr 1fr; row-gap: 14px; }
+  .bandeau > div:nth-child(3) { padding-left: 0; border-left: 0; }
 }
-.table tbody tr:last-child td { border-bottom: 0; }
-.table td small { display: block; font-size: 12.5px; color: var(--muted); white-space: normal; }
-.table .d { text-align: right; }
-.table .decale { padding-left: 16px; }
-.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
-
-.qui { display: flex; align-items: center; gap: 10px; }
-.nom { display: flex; flex-direction: column; min-width: 0; max-width: 24ch; }
-.nom small { max-width: 26ch; }
-/* Un nom long passe à la ligne plutôt que d'élargir le tableau hors de sa carte. */
-.table .cMission, .table .cClient { white-space: normal; }
-.table .cClient { max-width: 18ch; }
-
-.avatar {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  font-size: 12px;
-  font-weight: 700;
-}
-.avatar.k1 { background: var(--k1); color: var(--k1t); }
-.avatar.k2 { background: var(--k2); color: var(--k2t); }
-.avatar.k3 { background: var(--k3); color: var(--k3t); }
-.avatar.k0 {
-  background: repeating-linear-gradient(135deg, var(--tint-2) 0 6px, transparent 6px 12px);
-  border: 1px dashed var(--line-2);
-  color: var(--muted);
-}
-
-/* Le nom ouvre la mission : le geste de l'ancienne ligne, sur une cible qui
-   se voit. 44 px au doigt. */
-.ouvrir {
-  align-self: flex-start;
-  min-height: 32px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--text);
-  font: inherit;
-  font-weight: 500;
-  text-align: left;
-  cursor: pointer;
-}
-.ouvrir:hover { color: var(--green); text-decoration: underline; text-underline-offset: 3px; }
-.ouvrir:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 6px; }
-
-.avancement { display: flex; flex-direction: column; gap: 5px; min-width: 96px; font-family: var(--mono); font-size: 13px; }
-.piste { display: block; height: 5px; border-radius: 3px; background: var(--tint-3); overflow: hidden; }
-.piste b { display: block; height: 100%; border-radius: 3px; background: var(--green-lite); }
-.piste b.depasse { background: var(--amber); }
-
-.discret { color: var(--muted); font-family: inherit; font-size: 13px; }
-.note { color: var(--muted); }
-.table td small.reste { color: var(--amber); }
-
-.pastille {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 26px;
-  padding: 0 11px;
-  border-radius: 999px;
-  background: var(--tint-2);
-  color: var(--muted);
-  font-size: 12.5px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.ok { background: var(--green-deep); color: var(--chip-ok); }
-.attention { background: var(--amber-soft); color: var(--chip-warn); }
-
-/* ── Au bureau étroit, les tuiles passent l'une sous l'autre ─────────── */
-
-@media (max-width: 1100px) and (min-width: 761px) {
-  .tuiles { grid-template-columns: 1fr; }
-}
-
-/* ── Au téléphone (décision 19) ──────────────────────────────────────────
-   Les tuiles défilent à l'horizontale, la frise garde sa hauteur ; toute
-   cible fait 44 px. */
-
-@media (max-width: 760px) {
-  .carte { padding: 18px 16px; }
-
-  .tuiles {
-    display: flex;
-    gap: 12px;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    padding-bottom: 4px;
-  }
-  .tuiles > * { flex: 0 0 84%; scroll-snap-align: start; }
-
-  .filtre { min-height: 44px; }
-  .ouvrir { min-height: 44px; font-weight: 600; font-size: 15px; }
-}
-
-/* ── Le tableau devient une liste de cartes ──────────────────────────────
-   Sur la largeur de SA carte, et non de la fenêtre : au bureau de 1 150 px,
-   le rail pris, huit colonnes ne tiennent pas davantage qu'au téléphone, et
-   la page débordait de 80 px. La requête de conteneur bascule là où le
-   tableau cesse de tenir, quelle que soit la fenêtre. */
-
-.carteTable { container-type: inline-size; }
-
-@container (max-width: 940px) {
-  .table thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  .table, .table tbody { display: block; }
-  .table tr {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-areas:
-      "mission mission mission"
-      "client client client"
-      "etat etat etat"
-      "jours jours fin"
-      "tarif facture encaisse";
-    gap: 10px 12px;
-    padding: 14px 0;
-    border-bottom: 1px solid var(--line);
-  }
-  .table tbody tr:last-child { border-bottom: 0; }
-  .table td { display: block; padding: 0; border: 0; white-space: normal; min-width: 0; }
-  .table .d { text-align: left; }
-  .table .decale { padding-left: 0; }
-  .cMission { grid-area: mission; }
-  .cClient { grid-area: client; }
-  .table td.cClient { color: var(--muted); font-size: 13px; }
-  .cEtat { grid-area: etat; }
-  .cJours { grid-area: jours; }
-  .cFin { grid-area: fin; }
-  .cTarif { grid-area: tarif; }
-  .cFacture { grid-area: facture; }
-  .cEncaisse { grid-area: encaisse; }
-  .cJours::before, .cFin::before, .cTarif::before, .cFacture::before, .cEncaisse::before {
-    content: attr(data-libelle);
-    display: block;
-    margin-bottom: 3px;
-    font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--muted-2);
-  }
-  .nom small { max-width: none; }
-  .nom { max-width: none; }
-  .table .cClient { max-width: none; }
-  .avancement { min-width: 0; }
-  .pastille { white-space: normal; }
-}
-
-/* Au bureau étroit, la carte a la place de deux rangées : la mission, son
-   client et son état ; puis les chiffres côte à côte. */
-@container (min-width: 600px) and (max-width: 940px) {
-  .table tr {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    grid-template-areas:
-      "mission mission client client etat etat"
-      "jours jours fin tarif facture encaisse";
-    align-items: start;
-  }
+@media (min-width: 1180px) {
+  .deux { grid-template-columns: minmax(0, 1fr) 378px; }
 }

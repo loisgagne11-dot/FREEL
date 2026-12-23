@@ -395,7 +395,7 @@ function UneMission({ ligne, aujourdhui }: { readonly ligne: LigneDuCarnet; read
   return (
     <>
       <p className={styles.entete}>
-        <a href="#/activite/missions">{nom} ›</a>
+        <a href={`#/activite/missions-${encodeURIComponent(mission.id)}`}>{nom} ›</a>
         {mission.tjm > 0 && <span><Montant>{eur(mission.tjm)}</Montant> <small>/ jour</small></span>}
       </p>
       {finaux.length > 0 && <p>Pour {enumeration(finaux)}</p>}

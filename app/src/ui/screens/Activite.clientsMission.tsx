@@ -56,7 +56,8 @@ export interface ContexteDesGestes {
  * en cours sur un écran en plein jour.
  */
 export function SituationDuClient(
-  { arret, depuis, rythmes, enCours }: {
+  { arret, depuis, rythmes, enCours, aujourdhui }: {
+    readonly aujourdhui: DateISO;
     readonly arret: DateISO | null;
     /** Son premier jour, quand il est postérieur au début de la mission. */
     readonly depuis: DateISO | null;
@@ -65,10 +66,13 @@ export function SituationDuClient(
     readonly enCours: boolean;
   }
 ) {
-  const quand = arret !== null ? `arrêté le ${jourEtMois(arret)}`
+  // Une fin à venir n'est pas un arrêt : « Arrêté » se lisait d'un client chez
+  // qui l'on travaille encore six mois.
+  const fini = arret !== null && arret < aujourdhui;
+  const quand = arret !== null && !fini ? `jusqu’au ${jourEtMois(arret)}` : arret !== null ? `arrêté le ${jourEtMois(arret)}`
     : depuis !== null ? `depuis le ${jourEtMois(depuis)}` : '';
   const ligne = [quand, semaineDe(rythmes)].filter((t) => t !== '').join(' · ');
-  const pastille = arret !== null ? <Statut libelle="Arrêté" ton="neutre" />
+  const pastille = fini ? <Statut libelle="Arrêté" ton="neutre" />
     : enCours ? <Statut libelle="En cours" ton="ok" /> : null;
   if (ligne === '' && pastille === null) return null;
   return (

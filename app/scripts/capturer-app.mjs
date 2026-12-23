@@ -130,7 +130,7 @@ const VUES = [
   /* Le carnet de commandes (lot 48) arrive avec son onglet, à la demande :
      sans l'attendre, la photo pouvait montrer « Chargement… ». */
   { hash: '#/activite', nom: 'activite-missions', handoff: 'activite-missions', ouvrir: ['Missions'],
-    attendre: 'h2:has-text("Toutes les missions")' },
+    attendre: '[aria-label="Tes missions"] [data-mission]' },
   /* Le compte rendu : la liste des mois par état et le document à côté ; au
      téléphone, la liste seule. L'adresse d'un mois ouvre son document. */
   { hash: '#/activite', nom: 'activite-compte-rendu', handoff: 'outils-cra', ouvrir: ['Compte rendu'] },

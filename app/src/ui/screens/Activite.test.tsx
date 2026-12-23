@@ -90,7 +90,7 @@ describe('missions', () => {
     render(<Activite />);
     const utilisateur = userEvent.setup();
     await utilisateur.click(screen.getByRole('tab', { name: /^Missions/ }));
-    await screen.findByRole('heading', { name: /^Toutes les missions/ });
+    await screen.findByRole('region', { name: 'Tes missions' });
 
     // La liste est devenue le tableau du carnet (lot 48) : une ligne par
     // mission, le facturé, l'encaissé, et le reste sous l'encaissé.

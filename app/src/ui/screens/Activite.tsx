@@ -1,7 +1,7 @@
 import { type ReactNode, Suspense, lazy, useCallback, useEffect, useId, useState } from 'react';
 import { composantALaDemande } from '../composantALaDemande';
 import { useFaits } from '../../state/store';
-import { dateDuJour, moisCourant } from '../../state/selecteurs';
+import { moisCourant } from '../../state/selecteurs';
 import type { DateISO, Mois } from '../../domain/types';
 import { Greet } from '../components/Greet';
 import { Onglets, PanneauOnglet } from '../components/Onglets';
@@ -11,8 +11,8 @@ import dessin from './Activite.planning.module.css';
 import { type Demande, OngletPlanning, type Vue } from './Activite.planning';
 import { useRoute } from '../useRoute';
 import { moisDeLaClotureVisee, moisDuCompteRenduVise, moisDuPlanningVise, viseUnPlanning } from '../adressePlanning';
-import { finDeVisibilite } from '../../domain/calculs/carnetDeCommandes.echeance';
-import { titreDuCarnet } from './Activite.missions.titre';
+import { useTelephone } from '../useTelephone';
+import type { VueDesMissions } from './Activite.missions';
 
 /**
  * Les formulaires arrivent à l'ouverture de leur panneau.
@@ -92,7 +92,7 @@ type Section = 'charge' | 'missions' | 'compte-rendu' | 'analyse';
  * pas rouvrir un formulaire qu'on a fermé.
  */
 export function sectionDeLaRoute(sousRoute: string): Section {
-  if (sousRoute.startsWith(PREFIXE_MISSION)) return 'missions';
+  if (sousRoute.startsWith(PREFIXE_MISSION) || sousRoute.startsWith(PREFIXE_FICHE)) return 'missions';
   if (moisDuCompteRenduVise(sousRoute) !== null) return 'compte-rendu';
   switch (sousRoute) {
     case 'missions':
@@ -111,6 +111,9 @@ export function sectionDeLaRoute(sousRoute: string): Section {
  * déposer l'utilisateur sur la liste lui ferait chercher la ligne.
  */
 export const PREFIXE_MISSION = 'mission-';
+
+/** `#/activite/missions-<id>` : la fiche ouverte est dans l'adresse, « retour » la referme. */
+const PREFIXE_FICHE = 'missions-';
 
 /**
  * Les onglets, et ce que chacun contient — ceux de la maquette `activite.html`
@@ -154,11 +157,9 @@ const PLANNING = {
 };
 const TITRES: Readonly<Record<Section, { readonly titre: string; readonly sousTitre?: string; readonly aide?: ReactNode }>> = {
   charge: PLANNING,
-  /* Le titre de l'onglet Missions est calculé (`titreDuCarnet`) : « Couvert
-     jusqu'au 31 juillet. » Celui-ci ne sert que de sous-titre. */
   missions: {
-    titre: '',
-    aide: 'Tes missions : ce qui est signé, ce qui reste à produire, ce qui s’arrête.'
+    titre: 'Tes missions',
+    aide: 'Ce qui est signé, ce qui reste à produire, et quand ton planning se vide. Plein : des jours sont posés. Hachuré : la mission court, rien n’est encore posé. Un prospect ne compte dans aucun total.'
   },
   'compte-rendu': {
     titre: 'Tes comptes rendus',
@@ -243,6 +244,10 @@ export function Activite({ mois: moisChoisi, onMois }: ProprietesActivite = {}) 
     }
   }, [routeIci]);
 
+  const telephone = useTelephone();
+  const [vueMissions, setVueMissions] = useState<VueDesMissions>('liste');
+  const ficheOuverte = routeIci.startsWith(PREFIXE_FICHE) ? decoder(routeIci.slice(PREFIXE_FICHE.length)) : '';
+
   const [moisLocal, setMoisLocal] = useState<Mois>(() => moisDuPlanningVise(routeIci) ?? moisCourant());
   const mois = moisChoisi ?? moisLocal;
   const setMois = onMois ?? setMoisLocal;
@@ -308,12 +313,10 @@ export function Activite({ mois: moisChoisi, onMois }: ProprietesActivite = {}) 
       {/* L'Analyse commence par son premier chiffre : l'accueil le repoussait à
           mi-écran au téléphone (planche `analyse-propositions.html`). */}
       {section === 'analyse' ? <h1 className={styles.horsEcran}>{TITRES.analyse.titre}</h1> : (
-      <div className={section === 'charge' ? dessin.tete : undefined}>
+      <div className={section === 'charge' || (section === 'missions' && telephone) ? dessin.tete : undefined}>
         <Greet
           {...TITRES[section]}
-          {...(section === 'missions'
-            ? { titre: titreDuCarnet(finDeVisibilite(missions, dateDuJour()), dateDuJour()) }
-            : {})}
+          {...(section === 'missions' && telephone ? { aide: undefined } : {})}
           actions={section === 'charge'
             ? (
               <div className={dessin.bascule} role="group" aria-label="Vue du planning">
@@ -324,9 +327,18 @@ export function Activite({ mois: moisChoisi, onMois }: ProprietesActivite = {}) 
             : section === 'missions' && missions.length > 0 && (
               /* Contour et non vert plein : « + Nouveau », dans la barre du haut,
                  est déjà l'action pleine de l'écran (une seule par écran). */
-              <button type="button" className={styles.actionPilule} onClick={() => setPanneau({ type: 'mission', id: null })}>
-                <span aria-hidden="true">+</span>Ajouter une mission
-              </button>
+              <>
+                {telephone && ficheOuverte === '' && (
+                  <div className={dessin.bascule} role="group" aria-label="Vue des missions">
+                    <button type="button" aria-pressed={vueMissions === 'liste'} onClick={() => setVueMissions('liste')}>Liste</button>
+                    <button type="button" aria-pressed={vueMissions === 'mois'} onClick={() => setVueMissions('mois')}>12 mois</button>
+                  </div>
+                )}
+                <button type="button" className={telephone ? styles.actionRonde : styles.actionPilule} aria-label="Ajouter une mission"
+                  onClick={() => setPanneau({ type: 'mission', id: null })}>
+                  <span aria-hidden="true">+</span>{!telephone && 'Ajouter une mission'}
+                </button>
+              </>
             )}
         />
       </div>
@@ -353,8 +365,10 @@ export function Activite({ mois: moisChoisi, onMois }: ProprietesActivite = {}) 
         <PanneauOnglet idGroupe={idGroupe} id="missions" actif={section === 'missions'}>
           <Suspense fallback={<EnAttenteDeFormulaire />}>
             <OngletMissions
-              idGroupe={idGroupe}
-              onOuvrirMission={(id) => setPanneau({ type: 'mission', id })}
+              choisie={ficheOuverte}
+              vue={vueMissions}
+              onChoisir={(id) => naviguerVers('activite', id === '' ? 'missions' : `${PREFIXE_FICHE}${encodeURIComponent(id)}`)}
+              onOuvrirMission={(id, viser) => setPanneau({ type: 'mission', id, viser })}
             />
           </Suspense>
         </PanneauOnglet>
@@ -394,7 +408,7 @@ export function Activite({ mois: moisChoisi, onMois }: ProprietesActivite = {}) 
       >
         {panneau.type === 'mission' && (
           <Suspense fallback={<EnAttenteDeFormulaire />}>
-            <FormulaireMission id={panneau.id} onFini={() => setPanneau({ type: 'ferme' })} />
+            <FormulaireMission id={panneau.id} viser={panneau.viser} onFini={() => setPanneau({ type: 'ferme' })} />
           </Suspense>
         )}
       </Sheet>
@@ -406,7 +420,12 @@ export function Activite({ mois: moisChoisi, onMois }: ProprietesActivite = {}) 
 const missionDeLaRoute = (sousRoute: string): string =>
   decodeURIComponent(sousRoute.slice(PREFIXE_MISSION.length));
 
+/** Une adresse abîmée à la main ne désigne aucune fiche, et ne casse pas l'écran. */
+function decoder(t: string): string {
+  try { return decodeURIComponent(t); } catch { return ''; }
+}
+
 /** Ce qu'un panneau latéral affiche. `id` à `null` pour une création. */
 type Panneau =
   | { readonly type: 'ferme' }
-  | { readonly type: 'mission'; readonly id: string | null };
+  | { readonly type: 'mission'; readonly id: string | null; readonly viser?: 'rythme' | undefined };

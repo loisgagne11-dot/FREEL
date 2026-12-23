@@ -34,7 +34,7 @@ const mission = (m: Partial<Mission> & { readonly id: string }): Mission => ({
 
 async function ouvrirLOnglet() {
   render(<Activite />);
-  await screen.findByRole('heading', { name: /^Toutes les missions/ });
+  await screen.findByRole('region', { name: 'Tes missions' });
   return userEvent.setup();
 }
 

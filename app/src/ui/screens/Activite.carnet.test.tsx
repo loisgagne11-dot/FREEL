@@ -53,7 +53,7 @@ async function ouvrir(onglet: 'Clients' | 'Missions') {
   if (onglet === 'Clients') await screen.findByText(/^Facturé en|Aucun client enregistré/, { selector: 'p' });
   // Le carnet de commandes (lot 48) : la liste est devenue le tableau
   // « Toutes les missions », sous la frise.
-  else await screen.findByRole('heading', { name: /^Toutes les missions/ });
+  else await screen.findByRole('region', { name: 'Tes missions' });
   return utilisateur;
 }
 
