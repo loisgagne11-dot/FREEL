@@ -427,7 +427,7 @@ describe('ce qui est rapproché', () => {
     const u = userEvent.setup();
     await ouvrirLeMois(u);
     expect(screen.queryByRole('button', { name: /^Reprendre/ })).toBeNull();
-    await u.click(within(ligneDe('OP 1')).getByRole('button', { name: 'Versé à toi' }));
+    await u.click(within(ligneDe('OP 1')).getByRole('button', { name: 'Versé sur ton compte perso' }));
     expect(within(ligneDe('OP 1')).getByRole('button', { name: /Retirer du relevé/ })).toBeTruthy();
     await u.click(within(ligneDe('OP 1')).getByRole('button', { name: /^Reprendre/ }));
     expect(texteAVerifier()).toMatch(/^À vérifier 1.*OP 1/);
@@ -553,7 +553,7 @@ describe('rémunération versée', () => {
 
     expect(useFaits.getState().faits.mouvementsBancaires
       .some((m) => m.sansContrepartie === 'remuneration')).toBe(true);
-    expect(screen.getAllByText('Versé à toi').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Versé sur ton compte perso').length).toBeGreaterThan(0);
   });
 
   /**
@@ -605,7 +605,7 @@ describe('un virement qui comprend de l’impôt', () => {
     await u.selectOptions(within(li).getByLabelText('Impôt sur les revenus de'), '2025');
     await u.click(within(li).getByRole('button', { name: 'Enregistrer' }));
     expect(ligne()).toMatchObject({ sansContrepartie: 'remuneration', impot: { montant: 20, exercice: 2025 } });
-    expect(ligneDe('PRLV ABONNEMENT').textContent?.replace(/[\u00a0\u202f]/gu, ' ')).toMatch(/Versé à toi.*dont 20 € d’impôt \(revenus de 2025\)/u);
+    expect(ligneDe('PRLV ABONNEMENT').textContent?.replace(/[\u00a0\u202f]/gu, ' ')).toMatch(/Versé sur ton compte perso.*dont 20 € d’impôt \(revenus de 2025\)/u);
     expect(within(ligneDe('PRLV ABONNEMENT')).getByRole('button', { name: 'Changer la part d’impôt' })).toBeTruthy();
   });
 

@@ -54,7 +54,7 @@ describe.each(DATES.map((d) => ({ jour: isoDe(d) as string, d })))('les pages s�
     const analyse = valeur(beneficeNetDeLAnnee(f, annee, d)).composition.benefice;
     const lignes = compositionAToi(moisConnus(f, annee, d), annee, analyse);
     // Une ligne à zéro ne s'écrit pas : le 5 janvier, rien n'est encore gagné.
-    memes({ analyse, tresorerie: lignes.find((l) => l.nom.startsWith('Bénéfice net'))?.montant ?? 0 });
+    memes({ analyse, tresorerie: lignes.find((l) => l.nom.startsWith('Bénéfice après impôt'))?.montant ?? 0 });
     memes({ aToi: pilote.dispo, sesLignes: lignes.reduce((t, l) => t + l.montant, 0) });
     const c = vueClients(f, annee, d);
     memes({

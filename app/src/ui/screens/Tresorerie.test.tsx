@@ -93,7 +93,7 @@ describe('le compte, à l’instant', () => {
   it('l’anneau : « à toi » et les provisions, de la plus grande à la plus petite', async () => {
     render(<Tresorerie />);
     const parts = within(await screen.findByRole('list', { name: 'À qui est l’argent du compte' }, LONG)).getAllByRole('button').map(texte);
-    expect(parts.map((x) => /^(À toi|Impôt|URSSAF|TVA|CFE)/u.exec(x)?.[0])).toEqual(['À toi', 'Impôt', 'URSSAF', 'TVA', 'CFE']);
+    expect(parts.map((x) => /^(Trésorerie nette|Impôt|URSSAF|TVA|CFE)/u.exec(x)?.[0])).toEqual(['Trésorerie nette', 'Impôt', 'URSSAF', 'TVA', 'CFE']);
     expect(parts[2]).toMatch(/en retard/u);
     // Les parts font cent : un anneau à 99 % se lit comme une erreur.
     expect(parts.reduce((t, x) => t + Number(/(\d+) %/u.exec(x)?.[1]), 0)).toBe(100);
@@ -105,7 +105,7 @@ describe('le compte, à l’instant', () => {
       { id: 'mc-1', date: dateISO('2026-11-29'), montant: euros(-12_000), nature: 'versementASoi' as const, libelle: '' }] } }));
     render(<Tresorerie />);
     const parts = within(await screen.findByRole('list', { name: 'À qui est l’argent du compte' }, LONG)).getAllByRole('button').map(texte);
-    expect(parts.map((x) => /^(À toi|Impôt|URSSAF|TVA|CFE)/u.exec(x)?.[0])).toEqual(['Impôt', 'URSSAF', 'TVA', 'À toi', 'CFE']);
+    expect(parts.map((x) => /^(Trésorerie nette|Impôt|URSSAF|TVA|CFE)/u.exec(x)?.[0])).toEqual(['Impôt', 'URSSAF', 'TVA', 'Trésorerie nette', 'CFE']);
   });
 
   it('le graphe ne dit aucun montant à voix haute en mode discret', async () => {
@@ -147,7 +147,7 @@ describe('le compte, à l’instant', () => {
     render(<Tresorerie />);
     await userEvent.click(await screen.findByRole('button', { name: /à qui est cet argent/u }, LONG));
     const d = await screen.findByRole('dialog', { name: 'À qui est cet argent' }, LONG);
-    expect(texte(d)).toMatch(/Impôt.*URSSAF.*TVA.*CFE.*À toi.*Trésorerie de sécurité.*Tu peux te verser/u);
+    expect(texte(d)).toMatch(/Impôt.*URSSAF.*TVA.*CFE.*Trésorerie nette.*Trésorerie de sécurité.*Tu peux te verser/u);
     expect(within(d).getByRole('button', { name: 'Me verser' })).toBeTruthy();
   });
 
@@ -178,7 +178,7 @@ describe('mois par mois', () => {
     render(<Tresorerie />);
     const c = await carte();
     const { dispo } = etatPilote(useFaits.getState().faits).tresorerie;
-    expect(texte(c)).toMatch(new RegExp(`Novembre ?aujourd’hui, réel.*À toi ?\\d+ % du compte ?${eur(dispo).replace(/\s+/gu, ' ')}`, 'u'));
+    expect(texte(c)).toMatch(new RegExp(`Novembre ?aujourd’hui, réel.*Trésorerie nette ?\\d+ % du compte ?${eur(dispo).replace(/\s+/gu, ' ')}`, 'u'));
     expect(c.querySelectorAll('[data-nature="prevu"] [data-prevu]').length).toBeGreaterThan(0);
     expect(c.querySelectorAll('[data-nature="reel"] [data-prevu]')).toHaveLength(0);
   });
@@ -237,7 +237,7 @@ describe('mois par mois', () => {
     render(<Tresorerie />);
     const c = await carte();
     await userEvent.click(within(c).getByRole('button', { name: /Jour le plus bas/u }));
-    expect(await within(c).findByText('À toi, jour après jour', undefined, LONG)).toBeTruthy();
+    expect(await within(c).findByText('Trésorerie nette, jour après jour', undefined, LONG)).toBeTruthy();
     expect(screen.queryByRole('dialog')).toBeNull();
     await userEvent.click(within(c).getByRole('button', { name: /^Ce qui entre/u }));
     expect(await within(c).findByRole('button', { name: 'Pointer' }, LONG)).toBeTruthy();
@@ -247,7 +247,7 @@ describe('mois par mois', () => {
     expect(c.querySelectorAll('[data-mois="2026-12"] [fill*="c-impot"]').length).toBeGreaterThan(0);
     expect(c.querySelectorAll('[data-mois="2026-11"] [fill*="c-impot"]')).toHaveLength(0);
     // Le mois en cours s'y ventile : ce qu'il reste à verser se dit, il n'est plus fondu dans un « Reste de novembre ».
-    expect(texte(within(c).getByRole('region', { name: 'Ce qui sort' }))).toMatch(/URSSAF.*en retard.*Versé à toi.*encore en novembre.*CFE/u);
+    expect(texte(within(c).getByRole('region', { name: 'Ce qui sort' }))).toMatch(/URSSAF.*en retard.*Versé sur ton compte perso.*encore en novembre.*CFE/u);
   });
 
   it('au téléphone, une vue à la fois : l’instant, puis l’année, tout plié', async () => {
@@ -260,7 +260,7 @@ describe('mois par mois', () => {
       await userEvent.click(screen.getByRole('button', { name: 'Par mois' }));
       const c = await carte();
       expect(screen.queryByRole('region', { name: 'Sur ton compte' })).toBeNull();
-      expect(within(c).getByRole('button', { name: /^À toi/u }).getAttribute('aria-expanded')).toBe('false');
+      expect(within(c).getByRole('button', { name: /^Trésorerie nette/u }).getAttribute('aria-expanded')).toBe('false');
     } finally { window.matchMedia = avant; }
   });
 });
@@ -315,7 +315,7 @@ describe('du relevé à tes provisions', () => {
   const lu = async () => {
     const carte = await screen.findByRole('region', { name: 'Sur ton compte' }, LONG);
     const part = (n: RegExp) => within(carte).queryAllByRole('button', { name: n }).map((b) => texte(b))[0] ?? null;
-    return { carte, cfe: part(/^CFE/), aToi: part(/^À toi \d/)?.match(/[\d ]+€/)?.[0], solde: texte(carte).match(/Sur ton compte.*?([\d ]+€)/u)?.[1] };
+    return { carte, cfe: part(/^CFE/), aToi: part(/^Trésorerie nette \d/)?.match(/[\d ]+€/)?.[0], solde: texte(carte).match(/Sur ton compte.*?([\d ]+€)/u)?.[1] };
   };
 
   it('une ligne sûre se rapproche à l’import : le solde baisse, la CFE s’éteint, elle ne prend rien à « à toi »', async () => {

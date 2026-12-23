@@ -2246,6 +2246,16 @@ Relevé sur le jeu d'essai au 15/12.
 | Plafond micro, dossier de la banque | « dépassé » sur le projeté | « dépassement prévu », « dépassé » sur l'encaissé | `RegimeBanque.dejaDepasse` |
 | Fin du carnet, Synthèse | Le dernier des douze mois du graphe | Le mois du dernier jour posé | `EtatDuCarnet.dernierJour` |
 
+## 23/12 — Lot 118, des termes comptables
+
+Aucun calcul ne change, seuls les noms et l'ordre au Pilote.
+
+| Avant | Après | Source |
+|---|---|---|
+| « Encore à te verser », en grand | « Bénéfice après impôt » de la facture en grand, « Reste à te verser » dessous | `facturesRecuesDuMois` : `aToi`, puis `reste.encoreVersable` |
+| « À toi » (compte) | « Trésorerie nette » | `tresorerie.dispo` |
+| Morceaux de la barre : versé, avoir, dépenses | Écrits sous « Reste à te verser » | `ResteDuMois` |
+
 ## 23/12 — Lot 117, la tablette
 
 Aucun nombre ne change. Les deux graphes de « Ce que tu te verses » et de « Tes journées » se lisent l'un sous l'autre jusqu'à 1 100 px.

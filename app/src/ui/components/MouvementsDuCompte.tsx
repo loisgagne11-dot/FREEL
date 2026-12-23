@@ -13,7 +13,7 @@ import styles from './MouvementsDuCompte.module.css';
 
 /**
  * Le volet « Mouvements du compte » : ce que ta banque a bougé sans qu'aucune
- * facture, dépense ou échéance ne le porte — frais, intérêts, versement à toi.
+ * facture, dépense ou échéance ne le porte — frais, intérêts, versement perso.
  *
  * Le solde affiché ne bougeait pour rien de ce que le propriétaire enregistrait
  * à côté : ces mouvements sont les faits qui manquaient. Chacun est daté, nommé
@@ -39,7 +39,7 @@ export function MouvementsDuCompte({ ouvert, onFermer }: { readonly ouvert: bool
   const trie = [...mouvements].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
 
   return (
-    <Sheet ouvert={ouvert} titre="Mouvements du compte" sousTitre="frais, intérêts, versements à toi" onFermer={onFermer}>
+    <Sheet ouvert={ouvert} titre="Mouvements du compte" sousTitre="frais, intérêts, versements perso" onFermer={onFermer}>
       <div className={styles.plan}>
         {ancre === null && (
           <p className={styles.alerte} role="status">

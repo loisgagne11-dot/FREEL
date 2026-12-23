@@ -58,7 +58,7 @@ export const enRetard = (duDate: readonly { readonly nature: string; readonly le
   duDate.some((s) => (s.nature === 'cfp' ? 'urssaf' : s.nature) === cle && s.le < aujourdhui && s.montant >= 0.5);
 
 /**
- * « À toi » : ce qui était gardé avant l'année, ce qu'elle a rapporté, ce que tu t'es versé.
+ * La trésorerie nette : ce qui était gardé avant l'année, ce qu'elle a rapporté, ce que tu t'es versé.
  *
  * Le bénéfice de l'année est `benefice`, celui de l'Analyse : la somme des mois
  * répartit la CFE dès son avis saisi, l'Analyse la compte au mois où elle est
@@ -76,8 +76,8 @@ export function compositionAToi(connus: readonly (MoisDuCompte | null)[], annee:
   const depuis = moisLong(premier.mois).toLowerCase().replace(/ \d{4}$/u, '');
   return grand([
     { nom: premier.mois.endsWith('-01') ? `Gardé avant ${annee}` : `Gardé avant ${depuis}`, montant: premier.avant },
-    { nom: `Bénéfice net depuis ${depuis}`, montant: deLAnalyse ?? desMois, ...(deLAnalyse === null ? {} : { note: 'le même que dans l’Analyse' }) },
-    { nom: 'Versé à toi', note: 'hors virements pour l’impôt', montant: -total((m) => m.verse) },
+    { nom: `Bénéfice après impôt depuis ${depuis}`, montant: deLAnalyse ?? desMois, ...(deLAnalyse === null ? {} : { note: 'le même que dans l’Analyse' }) },
+    { nom: 'Versé sur ton compte perso', note: 'hors virements pour l’impôt', montant: -total((m) => m.verse) },
     { nom: 'Écarts de provisions', note: 'ce que les montants payés et les taux ont changé', montant: total((m) => m.ecart) + desMois - (deLAnalyse ?? desMois) }
   ]);
 }

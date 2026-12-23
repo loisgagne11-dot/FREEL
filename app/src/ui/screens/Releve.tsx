@@ -175,7 +175,7 @@ export function Releve({ entree = 'import', onFermer = RIEN }: { readonly entree
             <Info libelle="Ce que FREEL range, et ce qu’il demande">
               FREEL range chaque ligne dans sa rubrique, d’après ce qu’il
               attend&nbsp;: la première facture due d’abord, tes échéances dans
-              l’ordre, tes dépenses qui reviennent, tes virements à toi. Ce qui
+              l’ordre, tes dépenses qui reviennent, tes virements perso. Ce qui
               est sûr se rapproche seul, à l’import et à l’ouverture d’ici. Deux
               exceptions&nbsp;: une facture qui devient payée se confirme, parce
               qu’elle entre au livre des recettes ; et quand il hésite, il te

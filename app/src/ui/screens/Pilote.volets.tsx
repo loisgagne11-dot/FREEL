@@ -36,7 +36,7 @@ import p from './Pilote.pieces.module.css';
  */
 const CARTES: readonly CleVolet[] = ['aFaire', 'compte', 'semaine', 'annee'];
 const TITRES: Readonly<Record<CleVolet, string>> = {
-  facture: 'À toi sur la facture reçue', impot: 'Impôt provisionné', paiements: 'Ce qui doit arriver',
+  facture: 'Bénéfice après impôt de la facture', impot: 'Impôt provisionné', paiements: 'Ce qui doit arriver',
   cloture: 'Clôturer le mois', benefice: 'Bénéfice après impôt', ca: 'Chiffre d’affaires et journées',
   seuil: 'Le seuil de CA micro', depassement: 'Ce qui fait dépasser le seuil', finDAnnee: 'Avant le 31 décembre',
   aFaire: 'À faire', compte: 'Ton compte', semaine: 'Cette semaine', annee: 'Ton année'
@@ -128,7 +128,7 @@ function detailFacture(faits: Faits, aujourdhui: DateISO): Detail {
   const r = f.reste;
   const versement = r?.versements.length === 1 ? r.versements[0] : undefined;
   return {
-    titre: seule === undefined ? 'À toi sur les factures reçues' : TITRES.facture,
+    titre: seule === undefined ? 'Bénéfice après impôt des factures reçues' : TITRES.facture,
     surtitre: seule === undefined ? `${f.factures.length} factures en ${mois}` : `${seule.clientNom} · ${seule.numero}`,
     info: i !== null && f.tauxImpot !== null ? (
       <Phrase>
@@ -144,17 +144,17 @@ function detailFacture(faits: Faits, aujourdhui: DateISO): Detail {
           <>
             {seule === undefined && <p className={p.bloc}>Ce qu’il t’en reste</p>}
             <Equation>
-              {seule === undefined && f.aToi !== null && <Ligne nom={`À toi sur ces ${f.factures.length} factures`}><Eur m={f.aToi} /></Ligne>}
+              {seule === undefined && f.aToi !== null && <Ligne nom={`Bénéfice après impôt de ces ${f.factures.length} factures`}><Eur m={f.aToi} /></Ligne>}
               <Retraits lignes={[
                 ...(r.avoirs === 0 ? [] : [{ nom: r.avoirLe === null ? 'Avoirs remboursés, leur part' : `Avoir remboursé le ${leJour(r.avoirLe, aujourdhui)}, sa part`, montant: r.avoirs }]),
                 { nom: `Dépenses ${deMois(mois)}`, montant: r.depenses },
-                { nom: versement === undefined ? `Versé pour toi en ${mois}` : `Versé pour toi le ${leJour(versement.date, aujourdhui)}`, montant: r.verse },
+                { nom: versement === undefined ? `Versé sur ton compte perso en ${mois}` : `Versé sur ton compte perso le ${leJour(versement.date, aujourdhui)}`, montant: r.verse },
                 ...(r.aLaisser > 0 ? [{ nom: 'À laisser sur ton compte', montant: r.aLaisser }] : [])
               ]} />
-              <Ligne nom={`= Encore à te verser en ${mois}`} total><Eur m={r.encoreVersable} /></Ligne>
+              <Ligne nom={`= Reste à te verser en ${mois}`} total><Eur m={r.encoreVersable} /></Ligne>
             </Equation>
             {/* Versé plus que ta part : le zéro s'explique, il ne se déduit pas. */}
-            {r.reste < 0 && <p className={p.texte}>Tu t’es déjà versé <Montant>{eur(-r.reste)}</Montant> de plus que ta part {deMois(mois)}.</p>}
+            {r.reste < 0 && <p className={p.texte}>Tu t’es déjà versé <Montant>{eur(-r.reste)}</Montant> de plus que ce qui te restait {deMois(mois)}.</p>}
           </>
         )}
       </>
@@ -175,7 +175,7 @@ function SoustractionDeFacture({ f, aujourdhui, tauxImpot, nommee }: {
           { nom: `URSSAF et CFP${f.horsTaxes > 0 ? `, ${tauxCourt(f.urssaf / f.horsTaxes)}` : ''}`, montant: f.urssaf },
           ...(f.impot === null ? [] : [{ nom: tauxImpot === null ? 'Impôt' : `Impôt, ${taux(tauxImpot)} du hors taxes`, montant: f.impot }])
         ]} />
-        {f.aToi !== null && <Ligne nom="= À toi sur cette facture" total><Eur m={f.aToi} /></Ligne>}
+        {f.aToi !== null && <Ligne nom="= Bénéfice après impôt" total><Eur m={f.aToi} /></Ligne>}
       </Equation>
     </>
   );

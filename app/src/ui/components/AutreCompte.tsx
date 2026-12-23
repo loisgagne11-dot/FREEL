@@ -85,7 +85,7 @@ export function AutreCompte({ virements = [], prelevements = [], onFini }: {
     const motif = regrouper('autre_compte', [...vires], cochees.map((e) => ({ id: e.id, montant: euros(montantDe(e)) })));
     setRefus(motif);
     if (motif === null) {
-      onFini(reste > 0 ? `Rapproché. Il reste ${auCentime(reste)} sur ton autre compte, pour ton prochain prélèvement.` : 'Rapproché. « À toi » n’a pas bougé.');
+      onFini(reste > 0 ? `Rapproché. Il reste ${auCentime(reste)} sur ton autre compte, pour ton prochain prélèvement.` : 'Rapproché. Ta trésorerie nette n’a pas bougé.');
     }
   };
 
@@ -138,7 +138,7 @@ export function AutreCompte({ virements = [], prelevements = [], onFini }: {
         <b>{bilan === 'juste' ? 'Le total tombe juste' : bilan === 'reste'
           ? <>Reste <Montant>{auCentime(reste)}</Montant> sur ton autre compte</> : <>Il manque <Montant>{eurExact(-reste)}</Montant></>}</b>
         <p>{aRemplir ? 'Écris le montant prélevé sur chaque ligne cochée.'
-          : bilan === 'juste' ? <>Tes provisions baissent de <Montant>{auCentime(du)}</Montant>, «&nbsp;à toi&nbsp;» ne bouge pas.</>
+          : bilan === 'juste' ? <>Tes provisions baissent de <Montant>{auCentime(du)}</Montant>, ta trésorerie nette ne bouge pas.</>
             : bilan === 'reste' ? 'Gardés pour ton prochain prélèvement, et rappelés sous ton solde.'
               : 'Décoche un prélèvement, ou coche un autre virement.'}</p>
         <button type="submit" className={styles.valider} disabled={bilan === 'manque' || aRemplir || (vires.size === 0 && cochees.length === 0)}>Valider</button>

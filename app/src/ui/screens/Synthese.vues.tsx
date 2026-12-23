@@ -110,7 +110,7 @@ function definitions(s: SyntheseBanque): ReactNode {
   const annee = Number(s.moisCourant.slice(0, 4));
   return (
     <span className={st.definitions}>
-      <span><b>Capacité de rémunération</b> bénéfice net après impôt, moyen par mois, sur les mois entiers.</span>
+      <span><b>Capacité de rémunération</b> bénéfice après impôt, moyen par mois, sur les mois entiers.</span>
       <span><b>Impôt sur le revenu</b> part de l’activité dans l’impôt du foyer, dernier barème connu. L’avis d’imposition reçu en {annee + 1} confirmera {annee}.</span>
       <span><b>Marge avant impôt</b> bénéfice avant impôt ÷ chiffre d’affaires.</span>
       <span><b>Taux d’occupation</b> jours travaillés ÷ jours ouvrés, congés déduits.</span>
@@ -131,7 +131,7 @@ export function VueResultats({ s, telephone }: Vue) {
         <Hypotheses s={s} />
       </section>
       <section className={st.carte}>
-        <h2 className={st.grand}>Chiffre d’affaires et bénéfice net par mois</h2>
+        <h2 className={st.grand}>Chiffre d’affaires et bénéfice après impôt par mois</h2>
         <GrapheDesMois s={s} largeur={1120} hauteur={300} />
       </section>
     </div>

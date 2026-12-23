@@ -89,7 +89,7 @@ describe('de quoi « à toi » est fait', () => {
     const analyse = b.valeur.composition.benefice;
     const lignes = compositionAToi(moisConnus(f, 2026, LE_30), 2026, analyse);
     expect(somme(lignes)).toBeCloseTo(etatPilote(f, f.echeances, LE_30).tresorerie.dispo, 2);
-    expect(lignes[0]).toMatchObject({ nom: 'Bénéfice net depuis janvier', note: 'le même que dans l’Analyse', montant: analyse });
+    expect(lignes[0]).toMatchObject({ nom: 'Bénéfice après impôt depuis janvier', note: 'le même que dans l’Analyse', montant: analyse });
   });
   it('se tait sans aucun mois connu', () => expect(compositionAToi([null], 2026, null)).toEqual([]));
 });

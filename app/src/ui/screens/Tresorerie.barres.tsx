@@ -1,8 +1,8 @@
 import { useId } from 'react';
 import { CLES_PARTS, type ClePart, type MoisDuCompte } from '../../state/selecteurs.moisParMois';
 
-/** Les barres du compte, mois par mois : ce qui est à toi en bas, les provisions au-dessus. */
-/** Ce qui n'est pas à toi dans un mois. */
+/** Les barres du compte, mois par mois : la trésorerie nette en bas, les provisions au-dessus. */
+/** Les provisions d'un mois. */
 export const provisionsDe = (m: MoisDuCompte): number => CLES_PARTS.reduce((s, c) => s + m.provisions[c], 0);
 export const estPrevu = (m: MoisDuCompte): boolean => m.nature === 'prevu';
 
@@ -31,7 +31,7 @@ export function Bloc({ id, prevu, x, y, w, h, ton, r }: {
   return <><rect {...cadre} fill="var(--card-a)" /><rect {...cadre} fill={`url(#${id}-${ton})`} stroke={`var(--${ton})`} strokeWidth="1.4" data-prevu="" /></>;
 }
 
-/** Une barre et ses hauteurs. « À toi » négatif : rien en bas, les provisions entament le compte. */
+/** Une barre et ses hauteurs. Trésorerie nette négative : rien en bas, les provisions entament le compte. */
 export const hauteursDe = (m: MoisDuCompte, echelle: number) => {
   const toi = Math.max(0, m.aToi) * echelle;
   return { toi, provisions: Math.max(0, m.solde - Math.max(0, m.aToi)) * echelle, nonSigne: Math.min(m.nonSigne * echelle, toi) };
@@ -40,7 +40,7 @@ export const hauteursDe = (m: MoisDuCompte, echelle: number) => {
 /**
  * Les provisions du mois choisi, une par une, aux couleurs de l'anneau : la barre
  * et l'anneau disent la même chose, l'une sur l'année, l'autre à l'instant.
- * `jusque` : le haut de la part, depuis le haut d'« à toi ».
+ * `jusque` : le haut de la part, depuis le haut de la trésorerie nette.
  */
 export function partsEmpilees(m: MoisDuCompte, echelle: number): readonly { readonly cle: ClePart; readonly h: number; readonly jusque: number }[] {
   let jusque = 0;

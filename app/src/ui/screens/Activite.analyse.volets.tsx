@@ -47,7 +47,7 @@ const TITRES: Readonly<Record<Exclude<CleVolet, 'versements'>, string>> = {
   journee: 'Une journée facturée',
   projete: 'Projeté au 31 décembre',
   n1: 'Comparaison N−1',
-  dispo: 'À toi sur ton compte, mois par mois',
+  dispo: 'Trésorerie nette, mois par mois',
   encaisser: 'À encaisser',
   seuil: 'Seuil de CA du régime micro, HT',
   prevu: 'CA du mois, prévu',

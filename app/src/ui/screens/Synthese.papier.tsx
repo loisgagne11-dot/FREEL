@@ -44,7 +44,7 @@ export function DossierImprime({ s, d }: { readonly s: SyntheseBanque; readonly 
           <Hypotheses s={s} />
           <p className={st.no}>Moyennes du bénéfice&nbsp;: mois entiers. Occupation&nbsp;: jours travaillés ÷ jours ouvrés. Impôt estimé.</p>
         </section>
-        <section><h3>Chiffre d’affaires et bénéfice net par mois</h3><GrapheDesMois s={s} largeur={686} hauteur={235} /></section>
+        <section><h3>Chiffre d’affaires et bénéfice après impôt par mois</h3><GrapheDesMois s={s} largeur={686} hauteur={235} /></section>
       </Page>
       <Page n={3} tete={<Rappel nom={nom} titre="Projet, foyer et situation" />}>
         <div className={st.deuxCol}>

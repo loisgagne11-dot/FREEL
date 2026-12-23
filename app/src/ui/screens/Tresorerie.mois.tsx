@@ -29,7 +29,7 @@ const tonDe = (m: MoisDuCompte, securite: number): 'green' | 'amber' | 'red' =>
 
 /**
  * « Mois par mois » : ce qu'il y a sur ton compte à la fin de chaque mois d'une
- * année, ce qui est à toi en bas, les provisions au-dessus. Le mois choisi se
+ * année, la trésorerie nette en bas, les provisions au-dessus. Le mois choisi se
  * détaille à côté, et une rangée dit ce que la suite implique : le jour le plus
  * bas, le temps pour retrouver une mission, et les deux réglages qui les bougent.
  */
@@ -97,7 +97,7 @@ function InfoDesMois({ faits, prevu, taux, passageTva }: {
 }) {
   return (
     <>
-      <Phrase><b>Le graphe</b>&nbsp;: ce qu’il y a sur ton compte à la fin de chaque mois. En bas, ce qui est à toi&nbsp;: ton bénéfice net qui s’accumule, une fois tes versements retirés. Au-dessus, les provisions pour l’URSSAF, l’impôt, la TVA et la CFE&nbsp;: elles montent quand un client te paie, et baissent quand tu règles une échéance. Plein&nbsp;: réel. Hachuré&nbsp;: prévu.</Phrase>
+      <Phrase><b>Le graphe</b>&nbsp;: ce qu’il y a sur ton compte à la fin de chaque mois. En bas, ta trésorerie nette&nbsp;: ton bénéfice après impôt qui s’accumule, une fois tes versements retirés. Au-dessus, les provisions pour l’URSSAF, l’impôt, la TVA et la CFE&nbsp;: elles montent quand un client te paie, et baissent quand tu règles une échéance. Plein&nbsp;: réel. Hachuré&nbsp;: prévu.</Phrase>
       <Phrase><b>Le mois en cours</b> est ton compte d’aujourd’hui. Ce qui doit encore en sortir ou y entrer compte dans le mois suivant.</Phrase>
       <Phrase><b>Le prévu</b>&nbsp;: tes factures envoyées, à leur échéance, puis tes missions comme tu les as renseignées dans Activité.
         {prevu !== null && prevu > 0 ? <> Tes dépenses, à la moyenne de tes derniers mois&nbsp;: <Montant>{eur(prevu)}</Montant>.</> : ' Tes dépenses à venir n’y sont pas : il n’y en a pas assez de notées.'}
@@ -106,7 +106,7 @@ function InfoDesMois({ faits, prevu, taux, passageTva }: {
         {faits.echeances.some((e) => e.nature === 'cfe') && ' La CFE de l’an prochain n’est pas encore comptée : son avis arrive en novembre.'}
       </Phrase>
       <Phrase><b>Écarts de provisions</b>&nbsp;: ce que les provisions ont pris ou rendu sans nouvel encaissement. Une cotisation payée un peu plus ou un peu moins que prévu, un taux d’impôt qui bouge quand l’année se précise.</Phrase>
-      <Phrase><b>Jour le plus bas</b> (le rond)&nbsp;: le jour où «&nbsp;à toi&nbsp;» est au plus bas dans ce qui reste de l’année choisie. Il tombe souvent juste avant le paiement d’un client, ce que la fin de mois ne montre pas.</Phrase>
+      <Phrase><b>Jour le plus bas</b> (le rond)&nbsp;: le jour où ta trésorerie nette est au plus bas dans ce qui reste de l’année choisie. Il tombe souvent juste avant le paiement d’un client, ce que la fin de mois ne montre pas.</Phrase>
       <Phrase><b>Pour retrouver une mission</b>&nbsp;: les mois entre la fin de tes missions et le moment où il faut avoir recommencé pour être payé à temps, au délai de paiement de ton dernier client. Il compte ta trésorerie de sécurité comme de l’argent à dépenser.</Phrase>
     </>
   );
@@ -128,7 +128,7 @@ function Legende({ mois, an, securite, bas, nonSigne }: {
   );
   return (
     <p className={t.legende}>
-      {evolution('var(--green)', 'à toi', a.aToi, z.aToi)}
+      {evolution('var(--green)', 'trésorerie nette', a.aToi, z.aToi)}
       {evolution('var(--bar-soft)', 'provisions', provisionsDe(a), provisionsDe(z))}
       {connus.some(estPrevu) && <span><i className={t.hachures} aria-hidden="true" />prévu</span>}
       {securite > 0 && <span><i className={t.pointilles} aria-hidden="true" />sécurité</span>}
@@ -191,8 +191,8 @@ function Graphe({ mois, an, i: choisi, ouvert, securite, bas, suite, onChoisir }
   };
 
   const vise = mois[choisi] ?? null;
-  const nom = `Ce qu’il y a sur ton compte à la fin de chaque mois de ${an}, ce qui est à toi et les provisions, en milliers d’euros. `
-    + (vise === null ? '' : `${moisSeul(vise.mois)} choisi${confidentiel ? '' : `, à toi ${eur(vise.aToi)}, provisions ${eur(provisionsDe(vise))}`}. `)
+  const nom = `Ce qu’il y a sur ton compte à la fin de chaque mois de ${an}, ta trésorerie nette et les provisions, en milliers d’euros. `
+    + (vise === null ? '' : `${moisSeul(vise.mois)} choisi${confidentiel ? '' : `, trésorerie nette ${eur(vise.aToi)}, provisions ${eur(provisionsDe(vise))}`}. `)
     + 'Flèches gauche et droite : le mois. Haut et bas : la partie.';
   return (
     <div className={t.graphe} ref={cadre}>
@@ -236,7 +236,7 @@ function Graphe({ mois, an, i: choisi, ouvert, securite, bas, suite, onChoisir }
           <circle data-bas="" cx={xDe(moisDuBas)} cy={zero - Math.max(0, bas.aToi) * echelle} r={telephone ? 4 : 5.5} fill="var(--card-a)"
             stroke={`var(--${bas.aToi < 0 ? 'red' : bas.aToi < securite ? 'amber' : 'text'})`} strokeWidth="2" />
         )}
-        {!telephone && <text className={t.fort} x={0} y={H - 3} style={{ fill: 'var(--green)' }}>à toi</text>}
+        {!telephone && <text className={t.fort} x={0} y={H - 3} style={{ fill: 'var(--green)' }}>trésorerie nette</text>}
         <line className={t.axe} x1={gauche} x2={L} y1={zero} y2={zero} />
       </svg>
       <Tableau mois={mois} an={an} />
@@ -251,7 +251,7 @@ function Tableau({ mois, an }: { readonly mois: readonly (MoisDuCompte | null)[]
     <div className={t.horsEcran}>
       <table>
         <caption>Ton compte à la fin de chaque mois de {an}</caption>
-        <thead><tr><th scope="col">Mois</th><th scope="col">Solde</th><th scope="col">À toi</th><th scope="col">Provisions</th></tr></thead>
+        <thead><tr><th scope="col">Mois</th><th scope="col">Solde</th><th scope="col">Trésorerie nette</th><th scope="col">Provisions</th></tr></thead>
         <tbody>
           {mois.map((m) => m !== null && (
             <tr key={m.mois}>
@@ -289,7 +289,7 @@ function Reperes({ bas, suite, minimum, securite, aujourdhui, onBas, faits, base
           <button type="button" className={t.repere} onClick={onBas}>
             <small>Jour le plus bas</small>{' '}
             <b className={etat === null ? undefined : t[etat]}>{etat !== null && <span aria-hidden="true">{etat === 'retard' ? '▲ ' : '◇ '}</span>}<Euro m={bas.aToi} /></b>{' '}
-            <small className={t.suite}>à toi, le {leJour(bas.le, aujourdhui)}{bas.avantUnPaiement && <>,<br />avant un paiement client</>}</small>
+            <small className={t.suite}>trésorerie nette, le {leJour(bas.le, aujourdhui)}{bas.avantUnPaiement && <>,<br />avant un paiement client</>}</small>
           </button>
         )}
         <div className={t.repere}>

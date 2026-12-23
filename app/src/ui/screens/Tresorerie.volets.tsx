@@ -60,7 +60,7 @@ function Versable({ aToi, reserve, versable, children }: {
   return (
     <>
       <ul className={t.compte}>
-        <L total nom="À toi" montant={aToi} />
+        <L total nom="Trésorerie nette" montant={aToi} />
         <L nom="Trésorerie de sécurité" montant={-reserve} />
         <L total nom="Tu peux te verser" montant={versable} />
         {children}

@@ -166,7 +166,7 @@ describe('ce qu’on se verse, et l’autre compte', () => {
     const f = { ...base(), echeances: [{ id: 'acompte', nature: 'impot' as const, montant: euros(150), echeanceLe: dateISO('2026-12-15'), payeeLe: null, montantPaye: null, exercice: 2026 }] };
     const verse = ligne('2026-11-09', 'VIR COMPTE PERSO DEMO', -3000, { sansContrepartie: 'remuneration' });
     const seul = { ...f, mouvementsBancaires: [verse, ligne('2026-12-09', 'VIR COMPTE PERSO DEMO', -3000)] };
-    expect(lire(seul).map(dit)).toEqual(['remuneration · Versé à toi']);
+    expect(lire(seul).map(dit)).toEqual(['remuneration · Versé sur ton compte perso']);
     const avecImpot = { ...f, mouvementsBancaires: [verse, ligne('2026-12-09', 'VIR COMPTE PERSO DEMO', -3150)] };
     expect(lire(avecImpot)[0]?.doute).toBe('part_impot');
   });

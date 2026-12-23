@@ -51,7 +51,7 @@ export function GrapheDesMois({ s, largeur, hauteur }: { readonly s: SyntheseBan
     <>
       <svg
         className={st.moisGraphe} viewBox={`0 0 ${largeur} ${hauteur}`} role="img"
-        aria-label={`Chiffre d’affaires encaissé et bénéfice net après impôt de chaque mois, en milliers d’euros${reel[0] === undefined ? '' : `, réalisé ${depuisMois(moisEtAnnee(reel[0].mois))} à ${moisEtAnnee((reel.at(-1) ?? reel[0]).mois)}`}${prevu === undefined ? '' : `, prévisionnel ${depuisMois(moisEtAnnee(prevu.mois))} à ${moisEtAnnee((mois.at(-1) ?? prevu).mois)}`}.`}
+        aria-label={`Chiffre d’affaires encaissé et bénéfice après impôt de chaque mois, en milliers d’euros${reel[0] === undefined ? '' : `, réalisé ${depuisMois(moisEtAnnee(reel[0].mois))} à ${moisEtAnnee((reel.at(-1) ?? reel[0]).mois)}`}${prevu === undefined ? '' : `, prévisionnel ${depuisMois(moisEtAnnee(prevu.mois))} à ${moisEtAnnee((mois.at(-1) ?? prevu).mois)}`}.`}
       >
         {prevu !== undefined && <rect className={st.zonePrevue} x={limite} y={0} width={largeur - limite} height={bas} rx={6} />}
         <line className={st.base} x1={0} x2={largeur} y1={bas} y2={bas} />
@@ -101,8 +101,8 @@ function LegendeDesMois({ moyennes = false }: { readonly moyennes?: boolean }) {
   return (
     <p className={st.legende}>
       <span><i className={st.cleCa} />chiffre d’affaires HT</span>
-      <span><i className={st.cleNet} />dont bénéfice net après impôt</span>
-      {moyennes && <><span><i className={st.cleTraitCa} />CA moyen</span><span><i className={st.cleTraitNet} />bénéfice net moyen</span></>}
+      <span><i className={st.cleNet} />dont bénéfice après impôt</span>
+      {moyennes && <><span><i className={st.cleTraitCa} />CA moyen</span><span><i className={st.cleTraitNet} />bénéfice moyen</span></>}
     </p>
   );
 }

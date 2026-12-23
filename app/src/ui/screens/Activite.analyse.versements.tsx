@@ -76,7 +76,7 @@ export function OngletVersements({ periode, telephone, onOuvrir }: {
     <section className={`${st.carte} ${o.pied}`} aria-label="Ton compte">
       <ul className={o.portes}>
         <Porte
-          nom="À toi sur ton compte" note={close ? `fin ${moisSeul(mois[mois.length - 1]?.mois ?? m0)}` : 'et dans les mois à venir'}
+          nom="Trésorerie nette" note={close ? `fin ${moisSeul(mois[mois.length - 1]?.mois ?? m0)}` : 'et dans les mois à venir'}
           valeur={disponible === null ? '—' : <Montant>{eur(disponible)}</Montant>} onOuvrir={() => onOuvrir('dispo')}
         />
         {/* Retirée d'abord comme une redite de Factures : elle est la seule, à
@@ -129,7 +129,7 @@ function CarteDeBalance(
       </div>
       {f === undefined ? <p className={st.indication}>Rien n’est encore arrivé sur cette période.</p> : (<>
         <Legende series={[
-          { nom: 'entré', fond: 'var(--green-lite)' }, { nom: 'versé à toi', fond: 'var(--bar-soft)' }, { nom: 'charges', fond: 'var(--c-urssaf)' },
+          { nom: 'entré', fond: 'var(--green-lite)' }, { nom: 'versé sur ton compte perso', fond: 'var(--bar-soft)' }, { nom: 'charges', fond: 'var(--c-urssaf)' },
           { nom: 'balance', fond: 'var(--text)', trait: true }, ...(prevu ? [{ nom: 'attendu', fond: 'var(--green-deep)' }] : [])
         ]} />
         <GrapheDesFlux flux={flux} cumule={cumule} parAn={parAn} moisCourant={m0} telephone={telephone} choisi={cumule ? null : f.mois}

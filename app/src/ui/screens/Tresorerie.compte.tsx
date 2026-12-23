@@ -80,7 +80,7 @@ const mouvements = (n: number): string => `${n} mouvement${n > 1 ? 's' : ''}`;
 function InfoDuCompte({ releve }: { readonly releve: boolean }) {
   return (
     <>
-      <Phrase><b>L’anneau</b>&nbsp;: à qui est l’argent de ton compte aujourd’hui. « À toi » est ton bénéfice net pas encore versé, trésorerie de sécurité comprise. Le reste est provisionné&nbsp;: tu le dois déjà, ou tu le devras sur ce que tu as encaissé.</Phrase>
+      <Phrase><b>L’anneau</b>&nbsp;: à qui est l’argent de ton compte aujourd’hui. La trésorerie nette est ton solde moins les provisions&nbsp;: ton bénéfice après impôt pas encore versé, trésorerie de sécurité comprise. Le reste est provisionné&nbsp;: tu le dois déjà, ou tu le devras sur ce que tu as encaissé.</Phrase>
       <Phrase>Chaque part s’ouvre&nbsp;: tu y vois de quoi elle est faite, ce que tu as déjà payé compris.</Phrase>
       {releve && <Phrase><b>Rapprochement</b>&nbsp;: FREEL range chaque ligne du relevé dans sa rubrique, avec la facture, la dépense ou l’échéance qu’elle règle. Ce qui est sûr se rapproche seul, à l’import. Quand il n’est pas sûr, il te pose la question.</Phrase>}
       <Phrase>Une ligne pas encore classée n’est pas retirée du solde.</Phrase>
@@ -95,7 +95,7 @@ function Parts({ etat, base, aujourdhui, onOuvrir }: {
   const v = base.depart.provisions;
   const aToi = etat.tresorerie.dispo;
   const parts: readonly { readonly cle: Cle; readonly nom: string; readonly montant: number }[] = [
-    { cle: 'toi' as const, nom: 'À toi', montant: aToi },
+    { cle: 'toi' as const, nom: 'Trésorerie nette', montant: aToi },
     ...CLES_PARTS.map((cle) => ({ cle, nom: NOM_PART[cle], montant: v[cle] }))
       // L'impôt sans foyer complet n'est pas nul, il est inconnu : la ligne reste.
       .filter((x) => x.montant >= 0.5 || (x.cle === 'impot' && etat.foyerIncomplet !== null))
@@ -107,7 +107,7 @@ function Parts({ etat, base, aujourdhui, onOuvrir }: {
     return i < 0 ? null : pc[i] ?? 0;
   };
   /* L'anneau ne se dessine que là où il dit vrai (règle E12) : trois à cinq
-     parts positives qui font le solde. Un « à toi » négatif, ou un impôt inconnu,
+     parts positives qui font le solde. Une trésorerie nette négative, ou un impôt inconnu,
      n'a pas d'arc — l'anneau attribuerait le compte entier aux autres. */
   const anneau = positives.length >= 3 && aToi > 0 && etat.foyerIncomplet === null;
   return (
@@ -115,7 +115,7 @@ function Parts({ etat, base, aujourdhui, onOuvrir }: {
       {anneau
         ? <Anneau parts={positives} pourcent={part('toi') ?? 0} onOuvrir={onOuvrir} />
         : aToi > 0 && positives.length > 1 && etat.foyerIncomplet === null && (
-          <BarreDesParts tout="Ton solde" parts={positives.map((x) => ({ nom: x.cle === 'toi' ? 'à toi' : x.nom, teinte: x.cle, montant: x.montant }))} />
+          <BarreDesParts tout="Ton solde" parts={positives.map((x) => ({ nom: x.cle === 'toi' ? 'trésorerie nette' : x.nom, teinte: x.cle, montant: x.montant }))} />
         )}
       <ul className={t.parts} aria-label="À qui est l’argent du compte">
         {parts.map((x) => (
@@ -148,7 +148,7 @@ function Anneau({ parts, pourcent, onOuvrir }: {
   const total = parts.reduce((s, x) => s + x.montant, 0);
   let depart = 0;
   return (
-    <svg className={t.anneau} viewBox="0 0 140 140" role="img" aria-label={`${pourcent} % de ton solde est à toi, ${100 - pourcent} % est provisionné`}>
+    <svg className={t.anneau} viewBox="0 0 140 140" role="img" aria-label={`${pourcent} % de ton solde est ta trésorerie nette, ${100 - pourcent} % est provisionné`}>
       {parts.map((x) => {
         const longueur = (x.montant / total) * TOUR;
         const ici = depart;
@@ -159,8 +159,8 @@ function Anneau({ parts, pourcent, onOuvrir }: {
             strokeDasharray={`${trait} ${TOUR - trait}`} strokeDashoffset={-ici} onClick={() => onOuvrir(x.cle)} />
         );
       })}
-      <text className={t.part} x="70" y="71" textAnchor="middle">{pourcent} %</text>
-      <text x="70" y="88" textAnchor="middle">à toi</text>
+      <text className={t.part} x="70" y="66" textAnchor="middle">{pourcent} %</text>
+      <text x="70" y="82" textAnchor="middle">trésorerie<tspan x="70" dy="13">nette</tspan></text>
     </svg>
   );
 }

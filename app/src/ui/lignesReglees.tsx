@@ -78,7 +78,7 @@ function uneSeule(faits: Faits, m: MouvementBancaire, e: EcritureRapprochable | 
   const titre = m.rapprocheAvec !== null
     ? e === null ? 'Rapprochée' : e.nature === 'echeance' ? `${e.libelle}, échéance payée`
       : e.nature === 'recette' && m.montant > 0 ? `${numero ? `Facture ${numero}` : e.libelle}, encaissée` : e.libelle || 'Rapprochée'
-    : versement ? 'Versé à toi' : m.ignoree ? 'Rien à voir avec ton activité' : m.montant < 0 ? 'Frais ou remboursement' : 'Remboursement ou apport';
+    : versement ? 'Versé sur ton compte perso' : m.ignoree ? 'Rien à voir avec ton activité' : m.montant < 0 ? 'Frais ou remboursement' : 'Remboursement ou apport';
   const detail = versement ? m.impot == null ? null : <>dont <PartImpotDite part={m.impot} /></>
     : m.rapprocheAvec !== null ? null : m.ignoree ? 'ne compte nulle part' : 'compte dans ton solde';
   const signes = !classeeSeule(m) ? null

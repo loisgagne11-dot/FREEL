@@ -184,12 +184,12 @@ async function toucher(cible, quoi) {
   }
 }
 
-/** Le solde, « à toi » et chaque provision, lus à la Trésorerie. */
+/** Le solde, la trésorerie nette et chaque provision, lus à la Trésorerie. */
 async function compteLu(page, base) {
   await ouvrir(page, base, 'tresorerie');
   const t = await lire(page);
   const parts = {};
-  for (const nom of ['À toi', 'Impôt', 'URSSAF', 'TVA', 'CFE']) parts[nom] = montant(t, nom) ?? 0;
+  for (const nom of ['Trésorerie nette', 'Impôt', 'URSSAF', 'TVA', 'CFE']) parts[nom] = montant(t, nom) ?? 0;
   const solde = Number(/([\d ]+) €\|(?:le [^|]*, )?relevé du/.exec(t)?.[1].replace(/ /g, '') ?? NaN);
   return { solde, ...parts, du: parts['Impôt'] + parts.URSSAF + parts.TVA + parts.CFE };
 }
@@ -291,7 +291,7 @@ try {
   constate(proche(apres.solde, avant.solde + bouge), 'le solde bouge des seules lignes nouvelles', `${avant.solde} → ${apres.solde} €`);
   constate(apres.CFE === 0, 'la CFE payée quitte les provisions', `${avant.CFE} → ${apres.CFE} €`);
   constate(apres.URSSAF < avant.URSSAF - 4000, 'le trimestre payé quitte les provisions', `${avant.URSSAF} → ${apres.URSSAF} €`);
-  constate(proche(apres.solde, apres['À toi'] + apres.du, 4), 'le solde est la somme de ses parts', `${apres['À toi']} + ${apres.du} = ${apres.solde} €`);
+  constate(proche(apres.solde, apres['Trésorerie nette'] + apres.du, 4), 'le solde est la somme de ses parts', `${apres['Trésorerie nette']} + ${apres.du} = ${apres.solde} €`);
 
   console.log('\n🔔 Les alertes suivent');
   await ouvrir(bureau, base, 'obligations');
@@ -308,11 +308,11 @@ try {
     textes[adresse] = await lire(bureau);
   }
   const { pilote: p, 'activite/analyse': a, 'activite/analyse/versements': v, factures: fa, synthese: s } = textes;
-  accord('ce qui est à toi', {
-    Trésorerie: apres['À toi'],
-    Pilote: montant(p, 'Disponible') ?? montantAvant(p, 'à toi, sur'),
-    Analyse: montant(v, 'Disponible', 'À toi sur ton compte'),
-    Synthèse: montant(s, 'Disponible', 'À toi sur ton compte', 'Trésorerie disponible')
+  accord('la trésorerie nette', {
+    Trésorerie: apres['Trésorerie nette'],
+    Pilote: montant(p, 'Disponible') ?? montantAvant(p, 'de trésorerie nette, sur'),
+    Analyse: montant(v, 'Disponible', 'Trésorerie nette'),
+    Synthèse: montant(s, 'Disponible', 'Trésorerie nette', 'Trésorerie disponible')
   });
   accord('ce qui est provisionné', {
     Trésorerie: apres.du,
@@ -320,8 +320,9 @@ try {
     Analyse: nombre(/, reste ([\d ]+) €/.exec(a)?.[1])
   }, 4);
   accord('le bénéfice après impôt', {
-    Pilote: montant(p, 'Bénéfice après impôt'),
-    Analyse: montant(a, 'Bénéfice après impôt', 'À toi, après impôt'),
+    // Sous « Ton année » : en tête de page, le même nom dit la facture reçue.
+    Pilote: montant(p.slice(p.indexOf('Ton année')), 'Bénéfice après impôt'),
+    Analyse: montant(a, 'Bénéfice après impôt'),
     // Au tableau « année par année », c'est la troisième colonne de l'année en cours, à ce jour.
     Synthèse: montant(s, 'Bénéfice après impôt') ?? nombre(/2026 au 15 décembre(?:\s+[\d ]+ €){2}\s+([\d ]+) €/.exec(s)?.[1])
   });

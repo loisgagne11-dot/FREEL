@@ -120,8 +120,8 @@ describe('le bénéfice, avant et après impôt', () => {
     const c = heros();
     expect(texte(c)).toMatch(/encaissé hors taxes, au 10 juin 2026/u);
     expect(await screen.findByRole('heading', { name: /^Où vont tes 22\s720\s€ HT encaissés$/u })).toBeTruthy();
-    expect(within(c).getByRole('img').getAttribute('aria-label')).toMatch(/À toi, après impôt 18\s077\s€/u);
-    expect(texte(await ligne(/^À toi, après impôt/u))).toMatch(/18 077 € ?80 %/u);
+    expect(within(c).getByRole('img').getAttribute('aria-label')).toMatch(/Bénéfice après impôt 18\s077\s€/u);
+    expect(texte(await ligne(/^Bénéfice après impôt/u))).toMatch(/18 077 € ?80 %/u);
     expect(texte(await ligne(/^Cotisations et CFP/u))).toMatch(/2 953 € ?13 %/u);
     expect(texte(await ligne(/^Dépenses/u))).toMatch(/1 190 € ?5 % ?● tout est payé/u);
   });
@@ -135,7 +135,7 @@ describe('le bénéfice, avant et après impôt', () => {
       { ...mv, id: 'seul', date: dateISO('2026-03-10'), montant: euros(-2000), sansContrepartie: 'remuneration', rapprocheAvec: null, ignoree: false }
     ] } });
     ouvrir();
-    expect(texte(await ligne(/^À toi, après impôt/u))).toMatch(/2 000 € déjà versés, sur 1 mois connu/u);
+    expect(texte(await ligne(/^Bénéfice après impôt/u))).toMatch(/2 000 € déjà versés, sur 1 mois connu/u);
   });
 
   /* « Cotisations et CFP » disait 468 € ici et 547 € dans le détail du mois :
@@ -162,7 +162,7 @@ describe('le bénéfice, avant et après impôt', () => {
     ouvrir();
     await ligne(/^Dépenses/u);
     const noms = [...document.querySelectorAll('ul button[aria-expanded]')].map((b) => espaces(b.querySelector('span')?.textContent ?? ''));
-    expect(noms).toEqual(['À toi, après impôt', 'Cotisations et CFP', 'Dépenses', 'Impôt sur le revenu', 'TVA']);
+    expect(noms).toEqual(['Bénéfice après impôt', 'Cotisations et CFP', 'Dépenses', 'Impôt sur le revenu', 'TVA']);
   });
 
   /*
@@ -172,7 +172,7 @@ describe('le bénéfice, avant et après impôt', () => {
    */
   it('ouvre le bénéfice en équation : avant impôt, puis l’impôt sur le revenu, puis ce qui reste', async () => {
     ouvrir();
-    const v = await volet(/^À toi, après impôt/u, /^Ton bénéfice, avant et après impôt/u);
+    const v = await volet(/^Bénéfice après impôt/u, /^Ton bénéfice, avant et après impôt/u);
     await within(v).findAllByRole('definition', undefined, { timeout: 3000 });
     const termes = [...(v.querySelector('dl') as HTMLElement).children].map((d) => texte(d as HTMLElement));
     expect(termes).toEqual([

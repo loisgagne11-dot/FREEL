@@ -157,8 +157,8 @@ const VUES = [
     ['depenses', '', 'Dépenses', 'li'],
     /* Lot 77 (décision 38) : le bénéfice en équation — les charges, le bénéfice
        avant impôt, l'impôt sur le revenu, ce qui reste. */
-    ['benefice', '', 'À toi, après impôt', 'dl'],
-    ['disponible', '/versements', 'À toi sur ton compte', 'svg'], ['encaisser', '/versements', 'À encaisser', 'dl'],
+    ['benefice', '', 'Bénéfice après impôt', 'dl'],
+    ['disponible', '/versements', 'Trésorerie nette', 'svg'], ['encaisser', '/versements', 'À encaisser', 'dl'],
     ['seuil', '/journees', 'Avant le seuil de CA', 'dl, ul'], ['tjm', '/journees', 'Sur une journée', 'table, li'],
     ['clients', '/journees', 'Ton premier client', 'li']
   ].map(([nom, onglet, ligne, attendu]) => ({
@@ -290,7 +290,7 @@ const VUES = [
   /* La Trésorerie se compare à `direction/tresorerie-ton-compte.html`
      (lot 101). Son contenu arrive à la demande : on attend la dernière carte. */
   { hash: '#/tresorerie', nom: 'tresorerie', handoff: 'argent-tresorerie', scene: 'pilote', recharger: true, attendre: LARGEUR < 761 ? 'text=C’est rapproché' : 'text=Jour le plus bas' },
-  ...[['a-qui', 'à qui est cet argent'], ['part-a-toi', 'À toi'], ['part-impot', 'Impôt'], ['part-urssaf', 'URSSAF'], ['part-tva', 'TVA'], ['part-cfe', 'CFE'],
+  ...[['a-qui', 'à qui est cet argent'], ['part-a-toi', 'Trésorerie nette'], ['part-impot', 'Impôt'], ['part-urssaf', 'URSSAF'], ['part-tva', 'TVA'], ['part-cfe', 'CFE'],
   ].map(([nom, bouton]) => ({
     hash: '#/tresorerie', nom: `tresorerie-${nom}`, scene: 'pilote', recharger: true, cadre: true,
     clics: [`button[aria-haspopup="dialog"]:has-text("${bouton}")`], apres: '[role="dialog"]'

@@ -11,7 +11,7 @@
   .colonne > * { flex: 0 0 auto; }
   .colonne > :last-child { flex: 1 0 auto; }
   /* La colonne la plus courte étire ses lignes, pas un vide sous elles. */
-  .colonne > :last-child > button:not([class*='verser']), .colonne > :last-child > a[class*='porte'] { flex: 1 0 auto; }
+  .colonne > :last-child > button, .colonne > :last-child > a[class*='porte'] { flex: 1 0 auto; }
 }
 /* Une seule colonne : ce qui presse passe avant le compte. */
 @media (max-width: 900px) {
@@ -40,17 +40,17 @@
 .tete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; font-size: 14px; }
 .sur b { font-weight: 600; color: var(--text); }
 .corps [data-testid='pourcentages'] { margin-bottom: 10px; }
-.retraits { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+.deQuoi { margin: -8px 0 6px; font-size: 14px; color: var(--muted); }
 .pastille { margin: 14px 0 0; font-size: 14px; }
 .aLaisser { margin: 10px 0 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
-.verser, .secondaire {
+.secondaire {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 18px; border-radius: 999px;
-  border: 1.5px solid var(--green); background: none; color: var(--green); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer;
+  border: 1px solid var(--line-2); background: none; color: var(--text); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer;
 }
-.secondaire { border: 1px solid var(--line-2); color: var(--text); margin-bottom: 16px; }
+.secondaire { margin-bottom: 16px; }
 .pleine { display: flex; }
 .pleine.fin { margin: 14px 0 0; }
-.verser:hover, .secondaire:hover { background: var(--tint-2); }
+.secondaire:hover { background: var(--tint-2); }
 .horsEcran { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ---------- à faire ---------- */
@@ -147,10 +147,10 @@
 /* 64 px et le bouton demandent 420 px de carte : deux colonnes serrées n'en ont pas autant. */
 @media (min-width: 901px) and (max-width: 1180px) { .grand { font-size: 52px; } }
 
-.ouvre:focus-visible, .verser:focus-visible, .secondaire:focus-visible, .geste:focus-visible,
+.ouvre:focus-visible, .secondaire:focus-visible, .geste:focus-visible,
 .solde:focus-visible, .case:focus-visible, .repli > summary:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 
-@media print { .verser, .secondaire, .geste { display: none; } }
+@media print { .secondaire, .geste { display: none; } }
 
 /* ---------- volets ---------- */
 .volet { min-width: 0; }

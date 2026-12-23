@@ -35,7 +35,7 @@ Où on les lit : « Ton année » au Pilote (le bénéfice avant impôt en chiff
 l'après-impôt dans la note), le héros de l'Analyse et son équation, la carte
 et le tableau des années de la Synthèse, le rapport PDF. Toujours dans cet
 ordre : l'avant-impôt d'abord, l'après-impôt dessous. L'après-impôt porte le
-vert de la part « à toi » ; l'avant-impôt, dont l'impôt reste à payer, ne le
+vert de la part du bénéfice ; l'avant-impôt, dont l'impôt reste à payer, ne le
 porte pas.
 
 ## Le compte, aujourd'hui
@@ -47,15 +47,15 @@ porte pas.
 | **À payer ce mois-ci** | La part du dû qui tombe d'ici la fin du mois, retards compris : la tête de la colonne du flux du mois (lot 79). Ce qui est déjà payé dans le mois se dit à côté, « déjà payé ». |
 | **À payer plus tard** | Ce qui se paie après le mois : la somme de deux lignes du flux, « Échéances des mois suivants » (déjà saisies) et « À payer plus tard, sur tes encaissements » (les charges des encaissements pas encore déclarés, pas encore appelées). |
 | **Disponible** | Solde − dû. |
-| **À toi** | Au Pilote, à la Trésorerie et dans Synthèse › Ton activité, le disponible : ton bénéfice net accumulé et pas encore versé, trésorerie de sécurité comprise. Un seul nom dans l'anneau, le graphe et leurs détails. |
-| **Provisionné, provisions** | Au Pilote (« provisionné » seulement) et à la Trésorerie, le dû, part par part : impôt, URSSAF (formation comprise), TVA, CFE. Ce qui est déjà sur le compte et n'est pas à toi. |
+| **Trésorerie nette** | Au Pilote, à la Trésorerie, à l'Analyse et à la Synthèse, solde − dû, à une date : ton bénéfice après impôt accumulé et pas encore versé, trésorerie de sécurité comprise. Un seul nom dans l'anneau, le graphe et leurs détails (« à toi » jusqu'au 23/12, décision 69). |
+| **Provisionné, provisions** | Au Pilote (« provisionné » seulement) et à la Trésorerie, le dû, part par part : impôt, URSSAF (formation comprise), TVA, CFE. Ce qui est déjà sur le compte et en partira. |
 | **Écart de provisions** | Ce que les provisions ont pris ou rendu dans un mois sans nouvel encaissement : un montant payé différent du montant prévu, un taux d'impôt qui bouge. |
-| **Point le plus bas** | Le jour où « à toi » est au plus bas dans ce qui reste de l'année choisie. |
-| **Minimum souhaité** | Ce que tu veux te verser au moins chaque mois : le besoin mensuel des Réglages. Retiré d'« à toi » dans les mois à venir. |
+| **Point le plus bas** | Le jour où la trésorerie nette est au plus bas dans ce qui reste de l'année choisie. |
+| **Minimum souhaité** | Ce que tu veux te verser au moins chaque mois : le besoin mensuel des Réglages. Retiré de la trésorerie nette dans les mois à venir. |
 | **Pour retrouver une mission** | Les mois entre la fin de tes missions et le moment où il faut avoir recommencé pour être payé à temps, au délai de paiement de ton dernier client. |
 | **Trésorerie de sécurité** | Le montant gardé sur le compte quoi qu'il arrive, fixé dans Réglages › Trésorerie & versements ; le plancher tracé sur les courbes (« sécurité »). |
 | **Tu peux te verser** | Disponible − trésorerie de sécurité, jamais négatif. En micro, se verser de l'argent n'est pas une charge : la personne et l'entreprise sont la même. |
-| **Versé (ce que tu t'es versé)** | Les virements vers ton compte personnel, moins ce qu'ils comprennent d'impôt : la part « pour toi ». La part d'impôt se dit à côté, avec l'année de revenus qu'elle règle. |
+| **Versé (ce que tu t'es versé)** | « Versé sur ton compte perso » : les virements vers ton compte personnel, moins ce qu'ils comprennent d'impôt : la part « pour toi ». La part d'impôt se dit à côté, avec l'année de revenus qu'elle règle. |
 | **Rapprochée seule** | Une ligne du relevé que FREEL a écrite sans te demander, parce qu'elle est sûre : le montant au centime et la date (d'une échéance, d'un encaissement, d'un achat noté à l'avance), une règle posée, une dépense qui revient, ou une rubrique que le libellé nomme. Elle s'annule d'un geste. Plusieurs lignes à la fois ne se classent jamais seules : FREEL propose. |
 | **Règle de classement** | Ce qu'une de tes réponses dit des lignes suivantes : même libellé, même montant au centime. Jamais déduite d'un libellé. |
 | **À vérifier** | Au relevé, les questions en attente : les seules lignes où FREEL hésite. Plusieurs lignes d'un même paiement n'en font qu'une. Le même nombre au Relevé, à la Trésorerie et au Pilote (« À toi de dire » jusqu'au 23/12). « À classer » compte les seuls débits, d'un mois. |
@@ -68,10 +68,10 @@ porte pas.
 | **Sur ton autre compte** | Ce que tu as viré vers ton autre compte pro et qui n'a encore payé aucune échéance. Compté dans le solde : l'argent n'est pas dépensé. |
 | **Frais ou remboursement** | Une ligne sans pièce qui compte dans le solde (« sans contrepartie » jusqu'au 23/12). « Rien à voir avec ton activité » ne compte nulle part (« ignorée »). |
 | **À classer** | Les débits de ton relevé, sur le mois, dont tu n'as encore rien dit : leur nombre et leur montant TTC. Hors des charges et du net du mois, et hors du solde calculé : on ignore encore s'ils sont une échéance ou une dépense déjà comptée. |
-| **À toi sur la facture reçue** | Une facture reçue ce mois-ci : ce qui est arrivé TTC, moins ce qu'elle ajoute au dû (TVA, URSSAF et CFP, impôt sur le revenu). Ni les dépenses, ni ce que tu t'es versé, ni les mois précédents. Son impôt est celui de l'année projetée au simulateur, **au taux moyen**, comme dans l'Analyse (décision 43 ; le lot 82 comptait l'impôt que la facture ajoute). |
-| **Encore à te verser** | Au Pilote, le chiffre de tête (« encore versable » jusqu'au 22/12) : à toi sur les factures reçues ce mois-ci − la part des avoirs − les dépenses payées − ce que tu t'es déjà versé, sans dépasser ce que le compte permet en gardant de quoi payer le dû et la trésorerie de sécurité. Quand le compte retient quelque chose, une phrase le chiffre, « 121 € restent sur ton compte ». |
+| **Bénéfice après impôt de la facture reçue** | Au Pilote, le chiffre de tête (« à toi sur la facture reçue » jusqu'au 23/12). Une facture reçue ce mois-ci : ce qui est arrivé TTC, moins ce qu'elle ajoute au dû (TVA, URSSAF et CFP, impôt sur le revenu). Ni les dépenses, ni ce que tu t'es versé, ni les mois précédents. Son impôt est celui de l'année projetée au simulateur, **au taux moyen**, comme dans l'Analyse (décision 43 ; le lot 82 comptait l'impôt que la facture ajoute). |
+| **Reste à te verser** | Au Pilote, sous le bénéfice de la facture (« encore à te verser » jusqu'au 23/12) : bénéfice après impôt des factures reçues ce mois-ci − la part des avoirs − les dépenses payées − ce que tu t'es déjà versé, sans dépasser ce que le compte permet en gardant de quoi payer le dû et la trésorerie de sécurité. Quand le compte retient quelque chose, une phrase le chiffre, « 121 € restent sur ton compte ». |
 | **Pas encore versé de novembre** | Au Pilote, le mois suivant : ce qui restait à te verser à la fin du mois d'avant, − ce que tu t'es versé, les avoirs et les dépenses depuis, sans dépasser ce que le compte permet. |
-| **À toi au prochain paiement** | Au Pilote, quand rien n'est reçu dans le mois : ta part de la prochaine facture attendue, « ≈ » parce qu'elle est prévue. |
+| **Bénéfice après impôt du prochain paiement** | Au Pilote, quand rien n'est reçu dans le mois : ta part de la prochaine facture attendue, « ≈ » parce qu'elle est prévue. |
 | **Impôt provisionné** (« à provisionner » pour la part d'un mois) | L'impôt de l'année projetée au simulateur, pour la part déjà encaissée, − ce qui est déjà prélevé pour la même année. Un virement du compte pro qui finance un prélèvement compte comme prélevé, une seule fois. Jamais « à ajouter », ni « à garder de côté ». |
 | **TVA due** | La TVA collectée moins la TVA déductible, à payer à sa déclaration. |
 | **Passage à la TVA** | Le jour où la franchise cesse : celui de l'encaissement qui dépasse le seuil majoré, ou le 1ᵉʳ janvier qui suit un dépassement du seuil de base. Se compte hors taxes, prorata compris l'année de création. | Les clients établis hors de France, les activités exonérées. |
@@ -146,8 +146,10 @@ le dit : les deux totaux diffèrent de la TVA récupérée.
 | TVA à reverser | TVA due | décision 38 |
 | résultat net (avant ou après impôt) | bénéfice avant impôt, puis bénéfice après impôt | décision 38 |
 | Formation, formation professionnelle (la part du CA) | CFP | décision 38 |
-| versable, hors de l'Analyse | tu peux te verser | règle des cinq mots ; revenu à l'Analyse le 22/12, « moyenne versable par mois » (décision 42) ; au Pilote, « encore à te verser » |
-| « disponible » et « dû » (Pilote, Trésorerie, Synthèse › Ton activité) | à toi, provisionné | un seul nom par notion, dessin du 22/12 |
+| versable, hors de l'Analyse | tu peux te verser | règle des cinq mots ; revenu à l'Analyse le 22/12, « moyenne versable par mois » (décision 42) ; au Pilote, « reste à te verser » |
+| « disponible » et « dû » (Pilote, Trésorerie, Synthèse › Ton activité) | trésorerie nette, provisionné | un seul nom par notion, décision 69 |
+| à toi (facture, mois, année) | bénéfice après impôt | décision 69 |
+| versé à toi, versé pour toi | versé sur ton compte perso | décision 69 |
 | provisions (hors de la Trésorerie), reste à sortir, hors provisions | dû | règle des cinq mots (le rapport PDF garde « Reste à sortir » dans ses obligations, décision 31) |
 | matelas | trésorerie de sécurité | règle des cinq mots |
 

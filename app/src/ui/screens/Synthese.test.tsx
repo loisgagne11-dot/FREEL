@@ -103,8 +103,8 @@ describe('« Ton activité », sur la démonstration au 10 juin', () => {
     const { etatPilote } = await import('../../state/selecteurs.pilote');
     const dispo = etatPilote(DEMO, DEMO.echeances, new Date('2026-06-10T09:00:00Z')).tresorerie.dispo;
     render(<Synthese />);
-    expect(partie('À toi sur ton compte').replace(/\s/gu, '')).toContain(`${Math.round(dispo)}€`);
-    expect(partie('À toi sur ton compte')).toMatch(/Tu peux te verser \d+(,\d+)? mois de ton besoin/u);
+    expect(partie('Trésorerie nette').replace(/\s/gu, '')).toContain(`${Math.round(dispo)}€`);
+    expect(partie('Trésorerie nette')).toMatch(/Tu peux te verser \d+(,\d+)? mois de ton besoin/u);
   });
 
   it('imprime par le navigateur, les sujets cachés restant dans la page pour le papier', () => {
@@ -114,7 +114,7 @@ describe('« Ton activité », sur la démonstration au 10 juin', () => {
     expect(imprimer).toHaveBeenCalledOnce();
     // La feuille d'impression les montre ; démontés, ils manqueraient au papier.
     expect(screen.getAllByRole('tabpanel', { hidden: true }).filter((p) => p.hidden).map((p) => p.getAttribute('aria-label')))
-      .toEqual(['À toi sur ton compte', 'Clients', 'Seuil de CA micro', 'Prochaine déclaration']);
+      .toEqual(['Trésorerie nette', 'Clients', 'Seuil de CA micro', 'Prochaine déclaration']);
   });
 });
 

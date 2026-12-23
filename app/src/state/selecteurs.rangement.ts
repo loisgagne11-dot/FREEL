@@ -330,9 +330,9 @@ export function rangements(faits: Faits, maintenant: Date = new Date()): readonl
     const demande = demandePour(m, parCle.get(cle) ?? [m], categories, faits.regroupements);
     if (versMoi(m)) {
       const vire = vires.get(m.id);
-      if (vire !== undefined && enFace === undefined) return r('remuneration', 'Versé à toi', { partage: vire });
+      if (vire !== undefined && enFace === undefined) return r('remuneration', 'Versé sur ton compte perso', { partage: vire });
       const partage = partageDuVirement(m, faits, attendues);
-      return r('remuneration', 'Versé à toi', { partage, doute: enFace !== undefined ? 'echeance_en_face' : partage !== null ? 'part_impot' : null });
+      return r('remuneration', 'Versé sur ton compte perso', { partage, doute: enFace !== undefined ? 'echeance_en_face' : partage !== null ? 'part_impot' : null });
     }
     if (enFace !== undefined) return r(RUBRIQUE_DE[enFace.dette], enFace.libelle, { ecritures: [enFace], doute: 'echeance_en_face' });
 

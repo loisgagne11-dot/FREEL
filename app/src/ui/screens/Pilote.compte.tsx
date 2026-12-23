@@ -55,7 +55,7 @@ function partsProvisionnees(t: TresorerieDouzeMois): readonly Part[] {
 }
 
 /**
- * « Ton compte » : ce qui est à toi, ce qui partira. Le découpage du solde et la
+ * « Ton compte » : la trésorerie nette, ce qui partira. Le découpage du solde et la
  * projection sont dans Trésorerie : les deux chiffres et la dernière ligne y
  * mènent, rien ne s'y redit. Seul l'impôt à provisionner s'ouvre ici.
  */
@@ -74,7 +74,7 @@ export function CarteCompte({ aujourdhui, onOuvrir, nue = false }: {
         <>
           <Phrase><b>Provisionné</b>&nbsp;: ce qui est sur ton compte mais partira en impôt, URSSAF, TVA et CFE.</Phrase>
           <Phrase>
-            <b>À toi</b>&nbsp;: le solde moins ce qui est provisionné.
+            <b>Trésorerie nette</b>&nbsp;: le solde moins ce qui est provisionné.
             {t.reserve > 0 && <> Ta trésorerie de sécurité de <Montant>{eur(t.reserve)}</Montant> en fait partie.</>}
           </Phrase>
           {releve !== null && <Phrase><b>En banque</b>&nbsp;: d’après ton relevé du {leJour(releve, aujourdhui)} et ce que tu as noté depuis.</Phrase>}
@@ -82,11 +82,11 @@ export function CarteCompte({ aujourdhui, onOuvrir, nue = false }: {
       )}>Ton compte</Titre>
       <a className={st.solde} href="#/tresorerie">
         <b className={dispo >= 0 ? p.bon : p.mauvais}><Eur m={dispo} /></b>{' '}
-        <span>à toi, sur <Montant>{eur(solde)}</Montant> en banque</span>
+        <span>de trésorerie nette, sur <Montant>{eur(solde)}</Montant> en banque</span>
       </a>
       {dispo >= 0 && (
         <BarreDesParts tout="Ton solde" parts={[
-          { nom: 'à toi', teinte: 'toi', montant: dispo },
+          { nom: 'trésorerie nette', teinte: 'toi', montant: dispo },
           ...partsProvisionnees(t)
         ]} />
       )}

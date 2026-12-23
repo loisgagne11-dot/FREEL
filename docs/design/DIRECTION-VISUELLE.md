@@ -38,6 +38,7 @@ Donc : **les couleurs ne changent pas, le dessin change.**
 | `direction/rapprochement.html` | Le relevé bancaire : trois états (« À toi de dire », « Pas encore passé », « C’est rapproché »), une question en clair par ligne, deux virements pour trois prélèvements, « C’est quoi ? » et la dépense qui revient, au bureau et à 390 px. **Validée par le propriétaire le 23/12, codée au lot 111** (décision 63). Elle remplace `mouvements.html` pour les mots des réponses | `rapprochement-calme.png` |
 | `direction/releve-par-rubrique.html` | Le relevé bancaire, un mois à la fois : prévu et passé par rubrique, les seuls doutes « À vérifier », un « Enregistrer » pour tout, au bureau et à 390 px. **Validée par le propriétaire le 23/12, codée au lot 112** (décision 64). Elle remplace les trois états de `rapprochement.html`, dont restent la dépense qui revient et le paiement depuis l’autre compte | `releve-par-rubrique-calme.png` |
 | `direction/avis-d-impot.html` | Repérer une erreur d'impôt, à 390 px : les cases à remplir et à laisser vides, l'avis comparé au calcul de FREEL, le prélèvement anormal au relevé. **Validée par le propriétaire le 23/12, codée au lot 116** (décision 68) | `avis-d-impot-calme.png` |
+| `direction/termes-comptables.html` | Les noms de l'argent, à 390 px : « bénéfice après impôt » d'une facture en tête du Pilote, avec « reste à te verser » dessous, « trésorerie nette » au compte, « versé sur ton compte perso ». **Validée par le propriétaire le 23/12, codée au lot 118** (décision 69). Elle remplace « à toi » dans toutes les planches plus anciennes | `termes-comptables-calme.png` |
 | `direction/pilote-telephone.html` | Pilote à 390 px | `pilote-telephone-calme.png` |
 | `direction/pilote-un-montant.html` | Pilote, bureau et 390 px, un seul montant à te verser : ta part sur la facture reçue (décision 41), l’impôt pris au simulateur comme dans l’Analyse, le détail au clic. **Validée par le propriétaire le 22/12** (« ok je valide en l'etat »), codée le même jour (décision 43). Remplace `pilote-telephone.html` et la page du lot 74. Au téléphone, la Synthèse passe dans « Ton année » | `pilote-un-montant-calme.png` |
 | `direction/pilote-releve-a-trancher.html` | Pilote › À faire, un groupe « Ton relevé » pour les lignes à trancher (demande du 22/12) ; on répond dans la Trésorerie. **Validée par le propriétaire le 22/12**, codée au lot 88 | `pilote-releve-a-trancher-calme.png` |
@@ -76,7 +77,7 @@ Données fictives (Camille Demo), horloge au 10 juin 2026.
 3. **Des traits, pas des blocs.** Une donnée se dessine avec le moins d'encre
    possible : barre de 12 à 14 px à bouts ronds, courbe de 3 px, anneau de 8 px.
    Aucun aplat de couleur plus grand qu'une pastille.
-4. **La couleur veut dire quelque chose.** Vert : à toi. Ambre : à surveiller.
+4. **La couleur veut dire quelque chose.** Vert : ce qui te reste. Ambre : à surveiller.
    Rouge : en retard. Les quatre charges ont chacune la leur. Un état ne se lit
    jamais par la couleur seule : toujours un signe et un mot (● Encaissée,
    ▲ En retard, ◇ À émettre, → Envoyée).
