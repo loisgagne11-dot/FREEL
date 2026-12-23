@@ -70,7 +70,15 @@ export function OngletMissions(
     if (avant.current === choisie) return;
     const quittee = avant.current;
     avant.current = choisie;
-    if (!telephone) return;
+    if (!telephone) {
+      /* Sous 1 320 px, la fiche est SOUS la liste : choisir une mission n'avait
+         pas l'air de répondre. Elle ne bouge que si elle est hors de l'écran. */
+      const fiche = conteneur.current?.querySelector<HTMLElement>('[data-fiche]');
+      if (choisie !== '' && fiche != null && fiche.getBoundingClientRect().top > window.innerHeight - 120) {
+        fiche.scrollIntoView?.({ block: 'start' });
+      }
+      return;
+    }
     const cible = choisie !== ''
       ? conteneur.current?.querySelector<HTMLElement>('[data-fiche] h2')
       : [...(conteneur.current?.querySelectorAll<HTMLElement>('[data-mission]') ?? [])].find((e) => e.dataset['mission'] === quittee);
