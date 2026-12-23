@@ -55,6 +55,7 @@ function echeance(s: SujetATraiter, aujourdhui: DateISO): SujetEnBref {
 }
 
 export function enBref(s: SujetATraiter, aujourdhui: DateISO): SujetEnBref {
+  if (s.id.startsWith('ecart-')) return { titre: texte(s.donnees['intitule']), faits: [texte(s.donnees['contexte'])], explication: null, action: 'Voir' };
   if (s.id.startsWith('echeance-')) return echeance(s, aujourdhui);
   const d = s.donnees;
   const f = formuler(s);

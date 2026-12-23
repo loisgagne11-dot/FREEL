@@ -6,7 +6,7 @@ import { rangDUrgence } from '../../domain/calculs/aTraiter.urgence';
 import type { DateISO, Mois } from '../../domain/types';
 import { useFaits } from '../../state/store';
 import { Info } from '../components/Info';
-import { Montant } from '../components/Montant';
+import { AvecMontants, Montant } from '../components/Montant';
 import type { VuAuReleve } from '../questionsDuReleve';
 import { useTelephone } from '../useTelephone';
 import { douzeMois } from './Pilote.compte';
@@ -90,6 +90,7 @@ function useVusAuReleve(lignes: readonly LigneAFaire[] | null, aTrancher: number
 
 /** Au bureau, la hauteur des deux cartes d'à côté ; au téléphone, un écran pour toute la page. */
 const AU_BUREAU = 5;
+const ERREURS_AU_TELEPHONE = 3;
 const RETARDS_AU_TELEPHONE = 3;
 const SANS_RETARD_AU_TELEPHONE = 2;
 const TITRES_CITES = 3;
@@ -120,12 +121,13 @@ export function AFaire({ sujets, aujourdhui, onOuvrir, onNombre, entiere = false
   const nombre = lignes === null ? null : lignes.length + (aTrancher > 0 ? 1 : 0);
   useEffect(() => { onNombre?.(nombre); }, [onNombre, nombre]);
   const court = useTelephone() && !entiere;
+  const erreurs = lignes?.filter(estUnEcart) ?? [];
   const retards = lignes?.filter((l) => l.gravite === 'retard') ?? [];
-  const autres = lignes?.filter((l) => l.gravite !== 'retard') ?? [];
-  const enVue = court ? (retards.length > 0 ? retards.slice(0, RETARDS_AU_TELEPHONE) : autres.slice(0, SANS_RETARD_AU_TELEPHONE))
-    : [...retards, ...autres].slice(0, entiere ? undefined : AU_BUREAU);
+  const autres = lignes?.filter((l) => l.gravite !== 'retard' && !estUnEcart(l)) ?? [];
+  const enVue = court ? [...erreurs.slice(0, ERREURS_AU_TELEPHONE), ...(retards.length > 0 ? retards.slice(0, RETARDS_AU_TELEPHONE) : autres.slice(0, SANS_RETARD_AU_TELEPHONE))]
+    : [...erreurs, ...retards, ...autres].slice(0, entiere ? undefined : AU_BUREAU);
   const visibles = (l: LigneAFaire): boolean => enVue.includes(l);
-  const repliees = [...retards, ...autres].filter((l) => !visibles(l));
+  const repliees = [...erreurs, ...retards, ...autres].filter((l) => !visibles(l));
   const Rangee = court ? LigneCourte : LigneEntiere;
   const groupe = (ton: 'mauvais' | 'attention', nom: string, toutes: readonly LigneAFaire[]) => toutes.some(visibles) && (
     <>
@@ -137,12 +139,13 @@ export function AFaire({ sujets, aujourdhui, onOuvrir, onNombre, entiere = false
     <section className={entiere ? p.nue : `${p.carte} ${court ? p.serree : ''}`} aria-labelledby="titre-a-traiter" aria-busy={lignes === null}>
       <Titre id="titre-a-traiter" lien={<Lien href="#/obligations">Échéances</Lien>}>À faire</Titre>
       {nombre === 0 && <p className={st.rien}>Rien ne réclame ton attention aujourd’hui.</p>}
+      {groupe('mauvais', 'Erreurs probables', erreurs)}
       {groupe('mauvais', 'En retard', retards)}
       {groupe('attention', 'À faire', autres)}
       {court && repliees.length > 0 && (
         <Porte onOuvrir={() => onOuvrir('aFaire')} valeur={repliees.length}
           nom={repliees.some((l) => l.gravite === 'retard') ? <Etat ton="mauvais">Le reste</Etat> : <Etat ton="attention">À faire</Etat>}
-          note={titresCites(repliees.map((l) => l.titre))} />
+          note={<AvecMontants>{titresCites(repliees.map((l) => l.titre))}</AvecMontants>} />
       )}
       {!court && repliees.length > 0 && (
         <details className={st.repli}>
@@ -159,6 +162,9 @@ export function AFaire({ sujets, aujourdhui, onOuvrir, onNombre, entiere = false
   );
 }
 
+/** « Impôt 2025 : 4 910 € réclamés en trop » (décision 73) : ni en retard, ni à faire, une erreur à lire sur ses courbes. */
+const estUnEcart = (l: LigneAFaire): boolean => l.cle.startsWith('ecart-');
+
 /** Cinq titres faisaient quatre lignes : trois, puis leur nombre. */
 const titresCites = (titres: readonly string[]): string => (titres.length <= TITRES_CITES ? titres.join(', ')
   : `${titres.slice(0, TITRES_CITES - 1).join(', ')} et ${titres.length - TITRES_CITES + 1} autres`);
@@ -168,7 +174,7 @@ function Faits({ l, faits }: { readonly l: LigneAFaire; readonly faits: readonly
   return (
     <>
       {l.gravite === 'information' && <><Etat ton="neutre">à savoir</Etat>{faits.length > 0 && ' · '}</>}
-      {faits.map((f, i) => <span key={f}>{i > 0 && ' · '}<Montant>{f}</Montant></span>)}
+      {faits.map((f, i) => <span key={f}>{i > 0 && ' · '}{estUnEcart(l) ? <AvecMontants>{f}</AvecMontants> : <Montant>{f}</Montant>}</span>)}
     </>
   );
 }
@@ -187,7 +193,7 @@ function LigneEntiere({ l, onOuvrir }: { readonly l: LigneAFaire; readonly onOuv
     <li className={st.sujet}>
       <div className={st.sujetTexte}>
         <div className={st.sujetTitre}>
-          <span>{l.titre}</span>
+          <span><AvecMontants>{l.titre}</AvecMontants></span>
           {l.explication !== null && <Info libelle={`Comprendre : ${l.titre}`}><Montant>{l.explication}</Montant></Info>}
         </div>
         <span className={st.sujetEtat}><Faits l={l} faits={l.faits.filter((f) => f !== montant)} /></span>
@@ -200,7 +206,7 @@ function LigneEntiere({ l, onOuvrir }: { readonly l: LigneAFaire; readonly onOuv
 
 /** Au téléphone, la ligne entière est la cible. */
 function LigneCourte({ l, onOuvrir }: { readonly l: LigneAFaire; readonly onOuvrir: Ouvrir }) {
-  const ligne = { nom: l.titre, note: <Faits l={l} faits={l.faits} />, geste: l.action };
+  const ligne = { nom: <AvecMontants>{l.titre}</AvecMontants>, note: <Faits l={l} faits={l.faits} />, geste: l.action };
   return <li>{l.href === null ? <Porte {...ligne} onOuvrir={() => onOuvrir('finDAnnee')} /> : <Porte {...ligne} href={l.href} />}</li>;
 }
 
@@ -219,6 +225,7 @@ export function adresseDuSujet(id: string, ecran: string, donnees: SujetATraiter
   if (id === 'echeance-facturation-electronique-reception' || id === 'echeance-facturation-electronique-emission') {
     return '#/reglages/facturation';
   }
+  if (id.startsWith('ecart-')) return `#/activite/ecarts-${String(donnees['suivi'])}`;
   if (id === 'bareme-a-verifier') return '#/reglages/fiscal';
   if (id === 'foyer-fiscal-incomplet') return '#/reglages/impot';
   // « Préparer la suite » ouvre la mission elle-même (lot 48), pas la liste.

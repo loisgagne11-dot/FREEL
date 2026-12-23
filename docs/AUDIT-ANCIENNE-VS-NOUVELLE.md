@@ -1571,3 +1571,13 @@ Fonctions nouvelles, absentes de l'ancienne version : comparer un avis d'impôt,
 | Trouver son entreprise par son SIRET | 🟢 nouveau | Étape 1, avec un compte |
 | Reprendre une année commencée : totaux par mois, solde, périodes déclarées | 🟢 nouveau | Étape 4 |
 | Commencer sans compte, restaurer, voir la démonstration | 🟢 conservés | Accueil |
+
+## 23/12 — Lot 122, prévu et payé
+
+| Fonction | État | Où |
+|---|---|---|
+| Être prévenu d'un paiement URSSAF ou d'impôt qui ne correspond pas aux encaissements | 🟢 nouveau | Pilote, « Erreurs probables » |
+| Voir mois par mois le dû, le payé et leur écart | 🟢 nouveau | Activité › Analyse › Voir les courbes |
+| Demander un remboursement à l'URSSAF, message prêt | 🟢 nouveau | La même page |
+| Dire qu'un écart est normal, et revenir dessus | 🟢 nouveau | La même page |
+| Écart total par charge, avis d'impôt comparé | 🟢 conservés | Analyse ; Obligations › Déclaration de revenus |

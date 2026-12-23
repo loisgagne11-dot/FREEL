@@ -48,6 +48,10 @@ const OngletAnalyse = composantALaDemande(() => import('./Activite.analyse')
 const OngletComptesRendus = composantALaDemande(() => import('./Activite.compteRendu')
   .then((m) => m.OngletComptesRendus), true);
 
+/** « Prévu et payé », les courbes de l'URSSAF et de l'impôt (décision 73) : une page, pas un cinquième onglet. */
+const PageEcarts = composantALaDemande(() => import('./Activite.ecarts').then((m) => m.PageEcarts));
+const viseLesEcarts = (sousRoute: string): boolean => /^ecarts(?:-|$)/u.test(sousRoute);
+
 /** L'attente d'un formulaire, dans son panneau. Sobre : elle dure un instant. */
 function EnAttenteDeFormulaire() {
   return (
@@ -93,6 +97,8 @@ type Section = 'charge' | 'missions' | 'compte-rendu' | 'analyse';
  */
 export function sectionDeLaRoute(sousRoute: string): Section {
   if (sousRoute.startsWith(PREFIXE_MISSION) || sousRoute.startsWith(PREFIXE_FICHE)) return 'missions';
+  // Venu des courbes, « ‹ Analyse » retrouve son onglet sans passer par le planning.
+  if (viseLesEcarts(sousRoute)) return 'analyse';
   if (moisDuCompteRenduVise(sousRoute) !== null) return 'compte-rendu';
   switch (sousRoute) {
     case 'missions':
@@ -308,6 +314,7 @@ export function Activite({ mois: moisChoisi, onMois }: ProprietesActivite = {}) 
     changerDeSection('charge');
   }
 
+  if (viseLesEcarts(routeIci)) return <Suspense fallback={<EnAttenteDeFormulaire />}><PageEcarts cible={routeIci} /></Suspense>;
   return (
     <>
       {/* L'Analyse commence par son premier chiffre : l'accueil le repoussait à

@@ -101,6 +101,11 @@ export function paiementsSansPeriode(faits: Faits): readonly Echeance[] {
     && e.obligation !== REGULARISATION_URSSAF && periodesARegler(faits, e.payeeLe).length > 0);
 }
 
+/** Dite au démarrage : déclarée, à une date que personne n'a donnée. */
+export const declareeAvantFreel = (faits: Faits, mois: readonly Mois[]): boolean =>
+  faits.aRenseigner !== undefined && mois.every((m) =>
+    faits.periodesDeclarees.some((d) => d.nature === 'urssaf' && d.periode === m && d.declareeLe === null));
+
 /** Ce qu'une déclaration URSSAF réunit : les cotisations, le versement libératoire, la CFP. */
 export interface VentilationDeclaration {
   readonly cotisations: Euros;

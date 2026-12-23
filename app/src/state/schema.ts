@@ -227,8 +227,12 @@ export type { PieceAFournir };
  * facture sans numéro ni client, et le registre se dirait non conforme. Elle
  * doit refuser le dossier. Aucune migration : deux champs facultatifs, absents
  * d'un dossier commencé sans le démarrage.
+ *
+ * 52 (lot 122) : les écarts de paiement dits normaux (`ecartsNormaux`). Une
+ * version antérieure les effacerait au premier renvoi, et l'alerte éteinte
+ * sonnerait de nouveau. Elle doit refuser le dossier. Aucune migration : facultatif.
  */
-export const VERSION_SCHEMA = 51 as const;
+export const VERSION_SCHEMA = 52 as const;
 /** Cinq semaines de cinq jours ouvrés : ce que le propriétaire prend (6/12). */
 export const JOURS_DE_REPOS_PAR_DEFAUT = 25;
 export const CLE_STOCKAGE = 'freel.faits.v1' as const;
@@ -1136,6 +1140,8 @@ export interface Faits {
   readonly communeCfe?: CommuneDuSiege;
   /** Ce que disent les avis d'impôt reçus (schéma 49), un par année de revenus : des montants recopiés, rien de calculé. */
   readonly avisImpot?: readonly AvisImpot[];
+  /** « C'est normal », dit d'une erreur de paiement probable (schéma 52) : l'alerte se tait, à ce montant seulement. */
+  readonly ecartsNormaux?: readonly EcartNormal[];
   /**
    * Ce que le démarrage guidé a laissé sans réponse (schéma 51) : une étape
    * passée, un « je ne sais pas ».
@@ -1172,6 +1178,13 @@ export interface FoyerDeLAnnee {
   readonly pensionsAlimentaires: Euros | null;
   readonly reductionsImpot: Euros | null;
   readonly creditsImpot: Euros | null;
+}
+
+export interface EcartNormal {
+  /** La clé de l'erreur (`selecteurs.ecartsPaiement`) : « urssaf-2026-07 », « impot-2025 ». */
+  readonly cle: string;
+  /** L'écart accepté. Il change, l'alerte revient : 774 € admis ne valent pas pour 2 300. */
+  readonly montant: Euros;
 }
 
 export interface AvisImpot {

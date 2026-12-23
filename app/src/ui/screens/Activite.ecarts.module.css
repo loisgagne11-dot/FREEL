@@ -1,0 +1,108 @@
+/* « Prévu et payé » — maquette `docs/design/direction/ecarts-de-paiement.html`,
+   validée le 23/12. Mobile d'abord. */
+
+.page { display: flex; flex-direction: column; min-width: 0; }
+.retour { display: inline-flex; align-items: center; align-self: flex-start; min-height: 44px; color: var(--green); font-size: 14px; font-weight: 600; text-decoration: none; }
+.tete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-bottom: 14px; }
+.tete h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.025em; color: var(--text); }
+.carte { min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: 20px; background: linear-gradient(180deg, var(--card-a), var(--card-b)); box-shadow: var(--sh-2); color: var(--text); }
+.carte h2 { margin: 0 0 12px; font-size: 16.5px; font-weight: 650; letter-spacing: -0.01em; }
+.carte p { margin: 0; }
+.vide, .texte { font-size: 15px; line-height: 1.5; }
+.texte + .plein { margin-top: 14px; }
+
+.resume { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 20px; margin-bottom: 12px; }
+.carte .grand { font-size: 36px; font-weight: 700; line-height: 1.1; letter-spacing: -0.04em; }
+.grand small { display: block; margin-top: 4px; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+.carte .sous { margin-top: 4px; font-size: 14px; color: var(--muted); }
+.mauvais { color: var(--red); }
+.attention { color: var(--chip-warn); }
+.bon, .juste { color: var(--chip-ok); }
+.neutre { color: var(--muted); }
+
+.legende { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; width: 100%; margin: 0; }
+.legende dt { font-size: 13.5px; color: var(--muted); }
+.legende dd { margin: 0; font-size: 18px; font-weight: 650; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.traitDu, .traitPaye { display: inline-block; width: 26px; height: 3px; margin-right: 7px; border-radius: 2px; vertical-align: middle; }
+.traitDu { height: 2px; background: repeating-linear-gradient(90deg, var(--text) 0 6px, transparent 6px 10px); }
+
+.graphe { min-width: 0; }
+.graphe svg { display: block; max-width: 100%; }
+.graphe text { font-size: 12.5px; fill: var(--muted); }
+/* Le liseré détache le texte d'une marche qu'il croise. */
+.graphe .fort { font-size: 13.5px; font-weight: 650; fill: var(--text); stroke: var(--card-a); stroke-width: 4px; paint-order: stroke; }
+.socle, .regle { stroke: var(--line-2); fill: none; }
+.regle { stroke-dasharray: 2 4; }
+.jour { stroke: var(--muted-2); fill: none; }
+.zoneTrop { fill: color-mix(in srgb, var(--red) 30%, transparent); }
+.zoneManque { fill: color-mix(in srgb, var(--amber) 42%, transparent); }
+.du { stroke: var(--text); stroke-width: 2; stroke-dasharray: 6 4; fill: none; }
+.duAVenir { stroke: var(--muted-2); stroke-width: 2; stroke-dasharray: 1 5; stroke-linecap: round; fill: none; }
+.point { stroke: var(--card-a); stroke-width: 2; }
+.pointDu, .pastille { fill: var(--text); }
+.graphe .pastilleTexte { font-size: 12px; font-weight: 600; fill: var(--card-a); }
+.graphe .ecartTrop, .graphe .ecartManque { font-size: 16px; font-weight: 700; fill: var(--red); }
+.graphe .ecartManque { fill: var(--chip-warn); }
+.repere { fill: var(--red); }
+.repereAttention { fill: var(--chip-warn); }
+.graphe .repereTexte { font-size: 12.5px; font-weight: 700; fill: var(--card-a); }
+.notes { display: flex; align-items: center; gap: 4px; margin-left: -9px; margin-top: 4px; font-size: 13px; color: var(--muted); }
+
+.deux { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; min-width: 0; }
+.numero {
+  display: inline-grid; flex: none; place-items: center; width: 22px; height: 22px; margin-right: 8px; border-radius: 50%;
+  background: var(--red); color: var(--card-a); font-size: 12.5px; font-weight: 700;
+}
+.numeroAttention { background: var(--chip-warn); }
+.cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.table { width: 100%; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.table thead th { padding: 0 0 8px; border-bottom: 1.5px solid var(--text); font-size: 12.5px; font-weight: 500; color: var(--muted); text-align: right; }
+.table th:first-child { text-align: left; }
+.table tbody th { height: 46px; padding: 0; font-weight: 600; }
+.table td { padding: 12px 0 12px 8px; text-align: right; }
+.table td:last-child { font-weight: 600; }
+.table tbody tr + tr > * { border-top: 1px solid var(--line-2); }
+.choisie > * { background: var(--red-soft); }
+.choisie > :first-child { padding-left: 10px; border-radius: 10px 0 0 10px; }
+.choisie > :last-child { padding-right: 10px; border-radius: 0 10px 10px 0; }
+.nom { min-height: 44px; padding: 0; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.nom:hover { text-decoration: underline; }
+
+.liste { margin: -8px 0; padding: 0; list-style: none; }
+.liste li + li { border-top: 1px solid var(--line-2); }
+.ligne { display: flex; align-items: center; width: 100%; min-height: 56px; padding: 8px 0; border: 0; background: none; color: var(--text); font: inherit; text-align: left; }
+button.ligne { cursor: pointer; }
+.listeNom { flex: 1; min-width: 0; }
+.listeNom b { font-size: 15px; font-weight: 550; }
+.listeNom small, .listeMontant small { display: block; font-size: 13px; }
+.listeMontant { font-size: 15px; font-weight: 650; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.listeMontant small { font-weight: 400; color: var(--muted); }
+.chevron { width: 16px; padding-left: 8px; font-weight: 600; color: var(--chip-ok); }
+
+.carte.explication h2 { display: flex; align-items: flex-start; margin: 0; font-size: 17px; line-height: 1.35; }
+.explication > p { margin-top: 9px; font-size: 14.5px; line-height: 1.5; }
+.explication > .message { padding: 12px 14px; border: 1px solid var(--line-2); border-radius: 12px; white-space: pre-line; user-select: text; }
+.gestes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 15px; }
+.plein, .contour {
+  display: inline-flex; flex: 1 1 100%; align-items: center; justify-content: center; box-sizing: border-box; min-height: 44px; padding: 0 17px; border-radius: 99px;
+  border: 1px solid var(--line-2); background: var(--card-a); color: var(--text); font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer;
+}
+.plein { border-color: var(--green); background: var(--green); color: var(--on-accent); }
+.nu .carte { padding: 0; border: 0; background: none; box-shadow: none; }
+.retour:focus-visible, .nom:focus-visible, .ligne:focus-visible, .plein:focus-visible, .contour:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 10px; }
+
+@media (min-width: 760px) {
+  .tete h1 { font-size: 27px; }
+  .carte { padding: 22px 24px; border-radius: 22px; }
+  .carte .grand { font-size: 44px; }
+  .grand small { display: inline; margin-left: 9px; font-size: 18px; }
+  .legende { display: flex; gap: 26px; width: auto; }
+  .table { font-size: 14.5px; }
+  .plein, .contour { flex: 0 0 auto; }
+}
+@media (min-width: 1100px) {
+  .deux { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: start; gap: 18px; margin-top: 18px; }
+  .deux > :only-child { grid-column: 1 / -1; }
+}
+@media print { .gestes, .retour { display: none; } }
