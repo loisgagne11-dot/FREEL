@@ -1,0 +1,16 @@
+/* Mesures de `docs/design/direction/per-foyer-doublons.html`, écran 4. */
+.bloc { margin-bottom: 14px; }
+.alerte { padding: 14px 16px; border-radius: 14px; background: var(--amber-soft); color: var(--chip-warn); font-size: 14px; line-height: 1.5; }
+.alerte h2 { margin: 0; font-size: 15px; font-weight: 650; }
+.alerte p { margin: 2px 0 0; }
+.gestes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.gestes button {
+  min-height: 44px; padding: 0 18px; border: 1px solid var(--line-2); border-radius: 22px; background: var(--card-a); color: var(--text);
+  font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.gestes .plein { border-color: var(--green); background: var(--green); color: var(--on-accent); }
+.gestes .nu { border-color: transparent; background: none; }
+.gestes button:focus-visible, .fait button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.fait { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 10px; font-size: 14px; }
+.fait button { min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--green); font: inherit; font-weight: 650; cursor: pointer; }
+@media (max-width: 760px) { .gestes { flex-direction: column; } }

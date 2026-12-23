@@ -13,7 +13,8 @@ import { PiecesSansTva } from '../components/PiecesSansTva';
 import { baseDesAcomptes, ventilationDeclaration } from '../../state/selecteurs.obligations';
 import { erreurCase5HY } from '../../state/selecteurs.avisImpot';
 import { cfeAuDouzieme, cfeDueSansReference } from '../../state/selecteurs.cfe';
-import { PART_ACOMPTE, type PeriodeTva } from '../../domain/calculs/casesDeDeclaration';
+import { PART_ACOMPTE } from '../../domain/calculs/casesDeDeclaration';
+import type { PeriodeTva } from '../../domain/calculs/casesDeDeclaration.periode';
 import { dossierTvaDuTrimestre } from '../../state/selecteurs.dossierTva';
 import {
   annulerDeclaration, annulerDeclarationUrssaf, declarerPeriode, enregistrerPaiement

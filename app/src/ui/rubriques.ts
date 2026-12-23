@@ -8,12 +8,12 @@ export type RubriqueNommee = RubriqueDuMois;
 export const NOM_RUBRIQUE: Readonly<Record<RubriqueNommee, string>> = {
   rentree: 'Factures clients', remuneration: 'Rémunération', urssaf: 'URSSAF', impot: 'Impôt', tva: 'TVA', cfe: 'CFE',
   revient: 'Dépenses qui reviennent', ponctuelle: 'Autres dépenses', autre_compte: 'Mon autre compte pro',
-  banque: 'Frais de banque, remboursements', hors: 'Rien à voir avec mon activité', a_verifier: 'À vérifier'
+  banque: 'Frais de banque, remboursements', interets: 'Intérêts de ton compte', hors: 'Rien à voir avec mon activité', a_verifier: 'À vérifier'
 };
 
 export const TEINTE_RUBRIQUE: Readonly<Record<RubriqueNommee, string>> = {
   rentree: 'var(--green)', remuneration: 'var(--green-lite)', urssaf: 'var(--c-urssaf)', impot: 'var(--c-impot)', tva: 'var(--c-tva)', cfe: 'var(--c-cfe)',
-  revient: 'var(--c-revient)', ponctuelle: 'var(--c-depense)', autre_compte: 'var(--slate)', banque: 'var(--muted-2)', hors: 'var(--muted-2)', a_verifier: 'var(--amber)'
+  revient: 'var(--c-revient)', ponctuelle: 'var(--c-depense)', autre_compte: 'var(--slate)', banque: 'var(--muted-2)', interets: 'var(--slate)', hors: 'var(--muted-2)', a_verifier: 'var(--amber)'
 };
 
 /** Les achats les plus courants d'un indépendant : proposés sur la question même (propriétaire, 23/12). */

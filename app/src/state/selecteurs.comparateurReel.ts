@@ -6,7 +6,7 @@ import { champsDuFoyerManquants } from '../domain/calculs/provisionImpotRevenu';
 import type { EntreesComparateurReel } from '../domain/calculs/comparateurReel';
 import type { Faits } from './schema';
 import { caEncaisseAnnee, sousAcreLe, vlAu } from './selecteurs';
-import { foyerDe } from './selecteurs.pilote';
+import { foyerDe } from './selecteurs.foyer';
 import { contexteDepense } from './selecteurs.dossierTva';
 
 /**
@@ -67,7 +67,7 @@ export function prerempliDuComparateurReel(faits: Faits, annee: number, maintena
   // ses cotisations au réel ne la portent pas.
   const moisDeLAnnee: Mois[] = Array.from({ length: 12 }, (_, i) => moisDe(`${prefixe}-${String(i + 1).padStart(2, '0')}`));
   const acre = sousAcreLe(faits);
-  const foyer = foyerDe(faits);
+  const foyer = foyerDe(faits, annee);
   const debut = faits.entreprise.debutActivite;
   const anneeDebut = debut === null ? null : Number(debut.slice(0, 4));
   // Une année d'avant le début n'est pas « sous le plafond » : elle n'existe

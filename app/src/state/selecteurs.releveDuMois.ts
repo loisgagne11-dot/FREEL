@@ -1,4 +1,4 @@
-import { libelleLisible } from '../domain/calculs/banque.libelle';
+import { libelleLisible, sontDesInterets } from '../domain/calculs/banque.libelle';
 import type { MouvementBancaire } from '../domain/calculs/banque';
 import { estATraiter } from '../domain/calculs/banque.etat';
 import { type Regroupement, regroupementDe } from '../domain/calculs/banque.regroupements';
@@ -94,7 +94,7 @@ function morceauDe(id: string, l: Lecture): Morceau | null {
   const r = l.recettes.get(id);
   if (r !== undefined) return { rubrique: 'rentree', nom: r.numero || r.libelle || r.clientNom, montant: recuDe(r), ecriture: id, sansPiece: false, categorie: null };
   const s = l.saisies.get(id);
-  return s === undefined ? null : { rubrique: s.nature === 'versementASoi' ? 'remuneration' : 'banque', nom: s.libelle || 'Noté par toi', montant: s.montant, ecriture: id, sansPiece: false, categorie: null };
+  return s === undefined ? null : { rubrique: s.nature === 'versementASoi' ? 'remuneration' : s.nature === 'interets' ? 'interets' : 'banque', nom: s.libelle || 'Noté par toi', montant: s.montant, ecriture: id, sansPiece: false, categorie: null };
 }
 
 /** Les parts d'une ligne déjà réglée, seule. */
@@ -102,7 +102,7 @@ function partsReglees(m: MouvementBancaire, l: Lecture): PartDuMois {
   const lu = m.rapprocheAvec === null ? null : morceauDe(m.rapprocheAvec, l);
   const impot = m.sansContrepartie === 'remuneration' ? m.impot?.montant ?? 0 : 0;
   const morceau: Morceau = lu ?? {
-    rubrique: m.ignoree ? 'hors' : m.sansContrepartie === 'remuneration' ? 'remuneration' : 'banque',
+    rubrique: m.ignoree ? 'hors' : m.sansContrepartie === 'remuneration' ? 'remuneration' : sontDesInterets(m.libelle, m.montant) ? 'interets' : 'banque',
     nom: m.sansContrepartie === 'remuneration' ? 'Versé sur ton compte perso' : libelleLisible(m.libelle) || 'Sans libellé', montant: m.montant, ecriture: null, sansPiece: false, categorie: null
   };
   // Le montant du relevé fait foi : c'est lui que la banque a bougé.
@@ -230,7 +230,7 @@ export function releveDuMois(
   const siennes = parts.filter((p) => p.date.startsWith(mois));
   /* Un intérêt, un remboursement, un apport : la même rubrique existe des deux
      côtés, et son signe dit lequel. */
-  const cote = (p: PartDuMois): 'rentrees' | 'sorties' => (RENTREES.has(p.rubrique) || (p.montant > 0 && (p.rubrique === 'banque' || p.rubrique === 'a_verifier')) ? 'rentrees' : 'sorties');
+  const cote = (p: PartDuMois): 'rentrees' | 'sorties' => (RENTREES.has(p.rubrique) || (p.montant > 0 && (p.rubrique === 'banque' || p.rubrique === 'interets' || p.rubrique === 'a_verifier')) ? 'rentrees' : 'sorties');
   const section = (c: 'rentrees' | 'sorties'): SectionDuMois => {
     const signe = c === 'rentrees' ? 1 : -1;
     const ici = siennes.filter((p) => p.rubrique !== 'hors' && cote(p) === c);

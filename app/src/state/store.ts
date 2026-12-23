@@ -104,25 +104,6 @@ interface MagasinFaits {
   readonly definirObjectifCaAnnuel: (montant: Euros | null) => void;
   /** Les jours ouvrés de repos de l'année : l'objectif en jours et le TJM plancher les lisent. */
   readonly definirJoursDeRepos: (jours: number) => void;
-  /**
-   * Les faits du foyer fiscal, un à la fois.
-   *
-   * `null` est une valeur légitime et distincte de zéro : « je n'ai pas
-   * renseigné mes parts » n'est pas « j'en ai zéro ». L'action l'accepte donc
-   * telle quelle, et n'a pas le droit de la remplacer par un défaut — c'est
-   * cette absence qui fait REFUSER la provision d'impôt, donc qui la rend
-   * visible.
-   */
-  readonly definirFoyerFiscal: (modification: {
-    readonly partsFiscales?: number | null;
-    readonly autresRevenusFoyer?: Euros | null;
-    readonly versementPerDeductible?: Euros | null;
-    readonly impositionCommune?: boolean | null;
-    readonly pensionsAlimentaires?: Euros | null;
-    readonly reductionsImpot?: Euros | null;
-    readonly creditsImpot?: Euros | null;
-  }) => void;
-
   /* Les écritures des PÉRIODES DÉCLARÉES et des ÉCHÉANCES ont migré dans
      `ecritures.echeances`, celles des DÉPENSES et du RELEVÉ dans
      `ecritures.achats` : aucune n'est déclenchable depuis le Pilote, et le
@@ -527,12 +508,6 @@ export const useFaits = create<MagasinFaits>((set, get) => ({
   definirJoursDeRepos: (jours) => {
     if (!Number.isFinite(jours)) return;
     const faits: Faits = { ...get().faits, joursDeReposParAn: Math.min(261, Math.max(0, jours)) };
-    set({ faits });
-    persister(stockageActif, faits);
-  },
-
-  definirFoyerFiscal: (modification) => {
-    const faits: Faits = { ...get().faits, ...modification };
     set({ faits });
     persister(stockageActif, faits);
   },

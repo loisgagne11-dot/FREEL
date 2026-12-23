@@ -213,6 +213,7 @@ function noteDuPoste(p: PosteDuMois, mois: Mois): string {
     }
     case 'ponctuelle': return parCategorie(p.parts);
     case 'revient': return [...new Set([...p.parts.map((x) => x.nom), ...p.attendus.map(nomAttendu)])].join(', ');
+    case 'interets': return 'dans ton solde, hors chiffre d’affaires et hors bénéfice';
     case 'banque': case 'autre_compte': return n > 1 ? `${n} lignes` : p.parts[0]?.nom ?? '';
     default: {
       const ecart = p.prevu === null || n === 0 || p.attendus.length > 0 ? 0 : p.passe - p.prevu;

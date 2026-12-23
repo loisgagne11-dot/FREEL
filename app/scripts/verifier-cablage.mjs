@@ -62,6 +62,9 @@ const ECRITURES = [
   join(RACINE, 'state/ecritures.echeances.ts'),
   join(RACINE, 'state/ecritures.achats.ts'),
   join(RACINE, 'state/ecritures.activite.ts'),
+  // Le foyer d'une année et le plafond du PER (lot 119).
+  join(RACINE, 'state/ecritures.foyer.ts'),
+  join(RACINE, 'state/ecritures.doublons.ts'),
   // Les pièces à fournir (lot 53) : la grille et le dossier d'une pièce.
   join(RACINE, 'state/ecritures.pieces.ts')
 ];

@@ -28,7 +28,7 @@ import {
 } from '../domain/calculs/provisions';
 import { type ResultatTresorerie, autonomieMois, calculerTresorerie } from '../domain/calculs/tresorerie';
 import {
-  type AcompteAVenir, type FoyerFiscalImpot, type ProvisionImpotRevenu, DEBUT_MOTIF_FOYER_INCOMPLET, champsDuFoyerManquants,
+  type AcompteAVenir, type ProvisionImpotRevenu, DEBUT_MOTIF_FOYER_INCOMPLET, champsDuFoyerManquants,
   provisionImpotRevenu
 } from '../domain/calculs/provisionImpotRevenu';
 import { moisDeclares } from '../domain/calculs/declarations.declarees';
@@ -39,6 +39,7 @@ import {
   periodesUrssafEffectives, recettesEncaissees, regimeDe, solde, sousAcreLe, tauxImpotAu,
   tvaAReverserDe, virementsImpotDe, vlAu
 } from './selecteurs';
+import { foyerDe, retenuEnTropDe } from './selecteurs.foyer';
 import { encaissementsAttendusDeLAnnee } from './selecteurs.pipeline';
 
 /**
@@ -66,7 +67,7 @@ export function acomptesPasDeLAnnee(faits: Faits, annee: number, maintenant: Dat
   // à l'automne, n'est pas un acompte de cette année (voir `Echeance.exercice`).
   return euros((maintenant === null ? echeancesDuComptePro(faits) : echeancesDues(faits, maintenant))
     .filter((e) => e.nature === 'impot' && exerciceDe(e) === annee)
-    .reduce<number>((somme, e) => somme + (e.montantPaye ?? e.montant), perso ? virementsImpotDe(faits, annee) : 0));
+    .reduce<number>((somme, e) => somme + (e.montantPaye ?? e.montant), (perso ? virementsImpotDe(faits, annee) : 0) + retenuEnTropDe(faits, annee)));
 }
 
 /** Les acomptes programmés d'une année, à leurs dates : la prévision du compte les fait sortir. */
@@ -101,19 +102,6 @@ export function acomptesAVenirDe(faits: Faits, annee: number, maintenant: Date):
  * passe, et `undefined` — pas `null` — déclenche le calcul : `null` y dit
  * explicitement « non fourni ».
  */
-/** Le foyer fiscal, tel que la provision et le comparateur le lisent : une seule lecture des faits. */
-export function foyerDe(faits: Faits): FoyerFiscalImpot {
-  return {
-    partsFiscales: faits.partsFiscales,
-    autresRevenusFoyer: faits.autresRevenusFoyer,
-    versementPerDeductible: faits.versementPerDeductible,
-    impositionCommune: faits.impositionCommune,
-    pensionsAlimentaires: faits.pensionsAlimentaires,
-    reductionsImpot: faits.reductionsImpot,
-    creditsImpot: faits.creditsImpot
-  };
-}
-
 /**
  * Les champs du foyer qui manquent, quand le barème s'applique et que la
  * provision (de l'année ou du solde de l'an passé) s'abstient faute d'eux.
@@ -133,7 +121,7 @@ export function foyerIncompletAuBareme(
   const imposable = (encaisseAuBareme(faits, annee) ?? 0) > 0 || (encaisseAuBareme(faits, annee - 1) ?? 0) > 0
     || (provisionIr !== null && (encaissementsAttendusDeLAnnee(faits, maintenant) ?? 0) > 0);
   if (!imposable) return null;
-  const manquants = champsDuFoyerManquants(foyerDe(faits));
+  const manquants = champsDuFoyerManquants(foyerDe(faits, annee));
   return manquants.length > 0 ? manquants : null;
 }
 
@@ -156,7 +144,7 @@ export function provisionIrDe(
     // 1er janvier.
     caAttendu: vlAu(faits, m) ? euros(0)
       : caAttendu === undefined ? encaissementsAttendusDeLAnnee(faits, maintenant) : caAttendu,
-    foyer: foyerDe(faits),
+    foyer: foyerDe(faits, annee),
     acomptesPasSaisis: acomptesPasDeLAnnee(faits, annee, maintenant),
     acomptesAVenir: acomptesAVenirDe(faits, annee, maintenant)
   });
@@ -204,7 +192,7 @@ export function soldeImpotPrecedentDe(
     // l'estimation se présente comme un plancher.
     caAttendu: euros(0),
     anneeClose: true,
-    foyer: foyerDe(faits),
+    foyer: foyerDe(faits, precedente),
     acomptesPasSaisis: acomptesPasDeLAnnee(faits, precedente, maintenant)
   });
 }

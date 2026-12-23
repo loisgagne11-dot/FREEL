@@ -8,7 +8,7 @@ import { useFaits } from '../../state/store';
 import { dateDuJour } from '../../state/selecteurs';
 import { avisAComparer } from '../../state/selecteurs.avisImpot';
 import { obligationsEntre, paiementsSansPeriode } from '../../state/selecteurs.obligations';
-import { type PeriodeTva, periodeTvaParDefaut } from '../../domain/calculs/casesDeDeclaration';
+import { type PeriodeTva, periodeTvaParDefaut } from '../../domain/calculs/casesDeDeclaration.periode';
 import { aTraiter, compteursParEcran } from '../../state/selecteurs.aTraiter';
 import { Greet } from '../components/Greet';
 import { Montant } from '../components/Montant';

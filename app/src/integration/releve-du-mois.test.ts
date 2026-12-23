@@ -6,6 +6,7 @@ import { enregistrerLesRangees } from '../state/ecritures.rangement';
 import type { Faits } from '../state/schema';
 import { rangements } from '../state/selecteurs.rangement';
 import { type ReleveDuMois, releveDuMois } from '../state/selecteurs.releveDuMois';
+import { solde } from '../state/selecteurs';
 import { useFaits } from '../state/store';
 
 const MAINTENANT = le(2026, 12, 15);
@@ -34,6 +35,25 @@ describe('le mois, rubrique par rubrique', () => {
     useFaits.setState({ faits: f });
     expect(enregistrerLesRangees().lignes).toBeGreaterThan(5);
     expect(solde(lire(useFaits.getState().faits))).toBe(banque);
+  });
+
+  /* Chaque mois, FREEL demandait quelle facture réglaient 6,40 € d'intérêts. */
+  it('les intérêts du compte se rangent seuls, à part, et n’entrent ni au chiffre d’affaires ni au bénéfice', () => {
+    const f = { ...base(), mouvementsBancaires: [ligne('2026-12-01', 'Interest payment', 6.4), ligne('2026-12-02', 'VIR INTERETS DE RETARD CLIENT DEMO', 12)] };
+    const recettes = f.recettes;
+    const [interets, retard] = rangements(f, MAINTENANT);
+    expect(interets).toMatchObject({ rubrique: 'interets', nom: 'Intérêts', doute: null });
+    // Des intérêts de retard viennent d'un client : la question reste posée.
+    expect(retard?.doute).toBe('sans_facture');
+    useFaits.setState({ faits: f });
+    enregistrerLesRangees();
+    const apres = useFaits.getState().faits;
+    expect(apres.recettes).toEqual(recettes);
+    expect(apres.mouvementsBancaires[0]).toMatchObject({ sansContrepartie: 'autre', rapprocheAvec: null });
+    expect(poste(lire(apres), 'interets')?.passe).toBe(6.4);
+    expect(poste(lire(apres), 'rentree')?.passe ?? 0).toBe(0);
+    // Dans le solde, eux.
+    expect(solde(apres) - solde(f)).toBeCloseTo(6.4, 2);
   });
 
   it('deux virements vers l’autre compte se lisent dans ce qu’ils ont payé, et le reste à part', () => {

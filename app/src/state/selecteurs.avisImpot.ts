@@ -4,7 +4,7 @@ import { provisionImpotRevenu } from '../domain/calculs/provisionImpotRevenu';
 import { type DateISO, type Euros, type Mois, estUtilisable, euros } from '../domain/types';
 import type { AvisImpot, Faits } from './schema';
 import { caEncaisseAnnee, encaisseAuBareme } from './selecteurs';
-import { foyerDe } from './selecteurs.pilote';
+import { foyerDe } from './selecteurs.foyer';
 
 /**
  * L'avis d'impôt comparé à ce que FREEL sait (décision 68).
@@ -75,7 +75,7 @@ function impotDuFoyer(faits: Faits, annee: number): Euros | null {
   if (assiette === null || assiette <= 0) return null;
   const p = provisionImpotRevenu({
     annee, moisCourant: `${annee}-12` as Mois, typeActivite: faits.entreprise.typeActivite,
-    caEncaisseConstate: assiette, caAttendu: euros(0), anneeClose: true, foyer: foyerDe(faits), acomptesPasSaisis: euros(0)
+    caEncaisseConstate: assiette, caAttendu: euros(0), anneeClose: true, foyer: foyerDe(faits, annee), acomptesPasSaisis: euros(0)
   });
   return p.statut === 'refuse' ? null : euros(Math.round(p.valeur.impotFoyer));
 }

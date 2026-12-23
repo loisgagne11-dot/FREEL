@@ -1,0 +1,8 @@
+.annees { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0 10px; }
+.annees b { font-size: 16px; font-weight: 650; color: var(--text); }
+.annees button {
+  width: 44px; height: 44px; border: 1px solid var(--line-2); border-radius: 50%; background: var(--card-a); color: var(--text); font: inherit; font-size: 18px;
+  cursor: pointer;
+}
+.annees button:disabled { opacity: 0.35; cursor: default; }
+.annees button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }

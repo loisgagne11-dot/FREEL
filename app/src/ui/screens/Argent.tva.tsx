@@ -4,7 +4,7 @@ import { dossierTvaDuTrimestre } from '../../state/selecteurs.argent';
 import type { DossierTva } from '../../domain/calculs/dossierTva';
 import {
   type PeriodeTva, bornesPeriodeTva, decalerPeriodeTva, libellePeriodeTva
-} from '../../domain/calculs/casesDeDeclaration';
+} from '../../domain/calculs/casesDeDeclaration.periode';
 import { casesDeTva } from '../../state/selecteurs.obligations';
 import { limiteCa12 } from '../../domain/calculs/obligations.tva';
 import type { DateISO, Mois } from '../../domain/types';

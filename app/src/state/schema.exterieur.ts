@@ -49,7 +49,7 @@ export function motifRefusExterieur(brut: unknown): string | null {
   return motifRefusFaits(brut) ?? motifRefusChampsDuSchema25(brut) ?? motifRefusChampsDuSchema26(brut)
     ?? motifRefusChampsDuSchema27(brut) ?? motifRefusChampsDuSchema28(brut) ?? motifRefusChampsDuSchema29(brut)
     ?? motifRefusMouvementsDuCompte(brut) ?? motifRefusChampsDuSchema31(brut) ?? motifRefusChampsDuSchema32(brut) ?? motifRefusPartImpot(brut) ?? motifRefusChampsDuSchema46(brut)
-    ?? motifRefusRegles(brut) ?? motifRefusChampsDuSchema47(brut) ?? motifRefusProjet(brut) ?? motifRefusCommuneCfe(brut) ?? motifRefusAvisImpot(brut)
+    ?? motifRefusRegles(brut) ?? motifRefusChampsDuSchema47(brut) ?? motifRefusProjet(brut) ?? motifRefusCommuneCfe(brut) ?? motifRefusAvisImpot(brut) ?? motifRefusFoyers(brut)
     ?? motifRefusLiensDuSchema33(brut) ?? motifRefusTvaEnDedans(brut) ?? motifRefusTvaNonDue(brut) ?? motifRefusCorrections(brut) ?? motifRefusZoneFeries(brut)
     ?? motifRefusValeurs(brut);
 }
@@ -106,6 +106,34 @@ function motifRefusAvisImpot(brut: unknown): string | null {
       && montantLisible(a['impot']) && montantLisible(a['prelevementsSociaux']);
   });
   return lisible ? null : 'Un avis d’impôt est illisible : rien n’a été chargé.';
+}
+
+/** Un foyer par année (schéma 50) : deux pour la même, et l'impôt se calculerait sur l'un ou l'autre. */
+function motifRefusFoyers(brut: unknown): string | null {
+  if (!estObjet(brut)) return null;
+  const { foyerAnnee, foyersParAnnee: liste, impotRetenu } = brut;
+  const annee = (v: unknown): boolean => typeof v === 'number' && Number.isInteger(v) && v >= 2000 && v < 2100;
+  const nombre = (v: unknown): boolean => v === null || montantLisible(v);
+  const vues = new Set<unknown>([foyerAnnee]);
+  const lisible = (foyerAnnee === undefined || annee(foyerAnnee)) && (impotRetenu === undefined || nombre(impotRetenu))
+    && (liste === undefined || (Array.isArray(liste) && liste.every((f) => {
+      if (!estObjet(f) || !annee(f['annee']) || vues.has(f['annee'])) return false;
+      vues.add(f['annee']);
+      return (f['impositionCommune'] === null || typeof f['impositionCommune'] === 'boolean')
+        && ['partsFiscales', 'autresRevenusFoyer', 'impotRetenu', 'versementPerDeductible', 'pensionsAlimentaires', 'reductionsImpot', 'creditsImpot']
+          .every((c) => nombre(f[c]));
+    })));
+  if (!lisible) return 'Le foyer fiscal d’une année est illisible : rien n’a été chargé.';
+  const pers = brut['plafondsPer'];
+  const anneesPer = new Set<unknown>();
+  const perLisible = pers === undefined || (Array.isArray(pers) && pers.every((p) => {
+    if (!estObjet(p) || !annee(p['annee']) || anneesPer.has(p['annee']) || !Array.isArray(p['nonUtilises'])) return false;
+    anneesPer.add(p['annee']);
+    return nombre(p['deLAnnee']) && p['nonUtilises'].every((n) => estObjet(n) && annee(n['annee']) && montantLisible(n['montant']));
+  }));
+  const ecartees = brut['pasDesDoublons'];
+  if (ecartees !== undefined && (!Array.isArray(ecartees) || ecartees.some((c) => typeof c !== 'string'))) return 'Tes réponses sur les doublons sont illisibles : rien n’a été chargé.';
+  return perLisible ? null : 'Le plafond de ton PER est illisible : rien n’a été chargé.';
 }
 
 /** La zone des jours fériés (schéma 37) : une valeur inconnue ferait lire un calendrier qui n'existe pas. */
