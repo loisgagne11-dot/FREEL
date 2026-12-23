@@ -3,11 +3,12 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { pourDestinataire, syntheseHebdomadaire } from '../domain/calculs/cra';
+import { type DestinataireCra, TOUT_LE_MOIS, memeDestinataire } from '../domain/calculs/suiviCra';
 import { mois as moisDe } from '../domain/types';
 import type { Faits } from '../state/schema';
 import { completerFaits } from '../state/schema.migrations';
-import { journeesDuMois } from '../state/selecteurs.cra';
+import { partsDuDocument } from '../state/selecteurs.cra';
+import { deuxAgences } from '../test/deuxAgences';
 import { chargerJeu } from '../test/jeu-d-essai';
 import { pdfDuCra } from '../ui/documents/craPdf';
 import { modeleDuCra, type ModeleCra } from '../ui/documents/modeleCra';
@@ -42,26 +43,31 @@ function demonstration(): Faits {
   return completerFaits(JSON.parse(readFileSync(chemin, 'utf8')));
 }
 
-/** Le CRA du mois tel que l'atelier le compose : synthèse, destinataire, notes. */
-function modeleDe(faits: Faits, m: string, destinataire: string | null): ModeleCra {
-  const leMois = moisDe(m);
-  const synthese = pourDestinataire(syntheseHebdomadaire(leMois, journeesDuMois(faits, leMois)), destinataire);
-  const taches: Record<string, string> = {};
-  for (const n of faits.notesCra) if (n.destinataire === (destinataire ?? '')) taches[n.semaine] = n.texte;
-  return modeleDuCra(synthese, faits.entreprise, destinataire, taches);
+/** Le CRA du mois tel que l'écran le compose : parts, destinataire, notes. */
+function modeleDe(faits: Faits, m: string, d: DestinataireCra): ModeleCra {
+  const reuni = d.destinataire === '';
+  return modeleDuCra({
+    mois: moisDe(m), destinataire: reuni ? (d.clientFacture !== '' ? d.clientFacture : null) : d.destinataire,
+    nommerLesClients: reuni,
+    parties: partsDuDocument(faits, moisDe(m), d).map((p) => ({
+      cle: p.destinataire, client: p.destinataire, synthese: p.synthese,
+      taches: Object.fromEntries(faits.notesCra.filter((n) => memeDestinataire(n, p)).map((n) => [n.semaine, n.texte]))
+    }))
+  }, faits.entreprise);
 }
 
 const CAS = [
-  { nom: 'démonstration, un client', faits: demonstration, mois: '2026-06', destinataire: 'Studio Lumen' },
-  { nom: 'démonstration, tous clients', faits: demonstration, mois: '2026-06', destinataire: null },
-  { nom: 'jeu d’essai', faits: chargerJeu, mois: '2026-12', destinataire: 'Client Final Démo' }
+  { nom: 'démonstration, un client', faits: demonstration, mois: '2026-06', destinataire: { clientFacture: 'Studio Lumen', destinataire: 'Studio Lumen' } },
+  { nom: 'démonstration, tous clients', faits: demonstration, mois: '2026-06', destinataire: TOUT_LE_MOIS },
+  { nom: 'jeu d’essai', faits: chargerJeu, mois: '2026-12', destinataire: { clientFacture: 'Agence Démo Conseil', destinataire: 'Client Final Démo' } },
+  { nom: 'deux clients finaux, réunis', faits: deuxAgences, mois: '2026-06', destinataire: { clientFacture: 'Agence Démo', destinataire: '' } }
 ] as const;
 
 /** Les textes que le lecteur doit retrouver : chaque ligne du modèle. */
 function attendus(m: ModeleCra): string[] {
   return [
     m.periode, m.destinataire,
-    ...m.semaines.flatMap((s) => [s.libelle, s.plage, ...s.volumes.map((v) => v.client)]),
+    ...m.parties.flatMap((p) => [...(p.client === null ? [] : [p.client]), ...p.semaines.flatMap((s) => [s.libelle, s.plage])]),
     m.grandTotal.libelle, m.grandTotal.valeur, ...m.signatures
   ];
 }
@@ -73,7 +79,7 @@ describe.each(CAS)('le PDF du compte rendu ($nom)', ({ nom, faits, mois, destina
 
   // Le cas doit dire quelque chose : un mois vide passerait sans rien prouver.
   it('porte des semaines', () => {
-    expect(modele.semaines.length).toBeGreaterThan(0);
+    expect(modele.parties.flatMap((p) => p.semaines).length).toBeGreaterThan(0);
   });
 
   it.skipIf(!POPPLER)(`se relit par pdfinfo sans avertissement${POPPLER ? '' : ' (pdfinfo absent : non vérifié ici)'}`, () => {
@@ -118,6 +124,6 @@ describe.each(CAS)('le PDF du compte rendu ($nom)', ({ nom, faits, mois, destina
     expect(lu.producteur).toBe('FREEL');
     expect(lu.creation).toBe('2026-11-27T09:30:00+00:00');
     expect(lu.texte).toContain(`1 / ${lu.pages}`);
-    for (const s of modele.semaines) expect(lu.texte).toContain(s.plage);
+    for (const s of modele.parties.flatMap((p) => p.semaines)) expect(lu.texte).toContain(s.plage);
   });
 });

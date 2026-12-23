@@ -23,7 +23,7 @@ export function VueProjet({ s, d, telephone }: Vue) {
             id: 'revenu', titre: 'Revenu retenu', montant: <E v={f.revenu} />, sous: 'par mois, et endettement',
             contenu: <><RevenusEtEndettement s={s} d={d} />{phrase !== null && <p className={st.no}>{phrase}</p>}</>
           }]),
-          { id: 'foyer', titre: 'Foyer', montant: p.epargne === null ? undefined : <E v={p.epargne} />, sous: p.epargne === null ? 'emprunteurs, loyer, épargne' : 'd’épargne après l’apport', contenu: <Foyer d={d} /> },
+          { id: 'foyer', titre: 'Foyer', montant: p.epargne === null ? (p.aDeux ? 'À deux' : 'Seul') : <E v={p.epargne} />, sous: p.epargne === null ? 'emprunteurs, loyer, épargne' : 'd’épargne après l’apport', contenu: <Foyer d={d} /> },
           {
             id: 'modifier', titre: 'Modifier', sous: 'prix, apport, foyer, revenu retenu',
             contenu: (

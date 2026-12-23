@@ -488,7 +488,7 @@ export function FormulaireCorrection(
         )}
 
       <p className={styles.champ}>
-        <label className={styles.libelle} htmlFor={`${id}-payeur`}>Payeur</label>
+        <label className={styles.libelle} htmlFor={`${id}-payeur`}>Client facturé</label>
         <input id={`${id}-payeur`} className={styles.saisie} value={clientNom} list={`${id}-payeurs`}
           required onChange={(e) => setClientNom(e.target.value)} aria-describedby={`${id}-payeur-aide`} />
         <datalist id={`${id}-payeurs`}>
@@ -497,7 +497,7 @@ export function FormulaireCorrection(
         </datalist>
         <span id={`${id}-payeur-aide`} className={styles.aide}>
           {autreQueLePayeur
-            ? `Le nom que porte la facture. Le payeur de cette ligne est ${ligne.payeur}.`
+            ? `Le nom que porte la facture. Le client facturé de cette ligne est ${ligne.payeur}.`
             : 'Le nom que porte la facture.'}
         </span>
       </p>

@@ -2391,6 +2391,32 @@ Captures Calme et Nuit, 1 440 et 390 px, relues.
 | Téléphone | Un écran de haut ou presque : les parties sont repliées, une année à la fois dans les résultats, douze barres couchées au lieu de trente-trois debout | idem |
 | Nombres de 2027 | 92 116 € au lieu de 92 990 € sur la planche : les congés suivent la règle décidée après elle, un douzième par mois | écart voulu |
 
+## 23/12 — Lot 109, un état à la fois
+
+Planche `listes-groupees.html`, proposition 2, comparée en image, bureau et
+390 px, quatre thèmes.
+
+| Écran | Livré | Écart |
+|---|---|---|
+| Factures | Un souci, tu attends le paiement, c'est réglé, brouillons, annulées ; la liste sort de la carte des chiffres | — |
+| Comptes rendus | À envoyer, tu attends la validation, validés, en cours, à venir ; la liste suit le document qu'on marque envoyé | — |
+| Achats | Il manque la pièce, pas encore notés, c'est en ordre, et les états plus rares | — |
+| Trésorerie, la page et la fenêtre du relevé | À toi de dire, c'est rapproché | Sur la page, la liste n'a pas de second cadre : la carte la cadre déjà. « Tout le relevé » reste sous les deux états |
+| Synthèse, « Ton activité » | Les sujets du détail en boutons, sans signe sauf un retard ou un dépassement ; au bureau, dans la colonne de droite | La planche ne la dessinait qu'en proposition 1 |
+| Synthèse, « Emprunter » | « Avant d'envoyer » partout ; Projet et Situation au téléphone | « Mois par mois », seul pli de son onglet, reste un pli |
+| Trésorerie au bureau, 1 280 px | Corrigé au passage : « URSSAF » passait sous son pourcentage à côté de l'anneau | — |
+
+## 23/12 — Lot 108, à qui va le compte rendu
+
+Planche `clients-et-comptes-rendus.html`, comparée en image, bureau et 390 px.
+
+| Écran | Livré | Écart |
+|---|---|---|
+| Compte rendu, la liste | Une ligne par document, « N clients finaux réunis », « via X » ou « en direct » ; totaux en documents | Le dessin des groupes change dans le lot des listes groupées |
+| Compte rendu, le document | « Pour » ouvre le choix ; une partie par client final, repliable | « Marquer comme envoyé » sur sa ligne au téléphone, à la place du bouton partagé avec « Imprimer » |
+| « Pour qui ? » | Panneau au bureau, volet au téléphone ; interrupteur éteint cerné, et non plein : plein, il se lisait allumé en Nuit | voulu |
+| Papier et PDF | Colonnes Semaine, Tâches, Télétrav., Sur site, Total ; un bandeau par client final | — |
+
 ## 23/12 — Lot 106, le client d'une nouvelle mission
 
 Formulaire de mission : un champ « Pays de ce nouveau client » paraît sous

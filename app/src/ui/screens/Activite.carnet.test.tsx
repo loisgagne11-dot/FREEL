@@ -372,26 +372,26 @@ describe('rythme de travail', () => {
   it('ne montre le vocabulaire qu’à partir du second client', async () => {
     const utilisateur = await ouvrir('Missions');
     await utilisateur.click(screen.getByRole('button', { name: 'Ajouter une mission' }));
-    expect(screen.queryByLabelText(/Nom du client opérationnel/)).toBeNull();
+    expect(screen.queryByLabelText(/Nom du client final/)).toBeNull();
 
     await utilisateur.click(
-      screen.getByRole('button', { name: 'Ajouter un client opérationnel' })
+      screen.getByRole('button', { name: 'Ajouter un client final' })
     );
-    expect(screen.getAllByLabelText(/Nom du client opérationnel/)).toHaveLength(2);
+    expect(screen.getAllByLabelText(/Nom du client final/)).toHaveLength(2);
   });
 
   it('enregistre deux clients opérationnels avec des rythmes distincts', async () => {
     const utilisateur = await ouvrir('Missions');
     await nouvelleMission(utilisateur);
     await utilisateur.click(
-      screen.getByRole('button', { name: 'Ajouter un client opérationnel' })
+      screen.getByRole('button', { name: 'Ajouter un client final' })
     );
 
     const groupes = screen.getAllByRole('group', { name: 'Jours travaillés dans la semaine' });
     await utilisateur.click(within(groupes[0] as HTMLElement).getByRole('button', { name: /^Lun/ }));
     await utilisateur.click(within(groupes[1] as HTMLElement).getByRole('button', { name: /^Mer/ }));
     await utilisateur.type(
-      screen.getAllByLabelText(/Nom du client opérationnel/)[1] as HTMLElement, 'Client final B'
+      screen.getAllByLabelText(/Nom du client final/)[1] as HTMLElement, 'Client final B'
     );
     await utilisateur.click(screen.getByRole('button', { name: 'Ajouter la mission' }));
 

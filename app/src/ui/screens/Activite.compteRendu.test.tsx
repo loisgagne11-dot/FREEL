@@ -4,8 +4,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useState } from 'react';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { boutonDeLEtat, ouvrirLEtat } from '../../test/unEtat';
 import { type DateISO, type Mois, dateISO, euros, mois } from '../../domain/types';
+import type { DestinataireCra } from '../../domain/calculs/suiviCra';
 import { type Faits, type Mission, faitsVides } from '../../state/schema';
+import { deuxAgences } from '../../test/deuxAgences';
 import { useFaits } from '../../state/store';
 import { relirePdf, titreDuPdf } from '../../test/lirePdf';
 import { FournisseurToasts } from '../components/Toasts';
@@ -50,9 +53,22 @@ beforeEach(() => semer());
 
 /** Le document de juin, avec le choix du destinataire que tient l'onglet. */
 function DocumentDeJuin({ preciser = () => {} }: { preciser?: (m: Mois, d: readonly DateISO[]) => void }) {
-  const [client, setClient] = useState<string | null>('');
-  return <DocumentDuMois mois={mois('2026-06')} client={client} onClient={setClient} onPreciser={preciser} onRetour={null} />;
+  const [choix, setChoix] = useState<DestinataireCra | null>(null);
+  const [pourQui, setPourQui] = useState(false);
+  return (
+    <DocumentDuMois
+      mois={mois('2026-06')} choix={choix} onChoix={setChoix} pourQui={pourQui} onPourQui={setPourQui}
+      onPreciser={preciser} onRetour={null}
+    />
+  );
 }
+/** Le bouton « Pour … » du document, et ce qu'on y choisit. */
+const pour = (): HTMLElement => screen.getByRole('button', { name: /^Pour /u });
+async function choisir(nom: RegExp): Promise<void> {
+  await userEvent.click(pour());
+  await userEvent.click(within(screen.getByRole('dialog', { name: 'Pour qui ?' })).getByRole('button', { name: nom }));
+}
+const papier = (): string => lisible((document.querySelector('[data-papier]') as HTMLElement).textContent);
 const rendre = () => render(<FournisseurToasts><DocumentDeJuin /></FournisseurToasts>);
 const rendreLOnglet = (moisVise: Mois | null = null, ouvrir = false) => render(
   <FournisseurToasts><OngletComptesRendus annee={2026} moisVise={moisVise} ouvrir={ouvrir} onPreciser={() => {}} /></FournisseurToasts>
@@ -116,8 +132,6 @@ describe('la liste des comptes rendus', () => {
     const m = mission(nom, { lun: 1 });
     return { ...m, entites: m.entites.map((e) => ({ ...e, rythmes: periodes.map(([du, au]) => ({ du: dateISO(du), au: dateISO(au), parJour: { lun: 1 }, tjm: null })) })) };
   };
-  const groupe = (nom: string): HTMLElement | null =>
-    screen.queryAllByText(nom, { selector: 'summary b' })[0]?.closest('details') ?? null;
 
   beforeEach(() => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
@@ -129,14 +143,14 @@ describe('la liste des comptes rendus', () => {
     semer({ missions: [sur('Client Alpha', ['2026-05-01', '2026-06-30'], ['2026-12-01', '2026-12-31'])] });
     rendreLOnglet();
     expect(screen.getByRole('heading', { level: 2, name: 'Juin 2026' })).toBeTruthy();
-    expect(within(groupe('À envoyer') as HTMLElement).getAllByRole('button').map((b) => b.querySelector('b')?.textContent))
+    expect(within(ouvrirLEtat('À envoyer')).getAllByRole('button').map((b) => b.closest('ul')?.getAttribute('aria-label')))
       .toEqual(['Juin', 'Mai']);
     // Le regarder reste permis : c'est le réclamer qui ne l'est pas.
-    expect(within(groupe('À venir') as HTMLElement).getByText('Décembre')).toBeTruthy();
+    expect(within(ouvrirLEtat('À venir')).getByRole('list', { name: 'Décembre' })).toBeTruthy();
   });
 
   it('range chaque mois d’après les dates de son suivi', () => {
-    const pas = { archiveLe: null, destinataire: 'Client Alpha' };
+    const pas = { archiveLe: null, clientFacture: 'Client Alpha', destinataire: 'Client Alpha' };
     semer({
       missions: [sur('Client Alpha', ['2026-04-01', '2026-08-31'])],
       suiviCra: [
@@ -145,16 +159,16 @@ describe('la liste des comptes rendus', () => {
       ]
     });
     rendreLOnglet();
-    expect(within(groupe('Validés') as HTMLElement).getByText(/^validé le 4 mai$/u)).toBeTruthy();
-    expect(within(groupe('Tu attends la validation') as HTMLElement).getByText(/^envoyé le 1 août$/u)).toBeTruthy();
-    expect(within(groupe('En cours') as HTMLElement).getByText('Août')).toBeTruthy();
-    expect(within(groupe('À envoyer') as HTMLElement).getByText(/^2 mois$/u)).toBeTruthy();
+    expect(within(ouvrirLEtat('Validés')).getByText(/^validé le 4 mai$/u)).toBeTruthy();
+    expect(within(ouvrirLEtat('Tu attends la validation')).getByText(/^envoyé le 1 août$/u)).toBeTruthy();
+    expect(within(ouvrirLEtat('En cours')).getByRole('list', { name: 'Août' })).toBeTruthy();
+    expect(within(ouvrirLEtat('À envoyer')).getByText(/^2 mois$/u)).toBeTruthy();
   });
 
   it('replie les plus anciens au-delà de trois, et les rend d’un geste', async () => {
     semer({ missions: [sur('Client Alpha', ['2026-01-01', '2026-07-31'])] });
     rendreLOnglet();
-    const lignes = () => within(groupe('À envoyer') as HTMLElement).getAllByRole('listitem').length;
+    const lignes = () => within(ouvrirLEtat('À envoyer')).getAllByRole('listitem').length;
     expect(lignes()).toBe(3);
     await userEvent.click(screen.getByRole('button', { name: 'Voir les 4 plus anciens' }));
     expect(lignes()).toBe(7);
@@ -163,9 +177,59 @@ describe('la liste des comptes rendus', () => {
   it('donne une ligne par client, et ouvre le document qu’on touche', async () => {
     semer({ missions: [mission('Client Alpha', { lun: 1, mar: 1 }), mission('Client Beta', { jeu: 1 })] });
     rendreLOnglet();
-    expect(screen.getByText('1 mois, 2 documents')).toBeTruthy();
-    await userEvent.click(screen.getByRole('button', { name: /^Juin\s*Client Beta/u }));
-    expect((screen.getByLabelText('Destinataire') as HTMLSelectElement).value).toBe('Client Beta');
+    expect(boutonDeLEtat('À envoyer')?.textContent).toContain('2 documents');
+    await userEvent.click(screen.getByRole('button', { name: /^Client Beta/u }));
+    expect(pour().textContent).toBe('Pour Client Beta');
+  });
+
+  /* Une agence demande tout, réuni ; Studio Exemple veut aussi le sien. Les
+     deux autres clients finaux n'ont rien demandé : ne rien leur réclamer. */
+  it('ne réclame que les documents envoyés chaque mois, et dit par qui ils passent', () => {
+    semer(deuxAgences({
+      envoisCra: [
+        { clientFacture: 'Agence Démo', destinataire: '', chaqueMois: true },
+        { clientFacture: 'Agence Démo', destinataire: 'Client Final Démo', chaqueMois: false }
+      ]
+    }));
+    rendreLOnglet();
+    expect(within(ouvrirLEtat('À envoyer')).getAllByRole('listitem').map((l) => lisible(l.textContent))).toEqual([
+      'Agence Démo2 clients finaux réunis14 j', 'Studio Exemplevia Agence Démo4 j',
+      'Studio Exemplevia Régie Démo4 j', 'Société Démoen direct4 j'
+    ]);
+  });
+
+  /* La liste montrait encore « À envoyer » et ses autres mois : on ne voyait
+     plus où était passé le document qu'on venait de marquer. */
+  it('suit le document marqué envoyé dans son nouvel état', async () => {
+    semer({ missions: [sur('Client Alpha', ['2026-05-01', '2026-06-30'])] });
+    rendreLOnglet();
+    expect(screen.getByRole('tabpanel').getAttribute('aria-label')).toBe('À envoyer');
+    await userEvent.click(screen.getByRole('button', { name: 'Marquer comme envoyé' }));
+    expect(screen.getByRole('tabpanel').getAttribute('aria-label')).toBe('Tu attends la validation');
+    // Regarder un autre état reste un choix, que le document affiché ne défait pas.
+    ouvrirLEtat('À envoyer');
+    expect(screen.getByRole('heading', { level: 2, name: 'Juin 2026' })).toBeTruthy();
+  });
+
+  it('garde un document déjà envoyé, même s’il n’est plus demandé chaque mois', () => {
+    const pas = { clientFacture: 'Client Alpha', destinataire: 'Client Alpha' };
+    semer({
+      missions: [mission('Client Alpha', { lun: 1 })],
+      envoisCra: [{ ...pas, chaqueMois: false }],
+      suiviCra: [{ ...pas, mois: mois('2026-06'), envoyeLe: dateISO('2026-07-01'), valideLe: null, archiveLe: null }]
+    });
+    rendreLOnglet();
+    expect(within(ouvrirLEtat('Tu attends la validation')).getByText('Client Alpha')).toBeTruthy();
+  });
+
+  /* Tout éteindre vidait la page, qui annonçait « aucune journée travaillée ». */
+  it('dit que personne n’en reçoit, et laisse en choisir un', async () => {
+    semer({ missions: [mission('Client Alpha', { lun: 1 })], envoisCra: [{ clientFacture: 'Client Alpha', destinataire: 'Client Alpha', chaqueMois: false }] });
+    rendreLOnglet(mois('2026-06'));
+    expect(screen.getByText(/Personne ne reçoit de compte rendu en 2026/)).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: '+ Un autre destinataire' }));
+    await userEvent.click(within(screen.getByRole('dialog', { name: 'Pour qui ?' })).getByRole('switch', { name: /Client Alpha/ }));
+    expect(within(ouvrirLEtat('À envoyer')).getByText('Client Alpha')).toBeTruthy();
   });
 
   it('change d’année', async () => {
@@ -173,7 +237,7 @@ describe('la liste des comptes rendus', () => {
     rendreLOnglet();
     await userEvent.click(screen.getByRole('button', { name: 'Année précédente' }));
     expect(screen.getByRole('status', { name: 'Année affichée' }).textContent).toBe('2025');
-    expect(within(groupe('À envoyer') as HTMLElement).getByText('Mars')).toBeTruthy();
+    expect(within(ouvrirLEtat('À envoyer')).getByText('Mars')).toBeTruthy();
   });
 
   /** Au téléphone, une vue à la fois : la liste, ou le document. */
@@ -182,7 +246,7 @@ describe('la liste des comptes rendus', () => {
     semer({ missions: [mission('Client Alpha', { lun: 1 })] });
     rendreLOnglet();
     expect(screen.queryByRole('heading', { name: 'Juin 2026' })).toBeNull();
-    await userEvent.click(screen.getByRole('button', { name: /^Juin/u }));
+    await userEvent.click(screen.getByRole('button', { name: /^Client Alpha/u }));
     expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Juin 2026' }));
     await userEvent.click(screen.getByRole('button', { name: /Tous les mois/u }));
     expect(screen.getByRole('heading', { name: 'Comptes rendus' })).toBeTruthy();
@@ -209,23 +273,98 @@ describe('un document par client qui signe', () => {
     expect(lisible(papier.textContent)).not.toMatch(/Client Beta/);
   });
 
-  it('avertit avant de produire le récapitulatif tous clients', async () => {
+  it('« Tout le mois » avertit, et n’offre pas d’envoi', async () => {
     semer(deux);
     rendre();
-
-    await userEvent.selectOptions(
-      screen.getByLabelText(/Destinataire/),
-      screen.getByRole('option', { name: /Tous clients/ })
-    );
-    expect(screen.getByText(/expose à chaque client le volume consacré aux autres/))
-      .toBeTruthy();
+    await choisir(/^Tout le mois/u);
+    expect(screen.getByText(/montre le volume de chaque client à côté des autres/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Envoyer par courriel' })).toBeNull();
+    expect(papier()).toMatch(/Client Alpha.*Client Beta/u);
   });
 
-  it('ne propose pas « tous clients » quand il n’y a qu’un client', () => {
+  it('ne propose pas « Tout le mois » quand il n’y a qu’un client', async () => {
     semer({ missions: [mission('Client Alpha', { lun: 1 })] });
     rendre();
-    expect(screen.queryByLabelText('Destinataire')).toBeNull();
-    expect(screen.getByText('Pour Client Alpha')).toBeTruthy();
+    expect(pour().textContent).toBe('Pour Client Alpha');
+    await userEvent.click(pour());
+    expect(screen.queryByRole('button', { name: /^Tout le mois/u })).toBeNull();
+  });
+});
+
+/*
+ * LA DEMANDE DU PROPRIÉTAIRE, DU 23/12.
+ *
+ * L'agence peut vouloir toutes ses entreprises du mois ; l'une d'elles, le
+ * sien, sans voir les autres.
+ */
+describe('une agence et ses clients finaux', () => {
+  it('réuni, il porte tous les clients de l’agence, et aucun d’une autre', async () => {
+    semer(deuxAgences());
+    rendre();
+    await choisir(/^Agence Démo/u);
+    expect(screen.getByText('client facturé, ses 2 clients finaux réunis')).toBeTruthy();
+    expect(papier()).toMatch(/Client Final Démo.*Studio Exemple/u);
+    expect(papier()).toMatch(/Grand total · juin 2026\s*14 j/u);
+    expect(papier()).not.toMatch(/Régie Démo|Société Démo/u);
+  });
+
+  it('pour un client final, il ne cite ni l’agence ni ses autres clients', async () => {
+    semer(deuxAgences({
+      notesCra: [
+        { semaine: dateISO('2026-06-01'), clientFacture: 'Agence Démo', destinataire: 'Studio Exemple', texte: 'Entretiens' },
+        { semaine: dateISO('2026-06-01'), clientFacture: 'Régie Démo', destinataire: 'Studio Exemple', texte: 'Audit de la régie' },
+        { semaine: dateISO('2026-06-01'), clientFacture: 'Agence Démo', destinataire: 'Client Final Démo', texte: 'Cadrage' }
+      ]
+    }));
+    rendre();
+    await userEvent.click(pour());
+    // Deux « Studio Exemple » : le premier passe par l'agence.
+    await userEvent.click(screen.getAllByRole('button', { name: /^Studio Exemple/u })[0] as HTMLElement);
+    expect(screen.getByText('client final, via Agence Démo')).toBeTruthy();
+    expect(papier()).toMatch(/Studio Exemple/u);
+    expect(papier()).toMatch(/Entretiens/u);
+    expect(papier()).toMatch(/Grand total · juin 2026\s*4 j/u);
+    expect(papier()).not.toMatch(/Agence Démo|Client Final Démo|Régie|Société Démo|Audit|Cadrage/u);
+  });
+
+  it('une phrase écrite sur le document réuni est sur celui du client final', async () => {
+    semer(deuxAgences());
+    rendre();
+    await choisir(/^Agence Démo/u);
+    await userEvent.type(screen.getByLabelText('Tâches accomplies, semaine 1, Client Final Démo'), 'Cadrage et recette');
+    expect(useFaits.getState().faits.notesCra).toEqual([
+      { semaine: '2026-06-01', clientFacture: 'Agence Démo', destinataire: 'Client Final Démo', texte: 'Cadrage et recette' }
+    ]);
+    expect(screen.getByText('tâches écrites 1 semaine sur 5')).toBeTruthy();
+    await choisir(/^Client Final Démo/u);
+    expect((screen.getByLabelText('Tâches accomplies, semaine 1') as HTMLTextAreaElement).value).toBe('Cadrage et recette');
+  });
+
+  it('« Chaque mois » s’enregistre sans changer le document montré', async () => {
+    semer(deuxAgences());
+    rendre();
+    await userEvent.click(pour());
+    await userEvent.click(screen.getByRole('switch', { name: 'Un compte rendu chaque mois pour Agence Démo' }));
+    expect(useFaits.getState().faits.envoisCra).toEqual([{ clientFacture: 'Agence Démo', destinataire: '', chaqueMois: true }]);
+    expect(pour().textContent).toBe('Pour Client Final Démo');
+    expect(screen.getByRole('dialog', { name: 'Pour qui ?' })).toBeTruthy();
+  });
+
+  it('le choix se ferme à la touche Échap et rend le focus', async () => {
+    semer(deuxAgences());
+    rendre();
+    await userEvent.click(pour());
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(pour());
+  });
+
+  it('garde les phrases écrites pour tout le mois avant ce réglage', async () => {
+    semer(deuxAgences({ notesCra: [{ semaine: dateISO('2026-06-01'), clientFacture: '', destinataire: '', texte: 'Veille commune' }] }));
+    rendre();
+    expect(papier()).not.toMatch(/Veille/u);
+    await choisir(/^Tout le mois/u);
+    expect(papier()).toMatch(/Toutes missions.*Veille commune/u);
   });
 });
 
@@ -276,7 +415,7 @@ describe('« Préciser » ramène au planning', () => {
     semer({ missions: [mission('Client Alpha', { lun: 1, mar: 1 }), mission('Client Beta', { jeu: 1 })] });
     const preciser = vi.fn();
     render(<FournisseurToasts><DocumentDeJuin preciser={preciser} /></FournisseurToasts>);
-    await userEvent.selectOptions(screen.getByLabelText('Destinataire'), 'Client Beta');
+    await choisir(/^Client Beta/u);
     await userEvent.click(screen.getByRole('button', { name: /^Préciser/u }));
     expect(preciser).toHaveBeenCalledWith('2026-06', ['2026-06-04', '2026-06-11', '2026-06-18', '2026-06-25']);
   });
@@ -299,7 +438,7 @@ describe('la phrase de tâches', () => {
   it('n’enregistre pas une note vide', async () => {
     semer({
       missions: [mission('Client Alpha', { lun: 1 })],
-      notesCra: [{ semaine: dateISO('2026-06-01'), destinataire: 'Client Alpha', texte: 'A' }]
+      notesCra: [{ semaine: dateISO('2026-06-01'), clientFacture: 'Client Alpha', destinataire: 'Client Alpha', texte: 'A' }]
     });
     rendre();
 
@@ -312,14 +451,14 @@ describe('la phrase de tâches', () => {
     semer({
       missions: [mission('Client Alpha', { lun: 1 })],
       notesCra: [{
-        semaine: dateISO('2026-06-01'), destinataire: 'Client Alpha',
+        semaine: dateISO('2026-06-01'), clientFacture: 'Client Alpha', destinataire: 'Client Alpha',
         texte: 'Cadrage et recette'
       }]
     });
     rendre();
 
     const papier = document.querySelector('[data-papier]') as HTMLElement;
-    expect(lisible(papier.textContent)).toMatch(/Tâches — Cadrage et recette/);
+    expect(lisible(papier.textContent)).toMatch(/Cadrage et recette/);
   });
 
   /*
@@ -333,7 +472,7 @@ describe('la phrase de tâches', () => {
         mission('Client Beta', { jeu: 1 })
       ],
       notesCra: [{
-        semaine: dateISO('2026-06-01'), destinataire: 'Client Alpha',
+        semaine: dateISO('2026-06-01'), clientFacture: 'Client Alpha', destinataire: 'Client Alpha',
         texte: 'Cadrage et recette'
       }]
     });
@@ -341,9 +480,7 @@ describe('la phrase de tâches', () => {
 
     // Le destinataire par défaut est le plus occupé — ici « Atelier Exemple
     // Deux » n'a que les jeudis, donc c'est Studio qui sort. On bascule.
-    await userEvent.selectOptions(
-      screen.getByLabelText(/Destinataire/), 'Client Beta'
-    );
+    await choisir(/^Client Beta/u);
     const papier = document.querySelector('[data-papier]') as HTMLElement;
     expect(lisible(papier.textContent)).not.toMatch(/Cadrage et recette/);
   });
@@ -372,8 +509,8 @@ describe('sortir le document', () => {
     semer({
       missions: [mission('Client Alpha', { lun: 1 }), mission('Client Beta', { jeu: 1 })],
       notesCra: [
-        { semaine: dateISO('2026-06-01'), destinataire: 'Client Alpha', texte: 'Cadrage et recette' },
-        { semaine: dateISO('2026-06-01'), destinataire: 'Client Beta', texte: 'Note de Beta' }
+        { semaine: dateISO('2026-06-01'), clientFacture: 'Client Alpha', destinataire: 'Client Alpha', texte: 'Cadrage et recette' },
+        { semaine: dateISO('2026-06-01'), clientFacture: 'Client Beta', destinataire: 'Client Beta', texte: 'Note de Beta' }
       ]
     });
     let fichier: Blob | null = null;
@@ -399,7 +536,7 @@ describe('sortir le document', () => {
     const textes = relu.pages.flat().map((t) => t.texte);
     // La note du client qui signe, jamais celle de l'autre : le PDF lit le
     // modèle de l'aperçu, cloisonnement compris.
-    expect(textes).toContain('Tâches — Cadrage et recette');
+    expect(textes).toContain('Cadrage et recette');
     expect(textes.join(' ')).not.toMatch(/Beta/);
   });
 
@@ -469,7 +606,7 @@ describe('le suivi du compte rendu', () => {
     semer({ missions: [mission('Client Alpha', { lun: 1 }), mission('Client Bêta', { mar: 1 })] });
     rendre();
     expect(screen.getByRole('list', { name: 'Suivi de ce compte rendu' })).toBeTruthy();
-    await userEvent.selectOptions(screen.getByLabelText('Destinataire'), '\u0000tous');
+    await choisir(/^Tout le mois/u);
     expect(screen.queryByRole('list', { name: 'Suivi de ce compte rendu' })).toBeNull();
   });
 });

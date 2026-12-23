@@ -260,7 +260,7 @@ export function corrigerFacture(
     return `Le numéro ${numero} est déjà au livre : une pièce, une écriture.`;
   }
   const clientNom = saisie.clientNom.trim();
-  if (clientNom === '') return 'Indique le payeur à qui la facture est adressée.';
+  if (clientNom === '') return 'Indique le client facturé, à qui la facture est adressée.';
   if (!FORME_MOIS.test(saisie.moisFacture)) return 'Indique le mois que la facture couvre.';
   if (!Number.isFinite(saisie.montant) || saisie.montant <= 0) return 'Indique le montant hors taxes de la facture.';
   const { tvaCollectee } = saisie;
@@ -293,7 +293,7 @@ export function corrigerFacture(
   if (doublon !== null) {
     const autres = { ...doublon, factures: doublon.factures.filter((f) => f.recette.id !== id) };
     return `${doublon.nom} est déjà couverte (${numerosDe(autres)}) : y ranger cette facture en ferait un doublon. `
-      + 'Vérifie le payeur et le mois que porte la facture de ton logiciel.';
+      + 'Vérifie le client facturé et le mois que porte la facture de ton logiciel.';
   }
   ecrireFaits(apres);
   return null;

@@ -403,7 +403,7 @@ describe('retirer un client', () => {
   it('retire sans rien demander un client ajouté pendant la saisie', async () => {
     semer({ missions: [mission([atelier(), studio()])] });
     const u = await ouvrirLaMission();
-    await u.click(screen.getByRole('button', { name: 'Ajouter un client opérationnel' }));
+    await u.click(screen.getByRole('button', { name: 'Ajouter un client final' }));
     const semaines = screen.getAllByRole('group', { name: 'Jours travaillés dans la semaine' });
     await u.click(within(semaines[2] as HTMLElement).getByRole('button', { name: /^Mer/ }));
     await u.click(screen.getByRole('button', { name: /^Retirer — Client 3/ }));
@@ -424,7 +424,7 @@ describe('ajouter un client à une mission qui a travaillé', () => {
   it('le fait commencer aujourd’hui quand personne n’est arrêté', async () => {
     semer({ missions: [mission([atelier(), studio()])] });
     const u = await ouvrirLaMission();
-    await u.click(screen.getByRole('button', { name: 'Ajouter un client opérationnel' }));
+    await u.click(screen.getByRole('button', { name: 'Ajouter un client final' }));
     expect(screen.getByText(/^depuis le 10 juin/)).toBeTruthy();
     await enregistrer(u);
 
@@ -439,7 +439,7 @@ describe('ajouter un client à une mission qui a travaillé', () => {
       ])]
     });
     const u = await ouvrirLaMission();
-    await u.click(screen.getByRole('button', { name: 'Ajouter un client opérationnel' }));
+    await u.click(screen.getByRole('button', { name: 'Ajouter un client final' }));
     await enregistrer(u);
 
     expect(missionEnregistree().entites[2]?.rythmes[0]?.du).toBe('2026-05-14');
@@ -457,7 +457,7 @@ describe('ajouter un client à une mission qui a travaillé', () => {
     await u.click(screen.getByRole('tab', { name: /^Missions/ }));
     await screen.findByRole('heading', { name: /^Toutes les missions/ });
     await u.click(within(screen.getByRole('table')).getByRole('button', { name: /Refonte catalogue/ }));
-    await u.click(await screen.findByRole('button', { name: 'Ajouter un client opérationnel' }));
+    await u.click(await screen.findByRole('button', { name: 'Ajouter un client final' }));
     await u.click(screen.getByRole('button', { name: /^Arrêter ce client le… — Atelier Fictif/ }));
     const champ = screen.getByLabelText('Arrêter ce client le');
     await u.clear(champ);
@@ -478,7 +478,7 @@ describe('ajouter un client à une mission qui a travaillé', () => {
     await u.type(await screen.findByLabelText('Client'), 'Agence Fictive');
     await u.type(screen.getByLabelText('Début'), '2026-03-02');
     await u.type(screen.getByLabelText('Fin'), '2026-06-30');
-    await u.click(screen.getByRole('button', { name: 'Ajouter un client opérationnel' }));
+    await u.click(screen.getByRole('button', { name: 'Ajouter un client final' }));
     await u.click(screen.getByRole('button', { name: 'Ajouter la mission' }));
 
     expect(useFaits.getState().faits.missions[0]?.entites[1]?.rythmes).toEqual([]);

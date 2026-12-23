@@ -446,7 +446,7 @@ export function ChoixFacturation(
         ))}
       </div>
       <p className={communs.aide}>
-        Par défaut, une facture commune au payeur de la mission, avec une ligne
+        Par défaut, une facture commune au client facturé de la mission, avec une ligne
         par client. «&nbsp;Une par client&nbsp;» découpe le mois selon les dates
         de chaque client{mode === 'par_client' ? ' :' : '.'}
       </p>
@@ -465,7 +465,7 @@ export function ChoixFacturation(
                   {valeur === PLUSIEURS && (
                     <option value={PLUSIEURS} disabled>Plusieurs, selon la période</option>
                   )}
-                  <option value="">{nomPayeur !== '' ? nomPayeur : 'Le payeur de la mission'}</option>
+                  <option value="">{nomPayeur !== '' ? nomPayeur : 'Le client facturé de la mission'}</option>
                   {carnet.filter((k) => k.nom !== nomPayeur).map((k) => (
                     <option key={k.nom} value={k.nom}>{k.nom}</option>
                   ))}
@@ -477,7 +477,7 @@ export function ChoixFacturation(
                 </select>
                 {valeur === PLUSIEURS && (
                   <span className={communs.aide}>
-                    Ses périodes n’ont pas le même payeur&nbsp;: en choisir un l’applique à toutes.
+                    Ses périodes n’ont pas le même client facturé&nbsp;: en choisir un l’applique à toutes.
                   </span>
                 )}
               </p>

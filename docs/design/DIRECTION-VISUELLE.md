@@ -33,6 +33,7 @@ Donc : **les couleurs ne changent pas, le dessin change.**
 | `direction/achats.html` | Achats, bureau et 390 px : une carte (dépensé, TVA récupérée, sans pièce, barre par poste), puis les achats par état, repliables avec leur montant, le détail sous la ligne ; le poids des frais dessous. **Validée par le propriétaire le 22/12, codée au lot 102** (décision 55). L’écran porte en plus ce que la planche oubliait : achats sans date, à vérifier sur le relevé, TVA à autoliquider, dépenses récurrentes. Remplace `achats-poids-frais.html` pour l’allure | `achats-calme.png` |
 | `direction/activite.html` | Activité — missions et carnet | `activite-calme.png` |
 | `direction/planning.html` | Activité › Planning et Compte rendu, au bureau et à 390 px : le mois, les jours choisis, deux clients le même jour, la semaine, la liste des comptes rendus et le document. **Validée le 22/12**, codée au lot 98 | `planning-calme.png` |
+| `direction/listes-groupees.html` | Toute liste rangée par état (Factures, Comptes rendus, Achats, relevé, Synthèse) : l’ancien dessin et trois propositions, au bureau et à 390 px. **La 2, « un état à la fois », retenue le 23/12**, codée au lot 109 (décision 61). Elle remplace les parties repliables de `factures-parties.html`, `achats.html`, `tresorerie-ton-compte.html`, `synthese-une-page.html` et `planning.html` | `listes-groupees-calme.png` |
 | `direction/pilote-telephone.html` | Pilote à 390 px | `pilote-telephone-calme.png` |
 | `direction/pilote-un-montant.html` | Pilote, bureau et 390 px, un seul montant à te verser : ta part sur la facture reçue (décision 41), l’impôt pris au simulateur comme dans l’Analyse, le détail au clic. **Validée par le propriétaire le 22/12** (« ok je valide en l'etat »), codée le même jour (décision 43). Remplace `pilote-telephone.html` et la page du lot 74. Au téléphone, la Synthèse passe dans « Ton année » | `pilote-un-montant-calme.png` |
 | `direction/pilote-releve-a-trancher.html` | Pilote › À faire, un groupe « Ton relevé » pour les lignes à trancher (demande du 22/12) ; on répond dans la Trésorerie. **Validée par le propriétaire le 22/12**, codée au lot 88 | `pilote-releve-a-trancher-calme.png` |
@@ -141,6 +142,26 @@ Un montant retiré se range à sa taille, sans son signe : −3 000 € passe av
 +123 €. L'ordre se recalcule avec les montants : figé, « Impôt, URSSAF, TVA »
 affichait 5 983 € au-dessus de 9 218 €. Une liste datée (relevé, échéances)
 reste dans l'ordre des dates, un total reste en dernier.
+
+## Une liste rangée par état : un état à la fois
+
+Demande du propriétaire (23/12/2026) : « ya peu de contraste et tout est un peu
+confus ». Les parties repliables empilées avaient des titres et des lignes de
+même graisse, séparés par un filet à 1,23 de contraste. Un seul composant,
+`UnEtatALaFois.tsx`, pour les cinq écrans :
+
+- un bouton par état, avec son nom, son total et son unité (HT, TTC, documents) ;
+  **tous les totaux restent à l'écran**, une seule liste se lit dessous ;
+- l'état montré est en négatif, texte sur fond inversé : le seul écart de
+  contraste franc de la page ;
+- l'état se lit à son nom et à son signe, jamais à la seule couleur ; ce qui
+  presse s'écrit sur le bouton (« en retard »), visible quand on regarde ailleurs ;
+- des sujets qui ne sont pas des états (la Synthèse) n'ont pas de signe ;
+- deux boutons par rangée au téléphone, une seule rangée au bureau ;
+- à l'impression, les boutons s'effacent et toutes les listes de la Synthèse
+  sortent, chacune sous son titre et son montant.
+
+Un seul pli dans une carte (la composition d'un montant) reste un pli.
 
 ## Le texte derrière un « i »
 

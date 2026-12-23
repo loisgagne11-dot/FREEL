@@ -198,7 +198,7 @@ describe('avant d’envoyer, pour toi', () => {
     expect(t).toMatch(/À régler 1 À savoir expliquer 3 C’est bon 3 Calendrier/u);
     expect(t).toMatch(/URSSAF, T3 2026 En retard depuis le 31 octobre, 4 598 € Régler dans Obligations/u);
     expect(texteDeLEtat('À savoir expliquer')).toMatch(/3 Moins de deux exercices complets ?Deux ans le 1ᵉʳ avril 2027 ?Presque un seul client/u);
-    expect(texteDeLEtat('Calendrier')).toMatch(/Avis d’imposition sur 2026, première année entière en 2027/u);
+    expect(texteDeLEtat('Calendrier')).toMatch(/Avis d’imposition sur 2026, première année entière ?en 2027/u);
     expect(screen.getByRole('tab', { name: 'Synthèse 1' })).toBeTruthy();
   });
 

@@ -114,7 +114,7 @@ describe('« Ton activité », sur la démonstration au 10 juin', () => {
     expect(imprimer).toHaveBeenCalledOnce();
     // La feuille d'impression les montre ; démontés, ils manqueraient au papier.
     expect(screen.getAllByRole('tabpanel', { hidden: true }).filter((p) => p.hidden).map((p) => p.getAttribute('aria-label')))
-      .toEqual(['À toi sur ton compte', 'Clients', 'Seuil de CA', 'Prochaine déclaration']);
+      .toEqual(['À toi sur ton compte', 'Clients', 'Seuil de CA micro', 'Prochaine déclaration']);
   });
 });
 
@@ -149,9 +149,9 @@ describe('« Ton activité » du jeu d’essai au 15 décembre', () => {
 
   /* Audit du 19/12 : « Seuil de TVA · 193 % ». Passé la franchise, la jauge pleine ne mesure plus rien. */
   it('dit depuis quand la TVA est due au lieu d’une jauge au-delà de 100 %', () => {
-    expect(partie('Seuil de CA')).toMatch(/87 % ?≈ 95 % au 31 décembre, sans dépassement/u);
-    expect(partie('Seuil de CA')).toMatch(/TVAdue depuis le 26 juin 2026/u);
-    expect(partie('Seuil de CA')).not.toMatch(/Franchise/u);
+    expect(partie('Seuil de CA micro')).toMatch(/87 % ?≈ 95 % au 31 décembre, sans dépassement/u);
+    expect(partie('Seuil de CA micro')).toMatch(/TVAdue depuis le 26 juin 2026/u);
+    expect(partie('Seuil de CA micro')).not.toMatch(/Franchise/u);
   });
 
   /* La carte d'avant disait « avant le 31 octobre » en décembre, comme si l'échéance était devant. */

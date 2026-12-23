@@ -99,7 +99,7 @@ export function LignesDuReleve({ faits, etat, an, toutes, depart }: {
           )
         }]),
         ...(vide ? [] : [{
-          id: 'reglees', titre: 'C’est rapproché', signe: 'fait' as const, montant: n(lignes.length, 'ligne'),
+          id: 'reglees', titre: 'C’est rapproché', signe: 'fait' as const, montant: <>{lignes.length} <small>{lignes.length > 1 ? 'lignes' : 'ligne'}</small></>,
           sous: lignes.length === 0 ? `rien en ${an}` : compteRendu(reglees, notes.length),
           contenu: mois.map((m) => (
             <section key={m} aria-label={`${moisSeul(m)} ${an}`}>

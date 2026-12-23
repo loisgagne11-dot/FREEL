@@ -296,7 +296,7 @@ function Complement(
         <Champ libelle="Mission">{noms.length === 0 ? 'aucune ne la reconnaît' : noms.join(', ')}</Champ>
       )}
       {chez.length > 0 && <Champ libelle="Chez">{chez.join(', ')}</Champ>}
-      {payeur !== null && <Champ libelle="Payée par">{payeur}</Champ>}
+      {payeur !== null && <Champ libelle="Client facturé">{payeur}</Champ>}
       {ailleurs && ligne !== undefined && x.ecart !== null && (
         <Champ libelle="Au planning">
           <Montant>{somme(x.ecart.planning)}</Montant>, {formaterJours(ligne.jours)} j

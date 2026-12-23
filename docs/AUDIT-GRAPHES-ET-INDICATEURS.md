@@ -2047,6 +2047,26 @@ revenu retenu et la mensualité.
 | CA et bénéfice net de chaque mois | Bénéfice seul, sur deux ans | Les deux, du réalisé au prévisionnel, avec une moyenne par année et l'unité dans le cadre | `moisDesExercices` |
 | Prêt, mensualité, endettement, capacité d'emprunt | Capital et budget | Du prix à l'endettement | `calculs/financement` |
 
+## Lot 109 — Un état à la fois (23/12)
+
+Aucun nombre ne change ni ne disparaît : même source, autre place.
+
+| Nombre lu | Avant | Après | Source |
+|---|---|---|---|
+| Total d'un état | À droite du titre de sa partie | Sur son bouton, toujours visible, avec HT, TTC ou l'unité | `bilanDesFactures`, `etatAchats`, `comptesRendusDeLAnnee`, inchangés |
+| Nombre de lignes, « dont en retard », « de TVA à vérifier » | Sous le titre | En tête de la liste montrée | idem |
+| « en retard » de la prochaine déclaration, « dépassement prévu » du seuil | Sous le titre | Sur le bouton, en mots, et en tête de la liste | `etatSynthese` |
+| Lignes rapprochées de l'année, en Trésorerie | « 37 mouvements en 2026 », sous le titre | « 37 lignes » sur le bouton, la phrase en tête de la liste | `mouvementsBancaires` |
+
+## Lot 108 — À qui va le compte rendu (23/12)
+
+| Nombre lu | Avant | Après | Source |
+|---|---|---|---|
+| Jours d'un compte rendu | Par nom de client final, toutes agences additionnées | Par client facturé et client final ; réuni, les jours de la facture | `partsDuDocument`, `ventilerParFacturation` comme la facture |
+| Total d'un état (« À envoyer ») | En jours | En documents : réuni et séparés compteraient deux fois les mêmes journées | `comptesRendusDeLAnnee` |
+| « tâches écrites 4 semaines sur 5 » | Absent | Par client final, dans le document réuni | `notesCra` |
+| Comptes rendus à envoyer, « Pour boucler le mois » | Un par client final | Ceux demandés chaque mois | `documentsDuMois`, `clotureDuMois` |
+
 ## Lot 106 — Le client d'une mission (23/12)
 
 | Nombre lu | Avant | Après | Source |

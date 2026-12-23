@@ -182,10 +182,10 @@ const VUES = [
     avantDOuvrir: 'button:has-text("Aperçu")', ouvrir: ['Aperçu'], attendre: '[data-papier]' },
   { hash: '#/activite/cloture', nom: 'activite-cloture', recharger: true, attendre: 'h2:has-text("Pour boucler le mois")' },
   { hash: '#/factures', nom: 'factures', handoff: 'activite-factures', attendre: 'h2:has-text("Factures émises")' },
-  /* Toutes les parties dépliées (lot 95) : à l'ouverture, seule la première
-     l'est, et rien d'autre ne photographierait les rangées réglées. */
+  /* Un autre état que celui de l'arrivée (lot 109) : sans ce clic, rien ne
+     photographierait les rangées réglées. */
   { hash: '#/factures', nom: 'factures-parties', recharger: true, avantDOuvrir: 'h2:has-text("Factures émises")',
-    ouvrir: ['Tu attends le paiement', 'C’est réglé', 'Brouillon'], attendre: 'button[aria-expanded="true"]:has-text("Brouillon")' },
+    ouvrir: ['C’est réglé'], attendre: '[role="tab"][aria-selected="true"]:has-text("C’est réglé")' },
   /* Le filtre par client et par mission : un panneau au téléphone, deux listes
      au bureau. L'adresse est celle que la fiche d'un client ouvre. */
   { hash: '#/factures/client-Studio%20Lumen', nom: 'factures-filtre', attendre: 'text=Studio Lumen' },
