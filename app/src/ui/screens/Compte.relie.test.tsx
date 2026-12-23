@@ -7,6 +7,7 @@ import { VERSION_SCHEMA, faitsVides, type Faits } from '../../state/schema';
 import { useFaits } from '../../state/store';
 import { CLE_CONFIG, CLE_SESSION } from '../../infra/supabase';
 import type { VerificationProjet } from '../../infra/supabase.verification';
+import { sansInvites } from '../../test/sansInvites';
 import { Compte } from './Compte';
 
 /*
@@ -53,7 +54,7 @@ function reponses(...corps: unknown[]) {
   const appel = vi.fn();
   for (const c of corps) appel.mockResolvedValueOnce({ ok: true, status: 200, text: async () => JSON.stringify(c) });
   appel.mockResolvedValue({ ok: true, status: 200, text: async () => '[]' });
-  vi.stubGlobal('fetch', appel);
+  vi.stubGlobal('fetch', sansInvites(appel));
   return appel;
 }
 

@@ -112,6 +112,16 @@ describe('créer son compte', () => {
     expect(JSON.stringify([court, ferme])).not.toContain('Texte du serveur');
   });
 
+  /** Une règle d'inscription ne choisit pas `error_code` : notre mot arrive dans le message. */
+  it('une adresse non invitée se reconnaît, et le lien en attente est oublié', async () => {
+    const local = stockage();
+    repondre(403, { code: 403, error_code: 'unexpected_failure', msg: 'freel_non_invite' });
+    expect(await creerCompte(CONFIG, 'lou@exemple.test', 'motdepasse', local, RETOUR)).toEqual({ statut: 'non-invite' });
+    expect(local.contenu[CLE_LIEN]).toBeUndefined();
+    repondre(403, { code: 403, msg: 'freel_non_invite et autre chose' });
+    expect(await creerCompte(CONFIG, 'lou@exemple.test', 'motdepasse', local, RETOUR)).toMatchObject({ statut: 'refus' });
+  });
+
   it('un refus inconnu ne montre que son code HTTP, jamais le texte du serveur', async () => {
     const local = stockage();
     repondre(400, { error_code: 'code_que_personne_ne_connait', msg: 'Texte du serveur' });

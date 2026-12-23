@@ -6,6 +6,7 @@ import userEvent from '@testing-library/user-event';
 import { VERSION_SCHEMA, faitsVides } from '../../state/schema';
 import { useFaits } from '../../state/store';
 import { CLE_CONFIG } from '../../infra/supabase';
+import { sansInvites } from '../../test/sansInvites';
 import { Compte } from './Compte';
 
 /*
@@ -80,7 +81,7 @@ function reponses(...corps: { corps: unknown; statut?: number }[]) {
     });
   });
   appel.mockResolvedValue({ ok: true, status: 200, text: async () => '[]' });
-  vi.stubGlobal('fetch', appel);
+  vi.stubGlobal('fetch', sansInvites(appel));
   return appel;
 }
 
@@ -762,9 +763,9 @@ describe('effacer mes données du compte', () => {
     render(<Compte stockage={CONFIGURE()} />);
     await seConnecter();
     await ouvrirRepli(/^Plus rarement/);
-    expect(await screen.findByText('Ton identifiant de connexion n’est pas supprimé.')).toBeTruthy();
+    await screen.findByText('Effacer mes données du compte');
     const notes = screen.getAllByRole('note').map((n) => n.textContent).join(' ');
-    expect(notes).toMatch(/tableau de bord du\s+projet Supabase \(Authentication, puis Users\)/);
+    expect(notes).toMatch(/identifiant de connexion reste.*«\s*Supprimer mon compte\s*»/);
   });
 });
 
