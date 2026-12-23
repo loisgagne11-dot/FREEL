@@ -2,7 +2,7 @@ import type { DateISO, Euros, Mois, Resolution } from '../domain/types';
 import { euros } from '../domain/types';
 import { partsDuVirement } from '../domain/calculs/banque.virement';
 import type { Faits } from './schema';
-import { type EcheancesAPayer, type FluxDuMois, type LigneFlux, LIBELLE_NATURE, dateDuJour, soldeEstSuivi, echeancesDuComptePro } from './selecteurs';
+import { type EcheancesAPayer, type FluxDuMois, type LigneFlux, LIBELLE_NATURE, dateDuJour, soldeEstSuivi, echeancesDuComptePro, echeancesDues } from './selecteurs';
 import { type EtatPilote, resteAProvisionnerDe } from './selecteurs.pilote';
 import { facturesAEncaisser } from './selecteurs.aEncaisser';
 import { type Echeance, estPayee } from '../domain/calculs/provisions';
@@ -177,7 +177,8 @@ export function fluxDuMois(
 ): FluxDuMois {
   // Un acompte d'impôt prélevé sur le compte personnel n'est pas une sortie
   // du compte pro : voir `echeancesDuComptePro`.
-  const echeances = echeancesDuComptePro(faits, toutesEcheances);
+  // Ni un acompte des mois à venir : il n'est pas au dû (`echeancesDues`).
+  const echeances = echeancesDues(faits, new Date(`${aujourdhui}T12:00:00`), toutesEcheances);
   const encaisseesDuMois = faits.recettes.filter(
     (r) => r.encaisseeLe !== null && r.encaisseeLe.startsWith(m)
   );

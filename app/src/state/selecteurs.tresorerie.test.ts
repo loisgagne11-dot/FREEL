@@ -62,7 +62,7 @@ describe('le calendrier des sorties', () => {
   it('retrouve le dû d’aujourd’hui en entier, à l’euro, sur la démonstration et le jeu d’essai', () => {
     for (const [faits, maintenant] of [[DEMO, MAINTENANT], [ESSAI, new Date(2026, 11, 15, 12)]] as const) {
       const pilote = etatPilote(faits, faits.echeances, maintenant);
-      const total = sortiesDuDu(faits, pilote, maintenant, () => null).reduce((t, s) => t + s.montant, 0);
+      const total = sortiesDuDu(faits, pilote, maintenant, (montant) => [{ le: null, montant, jourInconnu: false }]).reduce((t, s) => t + s.montant, 0);
       expect(Math.abs(total - pilote.tresorerie.provisions)).toBeLessThan(0.05);
     }
   });
@@ -95,15 +95,15 @@ describe('le calendrier des sorties', () => {
       recettes: [recette('r25', 30_000, '2025-06-01', '2025-06-15'), recette('r26', 10_000, '2026-02-01', '2026-02-15')]
     });
     const pilote = etatPilote(barème, barème.echeances, MAINTENANT);
-    const impot = (p: typeof pilote) => sortiesDuDu(barème, p, MAINTENANT, () => null).filter((s) => s.nature === 'impot');
+    const impot = (p: typeof pilote) => sortiesDuDu(barème, p, MAINTENANT, (montant) => [{ le: null, montant, jourInconnu: false }]).filter((s) => s.nature === 'impot');
     expect(impot(pilote).length).toBeGreaterThan(0);
     const refuse = { ...pilote, provisionImpotRevenu: { statut: 'refuse' as const, motif: 'essai' } };
     expect(impot(refuse)).toEqual([]);
   });
 
-  it('démonstration : 1 970 € d’URSSAF, de formation et de versement libératoire le 31 juillet', () => {
+  it('démonstration : 1 970 € d’URSSAF, de formation et de versement libératoire au 31 juillet', () => {
     const p = etatProjection(DEMO, MAINTENANT);
-    const auTrenteEtUn = (p.sorties[1] ?? []).filter((s) => s.le === '2026-07-31' && s.origine === 'du');
+    const auTrenteEtUn = (p.sorties[1] ?? []).filter((s) => s.le === '2026-07-31' && s.origine === 'du' && s.nature !== 'tva');
     expect(Math.round(auTrenteEtUn.reduce((t, s) => t + s.montant, 0))).toBe(1_970);
   });
 });
@@ -499,14 +499,14 @@ describe('l’impôt des encaissements à venir', () => {
     const valeur = {
       annee: 2026, assiette: euros(10_000), caProjete: euros(10_000), revenuImposableMicro: euros(6_600),
       revenuImposableFoyer: euros(6_600), impotFoyer: euros(450), impotMicro: euros(450),
-      impotAnneeProjetee: euros(450), partEncaissee: 0.45, acomptesPasSaisis: euros(0),
+      impotAnneeProjetee: euros(450), partEncaissee: 0.45, acomptesPasSaisis: euros(0), acomptesAVenir: [],
       resteAProvisionner: euros(200), moisRestants: 7, resteSurEncaissementsAVenir: euros(250), ignore: []
     };
     const avecIr = {
       ...pilote, soldeImpotPrecedent: null,
       provisionImpotRevenu: { statut: 'publie' as const, valeur, source: 'essai', verifieLe: dateISO('2026-11-11') }
     };
-    const impot = sortiesDuDu(faits, avecIr, MAINTENANT, () => null).filter((s) => s.nature === 'impot');
+    const impot = sortiesDuDu(faits, avecIr, MAINTENANT, (montant) => [{ le: null, montant, jourInconnu: false }]).filter((s) => s.nature === 'impot');
     expect(impot.map((s) => s.le.slice(0, 7))).toEqual(['2027-09', '2027-10', '2027-11', '2027-12']);
     expect(impot.reduce((t, s) => t + s.montant, 0)).toBeCloseTo(200, 2);
   });

@@ -5,7 +5,7 @@ import type { ProvisionImpotRevenu } from '../domain/calculs/provisionImpotReven
 import { type MoisDImpot, repartitionMensuelleImpot } from '../domain/calculs/repartitionImpot';
 import type { Faits } from './schema';
 import { partsDuVirement } from '../domain/calculs/banque.virement';
-import { echeancesDuComptePro, moisCourant, recettesEncaissees } from './selecteurs';
+import { echeancesDuComptePro, echeancesDues, moisCourant, recettesEncaissees } from './selecteurs';
 import { provisionIrDe, soldeImpotPrecedentDe } from './selecteurs.pilote';
 
 /**
@@ -55,7 +55,7 @@ export function repartitionImpotDe(faits: Faits, maintenant: Date = new Date()):
   const p = provisionIrDe(faits, maintenant);
   if (p === null || p.statut === 'refuse') return null;
   const { annee, impotAnneeProjetee, caProjete } = p.valeur;
-  const acomptes = echeancesDuComptePro(faits).filter(estImpotDe(annee));
+  const acomptes = echeancesDues(faits, maintenant).filter(estImpotDe(annee));
   return {
     annee,
     lignes: repartitionMensuelleImpot({
@@ -148,12 +148,16 @@ export function soldeImpotPrevuDe(faits: Faits, maintenant: Date = new Date()): 
  * d'Obligations, qui taisait la plus grosse échéance de l'année suivante.
  */
 export const prelevementsDeLAnnee = (ir: ProvisionImpotRevenu): ReturnType<typeof prelevementsDuSolde> =>
-  prelevementsDuSolde(euros(ir.resteAProvisionner + ir.resteSurEncaissementsAVenir), ir.annee + 1);
+  prelevementsDuSolde(soldeApresAcomptes(ir), ir.annee + 1);
+
+/** Ce qui restera au solde de l'automne : les acomptes programmés l'auront entamé d'ici là. */
+export const soldeApresAcomptes = (ir: ProvisionImpotRevenu): Euros => euros(Math.max(0,
+  ir.resteAProvisionner + ir.resteSurEncaissementsAVenir - ir.acomptesAVenir.reduce((t, a) => t + a.montant, 0)));
 
 export function soldeDeLAnneeEnCoursDe(faits: Faits, maintenant: Date = new Date()): readonly PrelevementPrevu[] {
   const ir = provisionIrDe(faits, maintenant);
   if (ir === null || ir.statut === 'refuse'
-    || ir.valeur.resteAProvisionner + ir.valeur.resteSurEncaissementsAVenir <= 0) return [];
+    || soldeApresAcomptes(ir.valeur) <= 0) return [];
   const p = prelevementsDeLAnnee(ir.valeur);
   return p.statut === 'refuse' ? []
     : p.valeur.map((x) => ({ id: `solde-prevu-${x.date}`, montant: x.montant, date: x.date }));

@@ -37,7 +37,7 @@ import {
 import { provisions as calculerProvisions } from '../domain/calculs/provisions';
 import { soldeDerive } from '../domain/calculs/solde';
 import type { Faits } from './schema';
-import { tvaAReverserDe, periodesUrssafEffectives, recettesEncaissees, sousAcreLe, echeancesDuComptePro, tauxImpotAu } from './selecteurs';
+import { tvaAReverserDe, periodesUrssafEffectives, recettesEncaissees, sousAcreLe, echeancesDuComptePro, echeancesDues, tauxImpotAu } from './selecteurs';
 import { etatPilote, impotRevenuAProvisionner } from './selecteurs.pilote';
 
 export function compositionDe(
@@ -90,7 +90,7 @@ function detailProvisionsDe(faits: Faits, maintenant: Date) {
   const type = faits.entreprise.typeActivite;
 
   return calculerProvisions(
-    echeancesDuComptePro(faits),
+    echeancesDues(faits, maintenant),
     recettesEncaissees(faits),
     { mois: moisDeclares(faits.periodesDeclarees, faits.echeances) },
     {

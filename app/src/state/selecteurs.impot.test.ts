@@ -169,14 +169,16 @@ describe('première année d’activité, puis l’automne suivant', () => {
     expect(soldeImpotPrecedentDe(apresLAvis, octobre)).toBeNull();
     const r = provisionIrDe(apresLAvis, octobre);
     if (r === null || r.statut === 'refuse') throw new Error('provision attendue');
-    // Les quatre acomptes de 2026, payés ou non — et pas un euro du solde.
-    expect(r.valeur.acomptesPasSaisis).toBe(1400);
+    // Les acomptes de 2026 prélevés ou appelés à ce jour — et pas un euro du solde.
+    // Ceux de novembre et de décembre sont programmés : pas encore une dette.
+    expect(r.valeur.acomptesPasSaisis).toBe(700);
+    expect(r.valeur.acomptesAVenir.map((a) => a.montant)).toEqual([350, 350]);
   });
 
   it('compte chaque euro une fois : ce qui reste appelé, plus ce que 2026 coûtera encore', () => {
     const r = provisionIrDe(apresLAvis, octobre);
     if (r === null || r.statut === 'refuse') throw new Error('provision attendue');
-    const appeleNonPaye = 3 * 600 + 2 * 350;
+    const appeleNonPaye = 3 * 600;
     expect(etatPilote(apresLAvis, echeances, octobre).provisionsParNature.impot)
       .toBeCloseTo(appeleNonPaye + r.valeur.resteAProvisionner, 2);
   });

@@ -25,10 +25,10 @@ import { periodeDuMois } from '../domain/calculs/declarations';
 import { moisDeclares } from '../domain/calculs/declarations.declarees';
 import type { SortieDeCharge } from '../domain/calculs/sortiesDeCharges';
 import type { EntreeMois } from '../domain/calculs/projectionSolde';
-import type { ProvisionImpotRevenu } from '../domain/calculs/provisionImpotRevenu';
+import type { AcompteAVenir, ProvisionImpotRevenu } from '../domain/calculs/provisionImpotRevenu';
 import type { Faits } from './schema';
-import { dateDuJour, echeancesDuComptePro, periodesUrssafEffectives, recettesEncaissees, sousAcreLe, tauxImpotAu, vlAu } from './selecteurs';
-import { type EtatPilote } from './selecteurs.pilote';
+import { dateDuJour, echeancesDues, periodesUrssafEffectives, recettesEncaissees, sousAcreLe, tauxImpotAu, vlAu } from './selecteurs';
+import { type EtatPilote, acomptesAVenirDe } from './selecteurs.pilote';
 import { prelevementsDeLAnnee, soldeImpotPrevuDe } from './selecteurs.impotCalendrier';
 
 /**
@@ -37,6 +37,13 @@ import { prelevementsDeLAnnee, soldeImpotPrevuDe } from './selecteurs.impotCalen
  * hasard.
  */
 const SANS_DATE = '9999-12-31' as DateISO;
+
+/** Une part de la TVA due, au jour où elle quitte le compte ; `le` à `null` quand aucune déclaration n'est prévue. */
+export interface TvaDatee {
+  readonly le: DateISO | null;
+  readonly montant: number;
+  readonly jourInconnu: boolean;
+}
 
 /**
  * Le dû d'aujourd'hui, posé à ses dates.
@@ -47,8 +54,8 @@ const SANS_DATE = '9999-12-31' as DateISO;
  *    encaissement non déclaré : la limite de la déclaration de SA période ;
  *  · l'impôt sur le revenu au barème : le solde de l'an passé à ses
  *    prélèvements (`soldeImpotPrevuDe`), celui de l'année à l'automne qui suit ;
- *  · la TVA à reverser : la prochaine déclaration de TVA qui la paie
- *    (`limiteTva`, lue sur les obligations — lot 53) ;
+ *  · la TVA à reverser : ses acomptes connus, puis la déclaration qui solde
+ *    (`tvaDatee`, lue sur les obligations — lots 53 et 114) ;
  *  · la CFE : son avis, une échéance saisie ; avant lui, le douzième du
  *    dernier avis (`cfeAuDouzieme`), au 15 décembre.
  */
@@ -56,7 +63,7 @@ export function sortiesDuDu(
   faits: Faits,
   pilote: EtatPilote,
   maintenant: Date,
-  limiteTva: () => { readonly le: DateISO; readonly jourInconnu: boolean } | null
+  dateesDeTva: (tva: Euros) => readonly TvaDatee[]
 ): readonly SortieDeCharge[] {
   const aujourdhui = dateDuJour(maintenant);
   const sorties: SortieDeCharge[] = [];
@@ -64,7 +71,8 @@ export function sortiesDuDu(
     if (montant > 0.004) sorties.push({ nature, le, montant: euros(montant), origine: 'du', ...(jourInconnu ? { jourInconnu: true } : {}) });
   };
 
-  for (const e of echeancesDuComptePro(faits)) {
+  const dues = echeancesDues(faits, maintenant);
+  for (const e of dues) {
     if (e.payeeLe === null) ajouter(e.nature, e.echeanceLe, e.montant);
   }
 
@@ -107,10 +115,9 @@ export function sortiesDuDu(
   const cfe = cfeAuDouzieme(faits, maintenant);
   if (cfe !== null) ajouter('cfe', cfe.le, cfe.montant);
 
-  const tva = pilote.provisionsParNature.tva - voletConstateTva(echeancesDuComptePro(faits));
+  const tva = pilote.provisionsParNature.tva - voletConstateTva(dues);
   if (tva > 0.004) {
-    const l = limiteTva();
-    ajouter('tva', l?.le ?? SANS_DATE, tva, l?.jourInconnu ?? false);
+    for (const x of dateesDeTva(euros(tva))) ajouter('tva', x.le ?? SANS_DATE, x.montant, x.jourInconnu);
   }
 
   return sorties;
@@ -146,10 +153,29 @@ function provisionComptee(pilote: EtatPilote): ProvisionImpotRevenu | null {
 function calendrierDuSolde(ir: ProvisionImpotRevenu): readonly { readonly le: DateISO; readonly part: number }[] {
   const total = ir.resteAProvisionner + ir.resteSurEncaissementsAVenir;
   if (total <= 0) return [];
+  /* Les acomptes programmés d'abord : ils sortent avant l'automne, et le solde
+     n'est que ce qu'ils laissent. */
+  const { poses, reste } = surLesAcomptes(total, ir.acomptesAVenir);
+  const acomptes = poses.map((x) => ({ le: x.le, part: x.montant / total }));
+  if (reste <= 0.004) return acomptes;
   const p = prelevementsDeLAnnee(ir);
-  return p.statut === 'refuse'
-    ? [{ le: SANS_DATE, part: 1 }]
-    : p.valeur.map((x) => ({ le: x.date, part: x.montant / total }));
+  return [...acomptes, ...(p.statut === 'refuse'
+    ? [{ le: SANS_DATE, part: reste / total }]
+    : p.valeur.map((x) => ({ le: x.date, part: x.montant / total })))];
+}
+
+/** Un impôt posé sur les acomptes programmés, du plus proche au plus lointain, et ce qui en reste. */
+function surLesAcomptes(
+  impot: number, acomptes: readonly AcompteAVenir[]
+): { readonly poses: readonly { readonly le: DateISO; readonly montant: number }[]; readonly reste: number } {
+  let reste = impot;
+  const poses = acomptes.flatMap((a) => {
+    const montant = Math.min(a.montant, reste);
+    if (montant <= 0.004) return [];
+    reste -= montant;
+    return [{ le: a.le, montant }];
+  });
+  return { poses, reste };
 }
 
 /**
@@ -169,9 +195,8 @@ function calendrierDuSolde(ir: ProvisionImpotRevenu): readonly { readonly le: Da
  * — l'impôt de l'année projetée, acomptes et part déjà encaissée retirés —,
  * réparti au prorata des mois. L'année suivante, qu'aucune provision ne couvre
  * encore : le taux moyen de l'impôt de l'année en cours sur son chiffre
- * d'affaires projeté, une hypothèse. Ses acomptes de prélèvement à la source
- * ne sont pas retranchés — aucun avis ne les a encore fixés ; saisis d'avance,
- * ils compteraient deux fois, dans le sens qui retient trop, pas trop peu.
+ * d'affaires projeté, une hypothèse. Ses acomptes déjà programmés datent une
+ * partie de cet impôt (`sortiesAVenir`), sans s'y ajouter.
  *
  * Un mois sous le versement libératoire n'en fait naître aucun : l'impôt y
  * part avec l'URSSAF, au taux.
@@ -239,9 +264,12 @@ export function sortiesAVenir(
       attendus.filter((a) => garder(a.mois)).reduce((t, a) => t + (a.impot ?? 0), 0);
     const cetteAnnee = impot((m) => m.startsWith(annee));
     for (const x of calendrierDuSolde(ir)) ajouter('impot', x.le, cetteAnnee * x.part);
-    // L'année suivante se paie à l'automne d'après : au-delà des douze mois,
-    // elle reste dans le dû de la fin, où le dessin la montre.
-    ajouter('impot', SANS_DATE, impot((m) => !m.startsWith(annee)));
+    // L'année suivante se paie par ses acomptes, quand l'échéancier est saisi, et
+    // à l'automne d'après : au-delà des douze mois, ce qui reste demeure dans le
+    // dû de la fin, où le dessin la montre.
+    const suivante = surLesAcomptes(impot((m) => !m.startsWith(annee)), acomptesAVenirDe(faits, ir.annee + 1, maintenant));
+    for (const x of suivante.poses) ajouter('impot', x.le, x.montant);
+    ajouter('impot', SANS_DATE, suivante.reste);
   }
   return sorties;
 }
