@@ -11,6 +11,7 @@ import { useFaits } from '../../state/store';
 import { recettesEncaissees, sousAcreLe, tvaDueNonPortee, tvaEnDedansDe } from '../../state/selecteurs';
 import { PiecesSansTva } from '../components/PiecesSansTva';
 import { baseDesAcomptes, ventilationDeclaration } from '../../state/selecteurs.obligations';
+import { erreurCase5HY } from '../../state/selecteurs.avisImpot';
 import { cfeAuDouzieme, cfeDueSansReference } from '../../state/selecteurs.cfe';
 import { PART_ACOMPTE, type PeriodeTva } from '../../domain/calculs/casesDeDeclaration';
 import { dossierTvaDuTrimestre } from '../../state/selecteurs.dossierTva';
@@ -34,6 +35,8 @@ import type { ChampsEcheance } from './Obligations.saisie';
 import { Mots } from './Obligations.liste';
 import { EditeurPiece } from './Obligations.piece';
 import { Info } from '../components/Info';
+import { AvisImpot } from './Obligations.avis';
+import a from './Obligations.avis.module.css';
 import styles from './Obligations.module.css';
 import { Redevabilite } from './Obligations.redevabilite';
 import g from './Obligations.gestes.module.css';
@@ -905,7 +908,7 @@ function EstimationCfe({ o, aujourdhui }: { readonly o: Obligation; readonly auj
   );
 }
 
-function DossierImpot({ obligation: o, onSaisir }: ProprietesDossier) {
+function DossierImpot({ obligation: o, aujourdhui, onSaisir }: ProprietesDossier) {
   return (
     <>
       <p className={g.aide}>
@@ -914,6 +917,10 @@ function DossierImpot({ obligation: o, onSaisir }: ProprietesDossier) {
       </p>
       <Limite o={o} />
       <Appels saisies={o.saisies} onSaisir={onSaisir} prelevement />
+      {/* Un acompte de l'année en cours n'a pas encore d'avis à comparer. */}
+      {Number(o.periode) < Number(aujourdhui.slice(0, 4)) && (
+        <a className={styles.lienVert} href={`#/obligations/revenus-${Number(o.periode) + 1}`}>Comparer avec ton avis</a>
+      )}
       {o.saisies.length === 0 && (
         <div className={g.actions}>
           <button
@@ -934,20 +941,65 @@ function DossierRevenus({ obligation: o, aujourdhui, onRegistre }: ProprietesDos
   const d = o.declaration;
   const annee = Number(o.periode) - 1;
   const cases = o.cases;
+  const faits = useFaits((e) => e.faits);
+  const erreur = useMemo(() => erreurCase5HY(faits, annee), [faits, annee]);
   const lignes = cases === undefined ? [] : (['5TE', '5HQ'] as const).filter((c) => cases[c] > 0 || (c === '5HQ' && cases['5TE'] === 0));
+  const vides = (['5TE', '5HQ'] as const).filter((c) => !lignes.includes(c));
+  const recettes = cases === undefined ? 0 : cases['5TE'] + cases['5HQ'];
+  const lesCases = (
+    <div className={a.lesCases}>
+      <section>
+        <h3 className={a.titre}>À remplir</h3>
+        <ul className={a.cases}>
+          {lignes.map((c) => (
+            <li key={c}>
+              <code>{c}</code>
+              <b>Recettes encaissées en {annee}{tva ? ', HT' : ''}</b>
+              <span className={a.montant}><Montant>{eur(cases?.[c] ?? 0)}</Montant></span>
+              {c === '5TE' && <small>Impôt déjà payé avec l’URSSAF (versement libératoire).</small>}
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section>
+        <h3 className={a.titre}>À laisser vides</h3>
+        <ul className={a.cases}>
+          {/* Le contre-exemple du lot 116 : remplie du bénéfice, elle a fait payer
+              deux fois des contributions déjà versées à l'URSSAF. */}
+          <li>
+            <code className={a.vide}>5HY</code>
+            <b>Revenus à imposer aux contributions sociales</b>
+            <small>
+              Tu les paies déjà à l’URSSAF.
+              {erreur !== null && <> Remplie par erreur, elle te coûterait <span className={a.cout}><Montant>{eur(erreur.cout)}</Montant></span>.</>}
+            </small>
+          </li>
+          {vides.map((c) => (
+            <li key={c}>
+              <code className={a.vide}>{c}</code>
+              <b>{c === '5TE' ? 'Versement libératoire' : 'Recettes imposées au barème'}</b>
+              <small>{c === '5TE' ? `Tu ne l’avais pas choisi en ${annee}.` : 'Ton impôt est déjà payé avec l’URSSAF.'}</small>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section>
+        <h3 className={a.titre}>Peut-être déjà inscrits, à vérifier</h3>
+        <ul className={a.cases}>
+          <li><code>1AJ</code><b>Salaires</b><small>D’après ta fiche de paie de décembre {annee}.</small></li>
+          <li><code>1AP</code><b>Allocations chômage, ARCE</b><small>D’après l’attestation de France Travail.</small></li>
+          <li><code>6NS</code><b>Versements sur ton PER</b><small>D’après l’attestation de ton assureur.</small></li>
+        </ul>
+      </section>
+    </div>
+  );
   return (
     <>
-      {lignes.map((c) => (
-        <div key={c}>
-          <div className={styles.aRecopier}>
-            <p className={styles.grandChiffre}><Montant>{eur(cases?.[c] ?? 0)}</Montant></p>
-            <span className={styles.caseFiscale}>case {c}</span>
-          </div>
-          <p className={g.aide}>
-            Recettes encaissées en {annee}{c === '5TE' ? ', impôt déjà payé avec l’Urssaf (versement libératoire)' : ''}.
-          </p>
-        </div>
-      ))}
+      {(d?.etat === 'fait' || faits.avisImpot?.some((x) => x.annee === annee) === true) && (
+        <AvisImpot annee={annee} recettes={recettes} caseRecettes={lignes.map((c) => `case ${c}`).join(' et ')} aujourdhui={aujourdhui} />
+      )}
+      {/* Une fois déclarée, on vient pour l'avis : les cases se replient. */}
+      {d?.etat === 'fait' ? <details className={a.texte}><summary>Revoir les cases</summary>{lesCases}</details> : lesCases}
       <p className={g.aide}>
         {d?.limite.statut === 'refuse' ? d.limite.motif
           : d === undefined ? '' : `En ligne avant le ${jourSitue(d.limite.valeur, aujourdhui)} pour ton département.`}

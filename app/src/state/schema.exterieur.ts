@@ -49,7 +49,7 @@ export function motifRefusExterieur(brut: unknown): string | null {
   return motifRefusFaits(brut) ?? motifRefusChampsDuSchema25(brut) ?? motifRefusChampsDuSchema26(brut)
     ?? motifRefusChampsDuSchema27(brut) ?? motifRefusChampsDuSchema28(brut) ?? motifRefusChampsDuSchema29(brut)
     ?? motifRefusMouvementsDuCompte(brut) ?? motifRefusChampsDuSchema31(brut) ?? motifRefusChampsDuSchema32(brut) ?? motifRefusPartImpot(brut) ?? motifRefusChampsDuSchema46(brut)
-    ?? motifRefusRegles(brut) ?? motifRefusChampsDuSchema47(brut) ?? motifRefusProjet(brut) ?? motifRefusCommuneCfe(brut)
+    ?? motifRefusRegles(brut) ?? motifRefusChampsDuSchema47(brut) ?? motifRefusProjet(brut) ?? motifRefusCommuneCfe(brut) ?? motifRefusAvisImpot(brut)
     ?? motifRefusLiensDuSchema33(brut) ?? motifRefusTvaEnDedans(brut) ?? motifRefusTvaNonDue(brut) ?? motifRefusCorrections(brut) ?? motifRefusZoneFeries(brut)
     ?? motifRefusValeurs(brut);
 }
@@ -92,6 +92,20 @@ function motifRefusCommuneCfe(brut: unknown): string | null {
     && pourcentLisible(c['taux']) && annee(c['anneeTaux']) && annee(c['anneeBases'])
     && (grille === null || (Array.isArray(grille) && grille.length === 6 && grille.every(montantLisible)));
   return lisible ? null : 'Le taux de CFE de ta commune est illisible : rien n’a été chargé.';
+}
+
+/** Les avis d'impôt (schéma 49) : deux avis pour une même année, et l'écran comparerait au hasard. */
+function motifRefusAvisImpot(brut: unknown): string | null {
+  const avis = estObjet(brut) ? brut['avisImpot'] : undefined;
+  if (avis === undefined) return null;
+  const annees = new Set<unknown>();
+  const lisible = Array.isArray(avis) && avis.every((a) => {
+    if (!estObjet(a) || annees.has(a['annee'])) return false;
+    annees.add(a['annee']);
+    return typeof a['annee'] === 'number' && Number.isInteger(a['annee']) && a['annee'] >= 2000 && a['annee'] < 2100
+      && montantLisible(a['impot']) && montantLisible(a['prelevementsSociaux']);
+  });
+  return lisible ? null : 'Un avis d’impôt est illisible : rien n’a été chargé.';
 }
 
 /** La zone des jours fériés (schéma 37) : une valeur inconnue ferait lire un calendrier qui n'existe pas. */

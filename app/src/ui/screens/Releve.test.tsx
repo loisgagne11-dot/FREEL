@@ -861,3 +861,28 @@ describe('la facture qui arrive après', () => {
     expect(screen.queryByRole('link', { name: 'Ajouter la facture' })).toBeNull();
   });
 });
+
+/* Décision 68 : un avis faux se prélève sans bruit pendant quatre mois. */
+describe('un prélèvement d’impôt bien plus élevé que prévu', () => {
+  const impotPrevu = (): void => semer({
+    echeances: [{ id: 'solde', nature: 'impot', montant: euros(367), echeanceLe: dateISO('2026-07-15'), payeeLe: null, exercice: 2025 }] as unknown as Faits['echeances']
+  });
+
+  it('propose de comparer l’avis avant de marquer payé', async () => {
+    impotPrevu();
+    render(<Releve />);
+    const u = await importer('Date;Libellé;Montant\n15/07/2026;PRLV DGFIP IMPOT SUR LE REVENU;-1595,00');
+    expect(texteAVerifier()).toMatch(/1 228 € de plus que prévu : ton avis est peut-être faux/u);
+    expect(within(aVerifier()).getByRole('link', { name: 'Comparer avec ton avis' }).getAttribute('href')).toBe('#/obligations/revenus-2026');
+    await u.click(within(aVerifier()).getByRole('button', { name: 'C’est normal, marquer payée' }));
+    expect(useFaits.getState().faits.echeances[0]).toMatchObject({ payeeLe: '2026-07-15', montantPaye: 1595 });
+  });
+
+  it('un petit écart se règle comme avant', async () => {
+    impotPrevu();
+    render(<Releve />);
+    await importer('Date;Libellé;Montant\n15/07/2026;PRLV DGFIP IMPOT SUR LE REVENU;-390,00');
+    expect(within(aVerifier()).getByRole('button', { name: 'Oui, marquer payée' })).toBeTruthy();
+    expect(within(aVerifier()).queryByRole('link', { name: 'Comparer avec ton avis' })).toBeNull();
+  });
+});

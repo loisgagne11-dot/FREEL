@@ -6,6 +6,7 @@ import { act, cleanup, render, screen, waitFor, within } from '@testing-library/
 import userEvent from '@testing-library/user-event';
 import { dateISO, euros, mois } from '../../domain/types';
 import { type Client, type Faits, type Recette, faitsVides } from '../../state/schema';
+import { erreurCase5HY } from '../../state/selecteurs.avisImpot';
 import { useFaits } from '../../state/store';
 import { chargerJeu, faitsAu, le } from '../../test/jeu-d-essai';
 import { useCompteursATraiter } from '../useATraiter';
@@ -154,6 +155,7 @@ describe('la liste « À faire »', () => {
       expect.stringMatching(/^Déclarer l’URSSAF T34 597,56 €45 jours de retard, limite le 31 octobre/u),
       expect.stringMatching(/^CFE 2026/u),
       expect.stringMatching(/^Plateforme agrééeDepuis le 1ᵉʳ septembre, sans sanction en 2026/u),
+      expect.stringMatching(/^Ton avis d’impôt 2025À comparer, deux montants à recopier/u),
       expect.stringMatching(/^Déclarer l’URSSAF T4≈.*Du 1ᵉʳ janvier au 1ᵉʳ février/u)
     ]);
   });
@@ -515,11 +517,35 @@ describe('les dossiers des autres natures', () => {
     const faits = essai();
     poser({ ...faits, entreprise: { ...faits.entreprise, codePostal: '69001' } }, 2027);
     const d = await ouvrir('revenus-2027', /Déclarer tes revenus 2026/u);
-    expect(within(d).getByText(/5HQ|5TE/u)).toBeTruthy();
+    expect(within(d).getAllByText(/^5HQ$/u)).toHaveLength(1);
     expect(within(d).getByText(/Ne déduis rien/u)).toBeTruthy();
     await userEvent.click(within(d).getByRole('button', { name: 'Je l’ai déclarée le…' }));
     await userEvent.click(within(d).getByRole('button', { name: 'Enregistrer' }));
     expect(useFaits.getState().faits.periodesDeclarees).toContainEqual({ nature: 'revenus', periode: '2027', declareeLe: '2027-05-10' });
+  });
+
+  /* L'erreur qui a motivé le lot 116 : 5HY remplie du bénéfice. La liste y mène
+     d'août à décembre, deux montants suffisent, la réclamation est écrite. */
+  it('avis d’impôt : la case 5HY à laisser vide, l’erreur reconnue, la réclamation prête', async () => {
+    vi.setSystemTime(new Date('2026-12-15T09:00:00Z'));
+    const faits = essai();
+    poser({ ...faits, periodesDeclarees: [...faits.periodesDeclarees, { nature: 'revenus', periode: '2026', declareeLe: dateISO('2026-05-20') }] });
+    const cout = erreurCase5HY(faits, 2025)?.cout ?? 0;
+    expect(cout).toBeGreaterThan(1000);
+    await userEvent.click(screen.getByRole('button', { name: /^Ton avis d’impôt 2025/u }));
+    const d = dossier();
+    expect(await within(d).findByText('5HY')).toBeTruthy();
+    const avis = within(d).getByRole('region', { name: 'Ton avis d’impôt 2025' });
+    await userEvent.click(within(avis).getByRole('button', { name: 'Comparer' }));
+    expect(within(avis).getByRole('alert').textContent).toMatch(/Écris 0/u);
+    await userEvent.type(within(avis).getByRole('textbox', { name: /Impôt sur le revenu/u }), '1 000');
+    await userEvent.type(within(avis).getByRole('textbox', { name: /Prélèvements sociaux/u }), String(cout));
+    await userEvent.click(within(avis).getByRole('button', { name: 'Comparer' }));
+    expect(within(avis).getByRole('status').textContent).toMatch(/réclamés en trop, sans doute/u);
+    expect(within(avis).getByRole('status').textContent).toMatch(/Envoie une réclamation.*31 décembre 2028/u);
+    expect(within(avis).getByText(/Je conteste/u).textContent).toMatch(/déjà déclaré en case 5HQ/u);
+    expect(useFaits.getState().faits.avisImpot).toEqual([{ annee: 2025, impot: 1000, prelevementsSociaux: cout }]);
+    expect(screen.queryByRole('button', { name: /^Ton avis d’impôt 2025/u })).toBeNull();
   });
 
   // Saisie, la CFE entre dans le dû ; le dossier prépare la saisie.

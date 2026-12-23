@@ -117,6 +117,7 @@ Le vocabulaire du banquier, sur cette vue et son PDF seulement.
 | **Revenu retenu** | Le revenu imposable ÷ les **mois d'activité** (jamais ÷ 12 une année commencée en avril), plus celui du co-emprunteur. Deux lectures : depuis le début, ou le dernier avis d'imposition seul. |
 | **Taux d'endettement** | (Mensualité du projet + crédits en cours) ÷ revenu retenu. Au plus 35 %, assurance comprise, sur 25 ans : la règle du HCSF. |
 | **Capacité d'emprunt** | Le capital que rembourse la mensualité encore possible, au taux et à la durée saisis. |
+| **Prélèvements sociaux** | Sur un avis d'impôt : CSG, CRDS et prélèvement de solidarité sur les loyers et les placements. Jamais sur l'activité, dont les contributions partent à l'URSSAF. |
 
 ## La règle des graphes
 

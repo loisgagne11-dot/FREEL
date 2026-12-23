@@ -2557,6 +2557,10 @@ Relu en Calme, 1 440 px et 390 px, sur le jeu d'essai.
 | Synthèse › Emprunter, et son PDF | « Dépassement du plafond micro prévu en 2026 » | sans changement de dessin |
 | Pilote, Trésorerie | Des montants, pas le dessin | sans changement de dessin |
 
+## 23/12 — Lot 116, repérer une erreur d'impôt
+
+Planche `direction/avis-d-impot.html`, validée le 23/12. Obligations › Revenus relu à 390 et 1 440 px. Écarts voulus : l'avis se compare dans le dossier « Revenus », pas sur une page à part ; aucun montant à côté de 1AJ, 1AP et 6NS, que FREEL ne connaît pas pour l'année déclarée ; « 1AP » ajoutée pour l'ARCE et les allocations.
+
 ## 23/12 — Lot 115, CFE estimée et jours effectifs
 
 | Écran | Ce qui change à l'écran | Maquette |

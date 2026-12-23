@@ -1526,6 +1526,10 @@ Aucune fonction ajoutée ni retirée.
 | Provisionner l'impôt, acomptes compris | ✅ | Un acompte des mois à venir ne compte plus comme une dette |
 | Prévoir les sorties de TVA | ✅ | Acomptes à leur montant, solde à la déclaration |
 
+## 23/12 — Lot 116, repérer une erreur d'impôt
+
+Fonctions nouvelles, absentes de l'ancienne version : comparer un avis d'impôt, préparer la réclamation. Rien n'est retiré du dossier « Revenus » : la case, le montant brut, la date limite, le département, « Je l'ai déclarée le… » et le livre des recettes y restent.
+
 ## 23/12 — Lot 115, CFE estimée et jours effectifs
 
 | Fonction | État | Où |
