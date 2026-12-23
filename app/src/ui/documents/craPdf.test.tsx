@@ -2,13 +2,14 @@
 
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
-import { syntheseHebdomadaire, type JourTravaille } from '../../domain/calculs/cra';
+import type { JourTravaille } from '../../domain/calculs/cra';
 import { dateISO, mois } from '../../domain/types';
 import { entrepriseVide } from '../../state/schema';
 import { relirePdf, titreDuPdf, type PdfRelu } from '../../test/lirePdf';
 import { DocumentCra } from './DocumentCra';
 import { FEUILLE_DOCUMENT } from './feuille';
-import { modeleDuCra, type ModeleCra } from './modeleCra';
+import { composerCra } from '../../test/composerCra';
+import type { ModeleCra } from './modeleCra';
 import { STYLE_CRA, pdfDuCra } from './craPdf';
 
 afterEach(cleanup);
@@ -65,10 +66,9 @@ describe('le PDF du compte rendu', () => {
   it('porte les mêmes textes que l’aperçu, dans le même ordre', () => {
     // Un nom de client qui porte des parenthèses et une barre oblique
     // inverse : ce que l'écrivain échappe doit revenir intact.
-    const synthese = syntheseHebdomadaire(mois('2026-06'), juin(['Dupont (SARL) \\ x', 'Zeta']));
     // Deux semaines : le document tient sur une page, sans en-tête redit.
-    const deuxSemaines = { ...synthese, semaines: synthese.semaines.slice(0, 2) };
-    const modele = modeleDuCra(deuxSemaines, entreprise, null, {
+    const jours = juin(['Dupont (SARL) \\ x', 'Zeta']).filter((j) => j.date <= '2026-06-14');
+    const modele = composerCra(mois('2026-06'), jours, entreprise, null, {
       '2026-06-01': 'Cadrage\net recette', '2026-06-08': 'Ateliers · rédaction'
     });
     const relu = relirePdf(pdfDuCra(modele, CREATION));
@@ -81,7 +81,7 @@ describe('le PDF du compte rendu', () => {
   // colonnes disparaissent des deux côtés, pas d'un seul.
   it('retire les colonnes de lieu du PDF comme de l’aperçu', () => {
     const jours = juin(['Alpha']).map((j) => ({ ...j, lieu: null }));
-    const modele = modeleDuCra(syntheseHebdomadaire(mois('2026-06'), jours), entreprise, 'Alpha', {});
+    const modele = composerCra(mois('2026-06'), jours, entreprise, 'Alpha', {});
     const relu = relirePdf(pdfDuCra(modele, CREATION));
     const textes = textesDuPdf(relu).flat();
 
@@ -89,26 +89,23 @@ describe('le PDF du compte rendu', () => {
     expect(normal(textes.join(''))).toBe(normal(texteDeLApercu(modele)));
   });
 
-  /* Relu à côté de l'aperçu : le tableau des totaux n'a pas d'intitulés, sa
-     première colonne vide ne prend aucune place, et les noms y partent du
-     bord gauche. Le PDF les mettait en retrait, sous « Client ». */
-  it('place les noms des totaux au bord gauche, comme l’aperçu', () => {
-    const modele = modeleDuCra(
-      syntheseHebdomadaire(mois('2026-06'), juin(['Alpha', 'Beta'])), entreprise, null, {}
-    );
+  /* Le nom du client ouvre sa partie au bord gauche, ses semaines dessous : c'est
+     ce qui dit à qui appartiennent les lignes quand une agence en lit trois. */
+  it('ouvre chaque partie par le nom du client et son total, en gras au bord gauche', () => {
+    const modele = composerCra(mois('2026-06'), juin(['Alpha', 'Beta']), entreprise, null, {});
     const textes = relirePdf(pdfDuCra(modele, CREATION)).pages.flat();
     const bordGauche = textes.find((t) => t.texte === 'Semaine 1')?.x ?? NaN;
-    const dansLesSemaines = textes.filter((t) => t.texte === 'Alpha' && t.polices[0] === 'F1');
-    const dansLesTotaux = textes.filter((t) => t.texte === 'Alpha' && t.polices[0] === 'F2');
-
-    expect(dansLesTotaux).toHaveLength(1);
-    expect(dansLesTotaux[0]?.x).toBeCloseTo(bordGauche, 2);
-    for (const t of dansLesSemaines) expect(t.x).toBeGreaterThan(bordGauche + 50);
+    for (const p of modele.parties) {
+      const noms = textes.filter((t) => t.texte === p.client);
+      expect(noms).toHaveLength(1);
+      expect(noms[0]?.polices[0]).toBe('F2');
+      expect(noms[0]?.x).toBeCloseTo(bordGauche, 2);
+      expect(textes.some((t) => t.texte === p.volume?.total && t.y === noms[0]?.y)).toBe(true);
+    }
   });
 
   it('se nomme comme le document', () => {
-    const modele = modeleDuCra(
-      syntheseHebdomadaire(mois('2026-06'), juin(['Client Alpha'])), entreprise, 'Client Alpha', {}
+    const modele = composerCra(mois('2026-06'), juin(['Client Alpha']), entreprise, 'Client Alpha', {}
     );
     expect(titreDuPdf(relirePdf(pdfDuCra(modele, CREATION))))
       .toBe('Compte-rendu d’activité — juin 2026 — Client Alpha');
@@ -128,10 +125,9 @@ describe('le PDF du compte rendu', () => {
       taches[lundi] = 'Ateliers de cadrage avec les équipes, rédaction de la note de synthèse, '
         + 'recette des écrans livrés et reprise des retours du comité';
     }
-    const modele = modeleDuCra(
-      syntheseHebdomadaire(mois('2026-06'), juin(['Alpha', 'Beta', 'Gamma'])), entreprise, null, taches
+    const modele = composerCra(mois('2026-06'), juin(['Alpha', 'Beta', 'Gamma']), entreprise, null, taches
     );
-    expect(modele.semaines).toHaveLength(5);
+    expect(modele.parties.map((p) => p.semaines.length)).toEqual([5, 5, 5]);
     const pdf = pdfDuCra(modele, CREATION);
     const relu = relirePdf(pdf);
     const pages = textesDuPdf(relu);
@@ -140,7 +136,7 @@ describe('le PDF du compte rendu', () => {
     expect(relu.pages.map((p) => p[p.length - 1]?.texte))
       .toEqual(pages.map((_, i) => `${i + 1} / ${pages.length}`));
 
-    const colonnes = ['SEMAINE', 'CLIENT', 'TÉLÉTRAV.', 'SUR SITE', 'TOTAL'];
+    const colonnes = ['SEMAINE', 'TÂCHES', 'TÉLÉTRAV.', 'SUR SITE', 'TOTAL'];
     expect(pages[1]?.slice(0, 5)).toEqual(colonnes);
 
     // Rien sous la marge basse, hors le numéro de page.
@@ -161,26 +157,24 @@ describe('le PDF du compte rendu', () => {
 });
 
 /*
- * LES TOTAUX COUPÉS REDISENT LEUR TITRE.
+ * UNE PARTIE COUPÉE REDIT SON CLIENT.
  *
- * Vu sur la démonstration, tous clients, juin : la dernière ligne de totaux
- * passait seule en page 2, sans titre — un « 10,5 j » qu'on lirait comme une
- * semaine de plus. Vingt clients sur une semaine : le tableau des semaines
- * tient sur la première page, celui des totaux déborde.
+ * « Semaine 4, 2 j » en haut d'une page 2, sans nom : l'agence l'attribuerait
+ * au client qu'elle attend, pas à celui qui l'a. La page suivante rappelle
+ * donc de qui sont les semaines qu'elle continue.
  */
-it('redit le titre des totaux quand leur tableau passe à la page suivante', () => {
-  const clients = Array.from({ length: 20 }, (_, i) => `Client ${String(i + 1).padStart(2, '0')}`);
-  const jours: JourTravaille[] = clients.map((client) => ({
-    date: dateISO('2026-06-02'), client, quotite: 1, lieu: 'sur_site'
-  }));
-  const modele = modeleDuCra(syntheseHebdomadaire(mois('2026-06'), jours), entreprise, null, {});
+it('redit le nom du client quand sa partie continue à la page suivante', () => {
+  const taches = Object.fromEntries(['01', '08', '15', '22', '29'].map((j) => [`2026-06-${j}`,
+    'Ateliers de cadrage avec les équipes, rédaction de la note de synthèse, recette des écrans livrés et reprise des retours']));
+  const clients = ['Alpha', 'Beta', 'Gamma', 'Delta', 'Epsilon'];
+  const modele = composerCra(mois('2026-06'), juin(clients), entreprise, null, taches);
   const pages = textesDuPdf(relirePdf(pdfDuCra(modele, CREATION)));
-
-  expect(pages).toHaveLength(2);
-  expect(pages[0]).toContain('TOTAUX DU MOIS PAR CLIENT');
-  expect(pages[1]?.[0]).toBe('TOTAUX DU MOIS PAR CLIENT');
-  expect(normal([...(pages[0] ?? []), ...(pages[1] ?? []).slice(1)].join('')))
-    .toBe(normal(texteDeLApercu(modele)));
+  expect(pages.length).toBeGreaterThanOrEqual(2);
+  // La première ligne sous les intitulés : le nom d'un client, jamais une semaine orpheline.
+  for (const page of pages.slice(1)) {
+    if (page[0] === 'SEMAINE') expect(clients.some((c) => page[5]?.startsWith(c))).toBe(true);
+  }
+  expect(pages.slice(1).some((p) => p[0] === 'SEMAINE')).toBe(true);
 });
 
 /** La valeur d'une propriété pour un sélecteur exact de la feuille. */
@@ -237,18 +231,15 @@ describe('les mesures du PDF', () => {
     ['.doc-table td', 'font-size', `${S.cellule.taille}px`],
     ['.doc-table td', 'padding', `${S.cellule.vertical}px 0`],
     ['.doc-table td', 'border-bottom', `1px solid ${S.filetLigne}`],
-    ['.doc-semaine td', 'background', S.fond],
-    ['.doc-semaine td', 'color', S.encre],
-    ['.doc-semaine td', 'padding', `${S.semaine.vertical}px ${S.semaine.horizontal}px`],
-    ['.doc-semaine td', 'border-bottom', `1px solid ${S.filetSemaine}`],
-    ['.doc-taches td', 'font-size', `${S.taches.taille}px`],
-    ['.doc-taches td', 'color', S.gris],
-    ['.doc-taches td', 'padding', `${S.taches.haut}px 0 ${S.taches.bas}px ${S.taches.retrait}px`],
+    ['.doc-partie td', 'background', S.fond],
+    ['.doc-partie td', 'color', S.encre],
+    ['.doc-partie td', 'padding', `${S.partie.vertical}px 0`],
+    ['.doc-partie td', 'border-bottom', `1px solid ${S.filetPartie}`],
+    ['.doc-quand', 'width', `${S.quand.largeur * 100}%`],
+    ['.doc-quand', 'color', S.gris],
+    ['.doc-quand b', 'color', S.encre],
+    ['.doc-quand b', 'margin-right', `${S.quand.ecart}px`],
     ['.doc-sansLieu', 'color', S.grisClair],
-    ['.doc-sousTitre', 'font-size', `${S.sousTitre.taille}px`],
-    ['.doc-sousTitre', 'letter-spacing', `${S.sousTitre.espacement}em`],
-    ['.doc-sousTitre', 'color', S.grisClair],
-    ['.doc-sousTitre', 'margin', `${S.sousTitre.margeHaut}px 0 2px`],
     ['.doc-total td', 'font-size', `${S.total.taille}px`],
     ['.doc-total td', 'padding-top', `${S.total.haut}px`],
     ['.doc-total td', 'border-top', `1.5px solid ${S.encre}`],

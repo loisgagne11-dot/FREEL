@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import type { LigneVolumeCra, ModeleCra } from './modeleCra';
+import type { ModeleCra, VolumeCra } from './modeleCra';
 
 /**
  * Le compte rendu d'activité tel qu'il part chez le client.
@@ -23,6 +23,15 @@ import type { LigneVolumeCra, ModeleCra } from './modeleCra';
  * journées sans lieu comme douze journées à zéro partout. Quand rien n'est
  * connu du mois, les deux colonnes disparaissent et il ne reste que le
  * volume — ce qui est exactement ce qu'on sait.
+ *
+ * ─────────────────────────────────────────────────────────────────────────
+ * UNE PARTIE PAR CLIENT FINAL
+ * ─────────────────────────────────────────────────────────────────────────
+ *
+ * Le document d'une agence se lisait par semaine, ses clients mêlés sous
+ * chacune : pour vérifier la ligne « Studio Exemple, 4 jours » de sa facture,
+ * elle devait additionner quatre semaines. Chaque client final a donc sa
+ * partie et son total ; le document d'un seul n'en montre pas le nom deux fois.
  *
  * ─────────────────────────────────────────────────────────────────────────
  * CE COMPOSANT NE DÉCIDE D'AUCUN TEXTE
@@ -75,40 +84,25 @@ export function DocumentCra({ modele }: ProprietesDocumentCra) {
           </tr>
         </thead>
         <tbody>
-          {modele.semaines.map((s) => (
-            <Fragment key={s.cle}>
-              <tr className="doc-semaine">
-                <td>{s.libelle}</td>
-                <td>{s.plage}</td>
-                {modele.lieuConnu && <td className="doc-n" />}
-                {modele.lieuConnu && <td className="doc-n" />}
-                <td className="doc-n">{s.total}</td>
-              </tr>
-              {s.volumes.map((v) => (
-                <LigneVolume key={v.client} ligne={v} decale />
-              ))}
-              {s.taches !== null && (
-                <tr className="doc-taches">
-                  <td colSpan={colonnes}>{s.taches}</td>
+          {modele.parties.map((p) => (
+            <Fragment key={p.cle}>
+              {p.client !== null && (
+                <tr className="doc-partie">
+                  <td colSpan={2}>{p.client}</td>
+                  <Volume volume={p.volume} lieuConnu={modele.lieuConnu} />
                 </tr>
               )}
+              {p.semaines.map((s) => (
+                <tr key={s.cle}>
+                  <td className="doc-quand"><b>{s.libelle}</b> {s.plage}</td>
+                  <td className="doc-taches">{s.taches}</td>
+                  <Volume volume={s.volume} lieuConnu={modele.lieuConnu} />
+                </tr>
+              ))}
             </Fragment>
           ))}
         </tbody>
       </table>
-
-      {modele.totaux !== null && (
-        <>
-          <p className="doc-sousTitre">{modele.totaux.titre}</p>
-          <table className="doc-table">
-            <tbody>
-              {modele.totaux.lignes.map((v) => (
-                <LigneVolume key={v.client} ligne={v} decale={false} />
-              ))}
-            </tbody>
-          </table>
-        </>
-      )}
 
       <table className="doc-table">
         <tbody>
@@ -134,21 +128,18 @@ export function DocumentCra({ modele }: ProprietesDocumentCra) {
   );
 }
 
-function LigneVolume(
-  { ligne, decale }: { readonly ligne: LigneVolumeCra; readonly decale: boolean }
-) {
+/** Les colonnes de jours d'une ligne : vides pour une phrase qui n'en porte pas. */
+function Volume({ volume: v, lieuConnu }: { readonly volume: VolumeCra | null; readonly lieuConnu: boolean }) {
   return (
-    <tr className={decale ? 'doc-client' : ''}>
-      <td />
-      <td className={decale ? '' : 'doc-fort'}>{ligne.client}</td>
-      {ligne.teletravail !== null && <td className="doc-n">{ligne.teletravail}</td>}
-      {ligne.surSite !== null && <td className="doc-n">{ligne.surSite}</td>}
+    <>
+      {lieuConnu && <td className="doc-n">{v?.teletravail}</td>}
+      {lieuConnu && <td className="doc-n">{v?.surSite}</td>}
       <td className="doc-n doc-fort">
-        {ligne.total}
-        {ligne.sansLieu !== null && (
-          <><br /><span className="doc-sansLieu">{ligne.sansLieu}</span></>
+        {v?.total}
+        {v != null && v.sansLieu !== null && (
+          <><br /><span className="doc-sansLieu">{v.sansLieu}</span></>
         )}
       </td>
-    </tr>
+    </>
   );
 }

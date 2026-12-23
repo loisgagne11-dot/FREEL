@@ -143,7 +143,7 @@ describe('planning de la semaine', () => {
  * mercredi-jeudi chez l'autre » sans avoir à trancher, jour par jour, à qui
  * revient la journée.
  */
-describe('clients opérationnels', () => {
+describe('clients finaux', () => {
   const via = (): Faits['missions'][number] => ({
     ...MISSION,
     description: 'Mission via agence',
@@ -197,7 +197,7 @@ describe('clients opérationnels', () => {
    * Un CRA par client qui signe. Les fusionner exposerait à l'un le volume
    * consacré à l'autre.
    */
-  it('rend un CRA par client opérationnel', () => {
+  it('rend un CRA par client final', () => {
     const cras = craDuMoisParMission(avec({ missions: [via()] }), mois('2026-08'));
     expect(cras).toHaveLength(2);
     expect(cras.map((c) => c.clientNom)).toEqual(['Client A', 'Client B']);

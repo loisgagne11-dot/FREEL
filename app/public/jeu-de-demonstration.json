@@ -19,7 +19,7 @@
     "invalide) — invariant n°6 : le dépôt est public, aucune donnée personnelle",
     "n'y entre."
   ],
-  "version": 44,
+  "version": 45,
   "entreprise": {
     "nom": "Atelier de démonstration",
     "prenom": "Camille",
@@ -960,35 +960,42 @@
   "notesCra": [
     {
       "semaine": "2026-06-01",
+      "clientFacture": "Studio Lumen",
       "destinataire": "Studio Lumen",
       "texte": "Intégration des maquettes d’accueil · cadrage de la refonte du catalogue"
     },
     {
       "semaine": "2026-06-01",
+      "clientFacture": "Atelier Novak",
       "destinataire": "Atelier Novak",
       "texte": "Atelier de lancement · reprise de la charte typographique"
     },
     {
       "semaine": "2026-06-08",
+      "clientFacture": "Studio Lumen",
       "destinataire": "Studio Lumen",
       "texte": "Responsive et recette · itérations sur les fiches produit"
     },
     {
       "semaine": "2026-06-15",
+      "clientFacture": "Studio Lumen",
       "destinataire": "Studio Lumen",
       "texte": "Direction artistique · atelier de recette chez le client"
     },
     {
       "semaine": "2026-06-15",
+      "clientFacture": "Atelier Novak",
       "destinataire": "Atelier Novak",
       "texte": "Déclinaisons print · relecture des gabarits"
     },
     {
       "semaine": "2026-06-22",
+      "clientFacture": "Studio Lumen",
       "destinataire": "Studio Lumen",
       "texte": "Préparation des livrables · corrections finales"
     }
   ],
+  "envoisCra": [],
   "suiviCra": [],
   "mouvementsDuCompte": [],
   "comptes": [

@@ -1,4 +1,5 @@
-import type { SemaineCra, SyntheseCra, VolumeClient } from '../../domain/calculs/cra';
+import type { SemaineCra, SyntheseCra } from '../../domain/calculs/cra';
+import type { Mois } from '../../domain/types';
 import type { Entreprise } from '../../state/schema';
 import { moisLong } from '../format';
 
@@ -28,9 +29,8 @@ export interface ColonneCra {
   readonly nombre: boolean;
 }
 
-/** Le volume d'un client, prêt à lire. */
-export interface LigneVolumeCra {
-  readonly client: string;
+/** Un volume de jours, prêt à lire. */
+export interface VolumeCra {
   /** `null` quand le document ne porte pas les colonnes de lieu. */
   readonly teletravail: string | null;
   readonly surSite: string | null;
@@ -48,10 +48,19 @@ export interface SemaineDuCra {
   readonly cle: string;
   readonly libelle: string;
   readonly plage: string;
-  readonly total: string;
-  readonly volumes: readonly LigneVolumeCra[];
-  /** « Tâches — … », ou `null` quand la semaine n'a pas de phrase. */
-  readonly taches: string | null;
+  /** Ce qui a été fait, ou une chaîne vide : la case reste, sans rien dire. */
+  readonly taches: string;
+  /** `null` : une phrase du mois entier, qui ne porte pas de jours. */
+  readonly volume: VolumeCra | null;
+}
+
+/** Les semaines d'un client final. */
+export interface PartieDuCra {
+  readonly cle: string;
+  /** `null` quand le document n'en réunit pas plusieurs : son nom est déjà en tête. */
+  readonly client: string | null;
+  readonly volume: VolumeCra | null;
+  readonly semaines: readonly SemaineDuCra[];
 }
 
 /** Un morceau de paragraphe : le gras se dit, il ne se devine pas. */
@@ -75,9 +84,8 @@ export interface ModeleCra {
   readonly destinataire: string;
   readonly lieuConnu: boolean;
   readonly colonnes: readonly ColonneCra[];
-  readonly semaines: readonly SemaineDuCra[];
-  /** Les totaux du mois par client — seulement s'il y en a plusieurs. */
-  readonly totaux: { readonly titre: string; readonly lignes: readonly LigneVolumeCra[] } | null;
+  /** Une par client final, du plus grand au plus petit. */
+  readonly parties: readonly PartieDuCra[];
   readonly grandTotal: { readonly libelle: string; readonly valeur: string };
   readonly note: readonly SegmentCra[];
   readonly signatures: readonly [string, string];
@@ -120,9 +128,11 @@ function marque(nom: string): ModeleCra['marque'] {
   return { debut: mots.slice(0, -1).join(' '), fin: mots[mots.length - 1] as string };
 }
 
-function ligneVolume(v: VolumeClient, lieuConnu: boolean): LigneVolumeCra {
+function volume(
+  v: { readonly teletravail: number; readonly surSite: number; readonly nonPrecise: number; readonly total: number },
+  lieuConnu: boolean
+): VolumeCra {
   return {
-    client: v.client,
     teletravail: lieuConnu ? enJours(v.teletravail) : null,
     surSite: lieuConnu ? enJours(v.surSite) : null,
     total: enJours(v.total),
@@ -130,19 +140,34 @@ function ligneVolume(v: VolumeClient, lieuConnu: boolean): LigneVolumeCra {
   };
 }
 
-export function modeleDuCra(
-  synthese: SyntheseCra,
-  entreprise: Entreprise,
-  /** Le client qui signe, ou `null` pour le document tous clients. */
-  destinataire: string | null,
+/** Ce dont un document se compose, avant d'être mis en mots. */
+export interface PartieAEcrire {
+  readonly cle: string;
+  readonly client: string;
+  readonly synthese: SyntheseCra;
   /** La phrase de tâches d'une semaine, par lundi. */
-  taches: Readonly<Record<string, string>>
-): ModeleCra {
-  const periode = moisLong(synthese.mois);
+  readonly taches: Readonly<Record<string, string>>;
+}
+
+export interface EntreeCra {
+  readonly mois: Mois;
+  /** Le nom de qui signe, ou `null` pour le récapitulatif du mois. */
+  readonly destinataire: string | null;
+  /** Vrai quand chaque client final se nomme : le document en réunit, ou peut en réunir, plusieurs. */
+  readonly nommerLesClients: boolean;
+  readonly parties: readonly PartieAEcrire[];
+  /** Les phrases qui portaient sur le mois entier (récapitulatif d'avant le schéma 45). */
+  readonly notesDuMois?: readonly { readonly semaine: string; readonly texte: string }[];
+}
+
+export function modeleDuCra(entree: EntreeCra, entreprise: Entreprise): ModeleCra {
+  const { mois, destinataire, parties, notesDuMois = [] } = entree;
+  const periode = moisLong(mois);
+  const volumes = parties.flatMap((p) => p.synthese.parClient);
   // Ce que le mois sait vraiment du lieu : c'est ce qui décide d'afficher les
   // colonnes ou de s'en abstenir (voir l'en-tête de `DocumentCra`).
-  const lieuConnu = synthese.parClient.some((v) => v.teletravail > 0 || v.surSite > 0);
-  const lieuIncomplet = synthese.parClient.some((v) => v.nonPrecise > 0);
+  const lieuConnu = volumes.some((v) => v.teletravail > 0 || v.surSite > 0);
+  const lieuIncomplet = volumes.some((v) => v.nonPrecise > 0);
 
   /* La localité reste une ligne même vide : c'est ce que l'aperçu a toujours
      rendu, et le modèle ne doit pas changer le papier en changeant de forme. */
@@ -154,7 +179,7 @@ export function modeleDuCra(
 
   return {
     titre: `Compte-rendu d’activité — ${periode}${destinataire === null ? '' : ` — ${destinataire}`}`,
-    morceauxDuNom: ['CRA', synthese.mois, destinataire ?? 'tous-clients'],
+    morceauxDuNom: ['CRA', mois, destinataire ?? 'tous-clients'],
     marque: marque(entreprise.nom),
     emetteur,
     intitule: 'Compte-rendu d’activité',
@@ -164,30 +189,37 @@ export function modeleDuCra(
     lieuConnu,
     colonnes: [
       { intitule: 'Semaine', nombre: false },
-      { intitule: 'Client', nombre: false },
+      { intitule: 'Tâches', nombre: false },
       ...(lieuConnu
         ? [{ intitule: 'Télétrav.', nombre: true }, { intitule: 'Sur site', nombre: true }]
         : []),
       { intitule: 'Total', nombre: true }
     ],
-    semaines: synthese.semaines.map((s) => {
-      const phrase = taches[s.lundi] ?? '';
-      return {
-        cle: s.lundi,
-        libelle: `Semaine ${s.rang}`,
-        plage: plageDeSemaine(s),
-        total: enJours(s.total),
-        volumes: s.volumes.map((v) => ligneVolume(v, lieuConnu)),
-        taches: phrase !== '' ? `Tâches — ${phrase}` : null
-      };
-    }),
-    totaux: synthese.parClient.length > 1
-      ? {
-        titre: 'Totaux du mois par client',
-        lignes: synthese.parClient.map((v) => ligneVolume(v, lieuConnu))
-      }
-      : null,
-    grandTotal: { libelle: `Grand total · ${periode}`, valeur: enJours(synthese.total) },
+    parties: [
+      ...parties.map((p): PartieDuCra => {
+        // Une partie ne porte qu'un client final : un volume par semaine.
+        const duMois = p.synthese.parClient[0];
+        return {
+          cle: p.cle,
+          client: entree.nommerLesClients ? p.client : null,
+          volume: entree.nommerLesClients && duMois !== undefined ? volume(duMois, lieuConnu) : null,
+          semaines: p.synthese.semaines.flatMap((s) => s.volumes.map((v) => ({
+            cle: s.lundi, libelle: `Semaine ${s.rang}`, plage: plageDeSemaine(s),
+            taches: p.taches[s.lundi] ?? '', volume: volume(v, lieuConnu)
+          })))
+        };
+      }),
+      ...(notesDuMois.length === 0 ? [] : [{
+        cle: 'mois', client: 'Toutes missions', volume: null,
+        semaines: notesDuMois.map((n) => ({
+          cle: n.semaine, libelle: 'Semaine du', plage: jourEtMois(n.semaine), taches: n.texte, volume: null
+        }))
+      }])
+    ],
+    grandTotal: {
+      libelle: `Grand total · ${periode}`,
+      valeur: enJours(parties.reduce((t, p) => t + p.synthese.total, 0))
+    },
     note: [
       { texte: 'Suivi d’activité uniquement — ', fort: false },
       { texte: 'aucun montant', fort: true },

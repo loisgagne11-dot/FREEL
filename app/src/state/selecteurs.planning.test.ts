@@ -26,7 +26,7 @@ describe('où les journées se sont passées', () => {
 
   it('se borne au destinataire demandé', () => {
     const f = faits([mission('Alpha', { lun: 1 }, 500), mission('Beta', { mar: 1 }, 500)]);
-    expect(lieuxDuMois(f, JUIN, D('2026-06-30'), 'Beta').datesSansLieu).toEqual(['2026-06-02', '2026-06-09', '2026-06-16', '2026-06-23', '2026-06-30']);
+    expect(lieuxDuMois(f, JUIN, D('2026-06-30'), { clientFacture: 'Beta', destinataire: 'Beta' }).datesSansLieu).toEqual(['2026-06-02', '2026-06-09', '2026-06-16', '2026-06-23', '2026-06-30']);
     expect(lieuxDuMois(f, JUIN, D('2026-06-30')).sansLieu).toBe(10);
   });
 });

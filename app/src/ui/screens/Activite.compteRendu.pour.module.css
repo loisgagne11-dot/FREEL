@@ -1,0 +1,50 @@
+/* Le choix du destinataire, planche `clients-et-comptes-rendus.html`. */
+
+.enveloppe { position: relative; }
+.bouton {
+  display: inline-flex; align-items: center; gap: 12px; max-width: 100%; min-height: 44px; margin: 8px 0 4px; padding: 6px 16px 6px 14px;
+  border: 1px solid var(--line-2); border-radius: 12px; background: var(--card-a); color: var(--text); font: inherit; font-size: 15px; text-align: left; cursor: pointer;
+}
+.bouton:hover { border-color: var(--green); }
+.bouton b { font-weight: 650; overflow-wrap: anywhere; }
+.bouton::after {
+  content: ''; flex: none; width: 8px; height: 8px; margin-top: -4px;
+  border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+.menu {
+  position: absolute; z-index: 20; top: calc(100% + 2px); left: 0; width: 470px; max-width: calc(100vw - 48px); padding: 8px 18px 12px;
+  border: 1px solid var(--line-2); border-radius: 18px; background: var(--card-a); box-shadow: var(--sh-3);
+}
+.titre { margin: 0 0 8px; font-size: 19px; font-weight: 650; }
+.enveloppe .entete { display: flex; justify-content: space-between; margin: 0; padding: 10px 0 8px; font-size: 13px; color: var(--muted); }
+.entete span:first-child::first-letter { text-transform: uppercase; }
+.liste { margin: 0; padding: 0; list-style: none; }
+.liste li { display: grid; grid-template-columns: minmax(0, 1fr) 72px; gap: 8px; align-items: center; }
+.liste button {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px; min-width: 0; min-height: 44px; padding: 6px 10px;
+  border: 0; border-radius: 10px; background: none; color: inherit; font: inherit; font-size: 14.5px; text-align: left; cursor: pointer;
+}
+.liste button:hover { background: var(--tint-2); }
+.liste button[aria-current='true'] { background: var(--k1); color: var(--k1t); }
+.liste button[aria-current='true'] small { color: inherit; }
+.liste b { font-weight: 500; overflow-wrap: anywhere; }
+.liste small { display: block; font-size: 13px; color: var(--muted); }
+.liste strong { font-weight: 650; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.liste .tete { padding: 5px 0; border-top: 1px solid var(--line); }
+.tete b { font-weight: 650; }
+.liste .sous button { margin-left: 16px; }
+.non { font-size: 12.5px; line-height: 1.2; text-align: center; color: var(--muted); }
+
+.liste label { display: grid; place-items: center; min-height: 44px; cursor: pointer; }
+.liste input {
+  appearance: none; position: relative; width: 44px; height: 26px; margin: 0; border-radius: 999px;
+  background: var(--muted-2); cursor: pointer; transition: background .15s;
+}
+.liste input::before {
+  content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--card-a); transition: transform .15s;
+}
+.liste input:checked { background: var(--green); }
+.liste input:checked::before { transform: translateX(18px); }
+.enveloppe button:focus-visible, .liste input:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .liste input, .liste input::before { transition: none; } }

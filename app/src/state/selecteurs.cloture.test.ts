@@ -3,6 +3,7 @@ import { dateISO, euros, mois } from '../domain/types';
 import { type Faits, type Mission, faitsVides } from './schema';
 import { clotureDuMois } from './selecteurs.cloture';
 import { journeesDuMois } from './selecteurs.cra';
+import { deuxAgences } from '../test/deuxAgences';
 
 /*
  * « CLÔTURER LE MOIS » SE DÉRIVE, ET SE DÉFAIT TOUT SEUL (lot 55, invariant 2).
@@ -58,15 +59,29 @@ describe('les journées et les comptes rendus', () => {
        client n'avait jamais reçu. */
     expect(avec.comptesRendus.etat).toBe('a_faire');
     expect(avec.comptesRendus.envoyes).toBe(0);
-    expect(avec.comptesRendus.parClient.map((v) => [v.client, v.total])).toEqual([['Client France', 22]]);
+    expect(avec.comptesRendus.attendus.map((v) => [v.nom, v.jours])).toEqual([['Client France', 22]]);
   });
 
   it('le compte rendu est fait une fois parti chez le client', () => {
     const c = clotureDuMois(faits(true, {
-      suiviCra: [{ mois: JUILLET, destinataire: 'Client France', envoyeLe: dateISO('2026-08-01'), valideLe: null, archiveLe: null }]
+      suiviCra: [{ mois: JUILLET, clientFacture: 'Client France', destinataire: 'Client France', envoyeLe: dateISO('2026-08-01'), valideLe: null, archiveLe: null }]
     }), JUILLET, AUJOURDHUI);
     expect(c.comptesRendus.envoyes).toBe(1);
     expect(c.comptesRendus.etat).toBe('fait');
+  });
+
+  /* L'agence demande tout, réuni : réclamer en plus un document par client
+     final laisserait l'étape ouverte pour des papiers que personne n'attend. */
+  it('n’attend que les documents envoyés chaque mois', () => {
+    const f = deuxAgences({
+      envoisCra: [
+        { clientFacture: 'Agence Démo', destinataire: '', chaqueMois: true },
+        { clientFacture: 'Agence Démo', destinataire: 'Client Final Démo', chaqueMois: false },
+        { clientFacture: 'Agence Démo', destinataire: 'Studio Exemple', chaqueMois: false }
+      ]
+    });
+    expect(clotureDuMois(f, mois('2026-06'), AUJOURDHUI).comptesRendus.attendus.map((d) => d.nom))
+      .toEqual(['Agence Démo', 'Studio Exemple', 'Société Démo']);
   });
 
   /** 23 j sur 21 ouvrés : deux missions ont rempli le même jour, et rien ne le disait. */

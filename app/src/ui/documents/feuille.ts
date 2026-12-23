@@ -68,24 +68,16 @@ export const FEUILLE_DOCUMENT = `
   vertical-align: baseline;
 }
 .doc-n { font-variant-numeric: tabular-nums; white-space: nowrap; }
-.doc-semaine td {
+.doc-partie td {
   background: #f6f6f2; font-weight: 700; color: #1d1d1b;
-  padding: 7px 6px; border-bottom: 1px solid #e2e2dc;
+  padding: 7px 0; border-bottom: 1px solid #e2e2dc;
 }
-.doc-semaine td:first-child { padding-left: 0; }
-.doc-semaine td:last-child { padding-right: 0; }
-.doc-client td:first-child { padding-left: 14px; color: #6a6a66; }
+.doc-quand { width: 30%; padding-right: 12px; color: #6a6a66; white-space: nowrap; }
+.doc-quand b { color: #1d1d1b; margin-right: 4px; }
+.doc-taches { padding-right: 12px; }
 .doc-fort { font-weight: 700; }
-.doc-taches td {
-  font-size: 10.5px; font-style: italic; color: #6a6a66;
-  padding: 3px 0 9px 14px;
-}
 .doc-sansLieu { font-style: italic; color: #8a8a85; }
 
-.doc-sousTitre {
-  font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase;
-  font-weight: 700; color: #8a8a85; margin: 20px 0 2px;
-}
 .doc-total td {
   font-size: 12.5px; font-weight: 700; color: #1d1d1b;
   padding-top: 10px; border-top: 1.5px solid #1d1d1b; border-bottom: none;

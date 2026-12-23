@@ -32,9 +32,8 @@ import {
   TAILLE_MAX_OCTETS, deposerJustificatif, empreinteDe, stockageMemoireJustificatifs
 } from '../infra/justificatifs';
 import { documentAutonome } from '../infra/telechargement';
-import { syntheseHebdomadaire } from '../domain/calculs/cra';
 import { mois } from '../domain/types';
-import { modeleDuCra } from '../ui/documents/modeleCra';
+import { composerCra } from '../test/composerCra';
 import { pdfDuCra } from '../ui/documents/craPdf';
 import { relirePdf } from '../test/lirePdf';
 import { FournisseurToasts } from '../ui/components/Toasts';
@@ -436,8 +435,8 @@ describe('ce qui sort : livre CSV, document HTML, calendrier .ics, PDF du compte
     const jours = hostiles.map((client, i) => ({
       date: dateISO(`2026-06-0${String((i % 5) + 1)}`), client, quotite: 1 as const, lieu: null
     }));
-    const modele = modeleDuCra(
-      syntheseHebdomadaire(mois('2026-06'), jours),
+    const modele = composerCra(
+      mois('2026-06'), jours,
       { ...faitsVides().entreprise, nom: injection, adresse: TEXTES_HOSTILES[0] },
       null,
       { '2026-06-01': `${injection}\r\n${TEXTES_HOSTILES[1]}` }

@@ -1,6 +1,50 @@
 import type { DateISO, Mois } from '../types';
 
 /**
+ * À qui un compte rendu s'adresse : le client facturé — le contrat, la
+ * facture — et le client final, chez qui l'on travaille.
+ *
+ * ─────────────────────────────────────────────────────────────────────────
+ * POURQUOI LES DEUX NOMS, ET PLUS LE SEUL CLIENT FINAL
+ * ─────────────────────────────────────────────────────────────────────────
+ *
+ * Le nom du client final servait seul de clé. Quatre jours chez Studio Exemple
+ * par une agence, deux autres par une seconde : un document de six jours, à
+ * faire signer par quelqu'un qui n'en a commandé que quatre. Et l'agence, qui
+ * demande ses clients réunis, n'avait pas de document du tout.
+ *
+ *   · `destinataire` vide : tous les clients finaux de ce client facturé ;
+ *   · les deux noms égaux : en direct, sans intermédiaire ;
+ *   · les deux vides : tout le mois, un récapitulatif qui ne s'envoie pas.
+ */
+export interface DestinataireCra {
+  readonly clientFacture: string;
+  /** Le client final ; chaîne vide pour tous ceux de ce client facturé. */
+  readonly destinataire: string;
+}
+
+/** Le récapitulatif du mois : pour soi, jamais pour un client. */
+export const TOUT_LE_MOIS: DestinataireCra = { clientFacture: '', destinataire: '' };
+
+export const memeDestinataire = (a: DestinataireCra, b: DestinataireCra): boolean =>
+  a.clientFacture === b.clientFacture && a.destinataire === b.destinataire;
+
+/** Qui reçoit un compte rendu chaque mois, quand l'utilisateur l'a dit. */
+export interface EnvoiCra extends DestinataireCra {
+  readonly chaqueMois: boolean;
+}
+
+/**
+ * Ce destinataire attend-il un compte rendu chaque mois ?
+ *
+ * Sans choix enregistré : un par client final, aucun document réuni — ce que
+ * l'application faisait avant de poser la question. Réclamer d'office les deux
+ * ferait envoyer à l'agence un document qu'elle n'a pas demandé.
+ */
+export const recoitChaqueMois = (envois: readonly EnvoiCra[], d: DestinataireCra): boolean =>
+  envois.find((e) => memeDestinataire(e, d))?.chaqueMois ?? d.destinataire !== '';
+
+/**
  * Le suivi d'un compte rendu d'activité : trois dates, jamais un statut.
  *
  * Un statut stocké (`'envoye' | 'valide' | 'archive'`) serait un fait dérivé
@@ -8,13 +52,10 @@ import type { DateISO, Mois } from '../types';
  * correction de date n'aurait aucun moyen de le redescendre. Les trois dates
  * sont les faits ; le statut se lit ici, au même endroit pour tous les écrans.
  *
- * La clé est le couple (mois, NOM du destinataire), comme `NoteCra` : c'est le
- * nom qui est imprimé sur le document que le client signe.
+ * La clé est le mois et le destinataire (`DestinataireCra`), comme `NoteCra`.
  */
-export interface SuiviCra {
+export interface SuiviCra extends DestinataireCra {
   readonly mois: Mois;
-  /** Le nom du client destinataire ; chaîne vide pour le document tous clients. */
-  readonly destinataire: string;
   readonly envoyeLe: DateISO | null;
   readonly valideLe: DateISO | null;
   readonly archiveLe: DateISO | null;
@@ -46,7 +87,7 @@ export const LIBELLE_STATUT_CRA: Readonly<Record<StatutCra, string>> = {
 };
 
 export function suiviDe(
-  suivis: readonly SuiviCra[], mois: Mois, destinataire: string
+  suivis: readonly SuiviCra[], mois: Mois, destinataire: DestinataireCra
 ): SuiviCra | undefined {
-  return suivis.find((s) => s.mois === mois && s.destinataire === destinataire);
+  return suivis.find((s) => s.mois === mois && memeDestinataire(s, destinataire));
 }

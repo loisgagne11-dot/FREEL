@@ -42,7 +42,7 @@ it('dit que le PDF n’a pas pu être préparé, et ce qui reste possible', asyn
   });
   const clic = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
 
-  render(<FournisseurToasts><DocumentDuMois mois={mois('2026-06')} client="" onClient={() => {}} onPreciser={() => {}} onRetour={null} /></FournisseurToasts>);
+  render(<FournisseurToasts><DocumentDuMois mois={mois('2026-06')} choix={null} onChoix={() => {}} pourQui={false} onPourQui={() => {}} onPreciser={() => {}} onRetour={null} /></FournisseurToasts>);
   await userEvent.click(screen.getByRole('button', { name: 'Télécharger le PDF' }));
 
   expect(await screen.findByText(

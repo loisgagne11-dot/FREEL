@@ -658,15 +658,14 @@ function EditeurEntites(
   return (
     <fieldset className={styles.groupe}>
       <legend className={styles.legendeGroupe}>
-        {plusieurs ? 'Clients opérationnels' : 'Rythme de travail'}
+        {plusieurs ? 'Clients finaux' : 'Rythme de travail'}
         <Info libelle="À quoi sert le rythme">
           C’est lui qui remplit le planning&nbsp;: on déclare une fois
           «&nbsp;lundi à jeudi pleins, vendredi à mi-temps&nbsp;», et les
           journées se posent toutes seules. On ne corrige ensuite que ce qui
           s’est passé autrement, et le CRA tombe à la fin du mois.
-          {' '}Si la mission passe par une agence et couvre plusieurs donneurs
-          d’ordre, ajoutes-en un par client&nbsp;: chacun a son rythme, et
-          chacun signera son propre CRA.
+          {' '}Si la mission passe par une agence et couvre plusieurs clients
+          finaux, ajoute-les&nbsp;: chacun a son rythme, et son compte rendu.
         </Info>
       </legend>
 
@@ -695,7 +694,7 @@ function EditeurEntites(
                   />
                   <input
                     className={styles.entiteNom}
-                    aria-label={`Nom du client opérationnel ${i + 1}`}
+                    aria-label={`Nom du client final ${i + 1}`}
                     placeholder={i === 0 && clientNom !== '' ? clientNom : 'Nom du client final'}
                     value={entite.nom}
                     onChange={(e) => modifier(i, { nom: e.target.value })}
@@ -733,7 +732,7 @@ function EditeurEntites(
       })}
 
       <button type="button" className={styles.ajouterEntite} onClick={ajouter}>
-        Ajouter un client opérationnel
+        Ajouter un client final
       </button>
     </fieldset>
   );

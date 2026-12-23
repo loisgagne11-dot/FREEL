@@ -271,7 +271,8 @@ export function brouillonsDuMois(
         mois,
         cle,
         clientNom: (sesLignes[0] as LigneDeBrouillon).clientNom,
-        lignes: sesLignes,
+        // Du plus gros montant au plus petit, comme les brouillons entre eux.
+        lignes: [...sesLignes].sort((a, b) => b.montant - a.montant),
         jours: sesLignes.reduce((s, l) => s + l.jours, 0),
         total: euros(sesLignes.reduce((s, l) => s + l.montant, 0)),
         dejaEmise: emise?.numero ?? null,

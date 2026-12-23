@@ -1,5 +1,5 @@
 import { type DateISO, type Euros, type Mois, euros } from '../domain/types';
-import { syntheseHebdomadaire, type VolumeClient } from '../domain/calculs/cra';
+import { syntheseHebdomadaire } from '../domain/calculs/cra';
 import {
   type PeriodeUrssaf, periodeDuMois, periodesADeclarer
 } from '../domain/calculs/declarations';
@@ -7,7 +7,7 @@ import { statutCra, suiviDe } from '../domain/calculs/suiviCra';
 import { moisDeclares } from '../domain/calculs/declarations.declarees';
 import { moisDe } from '../domain/types';
 import type { BrouillonDeFacture } from '../domain/calculs/brouillon';
-import { journeesDuMois } from './selecteurs.cra';
+import { type DocumentPossible, documentsDuMois, journeesDuMois } from './selecteurs.cra';
 import { brouillonEnregistrePour, brouillonsDeFacture } from './selecteurs.brouillon';
 import { moisEnChiffres, planningDuMois } from './selecteurs.activite';
 import { recettesEncaissees } from './selecteurs';
@@ -40,15 +40,20 @@ export interface EtapeJournees {
 
 export interface EtapeComptesRendus {
   /**
-   * « Fait » quand chaque client a REÇU le sien. L'étape se disait faite dès que
+   * « Fait » quand chaque destinataire attendu a REÇU le sien. L'étape se disait faite dès que
    * les journées étaient vérifiées : le document était prêt à partir, et le mois
    * s'annonçait bouclé avec un compte rendu que personne n'avait envoyé. Le
    * suivi des envois (lot 44) dit depuis ce qui est parti.
    */
   readonly etat: EtatEtape;
-  /** Combien sont envoyés, validés ou archivés, sur `parClient`. */
+  /** Combien sont envoyés, validés ou archivés, sur `attendus`. */
   readonly envoyes: number;
-  readonly parClient: readonly VolumeClient[];
+  /**
+   * Ceux qui en reçoivent un chaque mois (`recoitChaqueMois`) : l'agence, ses
+   * clients finaux, ou les deux. Compter un document par client final aurait
+   * laissé le mois ouvert pour un papier que personne ne demande.
+   */
+  readonly attendus: readonly DocumentPossible[];
 }
 
 export interface EtapeFactures {
@@ -109,12 +114,13 @@ export function clotureDuMois(faits: Faits, m: Mois, aujourdhui: string): Clotur
     enTrop
   };
 
-  const envoyes = synthese.parClient
-    .filter((v) => statutCra(suiviDe(faits.suiviCra, m, v.client)) !== 'a_envoyer').length;
+  const attendus = documentsDuMois(faits, m).filter((d) => d.chaqueMois);
+  const envoyes = attendus.filter((d) => statutCra(suiviDe(faits.suiviCra, m, d)) !== 'a_envoyer').length;
   const comptesRendus: EtapeComptesRendus = {
-    etat: envoyes > 0 && envoyes === synthese.parClient.length ? 'fait' : 'a_faire',
+    // Personne n'en demande : rien à faire. Un mois sans journée, lui, est vide.
+    etat: jours.length > 0 && envoyes === attendus.length ? 'fait' : 'a_faire',
     envoyes,
-    parClient: synthese.parClient
+    attendus
   };
 
   const brouillons = brouillonsDeFacture(faits, m);

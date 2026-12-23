@@ -241,7 +241,7 @@ describe('les factures déjà au livre, sur leurs lignes', () => {
     expect(aFacturer().some((n) => n.includes('juillet'))).toBe(false);
     // Elle porte le nom du client final ; qui la paie se dit au détail.
     expect(texte(juillet)).toMatch(/Mission A, Client Final Démo/);
-    expect(within(juillet).getByText('Payée par').parentElement?.textContent).toMatch(/Intermédiaire Démo/);
+    expect(within(juillet).getByText('Client facturé').parentElement?.textContent).toMatch(/Intermédiaire Démo/);
 
     const utilisateur = userEvent.setup();
     await utilisateur.click(within(juillet).getByRole('button', { name: 'Corriger la facture' }));
@@ -249,8 +249,8 @@ describe('les factures déjà au livre, sur leurs lignes', () => {
     const numero = await within(volet).findByLabelText('Numéro de la facture');
     await utilisateur.clear(numero);
     await utilisateur.type(numero, 'F-2026-0031');
-    const payeur = within(volet).getByLabelText('Payeur');
-    expect(within(volet).getByText(/Le payeur de cette ligne est Intermédiaire Démo/)).toBeTruthy();
+    const payeur = within(volet).getByLabelText('Client facturé');
+    expect(within(volet).getByText(/Le client facturé de cette ligne est Intermédiaire Démo/)).toBeTruthy();
     await utilisateur.clear(payeur);
     await utilisateur.type(payeur, 'Intermédiaire Démo');
     await utilisateur.click(within(volet).getByRole('button', { name: 'Enregistrer la correction' }));
