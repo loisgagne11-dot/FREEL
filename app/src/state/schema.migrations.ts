@@ -46,7 +46,7 @@ import {
   FORMULE_PAR_DEFAUT, echeanceDe, formuleDepuisJours, formuleOuNull
 } from '../domain/calculs/delaiPaiement';
 import {
-  type Client, type ClientOperationnel, type Conge, type Entreprise, type Faits,
+  type Client, type ClientOperationnel, type Conge, type Entreprise, type Faits, type FoyerDeLAnnee,
   type Mission, type NoteCra, type Recette, VERSION_SCHEMA,
   entrepriseVide, faitsVides
 } from './schema';
@@ -525,6 +525,30 @@ function foyerFiscalDuSchema11(o: Record<string, unknown>): FoyerFiscal {
 }
 
 /**
+ * v49 → v50 : le foyer prend une année.
+ *
+ * Les réponses de l'écran deviennent celles de 2026 : il les demandait « pour
+ * l'année 2026 » depuis le premier schéma qui les porte. Les années que
+ * l'ancienne application tenait séparément, gardées dans `configImpotBrute` et
+ * jamais relues, retrouvent leur place ; ce qu'elle ne demandait pas reste `null`.
+ */
+const ANNEE_DU_FOYER_SANS_ANNEE = 2026;
+
+function foyersDuSchema49(o: Record<string, unknown>): Partial<Pick<Faits, 'foyerAnnee' | 'foyersParAnnee'>> {
+  if (typeof o['version'] === 'number' && o['version'] >= 50) return {};
+  const brute = o['configImpotBrute'];
+  const parAnnee = typeof brute === 'object' && brute !== null && !Array.isArray(brute) ? brute as Record<string, unknown> : {};
+  const annees = Object.keys(parAnnee).filter((a) => /^20\d{2}$/.test(a)).sort();
+  const repris2026 = foyerFiscalDuSchema11(o);
+  if (Object.values(repris2026).every((v) => v === null) && typeof o['impositionCommune'] !== 'boolean') return {};
+  const autres = annees.filter((a) => Number(a) !== ANNEE_DU_FOYER_SANS_ANNEE).map((a): FoyerDeLAnnee => ({
+    annee: Number(a), ...foyerFiscalDepuisConfigImpot({ [a]: parAnnee[a] }),
+    impositionCommune: null, impotRetenu: null, pensionsAlimentaires: null, reductionsImpot: null, creditsImpot: null
+  })).filter((f) => f.partsFiscales !== null || f.autresRevenusFoyer !== null || f.versementPerDeductible !== null);
+  return { foyerAnnee: ANNEE_DU_FOYER_SANS_ANNEE, ...(autres.length === 0 ? {} : { foyersParAnnee: autres }) };
+}
+
+/**
  * v6 → v7 : les recettes portent leurs dates de relance.
  * v7 → v8 : elles portent aussi leur date d'envoi.
  * v8 → v9 : et la TVA que le document porte.
@@ -875,7 +899,7 @@ function destinatairesDuSchema45<T extends DestinataireCra>(brut: unknown, missi
  * 18 reçoit un prénom vide, et non `undefined` ».
  *
  * v20 → v21 : deux champs qui bougent DANS des listes — la période déclarée
- * devient un enregistrement daté (`periodesDeclareesDuSchema24`), l'opération
+ * devient un enregistrement repris2026 (`periodesDeclareesDuSchema24`), l'opération
  * du relevé gagne `ignoree` (`mouvementsDuSchema4`, qui parcourt déjà chaque
  * mouvement).
  *
@@ -920,6 +944,7 @@ export function completerFaits(brut: unknown): Faits {
     ...defauts,
     ...o,
     ...foyerFiscalDuSchema11(o),
+    ...foyersDuSchema49(o),
     // Le numéro de schéma devient celui de CE code : les champs manquants
     // viennent d'être comblés, le bloc n'est plus à l'ancien format.
     version: VERSION_SCHEMA,

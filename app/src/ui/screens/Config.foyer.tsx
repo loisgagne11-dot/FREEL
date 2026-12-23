@@ -1,14 +1,17 @@
+import { useState } from 'react';
 import { useFaits } from '../../state/store';
 import { moisCourant, vlAu } from '../../state/selecteurs';
-import { foyerDe } from '../../state/selecteurs.pilote';
+import { definirFoyerFiscal } from '../../state/ecritures.foyer';
+import { foyerDe, foyerSaisi } from '../../state/selecteurs.foyer';
 import { champsDuFoyerManquants } from '../../domain/calculs/provisionImpotRevenu';
 import { type Euros, euros } from '../../domain/types';
 import { eur } from '../format';
 import { Montant } from '../components/Montant';
 import { Ligne, Segments, SousTitre, TitreSection } from './Config.ligne';
 import styles from './Config.module.css';
+import f from './Config.foyer.module.css';
 
-type CleMontant = 'autresRevenusFoyer' | 'versementPerDeductible' | 'pensionsAlimentaires' | 'reductionsImpot' | 'creditsImpot';
+type CleMontant = 'autresRevenusFoyer' | 'impotRetenu' | 'versementPerDeductible' | 'pensionsAlimentaires' | 'reductionsImpot' | 'creditsImpot';
 
 /**
  * Réglages › Foyer fiscal (planche `lot52quater-tour2.html`, (c)) : le foyer en trois groupes — le foyer, ce qui réduit le revenu
@@ -29,19 +32,27 @@ type CleMontant = 'autresRevenusFoyer' | 'versementPerDeductible' | 'pensionsAli
  */
 export function Foyer() {
   const faits = useFaits((e) => e.faits);
-  const definir = useFaits((e) => e.definirFoyerFiscal);
-  const manquants = champsDuFoyerManquants(foyerDe(faits)).length;
   const m = moisCourant();
+  const courante = Number(m.slice(0, 4));
+  const [annee, setAnnee] = useState(courante);
+  // L'an passé reste joignable même pour une activité née cette année : son avis arrive en août.
+  const premiere = Math.min(Number(faits.entreprise.debutActivite?.slice(0, 4) ?? courante), courante - 1);
+  const saisi = foyerSaisi(faits, annee);
+  const lu = foyerDe(faits, annee);
+  const definir = (modification: Parameters<typeof definirFoyerFiscal>[1]): void => definirFoyerFiscal(annee, modification);
+  const manquants = champsDuFoyerManquants(lu).length;
   // « Au barème seulement » (planche) : sous le versement libératoire, rien n'est réclamé.
-  const auBareme = !vlAu(faits, m);
+  const auBareme = !vlAu(faits, `${annee}-${annee === courante ? m.slice(5, 7) : '12'}` as typeof m);
   const souci = (absent: boolean) => (absent && auBareme ? { texte: 'À saisir', ton: 'ambre' as const } : null);
 
   const nombreOuNull = (valeur: string): number | null => (valeur === '' ? null : (Number(valeur) || 0));
   const montant = (cle: CleMontant, id: string, libelle: string, aide: string) => {
-    const v = faits[cle];
+    const v = saisi[cle];
+    // L'année d'à côté sert en attendant : ce n'est pas un manque, mais ce n'est pas une réponse.
+    const absent = v === null && cle !== 'impotRetenu' && lu[cle] === null;
     return (
       <Ligne id={id} libelle={libelle} chiffre valeur={v === null ? null : <Montant>{eur(v)}</Montant>}
-        vide="non renseigné" souci={souci(v === null)} aide={aide}>
+        vide="non renseigné" souci={souci(absent)} aide={aide}>
         <input aria-label={libelle} type="number" inputMode="decimal" step="100" min="0" placeholder="À saisir"
           value={v ?? ''}
           onChange={(e) => {
@@ -51,19 +62,28 @@ export function Foyer() {
       </Ligne>
     );
   };
-  const { partsFiscales: parts, impositionCommune: commune } = faits;
+  const { partsFiscales: parts, impositionCommune: commune } = lu;
 
   return (
     <section className={styles.carte}>
       <TitreSection titre="Foyer fiscal" info={<>
-        Au barème, ces sept faits sont obligatoires&nbsp;: tant qu’un champ est vide, ton impôt et
-        « Tu peux te verser » attendent. Zéro est une réponse&nbsp;; vide n’en est pas une. Sous le versement
+        Au barème, ces réponses sont obligatoires, sauf l’impôt retenu&nbsp;: tant qu’une manque, ton impôt et
+        « Tu peux te verser » attendent. Chaque année garde les siennes. Zéro est une réponse&nbsp;; vide n’en est pas une. Sous le versement
         libératoire, ils ne servent qu’au comparateur.
       </>} />
       {(manquants > 0 || !auBareme) && (
         <p className={styles.aide}>
-          {auBareme ? <>◇ {manquants} à compléter, pour l’année {m.slice(0, 4)}</> : 'Facultatif, pour le comparateur'}
+          {auBareme ? <>◇ {manquants} à compléter, pour l’année {annee}</> : 'Facultatif, pour le comparateur'}
         </p>
+      )}
+
+      <div className={f.annees} role="group" aria-label="Année des revenus">
+        <button type="button" aria-label={`Revenus ${annee - 1}`} disabled={annee <= premiere} onClick={() => setAnnee(annee - 1)}>‹</button>
+        <b aria-live="polite">Revenus {annee}</b>
+        <button type="button" aria-label={`Revenus ${annee + 1}`} disabled={annee >= courante} onClick={() => setAnnee(annee + 1)}>›</button>
+      </div>
+      {lu.reprisDe !== null && (
+        <p className={styles.aide}>◇ Ce que tu n’as pas rempli est repris de {lu.reprisDe}, sans PER, pension, réduction ni crédit.</p>
       )}
 
       <SousTitre>Le foyer</SousTitre>
@@ -89,6 +109,9 @@ export function Foyer() {
       </Ligne>
       {montant('autresRevenusFoyer', 'autres-revenus', 'Autres revenus imposables du foyer',
         'Salaires, pensions, revenus fonciers… nets ; 0 s’il n’y en a pas. Ils fixent la tranche où ton activité s’empile.')}
+
+      {montant('impotRetenu', 'retenu', 'Impôt déjà retenu à la source',
+        'Sur tes autres revenus : bulletin de salaire ou avis. Il paie d’abord l’impôt de ces revenus ; le surplus baisse ta provision.')}
 
       <SousTitre>Ce qui réduit le revenu imposable</SousTitre>
       {montant('versementPerDeductible', 'per', 'Versements sur un PER',

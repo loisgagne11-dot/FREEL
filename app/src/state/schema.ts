@@ -214,8 +214,13 @@ export type { PieceAFournir };
  * 49 (lot 116) : les deux montants recopiés de l'avis d'impôt (`avisImpot`).
  * Une version antérieure les effacerait au premier renvoi, et l'erreur trouvée
  * ne se verrait plus. Elle doit refuser le dossier. Aucune migration : facultatif.
+ *
+ * 50 (lot 119) : un foyer fiscal par année (`foyerAnnee`, `foyersParAnnee`) et
+ * l'impôt retenu à la source. Une version antérieure n'en garderait qu'un, sans
+ * année : l'impôt de 2025 se referait sur les revenus de 2026. Elle doit refuser
+ * le dossier. Migration : `foyersDuSchema49`.
  */
-export const VERSION_SCHEMA = 49 as const;
+export const VERSION_SCHEMA = 50 as const;
 /** Cinq semaines de cinq jours ouvrés : ce que le propriétaire prend (6/12). */
 export const JOURS_DE_REPOS_PAR_DEFAUT = 25;
 export const CLE_STOCKAGE = 'freel.faits.v1' as const;
@@ -1077,6 +1082,15 @@ export interface Faits {
   /** Les crédits d'impôt de l'année (emploi à domicile, garde d'enfant…) : remboursables. */
   readonly creditsImpot: Euros | null;
   /**
+   * L'année des sept réponses ci-dessus et d'`impotRetenu` (schéma 50). Absente :
+   * rien n'a été daté, elles valent pour toutes. Les autres années sont dans
+   * `foyersParAnnee`. Un seul lecteur, `selecteurs.foyer.ts`.
+   */
+  readonly foyerAnnee?: number;
+  /** L'impôt déjà retenu à la source sur les autres revenus du foyer. */
+  readonly impotRetenu?: Euros | null;
+  readonly foyersParAnnee?: readonly FoyerDeLAnnee[];
+  /**
    * Les pièces que les clients demandent : attestation de vigilance,
    * assurance, avis SIRENE (schéma 25). Leur état — à jour, à renouveler —
    * se dérive des dates, jamais stocké. Voir `PieceAFournir`.
@@ -1103,6 +1117,19 @@ export interface Faits {
   readonly communeCfe?: CommuneDuSiege;
   /** Ce que disent les avis d'impôt reçus (schéma 49), un par année de revenus : des montants recopiés, rien de calculé. */
   readonly avisImpot?: readonly AvisImpot[];
+}
+
+/** Les réponses d'une année de revenus. `null` : pas renseigné, jamais zéro. */
+export interface FoyerDeLAnnee {
+  readonly annee: number;
+  readonly partsFiscales: number | null;
+  readonly impositionCommune: boolean | null;
+  readonly autresRevenusFoyer: Euros | null;
+  readonly impotRetenu: Euros | null;
+  readonly versementPerDeductible: Euros | null;
+  readonly pensionsAlimentaires: Euros | null;
+  readonly reductionsImpot: Euros | null;
+  readonly creditsImpot: Euros | null;
 }
 
 export interface AvisImpot {

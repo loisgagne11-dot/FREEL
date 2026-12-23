@@ -26,6 +26,7 @@ import { prochainChangementVl } from '../domain/calculs/optionVl.changement';
 import { estPrevue } from '../domain/calculs/obligations';
 import type { Faits } from './schema';
 import { dateDuJour, debutTvaEffectif, vlAu } from './selecteurs';
+import { foyerSaisi } from './selecteurs.foyer';
 import { facturesAEncaisser } from './selecteurs.aEncaisser';
 import { obligationsEntre } from './selecteurs.obligations';
 import { seuilsDeLAnnee } from './selecteurs.tresorerie';
@@ -59,7 +60,7 @@ export interface FinDAnnee {
      */
     readonly marge: { readonly enDecembre: Euros; readonly enJanvier: Euros } | null;
   };
-  /** Ce qui est noté dans Réglages › Foyer fiscal ; `null` quand rien ne l'est. Sans année : le champ n'en porte pas. */
+  /** Ce qui est noté dans Réglages › Foyer fiscal pour cette année ; `null` quand rien ne l'est. */
   readonly per: Euros | null;
   readonly options: {
     /** Sous versement libératoire aujourd'hui. */
@@ -88,12 +89,13 @@ export function finDAnnee(faits: Faits, maintenant: Date = new Date()): FinDAnne
   const cetteAnnee = groupe(factures.filter((f) => (f.echeanceLe ?? aujourdhui) <= dernierJour), aujourdhui);
   const anneeSuivante = groupe(factures.filter((f) => (f.echeanceLe ?? aujourdhui) > dernierJour), aujourdhui);
 
+  const perVerse = foyerSaisi(faits, annee).versementPerDeductible;
   return {
     annee,
     cfe: etatDeLaCfe(faits, annee, aujourdhui),
     factures: { cetteAnnee, anneeSuivante, marge: cetteAnnee === null ? null : marge(faits, maintenant, cetteAnnee.montant) },
     // 0 saisi et rien de saisi disent la même chose ici : aucun versement noté.
-    per: faits.versementPerDeductible === null || faits.versementPerDeductible <= 0 ? null : faits.versementPerDeductible,
+    per: perVerse === null || perVerse <= 0 ? null : perVerse,
     options: {
       vl: vlAu(faits, courant),
       vlChange: prochainChangementVl({ versementLiberatoire, historiqueVl }, courant),

@@ -6,7 +6,7 @@ import { type ARegler, type GroupeARegler, aRegler } from '../../state/selecteur
 import { finAcreDe } from '../../state/selecteurs.reglages';
 import { debutTvaDuDe, moisCourant, dateDuJour, vlAu } from '../../state/selecteurs';
 import { emetteurDe, numeroSuivant } from '../../state/selecteurs.facture';
-import { foyerDe } from '../../state/selecteurs.pilote';
+import { foyerDe } from '../../state/selecteurs.foyer';
 import { champsDuFoyerManquants } from '../../domain/calculs/provisionImpotRevenu';
 import { type Session, type StockageLocal, lireSession } from '../../infra/session';
 import { lireBase } from '../../infra/synchro.appareil';
@@ -283,8 +283,9 @@ function resumesDesSections(faits: Faits, compte: string): Readonly<Record<Secti
   const { enFranchise } = emetteurDe(faits);
   const due = debutTvaDuDe(faits);
   const suite = numeroSuivant(faits, { emiseLe: dateDuJour() });
-  const manquants = champsDuFoyerManquants(foyerDe(faits)).length;
-  const parts = faits.partsFiscales;
+  const foyer = foyerDe(faits, Number(m.slice(0, 4)));
+  const manquants = champsDuFoyerManquants(foyer).length;
+  const parts = foyer.partsFiscales;
   return {
     identite: e.nom.trim() === '' ? 'Nom, SIRET, adresse' : e.nom,
     regime: [
@@ -300,7 +301,7 @@ function resumesDesSections(faits: Faits, compte: string): Readonly<Record<Secti
       : suite.statut === 'refuse' ? 'Numérotation à vérifier' : `Prochaine\u00a0: ${suite.valeur}`,
     foyer: manquants > 0
       ? (vlAu(faits, m) ? 'Facultatif, pour le comparateur' : `${manquants} à compléter`)
-      : `${String(parts).replace('.', ',')} part${(parts ?? 0) >= 2 ? 's' : ''}, ${faits.impositionCommune === true ? 'en couple' : 'seul·e'}`,
+      : `${String(parts).replace('.', ',')} part${(parts ?? 0) >= 2 ? 's' : ''}, ${foyer.impositionCommune === true ? 'en couple' : 'seul·e'}`,
     objectifs: <>
       {faits.objectifCaAnnuel === null ? '' : <><Montant>{eur(faits.objectifCaAnnuel)}</Montant> de CA, </>}
       {formaterJours(faits.joursDeReposParAn)} jours de repos

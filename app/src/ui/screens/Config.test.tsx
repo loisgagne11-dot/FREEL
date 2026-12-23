@@ -1357,7 +1357,7 @@ describe('navigation entre les sections', () => {
     ['regime', ['type', 'debut', 'caisse', 'periodicite', 'acre', 'vl', 'periodes']],
     ['tva', ['passage', 'numero', 'regime', 'ca3', 'debits', 'option']],
     ['factures', ['emission', 'iban', 'bic', 'plateforme', 'mentions']],
-    ['foyer', ['situation', 'parts', 'autres-revenus', 'per', 'pensions', 'reductions', 'credits']],
+    ['foyer', ['situation', 'parts', 'autres-revenus', 'retenu', 'per', 'pensions', 'reductions', 'credits']],
     ['objectifs', ['ca', 'besoin', 'repos', 'feries']],
     ['tresorerie', ['securite', 'solde', 'regles']]
   ])('%s porte toutes ses lignes', async (section, lignes) => {

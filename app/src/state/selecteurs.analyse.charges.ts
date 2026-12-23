@@ -33,6 +33,7 @@ import { tauxTvaDuPlanning } from './selecteurs.argent';
 import { lecteurDeLignes } from './selecteurs.classement';
 import { dossierTvaDuTrimestre } from './selecteurs.dossierTva';
 import { montantDuDossierTva, obligationsEntre, paiementsSansPeriode, ventilationDeclaration } from './selecteurs.obligations';
+import { retenuEnTropDe } from './selecteurs.foyer';
 import { acomptesPasDeLAnnee } from './selecteurs.pilote';
 import { encaissementsAttendusDetailles } from './selecteurs.pipeline';
 
@@ -283,6 +284,10 @@ function impot(
       cle: 'vires', nom: 'Viré vers l’impôt', prevu: null, paye: virementsImpotDe(faits, annee), etat: 'paye',
       date: faits.mouvementsBancaires.filter((m) => m.impot?.exercice === annee).map((m) => m.date).sort().at(-1) ?? null, obligation: null
     });
+  }
+  const retenu = retenuEnTropDe(faits, annee);
+  if (retenu > ARRONDI) {
+    paiements.push({ cle: 'retenu', nom: 'Retenu en trop sur tes autres revenus', prevu: retenu, paye: retenu, etat: 'paye', date: null, obligation: null });
   }
   const appeles = duCompte.filter((e) => !estPayee(e)).sort((a, b) => a.echeanceLe.localeCompare(b.echeanceLe));
   for (const e of appeles) {

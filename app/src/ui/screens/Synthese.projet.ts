@@ -3,6 +3,8 @@ import { TAUX_CREDIT_DE_DEPART } from '../../domain/bareme/tauxCredit';
 import { type Financement, type ProjetImmobilier, financer } from '../../domain/calculs/financement';
 import type { Resolution } from '../../domain/types';
 import type { Faits } from '../../state/schema';
+import { moisCourant } from '../../state/selecteurs';
+import { foyerDe } from '../../state/selecteurs.foyer';
 import type { RevenuRetenu, SyntheseBanque } from '../../state/selecteurs.synthese.banque';
 
 /** Le projet complet : ce qui est enregistré, par-dessus les valeurs de départ. */
@@ -13,7 +15,7 @@ const NOTAIRE_DE_DEPART = 8;
 const DUREE_SANS_REGLE = 20;
 
 function projetDeDepart(faits: Faits, dureeMax: Resolution<number>): Projet {
-  const autres = faits.autresRevenusFoyer ?? 0;
+  const autres = foyerDe(faits, Number(moisCourant().slice(0, 4))).autresRevenusFoyer ?? 0;
   return {
     prix: null, notairePourcent: NOTAIRE_DE_DEPART, travaux: 0, garantie: 0, apport: 0,
     dureeAnnees: dureeMax.statut === 'refuse' ? DUREE_SANS_REGLE : dureeMax.valeur,
