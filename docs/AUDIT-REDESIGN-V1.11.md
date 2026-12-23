@@ -2391,6 +2391,13 @@ Captures Calme et Nuit, 1 440 et 390 px, relues.
 | Téléphone | Un écran de haut ou presque : les parties sont repliées, une année à la fois dans les résultats, douze barres couchées au lieu de trente-trois debout | idem |
 | Nombres de 2027 | 92 116 € au lieu de 92 990 € sur la planche : les congés suivent la règle décidée après elle, un douzième par mois | écart voulu |
 
+## 23/12 — Lot 106, le client d'une nouvelle mission
+
+Formulaire de mission : un champ « Pays de ce nouveau client » paraît sous
+« Client » quand le nom n'est pas au carnet, et annonce la fiche. Page Clients :
+le client d'une mission sans fiche prend la ligne « Pas de fiche » de la planche
+`clients-liste-et-fiche`. Pas de nouveau dessin.
+
 ## 23/12 — Lot 103, le contrôle final
 
 Des mots, pas de dessin : Synthèse › Ton activité dit « À toi sur ton compte »,

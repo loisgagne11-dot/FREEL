@@ -380,6 +380,15 @@ composant quand on y répond : un test la reprend par son libellé.
 | **Aucune fonction perdue** : chaque nombre de l'ancienne page et de la version banque comparé avant de coder (`AUDIT-ANCIENNE-VS-NOUVELLE.md`) | ✅ |
 | **Le projet et le foyer s'enregistrent** (`projetImmobilier`, schéma 44), demandé le 22/12 : « synthese : enregistrer ». Seul ce qui a été changé est écrit : un taux de départ jamais touché suit le barème | ✅ testé, rouverture et fichier fabriqué compris |
 
+### Lot 106 — Le client d'une nouvelle mission entre au carnet (signalé par le propriétaire, 23/12)
+
+| Ligne | État |
+|---|---|
+| **Corrigé : une mission pour un nouveau client ne créait pas sa fiche.** Le nom restait sur la mission, et la page Clients n'en disait rien avant la première facture. La fiche se crée dans la même écriture, à l'ajout comme au changement de client | ✅ testé, muté |
+| **Les missions déjà saisies** : leur client paraît dans la page Clients, « Pas de fiche », avec « Créer sa fiche ». Aucune donnée réécrite. Une mission perdue ne fait pas un client | ✅ testé, muté |
+| **Le pays se demande** quand le client est nouveau : une fiche au pays vide vaut « français », et ferait taire la déclaration européenne de services | ✅ testé |
+| « dupont » saisi pour « Dupont » : la mission prend le nom du carnet, au lieu d'un second client sans délai ni pays | ✅ testé, muté |
+
 ### Lot 103 — Le contrôle final, les onze pages réunies (23/12)
 
 | Constat | État |

@@ -2047,6 +2047,12 @@ revenu retenu et la mensualité.
 | CA et bénéfice net de chaque mois | Bénéfice seul, sur deux ans | Les deux, du réalisé au prévisionnel, avec une moyenne par année et l'unité dans le cadre | `moisDesExercices` |
 | Prêt, mensualité, endettement, capacité d'emprunt | Capital et budget | Du prix à l'endettement | `calculs/financement` |
 
+## Lot 106 — Le client d'une mission (23/12)
+
+| Nombre lu | Avant | Après | Source |
+|---|---|---|---|
+| Nombre de clients, onglet Clients | fiches et noms des factures | et noms des missions, sauf perdues | `vueClients` |
+
 ## Lot 103 — Le contrôle final (23/12)
 
 | Nombre lu | Avant | Après | Source |

@@ -9,6 +9,7 @@ import {
 } from '../../state/ecritures.carnet';
 import { useToast } from '../components/Toasts';
 import { ConfirmationSurPlace } from '../components/ConfirmationSurPlace';
+import { cleDuNom } from '../../domain/calculs/lignesFacturation';
 import { peutSupprimerClient, peutSupprimerMission } from '../../domain/calculs/carnet';
 import { Info } from '../components/Info';
 import { entiteVide } from '../../state/schema.entite';
@@ -84,7 +85,7 @@ const BORNE_A_POSER = '0000-00-00' as DateISO;
 export function FormulaireClient(
   { id, nomPropose = '', onFini }: {
     id: string | null;
-    /** Le nom d'un client de tes factures qui n'a pas encore de fiche. */
+    /** Le nom d'un client de tes factures ou missions qui n'a pas encore de fiche. */
     nomPropose?: string;
     onFini: () => void;
   }
@@ -270,6 +271,9 @@ export function FormulaireMission(
   /* Le volume se tape « 12,5 » : la saisie garde le texte, le fait garde le
      nombre — sans quoi la virgule disparaîtrait à la frappe. */
   const [volume, setVolume] = useState(() => (saisie.joursCommandes == null ? '' : String(saisie.joursCommandes).replace('.', ',')));
+  const [pays, setPays] = useState('');
+  const nomClient = saisie.clientNom.trim();
+  const nouveauClient = nomClient !== '' && !faits.clients.some((c) => cleDuNom(c.nom) === cleDuNom(nomClient));
   const facturation = modeDeFacturation(saisie);
   const contexte: ContexteDesGestes = {
     aujourdhui: dateDuJour(),
@@ -296,8 +300,9 @@ export function FormulaireMission(
       probabilite: saisie.statut === 'prospect' ? saisie.probabilite ?? null : null,
       entites: poserLesBornes(saisie.entites, saisie.debut, saisie.fin)
     };
-    if (id === null) ajouter(complete); else modifier(id, complete);
-    signaler(id === null ? 'Mission ajoutée.' : 'Mission enregistrée.');
+    if (id === null) ajouter(complete, pays); else modifier(id, complete, pays);
+    const fait = id === null ? 'Mission ajoutée.' : 'Mission enregistrée.';
+    signaler(nouveauClient ? `${fait} Fiche créée pour ${nomClient}.` : fait);
     onFini();
   }
 
@@ -306,18 +311,25 @@ export function FormulaireMission(
 
   return (
     <form className={styles.formulaire} onSubmit={soumettre}>
-      <Champ id={`${idChamp}-client`} libelle="Client"
-        aide={faits.clients.length === 0 ? 'Aucun client au carnet : le nom sera conservé tel quel.' : undefined}>
+      <Champ id={`${idChamp}-client`} libelle="Client">
         <input id={`${idChamp}-client`} value={saisie.clientNom} required
           list={`${idChamp}-liste-clients`}
           onChange={(e) => setSaisie({ ...saisie, clientNom: e.target.value })} />
       </Champ>
       {/* Une liste de suggestions plutôt qu'un menu fermé : une mission peut
           concerner un client pas encore au carnet, et forcer sa création
-          d'abord ferait perdre la saisie en cours. */}
+          d'abord ferait perdre la saisie en cours. Sa fiche se crée avec la
+          mission ; seul son pays se demande ici (voir `clientDeLaMission`). */}
       <datalist id={`${idChamp}-liste-clients`}>
         {faits.clients.map((c) => <option key={c.id} value={c.nom} />)}
       </datalist>
+      {nouveauClient && (
+        <Champ id={`${idChamp}-pays`} libelle="Pays de ce nouveau client (code à deux lettres)"
+          aide="Sa fiche sera créée avec la mission. Vide ou FR pour un client français.">
+          <input id={`${idChamp}-pays`} value={pays} maxLength={2}
+            onChange={(e) => setPays(e.target.value.toUpperCase())} />
+        </Champ>
+      )}
 
       <Champ id={`${idChamp}-description`} libelle="Description">
         <input id={`${idChamp}-description`} value={saisie.description}
