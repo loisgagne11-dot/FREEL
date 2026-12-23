@@ -514,9 +514,6 @@
 
 @media (min-width: 761px) {
   .onglet { gap: 20px; }
-  .rangee { flex-direction: row; align-items: stretch; gap: 20px; }
-  .rangee > :first-child { flex: 7 1 0; }
-  .rangee > :last-child { flex: 5 1 0; }
   .carte { padding: 22px 24px; border-radius: var(--r); }
   .entete { margin-bottom: 12px; }
   .heros { padding: 22px 28px 24px; }
@@ -585,3 +582,11 @@
    partagent les 380 px, « Depuis la création » compris, sans défilement. */
 .segmentRapport { display: flex; width: 100%; box-sizing: border-box; }
 .segmentRapport .option { flex: 1 1 auto; justify-content: center; padding: 0 8px; font-size: 13px; white-space: nowrap; }
+
+/* Deux graphes de front seulement quand chacun a sa largeur : à 768 px, douze
+   mois tenaient dans 200 px, leurs noms et leurs montants l'un sur l'autre. */
+@media (min-width: 1101px) {
+  .rangee { flex-direction: row; align-items: stretch; gap: 20px; }
+  .rangee > :first-child { flex: 7 1 0; }
+  .rangee > :last-child { flex: 5 1 0; }
+}

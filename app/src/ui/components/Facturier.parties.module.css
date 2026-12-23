@@ -493,6 +493,25 @@
   .detail { grid-row: 3; }
 }
 
+/* Sous 961 px, les sept colonnes ne laissaient que 26 px au nom : à 768 px, il
+   s'écrivait trois lettres par ligne. Les trois dates passent dessous, avec
+   leur libellé, puisque l'en-tête qui les nommait disparaît. */
+@media (min-width: 761px) and (max-width: 960px) {
+  .colonnes { display: none; }
+  .rangee { grid-template-columns: 50px repeat(3, minmax(0, 1fr)) auto 28px; }
+  /* Le mois tient les deux rangées : sans quoi la première date se glisse dessous. */
+  .mois { grid-column: 1; grid-row: 1 / 3; align-self: start; }
+  .rangee .qui { grid-column: 2 / 5; }
+  .rangee > .champ,
+  .rangee[data-ouverte] > .champ { grid-row: 2; margin-top: 8px; }
+  .rangee > .champ .libelle { position: static; display: block; width: auto; height: auto; overflow: visible; clip: auto; font-size: 12.5px; }
+  .montants { grid-column: 5; grid-row: 1; }
+  .plus { grid-column: 6; }
+  .rangee .geste,
+  .rangee[data-ouverte] .geste { grid-column: 2 / -1; grid-row: 3; }
+  .detail { grid-row: 4; }
+}
+
 /* Un facturier n'a rien à faire sur une facture imprimée. */
 @media print {
   .carte, .aFacturer, .liste { display: none !important; }

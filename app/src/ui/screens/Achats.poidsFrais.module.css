@@ -17,7 +17,9 @@
 
 .lien { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-size: 13.5px; font-weight: 620; color: var(--green); }
 
-@media (min-width: 761px) {
+/* À 961 px et non 761 : à trois de front sur une tablette, la phrase tombait
+   à 120 px, un ou deux mots par ligne. */
+@media (min-width: 961px) {
   .bande { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr) auto; gap: 28px; padding: 18px 22px; }
   /* Sans recettes, la phrase est seule : elle prend la largeur. */
   .bande > .phrase:only-child { grid-column: 1 / -1; }

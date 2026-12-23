@@ -8,9 +8,13 @@ import { dateISO, euros, mois, ratio } from '../../domain/types';
 import { type Depense, type Faits, faitsVides } from '../../state/schema';
 import { useFaits } from '../../state/store';
 import { stockageMemoireJustificatifs } from '../../infra/justificatifs';
+import { reglerLargeur } from '../../test/largeur';
 import { Achats } from './Achats';
 
 afterEach(cleanup);
+
+// Le bureau : à la largeur de jsdom, la page montre la liste de la tablette.
+beforeEach(() => { reglerLargeur(1440); });
 
 function depense(m: Partial<Depense> = {}): Depense {
   return {
@@ -776,6 +780,16 @@ describe('registre en tableau', () => {
     rendre();
     expect(screen.getByRole('link', { name: 'Ta TVA' }).getAttribute('href'))
       .toBe('#/obligations/tva');
+  });
+
+  /* À 1 024 px, rail compris, la colonne « Achat » du tableau tombait à 28 px :
+     une lettre par ligne. */
+  it.each([[1024, 0], [1150, 1]])('à %i px, %i tableau', (largeur, tableaux) => {
+    reglerLargeur(largeur);
+    semer({ depenses: [depense()] });
+    rendre();
+    expect(screen.queryAllByRole('table')).toHaveLength(tableaux);
+    expect(screen.getByText('pièce à joindre')).toBeTruthy();
   });
 
   it('ouvre la dépense au clic sur sa ligne', async () => {
