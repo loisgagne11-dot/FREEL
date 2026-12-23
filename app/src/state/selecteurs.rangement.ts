@@ -1,5 +1,6 @@
 import type { EcritureRapprochable, MouvementBancaire } from '../domain/calculs/banque';
 import { AVANCE_ECHEANCE_JOURS, FENETRE_JOURS } from '../domain/calculs/banque';
+import { sontDesInterets } from '../domain/calculs/banque.libelle';
 import { estATraiter } from '../domain/calculs/banque.etat';
 import { categorieDevinee, demandePour } from '../domain/calculs/banque.question';
 import { cleDeLibelle, regleDe } from '../domain/calculs/banque.regles';
@@ -26,7 +27,7 @@ import { ecrituresRapprochables, recuDe } from './selecteurs.rapprochement';
  * dépenses — plus ce qu'elles laissaient de côté.
  */
 export type Rubrique =
-  | 'rentree' | 'remuneration' | 'urssaf' | 'impot' | 'tva' | 'cfe' | 'revient' | 'ponctuelle' | 'autre_compte' | 'banque' | 'hors';
+  | 'rentree' | 'remuneration' | 'urssaf' | 'impot' | 'tva' | 'cfe' | 'revient' | 'ponctuelle' | 'autre_compte' | 'banque' | 'interets' | 'hors';
 
 /** Ce qui empêche de ranger une ligne sans demander. */
 export type Doute =
@@ -258,8 +259,11 @@ export function rangements(faits: Faits, maintenant: Date = new Date()): readonl
     const notee = notees.find((e) => libre(e) && e.horsBanque !== true && Math.abs((e.nature === 'depense' ? -e.montant : e.montant) - m.montant) < 0.005
       && pres(e, m, e.nature === 'depense' ? FENETRE_NOTEE : FENETRE_JOURS));
     if (notee?.nature === 'compte') {
-      return r(natureDuCompte.get(notee.id) === 'versementASoi' ? 'remuneration' : 'banque', notee.libelle, { ecritures: [notee] });
+      const nature = natureDuCompte.get(notee.id);
+      return r(nature === 'versementASoi' ? 'remuneration' : nature === 'interets' ? 'interets' : 'banque', notee.libelle, { ecritures: [notee] });
     }
+    // Le compte rapporte, l'activité non : ni facture à chercher, ni chiffre d'affaires. Une réponse déjà donnée l'emporte.
+    if (sontDesInterets(m.libelle, m.montant) && (connu === undefined || connu.rubrique === 'banque')) return r('interets', nomDuLibelle(m.libelle));
     if (m.montant > 0) {
       if (g !== null && g.exacte) {
         const nommees = g.ecritures.some((e) => nomme(m.libelle, recetteDe.get(e.id)?.clientNom ?? ''));

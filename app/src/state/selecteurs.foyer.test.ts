@@ -7,6 +7,7 @@ import { completerFaits } from './schema.migrations';
 import { motifRefusExterieur } from './schema.exterieur';
 import { chargesDeLAnnee } from './selecteurs.analyse.charges';
 import { foyerDe, retenuEnTropDe } from './selecteurs.foyer';
+import { impotAProvisionnerDe } from './selecteurs.impotCalendrier';
 import { provisionIrDe } from './selecteurs.pilote';
 import { ecrireFaits, useFaits } from './store';
 
@@ -74,6 +75,8 @@ describe('retenuEnTropDe : seul l’excédent paie l’impôt de l’activité',
     expect(impot(avec)?.paiements.find((p) => p.cle === 'retenu')?.paye).toBe(100);
     expect(impot(sans)?.paiements.some((p) => p.cle === 'retenu')).toBe(false);
     expect(impot(avec)?.prevu).toBe(impot(sans)?.prevu);
+    // Le détail mois par mois retranche la même somme : sinon son total contredirait la provision.
+    expect((impotAProvisionnerDe(avec, quand)?.preleve ?? 0) - (impotAProvisionnerDe(sans, quand)?.preleve ?? 0)).toBeCloseTo(100, 2);
   });
 });
 

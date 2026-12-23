@@ -66,6 +66,7 @@
  * indépendants.
  */
 
+import { PASS } from './pass';
 import type { CaisseRetraite } from './urssaf';
 import { type DateISO, type Euros, type Resolution, dateISO, euros, mois } from '../types';
 
@@ -149,8 +150,8 @@ function bareme(annee: number, pass: number, assietteMinimumRetraite: number): B
  * (48 060 €) dans la 2026-01.
  */
 const PERIODES_TNS: readonly PeriodeTns[] = [
-  { bareme: bareme(2025, 47_100, 5_346), qualite: QUALITE, source: SOURCE, verifieLe: dateISO('2026-12-06') },
-  { bareme: bareme(2026, 48_060, 5_409), qualite: QUALITE, source: SOURCE, verifieLe: dateISO('2026-12-06') }
+  { bareme: bareme(2025, PASS[2025] ?? 0, 5_346), qualite: QUALITE, source: SOURCE, verifieLe: dateISO('2026-12-06') },
+  { bareme: bareme(2026, PASS[2026] ?? 0, 5_409), qualite: QUALITE, source: SOURCE, verifieLe: dateISO('2026-12-06') }
 ];
 
 /**

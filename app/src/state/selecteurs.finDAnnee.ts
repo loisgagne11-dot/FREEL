@@ -27,6 +27,8 @@ import { estPrevue } from '../domain/calculs/obligations';
 import type { Faits } from './schema';
 import { dateDuJour, debutTvaEffectif, vlAu } from './selecteurs';
 import { foyerSaisi } from './selecteurs.foyer';
+import type { EtatDuPer } from '../domain/calculs/plafondPer';
+import { perDeLAnnee } from './selecteurs.per';
 import { facturesAEncaisser } from './selecteurs.aEncaisser';
 import { obligationsEntre } from './selecteurs.obligations';
 import { seuilsDeLAnnee } from './selecteurs.tresorerie';
@@ -62,6 +64,8 @@ export interface FinDAnnee {
   };
   /** Ce qui est noté dans Réglages › Foyer fiscal pour cette année ; `null` quand rien ne l'est. */
   readonly per: Euros | null;
+  /** Le plafond recopié de l'avis, et ce qui se perd ; `null` tant qu'il ne l'est pas. */
+  readonly plafondPer: EtatDuPer | null;
   readonly options: {
     /** Sous versement libératoire aujourd'hui. */
     readonly vl: boolean;
@@ -96,6 +100,7 @@ export function finDAnnee(faits: Faits, maintenant: Date = new Date()): FinDAnne
     factures: { cetteAnnee, anneeSuivante, marge: cetteAnnee === null ? null : marge(faits, maintenant, cetteAnnee.montant) },
     // 0 saisi et rien de saisi disent la même chose ici : aucun versement noté.
     per: perVerse === null || perVerse <= 0 ? null : perVerse,
+    plafondPer: perDeLAnnee(faits, maintenant)?.etat ?? null,
     options: {
       vl: vlAu(faits, courant),
       vlChange: prochainChangementVl({ versementLiberatoire, historiqueVl }, courant),

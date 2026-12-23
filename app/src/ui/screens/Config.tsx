@@ -41,7 +41,7 @@ import styles from './Config.module.css';
  * sous neuf entrées, et toucher une entrée semblait ne rien faire. La liste est
  * maintenant une page, la section une autre, et « ‹ Réglages » en revient.
  */
-type Section = 'identite' | 'regime' | 'tva' | 'factures' | 'foyer' | 'objectifs' | 'tresorerie'
+type Section = 'identite' | 'regime' | 'tva' | 'factures' | 'foyer' | 'per' | 'objectifs' | 'tresorerie'
   | 'compte' | 'donnees' | 'affichage';
 type Vue = Section | 'regler' | 'liste';
 
@@ -50,6 +50,7 @@ const Regime = composantALaDemande(() => import('./Config.regime').then((m) => m
 const Tva = composantALaDemande(() => import('./Config.tva').then((m) => m.Tva), false);
 const Factures = composantALaDemande(() => import('./Config.facturation').then((m) => m.Factures), false);
 const Foyer = composantALaDemande(() => import('./Config.foyer').then((m) => m.Foyer), false);
+const Per = composantALaDemande(() => import('./Config.per').then((m) => m.Per), false);
 const Objectifs = composantALaDemande(() => import('./Config.objectifs').then((m) => m.Objectifs), false);
 const Tresorerie = composantALaDemande(() => import('./Config.reserve').then((m) => m.Tresorerie), false);
 const Compte = composantALaDemande(() => import('./Compte').then((m) => m.Compte), false);
@@ -62,6 +63,7 @@ const SECTIONS = {
   tva: { titre: 'TVA', groupe: 'Ton entreprise', Vue: Tva },
   factures: { titre: 'Factures', groupe: 'Ton entreprise', Vue: Factures },
   foyer: { titre: 'Foyer fiscal', groupe: 'Tes calculs', Vue: Foyer },
+  per: { titre: 'PER, épargne retraite', groupe: 'Tes calculs', Vue: Per },
   objectifs: { titre: 'Objectifs de l’année', groupe: 'Tes calculs', Vue: Objectifs },
   tresorerie: { titre: 'Trésorerie', groupe: 'Tes calculs', Vue: Tresorerie },
   compte: { titre: 'Compte et synchronisation', groupe: 'L’application', Vue: Compte },
@@ -302,6 +304,7 @@ function resumesDesSections(faits: Faits, compte: string): Readonly<Record<Secti
     foyer: manquants > 0
       ? (vlAu(faits, m) ? 'Facultatif, pour le comparateur' : `${manquants} à compléter`)
       : `${String(parts).replace('.', ',')} part${(parts ?? 0) >= 2 ? 's' : ''}, ${foyer.impositionCommune === true ? 'en couple' : 'seul·e'}`,
+    per: faits.plafondsPer?.some((p) => p.annee === Number(m.slice(0, 4)) && p.deLAnnee !== null) === true ? 'Plafond recopié de ton avis' : 'Le plafond de ton avis d’impôt',
     objectifs: <>
       {faits.objectifCaAnnuel === null ? '' : <><Montant>{eur(faits.objectifCaAnnuel)}</Montant> de CA, </>}
       {formaterJours(faits.joursDeReposParAn)} jours de repos

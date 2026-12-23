@@ -123,7 +123,17 @@ function motifRefusFoyers(brut: unknown): string | null {
         && ['partsFiscales', 'autresRevenusFoyer', 'impotRetenu', 'versementPerDeductible', 'pensionsAlimentaires', 'reductionsImpot', 'creditsImpot']
           .every((c) => nombre(f[c]));
     })));
-  return lisible ? null : 'Le foyer fiscal d’une année est illisible : rien n’a été chargé.';
+  if (!lisible) return 'Le foyer fiscal d’une année est illisible : rien n’a été chargé.';
+  const pers = brut['plafondsPer'];
+  const anneesPer = new Set<unknown>();
+  const perLisible = pers === undefined || (Array.isArray(pers) && pers.every((p) => {
+    if (!estObjet(p) || !annee(p['annee']) || anneesPer.has(p['annee']) || !Array.isArray(p['nonUtilises'])) return false;
+    anneesPer.add(p['annee']);
+    return nombre(p['deLAnnee']) && p['nonUtilises'].every((n) => estObjet(n) && annee(n['annee']) && montantLisible(n['montant']));
+  }));
+  const ecartees = brut['pasDesDoublons'];
+  if (ecartees !== undefined && (!Array.isArray(ecartees) || ecartees.some((c) => typeof c !== 'string'))) return 'Tes réponses sur les doublons sont illisibles : rien n’a été chargé.';
+  return perLisible ? null : 'Le plafond de ton PER est illisible : rien n’a été chargé.';
 }
 
 /** La zone des jours fériés (schéma 37) : une valeur inconnue ferait lire un calendrier qui n'existe pas. */

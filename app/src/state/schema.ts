@@ -216,7 +216,8 @@ export type { PieceAFournir };
  * ne se verrait plus. Elle doit refuser le dossier. Aucune migration : facultatif.
  *
  * 50 (lot 119) : un foyer fiscal par année (`foyerAnnee`, `foyersParAnnee`) et
- * l'impôt retenu à la source. Une version antérieure n'en garderait qu'un, sans
+ * l'impôt retenu à la source ; le plafond d'épargne retraite de l'avis
+ * (`plafondsPer`) ; les séries qui ne sont pas des doublons. Une version antérieure n'en garderait qu'un, sans
  * année : l'impôt de 2025 se referait sur les revenus de 2026. Elle doit refuser
  * le dossier. Migration : `foyersDuSchema49`.
  */
@@ -1090,6 +1091,10 @@ export interface Faits {
   /** L'impôt déjà retenu à la source sur les autres revenus du foyer. */
   readonly impotRetenu?: Euros | null;
   readonly foyersParAnnee?: readonly FoyerDeLAnnee[];
+  /** Les séries de dépenses identiques dont l'utilisateur a dit « ce ne sont pas des doublons » (schéma 50). */
+  readonly pasDesDoublons?: readonly string[];
+  /** Le plafond d'épargne retraite recopié de chaque avis (schéma 50), une entrée par année de versement. */
+  readonly plafondsPer?: readonly PlafondPer[];
   /**
    * Les pièces que les clients demandent : attestation de vigilance,
    * assurance, avis SIRENE (schéma 25). Leur état — à jour, à renouveler —
@@ -1117,6 +1122,17 @@ export interface Faits {
   readonly communeCfe?: CommuneDuSiege;
   /** Ce que disent les avis d'impôt reçus (schéma 49), un par année de revenus : des montants recopiés, rien de calculé. */
   readonly avisImpot?: readonly AvisImpot[];
+}
+
+/**
+ * « Plafond épargne retraite » d'un avis d'impôt : ce qui se verse en `annee`.
+ * Le total et ce qui reste se calculent (`selecteurs.per.ts`), ils ne se stockent pas.
+ */
+export interface PlafondPer {
+  readonly annee: number;
+  /** « Plafond calculé sur les revenus de » l'année d'avant. */
+  readonly deLAnnee: Euros | null;
+  readonly nonUtilises: readonly { readonly annee: number; readonly montant: Euros }[];
 }
 
 /** Les réponses d'une année de revenus. `null` : pas renseigné, jamais zéro. */

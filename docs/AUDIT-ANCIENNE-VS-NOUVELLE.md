@@ -1526,6 +1526,15 @@ Aucune fonction ajoutée ni retirée.
 | Provisionner l'impôt, acomptes compris | ✅ | Un acompte des mois à venir ne compte plus comme une dette |
 | Prévoir les sorties de TVA | ✅ | Acomptes à leur montant, solde à la déclaration |
 
+## 23/12 — Lot 119, foyer par année, PER, doublons, intérêts
+
+| Fonction | État | Où |
+|---|---|---|
+| Un foyer fiscal par année | ✅ retrouvée | Réglages › Foyer fiscal, ‹ Revenus 2025 › ; l'ancienne version le permettait, la nouvelle l'avait perdu |
+| Plafond d'épargne retraite et reste à verser | ✅ nouvelle | Réglages › PER ; le Pilote y mène en décembre |
+| Supprimer une série de dépenses en double | ✅ nouvelle | Achats, seulement s'il y en a |
+| Ranger les intérêts du compte | ✅ nouvelle | Relevé du mois |
+
 ## 23/12 — Lot 118, des termes comptables
 
 Aucune fonction ne change. « Me verser » est sur la ligne « Reste à te verser » du Pilote, et ouvre le même geste.

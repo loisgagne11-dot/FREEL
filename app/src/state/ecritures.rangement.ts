@@ -142,7 +142,7 @@ function ecrite(faits: Faits, x: Rangement): Issue {
     case 'remuneration': return { faits: surLaLigne(faits, m.id, {
       sansContrepartie: 'remuneration', impot: x.partage === null ? null : { montant: euros(x.partage.impot), exercice: x.partage.exercice }, classement: 'seule'
     }) };
-    case 'banque': return { faits: surLaLigne(faits, m.id, { sansContrepartie: 'autre', classement: 'seule' }) };
+    case 'banque': case 'interets': return { faits: surLaLigne(faits, m.id, { sansContrepartie: 'autre', classement: 'seule' }) };
     case 'hors': return { faits: surLaLigne(faits, m.id, { ignoree: true, classement: 'seule' }) };
     case 'ponctuelle': {
       const regle = regleDe(m, faits.reglesClassement);

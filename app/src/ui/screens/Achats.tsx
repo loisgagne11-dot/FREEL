@@ -89,6 +89,7 @@ type Panneau =
   | { readonly type: 'edition'; readonly id: string };
 
 const stockageParDefaut = stockageIndexedDB();
+const Doublons = lazy(() => import('./Achats.doublons'));
 const RappelArchive = lazy(() => import('./Achats.archive'));
 
 export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois }: ProprietesAchats = {}) {
@@ -215,6 +216,7 @@ export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois 
         {!telephone && <button type="button" className={carte.bouton} onClick={ajouter}>Ajouter un achat</button>}
       </header>
 
+      <Suspense fallback={null}><Doublons /></Suspense>
       <section className={carte.carte} aria-label="Achats payés">
         <TeteDeCarte
           page={page}

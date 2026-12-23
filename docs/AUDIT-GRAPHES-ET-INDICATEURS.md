@@ -2246,6 +2246,16 @@ Relevé sur le jeu d'essai au 15/12.
 | Plafond micro, dossier de la banque | « dépassé » sur le projeté | « dépassement prévu », « dépassé » sur l'encaissé | `RegimeBanque.dejaDepasse` |
 | Fin du carnet, Synthèse | Le dernier des douze mois du graphe | Le mois du dernier jour posé | `EtatDuCarnet.dernierJour` |
 
+## 23/12 — Lot 119, foyer par année, PER, doublons, intérêts
+
+| Nombre lu | Où | Source unique |
+|---|---|---|
+| Encore déductible, total, reste qui se perd, à verser d'ici le 31 | Réglages › PER, Pilote › Avant le 31 décembre | `etatDuPer` |
+| Impôt en moins, trésorerie nette après | Réglages › PER | `effetDuVersement`, qui relance les calculs du Pilote |
+| Nouveau plafond de l'an prochain | Réglages › PER | `plafondNeDe` : 10 % du revenu, entre 10 % du PASS et 10 % de huit PASS |
+| Retenu en trop sur tes autres revenus | Analyse › Impôt | `retenuEnTropDe`, lu aussi par la provision et le détail par mois |
+| Intérêts de ton compte | Relevé du mois | `releveDuMois`, rubrique `interets` |
+
 ## 23/12 — Lot 118, des termes comptables
 
 Aucun calcul ne change, seuls les noms et l'ordre au Pilote.
