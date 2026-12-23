@@ -13,11 +13,11 @@ import type { Mois } from '../../domain/types';
 import { libelleDuCompte } from '../../domain/calculs/comptes';
 import { echeanceDite } from '../components/AvertirEcheance';
 import { Montant } from '../components/Montant';
+import { UnEtatALaFois } from '../components/UnEtatALaFois';
 import { PartImpotDite, VirementAvecImpot } from '../components/VirementAvecImpot';
 import { eur, eurExact } from '../format';
 import { Ligne, LigneQuiAttend, Retirer, ecritureDite } from './Releve.question';
 import { moisSeul } from './Tresorerie.lecture';
-import { Groupe } from './Tresorerie.pieces';
 import styles from './Releve.module.css';
 
 const majuscule = (x: string): string => x.charAt(0).toUpperCase() + x.slice(1);
@@ -29,16 +29,15 @@ const n = (x: number, un: string, plusieurs = `${un}s`): string => `${x} ${x > 1
  * qu'on regarde 2026 —, puis celles qui sont réglées, mois par mois, dans
  * l'année choisie, avec ce que tu as noté à la main.
  */
-export function LignesDuReleve({ faits, etat, an, toutes, ouvertes }: {
+export function LignesDuReleve({ faits, etat, an, toutes, depart }: {
   readonly faits: Faits; readonly etat: EtatAchats; readonly an: number;
   /** Aucun compte choisi : un mouvement noté à la main n'en a pas. */
   readonly toutes: boolean;
-  readonly ouvertes: boolean;
+  /** La liste montrée à l'arrivée ; sinon, ce qui attend une réponse. */
+  readonly depart?: 'reglees' | undefined;
 }) {
-  const [questionsOuvertes, setQuestionsOuvertes] = useState(true);
-  const [regleesOuvertes, setRegleesOuvertes] = useState(ouvertes);
-  /* Une ligne à laquelle on vient de répondre reste à sa place : partie dans le
-     repli du bas, il faudrait l'y chercher pour reprendre un clic malheureux. */
+  /* Une ligne à laquelle on vient de répondre reste à sa place : partie dans
+     l'autre liste, il faudrait l'y chercher pour reprendre un clic malheureux. */
   const [repondues, setRepondues] = useState<ReadonlySet<string>>(new Set());
   const [retenu, setRetenu] = useState<string | null>(null);
   const lire = useMemo(() => lecteurDeLignes(faits), [faits]);
@@ -85,33 +84,34 @@ export function LignesDuReleve({ faits, etat, an, toutes, ouvertes }: {
 
   return (
     <>
-      {enHaut.length > 0 && (
-        <Groupe titre="À toi de dire" ton="attention" ouvert={questionsOuvertes} onBasculer={() => setQuestionsOuvertes(!questionsOuvertes)}
-          note={attente.length === 0 ? 'tu as répondu à tout' : n(attente.length, 'question')}
-          valeur={<Montant>{eurExact(attente.reduce((s, m) => s + Math.abs(m.montant), 0))}</Montant>}>
-          <ul className={styles.liste}>
-            {enHaut.map((m) => (estATraiter(m)
-              ? <LigneQuiAttend key={m.id} ligne={lire(m)} echeance={etat.echeancesEnFace.get(m.id) ?? null}
-                compte={compteDe(m)} onRepondu={(suite) => repondre(m.id, suite)} />
-              : tranchee(m)))}
-          </ul>
-        </Groupe>
-      )}
-      <p role="status" className={styles.note}>
-        {retenu ?? ''}
-      </p>
-
-      {!vide && (
-        <Groupe titre="C’est rapproché" ton="sur" valeur={String(lignes.length)} note={lignes.length === 0 ? `rien en ${an}` : compteRendu(reglees, notes.length)}
-          ouvert={regleesOuvertes} onBasculer={() => setRegleesOuvertes(!regleesOuvertes)}>
-          {mois.map((m) => (
+      <UnEtatALaFois libelle="Lignes du relevé par état" depart={depart} etats={[
+        ...(enHaut.length === 0 ? [] : [{
+          id: 'questions', titre: 'À toi de dire', signe: 'question' as const,
+          sous: attente.length === 0 ? 'tu as répondu à tout' : n(attente.length, 'question'),
+          montant: <Montant>{eurExact(attente.reduce((s, m) => s + Math.abs(m.montant), 0))}</Montant>,
+          contenu: (
+            <ul className={styles.liste}>
+              {enHaut.map((m) => (estATraiter(m)
+                ? <LigneQuiAttend key={m.id} ligne={lire(m)} echeance={etat.echeancesEnFace.get(m.id) ?? null}
+                  compte={compteDe(m)} onRepondu={(suite) => repondre(m.id, suite)} />
+                : tranchee(m)))}
+            </ul>
+          )
+        }]),
+        ...(vide ? [] : [{
+          id: 'reglees', titre: 'C’est rapproché', signe: 'fait' as const, montant: <>{lignes.length} <small>{lignes.length > 1 ? 'lignes' : 'ligne'}</small></>,
+          sous: lignes.length === 0 ? `rien en ${an}` : compteRendu(reglees, notes.length),
+          contenu: mois.map((m) => (
             <section key={m} aria-label={`${moisSeul(m)} ${an}`}>
               <h4 className={styles.moisTitre}>{majuscule(moisSeul(m))}</h4>
               <ul className={styles.liste}>{lignes.filter((l) => l.date.startsWith(m)).map((l) => l.rendu)}</ul>
             </section>
-          ))}
-        </Groupe>
-      )}
+          ))
+        }])
+      ]} />
+      <p role="status" className={styles.note}>
+        {retenu ?? ''}
+      </p>
     </>
   );
 }

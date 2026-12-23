@@ -11,6 +11,7 @@ import { etatAchats } from '../../state/selecteurs.achats';
 import { provenanceSoldeDe } from '../../state/selecteurs.reglages';
 import { AlerteFoyerIncomplet } from '../components/FoyerAIncompleter';
 import { Montant } from '../components/Montant';
+import { UnEtatALaFois } from '../components/UnEtatALaFois';
 import { eur, eurExact } from '../format';
 import { enRetard } from '../partsDuCompte';
 import { nombreDeQuestions, questionsDuReleve } from '../questionsDuReleve';
@@ -18,7 +19,7 @@ import { useTelephone } from '../useTelephone';
 import { BarreDesParts, Phrase, Titre, leJour, pourcentages } from './Pilote.pieces';
 import { LigneQuiAttend, ecritureDite } from './Releve.question';
 import { provenanceDuSolde } from './Tresorerie.lecture';
-import { type Cle, Euro, Groupe, TEINTE } from './Tresorerie.pieces';
+import { type Cle, Euro, TEINTE } from './Tresorerie.pieces';
 import t from './Tresorerie.page.module.css';
 
 export type VoletDuCompte = 'solde' | Cle;
@@ -173,8 +174,6 @@ function Releve({ faits, aujourdhui, telephone, onReleve }: {
   readonly faits: Faits; readonly aujourdhui: DateISO; readonly telephone: boolean; readonly onReleve: (e: Entree) => void;
 }) {
   const [retenu, setRetenu] = useState<string | null>(null);
-  const [questionsOuvertes, setQuestionsOuvertes] = useState(true);
-  const [lignesOuvertes, setLignesOuvertes] = useState(!telephone);
   const questions = nombreDeQuestions(faits);
   const montrees = useMemo(() => questionsDuReleve(faits, new Date(), LIGNES), [faits]);
   const enFace = useMemo(() => etatAchats(faits).echeancesEnFace, [faits]);
@@ -195,27 +194,36 @@ function Releve({ faits, aujourdhui, telephone, onReleve }: {
   const reste = questions - montrees.length;
   return (
     <div>
-      {questions > 0 && (
-        <Groupe titre="À toi de dire" ton="attention" note={combien(questions)} valeur={<Montant>{eurExact(aExpliquer(faits.mouvementsBancaires))}</Montant>}
-          ouvert={questionsOuvertes} onBasculer={() => setQuestionsOuvertes(!questionsOuvertes)}>
-          <ul className={t.lignes}>
-            {montrees.map(({ ligne }) => (
-              <LigneQuiAttend key={ligne.mouvement.id} ligne={ligne} echeance={enFace.get(ligne.mouvement.id) ?? null} compte={null} breve
-                onRepondu={(suite) => setRetenu(suite ?? 'Réponse enregistrée. Elle se reprend dans ton relevé.')} />
-            ))}
-          </ul>
-          {reste > 0 && <button type="button" className={t.lienVert} aria-haspopup="dialog" onClick={() => onReleve('questions')}>{reste === 1 ? 'Une autre question' : `${reste} autres questions`}&nbsp;›</button>}
-        </Groupe>
-      )}
+      <UnEtatALaFois dansUneCarte libelle="Où en est ton relevé" etats={[
+        ...(questions === 0 ? [] : [{
+          id: 'questions', titre: 'À toi de dire', signe: 'question' as const, sous: combien(questions),
+          montant: <Montant>{eurExact(aExpliquer(faits.mouvementsBancaires))}</Montant>,
+          contenu: (
+            <>
+              <ul className={t.lignes}>
+                {montrees.map(({ ligne }) => (
+                  <LigneQuiAttend key={ligne.mouvement.id} ligne={ligne} echeance={enFace.get(ligne.mouvement.id) ?? null} compte={null} breve
+                    onRepondu={(suite) => setRetenu(suite ?? 'Réponse enregistrée. Elle se reprend dans ton relevé.')} />
+                ))}
+              </ul>
+              {reste > 0 && <button type="button" className={t.lienVert} aria-haspopup="dialog" onClick={() => onReleve('questions')}>{reste === 1 ? 'Une autre question' : `${reste} autres questions`}&nbsp;›</button>}
+            </>
+          )
+        }]),
+        {
+          id: 'reglees', titre: 'C’est rapproché', signe: 'fait' as const, montant: <>{cetteAnnee} <small>{cetteAnnee > 1 ? 'lignes' : 'ligne'}</small></>,
+          sous: `${questions === 0 ? 'tout ton relevé, ' : ''}${mouvements(cetteAnnee)} en ${an}`,
+          contenu: (
+            <ul className={t.lignes}>
+              {[...rapproches].sort((a, b) => b.date.localeCompare(a.date)).slice(0, LIGNES)
+                .map((m) => <LigneRapprochee key={m.id} m={m} faits={faits} ecriture={m.rapprocheAvec === null ? null : ecritures.get(m.rapprocheAvec) ?? null} />)}
+            </ul>
+          )
+        }
+      ]} />
       <p className={t.retenu} role="status">{retenu}</p>
-      <Groupe titre="C’est rapproché" ton="sur" note={`${questions === 0 ? 'tout ton relevé, ' : ''}${mouvements(cetteAnnee)} en ${an}`}
-        ouvert={lignesOuvertes} onBasculer={() => setLignesOuvertes(!lignesOuvertes)}>
-        <ul className={t.lignes}>
-          {[...rapproches].sort((a, b) => b.date.localeCompare(a.date)).slice(0, LIGNES)
-            .map((m) => <LigneRapprochee key={m.id} m={m} faits={faits} ecriture={m.rapprocheAvec === null ? null : ecritures.get(m.rapprocheAvec) ?? null} />)}
-        </ul>
-        <button type="button" className={t.lienVert} aria-haspopup="dialog" onClick={() => onReleve('tout')}>Tout le relevé&nbsp;›</button>
-      </Groupe>
+      {/* Hors des deux états : il mène à l'un comme à l'autre. */}
+      <button type="button" className={t.lienVert} aria-haspopup="dialog" onClick={() => onReleve('tout')}>Tout le relevé&nbsp;›</button>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import { Carte, PourToi, type Vue } from './Synthese.carte';
 import { Chiffres, E, Foyer, PlanDeFinancement, RevenusEtEndettement } from './Synthese.dossier';
-import { Partie } from './Synthese.part';
+import { UnEtatALaFois } from '../components/UnEtatALaFois';
 import { phraseDuRevenu } from './Synthese.points';
 import { ChoixDuRevenu, SaisieDuFoyer, SaisieDuProjet } from './Synthese.saisie';
 import st from './Synthese.banque.module.css';
@@ -15,16 +15,26 @@ export function VueProjet({ s, d, telephone }: Vue) {
     return (
       <div className={st.colonne}>
         <section className={st.carte}><h2 className={st.grand}>Projet et financement</h2><Chiffres s={s} d={d} />{invite}</section>
-        <section className={`${st.carte} ${st.parties}`}>
-          <Partie titre="Modifier" sous="prix, apport, foyer, revenu retenu" ouverte={f?.projet == null}>
-            <h3>Ton projet</h3><SaisieDuProjet p={p} s={s} />
-            <h3>Ton foyer</h3><SaisieDuFoyer p={p} />
-            <h3>Revenu de l’activité, par mois</h3><ChoixDuRevenu p={p} s={s} />
-          </Partie>
-          {f?.projet != null && <Partie titre="Coût total" montant={<E v={f.projet.coutTotal} />} sous="plan de financement" ouverte={false}><PlanDeFinancement d={d} /></Partie>}
-          {f !== null && <Partie titre="Revenu retenu" montant={<E v={f.revenu} />} sous="par mois, et endettement" ouverte={false}><RevenusEtEndettement s={s} d={d} />{phrase !== null && <p className={st.no}>{phrase}</p>}</Partie>}
-          <Partie titre="Foyer" montant={p.epargne === null ? undefined : <E v={p.epargne} />} sous={p.epargne === null ? 'emprunteurs, loyer, épargne' : 'd’épargne après l’apport'} ouverte={false}><Foyer d={d} /></Partie>
-        </section>
+        {/* L'ordre ne dépend pas du projet, et le départ ne se lit qu'à l'arrivée :
+            « Modifier » se cachait dès le premier chiffre du prix tapé. */}
+        <UnEtatALaFois libelle="Ton projet en détail" depart={f?.projet == null ? 'modifier' : undefined} etats={[
+          ...(f?.projet == null ? [] : [{ id: 'cout', titre: 'Coût total', montant: <E v={f.projet.coutTotal} />, sous: 'plan de financement', contenu: <PlanDeFinancement d={d} /> }]),
+          ...(f === null ? [] : [{
+            id: 'revenu', titre: 'Revenu retenu', montant: <E v={f.revenu} />, sous: 'par mois, et endettement',
+            contenu: <><RevenusEtEndettement s={s} d={d} />{phrase !== null && <p className={st.no}>{phrase}</p>}</>
+          }]),
+          { id: 'foyer', titre: 'Foyer', montant: p.epargne === null ? (p.aDeux ? 'À deux' : 'Seul') : <E v={p.epargne} />, sous: p.epargne === null ? 'emprunteurs, loyer, épargne' : 'd’épargne après l’apport', contenu: <Foyer d={d} /> },
+          {
+            id: 'modifier', titre: 'Modifier', sous: 'prix, apport, foyer, revenu retenu',
+            contenu: (
+              <div className={st.saisies}>
+                <h3>Ton projet</h3><SaisieDuProjet p={p} s={s} />
+                <h3>Ton foyer</h3><SaisieDuFoyer p={p} />
+                <h3>Revenu de l’activité, par mois</h3><ChoixDuRevenu p={p} s={s} />
+              </div>
+            )
+          }
+        ]} />
       </div>
     );
   }

@@ -1329,6 +1329,16 @@ Comparées nombre par nombre aux deux pages d'avant, avant d'être codées.
 | Repère de mensualité de la Synthèse (≈ 1 382 €) | ❌ retiré exprès | Il contredisait celui de la Version banque ; un seul reste, sur le revenu imposable |
 | Phrase de résumé en tête de la feuille | ❌ retirée exprès | « trop de texte » (22/12) : les chiffres clés la remplacent |
 
+## 23/12 — Lot 109 : un état à la fois
+
+| Fonction | État | Où |
+|---|---|---|
+| Lignes et gestes des cinq écrans | ✅ | inchangés, sous le bouton de leur état |
+| Voir deux états à la fois | ❌ retiré exprès | un seul se lit, le total des autres reste sur leur bouton (choix du propriétaire) |
+| « Tout le relevé » depuis la Trésorerie | ✅ | sous les deux états, sans déplier |
+| Imprimer « Ton activité » en entier | ✅ | toutes les listes sortent, même celles qu'on ne regarde pas |
+| Une saisie commencée dans « Projet » | ✅ | gardée quand on regarde un autre sujet |
+
 ## 23/12 — Lot 108 : à qui va le compte rendu
 
 | Fonction | État | Où |

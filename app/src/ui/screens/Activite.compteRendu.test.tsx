@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useState } from 'react';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { boutonDeLEtat, ouvrirLEtat } from '../../test/unEtat';
 import { type DateISO, type Mois, dateISO, euros, mois } from '../../domain/types';
 import type { DestinataireCra } from '../../domain/calculs/suiviCra';
 import { type Faits, type Mission, faitsVides } from '../../state/schema';
@@ -131,8 +132,6 @@ describe('la liste des comptes rendus', () => {
     const m = mission(nom, { lun: 1 });
     return { ...m, entites: m.entites.map((e) => ({ ...e, rythmes: periodes.map(([du, au]) => ({ du: dateISO(du), au: dateISO(au), parJour: { lun: 1 }, tjm: null })) })) };
   };
-  const groupe = (nom: string): HTMLElement | null =>
-    screen.queryAllByText(nom, { selector: 'summary b' })[0]?.closest('details') ?? null;
 
   beforeEach(() => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
@@ -144,10 +143,10 @@ describe('la liste des comptes rendus', () => {
     semer({ missions: [sur('Client Alpha', ['2026-05-01', '2026-06-30'], ['2026-12-01', '2026-12-31'])] });
     rendreLOnglet();
     expect(screen.getByRole('heading', { level: 2, name: 'Juin 2026' })).toBeTruthy();
-    expect(within(groupe('À envoyer') as HTMLElement).getAllByRole('button').map((b) => b.closest('ul')?.getAttribute('aria-label')))
+    expect(within(ouvrirLEtat('À envoyer')).getAllByRole('button').map((b) => b.closest('ul')?.getAttribute('aria-label')))
       .toEqual(['Juin', 'Mai']);
     // Le regarder reste permis : c'est le réclamer qui ne l'est pas.
-    expect(within(groupe('À venir') as HTMLElement).getByRole('list', { name: 'Décembre', hidden: true })).toBeTruthy();
+    expect(within(ouvrirLEtat('À venir')).getByRole('list', { name: 'Décembre' })).toBeTruthy();
   });
 
   it('range chaque mois d’après les dates de son suivi', () => {
@@ -160,16 +159,16 @@ describe('la liste des comptes rendus', () => {
       ]
     });
     rendreLOnglet();
-    expect(within(groupe('Validés') as HTMLElement).getByText(/^validé le 4 mai$/u)).toBeTruthy();
-    expect(within(groupe('Tu attends la validation') as HTMLElement).getByText(/^envoyé le 1 août$/u)).toBeTruthy();
-    expect(within(groupe('En cours') as HTMLElement).getByRole('list', { name: 'Août' })).toBeTruthy();
-    expect(within(groupe('À envoyer') as HTMLElement).getByText(/^2 mois$/u)).toBeTruthy();
+    expect(within(ouvrirLEtat('Validés')).getByText(/^validé le 4 mai$/u)).toBeTruthy();
+    expect(within(ouvrirLEtat('Tu attends la validation')).getByText(/^envoyé le 1 août$/u)).toBeTruthy();
+    expect(within(ouvrirLEtat('En cours')).getByRole('list', { name: 'Août' })).toBeTruthy();
+    expect(within(ouvrirLEtat('À envoyer')).getByText(/^2 mois$/u)).toBeTruthy();
   });
 
   it('replie les plus anciens au-delà de trois, et les rend d’un geste', async () => {
     semer({ missions: [sur('Client Alpha', ['2026-01-01', '2026-07-31'])] });
     rendreLOnglet();
-    const lignes = () => within(groupe('À envoyer') as HTMLElement).getAllByRole('listitem').length;
+    const lignes = () => within(ouvrirLEtat('À envoyer')).getAllByRole('listitem').length;
     expect(lignes()).toBe(3);
     await userEvent.click(screen.getByRole('button', { name: 'Voir les 4 plus anciens' }));
     expect(lignes()).toBe(7);
@@ -178,7 +177,7 @@ describe('la liste des comptes rendus', () => {
   it('donne une ligne par client, et ouvre le document qu’on touche', async () => {
     semer({ missions: [mission('Client Alpha', { lun: 1, mar: 1 }), mission('Client Beta', { jeu: 1 })] });
     rendreLOnglet();
-    expect(within(groupe('À envoyer') as HTMLElement).getByText('2 documents')).toBeTruthy();
+    expect(boutonDeLEtat('À envoyer')?.textContent).toContain('2 documents');
     await userEvent.click(screen.getByRole('button', { name: /^Client Beta/u }));
     expect(pour().textContent).toBe('Pour Client Beta');
   });
@@ -193,10 +192,23 @@ describe('la liste des comptes rendus', () => {
       ]
     }));
     rendreLOnglet();
-    expect(within(groupe('À envoyer') as HTMLElement).getAllByRole('listitem').map((l) => lisible(l.textContent))).toEqual([
+    expect(within(ouvrirLEtat('À envoyer')).getAllByRole('listitem').map((l) => lisible(l.textContent))).toEqual([
       'Agence Démo2 clients finaux réunis14 j', 'Studio Exemplevia Agence Démo4 j',
       'Studio Exemplevia Régie Démo4 j', 'Société Démoen direct4 j'
     ]);
+  });
+
+  /* La liste montrait encore « À envoyer » et ses autres mois : on ne voyait
+     plus où était passé le document qu'on venait de marquer. */
+  it('suit le document marqué envoyé dans son nouvel état', async () => {
+    semer({ missions: [sur('Client Alpha', ['2026-05-01', '2026-06-30'])] });
+    rendreLOnglet();
+    expect(screen.getByRole('tabpanel').getAttribute('aria-label')).toBe('À envoyer');
+    await userEvent.click(screen.getByRole('button', { name: 'Marquer comme envoyé' }));
+    expect(screen.getByRole('tabpanel').getAttribute('aria-label')).toBe('Tu attends la validation');
+    // Regarder un autre état reste un choix, que le document affiché ne défait pas.
+    ouvrirLEtat('À envoyer');
+    expect(screen.getByRole('heading', { level: 2, name: 'Juin 2026' })).toBeTruthy();
   });
 
   it('garde un document déjà envoyé, même s’il n’est plus demandé chaque mois', () => {
@@ -207,7 +219,7 @@ describe('la liste des comptes rendus', () => {
       suiviCra: [{ ...pas, mois: mois('2026-06'), envoyeLe: dateISO('2026-07-01'), valideLe: null, archiveLe: null }]
     });
     rendreLOnglet();
-    expect(within(groupe('Tu attends la validation') as HTMLElement).getByText('Client Alpha')).toBeTruthy();
+    expect(within(ouvrirLEtat('Tu attends la validation')).getByText('Client Alpha')).toBeTruthy();
   });
 
   /* Tout éteindre vidait la page, qui annonçait « aucune journée travaillée ». */
@@ -217,7 +229,7 @@ describe('la liste des comptes rendus', () => {
     expect(screen.getByText(/Personne ne reçoit de compte rendu en 2026/)).toBeTruthy();
     await userEvent.click(screen.getByRole('button', { name: '+ Un autre destinataire' }));
     await userEvent.click(within(screen.getByRole('dialog', { name: 'Pour qui ?' })).getByRole('switch', { name: /Client Alpha/ }));
-    expect(within(groupe('À envoyer') as HTMLElement).getByText('Client Alpha')).toBeTruthy();
+    expect(within(ouvrirLEtat('À envoyer')).getByText('Client Alpha')).toBeTruthy();
   });
 
   it('change d’année', async () => {
@@ -225,7 +237,7 @@ describe('la liste des comptes rendus', () => {
     rendreLOnglet();
     await userEvent.click(screen.getByRole('button', { name: 'Année précédente' }));
     expect(screen.getByRole('status', { name: 'Année affichée' }).textContent).toBe('2025');
-    expect(within(groupe('À envoyer') as HTMLElement).getByText('mars')).toBeTruthy();
+    expect(within(ouvrirLEtat('À envoyer')).getByText('Mars')).toBeTruthy();
   });
 
   /** Au téléphone, une vue à la fois : la liste, ou le document. */

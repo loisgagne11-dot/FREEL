@@ -27,9 +27,6 @@
 .partie[open] > summary::after { margin-top: 4px; transform: rotate(-135deg); }
 .partie > summary:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; border-radius: 14px; }
 .titre { font-size: 16px; font-weight: 650; }
-.regler { color: var(--red); }
-.expliquer { color: var(--chip-warn); }
-.bon { color: var(--chip-ok); }
 .montant { grid-column: 2; font-family: var(--mono); font-size: 16px; font-weight: 600; letter-spacing: -0.03em; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .sous { grid-column: 1 / 3; font-size: 13.5px; line-height: 1.4; color: var(--muted); }
 .detail { padding: 0 20px 14px; }

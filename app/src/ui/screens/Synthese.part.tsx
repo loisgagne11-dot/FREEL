@@ -8,12 +8,11 @@ import st from './Synthese.part.module.css';
  * et une phrase, et reste le même plié ou non — la carte pliable, elle, ne
  * montre son résumé que repliée. Ouverte au bureau, repliée au téléphone.
  */
-export function Partie({ titre, montant, sous, ouverte, ton, children }: {
+export function Partie({ titre, montant, sous, ouverte, children }: {
   readonly titre: ReactNode;
   readonly montant?: ReactNode;
   readonly sous?: ReactNode;
   readonly ouverte: boolean;
-  readonly ton?: 'regler' | 'expliquer' | 'bon';
   readonly children: ReactNode;
 }) {
   /* L'état d'ouverture ne se décide qu'à l'arrivée. Lu à chaque rendu, il
@@ -22,7 +21,7 @@ export function Partie({ titre, montant, sous, ouverte, ton, children }: {
   return (
     <details className={st.partie} open={auDepart}>
       <summary>
-        <span className={`${st.titre} ${ton === undefined ? '' : st[ton]}`}>{titre}</span>
+        <span className={st.titre}>{titre}</span>
         {montant !== undefined && <span className={st.montant}>{montant}</span>}
         {sous !== undefined && <span className={st.sous}>{sous}</span>}
       </summary>

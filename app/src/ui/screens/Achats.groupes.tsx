@@ -8,6 +8,7 @@ import { tvaContenue } from '../../domain/calculs/depenses.tva';
 import { lienDe } from '../../domain/calculs/lienPiece';
 import { LienPiece } from '../components/LienPiece';
 import { Montant } from '../components/Montant';
+import { type Signe, UnEtatALaFois } from '../components/UnEtatALaFois';
 import { dateCourte, eurExact } from '../format';
 import { APPAREIL, Trace, pluriel } from './Achats.carte';
 import { EtatAuReleve, SupprimerDepense, libelleProvenance } from './Achats.gestes';
@@ -16,7 +17,7 @@ import styles from './Achats.carte.module.css';
 
 /**
  * Les groupes de la carte des achats (lot 102) : ce qui manque, ce qui attend,
- * ce qui est en ordre. Chacun se replie et garde son montant.
+ * ce qui est en ordre. Un à la fois, le montant de chacun toujours à l'écran.
  */
 
 /** Ce que l'écran sait faire d'un achat, une fois pour tous les groupes. */
@@ -36,99 +37,53 @@ interface Contexte extends GestesAchat {
   readonly mouvementDe: (id: string) => MouvementBancaire | undefined;
 }
 
-type Cle = 'sansDate' | 'piece' | 'aNoter' | 'aVerifier' | 'enOrdre';
-
 export function Groupes({ page, ...contexte }: Contexte & { readonly page: PageAchats }) {
   const { sansDate, piece, aNoter, aVerifier, enOrdre } = page;
-  const [choix, setChoix] = useState<Partial<Record<Cle, boolean>>>({});
-  const presents = ([['sansDate', sansDate], ['piece', piece], ['aNoter', aNoter], ['aVerifier', aVerifier], ['enOrdre', enOrdre]] as const)
-    .filter(([, liste]) => liste.length > 0).map(([cle]) => cle);
-  /* Au bureau, tout ce qui demande quelque chose est ouvert. Au téléphone, le
-     premier seulement : trois listes ouvertes faisaient quatre écrans de haut. */
-  const ouvert = (cle: Cle): boolean => choix[cle]
-    ?? (contexte.telephone ? presents[0] === cle : cle !== 'enOrdre' || presents.length === 1);
-  const basculer = (cle: Cle) => (): void => setChoix((c) => ({ ...c, [cle]: !ouvert(cle) }));
-
   const { tvaPerdueFauteDePiece } = page.resume;
   const aRelier = aVerifier.filter((l) => l.attendue !== null).length;
   const aPreciser = aVerifier.length - aRelier;
+  const groupe = (id: string, titre: string, signe: Signe, lignes: readonly LigneAchat[], sous: ReactNode) => (lignes.length === 0 ? [] : [{
+    id, titre, signe, sous, montant: <Ttc m={lignes.reduce((s, l) => s + l.depense.montantTtc, 0)} />,
+    contenu: <Achats lignes={lignes} {...contexte} />
+  }]);
   return (
-    <>
-      {sansDate.length > 0 && (
-        <Groupe titre="Sans date de paiement" ton="ambre" montant={ttc(sansDate)} ouvert={ouvert('sansDate')} onBasculer={basculer('sansDate')}
-          sous={`${pluriel(sansDate.length, 'achat')}, dans aucune année ni déclaration`}>
-          <Achats lignes={sansDate} {...contexte} />
-        </Groupe>
-      )}
-      {piece.length > 0 && (
-        <Groupe titre="Il manque la pièce" ton="rouge" montant={ttc(piece)} ouvert={ouvert('piece')} onBasculer={basculer('piece')}
-          sous={(
-            <>
-              {pluriel(piece.length, 'achat')}
-              {/* Le montant, parce que « pièce manquante » n'incite personne à chercher une facture. */}
-              {tvaPerdueFauteDePiece > 0 && <>, <Montant>{eurExact(tvaPerdueFauteDePiece)}</Montant> de TVA non récupérable sans elle{piece.length > 1 ? 's' : ''}</>}
-            </>
-          )}>
-          <Achats lignes={piece} {...contexte} />
-        </Groupe>
-      )}
-      {aNoter.length > 0 && (
-        <Groupe titre="Pas encore notés" ton="ambre" ouvert={ouvert('aNoter')} onBasculer={basculer('aNoter')}
-          montant={aNoter.reduce((s, p) => s - p.ligne.mouvement.montant, 0)}
-          sous={`${pluriel(aNoter.length, 'paiement')} de ton relevé`}>
-          <ANoter paiements={aNoter} comptes={contexte.comptes} />
-        </Groupe>
-      )}
-      {page.autresLignes > 0 && (
-        <p className={styles.ailleurs}>
-          {page.autresLignes === 1
-            ? '1 autre ligne du relevé attend ta réponse, sans être un achat.'
-            : `${page.autresLignes} autres lignes du relevé attendent ta réponse, sans être des achats.`}{' '}
-          <a href="#/tresorerie/releve">Répondre dans Trésorerie <span aria-hidden="true">›</span></a>
-        </p>
-      )}
-      {aVerifier.length > 0 && (
-        <Groupe titre="À vérifier" ton="ambre" montant={ttc(aVerifier)} ouvert={ouvert('aVerifier')} onBasculer={basculer('aVerifier')}
-          sous={[
-            aRelier > 0 ? `${pluriel(aRelier, 'achat')} à retrouver sur ton relevé` : '',
-            aPreciser > 0 ? `${aRelier > 0 ? aPreciser : pluriel(aPreciser, 'achat')} à préciser` : ''
-          ].filter((x) => x !== '').join(', ')}>
-          <Achats lignes={aVerifier} {...contexte} />
-        </Groupe>
-      )}
-      {enOrdre.length > 0 && (
-        <Groupe titre="C’est en ordre" ton="vert" montant={ttc(enOrdre)} ouvert={ouvert('enOrdre')} onBasculer={basculer('enOrdre')}
-          sous={`${pluriel(enOrdre.length, 'achat')} avec ${enOrdre.length > 1 ? 'leur' : 'sa'} pièce`}>
-          <Achats lignes={enOrdre} {...contexte} />
-        </Groupe>
-      )}
-    </>
+    <div className={styles.contenu}>
+      <UnEtatALaFois libelle="Achats par état" etats={[
+        ...groupe('sansDate', 'Sans date de paiement', 'attente', sansDate, `${pluriel(sansDate.length, 'achat')}, dans aucune année ni déclaration`),
+        ...groupe('piece', 'Il manque la pièce', 'souci', piece, (
+          <>
+            {pluriel(piece.length, 'achat')}
+            {/* Le montant, parce que « pièce manquante » n'incite personne à chercher une facture. */}
+            {tvaPerdueFauteDePiece > 0 && <>, <Montant>{eurExact(tvaPerdueFauteDePiece)}</Montant> de TVA non récupérable sans elle{piece.length > 1 ? 's' : ''}</>}
+          </>
+        )),
+        ...(aNoter.length === 0 ? [] : [{
+          id: 'aNoter', titre: 'Pas encore notés', signe: 'ajouter' as const, sous: `${pluriel(aNoter.length, 'paiement')} de ton relevé`,
+          montant: <Ttc m={aNoter.reduce((s, p) => s - p.ligne.mouvement.montant, 0)} />,
+          contenu: <ANoter paiements={aNoter} comptes={contexte.comptes} />
+        }]),
+        ...groupe('aVerifier', 'À vérifier', 'question', aVerifier, [
+          aRelier > 0 ? `${pluriel(aRelier, 'achat')} à retrouver sur ton relevé` : '',
+          aPreciser > 0 ? `${aRelier > 0 ? aPreciser : pluriel(aPreciser, 'achat')} à préciser` : ''
+        ].filter((x) => x !== '').join(', ')),
+        ...groupe('enOrdre', 'C’est en ordre', 'fait', enOrdre, `${pluriel(enOrdre.length, 'achat')} avec ${enOrdre.length > 1 ? 'leur' : 'sa'} pièce`)
+      ]} />
+    </div>
   );
 }
 
-const ttc = (lignes: readonly LigneAchat[]): number => lignes.reduce((s, l) => s + l.depense.montantTtc, 0);
+const Ttc = ({ m }: { readonly m: number }) => <><Montant>{eurExact(m)}</Montant> <small>TTC</small></>;
 
-function Groupe({ titre, sous, ton, montant, ouvert, onBasculer, children }: {
-  readonly titre: string;
-  readonly sous: ReactNode;
-  readonly ton: 'rouge' | 'ambre' | 'vert';
-  readonly montant: number;
-  readonly ouvert: boolean;
-  readonly onBasculer: () => void;
-  readonly children: ReactNode;
-}) {
-  const id = useId();
+/** Les lignes du relevé qui attendent une réponse sans être des achats : dites ici, traitées là-bas. */
+export function AutresLignes({ nombre }: { readonly nombre: number }) {
+  if (nombre === 0) return null;
   return (
-    <section className={styles.groupe} aria-labelledby={`${id}-t`}>
-      <h3 id={`${id}-t`} className={styles.titreGroupe}>
-        <button type="button" aria-expanded={ouvert} aria-controls={`${id}-c`} onClick={onBasculer}>
-          <span className={styles.nomGroupe}><span className={styles[ton]}>{titre}</span><small>{sous}</small></span>
-          <b className={styles[ton]}><Montant>{eurExact(montant)}</Montant></b>
-          <Chevron ouvert={ouvert} />
-        </button>
-      </h3>
-      <div id={`${id}-c`} hidden={!ouvert}>{ouvert && children}</div>
-    </section>
+    <p className={styles.ailleurs}>
+      {nombre === 1
+        ? '1 autre ligne du relevé attend ta réponse, sans être un achat.'
+        : `${nombre} autres lignes du relevé attendent ta réponse, sans être des achats.`}{' '}
+      <a href="#/tresorerie/releve">Répondre dans Trésorerie <span aria-hidden="true">›</span></a>
+    </p>
   );
 }
 

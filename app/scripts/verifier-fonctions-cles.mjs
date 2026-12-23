@@ -222,7 +222,7 @@ try {
     constate(await enVue(champFichier), 'il ouvre le choix du fichier');
     await telephone.keyboard.press('Escape');
   }
-  if (await toucher(telephone.getByRole('button', { name: /^C’est rapproché/ }), 'déplier ce qui est rapproché')
+  if (await toucher(telephone.getByRole('tab', { name: /^C’est rapproché/ }), 'déplier ce qui est rapproché')
     && await toucher(telephone.getByRole('button', { name: /Tout le relevé/ }), 'ouvrir tout le relevé')) {
     const dernier = telephone.locator('[role="dialog"]').getByRole('button', { name: 'Noter un mouvement à la main' });
     await dernier.scrollIntoViewIfNeeded({ timeout: 5000 });
@@ -308,13 +308,14 @@ try {
     // Un retard s'ajoute à l'attente : la page le dit alors sous « Payé », « reste X € ».
     Factures: nombre(/%, reste ([\d ]+) €/.exec(fa)?.[1]) ?? montant(fa, 'Tu attends le paiement'),
     Analyse: montant(v, 'À encaisser(?:, HT)?'),
-    Synthèse: montant(s, 'À encaisser') ?? montantAvant(s, '(?:HT[| ])?à encaisser')
+    // Le bouton « Clients » le porte (lot 109) ; « à encaisser » n'est écrit que dans sa liste.
+    Synthèse: montant(s, 'Clients')
   });
 
   console.log('\n🧾 Factures');
   await ouvrir(bureau, base, 'factures');
-  // La partie est pliée sous son montant : on l'ouvre, comme la personne le ferait.
-  await toucher(bureau.getByRole('button', { name: /^Tu attends le paiement/ }), 'ouvrir les factures en attente');
+  // L'état ne montre d'abord que son montant : on l'ouvre, comme la personne le ferait.
+  await toucher(bureau.getByRole('tab', { name: /^Tu attends le paiement/ }), 'ouvrir les factures en attente');
   if (await toucher(bureau.getByRole('button', { name: /Noter le paiement/ }), 'enregistrer le règlement d’une facture')) {
     await toucher(bureau.getByRole('button', { name: /Porter au livre des recettes|Confirmer le règlement/ }), 'valider le règlement');
     constate((await faitsDe(bureau)).recettes.find((r) => r.numero === '2026-011')?.encaisseeLe !== null, 'la facture de novembre est encaissée');

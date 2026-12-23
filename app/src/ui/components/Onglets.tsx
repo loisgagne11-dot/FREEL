@@ -56,6 +56,17 @@ export interface ProprietesOnglets<T extends string> {
   readonly segmente?: boolean;
 }
 
+/** Où mène une touche dans un groupe d'onglets ; `null` si elle n'y fait rien. */
+export function cibleAuClavier(touche: string, index: number, nombre: number): number | null {
+  switch (touche) {
+    case 'ArrowRight': return (index + 1) % nombre;
+    case 'ArrowLeft': return (index + nombre - 1) % nombre;
+    case 'Home': return 0;
+    case 'End': return nombre - 1;
+    default: return null;
+  }
+}
+
 export function Onglets<T extends string>(
   { onglets, actif, onChange, libelle, idGroupe, segmente = false }: ProprietesOnglets<T>
 ) {
@@ -63,17 +74,8 @@ export function Onglets<T extends string>(
   const boutons = useRef<Map<T, HTMLButtonElement>>(new Map());
 
   function auClavier(evenement: React.KeyboardEvent, index: number): void {
-    const derniere = onglets.length - 1;
-    let cible: number | null = null;
-
-    switch (evenement.key) {
-      case 'ArrowRight': cible = index === derniere ? 0 : index + 1; break;
-      case 'ArrowLeft': cible = index === 0 ? derniere : index - 1; break;
-      case 'Home': cible = 0; break;
-      case 'End': cible = derniere; break;
-      default: return;
-    }
-
+    const cible = cibleAuClavier(evenement.key, index, onglets.length);
+    if (cible === null) return;
     evenement.preventDefault();
     const onglet = onglets[cible];
     if (onglet === undefined) return;

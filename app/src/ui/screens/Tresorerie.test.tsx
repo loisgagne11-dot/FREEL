@@ -121,9 +121,9 @@ describe('le compte, à l’instant', () => {
     render(<Tresorerie />);
     const d = await screen.findByRole('dialog', { name: 'Ton relevé' }, LONG);
     expect(within(d).getAllByRole('button', { name: 'Autre chose' })).toHaveLength(questionsDuReleve(useFaits.getState().faits).length);
-    // L'import et les lignes déjà réglées attendent, repliés.
+    // L'import et les lignes déjà réglées attendent, à un toucher.
     expect(within(d).queryByLabelText(/Fichier du relevé/u)).toBeNull();
-    expect(within(d).getByRole('button', { name: /^C’est rapproché/u }).getAttribute('aria-expanded')).toBe('false');
+    expect(within(d).getByRole('tab', { name: /^C’est rapproché/u }).getAttribute('aria-selected')).toBe('false');
     await vi.waitFor(() => expect(window.location.hash).toBe('#/tresorerie'));
   });
 
