@@ -2391,6 +2391,18 @@ Captures Calme et Nuit, 1 440 et 390 px, relues.
 | Téléphone | Un écran de haut ou presque : les parties sont repliées, une année à la fois dans les résultats, douze barres couchées au lieu de trente-trois debout | idem |
 | Nombres de 2027 | 92 116 € au lieu de 92 990 € sur la planche : les congés suivent la règle décidée après elle, un douzième par mois | écart voulu |
 
+## 23/12 — Lot 112, le relevé rangé par rubrique
+
+Planche `releve-par-rubrique.html`, comparée en image, bureau et 390 px.
+
+| Écran | Livré | Écart |
+|---|---|---|
+| Ton relevé, bureau et 390 px | Le mois à gauche, prévu et passé par rubrique ; « À vérifier » et « Enregistrer » à droite, en haut au téléphone | « Pas encore passé » reste sous le mois, replié : la planche ne disait pas où iraient les mois suivants |
+| Une question | Une phrase, les réponses en pastilles | — |
+| Changer de rubrique | Les rubriques avec leur couleur | — |
+| Trésorerie, carte du compte | « À vérifier », puis « Enregistrer » | — |
+| Pilote | « Payée d'après ton relevé » et « Marquer payée » | Demandé en validant la planche, dessiné d'après elle : à voir par le propriétaire |
+
 ## 23/12 — Lot 111, le rapprochement du relevé
 
 Planche `rapprochement.html`, comparée en image, bureau et 390 px.

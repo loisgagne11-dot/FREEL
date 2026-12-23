@@ -58,9 +58,11 @@ porte pas.
 | **Versé (ce que tu t'es versé)** | Les virements vers ton compte personnel, moins ce qu'ils comprennent d'impôt : la part « pour toi ». La part d'impôt se dit à côté, avec l'année de revenus qu'elle règle. |
 | **Classée seule** | Une ligne du relevé rangée par FREEL sur deux signes à la fois : le montant au centime, et la date (d'une échéance, d'un encaissement, d'un achat noté à l'avance), une règle posée ou une dépense qui revient. Elle s'annule d'un geste. Plusieurs lignes à la fois ne se classent jamais seules : FREEL propose. |
 | **Règle de classement** | Ce qu'une de tes réponses dit des lignes suivantes : même libellé, même montant au centime. Jamais déduite d'un libellé. |
-| **À toi de dire** | Au relevé, les questions en attente, débits et crédits, sur toute la période importée ; plusieurs lignes d'un même paiement n'en font qu'une. Le même nombre au Relevé, à la Trésorerie et au Pilote. « À classer » compte les seuls débits, d'un mois. |
+| **À vérifier** | Au relevé, les questions en attente : les seules lignes où FREEL hésite. Plusieurs lignes d'un même paiement n'en font qu'une. Le même nombre au Relevé, à la Trésorerie et au Pilote (« À toi de dire » jusqu'au 23/12). « À classer » compte les seuls débits, d'un mois. |
+| **Rangée** | Une ligne dont FREEL connaît la rubrique et ce qu'elle règle, sans l'avoir encore écrit. Elle ne change aucun montant tant que tu n'as pas pressé « Enregistrer ». |
+| **Rubrique** | Où va une ligne du relevé : factures clients, rémunération, URSSAF, impôt, TVA, CFE, dépenses qui reviennent, autres dépenses, mon autre compte pro, frais de banque et remboursements, rien à voir avec mon activité. |
+| **Prévu / passé** | Par rubrique et par mois : ce que FREEL attendait sur le compte, et ce que le relevé montre. En TTC, comme la banque. |
 | **Pas encore passé** | Ce que FREEL attend sur le compte et que le relevé n'a pas montré : échéances (saisies ou estimées), dépenses qui reviennent, factures à encaisser. |
-| **C'est rapproché** | Les lignes du relevé qui ont leur réponse, dans l'année choisie, et ce que tu as noté à la main. |
 | **Dépense qui revient** | Un achat attendu chaque mois, trimestre ou année (RC Pro, abonnement), TTC. Elle n'est une dépense qu'une fois passée au relevé ; d'ici là, la prévision du solde la compte à sa date. |
 | **Sur ton autre compte** | Ce que tu as viré vers ton autre compte pro et qui n'a encore payé aucune échéance. Compté dans le solde : l'argent n'est pas dépensé. |
 | **Frais ou remboursement** | Une ligne sans pièce qui compte dans le solde (« sans contrepartie » jusqu'au 23/12). « Rien à voir avec ton activité » ne compte nulle part (« ignorée »). |

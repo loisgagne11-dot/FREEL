@@ -2047,6 +2047,19 @@ revenu retenu et la mensualité.
 | CA et bénéfice net de chaque mois | Bénéfice seul, sur deux ans | Les deux, du réalisé au prévisionnel, avec une moyenne par année et l'unité dans le cadre | `moisDesExercices` |
 | Prêt, mensualité, endettement, capacité d'emprunt | Capital et budget | Du prix à l'endettement | `calculs/financement` |
 
+## Lot 112 — Le relevé rangé par rubrique (23/12)
+
+| Nombre lu | Avant | Après | Source |
+|---|---|---|---|
+| À vérifier (Relevé, Trésorerie, Pilote) | « À toi de dire » : toutes les lignes sans réponse | Les seuls doutes. À l'essai de la planche, sur 86 lignes fictives : 3 questions au lieu de 57 | `vueDesQuestions` |
+| Lignes rangées, à enregistrer | Absent | Leur nombre et leurs mois, « 15 lignes rangées, de septembre à décembre » ; le même au Pilote | `vueDesQuestions().rangees` |
+| Prévu et passé, par rubrique | Absent | Deux montants TTC par rubrique et par mois, l'écart quand il existe | `releveDuMois` |
+| Rentré, sorti, dans le mois | Absent | En tête du mois | `releveDuMois` |
+| « Dont impôt » d'un virement | Demandé à la main | Écrit sur la seule rémunération, déduit de l'habitude | `partageDuVirement` |
+| « N à une pièce, N versements… » de l'année | Un compte de lignes réglées | **Retiré** : chaque rubrique dit son montant, ce que ce compte ne disait pas | — |
+| Pas encore passé | Une liste d'état | Un pli sous le mois, avec le nombre | `attendus` |
+| Solde, « à toi », provisions | — | Inchangés tant que « Enregistrer » n'est pas pressé | `solde`, `etatPilote` |
+
 ## Lot 111 — Le rapprochement du relevé (23/12)
 
 Relevé sur le jeu d'essai au 15/12, deux virements vers l'autre compte ajoutés.
