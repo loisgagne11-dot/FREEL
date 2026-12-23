@@ -90,7 +90,7 @@ export function OngletReste(
   const anneau = c.encaisse > 0 && positives.length >= 3 && parts.every((p) => p.montant !== null && p.montant >= 0);
   const marque = avantImpot ? null : annuelReparti ? '◇ réparti' : b.tauxEstime ? '◇ estimé'
     : r.statut === 'publie' && (periode.pas === 'trimestre' || periode.pas === 'mois') ? '● exact' : null;
-  const n1 = comparaison.statut === 'refuse' ? null : comparaison.valeur;
+  const n1 = comparaison.statut === 'refuse' || comparaison.valeur.anPasse.encaisse === 0 ? null : comparaison.valeur;
 
   return (
     <section className={`${st.carte} ${o.reste}`} aria-labelledby={`${id}-titre`}>

@@ -47,12 +47,18 @@ export interface ProprietesSheet {
    * planche `rapport-synthese.html`, `.dlg`). Un panneau de 580 px pour un
    * choix et deux boutons se lisait presque vide.
    *
+   * `plein` — tout l'écran, sans rien derrière : le démarrage guidé, où il n'y
+   * a pas encore de page à regarder. Le nom de l'application y remplace le
+   * titre, qui reste lu par un lecteur d'écran.
+   *
    * La variante ne change QUE l'habillage : le piège de focus, la fermeture
    * par Échap, le verrou de défilement et la restitution du focus sont les
    * mêmes. Deux composants de dialogue auraient fini par n'en respecter qu'un
    * sur deux.
    */
-  readonly variante?: 'panneau' | 'atelier' | 'volet' | 'fenetre';
+  readonly variante?: 'panneau' | 'atelier' | 'volet' | 'fenetre' | 'plein';
+  /** Le geste de fermeture en toutes lettres, à la place du ✕ : « Reprendre plus tard ». */
+  readonly fermer?: string;
   /** Une précision à côté du titre, sur la même ligne. */
   readonly sousTitre?: string;
   /**
@@ -74,7 +80,7 @@ const SELECTEUR_FOCUSABLE = [
 ].join(',');
 
 export function Sheet(
-  { ouvert, titre, onFermer, children, variante = 'panneau', sousTitre, pied, action }: ProprietesSheet
+  { ouvert, titre, onFermer, children, variante = 'panneau', sousTitre, pied, action, fermer }: ProprietesSheet
 ) {
   const panneau = useRef<HTMLElement | null>(null);
   const declencheur = useRef<HTMLElement | null>(null);
@@ -171,10 +177,10 @@ export function Sheet(
             type="button"
             className={styles.fermer}
             onClick={onFermer}
-            aria-label="Fermer le panneau"
+            aria-label={fermer ?? 'Fermer le panneau'}
           >
             {/* Croix décorative : le nom accessible vient d'aria-label. */}
-            <span aria-hidden="true">✕</span>
+            <span aria-hidden="true">{fermer ?? '✕'}</span>
           </button>
         </header>
         <div className={styles.corps}>{children}</div>

@@ -447,6 +447,13 @@ const VUES = [
     compte: { relie: true, connecte: true, aJour: true, base: true, projet: 'conflit' },
     avantDOuvrir: 'h3:has-text("À choisir")', ouvrir: ['Garder ce que j’ai ici'],
     attendre: 'text=Télécharger la version que tu écartes' },
+  /* Le démarrage guidé (lot 121) : la planche `demarrage.html`. */
+  ...['entreprise', 'regime', 'mission', 'annee', 'foyer'].map((e) => ({
+    hash: `#/pilote/demarrage-${e}`, nom: `demarrage-${e}`, scene: 'demarrage', recharger: true, cadre: true, attendre: '[role="dialog"] h3',
+    ...(e === 'mission' ? { remplir: [['Client', 'Client Démo'], ['Tarif par jour HT', '400'], ['Début', '2026-12-01'], ['Fin si tu la connais', '2027-04-30']] } : {}),
+    ...(e === 'annee' ? { ouvrir: ['.*Écrire un total par mois.*'] } : {})
+  })),
+  { hash: '#/pilote', nom: 'demarrage-reste', scene: 'demarrageFini', recharger: true, attendre: '#a-renseigner' },
   /* Affichage (lot 51) : la maquette `navigation.html` en est la référence. */
   { hash: '#/reglages/affichage', nom: 'reglages-affichage', attendre: 'text=Le thème choisi reste mémorisé' },
   /* Raccourcis clavier (lot 45) : la planche `raccourcis.html`. L'écouteur est
@@ -639,6 +646,14 @@ const essaiDuPilote = () => {
     m.id === 'mv-remuneration-2026-11' ? { ...m, impot: { montant: 600, exercice: 2026 } } : m)) };
 };
 
+function faitsDemarrage() {
+  return {
+    version: JEU.version,
+    entreprise: { ...JEU.entreprise, iban: '', bic: '', debutActivite: '2025-09-01', urssafPeriodicite: 'trimestriel', acre: true, tvaDepuis: null, versementLiberatoire: false },
+    aRenseigner: ['mission', 'annee', 'foyer', 'iban']
+  };
+}
+
 const SCENES = {
   avoir: () => ({ faits: faitsAvoir(), maintenant: '2026-06-10T09:00:00Z' }),
   plateforme: () => ({ faits: faitsPlateforme(), maintenant: '2026-06-10T09:00:00Z' }),
@@ -677,6 +692,11 @@ const SCENES = {
       maintenant: '2026-11-30T09:00:00Z'
     };
   },
+  /* Le démarrage guidé (planche `demarrage.html`) : un dossier commencé, son
+     entreprise et son régime dits ; `demarrageFini`, ce qui reste sur le Pilote. */
+  demarrage: () => ({ faits: faitsDemarrage(), maintenant: '2026-12-23T09:00:00Z' }),
+  demarrageFini: () => ({ faits: { ...faitsDemarrage(), aRenseigner: ['annee', 'iban'], partsFiscales: 1, impositionCommune: false,
+    missions: JEU.missions.slice(0, 1).map((m) => ({ ...m, statut: 'active', fin: '2027-04-30' })) }, maintenant: '2026-12-23T09:00:00Z' }),
   virementImpot: () => ({ faits: essaiDuPilote(), maintenant: '2026-11-30T09:00:00Z' }),
   simulateurs: () => ({ faits: faitsSimulateurs(), maintenant: '2026-11-30T09:00:00Z' }),
   enCours: () => ({ faits: faitsEnCours(), maintenant: MAINTENANT_EN_COURS }),

@@ -317,7 +317,7 @@ export function Obligations({ annee, onAnnee }: ProprietesObligations = {}) {
             )}
             {/* Une liste sans échéance saisie n'est pas une bonne nouvelle : le
                 dû ne connaît alors que des estimations. */}
-            {faits.echeances.length === 0 && (
+            {faits.echeances.length === 0 && faits.aRenseigner === undefined && (
               <p className={ob.alerte}>
                 Aucune échéance saisie&nbsp;: ton disponible est <strong>surestimé</strong> tant qu’il n’y en a pas.{' '}
                 <button type="button" className={ob.lienVert} onClick={() => setSaisie({ initiale: null })}>Saisir une échéance</button>

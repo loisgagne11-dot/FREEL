@@ -1,14 +1,20 @@
-import { Suspense, lazy, useEffect, useId, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { useFaits } from '../../state/store';
 import { dossierVide } from '../../state/dossierVide';
-import { type Mois, type TypeActivite, dateISO, mois as versMois } from '../../domain/types';
 import { dateDuJour } from '../../state/selecteurs';
 import { Sheet } from './Sheet';
-import { useToast } from './Toasts';
+import { useRoute } from '../useRoute';
+import type { CleEtape } from './Demarrage';
 import styles from './Accueil.module.css';
 
 /** Différé : il porte le client du compte, inutile à qui commence sans. */
 const ConnexionAccueil = lazy(() => import('./Accueil.connexion').then((m) => ({ default: m.ConnexionAccueil })));
+
+/** Le démarrage guidé, téléchargé à qui commence : les autres ne le verront jamais. */
+const Demarrage = lazy(() => import('./Demarrage').then((m) => ({ default: m.Demarrage })));
+
+/** `#/pilote/demarrage` l'ouvre au début, `#/pilote/demarrage-annee` sur une seule question. */
+const GESTE = /^demarrage(?:-(entreprise|regime|mission|annee|foyer))?$/u;
 
 /** FREEL a-t-il son projet ? Les deux valeurs s'écrivent à la publication, ensemble. */
 const freelASonProjet = (): boolean =>
@@ -69,36 +75,31 @@ export function Accueil() {
     if (!vide && ecarte) { ecrireEcarte(false); setEcarte(false); }
   }, [vide, ecarte]);
 
-  if (!pret || !vide || ecarte) return null;
+  /* Un geste, comme `#/pilote/encaissements` : l'adresse redevient celle du
+     Pilote, et recharger la page ne rouvre rien. Il se tient ici et non dans le
+     Pilote : l'étape 1 remplit le dossier, et l'accueil qui l'a ouvert se
+     fermerait sous elle. */
+  const { ecran, sousRoute } = useRoute();
+  const geste = ecran.id === 'pilote' ? GESTE.exec(sousRoute) : null;
+  const visee = (geste?.[1] ?? null) as CleEtape | null;
+  const demande = geste !== null;
+  const [demarrage, setDemarrage] = useState<{ readonly depuis: CleEtape | null } | null>(null);
+  // Un dossier tenu sans démarrage n'a rien à reprendre : l'étape 4 y écrirait des totaux par-dessus ses factures.
+  const permis = vide || faits.aRenseigner !== undefined;
+  useEffect(() => {
+    if (!demande || !pret) return;
+    if (permis) setDemarrage({ depuis: visee });
+    window.location.replace('#/pilote');
+  }, [demande, pret, permis, visee]);
 
-  function ecarter(): void {
+  const ecarter = useCallback((): void => {
     ecrireEcarte(true);
     setEcarte(true);
-  }
+    setDemarrage(null);
+  }, []);
 
-  return (
-    <Sheet
-      ouvert
-      variante="atelier"
-      titre="Bienvenue dans Freel"
-      sousTitre="par où commencer ?"
-      onFermer={ecarter}
-    >
-      <ContenuAccueil onFini={ecarter} />
-    </Sheet>
-  );
-}
-
-function ContenuAccueil({ onFini }: { readonly onFini: () => void }) {
-  const [demarrer, setDemarrer] = useState(false);
   const [refusDemo, setRefusDemo] = useState<string | null>(null);
   const adopter = useFaits((e) => e.adopterFaitsDistants);
-
-  function aller(route: string): void {
-    onFini();
-    window.location.hash = route;
-  }
-
   async function voirLaDemonstration(): Promise<void> {
     setRefusDemo(null);
     try {
@@ -110,17 +111,48 @@ function ContenuAccueil({ onFini }: { readonly onFini: () => void }) {
       const { recalerJeuBrut } = await import('../../state/demonstration.recalage');
       const refus = await adopter(recalerJeuBrut(brut, dateDuJour()));
       if (refus !== null) { setRefusDemo(refus); return; }
-      onFini();
+      ecarter();
     } catch {
       setRefusDemo('Le jeu de démonstration n’a pas pu être chargé. Vérifie ta connexion, puis réessaie.');
     }
   }
 
-  if (demarrer) return <ProfilMinimal onFini={onFini} onRetour={() => setDemarrer(false)} />;
+  if (!pret) return null;
+  if (demarrage !== null) {
+    return (
+      <Suspense fallback={null}>
+        <Demarrage depuis={demarrage.depuis} onFermer={ecarter} onDemonstration={() => void voirLaDemonstration()} refusDemo={refusDemo} />
+      </Suspense>
+    );
+  }
+  if (!vide || ecarte) return null;
+
+  return (
+    <Sheet
+      ouvert
+      variante="atelier"
+      titre="Bienvenue dans Freel"
+      sousTitre="par où commencer ?"
+      onFermer={ecarter}
+    >
+      <ContenuAccueil onFini={ecarter} onCommencer={() => setDemarrage({ depuis: null })}
+        onDemonstration={() => void voirLaDemonstration()} refusDemo={refusDemo} />
+    </Sheet>
+  );
+}
+
+function ContenuAccueil({ onFini, onCommencer, onDemonstration, refusDemo }: {
+  readonly onFini: () => void; readonly onCommencer: () => void;
+  readonly onDemonstration: () => void; readonly refusDemo: string | null;
+}) {
+  function aller(route: string): void {
+    onFini();
+    window.location.hash = route;
+  }
 
   const demonstration = (
     <>
-      <button type="button" className={styles.lien} onClick={() => void voirLaDemonstration()}>
+      <button type="button" className={styles.lien} onClick={onDemonstration}>
         Voir la démonstration
       </button>
       {refusDemo !== null && <p role="alert" className={styles.refus}>{refusDemo}</p>}
@@ -145,7 +177,7 @@ function ContenuAccueil({ onFini }: { readonly onFini: () => void }) {
             Tes données restent sur cet appareil seulement. Tu pourras créer un
             compte plus tard.
           </p>
-          <button type="button" className={styles.secondaire} onClick={() => setDemarrer(true)}>
+          <button type="button" className={styles.secondaire} onClick={onCommencer}>
             Commencer sans compte
           </button>
           <button type="button" className={styles.secondaire} onClick={() => aller('#/reglages/donnees')}>
@@ -169,9 +201,9 @@ function ContenuAccueil({ onFini }: { readonly onFini: () => void }) {
         <li className={styles.chemin}>
           <h3 className={styles.titreChemin}>Commencer avec mes données</h3>
           <p className={styles.texte}>
-            Six questions sur ton activité, le reste se règle au fil de l’eau.
+            Cinq étapes, que tu peux laisser et reprendre.
           </p>
-          <button type="button" className={styles.principal} onClick={() => setDemarrer(true)}>
+          <button type="button" className={styles.principal} onClick={onCommencer}>
             Commencer
           </button>
         </li>
@@ -205,126 +237,5 @@ function ContenuAccueil({ onFini }: { readonly onFini: () => void }) {
         {demonstration}
       </div>
     </div>
-  );
-}
-
-const ACTIVITES: readonly { readonly id: TypeActivite; readonly libelle: string }[] = [
-  { id: 'BNC', libelle: 'Prestations libérales (BNC)' },
-  { id: 'BIC_service', libelle: 'Prestations de services commerciales (BIC)' },
-  { id: 'BIC_vente', libelle: 'Vente de marchandises (BIC)' }
-];
-
-/**
- * Le profil minimal : ce sans quoi aucun chiffre de l'application n'est juste.
- *
- * Le type d'activité choisit le taux de cotisations ; le début d'activité, les
- * périodes à déclarer et l'ACRE ; le versement libératoire et la TVA changent
- * ce qui est provisionné. Le reste — SIRET, adresse, IBAN — ne change aucun
- * calcul et attend Config : six questions de plus ici feraient renoncer.
- */
-function ProfilMinimal({ onFini, onRetour }: { readonly onFini: () => void; readonly onRetour: () => void }) {
-  const modifier = useFaits((e) => e.modifierEntreprise);
-  const signaler = useToast();
-  const id = useId();
-  const [prenom, setPrenom] = useState('');
-  const [activite, setActivite] = useState<TypeActivite>('BNC');
-  const [debut, setDebut] = useState('');
-  const [acre, setAcre] = useState(false);
-  const [vl, setVl] = useState(false);
-  const [tva, setTva] = useState<'franchise' | 'redevable'>('franchise');
-  const [tvaDepuis, setTvaDepuis] = useState('');
-  const [erreur, setErreur] = useState<string | null>(null);
-
-  function valider(evenement: React.FormEvent): void {
-    evenement.preventDefault();
-    if (debut !== '' && debut > dateDuJour()) {
-      setErreur('Le début d’activité ne peut pas être dans le futur : c’est lui qui ouvre les périodes à déclarer.');
-      return;
-    }
-    if (tva === 'redevable' && !/^\d{4}-\d{2}$/.test(tvaDepuis)) {
-      setErreur('Indique le mois depuis lequel tu factures la TVA : c’est lui qui sépare les factures avec et sans TVA.');
-      return;
-    }
-    const depuis: Mois | null = tva === 'redevable' ? versMois(tvaDepuis) : null;
-    modifier({
-      prenom: prenom.trim(),
-      typeActivite: activite,
-      debutActivite: debut === '' ? null : dateISO(debut),
-      acre,
-      // Répondu à l'ouverture du compte : l'option vaut depuis le début, sans
-      // histoire — celle qu'un essai précédent aurait laissée ne dirait plus rien.
-      versementLiberatoire: vl,
-      historiqueVl: [],
-      tvaDepuis: depuis
-    });
-    signaler('Profil enregistré. Le SIRET, l’adresse et l’IBAN se règlent dans Réglages.');
-    onFini();
-  }
-
-  return (
-    <form className={styles.formulaire} onSubmit={valider}>
-      <p className={styles.chapeau}>
-        Ce sont les réponses dont dépendent tes cotisations, tes impôts et ta
-        TVA. Tout se corrige ensuite dans Réglages.
-      </p>
-
-      <p className={styles.champ}>
-        <label htmlFor={`${id}-prenom`}>Prénom</label>
-        <input id={`${id}-prenom`} className={styles.saisie} value={prenom}
-          autoComplete="given-name" onChange={(e) => setPrenom(e.target.value)} />
-      </p>
-
-      <p className={styles.champ}>
-        <label htmlFor={`${id}-activite`}>Ton activité</label>
-        <select id={`${id}-activite`} className={styles.saisie} value={activite}
-          onChange={(e) => setActivite(e.target.value as TypeActivite)}>
-          {ACTIVITES.map((a) => <option key={a.id} value={a.id}>{a.libelle}</option>)}
-        </select>
-      </p>
-
-      <p className={styles.champ}>
-        <label htmlFor={`${id}-debut`}>Début d’activité</label>
-        <input id={`${id}-debut`} type="date" className={styles.saisie} value={debut}
-          max={dateDuJour()} onChange={(e) => setDebut(e.target.value)} />
-      </p>
-
-      <p className={styles.case}>
-        <input id={`${id}-acre`} type="checkbox" checked={acre} onChange={(e) => setAcre(e.target.checked)} />
-        <label htmlFor={`${id}-acre`}>Je bénéficie de l’ACRE</label>
-      </p>
-
-      <p className={styles.case}>
-        <input id={`${id}-vl`} type="checkbox" checked={vl} onChange={(e) => setVl(e.target.checked)} />
-        <label htmlFor={`${id}-vl`}>J’ai opté pour le versement libératoire de l’impôt</label>
-      </p>
-
-      <fieldset className={styles.groupe}>
-        <legend>TVA</legend>
-        <p className={styles.case}>
-          <input id={`${id}-franchise`} type="radio" name={`${id}-tva`} checked={tva === 'franchise'}
-            onChange={() => setTva('franchise')} />
-          <label htmlFor={`${id}-franchise`}>Franchise en base : je ne facture pas de TVA</label>
-        </p>
-        <p className={styles.case}>
-          <input id={`${id}-redevable`} type="radio" name={`${id}-tva`} checked={tva === 'redevable'}
-            onChange={() => setTva('redevable')} />
-          <label htmlFor={`${id}-redevable`}>Je facture la TVA</label>
-        </p>
-        {tva === 'redevable' && (
-          <p className={styles.champ}>
-            <label htmlFor={`${id}-tva-depuis`}>Depuis le mois de</label>
-            <input id={`${id}-tva-depuis`} type="month" className={styles.saisie} value={tvaDepuis}
-              onChange={(e) => setTvaDepuis(e.target.value)} />
-          </p>
-        )}
-      </fieldset>
-
-      {erreur !== null && <p role="alert" className={styles.refus}>{erreur}</p>}
-
-      <span className={styles.actions}>
-        <button type="submit" className={styles.principal}>Enregistrer mon profil</button>
-        <button type="button" className={styles.secondaire} onClick={onRetour}>Retour</button>
-      </span>
-    </form>
   );
 }

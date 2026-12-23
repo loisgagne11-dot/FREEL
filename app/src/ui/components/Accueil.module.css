@@ -104,34 +104,3 @@
 }
 
 .refus { margin: 0; flex-basis: 100%; font-size: 12.5px; color: var(--red); }
-
-/* Le profil minimal. */
-.formulaire { display: flex; flex-direction: column; gap: 14px; max-width: 520px; }
-
-.champ { display: flex; flex-direction: column; gap: 5px; margin: 0; min-width: 0; }
-
-.champ label,
-.groupe legend {
-  font-size: 10.5px;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
-  color: var(--muted-2);
-}
-
-.saisie {
-  min-height: 44px;
-  padding: 0 12px;
-  border: 1px solid var(--line-2);
-  border-radius: var(--r-sm);
-  background: var(--panel-2);
-  color: var(--text);
-  font-size: 14px;
-  font-family: inherit;
-}
-
-.case { display: flex; align-items: center; gap: 10px; margin: 0; min-height: 44px; font-size: 13px; color: var(--text); }
-.case input { width: 18px; height: 18px; accent-color: var(--green); }
-
-.groupe { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; border: none; }
-
-.actions { display: flex; flex-wrap: wrap; gap: 8px; }

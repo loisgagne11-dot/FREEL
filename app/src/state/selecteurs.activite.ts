@@ -190,7 +190,7 @@ export function etatActivite(
     sourceCharge: charge.source,
     recettesSansTarif: charge.recettesSansTarif,
     missions: lignesDeMission(faits),
-    delais: delaisParClient(faits.recettes, dateDuJour(maintenant)),
+    delais: delaisParClient(faits.recettes.filter((r) => r.reprise !== true), dateDuJour(maintenant)),
     caDuMois: euros(
       faits.recettes
         .filter((r) => r.encaisseeLe !== null && r.encaisseeLe.startsWith(m))

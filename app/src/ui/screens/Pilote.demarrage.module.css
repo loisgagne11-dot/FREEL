@@ -1,0 +1,10 @@
+/* Ce qui reste à renseigner — planche `docs/design/direction/demarrage.html`, 6. */
+.carte { grid-column: 1 / -1; }
+.liste { margin: 0; padding: 0; list-style: none; }
+.carte .discret { color: var(--muted); font-weight: 500; }
+.carte .suite { align-self: flex-start; margin-left: 0; }
+.attente { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--muted); }
+.attente a { display: inline-block; margin: -12px 0; padding: 12px 0; color: var(--green); font-weight: 600; text-decoration: none; }
+.attente a:hover { text-decoration: underline; }
+/* Deux colonnes de lignes sur ordinateur : la carte passe avant le reste, elle ne le repousse pas. */
+@media (min-width: 901px) { .liste { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 40px; } }

@@ -277,7 +277,13 @@ function urssaf(faits: Faits, jusquA: Mois, aujourdhui: DateISO): readonly Prevu
     if (!parId.has(p.id)) parId.set(p.id, p);
   }
 
-  return [...parId.values()].map((p) => {
+  // « Dernière période déclarée à l'URSSAF » attend encore sa réponse : cinq périodes sans un euro
+  // s'écrivaient « en retard » à quelqu'un qui les avait déclarées avant FREEL.
+  const inconnues = faits.aRenseigner?.includes('annee') === true;
+  const connues = [...parId.values()].filter((p) =>
+    !(inconnues && p.limite < aujourdhui && p.declaree !== true && (p.encaisse ?? 0) === 0));
+
+  return connues.map((p) => {
     const dernier = p.mois[p.mois.length - 1] as Mois;
     const estDeclaree = p.declaree ?? p.mois.every((m) => declaree(faits, 'urssaf', m) !== undefined);
     const encaisse = p.encaisse ?? euros(0);

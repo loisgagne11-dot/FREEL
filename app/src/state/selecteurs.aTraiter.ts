@@ -91,18 +91,21 @@ export function entreeATraiter(
       horsTaxes: partsDe(r).ht,
       emiseLe: r.emiseLe,
       encaisseeLe: r.encaisseeLe,
-      modeReglement: r.modeReglement,
+      // Le registre d'avant FREEL est ailleurs : on ne réclame pas ses mentions à un total.
+      modeReglement: r.reprise === true ? 'autre' : r.modeReglement,
       clientNom: r.clientNom,
       aRecevoir: recuDe(r),
       annulee: r.annuleEcriture != null || annulees.has(r.id),
       echeanceLe: echeance(r)
     })),
-    echeancesSaisies: faits.echeances.length,
+    // Le démarrage a demandé la dernière période déclarée : ce qui la suit est provisionné, rien n'est surévalué.
+    echeancesSaisies: faits.aRenseigner === undefined ? faits.echeances.length : 1,
     paiementsSansPeriode: paiementsSansPeriode(faits).map((e) => ({
       id: e.id, montant: e.montantPaye ?? e.montant, payeeLe: e.payeeLe as DateISO
     })),
     periodesUrssaf: periodesUrssafEffectives(faits),
-    foyerIncomplet: foyerIncompletAuBareme(faits, maintenant, provisionIrDe(faits, maintenant), soldeImpotPrecedentDe(faits, maintenant)),
+    // Dit une seule fois : tant que la carte « à renseigner » le demande, « À faire » se tait.
+    foyerIncomplet: faits.aRenseigner?.includes('foyer') === true ? null : foyerIncompletAuBareme(faits, maintenant, provisionIrDe(faits, maintenant), soldeImpotPrecedentDe(faits, maintenant)),
     debutActiviteLe: faits.entreprise.debutActivite,
     ...sujetsDesObligations(faits, obligations, aujourdhui),
     tvaDueDepuis: tvaDue,

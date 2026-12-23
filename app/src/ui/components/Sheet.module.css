@@ -221,3 +221,16 @@
   .fenetre .corps { padding: 12px 20px 0; }
   .fenetre .pied { justify-content: flex-end; padding: 16px 20px 18px; border-top: none; background: none; }
 }
+
+/* ---------- variante « plein » ----------
+   Tout l'écran (planche `demarrage.html`). Sur ordinateur, l'en-tête se pose
+   sur la colonne des étapes : le nom à gauche, « Reprendre plus tard » en face. */
+
+.plein { left: 0; width: auto; border-left: none; background: var(--bg); box-shadow: none; }
+.plein .entete { justify-content: space-between; padding: 8px 18px 0; border-bottom: none; }
+.plein .titre { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.plein .fermer { width: auto; padding: 0; border: none; background: none; color: var(--text); font: inherit; font-size: 14px; font-weight: 600; }
+.plein .corps { padding: 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
+@media (min-width: 961px) {
+  .plein .entete { position: absolute; z-index: 1; width: 330px; padding: 22px 26px 0; }
+}

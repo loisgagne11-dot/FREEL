@@ -135,6 +135,8 @@ export function recouvrementDe(factures: readonly FactureSuivie[]): Recouvrement
   const delais: DelaiMesure[] = [];
   let nonMesurables = 0;
   for (const f of encaissees) {
+    // Daté du jour où il est rentré : cinq totaux repris donnaient « payé en 0 jour ».
+    if (f.recette.reprise === true) continue;
     const debut = depuisQuand(f.recette);
     const fin = f.recette.encaisseeLe;
     if (debut === null || fin === null) { nonMesurables += 1; continue; }

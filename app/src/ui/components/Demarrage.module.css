@@ -1,0 +1,100 @@
+/* Le démarrage guidé — mesures de `docs/design/direction/demarrage.html`. */
+
+.nom { font-size: 22px; font-weight: 700; letter-spacing: -0.03em; color: var(--text); }
+.nom b { color: var(--green); }
+.demarrage { display: flex; flex-direction: column; min-height: 100%; }
+.contenu { flex: 1; display: flex; flex-direction: column; gap: 18px; min-width: 0; padding: 18px; }
+
+/* ---------- les étapes ---------- */
+.etapes { padding: 0 18px; }
+.etapes ol { display: none; margin: 0; padding: 0; list-style: none; }
+.pas { margin: 0; font-size: 13px; font-weight: 600; color: var(--muted); }
+.barre { display: flex; gap: 5px; margin-top: 8px; }
+.barre i { flex: 1; height: 5px; border-radius: 3px; background: var(--tint-3); }
+.barre i[data-etat='faite'] { background: var(--green); }
+.barre i[data-etat='ici'] { background: var(--green-lite); }
+
+/* ---------- une étape ---------- */
+.etape { flex: 1; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.question h3 { margin: 0; font-size: 23px; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; color: var(--text); }
+.sous { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--muted); }
+.question .sous { margin-top: 6px; }
+.champ, .choix { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.champ label, .choix > span:first-child { font-size: 13.5px; font-weight: 600; color: var(--text); }
+.champ em { font-style: normal; font-weight: 400; color: var(--muted); }
+.champ input, .champ select {
+  width: 100%; min-height: 46px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: 12px;
+  background: var(--card-a); color: var(--text); font: inherit; font-size: 16px;
+}
+.note { margin: 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.deux { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: start; }
+/* Les réponses se partagent la largeur : quatre pastilles de tailles inégales passaient à la ligne. */
+.choix [role='radiogroup'] { display: flex; flex-wrap: nowrap; gap: 4px; padding: 4px; border-radius: 14px; }
+.choix [role='radiogroup'] button { flex: 1 1 0; min-width: 0; padding: 0 4px; border-radius: 11px; font-size: 13.5px; line-height: 1.15; }
+.fiche { margin: 0; padding: 4px 16px; background: var(--card-a); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--sh-2); }
+.fiche > div { display: flex; justify-content: space-between; gap: 14px; padding: 11px 0; border-top: 1px solid var(--line); font-size: 14.5px; }
+.fiche > div:first-child { border-top: 0; }
+.fiche dt { color: var(--muted); }
+.fiche dt::first-letter { text-transform: uppercase; }
+.fiche dd { margin: 0; font-weight: 600; text-align: right; color: var(--text); }
+.non { color: var(--red); }
+.refus { margin: 0; font-size: 14px; color: var(--red); }
+
+/* ---------- les gestes ---------- */
+.pied { display: flex; flex-direction: column; gap: 2px; margin-top: auto; padding-top: 4px; }
+.principal, .second, .lien { min-height: 48px; border: 0; font: inherit; font-weight: 600; cursor: pointer; }
+.principal { padding: 0 24px; border-radius: 999px; background: var(--green); color: var(--on-accent); }
+.principal:disabled { opacity: 0.6; cursor: default; }
+.second { padding: 0 8px; background: none; color: var(--text); font-size: 14.5px; }
+.lien { min-height: 44px; padding: 0; align-self: flex-start; background: none; color: var(--green); font-size: 14.5px; text-align: left; }
+
+/* ---------- l'année ---------- */
+.portes { padding: 0 16px; background: var(--card-a); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--sh-2); }
+.portes > section { margin-bottom: 12px; }
+.porte, .etapes button {
+  display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; min-height: 60px;
+  padding: 10px 0; border: 0; background: none; color: var(--text); font: inherit; font-size: 14.5px; text-align: left; cursor: pointer;
+}
+.porte ~ .porte { border-top: 1px solid var(--line); }
+.porte i, .etapes button i {
+  display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--tint-3); color: var(--muted); font-size: 12.5px; font-style: normal; font-weight: 700;
+}
+.porte b, .etapes button b { font-weight: 600; }
+.porte small, .etapes button small { display: block; font-size: 13px; color: var(--muted); }
+.geste { font-weight: 600; color: var(--green); }
+.mois { display: flex; flex-direction: column; padding-bottom: 12px; }
+.ligneMois { display: flex; align-items: center; justify-content: flex-end; gap: 10px; min-height: 48px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+.ligneMois > span { flex: 1; min-width: 0; color: var(--text); }
+.ligneMois > span::first-letter { text-transform: uppercase; }
+.ligneMois b { font-weight: 600; color: var(--text); }
+.ligneMois input {
+  width: 84px; min-height: 44px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: 10px;
+  background: var(--card-a); color: var(--text); font: inherit; font-size: 16px; text-align: right;
+}
+.horsEcran { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.champ input:focus-visible, .champ select:focus-visible, .ligneMois input:focus-visible, .principal:focus-visible,
+.second:focus-visible, .lien:focus-visible, .porte:focus-visible, .etapes button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+/* ---------- ordinateur : étapes à gauche, questions au centre, résultat à droite ---------- */
+@media (min-width: 961px) {
+  .demarrage { display: grid; grid-template-columns: 330px minmax(0, 1fr); }
+  .etapes { position: sticky; top: 0; height: 100dvh; overflow: auto; padding: 84px 26px 30px; background: linear-gradient(180deg, var(--rail-a), var(--rail-b)); border-right: 1px solid var(--line); }
+  .pas, .barre { display: none; }
+  .etapes ol { display: block; }
+  .etapes li { border-top: 1px solid var(--line); }
+  .etapes button { min-height: 64px; }
+  .etapes button[data-etat='ici'] i { background: var(--green); color: var(--on-accent); }
+  .etapes button[data-etat='ici'] b { font-weight: 700; }
+  .etapes button[data-etat='faite'] i { background: var(--green-deep); color: var(--chip-ok); }
+  .contenu { display: grid; grid-template-columns: minmax(0, 610px) minmax(0, 300px); gap: 40px; align-content: start; padding: 34px 40px; }
+  .etape { gap: 18px; }
+  .question h3 { font-size: 27px; }
+  .pied { flex-direction: row; align-items: center; gap: 12px; margin-top: 6px; }
+  .cote .sous { margin-bottom: 8px; }
+}
+@media (min-width: 961px) and (max-width: 1240px) {
+  .demarrage { grid-template-columns: 260px minmax(0, 1fr); }
+  .contenu { grid-template-columns: minmax(0, 1fr); }
+}

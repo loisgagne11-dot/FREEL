@@ -29,7 +29,7 @@ export function CarteAnnee({ onOuvrir, nue = false }: { readonly onOuvrir: Ouvri
   );
   // Sans foyer fiscal, l'impôt ne se calcule pas : la case dit « avant impôt ».
   const apres = net.statut !== 'refuse' && net.valeur.composition.impot !== null;
-  const ecart = c.statut === 'refuse' ? null : c.valeur.cetteAnnee.encaisse - c.valeur.anPasse.encaisse;
+  const ecart = c.statut === 'refuse' || c.valeur.anPasse.encaisse === 0 ? null : c.valeur.cetteAnnee.encaisse - c.valeur.anPasse.encaisse;
   return (
     <section className={`${nue ? p.nue : p.carte} ${st.annee}`} aria-labelledby="ton-annee">
       <Titre id="ton-annee" lien={<Lien href="#/activite/analyse">Analyse</Lien>}>{`Ton année ${a.annee}`}</Titre>

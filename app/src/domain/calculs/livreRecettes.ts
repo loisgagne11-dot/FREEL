@@ -58,6 +58,8 @@ export interface EcritureRecette {
   readonly numero: string;
   /** Identifiant de l'écriture que celle-ci annule, le cas échéant. */
   readonly annuleEcriture?: string | null;
+  /** Le total d'un mois d'avant FREEL : ses mentions sont dans le registre d'avant. */
+  readonly reprise?: boolean;
   /**
    * TVA collectée sur l'écriture, quand elle est connue. Portée ici pour que
    * l'écriture d'annulation la reprenne au signe opposé (voir
@@ -126,6 +128,7 @@ export function verifierConformite(
   const identifiants = new Set(recettes.map((r) => r.id));
 
   for (const e of encaissees) {
+    if (e.reprise === true) continue;
     if (e.encaisseeLe === null) {
       ecarts.push({
         nature: 'date_encaissement_manquante',
