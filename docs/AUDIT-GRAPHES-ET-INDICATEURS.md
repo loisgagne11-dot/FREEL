@@ -2303,3 +2303,13 @@ Aucun nombre ajouté, retiré ni recalculé.
 | Payé en (délai habituel), nombre de clients | Factures, Clients | Les totaux repris n'y entrent plus : ils donnaient « 0 jour » et un client « Encaissé avant FREEL » |
 | Encaissé par rapport à l'an passé | Pilote, Analyse | Ne s'affiche plus quand rien n'est connu de l'an passé : l'écart valait tout l'encaissé |
 | Cotisations payées, en retard | Analyse | Une période déclarée avant FREEL compte payée |
+
+## 24/12 — Lot 123, Factures à l'encaissement
+
+| Nombre | Où | Ce qu'il compte |
+|---|---|---|
+| Encaissé (remplace « Facturé » et « Payé ») | Factures | L'argent reçu dans la période, HT : l'encaissé de l'Analyse, tenu à sept dates par `accord-des-ecrans` |
+| À encaisser | Factures | Tout ce qui n'est pas payé aujourd'hui, toutes années ; la note dit le retard |
+| Part payée, en % | — | Retirée : elle rapportait un encaissé à un émis |
+| Payé en (délai habituel) | Factures | Les factures payées dans la période, et non plus émises dans la période |
+| Barre et montants des états | Factures | Payées dans la période, plus tout ce qui reste dû |

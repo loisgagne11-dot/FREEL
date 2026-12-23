@@ -3,7 +3,7 @@ import { dateISO, euros, mois } from '../types';
 import type { RecetteSuivie, StatutFacture } from './facturier';
 import { suivre } from './facturier';
 import {
-  type FactureRangee, SANS_MISSION, bilanDe, choixDuFiltre, dansLaListe, impayeesAilleurs, partieDe, retenue
+  type FactureRangee, SANS_MISSION, bilanDe, choixDuFiltre, dansLaListe, partieDe, retenue
 } from './partiesDesFactures';
 import type { Periode } from './periode';
 
@@ -34,7 +34,7 @@ const ecart = (montant: number) => ({
 const an = (a: number): Periode => ({ du: dateISO(`${a}-01-01`), au: dateISO(`${a}-12-31`), libelle: String(a) }) as Periode;
 
 describe('la partie d’une facture', () => {
-  const f = (statut: StatutFacture) => ({ statut }) as Parameters<typeof partieDe>[0];
+  const f = (statut: StatutFacture) => ({ statut, recette: recette({ id: 'f' }) }) as Parameters<typeof partieDe>[0];
 
   it.each([
     ['en_retard', 'souci'], ['emise', 'attente'], ['envoyee', 'attente'], ['encaissee', 'regle'],
@@ -62,20 +62,19 @@ describe('le bilan', () => {
     recette({ id: 'avoir', montant: euros(-1500), annuleEcriture: 'annulee' })
   ], { sansTva: { tvaDue: euros(1000) } });
 
-  it('trois parties font le facturé, brouillon et annulée hors du total', () => {
+  it('trois parties font le total, brouillon et annulée en dehors', () => {
     const b = bilanDe(jeu);
-    expect(b.groupes.souci.total + b.groupes.attente.total + b.groupes.regle.total).toBe(b.facture);
-    expect(b.facture).toBe(15_200);
-    expect(b.nombre).toBe(4);
+    expect(b.groupes.souci.total + b.groupes.attente.total + b.groupes.regle.total).toBe(b.total);
+    expect(b.total).toBe(15_200);
     expect(b.groupes.brouillon.total).toBe(999);
     // Une facture et son avoir font zéro : la partie dit ce qui a été annulé.
     expect(b.groupes.annulee.total).toBe(1500);
   });
 
-  it('compte payée une facture en souci dont l’argent est arrivé', () => {
+  it('compte encaissée une facture en souci dont l’argent est arrivé', () => {
     const b = bilanDe(jeu);
-    expect(b.paye).toBe(11_000);
-    expect(b.taux).toBeCloseTo(11_000 / 15_200);
+    expect(b.encaisse).toEqual({ nombre: 2, total: 11_000 });
+    expect(b.aEncaisser).toEqual({ nombre: 2, total: 4_200 });
     expect(b.enRetard).toEqual({ nombre: 1, total: 1200 });
     expect(b.tvaDue).toEqual({ nombre: 1, total: 1000 });
   });
@@ -85,7 +84,7 @@ describe('le bilan', () => {
     const b = bilanDe(ranger([recette({
       id: 'dedans', montant: euros(1200), encaisseeLe: LE, tvaEnDedans: { taux: 0.2, le: LE }
     } as Partial<RecetteSuivie> & { id: string })]));
-    expect(b.facture).toBe(1000);
+    expect(b.encaisse.total).toBe(1000);
   });
 
   it('met le plus long retard en tête des soucis, et la prochaine rentrée en tête de l’attente', () => {
@@ -101,21 +100,53 @@ describe('le bilan', () => {
 });
 
 describe('la période', () => {
+  const ids = (jeu: readonly FactureRangee[], a: number) => jeu.filter((x) => dansLaListe(x, an(a))).map((x) => x.facture.recette.id);
   const jeu = ranger([
-    recette({ id: 'cette-annee', emiseLe: dateISO('2026-12-01') }),
+    recette({ id: 'attendue' }),
     recette({ id: 'vieille', emiseLe: dateISO('2025-12-01'), echeanceLe: dateISO('2025-12-31'), montant: euros(700) }),
-    recette({ id: 'vieille-payee', emiseLe: dateISO('2025-11-01'), encaisseeLe: dateISO('2025-12-01') }),
+    recette({ id: 'a-cheval', emiseLe: dateISO('2025-12-20'), encaisseeLe: dateISO('2026-01-15'), montant: euros(3000) }),
+    recette({ id: 'payee-2025', emiseLe: dateISO('2025-11-01'), encaisseeLe: dateISO('2025-12-01') }),
     recette({ id: 'brouillon', emiseLe: null })
   ]);
 
-  it('garde le brouillon, qui n’a pas de date, quelle que soit la période', () => {
-    expect(jeu.filter((x) => dansLaListe(x, an(2024))).map((x) => x.facture.recette.id)).toEqual(['brouillon']);
+  /** Rangée à son émission, elle manquait ici et pas à l'Analyse. */
+  it('range une facture payée à la date où l’argent est arrivé, pas à son émission', () => {
+    expect(ids(jeu, 2026)).toContain('a-cheval');
+    expect(ids(jeu, 2025)).not.toContain('a-cheval');
+    expect(ids(jeu, 2025)).toContain('payee-2025');
   });
 
-  /** Le 2 janvier, l'impayé de décembre sortirait de l'écran avec l'année d'avant. */
-  it('compte les impayées des autres périodes, et elles seules', () => {
-    expect(impayeesAilleurs(jeu, an(2026))).toEqual({ nombre: 1, total: 700 });
-    expect(impayeesAilleurs(jeu, an(2025))).toEqual({ nombre: 1, total: 1000 });
+  /** Le 2 janvier, l'impayé de décembre sortait de l'écran avec l'année d'avant. */
+  it('garde l’impayée et le brouillon, quelle que soit la période', () => {
+    expect(ids(jeu, 2024)).toEqual(['attendue', 'vieille', 'brouillon']);
+    expect(bilanDe(jeu.filter((x) => dansLaListe(x, an(2024)))).aEncaisser).toEqual({ nombre: 2, total: 1700 });
+  });
+
+  /* L'argent est arrivé en 2026 et reparti en 2027 : chaque année garde le sien. */
+  it('compte dans son année une facture payée puis annulée l’année suivante', () => {
+    const annulee = ranger([
+      recette({ id: 'f', montant: euros(1500), encaisseeLe: dateISO('2026-12-10') }),
+      recette({ id: 'avoir', montant: euros(-1500), annuleEcriture: 'f', emiseLe: dateISO('2027-01-05'), encaisseeLe: dateISO('2027-01-05') })
+    ]);
+    const de = (a: number) => bilanDe(annulee.filter((x) => dansLaListe(x, an(a)))).encaisse.total;
+    expect([de(2026), de(2027)]).toEqual([1500, -1500]);
+  });
+
+  /* Émise la première, payée la dernière : c'est elle qu'on vient de recevoir. */
+  it('met la dernière payée en tête de ce qui est réglé', () => {
+    const b = bilanDe(ranger([
+      recette({ id: 'recente', emiseLe: dateISO('2026-04-01'), encaisseeLe: dateISO('2026-04-20') }),
+      recette({ id: 'lente', emiseLe: dateISO('2026-01-10'), encaisseeLe: dateISO('2026-05-30') })
+    ]));
+    expect(b.groupes.regle.factures.map((x) => x.facture.recette.id)).toEqual(['lente', 'recente']);
+  });
+
+  it('met en souci, pas en brouillon, une facture payée sans date d’émission', () => {
+    const b = bilanDe(ranger([recette({ id: 's', emiseLe: null, encaisseeLe: LE })]));
+    expect(b.groupes.souci.factures).toHaveLength(1);
+    expect(b.groupes.brouillon.factures).toHaveLength(0);
+    expect(b.sansEmission).toBe(1);
+    expect(b.encaisse.total).toBe(1000);
   });
 });
 

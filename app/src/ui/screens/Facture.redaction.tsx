@@ -108,7 +108,7 @@ export function NouvelleFacture(
    */
   const [enregistre] = useState(() => (brouillonEnregistre === null
     ? null
-    : faits.recettes.find((r) => r.id === brouillonEnregistre && r.emiseLe === null) ?? null));
+    : faits.recettes.find((r) => r.id === brouillonEnregistre && r.emiseLe === null && r.encaisseeLe === null) ?? null));
   /** L'identifiant sous lequel « Enregistrer » et « Émettre » écrivent : nul tant que rien n'est gardé. */
   const [idBrouillon, setIdBrouillon] = useState<string | null>(() => enregistre?.id ?? null);
   const [garde, setGarde] = useState<string | null>(null);

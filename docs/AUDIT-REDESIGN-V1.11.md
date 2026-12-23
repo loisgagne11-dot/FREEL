@@ -2605,3 +2605,11 @@ Planche `direction/avis-d-impot.html`, validée le 23/12. Obligations › Revenu
 | Foyer | Parts, imposition, autres revenus | + « PER, pension, réduction ou crédit d'impôt : rien de tout ça / oui » : sans réponse, l'impôt ne se calcule pas, et l'étape finissait sur « à compléter » |
 | Régime | Des réponses déjà choisies | Rien de choisi d'avance pour qui commence : une réponse par défaut fixerait des montants |
 | Pilote | « Remplir » en face de chaque question ; « S'affiche dès que… » à la place d'un zéro | Conforme ; « Ton année » attend avec le compte |
+
+## 24/12 — Lot 123, Factures à l'encaissement
+
+| Écran | Planche `factures-encaisse.html` | Livré |
+|---|---|---|
+| Factures, bureau et téléphone | Encaissé, à encaisser, payé en ; « C'est réglé » commence par la date de paiement | Conforme. L'aide « i » suit le titre : à côté de « Encaissé en 2026 », elle le coupait en deux à 390 px |
+| Dates d'une autre année | « 31 déc. 2025 » à l'émission | L'année s'écrit sur la date qui n'est pas celle du mois de la rangée : « déc. 2025 », payée « 30 janv. 2026 » |
+| Cartes | Les états dans la même carte que les nombres | La disposition en ligne, inchangée depuis le lot 109 |

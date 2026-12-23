@@ -60,7 +60,7 @@ export function Encaissements(
   // attend : une facture jamais émise est de l'argent qui ne viendra pas tant
   // qu'on ne l'aura pas envoyée. Le handoff les montre grisés, au bout.
   const brouillons = useMemo(
-    () => faits.recettes.filter((r) => r.emiseLe === null && r.montant > 0),
+    () => faits.recettes.filter((r) => r.emiseLe === null && r.encaisseeLe === null && r.montant > 0),
     [faits]
   );
   const [ouverte, setOuverte] = useState<string | null>(

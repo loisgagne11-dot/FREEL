@@ -83,6 +83,7 @@ Légende : ✅ fait · ◐ partiel · ⬜ pas fait.
 | 67 | La CFE se provisionne d'après le simulateur, et le carnet compte les jours effectifs | ✅ demandé le 23/12 : « oui nous n'avons pas un simulateur pour rien. il faut comme pour l'impot l'exploiter pour provisionner et jalonner […] puis le valider avec un rapprochement bancaire », et « ce qui m'interesse c'est en prenant en compte la soustraction des congés et jours feriés donc les jour de travail effectif » | Lot 115. |
 | 71 | Se connecter par courriel et mot de passe, sans adresse ni clé | ✅ planche `connexion.html` validée le 23/12, « oui ». Sa gêne : « a chaque fois sur mon pc je suis deconnecté et je dois retrouver les deux clés sur supabase, cest pas du tout pratique ». Un seul projet Supabase pour tous, celui d'aujourd'hui : « pourquoi yaurait besoin d'un autre supabase si on dit que l'actuel c'est celui de freel ? ». Tranche la décision 21 vers des comptes hébergés ; **les lots 63 à 65 restent à faire avant d'ouvrir à des clients** | Lot 120 |
 | 72 | Un démarrage guidé pour qui ouvre son compte | ✅ demandé le 23/12 : « faut guider je pense sur les premiers éléments a renseigner genre sa missin, les informations de sa société et tout ». Planche `demarrage.html` validée le même jour, « Oui, code-le ». Pour la bêta : « on fait comme si on commercialisait mais on leur donne acces a tout » | Lot 121 |
+| 74 | Factures compte à l'encaissement, comme l'Analyse | ✅ le 23/12 : « dans facture, le "payé" est different du montant de analyse » ; sur le payé par année d'émission : « comptablement, cette vue n'a absoluement aucun sens ». Deux dessins refusés (« on peut ameliorer le contraste ? »), le troisième, `factures-encaisse.html`, validé le 24/12 à 0 h 11, « ok » | Lot 123 |
 | 69 | Des termes comptables à la place d'« à toi » | ✅ demandé le 23/12 : « bénéfice après impôt du mois / de la facture reçue », planche `termes-comptables.html` validée le même jour, « ok ». Le bénéfice de la facture prend la tête du Pilote, « reste à te verser » passe dessous (lot 118) |
 | 70 | Le foyer par année, le PER, les doublons, les intérêts | ✅ demandé le 23/12, planche `per-foyer-doublons.html` validée le même jour (« ok »). Écarts avec la planche : le PER vit dans Réglages, le Pilote y mène ; en janvier le calcul ne s'arrête pas, il reprend l'année d'avant et le dit | Lot 119 |
 | 68 | FREEL aide à repérer une erreur d'impôt : cases à laisser vides, avis comparé, prélèvement anormal | ✅ demandé le 23/12 : « c'est aussi un atout que l'appli peut avoir, si j'ai fait l'erreur dautres peuvent aussi la faire », planche `avis-d-impot.html` validée le même jour : « je valide le model » | Lot 116. |
@@ -393,6 +394,22 @@ composant quand on y répond : un test la reprend par son libellé.
 | **Le PDF** : trois pages A4, à l'impersonnel, quel que soit l'onglet ouvert | ✅ testé, relu imprimé |
 | **Aucune fonction perdue** : chaque nombre de l'ancienne page et de la version banque comparé avant de coder (`AUDIT-ANCIENNE-VS-NOUVELLE.md`) | ✅ |
 | **Le projet et le foyer s'enregistrent** (`projetImmobilier`, schéma 44), demandé le 22/12 : « synthese : enregistrer ». Seul ce qui a été changé est écrit : un taux de départ jamais touché suit le barème | ✅ testé, rouverture et fichier fabriqué compris |
+
+### Lot 123 — Factures à l'encaissement (décision 74)
+
+« Payé » comptait les factures émises dans l'année ; l'Analyse, l'argent reçu dans l'année. Une facture de décembre payée en janvier était dans l'un et pas dans l'autre.
+
+| Ligne | État |
+|---|---|
+| **« Encaissé en 2026 »** remplace « Facturé » et « Payé » : le même montant que l'Analyse, au centime, à sept dates du jeu d'essai | ✅ testé (`accord-des-ecrans`), muté |
+| **Mois, Trimestre et Année choisissent la date de paiement** ; ce qui n'est pas payé se voit toujours. La ligne « impayées des autres années » et son « Tout voir » n'ont plus d'objet | ✅ testé, muté |
+| **« À encaisser »** : tout ce qui n'est pas payé aujourd'hui, dont le retard | ✅ testé |
+| **Une facture payée puis annulée l'année suivante** compte dans les deux années, une fois en plus, une fois en moins, comme dans l'Analyse | ✅ testé, muté |
+| **Une facture payée sans date d'émission** passait pour un brouillon, et son geste offrait de la supprimer. Elle est en souci, « Ajouter la date » la répare, et la supprimer est refusé. « À facturer » et les encaissements ne la proposent plus à reprendre | ✅ testé, muté |
+| **Contraste** : noms, montants, dates et colonnes à l'encre ; la couleur reste au signe d'état | ✅ captures relues à 1440 et 390 |
+| `npm run verifier` vert (323 fichiers, 5 082 tests) ; sept mutations, toutes tuées ; écran différé le plus lourd 39,22 / 40 Ko | ✅ |
+
+Limites : le total facturé par année d'émission ne se lit plus ici ; il reste par client dans Clients. Une facture payée en deux fois n'a toujours qu'une date de paiement.
 
 ### Lot 121 — Le démarrage guidé (décision 72, schéma 51)
 

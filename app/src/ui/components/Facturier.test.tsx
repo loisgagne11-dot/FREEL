@@ -7,6 +7,8 @@ import { dateISO, euros, mois } from '../../domain/types';
 import { type Client, type Faits, type Recette, faitsVides } from '../../state/schema';
 import { useFaits } from '../../state/store';
 import { reediterFacture } from '../../state/selecteurs.facture';
+import { supprimerBrouillon } from '../../state/ecritures.recettes';
+import { motifRefusExterieur } from '../../state/schema.exterieur';
 import { stockageMemoireJustificatifs } from '../../infra/justificatifs';
 import { FournisseurToasts } from './Toasts';
 import { Facturier } from './Facturier';
@@ -66,7 +68,7 @@ const lisible = (t: string | null): string => (t ?? '').replace(/[\u202f\u00a0]/
 const partie = (nom: string): string =>
   lisible(texteDeLEtat(nom));
 
-/** Un indicateur du haut : « Facturé », « Payé » ou « Payé en », avec ses notes. */
+/** Un indicateur du haut : « Encaissé », « À encaisser » ou « Payé en », avec ses notes. */
 const indicateur = (nom: RegExp): string =>
   lisible(screen.getAllByRole('term').find((t) => nom.test((t.textContent ?? '').trim()))?.closest('div')?.textContent ?? '');
 
@@ -126,7 +128,7 @@ describe('états affichés', () => {
   it('range un brouillon à part, sans échéance', () => {
     semer([recette({ id: 'r1', emiseLe: null, numero: '' })]);
     rendre();
-    expect(partie('Brouillon')).toMatch(/1 facture, hors du total facturé/);
+    expect(partie('Brouillon')).toMatch(/1 facture, hors des totaux/);
     expect(screen.getByRole('button', { name: /^Supprimer le brouillon/ })).toBeTruthy();
   });
 
@@ -327,17 +329,15 @@ describe('les parties de la liste', () => {
     recette({ id: 'r4', numero: '', emiseLe: null, montant: euros(700) })
   ];
 
-  it('donne à chacune son nombre et son montant, et leur somme au facturé', () => {
+  it('donne à chacune son nombre et son montant, et leur somme aux indicateurs', () => {
     semer(jeu);
     rendre();
     expect(partie('Un souci')).toMatch(/2 000 € HT 1 facture en retard/);
-    expect(partie('Tu attends le paiement')).toMatch(/1 000 € HT 1 facture, à venir/);
-    expect(partie('C’est réglé')).toMatch(/5 000 € HT 1 facture/);
-    expect(partie('Brouillon')).toMatch(/700 € HT 1 facture, hors du total facturé/);
-    expect(indicateur(/^Facturé/)).toMatch(/8 000 €HT, 3 factures/);
-    // Le reste à rentrer ne se redit que s'il y a un retard : sinon il est,
-    // mot pour mot, le montant de « Tu attends le paiement ».
-    expect(indicateur(/^Payé$/)).toMatch(/5 000 €63 %, reste 3 000 €/);
+    expect(partie('Tu attends le paiement')).toMatch(/1 000 € HT 1 facture, attendue le/);
+    expect(partie('C’est réglé')).toMatch(/5 000 € HT 1 facture payée/);
+    expect(partie('Brouillon')).toMatch(/700 € HT 1 facture, hors des totaux/);
+    expect(indicateur(/^Encaissé/)).toMatch(/5 000 €HT, 1 facture/);
+    expect(indicateur(/^À encaisser/)).toMatch(/3 000 €HT, dont 2 000 € en retard/);
   });
 
   it('s’ouvre sur la première partie, et sur elle seule ; les autres au toucher', async () => {
@@ -362,7 +362,7 @@ describe('les parties de la liste', () => {
     ]);
     render(<FournisseurToasts><Facturier onNouvelle={() => {}} onRevoir={() => {}} /></FournisseurToasts>);
     ouvrirLesDetails();
-    expect(partie('Annulées')).toMatch(/1 500 € HT 1 facture et son avoir, hors du total facturé/);
+    expect(partie('Annulées')).toMatch(/1 500 € HT 1 facture et son avoir, hors des totaux/);
     // Rien d'autre n'est facturé : pas d'indicateurs plutôt que des zéros.
     expect(screen.queryAllByRole('term')).toHaveLength(0);
     expect(screen.getByText('annulée par l’avoir 2026-002')).toBeTruthy();
@@ -374,18 +374,37 @@ describe('les parties de la liste', () => {
    * L'écran s'ouvre sur l'année : le 2 janvier, la facture de décembre en
    * retard disparaissait avec l'année d'avant, le jour où il faut la relancer.
    */
-  it('dit les factures impayées d’une autre période, et mène à elles', async () => {
-    semer([recette({ id: 'v', numero: '2025-009', emiseLe: dateISO('2025-11-30'), envoyeeLe: dateISO('2025-11-30') })]);
-    const onGranularite = vi.fn();
-    render(
-      <FournisseurToasts>
-        <Facturier onNouvelle={() => {}} granularite="annee" onGranularite={onGranularite} />
-      </FournisseurToasts>
-    );
-    expect(screen.queryByText(/2025-009/)).toBeNull();
-    expect(lisible(document.body.textContent)).toMatch(/1 facture pas encore payée hors de cette période, 1 000 €/);
-    await userEvent.setup().click(screen.getByRole('button', { name: 'Tout voir' }));
-    expect(onGranularite).toHaveBeenCalledWith('tout');
+  it('garde l’impayée d’une autre année, et l’encaissé de l’année choisie', () => {
+    semer([
+      recette({ id: 'v', numero: '2025-009', emiseLe: dateISO('2025-11-30'), envoyeeLe: dateISO('2025-11-30') }),
+      recette({ id: 'p', numero: '2025-010', emiseLe: dateISO('2025-12-20'), encaisseeLe: dateISO('2026-01-15'), montant: euros(3000) }),
+      recette({ id: 'q', numero: '2025-008', emiseLe: dateISO('2025-10-01'), encaisseeLe: dateISO('2025-11-02'), montant: euros(500) })
+    ]);
+    render(<FournisseurToasts><Facturier onNouvelle={() => {}} granularite="annee" onGranularite={() => {}} /></FournisseurToasts>);
+    expect(indicateur(/^Encaissé/)).toMatch(/^Encaissé en 2026.*3 000 €HT, 1 facture$/);
+    expect(partie('Un souci')).toMatch(/1 000 € HT 1 facture en retard/);
+    expect(partie('C’est réglé')).toMatch(/3 000 € HT 1 facture payée en 2026/);
+  });
+
+  /** Rangée en brouillon, son geste offrait de la supprimer : son argent est au livre. */
+  it('demande la date d’émission d’une facture payée qui n’en a pas, et ne la supprime pas', async () => {
+    semer([recette({ id: 's', emiseLe: null, encaisseeLe: dateISO('2026-08-05'), modeReglement: 'virement' })]);
+    rendre();
+    expect(partie('Un souci')).toMatch(/1 facture payée sans date d’émission/);
+    expect(screen.queryByRole('button', { name: 'Supprimer le brouillon' })).toBeNull();
+    expect(supprimerBrouillon('s')).toMatch(/livre des recettes/);
+    const utilisateur = userEvent.setup();
+    await utilisateur.click(screen.getByRole('button', { name: 'Ajouter la date' }));
+    fireEvent.change(await screen.findByLabelText('Date d’émission'), { target: { value: '2026-08-06' } });
+    await utilisateur.click(screen.getByRole('button', { name: 'Enregistrer la date' }));
+    expect(screen.getByRole('alert').textContent).toMatch(/avant la date d’émission/);
+    fireEvent.change(screen.getByLabelText('Date d’émission'), { target: { value: '2026-07-01' } });
+    await utilisateur.click(screen.getByRole('button', { name: 'Enregistrer la date' }));
+    const r = useFaits.getState().faits.recettes[0];
+    expect(r?.emiseLe).toBe('2026-07-01');
+    // Au livre, une correction garde sa trace, et la sauvegarde la relit.
+    expect(motifRefusExterieur(useFaits.getState().faits)).toBeNull();
+    expect(partie('C’est réglé')).toMatch(/1 facture payée/);
   });
 });
 
@@ -408,7 +427,7 @@ describe('filtrer par client et par mission', () => {
     const utilisateur = userEvent.setup();
     await utilisateur.selectOptions(screen.getByLabelText('Filtrer par client'), 'Client France');
     expect(noms()).toEqual(['De la mission', 'Hors mission']);
-    expect(indicateur(/^Facturé/)).toMatch(/4 000 €/);
+    expect(indicateur(/^À encaisser/)).toMatch(/4 000 €/);
     await utilisateur.selectOptions(screen.getByLabelText('Filtrer par mission'), 'Mission A');
     expect(noms()).toEqual(['De la mission']);
     await utilisateur.selectOptions(screen.getByLabelText('Filtrer par mission'), 'Sans mission');
@@ -486,7 +505,7 @@ describe('grand nombre de factures', () => {
     rendre();
     // 120 × 100 € = 12 000 €, quel que soit le nombre de lignes rendues.
     expect(partie('Tu attends le paiement')).toMatch(/12 000 € HT 120 factures/);
-    expect(indicateur(/^Facturé/)).toMatch(/12 000 €HT, 120 factures/);
+    expect(indicateur(/^À encaisser/)).toMatch(/12 000 €HT/);
   });
 
   // Rien n'est perdu : le reste est à un clic.
@@ -1272,21 +1291,20 @@ it('en retard, la rangée dit si la facture est partie, même envoyée le jour d
   expect(partieLeJour.textContent).toMatch(/Envoyée le 1 juin/);
 });
 
-/** « 68 160 € payés, 88 %, en 26 jours » : la part et le délai (N1). */
+/** « 72 480 € encaissés, 9 000 € à encaisser, en 26 jours ». */
 describe('les indicateurs', () => {
-  it('donne le payé, sa part et le délai habituel', () => {
+  it('donne l’encaissé, l’à encaisser et le délai habituel', () => {
     semer([
       recette({ id: 'r1', numero: '2026-001', montant: euros(3_000),
         envoyeeLe: dateISO('2026-08-01'), encaisseeLe: dateISO('2026-08-11') }),
       recette({ id: 'r2', numero: '2026-002', montant: euros(1_000) })
     ]);
     rendre();
-    expect(indicateur(/^Facturé/)).toMatch(/4 000 €HT, 2 factures/);
-    expect(indicateur(/^Payé$/)).toBe('Payé3 000 €75 %');
+    expect(indicateur(/^Encaissé/)).toMatch(/3 000 €HT, 1 facture$/);
+    expect(indicateur(/^À encaisser/)).toMatch(/1 000 €HT/);
     expect(indicateur(/^Payé en/)).toMatch(/10 jours.*délai habituel/);
   });
 
-  /** Zéro facturé n'est pas zéro pour cent : il n'y a eu aucune tentative. */
   it('se taisent quand rien n’a été facturé sur la période', () => {
     semer([recette({ id: 'v', emiseLe: null, numero: '' })]);
     rendre();

@@ -187,10 +187,10 @@ const VUES = [
   { hash: '#/activite/compte-rendu-2026-05', nom: 'activite-compte-rendu-document', handoff: 'pilote-cra', recharger: true,
     avantDOuvrir: 'button:has-text("Aperçu")', ouvrir: ['Aperçu'], attendre: '[data-papier]' },
   { hash: '#/activite/cloture', nom: 'activite-cloture', recharger: true, attendre: 'h2:has-text("Pour boucler le mois")' },
-  { hash: '#/factures', nom: 'factures', handoff: 'activite-factures', attendre: 'h2:has-text("Factures émises")' },
+  { hash: '#/factures', nom: 'factures', handoff: 'activite-factures', attendre: 'h2:has-text("Factures")' },
   /* Un autre état que celui de l'arrivée (lot 109) : sans ce clic, rien ne
      photographierait les rangées réglées. */
-  { hash: '#/factures', nom: 'factures-parties', recharger: true, avantDOuvrir: 'h2:has-text("Factures émises")',
+  { hash: '#/factures', nom: 'factures-parties', recharger: true, avantDOuvrir: 'h2:has-text("Factures")',
     ouvrir: ['C’est réglé'], attendre: '[role="tab"][aria-selected="true"]:has-text("C’est réglé")' },
   /* Le filtre par client et par mission : un panneau au téléphone, deux listes
      au bureau. L'adresse est celle que la fiche d'un client ouvre. */
@@ -198,7 +198,7 @@ const VUES = [
   /* La rangée du détail dépliée (lot 55) : la maquette la montre sous une
      facture encaissée, et rien d'autre ne la photographie — elle ne s'ouvre
      qu'au clic. */
-  { hash: '#/factures', nom: 'factures-detail', recharger: true, avantDOuvrir: 'h2:has-text("Factures émises")',
+  { hash: '#/factures', nom: 'factures-detail', recharger: true, avantDOuvrir: 'h2:has-text("Factures")',
     ouvrir: ['C’est réglé', 'Voir le détail de la facture 2026-004'], attendre: 'button:has-text("Annuler par un avoir")' },
   /* Les factures émises dans un autre logiciel (22/11, refondu le 28/11) : le
      même compte, le mode changé au profil, et le cas qui a produit des
@@ -233,18 +233,18 @@ const VUES = [
      qu'au clic. */
   { hash: '#/factures', nom: 'factures-tva-due', scene: 'declarerRefus', attendre: 'text=de TVA à vérifier' },
   { hash: '#/factures', nom: 'factures-tva-fixee', scene: 'tvaFixee',
-    avantDOuvrir: 'h2:has-text("Factures émises")', ouvrir: ['C’est réglé', 'Voir le détail de la facture 2026-003'],
+    avantDOuvrir: 'h2:has-text("Factures")', ouvrir: ['C’est réglé', 'Voir le détail de la facture 2026-003'],
     attendre: 'button:has-text("Défaire la TVA à ta charge")' },
   { hash: '#/factures', nom: 'factures-tva-a-charge', scene: 'declarerRefus', recharger: true,
-    avantDOuvrir: 'h2:has-text("Factures émises")', ouvrir: ['Voir le détail de la facture 2026-003', 'Vérifier la TVA', 'Oui, je la paie moi-même'],
+    avantDOuvrir: 'h2:has-text("Factures")', ouvrir: ['Voir le détail de la facture 2026-003', 'Vérifier la TVA', 'Oui, je la paie moi-même'],
     attendre: '[role="dialog"] button:has-text("Fixer")', cadre: true, hauteur: 1300 },
   /* « Due ou pas ? » (lot 107, planche `tva-due-ou-pas`) : la question, la
      réponse « non », et les encaissements qui ont fait dépasser le seuil. */
   { hash: '#/factures', nom: 'factures-tva-due-ou-pas', scene: 'declarerRefus', recharger: true,
-    avantDOuvrir: 'h2:has-text("Factures émises")', ouvrir: ['Voir le détail de la facture 2026-003', 'Vérifier la TVA'],
+    avantDOuvrir: 'h2:has-text("Factures")', ouvrir: ['Voir le détail de la facture 2026-003', 'Vérifier la TVA'],
     attendre: 'text=La TVA était-elle due', cadre: true, hauteur: 1300 },
   { hash: '#/factures', nom: 'factures-tva-non-due', scene: 'declarerRefus', recharger: true,
-    avantDOuvrir: 'h2:has-text("Factures émises")', ouvrir: ['Voir le détail de la facture 2026-003', 'Vérifier la TVA', 'Non, elle n’était pas due'],
+    avantDOuvrir: 'h2:has-text("Factures")', ouvrir: ['Voir le détail de la facture 2026-003', 'Vérifier la TVA', 'Non, elle n’était pas due'],
     attendre: 'button:has-text("TVA non due")', cadre: true, hauteur: 1300 },
   { hash: '#/reglages/tva/passage', nom: 'reglages-tva-passage', attendre: 'text=Cumul HT' },
   { hash: '#/factures/clients', nom: 'factures-clients', handoff: 'activite-clients', attendre: 'text=Facturé en' },

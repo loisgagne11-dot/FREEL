@@ -4,10 +4,11 @@ import {
   type Bilan, type ClientAuFiltre, type FiltreFactures, type Groupe, type Partie,
   AUCUN_FILTRE, SANS_MISSION
 } from '../../domain/calculs/partiesDesFactures';
-import { euros } from '../../domain/types';
+import { type Periode, dansLaPeriode } from '../../domain/calculs/periode';
+import { dateDuJour } from '../../state/selecteurs';
 import type { Recette } from '../../state/schema';
 import type { FactureDeLEcran } from '../../state/selecteurs.factures';
-import { eur } from '../format';
+import { dateCourte, eur } from '../format';
 import { nombreDe } from '../pluriel';
 import { Montant } from './Montant';
 import { type Signe, UnEtatALaFois } from './UnEtatALaFois';
@@ -37,8 +38,9 @@ const FONDS: Readonly<Partial<Record<Partie, string | undefined>>> = {
 const PAR_PAGE = 50;
 
 /** La barre des trois parties, et les trois nombres qui la lisent. */
-export function Indicateurs({ bilan: b, info }: { readonly bilan: Bilan; readonly info: ReactNode }) {
-  const reste = euros(b.facture - b.paye);
+export function Indicateurs(
+  { bilan: b, periode }: { readonly bilan: Bilan; readonly periode: Periode }
+) {
   return (
     <>
       {/* Décorative : chaque part est dite, nommée et chiffrée, par sa partie. */}
@@ -49,18 +51,18 @@ export function Indicateurs({ bilan: b, info }: { readonly bilan: Bilan; readonl
       </div>
       <dl className={styles.indicateurs}>
         <div>
-          <dt>Facturé {info}</dt>
-          <dd><Montant>{eur(b.facture)}</Montant></dd>
-          <dd className={styles.note}>HT, {nombreDe(b.nombre, 'facture')}</dd>
+          {/* Le mois et le trimestre se lisent déjà dans l'en-tête, juste au-dessus. */}
+          <dt>Encaissé{periode.granularite === 'annee' && ` en ${periode.libelle}`}</dt>
+          <dd><Montant>{eur(b.encaisse.total)}</Montant></dd>
+          <dd className={styles.note}>HT, {b.encaisse.nombre === 0 ? 'aucune facture' : nombreDe(b.encaisse.nombre, 'facture')}</dd>
         </div>
         <div>
-          <dt>Payé</dt>
-          <dd><Montant>{eur(b.paye)}</Montant></dd>
+          <dt>À encaisser</dt>
+          <dd><Montant>{eur(b.aEncaisser.total)}</Montant></dd>
           <dd className={styles.note}>
-            {b.taux === null ? 'rien de facturé' : `${Math.round(b.taux * 100)} %`}
-            {/* Sans retard, le reste EST la partie « Tu attends le paiement » :
-                l'écrire ici redirait son montant. */}
-            {b.enRetard.nombre > 0 && <>, reste <Montant>{eur(reste)}</Montant></>}
+            {/* Sur une année passée, le montant est celui d'aujourd'hui : il le dit. */}
+            HT, {b.enRetard.nombre > 0 ? <>dont <Montant>{eur(b.enRetard.total)}</Montant> en retard</>
+              : dansLaPeriode(dateDuJour(), periode) ? 'rien en retard' : 'aujourd’hui'}
           </dd>
         </div>
         <div>
@@ -78,27 +80,35 @@ export function Indicateurs({ bilan: b, info }: { readonly bilan: Bilan; readonl
   );
 }
 
+/** « en 2026 », « en décembre 2026 », « au T4 2026 » ; rien quand tout est montré. */
+const pendant = (p: Periode): string => (p.granularite === 'tout' ? ''
+  : p.granularite === 'trimestre' ? ` au ${p.libelle}` : ` en ${p.libelle.toLowerCase()}`);
+
 /** Ce que la partie recouvre : le nombre, et ce qui la met là. */
-function SousTitre({ groupe: g, bilan: b }: { readonly groupe: Groupe; readonly bilan: Bilan }) {
+function SousTitre(
+  { groupe: g, bilan: b, periode }: { readonly groupe: Groupe; readonly bilan: Bilan; readonly periode: Periode }
+) {
   const n = g.factures.length;
-  if (g.partie === 'regle') return <>{nombreDe(n, 'facture')}</>;
-  if (g.partie === 'brouillon') return <>{nombreDe(n, 'facture')}, hors du total facturé</>;
+  if (g.partie === 'regle') return <>{nombreDe(n, 'facture')} {n > 1 ? 'payées' : 'payée'}{pendant(periode)}</>;
+  if (g.partie === 'brouillon') return <>{nombreDe(n, 'facture')}, hors des totaux</>;
   if (g.partie === 'annulee') {
     const k = g.factures.filter((x) => x.facture.statut === 'annulee').length;
     // Zéro : la facture est d'une période plus ancienne, seul son avoir est ici.
-    return <>{k === 0 ? 'avoir d’une facture plus ancienne' : `${nombreDe(k, 'facture')} et ${k > 1 ? 'leurs avoirs' : 'son avoir'}`}, hors du total facturé</>;
+    return <>{k === 0 ? 'avoir d’une facture plus ancienne' : `${nombreDe(k, 'facture')} et ${k > 1 ? 'leurs avoirs' : 'son avoir'}`}, hors des totaux</>;
   }
   if (g.partie === 'attente') {
+    // Rangées par échéance : la première est la prochaine rentrée.
+    const echeance = g.factures[0]?.facture.echeanceLe;
     const aEnvoyer = g.factures.filter((x) => x.facture.statut === 'emise').length;
     return (
       <>
-        {nombreDe(n, 'facture')}, {b.enRetard.nombre === 0 ? 'rien en retard' : 'à venir'}
+        {nombreDe(n, 'facture')}, {echeance == null ? 'à venir' : `${n > 1 ? 'la prochaine ' : ''}attendue le ${dateCourte(echeance)}`}
         {aEnvoyer > 0 && <span>{aEnvoyer} pas encore {aEnvoyer > 1 ? 'envoyées' : 'envoyée'}</span>}
       </>
     );
   }
   const { enRetard: r, tvaDue: t, ecarts: e } = b;
-  const seule = [r.nombre, t.nombre, e].filter((x) => x > 0).length === 1;
+  const seule = [r.nombre, t.nombre, e, b.sansEmission].filter((x) => x > 0).length === 1;
   const mot = (k: number): string => (seule ? nombreDe(k, 'facture') : String(k));
   return (
     <>
@@ -110,6 +120,7 @@ function SousTitre({ groupe: g, bilan: b }: { readonly groupe: Groupe; readonly 
           <span><Montant>{eur(t.total)}</Montant> de TVA à vérifier</span>
         </>
       )}
+      {b.sansEmission > 0 && <span>{mot(b.sansEmission)} {b.sansEmission > 1 ? 'payées' : 'payée'} sans date d’émission</span>}
       {e > 0 && <span>{mot(e)} {e > 1 ? 'différentes' : 'différente'} du planning</span>}
     </>
   );
@@ -117,13 +128,15 @@ function SousTitre({ groupe: g, bilan: b }: { readonly groupe: Groupe; readonly 
 
 /** Les parties, une à la fois. La première qui demande quelque chose s'affiche. */
 export function ListeDesParties(
-  { bilan, rendre }: { readonly bilan: Bilan<Recette>; readonly rendre: (x: FactureDeLEcran) => ReactNode }
+  { bilan, periode, rendre }: {
+    readonly bilan: Bilan<Recette>; readonly periode: Periode; readonly rendre: (x: FactureDeLEcran) => ReactNode;
+  }
 ) {
   return (
     <UnEtatALaFois libelle="Factures par état" etats={PARTIES.filter((p) => bilan.groupes[p].factures.length > 0).map((p) => ({
       id: p, titre: NOMS[p], signe: SIGNES[p],
       montant: <><Montant>{eur(bilan.groupes[p].total)}</Montant> <small>HT</small></>,
-      sous: <div className={styles.sousPartie}><SousTitre groupe={bilan.groupes[p]} bilan={bilan} /></div>,
+      sous: <div className={styles.sousPartie}><SousTitre groupe={bilan.groupes[p]} bilan={bilan} periode={periode} /></div>,
       contenu: <FacturesDeLaPartie groupe={bilan.groupes[p] as Groupe<Recette>} rendre={rendre} />
     }))} />
   );
@@ -139,8 +152,11 @@ function FacturesDeLaPartie(
       {/* Les mots des colonnes, une fois : chaque valeur porte déjà le sien,
           qu'un lecteur d'écran lit et que le téléphone affiche. */}
       <div className={styles.colonnes} aria-hidden="true">
-        <span /><span>Facture</span><span>Émise</span><span>Attendue</span>
-        <span>{g.partie === 'annulee' ? 'Remboursée' : 'Payée'}</span><span>Montant HT</span>
+        <span /><span>Facture</span>
+        {/* Réglées, elles sont rangées par paiement : sa date vient en premier. */}
+        {(g.partie === 'regle' ? ['Payée', 'Émise', 'Attendue'] : ['Émise', 'Attendue', g.partie === 'annulee' ? 'Remboursée' : 'Payée'])
+          .map((c) => <span key={c}>{c}</span>)}
+        <span>Montant HT</span>
       </div>
       <ul className={styles.rangees}>
         {g.factures.slice(0, limite).map((x) => <Fragment key={x.facture.recette.id}>{rendre(x as FactureDeLEcran)}</Fragment>)}

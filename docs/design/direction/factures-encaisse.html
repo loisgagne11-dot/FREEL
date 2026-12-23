@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction visuelle — Factures à l’encaissement (lot 123)</title>
+<!-- Maquette, pas l'application : polices d'un CDN pour que le fichier s'ouvre seul.
+     VALIDÉE par le propriétaire le 24/12 à 0 h 11 (lot 123, décision 74). Le premier
+     gardait « Payé, sur les factures de 2026 » : un montant qui n'a aucun sens
+     comptable en micro-entreprise, où seul l'argent REÇU compte. La période range
+     maintenant les factures par date de PAIEMENT, et son total est l'encaissé de
+     l'Analyse. Ce qui n'est pas payé se voit toujours, quelle que soit l'année.
+     Les états sont les boutons de `listes-groupees.html`, déjà en ligne : le deuxième
+     dessin était reparti par erreur des titres colorés d'avant (5,2 à 6,6 de
+     contraste, sous-titres gris de 12,5 px, « c'est pas très lisible »). Noms,
+     montants et dates sont à l'encre (14,7), la couleur ne reste que dans le signe.
+     Données fictives. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="./calme.css">
+<style>
+body{margin:0}
+.fp{width:max-content;display:flex;gap:40px;align-items:flex-start;padding:32px;font-size:14px;color:var(--text)}
+.fp-tel,.fp-bureau{box-sizing:border-box;border:1px solid var(--line);border-radius:24px;background:var(--bg);display:flex;flex-direction:column;gap:12px}
+.fp-tel{width:390px;padding:16px 14px 24px} .fp-bureau{width:1080px;padding:24px}
+.fp-titre{display:flex;align-items:center;gap:16px;justify-content:space-between} .fp-bureau .fp-titre{justify-content:flex-start}
+.fp-titre>b{font-size:20px;white-space:nowrap} .fp-bureau .fp-titre>b{font-size:24px}
+.fp-seg{display:flex;border:1px solid var(--line);border-radius:999px;background:var(--card-a);padding:4px;font-size:12.5px} .fp-seg span{padding:9px;border-radius:999px;color:var(--muted)} .fp-seg .on{color:var(--text);font-weight:600;background:var(--bg)}
+.fp-ong{display:flex;gap:24px;border-bottom:1px solid var(--line);color:var(--muted)} .fp-ong>*{padding:10px 14px} .fp-ong b{color:var(--text);border-bottom:2px solid var(--green)}
+.fp-carte{background:var(--card-a);border:1px solid var(--line);border-radius:22px;padding:16px}
+.fp-h{display:flex;align-items:center;gap:12px;justify-content:space-between} .fp-h em{font-style:normal;font-weight:600;margin-right:auto} .fp-tel .fp-h em{margin:0 0 0 auto}
+.fp-aj{display:flex;align-items:center;gap:14px;justify-content:space-between;margin-top:10px} .fp-aj b{font-size:21px} .fp small{display:block;color:var(--muted);font-size:12.5px;line-height:1.45;font-weight:400}
+.fp-btn{border:1px solid var(--line-2);border-radius:14px;padding:12px 14px;font-size:13px;font-weight:600;white-space:nowrap}
+.fp-barre{display:flex;gap:3px;margin:14px 0 12px} .fp-barre i{height:8px;border-radius:9px}
+.fp-ind{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding-bottom:16px;color:var(--muted);font-size:13px} .fp-ind b{display:block;color:var(--text);font-size:18px;margin:3px 0;white-space:nowrap} .fp-bureau .fp-ind b{font-size:22px}
+.fp-tete{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding:14px 0} .fp-tete span{flex:1} .fp-tete b{font-size:17px} .fp-tete strong{font-size:20px;white-space:nowrap} .fp i{font-style:normal;color:var(--muted)}
+.fp-tl{border-top:1px solid var(--line);padding:13px 0} .fp-tl p{display:flex;justify-content:space-between;margin:3px 0;font-size:16px} .fp-tl p.g{font-size:14px;color:var(--muted)} .fp-tl p.rg{font-size:13.5px;font-weight:600}
+.fp-l{display:grid;grid-template-columns:52px 1fr 80px 80px 80px 100px 180px 14px;gap:14px;align-items:center;border-top:1px solid var(--line);padding:12px 0} .fp-c{border:0;color:var(--muted);font-size:12.5px;padding:0 0 8px} .fp-l .d{text-align:right} .fp-l .fp-btn{justify-self:end}
+.fp .rg,.fp .rg b,.fp .rg strong,.fp small.rg{color:var(--red)} .fp .rg small{color:var(--muted)} .fp small.rg{font-weight:600} .fp .am b,.fp .am strong{color:var(--amber)} .fp .ve b,.fp .ve strong{color:var(--green)}
+.fp-col{display:flex;flex-direction:column;gap:32px} .fp-cap{font-size:13px;color:var(--muted);margin:0 0 10px;font-weight:600}
+.fp-r{grid-template-columns:52px 1fr 90px 110px 90px 100px 14px}
+.fp-et{display:grid;grid-template-columns:repeat(4,1fr);gap:8px} .fp-tel .fp-et{grid-template-columns:1fr 1fr}
+.fp-b{display:flex;flex-direction:column;justify-content:space-between;gap:8px;border:1px solid var(--line-2);border-radius:16px;padding:11px 13px;color:var(--text)} .fp-b b{font-size:15px} .fp-b span{display:flex;align-items:center;justify-content:space-between} .fp-b strong{font-size:19px;white-space:nowrap} .fp-b strong small{display:inline;font-size:13px;color:inherit;font-weight:500}
+.fp-b u{text-decoration:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;color:var(--on-accent);font-size:13px;font-weight:700} .fp-b.on{background:var(--text);color:var(--card-a);border-color:var(--text)} .fp-b.on u{box-shadow:0 0 0 1.5px var(--card-a)}
+.fp-li{margin-top:10px;border:1px solid var(--line-2);border-radius:18px;padding:4px 16px} .fp-li>p{margin:0;padding:12px 0;font-size:14.5px;color:var(--text)}
+.fp-li .fp-tl p.g,.fp-li .fp-l{color:var(--text);font-size:14.5px} .fp-li .fp-tl{border-color:var(--line-2)} .fp-li .fp-l{border-top:1px solid var(--line-2)} .fp-li .fp-l small{color:var(--text);font-size:13.5px} .fp-li .fp-c{border:0;font-weight:600;font-size:13.5px;padding:0 0 8px}
+.fp .fp-ind,.fp .fp-ind small{color:var(--text)} .fp .fp-ind small{font-size:13.5px} .fp-ind{font-size:13.5px} .fp-tel .fp-ind{gap:8px} 
+.fp-tel.fp-tel .fp-ind small{font-size:12.5px} .fp-tel.fp-tel .fp-ind{grid-template-columns:1.05fr 1.1fr .9fr;font-size:13px}
+</style>
+</head>
+<body>
+<div class="ec m-calme fp">
+<div class="fp-tel"><div class="fp-titre"><b>Tes factures</b><div class="fp-seg"><span>Mois</span><span>Trim.</span><span class="on">Année</span><span>Tout</span></div></div><div class="fp-ong"><b>Factures</b><span>Clients 2</span></div>
+<div class="fp-carte"><div class="fp-h"><b>À facturer</b><em>‹ Décembre 2026 ›</em></div><div class="fp-aj"><span><b>7 440 €</b> HT<small>Agence Démo Conseil, 15,5 j</small></span><span class="fp-btn">Rédiger</span></div></div>
+<div class="fp-carte"><div class="fp-h"><b>Factures</b><em>‹ 2026 ›</em><span class="fp-btn">≡</span></div><div class="fp-barre"><i style="flex:120;background:var(--red)"></i><i style="flex:90;background:var(--amber)"></i><i style="flex:605;background:var(--green)"></i></div><div class="fp-ind"><div>Encaissé en 2026<b>72 480 €</b><small>HT, 12 factures</small></div><div>À encaisser<b>9 000 €</b><small>HT, rien en retard</small></div><div>Payé en<b>26 jours</b><small>délai habituel</small></div></div><div class="fp-et"><div class="fp-b"><b>Un souci</b><span><strong>12 000 € <small>HT</small></strong><u style="background:var(--red)">!</u></span></div><div class="fp-b on"><b>Tu attends le paiement</b><span><strong>9 000 € <small>HT</small></strong><u style="background:var(--amber)">…</u></span></div><div class="fp-b"><b>C’est réglé</b><span><strong>60 480 € <small>HT</small></strong><u style="background:var(--green)">✓</u></span></div><div class="fp-b"><b>Annulées</b><span><strong>1 500 € <small>HT</small></strong><u style="background:var(--muted)">×</u></span></div></div><div class="fp-li"><p>2 factures, la prochaine attendue le 31 déc.</p><div class="fp-tl"><p><b>Novembre 2026</b><b>6 000 €</b></p><p class="g">Mission conseil, Agence Démo Conseil</p><p class="g">Attendue le 31 décembre <i>⌄</i></p></div><div class="fp-tl"><p><b>Décembre 2026</b><b>3 000 €</b></p><p class="g">Mission conseil, Agence Démo Conseil</p><p class="g">Attendue le 31 janvier <i>⌄</i></p></div></div></div></div>
+<div class="fp-col"><div class="fp-bureau"><div class="fp-titre"><b>Tes factures</b><div class="fp-seg"><span>Mois</span><span>Trimestre</span><span class="on">Année</span><span>Tout</span></div></div><div class="fp-ong"><b>Factures</b><span>Clients 2</span></div>
+<div class="fp-carte"><div class="fp-h"><b>À facturer</b><em>‹ Décembre 2026 ›</em><span><b style="font-size:19px">7 440 €</b> HT</span><span class="fp-btn">Rédiger</span></div><small>Agence Démo Conseil, 15,5 j</small></div>
+<div class="fp-carte"><div class="fp-h"><b>Factures</b><em>‹ 2026 ›</em><span class="fp-btn">Tous les clients ⌄</span><span class="fp-btn">Toutes les missions ⌄</span><span class="fp-btn">Nouvelle facture</span></div><div class="fp-barre"><i style="flex:120;background:var(--red)"></i><i style="flex:90;background:var(--amber)"></i><i style="flex:605;background:var(--green)"></i></div><div class="fp-ind"><div>Encaissé en 2026<b>72 480 €</b><small>HT, 12 factures</small></div><div>À encaisser<b>9 000 €</b><small>HT, rien en retard</small></div><div>Payé en<b>26 jours</b><small>délai habituel</small></div></div><div class="fp-et"><div class="fp-b"><b>Un souci</b><span><strong>12 000 € <small>HT</small></strong><u style="background:var(--red)">!</u></span></div><div class="fp-b"><b>Tu attends le paiement</b><span><strong>9 000 € <small>HT</small></strong><u style="background:var(--amber)">…</u></span></div><div class="fp-b on"><b>C’est réglé</b><span><strong>60 480 € <small>HT</small></strong><u style="background:var(--green)">✓</u></span></div><div class="fp-b"><b>Annulées</b><span><strong>1 500 € <small>HT</small></strong><u style="background:var(--muted)">×</u></span></div></div><div class="fp-li"><p>10 factures payées en 2026, la dernière payée en tête</p><div class="fp-l fp-r fp-c"><span></span><span>Facture</span><span>Payée</span><span>Émise</span><span>Attendue</span><span class="d">Montant HT</span><span></span></div><div class="fp-l fp-r"><span><b>oct.</b><small>2026</small></span><span><b>Mission conseil</b><small>Agence Démo Conseil</small><small>n° 2026-010</small></span><span>28 nov.</span><span>31 oct.</span><span>30 nov.</span><span class="d"><b>6 720 €</b></span><i>⌄</i></div><div class="fp-l fp-r"><span><b>déc.</b><small>2025</small></span><span><b>Mission conseil</b><small>Agence Démo Conseil</small><small>n° 2025-012</small></span><span>30 janv.</span><span>31 déc. 2025</span><span>30 janv.</span><span class="d"><b>4 320 €</b></span><i>⌄</i></div><div class="fp-tl"><p class="g">et 8 autres</p></div></div></div></div>
+<div class="fp-bureau"><p class="fp-cap">Une année passée, 2025 : l’encaissé change, ce que tu attends aujourd’hui reste</p><div class="fp-carte"><div class="fp-h"><b>Factures</b><em>‹ 2025 ›</em></div><div class="fp-ind" style="padding:12px 0 0"><div>Encaissé en 2025<b>38 400 €</b><small>HT, 8 factures</small></div><div>À encaisser<b>9 000 €</b><small>HT, aujourd’hui</small></div><div>Payé en<b>28 jours</b><small>délai habituel</small></div></div></div>
+<p class="fp-cap" style="margin-top:12px">Une facture payée sans date d’émission : FREEL la demande, au lieu de la ranger en brouillon</p><div class="fp-carte"><div class="fp-tete" style="border:0;padding:0"><span><b>Un souci</b><small style="color:var(--text);font-size:14px">1 facture payée, sans date d’émission</small></span><strong>1 200 €</strong><span class="fp-btn" style="flex:none;color:var(--text)">Ajouter la date</span></div></div></div></div>
+</div>
+</body>
+</html>

@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { type RecetteSuivie, montantsDeLaFacture } from '../../domain/calculs/facturier';
 import { type EcartAvecLePlanning, cleDuNom } from '../../domain/calculs/lignesFacturation';
 import { emiseParFreel } from '../../domain/calculs/emission';
-import { horsTaxesDe } from '../../domain/calculs/partiesDesFactures';
+import { horsTaxesDe, sansEmission } from '../../domain/calculs/partiesDesFactures';
 import { partsDe } from '../../domain/calculs/tvaEnDedans';
 import type { TvaNonDue } from '../../domain/calculs/tvaNonDue';
 import { joursEntre } from '../../domain/dates';
@@ -27,6 +27,8 @@ export interface GestesDeFacture {
   readonly envoyer: () => void;
   readonly justifier: () => void;
   readonly payerLaTva: () => void;
+  /** Donner la date d'émission d'une facture payée qui n'en a pas. */
+  readonly dater: () => void;
   readonly defaireLaTva: () => void;
   readonly revenirSurLaTva: () => void;
   readonly revoir?: (() => void) | undefined;
@@ -74,6 +76,7 @@ interface EtatDit { readonly ton: Ton; readonly texte: ReactNode; readonly parto
 
 function etatDe(x: FactureDeLEcran, annee: string, liee: string | null): EtatDit {
   const { recette: r, statut, echeanceLe, joursDeRetard } = x.facture;
+  if (sansEmission(r)) return { ton: 'souci', texte: 'payée, sans date d’émission', partout: true };
   if (statut === 'brouillon') return { ton: 'neutre', texte: 'pas encore émise', partout: false };
   if (statut === 'annulation') return { ton: 'neutre', texte: `avoir de la facture ${liee ?? 'annulée'}`, partout: true };
   if (statut === 'annulee') return { ton: 'neutre', texte: `annulée par ${liee === null ? 'un avoir' : `l’avoir ${liee}`}`, partout: true };
@@ -151,9 +154,15 @@ export function RangeeFacture(
   const annee = x.mois?.slice(0, 4) ?? dateDuJour().slice(0, 4);
   const etat = etatDe(x, annee, liee);
   const numero = r.numero || 'sans numéro';
-  const brouillon = statut === 'brouillon';
+  const brouillon = x.partie === 'brouillon';
   const enAttente = statut === 'emise' || statut === 'envoyee';
   const aPayer = enAttente || statut === 'en_retard';
+
+  const payee = (
+    <Champ libelle={statut === 'annulation' ? 'Remboursée le' : 'Payée le'} vide={r.encaisseeLe === null && !aPayer}>
+      {r.encaisseeLe !== null ? jourCourt(r.encaisseeLe, annee) : aPayer ? 'pas encore' : '—'}
+    </Champ>
+  );
 
   return (
     <li className={styles.rangee} data-ouverte={ouverte ? '' : undefined}>
@@ -179,14 +188,13 @@ export function RangeeFacture(
         <span className={`${styles.etat} ${styles[etat.ton]} ${etat.partout ? '' : styles.telephone}`}>{etat.texte}</span>
       </div>
 
+      {x.partie === 'regle' && payee}
       <Champ libelle="Émise le" vide={r.emiseLe === null}>{jourCourt(r.emiseLe, annee)}</Champ>
       <Champ libelle="Attendue le" vide={brouillon || echeanceLe === null}>
         {brouillon ? '—' : jourCourt(echeanceLe, annee)}
         {enAttente && <span className={`${styles.sous} ${styles.bureau}`}>{dansCombien(echeanceLe)}</span>}
       </Champ>
-      <Champ libelle={statut === 'annulation' ? 'Remboursée le' : 'Payée le'} vide={r.encaisseeLe === null && !aPayer}>
-        {r.encaisseeLe !== null ? jourCourt(r.encaisseeLe, annee) : aPayer ? 'pas encore' : '—'}
-      </Champ>
+      {x.partie !== 'regle' && payee}
 
       <div className={styles.montants}>
         <span className={styles.montant}><Montant>{eur(horsTaxesDe(r))}</Montant><span className={styles.horsEcran}> hors taxes</span></span>
@@ -252,7 +260,8 @@ function GestePrincipal(
   { x, gestes: g, classe }: { readonly x: FactureDeLEcran; readonly gestes: GestesDeFacture; readonly classe: string | undefined }
 ) {
   const { statut } = x.facture;
-  const [libelle, faire] = statut === 'brouillon' ? ['Reprendre le brouillon', g.reprendre] as const
+  const [libelle, faire] = sansEmission(x.facture.recette) ? ['Ajouter la date', g.dater] as const
+    : statut === 'brouillon' ? ['Reprendre le brouillon', g.reprendre] as const
     // « Émise » n'est pas partie : la marquer envoyée précède le paiement.
     : statut === 'emise' ? ['Marquer envoyée', g.envoyer] as const
       : statut === 'envoyee' ? ['Noter le paiement', g.encaisser] as const
@@ -357,7 +366,7 @@ function AutresGestes({ x, gestes: g }: { readonly x: FactureDeLEcran; readonly 
           onConfirmer={g.annuler}
         />
       )}
-      {statut === 'brouillon' && (
+      {x.partie === 'brouillon' && (
         <ConfirmationSurPlace
           libelle="Supprimer le brouillon"
           precision={designation}

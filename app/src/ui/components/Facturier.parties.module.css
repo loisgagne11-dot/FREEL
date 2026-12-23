@@ -174,7 +174,10 @@
 /* ── L'en-tête des factures émises, et le filtre ─────────────────────────── */
 
 .entete { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; min-height: 44px; }
-.entete h2 { white-space: nowrap; margin-right: auto; }
+/* L'aide suit le titre : près de « Encaissé en 2026 », elle le coupait en deux à
+   390 px, et son montant ne s'alignait plus sur les deux autres. */
+.entete h2 { white-space: nowrap; }
+.entete h2 + * + * { margin-left: auto; }
 .commandes { display: flex; align-items: center; gap: 8px; }
 .listes,
 .nouvelle { display: none; }
@@ -262,17 +265,20 @@
 
 .indicateurs {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* « Encaissé en 2026 » tient sur une ligne : coupé, il décalait son montant
+     sous les deux autres. */
+  grid-template-columns: auto minmax(0, 1.2fr) minmax(0, 1fr);
   gap: 10px;
   margin: 0 0 16px;
 }
 
-.indicateurs dt { display: flex; align-items: center; gap: 4px; min-height: 22px; font-size: 13px; color: var(--muted); }
+.indicateurs dt { display: flex; align-items: center; gap: 4px; min-height: 22px; font-size: 13px; color: var(--text); }
 .indicateurs dd { margin: 2px 0 0; font-size: 18px; font-weight: 650; letter-spacing: -0.02em; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.indicateurs .note { font-size: 12px; font-weight: 400; letter-spacing: 0; color: var(--muted-2); white-space: normal; line-height: 1.4; }
+.indicateurs .note { font-size: 12.5px; font-weight: 400; letter-spacing: 0; color: var(--text); white-space: normal; line-height: 1.4; }
 
 /* ── Les parties : `UnEtatALaFois` les range, ici ce qu'elles recouvrent ── */
 
+.sousPartie { color: var(--text); font-size: 14px; }
 .sousPartie > span { display: block; }
 
 .chevron { flex: none; color: var(--muted); transition: transform 0.15s; }
@@ -302,11 +308,11 @@
 .mois { grid-column: 1; grid-row: 1; font-size: 16px; font-weight: 650; letter-spacing: -0.02em; color: var(--text); }
 .mois::first-letter,
 .mois > span:first-letter { text-transform: uppercase; }
-.annee { font-weight: 400; color: var(--muted); }
+.annee { font-weight: 400; }
 .montant { grid-column: 2; grid-row: 1; font-size: 16px; font-weight: 650; letter-spacing: -0.02em; color: var(--text); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
-.nom { grid-column: 1 / -1; grid-row: 2; font-size: 13.5px; line-height: 1.45; color: var(--muted); overflow-wrap: anywhere; }
+.nom { grid-column: 1 / -1; grid-row: 2; font-size: 14.5px; line-height: 1.45; color: var(--text); overflow-wrap: anywhere; }
 .nom b { font-weight: inherit; }
-.etat { grid-column: 1; grid-row: 3; font-size: 13.5px; font-weight: 600; line-height: 1.45; }
+.etat { grid-column: 1; grid-row: 3; font-size: 14px; font-weight: 600; line-height: 1.45; }
 
 .plus {
   grid-column: 2;
@@ -358,18 +364,6 @@
 .rangee[data-ouverte] .geste { order: 4; grid-column: 1 / -1; display: flex; margin-top: 6px; font-size: 14.5px; }
 .gestes { order: 5; grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; }
 
-.ailleurs {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px 16px;
-  margin: 0;
-  padding-top: 8px;
-  border-top: 1px solid var(--line);
-  font-size: 13px;
-  color: var(--muted);
-}
-
 /* ── Au bureau : des colonnes ────────────────────────────────────────────── */
 
 @media (min-width: 761px) {
@@ -394,7 +388,7 @@
   .aFacturer[data-seul] .duGestes { grid-column: 3; grid-row: 1 / 3; }
 
   .entete { gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
-  .entete h2 { margin-right: 0; }
+  .entete h2 + * + * { margin-left: 0; }
   .commandes { margin-left: auto; flex-wrap: wrap; }
   .boutonFiltre,
   .panneauFiltre,
@@ -417,9 +411,10 @@
     cursor: pointer;
   }
 
+  .indicateurs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .indicateurs dt { font-size: 13.5px; }
   .indicateurs dd { font-size: 23px; }
-  .indicateurs .note { font-size: 12.5px; }
+  .indicateurs .note { font-size: 13.5px; }
 
   .colonnes,
   .rangee {
@@ -427,7 +422,7 @@
     gap: 0 12px;
   }
 
-  .colonnes { display: grid; padding-bottom: 9px; font-size: 12.5px; color: var(--muted-2); }
+  .colonnes { display: grid; padding-bottom: 9px; font-size: 13.5px; font-weight: 600; color: var(--text); }
   .colonnes > :last-child { text-align: right; }
 
   .rangee { padding: 13px 0; }
@@ -443,17 +438,17 @@
   .mois { font-size: 16.5px; line-height: 1.2; }
   .mois::first-letter,
   .mois > span:first-letter { text-transform: none; }
-  .annee { display: block; font-size: 12.5px; }
+  .annee { display: block; font-size: 13.5px; }
   .nom b { display: block; font-size: 14px; font-weight: 600; color: var(--text); }
   .virgule { display: none; }
-  .client { font-size: 12.5px; }
+  .client { font-size: 13.5px; }
   .montant { font-size: 15.5px; }
 
   .champ,
   .rangee[data-ouverte] .champ { display: block; grid-column: auto; padding: 0; border: 0; font-size: 13.5px; }
   .rangee[data-ouverte] .champ[data-vide] { display: block; }
   .champ .valeur { font-weight: 400; text-align: left; }
-  .sous { display: block; font-size: 12.5px; color: var(--muted-2); }
+  .sous { display: block; font-size: 13.5px; color: var(--text); }
   .sous.bureau { display: block; }
 
   /* Le libellé est déjà dans l'en-tête de colonne : à l'œil seulement. */
@@ -464,9 +459,9 @@
   .rangee .numero,
   .rangee[data-ouverte] .numero,
   .rangee .ttc,
-  .rangee[data-ouverte] .ttc { font-size: 12.5px; }
+  .rangee[data-ouverte] .ttc { font-size: 13.5px; }
   .numero .valeur,
-  .ttc .valeur { color: var(--muted); }
+  .ttc .valeur { color: var(--text); }
 
   .rangee .ttc,
   .rangee .numero,

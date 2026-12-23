@@ -1571,3 +1571,13 @@ Fonctions nouvelles, absentes de l'ancienne version : comparer un avis d'impôt,
 | Trouver son entreprise par son SIRET | 🟢 nouveau | Étape 1, avec un compte |
 | Reprendre une année commencée : totaux par mois, solde, périodes déclarées | 🟢 nouveau | Étape 4 |
 | Commencer sans compte, restaurer, voir la démonstration | 🟢 conservés | Accueil |
+
+## 24/12 — Lot 123, Factures à l'encaissement
+
+| Fonction | État | Où |
+|---|---|---|
+| Filtres, délai de paiement, TVA à vérifier, brouillons, annulées, relance, avoir | 🟢 conservés | Factures |
+| Retrouver une impayée d'une autre année | 🟢 plus direct | Toujours dans la liste, sans passer par « Tout voir » |
+| Dater une facture payée qui n'a pas de date d'émission | 🟢 nouveau | Factures, « Un souci », « Ajouter la date » |
+| Supprimer une facture payée rangée par erreur en brouillon | 🚫 refusé | Son argent est au livre des recettes |
+| Total facturé par année d'émission | 🚫 décidé (décision 74) | Reste par client, dans Clients |

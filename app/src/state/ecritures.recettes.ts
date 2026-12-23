@@ -308,6 +308,9 @@ export function supprimerBrouillon(id: string): string | null {
     return 'Cette facture a été émise : son numéro est sorti, et la supprimer '
       + 'laisserait un trou dans la numérotation. Annule-la par un avoir.';
   }
+  /* Payée, elle est au livre des recettes, qui se tient en ajout seul : une
+     reprise sans date d'émission perdait son encaissement avec elle. */
+  if (recette.encaisseeLe !== null) return 'Cette facture est payée : elle est au livre des recettes. Ajoute sa date d’émission.';
   ecrireFaits(avecRecettes(actuel, actuel.recettes.filter((r) => r.id !== id)));
   return null;
 }

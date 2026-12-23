@@ -83,7 +83,7 @@ const aFacturer = () => screen.queryAllByRole('button', { name: /^Émise : / }).
 
 /** La rangée de la facture d'un numéro, dans la liste, détail ouvert. */
 const rangee = async (numero: string): Promise<HTMLElement> => {
-  await screen.findByRole('heading', { name: 'Factures émises' });
+  await screen.findByRole('heading', { name: 'Factures' });
   ouvrirLesDetails();
   return (await screen.findByRole('button', { name: `Masquer le détail de la facture ${numero}` })).closest('li') as HTMLElement;
 };
@@ -177,7 +177,7 @@ describe('avec un autre logiciel, la liste est celle des lignes', () => {
     expect(within(juillet).getByRole('button', { name: 'Corriger la facture' })).toBeTruthy();
     // Elle entre au reste à rentrer comme une facture de FREEL : c'est tout
     // l'intérêt de l'enregistrer.
-    expect(texteDeLEtat('Tu attends le paiement')).toMatch(/11 000 € HT 1 facture, rien en retard/);
+    expect(texteDeLEtat('Tu attends le paiement')).toMatch(/11 000 € HT 1 facture, attendue le 12 sept/);
     await tousLesMois();
     expect(aFacturer()).toHaveLength(6);
   });
