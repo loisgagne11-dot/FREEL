@@ -171,6 +171,20 @@ describe('ce qu’on se verse, et l’autre compte', () => {
     expect(lire(avecImpot)[0]?.doute).toBe('part_impot');
   });
 
+  /* Au premier import rien n'est classé, et c'est là que la part d'impôt se
+     cherche : elle n'apparaissait qu'au deuxième relevé. */
+  it('au premier relevé, les virements encore en attente disent déjà l’habitude', () => {
+    const b = base();
+    const f = {
+      ...b, entreprise: { ...b.entreprise, prenom: 'Camille', nom: 'Demo' },
+      echeances: [{ id: 'acompte', nature: 'impot' as const, montant: euros(150), echeanceLe: dateISO('2026-12-15'), payeeLe: null, montantPaye: null, exercice: 2026 }],
+      mouvementsBancaires: [ligne('2026-10-09', 'VIR CAMILLE DEMO', -3000), ligne('2026-11-09', 'VIR CAMILLE DEMO', -3000), ligne('2026-12-09', 'VIR CAMILLE DEMO', -3150)]
+    };
+    const lues = lire(f);
+    expect(lues.map((x) => x.doute)).toEqual([null, null, 'part_impot']);
+    expect(lues[2]?.partage).toMatchObject({ pourToi: 3000, impot: 150 });
+  });
+
   it('des frais de banque comptent dans le solde, sans dépense', () => {
     poser({ ...base(), mouvementsBancaires: [ligne('2026-12-08', 'FRAIS TENUE DE COMPTE', -6.5)] });
     const avant = faits().depenses.length;
