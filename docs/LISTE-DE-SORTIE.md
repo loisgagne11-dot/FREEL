@@ -391,6 +391,17 @@ composant quand on y répond : un test la reprend par son libellé.
 | Sauvegarde du schéma 41 ouverte au 44 : aucun fait changé. Un appareil resté au 41 devant un compte au 44 n'envoie rien, garde sa saisie et demande de recharger | ✅ constaté en navigateur |
 | « Pas encore versé de novembre » : 421 € au Pilote, 422 € à soustraire à l'Analyse. Arrondi voulu (lot 82) : chaque part du Pilote est à l'euro pour que la soustraction tombe juste | gardé |
 
+### Lot 105 — L'import du relevé, au téléphone (demande du propriétaire, 23/12)
+
+Mot pour mot : « trop compliqué pour le trouvé le bouton importé », puis « il ne marche pas sur telephone, au clic il ne se passe rien ».
+
+| Constat | État |
+|---|---|
+| **Le toucher sans effet** : au milieu de « Tout le relevé », « Importer » ouvrait le formulaire en tête de la liste, hors de l'écran. On y remonte ; un formulaire déjà ouvert plus haut revient à l'écran au lieu de se fermer | ✅ reproduit à 390 px, testé, tenu par `verifier:fonctions` |
+| **Le bouton introuvable** : « Importer un relevé » en tête de « Sur ton compte », relevé déjà importé ou non, sans défiler ; et « Relevé bancaire » dans « + Nouveau », depuis toutes les pages | ✅ testé |
+| Reprendre le même fichier après un refus ne faisait rien | ✅ testé |
+| Un export que le téléphone range en « tableur » ou « fichier quelconque » pouvait être grisé dans le choix du fichier : ces types sont acceptés, la lecture refuse toujours ce qui n'est pas un relevé | ◐ à constater sur un vrai téléphone |
+
 ### Lot 100 — Les fonctions clés et l'accord des montants (demande du propriétaire, 22/12)
 
 Mot pour mot : « je tiens a ce que les fonctions les plus important [...] n'aies pas été perdues », puis « qu'il n'y ait pas deux calculs differents qui font la meme chose avec le meme phrasé ».

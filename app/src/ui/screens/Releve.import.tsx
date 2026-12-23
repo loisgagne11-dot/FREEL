@@ -137,8 +137,16 @@ export function ImportDuReleve() {
         <input
           id={`${idChamp}-fichier`}
           type="file"
-          accept=".csv,.ofx,.qfx,text/csv,text/plain,application/x-ofx"
+          /* Un téléphone range un export de banque sous le type que lui a donné
+             l'application qui l'a enregistré — tableur, ou « fichier
+             quelconque » pour un OFX. Hors de cette liste, il est grisé, et le
+             toucher ne fait rien. La lecture, elle, refuse ce qui n'est pas un
+             relevé, et dit pourquoi. */
+          accept=".csv,.ofx,.qfx,text/csv,text/plain,text/comma-separated-values,application/csv,application/vnd.ms-excel,application/x-ofx,application/octet-stream"
           disabled={enCours}
+          /* Reprendre le même fichier après un refus (un nom de compte à
+             corriger) ne déclenchait aucun « change » : rien ne se passait. */
+          onClick={(e) => { e.currentTarget.value = ''; }}
           onChange={(e) => {
             const fichier = e.target.files?.[0];
             if (fichier) void importer(fichier);

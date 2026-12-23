@@ -2397,6 +2397,13 @@ Des mots, pas de dessin : Synthèse › Ton activité dit « À toi sur ton comp
 « Provisionné » et « Seuil de CA » ; la tuile « Carnet de commandes » de
 Missions porte ses jours et ses euros, mission sans date de fin comprise.
 
+## 23/12 — Lot 105, l'import du relevé au téléphone
+
+« Importer un relevé » sur la rangée du titre de « Sur ton compte », à droite,
+à la place prévue pour un lien de carte. Écart avec la planche
+`tresorerie-ton-compte.html`, qui ne le montrait qu'au bureau. Le bureau ne
+change pas. À 320 px, il passe sous le titre.
+
 ## 22/12 — Lot 100, l'accord des montants
 
 | Écran | Ce qui change à l'écran | Maquette |

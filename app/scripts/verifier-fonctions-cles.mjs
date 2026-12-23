@@ -205,6 +205,32 @@ try {
   await Promise.all([ouvrir(bureau, base, 'tresorerie'), ouvrir(telephone, base, 'tresorerie')]);
   await bureau.waitForTimeout(2500);
 
+  console.log('\n📱 L’import, au téléphone');
+  /* Le propriétaire le cherchait sans le trouver, et le toucher n'avait aucun
+     effet (23/12) : le formulaire s'ouvrait au-dessus de ce que l'écran montrait.
+     Un test sans mise en page ne voit ni l'un ni l'autre. */
+  const hauteur = telephone.viewportSize().height;
+  const enVue = async (cible) => {
+    const b = await cible.boundingBox({ timeout: 5000 }).catch(() => null);
+    return b !== null && b.y >= 0 && b.y + b.height <= hauteur;
+  };
+  const enTete = telephone.getByRole('button', { name: 'Importer un relevé' });
+  constate(await enVue(enTete), 'le bouton se voit sans défiler, un relevé déjà importé');
+  const champFichier = telephone.locator('[role="dialog"] input[type="file"]');
+  if (await toucher(enTete, 'ouvrir l’import')) {
+    await champFichier.waitFor({ timeout: 5000 }).catch(() => {});
+    constate(await enVue(champFichier), 'il ouvre le choix du fichier');
+    await telephone.keyboard.press('Escape');
+  }
+  if (await toucher(telephone.getByRole('button', { name: /^C’est rapproché/ }), 'déplier ce qui est rapproché')
+    && await toucher(telephone.getByRole('button', { name: /Tout le relevé/ }), 'ouvrir tout le relevé')) {
+    const dernier = telephone.locator('[role="dialog"]').getByRole('button', { name: 'Noter un mouvement à la main' });
+    await dernier.scrollIntoViewIfNeeded({ timeout: 5000 });
+    await toucher(telephone.getByRole('button', { name: 'Importer', exact: true }), 'importer depuis le bas de la liste');
+    await telephone.waitForTimeout(300);
+    constate(await enVue(champFichier), 'depuis le bas de la liste, le choix du fichier vient à l’écran');
+  }
+
   console.log('\n🏦 L’export du compte bancaire');
   const avant = await compteLu(bureau, base);
   // Vu AVANT de payer : une alerte qu'on ne saurait plus reconnaître « disparaîtrait » toujours.

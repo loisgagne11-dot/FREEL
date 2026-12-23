@@ -2058,6 +2058,10 @@ revenu retenu et la mensualité.
 `src/integration/accord-des-ecrans.test.ts` compare ces montants, et « à toi »,
 provisionné, encaissé, projeté, à encaisser, d'une page à l'autre à sept dates.
 
+## Lot 105 — L'import du relevé, au téléphone (23/12)
+
+Aucun nombre ajouté, retiré ou déplacé : un bouton de plus sur la rangée du titre.
+
 ## Lot 100 — L'accord des montants entre écrans (22/12)
 
 | Nombre lu | Avant | Après | Source unique |

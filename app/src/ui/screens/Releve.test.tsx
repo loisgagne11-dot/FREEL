@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { dateISO, euros, ratio } from '../../domain/types';
@@ -55,6 +55,48 @@ async function autreChose(u: ReturnType<typeof userEvent.setup>, libelle: string
   await u.click(within(ligneDe(libelle)).getByRole('button', { name: 'Autre chose' }));
   return ligneDe(libelle);
 }
+
+describe('« Importer », au milieu de la liste', () => {
+  /** Ce que le défilement fait dans un navigateur : le formulaire au-dessus du corps visible, ou dedans. */
+  function defiler(horsDeVue: boolean): void {
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      const haut = this.className.includes('corps') ? 60 : horsDeVue ? -500 : 60;
+      return { top: haut, bottom: haut + 100 } as DOMRect;
+    });
+  }
+  const champ = (): HTMLElement | null => screen.queryByLabelText(/Fichier du relevé/i);
+
+  it('amène le formulaire à l’écran, qu’il soit fermé ou déjà ouvert plus haut', async () => {
+    const amener = vi.fn();
+    Element.prototype.scrollIntoView = amener;
+    try {
+      render(<Releve entree="tout" />);
+      const bouton = screen.getByRole('button', { name: 'Importer' });
+      defiler(true);
+      await userEvent.click(bouton);
+      expect(champ()).not.toBeNull();
+      expect(amener).toHaveBeenCalledTimes(1);
+      await userEvent.click(bouton);
+      expect(champ()).not.toBeNull();
+      expect(amener).toHaveBeenCalledTimes(2);
+      // En vue, il se replie : c'est le seul moyen de rendre la place à la liste.
+      defiler(false);
+      await userEvent.click(bouton);
+      expect(champ()).toBeNull();
+    } finally {
+      vi.restoreAllMocks();
+      Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
+    }
+  });
+
+  it('le même fichier se reprend après un refus', async () => {
+    render(<Releve />);
+    const input = champ() as HTMLInputElement;
+    const vide = vi.spyOn(input, 'value', 'set');
+    await userEvent.click(input);
+    expect(vide).toHaveBeenCalledWith('');
+  });
+});
 
 describe('import', () => {
   it('enregistre les opérations du fichier', async () => {

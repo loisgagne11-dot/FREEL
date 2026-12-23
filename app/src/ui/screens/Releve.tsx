@@ -1,4 +1,4 @@
-import { Suspense, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useFaits } from '../../state/store';
 import {
   type FiltreCompte, SANS_COMPTE, TOUS_LES_COMPTES, aDesLignesSansCompte, filtreEffectif
@@ -50,6 +50,21 @@ export function Releve({ entree = 'import', onFermer = RIEN }: { readonly entree
   const faits = useFaits((e) => e.faits);
   const [importe, setImporte] = useState(entree === 'import');
   const [ajout, setAjout] = useState(false);
+  /* Le formulaire s'ouvre en tête du corps, et le bouton reste en vue quand la
+     liste défile : au milieu des mouvements, le toucher ouvrait un formulaire
+     hors de l'écran, et rien ne bougeait (propriétaire, 23/12). On y remonte ;
+     et s'il est déjà ouvert plus haut, on y remonte au lieu de le refermer. */
+  const place = useRef<HTMLDivElement>(null);
+  const [demande, setDemande] = useState(0);
+  useEffect(() => { if (demande > 0) place.current?.scrollIntoView?.({ block: 'start' }); }, [demande]);
+  const demanderLImport = (): void => {
+    const corps = place.current?.parentElement?.parentElement;
+    const horsDeVue = place.current != null && corps != null
+      && place.current.getBoundingClientRect().bottom < corps.getBoundingClientRect().top;
+    if (importe && !horsDeVue) { setImporte(false); return; }
+    setImporte(true);
+    setDemande((n) => n + 1);
+  };
   const [filtreChoisi, setFiltreCompte] = useState<FiltreCompte>(TOUS_LES_COMPTES);
   const filtre = filtreEffectif(filtreChoisi, faits.comptes);
   const etat = useMemo(() => etatAchats(faits, new Date(), undefined, filtre), [faits, filtre]);
@@ -65,10 +80,10 @@ export function Releve({ entree = 'import', onFermer = RIEN }: { readonly entree
   const an = anChoisi ?? (dernier === null ? courante : Math.min(courante, Number(dernier.slice(0, 4))));
   return (
     <Sheet ouvert titre="Ton relevé" variante="atelier" onFermer={onFermer} action={(
-      <button type="button" className={styles.importer} aria-expanded={importe} onClick={() => setImporte(!importe)}>Importer</button>
+      <button type="button" className={styles.importer} aria-expanded={importe} onClick={demanderLImport}>Importer</button>
     )}>
       <div className={styles.fenetre}>
-        {importe && <ImportDuReleve />}
+        <div ref={place}>{importe && <ImportDuReleve />}</div>
 
         {/* Une ligne, et non quatre cartes de chiffres : « rapprochées », « classées
             seules » et « à toi de dire » se lisent sur les groupes qu'ils comptent. */}
