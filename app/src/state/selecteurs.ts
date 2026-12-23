@@ -10,6 +10,7 @@
  * testent sans React et sans magasin.
  */
 
+import { estRattachee } from '../domain/calculs/banque.regroupements';
 import { partsDuVirement } from '../domain/calculs/banque.virement';
 import {
   type DateISO, type Euros, type Mois,
@@ -454,7 +455,7 @@ export function impotRegleDepuisLePerso(faits: Faits, annee: number): boolean {
 
 /** Une ligne du relevé est-elle rapprochée à cette écriture ? */
 export const estAuReleve = (faits: Faits, id: string): boolean =>
-  faits.mouvementsBancaires.some((m) => m.rapprocheAvec === id);
+  estRattachee(faits, id);
 
 /**
  * Les échéances qui sortent du compte PROFESSIONNEL : toutes, sauf l'impôt

@@ -15,6 +15,7 @@ import { Info } from '../components/Info';
 import { Montant } from '../components/Montant';
 import { Sheet } from '../components/Sheet';
 import { dateCourte, eurExact } from '../format';
+import { vueDesQuestions } from '../questionsDuReleve';
 import { leJour } from './Pilote.pieces';
 import { ComptesDuReleve } from './Releve.comptes';
 import { ImportDuReleve } from './Releve.import';
@@ -92,20 +93,18 @@ export function Releve({ entree = 'import', onFermer = RIEN }: { readonly entree
             {dernier === null ? 'Aucun relevé importé' : `${total} mouvement${total > 1 ? 's' : ''}, au ${leJour(dernier, aujourdhui)}`}
             <Info libelle="Ce qui se classe seul, et ce que FREEL demande">
               À l’import, FREEL compare chaque ligne à ce qu’il attend&nbsp;: tes
-              échéances, tes encaissements, tes règles. Elle se classe seule
-              avec deux signes à la fois — le montant au centime, et la date de
-              l’échéance ou une règle que tu as posée —, et s’annule d’un geste.
-              Un seul signe ne fait pas une certitude&nbsp;: FREEL te demande. Ta
-              réponse devient une règle quand le même libellé revient au même
-              montant&nbsp;; tes règles se relisent et s’effacent dans Réglages,
+              échéances, tes factures, tes achats déjà notés, tes dépenses qui
+              reviennent. Elle se range seule avec deux signes à la fois — le
+              montant au centime, et la date ou un nom déjà reconnu —, et
+              s’annule d’un geste. Un seul signe ne fait pas une
+              certitude&nbsp;: FREEL te demande. Quand plusieurs lignes, à
+              elles toutes, tombent sur ce que tu attends — deux virements pour
+              trois prélèvements —, il te le propose, jamais il ne le décide.
+              {' '}« Des frais de banque, un remboursement »&nbsp;: l’argent a
+              bien bougé, la ligne compte dans ton solde. « Rien à voir avec mon
+              activité »&nbsp;: elle ne compte nulle part. Tout se reprend. Tes
+              règles et tes dépenses qui reviennent se relisent dans Réglages,
               Trésorerie & versements.
-              {' '}Une opération qu’aucune écriture ne porte se classe de
-              deux façons. « Sans contrepartie »&nbsp;: l’argent a bien
-              bougé — des frais bancaires, un remboursement — et elle
-              compte dans ton solde calculé. « Ignorer »&nbsp;: elle ne
-              regarde pas ton activité — un virement vers un autre de tes
-              comptes, une opération annulée — et elle ne compte nulle
-              part. Les deux se reprennent.
             </Info>
           </p>
           <div>
@@ -128,7 +127,7 @@ export function Releve({ entree = 'import', onFermer = RIEN }: { readonly entree
           </p>
         )}
 
-        <LignesDuReleve faits={faits} etat={etat} an={an} toutes={filtre === TOUS_LES_COMPTES} depart={entree === 'tout' ? 'reglees' : undefined} />
+        <LignesDuReleve faits={faits} etat={etat} an={an} toutes={filtre === TOUS_LES_COMPTES} depart={entree === 'tout' ? 'reglees' : entree === 'attendus' ? 'attendus' : undefined} />
         <ComptesDuReleve faits={faits} />
         <button type="button" className={`${styles.aussi} ${styles.noter}`} aria-haspopup="dialog" onClick={() => setAjout(true)}>Noter un mouvement à la main</button>
         {ajout && <Suspense fallback={null}><MouvementsDuCompte ouvert onFermer={() => setAjout(false)} /></Suspense>}
@@ -145,6 +144,8 @@ export function Releve({ entree = 'import', onFermer = RIEN }: { readonly entree
  */
 function Ecart({ faits }: { readonly faits: Faits }) {
   const e = useMemo(() => ecartAvecLaBanque(faits), [faits]);
+  // Deux lignes d'un même paiement ne posent qu'une question : le compte est celui du bouton.
+  const nombre = useMemo(() => vueDesQuestions(faits).nombre, [faits]);
   if (e === null) return null;
   const attente = faits.mouvementsBancaires.filter(estATraiter);
   const questions = attente.reduce((s, m) => s + m.montant, 0);
@@ -164,8 +165,8 @@ function Ecart({ faits }: { readonly faits: Faits }) {
           <>
             <p><b><Montant>{eurExact(Math.abs(e.ecart))}</Montant> d’écart avec ta banque</b>{detail}</p>
             <p>{explique
-              ? attente.length === 1 ? 'C’est ta question. Réponds, et les deux tombent d’accord.'
-                : `Ce sont tes ${attente.length} questions. Réponds, et les deux tombent d’accord.`
+              ? nombre === 1 ? 'C’est ta question. Réponds, et les deux tombent d’accord.'
+                : `Ce sont tes ${nombre} questions. Réponds, et les deux tombent d’accord.`
               : 'Un mouvement à traiter, ou une saisie absente du relevé.'}</p>
           </>
         )}

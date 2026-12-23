@@ -30,6 +30,7 @@ import { dateDuJour, moisCourant } from './selecteurs';
 import { tauxCotisationsAu } from './selecteurs.activite';
 import { beneficeNetEntre } from './selecteurs.analyse';
 import { type EtatProjection, etatProjection } from './selecteurs.argent';
+import type { OccurrencePrevue } from './selecteurs.depensesPrevues';
 import { remunerationDuMois } from './selecteurs.flux';
 import { etatPilote } from './selecteurs.pilote';
 import { type EncaissementAttendu, finDuMoisISO } from './selecteurs.pipeline';
@@ -309,6 +310,8 @@ export function moisPrevus(b: BaseDeLaSuite, minimum: number): readonly MoisDuCo
 export interface CompteDuMois {
   readonly sorties: readonly SortieDeCharge[];
   readonly depenses: number;
+  /** La part datée de `depenses` : ce qui revient, à son jour. */
+  readonly recurrentes: readonly OccurrencePrevue[];
   readonly verse: number;
   /** Le premier mois à venir : la balance de ce qui restait du mois courant. */
   readonly reporte: number;
@@ -328,7 +331,7 @@ export function compteDuMois(b: BaseDeLaSuite, minimum: number, mois: Mois): Com
   const reporte = i === 1 ? compteDuMois(b, minimum, b.horizon[0] as Mois)?.balance ?? 0 : 0;
   const balance = entre - sorties.reduce((s, x) => s + x.montant, 0) - m.depenses - verse + reporte;
   const cumul = verseA(b, minimum, i);
-  return { sorties, depenses: m.depenses, verse, reporte, balance, solde: (m.solde ?? 0) + m.verseCumule - cumul, aToi: m.sansVersement - cumul };
+  return { sorties, depenses: m.depenses, recurrentes: b.p.recurrentes[i] ?? [], verse, reporte, balance, solde: (m.solde ?? 0) + m.verseCumule - cumul, aToi: m.sansVersement - cumul };
 }
 
 /** La formation professionnelle se déclare et se paie avec l'URSSAF : une ligne, comme sa provision (`partDe`). */
@@ -346,6 +349,8 @@ export interface FluxDuMois {
   readonly entrees: readonly EncaissementAttendu[];
   readonly sorties: readonly SortieDeCharge[];
   readonly depenses: number;
+  /** La part datée de `depenses` : ce qui revient, à son jour. */
+  readonly recurrentes: readonly OccurrencePrevue[];
   readonly verse: number;
   /** Dans `verse`, ce qui revient encore au mois en cours. */
   readonly verseAvant: number;
@@ -372,6 +377,7 @@ export function fluxDuMois(b: BaseDeLaSuite, minimum: number, mois: Mois): FluxD
   const verse = ici.verse + verseAvant;
   return {
     entrees, sorties, depenses, verse, verseAvant,
+    recurrentes: [...(reste?.recurrentes ?? []), ...ici.recurrentes],
     totalEntre: entrees.reduce((s, a) => s + a.montant + a.tva, 0),
     totalSort: sorties.reduce((s, x) => s + x.montant, 0) + depenses + verse
   };
@@ -399,7 +405,8 @@ const jourDans = (m: Mois, jour: number): DateISO => {
  *
  * Un paiement client entre à son échéance ; en retard, à la fin du mois
  * courant — le compter ce soir serait l'optimisme que la page cherche à
- * éviter. Les dépenses, sans date connue, partent le premier du mois : la
+ * éviter. Une dépense qui revient part à son jour ; les autres, sans date
+ * connue, le premier du mois : la
  * réponse du point le plus bas est le jour où l'argent MANQUE le plus, elle
  * se trompe du côté prudent. Une échéance de cotisation, elle, ne bouge pas
  * « à toi » : elle vide une provision.
@@ -409,7 +416,9 @@ export function jourApresJour(b: BaseDeLaSuite, minimum: number): readonly JourD
   const pas: { le: DateISO; delta: number; paiement: boolean }[] = [];
   b.p.projection.mois.forEach((m, i) => {
     const jour = (d: DateISO): DateISO => (d < b.aujourdhui ? b.aujourdhui : d);
-    pas.push({ le: jour(jourDans(m.mois, 1)), delta: -m.depenses, paiement: false });
+    const datees = b.p.recurrentes[i] ?? [];
+    pas.push({ le: jour(jourDans(m.mois, 1)), delta: datees.reduce((s, o) => s + o.montant, 0) - m.depenses, paiement: false });
+    for (const o of datees) pas.push({ le: jour(o.le), delta: -o.montant, paiement: false });
     pas.push({ le: jour(jourDans(m.mois, b.jourDeVersement)), delta: -(i === 0 ? verseA(b, minimum, 0) : minimum), paiement: false });
     for (const a of attendusDuMois(b, m.mois)) {
       const impot = m.encaissements > 0 ? m.impot * (a.montant / m.encaissements) : 0;

@@ -1,6 +1,6 @@
 # Liste de sortie — ce qui reste avant de dire « l'application est finie »
 
-**Date : 15 novembre 2026.** Schéma des faits : v22 en ligne, v23 livré par le lot 35 (PR #338) ; v26 par le lot 34-bis (21/11) ; v27 par le lot 48 (21/11) ; v28 par le lot 49 (21/11) ; v29 par les factures émises dans un autre logiciel (27/11) ; … ; v37 par le lot 71 (14/12 : trace des corrections d'une facture, zone des jours fériés) ; v38 par le lot 73 (19/12 : jour de l'émission électronique) ; … ; v42 par le lot 102 (22/12 : billet de transport et péage distingués) ; v43 par le lot 95 (22/12 : missions d'une facture) ; v45 par le lot 107 (23/12 : TVA dite non due).
+**Date : 15 novembre 2026.** Schéma des faits : v22 en ligne, v23 livré par le lot 35 (PR #338) ; v26 par le lot 34-bis (21/11) ; v27 par le lot 48 (21/11) ; v28 par le lot 49 (21/11) ; v29 par les factures émises dans un autre logiciel (27/11) ; … ; v37 par le lot 71 (14/12 : trace des corrections d'une facture, zone des jours fériés) ; v38 par le lot 73 (19/12 : jour de l'émission électronique) ; … ; v42 par le lot 102 (22/12 : billet de transport et péage distingués) ; v43 par le lot 95 (22/12 : missions d'une facture) ; v45 par le lot 107 (23/12 : TVA dite non due) ; … ; v47 par le lot 111 (23/12 : regroupements du relevé, dépenses qui reviennent).
 
 Cette liste est **la seule** : elle remplace `AVANCEMENT.md` comme état
 d'avancement et les quatre plans (archivés dans `docs/archives/`). Elle existe
@@ -78,6 +78,7 @@ Légende : ✅ fait · ◐ partiel · ⬜ pas fait.
 | 58 | Le Planning et le Compte rendu | ✅ planche `planning.html` validée le 22/12, mot pour mot : « ok pour tout, tu peux tout coder mais jujste avant, fais une vérification qu'il n'y ait pas de perte de fonction ». Ses remarques, toutes dessinées : deux missions la même semaine ou la même journée ; « remet les indicateurs utiles » ; le compte rendu généré depuis le Planning. **On choisit les jours, puis ce qu'on en fait** : remplace le pinceau de la décision 37 | Lot 98 |
 | 59 | « Payée sans TVA » : due ou pas ? | ✅ planche `tva-due-ou-pas.html` validée le 23/12, mot pour mot : « rajoute jutse un "d'ou vient cette date" sur le 1. a coté de la date de passage a la tva pour acceder au .3 sinon tres bien » | Lot 107. |
 | 60 | Client facturé, client final, et à qui va le compte rendu | ✅ planche `clients-et-comptes-rendus.html` validée le 23/12, mot pour mot : « ok tout me va ». Sa demande : « deja il faut qu'on definisse de bon terme » pour l'entité avec qui il signe et qu'il facture, et pour l'entreprise où il travaille ; « il se peut aussi que une de ses entreprises veuille un CRA (mais sans qu'elle n'ait à voir une autre entreprise…) ou ça peut etre l'intermediaire qui me demande un cra avec toutes les entreprises ». Puis, le même jour : « tu peux tout coder et fusionner quand cest bon » | Lot 108 |
+| 63 | Le rapprochement du relevé, à plusieurs, et les dépenses qui reviennent | ✅ planche `rapprochement.html` validée le 23/12. Sa demande : « t'as une liste de dépenses anticipée […] il faut que je puisse en définir. comme ma rc pro et qu'il comprenne que ces depenses sont une depenses reccurentes […] le rapprochement peut se faire partiellement si le montant colle. par exemple j'ai deux virement vers mon compte pro pour 3 prelevements ». Sa réponse, mot pour mot : « faut pouvoir ajouter la facture a posteriori comme justificatif et faut aussi pouvoir le rajouté independament du relevé et que le rapprochement se fasse lorsque j'ajouterai un relevé à jour. partons sur ta proposition et je teste et je te fais un retour ». Lu comme : la planche telle quelle ; un achat noté avant le relevé se range seul à l'import (montant et date), ce que la décision 41 laissait à confirmer ; une combinaison de lignes se propose et ne se classe jamais seule | Lot 111 |
 | 62 | La page Missions, « Tes missions » | ✅ planche `missions.html` validée le 23/12, mot pour mot : « ok bien, t'as bien repris toutes les fonctions que j'avais aussi ? je pouvais mettre des sous périodesà des rythmes differents en previsions et pour une meme mission mettre plusieurs sous missions », puis, ces deux points ajoutés à la planche : « tu peux tout coder et fusionner quand cest bon ». Lu comme : la planche telle quelle, et les périodes libres et les coordonnées du client final, perdues depuis l'ancienne version, rétablies | Lot 110 |
 | 61 | Les listes rangées par état : un état à la fois | ✅ planche `listes-groupees.html`, proposition 2 choisie le 23/12. Sa demande : « ya peu de contraste et tout est un peu confus. c'est pareil pour tous les endroits ou tu applique ce modele genre les factures par exemple ». Puis : « tu peux tout coder et fusionner quand cest bon » | Lot 109. |
 | 35 | Version banque de la Synthèse | ✅ demandée le 19/12 dans la conversation de l'audit de la Synthèse (dossier pour une banque) : « tu peux le faire toi-même ? », « mettre à jour mon appli directement ? ». Lu comme : coder la version banque d'après la maquette de l'audit, en PR à fusionner par le propriétaire (règle 6). Il demande aussi de s'inspirer d'une autre application de budget qu'il utilise : le panneau « Avant de l'envoyer » en reprend la liste « à traiter avant d'envoyer » ; le reste des idées est rangé dans l'audit, à dessiner avant tout code | Lot 72 |
@@ -383,6 +384,25 @@ composant quand on y répond : un test la reprend par son libellé.
 | **Le PDF** : trois pages A4, à l'impersonnel, quel que soit l'onglet ouvert | ✅ testé, relu imprimé |
 | **Aucune fonction perdue** : chaque nombre de l'ancienne page et de la version banque comparé avant de coder (`AUDIT-ANCIENNE-VS-NOUVELLE.md`) | ✅ |
 | **Le projet et le foyer s'enregistrent** (`projetImmobilier`, schéma 44), demandé le 22/12 : « synthese : enregistrer ». Seul ce qui a été changé est écrit : un taux de départ jamais touché suit le barème | ✅ testé, rouverture et fichier fabriqué compris |
+
+### Lot 111 — Le relevé se rapproche à plusieurs, et connaît ce qui revient (décision 63)
+
+| Ligne | État |
+|---|---|
+| **Plusieurs lignes, plusieurs échéances** : deux virements vers l'autre compte pro paient trois prélèvements d'une seule réponse. « À toi » ne bouge pas, le solde et les provisions baissent d'autant ; ce qui reste là-bas se lit sous le solde et paie le prochain | ✅ testé, muté |
+| **Corrigé : ces virements classés « sans contrepartie » et leurs échéances marquées payées** retiraient deux fois la même somme | ✅ testé |
+| Un virement client pour deux factures, un achat payé en deux fois : proposés quand le total tombe au centime | ✅ testé |
+| Une échéance que FREEL **estimait** se reconnaît au relevé ; le montant prélevé fait foi | ✅ testé |
+| **Dépense qui revient** (RC Pro, abonnement) : créée depuis une ligne, depuis « Pas encore passé » ou dans Réglages ; reconnue à l'import, arrêtée, corrigée. La prévision de solde la compte à sa date et plus dans la moyenne | ✅ testé, muté |
+| **Achat noté avant le relevé** : rangé seul à l'import, sa pièce gardée | ✅ testé, muté |
+| **Facture ajoutée après coup** : « Ajouter la facture » sur la ligne rapprochée d'un achat sans pièce | ✅ testé |
+| Trois états : « À toi de dire », « Pas encore passé », « C'est rapproché », au relevé et sur la carte de la Trésorerie | ✅ testé |
+| « Sans contrepartie » et « Ignorer » deviennent « Des frais de banque, un remboursement » et « Rien à voir avec mon activité » ; aucune réponse n'est retirée | ✅ testé |
+| **Corrigé : un trimestre URSSAF payé en décembre entrait au dû de janvier** dans la courbe mois par mois, où « à toi » tombait sous zéro : une déclaration sans date était réputée faite avant même la fin de sa période | ✅ testé, muté |
+| Échap fermait deux fenêtres d'un coup quand l'une en ouvrait une autre | ✅ |
+| Trois ans de relevé : la Trésorerie s'ouvre en 0,4 s au lieu de 1,1, les Achats en 0,2 au lieu de 0,5 (la clé d'un libellé se retient, un format de date ne se construit qu'une fois) | ✅ `verifier:vitesse` |
+
+Hors de ce lot : une facture que le client paie en deux fois (le livre des recettes ne porte qu'une date d'encaissement par facture).
 
 ### Lot 110 — La page Missions refaite (décision 62)
 

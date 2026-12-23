@@ -51,7 +51,7 @@ export const retientCompte = (filtre: FiltreCompte, compte: string | null | unde
  * moyen de les retrouver pour les rattacher.
  */
 export function aDesLignesSansCompte(faits: Faits): boolean {
-  const rapproches = comptesDesRapprochements(faits.mouvementsBancaires);
+  const rapproches = comptesDesRapprochements(faits.mouvementsBancaires, faits.regroupements);
   return faits.mouvementsBancaires.some((m) => (m.compteId ?? null) === null)
     || faits.depenses.some((d) => compteDeDepense(d.id, d.compteId, rapproches) === null);
 }

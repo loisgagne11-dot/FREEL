@@ -132,10 +132,14 @@ describe('le compte, à l’instant', () => {
     const compte = await screen.findByRole('region', { name: 'Sur ton compte' }, LONG);
     const n = questionsDuReleve(useFaits.getState().faits).length;
     expect(n).toBeGreaterThan(0);
-    expect(texte(compte)).toContain(`${n} question`);
+    expect(texte(compte)).toMatch(new RegExp(`À toi de dire ?${n}`, 'u'));
     await userEvent.click(within(compte).getByRole('button', { name: /Assurance RC Pro/u }));
+    // Une seule ligne d'assurance au relevé : rien ne dit son rythme, on le demande.
+    const d = await screen.findByRole('dialog', { name: 'Une dépense qui revient' }, LONG);
+    await userEvent.click(within(d).getByRole('radio', { name: 'Mois' }));
+    await userEvent.click(within(d).getByRole('button', { name: 'Enregistrer' }));
     expect(questionsDuReleve(useFaits.getState().faits)).toHaveLength(n - 1);
-    expect(texte(compte)).toMatch(new RegExp(`${n - 1} question`, 'u'));
+    expect(texte(compte)).toMatch(new RegExp(`À toi de dire ?${n - 1}`, 'u'));
   });
 
   it('au clic sur le solde : la soustraction, jusqu’à ce que tu peux te verser', async () => {

@@ -4,9 +4,10 @@ import { estATraiter } from '../domain/calculs/banque.etat';
 import { rapprocherMouvement } from '../state/ecritures.achats';
 import { importerReleve } from '../state/ecritures.carnet';
 import {
-  annulerClassement, classerEnAssurance, classerLesSures, classerSansEcriture, payerCotisation, retirerRegle
+  annulerClassement, classerLesSures, classerSansEcriture, payerCotisation, retirerRegle
 } from '../state/ecritures.classement';
 import { attacherJustificatif } from '../state/ecritures.achats';
+import { classerEnAssurance, modifierRecurrente } from '../state/ecritures.recurrentes';
 import type { Faits } from '../state/schema';
 import { motifRefusExterieur } from '../state/schema.exterieur';
 import { etatPilote } from '../state/selecteurs.pilote';
@@ -100,9 +101,13 @@ describe('une réponse devient une règle', () => {
     expect(faits().depenses.find((d) => d.id === cree)?.rapprochement).toBe('en_attente');
   });
 
-  it('effacée, elle ne classe plus rien', () => {
-    classerEnAssurance('mv-assurance-11', 'Assurance Demo');
+  it('arrêtée, une dépense qui revient ne range plus rien ; une règle effacée non plus', () => {
+    classerSansEcriture('mv-assurance-11', 'autre');
     retirerRegle(faits().reglesClassement[0]!.id);
+    expect(faits().reglesClassement).toEqual([]);
+    useFaits.setState({ faits: JEU });
+    classerEnAssurance('mv-assurance-11', 'Assurance Demo');
+    modifierRecurrente(faits().depensesRecurrentes[0]!.id, { jusquAu: dateISO('2026-12-31') });
     const [janvier] = importer(['2027-01-04', 'PRLV ASSURANCE DEMO', -42]);
     expect(classerLesSures([janvier!], '2027-01-05')).toBe(0);
   });

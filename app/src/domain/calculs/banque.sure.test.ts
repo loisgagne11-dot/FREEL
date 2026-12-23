@@ -15,7 +15,7 @@ const regle = (cle: string, montant: number): RegleClassement => ({
   suite: { type: 'depense', categorie: 'Assurance RC Pro', libelle: 'RC', fournisseur: 'Demo', tauxTva: ratio(0), provenance: 'france' }
 });
 const surs = (ms: MouvementBancaire[], es: EcritureRapprochable[], rs: RegleClassement[] = [], ids = ms.map((m) => m.id)) =>
-  classementsSurs(new Set(ids), ms, es, rs).map((c) => [c.mouvementId, c.type === 'ecriture' ? c.ecriture.id : c.regle.id]);
+  classementsSurs(new Set(ids), ms, es, rs).map((c) => [c.mouvementId, c.type === 'ecriture' ? c.ecriture.id : c.type === 'regle' ? c.regle.id : c.recurrente.id]);
 
 describe('« sûre » : deux signes à la fois', () => {
   it('le montant au centime et la date de l’échéance classent la ligne', () => {
@@ -40,8 +40,18 @@ describe('« sûre » : deux signes à la fois', () => {
     // La rivale est une ligne d'un import passé : elle compte quand même.
     expect(surs([ligne('a', '2026-11-16', -150), ligne('b', '2026-11-17', -150)], [ech('e', '2026-11-15', 150)], [], ['a'])).toEqual([]);
   });
-  it('une dépense déjà saisie se propose, elle ne se classe pas seule', () => {
-    expect(surs([ligne('a', '2026-11-16', -150)], [ech('d', '2026-11-16', 150, { nature: 'depense', aPayer: false })])).toEqual([]);
+  /* Décision 63 : « que le rapprochement se fasse lorsque j'ajouterai un relevé
+     à jour ». La décision 41 la proposait seulement, et chaque achat noté à la
+     main redemandait un clic à l'import. */
+  it('une dépense déjà notée se rapproche seule, au même montant et à une semaine', () => {
+    const notee = (id: string, date: string, plus: Partial<EcritureRapprochable> = {}) =>
+      ech(id, date, 150, { nature: 'depense', aPayer: false, ...plus });
+    expect(surs([ligne('a', '2026-11-16', -150)], [notee('d', '2026-11-12')])).toEqual([['a', 'd']]);
+    // Deux repas au même prix la même semaine : rien ne dit lequel.
+    expect(surs([ligne('a', '2026-11-16', -150)], [notee('d', '2026-11-12'), notee('e', '2026-11-14')])).toEqual([]);
+    // Payée sur le compte perso : ce débit est autre chose.
+    expect(surs([ligne('a', '2026-11-16', -150)], [notee('d', '2026-11-12', { horsBanque: true })])).toEqual([]);
+    expect(surs([ligne('a', '2026-11-30', -150)], [notee('d', '2026-11-12')])).toEqual([]);
   });
   it('un encaissement déjà au livre se rattache', () => {
     expect(surs([ligne('a', '2026-11-26', 8640)], [ech('r', '2026-11-26', 8640, { nature: 'recette', aPayer: false })])).toEqual([['a', 'r']]);
@@ -59,7 +69,7 @@ describe('une règle posée est un second signe', () => {
   });
   it('s’efface devant une écriture de même montant : la dépense compterait deux fois', () => {
     const saisie = ech('d', '2026-12-02', 42, { nature: 'depense', aPayer: false });
-    expect(surs([assurance('a', -42)], [saisie], [regle('prlv assurance demo', -42)])).toEqual([]);
+    expect(surs([assurance('a', -42)], [saisie], [regle('prlv assurance demo', -42)])).toEqual([['a', 'd']]);
     // Même lointaine : une échéance de septembre encore impayée explique peut-être ce débit.
     expect(surs([assurance('a', -42)], [ech('e', '2026-09-15', 42)], [regle('prlv assurance demo', -42)])).toEqual([]);
   });

@@ -1,106 +1,119 @@
 import { useMemo, useState } from 'react';
 import { ignorerMouvement, marquerSansContrepartie, rapprocherMouvement } from '../../state/ecritures.achats';
 import { annulerClassement } from '../../state/ecritures.classement';
+import { defaireRegroupement } from '../../state/ecritures.regroupements';
 import type { EtatAchats } from '../../state/selecteurs.achats';
-import { lecteurDeLignes } from '../../state/selecteurs.classement';
-import { ecrituresRapprochables } from '../../state/selecteurs.rapprochement';
+import { attendus } from '../../state/selecteurs.attendus';
 import type { Faits } from '../../state/schema';
 import type { EcritureRapprochable, MouvementBancaire } from '../../domain/calculs/banque';
 import { classeeSeule, estATraiter } from '../../domain/calculs/banque.etat';
-import { partsDuVirement } from '../../domain/calculs/banque.virement';
 import { LIBELLE_NATURE_MOUVEMENT, type MouvementDuCompte } from '../../domain/calculs/mouvementsCompte';
 import type { Mois } from '../../domain/types';
 import { libelleDuCompte } from '../../domain/calculs/comptes';
 import { echeanceDite } from '../components/AvertirEcheance';
 import { Montant } from '../components/Montant';
 import { UnEtatALaFois } from '../components/UnEtatALaFois';
-import { PartImpotDite, VirementAvecImpot } from '../components/VirementAvecImpot';
-import { eur, eurExact } from '../format';
-import { Ligne, LigneQuiAttend, Retirer, ecritureDite } from './Releve.question';
+import { VirementAvecImpot } from '../components/VirementAvecImpot';
+import { eurExact } from '../format';
+import { type LigneReglee, lignesReglees } from '../lignesReglees';
+import { vueDesQuestions } from '../questionsDuReleve';
+import { Attendus } from './Releve.attendus';
+import { Ligne, LigneQuiAttend, Retirer } from './Releve.question';
 import { moisSeul } from './Tresorerie.lecture';
 import styles from './Releve.module.css';
 
 const majuscule = (x: string): string => x.charAt(0).toUpperCase() + x.slice(1);
+/** Du plus grand au plus petit, répondue ou non : la ligne ne saute pas sous le doigt. */
+const poids = (l: readonly MouvementBancaire[]): number => l.reduce((s, m) => s + Math.abs(m.montant), 0);
 const n = (x: number, un: string, plusieurs = `${un}s`): string => `${x} ${x > 1 ? plusieurs : un}`;
 
 /**
- * Les lignes du relevé, rangées par ce qu'elles demandent : celles qui
- * t'attendent, de toutes les années — une question d'hier ne se perd pas parce
- * qu'on regarde 2026 —, puis celles qui sont réglées, mois par mois, dans
- * l'année choisie, avec ce que tu as noté à la main.
+ * Le relevé en trois temps (décision 63) : ce qui t'attend, de toutes les
+ * années — une question d'hier ne se perd pas parce qu'on regarde 2026 —, ce
+ * que FREEL attend encore de voir passer, et ce qui est réglé, mois par mois,
+ * dans l'année choisie, avec ce que tu as noté à la main.
  */
 export function LignesDuReleve({ faits, etat, an, toutes, depart }: {
   readonly faits: Faits; readonly etat: EtatAchats; readonly an: number;
   /** Aucun compte choisi : un mouvement noté à la main n'en a pas. */
   readonly toutes: boolean;
   /** La liste montrée à l'arrivée ; sinon, ce qui attend une réponse. */
-  readonly depart?: 'reglees' | undefined;
+  readonly depart?: 'reglees' | 'attendus' | undefined;
 }) {
   /* Une ligne à laquelle on vient de répondre reste à sa place : partie dans
      l'autre liste, il faudrait l'y chercher pour reprendre un clic malheureux. */
   const [repondues, setRepondues] = useState<ReadonlySet<string>>(new Set());
   const [retenu, setRetenu] = useState<string | null>(null);
-  const lire = useMemo(() => lecteurDeLignes(faits), [faits]);
-  const ecritures = useMemo(() => new Map(ecrituresRapprochables(faits).map((e) => [e.id, e])), [faits]);
+  const duCompte = useMemo(() => new Set(etat.mouvements.map((m) => m.id)), [etat]);
+  /* Les propositions se cherchent sur tout le relevé, puis se montrent si le
+     compte choisi en porte une ligne : deux virements partis de deux comptes
+     paient ensemble la même échéance. */
+  const questions = useMemo(() => vueDesQuestions(faits).questions
+    .filter((q) => (q.groupe?.lignes ?? [q.ligne.mouvement]).some((m) => duCompte.has(m.id))), [faits, duCompte]);
+  const attente = useMemo(() => attendus(faits).length, [faits]);
 
-  const repondre = (id: string, suite: string | null = null): void => {
-    setRepondues((s) => new Set([...s, id]));
+  const repondre = (ids: readonly string[], suite: string | null = null): void => {
+    setRepondues((s) => new Set([...s, ...ids]));
     setRetenu(suite);
   };
-  const ecritureDe = (m: MouvementBancaire) => ({
-    ecriture: m.rapprocheAvec === null ? null : ecritures.get(m.rapprocheAvec) ?? null,
-    numero: faits.recettes.find((r) => r.id === m.rapprocheAvec)?.numero ?? ''
-  });
   /* Le compte se dit quand il distingue : répété sur trente-sept lignes du même
      compte, il poussait la réponse à la ligne. */
   const plusieurs = useMemo(() => toutes && new Set(faits.mouvementsBancaires.map((m) => m.compteId)).size > 1, [toutes, faits]);
-  const compteDe = (m: MouvementBancaire): string | null =>
-    (plusieurs ? libelleDuCompte(faits.comptes, m.compteId) ?? 'Non précisé' : null);
+  const compteDe = (m: MouvementBancaire | undefined): string | null =>
+    (plusieurs && m !== undefined ? libelleDuCompte(faits.comptes, m.compteId) ?? 'Non précisé' : null);
 
   /* Une ligne classée qui a le montant d'une échéance compte peut-être deux
      fois : elle demande une réponse, pas un repli. */
-  const enHaut = etat.mouvements.filter((m) =>
-    estATraiter(m) || repondues.has(m.id) || (!classeeSeule(m) && etat.echeancesEnFace.has(m.id)));
-  const enTete = new Set(enHaut.map((m) => m.id));
-  const reglees = etat.mouvements.filter((m) => !enTete.has(m.id) && m.date.startsWith(String(an)));
+  const enHaut = new Set(etat.mouvements.filter((m) => !estATraiter(m)
+    && (repondues.has(m.id) || (!classeeSeule(m) && etat.echeancesEnFace.has(m.id)))).map((m) => m.id));
+  const reglees = useMemo(() => lignesReglees(faits, etat.mouvements.filter((m) => !estATraiter(m)), toutes), [faits, etat, toutes]);
+  const estEnHaut = (r: LigneReglee): boolean => r.lignes.some((m) => enHaut.has(m.id));
+  const enTete = reglees.filter(estEnHaut);
+  const lAnnee = reglees.filter((r) => !estEnHaut(r) && r.date.startsWith(String(an)));
   const notes = toutes ? faits.mouvementsDuCompte.filter((m) => m.date.startsWith(String(an))) : [];
 
-  const tranchee = (m: MouvementBancaire) => (
-    <LigneClassee key={m.id} mouvement={m} {...ecritureDe(m)} echeance={etat.echeancesEnFace.get(m.id) ?? null} compte={compteDe(m)}
-      prendreLeFocus={repondues.has(m.id)} onRepondu={() => repondre(m.id)} />
+  const tranchee = (r: LigneReglee) => (
+    <LigneTranchee key={r.cle} ligne={r} echeance={r.lignes.map((m) => etat.echeancesEnFace.get(m.id)).find((e) => e !== undefined) ?? null}
+      compte={compteDe(r.lignes[0])} prendreLeFocus={r.lignes.some((m) => repondues.has(m.id))}
+      onRepondu={() => repondre(r.lignes.map((m) => m.id))} onRefus={setRetenu} />
   );
-  const seule = (m: MouvementBancaire) => (
-    <LigneSeule key={m.id} mouvement={m} {...ecritureDe(m)}
-      compte={compteDe(m)} onAnnule={() => { annulerClassement(m.id); repondre(m.id); }} />
-  );
-
   const lignes = [
-    ...reglees.map((m) => ({ date: m.date, cle: m.id, rendu: classeeSeule(m) ? seule(m) : tranchee(m) })),
-    ...notes.map((m) => ({ date: m.date, cle: m.id, rendu: <LigneNotee key={m.id} mouvement={m} /> }))
+    ...lAnnee.map((r) => ({ date: r.date, combien: Math.max(1, r.lignes.length), rendu: tranchee(r) })),
+    ...notes.map((m) => ({ date: m.date, combien: 1, rendu: <LigneNotee key={m.id} mouvement={m} /> }))
   ].sort((a, b) => b.date.localeCompare(a.date));
+  const nombre = lignes.reduce((s, l) => s + l.combien, 0);
   const mois = [...new Set(lignes.map((l) => l.date.slice(0, 7) as Mois))];
-  const attente = etat.mouvements.filter(estATraiter);
   const vide = etat.mouvements.length === 0 && faits.mouvementsDuCompte.length === 0;
+  const aExpliquer = questions.reduce((s, q) => s + poids(q.groupe?.lignes ?? [q.ligne.mouvement]), 0);
 
   return (
     <>
-      <UnEtatALaFois libelle="Lignes du relevé par état" depart={depart} etats={[
-        ...(enHaut.length === 0 ? [] : [{
-          id: 'questions', titre: 'À toi de dire', signe: 'question' as const,
-          sous: attente.length === 0 ? 'tu as répondu à tout' : n(attente.length, 'question'),
-          montant: <Montant>{eurExact(attente.reduce((s, m) => s + Math.abs(m.montant), 0))}</Montant>,
+      <UnEtatALaFois serre libelle="Lignes du relevé par état" depart={depart ?? (questions.length === 0 && enTete.length === 0 && nombre > 0 ? 'reglees' : undefined)} etats={[
+        ...(questions.length === 0 && enTete.length === 0 ? [] : [{
+          id: 'questions', titre: 'À toi de dire', signe: 'question' as const, montant: questions.length,
+          sous: questions.length === 0 ? 'Tu as répondu à tout.' : <>{n(questions.length, 'question')}, <Montant>{eurExact(aExpliquer)}</Montant> à expliquer</>,
           contenu: (
             <ul className={styles.liste}>
-              {enHaut.map((m) => (estATraiter(m)
-                ? <LigneQuiAttend key={m.id} ligne={lire(m)} echeance={etat.echeancesEnFace.get(m.id) ?? null}
-                  compte={compteDe(m)} onRepondu={(suite) => repondre(m.id, suite)} />
-                : tranchee(m)))}
+              {[
+                ...questions.map(({ ligne, groupe }) => ({
+                  poids: poids(groupe?.lignes ?? [ligne.mouvement]), date: ligne.mouvement.date,
+                  rendu: (
+                    <LigneQuiAttend key={ligne.mouvement.id} ligne={ligne} groupe={groupe} echeance={groupe === null ? etat.echeancesEnFace.get(ligne.mouvement.id) ?? null : null}
+                      compte={compteDe(ligne.mouvement)} onRepondu={(suite) => repondre((groupe?.lignes ?? [ligne.mouvement]).map((m) => m.id), suite)} />
+                  )
+                })),
+                ...enTete.map((r) => ({ poids: poids(r.lignes), date: r.date, rendu: tranchee(r) }))
+              ].sort((a, b) => b.poids - a.poids || b.date.localeCompare(a.date)).map((x) => x.rendu)}
             </ul>
           )
         }]),
+        ...(attente === 0 && vide ? [] : [{
+          id: 'attendus', titre: 'Pas encore passé', signe: 'plus_tard' as const, montant: attente,
+          contenu: <Attendus faits={faits} onDit={setRetenu} />
+        }]),
         ...(vide ? [] : [{
-          id: 'reglees', titre: 'C’est rapproché', signe: 'fait' as const, montant: <>{lignes.length} <small>{lignes.length > 1 ? 'lignes' : 'ligne'}</small></>,
-          sous: lignes.length === 0 ? `rien en ${an}` : compteRendu(reglees, notes.length),
+          id: 'reglees', titre: 'C’est rapproché', signe: 'fait' as const, montant: nombre,
+          sous: nombre === 0 ? `Rien en ${an}.` : compteRendu(lAnnee, notes.length),
           contenu: mois.map((m) => (
             <section key={m} aria-label={`${moisSeul(m)} ${an}`}>
               <h4 className={styles.moisTitre}>{majuscule(moisSeul(m))}</h4>
@@ -116,17 +129,19 @@ export function LignesDuReleve({ faits, etat, an, toutes, depart }: {
   );
 }
 
-/** « 26 à une pièce, 11 versements, 0 classé seul » : chaque ligne une fois, et ce qui est écarté se dit. */
-function compteRendu(reglees: readonly MouvementBancaire[], notes: number): string {
-  const seules = reglees.filter(classeeSeule).length;
-  const mien = reglees.filter((m) => !classeeSeule(m));
+/** « 26 à une pièce, 11 versements, 0 rangé seul » : chaque ligne une fois, et ce qui est écarté se dit. */
+function compteRendu(reglees: readonly LigneReglee[], notes: number): string {
+  const groupees = reglees.filter((r) => r.groupe !== null).reduce((s, r) => s + Math.max(1, r.lignes.length), 0);
+  const lignes = reglees.filter((r) => r.groupe === null).flatMap((r) => r.lignes);
+  const seules = lignes.filter(classeeSeule).length;
+  const mien = lignes.filter((m) => !classeeSeule(m));
   const pieces = mien.filter((m) => m.rapprocheAvec !== null).length;
   const versements = mien.filter((m) => m.rapprocheAvec === null && m.sansContrepartie === 'remuneration').length;
   const ignorees = mien.filter((m) => m.rapprocheAvec === null && m.ignoree).length;
   const sans = mien.length - pieces - versements - ignorees;
   return [
-    `${pieces} à une pièce`, n(versements, 'versement'), n(seules, 'classé seul', 'classés seuls'),
-    ...(sans > 0 ? [`${sans} sans contrepartie`] : []), ...(ignorees > 0 ? [n(ignorees, 'ignorée')] : []), ...(notes > 0 ? [`${notes} noté${notes > 1 ? 's' : ''} par toi`] : [])
+    `${pieces + groupees} à une pièce`, n(versements, 'versement'), n(seules, 'rangée seule', 'rangées seules'),
+    ...(sans > 0 ? [`${sans} sans pièce`] : []), ...(ignorees > 0 ? [`${ignorees} hors activité`] : []), ...(notes > 0 ? [`${notes} noté${notes > 1 ? 's' : ''} par toi`] : [])
   ].join(', ');
 }
 
@@ -141,68 +156,47 @@ function LigneNotee({ mouvement: m }: { readonly mouvement: MouvementDuCompte })
   );
 }
 
-function LigneSeule({ mouvement: m, ecriture, numero, compte, onAnnule }: {
-  readonly mouvement: MouvementBancaire;
-  readonly ecriture: EcritureRapprochable | null;
-  /** Le numéro de la facture encaissée, vide sinon. */
-  readonly numero: string;
-  readonly compte: string | null;
-  readonly onAnnule: () => void;
-}) {
-  const titre = ecriture === null
-    ? m.ignoree ? 'Ignorée — ne compte pas dans ton solde' : 'Sans contrepartie'
-    : ecritureDite(m, ecriture, numero);
-  const signes = ecriture?.nature === 'echeance' ? 'montant et date de l’échéance'
-    : ecriture?.nature === 'recette' ? 'montant TTC et date exacts' : 'montant et règle que tu as posée';
-  return (
-    <Ligne mouvement={m} titre={<><span className={styles.accent}>✓ classée seule</span> · {titre}</>} details={[signes]} compte={compte}
-      gestes={(
-        <button type="button" className={styles.lien} aria-label={`Annuler le classement de ${m.libelle || 'cette ligne'}`} onClick={onAnnule}>
-          Annuler
-        </button>
-      )} />
-  );
-}
-
-/** Une ligne que tu as tranchée : ce que tu en as dit, et de quoi le reprendre. */
-function LigneClassee({ mouvement: m, ecriture, numero, echeance, compte, prendreLeFocus, onRepondu }: {
-  readonly mouvement: MouvementBancaire;
-  readonly ecriture: EcritureRapprochable | null;
-  readonly numero: string;
+/** Une ligne réglée, seule ou à plusieurs : ce qu'elle a réglé, et de quoi la reprendre. */
+function LigneTranchee({ ligne: r, echeance, compte, prendreLeFocus, onRepondu, onRefus }: {
+  readonly ligne: LigneReglee;
   /** L'échéance que ce débit règle probablement : voir `echeanceDuDebit`. */
   readonly echeance: EcritureRapprochable | null;
   readonly compte: string | null;
   /** On vient d'y répondre : le bouton touché a disparu, le focus va à celui qui reprend. */
   readonly prendreLeFocus: boolean;
   readonly onRepondu: () => void;
+  readonly onRefus: (motif: string) => void;
 }) {
+  const m = r.groupe === null ? r.lignes[0] : undefined;
+  const seule = m !== undefined && classeeSeule(m);
+  const versement = m !== undefined && m.rapprocheAvec === null && m.sansContrepartie === 'remuneration';
   const [avecImpot, setAvecImpot] = useState(false);
   const [depliee, setDepliee] = useState(prendreLeFocus || echeance !== null);
-  const versement = m.sansContrepartie === 'remuneration';
-  const titre = m.rapprocheAvec !== null ? (ecriture === null ? 'Rapprochée' : ecritureDite(m, ecriture, numero))
-    : versement
-      ? m.impot == null ? 'Versé à toi'
-        : <>Pour toi <Montant>{eur(partsDuVirement(m).pourToi)}</Montant>, et <PartImpotDite part={m.impot} /></>
-      : m.ignoree ? 'Ignorée — ne compte pas dans ton solde' : 'Sans contrepartie';
   const reprendre = (): void => {
+    const motif = r.groupe !== null ? defaireRegroupement(r.groupe.id)
+      : m !== undefined && !seule && m.rapprocheAvec !== null ? rapprocherMouvement(m.id, null) : null;
+    if (motif !== null) { onRefus(motif); return; }
+    if (seule) annulerClassement(m.id);
+    else if (m?.ignoree === true) ignorerMouvement(m.id, false);
+    else if (m !== undefined && m.rapprocheAvec === null) marquerSansContrepartie(m.id, null);
     onRepondu();
-    if (m.rapprocheAvec !== null) rapprocherMouvement(m.id, null);
-    else if (m.ignoree) ignorerMouvement(m.id, false);
-    else marquerSansContrepartie(m.id, null);
   };
+  const mot = seule ? 'Annuler' : r.groupe !== null || m?.rapprocheAvec != null ? 'Défaire' : 'Reprendre';
   return (
-    <Ligne mouvement={m} titre={titre} details={[]} compte={compte} depliee={depliee} onDeplier={() => setDepliee(!depliee)}
+    <Ligne date={r.date} montant={r.montant} titre={r.titre} banque={r.banque} details={r.details} compte={compte}
+      depliee={depliee} onDeplier={() => setDepliee(!depliee)}
       gestes={depliee && (
         <>
+          {r.sansPiece !== null && <a className={styles.oui} href={`#/achats/piece:${encodeURIComponent(r.sansPiece)}`}>Ajouter la facture</a>}
           {versement && m.montant < 0 && !avecImpot && (
             <button type="button" className={styles.aussi} onClick={() => setAvecImpot(true)}>
               {m.impot == null ? 'Il comprend de l’impôt' : 'Changer la part d’impôt'}
             </button>
           )}
-          <button type="button" className={styles.lien} autoFocus={prendreLeFocus} onClick={reprendre}>{m.rapprocheAvec !== null ? 'Défaire' : 'Reprendre'}</button>
+          <button type="button" className={styles.lien} autoFocus={prendreLeFocus} aria-label={`${mot}, ${r.titre}`} onClick={reprendre}>{mot}</button>
         </>
       )}
-      suite={!depliee ? null : avecImpot
+      suite={!depliee ? null : avecImpot && m !== undefined
         ? <VirementAvecImpot mouvement={m} onFini={() => setAvecImpot(false)} />
         : (
           <>
@@ -214,9 +208,10 @@ function LigneClassee({ mouvement: m, ecriture, numero, echeance, compte, prendr
                 fois&nbsp;: reprends la ligne pour l’y rattacher.
               </p>
             )}
-            <Retirer mouvement={m} />
+            {/* À plusieurs, on défait d'abord : retirer un seul des deux virements
+                laisserait payées des échéances que l'autre ne couvre plus. */}
+            {m !== undefined && <Retirer mouvement={m} />}
           </>
         )} />
   );
 }
-

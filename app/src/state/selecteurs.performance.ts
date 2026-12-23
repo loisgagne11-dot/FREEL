@@ -34,7 +34,8 @@ import type { Faits } from './schema';
 import { moisCourant } from './selecteurs';
 import { remunerationDuMois } from './selecteurs.flux';
 import { tauxDeChargesAu } from './selecteurs.activite';
-import { type EtatProjection, depensesMoyennesRecentes, depensesPayeesDuMois, etatProjection } from './selecteurs.argent';
+import { type EtatProjection, etatProjection } from './selecteurs.argent';
+import { depensesPayeesDuMois, depensesPrevues } from './selecteurs.depensesPrevues';
 import { coutReelDeDepense, tauxImpotBareme } from './selecteurs.analyse';
 import { vlAu } from './selecteurs';
 
@@ -108,7 +109,7 @@ export function capaciteParMois(
   /* Au coût réel, comme les mois passés : la moyenne de la projection est au
      TTC, parce qu'elle suit le compte. La prendre ici chargeait les mois à
      venir d'une TVA qui se récupère. */
-  const courantes = depensesMoyennesRecentes(faits, m0, (d) => coutReelDeDepense(faits, d).cout) ?? 0;
+  const prevues = depensesPrevues(faits, m0, (d) => coutReelDeDepense(faits, d).cout);
   /** `null` au barème. Un taux refusé l'est aussi dans `tauxDeChargesAu`, et la capacité avec lui. */
   const liberatoire = (m: Mois): number | null => {
     if (!vlAu(faits, m)) return null;
@@ -124,7 +125,7 @@ export function capaciteParMois(
       encaisse: futur ? euros(attendu.get(m) ?? 0) : encaisseDuMois(faits, m),
       // Faute d'historique, zéro dépense projetée : inventer un montant
       // serait pire que de le taire.
-      depenses: euros(futur ? courantes + cfeDuMois(faits, m) : coutDuMois(faits, m)),
+      depenses: euros(futur ? prevues.duMois(m) + cfeDuMois(faits, m) : coutDuMois(faits, m)),
       tauxDeCharges: tauxDeChargesAu(faits, m),
       tauxDImpot: vlAu(faits, m) ? null : impot,
       tauxLiberatoire: liberatoire(m),

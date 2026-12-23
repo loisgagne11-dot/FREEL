@@ -288,7 +288,7 @@ describe('les dépenses du mois entamé', () => {
   it('ne retire au premier mois que son reste, aux suivants la moyenne, au disponible comme au solde', () => {
     const p = projeterDisponible({
       depart: euros(10_000), reserve: euros(0), entrees: [entree('2026-06', 0), entree('2026-07', 0)],
-      tauxDeCharges: 0, depensesMensuelles: euros(300), depensesPremierMois: euros(50),
+      tauxDeCharges: 0, depensesMensuelles: euros(300), depensesParMois: [euros(50)],
       soldeDepart: euros(12_000), sansVersementTenable: true
     });
     expect(p.mois.map((m) => m.depenses)).toEqual([50, 300]);

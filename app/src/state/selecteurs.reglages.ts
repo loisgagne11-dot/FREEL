@@ -4,6 +4,8 @@ import type { Faits } from './schema';
 import { recettesEncaissees, echeancesDuComptePro } from './selecteurs';
 import { type ProvenanceSolde, soldeAuDernierJourDe, soldeDerive } from '../domain/calculs/solde';
 import { ajouterJours } from '../domain/calculs/aTraiter';
+import type { MouvementBancaire } from '../domain/calculs/banque';
+import { regroupementDe } from '../domain/calculs/banque.regroupements';
 import { soldeBancaire } from '../domain/calculs/banque.solde';
 import { type Echeance, estPayee } from '../domain/calculs/provisions';
 
@@ -127,6 +129,15 @@ export interface EcartBanque {
   readonly ecart: Euros;
 }
 
+/** Ce que l'autre compte professionnel change entre le relevé et les faits : viré, moins payé là-bas sur la période. */
+function parLAutreCompte(faits: Faits, lignes: readonly MouvementBancaire[], du: DateISO, au: DateISO): number {
+  const vires = lignes.filter((m) => regroupementDe(m, faits.regroupements)?.nature === 'autre_compte').reduce((s, m) => s - m.montant, 0);
+  const payees = new Set(faits.regroupements.filter((g) => g.nature === 'autre_compte').flatMap((g) => g.ecritures));
+  const payes = faits.echeances.filter((e) => payees.has(e.id) && e.payeeLe !== null && e.payeeLe >= du && e.payeeLe <= au)
+    .reduce((s, e) => s + (e.montantPaye ?? e.montant), 0);
+  return vires - payes;
+}
+
 export function ecartAvecLaBanque(faits: Faits): EcartBanque | null {
   const lignes = faits.mouvementsBancaires.filter((m) => !m.ignoree);
   const ancre = faits.soldeInitialAu;
@@ -140,7 +151,11 @@ export function ecartAvecLaBanque(faits: Faits): EcartBanque | null {
     jour, faits.soldeInitial, ancre, recettes, faits.depenses, echeances,
     faits.mouvementsBancaires, faits.mouvementsDuCompte
   );
-  const variationFaits = finDe(au) - finDe(ajouterJours(du, -1));
+  /* L'argent viré vers l'autre compte pro reste dans le solde de FREEL, et ce
+     qu'il paie en sort : ce relevé, lui, a vu les virements et jamais les
+     prélèvements. Sans ce passage, deux virements de 1 588 € et 1 500 € d'impôts
+     payés là-bas s'annonçaient comme un écart à chercher. */
+  const variationFaits = finDe(au) - finDe(ajouterJours(du, -1)) - parLAutreCompte(faits, lignes, du, au);
   const variationBanque = soldeBancaire(euros(0), lignes);
   return {
     du, au, banque: variationBanque, faits: euros(Math.round(variationFaits * 100) / 100),

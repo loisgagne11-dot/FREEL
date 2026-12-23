@@ -1,10 +1,11 @@
+import { ecrituresDeLaLigne } from '../../domain/calculs/banque.regroupements';
 import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import { useFaits } from '../../state/store';
 import {
   ajouterDepense, attacherJustificatif, definirLienDepense, definirRapprochement, modifierDepense,
   rapprocherMouvement, supprimerDepense
 } from '../../state/ecritures.achats';
-import { poserRegle } from '../../state/ecritures.classement';
+import { creerRecurrenteDepuis } from '../../state/ecritures.recurrentes';
 import { type FiltreCompte, TOUS_LES_COMPTES, aDesLignesSansCompte, filtreEffectif } from '../../state/selecteurs.achats.compte';
 import { type FiltrePoste, TOUS_LES_POSTES, pageAchats } from '../../state/selecteurs.achats.page';
 import { moisCourant, regimeTvaAu } from '../../state/selecteurs';
@@ -117,8 +118,10 @@ export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois 
   const repasDuReleve = porte?.[1] === 'repas';
   const depuisLeReleve = porte === null
     ? undefined : faits.mouvementsBancaires.find((m) => m.id === decodeURIComponent(porte[2] ?? ''));
+  // « Ajouter la facture » depuis le relevé (`#/achats/piece:<achat>`) : le détail, où elle se dépose.
+  const idDeLaPiece = sousRoute.startsWith('piece:') ? decodeURIComponent(sousRoute.slice('piece:'.length)) : null;
   const [panneau, setPanneau] = useState<Panneau>(
-    depuisLeReleve !== undefined ? { type: 'ajout', depuis: depuisLeReleve, repas: repasDuReleve }
+    idDeLaPiece !== null ? { type: 'detail', id: idDeLaPiece } : depuisLeReleve !== undefined ? { type: 'ajout', depuis: depuisLeReleve, repas: repasDuReleve }
       : sousRoute === 'depense' ? { type: 'ajout' } : sousRoute === 'photo' ? { type: 'ajout', photoDabord: true } : { type: 'ferme' }
   );
   /* Par l'identifiant : relier l'opération à l'achat qu'on enregistre en change
@@ -130,7 +133,8 @@ export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois 
     if (sousRoute === 'depense') setPanneau({ type: 'ajout' });
     // « Achat en photo » du Pilote : l'ajout s'ouvre sur la photo.
     if (sousRoute === 'photo') setPanneau({ type: 'ajout', photoDabord: true });
-  }, [sousRoute, idDuReleve, repasDuReleve]);
+    if (idDeLaPiece !== null) setPanneau({ type: 'detail', id: idDeLaPiece });
+  }, [sousRoute, idDuReleve, repasDuReleve, idDeLaPiece]);
   /* Une photo qui n'a pas pu être conservée à l'enregistrement : la dépense existe,
      la pièce non — on le dit, plutôt que de laisser croire qu'elle est jointe. */
   const [alertePiece, setAlertePiece] = useState<string | null>(null);
@@ -170,8 +174,8 @@ export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois 
      cache pas un montant qui existe. */
   const avecTva = regimeTvaAu(faits, mois) !== 'franchise' || page.resume.tvaRecuperable > 0;
   const mouvements = useMemo(
-    () => new Map(faits.mouvementsBancaires.flatMap((m) => (m.rapprocheAvec === null ? [] : [[m.rapprocheAvec, m] as const]))),
-    [faits.mouvementsBancaires]
+    () => new Map(faits.mouvementsBancaires.flatMap((m) => ecrituresDeLaLigne(m, faits.regroupements).map((id) => [id, m] as const))),
+    [faits.mouvementsBancaires, faits.regroupements]
   );
 
   const fermer = useCallback(() => {
@@ -283,9 +287,9 @@ export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois 
             // Une clé par opération : passer d'une opération à l'autre doit
             // repartir d'un formulaire neuf, pas garder la saisie précédente.
             key={panneau.depuis?.id ?? 'vierge'}
-            {...(panneau.depuis === undefined ? {} : { prefill: prefillDepuis(panneau.depuis, panneau.repas === true) })}
+            {...(panneau.depuis === undefined ? {} : { prefill: prefillDepuis(panneau.depuis, panneau.repas === true, faits.mouvementsBancaires) })}
             photoDabord={panneau.photoDabord === true || panneau.repas === true}
-            onValider={(champs, photo, retenir) => {
+            onValider={(champs, photo, rythme) => {
               const depuis = panneau.depuis;
               const id = ajouterDepense({
                 ...champs,
@@ -298,11 +302,12 @@ export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois 
               // Créée DEPUIS une opération : le lien est posé dans le même
               // geste, sinon l'opération resterait « sans dépense associée ».
               if (depuis !== undefined) rapprocherMouvement(depuis.id, id);
-              if (depuis !== undefined && retenir) {
-                poserRegle(depuis.id, {
-                  type: 'depense', categorie: champs.categorie ?? null, libelle: champs.libelle,
-                  fournisseur: champs.fournisseur, tauxTva: champs.tauxTva, provenance: champs.provenance
-                });
+              // Il revient : l'achat qu'on vient d'enregistrer en est la première fois.
+              if (depuis !== undefined && rythme !== null) {
+                creerRecurrenteDepuis(depuis.id, {
+                  libelle: champs.libelle, fournisseur: champs.fournisseur, tauxTva: champs.tauxTva, provenance: champs.provenance,
+                  categorie: champs.categorie ?? null, variable: false, rythme
+                }, id);
               }
               // Gardée aussi pour le détail : « Partager la photo… » doit s'y offrir, c'est
               // le geste du raccourci « photo d'abord ».

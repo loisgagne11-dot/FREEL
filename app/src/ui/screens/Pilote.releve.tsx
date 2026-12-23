@@ -4,7 +4,7 @@ import { useFaits } from '../../state/store';
 import { Info } from '../components/Info';
 import { Montant } from '../components/Montant';
 import { eurExact } from '../format';
-import { questionsDuReleve } from '../questionsDuReleve';
+import { questionsDuReleve, somme } from '../questionsDuReleve';
 import { Etat, Porte } from './Pilote.pieces';
 import st from './Pilote.corps.module.css';
 import r from './Pilote.releve.module.css';
@@ -41,12 +41,14 @@ export function GroupeDuReleve({ court }: { readonly court: boolean }) {
         <a className={st.geste} href={REPONDRE}>Répondre<span aria-hidden="true">&nbsp;›</span></a>
       </div>
       <ul className={r.lignes}>
-        {questions.slice(0, EN_VUE).map(({ ligne: { mouvement: m }, question }) => (
-          <li key={m.id}>
+        {questions.slice(0, EN_VUE).map(({ ligne: { mouvement: m }, groupe, question }) => {
+          // Une question sur plusieurs lignes dit leur total, sinon elle semble n'en porter qu'une.
+          const montant = groupe === null ? m.montant : somme(groupe.lignes);
+          return <li key={m.id}>
             <span>{fournisseurDepuisLibelle(m.libelle) || 'Sans libellé'} <small>{question}</small></span>{' '}
-            <b><Montant>{`${m.montant > 0 ? '+' : ''}${eurExact(m.montant)}`}</Montant></b>
-          </li>
-        ))}
+            <b><Montant>{`${montant > 0 ? '+' : ''}${eurExact(montant)}`}</Montant></b>
+          </li>;
+        })}
         {n > EN_VUE && <li className={r.suite}>et {n - EN_VUE} autre{n > EN_VUE + 1 ? 's' : ''}</li>}
       </ul>
     </div>

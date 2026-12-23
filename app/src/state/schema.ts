@@ -33,6 +33,8 @@ import type { ProjetImmobilier } from '../domain/calculs/financement';
 import type { DestinataireCra, EnvoiCra, SuiviCra } from '../domain/calculs/suiviCra';
 import type { Compte } from '../domain/calculs/comptes';
 import type { RegleClassement } from '../domain/calculs/banque.regles';
+import type { Regroupement } from '../domain/calculs/banque.regroupements';
+import type { DepenseRecurrente } from '../domain/calculs/depenses.prevues';
 
 /**
  * La dépense est définie par le domaine, pas par le schéma.
@@ -193,8 +195,16 @@ export type { PieceAFournir };
  * le seul client final, mêlerait celles de deux agences, et effacerait les
  * choix d'envoi au premier renvoi. Elle doit refuser le dossier. Migration :
  * `destinatairesDuSchema45`.
+ *
+ * 47 (lot 111) : plusieurs lignes du relevé pour une écriture, et l'inverse
+ * (`regroupements`), et les dépenses qui reviennent (`depensesRecurrentes`,
+ * `Depense.recurrenteId`). Une version antérieure lirait le lien d'une ligne
+ * vers un regroupement comme une écriture disparue : ni la ligne ni l'échéance
+ * qu'elle paie ne se retrouveraient, et le premier renvoi effacerait les deux
+ * listes. Elle doit refuser le dossier. Aucune migration : deux listes de
+ * premier niveau, vides avant, et deux champs facultatifs.
  */
-export const VERSION_SCHEMA = 46 as const;
+export const VERSION_SCHEMA = 47 as const;
 /** Cinq semaines de cinq jours ouvrés : ce que le propriétaire prend (6/12). */
 export const JOURS_DE_REPOS_PAR_DEFAUT = 25;
 export const CLE_STOCKAGE = 'freel.faits.v1' as const;
@@ -883,6 +893,10 @@ export interface Faits {
   readonly comptes: readonly Compte[];
   /** Ce que tes réponses au relevé disent des lignes suivantes (schéma 40) : voir `banque.regles`. */
   readonly reglesClassement: readonly RegleClassement[];
+  /** Plusieurs lignes du relevé pour une écriture, ou l'inverse (schéma 47) : voir `banque.regroupements`. */
+  readonly regroupements: readonly Regroupement[];
+  /** Les dépenses qui reviennent, dites par l'utilisateur (schéma 47) : voir `depenses.prevues`. */
+  readonly depensesRecurrentes: readonly DepenseRecurrente[];
   /**
    * Périodes de barème URSSAF saisies par l'utilisateur.
    *
@@ -1085,7 +1099,7 @@ export function faitsVides(): Faits {
     version: VERSION_SCHEMA,
     entreprise: entrepriseVide(),
     clients: [], missions: [], recettes: [], depenses: [], conges: [], notesCra: [], suiviCra: [], envoisCra: [],
-    mouvementsBancaires: [], mouvementsDuCompte: [], comptes: [], reglesClassement: [], periodesUrssafAjoutees: [],
+    mouvementsBancaires: [], mouvementsDuCompte: [], comptes: [], reglesClassement: [], regroupements: [], depensesRecurrentes: [], periodesUrssafAjoutees: [],
     soldeInitial: 0 as Euros, soldeInitialAu: null, reserve: 0 as Euros, besoinMensuel: 0 as Euros,
     joursDeReposParAn: JOURS_DE_REPOS_PAR_DEFAUT, objectifCaAnnuel: null,
     periodesDeclarees: [], echeances: [], configImpotBrute: {},
@@ -1144,7 +1158,7 @@ export function motifRefusFaits(brut: unknown): string | null {
   // faisait tomber l'échéancier au premier `filter`.
   const listes = [
     'clients', 'missions', 'recettes', 'depenses', 'conges', 'notesCra', 'suiviCra', 'envoisCra',
-    'mouvementsBancaires', 'mouvementsDuCompte', 'comptes', 'reglesClassement', 'periodesUrssafAjoutees', 'periodesDeclarees', 'echeances', 'pieces'
+    'mouvementsBancaires', 'mouvementsDuCompte', 'comptes', 'reglesClassement', 'regroupements', 'depensesRecurrentes', 'periodesUrssafAjoutees', 'periodesDeclarees', 'echeances', 'pieces'
   ] as const;
   for (const cle of listes) {
     if (cle in o && !Array.isArray(o[cle])) return `Le champ « ${cle} » devrait être une liste.`;
@@ -1276,7 +1290,7 @@ const illisible = (cle: string, i: number): string =>
 function motifRefusElements(o: Record<string, unknown>, version: number): string | null {
   const enregistrements = [
     'clients', 'missions', 'recettes', 'depenses', 'notesCra', 'suiviCra', 'envoisCra',
-    'mouvementsBancaires', 'mouvementsDuCompte', 'comptes', 'reglesClassement', 'periodesUrssafAjoutees', 'echeances', 'pieces'
+    'mouvementsBancaires', 'mouvementsDuCompte', 'comptes', 'reglesClassement', 'regroupements', 'depensesRecurrentes', 'periodesUrssafAjoutees', 'echeances', 'pieces'
   ] as const;
   for (const cle of enregistrements) {
     const liste = o[cle];

@@ -2391,6 +2391,18 @@ Captures Calme et Nuit, 1 440 et 390 px, relues.
 | Téléphone | Un écran de haut ou presque : les parties sont repliées, une année à la fois dans les résultats, douze barres couchées au lieu de trente-trois debout | idem |
 | Nombres de 2027 | 92 116 € au lieu de 92 990 € sur la planche : les congés suivent la règle décidée après elle, un douzième par mois | écart voulu |
 
+## 23/12 — Lot 111, le rapprochement du relevé
+
+Planche `rapprochement.html`, comparée en image, bureau et 390 px.
+
+| Écran | Livré | Écart |
+|---|---|---|
+| Ton relevé, bureau et 390 px | Trois états, leur nombre sur le bouton ; la question en gras, le libellé de la banque dessous | Au téléphone les réponses viennent au toucher de la ligne, comme avant |
+| Payé depuis ton autre compte | Virements d'un côté, prélèvements de l'autre, le reste et « Valider » dessous | — |
+| C'est quoi ? | Sept réponses, une par cas, avec ce qu'elles comptent | « Une facture » et « Un remboursement, un apport » pour un crédit : la planche ne montrait qu'un débit |
+| Une dépense qui revient | Rythme, montant TTC, prochaine fois, catégorie, TVA | « Fournisseur en » et « Le montant change » s'ajoutent : la TVA d'un éditeur étranger s'autoliquide |
+| Trésorerie, carte du compte | Les mêmes trois états, trois lignes chacun ; « dont … sur ton autre compte » sous le solde | — |
+
 ## 23/12 — Lot 110, la page Missions
 
 Planche `missions.html`, comparée en image, bureau et 390 px.

@@ -1,10 +1,15 @@
+import { estRattachee } from '../domain/calculs/banque.regroupements';
 import { joursEntre } from '../domain/dates';
 import {
-  type EcritureRapprochable, FENETRE_JOURS, type MouvementBancaire, candidatsPour
+  AVANCE_ECHEANCE_JOURS, type EcritureRapprochable, FENETRE_JOURS, type MouvementBancaire, candidatsPour
 } from '../domain/calculs/banque';
 import { type Demande, demandePour } from '../domain/calculs/banque.question';
 import type { PeriodeUrssaf } from '../domain/calculs/declarations';
-import type { DateISO } from '../domain/types';
+import { type DateISO, type Euros, euros } from '../domain/types';
+import { exercicesPossibles, partsDuVirement } from '../domain/calculs/banque.virement';
+import { type ReconnueAuReleve, recurrenteDuDebit } from '../domain/calculs/depenses.prevues';
+import { type EcheanceAttendue, echeancesAttendues } from './selecteurs.attendus';
+import { dettesDuLibelle, echeanceAutreMontant } from './selecteurs.regroupements';
 import type { Faits } from './schema';
 import { dateDuJour } from './selecteurs';
 import { facturesAEncaisser } from './selecteurs.aEncaisser';
@@ -27,6 +32,40 @@ export interface LigneATrancher {
   /** Le débit URSSAF d'une période que FREEL croit encore à déclarer. */
   readonly periodeUrssaf: PeriodeUrssaf | null;
   readonly demande: Demande;
+  /** La dépense qui revient dont ce débit est une fois : « Ta RC Pro, 44 € au lieu de 42 € ? ». */
+  readonly recurrente: ReconnueAuReleve | null;
+  /** L'échéance qu'un prélèvement public règle à un autre montant, ou que FREEL calculait seulement. */
+  readonly autreMontant: EcheanceAttendue | null;
+  /** « 3 000 € pour toi, 150 € pour l'impôt ? » : ce que tu te verses d'habitude, et une échéance d'impôt. */
+  readonly partage: PartageDuVirement | null;
+}
+
+export interface PartageDuVirement {
+  readonly pourToi: Euros;
+  readonly impot: Euros;
+  readonly exercice: number;
+  readonly le: DateISO;
+}
+
+/** Un achat noté à la date de la facture se paie souvent des semaines après. */
+const FENETRE_ACHAT_EN_ATTENTE = 45;
+
+/**
+ * Un virement à toi qui vaut ce que tu te verses d'habitude, plus une échéance
+ * d'impôt à un mois : les deux montants tombent juste au centime, et ni l'un ni
+ * l'autre n'est inventé. Sinon, rien : « combien pour l'impôt ? » se demande.
+ */
+export function partageDuVirement(
+  m: MouvementBancaire, faits: Faits, attendues: readonly EcheanceAttendue[]
+): PartageDuVirement | null {
+  const habituels = new Set([...faits.mouvementsBancaires].filter((x) => x.id !== m.id && x.sansContrepartie === 'remuneration')
+    .sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6).map((x) => Math.round(partsDuVirement(x).pourToi * 100)));
+  const vire = Math.round(-m.montant * 100);
+  const annees: readonly number[] = exercicesPossibles(m.date);
+  const e = attendues.find((x) => x.dette === 'impot' && x.date !== null && x.montant > 0 && annees.includes(x.exercice)
+    && Math.abs(joursEntre(m.date, x.date)) <= AVANCE_ECHEANCE_JOURS && habituels.has(vire - Math.round(x.montant * 100)));
+  return e === undefined || e.date === null ? null
+    : { pourToi: euros(Math.round((-m.montant - e.montant) * 100) / 100), impot: e.montant, exercice: e.exercice, le: e.date };
 }
 
 /**
@@ -45,7 +84,7 @@ function attendues(faits: Faits, maintenant: Date): readonly EcritureRapprochabl
     montant: recuDe(r),
     date: r.emiseLe,
     nature: 'recette' as const,
-    dejaRapprochee: faits.mouvementsBancaires.some((m) => m.rapprocheAvec === r.id)
+    dejaRapprochee: estRattachee(faits, r.id)
   }));
 }
 
@@ -80,11 +119,26 @@ export function lecteurDeLignes(faits: Faits, maintenant: Date = new Date()): (m
   const ecritures = ecrituresRapprochables(faits);
   const factures = attendues(faits, maintenant);
   const categories = new Map(faits.depenses.map((d) => [d.id, d.categorie ?? null]));
+  // Le calcul des obligations ne se fait que si une ligne le demande.
+  let lues: readonly EcheanceAttendue[] | null = null;
+  const attenduesDe = (): readonly EcheanceAttendue[] => (lues ??= echeancesAttendues(faits, maintenant));
+  const enAttente = ecritures.filter((e) => e.nature === 'depense' && !e.dejaRapprochee);
   return (mouvement) => {
-    const candidats = candidatsPour(mouvement, ecritures);
-    const demande = demandePour(mouvement, faits.mouvementsBancaires, categories);
+    const proches = candidatsPour(mouvement, ecritures);
+    /* Un achat noté à la date de sa facture, payé un mois plus tard : proposé
+       seulement si rien d'autre ne convient. Ajoutés aux candidats ordinaires,
+       les douze mois d'un même abonnement auraient fait douze réponses. */
+    const candidats = proches.length > 0 || mouvement.montant >= 0 ? proches
+      : candidatsPour(mouvement, enAttente, FENETRE_ACHAT_EN_ATTENTE);
+    const demande = demandePour(mouvement, faits.mouvementsBancaires, categories, faits.regroupements);
+    const debit = mouvement.montant < 0 && candidats.length === 0;
+    const publique = debit && dettesDuLibelle(mouvement.libelle) !== null;
+    const autreMontant = publique ? echeanceAutreMontant(mouvement, attenduesDe()) : null;
     return {
-      mouvement, candidats, demande,
+      mouvement, candidats, demande, recurrente: debit && !publique ? recurrenteDuDebit(mouvement, faits.depensesRecurrentes, faits.depenses) : null,
+      // Une période URSSAF pas encore déclarée a sa propre question, qui laisse choisir la période.
+      autreMontant: autreMontant !== null && autreMontant.dette === 'urssaf' && autreMontant.estimee ? null : autreMontant,
+      partage: debit && demande.question === 'perso' ? partageDuVirement(mouvement, faits, attenduesDe()) : null,
       facture: mouvement.montant > 0 && candidats.every((c) => c.nature === 'compte')
         ? candidatsPour(mouvement, factures, Number.POSITIVE_INFINITY)[0] ?? null : null,
       periodeUrssaf: demande.question === 'urssaf' && candidats.length === 0

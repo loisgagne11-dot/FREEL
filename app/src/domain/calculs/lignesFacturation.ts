@@ -181,8 +181,9 @@ export interface RepartitionDesFactures<R extends RecetteRangee = RecetteRangee>
   readonly sansLigne: readonly FactureSuivie<R>[];
 }
 
-/** Un nom tel qu'il se compare : sans blancs autour, sans casse. « Agence » et « AGENCE » paient la même facture. */
-export const cleDuNom = (nom: string): string => nom.trim().toLocaleLowerCase('fr-FR');
+/** Un nom tel qu'il se compare : sans blancs autour, sans casse. « Agence » et « AGENCE » paient la même facture.
+    `toLowerCase` : le français n'a pas de casse à lui, et la version par langue coûtait un quart de l'ouverture de la Trésorerie. */
+export const cleDuNom = (nom: string): string => nom.trim().toLowerCase();
 
 const MOIS_LISIBLE = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 

@@ -18,7 +18,7 @@ import styles from './UnEtatALaFois.module.css';
  *
  * Un état ne se lit pas par la couleur seule : son nom, et un signe.
  */
-export type Signe = 'souci' | 'attente' | 'question' | 'ajouter' | 'envoyer' | 'fait' | 'neutre';
+export type Signe = 'souci' | 'attente' | 'question' | 'ajouter' | 'envoyer' | 'fait' | 'neutre' | 'plus_tard';
 
 export interface EtatDeListe<T extends string> {
   readonly id: T;
@@ -40,10 +40,11 @@ const TRACES: Readonly<Record<Signe, string>> = {
   ajouter: 'M12 6v12M6 12h12',
   envoyer: 'M6 12h12M13 7l5 5-5 5',
   fait: 'M6 12.5l4 4 8-9',
-  neutre: 'M7 12h10'
+  neutre: 'M7 12h10',
+  plus_tard: 'M6.5 12h.1M12 12h.1M17.5 12h.1'
 };
 
-export function UnEtatALaFois<T extends string>({ libelle, etats, actif, onActif, depart, garder = false, dansUneCarte = false }: {
+export function UnEtatALaFois<T extends string>({ libelle, etats, actif, onActif, depart, garder = false, dansUneCarte = false, serre = false }: {
   /** Nom du groupe de boutons, pour les lecteurs d'écran. */
   readonly libelle: string;
   readonly etats: readonly EtatDeListe<T>[];
@@ -60,6 +61,8 @@ export function UnEtatALaFois<T extends string>({ libelle, etats, actif, onActif
   readonly garder?: boolean;
   /** La carte de l'écran cadre déjà la liste : un second cadre lui prenait au téléphone la largeur des réponses. */
   readonly dansUneCarte?: boolean;
+  /** Trois états comptés en nombres, pas en euros : ils tiennent sur une rangée au téléphone. */
+  readonly serre?: boolean;
 }) {
   const id = useId();
   const boutons = useRef(new Map<T, HTMLButtonElement>());
@@ -70,7 +73,7 @@ export function UnEtatALaFois<T extends string>({ libelle, etats, actif, onActif
   const montrer = (cle: T): void => { setChoisi(cle); onActif?.(cle); };
   return (
     <div className={styles.ensemble}>
-      <div role="tablist" aria-label={libelle} className={styles.boutons}>
+      <div role="tablist" aria-label={libelle} className={serre ? `${styles.boutons} ${styles.serre}` : styles.boutons}>
         {etats.map((e, i) => (
           <button
             key={e.id} type="button" role="tab" id={`${id}-${e.id}`} className={styles.bouton}

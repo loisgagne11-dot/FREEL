@@ -15,7 +15,7 @@ export function estATraiter(m: MouvementBancaire): boolean {
 
 /** Rangée par FREEL, et toujours rangée : une échéance supprimée depuis remet la ligne à traiter. */
 export const classeeSeule = (m: MouvementBancaire): boolean =>
-  (m.classement === 'seule' || m.classement === 'seule_payee') && !estATraiter(m);
+  (m.classement === 'seule' || m.classement === 'seule_payee' || m.classement === 'seule_notee') && !estATraiter(m);
 
 /**
  * « 3 lignes t'attendent » : le même compte, dit de la même façon par la carte

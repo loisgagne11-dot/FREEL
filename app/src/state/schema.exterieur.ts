@@ -10,6 +10,8 @@
 import { type ProjetImmobilier, PROJET_MONTANT_MAX, PROJET_MOTS_MAX } from '../domain/calculs/financement';
 import { estCategorieDepense } from '../domain/calculs/depenses.categories';
 import { regleLisible } from '../domain/calculs/banque.regles';
+import { regroupementLisible } from '../domain/calculs/banque.regroupements';
+import { recurrenteLisible } from '../domain/calculs/depenses.prevues';
 import { partImpotTient } from '../domain/calculs/banque.virement';
 import { type DateISO, euros } from '../domain/types';
 import { MONTANT_MAX } from '../infra/bornes';
@@ -47,7 +49,7 @@ export function motifRefusExterieur(brut: unknown): string | null {
   return motifRefusFaits(brut) ?? motifRefusChampsDuSchema25(brut) ?? motifRefusChampsDuSchema26(brut)
     ?? motifRefusChampsDuSchema27(brut) ?? motifRefusChampsDuSchema28(brut) ?? motifRefusChampsDuSchema29(brut)
     ?? motifRefusMouvementsDuCompte(brut) ?? motifRefusChampsDuSchema31(brut) ?? motifRefusChampsDuSchema32(brut) ?? motifRefusPartImpot(brut) ?? motifRefusChampsDuSchema46(brut)
-    ?? motifRefusRegles(brut) ?? motifRefusProjet(brut)
+    ?? motifRefusRegles(brut) ?? motifRefusChampsDuSchema47(brut) ?? motifRefusProjet(brut)
     ?? motifRefusLiensDuSchema33(brut) ?? motifRefusTvaEnDedans(brut) ?? motifRefusTvaNonDue(brut) ?? motifRefusCorrections(brut) ?? motifRefusZoneFeries(brut)
     ?? motifRefusValeurs(brut);
 }
@@ -237,8 +239,31 @@ function motifRefusRegles(brut: unknown): string | null {
   const i = elements(brut['reglesClassement']).findIndex((r) => !regleLisible(r));
   if (i !== -1) return `La règle de classement n° ${i + 1} est illisible : rien n’a été chargé.`;
   const j = elements(brut['mouvementsBancaires']).findIndex((m) => estObjet(m)
-    && m['classement'] != null && !['seule', 'seule_payee', 'annulee'].includes(m['classement'] as string));
+    && m['classement'] != null && !['seule', 'seule_payee', 'seule_notee', 'annulee'].includes(m['classement'] as string));
   return j === -1 ? null : `Le classement de l’opération n° ${j + 1} est illisible : rien n’a été chargé.`;
+}
+
+/**
+ * Les regroupements et les dépenses qui reviennent (schéma 47), contrôlés quelle
+ * que soit la version annoncée. Deux regroupements de même identifiant se
+ * partageraient les mêmes lignes ; une dépense « chaque semaine » n'aurait
+ * aucune date. Un regroupement qui cite une écriture disparue, lui, se lit : il
+ * ne porte aucun montant, elle compte pour rien.
+ */
+function motifRefusChampsDuSchema47(brut: unknown): string | null {
+  if (!estObjet(brut)) return null;
+  const doublon = (l: readonly unknown[], i: number): boolean =>
+    l.slice(0, i).some((x) => estObjet(x) && estObjet(l[i]) && x['id'] === (l[i] as Record<string, unknown>)['id']);
+  const g = elements(brut['regroupements']);
+  const i = g.findIndex((x, n) => !regroupementLisible(x) || doublon(g, n));
+  if (i !== -1) return `Le regroupement du relevé n° ${i + 1} est illisible : rien n’a été chargé.`;
+  const r = elements(brut['depensesRecurrentes']);
+  const j = r.findIndex((x, n) => !recurrenteLisible(x) || doublon(r, n));
+  if (j !== -1) return `La dépense qui revient n° ${j + 1} est illisible : rien n’a été chargé.`;
+  const k = elements(brut['depenses']).findIndex((d) => estObjet(d)
+    && ((d['recurrenteId'] != null && typeof d['recurrenteId'] !== 'string')
+      || (d['occurrenceLe'] != null && !(typeof d['occurrenceLe'] === 'string' && FORME_DATE.test(d['occurrenceLe'])))));
+  return k === -1 ? null : `La dépense n° ${k + 1} est illisible : rien n’a été chargé.`;
 }
 
 /**

@@ -47,7 +47,7 @@ import { type Periode, bornesDeLaPeriode } from './selecteurs.periode';
 import { dateDuJour, moisCourant, periodesUrssafEffectives, recettesEncaissees, regimeTvaLe, soldeEstSuivi, sousAcreLe, tauxImpotAu, vlAu } from './selecteurs';
 import { provisionIrDe } from './selecteurs.pilote';
 import { moisEnChiffres, planningDuMois, tauxCotisationsAu } from './selecteurs.activite';
-import { depensesMoyennesRecentes, depensesRestantesDuMoisCourant } from './selecteurs.argent';
+import { depensesPrevues } from './selecteurs.depensesPrevues';
 import { encaissementsAttendusDetailles, facturesSuivies } from './selecteurs.pipeline';
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -445,12 +445,10 @@ export function beneficeNetProjete(faits: Faits, maintenant: Date = new Date()):
   // Au coût réel, comme les dépenses déjà payées qu'elle prolonge : au TTC,
   // un assujetti aurait compté deux fois la TVA qu'il récupère.
   const cout = (d: Faits['depenses'][number]): number => coutReelDeDepense(faits, d).cout;
-  const moyenne = depensesMoyennesRecentes(faits, m0, cout);
-  const moisRestants = 12 - Number(m0.slice(5, 7));
+  const prevues = depensesPrevues(faits, m0, cout);
   // Le mois en cours garde ses dépenses payées ET ce qu'il attend encore : la
   // règle de la Trésorerie. Le 3 du mois, rien payé, le mois comptait zéro.
-  const resteDuMois = depensesRestantesDuMoisCourant(faits, m0, moyenne, cout);
-  const depensesAVenir = moyenne === null ? null : euros(moyenne * moisRestants + (resteDuMois ?? 0));
+  const depensesAVenir = prevues.mensuelles === null ? null : euros(reste.reduce((t, m) => t + prevues.duMois(m), 0));
   const fin = `${annee}-12` as Mois;
   const cfe = cfeEntre(faits, b.du, fin);
   const cfeSansAvis = !faits.echeances.some((e) => e.nature === 'cfe' && e.echeanceLe.startsWith(String(annee)));

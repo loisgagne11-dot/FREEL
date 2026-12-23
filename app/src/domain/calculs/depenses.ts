@@ -94,6 +94,13 @@ export interface Depense {
    * (voir `depenses.categories`).
    */
   readonly categorie?: CategorieDepense | null;
+  /**
+   * La dépense qui revient dont celle-ci est une fois, et laquelle (schéma 47) :
+   * voir `depenses.prevues`. La date est celle où elle était attendue, pas celle
+   * du débit. Absents ou `null` : une dépense ordinaire.
+   */
+  readonly recurrenteId?: string | null;
+  readonly occurrenceLe?: DateISO | null;
 }
 
 export interface ContexteDepenses {

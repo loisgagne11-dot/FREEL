@@ -284,7 +284,7 @@ a.action, a.oui { display: inline-flex; align-items: center; text-decoration: no
 .quoi b { display: block; color: var(--text); }
 .quoi small { display: block; margin-top: 2px; color: var(--muted); overflow-wrap: anywhere; }
 .mouvement .ligneMontant { grid-area: montant; text-align: right; }
-.mouvement .quoi b { font-size: 14.5px; font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }
+.mouvement .quoi b { font-size: 14.5px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
 .mouvement .quoi small { font-size: 13px; line-height: 1.35; }
 .mouvement .ligneMontant { font-size: 14.5px; }
 .mouvement .oui { background: none; color: var(--green); border-width: 1.5px; }
@@ -299,3 +299,19 @@ a.action, a.oui { display: inline-flex; align-items: center; text-decoration: no
 @container (min-width: 600px) {
   .mouvement { grid-template-columns: 46px minmax(0, 1fr) auto minmax(92px, auto); grid-template-areas: 'jour quoi gestes montant' '. suite suite suite'; }
 }
+
+/* « Pas encore passé » : toute la ligne se touche. */
+.attendu {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 14px; align-items: center; width: 100%; min-height: 56px; padding: 7px 0;
+  border: 0; border-top: 1px solid var(--line); background: none; color: var(--text); font: inherit; font-size: 14.5px; text-align: left; text-decoration: none; cursor: pointer;
+}
+.liste > li:first-child .attendu { border-top: 0; }
+.attendu:hover { background: var(--tint-2); }
+.attendu:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.attendu b { font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.attendu small { display: block; font-size: 13px; line-height: 1.35; color: var(--muted); }
+.attendu small.retard { font-weight: 600; color: var(--red); }
+.attenduMontant { text-align: right; font-variant-numeric: tabular-nums; }
+.attenduMontant b { white-space: nowrap; }
+.ajouter { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 0; }
+.ajouter .oui { background: none; color: var(--green); border-width: 1.5px; }

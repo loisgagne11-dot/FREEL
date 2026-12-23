@@ -100,6 +100,9 @@ export function Sheet(
     (premier ?? element).focus();
 
     function auClavier(evenement: KeyboardEvent): void {
+      /* Une fenêtre ouverte par-dessus a le clavier : sans ce regard, Échap
+         fermait « C'est quoi ? » ET le relevé derrière elle. */
+      if ([...document.querySelectorAll('[role="dialog"][aria-modal="true"]')].at(-1) !== element) return;
       if (evenement.key === 'Escape') {
         evenement.preventDefault();
         onFermer();

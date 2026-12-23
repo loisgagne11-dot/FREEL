@@ -253,7 +253,7 @@ export function depensesRestantesDuMois(moyenne: Euros, dejaPayees: Euros): Euro
  */
 export function projeterDisponible(
   {
-    depart, reserve, entrees, tauxDeCharges, depensesMensuelles, depensesPremierMois,
+    depart, reserve, entrees, tauxDeCharges, depensesMensuelles, depensesParMois,
     dejaVerseCeMois, soldeDepart, chargesPayees, sansVersementTenable
   }: {
     readonly depart: Euros;
@@ -262,10 +262,11 @@ export function projeterDisponible(
     readonly tauxDeCharges: number;
     readonly depensesMensuelles: Euros;
     /**
-     * Les dépenses du PREMIER mois, quand il est entamé : le départ en a déjà
-     * payé une part (voir `depensesRestantesDuMois`). Absent : la moyenne.
+     * Les dépenses de chaque mois, alignées sur `entrees` : le premier n'attend
+     * plus que son reste (`depensesRestantesDuMois`), et une assurance annuelle
+     * tombe dans le sien. Absent : la moyenne, partout.
      */
-    readonly depensesPremierMois?: Euros;
+    readonly depensesParMois?: readonly Euros[];
     /**
      * Ce qu'on s'est déjà versé dans le PREMIER mois : le départ l'a déjà
      * payé (voir `versementSoutenable`). Absent : rien.
@@ -288,7 +289,7 @@ export function projeterDisponible(
   let courant = depart as number;
   const sansVersement: number[] = [];
   const depensesDu = (i: number): Euros =>
-    (i === 0 && depensesPremierMois !== undefined ? depensesPremierMois : depensesMensuelles);
+    depensesParMois?.[i] ?? depensesMensuelles;
   const detail = entrees.map((e, i) => {
     // La TVA et l'impôt naissent avec l'encaissement, comme les cotisations :
     // le disponible les retire ce jour-là, le solde à leur échéance.

@@ -10,7 +10,7 @@ import { provisionIrDe } from './selecteurs.pilote';
 import { moisEnChiffres, tauxCotisationsAu } from './selecteurs.activite';
 import { facturesSuivies } from './selecteurs.pipeline';
 import { plafondDeLAnnee } from './selecteurs.tresorerie';
-import { depensesMoyennesRecentes } from './selecteurs.argent';
+import { depensesMoyennesRecentes } from './selecteurs.depensesPrevues';
 import {
   beneficeNetDeLAnnee, beneficeNetEntre, beneficeNetProjete, comparaisonAnPasse, encoursParAnciennete, moisLisse,
   coutReelDeDepense, realiseEtEncaisse, tauxDePrelevement
