@@ -114,7 +114,7 @@ function ANoter({ paiements, comptes }: { readonly paiements: readonly PaiementA
           réponses pour une ligne finissaient par ne pas écrire la même chose. */}
       <ul className={styles.liste}>
         {vus.map(({ ligne, echeance }) => (
-          <LigneQuiAttend key={ligne.mouvement.id} ligne={ligne} echeance={echeance} onRepondu={setDit}
+          <LigneQuiAttend key={ligne.mouvement.id} avecPiece ligne={ligne} echeance={echeance} onRepondu={setDit}
             compte={ligne.mouvement.compteId == null ? null : libelleDuCompte(comptes, ligne.mouvement.compteId)} />
         ))}
       </ul>

@@ -62,7 +62,7 @@ export function Ligne({ date, montant, titre, banque, details, compte, gestes, s
         <b>{onDeplier === undefined ? titre
           : <button type="button" className={styles.deplier} aria-expanded={depliee === true} onClick={onDeplier}>{titre}</button>}</b>{' '}
         <small>
-          <span>{enCarte && `${dateCourte(date).replace(/\s\d{4}$/u, '')}, `}{banque || 'Sans libellé'}</span>
+          {enCarte && `${dateCourte(date).replace(/\s\d{4}$/u, '')}, `}<span>{banque || 'Sans libellé'}</span>
           {[...details, compte].filter((x) => x !== null).map((x, i) => <span key={i}>{' · '}{x}</span>)}
         </small>
       </span>{' '}
@@ -89,7 +89,7 @@ function raisonDuGroupe({ nature, lignes, ecritures, exacte }: PropositionGroupe
 }
 
 /** Une ligne qui attend : la question, la réponse probable d'un clic, et le reste derrière « Autre ». */
-export function LigneQuiAttend({ ligne, groupe = null, echeance, compte, onRepondu, breve = false, enCarte = false }: {
+export function LigneQuiAttend({ ligne, groupe = null, echeance, compte, onRepondu, breve = false, enCarte = false, avecPiece = false }: {
   readonly ligne: LigneATrancher;
   readonly groupe?: PropositionGroupee | null;
   readonly echeance: EcritureRapprochable | null;
@@ -98,6 +98,8 @@ export function LigneQuiAttend({ ligne, groupe = null, echeance, compte, onRepon
   /** Sur la carte du compte : la question sans ce qui l'a fait poser, que la fenêtre du relevé dit. */
   readonly breve?: boolean;
   readonly enCarte?: boolean;
+  /** Dans Achats, on vient poser une facture : le formulaire s'ouvre d'ici, prérempli de la ligne. */
+  readonly avecPiece?: boolean;
 }) {
   const { mouvement: m, candidats, facture, factures, periodeUrssaf, demande, autreMontant, recurrente, partage } = ligne;
   const telephone = useTelephone();
@@ -232,7 +234,7 @@ export function LigneQuiAttend({ ligne, groupe = null, echeance, compte, onRepon
     ecritAilleurs = true;
     oui = <>{second('TVA', () => regler('tva'))}{second('Impôt', () => regler('impot'))}{second('CFE', () => regler('cfe'))}</>;
   } else if (debit) {
-    oui = <>{autreDepense()}{second('Elle revient', () => setFenetre('revient'))}</>;
+    oui = <>{avecPiece && <a className={styles.oui} href={`#/achats/depense:${encodeURIComponent(m.id)}`}>Un achat, avec sa pièce</a>}{autreDepense()}{second('Elle revient', () => setFenetre('revient'))}</>;
   }
 
   const montant = somme(groupe?.lignes ?? [m]);

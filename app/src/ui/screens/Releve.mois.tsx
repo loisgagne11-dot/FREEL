@@ -3,6 +3,7 @@ import { enregistrerLesRangees } from '../../state/ecritures.rangement';
 import type { DepenseRecurrente } from '../../domain/calculs/depenses.prevues';
 import type { EcritureRapprochable, MouvementBancaire } from '../../domain/calculs/banque';
 import { classeeSeule } from '../../domain/calculs/banque.etat';
+import { REPAS } from '../../domain/calculs/depenses.categories';
 import type { DateISO, Mois } from '../../domain/types';
 import type { Faits } from '../../state/schema';
 import type { Attendu } from '../../state/selecteurs.attendus';
@@ -156,7 +157,9 @@ function LigneRangee({ part: p, rangement: x, gestes: g }: { readonly part: Part
       depliee={depliee} onDeplier={() => setDepliee(!depliee)}
       gestes={(
         <>
-          {p.sansPiece && p.rubrique === 'ponctuelle' && <button type="button" className={styles.oui} onClick={ajouterLaFacture}>Ajouter la facture</button>}
+          {/* Un repas a son écran : la photo, le nombre de convives, la TVA lue sur le ticket. */}
+          {p.sansPiece && p.categorie === REPAS && p.ecriture === null && <a className={styles.oui} href={`#/achats/repas:${encodeURIComponent(mouvement.id)}`}>Photo du ticket</a>}
+          {p.sansPiece && p.rubrique === 'ponctuelle' && (p.categorie !== REPAS || p.ecriture !== null) && <button type="button" className={styles.oui} onClick={ajouterLaFacture}>Ajouter la facture</button>}
           {depliee && <button type="button" className={styles.lien} aria-haspopup="dialog" aria-label={`Changer de rubrique, ${p.nom}`} onClick={() => setChanger(true)}>Changer de rubrique</button>}
         </>
       )}

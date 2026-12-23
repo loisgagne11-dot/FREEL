@@ -3,6 +3,8 @@ import { joursEntre } from '../domain/dates';
 import {
   AVANCE_ECHEANCE_JOURS, type EcritureRapprochable, FENETRE_JOURS, type MouvementBancaire, candidatsPour
 } from '../domain/calculs/banque';
+import { estATraiter } from '../domain/calculs/banque.etat';
+import { cleDeLibelle } from '../domain/calculs/banque.regles';
 import { type Demande, demandePour } from '../domain/calculs/banque.question';
 import type { PeriodeUrssaf } from '../domain/calculs/declarations';
 import { type DateISO, type Euros, euros } from '../domain/types';
@@ -60,8 +62,14 @@ const FENETRE_ACHAT_EN_ATTENTE = 45;
 export function partageDuVirement(
   m: MouvementBancaire, faits: Faits, attendues: readonly EcheanceAttendue[]
 ): PartageDuVirement | null {
-  const habituels = new Set([...faits.mouvementsBancaires].filter((x) => x.id !== m.id && x.sansContrepartie === 'remuneration')
-    .sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6).map((x) => Math.round(partsDuVirement(x).pourToi * 100)));
+  /* Le même bénéficiaire, encore en attente, dit aussi l'habitude : au premier
+     relevé importé rien n'est classé, et c'est là que la part d'impôt se cherchait.
+     Les plus proches de la ligne : en janvier, l'habitude n'est pas celle de décembre. */
+  const cle = cleDeLibelle(m.libelle);
+  const habituels = new Set(faits.mouvementsBancaires.filter((x) => x.id !== m.id
+    && (x.sansContrepartie === 'remuneration' || (x.montant < 0 && cle !== null && estATraiter(x) && cleDeLibelle(x.libelle) === cle)))
+    .map((x) => ({ x, ecart: Math.abs(joursEntre(m.date, x.date)) })).sort((a, b) => a.ecart - b.ecart).slice(0, 6)
+    .map(({ x }) => Math.round((x.sansContrepartie === 'remuneration' ? partsDuVirement(x).pourToi : -x.montant) * 100)));
   const vire = Math.round(-m.montant * 100);
   const annees: readonly number[] = exercicesPossibles(m.date);
   const e = attendues.find((x) => x.dette === 'impot' && x.date !== null && x.montant > 0 && annees.includes(x.exercice)

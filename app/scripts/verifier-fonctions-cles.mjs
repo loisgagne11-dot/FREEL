@@ -248,12 +248,21 @@ try {
   const nApres = (await faitsDe(bureau)).mouvementsBancaires.length;
   constate(nApres === nAvant + 3, 'les lignes nouvelles entrent, celle déjà connue ne double pas', `${nApres - nAvant} ajoutée(s) sur 4`);
 
-  console.log('\n🙋 Les lignes incertaines');
-  const ligne = (libelle) => volet.locator('li').filter({ hasText: libelle }).filter({ has: bureau.locator('button') });
-  await toucher(ligne(/PRLV URSSAF DEMO/).filter({ hasText: /déclarée et payée/ }).getByRole('button', { name: /déclarée et payée/ }), 'dire qu’un débit règle l’URSSAF');
-  await toucher(ligne(/SOCIETE DEMO DIRECT/).getByRole('button', { name: /encaisser/i }), 'dire qu’un crédit règle une facture');
-  await toucher(ligne(/COMPTE PERSONNEL DEMO/).getByRole('button', { name: 'C’est ça' }), 'dire qu’un débit est un versement à soi');
-  await toucher(ligne(/PRLV DGFIP CFE DEMO/).getByRole('button', { name: /marquer payée/ }), 'dire qu’un débit règle la CFE');
+  console.log('\n🗂️  Les lignes rangées, et ce qui reste à dire');
+  const texteDuVolet = (await volet.innerText()).replace(/\s+/g, ' ');
+  constate(/Facture 2026-014 : payée d’après ce relevé/.test(texteDuVolet), 'l’import dit la facture que ce relevé montre payée');
+  constate((await faitsDe(bureau)).recettes.find((r) => r.numero === '2026-014')?.encaisseeLe === null, 'rien n’est écrit tant qu’on n’a pas enregistré');
+  // Le geste demandé le 23/12 : la facture, d'un clic, au Pilote, et elle seule.
+  await ouvrir(bureau, base, 'pilote');
+  await toucher(bureau.getByRole('button', { name: 'Marquer payée, Facture 2026-014' }), 'marquer la facture payée depuis le Pilote');
+  const auPilote = await faitsDe(bureau);
+  constate(auPilote.recettes.find((r) => r.numero === '2026-014')?.encaisseeLe === '2026-12-14' && auPilote.echeances.every((e) => e.nature !== 'cfe' || e.payeeLe !== '2026-12-15'),
+    'le Pilote n’écrit que cette facture');
+  await ouvrir(bureau, base, 'tresorerie/questions');
+  const enAttente = async () => (await faitsDe(bureau)).mouvementsBancaires.filter((m) => m.rapprocheAvec === null && m.sansContrepartie === null && !m.ignoree);
+  const avantDEnregistrer = await enAttente();
+  await toucher(volet.getByRole('button', { name: 'Enregistrer', exact: true }), 'enregistrer d’un coup ce que FREEL a rangé');
+  const encore = new Set((await enAttente()).map((m) => m.id));
   const f = await faitsDe(bureau);
   constate(f.periodesDeclarees.some((p) => p.periode === '2026-09') && f.echeances.some((e) => e.nature === 'urssaf' && e.periode === '2026-T3' && e.payeeLe === '2026-12-14'),
     'le T3 est déclaré et payé, à la date du débit');
@@ -261,7 +270,12 @@ try {
   constate(f.echeances.some((e) => e.nature === 'cfe' && e.payeeLe === '2026-12-15'), 'la CFE est payée');
 
   const apres = await compteLu(bureau, base);
-  const bouge = -4597.56 + 2160 - 1000 - 214;
+  /* Les lignes du jeu qui attendaient partent avec « Enregistrer » : un achat noté
+     sort du solde ; une échéance déjà notée payée en était déjà sortie. */
+  const payeesAvant = new Set(auPilote.echeances.filter((e) => e.payeeLe !== null).map((e) => e.id));
+  const autres = avantDEnregistrer.filter((m) => !encore.has(m.id) && !/URSSAF|COMPTE PERSONNEL|CFE/.test(m.libelle)
+    && !payeesAvant.has(f.mouvementsBancaires.find((x) => x.id === m.id)?.rapprocheAvec)).reduce((t, m) => t + m.montant, 0);
+  const bouge = -4597.56 + 2160 - 1000 - 214 + autres;
   constate(proche(apres.solde, avant.solde + bouge), 'le solde bouge des seules lignes nouvelles', `${avant.solde} → ${apres.solde} €`);
   constate(apres.CFE === 0, 'la CFE payée quitte les provisions', `${avant.CFE} → ${apres.CFE} €`);
   constate(apres.URSSAF < avant.URSSAF - 4000, 'le trimestre payé quitte les provisions', `${avant.URSSAF} → ${apres.URSSAF} €`);

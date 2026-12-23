@@ -304,7 +304,7 @@ const VUES = [
     hash: '#/tresorerie', nom: `tresorerie-${nom}`, scene: 'pilote', recharger: true,
     clics: [...(LARGEUR < 761 ? ['button:has-text("Par mois")'] : []), ...clics], apres: 'text=Jour le plus bas'
   })),
-  { hash: '#/tresorerie/questions', nom: 'tresorerie-questions', scene: 'pilote', recharger: true, attendre: '[role="dialog"] >> text=À toi de dire' },
+  { hash: '#/tresorerie/questions', nom: 'tresorerie-questions', scene: 'pilote', recharger: true, attendre: '[role="dialog"] >> text=À vérifier' },
   /* Le relevé n'avait pas de capture : un écran que rien ne photographie ne
      se compare à rien, et c'est sur lui que le lot 28 a posé « ignorée ». Il
      vit sous la Trésorerie depuis le lot 51, en plan de travail. */
@@ -314,13 +314,14 @@ const VUES = [
   /* Un virement perso qui comprend de l'impôt (lot 83, planche `mouvements.html`,
      2) : la part de 600 € est inventée pour la planche, elle ne vit qu'ici. */
   { hash: '#/tresorerie/releve', nom: 'tresorerie-releve-impot', scene: 'virementImpot', recharger: true,
-    clics: ['[role="dialog"] li:has-text("pour l’impôt") button[aria-expanded]', '[role="dialog"] button:has-text("Changer la part d’impôt")'], apres: 'text=Ton dû baisse de' },
-  /* Ce qui attend, ce qui s'est classé seul (lot 84) ; puis « Autre chose » ouvert,
+    clics: ['[role="dialog"] button[aria-expanded]:has-text("Rémunération")', '[role="dialog"] li:has-text("d’impôt (revenus") button[aria-expanded]', '[role="dialog"] button:has-text("Changer la part d’impôt")'], apres: 'text=Ton dû baisse de' },
+  /* Ce qui attend, ce qui s'est classé seul (lot 84) ; puis « Autre » ouvert,
      le ticket d'un repas, et les règles dans Réglages. */
-  { hash: '#/tresorerie/releve', nom: 'tresorerie-releve-classement', scene: 'classement', attendre: 'text=classée seule', hauteurAuTelephone: 2600 },
+  { hash: '#/tresorerie/releve', nom: 'tresorerie-releve-classement', scene: 'classement', recharger: true,
+    clics: ['[role="dialog"] button[aria-expanded]:has-text("Impôt")', '[role="dialog"] button[aria-expanded]:has-text("Autres dépenses")'], apres: 'text=rangée seule', hauteurAuTelephone: 2600 },
   { hash: '#/tresorerie/releve', nom: 'tresorerie-releve-autre-chose', scene: 'classement', recharger: true,
     // Dans le volet : la page derrière pose les mêmes questions, et son bouton est masqué.
-    clics: ['[role="dialog"] button:has-text("Autre chose")'], apres: '[role="dialog"] button:has-text("Ignorer")', hauteurAuTelephone: 2600 },
+    clics: ['[role="dialog"] li button:text-is("Autre")'], apres: '[role="dialog"] button:has-text("Dépense qui revient")', hauteurAuTelephone: 2600 },
   { hash: '#/achats/repas:mv-repas-11', nom: 'achats-repas', scene: 'classement', recharger: true, attendre: 'text=ton nom et ton adresse', hauteurAuTelephone: 1500 },
   { hash: '#/reglages/tresorerie/regles', nom: 'reglages-regles', scene: 'classement', recharger: true, attendre: '[data-ligne="regles"] li', hauteurAuTelephone: 2000 },
   { hash: '#/tresorerie/releve', nom: 'tresorerie-releve-retirer', clics: ['[role="dialog"] button:has-text("Tes comptes")', 'button:has-text("Retirer « Compte perso démo »")'],

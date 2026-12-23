@@ -3,7 +3,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { ouvrirLEtat, texteDeLEtat } from '../../test/unEtat';
 import { dateISO, euros, ratio } from '../../domain/types';
 import { type Depense, type Faits, faitsVides } from '../../state/schema';
 import { useFaits } from '../../state/store';
@@ -52,20 +51,35 @@ const ligneDe = (libelle: string): HTMLElement => screen.getByText(libelle).clos
 
 /** Renommer, retirer, effacer : repliés en bas de la fenêtre, on n'y vient qu'exprès. */
 const tesComptes = (u: ReturnType<typeof userEvent.setup>) => u.click(screen.getByRole('button', { name: /^(Tes comptes|Effacer le relevé)/ }));
-const texteDe = texteDeLEtat;
 /** Les fenêtres se téléchargent au premier toucher : la première fois prend plus d'une seconde. */
 const LONG = { timeout: 5000 };
 
-/** Les classements moins probables sont derrière « Autre chose » : la question, elle, a sa réponse d'un clic. */
+/** Tout ouvrir : les rubriques du mois sont fermées à l'arrivée. */
+async function ouvrirLeMois(u: ReturnType<typeof userEvent.setup>): Promise<void> {
+  for (const nom of ['Rentrées', 'Sorties', 'Rien à voir avec mon activité']) {
+    const section = screen.queryByRole('region', { name: nom });
+    for (const b of section?.querySelectorAll<HTMLElement>('div > button[aria-expanded="false"]') ?? []) await u.click(b);
+  }
+}
+const aVerifier = (): HTMLElement => screen.getByRole('region', { name: /^À vérifier/ });
+const texteAVerifier = (): string => (aVerifier().textContent ?? '').replace(/\s+/gu, ' ');
+
+/** « Autre » sur un doute, « Changer de rubrique » sur une ligne rangée : la même fenêtre. */
 async function autreChose(u: ReturnType<typeof userEvent.setup>, libelle: string): Promise<HTMLElement> {
-  await u.click(within(ligneDe(libelle)).getByRole('button', { name: /^(Autre chose|Répondre)$/ }));
-  return screen.findByRole('dialog', { name: 'C’est quoi ?' }, LONG);
+  if (screen.queryByText(libelle) === null) await ouvrirLeMois(u);
+  const doute = within(ligneDe(libelle)).queryByRole('button', { name: /^(Autre|Répondre)$/ });
+  if (doute !== null) await u.click(doute);
+  else {
+    await u.click(within(ligneDe(libelle)).getAllByRole('button').find((b) => b.getAttribute('aria-expanded') === 'false')!);
+    await u.click(within(ligneDe(libelle)).getByRole('button', { name: /^Changer de rubrique/ }));
+  }
+  return screen.findByRole('dialog', { name: /^(C’est quoi \?|Changer de rubrique)$/ }, LONG);
 }
 
-/** « Un virement pour moi », puis tout pour soi ou une part d'impôt. */
+/** « Rémunération », puis tout pour soi ou une part d'impôt. */
 async function pourMoi(u: ReturnType<typeof userEvent.setup>, libelle: string, suite: RegExp): Promise<HTMLElement> {
   const d = await autreChose(u, libelle);
-  await u.click(within(d).getByRole('button', { name: /^Un virement pour moi/ }));
+  await u.click(within(d).getByRole('button', { name: /^Rémunération/ }));
   await u.click(within(d).getByRole('button', { name: suite }));
   return d;
 }
@@ -172,7 +186,7 @@ describe('import', () => {
     semer({ depenses: [aDemander()] });
     render(<Releve />);
     const utilisateur = await importer();
-    await utilisateur.click(within(ligneDe('PRLV ABONNEMENT')).getByRole('button', { name: 'C’est ça' }));
+    await pourMoi(utilisateur, 'PRLV ABONNEMENT', /^Tout est pour moi/);
 
     await tesComptes(utilisateur);
     await utilisateur.click(screen.getByRole('button', { name: /Effacer les opérations/ }));
@@ -250,37 +264,42 @@ describe('rapprochement', () => {
     render(<Releve />);
     await importer();
     await screen.findByText(/1 classée\(s\) seule\(s\)/);
-    expect(texteDe('C’est rapproché')).toMatch(/Abonnement.*rangée seule : montant et date de l’achat que tu avais noté/);
+    await ouvrirLeMois(userEvent.setup());
+    expect(ligneDe('PRLV ABONNEMENT').textContent).toMatch(/Abonnement.*rangée seule : montant et date de l’achat que tu avais noté/);
     expect(useFaits.getState().faits.depenses).toMatchObject([{ id: 'dep-1', justificatifId: 'j1' }]);
     expect(useFaits.getState().faits.mouvementsBancaires.find((m) => m.montant === -120)?.rapprocheAvec).toBe('dep-1');
   });
 
   // L'ancienne application appariait seule : un appariement faux devenait
-  // invisible.
-  it('propose sans trancher, même quand un seul candidat correspond', async () => {
+  // invisible. Ici la ligne se range à vue, et rien ne s'écrit avant le geste.
+  it('range l’achat retrouvé, et n’écrit rien avant « Enregistrer »', async () => {
     semer({ depenses: [aDemander()] });
     render(<Releve />);
-    await importer();
-
-    expect(ligneDe('PRLV ABONNEMENT').textContent).toMatch(/Abonnement.*\u00a0\?.*même montant : à toi de confirmer/);
-    // Rien n'est rapproché tant que personne n'a cliqué.
-    expect(useFaits.getState().faits.mouvementsBancaires[0]?.rapprocheAvec).toBeNull();
+    const u = await importer();
+    await screen.findByText(/2 lignes rangées, à enregistrer\./);
+    await ouvrirLeMois(u);
+    expect(ligneDe('PRLV ABONNEMENT').textContent).toMatch(/Abonnement/);
+    expect(useFaits.getState().faits.mouvementsBancaires.every((m) => m.rapprocheAvec === null && m.sansContrepartie === null)).toBe(true);
+    await u.click(screen.getByRole('button', { name: 'Enregistrer' }));
+    expect(screen.getByText('2 lignes enregistrées.')).toBeTruthy();
+    expect(document.activeElement?.textContent).toBe('2 lignes enregistrées.');
+    expect(useFaits.getState().faits.mouvementsBancaires.find((m) => m.montant === -120)?.rapprocheAvec).toBe('dep-1');
+    expect(useFaits.getState().faits.depenses).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: 'Enregistrer' })).toBeNull();
   });
 
-  it('rattache au clic, et permet de défaire', async () => {
-    semer({ depenses: [aDemander()] });
+  it('« Autre dépense » la note au clic, et se défait', async () => {
     render(<Releve />);
-    const utilisateur = await importer();
+    const u = await importer();
+    await u.click(within(aVerifier()).getByRole('button', { name: 'Autre dépense' }));
+    const { depenses, mouvementsBancaires } = useFaits.getState().faits;
+    expect(depenses).toMatchObject([{ montantTtc: 120, tauxSuppose: true, justificatifId: null }]);
+    expect(mouvementsBancaires.find((m) => m.montant === -120)?.rapprocheAvec).toBe(depenses[0]?.id);
 
-    await utilisateur.click(within(ligneDe('PRLV ABONNEMENT')).getByRole('button', { name: 'C’est ça' }));
-    const rapproche = useFaits.getState().faits.mouvementsBancaires
-      .find((m) => m.rapprocheAvec !== null);
-    expect(rapproche?.rapprocheAvec).toBe('dep-1');
-
-    expect(document.activeElement?.textContent).toBe('Défaire');
-    await utilisateur.click(screen.getByRole('button', { name: /^Défaire/ }));
-    expect(useFaits.getState().faits.mouvementsBancaires
-      .every((m) => m.rapprocheAvec === null)).toBe(true);
+    expect(document.activeElement?.textContent).toMatch(/^(Défaire|Annuler)$/);
+    await u.click(document.activeElement as HTMLElement);
+    expect(useFaits.getState().faits.mouvementsBancaires.every((m) => m.rapprocheAvec === null)).toBe(true);
+    expect(useFaits.getState().faits.depenses).toHaveLength(0);
   });
 
   // Sans cet état, frais bancaires et virements personnels resteraient
@@ -290,28 +309,31 @@ describe('rapprochement', () => {
     const utilisateur = await importer();
 
     const d = await autreChose(utilisateur, 'FRAIS DE TENUE DE COMPTE');
-    await utilisateur.click(within(d).getByRole('button', { name: /^Des frais de banque/ }));
+    await utilisateur.click(within(d).getByRole('button', { name: /^Frais de banque/ }));
     expect(useFaits.getState().faits.mouvementsBancaires
       .some((m) => m.sansContrepartie !== null)).toBe(true);
-    expect(ligneDe('FRAIS DE TENUE DE COMPTE').textContent).toMatch(/Frais ou remboursement.*compte dans ton solde/);
+    expect(within(aVerifier()).getByText('FRAIS DE TENUE DE COMPTE').closest('li')?.textContent).toMatch(/Frais ou remboursement.*compte dans ton solde/);
   });
 
-  it('dit quand rien ne correspond, au lieu de laisser la ligne muette', async () => {
+  it('demande seulement ce que rien ne range, et compte à part le reste', async () => {
     render(<Releve />);
-    await importer();
-    expect(screen.getAllByText('C’est quoi ?').length).toBe(2);
+    const u = await importer();
+    expect(screen.getByRole('region', { name: 'À vérifier 1' })).toBeTruthy();
+    expect(screen.getAllByText('C’est quoi ?').length).toBe(1);
+    expect(screen.getByRole('group', { name: 'Lignes rangées, à enregistrer' }).textContent).toMatch(/^1 ligne rangée/);
     // Une sortie inexpliquée peut devenir un achat, pièce et TVA comprises (14/12).
-    expect(screen.getAllByRole('link', { name: /Un achat, avec sa pièce/ })[0]?.getAttribute('href')).toMatch(/^#\/achats\/depense:/);
+    const d = await autreChose(u, 'PRLV ABONNEMENT');
+    expect(within(d).getByRole('link', { name: /^Autre dépense, avec sa facture/ }).getAttribute('href')).toMatch(/^#\/achats\/depense:/);
   });
 
-  it('compte séparément ce qui est tranché et ce qui reste', async () => {
-    semer({ depenses: [aDemander()] });
+  it('une ligne rangée change de rubrique, et la réponse s’écrit', async () => {
     render(<Releve />);
-    const utilisateur = await importer();
-
-    expect(texteDe('À toi de dire')).toMatch(/2 questions, 124,50 €/);
-    await utilisateur.click(within(ligneDe('PRLV ABONNEMENT')).getByRole('button', { name: 'C’est ça' }));
-    expect(texteDe('À toi de dire')).toMatch(/1 question, 4,50 €/);
+    const u = await importer();
+    const d = await autreChose(u, 'FRAIS DE TENUE DE COMPTE');
+    expect(d.getAttribute('aria-label') ?? d.textContent).toMatch(/Changer de rubrique/);
+    await u.click(within(d).getByRole('button', { name: /^Rien à voir/ }));
+    expect(useFaits.getState().faits.mouvementsBancaires.find((m) => m.montant === -4.5)?.ignoree).toBe(true);
+    expect(screen.queryByRole('button', { name: 'Enregistrer' })).toBeNull();
   });
 });
 
@@ -325,34 +347,46 @@ describe('ce qui est rapproché', () => {
     semer({ mouvementsBancaires: [mv('1', '2026-07-15')] });
     render(<Releve />);
     const u = userEvent.setup();
+    await ouvrirLeMois(u);
     expect(screen.queryByRole('button', { name: /^Reprendre/ })).toBeNull();
     await u.click(within(ligneDe('OP 1')).getByRole('button', { name: 'Versé à toi' }));
     expect(within(ligneDe('OP 1')).getByRole('button', { name: /Retirer du relevé/ })).toBeTruthy();
     await u.click(within(ligneDe('OP 1')).getByRole('button', { name: /^Reprendre/ }));
-    expect(texteDe('À toi de dire')).toMatch(/1 question.*OP 1/);
+    expect(texteAVerifier()).toMatch(/^À vérifier 1.*OP 1/);
   });
 
-  // Une question de l'an dernier ne se perd pas parce qu'on regarde cette année ; une ligne réglée, si.
-  it('se lit par année, les questions restant toujours là', async () => {
+  // Une question de l'an dernier ne se perd pas parce qu'on regarde ce mois-ci ; une ligne réglée, si.
+  it('se lit par mois, les questions restant toujours là', async () => {
     semer({ mouvementsBancaires: [mv('1', '2026-07-15'), mv('2', '2025-07-15'), mv('3', '2025-08-15', { sansContrepartie: null })] });
     render(<Releve />);
-    expect(texteDe('C’est rapproché')).toMatch(/1 versement.*OP 1/);
+    const u = userEvent.setup();
+    const mois = () => screen.getByRole<HTMLSelectElement>('combobox', { name: 'Mois affiché' });
+    expect(mois().value).toBe('2026-07');
+    await ouvrirLeMois(u);
+    expect(screen.getByText('OP 1')).toBeTruthy();
     expect(screen.queryByText('OP 2')).toBeNull();
-    expect(texteDe('À toi de dire')).toMatch(/OP 3/);
-    await userEvent.setup().click(screen.getByRole('button', { name: 'Année précédente' }));
-    expect(texteDe('C’est rapproché')).toMatch(/OP 2/);
+    expect(texteAVerifier()).toMatch(/OP 3/);
+    await u.click(screen.getByRole('button', { name: 'Mois précédent' }));
+    expect(mois().value).toBe('2026-06');
+    await u.selectOptions(mois(), '2025-07');
+    await ouvrirLeMois(u);
+    expect(screen.getByText('OP 2')).toBeTruthy();
     expect(screen.queryByText('OP 1')).toBeNull();
-    expect(texteDe('À toi de dire')).toMatch(/OP 3/);
+    expect(texteAVerifier()).toMatch(/OP 3/);
   });
 
-  it('compte chaque ligne une fois, ce que tu as noté compris', () => {
+  it('chaque ligne est dans sa rubrique, ce que tu as noté compris', async () => {
     semer({
       mouvementsBancaires: [mv('1', '2026-07-15'), mv('2', '2026-07-16', { sansContrepartie: null, ignoree: true }), mv('3', '2026-07-17', { sansContrepartie: 'autre' })],
       mouvementsDuCompte: [{ id: 'n', date: dateISO('2026-07-18'), montant: euros(-4), nature: 'frais', libelle: 'Frais notés' }]
     });
     render(<Releve />);
-    expect(texteDe('C’est rapproché')).toMatch(/4 0 à une pièce, 1 versement, 0 rangée seule, 1 sans pièce, 1 hors activité, 1 noté par toi/);
-    expect(ligneDe('Frais notés').textContent).toMatch(/noté par toi/);
+    const sorties = screen.getByRole('region', { name: 'Sorties' });
+    const lignes = [...sorties.querySelectorAll('button')].map((b) => (b.textContent ?? '').replace(/\s+/gu, ' ').trim());
+    expect(lignes).toEqual([expect.stringMatching(/^Frais de banque, remboursements 2 lignes 104 €$/), expect.stringMatching(/^Rémunération 100 €$/)]);
+    expect(screen.getByRole('region', { name: 'Rien à voir avec mon activité' }).textContent).toMatch(/ne compte nulle part.*1 ligne/);
+    await ouvrirLeMois(userEvent.setup());
+    expect(ligneDe('noté par toi').textContent).toMatch(/Frais notés/);
   });
 });
 
@@ -420,10 +454,10 @@ describe('rémunération versée', () => {
     ].join('\n'));
     const d = await autreChose(utilisateur, 'VIR RECU CLIENT');
 
-    // « Un remboursement, un apport » reste offert. « Un virement pour moi »,
+    // « Un remboursement, un apport » reste offert. « Rémunération »,
     // non : ce serait inviter à classer une recette hors du chiffre d'affaires.
     expect(within(d).getByRole('button', { name: /^Un remboursement, un apport/ })).toBeTruthy();
-    expect(within(d).queryByRole('button', { name: /^Un virement pour moi/ })).toBeNull();
+    expect(within(d).queryByRole('button', { name: /^Rémunération/ })).toBeNull();
   });
 
   it('se reprend, comme tout classement', async () => {
@@ -507,7 +541,7 @@ describe('un débit du montant d’une échéance', () => {
     expect(mv()?.rapprocheAvec).toBe('ech-1');
   });
 
-  it.each(['Des frais de banque, un remboursement', 'Un virement pour moi'])(
+  it.each(['Frais de banque, un remboursement', 'Rémunération'])(
     '« %s » avertit avant d’écrire', async (nom) => {
       semer({ echeances: [urssaf()], mouvementsBancaires: [ligne()] });
       render(<Releve />);
@@ -526,7 +560,7 @@ describe('un débit du montant d’une échéance', () => {
     render(<Releve />);
     const u = userEvent.setup();
     const d = await autreChose(u, 'PRLV DEMO');
-    await u.click(within(d).getByRole('button', { name: /^Des frais de banque/ }));
+    await u.click(within(d).getByRole('button', { name: /^Frais de banque/ }));
     await u.click(screen.getByRole('button', { name: 'Non, autre chose' }));
     expect(mv()?.sansContrepartie).toBe('autre');
   });
@@ -551,42 +585,77 @@ describe('les questions, les réponses, et ce qui se classe seul', () => {
     render(<Releve />);
     const u = await importer(csv('15/07/2026;PRLV DGFIP CFE;-214,00'));
     await screen.findByText(/1 classée\(s\) seule\(s\)/);
-    const groupe = ouvrirLEtat('C’est rapproché');
-    expect(groupe.textContent).toMatch(/1 rangée seule.*CFE.*échéance payée.*rangée seule : montant et date de l’échéance/);
+    const groupe = screen.getByRole('region', { name: 'Sorties' });
+    await ouvrirLeMois(u);
+    expect(groupe.textContent).toMatch(/CFE.*échéance payée.*rangée seule : montant et date de l’échéance/);
     await u.click(within(groupe).getByRole('button', { name: /CFE.*échéance payée/ }));
     expect(useFaits.getState().faits.echeances[0]?.payeeLe).toBe('2026-07-15');
     await u.click(within(groupe).getByRole('button', { name: /Annuler/ }));
     expect(useFaits.getState().faits.echeances[0]?.payeeLe).toBeNull();
-    expect(within(ouvrirLEtat('À toi de dire')).getByText('PRLV DGFIP CFE')).toBeTruthy();
+    expect(within(aVerifier()).getByText('PRLV DGFIP CFE')).toBeTruthy();
   });
 
-  it('« Assurance RC Pro » d’un clic crée l’achat, et dit la règle retenue', async () => {
+  it('une même assurance deux mois de suite est une dépense qui revient, écrite en une fois', async () => {
     render(<Releve />);
     const u = await importer(csv('03/06/2026;PRLV ASSURANCE DEMO;-42,00', '03/07/2026;PRLV ASSURANCE DEMO;-42,00'));
-    await u.click(screen.getAllByRole('button', { name: 'Assurance RC Pro' })[0]!);
-    expect(screen.getByText(/Retenu : RC Pro revient chaque mois, et se rangera seule dans tes achats\. Une autre ligne en attente l’a suivie\./)).toBeTruthy();
+    expect(screen.queryByRole('region', { name: /^À vérifier/ })).toBeNull();
+    expect(screen.getByRole('group', { name: 'Lignes rangées, à enregistrer' }).textContent).toMatch(/2 lignes rangées, de juin à juillet/);
+    await u.click(screen.getByRole('button', { name: 'Enregistrer' }));
     const { depenses, depensesRecurrentes } = useFaits.getState().faits;
-    expect(depenses.map((d) => [d.categorie, d.tauxTva, d.justificatifId])).toEqual([['Assurance RC Pro', 0, null], ['Assurance RC Pro', 0, null]]);
+    expect(depenses.map((d) => [d.categorie, d.tauxTva, d.justificatifId])).toEqual([[null, 0, null], [null, 0, null]]);
     expect(depensesRecurrentes).toMatchObject([{ rythme: 'mois', montantTtc: 42 }]);
     expect(depenses.every((d) => d.recurrenteId === depensesRecurrentes[0]?.id)).toBe(true);
   });
 
-  it('un restaurant se demande, et mène à la photo du ticket', async () => {
+  it('vue une seule fois, l’assurance se demande : FREEL n’invente pas son rythme', async () => {
     render(<Releve />);
-    await importer(csv('19/07/2026;CB BISTROT DEMO;-46,80'));
-    expect(ligneDe('CB BISTROT DEMO').textContent).toMatch(/Un repas\u00a0\?.*première fois chez ce commerçant/);
-    expect(screen.getByRole('link', { name: 'Repas pro, photo du ticket' }).getAttribute('href')).toMatch(/^#\/achats\/repas:/);
+    const u = await importer(csv('03/07/2026;PRLV ASSURANCE DEMO;-42,00'));
+    await u.click(within(aVerifier()).getByRole('button', { name: 'Assurance RC Pro' }));
+    expect(await screen.findByRole('dialog', { name: 'Une dépense qui revient' }, LONG)).toBeTruthy();
+    expect(useFaits.getState().faits.depensesRecurrentes).toHaveLength(0);
+  });
+
+  it('un restaurant se range dans « Autres dépenses », et mène à la photo du ticket', async () => {
+    render(<Releve />);
+    const u = await importer(csv('19/07/2026;CB BISTROT DEMO;-46,80'));
+    await ouvrirLeMois(u);
+    expect(ligneDe('CB BISTROT DEMO').textContent).toMatch(/Repas/);
+    expect(screen.getByRole('link', { name: 'Photo du ticket' }).getAttribute('href')).toMatch(/^#\/achats\/repas:/);
     expect(mouvement('CB BISTROT DEMO')?.rapprocheAvec).toBeNull();
   });
 
-  it('un virement perso se demande toujours, impôt compris ou non', async () => {
+  it('un virement perso se range en rémunération, sans poser de règle', async () => {
     render(<Releve />);
     const u = await importer(csv('27/06/2026;VIR VERS COMPTE PERSONNEL DEMO;-3000,00', '27/07/2026;VIR VERS COMPTE PERSONNEL DEMO;-3000,00'));
-    const premier = screen.getAllByRole('button', { name: 'C’est ça' })[0]!;
-    expect(screen.getAllByRole('button', { name: 'Il comprend de l’impôt' })).toHaveLength(2);
-    await u.click(premier);
+    await u.click(screen.getByRole('button', { name: 'Enregistrer' }));
+    expect(useFaits.getState().faits.mouvementsBancaires.map((m) => [m.sansContrepartie, m.impot ?? null])).toEqual([['remuneration', null], ['remuneration', null]]);
     expect(useFaits.getState().faits.reglesClassement).toHaveLength(0);
-    expect(screen.getByText(/même bénéficiaire qu’un virement déjà classé/)).toBeTruthy();
+  });
+
+  /* « Surtout pour les impôts » (propriétaire, 23/12) : 3 150 € pour un acompte de 150 €. */
+  it('un virement du montant habituel plus l’acompte se demande, et s’écrit d’un clic', async () => {
+    semer({ echeances: [{ id: 'ac', nature: 'impot', montant: euros(150), echeanceLe: dateISO('2026-12-15'), payeeLe: null, montantPaye: null, exercice: 2026 }] });
+    vi.useFakeTimers({ shouldAdvanceTime: true, now: new Date(2026, 11, 20) });
+    try {
+      render(<Releve />);
+      const u = await importer(csv('27/09/2026;VIR VERS COMPTE PERSONNEL DEMO;-3000,00', '27/10/2026;VIR VERS COMPTE PERSONNEL DEMO;-3000,00', '10/12/2026;VIR VERS COMPTE PERSONNEL DEMO;-3150,00'));
+      expect(texteAVerifier()).toMatch(/150 € d’impôt dedans \?/);
+      await u.click(within(aVerifier()).getByRole('button', { name: 'Oui' }));
+      expect(useFaits.getState().faits.mouvementsBancaires.find((m) => m.montant === -3150)).toMatchObject({ sansContrepartie: 'remuneration', impot: { montant: 150, exercice: 2026 } });
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('« PRLV DGFIP » se dit en un clic, puis se rattache à l’échéance de cette nature', async () => {
+    semer({ echeances: [cfe({ montant: euros(214) })] });
+    render(<Releve />);
+    const u = await importer(csv('15/07/2026;PRLV DGFIP DEMO;-512,00'));
+    expect(texteAVerifier()).toMatch(/TVA, impôt ou CFE \?.*aucun montant attendu ne correspond/);
+    await u.click(within(aVerifier()).getByRole('button', { name: 'CFE' }));
+    // 512 € pour 214 € attendus : on ne la dit pas payée sans la montrer.
+    const d = await screen.findByRole('dialog', { name: 'Quelle échéance, CFE ?' }, LONG);
+    expect(useFaits.getState().faits.echeances[0]?.payeeLe).toBeNull();
+    await u.click(within(d).getByRole('button', { name: /CFE.*214/ }));
+    expect(useFaits.getState().faits.echeances[0]).toMatchObject({ payeeLe: '2026-07-15', montantPaye: 512 });
   });
 });
 
@@ -600,18 +669,27 @@ describe('deux virements pour plusieurs prélèvements', () => {
   });
   const troisEcheances = { echeances: [ech('e1', 'cfe', 214), ech('e2', 'impot', 150), ech('e3', 'tva', 1136)] };
 
-  it('ne posent qu’une question, y répondent d’un clic, et se défont d’un clic', async () => {
+  it('se rangent ensemble quand le total tombe juste, chaque échéance dans sa rubrique, et se défont', async () => {
     semer({ ...troisEcheances, mouvementsBancaires: [vir('v1', '2026-07-10', -900), vir('v2', '2026-07-14', -600)] });
     render(<Releve />);
     const u = userEvent.setup();
-    expect(texteDe('À toi de dire')).toMatch(/1 question, 1.500,00 €.*2 virements · même total que ces 3 prélèvements/);
-    await u.click(within(ouvrirLEtat('À toi de dire')).getByRole('button', { name: 'C’est ça' }));
     const payees = () => useFaits.getState().faits.echeances.filter((e) => e.payeeLe !== null).length;
-    expect(payees()).toBe(3);
-    expect(texteDe('À toi de dire')).toMatch(/Payé depuis ton autre compte.*2 virements, 10 juil\. et 14 juil\..*CFE 214 €/);
-    await u.click(screen.getByRole('button', { name: /^Défaire/ }));
+    const sorties = () => (screen.getByRole('region', { name: 'Sorties' }).textContent ?? '').replace(/\s+/gu, ' ');
+    // Compter aussi les virements aurait doublé les sorties.
+    expect(sorties()).toMatch(/^Sorties prévu 1 500 € 1 500 €TVA.*1 136 €.*CFE.*214 €.*Impôt.*150 €/);
     expect(payees()).toBe(0);
-    expect(texteDe('À toi de dire')).toMatch(/1 question/);
+    await u.click(screen.getByRole('button', { name: 'Enregistrer' }));
+    expect(screen.getByText('2 lignes enregistrées : 3 échéances payées.')).toBeTruthy();
+    expect(payees()).toBe(3);
+    expect(sorties()).toMatch(/^Sorties prévu 1 500 € 1 500 €/);
+    await ouvrirLeMois(u);
+    const cfe = screen.getAllByText('VIR VERS COMPTE PRO DEMO').map((e) => e.closest('li')!).find((l) => /^\d\d\/\d\dCFE/.test(l.textContent ?? ''))!;
+    expect(cfe.textContent).toMatch(/2 virements, 10 juil\. et 14 juil\./);
+    await u.click(within(cfe).getAllByRole('button')[0]!);
+    await u.click(within(cfe).getByRole('button', { name: /^Défaire/ }));
+    expect(payees()).toBe(0);
+    // Défaite, elle se demande : la ranger de nouveau au même endroit n'aurait rien défait.
+    expect(texteAVerifier()).toMatch(/^À vérifier 1.*2 virements/);
   });
 
   it('se choisissent à la main quand le total ne tombe pas juste, et disent le reste', async () => {
@@ -636,15 +714,17 @@ describe('« Pas encore passé »', () => {
     render(<Releve entree="attendus" />);
     const u = userEvent.setup();
     // Sans relevé non plus : c'est par là qu'on commence, avant d'avoir importé.
-    expect(within(ouvrirLEtat('Pas encore passé')).getByRole('button', { name: '+ Une dépense qui revient' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '+ Une dépense qui revient' })).toBeTruthy();
     cleanup();
     semer({ depensesRecurrentes: [{
       id: 'r1', libelle: 'RC Pro', fournisseur: 'RC Pro', cle: null, montantTtc: euros(42), variable: false, rythme: 'mois',
       depuis: dateISO('2020-01-05'), jusquAu: null, categorie: 'Assurance RC Pro', tauxTva: ratio(0), provenance: 'france'
     }] });
     render(<Releve entree="attendus" />);
-    expect(texteDe('Pas encore passé')).toMatch(/RC Pro.*42 € TTC/);
-    await u.click(within(ouvrirLEtat('Pas encore passé')).getAllByRole('button', { name: /^RC Pro/ })[0]!);
+    const attendu = screen.getByText('Pas encore passé').closest('details')!;
+    expect(attendu.open).toBe(true);
+    expect(attendu.textContent).toMatch(/RC Pro.*42.€.*TTC/);
+    await u.click(within(attendu).getAllByRole('button', { name: /^RC Pro/ })[0]!);
     const d = await screen.findByRole('dialog', { name: 'Une dépense qui revient' }, LONG);
     await u.clear(await within(d).findByLabelText('Montant TTC', {}, LONG));
     await u.type(within(d).getByLabelText('Montant TTC'), '45,50');
@@ -661,11 +741,13 @@ describe('la facture qui arrive après', () => {
     semer({ depenses: [depense({ rapprochement: 'rapproche' })], mouvementsBancaires: [mvt] });
     render(<Releve />);
     const u = userEvent.setup();
+    await ouvrirLeMois(u);
     await u.click(within(ligneDe('CB OP')).getByRole('button', { name: 'Abonnement' }));
     expect(screen.getByRole('link', { name: 'Ajouter la facture' }).getAttribute('href')).toBe('#/achats/piece:dep-1');
     cleanup();
     semer({ depenses: [depense({ rapprochement: 'rapproche', justificatifId: 'j1' })], mouvementsBancaires: [mvt] });
     render(<Releve />);
+    await ouvrirLeMois(u);
     await u.click(within(ligneDe('CB OP')).getByRole('button', { name: 'Abonnement' }));
     expect(screen.queryByRole('link', { name: 'Ajouter la facture' })).toBeNull();
   });
