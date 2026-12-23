@@ -2289,3 +2289,7 @@ Relevé sur le jeu d'essai au 15/12.
 | Montant de l'obligation « CFE » | Vide sans avis | Estimé, et dit comme tel | `cfeEstimee` |
 | Carnet de commandes, jours et euros | 106 jours, 52 870 € | **96,1 jours, 47 898 € HT**, congés retirés | `etatDuCarnet` |
 | Jours par mois, carte « Douze mois » | Le planning posé | inchangé : seuls les congés posés s'en retirent | `joursSignesDesMois` |
+
+## 23/12 — Lot 120, la connexion
+
+Aucun nombre ajouté, retiré ni recalculé.

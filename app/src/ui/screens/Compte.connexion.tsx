@@ -1,6 +1,6 @@
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import {
-  type ConfigSupabase, type Session, type StockageLocal, seConnecter
+  type ConfigSupabase, type Session, type StockageLocal, estProjetFreel, seConnecter
 } from '../../infra/supabase';
 import {
   type IssueRetour, type MotifLien, adresseDeRetour, changerMotDePasse, creerCompte,
@@ -88,6 +88,8 @@ const ONGLETS = [
 
 export function TonCompte({ config, stockage, titre, entete, pied, onSession }: ProprietesTonCompte) {
   const id = useId();
+  /** Le projet de FREEL : ni « projet », ni adresse à déclarer — ce n'est pas à lui de le régler. */
+  const freel = estProjetFreel(config);
   const [onglet, setOnglet] = useState<OngletCompte>('connexion');
   const [oubli, setOubli] = useState(false);
   const [email, setEmail] = useState('');
@@ -127,7 +129,7 @@ export function TonCompte({ config, stockage, titre, entete, pied, onSession }: 
         return;
       case 'deja-inscrit':
         setOnglet('connexion');
-        setBilan({ echec: false, texte: 'Cette adresse a déjà un compte dans ce projet : connecte-toi.' });
+        setBilan({ echec: false, texte: `Cette adresse a déjà un compte${freel ? '' : ' dans ce projet'} : connecte-toi.` });
         return;
       case 'refus':
         setBilan({ echec: true, texte: r.motif });
@@ -142,7 +144,7 @@ export function TonCompte({ config, stockage, titre, entete, pied, onSession }: 
     setBilan(r.statut === 'envoye'
       ? {
         echec: false,
-        texte: `Si un compte existe pour ${email} dans ce projet, le courriel est parti. `
+        texte: `Si un compte existe pour ${email}${freel ? '' : ' dans ce projet'}, le courriel est parti. `
           + 'Ouvre son lien dans ce navigateur-ci : il te ramène ici pour choisir le nouveau mot de passe.'
       }
       : { echec: true, texte: r.motif });
@@ -165,15 +167,15 @@ export function TonCompte({ config, stockage, titre, entete, pied, onSession }: 
         ? (
           <form className={styles.formulaire} onSubmit={(e) => { e.preventDefault(); void demanderLien(); }}>
             <p className={styles.explication}>
-              FREEL demande au projet de t’envoyer un lien. Ouvre-le dans ce
-              navigateur-ci&nbsp;: il te ramène ici pour choisir ton nouveau mot de passe.
+              {freel ? 'FREEL t’envoie un lien par courriel.' : 'FREEL demande au projet de t’envoyer un lien.'}
+              {' '}Ouvre-le dans ce navigateur-ci&nbsp;: il te ramène ici pour choisir ton nouveau mot de passe.
             </p>
             {champEmail}
             <button type="submit" className={`${styles.actionPrincipale} ${styles.actionVerte} ${styles.pleineLargeur}`}
               disabled={enCours}>
               {enCours ? 'Envoi…' : 'M’envoyer le lien'}
             </button>
-            <AdresseDeRetour />
+            {!freel && <AdresseDeRetour />}
             <button type="button" className={styles.lien} onClick={() => { setOubli(false); setBilan(null); }}>
               ‹ Revenir à la connexion
             </button>
@@ -206,7 +208,14 @@ export function TonCompte({ config, stockage, titre, entete, pied, onSession }: 
                   Mot de passe oublié&nbsp;?
                 </button>
               )}
-              {onglet === 'inscription' && (
+              {onglet === 'inscription' && freel && (
+                <p className={styles.aide}>
+                  N’importe quelle adresse courriel, pas forcément Gmail. Choisis un mot de
+                  passe pour FREEL, pas celui de ta boîte. Si un courriel de confirmation
+                  t’arrive, son lien te ramène ici.
+                </p>
+              )}
+              {onglet === 'inscription' && !freel && (
                 <>
                   <p className={styles.aide}>
                     Si le projet demande de confirmer l’adresse, un courriel part&nbsp;: son
@@ -216,10 +225,12 @@ export function TonCompte({ config, stockage, titre, entete, pied, onSession }: 
                 </>
               )}
             </PanneauOnglet>
-            <p className={styles.aide}>
-              Ce sont les identifiants de <strong>ton compte dans le projet</strong>,
-              pas ceux du site supabase.com.
-            </p>
+            {!freel && (
+              <p className={styles.aide}>
+                Ce sont les identifiants de <strong>ton compte dans le projet</strong>,
+                pas ceux du site supabase.com.
+              </p>
+            )}
           </>
         )}
       <Retour bilan={bilan} />
@@ -336,7 +347,7 @@ export function RetourDuLien({ config, stockage, retour, onSession, onFini }: Pr
         <form className={styles.formulaire} onSubmit={(e) => { e.preventDefault(); void changer(phase.session); }}>
           <p className={styles.explication}>
             Le lien est valable&nbsp;: choisis le mot de passe de <strong>ton compte
-            dans le projet</strong> ({phase.session.email}).
+            {estProjetFreel(config) ? ' FREEL' : ' dans le projet'}</strong> ({phase.session.email}).
           </p>
           <p className={styles.champ}>
             <label htmlFor={`${id}-nouveau`}>Nouveau mot de passe</label>

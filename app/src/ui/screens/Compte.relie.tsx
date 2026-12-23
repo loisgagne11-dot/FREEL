@@ -3,7 +3,7 @@ import { nombreDe } from '../pluriel';
 import { useFaits } from '../../state/store';
 import {
   type ConfigSupabase, type DonneesLegacy, type InstantaneDistant, type ResultatEffacement,
-  type Session, type StockageLocal, bundleDepuisLegacy, chargerDonneesLegacy,
+  type Session, type StockageLocal, bundleDepuisLegacy, chargerDonneesLegacy, configDeBuild,
   effacerDonneesLegacy, effacerFaitsDuCompte, ecrireSession, pousserFaits, seDeconnecter, tirerFaits
 } from '../../infra/supabase';
 import { VERSION_SCHEMA, type Faits } from '../../state/schema';
@@ -18,6 +18,7 @@ import { motifRefusExterieur } from '../../state/schema.exterieur';
  */
 import { completerFaits } from '../../state/schema.migrations';
 import { type EtatSynchro, etatDeSynchronisation } from '../../state/selecteurs.synchro';
+import { dossierVide } from '../../state/dossierVide';
 import { memesFaits, schemaDuCompte } from '../../state/synchro.regle';
 import { ecrireBase, lireBase, noterSynchronisation } from '../../infra/synchro.appareil';
 import { type EtatSynchroAppareil, publierEtatSynchro } from '../../infra/synchro.etat';
@@ -329,12 +330,32 @@ export function Relie(
     leMoteur().demarrer();
   }
 
+  /**
+   * Un appareil qui n'a encore RIEN prend ce que porte le compte, sans rien
+   * demander : on vient de se connecter pour ça, et il n'y a rien à perdre ici.
+   * Il fallait trouver « Synchroniser maintenant », puis confirmer un aperçu,
+   * sur un navigateur qui s'ouvrait à zéro (constaté le 23/12). Un appareil
+   * qui a des données, la démonstration, ou un appareil vidé APRÈS une
+   * synchronisation (il garde sa base) passent toujours par une question.
+   */
+  async function chargerSurAppareilVide(compte: EtatDistant): Promise<void> {
+    if (compte === null || compte === 'inconnu') return;
+    const { faits, chargement } = useFaits.getState();
+    if (chargement.phase !== 'pret' || !dossierVide(faits)) return;
+    const motif = motifRefusExterieur(compte.faits);
+    if (motif !== null) { setErreur(motif); return; }
+    const recus = completerFaits(compte.faits);
+    if (dossierVide(recus)) return;
+    await confirmerRecuperation(compte, recus, 'Tes données sont là : elles viennent du compte.');
+  }
+
   // Le compte se lit à l'ouverture, une fois : le mode strict rejoue les
   // effets au montage, et une seconde lecture volerait sa réponse à un geste.
   useEffect(() => {
     if (premiereLecture.current) return;
     premiereLecture.current = true;
-    void relireEtatDistant();
+    const lecture = relireEtatDistant();
+    if (!auto) void lecture.then(chargerSurAppareilVide);
     // Synchronisé : ce que l'écran affiche vient du moteur, et doit être
     // frais à l'ouverture — un « Reconnecte-toi » d'avant la reconnexion, ou
     // un « hors ligne » d'avant le retour du réseau, y mentirait.
@@ -470,14 +491,17 @@ export function Relie(
     montrerApercu(instantane);
   }
 
-  async function confirmerRecuperation(instantane: InstantaneDistant, faits: Faits): Promise<void> {
+  async function confirmerRecuperation(
+    instantane: InstantaneDistant, faits: Faits,
+    fait = 'Données du compte chargées. Elles remplacent l’état de cet appareil.'
+  ): Promise<void> {
     const motif = await adopterFaitsDistants(faits);
     if (motif !== null) { setErreur(motif); return; }
     // L'empreinte de ce que le MAGASIN a posé, pas du bloc reçu : c'est lui
     // qu'on comparera ensuite pour dire « modifié ici ».
     retenir(instantane.version, useFaits.getState().faits);
     setEtat({ phase: 'connecte' });
-    setMessage('Données du compte chargées. Elles remplacent l’état de cet appareil.');
+    setMessage(fait);
   }
 
   /* ── Ancienne application ────────────────────────────────────────────── */
@@ -580,7 +604,7 @@ export function Relie(
     <>
       {!projetFixe && (
         <ConfirmationSurPlace
-          libelle="Changer de projet"
+          libelle={configDeBuild() === null ? 'Changer de projet' : 'Revenir au compte FREEL'}
           classeDeclencheur={styles.action}
           desactive={enCours || !libre}
           consequence={(

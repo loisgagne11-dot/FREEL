@@ -8,7 +8,8 @@ import { type Faits, faitsVides } from '../../state/schema';
 import { useFaits } from '../../state/store';
 import { FournisseurToasts } from './Toasts';
 import { estLeJeuDeDemonstration } from '../../domain/calculs/demonstration';
-import { Accueil, dossierVide } from './Accueil';
+import { dossierVide } from '../../state/dossierVide';
+import { Accueil } from './Accueil';
 import { BandeauDemonstration } from './BandeauDemonstration';
 
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); });
@@ -50,7 +51,7 @@ describe('l’accueil', () => {
     rendre();
     expect(screen.getByRole('dialog', { name: /Bienvenue dans Freel/ })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Commencer avec mes données' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Reprendre l’ancienne application' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'J’ai déjà un compte' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Restaurer une sauvegarde' })).toBeTruthy();
   });
 
