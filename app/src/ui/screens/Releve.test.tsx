@@ -375,6 +375,19 @@ describe('ce qui est rapproché', () => {
     expect(texteAVerifier()).toMatch(/OP 3/);
   });
 
+  it('une facture annulée se lit remboursée, avec son montant, jamais reçue', () => {
+    const recette = (id: string, numero: string, montant: number, encaisseeLe: string, annuleEcriture: string | null = null): Faits['recettes'][number] => ({
+      id, clientNom: 'Atelier Demo', montant: euros(montant), encaisseeLe: dateISO(encaisseeLe), emiseLe: dateISO('2026-07-01'), numero, libelle: '',
+      tvaCollectee: euros(0), modeReglement: 'virement', annuleEcriture
+    } as unknown as Faits['recettes'][number]);
+    semer({
+      recettes: [recette('a', '2026-801', 900, '2026-07-10'), recette('b', '2026-802', -300, '2026-07-12', 'z')],
+      mouvementsBancaires: [mv('1', '2026-07-10', { montant: euros(900), sansContrepartie: null, rapprocheAvec: 'a' }), mv('2', '2026-07-12', { montant: euros(-300), sansContrepartie: null, rapprocheAvec: 'b' })]
+    });
+    render(<Releve />);
+    expect((screen.getByRole('region', { name: 'Rentrées' }).textContent ?? '').replace(/\s+/gu, ' ')).toMatch(/2026-801 reçue, 2026-802 remboursée \(300 €\)/);
+  });
+
   it('chaque ligne est dans sa rubrique, ce que tu as noté compris', async () => {
     semer({
       mouvementsBancaires: [mv('1', '2026-07-15'), mv('2', '2026-07-16', { sansContrepartie: null, ignoree: true }), mv('3', '2026-07-17', { sansContrepartie: 'autre' })],

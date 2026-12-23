@@ -398,6 +398,7 @@ composant quand on y répond : un test la reprend par son libellé.
 | **Facture payée, au Pilote** : « Payée d'après ton relevé », et « Marquer payée » en un clic. L'import le dit aussi. Cette facture ne se relance plus, l'échéance déjà débitée ne se « paie » plus | ✅ testé, muté |
 | La TVA d'un achat sans facture reste supposée, et n'est pas récupérée tant que la facture n'est pas ajoutée dans Achats | ✅ testé, muté |
 | Une ligne dont le classement a été annulé ne se range plus seule | ✅ testé, muté |
+| Une facture annulée se lit « remboursée », avec son montant : dite « reçue », elle laissait un écart inexpliqué entre prévu et passé | ✅ testé, trouvé à la relecture des captures |
 | Le parcours complet (import, facture payée au Pilote, « Enregistrer », montants accordés entre quatre pages) dans un vrai navigateur | ✅ `verifier:fonctions` |
 | « Ignorer » disparaît du magasin : plus aucun écran ne l'appelait. « Rien à voir avec mon activité » écrit la même chose et se reprend | ✅ testé |
 

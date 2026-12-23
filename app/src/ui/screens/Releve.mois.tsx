@@ -185,6 +185,19 @@ function LigneRangee({ part: p, rangement: x, gestes: g }: { readonly part: Part
 const quand = (d: DateISO, mois: Mois, facture: boolean): string => (d.startsWith(mois) ? `${facture ? 'attendue' : 'à venir'} le ` : 'attendue depuis le ') + leJour(d, dateDuJour());
 const nomAttendu = (a: Attendu): string => (a.type === 'recurrente' ? a.recurrente.libelle : a.type === 'facture' ? a.facture.numero || a.facture.libelle : a.echeance.libelle);
 
+/**
+ * « 2026-010 reçue, 2026-013 remboursée (1 800 €) ». L'annulation d'une facture
+ * porte son numéro et rend l'argent : dite « reçue » comme les autres, elle
+ * laissait 6 840 € passés sur 8 640 € prévus sans que rien n'explique l'écart.
+ */
+function recuesEtRemboursees(parts: readonly PartDuMois[]): readonly string[] {
+  const dire = (x: readonly PartDuMois[], participe: string, montant: string): readonly string[] => (x.length === 0 ? []
+    : [`${enumerer(x.slice(0, 3).map((y) => y.nom.replace(/^Facture /u, '')))}${x.length > 3 ? ` et ${x.length - 3} autres` : ''} ${participe}${x.length > 1 ? 's' : ''}${montant}`]);
+  const rendues = parts.filter((x) => x.montant < 0);
+  return [...dire(parts.filter((x) => x.montant >= 0), 'reçue', ''),
+    ...dire(rendues, 'remboursée', ` (${auCentime(-rendues.reduce((s, x) => s + x.montant, 0))})`)];
+}
+
 function noteDuPoste(p: PosteDuMois, mois: Mois): string {
   const n = p.parts.length;
   const attendus = p.attendus.slice(0, 2).map((a) => `${p.rubrique === 'rentree' || p.rubrique === 'revient' ? `${nomAttendu(a)} ` : ''}${quand(a.date, mois, p.rubrique === 'rentree')}`);
@@ -192,7 +205,7 @@ function noteDuPoste(p: PosteDuMois, mois: Mois): string {
   switch (p.rubrique) {
     case 'a_verifier': return `${n} ligne${n > 1 ? 's' : ''}, ta réponse est attendue`;
     case 'hors': return 'ne compte nulle part';
-    case 'rentree': return [...(n === 0 ? [] : [`${enumerer(p.parts.slice(0, 3).map((x) => x.nom.replace(/^Facture /u, '')))}${n > 3 ? ` et ${n - 3} autres` : ''} reçue${n > 1 ? 's' : ''}`]), ...attendus, ...autres].join(', ');
+    case 'rentree': return [...recuesEtRemboursees(p.parts), ...attendus, ...autres].join(', ');
     case 'remuneration': {
       const impot = p.parts.reduce((s, x) => s + x.impot, 0);
       const doute = p.parts.some((x) => x.etat === 'doute');
