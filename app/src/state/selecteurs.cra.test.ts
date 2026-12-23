@@ -52,6 +52,15 @@ describe('ce que porte un compte rendu', () => {
     expect(noms({ clientFacture: 'Régie Démo', destinataire: 'Studio Exemple' })).toEqual([['Régie Démo', 'Studio Exemple', 4]]);
   });
 
+  /* Studio Exemple n'est vu que le jeudi : lui écrire « du lundi au vendredi »
+     dirait que ses autres jours sont vendus ailleurs. */
+  it('date chaque semaine des seuls jours du client, sous le même numéro', () => {
+    const [part] = partsDuDocument(deuxAgences(), JUIN, studio);
+    expect(part?.synthese.semaines.slice(0, 2).map((s) => [s.rang, s.premierJour, s.dernierJour])).toEqual([
+      [1, '2026-06-04', '2026-06-04'], [2, '2026-06-11', '2026-06-11']
+    ]);
+  });
+
   it('tout le mois garde les deux agences séparées', () => {
     expect(noms(TOUT_LE_MOIS)).toHaveLength(4);
   });
