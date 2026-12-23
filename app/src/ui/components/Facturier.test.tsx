@@ -1380,7 +1380,7 @@ describe('TVA à ta charge', () => {
     expect(useFaits.getState().faits.recettes[0]?.tvaEnDedans ?? null).toBeNull();
   });
 
-  /* Lot 105 : l'alerte n'offrait que de payer. Une prestation d'avant le passage
+  /* Lot 107 : l'alerte n'offrait que de payer. Une prestation d'avant le passage
      n'en devait pas, et rien ne permettait de le dire. */
   it('« TVA non due » : la raison lève le souci, et se reprend', async () => {
     semer([{ ...sansTva, tvaCollectee: null, moisFacture: null }], option);

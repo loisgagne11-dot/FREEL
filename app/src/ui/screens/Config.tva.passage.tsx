@@ -12,7 +12,7 @@ const MONTRES = 3;
 const NOMS = { base: 'de base', majore: 'majoré' } as const;
 
 /**
- * « D'où vient cette date » (lot 105, planche `tva-due-ou-pas`, vue 3) : les
+ * « D'où vient cette date » (lot 107, planche `tva-due-ou-pas`, vue 3) : les
  * encaissements un par un jusqu'au dépassement. Une ligne fausse se voit ici,
  * et la date avec elle — l'application l'affirmait sans rien montrer.
  */

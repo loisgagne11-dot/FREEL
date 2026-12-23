@@ -2047,6 +2047,12 @@ revenu retenu et la mensualité.
 | CA et bénéfice net de chaque mois | Bénéfice seul, sur deux ans | Les deux, du réalisé au prévisionnel, avec une moyenne par année et l'unité dans le cadre | `moisDesExercices` |
 | Prêt, mensualité, endettement, capacité d'emprunt | Capital et budget | Du prix à l'endettement | `calculs/financement` |
 
+## Lot 106 — Le client d'une mission (23/12)
+
+| Nombre lu | Avant | Après | Source |
+|---|---|---|---|
+| Nombre de clients, onglet Clients | fiches et noms des factures | et noms des missions, sauf perdues | `vueClients` |
+
 ## Lot 103 — Le contrôle final (23/12)
 
 | Nombre lu | Avant | Après | Source |
@@ -2057,6 +2063,10 @@ revenu retenu et la mensualité.
 
 `src/integration/accord-des-ecrans.test.ts` compare ces montants, et « à toi »,
 provisionné, encaissé, projeté, à encaisser, d'une page à l'autre à sept dates.
+
+## Lot 105 — L'import du relevé, au téléphone (23/12)
+
+Aucun nombre ajouté, retiré ou déplacé : un bouton de plus sur la rangée du titre.
 
 ## Lot 100 — L'accord des montants entre écrans (22/12)
 
@@ -2134,7 +2144,7 @@ Relevé sur le jeu d'essai au 15/12, ses deux factures sans TVA fixées « à ta
 | Total du livre des recettes, recouvrement | Au montant reçu | Hors taxes, comme l'export | `totaliser`, `recouvrementDe` |
 | TVA encore dans le chiffre d'affaires | Absent | 2 000 €, avant de la fixer | `tvaSupposeeDesEncaissementsSansTva` |
 
-## 23/12 — Lot 105, TVA due ou pas
+## 23/12 — Lot 107, TVA due ou pas
 
 Relevé sur le jeu d'essai au 15/12.
 

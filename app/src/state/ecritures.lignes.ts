@@ -284,7 +284,7 @@ export function corrigerFacture(
     ...(montantTouche ? { montant: saisie.montant } : {}),
     ...(tvaCollectee === undefined ? {} : { tvaCollectee }),
     // Le mois redit à la main l'emporte : « TVA non due, travail d'août » gardé
-    // sur une facture corrigée à octobre tairait une TVA due (lot 105).
+    // sur une facture corrigée à octobre tairait une TVA due (lot 107).
     ...(recette.tvaNonDue?.raison === 'mois' && saisie.moisFacture !== moisFactureDe(recette) ? { tvaNonDue: null } : {})
   };
   const corrigee = avecLaTrace(recette, nouvelle, aujourdhui);

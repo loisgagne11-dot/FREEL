@@ -1,5 +1,5 @@
 /**
- * Répondre « la TVA n'était pas due » (lot 105), puis revenir dessus. Planche
+ * Répondre « la TVA n'était pas due » (lot 107), puis revenir dessus. Planche
  * `docs/design/direction/tva-due-ou-pas.html`, validée le 23/12.
  *
  * La réponse n'est écrite que si elle SUFFIT : un travail fini après le passage

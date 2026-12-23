@@ -439,7 +439,7 @@ export function Facturier(
         )}
       </Volet>
 
-      {/* Le volet pose la question (lot 105) : « Payer la TVA moi-même »
+      {/* Le volet pose la question (lot 107) : « Payer la TVA moi-même »
           supposait la réponse, sur une facture qui n'en devait parfois pas. */}
       <Volet
         ouvert={aTaxer !== null}

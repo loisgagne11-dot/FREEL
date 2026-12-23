@@ -234,7 +234,7 @@ export function formuler(sujet: SujetATraiter): SujetFormule {
     }
 
     case 'tva-a-regulariser': {
-      // Une question, pas une dette affirmée (lot 105) : un travail d'avant le
+      // Une question, pas une dette affirmée (lot 107) : un travail d'avant le
       // passage ne doit rien, et le mois du travail est parfois deviné.
       const n = sujet.nombre;
       const payees = Number(d['payees'] ?? 0);

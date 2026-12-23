@@ -1329,6 +1329,13 @@ Comparées nombre par nombre aux deux pages d'avant, avant d'être codées.
 | Repère de mensualité de la Synthèse (≈ 1 382 €) | ❌ retiré exprès | Il contredisait celui de la Version banque ; un seul reste, sur le revenu imposable |
 | Phrase de résumé en tête de la feuille | ❌ retirée exprès | « trop de texte » (22/12) : les chiffres clés la remplacent |
 
+## 23/12 — Lot 106 : le client d'une nouvelle mission
+
+| Fonction | État | Où |
+|---|---|---|
+| Créer un client en créant sa mission | ✅ | Formulaire de mission : la fiche naît avec elle, son pays demandé |
+| Retrouver le client d'une mission sans fiche | ✅ | Page Clients, « Pas de fiche », « Créer sa fiche » |
+
 ## 23/12 — Lot 103 : le contrôle final
 
 Les onze pages réunies, `verifier:fonctions` passe en entier : relevé, lignes
@@ -1336,6 +1343,14 @@ incertaines, provisions, alertes, factures, compte rendu, deux appareils.
 Comparées au matin du 22/12, toutes les écritures que les écrans appelaient
 le sont encore, sauf `retirerAjustements`, remplacée au planning par
 « Remettre comme prévu ».
+
+## 23/12 — Lot 105 : l'import du relevé, au téléphone
+
+| Fonction | État | Où |
+|---|---|---|
+| Importer un relevé, au téléphone | ✅ | En tête de « Sur ton compte », et dans « + Nouveau » ; il était sous l'anneau, ou dans « Tout le relevé » |
+| « Importer » depuis le milieu du relevé | ✅ | Le formulaire vient à l'écran ; il s'ouvrait hors de vue |
+| « Mouvements du compte », sans relevé | ✅ | À sa place, inchangé |
 
 ## 22/12 — Lot 100 : les fonctions clés, éprouvées de bout en bout
 
@@ -1416,7 +1431,7 @@ Vérifié fonction par fonction avant d'être codé, à la demande du propriéta
 | Dire qu'une facture reprise portait sa TVA | 🆕 | Factures, « Payer la TVA moi-même », « Il a payé X TTC » |
 | Relancer sur le montant dû | ✅ | Le TTC, dans la lettre et dans les pénalités |
 
-## 23/12 — Lot 105, TVA due ou pas
+## 23/12 — Lot 107, TVA due ou pas
 
 | Fonction | État | Où |
 |---|---|---|

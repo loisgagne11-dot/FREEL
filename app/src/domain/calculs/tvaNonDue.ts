@@ -1,5 +1,5 @@
 /**
- * « La TVA n'était pas due » (lot 105) : ce que l'utilisateur dit d'une
+ * « La TVA n'était pas due » (lot 107) : ce que l'utilisateur dit d'une
  * facture que l'alerte « payée sans TVA » désigne.
  *
  * L'alerte affirmait une dette sans offrir de réponse. Une facture émise le

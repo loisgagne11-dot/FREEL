@@ -18,7 +18,7 @@ const deMois = (d: string): string => {
 type Raison = 'avant' | 'hors_france' | 'exoneree';
 
 /**
- * « Elle n'était pas due » : la raison, puis ce que la réponse change (lot 105).
+ * « Elle n'était pas due » : la raison, puis ce que la réponse change (lot 107).
  *
  * Trois raisons et pas une case « ignorer » : être payé hors taxes n'exonère
  * pas, et une alerte qu'on fait taire sans raison laisserait une vraie dette.

@@ -272,7 +272,7 @@ function facturesEmisesSansTva(
   return {
     facturesSansTva: l.length,
     sansTvaPayees: l.filter((r) => r.encaisseeLe !== null).length,
-    // Le mois du travail deviné : l'alerte peut être fausse, elle le dit (lot 105).
+    // Le mois du travail deviné : l'alerte peut être fausse, elle le dit (lot 107).
     sansTvaMoisDevine: l.filter((r) => !regimeTvaDeRecette(faits, r).moisDit).length
   };
 }

@@ -20,7 +20,7 @@ import { type EtatDesLignes, type LigneDuFacturier, lignesDeFacturation } from '
 export interface FactureDeLEcran extends FactureRangee<Recette> {
   /** Les lignes du planning qu'elle couvre, ou dont elle a été annulée. */
   readonly lignes: readonly LigneDuFacturier[];
-  /** Pas encore payée, sans TVA alors qu’elle semble due : elle attend une réponse (lot 105). */
+  /** Pas encore payée, sans TVA alors qu’elle semble due : elle attend une réponse (lot 107). */
   readonly tvaARepondre: boolean;
 }
 

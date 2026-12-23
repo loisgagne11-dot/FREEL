@@ -232,7 +232,7 @@ const VUES = [
   { hash: '#/factures', nom: 'factures-tva-a-charge', scene: 'declarerRefus', recharger: true,
     avantDOuvrir: 'h2:has-text("Factures émises")', ouvrir: ['Voir le détail de la facture 2026-003', 'Vérifier la TVA', 'Oui, je la paie moi-même'],
     attendre: '[role="dialog"] button:has-text("Fixer")', cadre: true, hauteur: 1300 },
-  /* « Due ou pas ? » (lot 105, planche `tva-due-ou-pas`) : la question, la
+  /* « Due ou pas ? » (lot 107, planche `tva-due-ou-pas`) : la question, la
      réponse « non », et les encaissements qui ont fait dépasser le seuil. */
   { hash: '#/factures', nom: 'factures-tva-due-ou-pas', scene: 'declarerRefus', recharger: true,
     avantDOuvrir: 'h2:has-text("Factures émises")', ouvrir: ['Voir le détail de la facture 2026-003', 'Vérifier la TVA'],

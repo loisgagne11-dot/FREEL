@@ -1,5 +1,5 @@
 /**
- * D'où vient la date du passage à la TVA (lot 105) : les encaissements un par
+ * D'où vient la date du passage à la TVA (lot 107) : les encaissements un par
  * un, leur cumul, le seuil dépassé et ce qui n'a pas été compté.
  *
  * L'application disait « tu la factures depuis le 12 septembre, d'après tes

@@ -86,7 +86,7 @@ export function dossierTvaDuTrimestre(
         montantHt: p.ht,
         // `undefined` et `null` disent la même chose ici — la TVA n'a pas été
         // conservée — et le dossier les compte à part plutôt que pour zéro.
-        // Dite non due (lot 105), elle est connue : zéro, et non « inconnue ».
+        // Dite non due (lot 107), elle est connue : zéro, et non « inconnue ».
         tva: r.tvaNonDue == null ? p.tva : p.tva ?? euros(0),
         avoir: typeof r.annuleEcriture === 'string',
         // Le numéro de la facture annulée : l'avoir a le sien depuis le lot 73.

@@ -182,7 +182,7 @@ export type { PieceAFournir };
  * l'effacerait au premier renvoi. Elle doit refuser le dossier. Aucune
  * migration : le champ est facultatif, et absent avant.
  *
- * 45 (lot 105) : « la TVA n'était pas due » (`Recette.tvaNonDue`). Une version
+ * 45 (lot 107) : « la TVA n'était pas due » (`Recette.tvaNonDue`). Une version
  * antérieure ne lirait pas la réponse : elle provisionnerait la TVA d'une
  * facture qui n'en doit pas, et rouvrirait l'alerte. Elle doit refuser le
  * dossier. Aucune migration : le champ est facultatif, et absent avant.
@@ -622,7 +622,7 @@ export interface Recette {
    * `VERSION_SCHEMA`.
    */
   readonly tvaEnDedans?: TvaEnDedans | null;
-  /** Pourquoi cette facture ne doit pas la TVA (lot 105, `calculs/tvaNonDue`). */
+  /** Pourquoi cette facture ne doit pas la TVA (lot 107, `calculs/tvaNonDue`). */
   readonly tvaNonDue?: TvaNonDue | null;
   /** Recette globalisée en fin de journée, sans identité de client. */
   readonly globalisee?: boolean;

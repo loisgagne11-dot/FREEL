@@ -2391,11 +2391,25 @@ Captures Calme et Nuit, 1 440 et 390 px, relues.
 | Téléphone | Un écran de haut ou presque : les parties sont repliées, une année à la fois dans les résultats, douze barres couchées au lieu de trente-trois debout | idem |
 | Nombres de 2027 | 92 116 € au lieu de 92 990 € sur la planche : les congés suivent la règle décidée après elle, un douzième par mois | écart voulu |
 
+## 23/12 — Lot 106, le client d'une nouvelle mission
+
+Formulaire de mission : un champ « Pays de ce nouveau client » paraît sous
+« Client » quand le nom n'est pas au carnet, et annonce la fiche. Page Clients :
+le client d'une mission sans fiche prend la ligne « Pas de fiche » de la planche
+`clients-liste-et-fiche`. Pas de nouveau dessin.
+
 ## 23/12 — Lot 103, le contrôle final
 
 Des mots, pas de dessin : Synthèse › Ton activité dit « À toi sur ton compte »,
 « Provisionné » et « Seuil de CA » ; la tuile « Carnet de commandes » de
 Missions porte ses jours et ses euros, mission sans date de fin comprise.
+
+## 23/12 — Lot 105, l'import du relevé au téléphone
+
+« Importer un relevé » sur la rangée du titre de « Sur ton compte », à droite,
+à la place prévue pour un lien de carte. Écart avec la planche
+`tresorerie-ton-compte.html`, qui ne le montrait qu'au bureau. Le bureau ne
+change pas. À 320 px, il passe sous le titre.
 
 ## 22/12 — Lot 100, l'accord des montants
 
@@ -2455,7 +2469,7 @@ Captures Calme et Nuit, 1 440 et 390 px, relues.
 
 Captures Calme, 1 440 px et 390 px, relues.
 
-## 23/12 — Lot 105, TVA due ou pas
+## 23/12 — Lot 107, TVA due ou pas
 
 | Écran | Ce qui change à l'écran | Maquette |
 |---|---|---|

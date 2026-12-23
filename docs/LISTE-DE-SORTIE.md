@@ -1,6 +1,6 @@
 # Liste de sortie — ce qui reste avant de dire « l'application est finie »
 
-**Date : 15 novembre 2026.** Schéma des faits : v22 en ligne, v23 livré par le lot 35 (PR #338) ; v26 par le lot 34-bis (21/11) ; v27 par le lot 48 (21/11) ; v28 par le lot 49 (21/11) ; v29 par les factures émises dans un autre logiciel (27/11) ; … ; v37 par le lot 71 (14/12 : trace des corrections d'une facture, zone des jours fériés) ; v38 par le lot 73 (19/12 : jour de l'émission électronique) ; … ; v42 par le lot 102 (22/12 : billet de transport et péage distingués) ; v43 par le lot 95 (22/12 : missions d'une facture) ; v45 par le lot 105 (23/12 : TVA dite non due).
+**Date : 15 novembre 2026.** Schéma des faits : v22 en ligne, v23 livré par le lot 35 (PR #338) ; v26 par le lot 34-bis (21/11) ; v27 par le lot 48 (21/11) ; v28 par le lot 49 (21/11) ; v29 par les factures émises dans un autre logiciel (27/11) ; … ; v37 par le lot 71 (14/12 : trace des corrections d'une facture, zone des jours fériés) ; v38 par le lot 73 (19/12 : jour de l'émission électronique) ; … ; v42 par le lot 102 (22/12 : billet de transport et péage distingués) ; v43 par le lot 95 (22/12 : missions d'une facture) ; v45 par le lot 107 (23/12 : TVA dite non due).
 
 Cette liste est **la seule** : elle remplace `AVANCEMENT.md` comme état
 d'avancement et les quatre plans (archivés dans `docs/archives/`). Elle existe
@@ -76,7 +76,7 @@ Légende : ✅ fait · ◐ partiel · ⬜ pas fait.
 | 56 | La Trésorerie redessinée, « Ton compte » | ✅ validée le 22/12, mot pour mot : « ok pour tout, tu peux tout coder mais jujste avant, fais une vérification qu'il n'y ait pas de perte de fonction ». Même fond que la décision 46, autre dessin : le détail du mois à droite du graphe, une vue à la fois au téléphone (« Aujourd'hui / Par mois »), le relevé dans une seule fenêtre au lieu de trois, des groupes qui se replient avec leur montant, plus de cadre gris | Lot 101 |
 | 57 | La Synthèse en une page : « Ton activité » et « Emprunter » | ✅ planche `synthese-une-page.html` validée le 22/12, mot pour mot : « ok pour tout, tu peux tout coder mais jujste avant, fais une vérification qu'il n'y ait pas de perte de fonction ». Ses demandes, toutes codées : des termes de banque et de comptabilité (réalisé, prévisionnel) ; trois exercices passés au plus et l'année suivante ; la synthèse globale en premier ; la capacité de rémunération mensuelle après impôt en avant ; le chiffre d'affaires et le bénéfice net de chaque mois, avec leurs moyennes ; l'unité écrite sur le graphe ; peu de texte ; des onglets pour relire avant l'export ; « je ne comprends pas le 1518 » : c'était une erreur. Remplace la décision 35 | Lot 99 |
 | 58 | Le Planning et le Compte rendu | ✅ planche `planning.html` validée le 22/12, mot pour mot : « ok pour tout, tu peux tout coder mais jujste avant, fais une vérification qu'il n'y ait pas de perte de fonction ». Ses remarques, toutes dessinées : deux missions la même semaine ou la même journée ; « remet les indicateurs utiles » ; le compte rendu généré depuis le Planning. **On choisit les jours, puis ce qu'on en fait** : remplace le pinceau de la décision 37 | Lot 98 |
-| 59 | « Payée sans TVA » : due ou pas ? | ✅ planche `tva-due-ou-pas.html` validée le 23/12, mot pour mot : « rajoute jutse un "d'ou vient cette date" sur le 1. a coté de la date de passage a la tva pour acceder au .3 sinon tres bien » | Lot 105. |
+| 59 | « Payée sans TVA » : due ou pas ? | ✅ planche `tva-due-ou-pas.html` validée le 23/12, mot pour mot : « rajoute jutse un "d'ou vient cette date" sur le 1. a coté de la date de passage a la tva pour acceder au .3 sinon tres bien » | Lot 107. |
 | 35 | Version banque de la Synthèse | ✅ demandée le 19/12 dans la conversation de l'audit de la Synthèse (dossier pour une banque) : « tu peux le faire toi-même ? », « mettre à jour mon appli directement ? ». Lu comme : coder la version banque d'après la maquette de l'audit, en PR à fusionner par le propriétaire (règle 6). Il demande aussi de s'inspirer d'une autre application de budget qu'il utilise : le panneau « Avant de l'envoyer » en reprend la liste « à traiter avant d'envoyer » ; le reste des idées est rangé dans l'audit, à dessiner avant tout code | Lot 72 |
 
 ## Dates officielles relevées (11/11/2026)
@@ -381,7 +381,7 @@ composant quand on y répond : un test la reprend par son libellé.
 | **Aucune fonction perdue** : chaque nombre de l'ancienne page et de la version banque comparé avant de coder (`AUDIT-ANCIENNE-VS-NOUVELLE.md`) | ✅ |
 | **Le projet et le foyer s'enregistrent** (`projetImmobilier`, schéma 44), demandé le 22/12 : « synthese : enregistrer ». Seul ce qui a été changé est écrit : un taux de départ jamais touché suit le barème | ✅ testé, rouverture et fichier fabriqué compris |
 
-### Lot 105 — « Payée sans TVA » : due ou pas ? (demande du propriétaire, 23/12, décision 59)
+### Lot 107 — « Payée sans TVA » : due ou pas ? (demande du propriétaire, 23/12, décision 59)
 
 L'alerte affirmait une dette sans montrer sur quoi elle se fondait, ni permettre de dire qu'elle ne valait pas.
 
@@ -394,6 +394,15 @@ L'alerte affirmait une dette sans montrer sur quoi elle se fondait, ni permettre
 | **Réglages › TVA, « D'où vient cette date »** : les encaissements un par un, leur cumul HT, les deux seuils, ce qui n'est pas compté, le début d'activité | ✅ testé |
 | L'alerte du Pilote et d'Obligations dit le jour du passage, et que le mois du travail n'est pas noté | ✅ testé |
 | Un client particulier établi hors de France : FREEL ne sait pas le distinguer d'un professionnel, et ne lui demande pas la TVA, que la France taxe pourtant en général. L'écran dit « client professionnel » | ◻ |
+
+### Lot 106 — Le client d'une nouvelle mission entre au carnet (signalé par le propriétaire, 23/12)
+
+| Ligne | État |
+|---|---|
+| **Corrigé : une mission pour un nouveau client ne créait pas sa fiche.** Le nom restait sur la mission, et la page Clients n'en disait rien avant la première facture. La fiche se crée dans la même écriture, à l'ajout comme au changement de client | ✅ testé, muté |
+| **Les missions déjà saisies** : leur client paraît dans la page Clients, « Pas de fiche », avec « Créer sa fiche ». Aucune donnée réécrite. Une mission perdue ne fait pas un client | ✅ testé, muté |
+| **Le pays se demande** quand le client est nouveau : une fiche au pays vide vaut « français », et ferait taire la déclaration européenne de services | ✅ testé |
+| « dupont » saisi pour « Dupont » : la mission prend le nom du carnet, au lieu d'un second client sans délai ni pays | ✅ testé, muté |
 
 ### Lot 104 — Hors taxes ou TTC, partout (demande du propriétaire, 23/12)
 
@@ -421,6 +430,17 @@ l'URSSAF se déclare sur le chiffre d'affaires hors taxes, la franchise de TVA a
 | Fonctions clés rejouées dans un navigateur, les onze pages réunies ; aucune écriture du magasin perdue depuis le matin du 22/12 | ✅ |
 | Sauvegarde du schéma 41 ouverte au 44 : aucun fait changé. Un appareil resté au 41 devant un compte au 44 n'envoie rien, garde sa saisie et demande de recharger | ✅ constaté en navigateur |
 | « Pas encore versé de novembre » : 421 € au Pilote, 422 € à soustraire à l'Analyse. Arrondi voulu (lot 82) : chaque part du Pilote est à l'euro pour que la soustraction tombe juste | gardé |
+
+### Lot 105 — L'import du relevé, au téléphone (demande du propriétaire, 23/12)
+
+Mot pour mot : « trop compliqué pour le trouvé le bouton importé », puis « il ne marche pas sur telephone, au clic il ne se passe rien ».
+
+| Constat | État |
+|---|---|
+| **Le toucher sans effet** : au milieu de « Tout le relevé », « Importer » ouvrait le formulaire en tête de la liste, hors de l'écran. On y remonte ; un formulaire déjà ouvert plus haut revient à l'écran au lieu de se fermer | ✅ reproduit à 390 px, testé, tenu par `verifier:fonctions` |
+| **Le bouton introuvable** : « Importer un relevé » en tête de « Sur ton compte », relevé déjà importé ou non, sans défiler ; et « Relevé bancaire » dans « + Nouveau », depuis toutes les pages | ✅ testé |
+| Reprendre le même fichier après un refus ne faisait rien | ✅ testé |
+| Un export que le téléphone range en « tableur » ou « fichier quelconque » pouvait être grisé dans le choix du fichier : ces types sont acceptés, la lecture refuse toujours ce qui n'est pas un relevé | ◐ à constater sur un vrai téléphone |
 
 ### Lot 100 — Les fonctions clés et l'accord des montants (demande du propriétaire, 22/12)
 

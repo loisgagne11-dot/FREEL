@@ -181,7 +181,7 @@ export function regimeTvaLe(faits: Faits, jour: DateISO): RegimeTva {
 export function regimeTvaDeRecette(
   faits: Faits, r: Pick<Recette, 'moisFacture' | 'emiseLe' | 'encaisseeLe' | 'numero' | 'tvaNonDue'>
 ): { readonly regime: RegimeTva; readonly mois: Mois; readonly moisDit: boolean } {
-  // Le travail ponctuel se juge au JOUR (lot 105) : terminé le 4 quand le
+  // Le travail ponctuel se juge au JOUR (lot 107) : terminé le 4 quand le
   // passage tombe le 12, il n'est pas taxé, alors que son mois l'est.
   const n = r.tvaNonDue;
   if (n?.raison === 'acheve') return { regime: regimeTvaLe(faits, n.acheveLe), mois: moisDe(n.acheveLe), moisDit: true };

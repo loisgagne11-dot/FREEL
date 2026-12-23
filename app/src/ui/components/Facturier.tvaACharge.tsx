@@ -14,7 +14,7 @@ import styles from './Facturier.module.css';
 import t from './Facturier.tva.module.css';
 
 /**
- * « Payée sans TVA » : était-elle due ? (lot 105, planche `tva-due-ou-pas`,
+ * « Payée sans TVA » : était-elle due ? (lot 107, planche `tva-due-ou-pas`,
  * validée le 23/12)
  *
  * Le panneau s'ouvrait sur « Payer la TVA moi-même » : il affirmait la dette,

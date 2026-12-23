@@ -58,6 +58,22 @@ describe('l’écran Trésorerie', () => {
     expect(await screen.findByRole('dialog', { name: 'Ton relevé' })).toBeTruthy();
   });
 
+  /* Le propriétaire ne le trouvait pas au téléphone (23/12) : sous l'anneau sans
+     relevé, au fond du relevé ensuite. En tête, dans les deux cas, et une fois. */
+  it.each([['sans relevé', false], ['avec un relevé', true]])('au téléphone, %s, l’import est en tête de « Sur ton compte »', async (_, avec) => {
+    if (avec) auJeuDEssai();
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('760'), media: q, addEventListener: () => undefined, removeEventListener: () => undefined }));
+    try {
+      render(<Tresorerie />);
+      const compte = await screen.findByRole('region', { name: 'Sur ton compte' }, LONG);
+      const [importer, ...autres] = screen.getAllByRole('button', { name: 'Importer un relevé' });
+      expect(autres).toHaveLength(0);
+      expect(compte.contains(importer!)).toBe(true);
+      await userEvent.click(importer!);
+      expect(await screen.findByLabelText(/Fichier du relevé/u, undefined, LONG)).toBeTruthy();
+    } finally { vi.unstubAllGlobals(); }
+  });
+
   /* L'action rapide « Importer un relevé » et le pointage d'un versement y
      mènent : le relevé doit s'ouvrir, puis l'adresse redevenir celle de
      l'écran — fermer puis recharger ne doit pas le rouvrir. */
