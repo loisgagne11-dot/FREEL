@@ -202,6 +202,28 @@ describe('missions', () => {
     });
   });
 
+  it('annonce la fiche du nouveau client, demande son pays, et la crée avec la mission', async () => {
+    semer({ clients: [client()] });
+    const utilisateur = await ouvrir('Missions');
+    await utilisateur.click(screen.getByRole('button', { name: 'Ajouter une mission' }));
+    const nom = await screen.findByLabelText('Client');
+    expect(screen.queryByLabelText(/Pays de ce nouveau client/)).toBeNull();
+    await utilisateur.type(nom, 'Client Nouveau');
+    expect(screen.getByText(/Sa fiche sera créée avec la mission/)).toBeTruthy();
+    await utilisateur.type(screen.getByLabelText(/Pays de ce nouveau client/), 'be');
+    await utilisateur.click(screen.getByRole('button', { name: 'Ajouter la mission' }));
+
+    expect(useFaits.getState().faits.clients[1]).toMatchObject({ nom: 'Client Nouveau', pays: 'BE' });
+  });
+
+  it('ne demande pas de pays pour un client déjà au carnet', async () => {
+    semer({ clients: [client()] });
+    const utilisateur = await ouvrir('Missions');
+    await utilisateur.click(screen.getByRole('button', { name: 'Ajouter une mission' }));
+    await utilisateur.type(await screen.findByLabelText('Client'), 'dupont');
+    expect(screen.queryByLabelText(/Pays de ce nouveau client/)).toBeNull();
+  });
+
   // Perdre le nom couperait la mission de son chiffre d'affaires.
   it('rattache par identifiant quand le client est au carnet', async () => {
     semer({ clients: [client()] });

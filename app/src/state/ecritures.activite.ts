@@ -1,7 +1,9 @@
 import type { DateISO, Mois } from '../domain/types';
 import type { PeriodeBareme } from '../domain/bareme/urssaf';
 import { validerAjout } from '../domain/bareme/urssaf.ajout';
-import type { Faits, Mission } from './schema';
+import { FORMULE_PAR_DEFAUT } from '../domain/calculs/delaiPaiement';
+import { cleDuNom } from '../domain/calculs/lignesFacturation';
+import type { Client, Faits, Mission } from './schema';
 import { type DestinataireCra, type SuiviCra, memeDestinataire, recoitChaqueMois, suiviDe } from '../domain/calculs/suiviCra';
 import { suivreLesNoms } from './destinatairesCra';
 import { ecrireFaits, useFaits } from './store';
@@ -26,24 +28,54 @@ const faitsCourants = (): Faits => useFaits.getState().faits;
 
 /* ── Missions ─────────────────────────────────────────────────────────── */
 
-export function ajouterMission(saisie: Omit<Mission, 'id'>): string {
+/**
+ * Le client d'une mission : celui du carnet, ou une fiche créée avec elle.
+ *
+ * La mission gardait le nom tapé et rien d'autre : un nouveau client n'entrait
+ * ni au carnet ni dans la page Clients, sans un mot pour le dire (23/12). La
+ * fiche naît donc dans la MÊME écriture que la mission.
+ *
+ * Reconnu à la casse près, et le nom du carnet l'emporte : les lecteurs
+ * comparent le nom exact, « dupont » y perdrait le délai et le pays de
+ * « Dupont ».
+ *
+ * `pays` se demande au formulaire et ne se devine pas : vide, il vaut
+ * « français », et un client européen échapperait à la déclaration de services
+ * — alors que, sans fiche, son pays inconnu y était signalé.
+ */
+function clientDeLaMission(
+  clients: readonly Client[], nomSaisi: string, pays: string
+): { readonly clients: readonly Client[]; readonly clientId: string | null; readonly clientNom: string } {
+  const nom = nomSaisi.trim();
+  if (nom === '') return { clients, clientId: null, clientNom: '' };
+  const connu = clients.find((c) => cleDuNom(c.nom) === cleDuNom(nom));
+  if (connu !== undefined) return { clients, clientId: connu.id, clientNom: connu.nom };
+  const cree: Client = {
+    id: `cli-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+    nom, adresse: '', siret: '', email: '', delaiPaiement: FORMULE_PAR_DEFAUT,
+    pays: pays.trim().toUpperCase(), tvaIntracom: '', lieuParDefaut: null
+  };
+  return { clients: [...clients, cree], clientId: cree.id, clientNom: nom };
+}
+
+/** `paysDuNouveauClient` ne sert que si le client n'est pas au carnet. */
+export function ajouterMission(saisie: Omit<Mission, 'id'>, paysDuNouveauClient = ''): string {
   const actuel = faitsCourants();
   const id = `mis-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
-  // Le client est rattaché par identifiant quand il existe au carnet, tout en
-  // conservant son nom : c'est le nom qui porte le rattachement des recettes,
-  // et le perdre couperait la mission de son chiffre d'affaires.
-  const client = actuel.clients.find((c) => c.nom === saisie.clientNom.trim());
-  const mission: Mission = {
-    ...saisie, id, clientNom: saisie.clientNom.trim(), clientId: client?.id ?? null
-  };
-  ecrireFaits({ ...actuel, missions: [...actuel.missions, mission] });
+  const { clients, ...client } = clientDeLaMission(actuel.clients, saisie.clientNom, paysDuNouveauClient);
+  ecrireFaits({ ...actuel, clients, missions: [...actuel.missions, { ...saisie, ...client, id }] });
   return id;
 }
 
-export function modifierMission(id: string, modification: Partial<Omit<Mission, 'id'>>): void {
+export function modifierMission(
+  id: string, modification: Partial<Omit<Mission, 'id'>>, paysDuNouveauClient = ''
+): void {
   const actuel = faitsCourants();
-  const missions = actuel.missions.map((m) => (m.id === id ? { ...m, ...modification } : m));
-  ecrireFaits({ ...actuel, ...suivreLesNoms(actuel, missions), missions });
+  const { clients, ...client } = modification.clientNom === undefined
+    ? { clients: actuel.clients }
+    : clientDeLaMission(actuel.clients, modification.clientNom, paysDuNouveauClient);
+  const missions = actuel.missions.map((m) => (m.id === id ? { ...m, ...modification, ...client } : m));
+  ecrireFaits({ ...actuel, ...suivreLesNoms(actuel, missions), clients, missions });
 }
 
 /* ── Planning ─────────────────────────────────────────────────────────── */

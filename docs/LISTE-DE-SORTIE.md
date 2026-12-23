@@ -380,6 +380,15 @@ composant quand on y répond : un test la reprend par son libellé.
 | **Aucune fonction perdue** : chaque nombre de l'ancienne page et de la version banque comparé avant de coder (`AUDIT-ANCIENNE-VS-NOUVELLE.md`) | ✅ |
 | **Le projet et le foyer s'enregistrent** (`projetImmobilier`, schéma 44), demandé le 22/12 : « synthese : enregistrer ». Seul ce qui a été changé est écrit : un taux de départ jamais touché suit le barème | ✅ testé, rouverture et fichier fabriqué compris |
 
+### Lot 106 — Le client d'une nouvelle mission entre au carnet (signalé par le propriétaire, 23/12)
+
+| Ligne | État |
+|---|---|
+| **Corrigé : une mission pour un nouveau client ne créait pas sa fiche.** Le nom restait sur la mission, et la page Clients n'en disait rien avant la première facture. La fiche se crée dans la même écriture, à l'ajout comme au changement de client | ✅ testé, muté |
+| **Les missions déjà saisies** : leur client paraît dans la page Clients, « Pas de fiche », avec « Créer sa fiche ». Aucune donnée réécrite. Une mission perdue ne fait pas un client | ✅ testé, muté |
+| **Le pays se demande** quand le client est nouveau : une fiche au pays vide vaut « français », et ferait taire la déclaration européenne de services | ✅ testé |
+| « dupont » saisi pour « Dupont » : la mission prend le nom du carnet, au lieu d'un second client sans délai ni pays | ✅ testé, muté |
+
 ### Lot 103 — Le contrôle final, les onze pages réunies (23/12)
 
 | Constat | État |
@@ -390,6 +399,17 @@ composant quand on y répond : un test la reprend par son libellé.
 | Fonctions clés rejouées dans un navigateur, les onze pages réunies ; aucune écriture du magasin perdue depuis le matin du 22/12 | ✅ |
 | Sauvegarde du schéma 41 ouverte au 44 : aucun fait changé. Un appareil resté au 41 devant un compte au 44 n'envoie rien, garde sa saisie et demande de recharger | ✅ constaté en navigateur |
 | « Pas encore versé de novembre » : 421 € au Pilote, 422 € à soustraire à l'Analyse. Arrondi voulu (lot 82) : chaque part du Pilote est à l'euro pour que la soustraction tombe juste | gardé |
+
+### Lot 105 — L'import du relevé, au téléphone (demande du propriétaire, 23/12)
+
+Mot pour mot : « trop compliqué pour le trouvé le bouton importé », puis « il ne marche pas sur telephone, au clic il ne se passe rien ».
+
+| Constat | État |
+|---|---|
+| **Le toucher sans effet** : au milieu de « Tout le relevé », « Importer » ouvrait le formulaire en tête de la liste, hors de l'écran. On y remonte ; un formulaire déjà ouvert plus haut revient à l'écran au lieu de se fermer | ✅ reproduit à 390 px, testé, tenu par `verifier:fonctions` |
+| **Le bouton introuvable** : « Importer un relevé » en tête de « Sur ton compte », relevé déjà importé ou non, sans défiler ; et « Relevé bancaire » dans « + Nouveau », depuis toutes les pages | ✅ testé |
+| Reprendre le même fichier après un refus ne faisait rien | ✅ testé |
+| Un export que le téléphone range en « tableur » ou « fichier quelconque » pouvait être grisé dans le choix du fichier : ces types sont acceptés, la lecture refuse toujours ce qui n'est pas un relevé | ◐ à constater sur un vrai téléphone |
 
 ### Lot 100 — Les fonctions clés et l'accord des montants (demande du propriétaire, 22/12)
 

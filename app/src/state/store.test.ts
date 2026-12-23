@@ -5,6 +5,7 @@ import { CLE_STOCKAGE, VERSION_SCHEMA, faitsVides, type Recette } from './schema
 import { stockageMemoire } from '../infra/migration';
 import { useFaits } from './store';
 import { ajouterRecette, annulerRecette, encaisserRecette, supprimerBrouillon } from './ecritures.recettes';
+import { FORMULE_PAR_DEFAUT } from '../domain/calculs/delaiPaiement';
 import { ajouterMission, ajouterPeriodeUrssaf, modifierMission } from './ecritures.activite';
 /* Les écritures du carnet et du relevé ont quitté le magasin pour ne plus
    peser sur le premier rendu : elles s'importent, mais restent les mêmes
@@ -372,9 +373,41 @@ describe('carnet — missions', () => {
     expect(missions()[0]).toMatchObject({ clientId: idClient, clientNom: 'Dupont' });
   });
 
-  it('accepte une mission pour un client hors carnet, sans identifiant', () => {
-    ajouterMission(saisieMission('Inconnu'));
-    expect(missions()[0]).toMatchObject({ clientId: null, clientNom: 'Inconnu' });
+  // Une mission pour un nouveau client ne laissait qu'un nom : aucune fiche au
+  // carnet, et rien pour le dire (signalé par le propriétaire le 23/12).
+  it('crée la fiche d’un client absent du carnet, et y rattache la mission', () => {
+    ajouterMission(saisieMission(' Client Nouveau '), 'be');
+    const fiches = useFaits.getState().faits.clients;
+    expect(fiches).toHaveLength(1);
+    expect(fiches[0]).toMatchObject({ nom: 'Client Nouveau', pays: 'BE', delaiPaiement: FORMULE_PAR_DEFAUT });
+    expect(missions()[0]).toMatchObject({ clientId: fiches[0]?.id, clientNom: 'Client Nouveau' });
+  });
+
+  // Les lecteurs comparent le nom exact : « dupont » à côté de « Dupont »
+  // ferait deux clients, et perdrait le délai et le pays de la fiche.
+  it('reconnaît un client du carnet à la casse près, sans le doubler', () => {
+    ajouterMission(saisieMission('Dupont'));
+    ajouterMission(saisieMission('dupont '));
+    const fiches = useFaits.getState().faits.clients;
+    expect(fiches).toHaveLength(1);
+    expect(missions()[1]).toMatchObject({ clientId: fiches[0]?.id, clientNom: 'Dupont' });
+  });
+
+  it('crée aussi la fiche quand une mission change de client, et pas quand son client ne bouge pas', () => {
+    ajouterMission(saisieMission('Dupont'));
+    const id = missions()[0]?.id as string;
+    modifierMission(id, { statut: 'terminee' });
+    expect(useFaits.getState().faits.clients).toHaveLength(1);
+    modifierMission(id, { clientNom: 'Durand' });
+    const fiches = useFaits.getState().faits.clients;
+    expect(fiches.map((c) => c.nom)).toEqual(['Dupont', 'Durand']);
+    expect(missions()[0]).toMatchObject({ clientId: fiches[1]?.id, clientNom: 'Durand' });
+  });
+
+  it('ne crée pas de fiche sans nom', () => {
+    ajouterMission(saisieMission('  '));
+    expect(useFaits.getState().faits.clients).toHaveLength(0);
+    expect(missions()[0]).toMatchObject({ clientId: null, clientNom: '' });
   });
 
   // Une facture émise ne se retire pas du registre : supprimer la mission qui
