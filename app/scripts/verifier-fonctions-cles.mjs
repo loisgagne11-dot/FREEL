@@ -308,7 +308,8 @@ try {
     // Un retard s'ajoute à l'attente : la page le dit alors sous « Payé », « reste X € ».
     Factures: nombre(/%, reste ([\d ]+) €/.exec(fa)?.[1]) ?? montant(fa, 'Tu attends le paiement'),
     Analyse: montant(v, 'À encaisser(?:, HT)?'),
-    Synthèse: montant(s, 'À encaisser') ?? montantAvant(s, '(?:HT[| ])?à encaisser')
+    // Le bouton « Clients » le porte (lot 109) ; « à encaisser » n'est écrit que dans sa liste.
+    Synthèse: montant(s, 'Clients')
   });
 
   console.log('\n🧾 Factures');
