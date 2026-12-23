@@ -3,7 +3,8 @@ import { useConfidentialite } from '../useConfidentialite';
 import { type Session, type StockageLocal, lireSession, sessionValide } from '../../infra/session';
 import { lireBase } from '../../infra/synchro.appareil';
 import type { EtatSynchroAppareil } from '../../infra/synchro.etat';
-import { quandSynchro, useEtatSynchro } from '../synchro.affichage';
+import { quandSynchro, useAccordeAuCompte, useEtatSynchro } from '../synchro.affichage';
+import { useFaits } from '../../state/store';
 import styles from './PastillesSysteme.module.css';
 
 /**
@@ -118,6 +119,17 @@ function PastilleCloud() {
     if (!relie) return;
     void import('../../infra/synchro.moteur').then((m) => m.demarrerSynchroAutomatique(), () => undefined);
   }, [relie]);
+  /* Ici pour la même raison. Une démonstration garde ses propres faits. */
+  const pret = useAccordeAuCompte() && synchro.phase !== 'demonstration';
+  const adresse = useFaits((e) => `${e.faits.entreprise.codePostal} ${e.faits.entreprise.ville}`);
+  useEffect(() => {
+    if (!pret) return undefined;
+    // Une seconde : la ville se tape lettre par lettre, et chacune la relirait.
+    const attente = setTimeout(() => {
+      void import('../communeDuSiege').then((m) => m.retenirLaCommune(), () => undefined);
+    }, 1000);
+    return () => { clearTimeout(attente); };
+  }, [pret, adresse]);
   return (
     <a className={`${styles.cloud} ${styles[etat.ton]}`} href="#/reglages/compte" title={etat.detail}
       data-etat={synchro.phase}>

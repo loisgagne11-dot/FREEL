@@ -81,8 +81,31 @@ describe('le carnet signé, sur les faits', () => {
     const sansBout = { ...ouverte, entites: ouverte.entites.map((e) => ({ ...e, rythmes: e.rythmes.map((r) => ({ ...r, au: dateISO('2029-12-31') })) })) };
     const seule = etatDuCarnet(faits([sansBout]), LE_10_JUIN).carnet.jours;
     expect(seule).toBeGreaterThan(200);
-    // Une autre mission, finissant en 2028, n'allonge pas celle-ci : cinq jours de plus, pas trois cents.
-    expect(etatDuCarnet(faits([sansBout, longue]), LE_10_JUIN).carnet.jours).toBe(seule + 5);
+    // Une autre mission, finissant en 2028, n'allonge pas celle-ci : cinq jours de plus au mieux, pas trois cents.
+    const deux = etatDuCarnet(faits([sansBout, longue]), LE_10_JUIN).carnet.jours;
+    expect(deux - seule).toBeGreaterThan(4);
+    expect(deux - seule).toBeLessThanOrEqual(5);
+  });
+
+  /* Le propriétaire, 23/12 : « les jours de travail effectif ». 254 jours ouvrés annoncés
+     pour 2027, dont vingt-cinq de vacances que personne ne vendra. */
+  it('retire les congés de Réglages encore à poser : 229 jours pour une année pleine, pas 254', () => {
+    const m = mission({ id: 'a', debut: dateISO('2027-01-01'), fin: dateISO('2027-12-31') });
+    const lePremier = new Date(2026, 11, 31, 12);
+    const jours = (o: Partial<Faits> = {}) => etatDuCarnet(faits([m], o), lePremier).carnet.jours;
+    expect(jours({ joursDeReposParAn: 0 })).toBe(254);
+    expect(jours({ joursDeReposParAn: 25 })).toBeCloseTo(229, 6);
+    // Un congé posé consomme le nombre : cinq jours posés ne se retirent pas deux fois.
+    const conges = ['02', '03', '04', '05', '06'].map((j) => ({ date: dateISO(`2027-08-${j}`), quotite: 1 }));
+    expect(Math.abs(jours({ joursDeReposParAn: 25, conges }) - 229)).toBeLessThan(0.5);
+  });
+
+  it('un volume commandé reste dû en entier', () => {
+    const m = mission({ id: 'v', debut: dateISO('2027-01-01'), fin: dateISO('2027-12-31'), joursCommandes: 60 });
+    const e = etatDuCarnet(faits([m]), new Date(2026, 11, 31, 12));
+    expect(e.carnet).toMatchObject({ jours: 60, euros: 30_000 });
+    // Ce qui est posé chez le client final reste entier lui aussi.
+    expect(e.lignes[0]?.parClient[0]?.jours).toBe(254);
   });
 
   it('valorise chaque jour au tarif de sa date', () => {

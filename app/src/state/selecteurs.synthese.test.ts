@@ -135,7 +135,7 @@ describe('les années en regard', () => {
 
   /* « 0 j · 0 € » pour une mission sans date de fin, quand la version banque en comptait 115. */
   it('lit le carnet au planning, comme « Emprunter »', () => {
-    expect(synthese(chargerJeu(), le(2026, 12, 15)).planning).toMatchObject({ jours: 106, montant: 52870 });
+    expect(synthese(chargerJeu(), le(2026, 12, 15)).planning).toMatchObject({ jours: expect.closeTo(96.06, 1), montant: 47897.54 });
   });
 });
 

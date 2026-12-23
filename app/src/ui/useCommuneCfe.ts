@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { type CommuneCfe, type FichierCfe, prefixeCodePostal, trouverCommuneCfe } from '../domain/calculs/communeCfe';
+import type { CommuneCfe, FichierCfe } from '../domain/calculs/communeCfe';
+import { prefixeCodePostal, trouverCommuneCfe } from '../domain/calculs/communeCfe.recherche';
 
 export type RechercheCommune =
   | { readonly etat: 'sans-adresse' | 'cherche' | 'introuvable' }

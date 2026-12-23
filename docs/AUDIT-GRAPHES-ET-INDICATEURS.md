@@ -2245,3 +2245,14 @@ Relevé sur le jeu d'essai au 15/12.
 | Sorties de juin et de juillet, démonstration | 2 516,96 € et 4 154 € | 2 501,96 € et 4 169 € : 15 € de TVA encaissée en juin, déclarée en juillet | idem |
 | Plafond micro, dossier de la banque | « dépassé » sur le projeté | « dépassement prévu », « dépassé » sur l'encaissé | `RegimeBanque.dejaDepasse` |
 | Fin du carnet, Synthèse | Le dernier des douze mois du graphe | Le mois du dernier jour posé | `EtatDuCarnet.dernierJour` |
+
+## 23/12 — Lot 115, CFE estimée et jours effectifs
+
+Relevé sur le jeu d'essai au 15/12.
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| CFE provisionnée, sans avis de l'an passé | 0 € jusqu'en novembre | Un douzième par mois de la CFE estimée pour la commune | `cfeEstimee`, `cfeAuDouzieme` |
+| Montant de l'obligation « CFE » | Vide sans avis | Estimé, et dit comme tel | `cfeEstimee` |
+| Carnet de commandes, jours et euros | 106 jours, 52 870 € | **96,1 jours, 47 898 € HT**, congés retirés | `etatDuCarnet` |
+| Jours par mois, carte « Douze mois » | Le planning posé | inchangé : seuls les congés posés s'en retirent | `joursSignesDesMois` |

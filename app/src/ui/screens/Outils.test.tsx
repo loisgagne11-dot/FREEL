@@ -227,7 +227,7 @@ describe('la CFE', () => {
     expect(valeur('Base minimum')).toBe('600');
     // 600 × 25 % = 150, plus 3 % = 154,5 — l'année suivante dit aussi son montant.
     expect(texte()).toMatch(/À payerau plus tard le 15 décembre 2026 ?≈ 155 €/u);
-    expect(screen.getByRole('link', { name: 'Saisir l’échéance' }).getAttribute('href')).toBe('#/obligations/cfe-paiement-2026');
+    expect(screen.getByRole('link', { name: 'Saisir l’avis' }).getAttribute('href')).toBe('#/obligations/cfe-paiement-2026');
   });
 
   it('n’envoie ni le code postal ni la ville', async () => {

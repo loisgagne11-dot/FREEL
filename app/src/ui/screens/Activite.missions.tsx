@@ -162,7 +162,7 @@ function Bandeau({ etat, groupes, telephone }: {
         valeur={compte ? <><Montant>{eur(carnet.euros)}</Montant> <em>HT</em></> : '—'}>
         {carnet.signees === 0 ? 'aucune mission signée' : (
           <>
-            {compte && `${enJours(carnet.jours)} signé${carnet.jours >= 2 ? 's' : ''}`}
+            {compte && `${enJours(carnet.jours)} signé${carnet.jours >= 2 ? 's' : ''}, congés retirés`}
             {carnet.sansFinFixee.length > 0 && `${compte ? ', hors ' : ''}${enumeration(carnet.sansFinFixee)}${compte ? ' (aucun jour au planning)' : ' : aucun jour au planning'}`}
             {carnet.sansTarif.length > 0 && `, ${enumeration(carnet.sansTarif)} sans tarif`}
           </>

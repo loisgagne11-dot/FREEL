@@ -161,7 +161,7 @@ describe('« Ton activité » du jeu d’essai au 15 décembre', () => {
   });
 
   it('compte au carnet les jours du planning d’une mission sans fin', () => {
-    expect(partie('Carnet de commandes')).toMatch(/52 870 € HT ?106 jours à produire, jusqu’en juin 2027/u);
+    expect(partie('Carnet de commandes')).toMatch(/47 898 € HT ?96,1 jours à produire, congés retirés, jusqu’en juin 2027/u);
   });
 });
 

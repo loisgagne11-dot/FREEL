@@ -40,6 +40,7 @@ import { previsionDuMois } from '../domain/calculs/prevision';
 import { type DateISO, type Euros, type Mois, type Resolution, euros, ratio } from '../domain/types';
 import { type Faits, type Mission, zoneFeriesDe } from './schema';
 import { caEncaisseAnnee, dateDuJour, moisCourant } from './selecteurs';
+import { cfeEstimee } from './selecteurs.cfe';
 import { congesPris } from './selecteurs.activite';
 import { coutReelDeDepense, moisEntre } from './selecteurs.analyse';
 import { depensesPrevues as depensesQuiViennent } from './selecteurs.depensesPrevues';
@@ -63,7 +64,7 @@ export interface Previsionnel {
   readonly produit: Euros;
   /** La part des encaissements prévus de l'année que le planning porte déjà. */
   readonly auCarnet: Euros;
-  /** Aucun avis de CFE connu : elle n'est pas comptée. */
+  /** Ni avis de CFE ni estimation : elle n'est pas comptée. */
   readonly sansCfe: boolean;
 }
 
@@ -179,9 +180,13 @@ export function previsionnelDe(faits: Faits, maintenant: Date = new Date()): Res
   const depensesPrevues = prevues.mensuelles === null ? [] : horizon.map((m) => depense(m, prevues.duMois(m)));
 
   const avis = faits.echeances.filter((e) => e.nature === 'cfe').sort((a, b) => (a.echeanceLe < b.echeanceLe ? 1 : -1))[0];
-  const cfePrevue = avis === undefined || avis.echeanceLe.startsWith(String(annee)) ? [] : [{
-    ...avis, id: 'prevu-cfe', echeanceLe: `${annee}-12-15` as DateISO
-  }];
+  /* Le dernier avis connu ; sans aucun avis, ce que la commune du siège publie. */
+  const estimee = avis === undefined ? cfeEstimee(faits, annee) : null;
+  const cfePrevue: Faits['echeances'] = estimee !== null
+    ? [{ id: 'prevu-cfe', nature: 'cfe', montant: estimee.total, echeanceLe: `${annee}-12-15` as DateISO, payeeLe: null, montantPaye: null }]
+    : avis === undefined || avis.echeanceLe.startsWith(String(annee)) ? [] : [{
+      ...avis, id: 'prevu-cfe', echeanceLe: `${annee}-12-15` as DateISO
+    }];
 
   return {
     statut: 'hypothese',
@@ -197,7 +202,7 @@ export function previsionnelDe(faits: Faits, maintenant: Date = new Date()): Res
       rythmes: retenus,
       produit: euros(produit),
       auCarnet: euros(Math.min(auCarnet, encaisse)),
-      sansCfe: avis === undefined,
+      sansCfe: avis === undefined && estimee === null,
       faits: {
         ...faits,
         /* Sans missions ni factures en attente : ce qu'elles annoncent est déjà

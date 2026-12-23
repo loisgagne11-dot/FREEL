@@ -141,7 +141,7 @@ export function SimulateurCfe({ faits, annee, recherche, saisies, onSaisies }: {
           )}
         </div>
         {due && !dejaSaisie && (
-          <p className={s.note}>L’avis paraît en novembre. <a className={s.lien} href={`#/obligations/cfe-paiement-${annee}`}>Saisir l’échéance</a> pour la compter dans le dû.</p>
+          <p className={s.note}>L’avis paraît en novembre. <a className={s.lien} href={`#/obligations/cfe-paiement-${annee}`}>Saisir l’avis</a> pour remplacer l’estimation.</p>
         )}
         {e.regime.type === 'exonere-creation' && <Declaration1447C faits={faits} annee={annee} />}
       </div>

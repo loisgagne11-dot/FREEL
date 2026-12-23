@@ -1525,3 +1525,10 @@ Aucune fonction ajoutée ni retirée.
 |---|---|---|
 | Provisionner l'impôt, acomptes compris | ✅ | Un acompte des mois à venir ne compte plus comme une dette |
 | Prévoir les sorties de TVA | ✅ | Acomptes à leur montant, solde à la déclaration |
+
+## 23/12 — Lot 115, CFE estimée et jours effectifs
+
+| Fonction | État | Où |
+|---|---|---|
+| Estimer la CFE | ✅ | L'estimation du simulateur sert aussi aux provisions, aux Obligations, à l'Analyse et à la banque |
+| Carnet de commandes | ✅ | Missions et Synthèse, congés encore à poser retirés |

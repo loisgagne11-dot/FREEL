@@ -884,20 +884,20 @@ function EstimationCfe({ o, aujourdhui }: { readonly o: Obligation; readonly auj
     <>
       {douzieme !== null && (
         <dl className={t.calcul} aria-label="D’où vient l’estimation">
-          <div><dt>Ton avis {Number(o.periode) - 1}</dt><dd><Montant>{eur(douzieme.reference)}</Montant></dd></div>
+          <div><dt>{douzieme.commune === null ? `Ton avis ${Number(o.periode) - 1}` : `Estimée pour ${douzieme.commune}`}</dt><dd><Montant>{eur(douzieme.reference)}</Montant></dd></div>
           <div><dt>Mis de côté à fin {moisLongDe(aujourdhui)}</dt><dd>× {douzieme.douziemes}/12</dd></div>
           <div className={t.egal}><dt>De côté aujourd’hui</dt><dd><Montant>{eur(douzieme.montant)}</Montant></dd></div>
         </dl>
       )}
       {sansReference && (
-        <p className={g.aide}>◇ Due cette année, et aucun avis de l’an passé pour l’estimer&nbsp;: rien de côté avant l’avis de novembre.</p>
+        <p className={g.aide}>◇ Due cette année, et ni avis de l’an passé ni base publiée pour ta commune&nbsp;: rien de côté avant l’avis de novembre.</p>
       )}
       {o.declaration !== undefined && (
         <p className={g.aide}>
           La 1447-C ne porte aucun montant.
           <Info libelle="Ce que demande la 1447-C">
             Ta date de début et ton adresse sont dans FREEL, le reste du formulaire porte sur tes
-            locaux. Le taux de ta commune n’est connu qu’à l’avis&nbsp;: FREEL ne l’invente pas.
+            locaux. Le montant exact arrive avec l’avis, en novembre.
           </Info>
         </p>
       )}

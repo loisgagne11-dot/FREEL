@@ -177,7 +177,7 @@ export function compositionDeLaProvision(faits: Faits, cle: ClePart, maintenant:
 
   if (cle === 'cfe') {
     const d = cfeAuDouzieme(faits, maintenant);
-    if (d !== null) calcul.push({ nom: `${d.douziemes}/12 de l’avis ${annee - 1}`, note: `estimation, à payer le ${jourDit(d.le, aujourdhui)}`, montant: d.montant });
+    if (d !== null) calcul.push({ nom: d.commune === null ? `${d.douziemes}/12 de l’avis ${annee - 1}` : `${d.douziemes}/12 de la CFE ${annee}, d’après ${d.commune}`, note: `estimation, à payer le ${jourDit(d.le, aujourdhui)}`, montant: d.montant });
   }
 
   const lignes = grand(calcul);
