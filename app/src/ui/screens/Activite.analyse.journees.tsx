@@ -69,7 +69,7 @@ export function OngletJournees({ periode, telephone, mois, onOuvrir }: {
         <Repere
           nom={`${moisSeul(mois).charAt(0).toUpperCase()}${moisSeul(mois).slice(1)}, au planning`}
           valeur={`${formaterJours(tenus)} jour${tenus >= 2 ? 's' : ''}`}
-          note={<><Montant>{eur(prevu.montantRetenu)}</Montant> à facturer</>}
+          note={<><Montant>{eur(prevu.montantRetenu)}</Montant> HT à facturer</>}
           barre={utiles === null || tenus <= 0 ? [] : [
             { v: Math.min(tenus, utiles), fond: 'var(--green)' }, { v: tenus - utiles, fond: 'var(--green-lite)' }, { v: utiles - tenus, fond: 'var(--tint-3)' }
           ]}
@@ -81,16 +81,16 @@ export function OngletJournees({ periode, telephone, mois, onOuvrir }: {
           <span className={o.chevron} aria-hidden="true">›</span>
         </button>
         <Repere
-          nom={marge < 0 ? 'Au-dessus du seuil de CA' : 'Avant le seuil de CA'}
+          nom={marge < 0 ? 'Au-dessus du seuil de CA micro' : 'Avant le seuil de CA micro'}
           valeur={p === null ? '—' : <Montant>{eur(Math.abs(marge))}</Montant>}
-          note={p === null ? 'se lit sur une année' : marge < 0 ? 'de dépassement prévu' : 'de marge prévue'}
+          note={p === null ? 'se lit sur une année' : marge < 0 ? 'HT de dépassement prévu' : 'HT de marge prévue'}
           barre={p === null ? [] : [
             { v: p.encaisse, fond: 'var(--green)' }, { v: p.projete - p.encaisse, fond: 'var(--green-lite)' }, { v: marge, fond: 'var(--tint-3)' }
           ]}
           onOuvrir={() => onOuvrir('seuil')}
         >
           {p !== null && (p.alerte === 'aucune'
-            ? <><Montant>{eur(p.projete)}</Montant> projetés sur <Montant>{eur(p.plafond)}</Montant></>
+            ? <><Montant>{eur(p.projete)}</Montant> HT projetés sur <Montant>{eur(p.plafond)}</Montant> HT</>
             : <span className={o.mauvais}>{p.alerte === 'deux_annees' ? '▲ deux années au-dessus' : `◇ ${p.alerte === 'cette_annee' ? p.annee : p.annee - 1} au-dessus`}</span>)}
         </Repere>
         <Repere

@@ -15,6 +15,7 @@
 
 import type { DateISO, Mois } from '../domain/types';
 import { euros } from '../domain/types';
+import { partsDe } from '../domain/calculs/tvaEnDedans';
 import {
   type EcranCible, type EntreeATraiter, type Gravite, type PeriodeATraiter, type SujetATraiter,
   compteursParEcran, sujetsATraiter
@@ -37,7 +38,7 @@ export { compteursParEcran };
 // Déplacés dans `selecteurs.obligations`, qui ne peut pas importer ce module ;
 // leurs lecteurs les trouvent toujours ici.
 export { montantDeclaration, preneursDeServices };
-import { periodesUrssafEffectives, debutTvaDuDe, tvaDueNonPortee } from './selecteurs';
+import { periodesUrssafEffectives, debutTvaDuDe, debutTvaLe, recettesDuSeuilDeTva, regimeTvaDeRecette, tvaDueNonPortee } from './selecteurs';
 import { foyerIncompletAuBareme, provisionIrDe, soldeImpotPrecedentDe } from './selecteurs.pilote';
 
 /**
@@ -79,12 +80,15 @@ export function entreeATraiter(
   const tvaDue = debutTvaDuDe(faits)?.mois ?? null;
   const aujourdhui = dateISOde(maintenant);
   const annulees = new Set(faits.recettes.map((r) => r.annuleEcriture));
+  const duSeuil = new Set(recettesDuSeuilDeTva(faits).map((r) => r.id));
   return {
     aujourdhui,
     typeActivite: faits.entreprise.typeActivite,
     recettes: faits.recettes.map((r) => ({
       id: r.id,
       montant: r.montant,
+      horsSeuilTva: !duSeuil.has(r.id),
+      horsTaxes: partsDe(r).ht,
       emiseLe: r.emiseLe,
       encaisseeLe: r.encaisseeLe,
       modeReglement: r.modeReglement,
@@ -102,7 +106,8 @@ export function entreeATraiter(
     debutActiviteLe: faits.entreprise.debutActivite,
     ...sujetsDesObligations(faits, obligations, aujourdhui),
     tvaDueDepuis: tvaDue,
-    facturesSansTva: tvaDue === null ? 0 : facturesEmisesSansTva(faits),
+    tvaDueLe: debutTvaLe(faits),
+    ...(tvaDue === null ? { facturesSansTva: 0 } : facturesEmisesSansTva(faits)),
     congesTravailles: congesTravailles(faits).map((c) => ({ date: c.date, client: c.clients[0] ?? '' })),
     finsAnnoncees: finsAnnonceesDe(faits, aujourdhui),
     facturesAEnregistrer: faits.entreprise.emissionFactures === 'externe'
@@ -257,11 +262,19 @@ function sujetDeLObligation(o: Obligation, aujourdhui: DateISO): EntreeATraiter[
  * exonération), ni une facture déjà annulée par un avoir — c'est précisément
  * ainsi qu'on régularise, et le compteur doit alors retomber.
  */
-function facturesEmisesSansTva(faits: Faits): number {
+function facturesEmisesSansTva(
+  faits: Faits
+): { readonly facturesSansTva: number; readonly sansTvaPayees: number; readonly sansTvaMoisDevine: number } {
   // Le prédicat commun (lot 69 bis) : compté ici avec « 0 connu », le même
   // trou restait ouvert au dossier et à la provision, qui ne lisaient que nul.
   const due = tvaDueNonPortee(faits);
-  return faits.recettes.filter((r) => r.emiseLe !== null && due(r)).length;
+  const l = faits.recettes.filter((r) => r.emiseLe !== null && due(r));
+  return {
+    facturesSansTva: l.length,
+    sansTvaPayees: l.filter((r) => r.encaisseeLe !== null).length,
+    // Le mois du travail deviné : l'alerte peut être fausse, elle le dit (lot 107).
+    sansTvaMoisDevine: l.filter((r) => !regimeTvaDeRecette(faits, r).moisDit).length
+  };
 }
 
 /** Date du jour au format ISO, dérivée de l'horloge locale. */

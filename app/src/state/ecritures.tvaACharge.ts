@@ -9,7 +9,7 @@
  * l'entrée est à quelques centaines d'octets de son budget.
  */
 
-import type { DateISO } from '../domain/types';
+import { type DateISO, euros } from '../domain/types';
 import { TAUX_TVA_NORMAL } from '../domain/bareme/tva';
 import type { Faits } from './schema';
 import { ecrireFaits, useFaits } from './store';
@@ -35,6 +35,28 @@ export function fixerTvaACharge(id: string, le: DateISO = dateDuJour()): string 
       + 'ou son client n’est pas en France, ou elle est annulée.';
   }
   ecrireFaits(avec(actuel, id, (x) => ({ ...x, tvaEnDedans: { taux: TAUX_TVA_NORMAL.taux, le } })));
+  return null;
+}
+
+/**
+ * L'autre réponse à la même question : la facture portait bien sa TVA, FREEL ne
+ * la connaissait pas (reprise de l'ancienne version, qui l'avait perdue).
+ *
+ * Le hors-taxes ne bouge pas, la TVA s'y ajoute. Sans cette issue, seule la TVA
+ * « à ta charge » s'offrait, et elle retirait 2 000 € de chiffre d'affaires à
+ * une facture de 12 000 € HT que le client avait payée 14 400 €.
+ *
+ * Refusée sur une TVA à zéro : celle-là est connue, le document dit « sans TVA ».
+ */
+export function renseignerTvaPortee(id: string): string | null {
+  const actuel = useFaits.getState().faits;
+  const r = actuel.recettes.find((x) => x.id === id);
+  if (r === undefined) return 'Facture introuvable.';
+  if (r.tvaCollectee != null || !tvaDueNonPortee(actuel)(r)) {
+    return 'La TVA de cette facture est déjà connue, ou elle n’en doit pas.';
+  }
+  const tvaCollectee = euros(Math.round(r.montant * TAUX_TVA_NORMAL.taux * 100) / 100);
+  ecrireFaits(avec(actuel, id, (x) => ({ ...x, tvaCollectee })));
   return null;
 }
 

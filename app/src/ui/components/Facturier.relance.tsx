@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import type { FactureSuivie } from '../../domain/calculs/facturier';
+import { type FactureSuivie, montantsDeLaFacture } from '../../domain/calculs/facturier';
 import { detteDeRetard, redigerRelance } from '../../domain/calculs/relance';
 import { dateISO } from '../../domain/types';
 import type { Recette } from '../../state/schema';
@@ -55,12 +55,18 @@ export function PanneauRelance(
   // n'apparaît que sur une facture en retard, qui en a donc une.
   if (echeance === null) return <p>Cette facture n’a pas d’échéance.</p>;
 
+  // Le TTC, pas le hors-taxes : c'est ce que le client doit. La lettre
+  // réclamait 7 200 € sur une facture de 8 640 €, et les pénalités portaient
+  // sur 7 200 €. TVA inconnue : le HT, dit comme tel, plutôt qu'un TTC inventé.
+  const { ht, ttc, sansTva } = montantsDeLaFacture(facture.recette);
+  const du = ttc ?? ht;
   const dette = detteDeRetard(
-    facture.recette.montant, echeance, dateISO(dateDuJour()), tauxValide
+    du, echeance, dateISO(dateDuJour()), tauxValide
   );
   const brouillon = redigerRelance({
     numero: facture.recette.numero,
-    montant: facture.recette.montant,
+    montant: du,
+    base: ttc === null ? 'HT' : sansTva ? null : 'TTC',
     echeanceLe: echeance,
     dette,
     relancesFaites

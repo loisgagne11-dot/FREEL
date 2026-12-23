@@ -445,7 +445,7 @@ describe('le compteur « factures émises sans TVA »', () => {
     const sujet = aTraiter(f, new Date('2026-10-20T10:00:00')).find((s) => s.id === 'tva-a-regulariser');
     expect(sujet?.nombre).toBe(3);
     const texte = sujet === undefined ? '' : formuler(sujet).contexte;
-    expect(texte).toMatch(/Déjà réglée, « Payer la TVA moi-même »/u);
-    expect(texte).toMatch(/Pas encore réglée, annule-la par un avoir/u);
+    expect(texte).toMatch(/Le mois du travail n’est pas noté sur ces factures : s’il est d’avant, tu ne dois rien/u);
+    expect(texte).toMatch(/Pas encore réglée et la TVA est due : annule-la par un avoir/u);
   });
 });

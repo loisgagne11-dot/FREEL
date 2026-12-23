@@ -78,7 +78,8 @@ export function enBref(s: SujetATraiter, aujourdhui: DateISO): SujetEnBref {
       };
     }
     case 'tva-a-regulariser':
-      return garde(`${s.nombre} facture${s.nombre > 1 ? 's' : ''} sans TVA`, [`redevable depuis ${mois(texte(d['depuis']), aujourdhui)}`], 'Corriger');
+      return garde(`${s.nombre} facture${s.nombre > 1 ? 's' : ''} sans TVA, à vérifier`,
+        [`TVA due depuis ${d['le'] ? `le ${jour(texte(d['le']), aujourdhui)}` : mois(texte(d['depuis']), aujourdhui)}`], 'Vérifier');
     case 'paiement-urssaf-sans-periode':
       return garde(f.intitule, [euro(Number(d['montant'] ?? 0)), `payé le ${jour(texte(d['payeeLe']), aujourdhui)}`]);
     case 'factures-en-retard':

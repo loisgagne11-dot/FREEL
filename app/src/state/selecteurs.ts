@@ -65,7 +65,27 @@ export function moisCourant(maintenant: Date = new Date()): Mois {
  * « redevable depuis le 10 septembre ».
  */
 export function encaissementsRecus(faits: Faits): readonly { readonly encaisseeLe: DateISO; readonly montant: Euros }[] {
-  return faits.recettes.flatMap((x) => (x.encaisseeLe === null ? [] : [{ encaisseeLe: x.encaisseeLe, montant: x.montant }]));
+  return recettesDuSeuilDeTva(faits).map((x) => ({ encaisseeLe: x.encaisseeLe, montant: x.montant }));
+}
+
+/**
+ * Les recettes encaissées que comptent les seuils de TVA : celles dont
+ * l'opération est située en France et taxable (BOI-TVA-DECLA-40-10-10, § 180
+ * à 230). Un client établi hors de France y comptait : 6 000 € facturés en
+ * Belgique avançaient le passage de plusieurs mois, et réclamaient une TVA
+ * sur des factures qui n'en devaient pas. Une activité dite exonérée en sort
+ * aussi. Le plafond micro, lui, compte tout (`caEncaisseAnnee`).
+ */
+export function recettesDuSeuilDeTva(faits: Faits): readonly (Recette & { readonly encaisseeLe: DateISO })[] {
+  const enFrance = clientEnFrance(faits);
+  return faits.recettes.filter((x): x is Recette & { readonly encaisseeLe: DateISO } =>
+    x.encaisseeLe !== null && enFrance(x.clientNom) && x.tvaNonDue?.raison !== 'exoneree');
+}
+
+/** Vrai pour un client établi en France, ou dont le pays n'est pas dit. */
+export function clientEnFrance(faits: Pick<Faits, 'clients'>): (nom: string) => boolean {
+  const pays = new Map(faits.clients.map((c) => [c.nom, c.pays.trim().toLowerCase()]));
+  return (nom) => ['', 'france', 'fr'].includes(pays.get(nom) ?? '');
 }
 
 /**
@@ -150,8 +170,8 @@ export function regimeTvaLe(faits: Faits, jour: DateISO): RegimeTva {
  * (CGI 269, 1-a bis ; BOI-TVA-BASE-20-20). La prestation du mois du
  * dépassement est donc taxable en entier, celles des mois d'avant pas du
  * tout — le mois suffit, le jour n'y change rien. Une prestation ponctuelle
- * achevée avant le jour du dépassement, dans ce même mois, serait comptée
- * taxable : FREEL ne connaît pas son jour, c'est le sens prudent.
+ * achevée avant le jour du dépassement, dans ce même mois, est comptée
+ * taxable tant que son jour n'est pas dit (`tvaNonDue`) : le sens prudent.
  *
  * `moisDit` : faux quand le mois de prestation n'est ni saisi ni porté par
  * un numéro de reprise — il est alors pris à l'émission (ou à
@@ -159,9 +179,13 @@ export function regimeTvaLe(faits: Faits, jour: DateISO): RegimeTva {
  * pour décembre. L'appelant doit le dire, jamais le taire.
  */
 export function regimeTvaDeRecette(
-  faits: Faits, r: Pick<Recette, 'moisFacture' | 'emiseLe' | 'encaisseeLe' | 'numero'>
+  faits: Faits, r: Pick<Recette, 'moisFacture' | 'emiseLe' | 'encaisseeLe' | 'numero' | 'tvaNonDue'>
 ): { readonly regime: RegimeTva; readonly mois: Mois; readonly moisDit: boolean } {
-  const dit = (r.moisFacture ?? null) ?? moisDuNumeroDeReprise(r.numero);
+  // Le travail ponctuel se juge au JOUR (lot 107) : terminé le 4 quand le
+  // passage tombe le 12, il n'est pas taxé, alors que son mois l'est.
+  const n = r.tvaNonDue;
+  if (n?.raison === 'acheve') return { regime: regimeTvaLe(faits, n.acheveLe), mois: moisDe(n.acheveLe), moisDit: true };
+  const dit = (n?.raison === 'mois' ? n.mois : null) ?? (r.moisFacture ?? null) ?? moisDuNumeroDeReprise(r.numero);
   const m = dit ?? moisFactureDe(r) ?? (r.encaisseeLe === null ? null : moisDe(r.encaisseeLe))
     ?? moisCourant();
   return { regime: regimeTvaAu(faits, m), mois: m, moisDit: dit !== null };
@@ -283,6 +307,10 @@ export function soldeDeTvaDe(faits: Faits): number {
   return collectee + autoliquidee - deductible - appelee;
 }
 
+/** La TVA qu'un prix reçu sans TVA contient, au taux normal : reçu × 20/120. */
+export const tvaEnDedansDe = (r: { readonly montant: Euros }): number =>
+  r.montant * TAUX_TVA_NORMAL.taux / (1 + TAUX_TVA_NORMAL.taux);
+
 /**
  * La TVA des prestations d'après le passage, encaissées sans TVA connue :
  * reçu × 20/120, la taxe « à ta charge » sortie du montant reçu.
@@ -299,7 +327,7 @@ export function tvaSupposeeDesEncaissementsSansTva(faits: Faits, annee?: number)
   const due = tvaDueNonPortee(faits);
   return faits.recettes
     .filter((r) => r.encaisseeLe !== null && (annee === undefined || r.encaisseeLe.startsWith(String(annee))) && due(r))
-    .reduce<number>((t, r) => t + r.montant * TAUX_TVA_NORMAL.taux / (1 + TAUX_TVA_NORMAL.taux), 0);
+    .reduce<number>((t, r) => t + tvaEnDedansDe(r), 0);
 }
 
 /**
@@ -316,11 +344,12 @@ export function tvaSupposeeDesEncaissementsSansTva(faits: Faits, annee?: number)
  * annulée ne doit plus rien. Chaque lecteur ajoute sa portée (émise, encaissée).
  */
 export function tvaDueNonPortee(faits: Faits): (r: Recette) => boolean {
-  const pays = new Map(faits.clients.map((c) => [c.nom, c.pays.trim().toLowerCase()]));
+  const enFrance = clientEnFrance(faits);
   const annulees = new Set(faits.recettes.map((r) => r.annuleEcriture));
   return (r) => r.tvaEnDedans == null && !((r.tvaCollectee ?? 0) > 0) && r.montant > 0
     && typeof r.annuleEcriture !== 'string' && !annulees.has(r.id)
-    && ['', 'france', 'fr'].includes(pays.get(r.clientNom) ?? '')
+    && r.tvaNonDue?.raison !== 'exoneree'
+    && enFrance(r.clientNom)
     && regimeTvaDeRecette(faits, r).regime === 'assujetti';
 }
 

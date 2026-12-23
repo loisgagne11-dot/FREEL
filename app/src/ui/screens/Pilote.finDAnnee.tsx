@@ -102,8 +102,8 @@ const Ht = ({ m }: { readonly m: Euros }) => <strong><Montant>{eur(m)}</Montant>
  * lit pas.
  */
 const margePrevue = (m: Euros): ReactNode => m >= 0
-  ? <><Montant>{eur(m)}</Montant> de marge prévue sous le plafond</>
-  : <><Montant>{eur(-m)}</Montant> au-dessus du plafond</>;
+  ? <><Montant>{eur(m)}</Montant> HT de marge prévue sous le plafond</>
+  : <><Montant>{eur(-m)}</Montant> HT au-dessus du plafond</>;
 
 /** « 31 décembre » : l'année est celle de la phrase. */
 const jourEtMois = (d: string): string => dateLongue(d).replace(/ \d{4}$/u, '');

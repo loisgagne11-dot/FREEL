@@ -1,6 +1,6 @@
 # Liste de sortie — ce qui reste avant de dire « l'application est finie »
 
-**Date : 15 novembre 2026.** Schéma des faits : v22 en ligne, v23 livré par le lot 35 (PR #338) ; v26 par le lot 34-bis (21/11) ; v27 par le lot 48 (21/11) ; v28 par le lot 49 (21/11) ; v29 par les factures émises dans un autre logiciel (27/11) ; … ; v37 par le lot 71 (14/12 : trace des corrections d'une facture, zone des jours fériés) ; v38 par le lot 73 (19/12 : jour de l'émission électronique) ; … ; v42 par le lot 102 (22/12 : billet de transport et péage distingués) ; v43 par le lot 95 (22/12 : missions d'une facture).
+**Date : 15 novembre 2026.** Schéma des faits : v22 en ligne, v23 livré par le lot 35 (PR #338) ; v26 par le lot 34-bis (21/11) ; v27 par le lot 48 (21/11) ; v28 par le lot 49 (21/11) ; v29 par les factures émises dans un autre logiciel (27/11) ; … ; v37 par le lot 71 (14/12 : trace des corrections d'une facture, zone des jours fériés) ; v38 par le lot 73 (19/12 : jour de l'émission électronique) ; … ; v42 par le lot 102 (22/12 : billet de transport et péage distingués) ; v43 par le lot 95 (22/12 : missions d'une facture) ; v45 par le lot 107 (23/12 : TVA dite non due).
 
 Cette liste est **la seule** : elle remplace `AVANCEMENT.md` comme état
 d'avancement et les quatre plans (archivés dans `docs/archives/`). Elle existe
@@ -76,6 +76,7 @@ Légende : ✅ fait · ◐ partiel · ⬜ pas fait.
 | 56 | La Trésorerie redessinée, « Ton compte » | ✅ validée le 22/12, mot pour mot : « ok pour tout, tu peux tout coder mais jujste avant, fais une vérification qu'il n'y ait pas de perte de fonction ». Même fond que la décision 46, autre dessin : le détail du mois à droite du graphe, une vue à la fois au téléphone (« Aujourd'hui / Par mois »), le relevé dans une seule fenêtre au lieu de trois, des groupes qui se replient avec leur montant, plus de cadre gris | Lot 101 |
 | 57 | La Synthèse en une page : « Ton activité » et « Emprunter » | ✅ planche `synthese-une-page.html` validée le 22/12, mot pour mot : « ok pour tout, tu peux tout coder mais jujste avant, fais une vérification qu'il n'y ait pas de perte de fonction ». Ses demandes, toutes codées : des termes de banque et de comptabilité (réalisé, prévisionnel) ; trois exercices passés au plus et l'année suivante ; la synthèse globale en premier ; la capacité de rémunération mensuelle après impôt en avant ; le chiffre d'affaires et le bénéfice net de chaque mois, avec leurs moyennes ; l'unité écrite sur le graphe ; peu de texte ; des onglets pour relire avant l'export ; « je ne comprends pas le 1518 » : c'était une erreur. Remplace la décision 35 | Lot 99 |
 | 58 | Le Planning et le Compte rendu | ✅ planche `planning.html` validée le 22/12, mot pour mot : « ok pour tout, tu peux tout coder mais jujste avant, fais une vérification qu'il n'y ait pas de perte de fonction ». Ses remarques, toutes dessinées : deux missions la même semaine ou la même journée ; « remet les indicateurs utiles » ; le compte rendu généré depuis le Planning. **On choisit les jours, puis ce qu'on en fait** : remplace le pinceau de la décision 37 | Lot 98 |
+| 59 | « Payée sans TVA » : due ou pas ? | ✅ planche `tva-due-ou-pas.html` validée le 23/12, mot pour mot : « rajoute jutse un "d'ou vient cette date" sur le 1. a coté de la date de passage a la tva pour acceder au .3 sinon tres bien » | Lot 107. |
 | 35 | Version banque de la Synthèse | ✅ demandée le 19/12 dans la conversation de l'audit de la Synthèse (dossier pour une banque) : « tu peux le faire toi-même ? », « mettre à jour mon appli directement ? ». Lu comme : coder la version banque d'après la maquette de l'audit, en PR à fusionner par le propriétaire (règle 6). Il demande aussi de s'inspirer d'une autre application de budget qu'il utilise : le panneau « Avant de l'envoyer » en reprend la liste « à traiter avant d'envoyer » ; le reste des idées est rangé dans l'audit, à dessiner avant tout code | Lot 72 |
 
 ## Dates officielles relevées (11/11/2026)
@@ -380,6 +381,20 @@ composant quand on y répond : un test la reprend par son libellé.
 | **Aucune fonction perdue** : chaque nombre de l'ancienne page et de la version banque comparé avant de coder (`AUDIT-ANCIENNE-VS-NOUVELLE.md`) | ✅ |
 | **Le projet et le foyer s'enregistrent** (`projetImmobilier`, schéma 44), demandé le 22/12 : « synthese : enregistrer ». Seul ce qui a été changé est écrit : un taux de départ jamais touché suit le barème | ✅ testé, rouverture et fichier fabriqué compris |
 
+### Lot 107 — « Payée sans TVA » : due ou pas ? (demande du propriétaire, 23/12, décision 59)
+
+L'alerte affirmait une dette sans montrer sur quoi elle se fondait, ni permettre de dire qu'elle ne valait pas.
+
+| Constat | État |
+|---|---|
+| **Le panneau pose la question** : date du passage, CA encaissé HT ce jour-là, seuil dépassé, mois du travail et s'il est deviné. À côté de la date, « D'où vient cette date » | ✅ testé |
+| **« TVA non due »**, avec sa raison : travail d'avant le passage (au mois, ou au jour pour un travail ponctuel), client hors de France, activité exonérée. Le fait est noté (`Recette.tvaNonDue`, schéma 45), jamais « alerte levée » : si le passage avance, elle revient. Se reprend depuis la facture, payée ou non | ✅ testé, mutation |
+| **Un travail terminé dans le mois du passage, avant son jour**, était réclamé à tort : il se dit au jour | ✅ testé, mutation |
+| **Les clients hors de France comptaient dans les seuils de TVA** et avançaient le passage (BOI-TVA-DECLA-40-10-10, § 180). Ils en sortent, encaissé et attendu ; le plafond micro les garde | ✅ testé, mutation |
+| **Réglages › TVA, « D'où vient cette date »** : les encaissements un par un, leur cumul HT, les deux seuils, ce qui n'est pas compté, le début d'activité | ✅ testé |
+| L'alerte du Pilote et d'Obligations dit le jour du passage, et que le mois du travail n'est pas noté | ✅ testé |
+| Un client particulier établi hors de France : FREEL ne sait pas le distinguer d'un professionnel, et ne lui demande pas la TVA, que la France taxe pourtant en général. L'écran dit « client professionnel » | ◻ |
+
 ### Lot 106 — Le client d'une nouvelle mission entre au carnet (signalé par le propriétaire, 23/12)
 
 | Ligne | État |
@@ -388,6 +403,22 @@ composant quand on y répond : un test la reprend par son libellé.
 | **Les missions déjà saisies** : leur client paraît dans la page Clients, « Pas de fiche », avec « Créer sa fiche ». Aucune donnée réécrite. Une mission perdue ne fait pas un client | ✅ testé, muté |
 | **Le pays se demande** quand le client est nouveau : une fiche au pays vide vaut « français », et ferait taire la déclaration européenne de services | ✅ testé |
 | « dupont » saisi pour « Dupont » : la mission prend le nom du carnet, au lieu d'un second client sans délai ni pays | ✅ testé, muté |
+
+### Lot 104 — Hors taxes ou TTC, partout (demande du propriétaire, 23/12)
+
+Règles relues le 23/12 : le plafond micro « doit s'apprécier hors TVA » (BOI-BNC-DECLA-20-10, § 40),
+l'URSSAF se déclare sur le chiffre d'affaires hors taxes, la franchise de TVA aussi se juge hors TVA
+(BOI-TVA-DECLA-40-10-10).
+
+| Constat | État |
+|---|---|
+| **Le plafond micro comptait la TVA à ta charge** : 79 680 € projetés au Pilote, à l'Analyse et à la Synthèse, 77 680 € au Simulateur. Un seul calcul, hors taxes ; les seuils de TVA gardent le montant reçu qui les a fait franchir (lot 69 bis) | ✅ testé, mutation |
+| **Facturé d'un client et d'une mission, livre des recettes à l'écran, recouvrement** : 2 000 € de TVA à ta charge de plus que la page Factures et que l'export | ✅ testé, mutation |
+| **Relance et mise en demeure** : elles réclamaient le hors-taxes, et les pénalités portaient dessus. Le TTC, dit « TTC » | ✅ testé, mutation |
+| **TVA perdue à la reprise de l'ancienne version** : lue sur la facture, ou déduite de son TTC | ✅ testé, mutation |
+| Facture déjà reprise, TVA inconnue : le panneau « Payer la TVA moi-même » demande ce que le client a payé ; « Il a payé X TTC » ajoute la TVA sans toucher au chiffre d'affaires. Ajout sans planche, à soumettre | ✅ testé |
+| TVA due sur une facture payée sans elle : l'Analyse la disait « en plus de ton chiffre d'affaires » alors qu'elle est dedans. L'Analyse et le dossier URSSAF le disent, avec le montant et le geste | ✅ testé |
+| HT ou TTC écrit à côté du montant, plus seulement derrière un « i » : seuil de CA micro (Pilote, Analyse, Synthèse, Réglages, Simulateurs, PDF), chiffre d'affaires, facturé et encaissé des missions, à encaisser, paiements attendus | ✅ |
 
 ### Lot 103 — Le contrôle final, les onze pages réunies (23/12)
 

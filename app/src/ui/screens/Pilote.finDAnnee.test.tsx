@@ -32,7 +32,7 @@ describe('les points « Avant le 31 décembre »', () => {
     const [cfe, factures, per, options] = lignes();
     expect(cfe).toMatch(/^CFE 2026.*pas encore payéeLe paiement est dans « À faire »/u);
     expect(factures).toMatch(/Tes factures à encaisser : 2026 ou 2027 \?/u);
-    expect(factures).toMatch(/Agence Démo Conseil, 7 200 € HT, échéance le 31 décembre\. Payée en décembre, 3 920 € de marge prévue sous le plafond de 2026 ; payée en janvier, 11 120 € de marge prévue sous le plafond, et elle compte pour 2027\./u);
+    expect(factures).toMatch(/Agence Démo Conseil, 7 200 € HT, échéance le 31 décembre\. Payée en décembre, 3 920 € HT de marge prévue sous le plafond de 2026 ; payée en janvier, 11 120 € HT de marge prévue sous le plafond, et elle compte pour 2027\./u);
     expect(factures).toMatch(/Société Démo Direct, 1 800 € HT, échéance le 9 janvier : payée à cette date, elle comptera pour 2027\./u);
     expect(per).toMatch(/Aucun versement noté dans tes réglages\./u);
     expect(options).toMatch(/✓rien ne ferme/u);
@@ -60,7 +60,7 @@ describe('les points « Avant le 31 décembre »', () => {
     const [, factures] = lignes({
       recettes: [...jeu.recettes, { ...premiere as never as Faits['recettes'][number], id: 'x', numero: '2026-900', montant: euros(5000) }]
     });
-    expect(factures).toMatch(/2 factures, 12 200 € HT, échues ou à échéance d’ici le 31 décembre\. Payées en décembre, 1 080 € au-dessus du plafond de 2026 ;/u);
+    expect(factures).toMatch(/2 factures, 12 200 € HT, échues ou à échéance d’ici le 31 décembre\. Payées en décembre, 1 080 € HT au-dessus du plafond de 2026 ;/u);
     expect(factures).toMatch(/et elles comptent pour 2027/u);
   });
 
