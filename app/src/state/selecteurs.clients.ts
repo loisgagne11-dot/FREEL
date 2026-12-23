@@ -96,7 +96,9 @@ export function vueClients(faits: Faits, annee: number, maintenant: Date = new D
 
   const fiches = new Map<string, { nom: string; fiche: Client | null }>();
   for (const c of faits.clients) fiches.set(normal(c.nom), { nom: c.nom, fiche: c });
+  // « Encaissé avant FREEL » n'est pas un client : ses totaux ne se rangent sous personne.
   for (const r of faits.recettes) {
+    if (r.reprise === true) continue;
     const nom = r.clientNom.trim() || SANS_NOM;
     if (!fiches.has(normal(nom))) fiches.set(normal(nom), { nom, fiche: null });
   }
@@ -108,6 +110,7 @@ export function vueClients(faits: Faits, annee: number, maintenant: Date = new D
 
   const parClient = new Map<string, FactureSuivie<Recette>[]>();
   for (const f of suivies) {
+    if (f.recette.reprise === true) continue;
     const cle = normal(f.recette.clientNom.trim() || SANS_NOM);
     const liste = parClient.get(cle);
     if (liste) liste.push(f); else parClient.set(cle, [f]);

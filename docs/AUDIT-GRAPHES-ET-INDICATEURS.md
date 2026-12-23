@@ -2293,3 +2293,13 @@ Relevé sur le jeu d'essai au 15/12.
 ## 23/12 — Lot 120, la connexion
 
 Aucun nombre ajouté, retiré ni recalculé.
+
+## 23/12 — Lot 121, le démarrage guidé
+
+| Nombre | Où | Ce qu'il compte |
+|---|---|---|
+| Jours, à facturer, payé vers le | Démarrage, mission, « Ce que ça donne » | Les jours du mois prochain selon le rythme saisi, jours fériés retirés, fois le tarif HT ; la date au délai du client |
+| Choses à renseigner | Pilote, en tête | Les questions du démarrage encore sans réponse |
+| Payé en (délai habituel), nombre de clients | Factures, Clients | Les totaux repris n'y entrent plus : ils donnaient « 0 jour » et un client « Encaissé avant FREEL » |
+| Encaissé par rapport à l'an passé | Pilote, Analyse | Ne s'affiche plus quand rien n'est connu de l'an passé : l'écart valait tout l'encaissé |
+| Cotisations payées, en retard | Analyse | Une période déclarée avant FREEL compte payée |

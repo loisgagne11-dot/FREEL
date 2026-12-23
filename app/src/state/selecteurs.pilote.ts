@@ -355,6 +355,8 @@ export function etatPilote(
 export function motifsDuBandeauPilote(etat: EtatPilote): readonly string[] | null {
   if (!etat.tresorerie.incomplet) return null;
   const autres = etat.tresorerie.motifsIncomplets
-    .filter((m) => etat.foyerIncomplet === null || !m.startsWith(DEBUT_MOTIF_FOYER_INCOMPLET));
+    // Même sans alerte du disponible : `foyerIncomplet` est alors nul parce que rien n'est imposable.
+    // Un dossier qui commence s'ouvrait sur « Montants sous-évalués », sans un seul montant à l'écran.
+    .filter((m) => !m.startsWith(DEBUT_MOTIF_FOYER_INCOMPLET));
   return autres.length > 0 ? autres : null;
 }

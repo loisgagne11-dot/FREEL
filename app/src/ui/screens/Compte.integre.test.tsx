@@ -24,8 +24,10 @@ const DOSSIER = { ...faitsVides(), entreprise: { ...faitsVides().entreprise, nom
 
 /** Le serveur : la connexion réussit, le compte porte `faits` (ou rien). */
 function serveur(faits: unknown = DOSSIER) {
-  const appel = vi.fn(async (url: string, _o?: RequestInit) => {
+  const appel = vi.fn(async (url: string, o?: RequestInit) => {
     const corps = url.includes('/auth/v1/token') ? SESSION
+      : o?.method === 'POST' && url.endsWith('/freel_faits')
+        ? [{ version: 1, schema: VERSION_SCHEMA, faits: JSON.parse(String(o.body)).faits, maj_le: '2026-12-23T08:00:00Z' }]
       : url.includes('/freel_faits?') && faits !== null
         ? [{ version: 3, schema: VERSION_SCHEMA, faits, maj_le: '2026-12-20T08:00:00Z' }] : [];
     return { ok: true, status: 200, headers: new Headers(), text: async () => JSON.stringify(corps) };
@@ -95,6 +97,30 @@ describe('se connecter sur un appareil vide', () => {
     await screen.findByRole('button', { name: 'Synchroniser maintenant' });
     await new Promise((r) => setTimeout(r, 50));
     expect(useFaits.getState().faits.entreprise.prenom).toBe('Alix');
+  });
+});
+
+describe('un compte tout neuf', () => {
+  const envois = (appel: ReturnType<typeof serveur>) =>
+    appel.mock.calls.filter(([url, o]) => o?.method === 'POST' && String(url).endsWith('/rest/v1/freel_faits'));
+
+  /* Sans cette première écriture, l'appareil n'a pas de base : on remplissait
+     cinq étapes en se croyant sauvegardé, et rien ne partait. */
+  it('reçoit un premier enregistrement, puis le démarrage s’ouvre', async () => {
+    const appel = serveur(null);
+    render(<FournisseurToasts><Compte /></FournisseurToasts>);
+    await seConnecter();
+    await waitFor(() => expect(window.location.hash).toBe('#/pilote/demarrage'));
+    expect(envois(appel).length).toBeGreaterThan(0);
+  });
+
+  it('n’y est pas ramené quand le démarrage a déjà été ouvert', async () => {
+    useFaits.setState({ faits: { ...faitsVides(), aRenseigner: ['entreprise'] } });
+    const appel = serveur(null);
+    render(<FournisseurToasts><Compte /></FournisseurToasts>);
+    await seConnecter();
+    await waitFor(() => expect(envois(appel).length).toBeGreaterThan(0));
+    expect(window.location.hash).toBe('');
   });
 });
 

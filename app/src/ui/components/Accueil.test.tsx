@@ -67,38 +67,10 @@ describe('l’accueil', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  /**
-   * Les six réponses dont dépendent cotisations, impôts et TVA, enregistrées
-   * dans le profil — les mêmes champs que Config.
-   */
-  it('enregistre le profil minimal, puis se referme', async () => {
+  it('« Commencer » ouvre le démarrage guidé', async () => {
     rendre();
-    const u = userEvent.setup();
-    await u.click(screen.getByRole('button', { name: 'Commencer' }));
-    await u.type(screen.getByLabelText('Prénom'), 'Camille');
-    await u.selectOptions(screen.getByLabelText('Ton activité'), 'BIC_service');
-    await u.type(screen.getByLabelText('Début d’activité'), '2026-03-02');
-    await u.click(screen.getByLabelText('Je bénéficie de l’ACRE'));
-    await u.click(screen.getByLabelText('Je facture la TVA'));
-    await u.type(screen.getByLabelText('Depuis le mois de'), '2026-09');
-    await u.click(screen.getByRole('button', { name: 'Enregistrer mon profil' }));
-
-    const e = useFaits.getState().faits.entreprise;
-    expect(e).toMatchObject({
-      prenom: 'Camille', typeActivite: 'BIC_service', debutActivite: '2026-03-02',
-      acre: true, versementLiberatoire: false, tvaDepuis: '2026-09'
-    });
-    expect(screen.queryByRole('dialog')).toBeNull();
-  });
-
-  it('refuse « je facture la TVA » sans le mois : il sépare les factures avec et sans TVA', async () => {
-    rendre();
-    const u = userEvent.setup();
-    await u.click(screen.getByRole('button', { name: 'Commencer' }));
-    await u.click(screen.getByLabelText('Je facture la TVA'));
-    await u.click(screen.getByRole('button', { name: 'Enregistrer mon profil' }));
-    expect(screen.getByRole('alert').textContent).toMatch(/mois depuis lequel/);
-    expect(useFaits.getState().faits.entreprise.tvaDepuis).toBeNull();
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Commencer' }));
+    expect(await screen.findByRole('heading', { name: 'Ton entreprise' })).toBeTruthy();
   });
 
   it('charge la démonstration, recalée sur la date du jour, puis se referme', async () => {

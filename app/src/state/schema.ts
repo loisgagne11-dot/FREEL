@@ -220,8 +220,15 @@ export type { PieceAFournir };
  * (`plafondsPer`) ; les séries qui ne sont pas des doublons. Une version antérieure n'en garderait qu'un, sans
  * année : l'impôt de 2025 se referait sur les revenus de 2026. Elle doit refuser
  * le dossier. Migration : `foyersDuSchema49`.
+ *
+ * 51 (lot 121) : ce que le démarrage guidé a laissé sans réponse
+ * (`aRenseigner`), et les totaux d'un mois encaissés avant FREEL
+ * (`Recette.reprise`). Une version antérieure lirait un total de mois comme une
+ * facture sans numéro ni client, et le registre se dirait non conforme. Elle
+ * doit refuser le dossier. Aucune migration : deux champs facultatifs, absents
+ * d'un dossier commencé sans le démarrage.
  */
-export const VERSION_SCHEMA = 50 as const;
+export const VERSION_SCHEMA = 51 as const;
 /** Cinq semaines de cinq jours ouvrés : ce que le propriétaire prend (6/12). */
 export const JOURS_DE_REPOS_PAR_DEFAUT = 25;
 export const CLE_STOCKAGE = 'freel.faits.v1' as const;
@@ -658,6 +665,13 @@ export interface Recette {
   readonly tvaEnDedans?: TvaEnDedans | null;
   /** Pourquoi cette facture ne doit pas la TVA (lot 107, `calculs/tvaNonDue`). */
   readonly tvaNonDue?: TvaNonDue | null;
+  /**
+   * Le total d'un mois encaissé avant FREEL (schéma 51), saisi au démarrage :
+   * ni une facture, ni un client. Le chiffre d'affaires, les plafonds et l'impôt
+   * le comptent ; le registre ne lui réclame ni numéro ni mode de règlement, qui
+   * sont dans le registre d'avant.
+   */
+  readonly reprise?: boolean;
   /** Recette globalisée en fin de journée, sans identité de client. */
   readonly globalisee?: boolean;
   /**
@@ -1122,7 +1136,19 @@ export interface Faits {
   readonly communeCfe?: CommuneDuSiege;
   /** Ce que disent les avis d'impôt reçus (schéma 49), un par année de revenus : des montants recopiés, rien de calculé. */
   readonly avisImpot?: readonly AvisImpot[];
+  /**
+   * Ce que le démarrage guidé a laissé sans réponse (schéma 51) : une étape
+   * passée, un « je ne sais pas ».
+   *
+   * Un fait et non une déduction : un versement libératoire à « non » peut être
+   * une réponse ou un « je ne sais pas », et rien d'autre dans le dossier ne les
+   * distingue. Absent : dossier d'avant le démarrage, à qui l'on ne demande rien.
+   */
+  readonly aRenseigner?: readonly ARenseigner[];
 }
+
+/** Les cinq étapes du démarrage, puis les deux questions qui se posent à part. */
+export type ARenseigner = 'entreprise' | 'regime' | 'mission' | 'annee' | 'foyer' | 'vl' | 'iban';
 
 /**
  * « Plafond épargne retraite » d'un avis d'impôt : ce qui se verse en `annee`.

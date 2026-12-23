@@ -1,6 +1,6 @@
 # Liste de sortie — ce qui reste avant de dire « l'application est finie »
 
-**Date : 15 novembre 2026.** Schéma des faits : v22 en ligne, v23 livré par le lot 35 (PR #338) ; v26 par le lot 34-bis (21/11) ; v27 par le lot 48 (21/11) ; v28 par le lot 49 (21/11) ; v29 par les factures émises dans un autre logiciel (27/11) ; … ; v37 par le lot 71 (14/12 : trace des corrections d'une facture, zone des jours fériés) ; v38 par le lot 73 (19/12 : jour de l'émission électronique) ; … ; v42 par le lot 102 (22/12 : billet de transport et péage distingués) ; v43 par le lot 95 (22/12 : missions d'une facture) ; v45 par le lot 107 (23/12 : TVA dite non due) ; … ; v47 par les lots 111 et 112 (23/12 : regroupements du relevé, dépenses qui reviennent, TVA supposée d'un achat sans facture).
+**Date : 15 novembre 2026.** Schéma des faits : v22 en ligne, v23 livré par le lot 35 (PR #338) ; v26 par le lot 34-bis (21/11) ; v27 par le lot 48 (21/11) ; v28 par le lot 49 (21/11) ; v29 par les factures émises dans un autre logiciel (27/11) ; … ; v37 par le lot 71 (14/12 : trace des corrections d'une facture, zone des jours fériés) ; v38 par le lot 73 (19/12 : jour de l'émission électronique) ; … ; v42 par le lot 102 (22/12 : billet de transport et péage distingués) ; v43 par le lot 95 (22/12 : missions d'une facture) ; v45 par le lot 107 (23/12 : TVA dite non due) ; … ; v47 par les lots 111 et 112 (23/12 : regroupements du relevé, dépenses qui reviennent, TVA supposée d'un achat sans facture) ; … ; v50 par le lot 119 (23/12 : foyer par année) ; v51 par le lot 121 (23/12 : démarrage guidé, totaux repris).
 
 Cette liste est **la seule** : elle remplace `AVANCEMENT.md` comme état
 d'avancement et les quatre plans (archivés dans `docs/archives/`). Elle existe
@@ -82,6 +82,7 @@ Légende : ✅ fait · ◐ partiel · ⬜ pas fait.
 | 66 | Un acompte programmé n'est pas une dette, et la TVA sort à ses jalons | ✅ demandé le 23/12, sur les constats de l'audit : « TVA : faut baser les jalons de versement sur les regles fiscales », puis « tout ce que je n'ai pas commenté c'est ok ». Lu comme : ne compte dans le dû que l'impôt né de l'encaissé, moins ce qui est prélevé ou appelé dans le mois ; les acomptes des mois suivants datent cet impôt sans s'y ajouter | Lot 114. |
 | 67 | La CFE se provisionne d'après le simulateur, et le carnet compte les jours effectifs | ✅ demandé le 23/12 : « oui nous n'avons pas un simulateur pour rien. il faut comme pour l'impot l'exploiter pour provisionner et jalonner […] puis le valider avec un rapprochement bancaire », et « ce qui m'interesse c'est en prenant en compte la soustraction des congés et jours feriés donc les jour de travail effectif » | Lot 115. |
 | 71 | Se connecter par courriel et mot de passe, sans adresse ni clé | ✅ planche `connexion.html` validée le 23/12, « oui ». Sa gêne : « a chaque fois sur mon pc je suis deconnecté et je dois retrouver les deux clés sur supabase, cest pas du tout pratique ». Un seul projet Supabase pour tous, celui d'aujourd'hui : « pourquoi yaurait besoin d'un autre supabase si on dit que l'actuel c'est celui de freel ? ». Tranche la décision 21 vers des comptes hébergés ; **les lots 63 à 65 restent à faire avant d'ouvrir à des clients** | Lot 120 |
+| 72 | Un démarrage guidé pour qui ouvre son compte | ✅ demandé le 23/12 : « faut guider je pense sur les premiers éléments a renseigner genre sa missin, les informations de sa société et tout ». Planche `demarrage.html` validée le même jour, « Oui, code-le ». Pour la bêta : « on fait comme si on commercialisait mais on leur donne acces a tout » | Lot 121 |
 | 69 | Des termes comptables à la place d'« à toi » | ✅ demandé le 23/12 : « bénéfice après impôt du mois / de la facture reçue », planche `termes-comptables.html` validée le même jour, « ok ». Le bénéfice de la facture prend la tête du Pilote, « reste à te verser » passe dessous (lot 118) |
 | 70 | Le foyer par année, le PER, les doublons, les intérêts | ✅ demandé le 23/12, planche `per-foyer-doublons.html` validée le même jour (« ok »). Écarts avec la planche : le PER vit dans Réglages, le Pilote y mène ; en janvier le calcul ne s'arrête pas, il reprend l'année d'avant et le dit | Lot 119 |
 | 68 | FREEL aide à repérer une erreur d'impôt : cases à laisser vides, avis comparé, prélèvement anormal | ✅ demandé le 23/12 : « c'est aussi un atout que l'appli peut avoir, si j'ai fait l'erreur dautres peuvent aussi la faire », planche `avis-d-impot.html` validée le même jour : « je valide le model » | Lot 116. |
@@ -392,6 +393,23 @@ composant quand on y répond : un test la reprend par son libellé.
 | **Le PDF** : trois pages A4, à l'impersonnel, quel que soit l'onglet ouvert | ✅ testé, relu imprimé |
 | **Aucune fonction perdue** : chaque nombre de l'ancienne page et de la version banque comparé avant de coder (`AUDIT-ANCIENNE-VS-NOUVELLE.md`) | ✅ |
 | **Le projet et le foyer s'enregistrent** (`projetImmobilier`, schéma 44), demandé le 22/12 : « synthese : enregistrer ». Seul ce qui a été changé est écrit : un taux de départ jamais touché suit le barème | ✅ testé, rouverture et fichier fabriqué compris |
+
+### Lot 121 — Le démarrage guidé (décision 72, schéma 51)
+
+Un compte tout neuf ouvrait un Pilote vide : rien ne disait par où commencer, et les zéros se lisaient comme des réponses.
+
+| Ligne | État |
+|---|---|
+| **Cinq étapes** : entreprise, régime, mission, année déjà commencée, foyer. Chacune s'enregistre seule ; on s'arrête et on reprend. Le foyer se saute quand l'impôt part avec l'URSSAF | ✅ testé, joué en entier à 1440 et 390 |
+| **Le SIRET remplit l'entreprise** depuis l'annuaire public, par une fonction du projet Supabase (`supabase/functions/entreprise`) : la politique de contenu ne s'assouplit pas. Sans elle, ou sans compte, la saisie à la main | ✅ testé ; ⬜ la fonction reste à déployer, avec l'accord du propriétaire |
+| **Une société ou le régime réel sont refusés dès le début**, au lieu d'afficher des montants faux | ✅ testé |
+| **L'année déjà commencée** : relevé importé, ou un total par mois ; solde ; dernière période déclarée. Un total compte au chiffre d'affaires, sans prendre de numéro ni entrer au registre. Il se relie aux lignes du relevé qui font la même somme | ✅ testé, muté |
+| **Un total repris ne se prend pas pour une facture** : ni client de plus, ni « payé en 0 jour », ni mode de règlement réclamé. Une période déclarée avant FREEL est payée dans l'Analyse, plus « en retard » | ✅ testé, muté |
+| **« Il reste 2 choses à renseigner »** en tête du Pilote, une ligne par question. Tant que l'année manque, le compte et l'année disent ce qu'ils attendent, et aucune période vide ne se dit en retard | ✅ testé |
+| **Un compte neuf reçoit un premier enregistrement** avant les étapes : sans lui, rien ne partait tout seul vers le compte | ✅ testé, muté |
+| Un dossier déjà tenu ne voit rien de tout cela (`aRenseigner` absent) | ✅ testé, muté |
+
+Limites : l'annuaire ne dit pas le régime, il se demande. Les retraites hors Sécurité sociale des indépendants (Cipav) ne sont pas demandées. Les totaux par mois n'ont ni client ni facture : le registre d'avant reste là où il est.
 
 ### Lot 120 — Se connecter sans adresse ni clé (décision 71)
 

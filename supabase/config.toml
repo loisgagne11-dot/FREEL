@@ -1,0 +1,4 @@
+# La session est vérifiée dans la fonction, auprès du projet : le contrôle de la
+# passerelle accepterait la clé publique, qui est elle aussi un jeton signé.
+[functions.entreprise]
+verify_jwt = false

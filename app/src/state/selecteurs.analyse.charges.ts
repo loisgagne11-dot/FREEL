@@ -193,6 +193,11 @@ const limiteDe = (o: Obligation | undefined): DateISO | null => {
    Cotisations et CFP, période par période
    ───────────────────────────────────────────────────────────────────────── */
 
+/** Dite au démarrage : déclarée, à une date que personne n'a donnée. */
+const declareeAvantFreel = (faits: Faits, mois: readonly Mois[]): boolean =>
+  faits.aRenseigner !== undefined && mois.every((m) =>
+    faits.periodesDeclarees.some((d) => d.nature === 'urssaf' && d.periode === m && d.declareeLe === null));
+
 function urssaf(
   faits: Faits, annee: number, maintenant: Date, obligations: readonly Obligation[], attente: ReadonlySet<string>
 ): { readonly charge: Brute | Refus | null; readonly liberatoire: boolean } {
@@ -227,6 +232,12 @@ function urssaf(
         cle: id, nom: p.libelle, prevu: du, paye: verse, etat: 'paye',
         date: payes.map((e) => e.payeeLe as DateISO).sort().at(-1) ?? null, obligation: id
       });
+      continue;
+    }
+    // Déclarée avant FREEL, limite passée : réputée payée, comme pour la provision du Pilote.
+    // Sans cela, neuf mois réglés ailleurs se lisaient « en retard ».
+    if (appels.length === 0 && aujourdhui > p.limite && declareeAvantFreel(faits, p.mois)) {
+      paiements.push({ cle: id, nom: p.libelle, prevu: du, paye: du, etat: 'paye', date: null, obligation: id });
       continue;
     }
     if (payes.length > 0) {

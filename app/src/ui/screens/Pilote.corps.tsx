@@ -2,6 +2,7 @@ import { Suspense, lazy, useCallback, useMemo, useState } from 'react';
 import type { SujetATraiter } from '../../domain/calculs/aTraiter';
 import { dateDuJour } from '../../state/selecteurs';
 import type { Faits } from '../../state/schema';
+import { compteEnAttente } from '../../state/selecteurs.demarrage';
 import { beneficeNetDeLAnnee } from '../../state/selecteurs.analyse';
 import { plafondDeLAnnee } from '../../state/selecteurs.tresorerie';
 import { useFaits } from '../../state/store';
@@ -16,6 +17,10 @@ import p from './Pilote.pieces.module.css';
 
 /** Ce qui s'ouvre au clic : un détail à la fois, téléchargé au premier. */
 const Volet = lazy(() => import('./Pilote.volets').then((m) => ({ default: m.VoletDuPilote })));
+
+// À la demande : un dossier d'avant le démarrage guidé n'en télécharge rien.
+const CarteARenseigner = lazy(() => import('./Pilote.demarrage').then((m) => ({ default: m.CarteARenseigner })));
+const AttenteDuCompte = lazy(() => import('./Pilote.demarrage').then((m) => ({ default: m.AttenteDuCompte })));
 
 /** La dernière carte du bureau. Le téléphone n'en montre qu'une ligne : dans le même lot, il la téléchargeait pour rien. */
 const CarteAnnee = lazy(() => import('./Pilote.annee').then((m) => ({ default: m.CarteAnnee })));
@@ -48,14 +53,20 @@ export function CorpsDuPilote({ sujets, onNombre }: {
   const fermer = useCallback(() => setPile([]), []);
   const revenir = useCallback(() => setPile((a) => a.slice(0, -1)), []);
   const cle = pile[pile.length - 1];
+  const commence = useFaits((e) => (e.faits.aRenseigner ?? []).length > 0);
+  const enAttente = useFaits((e) => compteEnAttente(e.faits));
+  // Rien d'encaissé ici non plus : « Ton année, 0 € » répondrait à la question qu'on vient de poser.
+  const anneeEnAttente = useFaits((e) => compteEnAttente(e.faits) && e.faits.recettes.every((r) => r.encaisseeLe === null));
   return (
     <>
       <div className={st.corps}>
+        {commence && <Suspense fallback={null}><CarteARenseigner /></Suspense>}
         {telephone ? (
           <>
             <CarteFactureRecue aujourdhui={aujourdhui} onOuvrir={ouvrir} />
             <AFaire sujets={sujets} aujourdhui={aujourdhui} onOuvrir={ouvrir} onNombre={onNombre} />
-            <EnTroisLignes onOuvrir={ouvrir} />
+            {enAttente && <Suspense fallback={null}><AttenteDuCompte annee={anneeEnAttente} /></Suspense>}
+            <EnTroisLignes onOuvrir={ouvrir} enAttente={enAttente} anneeEnAttente={anneeEnAttente} />
           </>
         ) : (
           <>
@@ -63,13 +74,13 @@ export function CorpsDuPilote({ sujets, onNombre }: {
                 courte laissait un trou à côté d'une longue. */}
             <div className={st.colonne}>
               <CarteFactureRecue aujourdhui={aujourdhui} onOuvrir={ouvrir} />
-              <CarteCompte aujourdhui={aujourdhui} onOuvrir={ouvrir} />
+              {enAttente ? <Suspense fallback={null}><AttenteDuCompte annee={anneeEnAttente} /></Suspense> : <CarteCompte aujourdhui={aujourdhui} onOuvrir={ouvrir} />}
             </div>
             <div className={st.colonne}>
               <AFaire sujets={sujets} aujourdhui={aujourdhui} onOuvrir={ouvrir} onNombre={onNombre} />
               <CarteSemaine aujourdhui={aujourdhui} onOuvrir={ouvrir} />
             </div>
-            <Suspense fallback={<div className={st.placeAnnee} />}><CarteAnnee onOuvrir={ouvrir} /></Suspense>
+            {!anneeEnAttente && <Suspense fallback={<div className={st.placeAnnee} />}><CarteAnnee onOuvrir={ouvrir} /></Suspense>}
           </>
         )}
       </div>
@@ -83,7 +94,9 @@ export function CorpsDuPilote({ sujets, onNombre }: {
   );
 }
 
-function EnTroisLignes({ onOuvrir }: { readonly onOuvrir: Ouvrir }) {
+function EnTroisLignes({ onOuvrir, enAttente, anneeEnAttente }: {
+  readonly onOuvrir: Ouvrir; readonly enAttente: boolean; readonly anneeEnAttente: boolean;
+}) {
   const faits = useFaits((e) => e.faits);
   const t = useMemo(() => douzeMois(faits), [faits]);
   const semaine = useMemo(() => semaineEnBref(faits, dateDuJour()), [faits]);
@@ -100,15 +113,15 @@ function EnTroisLignes({ onOuvrir }: { readonly onOuvrir: Ouvrir }) {
         : <Etat ton="bon">sous le seuil de CA</Etat>;
   return (
     <section className={`${p.carte} ${p.serree}`} aria-label="Compte, semaine et année">
-      <Porte nom="Ton compte" note={<>trésorerie nette · <EtatDuCompte t={t} /></>} valeur={<Eur m={t.tresorerie.dispo} />} onOuvrir={() => onOuvrir('compte')} />
+      {!enAttente && <Porte nom="Ton compte" note={<>trésorerie nette · <EtatDuCompte t={t} /></>} valeur={<Eur m={t.tresorerie.dispo} />} onOuvrir={() => onOuvrir('compte')} />}
       <Porte nom={semaine.titre} note={semaine.note} valeur={semaine.valeur} onOuvrir={() => onOuvrir('semaine')} />
-      <Porte nom="Ton année" valeur={benefice === null ? '—' : <Eur m={benefice.montant} />} onOuvrir={() => onOuvrir('annee')}
+      {!anneeEnAttente && <Porte nom="Ton année" valeur={benefice === null ? '—' : <Eur m={benefice.montant} />} onOuvrir={() => onOuvrir('annee')}
         note={(
           <>
             {benefice === null ? 'aucune activité' : benefice.apresImpot ? 'bénéfice après impôt' : 'bénéfice avant impôt'}
             {benefice !== null && seuil !== null && <> · {seuil}</>}
           </>
-        )} />
+        )} />}
     </section>
   );
 }

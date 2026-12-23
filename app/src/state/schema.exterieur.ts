@@ -21,7 +21,7 @@ import { LIEUX } from '../domain/calculs/planning';
 import { NATURES_MOUVEMENT_COMPTE } from '../domain/calculs/mouvementsCompte';
 import { lirePieceEnLigne } from '../domain/calculs/lienPiece';
 import { LIBELLE_COMPTE_MAX } from '../domain/calculs/comptes';
-import { VERSION_SCHEMA, motifRefusFaits } from './schema';
+import { type ARenseigner, VERSION_SCHEMA, motifRefusFaits } from './schema';
 import { estTvaNonDue } from '../domain/calculs/tvaNonDue';
 
 /** Le dossier le plus profond (mission › entité › rythme › champ) en a six. */
@@ -49,7 +49,7 @@ export function motifRefusExterieur(brut: unknown): string | null {
   return motifRefusFaits(brut) ?? motifRefusChampsDuSchema25(brut) ?? motifRefusChampsDuSchema26(brut)
     ?? motifRefusChampsDuSchema27(brut) ?? motifRefusChampsDuSchema28(brut) ?? motifRefusChampsDuSchema29(brut)
     ?? motifRefusMouvementsDuCompte(brut) ?? motifRefusChampsDuSchema31(brut) ?? motifRefusChampsDuSchema32(brut) ?? motifRefusPartImpot(brut) ?? motifRefusChampsDuSchema46(brut)
-    ?? motifRefusRegles(brut) ?? motifRefusChampsDuSchema47(brut) ?? motifRefusProjet(brut) ?? motifRefusCommuneCfe(brut) ?? motifRefusAvisImpot(brut) ?? motifRefusFoyers(brut)
+    ?? motifRefusRegles(brut) ?? motifRefusChampsDuSchema47(brut) ?? motifRefusProjet(brut) ?? motifRefusCommuneCfe(brut) ?? motifRefusAvisImpot(brut) ?? motifRefusFoyers(brut) ?? motifRefusDemarrage(brut)
     ?? motifRefusLiensDuSchema33(brut) ?? motifRefusTvaEnDedans(brut) ?? motifRefusTvaNonDue(brut) ?? motifRefusCorrections(brut) ?? motifRefusZoneFeries(brut)
     ?? motifRefusValeurs(brut);
 }
@@ -134,6 +134,18 @@ function motifRefusFoyers(brut: unknown): string | null {
   const ecartees = brut['pasDesDoublons'];
   if (ecartees !== undefined && (!Array.isArray(ecartees) || ecartees.some((c) => typeof c !== 'string'))) return 'Tes réponses sur les doublons sont illisibles : rien n’a été chargé.';
   return perLisible ? null : 'Le plafond de ton PER est illisible : rien n’a été chargé.';
+}
+
+/** Ce qui reste à renseigner (schéma 51) : une clé inconnue afficherait sur le Pilote une ligne qui ne mène nulle part. */
+const A_RENSEIGNER: Readonly<Record<ARenseigner, true>> = {
+  entreprise: true, regime: true, mission: true, annee: true, foyer: true, vl: true, iban: true
+};
+function motifRefusDemarrage(brut: unknown): string | null {
+  const reste = estObjet(brut) ? brut['aRenseigner'] : undefined;
+  if (reste === undefined) return null;
+  return Array.isArray(reste) && new Set(reste).size === reste.length
+    && reste.every((c) => typeof c === 'string' && Object.hasOwn(A_RENSEIGNER, c))
+    ? null : 'La liste de ce qui reste à renseigner est illisible : rien n’a été chargé.';
 }
 
 /** La zone des jours fériés (schéma 37) : une valeur inconnue ferait lire un calendrier qui n'existe pas. */

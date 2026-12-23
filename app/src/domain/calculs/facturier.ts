@@ -65,6 +65,8 @@ export type StatutFacture =
 /** Ce qu'il faut d'une recette pour la suivre. Volontairement minimal. */
 export interface RecetteSuivie {
   readonly id: string;
+  /** Un total repris au démarrage : pas une facture, donc ni client ni délai de paiement. */
+  readonly reprise?: boolean;
   readonly clientNom: string;
   readonly libelle: string;
   readonly montant: Euros;

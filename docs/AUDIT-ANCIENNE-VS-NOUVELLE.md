@@ -1561,3 +1561,13 @@ Fonctions nouvelles, absentes de l'ancienne version : comparer un avis d'impôt,
 | Se connecter par courriel et mot de passe, le projet étant dans l'application, comme dans l'ancienne version | 🟢 | Accueil, Réglages › Compte |
 | Relier son propre projet, le guide en cinq étapes, la santé du projet | 🟢 conservés | Réglages › Compte, « Utiliser mon propre projet Supabase » |
 | Commencer sans compte, restaurer une sauvegarde, voir la démonstration | 🟢 conservés | Accueil |
+
+## 23/12 — Lot 121, le démarrage guidé
+
+| Fonction | État | Où |
+|---|---|---|
+| Renseigner son entreprise, son régime, sa première mission, son foyer | 🟢 élargi | Démarrage guidé ; les mêmes champs restent dans Réglages et Activité |
+| Le profil minimal de l'accueil (six questions) | 🟢 remplacé | Les étapes 1 et 2 posent les mêmes, et les enregistrent aux mêmes endroits |
+| Trouver son entreprise par son SIRET | 🟢 nouveau | Étape 1, avec un compte |
+| Reprendre une année commencée : totaux par mois, solde, périodes déclarées | 🟢 nouveau | Étape 4 |
+| Commencer sans compte, restaurer, voir la démonstration | 🟢 conservés | Accueil |

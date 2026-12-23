@@ -339,7 +339,8 @@ export function Relie(
    * synchronisation (il garde sa base) passent toujours par une question.
    */
   async function chargerSurAppareilVide(compte: EtatDistant): Promise<void> {
-    if (compte === null || compte === 'inconnu') return;
+    if (compte === 'inconnu') return;
+    if (compte === null) { await commencer(); return; }
     const { faits, chargement } = useFaits.getState();
     if (chargement.phase !== 'pret' || !dossierVide(faits)) return;
     const motif = motifRefusExterieur(compte.faits);
@@ -347,6 +348,21 @@ export function Relie(
     const recus = completerFaits(compte.faits);
     if (dossierVide(recus)) return;
     await confirmerRecuperation(compte, recus, 'Tes données sont là : elles viennent du compte.');
+  }
+
+  /**
+   * Un compte de FREEL tout neuf, sur un appareil vide : le démarrage guidé.
+   *
+   * Le compte reçoit d'abord ce dossier vide. Sans cette première écriture,
+   * l'appareil n'a pas de base et ne se synchronise pas tout seul : on
+   * remplissait cinq étapes en se croyant sauvegardé, et rien ne partait.
+   * Qui a déjà ouvert le démarrage n'y est pas ramené.
+   */
+  async function commencer(): Promise<void> {
+    const { faits, chargement } = useFaits.getState();
+    if (!projetFixe || chargement.phase !== 'pret' || !dossierVide(faits)) return;
+    await envoyer(null);
+    if (faits.aRenseigner === undefined) window.location.hash = '#/pilote/demarrage';
   }
 
   // Le compte se lit à l'ouverture, une fois : le mode strict rejoue les

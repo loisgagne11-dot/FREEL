@@ -2594,3 +2594,14 @@ Planche `direction/avis-d-impot.html`, validée le 23/12. Obligations › Revenu
 | Accueil, 1440 px | Deux colonnes sur la page | Les mêmes, dans la fenêtre « Bienvenue dans Freel » qui existait |
 | Accueil | « Utiliser mon propre projet Supabase » en bas | Dans Réglages › Compte seulement : un lien pour très peu de monde, hors du premier écran |
 | Réglages › Compte, sans session | Même formulaire | Conforme |
+
+## 23/12 — Lot 121, le démarrage guidé
+
+| Écran | Planche `demarrage.html` | Livré |
+|---|---|---|
+| Entreprise, trouvée, société, régime, mission, année, foyer | Un écran par question, barre de progression au téléphone, étapes à gauche sur ordinateur | Conforme |
+| Mission | Sans la question | + « Déjà facturé jusqu'à », seulement si la mission a commencé un mois passé : le Pilote réclamait des mois facturés ailleurs |
+| Année | Les deux derniers trimestres, ou « Aucune » | + « Avant », pour qui a du retard ; + « Ajouter 2025 » sous les totaux par mois |
+| Foyer | Parts, imposition, autres revenus | + « PER, pension, réduction ou crédit d'impôt : rien de tout ça / oui » : sans réponse, l'impôt ne se calcule pas, et l'étape finissait sur « à compléter » |
+| Régime | Des réponses déjà choisies | Rien de choisi d'avance pour qui commence : une réponse par défaut fixerait des montants |
+| Pilote | « Remplir » en face de chaque question ; « S'affiche dès que… » à la place d'un zéro | Conforme ; « Ton année » attend avec le compte |
