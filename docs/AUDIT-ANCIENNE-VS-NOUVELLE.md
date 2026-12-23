@@ -1398,7 +1398,6 @@ Relevé fonction par fonction avant de coder, à la demande du propriétaire.
 | Filtrer par poste | 🆕 | — |
 | Achat sans date de paiement | 🟢 corrigé | N'apparaissait que sous « Tout » ; se voit dans toutes les périodes |
 | TVA à autoliquider, dépenses récurrentes, franchise, archive, poids des frais | 🟢 gardé | — |
-=======
 
 ## 22/12 — Lot 101 : la Trésorerie, « Ton compte »
 
