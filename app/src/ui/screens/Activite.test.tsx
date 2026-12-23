@@ -90,18 +90,18 @@ describe('missions', () => {
     render(<Activite />);
     const utilisateur = userEvent.setup();
     await utilisateur.click(screen.getByRole('tab', { name: /^Missions/ }));
-    await screen.findByRole('heading', { name: /^Toutes les missions/ });
+    await screen.findByRole('region', { name: 'Tes missions' });
 
-    // La liste est devenue le tableau du carnet (lot 48) : une ligne par
-    // mission, le facturé, l'encaissé, et le reste sous l'encaissé.
-    const ligne = within(screen.getByRole('table')).getByRole('button', { name: 'Mission A' }).closest('tr') as HTMLElement;
+    // La fiche porte ce que le tableau du carnet tassait en colonnes (lot 110).
+    const fiche = screen.getByRole('region', { name: 'Fiche de Mission A' });
     // Les montants sont marqués pour le mode confidentialité, donc portés par
     // leur propre élément : on interroge le texte de la cellule entière plutôt
     // qu'un nœud unique.
-    const cellule = (libelle: string) => ligne.querySelector(`[data-libelle="${libelle}"]`)?.textContent ?? '';
-    expect(cellule('Facturé HT')).toMatch(/6\s000/u);
-    expect(cellule('Encaissé HT')).toMatch(/4\s000/u);
-    expect(cellule('Encaissé HT')).toMatch(/reste\s*2\s000/u);
+    const cellule = (libelle: string) => [...fiche.querySelectorAll('dt')]
+      .find((t) => t.textContent?.startsWith(libelle))?.nextElementSibling?.textContent ?? '';
+    expect(cellule('Facturé')).toMatch(/6\s000\s€ HT/u);
+    expect(cellule('Encaissé')).toMatch(/4\s000\s€ HT/u);
+    expect(cellule('Encaissé')).toMatch(/reste\s*2\s000/u);
   });
 
   it('signale un TJM absent au lieu d’en supposer un', async () => {
@@ -109,7 +109,7 @@ describe('missions', () => {
     render(<Activite />);
     const utilisateur = userEvent.setup();
     await utilisateur.click(screen.getByRole('tab', { name: /^Missions/ }));
-    expect(screen.getByText('TJM non renseigné')).toBeTruthy();
+    expect(within(await screen.findByRole('region', { name: /^Fiche de/ })).getByText('à renseigner')).toBeTruthy();
   });
 });
 

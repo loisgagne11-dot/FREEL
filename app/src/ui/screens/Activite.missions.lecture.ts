@@ -1,9 +1,7 @@
-import type { EtatDeMission, FinAnnoncee } from '../../domain/calculs/carnetDeCommandes';
+import type { EtatDeMission } from '../../domain/calculs/carnetDeCommandes';
 import type { DateISO, Mois } from '../../domain/types';
 import type { Mission } from '../../state/schema';
-import { formaterJours } from '../format';
-import { enumeration, suiteDesClients } from './Activite.clientsMission.lecture';
-import { MOIS_COURTS, MOIS_LONGS, annee, jour, jourEtMoisLong, rangDuMois } from './Activite.missions.titre';
+import { MOIS_COURTS, MOIS_LONGS, annee, jour, rangDuMois } from './Activite.missions.titre';
 
 export { MOIS_COURTS, MOIS_LETTRES, jourEtMoisLong } from './Activite.missions.titre';
 
@@ -56,50 +54,10 @@ export function pastilleDeLEtat(e: EtatDeMission, aujourdhui: DateISO): Pastille
   }
 }
 
-/**
- * Le bandeau d'une fin annoncée : ce qui arrive, puis ce qu'il faut en faire.
- * Avec reconduction, le contrat continue sans geste : la phrase dit le jour,
- * et que c'est d'une dénonciation qu'il faudrait parler.
- */
-export function phraseDeFin(nom: string, f: FinAnnoncee, aujourdhui: DateISO): { readonly fort: string; readonly suite: string } {
-  if (f.reconduitLe !== null) {
-    return {
-      fort: `◇ ${nom} se reconduit le ${jourEtMoisLong(f.reconduitLe, aujourdhui)} sauf dénonciation.`,
-      suite: 'Pour l’arrêter, préviens le client avant l’échéance.'
-    };
-  }
-  return {
-    fort: f.jours <= 0 ? `◇ ${nom} se termine aujourd’hui.` : `◇ ${nom} se termine ${dansNJours(f.jours)}.`,
-    suite: 'C’est le moment d’en parler au client.'
-  };
-}
-
-/** Les clients opérationnels nommés autrement que le payeur : ceux d'un intermédiaire. */
+/** Les clients finaux nommés autrement que le payeur : ceux d'un intermédiaire. */
 export function clientsFinaux(m: Mission): readonly string[] {
   const payeur = m.clientNom.trim().toLowerCase();
   return [...new Set(m.entites.map((e) => e.nom.trim()).filter((n) => n !== '' && n.toLowerCase() !== payeur))];
-}
-
-/**
- * La ligne sous le nom d'une mission : sa commande, ses clients finaux, ou ce
- * qui la date. La référence de commande passe en premier — c'est elle qu'on
- * cherche en préparant la facture (lot 46).
- */
-export function sousTitreDeMission(m: Mission, aujourdhui: DateISO): string | null {
-  if (m.referenceCommande != null && m.referenceCommande.trim() !== '') {
-    return `Commande n° ${m.referenceCommande.trim()}`;
-  }
-  /* Une mission qui a changé de client en route se lit d'une ligne (lot 31) :
-     sans elle, la liste ne montre que le payeur. */
-  const suite = suiteDesClients(m);
-  if (suite !== null) return suite;
-  const finaux = clientsFinaux(m);
-  if (finaux.length > 0) return `Pour ${enumeration(finaux)}`;
-  if (m.statut === 'prospect') return m.debut === null ? null : `À partir de ${moisLongSeul(m.debut)}${annee(m.debut, aujourdhui)}`;
-  if (m.statut === 'terminee' && m.fin !== null) return `Terminée en ${moisLongSeul(m.fin)}${annee(m.fin, aujourdhui)}`;
-  const commandes = m.joursCommandes ?? null;
-  if (commandes !== null) return `${formaterJours(commandes)} ${commandes > 1 ? 'jours commandés' : 'jour commandé'}`;
-  return null;
 }
 
 /** Les petits nombres en lettres, comme la maquette : « trois missions signées ». */

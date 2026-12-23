@@ -54,7 +54,7 @@ const ECRANS = [
   { hash: '#/activite/analyse/journees', nom: 'analyse-journees', attendre: 'h2:has-text("en k€")' },
   // Le carnet de commandes (lot 48) : son onglet arrive à la demande, et sans
   // l'attendre on mesurait le « Chargement… » du planning.
-  { hash: '#/activite/missions', nom: 'activite-missions', attendre: 'h2:has-text("Toutes les missions")' },
+  { hash: '#/activite/missions', nom: 'activite-missions', attendre: '[aria-label="Tes missions"]' },
   { hash: '#/factures', nom: 'factures' },
   // La Trésorerie (lot 101) : ses cartes arrivent à la demande, et le téléphone
   // n'en montre qu'une vue à la fois. Les deux se mesurent.

@@ -88,8 +88,8 @@ async function ouvrirLaMission() {
   render(<Activite />);
   const utilisateur = userEvent.setup();
   await utilisateur.click(screen.getByRole('tab', { name: /^Missions/ }));
-  await screen.findByRole('heading', { name: /^Toutes les missions/ });
-  await utilisateur.click(within(screen.getByRole('table')).getByRole('button', { name: /Refonte catalogue/ }));
+  await screen.findByRole('region', { name: 'Tes missions' });
+  await utilisateur.click(within(screen.getByRole('region', { name: /^Fiche de/ })).getByRole('button', { name: 'Modifier' }));
   await screen.findByRole('button', { name: /^Retirer — Atelier Fictif/ });
   return utilisateur;
 }
@@ -241,8 +241,8 @@ describe('arrêter un client de la mission', () => {
     render(<Activite />);
     const u = userEvent.setup();
     await u.click(screen.getByRole('tab', { name: /^Missions/ }));
-    await screen.findByRole('heading', { name: /^Toutes les missions/ });
-    await u.click(within(screen.getByRole('table')).getByRole('button', { name: /Refonte catalogue/ }));
+    await screen.findByRole('region', { name: 'Tes missions' });
+    await u.click(within(screen.getByRole('region', { name: /^Fiche de/ })).getByRole('button', { name: 'Modifier' }));
     await screen.findByLabelText('Description');
 
     expect(screen.queryByRole('button', { name: /^Arrêter ce client le/ })).toBeNull();
@@ -284,7 +284,7 @@ describe('lire l’état des clients', () => {
     render(<Activite />);
     const u = userEvent.setup();
     await u.click(screen.getByRole('tab', { name: /^Missions/ }));
-    await screen.findByRole('heading', { name: /^Toutes les missions/ });
+    await screen.findByRole('region', { name: 'Tes missions' });
 
     expect(screen.getByText('Pour Atelier Fictif jusqu’au 13 mai, puis Studio Fictif')).toBeTruthy();
   });
@@ -294,7 +294,7 @@ describe('lire l’état des clients', () => {
     render(<Activite />);
     const u = userEvent.setup();
     await u.click(screen.getByRole('tab', { name: /^Missions/ }));
-    await screen.findByRole('heading', { name: /^Toutes les missions/ });
+    await screen.findByRole('region', { name: 'Tes missions' });
     expect(screen.queryByText(/^Pour .* jusqu’au/)).toBeNull();
   });
 
@@ -305,7 +305,7 @@ describe('lire l’état des clients', () => {
   it('découpe la plage d’un client arrêté sans le remettre au travail', async () => {
     semer({ missions: [missionArretee()] });
     const u = await ouvrirLaMission();
-    const decouper = screen.getAllByRole('button', { name: 'Changer de rythme en cours de mission' });
+    const decouper = screen.getAllByRole('button', { name: 'Un mois par ligne' });
     await u.click(decouper[0] as HTMLElement);
     await enregistrer(u);
 
@@ -455,8 +455,8 @@ describe('ajouter un client à une mission qui a travaillé', () => {
     render(<Activite />);
     const u = userEvent.setup();
     await u.click(screen.getByRole('tab', { name: /^Missions/ }));
-    await screen.findByRole('heading', { name: /^Toutes les missions/ });
-    await u.click(within(screen.getByRole('table')).getByRole('button', { name: /Refonte catalogue/ }));
+    await screen.findByRole('region', { name: 'Tes missions' });
+    await u.click(within(screen.getByRole('region', { name: /^Fiche de/ })).getByRole('button', { name: 'Modifier' }));
     await u.click(await screen.findByRole('button', { name: 'Ajouter un client final' }));
     await u.click(screen.getByRole('button', { name: /^Arrêter ce client le… — Atelier Fictif/ }));
     const champ = screen.getByLabelText('Arrêter ce client le');

@@ -51,9 +51,7 @@ async function ouvrir(onglet: 'Clients' | 'Missions') {
   await utilisateur.click(screen.getByRole('tab', { name: new RegExp(`^${onglet}`) }));
   // Les deux onglets sont chargés à la demande : attendre leur arrivée.
   if (onglet === 'Clients') await screen.findByText(/^Facturé en|Aucun client enregistré/, { selector: 'p' });
-  // Le carnet de commandes (lot 48) : la liste est devenue le tableau
-  // « Toutes les missions », sous la frise.
-  else await screen.findByRole('heading', { name: /^Toutes les missions/ });
+  else await screen.findByRole('region', { name: 'Tes missions' });
   return utilisateur;
 }
 
@@ -248,8 +246,7 @@ describe('missions', () => {
       recettes: [recette()]
     });
     const utilisateur = await ouvrir('Missions');
-    const liste = screen.getByRole('table');
-    await utilisateur.click(within(liste).getByRole('button', { name: /Mission/ }));
+    await utilisateur.click(within(screen.getByRole('region', { name: /^Fiche de/ })).getByRole('button', { name: 'Modifier' }));
     await utilisateur.click(screen.getByRole('button', { name: 'Supprimer cette mission' }));
 
     expect(screen.getByRole('alert').textContent).toMatch(/registre|inexplicable/i);
@@ -268,7 +265,7 @@ describe('missions', () => {
       }]
     });
     const utilisateur = await ouvrir('Missions');
-    await utilisateur.click(within(screen.getByRole('table')).getByRole('button', { name: /Mission/ }));
+    await utilisateur.click(within(screen.getByRole('region', { name: /^Fiche de/ })).getByRole('button', { name: 'Modifier' }));
     await utilisateur.click(screen.getByRole('button', { name: 'Supprimer cette mission' }));
     expect(useFaits.getState().faits.missions).toHaveLength(1);
     const confirmation = screen.getByRole('group', { name: /quitte le carnet/ });
@@ -286,7 +283,7 @@ describe('missions', () => {
       }]
     });
     const utilisateur = await ouvrir('Missions');
-    await utilisateur.click(within(screen.getByRole('table')).getByRole('button', { name: /Mission/ }));
+    await utilisateur.click(within(screen.getByRole('region', { name: /^Fiche de/ })).getByRole('button', { name: 'Modifier' }));
     await utilisateur.selectOptions(screen.getByLabelText('Statut'), 'perdue');
     await utilisateur.click(screen.getByRole('button', { name: 'Enregistrer' }));
 
@@ -358,10 +355,23 @@ describe('rythme de travail', () => {
     expect(rythme?.au).toBe('2026-12-31');
   });
 
-  it('dit qu’il faut des dates pour que le rythme serve', async () => {
+  /** Sans date de fin, le rythme gardait des bornes à l'an zéro : aucun jour au planning, sans un mot. */
+  it('réclame la fin d’un rythme quand la mission n’en a pas, au lieu de l’enregistrer muet', async () => {
     const utilisateur = await ouvrir('Missions');
     await utilisateur.click(screen.getByRole('button', { name: 'Ajouter une mission' }));
-    expect(screen.getByText(/sans plage de dates/)).toBeTruthy();
+    await utilisateur.type(await screen.findByLabelText('Client'), 'ClientA');
+    await utilisateur.type(screen.getByLabelText('Début'), '2026-01-01');
+    const semaine = screen.getByRole('group', { name: 'Jours travaillés dans la semaine' });
+    await utilisateur.click(within(semaine).getByRole('button', { name: /^Lun/ }));
+    await utilisateur.click(screen.getByRole('button', { name: 'Ajouter la mission' }));
+    expect(screen.getByRole('alert').textContent).toMatch(/jusqu’à quand court ce rythme/);
+    expect(useFaits.getState().faits.missions).toHaveLength(0);
+
+    await utilisateur.type(screen.getByLabelText('Fin de la période 1'), '2026-03-31');
+    await utilisateur.click(screen.getByRole('button', { name: 'Ajouter la mission' }));
+    expect(useFaits.getState().faits.missions[0]?.fin).toBeNull();
+    expect(useFaits.getState().faits.missions[0]?.entites[0]?.rythmes)
+      .toMatchObject([{ du: '2026-01-01', au: '2026-03-31', parJour: { lun: 1 } }]);
   });
 
   /**
@@ -432,7 +442,7 @@ describe('changement de rythme en cours de mission', () => {
 
   const decouper = (utilisateur: ReturnType<typeof userEvent.setup>) =>
     utilisateur.click(
-      screen.getByRole('button', { name: 'Changer de rythme en cours de mission' })
+      screen.getByRole('button', { name: 'Un mois par ligne' })
     );
 
   /** Le cas à une période ne montre pas le concept : ni dates ni TJM. */
@@ -455,7 +465,7 @@ describe('changement de rythme en cours de mission', () => {
     await utilisateur.click(screen.getByRole('button', { name: 'Ajouter une mission' }));
     await screen.findByLabelText('Client');
     expect(
-      screen.queryByRole('button', { name: 'Changer de rythme en cours de mission' })
+      screen.queryByRole('button', { name: 'Un mois par ligne' })
     ).toBeNull();
   });
 
@@ -512,7 +522,7 @@ describe('changement de rythme en cours de mission', () => {
     await nouvelleMission(utilisateur, '2026-02-28');
     await decouper(utilisateur);
 
-    const tjms = screen.getAllByLabelText(/TJM sur cette période/);
+    const tjms = screen.getAllByLabelText('Tarif HT / jour');
     await utilisateur.type(tjms[1] as HTMLElement, '520');
     await utilisateur.click(screen.getByRole('button', { name: 'Ajouter la mission' }));
 
@@ -539,6 +549,24 @@ describe('changement de rythme en cours de mission', () => {
     expect(rythmes[1]?.du).toBe('2026-01-16');
   });
 
+  /** « Trois jours jusqu'en mars, un ensuite » : deux lignes, sans passer par le mois. */
+  it('ajoute une période libre au lendemain de la précédente, au même rythme', async () => {
+    const utilisateur = await ouvrir('Missions');
+    await nouvelleMission(utilisateur, '2026-12-31');
+    const semaine = screen.getByRole('group', { name: 'Jours travaillés dans la semaine' });
+    await utilisateur.click(within(semaine).getByRole('button', { name: /^Lun/ }));
+    await utilisateur.click(screen.getByRole('button', { name: '+ Ajouter une période' }));
+    await utilisateur.type(screen.getByLabelText('Début de la période 2'), '2026-04-01');
+    const deuxieme = screen.getAllByRole('group', { name: 'Jours travaillés dans la semaine' })[1] as HTMLElement;
+    await utilisateur.click(within(deuxieme).getByRole('button', { name: /^Mar/ }));
+    await utilisateur.click(screen.getByRole('button', { name: 'Ajouter la mission' }));
+
+    expect(useFaits.getState().faits.missions[0]?.entites[0]?.rythmes).toMatchObject([
+      { du: '2026-01-01', au: '2026-03-31', parJour: { lun: 1 } },
+      { du: '2026-04-01', au: '2026-12-31', parJour: { lun: 1, mar: 1 } }
+    ]);
+  });
+
   it('retire un mois sans toucher aux autres', async () => {
     const utilisateur = await ouvrir('Missions');
     await nouvelleMission(utilisateur, '2026-02-28');
@@ -546,7 +574,7 @@ describe('changement de rythme en cours de mission', () => {
     await utilisateur.click(within(premiere).getByRole('button', { name: /^Lun/ }));
     await decouper(utilisateur);
 
-    const retirer = screen.getAllByRole('button', { name: 'Retirer' });
+    const retirer = screen.getAllByRole('button', { name: /^Retirer la période/ });
     await utilisateur.click(retirer[retirer.length - 1] as HTMLElement);
     await utilisateur.click(screen.getByRole('button', { name: 'Ajouter la mission' }));
 

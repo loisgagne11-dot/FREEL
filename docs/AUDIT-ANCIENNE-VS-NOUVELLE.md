@@ -1329,6 +1329,20 @@ Comparées nombre par nombre aux deux pages d'avant, avant d'être codées.
 | Repère de mensualité de la Synthèse (≈ 1 382 €) | ❌ retiré exprès | Il contredisait celui de la Version banque ; un seul reste, sur le revenu imposable |
 | Phrase de résumé en tête de la feuille | ❌ retirée exprès | « trop de texte » (22/12) : les chiffres clés la remplacent |
 
+## 23/12 — Lot 110 : la page Missions
+
+| Fonction | État | Où |
+|---|---|---|
+| Périodes à rythmes différents, à venir comprises | ✅ rétabli | Formulaire de mission, « + Ajouter une période » ou « Un mois par ligne » ; visibles sur les douze mois et dans la fiche |
+| Plusieurs clients finaux dans une mission, chacun son rythme et son tarif | ✅ | Même formulaire, « + Ajouter un client final » ; une sous-ligne chacun sur les douze mois |
+| Coordonnées d'un client final | ✅ rétabli | Son bloc, « Coordonnées » |
+| Rythme d'une mission sans date de fin | ✅ corrigé | La période demande sa propre fin |
+| Ouvrir une mission | 🟢 | La ligne ouvre sa fiche (`#/activite/missions-<id>`), « Modifier » le formulaire ; `#/activite/mission-<id>` ouvre toujours le formulaire |
+| Modifier, clore, marquer perdue, supprimer, arrêter ou retirer un client | ✅ | Formulaire ; clore une mission finie et signer un prospect se font aussi depuis la fiche |
+| Filtrer Toutes / En cours / Prospects / Terminées | 🟢 | Les groupes de la liste, avec leur compte ; les closes se replient |
+| Fin annoncée, reconduction, à facturer, volume dépassé, tarif absent, client partagé, clients qui se succèdent | ✅ | L'état en mots et la fiche |
+| Voir les douze mois passés | 🆕 | ‹ › |
+
 ## 23/12 — Lot 109 : un état à la fois
 
 | Fonction | État | Où |

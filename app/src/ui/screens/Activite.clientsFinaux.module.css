@@ -1,0 +1,45 @@
+/* Les clients finaux et les périodes, dans le formulaire de mission — planche
+   `docs/design/direction/missions.html`. */
+
+.cadre:focus { outline: none; }
+
+.choix { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; color: var(--muted); font-size: 13.5px; }
+.choix > div { display: inline-flex; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--tint-2); }
+.choix button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: none; color: var(--muted); font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.choix button[aria-pressed='true'] { background: var(--card-a); color: var(--text); box-shadow: var(--sh-1); }
+.choix button:hover { color: var(--text); }
+
+.periodes { display: grid; min-width: 0; }
+.periode { display: grid; gap: 10px; min-width: 0; padding: 14px 0; border-top: 1px solid var(--line); }
+.periode:first-child { padding-top: 4px; border-top: 0; }
+
+.dates { display: flex; align-items: center; gap: 10px; min-width: 0; color: var(--muted); font-size: 13.5px; }
+.dates input {
+  flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 9px; border: 1px solid var(--line-2); border-radius: 12px;
+  background: var(--card-a); color: var(--text); font: inherit; font-variant-numeric: tabular-nums;
+}
+.tarif { display: flex; flex: 1; align-items: center; gap: 10px; white-space: nowrap; }
+.dates .tarif input { flex: 0 1 96px; }
+
+.lien { min-height: 44px; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.lien:hover { color: var(--red); }
+
+.gestes { display: flex; flex-wrap: wrap; gap: 8px; }
+.gestes button, .ajouter {
+  min-height: 44px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: 14px; background: var(--card-a);
+  color: var(--text); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer;
+}
+.gestes button:hover { border-color: var(--green); }
+.ajouter { align-self: flex-start; }
+
+.repli { min-width: 0; border-top: 1px solid var(--line); }
+.repli > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 6px 0; color: var(--text); font-size: 14px; cursor: pointer; list-style: none; }
+.repli > summary::-webkit-details-marker, .repli > summary::before { display: none; }
+.repli > summary::after { content: ''; flex: none; width: 7px; height: 7px; margin: -4px 4px 0 0; border: solid var(--muted); border-width: 0 1.8px 1.8px 0; transform: rotate(45deg); }
+.repli[open] > summary::after { margin-top: 4px; transform: rotate(225deg); }
+.repli summary b { display: block; font-weight: 650; overflow-wrap: anywhere; }
+.repli summary small { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; }
+.repli[open] > div { padding: 4px 0 12px; }
+
+.choix button:focus-visible, .lien:focus-visible, .gestes button:focus-visible, .ajouter:focus-visible,
+.dates input:focus-visible, .repli > summary:focus-visible { outline: 2px solid var(--green); outline-offset: 1px; }

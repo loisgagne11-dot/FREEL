@@ -32,7 +32,8 @@ const ECRANS = [
   ['#/activite/analyse', 'analyse', 'h2:has-text("Il te reste")'],
   ['#/activite/analyse/versements', 'analyse-versements', 'h2:has-text("Ce qui entre et ce qui sort")'],
   ['#/activite/analyse/journees', 'analyse-journees', 'h2:has-text("en k€")'],
-  ['#/activite/missions', 'missions', 'h2:has-text("Toutes les missions")'],
+  // Le téléphone ouvre sur la liste (lot 110) : le graphe est derrière « 12 mois ».
+  ['#/activite/missions', 'missions', '[role=img][aria-label^="Carnet de"]', '12 mois'],
   // Le téléphone n'en montre qu'une vue à la fois (lot 101) : l'anneau, puis les barres.
   ['#/tresorerie', 'tresorerie', 'h2:has-text("Sur ton compte")'],
   ['#/tresorerie', 'tresorerie-par-mois', 'h2:has-text("Mois par mois")', 'Par mois'],
@@ -42,7 +43,7 @@ const ECRANS = [
   ['#/synthese/resultats', 'synthese-resultats', 'h2:has-text("Compte de résultat")']
 ];
 /** Les conteneurs de graphe dont le HTML est lu : leurs classes disent ce qu'ils sont. */
-const GRAPHE = '[class*=graph],[class*=legende],[class*=frise],[class*=courbe],[class*=Repart],[class*=barre]';
+const GRAPHE = '[class*=graph],[class*=legende],[class*=frise],[class*=courbe],[class*=Repart],[class*=barre],[class*=charge]';
 /** Le calendrier du planning (légende, pinceau) n'est pas un graphique : lot 30. */
 const PLANNING = '[class*=legendeEntree],[data-hors-graphe],[class*=rond]';
 /** Les écrans dont un graphe en SVG doit être rendu : sinon la mesure est vide. */
@@ -107,6 +108,8 @@ for (const theme of ['calme', 'nuit']) {
         if (e.closest('svg') || e.closest('[data-axe]') || !e.closest(graphe) || e.closest(PLANNING)) continue;
         if (![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
         const cs = getComputedStyle(e);
+        // Un graphe sans SVG (les jours de chaque mois, lot 110) se mesure aussi.
+        if (visible(cs) && e.closest('[role=img]')) mesures++;
         if (!visible(cs) || parseFloat(cs.fontSize) >= plancher) continue;
         sortie.push(`HTML « ${(e.textContent ?? '').trim().slice(0, 24)} » à ${cs.fontSize} (${String(e.className).split(' ')[0]})`);
       }

@@ -78,6 +78,7 @@ Légende : ✅ fait · ◐ partiel · ⬜ pas fait.
 | 58 | Le Planning et le Compte rendu | ✅ planche `planning.html` validée le 22/12, mot pour mot : « ok pour tout, tu peux tout coder mais jujste avant, fais une vérification qu'il n'y ait pas de perte de fonction ». Ses remarques, toutes dessinées : deux missions la même semaine ou la même journée ; « remet les indicateurs utiles » ; le compte rendu généré depuis le Planning. **On choisit les jours, puis ce qu'on en fait** : remplace le pinceau de la décision 37 | Lot 98 |
 | 59 | « Payée sans TVA » : due ou pas ? | ✅ planche `tva-due-ou-pas.html` validée le 23/12, mot pour mot : « rajoute jutse un "d'ou vient cette date" sur le 1. a coté de la date de passage a la tva pour acceder au .3 sinon tres bien » | Lot 107. |
 | 60 | Client facturé, client final, et à qui va le compte rendu | ✅ planche `clients-et-comptes-rendus.html` validée le 23/12, mot pour mot : « ok tout me va ». Sa demande : « deja il faut qu'on definisse de bon terme » pour l'entité avec qui il signe et qu'il facture, et pour l'entreprise où il travaille ; « il se peut aussi que une de ses entreprises veuille un CRA (mais sans qu'elle n'ait à voir une autre entreprise…) ou ça peut etre l'intermediaire qui me demande un cra avec toutes les entreprises ». Puis, le même jour : « tu peux tout coder et fusionner quand cest bon » | Lot 108 |
+| 62 | La page Missions, « Tes missions » | ✅ planche `missions.html` validée le 23/12, mot pour mot : « ok bien, t'as bien repris toutes les fonctions que j'avais aussi ? je pouvais mettre des sous périodesà des rythmes differents en previsions et pour une meme mission mettre plusieurs sous missions », puis, ces deux points ajoutés à la planche : « tu peux tout coder et fusionner quand cest bon ». Lu comme : la planche telle quelle, et les périodes libres et les coordonnées du client final, perdues depuis l'ancienne version, rétablies | Lot 110 |
 | 61 | Les listes rangées par état : un état à la fois | ✅ planche `listes-groupees.html`, proposition 2 choisie le 23/12. Sa demande : « ya peu de contraste et tout est un peu confus. c'est pareil pour tous les endroits ou tu applique ce modele genre les factures par exemple ». Puis : « tu peux tout coder et fusionner quand cest bon » | Lot 109. |
 | 35 | Version banque de la Synthèse | ✅ demandée le 19/12 dans la conversation de l'audit de la Synthèse (dossier pour une banque) : « tu peux le faire toi-même ? », « mettre à jour mon appli directement ? ». Lu comme : coder la version banque d'après la maquette de l'audit, en PR à fusionner par le propriétaire (règle 6). Il demande aussi de s'inspirer d'une autre application de budget qu'il utilise : le panneau « Avant de l'envoyer » en reprend la liste « à traiter avant d'envoyer » ; le reste des idées est rangé dans l'audit, à dessiner avant tout code | Lot 72 |
 
@@ -383,6 +384,20 @@ composant quand on y répond : un test la reprend par son libellé.
 | **Aucune fonction perdue** : chaque nombre de l'ancienne page et de la version banque comparé avant de coder (`AUDIT-ANCIENNE-VS-NOUVELLE.md`) | ✅ |
 | **Le projet et le foyer s'enregistrent** (`projetImmobilier`, schéma 44), demandé le 22/12 : « synthese : enregistrer ». Seul ce qui a été changé est écrit : un taux de départ jamais touché suit le barème | ✅ testé, rouverture et fichier fabriqué compris |
 
+### Lot 110 — La page Missions refaite (décision 62)
+
+| Ligne | État |
+|---|---|
+| **Corrigé : « Couvert, sans date de fin » et une barre pleine sur douze mois**, alors que le planning s'arrêtait au 30 juin. Le bandeau dit « Planifié jusqu'au » ; la barre est pleine où des jours sont posés, hachurée où la mission est ouverte et vide | ✅ testé, muté |
+| Une mission, une ligne : sa barre dessus, sa fiche à côté (état en mots, geste utile, reste à produire HT, tarif et tarif à venir, rythme, dates, commande, jours faits, facturé, encaissé) | ✅ testé |
+| **Plusieurs clients finaux** : chacun ses périodes, ses jours par semaine, son tarif, et ce qu'il reste chez lui ; les parts font le reste de la mission | ✅ testé |
+| **Rétabli : la période libre** (« + Ajouter une période »), à côté d'« Un mois par ligne », et sans que la mission ait une date de fin | ✅ testé |
+| **Corrigé : sans date de fin, un rythme ne posait aucun jour**, sans un mot. Le formulaire demande jusqu'à quand il court | ✅ testé, muté |
+| **Corrigé : prolonger une mission ne prolongeait pas son rythme** | ✅ testé, muté |
+| **Rétabli : les coordonnées du client final** (adresse, contact, courriel, téléphone), gardées dans les faits mais plus modifiables | ✅ testé |
+| « Tu travailles : Chez lui / Chez un autre client » ; « Client facturé » dès qu'il y a un client final | ✅ testé |
+| Téléphone : la liste, la fiche au toucher, « 12 mois » près du titre | ✅ testé |
+
 ### Lot 109 — Un état à la fois, sur les cinq écrans (demande du propriétaire, 23/12, décision 61)
 
 | Ligne | État |
@@ -407,7 +422,7 @@ composant quand on y répond : un test la reprend par son libellé.
 | Facture : la ligne nomme le client final même quand la mission n'en a qu'un ; lignes du plus grand au plus petit ; mêmes jours que le compte rendu réuni | ✅ testé |
 | Renommer un client ou un client final emporte ses comptes rendus | ✅ testé |
 | **Corrigé : un espace en fin de frappe s'effaçait** dans les tâches (« Cadrageetrecette ») | ✅ testé, muté |
-| Le choix « Chez lui / Chez un autre client » du formulaire de mission (planche `1-termes`) | ⬜ avec la page Missions, dans son lot |
+| Le choix « Chez lui / Chez un autre client » du formulaire de mission (planche `1-termes`) | ✅ au lot 110 |
 
 ### Lot 107 — « Payée sans TVA » : due ou pas ? (demande du propriétaire, 23/12, décision 59)
 

@@ -1,6 +1,5 @@
 import { useId, useState } from 'react';
 import { dateISO, euros } from '../../domain/types';
-import type { DateISO } from '../../domain/types';
 import { useFaits } from '../../state/store';
 import { dateDuJour } from '../../state/selecteurs';
 import { ajouterMission, modifierMission } from '../../state/ecritures.activite';
@@ -11,47 +10,22 @@ import { useToast } from '../components/Toasts';
 import { ConfirmationSurPlace } from '../components/ConfirmationSurPlace';
 import { cleDuNom } from '../../domain/calculs/lignesFacturation';
 import { peutSupprimerClient, peutSupprimerMission } from '../../domain/calculs/carnet';
-import { Info } from '../components/Info';
 import { entiteVide } from '../../state/schema.entite';
-import { type Client, type ClientOperationnel, type Mission, zoneFeriesDe } from '../../state/schema';
-import {
-  JOURS_SEMAINE as JOURS_DE_LA_SEMAINE, type JourDeSemaine, type Lieu, type Rythme
-} from '../../domain/calculs/planning';
+import { type Client, type Mission, zoneFeriesDe } from '../../state/schema';
+import type { Lieu } from '../../domain/calculs/planning';
 import {
   FORMULE_PAR_DEFAUT, type FormuleDelai
 } from '../../domain/calculs/delaiPaiement';
-import { arretDuClient } from '../../domain/calculs/clientsOperationnels.lecture';
 import { modeDeFacturation } from '../../domain/calculs/brouillon';
-import {
-  ChoixFacturation, type ContexteDesGestes, GestesDuClient, SituationDuClient
-} from './Activite.clientsMission';
-import { lendemain, nomDuClient } from './Activite.clientsMission.lecture';
+import { ChoixFacturation, type ContexteDesGestes } from './Activite.clientsMission';
+import { nomDuClient } from './Activite.clientsMission.lecture';
+import { EditeurEntites } from './Activite.clientsFinaux';
+import { PERIODE_VIDE, manqueDesPeriodes, poserLesBornes, rendreLesBornes } from './Activite.periodes';
+import { clientsFinaux } from './Activite.missions.lecture';
 import {
   FORMULES_DELAI, depassementLegal, libelleDelai
 } from '../../domain/calculs/delaiPaiement.libelles';
 import styles from './Activite.module.css';
-
-/** Les teintes proposées pour distinguer les clients opérationnels au planning. */
-const TEINTES = ['#22c55e', '#38bdf8', '#f59e0b', '#a78bfa', '#f472b6', '#94a3b8'];
-
-const JOURS_LIBELLES: Readonly<Record<JourDeSemaine, string>> = {
-  lun: 'Lun', mar: 'Mar', mer: 'Mer', jeu: 'Jeu', ven: 'Ven', sam: 'Sam', dim: 'Dim'
-};
-
-/**
- * Borne provisoire d'un rythme tout juste déclaré.
- *
- * Le rythme se saisit avant que les dates de mission soient forcément
- * connues. Plutôt qu'inventer une plage, on pose une borne reconnaissable que
- * `poserLesBornes` remplace par les dates réelles à l'enregistrement. Une plage
- * inventée produirait des journées à des dates que personne n'a choisies.
- *
- * Déclarée ici, en tête : `PERIODE_VIDE` la lit au moment où le module
- * s'évalue, et non depuis une fonction. La ranger plus bas, à côté de ses
- * usages, la laisserait dans sa zone morte temporelle — le module lèverait au
- * chargement, et l'écran entier tomberait.
- */
-const BORNE_A_POSER = '0000-00-00' as DateISO;
 
 /**
  * Les formulaires de l'écran Activité — client, mission, clients opérationnels.
@@ -230,7 +204,7 @@ export function FormulaireClient(
 
 /** Saisie d'une mission. Le TJM sert à convertir le facturé en jours. */
 export function FormulaireMission(
-  { id, onFini }: { id: string | null; onFini: () => void }
+  { id, viser, onFini }: { id: string | null; viser?: 'rythme' | undefined; onFini: () => void }
 ) {
   const faits = useFaits((e) => e.faits);
   const ajouter = ajouterMission;
@@ -262,7 +236,7 @@ export function FormulaireMission(
     // Le RYTHME, lui, se déclare ici — c'est le fait qui remplit le planning,
     // et jusqu'au 13/08 aucun écran ne permettait de le saisir. Une mission
     // créée dans l'application avait donc un planning vide à jamais.
-    entites: existante?.entites ?? [{ ...entiteVide(), id: `co-${Date.now()}` }],
+    entites: existante !== undefined ? rendreLesBornes(existante.entites, existante.debut, existante.fin) : [{ ...entiteVide(), id: `co-${Date.now()}` }],
     // Repris seulement s'il a été choisi : l'écrire d'office marquerait la
     // mission d'un choix que personne n'a fait (absent vaut « commune »).
     ...(existante?.facturation !== undefined ? { facturation: existante.facturation } : {})
@@ -290,6 +264,8 @@ export function FormulaireMission(
       setErreur('Le volume commandé se compte en jours ou en demi-journées : 12, ou 12,5.');
       return;
     }
+    const manque = manqueDesPeriodes(saisie.entites, saisie.debut, saisie.fin, saisie.statut === 'active');
+    if (manque !== null) { setErreur(manque); return; }
     // Le rythme se saisit avant que les dates soient forcément connues : on
     // remplace ici ses bornes provisoires par la plage réelle de la mission.
     const complete = {
@@ -311,7 +287,7 @@ export function FormulaireMission(
 
   return (
     <form className={styles.formulaire} onSubmit={soumettre}>
-      <Champ id={`${idChamp}-client`} libelle="Client">
+      <Champ id={`${idChamp}-client`} libelle={clientsFinaux({ ...saisie, id: '' }).length > 0 ? 'Client facturé' : 'Client'}>
         <input id={`${idChamp}-client`} value={saisie.clientNom} required
           list={`${idChamp}-liste-clients`}
           onChange={(e) => setSaisie({ ...saisie, clientNom: e.target.value })} />
@@ -336,7 +312,7 @@ export function FormulaireMission(
           onChange={(e) => setSaisie({ ...saisie, description: e.target.value })} />
       </Champ>
 
-      <Champ id={`${idChamp}-tjm`} libelle="Tarif journalier (€)"
+      <Champ id={`${idChamp}-tjm`} libelle="Tarif journalier HT (€)"
         aide="Sert à convertir le facturé en équivalent-jours, donc à calculer l’occupation.">
         <input id={`${idChamp}-tjm`} inputMode="decimal" value={String(saisie.tjm)}
           onChange={(e) => setSaisie({
@@ -402,6 +378,7 @@ export function FormulaireMission(
         enCours={saisie.statut === 'active'}
         tjmMission={saisie.tjm}
         contexte={contexte}
+        viser={viser === 'rythme'}
         onChange={(entites) => setSaisie({ ...saisie, entites })}
       />
 
@@ -572,536 +549,6 @@ function Champ(
     </p>
   );
 }
-
-/**
- * Le rythme, et les clients chez qui il s'applique.
- *
- * ─────────────────────────────────────────────────────────────────────────
- * LE FAIT QUI REMPLIT LE PLANNING N'ÉTAIT SAISISSABLE NULLE PART
- * ─────────────────────────────────────────────────────────────────────────
- *
- * L'enchaînement du métier est : rythme → planning rempli d'office →
- * ajustements → CRA. Le domaine le savait, le planning savait le lire, et
- * aucun écran ne permettait de déclarer le rythme. Une mission créée dans
- * l'application avait donc un planning vide, définitivement — seules les
- * missions reprises de l'ancienne version en avaient un.
- *
- * ─────────────────────────────────────────────────────────────────────────
- * LE CAS À UN CLIENT NE MONTRE PAS LE CONCEPT
- * ─────────────────────────────────────────────────────────────────────────
- *
- * Une mission ordinaire a un seul client opérationnel : on ne voit alors
- * qu'un rythme hebdomadaire, sans nom ni couleur à renseigner. Le vocabulaire
- * n'apparaît qu'au moment où on ajoute le second — c'est-à-dire quand il
- * commence à vouloir dire quelque chose.
- */
-function EditeurEntites(
-  { entites, enregistrees, clientNom, debut, fin, enCours, tjmMission, contexte, onChange }: {
-    readonly entites: readonly ClientOperationnel[];
-    /** Les clients tels qu'enregistrés avant cette saisie : eux seuls ont un passé. */
-    readonly enregistrees: readonly ClientOperationnel[];
-    readonly clientNom: string;
-    /** Les bornes de la mission. Sans elles, le rythme n'a aucune plage où se poser. */
-    readonly debut: DateISO | null;
-    readonly fin: DateISO | null;
-    /** La mission est en cours : ses clients non arrêtés le sont aussi. */
-    readonly enCours: boolean;
-    /** Le TJM de la mission, affiché comme valeur par défaut d'une période. */
-    readonly tjmMission: number;
-    readonly contexte: ContexteDesGestes;
-    readonly onChange: (entites: readonly ClientOperationnel[]) => void;
-  }
-) {
-  const plusieurs = entites.length > 1;
-  const datees = debut !== null && fin !== null;
-  const dejaLa = new Set(enregistrees.map((e) => e.id));
-  // Les débuts posés d'office aux clients ajoutés pendant cette saisie : tant
-  // qu'on n'y a pas touché, un arrêt les fait suivre (voir `arreter`).
-  const [proposes, setProposes] = useState<Readonly<Record<string, DateISO | null>>>({});
-  // L'état d'un client se lit sur les bornes réelles : une borne à poser
-  // (« 0000-00-00 ») passerait pour une fin au premier jour de l'an zéro, et
-  // le client pour arrêté avant d'avoir commencé.
-  const bornees = datees ? poserLesBornes(entites, debut, fin) : entites;
-
-  function modifier(i: number, champs: Partial<ClientOperationnel>): void {
-    onChange(entites.map((e, j) => (j === i ? { ...e, ...champs } : e)));
-  }
-
-  /**
-   * Un client ajouté à une mission qui a déjà travaillé commence au lendemain
-   * de l'arrêt le plus récent, ou aujourd'hui — jamais au début de la mission :
-   * ses jours recouvriraient ceux du client qu'il remplace, et le planning,
-   * le CRA et la facture compteraient deux fois les mêmes semaines.
-   */
-  function ajouter(): void {
-    const id = `co-${Date.now()}-${entites.length}`;
-    const depart = datees && bornees.some((e) => dejaLa.has(e.id))
-      ? dansLaMission(apresLeDernierArret(bornees) ?? contexte.aujourdhui, debut, fin)
-      : null;
-    setProposes({ ...proposes, [id]: depart });
-    onChange([...entites, {
-      ...entiteVide(),
-      id,
-      couleur: TEINTES[entites.length % TEINTES.length] as string,
-      rythmes: depart === null ? [] : [{ ...PERIODE_VIDE, du: depart }]
-    }]);
-  }
-
-  /**
-   * L'arrêt écrit dans la saisie, et le client ajouté pour prendre la suite
-   * le suit : « Arrêter » ne s'offre qu'à partir de deux clients, donc on
-   * ajoute le remplaçant AVANT d'arrêter l'autre, et il serait parti
-   * d'aujourd'hui — un trou si l'arrêt est passé, un doublon le jour même.
-   * Seul un début que personne n'a retouché se déplace.
-   */
-  function arreter(i: number, arrete: ClientOperationnel, le: DateISO): void {
-    const depart = dansLaMission(lendemain(le), debut, fin);
-    const suivants = { ...proposes };
-    onChange(entites.map((e, j) => {
-      if (j === i) return { ...e, rythmes: arrete.rythmes, ajustements: arrete.ajustements };
-      const propose = proposes[e.id];
-      if (propose === undefined || !debutIntact(e, propose)) return e;
-      suivants[e.id] = depart;
-      return { ...e, rythmes: [{ ...(e.rythmes[0] ?? PERIODE_VIDE), du: depart ?? BORNE_A_POSER }] };
-    }));
-    setProposes(suivants);
-  }
-
-  return (
-    <fieldset className={styles.groupe}>
-      <legend className={styles.legendeGroupe}>
-        {plusieurs ? 'Clients finaux' : 'Rythme de travail'}
-        <Info libelle="À quoi sert le rythme">
-          C’est lui qui remplit le planning&nbsp;: on déclare une fois
-          «&nbsp;lundi à jeudi pleins, vendredi à mi-temps&nbsp;», et les
-          journées se posent toutes seules. On ne corrige ensuite que ce qui
-          s’est passé autrement, et le CRA tombe à la fin du mois.
-          {' '}Si la mission passe par une agence et couvre plusieurs clients
-          finaux, ajoute-les&nbsp;: chacun a son rythme, et son compte rendu.
-        </Info>
-      </legend>
-
-      {!datees && (
-        <p className={styles.aide}>
-          Renseigne le début et la fin de la mission&nbsp;: sans plage de
-          dates, le rythme ne peut se poser sur aucune journée.
-        </p>
-      )}
-
-      {entites.map((entite, i) => {
-        const lisible = bornees[i] as ClientOperationnel;
-        const arret = plusieurs && datees ? arretDuClient({ entites: bornees }, lisible) : null;
-        const premier = premierJour(lisible);
-        return (
-          <div key={entite.id} className={styles.entite}>
-            {plusieurs && (
-              <>
-                <div className={styles.entiteEntete}>
-                  <input
-                    type="color"
-                    className={styles.teinte}
-                    aria-label={`Couleur du client ${i + 1}`}
-                    value={entite.couleur !== '' ? entite.couleur : (TEINTES[i % TEINTES.length] as string)}
-                    onChange={(e) => modifier(i, { couleur: e.target.value })}
-                  />
-                  <input
-                    className={styles.entiteNom}
-                    aria-label={`Nom du client final ${i + 1}`}
-                    placeholder={i === 0 && clientNom !== '' ? clientNom : 'Nom du client final'}
-                    value={entite.nom}
-                    onChange={(e) => modifier(i, { nom: e.target.value })}
-                  />
-                </div>
-                <SituationDuClient
-                  arret={arret}
-                  depuis={arret === null && datees && premier !== null && premier > (debut as DateISO) ? premier : null}
-                  rythmes={entite.rythmes}
-                  enCours={enCours}
-                />
-                {/* Le dernier ne se retire pas : une mission sans client
-                    opérationnel n'a plus de rythme, donc plus de planning. */}
-                <GestesDuClient
-                  entite={lisible}
-                  nom={nomDuClient(entite, i, clientNom)}
-                  enregistre={dejaLa.has(entite.id)}
-                  peutArreter={datees && dejaLa.has(entite.id) && arret === null}
-                  contexte={contexte}
-                  onArreter={(arrete, le) => arreter(i, arrete, le)}
-                  onRetirer={() => onChange(entites.filter((_, j) => j !== i))}
-                />
-              </>
-            )}
-
-            <EditeurRythmes
-              rythmes={entite.rythmes}
-              tjmMission={tjmMission}
-              debut={debut}
-              fin={fin}
-              onChange={(rythmes) => modifier(i, { rythmes })}
-            />
-          </div>
-        );
-      })}
-
-      <button type="button" className={styles.ajouterEntite} onClick={ajouter}>
-        Ajouter un client final
-      </button>
-    </fieldset>
-  );
-}
-
-/** Le premier jour d'une plage posée, ou `null`. */
-function premierJour(e: ClientOperationnel): DateISO | null {
-  const dates = e.rythmes.map((r) => r.du).filter((d) => d !== BORNE_A_POSER);
-  return dates.length === 0 ? null : dates.reduce((a, b) => (a < b ? a : b));
-}
-
-/** Le lendemain de l'arrêt le plus récent parmi les clients de la mission, ou `null`. */
-function apresLeDernierArret(entites: readonly ClientOperationnel[]): DateISO | null {
-  const arrets = entites
-    .map((e) => arretDuClient({ entites }, e))
-    .filter((d): d is DateISO => d !== null);
-  return arrets.length === 0 ? null : lendemain(arrets.reduce((a, b) => (a > b ? a : b)));
-}
-
-/**
- * Un début proposé, ramené dans la mission — `null` pour « son début ».
- *
- * Avant le début, un client poserait des journées hors contrat ; après la fin,
- * il n'en aurait aucune, et sa période ne se découperait même pas pour qu'on
- * la corrige. Dans les deux cas, il part du début de la mission.
- */
-function dansLaMission(jour: DateISO, debut: DateISO | null, fin: DateISO | null): DateISO | null {
-  if (debut === null || jour <= debut) return null;
-  if (fin !== null && jour > fin) return null;
-  return jour;
-}
-
-/** Le client n'a qu'une période, qui part encore du début qu'on lui a proposé. */
-function debutIntact(e: ClientOperationnel, propose: DateISO | null): boolean {
-  if (e.rythmes.length === 0) return propose === null;
-  return e.rythmes.length === 1 && e.rythmes[0]?.du === (propose ?? BORNE_A_POSER);
-}
-
-/**
- * La semaine type : sept boutons qui font le tour 0 → 1 → ½ → 0.
- *
- * Le même geste qu'au planning, volontairement : ce qu'on apprend d'un côté
- * sert de l'autre. Une case à cocher ne saurait pas dire la demi-journée, que
- * l'ancienne application gère depuis toujours.
- */
-function SemaineType(
-  { parJour, onChange }: {
-    readonly parJour: Readonly<Partial<Record<JourDeSemaine, number>>>;
-    readonly onChange: (parJour: Readonly<Partial<Record<JourDeSemaine, number>>>) => void;
-  }
-) {
-  return (
-    <div className={styles.semaineType} role="group" aria-label="Jours travaillés dans la semaine">
-      {JOURS_DE_LA_SEMAINE.map((j) => {
-        const q = parJour[j] ?? 0;
-        const classes = [
-          styles.jourType,
-          q >= 1 ? styles.jourPlein : '',
-          q > 0 && q < 1 ? styles.jourDemi : ''
-        ].filter((c) => c !== '').join(' ');
-
-        return (
-          <button
-            key={j}
-            type="button"
-            className={classes}
-            aria-pressed={q > 0}
-            onClick={() => {
-              const suivant = { ...parJour };
-              if (q === 0) suivant[j] = 1;
-              else if (q >= 1) suivant[j] = 0.5;
-              else delete suivant[j];
-              onChange(suivant);
-            }}
-          >
-            {JOURS_LIBELLES[j]}
-            <span className={styles.quotiteJour}>
-              {q >= 1 ? '1' : q > 0 ? '½' : '—'}
-            </span>
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
-/**
- * Les périodes de rythme d'un client opérationnel.
- *
- * ─────────────────────────────────────────────────────────────────────────
- * LE MODÈLE SAVAIT LE DIRE, LE FORMULAIRE NE SAVAIT PAS L'ÉCRIRE
- * ─────────────────────────────────────────────────────────────────────────
- *
- * `ClientOperationnel.rythmes` est une LISTE de plages datées depuis le
- * schéma 4, et `rythmePour` sait déjà arbitrer entre deux plages qui se
- * chevauchent — la plus récemment déclarée l'emporte. Le formulaire, lui,
- * n'éditait que la dernière : on ne pouvait donc pas déclarer « cinq jours par
- * semaine jusqu'en août, trois ensuite », alors que c'est le cas courant d'une
- * mission qui se prolonge à temps partiel.
- *
- * Le passage à mi-temps chez le même client n'est pas une nouvelle mission : le
- * contrat, le CRA et la facturation restent les mêmes. Forcer à en créer une
- * seconde aurait coupé en deux l'historique d'un même engagement, et cassé le
- * rattachement du chiffre d'affaires que la mission porte.
- *
- * ─────────────────────────────────────────────────────────────────────────
- * LE DÉCOUPAGE EST MENSUEL, ET CE N'EST PAS UN RACCOURCI
- * ─────────────────────────────────────────────────────────────────────────
- *
- * La première version de cet éditeur ajoutait une plage libre, à dater soi-même.
- * Elle butait sur une jonction indéterminée : deux plages sans dates saisies
- * couvraient toutes deux la mission entière, et comme `rythmePour` retient la
- * dernière déclarée, la première devenait morte — en silence, en laissant croire
- * à un changement enregistré.
- *
- * Le handoff de design tranche autrement, et mieux : une ligne PAR MOIS de la
- * mission, avec son rythme et son TJM. Il n'y a alors plus aucune jonction à
- * deviner, puisque les bornes sont celles du calendrier. Les champs de date
- * restent modifiables : un changement au 15 reste exprimable, il n'est
- * simplement pas ce qu'on propose par défaut.
- *
- * ─────────────────────────────────────────────────────────────────────────
- * LE CAS À UNE PÉRIODE NE MONTRE PAS LE CONCEPT
- * ─────────────────────────────────────────────────────────────────────────
- *
- * Même règle que pour les clients opérationnels : tant qu'il n'y a qu'une
- * plage, on ne voit que la semaine type — ni dates ni TJM, puisqu'ils valent
- * ceux de la mission. Les dates n'apparaissent qu'au moment où il y en a deux,
- * c'est-à-dire quand elles commencent à départager quelque chose.
- */
-function EditeurRythmes(
-  { rythmes, tjmMission, debut, fin, onChange }: {
-    readonly rythmes: readonly Rythme[];
-    readonly tjmMission: number;
-    /** Les bornes de la mission, qui commandent le découpage mensuel. */
-    readonly debut: DateISO | null;
-    readonly fin: DateISO | null;
-    readonly onChange: (rythmes: readonly Rythme[]) => void;
-  }
-) {
-  // Une entité sans rythme se présente comme une entité à une période vide :
-  // sinon la première semaine type n'aurait nulle part où s'écrire.
-  const periodes = rythmes.length === 0 ? [PERIODE_VIDE] : rythmes;
-  const plusieurs = periodes.length > 1;
-  // Sans bornes de mission, il n'y a pas de mois à découper. Le message qui
-  // réclame les dates est déjà affiché par `EditeurEntites` juste au-dessus.
-  const decoupable = debut !== null && fin !== null && periodes.length === 1;
-
-  function modifier(i: number, champs: Partial<Rythme>): void {
-    onChange(periodes.map((r, j) => (j === i ? { ...r, ...champs } : r)));
-  }
-
-  return (
-    <div className={styles.rythmes}>
-      {periodes.map((periode, i) => (
-        <div key={i} className={styles.periode}>
-          {plusieurs && (
-            <div className={styles.periodeEntete}>
-              {/* Le mois en toutes lettres avant les dates : c'est lui qu'on
-                  cherche des yeux pour trouver la ligne à changer. Deux champs
-                  de date se lisent, un intitulé se repère. */}
-              <span className={styles.periodeMois}>{libelleDuMois(periode.du)}</span>
-              <input
-                type="date"
-                className={styles.periodeDate}
-                aria-label={`Début de la période ${i + 1}`}
-                value={periode.du === BORNE_A_POSER ? '' : periode.du}
-                onChange={(e) => modifier(i, { du: dateOuBorne(e.target.value) })}
-              />
-              <span className={styles.periodeSepare} aria-hidden="true">→</span>
-              <input
-                type="date"
-                className={styles.periodeDate}
-                aria-label={`Fin de la période ${i + 1}`}
-                value={periode.au === BORNE_A_POSER ? '' : periode.au}
-                onChange={(e) => modifier(i, { au: dateOuBorne(e.target.value) })}
-              />
-              {/* Retirer la dernière période est permis : une mission peut
-                  légitimement n'avoir aucun rythme déclaré — son planning
-                  reste alors vide, ce qui est un état, pas une panne. */}
-              <button
-                type="button"
-                className={styles.retirer}
-                onClick={() => onChange(periodes.filter((_, j) => j !== i))}
-              >
-                Retirer
-              </button>
-            </div>
-          )}
-
-          <SemaineType
-            parJour={periode.parJour}
-            onChange={(parJour) => modifier(i, { parJour })}
-          />
-
-          {plusieurs && (
-            <label className={styles.tjmPeriode}>
-              TJM sur cette période
-              <input
-                type="number"
-                inputMode="decimal"
-                step="10"
-                min="0"
-                placeholder={tjmMission > 0 ? String(tjmMission) : 'TJM de la mission'}
-                value={periode.tjm ?? ''}
-                onChange={(e) => modifier(i, {
-                  tjm: e.target.value === '' ? null : euros(Number(e.target.value) || 0)
-                })}
-              />
-            </label>
-          )}
-        </div>
-      ))}
-
-      {decoupable && (
-        <button
-          type="button"
-          className={styles.ajouterEntite}
-          onClick={() => onChange(
-            parMois(periodes[0] as Rythme, debut as DateISO, fin as DateISO)
-          )}
-        >
-          Changer de rythme en cours de mission
-        </button>
-      )}
-      {plusieurs && (
-        <p className={styles.aide}>
-          Un mois par ligne&nbsp;: modifie ceux qui changent, laisse les autres.
-          Les dates restent modifiables si le changement tombe en cours de mois.
-        </p>
-      )}
-    </div>
-  );
-}
-
-const PERIODE_VIDE: Rythme = {
-  du: BORNE_A_POSER, au: BORNE_A_POSER, parJour: {}, tjm: null
-};
-
-/**
- * Découpe une période unique en un rythme par mois de la mission.
- *
- * Chaque mois hérite du rythme et du TJM en cours : un changement part presque
- * toujours d'un rythme connu qu'on amende — passer de cinq jours à trois, ce
- * n'est pas repartir de zéro. Seules les lignes qui changent sont ensuite
- * touchées.
- *
- * Les bornes sont celles du calendrier, ramenées à celles de la mission au
- * premier et au dernier mois : le rythme ne doit pas déborder de la mission, ce
- * qui remplirait le planning de journées hors contrat.
- *
- * Au-delà de trente-six mois, on s'arrête : une mission de trois ans se pilote
- * autrement qu'en modifiant trente-six lignes, et un formulaire qui en génère
- * cent cinquante n'est plus utilisable.
- */
-const MOIS_MAXIMUM_DECOUPES = 36;
-
-function parMois(modele: Rythme, debutMission: DateISO, finMission: DateISO): readonly Rythme[] {
-  // La plage garde ses propres bornes quand elle en a. Celle d'un client
-  // arrêté le 13 mars, découpée sur la mission entière, le remettait au
-  // travail jusqu'à la fin — l'arrêt défait d'un clic, sans un mot ; celle
-  // d'un client arrivé le 14 recouvrait le client qu'il remplace.
-  const debut = modele.du !== BORNE_A_POSER && modele.du > debutMission ? modele.du : debutMission;
-  const fin = modele.au !== BORNE_A_POSER && modele.au < finMission ? modele.au : finMission;
-  const mois: Rythme[] = [];
-  let curseur = premierDuMois(debut);
-
-  while (curseur <= fin && mois.length < MOIS_MAXIMUM_DECOUPES) {
-    const finDuMois = dernierDuMois(curseur);
-    mois.push({
-      du: curseur < debut ? debut : curseur,
-      au: finDuMois > fin ? fin : finDuMois,
-      parJour: modele.parJour,
-      tjm: modele.tjm,
-      // Découper au mois ne change pas qui paie : oublier le payeur ici
-      // renverrait en silence chaque mois au payeur de la mission.
-      ...(modele.facturerA !== undefined ? { facturerA: modele.facturerA } : {})
-    });
-    curseur = lendemainDe(finDuMois);
-  }
-  return mois.length === 0 ? [modele] : mois;
-}
-
-/** « 2026-05-01 » → « mai 26 ». Vide tant que la borne n'est pas posée. */
-function libelleDuMois(d: DateISO): string {
-  if (d === BORNE_A_POSER) return '';
-  return new Date(`${d.slice(0, 7)}-01T00:00:00Z`)
-    .toLocaleDateString('fr-FR', { month: 'short', year: '2-digit', timeZone: 'UTC' });
-}
-
-const premierDuMois = (d: DateISO): DateISO => `${d.slice(0, 7)}-01` as DateISO;
-
-function dernierDuMois(d: DateISO): DateISO {
-  const date = new Date(`${d.slice(0, 7)}-01T00:00:00Z`);
-  date.setUTCMonth(date.getUTCMonth() + 1);
-  date.setUTCDate(0);
-  return date.toISOString().slice(0, 10) as DateISO;
-}
-
-/** Le jour suivant une date ISO, en UTC pour ne pas dépendre du fuseau. */
-function lendemainDe(date: DateISO): DateISO {
-  const d = new Date(`${date}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + 1);
-  return d.toISOString().slice(0, 10) as DateISO;
-}
-
-/** Un champ de date vidé redevient une borne à poser, jamais une date vide. */
-const dateOuBorne = (v: string): DateISO =>
-  (/^\d{4}-\d{2}-\d{2}$/.test(v) ? v as DateISO : BORNE_A_POSER);
-
-/**
- * Remplace les bornes provisoires par des dates réelles.
- *
- * ─────────────────────────────────────────────────────────────────────────
- * LES BORNES SE POSENT DE PROCHE EN PROCHE, PAS TOUTES SUR LA MISSION
- * ─────────────────────────────────────────────────────────────────────────
- *
- * Tant qu'il n'y avait qu'un rythme, « début manquant = début de mission, fin
- * manquante = fin de mission » suffisait. Avec plusieurs périodes, cette règle
- * les ferait toutes courir sur la mission entière : elles se recouvriraient
- * intégralement, et comme `rythmePour` retient la dernière déclarée, toutes les
- * précédentes deviendraient mortes — silencieusement, en laissant croire à un
- * changement de rythme enregistré.
- *
- * La règle est donc la chaîne : une période commence au lendemain de celle qui
- * la précède, et finit la veille de celle qui la suit. Seules les deux bornes
- * extrêmes retombent sur la mission.
- */
-function poserLesBornes(
-  entites: readonly ClientOperationnel[], debut: DateISO | null, fin: DateISO | null
-): readonly ClientOperationnel[] {
-  if (debut === null || fin === null) return entites;
-  return entites.map((e) => ({
-    ...e,
-    rythmes: e.rythmes.map((r, i, tous) => {
-      const precedente = i === 0 ? undefined : tous[i - 1];
-      const suivante = tous[i + 1];
-      const du = r.du !== BORNE_A_POSER ? r.du
-        : precedente === undefined || precedente.au === BORNE_A_POSER
-          ? debut
-          : lendemainDe(precedente.au);
-      const au = r.au !== BORNE_A_POSER ? r.au
-        : suivante === undefined || suivante.du === BORNE_A_POSER
-          ? fin
-          : veilleDe(suivante.du);
-      return { ...r, du, au };
-    })
-  }));
-}
-
-/** Le jour précédant une date ISO, en UTC comme `lendemainDe`. */
-function veilleDe(date: DateISO): DateISO {
-  const d = new Date(`${date}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() - 1);
-  return d.toISOString().slice(0, 10) as DateISO;
-}
-
 
 /**
  * La liste des conditions de paiement.

@@ -34,146 +34,227 @@ const mission = (m: Partial<Mission> & { readonly id: string }): Mission => ({
 
 async function ouvrirLOnglet() {
   render(<Activite />);
-  await screen.findByRole('heading', { name: /^Toutes les missions/ });
+  await screen.findByRole('region', { name: 'Tes missions' });
   return userEvent.setup();
 }
 
-const tuile = (nom: string): string => screen.getByRole('group', { name: nom }).textContent ?? '';
+/** Un nombre du bandeau, et sa ligne dessous. */
+const nombre = (nom: string): string =>
+  screen.getByText(nom, { selector: '[aria-label="Tes missions"] > dl dt' }).parentElement?.textContent ?? '';
 const ligneDe = (nom: string): HTMLElement =>
-  within(screen.getByRole('table')).getByRole('button', { name: nom }).closest('tr') as HTMLElement;
+  screen.getByText(nom, { selector: '[data-mission] b' }).closest('button') as HTMLElement;
+const fiche = (nom: string): HTMLElement => screen.getByRole('region', { name: `Fiche de ${nom}` });
+
+const entite = (id: string, nom: string, rythmes: Mission['entites'][number]['rythmes']): Mission['entites'][number] =>
+  ({ id, nom, couleur: '', adresse: '', contact: '', email: '', telephone: '', rythmes, ajustements: {} });
+const plage = (du: string, au: string, parJour: Record<string, number>, tjm: number | null = null) =>
+  ({ du: dateISO(du), au: dateISO(au), parJour, tjm: tjm === null ? null : euros(tjm) });
 
 /**
- * Le titre répond à la question qu'on vient poser — jusqu'à quand suis-je
- * couvert ? Une mission signée sans fin ne devient pas une date ; rien de
- * signé ne devient pas « couvert jusqu'à aujourd'hui ».
+ * Le bandeau répond à la question qu'on vient poser : combien reste-t-il à
+ * produire, et jusqu'à quand le planning est-il rempli ? Le titre d'avant disait
+ * « Couvert, sans date de fin » d'un planning vide en juillet.
  */
-describe('le titre de l’onglet', () => {
-  it('dit jusqu’où ce qui est signé couvre l’avenir', async () => {
-    semer(demonstration());
-    await ouvrirLOnglet();
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Couvert jusqu’au 31 juillet.');
-  });
-
-  it('dit « Couvert, sans date de fin. » dès qu’une mission signée n’a pas de fin', async () => {
-    semer({ ...faitsVides(), missions: [mission({ id: 'a' }), mission({ id: 'b', fin: null })] });
-    await ouvrirLOnglet();
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Couvert, sans date de fin.');
-    expect(tuile('Carnet de commandes')).toMatch(/Mission b \(sans date de fin\)/);
-  });
-
-  /* « Sans date de fin » une seule fois (lot 76) : le carnet compte ses
-     missions, la fin de visibilité dit qu'il n'y en a pas. */
-  it('ne dit « Sans date de fin » qu’en fin de visibilité quand aucune mission n’a de fin', async () => {
-    semer({ ...faitsVides(), missions: [mission({ id: 'a', fin: null }), mission({ id: 'b', fin: null })] });
-    await ouvrirLOnglet();
-    expect(tuile('Carnet de commandes')).toMatch(/^Carnet de commandes2 missions/u);
-    expect(tuile('Carnet de commandes')).not.toMatch(/Sans date de fin/u);
-    expect(tuile('Fin de visibilité')).toMatch(/Sans date de fin/u);
-  });
-
-  it('dit « Rien de signé. » quand seul un prospect court', async () => {
-    semer({ ...faitsVides(), missions: [mission({ id: 'p', statut: 'prospect', joursCommandes: 25, probabilite: 90 })] });
-    await ouvrirLOnglet();
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Rien de signé.');
-    expect(tuile('Carnet de commandes')).toMatch(/Aucune mission signée/);
-  });
-});
-
-describe('les trois tuiles, sur la démonstration', () => {
+describe('le bandeau', () => {
   /* 32 commandés − 15,5 faits pour la refonte ; 4,5 planifiés d'ici le 30 juin
      pour l'identité, reconduite sans volume ; 3 − 0,5 pour la carte. Le
      prospect, 25 jours à 60 %, n'y est pas. */
-  it('comptent le carnet signé en jours et en euros, sans le prospect', async () => {
+  it('compte ce qui reste à produire, HT, sans le prospect', async () => {
     semer(demonstration());
     await ouvrirLOnglet();
-    expect(tuile('Carnet de commandes')).toMatch(/23,5 jours/);
-    expect(tuile('Carnet de commandes')).toMatch(/11\s890\s€ qu’il te reste à produire/u);
+    expect(nombre('Reste à produire')).toMatch(/11\s890\s€ HT\s*23,5 jours signés/u);
+    expect(nombre('Prospects')).toMatch(/125 jours, non comptés/);
   });
 
-  it('disent la fin de visibilité, à préparer dans son préavis', async () => {
+  it('dit la prochaine fin de mission, et laquelle', async () => {
     semer(demonstration());
     await ouvrirLOnglet();
-    expect(tuile('Fin de visibilité')).toMatch(/31 juillet/);
-    expect(tuile('Fin de visibilité')).toMatch(/Dans 51 jours, plus rien n’est signé/);
-    expect(tuile('Fin de visibilité')).toMatch(/◇ À préparer/);
+    expect(nombre('Prochaine fin de mission')).toMatch(/30 juin/);
   });
 
-  it('disent l’occupation du mois, congés retirés', async () => {
-    semer(demonstration());
+  it('s’arrête au dernier jour posé, pas à une mission sans date de fin', async () => {
+    semer({ ...faitsVides(), missions: [mission({
+      id: 'a', fin: null, entites: [entite('a1', '', [plage('2026-06-01', '2026-07-31', { lun: 1 })])]
+    })] });
     await ouvrirLOnglet();
-    // Lot 30 : le 11 juin est posé en congé ET corrigé en journée travaillée.
-    // Le travail l'emporte — un seul congé pris, comme la maquette de clôture
-    // (« 1 j de congé ») ; on lisait 98 %, sur 20 ouvrés et 2 congés.
-    expect(tuile('Occupation de juin')).toMatch(/93 %/);
-    expect(tuile('Occupation de juin')).toMatch(/19,5 jours sur 21 ouvrés, 1 jour de congé retiré/);
+    // Le 27 juillet 2026 est le dernier lundi de la plage.
+    expect(nombre('Planifié jusqu’au')).toMatch(/2[67] juillet|31 juillet/);
+    expect(nombre('Prochaine fin de mission')).toMatch(/Aucune date1 mission sans date de fin/);
+  });
+
+  it('nomme la mission sans jour au planning, que son montant ne compte pas', async () => {
+    semer({ ...faitsVides(), missions: [
+      mission({ id: 'a', entites: [entite('a1', '', [plage('2026-06-01', '2026-09-30', { lun: 1 })])] }),
+      mission({ id: 'b', fin: null })
+    ] });
+    await ouvrirLOnglet();
+    expect(nombre('Reste à produire')).toMatch(/hors Mission b \(aucun jour au planning\)/);
+  });
+
+  it('ne promet rien quand seul un prospect court', async () => {
+    semer({ ...faitsVides(), missions: [mission({ id: 'p', statut: 'prospect', joursCommandes: 25, probabilite: 90 })] });
+    await ouvrirLOnglet();
+    expect(nombre('Reste à produire')).toMatch(/—aucune mission signée/);
+    expect(nombre('Planifié jusqu’au')).toMatch(/—aucun jour à venir/);
   });
 });
 
-describe('les douze mois à venir', () => {
-  /* La rangée du bas n'existe nulle part ailleurs en texte : la phrase de la
-     frise la porte, pour qui ne voit pas le dessin. */
-  it('se disent en une phrase : missions, prospect non compté, jours signés', async () => {
+describe('les douze mois', () => {
+  /* La rangée du bas n'existe nulle part ailleurs en texte : la phrase la
+     porte, pour qui ne voit pas le dessin. */
+  it('se disent en une phrase : missions, prospect non compté, jours et occupation', async () => {
     semer(demonstration());
     await ouvrirLOnglet();
-    const frise = screen.getByRole('img', { name: /^Carnet de juin 2026 à mai 2027/ });
-    const phrase = frise.getAttribute('aria-label') ?? '';
+    const phrase = screen.getByRole('img', { name: /^Carnet de juin 2026 à mai 2027/ }).getAttribute('aria-label') ?? '';
     expect(phrase).toMatch(/trois missions signées, la dernière s’arrête le 31 juillet/);
     expect(phrase).toMatch(/un prospect de septembre à octobre, non compté/);
-    expect(phrase).toMatch(/Jours signés : juin 19,5, juillet 7, août 0, septembre 0, octobre 0\./);
+    // Lot 30 : le 11 juin est posé en congé ET corrigé en journée travaillée.
+    // Le travail l'emporte : un seul congé retiré, 93 % et non 98 %.
+    expect(phrase).toMatch(/juin 19,5[^,.]*93/);
+    expect(phrase).toMatch(/juillet 7/);
   });
 
-  it('annoncent la fin dans son préavis, et la reconduction tacite', async () => {
+  it('reculent d’un an, et ne vont pas au-delà de ce qui existe', async () => {
     semer(demonstration());
-    await ouvrirLOnglet();
-    expect(screen.getByText('◇ Refonte du site se termine dans 51 jours.')).toBeTruthy();
-    expect(screen.getByText('◇ Identité de marque se reconduit le 1ᵉʳ juillet sauf dénonciation.')).toBeTruthy();
-    // Sept jours de préavis : la carte & menus, qui finit dans vingt, ne s'annonce pas encore.
-    expect(screen.queryByText(/Carte & menus se termine/)).toBeNull();
+    const u = await ouvrirLOnglet();
+    expect((screen.getByRole('button', { name: 'Les douze mois d’après' }) as HTMLButtonElement).disabled).toBe(true);
+    await u.click(screen.getByRole('button', { name: 'Les douze mois d’avant' }));
+    expect(screen.getByRole('img', { name: /^Carnet de juin 2025 à mai 2026/ })).toBeTruthy();
+    await u.click(screen.getByRole('button', { name: 'Les douze mois d’après' }));
+    expect(screen.getByRole('img', { name: /^Carnet de juin 2026 à mai 2027/ })).toBeTruthy();
   });
 });
 
-describe('toutes les missions', () => {
-  it('disent l’état de chaque mission, un signe et un mot', async () => {
-    semer(demonstration());
-    await ouvrirLOnglet();
-    expect(ligneDe('Refonte du site').textContent).toMatch(/◇ Fin dans 51 jours/);
-    expect(ligneDe('Carte & menus').textContent).toMatch(/● En cours/);
-    expect(ligneDe('Catalogue produits').textContent).toMatch(/○ Prospect, 60 %/);
-    expect(ligneDe('Lancement de marque').textContent).toMatch(/● Terminée, soldée/);
-    expect(ligneDe('Refonte du site').textContent).toMatch(/15,5 \/ 32/);
-    expect(ligneDe('Catalogue produits').textContent).toMatch(/— \/ 25/);
-  });
-
-  it('se filtrent par statut, une perdue rangée avec les terminées', async () => {
+describe('l’état de chaque mission, en mots', () => {
+  it('annonce la fin dans son préavis, et la reconduction tacite', async () => {
     semer(demonstration());
     const u = await ouvrirLOnglet();
-    await u.click(screen.getByRole('button', { name: 'Terminées 2' }));
-    const lignes = within(screen.getByRole('table')).getAllByRole('row').slice(1);
-    expect(lignes.map((l) => within(l).getAllByRole('button')[0]?.textContent))
-      .toEqual(['Lancement de marque', 'Charte éditoriale']);
-    expect(ligneDe('Charte éditoriale').textContent).toMatch(/× Perdue/);
-    await u.click(screen.getByRole('button', { name: 'En cours 3' }));
-    expect(within(screen.getByRole('table')).getAllByRole('row')).toHaveLength(4);
+    expect(ligneDe('Refonte du site').textContent).toMatch(/Se termine le 31 juillet/);
+    expect(ligneDe('Identité de marque').textContent).toMatch(/Se reconduit le 1ᵉʳ juillet/);
+    // Sept jours de préavis : la carte & menus, qui finit dans vingt, ne s'annonce pas encore.
+    expect(ligneDe('Carte & menus').textContent).toMatch(/En cours/);
+    expect(ligneDe('Catalogue produits').textContent).toMatch(/60 % de chances/);
+    await u.click(ligneDe('Refonte du site'));
+    expect(fiche('Refonte du site').textContent).toMatch(/Se termine le 31 juillet, dans 51 jours\. C’est le moment/);
+    expect(fiche('Refonte du site').textContent).toMatch(/15,5 sur 32 commandés/);
+  });
+
+  /* Le défaut qui a motivé la page : « Couvert, sans date de fin » et une barre
+     pleine jusqu'au bout, alors que le planning s'arrêtait fin juillet. */
+  it('dit quand le planning se vide avant la mission, et ouvre le rythme', async () => {
+    semer({ ...faitsVides(), missions: [mission({
+      id: 'a', fin: null, entites: [entite('a1', '', [plage('2026-06-01', '2026-07-31', { lun: 1, ven: 1 })])]
+    })] });
+    const u = await ouvrirLOnglet();
+    expect(ligneDe('Mission a').textContent).toMatch(/Rien au planning après le 31 juillet/);
+    await u.click(within(fiche('Mission a')).getByRole('button', { name: 'Prolonger le rythme' }));
+    expect(await screen.findByRole('dialog', { name: 'Modifier la mission' })).toBeTruthy();
   });
 
   it('dit « à facturer » d’une mission dont le volume est atteint', async () => {
     semer({ ...faitsVides(), missions: [mission({
-      id: 'c', joursCommandes: 2, tjm: euros(460),
-      entites: [{ id: 'c-co1', nom: '', couleur: '', adresse: '', contact: '', email: '', telephone: '',
-        rythmes: [{ du: dateISO('2026-06-01'), au: dateISO('2026-09-30'), parJour: { lun: 1 }, tjm: null }], ajustements: {} }]
+      id: 'c', joursCommandes: 2, tjm: euros(460), entites: [entite('c1', '', [plage('2026-06-01', '2026-09-30', { lun: 1 })])]
     })] });
     await ouvrirLOnglet();
-    expect(ligneDe('Mission c').textContent).toMatch(/◇\s*920\s€\s*à facturer/u);
+    expect(ligneDe('Mission c').textContent).toMatch(/920\s€ HT à facturer/u);
+    expect(within(fiche('Mission c')).getByRole('link', { name: 'Préparer la facture' })).toBeTruthy();
   });
 
-  /* Le geste de l'ancienne ligne : son nom ouvre la mission — modifier,
-     arrêter, retirer un client, la supprimer. */
-  it('ouvrent leur formulaire depuis leur nom', async () => {
+  it('clôt une mission finie, d’un geste', async () => {
+    semer({ ...faitsVides(), missions: [mission({
+      id: 'a', debut: dateISO('2026-01-05'), fin: dateISO('2026-05-29')
+    })] });
+    const u = await ouvrirLOnglet();
+    expect(ligneDe('Mission a').textContent).toMatch(/Finie le 29 mai, à clore/);
+    await u.click(within(fiche('Mission a')).getByRole('button', { name: 'Clore la mission' }));
+    expect(useFaits.getState().faits.missions[0]?.statut).toBe('terminee');
+  });
+
+  it('signe un prospect, dont la probabilité s’efface', async () => {
+    semer({ ...faitsVides(), missions: [mission({ id: 'p', statut: 'prospect', probabilite: 60 })] });
+    const u = await ouvrirLOnglet();
+    await u.click(within(fiche('Mission p')).getByRole('button', { name: /La mission est signée/ }));
+    expect(useFaits.getState().faits.missions[0]).toMatchObject({ statut: 'active', probabilite: null });
+  });
+});
+
+describe('les missions rangées', () => {
+  it('mettent en tête ce qui reste le plus à produire', async () => {
+    semer(demonstration());
+    await ouvrirLOnglet();
+    expect([...document.querySelectorAll('[data-mission] b')].map((b) => b.textContent))
+      .toEqual(['Refonte du site', 'Identité de marque', 'Carte & menus', 'Catalogue produits']);
+  });
+
+  it('replient les terminées et les perdues avec ce qu’elles ont facturé', async () => {
     semer(demonstration());
     const u = await ouvrirLOnglet();
-    await u.click(within(screen.getByRole('table')).getByRole('button', { name: 'Refonte du site' }));
+    const pli = screen.getByRole('button', { name: /^Terminées et perdues/ });
+    expect(pli.textContent).toMatch(/Terminées et perdues 2.*€HT facturés/u);
+    expect(pli.getAttribute('aria-expanded')).toBe('false');
+    await u.click(pli);
+    expect(ligneDe('Lancement de marque').textContent).toMatch(/Terminée, tout est encaissé/);
+    expect(ligneDe('Charte éditoriale').textContent).toMatch(/Perdue/);
+  });
+
+  it('ouvrent leur fiche, qui se retrouve à la même adresse', async () => {
+    semer(demonstration());
+    const u = await ouvrirLOnglet();
+    await u.click(ligneDe('Carte & menus'));
+    expect(fiche('Carte & menus')).toBeTruthy();
+    expect(window.location.hash).toMatch(/^#\/activite\/missions-/);
+    await u.click(within(fiche('Carte & menus')).getByRole('button', { name: 'Modifier' }));
     expect(await screen.findByRole('dialog', { name: 'Modifier la mission' })).toBeTruthy();
-    expect((await screen.findByLabelText('Description') as HTMLInputElement).value).toBe('Refonte du site');
+    expect((await screen.findByLabelText('Description') as HTMLInputElement).value).toBe('Carte & menus');
+  });
+});
+
+/** Une mission, deux clients finaux, chacun ses périodes : la question de Loïs du 23/12. */
+describe('plusieurs clients finaux dans une mission', () => {
+  const deux = () => mission({ id: 'a', fin: null, entites: [
+    entite('x', 'Studio Fictif', [plage('2026-06-01', '2026-07-31', { ven: 1 }, 540)]),
+    entite('y', 'Atelier Fictif', [plage('2026-06-01', '2026-06-30', { lun: 1, mar: 1 }), plage('2026-07-01', '2026-08-31', { lun: 1 })])
+  ] });
+
+  it('montre chacun, ses périodes, son tarif et ce qu’il reste chez lui', async () => {
+    semer({ ...faitsVides(), missions: [deux()] });
+    await ouvrirLOnglet();
+    const f = fiche('Mission a');
+    const chez = (nom: string) => within(f).getByRole('heading', { name: nom === '' ? /./ : new RegExp(nom) }).closest('section') as HTMLElement;
+    expect(chez('Studio Fictif').textContent).toMatch(/540\s€/u);
+    expect(chez('Atelier Fictif').textContent).toMatch(/juil/);
+    expect(f.textContent).toMatch(/Client facturé : Client Démo/);
+  });
+});
+
+/** Au téléphone : une liste courte, la fiche au toucher, les douze mois à part. */
+describe('au téléphone', () => {
+  beforeEach(() => {
+    vi.stubGlobal('matchMedia', (q: string) => ({
+      matches: /max-width/.test(q), media: q, addEventListener() {}, removeEventListener() {}
+    }));
+  });
+  afterEach(() => { vi.unstubAllGlobals(); });
+
+  it('ouvre la fiche à la place de la liste, et y revient', async () => {
+    semer(demonstration());
+    const u = await ouvrirLOnglet();
+    expect(screen.queryByRole('region', { name: /^Fiche de/ })).toBeNull();
+    expect(screen.queryByText('Prochaine fin de mission')).toBeNull();
+    await u.click(ligneDe('Refonte du site'));
+    expect(fiche('Refonte du site')).toBeTruthy();
+    expect(document.activeElement?.textContent).toBe('Refonte du site');
+    expect(document.querySelector('[data-mission]')).toBeNull();
+    await u.click(screen.getByRole('button', { name: /Toutes les missions/ }));
+    expect(document.activeElement).toBe(ligneDe('Refonte du site'));
+  });
+
+  it('bascule de la liste aux douze mois', async () => {
+    semer(demonstration());
+    const u = await ouvrirLOnglet();
+    expect(screen.queryByRole('img', { name: /^Carnet de/ })).toBeNull();
+    await u.click(screen.getByRole('button', { name: '12 mois' }));
+    expect(screen.getByRole('img', { name: /^Carnet de juin 2026/ })).toBeTruthy();
   });
 });
 

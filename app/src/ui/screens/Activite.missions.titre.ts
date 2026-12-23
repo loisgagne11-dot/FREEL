@@ -1,13 +1,9 @@
-import type { FinDeVisibilite } from '../../domain/calculs/carnetDeCommandes.echeance';
 import type { DateISO } from '../../domain/types';
 
 /**
- * Le titre de l'onglet Missions, et ce dont il a besoin pour dire une date.
- *
- * À part du reste de la mise en mots (`Activite.missions.lecture`) : l'écran
- * Activité affiche ce titre avant que l'onglet ne soit chargé, et n'a pas à
- * emporter les états, les phrases et les sous-titres de la liste pour une
- * ligne d'en-tête.
+ * De quoi dire une date, à part du reste de la mise en mots
+ * (`Activite.missions.lecture`) : plusieurs écrans n'ont besoin que de cela, et
+ * n'ont pas à emporter les états et les phrases d'une mission.
  */
 
 export const MOIS_LONGS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août',
@@ -34,23 +30,3 @@ export const annee = (d: string, aujourdhui: DateISO): string =>
 
 export const jourEtMoisLong = (d: DateISO, aujourdhui: DateISO): string =>
   `${jour(d)} ${MOIS_LONGS[rangDuMois(d)] ?? ''}${annee(d, aujourdhui)}`;
-
-/**
- * Le titre de l'onglet : jusqu'où ce qui est signé couvre l'avenir.
- *
- * Il répond à la question qu'on vient poser — « jusqu'à quand suis-je
- * tranquille ? » — avant les tuiles qui l'expliquent (« un chiffre par
- * écran »). Une mission signée sans fin ne se transforme pas en date.
- *
- * « Sans date de fin » et non plus « sans fin fixée » (lot 75, audit du
- * 19/12) : les mots de tous les jours. L'audit proposait « Mission en
- * cours, sans date de fin » : faux pour une mission signée qui n'a pas
- * encore commencé.
- */
-export function titreDuCarnet(v: FinDeVisibilite, aujourdhui: DateISO): string {
-  switch (v.type) {
-    case 'rien': return 'Rien de signé.';
-    case 'sans_fin': return 'Couvert, sans date de fin.';
-    case 'date': return `Couvert jusqu’au ${jourEtMoisLong(v.date, aujourdhui)}.`;
-  }
-}

@@ -423,101 +423,41 @@
 
 /* ---------- périodes de rythme ---------- */
 
-.rythmes { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 
-.periode { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 
-/* Un liseré à gauche plutôt qu'un cadre : les périodes sont déjà dans le cadre
-   du client opérationnel, et deux bordures imbriquées font une boîte dans une
-   boîte sans rien séparer de plus. */
-.periode + .periode {
-  border-left: 2px solid var(--line-2);
-  padding-left: 8px;
-  margin-left: 2px;
-}
 
-.periodeEntete { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
-.periodeDate {
-  flex: 1 1 130px;
-  min-width: 0;
-  min-height: 44px;
-  padding: 0 9px;
-  border-radius: var(--r-sm);
-  border: 1px solid var(--line-2);
-  background: var(--panel-2);
-  color: var(--text);
-  font-size: 13px;
-  font-family: inherit;
-}
 
-.periodeSepare { color: var(--muted-2); font-size: 13px; flex: 0 0 auto; }
 
-.periodeMois {
-  flex: 0 0 auto;
-  min-width: 56px;
-  font-size: 12px;
-  font-weight: 620;
-  color: var(--text);
-  text-transform: capitalize;
-  font-variant-numeric: tabular-nums;
-}
 
-.tjmPeriode {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  color: var(--muted);
-  min-width: 0;
-}
 
-.tjmPeriode input {
-  flex: 0 1 110px;
-  min-width: 0;
-  min-height: 40px;
-  padding: 0 9px;
-  border-radius: var(--r-sm);
-  border: 1px solid var(--line-2);
-  background: var(--panel-2);
-  color: var(--text);
-  font-size: 13px;
-  font-family: inherit;
-  font-variant-numeric: tabular-nums;
-}
-
-/* La semaine type déborde plutôt que de s'écraser : sept boutons de 44 px ne
-   tiennent pas dans 340 px, et un bouton rétréci n'est plus une cible. */
-.semaineType {
-  display: flex;
-  gap: 4px;
-  overflow-x: auto;
-  padding-bottom: 4px;
-  scrollbar-width: thin;
-}
+/* Sept colonnes : la rangée défilait, et « Dim » se coupait au bord du panneau.
+   À 320 px, un jour fait 32 px de large et 48 de haut. */
+.semaineType { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 
 .jourType {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 2px;
-  flex: 1 0 44px;
+  min-width: 0;
   min-height: 48px;
-  padding: 5px 4px;
-  border-radius: var(--r-sm);
-  border: 1px solid var(--line);
-  background: var(--panel-2);
+  padding: 5px 0;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: var(--tint-2);
   color: var(--muted);
-  font-size: 11px;
-  font-weight: 560;
+  font-size: 12px;
+  font-weight: 600;
   font-family: inherit;
   cursor: pointer;
 }
 
 .jourType:hover { border-color: var(--line-2); }
 
-.jourPlein { background: var(--green-soft); border-color: var(--green); color: var(--text); }
-.jourDemi { background: var(--amber-soft); border-color: var(--amber); color: var(--text); }
+.jourPlein { background: var(--green); color: var(--on-accent); }
+.jourDemi { background: var(--green-line); color: var(--text); }
 
 .quotiteJour { font-size: 13px; font-weight: 650; font-variant-numeric: tabular-nums; }
 
@@ -558,3 +498,7 @@
 
 .lignePrevisionMontant { font-size: 13px; font-weight: 560; color: var(--text); }
 
+
+/* Au téléphone, « + » seul : la bascule prend la place du mot, à côté du titre. */
+.actionRonde { width: 44px; height: 44px; border: 1px solid var(--line-2); border-radius: 50%; background: var(--card-a); color: var(--text); font: inherit; font-size: 21px; line-height: 1; cursor: pointer; }
+.actionRonde:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
