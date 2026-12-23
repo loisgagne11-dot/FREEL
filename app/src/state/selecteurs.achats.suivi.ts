@@ -18,6 +18,7 @@
 import { ecrituresRattachees } from '../domain/calculs/banque.regroupements';
 import { type MouvementBancaire, candidatsPour } from '../domain/calculs/banque';
 import { estATraiter } from '../domain/calculs/banque.etat';
+import { libelleLisible } from '../domain/calculs/banque.libelle';
 import { type Periode, dansLaPeriode } from '../domain/calculs/periode';
 import { rapprochementEffectif } from '../domain/calculs/depenses';
 import { compteDeDepense, comptesDesRapprochements } from '../domain/calculs/comptes';
@@ -69,7 +70,7 @@ export interface SuiviRapprochement {
 }
 
 /** Les formes juridiques et préfixes bancaires qui ne disent pas qui est payé. */
-const PREFIXES = /^(?:prlv|prelevement|prélèvement|vir|virement|sepa|cb|carte|paiement|pmt|achat)\b\.?\s*/i;
+const PREFIXES = /^(?:virement (?:de|à|vers)|prlv|prelevement|prélèvement|vir|virement|sepa|cb|carte|paiement|pmt|achat)\b\.?\s*/i;
 const SUFFIXES = /\s+(?:sarl|sas|sasu|eurl|sa|inc|ltd|llc|gmbh)\.?$/i;
 
 /**
@@ -80,10 +81,12 @@ const SUFFIXES = /\s+(?:sarl|sas|sasu|eurl|sa|inc|ltd|llc|gmbh)\.?$/i;
  * s'écrit jamais sans validation.
  */
 export function fournisseurDepuisLibelle(libelle: string): string {
-  let reste = libelle.trim();
+  let reste = libelleLisible(libelle);
   for (let i = 0; i < 4 && PREFIXES.test(reste); i += 1) reste = reste.replace(PREFIXES, '');
   reste = reste
     .replace(/\b\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\b/g, ' ')
+    // « CAFE DEMO 1234567 » : la référence du terminal de paiement change de boutique en boutique.
+    .replace(/\b\d{6,}\b|\*/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
   while (SUFFIXES.test(reste)) reste = reste.replace(SUFFIXES, '');

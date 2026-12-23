@@ -34,8 +34,8 @@ describe('« À trancher sur ton relevé », dans « À faire »', () => {
     const g = await screen.findByRole('group', { name: 'À trancher sur ton relevé' });
     expect(texte(g)).toMatch(/^◇ À trancher sur ton relevé 1/u);
     expect(within(g).getAllByRole('listitem').map(texte)).toEqual(['Assurance Demo Ton assurance RC Pro ? -42,00 €']);
-    // Le repas est rangé : il attend « Enregistrer », pas une réponse.
-    expect(texte(screen.getByRole('group', { name: 'Rangées, à enregistrer' }))).toMatch(/^◇ 1 ligne rangée, à enregistrer/u);
+    // Le repas est rangé : il attend d'être rapproché, pas une réponse.
+    expect(texte(screen.getByRole('group', { name: 'Reconnues, à rapprocher' }))).toMatch(/^◇ 1 ligne reconnue, à rapprocher/u);
     expect(within(g).getByRole('link', { name: /^Répondre/u }).getAttribute('href')).toBe('#/tresorerie/questions');
     // Une chose à faire, pas deux ; et « rien ne réclame ton attention » se tait.
     expect(onNombre).toHaveBeenLastCalledWith(1);
@@ -92,7 +92,7 @@ describe('« À trancher sur ton relevé », dans « À faire »', () => {
     expect(screen.getByText(/déjà prélevée \? une ligne du même montant est sur ton relevé/u)).toBeTruthy();
     // Sans ce débit, il reste des questions au relevé, et la CFE est bien à payer.
     rendre({ ...decembre, mouvementsBancaires: decembre.mouvementsBancaires.filter((m) => m.montant !== -cfe.montant) });
-    await screen.findByRole('group', { name: 'Rangées, à enregistrer' });
+    await screen.findByRole('group', { name: 'Reconnues, à rapprocher' });
     expect(screen.getByRole('link', { name: /^Payer/u })).toBeTruthy();
     expect(screen.queryByRole('link', { name: /^Vérifier/u })).toBeNull();
   });

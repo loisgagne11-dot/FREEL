@@ -1,4 +1,6 @@
-import { useSyncExternalStore } from 'react';
+import { useState, useSyncExternalStore } from 'react';
+import { type StockageLocal, lireSession } from '../infra/session';
+import { lireBase } from '../infra/synchro.appareil';
 import { type EtatSynchroAppareil, abonnerEtatSynchro, etatSynchro } from '../infra/synchro.etat';
 
 /**
@@ -11,6 +13,26 @@ import { type EtatSynchroAppareil, abonnerEtatSynchro, etatSynchro } from '../in
  */
 export function useEtatSynchro(): EtatSynchroAppareil {
   return useSyncExternalStore(abonnerEtatSynchro, etatSynchro, etatSynchro);
+}
+
+/**
+ * Les faits d'ici sont-ils ceux du compte ? Ce qui s'écrit sans qu'on le demande
+ * attend cette réponse. Le téléphone ouvert sur le relevé, avant d'avoir relu le
+ * compte, rapprochait ses lignes d'hier pendant que l'ordinateur avait les
+ * siennes : les deux avaient changé, et FREEL demandait lequel garder.
+ */
+export function useAccordeAuCompte(): boolean {
+  const { phase } = useEtatSynchro();
+  const [relie] = useState(() => {
+    try {
+      const local: StockageLocal = globalThis.localStorage;
+      const session = lireSession(local);
+      return session !== null && lireBase(local, session.utilisateurId) !== null;
+    } catch {
+      return false; // Stockage interdit : aucun compte ne se relie ici.
+    }
+  });
+  return phase === 'a-jour' || phase === 'envoi' || phase === 'demonstration' || (phase === 'inactif' && !relie);
 }
 
 /**

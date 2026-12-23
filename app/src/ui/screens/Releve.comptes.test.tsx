@@ -29,9 +29,9 @@ describe('importer un relevé sur un compte', () => {
   it('crée le compte nommé au moment de l’import et y range les opérations', async () => {
     render(<Releve />);
     const u = userEvent.setup();
-    await u.selectOptions(screen.getByLabelText('Compte du relevé'), 'Nouveau compte…');
+    await u.selectOptions(await screen.findByLabelText('Compte du relevé', undefined, { timeout: 5000 }), 'Nouveau compte…');
     await u.type(screen.getByLabelText('Nom du nouveau compte'), 'Compte pro démo');
-    await u.upload(screen.getByLabelText(/Fichier du relevé/i), fichier(CSV, 'releve.csv'));
+    await u.upload(await screen.findByLabelText(/Fichier du relevé/i, undefined, { timeout: 5000 }), fichier(CSV, 'releve.csv'));
     await screen.findByText(/2 opération\(s\) ajoutée\(s\)/);
     const faits = useFaits.getState().faits;
     expect(faits.comptes).toHaveLength(1);
@@ -42,9 +42,9 @@ describe('importer un relevé sur un compte', () => {
   it('un fichier refusé ne laisse pas de compte vide derrière lui', async () => {
     render(<Releve />);
     const u = userEvent.setup();
-    await u.selectOptions(screen.getByLabelText('Compte du relevé'), 'Nouveau compte…');
+    await u.selectOptions(await screen.findByLabelText('Compte du relevé', undefined, { timeout: 5000 }), 'Nouveau compte…');
     await u.type(screen.getByLabelText('Nom du nouveau compte'), 'Compte pro démo');
-    await u.upload(screen.getByLabelText(/Fichier du relevé/i), fichier('Colonne A;Colonne B\n1;2', 'x.csv'));
+    await u.upload(await screen.findByLabelText(/Fichier du relevé/i, undefined, { timeout: 5000 }), fichier('Colonne A;Colonne B\n1;2', 'x.csv'));
     await screen.findByText(/Aucune ligne de titres reconnue/);
     expect(useFaits.getState().faits.comptes).toEqual([]);
   });
@@ -53,9 +53,9 @@ describe('importer un relevé sur un compte', () => {
     semer({ comptes: [{ id: 'cpt-a', libelle: 'Compte pro démo' }] });
     render(<Releve />);
     const u = userEvent.setup();
-    await u.selectOptions(screen.getByLabelText('Compte du relevé'), 'Nouveau compte…');
+    await u.selectOptions(await screen.findByLabelText('Compte du relevé', undefined, { timeout: 5000 }), 'Nouveau compte…');
     await u.type(screen.getByLabelText('Nom du nouveau compte'), 'compte PRO démo');
-    await u.upload(screen.getByLabelText(/Fichier du relevé/i), fichier(CSV, 'releve.csv'));
+    await u.upload(await screen.findByLabelText(/Fichier du relevé/i, undefined, { timeout: 5000 }), fichier(CSV, 'releve.csv'));
     await screen.findByText('Un compte porte déjà ce nom.');
     expect(useFaits.getState().faits.mouvementsBancaires).toHaveLength(0);
   });
@@ -64,7 +64,7 @@ describe('importer un relevé sur un compte', () => {
     semer({ comptes: [{ id: 'cpt-a', libelle: 'Compte pro démo' }] });
     render(<Releve />);
     const u = userEvent.setup();
-    await u.upload(screen.getByLabelText(/Fichier du relevé/i), fichier(OFX, 'releve.ofx'));
+    await u.upload(await screen.findByLabelText(/Fichier du relevé/i, undefined, { timeout: 5000 }), fichier(OFX, 'releve.ofx'));
     await screen.findByText(/2 opération\(s\) ajoutée\(s\)/);
     expect(screen.getByText('Balise montant').nextSibling?.textContent).toBe('TRNAMT');
     // Un seul compte déclaré : il est préchoisi, et visible dans la liste.
@@ -79,7 +79,7 @@ describe('importer un relevé sur un compte', () => {
     semer({ comptes: [{ id: 'cpt-a', libelle: 'Compte pro démo' }], mouvementsBancaires: lignes as unknown as Faits['mouvementsBancaires'] });
     render(<Releve />);
     const u = userEvent.setup();
-    await u.upload(screen.getByLabelText(/Fichier du relevé/i), fichier(CSV, 'releve.csv'));
+    await u.upload(await screen.findByLabelText(/Fichier du relevé/i, undefined, { timeout: 5000 }), fichier(CSV, 'releve.csv'));
     await screen.findByText(/dont 2 rattachée\(s\) au compte « Compte pro démo »/);
     const faits = useFaits.getState().faits;
     expect(faits.mouvementsBancaires).toHaveLength(2);

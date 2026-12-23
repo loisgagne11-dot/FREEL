@@ -50,13 +50,14 @@ function questionDuGroupe({ nature, lignes, ecritures, exacte }: PropositionGrou
 
 /** Dans l'ordre où le Relevé tranche : les écritures du même montant passent avant ce que dit le libellé. */
 export function questionDe(ligne: LigneATrancher, groupe: PropositionGroupee | null = null): string {
-  const { mouvement, candidats, facture, factures, periodeUrssaf, demande, autreMontant, recurrente, partage } = ligne;
+  const { mouvement, candidats, facture, factures, periodeUrssaf, demande, autreMontant, recurrente, partage, tvaAbsente } = ligne;
   const debite = auCentime(Math.abs(mouvement.montant));
   const premier = candidats[0];
   if (groupe !== null) return questionDuGroupe(groupe);
   if (premier !== undefined) return candidats.length === 1 ? `${nomDuCandidat(premier)} ?` : 'Laquelle ?';
   if (facture !== null) return `${facture.libelle}, encaissée ?`;
   if (factures.length > 1) return 'Quelle facture ?';
+  if (tvaAbsente !== null) return `Facture ${tvaAbsente.numero || tvaAbsente.libelle}, payée avec sa TVA ?`;
   if (autreMontant !== null) {
     return autreMontant.montantConnu && Math.abs(autreMontant.montant + mouvement.montant) >= 0.005
       ? `${autreMontant.libelle}, ${debite} au lieu de ${auCentime(autreMontant.montant)} ?` : `${autreMontant.libelle}, ${debite} ?`;
@@ -78,7 +79,7 @@ export function questionDe(ligne: LigneATrancher, groupe: PropositionGroupee | n
   }
 }
 
-/** Ce que le relevé demande, et ce qu'il a déjà rangé en attendant « Enregistrer ». */
+/** Ce que le relevé demande, et ce qu'il a déjà rangé en attendant d'être rapproché. */
 export interface VueDesQuestions {
   /** Deux virements pour trois prélèvements ne posent qu'une question. */
   readonly nombre: number;

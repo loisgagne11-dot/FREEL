@@ -109,8 +109,10 @@ export function apercuAncrage(
  * ON S'ABSTIENT (`null`) plutôt que de montrer un « 0 € » qui n'a rien contrôlé :
  *   - sans relevé, rien n'est comparé ;
  *   - sans date de solde, les faits ne sont pas dérivés : rien à opposer ;
- *   - si une ligne est datée d'avant ou du jour de la date du solde, elle serait
- *     ajoutée à un montant qui la contient peut-être déjà.
+ *
+ * Une ligne datée d'avant ou du jour de la date du solde ne se compare pas : ce
+ * montant la contient peut-être déjà. Les suivantes, si — deux petites lignes
+ * d'avant l'ouverture taisaient l'écart de toutes les autres (23/12).
  *
  * Limite connue : un fait daté d'avant la première ligne dont la ligne tombe dedans (un
  * paiement daté de la veille de son débit) crée un écart de bord. Il se lit comme les autres.
@@ -139,10 +141,10 @@ function parLAutreCompte(faits: Faits, lignes: readonly MouvementBancaire[], du:
 }
 
 export function ecartAvecLaBanque(faits: Faits): EcartBanque | null {
-  const lignes = faits.mouvementsBancaires.filter((m) => !m.ignoree);
   const ancre = faits.soldeInitialAu;
-  if (lignes.length === 0 || ancre === null) return null;
-  if (lignes.some((m) => m.date <= ancre)) return null;
+  if (ancre === null) return null;
+  const lignes = faits.mouvementsBancaires.filter((m) => !m.ignoree && m.date > ancre);
+  if (lignes.length === 0) return null;
   const du = lignes.reduce<DateISO>((d, m) => (m.date < d ? m.date : d), lignes[0]!.date);
   const au = lignes.reduce<DateISO>((d, m) => (m.date > d ? m.date : d), lignes[0]!.date);
   const recettes = recettesEncaissees(faits);

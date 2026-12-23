@@ -1,0 +1,19 @@
+/* La même carte que « À vérifier » : ce qui attend une réponse se ressemble. Aucune couleur en dur. */
+.bloc { padding: 14px 16px 8px; border: 1px solid var(--line-2); border-radius: 18px; background: var(--card-a); }
+.bloc h3 { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0; font-size: 17px; font-weight: 700; color: var(--text); }
+.bloc h3 span { font-size: 15.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bloc p { margin: 4px 0 8px; font-size: 13.5px; line-height: 1.45; color: var(--muted); }
+.bloc ul { list-style: none; margin: 0; padding: 0; }
+.bloc li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: start; padding: 11px 0; border-top: 1px solid var(--line); }
+.quoi { min-width: 0; overflow-wrap: anywhere; }
+.quoi b { display: block; font-size: 14.5px; font-weight: 600; line-height: 1.3; color: var(--text); }
+.quoi small { font-size: 13px; line-height: 1.35; color: var(--muted); }
+.montant { font-size: 14.5px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--text); }
+.gestes { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
+.geste { min-height: 44px; padding: 8px 11px; border: 1px solid var(--muted-2); border-radius: 999px; background: none; color: var(--text); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+a.geste { display: inline-flex; align-items: center; text-decoration: none; }
+.geste:hover { background: var(--tint-2); }
+.geste:focus-visible, .suite a:focus-visible, button.suite:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.suite a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text); font-size: 14px; }
+button.suite { min-height: 44px; padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+select.geste { width: 68px; padding-inline: 9px 0; }

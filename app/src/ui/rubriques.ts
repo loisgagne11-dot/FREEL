@@ -1,3 +1,5 @@
+import type { CategorieDepense } from '../domain/calculs/depenses.categories';
+import { fournisseurDepuisLibelle } from '../state/selecteurs.achats.suivi';
 import type { RubriqueDuMois } from '../state/selecteurs.releveDuMois';
 
 /** Les rubriques du relevé, en mots et en couleurs (décision 64) : les mêmes dans le mois et dans « Changer de rubrique ». */
@@ -13,3 +15,13 @@ export const TEINTE_RUBRIQUE: Readonly<Record<RubriqueNommee, string>> = {
   rentree: 'var(--green)', remuneration: 'var(--green-lite)', urssaf: 'var(--c-urssaf)', impot: 'var(--c-impot)', tva: 'var(--c-tva)', cfe: 'var(--c-cfe)',
   revient: 'var(--c-revient)', ponctuelle: 'var(--c-depense)', autre_compte: 'var(--slate)', banque: 'var(--muted-2)', hors: 'var(--muted-2)', a_verifier: 'var(--amber)'
 };
+
+/** Les achats les plus courants d'un indépendant : proposés sur la question même (propriétaire, 23/12). */
+export const EN_UN_CLIC: readonly CategorieDepense[] = ['Repas', 'Matériel', 'Logiciels'];
+
+/** Ce que la réponse a fait, et ce que FREEL en retient. */
+export function noteeEn(libelle: string, categorie: CategorieDepense | null): string {
+  const chez = fournisseurDepuisLibelle(libelle);
+  return `${categorie === null ? 'Notée dans tes achats' : `Notée en « ${categorie} »`}.`
+    + `${categorie === null || chez === '' ? '' : ` Le prochain achat chez ${chez} s’y rangera seul.`} Sa facture s’ajoute quand tu l’as.`;
+}

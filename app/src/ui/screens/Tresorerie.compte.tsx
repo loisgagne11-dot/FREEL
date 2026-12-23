@@ -82,7 +82,7 @@ function InfoDuCompte({ releve }: { readonly releve: boolean }) {
     <>
       <Phrase><b>L’anneau</b>&nbsp;: à qui est l’argent de ton compte aujourd’hui. « À toi » est ton bénéfice net pas encore versé, trésorerie de sécurité comprise. Le reste est provisionné&nbsp;: tu le dois déjà, ou tu le devras sur ce que tu as encaissé.</Phrase>
       <Phrase>Chaque part s’ouvre&nbsp;: tu y vois de quoi elle est faite, ce que tu as déjà payé compris.</Phrase>
-      {releve && <Phrase><b>Rapprochement</b>&nbsp;: FREEL range chaque ligne du relevé dans sa rubrique, avec la facture, la dépense ou l’échéance qu’elle règle. Tu enregistres d’un geste. Quand il n’est pas sûr, il te pose la question.</Phrase>}
+      {releve && <Phrase><b>Rapprochement</b>&nbsp;: FREEL range chaque ligne du relevé dans sa rubrique, avec la facture, la dépense ou l’échéance qu’elle règle. Ce qui est sûr se rapproche seul, à l’import. Quand il n’est pas sûr, il te pose la question.</Phrase>}
       <Phrase>Une ligne pas encore classée n’est pas retirée du solde.</Phrase>
     </>
   );

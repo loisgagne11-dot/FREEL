@@ -3,19 +3,20 @@ import { AVANCE_ECHEANCE_JOURS, FENETRE_JOURS } from '../domain/calculs/banque';
 import { estATraiter } from '../domain/calculs/banque.etat';
 import { categorieDevinee, demandePour } from '../domain/calculs/banque.question';
 import { cleDeLibelle, regleDe } from '../domain/calculs/banque.regles';
-import { regroupementDe } from '../domain/calculs/banque.regroupements';
+import { ecrituresRattachees, regroupementDe } from '../domain/calculs/banque.regroupements';
+import { partImpotTient } from '../domain/calculs/banque.virement';
 import { type CategorieDepense, REPAS } from '../domain/calculs/depenses.categories';
 import { type DepenseRecurrente, type Rythme, estUneDesSiennes, recurrenteDuDebit, rythmeVu } from '../domain/calculs/depenses.prevues';
 import type { Depense } from '../domain/calculs/depenses';
-import type { NatureDette } from '../domain/calculs/provisions';
+import { type NatureDette, exerciceDe } from '../domain/calculs/provisions';
 import { joursEntre } from '../domain/dates';
-import type { DateISO } from '../domain/types';
+import { type DateISO, euros } from '../domain/types';
 import type { Faits } from './schema';
 import { dateDuJour } from './selecteurs';
 import { fournisseurDepuisLibelle } from './selecteurs.achats.suivi';
 import { facturesAEncaisser } from './selecteurs.aEncaisser';
 import { echeancesAttendues } from './selecteurs.attendus';
-import { type PartageDuVirement, partageDuVirement } from './selecteurs.classement';
+import { type PartageDuVirement, lecteurDeTvaAbsente, partageDuVirement } from './selecteurs.classement';
 import { type PropositionGroupee, dettesDuLibelle, propositionsGroupees, versLAutreCompte } from './selecteurs.regroupements';
 import { ecrituresRapprochables, recuDe } from './selecteurs.rapprochement';
 
@@ -43,6 +44,8 @@ export type Doute =
   | 'echeance_en_face'
   | 'autre_compte'
   | 'montant_inhabituel'
+  /** Ta facture n'a pas de TVA, et le client en a payé : 20 % de plus que son montant. */
+  | 'tva_absente'
   /** Un virement vers ton compte personnel du montant habituel, plus un acompte d'impôt. */
   | 'part_impot'
   | 'rythme'
@@ -71,11 +74,17 @@ export interface Rangement {
 export const RUBRIQUE_DE: Readonly<Record<NatureDette, Rubrique>> = { urssaf: 'urssaf', cfp: 'urssaf', impot: 'impot', tva: 'tva', cfe: 'cfe' };
 
 const FRAIS = /\b(?:frais|cotisation carte|commissions?|agios|tenue de compte)\b/;
+/** « VIR SEPA … », « Outgoing transfer for … » : un virement émis, dit en français ou en anglais. */
+const VIREMENT = /^(?:vir|virement|outgoing (?:sepa )?transfer)\b/;
 const CARTE = /^(?:cb|carte|achat|paiement)\b/;
 /** Des mots qui ne désignent aucun client en particulier. */
 const MOTS_DE_SOCIETE = /^(?:sarl|eurl|sasu|societe|agence|groupe|conseil|france)$/;
 /** Un achat, un encaissement ou un paiement noté se retrouve au relevé des semaines après sa date. */
 const FENETRE_NOTEE = 45;
+/** L'Urssaf et la DGFiP prélèvent à l'euro : 411,60 € notés passent en 412 € au relevé, cotisation par cotisation. */
+const ARRONDI_PUBLIC = 2;
+/** Une estimation cède devant le montant prélevé, tant que c'est encore elle : 1 100 € pour 1 112 €, pas 1 100 € pour 1 600 €. */
+const ECART_D_ESTIMATION = 0.2;
 
 const mots = (t: string): string => ` ${cleDeLibelle(t) ?? ''} `;
 const memeMontant = (a: number, b: number): boolean => Math.abs(Math.abs(a) - Math.abs(b)) < 0.005;
@@ -116,6 +125,35 @@ function apprisDuReleve(faits: Faits): ReadonlyMap<string, Appris> {
     else appris.delete(sens);
   }
   return appris;
+}
+
+/**
+ * L'impôt noté payé, que le relevé n'a pas vu partir : il l'a été depuis le
+ * compte personnel, avec l'argent d'un virement — le dernier d'avant qui le
+ * couvre. Compté en plus du virement, le même acompte sortait deux fois du
+ * solde. Un acompte par virement : une part ne porte qu'une année de revenus.
+ */
+function impotsVires(faits: Faits, attente: readonly MouvementBancaire[], versMoi: (m: MouvementBancaire) => boolean): ReadonlyMap<string, PartageDuVirement> {
+  const parts = new Map<string, PartageDuVirement>();
+  const dates = faits.mouvementsBancaires.map((m) => m.date).sort();
+  const [du, au] = [dates[0], dates.at(-1)];
+  if (du === undefined || au === undefined) return parts;
+  const reglees = ecrituresRattachees(faits);
+  const virements = attente.filter(versMoi).sort((a, b) => b.date.localeCompare(a.date));
+  const payes = faits.echeances.flatMap((e) => {
+    const montant = e.montantPaye ?? e.montant;
+    const le = e.payeeLe;
+    return e.nature !== 'impot' || le === null || le < du || le > au || reglees.has(e.id) || !(montant > 0)
+      // Une ligne de ce montant attend, elle : c'est ce compte-ci qui a payé.
+      || attente.some((m) => m.montant < 0 && Math.abs(m.montant + montant) <= ARRONDI_PUBLIC && Math.abs(joursEntre(m.date, le)) <= FENETRE_JOURS)
+      ? [] : [{ le, montant, exercice: exerciceDe(e) }];
+  }).sort((a, b) => a.le.localeCompare(b.le));
+  for (const p of payes) {
+    const m = virements.find((x) => !parts.has(x.id) && x.date <= p.le && joursEntre(x.date, p.le) <= FENETRE_NOTEE
+      && partImpotTient(x, { montant: p.montant, exercice: p.exercice }));
+    if (m !== undefined) parts.set(m.id, { pourToi: euros(Math.round((-m.montant - p.montant) * 100) / 100), impot: euros(p.montant), exercice: p.exercice, le: p.le });
+  }
+  return parts;
 }
 
 /**
@@ -164,9 +202,27 @@ export function rangements(faits: Faits, maintenant: Date = new Date()): readonl
   const moi = [faits.entreprise.prenom, faits.entreprise.nom].filter((x) => x.trim().length >= 3);
   const prises = new Set<string>();
   const libre = (e: { readonly id: string }): boolean => !prises.has(e.id);
-  const pres = (e: EcritureRapprochable, m: MouvementBancaire, jours: number): boolean => e.date !== null && Math.abs(joursEntre(e.date, m.date)) <= jours;
+  const ecartDe = (e: EcritureRapprochable, m: MouvementBancaire): number => (e.date === null ? Infinity : Math.abs(joursEntre(e.date, m.date)));
+  const pres = (e: EcritureRapprochable, m: MouvementBancaire, jours: number): boolean => ecartDe(e, m) <= jours;
+  /** Un paiement déjà noté va à SA ligne : la plus proche de sa date, pas la première venue de ce montant. */
+  const saLigne = (e: EcritureRapprochable, m: MouvementBancaire): boolean =>
+    !attente.some((x) => x.id !== m.id && Math.abs(x.montant - m.montant) < 0.005 && ecartDe(e, x) < ecartDe(e, m));
+  /**
+   * Ce qui est déjà noté payé passe devant ce qui reste dû. Un virement noté
+   * le jour même sur la facture de mars allait à celle d'avril, du même montant
+   * et toujours due : « Marquer payée » aurait encaissé une facture impayée.
+   */
+  const dejaNote = (e: EcritureRapprochable): boolean => e.aPayer !== true;
   const payable = (e: Due, m: MouvementBancaire): boolean => e.date !== null && joursEntre(m.date, e.date) <= AVANCE_ECHEANCE_JOURS
     && (e.aPayer === true || pres(e, m, FENETRE_NOTEE));
+
+  const versMoi = (m: MouvementBancaire): boolean => {
+    const cle = cleDeLibelle(m.libelle) ?? '';
+    return m.montant < 0 && (demandePour(m, parCle.get(cle) ?? [m], categories, faits.regroupements).question === 'perso'
+      || (VIREMENT.test(cle) && moi.length > 0 && moi.every((n) => mots(m.libelle).includes(mots(n).trimEnd() + ' ')) && !versLAutreCompte(faits, m)));
+  };
+  const tvaAbsenteDe = lecteurDeTvaAbsente(faits);
+  const vires = impotsVires(faits, attente, versMoi);
 
   const ranger = (m: MouvementBancaire): Rangement => {
     const r = (rubrique: Rubrique | null, nom: string, plus: Partial<Rangement> = {}): Rangement => {
@@ -187,13 +243,16 @@ export function rangements(faits: Faits, maintenant: Date = new Date()): readonl
 
     /* 1. L'argent qui rentre, et l'avoir qu'on rembourse : la première facture due de ce montant. */
     const memes = rentrees.filter((e) => libre(e) && Math.abs(e.montant - m.montant) < 0.005
-      && (e.aPayer === true ? (e.date ?? '') <= m.date : pres(e, m, FENETRE_NOTEE)));
+      && (dejaNote(e) ? pres(e, m, FENETRE_NOTEE) && saLigne(e, m) : (e.date ?? '') <= m.date))
+      .sort((a, b) => Number(dejaNote(b)) - Number(dejaNote(a)) || (dejaNote(a) ? ecartDe(a, m) - ecartDe(b, m) : 0));
     if (memes.length > 0) {
       const clientDe = (e: EcritureRapprochable): string => recetteDe.get(e.id)?.clientNom ?? '';
       const siennes = memes.filter((e) => nomme(m.libelle, clientDe(e)));
       const premiere = siennes[0] ?? memes[0];
       if (premiere !== undefined) {
-        return r('rentree', premiere.libelle, { ecritures: [premiere], doute: siennes.length === 0 && new Set(memes.map(clientDe)).size > 1 ? 'deux_clients' : null });
+        /* Noté encaissé le même jour, ou presque : la date tranche autant que le nom. */
+        const datee = dejaNote(premiere) && pres(premiere, m, FENETRE_JOURS);
+        return r('rentree', premiere.libelle, { ecritures: [premiere], doute: !datee && siennes.length === 0 && new Set(memes.map(clientDe)).size > 1 ? 'deux_clients' : null });
       }
     }
     const notee = notees.find((e) => libre(e) && e.horsBanque !== true && Math.abs((e.nature === 'depense' ? -e.montant : e.montant) - m.montant) < 0.005
@@ -207,7 +266,7 @@ export function rangements(faits: Faits, maintenant: Date = new Date()): readonl
         return r('rentree', g.ecritures.map((e) => e.libelle).join(', '), { ecritures: g.ecritures, groupe: g, doute: nommees ? null : 'plusieurs_factures' });
       }
       if (connu !== undefined && connu.rubrique !== 'ponctuelle') return r(connu.rubrique, nomDuLibelle(m.libelle));
-      return r(null, nomDuLibelle(m.libelle), { doute: 'sans_facture' });
+      return r(null, nomDuLibelle(m.libelle), { doute: tvaAbsenteDe(m) === null ? 'sans_facture' : 'tva_absente' });
     }
 
     /* 2. Un prélèvement public : le libellé nomme l'impôt, la première échéance due le règle. */
@@ -218,6 +277,12 @@ export function rangements(faits: Faits, maintenant: Date = new Date()): readonl
         return r(RUBRIQUE_DE[d[0] ?? 'impot'], g.ecritures.map((e) => e.libelle).join(', '), { ecritures: g.ecritures, groupe: g });
       }
       const siennes = dues.filter((e) => libre(e) && dettes.has(e.dette) && payable(e, m));
+      /* Déjà notée payée ces jours-ci, à l'arrondi près : dix prélèvements de
+         l'Urssaf se redemandaient pour quelques centimes, et l'un d'eux réglait
+         la période suivante, pas encore déclarée. */
+      const payee = siennes.filter((x) => dejaNote(x) && pres(x, m, FENETRE_JOURS) && Math.abs(x.montant + m.montant) <= ARRONDI_PUBLIC)
+        .sort((a, b) => Math.abs(a.montant + m.montant) - Math.abs(b.montant + m.montant) || ecartDe(a, m) - ecartDe(b, m))[0];
+      if (payee !== undefined) return r(RUBRIQUE_DE[payee.dette], payee.libelle, { ecritures: [payee] });
       const exactes = siennes.filter((e) => memeMontant(e.montant, m.montant));
       const precis = dettes.size <= 2;
       const e = exactes[0] ?? (precis ? siennes.find((x) => x.aPayer === true) : undefined);
@@ -226,7 +291,7 @@ export function rangements(faits: Faits, maintenant: Date = new Date()): readonl
       if (new Set(exactes.map((x) => x.dette)).size > 1) return r(null, nomDuLibelle(m.libelle), { doute: 'quelle_dette' });
       /* Une estimation cède devant le montant prélevé ; un montant saisi depuis un
          avis, non : au-delà de l'arrondi, l'écart se demande. */
-      const tient = exactes.length > 0 || e.estimee === true || Math.abs(e.montant + m.montant) <= Math.max(2, e.montant * 0.02);
+      const tient = exactes.length > 0 || (e.estimee === true && Math.abs(e.montant + m.montant) <= e.montant * ECART_D_ESTIMATION) || Math.abs(e.montant + m.montant) <= Math.max(2, e.montant * 0.02);
       return r(RUBRIQUE_DE[e.dette], e.libelle, { ecritures: [e], doute: tient ? null : 'montant' });
     }
 
@@ -258,10 +323,14 @@ export function rangements(faits: Faits, maintenant: Date = new Date()): readonl
     const enFace = CARTE.test(cle) ? undefined : dues.find((e) => libre(e) && memeMontant(e.montant, m.montant) && e.montant > 0 && e.estimee !== true
       && payable(e, m) && (e.aPayer === true || pres(e, m, FENETRE_JOURS)));
 
+    /* Déjà notée payée, au centime et ces jours-ci : deux signes, comme à l'import. */
+    if (enFace !== undefined && dejaNote(enFace)) return r(RUBRIQUE_DE[enFace.dette], enFace.libelle, { ecritures: [enFace] });
+
     /* 6. Ce qu'on se verse. */
     const demande = demandePour(m, parCle.get(cle) ?? [m], categories, faits.regroupements);
-    const versMoi = /^(?:vir|virement)\b/.test(cle) && moi.length > 0 && moi.every((n) => mots(m.libelle).includes(mots(n).trimEnd() + ' '));
-    if (demande.question === 'perso' || versMoi) {
+    if (versMoi(m)) {
+      const vire = vires.get(m.id);
+      if (vire !== undefined && enFace === undefined) return r('remuneration', 'Versé à toi', { partage: vire });
       const partage = partageDuVirement(m, faits, attendues);
       return r('remuneration', 'Versé à toi', { partage, doute: enFace !== undefined ? 'echeance_en_face' : partage !== null ? 'part_impot' : null });
     }

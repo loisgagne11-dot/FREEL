@@ -1,4 +1,4 @@
-import { estRattachee } from '../domain/calculs/banque.regroupements';
+import { ecrituresRattachees, estRattachee } from '../domain/calculs/banque.regroupements';
 import { joursEntre } from '../domain/dates';
 import {
   AVANCE_ECHEANCE_JOURS, type EcritureRapprochable, FENETRE_JOURS, type MouvementBancaire, candidatsPour
@@ -12,8 +12,9 @@ import { exercicesPossibles, partsDuVirement } from '../domain/calculs/banque.vi
 import { type ReconnueAuReleve, recurrenteDuDebit } from '../domain/calculs/depenses.prevues';
 import { type EcheanceAttendue, echeancesAttendues } from './selecteurs.attendus';
 import { dettesDuLibelle, echeanceAutreMontant } from './selecteurs.regroupements';
-import type { Faits } from './schema';
-import { dateDuJour } from './selecteurs';
+import { TAUX_TVA_NORMAL } from '../domain/bareme/tva';
+import type { Faits, Recette } from './schema';
+import { dateDuJour, tvaDueNonPortee } from './selecteurs';
 import { facturesAEncaisser } from './selecteurs.aEncaisser';
 import { montantDeclaration, periodesARegler } from './selecteurs.obligations';
 import { ecrituresRapprochables, recuDe } from './selecteurs.rapprochement';
@@ -40,6 +41,8 @@ export interface LigneATrancher {
   readonly recurrente: ReconnueAuReleve | null;
   /** L'échéance qu'un prélèvement public règle à un autre montant, ou que FREEL calculait seulement. */
   readonly autreMontant: EcheanceAttendue | null;
+  /** La facture enregistrée sans TVA dont le client a viré le TTC. */
+  readonly tvaAbsente: Recette | null;
   /** « 3 000 € pour toi, 150 € pour l'impôt ? » : ce que tu te verses d'habitude, et une échéance d'impôt. */
   readonly partage: PartageDuVirement | null;
 }
@@ -124,6 +127,19 @@ export function periodeAuMontant(faits: Faits, date: DateISO, montant: number): 
 /** L'arrondi de l'Urssaf, cotisation par cotisation, ne tombe pas toujours au centime du nôtre. */
 const ECART_DE_CALCUL = 2;
 
+/**
+ * La facture que ce virement règle avec 20 % de plus que son montant, quand elle
+ * doit la TVA et ne la porte pas. 1 200 € reçus pour 1 000 € notés : le relevé
+ * prouve la TVA que l'ancienne version avait perdue, et FREEL demandait « D'où
+ * vient cet argent ? ».
+ */
+export function lecteurDeTvaAbsente(faits: Faits): (m: MouvementBancaire) => Recette | null {
+  const rattachees = ecrituresRattachees(faits);
+  const sansTva = faits.recettes.filter((r) => !rattachees.has(r.id) && r.tvaCollectee == null).filter(tvaDueNonPortee(faits));
+  return (m) => (m.montant <= 0 ? null : sansTva.find((r) => Math.abs(r.montant * (1 + TAUX_TVA_NORMAL.taux) - m.montant) < 0.02
+    && (r.encaisseeLe !== null ? Math.abs(joursEntre(r.encaisseeLe, m.date)) <= FENETRE_ACHAT_EN_ATTENTE : (r.emiseLe ?? '') <= m.date)) ?? null);
+}
+
 /** Prépare les lectures communes une fois : un relevé compte des centaines de lignes. */
 export function lecteurDeLignes(
   faits: Faits, maintenant: Date = new Date(),
@@ -136,6 +152,7 @@ export function lecteurDeLignes(
   // Le calcul des obligations ne se fait que si une ligne le demande.
   let lues: readonly EcheanceAttendue[] | null = null;
   const attenduesDe = (): readonly EcheanceAttendue[] => (lues ??= echeancesAttendues(faits, maintenant).filter((e) => !prises.has(e.id)));
+  const tvaAbsenteDe = lecteurDeTvaAbsente(faits);
   const enAttente = ecritures.filter((e) => e.nature === 'depense' && !e.dejaRapprochee);
   return (mouvement) => {
     const proches = candidatsPour(mouvement, ecritures);
@@ -156,6 +173,7 @@ export function lecteurDeLignes(
       autreMontant: autreMontant !== null && autreMontant.dette === 'urssaf' && autreMontant.estimee ? null : autreMontant,
       partage: debit && demande.question === 'perso' ? partageDuVirement(mouvement, faits, attenduesDe()) : null,
       facture: siennes.length === 1 ? siennes[0] ?? null : null,
+      tvaAbsente: candidats.length === 0 && siennes.length === 0 ? tvaAbsenteDe(mouvement) : null,
       periodeUrssaf: demande.question === 'urssaf' && candidats.length === 0
         ? periodeUrssafDuDebit(faits, mouvement.date, -mouvement.montant) : null
     };

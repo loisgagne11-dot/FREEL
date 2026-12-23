@@ -1,4 +1,5 @@
 import type { DateISO, Euros, Ratio } from '../types';
+import { sansIdentifiant, sansRepetition } from './banque.libelle';
 import { LIBELLE_COMPTE_MAX } from './comptes';
 import { type CategorieDepense, estCategorieDepense } from './depenses.categories';
 
@@ -67,9 +68,10 @@ const CLES = new Map<string, string | null>();
 const CLES_RETENUES = 5000;
 
 function calculerCle(libelle: string): string | null {
-  const mots = libelle.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+  /* Le même assureur, une fois écrit deux fois et une fois une seule, faisait deux abonnements. */
+  const mots = sansRepetition(sansIdentifiant(libelle).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
     .split(/[^\p{L}\p{N}&]+/u)
-    .filter((mot) => mot !== '' && !/\p{N}/u.test(mot));
+    .filter((mot) => mot !== '' && !/\p{N}/u.test(mot)));
   if (!mots.some((mot) => mot.length >= 3 && !SANS_NOM.has(mot))) return null;
   return mots.join(' ').slice(0, CLE_MAX).trim();
 }

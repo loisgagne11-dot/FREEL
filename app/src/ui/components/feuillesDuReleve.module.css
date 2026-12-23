@@ -7,6 +7,13 @@
 .refus { margin: 10px 0 0; font-size: 13.5px; line-height: 1.45; color: var(--red); }
 
 /* ── « C'est quoi ? » : des réponses en mots simples ─────────────────────── */
+/* Une dépense a douze catégories : en pastilles, elles tiennent sans défiler. */
+.famille { margin: 20px 0 8px; font-size: 14px; font-weight: 700; color: var(--text); }
+.pastilles { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.pastilles button { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 15px; border: 1px solid var(--muted-2); border-radius: 999px; background: var(--card-a); color: var(--text); font: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer; }
+.pastilles button::before { content: ''; width: 10px; height: 10px; border-radius: 4px; background: var(--teinte); }
+.pastilles button:hover { border-color: var(--green); background: var(--tint-2); }
+.pastilles button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 .choix { list-style: none; margin: 0; padding: 0; }
 .choix li { border-top: 1px solid var(--line); }
 .choix li:first-child { border-top: 0; }

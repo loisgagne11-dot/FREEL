@@ -81,7 +81,10 @@ function uneSeule(faits: Faits, m: MouvementBancaire, e: EcritureRapprochable | 
     : versement ? 'Versé à toi' : m.ignoree ? 'Rien à voir avec ton activité' : m.montant < 0 ? 'Frais ou remboursement' : 'Remboursement ou apport';
   const detail = versement ? m.impot == null ? null : <>dont <PartImpotDite part={m.impot} /></>
     : m.rapprocheAvec !== null ? null : m.ignoree ? 'ne compte nulle part' : 'compte dans ton solde';
-  const signes = !classeeSeule(m) ? null : `rangée seule : ${e?.nature === 'echeance' ? 'montant et date de l’échéance'
+  const signes = !classeeSeule(m) ? null
+    // Le même fait, que FREEL ait reconnu l'achat ou que l'utilisateur ait touché « Matériel » : « rapprochée seule » mentait une fois sur deux.
+    : depense !== undefined && depense.recurrenteId == null && m.classement !== 'seule_notee' && regleDe(m, faits.reglesClassement) === null ? 'noté dans tes achats'
+    : `rapprochée seule : ${e?.nature === 'echeance' ? 'montant et date de l’échéance'
     : e?.nature === 'recette' ? 'montant TTC et date exacts'
       : m.classement === 'seule_notee' ? 'montant et date de l’achat que tu avais noté'
         : depense?.recurrenteId != null ? 'dépense qui revient'

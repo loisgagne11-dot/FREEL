@@ -324,9 +324,23 @@ a.action, a.oui { display: inline-flex; align-items: center; text-decoration: no
 .verifier h3 { display: flex; align-items: center; justify-content: space-between; margin: 0; padding-bottom: 8px; font-size: 17px; font-weight: 700; color: var(--text); }
 .verifier h3 span { font-variant-numeric: tabular-nums; }
 .enCarte { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'quoi montant' 'gestes gestes' 'suite suite'; align-items: start; padding: 12px 0; }
-.enCarte .chevron { right: -12px; }
+.enCarte .ligneMontant { position: relative; }
+.enCarte .chevron { right: -13px; }
+.mouvement.enCarte:hover { background: none; }
+.enCarte .deplier:hover { text-decoration: underline; text-underline-offset: 3px; }
+.faite { color: var(--green); }
 .enCarte .gestes { margin-top: 6px; }
-.enCarte .lien { border-color: transparent; padding: 0 8px; color: var(--muted); }
+/* La réponse probable se voit du premier coup d'œil : pleine, les autres au trait. */
+.enCarte .oui { background: var(--green); color: var(--on-accent); }
+.enCarte .aussi { border-color: var(--muted-2); font-weight: 600; }
+.seules .aussi { border-color: var(--muted-2); background: var(--card-a); font-weight: 600; }
+.enCarte .lien { border-color: transparent; padding: 0 8px; color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.categorie { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.categorie select { min-height: 44px; max-width: 190px; padding: 0 12px; border: 1px solid var(--muted-2); border-radius: 999px; background: var(--card-a); color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
+.categorie select:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.seules { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin: 6px 0 12px; padding: 12px 16px; border-radius: 16px; background: var(--green-deep); color: var(--text); }
+.seules p { flex: 1 1 260px; margin: 0; font-size: 13.5px; line-height: 1.45; }
+.seules b { display: block; font-size: 15.5px; }
 /* Repéré sur le montant : sur la ligne entière, un bouton dessous le faisait descendre. */
 .dansRubrique .mouvement .ligneMontant { position: relative; }
 .dansRubrique .chevron { right: -12px; }

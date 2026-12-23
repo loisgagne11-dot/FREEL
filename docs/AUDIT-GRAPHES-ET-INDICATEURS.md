@@ -2047,6 +2047,19 @@ revenu retenu et la mensualité.
 | CA et bénéfice net de chaque mois | Bénéfice seul, sur deux ans | Les deux, du réalisé au prévisionnel, avec une moyenne par année et l'unité dans le cadre | `moisDesExercices` |
 | Prêt, mensualité, endettement, capacité d'emprunt | Capital et budget | Du prix à l'endettement | `calculs/financement` |
 
+## Lot 113 — Le relevé se rapproche seul (23/12)
+
+| Nombre lu | Avant | Après | Source |
+|---|---|---|---|
+| Lignes rapprochées automatiquement | « N lignes rangées, à enregistrer » | Leur nombre, une fois écrites, à l'import et à l'ouverture | `rapprocherLesSures` |
+| Lignes à confirmer | Toutes les lignes rangées | Les seules factures encore dues que le relevé montre payées | `vueDesQuestions().rangees` |
+| Écart avec la banque | Absent dès qu'une ligne précédait le solde de départ | Toujours lu ; ses causes sont nommées : questions, dépenses absentes du relevé | `ecartAvecLaBanque`, `saisiesAbsentes` |
+| Solde | Comptait les mouvements d'avant le solde de départ | Ne les compte plus : ils y sont déjà | `soldeDerive` |
+| Échéance réglée | Au montant noté | Au montant débité, quand il n'en diffère que de l'arrondi à l'euro | `rapprocherLesSures` |
+| Impôt provisionné | Gardait un acompte payé depuis le compte personnel | Le déduit du virement qui l'a financé | `echeancesDuComptePro` |
+| Achats sans catégorie | Absent | Leur nombre, et le total TTC par commerçant | `achatsAClasser` |
+| Pas sur ton relevé | Absent | Le total TTC, puis chaque groupe avec son nombre et sa date | `saisiesAbsentes` |
+
 ## Lot 112 — Le relevé rangé par rubrique (23/12)
 
 | Nombre lu | Avant | Après | Source |

@@ -1329,6 +1329,19 @@ Comparées nombre par nombre aux deux pages d'avant, avant d'être codées.
 | Repère de mensualité de la Synthèse (≈ 1 382 €) | ❌ retiré exprès | Il contredisait celui de la Version banque ; un seul reste, sur le revenu imposable |
 | Phrase de résumé en tête de la feuille | ❌ retirée exprès | « trop de texte » (22/12) : les chiffres clés la remplacent |
 
+## 23/12 — Lot 113 : le relevé se rapproche seul
+
+| Fonction | État | Où |
+|---|---|---|
+| Écrire les lignes sûres | ✅ remplacé | Seul, à l'import et à l'ouverture ; « Annuler » reprend tout. « Tout rapprocher » reste quand on a repris, ou hors ligne |
+| Marquer payée une facture trouvée au relevé | ✅ | Inchangé : un clic, au relevé ou au Pilote |
+| Classer une dépense en repas, matériel, logiciel | ✅ rétabli | En un clic sous la question ; les autres catégories sous « Autre » |
+| Changer la catégorie d'un achat rapproché | 🆕 | Sur sa ligne |
+| « Annuler » d'une ligne | ✅ renommé | « Changer de rubrique » : la question revient |
+| Classer d'un coup les achats d'un commerçant | 🆕 | « Achats sans catégorie » |
+| Retirer des dépenses que la banque n'a jamais montrées | 🆕 | « Pas sur ton relevé », après confirmation |
+| Ajouter la TVA d'une facture notée sans | 🆕 | La question, quand le virement reçu vaut 20 % de plus |
+
 ## 23/12 — Lot 112 : le relevé rangé par rubrique
 
 Comparé fonction par fonction avec l'écran du lot 111 avant de le remplacer.

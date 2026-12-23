@@ -318,9 +318,10 @@ describe('du relevé à tes provisions', () => {
     return { carte, cfe: part(/^CFE/), aToi: part(/^À toi \d/)?.match(/[\d ]+€/)?.[0], solde: texte(carte).match(/Sur ton compte.*?([\d ]+€)/u)?.[1] };
   };
 
-  it('une ligne sûre se rapproche à l’import : le solde baisse, la CFE s’éteint, « à toi » ne bouge pas', async () => {
+  it('une ligne sûre se rapproche à l’import : le solde baisse, la CFE s’éteint, elle ne prend rien à « à toi »', async () => {
     pose(false);
     const avant = await lu();
+    const attente = -vueDesQuestions(useFaits.getState().faits).rangees.filter((x) => x.ecritures.every((e) => e.aPayer === true)).reduce((t, x) => t + x.mouvement.montant, 0);
     expect(avant.cfe).toMatch(/214 €/);
     expect(nombre(avant.aToi)).toBeGreaterThan(0);
     await userEvent.click(screen.getByRole('button', { name: 'Importer un relevé' }));
@@ -328,11 +329,14 @@ describe('du relevé à tes provisions', () => {
       new File(['Date;Libellé;Montant\n15/12/2026;PRLV DGFIP CFE DEMO;-214,00'], 'releve.csv', { type: 'text/csv' }));
     await waitFor(async () => expect((await lu()).cfe).toBeNull(), LONG);
     const apres = await lu();
-    expect(nombre(avant.solde) - nombre(apres.solde)).toBe(214);
-    expect(apres.aToi).toBe(avant.aToi);
+    /* L'import rapproche aussi ce qui attendait déjà : les achats sortent du
+       solde et de « à toi », la CFE de sa seule provision. */
+    expect(attente).toBeGreaterThan(0);
+    expect(Math.abs(nombre(avant.solde) - nombre(apres.solde) - 214 - attente)).toBeLessThan(1);
+    expect(Math.abs(nombre(avant.aToi) - nombre(apres.aToi) - attente)).toBeLessThanOrEqual(1);
   });
 
-  it('une ligne rangée attend « Enregistrer », et ne touche à rien avant', async () => {
+  it('une ligne reconnue attend « Tout rapprocher », et ne touche à rien avant', async () => {
     pose(true);
     const avant = await lu();
     expect(avant.cfe).toMatch(/214 €/);
@@ -341,7 +345,7 @@ describe('du relevé à tes provisions', () => {
     // Une échéance déjà notée payée est déjà sortie du solde : la relier ne la sort pas deux fois.
     const rangees = -vueDesQuestions(faits).rangees.filter((x) => x.ecritures.every((e) => e.aPayer === true)).reduce((t, x) => t + x.mouvement.montant, 0);
     expect(rangees).toBeGreaterThan(214);
-    await userEvent.click(within(avant.carte).getByRole('button', { name: 'Enregistrer' }));
+    await userEvent.click(within(avant.carte).getByRole('button', { name: 'Tout rapprocher' }));
     await waitFor(async () => expect((await lu()).cfe).toBeNull(), LONG);
     const apres = await lu();
     expect(Math.abs(nombre(avant.solde) - nombre(apres.solde) - rangees)).toBeLessThan(1);

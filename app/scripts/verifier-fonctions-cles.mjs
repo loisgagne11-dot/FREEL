@@ -220,6 +220,10 @@ try {
   if (await toucher(enTete, 'ouvrir l’import')) {
     await champFichier.waitFor({ timeout: 5000 }).catch(() => {});
     constate(await enVue(champFichier), 'il ouvre le choix du fichier');
+    /* L'ouvrir a rapproché ce qui était sûr. « Annuler » rend tout : l'ordinateur
+       part des mêmes lignes, et le téléphone rouvert ne recommence pas. */
+    constate(/rapprochées automatiquement/.test(await telephone.locator('[role="dialog"]').innerText()), 'le relevé dit ce qu’il a rapproché seul');
+    await toucher(telephone.locator('[role="dialog"]').getByRole('button', { name: 'Annuler', exact: true }), 'reprendre ce qui s’est rapproché seul');
     await telephone.keyboard.press('Escape');
   }
   if (await toucher(telephone.getByRole('tab', { name: /^C’est rapproché/ }), 'déplier ce qui est rapproché')
@@ -231,6 +235,12 @@ try {
     constate(await enVue(champFichier), 'depuis le bas de la liste, le choix du fichier vient à l’écran');
   }
 
+  constate((await faitsDe(telephone)).mouvementsBancaires.every((m, i) => m.rapprocheAvec === JEU.mouvementsBancaires[i].rapprocheAvec), 'le relevé rouvert ne recommence pas ce qu’on a repris');
+  // Une demi-heure plus tard : à la seconde de sa dernière lecture, un appareil ne redemande rien au compte.
+  await telephone.waitForTimeout(4000);
+  await bureau.clock.setFixedTime(new Date('2026-12-15T09:30:00Z'));
+  await ouvrir(bureau, base, 'tresorerie');
+
   console.log('\n🏦 L’export du compte bancaire');
   const avant = await compteLu(bureau, base);
   // Vu AVANT de payer : une alerte qu'on ne saurait plus reconnaître « disparaîtrait » toujours.
@@ -239,6 +249,8 @@ try {
   const signaleAvant = alerteT3.test(await lire(bureau));
   await ouvrir(bureau, base, 'pilote');
   constate(signaleAvant && alerteT3.test(await lire(bureau)), 'le T3 en retard est signalé, au Pilote et à Obligations');
+  /* Lu AVANT d'ouvrir le relevé : l'ouvrir rapproche déjà les lignes sûres. */
+  const avantDOuvrir = await faitsDe(bureau);
   await ouvrir(bureau, base, 'tresorerie/releve');
   const nAvant = (await faitsDe(bureau)).mouvementsBancaires.length;
   const volet = bureau.locator('[role="dialog"]').first();
@@ -248,32 +260,32 @@ try {
   const nApres = (await faitsDe(bureau)).mouvementsBancaires.length;
   constate(nApres === nAvant + 3, 'les lignes nouvelles entrent, celle déjà connue ne double pas', `${nApres - nAvant} ajoutée(s) sur 4`);
 
-  console.log('\n🗂️  Les lignes rangées, et ce qui reste à dire');
+  console.log('\n🗂️  Les lignes rapprochées seules, et ce qui reste à dire');
   const texteDuVolet = (await volet.innerText()).replace(/\s+/g, ' ');
   constate(/Facture 2026-014 : payée d’après ce relevé/.test(texteDuVolet), 'l’import dit la facture que ce relevé montre payée');
-  constate((await faitsDe(bureau)).recettes.find((r) => r.numero === '2026-014')?.encaisseeLe === null, 'rien n’est écrit tant qu’on n’a pas enregistré');
+  constate((await faitsDe(bureau)).recettes.find((r) => r.numero === '2026-014')?.encaisseeLe === null, 'mais ne l’encaisse pas : elle entrerait au livre des recettes sans ton clic');
+  // Sa remarque du 23/12 : « ya pas de rapprochement automatique ». Le reste s'écrit donc à l'import.
+  constate(/rapprochée\(s\) seule\(s\)/.test(texteDuVolet), 'l’import dit combien de lignes se sont rapprochées seules');
   // Le geste demandé le 23/12 : la facture, d'un clic, au Pilote, et elle seule.
   await ouvrir(bureau, base, 'pilote');
   await toucher(bureau.getByRole('button', { name: 'Marquer payée, Facture 2026-014' }), 'marquer la facture payée depuis le Pilote');
   const auPilote = await faitsDe(bureau);
-  constate(auPilote.recettes.find((r) => r.numero === '2026-014')?.encaisseeLe === '2026-12-14' && auPilote.echeances.every((e) => e.nature !== 'cfe' || e.payeeLe !== '2026-12-15'),
+  constate(auPilote.recettes.find((r) => r.numero === '2026-014')?.encaisseeLe === '2026-12-14'
+    && auPilote.recettes.filter((r) => r.encaisseeLe !== null).length === avantDOuvrir.recettes.filter((r) => r.encaisseeLe !== null).length + 1,
     'le Pilote n’écrit que cette facture');
-  await ouvrir(bureau, base, 'tresorerie/questions');
-  const enAttente = async () => (await faitsDe(bureau)).mouvementsBancaires.filter((m) => m.rapprocheAvec === null && m.sansContrepartie === null && !m.ignoree);
-  const avantDEnregistrer = await enAttente();
-  await toucher(volet.getByRole('button', { name: 'Enregistrer', exact: true }), 'enregistrer d’un coup ce que FREEL a rangé');
-  const encore = new Set((await enAttente()).map((m) => m.id));
-  const f = await faitsDe(bureau);
+  const attend = (m) => m.rapprocheAvec === null && m.sansContrepartie === null && !m.ignoree;
+  const encore = new Set(auPilote.mouvementsBancaires.filter(attend).map((m) => m.id));
+  const f = auPilote;
   constate(f.periodesDeclarees.some((p) => p.periode === '2026-09') && f.echeances.some((e) => e.nature === 'urssaf' && e.periode === '2026-T3' && e.payeeLe === '2026-12-14'),
     'le T3 est déclaré et payé, à la date du débit');
   constate(f.recettes.find((r) => r.numero === '2026-014')?.encaisseeLe === '2026-12-14', 'la facture est encaissée, à la date du virement');
   constate(f.echeances.some((e) => e.nature === 'cfe' && e.payeeLe === '2026-12-15'), 'la CFE est payée');
 
   const apres = await compteLu(bureau, base);
-  /* Les lignes du jeu qui attendaient partent avec « Enregistrer » : un achat noté
+  /* Les lignes du jeu qui attendaient se rapprochent à l'ouverture : un achat noté
      sort du solde ; une échéance déjà notée payée en était déjà sortie. */
-  const payeesAvant = new Set(auPilote.echeances.filter((e) => e.payeeLe !== null).map((e) => e.id));
-  const autres = avantDEnregistrer.filter((m) => !encore.has(m.id) && !/URSSAF|COMPTE PERSONNEL|CFE/.test(m.libelle)
+  const payeesAvant = new Set(avantDOuvrir.echeances.filter((e) => e.payeeLe !== null).map((e) => e.id));
+  const autres = avantDOuvrir.mouvementsBancaires.filter(attend).filter((m) => !encore.has(m.id) && !/URSSAF|COMPTE PERSONNEL|CFE/.test(m.libelle)
     && !payeesAvant.has(f.mouvementsBancaires.find((x) => x.id === m.id)?.rapprocheAvec)).reduce((t, m) => t + m.montant, 0);
   const bouge = -4597.56 + 2160 - 1000 - 214 + autres;
   constate(proche(apres.solde, avant.solde + bouge), 'le solde bouge des seules lignes nouvelles', `${avant.solde} → ${apres.solde} €`);

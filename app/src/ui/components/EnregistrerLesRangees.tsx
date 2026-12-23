@@ -1,6 +1,7 @@
 import { enregistrerLesRangees } from '../../state/ecritures.rangement';
 import type { Rangement } from '../../state/selecteurs.rangement';
 import { moisDe, type Mois } from '../../domain/types';
+import { enumerer } from '../questionsDuReleve';
 import { moisSeul } from '../screens/Tresorerie.lecture';
 import s from './EnregistrerLesRangees.module.css';
 
@@ -8,13 +9,13 @@ const pluriel = (n: number, un: string, plusieurs = `${un}s`): string => `${n} $
 
 const de = (m: Mois): string => (/^[ao]/u.test(moisSeul(m)) ? `d’${moisSeul(m)}` : `de ${moisSeul(m)}`);
 
-/** « 9 lignes enregistrées : 2 factures encaissées, 3 échéances payées. » — et ce qui a été refusé, avec son motif. */
+/** « 9 lignes rapprochées : 2 factures encaissées, 3 échéances payées. » — et ce qui a été refusé, avec son motif. */
 export function bilanDe({ lignes, factures, echeances, refus }: ReturnType<typeof enregistrerLesRangees>): string {
   const effets = [
     ...(factures > 0 ? [pluriel(factures, 'facture encaissée', 'factures encaissées')] : []),
     ...(echeances > 0 ? [pluriel(echeances, 'échéance payée', 'échéances payées')] : [])
   ];
-  const fait = lignes === 0 ? '' : `${pluriel(lignes, 'ligne enregistrée', 'lignes enregistrées')}${effets.length === 0 ? '' : ` : ${effets.join(', ')}`}. `;
+  const fait = lignes === 0 ? '' : `${pluriel(lignes, 'ligne rapprochée', 'lignes rapprochées')}${effets.length === 0 ? '' : ` : ${effets.join(', ')}`}. `;
   return `${fait}${[...new Set(refus)].join(' ')}`.trim();
 }
 
@@ -36,11 +37,13 @@ export function EnregistrerLesRangees({ rangees, onFait }: { readonly rangees: r
     ...(factures > 0 ? [factures > 1 ? `${factures} factures deviennent payées` : 'Une facture devient payée'] : []),
     ...(echeances > 0 ? [echeances > 1 ? `${echeances} échéances deviennent réglées` : 'une échéance devient réglée'] : [])
   ].join(', ').replace(/^./u, (c) => c.toUpperCase());
+  /* Tout le reste s'est rapproché seul : il ne reste que des factures, et le geste dit ce qu'il fait. */
+  const queDesFactures = rangees.every((x) => x.ecritures.some((e) => e.nature === 'recette' && e.aPayer === true));
   return (
-    <div className={s.bloc} role="group" aria-label="Lignes rangées, à enregistrer">
-      <b>{pluriel(n, 'ligne rangée', 'lignes rangées')}{etendue}</b>
-      <small>{effets === '' ? '' : `${effets}. `}Une ligne se corrige encore après.</small>
-      <button type="button" onClick={() => onFait(bilanDe(enregistrerLesRangees(new Set(rangees.map((x) => x.mouvement.id)))))}>Enregistrer</button>
+    <div className={s.bloc} role="group" aria-label="Lignes reconnues, à rapprocher">
+      <b>{queDesFactures ? `${pluriel(factures, 'facture payée', 'factures payées')} d’après ton relevé` : `${pluriel(n, 'ligne reconnue', 'lignes reconnues')}${etendue}`}</b>
+      <small>{queDesFactures ? `${enumerer(rangees.map((x) => x.nom))}. À confirmer : une facture encaissée entre au livre des recettes.` : `${effets === '' ? '' : `${effets}. `}Une ligne se corrige encore après.`}</small>
+      <button type="button" onClick={() => onFait(bilanDe(enregistrerLesRangees(new Set(rangees.map((x) => x.mouvement.id)))))}>{queDesFactures ? `Marquer payée${factures > 1 ? 's' : ''}` : 'Tout rapprocher'}</button>
     </div>
   );
 }

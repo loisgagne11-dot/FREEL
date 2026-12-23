@@ -1,5 +1,8 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { useFaits } from '../../state/store';
+import { ecrireFaits, useFaits } from '../../state/store';
+import { rapprocherLesSures } from '../../state/ecritures.rangement';
+import { achatsAClasser } from '../../state/selecteurs.aClasser';
+import { type SaisiesAbsentes, saisiesAbsentes } from '../../state/selecteurs.absentes';
 import {
   type FiltreCompte, SANS_COMPTE, TOUS_LES_COMPTES, aDesLignesSansCompte, filtreEffectif
 } from '../../state/selecteurs.achats.compte';
@@ -23,11 +26,11 @@ import { Montant } from '../components/Montant';
 import { Sheet } from '../components/Sheet';
 import { dateCourte, eurExact } from '../format';
 import { lignesReglees } from '../lignesReglees';
-import { somme, vueDesQuestions } from '../questionsDuReleve';
+import { enumerer, somme, vueDesQuestions } from '../questionsDuReleve';
+import { useAccordeAuCompte } from '../synchro.affichage';
 import { leJour } from './Pilote.pieces';
 import { AjouterUnAttendu, Attendus, FenetreRecurrente } from './Releve.attendus';
 import { ComptesDuReleve } from './Releve.comptes';
-import { ImportDuReleve } from './Releve.import';
 import { LigneTranchee } from './Releve.lignes';
 import { type GestesDuMois, MoisDuReleve } from './Releve.mois';
 import { LigneQuiAttend } from './Releve.question';
@@ -36,7 +39,13 @@ import { moisEtAnnee } from './Tresorerie.lecture';
 import styles from './Releve.module.css';
 
 const MouvementsDuCompte = composantALaDemande(() => import('../components/MouvementsDuCompte').then((m) => m.MouvementsDuCompte), false);
+const ImportDuReleve = composantALaDemande(() => import('./Releve.import').then((m) => m.ImportDuReleve), false);
+const AbsentesDuReleve = composantALaDemande(() => import('../components/AbsentesDuReleve').then((m) => m.AbsentesDuReleve), false);
+const AchatsAClasser = composantALaDemande(() => import('../components/AchatsAClasser').then((m) => m.AchatsAClasser), false);
 const RIEN = (): void => undefined;
+
+/** Les lignes qu'un « Annuler » a rendues : fermer puis rouvrir le relevé les rapprochait de nouveau. */
+let reprises: Faits['mouvementsBancaires'] | null = null;
 
 /**
  * « Ton relevé » : tout ce qui touche au relevé bancaire, en une seule fenêtre.
@@ -45,7 +54,7 @@ const RIEN = (): void => undefined;
  * ligne vue dans l'une se corrigeait dans une autre.
  *
  * ─────────────────────────────────────────────────────────────────────────
- * TOUT SE RANGE, « ENREGISTRER » L'ÉCRIT, LE DOUTE SE DEMANDE (décision 64)
+ * CE QUI EST SÛR SE RAPPROCHE SEUL, LE DOUTE SE DEMANDE (décision 65)
  * ─────────────────────────────────────────────────────────────────────────
  *
  * L'ancienne application appariait automatiquement les opérations et écrivait
@@ -53,11 +62,10 @@ const RIEN = (): void => undefined;
  * invisible, et « chaque opération est rapprochée » ne renvoyait à aucun fait
  * vérifiable.
  *
- * Ici, une ligne ne se classe seule que sur deux signes à la fois : le montant
- * au centime, et la date de l'échéance ou une règle posée (décision 41, voir
- * `banque.sure`). Les autres se rangent dans une rubrique, se lisent en regard de
- * ce qui était prévu, et attendent un seul « Enregistrer ». Ce que rien ne
- * tranche se demande.
+ * Ici, chaque ligne rapprochée se lit dans sa rubrique et se défait. Elles
+ * attendaient toutes un « Enregistrer » (décision 64) : « ya pas de rapprochement
+ * automatique qui se font » (propriétaire, 23/12). Ne se confirme plus que ce qui
+ * ne s'efface pas — une facture encaissée — et ne se demande que le doute.
  */
 export function Releve({ entree = 'import', onFermer = RIEN }: { readonly entree?: Entree; readonly onFermer?: () => void }) {
   const faits = useFaits((e) => e.faits);
@@ -108,10 +116,27 @@ export function Releve({ entree = 'import', onFermer = RIEN }: { readonly entree
   /* Une ligne à laquelle on vient de répondre reste à sa place : partie dans sa
      rubrique, il faudrait l'y chercher pour reprendre un clic malheureux. */
   const [repondues, setRepondues] = useState<ReadonlySet<string>>(new Set());
+  const [derniere, setDerniere] = useState<ReadonlySet<string>>(new Set());
   const [retenu, setRetenu] = useState<string | null>(null);
+  /* Ce qui est sûr se rapproche à l'ouverture, puis après chaque réponse qui en
+     éclaire d'autres. Le geste se reprend en entier tant que rien n'a bougé
+     depuis ; repris, il ne se refait pas, même le relevé rouvert. */
+  const [seules, setSeules] = useState<{ readonly nombre: number; readonly avant: Faits; readonly apres: Faits } | null>(null);
+  const seul = useRef(true);
+  const rapprocher = (): number => {
+    if (!seul.current) return 0;
+    const avant = useFaits.getState().faits;
+    const n = rapprocherLesSures();
+    if (n > 0) setSeules({ nombre: n, avant, apres: useFaits.getState().faits });
+    return n;
+  };
+  const accorde = useAccordeAuCompte();
+  useEffect(() => { if (accorde && useFaits.getState().faits.mouvementsBancaires !== reprises) rapprocher(); }, [accorde]);
   const repondre = (ids: readonly string[], suite: string | null = null): void => {
     setRepondues((s) => new Set([...s, ...ids]));
+    setDerniere(new Set(ids));
     setRetenu(suite);
+    rapprocher();
   };
   const reglees = useMemo(() => lignesReglees(faits, etat.mouvements.filter((x) => !estATraiter(x)), toutes), [faits, etat, toutes]);
   /* Une ligne classée qui a le montant d'une échéance compte peut-être deux
@@ -126,6 +151,7 @@ export function Releve({ entree = 'import', onFermer = RIEN }: { readonly entree
   const [recurrente, setRecurrente] = useState<DepenseRecurrente | null>(null);
   const verifier = useRef<HTMLHeadingElement>(null);
   const annonce = useRef<HTMLParagraphElement>(null);
+  const dire = (x: string): void => { setRetenu(x); annonce.current?.focus(); };
   const gestes: GestesDuMois = {
     faits, couvert, compteDe, enFace: etat.echeancesEnFace,
     ranges: new Map(ranges.map((x) => [x.mouvement.id, x])), reglees: new Map(reglees.map((r) => [r.cle, r])),
@@ -133,13 +159,15 @@ export function Releve({ entree = 'import', onFermer = RIEN }: { readonly entree
     onVerifier: () => { verifier.current?.scrollIntoView?.({ block: 'start' }); verifier.current?.focus(); }
   };
   const lignes = useMemo(() => etat.mouvements.length + faits.mouvementsDuCompte.length, [etat, faits]);
-  const aDroite = questions.length > 0 || enTete.length > 0 || rangees.length > 0;
+  const absentes = useMemo(() => saisiesAbsentes(faits), [faits]);
+  const aClasser = useMemo(() => achatsAClasser(faits), [faits]);
+  const aDroite = absentes.length > 0 || aClasser.length > 0 || questions.length > 0 || enTete.length > 0 || rangees.length > 0;
   return (
     <Sheet ouvert titre="Ton relevé" variante="atelier" onFermer={onFermer} action={(
       <button type="button" className={styles.importer} aria-expanded={importe} onClick={demanderLImport}>Importer</button>
     )}>
       <div className={styles.fenetre}>
-        <div ref={place}>{importe && <ImportDuReleve />}</div>
+        <div ref={place}>{importe && <Suspense fallback={null}><ImportDuReleve /></Suspense>}</div>
 
         <div className={styles.filtre}>
           <p>
@@ -147,10 +175,11 @@ export function Releve({ entree = 'import', onFermer = RIEN }: { readonly entree
             <Info libelle="Ce que FREEL range, et ce qu’il demande">
               FREEL range chaque ligne dans sa rubrique, d’après ce qu’il
               attend&nbsp;: la première facture due d’abord, tes échéances dans
-              l’ordre, tes dépenses qui reviennent, tes virements à toi. Rien
-              n’est écrit avant «&nbsp;Enregistrer&nbsp;», sauf ce qui porte
-              deux signes à la fois — le montant au centime, et la date ou un
-              nom déjà reconnu. Quand il hésite, il te demande.
+              l’ordre, tes dépenses qui reviennent, tes virements à toi. Ce qui
+              est sûr se rapproche seul, à l’import et à l’ouverture d’ici. Deux
+              exceptions&nbsp;: une facture qui devient payée se confirme, parce
+              qu’elle entre au livre des recettes ; et quand il hésite, il te
+              demande.
               {' '}« Prévu »&nbsp;: tes factures TTC, tes échéances, tes
               dépenses qui reviennent, ton revenu souhaité et la moyenne de tes
               autres dépenses. « Frais de banque »&nbsp;: la ligne compte dans
@@ -171,7 +200,13 @@ export function Releve({ entree = 'import', onFermer = RIEN }: { readonly entree
           </div>
         </div>
 
-        <Ecart faits={faits} questions={vue.nombre} rangees={vue.rangees.length} />
+        {seules !== null && (
+          <div role="status" className={styles.seules}>
+            <p><b>{seules.nombre > 1 ? `${seules.nombre} lignes rapprochées` : 'Une ligne rapprochée'} automatiquement</b> Ton solde et tes échéances en tiennent compte. Chaque ligne se corrige dans sa rubrique.</p>
+            {faits === seules.apres && <button type="button" className={styles.aussi} onClick={() => { seul.current = false; reprises = seules.avant.mouvementsBancaires; ecrireFaits(seules.avant); setSeules(null); }}>Annuler</button>}
+          </div>
+        )}
+        <Ecart faits={faits} questions={vue.nombre} rangees={vue.rangees.length} absentes={absentes} />
         {total === 0 && faits.mouvementsBancaires.length === 0 && (
           <p className={styles.vide}>
             Tant qu’il n’y en a pas, ton solde part du solde initial saisi et de ce que tu notes&nbsp;: il
@@ -199,7 +234,7 @@ export function Releve({ entree = 'import', onFermer = RIEN }: { readonly entree
                         poids: poids(r.lignes), date: r.date,
                         rendu: (
                           <LigneTranchee key={r.cle} enCarte ligne={r} echeance={r.lignes.map((x) => etat.echeancesEnFace.get(x.id)).find((e) => e !== undefined) ?? null}
-                            compte={compteDe(r.lignes[0])} prendreLeFocus={r.lignes.some((x) => repondues.has(x.id))}
+                            compte={compteDe(r.lignes[0])} prendreLeFocus={r.lignes.some((x) => derniere.has(x.id))}
                             onRepondu={() => repondre(r.lignes.map((x) => x.id))} onRefus={setRetenu} />
                         )
                       }))
@@ -208,7 +243,9 @@ export function Releve({ entree = 'import', onFermer = RIEN }: { readonly entree
                 </section>
               )}
               {/* Le bouton disparaît avec ce qu'il a enregistré : le focus va au bilan. */}
-              <EnregistrerLesRangees rangees={rangees} onFait={(bilan) => { setRetenu(bilan); annonce.current?.focus(); }} />
+              <EnregistrerLesRangees rangees={rangees} onFait={dire} />
+              {aClasser.length > 0 && <Suspense fallback={null}><AchatsAClasser groupes={aClasser} onFait={dire} /></Suspense>}
+              {absentes.length > 0 && <Suspense fallback={null}><AbsentesDuReleve absentes={absentes} onFait={dire} /></Suspense>}
             </div>
           )}
           <div className={styles.aGauche}>
@@ -265,12 +302,20 @@ function ChoixMois({ mois, choix, onMois }: { readonly mois: Mois; readonly choi
  * au relevé en fait un autre, et « réponds, et les deux tombent d'accord »
  * mentirait.
  */
-function Ecart({ faits, questions: nombre, rangees }: { readonly faits: Faits; readonly questions: number; readonly rangees: number }) {
+function Ecart({ faits, questions: nombre, rangees, absentes }: { readonly faits: Faits; readonly questions: number; readonly rangees: number; readonly absentes: readonly SaisiesAbsentes[] }) {
   const e = useMemo(() => ecartAvecLaBanque(faits), [faits]);
   if (e === null) return null;
   const attente = faits.mouvementsBancaires.filter(estATraiter);
   const questions = attente.reduce((s, m) => s + m.montant, 0);
   const explique = attente.length > 0 && Math.abs(questions - e.ecart) < 0.005;
+  /* Plusieurs causes à la fois : leurs sommes se compensent — un virement reçu
+     contre un prélèvement —, et « dont 7 000 € » sous 1 200 € d'écart ne se lit pas. */
+  const manquent = absentes.reduce((s, x) => s + x.ids.length, 0);
+  const causes = [
+    ...(rangees > 0 ? [`${rangees} ligne${rangees > 1 ? 's' : ''} à confirmer`] : []),
+    ...(nombre > 0 ? [nombre > 1 ? `tes ${nombre} questions` : 'ta question'] : []),
+    ...(manquent > 0 ? [`${manquent} dépense${manquent > 1 ? 's' : ''} que ton relevé ne montre pas`] : [])
+  ];
   const detail = (
     <Info libelle="D’où vient cet écart">
       Du {dateCourte(e.du)} au {dateCourte(e.au)}, ta banque a bougé de <Montant>{eurExact(e.banque)}</Montant>,
@@ -286,9 +331,9 @@ function Ecart({ faits, questions: nombre, rangees }: { readonly faits: Faits; r
           <>
             <p><b><Montant>{eurExact(Math.abs(e.ecart))}</Montant> d’écart avec ta banque</b>{detail}</p>
             <p>{explique
-              ? nombre === 0 ? 'Ce sont les lignes rangées ci-dessous. Enregistre-les, et les deux tombent d’accord.'
-                : `${rangees > 0 ? 'Ce sont tes lignes en attente. Enregistre, réponds' : nombre === 1 ? 'C’est ta question. Réponds' : `Ce sont tes ${nombre} questions. Réponds`}, et les deux tombent d’accord.`
-              : 'Un mouvement à traiter, ou une saisie absente du relevé.'}</p>
+              ? nombre === 0 ? 'Ce sont les factures ci-dessous. Marque-les payées, et les deux tombent d’accord.'
+                : `${rangees > 0 ? 'Ce sont tes lignes en attente. Confirme, réponds' : nombre === 1 ? 'C’est ta question. Réponds' : `Ce sont tes ${nombre} questions. Réponds`}, et les deux tombent d’accord.`
+              : causes.length > 0 ? `À voir : ${enumerer(causes)}.` : 'Un paiement noté à un autre montant, ou une saisie absente du relevé.'}</p>
           </>
         )}
     </div>
