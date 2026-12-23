@@ -5,7 +5,7 @@ import { moisDeclares } from '../domain/calculs/declarations.declarees';
 import type { DateISO, Mois } from '../domain/types';
 import type { Faits } from '../state/schema';
 import {
-  dateDuJour, echeancesDuComptePro, recettesEncaissees, soldeDeTvaDe, tvaDesDepensesPayees, tvaDueNonPortee
+  dateDuJour, echeancesDues, recettesEncaissees, soldeDeTvaDe, tvaDesDepensesPayees, tvaDueNonPortee
 } from '../state/selecteurs';
 import { cfeAuDouzieme } from '../state/selecteurs.cfe';
 import { detailDeLaDette } from '../state/selecteurs.dette';
@@ -89,7 +89,7 @@ export function compositionDeLaProvision(faits: Faits, cle: ClePart, maintenant:
   const etat = etatPilote(faits, faits.echeances, maintenant);
   const v = etat.provisionsParNature;
   const total = cle === 'urssaf' ? v.urssaf + v.cfp : v[cle];
-  const deLaPart = echeancesDuComptePro(faits).filter((e) => (e.nature === 'cfp' ? 'urssaf' : e.nature) === cle);
+  const deLaPart = echeancesDues(faits, maintenant).filter((e) => (e.nature === 'cfp' ? 'urssaf' : e.nature) === cle);
   const aPayer = deLaPart.filter((e) => e.payeeLe === null).sort((a, b) => a.echeanceLe.localeCompare(b.echeanceLe));
   const payees = deLaPart.filter((e) => e.payeeLe?.startsWith(String(annee)) === true);
   const appels: readonly LigneDePart[] = aPayer.map((e) => ({
@@ -177,7 +177,7 @@ export function compositionDeLaProvision(faits: Faits, cle: ClePart, maintenant:
 
   if (cle === 'cfe') {
     const d = cfeAuDouzieme(faits, maintenant);
-    if (d !== null) calcul.push({ nom: `${d.douziemes}/12 de l’avis ${annee - 1}`, note: `estimation, à payer le ${jourDit(d.le, aujourdhui)}`, montant: d.montant });
+    if (d !== null) calcul.push({ nom: d.commune === null ? `${d.douziemes}/12 de l’avis ${annee - 1}` : `${d.douziemes}/12 de la CFE ${annee}, d’après ${d.commune}`, note: `estimation, à payer le ${jourDit(d.le, aujourdhui)}`, montant: d.montant });
   }
 
   const lignes = grand(calcul);

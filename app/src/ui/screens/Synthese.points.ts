@@ -58,12 +58,22 @@ export function pointsDeVigilance(s: SyntheseBanque, d: Dossier): readonly strin
   if (s.clients.premier !== null && s.clients.premier.part > DEPENDANCE) p.push(`${pct(s.clients.premier.part)} du chiffre d’affaires avec un client`);
   if (s.premierMois !== null && exercicesComplets(s) < 2) p.push('Moins de deux exercices complets');
   const plafond = anneeDuPlafond(s);
-  if (plafond !== null) p.push(`Plafond micro dépassé en ${plafond}`);
+  if (plafond !== null) p.push(plafondEnMots(s, plafond));
   if (s.regime.perduEn !== null) p.push(`Sortie du régime micro au 1ᵉʳ janvier ${s.regime.perduEn}`);
   if (s.missions.length === 0) p.push('Aucune mission en cours');
   const e = endettement(d);
   if (e !== null && tropEndette(s, d)) p.push(`Taux d’endettement de ${pct(e)}`);
   return p;
+}
+
+/**
+ * « Dépassé » ne se dit que de l'encaissé. Le dossier écrivait « Plafond micro
+ * dépassé en 2026 » à 77 000 € encaissés pour 83 600 : la facture qui ferait
+ * passer n'était pas payée, et une banque lisait un fait.
+ */
+export function plafondEnMots(s: SyntheseBanque, annee: number): string {
+  const fait = s.regime.dejaDepasse && s.moisCourant.startsWith(String(annee));
+  return fait ? `Plafond micro dépassé en ${annee}` : `Dépassement du plafond micro prévu en ${annee}`;
 }
 
 /** La première année au-dessus du plafond, en cours ou prévue. */

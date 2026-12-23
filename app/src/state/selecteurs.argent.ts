@@ -41,7 +41,7 @@ import { type OccurrencePrevue, depensesPrevues } from './selecteurs.depensesPre
 import { type SortieDeCharge, sortiesParMois, totalDesSorties } from '../domain/calculs/sortiesDeCharges';
 import { type Obligation, dateDeLEtape } from '../domain/calculs/obligations';
 import { decaler } from '../domain/calculs/calendrier';
-import { impotDesAttendus, sortiesAVenir, sortiesDuDu } from './selecteurs.sorties';
+import { type TvaDatee, impotDesAttendus, sortiesAVenir, sortiesDuDu } from './selecteurs.sorties';
 import { obligationsEntre } from './selecteurs.obligations';
 
 // Réexport : les lecteurs existants (performance) importent d'ici.
@@ -450,7 +450,7 @@ export function etatProjection(
   // venir suivent le passage prévu (`faitsTva`).
   const tvasPrevues = (): readonly Obligation[] =>
     (faitsTva === faits ? tvas() : (obligationsPrevues ??= obligationsDeTva(faitsTva, maintenant, nombreDeMois)));
-  const duDate = sortiesDuDu(faits, pilote, maintenant, () => prochaineLimiteDeTva(tvas()));
+  const duDate = sortiesDuDu(faits, pilote, maintenant, (tva) => tvaDatee(tvas(), tva));
   const sorties = sortiesParMois([
     ...duDate,
     ...sortiesAVenir(faits, pilote, entrees, tauxRetenu, maintenant, (m) => limiteDeLaTvaDuMois(tvasPrevues(), m))
@@ -535,18 +535,53 @@ function obligationsDeTva(faits: Faits, maintenant: Date, nombreDeMois: number):
 }
 
 /**
- * Le jour où la TVA à reverser quitte le compte : la prochaine déclaration de
- * TVA à payer. `null` quand aucune n'est prévue sur l'année qui vient.
+ * La TVA à reverser aujourd'hui, posée aux jours où elle quitte le compte.
+ *
+ * ─────────────────────────────────────────────────────────────────────────
+ * TOUTE LA TVA DE L'ANNÉE SORTAIT À L'ACOMPTE DE DÉCEMBRE
+ * ─────────────────────────────────────────────────────────────────────────
+ *
+ * La prochaine échéance de TVA prenait tout. En régime simplifié, en décembre,
+ * c'est un acompte de 40 % de la TVA de l'an passé : 14 000 € y sortaient quand
+ * l'acompte en demandait 700, et le solde prévu restait trop bas jusqu'au 4 mai,
+ * où la déclaration annuelle (CA12) règle vraiment l'année.
+ *
+ * Un acompte prend donc son montant, et rien quand il ne se calcule pas. Chaque
+ * déclaration prend le sien ; ce qui reste va à la dernière servie, sinon à la
+ * première prévue. Une déclaration au montant inconnu prend tout le reste.
+ *
+ * Le jour inconnu suit la date : la fin du mois place la sortie dans le
+ * calendrier, mais la Trésorerie l'affichait « 30 juin » — une date que les
+ * Obligations disent ne pas connaître.
  */
-/* Le jour inconnu suit la date : la fin du mois place la sortie dans le
-   calendrier, mais la Trésorerie l'affichait « 30 juin » — une date que les
-   Obligations disent ne pas connaître. */
-function prochaineLimiteDeTva(tvas: readonly Obligation[]): { readonly le: DateISO; readonly jourInconnu: boolean } | null {
-  return tvas
+export function tvaDatee(tvas: readonly Obligation[], tva: Euros): readonly TvaDatee[] {
+  const ouvertes = tvas
     .flatMap((o) => (o.paiement !== undefined && o.paiement.etat !== 'fait'
-      ? [{ le: dateDeLEtape(o.paiement), jourInconnu: o.paiement.limite.statut === 'refuse' }] : []))
-    .sort((a, b) => (a.le < b.le ? -1 : a.le > b.le ? 1 : Number(b.jourInconnu) - Number(a.jourInconnu)))[0] ?? null;
+      ? [{ o, le: dateDeLEtape(o.paiement), jourInconnu: o.paiement.limite.statut === 'refuse', acompte: o.id.startsWith('tva-acompte-') }] : []))
+    .sort((a, b) => (a.le < b.le ? -1 : a.le > b.le ? 1 : Number(b.jourInconnu) - Number(a.jourInconnu)));
+  const parts = new Map<typeof ouvertes[number], number>();
+  let reste: number = tva;
+  for (const x of ouvertes) {
+    const m = x.o.montant;
+    const connu = m === null || m.statut === 'refuse' ? null : m.valeur;
+    // `null` : une période à venir, sans rien d'encaissé. Un refus sur une
+    // déclaration, lui, ne dit pas zéro.
+    const pris = connu !== null ? Math.min(Math.max(0, connu), reste) : x.acompte || m === null ? 0 : reste;
+    if (pris <= 0.004) continue;
+    parts.set(x, pris);
+    reste -= pris;
+  }
+  if (reste > 0.004) {
+    const declarations = ouvertes.filter((x) => !x.acompte);
+    const cible = declarations.filter((x) => parts.has(x)).at(-1) ?? declarations[0];
+    if (cible === undefined) return [...lues(parts), { le: null, montant: reste, jourInconnu: false }];
+    parts.set(cible, (parts.get(cible) ?? 0) + reste);
+  }
+  return lues(parts);
 }
+
+const lues = (parts: ReadonlyMap<{ readonly le: DateISO; readonly jourInconnu: boolean }, number>): readonly TvaDatee[] =>
+  [...parts].map(([x, montant]) => ({ le: x.le, montant, jourInconnu: x.jourInconnu }));
 
 /**
  * Le jour où la TVA encaissée un mois donné quitte le compte : la déclaration

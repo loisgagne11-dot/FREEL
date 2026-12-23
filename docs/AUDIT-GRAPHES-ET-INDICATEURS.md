@@ -2234,3 +2234,25 @@ Relevé sur le jeu d'essai au 15/12.
 | Seuil dépassé, prorata compris | Absent | 41 250 € HT | `seuilsTvaPourAnnee` |
 | Cumul HT, encaissement par encaissement | Absent | Un graphe en marches et un tableau | `origineDuPassage` |
 | Encaissé hors du seuil de TVA | Compté dedans | À part, quand il y en a | `recettesDuSeuilDeTva` |
+
+## 23/12 — Lot 114, des montants justes
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| « À toi », provision d'impôt | Tout acompte saisi, même de l'an prochain | L'impôt né de l'encaissé, moins ce qui est prélevé ou appelé dans le mois | `echeancesDues`, `estAcompteAVenir` |
+| Solde prévu, sorties d'impôt | Le solde entier à l'automne | Les acomptes programmés, puis le solde qu'ils laissent | `soldeApresAcomptes`, `sortiesAVenir` |
+| Solde prévu, sorties de TVA | Toute la TVA à la prochaine échéance | Chaque acompte et chaque CA3 à son montant, le reste à la déclaration qui solde | `tvaDatee` |
+| Sorties de juin et de juillet, démonstration | 2 516,96 € et 4 154 € | 2 501,96 € et 4 169 € : 15 € de TVA encaissée en juin, déclarée en juillet | idem |
+| Plafond micro, dossier de la banque | « dépassé » sur le projeté | « dépassement prévu », « dépassé » sur l'encaissé | `RegimeBanque.dejaDepasse` |
+| Fin du carnet, Synthèse | Le dernier des douze mois du graphe | Le mois du dernier jour posé | `EtatDuCarnet.dernierJour` |
+
+## 23/12 — Lot 115, CFE estimée et jours effectifs
+
+Relevé sur le jeu d'essai au 15/12.
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| CFE provisionnée, sans avis de l'an passé | 0 € jusqu'en novembre | Un douzième par mois de la CFE estimée pour la commune | `cfeEstimee`, `cfeAuDouzieme` |
+| Montant de l'obligation « CFE » | Vide sans avis | Estimé, et dit comme tel | `cfeEstimee` |
+| Carnet de commandes, jours et euros | 106 jours, 52 870 € | **96,1 jours, 47 898 € HT**, congés retirés | `etatDuCarnet` |
+| Jours par mois, carte « Douze mois » | Le planning posé | inchangé : seuls les congés posés s'en retirent | `joursSignesDesMois` |

@@ -29,6 +29,7 @@ import type { MouvementDuCompte } from '../domain/calculs/mouvementsCompte';
 import type { PeriodeOptionVl } from '../domain/calculs/optionVl';
 import type { ModeEmission } from '../domain/calculs/emission';
 import type { Lieu } from '../domain/calculs/planning';
+import type { CommuneCfe } from '../domain/calculs/communeCfe';
 import type { ProjetImmobilier } from '../domain/calculs/financement';
 import type { DestinataireCra, EnvoiCra, SuiviCra } from '../domain/calculs/suiviCra';
 import type { Compte } from '../domain/calculs/comptes';
@@ -204,8 +205,13 @@ export type { PieceAFournir };
  * listes. Et `Depense.tauxSuppose` : elle récupérerait une TVA que personne n'a
  * lue sur une facture. Elle doit refuser le dossier. Aucune migration : deux
  * listes de premier niveau, vides avant, et des champs facultatifs.
+ *
+ * 48 (lot 115) : le taux et les bases de CFE que l'administration publie pour
+ * la commune du siège (`communeCfe`). Une version antérieure l'effacerait au
+ * premier renvoi, et la CFE estimée sortirait des provisions de l'autre
+ * appareil. Elle doit refuser le dossier. Aucune migration : facultatif.
  */
-export const VERSION_SCHEMA = 47 as const;
+export const VERSION_SCHEMA = 48 as const;
 /** Cinq semaines de cinq jours ouvrés : ce que le propriétaire prend (6/12). */
 export const JOURS_DE_REPOS_PAR_DEFAUT = 25;
 export const CLE_STOCKAGE = 'freel.faits.v1' as const;
@@ -1081,6 +1087,22 @@ export interface Faits {
    * resterait dans un dossier imprimé deux ans plus tard. Absent : rien saisi.
    */
   readonly projetImmobilier?: Partial<ProjetImmobilier>;
+  /**
+   * Ce que l'administration publie pour la commune du siège (schéma 48) : un
+   * relevé public, pas un calcul — la CFE estimée, elle, se dérive toujours.
+   *
+   * Lu dans les fichiers servis avec l'application, il n'existait que sur
+   * l'écran Simulateurs : FREEL y annonçait une CFE que le compte ne mettait
+   * pas de côté. L'adresse qui l'a trouvée l'accompagne : un siège qui
+   * déménage ne garde pas le taux de l'ancienne commune.
+   */
+  readonly communeCfe?: CommuneDuSiege;
+}
+
+export interface CommuneDuSiege {
+  readonly codePostal: string;
+  readonly ville: string;
+  readonly commune: CommuneCfe;
 }
 
 export function entrepriseVide(): Entreprise {

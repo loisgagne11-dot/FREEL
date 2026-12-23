@@ -268,6 +268,8 @@ export interface RegimeBanque {
   /** Le plafond de l'année prévue — de l'année en cours sans prévisionnel. */
   readonly plafond: Resolution<Euros>;
   readonly anneeEnCoursDepasse: boolean;
+  /** Ce qui est ENCAISSÉ cette année dépasse déjà : un fait, quand `anneeEnCoursDepasse` lit la projection. */
+  readonly dejaDepasse: boolean;
   readonly anneePrevueDepasse: boolean;
   /** Deux années de suite au-dessus : le micro s'arrête au 1ᵉʳ janvier qui suit la seconde. */
   readonly perduEn: number | null;
@@ -281,7 +283,8 @@ function regimeDe(faits: Faits, projeteEnCours: number, prevu: { annee: number; 
   const enCours = depasse(annee, projeteEnCours);
   const suivante = prevu !== null && depasse(prevu.annee, prevu.ca);
   return {
-    plafond: plafondDe(prevu?.annee ?? annee), anneeEnCoursDepasse: enCours, anneePrevueDepasse: suivante,
+    plafond: plafondDe(prevu?.annee ?? annee), anneeEnCoursDepasse: enCours,
+    dejaDepasse: depasse(annee, caEncaisseAnnee(faits, annee)), anneePrevueDepasse: suivante,
     perduEn: avant && enCours ? annee + 1 : enCours && suivante ? annee + 2 : null
   };
 }

@@ -490,6 +490,36 @@ export function echeancesDuComptePro(
   return duPerso.size === 0 ? echeances : echeances.filter((e) => !duPerso.has(e));
 }
 
+/**
+ * Un acompte d'impôt programmé pour un mois À VENIR, sur l'année en cours ou une
+ * suivante : l'administration l'a annoncé, il n'est pas encore une dette.
+ *
+ * ─────────────────────────────────────────────────────────────────────────
+ * HUIT ACOMPTES DE L'AN PROCHAIN BAISSAIENT « À TOI » EN DÉCEMBRE
+ * ─────────────────────────────────────────────────────────────────────────
+ *
+ * L'échéancier d'impots.gouv.fr va jusqu'en août suivant. Saisi en septembre,
+ * il faisait compter en décembre 8 × 350 € d'acomptes de l'année suivante, qui
+ * paieront l'impôt de revenus pas encore gagnés. Se limiter à l'année en cours
+ * ne suffisait pas : les 2 800 € seraient revenus d'un bloc le 1er janvier. La
+ * dette, c'est l'impôt né de l'encaissé moins ce qui est prélevé ou appelé ce
+ * mois-ci ; l'acompte de mars n'y change rien en janvier.
+ *
+ * Le solde d'une année passée, lui, reste dû en entier : ses revenus sont gagnés.
+ */
+export function estAcompteAVenir(e: Echeance, maintenant: Date): boolean {
+  const m = moisCourant(maintenant);
+  return e.nature === 'impot' && e.payeeLe === null
+    && e.echeanceLe.slice(0, 7) > m && exerciceDe(e) >= Number(m.slice(0, 4));
+}
+
+/** Les échéances du compte pro qui comptent dans le dû : les acomptes à venir n'y sont pas. */
+export function echeancesDues(
+  faits: Faits, maintenant: Date, echeances: readonly Echeance[] = faits.echeances
+): readonly Echeance[] {
+  return echeancesDuComptePro(faits, echeances).filter((e) => !estAcompteAVenir(e, maintenant));
+}
+
 
 /**
  * Un relevé est-il disponible ?

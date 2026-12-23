@@ -1516,3 +1516,19 @@ Vérifié fonction par fonction avant d'être codé, à la demande du propriéta
 | Dire qu'une facture ne doit pas la TVA, et revenir dessus | 🆕 | Factures, « Vérifier la TVA », « Non, elle n'était pas due » |
 | Payer la TVA soi-même, ou noter que le client l'a payée | ✅ | Même panneau, les deux « oui » |
 | Voir les encaissements qui ont fait dépasser le seuil | 🆕 | Réglages › TVA, « D'où vient cette date » |
+
+## 23/12 — Lot 114, des montants justes
+
+Aucune fonction ajoutée ni retirée.
+
+| Fonction | État | Où |
+|---|---|---|
+| Provisionner l'impôt, acomptes compris | ✅ | Un acompte des mois à venir ne compte plus comme une dette |
+| Prévoir les sorties de TVA | ✅ | Acomptes à leur montant, solde à la déclaration |
+
+## 23/12 — Lot 115, CFE estimée et jours effectifs
+
+| Fonction | État | Où |
+|---|---|---|
+| Estimer la CFE | ✅ | L'estimation du simulateur sert aussi aux provisions, aux Obligations, à l'Analyse et à la banque |
+| Carnet de commandes | ✅ | Missions et Synthèse, congés encore à poser retirés |

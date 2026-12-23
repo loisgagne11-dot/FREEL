@@ -32,13 +32,13 @@ import { casesDeclarationRevenus, limiteDeclarationRevenus } from '../domain/bar
 import {
   type DateCfe, acompteCfe, cfeDue, declaration1447C, paiementCfe, regimeCfe
 } from '../domain/bareme/cfe';
-import { type EtatDePiece, type PieceAFournir, etatDePiece } from '../domain/calculs/pieces';
+import { type PieceAFournir, etatDePiece } from '../domain/calculs/pieces';
 import { tauxImpotEtContributions } from '../domain/bareme';
 import type { Faits } from './schema';
 import {
   caEncaisseAnnee, debutTvaEffectif, periodesUrssafEffectives, recettesEncaissees, regimeDe, regimeTvaAu, regimeTvaDeRecette, sousAcreLe, tvaDueNonPortee, vlAu
 } from './selecteurs';
-import { caDeReferenceCfe } from './selecteurs.cfe';
+import { caDeReferenceCfe, cfeEstimee } from './selecteurs.cfe';
 import { dossierTvaDuTrimestre } from './selecteurs.dossierTva';
 import type { DossierTva } from '../domain/calculs/dossierTva';
 import {
@@ -784,15 +784,25 @@ function cfe(faits: Faits, depuis: Mois, jusquA: Mois, aujourdhui: DateISO): rea
     const regime = regimeCfe(debut, annee, caReference);
     if (cfeDue(regime)) {
       const p = paiementCfe(annee);
+      const estimee = cfeEstimee(faits, annee);
+      const premiere = debut !== null && Number(debut.slice(0, 4)) === annee - 1;
       prevues.push({
         cle: `cfe:${annee}`,
         obligation: obligationCfe(p, {
           libelle: `CFE ${annee}`,
-          detail: debut !== null && Number(debut.slice(0, 4)) === annee - 1
-            ? 'Première année d’imposition : l’exonération de l’année de création est finie. '
+          detail: estimee !== null
+            ? `${premiere ? 'Première année d’imposition. ' : ''}Estimée avec la base et le taux de ${estimee.commune} ; `
+              + 'l’avis de novembre donne le montant exact.'
+            : premiere ? 'Première année d’imposition : l’exonération de l’année de création est finie. '
               + 'Sans montant saisi, ton disponible est surestimé.'
             : 'L’avis paraît en novembre sur ton espace professionnel. Sans montant saisi, ton '
               + 'disponible est surestimé.',
+          ...(estimee === null ? {} : {
+            montant: {
+              statut: 'hypothese' as const, valeur: estimee.total, verifieLe: VERIFIE_LE, depuis: `${annee}-01` as Mois,
+              source: `base et taux publiés pour ${estimee.commune}`
+            }
+          }),
           paiement: etapeDatee(publie(p.date, 'CGI ann. IV art. 199-0 — 15 décembre, reporté au jour ouvré'),
             p.date.slice(0, 7) as Mois, aujourdhui)
         })
@@ -857,7 +867,7 @@ function formalites(faits: Faits, aujourdhui: DateISO): readonly Prevue[] {
  * La première limite URSSAF qui suit un jour : la fin de validité d'une
  * attestation provisoire (CSS L243-15, « jusqu'à la première échéance »).
  */
-function premiereEcheanceUrssaf(faits: Faits, le: DateISO, aujourdhui: DateISO): DateISO {
+export function premiereEcheanceUrssaf(faits: Faits, le: DateISO, aujourdhui: DateISO): DateISO {
   // Une période d'avant le début d'activité n'a pas d'échéance : la
   // provisoire d'un débutant installé le 1ᵉʳ avril ne s'arrête pas au
   // 30 avril du trimestre précédent.
@@ -876,30 +886,10 @@ function premiereEcheanceUrssaf(faits: Faits, le: DateISO, aujourdhui: DateISO):
  * renouveler » quand celle d'août 2026 est en main. Les pièces « autres » se
  * distinguent par leur libellé, et ne se remplacent pas entre elles.
  */
-function remplacee(piece: PieceAFournir, toutes: readonly PieceAFournir[]): boolean {
+export function remplacee(piece: PieceAFournir, toutes: readonly PieceAFournir[]): boolean {
   if (piece.sorte === 'autre' || piece.obtenueLe === null) return false;
   const obtenueLe = piece.obtenueLe;
   return toutes.some((p) => p.sorte === piece.sorte && p.obtenueLe !== null && p.obtenueLe > obtenueLe);
-}
-
-/**
- * Les pièces telles que la grille les montre : chacune avec son état du
- * jour — la même règle que les échéances qu'elles produisent, la première
- * limite URSSAF comprise pour une attestation provisoire. Une pièce
- * remplacée par une plus récente de la même sorte n'y est plus.
- */
-export function etatDesPieces(
-  faits: Faits, aujourdhui: DateISO
-): readonly { readonly piece: PieceAFournir; readonly etat: EtatDePiece }[] {
-  return faits.pieces
-    .filter((piece) => !remplacee(piece, faits.pieces))
-    .map((piece) => ({
-      piece,
-      etat: etatDePiece(
-        piece, aujourdhui,
-        piece.obtenueLe === null ? null : premiereEcheanceUrssaf(faits, piece.obtenueLe, aujourdhui)
-      )
-    }));
 }
 
 function pieces(faits: Faits, aujourdhui: DateISO): readonly Prevue[] {

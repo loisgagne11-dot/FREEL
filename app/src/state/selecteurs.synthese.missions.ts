@@ -7,7 +7,7 @@
  */
 import { echeanceEnCours } from '../domain/calculs/carnetDeCommandes';
 import { tarifALaDate } from '../domain/calculs/planification';
-import { type DateISO, type Euros, type Mois } from '../domain/types';
+import { type DateISO, type Euros, type Mois, moisDe } from '../domain/types';
 import type { Faits } from './schema';
 import { type EtatDuCarnet, etatDuCarnet } from './selecteurs.carnet';
 
@@ -76,6 +76,9 @@ export function missionsEnCours(faits: Faits, aujourdhui: DateISO): readonly Mis
  */
 export function planningDe(faits: Faits, maintenant: Date, carnet: EtatDuCarnet = etatDuCarnet(faits, maintenant)): PlanningBanque {
   const { jours, euros: montant } = carnet.carnet;
-  const jusquA = jours <= 0 ? null : carnet.mois.filter((_, i) => (carnet.joursSignes[i] ?? 0) > 0).at(-1) ?? null;
+  /* Le dernier jour posé, pas le dernier mois du graphe : le graphe porte douze
+     mois, et en décembre il s'arrête en novembre. La page écrivait « jusqu'en
+     novembre 2027 » pour des jours posés jusqu'au 31 décembre. */
+  const jusquA = jours <= 0 || carnet.dernierJour === null ? null : moisDe(carnet.dernierJour);
   return { jusquA, jours, montant };
 }

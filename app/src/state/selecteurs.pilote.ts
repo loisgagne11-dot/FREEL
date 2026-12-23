@@ -28,14 +28,14 @@ import {
 } from '../domain/calculs/provisions';
 import { type ResultatTresorerie, autonomieMois, calculerTresorerie } from '../domain/calculs/tresorerie';
 import {
-  type FoyerFiscalImpot, type ProvisionImpotRevenu, DEBUT_MOTIF_FOYER_INCOMPLET, champsDuFoyerManquants,
+  type AcompteAVenir, type FoyerFiscalImpot, type ProvisionImpotRevenu, DEBUT_MOTIF_FOYER_INCOMPLET, champsDuFoyerManquants,
   provisionImpotRevenu
 } from '../domain/calculs/provisionImpotRevenu';
 import { moisDeclares } from '../domain/calculs/declarations.declarees';
 import type { Faits } from './schema';
 import { cfeAuDouzieme } from './selecteurs.cfe';
 import {
-  echeancesDuComptePro, encaisseAuBareme, impotRegleDepuisLePerso, moisCourant,
+  echeancesDuComptePro, echeancesDues, encaisseAuBareme, estAcompteAVenir, impotRegleDepuisLePerso, moisCourant,
   periodesUrssafEffectives, recettesEncaissees, regimeDe, solde, sousAcreLe, tauxImpotAu,
   tvaAReverserDe, virementsImpotDe, vlAu
 } from './selecteurs';
@@ -51,8 +51,11 @@ import { encaissementsAttendusDeLAnnee } from './selecteurs.pipeline';
  *
  * Le montant réellement débité l'emporte quand il diffère de celui appelé :
  * c'est lui qui est sorti du compte.
+ *
+ * `maintenant` laisse de côté les acomptes des mois à venir, comme le volet 1
+ * (`estAcompteAVenir`). Sans lui, tous : l'Analyse leur donne une ligne à chacun.
  */
-export function acomptesPasDeLAnnee(faits: Faits, annee: number): Euros {
+export function acomptesPasDeLAnnee(faits: Faits, annee: number, maintenant: Date | null = null): Euros {
   // Réglé depuis le compte personnel : ce qui est déjà parti pour l'impôt est
   // ce qui a été VIRÉ, pas ce qui a été prélevé — les acomptes l'ont été avec
   // cet argent-là. Retrancher les deux comptait la même somme deux fois.
@@ -61,9 +64,17 @@ export function acomptesPasDeLAnnee(faits: Faits, annee: number): Euros {
   const perso = impotRegleDepuisLePerso(faits, annee);
   // Par l'exercice réglé, pas par la date : le solde de l'an dernier, prélevé
   // à l'automne, n'est pas un acompte de cette année (voir `Echeance.exercice`).
-  return euros(echeancesDuComptePro(faits)
+  return euros((maintenant === null ? echeancesDuComptePro(faits) : echeancesDues(faits, maintenant))
     .filter((e) => e.nature === 'impot' && exerciceDe(e) === annee)
     .reduce<number>((somme, e) => somme + (e.montantPaye ?? e.montant), perso ? virementsImpotDe(faits, annee) : 0));
+}
+
+/** Les acomptes programmés d'une année, à leurs dates : la prévision du compte les fait sortir. */
+export function acomptesAVenirDe(faits: Faits, annee: number, maintenant: Date): readonly AcompteAVenir[] {
+  return echeancesDuComptePro(faits)
+    .filter((e) => estAcompteAVenir(e, maintenant) && exerciceDe(e) === annee)
+    .map((e) => ({ le: e.echeanceLe, montant: e.montant }))
+    .sort((a, b) => a.le.localeCompare(b.le));
 }
 
 /**
@@ -146,7 +157,8 @@ export function provisionIrDe(
     caAttendu: vlAu(faits, m) ? euros(0)
       : caAttendu === undefined ? encaissementsAttendusDeLAnnee(faits, maintenant) : caAttendu,
     foyer: foyerDe(faits),
-    acomptesPasSaisis: acomptesPasDeLAnnee(faits, annee)
+    acomptesPasSaisis: acomptesPasDeLAnnee(faits, annee, maintenant),
+    acomptesAVenir: acomptesAVenirDe(faits, annee, maintenant)
   });
 }
 
@@ -193,7 +205,7 @@ export function soldeImpotPrecedentDe(
     caAttendu: euros(0),
     anneeClose: true,
     foyer: foyerDe(faits),
-    acomptesPasSaisis: acomptesPasDeLAnnee(faits, precedente)
+    acomptesPasSaisis: acomptesPasDeLAnnee(faits, precedente, maintenant)
   });
 }
 
@@ -296,7 +308,7 @@ export function etatPilote(
 ): EtatPilote {
   // L'impôt réglé depuis le compte personnel ne pèse pas sur le compte pro :
   // voir `echeancesDuComptePro`.
-  const echeances = echeancesDuComptePro(faits, toutesEcheances);
+  const echeances = echeancesDues(faits, maintenant, toutesEcheances);
   const m = moisCourant(maintenant);
   const type: TypeActivite = faits.entreprise.typeActivite;
   const tauxImpotR = tauxImpotEtContributions(regimeDe(faits, m), m, type);

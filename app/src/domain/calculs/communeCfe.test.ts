@@ -1,7 +1,8 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { euros } from '../types';
-import { baseVotee, type FichierCfe, prefixeCodePostal, trouverCommuneCfe } from './communeCfe';
+import { baseVotee, type FichierCfe } from './communeCfe';
+import { prefixeCodePostal, trouverCommuneCfe } from './communeCfe.recherche';
 
 const lire = (p: string): FichierCfe =>
   JSON.parse(readFileSync(new URL(`../../../public/cfe/${p}.json`, import.meta.url), 'utf8')) as FichierCfe;

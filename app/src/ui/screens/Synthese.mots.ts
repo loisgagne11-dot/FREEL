@@ -25,11 +25,11 @@ export const majuscule = (t: string): string => t.slice(0, 1).toUpperCase() + t.
 /** « d'avril », « de mai » : l'élision que le français attend devant une voyelle. */
 export const depuisMois = (texte: string): string => (/^[aeiouyéèê]/iu.test(texte) ? `d’${texte}` : `de ${texte}`);
 
-/** « 106 jours, jusqu'en juin 2027 ». Un volume commandé pas encore posé a des jours, et aucun mois à dire. */
+/** « 96,1 jours, congés retirés, jusqu'en juin 2027 ». Un volume commandé pas encore posé a des jours, et aucun mois à dire. */
 export function motsDuCarnet({ jours, jusquA }: { readonly jours: number; readonly jusquA: Mois | null }, suite = ''): string {
   if (jours <= 0) return 'aucun jour à produire';
   const n = `${formaterJours(jours)} jour${jours > 1 ? 's' : ''}${suite === '' ? '' : ` ${suite}`}`;
-  return `${n}, ${jusquA === null ? 'pas encore au planning' : `jusqu’en ${moisEtAnnee(jusquA)}`}`;
+  return `${n}, congés retirés, ${jusquA === null ? 'pas encore au planning' : `jusqu’en ${moisEtAnnee(jusquA)}`}`;
 }
 
 /** Des milliers d'euros à une décimale, sans unité : l'écran la dit une fois, au graphe. */

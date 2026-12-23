@@ -80,7 +80,7 @@ describe('le dossier imprimé, pour le banquier', () => {
 
   it('dit les vigilances que la banque verra de toute façon', async () => {
     await monter(<Emprunter partie="emprunter" />);
-    expect(dossier()).toMatch(/Points de vigilance Déclaration en retard : URSSAF, T3 2026 97 % du chiffre d’affaires avec un client Moins de deux exercices complets Plafond micro dépassé en 2027/u);
+    expect(dossier()).toMatch(/Points de vigilance Déclaration en retard : URSSAF, T3 2026 97 % du chiffre d’affaires avec un client Moins de deux exercices complets Dépassement du plafond micro prévu en 2027/u);
   });
 });
 

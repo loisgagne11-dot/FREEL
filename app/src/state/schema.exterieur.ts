@@ -49,7 +49,7 @@ export function motifRefusExterieur(brut: unknown): string | null {
   return motifRefusFaits(brut) ?? motifRefusChampsDuSchema25(brut) ?? motifRefusChampsDuSchema26(brut)
     ?? motifRefusChampsDuSchema27(brut) ?? motifRefusChampsDuSchema28(brut) ?? motifRefusChampsDuSchema29(brut)
     ?? motifRefusMouvementsDuCompte(brut) ?? motifRefusChampsDuSchema31(brut) ?? motifRefusChampsDuSchema32(brut) ?? motifRefusPartImpot(brut) ?? motifRefusChampsDuSchema46(brut)
-    ?? motifRefusRegles(brut) ?? motifRefusChampsDuSchema47(brut) ?? motifRefusProjet(brut)
+    ?? motifRefusRegles(brut) ?? motifRefusChampsDuSchema47(brut) ?? motifRefusProjet(brut) ?? motifRefusCommuneCfe(brut)
     ?? motifRefusLiensDuSchema33(brut) ?? motifRefusTvaEnDedans(brut) ?? motifRefusTvaNonDue(brut) ?? motifRefusCorrections(brut) ?? motifRefusZoneFeries(brut)
     ?? motifRefusValeurs(brut);
 }
@@ -79,6 +79,19 @@ function motifRefusProjet(brut: unknown): string | null {
   const lisible = estObjet(projet)
     && Object.entries(projet).every(([k, v]) => Object.hasOwn(formes, k) && formes[k]?.(v) === true);
   return lisible ? null : 'Le projet immobilier est illisible : rien n’a été chargé.';
+}
+
+/** La commune du siège (schéma 48) : un taux en texte, ou cent fois trop grand, provisionnerait une CFE absurde. */
+function motifRefusCommuneCfe(brut: unknown): string | null {
+  const siege = estObjet(brut) ? brut['communeCfe'] : undefined;
+  if (siege === undefined) return null;
+  const c = estObjet(siege) ? siege['commune'] : undefined;
+  const annee = (v: unknown): boolean => typeof v === 'number' && Number.isInteger(v) && v >= 2000 && v < 2100;
+  const grille = estObjet(c) ? c['grille'] : undefined;
+  const lisible = estObjet(siege) && estObjet(c) && [siege['codePostal'], siege['ville'], c['nom']].every(motsLisibles)
+    && pourcentLisible(c['taux']) && annee(c['anneeTaux']) && annee(c['anneeBases'])
+    && (grille === null || (Array.isArray(grille) && grille.length === 6 && grille.every(montantLisible)));
+  return lisible ? null : 'Le taux de CFE de ta commune est illisible : rien n’a été chargé.';
 }
 
 /** La zone des jours fériés (schéma 37) : une valeur inconnue ferait lire un calendrier qui n'existe pas. */

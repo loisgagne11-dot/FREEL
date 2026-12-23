@@ -40,7 +40,7 @@
  */
 
 import {
-  type Euros, type Mois, type Resolution, type TypeActivite,
+  type DateISO, type Euros, type Mois, type Resolution, type TypeActivite,
   euros
 } from '../types';
 import { revenuApresAbattement } from '../bareme/abattement';
@@ -125,6 +125,14 @@ export interface EntreeProvisionIr {
    * non. Un fait, pris des échéances de nature `impot`.
    */
   readonly acomptesPasSaisis: Euros;
+  /** Les acomptes programmés pour les mois à venir, à leurs dates : hors du dû, dans le calendrier. */
+  readonly acomptesAVenir?: readonly AcompteAVenir[];
+}
+
+/** Un acompte d'impôt annoncé pour un mois à venir. */
+export interface AcompteAVenir {
+  readonly le: DateISO;
+  readonly montant: Euros;
 }
 
 /**
@@ -166,6 +174,7 @@ export interface ProvisionImpotRevenu {
    */
   readonly partEncaissee: number;
   readonly acomptesPasSaisis: Euros;
+  readonly acomptesAVenir: readonly AcompteAVenir[];
   /**
    * Ce qu'il faut avoir mis de côté AUJOURD'HUI :
    * `impôt de l'année projetée × part encaissée − acomptes`, jamais négatif.
@@ -291,6 +300,7 @@ export function provisionImpotRevenu(
     impotAnneeProjetee: impotMicro,
     partEncaissee,
     acomptesPasSaisis: entree.acomptesPasSaisis,
+    acomptesAVenir: entree.acomptesAVenir ?? [],
     resteAProvisionner,
     moisRestants,
     resteSurEncaissementsAVenir,

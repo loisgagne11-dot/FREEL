@@ -2,7 +2,7 @@ import { useId, useState } from 'react';
 import { type DateISO, dateISO } from '../../domain/types';
 import { NOM_DE_PIECE, type PieceAFournir } from '../../domain/calculs/pieces';
 import { enregistrerPiece } from '../../state/ecritures.pieces';
-import { etatDesPieces } from '../../state/selecteurs.obligations';
+import { etatDesPieces } from '../../state/selecteurs.pieces';
 import { useFaits } from '../../state/store';
 import { useToast } from '../components/Toasts';
 import g from './Obligations.gestes.module.css';

@@ -22,12 +22,13 @@ import {
   carnetSigne, courtJusquA, echeanceEnCours, estSignee, etatDeLaMission, finAnnoncee,
   finDeVisibilite, joursSignesDesMois, resteAProduire, travailAcheve, valeurDuReste
 } from '../domain/calculs/carnetDeCommandes';
+import { calendrierDuMois } from '../domain/calculs/activite';
 import { decalerMois } from '../domain/calculs/periode';
 import { previsionDuMois } from '../domain/calculs/prevision';
 import { type DateISO, type Euros, type Mois, type Resolution, euros, moisDe } from '../domain/types';
-import type { ClientOperationnel, Faits, Mission } from './schema';
+import { type ClientOperationnel, type Faits, type Mission, zoneFeriesDe } from './schema';
 import { dateDuJour } from './selecteurs';
-import { lignesDeMission, moisEnChiffres } from './selecteurs.activite';
+import { congesPris, lignesDeMission, moisEnChiffres } from './selecteurs.activite';
 import { rattacherFactures } from '../domain/calculs/rattachementFactures';
 import { planningsDuMois } from './selecteurs.prevision';
 
@@ -131,10 +132,32 @@ function premierMoisDuPlanning(missions: readonly Mission[], plancher: Mois): Mo
 }
 
 /**
+ * La part d'un mois à venir qui se travaillera : ses jours ouvrés, moins un
+ * douzième des congés de Réglages pas encore posés cette année-là.
+ *
+ * Le planning ne connaît que les congés POSÉS. Une mission au rythme plein
+ * annonçait 254 jours pour une année où l'on en travaille 229 : vingt-cinq
+ * jours de vacances vendus au client. La règle est celle du prévu de l'Analyse
+ * et du dossier de la banque, qui disaient déjà 229 — un congé posé consomme
+ * le nombre de l'année, il ne se retire pas deux fois.
+ */
+function partTravaillee(faits: Faits): (m: Mois) => number {
+  const zone = zoneFeriesDe(faits);
+  const poses = new Map<string, number>();
+  for (const c of congesPris(faits, zone)) poses.set(c.date.slice(0, 4), (poses.get(c.date.slice(0, 4)) ?? 0) + c.quotite);
+  return (m) => {
+    const ouvres = calendrierDuMois(m, [], zone).filter((j) => j.nature === 'ouvrable').length;
+    const aPoser = Math.max(0, faits.joursDeReposParAn - (poses.get(m.slice(0, 4)) ?? 0));
+    return ouvres === 0 ? 0 : Math.max(0, 1 - aPoser / 12 / ouvres);
+  };
+}
+
+/**
  * Les jours de chaque mission, du premier mois de planning à l'horizon : faits
  * (jusqu'à aujourd'hui inclus), valorisés au tarif de leur date, à venir
  * (jusqu'à l'échéance ; douze mois quand il n'y en a pas, pour que la fin
- * lointaine d'une autre mission n'allonge pas celle-ci), et par mois.
+ * lointaine d'une autre mission n'allonge pas celle-ci), congés encore à poser
+ * retirés (`partTravaillee`), et par mois — là, le planning tel qu'il est posé.
  *
  * Aujourd'hui compte parmi les jours faits : le planning le dit travaillé, et
  * le compter « à venir » le ferait disparaître du reste le soir venu.
@@ -148,6 +171,7 @@ function joursDesMissions(
   const debut = premierMoisDuPlanning(faits.missions, decalerMois(courant, -HORIZON_MAX_MOIS * 2));
   if (debut === null) return parMission;
   const echeances = new Map(faits.missions.map((m) => [m.id, echeanceEnCours(m, aujourdhui)]));
+  const travaillee = partTravaillee(faits);
 
   for (let m = debut; m <= horizon; m = decalerMois(m, 1)) {
     for (const { mission, entite, planning } of planningsDuMois(faits, m)) {
@@ -159,8 +183,11 @@ function joursDesMissions(
       acc.valeurFaite += previsionDuMois(m, passes, entite.rythmes, mission.tjm).montantRetenu;
       const aVenir = planning
         .filter((j) => j.date > aujourdhui && (echeance === null ? m <= dansDouzeMois : j.date <= echeance));
-      const jours = aVenir.reduce((s, j) => s + j.retenu, 0);
-      const valeur = previsionDuMois(m, aVenir, entite.rythmes, mission.tjm).montantRetenu;
+      // Un volume commandé reste dû en entier : les congés le décalent, ils ne l'entament pas.
+      // Le mois en cours non plus : son planning est posé, « 12,7 jours » d'ici au 30 n'y dirait rien.
+      const part = aVenir.length === 0 || m === courant || mission.joursCommandes != null ? 1 : travaillee(m);
+      const jours = aVenir.reduce((s, j) => s + j.retenu, 0) * part;
+      const valeur = previsionDuMois(m, aVenir, entite.rythmes, mission.tjm).montantRetenu * part;
       acc.aVenir += jours;
       acc.valeurAVenir += valeur;
       const chez = acc.parClient.get(entite.id);

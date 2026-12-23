@@ -77,7 +77,8 @@ describe('la provision de l’année, mois par mois', () => {
     const r = repartitionImpotDe(f, octobre);
     const p = provisionIrDe(f, octobre);
     if (r === null || p === null || p.statut === 'refuse') throw new Error('provision attendue');
-    expect(r.appelesNonPreleves).toBe(700);
+    // Novembre et décembre sont programmés, pas appelés : la provision les couvre.
+    expect(r.appelesNonPreleves).toBe(0);
     expect(r.lignes.at(-1)?.aGarder).toBeCloseTo(p.valeur.resteAProvisionner + r.appelesNonPreleves, 2);
   });
 
@@ -105,7 +106,7 @@ describe('« impôt à provisionner », au Pilote', () => {
 
   // La note disait « les 0 € comprennent 600 € d'acomptes pas encore prélevés ».
   it('l’acompte qu’un virement finance n’est plus « appelé, pas encore prélevé »', () => {
-    const appele = { ...jeu.echeances.find((e) => e.id === 'ech-impot-acompte-11')!, id: 'appele', payeeLe: null, montantPaye: null, echeanceLe: dateISO('2026-12-15') };
+    const appele = { ...jeu.echeances.find((e) => e.id === 'ech-impot-acompte-11')!, id: 'appele', payeeLe: null, montantPaye: null, echeanceLe: dateISO('2026-11-28') };
     const avant = repartitionImpotDe({ ...jeu, echeances: [...jeu.echeances, appele] }, LE_30)?.appelesNonPreleves ?? 0;
     expect(avant).toBeGreaterThan(0);
     expect(repartitionImpotDe({ ...avecVirement, echeances: [...jeu.echeances, appele] }, LE_30)?.appelesNonPreleves).toBe(0);

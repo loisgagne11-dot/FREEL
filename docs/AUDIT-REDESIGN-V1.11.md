@@ -2549,3 +2549,17 @@ Captures Calme, 1 440 px et 390 px, relues.
 | Pilote, Obligations | « 1 facture sans TVA, à vérifier » | vue 6 |
 
 Relu en Calme, 1 440 px et 390 px, sur le jeu d'essai.
+
+## 23/12 — Lot 114, des montants justes
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Synthèse › Emprunter, et son PDF | « Dépassement du plafond micro prévu en 2026 » | sans changement de dessin |
+| Pilote, Trésorerie | Des montants, pas le dessin | sans changement de dessin |
+
+## 23/12 — Lot 115, CFE estimée et jours effectifs
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Obligations › CFE | « Estimée pour » et le nom de la commune, à la place de l'avis de l'an passé quand il manque | sans changement de dessin |
+| Missions, Synthèse | « congés retirés » après les jours du carnet | sans changement de dessin |

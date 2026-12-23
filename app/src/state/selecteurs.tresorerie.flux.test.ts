@@ -67,6 +67,9 @@ const recette = (id: string, montant: number, emise: string, echeance: string, e
  *    plus l'attendu (29 de dû, 1 927 pour toi, 0 de dépenses restantes) ;
  *  - sorties des mois suivants : + 6 € (le tenable) ; mois clos inchangés.
  *
+ * Lot 114 : 15 € de TVA passent de juin à juillet. La TVA encaissée en juin se
+ * déclare en juillet ; la CA3 de mai, payée en juin, n'en prend pas la charge.
+ *
  * Le 14 décembre, décembre n'a encore payé aucune dépense : le reste vaut la
  * moyenne entière, rien ne bouge — 890 €, disponibles et sorties identiques.
  */
@@ -83,7 +86,7 @@ describe('la démonstration, figée', () => {
       11_014, 20_819, 26_273, 26_198, 26_123, 26_048, 25_973, 25_898, 25_823, 25_748, 25_673, 25_598
     ]);
     expect(t.mois.map((m) => Math.round(m.sorties * 100) / 100)).toEqual([
-      2_300, 3_947.52, 2_735.98, 2_516.96, 4_154, 2_002, 2_002, 4_764, 2_002, 2_002, 2_002, 2_002, 2_002, 2_002, 2_002
+      2_300, 3_947.52, 2_735.98, 2_501.96, 4_169, 2_002, 2_002, 4_764, 2_002, 2_002, 2_002, 2_002, 2_002, 2_002, 2_002
     ]);
   });
 
@@ -140,8 +143,8 @@ describe('les charges de l’activité ne contiennent jamais « pour toi »', ()
     expect(futurs.every((m) => m.pourToi === 1_927)).toBe(true);
     for (const m of futurs) expect(m.arrive).toBeNull();
     for (const m of prevus) expect(m.chargesActivite).toBeCloseTo(m.sorties - m.pourToi, 6);
-    // Juillet : 4 154 € de sorties, dont 1 927 € pour toi — 2 227 € de charges.
-    expect(Math.round(futurs[0]?.chargesActivite ?? 0)).toBe(2_227);
+    // Juillet : 4 169 € de sorties, dont 1 927 € pour toi — 2 242 € de charges.
+    expect(Math.round(futurs[0]?.chargesActivite ?? 0)).toBe(2_242);
   });
 });
 

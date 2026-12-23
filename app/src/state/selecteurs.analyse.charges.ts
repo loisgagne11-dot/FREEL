@@ -16,6 +16,7 @@
  * de l'avis de CFE ; le payé, des échéances et des virements vers l'impôt.
  */
 
+import { cfeEstimee } from './selecteurs.cfe';
 import type { DateISO, Euros, Mois } from '../domain/types';
 import { euros } from '../domain/types';
 import { estATraiter } from '../domain/calculs/banque.etat';
@@ -358,6 +359,15 @@ function cfe(
   const { due, paiementLe } = cfeDeLAnnee(faits, annee);
   const avis = faits.echeances.filter((e) => e.nature === 'cfe' && e.echeanceLe.startsWith(String(annee)));
   if (avis.length === 0) {
+    const estimee = due ? cfeEstimee(faits, annee) : null;
+    if (estimee !== null) {
+      const o = obligations.find((x) => x.nature === 'cfe' && x.paiement !== undefined && x.periode === String(annee));
+      return {
+        cle: 'cfe', prevu: estimee.total, ecart: euros(0), ecartEstLaCfp: false, incomplet: null,
+        suppose: `Estimé avec la base et le taux de ${estimee.commune}. L’avis de novembre donne le montant exact.`,
+        paiements: [{ cle: 'estimee', nom: `CFE ${annee}`, prevu: estimee.total, paye: null, etat: etatImpaye(o, false), date: paiementLe, obligation: o?.id ?? null }]
+      };
+    }
     /* L'avis paraît en novembre : le réclamer en mars serait une fausse alerte. */
     return due && aujourdhui >= `${annee}-11-01`
       ? { cle: 'cfe', prevu: euros(0), paiements: [], ecart: euros(0), ecartEstLaCfp: false, suppose: null, incomplet: `L’avis de CFE ${annee} n’est pas saisi. Elle se paie au plus tard le ${paiementLe.slice(8, 10)}/${paiementLe.slice(5, 7)}.` }

@@ -14,16 +14,22 @@
  *
  * Une fois l'avis de l'année saisi, il est au volet 1 (une échéance) : la
  * provision tombe à zéro, sinon il compterait deux fois. L'année de création,
- * aucune CFE n'est due (CGI 1478) : rien. Sans avis de l'an passé, aucune base
- * ne se reconstitue : rien, et l'écran le dit.
+ * aucune CFE n'est due (CGI 1478) : rien.
+ *
+ * Sans avis de l'an passé, l'estimation du simulateur le remplace (lot 115) :
+ * la base et le taux que l'administration publie pour la commune du siège. La
+ * deuxième année d'activité restait à zéro jusqu'en novembre, quand l'écran
+ * Simulateurs donnait déjà le montant. Commune inconnue, ou base pas publiée :
+ * rien, et l'écran le dit.
  *
  * Ce n'est pas la répartition de l'Analyse (CFE au prorata de l'encaissé d'un
  * trimestre ou d'un mois) : là, la CHARGE d'une période ; ici, ce qu'il faut
  * avoir de côté AUJOURD'HUI. Deux grandeurs, deux règles.
  */
-import { cfeDue, paiementCfe, regimeCfe } from '../domain/bareme/cfe';
+import { type MontantCfe, cfeDue, montantCfe, paiementCfe, regimeCfe } from '../domain/bareme/cfe';
+import { baseVotee } from '../domain/calculs/communeCfe';
 import { type DateISO, type Euros, euros } from '../domain/types';
-import type { Faits } from './schema';
+import type { CommuneDuSiege, Faits } from './schema';
 import { caEncaisseAnnee, moisCourant } from './selecteurs';
 
 /** Le chiffre d'affaires qui situe la base minimum d'une année. */
@@ -61,19 +67,40 @@ export function caDeReferenceCfe(faits: Faits, annee: number): ReferenceCfe | nu
   return { ca: euros(encaisse * 12 / mois), annee: reference, encaisse, mois };
 }
 
+/** La commune du siège, tant qu'elle est encore celle de l'adresse : le taux d'une autre ne vaut rien. */
+export function communeDuSiege(faits: Faits): CommuneDuSiege['commune'] | null {
+  const c = faits.communeCfe;
+  return c !== undefined && c.codePostal === faits.entreprise.codePostal && c.ville === faits.entreprise.ville ? c.commune : null;
+}
+
+/**
+ * La CFE d'une année d'après la commune du siège, par le calcul du simulateur
+ * (`montantCfe`). `null` : pas due, ou pas estimable.
+ */
+export function cfeEstimee(faits: Faits, annee: number): (MontantCfe & { readonly commune: string }) | null {
+  const commune = communeDuSiege(faits);
+  const reference = caDeReferenceCfe(faits, annee);
+  if (commune === null || reference === null
+    || !cfeDue(regimeCfe(faits.entreprise.debutActivite, annee, reference.ca))) return null;
+  const base = baseVotee(commune, annee, reference.ca);
+  return base === null ? null : { ...montantCfe(base, commune.taux / 100), commune: commune.nom };
+}
+
 export interface CfeAuDouzieme {
   readonly montant: Euros;
   /** Le jour où elle se paie : le 15 décembre, reporté au jour ouvré. */
   readonly le: DateISO;
-  /** L'avis de l'an passé, la base du douzième. */
+  /** Le montant dont partent les douzièmes : l'avis de l'an passé, ou l'estimation. */
   readonly reference: Euros;
+  /** Estimée d'après cette commune ; `null` quand un avis de l'an passé la donne. */
+  readonly commune: string | null;
   /** Les douzièmes comptés : le rang du mois courant. */
   readonly douziemes: number;
 }
 
 /**
- * La CFE est due cette année, son avis n'est pas saisi, et l'an passé n'en
- * donne aucun : rien ne se met de côté, et l'écran doit le dire au lieu de
+ * La CFE est due cette année, son avis n'est pas saisi, l'an passé n'en donne
+ * aucun, et la commune ne permet pas de l'estimer : rien ne se met de côté, et l'écran doit le dire au lieu de
  * « rien à garder » — la deuxième année d'activité, elle est due.
  */
 export function cfeDueSansReference(faits: Faits, maintenant: Date = new Date()): boolean {
@@ -85,7 +112,7 @@ export function cfeDueSansReference(faits: Faits, maintenant: Date = new Date())
   return cfeDue(regimeCfe(debut, annee, caReference)) && cfeAuDouzieme(faits, maintenant) === null;
 }
 
-/** `null` quand rien n'est à provisionner : avis de l'année saisi, année de création, ou aucun avis de référence. */
+/** `null` quand rien n'est à provisionner : avis de l'année saisi, année de création, ou ni avis ni commune pour l'estimer. */
 export function cfeAuDouzieme(faits: Faits, maintenant: Date = new Date()): CfeAuDouzieme | null {
   const m = moisCourant(maintenant);
   const annee = Number(m.slice(0, 4));
@@ -94,10 +121,12 @@ export function cfeAuDouzieme(faits: Faits, maintenant: Date = new Date()): CfeA
   const debut = faits.entreprise.debutActivite;
   const caReference = caDeReferenceCfe(faits, annee)?.ca ?? null;
   if (regimeCfe(debut, annee, caReference).type === 'exonere-creation') return null;
-  const reference = cfe
+  const avis = cfe
     .filter((e) => e.echeanceLe.startsWith(String(annee - 1)))
     .reduce((t, e) => t + (e.montantPaye ?? e.montant), 0);
+  const estimee = avis > 0 ? null : cfeEstimee(faits, annee);
+  const reference = estimee?.total ?? avis;
   if (reference <= 0) return null;
   const douziemes = Number(m.slice(5, 7));
-  return { montant: euros(reference * douziemes / 12), le: paiementCfe(annee).date, reference: euros(reference), douziemes };
+  return { montant: euros(reference * douziemes / 12), le: paiementCfe(annee).date, reference: euros(reference), commune: estimee?.commune ?? null, douziemes };
 }

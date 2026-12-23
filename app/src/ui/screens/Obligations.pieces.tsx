@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { DateISO } from '../../domain/types';
 import { type EtatDePiece, NOM_DE_PIECE, type PieceAFournir } from '../../domain/calculs/pieces';
-import { etatDesPieces } from '../../state/selecteurs.obligations';
+import { etatDesPieces } from '../../state/selecteurs.pieces';
 import type { Faits } from '../../state/schema';
 import { EditeurPiece } from './Obligations.piece';
 import { jourSitue } from './Obligations.lecture';

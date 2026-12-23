@@ -34,7 +34,7 @@ import type { NatureDette, VentilationProvisions } from '../domain/calculs/provi
 import { type Euros, type Resolution, euros } from '../domain/types';
 import { type DetailDette, detailDette } from '../domain/calculs/detailDette';
 import type { Faits } from './schema';
-import { echeancesDuComptePro, moisCourant, tvaAReverserDe, tvaDesDepensesPayees, periodesUrssafEffectives, recettesEncaissees, sousAcreLe, tauxImpotAu } from './selecteurs';
+import { echeancesDues, moisCourant, tvaAReverserDe, tvaDesDepensesPayees, periodesUrssafEffectives, recettesEncaissees, sousAcreLe, tauxImpotAu } from './selecteurs';
 import { etatPilote, impotRevenuAProvisionner } from './selecteurs.pilote';
 import { AUTOLIQUIDATION_TVA } from '../domain/bareme/tva.reconnus';
 
@@ -95,7 +95,7 @@ export function detailDeLaDette(
     nature,
     // Les mêmes échéances que la source : l'impôt réglé depuis le compte
     // personnel n'y est pas, il n'a rien à faire dans le détail non plus.
-    echeancesDuComptePro(faits),
+    echeancesDues(faits, maintenant),
     recettesEncaissees(faits),
     { mois: moisDeclares(faits.periodesDeclarees, faits.echeances) },
     {
