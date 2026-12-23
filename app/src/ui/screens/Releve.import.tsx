@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import { ajouterCompte } from '../../state/ecritures.achats';
 import { importerReleve } from '../../state/ecritures.carnet';
 import { classerLesSures } from '../../state/ecritures.classement';
+import { rapprocherLesSures } from '../../state/ecritures.rangement';
 import { useFaits } from '../../state/store';
 import { LIBELLE_COMPTE_MAX, libelleCompteValide, libelleDuCompte } from '../../domain/calculs/comptes';
 import { motifReleveTropVolumineux } from '../../infra/releveCsv';
@@ -68,7 +69,7 @@ export function ImportDuReleve() {
         setNomNouveau('');
       }
       const { ajoutes, deja, rattaches, nouvelles } = importerReleve(lecture.rapport.lignes, compteId);
-      const seules = classerLesSures(nouvelles);
+      const seules = classerLesSures(nouvelles) + rapprocherLesSures();
       const nomCompte = libelleDuCompte(useFaits.getState().faits.comptes, compteId);
       const suite = useFaits.getState().faits;
       const { nombre, rangees } = vueDesQuestions(suite, new Date(), 0);
@@ -80,10 +81,9 @@ export function ImportDuReleve() {
         texte: `${ajoutes} opération(s) ajoutée(s)`
           + (deja > 0 ? `, ${deja} déjà présente(s) et non dupliquée(s)` : '')
           + (rattaches > 0 && nomCompte !== null ? `, dont ${rattaches} rattachée(s) au compte « ${nomCompte} »` : '')
-          + (seules > 0 ? `, ${seules} classée(s) seule(s)` : '')
+          + (seules > 0 ? `, ${seules} rapprochée(s) seule(s)` : '')
           + '.'
-          + (payees.length === 0 ? '' : ` ${enumerer(payees.map((x) => x.titre))} : payée${payees.length > 1 || payees[0]?.plusieurs === true ? 's' : ''} d’après ce relevé.`)
-          + (rangees.length === 0 ? '' : ` ${rangees.length} ligne${rangees.length > 1 ? 's' : ''} rangée${rangees.length > 1 ? 's' : ''}, à enregistrer.`)
+          + (payees.length === 0 ? '' : ` ${enumerer(payees.map((x) => x.titre))} : payée${payees.length > 1 || payees[0]?.plusieurs === true ? 's' : ''} d’après ce relevé, à confirmer d’un clic.`)
           + (nombre === 0 ? '' : ` ${nombre} à vérifier.`),
         rapport: lecture.rapport
       });

@@ -279,8 +279,7 @@ export function soldeDerive(
   // resteraient ambigus (voir l'en-tête du fichier). `soldeBancaire` est
   // réutilisée telle quelle : une seule fonction somme un solde initial et des
   // mouvements, qu'ils soient TOUS les mouvements d'un relevé complet ou,
-  // comme ici, le seul sous-ensemble qui ne double aucun fait. Ce sous-ensemble
-  // ne dépend pas de la date : voir l'en-tête de la fonction.
+  // comme ici, le seul sous-ensemble qui ne double aucun fait.
   /*
    * L'ABSTENTION EST TOTALE, OU ELLE FAIT DISPARAÎTRE DE L'ARGENT.
    *
@@ -310,7 +309,9 @@ export function soldeDerive(
    */
   const mouvementsRetenus = soldeInitialAu === null
     ? mouvements.filter((m) => !m.ignoree)
-    : mouvements.filter((m) => m.sansContrepartie !== null && !m.ignoree);
+    // Une ligne d'avant le solde de départ y est déjà : dix euros versés à
+    // l'ouverture du compte se comptaient une seconde fois.
+    : mouvements.filter((m) => m.sansContrepartie !== null && !m.ignoree && m.date > soldeInitialAu);
   const partBanque = soldeBancaire(soldeInitial, mouvementsRetenus);
 
   // Sans date, aucun fait n'est retenu : voir l'en-tête de la fonction. Avec

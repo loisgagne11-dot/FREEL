@@ -467,12 +467,27 @@ export const estAuReleve = (faits: Faits, id: string): boolean =>
  * sorti d'ici. L'écarter dès qu'un virement « pour l'impôt » existe ailleurs
  * dans l'année le ferait disparaître — sa ligne, rapprochée, ne compte pas non
  * plus — et le solde remontait de 150 € déjà partis.
+ *
+ * Et sauf celle qui reste à payer, tant qu'aucun virement ne l'a couverte :
+ * l'argent est encore ici. Trois mensualités de 300 € virées, et la
+ * quatrième, due dans cinq jours, quittait les provisions pour « à toi ».
  */
 export function echeancesDuComptePro(
   faits: Faits, echeances: readonly Echeance[] = faits.echeances
 ): readonly Echeance[] {
-  return echeances.filter((e) => e.nature !== 'impot' || !impotRegleDepuisLePerso(faits, exerciceDe(e))
-    || estAuReleve(faits, e.id));
+  const avances = new Map<number, number>();
+  const avance = (annee: number): number => avances.get(annee) ?? virementsImpotDe(faits, annee) - echeances
+    .filter((x) => x.nature === 'impot' && x.payeeLe !== null && exerciceDe(x) === annee && !estAuReleve(faits, x.id))
+    .reduce((t, x) => t + (x.montantPaye ?? x.montant), 0);
+  const duPerso = new Set<Echeance>();
+  for (const e of [...echeances].filter((x) => x.nature === 'impot').sort((x, y) => x.echeanceLe.localeCompare(y.echeanceLe))) {
+    const annee = exerciceDe(e);
+    if (!impotRegleDepuisLePerso(faits, annee) || estAuReleve(faits, e.id)) continue;
+    if (e.payeeLe !== null) { duPerso.add(e); continue; }
+    const reste = avance(annee) - e.montant;
+    if (reste >= -0.005) { duPerso.add(e); avances.set(annee, reste); }
+  }
+  return duPerso.size === 0 ? echeances : echeances.filter((e) => !duPerso.has(e));
 }
 
 

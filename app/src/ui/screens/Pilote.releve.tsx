@@ -19,7 +19,7 @@ const n = (x: number, un: string, plusieurs = `${un}s`): string => `${x} ${x > 1
  * Ce que le relevé apporte à « À faire » : les factures qu'il montre payées, à
  * confirmer d'un clic (demande du 23/12), puis les lignes que FREEL n'a pas su
  * ranger (planche `pilote-releve-a-trancher.html`) et celles qui attendent
- * « Enregistrer ».
+ * leur rapprochement.
  *
  * Seules les factures se confirment d'ici : le reste se lit au relevé avant
  * d'être écrit, et le propriétaire refuse qu'un écran en redise un autre.
@@ -59,10 +59,10 @@ export function GroupeDuReleve({ court }: { readonly court: boolean }) {
       <>
         {payees}
         {(nombre > 0 || aEcrire > 0) && (
-          <Porte nom={<Etat ton="attention">{nombre > 0 ? 'À trancher' : 'Ton relevé'}</Etat>} href={REPONDRE} geste={nombre > 0 ? 'Répondre' : 'Voir'}
+          <Porte nom={<Etat ton="attention">{nombre > 0 ? 'À trancher' : 'Ton relevé'}</Etat>} href={REPONDRE} geste={nombre > 0 ? 'Répondre' : 'Rapprocher'}
             note={[
               ...(premiere === undefined ? [] : [`${n(nombre, 'question')} sur ton relevé · ${premiere.question.replace(/ \?$/u, '\u00a0?')}`]),
-              ...(aEcrire > 0 ? [n(aEcrire, 'ligne rangée, à enregistrer', 'lignes rangées, à enregistrer')] : [])
+              ...(aEcrire > 0 ? [n(aEcrire, 'ligne reconnue, à rapprocher', 'lignes reconnues, à rapprocher')] : [])
             ].join(' · ')} />
         )}
       </>
@@ -94,9 +94,9 @@ export function GroupeDuReleve({ court }: { readonly court: boolean }) {
         </div>
       )}
       {aEcrire > 0 && (
-        <div className={st.groupe} role="group" aria-label="Rangées, à enregistrer">
-          <h3 className={st.titreGroupe}><Etat ton="attention">{n(aEcrire, 'ligne rangée, à enregistrer', 'lignes rangées, à enregistrer')}</Etat></h3>
-          <a className={st.geste} href={REPONDRE}>Voir<span aria-hidden="true">&nbsp;›</span></a>
+        <div className={st.groupe} role="group" aria-label="Reconnues, à rapprocher">
+          <h3 className={st.titreGroupe}><Etat ton="attention">{n(aEcrire, 'ligne reconnue, à rapprocher', 'lignes reconnues, à rapprocher')}</Etat></h3>
+          <a className={st.geste} href={REPONDRE}>Rapprocher<span aria-hidden="true">&nbsp;›</span></a>
         </div>
       )}
     </>

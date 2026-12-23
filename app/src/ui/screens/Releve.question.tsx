@@ -2,7 +2,7 @@ import { type ReactNode, Suspense, useState } from 'react';
 import { classerVirementAvecImpot, marquerSansContrepartie, rapprocherMouvement, retirerMouvement } from '../../state/ecritures.achats';
 import { encaisserRecette } from '../../state/ecritures.recettes';
 import { payerCotisation } from '../../state/ecritures.classement';
-import { noterAutreDepense } from '../../state/ecritures.rangement';
+import { encaisserAvecSaTva, noterAutreDepense } from '../../state/ecritures.rangement';
 import { classerEnAssurance, rangerDansRecurrente } from '../../state/ecritures.recurrentes';
 import { encaisserEtRelier, reglerEcheance, regrouper } from '../../state/ecritures.regroupements';
 import { fournisseurDepuisLibelle } from '../../state/selecteurs.achats.suivi';
@@ -12,12 +12,16 @@ import { type PropositionGroupee, dettesDuLibelle } from '../../state/selecteurs
 import { periodesARegler } from '../../state/selecteurs.obligations';
 import { useFaits } from '../../state/store';
 import type { EcritureRapprochable, MouvementBancaire } from '../../domain/calculs/banque';
+import { libelleLisible } from '../../domain/calculs/banque.libelle';
+import { cleDeLibelle } from '../../domain/calculs/banque.regles';
+import { joursEntre } from '../../domain/dates';
 import { categorieDevinee } from '../../domain/calculs/banque.question';
-import { REPAS } from '../../domain/calculs/depenses.categories';
+import { type CategorieDepense, REPAS } from '../../domain/calculs/depenses.categories';
 import { rythmeVu } from '../../domain/calculs/depenses.prevues';
 import type { NatureDette } from '../../domain/calculs/provisions';
 import { AvertirEcheance } from '../components/AvertirEcheance';
 import type { EtapeDeReponse } from '../components/AutreChose';
+import { EN_UN_CLIC, noteeEn } from '../rubriques';
 import { TOUS_LES } from '../rythmes';
 import { ConfirmationSurPlace } from '../components/ConfirmationSurPlace';
 import { Montant } from '../components/Montant';
@@ -62,7 +66,7 @@ export function Ligne({ date, montant, titre, banque, details, compte, gestes, s
         <b>{onDeplier === undefined ? titre
           : <button type="button" className={styles.deplier} aria-expanded={depliee === true} onClick={onDeplier}>{titre}</button>}</b>{' '}
         <small>
-          {enCarte && `${dateCourte(date).replace(/\s\d{4}$/u, '')}, `}<span>{banque || 'Sans libellé'}</span>
+          {enCarte && `${dateCourte(date).replace(/\s\d{4}$/u, '')}, `}<span>{libelleLisible(banque) || 'Sans libellé'}</span>
           {[...details, compte].filter((x) => x !== null).map((x, i) => <span key={i}>{' · '}{x}</span>)}
         </small>
       </span>{' '}
@@ -101,7 +105,7 @@ export function LigneQuiAttend({ ligne, groupe = null, echeance, compte, onRepon
   /** Dans Achats, on vient poser une facture : le formulaire s'ouvre d'ici, prérempli de la ligne. */
   readonly avecPiece?: boolean;
 }) {
-  const { mouvement: m, candidats, facture, factures, periodeUrssaf, demande, autreMontant, recurrente, partage } = ligne;
+  const { mouvement: m, candidats, facture, factures, periodeUrssaf, demande, autreMontant, recurrente, partage, tvaAbsente } = ligne;
   const telephone = useTelephone();
   const [ouverte, setOuverte] = useState(false);
   const [refus, setRefus] = useState<string | null>(null);
@@ -115,6 +119,7 @@ export function LigneQuiAttend({ ligne, groupe = null, echeance, compte, onRepon
      proposée : un trimestre payé en retard, d'un autre montant que le calcul,
      n'avait aucune réponse juste. */
   const urssaf = demande.question === 'urssaf' && premier === undefined && groupe === null && autreMontant === null;
+  const jumeau = urssaf ? faits.mouvementsBancaires.find((x) => x.id !== m.id && x.date < m.date && Math.abs(x.montant - m.montant) < 0.005 && joursEntre(x.date, m.date) <= 92 && cleDeLibelle(x.libelle) === cleDeLibelle(m.libelle)) : undefined;
   const autresPeriodes = urssaf ? periodesARegler(faits, m.date).filter((p) => p.id !== periodeUrssaf?.id) : [];
 
   /** Écrit, et dit le refus s'il y en a un ; sinon la ligne reste en place, classée. */
@@ -127,10 +132,15 @@ export function LigneQuiAttend({ ligne, groupe = null, echeance, compte, onRepon
 
   const principal = (texte: string, faire: () => void) => <button type="button" className={styles.oui} onClick={faire}>{texte}</button>;
   const second = (texte: string, faire: () => void) => <button type="button" className={styles.aussi} onClick={faire}>{texte}</button>;
-  const autreDepense = () => second(categorieDevinee(m.libelle) ?? 'Autre dépense', () => {
-    noterAutreDepense(m.id, categorieDevinee(m.libelle));
-    onRepondu('Notée dans tes achats. Sa facture s’y ajoute quand tu l’as.');
-  });
+  /** « Repas », « Matériel » : d'un clic. « Autre dépense » les notait sans dire quoi, et la catégorie se refaisait dans Achats. */
+  const noter = (categorie: CategorieDepense) => (): void => { noterAutreDepense(m.id, categorie); onRepondu(noteeEn(m.libelle, categorie)); };
+  const enUnClic = (): ReactNode => {
+    const devinee = categorieDevinee(m.libelle);
+    return <>
+      {devinee !== null && principal(devinee, noter(devinee))}
+      {EN_UN_CLIC.filter((c) => c !== devinee).map((c) => <span key={c}>{second(c, noter(c))}</span>)}
+    </>;
+  };
   /** « TVA » : l'échéance de cette nature si une seule ressemble au montant ; sinon, on choisit laquelle. */
   const regler = (nature: NatureDette): void => {
     const siennes = echeancesAttendues(faits).filter((e) => e.reglable && e.dette === nature);
@@ -171,6 +181,10 @@ export function LigneQuiAttend({ ligne, groupe = null, echeance, compte, onRepon
     details = ['plusieurs clients te doivent ce montant TTC'];
     ecritAilleurs = true;
     oui = factures.map((f) => <span key={f.id}>{second(f.libelle.replace(/^Facture /u, ''), () => tenter(encaisserRecette(f.id, m.date, 'virement') ?? rapprocherMouvement(m.id, f.id)))}</span>);
+  } else if (tvaAbsente !== null) {
+    details = [<Montant key="t">{`notée ${auCentime(tvaAbsente.montant)} sans TVA, reçue ${auCentime(m.montant)} TTC`}</Montant>];
+    ecritAilleurs = true;
+    oui = principal('Oui, ajouter sa TVA', () => tenter(encaisserAvecSaTva(m.id, tvaAbsente.id)));
   } else if (autreMontant !== null) {
     details = [autreMontant.estimee ? autreMontant.montantConnu ? 'FREEL l’avait estimée' : 'ton avis donne le montant exact' : 'le montant prélevé fera foi'];
     ecritAilleurs = true;
@@ -184,7 +198,8 @@ export function LigneQuiAttend({ ligne, groupe = null, echeance, compte, onRepon
     ecritAilleurs = true;
     details = [periodeUrssaf !== null ? 'période pas encore déclarée ici : son estimation compte encore dans ton dû'
       : autresPeriodes.length > 0 ? 'dis pour quelle période : elle sera notée déclarée et payée'
-        : 'aucune échéance de ce montant : note ce qui a été débité sur l’échéance, puis reviens ici'];
+        : jumeau !== undefined ? `même montant que le prélèvement du ${dateCourte(jumeau.date)}, déjà réglé`
+          : 'aucune échéance de ce montant : note ce qui a été débité sur l’échéance, puis reviens ici'];
     oui = (
       <>
         {periodeUrssaf !== null && principal('Oui, déclarée et payée', () => tenter(payerCotisation(m.id)))}
@@ -216,7 +231,7 @@ export function LigneQuiAttend({ ligne, groupe = null, echeance, compte, onRepon
     oui = (
       <>
         <a className={styles.oui} href={`#/achats/repas:${encodeURIComponent(m.id)}`}>Repas pro, photo du ticket</a>
-        {second('Ticket plus tard', () => { noterAutreDepense(m.id, REPAS); onRepondu('Noté dans tes achats. Son ticket s’y ajoute quand tu l’as.'); })}
+        {second('Ticket plus tard', () => { noterAutreDepense(m.id, REPAS); onRepondu(noteeEn(m.libelle, REPAS)); })}
       </>
     );
   } else if (demande.question === 'assurance') {
@@ -234,7 +249,7 @@ export function LigneQuiAttend({ ligne, groupe = null, echeance, compte, onRepon
     ecritAilleurs = true;
     oui = <>{second('TVA', () => regler('tva'))}{second('Impôt', () => regler('impot'))}{second('CFE', () => regler('cfe'))}</>;
   } else if (debit) {
-    oui = <>{avecPiece && <a className={styles.oui} href={`#/achats/depense:${encodeURIComponent(m.id)}`}>Un achat, avec sa pièce</a>}{autreDepense()}{second('Elle revient', () => setFenetre('revient'))}</>;
+    oui = <>{avecPiece && <a className={styles.oui} href={`#/achats/depense:${encodeURIComponent(m.id)}`}>Un achat, avec sa pièce</a>}{enUnClic()}{second('Elle revient', () => setFenetre('revient'))}</>;
   }
 
   const montant = somme(groupe?.lignes ?? [m]);
@@ -280,7 +295,7 @@ export function Retirer({ mouvement: m }: { readonly mouvement: MouvementBancair
   return (
     <ConfirmationSurPlace
       libelle="Retirer du relevé"
-      precision={`${m.libelle || 'sans libellé'}, ${dateCourte(m.date)}`}
+      precision={`${libelleLisible(m.libelle) || 'sans libellé'}, ${dateCourte(m.date)}`}
       classeDeclencheur={styles.actionDiscrete}
       consequence={(
         <>

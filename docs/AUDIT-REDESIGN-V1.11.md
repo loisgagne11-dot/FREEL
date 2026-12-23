@@ -2391,6 +2391,17 @@ Captures Calme et Nuit, 1 440 et 390 px, relues.
 | Téléphone | Un écran de haut ou presque : les parties sont repliées, une année à la fois dans les résultats, douze barres couchées au lieu de trente-trois debout | idem |
 | Nombres de 2027 | 92 116 € au lieu de 92 990 € sur la planche : les congés suivent la règle décidée après elle, un douzième par mois | écart voulu |
 
+## 23/12 — Lot 113, le relevé se rapproche seul
+
+Pas de nouvelle planche : la planche `releve-par-rubrique.html`, corrigée d'après son essai.
+
+| Écran | Livré | Écart |
+|---|---|---|
+| Ton relevé | Un bandeau dit combien de lignes se sont rapprochées, avec « Annuler » | « Enregistrer » disparaît : demandé le 23/12 |
+| Une question | Catégories en pastilles, réponse principale pleine | La planche n'avait qu'« Autre dépense » |
+| C'est quoi ? | Cinq groupes : une dépense, la facture sous la main, une dépense qui revient, un prélèvement, un virement ou autre chose | La planche listait des rubriques à plat |
+| Achats sans catégorie, Pas sur ton relevé | Deux cartes sous « À vérifier », seulement quand il y en a | Absentes de la planche : à voir par le propriétaire |
+
 ## 23/12 — Lot 112, le relevé rangé par rubrique
 
 Planche `releve-par-rubrique.html`, comparée en image, bureau et 390 px.

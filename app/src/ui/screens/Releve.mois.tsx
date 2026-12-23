@@ -126,7 +126,7 @@ function Part({ part: p, gestes: g }: { readonly part: PartDuMois; readonly gest
     return (
       <LigneTranchee ligne={reglee} {...(p.groupe === null ? {} : { titre: p.nom, montant: p.montant })} echeance={enFace} compte={g.compteDe(reglee.lignes[0])}
         prendreLeFocus={false} onModifier={recurrente === undefined ? undefined : () => g.onRecurrente(recurrente)}
-        onRepondu={() => g.onRepondu(reglee.lignes.map((x) => x.id), null)} onRefus={g.onRefus} />
+        onRepondu={() => { g.onRepondu(reglee.lignes.map((x) => x.id), null); window.setTimeout(g.onVerifier); }} onRefus={g.onRefus} />
     );
   }
   const x = g.ranges.get(p.lignes[0] ?? '');
@@ -182,7 +182,7 @@ function LigneRangee({ part: p, rangement: x, gestes: g }: { readonly part: Part
    ───────────────────────────────────────────────────────────────────────── */
 
 /** « à venir le 31 décembre » ; d'un mois passé, « attendue depuis le 31 octobre ». */
-const quand = (d: DateISO, mois: Mois, facture: boolean): string => (d.startsWith(mois) ? `${facture ? 'attendue' : 'à venir'} le ` : 'attendue depuis le ') + leJour(d, dateDuJour());
+const quand = (d: DateISO, mois: Mois, facture: boolean): string => (!d.startsWith(mois) ? 'attendue depuis le ' : facture ? 'attendue le ' : d < dateDuJour() ? 'pas encore vue, due le ' : 'à venir le ') + leJour(d, dateDuJour());
 const nomAttendu = (a: Attendu): string => (a.type === 'recurrente' ? a.recurrente.libelle : a.type === 'facture' ? a.facture.numero || a.facture.libelle : a.echeance.libelle);
 
 /**

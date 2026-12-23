@@ -2,6 +2,8 @@ import { type CSSProperties, type ReactNode, useMemo, useState } from 'react';
 import type { EcritureRapprochable, MouvementBancaire } from '../../domain/calculs/banque';
 import { estATraiter } from '../../domain/calculs/banque.etat';
 import { categorieDevinee } from '../../domain/calculs/banque.question';
+import { type CategorieDepense, categoriesProposees } from '../../domain/calculs/depenses.categories';
+import { libelleLisible } from '../../domain/calculs/banque.libelle';
 import { cleDeLibelle } from '../../domain/calculs/banque.regles';
 import type { NatureDette } from '../../domain/calculs/provisions';
 import { marquerSansContrepartie, rapprocherMouvement, retirerMouvement } from '../../state/ecritures.achats';
@@ -12,7 +14,7 @@ import { echeancesAttendues } from '../../state/selecteurs.attendus';
 import { dateDuJour } from '../../state/selecteurs';
 import { useFaits } from '../../state/store';
 import { auCentime, dateCourte, eurExact } from '../format';
-import { type RubriqueNommee, TEINTE_RUBRIQUE } from '../rubriques';
+import { EN_UN_CLIC, type RubriqueNommee, TEINTE_RUBRIQUE, noteeEn } from '../rubriques';
 import { leJour } from '../screens/Pilote.pieces';
 import { AutreCompte } from './AutreCompte';
 import { AvertirEcheance } from './AvertirEcheance';
@@ -50,6 +52,29 @@ function Reponse({ titre, sous, montant, rubrique, onChoisir, href }: {
   );
   return <li>{href !== undefined ? <a className={styles.reponse} href={href}>{contenu}</a>
     : <button type="button" className={styles.reponse} onClick={onChoisir}>{contenu}</button>}</li>;
+}
+
+/** Celle que le libellé laisse deviner, puis les plus courantes, puis les autres par ordre alphabétique. */
+function parUsage(devinee: CategorieDepense | null): readonly CategorieDepense[] {
+  const autres = [...categoriesProposees(null)].sort((a, b) => a.localeCompare(b, 'fr'));
+  return [...new Set([...(devinee === null ? [] : [devinee]), ...EN_UN_CLIC, ...autres])];
+}
+
+/** Des réponses courtes, d'un toucher, sous leur nom de famille. */
+function Pastilles({ titre, rubrique, choix }: {
+  readonly titre: string; readonly rubrique?: RubriqueNommee;
+  readonly choix: readonly { readonly nom: string; readonly rubrique?: RubriqueNommee; readonly faire: () => void }[];
+}) {
+  return (
+    <div role="group" aria-label={titre}>
+      <h3 className={styles.famille}>{titre}</h3>
+      <div className={styles.pastilles}>
+        {choix.map((c) => (
+          <button key={c.nom} type="button" style={{ '--teinte': TEINTE_RUBRIQUE[c.rubrique ?? rubrique ?? 'hors'] } as CSSProperties} onClick={c.faire}>{c.nom}</button>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 /**
@@ -103,11 +128,12 @@ export function AutreChose({ mouvement: m, echeance, depart = 'choix', dette = n
     if (lue !== undefined && estATraiter(lue)) onFermer(); else onRepondu(null);
   };
   const dansLeSolde = (): void => saufEcheance(() => onRepondu(regleRetenue(m.libelle, m.montant, 'dans ton solde, sans pièce', classerSansEcriture(m.id, 'autre'))));
+  const noter = (categorie: CategorieDepense | null): void => saufEcheance(() => { noterAutreDepense(m.id, categorie); onRepondu(noteeEn(m.libelle, categorie)); });
   const horsActivite = (): void => onRepondu(regleRetenue(m.libelle, m.montant, 'hors de ton activité', classerSansEcriture(m.id, 'ignorer')));
 
   const retirer = (
     <div className={styles.retirer}>
-      <ConfirmationSurPlace libelle="Retirer cette ligne du relevé" precision={`${m.libelle || 'sans libellé'}, ${dateCourte(m.date)}`}
+      <ConfirmationSurPlace libelle="Retirer cette ligne du relevé" precision={`${libelleLisible(m.libelle) || 'sans libellé'}, ${dateCourte(m.date)}`}
         classeDeclencheur={styles.discret} libelleConfirmer="Retirer la ligne"
         consequence={<>Cette ligne quittera le relevé. Un nouvel import du même relevé la ramènerait.</>}
         onConfirmer={() => { retirerMouvement(m.id); onRepondu(null); }} />
@@ -120,22 +146,30 @@ export function AutreChose({ mouvement: m, echeance, depart = 'choix', dette = n
       {/* Une fenêtre déjà remplie par la proposition n'a pas de « retour » : elle ne vient de nulle part. */}
       {etape !== 'choix' && depart === 'choix' && <button type="button" className={styles.retour} onClick={() => { setRefus(null); setEnSuspens(null); setEtape(etape === 'impot' ? 'moi' : 'choix'); }}>‹ Retour</button>}
       {etape !== 'autre_compte' && (
-        <p className={styles.ligneDite}>{m.libelle || 'Sans libellé'}, le {leJour(m.date, aujourdhui)}, <Montant>{`${m.montant > 0 ? '+' : ''}${eurExact(m.montant)}`}</Montant></p>
+        <p className={styles.ligneDite}>{libelleLisible(m.libelle) || 'Sans libellé'}, le {leJour(m.date, aujourdhui)}, <Montant>{`${m.montant > 0 ? '+' : ''}${eurExact(m.montant)}`}</Montant></p>
       )}
       {etape === 'choix' && (
         <>
+          {debit && (
+            <>
+              {/* Onze lignes se faisaient défiler, et « Autre dépense » ne disait pas quoi : un repas se touche maintenant du premier coup. */}
+              <Pastilles titre="Une dépense" rubrique="ponctuelle" choix={[
+                ...parUsage(categorieDevinee(m.libelle)).map((c) => ({ nom: c as string, faire: () => noter(c) })),
+                { nom: 'Sans catégorie', faire: () => noter(null) }
+              ]} />
+              <ul className={styles.choix}>
+                <Reponse rubrique="ponctuelle" titre="J’ai la facture sous la main" sous="tu la joins tout de suite" href={`#/achats/depense:${encodeURIComponent(m.id)}`} />
+                <Reponse rubrique="revient" titre="Dépense qui revient" sous="assurance, abonnement : tu lui donnes son nom" onChoisir={() => saufEcheance(() => setEtape('revient'))} />
+              </ul>
+              <Pastilles titre="Un prélèvement" choix={NATURES.map(([cle, nom]) => ({ nom, rubrique: cle, faire: () => { setNature(cle); setEtape('echeance'); } }))} />
+              <h3 className={styles.famille}>Un virement, ou autre chose</h3>
+            </>
+          )}
           <ul className={styles.choix}>
             {debit ? (
               <>
                 {/* Sur les DÉBITS seulement : un crédit ne peut pas être un virement qu'on s'est versé. */}
                 <Reponse rubrique="remuneration" titre="Rémunération" sous="un virement pour toi, avec ou sans part d’impôt" onChoisir={() => saufEcheance(() => setEtape('moi'))} />
-                {NATURES.map(([cle, nom]) => <Reponse key={cle} rubrique={cle} titre={nom} onChoisir={() => { setNature(cle); setEtape('echeance'); }} />)}
-                <Reponse rubrique="revient" titre="Dépense qui revient" sous="assurance, abonnement : tu lui donnes son nom" onChoisir={() => saufEcheance(() => setEtape('revient'))} />
-                <Reponse rubrique="ponctuelle" titre="Autre dépense" sous="repas, matériel, logiciel : sa facture s’ajoute après" onChoisir={() => saufEcheance(() => {
-                  noterAutreDepense(m.id, categorieDevinee(m.libelle));
-                  onRepondu('Notée dans tes achats. Sa facture s’y ajoute quand tu l’as.');
-                })} />
-                <Reponse rubrique="ponctuelle" titre="Autre dépense, avec sa facture" sous="tu l’as sous la main" href={`#/achats/depense:${encodeURIComponent(m.id)}`} />
                 <Reponse rubrique="autre_compte" titre="Mon autre compte pro" sous="un virement, pour payer des prélèvements" onChoisir={() => setEtape('autre_compte')} />
                 <Reponse rubrique="banque" titre="Frais de banque, un remboursement" sous="compte dans ton solde" onChoisir={dansLeSolde} />
               </>

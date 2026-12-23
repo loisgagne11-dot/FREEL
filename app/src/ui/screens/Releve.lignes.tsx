@@ -1,8 +1,10 @@
-import { useState } from 'react';
-import { reprendreLesLignes } from '../../state/ecritures.rangement';
+import { useEffect, useState } from 'react';
+import { classerDepenses, reprendreLesLignes } from '../../state/ecritures.rangement';
 import { defaireRegroupement } from '../../state/ecritures.regroupements';
 import type { EcritureRapprochable } from '../../domain/calculs/banque';
 import { classeeSeule } from '../../domain/calculs/banque.etat';
+import { REPAS, categoriesProposees, estCategorieDepense } from '../../domain/calculs/depenses.categories';
+import { useFaits } from '../../state/store';
 import { echeanceDite } from '../components/AvertirEcheance';
 import { VirementAvecImpot } from '../components/VirementAvecImpot';
 import type { LigneReglee } from '../lignesReglees';
@@ -29,20 +31,32 @@ export function LigneTranchee({ ligne: r, titre = r.titre, montant = r.montant, 
   const m = r.groupe === null ? r.lignes[0] : undefined;
   const seule = m !== undefined && classeeSeule(m);
   const versement = m !== undefined && m.rapprocheAvec === null && m.sansContrepartie === 'remuneration';
+  const achat = useFaits((e) => (m?.rapprocheAvec == null ? undefined : e.faits.depenses.find((d) => d.id === m.rapprocheAvec && d.recurrenteId == null)));
   const [avecImpot, setAvecImpot] = useState(false);
   const [depliee, setDepliee] = useState(prendreLeFocus || echeance !== null);
+  /* Répondre à la suivante replie celle d'avant : cinq réponses dépliées repoussaient les questions hors de l'écran. */
+  useEffect(() => { if (enCarte && !prendreLeFocus && echeance === null) setDepliee(false); }, [enCarte, prendreLeFocus, echeance]);
   const reprendre = (): void => {
     const motif = r.lignes.length > 0 ? reprendreLesLignes(r.lignes.map((x) => x.id)) : r.groupe !== null ? defaireRegroupement(r.groupe.id) : null;
     if (motif !== null) { onRefus(motif); return; }
     onRepondu();
   };
-  const mot = seule ? 'Annuler' : r.groupe !== null || m?.rapprocheAvec != null ? 'Défaire' : 'Reprendre';
+  /* « Annuler » laissait chercher où choisir ensuite : elle repasse en question, avec toutes ses réponses. */
+  const mot = seule ? 'Changer de rubrique' : r.groupe !== null || m?.rapprocheAvec != null ? 'Défaire' : 'Reprendre';
   return (
-    <Ligne date={r.date} montant={montant} titre={titre} banque={r.banque} details={r.details} compte={compte} enCarte={enCarte}
+    <Ligne date={r.date} montant={montant} titre={enCarte && echeance === null ? <><span aria-hidden="true" className={styles.faite}>✓ </span>{titre}</> : titre} banque={r.banque} details={r.details} compte={compte} enCarte={enCarte}
       depliee={depliee} onDeplier={() => setDepliee(!depliee)}
       gestes={depliee && (
         <>
-          {r.sansPiece !== null && <a className={styles.oui} href={`#/achats/piece:${encodeURIComponent(r.sansPiece)}`}>Ajouter la facture</a>}
+          {r.sansPiece !== null && <a className={enCarte ? styles.aussi : styles.oui} href={`#/achats/piece:${encodeURIComponent(r.sansPiece)}`}>{achat?.categorie === REPAS ? 'Photo du ticket' : 'Ajouter la facture'}</a>}
+          {achat !== undefined && onModifier === undefined && (
+            <label className={styles.categorie}>{!enCarte && 'Catégorie'}
+              <select value={achat.categorie ?? ''} aria-label={`Catégorie, ${titre}`} onChange={(e) => classerDepenses(new Set([achat.id]), estCategorieDepense(e.target.value) ? e.target.value : null)}>
+                <option value="">Sans catégorie</option>
+                {categoriesProposees(achat.categorie ?? null).map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
+            </label>
+          )}
           {onModifier !== undefined && <button type="button" className={styles.aussi} aria-haspopup="dialog" onClick={onModifier}>Nom, montant, rythme</button>}
           {versement && m.montant < 0 && !avecImpot && (
             <button type="button" className={styles.aussi} onClick={() => setAvecImpot(true)}>
@@ -66,7 +80,7 @@ export function LigneTranchee({ ligne: r, titre = r.titre, montant = r.montant, 
             )}
             {/* À plusieurs, on défait d'abord : retirer un seul des deux virements
                 laisserait payées des échéances que l'autre ne couvre plus. */}
-            {m !== undefined && <Retirer mouvement={m} />}
+            {m !== undefined && !enCarte && <Retirer mouvement={m} />}
           </>
         )} />
   );

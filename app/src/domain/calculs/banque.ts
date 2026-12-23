@@ -321,7 +321,7 @@ export interface EcritureRapprochable {
    * sa date est celle où elle est DUE, pas celle d'un débit déjà constaté.
    */
   readonly aPayer?: boolean;
-  /** Une dépense dite payée hors banque, en espèces : proposée si son montant passe au relevé, jamais rangée seule. */
+  /** Une dépense dite payée hors banque, en espèces : proposée si son montant passe au relevé, jamais rapprochée seule. */
   readonly horsBanque?: boolean;
   /** `true` si elle est déjà rattachée à un mouvement. */
   readonly dejaRapprochee: boolean;

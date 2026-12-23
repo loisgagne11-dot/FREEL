@@ -318,7 +318,7 @@ const VUES = [
   /* Ce qui attend, ce qui s'est classé seul (lot 84) ; puis « Autre » ouvert,
      le ticket d'un repas, et les règles dans Réglages. */
   { hash: '#/tresorerie/releve', nom: 'tresorerie-releve-classement', scene: 'classement', recharger: true,
-    clics: ['[role="dialog"] button[aria-expanded]:has-text("Impôt")', '[role="dialog"] button[aria-expanded]:has-text("Autres dépenses")'], apres: 'text=rangée seule', hauteurAuTelephone: 2600 },
+    clics: ['[role="dialog"] button[aria-expanded]:has-text("Impôt")', '[role="dialog"] button[aria-expanded]:has-text("Autres dépenses")'], apres: 'text=rapprochée seule', hauteurAuTelephone: 2600 },
   { hash: '#/tresorerie/releve', nom: 'tresorerie-releve-autre-chose', scene: 'classement', recharger: true,
     // Dans le volet : la page derrière pose les mêmes questions, et son bouton est masqué.
     clics: ['[role="dialog"] li button:text-is("Autre")'], apres: '[role="dialog"] button:has-text("Dépense qui revient")', hauteurAuTelephone: 2600 },

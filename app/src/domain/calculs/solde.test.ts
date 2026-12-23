@@ -282,6 +282,13 @@ describe('solde dérivé — sans date, le relevé fait foi tout seul', () => {
     expect(soldeDerive(euros(1000), AVANT_TOUT, [recette('r1', 4000, '2026-07-12')], [], [], releve)
       .montant).toBe(4700);
   });
+
+  it('une ligne d’avant le solde de départ y est déjà : elle ne se recompte pas', () => {
+    const ouverture = (date: string) => [mouvement({ id: 'm1', date: dateISO(date), montant: euros(10), sansContrepartie: 'autre' })];
+    const le3 = dateISO('2026-03-03');
+    expect(soldeDerive(euros(40), le3, [], [], [], ouverture('2026-03-03')).montant).toBe(40);
+    expect(soldeDerive(euros(40), le3, [], [], [], ouverture('2026-03-04')).montant).toBe(50);
+  });
 });
 
 describe('provenance du solde', () => {
