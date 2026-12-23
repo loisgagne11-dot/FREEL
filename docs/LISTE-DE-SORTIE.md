@@ -390,6 +390,18 @@ composant quand on y répond : un test la reprend par son libellé.
 | **Aucune fonction perdue** : chaque nombre de l'ancienne page et de la version banque comparé avant de coder (`AUDIT-ANCIENNE-VS-NOUVELLE.md`) | ✅ |
 | **Le projet et le foyer s'enregistrent** (`projetImmobilier`, schéma 44), demandé le 22/12 : « synthese : enregistrer ». Seul ce qui a été changé est écrit : un taux de départ jamais touché suit le barème | ✅ testé, rouverture et fichier fabriqué compris |
 
+### Lot 117 — La tablette, de 761 à 1 149 px
+
+Trouvé à l'audit du 23/12. Aucun contrôle ne mesurait ces largeurs, où le rail de 212 px prend la place des colonnes.
+
+| Ligne | État |
+|---|---|
+| **Achats** : la page débordait à 768 px, et la colonne « Achat » écrivait une lettre par ligne. En dessous de 1 150 px, la liste du téléphone remplace le tableau | ✅ testé, muté |
+| **Factures** : le nom tenait sur 26 px à 768. En dessous de 961 px, les trois dates passent sous la facture, avec leur libellé | ✅ mesuré, muté |
+| **Réglages** : neuf sections débordaient à 768 px, le panneau n'avait que 190 px. En dessous de 961 px, la liste puis la section, comme au téléphone | ✅ testé, muté |
+| **Analyse**, « Ce que tu te verses » et « Tes journées » : les deux graphes passent l'un sous l'autre jusqu'à 1 100 px, leurs mois se chevauchaient | ✅ mesuré, muté |
+| `verifier:responsive` mesure 768 et 1 024 px, et refuse un texte écrasé dans une colonne trop étroite, qui ne déborde de rien et passait au vert | ✅ |
+
 ### Lot 116 — Repérer une erreur d'impôt (décision 68)
 
 Une case de trop dans la déclaration, et l'avis réclame une seconde fois des contributions déjà payées à l'URSSAF. Rien ne le disait. Cas repris en tests avec des valeurs factices.

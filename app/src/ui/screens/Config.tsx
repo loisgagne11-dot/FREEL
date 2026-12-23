@@ -16,7 +16,7 @@ import { Montant } from '../components/Montant';
 import { FAMILLES, familleSynchro, quandSynchro, useEtatSynchro } from '../synchro.affichage';
 import { lireTheme, themesDisponibles } from '../theme';
 import { useRoute } from '../useRoute';
-import { useTelephone } from '../useTelephone';
+import { useEtroit } from '../useTelephone';
 import { Lignes, SousTitre, TitreSection } from './Config.ligne';
 import styles from './Config.module.css';
 
@@ -95,7 +95,7 @@ function lireAdresse(sousRoute: string, ligne: string): { readonly vue: Vue | nu
 
 export function Config() {
   const faits = useFaits((e) => e.faits);
-  const telephone = useTelephone();
+  const telephone = useEtroit('reglages');
   /**
    * La section ouverte vit dans l'adresse : `#/reglages/compte` ouvre le compte,
    * c'est la destination de la pastille Cloud de la barre du haut, qui annonce

@@ -61,7 +61,8 @@
 .aRegler button:hover .geste { border-color: var(--green); }
 .aRegler .chevron { display: none; }
 
-@media (max-width: 760px) {
+/* 960 et non 760 : `useEtroit('reglages')`, dans `useTelephone.ts`. */
+@media (max-width: 960px) {
   .groupe > .entree, .entrees {
     padding: 4px 14px; background: linear-gradient(160deg, var(--card-a), var(--card-b)); border: 1px solid var(--line);
     border-radius: var(--r); box-shadow: var(--sh-1);
@@ -398,7 +399,7 @@
   border: 0;
 }
 
-@media (min-width: 761px) {
+@media (min-width: 961px) {
   /* La liste garde sa largeur propre ; le panneau prend le reste. `minmax(0, 1fr)`
      et non `1fr` : sinon la table du barème, large de 560 px, élargirait la
      colonne au lieu de défiler dans son conteneur. */

@@ -7,9 +7,13 @@ import { dateISO, euros, mois, ratio } from '../../domain/types';
 import { type Depense, faitsVides } from '../../state/schema';
 import { useFaits } from '../../state/store';
 import { stockageMemoireJustificatifs } from '../../infra/justificatifs';
+import { reglerLargeur } from '../../test/largeur';
 import { Achats } from './Achats';
 
 afterEach(cleanup);
+
+// Le bureau : à la largeur de jsdom, la page montre la liste de la tablette.
+beforeEach(() => { reglerLargeur(1440); });
 
 const depense = (m: Partial<Depense> = {}): Depense => ({
   id: 'd1', libelle: 'Abonnement', fournisseur: 'Fournisseur Démo', provenance: 'france', montantTtc: euros(120),

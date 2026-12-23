@@ -2557,6 +2557,17 @@ Relu en Calme, 1 440 px et 390 px, sur le jeu d'essai.
 | Synthèse › Emprunter, et son PDF | « Dépassement du plafond micro prévu en 2026 » | sans changement de dessin |
 | Pilote, Trésorerie | Des montants, pas le dessin | sans changement de dessin |
 
+## 23/12 — Lot 117, la tablette
+
+Relu à 768, 900 et 1 024 px. Aucune forme nouvelle : chaque écran reprend celle du téléphone, déjà validée, là où celle du bureau ne tenait pas.
+
+| Écran | Jusqu'à | Ce qui change à l'écran |
+|---|---|---|
+| Achats | 1 149 px | La liste au lieu du tableau |
+| Factures | 960 px | Émise, attendue et payée sous le nom, libellés compris |
+| Réglages | 960 px | La liste, puis la section seule |
+| Analyse | 1 100 px | Un graphe par rangée |
+
 ## 23/12 — Lot 116, repérer une erreur d'impôt
 
 Planche `direction/avis-d-impot.html`, validée le 23/12. Obligations › Revenus relu à 390 et 1 440 px. Écarts voulus : l'avis se compare dans le dossier « Revenus », pas sur une page à part ; aucun montant à côté de 1AJ, 1AP et 6NS, que FREEL ne connaît pas pour l'année déclarée ; « 1AP » ajoutée pour l'ARCE et les allocations.

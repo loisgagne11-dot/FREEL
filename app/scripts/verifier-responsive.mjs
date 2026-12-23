@@ -33,6 +33,11 @@ const TAILLES = [
   { nom: 'mobile-390', largeur: 390, hauteur: 844, portrait: true },
   { nom: 'mobile-360', largeur: 360, hauteur: 740, portrait: true },
   { nom: 'tablette-760', largeur: 760, hauteur: 1024, portrait: true },
+  // La tablette, rail compris. De 761 à 1 149 px, rien n'était mesuré : la page
+  // Achats débordait à 768 et ses noms s'écrivaient une lettre par ligne à
+  // 1 024, tous contrôles au vert. La largeur ne dépend pas du thème : un seul.
+  { nom: 'tablette-768', largeur: 768, hauteur: 1024, portrait: false, palettes: ['calme'] },
+  { nom: 'tablette-1024', largeur: 1024, hauteur: 768, portrait: false, palettes: ['calme'] },
   { nom: 'desktop-1150', largeur: 1150, hauteur: 800, portrait: false },
   { nom: 'desktop-1440', largeur: 1440, hauteur: 900, portrait: false }
 ];
@@ -166,7 +171,7 @@ if (AVEC_CAPTURES) await mkdir(new URL('../captures/', import.meta.url).pathname
 
 for (const taille of TAILLES) {
   console.log(`\n📐 ${taille.nom} (${taille.largeur}×${taille.hauteur})`);
-  for (const palette of PALETTES) {
+  for (const palette of taille.palettes ?? PALETTES) {
     const contexte = await navigateur.newContext({
       viewport: { width: taille.largeur, height: taille.hauteur }
     });
@@ -176,7 +181,7 @@ for (const taille of TAILLES) {
       window.localStorage.setItem('freel-v111-theme', p);
 
       /*
-       * Une facture en retard, et rien d'autre.
+       * Une facture en retard, une facture payée, un achat.
        *
        * Elle faisait EXISTER la pastille « à traiter » de la barre du haut,
        * dont la position était contrôlée — un `backdrop-filter` l'avait
@@ -196,7 +201,13 @@ for (const taille of TAILLES) {
           urssafPeriodicite: 'trimestriel', tvaDepuis: null, tvaIntracom: '',
           acre: false, versementLiberatoire: false
         },
-        clients: [], missions: [], depenses: [], echeances: [],
+        clients: [], missions: [],
+        // Sans achat, la page Achats n'a pas de tableau à mesurer.
+        depenses: [{
+          id: 'd1', libelle: 'Abonnement au logiciel de démonstration', fournisseur: 'Fournisseur de démonstration',
+          provenance: 'france', montantTtc: 120, tauxTva: 0, payeeLe: `${new Date().getFullYear()}-01-10`,
+          justificatifId: null, rapprochement: 'sans_banque', categorie: 'Logiciels'
+        }], echeances: [],
         periodesDeclarees: [], mouvementsBancaires: [], conges: [],
         periodesUrssafSaisies: [], baremesImpot: [],
         soldeInitial: 0, reserve: 0, besoinMensuel: 0,
@@ -204,6 +215,12 @@ for (const taille of TAILLES) {
           id: 'r1', clientNom: 'Client de démonstration', libelle: 'Prestation',
           montant: 1000, emiseLe: '2020-01-15', encaisseeLe: null,
           modeReglement: null, numero: '2020-001'
+        }, {
+          // De l'année en cours : la page Factures ouvre sur elle, et sans
+          // facture à montrer son tableau écrasé à 768 px passait au vert.
+          id: 'r2', clientNom: 'Client de démonstration', libelle: 'Prestation de conseil',
+          montant: 1000, emiseLe: `${new Date().getFullYear()}-01-02`,
+          encaisseeLe: `${new Date().getFullYear()}-01-02`, modeReglement: 'virement', numero: '2026-001'
         }]
       }));
     }, palette);
@@ -301,6 +318,15 @@ for (const taille of TAILLES) {
         ongletsCoupes: [...document.querySelectorAll('[role="tablist"]')]
           .filter((l) => l.getClientRects().length > 0 && l.scrollWidth > l.clientWidth + 1)
           .map((l) => `${l.getAttribute('aria-label') ?? 'onglets'} (${l.scrollWidth} > ${l.clientWidth})`),
+        /* Un nom écrit une à trois lettres par ligne ne déborde de rien : seule
+           la forme de son bloc le trahit, étroit et plus haut que quatre lignes. */
+        textesEcrases: [...document.querySelectorAll('main b, main strong, main span, main h2, main p')]
+          .filter((x) => x.childElementCount === 0 && x.textContent.trim().length >= 8)
+          .filter((x) => {
+            const r = x.getBoundingClientRect();
+            return r.width > 2 && r.width < 60 && r.height > 80;
+          })
+          .map((x) => x.textContent.trim().slice(0, 30)),
         couleurFond: getComputedStyle(document.body).backgroundColor
       };
     });
@@ -312,6 +338,11 @@ for (const taille of TAILLES) {
     constate(
       mesures.largeurDocument <= mesures.largeurFenetre + 1,
       `${prefixe} aucun débordement horizontal (${mesures.largeurDocument} ≤ ${mesures.largeurFenetre})`
+    );
+    constate(
+      mesures.textesEcrases.length === 0,
+      `${prefixe} aucun texte écrasé dans une colonne trop étroite`
+        + (mesures.textesEcrases.length > 0 ? ` (${mesures.textesEcrases.join(', ')})` : '')
     );
     const attendues = taille.portrait ? ENTREES_DU_TELEPHONE : ENTREES_DU_RAIL;
     constate(
@@ -391,8 +422,8 @@ serveur.close();
 console.log(`\n${'═'.repeat(52)}`);
 if (echecs.length === 0) {
   console.log(
-    `✅ ${TAILLES.length} tailles × ${PALETTES.length} palettes × ${ECRANS.length} écrans `
-    + `= ${TAILLES.length * PALETTES.length * ECRANS.length} combinaisons : tout est conforme`
+    `✅ ${TAILLES.length} tailles, ${PALETTES.length} palettes, ${ECRANS.length} écrans : `
+    + `${TAILLES.reduce((n, t) => n + (t.palettes ?? PALETTES).length, 0) * ECRANS.length} combinaisons, tout est conforme`
   );
 } else {
   console.log(`❌ ${echecs.length} échec(s) :`);

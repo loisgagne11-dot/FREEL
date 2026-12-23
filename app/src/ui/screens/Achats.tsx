@@ -17,7 +17,7 @@ import { Info } from '../components/Info';
 import { Sheet } from '../components/Sheet';
 import { Vide } from '../components/Vide';
 import { useRoute } from '../useRoute';
-import { useTelephone } from '../useTelephone';
+import { useEtroit, useTelephone } from '../useTelephone';
 import { Chiffres, Mailles, PiedDeCarte, Repartition, TeteDeCarte } from './Achats.carte';
 import { FormulaireDepense, prefillDepuis } from './Achats.formulaire';
 import { AutresLignes, Groupes } from './Achats.groupes';
@@ -162,6 +162,7 @@ export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois 
   const [poste, setPoste] = useState<FiltrePoste>(TOUS_LES_POSTES);
   const page = useMemo(() => pageAchats(faits, periode, compte, poste), [faits, periode, compte, poste]);
   const telephone = useTelephone();
+  const etroit = useEtroit('achats');
   // Par `trouver` et non dans les groupes : l'achat qu'on vient de créer sans
   // date, ou d'une autre année, n'est pas dans la période, et son panneau doit
   // pourtant s'ouvrir pour y déposer la pièce.
@@ -241,7 +242,7 @@ export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois 
         // Une période ou un filtre de plus : la liste repart de ce qui presse là.
         key={`${periode.libelle}|${compte}|${poste}`}
         page={page}
-        telephone={telephone}
+        telephone={etroit}
         comptes={faits.comptes}
         avecTva={avecTva}
         sansAnnee={granularite !== 'tout'}

@@ -15,14 +15,27 @@ import { useSyncExternalStore } from 'react';
  */
 export const TELEPHONE = '(max-width: 760px)';
 
-export function useTelephone(): boolean {
+/**
+ * La tablette, rail de 212 px compris : la largeur sous laquelle un écran
+ * reprend la forme du téléphone, parce que celle du bureau n'y tient pas.
+ *
+ * Deux seuils et non un : le tableau des achats demande 860 px, et à 1 024 sa
+ * colonne « Achat » tombait à 28 px, une lettre par ligne. Les Réglages, eux,
+ * tiennent dès 961 : en dessous, la liste laissait 190 px au panneau.
+ */
+const ETROIT = { achats: '(max-width: 1149px)', reglages: '(max-width: 960px)' };
+
+function useMedia(regle: string): boolean {
   return useSyncExternalStore(
     (rappel) => {
       if (typeof window.matchMedia !== 'function') return () => undefined;
-      const requete = window.matchMedia(TELEPHONE);
+      const requete = window.matchMedia(regle);
       requete.addEventListener('change', rappel);
       return () => requete.removeEventListener('change', rappel);
     },
-    () => typeof window.matchMedia === 'function' && window.matchMedia(TELEPHONE).matches
+    () => typeof window.matchMedia === 'function' && window.matchMedia(regle).matches
   );
 }
+
+export const useTelephone = (): boolean => useMedia(TELEPHONE);
+export const useEtroit = (ecran: keyof typeof ETROIT): boolean => useMedia(ETROIT[ecran]);
