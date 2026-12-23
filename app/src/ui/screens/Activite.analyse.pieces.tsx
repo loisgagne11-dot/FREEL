@@ -138,7 +138,7 @@ export function partsDe(b: BeneficeNet): readonly Part[] {
     { cle: 'cfe', nom: 'CFE', montant: c.cfe, fond: 'var(--c-cfe)', arc: o.arcCfe }
   ];
   return [
-    { cle: 'benefice', nom: c.impot === null ? 'À toi, avant impôt' : 'À toi, après impôt', montant: c.benefice, fond: 'var(--green)', arc: o.arcVert },
+    { cle: 'benefice', nom: c.impot === null ? 'Bénéfice avant impôt' : 'Bénéfice après impôt', montant: c.benefice, fond: 'var(--green)', arc: o.arcVert },
     ...[...retraits].sort((x, y) => (y.montant ?? -1) - (x.montant ?? -1))
   ];
 }

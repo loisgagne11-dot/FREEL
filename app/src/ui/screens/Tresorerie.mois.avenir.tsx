@@ -74,7 +74,7 @@ export function CeQuiSort({ flux, mois, courant, aujourdhui }: {
       cle: 'depenses', nom: flux.recurrentes.length === 0 ? 'Dépenses prévues' : 'Autres dépenses prévues', montant: -autres, note: 'la moyenne de tes mois'
     }]),
     ...(flux.verse < 0.5 ? [] : [{
-      cle: 'verse', nom: 'Versé à toi', montant: -flux.verse,
+      cle: 'verse', nom: 'Versé sur ton compte perso', montant: -flux.verse,
       note: flux.verseAvant < 0.5
         ? mois === courant ? 'ce qui manque à ton minimum souhaité' : 'ton minimum souhaité'
         : <><Euro m={flux.verse - flux.verseAvant} /> en {moisSeul(mois)}, <Euro m={flux.verseAvant} /> encore en {moisSeul(courant)}</>
@@ -88,7 +88,7 @@ export function CeQuiSort({ flux, mois, courant, aujourdhui }: {
   );
 }
 
-/** « À toi », jour après jour : le creux qu'une fin de mois ne montre pas. */
+/** La trésorerie nette, jour après jour : le creux qu'une fin de mois ne montre pas. */
 export function Courbe({ jours, mois, securite, aujourdhui }: {
   readonly jours: readonly JourDuCompte[]; readonly mois: Mois; readonly securite: number; readonly aujourdhui: DateISO;
 }) {
@@ -111,9 +111,9 @@ export function Courbe({ jours, mois, securite, aujourdhui }: {
   const creux = [{ le: du, aToi: depart.aToi }, ...dedans].reduce((m, j) => (j.aToi < m.aToi - 0.004 ? j : m));
   return (
     <div className={t.courbe}>
-      <div><span>À toi, jour après jour</span> <b><Euro m={creux.aToi} /></b></div>
+      <div><span>Trésorerie nette, jour après jour</span> <b><Euro m={creux.aToi} /></b></div>
       <p>au plus bas le {leJour(creux.le, aujourdhui)}{securite > 0 && <>, sécurité <Euro m={securite} /></>}</p>
-      <svg viewBox="0 0 360 112" role="img" aria-label={`Ce qui est à toi, jour après jour en ${moisEtAnnee(mois)}, au plus bas le ${leJour(creux.le, aujourdhui)}`}>
+      <svg viewBox="0 0 360 112" role="img" aria-label={`Ta trésorerie nette, jour après jour en ${moisEtAnnee(mois)}, au plus bas le ${leJour(creux.le, aujourdhui)}`}>
         {securite > 0 && <line className={t.securite} x1="4" x2="356" y1={y(securite)} y2={y(securite)} />}
         <line className={t.axe} x1="4" x2="356" y1={y(0)} y2={y(0)} />
         <path d={trace} fill="none" stroke="var(--green)" strokeWidth="2.4" strokeLinejoin="round" />

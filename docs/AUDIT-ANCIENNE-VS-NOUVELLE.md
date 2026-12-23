@@ -1526,6 +1526,10 @@ Aucune fonction ajoutée ni retirée.
 | Provisionner l'impôt, acomptes compris | ✅ | Un acompte des mois à venir ne compte plus comme une dette |
 | Prévoir les sorties de TVA | ✅ | Acomptes à leur montant, solde à la déclaration |
 
+## 23/12 — Lot 118, des termes comptables
+
+Aucune fonction ne change. « Me verser » est sur la ligne « Reste à te verser » du Pilote, et ouvre le même geste.
+
 ## 23/12 — Lot 117, la tablette
 
 Aucune fonction ne change. Sur tablette, Achats et Réglages prennent la forme du téléphone, où chaque geste du bureau existe déjà.

@@ -9,7 +9,7 @@ import { CourbeDuDisponible } from './Tresorerie.graphe';
 import tr from './Tresorerie.module.css';
 
 /**
- * Le volet de « À toi sur ton compte » : le disponible de chaque fin de mois.
+ * Le volet de « Trésorerie nette » : le disponible de chaque fin de mois.
  * Les deux graphes vivent dans l'onglet
  * (`Activite.analyse.versements`).
  */

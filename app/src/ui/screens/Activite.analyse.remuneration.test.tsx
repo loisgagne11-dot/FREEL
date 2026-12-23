@@ -119,7 +119,7 @@ describe('la balance', () => {
     ] });
     render(<Versements periode={{ pas: 'exercice', debut: mois('2026-01') }} />);
     const c = await balance();
-    expect(texte(c)).toMatch(/Mai ?balance −500 €.*Versé à toi ?−500 €/u);
+    expect(texte(c)).toMatch(/Mai ?balance −500 €.*Versé sur ton compte perso ?−500 €/u);
     fireEvent.click(within(c).getByRole('button', { name: 'Cumulé' }));
     expect(texte(c)).toMatch(/Depuis mars ?balance \+1 500 €/u);
   });

@@ -15,7 +15,7 @@ export const TEINTE: Readonly<Record<Cle, string>> = {
 };
 /** « Provisionné », accordé : la TVA et la CFE sont provisionnées, l'impôt l'est. */
 export const TITRE_PART: Readonly<Record<Cle, string>> = {
-  toi: 'À toi', impot: 'Impôt provisionné', urssaf: 'URSSAF provisionnée', tva: 'TVA provisionnée', cfe: 'CFE provisionnée'
+  toi: 'Trésorerie nette', impot: 'Impôt provisionné', urssaf: 'URSSAF provisionnée', tva: 'TVA provisionnée', cfe: 'CFE provisionnée'
 };
 
 /** Un montant signé à l'euro, le vrai moins, et jamais « −0 € ». */

@@ -374,7 +374,7 @@ function carnet(s: ModeleSynthese): Etat {
 
 function tresorerie(s: ModeleSynthese): Etat {
   return {
-    id: 'tresorerie', titre: 'À toi sur ton compte', montant: <Montant>{eur(s.disponible)}</Montant>,
+    id: 'tresorerie', titre: 'Trésorerie nette', montant: <Montant>{eur(s.disponible)}</Montant>,
     sous: s.autonomie === null ? 'Ce qui est dû en est retiré' : `Tu peux te verser ${moisTexte(s.autonomie)} de ton besoin`,
     contenu: (
       <>

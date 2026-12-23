@@ -75,7 +75,7 @@ describe('le dossier imprimé, pour le banquier', () => {
   /* Demande du 22/12 : la capacité de rémunération mensuelle après impôt, en avant. */
   it('ouvre sur la capacité de rémunération, l’an passé et l’an prochain en regard', async () => {
     await monter(<Emprunter partie="emprunter" />);
-    expect(dossier()).toMatch(/Capacité de rémunération, par mois 4 049 € bénéfice net moyen 2026, après impôt 2025, réalisé 2 386 € 2027, prévisionnel 4 423 €/u);
+    expect(dossier()).toMatch(/Capacité de rémunération, par mois 4 049 € bénéfice après impôt moyen 2026 2025, réalisé 2 386 € 2027, prévisionnel 4 423 €/u);
   });
 
   it('dit les vigilances que la banque verra de toute façon', async () => {

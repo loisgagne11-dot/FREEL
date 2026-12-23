@@ -12,7 +12,7 @@ import o from './Activite.analyse.onglets.module.css';
 
 /** Les natures d'un mois, pour son détail : le graphe, lui, n'en garde que deux — ce que tu te verses, et le reste. */
 export const NATURES: readonly { readonly cle: Exclude<keyof Natures, 'entrees' | 'sorties'>; readonly nom: string; readonly fond: string }[] = [
-  { cle: 'versement', nom: 'Versé à toi', fond: 'var(--bar-soft)' },
+  { cle: 'versement', nom: 'Versé sur ton compte perso', fond: 'var(--bar-soft)' },
   { cle: 'urssaf', nom: 'URSSAF', fond: 'var(--c-urssaf)' },
   { cle: 'tva', nom: 'TVA', fond: 'var(--c-tva)' },
   { cle: 'impot', nom: 'Impôt', fond: 'var(--c-impot)' },

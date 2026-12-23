@@ -159,7 +159,7 @@
 
 .soit { margin: 8px 0 0; font-size: 15px; color: var(--muted); }
 .soit b { font-family: var(--mono); font-weight: 600; color: var(--text); }
-/* L'après-impôt porte le vert de la part « à toi » de la barre (décision 38). */
+/* L'après-impôt porte le vert de la part du bénéfice de la barre (décision 38). */
 .soit .apres { color: var(--green); }
 .definition { max-width: 600px; }
 

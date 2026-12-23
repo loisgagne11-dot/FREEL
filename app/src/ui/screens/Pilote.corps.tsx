@@ -100,12 +100,12 @@ function EnTroisLignes({ onOuvrir }: { readonly onOuvrir: Ouvrir }) {
         : <Etat ton="bon">sous le seuil de CA</Etat>;
   return (
     <section className={`${p.carte} ${p.serree}`} aria-label="Compte, semaine et année">
-      <Porte nom="Ton compte" note={<>à toi · <EtatDuCompte t={t} /></>} valeur={<Eur m={t.tresorerie.dispo} />} onOuvrir={() => onOuvrir('compte')} />
+      <Porte nom="Ton compte" note={<>trésorerie nette · <EtatDuCompte t={t} /></>} valeur={<Eur m={t.tresorerie.dispo} />} onOuvrir={() => onOuvrir('compte')} />
       <Porte nom={semaine.titre} note={semaine.note} valeur={semaine.valeur} onOuvrir={() => onOuvrir('semaine')} />
       <Porte nom="Ton année" valeur={benefice === null ? '—' : <Eur m={benefice.montant} />} onOuvrir={() => onOuvrir('annee')}
         note={(
           <>
-            {benefice === null ? 'aucune activité' : benefice.apresImpot ? 'après impôt' : 'avant impôt'}
+            {benefice === null ? 'aucune activité' : benefice.apresImpot ? 'bénéfice après impôt' : 'bénéfice avant impôt'}
             {benefice !== null && seuil !== null && <> · {seuil}</>}
           </>
         )} />

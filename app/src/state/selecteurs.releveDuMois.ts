@@ -103,7 +103,7 @@ function partsReglees(m: MouvementBancaire, l: Lecture): PartDuMois {
   const impot = m.sansContrepartie === 'remuneration' ? m.impot?.montant ?? 0 : 0;
   const morceau: Morceau = lu ?? {
     rubrique: m.ignoree ? 'hors' : m.sansContrepartie === 'remuneration' ? 'remuneration' : 'banque',
-    nom: m.sansContrepartie === 'remuneration' ? 'Versé à toi' : libelleLisible(m.libelle) || 'Sans libellé', montant: m.montant, ecriture: null, sansPiece: false, categorie: null
+    nom: m.sansContrepartie === 'remuneration' ? 'Versé sur ton compte perso' : libelleLisible(m.libelle) || 'Sans libellé', montant: m.montant, ecriture: null, sansPiece: false, categorie: null
   };
   // Le montant du relevé fait foi : c'est lui que la banque a bougé.
   return { ...morceau, montant: m.montant, cle: m.id, date: m.date, banque: m.libelle, etat: 'enregistree', lignes: [m.id], groupe: null, impot };

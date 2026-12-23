@@ -42,7 +42,7 @@ export function Capacite({ s }: { readonly s: SyntheseBanque }) {
       <p>
         Capacité de rémunération, par mois{' '}
         <b>{m === null ? '—' : <E v={m.parMois} />}</b>{' '}
-        {e.parMois.statut === 'refuse' ? e.parMois.motif : <>bénéfice net moyen {e.annee}, après impôt</>}
+        {e.parMois.statut === 'refuse' ? e.parMois.motif : <>bénéfice après impôt moyen {e.annee}</>}
       </p>
       {autres.map((x) => {
         const v = val(x.parMois);
@@ -155,7 +155,7 @@ export function compteDeResultat(s: SyntheseBanque): { readonly resultat: readon
     ],
     activite: [
       { titre: 'Chiffre d’affaires moyen par mois', valeurs: x.map((e) => { const v = caMoyen(s, e); return v === null ? '—' : <E v={v} />; }) },
-      { titre: 'Bénéfice net après impôt, moyen par mois', sorte: 'capacite', valeurs: x.map((e) => { const v = val(e.parMois); return v === null ? '—' : <E v={v.parMois} />; }) },
+      { titre: 'Bénéfice après impôt, moyen par mois', sorte: 'capacite', valeurs: x.map((e) => { const v = val(e.parMois); return v === null ? '—' : <E v={v.parMois} />; }) },
       { titre: 'Jours travaillés', valeurs: x.map((e) => (e.jours > 0 ? formaterJours(Math.round(e.jours * 2) / 2) : '—')) },
       { titre: 'Taux d’occupation', sorte: 'fort', valeurs: x.map((e) => (e.occupation === null ? '—' : pct(e.occupation))) },
       { titre: 'Tarif journalier moyen HT', valeurs: x.map((e) => (e.tarifMoyen === null ? '—' : <E v={e.tarifMoyen} />)) },

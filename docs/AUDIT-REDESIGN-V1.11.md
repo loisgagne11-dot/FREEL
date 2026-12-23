@@ -2557,6 +2557,10 @@ Relu en Calme, 1 440 px et 390 px, sur le jeu d'essai.
 | Synthèse › Emprunter, et son PDF | « Dépassement du plafond micro prévu en 2026 » | sans changement de dessin |
 | Pilote, Trésorerie | Des montants, pas le dessin | sans changement de dessin |
 
+## 23/12 — Lot 118, des termes comptables
+
+Planche `direction/termes-comptables.html`, validée le 23/12. Pilote, Trésorerie, Analyse et Synthèse relus à 390 et 1 440 px. Écarts voulus : la carte garde la date et le client sous le montant, plutôt que dans le titre, et l'anneau de la Trésorerie reste, la planche n'en dessinait que la liste.
+
 ## 23/12 — Lot 117, la tablette
 
 Relu à 768, 900 et 1 024 px. Aucune forme nouvelle : chaque écran reprend celle du téléphone, déjà validée, là où celle du bureau ne tenait pas.

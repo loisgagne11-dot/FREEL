@@ -36,16 +36,6 @@
 .cfe { background: var(--c-cfe); }
 .attendu { background: var(--bar-soft); }
 .marge { border: 1.5px dashed var(--muted-2); }
-/* Ce qui n'est plus à prendre sur ta part : versé, retiré, ou à laisser. Le vert plein est ce qui te reste. */
-.pris { background: var(--green-lite); opacity: 0.6; }
-.retire { background: repeating-linear-gradient(135deg, var(--bar-soft) 0 4px, var(--tint-2) 4px 8px); }
-.laisse { background: var(--bar-soft); }
-.accolade { display: flex; gap: 3px; margin-bottom: 6px; font-size: 12.5px; color: var(--muted); }
-.accolade > span { min-width: 0; padding-bottom: 4px; white-space: nowrap; }
-.accolade > span:first-child { border-bottom: 1.5px solid var(--green); color: var(--text); }
-/* Une part de 15 % est plus étroite que ses mots : ils débordent vers la gauche, pas hors de la page. */
-.accolade > span:last-child { display: flex; justify-content: flex-end; }
-.accolade b { font-weight: 600; }
 .trop { background: var(--red); }
 .noms { display: flex; gap: 3px; margin-top: 6px; font-size: 12px; line-height: 1.35; color: var(--muted); }
 .noms span { min-width: 4px; white-space: nowrap; }
@@ -96,5 +86,4 @@
 @media (max-width: 760px) {
   .porteNom small { font-size: 12.5px; }
   .porteValeur { word-spacing: -0.3em; }
-  .accolade { font-size: 12px; }
 }

@@ -34,7 +34,7 @@ it('dit le payé, le reste, et ce qui cloche sur chaque ligne', async () => {
   expect(screen.getByText('3 points à vérifier')).toBeTruthy();
   const lignes = screen.getAllByRole('listitem').map(texte);
   // De la plus grande part à la plus petite, puis la TVA, qui n'est pas dans le chiffre d'affaires.
-  expect(lignes.map((l) => l.replace(/ [\d<].*/u, ''))).toEqual(['À toi, après impôt', 'Cotisations et CFP', 'Impôt sur le revenu', 'Dépenses', 'CFE', 'TVA']);
+  expect(lignes.map((l) => l.replace(/ [\d<].*/u, ''))).toEqual(['Bénéfice après impôt', 'Cotisations et CFP', 'Impôt sur le revenu', 'Dépenses', 'CFE', 'TVA']);
   expect(lignes[1]).toContain('8 356 € payés');
   expect(lignes[1]).toContain('4 598 € en retard');
   expect(lignes[2]).toContain('prochain le 27 sept. 2027');

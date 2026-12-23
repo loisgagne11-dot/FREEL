@@ -58,9 +58,9 @@ export function DetailDuMois({ m, ouvert, onOuvrir, faits, base, jours, minimum,
           <small>{ici ? 'aujourd’hui, réel' : prevu ? <>prévu au {Number(fin.slice(8))} · <Euro m={balance} plus /> dans le mois</> : 'fin de mois, réel'}</small></span>{' '}
         <b className={m.solde < 0 ? t.negatif : undefined}><Euro m={m.solde} /></b>
       </div>
-      <Groupe titre="À toi" ton={m.aToi < 0 ? 'negatif' : prevu && m.aToi < securite ? 'attention' : 'sur'} valeur={<Euro m={m.aToi} />} {...groupe('toi')}
+      <Groupe titre="Trésorerie nette" ton={m.aToi < 0 ? 'negatif' : prevu && m.aToi < securite ? 'attention' : 'sur'} valeur={<Euro m={m.aToi} />} {...groupe('toi')}
         note={bas !== null ? <>au plus bas <Euro m={bas.aToi} />, le {Number(bas.le.slice(8))}</>
-          : m.solde > 0 && m.aToi > 0 ? `${Math.min(100, Math.round((m.aToi / m.solde) * 100))} % du compte` : 'rien n’est à toi sur ce compte'}>
+          : m.solde > 0 && m.aToi > 0 ? `${Math.min(100, Math.round((m.aToi / m.solde) * 100))} % du compte` : 'tout le compte est provisionné'}>
         <Liste lignes={lignesAToi(m, faits)} />
         {prevu && <Suspense fallback={null}><Courbe jours={jours} mois={m.mois} securite={securite} aujourdhui={aujourdhui} /></Suspense>}
       </Groupe>
@@ -107,8 +107,8 @@ function lignesAToi(m: MoisDuCompte, faits: Faits): readonly LigneDuDetail[] {
     : impot > 0 ? <>hors <Euro m={impot} /> d’impôt</> : undefined;
   return grand([
     { cle: 'avant', nom: `Déjà là fin ${moisSeul(decalerMois(m.mois, -1))}`, montant: m.avant, teinte: 'var(--green)' },
-    { cle: 'gagne', nom: m.sansRecette ? 'Dépenses du mois' : 'Bénéfice net du mois', montant: m.gagne, teinte: 'var(--green-lite)', signe: true },
-    { cle: 'verse', nom: 'Versé à toi', montant: -m.verse, teinte: 'var(--muted-2)', ...(note === undefined ? {} : { note }) },
+    { cle: 'gagne', nom: m.sansRecette ? 'Dépenses du mois' : 'Bénéfice après impôt du mois', montant: m.gagne, teinte: 'var(--green-lite)', signe: true },
+    { cle: 'verse', nom: 'Versé sur ton compte perso', montant: -m.verse, teinte: 'var(--muted-2)', ...(note === undefined ? {} : { note }) },
     ...(Math.abs(m.ecart) > 30 ? [{ cle: 'ecart', nom: 'Écarts de provisions', montant: m.ecart, teinte: 'var(--bar-soft)', signe: true }] : [])
   ]);
 }
