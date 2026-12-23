@@ -1,0 +1,56 @@
+/* Un état à la fois — planche `docs/design/direction/listes-groupees.html`.
+   Aucune couleur en dur. La grille suit la largeur de son CADRE et non celle de
+   l'écran : au bureau, la colonne de la Synthèse est plus étroite qu'un
+   téléphone. */
+
+.ensemble { container-type: inline-size; min-width: 0; margin-bottom: 14px; }
+.boutons { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+.bouton {
+  display: flex; flex-direction: column; justify-content: space-between; gap: 6px; min-width: 0; min-height: 76px; padding: 10px 13px;
+  border: 1px solid var(--line-2); border-radius: 16px; background: var(--card-a); color: var(--text);
+  font: inherit; text-align: left; cursor: pointer;
+}
+.bouton:hover { border-color: var(--muted-2); }
+.titre { font-size: 13.5px; font-weight: 600; line-height: 1.25; }
+.alerte { font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--red); }
+.bas { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; min-height: 22px; }
+.montant { min-width: 0; font-size: 18px; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.montant [data-montant] { white-space: nowrap; }
+.montant small { font-size: 13px; font-weight: 500; letter-spacing: 0; color: var(--muted); }
+
+.signe { display: grid; flex: none; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: var(--on-accent); }
+.signe svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.signe[data-signe='souci'] { background: var(--red); }
+.signe[data-signe='attente'], .signe[data-signe='question'], .signe[data-signe='ajouter'] { background: var(--amber); }
+.signe[data-signe='fait'] { background: var(--green); }
+.signe[data-signe='neutre'] { box-shadow: inset 0 0 0 2px var(--muted-2); color: var(--muted); }
+
+/* L'état montré est en négatif : le seul écart de contraste franc de la page. */
+.bouton[aria-selected='true'] { border-color: var(--text); background: var(--text); color: var(--card-a); }
+.bouton[aria-selected='true'] .alerte, .bouton[aria-selected='true'] .montant small { color: inherit; }
+.bouton[aria-selected='true'] .signe { box-shadow: 0 0 0 1.5px var(--card-a); }
+.bouton[aria-selected='true'] .signe[data-signe='neutre'] { color: inherit; }
+
+.liste {
+  min-width: 0; margin-top: 10px; padding: 4px 16px; border: 1px solid var(--line-2); border-radius: 18px;
+  background: var(--card-a); color: var(--text); font-size: 14px;
+}
+.liste[hidden] { display: none; }
+.liste:focus { outline: none; }
+.liste:focus-visible, .bouton:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.sous { padding: 12px 0; font-size: 13.5px; line-height: 1.45; color: var(--muted); }
+.auPapier { display: none; }
+
+/* Deux par rangée au téléphone ; un dernier bouton seul prend la rangée, un
+   trou y laisserait croire qu'un état manque. */
+@container (max-width: 620px) {
+  .boutons { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bouton:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
+@media print {
+  .boutons { display: none; }
+  .liste, .liste[hidden] { display: block; margin: 0; padding: 6px 12px; border-width: 1px 0 0; border-radius: 0; background: none; }
+  .auPapier { display: flex; justify-content: space-between; gap: 12px; margin: 0; font-size: 14px; }
+  .sous { padding: 2px 0 4px; font-size: 12px; }
+}

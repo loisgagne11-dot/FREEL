@@ -32,8 +32,8 @@
 
 .grand { margin: 0 0 12px; font-size: 19px; font-weight: 700; letter-spacing: -0.015em; }
 div > .grand { margin-bottom: 0; }
-.carte h3, .a4 h3 { margin: 0 0 8px; font-size: 14.5px; font-weight: 650; }
-.carte > div + h3, .parties h3:not(:first-child) { margin-top: 18px; }
+.carte h3, .saisies h3, .a4 h3 { margin: 0 0 8px; font-size: 14.5px; font-weight: 650; }
+.carte > div + h3, .saisies h3:not(:first-child) { margin-top: 18px; }
 .no { margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
 .num { font-family: var(--mono); letter-spacing: -0.03em; white-space: nowrap; }
 

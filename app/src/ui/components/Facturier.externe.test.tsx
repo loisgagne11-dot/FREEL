@@ -11,6 +11,7 @@ import { stockageMemoireJustificatifs } from '../../infra/justificatifs';
 import { FournisseurToasts } from './Toasts';
 import { Facturier } from './Facturier';
 import { ouvrirLesDetails } from '../../test/ouvrirDetails';
+import { boutonDeLEtat, ouvrirLEtat, texteDeLEtat } from '../../test/unEtat';
 
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
@@ -176,7 +177,7 @@ describe('avec un autre logiciel, la liste est celle des lignes', () => {
     expect(within(juillet).getByRole('button', { name: 'Corriger la facture' })).toBeTruthy();
     // Elle entre au reste à rentrer comme une facture de FREEL : c'est tout
     // l'intérêt de l'enregistrer.
-    expect(texte(screen.getByRole('region', { name: 'Tu attends le paiement' }))).toMatch(/1 facture, rien en retard11 000 €/);
+    expect(texteDeLEtat('Tu attends le paiement')).toMatch(/11 000 € HT 1 facture, rien en retard/);
     await tousLesMois();
     expect(aFacturer()).toHaveLength(6);
   });
@@ -236,7 +237,7 @@ describe('les factures déjà au livre, sur leurs lignes', () => {
     })], 'externe', VIA_INTERMEDIAIRE);
     rendre();
     const juillet = await rangee('2026-07-31-000007');
-    expect(juillet.closest('section')?.getAttribute('aria-label')).toBe('C’est réglé');
+    expect(juillet.closest('[role=tabpanel]')?.getAttribute('aria-label')).toBe('C’est réglé');
     await tousLesMois();
     expect(aFacturer().some((n) => n.includes('juillet'))).toBe(false);
     // Elle porte le nom du client final ; qui la paie se dit au détail.
@@ -334,7 +335,7 @@ describe('l’écart entre la facture et le planning', () => {
     expect(texte(juillet)).toContain('11 500 € hors taxes');
     expect(texte(within(juillet).getByText('Au planning').parentElement as HTMLElement)).toBe('Au planning 11 000 €, 22 j');
     // Avec les soucis, comptée comme telle, et non dans l'attente.
-    expect(texte(screen.getByRole('region', { name: 'Un souci' }))).toMatch(/1 facture différente du planning11 500 €/);
+    expect(texteDeLEtat('Un souci')).toMatch(/11 500 € HT 1 facture différente du planning/);
   });
 
   /* Une ligne juste ne dit rien : un signal sur chaque ligne n'en serait plus un. */
@@ -342,7 +343,7 @@ describe('l’écart entre la facture et le planning', () => {
     semer([recopieeAvecUneJourneeDeTrop({ montant: euros(11_000) })]);
     rendre();
     expect(texte(await rangee('F-2026-0042'))).not.toMatch(/que le planning/);
-    expect(screen.queryByRole('region', { name: 'Un souci' })).toBeNull();
+    expect(boutonDeLEtat('Un souci')).toBeNull();
   });
 
   /*
@@ -427,7 +428,7 @@ describe('l’écart entre la facture et le planning', () => {
     ]);
     rendre();
     await rangee('F-2026-0042');
-    const region = (n: string) => within(screen.getByRole('region', { name: n }));
+    const region = (n: string) => within(ouvrirLEtat(n));
     expect(region('Un souci').getAllByRole('listitem')).toHaveLength(1);
     expect(region('Tu attends le paiement').getAllByRole('listitem')).toHaveLength(1);
   });
@@ -439,7 +440,7 @@ it('dit le retard avant l’écart, et compte la facture une seule fois', async 
     emiseLe: dateISO('2026-06-01'), envoyeeLe: dateISO('2026-06-01'), echeanceLe: dateISO('2026-07-01'), montant: euros(1000) })]);
   rendre();
   expect(texte(await rangee('F-2026-0020'))).toMatch(/43 jours de retard/);
-  expect(texte(screen.getByRole('region', { name: 'Un souci' }))).toMatch(/1 en retard, 1 000 €1 différente du planning1 000 €/);
+  expect(texteDeLEtat('Un souci')).toMatch(/1 000 € HT 1 en retard, 1 000 €.*1 différente du planning/);
 });
 
 /* Avec FREEL, rien ne change : le brouillon du mois propose d'émettre. */

@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { texteDeLEtat } from '../../test/unEtat';
 import { euros } from '../../domain/types';
 import { type Faits, completerFaitsCourants, faitsVides } from '../../state/schema';
 import { synthese } from '../../state/selecteurs.synthese';
@@ -21,11 +22,8 @@ const DEMO = completerFaitsCourants(
 );
 const texte = (): string => (document.body.textContent ?? '').replace(/\s+/gu, ' ');
 
-/** La partie repliable d'un titre : son en-tête et son détail. */
-const partie = (titre: string): string => {
-  const t = [...document.querySelectorAll('summary')].find((x) => x.textContent?.startsWith(titre));
-  return (t?.closest('details')?.textContent ?? '').replace(/\s+/gu, ' ');
-};
+/** Un sujet du détail : son bouton, puis ce qu'il recouvre. */
+const partie = texteDeLEtat;
 const onglet = (nom: string): void => { fireEvent.click(screen.getByRole('tab', { name: nom })); };
 
 describe('« Ton activité », sur la démonstration au 10 juin', () => {
@@ -109,17 +107,14 @@ describe('« Ton activité », sur la démonstration au 10 juin', () => {
     expect(partie('À toi sur ton compte')).toMatch(/Tu peux te verser \d+(,\d+)? mois de ton besoin/u);
   });
 
-  it('imprime par le navigateur, parties repliées ouvertes le temps du papier', () => {
+  it('imprime par le navigateur, les sujets cachés restant dans la page pour le papier', () => {
     const imprimer = vi.spyOn(window, 'print').mockImplementation(() => undefined);
     render(<Synthese />);
     fireEvent.click(screen.getByRole('button', { name: 'Imprimer' }));
     expect(imprimer).toHaveBeenCalledOnce();
-    const clients = [...document.querySelectorAll('details')][2] as HTMLDetailsElement;
-    clients.open = false;
-    window.dispatchEvent(new Event('beforeprint'));
-    expect(clients.open).toBe(true);
-    window.dispatchEvent(new Event('afterprint'));
-    expect(clients.open).toBe(false);
+    // La feuille d'impression les montre ; démontés, ils manqueraient au papier.
+    expect(screen.getAllByRole('tabpanel', { hidden: true }).filter((p) => p.hidden).map((p) => p.getAttribute('aria-label')))
+      .toEqual(['À toi sur ton compte', 'Clients', 'Seuil de CA', 'Prochaine déclaration']);
   });
 });
 
@@ -154,19 +149,19 @@ describe('« Ton activité » du jeu d’essai au 15 décembre', () => {
 
   /* Audit du 19/12 : « Seuil de TVA · 193 % ». Passé la franchise, la jauge pleine ne mesure plus rien. */
   it('dit depuis quand la TVA est due au lieu d’une jauge au-delà de 100 %', () => {
-    expect(partie('Seuil de CA')).toMatch(/87 %≈ 95 % au 31 décembre, sans dépassement/u);
+    expect(partie('Seuil de CA')).toMatch(/87 % ?≈ 95 % au 31 décembre, sans dépassement/u);
     expect(partie('Seuil de CA')).toMatch(/TVAdue depuis le 26 juin 2026/u);
     expect(partie('Seuil de CA')).not.toMatch(/Franchise/u);
   });
 
   /* La carte d'avant disait « avant le 31 octobre » en décembre, comme si l'échéance était devant. */
   it('dit en retard une déclaration dont la date est passée', () => {
-    expect(partie('Prochaine déclaration')).toMatch(/4 598 €en retard depuis le 31 octobre/u);
+    expect(partie('Prochaine déclaration')).toMatch(/en retard 4 598 €.*en retard depuis le 31 octobre/u);
     expect(partie('Prochaine déclaration')).toMatch(/Déclarations1 en retard/u);
   });
 
   it('compte au carnet les jours du planning d’une mission sans fin', () => {
-    expect(partie('Carnet de commandes')).toMatch(/52 870 €106 jours à produire, jusqu’en juin 2027/u);
+    expect(partie('Carnet de commandes')).toMatch(/52 870 € HT ?106 jours à produire, jusqu’en juin 2027/u);
   });
 });
 

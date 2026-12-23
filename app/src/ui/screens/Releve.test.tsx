@@ -3,6 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { ouvrirLEtat, texteDeLEtat } from '../../test/unEtat';
 import { dateISO, euros, ratio } from '../../domain/types';
 import { type Depense, type Faits, faitsVides } from '../../state/schema';
 import { useFaits } from '../../state/store';
@@ -48,7 +49,7 @@ const ligneDe = (libelle: string): HTMLElement => screen.getByText(libelle).clos
 
 /** Renommer, retirer, effacer : repliés en bas de la fenêtre, on n'y vient qu'exprès. */
 const tesComptes = (u: ReturnType<typeof userEvent.setup>) => u.click(screen.getByRole('button', { name: /^(Tes comptes|Effacer le relevé)/ }));
-const texteDe = (nom: string): string => (screen.getByRole('region', { name: nom }).textContent ?? '').replace(/\s+/gu, ' ');
+const texteDe = texteDeLEtat;
 
 /** Les classements moins probables sont derrière « Autre chose » : la question, elle, a sa réponse d'un clic. */
 async function autreChose(u: ReturnType<typeof userEvent.setup>, libelle: string): Promise<HTMLElement> {
@@ -284,9 +285,9 @@ describe('rapprochement', () => {
     render(<Releve />);
     const utilisateur = await importer();
 
-    expect(texteDe('À toi de dire')).toMatch(/2 questions.*124,50 €/);
+    expect(texteDe('À toi de dire')).toMatch(/124,50 € 2 questions/);
     await utilisateur.click(within(ligneDe('PRLV ABONNEMENT')).getByRole('button', { name: 'C’est ça' }));
-    expect(texteDe('À toi de dire')).toMatch(/1 question .*4,50 €/);
+    expect(texteDe('À toi de dire')).toMatch(/ 4,50 € 1 question/);
   });
 });
 
@@ -315,8 +316,8 @@ describe('ce qui est rapproché', () => {
     expect(screen.queryByText('OP 2')).toBeNull();
     expect(texteDe('À toi de dire')).toMatch(/OP 3/);
     await userEvent.setup().click(screen.getByRole('button', { name: 'Année précédente' }));
+    expect(texteDe('C’est rapproché')).toMatch(/OP 2/);
     expect(screen.queryByText('OP 1')).toBeNull();
-    expect(screen.getByText('OP 2')).toBeTruthy();
     expect(texteDe('À toi de dire')).toMatch(/OP 3/);
   });
 
@@ -326,7 +327,7 @@ describe('ce qui est rapproché', () => {
       mouvementsDuCompte: [{ id: 'n', date: dateISO('2026-07-18'), montant: euros(-4), nature: 'frais', libelle: 'Frais notés' }]
     });
     render(<Releve />);
-    expect(texteDe('C’est rapproché')).toMatch(/0 à une pièce, 1 versement, 0 classé seul, 1 sans contrepartie, 1 ignorée, 1 noté par toi ?4/);
+    expect(texteDe('C’est rapproché')).toMatch(/4 lignes 0 à une pièce, 1 versement, 0 classé seul, 1 sans contrepartie, 1 ignorée, 1 noté par toi/);
     expect(ligneDe('Frais notés').textContent).toMatch(/noté par toi/);
   });
 });
@@ -533,12 +534,12 @@ describe('les questions, les réponses, et ce qui se classe seul', () => {
     render(<Releve />);
     const u = await importer(csv('15/07/2026;PRLV DGFIP CFE;-214,00'));
     await screen.findByText(/1 classée\(s\) seule\(s\)/);
-    const groupe = screen.getByRole('region', { name: 'C’est rapproché' });
+    const groupe = ouvrirLEtat('C’est rapproché');
     expect(groupe.textContent).toMatch(/1 classé seul.*✓ classée seule.*CFE.*échéance payée.*montant et date de l’échéance/);
     expect(useFaits.getState().faits.echeances[0]?.payeeLe).toBe('2026-07-15');
     await u.click(within(groupe).getByRole('button', { name: /Annuler/ }));
     expect(useFaits.getState().faits.echeances[0]?.payeeLe).toBeNull();
-    expect(within(screen.getByRole('region', { name: 'À toi de dire' })).getByText('PRLV DGFIP CFE')).toBeTruthy();
+    expect(within(ouvrirLEtat('À toi de dire')).getByText('PRLV DGFIP CFE')).toBeTruthy();
   });
 
   it('« Assurance RC Pro » d’un clic crée l’achat, et dit la règle retenue', async () => {

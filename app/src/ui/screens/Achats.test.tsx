@@ -3,6 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { boutonDeLEtat, ouvrirLEtat, texteDeLEtat } from '../../test/unEtat';
 import { dateISO, euros, mois, ratio } from '../../domain/types';
 import { type Depense, type Faits, faitsVides } from '../../state/schema';
 import { useFaits } from '../../state/store';
@@ -59,7 +60,7 @@ describe('ce que l’absence de pièce coûte', () => {
   it('chiffre la TVA non récupérable faute de pièce', () => {
     semer({ depenses: [depense()] });
     rendre();
-    expect(screen.getByRole('button', { name: /Il manque la pièce/ }).textContent).toMatch(/20,00.€ de TVA non récupérable sans elle/);
+    expect(texteDeLEtat('Il manque la pièce')).toMatch(/20,00.€ de TVA non récupérable sans elle/);
   });
 
   it('ne montre aucun avertissement quand toutes les pièces sont là', () => {
@@ -586,33 +587,32 @@ const mouvement = (m: Partial<Faits['mouvementsBancaires'][number]> = {}) => ({
 
 /** Chaque achat est dans un groupe, et un seul : l'ancien écran disait la même pièce quatre fois. */
 describe('chiffres et groupes', () => {
-  const groupe = (nom: RegExp) => screen.queryByRole('region', { name: nom });
   const sansPiece = () => screen.getByText('Sans pièce').parentElement?.textContent;
 
   it('compte les pièces manquantes, et dit quand tout est justifié', () => {
     semer({ depenses: [depense({ id: 'a' }), depense({ id: 'b' }), depense({ id: 'c', justificatifId: 'p' })] });
     rendre();
     expect(sansPiece()).toBe('Sans pièce2sur 3 achats');
-    expect(within(groupe(/Il manque la pièce/)!).getAllByText('pièce à joindre')).toHaveLength(2);
+    expect(within(ouvrirLEtat('Il manque la pièce')).getAllByText('pièce à joindre')).toHaveLength(2);
     cleanup();
     semer({ depenses: [depense({ justificatifId: 'p1' })] });
     rendre();
     expect(sansPiece()).toBe('Sans pièce0tout est justifié');
-    expect(groupe(/C’est en ordre/)).toBeTruthy();
+    expect(boutonDeLEtat('C’est en ordre')).toBeTruthy();
   });
 
   it('un achat avec sa pièce, absent du relevé, est à vérifier et pas en ordre', () => {
     semer({ depenses: [depense({ justificatifId: 'p1' })], mouvementsBancaires: [mouvement()] });
     rendre();
-    expect(groupe(/À vérifier/)).toBeTruthy();
-    expect(groupe(/C’est en ordre/)).toBeNull();
+    expect(boutonDeLEtat('À vérifier')).toBeTruthy();
+    expect(boutonDeLEtat('C’est en ordre')).toBeNull();
   });
 
   // Hors de « Tout », un achat sans date disparaissait : ni compté, ni signalé sur la ligne.
   it('un achat sans date se voit dans toutes les périodes', async () => {
     semer({ depenses: [depense({ payeeLe: null })] });
     rendre();
-    const g = groupe(/Sans date de paiement/)!;
+    const g = ouvrirLEtat('Sans date de paiement');
     await userEvent.setup().click(within(g).getByRole('button', { name: 'Saisir la date' }));
     expect(screen.getByLabelText('Payée le')).toBeTruthy();
   });
@@ -620,19 +620,18 @@ describe('chiffres et groupes', () => {
   it('les paiements pas encore notés vont du plus récent au plus ancien', () => {
     semer({ mouvementsBancaires: [mouvement({ id: 'm1', date: dateISO('2026-03-02'), libelle: 'CB BISTROT ANCIEN' }), mouvement({ id: 'm2', date: dateISO('2026-05-02'), libelle: 'CB BISTROT RECENT' })] });
     rendre();
-    const texte = groupe(/Pas encore notés/)!.textContent!;
+    const texte = ouvrirLEtat('Pas encore notés').textContent!;
     expect(texte.indexOf('RECENT')).toBeGreaterThan(-1);
     expect(texte.indexOf('RECENT')).toBeLessThan(texte.indexOf('ANCIEN'));
   });
 
-  it('un groupe se replie en gardant son montant', async () => {
-    semer({ depenses: [depense()] });
+  it('quitter un état garde son montant à l’écran', async () => {
+    semer({ depenses: [depense({ id: 'a' }), depense({ id: 'b', justificatifId: 'p' })] });
     rendre();
-    const bouton = screen.getByRole('button', { name: /Il manque la pièce/ });
-    await userEvent.setup().click(bouton);
-    expect(bouton.getAttribute('aria-expanded')).toBe('false');
+    expect(screen.getByText('pièce à joindre')).toBeTruthy();
+    await userEvent.setup().click(boutonDeLEtat('C’est en ordre')!);
     expect(screen.queryByText('pièce à joindre')).toBeNull();
-    expect(bouton.textContent).toMatch(/120,00/);
+    expect(boutonDeLEtat('Il manque la pièce')!.textContent).toMatch(/120,00.€ TTC/);
   });
 
   it('filtre par poste : les chiffres et les groupes suivent, la répartition garde le tout', async () => {
@@ -660,7 +659,7 @@ describe('chiffres et groupes', () => {
     expect((await screen.findByRole('alert')).textContent).toMatch(/Format non accepté/);
     await u.upload(screen.getByLabelText('Joindre la pièce, Fournisseur'), new File(['x'], 'p.pdf', { type: 'application/pdf' }));
     await waitFor(() => expect(stockage.contenu.size).toBe(1));
-    await screen.findByRole('region', { name: /C’est en ordre/ });
+    await screen.findByRole('tabpanel', { name: 'C’est en ordre' });
   });
 });
 

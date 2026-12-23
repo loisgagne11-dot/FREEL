@@ -10,7 +10,8 @@ import { reediterFacture } from '../../state/selecteurs.facture';
 import { stockageMemoireJustificatifs } from '../../infra/justificatifs';
 import { FournisseurToasts } from './Toasts';
 import { Facturier } from './Facturier';
-import { deplierLesParties, ouvrirLesDetails } from '../../test/ouvrirDetails';
+import { ouvrirLesDetails } from '../../test/ouvrirDetails';
+import { boutonDeLEtat, ouvrirLEtat, texteDeLEtat } from '../../test/unEtat';
 
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
@@ -61,9 +62,9 @@ function rendre(stockage = stockageMemoireJustificatifs(), ouvrir = true) {
  */
 const lisible = (t: string | null): string => (t ?? '').replace(/[\u202f\u00a0]/g, ' ');
 
-/** L'en-tête d'une partie : son nom, ce qu'elle recouvre, son montant. */
+/** Une partie, touchée : son nom, son montant, ce qu'elle recouvre. */
 const partie = (nom: string): string =>
-  lisible(within(screen.getByRole('region', { name: nom })).getAllByRole('button')[0]?.textContent ?? '');
+  lisible(texteDeLEtat(nom));
 
 /** Un indicateur du haut : « Facturé », « Payé » ou « Payé en », avec ses notes. */
 const indicateur = (nom: RegExp): string =>
@@ -150,7 +151,7 @@ describe('états affichés', () => {
           stockage={stockageMemoireJustificatifs()} />
       </FournisseurToasts>
     );
-    deplierLesParties();
+    ouvrirLEtat('Brouillon');
     const boutons = screen.getAllByRole('button', { name: 'Reprendre le brouillon' });
     expect(boutons).toHaveLength(1);
     await userEvent.setup().click(boutons[0] as HTMLElement);
@@ -329,10 +330,10 @@ describe('les parties de la liste', () => {
   it('donne à chacune son nombre et son montant, et leur somme au facturé', () => {
     semer(jeu);
     rendre();
-    expect(partie('Un souci')).toMatch(/1 facture en retard.*2 000 €/);
-    expect(partie('Tu attends le paiement')).toMatch(/1 facture, à venir.*1 000 €/);
-    expect(partie('C’est réglé')).toMatch(/1 facture.*5 000 €/);
-    expect(partie('Brouillon')).toMatch(/hors du total facturé.*700 €/);
+    expect(partie('Un souci')).toMatch(/2 000 € HT 1 facture en retard/);
+    expect(partie('Tu attends le paiement')).toMatch(/1 000 € HT 1 facture, à venir/);
+    expect(partie('C’est réglé')).toMatch(/5 000 € HT 1 facture/);
+    expect(partie('Brouillon')).toMatch(/700 € HT 1 facture, hors du total facturé/);
     expect(indicateur(/^Facturé/)).toMatch(/8 000 €HT, 3 factures/);
     // Le reste à rentrer ne se redit que s'il y a un retard : sinon il est,
     // mot pour mot, le montant de « Tu attends le paiement ».
@@ -343,13 +344,14 @@ describe('les parties de la liste', () => {
     semer(jeu);
     rendre(undefined, false);
     const ouvertes = () => ['Un souci', 'Tu attends le paiement', 'C’est réglé', 'Brouillon']
-      .filter((n) => within(screen.getByRole('region', { name: n })).queryByRole('list') !== null);
+      .filter((n) => screen.queryByRole('tabpanel', { name: n }) !== null);
     expect(ouvertes()).toEqual(['Un souci']);
 
     const utilisateur = userEvent.setup();
-    await utilisateur.click(screen.getByRole('button', { name: /^C’est réglé/ }));
-    await utilisateur.click(screen.getByRole('button', { name: /^Un souci/ }));
+    await utilisateur.click(boutonDeLEtat('C’est réglé') as HTMLElement);
     expect(ouvertes()).toEqual(['C’est réglé']);
+    // Le total de l'état qu'on quitte reste à l'écran.
+    expect(lisible(boutonDeLEtat('Un souci')?.textContent ?? '')).toMatch(/2 000 € HT/);
   });
 
   /* Une facture annulée garde ses gestes : on la revoit, on revoit son avoir. */
@@ -360,7 +362,7 @@ describe('les parties de la liste', () => {
     ]);
     render(<FournisseurToasts><Facturier onNouvelle={() => {}} onRevoir={() => {}} /></FournisseurToasts>);
     ouvrirLesDetails();
-    expect(partie('Annulées')).toMatch(/1 facture et son avoir, hors du total facturé.*1 500 €/);
+    expect(partie('Annulées')).toMatch(/1 500 € HT 1 facture et son avoir, hors du total facturé/);
     // Rien d'autre n'est facturé : pas d'indicateurs plutôt que des zéros.
     expect(screen.queryAllByRole('term')).toHaveLength(0);
     expect(screen.getByText('annulée par l’avoir 2026-002')).toBeTruthy();
@@ -483,7 +485,7 @@ describe('grand nombre de factures', () => {
     semer(beaucoup);
     rendre();
     // 120 × 100 € = 12 000 €, quel que soit le nombre de lignes rendues.
-    expect(partie('Tu attends le paiement')).toMatch(/120 factures.*12 000 €/);
+    expect(partie('Tu attends le paiement')).toMatch(/12 000 € HT 120 factures/);
     expect(indicateur(/^Facturé/)).toMatch(/12 000 €HT, 120 factures/);
   });
 
@@ -1099,7 +1101,7 @@ describe('cycle de vie : envoyée, avec sa date', () => {
       recette({ id: 'r2', montant: euros(2000), numero: '2026-002', envoyeeLe: dateISO('2026-08-05') })
     ]);
     rendre();
-    expect(partie('Tu attends le paiement')).toMatch(/2 factures.*3 000 €/);
+    expect(partie('Tu attends le paiement')).toMatch(/3 000 € HT 2 factures/);
   });
 });
 
@@ -1234,7 +1236,7 @@ it('une facture encaissée sans mode de règlement reste encaissée', () => {
   semer([recette({ id: 'r1', emiseLe: dateISO('2026-05-01'), encaisseeLe: dateISO('2026-06-10'), modeReglement: null })]);
   rendre();
   const ligne = screen.getByText('Prestation').closest('li') as HTMLElement;
-  expect(ligne.closest('section')?.getAttribute('aria-label')).toBe('C’est réglé');
+  expect(ligne.closest('[role=tabpanel]')?.getAttribute('aria-label')).toBe('C’est réglé');
   expect(ligne.textContent).toMatch(/payée le 10 juin/);
   expect(ligne.textContent).not.toMatch(/de retard/);
   expect(within(ligne).queryByRole('button', { name: 'Noter le paiement' })).toBeNull();
@@ -1317,7 +1319,7 @@ describe('TVA à ta charge', () => {
     await userEvent.click(await screen.findByRole('button', { name: /^Fixer/u }));
     await waitFor(() => expect(useFaits.getState().faits.recettes[0]?.tvaEnDedans?.taux).toBe(0.2));
     // Fixée, la facture change de partie, et la ligne dit le hors-taxes.
-    expect(screen.queryByRole('region', { name: 'Un souci' })).toBeNull();
+    expect(boutonDeLEtat('Un souci')).toBeNull();
     expect(partie('C’est réglé')).toMatch(/1 000 €/);
     ouvrirLesDetails();
     await userEvent.click(screen.getAllByRole('button', { name: 'Défaire la TVA à ta charge' })[0] as HTMLElement);

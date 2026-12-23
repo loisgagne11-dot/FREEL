@@ -128,7 +128,7 @@ export function Releve({ entree = 'import', onFermer = RIEN }: { readonly entree
           </p>
         )}
 
-        <LignesDuReleve faits={faits} etat={etat} an={an} toutes={filtre === TOUS_LES_COMPTES} ouvertes={entree !== 'questions'} />
+        <LignesDuReleve faits={faits} etat={etat} an={an} toutes={filtre === TOUS_LES_COMPTES} depart={entree === 'tout' ? 'reglees' : undefined} />
         <ComptesDuReleve faits={faits} />
         <button type="button" className={`${styles.aussi} ${styles.noter}`} aria-haspopup="dialog" onClick={() => setAjout(true)}>Noter un mouvement à la main</button>
         {ajout && <Suspense fallback={null}><MouvementsDuCompte ouvert onFermer={() => setAjout(false)} /></Suspense>}
