@@ -2047,6 +2047,21 @@ revenu retenu et la mensualité.
 | CA et bénéfice net de chaque mois | Bénéfice seul, sur deux ans | Les deux, du réalisé au prévisionnel, avec une moyenne par année et l'unité dans le cadre | `moisDesExercices` |
 | Prêt, mensualité, endettement, capacité d'emprunt | Capital et budget | Du prix à l'endettement | `calculs/financement` |
 
+## Lot 108 — À qui va le compte rendu (23/12)
+
+| Nombre lu | Avant | Après | Source |
+|---|---|---|---|
+| Jours d'un compte rendu | Par nom de client final, toutes agences additionnées | Par client facturé et client final ; réuni, les jours de la facture | `partsDuDocument`, `ventilerParFacturation` comme la facture |
+| Total d'un état (« À envoyer ») | En jours | En documents : réuni et séparés compteraient deux fois les mêmes journées | `comptesRendusDeLAnnee` |
+| « tâches écrites 4 semaines sur 5 » | Absent | Par client final, dans le document réuni | `notesCra` |
+| Comptes rendus à envoyer, « Pour boucler le mois » | Un par client final | Ceux demandés chaque mois | `documentsDuMois`, `clotureDuMois` |
+
+## Lot 106 — Le client d'une mission (23/12)
+
+| Nombre lu | Avant | Après | Source |
+|---|---|---|---|
+| Nombre de clients, onglet Clients | fiches et noms des factures | et noms des missions, sauf perdues | `vueClients` |
+
 ## Lot 103 — Le contrôle final (23/12)
 
 | Nombre lu | Avant | Après | Source |

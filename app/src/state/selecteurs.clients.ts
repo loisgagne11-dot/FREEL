@@ -9,6 +9,10 @@
  * sans fiche. L'ancienne carte « Délai de paiement observé » le montrait ;
  * partir du seul carnet aurait fait disparaître ce client et l'argent qu'il
  * doit, au moment même où il lui manque une adresse.
+ *
+ * Une mission aussi : celles d'avant le lot 106 n'ont laissé qu'un nom, et
+ * leur client restait introuvable jusqu'à sa première facture. Une mission
+ * perdue ne fait pas un client.
  */
 
 import { type DateISO, type Euros, type Ratio, euros, ratio } from '../domain/types';
@@ -43,7 +47,7 @@ export interface VueClient {
   /** Ce qui le désigne dans l'adresse : l'identifiant de sa fiche, son nom à défaut. */
   readonly cle: string;
   readonly nom: string;
-  /** `null` : il est sur des factures, pas au carnet. */
+  /** `null` : il est sur des factures ou une mission, pas au carnet. */
   readonly fiche: Client | null;
   /** Émis dans l'année, HT. Ni brouillon, ni avoir, ni facture annulée — l'assiette du recouvrement. */
   readonly facture: Euros;
@@ -95,6 +99,11 @@ export function vueClients(faits: Faits, annee: number, maintenant: Date = new D
   for (const r of faits.recettes) {
     const nom = r.clientNom.trim() || SANS_NOM;
     if (!fiches.has(normal(nom))) fiches.set(normal(nom), { nom, fiche: null });
+  }
+
+  for (const m of faits.missions) {
+    const nom = m.clientNom.trim();
+    if (nom !== '' && m.statut !== 'perdue' && !fiches.has(normal(nom))) fiches.set(normal(nom), { nom, fiche: null });
   }
 
   const parClient = new Map<string, FactureSuivie<Recette>[]>();

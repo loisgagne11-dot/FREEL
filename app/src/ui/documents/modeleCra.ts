@@ -156,7 +156,7 @@ export interface EntreeCra {
   /** Vrai quand chaque client final se nomme : le document en réunit, ou peut en réunir, plusieurs. */
   readonly nommerLesClients: boolean;
   readonly parties: readonly PartieAEcrire[];
-  /** Les phrases qui portaient sur le mois entier (récapitulatif d'avant le schéma 45). */
+  /** Les phrases qui portaient sur le mois entier (récapitulatif d'avant le schéma 46). */
   readonly notesDuMois?: readonly { readonly semaine: string; readonly texte: string }[];
 }
 

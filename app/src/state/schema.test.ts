@@ -936,15 +936,15 @@ describe('schéma 16 → 17 : les phrases de tâches du CRA', () => {
 
 /* Une note rangée sous le seul client final ne se retrouverait plus : le
    document la chercherait sous son agence. */
-describe('schéma 44 → 45 : à qui s’adresse un compte rendu', () => {
-  const v44 = (reste: Record<string, unknown>) => {
+describe('schéma 45 → 46 : à qui s’adresse un compte rendu', () => {
+  const v45 = (reste: Record<string, unknown>) => {
     const { envoisCra: _absent, ...avant } = deuxAgences();
-    return { ...avant, version: 44, ...reste };
+    return { ...avant, version: 45, ...reste };
   };
   const note = (destinataire: string) => ({ semaine: '2026-06-01', destinataire, texte: 'Recette' });
 
   it('range chaque note sous l’agence de son client final, sous les deux quand il y en a deux', () => {
-    const f = completerFaits(v44({ notesCra: [note('Client Final Démo'), note('Studio Exemple'), note('Société Démo'), note('Parti'), note('')] }));
+    const f = completerFaits(v45({ notesCra: [note('Client Final Démo'), note('Studio Exemple'), note('Société Démo'), note('Parti'), note('')] }));
     expect(f.notesCra.map((n) => [n.clientFacture, n.destinataire])).toEqual([
       ['Agence Démo', 'Client Final Démo'],
       ['Agence Démo', 'Studio Exemple'], ['Régie Démo', 'Studio Exemple'],
@@ -955,7 +955,7 @@ describe('schéma 44 → 45 : à qui s’adresse un compte rendu', () => {
   });
 
   it('garde les dates d’un compte rendu déjà envoyé', () => {
-    const f = completerFaits(v44({ suiviCra: [{ mois: '2026-06', destinataire: 'Client Final Démo', envoyeLe: '2026-07-01', valideLe: null, archiveLe: null }] }));
+    const f = completerFaits(v45({ suiviCra: [{ mois: '2026-06', destinataire: 'Client Final Démo', envoyeLe: '2026-07-01', valideLe: null, archiveLe: null }] }));
     expect(f.suiviCra).toEqual([{ mois: '2026-06', clientFacture: 'Agence Démo', destinataire: 'Client Final Démo', envoyeLe: '2026-07-01', valideLe: null, archiveLe: null }]);
   });
 
@@ -1163,9 +1163,9 @@ describe('schéma 22 → 23 : le motif « mis de côté pour l’impôt »', () 
 
   it('un dossier d’un schéma postérieur est refusé', () => {
     expect(motifRefusFaits({ ...faitsVides(), version: VERSION_SCHEMA + 1 })).not.toBeNull();
-    // 45 depuis les destinataires des comptes rendus (lot 107) ; 44 depuis le projet immobilier enregistré (lot 99) ; 43 depuis les missions d’une facture (lot 95) ; 42 depuis le billet de transport (lot 102) ; 41 depuis la régularisation dite d’un paiement URSSAF (lot 89) ; 40 depuis les règles de classement (lot 84) ; 39 depuis la part d’impôt d’un virement (lot 83) ; 38 depuis l’émission électronique (lot 73) ; 37 depuis la trace des corrections d’une facture (lot 71) ; 36 depuis la TVA à ta charge et le lien des paiements de TVA (lot 69 bis) ; 35 depuis pensions, réductions et crédits d'impôt (lot fiscal) ; 34 depuis les jours de repos de l'année (lot 52 quater) ; 33 depuis le lien vers une facture rangée ailleurs (lot 40 ter) ; 32, les comptes bancaires (lot 39) ; 31, le lieu par défaut du client et le suivi des CRA (lot 37). L'attente
+    // 46 depuis les destinataires des comptes rendus (lot 108) ; 44 depuis le projet immobilier enregistré (lot 99) ; 43 depuis les missions d’une facture (lot 95) ; 42 depuis le billet de transport (lot 102) ; 41 depuis la régularisation dite d’un paiement URSSAF (lot 89) ; 40 depuis les règles de classement (lot 84) ; 39 depuis la part d’impôt d’un virement (lot 83) ; 38 depuis l’émission électronique (lot 73) ; 37 depuis la trace des corrections d’une facture (lot 71) ; 36 depuis la TVA à ta charge et le lien des paiements de TVA (lot 69 bis) ; 35 depuis pensions, réductions et crédits d'impôt (lot fiscal) ; 34 depuis les jours de repos de l'année (lot 52 quater) ; 33 depuis le lien vers une facture rangée ailleurs (lot 40 ter) ; 32, les comptes bancaires (lot 39) ; 31, le lieu par défaut du client et le suivi des CRA (lot 37). L'attente
     // suit le numéro, elle ne le fige pas — ce test dit qu'un saut se voit.
-    expect(VERSION_SCHEMA).toBe(45);
+    expect(VERSION_SCHEMA).toBe(46);
   });
 
   /* Un dossier 34 n'a ni pensions, ni réductions, ni crédits : « pas renseigné », jamais zéro. */

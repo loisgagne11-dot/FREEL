@@ -328,6 +328,12 @@ try {
     const octets = pdf === null ? null : await readFile(await pdf.path());
     constate(octets?.subarray(0, 5).toString() === '%PDF-', 'le PDF se télécharge', pdf?.suggestedFilename() ?? 'aucun fichier');
   }
+  // L'agence demande tous ses clients finaux : un document à son nom, qui les nomme.
+  await toucher(bureau.getByRole('button', { name: /^Pour / }), 'choisir à qui va le compte rendu');
+  if (await toucher(bureau.getByRole('button', { name: /^Agence Démo Conseil/ }), 'réunir les clients finaux de l’agence')) {
+    const papier = await bureau.locator('[data-papier]').textContent();
+    constate(/Agence Démo Conseil/.test(papier ?? '') && /Client Final Démo/.test(papier ?? ''), 'le compte rendu réuni nomme l’agence et son client final');
+  }
 
   console.log('\n☁️  La synchronisation');
   for (let i = 0; i < 20 && JSON.stringify(compte.faits.recettes) !== JSON.stringify((await faitsDe(bureau)).recettes); i += 1) await bureau.waitForTimeout(500);

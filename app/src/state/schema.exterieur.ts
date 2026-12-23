@@ -45,7 +45,7 @@ const CLES_INTERDITES: ReadonlySet<string> = new Set(['__proto__', 'constructor'
 export function motifRefusExterieur(brut: unknown): string | null {
   return motifRefusFaits(brut) ?? motifRefusChampsDuSchema25(brut) ?? motifRefusChampsDuSchema26(brut)
     ?? motifRefusChampsDuSchema27(brut) ?? motifRefusChampsDuSchema28(brut) ?? motifRefusChampsDuSchema29(brut)
-    ?? motifRefusMouvementsDuCompte(brut) ?? motifRefusChampsDuSchema31(brut) ?? motifRefusChampsDuSchema32(brut) ?? motifRefusPartImpot(brut) ?? motifRefusChampsDuSchema45(brut)
+    ?? motifRefusMouvementsDuCompte(brut) ?? motifRefusChampsDuSchema31(brut) ?? motifRefusChampsDuSchema32(brut) ?? motifRefusPartImpot(brut) ?? motifRefusChampsDuSchema46(brut)
     ?? motifRefusRegles(brut) ?? motifRefusProjet(brut)
     ?? motifRefusLiensDuSchema33(brut) ?? motifRefusTvaEnDedans(brut) ?? motifRefusCorrections(brut) ?? motifRefusZoneFeries(brut)
     ?? motifRefusValeurs(brut);
@@ -274,14 +274,14 @@ function motifRefusChampsDuSchema31(brut: unknown): string | null {
 }
 
 /**
- * Les destinataires des comptes rendus (schéma 45). Un nom qui n'en est pas un
+ * Les destinataires des comptes rendus (schéma 46). Un nom qui n'en est pas un
  * ferait tomber l'écran au tri ; un choix d'envoi écrit « non » en toutes
- * lettres se lirait « oui ». Avant le 45, le client facturé manque : la
+ * lettres se lirait « oui ». Avant le 46, le client facturé manque : la
  * migration le retrouve.
  */
-function motifRefusChampsDuSchema45(brut: unknown): string | null {
+function motifRefusChampsDuSchema46(brut: unknown): string | null {
   if (!estObjet(brut)) return null;
-  const courant = typeof brut['version'] === 'number' && brut['version'] >= 45;
+  const courant = typeof brut['version'] === 'number' && brut['version'] >= 46;
   const nomLisible = (v: unknown): boolean => typeof v === 'string' || (!courant && v === undefined);
   for (const [cle, quoi] of [['notesCra', 'La note'], ['suiviCra', 'Le suivi'], ['envoisCra', 'Le choix d’envoi']] as const) {
     const i = elements(brut[cle]).findIndex((e) => !estObjet(e)

@@ -82,6 +82,14 @@ porte pas.
 | **Versable d'un mois** | Son encaissé HT − ses cotisations et la CFP − sa part de l'impôt de l'année projetée au simulateur − ses dépenses au coût réel − la CFE, au mois où elle est due. Sur l'année, la moyenne des mois finis est le bénéfice après impôt par mois ; sur un trimestre ou un mois, un écart reste, dit à l'écran : le bénéfice y répartit la CFE et l'impôt sur l'année, le versable compte la CFE quand elle est due. **À l'Analyse seulement** : « tu peux te verser », ailleurs, lit le compte et la trésorerie de sécurité. Sans impôt calculable, le libellé dit « avant impôt ». |
 | **Balance d'un mois** | Tout ce qui entre sur le compte − tout ce qui en sort, versements et TVA compris. « Cumulé » additionne les mois de la période ; le solde y ajoute ce qu'il y avait avant. Les lignes « à classer » restent dehors, et l'écran le dit : elles peuvent doubler une échéance déjà comptée. |
 
+## Pour qui tu travailles
+
+| Mot | Ce qu'il désigne | Ce qu'il n'est pas |
+|---|---|---|
+| **Client facturé** | Celui avec qui tu signes et que tu factures : une agence, une société de services, ou le client lui-même. | Pas forcément celui chez qui tu travailles. |
+| **Client final** | L'entreprise où tu réalises la mission. Un client facturé peut en avoir plusieurs le même mois : autant de lignes sur sa facture. | Pas celui qui paie, sauf en direct. |
+| **Client** | En direct, les deux sont le même : ce mot suffit. | — |
+
 ## Le dossier de financement (Synthèse › Emprunter)
 
 Le vocabulaire du banquier, sur cette vue et son PDF seulement.
@@ -118,6 +126,9 @@ le dit : les deux totaux diffèrent de la TVA récupérée.
 
 | Retiré | Remplacé par | Quand |
 |---|---|---|
+| payeur, donneur d'ordre | client facturé | décision 60 (23/12) |
+| client opérationnel | client final | décision 60 (le code garde l'ancien nom) |
+| « Tous clients » (compte rendu) | Tout le mois, pour toi | décision 60 |
 | réserve | trésorerie de sécurité | décision 38 (21/12) |
 | carnet signé | carnet de commandes | décision 38 |
 | TVA à reverser | TVA due | décision 38 |

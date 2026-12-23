@@ -181,14 +181,14 @@ export type { PieceAFournir };
  * l'effacerait au premier renvoi. Elle doit refuser le dossier. Aucune
  * migration : le champ est facultatif, et absent avant.
  *
- * 45 (lot 107) : le client facturé dans la clé des comptes rendus
+ * 46 (lot 108) : le client facturé dans la clé des comptes rendus
  * (`NoteCra.clientFacture`, `SuiviCra.clientFacture`), et qui en reçoit un
  * chaque mois (`envoisCra`). Une version antérieure chercherait les notes par
  * le seul client final, mêlerait celles de deux agences, et effacerait les
  * choix d'envoi au premier renvoi. Elle doit refuser le dossier. Migration :
- * `destinatairesDuSchema44`.
+ * `destinatairesDuSchema45`.
  */
-export const VERSION_SCHEMA = 45 as const;
+export const VERSION_SCHEMA = 46 as const;
 /** Cinq semaines de cinq jours ouvrés : ce que le propriétaire prend (6/12). */
 export const JOURS_DE_REPOS_PAR_DEFAUT = 25;
 export const CLE_STOCKAGE = 'freel.faits.v1' as const;
@@ -811,7 +811,7 @@ export interface NoteCra extends DestinataireCra {
    * imprimé sur le document. Une note s'écrit pour un client final ; le
    * document réuni de l'agence la relit, il n'en a pas à lui — la retaper deux
    * fois finirait par faire signer deux récits d'une même semaine. Les deux
-   * noms vides : une phrase du récapitulatif d'avant le schéma 45.
+   * noms vides : une phrase du récapitulatif d'avant le schéma 46.
    */
   readonly texte: string;
 }
