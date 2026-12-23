@@ -1407,3 +1407,11 @@ Vérifié fonction par fonction avant d'être codé, à la demande du propriéta
 | Suivi envoyé, validé, archivé, et « Annuler » | ✅ | Quatre étapes datées sur le document |
 | Comptes rendus de l'année, rangés par ce qu'ils demandent | 🟢 | La liste, à gauche ; l'ancienne montrait les quatre derniers mois sans qu'on puisse les toucher |
 | Donner un lieu à des jours de clients différents, d'un geste | 🆕 | « Où », sans toucher à qui |
+
+## 23/12 — Lot 104, hors taxes ou TTC
+
+| Fonction | État | Où |
+|---|---|---|
+| Reprendre la TVA de chaque facture de l'ancienne version | ✅ | À la reprise ; elle était perdue, la facture devenait « TTC inconnu » |
+| Dire qu'une facture reprise portait sa TVA | 🆕 | Factures, « Payer la TVA moi-même », « Il a payé X TTC » |
+| Relancer sur le montant dû | ✅ | Le TTC, dans la lettre et dans les pénalités |

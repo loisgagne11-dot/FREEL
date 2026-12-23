@@ -82,6 +82,8 @@ export interface RecetteVue {
   readonly encaisseeLe: DateISO | null;
   readonly modeReglement: string | null;
   readonly clientNom: string;
+  /** Le hors-taxes quand il s'écarte du montant : une TVA à ta charge en sort. */
+  readonly horsTaxes?: Euros;
   /** Ce que le client doit, TVA comprise : on ne le relance pas pour le hors-taxes. */
   readonly aRecevoir?: Euros;
   /** Annulée par un avoir, ou l'avoir lui-même : ni l'une ni l'autre n'attend d'argent. */
@@ -420,11 +422,10 @@ export function sujetsATraiter(
 
   /* ---------- seuil de TVA ---------- */
   const annee = Number(moisCourant.slice(0, 4));
-  const caAnnee = euros(
-    e.recettes
-      .filter((r) => r.encaisseeLe !== null && r.encaisseeLe.startsWith(String(annee)))
-      .reduce<number>((s, r) => s + r.montant, 0)
-  );
+  const deLAnnee = e.recettes.filter((r) => r.encaisseeLe !== null && r.encaisseeLe.startsWith(String(annee)));
+  const caAnnee = euros(deLAnnee.reduce<number>((s, r) => s + r.montant, 0));
+  // Le plafond micro se compte hors TVA ; le seuil de TVA, au montant reçu.
+  const caHorsTaxes = euros(deLAnnee.reduce<number>((s, r) => s + (r.horsTaxes ?? r.montant), 0));
   // Décision 35 : un congé posé que le travail contredit se tranche. Une
   // ligne pour tous les jours — une par case noierait le reste.
   const travailles = e.congesTravailles ?? [];
@@ -471,13 +472,13 @@ export function sujetsATraiter(
   /* ---------- plafond du régime micro ---------- */
   const plafond = plafondMicro(moisCourant, e.typeActivite, e.debutActiviteLe ?? null);
   if (plafond.statut !== 'refuse' && plafond.valeur > 0
-      && caAnnee >= plafond.valeur * seuils.partPlafond) {
+      && caHorsTaxes >= plafond.valeur * seuils.partPlafond) {
     sujets.push({
       id: 'plafond-micro',
       ecran: 'tresorerie',
-      gravite: caAnnee > plafond.valeur ? 'retard' : 'a_faire',
+      gravite: caHorsTaxes > plafond.valeur ? 'retard' : 'a_faire',
       nombre: 1,
-      donnees: { depasse: caAnnee > plafond.valeur, ca: caAnnee, plafond: plafond.valeur }
+      donnees: { depasse: caHorsTaxes > plafond.valeur, ca: caHorsTaxes, plafond: plafond.valeur }
     });
   }
 

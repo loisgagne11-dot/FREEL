@@ -281,8 +281,8 @@ try {
   accord('ce qui reste à encaisser', {
     // Un retard s'ajoute à l'attente : la page le dit alors sous « Payé », « reste X € ».
     Factures: nombre(/%, reste ([\d ]+) €/.exec(fa)?.[1]) ?? montant(fa, 'Tu attends le paiement'),
-    Analyse: montant(v, 'À encaisser'),
-    Synthèse: montant(s, 'À encaisser') ?? montantAvant(s, 'à encaisser')
+    Analyse: montant(v, 'À encaisser(?:, HT)?'),
+    Synthèse: montant(s, 'À encaisser') ?? montantAvant(s, '(?:HT[| ])?à encaisser')
   });
 
   console.log('\n🧾 Factures');

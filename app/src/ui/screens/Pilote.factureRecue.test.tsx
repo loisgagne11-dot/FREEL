@@ -23,7 +23,7 @@ describe('la carte « Encore à te verser »', () => {
   it('dit ce qui reste à verser, puis d’où il vient : la part, ses morceaux, ses pourcentages', () => {
     const t = texte();
     expect(t).toMatch(/^Encore à te verser/u);
-    expect(t).toMatch(/421 €Me verser 421 €sur 8 640 € reçus le 26 novembre · Agence Démo Conseil/u);
+    expect(t).toMatch(/421 €Me verser 421 €sur 8 640 € TTC reçus le 26 novembre · Agence Démo Conseil/u);
     expect(t).toMatch(/50 % à toi · 4 322 €50 % provisionné · 4 318 €/u);
     expect(t).toMatch(/3 000 €déjà versé901 €avoir1 858 €URSSAF 21 %1 440 €TVA 17 %1 020 €impôt 12 %/u);
     expect(t).toMatch(/Prochain paiement attenduAgence Démo Conseil, le 31 décembre 8 640 €/u);
@@ -55,7 +55,7 @@ describe('la carte « Encore à te verser »', () => {
   it('rien reçu : la prochaine facture, annoncée comme prévue, sans bouton', () => {
     const t = texte({ recettes: novembre.recettes.filter((r) => r.encaisseeLe === null || !r.encaisseeLe.startsWith('2026-11')) });
     expect(t).toMatch(/^À toi au prochain paiement/u);
-    expect(t).toMatch(/≈.*○ rien reçu en novembresur 8 640 € attendus le 31 décembre · Agence Démo Conseil/u);
+    expect(t).toMatch(/≈.*○ rien reçu en novembresur 8 640 € TTC attendus le 31 décembre · Agence Démo Conseil/u);
     expect(screen.queryByRole('button', { name: /^Me verser/u })).toBeNull();
   });
 
@@ -74,7 +74,7 @@ describe('la carte « Encore à te verser »', () => {
   it('deux factures : le total, et leur nombre', () => {
     const r = novembre.recettes.find((x) => x.id === 'rec-2026-010')!;
     const t = texte({ recettes: [...novembre.recettes, { ...r, id: 'b', numero: '2026-099', encaisseeLe: dateISO('2026-11-28') }] });
-    expect(t).toMatch(/sur 17 280 € reçus en novembre · 2 factures/u);
+    expect(t).toMatch(/sur 17 280 € TTC reçus en novembre · 2 factures/u);
   });
 
   /* Le 1ᵉʳ décembre, les 421 € laissés en novembre disparaissaient avec la facture qui les avait apportés. */

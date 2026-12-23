@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useFaits } from '../../state/store';
 import { annulerRecette } from '../../state/ecritures.recettes';
+import { partsDe } from '../../domain/calculs/tvaEnDedans';
 import { etatLivre } from '../../state/selecteurs.livre';
 import { estAnnulation } from '../../domain/calculs/livreRecettes';
 import { Info } from '../components/Info';
@@ -53,7 +54,7 @@ export function LivreDesRecettes({ idGroupe }: { idGroupe: string }) {
     <>
       <div className={styles.grille}>
         <Chiffre libelle="Écritures au livre" valeur={String(etat.total.ecritures)} />
-        <Chiffre libelle="Total encaissé" valeur={eur(etat.total.total)} ton="accent" />
+        <Chiffre libelle="Total encaissé, HT" valeur={eur(etat.total.total)} ton="accent" />
         <Chiffre
           libelle="Écarts de conformité"
           valeur={String(etat.ecarts.length)}
@@ -115,7 +116,7 @@ export function LivreDesRecettes({ idGroupe }: { idGroupe: string }) {
                 <li key={e.id} className={styles.ligneEcriture}>
                   <span className={styles.ligneTitre}>
                     <span className={styles.ligneLibelle}>{e.libelle}</span>
-                    <span className={styles.ligneMontant}><Montant>{eur(e.montant)}</Montant></span>
+                    <span className={styles.ligneMontant}><Montant>{eur(partsDe(e).ht)}</Montant></span>
                   </span>
                   <span className={styles.ligneMeta}>
                     <span>{dateCourte(e.encaisseeLe)}</span>

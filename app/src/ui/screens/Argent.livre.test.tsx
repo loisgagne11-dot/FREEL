@@ -109,7 +109,7 @@ describe('ajout seul', () => {
 
     expect(useFaits.getState().faits.recettes).toHaveLength(2);
     expect(screen.getByText('Écritures au livre').nextSibling?.textContent).toBe('2');
-    expect(screen.getByText('Total encaissé').nextSibling?.textContent).toMatch(/^0\s€$/u);
+    expect(screen.getByText('Total encaissé, HT').nextSibling?.textContent).toMatch(/^0\s€$/u);
   });
 
   /**

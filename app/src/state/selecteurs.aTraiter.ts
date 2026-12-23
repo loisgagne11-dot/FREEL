@@ -15,6 +15,7 @@
 
 import type { DateISO, Mois } from '../domain/types';
 import { euros } from '../domain/types';
+import { partsDe } from '../domain/calculs/tvaEnDedans';
 import {
   type EcranCible, type EntreeATraiter, type Gravite, type PeriodeATraiter, type SujetATraiter,
   compteursParEcran, sujetsATraiter
@@ -85,6 +86,7 @@ export function entreeATraiter(
     recettes: faits.recettes.map((r) => ({
       id: r.id,
       montant: r.montant,
+      horsTaxes: partsDe(r).ht,
       emiseLe: r.emiseLe,
       encaisseeLe: r.encaisseeLe,
       modeReglement: r.modeReglement,

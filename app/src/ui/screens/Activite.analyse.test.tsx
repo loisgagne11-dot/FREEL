@@ -119,7 +119,7 @@ describe('le bénéfice, avant et après impôt', () => {
     ouvrir();
     const c = heros();
     expect(texte(c)).toMatch(/encaissé hors taxes, au 10 juin 2026/u);
-    expect(await screen.findByRole('heading', { name: /^Où vont tes 22\s720\s€ encaissés$/u })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: /^Où vont tes 22\s720\s€ HT encaissés$/u })).toBeTruthy();
     expect(within(c).getByRole('img').getAttribute('aria-label')).toMatch(/À toi, après impôt 18\s077\s€/u);
     expect(texte(await ligne(/^À toi, après impôt/u))).toMatch(/18 077 € ?80 %/u);
     expect(texte(await ligne(/^Cotisations et CFP/u))).toMatch(/2 953 € ?13 %/u);
@@ -259,9 +259,9 @@ describe('la période de l’Analyse', () => {
     // Rien à comparer ni à projeter : les lignes se retirent.
     expect(screen.queryByRole('button', { name: /La comparaison avec l’an passé/u })).toBeNull();
     await onglet(/^Tes journées/u);
-    const graphe = within(await carte('Chiffre d’affaires, en k€')).getByRole('img');
+    const graphe = within(await carte('Chiffre d’affaires HT, en k€')).getByRole('img');
     expect(graphe.getAttribute('aria-label')).toMatch(/exercice par exercice depuis 2025/u);
-    expect(texte(await volet(/^Avant le seuil de CA/u, 'Seuil de CA du régime micro'))).toMatch(/Sans objet depuis la création/u);
+    expect(texte(await volet(/^Avant le seuil de CA/u, 'Seuil de CA du régime micro, HT'))).toMatch(/Sans objet depuis la création/u);
   });
 });
 
@@ -271,10 +271,10 @@ describe('les cartes de l’Analyse, derrière leur ligne', () => {
   it('lit le plafond sur l’année projetée : 82 jours, comme la Trésorerie', async () => {
     await journees();
     expect(texte(await ligne(/^Avant le seuil de CA/u))).toMatch(/projetés sur/u);
-    const c = await volet(/^Avant le seuil de CA/u, 'Seuil de CA du régime micro');
+    const c = await volet(/^Avant le seuil de CA/u, 'Seuil de CA du régime micro, HT');
     expect(texte(c)).toMatch(/● Sous le plafond/u);
     expect(texte(c)).toMatch(/Tu peux encore travailler82 jours/u);
-    expect(texte(c)).toMatch(/2025 : 5 720 €, sous son plafond réduit de 19 585 €/u);
+    expect(texte(c)).toMatch(/2025 : 5 720 € HT, sous son plafond réduit de 19 585 €/u);
   });
 
   it('dit ce qui reste d’une journée, et dès la fin de l’ACRE', async () => {
@@ -350,7 +350,7 @@ describe('les cartes de l’Analyse, derrière leur ligne', () => {
   /* L'encaissé seul d'abord, le réalisé d'un bouton (propriétaire, 21/12). */
   it('dessine l’encaissé, le réalisé à la demande, et les deux en cumul', async () => {
     await journees();
-    const c = await carte('Chiffre d’affaires, en k€');
+    const c = await carte('Chiffre d’affaires HT, en k€');
     const phrase = (): string => espaces(within(c).getByRole('img').getAttribute('aria-label') ?? '');
     expect(phrase()).toMatch(/^Chiffre d’affaires encaissé/u);
     expect(phrase()).not.toMatch(/Réalisé/u);

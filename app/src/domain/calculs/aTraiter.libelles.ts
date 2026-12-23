@@ -258,7 +258,7 @@ export function formuler(sujet: SujetATraiter): SujetFormule {
           /* En franchise, on ne facture pas la TVA de sa propre initiative : il
              faut opter (un engagement) ou franchir le seuil. Et en BNC, c'est
              l'ENCAISSEMENT qui compte, pas la facture. */
-          : `Il reste ${euro(nombre(d['reste']))} facturables avant assujettissement immédiat. `
+          : `Il reste ${euro(nombre(d['reste']))} HT facturables avant assujettissement immédiat. `
             + 'Tu peux repousser un encaissement à l’an prochain, ou opter pour la TVA — un '
             + 'engagement, à voir avec ton expert-comptable.',
         action: franchi ? 'Régulariser' : 'Voir le détail'
@@ -270,7 +270,7 @@ export function formuler(sujet: SujetATraiter): SujetFormule {
         intitule: d['depasse'] === true
           ? 'Plafond du régime micro dépassé'
           : 'Plafond du régime micro proche',
-        contexte: `${euro(nombre(d['ca']))} encaissés sur ${euro(nombre(d['plafond']))} de plafond. `
+        contexte: `${euro(nombre(d['ca']))} HT encaissés sur ${euro(nombre(d['plafond']))} HT de plafond. `
           + 'Un seul dépassement ne te sort pas du micro si tu repasses sous le plafond '
           + 'l’année suivante ; deux années de suite, oui.',
         action: 'Voir le détail'

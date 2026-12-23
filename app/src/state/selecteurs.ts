@@ -283,6 +283,10 @@ export function soldeDeTvaDe(faits: Faits): number {
   return collectee + autoliquidee - deductible - appelee;
 }
 
+/** La TVA qu'un prix reçu sans TVA contient, au taux normal : reçu × 20/120. */
+export const tvaEnDedansDe = (r: { readonly montant: Euros }): number =>
+  r.montant * TAUX_TVA_NORMAL.taux / (1 + TAUX_TVA_NORMAL.taux);
+
 /**
  * La TVA des prestations d'après le passage, encaissées sans TVA connue :
  * reçu × 20/120, la taxe « à ta charge » sortie du montant reçu.
@@ -299,7 +303,7 @@ export function tvaSupposeeDesEncaissementsSansTva(faits: Faits, annee?: number)
   const due = tvaDueNonPortee(faits);
   return faits.recettes
     .filter((r) => r.encaisseeLe !== null && (annee === undefined || r.encaisseeLe.startsWith(String(annee))) && due(r))
-    .reduce<number>((t, r) => t + r.montant * TAUX_TVA_NORMAL.taux / (1 + TAUX_TVA_NORMAL.taux), 0);
+    .reduce<number>((t, r) => t + tvaEnDedansDe(r), 0);
 }
 
 /**

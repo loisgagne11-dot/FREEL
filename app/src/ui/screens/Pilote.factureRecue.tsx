@@ -67,7 +67,7 @@ export function CarteFactureRecue({ aujourdhui, onOuvrir }: { readonly aujourdhu
           </div>
           <button type="button" className={st.ouvre} aria-haspopup="dialog" onClick={() => onOuvrir('paiements')}>
             <span className={st.sur}>
-              sur <Montant>{eur(attendue.recu)}</Montant> attendus le <b>{leJour(attendue.attendueLe, aujourdhui)}</b>
+              sur <Montant>{eur(attendue.recu)}</Montant>{attendue.recu > attendue.horsTaxes ? ' TTC' : ''} attendus le <b>{leJour(attendue.attendueLe, aujourdhui)}</b>
               {telephone ? '' : ` · ${attendue.clientNom}`} <i aria-hidden="true">›</i>
             </span>
           </button>
@@ -126,7 +126,7 @@ export function Chiffre({ texte }: { readonly texte: string }) {
 
 function Provenance({ f, aujourdhui, court }: { readonly f: FacturesRecues; readonly aujourdhui: DateISO; readonly court: boolean }) {
   const seule = f.factures.length === 1 ? f.factures[0] : undefined;
-  const recu = <Montant>{eur(f.recu)}</Montant>;
+  const recu = <><Montant>{eur(f.recu)}</Montant>{f.recu > f.factures.reduce((t, x) => t + x.horsTaxes, 0) ? ' TTC' : ''}</>;
   if (seule === undefined) return <>sur {recu} reçus en {moisSeul(f.mois)} · {f.factures.length} factures</>;
   return <>sur {recu} reçus le {leJour(seule.recueLe, aujourdhui)}{court ? '' : ` · ${seule.clientNom}`}</>;
 }
@@ -185,7 +185,7 @@ export function ProchainPaiement({ faits, aujourdhui, apres = null, onOuvrir }: 
   const prochaine = factures.find((f) => f.statut !== 'en_retard' && f.echeanceLe !== null && f.recette.id !== apres);
   if (prochaine !== undefined && prochaine.echeanceLe !== null) {
     return <Porte nom={apres === null ? 'Prochain paiement attendu' : 'Paiement suivant'} note={`${prochaine.recette.clientNom}, le ${leJour(prochaine.echeanceLe, aujourdhui)}`}
-      valeur={<Eur m={recuDe(prochaine.recette)} />} onOuvrir={() => onOuvrir('paiements')} />;
+      valeur={<><Eur m={recuDe(prochaine.recette)} />{recuDe(prochaine.recette) > prochaine.recette.montant && ' TTC'}</>} onOuvrir={() => onOuvrir('paiements')} />;
   }
   if (apres !== null) return null;
   const n = factures.length;

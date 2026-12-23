@@ -380,6 +380,22 @@ composant quand on y répond : un test la reprend par son libellé.
 | **Aucune fonction perdue** : chaque nombre de l'ancienne page et de la version banque comparé avant de coder (`AUDIT-ANCIENNE-VS-NOUVELLE.md`) | ✅ |
 | **Le projet et le foyer s'enregistrent** (`projetImmobilier`, schéma 44), demandé le 22/12 : « synthese : enregistrer ». Seul ce qui a été changé est écrit : un taux de départ jamais touché suit le barème | ✅ testé, rouverture et fichier fabriqué compris |
 
+### Lot 104 — Hors taxes ou TTC, partout (demande du propriétaire, 23/12)
+
+Règles relues le 23/12 : le plafond micro « doit s'apprécier hors TVA » (BOI-BNC-DECLA-20-10, § 40),
+l'URSSAF se déclare sur le chiffre d'affaires hors taxes, la franchise de TVA aussi se juge hors TVA
+(BOI-TVA-DECLA-40-10-10).
+
+| Constat | État |
+|---|---|
+| **Le plafond micro comptait la TVA à ta charge** : 79 680 € projetés au Pilote, à l'Analyse et à la Synthèse, 77 680 € au Simulateur. Un seul calcul, hors taxes ; les seuils de TVA gardent le montant reçu qui les a fait franchir (lot 69 bis) | ✅ testé, mutation |
+| **Facturé d'un client et d'une mission, livre des recettes à l'écran, recouvrement** : 2 000 € de TVA à ta charge de plus que la page Factures et que l'export | ✅ testé, mutation |
+| **Relance et mise en demeure** : elles réclamaient le hors-taxes, et les pénalités portaient dessus. Le TTC, dit « TTC » | ✅ testé, mutation |
+| **TVA perdue à la reprise de l'ancienne version** : lue sur la facture, ou déduite de son TTC | ✅ testé, mutation |
+| Facture déjà reprise, TVA inconnue : le panneau « Payer la TVA moi-même » demande ce que le client a payé ; « Il a payé X TTC » ajoute la TVA sans toucher au chiffre d'affaires. Ajout sans planche, à soumettre | ✅ testé |
+| TVA due sur une facture payée sans elle : l'Analyse la disait « en plus de ton chiffre d'affaires » alors qu'elle est dedans. L'Analyse et le dossier URSSAF le disent, avec le montant et le geste | ✅ testé |
+| HT ou TTC écrit à côté du montant, plus seulement derrière un « i » : seuil de CA micro (Pilote, Analyse, Synthèse, Réglages, Simulateurs, PDF), chiffre d'affaires, facturé et encaissé des missions, à encaisser, paiements attendus | ✅ |
+
 ### Lot 103 — Le contrôle final, les onze pages réunies (23/12)
 
 | Constat | État |

@@ -2121,3 +2121,15 @@ Relevé sur le jeu d'essai au 15/12, décembre 2026 sauf mention contraire.
 | Jours en trop | Un nombre de jours | Chaque jour, et ce qu'il porte ; quatre en avril | `clotureDuMois` |
 | Étapes faites de la clôture | Le compte rendu « fait » dès que les lieux étaient dits | Fait quand il est envoyé à chaque client | `clotureDuMois`, `suiviCra` ; le Pilote lit le même |
 | Jours et état de chaque compte rendu | Quatre derniers mois | L'année, par état, avec la date de la dernière étape | `comptesRendusDeLAnnee` |
+
+## 23/12 — Lot 104, hors taxes ou TTC
+
+Relevé sur le jeu d'essai au 15/12, ses deux factures sans TVA fixées « à ta charge ».
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| CA projeté face au seuil micro | 79 680 € | **77 680 € HT**, le même qu'au Simulateur | `chiffreParMois`, `seuilsDeLAnnee` |
+| Marge sous le seuil micro | 3 920 € | **5 920 € HT** | `plafondDeLAnnee` |
+| Facturé par client, par mission | 77 160 € | **75 160 € HT**, comme Factures | `partsDe` |
+| Total du livre des recettes, recouvrement | Au montant reçu | Hors taxes, comme l'export | `totaliser`, `recouvrementDe` |
+| TVA encore dans le chiffre d'affaires | Absent | 2 000 €, avant de la fixer | `tvaSupposeeDesEncaissementsSansTva` |

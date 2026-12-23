@@ -82,7 +82,7 @@ export function OngletVersements({ periode, telephone, onOuvrir }: {
         {/* Retirée d'abord comme une redite de Factures : elle est la seule, à
             l'écran, à ranger ce qu'on te doit par ancienneté du retard. */}
         <Porte
-          nom="À encaisser"
+          nom="À encaisser, HT"
           note={enRetard > 0
             ? <span className={o.mauvais}>▲ {enRetard > 1 ? `${enRetard} factures en retard` : 'une facture en retard'}</span>
             : 'rien en retard'}

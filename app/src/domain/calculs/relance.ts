@@ -142,16 +142,19 @@ export interface BrouillonRelance {
  * contestable — et c'est précisément le document qu'on ne veut pas fragiliser.
  */
 export function redigerRelance(
-  { numero, montant, echeanceLe, dette, relancesFaites }: {
+  { numero, montant, base, echeanceLe, dette, relancesFaites }: {
     readonly numero: string;
+    /** Ce que le client doit virer : le TTC, quand la TVA de la facture est connue. */
     readonly montant: Euros;
+    /** Ce que ce montant compte ; `null` sur une facture sans TVA, où il n'y a rien à préciser. */
+    readonly base: 'TTC' | 'HT' | null;
     readonly echeanceLe: DateISO;
     readonly dette: DetteDeRetard;
     readonly relancesFaites: number;
   }
 ): BrouillonRelance {
   const ton = tonRelance(relancesFaites);
-  const somme = `${montant.toLocaleString('fr-FR')} €`;
+  const somme = `${montant.toLocaleString('fr-FR')} €${base === null ? '' : ` ${base}`}`;
   const echeance = new Date(`${echeanceLe}T00:00:00Z`)
     .toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 

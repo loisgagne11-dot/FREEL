@@ -75,7 +75,7 @@ porte pas.
 | **Carnet de commandes** | Les missions signées : leurs jours restant à produire et ce qu'ils facturent. Une mission sans date de fin ni volume compte ses jours à venir au planning, douze mois au plus ; sans planning non plus, elle ne se compte pas, et l'écran le dit. Un seul calcul, `etatDuCarnet`, pour Activité › Missions et la Synthèse. |
 | **TJM** | Le tarif journalier d'une mission, hors taxes. |
 | **TJM moyen** | Le CA au planning de l'année ÷ ses jours au planning : une moyenne **pondérée par les jours**. Sans planning, la moyenne simple des tarifs signés, et la source le dit. |
-| **Seuil de CA** | Le plafond de recettes du régime micro, prorata compris l'année de création. « Plafond micro » dans le dossier de financement, le rapport PDF et les Réglages, sous son nom réglementaire. |
+| **Seuil de CA micro** | Le plafond de recettes du régime micro, hors taxes, prorata compris l'année de création ; une TVA à ta charge n'y entre pas. À ne pas confondre avec les seuils de la franchise de TVA, plus bas, lus au montant reçu. « Plafond micro » dans le dossier de financement, le rapport PDF et les Réglages, sous son nom réglementaire. |
 | **Marge sous le plafond** | Le plafond − le CA projeté au 31/12 (« marge prévue ») ; l'écart avec l'encaissé à ce jour se dit dessous, nommé. |
 | **Facturé, payé (Factures)** | Hors taxes, les factures émises dans la période choisie, brouillons et annulées exclus ; payé, la part de ces factures dont l'argent est arrivé, même si elles demandent encore un geste. |
 | **À encaisser / attendu** | « À encaisser » : toutes les factures envoyées non payées, HT. « Attendu d'ici le 31 décembre » : la part qui arrive avant la fin de l'année, à l'échéance de chaque client. |

@@ -20,6 +20,8 @@ import { Bareme } from './Config.bareme';
 import { Ligne, Repli, Segments, SousTitre, TitreSection } from './Config.ligne';
 import styles from './Config.module.css';
 
+const eurHt = (v: number): string => `${eur(v)} HT`;
+
 const TYPES_ACTIVITE: readonly { readonly id: TypeActivite; readonly libelle: string }[] = [
   { id: 'BNC', libelle: 'BNC, prestations libérales' },
   { id: 'BIC_service', libelle: 'BIC, prestations de services' },
@@ -358,12 +360,12 @@ function BaremesEnVigueur() {
         <ValeurBareme libelle="Formation professionnelle (CFP)"
           resolution={tauxCfp(courant, typeActivite)} formater={pct}
           aide="Contribution due avec les cotisations." />
-        <ValeurBareme libelle="Plafond micro" resolution={plafond} formater={eur}
+        <ValeurBareme libelle="Plafond micro" resolution={plafond} formater={eurHt}
           aide={proratise
             ? 'Proratisé sur ta première année d’activité'
-            : 'Chiffre d’affaires annuel à ne pas dépasser.'} />
+            : 'Chiffre d’affaires annuel hors taxes à ne pas dépasser.'} />
         <ValeurBareme libelle="Seuil de franchise de TVA" resolution={franchise}
-          formater={eur}
+          formater={eurHt}
           aide="Au-delà, la TVA s’applique ; l’application te prévient en approchant." />
       </dl>
     </>

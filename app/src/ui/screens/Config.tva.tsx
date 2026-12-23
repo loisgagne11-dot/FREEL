@@ -38,7 +38,7 @@ export function Tva() {
       </>} />
       {enFranchise
         ? <LigneLue libelle="Tu la factures" valeur="Non, franchise en base"
-          {...(estUtilisable(seuils) ? { detail: `jusqu’à ${eur(seuils.valeur.franchise)} encaissés par an` } : {})} />
+          {...(estUtilisable(seuils) ? { detail: `jusqu’à ${eur(seuils.valeur.franchise)} HT encaissés par an` } : {})} />
         : <LigneLue libelle="Tu la factures depuis"
           valeur={parOption || due === null ? moisLong(e.tvaDepuis ?? moisCourant()).toLowerCase() : `le ${jourMoisAnnee(due.le)}`}
           detail={parOption || due === null ? 'tu as opté'

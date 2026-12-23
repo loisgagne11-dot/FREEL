@@ -533,6 +533,16 @@ describe('relancer une facture en retard', () => {
     return utilisateur;
   }
 
+  /* La lettre réclamait 7 200 € au client qui en devait 8 640 €. */
+  it('réclame le TTC, celui que le client doit', async () => {
+    semer([{ ...enRetard(), montant: euros(7200), tvaCollectee: euros(1440) }]);
+    rendre();
+    await userEvent.click(screen.getByRole('button', { name: 'Relancer' }));
+    await screen.findByRole('button', { name: 'J’ai envoyé cette relance' });
+    const lettre = [...document.querySelectorAll('textarea, pre')].map((e) => (e as HTMLTextAreaElement).value ?? e.textContent).join(' ');
+    expect(lettre || document.body.textContent).toMatch(/d'un montant de 8\s640 € TTC/u);
+  });
+
   // Le bouton n'a de sens que sur une facture échue : le proposer avant, c'est
   // inviter à menacer un client qui n'a rien à se reprocher.
   it('ne propose de relancer qu’une facture en retard', () => {
@@ -1354,6 +1364,17 @@ describe('TVA à ta charge', () => {
     );
     await userEvent.click(await screen.findByRole('button', { name: /^Fixer/u }));
     await waitFor(() => expect(useFaits.getState().faits.recettes[0]?.tvaEnDedans?.taux).toBe(0.2));
+  });
+
+  /* Reprise de l'ancienne version, la facture avait perdu sa TVA : la seule issue
+     offerte retirait 200 € de chiffre d'affaires à un client qui avait payé 1 440 €. */
+  it('demande ce que le client a payé quand la TVA est inconnue', async () => {
+    semer([{ ...sansTva, tvaCollectee: null }], option);
+    rendre();
+    await userEvent.click(screen.getAllByRole('button', { name: 'Payer la TVA moi-même' })[0] as HTMLElement);
+    await userEvent.click(await screen.findByRole('button', { name: /^Il a payé 1\s440/u }));
+    await waitFor(() => expect(useFaits.getState().faits.recettes[0]).toMatchObject({ montant: 1200, tvaCollectee: 240 }));
+    expect(useFaits.getState().faits.recettes[0]?.tvaEnDedans ?? null).toBeNull();
   });
 
   it('ne s’offre pas sur une facture qui porte sa TVA', () => {

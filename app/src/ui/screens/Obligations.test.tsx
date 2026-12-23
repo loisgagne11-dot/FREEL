@@ -439,6 +439,17 @@ describe('le dossier', () => {
     expect(liens.at(-1)?.getAttribute('href')).toBe('#/factures/tva-r-sans-tva');
   });
 
+  /* Le montant à recopier contient encore la TVA des factures payées sans elle :
+     17 820 € déclarés pour 17 020 €. Fixée, la liste fait la somme du montant. */
+  it('dit la TVA comprise dans les recettes à déclarer à l’URSSAF', async () => {
+    window.location.hash = '#/obligations/urssaf-2026-T3';
+    poser(essai());
+    await titreDuDossier();
+    const t = (dossier().textContent ?? '').replace(/\s+/gu, ' ');
+    expect(t).toMatch(/hors taxes17 820 €/u);
+    expect(t).toMatch(/Dont 800 € de TVA que tu dois sur une facture payée sans TVA/u);
+  });
+
   /* Lot 69 bis : le paiement saisi depuis un dossier de TVA porte le lien à
      son obligation. Rangé au seul mois de sa date, le solde de la CA12
      partageait mai 2027 avec la CA3 d'avril. */

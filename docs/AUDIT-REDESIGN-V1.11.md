@@ -2444,3 +2444,13 @@ Captures Calme et Nuit, 1 440 et 390 px, relues.
 | Activité › Planning, semaine | Une journée d'un seul tenant est un bloc ; une journée partagée se coupe en deux, le matin au-dessus. Le week-end libre se resserre | idem |
 | Activité › Compte rendu | Les mois par état à gauche, le document à droite, à la place de la page à un bouton et de sa fenêtre | idem |
 | Téléphone | Une vue à la fois ; les jours choisis ouvrent une feuille en bas, au-dessus de la barre de navigation | idem |
+
+## 23/12 — Lot 104, hors taxes ou TTC
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Pilote, Analyse, Synthèse, Missions, Obligations, Simulateurs, Réglages, livre des recettes | « HT » ou « TTC » à côté du montant ; « Seuil de CA micro, 83 600 € HT » | sans changement de dessin |
+| Analyse › Ce qu'il te reste | Une ligne quand de la TVA due est encore dans le chiffre d'affaires | à soumettre |
+| Factures › Payer la TVA moi-même | Une question en tête quand la TVA de la facture est inconnue | à soumettre |
+
+Captures Calme, 1 440 px et 390 px, relues.

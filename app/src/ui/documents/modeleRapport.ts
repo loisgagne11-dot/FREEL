@@ -193,7 +193,7 @@ function noteDeSeuil(l: SeuilDeLAnnee, close: boolean): readonly string[] {
     : l.auRythme.statut === 'hors_annee' ? 'pas cette année'
       : l.auRythme.statut === 'indeterminable' ? `pas de projection, ${l.auRythme.motif}` : 'déjà franchi';
   return [
-    `Il reste ${eur(l.seuil - l.encaisse)} avant le seuil.`,
+    `Il reste ${eur(l.seuil - l.encaisse)} HT avant le seuil.`,
     `≈ Par ce qui est émis et signé : ${pipeline}. Au rythme de l’encaissé depuis janvier : ${rythme}.`
   ];
 }
@@ -218,7 +218,7 @@ function blocSeuils(r: RapportDeSynthese, faits: Faits): BlocRapport {
           ? `Franchise perdue à compter du 1er ${moisEtAnnee(a.valeur.depuis)} : l’encaissé a dépassé la franchise simple, sans atteindre le seuil majoré.`
           : `Redevable de la TVA depuis le ${jourMoisAnnee(a.valeur.depuisLe)}.`;
     lignes.push({
-      libelle: `Franchise de TVA — ${eur(franchise.seuil)}`,
+      libelle: `Franchise de TVA — ${eur(franchise.seuil)} HT`,
       valeur: `${eur(franchise.encaisse)} encaissés`,
       notes: [redevabilite, ...noteDeSeuil(franchise, r.anneeClose)]
     });
@@ -228,7 +228,7 @@ function blocSeuils(r: RapportDeSynthese, faits: Faits): BlocRapport {
   // laisserait croire que c'est elle qui est loin.
   if (majore !== undefined) {
     lignes.push({
-      libelle: `Seuil majoré de TVA — ${eur(majore.seuil)}`,
+      libelle: `Seuil majoré de TVA — ${eur(majore.seuil)} HT`,
       valeur: `${Math.round((majore.encaisse / majore.seuil) * 100)} % atteint`,
       notes: noteDeSeuil(majore, r.anneeClose)
     });
@@ -242,13 +242,13 @@ function blocSeuils(r: RapportDeSynthese, faits: Faits): BlocRapport {
     });
   } else {
     lignes.push({
-      libelle: `${nomPlafond} — ${eur(plafond.seuil)}`,
+      libelle: `${nomPlafond} — ${eur(plafond.seuil)} HT`,
       valeur: `${Math.round((plafond.encaisse / plafond.seuil) * 100)} % atteint`,
       notes: [
         ...noteDeSeuil(plafond, r.anneeClose),
         // L'avis face au plafond (décision 30), lu au CA projeté du Pilote :
         // encaissé de l'année plus factures envoyées et planning signé.
-        ...(r.anneeClose ? [] : [`≈ ${eur(s.projete)} projetés sur l’année, ${s.projete > plafond.seuil ? 'au-dessus' : 'en dessous'} du plafond.`]),
+        ...(r.anneeClose ? [] : [`≈ ${eur(s.projete)} HT projetés sur l’année, ${s.projete > plafond.seuil ? 'au-dessus' : 'en dessous'} du plafond.`]),
         'Dépassé deux années de suite, il fait sortir du régime micro au 1er janvier suivant.'
       ]
     });

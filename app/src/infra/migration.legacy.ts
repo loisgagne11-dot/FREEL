@@ -30,7 +30,7 @@
    contrôler ce qu'il convertit sans un second chargement (lot 59). */
 export { motifRefusExterieur } from '../state/schema.exterieur';
 import { categorieDepuisLegacy } from '../domain/calculs/depenses.categories';
-import { type DateISO, type Mois, type TypeActivite, euros, ratio } from '../domain/types';
+import { type DateISO, type Euros, type Mois, type TypeActivite, euros, ratio } from '../domain/types';
 import {
   CLE_STOCKAGE, VERSION_SCHEMA,
   type Client, type Conge, type Depense, type Faits, type Mission, type Recette,
@@ -171,6 +171,19 @@ function lireDonneesLegacy(stockage: Stockage): Inconnu | null {
 }
 
 /**
+ * La TVA portée par une facture de l'ancien modèle : écrite telle quelle, ou
+ * lue dans l'écart entre son TTC et son HT. `null` quand elle ne dit ni l'un ni
+ * l'autre : inconnue, et non nulle.
+ */
+function tvaReprise(f: Readonly<Record<string, unknown>>): Euros | null {
+  const lu = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+  const ht = lu(f['ht'] ?? f['montantHT']);
+  const ttc = lu(f['ttc'] ?? f['montantTTC']);
+  const tva = lu(f['tva']) ?? (ht !== null && ttc !== null ? ttc - ht : null);
+  return tva === null || tva < 0 ? null : euros(Math.round(tva * 100) / 100);
+}
+
+/**
  * Extrait les recettes des missions de l'ancienne structure.
  *
  * Dans l'ancien modèle, les factures étaient imbriquées dans les missions.
@@ -261,6 +274,10 @@ function extraireRecettes(missions: unknown[], anomalies: Anomalie[]): Recette[]
         clientNom: texte(m['client']),
         libelle: texte(f['libelle'] ?? f['description'] ?? m['description']),
         montant: euros(nombre(f['ht'] ?? f['montantHT'] ?? f['montant'] ?? f['total'])),
+        // L'ancienne application écrivait la TVA de chaque facture. Perdue à la
+        // reprise, une facture de 12 000 € HT payée 14 400 € devenait « TTC
+        // inconnu », puis une TVA à prendre dans les 12 000 €.
+        tvaCollectee: tvaReprise(f),
         // `dateEnvoi` est la date d'émission réelle. À défaut, le mois de la
         // facture donne au moins la période : la perdre empêcherait la
         // déclaration européenne de services de voir la prestation.

@@ -28,6 +28,7 @@ import type { ProvisionImpotRevenu } from '../domain/calculs/provisionImpotReven
 import { encoursDe } from '../domain/calculs/facturier';
 import { decalerMois } from '../domain/calculs/periode';
 import type { Faits } from './schema';
+import { partsDe } from '../domain/calculs/tvaEnDedans';
 import { dateDuJour, debutTvaEffectif, encaissementsRecus, moisCourant, regimeTvaAu } from './selecteurs';
 import { etatPilote } from './selecteurs.pilote';
 import { remunerationDuMois } from './selecteurs.flux';
@@ -116,6 +117,11 @@ export interface MoisChiffre {
  * arrivé sur le compte. C'est cet écart qui se transforme en trou de
  * trésorerie, et la raison pour laquelle les seuils fiscaux se calculent sur
  * l'encaissé, jamais sur le facturé.
+ *
+ * Hors taxes, une TVA à ta charge comprise (`partsDe`). Lu au montant reçu,
+ * une facture de 12 000 € dont 2 000 € de TVA comptait 12 000 € au plafond
+ * micro, alors que les cotisations, l'impôt et l'Analyse la prenaient pour
+ * 10 000 €. « Cette limite doit s'apprécier hors TVA » (BOI-BNC-DECLA-20-10, § 40).
  */
 export function chiffreParMois(faits: Faits, annee: number): readonly MoisChiffre[] {
   const mois: MoisChiffre[] = [];
@@ -123,10 +129,10 @@ export function chiffreParMois(faits: Faits, annee: number): readonly MoisChiffr
     const cle = `${annee}-${String(m).padStart(2, '0')}` as Mois;
     const realise = faits.recettes
       .filter((r) => r.emiseLe !== null && r.emiseLe.startsWith(cle))
-      .reduce<number>((s, r) => s + r.montant, 0);
+      .reduce<number>((s, r) => s + partsDe(r).ht, 0);
     const encaisse = faits.recettes
       .filter((r) => r.encaisseeLe !== null && r.encaisseeLe.startsWith(cle))
-      .reduce<number>((s, r) => s + r.montant, 0);
+      .reduce<number>((s, r) => s + partsDe(r).ht, 0);
     mois.push({ mois: cle, realise: euros(realise), encaisse: euros(encaisse) });
   }
   return mois;
@@ -212,8 +218,13 @@ export interface EtatSeuils {
    * encaissement de décembre dernier. Voir `assujettissementTva`.
    */
   readonly assujettissementTva: Resolution<StatutAssujettissementTva>;
-  /** Chiffre d'affaires encaissé de l'année, l'assiette des deux seuils. */
+  /** Chiffre d'affaires encaissé de l'année, hors taxes : l'assiette du plafond micro. */
   readonly caEncaisse: Euros;
+  /**
+   * L'encaissé de l'année au REÇU, l'assiette des deux seuils de TVA — voir
+   * `encaissementsRecus` : c'est le montant qui a fait franchir le seuil.
+   */
+  readonly recuEncaisse: Euros;
 }
 
 /**
@@ -269,10 +280,10 @@ export function etatArgent(
   // entièrement, et c'est le bug remonté — un encaissement de décembre
   // dernier, avec TVA déjà collectée dessus, restait invisible une fois
   // l'application ouverte l'année suivante.
-  const parMoisPrecedent = chiffreParMois(faits, annee - 1);
-  const caEncaissePrecedent = euros(
-    parMoisPrecedent.reduce<number>((s, mc) => s + mc.encaisse, 0)
-  );
+  //
+  // Au reçu, comme le passage (`encaissementsRecus`, lot 69 bis).
+  const recusDe = (debut: string) => encaissementsRecus(faits).filter((r) => r.encaisseeLe.startsWith(debut));
+  const somme = (l: ReturnType<typeof recusDe>): Euros => euros(l.reduce<number>((s, r) => s + r.montant, 0));
 
   return {
     seuils: {
@@ -280,12 +291,12 @@ export function etatArgent(
       franchiseTva: seuilsTvaPourAnnee(annee, type, debutActivite),
       assujettissementTva: assujettissementTva({
         annee, type, debutActivite,
-        caAnneePrecedente: caEncaissePrecedent,
-        parMoisAnneeEnCours: parMois.map((mc) => ({ mois: mc.mois, encaisse: mc.encaisse })),
-        // Au reçu, comme le passage (`encaissementsRecus`, lot 69 bis).
-        encaissementsAnneeEnCours: encaissementsRecus(faits).filter((r) => r.encaisseeLe.startsWith(`${annee}-`))
+        caAnneePrecedente: somme(recusDe(`${annee - 1}-`)),
+        parMoisAnneeEnCours: parMois.map((mc) => ({ mois: mc.mois, encaisse: somme(recusDe(mc.mois)) })),
+        encaissementsAnneeEnCours: recusDe(`${annee}-`)
       }),
-      caEncaisse
+      caEncaisse,
+      recuEncaisse: somme(recusDe(`${annee}-`))
     },
     annee,
     parMois,

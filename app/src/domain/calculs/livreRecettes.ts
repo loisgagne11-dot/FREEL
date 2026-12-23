@@ -29,7 +29,7 @@
  * comptable serait exactement le geste qu'il faut rendre impossible.
  */
 
-import type { TvaEnDedans } from './tvaEnDedans';
+import { type TvaEnDedans, partsDe } from './tvaEnDedans';
 import { type DateISO, type Euros, euros } from '../types';
 import { SEUIL_GLOBALISATION_DETAIL } from '../bareme/recettes';
 import type { ModeEmission } from './emission';
@@ -361,11 +361,15 @@ export interface TotalLivre {
 }
 
 /** Le total du livre. Les annulations s'y soustraient, elles ne s'y cachent pas. */
+/*
+ * Hors taxes, une TVA à ta charge comprise : l'export CSV l'écrit déjà ainsi,
+ * et le total de l'écran donnait 2 000 € de plus que la somme du fichier.
+ */
 export function totaliser(recettes: readonly EcritureRecette[]): TotalLivre {
   const encaissees = ecrituresDuLivre(recettes);
   return {
     ecritures: encaissees.length,
-    total: euros(encaissees.reduce<number>((s, e) => s + e.montant, 0)),
+    total: euros(encaissees.reduce<number>((s, e) => s + partsDe(e).ht, 0)),
     annulations: encaissees.filter(estAnnulation).length
   };
 }

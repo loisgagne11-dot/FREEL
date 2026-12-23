@@ -550,6 +550,11 @@ export interface SeuilsDeLAnnee {
  * facturables qui restent. Les montants des seuils et l'encaissé viennent de
  * `etatArgent` : la jauge et ses dates lisent la même assiette.
  *
+ * Deux assiettes, parce que ce sont deux règles : le plafond micro se compte
+ * hors TVA, les seuils de TVA au montant reçu qui les a fait franchir
+ * (`encaissementsRecus`). Elles ne diffèrent que si une TVA est à ta charge ;
+ * `projete` est celle du plafond, le chiffre d'affaires que les écrans nomment.
+ *
  * Les jours se comptent sur l'année projetée — l'encaissé plus l'attendu
  * d'ici le 31 décembre (lot 50). L'Analyse lit le plafond ICI
  * (`plafondDeLAnnee`) : une notion, un nombre, sur les deux écrans.
@@ -570,15 +575,19 @@ export function seuilsDeLAnnee(faits: Faits, maintenant: Date = new Date()): Seu
       && (m.debut === null || m.debut <= finAnnee) && (m.fin === null || m.fin >= debut))
     .map((m) => m.tjm);
   const tarifPondere = tarifDesContrats(faits, annee);
-  const encaisse = etat.seuils.caEncaisse;
-  const projete = euros(encaisse + attendus.reduce((t, a) => t + a.montant, 0));
-  const ligne = (nom: SeuilDeLAnnee['nom'], seuil: Euros): SeuilDeLAnnee => ({
-    nom, seuil, encaisse,
-    parLePipeline: franchissementParLePipeline(encaisse, seuil, attendus),
-    auRythme: franchissementPrevu(encaisse, seuil, aujourdhui),
-    joursFacturables: joursFacturablesAvantSeuil({ seuil, dejaCompte: projete, tjms, tarifPondere, mois: m0, aujourdhui }),
-    joursAPoser: joursAPoserSousLeSeuil({ seuil, dejaCompte: projete, tjms, tarifPondere, mois: m0, aujourdhui, amovible: somme(planning) })
-  });
+  const attendu = attendus.reduce((t, a) => t + a.montant, 0);
+  const projete = euros(etat.seuils.caEncaisse + attendu);
+  const ligne = (nom: SeuilDeLAnnee['nom'], seuil: Euros): SeuilDeLAnnee => {
+    const encaisse = nom === 'plafond' ? etat.seuils.caEncaisse : etat.seuils.recuEncaisse;
+    const dejaCompte = euros(encaisse + attendu);
+    return {
+      nom, seuil, encaisse,
+      parLePipeline: franchissementParLePipeline(encaisse, seuil, attendus),
+      auRythme: franchissementPrevu(encaisse, seuil, aujourdhui),
+      joursFacturables: joursFacturablesAvantSeuil({ seuil, dejaCompte, tjms, tarifPondere, mois: m0, aujourdhui }),
+      joursAPoser: joursAPoserSousLeSeuil({ seuil, dejaCompte, tjms, tarifPondere, mois: m0, aujourdhui, amovible: somme(planning) })
+    };
+  };
   const { plafondMicro, franchiseTva } = etat.seuils;
   return {
     annee,

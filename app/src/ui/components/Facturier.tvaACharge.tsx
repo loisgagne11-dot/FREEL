@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useFaits } from '../../state/store';
 import { dateDuJour } from '../../state/selecteurs';
-import { fixerTvaACharge } from '../../state/ecritures.tvaACharge';
+import { fixerTvaACharge, renseignerTvaPortee } from '../../state/ecritures.tvaACharge';
 import { TAUX_TVA_NORMAL } from '../../domain/bareme/tva';
 import { partsDe } from '../../domain/calculs/tvaEnDedans';
 import type { Recette } from '../../state/schema';
@@ -43,11 +43,31 @@ export function PanneauTvaACharge(
     onFini(`TVA à ta charge fixée sur la facture ${r.numero || 'sans numéro'}.`);
   }
 
+  /* TVA inconnue, et non à zéro : la facture en portait peut-être une. */
+  const inconnue = r.tvaCollectee == null;
+  const enPlus = Math.round(r.montant * taux * 100) / 100;
+  function renseigner(): void {
+    const motif = renseignerTvaPortee(r.id);
+    if (motif !== null) { setRefus(motif); return; }
+    onFini(`TVA notée sur la facture ${r.numero || 'sans numéro'}.`);
+  }
+
   return (
     <div className={styles.panneau}>
       <p className={styles.aide}>
         Facture {r.numero || 'sans numéro'} · {r.clientNom || 'client non renseigné'} · encaissée le {dateCourte(r.encaisseeLe)}
       </p>
+      {inconnue && (
+        <div className={styles.bandeauTva}>
+          <p>FREEL ne sait pas si cette facture portait la TVA. Regarde ce que le client t’a viré.</p>
+          <p className={styles.actionsTva}>
+            <button type="button" className={styles.actionSecondaire} onClick={renseigner}>
+              Il a payé <Montant>{eurExact(r.montant + enPlus)}</Montant> TTC
+            </button>
+          </p>
+          <p>S’il a payé <Montant>{eurExact(r.montant)}</Montant>, la TVA est à ta charge&nbsp;:</p>
+        </div>
+      )}
       <dl className={styles.calculTva} aria-label="La TVA prise en dedans du prix reçu">
         <div><dt>Reçu du client</dt><dd><Montant>{eurExact(r.montant)}</Montant></dd></div>
         <div><dt>dont hors taxes <span className={styles.aide}>reçu × 100/120</span></dt><dd><Montant>{eurExact(p.ht)}</Montant></dd></div>
