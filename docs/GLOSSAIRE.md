@@ -74,6 +74,8 @@ porte pas.
 | Terme | Ce qu'il compte |
 |---|---|
 | **Carnet de commandes** | Les missions signées : leurs jours restant à produire et ce qu'ils facturent. Une mission sans date de fin ni volume compte ses jours à venir au planning, douze mois au plus ; sans planning non plus, elle ne se compte pas, et l'écran le dit. Un seul calcul, `etatDuCarnet`, pour Activité › Missions et la Synthèse. |
+| **Reste à produire** | Pour une mission, ses jours signés qui restent à travailler et leur valeur, hors taxes. Leur somme est le carnet de commandes. |
+| **Planifié jusqu'au** | Le dernier jour posé au planning d'une mission signée. Ce n'est pas la fin du contrat : une mission sans date de fin a un planning qui s'arrête. |
 | **TJM** | Le tarif journalier d'une mission, hors taxes. |
 | **TJM moyen** | Le CA au planning de l'année ÷ ses jours au planning : une moyenne **pondérée par les jours**. Sans planning, la moyenne simple des tarifs signés, et la source le dit. |
 | **Seuil de CA micro** | Le plafond de recettes du régime micro, hors taxes, prorata compris l'année de création ; une TVA à ta charge n'y entre pas. À ne pas confondre avec les seuils de la franchise de TVA, plus bas, lus au montant reçu. « Plafond micro » dans le dossier de financement, le rapport PDF et les Réglages, sous son nom réglementaire. |

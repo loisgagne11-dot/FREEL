@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction visuelle — Tes missions</title>
+<!-- Maquette, pas l'application (validée le 23/12, décision 62). Jours et montants calculés par l'application (etatDuCarnet) sur des missions factices. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;650;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#fff}.pl{width:1500px;padding:20px;box-sizing:border-box}figure{margin:0 0 36px}figcaption{font:650 18px "Hanken Grotesk",sans-serif;margin-bottom:12px;color:#26281f}
+.tels{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap}.v{position:relative;border:1px solid #d9d5c8;border-radius:22px;overflow:hidden;min-height:0!important;height:auto!important}.v1440{width:1250px}.v390{width:390px}
+.v1440{
+&{--bg: #f1efe6; --bg-tint: #e4e6d4; --panel: #fffdf7; --panel-2: #fffdf7; --line: rgba(38, 40, 31, .11); --line-2: rgba(38, 40, 31, .19); --tint-2: rgba(38, 40, 31, .05); --tint-3: rgba(38, 40, 31, .09); --text: #26281f; --muted: #5f6153; --muted-2: #6b6d61; --green: #59734e; --card-a: #fffdf7; --card-b: #fdfbf3; --r: 22px; --sh-2: 0 1px 3px rgba(38, 40, 31, .06), 0 12px 28px -20px rgba(38, 40, 31, .34); color-scheme: light; }
+&{--mono: "JetBrains Mono", ui-monospace, monospace; }
+*,::before,::after{box-sizing: border-box;}
+&,&{margin: 0px; padding: 0px;}
+&{min-height: 100dvh;}
+&{min-height: 100dvh; background: radial-gradient(1200px 700px at 18% -8%,var(--bg-tint) 0%,transparent 60%),var(--bg); color: var(--text); font-family: "Hanken Grotesk", system-ui, sans-serif; -webkit-font-smoothing: antialiased; font-size: 14.5px; line-height: 1.45; letter-spacing: -0.005em;}
+a{color: var(--green); text-decoration: none;}
+._contenu_1qldl_83{flex: 1 1 0%; padding-top: 14px; padding-right: 14px; padding-left: 14px; padding-bottom: calc(96px + env(safe-area-inset-bottom,0px)); min-width: 0px;}
+._contenu_1qldl_83{padding: 18px 20px 24px; display: grid; grid-template-columns: repeat(12, minmax(0px, 1fr)); gap: 14px; align-content: start;}
+._contenu_1qldl_83 > *{grid-column: 1 / -1; min-width: 0px;}
+._enveloppe_12zg3_25{display: contents;}
+._bouton_12zg3_37{display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: -13px -13px -13px -3px; vertical-align: middle; padding: 0px; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; background: none; cursor: pointer; flex: 0 0 auto;}
+._rond_12zg3_52{display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 100px; border: 1px solid var(--line-2); background: var(--tint-2); color: var(--muted); font-size: 11px; font-style: italic; font-weight: 600; line-height: 1;}
+._texte_12zg3_86{position: absolute; width: 1px; height: 1px; padding: 0px; margin: -1px; overflow: hidden; clip: rect(0px, 0px, 0px, 0px); white-space: nowrap; border-width: 0px;}
+._greet_1xwv1_3{display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 14px; min-width: 0px;}
+._greet_1xwv1_3:not(:has(._sousTitre_1xwv1_14)){align-items: center;}
+._ligneTitre_1xwv1_16{display: flex; align-items: center; flex-wrap: wrap; gap: 0px 8px; min-width: 0px;}
+._ligneTitre_1xwv1_16 > :first-child{max-width: calc(100% - 36px);}
+._texte_1xwv1_19{display: flex; flex-direction: column; gap: 4px; min-width: 0px;}
+._titre_1xwv1_25{font-size: 21px; letter-spacing: -0.035em; font-weight: 650; color: var(--text); margin: 0px;}
+._cote_1xwv1_58{display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0px;}
+._actions_1xwv1_66{display: flex; align-items: center; flex-wrap: wrap; gap: 6px;}
+._titre_1xwv1_25{font-size: 24px;}
+._rangee_ilsrt_6{display: flex; align-items: stretch; gap: 4px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none;}
+._rangee_ilsrt_6::-webkit-scrollbar{display: none;}
+._onglet_ilsrt_19{flex: 0 0 auto; min-height: 44px; padding: 0px 14px; border-width: medium medium 2px; border-style: none none solid; border-color: currentcolor currentcolor transparent; border-image: none; background: none; color: var(--muted-2); font-family: inherit; font-size: 13px; font-weight: 540; letter-spacing: -0.01em; cursor: pointer; white-space: nowrap; margin-bottom: -1px; transition: color 0.12s;}
+._compte_ilsrt_69{display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 100px; background: var(--panel-2); border: 1px solid var(--line); font-family: var(--mono); font-size: 10.5px; font-weight: 700; line-height: 1.5; color: var(--muted-2); font-variant-numeric: tabular-nums;}
+._actif_ilsrt_84 ._compte_ilsrt_69{color: var(--text); border-color: var(--line-2);}
+._actif_ilsrt_84{color: var(--text); font-weight: 620; border-bottom-color: var(--green);}
+._panneau_ilsrt_116{padding-top: 14px;}
+._sections_135n1_40{display: flex; flex-direction: column; min-width: 0px;}
+._sections_135n1_40{grid-column: 1 / -1;}
+._actionPilule_135n1_250{display: inline-flex; align-items: center; gap: 6px; min-height: 46px; padding: 0px 22px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--card-a); color: var(--text); font-style: inherit; font-variant: inherit; font-stretch: inherit; line-height: inherit; font-family: inherit; font-optical-sizing: inherit; font-size-adjust: inherit; font-kerning: inherit; font-feature-settings: inherit; font-variation-settings: inherit; font-language-override: inherit; font-size: 14.5px; font-weight: 600; white-space: nowrap; cursor: pointer;}
+.w *{box-sizing: border-box;}
+.w p,.w h2,.w dl,.w dd{margin: 0px;}
+.w a{color: var(--green); font-weight: 600;}
+.w{color: var(--text); font-size: 14.5px;}
+.am{color: rgb(125, 84, 15) !important;}
+.wc{background: linear-gradient(180deg,var(--card-a),var(--card-b)); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--sh-2); padding: 20px 24px;}
+.wk{display: grid; grid-template-columns: 1.1fr 1.1fr 1fr 1fr; margin-bottom: 18px;}
+.wk > div{padding-right: 18px;}
+.wk > div + div{border-left: 1px solid var(--line); padding-left: 24px;}
+.wk span,.wk small{display: block; color: var(--muted); font-size: 13.5px;}
+.wk b{display: block; font-size: 25px; font-weight: 650; letter-spacing: -0.015em; margin: 3px 0px 2px; white-space: nowrap; font-variant-numeric: tabular-nums;}
+.wk b em{font-style: normal; font-size: 14px; font-weight: 500; color: var(--muted); letter-spacing: 0px;}
+.w2{display: grid; grid-template-columns: minmax(0px, 1fr) 378px; gap: 18px; align-items: start;}
+.wh{display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;}
+.wh h2{font-size: 17px; font-weight: 650;}
+.wy{display: inline-flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600;}
+.wy i{font-style: normal; color: var(--muted); font-size: 20px; width: 30px; text-align: center;}
+.gr{display: grid; grid-template-columns: 236px 1fr; column-gap: 16px; position: relative;}
+.ax{display: grid; grid-template-columns: repeat(12, 1fr); font-size: 12.5px; color: var(--muted); text-align: center;}
+.ax b{color: var(--text);}
+.ax small{display: block; font-size: 11.5px; height: 15px; font-weight: 600; color: var(--text);}
+.gp{display: flex; justify-content: space-between; align-items: baseline; font-size: 13.5px; font-weight: 650; padding: 14px 0px 6px; margin-top: 0px;}
+.gp span{font-weight: 500; color: var(--muted);}
+.li{display: grid; grid-template-columns: 236px 1fr; column-gap: 16px; align-items: center; padding: 10px 12px; margin: 0px -12px; border-top: 1px solid var(--line); min-height: 62px;}
+.li.on{background: rgb(230, 236, 221); border-radius: 14px; border-top-color: transparent;}
+.li.on + .li{border-top-color: transparent;}
+.nm b{display: block; font-weight: 650; font-size: 14.5px; line-height: 1.25;}
+.nm p{font-size: 13px; margin-top: 3px; color: var(--muted); font-weight: 600;}
+.fr{position: relative; height: 16px;}
+.fr i{position: absolute; top: 0px; height: 16px; border-radius: 5px;}
+.fr .v{background: repeating-linear-gradient(135deg,color-mix(in srgb,var(--t) 42%,transparent) 0 3px,transparent 3px 7px); box-shadow: inset 0 0 0 1px color-mix(in srgb,var(--t) 45%,transparent);}
+.fr .p{background: var(--t);}
+.fr u{position: absolute; top: -6px; height: 28px; width: 1.5px; background: var(--text);}
+.oc{display: grid; grid-template-columns: repeat(12, 1fr);}
+.oc div{text-align: center; font-size: 13px; font-variant-numeric: tabular-nums;}
+.oc b{display: block; font-weight: 650;}
+.oc small{display: block; font-size: 12px; color: var(--muted);}
+.oc i{display: block; position: relative; height: 38px; width: 22px; margin: 0px auto 5px; border-radius: 5px; background: var(--tint-3,#dfe0d2); overflow: hidden;}
+.oc u{position: absolute; left: 0px; right: 0px; bottom: 0px; background: rgb(109, 138, 98);}
+.bas{display: grid; grid-template-columns: 236px 1fr; column-gap: 16px; align-items: end; border-top: 1px solid var(--line); padding-top: 16px; margin-top: 4px;}
+.bas p{font-weight: 650; font-size: 14.5px;}
+.bas small{color: var(--muted); font-size: 13px;}
+.lg{display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12.5px; color: var(--muted); margin-top: 14px !important;}
+.lg i{display: inline-block; width: 22px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; --t: #4f6e46;}
+.lg .p{background: var(--t);}
+.lg .v{background: repeating-linear-gradient(135deg, rgba(79, 110, 70, 0.44) 0px, rgba(79, 110, 70, 0.44) 3px, transparent 3px, transparent 7px); box-shadow: rgba(79, 110, 70, 0.44) 0px 0px 0px 1px inset;}
+.pl{display: grid; grid-template-columns: 1fr auto 16px; gap: 12px; align-items: center; border-top: 1px solid var(--line); padding: 15px 0px 4px; margin-top: 16px; font-weight: 650;}
+.pl small{display: block; font-weight: 400; color: var(--muted); font-size: 13px; margin-top: 2px;}
+.pl b{font-variant-numeric: tabular-nums;}
+.ch{width: 16px; height: 16px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;}
+.ft{display: flex; gap: 12px; align-items: flex-start; justify-content: space-between;}
+.ft h2{font-size: 19px; font-weight: 650; letter-spacing: -0.01em; line-height: 1.25;}
+.ft p{font-size: 13.5px; color: var(--muted); margin-top: 4px; line-height: 1.45;}
+.w a.bt{display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border: 1px solid var(--line-2); border-radius: 14px; padding: 0px 15px; font-size: 14px; color: var(--text); white-space: nowrap;}
+.st{font-weight: 600; line-height: 1.4; margin-top: 12px !important;}
+.st + .bt{margin-top: 10px;}
+.rs{display: flex; justify-content: space-between; align-items: flex-end; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line);}
+.rs span{color: var(--muted); font-size: 13.5px;}
+.rs b{display: block; font-size: 25px; font-weight: 650; letter-spacing: -0.015em; font-variant-numeric: tabular-nums;}
+.rs b em{font-style: normal; font-size: 14px; font-weight: 500; color: var(--muted);}
+.rs div + div{text-align: right;}
+.dl{padding-top: 10px; border-top: 1px solid var(--line); margin-top: 16px !important;}
+.dl div{display: flex; justify-content: space-between; gap: 16px; padding: 6px 0px;}
+.dl dt{color: var(--muted); white-space: nowrap;}
+.dl dd{text-align: right; font-weight: 550;}
+.dl dd small{display: block; font-weight: 400; color: var(--muted); font-size: 13px; margin-top: 1px;}
+.sm{display: inline-flex; gap: 4px;}
+.sm i{font-style: normal; width: 23px; height: 23px; border-radius: 7px; display: grid; place-items: center; font-size: 12px; font-weight: 600; color: var(--muted-2); background: var(--tint-2);}
+.sm i.o{background: rgb(109, 138, 98); color: rgb(255, 255, 255);}
+.sm i.d{background: linear-gradient(90deg,#b9caa9 50%,var(--tint-2) 50%); color: var(--text);}
+.ln{display: flex; flex-wrap: wrap; gap: 8px 20px; border-top: 1px solid var(--line); padding-top: 14px; margin-top: 10px; font-size: 14px;}
+.pl b{text-align: right;}
+.tr{display: grid; grid-template-columns: 236px 1fr auto; column-gap: 16px; align-items: center; padding: 10px 0px 2px; color: var(--muted); font-size: 14px;}
+.tr b{color: var(--text);}
+.pl .ch{align-self: start; margin-top: 2px;}
+.li.su{min-height: 0px; border-top: 0px; padding: 5px 12px;}
+.li.su + .li.su{padding-bottom: 12px;}
+.su .pt,.cmh .pt{display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--t); margin: 0px 8px 0px 0px;}
+.fr.sg2{height: 20px;}
+.sg2 i{height: 20px; font-style: normal; overflow: hidden;}
+.sg2 em{font-style: normal; display: block; font-size: 12px; line-height: 20px; color: rgb(255, 255, 255); font-weight: 600; padding-left: 20px;}
+.sg2 i + i em{padding-left: 8px;}
+.cm{border-top: 1px solid var(--line); margin-top: 14px; padding-top: 12px;}
+.cmh{display: flex; justify-content: space-between; align-items: baseline; gap: 10px;}
+.cmh b{font-weight: 650;}
+.cmh span{font-size: 13.5px; color: var(--muted);}
+.cmh span b{color: var(--text);}
+.ry{display: grid; grid-template-columns: 1fr auto 50px; gap: 10px; align-items: center; padding-top: 8px; font-size: 13.5px; color: var(--muted);}
+.ry .tj{text-align: right; color: var(--text); font-variant-numeric: tabular-nums;}
+.rg{color: rgb(150, 67, 47) !important;}
+.mu{color: var(--muted) !important;}
+.fr .q{border: 1.5px dashed var(--muted-2);}
+.lg .q{border: 1.5px dashed var(--muted-2);}
+.br{height: 8px; border-radius: 9px; background: var(--tint-3,#dfe0d2); overflow: hidden; margin: 10px 0px 0px;}
+.br i{display: block; height: 100%; background: rgb(109, 138, 98); border-radius: 9px;}
+}
+.v390{
+&{--bg: #f1efe6; --bg-tint: #e4e6d4; --panel: #fffdf7; --panel-2: #fffdf7; --line: rgba(38, 40, 31, .11); --line-2: rgba(38, 40, 31, .19); --tint-2: rgba(38, 40, 31, .05); --text: #26281f; --muted: #5f6153; --muted-2: #6b6d61; --green: #59734e; --card-a: #fffdf7; --card-b: #fdfbf3; --r: 22px; --sh-1: 0 1px 2px rgba(38, 40, 31, .07); --sh-2: 0 1px 3px rgba(38, 40, 31, .06), 0 12px 28px -20px rgba(38, 40, 31, .34); color-scheme: light; }
+&{--mono: "JetBrains Mono", ui-monospace, monospace; }
+*,::before,::after{box-sizing: border-box;}
+&,&{margin: 0px; padding: 0px;}
+&{min-height: 100dvh;}
+&{min-height: 100dvh; background: radial-gradient(1200px 700px at 18% -8%,var(--bg-tint) 0%,transparent 60%),var(--bg); color: var(--text); font-family: "Hanken Grotesk", system-ui, sans-serif; -webkit-font-smoothing: antialiased; font-size: 14.5px; line-height: 1.45; letter-spacing: -0.005em;}
+._contenu_1qldl_83{flex: 1 1 0%; padding-top: 14px; padding-right: 14px; padding-left: 14px; padding-bottom: calc(96px + env(safe-area-inset-bottom,0px)); min-width: 0px;}
+._greet_1xwv1_3{display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 14px; min-width: 0px;}
+._greet_1xwv1_3:not(:has(._sousTitre_1xwv1_14)){align-items: center;}
+._rangee_ilsrt_6{display: flex; align-items: stretch; gap: 4px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none;}
+._rangee_ilsrt_6::-webkit-scrollbar{display: none;}
+._onglet_ilsrt_19{flex: 0 0 auto; min-height: 44px; padding: 0px 14px; border-width: medium medium 2px; border-style: none none solid; border-color: currentcolor currentcolor transparent; border-image: none; background: none; color: var(--muted-2); font-family: inherit; font-size: 13px; font-weight: 540; letter-spacing: -0.01em; cursor: pointer; white-space: nowrap; margin-bottom: -1px; transition: color 0.12s;}
+._rangee_ilsrt_6{gap: 2px;}
+._onglet_ilsrt_19{flex: 1 1 auto; padding: 4px 6px; white-space: normal; text-align: center; line-height: 1.2;}
+._compte_ilsrt_69{display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 100px; background: var(--panel-2); border: 1px solid var(--line); font-family: var(--mono); font-size: 10.5px; font-weight: 700; line-height: 1.5; color: var(--muted-2); font-variant-numeric: tabular-nums;}
+._actif_ilsrt_84 ._compte_ilsrt_69{color: var(--text); border-color: var(--line-2);}
+._actif_ilsrt_84{color: var(--text); font-weight: 620; border-bottom-color: var(--green);}
+._panneau_ilsrt_116{padding-top: 14px;}
+._sections_135n1_40{display: flex; flex-direction: column; min-width: 0px;}
+.w *{box-sizing: border-box;}
+.w p{margin: 0px;}
+.w{color: var(--text); font-size: 14.5px;}
+.rg{color: rgb(150, 67, 47) !important;}
+.am{color: rgb(125, 84, 15) !important;}
+.mu{color: var(--muted) !important;}
+.wc{background: linear-gradient(180deg,var(--card-a),var(--card-b)); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--sh-2); padding: 20px 24px;}
+.wk{display: grid; grid-template-columns: 1.1fr 1.1fr 1fr 1fr; margin-bottom: 18px;}
+.wk > div{padding-right: 18px;}
+.wk > div + div{border-left: 1px solid var(--line); padding-left: 24px;}
+.wk span,.wk small{display: block; color: var(--muted); font-size: 13.5px;}
+.wk b{display: block; font-size: 25px; font-weight: 650; letter-spacing: -0.015em; margin: 3px 0px 2px; white-space: nowrap; font-variant-numeric: tabular-nums;}
+.wk b em{font-style: normal; font-size: 14px; font-weight: 500; color: var(--muted); letter-spacing: 0px;}
+.gp{display: flex; justify-content: space-between; align-items: baseline; font-size: 13.5px; font-weight: 650; padding: 14px 0px 6px; margin-top: 0px;}
+.gp span{font-weight: 500; color: var(--muted);}
+.li{display: grid; grid-template-columns: 236px 1fr; column-gap: 16px; align-items: center; padding: 10px 12px; margin: 0px -12px; border-top: 1px solid var(--line); min-height: 62px;}
+.nm b{display: block; font-weight: 650; font-size: 14.5px; line-height: 1.25;}
+.nm p{font-size: 13px; margin-top: 3px; color: var(--muted); font-weight: 600;}
+.pl{display: grid; grid-template-columns: 1fr auto 16px; gap: 12px; align-items: center; border-top: 1px solid var(--line); padding: 15px 0px 4px; margin-top: 16px; font-weight: 650;}
+.pl small{display: block; font-weight: 400; color: var(--muted); font-size: 13px; margin-top: 2px;}
+.pl b{font-variant-numeric: tabular-nums;}
+.ch{width: 16px; height: 16px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;}
+.sg{display: inline-flex; background: var(--tint-2); border: 1px solid var(--line-2); border-radius: 99px; padding: 3px; font-size: 14px; font-weight: 600;}
+.sg span{padding: 0px 13px; height: 38px; display: grid; place-items: center; border-radius: 99px; color: var(--muted);}
+.sg .o{background: var(--card-a); color: var(--text); box-shadow: var(--sh-1);}
+.tt{display: flex; align-items: center; justify-content: space-between; gap: 8px;}
+.tt h1{white-space: nowrap; font-size: 21px !important;}
+.tt > div{display: flex; gap: 8px; align-items: center;}
+.w-plus{width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--line-2); border-radius: 50%; font-size: 22px; background: var(--card-a); color: var(--text);}
+.wc{padding: 18px 16px;}
+.wk{grid-template-columns: 1fr 1fr; margin-bottom: 12px;}
+.wk > div{padding-right: 8px;}
+.wk > div + div{padding-left: 14px;}
+.wk b{font-size: 22px;}
+.li{display: grid; grid-template-columns: 10px 1fr auto 14px; column-gap: 10px; padding: 12px 0px; margin: 0px;}
+.li .m{font-weight: 650; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap;}
+.li .m small{display: block; color: var(--muted); font-weight: 400; font-size: 12.5px;}
+.pt{width: 10px; height: 10px; border-radius: 50%; background: var(--t); align-self: start; margin-top: 4px;}
+.pl b{text-align: right;}
+.pl .ch{align-self: start; margin-top: 2px;}
+.tt{width: 100%; flex: 1 1 0%;}
+&{--bg: #f1efe6; --bg-tint: #e4e6d4; --panel: #fffdf7; --panel-2: #fffdf7; --line: rgba(38, 40, 31, .11); --line-2: rgba(38, 40, 31, .19); --tint-2: rgba(38, 40, 31, .05); --text: #26281f; --muted: #5f6153; --muted-2: #6b6d61; --green: #59734e; --card-a: #fffdf7; --card-b: #fdfbf3; --r: 22px; --sh-2: 0 1px 3px rgba(38, 40, 31, .06), 0 12px 28px -20px rgba(38, 40, 31, .34); color-scheme: light; }
+a{color: var(--green); text-decoration: none;}
+.w p,.w h2,.w dl,.w dd{margin: 0px;}
+.w a{color: var(--green); font-weight: 600;}
+.ft{display: flex; gap: 12px; align-items: flex-start; justify-content: space-between;}
+.ft h2{font-size: 19px; font-weight: 650; letter-spacing: -0.01em; line-height: 1.25;}
+.ft p{font-size: 13.5px; color: var(--muted); margin-top: 4px; line-height: 1.45;}
+.w a.bt{display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border: 1px solid var(--line-2); border-radius: 14px; padding: 0px 15px; font-size: 14px; color: var(--text); white-space: nowrap;}
+.st{font-weight: 600; line-height: 1.4; margin-top: 12px !important;}
+.st + .bt{margin-top: 10px;}
+.rs{display: flex; justify-content: space-between; align-items: flex-end; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line);}
+.rs span{color: var(--muted); font-size: 13.5px;}
+.rs b{display: block; font-size: 25px; font-weight: 650; letter-spacing: -0.015em; font-variant-numeric: tabular-nums;}
+.rs b em{font-style: normal; font-size: 14px; font-weight: 500; color: var(--muted);}
+.rs div + div{text-align: right;}
+.dl{padding-top: 10px; border-top: 1px solid var(--line); margin-top: 16px !important;}
+.dl div{display: flex; justify-content: space-between; gap: 16px; padding: 6px 0px;}
+.dl dt{color: var(--muted); white-space: nowrap;}
+.dl dd{text-align: right; font-weight: 550;}
+.dl dd small{display: block; font-weight: 400; color: var(--muted); font-size: 13px; margin-top: 1px;}
+.sm{display: inline-flex; gap: 4px;}
+.sm i{font-style: normal; width: 23px; height: 23px; border-radius: 7px; display: grid; place-items: center; font-size: 12px; font-weight: 600; color: var(--muted-2); background: var(--tint-2);}
+.sm i.o{background: rgb(109, 138, 98); color: rgb(255, 255, 255);}
+.sm i.d{background: linear-gradient(90deg,#b9caa9 50%,var(--tint-2) 50%); color: var(--text);}
+.ln{display: flex; flex-wrap: wrap; gap: 8px 20px; border-top: 1px solid var(--line); padding-top: 14px; margin-top: 10px; font-size: 14px;}
+.ret{display: flex; justify-content: space-between; margin-bottom: 14px; min-height: 28px;}
+.dl div{padding: 7px 0px;}
+.cmh .pt{display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--t); margin: 0px 8px 0px 0px;}
+.cm{border-top: 1px solid var(--line); margin-top: 14px; padding-top: 12px;}
+.cmh{display: flex; justify-content: space-between; align-items: baseline; gap: 10px;}
+.cmh b{font-weight: 650;}
+.cmh span{font-size: 13.5px; color: var(--muted);}
+.cmh span b{color: var(--text);}
+.ry{display: grid; grid-template-columns: 1fr auto 50px; gap: 10px; align-items: center; padding-top: 8px; font-size: 13.5px; color: var(--muted);}
+.ry .tj{text-align: right; color: var(--text); font-variant-numeric: tabular-nums;}
+&{--bg: #f1efe6; --bg-tint: #e4e6d4; --panel: #fffdf7; --panel-2: #fffdf7; --line: rgba(38, 40, 31, .11); --line-2: rgba(38, 40, 31, .19); --tint-2: rgba(38, 40, 31, .05); --tint-3: rgba(38, 40, 31, .09); --text: #26281f; --muted: #5f6153; --muted-2: #6b6d61; --green: #59734e; --card-a: #fffdf7; --card-b: #fdfbf3; --r: 22px; --sh-1: 0 1px 2px rgba(38, 40, 31, .07); --sh-2: 0 1px 3px rgba(38, 40, 31, .06), 0 12px 28px -20px rgba(38, 40, 31, .34); color-scheme: light; }
+.wh{display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;}
+.wy{display: inline-flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600;}
+.wy i{font-style: normal; color: var(--muted); font-size: 20px; width: 30px; text-align: center;}
+.ax{display: grid; grid-template-columns: repeat(12, 1fr); font-size: 12.5px; color: var(--muted); text-align: center;}
+.ax b{color: var(--text);}
+.fr{position: relative; height: 16px;}
+.fr i{position: absolute; top: 0px; height: 16px; border-radius: 5px;}
+.fr .p{background: var(--t);}
+.fr u{position: absolute; top: -6px; height: 28px; width: 1.5px; background: var(--text);}
+.oc{display: grid; grid-template-columns: repeat(12, 1fr);}
+.oc div{text-align: center; font-size: 13px; font-variant-numeric: tabular-nums;}
+.oc b{display: block; font-weight: 650;}
+.oc small{display: block; font-size: 12px; color: var(--muted);}
+.oc i{display: block; position: relative; height: 38px; width: 22px; margin: 0px auto 5px; border-radius: 5px; background: var(--tint-3,#dfe0d2); overflow: hidden;}
+.oc u{position: absolute; left: 0px; right: 0px; bottom: 0px; background: rgb(109, 138, 98);}
+.lg{display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12.5px; color: var(--muted); margin-top: 14px !important;}
+.lg i{display: inline-block; width: 22px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; --t: #4f6e46;}
+.lg .p{background: var(--t);}
+.lg .v{background: repeating-linear-gradient(135deg, rgba(79, 110, 70, 0.44) 0px, rgba(79, 110, 70, 0.44) 3px, transparent 3px, transparent 7px); box-shadow: rgba(79, 110, 70, 0.44) 0px 0px 0px 1px inset;}
+.r12{padding: 9px 0px; border-top: 1px solid var(--line);}
+.r12 b{font-size: 14px; font-weight: 650; display: flex; justify-content: space-between; margin-bottom: 7px;}
+.oc div{font-size: 12px;}
+.oc small{font-size: 11px;}
+.oc i{height: 64px; width: 20px;}
+.oc b{letter-spacing: -0.03em;}
+.lg{gap: 6px 14px;}
+.fr.sg2{height: 20px;}
+.sg2 i{height: 20px; font-style: normal; overflow: hidden;}
+.sg2 em{font-style: normal; display: block; font-size: 12px; line-height: 20px; color: rgb(255, 255, 255); font-weight: 600; padding-left: 20px;}
+.sg2 i + i em{padding-left: 8px;}
+.w dl,.w dd{margin: 0px;}
+.fo .ret b{font-size: 18px; font-weight: 650;}
+.fp{border-top: 1px solid var(--line); padding: 14px 0px; margin-top: 10px; display: grid; gap: 10px;}
+.fp + .fp{margin-top: 0px;}
+.fd{display: flex; align-items: center; gap: 10px; font-size: 14px;}
+.fd i{font-style: normal; color: var(--muted);}
+.in{flex: 1 1 0%; min-height: 44px; display: flex; align-items: center; border: 1px solid var(--line-2); border-radius: 12px; padding: 0px 12px; background: var(--card-a);}
+.in.ct{flex: 0 0 auto; width: 90px;}
+.fd label{color: var(--muted);}
+.fd a{margin-left: auto;}
+.f7{display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;}
+.f7 span{display: grid; place-items: center; align-content: center; height: 46px; border-radius: 10px; background: var(--tint-2); font-size: 12px; font-weight: 600; color: var(--muted);}
+.f7 small{font-weight: 500; font-size: 12px;}
+.f7 .o{background: rgb(109, 138, 98); color: rgb(255, 255, 255);}
+.ga{display: flex; gap: 8px; flex-wrap: wrap;}
+.ga .bt{padding: 0px 12px; font-size: 13.5px;}
+.w a.go{width: 100%; background: var(--green); color: rgb(255, 255, 255); margin-top: 16px; border-color: var(--green);}
+}
+.v>main{min-height:0!important}
+</style></head><body><div class="pl ec">
+<figure><figcaption>Ordinateur : une mission, deux clients finaux, plusieurs rythmes</figcaption><div class="v v1440"><main id="contenu-principal" tabindex="-1" class="_contenu_1qldl_83"><div><header class="_greet_1xwv1_3"><div class="_texte_1xwv1_19"><div class="_ligneTitre_1xwv1_16"><h1 class="_titre_1xwv1_25">Tes missions</h1><span class="_enveloppe_12zg3_25"><button type="button" class="_bouton_12zg3_37" aria-label="À quoi sert cet écran" aria-expanded="false" aria-describedby="_r_3_"><span class="_rond_12zg3_52" aria-hidden="true">i</span></button><span id="_r_3_" class="_texte_12zg3_86 " role="note">Tes missions : ce qui est signé, ce qui reste à produire, ce qui s’arrête.</span></span></div></div><div class="_cote_1xwv1_58"><div class="_actions_1xwv1_66"><button type="button" class="_actionPilule_135n1_250"><span aria-hidden="true">+</span>Ajouter une mission</button></div></div></header></div><div class="_sections_135n1_40"><div class="_rangee_ilsrt_6" role="tablist" aria-label="Sections de l’écran Activité"><button type="button" role="tab" id="_r_2_-charge" aria-selected="false" aria-controls="_r_2_-panneau-charge" tabindex="-1" class="_onglet_ilsrt_19 ">Planning</button><button type="button" role="tab" id="_r_2_-missions" aria-selected="true" aria-controls="_r_2_-panneau-missions" tabindex="0" class="_onglet_ilsrt_19 _actif_ilsrt_84">Missions <span class="_compte_ilsrt_69">2</span></button><button type="button" role="tab" id="_r_2_-compte-rendu" aria-selected="false" aria-controls="_r_2_-panneau-compte-rendu" tabindex="-1" class="_onglet_ilsrt_19 ">Compte rendu</button><button type="button" role="tab" id="_r_2_-analyse" aria-selected="false" aria-controls="_r_2_-panneau-analyse" tabindex="-1" class="_onglet_ilsrt_19 ">Analyse</button></div><div role="tabpanel" id="_r_2_-panneau-missions" aria-labelledby="_r_2_-missions" tabindex="0" class="_panneau_ilsrt_116"><div class="w"><section class="wc wk"><div><span>Reste à produire</span><b>58 650&nbsp;€ <em>HT</em></b><small>114 jours signés</small></div><div><span>Planifié jusqu’au</span><b>30 septembre 2027</b><small>dans 10 mois</small></div><div><span>Prochaine fin de mission</span><b>Aucune date</b><small>1 mission sans date de fin</small></div><div><span>Prospects</span><b>Aucun</b><small>rien en discussion</small></div></section><div class="w2"><section class="wc"><div class="wh"><h2>Douze mois</h2><span class="wy"><i>‹</i>déc. 2026 à nov. 2027<i>›</i></span></div><div class="gr"><div class="gp" style="align-self:end;padding-bottom:4px"><div>En cours <span>1</span></div></div><div class="ax"><div><small>2026</small><b>déc.</b></div><div><small>2027</small>janv.</div><div><small></small>févr.</div><div><small></small>mars</div><div><small></small>avr.</div><div><small></small>mai</div><div><small></small>juin</div><div><small></small>juil.</div><div><small></small>août</div><div><small></small>sept.</div><div><small></small>oct.</div><div><small></small>nov.</div></div></div><div class="li on"><div class="nm"><b>Conseil en organisation, via l’agence</b><p class="am">Rien au planning après le 30 septembre 2027</p></div><div class="fr" style="--t:#4f6e46"><i class="v" style="left:82.33333333333334%;width:17.666666666666657%"></i><i class="p" style="left:0%;width:83.33333333333334%"></i><u style="left:3.763440860215054%"></u></div></div><div class="li su"><div class="nm"><b style="font-weight:550"><i class="pt" style="--t:#4f6e46"></i>Client Final Démo</b></div><div class="fr sg2" style="--t:#4f6e46"><i class="p" style="left:0%;width:calc(8.333333333333332% - 2px)"><em>4 j</em></i><i class="p" style="left:8.333333333333332%;width:calc(24.999999999999996% - 2px)"><em>3 j</em></i><i class="p" style="left:33.33333333333333%;width:calc(25.000000000000007% - 2px)"><em>2 j</em></i><u style="left:3.763440860215054%"></u></div></div><div class="li su"><div class="nm"><b style="font-weight:550"><i class="pt" style="--t:#5f8796"></i>Studio Exemple</b></div><div class="fr sg2" style="--t:#5f8796"><i class="p" style="left:8.333333333333332%;width:calc(50% - 2px)"><em>1 j</em></i><i class="p" style="left:58.333333333333336%;width:calc(25.000000000000007% - 2px)"><em>1,5 j</em></i><u style="left:3.763440860215054%"></u></div></div><div class="bas"><div><p>Jours au planning</p><small>et part des jours ouvrés, congés retirés</small></div><div class="oc"><div><i><u style="height:83.78378378378379%"></u></i><b class="">15,5</b><small>84 %</small></div><div><i><u style="height:80%"></u></i><b class="">16</b><small>80 %</small></div><div><i><u style="height:80%"></u></i><b class="">16</b><small>80 %</small></div><div><i><u style="height:81.81818181818183%"></u></i><b class="">18</b><small>82 %</small></div><div><i><u style="height:59.09090909090909%"></u></i><b class="">13</b><small>59 %</small></div><div><i><u style="height:57.89473684210527%"></u></i><b class="">11</b><small>58 %</small></div><div><i><u style="height:59.09090909090909%"></u></i><b class="">13</b><small>59 %</small></div><div><i><u style="height:35.714285714285715%"></u></i><b class="">7,5</b><small>36 %</small></div><div><i><u style="height:27.27272727272727%"></u></i><b class="">6</b><small>27 %</small></div><div><i><u style="height:31.818181818181817%"></u></i><b class="">7</b><small>32 %</small></div><div><i><u style="height:0%"></u></i><b class="am">0</b><small>0 %</small></div><div><i><u style="height:0%"></u></i><b class="am">0</b><small>0 %</small></div></div></div><p class="lg"><span><i class="p"></i>jours au planning</span><span><i class="v"></i>mission ouverte, aucun jour posé</span></p><div class="pl"><div>Terminées</div><b>2 400&nbsp;€<small style="text-align:right">HT facturés</small></b><svg class="ch" viewBox="0 0 16 16"><path d="M3 10l5-5 5 5"></path></svg></div><div class="tr"><div class="nm"><b>Audit ponctuel</b><p>Terminée, tout est encaissé</p></div><span>1er avril au 8 mai</span><span>7 jours à 600&nbsp;€</span></div></section><section class="wc"><div class="ft"><div><h2>Conseil en organisation, via l’agence</h2><p>Client facturé : Agence Démo Conseil</p></div><a class="bt">Modifier</a></div><p class="st am">Rien au planning après le 30 septembre 2027, la mission n’a pas de date de fin.</p><a class="bt">Prolonger le rythme</a><div class="rs"><div><span>Reste à produire</span><b>58 650&nbsp;€ <em>HT</em></b></div><div><b>114 <em>jours</em></b></div></div><div class="cm"><div class="cmh"><b><i class="pt" style="--t:#4f6e46"></i>Client Final Démo</b><span><b>34 620&nbsp;€</b> HT, 69,5 j</span></div><div class="ry"><span>jusqu’au 31 déc.</span><span class="sm"><i class="o">L</i><i class="o">M</i><i class="o">M</i><i class="o">J</i><i class="">V</i></span><span class="tj">480&nbsp;€</span></div><div class="ry"><span>1er janv. au 31 mars</span><span class="sm"><i class="o">L</i><i class="o">M</i><i class="o">M</i><i class="">J</i><i class="">V</i></span><span class="tj">500&nbsp;€</span></div><div class="ry"><span>1er avr. au 30 juin</span><span class="sm"><i class="o">L</i><i class="o">M</i><i class="">M</i><i class="">J</i><i class="">V</i></span><span class="tj">500&nbsp;€</span></div></div><div class="cm"><div class="cmh"><b><i class="pt" style="--t:#5f8796"></i>Studio Exemple</b><span><b>24 030&nbsp;€</b> HT, 44,5 j</span></div><div class="ry"><span>1er janv. au 30 juin</span><span class="sm"><i class="">L</i><i class="">M</i><i class="">M</i><i class="o">J</i><i class="">V</i></span><span class="tj">540&nbsp;€</span></div><div class="ry"><span>1er juil. au 30 sept.</span><span class="sm"><i class="">L</i><i class="">M</i><i class="">M</i><i class="o">J</i><i class="d">V</i></span><span class="tj">540&nbsp;€</span></div></div><dl class="dl"><div><dt>Tarif de la mission</dt><dd>480&nbsp;€ HT / jour</dd></div><div><dt>Dates</dt><dd>du 14 avril 2025<small>sans date de fin</small></dd></div><div><dt>Jours faits</dt><dd>333 jours</dd></div><div><dt>Facturé</dt><dd>104 880&nbsp;€ HT</dd></div><div><dt>Encaissé</dt><dd>97 680&nbsp;€ HT<small class="am">reste 7 200&nbsp;€ HT à encaisser</small></dd></div></dl><div class="ln"><a>Planning ›</a><a>Factures ›</a><a>Client facturé ›</a></div></section></div></div></div></div></main></div></figure>
+<figure><figcaption>Ordinateur : sept missions inventées</figcaption><div class="v v1440"><main id="contenu-principal" tabindex="-1" class="_contenu_1qldl_83"><div><header class="_greet_1xwv1_3"><div class="_texte_1xwv1_19"><div class="_ligneTitre_1xwv1_16"><h1 class="_titre_1xwv1_25">Tes missions</h1><span class="_enveloppe_12zg3_25"><button type="button" class="_bouton_12zg3_37" aria-label="À quoi sert cet écran" aria-expanded="false" aria-describedby="_r_1_"><span class="_rond_12zg3_52" aria-hidden="true">i</span></button><span id="_r_1_" class="_texte_12zg3_86 " role="note">Tes missions : ce qui est signé, ce qui reste à produire, ce qui s’arrête.</span></span></div></div><div class="_cote_1xwv1_58"><div class="_actions_1xwv1_66"><button type="button" class="_actionPilule_135n1_250"><span aria-hidden="true">+</span>Ajouter une mission</button></div></div></header></div><div class="_sections_135n1_40"><div class="_rangee_ilsrt_6" role="tablist" aria-label="Sections de l’écran Activité"><button type="button" role="tab" id="_r_0_-charge" aria-selected="false" aria-controls="_r_0_-panneau-charge" tabindex="-1" class="_onglet_ilsrt_19 ">Planning</button><button type="button" role="tab" id="_r_0_-missions" aria-selected="true" aria-controls="_r_0_-panneau-missions" tabindex="0" class="_onglet_ilsrt_19 _actif_ilsrt_84">Missions <span class="_compte_ilsrt_69">7</span></button><button type="button" role="tab" id="_r_0_-compte-rendu" aria-selected="false" aria-controls="_r_0_-panneau-compte-rendu" tabindex="-1" class="_onglet_ilsrt_19 ">Compte rendu</button><button type="button" role="tab" id="_r_0_-analyse" aria-selected="false" aria-controls="_r_0_-panneau-analyse" tabindex="-1" class="_onglet_ilsrt_19 ">Analyse</button></div><div role="tabpanel" id="_r_0_-panneau-missions" aria-labelledby="_r_0_-missions" tabindex="0" class="_panneau_ilsrt_116"><div class="w"><section class="wc wk"><div><span>Reste à produire</span><b>31 905&nbsp;€ <em>HT</em></b><small>63,5 jours signés</small></div><div><span>Planifié jusqu’au</span><b>29 juin 2027</b><small>dans 6 mois</small></div><div><span>Prochaine fin de mission</span><b>31 décembre</b><small>Maintenance du site</small></div><div><span>Prospects</span><b>1</b><small>20 jours, non comptés</small></div></section><div class="w2"><section class="wc"><div class="wh"><h2>Douze mois</h2><span class="wy"><i>‹</i>déc. 2026 à nov. 2027<i>›</i></span></div><div class="gr"><div class="gp" style="align-self:end;padding-bottom:4px"><div>En cours <span>4</span></div></div><div class="ax"><div><small>2026</small><b>déc.</b></div><div><small>2027</small>janv.</div><div><small></small>févr.</div><div><small></small>mars</div><div><small></small>avr.</div><div><small></small>mai</div><div><small></small>juin</div><div><small></small>juil.</div><div><small></small>août</div><div><small></small>sept.</div><div><small></small>oct.</div><div><small></small>nov.</div></div></div><div class="li "><div class="nm"><b>Conseil en organisation, via l’agence</b><p class="am">Rien au planning après le 29 juin 2027</p></div><div class="fr" style="--t:#4f6e46"><i class="v" style="left:57.05555555555556%;width:42.94444444444444%"></i><i class="p" style="left:0%;width:58.05555555555556%"></i><u style="left:3.763440860215054%"></u></div></div><div class="li on"><div class="nm"><b>Refonte du catalogue</b><p class="am">Se termine le 28 janvier 2027</p></div><div class="fr" style="--t:#b98a3e"><i class="p" style="left:0%;width:15.86021505376344%"></i><u style="left:3.763440860215054%"></u></div></div><div class="li "><div class="nm"><b>Maintenance du site</b><p class="am">Se reconduit le 1er janvier 2027</p></div><div class="fr" style="--t:#5f8796"><i class="v" style="left:3.838709677419355%;width:96.16129032258064%"></i><i class="p" style="left:0%;width:4.838709677419355%"></i><u style="left:3.763440860215054%"></u></div></div><div class="li "><div class="nm"><b>Atelier de cadrage</b><p class="rg">1 000&nbsp;€ HT à facturer</p></div><div class="fr"><u style="left:3.763440860215054%"></u></div></div><div class="gp"><div>Prospects <span>1</span></div></div><div class="li "><div class="nm"><b>Formation interne</b><p class="mu">60 % de chances</p></div><div class="fr"><i class="q" style="left:16.666666666666664%;width:25.000000000000007%"></i><u style="left:3.763440860215054%"></u></div></div><div class="bas"><div><p>Jours au planning</p><small>et part des jours ouvrés, congés retirés</small></div><div class="oc"><div><i><u style="height:91.8918918918919%"></u></i><b class="">17</b><small>92 %</small></div><div><i><u style="height:80%"></u></i><b class="">16</b><small>80 %</small></div><div><i><u style="height:40%"></u></i><b class="">8</b><small>40 %</small></div><div><i><u style="height:40.909090909090914%"></u></i><b class="">9</b><small>41 %</small></div><div><i><u style="height:36.36363636363637%"></u></i><b class="">8</b><small>36 %</small></div><div><i><u style="height:42.10526315789473%"></u></i><b class="">8</b><small>42 %</small></div><div><i><u style="height:40.909090909090914%"></u></i><b class="">9</b><small>41 %</small></div><div><i><u style="height:0%"></u></i><b class="am">0</b><small>0 %</small></div><div><i><u style="height:0%"></u></i><b class="am">0</b><small>0 %</small></div><div><i><u style="height:0%"></u></i><b class="am">0</b><small>0 %</small></div><div><i><u style="height:0%"></u></i><b class="am">0</b><small>0 %</small></div><div><i><u style="height:0%"></u></i><b class="am">0</b><small>0 %</small></div></div></div><p class="lg"><span><i class="p"></i>jours au planning</span><span><i class="v"></i>mission ouverte, aucun jour posé</span><span><i class="q"></i>prospect, non compté</span></p><div class="pl"><div>Terminées et perdues<small>Audit ponctuel, Appel d’offres</small></div><b>2 400&nbsp;€<small style="text-align:right">HT facturés</small></b><svg class="ch" viewBox="0 0 16 16"><path d="M3 6l5 5 5-5"></path></svg></div></section><section class="wc"><div class="ft"><div><h2>Refonte du catalogue</h2><p>Client : Atelier Démo</p></div><a class="bt">Modifier</a></div><p class="st am">Se termine le 28 janvier 2027, dans 44 jours. C’est le moment d’en parler au client.</p><div class="rs"><div><span>Reste à produire</span><b>5 720&nbsp;€ <em>HT</em></b></div><div><b>11 <em>jours</em></b></div></div><div class="br"><i style="width:72.5%"></i></div><dl class="dl"><div><dt>Tarif</dt><dd>520&nbsp;€ HT / jour</dd></div><div><dt>Rythme</dt><dd><span class="sm"><i class="">L</i><i class="">M</i><i class="o">M</i><i class="o">J</i><i class="">V</i></span></dd></div><div><dt>Dates</dt><dd>du 2 septembre<small>au 28 janvier 2027</small></dd></div><div><dt>Commande</dt><dd>CMD-0412</dd></div><div><dt>Jours faits</dt><dd>29 sur 40 commandés</dd></div><div><dt>Facturé</dt><dd>13 000&nbsp;€ HT</dd></div><div><dt>Encaissé</dt><dd>9 360&nbsp;€ HT<small class="am">reste 3 640&nbsp;€ HT à encaisser</small></dd></div></dl><div class="ln"><a>Planning ›</a><a>Factures ›</a><a>Client ›</a></div></section></div></div></div></div></main></div></figure>
+<div class="tels"><figure><figcaption>La liste</figcaption><div class="v v390"><main id="contenu-principal" tabindex="-1" class="_contenu_1qldl_83"><div><header class="_greet_1xwv1_3"><div class="tt"><h1>Tes missions</h1><div><span class="sg"><span class="o">Liste</span><span class="">12 mois</span></span><span class="w-plus">+</span></div></div></header></div><div class="_sections_135n1_40"><div class="_rangee_ilsrt_6" role="tablist" aria-label="Sections de l’écran Activité"><button type="button" role="tab" id="_r_0_-charge" aria-selected="false" aria-controls="_r_0_-panneau-charge" tabindex="-1" class="_onglet_ilsrt_19 ">Planning</button><button type="button" role="tab" id="_r_0_-missions" aria-selected="true" aria-controls="_r_0_-panneau-missions" tabindex="0" class="_onglet_ilsrt_19 _actif_ilsrt_84">Missions <span class="_compte_ilsrt_69">7</span></button><button type="button" role="tab" id="_r_0_-compte-rendu" aria-selected="false" aria-controls="_r_0_-panneau-compte-rendu" tabindex="-1" class="_onglet_ilsrt_19 ">Compte rendu</button><button type="button" role="tab" id="_r_0_-analyse" aria-selected="false" aria-controls="_r_0_-panneau-analyse" tabindex="-1" class="_onglet_ilsrt_19 ">Analyse</button></div><div role="tabpanel" id="_r_0_-panneau-missions" aria-labelledby="_r_0_-missions" tabindex="0" class="_panneau_ilsrt_116"><div class="w"><section class="wc wk"><div><span>Reste à produire</span><b>31 905&nbsp;€ <em>HT</em></b><small>63,5 jours signés</small></div><div><span>Planifié jusqu’au</span><b>29 juin 2027</b><small>dans 6 mois</small></div></section><section class="wc"><div class="gp" style="padding-top:0"><div>En cours <span>4</span></div><span>reste à produire, HT</span></div><div class="li" style="--t:#4f6e46;"><span class="pt"></span><div class="nm"><b>Conseil en organisation, via l’agence</b><p class="am">Rien au planning après le 29 juin 2027</p></div><div class="m">25 960&nbsp;€<small>52 jours</small></div><svg class="ch" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"></path></svg></div><div class="li" style="--t:#b98a3e;"><span class="pt"></span><div class="nm"><b>Refonte du catalogue</b><p class="am">Se termine le 28 janvier 2027</p></div><div class="m">5 720&nbsp;€<small>11 jours</small></div><svg class="ch" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"></path></svg></div><div class="li" style="--t:#5f8796;"><span class="pt"></span><div class="nm"><b>Maintenance du site</b><p class="am">Se reconduit le 1er janvier 2027</p></div><div class="m">225&nbsp;€<small>0,5 jour</small></div><svg class="ch" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"></path></svg></div><div class="li" style="--t:#8a6f9a;"><span class="pt"></span><div class="nm"><b>Atelier de cadrage</b><p class="rg">1 000&nbsp;€ HT à facturer</p></div><div class="m"></div><svg class="ch" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"></path></svg></div><div class="gp"><div>Prospects <span>1</span></div><span>non comptés</span></div><div class="li" style="--t:transparent;grid-template-columns:1fr auto 14px"><div class="nm"><b>Formation interne</b><p class="mu">60 % de chances</p></div><div class="m"><small>20 jours</small></div><svg class="ch" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"></path></svg></div><div class="pl"><div>Terminées et perdues<small>Audit ponctuel, Appel d’offres</small></div><b>2 400&nbsp;€<small style="text-align:right">HT facturés</small></b><svg class="ch" viewBox="0 0 16 16"><path d="M3 6l5 5 5-5"></path></svg></div></section></div></div></div></main></div></figure>
+<figure><figcaption>Une mission touchée</figcaption><div class="v v390"><main id="contenu-principal" tabindex="-1" class="_contenu_1qldl_83"><div><header class="_greet_1xwv1_3"><div class="tt"><h1>Tes missions</h1><div><span class="w-plus">+</span></div></div></header></div><div class="_sections_135n1_40"><div class="_rangee_ilsrt_6" role="tablist" aria-label="Sections de l’écran Activité"><button type="button" role="tab" id="_r_0_-charge" aria-selected="false" aria-controls="_r_0_-panneau-charge" tabindex="-1" class="_onglet_ilsrt_19 ">Planning</button><button type="button" role="tab" id="_r_0_-missions" aria-selected="true" aria-controls="_r_0_-panneau-missions" tabindex="0" class="_onglet_ilsrt_19 _actif_ilsrt_84">Missions <span class="_compte_ilsrt_69">2</span></button><button type="button" role="tab" id="_r_0_-compte-rendu" aria-selected="false" aria-controls="_r_0_-panneau-compte-rendu" tabindex="-1" class="_onglet_ilsrt_19 ">Compte rendu</button><button type="button" role="tab" id="_r_0_-analyse" aria-selected="false" aria-controls="_r_0_-panneau-analyse" tabindex="-1" class="_onglet_ilsrt_19 ">Analyse</button></div><div role="tabpanel" id="_r_0_-panneau-missions" aria-labelledby="_r_0_-missions" tabindex="0" class="_panneau_ilsrt_116"><div class="w"><section class="wc"><div class="ret"><a>‹ Toutes les missions</a><a>Modifier</a></div><div class="ft"><div><h2>Conseil en organisation, via l’agence</h2><p>Client facturé : Agence Démo Conseil</p></div></div><p class="st am">Rien au planning après le 30 septembre 2027, la mission n’a pas de date de fin.</p><a class="bt">Prolonger le rythme</a><div class="rs"><div><span>Reste à produire</span><b>58 650&nbsp;€ <em>HT</em></b></div><div><b>114 <em>jours</em></b></div></div><div class="cm"><div class="cmh"><b><i class="pt" style="--t:#4f6e46"></i>Client Final Démo</b><span><b>34 620&nbsp;€</b> HT, 69,5 j</span></div><div class="ry"><span>jusqu’au 31 déc.</span><span class="sm"><i class="o">L</i><i class="o">M</i><i class="o">M</i><i class="o">J</i><i class="">V</i></span><span class="tj">480&nbsp;€</span></div><div class="ry"><span>1er janv. au 31 mars</span><span class="sm"><i class="o">L</i><i class="o">M</i><i class="o">M</i><i class="">J</i><i class="">V</i></span><span class="tj">500&nbsp;€</span></div><div class="ry"><span>1er avr. au 30 juin</span><span class="sm"><i class="o">L</i><i class="o">M</i><i class="">M</i><i class="">J</i><i class="">V</i></span><span class="tj">500&nbsp;€</span></div></div><div class="cm"><div class="cmh"><b><i class="pt" style="--t:#5f8796"></i>Studio Exemple</b><span><b>24 030&nbsp;€</b> HT, 44,5 j</span></div><div class="ry"><span>1er janv. au 30 juin</span><span class="sm"><i class="">L</i><i class="">M</i><i class="">M</i><i class="o">J</i><i class="">V</i></span><span class="tj">540&nbsp;€</span></div><div class="ry"><span>1er juil. au 30 sept.</span><span class="sm"><i class="">L</i><i class="">M</i><i class="">M</i><i class="o">J</i><i class="d">V</i></span><span class="tj">540&nbsp;€</span></div></div><dl class="dl"><div><dt>Tarif de la mission</dt><dd>480&nbsp;€ HT / jour</dd></div><div><dt>Dates</dt><dd>du 14 avril 2025<small>sans date de fin</small></dd></div><div><dt>Jours faits</dt><dd>333 jours</dd></div><div><dt>Facturé</dt><dd>104 880&nbsp;€ HT</dd></div><div><dt>Encaissé</dt><dd>97 680&nbsp;€ HT<small class="am">reste 7 200&nbsp;€ HT à encaisser</small></dd></div></dl><div class="ln"><a>Planning ›</a><a>Factures ›</a><a>Client facturé ›</a></div></section></div></div></div></main></div></figure>
+<figure><figcaption>Les douze mois</figcaption><div class="v v390"><main id="contenu-principal" tabindex="-1" class="_contenu_1qldl_83"><div><header class="_greet_1xwv1_3"><div class="tt"><h1>Tes missions</h1><div><span class="sg"><span class="">Liste</span><span class="o">12 mois</span></span><span class="w-plus">+</span></div></div></header></div><div class="_sections_135n1_40"><div class="_rangee_ilsrt_6" role="tablist" aria-label="Sections de l’écran Activité"><button type="button" role="tab" id="_r_0_-charge" aria-selected="false" aria-controls="_r_0_-panneau-charge" tabindex="-1" class="_onglet_ilsrt_19 ">Planning</button><button type="button" role="tab" id="_r_0_-missions" aria-selected="true" aria-controls="_r_0_-panneau-missions" tabindex="0" class="_onglet_ilsrt_19 _actif_ilsrt_84">Missions <span class="_compte_ilsrt_69">2</span></button><button type="button" role="tab" id="_r_0_-compte-rendu" aria-selected="false" aria-controls="_r_0_-panneau-compte-rendu" tabindex="-1" class="_onglet_ilsrt_19 ">Compte rendu</button><button type="button" role="tab" id="_r_0_-analyse" aria-selected="false" aria-controls="_r_0_-panneau-analyse" tabindex="-1" class="_onglet_ilsrt_19 ">Analyse</button></div><div role="tabpanel" id="_r_0_-panneau-missions" aria-labelledby="_r_0_-missions" tabindex="0" class="_panneau_ilsrt_116"><div class="w"><section class="wc"><div class="wh"><span class="wy" style="width:100%;justify-content:space-between"><i>‹</i>déc. 2026 à nov. 2027<i>›</i></span></div><p style="font-weight:650">Jours au planning</p><small class="mu" style="display:block;margin:2px 0 12px">et part des jours ouvrés en %, congés retirés</small><div class="oc"><div><b>15,5</b><i><u style="height:83.78378378378379%"></u></i><small>84</small></div><div><b>16</b><i><u style="height:80%"></u></i><small>80</small></div><div><b>16</b><i><u style="height:80%"></u></i><small>80</small></div><div><b>18</b><i><u style="height:81.81818181818183%"></u></i><small>82</small></div><div><b>13</b><i><u style="height:59.09090909090909%"></u></i><small>59</small></div><div><b>11</b><i><u style="height:57.89473684210527%"></u></i><small>58</small></div><div><b>13</b><i><u style="height:59.09090909090909%"></u></i><small>59</small></div><div><b>7,5</b><i><u style="height:35.714285714285715%"></u></i><small>36</small></div><div><b>6</b><i><u style="height:27.27272727272727%"></u></i><small>27</small></div><div><b>7</b><i><u style="height:31.818181818181817%"></u></i><small>32</small></div><div><b>0</b><i><u style="height:0%"></u></i><small>0</small></div><div><b>0</b><i><u style="height:0%"></u></i><small>0</small></div></div><div style="margin:2px 0 14px"><div class="ax"><div><b>D</b></div><div>J</div><div>F</div><div>M</div><div>A</div><div>M</div><div>J</div><div>J</div><div>A</div><div>S</div><div>O</div><div>N</div></div></div><div class="r12"><b>Conseil en organisation, via l’agence</b><p style="font-size:13px;margin:8px 0 6px">Client Final Démo</p><div class="fr sg2" style="--t:#4f6e46"><i class="p" style="left:0%;width:calc(8.333333333333332% - 2px)"><em></em></i><i class="p" style="left:8.333333333333332%;width:calc(24.999999999999996% - 2px)"><em>3 j</em></i><i class="p" style="left:33.33333333333333%;width:calc(25.000000000000007% - 2px)"><em>2 j</em></i><u style="left:3.763440860215054%"></u></div><p style="font-size:13px;margin:8px 0 6px">Studio Exemple</p><div class="fr sg2" style="--t:#5f8796"><i class="p" style="left:8.333333333333332%;width:calc(50% - 2px)"><em>1 j</em></i><i class="p" style="left:58.333333333333336%;width:calc(25.000000000000007% - 2px)"><em>1,5 j</em></i><u style="left:3.763440860215054%"></u></div></div><p class="lg">Chiffre dans la barre : jours par semaine</p><p class="lg"><span><i class="p"></i>jours au planning</span><span><i class="v"></i>mission ouverte, aucun jour posé</span></p></section></div></div></div></main></div></figure>
+<figure><figcaption>Modifier les périodes</figcaption><div class="v v390"><main id="contenu-principal" tabindex="-1" class="_contenu_1qldl_83"><div><header class="_greet_1xwv1_3"><div class="tt"><h1>Tes missions</h1><div><span class="w-plus">+</span></div></div></header></div><div class="_sections_135n1_40"><div class="_rangee_ilsrt_6" role="tablist" aria-label="Sections de l’écran Activité"><button type="button" role="tab" id="_r_0_-charge" aria-selected="false" aria-controls="_r_0_-panneau-charge" tabindex="-1" class="_onglet_ilsrt_19 ">Planning</button><button type="button" role="tab" id="_r_0_-missions" aria-selected="true" aria-controls="_r_0_-panneau-missions" tabindex="0" class="_onglet_ilsrt_19 _actif_ilsrt_84">Missions <span class="_compte_ilsrt_69">2</span></button><button type="button" role="tab" id="_r_0_-compte-rendu" aria-selected="false" aria-controls="_r_0_-panneau-compte-rendu" tabindex="-1" class="_onglet_ilsrt_19 ">Compte rendu</button><button type="button" role="tab" id="_r_0_-analyse" aria-selected="false" aria-controls="_r_0_-panneau-analyse" tabindex="-1" class="_onglet_ilsrt_19 ">Analyse</button></div><div role="tabpanel" id="_r_0_-panneau-missions" aria-labelledby="_r_0_-missions" tabindex="0" class="_panneau_ilsrt_116"><div class="w"><section class="wc fo"><div class="ret"><b>Modifier la mission</b><a>Fermer</a></div><dl class="dl" style="margin-top:0!important"><div><dt>Client facturé</dt><dd>Agence Démo Conseil</dd></div></dl><div class="cmh" style="align-items:center;margin-bottom:18px"><span>Tu travailles</span><span class="sg"><span>Chez lui</span><span class="o">Chez un autre</span></span></div><div class="cmh"><b>Client Final Démo</b><span>client final</span></div><div class="fp"><div class="fd"><span class="in">01/01/2027</span><i>→</i><span class="in">31/03/2027</span></div><div class="f7"><span class="o">Lun<small>1</small></span><span class="o">Mar<small>1</small></span><span class="o">Mer<small>1</small></span><span class="">Jeu<small>—</small></span><span class="">Ven<small>—</small></span><span class="">Sam<small>—</small></span><span class="">Dim<small>—</small></span></div><div class="fd"><label>Tarif HT / jour</label><span class="in ct">500 €</span><a class="mu">Retirer</a></div></div><div class="fp"><div class="fd"><span class="in">01/04/2027</span><i>→</i><span class="in">30/06/2027</span></div><div class="f7"><span class="o">Lun<small>1</small></span><span class="o">Mar<small>1</small></span><span class="">Mer<small>—</small></span><span class="">Jeu<small>—</small></span><span class="">Ven<small>—</small></span><span class="">Sam<small>—</small></span><span class="">Dim<small>—</small></span></div><div class="fd"><label>Tarif HT / jour</label><span class="in ct">500 €</span><a class="mu">Retirer</a></div></div><div class="ga"><a class="bt">+ Ajouter une période</a><a class="bt">Un mois par ligne</a></div><div class="pl"><div>Coordonnées<small>adresse, contact, courriel, téléphone</small></div><b></b><svg class="ch" viewBox="0 0 16 16"><path d="M3 6l5 5 5-5"></path></svg></div><div class="pl"><div>Arrêter ou retirer ce client final</div><b></b><svg class="ch" viewBox="0 0 16 16"><path d="M3 6l5 5 5-5"></path></svg></div><div class="pl"><div>Studio Exemple<small>client final, 2 périodes, 540 € HT / jour</small></div><b></b><svg class="ch" viewBox="0 0 16 16"><path d="M3 6l5 5 5-5"></path></svg></div><div class="ga" style="margin-top:16px"><a class="bt">+ Ajouter un client final</a></div><div class="pl"><div>Facturation<small>une seule facture, à Agence Démo Conseil</small></div><b></b><svg class="ch" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"></path></svg></div><a class="bt go">Enregistrer</a></section></div></div></div></main></div></figure></div>
+</div></body></html>

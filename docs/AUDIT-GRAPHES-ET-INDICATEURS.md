@@ -2047,6 +2047,24 @@ revenu retenu et la mensualité.
 | CA et bénéfice net de chaque mois | Bénéfice seul, sur deux ans | Les deux, du réalisé au prévisionnel, avec une moyenne par année et l'unité dans le cadre | `moisDesExercices` |
 | Prêt, mensualité, endettement, capacité d'emprunt | Capital et budget | Du prix à l'endettement | `calculs/financement` |
 
+## Lot 110 — La page Missions (23/12)
+
+| Nombre lu | Avant | Après | Source |
+|---|---|---|---|
+| Planifié jusqu'au | Absent : « Couvert, sans date de fin » | Le dernier jour posé d'une mission signée, et dans combien de temps | `etatDuCarnet().dernierJour` |
+| Reste à produire, jours signés | Tuile « Carnet de commandes » | Bandeau, « HT » écrit | `etatDuCarnet().carnet`, inchangé |
+| Reste à produire de chaque mission, en jours et en € HT | Absent | Fiche ; liste au téléphone | `valeurDuReste`, la somme des lignes fait le bandeau |
+| Le même, par client final | Absent | Fiche d'une mission à plusieurs clients | `LigneDuCarnet.parClient` |
+| Prochaine fin de mission ; prospects et leurs jours | Phrases sous la frise ; filtre | Bandeau | `echeance`, `joursCommandes` |
+| Jours et occupation, mois par mois | Occupation du mois seul, tendance sans valeurs | Les douze mois, passés ou à venir : jours et % | `douzeMois`, par `moisEnChiffres` comme le Planning |
+| Barre d'une mission | Ses dates | Ses jours posés ; hachuré quand elle est ouverte sans jour | `LigneDuCarnet.suites` |
+| Jours par semaine de chaque période | Formulaire seulement | Sur la barre du client final | rythmes |
+| Tarif à venir | Formulaire seulement | Fiche, « 500 € dès le … » | rythmes |
+| Facturé, encaissé, reste à encaisser, jours faits | Tableau | Fiche, « HT » écrit | inchangés |
+| Facturé des missions closes | Absent | Sur le pli « Terminées », une facture partagée comptée une fois | `factureDesCloses` |
+
+Retirés : la courbe des douze derniers mois d'occupation (‹ les montre avec leurs valeurs) et la courbe des jours signés.
+
 ## Lot 108 — À qui va le compte rendu (23/12)
 
 | Nombre lu | Avant | Après | Source |

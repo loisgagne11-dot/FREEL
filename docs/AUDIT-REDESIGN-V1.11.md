@@ -2391,6 +2391,16 @@ Captures Calme et Nuit, 1 440 et 390 px, relues.
 | Téléphone | Un écran de haut ou presque : les parties sont repliées, une année à la fois dans les résultats, douze barres couchées au lieu de trente-trois debout | idem |
 | Nombres de 2027 | 92 116 € au lieu de 92 990 € sur la planche : les congés suivent la règle décidée après elle, un douzième par mois | écart voulu |
 
+## 23/12 — Lot 110, la page Missions
+
+Planche `missions.html`, comparée en image, bureau et 390 px.
+
+| Écran | Livré | Écart |
+|---|---|---|
+| Missions, bureau | Bandeau de quatre nombres ; « Douze mois », une ligne par mission ; la fiche à droite | L'ouvert sans jour est hachuré et non un filet : le filet se perdait à 1 440 px. « Terminées » se replie avec son montant, règle commune aux listes |
+| Missions, 390 px | Deux nombres, la liste, la fiche au toucher ; « Liste / 12 mois » et « + » près du titre | — |
+| Formulaire de mission | « Chez lui / Chez un autre client », un bloc repliable par client final, ses périodes, ses coordonnées | Les périodes finies se rangent sous « N périodes passées » : elles repoussaient sous l'écran celle qu'on vient changer |
+
 ## 23/12 — Lot 108, à qui va le compte rendu
 
 Planche `clients-et-comptes-rendus.html`, comparée en image, bureau et 390 px.

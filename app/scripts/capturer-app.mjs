@@ -131,6 +131,12 @@ const VUES = [
      sans l'attendre, la photo pouvait montrer « Chargement… ». */
   { hash: '#/activite', nom: 'activite-missions', handoff: 'activite-missions', ouvrir: ['Missions'],
     attendre: '[aria-label="Tes missions"] [data-mission]' },
+  /* La fiche d'une mission, et son formulaire (lot 110) : au téléphone, la fiche
+     prend la place de la liste, et aucune autre vue ne la montrerait. */
+  { hash: '#/activite/missions-mis-refonte', nom: 'activite-mission-fiche', recharger: true,
+    attendre: '[data-fiche]', hauteurAuTelephone: 1300 },
+  { hash: '#/activite/mission-mis-refonte', nom: 'activite-mission-formulaire', cadre: true,
+    attendre: '[aria-label="Jours travaillés dans la semaine"]', hauteur: 2200, hauteurAuTelephone: 2600 },
   /* Le compte rendu : la liste des mois par état et le document à côté ; au
      téléphone, la liste seule. L'adresse d'un mois ouvre son document. */
   { hash: '#/activite', nom: 'activite-compte-rendu', handoff: 'outils-cra', ouvrir: ['Compte rendu'] },

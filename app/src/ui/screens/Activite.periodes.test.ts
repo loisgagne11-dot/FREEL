@@ -28,6 +28,7 @@ describe('les bornes d’une période', () => {
   it('suivent la mission qu’on prolonge', () => {
     const ouvert = rendreLesBornes(chez(plage('2026-01-01', '2026-06-30')), debut, juin);
     expect(bornes(poserLesBornes(ouvert, debut, dateISO('2026-09-30')))).toEqual([['2026-01-01', '2026-09-30']]);
+    expect(bornes(poserLesBornes(ouvert, dateISO('2026-02-01'), juin))).toEqual([['2026-02-01', '2026-06-30']]);
   });
 
   it('restent celles qu’on a choisies quand elles ne sont pas celles de la mission', () => {

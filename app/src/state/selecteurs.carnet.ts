@@ -27,7 +27,7 @@ import { previsionDuMois } from '../domain/calculs/prevision';
 import { type DateISO, type Euros, type Mois, type Resolution, euros, moisDe } from '../domain/types';
 import type { ClientOperationnel, Faits, Mission } from './schema';
 import { dateDuJour } from './selecteurs';
-import { type MoisEnChiffres, lignesDeMission, moisEnChiffres } from './selecteurs.activite';
+import { lignesDeMission, moisEnChiffres } from './selecteurs.activite';
 import { rattacherFactures } from '../domain/calculs/rattachementFactures';
 import { planningsDuMois } from './selecteurs.prevision';
 
@@ -61,13 +61,6 @@ export interface LigneDuCarnet {
 
 export interface SuiteDeJours { readonly du: DateISO; readonly au: DateISO }
 
-export interface OccupationDuMois {
-  readonly mois: Mois;
-  readonly chiffres: MoisEnChiffres;
-  /** L'occupation des douze derniers mois, celui-ci compris ; `null` quand un mois n'a aucun jour ouvrable. */
-  readonly tendance: readonly (number | null)[];
-}
-
 export interface EtatDuCarnet {
   readonly aujourdhui: DateISO;
   readonly lignes: readonly LigneDuCarnet[];
@@ -77,7 +70,6 @@ export interface EtatDuCarnet {
   readonly mois: readonly Mois[];
   /** Les jours signés de chacun : `null` (« — ») au-delà de tout contrat. */
   readonly joursSignes: readonly (number | null)[];
-  readonly occupation: OccupationDuMois;
   /** Le dernier jour posé d'une mission signée, aujourd'hui ou plus tard ; `null` quand plus rien ne l'est. */
   readonly dernierJour: DateISO | null;
   /** Ce qu'ont facturé les missions closes : une facture partagée entre deux n'y compte qu'une fois. */
@@ -266,16 +258,13 @@ export function etatDuCarnet(faits: Faits, maintenant: Date = new Date()): EtatD
 
   const mois = Array.from({ length: 12 }, (_, i) => decalerMois(courant, i));
   /* Toute mission au planning — signée, ou terminée dans le mois : ce sont
-     les jours que l'occupation du même mois compte, et la rangée se lit en
-     regard de la tuile. Un prospect n'a pas de planning (`planningsDuMois` ne
+     les jours que l'occupation du même mois compte, et les deux se lisent
+     l'une sous l'autre. Un prospect n'a pas de planning (`planningsDuMois` ne
      le lit pas) : il n'y entre jamais. */
   const signesParMois = new Map<Mois, number>();
   for (const j of jours.values()) {
     for (const [mm, n] of j.parMois) signesParMois.set(mm, (signesParMois.get(mm) ?? 0) + n);
   }
-
-  const tendance = Array.from({ length: 12 }, (_, i) =>
-    moisEnChiffres(faits, decalerMois(courant, i - 11)).occupation);
 
   const closes = new Set(faits.missions
     .filter((m) => m.statut === 'terminee' || m.statut === 'perdue').map((m) => m.id));
@@ -296,8 +285,7 @@ export function etatDuCarnet(faits: Faits, maintenant: Date = new Date()): EtatD
     }]))),
     visibilite: finDeVisibilite(faits.missions, aujourdhui),
     mois,
-    joursSignes: joursSignesDesMois(mois, signesParMois, courtJusquA(faits.missions, aujourdhui)),
-    occupation: { mois: courant, chiffres: moisEnChiffres(faits, courant), tendance }
+    joursSignes: joursSignesDesMois(mois, signesParMois, courtJusquA(faits.missions, aujourdhui))
   };
 }
 

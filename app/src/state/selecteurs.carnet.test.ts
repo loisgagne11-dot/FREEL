@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { type DateISO, dateISO, euros, mois } from '../domain/types';
 import { type Faits, type Mission, type Recette, faitsVides } from './schema';
 import { craDuMoisParMission } from './selecteurs.activite';
-import { etatDuCarnet } from './selecteurs.carnet';
+import { douzeMois, etatDuCarnet } from './selecteurs.carnet';
 
 /** Midi, heure locale : `dateDuJour` lit l'horloge du poste. */
 const LE_10_JUIN = new Date('2026-06-10T12:00:00');
@@ -130,7 +130,7 @@ describe('les jours signés par mois', () => {
     ]);
     const e = etatDuCarnet(f, LE_10_JUIN);
     expect(e.joursSignes[0]).toBe(7);
-    expect(e.joursSignes[0]).toBe(e.occupation.chiffres.joursTravailles);
+    expect(e.joursSignes[0]).toBe(douzeMois(f, mois('2026-06'), e.aujourdhui)[0]?.jours);
   });
 });
 
@@ -147,5 +147,85 @@ describe('ce qui attend sa facture', () => {
     expect(ligne(faits([m]), 'c')?.etat).toMatchObject({ type: 'fin_annoncee' });
     expect(ligne(faits([atteint]), 'c')?.etat).toEqual({ type: 'a_facturer', montant: 1000 });
     expect(ligne(faits([atteint], { recettes: [facture(400, dateISO('2026-06-08'))] }), 'c')?.aFacturer).toBe(600);
+  });
+});
+
+/**
+ * JUSQU'OÙ LE PLANNING EST REMPLI (décision 62).
+ *
+ * « Couvert, sans date de fin » était vrai du contrat et faux du travail : le
+ * rythme s'arrêtait en juin et rien ne le montrait. Le dernier jour posé, et les
+ * suites de jours d'où la barre tire son plein, le disent.
+ */
+describe('ce qui est au planning', () => {
+  const plage = (du: string, au: string, parJour: Record<string, number>, tjm: number | null = null) =>
+    ({ du: dateISO(du), au: dateISO(au), parJour, tjm: tjm === null ? null : euros(tjm) });
+  const chez = (id: string, nom: string, rythmes: Mission['entites'][number]['rythmes']): Mission['entites'][number] =>
+    ({ id, nom, couleur: '', adresse: '', contact: '', email: '', telephone: '', rythmes, ajustements: {} });
+
+  it('s’arrête au dernier jour posé, même quand la mission n’a pas de fin', () => {
+    const f = faits([mission({ id: 'a', fin: null, entites: [chez('x', '', [plage('2026-06-01', '2026-08-31', { mar: 1 })])] })]);
+    // Le 25 août est le dernier mardi de la plage.
+    expect(ligne(f, 'a')?.dernierJour).toBe('2026-08-25');
+    expect(etatDuCarnet(f, LE_10_JUIN).dernierJour).toBe('2026-08-25');
+  });
+
+  it('ne compte pas un prospect dans « planifié jusqu’au »', () => {
+    const f = faits([mission({ id: 'p', statut: 'prospect', fin: dateISO('2026-09-30') })]);
+    expect(etatDuCarnet(f, LE_10_JUIN).dernierJour).toBeNull();
+  });
+
+  /* Close avant l'heure, elle garde son rythme : rien n'y sera travaillé. */
+  it('ni une mission terminée avant sa fin', () => {
+    const f = faits([mission({ id: 't', statut: 'terminee', fin: dateISO('2026-09-30') })]);
+    expect(etatDuCarnet(f, LE_10_JUIN).dernierJour).toBeNull();
+  });
+
+  it('coupe la barre au mois sans aucun jour', () => {
+    const f = faits([mission({ id: 'a', fin: null, entites: [chez('x', '', [
+      plage('2026-06-01', '2026-06-30', { lun: 1 }), plage('2026-09-01', '2026-10-31', { lun: 1 })
+    ])] })]);
+    expect(ligne(f, 'a')?.suites.map((s) => [s.du.slice(0, 7), s.au.slice(0, 7)]))
+      .toEqual([['2026-06', '2026-06'], ['2026-09', '2026-10']]);
+  });
+
+  /* Deux clients finaux dans une mission, chacun son tarif : leurs parts font
+     le reste de la mission, au centime. */
+  it('répartit ce qui reste à produire entre les clients finaux, chacun à son tarif', () => {
+    const l = ligne(faits([mission({ id: 'a', entites: [
+      chez('x', 'Atelier Fictif', [plage('2026-06-01', '2026-06-30', { lun: 1 })]),
+      chez('y', 'Studio Fictif', [plage('2026-06-01', '2026-06-30', { ven: 1 }, 600)])
+    ] })]), 'a');
+    // Après le 10 juin : lundis 15, 22, 29 ; vendredis 12, 19, 26.
+    expect(l?.parClient.map((c) => [c.entite.nom, c.jours, c.valeur]))
+      .toEqual([['Atelier Fictif', 3, 1500], ['Studio Fictif', 3, 1800]]);
+    expect(l?.valeurDuReste).toBe(3300);
+  });
+});
+
+describe('les douze mois', () => {
+  it('disent les jours et l’occupation de chaque mois, puis rien au-delà des contrats', () => {
+    const f = faits([mission({ id: 'a', fin: dateISO('2026-07-31') }, { lun: 1, mar: 1 })]);
+    const m = douzeMois(f, mois('2026-06'), dateISO('2026-06-10'));
+    expect(m).toHaveLength(12);
+    expect(m.slice(0, 3).map((x) => x.jours)).toEqual([10, 7, null]);
+    // Dix jours sur les vingt-deux ouvrés de juin 2026.
+    expect(m[0]?.occupation).toBeCloseTo(10 / 22);
+    expect(m[2]?.occupation).toBeNull();
+  });
+});
+
+describe('ce qu’ont facturé les missions closes', () => {
+  /* Deux missions closes du même client en même temps : la facture relève des
+     deux, et l'additionner par ligne la compterait deux fois. */
+  it('compte une fois une facture partagée entre deux missions', () => {
+    const close = (id: string) => mission({ id, clientNom: 'Client commun', statut: 'terminee', debut: dateISO('2026-03-01'), fin: dateISO('2026-03-31') });
+    const r: Recette = {
+      id: 'r1', clientNom: 'Client commun', libelle: 'Prestation', montant: euros(2400), emiseLe: dateISO('2026-03-31'),
+      encaisseeLe: null, modeReglement: null, numero: 'F-1'
+    };
+    const e = etatDuCarnet(faits([close('a'), close('b')], { recettes: [r] }), LE_10_JUIN);
+    expect(e.lignes.map((l) => l.facture)).toEqual([2400, 2400]);
+    expect(e.factureDesCloses).toBe(2400);
   });
 });
