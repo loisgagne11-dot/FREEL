@@ -2246,6 +2246,15 @@ Relevé sur le jeu d'essai au 15/12.
 | Plafond micro, dossier de la banque | « dépassé » sur le projeté | « dépassement prévu », « dépassé » sur l'encaissé | `RegimeBanque.dejaDepasse` |
 | Fin du carnet, Synthèse | Le dernier des douze mois du graphe | Le mois du dernier jour posé | `EtatDuCarnet.dernierJour` |
 
+## 23/12 — Lot 116, repérer une erreur d'impôt
+
+| Nombre | Où | Source |
+|---|---|---|
+| Ce que coûterait la case 5HY | Obligations › Revenus | `erreurCase5HY` : bénéfice après abattement × taux des prélèvements sociaux |
+| Impôt sur le revenu calculé par FREEL | Obligations › Revenus, à côté de l'avis | `comparaisonAvis` : l'impôt du foyer entier, comme l'avis, pas la part de l'activité |
+| Prélèvements sociaux attendus : 0 € | même tableau | l'activité les paie à l'URSSAF |
+| Écart d'un prélèvement d'impôt avec le prévu | question du relevé | `prelevementAnormal` |
+
 ## 23/12 — Lot 115, CFE estimée et jours effectifs
 
 Relevé sur le jeu d'essai au 15/12.

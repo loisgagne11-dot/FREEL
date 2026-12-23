@@ -210,8 +210,12 @@ export type { PieceAFournir };
  * la commune du siège (`communeCfe`). Une version antérieure l'effacerait au
  * premier renvoi, et la CFE estimée sortirait des provisions de l'autre
  * appareil. Elle doit refuser le dossier. Aucune migration : facultatif.
+ *
+ * 49 (lot 116) : les deux montants recopiés de l'avis d'impôt (`avisImpot`).
+ * Une version antérieure les effacerait au premier renvoi, et l'erreur trouvée
+ * ne se verrait plus. Elle doit refuser le dossier. Aucune migration : facultatif.
  */
-export const VERSION_SCHEMA = 48 as const;
+export const VERSION_SCHEMA = 49 as const;
 /** Cinq semaines de cinq jours ouvrés : ce que le propriétaire prend (6/12). */
 export const JOURS_DE_REPOS_PAR_DEFAUT = 25;
 export const CLE_STOCKAGE = 'freel.faits.v1' as const;
@@ -1097,6 +1101,15 @@ export interface Faits {
    * déménage ne garde pas le taux de l'ancienne commune.
    */
   readonly communeCfe?: CommuneDuSiege;
+  /** Ce que disent les avis d'impôt reçus (schéma 49), un par année de revenus : des montants recopiés, rien de calculé. */
+  readonly avisImpot?: readonly AvisImpot[];
+}
+
+export interface AvisImpot {
+  /** L'année des revenus, pas celle de l'avis. */
+  readonly annee: number;
+  readonly impot: Euros;
+  readonly prelevementsSociaux: Euros;
 }
 
 export interface CommuneDuSiege {

@@ -1,0 +1,55 @@
+/* L'avis d'impôt comparé, et les cases de la déclaration (lot 116). */
+
+.avis { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.formulaire { display: flex; flex-direction: column; gap: 10px; }
+.titre { margin: 0; padding-bottom: 8px; border-bottom: 1.5px solid var(--text); font-size: 14px; font-weight: 700; }
+.cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.tableau { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+.tableau thead th { padding: 0 0 6px 10px; font-size: 13px; font-weight: 600; color: var(--muted); text-align: right; }
+.tableau tbody th { padding: 8px 0; font-weight: 600; line-height: 1.3; text-align: left; }
+.tableau td { padding: 8px 0 8px 10px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tableau tbody tr + tr > * { border-top: 1px solid var(--line); }
+
+.saisie {
+  box-sizing: border-box;
+  width: 100px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  background: var(--card-a);
+  color: var(--text);
+  font: 600 15px/1 inherit;
+  font-family: inherit;
+  text-align: right;
+}
+.saisie:focus-visible { outline: 2px solid var(--green); outline-offset: 1px; }
+
+.verdict { display: flex; flex-direction: column; gap: 12px; }
+.bien { margin: 0; font-size: 14.5px; font-weight: 600; color: var(--green); }
+.enTrop { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: 14px; background: var(--red-soft); font-size: 14.5px; line-height: 1.45; }
+.enTrop p { margin: 0; }
+.enTrop .fort { font-size: 16px; font-weight: 700; }
+
+.etapes { margin: 0; padding: 0 0 0 20px; font-size: 14.5px; }
+.etapes li { padding: 8px 0; }
+.etapes li::marker { font-weight: 600; }
+.etapes b { font-weight: 600; }
+.etapes small { display: block; margin-top: 2px; font-size: 13px; color: var(--muted); line-height: 1.4; }
+
+.texte summary { display: flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 600; color: var(--green); cursor: pointer; }
+.texte > p { margin: 0; font-size: 14px; line-height: 1.5; white-space: pre-line; }
+
+.lesCases { display: flex; flex-direction: column; gap: 14px; }
+
+/* Les cases : un trait plein pour celle qu'on remplit, un pointillé pour celle qu'on laisse vide. */
+.cases { list-style: none; margin: 0; padding: 0; }
+.cases li { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; padding: 11px 0; }
+.cases li + li { border-top: 1px solid var(--line); }
+.cases code { padding: 4px 0; border: 1.5px solid transparent; border-radius: 8px; background: var(--tint-2); font: 600 13px var(--mono); text-align: center; }
+.cases .vide { border: 1.5px dashed var(--muted-2); background: none; }
+.cases b { font-size: 14.5px; font-weight: 600; line-height: 1.3; }
+.cases small { grid-column: 2 / -1; font-size: 13px; color: var(--muted); line-height: 1.4; }
+.cases .cout { color: var(--red); font-weight: 600; }
+.montant { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }

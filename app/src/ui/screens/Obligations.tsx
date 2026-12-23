@@ -6,6 +6,7 @@ import type { Obligation } from '../../domain/calculs/obligations';
 import type { Echeance } from '../../domain/calculs/provisions';
 import { useFaits } from '../../state/store';
 import { dateDuJour } from '../../state/selecteurs';
+import { avisAComparer } from '../../state/selecteurs.avisImpot';
 import { obligationsEntre, paiementsSansPeriode } from '../../state/selecteurs.obligations';
 import { type PeriodeTva, periodeTvaParDefaut } from '../../domain/calculs/casesDeDeclaration';
 import { aTraiter, compteursParEcran } from '../../state/selecteurs.aTraiter';
@@ -179,6 +180,7 @@ export function Obligations({ annee, onAnnee }: ProprietesObligations = {}) {
   const nombre = compteursParEcran(sujets).obligations ?? 0;
   const aPreciser = useMemo(() => paiementsSansPeriode(faits), [faits]);
   const livre = sujets.find((x) => x.id === 'livre-recettes-incomplet');
+  const avis = useMemo(() => avisAComparer(faits, aujourdhui), [faits, aujourdhui]);
   const annees = anneesDuSegment(toutes, aujourdhui, anneeVue);
   const liste = useMemo(() => listeAFaire(toutes, aujourdhui), [toutes, aujourdhui]);
   const [choisie, setChoisie] = useState<string | null>(null);
@@ -293,10 +295,18 @@ export function Obligations({ annee, onAnnee }: ProprietesObligations = {}) {
                 )}
               </ul>
             )}
-            {liste.aSuivre.length > 0 && (
+            {(liste.aSuivre.length > 0 || avis !== null) && (
               <>
                 <p className={ob.sousTitre}>À suivre</p>
-                <ul className={ob.liste} aria-label="À suivre">{liste.aSuivre.map(ligne)}</ul>
+                <ul className={ob.liste} aria-label="À suivre">
+                  {liste.aSuivre.map(ligne)}
+                  {avis !== null && (
+                    <li>
+                      <Ligne nom={`Ton avis d’impôt ${avis}`} mots={attente('À comparer', 'deux montants à recopier')}
+                        onOuvrir={() => setDemandee(`revenus-${avis + 1}`)} />
+                    </li>
+                  )}
+                </ul>
               </>
             )}
             {liste.ensuite !== null && (

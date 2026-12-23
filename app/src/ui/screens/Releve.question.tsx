@@ -7,6 +7,7 @@ import { classerEnAssurance, rangerDansRecurrente } from '../../state/ecritures.
 import { encaisserEtRelier, reglerEcheance, regrouper } from '../../state/ecritures.regroupements';
 import { fournisseurDepuisLibelle } from '../../state/selecteurs.achats.suivi';
 import type { LigneATrancher } from '../../state/selecteurs.classement';
+import { prelevementAnormal } from '../../state/selecteurs.avisImpot';
 import { type EcheanceAttendue, echeancesAttendues } from '../../state/selecteurs.attendus';
 import { type PropositionGroupee, dettesDuLibelle } from '../../state/selecteurs.regroupements';
 import { periodesARegler } from '../../state/selecteurs.obligations';
@@ -26,7 +27,7 @@ import { TOUS_LES } from '../rythmes';
 import { ConfirmationSurPlace } from '../components/ConfirmationSurPlace';
 import { Montant } from '../components/Montant';
 import { composantALaDemande } from '../composantALaDemande';
-import { auCentime, dateCourte, eurExact } from '../format';
+import { eur, auCentime, dateCourte, eurExact } from '../format';
 import { nomDuCandidat, questionDe, somme } from '../questionsDuReleve';
 import { useTelephone } from '../useTelephone';
 import styles from './Releve.module.css';
@@ -188,7 +189,14 @@ export function LigneQuiAttend({ ligne, groupe = null, echeance, compte, onRepon
   } else if (autreMontant !== null) {
     details = [autreMontant.estimee ? autreMontant.montantConnu ? 'FREEL l’avait estimée' : 'ton avis donne le montant exact' : 'le montant prélevé fera foi'];
     ecritAilleurs = true;
-    oui = principal('Oui, marquer payée', () => tenter(reglerEcheance(m.id, autreMontant.id)));
+    const payer = (): void => tenter(reglerEcheance(m.id, autreMontant.id));
+    /* Quatre fois l'impôt prévu : « marquer payée » laissait passer un avis faux
+       jusqu'au dernier prélèvement (décision 68). */
+    const anormal = autreMontant.dette === 'impot' && autreMontant.montantConnu && prelevementAnormal(-m.montant, autreMontant.montant);
+    if (anormal) {
+      details = [<Montant key="i">{`${eur(-m.montant - autreMontant.montant)} de plus que prévu : ton avis est peut-être faux`}</Montant>];
+      oui = <><a className={styles.oui} href={`#/obligations/revenus-${autreMontant.exercice + 1}`}>Comparer avec ton avis</a>{second('C’est normal, marquer payée', payer)}</>;
+    } else oui = principal('Oui, marquer payée', payer);
   } else if (recurrente !== null) {
     const { recurrente: r, occurrenceLe } = recurrente;
     const meme = r.variable || Math.abs(r.montantTtc + m.montant) < 0.005;
