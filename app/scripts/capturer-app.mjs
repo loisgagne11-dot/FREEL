@@ -447,7 +447,7 @@ const VUES = [
     compte: { relie: true, connecte: true, aJour: true, base: true, projet: 'conflit' },
     avantDOuvrir: 'h3:has-text("À choisir")', ouvrir: ['Garder ce que j’ai ici'],
     attendre: 'text=Télécharger la version que tu écartes' },
-  /* Les écarts de paiement (lot 122) : la planche `ecarts-de-paiement.html`. Le
+  /* Les écarts de paiement (lot 123) : la planche `ecarts-de-paiement.html`. Le
      cas de la planche, puis un compte qui les réunit tous. */
   { hash: '#/pilote', nom: 'pilote-erreurs-probables', scene: 'ecarts', recharger: true, attendre: 'h3:has-text("Erreurs probables")' },
   { hash: '#/activite/ecarts-urssaf-2026', nom: 'ecarts-urssaf', scene: 'ecarts', recharger: true, attendre: 'main svg[role="img"]' },

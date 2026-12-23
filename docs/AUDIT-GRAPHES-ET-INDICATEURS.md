@@ -2304,7 +2304,7 @@ Aucun nombre ajouté, retiré ni recalculé.
 | Encaissé par rapport à l'an passé | Pilote, Analyse | Ne s'affiche plus quand rien n'est connu de l'an passé : l'écart valait tout l'encaissé |
 | Cotisations payées, en retard | Analyse | Une période déclarée avant FREEL compte payée |
 
-## 23/12 — Lot 122, prévu et payé
+## 23/12 — Lot 123, prévu et payé
 
 | Nombre | Où | Ce qu'il compte |
 |---|---|---|

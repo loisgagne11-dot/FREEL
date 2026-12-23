@@ -228,7 +228,7 @@ export type { PieceAFournir };
  * doit refuser le dossier. Aucune migration : deux champs facultatifs, absents
  * d'un dossier commencé sans le démarrage.
  *
- * 52 (lot 122) : les écarts de paiement dits normaux (`ecartsNormaux`). Une
+ * 52 (lot 123) : les écarts de paiement dits normaux (`ecartsNormaux`). Une
  * version antérieure les effacerait au premier renvoi, et l'alerte éteinte
  * sonnerait de nouveau. Elle doit refuser le dossier. Aucune migration : facultatif.
  */

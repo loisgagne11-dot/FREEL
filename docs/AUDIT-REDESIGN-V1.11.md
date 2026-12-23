@@ -2606,7 +2606,7 @@ Planche `direction/avis-d-impot.html`, validée le 23/12. Obligations › Revenu
 | Régime | Des réponses déjà choisies | Rien de choisi d'avance pour qui commence : une réponse par défaut fixerait des montants |
 | Pilote | « Remplir » en face de chaque question ; « S'affiche dès que… » à la place d'un zéro | Conforme ; « Ton année » attend avec le compte |
 
-## 23/12 — Lot 122, prévu et payé
+## 23/12 — Lot 123, prévu et payé
 
 | Écran | Planche `ecarts-de-paiement.html` | Livré |
 |---|---|---|

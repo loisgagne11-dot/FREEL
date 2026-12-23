@@ -48,7 +48,7 @@ const OngletAnalyse = composantALaDemande(() => import('./Activite.analyse')
 const OngletComptesRendus = composantALaDemande(() => import('./Activite.compteRendu')
   .then((m) => m.OngletComptesRendus), true);
 
-/** « Prévu et payé », les courbes de l'URSSAF et de l'impôt (décision 73) : une page, pas un cinquième onglet. */
+/** « Prévu et payé », les courbes de l'URSSAF et de l'impôt (décision 74) : une page, pas un cinquième onglet. */
 const PageEcarts = composantALaDemande(() => import('./Activite.ecarts').then((m) => m.PageEcarts));
 const viseLesEcarts = (sousRoute: string): boolean => /^ecarts(?:-|$)/u.test(sousRoute);
 

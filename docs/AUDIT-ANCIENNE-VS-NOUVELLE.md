@@ -1572,7 +1572,7 @@ Fonctions nouvelles, absentes de l'ancienne version : comparer un avis d'impôt,
 | Reprendre une année commencée : totaux par mois, solde, périodes déclarées | 🟢 nouveau | Étape 4 |
 | Commencer sans compte, restaurer, voir la démonstration | 🟢 conservés | Accueil |
 
-## 23/12 — Lot 122, prévu et payé
+## 23/12 — Lot 123, prévu et payé
 
 | Fonction | État | Où |
 |---|---|---|

@@ -1,6 +1,6 @@
 # Liste de sortie — ce qui reste avant de dire « l'application est finie »
 
-**Date : 15 novembre 2026.** Schéma des faits : v22 en ligne, v23 livré par le lot 35 (PR #338) ; v26 par le lot 34-bis (21/11) ; v27 par le lot 48 (21/11) ; v28 par le lot 49 (21/11) ; v29 par les factures émises dans un autre logiciel (27/11) ; … ; v37 par le lot 71 (14/12 : trace des corrections d'une facture, zone des jours fériés) ; v38 par le lot 73 (19/12 : jour de l'émission électronique) ; … ; v42 par le lot 102 (22/12 : billet de transport et péage distingués) ; v43 par le lot 95 (22/12 : missions d'une facture) ; v45 par le lot 107 (23/12 : TVA dite non due) ; … ; v47 par les lots 111 et 112 (23/12 : regroupements du relevé, dépenses qui reviennent, TVA supposée d'un achat sans facture) ; … ; v50 par le lot 119 (23/12 : foyer par année) ; v51 par le lot 121 (23/12 : démarrage guidé, totaux repris) ; v52 par le lot 122 (23/12 : écarts de paiement dits normaux).
+**Date : 15 novembre 2026.** Schéma des faits : v22 en ligne, v23 livré par le lot 35 (PR #338) ; v26 par le lot 34-bis (21/11) ; v27 par le lot 48 (21/11) ; v28 par le lot 49 (21/11) ; v29 par les factures émises dans un autre logiciel (27/11) ; … ; v37 par le lot 71 (14/12 : trace des corrections d'une facture, zone des jours fériés) ; v38 par le lot 73 (19/12 : jour de l'émission électronique) ; … ; v42 par le lot 102 (22/12 : billet de transport et péage distingués) ; v43 par le lot 95 (22/12 : missions d'une facture) ; v45 par le lot 107 (23/12 : TVA dite non due) ; … ; v47 par les lots 111 et 112 (23/12 : regroupements du relevé, dépenses qui reviennent, TVA supposée d'un achat sans facture) ; … ; v50 par le lot 119 (23/12 : foyer par année) ; v51 par le lot 121 (23/12 : démarrage guidé, totaux repris) ; v52 par le lot 123 (23/12 : écarts de paiement dits normaux).
 
 Cette liste est **la seule** : elle remplace `AVANCEMENT.md` comme état
 d'avancement et les quatre plans (archivés dans `docs/archives/`). Elle existe
@@ -83,9 +83,9 @@ Légende : ✅ fait · ◐ partiel · ⬜ pas fait.
 | 67 | La CFE se provisionne d'après le simulateur, et le carnet compte les jours effectifs | ✅ demandé le 23/12 : « oui nous n'avons pas un simulateur pour rien. il faut comme pour l'impot l'exploiter pour provisionner et jalonner […] puis le valider avec un rapprochement bancaire », et « ce qui m'interesse c'est en prenant en compte la soustraction des congés et jours feriés donc les jour de travail effectif » | Lot 115. |
 | 71 | Se connecter par courriel et mot de passe, sans adresse ni clé | ✅ planche `connexion.html` validée le 23/12, « oui ». Sa gêne : « a chaque fois sur mon pc je suis deconnecté et je dois retrouver les deux clés sur supabase, cest pas du tout pratique ». Un seul projet Supabase pour tous, celui d'aujourd'hui : « pourquoi yaurait besoin d'un autre supabase si on dit que l'actuel c'est celui de freel ? ». Tranche la décision 21 vers des comptes hébergés ; **les lots 63 à 65 restent à faire avant d'ouvrir à des clients** | Lot 120 |
 | 72 | Un démarrage guidé pour qui ouvre son compte | ✅ demandé le 23/12 : « faut guider je pense sur les premiers éléments a renseigner genre sa missin, les informations de sa société et tout ». Planche `demarrage.html` validée le même jour, « Oui, code-le ». Pour la bêta : « on fait comme si on commercialisait mais on leur donne acces a tout » | Lot 121 |
-| 73 | Une alerte quand un paiement URSSAF ou d'impôt ne colle pas, et les deux courbes qui montrent où | ✅ demandé le 23/12 : « j'aimerais avoir l'alerte dans pilote et que ça mene sur des courbe cumulé qui me montre le prevu qui aurait du etre payé par rapport à mes factures vs la courbe de ce que j'ai vraiment payé et avec les indications de où ça ne colle pas ». Première planche commentée, « alerte pas assez speficique et explicite » ; la deuxième, `ecarts-de-paiement.html`, validée le même jour, « ok ». Lu comme : le prévu suit les **encaissements** HT, posés à la date limite, parce que l'URSSAF se paie sur l'encaissé et que le décalage normal d'un mois se lirait comme un écart | Lot 122 |
 | 69 | Des termes comptables à la place d'« à toi » | ✅ demandé le 23/12 : « bénéfice après impôt du mois / de la facture reçue », planche `termes-comptables.html` validée le même jour, « ok ». Le bénéfice de la facture prend la tête du Pilote, « reste à te verser » passe dessous (lot 118) |
 | 70 | Le foyer par année, le PER, les doublons, les intérêts | ✅ demandé le 23/12, planche `per-foyer-doublons.html` validée le même jour (« ok »). Écarts avec la planche : le PER vit dans Réglages, le Pilote y mène ; en janvier le calcul ne s'arrête pas, il reprend l'année d'avant et le dit | Lot 119 |
+| 74 | Une alerte quand un paiement URSSAF ou d'impôt ne colle pas, et les deux courbes qui montrent où | ✅ demandé le 23/12 : « j'aimerais avoir l'alerte dans pilote et que ça mene sur des courbe cumulé qui me montre le prevu qui aurait du etre payé par rapport à mes factures vs la courbe de ce que j'ai vraiment payé et avec les indications de où ça ne colle pas ». Première planche commentée, « alerte pas assez speficique et explicite » ; la deuxième, `ecarts-de-paiement.html`, validée le même jour, « ok ». Lu comme : le prévu suit les **encaissements** HT, posés à la date limite, parce que l'URSSAF se paie sur l'encaissé et que le décalage normal d'un mois se lirait comme un écart | Lot 123 |
 | 68 | FREEL aide à repérer une erreur d'impôt : cases à laisser vides, avis comparé, prélèvement anormal | ✅ demandé le 23/12 : « c'est aussi un atout que l'appli peut avoir, si j'ai fait l'erreur dautres peuvent aussi la faire », planche `avis-d-impot.html` validée le même jour : « je valide le model » | Lot 116. |
 | 64 | Le relevé rangé par rubrique, comparé au prévu du mois | ✅ planche `releve-par-rubrique.html` validée le 23/12. Sa demande, au test du lot 111 : « ça reste compliqué à mettre a jour. c'est possible d'essayer de repartir automatiquement entre categories genre "autre dépense réccurente" […], URSSAF, Impot, TVA, CFE, Rémunération (que dans ce cas de figure, on a le "dont impot") ensuite faut voir si on peut faire un rapprochement par rapport aux previsions de sorties et de rentrée par mois. […] et répondre juste sur les trucs ou ya un doute surtout pour les impots ». Sa réponse à la planche : « beaucoup plus lisible et plus simple pour faire les rapprochement. presque ça pourrait lors d'un import indiquer qu'une facture a été payée et proposer de changer le statut en 1 clic dans le pilote. code et je teste ». Lu comme : FREEL range tout, un seul « Enregistrer » écrit, parce qu'encaisser une facture entre au livre des recettes ; le Pilote propose la facture trouvée payée, et ce clic n'écrit qu'elle | Lot 112. |
 | 63 | Le rapprochement du relevé, à plusieurs, et les dépenses qui reviennent | ✅ planche `rapprochement.html` validée le 23/12. Sa demande : « t'as une liste de dépenses anticipée […] il faut que je puisse en définir. comme ma rc pro et qu'il comprenne que ces depenses sont une depenses reccurentes […] le rapprochement peut se faire partiellement si le montant colle. par exemple j'ai deux virement vers mon compte pro pour 3 prelevements ». Sa réponse, mot pour mot : « faut pouvoir ajouter la facture a posteriori comme justificatif et faut aussi pouvoir le rajouté independament du relevé et que le rapprochement se fasse lorsque j'ajouterai un relevé à jour. partons sur ta proposition et je teste et je te fais un retour ». Lu comme : la planche telle quelle ; un achat noté avant le relevé se range seul à l'import (montant et date), ce que la décision 41 laissait à confirmer ; une combinaison de lignes se propose et ne se classe jamais seule | Lot 111 |
@@ -395,21 +395,6 @@ composant quand on y répond : un test la reprend par son libellé.
 | **Aucune fonction perdue** : chaque nombre de l'ancienne page et de la version banque comparé avant de coder (`AUDIT-ANCIENNE-VS-NOUVELLE.md`) | ✅ |
 | **Le projet et le foyer s'enregistrent** (`projetImmobilier`, schéma 44), demandé le 22/12 : « synthese : enregistrer ». Seul ce qui a été changé est écrit : un taux de départ jamais touché suit le barème | ✅ testé, rouverture et fichier fabriqué compris |
 
-### Lot 122 — Prévu et payé, où ça ne colle pas (décision 73, schéma 52)
-
-L'écart entre le dû et le payé se lisait déjà dans l'Analyse, en un total par charge : il ne disait ni quel mois, ni quoi faire, et le Pilote n'en disait rien.
-
-| Ligne | État |
-|---|---|
-| **« Erreurs probables » en tête d'« À faire »** : l'organisme, le mois, le montant, ce qui était dû et ce qui est parti. « Voir » ouvre les courbes | ✅ testé, captures 1440 et 390 |
-| **`#/activite/ecarts`, un onglet par charge et par année** : le prévu et le payé cumulés, en escalier, et les endroits numérotés où ils se séparent. Le même numéro au tableau, mois par mois. On y vient aussi de l'Analyse | ✅ testé, relu dans deux thèmes |
-| **Un prélèvement URSSAF présent au seul relevé compte** : un double débit n'est jamais une échéance notée, il passait inaperçu. Un même paiement noté et vu au relevé ne compte qu'une fois | ✅ testé, muté |
-| **Ce qui n'alerte pas** : un retard déjà payé (il se lit sur la courbe), un mois pas payé (« En retard » le dit déjà), un écart égal à la CFP ou à une majoration | ✅ testé, muté |
-| **Le geste** : le message de remboursement prêt à copier, la réclamation d'impôt, la déclaration à corriger | ✅ testé |
-| **« C'est normal »** éteint l'alerte à ce montant (`ecartsNormaux`) ; si l'écart change, elle revient | ✅ testé, muté |
-
-Limites : sans avis d'impôt recopié, FREEL ne voit qu'un prélèvement très au-dessus de son calcul, pas laquelle des lignes est fausse. Un paiement URSSAF au seul relevé est attribué à un mois par son montant, puis par sa date ; faute de mieux, il se dit « sans mois ».
-
 ### Lot 121 — Le démarrage guidé (décision 72, schéma 51)
 
 Un compte tout neuf ouvrait un Pilote vide : rien ne disait par où commencer, et les zéros se lisaient comme des réponses.
@@ -426,6 +411,21 @@ Un compte tout neuf ouvrait un Pilote vide : rien ne disait par où commencer, e
 | Un dossier déjà tenu ne voit rien de tout cela (`aRenseigner` absent) | ✅ testé, muté |
 
 Limites : l'annuaire ne dit pas le régime, il se demande. Les retraites hors Sécurité sociale des indépendants (Cipav) ne sont pas demandées. Les totaux par mois n'ont ni client ni facture : le registre d'avant reste là où il est.
+
+### Lot 123 — Prévu et payé, où ça ne colle pas (décision 74, schéma 52)
+
+L'écart entre le dû et le payé se lisait déjà dans l'Analyse, en un total par charge : il ne disait ni quel mois, ni quoi faire, et le Pilote n'en disait rien.
+
+| Ligne | État |
+|---|---|
+| **« Erreurs probables » en tête d'« À faire »** : l'organisme, le mois, le montant, ce qui était dû et ce qui est parti. « Voir » ouvre les courbes | ✅ testé, captures 1440 et 390 |
+| **`#/activite/ecarts`, un onglet par charge et par année** : le prévu et le payé cumulés, en escalier, et les endroits numérotés où ils se séparent. Le même numéro au tableau, mois par mois. On y vient aussi de l'Analyse | ✅ testé, relu dans deux thèmes |
+| **Un prélèvement URSSAF présent au seul relevé compte** : un double débit n'est jamais une échéance notée, il passait inaperçu. Un même paiement noté et vu au relevé ne compte qu'une fois | ✅ testé, muté |
+| **Ce qui n'alerte pas** : un retard déjà payé (il se lit sur la courbe), un mois pas payé (« En retard » le dit déjà), un écart égal à la CFP ou à une majoration | ✅ testé, muté |
+| **Le geste** : le message de remboursement prêt à copier, la réclamation d'impôt, la déclaration à corriger | ✅ testé |
+| **« C'est normal »** éteint l'alerte à ce montant (`ecartsNormaux`) ; si l'écart change, elle revient | ✅ testé, muté |
+
+Limites : sans avis d'impôt recopié, FREEL ne voit qu'un prélèvement très au-dessus de son calcul, pas laquelle des lignes est fausse. Un paiement URSSAF au seul relevé est attribué à un mois par son montant, puis par sa date ; faute de mieux, il se dit « sans mois ».
 
 ### Lot 120 — Se connecter sans adresse ni clé (décision 71)
 
