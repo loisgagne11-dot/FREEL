@@ -8,7 +8,7 @@ import {
   type PeriodeUrssaf, idAppelDeDeclaration, moisDeLaPeriode, periodeDuMois
 } from '../../domain/calculs/declarations';
 import { useFaits } from '../../state/store';
-import { recettesEncaissees, sousAcreLe } from '../../state/selecteurs';
+import { recettesEncaissees, sousAcreLe, tvaDueNonPortee, tvaEnDedansDe } from '../../state/selecteurs';
 import { PiecesSansTva } from '../components/PiecesSansTva';
 import { baseDesAcomptes, ventilationDeclaration } from '../../state/selecteurs.obligations';
 import { cfeAuDouzieme, cfeDueSansReference } from '../../state/selecteurs.cfe';
@@ -430,9 +430,21 @@ function DossierUrssaf({ obligation: o, aujourdhui, onSaisir }: ProprietesDossie
     return recettesEncaissees(faits).filter((r) => dans.has(r.encaisseeLe.slice(0, 7)));
   }, [faits, mois]);
   const factures = useMemo(() => {
-    const ids = new Set(comptees.map((r) => r.id));
-    return faits.recettes.filter((r) => ids.has(r.id)).sort((a, b) => b.montant - a.montant);
+    // Le hors-taxes COMPTÉ, pas celui du document : avec une TVA à ta charge,
+    // la liste ne faisait plus la somme du montant à déclarer.
+    const ht = new Map(comptees.map((r) => [r.id, r.montant]));
+    return faits.recettes.flatMap((r) => {
+      const compte = ht.get(r.id);
+      return compte === undefined ? [] : [{ ...r, compte }];
+    }).sort((a, b) => b.compte - a.compte);
   }, [faits, comptees]);
+  // Une TVA due mais pas encore fixée est encore dans le chiffre d'affaires :
+  // déclaré tel quel, l'URSSAF prend des cotisations sur de la TVA.
+  const sansTva = useMemo(() => {
+    const due = tvaDueNonPortee(faits);
+    return factures.filter(due);
+  }, [faits, factures]);
+  const tvaDedans = sansTva.reduce((t, r) => t + tvaEnDedansDe(r), 0);
   const signaler = useToast();
   const acre = mois.some(sousAcreLe(faits));
   const declaree = o.declaration?.etat === 'fait';
@@ -473,7 +485,7 @@ function DossierUrssaf({ obligation: o, aujourdhui, onSaisir }: ProprietesDossie
         <p className={g.aide}>
           {assiette === 0
             ? <>Rien d’encaissé {mois.length > 1 ? 'ce trimestre' : 'ce mois'} pour l’instant.</>
-            : <>Sur <Montant>{eur(assiette)}</Montant> encaissés à ce jour. Le montant montera à chaque encaissement jusqu’à la fin {mois.length > 1 ? 'du trimestre' : 'du mois'}.</>}
+            : <>Sur <Montant>{eur(assiette)}</Montant> HT encaissés à ce jour. Le montant montera à chaque encaissement jusqu’à la fin {mois.length > 1 ? 'du trimestre' : 'du mois'}.</>}
         </p>
         {parMois.length > 1 && (
           <div className={styles.chiffres}>
@@ -495,7 +507,7 @@ function DossierUrssaf({ obligation: o, aujourdhui, onSaisir }: ProprietesDossie
       {tolerance !== undefined && <p className={g.aide}>{tolerance}.</p>}
       <ol className={styles.etapes}>
         <li>
-          <p className={g.aide}>Sur le site de l’Urssaf, déclare tes recettes {quand}</p>
+          <p className={g.aide}>Sur le site de l’Urssaf, déclare tes recettes {quand}, hors taxes</p>
           <div className={styles.aRecopier}>
             <span className={styles.valeur}><Montant>{eur(assiette)}</Montant></span>
             <span className={g.actions}>
@@ -504,6 +516,12 @@ function DossierUrssaf({ obligation: o, aujourdhui, onSaisir }: ProprietesDossie
                 aria-label="Ouvrir le site de l’Urssaf, dans un nouvel onglet">Ouvrir ↗</a>
             </span>
           </div>
+          {tvaDedans > 0 && (
+            <p className={g.aide}>
+              Dont <Montant>{eur(tvaDedans)}</Montant> de TVA que tu dois sur {sansTva.length > 1 ? `${sansTva.length} factures payées` : 'une facture payée'} sans TVA.
+              Fixe-la d’abord&nbsp;: ce montant baissera d’autant. <a href="#/factures">Ouvrir Factures</a>
+            </p>
+          )}
           {factures.length === 0
             ? <p className={g.aide}>Rien encaissé&nbsp;: la déclaration à zéro est obligatoire.</p>
             : (
@@ -513,7 +531,7 @@ function DossierUrssaf({ obligation: o, aujourdhui, onSaisir }: ProprietesDossie
                   {factures.map((r) => (
                     <li key={r.id}>
                       <span>{r.clientNom || r.libelle}<small>{r.numero ?? r.libelle} · {jourMoisCourt(r.encaisseeLe ?? '')}</small></span>
-                      <span className={styles.montant}><Montant>{eur(r.montant)}</Montant></span>
+                      <span className={styles.montant}><Montant>{eur(r.compte)}</Montant></span>
                     </li>
                   ))}
                 </ul>

@@ -6,6 +6,7 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { type DateISO, type Mois, euros } from '../../domain/types';
 import { completerFaits } from '../../state/schema.migrations';
+import { tvaDueNonPortee } from '../../state/selecteurs';
 import { useFaits } from '../../state/store';
 import { chargerJeu } from '../../test/jeu-d-essai';
 import { OngletReste } from './Activite.analyse.reste';
@@ -79,4 +80,21 @@ it('garde le payé de l’année et ce qui cloche sur un trimestre, sans le prê
   const t = texte(await afficher('trimestre', '2026-07'));
   expect(t).toMatch(/Sur l’année 2026, impôts, cotisations et TVA : 11 400 € payés sur 32 428 €, reste 20 945 €, 83 € payés en moins que le calcul.*3 points à vérifier/u);
   expect(screen.getAllByRole('listitem').map(texte).join(' ')).not.toMatch(/payés|en retard/u);
+});
+
+/* La TVA due sur une facture payée sans elle est DANS le reçu : « en plus de ton
+   chiffre d'affaires » était faux de cette part, et rien ne le disait. */
+it('dit la TVA encore comptée dans le chiffre d’affaires, et se tait une fois fixée', async () => {
+  const t = texte(await afficher());
+  expect(t).toMatch(/2 000 € de TVA encore dans tes 72 480 €/u);
+  expect(t).not.toMatch(/En plus de ton chiffre d’affaires/u);
+  cleanup();
+  const faits = useFaits.getState().faits;
+  const due = tvaDueNonPortee(faits);
+  useFaits.setState({ faits: { ...faits, recettes: faits.recettes.map((r) => (r.encaisseeLe !== null && due(r)
+    ? { ...r, tvaEnDedans: { taux: 0.2, le: '2026-12-15' as DateISO } } : r)) } });
+  const apres = texte(await afficher());
+  expect(apres).toMatch(/Où vont tes 70 480 € HT encaissés/u);
+  expect(apres).toMatch(/En plus de ton chiffre d’affaires, encaissée pour l’État/u);
+  expect(apres).not.toMatch(/encore dans tes/u);
 });

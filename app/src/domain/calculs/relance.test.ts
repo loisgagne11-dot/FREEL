@@ -116,9 +116,15 @@ describe('rédaction', () => {
   const base = {
     numero: '2026-014',
     montant: euros(4000),
+    base: null,
     echeanceLe: dateISO('2026-06-30'),
     dette: detteDeRetard(euros(4000), dateISO('2026-06-30'), dateISO('2026-08-13'), 0.12)
   };
+
+  it('dit si le montant réclamé est TTC', () => {
+    expect(redigerRelance({ ...base, base: 'TTC', relancesFaites: 0 }).corps).toMatch(/4\s000 € TTC, échue/u);
+    expect(redigerRelance({ ...base, relancesFaites: 0 }).corps).toMatch(/4\s000 €, échue/u);
+  });
 
   it('nomme la facture, son montant et son échéance', () => {
     const r = redigerRelance({ ...base, relancesFaites: 0 });

@@ -20,6 +20,7 @@ import { NATURES_MOUVEMENT_COMPTE } from '../domain/calculs/mouvementsCompte';
 import { lirePieceEnLigne } from '../domain/calculs/lienPiece';
 import { LIBELLE_COMPTE_MAX } from '../domain/calculs/comptes';
 import { VERSION_SCHEMA, motifRefusFaits } from './schema';
+import { estTvaNonDue } from '../domain/calculs/tvaNonDue';
 
 /** Le dossier le plus profond (mission › entité › rythme › champ) en a six. */
 const PROFONDEUR_MAX = 16;
@@ -45,9 +46,9 @@ const CLES_INTERDITES: ReadonlySet<string> = new Set(['__proto__', 'constructor'
 export function motifRefusExterieur(brut: unknown): string | null {
   return motifRefusFaits(brut) ?? motifRefusChampsDuSchema25(brut) ?? motifRefusChampsDuSchema26(brut)
     ?? motifRefusChampsDuSchema27(brut) ?? motifRefusChampsDuSchema28(brut) ?? motifRefusChampsDuSchema29(brut)
-    ?? motifRefusMouvementsDuCompte(brut) ?? motifRefusChampsDuSchema31(brut) ?? motifRefusChampsDuSchema32(brut) ?? motifRefusPartImpot(brut) ?? motifRefusChampsDuSchema45(brut)
+    ?? motifRefusMouvementsDuCompte(brut) ?? motifRefusChampsDuSchema31(brut) ?? motifRefusChampsDuSchema32(brut) ?? motifRefusPartImpot(brut) ?? motifRefusChampsDuSchema46(brut)
     ?? motifRefusRegles(brut) ?? motifRefusProjet(brut)
-    ?? motifRefusLiensDuSchema33(brut) ?? motifRefusTvaEnDedans(brut) ?? motifRefusCorrections(brut) ?? motifRefusZoneFeries(brut)
+    ?? motifRefusLiensDuSchema33(brut) ?? motifRefusTvaEnDedans(brut) ?? motifRefusTvaNonDue(brut) ?? motifRefusCorrections(brut) ?? motifRefusZoneFeries(brut)
     ?? motifRefusValeurs(brut);
 }
 
@@ -133,6 +134,16 @@ function motifRefusTvaEnDedans(brut: unknown): string | null {
     }
   }
   return null;
+}
+
+/**
+ * « TVA non due » (schéma 45) : une date impossible ou une raison inconnue
+ * ferait taire l'alerte et baisser la provision sans rien à montrer.
+ */
+function motifRefusTvaNonDue(brut: unknown): string | null {
+  if (!estObjet(brut)) return null;
+  const i = elements(brut['recettes']).findIndex((r) => estObjet(r) && r['tvaNonDue'] != null && !estTvaNonDue(r['tvaNonDue']));
+  return i === -1 ? null : `La recette n° ${i + 1} porte une raison « TVA non due » illisible : rien n’a été chargé.`;
 }
 
 /**
@@ -274,14 +285,14 @@ function motifRefusChampsDuSchema31(brut: unknown): string | null {
 }
 
 /**
- * Les destinataires des comptes rendus (schéma 45). Un nom qui n'en est pas un
+ * Les destinataires des comptes rendus (schéma 46). Un nom qui n'en est pas un
  * ferait tomber l'écran au tri ; un choix d'envoi écrit « non » en toutes
- * lettres se lirait « oui ». Avant le 45, le client facturé manque : la
+ * lettres se lirait « oui ». Avant le 46, le client facturé manque : la
  * migration le retrouve.
  */
-function motifRefusChampsDuSchema45(brut: unknown): string | null {
+function motifRefusChampsDuSchema46(brut: unknown): string | null {
   if (!estObjet(brut)) return null;
-  const courant = typeof brut['version'] === 'number' && brut['version'] >= 45;
+  const courant = typeof brut['version'] === 'number' && brut['version'] >= 46;
   const nomLisible = (v: unknown): boolean => typeof v === 'string' || (!courant && v === undefined);
   for (const [cle, quoi] of [['notesCra', 'La note'], ['suiviCra', 'Le suivi'], ['envoisCra', 'Le choix d’envoi']] as const) {
     const i = elements(brut[cle]).findIndex((e) => !estObjet(e)

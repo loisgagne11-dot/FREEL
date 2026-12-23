@@ -71,7 +71,7 @@ export function CarteMois({ telephone, periode }: { readonly telephone: boolean;
               <Phrase><b>Prévu</b>&nbsp;: le rythme de tes missions, moins tes congés de l’année répartis sur douze mois, payé au délai de chaque client. ▼ marque un mois nettement en dessous.</Phrase>
               <Phrase><b>Réalisé</b>&nbsp;: ce que tu as produit dans le mois, d’après ton planning.</Phrase>
             </>}
-          >{telephone ? 'CA, en k€' : 'Chiffre d’affaires, en k€'}</Titre>
+          >{telephone ? 'CA HT, en k€' : 'Chiffre d’affaires HT, en k€'}</Titre>
           {plusieurs && <ChoixDuCumul cumule={cumule} onCumule={setCumule} libelle="Chiffre d’affaires" />}
         </div>
         <dl className={o.valeurs}>

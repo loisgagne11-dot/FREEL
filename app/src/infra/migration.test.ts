@@ -253,6 +253,25 @@ describe('conversion des données', () => {
     expect(parNumero.get('2026-002')?.encaisseeLe).toBeNull();         // « envoyée »
   });
 
+  /* L'ancienne application écrivait la TVA de chaque facture ; la reprise ne
+     gardait que le hors-taxes, et la facture devenait « TTC inconnu ». */
+  it('reprend la TVA d’une facture, lue ou déduite de son TTC, sans l’inventer', () => {
+    const stockage = avecLegacy();
+    const bundle = JSON.parse(stockage.getItem(CLE_BUNDLE_LEGACY) as string) as Record<string, unknown>;
+    ((bundle['m'] as Record<string, unknown>[])[0]!['factures'] as unknown[]).push(
+      { id: 'T1', numero: 'T-1', ht: 1000, tva: 200, ttc: 1200, status: 'payée', datePaiementReel: '2026-08-15' },
+      { id: 'T2', numero: 'T-2', ht: 1000, ttc: 1200, status: 'payée', datePaiementReel: '2026-08-16' }
+    );
+    stockage.setItem(CLE_BUNDLE_LEGACY, JSON.stringify(bundle));
+    const r = migrer(stockage);
+    if (r.statut !== 'migre') throw new Error('migration attendue');
+    const lu = new Map(r.faits.recettes.map((x) => [x.numero, [x.montant, x.tvaCollectee]]));
+    expect(lu.get('T-1')).toEqual([1000, 200]);
+    expect(lu.get('T-2')).toEqual([1000, 200]);
+    expect(lu.get('2026-001')).toEqual([4000, 0]);
+    expect(lu.get('2026-003')).toEqual([1200, null]);
+  });
+
   /**
    * Le livre des recettes ne reçoit QUE ce qui a été émis.
    *

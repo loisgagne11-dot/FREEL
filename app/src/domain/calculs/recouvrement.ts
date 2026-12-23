@@ -39,6 +39,7 @@
 import { type DateISO, type Euros, type Ratio, euros, ratio } from '../types';
 import { joursEntre } from '../dates';
 import type { FactureSuivie, RecetteSuivie } from './facturier';
+import { partsDe } from './tvaEnDedans';
 
 /** Ce qu'un délai mesuré retient de sa facture. */
 export interface DelaiMesure {
@@ -127,9 +128,9 @@ export function recouvrementDe(factures: readonly FactureSuivie[]): Recouvrement
     (f) => f.statut !== 'brouillon' && f.statut !== 'annulee' && f.statut !== 'annulation'
   );
 
-  const facture = euros(retenues.reduce((t, f) => t + f.recette.montant, 0));
+  const facture = euros(retenues.reduce((t, f) => t + partsDe(f.recette).ht, 0));
   const encaissees = retenues.filter((f) => f.statut === 'encaissee');
-  const encaisse = euros(encaissees.reduce((t, f) => t + f.recette.montant, 0));
+  const encaisse = euros(encaissees.reduce((t, f) => t + partsDe(f.recette).ht, 0));
 
   const delais: DelaiMesure[] = [];
   let nonMesurables = 0;

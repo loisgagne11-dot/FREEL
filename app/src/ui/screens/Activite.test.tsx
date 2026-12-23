@@ -99,8 +99,8 @@ describe('missions', () => {
     // qu'un nœud unique.
     const cellule = (libelle: string) => [...fiche.querySelectorAll('dt')]
       .find((t) => t.textContent?.startsWith(libelle))?.nextElementSibling?.textContent ?? '';
-    expect(cellule('Facturé')).toMatch(/6\s000/u);
-    expect(cellule('Encaissé')).toMatch(/4\s000/u);
+    expect(cellule('Facturé')).toMatch(/6\s000\s€ HT/u);
+    expect(cellule('Encaissé')).toMatch(/4\s000\s€ HT/u);
     expect(cellule('Encaissé')).toMatch(/reste\s*2\s000/u);
   });
 

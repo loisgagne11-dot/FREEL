@@ -1,6 +1,6 @@
 import { type ReactNode, useMemo, useState } from 'react';
 import { useFaits } from '../../state/store';
-import { dateDuJour } from '../../state/selecteurs';
+import { dateDuJour, tvaSupposeeDesEncaissementsSansTva } from '../../state/selecteurs';
 import {
   type Charge, type ChargesDeLAnnee, type CleCharge, type EtatDuPaiement, type PaiementDeCharge, type SuiteDeLAnnee, chargesDeLAnnee
 } from '../../state/selecteurs.analyse.charges';
@@ -46,6 +46,9 @@ export function OuVaLEncaisse({ parts, encaisse, annee, annuel, verse, volet, te
   const x = useMemo(() => (annee === null ? null : chargesDeLAnnee(faits, annee)), [faits, annee]);
   const chargeDe = (cle: string): Charge | undefined => (annuel ? x?.charges.find((l) => l.cle === cle) : undefined);
   const tva = chargeDe('tva');
+  // « En plus de ton chiffre d'affaires » était faux de cette part-là : sur une
+  // facture payée sans TVA, la taxe due est DANS le montant reçu.
+  const dedans = useMemo(() => (annee === null ? 0 : tvaSupposeeDesEncaissementsSansTva(faits, annee)), [faits, annee]);
   // Une part nulle sans échéance n'a rien à dire ; un impôt pas calculé, si.
   const lignes = parts.filter((p) => p.montant === null || p.montant !== 0 || chargeDe(p.cle) !== undefined);
   const plusGrand = Math.max(1, ...lignes.map((p) => p.montant ?? 0), tva?.prevu ?? 0);
@@ -63,7 +66,7 @@ export function OuVaLEncaisse({ parts, encaisse, annee, annuel, verse, volet, te
   };
   return (<>
     <div className={c.tete}>
-      <h3>Où vont tes <Montant>{eur(encaisse)}</Montant> encaissés</h3>
+      <h3>Où vont tes <Montant>{eur(encaisse)}</Montant> HT encaissés</h3>
       {annuel && points}
       {annuel && x !== null && (
         <p className={o.legende} aria-hidden="true">
@@ -88,13 +91,20 @@ export function OuVaLEncaisse({ parts, encaisse, annee, annuel, verse, volet, te
       })}
     </ul>
     {tva !== undefined && (<>
-      <p className={c.sep}>En plus de ton chiffre d’affaires, encaissée pour l’État</p>
+      <p className={c.sep}>{dedans === 0 ? 'En plus de ton chiffre d’affaires, encaissée pour l’État' : 'La TVA, due à l’État'}</p>
       <ul className={c.lignes}>
         <Ligne
           nom="TVA" fond="var(--c-tva)" montant={tva.prevu} part="" plusGrand={plusGrand} {...suiviDeLaCharge(tva, tva.prevu)}
           etat={<Etat l={tva} aujourdhui={aujourdhui} confidentiel={confidentiel} />} ouvert={ouvert === 'tva'} onOuvrir={() => setOuvert('tva')}
         />
       </ul>
+      {dedans > 0 && (
+        <p className={o.marque}>
+          <strong>◇ <Montant>{eur(dedans)}</Montant> de TVA encore dans tes <Montant>{eur(encaisse)}</Montant>&nbsp;:</strong>{' '}
+          tu la dois sur des factures payées sans TVA. Fixe-la sur chacune, et ton chiffre d’affaires baisse
+          d’autant. <a className={c.lien} href="#/factures">Ouvrir Factures</a>
+        </p>
+      )}
     </>)}
     {annuel && x?.nonCalculees.filter((n) => n.cle !== 'impot').map((n) => (
       <p key={n.cle} className={o.marque}><strong>◇ {nomDe(n.cle, false)}, non calculé&nbsp;:</strong> {n.motif}</p>

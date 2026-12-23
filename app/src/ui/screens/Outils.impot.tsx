@@ -51,7 +51,7 @@ export function SimulateurImpot({ faits, annee, saisies, onSaisies, maintenant, 
           un montant pour essayer&nbsp;: rien n’est enregistré. Le PER se déduit dans la limite du plafond écrit sur ton avis d’impôt.
         </>}>{`Ton revenu de ${annee}`}</Titre>
         <div className={s.lignes}>
-          {champ('ca', 'Chiffre d’affaires', base.ca,
+          {champ('ca', 'Chiffre d’affaires HT', base.ca,
             saisies.ca === undefined && r.caPrevu > 0 ? <>dont <Euro m={r.caPrevu} /> prévus</> : undefined)}
           {detail.statut !== 'refuse' && (
             <Ligne nom={`Abattement de ${pourcent(detail.valeur.tauxAbattement, 0)}`}><Euro m={detail.valeur.revenuActivite - e.ca} /></Ligne>
@@ -157,9 +157,9 @@ function Avant({ r, debut, passee, dansLeVide }: {
   const reste = plafond.statut === 'refuse' ? Infinity : plafond.valeur - r.entrees.ca;
   return (
     <p className={`${s.avant} ${dansLeVide ? s.vide : ''}`}>
-      {passee ? 'Il restait' : 'Encore'} <b><Euro m={avant.ca} /></b> de CA<br />avant la tranche à {pourcent(avant.taux, 0)}
+      {passee ? 'Il restait' : 'Encore'} <b><Euro m={avant.ca} /></b> de CA HT<br />avant la tranche à {pourcent(avant.taux, 0)}
       {plafond.statut !== 'refuse' && avant.ca > Math.max(0, reste) && (
-        <small>le plafond du micro, <Euro m={plafond.valeur} />,<br />
+        <small>le plafond du micro, <Euro m={plafond.valeur} /> HT,<br />
           {reste > 0 ? <>arrive avant&nbsp;: dans <Euro m={reste} /></> : <>est déjà dépassé</>}</small>
       )}
     </p>

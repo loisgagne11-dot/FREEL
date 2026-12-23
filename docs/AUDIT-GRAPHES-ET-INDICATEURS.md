@@ -2047,6 +2047,15 @@ revenu retenu et la mensualité.
 | CA et bénéfice net de chaque mois | Bénéfice seul, sur deux ans | Les deux, du réalisé au prévisionnel, avec une moyenne par année et l'unité dans le cadre | `moisDesExercices` |
 | Prêt, mensualité, endettement, capacité d'emprunt | Capital et budget | Du prix à l'endettement | `calculs/financement` |
 
+## Lot 108 — À qui va le compte rendu (23/12)
+
+| Nombre lu | Avant | Après | Source |
+|---|---|---|---|
+| Jours d'un compte rendu | Par nom de client final, toutes agences additionnées | Par client facturé et client final ; réuni, les jours de la facture | `partsDuDocument`, `ventilerParFacturation` comme la facture |
+| Total d'un état (« À envoyer ») | En jours | En documents : réuni et séparés compteraient deux fois les mêmes journées | `comptesRendusDeLAnnee` |
+| « tâches écrites 4 semaines sur 5 » | Absent | Par client final, dans le document réuni | `notesCra` |
+| Comptes rendus à envoyer, « Pour boucler le mois » | Un par client final | Ceux demandés chaque mois | `documentsDuMois`, `clotureDuMois` |
+
 ## Lot 106 — Le client d'une mission (23/12)
 
 | Nombre lu | Avant | Après | Source |
@@ -2131,3 +2140,26 @@ Relevé sur le jeu d'essai au 15/12, décembre 2026 sauf mention contraire.
 | Jours en trop | Un nombre de jours | Chaque jour, et ce qu'il porte ; quatre en avril | `clotureDuMois` |
 | Étapes faites de la clôture | Le compte rendu « fait » dès que les lieux étaient dits | Fait quand il est envoyé à chaque client | `clotureDuMois`, `suiviCra` ; le Pilote lit le même |
 | Jours et état de chaque compte rendu | Quatre derniers mois | L'année, par état, avec la date de la dernière étape | `comptesRendusDeLAnnee` |
+
+## 23/12 — Lot 104, hors taxes ou TTC
+
+Relevé sur le jeu d'essai au 15/12, ses deux factures sans TVA fixées « à ta charge ».
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| CA projeté face au seuil micro | 79 680 € | **77 680 € HT**, le même qu'au Simulateur | `chiffreParMois`, `seuilsDeLAnnee` |
+| Marge sous le seuil micro | 3 920 € | **5 920 € HT** | `plafondDeLAnnee` |
+| Facturé par client, par mission | 77 160 € | **75 160 € HT**, comme Factures | `partsDe` |
+| Total du livre des recettes, recouvrement | Au montant reçu | Hors taxes, comme l'export | `totaliser`, `recouvrementDe` |
+| TVA encore dans le chiffre d'affaires | Absent | 2 000 €, avant de la fixer | `tvaSupposeeDesEncaissementsSansTva` |
+
+## 23/12 — Lot 107, TVA due ou pas
+
+Relevé sur le jeu d'essai au 15/12.
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| CA encaissé HT au jour du passage | Absent | 41 760 € HT le 26 juin 2026 | `origineDuPassage` |
+| Seuil dépassé, prorata compris | Absent | 41 250 € HT | `seuilsTvaPourAnnee` |
+| Cumul HT, encaissement par encaissement | Absent | Un graphe en marches et un tableau | `origineDuPassage` |
+| Encaissé hors du seuil de TVA | Compté dedans | À part, quand il y en a | `recettesDuSeuilDeTva` |

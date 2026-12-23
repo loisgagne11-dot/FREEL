@@ -307,8 +307,8 @@ try {
   accord('ce qui reste à encaisser', {
     // Un retard s'ajoute à l'attente : la page le dit alors sous « Payé », « reste X € ».
     Factures: nombre(/%, reste ([\d ]+) €/.exec(fa)?.[1]) ?? montant(fa, 'Tu attends le paiement'),
-    Analyse: montant(v, 'À encaisser'),
-    Synthèse: montant(s, 'À encaisser') ?? montantAvant(s, 'à encaisser')
+    Analyse: montant(v, 'À encaisser(?:, HT)?'),
+    Synthèse: montant(s, 'À encaisser') ?? montantAvant(s, '(?:HT[| ])?à encaisser')
   });
 
   console.log('\n🧾 Factures');
@@ -327,6 +327,12 @@ try {
     const pdf = await attendu;
     const octets = pdf === null ? null : await readFile(await pdf.path());
     constate(octets?.subarray(0, 5).toString() === '%PDF-', 'le PDF se télécharge', pdf?.suggestedFilename() ?? 'aucun fichier');
+  }
+  // L'agence demande tous ses clients finaux : un document à son nom, qui les nomme.
+  await toucher(bureau.getByRole('button', { name: /^Pour / }), 'choisir à qui va le compte rendu');
+  if (await toucher(bureau.getByRole('button', { name: /^Agence Démo Conseil/ }), 'réunir les clients finaux de l’agence')) {
+    const papier = await bureau.locator('[data-papier]').textContent();
+    constate(/Agence Démo Conseil/.test(papier ?? '') && /Client Final Démo/.test(papier ?? ''), 'le compte rendu réuni nomme l’agence et son client final');
   }
 
   console.log('\n☁️  La synchronisation');

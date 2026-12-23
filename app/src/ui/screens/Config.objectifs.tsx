@@ -28,8 +28,8 @@ export function Objectifs() {
           comme un objectif de zéro euro, et le graphe tracerait sa ligne. */}
       <Ligne id="ca" libelle="Chiffre d’affaires visé" chiffre
         valeur={objectifCaAnnuel === null ? null : <Montant>{eur(objectifCaAnnuel)}</Montant>} vide="aucun objectif"
-        {...(objectifCaAnnuel === null ? {} : { detail: 'sur l’encaissé' })}
-        aide="Sur l’encaissé, comme les plafonds et l’impôt : un objectif sur le facturé serait atteint sans que le compte l’ait vu passer. Laisse vide pour ne pas en fixer.">
+        {...(objectifCaAnnuel === null ? {} : { detail: 'sur l’encaissé, hors taxes' })}
+        aide="Sur l’encaissé hors taxes, comme les plafonds et l’impôt : un objectif sur le facturé serait atteint sans que le compte l’ait vu passer. Laisse vide pour ne pas en fixer.">
         <input aria-label="Chiffre d’affaires visé" type="number" inputMode="decimal" step="1000" min="0"
           placeholder="Aucun objectif" value={objectifCaAnnuel ?? ''}
           onChange={(e) => definirObjectif(e.target.value === '' ? null : euros(Number(e.target.value) || 0))} />

@@ -60,6 +60,9 @@ export function ecritureDAnnulation(
     // La TVA à ta charge suit l'avoir : sans elle, il annulait le reçu en
     // hors taxes face à une facture dont le hors-taxes était réduit (lot 69 bis).
     ...(origine.tvaEnDedans == null ? {} : { tvaEnDedans: origine.tvaEnDedans }),
+    // Une exonération suit l'avoir : sans elle, il baissait seul le cumul des
+    // seuils de TVA, dont la facture exonérée est absente (lot 107).
+    ...(origine.tvaNonDue == null ? {} : { tvaNonDue: origine.tvaNonDue }),
     emiseLe: numero === undefined ? origine.emiseLe : aujourdhui,
     encaisseeLe: aujourdhui,
     modeReglement: origine.modeReglement,

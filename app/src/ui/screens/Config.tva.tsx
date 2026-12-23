@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { useFaits } from '../../state/store';
 import { debutTvaDuDe, moisCourant } from '../../state/selecteurs';
 import { emetteurDe } from '../../state/selecteurs.facture';
@@ -7,6 +8,10 @@ import { eur, moisLong } from '../format';
 import { jourMoisAnnee } from './Tresorerie.lecture';
 import { Ligne, LigneLue, Segments, TitreSection } from './Config.ligne';
 import styles from './Config.module.css';
+import st from './Config.tva.passage.module.css';
+
+/* Le graphe et les encaissements ne servent qu'à qui ouvre la ligne. */
+const OrigineDeLaDate = lazy(() => import('./Config.tva.passage').then((m) => ({ default: m.OrigineDeLaDate })));
 
 const NON_OUI = (oui: string) => [['non', 'Non'], ['oui', oui]] as const;
 
@@ -38,11 +43,16 @@ export function Tva() {
       </>} />
       {enFranchise
         ? <LigneLue libelle="Tu la factures" valeur="Non, franchise en base"
-          {...(estUtilisable(seuils) ? { detail: `jusqu’à ${eur(seuils.valeur.franchise)} encaissés par an` } : {})} />
-        : <LigneLue libelle="Tu la factures depuis"
+          {...(estUtilisable(seuils) ? { detail: `jusqu’à ${eur(seuils.valeur.franchise)} HT encaissés par an` } : {})} />
+        : <Ligne id="passage" libelle="Tu la factures depuis" large
           valeur={parOption || due === null ? moisLong(e.tvaDepuis ?? moisCourant()).toLowerCase() : `le ${jourMoisAnnee(due.le)}`}
-          detail={parOption || due === null ? 'tu as opté'
-            : `seuil dépassé, d’après tes encaissements ; sur tes prestations de ${moisLong(due.mois).toLowerCase()}`} />}
+          detail={<>
+            {parOption || due === null ? 'tu as opté'
+              : `seuil dépassé, sur tes prestations de ${moisLong(due.mois).toLowerCase()}`}
+            <br /><span className={st.invite}>D’où vient cette date</span>
+          </>}>
+          <Suspense fallback={<p role="status">Chargement…</p>}><OrigineDeLaDate /></Suspense>
+        </Ligne>}
 
       <Ligne id="numero" libelle="Numéro de TVA" chiffre valeur={e.tvaIntracom.trim() === '' ? null : e.tvaIntracom}
         vide="facultatif en franchise"

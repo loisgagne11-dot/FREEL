@@ -393,7 +393,7 @@ function PartieClients({ s, ouverte }: { readonly s: ModeleSynthese; readonly ou
   const autres = s.clients.slice(CLIENTS_NOMMES);
   return (
     <Partie
-      titre="Clients" ouverte={ouverte} montant={<Montant>{eur(aEncaisser)}</Montant>}
+      titre="Clients" ouverte={ouverte} montant={<><Montant>{eur(aEncaisser)}</Montant> HT</>}
       sous={enRetard > 0 ? <>à encaisser, dont <Montant>{eur(enRetard)}</Montant> en retard</> : 'à encaisser, aucun retard'}
     >
       {s.clients.length === 0 ? <Motif>Aucun encaissement cette année.</Motif> : (
@@ -437,17 +437,17 @@ function PartiePlafond({ s, ouverte }: { readonly s: ModeleSynthese; readonly ou
   const projete = s.projeteSeuils / plafond.seuil;
   return (
     <Partie
-      titre="Seuil de CA" ouverte={ouverte} montant={pct(plafond.encaisse / plafond.seuil)}
+      titre="Seuil de CA micro" ouverte={ouverte} montant={pct(plafond.encaisse / plafond.seuil)}
       sous={`≈ ${pct(projete)} au 31 décembre, ${projete > 1 ? 'dépassement prévu' : 'sans dépassement'}`}
     >
       <Jauge part={plafond.encaisse / plafond.seuil} projetee={projete} />
-      <Ligne libelle={<>Encaissé, sur <Montant>{eur(plafond.seuil)}</Montant></>}><Montant>{eur(plafond.encaisse)}</Montant></Ligne>
+      <Ligne libelle={<>Encaissé HT, sur <Montant>{eur(plafond.seuil)}</Montant> HT</>}><Montant>{eur(plafond.encaisse)}</Montant></Ligne>
       {/* Passé la franchise, une jauge pleine à « 193 % » ne mesure plus rien
           (audit du 19/12) : la date à laquelle la TVA est due la remplace. */}
       {tvaDue !== null ? <Ligne libelle="TVA">{tvaDue}</Ligne> : franchise !== undefined && (
         <>
-          <Ligne libelle={<>Franchise de TVA, sur <Montant>{eur(franchise.seuil)}</Montant></>}>{pct(franchise.encaisse / franchise.seuil)}</Ligne>
-          <Jauge part={franchise.encaisse / franchise.seuil} projetee={s.projeteSeuils / franchise.seuil} />
+          <Ligne libelle={<>Autre seuil, la franchise de TVA, sur <Montant>{eur(franchise.seuil)}</Montant> HT</>}>{pct(franchise.encaisse / franchise.seuil)}</Ligne>
+          <Jauge part={franchise.encaisse / franchise.seuil} projetee={franchise.projete / franchise.seuil} />
         </>
       )}
     </Partie>

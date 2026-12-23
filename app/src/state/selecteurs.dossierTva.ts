@@ -9,7 +9,7 @@
  */
 
 import { partsDe } from '../domain/calculs/tvaEnDedans';
-import type { DateISO } from '../domain/types';
+import { type DateISO, euros } from '../domain/types';
 import type { ContexteDepenses } from '../domain/calculs/depenses';
 import { tvaDeDepense } from '../domain/calculs/depenses';
 import { baseHtAutoliquidee } from '../domain/calculs/depenses.tva';
@@ -86,7 +86,8 @@ export function dossierTvaDuTrimestre(
         montantHt: p.ht,
         // `undefined` et `null` disent la même chose ici — la TVA n'a pas été
         // conservée — et le dossier les compte à part plutôt que pour zéro.
-        tva: p.tva,
+        // Dite non due (lot 107), elle est connue : zéro, et non « inconnue ».
+        tva: r.tvaNonDue == null ? p.tva : p.tva ?? euros(0),
         avoir: typeof r.annuleEcriture === 'string',
         // Le numéro de la facture annulée : l'avoir a le sien depuis le lot 73.
         annule: typeof r.annuleEcriture === 'string' ? numeroDe.get(r.annuleEcriture) ?? null : null,

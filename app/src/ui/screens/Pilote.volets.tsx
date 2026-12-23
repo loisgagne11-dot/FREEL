@@ -38,7 +38,7 @@ const CARTES: readonly CleVolet[] = ['aFaire', 'compte', 'semaine', 'annee'];
 const TITRES: Readonly<Record<CleVolet, string>> = {
   facture: 'À toi sur la facture reçue', impot: 'Impôt provisionné', paiements: 'Ce qui doit arriver',
   cloture: 'Clôturer le mois', benefice: 'Bénéfice après impôt', ca: 'Chiffre d’affaires et journées',
-  seuil: 'Le seuil de CA', depassement: 'Ce qui fait dépasser le seuil', finDAnnee: 'Avant le 31 décembre',
+  seuil: 'Le seuil de CA micro', depassement: 'Ce qui fait dépasser le seuil', finDAnnee: 'Avant le 31 décembre',
   aFaire: 'À faire', compte: 'Ton compte', semaine: 'Cette semaine', annee: 'Ton année'
 };
 
@@ -394,13 +394,13 @@ function detailSeuil(faits: Faits, aujourdhui: DateISO): Detail {
   const franchi = s.encaisse > s.plafond;
   return {
     titre: nomDuSeuil(s),
-    surtitre: franchi ? auJour(aujourdhui) : 'Si la prévision se réalise',
+    surtitre: `${franchi ? auJour(aujourdhui) : 'Si la prévision se réalise'}, montants hors taxes`,
     info: (
       <>
         <Phrase>
           La prévision compte tes factures envoyées et ton planning signé.
           {s.projete <= s.plafond && <> Au-delà de <Montant>{eur(s.plafond - s.projete)}</Montant> encaissés en plus d’ici le 31 décembre, tu dépasses.</>}{' '}
-          Les montants sont hors taxes.
+          Ce seuil se compte hors TVA, comme ton chiffre d’affaires&nbsp;; celui de la franchise de TVA est un autre seuil, plus bas.
         </Phrase>
         <Phrase>Un seul dépassement ne te sort pas du micro si tu repasses sous le seuil l’année suivante&nbsp;; deux années de suite, oui.</Phrase>
         {s.anneePrecedente?.depasse === true && <Phrase>Tu as déjà dépassé le seuil en {s.anneePrecedente.annee}.</Phrase>}
@@ -409,10 +409,10 @@ function detailSeuil(faits: Faits, aujourdhui: DateISO): Detail {
     nombre: <Eur m={ecartAuSeuil(s)} />,
     corps: (
       <Equation>
-        <Ligne nom={`Encaissé au ${leJour(aujourdhui, aujourdhui)}`}><Eur m={s.encaisse} /></Ligne>
+        <Ligne nom={`Encaissé HT au ${leJour(aujourdhui, aujourdhui)}`}><Eur m={s.encaisse} /></Ligne>
         <Attendus faits={faits} aujourdhui={aujourdhui} annee={s.annee} journees={s.attenduPlanning} />
         <Ligne nom="= Prévu au 31 décembre" total><Eur m={s.projete} /></Ligne>
-        <Ligne nom="Seuil du régime micro"><Eur m={s.plafond} /></Ligne>
+        <Ligne nom="Seuil du régime micro, HT"><Eur m={s.plafond} /></Ligne>
         <Ligne nom={s.projete > s.plafond ? '= Au-dessus du seuil' : '= Marge prévue'} total><Eur m={Math.abs(s.plafond - s.projete)} /></Ligne>
       </Equation>
     )
@@ -464,10 +464,10 @@ function detailDepassement(faits: Faits, aujourdhui: DateISO): Detail {
         )}
         <p className={p.bloc}>Si tout est payé en {s.annee}</p>
         <Equation>
-          <Ligne nom={`Encaissé au ${leJour(aujourdhui, aujourdhui)}`}><Eur m={s.encaisse} /></Ligne>
+          <Ligne nom={`Encaissé HT au ${leJour(aujourdhui, aujourdhui)}`}><Eur m={s.encaisse} /></Ligne>
           <Attendus faits={faits} aujourdhui={aujourdhui} annee={s.annee} journees={s.attenduPlanning} />
           <Ligne nom="= Prévu au 31 décembre" total><Eur m={s.projete} /></Ligne>
-          <Ligne nom={<>Au-dessus du seuil de <Montant>{eur(s.plafond)}</Montant></>} total><Eur m={d.montant} /></Ligne>
+          <Ligne nom={<>Au-dessus du seuil de <Montant>{eur(s.plafond)}</Montant> HT</>} total><Eur m={d.montant} /></Ligne>
         </Equation>
         <p className={p.bloc}>{quoi}</p>
         <Equation>

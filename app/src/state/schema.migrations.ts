@@ -784,7 +784,7 @@ function recettesDuSchema28(recettes: readonly Recette[]): readonly Recette[] {
  * Aucune mission ne porte plus ce nom : il se rattache à lui-même, comme en
  * direct. Rien ne s'efface, et il réapparaît si la mission revient.
  */
-function destinatairesDuSchema44<T extends DestinataireCra>(brut: unknown, missions: readonly Mission[]): readonly T[] {
+function destinatairesDuSchema45<T extends DestinataireCra>(brut: unknown, missions: readonly Mission[]): readonly T[] {
   if (!Array.isArray(brut)) return [];
   return (brut as T[]).flatMap((e): T[] => {
     if (typeof e.clientFacture === 'string') return [e];
@@ -937,8 +937,8 @@ export function completerFaits(brut: unknown): Faits {
        chargement aurait coûté un parcours de la liste à tous les utilisateurs
        pour une valeur qu'aucun d'eux n'a encore saisie. */
     missions,
-    notesCra: destinatairesDuSchema44<NoteCra>(o['notesCra'], missions),
-    suiviCra: destinatairesDuSchema44<SuiviCra>(o['suiviCra'], missions),
+    notesCra: destinatairesDuSchema45<NoteCra>(o['notesCra'], missions),
+    suiviCra: destinatairesDuSchema45<SuiviCra>(o['suiviCra'], missions),
     mouvementsBancaires: mouvementsDuSchema4(o['mouvementsBancaires']),
     // Schéma 33 : `lienPiece` n'est PAS comblé dans les listes. Champ facultatif,
     // lu partout par `lienDe` (`?? null`) : « absent » et « aucun lien » sont la

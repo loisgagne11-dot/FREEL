@@ -43,7 +43,7 @@ describe('l’écran Factures', () => {
     } });
     window.location.hash = '#/factures/tva-r-ancienne';
     render(<Factures />);
-    expect(await screen.findByRole('button', { name: /^Fixer/u })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: /^Oui, je la paie moi-même/u })).toBeTruthy();
   });
 
   /* Lot 95 : « Voir ses factures », sur la fiche d'un client. Toutes les

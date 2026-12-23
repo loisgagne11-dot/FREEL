@@ -148,7 +148,9 @@ export interface PartDuDocument extends DestinataireCra {
  * Le document découpé par client final, du plus grand au plus petit.
  *
  * La semaine se numérote sur TOUT le mois avant de se restreindre : « Semaine
- * 2 » désigne les mêmes jours chez l'agence et chez son client.
+ * 2 » désigne les mêmes jours chez l'agence et chez son client. Ses dates, elles,
+ * sont celles du client : « 02 → 06 novembre, 1 j » disait à celui du jeudi que
+ * le reste de la semaine était pris ailleurs.
  */
 export function partsDuDocument(
   faits: Faits, m: Mois, d: DestinataireCra, zone: ZoneFeries = zoneFeriesDe(faits)
@@ -159,9 +161,20 @@ export function partsDuDocument(
   const tout = syntheseHebdomadaire(m, journees.map((j) => ({ ...j, client: cle(j) })));
   const parts = new Map(journees.filter((j) => concerne(d, j)).map((j) => [cle(j), j]));
   return [...parts]
-    .map(([k, j]) => ({
-      clientFacture: j.clientFacture, destinataire: j.client, synthese: pourDestinataire(tout, k)
-    }))
+    .map(([k, j]) => {
+      const synthese = pourDestinataire(tout, k);
+      const dates = journees.filter((x) => cle(x) === k).map((x) => x.date).sort();
+      return {
+        clientFacture: j.clientFacture, destinataire: j.client,
+        synthese: {
+          ...synthese,
+          semaines: synthese.semaines.map((s) => {
+            const siennes = dates.filter((x) => x >= s.premierJour && x <= s.dernierJour);
+            return { ...s, premierJour: siennes[0] ?? s.premierJour, dernierJour: siennes.at(-1) ?? s.dernierJour };
+          })
+        }
+      };
+    })
     .sort((a, b) => b.synthese.total - a.synthese.total || a.destinataire.localeCompare(b.destinataire, 'fr'));
 }
 
