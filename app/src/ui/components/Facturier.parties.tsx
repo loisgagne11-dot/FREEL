@@ -107,7 +107,7 @@ function SousTitre({ groupe: g, bilan: b }: { readonly groupe: Groupe; readonly 
       {t.nombre > 0 && (
         <>
           <span>{mot(t.nombre)} {t.nombre > 1 ? 'payées' : 'payée'} sans TVA</span>
-          <span><Montant>{eur(t.total)}</Montant> à ta charge</span>
+          <span><Montant>{eur(t.total)}</Montant> de TVA à vérifier</span>
         </>
       )}
       {e > 0 && <span>{mot(e)} {e > 1 ? 'différentes' : 'différente'} du planning</span>}

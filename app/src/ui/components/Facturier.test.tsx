@@ -1,7 +1,7 @@
 /** @vitest-environment jsdom */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { dateISO, euros, mois } from '../../domain/types';
 import { type Client, type Faits, type Recette, faitsVides } from '../../state/schema';
@@ -1322,8 +1322,9 @@ describe('TVA à ta charge', () => {
   it('se fixe depuis la facture, puis se défait', async () => {
     semer([sansTva], option);
     rendre();
-    expect(partie('Un souci')).toMatch(/1 facture payée sans TVA200 € à ta charge/);
-    await userEvent.click(screen.getAllByRole('button', { name: 'Payer la TVA moi-même' })[0] as HTMLElement);
+    expect(partie('Un souci')).toMatch(/1 facture payée sans TVA200 € de TVA à vérifier/);
+    await userEvent.click(screen.getAllByRole('button', { name: 'Vérifier la TVA' })[0] as HTMLElement);
+    await userEvent.click(await screen.findByRole('button', { name: /^Oui, je la paie moi-même/u }));
     await userEvent.click(await screen.findByRole('button', { name: /^Fixer/u }));
     await waitFor(() => expect(useFaits.getState().faits.recettes[0]?.tvaEnDedans?.taux).toBe(0.2));
     // Fixée, la facture change de partie, et la ligne dit le hors-taxes.
@@ -1348,7 +1349,8 @@ describe('TVA à ta charge', () => {
       periodesDeclarees: periode === null ? [] : [{ nature: 'urssaf', periode, declareeLe: dateISO('2026-08-10') }]
     });
     rendre();
-    await userEvent.click(screen.getAllByRole('button', { name: 'Payer la TVA moi-même' })[0] as HTMLElement);
+    await userEvent.click(screen.getAllByRole('button', { name: 'Vérifier la TVA' })[0] as HTMLElement);
+    await userEvent.click(await screen.findByRole('button', { name: /^Oui, je la paie moi-même/u }));
     await screen.findByRole('button', { name: /^Fixer/u });
     expect(screen.queryByText(/est déjà déclaré à l’URSSAF/u) !== null).toBe(attendu);
   });
@@ -1362,6 +1364,7 @@ describe('TVA à ta charge', () => {
         <Facturier onNouvelle={() => { /* sans objet */ }} stockage={stockageMemoireJustificatifs()} tvaAOuvrir="r1" />
       </FournisseurToasts>
     );
+    await userEvent.click(await screen.findByRole('button', { name: /^Oui, je la paie moi-même/u }));
     await userEvent.click(await screen.findByRole('button', { name: /^Fixer/u }));
     await waitFor(() => expect(useFaits.getState().faits.recettes[0]?.tvaEnDedans?.taux).toBe(0.2));
   });
@@ -1371,15 +1374,47 @@ describe('TVA à ta charge', () => {
   it('demande ce que le client a payé quand la TVA est inconnue', async () => {
     semer([{ ...sansTva, tvaCollectee: null }], option);
     rendre();
-    await userEvent.click(screen.getAllByRole('button', { name: 'Payer la TVA moi-même' })[0] as HTMLElement);
-    await userEvent.click(await screen.findByRole('button', { name: /^Il a payé 1\s440/u }));
+    await userEvent.click(screen.getAllByRole('button', { name: 'Vérifier la TVA' })[0] as HTMLElement);
+    await userEvent.click(await screen.findByRole('button', { name: /^Oui, le client l’a payée ?Il a viré 1\s440/u }));
     await waitFor(() => expect(useFaits.getState().faits.recettes[0]).toMatchObject({ montant: 1200, tvaCollectee: 240 }));
     expect(useFaits.getState().faits.recettes[0]?.tvaEnDedans ?? null).toBeNull();
+  });
+
+  /* Lot 105 : l'alerte n'offrait que de payer. Une prestation d'avant le passage
+     n'en devait pas, et rien ne permettait de le dire. */
+  it('« TVA non due » : la raison lève le souci, et se reprend', async () => {
+    semer([{ ...sansTva, tvaCollectee: null, moisFacture: null }], option);
+    rendre();
+    await userEvent.click(screen.getAllByRole('button', { name: 'Vérifier la TVA' })[0] as HTMLElement);
+    const dialogue = await screen.findByRole('dialog', { name: 'Payée sans TVA' });
+    expect(await within(dialogue).findByText('pas noté : pris à l’émission')).toBeTruthy();
+    expect(within(dialogue).getByRole('link', { name: 'D’où vient cette date' }).getAttribute('href')).toBe('#/reglages/tva/passage');
+    await userEvent.click(within(dialogue).getByRole('button', { name: /^Non, elle n’était pas due/u }));
+    // Sans mois, le geste dit ce qui manque et n'écrit rien.
+    await userEvent.click(within(dialogue).getByRole('button', { name: /^Noter/u }));
+    expect(within(dialogue).getByRole('alert').textContent).toMatch(/mois du travail/u);
+    fireEvent.change(within(dialogue).getByLabelText('Mois du travail'), { target: { value: '2026-06' } });
+    await userEvent.click(within(dialogue).getByRole('button', { name: /^Noter/u }));
+    await waitFor(() => expect(useFaits.getState().faits.recettes[0]?.tvaNonDue).toMatchObject({ raison: 'mois', mois: '2026-06' }));
+    expect(screen.queryByRole('region', { name: 'Un souci' })).toBeNull();
+    expect(partie('C’est réglé')).toMatch(/1 200 €/);
+    ouvrirLesDetails();
+    expect(screen.getAllByText('travail de juin 2026').length).toBeGreaterThan(0);
+    await userEvent.click(screen.getAllByRole('button', { name: 'Revenir sur « TVA non due »' })[0] as HTMLElement);
+    await waitFor(() => expect(useFaits.getState().faits.recettes[0]?.tvaNonDue).toBeUndefined());
+  });
+
+  it('une facture pas encore payée peut aussi se dire « pas due »', async () => {
+    semer([{ ...sansTva, encaisseeLe: null, modeReglement: null }], option);
+    rendre();
+    ouvrirLesDetails();
+    await userEvent.click(screen.getAllByRole('button', { name: 'La TVA n’est pas due' })[0] as HTMLElement);
+    expect(await screen.findByRole('group', { name: /Pourquoi n’est-elle pas due/u })).toBeTruthy();
   });
 
   it('ne s’offre pas sur une facture qui porte sa TVA', () => {
     semer([{ ...sansTva, tvaCollectee: euros(240), montant: euros(1200) }], option);
     rendre();
-    expect(screen.queryAllByRole('button', { name: 'Payer la TVA moi-même' })).toHaveLength(0);
+    expect(screen.queryAllByRole('button', { name: 'Vérifier la TVA' })).toHaveLength(0);
   });
 });

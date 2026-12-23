@@ -1,0 +1,51 @@
+/* « Payée sans TVA : due ou pas ? » (lot 105, planche `tva-due-ou-pas`). */
+.titre { margin: 4px 0 0; font-size: 15px; font-weight: 650; }
+.faits { margin: 0; }
+.faits > div {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 14px;
+  padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14px;
+}
+.faits > div:last-child { border-bottom: 0; }
+.faits dt small { display: block; font-size: 12.5px; color: var(--muted); }
+.faits dd {
+  margin: 0 0 0 auto; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums;
+}
+.devine { color: var(--chip-warn); }
+/* Le lien se lit à côté de la date, sans prendre sa place : il passe dessous
+   quand le téléphone n'a plus la largeur. */
+.date { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0 14px; }
+.date a {
+  display: inline-flex; align-items: center; min-height: 44px; margin: -12px 0;
+  font-size: 13.5px; font-weight: 600; color: var(--green); text-decoration: none;
+}
+.date a:hover { text-decoration: underline; }
+.choix {
+  display: flex; flex-direction: column; gap: 3px; width: 100%; min-height: 44px; padding: 13px 16px;
+  border: 1px solid var(--line-2); border-radius: 14px; background: var(--card-a);
+  color: var(--text); font: inherit; font-size: 14px; text-align: left; cursor: pointer;
+}
+.choix b { font-weight: 650; }
+.choix span { font-size: 13px; line-height: 1.45; color: var(--muted); }
+.choix:hover { border-color: var(--green); }
+.choix:focus-visible, .date a:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.raisons { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.raisons legend { padding: 0 0 10px; font-size: 15px; font-weight: 650; }
+.raison { border: 1px solid var(--line-2); border-radius: 14px; background: var(--card-a); }
+.raison[data-choisie] { border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); }
+.raison > label { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 16px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.raison input[type='radio'] { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--green); }
+.suite { display: flex; flex-direction: column; gap: 10px; padding: 0 16px 14px; font-size: 13px; color: var(--muted); line-height: 1.45; }
+.suite p { margin: 0; }
+.suite label { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; color: var(--text); font-size: 14px; }
+.suite input {
+  box-sizing: border-box; min-height: 44px; max-width: 100%; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 10px;
+  background: var(--card-a); color: var(--text); font: inherit; font-size: 16px;
+}
+.suite input:focus-visible { outline: 2px solid var(--green); outline-offset: 1px; }
+.formes { display: flex; flex-wrap: wrap; gap: 6px; }
+.formes button {
+  min-height: 44px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: 999px;
+  background: none; color: var(--text); font: inherit; font-size: 13.5px; cursor: pointer;
+}
+.formes button[aria-pressed='true'] { background: var(--text); border-color: var(--text); color: var(--bg); }
+.formes button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }

@@ -2454,3 +2454,13 @@ Captures Calme et Nuit, 1 440 et 390 px, relues.
 | Factures › Payer la TVA moi-même | Une question en tête quand la TVA de la facture est inconnue | à soumettre |
 
 Captures Calme, 1 440 px et 390 px, relues.
+
+## 23/12 — Lot 105, TVA due ou pas
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Factures, panneau « Payée sans TVA » | Les faits, puis la question et ses réponses ; il s'ouvrait sur « Payer la TVA moi-même » | `tva-due-ou-pas.html`, vues 1, 2, 4 et 7 |
+| Réglages › TVA | « Tu la factures depuis » s'ouvre sur le cumul et les encaissements | vues 3 et 5. Écart voulu : l'option avant le seuil garde sa ligne juste dessous, elle n'est pas répétée |
+| Pilote, Obligations | « 1 facture sans TVA, à vérifier » | vue 6 |
+
+Relu en Calme, 1 440 px et 390 px, sur le jeu d'essai.

@@ -28,12 +28,12 @@ import { plafondMicro } from '../domain/bareme/plafonds';
 import type { Faits } from './schema';
 import { estATraiter } from '../domain/calculs/banque.etat';
 import { partsDuVirement } from '../domain/calculs/banque.virement';
-import { caEncaisseAnnee, dateDuJour, echeancesDuComptePro, moisCourant, recettesEncaissees, solde, tvaDesDepensesPayees, vlAu } from './selecteurs';
+import { caEncaisseAnnee, clientEnFrance, dateDuJour, echeancesDuComptePro, moisCourant, recettesEncaissees, solde, tvaDesDepensesPayees, vlAu } from './selecteurs';
 import { etatPilote } from './selecteurs.pilote';
 import { impotAMettreDeCote, remunerationDuMois } from './selecteurs.flux';
 import { moisDeclares } from '../domain/calculs/declarations.declarees';
 import { type EtatProjection, type EtatSeuils, depensesPayeesDuMois, etatArgent, etatProjection } from './selecteurs.argent';
-import { encaissementsAttendusDetailles, finDuMoisISO } from './selecteurs.pipeline';
+import { attendusParMois, encaissementsAttendusDates, finDuMoisISO } from './selecteurs.pipeline';
 import { tarifDesContrats } from './selecteurs.activite';
 import { facturesSuivies } from './selecteurs.suivi';
 
@@ -518,6 +518,8 @@ export interface SeuilDeLAnnee {
   readonly nom: 'plafond' | 'franchise' | 'majore';
   readonly seuil: Euros;
   readonly encaisse: Euros;
+  /** L'encaissé et l'attendu de l'année, comptés comme CE seuil les compte. */
+  readonly projete: Euros;
   /** Franchi par ce qui est émis et signé, encaissé à son échéance. */
   readonly parLePipeline: FranchissementPipeline;
   /** Franchi au rythme de l'encaissé depuis janvier, prolongé — la source d'avant, inchangée. */
@@ -565,8 +567,16 @@ export function seuilsDeLAnnee(faits: Faits, maintenant: Date = new Date()): Seu
   const m0 = moisCourant(maintenant);
   const annee = etat.annee;
   const reste = Array.from({ length: 13 - Number(m0.slice(5, 7)) }, (_, i) => decalerMois(m0, i));
-  const { factures, planning } = encaissementsAttendusDetailles(faits, reste, maintenant);
-  const attendus = reste.map((m) => ({ mois: m, montant: euros((factures.get(m) ?? 0) + (planning.get(m) ?? 0)) }));
+  const dates = encaissementsAttendusDates(faits, reste, maintenant);
+  const { factures, planning } = attendusParMois(dates, reste);
+  const parMois = (a: { readonly factures: Map<Mois, number>; readonly planning: Map<Mois, number> }) =>
+    reste.map((m) => ({ mois: m, montant: euros((a.factures.get(m) ?? 0) + (a.planning.get(m) ?? 0)) }));
+  const pourLePlafond = { attendus: parMois({ factures, planning }), planning };
+  // Les seuils de TVA ne comptent ni l'encaissé ni l'attendu d'un client hors
+  // de France (`recettesDuSeuilDeTva`) ; le plafond micro compte tout.
+  const enFrance = clientEnFrance(faits);
+  const deFrance = attendusParMois(dates.filter((e) => enFrance(e.clientNom)), reste);
+  const pourLaTva = { attendus: parMois(deFrance), planning: deFrance.planning };
   const somme = (m: Map<Mois, number>): Euros => euros([...m.values()].reduce((t, v) => t + v, 0));
   const debut = `${annee}-01-01`;
   const finAnnee = `${annee}-12-31`;
@@ -575,17 +585,18 @@ export function seuilsDeLAnnee(faits: Faits, maintenant: Date = new Date()): Seu
       && (m.debut === null || m.debut <= finAnnee) && (m.fin === null || m.fin >= debut))
     .map((m) => m.tjm);
   const tarifPondere = tarifDesContrats(faits, annee);
-  const attendu = attendus.reduce((t, a) => t + a.montant, 0);
-  const projete = euros(etat.seuils.caEncaisse + attendu);
+  const total = (l: readonly { readonly montant: Euros }[]): number => l.reduce((t, a) => t + a.montant, 0);
+  const projete = euros(etat.seuils.caEncaisse + total(pourLePlafond.attendus));
   const ligne = (nom: SeuilDeLAnnee['nom'], seuil: Euros): SeuilDeLAnnee => {
     const encaisse = nom === 'plafond' ? etat.seuils.caEncaisse : etat.seuils.recuEncaisse;
-    const dejaCompte = euros(encaisse + attendu);
+    const { attendus, planning: signe } = nom === 'plafond' ? pourLePlafond : pourLaTva;
+    const dejaCompte = euros(encaisse + total(attendus));
     return {
-      nom, seuil, encaisse,
+      nom, seuil, encaisse, projete: dejaCompte,
       parLePipeline: franchissementParLePipeline(encaisse, seuil, attendus),
       auRythme: franchissementPrevu(encaisse, seuil, aujourdhui),
       joursFacturables: joursFacturablesAvantSeuil({ seuil, dejaCompte, tjms, tarifPondere, mois: m0, aujourdhui }),
-      joursAPoser: joursAPoserSousLeSeuil({ seuil, dejaCompte, tjms, tarifPondere, mois: m0, aujourdhui, amovible: somme(planning) })
+      joursAPoser: joursAPoserSousLeSeuil({ seuil, dejaCompte, tjms, tarifPondere, mois: m0, aujourdhui, amovible: somme(signe) })
     };
   };
   const { plafondMicro, franchiseTva } = etat.seuils;

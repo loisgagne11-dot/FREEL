@@ -233,19 +233,25 @@ export function formuler(sujet: SujetATraiter): SujetFormule {
       };
     }
 
-    case 'tva-a-regulariser':
+    case 'tva-a-regulariser': {
+      // Une question, pas une dette affirmée (lot 105) : un travail d'avant le
+      // passage ne doit rien, et le mois du travail est parfois deviné.
+      const n = sujet.nombre;
+      const payees = Number(d['payees'] ?? 0);
+      const devinees = Number(d['devinees'] ?? 0);
+      const le = texte(d['le']);
       return {
-        intitule: pluriel(sujet.nombre, 'facture émise sans TVA', 'factures émises sans TVA'),
-        // Deux chemins, selon le règlement (lot 69 bis) : le geste ne vaut que
-        // sur ce qui est encaissé — il prend la TVA en dedans du reçu. Une
-        // facture qui attend encore son argent se refait avant d'être payée.
-        contexte: `La TVA est due depuis ${moisLisible(texte(d['depuis']))} : ces factures `
-          + 'sont réputées TTC. Déjà réglée, « Payer la TVA moi-même » la prend en dedans de ce que tu '
-          + 'as encaissé, sans réécrire le document envoyé. Pas encore réglée, annule-la par un '
-          + 'avoir et réémets-la avec la TVA avant que le client paie. Les nouvelles factures '
-          + 'la portent déjà.',
-        action: 'Voir les factures'
+        intitule: `${pluriel(n, payees === n ? 'facture payée' : 'facture émise', payees === n ? 'factures payées' : 'factures émises')} sans TVA, à vérifier`,
+        contexte: `TVA due depuis ${le === '' ? moisLisible(texte(d['depuis'])) : `le ${jourLisible(le)} ${le.slice(0, 4)}`}. `
+          + (devinees === 0 ? ''
+            : n === 1 ? 'Le mois du travail n’est pas noté sur cette facture : s’il est d’avant, tu ne dois rien. '
+              : devinees === n ? 'Le mois du travail n’est pas noté sur ces factures : s’il est d’avant, tu ne dois rien. '
+                : `Le mois du travail n’est pas noté sur ${devinees} d’entre elles : s’il est d’avant, tu ne dois rien. `)
+          + (payees === n ? 'Ouvre la facture pour répondre.'
+            : 'Pas encore réglée et la TVA est due : annule-la par un avoir et réémets-la avec la TVA avant que le client paie.'),
+        action: 'Vérifier'
       };
+    }
 
     case 'seuil-tva': {
       const franchi = d['franchi'] === true;

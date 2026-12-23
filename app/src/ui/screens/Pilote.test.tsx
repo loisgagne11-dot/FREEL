@@ -246,7 +246,7 @@ describe('« À faire »', () => {
     const lignes = within(await carte('À faire')).getAllByRole('listitem').map(texteDe);
     expect(screen.getAllByRole('heading', { level: 3 }).map(texteDe).slice(0, 2)).toEqual(['▲ En retard 2', '◇ À faire 2']);
     expect(lignes[0]).toBe('Déclarer l’URSSAF T3limite le 31 octobre4 598 €Déclarer ›');
-    expect(lignes[1]).toMatch(/^2 factures sans TVAi?La TVA est due depuis juin 2026.*redevable depuis juinCorriger ›$/u);
+    expect(lignes[1]).toMatch(/^2 factures sans TVA, à vérifieri?TVA due depuis le 26 juin 2026\..*Le mois du travail n’est pas noté.*Vérifier ›$/u);
     expect(lignes[2]).toMatch(/^CFE 2026.*le 15 décembre214 €Payer ›$/u);
     expect(lignes[3]).toMatch(/^Plateforme agréée.*obligatoire depuis le 1ᵉʳ septembreChoisir ›$/u);
   });

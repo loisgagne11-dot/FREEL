@@ -29,7 +29,7 @@ import { encoursDe } from '../domain/calculs/facturier';
 import { decalerMois } from '../domain/calculs/periode';
 import type { Faits } from './schema';
 import { partsDe } from '../domain/calculs/tvaEnDedans';
-import { dateDuJour, debutTvaEffectif, encaissementsRecus, moisCourant, regimeTvaAu } from './selecteurs';
+import { clientEnFrance, dateDuJour, debutTvaEffectif, encaissementsRecus, moisCourant, regimeTvaAu } from './selecteurs';
 import { etatPilote } from './selecteurs.pilote';
 import { remunerationDuMois } from './selecteurs.flux';
 import { tauxDeChargesAu } from './selecteurs.activite';
@@ -463,7 +463,9 @@ export function etatProjection(
   // hypothétiques portent ce mois comme option de TVA : le taux du planning
   // ET le calendrier des déclarations (`obligationsDeTva`) en découlent par
   // leurs propres règles — aucune date de CA3 inventée ici.
-  const passageTvaPrevu = passageATvaPrevu(faits, premier.factures, premier.planning);
+  const enFrance = clientEnFrance(faits);
+  const duSeuil = attendusParMois(premiers.filter((e) => enFrance(e.clientNom)), moisProjetes);
+  const passageTvaPrevu = passageATvaPrevu(faits, duSeuil.factures, duSeuil.planning);
   const faitsTva: Faits = passageTvaPrevu === null
     ? faits
     : { ...faits, entreprise: { ...faits.entreprise, tvaDepuis: passageTvaPrevu } };

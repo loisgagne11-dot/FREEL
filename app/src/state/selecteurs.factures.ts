@@ -20,6 +20,8 @@ import { type EtatDesLignes, type LigneDuFacturier, lignesDeFacturation } from '
 export interface FactureDeLEcran extends FactureRangee<Recette> {
   /** Les lignes du planning qu'elle couvre, ou dont elle a été annulée. */
   readonly lignes: readonly LigneDuFacturier[];
+  /** Pas encore payée, sans TVA alors qu’elle semble due : elle attend une réponse (lot 105). */
+  readonly tvaARepondre: boolean;
 }
 
 export interface EtatDesFactures {
@@ -57,6 +59,7 @@ export function etatDesFactures(faits: Faits, maintenant: Date = new Date()): Et
       };
       return {
         facture, lignes: siennes, ...souci,
+        tvaARepondre: (facture.statut === 'emise' || facture.statut === 'envoyee' || facture.statut === 'en_retard') && tvaDue(r),
         partie: partieDe(facture, souci),
         missions: missionsDe(r, faits, siennes, missions),
         mois: moisDe(r)

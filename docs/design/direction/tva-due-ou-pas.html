@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction visuelle — TVA : due ou pas (lot 105)</title>
+<!-- Planche validée par le propriétaire le 23/12, avec un ajout : le lien à côté de la date de passage. L'alerte « payée sans TVA »
+     affirmait une dette sans montrer la date, le cumul ni le seuil, et n'offrait aucun
+     moyen de répondre « elle n'était pas due ». Données fictives. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="./calme.css"><style>body{margin:0}.tn{display:block;padding:36px}.tn>h1{font-size:27px;margin:0 0 24px}.tn-r{display:flex;gap:28px;align-items:flex-start;margin-bottom:36px}
+.tn-s{flex:0 0 430px}.tn-s.l{flex-basis:700px}.tn-s.t{flex-basis:390px}.tn-n{font-weight:600;font-size:14px;margin:0 0 10px!important;color:var(--muted)}
+.tn-p{background:var(--card-a);border:1px solid var(--line);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:16px;align-items:stretch}.t .tn-p{padding:20px 16px;border-radius:26px}
+.tn h3{font-size:19px;margin:0}.tn h4{font-size:16px;margin:6px 0 -4px}.tn-l{margin:0}.tn-l div{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--line)}.tn-l div:last-child{border:0}
+.tn-l dd{margin:0;font-weight:600;text-align:right;white-space:nowrap}.tn small{display:block;color:var(--muted);font-size:12.5px;font-weight:400}.tn-l .am{color:var(--chip-warn)}
+.tn .tn-a{color:var(--green);font-weight:600;font-size:14px}.tn-c{border:1px solid var(--line-2);border-radius:14px;padding:13px 16px;display:flex;flex-direction:column;gap:3px}.tn-c span{font-size:13.5px;color:var(--muted)}
+.tn-c.on{border:2px solid var(--green);gap:12px}.tn-seg{display:flex;gap:6px}.tn-seg i{font-style:normal;font-size:13.5px;padding:9px 14px;border-radius:99px;border:1px solid var(--line-2)}.tn-seg i.on{background:var(--text);color:var(--bg)}
+.tn-c label{display:flex;justify-content:space-between;align-items:center;font-size:14px}.tn-c u{text-decoration:none;border:1px solid var(--line-2);border-radius:10px;padding:9px 14px;font-weight:600}
+.tn-l .dt{flex-wrap:wrap}.tn-l .dt dd{display:flex;gap:14px;align-items:baseline;margin-left:auto}.tn-b{display:flex;gap:10px;flex-wrap:wrap}.tn-g{font-size:20px}.tn-t th{letter-spacing:0;text-transform:none}.tn-av{display:flex;flex-direction:column;gap:12px;font-size:15px;max-width:720px}</style></head><body>
+<div class="ec m-calme tn" style="width:1690px"><h1>Facture payée sans TVA : due ou pas ?</h1>
+<div class="tn-r"><section class="tn-s "><p class="tn-n">1. Factures, au toucher de l’alerte</p><div class="tn-p"><h3>Payée sans TVA</h3><p class="e-hint">Facture 2026-014, Atelier Exemple<br>Payée 3 600 € le 28 oct. 2026, TVA pas notée</p><dl class="tn-l">
+<div class="dt"><dt>Passage à la TVA</dt><dd><a class="tn-a">D’où vient cette date</a>12 sept. 2026</dd></div>
+<div><dt>CA encaissé ce jour-là</dt><dd>43 500 € HT</dd></div>
+<div><dt>Seuil majoré dépassé</dt><dd>41 250 € HT</dd></div>
+<div><dt>Mois de la prestation<small>pas noté : pris à l’émission</small></dt><dd class="am">septembre 2026 ?</dd></div>
+</dl>
+<h4>La TVA était-elle due ?</h4>
+<div class="tn-c"><b>Non, elle n’était pas due</b><span>Travail d’avant le passage, client étranger, activité exonérée</span></div>
+<div class="tn-c"><b>Oui, je la paie moi-même</b><span>600 € de TVA pris dans les 3 600 € reçus, il reste 3&nbsp;000&nbsp;€&nbsp;HT</span></div>
+<div class="tn-c"><b>Oui, le client l’a payée</b><span>Il a viré 4 320 € TTC</span></div></div></section><section class="tn-s "><p class="tn-n">2. Après « Non, elle n’était pas due »</p><div class="tn-p"><h3>TVA non due</h3><p class="e-hint">Facture 2026-014, Atelier Exemple<br>Payée 3 600 € le 28 oct. 2026, TVA pas notée</p><h4>Pourquoi n’était-elle pas due ?</h4>
+<div class="tn-c on"><b>Travail fait avant le 12 sept. 2026</b>
+<div class="tn-seg"><i>Mission au mois</i><i class="on">Travail ponctuel</i></div>
+<label>Terminé le <u>4 sept. 2026</u></label></div>
+<div class="tn-c"><b>Client professionnel hors de France</b><span>Son pays se note sur sa fiche</span></div>
+<div class="tn-c"><b>Activité exonérée de TVA</b><span>À justifier par le texte qui l’exonère</span></div>
+<dl class="tn-l"><div><dt>TVA mise de côté</dt><dd>600 € → 0 €</dd></div>
+<div><dt>CA d’octobre</dt><dd>3 600 € HT, inchangé</dd></div>
+<div><dt>Alerte</dt><dd>levée</dd></div></dl>
+<div class="tn-b"><span class="e-btn go">Noter « TVA non due »</span><span class="e-btn">Retour</span></div></div></section><section class="tn-s l"><p class="tn-n">3. Réglages › TVA, « D’où vient cette date »</p><div class="tn-p"><h3>D’où vient cette date</h3><p class="tn-g">TVA due depuis le <b>12 sept. 2026</b></p><p class="e-hint">Ce jour-là, tu avais encaissé 43 500 € HT, plus que le seuil majoré.</p><svg viewBox="0 -8 640 224" style="width:100%;display:block" role="img" aria-label="CA encaissé HT cumulé de janvier à septembre 2026 : 43 500 euros le 12 septembre, au-dessus du seuil majoré de 41 250 euros"><path d="M0 190 H32.8 V171.0 H105.5 V152.0 H173.5 V131.8 H243.8 V112.8 H314.1 V95.0 H386.8 V74.8 H457.1 V53.4 H536.8 V36.8 H595.5 V17.8 H640 V190 Z" fill="var(--green-deep)" opacity=".55"/><path d="M0 190 H32.8 V171.0 H105.5 V152.0 H173.5 V131.8 H243.8 V112.8 H314.1 V95.0 H386.8 V74.8 H457.1 V53.4 H536.8 V36.8 H595.5 V17.8 H640" fill="none" stroke="var(--green)" stroke-width="2.5"/><line x1="0" x2="640" y1="41.6" y2="41.6" stroke="var(--muted-2)" stroke-dasharray="3 4"/><text x="0" y="56.6" font-size="12" fill="var(--muted)">Seuil de base 37 500 € HT</text><line x1="0" x2="640" y1="26.7" y2="26.7" stroke="var(--muted-2)" stroke-dasharray="3 4"/><text x="0" y="20.7" font-size="12" fill="var(--muted)">Seuil majoré 41 250 € HT</text><circle cx="595.5" cy="17.8" r="6" fill="var(--red)"/><text x="585.5" y="16.8" text-anchor="end" font-size="12" font-weight="700" fill="var(--text)">12 sept. : 43 500 € HT</text><text x="0.0" y="208" font-size="12" fill="var(--muted)">janv.</text><text x="211.0" y="208" font-size="12" fill="var(--muted)">avril</text><text x="424.3" y="208" font-size="12" fill="var(--muted)">juil.</text><text x="569.7" y="208" font-size="12" fill="var(--muted)">sept.</text></svg>
+<table class="e-t tn-t"><tr><th>Encaissé</th><th>Client</th><th class="d">HT</th><th class="d">Cumul HT</th></tr><tr><td>12 sept.</td><td>Studio Fictif</td><td class="d mono">4 800 €</td><td class="d mono">43 500 €<small>dépasse le seuil majoré</small></td></tr><tr><td>18 août</td><td>Atelier Exemple</td><td class="d mono">4 200 €</td><td class="d mono">38 700 €<small>dépasse le seuil de base</small></td></tr><tr><td>15 juil.</td><td>Studio Fictif</td><td class="d mono">5 400 €</td><td class="d mono">34 500 €</td></tr></table><a class="tn-a">Voir les 6 précédents</a>
+<dl class="tn-l"><div><dt>Non compté, client hors de France</dt><dd>1 500 € HT</dd></div>
+<div><dt>Début d’activité<small>seuils entiers, pas de prorata en 2026</small></dt><dd>3 mars 2024</dd></div>
+<div><dt>Option avant le seuil</dt><dd>aucune</dd></div></dl>
+<p class="e-hint">Une ligne fausse ? Corrige-la : la date se recalcule.</p></div></section></div>
+<div class="tn-r"><section class="tn-s t"><p class="tn-n">4. Au téléphone, l’alerte</p><div class="tn-p"><h3>Payée sans TVA</h3><p class="e-hint">Facture 2026-014, Atelier Exemple<br>Payée 3 600 € le 28 oct. 2026, TVA pas notée</p><dl class="tn-l">
+<div class="dt"><dt>Passage à la TVA</dt><dd><a class="tn-a">D’où vient cette date</a>12 sept. 2026</dd></div>
+<div><dt>CA encaissé ce jour-là</dt><dd>43 500 € HT</dd></div>
+<div><dt>Seuil majoré dépassé</dt><dd>41 250 € HT</dd></div>
+<div><dt>Mois de la prestation<small>pas noté : pris à l’émission</small></dt><dd class="am">septembre 2026 ?</dd></div>
+</dl>
+<h4>La TVA était-elle due ?</h4>
+<div class="tn-c"><b>Non, elle n’était pas due</b><span>Travail d’avant le passage, client étranger, activité exonérée</span></div>
+<div class="tn-c"><b>Oui, je la paie moi-même</b><span>600 € de TVA pris dans les 3 600 € reçus, il reste 3&nbsp;000&nbsp;€&nbsp;HT</span></div>
+<div class="tn-c"><b>Oui, le client l’a payée</b><span>Il a viré 4 320 € TTC</span></div></div></section><section class="tn-s t"><p class="tn-n">5. Au téléphone, la date</p><div class="tn-p"><h3>D’où vient cette date</h3><p class="tn-g">TVA due depuis le <b>12 sept. 2026</b></p><p class="e-hint">Ce jour-là, tu avais encaissé 43 500 € HT, plus que le seuil majoré.</p><svg viewBox="0 -8 640 234" style="width:100%;display:block" role="img" aria-label="CA encaissé HT cumulé de janvier à septembre 2026 : 43 500 euros le 12 septembre, au-dessus du seuil majoré de 41 250 euros"><path d="M0 190 H32.8 V171.0 H105.5 V152.0 H173.5 V131.8 H243.8 V112.8 H314.1 V95.0 H386.8 V74.8 H457.1 V53.4 H536.8 V36.8 H595.5 V17.8 H640 V190 Z" fill="var(--green-deep)" opacity=".55"/><path d="M0 190 H32.8 V171.0 H105.5 V152.0 H173.5 V131.8 H243.8 V112.8 H314.1 V95.0 H386.8 V74.8 H457.1 V53.4 H536.8 V36.8 H595.5 V17.8 H640" fill="none" stroke="var(--green)" stroke-width="2.5"/><line x1="0" x2="640" y1="41.6" y2="41.6" stroke="var(--muted-2)" stroke-dasharray="3 4"/><text x="0" y="63.6" font-size="19" fill="var(--muted)">Seuil de base 37 500 € HT</text><line x1="0" x2="640" y1="26.7" y2="26.7" stroke="var(--muted-2)" stroke-dasharray="3 4"/><text x="0" y="20.7" font-size="19" fill="var(--muted)">Seuil majoré 41 250 € HT</text><circle cx="595.5" cy="17.8" r="6" fill="var(--red)"/><text x="585.5" y="16.8" text-anchor="end" font-size="19" font-weight="700" fill="var(--text)">12 sept. : 43 500 € HT</text><text x="0.0" y="215" font-size="19" fill="var(--muted)">janv.</text><text x="211.0" y="215" font-size="19" fill="var(--muted)">avril</text><text x="424.3" y="215" font-size="19" fill="var(--muted)">juil.</text><text x="569.7" y="215" font-size="19" fill="var(--muted)">sept.</text></svg>
+<table class="e-t tn-t"><tr><th>Encaissé</th><th class="d">HT</th><th class="d">Cumul HT</th></tr><tr><td>12 sept.</td><td class="d mono">4 800 €</td><td class="d mono">43 500 €<small>dépasse le seuil majoré</small></td></tr><tr><td>18 août</td><td class="d mono">4 200 €</td><td class="d mono">38 700 €<small>dépasse le seuil de base</small></td></tr><tr><td>15 juil.</td><td class="d mono">5 400 €</td><td class="d mono">34 500 €</td></tr></table><a class="tn-a">Voir les 6 précédents</a>
+<dl class="tn-l"><div><dt>Non compté, client hors de France</dt><dd>1 500 € HT</dd></div>
+<div><dt>Début d’activité<small>seuils entiers, pas de prorata en 2026</small></dt><dd>3 mars 2024</dd></div>
+<div><dt>Option avant le seuil</dt><dd>aucune</dd></div></dl>
+<p class="e-hint">Une ligne fausse ? Corrige-la : la date se recalcule.</p></div></section>
+<section class="tn-s l"><p class="tn-n">6. L’alerte au Pilote et dans Obligations</p><div class="tn-p tn-av"><h3>1 facture payée sans TVA, à vérifier</h3><p>TVA due depuis le 12 sept. 2026. Le mois du travail n’est pas noté sur cette facture : s’il est d’avant, tu ne dois rien.</p><div class="tn-b"><span class="e-btn go">Vérifier</span></div></div>
+<p class="tn-n" style="margin-top:28px!important">7. La facture, une fois répondu</p><div class="tn-p tn-av"><dl class="tn-l"><div><dt>2026-014, Atelier Exemple<small>TVA non due : travail terminé le 4 sept. 2026</small></dt><dd>3 600 € HT<small>payée</small></dd></div></dl><a class="tn-a">Revenir sur cette réponse</a></div></section></div>
+</div></body></html>

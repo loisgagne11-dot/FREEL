@@ -447,7 +447,7 @@ function PartiePlafond({ s, ouverte }: { readonly s: ModeleSynthese; readonly ou
       {tvaDue !== null ? <Ligne libelle="TVA">{tvaDue}</Ligne> : franchise !== undefined && (
         <>
           <Ligne libelle={<>Autre seuil, la franchise de TVA, sur <Montant>{eur(franchise.seuil)}</Montant> HT</>}>{pct(franchise.encaisse / franchise.seuil)}</Ligne>
-          <Jauge part={franchise.encaisse / franchise.seuil} projetee={s.projeteSeuils / franchise.seuil} />
+          <Jauge part={franchise.encaisse / franchise.seuil} projetee={franchise.projete / franchise.seuil} />
         </>
       )}
     </Partie>

@@ -1,4 +1,5 @@
 import type { DateISO, Euros } from '../types';
+import type { TvaNonDue } from './tvaNonDue';
 import type { TvaEnDedans } from './tvaEnDedans';
 import { euros } from '../types';
 import { joursEntre } from '../dates';
@@ -88,6 +89,8 @@ export interface RecetteSuivie {
   readonly tvaCollectee?: Euros | null;
   /** La TVA à ta charge (lot 69 bis) : voir `tvaEnDedans.ts`. */
   readonly tvaEnDedans?: TvaEnDedans | null;
+  /** La raison pour laquelle elle n'en doit pas (lot 105) : voir `tvaNonDue.ts`. */
+  readonly tvaNonDue?: TvaNonDue | null;
 }
 
 /**
@@ -134,10 +137,12 @@ export interface MontantsFacture {
 export function montantsDeLaFacture(r: {
   readonly montant: Euros;
   readonly tvaCollectee?: Euros | null;
+  readonly tvaNonDue?: TvaNonDue | null;
 }): MontantsFacture {
   // `undefined` comme `null` : la recette est d'avant le schéma 9, ou la TVA
   // n'a jamais été renseignée. Dans les deux cas on ne la connaît pas.
-  const tva = r.tvaCollectee ?? null;
+  // Dite non due (lot 105), elle est connue : le client a payé le hors-taxes.
+  const tva = r.tvaCollectee ?? (r.tvaNonDue == null ? null : euros(0));
   if (tva === null) {
     return { ht: r.montant, tva: null, ttc: null, sansTva: false };
   }

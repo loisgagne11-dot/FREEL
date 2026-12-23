@@ -1,0 +1,42 @@
+/* « D'où vient cette date » (lot 105, planche `tva-due-ou-pas`, vue 3). */
+.passage { display: flex; flex-direction: column; gap: 14px; min-width: 0; font-weight: 400; }
+.passage p { margin: 0; font-size: 14px; color: var(--muted); }
+.graphe { position: relative; height: 190px; margin-bottom: 24px; }
+.graphe svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.aire { fill: var(--green-deep); opacity: 0.55; }
+.courbe { fill: none; stroke: var(--green); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+.trait { stroke: var(--muted-2); stroke-dasharray: 3 4; vector-effect: non-scaling-stroke; }
+/* Enfants directs : un montant est lui-même un `span`, il sortait de sa phrase. */
+.graphe > span { position: absolute; font-size: 12px; line-height: 16px; white-space: nowrap; color: var(--muted); }
+.seuil { left: 0; }
+.graphe .point { width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: var(--red); }
+.graphe > .legende { transform: translateX(-100%); margin: -19px 0 0 -8px; font-weight: 650; color: var(--text); }
+.graphe .mois { top: calc(100% + 6px); }
+.tableau { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.tableau th { padding: 0 12px 8px 0; font-size: 12.5px; font-weight: 500; text-align: left; color: var(--muted); }
+.tableau td { padding: 10px 12px 10px 0; border-top: 1px solid var(--line); vertical-align: top; }
+.tableau th:nth-last-child(-n + 2), .tableau td:nth-last-child(-n + 2) { text-align: right; white-space: nowrap; }
+.tableau th:last-child, .tableau td:last-child { padding-right: 0; }
+.tableau td:last-child { font-weight: 600; }
+.tableau small { display: block; font-size: 12.5px; font-weight: 400; color: var(--muted); }
+.client { overflow-wrap: anywhere; }
+.plus {
+  align-self: flex-start; min-height: 44px; padding: 0; border: 0; background: none;
+  font: inherit; font-size: 14px; font-weight: 600; color: var(--green); cursor: pointer;
+}
+.plus:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.faits { margin: 0; }
+.faits > div { display: flex; justify-content: space-between; gap: 14px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.faits dt small { display: block; font-size: 12.5px; color: var(--muted); }
+.faits dd { margin: 0; font-weight: 600; text-align: right; }
+.faits a { color: inherit; }
+/* Au téléphone, le client passe sous la date : quatre colonnes ne tenaient pas dans 320 px. */
+@media (max-width: 760px) {
+  .tableau thead th:nth-child(2) { display: none; }
+  .tableau .client { display: none; }
+  .tableau tbody small.sousDate { display: block; }
+}
+@media (min-width: 761px) { .tableau tbody small.sousDate { display: none; } }
+
+/* L'invite de la ligne fermée, dans Réglages › TVA. */
+.invite { color: var(--green); font-weight: 600; }

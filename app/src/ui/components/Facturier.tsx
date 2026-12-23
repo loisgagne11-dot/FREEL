@@ -15,7 +15,6 @@ import { dateISO } from '../../domain/types';
 import type { Recette } from '../../state/schema';
 import { dateDuJour, moisCourant } from '../../state/selecteurs';
 import type { LigneDuFacturier } from '../../state/selecteurs.lignes';
-import { defaireTvaACharge } from '../../state/ecritures.tvaACharge';
 import { type StockageJustificatifs, stockageIndexedDB } from '../../infra/justificatifs';
 import { type NavigateurPieces, navigateurReel, ouvrirPiece } from '../../infra/justificatifs.ouverture';
 import { eur } from '../format';
@@ -103,7 +102,7 @@ const PanneauTvaACharge = lazy(() => import('./Facturier.tvaACharge')
 
 /** La facture encaissée, sans TVA à ta charge encore fixée, que l'adresse désigne. */
 const recetteATaxer = (faits: { readonly recettes: readonly Recette[] }, id: string | null): Recette | null =>
-  faits.recettes.find((r) => r.id === id && r.encaisseeLe !== null && r.tvaEnDedans == null) ?? null;
+  faits.recettes.find((r) => r.id === id && r.encaisseeLe !== null && r.tvaEnDedans == null && r.tvaNonDue == null) ?? null;
 
 const stockageParDefaut = stockageIndexedDB();
 const navigateurParDefaut = navigateurReel();
@@ -294,9 +293,15 @@ export function Facturier(
       envoyer: () => setAEnvoyer(f),
       justifier: () => setAJustifier(f),
       payerLaTva: () => setATaxer(r),
+      /* Les deux retours chargent leur écriture au clic : un geste rare, et la
+         liste est au bord de son budget. */
       defaireLaTva: () => {
-        const motif = defaireTvaACharge(r.id);
-        signaler(motif ?? `TVA à ta charge défaite sur la facture ${r.numero || 'sans numéro'}.`);
+        void import('../../state/ecritures.tvaACharge').then((m) => signaler(m.defaireTvaACharge(r.id)
+          ?? `TVA à ta charge défaite sur la facture ${r.numero || 'sans numéro'}.`));
+      },
+      revenirSurLaTva: () => {
+        void import('../../state/ecritures.tvaNonDue').then((m) => signaler(m.revenirSurTvaNonDue(r.id)
+          ?? `Réponse reprise sur la facture ${r.numero || 'sans numéro'}.`));
       },
       revoir: onRevoir === undefined || r.numero === '' || !emiseParFreel(r) || recopieSonNumero(r)
         ? undefined : () => onRevoir(r.numero),
@@ -434,12 +439,11 @@ export function Facturier(
         )}
       </Volet>
 
-      {/* Le geste se dit par ce qu'il fait (lot 75, audit du 19/12) : « TVA à
-          ta charge » nommait un montant, pas une action. Le montant garde son
-          nom — « dont TVA à ta charge » — dans le panneau et sur la ligne. */}
+      {/* Le volet pose la question (lot 105) : « Payer la TVA moi-même »
+          supposait la réponse, sur une facture qui n'en devait parfois pas. */}
       <Volet
         ouvert={aTaxer !== null}
-        titre="Payer la TVA moi-même"
+        titre={`${aTaxer?.encaisseeLe === null ? 'Émise' : 'Payée'} sans TVA`}
         onFermer={() => setATaxer(null)}
       >
         {aTaxer !== null && (

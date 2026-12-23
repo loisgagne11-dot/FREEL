@@ -2133,3 +2133,14 @@ Relevé sur le jeu d'essai au 15/12, ses deux factures sans TVA fixées « à ta
 | Facturé par client, par mission | 77 160 € | **75 160 € HT**, comme Factures | `partsDe` |
 | Total du livre des recettes, recouvrement | Au montant reçu | Hors taxes, comme l'export | `totaliser`, `recouvrementDe` |
 | TVA encore dans le chiffre d'affaires | Absent | 2 000 €, avant de la fixer | `tvaSupposeeDesEncaissementsSansTva` |
+
+## 23/12 — Lot 105, TVA due ou pas
+
+Relevé sur le jeu d'essai au 15/12.
+
+| Nombre lu | Avant | Après | Source unique |
+|---|---|---|---|
+| CA encaissé HT au jour du passage | Absent | 41 760 € HT le 26 juin 2026 | `origineDuPassage` |
+| Seuil dépassé, prorata compris | Absent | 41 250 € HT | `seuilsTvaPourAnnee` |
+| Cumul HT, encaissement par encaissement | Absent | Un graphe en marches et un tableau | `origineDuPassage` |
+| Encaissé hors du seuil de TVA | Compté dedans | À part, quand il y en a | `recettesDuSeuilDeTva` |

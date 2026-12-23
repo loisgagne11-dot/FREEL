@@ -434,7 +434,7 @@ describe('le dossier', () => {
     expect(await titreDuDossier()).toBe('Déclarer la TVA 2026');
     expect(screen.getByText(/^3 prestations d’après ton passage à la TVA \(juin 2026\) n’ont pas de TVA connue \(n° 2026-007 .*n° F-ESSAI-1/u)).toBeTruthy();
     // Chaque pièce mène au geste (lot 69 bis).
-    const liens = within(dossier()).getAllByRole('link', { name: 'Payer la TVA moi-même →' });
+    const liens = within(dossier()).getAllByRole('link', { name: 'Vérifier la TVA →' });
     expect(liens).toHaveLength(3);
     expect(liens.at(-1)?.getAttribute('href')).toBe('#/factures/tva-r-sans-tva');
   });

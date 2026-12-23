@@ -5,6 +5,7 @@ import { type EcartAvecLePlanning, cleDuNom } from '../../domain/calculs/lignesF
 import { emiseParFreel } from '../../domain/calculs/emission';
 import { horsTaxesDe } from '../../domain/calculs/partiesDesFactures';
 import { partsDe } from '../../domain/calculs/tvaEnDedans';
+import type { TvaNonDue } from '../../domain/calculs/tvaNonDue';
 import { joursEntre } from '../../domain/dates';
 import type { DateISO, Mois } from '../../domain/types';
 import { dateDuJour } from '../../state/selecteurs';
@@ -27,6 +28,7 @@ export interface GestesDeFacture {
   readonly justifier: () => void;
   readonly payerLaTva: () => void;
   readonly defaireLaTva: () => void;
+  readonly revenirSurLaTva: () => void;
   readonly revoir?: (() => void) | undefined;
   readonly reprendre?: (() => void) | undefined;
   readonly ouvrirPiece?: (() => void) | undefined;
@@ -84,7 +86,7 @@ function etatDe(x: FactureDeLEcran, annee: string, liee: string | null): EtatDit
     };
   }
   if (x.tvaDue !== null) {
-    return { ton: 'souci', partout: true, texte: <><Montant>{eur(x.tvaDue)}</Montant> de TVA à ta charge</> };
+    return { ton: 'souci', partout: true, texte: <><Montant>{eur(x.tvaDue)}</Montant> de TVA à vérifier</> };
   }
   if (x.ecart !== null && x.ecart.montant !== 0) return { ton: 'souci', partout: true, texte: <EcartDit ecart={x.ecart} /> };
   if (statut === 'encaissee') {
@@ -255,7 +257,7 @@ function GestePrincipal(
     : statut === 'emise' ? ['Marquer envoyée', g.envoyer] as const
       : statut === 'envoyee' ? ['Noter le paiement', g.encaisser] as const
         : statut === 'en_retard' ? ['Relancer', g.relancer] as const
-          : x.tvaDue !== null ? ['Payer la TVA moi-même', g.payerLaTva] as const
+          : x.tvaDue !== null ? ['Vérifier la TVA', g.payerLaTva] as const
             : x.partie === 'souci' ? ['Corriger la facture', g.corriger] as const
               : ['', undefined] as const;
   if (faire === undefined) return null;
@@ -289,6 +291,7 @@ function Complement(
           <Montant>{eurExact(parts.tva ?? 0)}</Montant>, fixée le {jourCourt(r.tvaEnDedans.le, annee)}
         </Champ>
       )}
+      {r.tvaNonDue != null && <Champ libelle="TVA non due">{raisonDite(r.tvaNonDue, annee)}</Champ>}
       {statut !== 'annulation' && (statut !== 'brouillon' || noms.length > 0) && (
         <Champ libelle="Mission">{noms.length === 0 ? 'aucune ne la reconnaît' : noms.join(', ')}</Champ>
       )}
@@ -305,6 +308,9 @@ function Complement(
     </div>
   );
 }
+
+const raisonDite = (n: TvaNonDue, annee: string): string => (n.raison === 'mois' ? `travail de ${moisLong(n.mois).toLowerCase()}`
+  : n.raison === 'acheve' ? `travail terminé le ${jourCourt(n.acheveLe, annee)}` : `activité exonérée, ${n.texte}`);
 
 function AutresGestes({ x, gestes: g }: { readonly x: FactureDeLEcran; readonly gestes: GestesDeFacture }) {
   const { recette: r, statut } = x.facture;
@@ -325,6 +331,9 @@ function AutresGestes({ x, gestes: g }: { readonly x: FactureDeLEcran; readonly 
       {(statut === 'envoyee' || (statut === 'en_retard' && r.envoyeeLe != null)) && geste('Corriger la date d’envoi', g.envoyer)}
       {(statut === 'emise' || statut === 'en_retard') && geste('Noter le paiement', g.encaisser)}
       {r.tvaEnDedans != null && geste('Défaire la TVA à ta charge', g.defaireLaTva)}
+      {vivante && r.tvaNonDue != null && geste('Revenir sur « TVA non due »', g.revenirSurLaTva)}
+      {/* Pas encore payée, l'alerte la compte aussi : sans ce geste, rien ne la levait. */}
+      {x.tvaARepondre && geste('La TVA n’est pas due', g.payerLaTva)}
       {geste('Ouvrir la pièce', g.ouvrirPiece)}
       {geste(ailleurs ? (r.justificatifId != null ? 'Remplacer le PDF' : 'Joindre le PDF')
         : (r.justificatifId != null ? 'Pièce jointe' : 'Joindre une pièce'), g.justifier)}
