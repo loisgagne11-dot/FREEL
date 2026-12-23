@@ -17,6 +17,12 @@
 
 /* ── Le compte, à l'instant ─────────────────────────────────────────────── */
 
+.importer {
+  min-height: 44px; margin-left: auto; padding: 0 12px; border: 1.5px solid var(--green); border-radius: 999px; background: none; color: var(--green);
+  font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer;
+}
+.importer:hover { background: var(--tint-2); }
+
 .solde { display: block; width: 100%; padding: 0; border: 0; border-radius: 12px; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
 .solde:hover { background: var(--tint-2); }
 .chiffre { display: block; font-size: 46px; line-height: 1.05; font-weight: 700; letter-spacing: -0.045em; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -177,7 +183,7 @@ button.repere:hover { background: var(--tint-2); }
 .courbe text { font-family: var(--mono); font-size: 12px; fill: var(--muted); }
 
 .solde:focus-visible, .parts button:focus-visible, .bouton:focus-visible, .pas button:focus-visible, .annee button:focus-visible, .graphe svg:focus-visible,
-.repere:focus-visible, .lienVert:focus-visible, .groupeTete:focus-visible, .vues button:focus-visible, .etSi:focus-visible, .geste:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.importer:focus-visible, .repere:focus-visible, .lienVert:focus-visible, .groupeTete:focus-visible, .vues button:focus-visible, .etSi:focus-visible, .geste:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 
 @media (min-width: 761px) {
   .carte { padding: 22px 24px; border-radius: var(--r); }
