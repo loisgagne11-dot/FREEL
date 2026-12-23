@@ -66,6 +66,7 @@ porte pas.
 | **À toi au prochain paiement** | Au Pilote, quand rien n'est reçu dans le mois : ta part de la prochaine facture attendue, « ≈ » parce qu'elle est prévue. |
 | **Impôt provisionné** (« à provisionner » pour la part d'un mois) | L'impôt de l'année projetée au simulateur, pour la part déjà encaissée, − ce qui est déjà prélevé pour la même année. Un virement du compte pro qui finance un prélèvement compte comme prélevé, une seule fois. Jamais « à ajouter », ni « à garder de côté ». |
 | **TVA due** | La TVA collectée moins la TVA déductible, à payer à sa déclaration. |
+| **Passage à la TVA** | Le jour où la franchise cesse : celui de l'encaissement qui dépasse le seuil majoré, ou le 1ᵉʳ janvier qui suit un dépassement du seuil de base. Se compte hors taxes, prorata compris l'année de création. | Les clients établis hors de France, les activités exonérées. |
 | **TVA récupérée** | La TVA des achats payés sur la période que la loi laisse déduire, pièce à l'appui. Jamais celle d'un billet de transport de personnes ; pas celle d'un « Déplacement » tant qu'on n'a pas dit si c'en était un. | La TVA autoliquidée sur un achat hors de France : due et déduite ensemble, elle se dit à part. |
 
 ## L'activité
@@ -75,7 +76,7 @@ porte pas.
 | **Carnet de commandes** | Les missions signées : leurs jours restant à produire et ce qu'ils facturent. Une mission sans date de fin ni volume compte ses jours à venir au planning, douze mois au plus ; sans planning non plus, elle ne se compte pas, et l'écran le dit. Un seul calcul, `etatDuCarnet`, pour Activité › Missions et la Synthèse. |
 | **TJM** | Le tarif journalier d'une mission, hors taxes. |
 | **TJM moyen** | Le CA au planning de l'année ÷ ses jours au planning : une moyenne **pondérée par les jours**. Sans planning, la moyenne simple des tarifs signés, et la source le dit. |
-| **Seuil de CA** | Le plafond de recettes du régime micro, prorata compris l'année de création. « Plafond micro » dans le dossier de financement, le rapport PDF et les Réglages, sous son nom réglementaire. |
+| **Seuil de CA micro** | Le plafond de recettes du régime micro, hors taxes, prorata compris l'année de création ; une TVA à ta charge n'y entre pas. À ne pas confondre avec les seuils de la franchise de TVA, plus bas, lus au montant reçu. « Plafond micro » dans le dossier de financement, le rapport PDF et les Réglages, sous son nom réglementaire. |
 | **Marge sous le plafond** | Le plafond − le CA projeté au 31/12 (« marge prévue ») ; l'écart avec l'encaissé à ce jour se dit dessous, nommé. |
 | **Facturé, payé (Factures)** | Hors taxes, les factures émises dans la période choisie, brouillons et annulées exclus ; payé, la part de ces factures dont l'argent est arrivé, même si elles demandent encore un geste. |
 | **À encaisser / attendu** | « À encaisser » : toutes les factures envoyées non payées, HT. « Attendu d'ici le 31 décembre » : la part qui arrive avant la fin de l'année, à l'échéance de chaque client. |

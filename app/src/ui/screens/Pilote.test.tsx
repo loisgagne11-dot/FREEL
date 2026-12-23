@@ -100,7 +100,7 @@ describe('la page de la planche, au bureau', () => {
     const t = texteDe(await carte('Ton année 2026'));
     expect(t).toMatch(/Bénéfice après impôt 44 538 € ≈ 48 400 € au 31 décembre/u);
     expect(t).toMatch(/Chiffre d’affaires encaissé, HT 72 480 € \+48 720 € par rapport au 30 novembre 2025/u);
-    expect(t).toMatch(/Seuil de CA, 83 600 € ● pas de dépassement prévu 87 % encaissé 95 % prévu, 79 680 € marge 3 920 €/u);
+    expect(t).toMatch(/Seuil de CA micro, 83 600 € HT ● pas de dépassement prévu 87 % encaissé 95 % prévu, 79 680 € HT marge 3 920 € HT/u);
   });
 
   it('sans foyer fiscal, l’intitulé dit avant impôt, et aucun montant ne compte l’impôt pour zéro', async () => {
@@ -168,9 +168,9 @@ describe('le détail, au clic', () => {
     useFaits.setState({ faits: { ...novembre, recettes: [...novembre.recettes, { ...attendue, id: 'z', numero: '2026-012', clientNom: 'Studio Démo', montant: euros(6320), tvaCollectee: euros(1264) }] } });
     render(<Pilote />);
     const t = texteDe(await carte('Ton année 2026'));
-    expect(t).toMatch(/Seuil de CA, 83 600 € ▲ dépassement prévu en décembre.*au-dessus 2 400 €/u);
+    expect(t).toMatch(/Seuil de CA micro, 83 600 € HT ▲ dépassement prévu en décembre.*au-dessus 2 400 €/u);
     fireEvent.click(await screen.findByRole('button', { name: /La facture 2026-012 fait dépasser/u }));
-    expect(await volet()).toMatch(/Au-dessus du seuil de 83 600 €2 400 €Si 2026-012 est payée en janvierPrévu au 31 décembre79 680 €= Marge sous le seuil3 920 €/u);
+    expect(await volet()).toMatch(/Au-dessus du seuil de 83 600 € HT2 400 €Si 2026-012 est payée en janvierPrévu au 31 décembre79 680 €= Marge sous le seuil3 920 €/u);
   });
 });
 
@@ -246,7 +246,7 @@ describe('« À faire »', () => {
     const lignes = within(await carte('À faire')).getAllByRole('listitem').map(texteDe);
     expect(screen.getAllByRole('heading', { level: 3 }).map(texteDe).slice(0, 2)).toEqual(['▲ En retard 2', '◇ À faire 2']);
     expect(lignes[0]).toBe('Déclarer l’URSSAF T3limite le 31 octobre4 598 €Déclarer ›');
-    expect(lignes[1]).toMatch(/^2 factures sans TVAi?La TVA est due depuis juin 2026.*redevable depuis juinCorriger ›$/u);
+    expect(lignes[1]).toMatch(/^2 factures sans TVA, à vérifieri?TVA due depuis le 26 juin 2026\..*Le mois du travail n’est pas noté.*Vérifier ›$/u);
     expect(lignes[2]).toMatch(/^CFE 2026.*le 15 décembre214 €Payer ›$/u);
     expect(lignes[3]).toMatch(/^Plateforme agréée.*obligatoire depuis le 1ᵉʳ septembreChoisir ›$/u);
   });

@@ -157,7 +157,7 @@ export function Boucler({ mois, aujourdhui, lecture, vise, onVu, onChoisir, onCo
         valeur={{ fait: 'Déclarée', a_faire: 'À déclarer', a_venir: '', en_retard: 'En retard' }[d.etat]}
       >
         <ul className={styles.detail}>
-          <li><span>Encaissé sur la période<small>c’est lui que tu déclares, pas le facturé</small></span><b><Montant>{eur(d.encaisse)}</Montant></b></li>
+          <li><span>Encaissé HT sur la période<small>c’est lui que tu déclares, pas le facturé</small></span><b><Montant>{eur(d.encaisse)}</Montant></b></li>
         </ul>
         {d.etat === 'a_venir' && <p className={styles.note}>La période n’est pas close : elle se déclare une fois finie.</p>}
         {!d.declaree && (
@@ -183,7 +183,7 @@ function Factures({ f, fin, onOuvrir }: {
         n > 0 ? `${n > 1 ? `${n} ` : ''}à émettre${fin}` : '',
         ecarts > 0 ? `${ecarts} émise${s(ecarts)} à revoir` : ''
       ].filter((x) => x !== '').join(', ') || (f.total > 1 ? 'toutes émises' : 'émise')}
-      valeur={n > 0 ? <Montant>{eur(f.montantAEmettre)}</Montant> : ecarts > 0 ? `${ecarts} écart${s(ecarts)}` : 'Fait'}
+      valeur={n > 0 ? <><Montant>{eur(f.montantAEmettre)}</Montant> HT</> : ecarts > 0 ? `${ecarts} écart${s(ecarts)}` : 'Fait'}
     >
       <ul className={styles.detail}>
         {aEmettre.map((b) => (

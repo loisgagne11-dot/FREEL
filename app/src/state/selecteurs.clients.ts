@@ -151,7 +151,7 @@ function unClient(
 
   return {
     cle: fiche?.id ?? cleSansFiche(nom), nom, fiche,
-    facture: euros(delAnnee.reduce((t, f) => t + f.recette.montant, 0)),
+    facture: euros(delAnnee.reduce((t, f) => t + partsDe(f.recette).ht, 0)),
     nombre: delAnnee.length,
     part: null,
     dues: dues.map((facture) => duePar(facture, habitude, aujourdhui)),

@@ -18,6 +18,7 @@ import type { Depense } from '../domain/calculs/depenses';
 import type { CaisseRetraite, PeriodeBareme } from '../domain/bareme/urssaf';
 import type { ModeReglement } from '../domain/calculs/livreRecettes';
 import type { TvaEnDedans } from '../domain/calculs/tvaEnDedans';
+import type { TvaNonDue } from '../domain/calculs/tvaNonDue';
 import type { MouvementBancaire } from '../domain/calculs/banque';
 import type { PeriodeDeclaree } from '../domain/calculs/declarations.declarees';
 import type { AjustementJour, Ajustements, Rythme } from '../domain/calculs/planning';
@@ -180,6 +181,11 @@ export type { PieceAFournir };
  * (`projetImmobilier`). Une version antérieure le lirait sans le voir et
  * l'effacerait au premier renvoi. Elle doit refuser le dossier. Aucune
  * migration : le champ est facultatif, et absent avant.
+ *
+ * 45 (lot 107) : « la TVA n'était pas due » (`Recette.tvaNonDue`). Une version
+ * antérieure ne lirait pas la réponse : elle provisionnerait la TVA d'une
+ * facture qui n'en doit pas, et rouvrirait l'alerte. Elle doit refuser le
+ * dossier. Aucune migration : le champ est facultatif, et absent avant.
  *
  * 46 (lot 108) : le client facturé dans la clé des comptes rendus
  * (`NoteCra.clientFacture`, `SuiviCra.clientFacture`), et qui en reçoit un
@@ -623,6 +629,8 @@ export interface Recette {
    * `VERSION_SCHEMA`.
    */
   readonly tvaEnDedans?: TvaEnDedans | null;
+  /** Pourquoi cette facture ne doit pas la TVA (lot 107, `calculs/tvaNonDue`). */
+  readonly tvaNonDue?: TvaNonDue | null;
   /** Recette globalisée en fin de journée, sans identité de client. */
   readonly globalisee?: boolean;
   /**

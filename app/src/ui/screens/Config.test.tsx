@@ -225,7 +225,7 @@ describe('profil', () => {
     await afficher('tva/option');
     // Le jour, puis le mois des prestations qui la portent (lot 69).
     expect(screen.getByText('le 10 septembre 2026')).toBeTruthy();
-    expect(screen.getByText(/d’après tes encaissements ; sur tes prestations de septembre 2026/)).toBeTruthy();
+    expect(screen.getByText(/seuil dépassé, sur tes prestations de septembre 2026/)).toBeTruthy();
   });
 });
 
@@ -1355,7 +1355,7 @@ describe('navigation entre les sections', () => {
   it.each([
     ['identite', ['nom', 'siret', 'adresse', 'nom-famille', 'prenom']],
     ['regime', ['type', 'debut', 'caisse', 'periodicite', 'acre', 'vl', 'periodes']],
-    ['tva', ['numero', 'regime', 'ca3', 'debits', 'option']],
+    ['tva', ['passage', 'numero', 'regime', 'ca3', 'debits', 'option']],
     ['factures', ['emission', 'iban', 'bic', 'plateforme', 'mentions']],
     ['foyer', ['situation', 'parts', 'autres-revenus', 'per', 'pensions', 'reductions', 'credits']],
     ['objectifs', ['ca', 'besoin', 'repos', 'feries']],

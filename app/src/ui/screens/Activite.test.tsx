@@ -99,9 +99,9 @@ describe('missions', () => {
     // leur propre élément : on interroge le texte de la cellule entière plutôt
     // qu'un nœud unique.
     const cellule = (libelle: string) => ligne.querySelector(`[data-libelle="${libelle}"]`)?.textContent ?? '';
-    expect(cellule('Facturé')).toMatch(/6\s000/u);
-    expect(cellule('Encaissé')).toMatch(/4\s000/u);
-    expect(cellule('Encaissé')).toMatch(/reste\s*2\s000/u);
+    expect(cellule('Facturé HT')).toMatch(/6\s000/u);
+    expect(cellule('Encaissé HT')).toMatch(/4\s000/u);
+    expect(cellule('Encaissé HT')).toMatch(/reste\s*2\s000/u);
   });
 
   it('signale un TJM absent au lieu d’en supposer un', async () => {
