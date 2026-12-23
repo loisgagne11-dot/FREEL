@@ -41,12 +41,13 @@ import type { NatureDeclaration, PeriodeDeclaree } from '../domain/calculs/decla
 import { ordreDesDeclarees, periodeSelonLeMoisDeLAppel } from '../domain/calculs/declarations';
 import { LIEUX, type AjustementJour, type Ajustements, type Lieu, type Rythme } from '../domain/calculs/planning';
 import type { Echeance } from '../domain/calculs/provisions';
+import type { DestinataireCra, SuiviCra } from '../domain/calculs/suiviCra';
 import {
   FORMULE_PAR_DEFAUT, echeanceDe, formuleDepuisJours, formuleOuNull
 } from '../domain/calculs/delaiPaiement';
 import {
   type Client, type ClientOperationnel, type Conge, type Entreprise, type Faits,
-  type Mission, type Recette, VERSION_SCHEMA,
+  type Mission, type NoteCra, type Recette, VERSION_SCHEMA,
   entrepriseVide, faitsVides
 } from './schema';
 import { entiteVide } from './schema.entite';
@@ -773,6 +774,32 @@ function recettesDuSchema28(recettes: readonly Recette[]): readonly Recette[] {
 }
 
 /**
+ * v44 → v45 : le client facturé entre dans la clé des notes et des suivis.
+ *
+ * L'ancien document ne portait que le client final. Quand deux clients facturés
+ * mènent au même, il réunissait les deux : la phrase et la date d'envoi valent
+ * donc pour CHACUN, et l'élément se recopie. N'en garder qu'un redemanderait
+ * d'envoyer un compte rendu déjà signé.
+ *
+ * Aucune mission ne porte plus ce nom : il se rattache à lui-même, comme en
+ * direct. Rien ne s'efface, et il réapparaît si la mission revient.
+ */
+function destinatairesDuSchema45<T extends DestinataireCra>(brut: unknown, missions: readonly Mission[]): readonly T[] {
+  if (!Array.isArray(brut)) return [];
+  return (brut as T[]).flatMap((e): T[] => {
+    if (typeof e.clientFacture === 'string') return [e];
+    if (e.destinataire === '') return [{ ...e, clientFacture: '' }];
+    const factures = new Set(missions.flatMap((m) => m.entites
+      .filter((x) => (x.nom !== '' ? x.nom : m.clientNom) === e.destinataire)
+      .flatMap((x) => [
+        m.clientNom,
+        ...(m.facturation === 'par_client' ? x.rythmes.map((r) => r.facturerA?.trim() ?? '').filter((n) => n !== '') : [])
+      ])));
+    return [...(factures.size === 0 ? [e.destinataire] : factures)].map((clientFacture) => ({ ...e, clientFacture }));
+  });
+}
+
+/**
  * Complète un bloc validé avec les valeurs par défaut des champs absents, et
  * CONVERTIT les formats des schémas antérieurs.
  *
@@ -883,6 +910,7 @@ function recettesDuSchema28(recettes: readonly Recette[]): readonly Recette[] {
  */
 export function completerFaits(brut: unknown): Faits {
   const { partGardeeAuVersement: partGardee, ...o } = brut as Record<string, unknown>;
+  const missions = missionsDuSchema1(o['missions']);
   const defauts = faitsVides();
   const entreprise = (typeof o['entreprise'] === 'object' && o['entreprise'] !== null)
     ? o['entreprise'] as Partial<Entreprise>
@@ -908,7 +936,9 @@ export function completerFaits(brut: unknown): Faits {
        la projection — le lit déjà par `formuleOuNull`. Le faire aussi au
        chargement aurait coûté un parcours de la liste à tous les utilisateurs
        pour une valeur qu'aucun d'eux n'a encore saisie. */
-    missions: missionsDuSchema1(o['missions']),
+    missions,
+    notesCra: destinatairesDuSchema45<NoteCra>(o['notesCra'], missions),
+    suiviCra: destinatairesDuSchema45<SuiviCra>(o['suiviCra'], missions),
     mouvementsBancaires: mouvementsDuSchema4(o['mouvementsBancaires']),
     // Schéma 33 : `lienPiece` n'est PAS comblé dans les listes. Champ facultatif,
     // lu partout par `lienDe` (`?? null`) : « absent » et « aucun lien » sont la

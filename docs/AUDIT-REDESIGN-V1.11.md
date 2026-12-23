@@ -2391,6 +2391,17 @@ Captures Calme et Nuit, 1 440 et 390 px, relues.
 | Téléphone | Un écran de haut ou presque : les parties sont repliées, une année à la fois dans les résultats, douze barres couchées au lieu de trente-trois debout | idem |
 | Nombres de 2027 | 92 116 € au lieu de 92 990 € sur la planche : les congés suivent la règle décidée après elle, un douzième par mois | écart voulu |
 
+## 23/12 — Lot 108, à qui va le compte rendu
+
+Planche `clients-et-comptes-rendus.html`, comparée en image, bureau et 390 px.
+
+| Écran | Livré | Écart |
+|---|---|---|
+| Compte rendu, la liste | Une ligne par document, « N clients finaux réunis », « via X » ou « en direct » ; totaux en documents | Le dessin des groupes change dans le lot des listes groupées |
+| Compte rendu, le document | « Pour » ouvre le choix ; une partie par client final, repliable | « Marquer comme envoyé » sur sa ligne au téléphone, à la place du bouton partagé avec « Imprimer » |
+| « Pour qui ? » | Panneau au bureau, volet au téléphone ; interrupteur éteint cerné, et non plein : plein, il se lisait allumé en Nuit | voulu |
+| Papier et PDF | Colonnes Semaine, Tâches, Télétrav., Sur site, Total ; un bandeau par client final | — |
+
 ## 23/12 — Lot 106, le client d'une nouvelle mission
 
 Formulaire de mission : un champ « Pays de ce nouveau client » paraît sous

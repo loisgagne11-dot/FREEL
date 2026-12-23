@@ -2,7 +2,8 @@ import type { DateISO, Euros, Mois } from '../domain/types';
 import type { Lieu } from '../domain/calculs/planning';
 import type { Faits, Mission } from './schema';
 import { craDuMoisParMission } from './selecteurs.activite';
-import { journeesDuMois } from './selecteurs.cra';
+import { type DestinataireCra, TOUT_LE_MOIS } from '../domain/calculs/suiviCra';
+import { concerne, journeesDuMois } from './selecteurs.cra';
 
 /**
  * Ce que la page Planning dit en plus de la grille : où les journées se sont
@@ -68,16 +69,16 @@ export interface LieuxDuMois {
  * (`journeesDuMois`), et non une seconde : la ligne « Lieu à préciser » du
  * planning et « 4 j sans lieu » du document portent sur les mêmes jours.
  *
- * `client` : les seules journées d'un destinataire, pour le « Préciser » de son
+ * `document` : les seules journées d'un destinataire, pour le « Préciser » de son
  * document. Sans lui, choisir les jours d'un client emportait ceux des autres.
  */
 export function lieuxDuMois(
-  faits: Faits, m: Mois, aujourdhui: DateISO, client: string | null = null
+  faits: Faits, m: Mois, aujourdhui: DateISO, document: DestinataireCra = TOUT_LE_MOIS
 ): LieuxDuMois {
   let teletravail = 0; let surSite = 0; let sansLieu = 0; let sansLieuFaits = 0;
   const dates = new Set<DateISO>();
   for (const j of journeesDuMois(faits, m)) {
-    if (client !== null && j.client !== client) continue;
+    if (!concerne(document, j)) continue;
     if (j.lieu === 'teletravail') teletravail += j.quotite;
     else if (j.lieu === 'sur_site') surSite += j.quotite;
     else {

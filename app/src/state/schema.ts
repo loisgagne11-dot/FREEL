@@ -30,7 +30,7 @@ import type { PeriodeOptionVl } from '../domain/calculs/optionVl';
 import type { ModeEmission } from '../domain/calculs/emission';
 import type { Lieu } from '../domain/calculs/planning';
 import type { ProjetImmobilier } from '../domain/calculs/financement';
-import type { SuiviCra } from '../domain/calculs/suiviCra';
+import type { DestinataireCra, EnvoiCra, SuiviCra } from '../domain/calculs/suiviCra';
 import type { Compte } from '../domain/calculs/comptes';
 import type { RegleClassement } from '../domain/calculs/banque.regles';
 
@@ -186,8 +186,15 @@ export type { PieceAFournir };
  * antérieure ne lirait pas la réponse : elle provisionnerait la TVA d'une
  * facture qui n'en doit pas, et rouvrirait l'alerte. Elle doit refuser le
  * dossier. Aucune migration : le champ est facultatif, et absent avant.
+ *
+ * 46 (lot 108) : le client facturé dans la clé des comptes rendus
+ * (`NoteCra.clientFacture`, `SuiviCra.clientFacture`), et qui en reçoit un
+ * chaque mois (`envoisCra`). Une version antérieure chercherait les notes par
+ * le seul client final, mêlerait celles de deux agences, et effacerait les
+ * choix d'envoi au premier renvoi. Elle doit refuser le dossier. Migration :
+ * `destinatairesDuSchema45`.
  */
-export const VERSION_SCHEMA = 45 as const;
+export const VERSION_SCHEMA = 46 as const;
 /** Cinq semaines de cinq jours ouvrés : ce que le propriétaire prend (6/12). */
 export const JOURS_DE_REPOS_PAR_DEFAUT = 25;
 export const CLE_STOCKAGE = 'freel.faits.v1' as const;
@@ -804,19 +811,16 @@ export interface LigneConservee {
  * commence. Un lundi en date ISO ne bouge pas, et la note reste attachée à la
  * semaine qu'elle décrit même si le découpage du document change.
  */
-export interface NoteCra {
+export interface NoteCra extends DestinataireCra {
   /** Le lundi de la semaine décrite, en date ISO. */
   readonly semaine: DateISO;
-  /**
-   * Le client destinataire, ou la chaîne vide pour le document tous clients.
-   *
-   * Le NOM et non l'identifiant du client opérationnel : c'est le nom qui est
-   * imprimé sur le document, et deux entités homonymes rendent de toute façon
-   * une seule ligne dans la synthèse. Renommer un client détache ses notes —
-   * elles ne sont pas perdues, elles cessent d'être proposées, et c'est
-   * préférable à les voir réapparaître sous un nom qui n'est plus le leur.
+  /*
+   * Le destinataire porte des NOMS, pas des identifiants : c'est le nom qui est
+   * imprimé sur le document. Une note s'écrit pour un client final ; le
+   * document réuni de l'agence la relit, il n'en a pas à lui — la retaper deux
+   * fois finirait par faire signer deux récits d'une même semaine. Les deux
+   * noms vides : une phrase du récapitulatif d'avant le schéma 46.
    */
-  readonly destinataire: string;
   readonly texte: string;
 }
 
@@ -854,6 +858,8 @@ export interface Faits {
   readonly notesCra: readonly NoteCra[];
   /** Envoyé / validé / archivé, par dates. Le statut se dérive : `statutCra`. */
   readonly suiviCra: readonly SuiviCra[];
+  /** Qui reçoit un compte rendu chaque mois. Absent : la règle de `recoitChaqueMois`. */
+  readonly envoisCra: readonly EnvoiCra[];
   /**
    * Les opérations du compte, importées depuis un relevé.
    *
@@ -1078,7 +1084,7 @@ export function faitsVides(): Faits {
   return {
     version: VERSION_SCHEMA,
     entreprise: entrepriseVide(),
-    clients: [], missions: [], recettes: [], depenses: [], conges: [], notesCra: [], suiviCra: [],
+    clients: [], missions: [], recettes: [], depenses: [], conges: [], notesCra: [], suiviCra: [], envoisCra: [],
     mouvementsBancaires: [], mouvementsDuCompte: [], comptes: [], reglesClassement: [], periodesUrssafAjoutees: [],
     soldeInitial: 0 as Euros, soldeInitialAu: null, reserve: 0 as Euros, besoinMensuel: 0 as Euros,
     joursDeReposParAn: JOURS_DE_REPOS_PAR_DEFAUT, objectifCaAnnuel: null,
@@ -1137,7 +1143,7 @@ export function motifRefusFaits(brut: unknown): string | null {
   // `echeances` manquait à cette liste : un `echeances: {}` passait, puis
   // faisait tomber l'échéancier au premier `filter`.
   const listes = [
-    'clients', 'missions', 'recettes', 'depenses', 'conges', 'notesCra', 'suiviCra',
+    'clients', 'missions', 'recettes', 'depenses', 'conges', 'notesCra', 'suiviCra', 'envoisCra',
     'mouvementsBancaires', 'mouvementsDuCompte', 'comptes', 'reglesClassement', 'periodesUrssafAjoutees', 'periodesDeclarees', 'echeances', 'pieces'
   ] as const;
   for (const cle of listes) {
@@ -1269,7 +1275,7 @@ const illisible = (cle: string, i: number): string =>
  */
 function motifRefusElements(o: Record<string, unknown>, version: number): string | null {
   const enregistrements = [
-    'clients', 'missions', 'recettes', 'depenses', 'notesCra', 'suiviCra',
+    'clients', 'missions', 'recettes', 'depenses', 'notesCra', 'suiviCra', 'envoisCra',
     'mouvementsBancaires', 'mouvementsDuCompte', 'comptes', 'reglesClassement', 'periodesUrssafAjoutees', 'echeances', 'pieces'
   ] as const;
   for (const cle of enregistrements) {

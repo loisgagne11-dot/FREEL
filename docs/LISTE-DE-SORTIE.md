@@ -77,6 +77,7 @@ Légende : ✅ fait · ◐ partiel · ⬜ pas fait.
 | 57 | La Synthèse en une page : « Ton activité » et « Emprunter » | ✅ planche `synthese-une-page.html` validée le 22/12, mot pour mot : « ok pour tout, tu peux tout coder mais jujste avant, fais une vérification qu'il n'y ait pas de perte de fonction ». Ses demandes, toutes codées : des termes de banque et de comptabilité (réalisé, prévisionnel) ; trois exercices passés au plus et l'année suivante ; la synthèse globale en premier ; la capacité de rémunération mensuelle après impôt en avant ; le chiffre d'affaires et le bénéfice net de chaque mois, avec leurs moyennes ; l'unité écrite sur le graphe ; peu de texte ; des onglets pour relire avant l'export ; « je ne comprends pas le 1518 » : c'était une erreur. Remplace la décision 35 | Lot 99 |
 | 58 | Le Planning et le Compte rendu | ✅ planche `planning.html` validée le 22/12, mot pour mot : « ok pour tout, tu peux tout coder mais jujste avant, fais une vérification qu'il n'y ait pas de perte de fonction ». Ses remarques, toutes dessinées : deux missions la même semaine ou la même journée ; « remet les indicateurs utiles » ; le compte rendu généré depuis le Planning. **On choisit les jours, puis ce qu'on en fait** : remplace le pinceau de la décision 37 | Lot 98 |
 | 59 | « Payée sans TVA » : due ou pas ? | ✅ planche `tva-due-ou-pas.html` validée le 23/12, mot pour mot : « rajoute jutse un "d'ou vient cette date" sur le 1. a coté de la date de passage a la tva pour acceder au .3 sinon tres bien » | Lot 107. |
+| 60 | Client facturé, client final, et à qui va le compte rendu | ✅ planche `clients-et-comptes-rendus.html` validée le 23/12, mot pour mot : « ok tout me va ». Sa demande : « deja il faut qu'on definisse de bon terme » pour l'entité avec qui il signe et qu'il facture, et pour l'entreprise où il travaille ; « il se peut aussi que une de ses entreprises veuille un CRA (mais sans qu'elle n'ait à voir une autre entreprise…) ou ça peut etre l'intermediaire qui me demande un cra avec toutes les entreprises ». Puis, le même jour : « tu peux tout coder et fusionner quand cest bon » | Lot 108 |
 | 35 | Version banque de la Synthèse | ✅ demandée le 19/12 dans la conversation de l'audit de la Synthèse (dossier pour une banque) : « tu peux le faire toi-même ? », « mettre à jour mon appli directement ? ». Lu comme : coder la version banque d'après la maquette de l'audit, en PR à fusionner par le propriétaire (règle 6). Il demande aussi de s'inspirer d'une autre application de budget qu'il utilise : le panneau « Avant de l'envoyer » en reprend la liste « à traiter avant d'envoyer » ; le reste des idées est rangé dans l'audit, à dessiner avant tout code | Lot 72 |
 
 ## Dates officielles relevées (11/11/2026)
@@ -380,6 +381,22 @@ composant quand on y répond : un test la reprend par son libellé.
 | **Le PDF** : trois pages A4, à l'impersonnel, quel que soit l'onglet ouvert | ✅ testé, relu imprimé |
 | **Aucune fonction perdue** : chaque nombre de l'ancienne page et de la version banque comparé avant de coder (`AUDIT-ANCIENNE-VS-NOUVELLE.md`) | ✅ |
 | **Le projet et le foyer s'enregistrent** (`projetImmobilier`, schéma 44), demandé le 22/12 : « synthese : enregistrer ». Seul ce qui a été changé est écrit : un taux de départ jamais touché suit le barème | ✅ testé, rouverture et fichier fabriqué compris |
+
+### Lot 108 — Un compte rendu pour l'agence, ou pour un seul client final (décision 60)
+
+| Ligne | État |
+|---|---|
+| **« Client facturé »** (contrat et facture) et **« client final »** (chez qui il travaille) remplacent « payeur », « client opérationnel » et « donneur d'ordre » à l'écran ; « client » suffit en direct | ✅ |
+| **Le compte rendu réuni** d'un client facturé : ses clients finaux du mois, du plus grand au plus petit, chacun avec son total ; aucun client d'une autre agence | ✅ testé |
+| **Le compte rendu d'un seul client final** : ni l'agence, ni ses autres clients, ni dans le PDF ni dans son nom. Chaque semaine est datée de ses seuls jours : « 02 → 06, 1 j » disait que le reste était pris ailleurs | ✅ testé, muté |
+| **Corrigé : le même client final par deux agences** recevait un seul document, jours additionnés. Deux documents, deux suivis (schéma 46 : notes et dates d'envoi reprises, sous chaque agence concernée) | ✅ testé, muté |
+| **« Chaque mois »**, par destinataire : ce qui entre dans « À envoyer » et dans « Pour boucler le mois ». Sans réglage : un par client final, comme avant | ✅ testé |
+| Les tâches s'écrivent une fois par client final ; les deux documents les relisent | ✅ testé |
+| « Tous clients » devient « Tout le mois, pour toi » : aperçu et PDF, plus d'envoi. Les phrases écrites pour tout le mois y restent | ✅ testé |
+| Facture : la ligne nomme le client final même quand la mission n'en a qu'un ; lignes du plus grand au plus petit ; mêmes jours que le compte rendu réuni | ✅ testé |
+| Renommer un client ou un client final emporte ses comptes rendus | ✅ testé |
+| **Corrigé : un espace en fin de frappe s'effaçait** dans les tâches (« Cadrageetrecette ») | ✅ testé, muté |
+| Le choix « Chez lui / Chez un autre client » du formulaire de mission (planche `1-termes`) | ⬜ avec la page Missions, dans son lot |
 
 ### Lot 107 — « Payée sans TVA » : due ou pas ? (demande du propriétaire, 23/12, décision 59)
 

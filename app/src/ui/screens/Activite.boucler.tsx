@@ -59,7 +59,7 @@ export function Boucler({ mois, aujourdhui, lecture, vise, onVu, onChoisir, onCo
   const { journees, comptesRendus: cr, factures: f, declaration: d } = c;
   const nomDuMois = moisLong(mois).split(' ')[0] ?? '';
   const pasFini = mois >= aujourdhui.slice(0, 7);
-  const nClients = cr.parClient.length;
+  const nDocuments = cr.attendus.length;
   const total = clients.reduce((t, x) => t + x.jours, 0);
 
   return (
@@ -132,14 +132,15 @@ export function Boucler({ mois, aujourdhui, lecture, vise, onVu, onChoisir, onCo
         </Etape>
       )}
 
-      {nClients > 0 && (
+      {journees.joursTravailles > 0 && (
         <div className={styles.ligne}>
           <span>
-            <b className={cr.etat === 'fait' ? styles.fait : undefined}>{nClients > 1 ? 'Comptes rendus' : 'Compte rendu'}</b>
+            <b className={cr.etat === 'fait' ? styles.fait : undefined}>{nDocuments > 1 ? 'Comptes rendus' : 'Compte rendu'}</b>
             <small>
-              {cr.etat === 'fait' ? (nClients > 1 ? 'tous envoyés' : 'envoyé')
-                : cr.envoyes > 0 ? `${cr.envoyes} sur ${nClients} envoyés`
-                  : `${nClients} client${s(nClients)}${pasFini ? `, fin ${nomDuMois}` : ', à envoyer'}`}
+              {nDocuments === 0 ? 'personne n’en demande'
+                : cr.etat === 'fait' ? (nDocuments > 1 ? 'tous envoyés' : 'envoyé')
+                : cr.envoyes > 0 ? `${cr.envoyes} sur ${nDocuments} envoyés`
+                  : `${nDocuments} à envoyer${pasFini ? ` fin ${nomDuMois}` : ''}`}
             </small>
           </span>
           <button type="button" className={styles.boutonCourt} onClick={onCompteRendu}>

@@ -93,13 +93,13 @@ export function planningsDuMois(
 /**
  * Comment nommer une ligne de planning ou un CRA.
  *
- * Un seul client opérationnel : le nom de la mission suffit, et introduire le
- * nom de l'entité ferait apparaître un vocabulaire dont le cas simple n'a pas
- * besoin. Plusieurs : c'est justement la distinction qu'on cherche, et le nom
- * de la mission seul rendrait deux lignes indiscernables.
+ * En direct, le nom de la mission suffit. Par un intermédiaire, la ligne nomme
+ * le client final, même seul : l'agence qui reçoit une facture à trois lignes —
+ * « Conseil », « Refonte », « Formation » — ne sait pas chez qui imputer
+ * chacune.
  */
 export function libelleDeLaLigne(mission: Mission, entite: ClientOperationnel): string {
   const nomMission = mission.description !== '' ? mission.description : mission.clientNom;
-  if (mission.entites.length <= 1) return nomMission;
+  if (mission.entites.length <= 1 && entite.nom === mission.clientNom) return nomMission;
   return entite.nom !== '' ? `${nomMission} — ${entite.nom}` : nomMission;
 }

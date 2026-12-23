@@ -2,7 +2,7 @@ import {
   DocumentPdf, FilPdf, couperEnLignes, couperParagraphe, largeurTexte,
   type Fragment, type Police
 } from '../../infra/pdf';
-import type { LigneVolumeCra, ModeleCra } from './modeleCra';
+import type { ModeleCra, PartieDuCra, SemaineDuCra, VolumeCra } from './modeleCra';
 
 /**
  * Le compte rendu d'activité en PDF, dessiné d'après l'aperçu.
@@ -44,7 +44,7 @@ export const STYLE_CRA = {
   grisClair: '#8a8a85',
   accent: '#1f8b58',
   fond: '#f6f6f2',
-  filetSemaine: '#e2e2dc',
+  filetPartie: '#e2e2dc',
   filetLigne: '#ececec',
   pointille: '#c8c8c0',
   interligne: 1.5,
@@ -57,9 +57,8 @@ export const STYLE_CRA = {
   tableau: { margeHaut: 16 },
   intitules: { taille: 10, espacement: 0.05, bas: 7, filet: 1.5 },
   cellule: { taille: 11.5, vertical: 6 },
-  semaine: { vertical: 7, horizontal: 6 },
-  taches: { taille: 10.5, haut: 3, bas: 9, retrait: 14 },
-  sousTitre: { taille: 10, espacement: 0.06, margeHaut: 20 },
+  partie: { vertical: 7 },
+  quand: { largeur: 0.3, ecart: 4 },
   total: { taille: 12.5, haut: 10 },
   note: { taille: 10.5, interligne: 1.6, margeHaut: 16, vertical: 9, horizontal: 11, rayon: 6 },
   signatures: { margeHaut: 32, ecart: 30, taille: 10.5, cadre: 52, espaceCadre: 6, rayon: 6 }
@@ -72,10 +71,10 @@ const S = STYLE_CRA;
  * selon le contenu ; le PDF a besoin d'un gabarit fixe — celui que l'aperçu
  * donne à un mois ordinaire (relevé sur la capture du jeu de démonstration).
  */
-const DEBUT_CLIENT = 0.17;
-const BORDS_NOMBRES_AVEC_LIEU = [0.59, 0.72, 1] as const;
-/** Jusqu'où un nom de client peut s'étendre avant de passer à la ligne. */
-const FIN_CLIENT = { avecLieu: 0.46, sansLieu: 0.78 } as const;
+const DEBUT_TACHES = STYLE_CRA.quand.largeur;
+const BORDS_NOMBRES_AVEC_LIEU = [0.76, 0.88, 1] as const;
+/** Jusqu'où une phrase de tâches peut s'étendre avant de passer à la ligne. */
+const FIN_TACHES = { avecLieu: 0.65, sansLieu: 0.88 } as const;
 
 /**
  * La ligne de base d'un texte dans sa boîte de ligne CSS : la moitié de la
@@ -187,7 +186,7 @@ function enTete(c: Contexte): void {
 /** Le bord de chaque colonne : à gauche pour un texte, à droite pour un nombre. */
 function bords(c: Contexte): number[] {
   const nombres = c.modele.lieuConnu ? BORDS_NOMBRES_AVEC_LIEU : [1];
-  return [0, DEBUT_CLIENT, ...nombres].map((f) => c.x + f * c.l);
+  return [0, DEBUT_TACHES, ...nombres].map((f) => c.x + f * c.l);
 }
 
 function intitules(c: Contexte): void {
@@ -209,45 +208,45 @@ function intitules(c: Contexte): void {
 const tailleCellule = px(S.cellule.taille);
 const ligneCellule = tailleCellule * S.interligne;
 
-/**
- * Une ligne de volume : sa hauteur d'abord (pour réserver la place), puis son
- * dessin.
- *
- * Dans les totaux par client (`decale` faux), le nom part du bord gauche :
- * c'est ce que montre l'aperçu, où ce tableau-là n'a pas d'intitulés et où
- * sa première colonne, vide, ne prend aucune place. Les chiffres, eux,
- * restent sur la grille du tableau des semaines — voir la liste de sortie.
- */
-function ligneVolume(c: Contexte, v: LigneVolumeCra, decale: boolean): { hauteur: number; dessiner: () => void } {
-  const { pdf, fil, x, l, modele } = c;
-  const b = bords(c);
-  const policeClient: Police = decale ? 'normal' : 'gras';
-  const xClient = decale ? (b[1] as number) : x;
-  const finClient = x + (modele.lieuConnu ? FIN_CLIENT.avecLieu : FIN_CLIENT.sansLieu) * l;
-  const lignesClient = couperEnLignes(v.client, policeClient, tailleCellule, finClient - xClient);
-  const n = Math.max(lignesClient.length, v.sansLieu === null ? 1 : 2);
-  const hauteur = 2 * px(S.cellule.vertical) + n * ligneCellule + px(1);
+interface LigneAPoser { readonly hauteur: number; readonly dessiner: () => void }
 
+/** Les nombres d'une ligne, sur la grille des colonnes. */
+function nombres(c: Contexte, v: VolumeCra | null, y: number, gras: boolean): void {
+  if (v === null) return;
+  const { pdf, x, l } = c;
+  const b = bords(c);
+  const police: Police = gras ? 'gras' : 'normal';
+  const style = { police, taille: tailleCellule, couleur: S.encre };
+  if (v.teletravail !== null) pdf.texte(b[2] as number, y, v.teletravail, style, 'droite');
+  if (v.surSite !== null) pdf.texte(b[3] as number, y, v.surSite, style, 'droite');
+  pdf.texte(x + l, y, v.total, { ...style, police: 'gras' }, 'droite');
+  if (v.sansLieu !== null) {
+    pdf.texte(x + l, y + ligneCellule, v.sansLieu, {
+      police: 'grasItalique', taille: tailleCellule, couleur: S.grisClair
+    }, 'droite');
+  }
+}
+
+/** Une semaine : quand, ce qui a été fait, combien. Sa hauteur d'abord, pour réserver la place. */
+function ligneSemaine(c: Contexte, s: SemaineDuCra): LigneAPoser {
+  const { pdf, fil, x, l, modele } = c;
+  const xTaches = bords(c)[1] as number;
+  const finTaches = x + (modele.lieuConnu ? FIN_TACHES.avecLieu : FIN_TACHES.sansLieu) * l;
+  const taches = couperEnLignes(s.taches, 'normal', tailleCellule, finTaches - xTaches);
+  // La part sans lieu déborde sous « Sur site » : une phrase longue la croiserait.
+  const n = Math.max(1, taches.length, s.volume?.sansLieu == null ? 1 : 2);
+  const hauteur = 2 * px(S.cellule.vertical) + n * ligneCellule + px(1);
   return {
     hauteur,
     dessiner: () => {
-      const haut = fil.y + px(S.cellule.vertical);
-      const y0 = base(haut, ligneCellule, tailleCellule);
-      lignesClient.forEach((t, i) => {
-        pdf.texte(xClient, y0 + i * ligneCellule, t, { police: policeClient, taille: tailleCellule, couleur: S.encre });
+      const y = base(fil.y + px(S.cellule.vertical), ligneCellule, tailleCellule);
+      pdf.texte(x, y, s.libelle, { police: 'gras', taille: tailleCellule, couleur: S.encre });
+      const suite = x + largeurTexte(`${s.libelle} `, 'gras', tailleCellule) + px(S.quand.ecart);
+      pdf.texte(suite, y, s.plage, { taille: tailleCellule, couleur: S.gris });
+      taches.forEach((t, i) => {
+        pdf.texte(xTaches, y + i * ligneCellule, t, { taille: tailleCellule, couleur: S.encre });
       });
-      if (v.teletravail !== null) {
-        pdf.texte(b[2] as number, y0, v.teletravail, { taille: tailleCellule, couleur: S.encre }, 'droite');
-      }
-      if (v.surSite !== null) {
-        pdf.texte(b[3] as number, y0, v.surSite, { taille: tailleCellule, couleur: S.encre }, 'droite');
-      }
-      pdf.texte(x + l, y0, v.total, { police: 'gras', taille: tailleCellule, couleur: S.encre }, 'droite');
-      if (v.sansLieu !== null) {
-        pdf.texte(x + l, y0 + ligneCellule, v.sansLieu, {
-          police: 'grasItalique', taille: tailleCellule, couleur: S.grisClair
-        }, 'droite');
-      }
+      nombres(c, s.volume, y, false);
       const bas = fil.y + hauteur - px(1) / 2;
       pdf.filet(x, bas, x + l, bas, { epaisseur: px(1), couleur: S.filetLigne });
       fil.y += hauteur;
@@ -255,83 +254,49 @@ function ligneVolume(c: Contexte, v: LigneVolumeCra, decale: boolean): { hauteur
   };
 }
 
-function tableau(c: Contexte): void {
+/** Le client final et ses totaux du mois, en tête de ses semaines. */
+function lignePartie(c: Contexte, p: PartieDuCra): LigneAPoser {
   const { pdf, fil, x, l, modele } = c;
-  fil.y += px(S.tableau.margeHaut);
-  intitules(c);
-  // Une page qui s'ouvre au milieu du tableau en redit les colonnes.
-  fil.enTete = () => intitules(c);
-
-  const hauteurSemaine = 2 * px(S.semaine.vertical) + ligneCellule + px(1);
-  const b = bords(c);
-
-  for (const s of modele.semaines) {
-    const volumes = s.volumes.map((v) => ligneVolume(c, v, true));
-    // Une ligne de semaine ne reste pas seule en bas de page : elle part
-    // avec son premier client.
-    fil.reserver(hauteurSemaine + (volumes[0]?.hauteur ?? 0));
-    const haut = fil.y;
-    pdf.aplat(x, haut, l, hauteurSemaine - px(1), S.fond);
-    const y = base(haut + px(S.semaine.vertical), ligneCellule, tailleCellule);
-    const style = { police: 'gras' as const, taille: tailleCellule, couleur: S.encre };
-    pdf.texte(x, y, s.libelle, style);
-    pdf.texte((b[1] as number) + px(S.semaine.horizontal), y, s.plage, style);
-    pdf.texte(x + l, y, s.total, style, 'droite');
-    const bas = haut + hauteurSemaine - px(1) / 2;
-    pdf.filet(x, bas, x + l, bas, { epaisseur: px(1), couleur: S.filetSemaine });
-    fil.y = haut + hauteurSemaine;
-
-    for (const v of volumes) {
-      fil.reserver(v.hauteur);
-      v.dessiner();
-    }
-
-    if (s.taches !== null) {
-      const taille = px(S.taches.taille);
-      const ligne = taille * S.interligne;
-      const retrait = px(S.taches.retrait);
-      const lignes = couperEnLignes(s.taches, 'italique', taille, l - retrait);
-      const hauteur = px(S.taches.haut) + lignes.length * ligne + px(S.taches.bas) + px(1);
-      fil.reserver(hauteur);
-      lignes.forEach((t, i) => {
-        pdf.texte(x + retrait, base(fil.y + px(S.taches.haut) + i * ligne, ligne, taille), t, {
-          police: 'italique', taille, couleur: S.gris
-        });
+  const fin = x + (modele.lieuConnu ? FIN_TACHES.avecLieu : FIN_TACHES.sansLieu) * l;
+  const nom = couperEnLignes(p.client ?? '', 'gras', tailleCellule, fin - x);
+  const n = Math.max(nom.length, p.volume?.sansLieu == null ? 1 : 2);
+  const hauteur = 2 * px(S.partie.vertical) + n * ligneCellule + px(1);
+  return {
+    hauteur,
+    dessiner: () => {
+      pdf.aplat(x, fil.y, l, hauteur - px(1), S.fond);
+      const y = base(fil.y + px(S.partie.vertical), ligneCellule, tailleCellule);
+      nom.forEach((t, i) => {
+        pdf.texte(x, y + i * ligneCellule, t, { police: 'gras', taille: tailleCellule, couleur: S.encre });
       });
-      const basTaches = fil.y + hauteur - px(1) / 2;
-      pdf.filet(x, basTaches, x + l, basTaches, { epaisseur: px(1), couleur: S.filetLigne });
+      nombres(c, p.volume, y, true);
+      const bas = fil.y + hauteur - px(1) / 2;
+      pdf.filet(x, bas, x + l, bas, { epaisseur: px(1), couleur: S.filetPartie });
       fil.y += hauteur;
     }
-  }
-  fil.enTete = null;
+  };
 }
 
-function totauxParClient(c: Contexte): void {
-  const { pdf, fil, x, modele } = c;
-  if (modele.totaux === null) return;
-  const taille = px(S.sousTitre.taille);
-  const ligne = taille * S.interligne;
-  const lignes = modele.totaux.lignes.map((v) => ligneVolume(c, v, false));
+function tableau(c: Contexte): void {
+  const { fil, modele } = c;
+  fil.y += px(S.tableau.margeHaut);
+  intitules(c);
 
-  const titre = (): void => {
-    pdf.texte(x, base(fil.y, ligne, taille), majuscules(modele.totaux?.titre ?? ''), {
-      police: 'gras', taille, couleur: S.grisClair, espacement: S.sousTitre.espacement
+  for (const p of modele.parties) {
+    const tete = p.client === null ? null : lignePartie(c, p);
+    // Une page qui s'ouvre au milieu du tableau en redit les colonnes.
+    fil.enTete = () => intitules(c);
+    p.semaines.map((s) => ligneSemaine(c, s)).forEach((ligne, i) => {
+      if (i === 0 && tete !== null) {
+        // Le nom d'un client ne reste pas seul en bas de page.
+        fil.reserver(tete.hauteur + ligne.hauteur);
+        tete.dessiner();
+        // Et ses semaines ne passent pas à la suivante sans lui : cinq lignes
+        // orphelines se liraient comme celles d'un autre.
+        fil.enTete = () => { intitules(c); lignePartie(c, p).dessiner(); };
+      } else fil.reserver(ligne.hauteur);
+      ligne.dessiner();
     });
-    fil.y += ligne + px(S.tableau.margeHaut);
-  };
-
-  fil.y += px(S.sousTitre.margeHaut);
-  // Le titre ne reste pas seul en bas de page.
-  fil.reserver(ligne + px(S.tableau.margeHaut) + (lignes[0]?.hauteur ?? 0));
-  titre();
-  // Ce tableau-là n'a pas de colonnes nommées : c'est son titre qui se
-  // redit, sans quoi la page suivante s'ouvrirait sur un « 10,5 j » orphelin
-  // qu'on lirait comme une semaine de plus. Vu sur la démonstration, tous
-  // clients, juin : la dernière ligne de totaux passait seule en page 2.
-  fil.enTete = titre;
-  for (const v of lignes) {
-    fil.reserver(v.hauteur);
-    v.dessiner();
   }
   fil.enTete = null;
 }
@@ -418,7 +383,6 @@ export function pdfDuCra(modele: ModeleCra, creation: Date): Uint8Array<ArrayBuf
 
   enTete(c);
   tableau(c);
-  totauxParClient(c);
   grandTotal(c);
   note(c);
   signatures(c);

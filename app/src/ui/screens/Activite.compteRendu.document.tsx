@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { DateISO, Mois } from '../../domain/types';
-import { type SemaineCra, type VolumeClient, pourDestinataire, syntheseHebdomadaire } from '../../domain/calculs/cra';
+import type { SemaineCra } from '../../domain/calculs/cra';
 import { nommerFeries } from '../../domain/calculs/calendrier.noms';
-import { type StatutCra, statutCra, suiviDe } from '../../domain/calculs/suiviCra';
-import { adresseDuDestinataire, destinatairesDuMois, journeesDuMois } from '../../state/selecteurs.cra';
+import { type DestinataireCra, type StatutCra, TOUT_LE_MOIS, memeDestinataire, statutCra, suiviDe } from '../../domain/calculs/suiviCra';
+import { type PartDuDocument, adresseDuDestinataire, documentChoisi, documentsDuMois, partsDuDocument } from '../../state/selecteurs.cra';
 import { lieuxDuMois } from '../../state/selecteurs.planning';
 import { dateDuJour } from '../../state/selecteurs';
 import { zoneFeriesDe } from '../../state/schema';
@@ -18,10 +18,11 @@ import { Apercu, useSortieDocument } from '../documents/Apercu';
 import { nomDeFichier, telecharger } from '../../infra/telechargement';
 import { useToast } from '../components/Toasts';
 import { moisLong } from '../format';
+import { Pour, clientsReunis } from './Activite.compteRendu.pour';
 import styles from './Activite.compteRendu.module.css';
 
 /**
- * Le compte rendu d'un mois, pour un client.
+ * Le compte rendu d'un mois, pour un destinataire.
  *
  * ─────────────────────────────────────────────────────────────────────────
  * LES JOURS NE SE SAISISSENT PAS ICI, ET C'EST VOULU
@@ -42,26 +43,31 @@ import styles from './Activite.compteRendu.module.css';
  * tâches accomplies, qui ne se déduit d'aucun fait enregistré.
  *
  * ─────────────────────────────────────────────────────────────────────────
- * UN DOCUMENT PAR CLIENT, PAR DÉFAUT
+ * RÉUNI POUR L'AGENCE, SEUL POUR SON CLIENT, ET UNE SEULE SAISIE
  * ─────────────────────────────────────────────────────────────────────────
  *
- * Le CRA se remet au client, qui le signe. Le document « tous clients » existe
- * — il sert de récapitulatif interne — mais il n'est pas le défaut, et son
- * choix s'accompagne d'un avertissement : l'envoyer expose à chaque client le
- * volume consacré aux autres.
+ * Le client facturé peut demander tous ses clients finaux ; l'un d'eux, le
+ * sien seulement. Les deux documents lisent les mêmes phrases, rangées par
+ * client facturé et client final : écrites sur l'un, elles sont sur l'autre.
+ * Une phrase par DOCUMENT aurait fait raconter deux fois la même semaine, et
+ * la seconde fois autrement.
+ *
+ * Aucun document envoyé ne cite un client étranger à son destinataire : un
+ * client final n'y voit que lui, une agence que les siens. « Tout le mois »
+ * mélange les agences, et n'a donc ni envoi ni suivi.
  */
 export interface ProprietesDocument {
   readonly mois: Mois;
-  /** `null` : tous les clients, le récapitulatif interne. */
-  readonly client: string | null;
-  readonly onClient: (nom: string | null) => void;
+  /** `null` : pas de choix, le premier document qu'on envoie chaque mois. */
+  readonly choix: DestinataireCra | null;
+  readonly onChoix: (d: DestinataireCra) => void;
+  /** Le panneau « Pour qui ? » : la liste des comptes rendus l'ouvre aussi. */
+  readonly pourQui: boolean;
+  readonly onPourQui: (ouvert: boolean) => void;
   readonly onPreciser: (mois: Mois, dates: readonly DateISO[]) => void;
   /** Au téléphone, le document prend la page : de quoi revenir à la liste. */
   readonly onRetour: (() => void) | null;
 }
-
-/** Valeur du sélecteur de destinataire pour le document tous clients. */
-const TOUS = '\u0000tous';
 
 /*
  * Ce que l'utilisateur pose, c'est une DATE — celle du jour — et non un statut :
@@ -79,7 +85,7 @@ const JOUR_ET_MOIS = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: '
 export const jourCourt = (d: DateISO): string => JOUR_ET_MOIS.format(new Date(`${d}T00:00:00Z`));
 const majuscule = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 
-export function DocumentDuMois({ mois: m, client, onClient, onPreciser, onRetour }: ProprietesDocument) {
+export function DocumentDuMois({ mois: m, choix, onChoix, pourQui, onPourQui, onPreciser, onRetour }: ProprietesDocument) {
   const faits = useFaits((e) => e.faits);
   const sortie = useSortieDocument();
   const toast = useToast();
@@ -88,40 +94,68 @@ export function DocumentDuMois({ mois: m, client, onClient, onPreciser, onRetour
   const seul = onRetour !== null;
 
   // Au téléphone, le document remplace la liste : le focus était sur une ligne
-  // qui n'existe plus, et la tabulation repartait du haut de la page.
-  useEffect(() => { if (seul) titre.current?.focus(); }, [seul]);
+  // qui n'existe plus, et la tabulation repartait du haut de la page. Le panneau
+  // « Pour qui ? », ouvert d'emblée depuis la liste, garde le sien.
+  const aLArrivee = useRef(seul && !pourQui);
+  useEffect(() => { if (aLArrivee.current) titre.current?.focus(); }, []);
 
-  const destinataires = useMemo(() => destinatairesDuMois(faits, m), [faits, m]);
-  /* Le destinataire suit le mois : un client qui n'a pas travaillé en juillet ne
-     peut pas rester sélectionné sur le CRA de juillet. Dérivé, plutôt qu'un
-     état à remettre d'accord. */
-  const destinataire = client === null && destinataires.length > 1
-    ? null
-    : (destinataires.find((d) => d.nom === client)?.nom ?? destinataires[0]?.nom ?? null);
+  const documents = useMemo(() => documentsDuMois(faits, m), [faits, m]);
+  const d = documentChoisi(documents, choix) ?? TOUT_LE_MOIS;
+  const vide = documents.length === 0;
+  const toutLeMois = memeDestinataire(d, TOUT_LE_MOIS);
+  const possible = documents.find((x) => memeDestinataire(x, d));
+  // `null` : le récapitulatif, qui ne porte le nom de personne.
+  const nom = toutLeMois ? null : (possible?.nom ?? null);
 
-  const synthese = useMemo(
-    () => pourDestinataire(syntheseHebdomadaire(m, journeesDuMois(faits, m)), destinataire), [faits, m, destinataire]
+  const parts = useMemo(
+    () => partsDuDocument(faits, m, { clientFacture: d.clientFacture, destinataire: d.destinataire }),
+    [faits, m, d.clientFacture, d.destinataire]
   );
-  const lieux = useMemo(() => lieuxDuMois(faits, m, dateDuJour(), destinataire), [faits, m, destinataire]);
+  const total = parts.reduce((t, p) => t + p.synthese.total, 0);
+  const lieux = useMemo(
+    () => lieuxDuMois(faits, m, dateDuJour(), { clientFacture: d.clientFacture, destinataire: d.destinataire }),
+    [faits, m, d.clientFacture, d.destinataire]
+  );
   const feries = useMemo(() => nommerFeries(Number(m.slice(0, 4)), zoneFeriesDe(faits)), [faits, m]);
 
-  const cleNotes = destinataire ?? '';
-  const taches = useMemo(() => {
-    const par: Record<string, string> = {};
-    for (const n of faits.notesCra) {
-      if (n.destinataire === cleNotes) par[n.semaine] = n.texte;
-    }
-    return par;
-  }, [faits.notesCra, cleNotes]);
+  /* Les phrases écrites pour tout le mois avant qu'elles ne se rangent par
+     client : elles restent lisibles et corrigeables là où elles servaient. */
+  const { notesDuMois, jours: joursDuMoisEntier } = useMemo(() => {
+    const tout = partsDuDocument(faits, m, TOUT_LE_MOIS);
+    const lundis = new Set<string>(tout.flatMap((p) => p.synthese.semaines.map((x) => x.lundi)));
+    return {
+      notesDuMois: faits.notesCra.filter((n) => memeDestinataire(n, TOUT_LE_MOIS) && lundis.has(n.semaine)),
+      jours: tout.reduce((t, p) => t + p.synthese.total, 0)
+    };
+  }, [faits, m]);
+  const plusieursFactures = new Set(documents.map((x) => x.clientFacture)).size > 1;
+
+  const nommer = toutLeMois || d.destinataire === '';
+  const parties = useMemo(() => parts.map((p) => ({
+    cle: `${p.clientFacture}\u0000${p.destinataire}`,
+    // Le même client final chez deux agences : deux parties, à distinguer.
+    client: toutLeMois && p.destinataire !== p.clientFacture ? `${p.destinataire}, via ${p.clientFacture}` : p.destinataire,
+    synthese: p.synthese,
+    taches: Object.fromEntries(faits.notesCra.filter((n) => memeDestinataire(n, p)).map((n) => [n.semaine, n.texte])),
+    part: p
+  })), [parts, toutLeMois, faits.notesCra]);
 
   const modele = useMemo(
-    () => modeleDuCra(synthese, faits.entreprise, destinataire, taches),
-    [synthese, faits.entreprise, destinataire, taches]
+    () => modeleDuCra({
+      mois: m, destinataire: nom, nommerLesClients: nommer, parties, ...(toutLeMois ? { notesDuMois } : {})
+    }, faits.entreprise),
+    [m, nom, nommer, parties, toutLeMois, notesDuMois, faits.entreprise]
   );
-  const vide = synthese.semaines.length === 0;
+
+  /* Le document montré sans choix est le premier qu'on envoie chaque mois :
+     toucher un interrupteur l'aurait remplacé sous le panneau. Ouvrir fige. */
+  const ouvrirPourQui = useCallback((ouvert: boolean) => {
+    if (ouvert && choix === null) onChoix({ clientFacture: d.clientFacture, destinataire: d.destinataire });
+    onPourQui(ouvert);
+  }, [choix, onChoix, onPourQui, d.clientFacture, d.destinataire]);
 
   const imprimer = (): void => sortie(
-    'imprimer', `CRA ${moisLong(m)}${destinataire === null ? '' : ` — ${destinataire}`}`, modele.morceauxDuNom, 'PDF'
+    'imprimer', `CRA ${moisLong(m)}${nom === null ? '' : ` — ${nom}`}`, modele.morceauxDuNom, 'PDF'
   );
 
   /*
@@ -169,10 +203,10 @@ export function DocumentDuMois({ mois: m, client, onClient, onPreciser, onRetour
     if (pdf === null) return;
     const courriel = courrielDuCra({
       mois: m,
-      destinataire,
-      adresse: destinataire === null ? '' : adresseDuDestinataire(faits, destinataire),
+      destinataire: nom,
+      adresse: adresseDuDestinataire(faits, d),
       emetteur: faits.entreprise.nom,
-      jours: synthese.total
+      jours: total
     });
     const fichier = new File([pdf.contenu], pdf.nom, { type: 'application/pdf' });
     if (peutPartagerFichier(fichier)) {
@@ -194,20 +228,23 @@ export function DocumentDuMois({ mois: m, client, onClient, onPreciser, onRetour
       <header className={styles.tete}>
         <div>
           <h2 id="titre-du-cra" ref={titre} tabIndex={-1}>{majuscule(moisLong(m))}</h2>
-          {destinataires.length > 1
-            ? (
-              <select
-                className={styles.selecteur} aria-label="Destinataire"
-                value={destinataire ?? TOUS}
-                onChange={(e) => onClient(e.target.value === TOUS ? null : e.target.value)}
-              >
-                {destinataires.map((d) => <option key={d.id} value={d.nom}>Pour {d.nom}, {enJours(d.jours)}</option>)}
-                <option value={TOUS}>Tous clients (récapitulatif interne)</option>
-              </select>
-            )
-            : destinataire !== null && <p>Pour {destinataire}</p>}
+          {!vide && (
+            <>
+              <Pour
+                mois={m} documents={documents} choisi={d} nom={nom ?? 'toi, tout le mois'}
+                toutLeMois={plusieursFactures || notesDuMois.length > 0 ? joursDuMoisEntier : null}
+                ouvert={pourQui} onOuvert={ouvrirPourQui} onChoisir={onChoix}
+              />
+              <p>
+                {possible === undefined ? 'tous clients confondus'
+                  : possible.genre === 'direct' ? 'en direct'
+                    : possible.genre === 'final' ? `client final, via ${possible.clientFacture}`
+                      : `client facturé, ${possible.clientsFinaux > 1 ? `ses ${clientsReunis(possible.clientsFinaux)}` : 'son client final'}`}
+              </p>
+            </>
+          )}
         </div>
-        {!vide && <strong>{enJours(synthese.total)}</strong>}
+        {!vide && <strong>{enJours(total)}</strong>}
       </header>
 
       {vide
@@ -219,24 +256,26 @@ export function DocumentDuMois({ mois: m, client, onClient, onPreciser, onRetour
         )
         : (
           <>
-            {destinataire === null
+            {toutLeMois
               ? (
                 <p className={styles.avertissement} role="status">
-                  Ce document expose à chaque client le volume consacré aux autres. Il sert de récapitulatif ; pour
-                  l’envoyer, choisis un client.
+                  Ce document montre le volume de chaque client à côté des autres. Il est pour toi ; pour en envoyer
+                  un, choisis un destinataire.
                 </p>
               )
-              : <Suivi mois={m} destinataire={destinataire} />}
+              : <Suivi mois={m} destinataire={d} />}
 
             <div className={styles.gestes}>
-              <button type="button" className={styles.plein} onClick={() => { void envoyer(); }}>Envoyer par courriel</button>
+              {!toutLeMois && (
+                <button type="button" className={styles.plein} onClick={() => { void envoyer(); }}>Envoyer par courriel</button>
+              )}
               <button type="button" aria-expanded={apercu} onClick={() => setApercu(!apercu)}>Aperçu</button>
               {/* Le seul fichier : le HTML autonome qu'on téléchargeait ici ne
                   s'ouvrait proprement que dans un navigateur, et un client
                   attend un PDF qu'il signe et archive. */}
               <button type="button" aria-label="Télécharger le PDF" onClick={() => { void telechargerPdf(); }}>PDF</button>
               <button type="button" onClick={imprimer}>Imprimer</button>
-              {destinataire !== null && <EtapeSuivante mois={m} destinataire={destinataire} />}
+              {!toutLeMois && <EtapeSuivante mois={m} destinataire={d} />}
             </div>
 
             {/* Toujours dans le document, même replié : « Imprimer » lit ce
@@ -252,23 +291,35 @@ export function DocumentDuMois({ mois: m, client, onClient, onPreciser, onRetour
               )}
             </div>
 
-            {synthese.semaines.map((s) => (
-              <section key={s.lundi} className={styles.semaine} aria-label={`Semaine ${s.rang}`}>
-                <div>
-                  <h3>Semaine {s.rang}</h3>
-                  <p>{plage(s)}</p>
-                  <LieuxDeLaSemaine volumes={s.volumes} parClient={destinataire === null} />
-                  {[...feries].filter(([d]) => d.slice(0, 7) === m && lundiDe(d as DateISO) === s.lundi)
-                    .map(([d, n]) => <p key={d}>{jourCourt(d as DateISO)}, férié, {n.nom}</p>)}
-                </div>
-                <textarea
-                  rows={2} value={taches[s.lundi] ?? ''} aria-label={`Tâches accomplies, semaine ${s.rang}`}
-                  placeholder="Ce que tu as fait cette semaine-là"
-                  onChange={(e) => noterSemaineCra(s.lundi, cleNotes, e.target.value)}
-                />
-                <strong>{enJours(s.total)}</strong>
-              </section>
-            ))}
+            {parties.map((p, i) => {
+              const semaines = <Semaines mois={m} part={p.part} taches={p.taches} feries={feries} client={nommer ? p.client : null} />;
+              if (!nommer) return <div key={p.cle}>{semaines}</div>;
+              const ecrites = p.synthese.semaines.filter((x) => (p.taches[x.lundi] ?? '') !== '').length;
+              return (
+                <details key={p.cle} className={styles.partie} open={i === 0}>
+                  <summary>
+                    <span>
+                      <b>{p.client}</b>
+                      <small>{ecrites === 0 ? 'aucune tâche écrite'
+                        : `tâches écrites ${ecrites} semaine${ecrites > 1 ? 's' : ''} sur ${p.synthese.semaines.length}`}</small>
+                    </span>
+                    <strong>{enJours(p.synthese.total)}</strong>
+                  </summary>
+                  {semaines}
+                </details>
+              );
+            })}
+            {toutLeMois && notesDuMois.length > 0 && (
+              <details className={styles.partie}>
+                <summary><span><b>Toutes missions</b><small>écrit pour le mois entier</small></span></summary>
+                {notesDuMois.map((n) => (
+                  <section key={n.semaine} className={styles.semaine} aria-label={`Toutes missions, semaine du ${jourCourt(n.semaine)}`}>
+                    <div><h3>Semaine du {jourCourt(n.semaine)}</h3></div>
+                    <Taches semaine={n.semaine} pour={TOUT_LE_MOIS} texte={n.texte} nom={`Tâches accomplies, semaine du ${jourCourt(n.semaine)}, toutes missions`} />
+                  </section>
+                ))}
+              </details>
+            )}
             <p className={styles.provenance}>
               Les jours viennent du planning : corrige une journée <a href={`#/activite/planning-${m}`}>là-bas</a>, le
               document suit. Seules les tâches s’écrivent ici.
@@ -289,16 +340,49 @@ const lundiDe = (d: DateISO): string => {
 const plage = (s: SemaineCra): string => (s.premierJour === s.dernierJour
   ? jourCourt(s.premierJour) : `${Number(s.premierJour.slice(8, 10))} au ${jourCourt(s.dernierJour)}`);
 
-function LieuxDeLaSemaine({ volumes, parClient }: { readonly volumes: readonly VolumeClient[]; readonly parClient: boolean }) {
+/** Les semaines d'un client final : ses jours, lus au planning, et ce qui y a été fait. */
+function Semaines({ mois, part, taches, feries, client }: {
+  readonly mois: Mois; readonly part: PartDuDocument; readonly taches: Readonly<Record<string, string>>;
+  readonly feries: ReturnType<typeof nommerFeries>;
+  /** Le client à nommer quand le document en réunit plusieurs. */
+  readonly client: string | null;
+}) {
+  const dit = client === null ? '' : `, ${client}`;
+  return part.synthese.semaines.map((s) => (
+    <section key={s.lundi} className={styles.semaine} aria-label={`Semaine ${s.rang}${dit}`}>
+      <div>
+        <h3>Semaine {s.rang}</h3>
+        <p>{plage(s)}</p>
+        {s.volumes.map((v) => (
+          <p key={v.client}><Lieux teletravail={v.teletravail} surSite={v.surSite} sansLieu={v.nonPrecise} /></p>
+        ))}
+        {[...feries].filter(([d]) => d.slice(0, 7) === mois && lundiDe(d as DateISO) === s.lundi)
+          .map(([d, n]) => <p key={d}>{jourCourt(d as DateISO)}, férié, {n.nom}</p>)}
+      </div>
+      <Taches semaine={s.lundi} pour={part} texte={taches[s.lundi] ?? ''} nom={`Tâches accomplies, semaine ${s.rang}${dit}`} />
+      <strong>{enJours(s.total)}</strong>
+    </section>
+  ));
+}
+
+/**
+ * La phrase d'une semaine.
+ *
+ * La frappe se garde ici : l'enregistrement retire les blancs de fin, et le
+ * champ relu depuis les faits effaçait l'espace à mesure qu'on le tapait —
+ * « Cadrage et recette » s'écrivait « Cadrageetrecette ».
+ */
+function Taches({ semaine, pour, texte, nom }: {
+  readonly semaine: DateISO; readonly pour: DestinataireCra; readonly texte: string; readonly nom: string;
+}) {
+  const [frappe, setFrappe] = useState<string | null>(null);
   return (
-    <>
-      {volumes.map((v) => (
-        <p key={v.client}>
-          {parClient && <>{v.client}, {enJours(v.total)} : </>}
-          <Lieux teletravail={v.teletravail} surSite={v.surSite} sansLieu={v.nonPrecise} />
-        </p>
-      ))}
-    </>
+    <textarea
+      rows={2} value={frappe !== null && frappe.trim() === texte ? frappe : texte} aria-label={nom}
+      placeholder="Ce que tu as fait cette semaine-là"
+      onChange={(e) => { setFrappe(e.target.value); noterSemaineCra(semaine, pour, e.target.value); }}
+      onBlur={() => setFrappe(null)}
+    />
   );
 }
 
@@ -317,7 +401,7 @@ function Lieux({ teletravail, surSite, sansLieu }: {
 }
 
 /** Où en est ce compte rendu, et quand : quatre étapes, la date sous chacune. */
-function Suivi({ mois, destinataire }: { readonly mois: Mois; readonly destinataire: string }) {
+function Suivi({ mois, destinataire }: { readonly mois: Mois; readonly destinataire: DestinataireCra }) {
   const suivi = suiviDe(useFaits((e) => e.faits.suiviCra), mois, destinataire);
   const rang = ETAPES.findIndex((e) => e.statut === statutCra(suivi));
   return (
@@ -334,7 +418,7 @@ function Suivi({ mois, destinataire }: { readonly mois: Mois; readonly destinata
   );
 }
 
-function EtapeSuivante({ mois, destinataire }: { readonly mois: Mois; readonly destinataire: string }) {
+function EtapeSuivante({ mois, destinataire }: { readonly mois: Mois; readonly destinataire: DestinataireCra }) {
   const suivi = suiviDe(useFaits((e) => e.faits.suiviCra), mois, destinataire);
   const rang = ETAPES.findIndex((e) => e.statut === statutCra(suivi));
   const [faite, suite] = [ETAPES[rang], ETAPES[rang + 1]];

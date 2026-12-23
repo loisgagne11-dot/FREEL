@@ -1,3 +1,4 @@
+import type { DestinataireCra } from '../domain/calculs/suiviCra';
 import type { DateISO, Euros } from '../domain/types';
 import {
   nomAPropager, peutSupprimerClient, peutSupprimerMission, validerNomClient
@@ -109,25 +110,37 @@ export function modifierClient(
 
   // La propagation est faite ici, dans la même écriture que la modification :
   // un renommage à moitié appliqué serait pire que pas de renommage du tout.
-  ecrireFaits(nouveauNom === null
-    ? { ...actuel, clients }
-    : {
+  if (nouveauNom === null) { ecrireFaits({ ...actuel, clients }); return null; }
+  const ancien = existant.nom;
+  /* Les comptes rendus et les clients finaux portent aussi ce nom. En direct,
+     n'en renommer qu'un des deux ferait lire « Dupont, via Dupont SARL » : un
+     intermédiaire qui n'existe pas. */
+  const suivre = <T extends DestinataireCra>(liste: readonly T[]): readonly T[] => liste.map((e) => ({
+    ...e,
+    clientFacture: e.clientFacture === ancien ? nouveauNom : e.clientFacture,
+    destinataire: e.destinataire === ancien ? nouveauNom : e.destinataire
+  }));
+  ecrireFaits({
       ...actuel,
       clients,
+      notesCra: suivre(actuel.notesCra),
+      suiviCra: suivre(actuel.suiviCra),
+      envoisCra: suivre(actuel.envoisCra),
       missions: actuel.missions.map((m) => {
-        const renommee = m.clientNom === existant.nom ? { ...m, clientNom: nouveauNom, clientId: id } : m;
+        const renommee = m.clientNom === ancien ? { ...m, clientNom: nouveauNom, clientId: id } : m;
         return {
           ...renommee,
           entites: renommee.entites.map((e) => ({
             ...e,
+            nom: e.nom === ancien ? nouveauNom : e.nom,
             rythmes: e.rythmes.map((r) =>
-              (r.facturerA === existant.nom ? { ...r, facturerA: nouveauNom } : r))
+              (r.facturerA === ancien ? { ...r, facturerA: nouveauNom } : r))
           }))
         };
       }),
       recettes: actuel.recettes.map((r) =>
-        (r.clientNom === existant.nom ? { ...r, clientNom: nouveauNom } : r))
-    });
+        (r.clientNom === ancien ? { ...r, clientNom: nouveauNom } : r))
+  });
   return null;
 }
 

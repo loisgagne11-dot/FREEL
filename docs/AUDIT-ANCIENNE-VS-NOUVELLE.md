@@ -1329,6 +1329,16 @@ Comparées nombre par nombre aux deux pages d'avant, avant d'être codées.
 | Repère de mensualité de la Synthèse (≈ 1 382 €) | ❌ retiré exprès | Il contredisait celui de la Version banque ; un seul reste, sur le revenu imposable |
 | Phrase de résumé en tête de la feuille | ❌ retirée exprès | « trop de texte » (22/12) : les chiffres clés la remplacent |
 
+## 23/12 — Lot 108 : à qui va le compte rendu
+
+| Fonction | État | Où |
+|---|---|---|
+| Compte rendu par client final | ✅ | Activité › Compte rendu ; distinct pour chaque agence |
+| Compte rendu réuni pour l'agence | 🆕 | « Pour », le nom de l'agence |
+| Choisir qui en reçoit un chaque mois | 🆕 | « Pour », interrupteur « Chaque mois » |
+| Récapitulatif tous clients | 🟢 | « Tout le mois, pour toi » : aperçu, PDF, impression ; l'envoi est retiré exprès, il montrait chaque client aux autres |
+| Envoyer, aperçu, PDF, imprimer, étapes, préciser un lieu, tâches par semaine | ✅ | inchangés |
+
 ## 23/12 — Lot 106 : le client d'une nouvelle mission
 
 | Fonction | État | Où |
@@ -1388,7 +1398,6 @@ Relevé fonction par fonction avant de coder, à la demande du propriétaire.
 | Filtrer par poste | 🆕 | — |
 | Achat sans date de paiement | 🟢 corrigé | N'apparaissait que sous « Tout » ; se voit dans toutes les périodes |
 | TVA à autoliquider, dépenses récurrentes, franchise, archive, poids des frais | 🟢 gardé | — |
-=======
 
 ## 22/12 — Lot 101 : la Trésorerie, « Ton compte »
 

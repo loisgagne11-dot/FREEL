@@ -35,10 +35,10 @@ export function LignesAFacturer(
   return (
     <CarteAFacturer seul={lignes.length === 1} info={(
       <Info libelle="D’où viennent ces lignes, et ce qui les couvre">
-        Une ligne par mois travaillé, par mission et par payeur&nbsp;: FREEL la tire
+        Une ligne par mois travaillé, par mission et par client facturé&nbsp;: FREEL la tire
         du <strong>planning</strong>. Elle attend la facture émise dans ton
         logiciel. Une facture la couvre quand elle est de ce mois et au nom du
-        payeur, d’un client opérationnel ou du payeur d’une plage.
+        client facturé, d’un client final ou de celui que désigne une plage.
       </Info>
     )}>
       {lignes.length === 0 && <li className={styles.duRien}>Tous les mois travaillés ont leur facture.</li>}

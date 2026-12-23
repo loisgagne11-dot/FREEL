@@ -4,7 +4,8 @@ import { validerAjout } from '../domain/bareme/urssaf.ajout';
 import { FORMULE_PAR_DEFAUT } from '../domain/calculs/delaiPaiement';
 import { cleDuNom } from '../domain/calculs/lignesFacturation';
 import type { Client, Faits, Mission } from './schema';
-import { type SuiviCra, suiviDe } from '../domain/calculs/suiviCra';
+import { type DestinataireCra, type SuiviCra, memeDestinataire, recoitChaqueMois, suiviDe } from '../domain/calculs/suiviCra';
+import { suivreLesNoms } from './destinatairesCra';
 import { ecrireFaits, useFaits } from './store';
 import { periodesUrssafEffectives } from './selecteurs';
 import {
@@ -73,11 +74,8 @@ export function modifierMission(
   const { clients, ...client } = modification.clientNom === undefined
     ? { clients: actuel.clients }
     : clientDeLaMission(actuel.clients, modification.clientNom, paysDuNouveauClient);
-  ecrireFaits({
-    ...actuel,
-    clients,
-    missions: actuel.missions.map((m) => (m.id === id ? { ...m, ...modification, ...client } : m))
-  });
+  const missions = actuel.missions.map((m) => (m.id === id ? { ...m, ...modification, ...client } : m));
+  ecrireFaits({ ...actuel, ...suivreLesNoms(actuel, missions), clients, missions });
 }
 
 /* ── Planning ─────────────────────────────────────────────────────────── */
@@ -124,21 +122,21 @@ export function annulerAuPinceau(changements: Changements): number {
  * VIDE efface la note : une liste qui accumulerait des chaînes vides ferait
  * grossir le compte à chaque frappe corrigée.
  */
-export function noterSemaineCra(semaine: DateISO, destinataire: string, texte: string): void {
+export function noterSemaineCra(semaine: DateISO, { clientFacture, destinataire }: DestinataireCra, texte: string): void {
   const actuel = faitsCourants();
   const propre = texte.trim();
   const autres = actuel.notesCra
-    .filter((n) => !(n.semaine === semaine && n.destinataire === destinataire));
+    .filter((n) => !(n.semaine === semaine && memeDestinataire(n, { clientFacture, destinataire })));
   // Rien n'a changé : on n'écrit pas, pour ne pas faire croire à l'autre
   // appareil à une modification qui n'a pas eu lieu.
   const avant = actuel.notesCra
-    .find((n) => n.semaine === semaine && n.destinataire === destinataire);
+    .find((n) => n.semaine === semaine && memeDestinataire(n, { clientFacture, destinataire }));
   if ((avant?.texte ?? '') === propre) return;
   const notesCra = propre === ''
     ? autres
-    : [...autres, { semaine, destinataire, texte: propre }]
+    : [...autres, { semaine, clientFacture, destinataire, texte: propre }]
       .sort((a, b) => a.semaine.localeCompare(b.semaine)
-        || a.destinataire.localeCompare(b.destinataire, 'fr'));
+        || a.clientFacture.localeCompare(b.clientFacture, 'fr') || a.destinataire.localeCompare(b.destinataire, 'fr'));
   ecrireFaits({ ...actuel, notesCra });
 }
 
@@ -151,20 +149,31 @@ export function noterSemaineCra(semaine: DateISO, destinataire: string, texte: s
  * des lignes vides ferait croire qu'un document a été suivi.
  */
 export function daterEtapeCra(
-  mois: Mois, destinataire: string, etape: 'envoyeLe' | 'valideLe' | 'archiveLe', date: DateISO | null
+  mois: Mois, { clientFacture, destinataire }: DestinataireCra, etape: 'envoyeLe' | 'valideLe' | 'archiveLe', date: DateISO | null
 ): void {
   const actuel = faitsCourants();
-  const avant = suiviDe(actuel.suiviCra, mois, destinataire);
+  const avant = suiviDe(actuel.suiviCra, mois, { clientFacture, destinataire });
   if ((avant?.[etape] ?? null) === date) return;
   const suivi: SuiviCra = {
-    mois, destinataire, envoyeLe: null, valideLe: null, archiveLe: null, ...avant, [etape]: date
+    mois, clientFacture, destinataire, envoyeLe: null, valideLe: null, archiveLe: null, ...avant, [etape]: date
   };
-  const autres = actuel.suiviCra.filter((x) => !(x.mois === mois && x.destinataire === destinataire));
+  const autres = actuel.suiviCra.filter((x) => !(x.mois === mois && memeDestinataire(x, suivi)));
   const vide = suivi.envoyeLe === null && suivi.valideLe === null && suivi.archiveLe === null;
   ecrireFaits({
     ...actuel,
     suiviCra: vide ? autres : [...autres, suivi]
-      .sort((a, b) => a.mois.localeCompare(b.mois) || a.destinataire.localeCompare(b.destinataire, 'fr'))
+      .sort((a, b) => a.mois.localeCompare(b.mois) || a.clientFacture.localeCompare(b.clientFacture, 'fr') || a.destinataire.localeCompare(b.destinataire, 'fr'))
+  });
+}
+
+/** Dit si ce destinataire reçoit un compte rendu chaque mois. */
+export function reglerEnvoiCra({ clientFacture, destinataire }: DestinataireCra, chaqueMois: boolean): void {
+  const actuel = faitsCourants();
+  const d = { clientFacture, destinataire };
+  if (recoitChaqueMois(actuel.envoisCra, d) === chaqueMois) return;
+  ecrireFaits({
+    ...actuel,
+    envoisCra: [...actuel.envoisCra.filter((e) => !memeDestinataire(e, d)), { ...d, chaqueMois }]
   });
 }
 
