@@ -68,8 +68,8 @@ create table if not exists public.freel_faits (
 -- efface depuis l'écran Compte, confirmé sur place, et PROUVE l'effacement en
 -- relisant : sans cette règle, la suppression ne fait rien (la ligne est
 -- filtrée, le serveur répond « succès »), l'application le détecte et renvoie
--- ici. L'identifiant de connexion, lui, ne se supprime que depuis le tableau
--- de bord (Authentication, puis Users).
+-- ici. L'identifiant de connexion, lui, part avec « Supprimer mon compte »
+-- (dernière section).
 
 alter table public.freel_faits enable row level security;
 
@@ -254,3 +254,68 @@ drop trigger if exists "freel_faits — garder l’état d’avant" on public.fr
 create trigger "freel_faits — garder l’état d’avant"
   after update on public.freel_faits
   for each row execute function public.freel_faits_archiver();
+
+-- ═══════════════════════════════════════════════════════════════════════════
+-- SUPPRIMER SON COMPTE (lot 122)
+-- ═══════════════════════════════════════════════════════════════════════════
+--
+-- Effacer ses données laissait l'identifiant de connexion : il fallait
+-- demander à l'administrateur du projet de l'enlever. L'API ne sait supprimer
+-- un utilisateur qu'avec la clé de service, qui n'a rien à faire dans une
+-- page. Cette fonction le fait avec les droits de la base, et ne prend AUCUN
+-- paramètre : elle ne connaît que l'appelant (`auth.uid()`).
+--
+-- LE MOT DE PASSE VIENT D'ÊTRE TAPÉ, et c'est le serveur qui le vérifie. Le
+-- demander à l'écran seulement ne protégeait de rien : un jeton pris sur un
+-- appareil resté ouvert appelle la fonction sans passer par l'écran. Le jeton
+-- porte la date de la dernière connexion par mot de passe (`amr`), que son
+-- renouvellement ne rajeunit pas : au-delà de cinq minutes, c'est refusé.
+--
+-- Des fichiers dans le stockage : Supabase refuse de supprimer leur
+-- propriétaire, et les retirer en SQL laisserait les fichiers eux-mêmes. On
+-- s'arrête avant de toucher à quoi que ce soit.
+
+create or replace function public.freel_supprimer_mon_compte()
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  moi constant uuid := auth.uid();
+begin
+  if moi is null then
+    raise exception 'freel_non_connecte';
+  end if;
+  if not exists (
+    select 1
+    from jsonb_array_elements(coalesce(auth.jwt() -> 'amr', '[]'::jsonb)) as preuve
+    where preuve ->> 'method' = 'password'
+      and (preuve ->> 'timestamp')::bigint > extract(epoch from now()) - 300
+  ) then
+    raise exception 'freel_mot_de_passe_requis';
+  end if;
+  if to_regclass('storage.objects') is not null then
+    if exists (select 1 from storage.objects where owner_id = moi::text) then
+      raise exception 'freel_fichiers_restants';
+    end if;
+  end if;
+
+  delete from public.freel_faits where user_id = moi;
+  delete from public.freel_faits_historique where user_id = moi;
+  -- L'ancienne table n'a pas toujours de lien vers le compte : rien ne garantit
+  -- qu'elle parte avec lui.
+  if to_regclass('public.user_data') is not null then
+    delete from public.user_data where user_id = moi;
+  end if;
+  -- L'invitation porte son adresse : la garder ne serait pas tout effacer.
+  if to_regclass('public.freel_invitations') is not null then
+    delete from public.freel_invitations
+    where courriel = (select lower(email) from auth.users where id = moi);
+  end if;
+  delete from auth.users where id = moi;
+end;
+$$;
+
+revoke execute on function public.freel_supprimer_mon_compte() from public, anon;
+grant execute on function public.freel_supprimer_mon_compte() to authenticated;

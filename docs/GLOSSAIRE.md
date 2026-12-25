@@ -66,6 +66,8 @@ porte pas.
 | **Pas sur ton relevé** | Une dépense notée payée, dans la période du relevé, que la banque n'a jamais montrée. Elle baisse ton solde tant que tu ne la retires pas. |
 | **Rubrique** | Où va une ligne du relevé : factures clients, rémunération, URSSAF, impôt, TVA, CFE, dépenses qui reviennent, autres dépenses, mon autre compte pro, frais de banque et remboursements, rien à voir avec mon activité. |
 | **Prévu / passé** | Par rubrique et par mois : ce que FREEL attendait sur le compte, et ce que le relevé montre. En TTC, comme la banque. |
+| **À payer d'après tes encaissements / vraiment payé** | Sur la page « Prévu et payé », URSSAF ou impôt d'une année, cumulés à ce jour : ce que tes encaissements HT font devoir, aux dates limites, et ce qui est parti (échéances payées et relevé, sans doublon). |
+| **Erreur probable** | Un écart entre les deux que FREEL ne s'explique pas : payé en trop, payé en moins, prélevé sans mois, avis d'impôt trop élevé. Jamais une certitude : « sans doute ». Un retard n'en est pas une. |
 | **Pas encore passé** | Ce que FREEL attend sur le compte et que le relevé n'a pas montré : échéances (saisies ou estimées), dépenses qui reviennent, factures à encaisser. |
 | **Dépense qui revient** | Un achat attendu chaque mois, trimestre ou année (RC Pro, abonnement), TTC. Elle n'est une dépense qu'une fois passée au relevé ; d'ici là, la prévision du solde la compte à sa date. |
 | **Sur ton autre compte** | Ce que tu as viré vers ton autre compte pro et qui n'a encore payé aucune échéance. Compté dans le solde : l'argent n'est pas dépensé. |

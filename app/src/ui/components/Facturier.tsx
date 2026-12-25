@@ -177,7 +177,7 @@ export function Facturier(
   const [aEmettre, setAEmettre] = useState<{ readonly ligne: LigneDuFacturier; readonly complementaire: boolean } | null>(null);
   /** Le volet « Corriger » d'une facture recopiée, depuis sa ligne ou depuis « Sans mission ». */
   const [aCorriger, setACorriger] = useState<{ readonly facture: FactureSuivie<Recette>; readonly ligne: LigneDuFacturier | null } | null>(null);
-  /** Une facture payée dont la date d'émission manque (lot 123). */
+  /** Une facture payée dont la date d'émission manque (lot 124). */
   const [aDater, setADater] = useState<FactureSuivie<Recette> | null>(null);
   /** Le panneau « TVA à ta charge » (lot 69 bis). */
   const [aTaxer, setATaxer] = useState<Recette | null>(() => recetteATaxer(faits, tvaAOuvrir));

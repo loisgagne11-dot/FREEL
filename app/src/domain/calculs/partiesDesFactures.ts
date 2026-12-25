@@ -16,7 +16,7 @@
  * leur partie, hors des totaux, pour garder leurs gestes.
  *
  * ─────────────────────────────────────────────────────────────────────────
- * LA PÉRIODE EST CELLE DU PAIEMENT (lot 123)
+ * LA PÉRIODE EST CELLE DU PAIEMENT (lot 124)
  * ─────────────────────────────────────────────────────────────────────────
  *
  * L'écran rangeait par date d'ÉMISSION, et disait « Payé » des factures émises

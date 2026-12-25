@@ -32,7 +32,7 @@ import { cfeDeLAnnee } from './selecteurs.analyse.detail';
 import { tauxTvaDuPlanning } from './selecteurs.argent';
 import { lecteurDeLignes } from './selecteurs.classement';
 import { dossierTvaDuTrimestre } from './selecteurs.dossierTva';
-import { montantDuDossierTva, obligationsEntre, paiementsSansPeriode, ventilationDeclaration } from './selecteurs.obligations';
+import { declareeAvantFreel, montantDuDossierTva, obligationsEntre, paiementsSansPeriode, ventilationDeclaration } from './selecteurs.obligations';
 import { retenuEnTropDe } from './selecteurs.foyer';
 import { acomptesPasDeLAnnee } from './selecteurs.pilote';
 import { encaissementsAttendusDetailles } from './selecteurs.pipeline';
@@ -192,11 +192,6 @@ const limiteDe = (o: Obligation | undefined): DateISO | null => {
 /* ─────────────────────────────────────────────────────────────────────────
    Cotisations et CFP, période par période
    ───────────────────────────────────────────────────────────────────────── */
-
-/** Dite au démarrage : déclarée, à une date que personne n'a donnée. */
-const declareeAvantFreel = (faits: Faits, mois: readonly Mois[]): boolean =>
-  faits.aRenseigner !== undefined && mois.every((m) =>
-    faits.periodesDeclarees.some((d) => d.nature === 'urssaf' && d.periode === m && d.declareeLe === null));
 
 function urssaf(
   faits: Faits, annee: number, maintenant: Date, obligations: readonly Obligation[], attente: ReadonlySet<string>

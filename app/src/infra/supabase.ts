@@ -265,10 +265,17 @@ function messageDErreur(code: number, corps: unknown): string {
     : `La demande a été refusée par le serveur (erreur ${code}).${detail}`;
 }
 
-/** Le `error_code` de GoTrue, s'il a la forme d'un identifiant — rien d'autre ne passe. */
+/**
+ * Le `error_code` de GoTrue, s'il a la forme d'un identifiant — rien d'autre ne passe.
+ *
+ * Nos propres refus (`freel_non_invite`…) arrivent dans le MESSAGE : ni une
+ * fonction SQL ni une règle d'inscription ne choisissent le code. Seul un
+ * message qui est tout entier un de ces mots est pris ; il passe devant.
+ */
 function codeErreurDe(corps: unknown): { readonly codeErreur?: string } {
-  const c = typeof corps === 'object' && corps !== null
-    ? (corps as Record<string, unknown>)['error_code'] : undefined;
+  const o = (typeof corps === 'object' && corps !== null ? corps : {}) as Record<string, unknown>;
+  const notre = [o['msg'], o['message']].find((m) => typeof m === 'string' && /^freel_[a-z_]{1,58}$/.test(m));
+  const c = notre ?? o['error_code'];
   return typeof c === 'string' && /^[a-z0-9_]{1,64}$/.test(c) ? { codeErreur: c } : {};
 }
 
@@ -768,9 +775,8 @@ async function effacerLigne(
  * Efface du compte la copie des données de CETTE version.
  *
  * Les données de cet appareil ne sont pas touchées : elles s'effacent dans
- * Données, « Repartir de zéro ». Et l'identifiant de connexion reste — le
- * supprimer demande la clé de service du projet, qui n'a rien à faire dans
- * une page servie à tous.
+ * Données, « Repartir de zéro ». Et l'identifiant de connexion reste : il
+ * part avec le compte entier (`supprimerCompte`, `supabase.comptes.ts`).
  */
 export async function effacerFaitsDuCompte(config: ConfigSupabase, session: Session): Promise<ResultatEffacement> {
   const faits = await effacerLigne(config, session, TABLE_FAITS);

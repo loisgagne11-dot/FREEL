@@ -32,6 +32,7 @@ const ECRANS = [
   ['#/activite/analyse', 'analyse', 'h2:has-text("Il te reste")'],
   ['#/activite/analyse/versements', 'analyse-versements', 'h2:has-text("Ce qui entre et ce qui sort")'],
   ['#/activite/analyse/journees', 'analyse-journees', 'h2:has-text("en k€")'],
+  ['#/activite/ecarts', 'ecarts', 'h1:has-text("Prévu et payé")'],
   // Le téléphone ouvre sur la liste (lot 110) : le graphe est derrière « 12 mois ».
   ['#/activite/missions', 'missions', '[role=img][aria-label^="Carnet de"]', '12 mois'],
   // Le téléphone n'en montre qu'une vue à la fois (lot 101) : l'anneau, puis les barres.
@@ -47,7 +48,7 @@ const GRAPHE = '[class*=graph],[class*=legende],[class*=frise],[class*=courbe],[
 /** Le calendrier du planning (légende, pinceau) n'est pas un graphique : lot 30. */
 const PLANNING = '[class*=legendeEntree],[data-hors-graphe],[class*=rond]';
 /** Les écrans dont un graphe en SVG doit être rendu : sinon la mesure est vide. */
-const MESURE_ATTENDUE = new Set(['analyse', 'missions', 'tresorerie', 'tresorerie-par-mois', 'analyse-versements', 'analyse-journees']);
+const MESURE_ATTENDUE = new Set(['analyse', 'missions', 'tresorerie', 'tresorerie-par-mois', 'analyse-versements', 'analyse-journees', 'ecarts']);
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json' };
 
 const serveur = createServer(async (q, r) => {

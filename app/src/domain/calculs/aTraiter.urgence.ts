@@ -14,6 +14,8 @@ import type { SujetATraiter } from './aTraiter';
  * les règles — n'arrive qu'après lui.
  */
 export function rangDUrgence(s: SujetATraiter): number {
+  // Une erreur probable passe devant : c'est de l'argent à réclamer, ou une majoration qui court.
+  if (s.id.startsWith('ecart-')) return -1;
   if (s.gravite === 'retard') return 0;
   if (s.gravite === 'information') return 3;
   return joursAvantEcheance(s) === null ? 2 : 1;

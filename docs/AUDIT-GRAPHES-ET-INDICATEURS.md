@@ -2294,6 +2294,12 @@ Relevé sur le jeu d'essai au 15/12.
 
 Aucun nombre ajouté, retiré ni recalculé.
 
+## 24/12 — Lot 122, inviter et supprimer son compte
+
+| Nombre | Où | Ce qu'il compte |
+|---|---|---|
+| Inscrits sur invités | Réglages › Compte, « Invités » | Les adresses de la liste dont le compte est créé ET confirmé, sur toutes les adresses de la liste |
+
 ## 23/12 — Lot 121, le démarrage guidé
 
 | Nombre | Où | Ce qu'il compte |
@@ -2304,7 +2310,19 @@ Aucun nombre ajouté, retiré ni recalculé.
 | Encaissé par rapport à l'an passé | Pilote, Analyse | Ne s'affiche plus quand rien n'est connu de l'an passé : l'écart valait tout l'encaissé |
 | Cotisations payées, en retard | Analyse | Une période déclarée avant FREEL compte payée |
 
-## 24/12 — Lot 123, Factures à l'encaissement
+## 23/12 — Lot 123, prévu et payé
+
+| Nombre | Où | Ce qu'il compte |
+|---|---|---|
+| À payer, d'après tes encaissements | Prévu et payé | URSSAF : cotisations et CFP de chaque mois encaissé HT, au taux du mois, comptées à la date limite, ou au jour du paiement s'il est venu avant. Impôt : celui de l'activité, aux dates officielles du solde |
+| Vraiment payé | Prévu et payé | Les échéances payées et les prélèvements du relevé, chacun une fois |
+| Payés en trop, pas payés, payés en moins, sans mois | Prévu et payé, grand chiffre | La somme des écarts d'un même sens. Deux sens ne s'additionnent pas : 700 € de trop et 700 € manquants ne font pas zéro |
+| Prélevés en trop, puis après le prochain prélèvement | Prévu et payé, impôt | Le payé moins le dû à ce jour ; la même chose une fois les prélèvements programmés partis |
+| Erreurs probables | Pilote | Le nombre d'écarts sans réponse, hors ceux que FREEL explique ou que « En retard » dit déjà |
+
+Graphe ajouté : deux cumuls en **escalier**. Une ligne en biais aurait fait croire à un paiement un peu chaque jour, et croisé l'autre courbe là où rien ne se passe.
+
+## 24/12 — Lot 124, Factures à l'encaissement
 
 | Nombre | Où | Ce qu'il compte |
 |---|---|---|

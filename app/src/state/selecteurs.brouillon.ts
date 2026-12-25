@@ -96,7 +96,7 @@ export function brouillonEnregistrePour(
 ): { readonly id: string; readonly montant: Euros; readonly libelle: string } | null {
   const cle = cleDuNom(clientNom);
   // Payée sans date d'émission, elle n'est pas un brouillon : « Reprendre »
-  // l'aurait réécrite, encaissement compris (lot 123).
+  // l'aurait réécrite, encaissement compris (lot 124).
   const r = faits.recettes.find((x) => x.emiseLe === null && x.encaisseeLe === null && (x.annuleEcriture ?? null) === null
     && cleDuNom(x.clientNom) === cle && (x.moisFacture == null || x.moisFacture === m));
   return r === undefined ? null : { id: r.id, montant: r.montant, libelle: r.libelle };

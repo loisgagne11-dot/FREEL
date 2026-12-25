@@ -118,6 +118,7 @@ export function OuVaLEncaisse({ parts, encaisse, annee, annuel, verse, volet, te
           <EcartDesPayes x={x} />
         </p>
         <Info libelle="Comprendre le payé et le reste"><Explication x={x} /></Info>
+        <a className={c.lien} href="#/activite/ecarts">Voir les courbes</a>
         {!annuel && points}
         {x.suite !== null && (
           <button type="button" className={c.suite} aria-haspopup="dialog" onClick={() => setOuvert('suite')}>
@@ -130,6 +131,9 @@ export function OuVaLEncaisse({ parts, encaisse, annee, annuel, verse, volet, te
       <Volet titre={charge === undefined ? 'D’ici le 31 décembre' : nomDe(charge.cle, x.avecLiberatoire)} telephone={telephone} onFermer={() => setOuvert(null)}>
         {charge === undefined ? x.suite !== null && <Suite s={x.suite} /> : (<>
           <Detail l={charge} aujourdhui={aujourdhui} />
+          {(charge.cle === 'urssaf' || (charge.cle === 'impot' && x.annee < Number(aujourdhui.slice(0, 4)))) && (
+            <a className={`${c.geste} ${c.calcul}`} href={`#/activite/ecarts-${charge.cle}-${x.annee}`}>Voir les courbes, prévu et payé</a>
+          )}{' '}
           {charge.cle !== 'tva' && (
             <button type="button" className={`${c.geste} ${c.calcul}`} onClick={() => { setOuvert(null); onOuvrir(charge.cle as ClePart); }}>
               Voir comment c’est calculé

@@ -32,6 +32,8 @@ import { finAnnoncee } from '../domain/calculs/carnetDeCommandes.echeance';
 import { lignesDeFacturation } from './selecteurs.lignes';
 import { congesTravailles } from './selecteurs.activite';
 import { recuDe } from './selecteurs.rapprochement';
+import { erreursDePaiement } from './selecteurs.ecartsPaiement';
+import { direErreur } from './selecteurs.ecartsPaiement.libelles';
 
 // Servi ici pour que le rail le calcule avec les sujets, dans le même paquet différé.
 export { compteursParEcran };
@@ -302,7 +304,23 @@ export function aTraiter(
   const obligations = obligationsEntre(
     faits, '1970-01-01' as DateISO, decaler(aujourdhui, HORIZON_JOURS), aujourdhui
   );
-  return sujetsATraiter(entreeATraiter(faits, obligations, maintenant));
+  return [...sujetsDesEcarts(faits, maintenant), ...sujetsATraiter(entreeATraiter(faits, obligations, maintenant))];
+}
+
+/**
+ * Les erreurs de paiement probables, URSSAF et impôt (décision 74). Sous
+ * « pilote » : la pastille mène à la liste où elles se lisent, pas à un écran
+ * d'Activité ouvert sur le planning.
+ */
+function sujetsDesEcarts(faits: Faits, maintenant: Date): readonly SujetATraiter[] {
+  return erreursDePaiement(faits, maintenant).map((e) => {
+    const dite = direErreur(e, dateISOde(maintenant));
+    return {
+      id: `ecart-${e.cle}`, ecran: 'pilote', gravite: 'a_faire', nombre: 1,
+      // Ses textes viennent d'ici, comme ceux d'une obligation : la page des courbes dit la même phrase.
+      donnees: { intitule: dite.titre, contexte: dite.bref, suivi: `${e.charge}-${e.annee}`, erreur: e.cle }
+    };
+  });
 }
 
 /**

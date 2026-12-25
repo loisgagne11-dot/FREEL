@@ -2595,6 +2595,16 @@ Planche `direction/avis-d-impot.html`, validée le 23/12. Obligations › Revenu
 | Accueil | « Utiliser mon propre projet Supabase » en bas | Dans Réglages › Compte seulement : un lien pour très peu de monde, hors du premier écran |
 | Réglages › Compte, sans session | Même formulaire | Conforme |
 
+## 24/12 — Lot 122, inviter et supprimer son compte
+
+| Écran | Planche `invitations.html` | Livré |
+|---|---|---|
+| Invités | Champ, bouton vert, une ligne par adresse, « Copier le message » | Conforme ; + l'état « À confirmer », pour un compte créé dont le courriel n'est pas validé : « Invité » aurait menti, et « Retirer » n'aurait rien fermé |
+| Adresse non invitée | Encart ambre dans le formulaire | Conforme ; la carte « Sans invitation » est celle, déjà là, de l'accueil |
+| Supprimer mon compte | Archive, mot de passe, case, bouton rouge | Conforme |
+| Après | Constats cochés, continuer ou effacer l'appareil | Conforme ; un constat sans réponse du serveur se dit, au lieu d'être coché |
+| Ordinateur | Deux colonnes | Une colonne : le volet des Réglages est plus étroit que la planche |
+
 ## 23/12 — Lot 121, le démarrage guidé
 
 | Écran | Planche `demarrage.html` | Livré |
@@ -2606,7 +2616,16 @@ Planche `direction/avis-d-impot.html`, validée le 23/12. Obligations › Revenu
 | Régime | Des réponses déjà choisies | Rien de choisi d'avance pour qui commence : une réponse par défaut fixerait des montants |
 | Pilote | « Remplir » en face de chaque question ; « S'affiche dès que… » à la place d'un zéro | Conforme ; « Ton année » attend avec le compte |
 
-## 24/12 — Lot 123, Factures à l'encaissement
+## 23/12 — Lot 123, prévu et payé
+
+| Écran | Planche `ecarts-de-paiement.html` | Livré |
+|---|---|---|
+| Pilote | « Erreurs probables » en tête, deux lignes par alerte | Conforme |
+| Prévu et payé, URSSAF et impôt | Courbes en escalier, repères numérotés, tableau, explication et geste | Conforme ; la pastille « aujourd'hui » porte la date, et « juillet, 774 € de trop » ne s'écrit que s'il ne recouvre ni une courbe ni un autre repère |
+| Téléphone | Liste des mois, détail au toucher | Conforme ; l'écart du jour ne s'écrit pas sur la courbe, le grand chiffre le dit |
+| Analyse, « Impôts et cotisations » | « Voir les courbes » | Conforme |
+
+## 24/12 — Lot 124, Factures à l'encaissement
 
 | Écran | Planche `factures-encaisse.html` | Livré |
 |---|---|---|

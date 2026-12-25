@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Suspense, lazy, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { nombreDe } from '../pluriel';
 import { useFaits } from '../../state/store';
 import {
@@ -37,7 +37,13 @@ import { dateCourte } from '../format';
 import { EtatsPrecedents } from './Compte.historique';
 import { PanneauEffacerAppareil } from './EffacerAppareil';
 import { quandFr } from './Compte.sante';
+import type { BilanSuppression } from './Compte.supprimer';
 import styles from './Compte.module.css';
+
+/* L'un ne concerne qu'une personne, l'autre ne sert qu'une fois. */
+const Invites = lazy(() => import('./Compte.invites').then((m) => ({ default: m.Invites })));
+const SupprimerCompte = lazy(() => import('./Compte.supprimer').then((m) => ({ default: m.SupprimerCompte })));
+const CompteSupprime = lazy(() => import('./Compte.supprimer').then((m) => ({ default: m.CompteSupprime })));
 
 /**
  * Le compte relié et connecté — « Sauvegardé », la santé du projet, les gestes
@@ -292,6 +298,7 @@ export function Relie(
   const [effacerOuvert, setEffacerOuvert] = useState(false);
   const boutonEffacer = useRef<HTMLButtonElement>(null);
   const premiereLecture = useRef(false);
+  const [supprime, setSupprime] = useState<BilanSuppression | null>(null);
 
   const synchro = useMemo(() => etatDeSynchronisation(faitsLocaux, distant), [faitsLocaux, distant]);
 
@@ -692,6 +699,14 @@ export function Relie(
           ? <button type="button" className={`${styles.actionPrincipale} ${styles.actionVerte}`} disabled={enCours} onClick={() => void recuperer()}>Charger le compte sur cet appareil</button>
           : null;
 
+  if (supprime !== null) {
+    return (
+      <Suspense fallback={null}>
+        <CompteSupprime bilan={supprime} onContinuer={() => onDeconnecte('Tu continues sans compte.')} />
+      </Suspense>
+    );
+  }
+
   return (
     <div className={styles.pile}>
       {/* « À choisir » d'abord : la pastille du haut y mène, et c'est la
@@ -873,11 +888,8 @@ export function Relie(
             * répond « succès » sans rien effacer.
             */}
           <AvecInfo libelle="Ce que ces gestes n’effacent pas" info={<>
-              Ton <strong>identifiant de connexion</strong> n’est pas supprimé
-              par ces gestes&nbsp;: il se supprime dans le tableau de bord du
-              projet Supabase (Authentication, puis Users). C’est le seul
-              endroit où la clé de service — celle qui permet tout — a sa
-              place&nbsp;; elle n’en a aucune dans une page servie à tous.
+              Ton <strong>identifiant de connexion</strong> reste&nbsp;: il part
+              avec «&nbsp;Supprimer mon compte&nbsp;», plus bas.
               Les données de <strong>cet appareil</strong> s’effacent avec
               «&nbsp;Se déconnecter et effacer cet appareil&nbsp;», plus haut.
             </>}>
@@ -926,9 +938,18 @@ export function Relie(
               {effacement.texte}
             </p>
           )}
-          <p className={styles.explication}>Ton identifiant de connexion n’est pas supprimé.</p>
         </Repli>
       </section>
+      <Suspense fallback={null}>
+        <Invites config={config} session={session} />
+        <SupprimerCompte
+          config={config}
+          session={session}
+          local={local}
+          desactive={enCours}
+          onSupprime={setSupprime}
+        />
+      </Suspense>
     </div>
   );
 }

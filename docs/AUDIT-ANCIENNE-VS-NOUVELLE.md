@@ -1562,6 +1562,14 @@ Fonctions nouvelles, absentes de l'ancienne version : comparer un avis d'impôt,
 | Relier son propre projet, le guide en cinq étapes, la santé du projet | 🟢 conservés | Réglages › Compte, « Utiliser mon propre projet Supabase » |
 | Commencer sans compte, restaurer une sauvegarde, voir la démonstration | 🟢 conservés | Accueil |
 
+## 24/12 — Lot 122, inviter et supprimer son compte
+
+| Fonction | État | Où |
+|---|---|---|
+| Choisir qui peut créer un compte | 🟢 nouveau | Réglages › Compte, « Invités », chez le propriétaire du projet |
+| Supprimer son compte, identifiant compris | 🟢 nouveau | Réglages › Compte, « Supprimer mon compte » |
+| Effacer du compte une seule copie (cette version, l'ancienne application) | 🟢 conservé | Réglages › Compte, « Plus rarement » |
+
 ## 23/12 — Lot 121, le démarrage guidé
 
 | Fonction | État | Où |
@@ -1572,7 +1580,17 @@ Fonctions nouvelles, absentes de l'ancienne version : comparer un avis d'impôt,
 | Reprendre une année commencée : totaux par mois, solde, périodes déclarées | 🟢 nouveau | Étape 4 |
 | Commencer sans compte, restaurer, voir la démonstration | 🟢 conservés | Accueil |
 
-## 24/12 — Lot 123, Factures à l'encaissement
+## 23/12 — Lot 123, prévu et payé
+
+| Fonction | État | Où |
+|---|---|---|
+| Être prévenu d'un paiement URSSAF ou d'impôt qui ne correspond pas aux encaissements | 🟢 nouveau | Pilote, « Erreurs probables » |
+| Voir mois par mois le dû, le payé et leur écart | 🟢 nouveau | Activité › Analyse › Voir les courbes |
+| Demander un remboursement à l'URSSAF, message prêt | 🟢 nouveau | La même page |
+| Dire qu'un écart est normal, et revenir dessus | 🟢 nouveau | La même page |
+| Écart total par charge, avis d'impôt comparé | 🟢 conservés | Analyse ; Obligations › Déclaration de revenus |
+
+## 24/12 — Lot 124, Factures à l'encaissement
 
 | Fonction | État | Où |
 |---|---|---|
@@ -1580,4 +1598,4 @@ Fonctions nouvelles, absentes de l'ancienne version : comparer un avis d'impôt,
 | Retrouver une impayée d'une autre année | 🟢 plus direct | Toujours dans la liste, sans passer par « Tout voir » |
 | Dater une facture payée qui n'a pas de date d'émission | 🟢 nouveau | Factures, « Un souci », « Ajouter la date » |
 | Supprimer une facture payée rangée par erreur en brouillon | 🚫 refusé | Son argent est au livre des recettes |
-| Total facturé par année d'émission | 🚫 décidé (décision 74) | Reste par client, dans Clients |
+| Total facturé par année d'émission | 🚫 décidé (décision 75) | Reste par client, dans Clients |

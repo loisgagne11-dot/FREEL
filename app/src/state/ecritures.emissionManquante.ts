@@ -1,5 +1,5 @@
 /**
- * La date d'émission d'une facture payée qui n'en a pas (lot 123).
+ * La date d'émission d'une facture payée qui n'en a pas (lot 124).
  *
  * Une reprise de l'ancienne version peut porter un paiement et aucune émission.
  * L'Analyse comptait son argent, l'écran Factures la rangeait en brouillon, et

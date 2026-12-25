@@ -162,6 +162,8 @@ export type IssueInscription =
   /** Un courriel de confirmation est parti ; son lien ramène ici. */
   | { readonly statut: 'confirmation' }
   | { readonly statut: 'deja-inscrit' }
+  /** Le projet n'inscrit que les adresses invitées (`docs/supabase.invitations.sql`). */
+  | { readonly statut: 'non-invite' }
   | { readonly statut: 'refus'; readonly motif: string };
 
 /**
@@ -186,6 +188,7 @@ export async function creerCompte(
   if (r.statut === 'erreur') {
     ecrireLienEnAttente(stockage, null);
     if (r.codeErreur === 'user_already_exists' || r.codeErreur === 'email_exists') return { statut: 'deja-inscrit' };
+    if (r.codeErreur === 'freel_non_invite') return { statut: 'non-invite' };
     return { statut: 'refus', motif: motifRefus(r, 'inscription') };
   }
   const o = objet(r.valeur);
