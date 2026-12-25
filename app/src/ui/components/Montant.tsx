@@ -27,6 +27,11 @@ import type { ReactNode } from 'react';
  * charge les sept écrans dans un navigateur, cherche tout texte ressemblant à
  * un montant, et vérifie qu'aucun n'est lisible.
  */
+/** Les montants d'une phrase, et eux seuls : flouter tout « URSSAF, juillet : 774 € payés en trop » cachait aussi le sujet. */
+export function AvecMontants({ children }: { readonly children: string }) {
+  return children.split(/(\d[\d\u202f\u00a0]*\u00a0€)/u).map((t, i) => (i % 2 === 1 ? <Montant key={i}>{t}</Montant> : t));
+}
+
 export function Montant({ children }: { readonly children: ReactNode }) {
   return <span data-montant="">{children}</span>;
 }

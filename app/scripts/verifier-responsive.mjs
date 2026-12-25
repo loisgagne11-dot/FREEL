@@ -55,6 +55,7 @@ const ECRANS = [
   // L'Analyse en trois onglets (lot 85) : chacun a son adresse, les deux
   // derniers arrivent à la demande.
   { hash: '#/activite/analyse', nom: 'activite-analyse', attendre: 'text=/Où vont tes|aucune part à répartir/' },
+  { hash: '#/activite/ecarts', nom: 'ecarts', attendre: 'h1:has-text("Prévu et payé")' },
   { hash: '#/activite/analyse/versements', nom: 'analyse-versements', attendre: 'h2:has-text("Ce qui entre et ce qui sort")' },
   { hash: '#/activite/analyse/journees', nom: 'analyse-journees', attendre: 'h2:has-text("en k€")' },
   // Le carnet de commandes (lot 48) : son onglet arrive à la demande, et sans

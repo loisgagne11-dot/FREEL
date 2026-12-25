@@ -2615,3 +2615,12 @@ Planche `direction/avis-d-impot.html`, validée le 23/12. Obligations › Revenu
 | Foyer | Parts, imposition, autres revenus | + « PER, pension, réduction ou crédit d'impôt : rien de tout ça / oui » : sans réponse, l'impôt ne se calcule pas, et l'étape finissait sur « à compléter » |
 | Régime | Des réponses déjà choisies | Rien de choisi d'avance pour qui commence : une réponse par défaut fixerait des montants |
 | Pilote | « Remplir » en face de chaque question ; « S'affiche dès que… » à la place d'un zéro | Conforme ; « Ton année » attend avec le compte |
+
+## 23/12 — Lot 123, prévu et payé
+
+| Écran | Planche `ecarts-de-paiement.html` | Livré |
+|---|---|---|
+| Pilote | « Erreurs probables » en tête, deux lignes par alerte | Conforme |
+| Prévu et payé, URSSAF et impôt | Courbes en escalier, repères numérotés, tableau, explication et geste | Conforme ; la pastille « aujourd'hui » porte la date, et « juillet, 774 € de trop » ne s'écrit que s'il ne recouvre ni une courbe ni un autre repère |
+| Téléphone | Liste des mois, détail au toucher | Conforme ; l'écart du jour ne s'écrit pas sur la courbe, le grand chiffre le dit |
+| Analyse, « Impôts et cotisations » | « Voir les courbes » | Conforme |

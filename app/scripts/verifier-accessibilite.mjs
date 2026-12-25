@@ -45,7 +45,7 @@ const TYPES = {
 
 const ECRANS = [
   '#/pilote', '#/activite', '#/activite/analyse', '#/activite/analyse/versements',
-  '#/activite/analyse/journees', '#/factures', '#/factures/clients',
+  '#/activite/analyse/journees', '#/activite/ecarts', '#/factures', '#/factures/clients',
   '#/facture/nouvelle', '#/tresorerie', '#/obligations', '#/achats', '#/simulateurs', '#/simulateurs/liberatoire', '#/simulateurs/frais-reels', '#/simulateurs/cfe',
   '#/reglages', '#/reglages/regime/periodes', '#/reglages/factures/plateforme', '#/reglages/foyer', '#/reglages/donnees', '#/synthese',
   '#/synthese/emprunter', '#/synthese/resultats', '#/synthese/projet', '#/synthese/situation'

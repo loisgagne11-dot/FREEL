@@ -101,6 +101,8 @@ const nombre = (v: unknown): number => (typeof v === 'number' ? v : 0);
 export function formuler(sujet: SujetATraiter): SujetFormule {
   const d = sujet.donnees;
 
+  if (sujet.id.startsWith('ecart-')) return { intitule: texte(d['intitule']), contexte: texte(d['contexte']), action: 'Voir' };
+
   if (sujet.id.startsWith('echeance-')) {
     const jours = nombre(d['jours']);
     // Un jour inconnu (« indique ton nom », « fin mai ») ne se compte pas :

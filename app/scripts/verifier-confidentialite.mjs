@@ -49,7 +49,7 @@ const TYPES = {
 // L'Analyse d'Activité porte le chiffre d'affaires venu d'Argent : un onglet
 // que l'écran n'ouvre pas d'emblée, donc une adresse à part.
 const ECRANS = [
-  'pilote', 'activite', 'activite/analyse', 'activite/analyse/versements', 'activite/analyse/journees',
+  'pilote', 'activite', 'activite/analyse', 'activite/analyse/versements', 'activite/analyse/journees', 'activite/ecarts',
   'factures', 'tresorerie', 'obligations', 'achats',
   'simulateurs', 'simulateurs/liberatoire', 'simulateurs/frais-reels', 'simulateurs/cfe', 'reglages',
   'synthese', 'synthese/emprunter', 'synthese/resultats', 'synthese/projet', 'synthese/situation'
@@ -348,7 +348,8 @@ async function motsRetires(page) {
 
 /** Le texte qu'un écran doit montrer pour que le contrôle prouve quelque chose. */
 const TEMOINS = {
-  'activite/analyse': 'Cotisations et CFP', 'activite/analyse/versements': 'Versable par mois', 'activite/analyse/journees': 'par mois suffi'
+  'activite/analyse': 'Cotisations et CFP', 'activite/analyse/versements': 'Versable par mois', 'activite/analyse/journees': 'par mois suffi',
+  'activite/ecarts': 'Trimestre par trimestre'
 };
 
 const page = await contexte.newPage();

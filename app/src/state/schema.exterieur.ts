@@ -49,7 +49,7 @@ export function motifRefusExterieur(brut: unknown): string | null {
   return motifRefusFaits(brut) ?? motifRefusChampsDuSchema25(brut) ?? motifRefusChampsDuSchema26(brut)
     ?? motifRefusChampsDuSchema27(brut) ?? motifRefusChampsDuSchema28(brut) ?? motifRefusChampsDuSchema29(brut)
     ?? motifRefusMouvementsDuCompte(brut) ?? motifRefusChampsDuSchema31(brut) ?? motifRefusChampsDuSchema32(brut) ?? motifRefusPartImpot(brut) ?? motifRefusChampsDuSchema46(brut)
-    ?? motifRefusRegles(brut) ?? motifRefusChampsDuSchema47(brut) ?? motifRefusProjet(brut) ?? motifRefusCommuneCfe(brut) ?? motifRefusAvisImpot(brut) ?? motifRefusFoyers(brut) ?? motifRefusDemarrage(brut)
+    ?? motifRefusRegles(brut) ?? motifRefusChampsDuSchema47(brut) ?? motifRefusProjet(brut) ?? motifRefusCommuneCfe(brut) ?? motifRefusAvisImpot(brut) ?? motifRefusEcartsNormaux(brut) ?? motifRefusFoyers(brut) ?? motifRefusDemarrage(brut)
     ?? motifRefusLiensDuSchema33(brut) ?? motifRefusTvaEnDedans(brut) ?? motifRefusTvaNonDue(brut) ?? motifRefusCorrections(brut) ?? motifRefusZoneFeries(brut)
     ?? motifRefusValeurs(brut);
 }
@@ -92,6 +92,15 @@ function motifRefusCommuneCfe(brut: unknown): string | null {
     && pourcentLisible(c['taux']) && annee(c['anneeTaux']) && annee(c['anneeBases'])
     && (grille === null || (Array.isArray(grille) && grille.length === 6 && grille.every(montantLisible)));
   return lisible ? null : 'Le taux de CFE de ta commune est illisible : rien n’a été chargé.';
+}
+
+/** Les écarts dits normaux (schéma 52) : illisible, la liste éteindrait une alerte au hasard. */
+function motifRefusEcartsNormaux(brut: unknown): string | null {
+  const ecarts = estObjet(brut) ? brut['ecartsNormaux'] : undefined;
+  if (ecarts === undefined) return null;
+  return Array.isArray(ecarts) && ecarts.every((e) => estObjet(e) && typeof e['cle'] === 'string' && e['cle'] !== '' && montantLisible(e['montant']))
+    && new Set(ecarts.map((e: { cle: string }) => e.cle)).size === ecarts.length
+    ? null : 'La liste des écarts de paiement acceptés est illisible : rien n’a été chargé.';
 }
 
 /** Les avis d'impôt (schéma 49) : deux avis pour une même année, et l'écran comparerait au hasard. */

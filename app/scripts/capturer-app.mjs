@@ -456,6 +456,13 @@ const VUES = [
     compte: { relie: true, connecte: true, aJour: true, base: true, projet: 'conflit' },
     avantDOuvrir: 'h3:has-text("À choisir")', ouvrir: ['Garder ce que j’ai ici'],
     attendre: 'text=Télécharger la version que tu écartes' },
+  /* Les écarts de paiement (lot 123) : la planche `ecarts-de-paiement.html`. Le
+     cas de la planche, puis un compte qui les réunit tous. */
+  { hash: '#/pilote', nom: 'pilote-erreurs-probables', scene: 'ecarts', recharger: true, attendre: 'h3:has-text("Erreurs probables")' },
+  { hash: '#/activite/ecarts-urssaf-2026', nom: 'ecarts-urssaf', scene: 'ecarts', recharger: true, attendre: 'main svg[role="img"]' },
+  { hash: '#/activite/ecarts-impot-2025', nom: 'ecarts-impot', scene: 'ecarts', recharger: true, attendre: 'main svg[role="img"]' },
+  { hash: '#/activite/ecarts-urssaf-2026', nom: 'ecarts-urssaf-tous-les-cas', scene: 'ecartsUrssaf', recharger: true, attendre: 'main svg[role="img"]' },
+  { hash: '#/activite/ecarts-urssaf-2026', nom: 'ecarts-remboursement', scene: 'ecarts', recharger: true, attendre: 'main svg[role="img"]', ouvrir: ['.*Juillet', 'Demander le remboursement'] },
   /* Le démarrage guidé (lot 121) : la planche `demarrage.html`. */
   ...['entreprise', 'regime', 'mission', 'annee', 'foyer'].map((e) => ({
     hash: `#/pilote/demarrage-${e}`, nom: `demarrage-${e}`, scene: 'demarrage', recharger: true, cadre: true, attendre: '[role="dialog"] h3',
@@ -655,6 +662,30 @@ const essaiDuPilote = () => {
     m.id === 'mv-remuneration-2026-11' ? { ...m, impot: { montant: 600, exercice: 2026 } } : m)) };
 };
 
+function faitsEcarts(tousLesCas = false) {
+  const jour = (mois, d = '20') => `2026-${mois}-${d}`;
+  const recette = (id, montant, le) => ({
+    id: `rec-${id}`, clientNom: 'Studio Démo', libelle: 'Prestation', numero: id, montant, emiseLe: le, envoyeeLe: le, encaisseeLe: le,
+    modeReglement: 'virement', tvaCollectee: 0, relancesLe: [], echeanceLe: le, justificatifId: null, lignes: null, emisePar: 'freel', moisFacture: null
+  });
+  const appel = (mois, montant, le) => ({ id: `u-${mois}`, nature: 'urssaf', montant, echeanceLe: le, payeeLe: le, montantPaye: null, periode: `2026-${mois}` });
+  const debit = (id, date, montant) => ({ id, date, libelle: 'PRLV URSSAF DEMO', montant, rapprocheAvec: null, sansContrepartie: 'autre', ignoree: false });
+  const encaisses = { '01': 4000, '02': 4000, '03': 6000, '04': 4000, '05': 5000, '06': 4000, '07': 6000, '09': 5000, 10: 4000, 11: 5000 };
+  const payes = [['01', 1032, '2026-03-02'], ['02', 1032, '2026-03-31'], ['03', tousLesCas ? 1290 : 1548, '2026-04-30'], ['04', 1032, '2026-06-18'], ['05', 1290, '2026-06-30'],
+    ['06', 1032, '2026-07-31'], ['07', 1548, '2026-10-02'], ['09', 1290, '2026-11-02'], ['10', 1032, '2026-11-30']];
+  return {
+    ...JEU, clients: JEU.clients.slice(0, 1).map((c) => ({ ...c, nom: 'Studio Démo' })), missions: [], depenses: [], conges: [], aRenseigner: [],
+    entreprise: { ...JEU.entreprise, debutActivite: '2025-01-02', urssafPeriodicite: 'mensuel', acre: false, versementLiberatoire: false },
+    recettes: [recette('2025-001', 40000, '2025-06-30'), ...Object.entries(encaisses).sort().map(([m, n], i) => recette(`2026-${String(i + 1).padStart(3, '0')}`, n, jour(m)))],
+    periodesDeclarees: Array.from({ length: 12 }, (_, i) => ({ nature: 'urssaf', periode: `2025-${String(i + 1).padStart(2, '0')}`, declareeLe: null })),
+    echeances: [...payes.filter(([m]) => !(tousLesCas && m === '09')).map((p) => appel(...p)),
+      ...['2026-09-25', '2026-10-26', '2026-11-25'].map((d) => ({ id: `i-${d}`, nature: 'impot', montant: 1595, echeanceLe: d, payeeLe: d, montantPaye: null, exercice: 2025 }))],
+    mouvementsBancaires: [debit('m-trop', '2026-08-31', -774), ...(tousLesCas ? [debit('m-seul', '2026-05-15', -516)] : [])],
+    avisImpot: [{ annee: 2025, impot: 1468, prelevementsSociaux: 4910 }],
+    partsFiscales: 1, impositionCommune: false, autresRevenusFoyer: 0, versementPerDeductible: 0, pensionsAlimentaires: 0, reductionsImpot: 0, creditsImpot: 0
+  };
+}
+
 function faitsDemarrage() {
   return {
     version: JEU.version,
@@ -703,6 +734,8 @@ const SCENES = {
   },
   /* Le démarrage guidé (planche `demarrage.html`) : un dossier commencé, son
      entreprise et son régime dits ; `demarrageFini`, ce qui reste sur le Pilote. */
+  ecarts: () => ({ faits: faitsEcarts(), maintenant: '2026-12-23T09:00:00Z' }),
+  ecartsUrssaf: () => ({ faits: faitsEcarts(true), maintenant: '2026-12-23T09:00:00Z' }),
   demarrage: () => ({ faits: faitsDemarrage(), maintenant: '2026-12-23T09:00:00Z' }),
   demarrageFini: () => ({ faits: { ...faitsDemarrage(), aRenseigner: ['annee', 'iban'], partsFiscales: 1, impositionCommune: false,
     missions: JEU.missions.slice(0, 1).map((m) => ({ ...m, statut: 'active', fin: '2027-04-30' })) }, maintenant: '2026-12-23T09:00:00Z' }),
