@@ -142,7 +142,7 @@ export function emettreSurLaLigne(
  * corriger une émission au-delà de son envoi fabriquerait une facture partie
  * avant d'exister, que le livre signalerait ensuite comme une anomalie.
  */
-function datesIncoherentes(
+export function datesIncoherentes(
   emiseLe: string, echeanceLe: string, envoyeeLe: string | null, encaisseeLe: string | null, aujourdhui: DateISO
 ): string | null {
   if (!FORME_DATE.test(emiseLe)) return 'Indique la date d’émission de la facture.';
@@ -190,7 +190,7 @@ const CHAMPS_CORRIGES = ['numero', 'emiseLe', 'echeanceLe', 'clientNom', 'moisFa
  * rien toucher n'est pas une correction, et une trace de « rien » noierait
  * les vraies.
  */
-function avecLaTrace(avant: Recette, apres: Recette, le: DateISO): Recette {
+export function avecLaTrace(avant: Recette, apres: Recette, le: DateISO): Recette {
   const change: Record<string, unknown> = {};
   for (const c of CHAMPS_CORRIGES) {
     const a = avant[c] ?? null;

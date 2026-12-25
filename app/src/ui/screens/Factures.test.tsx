@@ -68,7 +68,7 @@ describe('l’écran Factures', () => {
   it('ouvre toutes les factures quand l’adresse est mal formée', async () => {
     window.location.hash = '#/factures/client-%E0%A4%A';
     render(<Factures />);
-    expect(await screen.findByRole('heading', { name: 'Factures émises' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Factures' })).toBeTruthy();
   });
 
   it('s’ouvre sur l’année', () => {

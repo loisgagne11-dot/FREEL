@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { DateISO, Resolution } from '../domain/types';
 import { facturesAEncaisser } from '../state/selecteurs.aEncaisser';
+import { bilanDe, dansLaListe } from '../domain/calculs/partiesDesFactures';
+import { periodeCourante } from '../domain/calculs/periode';
+import { etatDesFactures } from '../state/selecteurs.factures';
+import { suivisDesPaiements } from '../state/selecteurs.ecartsPaiement';
 import { beneficeNetDeLAnnee, beneficeNetProjete } from '../state/selecteurs.analyse';
 import { etatDuCarnet } from '../state/selecteurs.carnet';
 import { vueClients } from '../state/selecteurs.clients';
@@ -62,6 +66,28 @@ describe.each(DATES.map((d) => ({ jour: isoDe(d) as string, d })))('les pages s�
       clients: [...c.actifs, ...c.autres].reduce((t, x) => t + x.du, 0),
       synthese: s.creances.reduce((t, x) => t + x.montant, 0)
     });
+  });
+
+  /* « Dans Factures, le payé est différent de l'Analyse » (23/12) : l'un comptait
+     à l'émission, l'autre au paiement. La même année ne donne qu'un encaissé. */
+  it('l’encaissé et l’à encaisser de Factures', () => {
+    const p = periodeCourante('annee', d);
+    const { encaisse, aEncaisser } = bilanDe(etatDesFactures(f, d).factures.filter((x) => dansLaListe(x, p)));
+    memes({ factures: encaisse.total, analyse: valeur(beneficeNetDeLAnnee(f, annee, d)).composition.encaisse }, 0.01);
+    memes({ factures: aEncaisser.total, synthese: s.creances.reduce((t, x) => t + x.montant, 0) });
+  });
+
+  /* L'alerte d'écarts compare le prélèvement à l'encaissé du trimestre : compté
+     autrement qu'à la page Factures, elle accuserait l'URSSAF à tort. */
+  it('l’encaissé de chaque trimestre, à l’alerte d’écarts et à Factures', () => {
+    const periodes = suivisDesPaiements(f, d).filter((x) => x.charge === 'urssaf').flatMap((x) => x.periodes);
+    expect(periodes.length).toBeGreaterThan(0);
+    for (const x of periodes) {
+      const [an, t] = x.id.split('-T').map(Number) as [number, number];
+      const p = periodeCourante('trimestre', new Date(an, t * 3 - 2, 15));
+      const { encaisse } = bilanDe(etatDesFactures(f, d).factures.filter((y) => dansLaListe(y, p)));
+      memes({ ecarts: x.encaisse, factures: encaisse.total }, 0.01);
+    }
   });
 
   it('carnet de commandes', () => {

@@ -911,7 +911,7 @@ describe('reste à rentrer de l’écran Argent', () => {
     });
     const argent = etatArgent(jeu, [], enJuillet);
     const factures = bilanDe(etatDesFactures(jeu, enJuillet).factures);
-    expect(argent.resteARentrer).toBe(factures.facture - factures.paye);
+    expect(argent.resteARentrer).toBe(factures.aEncaisser.total);
   });
 });
 

@@ -9,15 +9,26 @@
  * La liste portait cinq filtres d'état et quatre tuiles : « en retard » se
  * comptait dans « à encaisser », « encaissée sans TVA » dans « encaissées », et
  * rien ne disait, sans additionner de tête, ce qui allait et ce qui n'allait
- * pas. Ici chaque facture est dans UNE partie, et les trois premières font le
- * facturé de la période, au centime : la barre et les montants ne peuvent pas
- * se contredire.
+ * pas. Ici chaque facture est dans UNE partie : la barre et les montants ne
+ * peuvent pas se contredire.
  *
  * Un brouillon n'est pas facturé, une facture annulée ne l'est plus : ils ont
- * leur partie, hors du total, pour garder leurs gestes.
+ * leur partie, hors des totaux, pour garder leurs gestes.
+ *
+ * ─────────────────────────────────────────────────────────────────────────
+ * LA PÉRIODE EST CELLE DU PAIEMENT (lot 124)
+ * ─────────────────────────────────────────────────────────────────────────
+ *
+ * L'écran rangeait par date d'ÉMISSION, et disait « Payé » des factures émises
+ * dans l'année et payées depuis. Deux factures de l'an dernier payées en
+ * janvier manquaient à ce montant et pas à l'Analyse : deux nombres pour ce que
+ * l'utilisateur lisait comme une seule chose, et le premier n'a aucun sens en
+ * micro-entreprise, qui compte à l'encaissement. Une facture payée est donc
+ * dans la période où l'argent est arrivé ; celle qui ne l'est pas se voit
+ * toujours, quelle que soit la période : elle se réclame aujourd'hui.
  */
 
-import { type Euros, type Mois, type Ratio, euros, ratio } from '../types';
+import { type Euros, type Mois, euros } from '../types';
 import { estAEncaisser, type FactureSuivie, type RecetteSuivie } from './facturier';
 import { type EcartAvecLePlanning, cleDuNom } from './lignesFacturation';
 import { type Periode, dansLaPeriode } from './periode';
@@ -41,6 +52,16 @@ export interface FactureRangee<R extends RecetteSuivie = RecetteSuivie> {
 }
 
 /**
+ * Payée, et jamais datée : une reprise de l'ancienne version, le plus souvent.
+ *
+ * Sans date d'émission, elle se lisait « brouillon » : hors de l'encaissé d'ici,
+ * dans celui de l'Analyse, et son geste offrait de la supprimer alors que son
+ * argent est au livre des recettes.
+ */
+export const sansEmission = (r: Pick<RecetteSuivie, 'emiseLe' | 'encaisseeLe' | 'annuleEcriture'>): boolean =>
+  r.emiseLe === null && r.encaisseeLe !== null && typeof r.annuleEcriture !== 'string';
+
+/**
  * La partie d'une facture.
  *
  * Payée ne veut pas dire sans souci : encaissée sans TVA après le passage, ou
@@ -50,6 +71,7 @@ export interface FactureRangee<R extends RecetteSuivie = RecetteSuivie> {
 export function partieDe(
   f: FactureSuivie, souci: { readonly tvaDue: Euros | null; readonly ecart: EcartAvecLePlanning | null }
 ): Partie {
+  if (sansEmission(f.recette)) return 'souci';
   if (f.statut === 'brouillon') return 'brouillon';
   if (f.statut === 'annulee' || f.statut === 'annulation') return 'annulee';
   if (f.statut === 'en_retard' || souci.tvaDue !== null || (souci.ecart !== null && souci.ecart.montant !== 0)) return 'souci';
@@ -66,9 +88,16 @@ export const horsTaxesDe = (r: RecetteSuivie): Euros => partsDe(r).ht;
 const somme = (l: readonly FactureRangee[]): Euros =>
   euros(l.reduce((t, x) => t + horsTaxesDe(x.facture.recette), 0));
 
-/** Un brouillon oublié ne se retrouve plus : il se montre quelle que soit la période. */
-export const dansLaListe = (x: FactureRangee, p: Periode): boolean =>
-  x.partie === 'brouillon' || dansLaPeriode(x.facture.recette.emiseLe, p);
+/**
+ * Un brouillon oublié ne se retrouve plus, une facture impayée se réclame le
+ * 2 janvier comme le 30 décembre : les deux se montrent quelle que soit la
+ * période. Les autres sont à la date où l'argent est arrivé ; une facture
+ * annulée avant d'être payée n'en a pas, elle garde celle de son émission.
+ */
+export const dansLaListe = (x: FactureRangee, p: Periode): boolean => {
+  const r = x.facture.recette;
+  return x.partie === 'brouillon' || estAEncaisser(x.facture) || dansLaPeriode(r.encaisseeLe ?? r.emiseLe, p);
+};
 
 /** Le filtre choisi : un client par la clé de son nom, une mission par son identifiant. */
 export interface FiltreFactures {
@@ -95,11 +124,16 @@ export interface Groupe<R extends RecetteSuivie = RecetteSuivie> {
 export interface Bilan<R extends RecetteSuivie = RecetteSuivie> {
   readonly groupes: Readonly<Record<Partie, Groupe<R>>>;
   /** Hors taxes, brouillons et annulées exclus : la somme des trois premières parties. */
-  readonly facture: Euros;
-  readonly nombre: number;
-  readonly paye: Euros;
-  /** `null` quand rien n'est facturé : « 0 % payé » décrirait un échec là où il n'y a eu aucune tentative. */
-  readonly taux: Ratio | null;
+  readonly total: Euros;
+  /**
+   * L'argent arrivé dans la période, hors taxes : l'encaissé de l'Analyse
+   * (`caEncaisseAnnee`), au centime. Une facture payée puis annulée l'année
+   * suivante y compte, et son avoir compte dans la sienne.
+   */
+  readonly encaisse: { readonly nombre: number; readonly total: Euros };
+  /** Tout ce qui n'est pas payé, quelle que soit la période. */
+  readonly aEncaisser: { readonly nombre: number; readonly total: Euros };
+  readonly sansEmission: number;
   readonly enRetard: { readonly nombre: number; readonly total: Euros };
   readonly tvaDue: { readonly nombre: number; readonly total: Euros };
   readonly ecarts: number;
@@ -109,12 +143,13 @@ export interface Bilan<R extends RecetteSuivie = RecetteSuivie> {
   readonly delaiQuiTraine: number | null;
 }
 
-const date = (x: FactureRangee): string => x.facture.recette.emiseLe ?? '';
+const date = (x: FactureRangee): string => x.facture.recette.encaisseeLe ?? x.facture.recette.emiseLe ?? '';
 const recentes = (a: FactureRangee, b: FactureRangee): number => date(b).localeCompare(date(a));
 
 /*
  * Le retard d'abord : c'est l'argent qui manque. Dans l'attente, la prochaine
  * rentrée en tête — la plus récente facture est celle qui arrivera en dernier.
+ * Ailleurs, le dernier paiement en tête.
  */
 const ORDRES: Readonly<Partial<Record<Partie, (a: FactureRangee, b: FactureRangee) => number>>> = {
   souci: (a, b) => b.facture.joursDeRetard - a.facture.joursDeRetard || recentes(a, b),
@@ -133,15 +168,16 @@ export function bilanDe<R extends RecetteSuivie>(rangees: readonly FactureRangee
     brouillon: groupe('brouillon'), annulee: groupe('annulee')
   };
   const comptees = [...groupes.souci.factures, ...groupes.attente.factures, ...groupes.regle.factures];
-  const facture = somme(comptees);
-  const paye = somme(comptees.filter((x) => x.facture.statut === 'encaissee'));
+  const payees = comptees.filter((x) => x.facture.recette.encaisseeLe !== null);
+  const dues = comptees.filter((x) => estAEncaisser(x.facture));
   const retards = comptees.filter((x) => x.facture.statut === 'en_retard');
   const sansTva = comptees.filter((x) => x.tvaDue !== null);
   const { delaiMedian, delaiMoyen } = recouvrementDe(comptees.map((x) => x.facture));
   return {
-    groupes, facture, paye,
-    nombre: comptees.length,
-    taux: facture === 0 ? null : ratio(paye / facture),
+    groupes, total: somme(comptees),
+    encaisse: { nombre: payees.length, total: somme(rangees.filter((x) => x.facture.recette.encaisseeLe !== null)) },
+    aEncaisser: { nombre: dues.length, total: somme(dues) },
+    sansEmission: comptees.filter((x) => sansEmission(x.facture.recette)).length,
     enRetard: { nombre: retards.length, total: somme(retards) },
     tvaDue: { nombre: sansTva.length, total: euros(sansTva.reduce((t, x) => t + (x.tvaDue ?? 0), 0)) },
     ecarts: comptees.filter((x) => x.ecart !== null && x.ecart.montant !== 0).length,
@@ -149,19 +185,6 @@ export function bilanDe<R extends RecetteSuivie>(rangees: readonly FactureRangee
     delaiQuiTraine: delaiMoyen !== null && delaiMedian !== null && delaiMedian > 0 && delaiMoyen > delaiMedian * 1.3
       ? delaiMoyen : null
   };
-}
-
-/**
- * Ce qui attend encore un paiement HORS de la période affichée.
- *
- * L'écran s'ouvre sur l'année : le 2 janvier, la facture de décembre en retard
- * aurait disparu avec l'année d'avant — justement le jour où il faut la relancer.
- */
-export function impayeesAilleurs(
-  rangees: readonly FactureRangee[], p: Periode
-): { readonly nombre: number; readonly total: Euros } {
-  const l = rangees.filter((x) => estAEncaisser(x.facture) && !dansLaListe(x, p));
-  return { nombre: l.length, total: somme(l) };
 }
 
 /** Un client au filtre : ce qui lui est facturé, puis ses missions. */

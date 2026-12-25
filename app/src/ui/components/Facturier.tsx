@@ -7,7 +7,7 @@ import type { FactureSuivie } from '../../domain/calculs/facturier';
 import { emiseParFreel, seCorrigeIci } from '../../domain/calculs/emission';
 import { cleDuNom } from '../../domain/calculs/lignesFacturation';
 import {
-  type FiltreFactures, AUCUN_FILTRE, bilanDe, choixDuFiltre, dansLaListe, impayeesAilleurs, retenue
+  type FiltreFactures, AUCUN_FILTRE, bilanDe, choixDuFiltre, dansLaListe, retenue
 } from '../../domain/calculs/partiesDesFactures';
 import { type Granularite, type Periode, ancreDeLAnnee, periodeCourante } from '../../domain/calculs/periode';
 import type { Mois } from '../../domain/types';
@@ -17,8 +17,6 @@ import { dateDuJour, moisCourant } from '../../state/selecteurs';
 import type { LigneDuFacturier } from '../../state/selecteurs.lignes';
 import { type StockageJustificatifs, stockageIndexedDB } from '../../infra/justificatifs';
 import { type NavigateurPieces, navigateurReel, ouvrirPiece } from '../../infra/justificatifs.ouverture';
-import { eur } from '../format';
-import { nombreDe } from '../pluriel';
 import { NavigationPeriode } from './BarrePeriode';
 import { AFacturer } from './Facturier.aFacturer';
 import {
@@ -26,7 +24,6 @@ import {
 } from './Facturier.parties';
 import { type GestesDeFacture, RangeeFacture } from './Facturier.rangee';
 import { Info } from './Info';
-import { Montant } from './Montant';
 import { Sheet } from './Sheet';
 import { useToast } from './Toasts';
 import { Vide } from './Vide';
@@ -51,6 +48,7 @@ const PanneauRelance = lazy(() => import('./Facturier.relance').then((m) => ({ d
 const PanneauEncaissement = lazy(() => import('./Facturier.encaissement').then((m) => ({ default: m.PanneauEncaissement })));
 const PanneauFiltre = lazy(() => import('./Facturier.filtre').then((m) => ({ default: m.PanneauFiltre })));
 const PanneauEnvoi = lazy(() => import('./Facturier.envoi').then((m) => ({ default: m.PanneauEnvoi })));
+const PanneauEmission = lazy(() => import('./Facturier.emission').then((m) => ({ default: m.PanneauEmission })));
 /* La pièce emporte le dépôt, l'empreinte et le lien : un geste facultatif. */
 const PanneauJustificatif = lazy(() => import('./Facturier.piece').then((m) => ({ default: m.PanneauJustificatif })));
 const PanneauTvaACharge = lazy(() => import('./Facturier.tvaACharge')
@@ -179,6 +177,8 @@ export function Facturier(
   const [aEmettre, setAEmettre] = useState<{ readonly ligne: LigneDuFacturier; readonly complementaire: boolean } | null>(null);
   /** Le volet « Corriger » d'une facture recopiée, depuis sa ligne ou depuis « Sans mission ». */
   const [aCorriger, setACorriger] = useState<{ readonly facture: FactureSuivie<Recette>; readonly ligne: LigneDuFacturier | null } | null>(null);
+  /** Une facture payée dont la date d'émission manque (lot 124). */
+  const [aDater, setADater] = useState<FactureSuivie<Recette> | null>(null);
   /** Le panneau « TVA à ta charge » (lot 69 bis). */
   const [aTaxer, setATaxer] = useState<Recette | null>(() => recetteATaxer(faits, tvaAOuvrir));
   // L'écran déjà ouvert suit l'adresse : un second lien du dossier ouvre sa
@@ -220,8 +220,6 @@ export function Facturier(
   const dePeriode = useMemo(() => etat.factures.filter((x) => dansLaListe(x, periode)), [etat, periode]);
   const bilan = useMemo(() => bilanDe(dePeriode.filter((x) => retenue(x, filtre))), [dePeriode, filtre]);
   const choix = useMemo(() => choixDuFiltre(dePeriode), [dePeriode]);
-  const ailleurs = useMemo(
-    () => impayeesAilleurs(etat.factures.filter((x) => retenue(x, filtre)), periode), [etat, periode, filtre]);
   const filtree = filtre.client !== null || filtre.mission !== null;
   const vide = Object.values(bilan.groupes).every((g) => g.factures.length === 0);
 
@@ -293,6 +291,7 @@ export function Facturier(
       envoyer: () => setAEnvoyer(f),
       justifier: () => setAJustifier(f),
       payerLaTva: () => setATaxer(r),
+      dater: () => setADater(f),
       /* Les deux retours chargent leur écriture au clic : un geste rare, et la
          liste est au bord de son budget. */
       defaireLaTva: () => {
@@ -324,7 +323,16 @@ export function Facturier(
 
       <section className={dessin.carte} aria-labelledby="titre-facturier">
         <header className={dessin.entete}>
-          <h2 id="titre-facturier">Factures émises</h2>
+          <h2 id="titre-facturier">Factures</h2>
+          <Info libelle="Quelles factures sont comptées">
+            L’argent reçu dans la période, hors taxes&nbsp;: une facture de décembre payée
+            en janvier compte en janvier. C’est ce que tu déclares, et le montant de
+            l’Analyse. «&nbsp;À encaisser&nbsp;» réunit tout ce qui n’est pas payé aujourd’hui,
+            quelle que soit la période. Une facture qui couvre deux missions compte
+            dans les deux au filtre.
+            {externe && <> Sans mission, son client ou son mois ne correspond à aucune
+            ligne du planning&nbsp;: «&nbsp;Corriger la facture&nbsp;» la range.</>}
+          </Info>
           <NavigationPeriode discrete periode={periode}
             onDecaler={(pas) => setDecale({ maille: granularite, pas: decalage + pas })} />
           <div className={dessin.commandes}>
@@ -341,7 +349,7 @@ export function Facturier(
         {filtreOuvert && (
           <Attente>
             <PanneauFiltre choix={choix} missions={etat.missions} filtre={filtre}
-              total={bilanDe(dePeriode).facture}
+              total={bilanDe(dePeriode).total}
               onFiltre={(f) => { setFiltre(f); setFiltreOuvert(false); }} />
           </Attente>
         )}
@@ -357,37 +365,17 @@ export function Facturier(
           )
           : (
             <>
-              {bilan.nombre > 0 && (
-                <Indicateurs bilan={bilan} info={(
-                  <Info libelle="Quelles factures sont comptées">
-                    Celles émises dans la période, hors taxes&nbsp;: une facture émise en juin
-                    et payée en août reste en juin. Les brouillons et les factures annulées ne
-                    comptent pas, mais restent dans la liste. Une facture qui couvre deux
-                    missions compte dans les deux au filtre.
-                    {externe && <> Sans mission, son client ou son mois ne correspond à aucune
-                    ligne du planning&nbsp;: «&nbsp;Corriger la facture&nbsp;» la range.</>}
-                  </Info>
-                )} />
+              {/* Un avoir remboursé seul dans l'année retire de l'encaissé : il se lit aussi. */}
+              {(bilan.encaisse.nombre + bilan.aEncaisser.nombre > 0 || bilan.encaisse.total !== 0) && (
+                <Indicateurs bilan={bilan} periode={periode} />
               )}
             </>
           )}
-
-        {/* Le 2 janvier, la facture de décembre en retard sortirait de l'écran
-            avec l'année d'avant : c'est le jour où il faut la relancer. */}
-        {ailleurs.nombre > 0 && (
-          <p className={dessin.ailleurs}>
-            <span>
-              {nombreDe(ailleurs.nombre, 'facture')} pas encore {ailleurs.nombre > 1 ? 'payées' : 'payée'} hors de cette période,{' '}
-              <Montant>{eur(ailleurs.total)}</Montant>
-            </span>
-            <button type="button" className={dessin.autre} onClick={() => changerGranularite('tout')}>Tout voir</button>
-          </p>
-        )}
       </section>
 
       {!vide && (
         <div className={dessin.liste}>
-          <ListeDesParties key={`${filtre.client ?? ''}·${filtre.mission ?? ''}`} bilan={bilan}
+          <ListeDesParties key={`${filtre.client ?? ''}·${filtre.mission ?? ''}`} bilan={bilan} periode={periode}
             rendre={(x) => (
               <RangeeFacture x={x} missions={etat.missions} gestes={gestesDe(x)} parMission={externe} liee={numeroLie(x.facture.recette)}
                 avecAnnee={periode.du === null || x.mois?.slice(0, 4) !== periode.du.slice(0, 4)} />
@@ -412,6 +400,12 @@ export function Facturier(
       >
         {aEnvoyer !== null && (
           <PanneauEnvoi facture={aEnvoyer} onFini={(message) => { setAEnvoyer(null); signaler(message); }} />
+        )}
+      </Volet>
+
+      <Volet ouvert={aDater !== null} titre="Ajouter la date d’émission" onFermer={() => setADater(null)}>
+        {aDater !== null && (
+          <PanneauEmission facture={aDater} onFini={(message) => { setADater(null); signaler(message); }} />
         )}
       </Volet>
 

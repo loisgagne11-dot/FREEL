@@ -2624,3 +2624,11 @@ Planche `direction/avis-d-impot.html`, validée le 23/12. Obligations › Revenu
 | Prévu et payé, URSSAF et impôt | Courbes en escalier, repères numérotés, tableau, explication et geste | Conforme ; la pastille « aujourd'hui » porte la date, et « juillet, 774 € de trop » ne s'écrit que s'il ne recouvre ni une courbe ni un autre repère |
 | Téléphone | Liste des mois, détail au toucher | Conforme ; l'écart du jour ne s'écrit pas sur la courbe, le grand chiffre le dit |
 | Analyse, « Impôts et cotisations » | « Voir les courbes » | Conforme |
+
+## 24/12 — Lot 124, Factures à l'encaissement
+
+| Écran | Planche `factures-encaisse.html` | Livré |
+|---|---|---|
+| Factures, bureau et téléphone | Encaissé, à encaisser, payé en ; « C'est réglé » commence par la date de paiement | Conforme. L'aide « i » suit le titre : à côté de « Encaissé en 2026 », elle le coupait en deux à 390 px |
+| Dates d'une autre année | « 31 déc. 2025 » à l'émission | L'année s'écrit sur la date qui n'est pas celle du mois de la rangée : « déc. 2025 », payée « 30 janv. 2026 » |
+| Cartes | Les états dans la même carte que les nombres | La disposition en ligne, inchangée depuis le lot 109 |

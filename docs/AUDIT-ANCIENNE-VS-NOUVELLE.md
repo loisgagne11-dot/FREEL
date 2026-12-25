@@ -1589,3 +1589,13 @@ Fonctions nouvelles, absentes de l'ancienne version : comparer un avis d'impôt,
 | Demander un remboursement à l'URSSAF, message prêt | 🟢 nouveau | La même page |
 | Dire qu'un écart est normal, et revenir dessus | 🟢 nouveau | La même page |
 | Écart total par charge, avis d'impôt comparé | 🟢 conservés | Analyse ; Obligations › Déclaration de revenus |
+
+## 24/12 — Lot 124, Factures à l'encaissement
+
+| Fonction | État | Où |
+|---|---|---|
+| Filtres, délai de paiement, TVA à vérifier, brouillons, annulées, relance, avoir | 🟢 conservés | Factures |
+| Retrouver une impayée d'une autre année | 🟢 plus direct | Toujours dans la liste, sans passer par « Tout voir » |
+| Dater une facture payée qui n'a pas de date d'émission | 🟢 nouveau | Factures, « Un souci », « Ajouter la date » |
+| Supprimer une facture payée rangée par erreur en brouillon | 🚫 refusé | Son argent est au livre des recettes |
+| Total facturé par année d'émission | 🚫 décidé (décision 75) | Reste par client, dans Clients |

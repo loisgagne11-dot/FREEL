@@ -2321,3 +2321,13 @@ Aucun nombre ajouté, retiré ni recalculé.
 | Erreurs probables | Pilote | Le nombre d'écarts sans réponse, hors ceux que FREEL explique ou que « En retard » dit déjà |
 
 Graphe ajouté : deux cumuls en **escalier**. Une ligne en biais aurait fait croire à un paiement un peu chaque jour, et croisé l'autre courbe là où rien ne se passe.
+
+## 24/12 — Lot 124, Factures à l'encaissement
+
+| Nombre | Où | Ce qu'il compte |
+|---|---|---|
+| Encaissé (remplace « Facturé » et « Payé ») | Factures | L'argent reçu dans la période, HT : l'encaissé de l'Analyse, tenu à sept dates par `accord-des-ecrans` |
+| À encaisser | Factures | Tout ce qui n'est pas payé aujourd'hui, toutes années ; la note dit le retard |
+| Part payée, en % | — | Retirée : elle rapportait un encaissé à un émis |
+| Payé en (délai habituel) | Factures | Les factures payées dans la période, et non plus émises dans la période |
+| Barre et montants des états | Factures | Payées dans la période, plus tout ce qui reste dû |
