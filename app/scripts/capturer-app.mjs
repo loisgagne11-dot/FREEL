@@ -425,6 +425,15 @@ const VUES = [
   { hash: '#/reglages/compte', nom: 'reglages-compte-relie', compte: { relie: true, connecte: true, aJour: true }, attendre: 'text=tout va bien, vérifié' },
   { hash: '#/reglages/compte/sante', nom: 'reglages-compte-sante', compte: { relie: true, connecte: true, aJour: true }, attendre: 'text=Un inconnu ne lit rien' },
   { hash: '#/reglages/compte/rare', nom: 'reglages-compte-rare', compte: { relie: true, connecte: true, aJour: true }, attendre: 'text=Effacer mes données du compte' },
+  /* Inviter, supprimer son compte (lot 122) : la planche `invitations.html`. */
+  { hash: '#/reglages/compte', nom: 'reglages-compte-invites', compte: { relie: true, connecte: true, aJour: true, projet: 'proprietaire' },
+    attendre: 'text=lou@exemple.test' },
+  { hash: '#/reglages/compte', nom: 'reglages-compte-supprimer', compte: { relie: true, connecte: true, aJour: true },
+    avantDOuvrir: 'button:has-text("Supprimer mon compte…"):enabled', ouvrir: ['Supprimer mon compte….*'], attendre: 'text=Ton mot de passe' },
+  { hash: '#/reglages/compte', nom: 'reglages-compte-non-invite', compte: { relie: true },
+    remplir: [['Courriel', 'zoe@exemple.test'], ['Mot de passe', 'factice-demo']],
+    clics: ['[role="tab"]:has-text("Créer mon compte")', 'form button:has-text("Créer mon compte")'],
+    apres: 'text=Cette adresse n’est pas invitée.' },
   /* La synchronisation automatique (lot 42) : la pastille du haut dans ses
      états, et « À choisir ». Rien n'est simulé dans la page : c'est le VRAI
      moteur, face au faux projet, qui produit chaque état — l'appareil a déjà
@@ -780,6 +789,17 @@ async function repondreCommeLeProjet(route, page) {
     return route.fulfill({ status: 200, headers: entetes, body: JSON.stringify({
       disable_signup: projetCourant !== 'inscriptions-ouvertes', mailer_autoconfirm: false
     }) });
+  }
+  // Lot 122 : chez qui invite, et face à une adresse qui ne l'est pas.
+  if (url.endsWith('/rpc/freel_invites')) {
+    return route.fulfill({ status: 200, headers: entetes, body: projetCourant !== 'proprietaire' ? 'null' : JSON.stringify([
+      { courriel: 'lou@exemple.test', inviteLe: '2026-06-09T08:00:00Z', creeLe: null, confirmeLe: null },
+      { courriel: 'sacha@exemple.test', inviteLe: '2026-06-08T08:00:00Z', creeLe: '2026-06-09T08:00:00Z', confirmeLe: null },
+      { courriel: 'alex@exemple.test', inviteLe: '2026-06-05T08:00:00Z', creeLe: '2026-06-06T08:00:00Z', confirmeLe: '2026-06-06T08:05:00Z' }
+    ]) });
+  }
+  if (url.includes('/auth/v1/signup')) {
+    return route.fulfill({ status: 403, headers: entetes, body: JSON.stringify({ code: 403, msg: 'freel_non_invite' }) });
   }
   if (requete.method() === 'HEAD') {
     const absente = projetCourant === 'base-absente' || url.includes('/user_data');

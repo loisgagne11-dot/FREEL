@@ -4,7 +4,7 @@ import { stockageIndexedDB, type MetaJustificatif, type StockageJustificatifs } 
 import { type BilanAppareil, basesDuNavigateur, effacerCetAppareil } from '../../infra/appareil';
 import { lireDerniereArchive } from '../../infra/archive.derniere';
 import { BlocConfirmation } from '../components/ConfirmationSurPlace';
-import { creerArchiveComplete, motifEchecArchive } from './Config.donnees.archive';
+import { useArchiveDAbord } from './archiveDAbord';
 import { dateCourte } from '../format';
 import styles from './EffacerAppareil.module.css';
 
@@ -47,20 +47,8 @@ export function PanneauEffacerAppareil(
 ) {
   const faits = useFaits((e) => e.faits);
   const [phase, setPhase] = useState<Phase>({ etape: 'repos' });
-  const [archive, setArchive] = useState<{ readonly enCours: boolean; readonly texte: string | null; readonly echec: boolean }>(
-    { enCours: false, texte: null, echec: false }
-  );
+  const { archive, archiver } = useArchiveDAbord(faits, stockage);
   const derniere = lireDerniereArchive();
-
-  async function archiver(): Promise<void> {
-    setArchive({ enCours: true, texte: null, echec: false });
-    try {
-      const bilan = await creerArchiveComplete(faits, stockage);
-      setArchive({ enCours: false, echec: false, texte: `Archive créée (${bilan.pieces} pièce${bilan.pieces > 1 ? 's' : ''}) : vérifie qu’elle est bien téléchargée avant d’effacer.` });
-    } catch (e) {
-      setArchive({ enCours: false, echec: true, texte: motifEchecArchive(e) });
-    }
-  }
 
   async function effacer(): Promise<void> {
     setPhase({ etape: 'en-cours' });
@@ -115,8 +103,7 @@ export function PanneauEffacerAppareil(
               ? 'aucune n’a été faite depuis ce navigateur.'
               : `la dernière date du ${dateCourte(derniere.slice(0, 10))}.`}
             <span className={styles.archive}>
-              <button type="button" className={classes.action} disabled={archive.enCours}
-                onClick={() => { void archiver(); }}>
+              <button type="button" className={classes.action} disabled={archive.enCours} onClick={archiver}>
                 {archive.enCours ? 'Archive en cours…' : 'Créer l’archive d’abord'}
               </button>
             </span>

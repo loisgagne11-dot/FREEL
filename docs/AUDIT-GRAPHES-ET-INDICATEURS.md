@@ -2294,6 +2294,12 @@ Relevé sur le jeu d'essai au 15/12.
 
 Aucun nombre ajouté, retiré ni recalculé.
 
+## 24/12 — Lot 122, inviter et supprimer son compte
+
+| Nombre | Où | Ce qu'il compte |
+|---|---|---|
+| Inscrits sur invités | Réglages › Compte, « Invités » | Les adresses de la liste dont le compte est créé ET confirmé, sur toutes les adresses de la liste |
+
 ## 23/12 — Lot 121, le démarrage guidé
 
 | Nombre | Où | Ce qu'il compte |

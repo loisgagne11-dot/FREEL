@@ -1562,6 +1562,14 @@ Fonctions nouvelles, absentes de l'ancienne version : comparer un avis d'impôt,
 | Relier son propre projet, le guide en cinq étapes, la santé du projet | 🟢 conservés | Réglages › Compte, « Utiliser mon propre projet Supabase » |
 | Commencer sans compte, restaurer une sauvegarde, voir la démonstration | 🟢 conservés | Accueil |
 
+## 24/12 — Lot 122, inviter et supprimer son compte
+
+| Fonction | État | Où |
+|---|---|---|
+| Choisir qui peut créer un compte | 🟢 nouveau | Réglages › Compte, « Invités », chez le propriétaire du projet |
+| Supprimer son compte, identifiant compris | 🟢 nouveau | Réglages › Compte, « Supprimer mon compte » |
+| Effacer du compte une seule copie (cette version, l'ancienne application) | 🟢 conservé | Réglages › Compte, « Plus rarement » |
+
 ## 23/12 — Lot 121, le démarrage guidé
 
 | Fonction | État | Où |

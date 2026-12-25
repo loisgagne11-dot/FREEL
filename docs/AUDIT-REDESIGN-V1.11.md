@@ -2595,6 +2595,16 @@ Planche `direction/avis-d-impot.html`, validée le 23/12. Obligations › Revenu
 | Accueil | « Utiliser mon propre projet Supabase » en bas | Dans Réglages › Compte seulement : un lien pour très peu de monde, hors du premier écran |
 | Réglages › Compte, sans session | Même formulaire | Conforme |
 
+## 24/12 — Lot 122, inviter et supprimer son compte
+
+| Écran | Planche `invitations.html` | Livré |
+|---|---|---|
+| Invités | Champ, bouton vert, une ligne par adresse, « Copier le message » | Conforme ; + l'état « À confirmer », pour un compte créé dont le courriel n'est pas validé : « Invité » aurait menti, et « Retirer » n'aurait rien fermé |
+| Adresse non invitée | Encart ambre dans le formulaire | Conforme ; la carte « Sans invitation » est celle, déjà là, de l'accueil |
+| Supprimer mon compte | Archive, mot de passe, case, bouton rouge | Conforme |
+| Après | Constats cochés, continuer ou effacer l'appareil | Conforme ; un constat sans réponse du serveur se dit, au lieu d'être coché |
+| Ordinateur | Deux colonnes | Une colonne : le volet des Réglages est plus étroit que la planche |
+
 ## 23/12 — Lot 121, le démarrage guidé
 
 | Écran | Planche `demarrage.html` | Livré |

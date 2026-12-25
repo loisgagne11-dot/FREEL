@@ -96,11 +96,13 @@ export function TonCompte({ config, stockage, titre, entete, pied, onSession }: 
   const [motDePasse, setMotDePasse] = useState('');
   const [enCours, setEnCours] = useState(false);
   const [bilan, setBilan] = useState<Bilan | null>(null);
+  const [nonInvite, setNonInvite] = useState(false);
 
   function changerDOnglet(o: OngletCompte): void {
     setOnglet(o);
     setOubli(false);
     setBilan(null);
+    setNonInvite(false);
   }
 
   async function connecter(): Promise<void> {
@@ -115,6 +117,7 @@ export function TonCompte({ config, stockage, titre, entete, pied, onSession }: 
   async function inscrire(): Promise<void> {
     setEnCours(true);
     setBilan(null);
+    setNonInvite(false);
     const r = await creerCompte(config, email, motDePasse, stockage);
     setEnCours(false);
     switch (r.statut) {
@@ -130,6 +133,9 @@ export function TonCompte({ config, stockage, titre, entete, pied, onSession }: 
       case 'deja-inscrit':
         setOnglet('connexion');
         setBilan({ echec: false, texte: `Cette adresse a déjà un compte${freel ? '' : ' dans ce projet'} : connecte-toi.` });
+        return;
+      case 'non-invite':
+        setNonInvite(true);
         return;
       case 'refus':
         setBilan({ echec: true, texte: r.motif });
@@ -196,6 +202,12 @@ export function TonCompte({ config, stockage, titre, entete, pied, onSession }: 
                     autoComplete={onglet === 'connexion' ? 'current-password' : 'new-password'}
                     value={motDePasse} onChange={(e) => setMotDePasse(e.target.value)} required />
                 </p>
+                {nonInvite && (
+                  <p role="alert" className={styles.nonInvite}>
+                    <strong>Cette adresse n’est pas invitée.</strong>{' '}
+                    Prends celle qui a reçu l’invitation, ou demande à la personne qui t’a parlé de FREEL.
+                  </p>
+                )}
                 <button type="submit" className={`${styles.actionPrincipale} ${styles.actionVerte} ${styles.pleineLargeur}`}
                   disabled={enCours}>
                   {onglet === 'connexion'

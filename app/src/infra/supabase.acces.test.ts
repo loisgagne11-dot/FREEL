@@ -137,6 +137,9 @@ describe('SQL de protection', () => {
     const garde = /if to_regclass\('public\.user_data'\) is not null then\n([\s\S]*?)\nend if;/.exec(code);
     expect(garde).not.toBeNull();
     expect(garde?.[1]).toContain(sqlProtectionLegacy());
-    expect(code.replace(garde?.[0] ?? '', '')).not.toMatch(/public\.user_data/);
+    // La suppression du compte (lot 122) y touche aussi, sous la même condition.
+    const gardes = /if to_regclass\('public\.user_data'\) is not null then\n[\s\S]*?\n\s*end if;/g;
+    expect(code.match(gardes)).toHaveLength(2);
+    expect(code.replace(gardes, '')).not.toMatch(/public\.user_data/);
   });
 });
