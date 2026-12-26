@@ -397,6 +397,19 @@ composant quand on y répond : un test la reprend par son libellé.
 | **Aucune fonction perdue** : chaque nombre de l'ancienne page et de la version banque comparé avant de coder (`AUDIT-ANCIENNE-VS-NOUVELLE.md`) | ✅ |
 | **Le projet et le foyer s'enregistrent** (`projetImmobilier`, schéma 44), demandé le 22/12 : « synthese : enregistrer ». Seul ce qui a été changé est écrit : un taux de départ jamais touché suit le barème | ✅ testé, rouverture et fichier fabriqué compris |
 
+### Lot 125 — Vite 8, et React qui reste en 19.2
+
+Outillage seul : aucun écran, aucune fonction, aucun nombre ne change, les trois inventaires n'ont rien à porter.
+
+| Ligne | État |
+|---|---|
+| **Vite 8.4 et son greffon React 6**, montés ensemble (#479 et #477 étaient rouges chacune seule). React et Zustand restent dans leur paquet, désigné par `codeSplitting` | ✅ build, budgets |
+| **Le budget du premier rendu lit `index.html`** au lieu de deviner au nom : Vite 8 précharge deux petits fichiers qui y échappaient. Aucun plafond ne bouge : 270,51 / 300 Ko | ✅ |
+| **React reste en 19.2** (19.2.9, dernier correctif). La 19.3 porte les bibliothèques à 213,77 Ko pour 200, tout le surplus dans React DOM, rien à extraire de notre côté | ✅ Dependabot ne la propose plus (#367) |
+| **Trois alertes de `npm audit`** sur des outils de développement, jamais servis à l'utilisateur | ✅ corrigées, 0 restante |
+
+À revoir : la 19.2 tant qu'elle reçoit des correctifs ; ensuite, il faudra trancher entre le plafond et React.
+
 ### Lot 124 — Factures à l'encaissement (décision 75)
 
 « Payé » comptait les factures émises dans l'année ; l'Analyse, l'argent reçu dans l'année. Une facture de décembre payée en janvier était dans l'un et pas dans l'autre.

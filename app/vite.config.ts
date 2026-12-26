@@ -29,7 +29,7 @@ export default defineConfig({
     // anormalement gros pendant un build local.
     chunkSizeWarningLimit: 200,
     target: 'es2022',
-    rollupOptions: {
+    rolldownOptions: {
       output: {
         /**
          * React et Zustand à part.
@@ -37,8 +37,17 @@ export default defineConfig({
          * Ils ne changent pas d'un déploiement à l'autre : les séparer laisse
          * le cache du navigateur les conserver. Dans un paquet unique,
          * modifier une ligne de code invalidait 248 Ko ; ici, 55.
+         *
+         * Un motif sur le chemin, et non plus la liste `manualChunks` : Vite 8
+         * assemble avec Rolldown, qui refuse la liste. `scheduler` y est nommé
+         * parce que React DOM l'emporte ; oublié, il partirait avec le code
+         * réécrit à chaque déploiement.
          */
-        manualChunks: { vendor: ['react', 'react-dom', 'react-dom/client', 'zustand'] }
+        codeSplitting: {
+          groups: [
+            { name: 'vendor', test: /[\\/]node_modules[\\/](react|react-dom|scheduler|zustand)[\\/]/ }
+          ]
+        }
       }
     }
   },
