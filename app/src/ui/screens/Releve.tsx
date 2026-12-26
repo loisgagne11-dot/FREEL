@@ -2,7 +2,7 @@ import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { ecrireFaits, useFaits } from '../../state/store';
 import { rapprocherLesSures } from '../../state/ecritures.rangement';
 import { achatsAClasser } from '../../state/selecteurs.aClasser';
-import { type SaisiesAbsentes, saisiesAbsentes } from '../../state/selecteurs.absentes';
+import { saisiesAbsentes } from '../../state/selecteurs.absentes';
 import {
   type FiltreCompte, SANS_COMPTE, TOUS_LES_COMPTES, aDesLignesSansCompte, filtreEffectif
 } from '../../state/selecteurs.achats.compte';
@@ -12,7 +12,7 @@ import { attendus, releveJusquAu } from '../../state/selecteurs.attendus';
 import { rangements } from '../../state/selecteurs.rangement';
 import { partsDuReleve, releveDuMois } from '../../state/selecteurs.releveDuMois';
 import { dateDuJour } from '../../state/selecteurs';
-import { ecartAvecLaBanque } from '../../state/selecteurs.reglages';
+import { verificationDuSolde } from '../../state/selecteurs.reglages';
 import type { Faits } from '../../state/schema';
 import type { MouvementBancaire } from '../../domain/calculs/banque';
 import { libelleDuCompte } from '../../domain/calculs/comptes';
@@ -22,11 +22,10 @@ import { classeeSeule, estATraiter } from '../../domain/calculs/banque.etat';
 import { composantALaDemande } from '../composantALaDemande';
 import { EnregistrerLesRangees } from '../components/EnregistrerLesRangees';
 import { Info } from '../components/Info';
-import { Montant } from '../components/Montant';
+import { EtatDeLaVerification, VerifierLeSolde } from '../components/VerifierLeSolde';
 import { Sheet } from '../components/Sheet';
-import { dateCourte, eurExact } from '../format';
 import { lignesReglees } from '../lignesReglees';
-import { enumerer, somme, vueDesQuestions } from '../questionsDuReleve';
+import { dejaComptees, somme, vueDesQuestions } from '../questionsDuReleve';
 import { useAccordeAuCompte } from '../synchro.affichage';
 import { leJour } from './Pilote.pieces';
 import { AjouterUnAttendu, Attendus, FenetreRecurrente } from './Releve.attendus';
@@ -71,6 +70,7 @@ export function Releve({ entree = 'import', onFermer = RIEN }: { readonly entree
   const faits = useFaits((e) => e.faits);
   const [importe, setImporte] = useState(entree === 'import');
   const [ajout, setAjout] = useState(false);
+  const [aVerifier, setAVerifier] = useState(false);
   /* Le formulaire s'ouvre en tête du corps, et le bouton reste en vue quand la
      liste défile : au milieu des mouvements, le toucher ouvrait un formulaire
      hors de l'écran, et rien ne bougeait (propriétaire, 23/12). On y remonte ;
@@ -206,7 +206,8 @@ export function Releve({ entree = 'import', onFermer = RIEN }: { readonly entree
             {faits === seules.apres && <button type="button" className={styles.aussi} onClick={() => { seul.current = false; reprises = seules.avant.mouvementsBancaires; ecrireFaits(seules.avant); setSeules(null); }}>Annuler</button>}
           </div>
         )}
-        <Ecart faits={faits} questions={vue.nombre} rangees={vue.rangees.length} absentes={absentes} />
+        {!importe && !aVerifier && <Verification faits={faits} onOuvrir={() => setAVerifier(true)} />}
+        {!importe && aVerifier && <VerifierLeSolde onPlusTard={() => setAVerifier(false)} onImporter={demanderLImport} />}
         {total === 0 && faits.mouvementsBancaires.length === 0 && (
           <p className={styles.vide}>
             Tant qu’il n’y en a pas, ton solde part du solde initial saisi et de ce que tu notes&nbsp;: il
@@ -297,45 +298,16 @@ function ChoixMois({ mois, choix, onMois }: { readonly mois: Mois; readonly choi
 }
 
 /**
- * L'écart entre la banque et tes faits. Il ne s'attribue aux questions que
- * lorsqu'il en est la somme au centime : une échéance notée payée qui n'est pas
- * au relevé en fait un autre, et « réponds, et les deux tombent d'accord »
- * mentirait.
+ * Le solde face à la banque. Il compte déjà les lignes sans réponse : la
+ * phrase le dit, parce qu'on y a longtemps lu « réponds, et les deux tombent
+ * d'accord ».
  */
-function Ecart({ faits, questions: nombre, rangees, absentes }: { readonly faits: Faits; readonly questions: number; readonly rangees: number; readonly absentes: readonly SaisiesAbsentes[] }) {
-  const e = useMemo(() => ecartAvecLaBanque(faits), [faits]);
-  if (e === null) return null;
-  const attente = faits.mouvementsBancaires.filter(estATraiter);
-  const questions = attente.reduce((s, m) => s + m.montant, 0);
-  const explique = attente.length > 0 && Math.abs(questions - e.ecart) < 0.005;
-  /* Plusieurs causes à la fois : leurs sommes se compensent — un virement reçu
-     contre un prélèvement —, et « dont 7 000 € » sous 1 200 € d'écart ne se lit pas. */
-  const manquent = absentes.reduce((s, x) => s + x.ids.length, 0);
-  const causes = [
-    ...(rangees > 0 ? [`${rangees} ligne${rangees > 1 ? 's' : ''} à confirmer`] : []),
-    ...(nombre > 0 ? [nombre > 1 ? `tes ${nombre} questions` : 'ta question'] : []),
-    ...(manquent > 0 ? [`${manquent} dépense${manquent > 1 ? 's' : ''} que ton relevé ne montre pas`] : [])
-  ];
-  const detail = (
-    <Info libelle="D’où vient cet écart">
-      Du {dateCourte(e.du)} au {dateCourte(e.au)}, ta banque a bougé de <Montant>{eurExact(e.banque)}</Montant>,
-      tes faits de <Montant>{eurExact(e.faits)}</Montant>. Une différence vient d’un mouvement à traiter, ou d’une
-      saisie absente du relevé.
-    </Info>
-  );
+function Verification({ faits, onOuvrir }: { readonly faits: Faits; readonly onOuvrir: () => void }) {
+  const v = useMemo(() => verificationDuSolde(faits), [faits]);
+  if (v === null) return null;
   return (
     <div role="status" className={styles.ecart}>
-      {e.ecart === 0
-        ? <p><b>Ta banque et tes faits tombent d’accord</b>{detail}</p>
-        : (
-          <>
-            <p><b><Montant>{eurExact(Math.abs(e.ecart))}</Montant> d’écart avec ta banque</b>{detail}</p>
-            <p>{explique
-              ? nombre === 0 ? 'Ce sont les factures ci-dessous. Marque-les payées, et les deux tombent d’accord.'
-                : `${rangees > 0 ? 'Ce sont tes lignes en attente. Confirme, réponds' : nombre === 1 ? 'C’est ta question. Réponds' : `Ce sont tes ${nombre} questions. Réponds`}, et les deux tombent d’accord.`
-              : causes.length > 0 ? `À voir : ${enumerer(causes)}.` : 'Un paiement noté à un autre montant, ou une saisie absente du relevé.'}</p>
-          </>
-        )}
+      <button type="button" className={styles.verification} onClick={onOuvrir}><EtatDeLaVerification v={v} aujourdhui={dateDuJour()} note={dejaComptees(faits)} /></button>
     </div>
   );
 }

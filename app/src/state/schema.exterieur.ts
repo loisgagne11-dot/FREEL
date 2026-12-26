@@ -49,7 +49,7 @@ export function motifRefusExterieur(brut: unknown): string | null {
   return motifRefusFaits(brut) ?? motifRefusChampsDuSchema25(brut) ?? motifRefusChampsDuSchema26(brut)
     ?? motifRefusChampsDuSchema27(brut) ?? motifRefusChampsDuSchema28(brut) ?? motifRefusChampsDuSchema29(brut)
     ?? motifRefusMouvementsDuCompte(brut) ?? motifRefusChampsDuSchema31(brut) ?? motifRefusChampsDuSchema32(brut) ?? motifRefusPartImpot(brut) ?? motifRefusChampsDuSchema46(brut)
-    ?? motifRefusRegles(brut) ?? motifRefusChampsDuSchema47(brut) ?? motifRefusProjet(brut) ?? motifRefusCommuneCfe(brut) ?? motifRefusAvisImpot(brut) ?? motifRefusEcartsNormaux(brut) ?? motifRefusFoyers(brut) ?? motifRefusDemarrage(brut)
+    ?? motifRefusRegles(brut) ?? motifRefusChampsDuSchema47(brut) ?? motifRefusProjet(brut) ?? motifRefusCommuneCfe(brut) ?? motifRefusAvisImpot(brut) ?? motifRefusEcartsNormaux(brut) ?? motifRefusSoldeConstate(brut) ?? motifRefusFoyers(brut) ?? motifRefusDemarrage(brut)
     ?? motifRefusLiensDuSchema33(brut) ?? motifRefusTvaEnDedans(brut) ?? motifRefusTvaNonDue(brut) ?? motifRefusCorrections(brut) ?? motifRefusZoneFeries(brut)
     ?? motifRefusValeurs(brut);
 }
@@ -92,6 +92,14 @@ function motifRefusCommuneCfe(brut: unknown): string | null {
     && pourcentLisible(c['taux']) && annee(c['anneeTaux']) && annee(c['anneeBases'])
     && (grille === null || (Array.isArray(grille) && grille.length === 6 && grille.every(montantLisible)));
   return lisible ? null : 'Le taux de CFE de ta commune est illisible : rien n’a été chargé.';
+}
+
+/** Le solde lu sur la banque (schéma 53) : il décide d'un « égal à ta banque », et peut être négatif. */
+function motifRefusSoldeConstate(brut: unknown): string | null {
+  const c = estObjet(brut) ? brut['soldeConstate'] : undefined;
+  if (c === undefined || c === null) return null;
+  return estObjet(c) && typeof c['le'] === 'string' && /^\d{4}-\d{2}-\d{2}$/u.test(c['le']) && typeof c['montant'] === 'number' && montantLisible(Math.abs(c['montant']))
+    ? null : 'Le solde lu sur ta banque est illisible : rien n’a été chargé.';
 }
 
 /** Les écarts dits normaux (schéma 52) : illisible, la liste éteindrait une alerte au hasard. */

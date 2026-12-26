@@ -26,7 +26,7 @@ const Courbe = composantALaDemande(() => import('./Tresorerie.mois.avenir').then
 /** Les deux premiers sont aussi les deux parties d'une barre : les toucher les ouvre. */
 export type Sujet = 'toi' | 'provisions' | 'entre' | 'sort';
 
-interface LigneDuDetail { readonly cle: string; readonly nom: string; readonly note?: ReactNode; readonly montant: number; readonly teinte: string; readonly signe?: boolean; readonly pc?: number }
+interface LigneDuDetail { readonly cle: string; readonly nom: string; readonly note?: ReactNode; readonly montant: number; readonly teinte: string; readonly signe?: boolean; readonly pc?: number; readonly detail?: ReactNode }
 const grand = (l: readonly LigneDuDetail[]): readonly LigneDuDetail[] => [...l].sort((a, b) => Math.abs(b.montant) - Math.abs(a.montant));
 
 const majuscule = (x: string): string => x.charAt(0).toUpperCase() + x.slice(1);
@@ -64,6 +64,7 @@ export function DetailDuMois({ m, ouvert, onOuvrir, faits, base, jours, minimum,
         <Liste lignes={lignesAToi(m, faits)} />
         {prevu && <Suspense fallback={null}><Courbe jours={jours} mois={m.mois} securite={securite} aujourdhui={aujourdhui} /></Suspense>}
       </Groupe>
+      {m.sansReponse >= 0.5 && <p className={t.sansReponse}><span className={t.attention}><span aria-hidden="true">◇ </span>À confirmer</span> <span><Euro m={m.sansReponse} /> reçus, sans réponse sur ton relevé</span></p>}
       <Groupe titre="Provisions" valeur={<Euro m={provisions} />} {...groupe('provisions')}
         note={pleines.length === 0 ? 'rien de côté' : pleines.map((l) => (l.cle === 'impot' ? 'impôt' : l.nom)).join(', ')}
         barre={pleines.length > 0 && <div className={t.bande} aria-hidden="true">{pleines.map((l) => <i key={l.cle} style={{ flex: `${l.montant} 1 0`, background: l.teinte }} />)}</div>}>
@@ -89,7 +90,7 @@ function Liste({ lignes }: { readonly lignes: readonly LigneDuDetail[] }) {
   return (
     <ul className={t.lignesDuMois}>
       {lignes.map((l) => (
-        <li key={l.cle}>
+        l.detail !== undefined ? <li key={l.cle} className={t.pliable}>{l.detail}</li> : <li key={l.cle}>
           {l.pc !== undefined && <i style={{ background: l.teinte }} aria-hidden="true" />}
           <span className={t.nom}>{l.nom}{l.note !== undefined && <> <small>{l.note}</small></>}</span>{' '}
           {l.pc !== undefined && <><span className={t.pourcent}>{l.pc} %</span>{' '}</>}
@@ -97,6 +98,23 @@ function Liste({ lignes }: { readonly lignes: readonly LigneDuDetail[] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+const RAISON = (e: number): string => (e < 0 ? 'mis de côté ou payé en plus' : 'mis de côté ou payé en moins');
+
+/** Ce qui se cache derrière « Écarts de provisions » : charge par charge, la plus grosse d'abord. */
+function EcartsDuMois({ m }: { readonly m: MoisDuCompte }) {
+  const lignes = grand([
+    ...CLES_PARTS.map((c) => ({ cle: c as string, nom: NOM_PART[c], montant: m.ecarts[c], teinte: TEINTE[c], signe: true, note: RAISON(m.ecarts[c]) })),
+    { cle: 'autre', nom: 'Hors provisions', montant: m.ecarts.autre, teinte: 'var(--bar-soft)', signe: true, note: 'frais, intérêts, lignes sans réponse' }
+  ]).filter((l) => Math.abs(l.montant) >= 0.5);
+  return (
+    <details>
+      <summary><span className={t.nom}>Écarts de provisions <small>de quoi ils sont faits</small></span>{' '}<span className={t.montant}><Euro m={m.ecart} plus /></span></summary>
+      <Liste lignes={lignes} />
+      <p>{m.ecart < 0 ? 'En moins : cet argent a quitté ta trésorerie nette, surtout pour les provisions.' : 'En plus : cet argent est revenu à ta trésorerie nette.'}</p>
+    </details>
   );
 }
 
@@ -109,7 +127,7 @@ function lignesAToi(m: MoisDuCompte, faits: Faits): readonly LigneDuDetail[] {
     { cle: 'avant', nom: `Déjà là fin ${moisSeul(decalerMois(m.mois, -1))}`, montant: m.avant, teinte: 'var(--green)' },
     { cle: 'gagne', nom: m.sansRecette ? 'Dépenses du mois' : 'Bénéfice après impôt du mois', montant: m.gagne, teinte: 'var(--green-lite)', signe: true },
     { cle: 'verse', nom: 'Versé sur ton compte perso', montant: -m.verse, teinte: 'var(--muted-2)', ...(note === undefined ? {} : { note }) },
-    ...(Math.abs(m.ecart) > 30 ? [{ cle: 'ecart', nom: 'Écarts de provisions', montant: m.ecart, teinte: 'var(--bar-soft)', signe: true }] : [])
+    ...(Math.abs(m.ecart) > 30 ? [{ cle: 'ecart', nom: 'Écarts de provisions', montant: m.ecart, teinte: 'var(--bar-soft)', signe: true, detail: <EcartsDuMois m={m} /> }] : [])
   ]);
 }
 

@@ -26,9 +26,9 @@ import type { NatureDette, VentilationProvisions } from '../domain/calculs/provi
 import type { SortieDeCharge } from '../domain/calculs/sortiesDeCharges';
 import { type DateISO, type Euros, type Mois, euros } from '../domain/types';
 import type { Faits, Mission } from './schema';
-import { dateDuJour, moisCourant } from './selecteurs';
+import { dateDuJour, moisCourant, recettesEncaissees } from './selecteurs';
 import { tauxCotisationsAu } from './selecteurs.activite';
-import { beneficeNetEntre } from './selecteurs.analyse';
+import { beneficeNetEntre, coutReelDeDepense } from './selecteurs.analyse';
 import { type EtatProjection, etatProjection } from './selecteurs.argent';
 import type { OccurrencePrevue } from './selecteurs.depensesPrevues';
 import { remunerationDuMois } from './selecteurs.flux';
@@ -105,6 +105,9 @@ const RIEN: ParPart = { impot: 0, urssaf: 0, tva: 0, cfe: 0 };
 const plus = (a: ParPart, cle: ClePart, x: number): ParPart => ({ ...a, [cle]: a[cle] + x });
 const parPartDe = (v: VentilationProvisions): ParPart => ({ impot: v.impot, urssaf: v.urssaf + v.cfp, tva: v.tva, cfe: v.cfe });
 
+export type EcartsDuMois = ParPart & { readonly autre: number };
+export const SANS_ECART: EcartsDuMois = { ...RIEN, autre: 0 };
+
 export interface MoisDuCompte {
   readonly mois: Mois;
   /** `reel` : un mois clos ; `aujourdhui` : le mois courant, à cet instant ; `prevu` : la projection. */
@@ -121,6 +124,10 @@ export interface MoisDuCompte {
   readonly verse: number;
   /** Ce que les provisions ont bougé sans encaissement : un taux, un avis, un avoir. Zéro en prévu. */
   readonly ecart: number;
+  /** `ecart`, charge par charge. `autre` : frais, intérêts, dépenses que la banque n'a pas vues, lignes sans réponse. */
+  readonly ecarts: EcartsDuMois;
+  /** Rentrées du relevé sans réponse : dans le solde, ni à toi ni provisionnées. */
+  readonly sansReponse: number;
   /** Prévu : la part de `verse` qui restait du mois courant. */
   readonly verseReporte: number;
   /** Prévu : rien n'entre, `gagne` n'est alors que des dépenses. */
@@ -157,6 +164,11 @@ export function premiereAnnee(faits: Faits, maintenant: Date = new Date()): numb
   return dates.reduce((min, d) => Math.min(min, Number(d.slice(0, 4))), courante);
 }
 
+/** La TVA que le mois a fait naître : celle encaissée, moins celle que ses achats récupèrent. */
+const tvaNee = (faits: Faits, m: Mois): number =>
+  recettesEncaissees(faits).filter((r) => r.encaisseeLe.startsWith(m)).reduce((t, r) => t + (r.tva ?? 0), 0)
+  - faits.depenses.filter((d) => d.payeeLe?.startsWith(m) === true).reduce((t, d) => t + d.montantTtc - coutReelDeDepense(faits, d).cout, 0);
+
 /**
  * Les mois connus d'une année, mois courant compris — `null` pour un mois
  * d'avant le premier solde : il se dessine vide, jamais à zéro.
@@ -166,10 +178,14 @@ export function moisConnus(faits: Faits, annee: number, maintenant: Date = new D
   const janvier = `${annee}-01` as Mois;
   const mois = Array.from({ length: 12 }, (_, i) => decalerMois(janvier, i)).filter((m) => m <= m0);
   if (mois.length === 0) return [];
-  let avant = finDe(faits, decalerMois(janvier, -1))?.tresorerie.dispo ?? 0;
+  const veille = finDe(faits, decalerMois(janvier, -1));
+  let avant = veille?.tresorerie.dispo ?? 0;
+  let provisionsAvant = veille === null ? RIEN : parPartDe(veille.provisionsParNature);
   return mois.map((m) => {
     if (m !== m0 && faits.soldeInitialAu !== null && finDuMoisISO(m) <= faits.soldeInitialAu) {
-      avant = finDe(faits, m)?.tresorerie.dispo ?? 0;
+      const fin = finDe(faits, m);
+      avant = fin?.tresorerie.dispo ?? 0;
+      provisionsAvant = fin === null ? RIEN : parPartDe(fin.provisionsParNature);
       return null;
     }
     const p = m === m0 ? etatPilote(faits, faits.echeances, maintenant) : versDate(faits, finDuMoisISO(m));
@@ -178,14 +194,29 @@ export function moisConnus(faits: Faits, annee: number, maintenant: Date = new D
     const verse = remunerationDuMois(faits, m);
     // Un taux inconnu ne fabrique pas de bénéfice : toute la variation se dit alors en écart.
     const gagne = net.statut === 'refuse' ? 0 : net.valeur.composition.benefice;
+    const provisions = parPartDe(p.provisionsParNature);
+    const regle = chargesPayeesDuMois(faits, m).reduce((t, c) => plus(t, partDe(c.nature), c.montant), RIEN);
+    const ecart = aToi - avant - gagne + verse;
+    /* Une provision devrait bouger de ce que le mois a fait naître, moins ce qui
+       a été payé : le reste est son écart. En négatif, l'argent est passé de la
+       trésorerie nette à la provision. */
+    const nees: ParPart = net.statut === 'refuse' ? RIEN : {
+      impot: net.valeur.composition.impot ?? 0, urssaf: net.valeur.composition.cotisations + net.valeur.composition.formation,
+      cfe: net.valeur.composition.cfe, tva: tvaNee(faits, m)
+    };
+    // 600 € virés pour l'impôt ont quitté le compte ET la provision : ni un écart d'impôt, ni un frais.
+    const vires = faits.mouvementsBancaires.filter((x) => !x.ignoree && x.date.startsWith(m)).reduce<number>((s, x) => s + partsDuVirement(x).impot, 0);
+    const part = (c: ClePart): number => provisionsAvant[c] + nees[c] - regle[c] - (c === 'impot' ? vires : 0) - provisions[c];
+    const parts: ParPart = { impot: part('impot'), urssaf: part('urssaf'), tva: part('tva'), cfe: part('cfe') };
     const x: MoisDuCompte = {
       mois: m, nature: m === m0 ? 'aujourdhui' : 'reel',
-      solde: p.tresorerie.solde, aToi, provisions: parPartDe(p.provisionsParNature),
-      regle: chargesPayeesDuMois(faits, m).reduce((t, c) => plus(t, partDe(c.nature), c.montant), RIEN),
-      avant, gagne, verse, ecart: aToi - avant - gagne + verse,
+      solde: p.tresorerie.solde, aToi, provisions,
+      regle, avant, gagne, verse, ecart,
+      ecarts: { ...parts, autre: ecart - CLES_PARTS.reduce((t, c) => t + parts[c], 0) }, sansReponse: p.tresorerie.sansReponse,
       verseReporte: 0, sansRecette: false, nonSigne: 0
     };
     avant = aToi;
+    provisionsAvant = provisions;
     return x;
   });
 }
@@ -248,7 +279,7 @@ export function baseDeLaSuite(
     depart: {
       mois: m0, nature: 'aujourdhui', solde: e.tresorerie.solde, aToi: e.tresorerie.dispo,
       provisions: parPartDe(e.provisionsParNature), regle: RIEN, avant: e.tresorerie.dispo,
-      gagne: 0, verse: 0, ecart: 0, verseReporte: 0, sansRecette: true, nonSigne: 0
+      gagne: 0, verse: 0, ecart: 0, ecarts: SANS_ECART, sansReponse: e.tresorerie.sansReponse, verseReporte: 0, sansRecette: true, nonSigne: 0
     },
     nonSigne: p.projection.mois.map((m, i) =>
       Math.max(0, m.sansVersement - (signe?.projection.mois[i]?.sansVersement ?? m.sansVersement))),
@@ -296,7 +327,7 @@ export function moisPrevus(b: BaseDeLaSuite, minimum: number): readonly MoisDuCo
       mois: m.mois, nature: 'prevu', aToi,
       // La projection a déjà retiré SON versement, le tenable : on le rend avant de retirer le tien.
       solde: (m.solde ?? 0) + m.verseCumule - cumul,
-      provisions, regle, avant, gagne: aToi - avant + verse, verse, ecart: 0,
+      provisions, regle, avant, gagne: aToi - avant + verse, verse, ecart: 0, ecarts: SANS_ECART, sansReponse: 0,
       verseReporte: i === 1 ? cumul - minimum : 0,
       sansRecette: entrees === 0, nonSigne: b.nonSigne[i] ?? 0
     });

@@ -38,6 +38,12 @@ export interface LigneReleve {
 
 export interface RapportLecture {
   readonly lignes: readonly LigneReleve[];
+  /**
+   * Le solde que le fichier affiche après sa dernière opération, ou `null` : il
+   * n'en porte pas, ou rien ne dit de quel jour il est. Il vérifie le solde de
+   * FREEL sans rien demander (lot 126).
+   */
+  readonly soldeFinal: { readonly le: DateISO; readonly montant: Euros } | null;
   /** Ce que la lecture a compris, à faire relire par l'utilisateur. */
   readonly interpretation: {
     readonly separateur: string;
@@ -158,6 +164,9 @@ const INTITULES = {
   debit: ['debit', 'debits', 'retrait', 'sortie'],
   credit: ['credit', 'credits', 'depot', 'entree']
 } as const;
+
+/** La colonne du solde après chaque opération. Correspondance exacte : « solde précédent » dirait autre chose. */
+const SOLDES = ['solde', 'balance', 'solde apres operation', 'solde eur', 'solde en euros'];
 
 /**
  * Les colonnes de retenue, à côté d'une colonne de montant signée.
@@ -340,7 +349,8 @@ export function lireReleve(contenu: string): ResultatLecture {
       : RETENUES.map((r) => normalises.indexOf(r)).filter((k) => k !== -1);
 
     return lireCorps(lignes, numeros, i + 1, {
-      separateur, titres, iDate, iLibelle, iMontant, iDebit, iCredit, iRetenues
+      separateur, titres, iDate, iLibelle, iMontant, iDebit, iCredit, iRetenues,
+      iSolde: normalises.findIndex((t) => SOLDES.includes(t))
     });
   }
 
@@ -361,6 +371,7 @@ interface Reperes {
   readonly iDebit: number;
   readonly iCredit: number;
   readonly iRetenues: readonly number[];
+  readonly iSolde: number;
 }
 
 function lireCorps(
@@ -369,7 +380,7 @@ function lireCorps(
   depart: number,
   reperes: Reperes
 ): ResultatLecture {
-  const { separateur, titres, iDate, iLibelle, iMontant, iDebit, iCredit, iRetenues } = reperes;
+  const { separateur, titres, iDate, iLibelle, iMontant, iDebit, iCredit, iRetenues, iSolde } = reperes;
 
   // Le format de date est décidé sur la première ligne exploitable, puis
   // appliqué à tout le fichier.
@@ -389,6 +400,7 @@ function lireCorps(
 
   const retenues: LigneReleve[] = [];
   const ignorees: { ligne: number; motif: string }[] = [];
+  const soldes: (number | null)[] = [];
 
   for (let i = depart; i < lignes.length; i++) {
     const brute = lignes[i];
@@ -428,6 +440,7 @@ function lireCorps(
       libelle: (iLibelle === -1 ? '' : champs[iLibelle] ?? '').replace(/\s+/g, ' ').trim(),
       montant: euros(montant)
     });
+    soldes.push(iSolde === -1 ? null : lireMontant(champs[iSolde] ?? ''));
   }
 
   if (retenues.length === 0) {
@@ -442,6 +455,7 @@ function lireCorps(
     statut: 'lu',
     rapport: {
       lignes: retenues,
+      soldeFinal: ignorees.some((x) => x.motif !== 'montant nul') ? null : soldeApresLaDerniere(retenues, soldes),
       interpretation: {
         separateur: separateur === '\t' ? 'tabulation' : separateur,
         colonneDate: titres[iDate] ?? '',
@@ -454,6 +468,28 @@ function lireCorps(
       ignorees
     }
   };
+}
+
+/**
+ * Le solde après la dernière opération, lu dans la colonne du solde.
+ *
+ * Les banques rangent leurs lignes du plus récent au plus ancien, ou l'inverse,
+ * et plusieurs tombent le même jour : lire la première ou la dernière ligne au
+ * hasard annonçait un écart d'une opération. L'ordre se PROUVE : chaque solde
+ * doit être le précédent plus le montant. S'il ne l'est dans aucun des deux
+ * sens, on ne lit rien.
+ */
+function soldeApresLaDerniere(lignes: readonly LigneReleve[], soldes: readonly (number | null)[]): RapportLecture['soldeFinal'] {
+  const suivi = (l: readonly LigneReleve[], s: readonly (number | null)[]): boolean => l.every((x, i) => {
+    const [ici, avant] = [s[i] ?? null, s[i - 1] ?? null];
+    return ici !== null && (i === 0 || (avant !== null && Math.abs(avant + x.montant - ici) < 0.005 && x.date >= (l[i - 1] as LigneReleve).date));
+  });
+  const aLEndroit = suivi(lignes, soldes);
+  const aLEnvers = suivi([...lignes].reverse(), [...soldes].reverse());
+  if (aLEndroit === aLEnvers && lignes.length > 1) return null;
+  const rang = aLEndroit ? lignes.length - 1 : aLEnvers ? 0 : -1;
+  const [ligne, solde] = [lignes[rang], soldes[rang] ?? null];
+  return ligne === undefined || solde === null ? null : { le: ligne.date, montant: euros(solde) };
 }
 
 /**

@@ -68,10 +68,11 @@ describe('à l’import, le sûr se classe seul', () => {
 });
 
 describe('une réponse devient une règle', () => {
-  it('range la ligne, celle qui attend pareil, et le mois suivant — sans toucher au solde deux fois', () => {
+  it('range la ligne, celle qui attend pareil, et le mois suivant — sans toucher au solde', () => {
     const avant = tresorerie().solde;
     expect(classerEnAssurance('mv-assurance-11', 'Assurance Demo')).toBe(1);
-    expect(tresorerie().solde).toBeCloseTo(avant - 84, 2);
+    // Les deux lignes y étaient déjà : répondre ne bouge plus le total.
+    expect(tresorerie().solde).toBeCloseTo(avant, 2);
     expect(ligne('mv-assurance-11').classement ?? null).toBeNull();
     expect(ligne('mv-assurance-12').classement).toBe('seule');
     const [janvier] = importer(['2027-01-04', 'PRLV ASSURANCE DEMO', -42]);
@@ -132,13 +133,13 @@ describe('le prélèvement URSSAF d’une période pas encore déclarée', () =>
     expect(lecteurDeLignes(faits(), LE_15)(ligne(id)).periodeUrssaf?.id).toBe('2026-T3');
   });
 
-  it('confirmé, il sort du solde ET l’estimation quitte le dû : l’argent compte une fois', () => {
+  it('confirmé, l’estimation quitte le dû et le solde ne bouge pas : l’argent compte une fois', () => {
     const id = debit();
     const avant = tresorerie();
     const urssaf = (): number => faits().echeances.filter((e) => e.nature === 'urssaf' && e.payeeLe === null).length;
     expect(payerCotisation(id)).toBeNull();
     const apres = tresorerie();
-    expect(apres.solde).toBeCloseTo(avant.solde - 4300, 2);
+    expect(apres.solde).toBeCloseTo(avant.solde, 2);
     expect(apres.provisions).toBeLessThan(avant.provisions - 3000);
     expect(urssaf()).toBe(0);
     // Classé « sans contrepartie », le dû ne bougerait pas : c'est le double compte.

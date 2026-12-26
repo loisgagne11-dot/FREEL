@@ -35,9 +35,8 @@ import {
   compositionDisponible, compositionProvisions, compositionSolde, compositionVersable
 } from '../domain/calculs/composition';
 import { provisions as calculerProvisions } from '../domain/calculs/provisions';
-import { soldeDerive } from '../domain/calculs/solde';
 import type { Faits } from './schema';
-import { tvaAReverserDe, periodesUrssafEffectives, recettesEncaissees, sousAcreLe, echeancesDuComptePro, echeancesDues, tauxImpotAu } from './selecteurs';
+import { tvaAReverserDe, periodesUrssafEffectives, recettesEncaissees, sousAcreLe, detailDuSolde, echeancesDues, tauxImpotAu } from './selecteurs';
 import { etatPilote, impotRevenuAProvisionner } from './selecteurs.pilote';
 
 export function compositionDe(
@@ -53,11 +52,7 @@ export function compositionDe(
       // montant sortent ensemble, et leur somme signée EST le montant. Reprendre
       // `etat.tresorerie.solde` en face de parts calculées à part aurait rouvert
       // la porte à deux chiffres pour une seule notion.
-      const detaille = soldeDerive(
-        faits.soldeInitial, faits.soldeInitialAu,
-        recettesEncaissees(faits), faits.depenses, echeancesDuComptePro(faits),
-        faits.mouvementsBancaires, faits.mouvementsDuCompte
-      );
+      const detaille = detailDuSolde(faits);
       return compositionSolde(detaille.parts, detaille.montant, faits.soldeInitialAu);
     }
 
@@ -66,7 +61,7 @@ export function compositionDe(
 
     case 'disponible':
       return compositionDisponible(
-        etat.tresorerie.solde, etat.tresorerie.provisions, etat.tresorerie.dispo
+        etat.tresorerie.solde, etat.tresorerie.provisions, etat.tresorerie.dispo, etat.tresorerie.sansReponse
       );
 
     case 'versable':

@@ -33,7 +33,7 @@
  */
 
 import { type DateISO, euros } from '../domain/types';
-import type { LigneReleve, ResultatLecture } from './releveCsv';
+import type { LigneReleve, RapportLecture, ResultatLecture } from './releveCsv';
 import { MONTANT_MAX, OPERATIONS_MAX_RELEVE } from './bornes';
 
 /** Longueur maximale d'un libellé retenu : un libellé de banque n'en approche pas. */
@@ -175,6 +175,25 @@ function compteurDeLignes(contenu: string): (decalage: number) => number {
 }
 
 /**
+ * Le solde de `LEDGERBAL`, s'il est celui de la dernière opération du fichier.
+ *
+ * Plusieurs banques y écrivent le solde DU JOUR DE L'EXPORT, même pour une
+ * période ancienne : le lire comme celui de fin août faisait un faux écart de
+ * tout ce qui a bougé depuis. Il ne compte que si la période du fichier
+ * (`DTEND`) va jusqu'à lui.
+ */
+function soldeDuFichier(contenu: string, lignes: readonly LigneReleve[]): RapportLecture['soldeFinal'] {
+  const bloc = /<LEDGERBAL>([\s\S]*?)(?:<\/LEDGERBAL>|<AVAILBAL>|<\/STMTRS>)/i.exec(contenu)?.[1] ?? null;
+  if (bloc === null) return null;
+  const montant = lireMontantOfx(feuille(bloc, 'BALAMT'));
+  const arrete = lireDateOfx(feuille(bloc, 'DTASOF'));
+  const fin = lireDateOfx(feuille(contenu, 'DTEND'));
+  const le = lignes.reduce<DateISO | null>((d, l) => (d === null || l.date > d ? l.date : d), null);
+  if (montant === null || arrete === null || fin === null || le === null || arrete < le || fin < arrete) return null;
+  return { le, montant: euros(montant) };
+}
+
+/**
  * Lit un relevé OFX.
  *
  * Un fichier qui porte PLUSIEURS comptes (plusieurs `ACCTID` distincts) est
@@ -246,6 +265,7 @@ export function lireOfx(contenu: string): ResultatLecture {
     statut: 'lu',
     rapport: {
       lignes: retenues,
+      soldeFinal: ignorees.some((x) => x.motif !== 'montant nul') ? null : soldeDuFichier(contenu, retenues),
       interpretation: {
         separateur: 'OFX',
         colonneDate: 'DTPOSTED',

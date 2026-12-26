@@ -165,3 +165,23 @@ describe('la lecture reste linéaire', () => {
     expect(r.statut === 'lu' && r.rapport.ignorees[0]?.ligne).toBe(3 + 2000 * 7);
   });
 });
+
+describe('le solde écrit dans le fichier', () => {
+  const avecSolde = (arrete: string): string => sgml(trn('<TRNTYPE>DEBIT<DTPOSTED>20260715<TRNAMT>-10.00<FITID>1<NAME>A'))
+    .replace('</BANKTRANLIST>', `</BANKTRANLIST><LEDGERBAL><BALAMT>970.50<DTASOF>${arrete}</LEDGERBAL>`);
+  const solde = (contenu: string) => {
+    const r = lireOfx(contenu);
+    return r.statut === 'lu' ? r.rapport.soldeFinal : r.motif;
+  };
+
+  it('se lit quand il est arrêté dans la période du fichier', () => {
+    expect(solde(avecSolde('20260731'))).toEqual({ le: '2026-07-15', montant: 970.5 });
+  });
+
+  /* Juillet exporté en décembre porte le solde de décembre. */
+  it('ne se lit pas quand il est du jour de l’export, ni d’avant la dernière opération', () => {
+    expect(solde(avecSolde('20261205'))).toBeNull();
+    expect(solde(avecSolde('20260710'))).toBeNull();
+    expect(solde(sgml(trn('<TRNTYPE>DEBIT<DTPOSTED>20260715<TRNAMT>-10.00<FITID>1<NAME>A')))).toBeNull();
+  });
+});

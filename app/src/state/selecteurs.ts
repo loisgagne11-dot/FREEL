@@ -27,7 +27,7 @@ import {
 import {
   type PeriodeBareme, baremeDeLaCaisse, fusionnerPeriodes
 } from '../domain/bareme/urssaf';
-import { soldeDerive } from '../domain/calculs/solde';
+import { type SoldeDetaille, soldeDerive } from '../domain/calculs/solde';
 import { optionVlAu } from '../domain/calculs/optionVl';
 import type { RegimeTva } from '../domain/calculs/depenses';
 import { tvaDeDepense } from '../domain/calculs/depenses.tva';
@@ -418,13 +418,23 @@ export function encaisseAuBareme(faits: Faits, annee: number): Euros | null {
  *
  * Isolée ici pour la même raison qu'avant : un seul endroit à changer.
  */
-export function solde(faits: Faits): Euros {
+export function detailDuSolde(faits: FaitsRelus): SoldeDetaille {
   return soldeDerive(
     faits.soldeInitial, faits.soldeInitialAu,
     recettesEncaissees(faits), faits.depenses, echeancesDuComptePro(faits),
-    faits.mouvementsBancaires, faits.mouvementsDuCompte
-  ).montant;
+    faits.mouvementsBancaires, faits.mouvementsDuCompte, faits.regroupements, faits.absentsDuReleve ?? null
+  );
 }
+
+/**
+ * Des faits relus à une date passée (`faitsAu`), avec ce que le relevé ENTIER
+ * dit de ses absents. Coupé fin août, le relevé ne sait plus que la dépense du
+ * 28 n'est jamais passée : elle baissait août, puis remontait septembre. Jamais
+ * enregistré.
+ */
+export type FaitsRelus = Faits & { readonly absentsDuReleve?: ReadonlySet<string> };
+
+export const solde = (faits: Faits): Euros => detailDuSolde(faits).montant;
 
 /* ── L'impôt réglé depuis le compte personnel (lot 35, décision 17) ─────── */
 

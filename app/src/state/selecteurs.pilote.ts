@@ -35,8 +35,8 @@ import { moisDeclares } from '../domain/calculs/declarations.declarees';
 import type { Faits } from './schema';
 import { cfeAuDouzieme } from './selecteurs.cfe';
 import {
-  echeancesDuComptePro, echeancesDues, encaisseAuBareme, estAcompteAVenir, impotRegleDepuisLePerso, moisCourant,
-  periodesUrssafEffectives, recettesEncaissees, regimeDe, solde, sousAcreLe, tauxImpotAu,
+  detailDuSolde, echeancesDuComptePro, echeancesDues, encaisseAuBareme, estAcompteAVenir, impotRegleDepuisLePerso, moisCourant,
+  periodesUrssafEffectives, recettesEncaissees, regimeDe, sousAcreLe, tauxImpotAu,
   tvaAReverserDe, virementsImpotDe, vlAu
 } from './selecteurs';
 import { foyerDe, retenuEnTropDe } from './selecteurs.foyer';
@@ -324,8 +324,9 @@ export function etatPilote(
     }
   );
 
+  const { montant, releve } = detailDuSolde(faits);
   const tresorerie = calculerTresorerie(
-    { solde: solde(faits), reserve: faits.reserve },
+    { solde: montant, reserve: faits.reserve, sansReponse: releve.sansReponse },
     detail
   );
 

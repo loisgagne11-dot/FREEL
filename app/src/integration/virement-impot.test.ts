@@ -64,7 +64,8 @@ describe('la part d’impôt d’un virement', () => {
   // décembre attend au relevé. Accuser « tes acomptes déjà payés » était faux.
   it('nomme le prélèvement qui attend, et plus rien une fois rattaché', () => {
     const f = avecPart(600);
-    expect(solde(f) - solde(jeu)).toBeCloseTo(150, 2);
+    // Les deux lignes sont au relevé : dire à quoi sert le virement ne bouge pas le solde.
+    expect(solde(f)).toBeCloseTo(solde(jeu), 2);
     expect(baisseDuDu(jeu, 'mv-remuneration-2026-11', { montant: euros(600), exercice: 2026 }, LE_15)).toBe(450);
     expect(acomptesARattacher(jeu, 2026)).toBe(150);
     expect(acomptesARattacher(jeu, 2025)).toBe(0);

@@ -7,15 +7,16 @@ import { type BaseDeLaSuite, CLES_PARTS, NOM_PART } from '../../state/selecteurs
 import type { EtatPilote } from '../../state/selecteurs.pilote';
 import { attendus } from '../../state/selecteurs.attendus';
 import { etatAchats } from '../../state/selecteurs.achats';
-import { provenanceSoldeDe } from '../../state/selecteurs.reglages';
+import { provenanceSoldeDe, verificationDuSolde } from '../../state/selecteurs.reglages';
 import { AlerteFoyerIncomplet } from '../components/FoyerAIncompleter';
 import { EnregistrerLesRangees } from '../components/EnregistrerLesRangees';
 import { Montant } from '../components/Montant';
+import { EtatDeLaVerification } from '../components/VerifierLeSolde';
 import { UnEtatALaFois } from '../components/UnEtatALaFois';
 import { auCentime, eurExact } from '../format';
 import { enRetard } from '../partsDuCompte';
 import { type LigneReglee, lignesReglees } from '../lignesReglees';
-import { vueDesQuestions } from '../questionsDuReleve';
+import { dejaComptees, vueDesQuestions } from '../questionsDuReleve';
 import { useTelephone } from '../useTelephone';
 import { BarreDesParts, Phrase, Titre, leJour, pourcentages } from './Pilote.pieces';
 import { Attendus } from './Releve.attendus';
@@ -24,7 +25,7 @@ import { provenanceDuSolde } from './Tresorerie.lecture';
 import { type Cle, Euro, TEINTE } from './Tresorerie.pieces';
 import t from './Tresorerie.page.module.css';
 
-export type VoletDuCompte = 'solde' | Cle;
+export type VoletDuCompte = 'solde' | 'verifier' | Cle;
 /** Par où l'on entre dans la fenêtre du relevé : un fichier, les questions, ou tout. */
 export type Entree = 'import' | 'questions' | 'attendus' | 'tout';
 
@@ -41,6 +42,7 @@ export function CarteCompte({ faits, etat, base, aujourdhui, onOuvrir, onReleve 
 }) {
   const telephone = useTelephone();
   const { solde } = etat.tresorerie;
+  const verification = useMemo(() => verificationDuSolde(faits), [faits]);
   const ailleurs = resteSurLAutreCompte(faits);
   const releve = faits.mouvementsBancaires.reduce<DateISO | null>((d, m) => (d === null || m.date > d ? m.date : d), null);
   const compte = (
@@ -54,12 +56,17 @@ export function CarteCompte({ faits, etat, base, aujourdhui, onOuvrir, onReleve 
       <button type="button" className={t.solde} aria-haspopup="dialog" onClick={() => onOuvrir('solde')}>
         <span className={solde < 0 ? `${t.chiffre} ${t.negatif}` : t.chiffre}><Euro m={solde} /></span>{' '}
         {/* La date du jour vit ici, à côté du montant qu'elle date : elle était en sous-titre de la page. */}
-        <span className={t.provenance}>le {leJour(aujourdhui, aujourdhui)}, {releve === null ? provenanceDuSolde(provenanceSoldeDe(faits), faits.soldeInitialAu, releve, aujourdhui) : `relevé du ${leJour(releve, aujourdhui)}`}</span>
+        <span className={t.provenance}>le {leJour(aujourdhui, aujourdhui)}{verification !== null ? '' : ', '}{verification !== null ? '' : releve === null ? provenanceDuSolde(provenanceSoldeDe(faits), faits.soldeInitialAu, releve, aujourdhui) : `relevé du ${leJour(releve, aujourdhui)}`}</span>
         {/* L'argent viré vers l'autre compte pro et pas encore prélevé : il est
             dans ce solde, pas sur ce relevé. */}
         {ailleurs > 0 && <span className={t.provenance}>dont <Montant>{auCentime(ailleurs)}</Montant> sur ton autre compte</span>}
         <span className={t.horsEcran}>, à qui est cet argent</span>
       </button>
+      {verification !== null && (
+        <button type="button" className={t.verification} aria-haspopup="dialog" onClick={() => onOuvrir(verification.etat === 'egal' ? 'solde' : 'verifier')}>
+          <EtatDeLaVerification v={verification} aujourdhui={aujourdhui} note={verification.etat === 'egal' ? dejaComptees(faits) : undefined} />
+        </button>
+      )}
       <Parts etat={etat} base={base} aujourdhui={aujourdhui} onOuvrir={onOuvrir} />
       {etat.foyerIncomplet !== null && <AlerteFoyerIncomplet manquants={etat.foyerIncomplet} />}
     </>
@@ -83,7 +90,7 @@ function InfoDuCompte({ releve }: { readonly releve: boolean }) {
       <Phrase><b>L’anneau</b>&nbsp;: à qui est l’argent de ton compte aujourd’hui. La trésorerie nette est ton solde moins les provisions&nbsp;: ton bénéfice après impôt pas encore versé, trésorerie de sécurité comprise. Le reste est provisionné&nbsp;: tu le dois déjà, ou tu le devras sur ce que tu as encaissé.</Phrase>
       <Phrase>Chaque part s’ouvre&nbsp;: tu y vois de quoi elle est faite, ce que tu as déjà payé compris.</Phrase>
       {releve && <Phrase><b>Rapprochement</b>&nbsp;: FREEL range chaque ligne du relevé dans sa rubrique, avec la facture, la dépense ou l’échéance qu’elle règle. Ce qui est sûr se rapproche seul, à l’import. Quand il n’est pas sûr, il te pose la question.</Phrase>}
-      <Phrase>Une ligne pas encore classée n’est pas retirée du solde.</Phrase>
+      <Phrase>Toutes les lignes du relevé comptent dans le solde, même sans réponse. Une rentrée sans réponse attend à part&nbsp;: FREEL ne sait pas encore quelle part en revient à l’État.</Phrase>
     </>
   );
 }
@@ -134,6 +141,16 @@ function Parts({ etat, base, aujourdhui, onOuvrir }: {
             </button>
           </li>
         ))}
+        {etat.tresorerie.sansReponse >= 0.5 && (
+          <li>
+            <a className={t.aConfirmer} href="#/tresorerie/questions">
+              <i style={{ background: 'var(--bar-soft)' }} aria-hidden="true" />
+              <span className={t.nom}>Reçu, à confirmer</span>{' '}
+              <span className={t.montant}><Euro m={etat.tresorerie.sansReponse} /></span>
+              <span className={t.fleche} aria-hidden="true">›</span>
+            </a>
+          </li>
+        )}
       </ul>
     </div>
   );

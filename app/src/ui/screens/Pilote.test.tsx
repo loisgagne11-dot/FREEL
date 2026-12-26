@@ -87,7 +87,7 @@ describe('la page de la planche, au bureau', () => {
   it('« Ton compte » : ce qui est à toi, ce qui est provisionné, et la réponse à « me verser 3 000 € »', async () => {
     render(<Pilote />);
     const t = texteDe(await carte('Ton compte'));
-    expect(t).toMatch(/14 350 € ?de trésorerie nette, sur 34 845 € en banque/u);
+    expect(t).toMatch(/14 262 € ?de trésorerie nette, sur 34 756 € en banque/u);
     expect(t).toMatch(/20 495 € provisionnés.*● sécurité tenue/u);
     expect(t).toMatch(/Impôt 2026 provisionné\+57 € en novembre 9 215 €/u);
     // La réponse d'abord ; jusqu'à quand se télécharge après.
@@ -180,7 +180,7 @@ describe('au téléphone', () => {
     auTelephone();
     render(<Pilote />);
     const lignes = texteDe(await carte('Compte, semaine et année'));
-    expect(lignes).toMatch(/Ton comptetrésorerie nette · ● sécurité tenue 14 350 €.*Cette semaine.*vendredi libre 4 jours.*Ton annéebénéfice après impôt · ● sous le seuil de CA 44 538 €/u);
+    expect(lignes).toMatch(/Ton comptetrésorerie nette · ● sécurité tenue 14 262 €.*Cette semaine.*vendredi libre 4 jours.*Ton annéebénéfice après impôt · ● sous le seuil de CA 44 538 €/u);
     expect(within(await carte('À faire')).getAllByRole('listitem')).toHaveLength(2);
     expect(screen.queryByRole('heading', { name: 'Ton compte' })).toBeNull();
     expect(texteDe(await screen.findByRole('link', { name: /À trancher/u }))).toMatch(/^◇ À trancher1 question sur ton relevé · Ton assurance RC Pro \? · 1 ligne reconnue, à rapprocher.*Répondre›$/u);
@@ -209,7 +209,7 @@ describe('au téléphone', () => {
     expect(await volet()).toMatch(/Depuis janvier/u);
     expect(screen.getAllByRole('dialog')).toHaveLength(1);
     fireEvent.click(screen.getByRole('button', { name: 'Ton compte' }));
-    expect(await volet()).toMatch(/sur 34 845 € en banque/u);
+    expect(await volet()).toMatch(/sur 34 756 € en banque/u);
   });
 });
 

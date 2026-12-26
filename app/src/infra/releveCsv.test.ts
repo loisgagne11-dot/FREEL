@@ -304,3 +304,21 @@ describe('robustesse de la lecture', () => {
     expect(rapport.ignorees[0]?.ligne).toBe(4);
   });
 });
+
+describe('le solde écrit dans le fichier', () => {
+  const T = 'Date;Libellé;Montant;Solde\n';
+  const vieuxDabord = ['01/07/2026;A;-10,00;990,00', '15/07/2026;B;-20,00;970,00', '15/07/2026;C;100,00;1070,00'];
+
+  /* Deux opérations le même jour : la mauvaise des deux donnait un écart de 100 €. */
+  it('est celui d’après la dernière opération, dans les deux ordres', () => {
+    const attendu = { le: '2026-07-15', montant: 1070 };
+    expect(lignes(T + vieuxDabord.join('\n')).soldeFinal).toEqual(attendu);
+    expect(lignes(T + [...vieuxDabord].reverse().join('\n')).soldeFinal).toEqual(attendu);
+  });
+
+  it('ne se lit pas quand les soldes ne se suivent pas, quand une ligne est écartée ou sans colonne', () => {
+    expect(lignes(`${T}01/07/2026;A;-10,00;990,00\n15/07/2026;B;-20,00;800,00`).soldeFinal).toBeNull();
+    expect(lignes(`${T}${vieuxDabord[0]}\n${vieuxDabord[1]}\n16/07/2026;D;illisible;970,00`).soldeFinal).toBeNull();
+    expect(lignes('Date;Libellé;Montant\n01/07/2026;A;-10,00').soldeFinal).toBeNull();
+  });
+});

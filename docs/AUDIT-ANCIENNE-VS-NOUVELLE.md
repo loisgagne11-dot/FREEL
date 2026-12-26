@@ -1599,3 +1599,13 @@ Fonctions nouvelles, absentes de l'ancienne version : comparer un avis d'impôt,
 | Dater une facture payée qui n'a pas de date d'émission | 🟢 nouveau | Factures, « Un souci », « Ajouter la date » |
 | Supprimer une facture payée rangée par erreur en brouillon | 🚫 refusé | Son argent est au livre des recettes |
 | Total facturé par année d'émission | 🚫 décidé (décision 75) | Reste par client, dans Clients |
+
+## 26/12 — Lot 126, le solde calé sur le relevé
+
+| Fonction | État | Où |
+|---|---|---|
+| Comparer le solde à celui de la banque, au centime | 🟢 nouveau | Fin d'import ; Trésorerie, sous le montant ; Relevé |
+| Corriger le solde de départ depuis celui de la banque | 🟢 nouveau | « Compare avec ta banque » |
+| Écart entre les faits et les lignes du relevé (`ecartAvecLaBanque`) | 🟢 remplacé | Le solde compte les lignes : l'écart se mesure à la banque |
+| Retirer une dépense que le relevé ne montre pas | 🟢 conservé | Relevé, « Pas sur ton relevé » |
+| D'où vient le solde, ligne par ligne | 🟢 conservé | Trésorerie, volet du solde |

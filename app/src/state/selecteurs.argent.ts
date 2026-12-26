@@ -450,6 +450,9 @@ export function etatProjection(
   // venir suivent le passage prévu (`faitsTva`).
   const tvasPrevues = (): readonly Obligation[] =>
     (faitsTva === faits ? tvas() : (obligationsPrevues ??= obligationsDeTva(faitsTva, maintenant, nombreDeMois)));
+  /* Sans les rentrées pas encore expliquées : la facture qu'elles règlent est
+     encore attendue, et la prévision la compterait deux fois. */
+  const soldeDepart = euros(pilote.tresorerie.solde - pilote.tresorerie.sansReponse);
   const duDate = sortiesDuDu(faits, pilote, maintenant, (tva) => tvaDatee(tvas(), tva));
   const sorties = sortiesParMois([
     ...duDate,
@@ -470,7 +473,7 @@ export function etatProjection(
       // Et le versement à soi du mois, s'il est parti : même lecteur que le
       // détail du mois de la Rémunération, pour qu'un seul « déjà versé » existe.
       dejaVerseCeMois: remunerationDuMois(faits, m0),
-      soldeDepart: pilote.tresorerie.solde,
+      soldeDepart,
       chargesPayees: sorties.map(totalDesSorties),
       sansVersementTenable: pilote.foyerIncomplet !== null
     }),
@@ -483,7 +486,7 @@ export function etatProjection(
     duDate,
     attendusDates,
     passageTvaPrevu,
-    solde: pilote.tresorerie.solde,
+    solde: soldeDepart,
     // Sur l'année écoulée, mois courant inclus : c'est la question « est-ce
     // que je me verse plus ou moins que ce que je peux ? ».
     versementsPasses: Array.from({ length: 12 }, (_, i) => {

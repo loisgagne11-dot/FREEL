@@ -2632,3 +2632,12 @@ Planche `direction/avis-d-impot.html`, validée le 23/12. Obligations › Revenu
 | Factures, bureau et téléphone | Encaissé, à encaisser, payé en ; « C'est réglé » commence par la date de paiement | Conforme. L'aide « i » suit le titre : à côté de « Encaissé en 2026 », elle le coupait en deux à 390 px |
 | Dates d'une autre année | « 31 déc. 2025 » à l'émission | L'année s'écrit sur la date qui n'est pas celle du mois de la rangée : « déc. 2025 », payée « 30 janv. 2026 » |
 | Cartes | Les états dans la même carte que les nombres | La disposition en ligne, inchangée depuis le lot 109 |
+
+## 26/12 — Lot 126, le solde calé sur le relevé
+
+| Écran | Planche `solde-cale-sur-le-releve.html` | Livré |
+|---|---|---|
+| Trésorerie, « Sur ton compte » | La vérification sous le montant, en trois états | Conforme. « Reçu, à confirmer » s'ajoute aux parts quand une rentrée attend une réponse |
+| « Compare avec ta banque » | Question, égal, écart | Conforme, au bureau et à 390 px |
+| Écarts de provisions | Dépliés par charge | Conforme ; du plus gros au plus petit |
+| Pilote | Hors planche | La carte la plus courte ne s'étire plus que de 56 px, les noms des parts ne se chevauchent plus |

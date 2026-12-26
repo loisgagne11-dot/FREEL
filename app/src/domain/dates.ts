@@ -21,3 +21,21 @@ export function joursEntre(debut: DateISO, fin: DateISO): number {
   const b = Date.parse(`${fin}T00:00:00Z`);
   return Math.round((b - a) / 86_400_000);
 }
+
+/**
+ * Décale une date d'un nombre de jours.
+ *
+ * Exportée parce que l'échéance d'une facture se calcule aussi hors de cette
+ * requête — au livre des recettes, pour marquer les retards. Deux copies de
+ * cette arithmétique finiraient par diverger d'un jour, et un jour décide si
+ * une facture est en retard ou non.
+ */
+export function ajouterJours(d: DateISO, n: number): DateISO {
+  // Tout en UTC. La version précédente lisait la date en UTC, ajoutait les
+  // jours en heure LOCALE, puis relisait en UTC : à Paris, au passage à
+  // l'heure d'été, « 29 mars + 1 jour » rendait le 29 mars. Les tests, eux,
+  // tournent en UTC, et ne pouvaient pas le voir.
+  const date = new Date(`${d}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + n);
+  return date.toISOString().slice(0, 10) as DateISO;
+}

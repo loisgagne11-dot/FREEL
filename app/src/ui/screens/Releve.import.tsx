@@ -1,13 +1,16 @@
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { ajouterCompte } from '../../state/ecritures.achats';
 import { importerReleve } from '../../state/ecritures.carnet';
 import { classerLesSures } from '../../state/ecritures.classement';
 import { rapprocherLesSures } from '../../state/ecritures.rangement';
+import { constaterSolde } from '../../state/ecritures.soldeConstate';
+import { verificationDuSolde } from '../../state/selecteurs.reglages';
 import { useFaits } from '../../state/store';
 import { LIBELLE_COMPTE_MAX, libelleCompteValide, libelleDuCompte } from '../../domain/calculs/comptes';
 import { motifReleveTropVolumineux } from '../../infra/releveCsv';
 import type { RapportLecture } from '../../infra/releveCsv';
 import { Info } from '../components/Info';
+import { VerifierLeSolde } from '../components/VerifierLeSolde';
 import { enumerer, facturesTrouvees, vueDesQuestions } from '../questionsDuReleve';
 import styles from './Releve.module.css';
 
@@ -31,6 +34,8 @@ export function ImportDuReleve() {
   const faits = useFaits((e) => e.faits);
   const [retour, setRetour] = useState<Retour>(null);
   const [enCours, setEnCours] = useState(false);
+  const [plusTard, setPlusTard] = useState(false);
+  const choix = useRef<HTMLInputElement>(null);
   const idChamp = useId();
   /* Le choix du compte de l'import. `''` : non précisé ; `NOUVEAU` : le nom se
      saisit juste dessous, et le compte n'est créé qu'une fois le fichier lu —
@@ -70,6 +75,12 @@ export function ImportDuReleve() {
       }
       const { ajoutes, deja, rattaches, nouvelles } = importerReleve(lecture.rapport.lignes, compteId);
       const seules = classerLesSures(nouvelles) + rapprocherLesSures();
+      /* Le fichier porte son solde : la vérification se fait seule. Sauf s'il ne
+         va pas jusqu'à la dernière ligne du dossier — un vieux relevé importé
+         après coup ne dit rien du solde d'aujourd'hui. */
+      const lu = lecture.rapport.soldeFinal;
+      if (lu !== null && verificationDuSolde(useFaits.getState().faits)?.au === lu.le) constaterSolde(lu.le, lu.montant);
+      setPlusTard(false);
       const nomCompte = libelleDuCompte(useFaits.getState().faits.comptes, compteId);
       const suite = useFaits.getState().faits;
       const { nombre, rangees } = vueDesQuestions(suite, new Date(), 0);
@@ -143,6 +154,7 @@ export function ImportDuReleve() {
         </label>
         <input
           id={`${idChamp}-fichier`}
+          ref={choix}
           type="file"
           /* Un téléphone range un export de banque sous le type que lui a donné
              l'application qui l'a enregistré — tableur, ou « fichier
@@ -167,6 +179,9 @@ export function ImportDuReleve() {
             </p>
             {retour.ton === 'succes' && <Interpretation rapport={retour.rapport} />}
           </div>
+        )}
+        {retour?.ton === 'succes' && !plusTard && (
+          <VerifierLeSolde onPlusTard={() => setPlusTard(true)} onImporter={() => choix.current?.click()} />
         )}
     </section>
   );

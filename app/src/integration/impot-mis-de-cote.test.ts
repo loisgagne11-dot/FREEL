@@ -48,10 +48,11 @@ describe('mis de côté pour l’impôt', () => {
     expect(virementsImpotDe(f, 2026)).toBe(500);
   });
 
-  /** Sans la règle, le solde baissait de 600 € de plus : le virement ET les acomptes qu'il a payés. */
+  /** Le virement est au relevé, les acomptes n'y sont pas : c'est lui, et lui seul, qui a quitté le compte. */
   it('le solde du compte pro compte l’argent parti une seule fois', () => {
     const f = avec(jeu, virementImpot('mv-ir-1', '2026-09-10', 600));
-    expect(solde(f)).toBeCloseTo(solde(jeu), 2);
+    const acomptes = lu.mouvementsBancaires.filter((m) => !jeu.mouvementsBancaires.includes(m)).reduce<number>((s, m) => s + m.montant, 0);
+    expect(solde(f)).toBeCloseTo(solde(lu) - acomptes - 600, 2);
   });
 
   it('la provision se réduit de ce qui a été viré, et non du virement PLUS les acomptes', () => {

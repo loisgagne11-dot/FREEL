@@ -9,8 +9,9 @@
   .annee, .placeAnnee { grid-column: 1 / -1; }
   .colonne { display: flex; flex-direction: column; gap: 20px; }
   .colonne > * { flex: 0 0 auto; }
-  .colonne > :last-child { flex: 1 0 auto; }
-  /* La colonne la plus courte étire ses lignes, pas un vide sous elles. */
+  /* La colonne la plus courte étire ses lignes, pas un vide sous elles. De peu :
+     « À faire » longue de huit lignes en donnait 150 px à chacune de « Ton compte ». */
+  .colonne > :last-child { flex: 1 0 auto; max-height: calc-size(max-content, size + 56px); }
   .colonne > :last-child > button, .colonne > :last-child > a[class*='porte'] { flex: 1 0 auto; }
 }
 /* Une seule colonne : ce qui presse passe avant le compte. */

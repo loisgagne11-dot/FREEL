@@ -49,6 +49,25 @@ describe('le passé, mois par mois', () => {
     }
   });
 
+  it('l’écart se détaille charge par charge, et son détail retombe sur lui', () => {
+    for (const m of connus) {
+      if (m === null) continue;
+      const { impot, urssaf, tva, cfe, autre } = m.ecarts;
+      expect(impot + urssaf + tva + cfe + autre).toBeCloseTo(m.ecart, 6);
+    }
+    // La CFE estimée entre en novembre : elle quitte la trésorerie nette sans qu'un encaissement l'explique.
+    expect(mois(connus, '2026-11').ecarts.cfe).toBeLessThan(-100);
+  });
+
+  /* Il se lisait deux fois : 600 € d'impôt « en moins », 600 € de frais « en plus ». */
+  it('ce qui est viré pour l’impôt n’est ni un écart d’impôt, ni un frais', () => {
+    const vire: Faits = { ...faits, mouvementsBancaires: faits.mouvementsBancaires.map((x) => (
+      x.id === 'mv-remuneration-2026-11' ? { ...x, impot: { montant: euros(600), exercice: 2026 } } : x)) };
+    const nov = mois(moisConnus(vire, 2026, maintenant), '2026-11');
+    expect(nov.ecarts.autre).toBeCloseTo(mois(connus, '2026-11').ecarts.autre, 2);
+    expect(Math.abs(nov.ecarts.impot)).toBeLessThan(300);
+  });
+
   it('un mois d’avant le premier solde ne se dessine pas à zéro', () => {
     const f: Faits = { ...faits, soldeInitialAu: '2026-03-31' as DateISO };
     const lus = moisConnus(f, 2026, maintenant);
@@ -64,9 +83,9 @@ describe('la suite', () => {
   it('retire le minimum souhaité, pas le versement tenable', () => {
     const a = suite(faits, 3000).prevus;
     const b = suite(faits, 4000).prevus;
-    expect(mois(a, '2026-12').aToi).toBeCloseTo(14827, 0);
+    expect(mois(a, '2026-12').aToi).toBeCloseTo(14482, 0);
     /* 3 000 € déjà versés en novembre : à 4 000 €, il en reste 1 000 à partir, plus 1 000 de décembre. */
-    expect(mois(b, '2026-12').aToi).toBeCloseTo(12827, 0);
+    expect(mois(b, '2026-12').aToi).toBeCloseTo(12482, 0);
     expect(mois(b, '2026-12')).toMatchObject({ verse: 5000, verseReporte: 1000 });
   });
 
@@ -112,7 +131,7 @@ describe('la suite', () => {
     const { jours } = suite(faits);
     const bas = pointLePlusBas(jours, '2026-11-30' as DateISO, '2026-12-31' as DateISO);
     expect(bas).toMatchObject({ le: '2026-12-27', avantUnPaiement: true });
-    expect(bas?.aToi).toBeCloseTo(10504.33, 1);
+    expect(bas?.aToi).toBeCloseTo(10159.53, 1);
     /* Et le soir du 31, le jour après jour retombe sur la barre du mois. */
     const fin = jours.filter((j) => j.le <= '2026-12-31').at(-1);
     expect(fin?.aToi).toBeCloseTo(mois(suite(faits).prevus, '2026-12').aToi, 0);
@@ -121,7 +140,7 @@ describe('la suite', () => {
   it('compte les mois pour retrouver une mission, et dit quand il n’y en a pas', () => {
     const { base, prevus } = suite(faits);
     expect(base.finDesMissions).toBe('2027-06');
-    expect(relais(base, prevus, 3000)).toEqual({ cas: 'compte', mois: 9, jusque: '2028-04', approche: true });
+    expect(relais(base, prevus, 3000)).toEqual({ cas: 'compte', mois: 8, jusque: '2028-03', approche: true });
     const cher = suite(faits, 9000);
     expect(relais(cher.base, cher.prevus, 9000)).toEqual({ cas: 'depasse' });
   });

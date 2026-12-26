@@ -19,7 +19,7 @@
     "invalide) — invariant n°6 : le dépôt est public, aucune donnée personnelle",
     "n'y entre."
   ],
-  "version": 52,
+  "version": 53,
   "entreprise": {
     "nom": "Atelier de démonstration",
     "prenom": "Camille",
@@ -1012,6 +1012,83 @@
   "regroupements": [],
   "depensesRecurrentes": [],
   "mouvementsBancaires": [
+    {
+      "id": "mv-novak-022",
+      "date": "2026-05-28",
+      "libelle": "VIR SEPA ATELIER NOVAK",
+      "montant": 3600,
+      "rapprocheAvec": "rec-022",
+      "sansContrepartie": null,
+      "ignoree": false,
+      "compteId": "cpt-pro-demo",
+      "impot": null
+    },
+    {
+      "id": "mv-adobe-mai",
+      "date": "2026-05-12",
+      "libelle": "PRLV ADOBE DEMO",
+      "montant": -71.98,
+      "rapprocheAvec": "dep-adobe-mai",
+      "sansContrepartie": null,
+      "ignoree": false,
+      "compteId": "cpt-pro-demo",
+      "impot": null
+    },
+    {
+      "id": "mv-wework-mai",
+      "date": "2026-05-02",
+      "libelle": "CB WEWORK DEMO",
+      "montant": -264,
+      "rapprocheAvec": "dep-wework-mai",
+      "sansContrepartie": null,
+      "ignoree": false,
+      "compteId": "cpt-pro-demo",
+      "impot": null
+    },
+    {
+      "id": "mv-urssaf-t1",
+      "date": "2026-04-28",
+      "libelle": "PRLV URSSAF DEMO",
+      "montant": -1483.52,
+      "rapprocheAvec": "ech-urssaf-t1",
+      "sansContrepartie": null,
+      "ignoree": false,
+      "compteId": "cpt-pro-demo",
+      "impot": null
+    },
+    {
+      "id": "mv-kessler-021",
+      "date": "2026-04-14",
+      "libelle": "VIR SEPA MAISON KESSLER",
+      "montant": 5200,
+      "rapprocheAvec": "rec-021",
+      "sansContrepartie": null,
+      "ignoree": false,
+      "compteId": "cpt-pro-demo",
+      "impot": null
+    },
+    {
+      "id": "mv-wework-avr",
+      "date": "2026-04-02",
+      "libelle": "CB WEWORK DEMO",
+      "montant": -264,
+      "rapprocheAvec": "dep-wework-avr",
+      "sansContrepartie": null,
+      "ignoree": false,
+      "compteId": "cpt-pro-demo",
+      "impot": null
+    },
+    {
+      "id": "mv-lumen-006",
+      "date": "2026-03-31",
+      "libelle": "VIR SEPA STUDIO LUMEN SARL",
+      "montant": 2080,
+      "rapprocheAvec": "rec-006",
+      "sansContrepartie": null,
+      "ignoree": false,
+      "compteId": "cpt-pro-demo",
+      "impot": null
+    },
     {
       "id": "mv-lumen-023",
       "date": "2026-06-04",

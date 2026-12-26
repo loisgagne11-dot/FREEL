@@ -1,5 +1,6 @@
 /** @vitest-environment jsdom */
 
+import { detailDuSolde } from '../../state/selecteurs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -481,38 +482,51 @@ describe('ce qui est rapproché', () => {
   });
 });
 
-/** L'écart n'est « tes questions » que lorsqu'il en est la somme : sinon, y répondre ne le ferait pas tomber. */
-describe('l’écart avec la banque', () => {
+describe('le solde face à la banque', () => {
   const base = { soldeInitial: euros(1_000), soldeInitialAu: dateISO('2026-01-01') };
   const ligne = (id: string, montant: number, m: Partial<Faits['mouvementsBancaires'][number]> = {}): Faits['mouvementsBancaires'][number] => ({
     id, date: dateISO('2026-07-15'), libelle: `OP ${id}`, montant: euros(montant), rapprocheAvec: null, sansContrepartie: null, ignoree: false, ...m
   });
 
-  it('dit que ce sont tes questions quand il en est la somme', () => {
+  it('compte les lignes sans réponse, puis vérifie contre le solde que ta banque affiche', async () => {
     semer({ ...base, mouvementsBancaires: [ligne('1', -46.8), ligne('2', -42)] });
-    render(<Releve />);
-    expect(screen.getByText(/d’écart avec ta banque/).textContent).toMatch(/88,80/);
-    expect(screen.getByText('Ce sont tes 2 questions. Réponds, et les deux tombent d’accord.')).toBeTruthy();
+    render(<Releve entree="tout" />);
+    const u = userEvent.setup();
+    const etat = screen.getByRole('button', { name: /pas encore vérifié/ });
+    expect(etat.textContent).toMatch(/2 lignes sans réponse, déjà comptées/);
+    await u.click(etat);
+    await u.type(screen.getByLabelText(/^Quel solde ta banque affiche-t-elle au 15 juillet/), '900');
+    await u.click(screen.getByRole('button', { name: 'Vérifier' }));
+    // 1 000 − 88,80 = 911,20 : FREEL en compte 11,20 de plus.
+    expect(screen.getByText('FREEL, au 15 juillet').parentElement?.textContent).toMatch(/911,20/);
+    expect(screen.getByText('Écart').parentElement?.textContent).toMatch(/[−-]11,20/);
+    await u.click(screen.getByRole('button', { name: 'Partir du solde de ma banque' }));
+    expect(useFaits.getState().faits.soldeInitial).toBe(988.8);
+    expect(screen.getByText(/Égal à ta banque au 15 juillet/)).toBeTruthy();
   });
 
-  it('ne le promet pas quand une saisie absente du relevé s’y ajoute', () => {
-    semer({ ...base, mouvementsBancaires: [ligne('1', -46.8), ligne('2', -42)], depenses: [depense({ montantTtc: euros(10) })] });
-    render(<Releve />);
-    expect(screen.queryByText(/tombent d’accord/)).toBeNull();
-    expect(screen.getByText('À voir : tes 2 questions.')).toBeTruthy();
+  it('refuse un solde illisible, et n’écrit rien', async () => {
+    semer({ ...base, mouvementsBancaires: [ligne('1', -46.8)] });
+    render(<Releve entree="tout" />);
+    const u = userEvent.setup();
+    await u.click(screen.getByRole('button', { name: /pas encore vérifié/ }));
+    await u.type(screen.getByLabelText(/^Quel solde ta banque/), '9OO');
+    await u.click(screen.getByRole('button', { name: 'Vérifier' }));
+    expect(screen.getByRole('alert').textContent).toMatch(/Écris un montant/);
+    expect(useFaits.getState().faits.soldeConstate ?? null).toBeNull();
   });
 
   /* L'ancienne version avait noté la même assurance des dizaines de fois le même
-     jour : elles sortaient du solde, et rien ne disait lesquelles. */
+     jour : elles sortaient du solde. Elles n'en sortent plus, et se nomment. */
   it('nomme les dépenses que le relevé ne montre pas, et les retire d’un geste, après confirmation', async () => {
     const fantome = (n: number): Depense => depense({ id: `f${n}`, libelle: '(récurrent)', fournisseur: 'Assurance Demo', montantTtc: euros(10), payeeLe: dateISO('2026-06-14') });
     semer({
-      ...base, mouvementsBancaires: [ligne('0', -5, { date: dateISO('2026-06-01'), sansContrepartie: 'autre' }), ligne('1', -7, { sansContrepartie: 'autre' })],
+      ...base, mouvementsBancaires: [ligne('0', -5, { date: dateISO('2026-06-14'), sansContrepartie: 'autre' }), ligne('1', -7, { sansContrepartie: 'autre' })],
       depenses: [fantome(1), fantome(2), fantome(3), depense({ id: 'vraie', libelle: 'Chaise', montantTtc: euros(90), payeeLe: dateISO('2026-06-20') })]
     });
     render(<Releve entree="tout" />);
     const u = userEvent.setup();
-    expect(screen.getByText('À voir : 4 dépenses que ton relevé ne montre pas.')).toBeTruthy();
+    expect(detailDuSolde(useFaits.getState().faits).montant).toBe(988);
     const carte = await screen.findByRole('region', { name: /^Pas sur ton relevé/ }, LONG);
     const lu = () => within(carte).getAllByRole('listitem').map((li) => (li.textContent ?? '').replace(/\s+/gu, ' '));
     expect(lu()[0]).toMatch(/^Chaise .*90 €/);
@@ -523,7 +537,7 @@ describe('l’écart avec la banque', () => {
     expect(useFaits.getState().faits.depenses.map((d) => d.id)).toEqual(['vraie']);
     await u.click(within(carte).getByRole('button', { name: /^Retirer — Chaise/ }));
     await u.click(within(carte).getByRole('button', { name: 'Retirer la dépense' }));
-    expect(screen.getByText('Ta banque et tes faits tombent d’accord')).toBeTruthy();
+    expect(detailDuSolde(useFaits.getState().faits).montant).toBe(988);
   });
 });
 

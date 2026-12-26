@@ -42,12 +42,15 @@ porte pas.
 
 | Terme | Ce qu'il compte |
 |---|---|
-| **Solde** | Ce que la banque affiche : le dernier relevé, plus ce que tu as noté depuis. |
+| **Solde** | Ce qu'il y a sur ton compte : ton solde de départ, toutes les lignes du relevé, même sans réponse, et ce que tu as noté depuis la dernière. Répondre à une ligne ne le change jamais. |
+| **Solde de ta banque** | Le montant que ta banque affiche après la dernière ligne du relevé, lu dans le fichier ou recopié par toi. FREEL s'y compare : égal, écart au centime, ou pas encore vérifié. |
+| **Reçu, à confirmer** | Une rentrée du relevé sans réponse. Elle est dans le solde, pas dans la trésorerie nette : la TVA et les cotisations de cet argent sont peut-être dues. |
 | **Dû** | Ce qui est dû et pas encore payé : URSSAF et CFP, impôt sur le revenu à mettre de côté, TVA due, CFE. |
 | **À payer ce mois-ci** | La part du dû qui tombe d'ici la fin du mois, retards compris : la tête de la colonne du flux du mois (lot 79). Ce qui est déjà payé dans le mois se dit à côté, « déjà payé ». |
 | **À payer plus tard** | Ce qui se paie après le mois : la somme de deux lignes du flux, « Échéances des mois suivants » (déjà saisies) et « À payer plus tard, sur tes encaissements » (les charges des encaissements pas encore déclarés, pas encore appelées). |
 | **Disponible** | Solde − dû. |
 | **Trésorerie nette** | Au Pilote, à la Trésorerie, à l'Analyse et à la Synthèse, solde − dû, à une date : ton bénéfice après impôt accumulé et pas encore versé, trésorerie de sécurité comprise. Un seul nom dans l'anneau, le graphe et leurs détails (« à toi » jusqu'au 23/12, décision 69). |
+| **Écarts de provisions** | Ce qui a fait bouger la trésorerie nette d'un mois sans être ni son bénéfice ni un versement, charge par charge : mis de côté ou payé en plus, ou en moins. « Hors provisions » : frais, intérêts, lignes sans réponse. |
 | **Provisionné, provisions** | Au Pilote (« provisionné » seulement) et à la Trésorerie, le dû, part par part : impôt, URSSAF (formation comprise), TVA, CFE. Ce qui est déjà sur le compte et en partira. |
 | **Écart de provisions** | Ce que les provisions ont pris ou rendu dans un mois sans nouvel encaissement : un montant payé différent du montant prévu, un taux d'impôt qui bouge. |
 | **Point le plus bas** | Le jour où la trésorerie nette est au plus bas dans ce qui reste de l'année choisie. |
@@ -63,7 +66,7 @@ porte pas.
 | **Règle de classement** | Ce qu'une de tes réponses dit des lignes suivantes : même libellé, même montant au centime. Jamais déduite d'un libellé. |
 | **À vérifier** | Au relevé, les questions en attente : les seules lignes où FREEL hésite. Plusieurs lignes d'un même paiement n'en font qu'une. Le même nombre au Relevé, à la Trésorerie et au Pilote (« À toi de dire » jusqu'au 23/12). « À classer » compte les seuls débits, d'un mois. |
 | **À confirmer** | Une facture encore due que le relevé montre payée. Elle attend ton clic, parce qu'une facture encaissée entre au livre des recettes et ne s'en efface pas. |
-| **Pas sur ton relevé** | Une dépense notée payée, dans la période du relevé, que la banque n'a jamais montrée. Elle baisse ton solde tant que tu ne la retires pas. |
+| **Pas sur ton relevé** | Une dépense notée payée, dans une période que le relevé couvre, que la banque n'a jamais montrée. Elle ne baisse pas ton solde (elle le baissait jusqu'au 26/12), mais compte encore dans tes dépenses. |
 | **Rubrique** | Où va une ligne du relevé : factures clients, rémunération, URSSAF, impôt, TVA, CFE, dépenses qui reviennent, autres dépenses, mon autre compte pro, frais de banque et remboursements, rien à voir avec mon activité. |
 | **Prévu / passé** | Par rubrique et par mois : ce que FREEL attendait sur le compte, et ce que le relevé montre. En TTC, comme la banque. |
 | **À payer d'après tes encaissements / vraiment payé** | Sur la page « Prévu et payé », URSSAF ou impôt d'une année, cumulés à ce jour : ce que tes encaissements HT font devoir, aux dates limites, et ce qui est parti (échéances payées et relevé, sans doublon). |
@@ -72,7 +75,7 @@ porte pas.
 | **Dépense qui revient** | Un achat attendu chaque mois, trimestre ou année (RC Pro, abonnement), TTC. Elle n'est une dépense qu'une fois passée au relevé ; d'ici là, la prévision du solde la compte à sa date. |
 | **Sur ton autre compte** | Ce que tu as viré vers ton autre compte pro et qui n'a encore payé aucune échéance. Compté dans le solde : l'argent n'est pas dépensé. |
 | **Frais ou remboursement** | Une ligne sans pièce qui compte dans le solde (« sans contrepartie » jusqu'au 23/12). « Rien à voir avec ton activité » ne compte nulle part (« ignorée »). |
-| **À classer** | Les débits de ton relevé, sur le mois, dont tu n'as encore rien dit : leur nombre et leur montant TTC. Hors des charges et du net du mois, et hors du solde calculé : on ignore encore s'ils sont une échéance ou une dépense déjà comptée. |
+| **À classer** | Les débits de ton relevé, sur le mois, dont tu n'as encore rien dit : leur nombre et leur montant TTC. Dans le solde, hors des charges et du net du mois : on ignore encore s'ils sont une échéance ou une dépense déjà comptée. |
 | **Bénéfice après impôt de la facture reçue** | Au Pilote, le chiffre de tête (« à toi sur la facture reçue » jusqu'au 23/12). Une facture reçue ce mois-ci : ce qui est arrivé TTC, moins ce qu'elle ajoute au dû (TVA, URSSAF et CFP, impôt sur le revenu). Ni les dépenses, ni ce que tu t'es versé, ni les mois précédents. Son impôt est celui de l'année projetée au simulateur, **au taux moyen**, comme dans l'Analyse (décision 43 ; le lot 82 comptait l'impôt que la facture ajoute). |
 | **Reste à te verser** | Au Pilote, sous le bénéfice de la facture (« encore à te verser » jusqu'au 23/12) : bénéfice après impôt des factures reçues ce mois-ci − la part des avoirs − les dépenses payées − ce que tu t'es déjà versé, sans dépasser ce que le compte permet en gardant de quoi payer le dû et la trésorerie de sécurité. Quand le compte retient quelque chose, une phrase le chiffre, « 121 € restent sur ton compte ». |
 | **Pas encore versé de novembre** | Au Pilote, le mois suivant : ce qui restait à te verser à la fin du mois d'avant, − ce que tu t'es versé, les avoirs et les dépenses depuis, sans dépasser ce que le compte permet. |

@@ -15,7 +15,7 @@ import { etatProjection } from '../state/selecteurs.argent';
 import { moisConnus } from '../state/selecteurs.moisParMois';
 import { etatPilote } from '../state/selecteurs.pilote';
 import { echeanceAutreMontant, propositionsGroupees } from '../state/selecteurs.regroupements';
-import { ecartAvecLaBanque } from '../state/selecteurs.reglages';
+import { verificationDuSolde } from '../state/selecteurs.reglages';
 import { useFaits } from '../state/store';
 import brut from '../test/jeu-d-essai.json';
 
@@ -125,14 +125,18 @@ describe('deux virements vers l’autre compte pro, trois prélèvements', () =>
     expect(ids.every((id) => estATraiter(ligneDe(id)))).toBe(true);
     expect(faits().regroupements).toEqual([]);
     expect(faits().echeances.filter((e) => LES_TROIS.some((x) => x.id === e.id)).every((e) => e.payeeLe === null)).toBe(true);
-    expect(pilote().dispo).toBeCloseTo(avant.dispo, 2);
+    // Sans réponse, les deux virements ont quitté le compte, et les échéances restent dues.
+    const vire = ids.reduce((s, id) => s + ligneDe(id).montant, 0);
+    expect(pilote().dispo).toBeCloseTo(avant.dispo + vire, 2);
   });
 
-  it('l’écart avec la banque ne compte pas les prélèvements faits ailleurs', () => {
-    const avant = ecartAvecLaBanque(faits())!;
+  it('la banque a vu les virements, jamais les prélèvements faits ailleurs', () => {
+    const avant = verificationDuSolde(faits())!;
     const ids = importer(['2026-12-10', VIR, -900], ['2026-12-14', VIR, -688]);
     regrouper('autre_compte', ids, LES_TROIS);
-    expect(ecartAvecLaBanque(faits())!.ecart).toBeCloseTo(avant.ecart, 2);
+    const apres = verificationDuSolde(faits())!;
+    expect(apres.freel).toBeCloseTo(avant.freel - 1588, 2);
+    expect(apres.horsSolde).toBeCloseTo(-1588, 2);
   });
 
   it('un dossier exporté puis relu garde ses regroupements ; un paiement étranger au groupe est refusé', () => {

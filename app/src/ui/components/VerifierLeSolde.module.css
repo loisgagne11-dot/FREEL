@@ -1,0 +1,26 @@
+/* Mesures de `docs/design/direction/solde-cale-sur-le-releve.html`. */
+.etat { display: flex; gap: 10px; align-items: flex-start; font-size: 14.5px; line-height: 1.4; text-align: left; color: var(--text); }
+.etat b { font-weight: 600; }
+.etat small { display: block; font-size: 14px; font-weight: 400; color: var(--muted); }
+.signe { flex: 0 0 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: var(--on-accent); font-size: 12px; font-weight: 700; }
+.bon { background: var(--green); }
+.attention { background: var(--amber); }
+.neutre { background: var(--muted); }
+
+.bloc { display: grid; gap: 10px; margin: 14px 0; font-size: 14.5px; }
+.bloc label { font-weight: 600; }
+.bloc p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--muted); }
+.bloc .refus { color: var(--red); }
+.champ { display: flex; align-items: center; min-height: 50px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: 12px; font-size: 19px; font-weight: 650; }
+.champ:focus-within { outline: 2px solid var(--green); outline-offset: 2px; }
+.champ input { flex: 1; min-width: 0; min-height: 48px; border: 0; background: none; color: var(--text); font: inherit; font-variant-numeric: tabular-nums; outline: none; }
+.compte { list-style: none; margin: 0; padding: 0; }
+.compte li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.compte li:first-child { border-top: 0; }
+.compte b { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.compte .total { border-top-color: var(--line-2); font-weight: 700; }
+.bouton { min-height: 46px; padding: 0 16px; border: 1px solid var(--line-2); border-radius: 999px; background: none; color: var(--text); font: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer; }
+.bouton:hover { background: var(--tint-2); }
+.plein, .plein:hover { border-color: var(--green); background: var(--green); color: var(--on-accent); }
+.lien { justify-self: start; min-height: 44px; padding: 0; border: 0; background: none; color: var(--green); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.bouton:focus-visible, .lien:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }

@@ -93,6 +93,7 @@ export function CarteCompte({ aujourdhui, onOuvrir, nue = false }: {
       <p className={st.sous}>
         <span>
           <Montant>{eur(provisions)}</Montant> provisionnés
+          {t.tresorerie.sansReponse >= 0.5 && <> · <a className={st.aJour} href="#/tresorerie/questions"><Montant>{eur(t.tresorerie.sansReponse)}</Montant> reçus, à confirmer</a></>}
           {/* Au-delà d'une semaine, un relevé ne dit plus le solde d'aujourd'hui : l'audit l'a vu à 18 jours. */}
           {releve !== null && joursEntre(releve, aujourdhui) > RELEVE_A_JOUR_JOURS
             && <> · <a className={st.aJour} href="#/tresorerie/releve">relevé à mettre à jour</a></>}
