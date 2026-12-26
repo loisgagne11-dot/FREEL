@@ -30,6 +30,18 @@ import { join } from 'node:path';
 
 const ASSETS = new URL('../dist/assets/', import.meta.url).pathname;
 
+/*
+ * Ce que la page réclame d'elle-même, lu dans `index.html` et non deviné au
+ * nom. Vite 8 sort deux petits fichiers de l'entrée (`rolldown-runtime-…`,
+ * `types-…`), préchargés avec elle : comptés sur `index-` et `vendor-` seuls,
+ * ils échappaient au budget du premier rendu, et un paquet entier y aurait
+ * échappé de la même façon.
+ */
+const PAGE = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
+const REFERENCES = new Set(
+  [...PAGE.matchAll(/(?:src|href)="\.\/assets\/([^"]+\.(?:js|css))"/g)].map(([, f]) => f)
+);
+
 /**
  * Les budgets, et ce que chacun protège.
  *
@@ -59,11 +71,9 @@ const BUDGETS = [
     maxKo: 40
   },
   {
-    nom: 'premier rendu (entrée + vendor + CSS d’entrée)',
+    nom: 'premier rendu (tout ce que la page charge d’elle-même)',
     motif: 'ce que l’utilisateur attend avant de voir quoi que ce soit',
-    correspond: (f) =>
-      (f.startsWith('index-') || f.startsWith('vendor-')) &&
-      (f.endsWith('.js') || f.endsWith('.css')),
+    correspond: (f) => REFERENCES.has(f),
     /*
      * Relevé de 280 à 300 Ko le 13/08, APRÈS vérification — jamais pour faire
      * passer la mesure.
