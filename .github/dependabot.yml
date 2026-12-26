@@ -17,6 +17,10 @@ updates:
       # passer seul.
       react:
         patterns: ['react', 'react-dom', '@types/react', '@types/react-dom']
+      # Vite et son greffon React montent ENSEMBLE : le greffon 6 exige Vite 8,
+      # et chacun dans sa PR (26/12, #477 et #479) était rouge par construction.
+      vite:
+        patterns: ['vite', '@vitejs/plugin-react']
       # Les outils montent ensemble, en une PR : une par paquet noierait les
       # alertes qui comptent — celles des dépendances servies, qui restent
       # séparées. Mineures et correctifs seulement : une version majeure
@@ -26,6 +30,20 @@ updates:
       outillage:
         dependency-type: development
         update-types: ['minor', 'patch']
+    ignore:
+      # React 19.3 pèse 28 Ko de plus que 19.2 et dépasse le budget des
+      # bibliothèques (214 Ko pour 200, lot 125), qui ne se relève pas. La
+      # branche 19.2 reçoit encore ses correctifs : 19.2.9 est sortie le même
+      # jour que 19.3.1. Les alertes de sécurité passent outre cette règle.
+      # À revoir quand 19.2 ne sera plus tenue, ou à la prochaine majeure.
+      - dependency-name: 'react'
+        versions: ['>=19.3.0 <20.0.0']
+      - dependency-name: 'react-dom'
+        versions: ['>=19.3.0 <20.0.0']
+      - dependency-name: '@types/react'
+        versions: ['>=19.3.0 <20.0.0']
+      - dependency-name: '@types/react-dom'
+        versions: ['>=19.3.0 <20.0.0']
     open-pull-requests-limit: 5
 
   - package-ecosystem: github-actions
