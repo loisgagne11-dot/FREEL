@@ -7,6 +7,7 @@ import {
   demanderLienDeReinitialisation, echangerCode, lireRetour, motifDuRetour
 } from '../../infra/supabase.inscription';
 import { Onglets, PanneauOnglet } from '../components/Onglets';
+import { MotDePasse } from './Compte.motDePasse';
 import styles from './Compte.module.css';
 
 /**
@@ -198,7 +199,7 @@ export function TonCompte({ config, stockage, titre, entete, pied, onSession }: 
                 {champEmail}
                 <p className={styles.champ}>
                   <label htmlFor={`${id}-mdp`}>Mot de passe</label>
-                  <input id={`${id}-mdp`} type="password"
+                  <MotDePasse key={onglet} id={`${id}-mdp`}
                     autoComplete={onglet === 'connexion' ? 'current-password' : 'new-password'}
                     value={motDePasse} onChange={(e) => setMotDePasse(e.target.value)} required />
                 </p>
@@ -363,12 +364,12 @@ export function RetourDuLien({ config, stockage, retour, onSession, onFini }: Pr
           </p>
           <p className={styles.champ}>
             <label htmlFor={`${id}-nouveau`}>Nouveau mot de passe</label>
-            <input id={`${id}-nouveau`} type="password" autoComplete="new-password"
+            <MotDePasse id={`${id}-nouveau`} autoComplete="new-password"
               value={nouveau} onChange={(e) => setNouveau(e.target.value)} required />
           </p>
           <p className={styles.champ}>
             <label htmlFor={`${id}-confirmation`}>Retape-le</label>
-            <input id={`${id}-confirmation`} type="password" autoComplete="new-password"
+            <MotDePasse id={`${id}-confirmation`} autoComplete="new-password"
               value={confirmation} onChange={(e) => setConfirmation(e.target.value)} required />
           </p>
           <button type="submit" className={`${styles.actionPrincipale} ${styles.actionVerte} ${styles.pleineLargeur}`}

@@ -9,6 +9,7 @@ import { publierEtatSynchro } from '../../infra/synchro.etat';
 import { Info } from '../components/Info';
 import { useArchiveDAbord } from './archiveDAbord';
 import { PanneauEffacerAppareil } from './EffacerAppareil';
+import { MotDePasse } from './Compte.motDePasse';
 import styles from './Compte.module.css';
 
 export interface BilanSuppression {
@@ -105,7 +106,7 @@ export function SupprimerCompte(
           <input type="email" autoComplete="username" value={session.email} readOnly hidden />
           <p className={styles.champ}>
             <label htmlFor={`${id}-mdp`}>Ton mot de passe</label>
-            <input id={`${id}-mdp`} type="password" autoComplete="current-password" required autoFocus
+            <MotDePasse id={`${id}-mdp`} autoComplete="current-password" required autoFocus
               value={motDePasse} onChange={(e) => setMotDePasse(e.target.value)} />
           </p>
           <label className={styles.case}>

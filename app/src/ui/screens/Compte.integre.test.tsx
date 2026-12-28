@@ -62,6 +62,28 @@ describe('le projet de FREEL, intégré à la publication', () => {
     expect(screen.queryByText(/supabase\.co/)).toBeNull();
   });
 
+  it('montre le mot de passe tapé, sans envoyer le formulaire, et le re-masque dès qu’on valide', async () => {
+    const appel = serveur();
+    render(<Compte />);
+    const u = userEvent.setup();
+    const champ = await screen.findByLabelText<HTMLInputElement>('Mot de passe');
+    await u.type(screen.getByLabelText('Courriel'), 'demo@exemple.test');
+    await u.type(champ, 'factice-demo');
+    expect(champ.type).toBe('password');
+
+    await u.click(screen.getByRole('button', { name: 'Afficher le mot de passe' }));
+    expect(champ.type).toBe('text');
+    expect(champ.value).toBe('factice-demo');
+    expect(appel.mock.calls.filter(([url]) => url.includes('/auth/v1/token'))).toHaveLength(0);
+
+    await u.click(screen.getByRole('button', { name: 'Masquer le mot de passe' }));
+    expect(champ.type).toBe('password');
+
+    await u.click(screen.getByRole('button', { name: 'Afficher le mot de passe' }));
+    await u.click(screen.getByRole('button', { name: 'Me connecter' }));
+    expect(champ.type).toBe('password');
+  });
+
   it('cède la place au projet choisi sur ce poste : une session déjà ouverte y tient', () => {
     window.localStorage.setItem(CLE_CONFIG, JSON.stringify(AUTRE));
     expect(configEffective(window.localStorage)?.url).toBe(AUTRE.url);
