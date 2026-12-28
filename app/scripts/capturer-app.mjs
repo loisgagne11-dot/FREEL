@@ -244,7 +244,7 @@ const VUES = [
     avantDOuvrir: 'h2:has-text("Factures")', ouvrir: ['Voir le détail de la facture 2026-003', 'Vérifier la TVA', 'Non, elle n’était pas due'],
     attendre: 'button:has-text("TVA non due")', cadre: true, hauteur: 1300 },
   { hash: '#/reglages/tva/passage', nom: 'reglages-tva-passage', attendre: 'text=Cumul HT' },
-  { hash: '#/factures/clients', nom: 'factures-clients', handoff: 'activite-clients', attendre: 'text=Facturé en' },
+  { hash: '#/factures/clients', nom: 'factures-clients', handoff: 'activite-clients', attendre: 'text=Encaissé en' },
   /* La rédaction, avec son aperçu vivant : elle s'apparie à
      `pilote-nouvelle-facture` du handoff. L'écran n'est pas une modale chez
      nous, mais c'est le même atelier : saisie à gauche, document à droite. */
@@ -294,7 +294,7 @@ const VUES = [
   })),
   /* Un mois à venir, ses quatre groupes, puis l'année suivante et « Et si ? ». Au
      téléphone, la vue « Par mois » s'ouvre d'abord. */
-  ...[['par-mois', []], ['mois-a-venir', ['button:has-text("Jour le plus bas")', 'button:has-text("Ce qui sort")']],
+  ...[['par-mois', []], ['mois-a-venir', ['button:has-text("Jour le plus bas")', 'button:has-text("Impôts et cotisations")']],
     ['mois-a-toi', ['button:has-text("Jour le plus bas")']],
     ['annee-suivante', ['button[aria-label="Année suivante"]', 'button:has-text("Et si")']]
   ].filter(([nom]) => LARGEUR < 761 || nom !== 'par-mois').map(([nom, clics]) => ({
@@ -304,7 +304,7 @@ const VUES = [
   { hash: '#/tresorerie', nom: 'tresorerie-verifier', scene: 'pilote', recharger: true, cadre: true, clics: ['button:has-text("pas encore vérifié")'], apres: '[role="dialog"]' },
   { hash: '#/tresorerie', nom: 'tresorerie-ecart-banque', scene: 'soldeEcart', recharger: true, cadre: true, clics: ['button:has-text("que ta banque")'], apres: '[role="dialog"]' },
   { hash: '#/tresorerie', nom: 'tresorerie-ecarts-provisions', scene: 'pilote', recharger: true,
-    clics: [...(LARGEUR < 761 ? ['button:has-text("Par mois")', 'button:has-text("Trésorerie nette")'] : []), 'summary:has-text("Écarts de provisions")'], apres: 'text=Écarts de provisions' },
+    clics: [...(LARGEUR < 761 ? ['button:has-text("Par mois")'] : []), '[data-etape="toi"] button', 'summary:has-text("Écarts de provisions")'], apres: 'text=Écarts de provisions' },
   { hash: '#/tresorerie/questions', nom: 'tresorerie-questions', scene: 'pilote', recharger: true, attendre: '[role="dialog"] >> text=À vérifier' },
   /* Le relevé n'avait pas de capture : un écran que rien ne photographie ne
      se compare à rien, et c'est sur lui que le lot 28 a posé « ignorée ». Il

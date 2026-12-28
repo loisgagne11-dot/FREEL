@@ -2699,6 +2699,22 @@ Planche `direction/achats-categories.html`, validée le 28/12. Relu à 390, 1 02
 | Factures, « Tu attends le paiement » | « dans 17 jours » en ambre | Conforme |
 | Tablette, 820 et 1024 px | Hors planche | La colonne « Payée » s'élargit pour tenir le statut sur une ligne |
 
+## 28/12 — Lot 141, Clients ouvre sur l'année
+
+| Écran | Planche `clients-annee.html` | Livré |
+|---|---|---|
+| Clients, bureau | Total sélectionné à gauche, année à droite | Conforme. Le choix « Client final / Client facturé » passe sous le titre : à 1440 px il ne tenait pas à côté du « i » |
+| Clients, téléphone | Une carte par sujet, paiements repliés | Conforme à 390 px ; à 360 px l'anneau passe au-dessus de sa liste |
+| Fiche d'une agence | Anneau « Ses clients finaux » | Conforme ; absent quand elle n'en a qu'un |
+| Tablette, 820 et 1024 px | Hors planche | L'année sous la liste |
+
+## 28/12 — Lot 140, les missions par année
+
+| Écran | Planche `missions-par-annee.html` | Livré |
+|---|---|---|
+| Missions, bureau et 390 px | L'année, le calcul sous les mois, la fiche datée | Conforme. « Congés à prendre » s'écrit « Congés à poser » : ceux déjà posés sont à prendre aussi, et déjà hors du planning |
+| Mission sans date de fin | Hors planche | « Pas comptés » s'ajoute au calcul quand des jours sont posés au-delà de douze mois |
+
 ## 28/12 — Lot 137, le mode démo et le premier envoi
 
 Planche `premier-envoi.html`. Écarts :
@@ -2713,3 +2729,12 @@ Planche `premier-envoi.html`. Écarts :
 ## 28/12 — Lot 142, la démo en chiffres ronds
 
 Aucun écran redessiné : contrôlé sur le Pilote, le Planning, l'Analyse, Factures, Trésorerie et Obligations avec le nouveau dossier.
+
+## 28/12 — Lot 138, le mois en cascade
+
+| Écran | Planche `tresorerie-mois-en-cascade.cjs` | Livré |
+|---|---|---|
+| Trésorerie, volet du mois | Rentrées, sorties, balance, provisions, trésorerie nette ; détail au toucher | Conforme. « À confirmer » s'ajoute avant la trésorerie nette quand une rentrée attend une réponse ; le premier mois suivi commence par « Solde de départ » |
+| Barre du mois choisi | Élargie, un montant par provision, en k€ | Conforme. Une part trop basse ne porte pas son montant : il se lit sous le graphe, à l'euro |
+| Téléphone | Une ligne par mouvement, « TTC » seul | Conforme, à 390 et 360 px |
+| Étiquette sous le graphe | « nette » | « trésorerie nette » recouvrait janvier ; la légende garde le nom entier |

@@ -1663,6 +1663,22 @@ Fonctions nouvelles, absentes de l'ancienne version : comparer un avis d'impôt,
 | Savoir si une facture a été payée en avance ou en retard | 🟢 nouveau | Factures, sous la date de paiement ; au téléphone, dans la ligne d'état |
 | Dates d'émission, d'échéance et de paiement, montants, gestes | 🟢 conservé | Mêmes rangées, même détail |
 
+## 28/12 — Lot 141, Clients ouvre sur l'année
+
+| Fonction | État | Où |
+|---|---|---|
+| L'année, tous clients réunis : encaissé, moyenne, à encaisser, délai, mois, paiements | 🟢 nouveau | Factures, onglet Clients, à l'ouverture |
+| Ce que chaque client final d'une agence a payé | 🟢 nouveau | L'année, et la fiche de l'agence |
+| Liste, fiche, relance, coordonnées, missions, factures d'un client | 🟢 conservé | Un clic sur le client ; au bureau, la fiche du premier ne s'ouvre plus seule |
+| Facturé d'un client par date d'émission | 🔁 remplacé | Encaissé par date de paiement : un seul chiffre d'affaires dans l'application (décision 80) |
+
+## 28/12 — Lot 140, les missions par année
+
+| Fonction | État | Où |
+|---|---|---|
+| Feuilleter les mois d'une mission, passés et à venir | 🟢 conservé | Missions, ‹ 2027 › : par année civile, plus par douze mois glissants |
+| Reste à produire réparti par année, congés retirés écrits | 🟢 nouveau | Fiche d'une mission |
+
 ## 28/12 — Lot 137, le mode démo et le premier envoi
 
 | Fonction | État | Où |
@@ -1677,3 +1693,14 @@ Fonctions nouvelles, absentes de l'ancienne version : comparer un avis d'impôt,
 | Fonction | État | Où |
 |---|---|---|
 | Voir l'application remplie | 🟢 gardé | Mêmes entrées ; le dossier se construit sans rien télécharger d'autre que son module |
+
+## 28/12 — Lot 138, le mois en cascade
+
+| Fonction | État | Où |
+|---|---|---|
+| Lire ce qui est rentré, sorti et mis en provisions dans un mois | 🟢 nouveau | Trésorerie, Mois par mois |
+| Ouvrir un mouvement sur ses lignes datées | 🟢 nouveau | Le même volet |
+| Payer, déclarer, aller à la roadmap depuis un mois à venir | 🟢 conservés | « Impôts et cotisations » |
+| Répondre à une ligne du relevé depuis le mois | 🟢 conservé | « À vérifier au relevé », « Répondre » |
+| Bénéfice du mois, versé, écarts de provisions, courbe du jour le plus bas | 🟢 conservés | Détail de « Trésorerie nette » |
+| Provisions part par part, en retard compris | 🟢 conservées | Sous le graphe et détail des provisions |

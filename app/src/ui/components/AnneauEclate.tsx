@@ -18,7 +18,7 @@ export const fondDeLaPart = (rang: number): string => FONDS[rang] ?? 'var(--mute
 
 const C = 110;
 const DEHORS = 84;
-const DEDANS = 50;
+const DEDANS = 58;
 const ECART = 8;
 
 function arc(de: number, a: number): string {
@@ -39,6 +39,9 @@ export function AnneauEclate({ parts, taille, libelle, unite = 'HT' }: {
   // Un avoir seul fait une part négative : elle reste dans la liste, un arc ne sait pas la dire.
   const visibles = parts.filter((p) => p.montant > 0);
   const plein = visibles.reduce((t, p) => t + p.montant, 0);
+  /* Le dessin rétrécit avec sa taille, ses mots non : à 120 px, le total tombait
+     à 10 px et l'unité à 8, sous le plancher de 12 px des graphes. */
+  const lisible = (12.1 * 220) / taille;
   let angle = -Math.PI / 2;
   return (
     <svg className={s.anneau} viewBox="0 0 220 220" width={taille} height={taille} role="img"
@@ -51,8 +54,8 @@ export function AnneauEclate({ parts, taille, libelle, unite = 'HT' }: {
           angle += (p.montant / plein) * 2 * Math.PI;
           return <path key={p.cle} d={arc(de, angle)} style={{ fill: p.fond, stroke: p.fond }} />;
         })}
-      <text className={s.total} x={C} y={C + 2} textAnchor="middle" data-montant="">{eur(total)}</text>
-      <text className={s.unite} x={C} y={C + 21} textAnchor="middle">{unite}</text>
+      <text className={s.total} x={C} y={C + 2} textAnchor="middle" style={{ fontSize: Math.max(19, lisible) }} data-montant="">{eur(total)}</text>
+      <text className={s.unite} x={C} y={C + Math.max(21, lisible + 4)} textAnchor="middle" style={{ fontSize: Math.max(16, lisible) }}>{unite}</text>
     </svg>
   );
 }
