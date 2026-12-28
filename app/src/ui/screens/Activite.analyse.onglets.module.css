@@ -90,7 +90,6 @@
 .arcCfe { stroke: var(--c-cfe); }
 .centre { font-size: 36px; font-weight: 600; letter-spacing: -0.03em; fill: var(--green); }
 .sousCentre { font-size: 13.5px; fill: var(--muted); }
-.pied { margin-top: 16px; padding-block: 4px; }
 .marque { margin: 12px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
 
 /* ── 2 et 3 · les graphes ───────────────────────────────────────────────── */
@@ -218,26 +217,78 @@
 .conges input:focus-visible { outline: 2px solid var(--green); outline-offset: 1px; }
 .conges small { font-size: 13.5px; color: var(--muted); }
 
-.reperes { display: flex; flex-direction: column; padding-block: 6px; }
+.naturelle { align-items: flex-start; }
+.pile { display: flex; flex-direction: column; gap: 14px; min-width: 0; width: 100%; }
+.reperes.reperes { padding-block: 4px; }
 .repereCarte {
-  flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; gap: 5px; width: 100%; padding: 12px 0; border: 0;
+  display: grid; grid-template-columns: minmax(42%, 1fr) auto; align-items: baseline; gap: 7px 12px; width: 100%; padding: 14px 0; border: 0;
   border-top: 1px solid var(--line); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer;
 }
 .repereCarte:first-child { border-top: 0; }
 .repereCarte:hover, .repereSuite:hover { background: var(--tint-2); }
 .repereCarte:focus-visible, .repereSuite:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 10px; }
-.repereNom { font-size: 14.5px; font-weight: 500; color: var(--muted); }
-.repereValeur { display: flex; align-items: baseline; gap: 9px; font-size: 14px; color: var(--muted); }
-.repereValeur b { font-size: 21px; font-weight: 700; letter-spacing: -0.02em; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.repereValeur .chevron { margin-left: auto; }
-.repereBarre { display: flex; gap: 2px; height: 10px; }
+.repereNom { font-size: 14.5px; font-weight: 550; }
+.repereValeur { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; gap: 0 6px; font-size: 13.5px; color: var(--muted); }
+.repereValeur b { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.repereValeur .chevron { margin-left: 2px; }
+.repereBarre, .repereNote { grid-column: 1 / -1; }
+.repereBarre { display: flex; gap: 2px; height: 9px; }
 .repereBarre i { flex: 1 1 0; min-width: 4px; border-radius: 4px; }
 .repereNote { font-size: 13.5px; color: var(--muted); }
 .repereNote .legende { margin: 0; }
 .repereSuite {
-  display: flex; justify-content: space-between; align-items: center; min-height: 44px; margin-top: -8px; padding: 0; border: 0; background: none;
+  display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 44px; margin-top: -12px; padding: 0; border: 0; background: none;
   color: var(--muted); font: inherit; font-size: 13.5px; text-align: left; cursor: pointer;
 }
+
+/* ── Retours du 28/12 (planche `analyse-retours-28-decembre.html`) ──────── */
+
+/* Les deux moyennes, et leur trait à côté de leur nom. */
+.trio dt i { flex: none; display: inline-block; width: 20px; margin-right: 7px; vertical-align: middle; border-top: 2.6px solid var(--moyenne-versee); }
+.trio dt .traitVersable { border-top: 2.6px dashed var(--text); }
+.trio, .graphe { --moyenne-versee: color-mix(in srgb, var(--green) 62%, var(--text)); }
+.moyenneFond { stroke: var(--card-a); stroke-width: 5; }
+.moyenneVersable { stroke: var(--text); stroke-width: 2.4; stroke-dasharray: 7 5; }
+.moyenneVersee { stroke: var(--moyenne-versee); stroke-width: 2.4; }
+.moyenneTexte { font-size: 14.5px; font-weight: 700; font-variant-numeric: tabular-nums; fill: var(--text); pointer-events: none; }
+.moyenneTexteVert { fill: var(--moyenne-versee); }
+
+.tuiles { display: grid; gap: 10px; list-style: none; margin: 14px 0 0; padding: 0; }
+.tuile {
+  position: relative; display: flex; flex-direction: column; gap: 2px; width: 100%; height: 100%; padding: 13px 40px 13px 16px;
+  border: 1px solid var(--line-2); border-radius: 18px; background: var(--card-a); box-shadow: var(--sh-1);
+  color: var(--muted); font: inherit; text-align: left; cursor: pointer;
+}
+.tuile:hover { border-color: var(--muted-2); }
+.tuile:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.tuile > span { font-weight: 500; }
+.tuile strong { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; color: var(--text); font-variant-numeric: tabular-nums; }
+.tuile small { font-size: 14px; }
+.tuile .chevron { position: absolute; top: 50%; right: 16px; transform: translateY(-50%); font-size: 22px; font-style: normal; color: var(--text); }
+.calme { color: var(--chip-ok); }
+.attention { color: var(--chip-warn); }
+
+.provenance { padding: 8px 0; }
+.provenance .porteNom { font-weight: 600; }
+.provenance .porteNom .attention { color: var(--chip-warn); }
+
+.teteClients { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+.teteClients .titre { flex: 1 1 auto; flex-wrap: nowrap; margin: 0; }
+.teteClients h2 { max-width: none; }
+.detailLien {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; border: 0; background: none;
+  color: var(--text); font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer;
+}
+.detailLien:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 8px; }
+.corpsClients { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 6px; }
+.corpsClients ul { width: 100%; min-width: 0; list-style: none; margin: 0; padding: 0; }
+.corpsClients li { display: grid; grid-template-columns: 11px minmax(0, 1fr) auto; gap: 0 9px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14.5px; color: var(--text); }
+.corpsClients li:first-child { border-top: 0; }
+.corpsClients li:has(> button) { display: block; padding: 0; }
+.corpsClients li > i { width: 11px; height: 11px; margin-top: 5px; border-radius: 3px; }
+.corpsClients li > span { font-weight: 550; overflow-wrap: anywhere; }
+.corpsClients li > b { font-weight: 680; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.corpsClients small { display: block; margin-top: 2px; font-size: 13.5px; font-weight: 400; color: var(--muted); }
 
 /* ── Le volet ───────────────────────────────────────────────────────────── */
 
@@ -264,15 +315,17 @@
   .chiffres dd { font-size: 19px; }
   .moities.moities > :first-child, .moities.moities > :last-child { flex: 1 1 0; }
   .trio dd { font-size: 24px; }
-  .pied .portes { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0 48px; }
-  .pied .porte { border-top: 0; }
+  .tuiles { grid-auto-flow: column; grid-auto-columns: 1fr; gap: 14px; margin-top: 16px; }
+  .tuile { padding: 16px 44px 16px 20px; }
+  .tuile strong { font-size: 24px; }
+  .pile { gap: 16px; }
+  .corpsClients { flex-direction: row; gap: 18px; }
+  .corpsClients ul { flex: 1 1 0; width: auto; }
   .teteCa .option { padding: 0 16px; font-size: 13.5px; }
   .valeurs > div { gap: 14px; }
   .valeurs dt { font-size: 14px; }
   .valeurs dd { min-width: 104px; font-size: 16px; }
   .valeurs .valeurTete dd { font-size: 27px; }
-  .repereValeur b { font-size: 25px; }
-  .repereBarre { height: 12px; }
 }
 /* Entre le téléphone et le grand écran, les onglets, la période et le rapport
    ne tiennent pas sur une rangée. */
@@ -287,4 +340,8 @@
   .periode { flex: 1 1 0; gap: 4px; }
   .periode b { white-space: normal; }
   .teteCa .valeurTete i { display: none; }
+  .valeur.surVert { font-size: 10px; }
+  .trio { gap: 4px 8px; }
+  .trio dt { font-size: 12px; }
+  .trio dt i { width: 13px; margin-right: 4px; }
 }
