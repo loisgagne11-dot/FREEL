@@ -178,7 +178,9 @@
 
 .teteFlux { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 2px 12px; margin-bottom: 8px; }
 .teteFlux > :first-child { margin: 0; }
-.teteFlux h2 { max-width: none; white-space: nowrap; }
+/* Le titre passe à la ligne s'il le faut : « TTC » ajouté, une police de secours
+   plus large le poussait 14 px hors d'un écran de 360 px (vu en CI). */
+.teteFlux h2 { max-width: none; }
 .teteCa h2 { max-width: none; white-space: nowrap; }
 /* Elle passe à la ligne : à 360 px, une police de secours un peu plus large
    poussait les montants 4 px hors de l'écran (vu en CI, jamais en local). */
