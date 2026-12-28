@@ -90,6 +90,7 @@ Légende : ✅ fait · ◐ partiel · ⬜ pas fait.
 | 75 | Factures compte à l'encaissement, comme l'Analyse | ✅ le 23/12 : « dans facture, le "payé" est different du montant de analyse » ; sur le payé par année d'émission : « comptablement, cette vue n'a absoluement aucun sens ». Deux dessins refusés (« on peut ameliorer le contraste ? »), le troisième, `factures-encaisse.html`, validé le 24/12 à 0 h 11, « ok » | Lot 124 |
 | 76 | Le solde part de toutes les lignes du relevé, et se vérifie contre la banque | ✅ planche `solde-cale-sur-le-releve.html`, montrée le 26/12 et validée le même jour (« Ok »). Ajout par rapport à la planche : une rentrée sans réponse est dans le solde, mais pas dans la trésorerie nette, parce que la TVA et les cotisations y sont peut-être dues | Lot 126 |
 | 77 | Chaque facture payée dit de combien de jours elle l'a été en avance ou en retard, en couleurs | ✅ demandé le 28/12 : « pour chaque facture c'est possible de rajouter "paye x jours en avance ou en retard, un statut sur le paiement avec des couleurs ». Planche `factures-ponctualite.html` validée le même jour : « Je valide tes planches ». Le retard est en rouge | Lot 130 |
+| 86 | Le mode démo se choisit sur l'écran de connexion, et le premier envoi se propose tout seul | ✅ demandé le 28/12 : « faudrait un choix au moment de la connexion à un compte de se connecter en mode demo » et « pour le premier geste faut un popup ou un truc pour informer ». Planche `premier-envoi.html` validée le même jour, « OK top » | Lot 137 |
 | 80 | Un seul CA, et dire s'il est encaissé ou projeté, HT ou TTC | ✅ demandé le 28/12 : « Il faut pas plusieurs calcul quand on parle du CA il faudrait n'avoir qu'une même formule et piocher l'info au même endroit », puis « Faut indiqué si c'est un CA projeté ou la valeur HT réalisé actuellement dans ce cas » et, sur le cumul de l'Analyse, « faut bien indiquer que c'est du TTC alors » | Lot 134 |
 | 81 | L'Analyse après ses retours : moyennes sur le graphe, délai avant retard, d'où vient le prévu, CA de tous les clients | ✅ demandé le 28/12 : « j'aimerais la moyenne sur la période de ce que je peux me verser et la moyenne de ce que je me suis versé aussi sur le graph avec deux lignes », « combien de jours il reste avant que la prochaine facture soit en retard », « sur quoi est basé le prévu ? », « un camembert éclaté de la répartition du CA par client et pas juste le premier ». Planche `analyse-retours-28-decembre.html` validée le même jour : « Nickel » | Lot 139 |
 | 82 | Achats : une catégorie posée automatiquement, et ce qui revient séparé de ce qui est ponctuel | ✅ demandé le 28/12, planche `achats-categories.html` validée le même jour (« Nickel »). Une catégorie devinée se lit avec sa raison, ne s'enregistre pas et n'ouvre aucun droit à TVA. La mutuelle compte dans les dépenses | Lot 136 |
@@ -469,6 +470,16 @@ La page donnait la date de paiement et la date attendue, dans deux colonnes : l'
 | **« dans 17 jours »**, sous la date attendue, prend l'ambre de « Tu attends le paiement » | ✅ captures relues |
 | **La colonne du geste, vide dans « C'est réglé »**, est rendue aux dates | ✅ captures relues à 390, 820, 1024 et 1440, en calme et en nuit |
 | `npm run verifier` vert (327 fichiers, 5 163 tests) ; six mutations, toutes tuées ; écran différé le plus lourd 38,52 / 40 Ko | ✅ |
+
+### Lot 137 — Le mode démo à la connexion, et le premier envoi (décision 86, #488)
+
+| Ligne | État |
+|---|---|
+| **« Entrer en mode démo »** a sa carte à côté de la connexion : en lien sous « Restaurer une sauvegarde », on croyait devoir créer un compte pour voir | ✅ testé |
+| **« Quitter la démo »** sur le bandeau, partout : retour à la connexion ; connecté, le compte se recharge ; si un vrai dossier était mis de côté, on arrive dans Données, où il se reprend | ✅ testé |
+| **La démonstration ne chasse plus un vrai dossier** de « Revenir à l'état d'avant » : l'essayer par-dessus ses données puis la quitter effaçait leur seule copie | ✅ testé |
+| **« Sauvegarder tes données sur ton compte ? »** s'ouvre quand le compte est vide et l'appareil non, à l'inscription puis à chaque ouverture. Jamais avec la démonstration. « C'est sauvegardé » ne s'affiche qu'après la réponse du serveur ; si un autre appareil a écrit entre-temps, rien n'est remplacé | ✅ testé, vu avec un serveur simulé ; pas joué contre le vrai Supabase |
+| Une démonstration au chiffre d'affaires rond, plus simple à lire | ⬜ à faire, montant demandé au propriétaire (le plafond micro BNC 2026 est de 83 600 €) |
 
 ### Lot 129 — Voir le mot de passe qu'on tape
 

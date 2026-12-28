@@ -2698,3 +2698,14 @@ Planche `direction/achats-categories.html`, validée le 28/12. Relu à 390, 1 02
 | Factures, « C'est réglé », téléphone | Statut dans la ligne d'état | Conforme. Une ligne trop longue se coupe avant « 33 jours en avance », jamais au milieu |
 | Factures, « Tu attends le paiement » | « dans 17 jours » en ambre | Conforme |
 | Tablette, 820 et 1024 px | Hors planche | La colonne « Payée » s'élargit pour tenir le statut sur une ligne |
+
+## 28/12 — Lot 137, le mode démo et le premier envoi
+
+Planche `premier-envoi.html`. Écarts :
+
+| Écran | Écart | Pourquoi |
+|---|---|---|
+| Accueil, ordinateur | La connexion reste à gauche, la démo à droite | L'ordre du lot 120 ; au téléphone, l'ordre est celui de la planche |
+| Bandeau de la démo, ordinateur | Le bouton est sur la ligne du texte | La planche ne montre que le téléphone |
+| Fenêtre, ordinateur | Une croix en plus des boutons | Celle de toutes les fenêtres de FREEL |
+| Un autre appareil a écrit entre-temps | Un état que la planche ne montre pas | « Rien n'a été remplacé », et l'écran du compte fait choisir |

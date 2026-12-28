@@ -2394,3 +2394,11 @@ seules remplace « n règles ».
 | Jours en avance, en retard | Factures, chaque facture payée | Date de paiement moins échéance affichée (`ecartDePaiement`) ; zéro se dit « le jour prévu » |
 | En avance, le jour prévu, en retard | Factures, tête de « C'est réglé » | Le nombre de factures de chaque cas, sur la liste affichée, filtres compris ; leur somme peut être sous le nombre de factures payées quand l'une n'a pas d'échéance |
 | Payé en (délai habituel) | Factures | Inchangé : de l'émission au paiement, pas de l'échéance au paiement |
+
+## 28/12 — Lot 137, le mode démo et le premier envoi
+
+| Nombre | Où | Règle |
+|---|---|---|
+| Missions, factures, dépenses à envoyer | Fenêtre du premier envoi | Le compte de chaque liste du dossier ; un zéro ne s'écrit pas |
+
+Aucun autre nombre ni graphe ajouté, déplacé ou retiré.

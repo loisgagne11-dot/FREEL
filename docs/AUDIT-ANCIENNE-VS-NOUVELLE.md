@@ -1662,3 +1662,12 @@ Fonctions nouvelles, absentes de l'ancienne version : comparer un avis d'impôt,
 |---|---|---|
 | Savoir si une facture a été payée en avance ou en retard | 🟢 nouveau | Factures, sous la date de paiement ; au téléphone, dans la ligne d'état |
 | Dates d'émission, d'échéance et de paiement, montants, gestes | 🟢 conservé | Mêmes rangées, même détail |
+
+## 28/12 — Lot 137, le mode démo et le premier envoi
+
+| Fonction | État | Où |
+|---|---|---|
+| Voir la démonstration | 🟢 gardé, plus visible | Accueil, « Entrer en mode démo » ; Réglages › Données |
+| Quitter la démonstration d'un geste | 🟢 nouveau | Bandeau, sur tous les écrans |
+| Commencer sans compte, restaurer une sauvegarde | 🟢 gardé | Accueil, deux liens |
+| Envoyer ses données sur un compte vide | 🟢 gardé, proposé tout seul | Fenêtre à l'ouverture et sur Réglages › Compte ; « Synchroniser maintenant » reste |

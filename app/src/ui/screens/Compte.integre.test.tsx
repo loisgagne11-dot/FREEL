@@ -151,7 +151,7 @@ describe('l’accueil, sur un navigateur neuf', () => {
     serveur();
     render(<FournisseurToasts><Accueil /></FournisseurToasts>);
     expect(await screen.findByRole('heading', { name: 'Retrouve ton dossier' })).toBeTruthy();
-    for (const nom of ['Commencer sans compte', 'Restaurer une sauvegarde', 'Voir la démonstration']) {
+    for (const nom of ['Commencer sans compte', 'Restaurer une sauvegarde', 'Entrer en mode démo']) {
       expect(screen.getByRole('button', { name: nom })).toBeTruthy();
     }
     await seConnecter();

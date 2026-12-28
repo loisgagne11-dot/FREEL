@@ -77,7 +77,7 @@ describe('l’accueil', () => {
     const jeu = readFileSync('public/jeu-de-demonstration.json', 'utf8');
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => JSON.parse(jeu) }));
     rendre();
-    await userEvent.setup().click(screen.getByRole('button', { name: 'Voir la démonstration' }));
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Entrer en mode démo' }));
 
     await vi.waitFor(() => expect(estLeJeuDeDemonstration(useFaits.getState().faits.entreprise)).toBe(true));
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -90,7 +90,7 @@ describe('l’accueil', () => {
   it('dit pourquoi la démonstration ne vient pas, sans rien écrire', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('hors ligne')));
     rendre();
-    await userEvent.setup().click(screen.getByRole('button', { name: 'Voir la démonstration' }));
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Entrer en mode démo' }));
     expect((await screen.findByRole('alert')).textContent).toMatch(/n’a pas pu être chargé/);
     expect(dossierVide(useFaits.getState().faits)).toBe(true);
   });
@@ -132,8 +132,8 @@ describe('le bandeau de la démonstration', () => {
       }
     });
     render(<BandeauDemonstration />);
-    expect(screen.getByRole('note').textContent).toMatch(/Démonstration.*fictives/);
-    expect(screen.getByRole('link', { name: 'Commencer avec mes données' }).getAttribute('href')).toBe('#/reglages/donnees');
+    expect(screen.getByRole('note').textContent).toMatch(/Démo\..*fictifs/);
+    expect(screen.getByRole('button', { name: 'Quitter la démo' })).toBeTruthy();
   });
 
   it('se tait sur un vrai dossier', () => {
@@ -141,4 +141,20 @@ describe('le bandeau de la démonstration', () => {
     render(<BandeauDemonstration />);
     expect(screen.queryByRole('note')).toBeNull();
   });
+
+  it('« Quitter la démo » la retire et ramène à l’accueil', async () => {
+    useFaits.setState({ faits: { ...faitsVides(), entreprise: { ...faitsVides().entreprise, nom: 'Atelier de démonstration', siret: '000 000 000 00000' } } });
+    render(<FournisseurToasts><BandeauDemonstration /><Accueil /></FournisseurToasts>);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Quitter la démo' }));
+    expect(await screen.findByRole('dialog', { name: /Bienvenue dans Freel/ })).toBeTruthy();
+    expect(dossierVide(useFaits.getState().faits)).toBe(true);
+    expect(screen.queryByRole('note')).toBeNull();
+  });
+});
+
+it.each(['#/reglages/compte', '#/reglages/donnees'])('l’accueil ne recouvre pas %s', (hash) => {
+  window.location.hash = hash;
+  rendre();
+  expect(screen.queryByRole('dialog')).toBeNull();
 });

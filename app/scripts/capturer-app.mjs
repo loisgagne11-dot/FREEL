@@ -442,6 +442,9 @@ const VUES = [
     remplir: [['Courriel', 'zoe@exemple.test'], ['Mot de passe', 'factice-demo']],
     clics: ['[role="tab"]:has-text("Créer mon compte")', 'form button:has-text("Créer mon compte")'],
     apres: 'text=Cette adresse n’est pas invitée.' },
+  /* Le premier envoi (lot 137) : la planche `premier-envoi.html`. */
+  { hash: '#/pilote', nom: 'premier-envoi', compte: { relie: true, connecte: true, aJour: true, projet: 'compte-vide' }, cadre: true,
+    attendre: '[role="dialog"] button:has-text("Sauvegarder maintenant")' },
   /* La synchronisation automatique (lot 42) : la pastille du haut dans ses
      états, et « À choisir ». Rien n'est simulé dans la page : c'est le VRAI
      moteur, face au faux projet, qui produit chaque état — l'appareil a déjà
@@ -832,6 +835,10 @@ async function repondreCommeLeProjet(route, page) {
   }
   // Lot 42 : le réseau coupé, pour les faits seulement — « Hors ligne ».
   if (url.includes('/rest/v1/freel_faits?') && projetCourant === 'coupe') return route.abort('internetdisconnected');
+  // Lot 137 : un compte neuf, où rien n'a encore été écrit.
+  if (url.includes('/rest/v1/freel_faits?') && projetCourant === 'compte-vide') {
+    return route.fulfill({ status: 200, headers: entetes, body: '[]' });
+  }
   // Lot 42 : un envoi qui n'arrive pas avant la photo — « Envoi… ».
   if (url.includes('/rest/v1/freel_faits?') && requete.method() === 'PATCH' && projetCourant === 'envoi-lent') return undefined;
   if (url.includes('/auth/v1/settings')) {
