@@ -398,6 +398,14 @@ composant quand on y répond : un test la reprend par son libellé.
 | **Aucune fonction perdue** : chaque nombre de l'ancienne page et de la version banque comparé avant de coder (`AUDIT-ANCIENNE-VS-NOUVELLE.md`) | ✅ |
 | **Le projet et le foyer s'enregistrent** (`projetImmobilier`, schéma 44), demandé le 22/12 : « synthese : enregistrer ». Seul ce qui a été changé est écrit : un taux de départ jamais touché suit le barème | ✅ testé, rouverture et fichier fabriqué compris |
 
+### Lot 129 — Voir le mot de passe qu'on tape
+
+Demandé par le propriétaire le 28/12 : « le petit bouton pour voir le mot de passe qu'on a écrit ».
+
+| Ligne | État |
+|---|---|
+| **Un œil dans chaque champ de mot de passe** : connexion, création du compte, nouveau mot de passe et sa confirmation, suppression du compte. Il se re-masque dès qu'on valide | ✅ testé, muté, captures 1440 et 390 |
+
 ### Lot 126 — Le solde calé sur le relevé (décision 76, schéma 53)
 
 Le solde additionnait ce qui était noté et les seules lignes classées : il bougeait à chaque réponse, alors que l'argent, lui, était déjà parti ou arrivé. Une dépense notée payée et jamais passée en banque le baissait pour toujours.
