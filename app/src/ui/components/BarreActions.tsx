@@ -4,7 +4,7 @@ import { Nouveau } from './Nouveau';
 
 /**
  * La barre du haut, telle que la maquette `navigation.html` la dessine :
- * chercher, l'état de la synchronisation, masquer les montants, créer — et
+ * chercher, l'état de la synchronisation, masquer les montants, le thème, créer — et
  * rien d'autre (lot 51, décision 2).
  *
  * ─────────────────────────────────────────────────────────────────────────
@@ -19,7 +19,8 @@ import { Nouveau } from './Nouveau';
  *   sauvegarde et l'archive dans Config › Données.
  * · La pastille « À TRAITER » : ce qui attend se lit aux compteurs du rail et
  *   dans les décisions du Pilote, qui en sont la même source.
- * · Le THÈME : dans Config › Affichage. On le choisit une fois.
+ *
+ * Le THÈME en était parti aussi ; il est revenu (décision 84, `BoutonTheme`).
  *
  * ─────────────────────────────────────────────────────────────────────────
  * POURQUOI ILS NE SONT PAS DANS L'ENTRÉE

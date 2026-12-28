@@ -2342,7 +2342,7 @@ Graphe ajouté : deux cumuls en **escalier**. Une ligne en biais aurait fait cro
 | Écarts de provisions, par charge | Trésorerie, Mois par mois | Provision d'avant, plus ce que le mois fait naître, moins ce qui est payé, moins la provision de fin de mois ; la somme redonne l'écart |
 | Écart avec la banque (ancien) | — | Retiré : il disait les lignes sans réponse, que le solde compte |
 
-## 28/12 — Lot 135, l'Analyse après les retours
+## 28/12 — Lot 139, l'Analyse après les retours
 
 | Nombre | Où | Ce qu'il compte |
 |---|---|---|
@@ -2368,6 +2368,12 @@ Aucun nombre ne change ; la commune retenue (`trouverCommuneCfe`) se lit sur sa 
 ## 28/12 — Lot 129, voir le mot de passe
 
 Aucun nombre ni graphe ajouté, déplacé ou retiré.
+
+## 28/12 — Lot 135, le thème dans la barre du haut
+
+Aucun montant nouveau. Le nombre de dépenses qui reviennent (celles en cours) se
+lit sur sa propre ligne de Réglages › Trésorerie ; le nombre de lignes classées
+seules remplace « n règles ».
 
 ## 28/12 — Lot 130, payée en avance ou en retard
 

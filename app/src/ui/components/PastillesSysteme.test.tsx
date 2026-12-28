@@ -1,11 +1,13 @@
 /** @vitest-environment jsdom */
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { CLE_SESSION } from '../../infra/session';
 import { ecrireBase } from '../../infra/synchro.appareil';
 import { publierEtatSynchro } from '../../infra/synchro.etat';
+import { Affichage } from '../screens/Config.affichage';
+import { CLE_STOCKAGE_THEME } from '../theme';
 import { PastillesSysteme } from './PastillesSysteme';
 
 afterEach(cleanup);
@@ -16,16 +18,40 @@ beforeEach(() => {
 });
 
 /**
- * LE THÈME A QUITTÉ LA BARRE DU HAUT (lot 51, décision 4).
- *
- * On le choisit une fois : il vit dans Config › Affichage, où ses tests ont
- * suivi. Un menu « Palette » resté ici ferait deux portes pour un réglage, et
- * occuperait la place de ce qu'on touche tous les jours.
+ * Le thème est revenu dans la barre du haut (décision 84) : le propriétaire en
+ * change selon la lumière, et traversait les Réglages à chaque fois.
  */
-it('ne porte plus le choix du thème', () => {
-  render(<PastillesSysteme />);
-  expect(screen.queryByRole('combobox')).toBeNull();
-  expect(screen.queryByText('Palette')).toBeNull();
+describe('le bouton de thème', () => {
+  afterEach(() => document.documentElement.removeAttribute('data-theme'));
+
+  it('change le thème, le retient, et reste ouvert pour comparer', async () => {
+    render(<PastillesSysteme />);
+    await userEvent.click(screen.getByRole('button', { name: 'Changer de thème' }));
+    await userEvent.click(screen.getByRole('button', { name: /^Nuit/ }));
+    expect(document.documentElement.getAttribute('data-theme')).toBe('nuit');
+    expect(localStorage.getItem(CLE_STOCKAGE_THEME)).toBe('nuit');
+    expect(screen.getByRole('button', { name: /^Nuit/ }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: /^Calme/ }).getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('se ferme par Échap, qui rend le focus, et par un clic ailleurs', async () => {
+    render(<><PastillesSysteme /><p>la page</p></>);
+    const bouton = screen.getByRole('button', { name: 'Changer de thème' });
+    await userEvent.click(bouton);
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByRole('group', { name: 'Thème' })).toBeNull();
+    expect(document.activeElement).toBe(bouton);
+    await userEvent.click(bouton);
+    await userEvent.click(screen.getByText('la page'));
+    expect(screen.queryByRole('group', { name: 'Thème' })).toBeNull();
+  });
+
+  it('s’accorde avec Réglages › Affichage, ouvert en même temps', async () => {
+    render(<><PastillesSysteme /><main><Affichage /></main></>);
+    await userEvent.click(screen.getByRole('button', { name: 'Changer de thème' }));
+    await userEvent.click(within(screen.getAllByRole('group', { name: 'Thème' })[0]!).getByRole('button', { name: /^Sombre/ }));
+    expect(within(screen.getByRole('main')).getByRole('button', { name: /^Sombre/ }).getAttribute('aria-pressed')).toBe('true');
+  });
 });
 
 /**
