@@ -55,7 +55,7 @@ export function AnneauEclate({ parts, taille, libelle, unite = 'HT' }: {
           return <path key={p.cle} d={arc(de, angle)} style={{ fill: p.fond, stroke: p.fond }} />;
         })}
       <text className={s.total} x={C} y={C + 2} textAnchor="middle" style={{ fontSize: Math.max(19, lisible) }} data-montant="">{eur(total)}</text>
-      <text className={s.unite} x={C} y={C + Math.max(21, lisible + 4)} textAnchor="middle" style={{ fontSize: Math.max(14, lisible) }}>{unite}</text>
+      <text className={s.unite} x={C} y={C + Math.max(21, lisible + 4)} textAnchor="middle" style={{ fontSize: Math.max(16, lisible) }}>{unite}</text>
     </svg>
   );
 }

@@ -10,7 +10,7 @@ import { useConfidentialite } from '../useConfidentialite';
 import { useLargeur } from '../useLargeur';
 import { MOIS_COURTS, MOIS_LETTRES, rangDuMois } from './Activite.missions.titre';
 import { deMoisAMois, moisSeul, signe } from './Activite.analyse.lecture';
-import { ChoixDuCumul, Phrase, Titre, enK } from './Activite.analyse.pieces';
+import { ChoixDuCumul, type Ouvrir, Phrase, Titre, enK } from './Activite.analyse.pieces';
 import { enMilliers, graduations, useMoisLu } from './Tresorerie.survol';
 import st from './Activite.analyse.module.css';
 import o from './Activite.analyse.onglets.module.css';
@@ -36,16 +36,18 @@ import o from './Activite.analyse.onglets.module.css';
  * proche, les flèches passent au suivant (`useMoisLu`). Ses nombres existent
  * en texte dessous — et en tableau, à la demande.
  */
-export function CarteMois({ telephone, periode }: { readonly telephone: boolean; readonly periode: Periode }) {
+export function CarteMois({ telephone, periode, onOuvrir }: { readonly telephone: boolean; readonly periode: Periode; readonly onOuvrir: Ouvrir }) {
   const faits = useFaits((e) => e.faits);
   const parAn = periode.pas === 'creation';
   /* Les mois de la période, mois à venir compris ; depuis la création, une
      barre par exercice — vingt-quatre mois ne se liraient plus. */
-  const { r, x } = useMemo(() => {
+  const { r, x: lu } = useMemo(() => {
     const maintenant = new Date();
     const brut = realiseEtEncaisse(faits, maintenant, moisDessines(faits, periode) ?? null);
     return { r: parAn ? parExercice(brut) : brut, x: prevuEtEncaisse(faits, brut, maintenant) };
   }, [faits, periode, parAn]);
+  // Un prévu à zéro n'a ni courbe ni écart : seulement une mission sans ses jours, à dire.
+  const x = lu !== null && lu.prevu > 0 ? lu : null;
   const [voirPrevu, setVoirPrevu] = useState(true);
   const [realise, setRealise] = useState(false);
   const [cumule, setCumule] = useState(true);
@@ -68,7 +70,7 @@ export function CarteMois({ telephone, periode }: { readonly telephone: boolean;
             info={<>
               <Phrase><b>Encaissé</b>&nbsp;: ce qui est arrivé sur ton compte dans le mois, hors taxes. C’est lui qui compte pour le micro-BNC.</Phrase>
               <Phrase><b>Projection</b>&nbsp;: l’encaissé, plus tes factures à recevoir et ton planning signé.</Phrase>
-              <Phrase><b>Prévu</b>&nbsp;: le rythme de tes missions, moins tes congés de l’année répartis sur douze mois, payé au délai de chaque client. ▼ marque un mois nettement en dessous.</Phrase>
+              <Phrase><b>Prévu</b>&nbsp;: les jours de tes missions, moins tes congés de l’année répartis sur douze mois, payé au délai de chaque client. ▼ marque un mois nettement en dessous.</Phrase>
               <Phrase><b>Réalisé</b>&nbsp;: ce que tu as produit dans le mois, d’après ton planning.</Phrase>
             </>}
           >{telephone ? 'CA HT, en k€' : 'Chiffre d’affaires HT, en k€'}</Titre>
@@ -88,8 +90,27 @@ export function CarteMois({ telephone, periode }: { readonly telephone: boolean;
         <button type="button" className={o.serie} aria-expanded={tableau} onClick={() => setTableau((v) => !v)}>Tableau</button>
       </div>
       {tableau && <Tableau r={r} parAn={parAn} prevus={prevu} />}
+      {lu !== null && (voirPrevu || x === null) && <DOuVientLePrevu x={lu} onOuvrir={() => onOuvrir('composition')} />}
       {voirPrevu && x !== null && <Ecart x={x} fini={close} dernier={r.mois[r.mois.length - 1]?.mois ?? r.moisCourant} courant={r.moisCourant} parAn={parAn} />}
     </section>
+  );
+}
+
+/** Ce que le prévu compte, et ce qui n'y est pas ; mission par mission au clic. */
+function DOuVientLePrevu({ x, onOuvrir }: { readonly x: PrevuEtEncaisse; readonly onOuvrir: () => void }) {
+  const { missions, conges, sansPlanning } = x.composition;
+  const manque = sansPlanning.length;
+  const total = missions.reduce((t, m) => t + m.jours, 0);
+  return (
+    <button type="button" className={`${o.porte} ${o.provenance}`} aria-haspopup="dialog" onClick={onOuvrir}>
+      <span className={o.porteNom}>D’où vient le prévu
+        <small>{missions.length === 0 ? 'aucun jour au planning sur cette période'
+          : `${missions.length} mission${missions.length > 1 ? 's' : ''}, ${jours(total)}${conges.montant > 0 ? ', moins tes congés' : ''}`}</small>
+        {manque > 0 && <small className={o.attention}>◇ {manque > 1 ? `${manque} clients sans planning` : `${sansPlanning[0]?.clientNom ?? ''} : des mois sans planning`}</small>}
+      </span>{' '}
+      <span className={o.porteValeur}><Montant>{eur(x.prevu)}</Montant></span>
+      <span className={o.chevron} aria-hidden="true">›</span>
+    </button>
   );
 }
 

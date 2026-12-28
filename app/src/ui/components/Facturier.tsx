@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useFaits } from '../../state/store';
+import { facturesSuivies } from '../../state/selecteurs.suivi';
 import { annulerRecette, attacherJustificatifRecette, consignerRelance, definirLienRecette, supprimerBrouillon } from '../../state/ecritures.recettes';
 import { type FactureDeLEcran, etatDesFactures } from '../../state/selecteurs.factures';
 import type { FactureSuivie } from '../../domain/calculs/facturier';
@@ -108,7 +109,7 @@ const navigateurParDefaut = navigateurReel();
 export function Facturier(
   {
     onNouvelle, onRevoir, onReprendre, stockage = stockageParDefaut, annee, mois, onMois,
-    navigateurPieces = navigateurParDefaut, tvaAOuvrir = null, clientAOuvrir = null,
+    navigateurPieces = navigateurParDefaut, tvaAOuvrir = null, clientAOuvrir = null, relanceAOuvrir = null,
     granularite: granularitePartagee, onGranularite
   }: {
     /** Le client dont montrer les factures à l'arrivée, par son nom : depuis sa fiche. */
@@ -121,6 +122,8 @@ export function Facturier(
     readonly onGranularite?: (g: Granularite) => void;
     /** La facture dont ouvrir le panneau « TVA à ta charge » à l'arrivée (lot 69 bis). */
     readonly tvaAOuvrir?: string | null;
+    /** La facture dont ouvrir la relance à l'arrivée : depuis « À encaisser », à l'Analyse. */
+    readonly relanceAOuvrir?: string | null;
     readonly onNouvelle: () => void;
     /**
      * Rouvre un brouillon enregistré dans la rédaction, par son identifiant
@@ -187,6 +190,11 @@ export function Facturier(
   useEffect(() => {
     if (tvaAOuvrir !== null) setATaxer(recetteATaxer(useFaits.getState().faits, tvaAOuvrir));
   }, [tvaAOuvrir]);
+  // Une facture réglée entre-temps ne se relance pas : le lien n'ouvre alors que la liste.
+  useEffect(() => {
+    if (relanceAOuvrir === null) return;
+    setARelancer(facturesSuivies(useFaits.getState().faits).find((f) => f.recette.id === relanceAOuvrir && f.statut === 'en_retard') ?? null);
+  }, [relanceAOuvrir]);
   // Depuis la fiche d'un client : toutes ses factures, et pas celles de l'année.
   useEffect(() => {
     if (clientAOuvrir === null) return;

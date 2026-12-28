@@ -48,7 +48,7 @@ async function carteDuVolet(ligne: RegExp, titre: string): Promise<HTMLElement> 
   const v = await screen.findByRole('dialog', undefined, { timeout: 3000 });
   return (await within(v).findByRole('heading', { name: titre, level: 2 }, { timeout: 3000 })).closest('section') as HTMLElement;
 }
-const CLIENTS = /^Ton premier client/u;
+const CLIENTS = /^Détail des clients/u;
 
 beforeEach(() => {
   figerHorloge(); semer();
