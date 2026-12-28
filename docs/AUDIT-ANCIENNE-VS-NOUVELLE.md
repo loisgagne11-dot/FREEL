@@ -1632,3 +1632,10 @@ Fonctions nouvelles, absentes de l'ancienne version : comparer un avis d'impôt,
 | Filtrer par compte, par période | 🟢 conservé | Inchangé |
 | État de la pièce sur chaque ligne | 🟢 déplacé | « À ranger » : dit par le groupe et le bouton « Joindre la pièce ». « Par catégorie » : colonne « Pièce » |
 | Compte, TVA, ligne du relevé, gestes d'un achat | 🟢 conservé | « À ranger », et sous la ligne dans « Par catégorie » |
+
+## 28/12 — Lot 130, payée en avance ou en retard
+
+| Fonction | État | Où |
+|---|---|---|
+| Savoir si une facture a été payée en avance ou en retard | 🟢 nouveau | Factures, sous la date de paiement ; au téléphone, dans la ligne d'état |
+| Dates d'émission, d'échéance et de paiement, montants, gestes | 🟢 conservé | Mêmes rangées, même détail |

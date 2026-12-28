@@ -2361,3 +2361,11 @@ Aucun nombre ni graphe ajouté, déplacé ou retiré.
 | Moyenne | Trait pointillé | Sur les mois commencés, depuis le premier achat noté : ni les mois à venir, ni ceux d'avant FREEL |
 | Par catégorie | Barres, du plus gros au plus petit | Le TTC de la période et sa part. La somme redonne « Dépensé » (test). Remplace la barre par poste, qui fondait les petites en « autres » |
 | Par an, changement de prix | « Ce qui revient » | Montant fois le rythme ; écart avec le montant d'avant, sur un an. Payée une seule fois : « rien à comparer » |
+
+## 28/12 — Lot 130, payée en avance ou en retard
+
+| Nombre | Où | Ce qu'il compte |
+|---|---|---|
+| Jours en avance, en retard | Factures, chaque facture payée | Date de paiement moins échéance affichée (`ecartDePaiement`) ; zéro se dit « le jour prévu » |
+| En avance, le jour prévu, en retard | Factures, tête de « C'est réglé » | Le nombre de factures de chaque cas, sur la liste affichée, filtres compris ; leur somme peut être sous le nombre de factures payées quand l'une n'a pas d'échéance |
+| Payé en (délai habituel) | Factures | Inchangé : de l'émission au paiement, pas de l'échéance au paiement |

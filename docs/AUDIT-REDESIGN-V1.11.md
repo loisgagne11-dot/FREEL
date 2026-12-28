@@ -2663,3 +2663,12 @@ Planche `direction/achats-categories.html`, validée le 28/12. Relu à 390, 1 02
 | « Par catégorie » | La raison du classement, la pièce, le choix sur la ligne | « Billet de transport » au lieu de « Transport » |
 | « Ce qui revient » | Rythme, prochaine date, prix, coût par an | Une dépense suivie s'ouvre pour être modifiée ; les autres se disent « repérée dans tes achats » |
 | Couleurs | `--achat-revient`, `--achat-ponctuel`, choisies par thème et contrôlées pour les daltonismes | Relevé de Trésorerie : ses couleurs de rubriques n'ont pas changé |
+
+## 28/12 — Lot 130, payée en avance ou en retard
+
+| Écran | Planche `factures-ponctualite.html` | Livré |
+|---|---|---|
+| Factures, « C'est réglé », bureau | Statut coloré sous la date de paiement, compte en tête | Conforme |
+| Factures, « C'est réglé », téléphone | Statut dans la ligne d'état | Conforme. Une ligne trop longue se coupe avant « 33 jours en avance », jamais au milieu |
+| Factures, « Tu attends le paiement » | « dans 17 jours » en ambre | Conforme |
+| Tablette, 820 et 1024 px | Hors planche | La colonne « Payée » s'élargit pour tenir le statut sur une ligne |
