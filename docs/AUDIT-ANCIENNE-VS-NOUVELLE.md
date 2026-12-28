@@ -1628,3 +1628,10 @@ Fonctions nouvelles, absentes de l'ancienne version : comparer un avis d'impôt,
 |---|---|---|
 | Savoir si une facture a été payée en avance ou en retard | 🟢 nouveau | Factures, sous la date de paiement ; au téléphone, dans la ligne d'état |
 | Dates d'émission, d'échéance et de paiement, montants, gestes | 🟢 conservé | Mêmes rangées, même détail |
+
+## 28/12 — Lot 135, les missions par année
+
+| Fonction | État | Où |
+|---|---|---|
+| Feuilleter les mois d'une mission, passés et à venir | 🟢 conservé | Missions, ‹ 2027 › : par année civile, plus par douze mois glissants |
+| Reste à produire réparti par année, congés retirés écrits | 🟢 nouveau | Fiche d'une mission |

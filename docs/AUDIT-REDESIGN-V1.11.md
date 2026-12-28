@@ -2660,3 +2660,10 @@ Un œil de 44 px dans le champ, à droite, repris de celui qui masque les montan
 | Factures, « C'est réglé », téléphone | Statut dans la ligne d'état | Conforme. Une ligne trop longue se coupe avant « 33 jours en avance », jamais au milieu |
 | Factures, « Tu attends le paiement » | « dans 17 jours » en ambre | Conforme |
 | Tablette, 820 et 1024 px | Hors planche | La colonne « Payée » s'élargit pour tenir le statut sur une ligne |
+
+## 28/12 — Lot 135, les missions par année
+
+| Écran | Planche `missions-par-annee.html` | Livré |
+|---|---|---|
+| Missions, bureau et 390 px | L'année, le calcul sous les mois, la fiche datée | Conforme. « Congés à prendre » s'écrit « Congés à poser » : ceux déjà posés sont à prendre aussi, et déjà hors du planning |
+| Mission sans date de fin | Hors planche | « Pas comptés » s'ajoute au calcul quand des jours sont posés au-delà de douze mois |
