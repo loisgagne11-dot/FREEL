@@ -28,9 +28,10 @@ beforeEach(() => {
 });
 
 describe('la catégorie d’une dépense', () => {
-  it('se lit sous le fournisseur, devant le libellé', () => {
+  it('se lit et se change sur la ligne, le libellé sous le fournisseur', () => {
     rendre();
-    expect(screen.getByText('Logiciels, Abonnement')).toBeTruthy();
+    expect((screen.getByRole('combobox', { name: 'Catégorie, Fournisseur Démo' }) as HTMLSelectElement).value).toBe('Logiciels');
+    expect(screen.getByText('Abonnement', { selector: 'small' })).toBeTruthy();
   });
 
   // « Autre » dirait « j'ai regardé » : une dépense jamais classée reste « non classée ».
@@ -52,6 +53,7 @@ describe('la catégorie d’une dépense', () => {
     useFaits.setState({ faits: { ...base, entreprise: { ...base.entreprise, tvaDepuis: mois('2026-01') }, depenses: [depense({ categorie: null })] } });
     rendre();
     expect(screen.queryByText(/Autre/)).toBeNull();
+    expect(screen.getByRole('combobox', { name: 'Catégorie, Fournisseur Démo' }).textContent).toMatch(/^À classer/);
     expect(screen.getByText('Abonnement')).toBeTruthy();
   });
 
@@ -89,7 +91,6 @@ describe('la ligne grise du registre', () => {
     useFaits.setState({ faits: { ...base, entreprise: { ...base.entreprise, tvaDepuis: mois('2026-01') },
       depenses: [depense({ libelle: 'Coworking', categorie: 'Coworking' })] } });
     rendre();
-    expect(screen.queryByText('Coworking, Coworking')).toBeNull();
-    expect(screen.getByText('Coworking', { selector: 'small' })).toBeTruthy();
+    expect(screen.queryByText('Coworking', { selector: 'small' })).toBeNull();
   });
 });

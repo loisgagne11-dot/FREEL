@@ -1,10 +1,20 @@
+import { Suspense, lazy, useState } from 'react';
+import { CLE_SESSION } from '../../infra/session';
 import { Recherche } from './Recherche';
 import { PastillesSysteme } from './PastillesSysteme';
 import { Nouveau } from './Nouveau';
 
+/** Différé : il porte le client du compte, et ne sert qu'à qui est connecté. */
+const PremierEnvoiAOuverture = lazy(() => import('./PremierEnvoi.ouverture').then((m) => ({ default: m.PremierEnvoiAOuverture })));
+
+/** Lu une fois : se connecter en cours de route passe par l'écran du compte, qui pose la question. */
+const connecteALOuverture = (): boolean => {
+  try { return window.localStorage.getItem(CLE_SESSION) !== null; } catch { return false; }
+};
+
 /**
  * La barre du haut, telle que la maquette `navigation.html` la dessine :
- * chercher, l'état de la synchronisation, masquer les montants, créer — et
+ * chercher, l'état de la synchronisation, masquer les montants, le thème, créer — et
  * rien d'autre (lot 51, décision 2).
  *
  * ─────────────────────────────────────────────────────────────────────────
@@ -19,7 +29,8 @@ import { Nouveau } from './Nouveau';
  *   sauvegarde et l'archive dans Config › Données.
  * · La pastille « À TRAITER » : ce qui attend se lit aux compteurs du rail et
  *   dans les décisions du Pilote, qui en sont la même source.
- * · Le THÈME : dans Config › Affichage. On le choisit une fois.
+ *
+ * Le THÈME en était parti aussi ; il est revenu (décision 84, `BoutonTheme`).
  *
  * ─────────────────────────────────────────────────────────────────────────
  * POURQUOI ILS NE SONT PAS DANS L'ENTRÉE
@@ -34,11 +45,13 @@ import { Nouveau } from './Nouveau';
  * arrivée — personne ne le tape avant d'avoir vu l'écran.
  */
 export function BarreActions() {
+  const [connecte] = useState(connecteALOuverture);
   return (
     <>
       <Recherche />
       <PastillesSysteme />
       <Nouveau />
+      {connecte && <Suspense fallback={null}><PremierEnvoiAOuverture /></Suspense>}
     </>
   );
 }

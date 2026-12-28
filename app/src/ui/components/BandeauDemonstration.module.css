@@ -1,23 +1,33 @@
-/* Le bandeau de la démonstration : discret, mais sur tous les écrans. */
+/* Le bandeau de la démonstration : visible sur tous les écrans, avec sa sortie. */
 .bandeau {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 12px;
+  justify-content: space-between;
+  gap: 8px 14px;
   margin: 0 0 14px;
-  padding: 8px 14px;
-  border: 1px dashed var(--line-2);
-  border-radius: var(--r-sm);
-  font-size: 12.5px;
-  color: var(--muted);
+  padding: 8px 10px 8px 16px;
+  border-radius: 16px;
+  background: var(--amber-soft);
+  color: var(--chip-warn);
+  font-size: 13.5px;
 }
 
-.bandeauLien {
-  min-height: 32px;
-  display: inline-flex;
-  align-items: center;
+.quitter {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: var(--card-a);
   color: var(--text);
+  font: inherit;
   font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.quitter:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+@media (max-width: 760px) {
+  .bandeau { padding: 12px; }
+  .quitter { flex: 1 1 100%; }
 }

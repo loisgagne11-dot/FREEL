@@ -1,4 +1,4 @@
-import type { CategorieDepense } from '../domain/calculs/depenses.categories';
+import { type CategorieDepense, nomDeCategorie } from '../domain/calculs/depenses.categories';
 import { fournisseurDepuisLibelle } from '../state/selecteurs.achats.suivi';
 import type { RubriqueDuMois } from '../state/selecteurs.releveDuMois';
 
@@ -22,6 +22,6 @@ export const EN_UN_CLIC: readonly CategorieDepense[] = ['Repas', 'Matériel', 'L
 /** Ce que la réponse a fait, et ce que FREEL en retient. */
 export function noteeEn(libelle: string, categorie: CategorieDepense | null): string {
   const chez = fournisseurDepuisLibelle(libelle);
-  return `${categorie === null ? 'Notée dans tes achats' : `Notée en « ${categorie} »`}.`
+  return `${categorie === null ? 'Notée dans tes achats' : `Notée en « ${nomDeCategorie(categorie)} »`}.`
     + `${categorie === null || chez === '' ? '' : ` Le prochain achat chez ${chez} s’y rangera seul.`} Sa facture s’ajoute quand tu l’as.`;
 }

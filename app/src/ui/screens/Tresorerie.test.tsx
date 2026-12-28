@@ -133,7 +133,7 @@ describe('le compte, à l’instant', () => {
     const n = questionsDuReleve(useFaits.getState().faits).length;
     expect(n).toBeGreaterThan(0);
     expect(texte(compte)).toMatch(new RegExp(`À vérifier ?${n}`, 'u'));
-    await userEvent.click(within(compte).getByRole('button', { name: /Assurance RC Pro/u }));
+    await userEvent.click(within(compte).getByRole('button', { name: /^RC Pro/u }));
     // Une seule ligne d'assurance au relevé : rien ne dit son rythme, on le demande.
     const d = await screen.findByRole('dialog', { name: 'Une dépense qui revient' }, LONG);
     await userEvent.click(within(d).getByRole('radio', { name: 'Mois' }));

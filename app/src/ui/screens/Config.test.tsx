@@ -1392,7 +1392,7 @@ describe('navigation entre les sections', () => {
     ['foyer', ['situation', 'parts', 'autres-revenus', 'retenu', 'per', 'pensions', 'reductions', 'credits']],
     ['per', ['reste-2024', 'reste-2025', 'reste-2026', 'de-l-annee', 'verse']],
     ['objectifs', ['ca', 'besoin', 'repos', 'feries']],
-    ['tresorerie', ['securite', 'solde', 'regles']]
+    ['tresorerie', ['securite', 'solde', 'recurrentes', 'regles']]
   ])('%s porte toutes ses lignes', async (section, lignes) => {
     // Hors franchise : c'est là que la TVA a tout à régler.
     useFaits.setState({ faits: { ...faitsVides(), entreprise: { ...faitsVides().entreprise, tvaDepuis: mois('2026-01') } } });

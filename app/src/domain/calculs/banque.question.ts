@@ -1,7 +1,7 @@
 import type { MouvementBancaire } from './banque';
 import { cleDeLibelle } from './banque.regles';
 import { ecrituresDeLaLigne, type Regroupement } from './banque.regroupements';
-import type { CategorieDepense } from './depenses.categories';
+import { type CategorieDepense, REPAS as CATEGORIE_REPAS } from './depenses.categories';
 
 /**
  * Ce que FREEL demande d'une ligne qu'il ne sait pas classer (planche
@@ -16,28 +16,58 @@ export interface Demande {
   readonly raison: string | null;
 }
 
-const REPAS = /\b(?:restaurant|resto|bistrots?|bistro|brasserie|pizzeria|pizza|sushi|traiteur|boulangerie|cafe|creperie|cantine|burger|kebab|snack|trattoria|auberge)\b/;
+const REPAS = /\b(?:restaurants?|restos?|bistrots?|bistro|brasserie|pizzeria|pizza|sushi|traiteur|boulangerie|cafe|creperie|cantine|burger|kebab|snack|trattoria|auberge)\b/;
 const ASSURANCE = /\b(?:assurances?|assur|assureur|mutuelle|rc pro)\b/;
 /** Ce que la banque écrit devant un paiement par carte : quelqu'un a vendu quelque chose. */
 const CARTE = /^(?:cb|carte|achat|paiement cb|paiement par carte|paiement carte)\b/;
-/* Des mots qui disent la catégorie. Ils PRÉREMPLISSENT le formulaire que
-   l'utilisateur relit ; ils ne classent rien. */
+/* Des mots qui disent la catégorie, puis des enseignes et des éditeurs connus de
+   tous : un abonnement s'écrit au nom de l'éditeur, jamais « logiciel ». L'ordre
+   compte : « Adobe Creative Cloud » n'est pas un hébergeur. Absents exprès : les
+   noms qui sont aussi des prénoms ou des patronymes, un virement à une personne
+   y passerait pour un achat ; et les places de marché, qui vendent de tout. */
 const CATEGORIES: readonly (readonly [RegExp, CategorieDepense])[] = [
-  [/\b(?:informatique|ordinateurs?|electronique|bureautique|fournitures?|papeterie|mobilier)\b/, 'Matériel'],
-  [/\b(?:hebergement|hosting|cloud|domaine)\b/, 'Hébergement'],
-  [/\b(?:logiciels?|software|licence|saas)\b/, 'Logiciels'],
-  [/\b(?:sncf|trains?|taxi|vtc|metro|ratp|aerien|airlines?)\b/, 'Billet de transport'],
+  [/\b(?:mutuelles?|mutuelle sante|complementaire sante|mgen)\b/, 'Mutuelle'],
+  [/\b(?:rc pro|rcp|responsabilite civile)\b/, 'Assurance RC Pro'],
+  [/\b(?:frais bancaires?|frais de tenue|cotisation carte|commission bancaire)\b/, 'Frais bancaires'],
+  [/\b(?:logiciels?|software|licence|saas|adobe|microsoft|github|gitlab|notion|figma|jetbrains|openai|chatgpt|anthropic|slack|zoom|dropbox|canva|google workspace)\b/, 'Logiciels'],
+  [/\b(?:hebergement|hebergeur|hosting|cloud|domaine|ovh|ovhcloud|gandi|ionos|scaleway|hetzner|vercel|netlify)\b/, 'Hébergement'],
+  [/\b(?:informatique|ordinateurs?|electronique|bureautique|fournitures?|papeterie|mobilier|clavier|souris|imprimante|fnac|darty|ldlc|ikea)\b/, 'Matériel'],
   [/\b(?:peages?|autoroutes?|parking|stationnement)\b/, 'Péage et parking'],
-  [/\b(?:telecom|mobile|internet|fibre)\b/, 'Télécom'],
+  [/\b(?:sncf|trains?|taxi|vtc|uber|metro|ratp|aerien|airlines?|air france)\b/, 'Billet de transport'],
+  [/\b(?:telecom|mobile|internet|fibre|sfr|sosh|bouygues telecom)\b/, 'Télécom'],
   [/\bcoworking\b/, 'Coworking'],
-  [/\bformations?\b/, 'Formation']
+  [/\b(?:expert comptable|comptable|avocat|notaire)\b/, 'Honoraires'],
+  [/\b(?:formations?|udemy|openclassrooms)\b/, 'Formation']
 ];
 
-/** La catégorie que le libellé laisse deviner, ou `null`. */
-export const categorieDevinee = (libelle: string): CategorieDepense | null => {
-  const mots = cleDeLibelle(libelle) ?? '';
-  return CATEGORIES.find(([r]) => r.test(mots))?.[1] ?? null;
+/** Le mot tel qu'il est écrit : « hébergement », pas « hebergement ». Montré à l'utilisateur, il doit s'y retrouver. */
+const motDuTexte = (texte: string, trouve: string): string => {
+  const nu = (t: string): string => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  return trouve.includes(' ') ? trouve : texte.split(/[^\p{L}\p{M}\p{N}]+/u).find((x) => nu(x) === trouve) ?? trouve;
 };
+
+export interface MotReconnu { readonly categorie: CategorieDepense; readonly mot: string }
+
+const motParmi = (texte: string, regles: readonly (readonly [RegExp, CategorieDepense])[]): MotReconnu | null => {
+  const mots = cleDeLibelle(texte) ?? '';
+  for (const [r, categorie] of regles) {
+    const trouve = r.exec(mots)?.[0];
+    if (trouve !== undefined) return { categorie, mot: motDuTexte(texte, trouve) };
+  }
+  return null;
+};
+
+/** La catégorie que le libellé laisse deviner, ou `null`. Un repas se demande à part : voir `demandePour`. */
+export const categorieDevinee = (libelle: string): CategorieDepense | null => motParmi(libelle, CATEGORIES)?.categorie ?? null;
+
+/** Un repas d'abord : « Uber Eats » est un dîner, pas une course. */
+const TOUTES: readonly (readonly [RegExp, CategorieDepense])[] = [[/\b(?:uber eats|deliveroo)\b/, CATEGORIE_REPAS], [REPAS, CATEGORIE_REPAS], ...CATEGORIES];
+
+/** Le mot qui range un achat noté, avec la catégorie : l'écran dit POURQUOI, et on peut le contredire. */
+export const motReconnu = (texte: string): MotReconnu | null => motParmi(texte, TOUTES);
+
+/** « Assurance », sans dire laquelle : RC Pro ou mutuelle ? On ne choisit pas. */
+export const assuranceSansNom = (texte: string): boolean => ASSURANCE.test(cleDeLibelle(texte) ?? '') && categorieDevinee(texte) === null;
 const PERSO = /\b(?:compte perso|compte personnel|comptes? cheques? perso)\b/;
 
 /** `null` : un crédit, ou une ligne que des candidats expliquent déjà — l'appelant les montre d'abord. */
