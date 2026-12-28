@@ -1,9 +1,10 @@
+import { useState } from 'react';
 import { estLeJeuDeDemonstration } from '../../domain/calculs/demonstration';
 import { useFaits } from '../../state/store';
 import styles from './BandeauDemonstration.module.css';
 
 /**
- * « Démonstration », tant qu'elle est là.
+ * « Démo », tant qu'elle est là.
  *
  * Sans ce rappel, un dossier fictif passe pour le sien au bout de dix
  * minutes — et c'est par là qu'on finit par envoyer des factures fictives
@@ -19,12 +20,25 @@ import styles from './BandeauDemonstration.module.css';
  */
 export function BandeauDemonstration() {
   const demo = useFaits((e) => estLeJeuDeDemonstration(e.faits.entreprise));
+  const [refus, setRefus] = useState<string | null>(null);
   if (!demo) return null;
+
+  async function quitter(): Promise<void> {
+    // À la demande : une sortie qu'on prend une fois n'a rien à faire dans l'entrée.
+    const { quitterDemonstration } = await import('../../state/quitterDemonstration');
+    const r = await quitterDemonstration(window.localStorage);
+    if ('refus' in r) { setRefus(r.refus); return; }
+    // Déjà sur l'écran du compte : il ne se lit qu'à l'ouverture, on le rouvre.
+    if (window.location.hash === r.vers && r.vers !== '#/pilote') window.location.reload();
+    else window.location.hash = r.vers;
+  }
+
   return (
     // `data-bandeau-demonstration` : la Synthèse le tait à l'impression.
-    <p className={styles.bandeau} role="note" data-bandeau-demonstration="">
-      <span>Démonstration&nbsp;: ces données sont fictives.</span>
-      <a className={styles.bandeauLien} href="#/reglages/donnees">Commencer avec mes données</a>
-    </p>
+    <div className={styles.bandeau} role="note" data-bandeau-demonstration="">
+      <span><strong>Démo.</strong> Ces chiffres sont fictifs.</span>
+      <button type="button" className={styles.quitter} onClick={() => void quitter()}>Quitter la démo</button>
+      {refus !== null && <span role="alert">{refus}</span>}
+    </div>
   );
 }

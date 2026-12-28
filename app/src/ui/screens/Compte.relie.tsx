@@ -31,6 +31,8 @@ import { convertirBundle } from '../../infra/migration.legacy';
 import { estLeJeuDeDemonstration } from '../../domain/calculs/demonstration';
 import { Info } from '../components/Info';
 import { AvecInfo } from '../components/Intitule';
+import { PremierEnvoi } from '../components/PremierEnvoi';
+import { premierEnvoiAProposer } from '../components/premierEnvoi.regle';
 import { Statut, type TonStatut } from '../components/Statut';
 import { ConfirmationSurPlace } from '../components/ConfirmationSurPlace';
 import { dateCourte } from '../format';
@@ -298,6 +300,7 @@ export function Relie(
   const [effacerOuvert, setEffacerOuvert] = useState(false);
   const boutonEffacer = useRef<HTMLButtonElement>(null);
   const premiereLecture = useRef(false);
+  const [premierEnvoi, setPremierEnvoi] = useState(false);
   const [supprime, setSupprime] = useState<BilanSuppression | null>(null);
 
   const synchro = useMemo(() => etatDeSynchronisation(faitsLocaux, distant), [faitsLocaux, distant]);
@@ -347,7 +350,13 @@ export function Relie(
    */
   async function chargerSurAppareilVide(compte: EtatDistant): Promise<void> {
     if (compte === 'inconnu') return;
-    if (compte === null) { await commencer(); return; }
+    if (compte === null) {
+      // Commencé sans compte, puis inscrit : le compte est vide, l'appareil non.
+      const { faits, chargement } = useFaits.getState();
+      if (chargement.phase === 'pret' && premierEnvoiAProposer(faits, session.utilisateurId)) setPremierEnvoi(true);
+      else await commencer();
+      return;
+    }
     const { faits, chargement } = useFaits.getState();
     if (chargement.phase !== 'pret' || !dossierVide(faits)) return;
     const motif = motifRefusExterieur(compte.faits);
@@ -709,6 +718,9 @@ export function Relie(
 
   return (
     <div className={styles.pile}>
+      {premierEnvoi && (
+        <PremierEnvoi config={config} session={session} local={local} onFermer={() => setPremierEnvoi(false)} />
+      )}
       {/* « À choisir » d'abord : la pastille du haut y mène, et c'est la
           seule chose de l'écran qui attend une décision. */}
       {auto && etatAuto.phase === 'a-choisir' && (

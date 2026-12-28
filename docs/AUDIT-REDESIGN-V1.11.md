@@ -2707,3 +2707,30 @@ Planche `direction/achats-categories.html`, validée le 28/12. Relu à 390, 1 02
 | Clients, téléphone | Une carte par sujet, paiements repliés | Conforme à 390 px ; à 360 px l'anneau passe au-dessus de sa liste |
 | Fiche d'une agence | Anneau « Ses clients finaux » | Conforme ; absent quand elle n'en a qu'un |
 | Tablette, 820 et 1024 px | Hors planche | L'année sous la liste |
+
+## 28/12 — Lot 140, les missions par année
+
+| Écran | Planche `missions-par-annee.html` | Livré |
+|---|---|---|
+| Missions, bureau et 390 px | L'année, le calcul sous les mois, la fiche datée | Conforme. « Congés à prendre » s'écrit « Congés à poser » : ceux déjà posés sont à prendre aussi, et déjà hors du planning |
+| Mission sans date de fin | Hors planche | « Pas comptés » s'ajoute au calcul quand des jours sont posés au-delà de douze mois |
+
+## 28/12 — Lot 137, le mode démo et le premier envoi
+
+Planche `premier-envoi.html`. Écarts :
+
+| Écran | Écart | Pourquoi |
+|---|---|---|
+| Accueil, ordinateur | La connexion reste à gauche, la démo à droite | L'ordre du lot 120 ; au téléphone, l'ordre est celui de la planche |
+| Bandeau de la démo, ordinateur | Le bouton est sur la ligne du texte | La planche ne montre que le téléphone |
+| Fenêtre, ordinateur | Une croix en plus des boutons | Celle de toutes les fenêtres de FREEL |
+| Un autre appareil a écrit entre-temps | Un état que la planche ne montre pas | « Rien n'a été remplacé », et l'écran du compte fait choisir |
+
+## 28/12 — Lot 138, le mois en cascade
+
+| Écran | Planche `tresorerie-mois-en-cascade.cjs` | Livré |
+|---|---|---|
+| Trésorerie, volet du mois | Rentrées, sorties, balance, provisions, trésorerie nette ; détail au toucher | Conforme. « À confirmer » s'ajoute avant la trésorerie nette quand une rentrée attend une réponse ; le premier mois suivi commence par « Solde de départ » |
+| Barre du mois choisi | Élargie, un montant par provision, en k€ | Conforme. Une part trop basse ne porte pas son montant : il se lit sous le graphe, à l'euro |
+| Téléphone | Une ligne par mouvement, « TTC » seul | Conforme, à 390 et 360 px |
+| Étiquette sous le graphe | « nette » | « trésorerie nette » recouvrait janvier ; la légende garde le nom entier |

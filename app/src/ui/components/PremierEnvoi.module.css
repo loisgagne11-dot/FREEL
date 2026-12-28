@@ -1,0 +1,31 @@
+/* « Sauvegarder tes données sur ton compte ? » : planche `premier-envoi.html`. */
+.corps { display: flex; flex-direction: column; gap: 10px; padding: 4px 0 20px; }
+.titre { margin: 0; font-size: 19px; font-weight: 700; line-height: 1.35; color: var(--text); }
+.texte { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.ligne {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 0 0 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.ligne strong { text-align: right; }
+.principal,
+.second {
+  min-height: 46px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: var(--card-a);
+  color: var(--text);
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.principal { border-color: var(--green); background: var(--green); color: var(--on-accent); }
+.principal:disabled, .second:disabled { opacity: .55; cursor: default; }
+.principal:focus-visible, .second:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.note { margin: 2px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+.refus { margin: 0; font-size: 13px; line-height: 1.5; color: var(--red); }

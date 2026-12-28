@@ -53,6 +53,7 @@ porte pas.
 | **Trésorerie nette** | Au Pilote, à la Trésorerie, à l'Analyse et à la Synthèse, solde − dû, à une date : ton bénéfice après impôt accumulé et pas encore versé, trésorerie de sécurité comprise. Un seul nom dans l'anneau, le graphe et leurs détails (« à toi » jusqu'au 23/12, décision 69). |
 | **Écarts de provisions** | Ce qui a fait bouger la trésorerie nette d'un mois sans être ni son bénéfice ni un versement, charge par charge : mis de côté ou payé en plus, ou en moins. « Hors provisions » : frais, intérêts, lignes sans réponse. |
 | **Provisionné, provisions** | Au Pilote (« provisionné » seulement) et à la Trésorerie, le dû, part par part : impôt, URSSAF (formation comprise), TVA, CFE. Ce qui est déjà sur le compte et en partira. |
+| **Mis en provisions, pris sur tes provisions** | À la Trésorerie, ce que les provisions ont pris ou rendu dans un mois : ce qu'il a mis de côté, moins ce qu'il a payé d'impôts et de cotisations. |
 | **Écart de provisions** | Ce que les provisions ont pris ou rendu dans un mois sans nouvel encaissement : un montant payé différent du montant prévu, un taux d'impôt qui bouge. |
 | **Point le plus bas** | Le jour où la trésorerie nette est au plus bas dans ce qui reste de l'année choisie. |
 | **Minimum souhaité** | Ce que tu veux te verser au moins chaque mois : le besoin mensuel des Réglages. Retiré de la trésorerie nette dans les mois à venir. |
@@ -93,7 +94,7 @@ porte pas.
 | Terme | Ce qu'il compte |
 |---|---|
 | **Carnet de commandes** | Les missions signées : leurs jours restant à produire et ce qu'ils facturent. Une mission sans date de fin ni volume compte ses jours à venir au planning, douze mois au plus ; sans planning non plus, elle ne se compte pas, et l'écran le dit. Un seul calcul, `etatDuCarnet`, pour Activité › Missions et la Synthèse. |
-| **Reste à produire** | Pour une mission, ses jours signés qui restent à travailler et leur valeur, hors taxes. Leur somme est le carnet de commandes. |
+| **Reste à produire** | Pour une mission, ses jours signés qui restent à travailler et leur valeur, hors taxes. Leur somme est le carnet de commandes. Congés posés et congés de Réglages encore à poser retirés, sauf d'un volume commandé, dû en entier. S'écrit toujours avec sa période. |
 | **Planifié jusqu'au** | Le dernier jour posé au planning d'une mission signée. Ce n'est pas la fin du contrat : une mission sans date de fin a un planning qui s'arrête. |
 | **TJM** | Le tarif journalier d'une mission, hors taxes. |
 | **TJM moyen** | Le CA au planning de l'année ÷ ses jours au planning : une moyenne **pondérée par les jours**. Sans planning, la moyenne simple des tarifs signés, et la source le dit. |
@@ -104,7 +105,7 @@ porte pas.
 | **Payée en avance / en retard** | Les jours entre l'échéance d'une facture et son paiement : avant, « en avance » ; après, « en retard » ; le jour même, « le jour prévu ». À ne pas confondre avec « Payé en », le délai entre l'émission et le paiement. |
 | **Non réparti** | Dans le partage par client final, ce qu'une agence a payé pour un mois sans jour au planning : rien ne dit chez qui le travail a été fait. |
 | **Versable d'un mois** | Son encaissé HT − ses cotisations et la CFP − sa part de l'impôt de l'année projetée au simulateur − ses dépenses au coût réel − la CFE, au mois où elle est due. Sur l'année, la moyenne des mois finis est le bénéfice après impôt par mois ; sur un trimestre ou un mois, un écart reste, dit à l'écran : le bénéfice y répartit la CFE et l'impôt sur l'année, le versable compte la CFE quand elle est due. **À l'Analyse seulement** : « tu peux te verser », ailleurs, lit le compte et la trésorerie de sécurité. Sans impôt calculable, le libellé dit « avant impôt ». |
-| **Balance d'un mois** | Tout ce qui entre sur le compte − tout ce qui en sort, versements et TVA compris. « Cumulé » additionne les mois de la période ; le solde y ajoute ce qu'il y avait avant. Les lignes « à classer » restent dehors, et l'écran le dit : elles peuvent doubler une échéance déjà comptée. |
+| **Balance d'un mois** | Tout ce qui entre sur le compte − tout ce qui en sort, versements et TVA compris. « Cumulé » additionne les mois de la période ; le solde y ajoute ce qu'il y avait avant. À la Trésorerie, les lignes du relevé sans réponse sont dedans, sur leur propre ligne : le solde les compte. À l'Analyse, elles restent dehors, et l'écran le dit : elles peuvent doubler une échéance déjà comptée. |
 
 ## Pour qui tu travailles
 

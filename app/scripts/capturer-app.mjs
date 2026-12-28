@@ -297,7 +297,7 @@ const VUES = [
   })),
   /* Un mois à venir, ses quatre groupes, puis l'année suivante et « Et si ? ». Au
      téléphone, la vue « Par mois » s'ouvre d'abord. */
-  ...[['par-mois', []], ['mois-a-venir', ['button:has-text("Jour le plus bas")', 'button:has-text("Ce qui sort")']],
+  ...[['par-mois', []], ['mois-a-venir', ['button:has-text("Jour le plus bas")', 'button:has-text("Impôts et cotisations")']],
     ['mois-a-toi', ['button:has-text("Jour le plus bas")']],
     ['annee-suivante', ['button[aria-label="Année suivante"]', 'button:has-text("Et si")']]
   ].filter(([nom]) => LARGEUR < 761 || nom !== 'par-mois').map(([nom, clics]) => ({
@@ -307,7 +307,7 @@ const VUES = [
   { hash: '#/tresorerie', nom: 'tresorerie-verifier', scene: 'pilote', recharger: true, cadre: true, clics: ['button:has-text("pas encore vérifié")'], apres: '[role="dialog"]' },
   { hash: '#/tresorerie', nom: 'tresorerie-ecart-banque', scene: 'soldeEcart', recharger: true, cadre: true, clics: ['button:has-text("que ta banque")'], apres: '[role="dialog"]' },
   { hash: '#/tresorerie', nom: 'tresorerie-ecarts-provisions', scene: 'pilote', recharger: true,
-    clics: [...(LARGEUR < 761 ? ['button:has-text("Par mois")', 'button:has-text("Trésorerie nette")'] : []), 'summary:has-text("Écarts de provisions")'], apres: 'text=Écarts de provisions' },
+    clics: [...(LARGEUR < 761 ? ['button:has-text("Par mois")'] : []), '[data-etape="toi"] button', 'summary:has-text("Écarts de provisions")'], apres: 'text=Écarts de provisions' },
   { hash: '#/tresorerie/questions', nom: 'tresorerie-questions', scene: 'pilote', recharger: true, attendre: '[role="dialog"] >> text=À vérifier' },
   /* Le relevé n'avait pas de capture : un écran que rien ne photographie ne
      se compare à rien, et c'est sur lui que le lot 28 a posé « ignorée ». Il
@@ -442,6 +442,9 @@ const VUES = [
     remplir: [['Courriel', 'zoe@exemple.test'], ['Mot de passe', 'factice-demo']],
     clics: ['[role="tab"]:has-text("Créer mon compte")', 'form button:has-text("Créer mon compte")'],
     apres: 'text=Cette adresse n’est pas invitée.' },
+  /* Le premier envoi (lot 137) : la planche `premier-envoi.html`. */
+  { hash: '#/pilote', nom: 'premier-envoi', compte: { relie: true, connecte: true, aJour: true, projet: 'compte-vide' }, cadre: true,
+    attendre: '[role="dialog"] button:has-text("Sauvegarder maintenant")' },
   /* La synchronisation automatique (lot 42) : la pastille du haut dans ses
      états, et « À choisir ». Rien n'est simulé dans la page : c'est le VRAI
      moteur, face au faux projet, qui produit chaque état — l'appareil a déjà
@@ -832,6 +835,10 @@ async function repondreCommeLeProjet(route, page) {
   }
   // Lot 42 : le réseau coupé, pour les faits seulement — « Hors ligne ».
   if (url.includes('/rest/v1/freel_faits?') && projetCourant === 'coupe') return route.abort('internetdisconnected');
+  // Lot 137 : un compte neuf, où rien n'a encore été écrit.
+  if (url.includes('/rest/v1/freel_faits?') && projetCourant === 'compte-vide') {
+    return route.fulfill({ status: 200, headers: entetes, body: '[]' });
+  }
   // Lot 42 : un envoi qui n'arrive pas avant la photo — « Envoi… ».
   if (url.includes('/rest/v1/freel_faits?') && requete.method() === 'PATCH' && projetCourant === 'envoi-lent') return undefined;
   if (url.includes('/auth/v1/settings')) {

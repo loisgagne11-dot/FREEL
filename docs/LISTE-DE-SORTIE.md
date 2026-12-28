@@ -88,8 +88,12 @@ Légende : ✅ fait · ◐ partiel · ⬜ pas fait.
 | 70 | Le foyer par année, le PER, les doublons, les intérêts | ✅ demandé le 23/12, planche `per-foyer-doublons.html` validée le même jour (« ok »). Écarts avec la planche : le PER vit dans Réglages, le Pilote y mène ; en janvier le calcul ne s'arrête pas, il reprend l'année d'avant et le dit | Lot 119 |
 | 74 | Une alerte quand un paiement URSSAF ou d'impôt ne colle pas, et les deux courbes qui montrent où | ✅ demandé le 23/12 : « j'aimerais avoir l'alerte dans pilote et que ça mene sur des courbe cumulé qui me montre le prevu qui aurait du etre payé par rapport à mes factures vs la courbe de ce que j'ai vraiment payé et avec les indications de où ça ne colle pas ». Première planche commentée, « alerte pas assez speficique et explicite » ; la deuxième, `ecarts-de-paiement.html`, validée le même jour, « ok ». Lu comme : le prévu suit les **encaissements** HT, posés à la date limite, parce que l'URSSAF se paie sur l'encaissé et que le décalage normal d'un mois se lirait comme un écart | Lot 123 |
 | 75 | Factures compte à l'encaissement, comme l'Analyse | ✅ le 23/12 : « dans facture, le "payé" est different du montant de analyse » ; sur le payé par année d'émission : « comptablement, cette vue n'a absoluement aucun sens ». Deux dessins refusés (« on peut ameliorer le contraste ? »), le troisième, `factures-encaisse.html`, validé le 24/12 à 0 h 11, « ok » | Lot 124 |
+| 87 | Les missions par année, et des jours qui disent leur période | ✅ demandé le 28/12, mot pour mot : « c'est pas forcément clair, ça le serait plus si on jalonait par année » ; planche `missions-par-annee.html` validée le même jour (« Nickel »). Lu comme : une année civile à la fois ; un reste à produire dit ses dates, sa part par année et les congés retirés ; le nombre du carnet garde sa règle, douze mois au plus sans date de fin | Lot 140 |
+| 84 | Le thème se change depuis la barre du haut, et « Règles de classement » se dit autrement | ✅ demandé le 28/12 : « "tes règles de classement" je ne comprends pas ce que c'est. Possible d'avoir un raccourci pour modifier les thèmes depuis la barre du haut tout le temps accessible ». Planche `theme-et-classement.html` validée le même jour, « OK top ». Revient sur la décision 4 pour le thème | Lot 135 |
+| 85 | Trésorerie, les mouvements du mois en cascade | ✅ demandé le 28/12 : « un résumé qui me dit combien sont parti en provision sur le mois, combien sont sortie […] qui donne la balance du mois […] combien sont rentrés ». Première planche commentée le même jour : « Très bonne idée le waterfall. Il faut rajouter une ligne après la balance de la provision et encore après ça donne naturellement la trésorerie net et là on comprend tout. Et au cliqué sur une barre on voit son détail et on est bon », le montant de chaque provision « sur le graph direct », et les comparaisons au mois précédent : « surcharge visuellement la page on peut retirer ça pour le moment ». Lève, pour ce seul endroit, le refus d'une cascade (tableau « Abandonné ») : elle part de l'argent du compte, pas d'un « net » comptable | Lot 138 |
 | 76 | Le solde part de toutes les lignes du relevé, et se vérifie contre la banque | ✅ planche `solde-cale-sur-le-releve.html`, montrée le 26/12 et validée le même jour (« Ok »). Ajout par rapport à la planche : une rentrée sans réponse est dans le solde, mais pas dans la trésorerie nette, parce que la TVA et les cotisations y sont peut-être dues | Lot 126 |
 | 77 | Chaque facture payée dit de combien de jours elle l'a été en avance ou en retard, en couleurs | ✅ demandé le 28/12 : « pour chaque facture c'est possible de rajouter "paye x jours en avance ou en retard, un statut sur le paiement avec des couleurs ». Planche `factures-ponctualite.html` validée le même jour : « Je valide tes planches ». Le retard est en rouge | Lot 130 |
+| 86 | Le mode démo se choisit sur l'écran de connexion, et le premier envoi se propose tout seul | ✅ demandé le 28/12 : « faudrait un choix au moment de la connexion à un compte de se connecter en mode demo » et « pour le premier geste faut un popup ou un truc pour informer ». Planche `premier-envoi.html` validée le même jour, « OK top » | Lot 137 |
 | 80 | Un seul CA, et dire s'il est encaissé ou projeté, HT ou TTC | ✅ demandé le 28/12 : « Il faut pas plusieurs calcul quand on parle du CA il faudrait n'avoir qu'une même formule et piocher l'info au même endroit », puis « Faut indiqué si c'est un CA projeté ou la valeur HT réalisé actuellement dans ce cas » et, sur le cumul de l'Analyse, « faut bien indiquer que c'est du TTC alors » | Lot 134 |
 | 81 | L'Analyse après ses retours : moyennes sur le graphe, délai avant retard, d'où vient le prévu, CA de tous les clients | ✅ demandé le 28/12 : « j'aimerais la moyenne sur la période de ce que je peux me verser et la moyenne de ce que je me suis versé aussi sur le graph avec deux lignes », « combien de jours il reste avant que la prochaine facture soit en retard », « sur quoi est basé le prévu ? », « un camembert éclaté de la répartition du CA par client et pas juste le premier ». Planche `analyse-retours-28-decembre.html` validée le même jour : « Nickel » | Lot 139 |
 | 82 | Achats : une catégorie posée automatiquement, et ce qui revient séparé de ce qui est ponctuel | ✅ demandé le 28/12, planche `achats-categories.html` validée le même jour (« Nickel »). Une catégorie devinée se lit avec sa raison, ne s'enregistre pas et n'ouvre aucun droit à TVA. La mutuelle compte dans les dépenses | Lot 136 |
@@ -315,6 +319,19 @@ composant quand on y répond : un test la reprend par son libellé.
 | **Une ACRE terminée se dit** ; la liste des sections l'annonçait encore après sa fin | ✅ testé, muté |
 | Les anciennes adresses mènent à la section qui porte le réglage aujourd'hui | ✅ testé |
 | Le guide de connexion pas à pas (`compte.html`) n'est pas redessiné | décidé |
+### Lot 140 — Les missions par année (décision 87)
+
+La carte montrait douze mois glissants, décembre à novembre, et 254 jours ; la fiche disait 229 jours, sans date, sans année et sans un mot des congés. Les deux étaient justes, et rien ne menait de l'un à l'autre.
+
+| Ligne | État |
+|---|---|
+| **Une année à la fois**, de janvier à décembre, avec ‹ 2027 ›. En décembre, l'année suivante s'ouvre si elle a des jours | ✅ testé, muté |
+| **Le calcul sous les mois** : au planning, déjà faits, congés à poser, à produire, et le montant HT (`totalDeLAnnee`). Le dernier nombre est la somme des fiches | ✅ testé, muté |
+| **La fiche dit sa période**, sa part par année et les congés retirés, posés ou non ; jours faits, facturé et encaissé sont sous « Depuis le début » | ✅ testé, muté |
+| **Un volume commandé** ne parle ni de congés ni de dates : il reste dû en entier | ✅ testé, muté |
+| **« Pas comptés »** : les jours posés au-delà de douze mois sans date de fin, ou après la fin d'une mission. Sans cette part, ils passaient pour faits | ✅ testé, muté |
+| **Congés posés dans un mois** : la part des autres se retirait trop peu (14,4 jours au lieu de 15 pour dix jours posés en août) | ✅ corrigé, testé, muté |
+
 ### Lot 101 — La Trésorerie redessinée, « Ton compte » (décision 56)
 
 | Ligne | État |
@@ -419,6 +436,25 @@ La page ouvrait la fiche du premier client, et comptait par date d'émission : s
 
 Limite : quand une agence reçoit deux factures le même mois, une par client final, chacune est partagée selon tous les jours de ce mois-là. La somme est juste, le partage entre les deux est une estimation.
 
+### Lot 138 — Trésorerie, les mouvements du mois en cascade (décision 85)
+
+Le volet de « Mois par mois » disait tout en trois listes de même poids : on n'y lisait ni ce qui était rentré, ni ce qui était parti en provisions, ni ce qui restait.
+
+| Ligne | État |
+|---|---|
+| **Une cascade** : rentrées, sorties de la plus grosse à la plus petite, balance du mois, provisions, trésorerie nette. Chaque ligne s'ouvre sur son détail | ✅ testé |
+| **La somme des lignes est la balance**, par construction : la différence des deux soldes de fin de mois, pas une addition à part. À l'euro affiché, mois connus et prévus | ✅ testé, muté |
+| Une dépense notée en août et passée en banque en septembre, en une ou deux lignes, ne sort qu'une fois | ✅ testé, muté |
+| Ce qui est viré pour l'impôt est un impôt payé, pas un versement | ✅ testé, muté |
+| Une rentrée sans réponse est dans la balance, pas dans la trésorerie nette : « À confirmer » a sa ligne | ✅ testé, muté |
+| **La barre choisie porte le montant de chaque provision**, et la ligne sous le graphe les donne à l'euro | ✅ testé |
+| **Défaut corrigé** : la formation professionnelle était comptée deux fois quand deux cotisations URSSAF tombaient le même jour | ✅ testé, muté |
+| Payer, Déclarer, la roadmap, les écarts de provisions et la courbe du jour le plus bas sont gardés, dans le détail de leur ligne | ✅ capture relue |
+
+À faire à l'Analyse : sa balance laisse dehors les lignes du relevé sans réponse, celle de la Trésorerie les compte comme le solde (lot 126). Les deux sont égales dès que le relevé est à jour, et s'écartent de ces seules lignes sinon.
+
+Reste possible : comparer le mois au précédent. Dessiné, puis retiré à sa demande.
+
 ### Lot 136 — Achats par catégorie, et ce qui revient (décision 82, schéma 54)
 
 « Il me manque de pouvoir classer par catégorie, et que ça se fasse automatiquement […] aussi ce qui est des dépenses récurrentes et les non récurrentes » (propriétaire, 28/12).
@@ -433,8 +469,6 @@ Limite : quand une agence reçoit deux factures le même mois, une par client fi
 | **Aucune fonction perdue** : voir `AUDIT-ANCIENNE-VS-NOUVELLE.md` | ✅ |
 
 À savoir : les frais que la banque prélève elle-même se rangent au relevé en « Frais de banque » et ne sont pas des achats (décision 64). La catégorie « Frais bancaires » sert à un abonnement qu'on note.
-
-### Lot 128 — La commune de la CFE, en toutes lettres
 
 ### Lot 139 — L'Analyse après les retours du 28/12 (décision 81)
 
@@ -485,6 +519,16 @@ La page donnait la date de paiement et la date attendue, dans deux colonnes : l'
 | **« dans 17 jours »**, sous la date attendue, prend l'ambre de « Tu attends le paiement » | ✅ captures relues |
 | **La colonne du geste, vide dans « C'est réglé »**, est rendue aux dates | ✅ captures relues à 390, 820, 1024 et 1440, en calme et en nuit |
 | `npm run verifier` vert (327 fichiers, 5 163 tests) ; six mutations, toutes tuées ; écran différé le plus lourd 38,52 / 40 Ko | ✅ |
+
+### Lot 137 — Le mode démo à la connexion, et le premier envoi (décision 86, #488)
+
+| Ligne | État |
+|---|---|
+| **« Entrer en mode démo »** a sa carte à côté de la connexion : en lien sous « Restaurer une sauvegarde », on croyait devoir créer un compte pour voir | ✅ testé |
+| **« Quitter la démo »** sur le bandeau, partout : retour à la connexion ; connecté, le compte se recharge ; si un vrai dossier était mis de côté, on arrive dans Données, où il se reprend | ✅ testé |
+| **La démonstration ne chasse plus un vrai dossier** de « Revenir à l'état d'avant » : l'essayer par-dessus ses données puis la quitter effaçait leur seule copie | ✅ testé |
+| **« Sauvegarder tes données sur ton compte ? »** s'ouvre quand le compte est vide et l'appareil non, à l'inscription puis à chaque ouverture. Jamais avec la démonstration. « C'est sauvegardé » ne s'affiche qu'après la réponse du serveur ; si un autre appareil a écrit entre-temps, rien n'est remplacé | ✅ testé, vu avec un serveur simulé ; pas joué contre le vrai Supabase |
+| Une démonstration au chiffre d'affaires rond, plus simple à lire | ⬜ à faire, montant demandé au propriétaire (le plafond micro BNC 2026 est de 83 600 €) |
 
 ### Lot 129 — Voir le mot de passe qu'on tape
 
@@ -2892,7 +2936,7 @@ déclaré à l'URSSAF.
 | Forfait et Par lots | Écartés au périmètre du 16/08 |
 | Quatre modules d'intelligence (relances automatiques, score de risque client, copilote fiscal, prévision probabiliste) | Hors périmètre |
 | Centre de notifications | Hors périmètre cible |
-| Score de santé sur 100, cascade, donut de destination, scénarios, sparklines | Refusés avec motif (`AUDIT-GRAPHES-ET-INDICATEURS.md` §5.5) ; le Pilote reçoit une phrase de synthèse (lot 5) |
+| Score de santé sur 100, cascade du CA au net (celle du compte, mois par mois, a été demandée : décision 85), donut de destination, scénarios, sparklines | Refusés avec motif (`AUDIT-GRAPHES-ET-INDICATEURS.md` §5.5) ; le Pilote reçoit une phrase de synthèse (lot 5) |
 | Type « Indispo » du créneau | Non repris : le schéma ne connaît que le congé |
 | Simulateur CFE à grille de bases minimales | Refusé au profit de la lecture de l'avis |
 
