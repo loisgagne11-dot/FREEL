@@ -66,10 +66,10 @@ export function SimulateurCfe({ faits, annee, recherche, saisies, onSaisies }: {
 
   const precisionBase = hors && fourchette !== null
     ? <span className={s.non}>hors de la fourchette&nbsp;: de <Euro m={fourchette.min} /> à <Euro m={fourchette.max} /></span>
-    : saisies.base === undefined && e.base !== null && commune !== null ? `votée pour ${commune.nom}, ${annee}`
+    : saisies.base === undefined && e.base !== null && commune !== null ? `votée pour ${annee}`
       : fourchette !== null ? <>{saisies.base === undefined && commune !== null && 'non publiée pour ta commune : '}de <Euro m={fourchette.min} /> à <Euro m={fourchette.max} /></>
         : 'sur ton avis';
-  const precisionTaux = saisies.taux === undefined && commune !== null ? `total de ${commune.nom}, ${commune.anneeTaux}` : 'le total de ton avis';
+  const precisionTaux = saisies.taux === undefined && commune !== null ? `total de ${commune.anneeTaux}, le dernier publié` : 'le total de ton avis';
 
   return (
     <section className={`${s.carte} ${s.calcul}`}>
@@ -81,6 +81,14 @@ export function SimulateurCfe({ faits, annee, recherche, saisies, onSaisies }: {
           local, c’est sa valeur locative qui sert de base si elle dépasse ce minimum.
         </>}>Ce qui fait ta CFE</Titre>
         <div className={s.lignes}>
+          {/* La commune fait le montant : elle a sa ligne. Écrite en gris sous la
+              base (« votée pour… »), le propriétaire ne l'a pas vue et a demandé
+              si la valeur était fiable (28/12). */}
+          {due && (commune !== null || recherche.etat === 'cherche') && (
+            <Ligne nom="Commune du siège" precision={<a className={s.lien} href="#/reglages/profil">Voir l’adresse</a>}>
+              <span className={s.commune}>{commune?.nom ?? '…'}</span>
+            </Ligne>
+          )}
           {e.reference !== null
             ? <Ligne nom={`Chiffre d’affaires ${e.reference.annee}`} precision={precisionReference(e.reference)}><Euro m={e.reference.ca} /></Ligne>
             : e.regime.type !== 'exonere-creation' && <Ligne nom="Chiffre d’affaires de référence">pas saisi</Ligne>}

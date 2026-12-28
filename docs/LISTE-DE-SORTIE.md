@@ -406,6 +406,13 @@ composant quand on y répond : un test la reprend par son libellé.
 | **Un bouton de thème dans la barre du haut**, sur toutes les pages, au bureau et au téléphone. Le menu reste ouvert pour comparer ; il s'accorde avec Réglages › Affichage | ✅ testé, captures 1440, 390 et 360 ; `verifier:responsive` ouvre le menu à chaque taille |
 | **« Règles de classement » devient « Ce que FREEL classe tout seul »** : la ligne du relevé, ce que FREEL en fait, « Me redemander » au lieu d'« Effacer », du plus gros montant au plus petit | ✅ testé |
 | **Les dépenses qui reviennent ont leur propre ligne** dans Réglages › Trésorerie : elles étaient cachées sous les règles | ✅ testé |
+### Lot 128 — La commune de la CFE, en toutes lettres
+
+| Ligne | État |
+|---|---|
+| **La commune du siège a sa ligne**, en tête de « Ce qui fait ta CFE », avec un lien vers l'adresse. Demande du 28/12 : « je ne vois pas l'info de la commune retenue pour moi donc la valeur est-elle fiable ? ». Elle n'était écrite qu'en gris, sous la base et sous le taux | ✅ testé |
+| Le taux dit son année et pourquoi : « total de 2025, le dernier publié » | ✅ testé |
+| Au bureau, les quatre boutons retrouvent leur marge, trop serrée depuis le lot 94 | ✅ vu |
 
 ### Lot 129 — Voir le mot de passe qu'on tape
 
