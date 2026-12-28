@@ -2358,7 +2358,7 @@ Aucun nombre ni graphe ajouté, déplacé ou retiré.
 | En avance, le jour prévu, en retard | Factures, tête de « C'est réglé » | Le nombre de factures de chaque cas, sur la liste affichée, filtres compris ; leur somme peut être sous le nombre de factures payées quand l'une n'a pas d'échéance |
 | Payé en (délai habituel) | Factures | Inchangé : de l'émission au paiement, pas de l'échéance au paiement |
 
-## 28/12 — Lot 135, les missions par année
+## 28/12 — Lot 140, les missions par année
 
 | Nombre | Où | Ce qu'il compte |
 |---|---|---|

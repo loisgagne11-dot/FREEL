@@ -36,7 +36,7 @@ import styles from './Activite.missions.module.css';
  * et faux du travail, dont le planning s'arrêtait en juin. « Planifié
  * jusqu'au » répond à la même question avec un jour.
  *
- * Les mois se lisent une ANNÉE à la fois, de janvier à décembre (décision 81).
+ * Les mois se lisent une ANNÉE à la fois, de janvier à décembre (décision 87).
  * Douze mois glissants montraient décembre à novembre pendant que la fiche
  * comptait jusqu'au 31 décembre : personne ne pouvait dire de quand à quand
  * couraient ses jours.
