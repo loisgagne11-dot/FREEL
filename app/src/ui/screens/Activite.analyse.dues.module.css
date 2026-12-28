@@ -1,0 +1,39 @@
+/* Les volets « À encaisser, HT » et « D'où vient le prévu » (planche `analyse-retours-28-decembre.html`). */
+.total { margin: 0 0 4px; font-size: 34px; line-height: 1.15; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--text); }
+.total small { font-size: 16px; font-weight: 500; letter-spacing: 0; color: var(--muted); }
+.action {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--line-2); border-radius: 999px;
+  background: var(--card-a); color: var(--text); font-size: 14px; font-weight: 600; text-decoration: none;
+}
+.action:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.etat { margin: 0 0 12px; font-size: 14.5px; font-weight: 600; color: var(--text); }
+.etat.ok, .note .ok { color: var(--chip-ok); }
+.etat.tard, .note .tard { color: var(--red); }
+.note .bientot { color: var(--chip-warn); }
+.liste { list-style: none; margin: 0; padding: 0; }
+.liste li { display: flex; flex-direction: column; gap: 5px; padding: 14px 0; border-top: 1px solid var(--line); }
+.liste li > a { align-self: flex-start; margin-top: 6px; }
+.tete, .note { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 10px; margin: 0; }
+.tete { font-size: 15.5px; color: var(--text); }
+.tete b { font-weight: 650; }
+.tete b:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.note { font-size: 14px; color: var(--muted); }
+.barre { display: block; height: 9px; border-radius: 5px; background: var(--tint-3); overflow: hidden; }
+.barre i { display: block; height: 100%; border-radius: 5px; background: var(--green); }
+.barre.bientot i { background: var(--amber); }
+.barre.tard i { background: var(--red); }
+.tranches { margin: 0; padding: 6px 0 0; border-top: 1px solid var(--line-2); }
+.tranches div, .compte div { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.tranches div { min-height: 32px; font-size: 14.5px; }
+.tranches dt { color: var(--muted); }
+.tranches dd, .compte dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--text); }
+.pied { padding-top: 12px; border-top: 1px solid var(--line); }
+.compte { margin: 0; }
+.compte div { padding: 11px 0; border-top: 1px solid var(--line); font-size: 15.5px; }
+.compte dt { min-width: 0; font-weight: 620; color: var(--text); }
+.compte dt small { display: block; margin-top: 2px; font-size: 14px; font-weight: 400; color: var(--muted); }
+.compte .somme { border-top: 2px solid var(--text); }
+.compte .somme dt, .compte .somme dd { font-weight: 700; }
+.manque { margin-top: 12px; padding: 14px 16px; border-radius: 14px; background: var(--amber-soft); font-size: 14.5px; color: var(--text); }
+.manque b { color: var(--chip-warn); }
+.manque p { margin: 4px 0 10px; }

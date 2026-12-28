@@ -2642,6 +2642,17 @@ Planche `direction/avis-d-impot.html`, validée le 23/12. Obligations › Revenu
 | Écarts de provisions | Dépliés par charge | Conforme ; du plus gros au plus petit |
 | Pilote | Hors planche | La carte la plus courte ne s'étire plus que de 56 px, les noms des parts ne se chevauchent plus |
 
+## 28/12 — Lot 139, l'Analyse après les retours
+
+Planche `direction/analyse-retours-28-decembre.html`, validée le 28/12.
+
+| Élément | Écart avec la planche |
+|---|---|
+| Graphe du versable, trois cartes, volets | Conforme ; au téléphone, les titres des moyennes passent sur deux lignes |
+| Anneau éclaté | Conforme ; au-delà de six clients, la liste en montre cinq et « Voir les autres » |
+| Jours d'un client | Ceux que son montant paie : la planche écrivait les jours posés, 183 pour 146 facturés |
+| Repères de droite | Conforme ; la précision passe sous la valeur quand la colonne est étroite |
+
 ## 28/12 — Lot 134, un seul chiffre d'affaires
 
 | Écran | Ce qui change | Conformité |

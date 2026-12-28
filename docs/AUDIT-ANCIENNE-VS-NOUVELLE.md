@@ -1610,6 +1610,15 @@ Fonctions nouvelles, absentes de l'ancienne version : comparer un avis d'impôt,
 | Retirer une dépense que le relevé ne montre pas | 🟢 conservé | Relevé, « Pas sur ton relevé » |
 | D'où vient le solde, ligne par ligne | 🟢 conservé | Trésorerie, volet du solde |
 
+## 28/12 — Lot 139, l'Analyse après les retours
+
+| Fonction | État | Où |
+|---|---|---|
+| Ranger ce qu'on te doit par ancienneté du retard | 🟢 conservé | Volet « À encaisser, HT », dès qu'une facture est en retard |
+| Relancer depuis l'Analyse | 🟢 ajouté | Le lien ouvre la relance de la facture, pas la liste |
+| Le poids du premier client | 🟢 remplacé | Tous les clients, finaux ou facturés ; le tableau reste derrière « Détail » |
+| Prévoir une mission aux jours posés un par un | 🟢 corrigé | « Tes journées » |
+
 ## 28/12 — Lot 134, un seul chiffre d'affaires
 
 | Fonction | État | Où |

@@ -2342,6 +2342,16 @@ Graphe ajouté : deux cumuls en **escalier**. Une ligne en biais aurait fait cro
 | Écarts de provisions, par charge | Trésorerie, Mois par mois | Provision d'avant, plus ce que le mois fait naître, moins ce qui est payé, moins la provision de fin de mois ; la somme redonne l'écart |
 | Écart avec la banque (ancien) | — | Retiré : il disait les lignes sans réponse, que le solde compte |
 
+## 28/12 — Lot 139, l'Analyse après les retours
+
+| Nombre | Où | Ce qu'il compte |
+|---|---|---|
+| Versable et versé, en moyenne | « Ce que tu te verses », en tête et en travers du graphe | Les moyennes des mois finis ; au moins deux mois finis pour tracer une ligne, aucune par exercice |
+| « +0,5 » | Au-dessus d'un mois trop versé | Le versé moins le versable |
+| « Échéance dans 16 jours » | Carte « À encaisser, HT » | La plus proche échéance d'une facture envoyée, pas encore en retard |
+| Prévu, par mission | Volet « D'où vient le prévu » | Jours × tarif ; missions moins congés font le prévu |
+| CA encaissé par client | « Tes journées » | HT, sur la période ; la somme est l'encaissé, au centime. Les jours sont ceux que le montant paie |
+
 ## 28/12 — Lot 134, un seul chiffre d'affaires
 
 | Nombre | Où | Ce qu'il compte |

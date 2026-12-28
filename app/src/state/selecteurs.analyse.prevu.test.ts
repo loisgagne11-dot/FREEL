@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { DateISO, Mois } from '../domain/types';
 import { euros } from '../domain/types';
+import { joursDuMois, joursFeries } from '../domain/calculs/calendrier';
+import { planifier } from '../domain/calculs/planification';
 import { chargerJeu } from '../test/jeu-d-essai';
-import type { Faits } from './schema';
-import { realiseEtEncaisse } from './selecteurs.analyse';
+import type { AjustementJour } from '../domain/calculs/planning';
+import { type Faits, zoneFeriesDe } from './schema';
+import { moisEntre, realiseEtEncaisse } from './selecteurs.analyse';
 import { type PrevuEtEncaisse, prevuEtEncaisse } from './selecteurs.analyse.prevu';
 
 const LE_15_DECEMBRE = new Date('2026-12-15T09:00:00Z');
@@ -78,8 +81,55 @@ describe('d’où vient l’écart', () => {
     expect(p.mois.reduce((t, m) => t + (m.alerte?.enRetard ?? 0), 0)).toBe(1_000);
   });
 
-  it('s’abstient sans rythme : pas de prévu, donc pas d’écart', () => {
-    const faits = { ...JEU, missions: [] };
-    expect(prevuEtEncaisse(faits, realiseEtEncaisse(faits, LE_15_DECEMBRE, ANNEE), LE_15_DECEMBRE)).toBeNull();
+  it('s’abstient sans jour ni facture ; avec des factures, le prévu est zéro et il dit qui manque', () => {
+    const lire = (faits: typeof JEU) => prevuEtEncaisse(faits, realiseEtEncaisse(faits, LE_15_DECEMBRE), LE_15_DECEMBRE);
+    expect(lire({ ...JEU, missions: [], recettes: [] })).toBeNull();
+    const x = lire({ ...JEU, missions: [] });
+    expect([x?.prevu, x?.causes, x?.composition.missions]).toEqual([0, [], []]);
+    expect(x?.composition.sansPlanning.map((s) => s.clientNom)).toEqual(['Agence Démo Conseil', 'Société Démo Direct']);
+  });
+});
+
+describe('d’où vient le prévu', () => {
+  /** La même mission, ses jours posés un par un au lieu d'un rythme. */
+  const posee = (id: string) => JEU.missions.map((m) => (m.id !== id ? m : {
+    ...m, entites: m.entites.map((e) => ({
+      ...e, rythmes: [], ajustements: {
+        ...Object.fromEntries(moisEntre('2025-09' as Mois, '2026-12' as Mois).flatMap((mo) =>
+          planifier(joursDuMois(mo), { rythmes: e.rythmes, ajustements: {}, feries: new Set(joursFeries(Number(mo.slice(0, 4)), zoneFeriesDe(JEU))), conges: {} })
+            .filter((j) => j.prevu > 0).map((j) => [j.date, { quotite: j.prevu } as AjustementJour]))),
+        ...e.ajustements
+      }
+    }))
+  }));
+
+  /*
+   * « Je pense que ça ne prend pas en compte la mission » (propriétaire,
+   * 28/12) : sans rythme, elle valait zéro, 3 769 € au lieu de 91 107 €.
+   * Remettre `poseSeul` à zéro fait tomber ce test.
+   */
+  it('compte les jours posés d’une mission sans rythme, sans leur retirer de congés', () => {
+    const p = prevu({ missions: posee('mis-agence') });
+    expect(p.prevu).toBeGreaterThan(80_000);
+    expect(p.composition.missions[0]?.missionId).toBe('mis-agence');
+    expect(p.composition.conges.montant).toBe(431);
+    expect(Math.abs(cause(p, 'factures')?.montant ?? 0)).toBeLessThan(5_000);
+  });
+
+  it('fait le prévu des missions moins les congés, de la plus grosse à la plus petite', () => {
+    const { composition: c, prevu: total } = prevu();
+    expect(c.missions.map((m) => [m.missionId, m.jours, m.montant])).toEqual([['mis-agence', 202, 96_960], ['mis-audit', 7, 4_200]]);
+    expect(c.conges).toEqual({ jours: 21, montant: 10_053 });
+    expect(c.missions.reduce((t, m) => t + m.montant, 0) - c.conges.montant).toBe(Math.round(total));
+    expect([c.du, c.au]).toEqual(['2025-12', '2026-11']);
+    expect(c.sansPlanning).toEqual([]);
+  });
+
+  it('nomme les factures qu’aucun planning n’annonçait, avec la mission à compléter', () => {
+    const missions = JEU.missions.map((m) => (m.id !== 'mis-audit' ? m : { ...m, entites: m.entites.map((e) => ({ ...e, rythmes: [], ajustements: {} })) }));
+    expect(prevu({ missions }).composition.sansPlanning).toEqual([
+      { clientNom: 'Société Démo Direct', missionId: 'mis-audit', mois: ['2026-05'], factures: 1, montant: 2_400 }
+    ]);
+    expect(prevu({ missions: JEU.missions.filter((m) => m.id !== 'mis-audit') }).composition.sansPlanning[0]?.missionId).toBeNull();
   });
 });

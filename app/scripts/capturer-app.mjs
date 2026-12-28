@@ -158,9 +158,9 @@ const VUES = [
     /* Lot 77 (décision 38) : le bénéfice en équation — les charges, le bénéfice
        avant impôt, l'impôt sur le revenu, ce qui reste. */
     ['benefice', '', 'Bénéfice après impôt', 'dl'],
-    ['disponible', '/versements', 'Trésorerie nette', 'svg'], ['encaisser', '/versements', 'À encaisser', 'dl'],
+    ['disponible', '/versements', 'Trésorerie nette', 'svg'], ['encaisser', '/versements', 'À encaisser', 'li'],
     ['seuil', '/journees', 'Avant le seuil de CA', 'dl, ul'], ['tjm', '/journees', 'Sur une journée', 'table, li'],
-    ['clients', '/journees', 'Ton premier client', 'li']
+    ['clients', '/journees', 'Détail', 'li'], ['prevu-compose', '/journees', 'D’où vient le prévu', 'dl']
   ].map(([nom, onglet, ligne, attendu]) => ({
     hash: `#/activite/analyse${onglet}`, nom: `activite-analyse-${nom}`, recharger: true,
     avantDOuvrir: `button:has-text("${ligne}")`, ouvrir: [ligne], attendre: `[role="dialog"] :is(${attendu})`, cadre: true
