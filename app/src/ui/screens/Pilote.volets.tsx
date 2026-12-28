@@ -133,7 +133,7 @@ function detailFacture(faits: Faits, aujourdhui: DateISO): Detail {
     info: i !== null && f.tauxImpot !== null ? (
       <Phrase>
         Le taux de {taux(f.tauxImpot)} est celui de ton simulateur&nbsp;: <Montant>{eur(i.impotAnneeProjetee)}</Montant> d’impôt
-        prévus sur <Montant>{eur(i.caProjete)}</Montant> de chiffre d’affaires.
+        prévus sur <Montant>{eur(i.caProjete)}</Montant> de CA HT projeté au 31 décembre.
       </Phrase>
     ) : null,
     nombre: f.aToi === null ? '—' : <Eur m={f.aToi} />,
@@ -195,7 +195,7 @@ function detailImpot(faits: Faits): Detail {
       <>
         <Phrase>
           Ton simulateur prévoit ≈ <Montant>{eur(i.impotAnneeProjetee)}</Montant> d’impôt pour {i.annee}, sur{' '}
-          <Montant>{eur(i.caProjete)}</Montant> de chiffre d’affaires
+          <Montant>{eur(i.caProjete)}</Montant> de CA HT projeté au 31 décembre
           {i.caProjete > 0 && <>&nbsp;: {taux(i.impotAnneeProjetee / i.caProjete)} de chaque euro encaissé</>}.
         </Phrase>
         <Phrase><b>Déjà prélevé</b>&nbsp;: tout ce qui est sorti de ton compte pro pour l’impôt {i.annee}, prélèvement ou virement. Une même somme ne compte qu’une fois.</Phrase>

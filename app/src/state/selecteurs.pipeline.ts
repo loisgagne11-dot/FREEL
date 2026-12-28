@@ -20,7 +20,7 @@ import {
   type FormuleDelai, FORMULE_PAR_DEFAUT, echeanceDe, formuleOuNull
 } from '../domain/calculs/delaiPaiement';
 import type { Faits, Mission } from './schema';
-import { moisCourant } from './selecteurs';
+import { caEncaisseAnnee, moisCourant } from './selecteurs';
 import { facturesSuivies } from './selecteurs.suivi';
 import { brouillonsDeFacture } from './selecteurs.brouillon';
 import { previsionDuMoisParMission } from './selecteurs.prevision';
@@ -266,13 +266,49 @@ export function encaissementsAttendusDeLAnnee(
   faits: Faits,
   maintenant: Date = new Date()
 ): Euros {
+  const { factures, planning } = attendusDeLAnnee(faits, maintenant);
+  return euros(factures + planning);
+}
+
+function attendusDeLAnnee(faits: Faits, maintenant: Date): { readonly factures: number; readonly planning: number } {
   const m0 = moisCourant(maintenant);
   const annee = m0.slice(0, 4);
   const horizon: Mois[] = [];
   for (let n = Number(m0.slice(5, 7)); n <= 12; n++) {
     horizon.push(`${annee}-${String(n).padStart(2, '0')}` as Mois);
   }
-  let somme = 0;
-  for (const v of encaissementsAttendusParMois(faits, horizon, maintenant).values()) somme += v;
-  return euros(somme);
+  const { factures, planning } = encaissementsAttendusDetailles(faits, horizon, maintenant);
+  const somme = (m: ReadonlyMap<Mois, number>): number => [...m.values()].reduce((t, v) => t + v, 0);
+  return { factures: somme(factures), planning: somme(planning) };
+}
+
+/**
+ * Le chiffre d'affaires d'une année, hors taxes : ce qui est ENCAISSÉ, ce qui
+ * est attendu, et leur somme, le PROJETÉ au 31 décembre. Une année close
+ * n'attend plus rien : son projeté est son encaissé.
+ *
+ * Les trois vont ensemble pour qu'aucun écran n'écrive le projeté sans pouvoir
+ * le dire. Le simulateur affichait 79 680 € sous « Chiffre d'affaires HT » :
+ * 72 480 € encaissés et une facture pas encore payée (28/12).
+ */
+export interface CaDeLAnnee {
+  readonly annee: number;
+  readonly encaisse: Euros;
+  readonly attenduFactures: Euros;
+  readonly attenduPlanning: Euros;
+  readonly attendu: Euros;
+  readonly projete: Euros;
+}
+
+export function caDeLAnnee(
+  faits: Faits, annee: number, maintenant: Date = new Date()
+): CaDeLAnnee {
+  const encaisse = caEncaisseAnnee(faits, annee);
+  const { factures, planning } = annee === Number(moisCourant(maintenant).slice(0, 4))
+    ? attendusDeLAnnee(faits, maintenant) : { factures: 0, planning: 0 };
+  return {
+    annee, encaisse,
+    attenduFactures: euros(factures), attenduPlanning: euros(planning),
+    attendu: euros(factures + planning), projete: euros(encaisse + factures + planning)
+  };
 }

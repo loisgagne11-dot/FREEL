@@ -124,6 +124,16 @@ describe('la balance', () => {
     expect(texte(c)).toMatch(/Depuis mars ?balance \+1 500 €/u);
   });
 
+  /* 76 224 € TTC passaient pour le chiffre d'affaires, à côté de 79 680 € au
+     simulateur (28/12) : le total se dit TTC, et nomme le CA qu'il contient. */
+  it('dit les entrées TTC, et le chiffre d’affaires HT et la TVA dedans', async () => {
+    poser({ recettes: useFaits.getState().faits.recettes.map((r) => ({ ...r, tvaCollectee: euros(Number(r.montant) / 5) })) });
+    render(<Versements periode={{ pas: 'exercice', debut: mois('2026-01') }} />);
+    const c = await balance();
+    fireEvent.click(within(c).getByRole('button', { name: 'Cumulé' }));
+    expect(texte(c)).toMatch(/Entré, TTC ?dont [\d ]+ € de CA HT encaissé et [\d ]+ € de TVA/u);
+  });
+
   /* Une ligne pas encore nommée peut être une échéance déjà comptée : la
      soustraire la compterait deux fois. Elle se dit à part, et s'ouvre. */
   it('laisse les lignes à classer hors de la balance, et les dit', async () => {

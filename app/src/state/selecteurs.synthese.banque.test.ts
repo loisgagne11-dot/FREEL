@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Mois } from '../domain/types';
+import { type Mois, dateISO, euros } from '../domain/types';
 import { chargerJeu, le } from '../test/jeu-d-essai';
 import { beneficeNetEntre } from './selecteurs.analyse';
 import { etatDuCarnet } from './selecteurs.carnet';
@@ -127,6 +127,23 @@ describe('le régime', () => {
   /* Un seul dépassement ne fait pas perdre le micro : il en faut deux de suite. */
   it('dit le plafond dépassé en 2027 et le micro conservé en 2028', () => {
     expect(S.regime).toMatchObject({ anneeEnCoursDepasse: false, anneePrevueDepasse: true, perduEn: null });
+  });
+
+  /* 80 000 € en 2025 passent les 77 700 € de 2025, pas les 83 600 € qui
+     décident du régime de 2027 (BOI-BNC-DECLA-20-10, § 110) : jugés à leur
+     propre année, le micro se disait perdu un an trop tôt et le prévisionnel
+     de 2027 se refusait. */
+  it('juge 2025 au seuil de l’année dont le régime se joue', () => {
+    const [a, b] = JEU.recettes.filter((r) => r.encaisseeLe !== null);
+    const f = {
+      ...JEU, entreprise: { ...JEU.entreprise, debutActivite: dateISO('2024-01-01') },
+      recettes: [
+        { ...a!, montant: euros(80_000), tvaCollectee: euros(0), encaisseeLe: dateISO('2025-06-02') },
+        { ...b!, montant: euros(90_000), tvaCollectee: euros(0), encaisseeLe: dateISO('2026-06-02') }
+      ]
+    };
+    expect(previsionnelDe(f, AU_15_DECEMBRE).statut).not.toBe('refuse');
+    expect(syntheseBanque(f, AU_15_DECEMBRE).regime.perduEn).not.toBe(2027);
   });
 });
 
