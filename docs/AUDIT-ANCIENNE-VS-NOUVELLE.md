@@ -1610,6 +1610,12 @@ Fonctions nouvelles, absentes de l'ancienne version : comparer un avis d'impôt,
 | Retirer une dépense que le relevé ne montre pas | 🟢 conservé | Relevé, « Pas sur ton relevé » |
 | D'où vient le solde, ligne par ligne | 🟢 conservé | Trésorerie, volet du solde |
 
+## 28/12 — Lot 129, voir le mot de passe
+
+| Fonction | État | Où |
+|---|---|---|
+| Afficher ou masquer le mot de passe tapé | 🟢 nouveau | Accueil ; Réglages › Compte (connexion, création, nouveau mot de passe, suppression) |
+
 ## 28/12 — Lot 130, payée en avance ou en retard
 
 | Fonction | État | Où |

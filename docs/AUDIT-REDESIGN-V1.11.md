@@ -2642,6 +2642,10 @@ Planche `direction/avis-d-impot.html`, validée le 23/12. Obligations › Revenu
 | Écarts de provisions | Dépliés par charge | Conforme ; du plus gros au plus petit |
 | Pilote | Hors planche | La carte la plus courte ne s'étire plus que de 56 px, les noms des parts ne se chevauchent plus |
 
+## 28/12 — Lot 129, voir le mot de passe
+
+Un œil de 44 px dans le champ, à droite, repris de celui qui masque les montants. La planche `connexion.html` ne le montre pas : ajout demandé par le propriétaire après sa validation.
+
 ## 28/12 — Lot 130, payée en avance ou en retard
 
 | Écran | Planche `factures-ponctualite.html` | Livré |

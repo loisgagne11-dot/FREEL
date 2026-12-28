@@ -411,6 +411,15 @@ La page donnait la date de paiement et la date attendue, dans deux colonnes : l'
 | **Une facture payée rangée en « Un souci »** (TVA à vérifier) garde son avance ou son retard | ✅ testé |
 | **« dans 17 jours »**, sous la date attendue, prend l'ambre de « Tu attends le paiement » | ✅ captures relues |
 | **La colonne du geste, vide dans « C'est réglé »**, est rendue aux dates | ✅ captures relues à 390, 820, 1024 et 1440, en calme et en nuit |
+| `npm run verifier` vert (327 fichiers, 5 163 tests) ; six mutations, toutes tuées ; écran différé le plus lourd 38,52 / 40 Ko | ✅ |
+
+### Lot 129 — Voir le mot de passe qu'on tape
+
+Demandé par le propriétaire le 28/12 : « le petit bouton pour voir le mot de passe qu'on a écrit ».
+
+| Ligne | État |
+|---|---|
+| **Un œil dans chaque champ de mot de passe** : connexion, création du compte, nouveau mot de passe et sa confirmation, suppression du compte. Il se re-masque dès qu'on valide | ✅ testé, muté, captures 1440 et 390 |
 
 ### Lot 126 — Le solde calé sur le relevé (décision 76, schéma 53)
 
