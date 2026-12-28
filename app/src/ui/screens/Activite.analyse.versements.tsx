@@ -349,7 +349,8 @@ function GrapheVersable({ barres, parAn, moisCourant: m0, telephone, moyennes, o
   ].flatMap((x) => (x.v === null ? [] : [{ ...x, v: x.v }]));
   const marge = traits.length === 0 ? 0 : telephone ? 34 : 42;
   const pas = (l - marge) / n;
-  const large = Math.min(telephone ? 20 : 32, pas * 0.72);
+  // Plus large au téléphone : le versé s'écrit dans la barre, et y débordait.
+  const large = telephone ? Math.min(20, pas * 0.84) : Math.min(32, pas * 0.72);
   const etroit = pas < 34;
   const base = h - 28;
   const max = Math.max(1, ...barres.map((b) => Math.max(b.versable ?? 0, b.verse ?? 0)), ...traits.map((x) => x.v));

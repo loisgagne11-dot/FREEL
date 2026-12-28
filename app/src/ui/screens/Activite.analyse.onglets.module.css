@@ -97,7 +97,7 @@
 .cadre { position: relative; min-width: 0; }
 .graphe { display: block; width: 100%; overflow: visible; }
 .valeur { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; fill: var(--text); pointer-events: none; }
-.surVert { fill: var(--on-accent); }
+.surVert { fill: var(--on-accent); letter-spacing: -0.04em; }
 .valeurAmbre { fill: var(--amber); }
 .valeurMuette { fill: var(--muted); }
 .valeurVerte { fill: var(--green); }
