@@ -1616,6 +1616,15 @@ Fonctions nouvelles, absentes de l'ancienne version : comparer un avis d'impôt,
 |---|---|---|
 | Savoir de quelle commune viennent la base et le taux | 🟢 gardé | Sur sa propre ligne, avec l'adresse à un lien |
 
+## 28/12 — Lot 135, l'Analyse après les retours
+
+| Fonction | État | Où |
+|---|---|---|
+| Ranger ce qu'on te doit par ancienneté du retard | 🟢 conservé | Volet « À encaisser, HT », dès qu'une facture est en retard |
+| Relancer depuis l'Analyse | 🟢 ajouté | Le lien ouvre la relance de la facture, pas la liste |
+| Le poids du premier client | 🟢 remplacé | Tous les clients, finaux ou facturés ; le tableau reste derrière « Détail » |
+| Prévoir une mission aux jours posés un par un | 🟢 corrigé | « Tes journées » |
+
 ## 28/12 — Lot 134, un seul chiffre d'affaires
 
 | Fonction | État | Où |
