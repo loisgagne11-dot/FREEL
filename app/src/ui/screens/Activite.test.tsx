@@ -127,7 +127,7 @@ describe('délais de paiement', () => {
     render(<Factures />);
     const utilisateur = userEvent.setup();
     await utilisateur.click(screen.getByRole('tab', { name: /^Clients/ }));
-    // L'onglet est chargé à la demande, et ouvre sur l'année (lot 140) : la fiche se choisit.
+    // L'onglet est chargé à la demande, et ouvre sur l'année (lot 141) : la fiche se choisit.
     await utilisateur.click(await screen.findByRole('button', { name: /en retard de/ }));
     await screen.findByRole('heading', { name: /Ses paiements/ });
 

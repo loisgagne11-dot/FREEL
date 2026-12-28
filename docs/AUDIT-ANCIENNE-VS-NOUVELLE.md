@@ -1652,7 +1652,7 @@ Fonctions nouvelles, absentes de l'ancienne version : comparer un avis d'impôt,
 | Savoir si une facture a été payée en avance ou en retard | 🟢 nouveau | Factures, sous la date de paiement ; au téléphone, dans la ligne d'état |
 | Dates d'émission, d'échéance et de paiement, montants, gestes | 🟢 conservé | Mêmes rangées, même détail |
 
-## 28/12 — Lot 140, Clients ouvre sur l'année
+## 28/12 — Lot 141, Clients ouvre sur l'année
 
 | Fonction | État | Où |
 |---|---|---|

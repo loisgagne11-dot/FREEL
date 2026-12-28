@@ -52,7 +52,7 @@ async function ouvrir(onglet: 'Clients' | 'Missions') {
   // Les deux onglets sont chargés à la demande : attendre leur arrivée.
   if (onglet === 'Clients') {
     await screen.findByText(/^Encaissé en|Aucun client enregistré/, { selector: 'button, p' });
-    // La page ouvre sur l'année (lot 140) : la fiche du premier client se choisit.
+    // La page ouvre sur l'année (lot 141) : la fiche du premier client se choisit.
     const premier = document.querySelector('[data-cle]');
     if (premier !== null) await utilisateur.click(premier);
   }

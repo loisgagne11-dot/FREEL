@@ -2687,7 +2687,7 @@ Un œil de 44 px dans le champ, à droite, repris de celui qui masque les montan
 | Factures, « Tu attends le paiement » | « dans 17 jours » en ambre | Conforme |
 | Tablette, 820 et 1024 px | Hors planche | La colonne « Payée » s'élargit pour tenir le statut sur une ligne |
 
-## 28/12 — Lot 140, Clients ouvre sur l'année
+## 28/12 — Lot 141, Clients ouvre sur l'année
 
 | Écran | Planche `clients-annee.html` | Livré |
 |---|---|---|
