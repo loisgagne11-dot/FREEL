@@ -2351,6 +2351,10 @@ Graphe ajouté : deux cumuls en **escalier**. Une ligne en biais aurait fait cro
 | CA de l'année, encaissé et projeté | Pilote, Analyse, Synthèse, seuils | `caEncaisseEntre` et `caDeLAnnee`, seules additions |
 | Seuil de l'an passé | Analyse, volet du seuil ; Synthèse ; Frais réels | Celui de l'année dont le régime se joue : 83 600 € pour 2025, et non 77 700 € |
 
+## Lot 128 — La commune de la CFE (28/12)
+
+Aucun nombre ne change ; la commune retenue (`trouverCommuneCfe`) se lit sur sa ligne.
+
 ## 28/12 — Lot 129, voir le mot de passe
 
 Aucun nombre ni graphe ajouté, déplacé ou retiré.

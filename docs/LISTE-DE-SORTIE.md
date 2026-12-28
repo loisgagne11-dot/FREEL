@@ -412,6 +412,14 @@ L'Analyse écrivait en cumul le total entré sur le compte, TVA comprise, et le 
 
 Limite : le seuil de 2029 n'est pas connu. D'ici là, 2027 et 2028 se jugent à 83 600 €. L'onglet Clients compte encore par date d'émission ; son lot le change.
 
+### Lot 128 — La commune de la CFE, en toutes lettres
+
+| Ligne | État |
+|---|---|
+| **La commune du siège a sa ligne**, en tête de « Ce qui fait ta CFE », avec un lien vers l'adresse. Demande du 28/12 : « je ne vois pas l'info de la commune retenue pour moi donc la valeur est-elle fiable ? ». Elle n'était écrite qu'en gris, sous la base et sous le taux | ✅ testé |
+| Le taux dit son année et pourquoi : « total de 2025, le dernier publié » | ✅ testé |
+| Au bureau, les quatre boutons retrouvent leur marge, trop serrée depuis le lot 94 | ✅ vu |
+
 ### Lot 129 — Voir le mot de passe qu'on tape
 
 Demandé par le propriétaire le 28/12 : « le petit bouton pour voir le mot de passe qu'on a écrit ».

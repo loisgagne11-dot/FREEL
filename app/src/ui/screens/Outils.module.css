@@ -10,6 +10,7 @@
    peut passer sur deux lignes : la rangée tenait ici et débordait de 4 px à la
    police de la machine d'intégration (voir `Onglets.module.css`). */
 .vues button[role] { flex: 1 1 auto; min-height: 44px; padding: 4px 6px; line-height: 1.2; }
+@media (min-width: 761px) { .vues button[role] { padding: 4px 14px; } }
 
 .carte {
   display: grid; grid-template-columns: minmax(0, 1fr); padding: 16px;
@@ -32,6 +33,9 @@
 .nom { flex: 1 1 auto; min-width: 0; font-weight: 500; }
 .nom small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
 .valeur { font-family: var(--mono); font-size: 15.5px; font-weight: 600; white-space: nowrap; }
+/* Un nom de commune se lit comme un mot, et peut passer à la ligne : « Saint-Remy-en-Bouzemont-Saint-Genest-et-Isson ». */
+.commune { font-family: "Hanken Grotesk", system-ui, sans-serif; white-space: normal; text-align: right; overflow-wrap: anywhere; }
+.valeur:has(.commune) { flex: 0 1 auto; max-width: 60%; text-align: right; }
 .calcul > div:first-child .ligne > .valeur { padding-right: 13px; }
 .calcul > div:first-child .ligne > .valeur:has(.pas) { padding-right: 0; }
 .total { border-top: 1.5px solid var(--text); }
