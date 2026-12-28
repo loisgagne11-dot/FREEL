@@ -413,6 +413,7 @@ La page ouvrait la fiche du premier client, et comptait par date d'émission : s
 | **« Qui te fait travailler »**, par client final ou par client facturé ; le même anneau sur la fiche d'une agence à plusieurs clients | ✅ testé |
 | **« Encaissé avant FREEL »** se lit à part : sans lui, la liste ne faisait pas son total | ✅ testé |
 | Écrans relus à 360, 390, 820, 1024 et 1440 px, dans les quatre thèmes | ✅ |
+| `npm run verifier` vert (330 fichiers, 5 199 tests) ; cinq mutations, toutes tuées | ✅ |
 
 Limite : quand une agence reçoit deux factures le même mois, une par client final, chacune est partagée selon tous les jours de ce mois-là. La somme est juste, le partage entre les deux est une estimation.
 
