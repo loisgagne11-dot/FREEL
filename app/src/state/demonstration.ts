@@ -9,8 +9,8 @@ import { completerFaits } from './schema.migrations';
 import { obligationsEntre } from './selecteurs.obligations';
 
 /**
- * Le dossier du mode démo : 80 000 € HT encaissés par an, en dix factures de
- * 8 000 € (lot 142, demande du 28/12 : « simple à comprendre »).
+ * Le dossier du mode démo : 100 000 € HT encaissés par an, en dix factures de
+ * 10 000 € (lot 142, demande du 28/12 : « simple à comprendre »).
  *
  * ─────────────────────────────────────────────────────────────────────────
  * CONSTRUIT POUR LE JOUR OÙ ON L'OUVRE, ET NON DÉCALÉ
@@ -20,12 +20,14 @@ import { obligationsEntre } from './selecteurs.obligations';
  * changeaient donc avec la date, et le 28 décembre il accueillait un inconnu
  * par « sept choses à faire », dont une erreur d'URSSAF qui n'en était pas une.
  *
- * Seize jours par mois à 500 €, sauf en août et en novembre ; la facture part
- * à la fin du mois, l'argent arrive le 3 suivant. Le premier semestre vaut
- * donc 40 000 € encaissés, l'année 80 000 €, et cela se vérifie de tête.
+ * Seize jours par mois à 625 €, sauf en août et en novembre ; la facture part
+ * à la fin du mois, l'argent arrive le 3 suivant. Fin juin, 60 000 €
+ * encaissés ; fin décembre, 100 000 € : cela se vérifie de tête.
  *
- * Pas 100 000 € : le plafond du micro-BNC est de 83 600 € en 2026, et la
- * démonstration se serait ouverte sur un dépassement.
+ * 100 000 € dépasse le plafond du micro-BNC (83 600 € en 2026) : choix du
+ * propriétaire, prévenu, le 29/12. L'an passé reste donc à 54 000 €, sous le
+ * plafond : deux années de suite au-dessus feraient sortir du régime que la
+ * démonstration affiche.
  *
  * Les déclarations et leurs paiements ne sont pas écrits ici : ils reprennent
  * ce que l'application calcule, sinon ils cesseraient de tomber juste au
@@ -64,7 +66,7 @@ export function dossierDemonstration(aujourdhui: DateISO): Faits {
     { cle: 'novak', client: 'Atelier Novak', adresse: '12 rue des Arts, 69002 Lyon', objet: 'Identité de marque',
       tjm: 375, debut: creation, fin: iso(annee - 1, 10, 31), couleur: '#38bdf8' },
     { cle: 'lumen', client: 'Studio Lumen', adresse: '8 quai de Seine, 75019 Paris', objet: 'Refonte du site',
-      tjm: 500, debut: iso(annee - 1, 12, 1), fin: null, couleur: '#22c55e' }
+      tjm: 625, debut: iso(annee - 1, 12, 1), fin: null, couleur: '#22c55e' }
   ];
 
   const recettes: Record<string, unknown>[] = [];
@@ -155,7 +157,7 @@ export function dossierDemonstration(aujourdhui: DateISO): Faits {
     mouvementsBancaires: mouvements as never,
     comptes: [{ id: 'cpt-pro-demo', libelle: 'Compte pro démo' }] as never,
     soldeInitial: euros(5000), soldeInitialAu: decaler(creation, -1), reserve: euros(5000), besoinMensuel: euros(3000),
-    objectifCaAnnuel: euros(80_000)
+    objectifCaAnnuel: euros(100_000)
   });
   return declarerEtPayer(sansDeclarations, creation, aujourdhui);
 }

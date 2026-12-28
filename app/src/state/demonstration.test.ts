@@ -9,6 +9,7 @@ import { obligationsEntre } from './selecteurs.obligations';
 import { etatPilote } from './selecteurs.pilote';
 import { recettesEncaissees } from './selecteurs';
 
+const PLAFOND_MICRO_BNC = 83_600;
 const a9h = (j: string) => new Date(`${j}T09:00:00Z`);
 const encaisse = (f: Faits, prefixe: string, au = '9999') => recettesEncaissees(f)
   .filter((r) => r.encaisseeLe.startsWith(prefixe) && r.encaisseeLe <= au).reduce((t, r) => t + r.montant, 0);
@@ -18,13 +19,13 @@ const jours: DateISO[] = [...Array.from({ length: 26 }, (_, k) =>
 
 /** Demande du 28/12 : « simple à comprendre ». Les totaux se refont de tête. */
 describe('le mode démo', () => {
-  it('80 000 € HT encaissés sur l’année, en dix factures de 8 000 €', () => {
+  it('100 000 € HT encaissés sur l’année, en dix factures de 10 000 €', () => {
     const f = dossierDemonstration(dateISO('2027-12-31'));
-    expect(encaisse(f, '2027')).toBe(80_000);
+    expect(encaisse(f, '2027')).toBe(100_000);
     const payees = recettesEncaissees(f).filter((r) => r.encaisseeLe.startsWith('2027'));
-    expect(payees.map((r) => r.montant)).toEqual(Array(10).fill(8000));
-    expect(encaisse(f, '2027', '2027-06-30')).toBe(48_000);
-    expect(f.objectifCaAnnuel).toBe(80_000);
+    expect(payees.map((r) => r.montant)).toEqual(Array(10).fill(10_000));
+    expect(encaisse(f, '2027', '2027-06-30')).toBe(60_000);
+    expect(f.objectifCaAnnuel).toBe(100_000);
   });
 
   it.each(jours)('le %s : reconnu, valide, rien en retard, de quoi se verser', (jour) => {
@@ -32,7 +33,11 @@ describe('le mode démo', () => {
     expect(motifRefusFaits(f)).toBeNull();
     expect(estLeJeuDeDemonstration(f.entreprise)).toBe(true);
     const sujets = aTraiter(f, a9h(jour));
-    expect(sujets.filter((s) => s.gravite === 'retard').map((s) => s.id)).toEqual([]);
+    // 100 000 € dépassent le plafond de 83 600 € : la démo doit le dire, et ne crier que cela.
+    const auDessus = encaisse(f, jour.slice(0, 4)) > PLAFOND_MICRO_BNC;
+    expect(sujets.filter((s) => s.gravite === 'retard').map((s) => s.id)).toEqual(auDessus ? ['plafond-micro'] : []);
+    // Deux années de suite au-dessus feraient sortir du régime que la démo affiche.
+    expect(encaisse(f, String(Number(jour.slice(0, 4)) - 1))).toBeLessThan(PLAFOND_MICRO_BNC);
     expect(sujets.filter((s) => s.id.startsWith('ecart-')).map((s) => s.id)).toEqual([]);
     const e = etatPilote(f, f.echeances, a9h(jour));
     expect(e.tresorerie.versable).toBeGreaterThan(0);
