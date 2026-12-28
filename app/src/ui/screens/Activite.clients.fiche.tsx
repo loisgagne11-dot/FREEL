@@ -1,4 +1,4 @@
-import { type ReactNode, Suspense, lazy, useId, useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import type { DateISO } from '../../domain/types';
 import { dateISO } from '../../domain/types';
 import { joursEntre } from '../../domain/dates';
@@ -14,6 +14,8 @@ import { Montant } from '../components/Montant';
 import { Sheet } from '../components/Sheet';
 import { useToast } from '../components/Toasts';
 import { eur, initiales } from '../format';
+import { PourquoiLesJours, Repartition, useClientsFinauxDe } from './Activite.clients.annee';
+import { Partie } from './Activite.clients.pieces';
 import { combien, delaiPrevu, enJours, enPart, libellePays, verdictDesPaiements } from './Activite.clients.lecture';
 import {
   MOIS_COURTS, clientsFinaux, dansNJours, jourEtMoisLong, pastilleDeLEtat
@@ -60,7 +62,8 @@ export function FicheClient({ vue, annee, aujourdhui, telephone, onRetour, onOuv
     </a>
   );
 
-  const part = vue.part !== null && vue.nombre > 0 ? `HT, ${enPart(vue.part)} du total` : 'HT';
+  const part = vue.part !== null && vue.part > 0 ? `HT, ${enPart(vue.part)} du total` : 'HT';
+  const payees = `${combien(vue.nombre, 'facture')} ${vue.nombre > 1 ? 'payées' : 'payée'}`;
   const doit = vue.du === 0 ? 'tout est réglé'
     : vue.duTtc === null ? 'HT' : <>HT, soit <Montant>{eur(vue.duTtc)}</Montant> TTC</>;
   const median = vue.delai?.delaiMedian ?? null;
@@ -69,6 +72,9 @@ export function FicheClient({ vue, annee, aujourdhui, telephone, onRetour, onOuv
 
   const attentes = <Attentes vue={vue} aujourdhui={aujourdhui} onRelancer={setARelancer} />;
   const paiements = <Paiements paiements={vue.paiements} barres={telephone ? BARRES.telephone : BARRES.bureau} />;
+  const finaux = useClientsFinauxDe(vue.nom, annee);
+  const sesFinaux = finaux === null ? null
+    : <Repartition parts={finaux} taille={telephone ? 120 : 150} libelle={`Encaissé en ${annee} par client final`} />;
   const missions = <Missions vue={vue} aujourdhui={aujourdhui} />;
   const coordonnees = vue.fiche === null
     ? <p className={styles.note}>{anonyme
@@ -99,10 +105,10 @@ export function FicheClient({ vue, annee, aujourdhui, telephone, onRetour, onOuv
         <>
           <a className={styles.rangee} href={lienFactures(vue.nom)}>
             <span>
-              <strong>Facturé en {annee}</strong>
+              <strong>Encaissé en {annee}</strong>
               <small>{part}, {combien(vue.nombre, 'facture')}</small>
             </span>
-            <b><Montant>{eur(vue.facture)}</Montant></b>
+            <b><Montant>{eur(vue.encaisse)}</Montant></b>
             <span aria-hidden="true">›</span>
           </a>
           <Partie titre="Il te doit" sous={doit} ouverte
@@ -110,6 +116,12 @@ export function FicheClient({ vue, annee, aujourdhui, telephone, onRetour, onOuv
           <Partie titre="Il paie en" sous={prevu === '' ? null : `prévu : ${prevu}`}
             valeur={<b>{median === null ? '—' : enJours(median)}</b>}>{paiements}
             <p className={styles.note}>Comment ce délai se calcule <PourquoiLaMediane /></p></Partie>
+          {finaux !== null && (
+            <Partie titre="Ses clients finaux" sous={`encaissé en ${annee}`} ouverte valeur={<b>{finaux.length}</b>}>
+              {sesFinaux}
+              <p className={styles.note}>Part de chacun selon tes jours <PourquoiLesJours /></p>
+            </Partie>
+          )}
           <Partie titre="Ses missions" sous={null} valeur={<b>{vue.missions.length}</b>}>{missions}</Partie>
           <Partie titre="Ses coordonnées" sous={completude(vue)} valeur={null}>
             {coordonnees}
@@ -121,10 +133,10 @@ export function FicheClient({ vue, annee, aujourdhui, telephone, onRetour, onOuv
         <>
           <dl className={styles.chiffres}>
             <div>
-              <dt>Facturé en {annee}</dt>
-              <dd><Montant>{eur(vue.facture)}</Montant></dd>
+              <dt>Encaissé en {annee}</dt>
+              <dd><Montant>{eur(vue.encaisse)}</Montant></dd>
               <dd>{part}</dd>
-              {vue.nombre > 0 && <dd><a href={lienFactures(vue.nom)}>{combien(vue.nombre, 'facture')} ›</a></dd>}
+              {vue.nombre > 0 && <dd><a href={lienFactures(vue.nom)}>{payees} ›</a></dd>}
             </div>
             <div>
               <dt>Il te doit</dt>
@@ -144,6 +156,7 @@ export function FicheClient({ vue, annee, aujourdhui, telephone, onRetour, onOuv
             </div>
             <div>
               <section><h3>Ses paiements <PourquoiLaMediane /></h3>{paiements}</section>
+              {finaux !== null && <section><h3>Ses clients finaux en {annee} <PourquoiLesJours /></h3>{sesFinaux}</section>}
               <section><h3>Ses missions</h3>{missions}</section>
             </div>
           </div>
@@ -178,38 +191,6 @@ function completude({ fiche, tvaIntracomManquante }: VueClient): string {
 }
 
 const estFrancais = (c: Client): boolean => c.pays === '' || c.pays.toUpperCase() === 'FR';
-
-function Partie({ titre, sous, valeur, ouverte = false, children }: {
-  readonly titre: string;
-  readonly sous: ReactNode;
-  readonly valeur: ReactNode;
-  readonly ouverte?: boolean;
-  readonly children: ReactNode;
-}) {
-  const [depliee, setDepliee] = useState(ouverte);
-  const id = useId();
-  return (
-    <section>
-      <h3 className={styles.titrePli}>
-        <button type="button" className={styles.rangee} aria-expanded={depliee} aria-controls={id}
-          onClick={() => setDepliee(!depliee)}>
-          <span><strong>{titre}</strong>{sous !== null && <small>{sous}</small>}</span>
-          {valeur ?? <span />}
-          <Chevron ouvert={depliee} />
-        </button>
-      </h3>
-      <div id={id} className={styles.contenuPli} hidden={!depliee}>{children}</div>
-    </section>
-  );
-}
-
-export function Chevron({ ouvert }: { readonly ouvert: boolean }) {
-  return (
-    <svg className={styles.chevron} viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-      <path d={ouvert ? 'M3 10l5-5 5 5' : 'M3 6l5 5 5-5'} />
-    </svg>
-  );
-}
 
 function Soucis({ vue, onSaisirTva }: { readonly vue: VueClient; readonly onSaisirTva: () => void }) {
   const n = vue.sansTva.length;

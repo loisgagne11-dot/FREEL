@@ -247,7 +247,7 @@ const VUES = [
     avantDOuvrir: 'h2:has-text("Factures")', ouvrir: ['Voir le détail de la facture 2026-003', 'Vérifier la TVA', 'Non, elle n’était pas due'],
     attendre: 'button:has-text("TVA non due")', cadre: true, hauteur: 1300 },
   { hash: '#/reglages/tva/passage', nom: 'reglages-tva-passage', attendre: 'text=Cumul HT' },
-  { hash: '#/factures/clients', nom: 'factures-clients', handoff: 'activite-clients', attendre: 'text=Facturé en' },
+  { hash: '#/factures/clients', nom: 'factures-clients', handoff: 'activite-clients', attendre: 'text=Encaissé en' },
   /* La rédaction, avec son aperçu vivant : elle s'apparie à
      `pilote-nouvelle-facture` du handoff. L'écran n'est pas une modale chez
      nous, mais c'est le même atelier : saisie à gauche, document à droite. */

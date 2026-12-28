@@ -3,6 +3,7 @@ import { dateISO, euros } from '../domain/types';
 import { chargerJeu, le } from '../test/jeu-d-essai';
 import type { Client, Faits, Mission, Recette } from './schema';
 import { faitsVides } from './schema';
+import { caEncaisseAnnee } from './selecteurs';
 import { vueClients } from './selecteurs.clients';
 
 const LE_15 = le(2026, 12, 15);
@@ -21,12 +22,20 @@ describe('vueClients — le jeu d’essai au 15 décembre 2026', () => {
   const vue = vueClients(chargerJeu(), 2026, LE_15);
   const [agence, direct] = vue.actifs;
 
-  it('classe les clients du plus gros facturé au plus petit, et leurs parts font le total', () => {
-    expect(vue.facture).toBe(77160);
-    expect(vue.actifs.map((v) => [v.nom, v.facture, v.nombre])).toEqual([
-      ['Agence Démo Conseil', 72960, 11], ['Société Démo Direct', 4200, 2]
+  it('classe les clients du plus gros encaissé au plus petit, et leur somme est le chiffre d’affaires', () => {
+    expect(vue.encaisse).toBe(72480);
+    expect(vue.actifs.map((v) => [v.nom, v.encaisse, v.nombre])).toEqual([
+      ['Agence Démo Conseil', 70080, 11], ['Société Démo Direct', 2400, 1]
     ]);
-    expect(agence?.part).toBeCloseTo(0.9456, 3);
+    expect(agence?.part).toBeCloseTo(0.9669, 3);
+  });
+
+  it('dit le même encaissé que tous les écrans, chaque année', () => {
+    for (const annee of [2025, 2026]) {
+      const v = vueClients(chargerJeu(), annee, LE_15);
+      expect(v.encaisse).toBe(caEncaisseAnnee(chargerJeu(), annee));
+      expect([...v.actifs, ...v.autres].reduce((t, x) => t + x.encaisse, 0) + v.avantFreel).toBeCloseTo(v.encaisse, 2);
+    }
   });
 
   it('dit ce que chacun doit, HT et TTC, et quand il paierait à son habitude', () => {
@@ -104,7 +113,26 @@ describe('vueClients — ce que l’ancien onglet montrait et qui ne se perd pas
     ]);
     const vue = vueClients(faits, 2026, LE_15);
     expect([vue.actifs.map((v) => v.nom), vue.autres.map((v) => v.nom)]).toEqual([['A'], ['B']]);
-    expect(vueClients(faits, 2024, LE_15)).toMatchObject({ autres: [], facture: 0 });
+    expect(vueClients(faits, 2024, LE_15)).toMatchObject({ autres: [], encaisse: 0 });
+  });
+
+  // Émise en décembre, payée en janvier : elle est de l'année où l'argent arrive.
+  it('range une facture à l’année de son paiement, et un remboursement à la sienne', () => {
+    const faits = dossier([client('A')], [
+      facture('a', 'A', 500, '2025-12-20', '2026-01-10'), facture('b', 'A', 300, '2025-11-02', '2025-12-01'),
+      facture('av', 'A', -300, '2026-02-01', '2026-02-01', { annuleEcriture: 'b' })
+    ]);
+    expect(vueClients(faits, 2025, LE_15).actifs[0]).toMatchObject({ encaisse: 300, nombre: 0 });
+    expect(vueClients(faits, 2026, LE_15).actifs[0]).toMatchObject({ encaisse: 200, nombre: 1 });
+  });
+
+  it('dit à part les totaux repris d’avant FREEL, sans en faire un client', () => {
+    const vue = vueClients(dossier([client('A')], [
+      facture('a', 'A', 500, '2026-03-01', '2026-03-20'),
+      facture('rep', 'Encaissé avant FREEL', 1500, '2026-01-31', '2026-01-31', { reprise: true })
+    ]), 2026, LE_15);
+    expect(vue).toMatchObject({ encaisse: 2000, avantFreel: 1500 });
+    expect(vue.actifs.map((v) => [v.nom, v.part])).toEqual([['A', 0.25]]);
   });
 
   it('ne compte ni brouillon, ni avoir, ni facture annulée', () => {
@@ -113,6 +141,6 @@ describe('vueClients — ce que l’ancien onglet montrait et qui ne se perd pas
       facture('av', 'A', -500, '2026-12-02', null, { annuleEcriture: 'f' }),
       facture('br', 'A', 700, '2026-12-02', null, { emiseLe: null })
     ]), 2026, LE_15);
-    expect([...vue.actifs, ...vue.autres][0]).toMatchObject({ facture: 0, nombre: 0, du: 0, part: null });
+    expect([...vue.actifs, ...vue.autres][0]).toMatchObject({ encaisse: 0, nombre: 0, du: 0, part: null });
   });
 });

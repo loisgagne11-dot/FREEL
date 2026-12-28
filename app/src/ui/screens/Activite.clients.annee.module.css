@@ -1,0 +1,53 @@
+/* L'année de tous les clients. Mesures de la planche `clients-annee.html` (28/12). */
+
+.titre { display: flex; align-items: center; gap: 6px; font-size: 16px; font-weight: 650; }
+.capitale { display: inline-block; }
+.capitale::first-letter { text-transform: uppercase; }
+.repliee { padding-block: 2px; }
+.repliee button { border-top: 0; }
+
+.bloc { padding-top: 20px; }
+.bloc + .bloc { margin-top: 22px; border-top: 1px solid var(--line); }
+.bloc h3 { font-size: 16px; font-weight: 650; }
+
+.resume { grid-template-columns: 1fr 1fr; margin-top: 0 !important; border-bottom-width: 0; }
+.resume dt + dd { font-size: 21px; }
+
+.mois { display: flex; align-items: flex-start; gap: 4px; margin: 14px 0 8px; }
+.mois > span { flex: 1; min-width: 0; text-align: center; }
+.mois small { display: block; margin-top: 6px; font-size: 12px; white-space: nowrap; }
+.zone { display: flex; flex-direction: column; justify-content: flex-end; height: 140px; padding-top: 20px; }
+.recu, .attendu { position: relative; display: block; min-height: 2px; border-radius: 6px 6px 2px 2px; }
+.recu { background: var(--green); }
+.attendu { border: 1.5px dashed var(--chip-warn); }
+.recu b, .attendu b { position: absolute; right: -6px; bottom: calc(100% + 4px); left: -6px; font-size: 12px; font-weight: 650; line-height: 1; font-variant-numeric: tabular-nums; }
+.attendu b { color: var(--chip-warn); }
+/* Sous l'attendu du même mois, le nombre se lit dans la barre : au-dessus, il tomberait dans les pointillés. */
+.dessous { border-radius: 0 0 2px 2px; }
+.dessous b { bottom: 4px; color: var(--on-accent); }
+.cleAttendu { width: 10px; height: 10px; border: 1.5px dashed var(--chip-warn); border-radius: 3px; }
+
+@media (min-width: 1001px) { .deux { grid-template-columns: 1.25fr 1fr; } }
+
+.enTete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.repartition { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; margin-top: 14px; }
+.parts { flex: 1 1 180px; min-width: 0; }
+.parts li { position: relative; padding: 10px 0 10px 22px; }
+.parts li + li { border-top: 1px solid var(--line); }
+.parts i { position: absolute; top: 15px; left: 0; width: 10px; height: 10px; border-radius: 3px; }
+.parts p + p { display: flex; justify-content: space-between; gap: 12px; margin-top: 3px; color: var(--muted); font-size: 13px; }
+
+.paiements h4 { margin: 0; color: var(--muted); font-size: 13.5px; font-weight: 600; }
+.paiements ul + h4 { margin-top: 14px; }
+.paiements li { display: flex; gap: 12px; padding: 10px 0; }
+.paiements li + li { border-top: 1px solid var(--line); }
+.paiements li > span { flex: none; width: 58px; color: var(--muted); font-size: 13.5px; }
+.paiements li > div { flex: 1; min-width: 0; }
+.paiements li p + p { margin-top: 3px; font-size: 13.5px; }
+.paiements > p { margin-top: 10px; }
+
+@media (min-width: 761px) {
+  .mois { gap: 14px; }
+  .repartition { column-gap: 18px; }
+  .zone { height: 156px; }
+}

@@ -2699,6 +2699,15 @@ Planche `direction/achats-categories.html`, validée le 28/12. Relu à 390, 1 02
 | Factures, « Tu attends le paiement » | « dans 17 jours » en ambre | Conforme |
 | Tablette, 820 et 1024 px | Hors planche | La colonne « Payée » s'élargit pour tenir le statut sur une ligne |
 
+## 28/12 — Lot 141, Clients ouvre sur l'année
+
+| Écran | Planche `clients-annee.html` | Livré |
+|---|---|---|
+| Clients, bureau | Total sélectionné à gauche, année à droite | Conforme. Le choix « Client final / Client facturé » passe sous le titre : à 1440 px il ne tenait pas à côté du « i » |
+| Clients, téléphone | Une carte par sujet, paiements repliés | Conforme à 390 px ; à 360 px l'anneau passe au-dessus de sa liste |
+| Fiche d'une agence | Anneau « Ses clients finaux » | Conforme ; absent quand elle n'en a qu'un |
+| Tablette, 820 et 1024 px | Hors planche | L'année sous la liste |
+
 ## 28/12 — Lot 140, les missions par année
 
 | Écran | Planche `missions-par-annee.html` | Livré |

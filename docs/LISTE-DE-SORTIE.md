@@ -97,6 +97,7 @@ Légende : ✅ fait · ◐ partiel · ⬜ pas fait.
 | 80 | Un seul CA, et dire s'il est encaissé ou projeté, HT ou TTC | ✅ demandé le 28/12 : « Il faut pas plusieurs calcul quand on parle du CA il faudrait n'avoir qu'une même formule et piocher l'info au même endroit », puis « Faut indiqué si c'est un CA projeté ou la valeur HT réalisé actuellement dans ce cas » et, sur le cumul de l'Analyse, « faut bien indiquer que c'est du TTC alors » | Lot 134 |
 | 81 | L'Analyse après ses retours : moyennes sur le graphe, délai avant retard, d'où vient le prévu, CA de tous les clients | ✅ demandé le 28/12 : « j'aimerais la moyenne sur la période de ce que je peux me verser et la moyenne de ce que je me suis versé aussi sur le graph avec deux lignes », « combien de jours il reste avant que la prochaine facture soit en retard », « sur quoi est basé le prévu ? », « un camembert éclaté de la répartition du CA par client et pas juste le premier ». Planche `analyse-retours-28-decembre.html` validée le même jour : « Nickel » | Lot 139 |
 | 82 | Achats : une catégorie posée automatiquement, et ce qui revient séparé de ce qui est ponctuel | ✅ demandé le 28/12, planche `achats-categories.html` validée le même jour (« Nickel »). Une catégorie devinée se lit avec sa raison, ne s'enregistre pas et n'ouvre aucun droit à TVA. La mutuelle compte dans les dépenses | Lot 136 |
+| 88 | Clients ouvre sur l'année, tous clients réunis, et dit ce que chaque client final a payé | ✅ demandé le 28/12 : « à l'ouverture on est direct sur un client, ça serait bien […] qu'il y ait les indicateurs de l'année confondant tous les clients, des graph, les paiement », et « un camembert quelque part » pour une mission à deux clients. Planche `clients-annee.html` validée le même jour (« Ok ») | Lot 141 |
 | 68 | FREEL aide à repérer une erreur d'impôt : cases à laisser vides, avis comparé, prélèvement anormal | ✅ demandé le 23/12 : « c'est aussi un atout que l'appli peut avoir, si j'ai fait l'erreur dautres peuvent aussi la faire », planche `avis-d-impot.html` validée le même jour : « je valide le model » | Lot 116. |
 | 64 | Le relevé rangé par rubrique, comparé au prévu du mois | ✅ planche `releve-par-rubrique.html` validée le 23/12. Sa demande, au test du lot 111 : « ça reste compliqué à mettre a jour. c'est possible d'essayer de repartir automatiquement entre categories genre "autre dépense réccurente" […], URSSAF, Impot, TVA, CFE, Rémunération (que dans ce cas de figure, on a le "dont impot") ensuite faut voir si on peut faire un rapprochement par rapport aux previsions de sorties et de rentrée par mois. […] et répondre juste sur les trucs ou ya un doute surtout pour les impots ». Sa réponse à la planche : « beaucoup plus lisible et plus simple pour faire les rapprochement. presque ça pourrait lors d'un import indiquer qu'une facture a été payée et proposer de changer le statut en 1 clic dans le pilote. code et je teste ». Lu comme : FREEL range tout, un seul « Enregistrer » écrit, parce qu'encaisser une facture entre au livre des recettes ; le Pilote propose la facture trouvée payée, et ce clic n'écrit qu'elle | Lot 112. |
 | 63 | Le rapprochement du relevé, à plusieurs, et les dépenses qui reviennent | ✅ planche `rapprochement.html` validée le 23/12. Sa demande : « t'as une liste de dépenses anticipée […] il faut que je puisse en définir. comme ma rc pro et qu'il comprenne que ces depenses sont une depenses reccurentes […] le rapprochement peut se faire partiellement si le montant colle. par exemple j'ai deux virement vers mon compte pro pour 3 prelevements ». Sa réponse, mot pour mot : « faut pouvoir ajouter la facture a posteriori comme justificatif et faut aussi pouvoir le rajouté independament du relevé et que le rapprochement se fasse lorsque j'ajouterai un relevé à jour. partons sur ta proposition et je teste et je te fais un retour ». Lu comme : la planche telle quelle ; un achat noté avant le relevé se range seul à l'import (montant et date), ce que la décision 41 laissait à confirmer ; une combinaison de lignes se propose et ne se classe jamais seule | Lot 111 |
@@ -419,6 +420,21 @@ La carte montrait douze mois glissants, décembre à novembre, et 254 jours ; la
 | **Aucune fonction perdue** : chaque nombre de l'ancienne page et de la version banque comparé avant de coder (`AUDIT-ANCIENNE-VS-NOUVELLE.md`) | ✅ |
 | **Le projet et le foyer s'enregistrent** (`projetImmobilier`, schéma 44), demandé le 22/12 : « synthese : enregistrer ». Seul ce qui a été changé est écrit : un taux de départ jamais touché suit le barème | ✅ testé, rouverture et fichier fabriqué compris |
 
+### Lot 141 — Clients ouvre sur l'année (décision 88)
+
+La page ouvrait la fiche du premier client, et comptait par date d'émission : son total n'était celui d'aucun autre écran.
+
+| Ligne | État |
+|---|---|
+| **Encaissé, et non plus facturé**, sur la liste, la fiche et le total : le chiffre d'affaires de l'Analyse, au centime | ✅ testé, muté |
+| **L'année à l'ouverture** : moyenne par mois entier, à encaisser, délai, douze mois avec l'attendu, paiements attendus et reçus. Le total de la liste y ramène | ✅ testé, muté |
+| **« Qui te fait travailler »**, par client final ou par client facturé ; le même anneau sur la fiche d'une agence à plusieurs clients | ✅ testé |
+| **« Encaissé avant FREEL »** se lit à part : sans lui, la liste ne faisait pas son total | ✅ testé |
+| Écrans relus à 360, 390, 820, 1024 et 1440 px, dans les quatre thèmes | ✅ |
+| `npm run verifier` vert (5 257 tests) ; cinq mutations, toutes tuées | ✅ |
+
+Limite : quand une agence reçoit deux factures le même mois, une par client final, chacune est partagée selon tous les jours de ce mois-là. La somme est juste, le partage entre les deux est une estimation.
+
 ### Lot 138 — Trésorerie, les mouvements du mois en cascade (décision 85)
 
 Le volet de « Mois par mois » disait tout en trois listes de même poids : on n'y lisait ni ce qui était rentré, ni ce qui était parti en provisions, ni ce qui restait.
@@ -487,7 +503,7 @@ L'Analyse écrivait en cumul le total entré sur le compte, TVA comprise, et le 
 | **« Ce qui entre et ce qui sort » se dit TTC**, et l'entrée nomme le CA HT et la TVA qu'elle contient | ✅ testé, muté |
 | **L'an passé se juge au seuil de l'année dont le régime se joue** (BOI-BNC-DECLA-20-10, § 110) : 80 000 € en 2025 ne sont pas un dépassement pour 2027 | ✅ testé, muté sur quatre calculs |
 
-Limite : le seuil de 2029 n'est pas connu. D'ici là, 2027 et 2028 se jugent à 83 600 €. L'onglet Clients compte encore par date d'émission ; son lot le change.
+Limite : le seuil de 2029 n'est pas connu. D'ici là, 2027 et 2028 se jugent à 83 600 €. L'onglet Clients, qui comptait par date d'émission, suit au lot 141.
 
 ### Lot 130 — Payée en avance ou en retard (décision 77)
 
