@@ -1609,3 +1609,10 @@ Fonctions nouvelles, absentes de l'ancienne version : comparer un avis d'impôt,
 | Écart entre les faits et les lignes du relevé (`ecartAvecLaBanque`) | 🟢 remplacé | Le solde compte les lignes : l'écart se mesure à la banque |
 | Retirer une dépense que le relevé ne montre pas | 🟢 conservé | Relevé, « Pas sur ton relevé » |
 | D'où vient le solde, ligne par ligne | 🟢 conservé | Trésorerie, volet du solde |
+
+## 28/12 — Lot 130, payée en avance ou en retard
+
+| Fonction | État | Où |
+|---|---|---|
+| Savoir si une facture a été payée en avance ou en retard | 🟢 nouveau | Factures, sous la date de paiement ; au téléphone, dans la ligne d'état |
+| Dates d'émission, d'échéance et de paiement, montants, gestes | 🟢 conservé | Mêmes rangées, même détail |

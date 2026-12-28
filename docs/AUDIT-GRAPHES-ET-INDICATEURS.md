@@ -2341,3 +2341,11 @@ Graphe ajouté : deux cumuls en **escalier**. Une ligne en biais aurait fait cro
 | FREEL / Ta banque / Écart | « Compare avec ta banque » | Au jour de la dernière ligne, lignes écartées comprises : ce que la banque affiche |
 | Écarts de provisions, par charge | Trésorerie, Mois par mois | Provision d'avant, plus ce que le mois fait naître, moins ce qui est payé, moins la provision de fin de mois ; la somme redonne l'écart |
 | Écart avec la banque (ancien) | — | Retiré : il disait les lignes sans réponse, que le solde compte |
+
+## 28/12 — Lot 130, payée en avance ou en retard
+
+| Nombre | Où | Ce qu'il compte |
+|---|---|---|
+| Jours en avance, en retard | Factures, chaque facture payée | Date de paiement moins échéance affichée (`ecartDePaiement`) ; zéro se dit « le jour prévu » |
+| En avance, le jour prévu, en retard | Factures, tête de « C'est réglé » | Le nombre de factures de chaque cas, sur la liste affichée, filtres compris ; leur somme peut être sous le nombre de factures payées quand l'une n'a pas d'échéance |
+| Payé en (délai habituel) | Factures | Inchangé : de l'émission au paiement, pas de l'échéance au paiement |

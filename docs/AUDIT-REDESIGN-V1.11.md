@@ -2641,3 +2641,12 @@ Planche `direction/avis-d-impot.html`, validée le 23/12. Obligations › Revenu
 | « Compare avec ta banque » | Question, égal, écart | Conforme, au bureau et à 390 px |
 | Écarts de provisions | Dépliés par charge | Conforme ; du plus gros au plus petit |
 | Pilote | Hors planche | La carte la plus courte ne s'étire plus que de 56 px, les noms des parts ne se chevauchent plus |
+
+## 28/12 — Lot 130, payée en avance ou en retard
+
+| Écran | Planche `factures-ponctualite.html` | Livré |
+|---|---|---|
+| Factures, « C'est réglé », bureau | Statut coloré sous la date de paiement, compte en tête | Conforme |
+| Factures, « C'est réglé », téléphone | Statut dans la ligne d'état | Conforme. Une ligne trop longue se coupe avant « 33 jours en avance », jamais au milieu |
+| Factures, « Tu attends le paiement » | « dans 17 jours » en ambre | Conforme |
+| Tablette, 820 et 1024 px | Hors planche | La colonne « Payée » s'élargit pour tenir le statut sur une ligne |
