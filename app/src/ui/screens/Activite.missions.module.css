@@ -42,14 +42,8 @@
 
 /* ── La période ── */
 
-.entete { display: flex; align-items: center; justify-content: space-between; margin: -8px 0 6px; }
+.entete { display: flex; align-items: center; justify-content: space-between; margin: -8px 0 14px; }
 .entete h2 { font-size: 17px; font-weight: 650; }
-.pas { display: flex; align-items: center; justify-content: space-between; margin: -8px -12px 4px; font-size: 14px; font-weight: 600; }
-.entete .pas { margin: 0 -12px 0 0; }
-.pas button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--muted); font: inherit; font-size: 20px; cursor: pointer; }
-.pas button:hover:not(:disabled) { background: var(--tint-2); color: var(--text); }
-.pas button:disabled { opacity: .35; cursor: default; }
-
 /* ── Les lignes ── */
 
 .groupe { display: flex; align-items: baseline; justify-content: space-between; padding: 14px 0 6px; font-size: 13.5px; font-weight: 650; }
@@ -95,7 +89,6 @@
 
 .axe, .charge { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); text-align: center; font-variant-numeric: tabular-nums; }
 .axe { color: var(--muted); font-size: 12.5px; }
-.carte .axe small { display: block; height: 15px; color: var(--text); font-size: 12px; font-weight: 600; line-height: 1; }
 .courant { color: var(--text); font-weight: 700; }
 .charge { font-size: 12px; }
 .charge i { position: relative; display: block; width: 20px; height: 64px; margin: 0 auto 5px; overflow: hidden; border-radius: 5px; background: var(--tint-3); }
@@ -111,7 +104,15 @@
 .carte .titreCharge { margin-bottom: 12px; }
 .titreCharge small, .pied small { display: block; margin-top: 2px; }
 .empilee { padding: 11px 0; border-top: 1px solid var(--line); }
-.axe + .liste { margin-top: 12px; }
+
+/* Du planning de l'année à ce qu'il en reste à produire. */
+.total { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 14px; }
+.carte .total { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.total dt { display: flex; align-items: center; gap: 6px; min-height: 21px; color: var(--muted); font-size: 13px; white-space: nowrap; }
+.total dd { font-size: 17px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.total dd + dd { font-size: 14.5px; }
+.total em { color: var(--muted); font-size: 13px; font-style: normal; font-weight: 500; }
+.axe + .liste, .total + .liste { margin-top: 14px; }
 .empilee > b { display: block; margin-bottom: 9px; font-size: 14px; font-weight: 650; }
 .carte .empilee p { margin: 9px 0 6px; font-size: 13px; }
 
@@ -141,6 +142,15 @@
 .reste dl { display: flex; align-items: flex-end; justify-content: space-between; }
 .reste dt { color: var(--muted); font-size: 13.5px; }
 .reste dd { font-size: 25px; font-weight: 650; letter-spacing: -.015em; font-variant-numeric: tabular-nums; }
+.periode { display: block; }
+.reste .annees { margin-top: 12px; }
+.annees li { display: grid; grid-template-columns: 50px 1fr auto; padding: 5px 0; font-variant-numeric: tabular-nums; }
+.annees li > :last-child { font-weight: 550; }
+.conges { display: flex; align-items: flex-start; justify-content: space-between; color: var(--muted); }
+.reste .conges { margin-top: 8px; }
+.conges > span { display: inline-flex; align-items: center; gap: 6px; }
+.conges b { color: var(--text); font-weight: 550; text-align: right; }
+.conges small { display: block; }
 .avancement { display: block; height: 8px; margin-top: 10px; overflow: hidden; border-radius: 9px; background: var(--tint-3); }
 .avancement i { display: block; height: 100%; border-radius: 9px; background: var(--green); }
 .avancement .depasse { background: var(--amber); }
@@ -162,6 +172,8 @@
 .semaine .demi { background: linear-gradient(90deg, var(--green-line) 50%, var(--tint-2) 50%); color: var(--text); }
 
 .carte .faits { margin-top: 14px; padding-top: 8px; border-top: 1px solid var(--line); }
+.fiche .titreBloc { margin-top: 10px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 14.5px; font-weight: 650; }
+.titreBloc + .faits { margin-top: 0; padding-top: 4px; border-top: 0; }
 .faits > div { display: flex; justify-content: space-between; gap: 16px; padding: 7px 0; }
 .faits dt { display: flex; align-items: center; height: 21px; color: var(--muted); white-space: nowrap; }
 .faits dd { min-width: 0; font-weight: 550; text-align: right; overflow-wrap: anywhere; }
@@ -203,7 +215,6 @@
 @media (min-width: 761px) and (max-width: 1020px) {
   .tete, .ligne, .sousLigne, .pied { grid-template-columns: 150px minmax(0, 1fr); column-gap: 12px; }
   .axe { font-size: 11px; letter-spacing: -.03em; }
-  .carte .axe small { font-size: 11px; }
   .carte .charge small { letter-spacing: -.05em; }
 }
 @media (min-width: 761px) and (max-width: 1319px) {
@@ -214,3 +225,4 @@
 @media (min-width: 1320px) {
   .deux { grid-template-columns: minmax(0, 1fr) 378px; }
 }
+

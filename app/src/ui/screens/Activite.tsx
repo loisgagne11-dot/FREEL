@@ -338,7 +338,7 @@ export function Activite({ mois: moisChoisi, onMois }: ProprietesActivite = {}) 
                 {telephone && ficheOuverte === '' && (
                   <div className={dessin.bascule} role="group" aria-label="Vue des missions">
                     <button type="button" aria-pressed={vueMissions === 'liste'} onClick={() => setVueMissions('liste')}>Liste</button>
-                    <button type="button" aria-pressed={vueMissions === 'mois'} onClick={() => setVueMissions('mois')}>12 mois</button>
+                    <button type="button" aria-pressed={vueMissions === 'mois'} onClick={() => setVueMissions('mois')}>Par mois</button>
                   </div>
                 )}
                 <button type="button" className={telephone ? styles.actionRonde : styles.actionPilule} aria-label="Ajouter une mission"

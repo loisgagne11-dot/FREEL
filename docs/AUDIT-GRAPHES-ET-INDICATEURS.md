@@ -2395,6 +2395,15 @@ seules remplace « n règles ».
 | En avance, le jour prévu, en retard | Factures, tête de « C'est réglé » | Le nombre de factures de chaque cas, sur la liste affichée, filtres compris ; leur somme peut être sous le nombre de factures payées quand l'une n'a pas d'échéance |
 | Payé en (délai habituel) | Factures | Inchangé : de l'émission au paiement, pas de l'échéance au paiement |
 
+## 28/12 — Lot 140, les missions par année
+
+| Nombre | Où | Ce qu'il compte |
+|---|---|---|
+| Au planning, déjà faits, congés à poser, pas comptés, à produire | Missions, sous les mois | Une année civile ; la soustraction tombe juste, et « à produire » est la somme des fiches |
+| Jours et montant HT par année | Fiche | Les jours à venir de la mission, au tarif de chaque date |
+| Congés déjà retirés | Fiche | Congés posés sur ses jours, plus sa part des congés de Réglages à poser |
+| Jours et part des jours ouvrés, par mois | Missions | Inchangés ; janvier à décembre, le « % » passe dans le titre |
+
 ## 28/12 — Lot 137, le mode démo et le premier envoi
 
 | Nombre | Où | Règle |

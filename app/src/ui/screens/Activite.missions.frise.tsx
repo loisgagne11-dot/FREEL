@@ -10,7 +10,7 @@ import { rangDuMois } from './Activite.missions.titre';
 import styles from './Activite.missions.module.css';
 
 /**
- * Les barres des douze mois : ce qui est au planning, ce qui est ouvert et vide.
+ * Les barres des mois d'une année : ce qui est au planning, ce qui est ouvert et vide.
  *
  * ─────────────────────────────────────────────────────────────────────────
  * PLEIN VEUT DIRE « DES JOURS SONT POSÉS »
@@ -100,9 +100,8 @@ export function Axe({ mois, courant, telephone }: {
 }) {
   return (
     <div className={styles.axe} aria-hidden="true">
-      {mois.map(({ mois: m }, i) => (
+      {mois.map(({ mois: m }) => (
         <span key={m} data-axe="" className={m === courant ? styles.courant : undefined}>
-          {!telephone && <small>{i === 0 || rangDuMois(m) === 0 ? m.slice(0, 4) : ''}</small>}
           {(telephone ? MOIS_LETTRES : MOIS_COURTS)[rangDuMois(m)]}
         </span>
       ))}
@@ -111,8 +110,8 @@ export function Axe({ mois, courant, telephone }: {
 }
 
 /** Les jours de chaque mois et leur part des jours ouvrés : l'occupation, mois par mois. */
-export function Charge({ mois, courant, resume, telephone }: {
-  readonly mois: readonly MoisDuCarnet[]; readonly courant: Mois; readonly resume: string; readonly telephone: boolean;
+export function Charge({ mois, courant, resume }: {
+  readonly mois: readonly MoisDuCarnet[]; readonly courant: Mois; readonly resume: string;
 }) {
   return (
     <div className={styles.charge} role="img" aria-label={resume}>
@@ -122,7 +121,7 @@ export function Charge({ mois, courant, resume, telephone }: {
           <b className={m.jours === 0 && m.mois >= courant ? styles.attente : undefined}>
             {m.jours === null ? '—' : `${m.estime ? '≈' : ''}${formaterJours(Math.round(m.jours * 10) / 10)}`}
           </b>
-          <small>{m.jours === null || m.occupation === null ? '' : `${Math.round(m.occupation * 100)}${telephone ? '' : ' %'}`}</small>
+          <small>{m.jours === null || m.occupation === null ? '' : `${Math.round(m.occupation * 100)}`}</small>
         </span>
       ))}
     </div>

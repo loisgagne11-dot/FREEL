@@ -2699,6 +2699,13 @@ Planche `direction/achats-categories.html`, validée le 28/12. Relu à 390, 1 02
 | Factures, « Tu attends le paiement » | « dans 17 jours » en ambre | Conforme |
 | Tablette, 820 et 1024 px | Hors planche | La colonne « Payée » s'élargit pour tenir le statut sur une ligne |
 
+## 28/12 — Lot 140, les missions par année
+
+| Écran | Planche `missions-par-annee.html` | Livré |
+|---|---|---|
+| Missions, bureau et 390 px | L'année, le calcul sous les mois, la fiche datée | Conforme. « Congés à prendre » s'écrit « Congés à poser » : ceux déjà posés sont à prendre aussi, et déjà hors du planning |
+| Mission sans date de fin | Hors planche | « Pas comptés » s'ajoute au calcul quand des jours sont posés au-delà de douze mois |
+
 ## 28/12 — Lot 137, le mode démo et le premier envoi
 
 Planche `premier-envoi.html`. Écarts :

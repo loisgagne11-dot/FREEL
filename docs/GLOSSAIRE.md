@@ -94,7 +94,7 @@ porte pas.
 | Terme | Ce qu'il compte |
 |---|---|
 | **Carnet de commandes** | Les missions signées : leurs jours restant à produire et ce qu'ils facturent. Une mission sans date de fin ni volume compte ses jours à venir au planning, douze mois au plus ; sans planning non plus, elle ne se compte pas, et l'écran le dit. Un seul calcul, `etatDuCarnet`, pour Activité › Missions et la Synthèse. |
-| **Reste à produire** | Pour une mission, ses jours signés qui restent à travailler et leur valeur, hors taxes. Leur somme est le carnet de commandes. |
+| **Reste à produire** | Pour une mission, ses jours signés qui restent à travailler et leur valeur, hors taxes. Leur somme est le carnet de commandes. Congés posés et congés de Réglages encore à poser retirés, sauf d'un volume commandé, dû en entier. S'écrit toujours avec sa période. |
 | **Planifié jusqu'au** | Le dernier jour posé au planning d'une mission signée. Ce n'est pas la fin du contrat : une mission sans date de fin a un planning qui s'arrête. |
 | **TJM** | Le tarif journalier d'une mission, hors taxes. |
 | **TJM moyen** | Le CA au planning de l'année ÷ ses jours au planning : une moyenne **pondérée par les jours**. Sans planning, la moyenne simple des tarifs signés, et la source le dit. |
