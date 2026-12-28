@@ -1,4 +1,5 @@
 .anneau { flex: none; display: block; }
 .anneau path { stroke-width: 3; stroke-linejoin: round; }
 .total { font-size: 19px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; fill: var(--text); }
-.unite { font-size: 14px; fill: var(--muted); }
+/* 12 px au moins une fois l’anneau réduit à 168 px au téléphone. */
+.unite { font-size: 16px; fill: var(--muted); }
