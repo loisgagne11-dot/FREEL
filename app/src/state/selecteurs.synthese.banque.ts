@@ -27,7 +27,7 @@ import { dureeMaxHcsf, tauxEffortHcsf } from '../domain/bareme/hcsf';
 import type { DateISO, Euros, Mois, Resolution, TypeActivite } from '../domain/types';
 import { euros } from '../domain/types';
 import type { Faits } from './schema';
-import { caEncaisseAnnee, dateDuJour, debutTvaLe, moisCourant, recettesEncaissees, vlAu } from './selecteurs';
+import { caEncaisseAnnee, caEncaisseEntre, dateDuJour, debutTvaLe, moisCourant, vlAu } from './selecteurs';
 import { premierMoisConnu } from './selecteurs.debut';
 import { poidsParClientEntre } from './selecteurs.activite';
 import { type BeneficeProjete, beneficeNetProjete, encoursParAnciennete, moisEntre } from './selecteurs.analyse';
@@ -133,14 +133,11 @@ const ANNEES_MOYENNEES = 3;
  */
 export function revenuRetenuEntre(faits: Faits, du: Mois, au: Mois): Resolution<RevenuRetenu> {
   const annees = [...new Set(moisEntre(du, au).map((m) => Number(m.slice(0, 4))))];
-  const recettes = recettesEncaissees(faits);
   let total = 0;
   let reference: Exclude<Resolution<Euros>, { statut: 'refuse' }> | null = null;
   for (const a of annees) {
-    const ca = recettes
-      .filter((r) => r.encaisseeLe.startsWith(String(a)) && r.encaisseeLe.slice(0, 7) >= du && r.encaisseeLe.slice(0, 7) <= au)
-      .reduce<number>((t, r) => t + r.montant, 0);
-    const r = revenuApresAbattement(euros(ca), `${a}-12` as Mois, faits.entreprise.typeActivite);
+    const ca = caEncaisseEntre(faits, du > `${a}-01` ? du : `${a}-01`, au < `${a}-12` ? au : `${a}-12`);
+    const r = revenuApresAbattement(ca, `${a}-12` as Mois, faits.entreprise.typeActivite);
     if (r.statut === 'refuse') return r;
     total += r.valeur;
     if (reference === null || r.statut === 'hypothese') reference = r;
@@ -276,16 +273,21 @@ export interface RegimeBanque {
 }
 
 function regimeDe(faits: Faits, projeteEnCours: number, prevu: { annee: number; ca: number } | null, annee: number): RegimeBanque {
-  const plafondDe = (a: number): Resolution<Euros> =>
-    plafondMicro(`${a}-01` as Mois, faits.entreprise.typeActivite, faits.entreprise.debutActivite);
-  const depasse = (a: number, ca: number): boolean => { const p = plafondDe(a); return p.statut !== 'refuse' && ca > p.valeur; };
-  const avant = depasse(annee - 1, caEncaisseAnnee(faits, annee - 1));
+  const plafondDe = (a: number, regimeEn: number | null = null): Resolution<Euros> =>
+    plafondMicro(`${a}-01` as Mois, faits.entreprise.typeActivite, faits.entreprise.debutActivite, regimeEn);
+  // Au seuil de l'année dont le régime se joue, celle qui suit la seconde des deux.
+  const depasse = (a: number, ca: number, regimeEn: number = a + 1): boolean => {
+    const p = plafondDe(a, regimeEn);
+    return p.statut !== 'refuse' && ca > p.valeur;
+  };
+  const avant = depasse(annee - 1, caEncaisseAnnee(faits, annee - 1), annee + 1);
   const enCours = depasse(annee, projeteEnCours);
   const suivante = prevu !== null && depasse(prevu.annee, prevu.ca);
   return {
     plafond: plafondDe(prevu?.annee ?? annee), anneeEnCoursDepasse: enCours,
     dejaDepasse: depasse(annee, caEncaisseAnnee(faits, annee)), anneePrevueDepasse: suivante,
-    perduEn: avant && enCours ? annee + 1 : enCours && suivante ? annee + 2 : null
+    perduEn: avant && enCours ? annee + 1
+      : depasse(annee, projeteEnCours, annee + 2) && suivante ? annee + 2 : null
   };
 }
 

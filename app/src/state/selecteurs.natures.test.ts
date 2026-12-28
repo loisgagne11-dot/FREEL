@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { type Mois, dateISO, euros } from '../domain/types';
 import { chargerJeu } from '../test/jeu-d-essai';
+import { caEncaisseEntre } from './selecteurs';
 import { tresorerieDeLAnnee } from './selecteurs.tresorerie';
 import { balanceCumulee, fluxParExercice, fluxParNature } from './selecteurs.natures';
 
@@ -42,6 +43,15 @@ describe('ce qui entre et ce qui sort, par nature', () => {
     const avant = flux[10]?.arrive;
     expect((nov?.impot ?? 0) - (avant?.impot ?? 0)).toBeCloseTo(400, 2);
     expect((nov?.versement ?? 0) - (avant?.versement ?? 0)).toBeCloseTo(600, 2);
+  });
+
+  /* 76 224 € entrés TTC se lisaient comme le chiffre d'affaires (28/12) : la
+     TVA retirée des entrées doit rendre LE CA encaissé, au centime. */
+  it('les entrées sans leur TVA sont le chiffre d’affaires encaissé', () => {
+    const clos = flux.slice(0, 11).flatMap((f) => (f.arrive === null ? [] : [f.arrive]));
+    const tva = clos.reduce((t, n) => t + n.tvaRecue, 0);
+    expect(tva).toBeGreaterThan(0);
+    expect(clos.reduce((t, n) => t + n.entrees, 0) - tva).toBeCloseTo(caEncaisseEntre(jeu, '2026-01', '2026-11'), 2);
   });
 
   it('une ligne à classer se dit à côté, sans entrer dans la balance', () => {

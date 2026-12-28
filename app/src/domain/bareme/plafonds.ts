@@ -17,6 +17,13 @@
  * Les plafonds 2026 (83 600 € / 203 100 €, arrêté du 27/01/2026) sont
  * confirmés pour 2026-2028 (vérifié le 07/11/2026).
  *
+ * UNE REVALORISATION VAUT POUR LES ANNÉES DÉJÀ PASSÉES. Pour savoir si le
+ * micro s'applique en N, les recettes de N-1 et de N-2 se comparent au seuil
+ * fixé pour N, pas à celui de leur propre année (BOI-BNC-DECLA-20-10, § 110,
+ * relu le 28/12/2026). Contre-exemple : 80 000 € en 2025 passent les 77 700 €
+ * de 2025 mais pas les 83 600 € de 2026 ; comptés comme un dépassement, ils
+ * annonçaient une sortie du micro en 2027 à qui n'en sort pas.
+ *
  * L'année de création, le plafond est proratisé : plafond × jours d'existence
  * dans l'année / 365 (exemple officiel : 203 100 × 335 / 365 = 186 407 €,
  * fiche F23267 vérifiée le 13/05/2026). Le plein plafond à une entreprise
@@ -85,9 +92,11 @@ const derniere = (): PeriodePlafond | undefined => PERIODES_PLAFONDS[PERIODES_PL
 export function plafondMicro(
   m: Mois,
   type: TypeActivite,
-  debutActivite: DateISO | null = null
+  debutActivite: DateISO | null = null,
+  /** L'année dont on juge le régime (N) : son seuil s'applique aux recettes de `m`. Sans elle, le seuil de `m`. */
+  regimeEn: number | null = null
 ): Resolution<Euros> {
-  const r = plafondDuMois(m, type);
+  const r = plafondDuMois(regimeEn === null ? m : mois(`${regimeEn}-01`), type);
   // Date inconnue : plafond plein, comme `seuilsTvaPourAnnee` — pas de
   // pénalisation inventée sur une date qu'on ne connaît pas.
   if (r.statut === 'refuse' || debutActivite === null
@@ -142,9 +151,10 @@ export function depasseLePlafond(
   caEncaisseAnnee: Euros,
   m: Mois,
   type: TypeActivite,
-  debutActivite: DateISO | null = null
+  debutActivite: DateISO | null = null,
+  regimeEn: number | null = null
 ): Resolution<boolean> {
-  const plafondR = plafondMicro(m, type, debutActivite);
+  const plafondR = plafondMicro(m, type, debutActivite, regimeEn);
   if (!estUtilisable(plafondR)) return plafondR;
 
   const depasse = caEncaisseAnnee > plafondR.valeur;

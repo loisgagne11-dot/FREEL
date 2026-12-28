@@ -2,6 +2,7 @@ import { type ReactNode, useId } from 'react';
 import { AvecInfo } from '../components/Intitule';
 import { Montant } from '../components/Montant';
 import { eur } from '../format';
+import type { RevenuDUneAnnee } from '../../state/selecteurs.simulateurs';
 import s from './Outils.module.css';
 
 /** Un montant à l'euro ; le vrai moins, et jamais « −0 € ». */
@@ -54,6 +55,20 @@ export function LigneSaisie({ nom, precision, valeur, unite = '€', modifie = f
       </span>
     </div>
   );
+}
+
+/**
+ * Encaissé ou projeté : à côté de CHAQUE chiffre d'affaires d'un simulateur
+ * (demande du propriétaire, 28/12). 79 680 € se lisait comme un acquis, avec
+ * une facture de l'année pas encore payée dedans.
+ */
+export function NatureDuCa({ r }: { readonly r: Pick<RevenuDUneAnnee, 'caEncaisse' | 'caPrevu' | 'natureDuCa'> }) {
+  switch (r.natureDuCa) {
+    case 'essai': return <>ton essai</>;
+    case 'clos': return <>encaissé dans l’année</>;
+    case 'encaisse': return <>encaissé à ce jour</>;
+    case 'projete': return <>projeté au 31 décembre&nbsp;: <Euro m={r.caEncaisse} /> encaissés, <Euro m={r.caPrevu} /> attendus</>;
+  }
 }
 
 /** Une question, sa réponse en une phrase ; à droite, l'image qui la justifie. */

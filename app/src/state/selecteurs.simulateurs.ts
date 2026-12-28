@@ -3,8 +3,7 @@ import { champsDuFoyerManquants, type FoyerFiscalImpot } from '../domain/calculs
 import type { EntreesImpotFoyer } from '../domain/calculs/impotDuFoyer.detail';
 import type { FoyerFiscal } from '../domain/calculs/comparateurVl';
 import type { Faits } from './schema';
-import { caEncaisseAnnee } from './selecteurs';
-import { encaissementsAttendusDeLAnnee } from './selecteurs.pipeline';
+import { caDeLAnnee } from './selecteurs.pipeline';
 import { foyerDe } from './selecteurs.foyer';
 
 /**
@@ -35,8 +34,12 @@ export interface RevenuDUneAnnee {
   readonly type: TypeActivite;
   /** `null` : rien d'encaissé ni d'attendu, et rien de saisi. */
   readonly ca: number | null;
+  /** La part déjà encaissée du chiffre d'affaires des faits. */
+  readonly caEncaisse: number;
   /** La part prévue du chiffre d'affaires des faits : factures à recevoir et planning. */
   readonly caPrevu: number;
+  /** Ce qu'est `ca` : un montant essayé, l'encaissé d'une année close, celui à ce jour, ou le projeté au 31 décembre. */
+  readonly natureDuCa: 'essai' | 'clos' | 'encaisse' | 'projete';
   readonly foyer: FoyerFiscalImpot;
   /** Les champs du foyer que ni Réglages ni l'essai ne donnent. */
   readonly manquants: readonly string[];
@@ -52,9 +55,8 @@ export interface RevenuDUneAnnee {
 export function revenuDeLAnnee(
   faits: Faits, annee: number, saisies: SaisiesImpot = {}, maintenant: Date = new Date()
 ): RevenuDUneAnnee {
-  const encaisse = caEncaisseAnnee(faits, annee);
-  const caPrevu = annee === maintenant.getFullYear() ? Number(encaissementsAttendusDeLAnnee(faits, maintenant)) : 0;
-  const caDesFaits = Math.round(encaisse + caPrevu);
+  const { encaisse, attendu: caPrevu, projete } = caDeLAnnee(faits, annee, maintenant);
+  const caDesFaits = Math.round(projete);
   const base = foyerDe(faits, annee);
   const ou = (cle: ChampFoyer, fait: Euros | null): Euros | null => {
     const s = saisies[cle];
@@ -76,7 +78,8 @@ export function revenuDeLAnnee(
   const parts = foyer.partsFiscales !== null && foyer.partsFiscales > 0 ? foyer.partsFiscales : 1;
   return {
     annee, mois: moisDe(`${annee}-12`), type: faits.entreprise.typeActivite,
-    ca, caPrevu: Math.round(caPrevu), foyer, manquants: champsDuFoyerManquants(foyer),
+    ca, caEncaisse: Math.round(encaisse), caPrevu: Math.round(caPrevu),
+    natureDuCa: saisies.ca !== undefined ? 'essai' : annee < maintenant.getFullYear() ? 'clos' : caPrevu > 0 ? 'projete' : 'encaisse', foyer, manquants: champsDuFoyerManquants(foyer),
     entrees: {
       ca: ca ?? 0, parts, impositionCommune: foyer.impositionCommune,
       autresRevenus: foyer.autresRevenusFoyer ?? 0, per: foyer.versementPerDeductible ?? 0,
