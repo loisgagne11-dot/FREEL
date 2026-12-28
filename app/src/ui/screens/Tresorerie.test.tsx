@@ -133,7 +133,7 @@ describe('le compte, à l’instant', () => {
     const n = questionsDuReleve(useFaits.getState().faits).length;
     expect(n).toBeGreaterThan(0);
     expect(texte(compte)).toMatch(new RegExp(`À vérifier ?${n}`, 'u'));
-    await userEvent.click(within(compte).getByRole('button', { name: /Assurance RC Pro/u }));
+    await userEvent.click(within(compte).getByRole('button', { name: /^RC Pro/u }));
     // Une seule ligne d'assurance au relevé : rien ne dit son rythme, on le demande.
     const d = await screen.findByRole('dialog', { name: 'Une dépense qui revient' }, LONG);
     await userEvent.click(within(d).getByRole('radio', { name: 'Mois' }));
@@ -178,9 +178,36 @@ describe('mois par mois', () => {
     render(<Tresorerie />);
     const c = await carte();
     const { dispo } = etatPilote(useFaits.getState().faits).tresorerie;
-    expect(texte(c)).toMatch(new RegExp(`Novembre ?aujourd’hui, réel.*Trésorerie nette ?\\d+ % du compte ?${eur(dispo).replace(/\s+/gu, ' ')}`, 'u'));
+    expect(texte(c)).toMatch(new RegExp(`Novembre ?aujourd’hui, réel.*Trésorerie nette ?${eur(dispo).replace(/\s+/gu, ' ')} en tout`, 'u'));
     expect(c.querySelectorAll('[data-nature="prevu"] [data-prevu]').length).toBeGreaterThan(0);
     expect(c.querySelectorAll('[data-nature="reel"] [data-prevu]')).toHaveLength(0);
+  });
+
+  /* Quatre groupes pliables ne disaient ni ce que le mois avait gagné, ni ce que les provisions en avaient pris. */
+  it('le mois se lit en cascade : ce qui rentre, ce qui sort, la balance, les provisions, la trésorerie nette', async () => {
+    render(<Tresorerie />);
+    const c = await carte();
+    const etapes = [...c.querySelectorAll('[data-etape]')];
+    expect(etapes.map((e) => e.getAttribute('data-etape'))).toEqual(['rentrees', 'perso', 'charges', 'verifier', 'balance', 'provisions', 'toi']);
+    const lire = (cle: string): number => Number((c.querySelector(`[data-etape="${cle}"] b`)?.textContent ?? '').replace(/−/gu, '-').replace(/[^\d-]/gu, ''));
+    expect(lire('rentrees') + lire('perso') + lire('verifier') + lire('charges')).toBe(lire('balance'));
+    expect(lire('balance') + lire('provisions')).toBe(lire('toi'));
+    // Au clic sur une barre, son détail ; un avoir s'y lit, que le total cachait.
+    await userEvent.click(within(c).getByRole('button', { name: /^Rentrées/u }));
+    expect(c.querySelectorAll('[data-etape="rentrees"] li')).toHaveLength(2);
+    await userEvent.click(within(c).getByRole('button', { name: /^À vérifier au relevé/u }));
+    expect(within(c).getByRole('link', { name: /Répondre/u }).getAttribute('href')).toBe('#/tresorerie/questions');
+    expect(within(c).getByRole('button', { name: /^Rentrées/u }).getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('la barre choisie porte ses provisions, et leur liste les nomme à l’euro', async () => {
+    render(<Tresorerie />);
+    const c = await carte();
+    const surLaBarre = [...c.querySelectorAll('[data-mois="2026-11"] text[data-part]')].map((x) => x.getAttribute('data-part'));
+    expect(surLaBarre).toEqual(['impot', 'urssaf', 'tva']);
+    expect(c.querySelectorAll('[data-mois="2026-10"] text[data-part]')).toHaveLength(0);
+    // La CFE fait deux pixels : seule la liste la dit.
+    expect(texte(within(c).getByRole('group', { name: 'Provisions du mois' }))).toMatch(/Provisions de novembre.*Impôt.*URSSAF.*TVA.*CFE ?214 €/u);
   });
 
   it('les flèches changent de mois et de partie', async () => {
@@ -239,15 +266,17 @@ describe('mois par mois', () => {
     await userEvent.click(within(c).getByRole('button', { name: /Jour le plus bas/u }));
     expect(await within(c).findByText('Trésorerie nette, jour après jour', undefined, LONG)).toBeTruthy();
     expect(screen.queryByRole('dialog')).toBeNull();
-    await userEvent.click(within(c).getByRole('button', { name: /^Ce qui entre/u }));
+    await userEvent.click(within(c).getByRole('button', { name: /^Rentrées/u }));
     expect(await within(c).findByRole('button', { name: 'Pointer' }, LONG)).toBeTruthy();
-    await userEvent.click(within(c).getByRole('button', { name: /^Ce qui sort/u }));
+    await userEvent.click(within(c).getByRole('button', { name: /^Impôts et cotisations/u }));
     expect((await within(c).findAllByRole('button', { name: 'Payer' }, LONG)).length).toBeGreaterThan(0);
     // Le mois choisi prend les couleurs de l'anneau, les autres gardent le gris des provisions.
     expect(c.querySelectorAll('[data-mois="2026-12"] [fill*="c-impot"]').length).toBeGreaterThan(0);
     expect(c.querySelectorAll('[data-mois="2026-11"] [fill*="c-impot"]')).toHaveLength(0);
     // Le mois en cours s'y ventile : ce qu'il reste à verser se dit, il n'est plus fondu dans un « Reste de novembre ».
-    expect(texte(within(c).getByRole('region', { name: 'Ce qui sort' }))).toMatch(/URSSAF.*en retard.*Versé sur ton compte perso.*encore en novembre.*CFE/u);
+    expect(texte(c.querySelector('[data-etape="charges"]') as HTMLElement)).toMatch(/dont.*en retard.*URSSAF.*en retard.*CFE/u);
+    await userEvent.click(within(c).getByRole('button', { name: /^Versé sur ton compte perso/u }));
+    expect(await within(c).findByText('Encore en novembre', { exact: false }, LONG)).toBeTruthy();
   });
 
   it('au téléphone, une vue à la fois : l’instant, puis l’année, tout plié', async () => {

@@ -1638,6 +1638,17 @@ Fonctions nouvelles, absentes de l'ancienne version : comparer un avis d'impôt,
 |---|---|---|
 | Afficher ou masquer le mot de passe tapé | 🟢 nouveau | Accueil ; Réglages › Compte (connexion, création, nouveau mot de passe, suppression) |
 
+## 28/12 — Lot 136, Achats par catégorie
+
+| Fonction | État | Où |
+|---|---|---|
+| Classer un achat | 🟢 plus court | Sur la ligne, au lieu du formulaire ; posé automatiquement, avec la raison |
+| Voir les dépenses qui reviennent, les ajouter, les modifier, les arrêter | 🟢 nouveau dans Achats | « Ce qui revient » ; toujours aussi dans Trésorerie › Relevé et Réglages |
+| Filtrer par poste | 🟢 déplacé | Toucher une barre, au lieu d'un menu. Le montant, le nombre, la moyenne et la TVA de la catégorie se lisent au-dessus de sa liste |
+| Filtrer par compte, par période | 🟢 conservé | Inchangé |
+| État de la pièce sur chaque ligne | 🟢 déplacé | « À ranger » : dit par le groupe et le bouton « Joindre la pièce ». « Par catégorie » : colonne « Pièce » |
+| Compte, TVA, ligne du relevé, gestes d'un achat | 🟢 conservé | « À ranger », et sous la ligne dans « Par catégorie » |
+
 ## 28/12 — Lot 135, le thème dans la barre du haut
 
 | Fonction | État | Où |
@@ -1658,3 +1669,23 @@ Fonctions nouvelles, absentes de l'ancienne version : comparer un avis d'impôt,
 |---|---|---|
 | Feuilleter les mois d'une mission, passés et à venir | 🟢 conservé | Missions, ‹ 2027 › : par année civile, plus par douze mois glissants |
 | Reste à produire réparti par année, congés retirés écrits | 🟢 nouveau | Fiche d'une mission |
+
+## 28/12 — Lot 137, le mode démo et le premier envoi
+
+| Fonction | État | Où |
+|---|---|---|
+| Voir la démonstration | 🟢 gardé, plus visible | Accueil, « Entrer en mode démo » ; Réglages › Données |
+| Quitter la démonstration d'un geste | 🟢 nouveau | Bandeau, sur tous les écrans |
+| Commencer sans compte, restaurer une sauvegarde | 🟢 gardé | Accueil, deux liens |
+| Envoyer ses données sur un compte vide | 🟢 gardé, proposé tout seul | Fenêtre à l'ouverture et sur Réglages › Compte ; « Synchroniser maintenant » reste |
+
+## 28/12 — Lot 138, le mois en cascade
+
+| Fonction | État | Où |
+|---|---|---|
+| Lire ce qui est rentré, sorti et mis en provisions dans un mois | 🟢 nouveau | Trésorerie, Mois par mois |
+| Ouvrir un mouvement sur ses lignes datées | 🟢 nouveau | Le même volet |
+| Payer, déclarer, aller à la roadmap depuis un mois à venir | 🟢 conservés | « Impôts et cotisations » |
+| Répondre à une ligne du relevé depuis le mois | 🟢 conservé | « À vérifier au relevé », « Répondre » |
+| Bénéfice du mois, versé, écarts de provisions, courbe du jour le plus bas | 🟢 conservés | Détail de « Trésorerie nette » |
+| Provisions part par part, en retard compris | 🟢 conservées | Sous le graphe et détail des provisions |

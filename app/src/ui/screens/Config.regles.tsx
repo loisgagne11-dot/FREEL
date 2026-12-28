@@ -1,5 +1,6 @@
 import { Suspense, useState } from 'react';
 import type { RegleClassement } from '../../domain/calculs/banque.regles';
+import { nomDeCategorie } from '../../domain/calculs/depenses.categories';
 import type { DepenseRecurrente } from '../../domain/calculs/depenses.prevues';
 import { retirerRegle } from '../../state/ecritures.classement';
 import { useFaits } from '../../state/store';
@@ -13,7 +14,7 @@ import styles from './Config.module.css';
 /** Ce que FREEL fait de la ligne, en deux mots puis une précision. */
 const suiteDite = (r: RegleClassement): readonly [string, string] => (r.suite.type === 'ignorer' ? ['Écarté', 'sans lien avec ton activité']
   : r.suite.type === 'autre' ? ['Frais ou remboursement', 'rien à justifier']
-    : ['Achat', r.suite.categorie ?? 'sans catégorie']);
+    : ['Achat', r.suite.categorie === null ? 'sans catégorie' : nomDeCategorie(r.suite.categorie)]);
 
 const DepenseQuiRevient = composantALaDemande(() => import('../components/DepenseQuiRevient').then((m) => m.DepenseQuiRevient), false);
 

@@ -9,7 +9,7 @@ import { dateDuJour, regimeTvaLe } from '../../state/selecteurs';
 import type { MouvementBancaire } from '../../domain/calculs/banque';
 import type { ProvenanceFournisseur } from '../../domain/calculs/depenses';
 import {
-  DEPLACEMENT_A_PRECISER, REPAS, categoriesProposees, estCategorieDepense
+  DEPLACEMENT_A_PRECISER, REPAS, categoriesProposees, estCategorieDepense, nomDeCategorie
 } from '../../domain/calculs/depenses.categories';
 import { tauxDepuisTva, tvaContenue } from '../../domain/calculs/depenses.tva';
 import { type DateISO, type Ratio, dateISO, euros, ratio } from '../../domain/types';
@@ -47,7 +47,7 @@ const jourDuPaiement = (date: string): DateISO =>
   (/^\d{4}-\d{2}-\d{2}$/.test(date) ? dateISO(date) : dateDuJour());
 
 /** Ce qu'une opération du relevé donne au formulaire : à relire, pas à croire. */
-export function prefillDepuis(m: MouvementBancaire, repas: boolean, releve: readonly MouvementBancaire[]): Prefill {
+function prefillDepuis(m: MouvementBancaire, repas: boolean, releve: readonly MouvementBancaire[]): Prefill {
   return {
     repas,
     categorie: categorieDevinee(m.libelle),
@@ -78,17 +78,20 @@ interface Prefill {
 }
 
 export function FormulaireDepense(
-  { onValider, initiale, prefill, photoDabord = false }: {
+  { onValider, initiale, depuis, repasDabord = false, photoDabord = false }: {
     readonly onValider: (champs: ChampsDepense, photo: File | null, rythme: Rythme | null) => void;
     /** Ouvert par « Achat en photo » : la photo est le premier champ. */
     readonly photoDabord?: boolean;
-    /** Valeurs de départ d'une création, tirées d'une opération bancaire. */
-    readonly prefill?: Prefill;
+    /** L'opération du relevé dont l'achat se crée : elle donne les valeurs de départ. */
+    readonly depuis?: MouvementBancaire | undefined;
+    readonly repasDabord?: boolean;
     /** La dépense à corriger. Absente, le formulaire en crée une. */
     readonly initiale?: Depense;
   }
 ) {
   const idChamp = useId();
+  const releve = useFaits((e) => e.faits.mouvementsBancaires);
+  const [prefill] = useState(() => (depuis === undefined ? undefined : prefillDepuis(depuis, repasDabord, releve)));
   const correction = initiale !== undefined;
   const [libelle, setLibelle] = useState(initiale?.libelle ?? prefill?.libelle ?? '');
   const [fournisseur, setFournisseur] = useState(initiale?.fournisseur ?? prefill?.fournisseur ?? '');
@@ -207,7 +210,7 @@ export function FormulaireDepense(
       <Champ id={`${idChamp}-categorie`} libelle="Catégorie">
         <select id={`${idChamp}-categorie`} value={categorie} onChange={(e) => setCategorie(e.target.value)}>
           <option value="">Non classée</option>
-          {categoriesProposees(categorie === '' ? null : categorie).map((c) => <option key={c} value={c}>{c}</option>)}
+          {categoriesProposees(categorie === '' ? null : categorie).map((c) => <option key={c} value={c}>{nomDeCategorie(c)}</option>)}
         </select>
         {/* Un « Déplacement » d'avant le lot 102 : la réponse manque, et la TVA en dépend. */}
         {categorie === DEPLACEMENT_A_PRECISER && redevable && (

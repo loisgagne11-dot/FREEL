@@ -125,7 +125,9 @@ export function Accueil() {
       </Suspense>
     );
   }
-  if (!vide || ecarte) return null;
+  // Le compte se lit, ou une sauvegarde se choisit : l'accueil s'ouvrait
+  // par-dessus l'écran où « Quitter la démo » venait de mener.
+  if (!vide || ecarte || (ecran.id === 'reglages' && /^(?:compte|donnees)/u.test(sousRoute))) return null;
 
   return (
     <Sheet
@@ -150,13 +152,20 @@ function ContenuAccueil({ onFini, onCommencer, onDemonstration, refusDemo }: {
     window.location.hash = route;
   }
 
+  /*
+   * Le mode démo se choisit à côté de la connexion, sur sa propre carte
+   * (Loïs, 28/12). En lien sous « Restaurer une sauvegarde », il passait pour
+   * une note de bas de page : on croyait devoir créer un compte pour voir.
+   */
   const demonstration = (
-    <>
-      <button type="button" className={styles.lien} onClick={onDemonstration}>
-        Voir la démonstration
+    <section className={styles.porteDemo} aria-label="Mode démo">
+      <h3 className={styles.titreChemin}>Juste regarder&nbsp;?</h3>
+      <p className={styles.texte}>FREEL déjà rempli, avec une entreprise fictive. Sans compte.</p>
+      <button type="button" className={styles.secondaire} onClick={onDemonstration}>
+        Entrer en mode démo
       </button>
       {refusDemo !== null && <p role="alert" className={styles.refus}>{refusDemo}</p>}
-    </>
+    </section>
   );
 
   /*
@@ -171,20 +180,17 @@ function ContenuAccueil({ onFini, onCommencer, onDemonstration, refusDemo }: {
         <Suspense fallback={<p className={styles.texte}>Chargement…</p>}>
           <ConnexionAccueil onConnecte={() => aller('#/reglages/compte')} />
         </Suspense>
-        <section className={styles.sansCompte} aria-label="Sans compte">
-          <h3 className={styles.titreChemin}>Sans compte</h3>
-          <p className={styles.texte}>
-            Tes données restent sur cet appareil seulement. Tu pourras créer un
-            compte plus tard.
-          </p>
-          <button type="button" className={styles.secondaire} onClick={onCommencer}>
-            Commencer sans compte
-          </button>
-          <button type="button" className={styles.secondaire} onClick={() => aller('#/reglages/donnees')}>
-            Restaurer une sauvegarde
-          </button>
+        <div className={styles.sansCompte}>
           {demonstration}
-        </section>
+          <div className={styles.autres} role="group" aria-label="Sans compte">
+            <button type="button" className={styles.lien} onClick={onCommencer}>
+              Commencer sans compte
+            </button>
+            <button type="button" className={styles.lien} onClick={() => aller('#/reglages/donnees')}>
+              Restaurer une sauvegarde
+            </button>
+          </div>
+        </div>
       </div>
     );
   }
@@ -229,13 +235,7 @@ function ContenuAccueil({ onFini, onCommencer, onDemonstration, refusDemo }: {
         </li>
       </ul>
 
-      <div className={styles.demo}>
-        <p className={styles.texte}>
-          Juste regarder&nbsp;? Le jeu de démonstration montre un dossier fictif,
-          déjà rempli. Il se retire d’un geste, dans Données.
-        </p>
-        {demonstration}
-      </div>
+      {demonstration}
     </div>
   );
 }

@@ -2671,6 +2671,18 @@ Planche `direction/analyse-retours-28-decembre.html`, validée le 28/12.
 
 Un œil de 44 px dans le champ, à droite, repris de celui qui masque les montants. La planche `connexion.html` ne le montre pas : ajout demandé par le propriétaire après sa validation.
 
+## 28/12 — Lot 136, Achats par catégorie
+
+Planche `direction/achats-categories.html`, validée le 28/12. Relu à 390, 1 024 et 1 440 px, en Calme et en Nuit.
+
+| Écran | Ce qui change | Écart avec la planche |
+|---|---|---|
+| Achats, en-tête | Cinq chiffres, deux graphes, à la place de la barre par poste | Aucun |
+| « À ranger » | Les états d'avant, avec la catégorie sur la ligne | Le compte et la TVA restent en colonnes : la planche les avait oubliés |
+| « Par catégorie » | La raison du classement, la pièce, le choix sur la ligne | « Billet de transport » au lieu de « Transport » |
+| « Ce qui revient » | Rythme, prochaine date, prix, coût par an | Une dépense suivie s'ouvre pour être modifiée ; les autres se disent « repérée dans tes achats » |
+| Couleurs | `--achat-revient`, `--achat-ponctuel`, choisies par thème et contrôlées pour les daltonismes | Relevé de Trésorerie : ses couleurs de rubriques n'ont pas changé |
+
 ## 28/12 — Lot 135, le thème dans la barre du haut
 
 | Écran | Ce qui change | Conforme à |
@@ -2693,3 +2705,23 @@ Un œil de 44 px dans le champ, à droite, repris de celui qui masque les montan
 |---|---|---|
 | Missions, bureau et 390 px | L'année, le calcul sous les mois, la fiche datée | Conforme. « Congés à prendre » s'écrit « Congés à poser » : ceux déjà posés sont à prendre aussi, et déjà hors du planning |
 | Mission sans date de fin | Hors planche | « Pas comptés » s'ajoute au calcul quand des jours sont posés au-delà de douze mois |
+
+## 28/12 — Lot 137, le mode démo et le premier envoi
+
+Planche `premier-envoi.html`. Écarts :
+
+| Écran | Écart | Pourquoi |
+|---|---|---|
+| Accueil, ordinateur | La connexion reste à gauche, la démo à droite | L'ordre du lot 120 ; au téléphone, l'ordre est celui de la planche |
+| Bandeau de la démo, ordinateur | Le bouton est sur la ligne du texte | La planche ne montre que le téléphone |
+| Fenêtre, ordinateur | Une croix en plus des boutons | Celle de toutes les fenêtres de FREEL |
+| Un autre appareil a écrit entre-temps | Un état que la planche ne montre pas | « Rien n'a été remplacé », et l'écran du compte fait choisir |
+
+## 28/12 — Lot 138, le mois en cascade
+
+| Écran | Planche `tresorerie-mois-en-cascade.cjs` | Livré |
+|---|---|---|
+| Trésorerie, volet du mois | Rentrées, sorties, balance, provisions, trésorerie nette ; détail au toucher | Conforme. « À confirmer » s'ajoute avant la trésorerie nette quand une rentrée attend une réponse ; le premier mois suivi commence par « Solde de départ » |
+| Barre du mois choisi | Élargie, un montant par provision, en k€ | Conforme. Une part trop basse ne porte pas son montant : il se lit sous le graphe, à l'euro |
+| Téléphone | Une ligne par mouvement, « TTC » seul | Conforme, à 390 et 360 px |
+| Étiquette sous le graphe | « nette » | « trésorerie nette » recouvrait janvier ; la légende garde le nom entier |

@@ -134,6 +134,8 @@ export interface MoisDuCompte {
   readonly sansRecette: boolean;
   /** Prévu : la part d'« à toi » qui vient de missions pas encore signées. */
   readonly nonSigne: number;
+  /** Ce que le mois a trouvé en commençant ; `null` : rien n'était suivi avant lui. */
+  readonly veille: { readonly provisions: ParPart; readonly sansReponse: number } | null;
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -180,11 +182,13 @@ export function moisConnus(faits: Faits, annee: number, maintenant: Date = new D
   if (mois.length === 0) return [];
   const veille = finDe(faits, decalerMois(janvier, -1));
   let avant = veille?.tresorerie.dispo ?? 0;
+  let sansReponseAvant = veille?.tresorerie.sansReponse ?? null;
   let provisionsAvant = veille === null ? RIEN : parPartDe(veille.provisionsParNature);
   return mois.map((m) => {
     if (m !== m0 && faits.soldeInitialAu !== null && finDuMoisISO(m) <= faits.soldeInitialAu) {
       const fin = finDe(faits, m);
       avant = fin?.tresorerie.dispo ?? 0;
+      sansReponseAvant = fin?.tresorerie.sansReponse ?? null;
       provisionsAvant = fin === null ? RIEN : parPartDe(fin.provisionsParNature);
       return null;
     }
@@ -213,9 +217,11 @@ export function moisConnus(faits: Faits, annee: number, maintenant: Date = new D
       solde: p.tresorerie.solde, aToi, provisions,
       regle, avant, gagne, verse, ecart,
       ecarts: { ...parts, autre: ecart - CLES_PARTS.reduce((t, c) => t + parts[c], 0) }, sansReponse: p.tresorerie.sansReponse,
-      verseReporte: 0, sansRecette: false, nonSigne: 0
+      verseReporte: 0, sansRecette: false, nonSigne: 0,
+      veille: sansReponseAvant === null ? null : { provisions: provisionsAvant, sansReponse: sansReponseAvant }
     };
     avant = aToi;
+    sansReponseAvant = p.tresorerie.sansReponse;
     provisionsAvant = provisions;
     return x;
   });
@@ -279,7 +285,7 @@ export function baseDeLaSuite(
     depart: {
       mois: m0, nature: 'aujourdhui', solde: e.tresorerie.solde, aToi: e.tresorerie.dispo,
       provisions: parPartDe(e.provisionsParNature), regle: RIEN, avant: e.tresorerie.dispo,
-      gagne: 0, verse: 0, ecart: 0, ecarts: SANS_ECART, sansReponse: e.tresorerie.sansReponse, verseReporte: 0, sansRecette: true, nonSigne: 0
+      gagne: 0, verse: 0, ecart: 0, ecarts: SANS_ECART, sansReponse: e.tresorerie.sansReponse, verseReporte: 0, sansRecette: true, nonSigne: 0, veille: null
     },
     nonSigne: p.projection.mois.map((m, i) =>
       Math.max(0, m.sansVersement - (signe?.projection.mois[i]?.sansVersement ?? m.sansVersement))),
@@ -308,6 +314,7 @@ const verseA = (b: BaseDeLaSuite, minimum: number, i: number): number =>
 export function moisPrevus(b: BaseDeLaSuite, minimum: number): readonly MoisDuCompte[] {
   const taux = b.p.tauxDeCharges ?? 0;
   let provisions = b.depart.provisions;
+  let provisionsAvant = provisions;
   let regle = RIEN;
   let entrees = 0;
   let avant = b.depart.aToi;
@@ -316,6 +323,7 @@ export function moisPrevus(b: BaseDeLaSuite, minimum: number): readonly MoisDuCo
     const sorties = (b.p.sorties[i] ?? []).reduce((t, s) => somme(t, partsDeLaSortie(b, s)), RIEN);
     const social = m.encaissements * taux;
     const nees: ParPart = { impot: m.impot + social * b.partImpot, urssaf: social * (1 - b.partImpot), tva: m.tva, cfe: 0 };
+    if (i !== 1) provisionsAvant = provisions;
     provisions = somme(somme(provisions, nees), sorties, -1);
     regle = somme(regle, sorties);
     entrees += m.encaissements;
@@ -329,7 +337,7 @@ export function moisPrevus(b: BaseDeLaSuite, minimum: number): readonly MoisDuCo
       solde: (m.solde ?? 0) + m.verseCumule - cumul,
       provisions, regle, avant, gagne: aToi - avant + verse, verse, ecart: 0, ecarts: SANS_ECART, sansReponse: 0,
       verseReporte: i === 1 ? cumul - minimum : 0,
-      sansRecette: entrees === 0, nonSigne: b.nonSigne[i] ?? 0
+      sansRecette: entrees === 0, nonSigne: b.nonSigne[i] ?? 0, veille: { provisions: provisionsAvant, sansReponse: 0 }
     });
     regle = RIEN;
     entrees = 0;
@@ -365,14 +373,14 @@ export function compteDuMois(b: BaseDeLaSuite, minimum: number, mois: Mois): Com
   return { sorties, depenses: m.depenses, recurrentes: b.p.recurrentes[i] ?? [], verse, reporte, balance, solde: (m.solde ?? 0) + m.verseCumule - cumul, aToi: m.sansVersement - cumul };
 }
 
-/** La formation professionnelle se déclare et se paie avec l'URSSAF : une ligne, comme sa provision (`partDe`). */
+/**
+ * La formation professionnelle se déclare et se paie avec l'URSSAF : une ligne, comme sa provision (`partDe`).
+ * Sur la PREMIÈRE cotisation de ce jour : deux périodes tombant le même jour la portaient chacune, et 26 € sortaient deux fois.
+ */
 function avecCfp(l: readonly SortieDeCharge[]): readonly SortieDeCharge[] {
-  const seuls = l.filter((s) => s.nature === 'cfp' && !l.some((u) => u.nature === 'urssaf' && u.le === s.le));
-  return [
-    ...l.filter((s) => s.nature !== 'cfp').map((s) => (s.nature !== 'urssaf' ? s
-      : { ...s, montant: euros(s.montant + l.filter((c) => c.nature === 'cfp' && c.le === s.le).reduce((t, c) => t + c.montant, 0)) })),
-    ...seuls
-  ];
+  const premiere = (le: DateISO): SortieDeCharge | undefined => l.find((s) => s.nature === 'urssaf' && s.le === le);
+  return l.filter((s) => s.nature !== 'cfp' || premiere(s.le) === undefined).map((s) => (s !== premiere(s.le) ? s
+    : { ...s, montant: euros(s.montant + l.filter((c) => c.nature === 'cfp' && c.le === s.le).reduce((t, c) => t + c.montant, 0)) }));
 }
 
 /** Ce qui entre et ce qui sort d'un mois, ligne à ligne. */

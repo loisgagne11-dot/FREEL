@@ -1,0 +1,69 @@
+/* Les graphes d'Achats (lot 136). Mesures de la planche `achats-categories.html`. */
+
+.graphe { min-width: 0; margin-top: 14px; }
+.graphe h3 { margin: 0; font-size: 14.5px; font-weight: 650; }
+
+.graphe [data-part='revient'] { background: var(--achat-revient); }
+.graphe [data-part='ponctuel'] { background: var(--achat-ponctuel); }
+
+.legende { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 6px 0 10px; font-size: 13px; color: var(--muted); }
+.legende span { display: inline-flex; align-items: center; }
+.legende span[data-montant] { display: inline; }
+.legende i { flex: none; width: 10px; height: 10px; margin-right: 7px; border-radius: 3px; }
+.legende i[data-part='moyenne'] { width: 20px; height: 0; border-top: 2px dashed var(--text); border-radius: 0; }
+
+.cadre { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 6px 8px; }
+.axe { position: relative; font-size: 12px; color: var(--muted); }
+.axe > span { position: absolute; right: 0; transform: translateY(50%); }
+.trace { position: relative; height: 170px; }
+.trace hr { position: absolute; right: 0; left: 0; height: 0; margin: 0; border: 0; border-top: 1px solid var(--line); }
+.trace hr[data-zero='true'] { border-color: var(--line-2); }
+.trace hr.moyenne { border-top: 1.6px dashed var(--text); pointer-events: none; }
+.trace ul { position: relative; display: flex; height: 100%; margin: 0; padding: 0; list-style: none; }
+.trace li { position: relative; display: flex; flex: 1 1 0; flex-direction: column; align-items: center; justify-content: flex-end; min-width: 0; }
+.trace li > i { width: min(60%, 26px); min-height: 2px; }
+/* Deux points d'air entre les deux parts : sans eux, elles ne font qu'une barre à deux tons. */
+.trace li > i[data-part='ponctuel'] { border-radius: 4px 4px 0 0; }
+.trace li > i[data-part='ponctuel'] + i { border-top: 2px solid var(--card-a); }
+.trace li > i[data-part='revient']:nth-last-child(1):not(i + i) { border-radius: 4px 4px 0 0; }
+.trace li > b { position: absolute; padding-bottom: 3px; font-size: 12.5px; font-weight: 650; white-space: nowrap; }
+.trace li:last-child > b { right: 0; }
+.trace li:first-child > b { left: 0; }
+.trace li[data-hors='true'] > i { opacity: 0.35; }
+.trace li[data-vu='true'] { background: var(--tint-1); }
+.mois { display: flex; grid-column: 2; font-size: 12px; color: var(--muted); }
+.mois span { flex: 1 1 0; min-width: 0; text-align: center; }
+
+.bulle {
+  position: absolute; top: 0; left: 0; margin: 0; padding: 7px 11px; border: 1px solid var(--line-2); border-radius: 12px;
+  background: var(--panel); box-shadow: var(--sh-2); font-size: 13px; white-space: nowrap; pointer-events: none;
+}
+.bulle[data-fin='false'] { right: 0; left: auto; }
+.bulle small { display: block; font-size: 12.5px; color: var(--muted); }
+
+.categories { margin: 6px 0 0; padding: 0; list-style: none; }
+.categories button {
+  display: grid; grid-template-columns: minmax(0, 116px) minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%; min-height: 44px;
+  padding: 0; border: 0; border-radius: 10px; background: none; color: var(--text); font: inherit; font-size: 14px; text-align: left; cursor: pointer;
+}
+.categories button:hover, .categories button[aria-pressed='true'] { background: var(--tint-1); }
+.categories button[aria-pressed='true'] > span:first-child { font-weight: 650; }
+.categories button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.categories [data-vide='true'] { color: var(--chip-warn); }
+.categories [data-efface='true'] .barre { opacity: 0.35; }
+.categories b { min-width: 62px; font-weight: 650; text-align: right; white-space: nowrap; }
+.categories small { width: 38px; font-size: 13px; text-align: right; color: var(--muted); }
+.barre { display: flex; gap: 2px; height: 12px; }
+.barre i { min-width: 4px; border-radius: 4px; }
+
+.horsEcran { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (min-width: 761px) {
+  .graphe { margin-top: 0; }
+  .graphe h3 { font-size: 15px; }
+  .cadre { grid-template-columns: 40px minmax(0, 1fr); }
+  .trace { height: 240px; }
+  /* Dix catégories tiennent à côté du graphe ; la souris vise plus fin que le doigt. */
+  .categories button { grid-template-columns: minmax(0, 138px) minmax(0, 1fr) auto auto; min-height: 32px; }
+}
+@media (min-width: 761px) and (pointer: coarse) { .categories button { min-height: 44px; } }
